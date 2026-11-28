@@ -36,6 +36,7 @@ var _start_minutes := 8 * 60
 var _aim: Variant = null
 var _aim_id := ""
 var _special_zone := Rect2()
+var _clip_state_key := ""
 var _material := ShaderMaterial.new()
 var _ramp_hour := -99.0
 var _time := 0.0
@@ -64,6 +65,7 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	fixtures.session = session
 	add_child(fixtures)
 	var bus := session.bus
+	sound.sync_fall_timing = true
 	sound.listen(bus, session)
 	bus.phase_changed.connect(_on_phase_changed)
 	bus.aim_changed.connect(_on_aim_changed)
@@ -73,15 +75,53 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 		_aim_id = ""
 		_refresh_fixtures())
 	bus.fall_caught.connect(func(f: V2Fall) -> void:
-		camera.fall_caught(f.drop_m)
+		camera.fall_caught(f.drop_m, LookCamera.fall_catch_delay(f.drop_m))
 		_refresh_fixtures())
-	for event: StringName in [&"clipped", &"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"hand_swapped"]:
+	for event: StringName in [&"clipped", &"unclipped", &"rope_pulled", &"piece_placed", &"piece_popped", &"piece_cleaned", &"hand_swapped"]:
 		bus.connect(event, func(_a: Variant = null, _b: Variant = null) -> void: _refresh_fixtures())
 	bus.special_started.connect(func(_kind: StringName) -> void:
-		_special_zone = Rect2()
-		if session.wall:
-			for z in session.wall.zones_at(session.pose.hip, &"crux"):
-				_special_zone = z.rect)
+		_special_zone = _resolve_special_zone())
+
+
+## Nudges ReadPhase vertical pan (+dir scans up toward the anchor, -dir down).
+func nudge_read_pan(dir: float) -> void:
+	camera.nudge_read_pan(dir, session.wall if session else null)
+
+
+## The wall spot (metres, y up) under screen point [param screen_pos].
+func to_wall(screen_pos: Vector2) -> Vector2:
+	return camera.to_wall(screen_pos)
+
+
+func _resolve_special_zone() -> Rect2:
+	var r := Rect2()
+	if session == null:
+		return r
+	var crux_notes: Variant = session.notes.get(&"cruxes", {})
+	var sp: Variant = (crux_notes as Dictionary).get("special", {}) if crux_notes is Dictionary else {}
+	if sp is Dictionary and not (sp as Dictionary).is_empty():
+		var kind := str((sp as Dictionary).get("kind", ""))
+		var spot: Variant = (sp as Dictionary).get("spot", {})
+		if spot is Dictionary and (spot as Dictionary).has("rect"):
+			r = V2Data.rect((spot as Dictionary).rect)
+		var st: Variant = (sp as Dictionary).get("state", {})
+		if kind == "swing" and st is Dictionary:
+			var pivot := V2Data.vec((st as Dictionary).get("pivot", V2Data.arr(session.pose.hip)))
+			var target := V2Data.vec((st as Dictionary).get("target", V2Data.arr(pivot)))
+			var rope := float((st as Dictionary).get("rope", 2.0))
+			var box := Rect2(pivot, Vector2.ZERO).expand(target).expand(pivot - Vector2(0, rope))
+			box = box.expand(session.pose.hip)
+			r = r.merge(box) if r.has_area() else box
+		elif kind == "haul" and session.wall:
+			var w := session.wall
+			var bag_y := w.start.y + (float((st as Dictionary).get("bag", 0.0)) if st is Dictionary else 0.0)
+			var lo_y := minf(bag_y, w.top.y)
+			var hi_y := maxf(bag_y, w.top.y)
+			r = Rect2(Vector2(w.top.x - 1.5, lo_y), Vector2(3.0, maxf(hi_y - lo_y, 2.0)))
+	if not r.has_area() and session.wall and session.pose:
+		for z in session.wall.zones_at(session.pose.hip, &"crux"):
+			r = z.rect
+	return r
 
 
 ## The hour of the day now (0-24, may run past 24 on a long climb).
@@ -123,6 +163,17 @@ func frame(delta: float) -> void:
 	if session == null or world == null:
 		return
 	_time += delta
+	if session.phase == &"special":
+		_special_zone = _resolve_special_zone()
+	if session.phase == &"clip":
+		var hang: Variant = session.notes.get(&"rope", {}).get("hang", {})
+		var key := "%s:%s:%s" % [session.rope.pulling_for, str(hang.get("long", false)) if hang is Dictionary else "", str(hang.get("gate", 0)) if hang is Dictionary else ""]
+		if key != _clip_state_key:
+			_clip_state_key = key
+			_refresh_fixtures()
+	elif _clip_state_key != "":
+		_clip_state_key = ""
+		_refresh_fixtures()
 	camera.reduce_motion = reduce_motion
 	camera.step(delta, session, _aim, _special_zone)
 	_apply_camera()

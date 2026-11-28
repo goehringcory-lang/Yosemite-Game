@@ -27,6 +27,9 @@ const TOUCH := {
 
 var played: Array[String] = []
 var mute := false
+## When true (set by ClimbLookLive), fall pop/catch/impact sounds are delayed
+## to land with the climber's drop duration.
+var sync_fall_timing := false
 ## 0..1, how pumped (from effort_changed).
 var pump := 0.0
 
@@ -36,32 +39,67 @@ var _time := 0.0
 var _breath_wait := 1.0
 var _duck := 0.0
 var _gust_wait := 6.0
+var _pitch_ready := true
+var _fall_delay := 0.0
+var _fall_pops := 0
+var _scheduled: Array[Dictionary] = []
 
 
 ## Starts listening to [param bus].
 func listen(bus: ClimbEvents, session: ClimbSession) -> void:
+	bus.climb_started.connect(func(_route_id: String) -> void:
+		_pitch_ready = false
+		_scheduled.clear())
+	bus.pitch_started.connect(func(_p: int) -> void:
+		_pitch_ready = true
+		_scheduled.clear())
 	bus.move_committed.connect(func(m: V2Move) -> void: _touch(session, m))
 	bus.rope_pulled.connect(func(arms: int, needed: int) -> void:
 		play("climb2_rope_pull", -2.0, 0.9 + 0.2 * clampf(float(arms) / maxf(needed, 1), 0.0, 1.0)))
 	bus.clipped.connect(func(_id: String, back: bool) -> void:
-		play("climb_clip", -3.0 if back else 0.0, 0.85 if back else 1.0))
-	bus.piece_offered.connect(func(_item: String, _reading: Dictionary) -> void: play("climb2_cam_trigger", -4.0))
+		if _pitch_ready:
+			play("climb_clip", -3.0 if back else 0.0, 0.85 if back else 1.0))
+	bus.unclipped.connect(func(_id: String) -> void:
+		play("climb_clip", -5.0, 1.25))
+	bus.piece_offered.connect(func(_item: String, reading: Dictionary) -> void: _offered(reading))
 	bus.piece_placed.connect(func(id: String) -> void: _placed(session, id))
-	bus.piece_popped.connect(func(_id: String) -> void: play("climb2_pop"))
-	bus.fall_started.connect(func(_f: V2Fall) -> void:
+	bus.piece_cancelled.connect(func(_item: String) -> void:
+		play("climb2_cam_trigger", -8.0, 0.8))
+	bus.piece_popped.connect(func(_id: String) -> void:
+		if sync_fall_timing and _fall_delay > 0.0:
+			var frac := 0.42 if _fall_pops == 0 else minf(0.72 + (_fall_pops - 1) * 0.14, 0.9)
+			_fall_pops += 1
+			_schedule(_fall_delay * frac, "climb2_pop", 0.0, 1.0)
+		else:
+			play("climb2_pop"))
+	bus.fall_started.connect(func(f: V2Fall) -> void:
 		play("climb2_whoosh")
-		_duck = T.DUCK_TIME)
+		_fall_delay = LookCamera.fall_catch_delay(f.drop_m) if (sync_fall_timing and f != null) else 0.0
+		_fall_pops = 0
+		_duck = T.DUCK_TIME + _fall_delay)
 	bus.fall_caught.connect(func(f: V2Fall) -> void:
-		play("climb2_catch")
+		var delay := LookCamera.fall_catch_delay(f.drop_m) if sync_fall_timing else 0.0
+		_fall_delay = 0.0
+		_play_or_schedule(delay, "climb2_catch", 0.0, 1.0)
+		if f.lands_on == &"ground":
+			_play_or_schedule(delay, "climb_fall", 0.0, 0.95)
+		elif f.lands_on == &"ledge":
+			_play_or_schedule(delay, "climb_fall", -2.0, 1.05)
 		if f.drop_m > 4.0:
-			play("slack_twang", -6.0, 0.8))
-	bus.rested.connect(func(_kind: StringName) -> void: play("climb_chalk"))
+			_play_or_schedule(delay + (0.04 if delay > 0.0 else 0.0), "slack_twang", -6.0, 0.8))
+	bus.rested.connect(func(kind: StringName) -> void:
+		if kind != &"belay":
+			play("climb_chalk"))
 	bus.food_eaten.connect(func(_id: String, _gas: float) -> void: play("climb_eat"))
 	bus.crux_entered.connect(func(_id: String) -> void: play("climb_crux", -8.0))
 	bus.crux_sent.connect(func(_id: String, clean: bool) -> void:
 		if clean:
-			play("climb2_sent", -4.0))
-	bus.pitch_finished.connect(func(_p: int) -> void: play("climb_clip", -2.0, 0.9))
+			play("climb2_sent", -4.0)
+		else:
+			play("climb2_sent", -8.0, 0.85))
+	bus.pitch_finished.connect(func(_p: int) -> void:
+		_pitch_ready = false
+		play("climb_clip", -2.0, 0.9))
 	bus.climb_finished.connect(func(r: V2Result) -> void:
 		if r.success:
 			play("climb_topout"))
@@ -71,6 +109,17 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 	# and after that event exists.
 	if bus.has_signal(&"special_step"):
 		bus.connect(&"special_step", func(kind: StringName, data: Dictionary) -> void: special_step(kind, data))
+
+
+func _schedule(delay: float, id: String, volume_db := 0.0, pitch := 1.0) -> void:
+	_scheduled.append({"wait": delay, "id": id, "db": volume_db, "pitch": pitch})
+
+
+func _play_or_schedule(delay: float, id: String, volume_db := 0.0, pitch := 1.0) -> void:
+	if delay > 0.0:
+		_schedule(delay, id, volume_db, pitch)
+	else:
+		play(id, volume_db, pitch)
 
 
 ## Plays [param id] (a take of it, if it has takes) unless it just played.
@@ -96,9 +145,18 @@ func play(id: String, volume_db := 0.0, pitch := 1.0) -> bool:
 	return true
 
 
-## Each frame: breathing with the pump, gusts with the wind and the height.
+## Each frame: scheduled fall cues, breathing with the pump, gusts with wind and height.
 func step(delta: float, wind: float, exposure: float) -> void:
 	_time += delta
+	if not _scheduled.is_empty():
+		var keep: Array[Dictionary] = []
+		for item in _scheduled:
+			item.wait = float(item.wait) - delta
+			if float(item.wait) <= 0.0:
+				play(str(item.id), float(item.db), float(item.pitch))
+			else:
+				keep.append(item)
+		_scheduled = keep
 	_duck = maxf(_duck - delta, 0.0)
 	if pump >= T.BREATH_FROM:
 		_breath_wait -= delta
@@ -130,12 +188,16 @@ var _nail_taps := 0
 func special_step(kind: StringName, data: Dictionary) -> void:
 	match String(kind):
 		"nail":
-			var tone: Array = NAIL_TONES.get(str(data.get("tone", "rising")), NAIL_TONES.rising)
-			_nail_taps = _nail_taps + 1 if str(data.get("tone", "")) == "rising" else 0
-			var rise := minf(_nail_taps * 0.04, 0.24)
-			# Hammer taps come fast: let them through the gap.
-			_last_at.erase("climb_pin")
-			play("climb_pin", tone[1], float(tone[0]) + rise)
+			var stage := str(data.get("stage", "tap"))
+			if stage == "tap":
+				var tone: Array = NAIL_TONES.get(str(data.get("tone", "rising")), NAIL_TONES.rising)
+				_nail_taps = _nail_taps + 1 if str(data.get("tone", "")) == "rising" else 0
+				var rise := minf(_nail_taps * 0.04, 0.24)
+				# Hammer taps come fast: let them through the gap.
+				_last_at.erase("climb_pin")
+				play("climb_pin", tone[1], float(tone[0]) + rise)
+			elif stage == "popped":
+				play("climb2_pop")
 		"swing":
 			match str(data.get("stage", "")):
 				"lowered":
@@ -154,8 +216,20 @@ func special_step(kind: StringName, data: Dictionary) -> void:
 					play("climb2_rope_pull", -2.0, 0.85)
 				"docked":
 					play("climb_clip")
-		"chimney":
+		"chimney", "offwidth":
 			play("climb_move", -3.0 if bool(data.get("slipped", false)) else -6.0, 0.75 if bool(data.get("slipped", false)) else 0.9)
+
+
+func _offered(reading: Dictionary) -> void:
+	match str(reading.get("kind", "cam")):
+		"nut", "offset":
+			play("climb2_nut", -5.0, 1.08)
+		"pin":
+			play("climb_pin", -6.0, 0.95)
+		"booty":
+			play("climb2_nut", -4.0, 0.85)
+		_:
+			play("climb2_cam_trigger", -4.0)
 
 
 func _touch(session: ClimbSession, m: V2Move) -> void:
@@ -163,7 +237,7 @@ func _touch(session: ClimbSession, m: V2Move) -> void:
 	var kind: StringName = hold.kind if hold else &"edge"
 	var touch: Array = TOUCH.get(kind, TOUCH[&"edge"])
 	var pitch: float = touch[1]
-	if hold and kind == &"jug" and hold.size < 0.8:
+	if hold and kind == &"jug" and hold.size < 0.45:
 		touch = TOUCH[&"edge"]
 		pitch = 0.95
 	play(touch[0], touch[2], pitch)

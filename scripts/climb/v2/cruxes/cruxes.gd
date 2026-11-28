@@ -33,10 +33,61 @@ func id() -> StringName:
 	return &"cruxes"
 
 
+func attach(p_session: ClimbSession) -> void:
+	super(p_session)
+	session.bus.fall_caught.connect(_on_fall_caught)
+
+
 func pitch_started() -> void:
-	var n := {"spots": CruxReader.spots_for(session.wall, session.route, session.pitch)}
+	var spot_list := CruxReader.spots_for(session.wall, session.route, session.pitch)
+	var n := {"spots": spot_list}
 	n["bag"] = _has_haul_bag()
+	# Short boulders (e.g. midnight_lightning) can start with a hand already on
+	# step 0 of the first crux; align the step index so the first real move
+	# doesn't falsely fail step 0.
+	if session.pose != null and session.wall != null:
+		for s: Dictionary in spot_list:
+			var seq: Array = s.get("sequence", [])
+			if seq.is_empty() or str(s.kind) in CruxReader.SPECIALS:
+				continue
+			var r := CruxReader.rect_of(s)
+			var key := str(s.id)
+			var aligned := 0
+			for hand: StringName in [&"lh", &"rh"]:
+				var limb: V2Limb = session.pose.limb(hand)
+				if limb.kind != &"hold":
+					continue
+				var h := session.wall.hold(limb.id)
+				if h == null or not r.has_point(h.pos):
+					continue
+				var matched_tag := false
+				for tag in h.tags:
+					if tag.begins_with("seq:"):
+						var parts := tag.split(":")
+						if parts.size() >= 2 and parts[1].is_valid_int():
+							aligned = maxi(aligned, int(parts[1]) + 1)
+							matched_tag = true
+							break
+				if not matched_tag and h.id == key + "_0":
+					aligned = maxi(aligned, 1)
+			if aligned > 0:
+				n["step:" + key] = mini(aligned, seq.size())
 	session.notes[id()] = n
+
+
+func _on_fall_caught(fall: V2Fall) -> void:
+	if session == null:
+		return
+	var n := session.note(id())
+	var pos := fall.settle_pos if fall else (session.pose.hip if session.pose else Vector2.ZERO)
+	n["carry"] = 0.0
+	for s: Dictionary in n.get("spots", []):
+		var key := str(s.id)
+		if n.has("sent:" + key) or str(s.kind) in CruxReader.SPECIALS:
+			continue
+		var r := CruxReader.rect_of(s)
+		if not r.has_point(pos) or (fall != null and fall.drop_m >= 1.0):
+			n["step:" + key] = 0
 
 
 func _has_haul_bag() -> bool:
@@ -83,8 +134,10 @@ func zone_at(pos: Vector2) -> V2Zone:
 # ------------------------------------------------------------ crux puzzles
 
 func constrain(move: V2Move) -> void:
+	if move.has_tag("reposition"):
+		return
 	var h := session.wall.hold(move.hold_id)
-	if h == null:
+	if h == null or h.has_tag("crux_exit"):
 		return
 	var n := notes()
 	var s := CruxReader.climb_spot_at(n.get("spots", []), h.pos)
@@ -96,7 +149,7 @@ func constrain(move: V2Move) -> void:
 	var step := int(n.get("step:" + str(s.id), 0))
 	var list := CruxReader.demands(h, s, session.wall, step)
 	var neutral := session.sys.body.preview(move.hold_id, Vector2.ZERO)
-	var shift := move.hip - neutral.hip if neutral and neutral.valid else Vector2.ZERO
+	var shift := move.hip - neutral.hip if neutral else Vector2.ZERO
 	var missed := CruxReader.misses(move, list, shift)
 	var cost := T.ON_BETA_COST + float(n.get("carry", 0.0))
 	var risk := 0.0
@@ -150,6 +203,8 @@ static func line_for(tag: String) -> String:
 
 
 func committed(move: V2Move) -> void:
+	if move.has_tag("reposition"):
+		return
 	var n := session.note(id())
 	var h := session.wall.hold(move.hold_id)
 	if h:
@@ -160,6 +215,8 @@ func committed(move: V2Move) -> void:
 		if not n.has("in:" + key):
 			n["in:" + key] = true
 			n["clean:" + key] = true
+			if h:
+				n["enter:" + key] = V2Data.arr(h.pos)
 			session.bus.send(&"crux_entered", [key])
 		n["step:" + key] = int(n.get("step:" + key, 0)) + 1
 		var carry := 0.0
@@ -182,9 +239,31 @@ func committed(move: V2Move) -> void:
 		return
 	for s: Dictionary in n.get("spots", []):
 		var key := str(s.id)
-		if n.has("in:" + key) and not n.has("sent:" + key) and h.pos.y > CruxReader.rect_of(s).end.y and not str(s.kind) in CruxReader.SPECIALS:
+		if n.has("in:" + key) and not n.has("sent:" + key) and not str(s.kind) in CruxReader.SPECIALS and _exited_crux(s, h, n):
 			n["sent:" + key] = true
 			session.bus.send(&"crux_sent", [key, bool(n.get("clean:" + key, true))])
+
+
+func _exited_crux(s: Dictionary, h: V2Hold, n: Dictionary) -> bool:
+	var key := str(s.id)
+	var r := CruxReader.rect_of(s)
+	if h.pos.y > r.end.y or h.id == key + "_exit":
+		return true
+	if r.has_point(h.pos):
+		return false
+	var exit_h := session.wall.hold(key + "_exit")
+	if exit_h != null:
+		var dir := exit_h.pos - r.get_center()
+		if dir.length_squared() > 0.01 and (h.pos - r.get_center()).dot(dir) > 0.0:
+			if (dir.x > 0.2 and h.pos.x > r.end.x) or (dir.x < -0.2 and h.pos.x < r.position.x):
+				return true
+	elif r.size.x > r.size.y:
+		var enter := V2Data.vec(n.get("enter:" + key, V2Data.arr(r.position)))
+		if enter.x <= r.get_center().x and h.pos.x > r.end.x:
+			return true
+		if enter.x >= r.get_center().x and h.pos.x < r.position.x:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- specials

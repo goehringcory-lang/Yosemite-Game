@@ -84,16 +84,19 @@ static func _relief(w: int, h: int, wall: V2Wall, rng: RandomNumberGenerator) ->
 	forms.fractal_octaves = 4
 	forms.fractal_gain = 0.5
 	forms.frequency = 0.02
-	# Half as many columns and a quarter as many rows, then stretched: the
-	# forms run up the face, and the noise costs an eighth.
-	var im := forms.get_image(maxi(2, w / 2), maxi(2, h / 4), false, false, true)
+	# Half as many columns and a quarter as many rows, scaled before resize
+	# (linear scaling commutes with cubic upsampling and runs 8x faster).
+	var sw := maxi(2, w / 2)
+	var sh := maxi(2, h / 4)
+	var im := forms.get_image(sw, sh, false, false, true)
 	im.convert(Image.FORMAT_L8)
-	im.resize(w, h, Image.INTERPOLATE_CUBIC)
 	var data := im.get_data()
 	var k := 0.4 if smooth else 0.55
 	for i in data.size():
 		data[i] = 80 + int(data[i] * k)
-	return Image.create_from_data(w, h, false, Image.FORMAT_L8, data)
+	var scaled := Image.create_from_data(sw, sh, false, Image.FORMAT_L8, data)
+	scaled.resize(w, h, Image.INTERPOLATE_CUBIC)
+	return scaled
 
 
 ## Sheets and facets: flat plates with steps between them, the way granite
@@ -159,8 +162,15 @@ static func _crack(im: Image, marks: Image, rect: Rect2, c: V2Crack) -> void:
 	for i in c.points.size() - 1:
 		var a := c.points[i]
 		var b := c.points[i + 1]
-		var seg := a.distance_to(b)
-		var steps := maxi(1, int(seg * PPM))
+		var qa := to_px(a, rect)
+		var qb := to_px(b, rect)
+		var seg_px := qb - qa
+		var seg_len := seg_px.length()
+		var tang := seg_px / seg_len if seg_len > 0.01 else Vector2(0, -1)
+		var perp := Vector2(-tang.y, tang.x)
+		if perp.x < -0.01 or (absf(perp.x) <= 0.01 and perp.y < 0.0):
+			perp = -perp
+		var steps := maxi(1, int(ceil(seg_len * 1.25)))
 		for s in steps + 1:
 			var f := float(s) / steps
 			var p := a.lerp(b, f)
@@ -170,22 +180,30 @@ static func _crack(im: Image, marks: Image, rect: Rect2, c: V2Crack) -> void:
 				width *= lerpf(1.0, 0.55, (f - 0.7) / 0.3)
 			var half := (T.CRACK_PX_MIN + maxf(width, 0.0) * T.CRACK_PX_PER) * 0.5
 			var flare_px := c.flare * 3.0
-			var q := to_px(p, rect)
-			# Real cracks wander a pixel or so either way.
-			q.x += sin(q.y * 0.11 + i) * 0.8 + sin(q.y * 0.37) * 0.5
-			var reach := int(ceil(half + flare_px + 2.0))
-			for dx in range(-reach, reach + 1):
-				var x := int(q.x) + dx
-				var y := int(q.y)
-				var d := absf(float(dx))
+			var q := qa.lerp(qb, f)
+			# Real cracks wander a pixel or so either way perpendicular to the seam.
+			var phase := q.y * 0.11 + q.x * 0.07
+			var wander := sin(phase + i) * 0.8 + sin(phase * 3.36) * 0.5
+			var center := q + perp * wander
+			var reach := half + flare_px + 2.0
+			var step_px := 1.0 if (absf(perp.x) > 0.98 or absf(perp.y) > 0.98) else 0.7
+			var n_off := int(ceil(reach / step_px))
+			for k in range(-n_off, n_off + 1):
+				var signed_d := float(k) * step_px
+				var d := absf(signed_d)
+				if d > reach + 0.5:
+					continue
+				var pt := center + perp * signed_d
+				var x := roundi(pt.x)
+				var y := roundi(pt.y)
 				if d <= half:
 					# The deep inside: darker the wider it is.
 					_set_low(im, x, y, 0.08 + 0.1 * (1.0 - clampf(width / 7.0, 0.0, 1.0)))
 				elif d <= half + flare_px:
 					_bump(im, x, y, -0.18 * (1.0 - (d - half) / maxf(flare_px, 0.01)))
-				elif d <= half + flare_px + 2.0:
-					# Lips: proud on the sunny left, dipping off on the right.
-					_bump(im, x, y, 0.07 if dx < 0 else 0.03)
+				elif d <= reach:
+					# Lips: proud on the sunny side, dipping off on the other.
+					_bump(im, x, y, 0.07 if signed_d < 0.0 else 0.03)
 			var mq := to_px(p, rect, PPM * 0.5)
 			_mark(marks, int(mq.x), int(mq.y) + 1, 0, 0.18)
 
@@ -287,6 +305,14 @@ static func _lichen(marks: Image, rect: Rect2, wall: V2Wall, rng: RandomNumberGe
 ## Hand holds people use carry chalk.
 static func _hold(im: Image, marks: Image, rect: Rect2, hold: V2Hold) -> void:
 	if hold.kind == &"jam":
+		if hold.hand and not hold.has_tag("hidden") and not hold.has_tag("anchor"):
+			var chalk := 0.55 if hold.has_tag("chalked") else 0.32
+			var mc := to_px(hold.pos, rect, PPM * 0.5)
+			for side in [-1, 1]:
+				for dy in range(-3, 4):
+					var f := 1.0 - absf(float(dy)) / 4.0
+					_mark(marks, int(mc.x) + side * 2, int(mc.y) + dy, 2, chalk * f)
+					_mark(marks, int(mc.x) + side * 3, int(mc.y) + dy, 2, chalk * 0.55 * f)
 		return
 	var c := to_px(hold.pos, rect)
 	# "Up" for the hold: away from the pull, in picture pixels (y down).
@@ -330,13 +356,15 @@ static func _shape(kind: StringName, s: float) -> Dictionary:
 		&"jug":
 			return {"half_len": 7.0 + s * 6.0, "height": 0.34 + s * 0.1, "depth": 4.0, "scoop": 0.22, "round": false}
 		&"edge":
-			return {"half_len": 6.0 + s * 6.0, "height": 0.2 + s * 0.08, "depth": 2.5, "scoop": 0.0, "round": false}
+			return {"half_len": 6.0 + s * 6.0, "height": 0.22 + s * 0.08, "depth": 2.5, "scoop": 0.0, "round": false}
 		&"crimp":
-			return {"half_len": 3.5 + s * 3.0, "height": 0.14 + s * 0.06, "depth": 1.5, "scoop": 0.0, "round": false}
+			return {"half_len": 4.5 + s * 3.5, "height": 0.24 + s * 0.08, "depth": 2.0, "scoop": 0.0, "round": false}
 		&"sloper":
-			return {"half_len": 7.0 + s * 5.0, "height": 0.16 + s * 0.06, "depth": 7.0, "scoop": 0.0, "round": true}
+			return {"half_len": 7.0 + s * 5.0, "height": 0.18 + s * 0.06, "depth": 7.0, "scoop": 0.0, "round": true}
 		&"pinch":
-			return {"half_len": 2.5, "height": 0.24, "depth": 6.0 + s * 4.0, "scoop": 0.0, "round": false, "rib": true}
+			return {"half_len": 3.2 + s * 1.0, "height": 0.34 + s * 0.08, "depth": 6.5 + s * 4.0, "scoop": 0.0, "round": false, "rib": true}
+		&"sidepull", &"gaston":
+			return {"half_len": 5.5 + s * 5.0, "height": 0.30 + s * 0.1, "depth": 3.2, "scoop": 0.0, "round": false}
 		&"pocket":
 			return {"half_len": 3.0 + s * 3.0, "height": -0.4, "depth": 3.0 + s * 2.0, "scoop": 0.0, "round": true, "hole": true}
 		&"horn":
@@ -345,8 +373,8 @@ static func _shape(kind: StringName, s: float) -> Dictionary:
 			return {"half_len": 16.0 + s * 18.0, "height": 0.3, "depth": 5.0, "scoop": 0.0, "round": false}
 		&"chip":
 			return {"half_len": 2.5 + s * 3.0, "height": 0.12, "depth": 1.5, "scoop": 0.0, "round": false}
-		_: # undercling, sidepull, gaston: edges facing their own way
-			return {"half_len": 5.0 + s * 5.0, "height": 0.2 + s * 0.08, "depth": 2.5, "scoop": 0.0, "round": false}
+		_: # undercling and other oriented edges
+			return {"half_len": 5.5 + s * 5.0, "height": 0.24 + s * 0.08, "depth": 2.8, "scoop": 0.0, "round": false}
 
 
 ## Height added at (u along the lip, v toward its top) for a hold [param spec].

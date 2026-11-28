@@ -40,7 +40,7 @@ const CRUX_KINDS := {
 ## difficulty adds 0.6.
 const SHAKEOUT_GAP := 2.2
 ## Most holds the gap bridger may add to a pitch.
-const MAX_BRIDGES := 40
+const MAX_BRIDGES := 60
 ## Longest step between crux holds along the line, metres.
 const CRUX_STEP := 0.6
 ## How far from the line a crack can be and still be what the hands climb.
@@ -105,24 +105,55 @@ class _Build:
 	## further along the line, until WallCheck finds a way to the top.
 	func _bridge_gaps() -> void:
 		var along := func(p: Vector2) -> float: return _project(p)
+		var last_best: V2Hold = null
+		var stuck_n := 0
 		for i in MAX_BRIDGES:
 			# The free way must go too (a body that can't swing yet climbs it).
 			var found := WallCheck.search(w, along, false)
 			if found.has("path"):
 				return
 			var best: V2Hold = found.get("best")
-			var d := (_project(best.pos) if best else 1.4) + 0.5
-			var at := _at(minf(d, _length()))
+			if best != null and best == last_best:
+				stuck_n += 1
+			else:
+				last_best = best
+				stuck_n = 0
+			var base_d := _project(best.pos) if best else 1.3
+			var d := minf(base_d + 0.52, _length())
+			var at := _at(d)
 			var pos: Vector2 = at[0]
 			if pos.y > height - 0.3:
-				pos = w.top - Vector2(0, 0.5)
-			var h := _make_hand(pos + Vector2(0.18 if i % 2 == 0 else -0.18, 0), style_at(pos.y), 1.0, false)
-			h.id = "b%d" % i
+				pos = w.top - Vector2(0, 0.45)
 			var swing := _swing_at(_project(pos))
 			if not swing.is_empty():
-				# Part of the free way round a swing: tiny, as the rest of it.
+				pos += Vector2(0.0, -0.5)
+			var cand: Vector2
+			if best != null and stuck_n > 0:
+				# One hand reached best, but the trailing hand can't match or reach past it:
+				# place a companion hold right beside/just below best so the other hand can step up.
+				var side_x := 0.32 if stuck_n % 2 == 1 else -0.32
+				var dy := 0.12 if stuck_n <= 2 else -0.22
+				cand = best.pos + Vector2(side_x, dy)
+			else:
+				cand = pos + Vector2(0.16 if i % 2 == 0 else -0.16, 0.0)
+				if best != null and best.pos.distance_to(cand) > 0.72:
+					cand = best.pos + (cand - best.pos).normalized() * 0.62
+			cand.x = clampf(cand.x, 0.3, w.size.x - 0.3)
+			cand.y = clampf(cand.y, 0.4, height - 0.2)
+			# Avoid colliding with an existing hand hold.
+			for nudge in 6:
+				if not _crowded(cand, 0.2):
+					break
+				var ang := float(nudge) * TAU / 6.0
+				cand += Vector2(cos(ang), sin(ang)) * 0.22
+				cand.x = clampf(cand.x, 0.3, w.size.x - 0.3)
+				cand.y = clampf(cand.y, 0.4, height - 0.2)
+			var h := _make_hand(cand, style_at(cand.y), 1.0, false)
+			h.id = "b%d" % i
+			if not swing.is_empty():
+				# Part of the free way round a swing: small crimps, hard but climbable.
 				h.kind = &"crimp"
-				h.size = 0.1
+				h.size = 0.24
 				h.tags = PackedStringArray(["crux:" + str(swing.get("id", "")), "free_variation"])
 			w.holds.append(h)
 
@@ -332,7 +363,7 @@ class _Build:
 			var normal := Vector2(dir.y, -dir.x) if dir.y >= 0.0 else Vector2(-dir.y, dir.x)
 			if normal.x < 0.0:
 				normal = -normal
-			var off := 0.3 + rng.randf_range(0.0, 0.12)
+			var off := 0.24 + rng.randf_range(0.0, 0.1)
 			var hp := pos + normal * side * off
 			var made := _hand_at(hp, style, side)
 			# A shake-out every few metres (further apart on harder
@@ -470,7 +501,7 @@ class _Build:
 			&"sidepull":
 				return Vector2(side, -0.25).normalized()
 			&"gaston":
-				return Vector2(-side, -0.2).normalized()
+				return Vector2(side, -0.2).normalized()
 			&"undercling":
 				return Vector2(0, 1)
 		return Vector2(0, -1)
@@ -496,6 +527,8 @@ class _Build:
 			var tags := PackedStringArray(["crux:" + cid])
 			if hip != "":
 				tags.append("hip:" + hip)
+			if hip == "mantel" or hip == "mantle" or crux_kind(c) == "mantel":
+				tags.append("mantle")
 			var made: Array[V2Hold] = []
 			if special == "swing":
 				made.append_array(_swing_holds(c, span, tags))
@@ -636,19 +669,65 @@ class _Build:
 		to.tags = tags.duplicate()
 		to.tags.append("swing_to")
 		out.append(to)
-		# The free way round: tiny holds a long way apart, under the swing.
-		var d := span.x + 0.9
+		# Reachable holds along the landing crack so SwingSpecial can land
+		# lower on the arc and ClimbBody can jam straight up to swing_to and beyond.
+		if crack:
+			var y_lo := maxf(crack.points[0].y + 0.15, minf(from.pos.y - 2.2, to.pos.y - 2.0))
+			var y_hi := minf(crack.points[crack.points.size() - 1].y, to.pos.y + 1.5)
+			var ly := y_lo
+			var lk := 0
+			while ly <= y_hi + 0.01:
+				var near := crack.nearest(Vector2(to.pos.x, ly))
+				var lpos := _round(near.pos)
+				var clash := lpos.distance_to(to.pos) < 0.35 or _crowded(lpos, 0.35)
+				if not clash:
+					for o in out:
+						if o.hand and o.pos.distance_to(lpos) < 0.35:
+							clash = true
+							break
+				if not clash:
+					var lh := V2Hold.new()
+					lh.id = "%s_land%d" % [cid, lk]
+					lh.pos = lpos
+					lh.kind = &"jam"
+					lh.crack_id = crack.id
+					lh.size = clampf(_jam_size(float(near.width)), 0.45, 0.85)
+					lh.tags = PackedStringArray(["swing_landing"])
+					out.append(lh)
+					var lf := V2Hold.new()
+					lf.id = "%s_land_f%d" % [cid, lk]
+					lf.pos = _round(lpos + Vector2(-0.15 if lk % 2 == 0 else 0.15, -0.45))
+					lf.hand = false
+					lf.kind = &"jam"
+					lf.crack_id = crack.id
+					lf.size = 0.55
+					lf.tags = PackedStringArray(["swing_landing"])
+					out.append(lf)
+					lk += 1
+				ly += 0.55
+		# The free way round: small crimps under the swing, hard but climbable
+		# by the real body, staying outside the swing trigger zone.
+		var d := span.x + 0.65
 		var k := 0
-		while d < span.y - 0.6:
+		while d < span.y - 0.55:
 			var h := V2Hold.new()
 			h.id = "%s_free%d" % [cid, k]
-			h.pos = _round(_at(d)[0] + Vector2(0, -0.6 + 0.2 * (k % 2)))
+			h.pos = _round(_at(d)[0] + Vector2(0, -0.55 + 0.14 * (k % 2)))
 			h.kind = &"crimp"
-			h.size = 0.1
+			h.size = 0.24
 			h.tags = tags.duplicate()
 			h.tags.append("free_variation")
 			out.append(h)
-			d += 0.9
+			var f := V2Hold.new()
+			f.id = "%s_free_f%d" % [cid, k]
+			f.pos = _round(h.pos + Vector2(0.0, -0.65))
+			f.hand = false
+			f.kind = &"edge"
+			f.size = 0.3
+			f.tags = tags.duplicate()
+			f.tags.append("free_variation")
+			out.append(f)
+			d += 0.62
 			k += 1
 		return out
 
@@ -657,11 +736,18 @@ class _Build:
 		var z := V2Zone.new()
 		z.id = str(c.get("id", "crux"))
 		z.kind = &"crux"
-		var box := Rect2(made[0].pos, Vector2.ZERO) if not made.is_empty() else Rect2(_at(_crux_span(c).x)[0], Vector2.ZERO)
-		for h in made:
-			if h.has_tag("crux_exit"):
-				continue
-			box = box.expand(h.pos)
+		var special := crux_special(c)
+		var box: Rect2
+		if special == "swing":
+			var froms := made.filter(func(h: V2Hold) -> bool: return h.has_tag("swing_from"))
+			var origin: Vector2 = froms[0].pos if not froms.is_empty() else _at(_crux_span(c).x)[0]
+			box = Rect2(origin, Vector2.ZERO)
+		else:
+			box = Rect2(made[0].pos, Vector2.ZERO) if not made.is_empty() else Rect2(_at(_crux_span(c).x)[0], Vector2.ZERO)
+			for h in made:
+				if h.has_tag("crux_exit") or h.has_tag("free_variation") or h.has_tag("swing_landing"):
+					continue
+				box = box.expand(h.pos)
 		z.rect = box.grow(0.3)
 		# The crux system's format (cruxes/CRUXES.md, "Wall data"): name,
 		# beta, kind, special, sequence, target; plus hip, read, aid here.
@@ -674,7 +760,6 @@ class _Build:
 		var kind := crux_kind(c)
 		if kind != "":
 			data["kind"] = kind
-		var special := crux_special(c)
 		if special != "":
 			data["special"] = special
 		if special == "swing":

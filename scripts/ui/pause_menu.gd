@@ -57,7 +57,7 @@ const SETTING_HELP := [
 ]
 ## The Controls page's rows after the keys.
 ## How many keys the Controls page lists in its left column.
-const CONTROLS_PER_COLUMN := 8
+const CONTROLS_PER_COLUMN := 10
 const CONTROLS_RESET := "Reset keys"
 const CONTROLS_BACK := "Back"
 const CONTROLS_NOTE := "Menus also take the arrows, Enter, and Esc. Climbing: E eats or chalks up, Esc retreats."
@@ -372,12 +372,15 @@ func _build_controls() -> Control:
 			grid.add_child(key)
 			_control_keys[i] = key
 			grid.add_child(_label(b.pad, DIM))
-	page.add_child(_spacer(3))
+	page.add_child(_spacer(2))
+	var actions_row := HBoxContainer.new()
+	actions_row.add_theme_constant_override("separation", 18)
 	for text in [CONTROLS_RESET, CONTROLS_BACK]:
 		var label := _label(text)
-		page.add_child(label)
+		actions_row.add_child(label)
 		_control_names.append(label)
-	page.add_child(_spacer(3))
+	page.add_child(actions_row)
+	page.add_child(_spacer(2))
 	_control_note = _label("", DIM)
 	_control_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_control_note.custom_minimum_size.x = PANEL_SIZE.x - 16

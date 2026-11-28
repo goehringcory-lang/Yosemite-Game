@@ -51,6 +51,15 @@ func _n() -> Dictionary:
 
 # ------------------------------------------------------------------ geometry
 
+## True when this pitch is climbed on top-rope (anchored from the top).
+func is_top_rope() -> bool:
+	if session == null:
+		return false
+	if session.wall and bool(session.wall.info.get("top_rope", false)):
+		return true
+	return session.route != null and bool(session.route.get("top_rope"))
+
+
 ## Where the rope starts: the lower belay.
 func belay() -> Vector2:
 	return session.wall.start if session.wall else Vector2.ZERO
@@ -74,12 +83,15 @@ func path_points(to: Vector2 = Vector2.INF) -> PackedVector2Array:
 		to = session.pose.tie_in()
 	var pieces := chain()
 	var raw := PackedVector2Array([belay()])
+	if is_top_rope() and pieces.is_empty() and session.wall:
+		raw.append(session.wall.top)
 	for p in pieces:
 		raw.append(p.pos)
 	raw.append(to)
 	var out := PackedVector2Array([raw[0]])
 	for i in range(1, raw.size() - 1):
-		out.append(_biner(raw[i], raw[i - 1], raw[i + 1], pieces[i - 1].sling_m))
+		var sling := pieces[i - 1].sling_m if i - 1 < pieces.size() else 0.0
+		out.append(_biner(raw[i], raw[i - 1], raw[i + 1], sling))
 	out.append(raw[raw.size() - 1])
 	return out
 
@@ -102,6 +114,8 @@ func rope_used(points := PackedVector2Array()) -> float:
 
 ## Rope drag for [param points] (default: the rope as it runs now), 0..1.
 func drag_for(points := PackedVector2Array()) -> float:
+	if is_top_rope():
+		return 0.0
 	if points.is_empty():
 		points = path_points()
 	var bend := 0.0
@@ -164,23 +178,30 @@ func gate_of(piece_id: String) -> int:
 # ------------------------------------------------------------------ clipping
 
 func clippable() -> Array[V2Piece]:
+	if is_top_rope():
+		return []
 	var tie := session.pose.tie_in()
 	var floor_y := -INF
 	var top := chain()
 	if not top.is_empty():
 		floor_y = top[top.size() - 1].pos.y - 0.2
-	var extend := T.LONG_M - T.DRAW_M if session.rack.count("sling") > 0 else 0.0
+	var has_draw := session.rack.count("quickdraw") > 0
+	var has_sling := session.rack.count("sling") > 0
 	var fresh: Array[V2Piece] = []
 	var fixes: Array[V2Piece] = []
 	for p in session.all_pieces():
 		if p.popped:
 			continue
-		var reach := T.REACH_M + extend
 		if p.clipped:
-			if p.back_clipped and p.pos.distance_to(tie) <= T.REACH_M + p.sling_m:
+			if p.back_clipped and (p.pos - Vector2(0, p.sling_m)).distance_to(tie) <= T.REACH_M + 0.001:
 				fixes.append(p)
-		elif p.pos.y >= floor_y and (p.pos - Vector2(0, T.DRAW_M)).distance_to(tie) <= reach:
-			fresh.append(p)
+		elif p.pos.y >= floor_y:
+			if p.fixed and not has_draw and not has_sling:
+				continue
+			var can_short := (not p.fixed or has_draw) and (p.pos - Vector2(0, _sling_m(p, false))).distance_to(tie) <= T.REACH_M + 0.001
+			var can_long := has_sling and (p.pos - Vector2(0, T.LONG_M)).distance_to(tie) <= T.REACH_M + 0.001
+			if can_short or can_long:
+				fresh.append(p)
 	var nearest := func(a: V2Piece, b: V2Piece) -> bool: return a.pos.distance_to(tie) < b.pos.distance_to(tie)
 	fresh.sort_custom(nearest)
 	fixes.sort_custom(nearest)
@@ -233,6 +254,8 @@ func too_high() -> bool:
 
 
 func start_clip(piece_id: String) -> bool:
+	if is_top_rope():
+		return false
 	var p := session.piece(piece_id)
 	if p == null or p.popped or session.rope.pulling_for != "":
 		return false
@@ -240,9 +263,9 @@ func start_clip(piece_id: String) -> bool:
 	if fixing and not p.back_clipped:
 		return false
 	var item := ""
-	var long := false
+	var long := p.sling_m >= T.LONG_M - 0.05 if fixing else false
 	if not fixing:
-		var short_reach := (p.pos - Vector2(0, T.DRAW_M)).distance_to(session.pose.tie_in()) <= T.REACH_M
+		var short_reach := (p.pos - Vector2(0, _sling_m(p, false))).distance_to(session.pose.tie_in()) <= T.REACH_M + 0.001
 		if p.fixed:
 			if (short_reach or session.rack.count("sling") == 0) and session.rack.count("quickdraw") > 0:
 				item = "quickdraw"
@@ -421,8 +444,12 @@ func bail() -> void:
 
 
 ## Clips the first bolt from the ground (a stick-clip): story routes start
-## that way, the honest reason they have no ground falls.
+## that way, the honest reason they have no ground falls. Top-rope pitches
+## start anchored from the top anchor instead.
 func pitch_started() -> void:
+	if is_top_rope():
+		_anchor_top_rope()
+		return
 	if session.pitch != 0 or not session.mods.story or session.wall == null:
 		return
 	var low: V2Piece = null
@@ -442,6 +469,18 @@ func pitch_started() -> void:
 	session.bus.send(&"clipped", [low.id, false])
 
 
+func _anchor_top_rope() -> void:
+	if session == null or session.wall == null:
+		return
+	var anchor := session.wall.anchor()
+	if anchor:
+		anchor.clipped = true
+		if not session.rope.clipped.has(anchor.id):
+			session.rope.clipped.append(anchor.id)
+	if session.pose != null:
+		_update()
+
+
 # ------------------------------------------------------------------ falls
 
 ## Pieces the rope would roll out of in a fall from [param from_pos] (query):
@@ -449,6 +488,8 @@ func pitch_started() -> void:
 ## last piece left on a story route.
 func rolled_out(from_pos: Vector2) -> PackedStringArray:
 	var out := PackedStringArray()
+	if is_top_rope():
+		return out
 	var pieces := chain()
 	pieces.reverse()
 	for p in pieces:
@@ -468,6 +509,12 @@ func fall_geometry(from_pos: Vector2) -> V2Fall:
 	var f := V2Fall.new()
 	f.from_pos = from_pos
 	f.slack_m = session.rope.slack_m
+	if is_top_rope():
+		var anchor := session.wall.anchor() if session.wall else null
+		if anchor:
+			f.chain.append(anchor.id)
+		f.length_m = 0.0
+		return f
 	var rolled := rolled_out(from_pos)
 	var holding: Array[V2Piece] = []
 	for p in chain():
@@ -484,6 +531,8 @@ func fall_geometry(from_pos: Vector2) -> V2Fall:
 ## slack, plus stretch: rope out * (base + fall factor), softened less when
 ## drag binds the rope, plus the belayer's give.
 func drop_to(from_pos: Vector2, piece_id: String) -> float:
+	if is_top_rope():
+		return 0.0
 	var p := session.piece(piece_id) if piece_id != "" else null
 	var catch_y := p.pos.y - p.sling_m if p else belay().y
 	var above := maxf(0.0, from_pos.y - catch_y)
@@ -517,6 +566,8 @@ func remove(piece_id: String) -> void:
 func reset_for_pitch() -> void:
 	session.rope = V2Rope.new()
 	session.notes.erase(id())
+	if is_top_rope():
+		_anchor_top_rope()
 
 
 func phases() -> Dictionary:
@@ -583,7 +634,7 @@ class ClipPhase extends ClimbPhase:
 		if not s.sys.rope.start_clip(piece_id):
 			director.go(&"climb")
 			return
-		_opened = true
+		_opened = not bool(args.get("from_place", false))
 		director.use_hand(&"rope", s.piece(piece_id).pos)
 
 	func handle(verb: StringName, pressed: bool) -> bool:
@@ -608,6 +659,8 @@ class ClipPhase extends ClimbPhase:
 					director.return_hand()
 					director.go(&"climb")
 				elif s.sys.effort.pumped_out():
+					if s.sys.falls and s.sys.falls.has_method("note_cause"):
+						s.sys.falls.call("note_cause", "pump")
 					director.take_fall()
 				return true
 			&"aim_left", &"aim_right":
@@ -631,6 +684,6 @@ class ClipPhase extends ClimbPhase:
 			return ""
 		var rope: ClimbRope = s.sys.rope
 		if rope.too_high():
-			return "Too high to reach. Up for a long sling, or Esc and climb higher"
+			return "Too high on short draw · Up: long sling · Esc: climb higher"
 		var left := rope.arms_needed(s.rope.pulling_for) - s.rope.arms_pulled
-		return "R pulls rope (%d to go), Left/Right turns the gate, Up/Down draw or sling, Esc drops it" % left
+		return "R/Space: pull (%d left) · Left/Right: gate · Up/Down: sling · Esc: drop" % left

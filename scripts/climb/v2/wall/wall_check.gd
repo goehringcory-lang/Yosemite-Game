@@ -6,9 +6,9 @@ extends RefCounted
 ## really narrows), crux zones whose sequence has holds, and nothing outside
 ## the wall. tests/climb_v2_wall_test runs it on every pitch of every route.
 
-## Longest hand-to-hand move the line may ask for, metres. Below the body
-## stub's reach (ClimbV2.ARM_M + 0.7) so a stricter real body still fits.
-const MAX_STEP := 1.2
+## Longest hand-to-hand move the line may ask for, metres. Within the real
+## body's reach (BodyTuning.REACH_M = 0.92 m) so every pitch is climbable.
+const MAX_STEP := 0.88
 ## The search uses this share of the body stub's reach, so a slightly
 ## shorter real body still fits.
 const REACH_MARGIN := 0.97
@@ -144,11 +144,13 @@ static func _search(wall: V2Wall, along := Callable(), from_state := "", use_swi
 		if h.hand:
 			hands.append(h)
 	var reach := BodyStub.REACH * REACH_MARGIN
+	var step_max := MAX_STEP
 	var hip := wall.start + Vector2(0, 0.95)
 	var shoulder := hip + Vector2(0, ClimbV2.TORSO_M)
+	var start_reach := minf(BodyStub.REACH, BodyTuning.REACH_M + 0.3)
 	var firsts: Array[V2Hold] = []
 	for h in hands:
-		if h.pos.y > hip.y and h.pos.distance_to(shoulder) <= BodyStub.REACH:
+		if h.pos.y > hip.y and h.pos.distance_to(shoulder) <= start_reach:
 			firsts.append(h)
 	firsts.sort_custom(func(a: V2Hold, b: V2Hold) -> bool: return a.pos.y < b.pos.y)
 	if firsts.size() < 2:
@@ -193,9 +195,9 @@ static func _search(wall: V2Wall, along := Callable(), from_state := "", use_swi
 		for h in hands:
 			if h == lh or h == rh or h.pos.y < sh.y - 0.9 or h.pos.distance_to(sh) > reach:
 				continue
-			if h.pos.distance_to(rh.pos) <= reach:
+			if h.pos.distance_to(rh.pos) <= step_max:
 				next.append("%s|%s" % [h.id, rh.id])
-			if h.pos.distance_to(lh.pos) <= reach:
+			if h.pos.distance_to(lh.pos) <= step_max:
 				next.append("%s|%s" % [lh.id, h.id])
 		for n in next:
 			if not prev.has(n):

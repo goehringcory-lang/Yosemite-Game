@@ -179,6 +179,15 @@ func test_actions() -> void:
 	check(e.price_action(&"chalk").pump < 0.0, "a chalk dip eases the pump")
 	s.pose.tags.append("hang")
 	check(e.price_action(&"clip").pump < on_jug.pump, "no hang tax when hanging on the rope")
+	var sp := e.price_action(&"special", {"pump": 0.12, "gas": 0.04, "minutes": 8})
+	check(is_equal_approx(sp.pump, 0.12 * e.pump_mult()) and sp.minutes == 8 and is_equal_approx(sp.gas, 0.04 + 8 * T.GAS_PER_MINUTE), "special action honors data pump, gas and minutes")
+	var base_pull := e.price_action(&"rope_pull", {"arms": 1})
+	check(e.price_action(&"rope_pull", {"arms": 1, "cross_body": true}).pump > base_pull.pump * 1.25, "cross-body rope pull adds +30% pump")
+	check(e.price_action(&"rope_pull", {"arms": 1, "drag": 0.8}).pump > base_pull.pump, "rope drag increases pull pump")
+	check(e.price_action(&"rope_pull", {"arms": 1, "overhead_frac": 1.0}).pump > base_pull.pump, "overhead fraction increases pull pump")
+	check(e.price_action(&"rope_pull", {"arms": 1, "overflow": 2.0}).pump > base_pull.pump, "overflow rope pull adds extra pump")
+	var base_clip := e.price_action(&"clip")
+	check(e.price_action(&"clip", {"cross_body": true}).pump > base_clip.pump * 1.25, "cross-body clip adds +30% pump")
 
 
 func test_deep_and_bands() -> void:
@@ -414,5 +423,8 @@ func test_screen() -> void:
 		await get_tree().process_frame
 	check(overlay._puffs.size() > 0 and overlay._food_label != "", "a shake-out throws chalk, eating shows the food")
 	check(overlay._climber == screen.climber, "it draws on the climber")
+	s.effort.pump = 0.0
+	s.sys.effort.rest(&"jug")
+	check(overlay._toast_label == "Rest spent" and overlay._toast_age < 1.0, "resting with 0 recovery triggers Rest spent toast")
 	screen.queue_free()
 	await get_tree().process_frame

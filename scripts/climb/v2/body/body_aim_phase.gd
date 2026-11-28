@@ -98,7 +98,10 @@ func set_hip_shift(shift: Vector2) -> void:
 	var snapped := ClimbBody.clamp_shift(shift)
 	if snapped == hip_shift:
 		return
+	var was_zero := hip_shift == Vector2.ZERO
 	hip_shift = snapped
+	if was_zero != (hip_shift == Vector2.ZERO):
+		_rebuild_set()
 	director.session.bus.send(&"hip_changed", [body.base_hip() + hip_shift])
 	_preview()
 
@@ -112,15 +115,15 @@ func aim_at(hold_id: String) -> bool:
 
 
 ## Aims at the hold that lies best in [param dir] from the current aim:
-## mostly angle, then distance, with a wider fallback so no hold in a
-## cluster is unreachable by arrows.
+## mostly angle, then distance, strictly forward in [param dir] so pressing
+## Up at the topmost hold stays put instead of jumping backward.
 func aim_toward(dir: Vector2) -> void:
 	var s := director.session
 	var current := s.wall.hold(aimed)
 	var from: Vector2 = current.pos if current else (s.pose.limb(s.pose.next_hand) as V2Limb).pos
 	var best := ""
 	var best_score := -INF
-	for pass_min: float in [0.35, -0.1]:
+	for pass_min: float in [0.45, 0.01]:
 		for hid in aim_set:
 			if hid == aimed:
 				continue
@@ -143,20 +146,26 @@ func aim_toward(dir: Vector2) -> void:
 
 func hint() -> String:
 	var parts := PackedStringArray()
-	if move and not move.valid and move.reason != "":
+	var hand := "Left" if director.session.pose.next_hand == &"lh" else "Right"
+	var invalid := move != null and not move.valid and move.reason != ""
+	if invalid:
 		var why := move.reason[0].to_upper() + move.reason.substr(1)
-		parts.append(why + (" (try %s)" % fix if fix != "" else ""))
+		parts.append(why + (" (%s)" % fix if fix != "" else ""))
 	elif move:
 		var words := ClimbBody.technique_words(move)
 		if not words.is_empty():
-			parts.append(", ".join(words.slice(0, 2)))
-	var hand := "left" if director.session.pose.next_hand == &"lh" else "right"
-	if auto_swapped:
-		parts.append("%s hand goes (the other had nowhere to go)" % hand.capitalize())
+			var w := words[0]
+			parts.append(w[0].to_upper() + w.substr(1))
+	parts.append("%s hand next%s" % [hand, " (swapped)" if auto_swapped else ""])
+	if body_held:
+		parts.append("Arrows shift hips · Release to keep")
+	elif invalid:
+		parts.append("Shift+Arrows hips · Z swap")
+	elif hip_shift != Vector2.ZERO:
+		parts.append("Space move · Tap Shift reset · Z swap")
 	else:
-		parts.append("%s hand next" % hand.capitalize())
-	parts.append("Arrows aim, Space moves, hold Shift + arrows for hips (tap Shift to reset), Z swaps hand")
-	return ". ".join(parts)
+		parts.append("Arrows aim · Space move · Shift hips · Z swap")
+	return " · ".join(parts)
 
 
 # ---------------------------------------------------------------- the turn
@@ -182,9 +191,17 @@ func _new_turn() -> void:
 
 func _rebuild_set() -> void:
 	var s := director.session
+	var own: V2Limb = s.pose.limb(s.pose.next_hand)
+	var keep_own := hip_shift != Vector2.ZERO or (own.kind == &"hold" and aimed == own.id)
 	aim_set.clear()
+	var fallback_own := ""
 	for h in body.reachable(s.pose.next_hand):
+		if own.kind == &"hold" and h.id == own.id and not keep_own:
+			fallback_own = h.id
+			continue
 		aim_set.append(h.id)
+	if aim_set.is_empty() and fallback_own != "":
+		aim_set.append(fallback_own)
 	aim_set.sort()
 
 

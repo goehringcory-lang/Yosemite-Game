@@ -43,6 +43,11 @@ func options() -> Array:
 	return []
 
 
+## Index into [method options] selected by default after a step.
+func default_sel() -> int:
+	return 0
+
+
 ## What [param option] would do, without doing it (pure): for the ghost and
 ## the hint. Keys are special-specific; "say" is a short description.
 func preview(_option: Dictionary) -> Dictionary:

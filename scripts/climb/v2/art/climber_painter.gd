@@ -27,6 +27,8 @@ var ol := 1.0
 ## Single-tone silhouette for the ghost (white fill, dark outline).
 var ghost := false
 var style: ClimberStyle
+## Current light direction in texel space (synced from ClimbLookLive.sun_at).
+var light_dir := LIGHT_DIR
 
 ## Per-drawing extras, set by the climber view before [method paint]:
 ## lh/rh/lf/rf -> what the limb is doing (V2Limb kind).
@@ -116,7 +118,7 @@ func _limb_seg(a: Vector2, b: Vector2, ra: float, rb: float, ramp: PackedColorAr
 	_caps(a, b, ra, rb, ramp[L.SHADE])
 	var d := b - a
 	var n := Vector2(-d.y, d.x).normalized() if d.length() > 0.1 else Vector2(-1, 0)
-	if n.dot(LIGHT_DIR) < 0.0:
+	if n.dot(light_dir) < 0.0:
 		n = -n
 	_caps(a + n * ra * 0.22, b + n * rb * 0.22, ra * 0.74, rb * 0.74, ramp[L.BASE])
 	if ra >= 3.0:
@@ -125,23 +127,43 @@ func _limb_seg(a: Vector2, b: Vector2, ra: float, rb: float, ramp: PackedColorAr
 		_c.draw_circle(a + n * ra * 0.6 + (b - a) * 0.25, 1.0, ramp[L.HI])
 
 
-func _poly(points: PackedVector2Array, col: Color) -> void:
+## Drops consecutive duplicate points and falls back to convex hull if folded.
+func _sanitize(points: PackedVector2Array) -> PackedVector2Array:
 	if points.size() < 3:
-		return
-	if Geometry2D.triangulate_polygon(points).is_empty():
+		return PackedVector2Array()
+	var clean := PackedVector2Array()
+	for p in points:
+		if clean.is_empty() or clean[clean.size() - 1].distance_squared_to(p) > 0.01:
+			clean.append(p)
+	if clean.size() >= 2 and clean[0].distance_squared_to(clean[clean.size() - 1]) <= 0.01:
+		clean.remove_at(clean.size() - 1)
+	if clean.size() < 3:
+		return PackedVector2Array()
+	if Geometry2D.triangulate_polygon(clean).is_empty():
 		# Folded over itself (an extreme twist): its hull is close enough.
-		points = Geometry2D.convex_hull(points)
-		points.remove_at(points.size() - 1)
-		if points.size() < 3 or Geometry2D.triangulate_polygon(points).is_empty():
-			return
-	_c.draw_colored_polygon(points, col)
+		clean = Geometry2D.convex_hull(clean)
+		if clean.size() > 1 and clean[0].distance_squared_to(clean[clean.size() - 1]) <= 0.01:
+			clean.remove_at(clean.size() - 1)
+		if clean.size() < 3 or Geometry2D.triangulate_polygon(clean).is_empty():
+			return PackedVector2Array()
+	return clean
+
+
+func _poly(points: PackedVector2Array, col: Color) -> void:
+	var clean := _sanitize(points)
+	if clean.is_empty():
+		return
+	_c.draw_colored_polygon(clean, col)
 
 
 ## [param poly] with an outline round it.
 func _outlined(poly: PackedVector2Array, ramp: PackedColorArray) -> void:
-	for grown in Geometry2D.offset_polygon(poly, ol, Geometry2D.JOIN_ROUND):
+	var clean := _sanitize(poly)
+	if clean.is_empty():
+		return
+	for grown in Geometry2D.offset_polygon(clean, ol, Geometry2D.JOIN_ROUND):
 		_poly(grown, ramp[L.OUTLINE])
-	_poly(poly, _ghost_fill if ghost else ramp[L.BASE])
+	_poly(clean, _ghost_fill if ghost else ramp[L.BASE])
 
 
 ## Fills the part of [param poly] on one side of the line through [param at]
@@ -180,23 +202,27 @@ func _torso() -> void:
 		t(waist - across * (w_half + 0.01)), t(sl - up * 0.12 - across * 0.01),
 	])
 	var seat_top := r.hip + up * 0.09
+	var h_up := (Vector2.UP + up).normalized()
+	var h_ac := Vector2(h_up.y, -h_up.x)
+	var pel_mid := (r.pelvis_l + r.pelvis_r) * 0.5
 	var seat := PackedVector2Array([
 		t(seat_top - across * (w_half + 0.005)), t(seat_top + across * (w_half + 0.005)),
-		t(r.pelvis_r + Vector2(0.045, -0.02)), t(r.pelvis_r + Vector2(0.02, -0.11)),
-		t((r.pelvis_l + r.pelvis_r) * 0.5 + Vector2(0, -0.12)),
-		t(r.pelvis_l + Vector2(-0.02, -0.11)), t(r.pelvis_l + Vector2(-0.045, -0.02)),
+		t(r.pelvis_r + h_ac * 0.045 - h_up * 0.02), t(r.pelvis_r + h_ac * 0.02 - h_up * 0.11),
+		t(pel_mid - h_up * 0.12),
+		t(r.pelvis_l - h_ac * 0.02 - h_up * 0.11), t(r.pelvis_l - h_ac * 0.045 - h_up * 0.02),
 	])
 	var seat_ramp := s.pants
 	if s.bottom_style == "skirt":
 		seat = PackedVector2Array([
 			t(seat_top - across * (w_half + 0.005)), t(seat_top + across * (w_half + 0.005)),
-			t(r.pelvis_r + Vector2(0.1, -0.2)), t((r.pelvis_l + r.pelvis_r) * 0.5 + Vector2(0, -0.23)),
-			t(r.pelvis_l + Vector2(-0.1, -0.2)),
+			t(r.pelvis_r + h_ac * 0.1 - h_up * 0.2), t(pel_mid - h_up * 0.23),
+			t(r.pelvis_l - h_ac * 0.1 - h_up * 0.2),
 		])
+	var shade_sign := -1.0 if light_dir.x > 0.0 else 1.0
 	_outlined(seat, seat_ramp)
 	if not ghost:
-		_side(seat, t(r.hip), t(r.hip + up) - t(r.hip), t(r.hip + across) - t(r.hip), _shadow(0.3))
-		_c.draw_line(t(seat_top), t((r.pelvis_l + r.pelvis_r) * 0.5 + Vector2(0, -0.1)), seat_ramp[L.SHADE], ol)
+		_side(seat, t(r.hip), t(r.hip + up) - t(r.hip), (t(r.hip + across) - t(r.hip)) * shade_sign, _shadow(0.3))
+		_c.draw_line(t(seat_top), t(pel_mid - h_up * 0.1), seat_ramp[L.SHADE], ol)
 	_outlined(shirt, s.shirt)
 	if ghost:
 		return
@@ -206,8 +232,8 @@ func _torso() -> void:
 	_shirt_pattern(shirt, t_up, t_across)
 	# Form shading: the side away from the light, a lit strip on the near
 	# side, the spine, the shoulder blades and the folds under the arms.
-	_side(shirt, mid + t_across * (0.06 + 0.04 * r.twist), t_up, t_across, _shadow(0.32))
-	_side(shirt, mid - t_across * 0.12, t_up, -t_across, _light(0.18))
+	_side(shirt, mid + t_across * (0.06 * shade_sign + 0.04 * r.twist), t_up, t_across * shade_sign, _shadow(0.32))
+	_side(shirt, mid - t_across * 0.12 * shade_sign, t_up, -t_across * shade_sign, _light(0.18))
 	var spine_top := t(r.neck - up * 0.05)
 	_c.draw_line(spine_top, t(waist), _shadow(0.3), ol)
 	# Shoulder blades: a soft crease under each.
@@ -383,11 +409,11 @@ func _arm_body(l: StringName, far: bool) -> void:
 		if not ghost:
 			# The deltoid rounds the top of the arm.
 			_c.draw_circle(a + (e - a).normalized() * m(0.03), m(0.047), shirt[L.BASE])
-			_c.draw_circle(a + (e - a).normalized() * m(0.03) + LIGHT_DIR * m(0.015), m(0.02), shirt[L.LIGHT])
+			_c.draw_circle(a + (e - a).normalized() * m(0.03) + light_dir * m(0.015), m(0.02), shirt[L.LIGHT])
 		if not ghost:
 			# The pushed-up sleeve at the elbow.
 			_c.draw_circle(e, m(0.04), shirt[L.SHADE])
-			_c.draw_circle(e + (LIGHT_DIR * 1.2), m(0.026), shirt[L.LIGHT])
+			_c.draw_circle(e + (light_dir * 1.2), m(0.026), shirt[L.LIGHT])
 	if s.top_style == "vest" and not ghost:
 		_c.draw_circle(a, m(0.048), s.shirt2[L.BASE] if not far else s.shirt2[L.SHADE])
 	_hand(l, t(wrist), h, skin, far)
@@ -423,7 +449,7 @@ func _hand(l: StringName, wrist: Vector2, at: Vector2, skin: PackedColorArray, f
 	_outlined(palm, main)
 	if ghost:
 		return
-	_side(palm, base, dir, -side if side.dot(LIGHT_DIR) > 0 else side, main[L.SHADE])
+	_side(palm, base, dir, -side if side.dot(light_dir) > 0 else side, main[L.SHADE])
 	if kind == &"hold" or kind == &"smear":
 		# Knuckles: a lit ridge across the back of the hand; tented high on a crimp.
 		var ridge := base + dir * len * (0.72 if hold == &"crimp" else 0.62)
@@ -492,16 +518,24 @@ func _shoe(l: StringName, ankle: Vector2, at: Vector2, far: bool) -> void:
 	var side_on := absf(_r.twist) > 0.5 or kind == &"free"
 	var dir := (at - ankle).normalized() if at.distance_to(ankle) > 0.5 else Vector2.DOWN
 	if side_on:
-		# In profile: heel at the ankle, the toe pointing the way you face.
+		# In profile: when edging on rock, the toe lands on the foothold contact
+		# point and the heel sits behind; when dangling free, center under ankle.
 		var toe_x := signf(_r.twist) if _r.twist != 0.0 else (-1.0 if l == &"lf" else 1.0)
-		var toe := at + Vector2(toe_x * m(0.11), m(0.01))
-		var heel := at + Vector2(-toe_x * m(0.035), -m(0.02))
-		var shape := PackedVector2Array([heel + Vector2(0, -m(0.045)), ankle + Vector2(toe_x * m(0.03), 0),
-			toe + Vector2(0, -m(0.025)), toe + Vector2(toe_x * m(0.012), m(0.006)), heel + Vector2(0, m(0.018))])
+		var on_rock := kind != &"free"
+		var toe := at if on_rock else at + Vector2(toe_x * m(0.085), m(0.008))
+		var heel := at + Vector2(-toe_x * m(0.125), -m(0.015)) if on_rock else at + Vector2(-toe_x * m(0.04), -m(0.015))
+		var instep := Vector2(lerpf(heel.x, toe.x, 0.58), minf(ankle.y + m(0.015), toe.y - m(0.032)))
+		var shape := PackedVector2Array([
+			heel + Vector2(0, -m(0.042)),
+			instep,
+			toe + Vector2(-toe_x * m(0.018), -m(0.024)),
+			toe + Vector2(toe_x * m(0.004), m(0.004)),
+			heel + Vector2(0, m(0.014)),
+		])
 		_outlined(shape, upper)
 		if not ghost:
-			_c.draw_line(heel + Vector2(0, m(0.016)), toe + Vector2(0, m(0.004)), rub[L.BASE], m(0.016))
-			_c.draw_line(ankle + Vector2(toe_x * m(0.02), m(0.01)), toe + Vector2(-toe_x * m(0.03), -m(0.02)), upper[L.LIGHT], ol)
+			_c.draw_line(heel + Vector2(0, m(0.012)), toe + Vector2(0, m(0.002)), rub[L.BASE], m(0.016))
+			_c.draw_line(instep, toe + Vector2(-toe_x * m(0.025), -m(0.018)), upper[L.LIGHT], ol)
 		return
 	# From behind: the heel cup, rubber round the bottom, a pull tab.
 	var w := m(0.042)
@@ -515,7 +549,7 @@ func _shoe(l: StringName, ankle: Vector2, at: Vector2, far: bool) -> void:
 	var sole_h := h * (0.42 if kind == &"smear" else 0.3)
 	_clip(cup, PackedVector2Array([c + Vector2(-w * 2, h * 0.62 - sole_h), c + Vector2(w * 2, h * 0.62 - sole_h),
 		c + Vector2(w * 2, h), c + Vector2(-w * 2, h)]), rub[L.BASE])
-	_side(cup, c, Vector2.DOWN, Vector2.RIGHT, Color(upper[L.SHADE], 0.8))
+	_side(cup, c, Vector2.DOWN, Vector2.LEFT if light_dir.x > 0.0 else Vector2.RIGHT, Color(upper[L.SHADE], 0.8))
 	_c.draw_rect(Rect2(c + Vector2(-1, -h * 0.5 - m(0.012)), Vector2(2, m(0.018))), Color("2b2a30"))
 
 
@@ -572,13 +606,13 @@ func _head() -> void:
 	if s.hair_style == "bald":
 		_c.draw_circle(hair_c, rad + ol, s.skin[L.OUTLINE])
 		_c.draw_circle(hair_c, rad, s.skin[L.BASE])
-		_c.draw_circle(hair_c + LIGHT_DIR * rad * 0.35, rad * 0.4, s.skin[L.LIGHT])
+		_c.draw_circle(hair_c + light_dir * rad * 0.35, rad * 0.4, s.skin[L.LIGHT])
 	else:
 		var hr := rad * (1.12 if s.hair_style == "wild" else 1.0)
 		_c.draw_circle(hair_c, hr + ol, s.hair[L.OUTLINE])
 		_c.draw_circle(hair_c, hr, s.hair[L.SHADE])
-		_c.draw_circle(hair_c + LIGHT_DIR * hr * 0.18, hr * 0.8, s.hair[L.BASE])
-		_c.draw_circle(hair_c + LIGHT_DIR * hr * 0.5, hr * 0.28, s.hair[L.LIGHT])
+		_c.draw_circle(hair_c + light_dir * hr * 0.18, hr * 0.8, s.hair[L.BASE])
+		_c.draw_circle(hair_c + light_dir * hr * 0.5, hr * 0.28, s.hair[L.LIGHT])
 		# Strands at the nape.
 		for i in 5:
 			var x := hair_c + across * rad * (-0.6 + i * 0.3) - up * rad * 0.55
@@ -602,6 +636,7 @@ func _hat(hc: Vector2, rad: float, up: Vector2, across: Vector2, yaw: float, pit
 	var s := style
 	var h := s.hat
 	var tilt := up * rad * 0.12 * pitch
+	var shade_sign := -1.0 if light_dir.x > 0.0 else 1.0
 	match s.hat_kind:
 		"none":
 			return
@@ -618,8 +653,8 @@ func _hat(hc: Vector2, rad: float, up: Vector2, across: Vector2, yaw: float, pit
 			crown.append(top - across * rad * 1.05 - up * rad * 0.2)
 			crown.append(top + across * rad * 1.05 - up * rad * 0.2)
 			_outlined(crown, h)
-			_side(crown, top, up, across, h[L.SHADE])
-			_c.draw_circle(top + up * rad * 0.45 - across * rad * 0.35, rad * 0.22, h[L.LIGHT])
+			_side(crown, top, up, across * shade_sign, h[L.SHADE])
+			_c.draw_circle(top + up * rad * 0.45 - across * rad * 0.35 * shade_sign, rad * 0.22, h[L.LIGHT])
 			if s.hat_kind == "beanie":
 				_c.draw_line(top - across * rad * 1.05 - up * rad * 0.12, top + across * rad * 1.05 - up * rad * 0.12, h[L.SHADE], m(0.03))
 				_c.draw_circle(top + up * rad * 0.98, rad * 0.2, h[L.LIGHT])
@@ -648,8 +683,8 @@ func _hat(hc: Vector2, rad: float, up: Vector2, across: Vector2, yaw: float, pit
 				crown_c + across * cw * 0.92 + up * rad * 0.3, crown_c + across * cw * 0.5 + up * rad * (0.55 if s.hat_kind != "campaign" else 0.85),
 				crown_c - across * cw * 0.5 + up * rad * (0.55 if s.hat_kind != "campaign" else 0.85), crown_c - across * cw * 0.92 + up * rad * 0.3])
 			_outlined(crown, h)
-			_side(crown, crown_c, up, across, h[L.SHADE])
-			_side(crown, crown_c - across * cw * 0.5, up, -across, h[L.LIGHT])
+			_side(crown, crown_c, up, across * shade_sign, h[L.SHADE])
+			_side(crown, crown_c - across * cw * 0.5 * shade_sign, up, -across * shade_sign, h[L.LIGHT])
 			# The band.
 			_c.draw_line(brim_c - across * cw + up * rad * 0.12, brim_c + across * cw + up * rad * 0.12, Color("3a2a20"), m(0.025))
 

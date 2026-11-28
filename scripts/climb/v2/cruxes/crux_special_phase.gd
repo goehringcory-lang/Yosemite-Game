@@ -35,7 +35,7 @@ func enter(p_director: ClimbDirector, args := {}) -> void:
 		if spot.is_empty():
 			spot = {"id": "special_%s" % kind, "kind": String(kind), "name": String(kind).capitalize(), "rect": V2Data.rect_arr(Rect2(at - Vector2(1, 1), Vector2(2, 3)))}
 		special = sys.make_special(kind, spot)
-		sel = 0
+		sel = special.default_sel() if special else 0
 		_say = ""
 	if special == null:
 		# Nothing knows this kind: carry on climbing.
@@ -70,10 +70,10 @@ func handle(verb: StringName, pressed: bool) -> bool:
 	if verb != &"cancel":
 		_retreat_armed = false
 	match verb:
-		&"aim_left", &"aim_down":
+		&"aim_left", &"aim_up":
 			_cycle(-1)
 			return true
-		&"aim_right", &"aim_up":
+		&"aim_right", &"aim_down":
 			_cycle(1)
 			return true
 		&"commit":
@@ -114,11 +114,15 @@ func do_option(option: Dictionary) -> void:
 		director.rest(fx.rest)
 	if fx.has("hang"):
 		director.hang_at(fx.hang, fx.get("tags", PackedStringArray()))
+		if bool(fx.get("clear_hang", false)):
+			var idx := s.pose.tags.find("hang")
+			if idx >= 0:
+				s.pose.tags.remove_at(idx)
 	if int(fx.get("aid", 0)) > 0:
 		director.count_aid(int(fx.aid))
 	s.bus.send(&"special_step", [special.kind, fx.get("step", {})])
 	_say = str(fx.get("say", ""))
-	sel = 0
+	sel = special.default_sel()
 	if bool(fx.get("done", false)):
 		var ok := bool(fx.get("ok", true))
 		var kind := special.kind
@@ -151,15 +155,19 @@ func _save() -> void:
 
 
 func hint() -> String:
+	if _retreat_armed:
+		return "Press Esc again to retreat"
 	if special == null:
 		return ""
 	var o := chosen()
-	var p := special.preview(o)
-	var line := "%s: %s" % [special.title(), str(o.get("label", ""))]
-	if str(p.get("say", "")) != "":
-		line += " (%s)" % p.say
 	var n := options().size()
-	return line + ("   Arrows: %d choices. Space: do it. V rests, E eats." % n if n > 1 else "   Space: do it. V rests, E eats.")
+	var controls := "Arrows: pick · Space: do · V: rest · E: eat" if n > 1 else "Space: do · V: rest · E: eat"
+	var label := str(o.get("label", ""))
+	var line := "%s — %s" % [label, controls] if label != "" else controls
+	if line.length() > 82:
+		var max_l := maxi(10, 82 - controls.length() - 4)
+		line = "%s… — %s" % [label.left(max_l), controls]
+	return line
 
 
 ## The last thing you felt or heard (for the overlay's caption).

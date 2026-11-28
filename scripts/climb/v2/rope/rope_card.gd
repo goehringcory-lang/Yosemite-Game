@@ -42,8 +42,8 @@ func _font() -> Font:
 	return ThemeDB.fallback_font
 
 
-func _text(at: Vector2, text: String, color := INK, font_size := 13) -> void:
-	draw_string(_font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+func _text(at: Vector2, text: String, color := INK, font_size := 13, max_w := -1.0) -> void:
+	draw_string(_font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, max_w, font_size, color)
 
 
 func _panel(rect: Rect2) -> void:
@@ -71,19 +71,24 @@ func _drag_bar(at: Vector2, drag: float) -> void:
 
 
 func _draw_strip(s: ClimbSession) -> void:
-	var rect := Rect2(size.x - W - 12, size.y - 62, W, 50)
+	var rect := Rect2(size.x - W - 12, size.y - 82, W, 50)
 	_panel(rect)
 	var o := rect.position + Vector2(10, 18)
+	if rope.is_top_rope():
+		_text(o, "Rope", DIM, 12)
+		_text(o + Vector2(40, 0), "On top-rope", GOOD, 12, W - 60)
+		_text(o + Vector2(0, 20), "Anchored above · tight belay", DIM, 12, W - 20)
+		return
 	_text(o, "Rope", DIM, 12)
 	_text(o + Vector2(40, 0), "%d clipped" % rope.chain().size(), INK, 12)
 	_text(o + Vector2(130, 0), "drag", DIM, 12)
 	_drag_bar(o + Vector2(164, -8), s.rope.drag)
 	var f := rope.fall_preview()
 	var by := s.piece(f.caught_by)
-	var line := "Fall now: %.1f m" % f.drop_m
-	line += " onto %s" % _name(by).to_lower() if by else " onto the belay"
+	var line := "Fall: %.1f m" % f.drop_m
+	line += " onto %s" % _name(by).to_lower() if by else " onto belay"
 	var warn: bool = not (f.rolls as PackedStringArray).is_empty()
-	_text(o + Vector2(0, 20), line + ("  (rope rolls out of one!)" if warn else ""), WARN if warn else INK, 12)
+	_text(o + Vector2(0, 20), line + ("  (back-clipped!)" if warn else ""), WARN if warn else INK, 12, W - 20)
 
 
 func _draw_clip(s: ClimbSession) -> void:
@@ -91,13 +96,13 @@ func _draw_clip(s: ClimbSession) -> void:
 	var p := s.piece(h.get("piece", ""))
 	if p == null:
 		return
-	var rect := Rect2(size.x - W - 12, size.y - 150, W, 138)
+	var rect := Rect2(size.x - W - 12, size.y - 170, W, 138)
 	_panel(rect)
 	var o := rect.position + Vector2(10, 20)
 	var what := "Re-clipping" if h.fixing else "Clipping"
 	var on := "long sling" if h.long else ("quickdraw" if p.fixed else "its own sling")
-	_text(o, "%s %s" % [what, _name(p).to_lower()], INK, 14)
-	_text(o + Vector2(0, 17), "on a " + on, DIM, 12)
+	_text(o, "%s %s" % [what, _name(p).to_lower()], INK, 14, W - 20)
+	_text(o + Vector2(0, 17), "on a " + on, DIM, 12, W - 20)
 	# Pulls: one pip per arm-length, filled as you pull.
 	var need := rope.arms_needed(s.rope.pulling_for)
 	_text(o + Vector2(0, 40), "Pulls", DIM, 12)
@@ -110,7 +115,8 @@ func _draw_clip(s: ClimbSession) -> void:
 	# The gate against the line above.
 	var gx := o.x + 150
 	_text(Vector2(gx, o.y + 40), "Gate", DIM, 12)
-	_arrow(Vector2(gx + 50, o.y + 36), int(h.gate), INK)
+	var gate_col := WARN if rope.warns_back_clip() else (ROPE if rope.cross_body() else INK)
+	_arrow(Vector2(gx + 50, o.y + 36), int(h.gate), gate_col)
 	var line := rope.line_dir(p)
 	_text(o + Vector2(0, 62), "Line", DIM, 12)
 	if line == 0:
@@ -138,9 +144,9 @@ func _draw_clip(s: ClimbSession) -> void:
 		color = ROPE
 	else:
 		note = "Clean clip"
-	_text(o + Vector2(0, 86), note, color, 13)
+	_text(o + Vector2(0, 86), note, color, 13, W - 20)
 	var f := rope.fall_preview()
-	_text(o + Vector2(0, 106), "Blow it now: %.1f m fall" % f.drop_m, DIM, 12)
+	_text(o + Vector2(0, 106), "Blow it now: %.1f m fall" % f.drop_m, DIM, 12, W - 20)
 
 
 func _arrow(at: Vector2, dir: int, color: Color) -> void:

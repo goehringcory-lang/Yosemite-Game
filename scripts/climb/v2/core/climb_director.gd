@@ -46,6 +46,7 @@ func setup(route: RouteData, seed := 0, mods: V2Modifiers = null, rack: V2Rack =
 				_phases[phase] = given[phase]
 			else:
 				push_warning("ClimbDirector: %s can't supply phase %s" % [system.id(), phase])
+	session.bus.clipped.connect(_on_clipped)
 	session.bus.piece_cleaned.connect(_on_piece_cleaned)
 	session.bus.crux_sent.connect(_on_crux_sent)
 	return session
@@ -87,6 +88,11 @@ func go(phase: StringName, args := {}) -> void:
 	_retreat_armed = false
 	session.bus.send(&"phase_changed", [from, phase])
 	current.enter(self, args)
+
+
+## True while a single Esc has armed retreat (waiting for a second Esc).
+func retreat_armed() -> bool:
+	return _retreat_armed
 
 
 ## A verb (ClimbInput) from the player or a bot. True if something used it.
@@ -183,12 +189,14 @@ func spend(cost: V2Cost) -> void:
 
 ## Comes off: rope works out the fall, falls decides it, popped pieces are
 ## unclipped, the body hangs where it settles and the fall is paid for.
-func take_fall() -> V2Fall:
+func take_fall(cause := "") -> V2Fall:
 	var s := session.sys
 	s.body.return_hand()
 	if session.rope.pulling_for != "":
 		s.rope.cancel_clip()
 	var fall := s.rope.fall_geometry(session.pose.tie_in())
+	if cause != "" and s.falls.has_method("note_cause"):
+		s.falls.note_cause(cause)
 	fall = s.falls.resolve(fall)
 	for piece_id in fall.popped:
 		s.rope.remove(piece_id)
@@ -234,6 +242,8 @@ func eat(food_id := "") -> bool:
 		return false
 	spend(session.sys.effort.price_action(&"eat"))
 	session.result.food_eaten.append(food_id)
+	if current:
+		current.refresh()
 	return true
 
 
@@ -299,6 +309,12 @@ func _close() -> void:
 	current = null
 
 
+func _on_clipped(_piece_id: String, back_clipped: bool) -> void:
+	session.result.clips += 1
+	if back_clipped:
+		session.result.back_clips += 1
+
+
 func _on_piece_cleaned(piece_id: String, grade: String) -> void:
 	var p := session.piece(piece_id)
 	session.result.placements.append({"gear_id": p.gear_id if p else "", "quality": p.quality if p else 0.0, "grade": grade})
@@ -311,17 +327,25 @@ func _on_crux_sent(_zone_id: String, clean: bool) -> void:
 		session.result.slipped_cruxes += 1
 
 
-## Before the first move: look up the pitch. Any commit starts climbing.
-## (Thread 10 makes this the real read-the-route view.)
+## Before the first move: look up the pitch. Commit starts climbing; Esc arms
+## retreat (Esc again backs out of the climb).
 class ReadPhase extends ClimbPhase:
 	func handle(verb: StringName, pressed: bool) -> bool:
-		if pressed and verb == &"commit":
+		if not pressed:
+			return false
+		if verb == &"commit":
 			director.go(&"climb")
+			return true
+		if verb == &"cancel":
+			if director._retreat_armed:
+				director.retreat()
+			else:
+				director._retreat_armed = true
 			return true
 		return false
 
 	func hint() -> String:
-		return "Look up the pitch. Space to start climbing"
+		return "Up/Down scan pitch · Space to climb · Esc to back out"
 
 
 class ResultPhase extends ClimbPhase:

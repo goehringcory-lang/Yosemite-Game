@@ -101,6 +101,13 @@ func price_action(kind: StringName, data := {}) -> V2Cost:
 	var pump := float(a[0])
 	var gas := float(a[1])
 	var minutes := int(a[2])
+	if kind == &"special":
+		if data.has("pump"):
+			pump = float(data["pump"])
+		if data.has("gas"):
+			gas = float(data["gas"])
+		if data.has("minutes"):
+			minutes = int(data["minutes"])
 	if kind in T.TAXED and session.phase != &"belay":
 		# The hold the hanging hand is on (gear passes it), else both hands' holds.
 		var h := session.wall.hold(str(data.get("hand_hold", ""))) if session.wall and data.has("hand_hold") else null
@@ -112,6 +119,18 @@ func price_action(kind: StringName, data := {}) -> V2Cost:
 			pump += T.HANG_TAX * held_demand()
 	if kind == &"rope_pull" and int(data.get("arms", 1)) > T.OVERHEAD_ARMS:
 		pump *= T.OVERHEAD_MULT
+	if kind == &"rope_pull" or kind == &"clip":
+		var overflow := maxf(0.0, float(data.get("overflow", 0.0)))
+		if overflow > 0.0:
+			pump += T.OVERFLOW_PUMP * overflow
+		var drag := clampf(float(data.get("drag", 0.0)), 0.0, 1.0)
+		if drag > 0.0:
+			pump *= 1.0 + T.DRAG_PUMP_MULT * drag
+		var overhead := clampf(float(data.get("overhead_frac", 0.0)), 0.0, 1.0)
+		if overhead > 0.0:
+			pump *= 1.0 + T.OVERHEAD_FRAC_MULT * overhead
+		if bool(data.get("cross_body", false)):
+			pump *= T.CROSS_BODY_MULT
 	if kind == &"fall":
 		gas += T.FALL_GAS_PER_M * float(data.get("drop_m", 0.0))
 		if data.get("hard", false):
@@ -351,17 +370,21 @@ func rest(kind: StringName) -> V2Cost:
 	var e := session.effort
 	var n := _note()
 	var minutes := T.REST_MINUTES
+	var gain := 0.0
 	if kind == &"belay":
+		var before := e.pump
 		e.pump = deep() * 0.5
 		n["deep"] = deep() * 0.5
 		e.water = 1.0
+		gain = maxf(0.0, before - e.pump)
 		minutes = T.BELAY_MINUTES
 	else:
-		var gain := rest_gain(kind)
+		gain = rest_gain(kind)
 		e.pump = maxf(0.0, e.pump - gain)
-		if kind == &"stance":
+		if kind == &"stance" or kind == &"hang":
 			n["deep"] = maxf(0.0, deep() - T.STANCE_DEEP)
 		n["arm"] = "rh" if n.get("arm", "lh") == "lh" else "lh"
+	n["last_rest_gain"] = gain
 	n["since_chalk"] = 0 if session.mods.has_chalk else int(n.get("since_chalk", 0))
 	n["steadied"] = false
 	session.bus.send(&"rested", [kind])

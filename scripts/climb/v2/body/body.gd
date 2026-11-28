@@ -102,6 +102,9 @@ func _launch_hip(pose: V2Pose, hand: StringName, wall: V2Wall) -> Vector2:
 	var hip := Vector2(mid_x, stay.pos.y - ClimbV2.TORSO_M - BodyTuning.STAY_ABOVE)
 	if pose.tags.has("layback"):
 		hip.x = lerpf(hip.x, pose.hip.x, 0.4)
+	if pose.tags.has("reposition"):
+		var carry := (pose.hip - hip).clamp(BodyTuning.HIP_MIN * 0.6, BodyTuning.HIP_MAX * 0.6)
+		hip += carry * 0.65
 	hip.y = maxf(hip.y, wall.start.y + 0.75)
 	return Vector2(snappedf(hip.x, 0.001), snappedf(hip.y, 0.001))
 
@@ -549,7 +552,7 @@ func _solve(pose: V2Pose, hand: StringName, hold_id: String, hip_shift: Vector2)
 		m.to.set_limb(hand, V2Limb.make(&"hold", h.pos, h.id))
 	m.to.set_limb(&"lf", lf)
 	m.to.set_limb(&"rf", rf)
-	for tag in ["flag", "dropknee", "backstep", "layback", "stem", "highstep", "heelhook"]:
+	for tag in ["reposition", "flag", "dropknee", "backstep", "layback", "stem", "highstep", "heelhook"]:
 		if m.has_tag(tag):
 			m.to.tags.append(tag)
 	if target_jam != "":

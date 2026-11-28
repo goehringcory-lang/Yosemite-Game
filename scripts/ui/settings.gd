@@ -141,6 +141,10 @@ const BINDINGS := [
 	{"id": "wildlife", "name": "Wildlife", "actions": ["wildlife"], "key": KEY_N, "pad": "Y, then RB"},
 	{"id": "logbook", "name": "Logbook", "actions": ["logbook"], "key": KEY_L, "pad": "Y, then RB"},
 	{"id": "camera", "name": "Camera", "actions": ["camera"], "key": KEY_F, "pad": "RB"},
+	{"id": "climb_swap", "name": "Swap hand", "actions": ["climb_swap"], "key": KEY_Z, "pad": "LB"},
+	{"id": "climb_rope", "name": "Clip rope", "actions": ["climb_rope"], "key": KEY_R, "pad": "RB"},
+	{"id": "climb_rack", "name": "Open rack", "actions": ["climb_rack"], "key": KEY_T, "pad": "Back"},
+	{"id": "climb_rest", "name": "Shake out", "actions": ["climb_rest"], "key": KEY_V, "pad": "Y"},
 ]
 ## Keys the menus need, so they can't be given to anything else.
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
@@ -552,7 +556,7 @@ static func key_text(keyboard: String) -> String:
 	if keys.is_empty():
 		return keyboard
 	if _key_pattern == null:
-		_key_pattern = RegEx.create_from_string("(?<![A-Za-z])(WASD|Space|Shift|[EGMJQBPF])(?![A-Za-z])")
+		_key_pattern = RegEx.create_from_string("(?<![A-Za-z])(WASD|Space|Shift|[EGMJQBPFZRTV])(?![A-Za-z])")
 	var out := ""
 	var at := 0
 	for found in _key_pattern.search_all(keyboard):
@@ -562,7 +566,11 @@ static func key_text(keyboard: String) -> String:
 	return out + keyboard.substr(at)
 
 
-const _HINT_IDS := {"Space": "use", "Shift": "run", "E": "interact", "G": "gift", "M": "map", "J": "journal", "Q": "quests", "B": "backpack", "P": "press", "F": "camera"}
+const _HINT_IDS := {
+	"Space": "use", "Shift": "run", "E": "interact", "G": "gift", "M": "map",
+	"J": "journal", "Q": "quests", "B": "backpack", "P": "press", "F": "camera",
+	"Z": "climb_swap", "R": "climb_rope", "T": "climb_rack", "V": "climb_rest",
+}
 
 
 static func _hint_name(token: String) -> String:
