@@ -5,7 +5,7 @@
 [node name="GlenAulinDoors" type="Node2D"]
 
 [node name="MayLakeTrail" parent="." instance=ExtResource("1_door")]
-position = Vector2(1584, 752)
+position = Vector2(432, 1952)
 label = "Trail to May Lake, 8.6 miles"
 target_region = "may_lake"
 target_spawn = "glen_aulin_trail"

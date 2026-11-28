@@ -2414,7 +2414,7 @@ shape = SubResource("RectangleShape2D_1243p")
 position = Vector2(2784, 64)
 label = "Trail to Glen Aulin, 8.6 miles"
 target_region = "glen_aulin"
-target_spawn = "camp"
+target_spawn = "may_lake_trail"
 minutes = 270
 
 [node name="MountainHemlock0" type="StaticBody2D" parent="Entities" unique_id=28807734]

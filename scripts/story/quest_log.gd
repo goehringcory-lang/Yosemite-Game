@@ -120,6 +120,15 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/bellamy_winter_train.tres"),
 	# Hetch Hetchy: Muir's lost valley, seen from Kolana Overlook at dusk.
 	preload("res://data/quests/muir_valley_under_water.tres"),
+	# The High Sierra Camps (HighSierraStory): five canvas camps a day's walk
+	# apart out of Tuolumne, one story each, in any order, then Jennie Curry's
+	# loop of all five.
+	preload("res://data/quests/kochakji_camp_mail.tres"),
+	preload("res://data/quests/curry_marys_lake.tres"),
+	preload("res://data/quests/ansel_sunrise.tres"),
+	preload("res://data/quests/hodges_patrol_log.tres"),
+	preload("res://data/quests/matthes_highest_camp.tres"),
+	preload("res://data/quests/curry_six_days.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [

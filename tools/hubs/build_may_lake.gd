@@ -260,7 +260,7 @@ func _place_exits_may() -> void:
 	region_exit("MayLakeRoad", tile_pos(ROAD_X + 0.5, -0.5), Vector2(64, 16), "May Lake Road, to the Tioga Road", "tenaya_lake", "may_lake_road")
 	# On north past the camp to Raisin Lake and Glen Aulin: the next High
 	# Sierra Camp on the loop, 8.6 miles.
-	_trail_door("GlenAulinTrail", foot(86.5, 1), "Trail to Glen Aulin, 8.6 miles", "glen_aulin", "camp", 270)
+	_trail_door("GlenAulinTrail", foot(86.5, 1), "Trail to Glen Aulin, 8.6 miles", "glen_aulin", "may_lake_trail", 270)
 	# The use trail up Mount Hoffmann leaves the map to the left.
 	_road_out("HoffmannUseTrail", tile_pos(-0.5, 26.5), Vector2(16, 64), "Mount Hoffmann use trail",
 		"The use trail climbs steeply up Mount Hoffmann's south-west slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon.")

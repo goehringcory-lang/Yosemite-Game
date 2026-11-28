@@ -19,7 +19,7 @@ const FOOTPRINT := {
 	"mailbox": Vector2(6, 6), "porch_chair": Vector2(16, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["valley_map", "prints"]
+const ON_WALL := ["valley_map", "prints", "loop_map"]
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -147,6 +147,7 @@ func _draw() -> void:
 		"loft": _draw_ladder()
 		"writing_desk": _draw_desk()
 		"register_stand": _draw_register()
+		"loop_map": _draw_loop_map()
 
 
 func _shadow(width: float, height := 6.0) -> void:
@@ -307,6 +308,27 @@ func _draw_hearth() -> void:
 	_fire(Vector2(0, -5), 26)
 	# the hearthstone apron
 	_box(Rect2(-34, -4, 68, 8), STONE_HI)
+
+
+## Mary Tresidder's map of the High Sierra loop (HighSierraStory): a ring of
+## trail through six camps, a star by each, and gold for a loop in one go.
+func _draw_loop_map() -> void:
+	var r := Rect2(-18, -82, 36, 30)
+	draw_rect(r.grow(2), INK)
+	draw_rect(r.grow(1), WOOD_HI)
+	draw_rect(r, Color("ece2c4"))
+	# a granite shading and a lake or two
+	draw_rect(Rect2(-16, -80, 14, 8), Color("d8ccb0"))
+	draw_rect(Rect2(6, -66, 6, 3), Color(0.4, 0.55, 0.8, 0.5))
+	# the loop: Tuolumne at the top right, round anticlockwise
+	var camps := [Vector2(10, -76), Vector2(-4, -78), Vector2(-13, -70), Vector2(-9, -61), Vector2(0, -56), Vector2(12, -62)]
+	for i in camps.size():
+		draw_line(camps[i], camps[(i + 1) % camps.size()], Color("a0522d"), 1.0)
+	var star := Color("e0b030") if HighSierraStory.walked_unbroken() else Color("c83a2a")
+	for i in camps.size():
+		draw_rect(Rect2(camps[i] - Vector2(1, 1), Vector2(2, 2)), Color("3a3a5a") if i == 0 else star)
+	# your name at the bottom
+	draw_line(Vector2(-12, -54), Vector2(4, -54), Color("3a3a5a"), 1.0)
 
 
 func _draw_prints() -> void:
