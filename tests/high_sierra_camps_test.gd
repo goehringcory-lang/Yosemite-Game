@@ -88,7 +88,7 @@ func test_visit_and_stay(world: Node) -> void:
 	GameClock.paused = true
 	check(HighSierraCamps.has_visited("glen_aulin"), "coming into Glen Aulin marks the visit")
 	check(QuestLog.is_unlocked("hsc_visit_glen_aulin"), "as quest ability hsc_visit_glen_aulin")
-	check(visited == ["glen_aulin"], "camp_visited fires once")
+	check(visited == ["glen_aulin"], "camp_visited fires once on the way in, not every frame")
 	check(HighSierraCamps.visited_count() == 1, "visited_count")
 
 	GameClock.season = GameClock.Season.WINTER
@@ -108,6 +108,15 @@ func test_visit_and_stay(world: Node) -> void:
 	var camp: Marker2D = world.region.get_spawn("camp")
 	check(camp != null and world.player.global_position.distance_to(camp.global_position) < 64.0, "by the camp marker")
 	check(HighSierraCamps.stayed_count() == 1, "stayed_count")
+	# every night is a night (HighSierraStory counts nights in a row)
+	var stayed := []
+	HighSierraCamps.camp_stayed.connect(func(id: String) -> void: stayed.append(id))
+	check(HighSierraCamps.stay("glen_aulin"), "a second night")
+	waited = 0
+	while world.get("_busy") and waited < 3000:
+		await get_tree().process_frame
+		waited += 1
+	check(stayed == ["glen_aulin"], "camp_stayed fires for the second night too")
 
 	var bed: HscBed = (load("res://scenes/objects/hsc_bed.tscn") as PackedScene).instantiate()
 	bed.camp_id = "glen_aulin"
