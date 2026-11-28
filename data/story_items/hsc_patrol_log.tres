@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/hsc_patrol_log.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "hsc_patrol_log"
+display_name = "Merced Lake Patrol Log"
+description = "Ranger Hodges's green field logbook for the Merced Lake patrol. Ranger after ranger has signed it at the lake, and before the rangers, the troopers who rode patrol up here. The newest page is blank."
+icon = ExtResource("1_icon")
