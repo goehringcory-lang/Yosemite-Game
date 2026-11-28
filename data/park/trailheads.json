@@ -26,6 +26,8 @@
 		{"id":"dog_lake","kind":"parking","lonlat":[-119.35124,37.87638],"name":"Dog Lake and Lembert Dome Parking","node":"Travel_Dog_Lake_Parking","pos":[3856.0,704.0],"region":"tuolumne_meadows","spawn":"lembert_dome"},
 		{"id":"cathedral_lakes","kind":"trailhead","lonlat":[-119.42306,37.83904],"name":"Cathedral Lakes","pos":[952.0,1256.0],"region":"cathedral_lakes","spawn":"lower_lake"},
 		{"id":"glen_aulin","kind":"campground","lonlat":[-119.42355,37.91274],"name":"Glen Aulin High Sierra Camp","pos":[1304.0,360.0],"region":"glen_aulin","spawn":"camp"},
+		{"id":"may_lake_trailhead","kind":"trailhead","lonlat":[-119.48644,37.84439],"name":"May Lake Trailhead","pos":[3128.0,1800.0],"region":"may_lake","spawn":"trailhead"},
+		{"id":"may_lake","kind":"campground","lonlat":[-119.49096,37.84922],"name":"May Lake High Sierra Camp","pos":[2264.0,632.0],"region":"may_lake","spawn":"camp"},
 		{"id":"vogelsang","kind":"campground","lonlat":[-119.34684,37.7956],"name":"Vogelsang High Sierra Camp","pos":[1496.0,1864.0],"region":"vogelsang","spawn":"camp"}
 	]
 }
