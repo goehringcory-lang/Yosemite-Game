@@ -338,6 +338,160 @@
 				708
 			]
 		},
+		"glen_aulin": {
+			"hsc_glen_aulin@hsc_glen_aulin_housekeeper|hsc_glen_aulin_dining@hsc_glen_aulin_housekeeper": [
+				1208,
+				392,
+				1180,
+				332,
+				1176,
+				332
+			],
+			"hsc_glen_aulin@hsc_glen_aulin_housekeeper|hsc_glen_aulin_hitch@hsc_glen_aulin_housekeeper": [
+				1208,
+				392,
+				1564,
+				348,
+				1560,
+				344
+			],
+			"hsc_glen_aulin@hsc_glen_aulin_manager|hsc_glen_aulin_dining@hsc_glen_aulin_manager": [
+				1288,
+				404,
+				1260,
+				332,
+				1256,
+				332
+			],
+			"hsc_glen_aulin_dining@hsc_glen_aulin_housekeeper|hsc_glen_aulin@hsc_glen_aulin_housekeeper": [
+				1176,
+				332,
+				1212,
+				396,
+				1208,
+				392
+			],
+			"hsc_glen_aulin_dining@hsc_glen_aulin_manager|hsc_glen_aulin_hitch@hsc_glen_aulin_manager": [
+				1256,
+				332,
+				1396,
+				324,
+				1492,
+				332,
+				1488,
+				328
+			],
+			"hsc_glen_aulin_hitch@hsc_glen_aulin_cook|hsc_glen_aulin_kitchen@hsc_glen_aulin_cook": [
+				1512,
+				344,
+				1468,
+				316,
+				1464,
+				312
+			],
+			"hsc_glen_aulin_hitch@hsc_glen_aulin_housekeeper|hsc_glen_aulin@hsc_glen_aulin_housekeeper": [
+				1560,
+				344,
+				1212,
+				396,
+				1208,
+				392
+			],
+			"hsc_glen_aulin_hitch@hsc_glen_aulin_manager|hsc_glen_aulin@hsc_glen_aulin_manager": [
+				1488,
+				328,
+				1300,
+				380,
+				1292,
+				404,
+				1288,
+				404
+			],
+			"hsc_glen_aulin_hitch@tuolumne_packer_lead|exit:ToTuolumne": [
+				1536,
+				304,
+				1428,
+				500,
+				1364,
+				564,
+				1204,
+				804,
+				1204,
+				916,
+				1940,
+				1900,
+				2004,
+				2044
+			],
+			"hsc_glen_aulin_hitch@tuolumne_packer|exit:ToTuolumne": [
+				1536,
+				304,
+				1428,
+				500,
+				1364,
+				564,
+				1204,
+				804,
+				1204,
+				916,
+				1940,
+				1900,
+				2004,
+				2044
+			],
+			"hsc_glen_aulin_kitchen@hsc_glen_aulin_cook|hsc_glen_aulin_hitch@hsc_glen_aulin_cook": [
+				1464,
+				312,
+				1516,
+				348,
+				1512,
+				344
+			],
+			"south|hsc_glen_aulin_hitch@tuolumne_packer": [
+				2000,
+				1984,
+				1308,
+				1052,
+				1268,
+				1004,
+				1204,
+				908,
+				1204,
+				796,
+				1388,
+				532,
+				1468,
+				452,
+				1468,
+				428,
+				1540,
+				308,
+				1536,
+				304
+			],
+			"south|hsc_glen_aulin_hitch@tuolumne_packer_lead": [
+				2000,
+				1984,
+				1308,
+				1052,
+				1268,
+				1004,
+				1204,
+				908,
+				1204,
+				796,
+				1388,
+				532,
+				1468,
+				452,
+				1468,
+				428,
+				1540,
+				308,
+				1536,
+				304
+			]
+		},
 		"happy_isles": {
 			"east|exit:ToUpperPines": [
 				2224,
@@ -471,6 +625,34 @@
 				2088,
 				664
 			],
+			"glen_aulin_trail|tuolumne_stables@tuolumne_packer": [
+				2000,
+				80,
+				2252,
+				236,
+				3132,
+				436,
+				3316,
+				596,
+				3996,
+				652,
+				3992,
+				650
+			],
+			"glen_aulin_trail|tuolumne_stables@tuolumne_packer_lead": [
+				2000,
+				80,
+				2252,
+				236,
+				3132,
+				436,
+				3316,
+				596,
+				4004,
+				692,
+				4000,
+				690
+			],
 			"soda_springs@traveler_thru_hiker|tuolumne_lodge@traveler_thru_hiker": [
 				2088,
 				664,
@@ -514,6 +696,38 @@
 				1612,
 				1056,
 				1608
+			],
+			"tuolumne_stables@tuolumne_packer_lead|exit:GlenAulinTrail": [
+				4000,
+				690,
+				3228,
+				580,
+				3036,
+				468,
+				2140,
+				44,
+				2036,
+				36,
+				2004,
+				20,
+				2000,
+				16
+			],
+			"tuolumne_stables@tuolumne_packer|exit:GlenAulinTrail": [
+				3992,
+				650,
+				3244,
+				588,
+				3036,
+				468,
+				2140,
+				44,
+				2036,
+				36,
+				2004,
+				20,
+				2000,
+				16
 			]
 		},
 		"upper_pines": {
@@ -744,6 +958,48 @@
 			"the_nose@traveler_climber_second": [
 				1360,
 				572
+			]
+		},
+		"glen_aulin": {
+			"hsc_glen_aulin@hsc_glen_aulin_housekeeper": [
+				1208,
+				392
+			],
+			"hsc_glen_aulin@hsc_glen_aulin_manager": [
+				1288,
+				404
+			],
+			"hsc_glen_aulin_dining@hsc_glen_aulin_housekeeper": [
+				1176,
+				332
+			],
+			"hsc_glen_aulin_dining@hsc_glen_aulin_manager": [
+				1256,
+				332
+			],
+			"hsc_glen_aulin_hitch@hsc_glen_aulin_cook": [
+				1512,
+				344
+			],
+			"hsc_glen_aulin_hitch@hsc_glen_aulin_housekeeper": [
+				1560,
+				344
+			],
+			"hsc_glen_aulin_hitch@hsc_glen_aulin_manager": [
+				1488,
+				328
+			],
+			"hsc_glen_aulin_hitch@tuolumne_packer": [
+				1536,
+				304
+			],
+			"hsc_glen_aulin_hitch@tuolumne_packer_lead": [
+				1536,
+				304
+			],
+			"hsc_glen_aulin_kitchen@hsc_glen_aulin_cook": [
+				1464,
+				312
 			]
 		},
 		"housekeeping_camp": {
