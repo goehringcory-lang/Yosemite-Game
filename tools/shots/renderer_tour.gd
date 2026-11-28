@@ -7,6 +7,7 @@ extends Node
 ##   SHOT_REGIONS   comma-separated region ids (default: the tour below)
 ##   SHOT_HOURS     comma-separated game hours (default 10,19.5,22)
 ##   SHOT_SEASON    0 spring, 1 summer, 2 fall, 3 winter (default 1)
+##   SHOT_DAY       the day of the season (default: the clock's)
 ##   SHOT_SPAWNS    comma-separated spawns to shoot from in each region
 ##                  (default: the region's arrival); names get the spawn
 ##   SHOT_UNLIT     1 to leave the sprites unlit (LitSprites off), as on
@@ -53,6 +54,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	GameClock.season = int(_env("SHOT_SEASON", "1"))
+	if OS.get_environment("SHOT_DAY") != "":
+		GameClock.day = int(OS.get_environment("SHOT_DAY"))
 	GameClock.paused = true
 	var dir := _env("SHOT_DIR", "user://")
 	var regions: PackedStringArray = _env("SHOT_REGIONS", ",".join(TOUR)).split(",", false)
