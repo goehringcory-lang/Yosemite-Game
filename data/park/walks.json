@@ -162,6 +162,12 @@
 				"west_road"
 			]
 		},
+		"may_lake": {
+			"tenaya_lake": [
+				"MayLakeRoad",
+				"may_lake_road"
+			]
+		},
 		"mirror_lake": {
 			"crows_camp": [
 				"ToCrowsCamp",
@@ -189,6 +195,10 @@
 			]
 		},
 		"tenaya_lake": {
+			"may_lake": [
+				"MayLakeRoad",
+				"tenaya_road"
+			],
 			"tuolumne_meadows": [
 				"TiogaRoadEast",
 				"west"
@@ -552,6 +562,126 @@
 				484
 			]
 		},
+		"may_lake": {
+			"camp@hsc_may_lake_housekeeper|corral@hsc_may_lake_housekeeper": [
+				2168,
+				664,
+				2636,
+				540,
+				2632,
+				536
+			],
+			"camp@hsc_may_lake_housekeeper|dining_tent@hsc_may_lake_housekeeper": [
+				2168,
+				664,
+				2140,
+				612,
+				2136,
+				614
+			],
+			"camp@hsc_may_lake_manager|dining_tent@hsc_may_lake_manager": [
+				2248,
+				676,
+				2220,
+				612,
+				2216,
+				614
+			],
+			"corral@hsc_may_lake_cook|kitchen@hsc_may_lake_cook": [
+				2584,
+				536,
+				2436,
+				612,
+				2432,
+				610
+			],
+			"corral@hsc_may_lake_housekeeper|camp@hsc_may_lake_housekeeper": [
+				2632,
+				536,
+				2172,
+				668,
+				2168,
+				664
+			],
+			"corral@hsc_may_lake_manager|camp@hsc_may_lake_manager": [
+				2560,
+				520,
+				2252,
+				676,
+				2248,
+				676
+			],
+			"corral@tuolumne_packer_lead|exit:MayLakeRoad": [
+				2608,
+				496,
+				2684,
+				460,
+				3212,
+				124,
+				3364,
+				20
+			],
+			"corral@tuolumne_packer|exit:MayLakeRoad": [
+				2608,
+				496,
+				2684,
+				460,
+				3212,
+				124,
+				3364,
+				20
+			],
+			"dining_tent@hsc_may_lake_housekeeper|camp@hsc_may_lake_housekeeper": [
+				2136,
+				614,
+				2172,
+				668,
+				2168,
+				664
+			],
+			"dining_tent@hsc_may_lake_manager|corral@hsc_may_lake_manager": [
+				2216,
+				614,
+				2500,
+				556,
+				2564,
+				524,
+				2560,
+				520
+			],
+			"kitchen@hsc_may_lake_cook|corral@hsc_may_lake_cook": [
+				2432,
+				610,
+				2588,
+				540,
+				2584,
+				536
+			],
+			"tenaya_road|corral@tuolumne_packer": [
+				3360,
+				96,
+				3132,
+				284,
+				3012,
+				292,
+				2612,
+				500,
+				2608,
+				496
+			],
+			"tenaya_road|corral@tuolumne_packer_lead": [
+				3360,
+				96,
+				3132,
+				284,
+				3012,
+				292,
+				2612,
+				500,
+				2608,
+				496
+			]
+		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker|exit:ToTenayaCreek": [
 				1176,
@@ -584,6 +714,28 @@
 				736,
 				2036,
 				708
+			]
+		},
+		"tenaya_lake": {
+			"east|exit:MayLakeRoad": [
+				3120,
+				1216,
+				540,
+				1308,
+				468,
+				1356,
+				196,
+				1468
+			],
+			"may_lake_road|exit:TiogaRoadEast": [
+				192,
+				1408,
+				716,
+				1260,
+				1684,
+				1236,
+				3188,
+				1220
 			]
 		},
 		"the_ahwahnee": {
@@ -713,6 +865,24 @@
 				2000,
 				16
 			],
+			"tuolumne_stables@tuolumne_packer_lead|exit:TiogaRoadWest": [
+				4000,
+				690,
+				3692,
+				836,
+				3660,
+				948,
+				2924,
+				1044,
+				732,
+				1188,
+				100,
+				1444,
+				20,
+				1508,
+				16,
+				1504
+			],
 			"tuolumne_stables@tuolumne_packer|exit:GlenAulinTrail": [
 				3992,
 				650,
@@ -728,6 +898,68 @@
 				20,
 				2000,
 				16
+			],
+			"tuolumne_stables@tuolumne_packer|exit:TiogaRoadWest": [
+				3992,
+				650,
+				3684,
+				844,
+				3660,
+				948,
+				2924,
+				1044,
+				732,
+				1188,
+				84,
+				1452,
+				20,
+				1508,
+				16,
+				1504
+			],
+			"west|tuolumne_stables@tuolumne_packer": [
+				80,
+				1504,
+				684,
+				1356,
+				1140,
+				1348,
+				1164,
+				1332,
+				2772,
+				1196,
+				2884,
+				1092,
+				3660,
+				948,
+				3708,
+				820,
+				3996,
+				652,
+				3992,
+				650
+			],
+			"west|tuolumne_stables@tuolumne_packer_lead": [
+				80,
+				1504,
+				684,
+				1356,
+				1140,
+				1348,
+				1164,
+				1332,
+				2940,
+				1180,
+				3028,
+				1156,
+				3668,
+				940,
+				3700,
+				828,
+				4004,
+				692,
+				4000,
+				690
 			]
 		},
 		"upper_pines": {
@@ -1012,6 +1244,48 @@
 				624
 			]
 		},
+		"may_lake": {
+			"camp@hsc_may_lake_housekeeper": [
+				2168,
+				664
+			],
+			"camp@hsc_may_lake_manager": [
+				2248,
+				676
+			],
+			"corral@hsc_may_lake_cook": [
+				2584,
+				536
+			],
+			"corral@hsc_may_lake_housekeeper": [
+				2632,
+				536
+			],
+			"corral@hsc_may_lake_manager": [
+				2560,
+				520
+			],
+			"corral@tuolumne_packer": [
+				2608,
+				496
+			],
+			"corral@tuolumne_packer_lead": [
+				2608,
+				496
+			],
+			"dining_tent@hsc_may_lake_housekeeper": [
+				2136,
+				614
+			],
+			"dining_tent@hsc_may_lake_manager": [
+				2216,
+				614
+			],
+			"kitchen@hsc_may_lake_cook": [
+				2432,
+				610
+			]
+		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker": [
 				1176,
@@ -1207,6 +1481,13 @@
 				"MistTrailDown",
 				"jmt",
 				150
+			]
+		},
+		"may_lake": {
+			"glen_aulin": [
+				"GlenAulinTrail",
+				"may_lake_trail",
+				270
 			]
 		},
 		"taft_point": {
