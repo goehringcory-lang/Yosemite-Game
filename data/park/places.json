@@ -476,6 +476,36 @@
 			"region": "mirror_lake"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_camp/Sunrise High Sierra Camp",
+			"name": "Sunrise High Sierra Camp",
+			"region": "sunrise_camp"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_camp/Long Meadow",
+			"name": "Long Meadow",
+			"region": "sunrise_camp"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_camp/Sunrise Backpackers' Camp",
+			"name": "Sunrise Backpackers' Camp",
+			"region": "sunrise_camp"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_camp/Hidden Tarn",
+			"name": "Hidden Tarn",
+			"region": "sunrise_camp"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_camp/Corral",
+			"name": "Corral",
+			"region": "sunrise_camp"
+		},
+		{
 			"hub": "glacier_point",
 			"key": "taft_point/Taft Point",
 			"name": "Taft Point",

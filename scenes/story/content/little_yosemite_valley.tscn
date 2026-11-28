@@ -12,6 +12,14 @@ target_spawn = "sunrise_trailhead"
 minutes = 180
 closure = "tioga_road"
 
+[node name="JMTSunriseCreek" parent="." instance=ExtResource("1_door")]
+position = Vector2(1696, 400)
+label = "John Muir Trail, up Sunrise Creek to Sunrise High Sierra Camp"
+target_region = "sunrise_camp"
+target_spawn = "jmt_south"
+minutes = 210
+closure = "tioga_road"
+
 [node name="PanoramaTrailWest" parent="." instance=ExtResource("1_door")]
 position = Vector2(176, 800)
 label = "Panorama Trail, past the top of Nevada Fall to Illilouette Gorge"

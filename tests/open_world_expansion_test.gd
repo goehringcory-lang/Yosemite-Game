@@ -190,14 +190,22 @@ func _check_cathedral_loop(world: Node) -> void:
 	var water: FishingWater = world.region.entities.get_node_or_null("LowerCathedralLakeWater")
 	check(water != null and water.kind == "hole", "Lower Cathedral Lake has brook trout fishing water")
 
-	# Continue south over Cathedral Pass to Tenaya Lake
+	# Continue south over Cathedral Pass, down Long Meadow to Sunrise High
+	# Sierra Camp, and west by the Sunrise Lakes to Tenaya Lake.
 	var south: RegionDoor = world.region.entities.get_node_or_null("JMTSouth")
-	check(south != null and south.target_region == "tenaya_lake", "Cathedral Lakes has JMTSouth to Tenaya Lake")
+	check(south != null and south.target_region == "sunrise_camp", "Cathedral Lakes has JMTSouth to Sunrise High Sierra Camp")
 	south.interact(world.player)
+	await _wait_region(world, "sunrise_camp")
+	check(world.region.region_id == "sunrise_camp", "JMTSouth arrives at Sunrise High Sierra Camp")
+	var north_back: RegionDoor = world.region.entities.get_node_or_null("JMTNorth")
+	check(north_back != null and north_back.target_region == "cathedral_lakes", "Sunrise has the John Muir Trail back to Cathedral Lakes")
+	var lakes: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
+	check(lakes != null and lakes.target_region == "tenaya_lake", "Sunrise has the Sunrise Lakes Trail to Tenaya Lake")
+	lakes.interact(world.player)
 	await _wait_region(world, "tenaya_lake")
-	check(world.region.region_id == "tenaya_lake", "JMTSouth arrives at Tenaya Lake")
-	var north_back: RegionDoor = world.region.entities.get_node_or_null("CathedralPassTrail")
-	check(north_back != null and north_back.target_region == "cathedral_lakes", "Tenaya Lake has CathedralPassTrail back to Cathedral Lakes")
+	check(world.region.region_id == "tenaya_lake", "the Sunrise Lakes Trail arrives at Tenaya Lake")
+	var back: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
+	check(back != null and back.target_region == "sunrise_camp", "Tenaya Lake has the Sunrise Lakes Trail back to Sunrise")
 
 
 func _check_hetch_hetchy(world: Node) -> void:

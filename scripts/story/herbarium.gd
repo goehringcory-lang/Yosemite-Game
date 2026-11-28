@@ -29,7 +29,7 @@ const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahw
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
 	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek"]
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
-const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin"]
+const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "sunrise_camp"]
 ## South-rim areas outside Glacier Point that count under Glacier Point's hub.
 const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek"]
 ## Low foothill-canyon areas that share El Portal's flora group.
@@ -464,7 +464,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "lodgepole_pine", "name": "Lodgepole Pine", "latin": "Pinus contorta",
 		"note": "Needles in twos, bark in thin scales like cornflakes. It rings every high meadow.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.HIGH_COUNTRY,
-		"grows": {"tuolumne_meadows": "arrival", "tenaya_lake": "", "cathedral_lakes": "", "glen_aulin": "arrival", "bridalveil_creek": "campground"}},
+		"grows": {"tuolumne_meadows": "arrival", "tenaya_lake": "", "cathedral_lakes": "", "glen_aulin": "arrival", "sunrise_camp": "", "bridalveil_creek": "campground"}},
 	{"id": "sierra_juniper", "name": "Sierra Juniper", "latin": "Juniperus grandis",
 		"note": "Cinnamon bark and a trunk as thick as it is tall, rooted in a crack in a granite dome.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.HIGH_COUNTRY,
@@ -476,11 +476,11 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "alpine_shooting_star", "name": "Alpine Shooting Star", "latin": "Primula tetrandra",
 		"note": "Magenta petals swept back from a dark point, like something falling. It likes wet feet.",
 		"seasons": SUMMER, "habitat": ItemData.Habitat.MEADOW,
-		"grows": {"tuolumne_meadows": "soda_springs", "cathedral_lakes": "meadow"}},
+		"grows": {"tuolumne_meadows": "soda_springs", "cathedral_lakes": "meadow", "sunrise_camp": "meadow"}},
 	{"id": "lemmons_paintbrush", "name": "Lemmon's Paintbrush", "latin": "Castilleja lemmonii",
 		"note": "Purple-pink brushes ankle high in the meadow grass. It taps its neighbors' roots.",
 		"seasons": SUMMER | FALL, "habitat": ItemData.Habitat.MEADOW,
-		"grows": {"tuolumne_meadows": "tuolumne_lodge", "cathedral_lakes": "meadow"}},
+		"grows": {"tuolumne_meadows": "tuolumne_lodge", "cathedral_lakes": "meadow", "sunrise_camp": "meadow"}},
 	{"id": "red_heather", "name": "Red Mountain Heather", "latin": "Phyllodoce breweri",
 		"note": "Rose-pink saucers over needle-thin leaves, a mat of it along every granite seep.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.HIGH_COUNTRY,
@@ -500,7 +500,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "shorthair_sedge", "name": "Shorthair Sedge", "latin": "Carex filifolia var. erostrata",
 		"note": "The fine green turf of the meadow itself. Sedges have edges: roll a stem, it's three-sided.",
 		"seasons": GROWING, "habitat": ItemData.Habitat.MEADOW,
-		"grows": {"tuolumne_meadows": "", "cathedral_lakes": "meadow"}},
+		"grows": {"tuolumne_meadows": "", "cathedral_lakes": "meadow", "sunrise_camp": "meadow"}},
 	{"id": "fireweed", "name": "Fireweed", "latin": "Chamaenerion angustifolium",
 		"note": "Magenta spires that come up first after a burn. By fall the pods spill silky seed.",
 		"seasons": SUMMER | FALL, "habitat": ItemData.Habitat.MEADOW,
@@ -512,7 +512,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "mountain_hemlock", "name": "Mountain Hemlock", "latin": "Tsuga mertensiana",
 		"note": "Its top always nods over, as if bowing. Muir thought it the most beautiful conifer of all.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.HIGH_COUNTRY, "rarity": UNCOMMON,
-		"grows": {"tuolumne_meadows": "cathedral_lakes_trailhead", "cathedral_lakes": "camp", "glen_aulin": "camp"}},
+		"grows": {"tuolumne_meadows": "cathedral_lakes_trailhead", "cathedral_lakes": "camp", "glen_aulin": "camp", "sunrise_camp": "camp"}},
 	{"id": "quaking_aspen", "name": "Quaking Aspen", "latin": "Populus tremuloides",
 		"note": "Round leaves on flat stalks that shiver in the lightest air, then turn gold all at once.",
 		"seasons": GROWING, "habitat": ItemData.Habitat.RIVERSIDE, "rarity": UNCOMMON,
