@@ -1,5 +1,5 @@
 extends "res://tools/hubs/build_outer_hub.gd"
-## Builds Vogelsang (about 10,130 feet), the highest of the High Sierra
+## Builds Vogelsang (about 10,300 feet), the highest of the High Sierra
 ## Camps, at the head of Fletcher Creek under Fletcher Peak, a long day's
 ## walk up Rafferty Creek from Tuolumne Meadows. Hike-in only: no road comes
 ## anywhere near.
@@ -231,7 +231,7 @@ func _place_camp() -> void:
 	sign_prop("JunctionSign", VG + "junction_steel.png", foot(40, 46.5), Vector2(8, 4), "Trail junction",
 		"Steel signs at the camp: north over Tuolumne Pass and down Rafferty Creek to Tuolumne Meadows, 7.2 miles; south-west down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles; south up to Vogelsang Pass, and on down Lewis Creek; east to Evelyn Lake and Ireland Lake.")
 	sign_prop("CampSign", VG + "camp_sign.png", foot(48.5, 46), Vector2(60, 4), "Vogelsang High Sierra Camp",
-		"Elevation 10,130 feet: the highest of the five High Sierra Camps. The camp began in 1924 down at Boothe Lake and has stood here on Fletcher Creek since 1940. Canvas tent cabins, a hot supper and breakfast, and no road for seven miles in any direction.")
+		"Elevation 10,300 feet: the highest of the five High Sierra Camps. The camp began in 1924 down at Boothe Lake and has stood here on Fletcher Creek since 1940. Canvas tent cabins, a hot supper and breakfast, and no road for seven miles in any direction.")
 	_info_sign("CorralSign", foot(29, 47.5), "Packers' hitch rail",
 		"The mule string ties up here to unload: food, fuel and clean linen come up from the Tuolumne Meadows stables on the packers' backs and their mules', and the trash goes back down the same way.")
 	# The hikers' camp north of the lake: steel bear boxes and a tent site.
@@ -248,7 +248,7 @@ func _tent(x: float, y: float, cut: int) -> void:
 	var node_name := "TentCabin%d_%d" % [int(x), int(y)]
 	var body := sign_prop(node_name, VG + "hsc_tent_%d.png" % cut, foot(x, y), Vector2(40, 10), "Vogelsang tent cabin",
 		"A white canvas tent cabin on its plank platform: four beds with wool blankets, a wood stove and a candle lantern. Take a bed for the night? You'll wake up in camp.",
-		"res://scripts/objects/hsc_tent_cabin.gd")
+		"res://scripts/objects/hsc_guest_tent.gd")
 	body.set("camp_id", "vogelsang")
 	body.set("wake_spot", "camp")
 	body.set("closed_text", "The camp is closed for the season: the canvas is struck and stowed, and the bare platform waits for the packers to bring it back up in July.")

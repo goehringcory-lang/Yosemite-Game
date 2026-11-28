@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/vogelsang_peak.png" id="6_6gtcs"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="7_2jvc5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/dining_tent.png" id="8_3kwtk"]
-[ext_resource type="Script" path="res://scripts/objects/hsc_tent_cabin.gd" id="9_wjhby"]
+[ext_resource type="Script" path="res://scripts/objects/hsc_guest_tent.gd" id="9_wjhby"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/hsc_tent_0.png" id="10_76qgp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/hsc_tent_1.png" id="11_0mwdu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/hsc_tent_2.png" id="12_rruuo"]
@@ -1875,7 +1875,7 @@ position = Vector2(1568, 1504)
 collision_mask = 0
 script = ExtResource("7_2jvc5")
 title = "Vogelsang High Sierra Camp"
-text = "Elevation 10,130 feet: the highest of the five High Sierra Camps. The camp began in 1924 down at Boothe Lake and has stood here on Fletcher Creek since 1940. Canvas tent cabins, a hot supper and breakfast, and no road for seven miles in any direction."
+text = "Elevation 10,300 feet: the highest of the five High Sierra Camps. The camp began in 1924 down at Boothe Lake and has stood here on Fletcher Creek since 1940. Canvas tent cabins, a hot supper and breakfast, and no road for seven miles in any direction."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampSign" unique_id=1667854625]
 texture = ExtResource("24_t5ilh")

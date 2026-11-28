@@ -33,7 +33,7 @@ const ELEVATION := {
 	"tuolumne_meadows": 8600,
 	"half_dome": 8000,
 	"cathedral_lakes": 9500,
-	"vogelsang": 10130,
+	"vogelsang": 10300,
 }
 ## Areas not listed: their hub's height, or the Valley floor.
 const HUB_ELEVATION := {

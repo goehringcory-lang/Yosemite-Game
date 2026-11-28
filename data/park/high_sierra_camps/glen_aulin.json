@@ -1,0 +1,21 @@
+{
+	"name": "Glen Aulin High Sierra Camp",
+	"short": "Glen Aulin",
+	"region": "glen_aulin",
+	"elevation_ft": 7800,
+	"lonlat": [-119.4214, 37.9114],
+	"opened": 1927,
+	"guests": 32,
+	"miles": 5.3,
+	"trail": "From Soda Springs by the Glen Aulin Trail (the PCT), over the Tuolumne above Tuolumne Falls, down the south bank past White Cascade, and back over the river below the pool.",
+	"order": 1,
+	"blurb": "Eight canvas tent cabins on the north shore of the pool under White Cascade, where Conness Creek joins the Tuolumne. The dining tent is joined to a little stone kitchen and store, the river roars all night, and the PCT runs past the door up Cold Canyon.",
+	"markers": {
+		"camp": "hsc_glen_aulin",
+		"dining_tent": "hsc_glen_aulin_dining",
+		"kitchen": "hsc_glen_aulin_kitchen",
+		"corral": "hsc_glen_aulin_hitch",
+		"arrival": "hsc_glen_aulin_arrival",
+		"store": "hsc_glen_aulin_store"
+	}
+}

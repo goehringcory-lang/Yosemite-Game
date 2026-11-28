@@ -1,7 +1,7 @@
 extends "res://tools/hubs/tuolumne_art.gd"
 ## Vogelsang High Sierra Camp pixel art, in the Tuolumne look (the ramps,
 ## upper-left light and dark rim of valley_art.gd), drawn from photographs of
-## the camp at 10,130 feet:
+## the camp at 10,300 feet:
 ##  - Fletcher Peak (11,410 ft) seen from the camp to its south-east: a broad,
 ##    blocky wall of pale grey granodiorite stepped in tiers, dark water
 ##    streaks down the north face, snow lying in its gullies into August, and
