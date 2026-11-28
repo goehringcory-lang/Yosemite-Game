@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "ansel_sunrise"
+title = "Sunrise at Sunrise"
+giver = "ansel_adams"
+requires = PackedStringArray("harding_summit")
+offered_in = 2
+out_of_season = PackedStringArray("Sunrise camp is under ten feet of snow this time of year. Ask me again in the summer.")
+intro = PackedStringArray("There's one High Sierra Camp I've never photographed properly. Sunrise. A shelf of granite above Long Meadow, nine thousand four hundred feet up, the youngest of the five.", "Mary Tresidder opened it herself. She asked me once what time the light is best up there. I told her the name was the answer.", "Some people say camps don't belong in the wilderness. I've argued about it for years. I think a person who sleeps one night up there goes home and fights for the place. But arguments don't make pictures.", "Go up to Sunrise and be there at dawn, between five and seven. Watch the light come onto Clouds Rest and the Cathedral Range. Then come and tell me which way the shadows fell.")
+steps = [{"type": "unlocked", "ability": "hsc_dawn_sunrise", "objective": "Be at Sunrise High Sierra Camp at dawn (5 to 7 AM). A night at the camp counts", "reminder": "Sleep at the camp and you'll be up in time for it. The trail up from Tenaya Lake is steep for the first miles and long after that.", "done": ["Long shadows to the west, the domes pink, then gold, then white. And frost on the canvas? Yes. That's the picture.", "You saw it before I did. That's all right. A photographer's job is to go back."]}]
+outro = PackedStringArray("The camp cooks pack a lunch like this for the long days on the loop. Take it. You'll want it on the next trail, whichever one it is.")
+reward_items = {"chocolate_bar": 2, "trail_mix": 2}
