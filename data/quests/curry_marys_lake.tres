@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "curry_marys_lake"
+title = "Mary's Lake"
+giver = "jennie_curry"
+requires = PackedStringArray("harding_summit")
+offered_in = 2
+out_of_season = PackedStringArray("The camps up high are snowed in till summer. Come and see me then, and I'll tell you about my daughter's lake.")
+intro = PackedStringArray("Sit a minute. I want to tell you about my daughter Mary.", "Mary married Don Tresidder, and between them they run the park's hotels and camps now. Don runs the company. Mary walks. She knows every flower above the Valley by its first name.", "Up off the Tioga Road there's a lake under Mount Hoffmann. May Lake. Mary and Don chose the spot for a camp there themselves: canvas tent cabins, a dining tent, and a stove that came up on a mule.", "I've never seen it. These knees stopped climbing a long time ago, and that lake is better than nine thousand feet up.", "Will you go and stay a night at May Lake, and tell me what it's like? Not what the folder says. What it's really like.")
+steps = [{"type": "unlocked", "ability": "hsc_stay_may_lake", "objective": "Stay a night at May Lake High Sierra Camp, under Mount Hoffmann", "reminder": "It's only a little over a mile up from the road to May Lake, and steep. Stay the night, then come and tell me all of it.", "done": ["Well? Tell me everything.", "The lake went still at dusk and Mount Hoffmann stood in it upside down? And the cook rang a bell for supper? ...That's Mary. She would choose a place where the mountain can look at itself.", "Mount Hoffmann is named for a surveyor, Charles Hoffmann, and the story goes that the lake is named for the girl he married. A lake for the one you love, under a mountain with your name on it. I've always liked that."]}]
+outro = PackedStringArray("Thank you. I feel as if I'd had a night up there myself.", "There are five of those camps, you know, a day's walk apart. Mary keeps a map of them. I'll show you some day.")
+reward_items = {"dried_apples": 3}

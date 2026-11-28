@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "curry_six_days"
+title = "Six Days Without a Pack"
+giver = "jennie_curry"
+requires = PackedStringArray("kochakji_camp_mail", "curry_marys_lake", "ansel_sunrise", "hodges_patrol_log", "matthes_highest_camp")
+offered_in = 2
+out_of_season = PackedStringArray("The camps are shut for the winter, and the mules are down in the lowlands. Come and see me in the summer. I have something to show you.")
+intro = PackedStringArray("Come in. I want to show you something.", "This is Mary's map. She drew it the first summer the camps went all the way round: Tuolumne, Glen Aulin, May Lake, Sunrise, Merced Lake, Vogelsang, and back to Tuolumne. A day's walk apart. Six days without carrying a pack, the folder says.", "She put a little star by each camp when she'd slept there. Every star on it is hers. And see, at the bottom, there's a space: \"For whoever walks it next.\"", "You've been to every camp now, for one person or another. But you haven't slept at every one, have you? Go round. Sleep a night at all five. In one go if your legs will do it, in pieces if they won't. Then come home and put your name in that space.")
+steps = [{"type": "unlocked", "ability": "hsc_loop", "objective": "Sleep a night at all five High Sierra Camps: Glen Aulin, May Lake, Sunrise, Merced Lake and Vogelsang", "reminder": "Five camps, five nights. Your Logbook keeps track of which ones you've slept at.", "done": ["All five. Let me look at you. You've got the high country on your face.", "Now, the space at the bottom. Write your name there, under Mary's stars.", "I never walked it. I don't need to now. I'd like you to hang the map in your cabin, so you can look at it on winter nights and remember."]}]
+outro = PackedStringArray("Mary always says the camps aren't hers, or Don's, or the company's. The cooks and the packers and the mules keep them going. The walkers keep them in mind.", "Look after them for her. For both of us.")
+reward_items = {"trail_mix": 2, "dried_apples": 2}
