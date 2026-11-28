@@ -1,0 +1,216 @@
+extends Node
+## The five High Sierra Camps out of Tuolumne Meadows: Glen Aulin, May Lake,
+## Sunrise, Merced Lake and Vogelsang. Canvas tent cabins, a dining tent and
+## a cook stove a day's walk apart in the high country, reached only on foot,
+## and kept in food, propane and clean linen all summer by mule strings from
+## the Tuolumne Meadows Stables (PackTrains) and run by small seasonal crews
+## (CampCrews).
+##
+## Each camp is one file, res://data/park/high_sierra_camps/<id>.json, kept
+## by whoever builds that camp's area:
+##   id            "vogelsang" (the file's name)
+##   name          "Vogelsang High Sierra Camp"
+##   short         "Vogelsang"
+##   region        the area the camp stands in ("vogelsang", "sunrise_camp")
+##   elevation_ft  10130
+##   lonlat        [lon, lat] of the dining tent
+##   opened        the year the camp first opened
+##   guests        how many guests a night it sleeps
+##   miles         trail miles from Tuolumne Meadows (the loop's way in)
+##   trail         a line on the way in: "Up Rafferty Creek and over Tuolumne Pass"
+##   order         its place around the loop from Tuolumne, 1 to 5
+##   markers       the camp's markers in its region (Region.get_spawn), by
+##                 role; "camp" (the middle of it), "dining_tent", "kitchen"
+##                 (the cook tent's door) and "corral" (where the mule string
+##                 unloads) are needed; "arrival" (where the trail comes in)
+##                 and "store" are optional
+##   blurb         a sentence or two about the place, for signs and the journal
+##
+## A camp is open (staffed, the mules running, beds made) through the summer
+## and the first days of fall; out of season the cabins are struck and the
+## crew gone, as in the real park, where the camps run about July to mid
+## September.
+##
+## Being at a camp and sleeping there set quest abilities (QuestLog.unlocks,
+## so they're saved with the quests): "hsc_visit_<id>" the first time you
+## come into its area, "hsc_stay_<id>" the first night you sleep there. A
+## camp's bed calls stay().
+
+signal camp_visited(id: String)
+signal camp_stayed(id: String)
+
+const DIR := "res://data/park/high_sierra_camps"
+## Where the camp files are read from (tests point it at their own).
+var dir_path := DIR
+## Around the loop from Tuolumne, the way the camps' own guides walk it.
+const LOOP := ["glen_aulin", "may_lake", "sunrise", "merced_lake", "vogelsang"]
+const NEEDED_MARKERS := ["camp", "dining_tent", "kitchen", "corral"]
+## Open through summer and this many days into fall.
+const FALL_DAYS_OPEN := 10
+
+var _camps: Dictionary = {}
+var _by_region: Dictionary = {}
+var _world: Node = null
+
+
+func _ready() -> void:
+	reload()
+
+
+## Reads the camp files again (tests and tools that write one).
+func reload() -> void:
+	_camps.clear()
+	_by_region.clear()
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return
+	var files := dir.get_files()
+	files.sort()
+	for file in files:
+		if not file.ends_with(".json"):
+			continue
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(dir_path + "/" + file))
+		if not parsed is Dictionary:
+			push_error("High Sierra Camp file %s isn't a JSON object" % file)
+			continue
+		var camp: Dictionary = parsed
+		camp.id = file.get_basename()
+		_camps[camp.id] = camp
+		if camp.has("region"):
+			_by_region[camp.region] = camp.id
+
+
+## Ids of the camps there are files for, in loop order (then any others).
+func all() -> Array[String]:
+	var out: Array[String] = []
+	for id in LOOP:
+		if _camps.has(id):
+			out.append(id)
+	var rest := _camps.keys()
+	rest.sort()
+	for id: String in rest:
+		if not id in out:
+			out.append(id)
+	return out
+
+
+## The camp's file as a Dictionary (see the top), or {} for no such camp.
+func info(id: String) -> Dictionary:
+	return _camps.get(id, {})
+
+
+func has_camp(id: String) -> bool:
+	return _camps.has(id)
+
+
+func region_of(id: String) -> String:
+	return str(info(id).get("region", ""))
+
+
+## The camp in [param region_id], or "".
+func camp_in(region_id: String) -> String:
+	return _by_region.get(region_id, "")
+
+
+## The marker the camp uses for [param role] ("camp", "corral", ...), or ""
+## if it has none.
+func marker(id: String, role: String) -> String:
+	return str(info(id).get("markers", {}).get(role, ""))
+
+
+## True if the camp's area is in the game (its region scene exists).
+func is_built(id: String) -> bool:
+	var region := region_of(id)
+	return region != "" and ResourceLoader.exists("res://scenes/regions/%s.tscn" % region)
+
+
+## True while the camps are open: summer, and the first days of fall.
+static func is_open_on(season: int, day: int) -> bool:
+	return season == GameClock.Season.SUMMER or (season == GameClock.Season.FALL and day <= FALL_DAYS_OPEN)
+
+
+func is_open(_id := "") -> bool:
+	return is_open_on(GameClock.season, GameClock.day)
+
+
+func has_visited(id: String) -> bool:
+	return QuestLog.is_unlocked("hsc_visit_" + id)
+
+
+func has_stayed(id: String) -> bool:
+	return QuestLog.is_unlocked("hsc_stay_" + id)
+
+
+func visited_count() -> int:
+	return all().filter(has_visited).size()
+
+
+func stayed_count() -> int:
+	return all().filter(has_stayed).size()
+
+
+## Records arriving at camp [param id]. Returns true the first time.
+func visit(id: String) -> bool:
+	if not has_camp(id) or not QuestLog.mark_event("hsc_visit_" + id):
+		return false
+	camp_visited.emit(id)
+	return true
+
+
+## Sleeps the night at camp [param id], waking at its "camp" marker (or
+## [param wake_spawn]). Its bed calls this. Returns false if the camp is
+## closed or the World is busy.
+func stay(id: String, wake_spawn := "") -> bool:
+	var world := _find_world()
+	if world == null or not has_camp(id) or not is_open(id) or world.get("_busy"):
+		return false
+	if QuestLog.mark_event("hsc_stay_" + id):
+		camp_stayed.emit(id)
+	var spawn := wake_spawn if wake_spawn != "" else marker(id, "camp")
+	world.sleep(false, spawn)
+	return true
+
+
+## Problems with the camp files: missing fields or markers named that the
+## camp's region scene doesn't have (for tests/high_sierra_camps_test).
+func check() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for id in all():
+		var camp := info(id)
+		for field in ["name", "region", "elevation_ft", "lonlat", "markers"]:
+			if not camp.has(field):
+				problems.append("%s: no %s" % [id, field])
+		for role in NEEDED_MARKERS:
+			if marker(id, role) == "":
+				problems.append("%s: no %s marker" % [id, role])
+		if not is_built(id):
+			continue
+		var text := FileAccess.get_file_as_string("res://scenes/regions/%s.tscn" % region_of(id))
+		for role: String in camp.get("markers", {}):
+			var name := marker(id, role)
+			if text.find('[node name="%s"' % name) < 0 and not _in_overlays(region_of(id), name):
+				problems.append("%s: marker %s (%s) isn't in %s" % [id, name, role, region_of(id)])
+	return problems
+
+
+func _in_overlays(region: String, name: String) -> bool:
+	for dir in ["res://scenes/story/content", "res://scenes/story/dressing", "res://scenes/story/doors"]:
+		var path := "%s/%s.tscn" % [dir, region]
+		if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).find('[node name="%s"' % name) >= 0:
+			return true
+	return false
+
+
+func _process(_delta: float) -> void:
+	var world := _find_world()
+	if world == null or world.region == null:
+		return
+	var id := camp_in(world.region.region_id)
+	if id != "" and not has_visited(id):
+		visit(id)
+
+
+func _find_world() -> Node:
+	if not is_instance_valid(_world) or not _world.is_inside_tree():
+		_world = get_tree().get_first_node_in_group("world") if is_inside_tree() else null
+	return _world
