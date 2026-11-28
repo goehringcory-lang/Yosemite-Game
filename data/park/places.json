@@ -303,6 +303,12 @@
 		},
 		{
 			"hub": "tuolumne_meadows",
+			"key": "glen_aulin/Glen Aulin High Sierra Camp",
+			"name": "Glen Aulin High Sierra Camp",
+			"region": "glen_aulin"
+		},
+		{
+			"hub": "tuolumne_meadows",
 			"key": "glen_aulin/Glen Aulin Pool",
 			"name": "Glen Aulin Pool",
 			"region": "glen_aulin"
