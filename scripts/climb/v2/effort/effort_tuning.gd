@@ -67,6 +67,11 @@ const TAXED := [&"rope_pull", &"clip", &"offer", &"place", &"eat"]
 ## An overhead clip (more than this many arm-lengths) pulls harder.
 const OVERHEAD_ARMS := 2
 const OVERHEAD_MULT := 1.4
+## Cross-body clips, rope drag, reaching overhead, and extra rope past MAX_PULLS.
+const CROSS_BODY_MULT := 1.3
+const DRAG_PUMP_MULT := 0.35
+const OVERHEAD_FRAC_MULT := 0.25
+const OVERFLOW_PUMP := 0.008
 ## Each metre of a fall adds this much gas (the scare and the climb back).
 const FALL_GAS_PER_M := 0.002
 ## A hard catch (the partner stopping a near ground fall) jolts the arms this much more.

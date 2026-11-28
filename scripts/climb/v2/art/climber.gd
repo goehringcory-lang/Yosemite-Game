@@ -52,6 +52,14 @@ var _fx := _Fx.new()
 var _pose_key := 0
 var _last_move: V2Move
 var _held_item := ""
+var _active_fall: V2Fall
+var _light_tint := Color.WHITE
+var _shadow_offset := SHADOW_OFFSET
+var _rack_cache := {"cams": [], "draws": 0, "nuts": 0, "slings": 0}
+var _rack_dirty := true
+var _breath_fx_t := 0.0
+var _sweat_fx_t := 0.0
+var _sweat_side := 1.0
 ## The rope's whip after a catch (1 at rest; springs back after going taut).
 var _rope_k := 1.0
 var _rope_v := 0.0
@@ -71,21 +79,31 @@ class _Canvas extends Node2D:
 			painter.paint(self, rig)
 
 
-## Chalk puffs, grit and dust, in world pixels, in front of the climber.
+## Chalk puffs, grit, dust, breath and sweat, in world pixels, in front of the climber.
 class _Fx extends Node2D:
 	var puffs: Array[Dictionary] = []
 	var time := 0.0
 
-	func add(pos: Vector2, kind: String, size: float) -> void:
-		puffs.append({"pos": pos, "kind": kind, "size": size, "t0": time})
-		if puffs.size() > 40:
+	func add(pos: Vector2, kind: String, size: float, dir := 1.0) -> void:
+		puffs.append({"pos": pos, "kind": kind, "size": size, "dir": dir, "t0": time})
+		if puffs.size() > 48:
 			puffs.pop_front()
+
+	func _life(kind: String) -> float:
+		match kind:
+			"dust":
+				return 1.2
+			"breath":
+				return 1.0
+			"sweat":
+				return 0.65
+		return 0.7
 
 	func step(delta: float) -> void:
 		time += delta
 		var keep: Array[Dictionary] = []
 		for p in puffs:
-			if time - float(p.t0) < (1.2 if p.kind == "dust" else 0.7):
+			if time - float(p.t0) < _life(str(p.kind)):
 				keep.append(p)
 		puffs = keep
 		queue_redraw()
@@ -95,6 +113,7 @@ class _Fx extends Node2D:
 			var age := time - float(p.t0)
 			var pos: Vector2 = p.pos
 			var size: float = p.size
+			var dir: float = float(p.get("dir", 1.0))
 			match str(p.kind):
 				"chalk":
 					var s := age / 0.7
@@ -112,6 +131,15 @@ class _Fx extends Node2D:
 						var a := float(i) * 0.9
 						draw_circle(pos + Vector2(cos(a) * (4.0 + 14.0 * s), sin(a) * 3.0 + 10.0 * s), 1.5 + 4.0 * s, Color(0.78, 0.74, 0.66, 0.4 * (1.0 - s)))
 						draw_rect(Rect2(pos + Vector2((float(i) - 3.0) * 3.0, age * age * 200.0 + float(i)), Vector2(1, 1)), Color(0.3, 0.28, 0.27, 1.0 - s))
+				"breath":
+					var s := age / 1.0
+					var drift := Vector2(dir * (3.0 + 10.0 * s), -2.0 - 7.0 * s)
+					draw_circle(pos + drift, (1.4 + 3.2 * s) * size, Color(0.92, 0.96, 1.0, 0.34 * (1.0 - s)))
+					draw_circle(pos + drift * 0.65 + Vector2(0, -1.0), (1.0 + 2.0 * s) * size, Color(0.95, 0.98, 1.0, 0.24 * (1.0 - s)))
+				"sweat":
+					var s := age / 0.65
+					var drop := pos + Vector2(dir * 3.5 * s, 1.5 + age * age * 115.0)
+					draw_circle(drop, 1.2 * size, Color(0.72, 0.88, 1.0, 0.75 * (1.0 - s)))
 
 
 func bind(p_session: ClimbSession) -> void:
@@ -127,10 +155,16 @@ func bind(p_session: ClimbSession) -> void:
 	bus.food_eaten.connect(_on_food_eaten)
 	bus.rope_pulled.connect(_on_rope_pulled)
 	bus.clipped.connect(_on_clipped)
+	bus.unclipped.connect(_on_unclipped)
 	bus.piece_offered.connect(_on_piece_offered)
 	bus.piece_placed.connect(_on_piece_placed)
+	bus.piece_cancelled.connect(_on_piece_cancelled)
+	bus.piece_popped.connect(_on_piece_popped)
+	bus.piece_cleaned.connect(_on_piece_cleaned)
 	bus.fall_started.connect(_on_fall_started)
 	bus.crux_sent.connect(_on_crux_sent)
+	if bus.has_signal(&"special_step"):
+		bus.special_step.connect(_on_special_step)
 
 
 func _ready() -> void:
@@ -144,6 +178,7 @@ func _ready() -> void:
 	_canvas.rig = rig
 	_bake.add_child(_canvas)
 	_ghost_bake = _make_bake()
+	_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_ghost_canvas = _Canvas.new()
 	_ghost_canvas.painter = _ghost_painter
 	_ghost_bake.add_child(_ghost_canvas)
@@ -235,23 +270,44 @@ func show_ghost(move: V2Move) -> void:
 	_ghost_move = move if move and move.to else null
 	if _ghost_move:
 		_ghost_signs = {}
-		if session.sys and session.sys.effort and session.sys.effort.session and session.sys.effort.has_method("ghost_signs"):
+		if session and session.sys and session.sys.effort and session.sys.effort.session and session.sys.effort.has_method("ghost_signs"):
 			_ghost_signs = session.sys.effort.ghost_signs(_ghost_move)
 		_ghost_tells = crux_tells(_ghost_move)
 		_ghost_warn = {}
 		for tell: String in _ghost_tells:
 			if tell.begins_with("hand_"):
-				_ghost_warn[StringName(tell.trim_prefix("hand_"))] = true
+				var wrong_hand: StringName = _ghost_move.hand
+				if wrong_hand == &"":
+					var want := tell.trim_prefix("hand_")
+					wrong_hand = &"lh" if want == "rh" else &"rh"
+				_ghost_warn[wrong_hand] = true
 		_ghost_rig = ghost_rig(_ghost_move, motion.time)
-		_ghost_canvas.rig = _ghost_rig
-		_ghost_canvas.queue_redraw()
-		var mat := _ghost_sprite.material as ShaderMaterial
-		var strain := clampf(maxf(_ghost_move.strain, float(_ghost_signs.get("tremble", 0.0))), 0.0, 1.0)
-		var tint := Color(0.95, 0.92, 0.82, 0.62).lerp(Color(1.0, 0.62, 0.25, 0.7), strain)
-		if not _ghost_move.valid or _ghost_signs.get("fail", false):
-			tint = Color(1.0, 0.32, 0.28, 0.6)
-		mat.set_shader_parameter("tint", tint)
-	_ghost_sprite.visible = _ghost_move != null and not motion.falling()
+		if _ghost_canvas and _ghost_painter and _ghost_sprite:
+			_ghost_canvas.rig = _ghost_rig
+			_place(_ghost_sprite, _ghost_rig.hip)
+			_ghost_painter.hip = _ghost_rig.hip
+			_ghost_painter.kinds = _kinds_of(_ghost_move.to)
+			_ghost_painter.holds = _holds_of(_ghost_move.to)
+			_ghost_painter.warn = _ghost_warn
+			var mat := _ghost_sprite.material as ShaderMaterial
+			var strain := clampf(maxf(_ghost_move.strain, float(_ghost_signs.get("tremble", 0.0))), 0.0, 1.0)
+			var tint := Color(0.95, 0.92, 0.82, 0.62).lerp(Color(1.0, 0.62, 0.25, 0.7), strain)
+			if not _ghost_move.valid or float(_ghost_signs.get("fail", 0.0)) > 0.5:
+				tint = Color(1.0, 0.32, 0.28, 0.6)
+			if mat:
+				mat.set_shader_parameter("tint", tint)
+			var show := not motion.falling()
+			_ghost_sprite.visible = show
+			if _ghost_bake:
+				_ghost_bake.render_target_update_mode = SubViewport.UPDATE_ONCE if show else SubViewport.UPDATE_DISABLED
+			if show:
+				_ghost_canvas.queue_redraw()
+	else:
+		_ghost_rig = null
+		if _ghost_sprite:
+			_ghost_sprite.visible = false
+		if _ghost_bake:
+			_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func show_fall(fall: V2Fall) -> void:
@@ -278,8 +334,9 @@ func effort_signs() -> Dictionary:
 
 ## What a crux says is wrong with [param move] before you commit it, from
 ## its "crux_miss:<tell>" tags: hip_x-1 / hip_x1 (hips square, the body would
-## barn-door that way), hip_y-1 (hips too high), hip_y1 (should stand up),
-## foot_1 / foot_2 (a foot would skate), hand_lh / hand_rh (the wrong hand).
+## barn-door the opposite way), hip_y-1 (hips too high), hip_y1 (should stand
+## up), foot_1 / foot_2 (a non-hold foot would skate), hand_lh / hand_rh (the
+## hold wants that hand, so the moving hand is crossed).
 static func crux_tells(move: V2Move) -> PackedStringArray:
 	var out := PackedStringArray()
 	for tag in move.tags:
@@ -303,8 +360,8 @@ func ghost_rig(move: V2Move, time: float) -> ClimberRig:
 	for tell in _ghost_tells:
 		match tell:
 			"hip_x-1", "hip_x1":
-				# The barn door: the body swings open off its hands.
-				var dir := -1.0 if tell == "hip_x-1" else 1.0
+				# The barn door: hip_x1 wants hips leaned right, so square you swing open left (-1).
+				var dir := -1.0 if tell == "hip_x1" else 1.0
 				var open := (0.5 + 0.5 * sin(time * 5.0)) * 0.14
 				r.hip += Vector2(dir * open, -open * 0.3)
 				r.twist = dir
@@ -315,19 +372,50 @@ func ghost_rig(move: V2Move, time: float) -> ClimberRig:
 			"hip_y1":
 				r.hip += Vector2(0, -0.07 + 0.02 * sin(time * 4.0))
 			"foot_1", "foot_2":
-				var f: StringName = &"lf" if tell == "foot_1" else &"rf"
-				r.ends[f] = (r.ends[f] as Vector2) + Vector2(sin(time * 40.0) * 0.03 - 0.02 * fmod(time * 2.0, 1.0), -0.04 * fmod(time * 2.0, 1.0))
+				var skated := false
+				for f: StringName in [&"lf", &"rf"]:
+					var l: V2Limb = pose.limb(f)
+					if l.kind != &"hold":
+						var phase := 0.0 if f == &"lf" else 0.35
+						var slip := fmod(time * 2.0 + phase, 1.0)
+						r.ends[f] = (r.ends[f] as Vector2) + Vector2(sin(time * 40.0 + phase * 10.0) * 0.03 - 0.02 * slip, -0.04 * slip)
+						skated = true
+				if not skated:
+					var slip := fmod(time * 2.0, 1.0)
+					r.ends[&"lf"] = (r.ends[&"lf"] as Vector2) + Vector2(sin(time * 40.0) * 0.03 - 0.02 * slip, -0.04 * slip)
 	r.solve()
 	return r
 
 
-## Matches the wall's light (night, a headlamp) if the look can tell us.
+## Matches the wall's light (night, a headlamp, raking sun) if the look can tell us.
+## Modulates only the body sprite (and rope), keeping the ghost and FX crisp at night.
 func _light() -> void:
 	var look: Node = get_parent().get_node_or_null("Look") if get_parent() else null
 	if look and look.has_method("light_at"):
 		var c: Variant = look.light_at(rig.hip + Vector2(0, 0.5))
 		if c is Color:
-			modulate = c
+			_light_tint = c
+			_sprite.modulate = c
+	else:
+		_light_tint = Color.WHITE
+		_sprite.modulate = Color.WHITE
+	if look and look.has_method("hour"):
+		var h := float(look.call("hour"))
+		var sun: Dictionary = ClimbLookLive.sun_at(h)
+		var strength := float(sun.get("strength", 0.0))
+		if strength > 0.0:
+			var travel: Vector2 = sun.get("travel", Vector2(0.6, 0.8))
+			painter.light_dir = (-travel).normalized()
+			_shadow_offset = travel.normalized() * SHADOW_OFFSET.length()
+			_shadow.modulate = Color(SHADOW_TINT.r, SHADOW_TINT.g, SHADOW_TINT.b, SHADOW_TINT.a * lerpf(0.65, 1.0, strength))
+		else:
+			painter.light_dir = ClimberPainter.LIGHT_DIR
+			_shadow_offset = SHADOW_OFFSET
+			_shadow.modulate = Color(SHADOW_TINT.r, SHADOW_TINT.g, SHADOW_TINT.b, SHADOW_TINT.a * 0.5)
+	else:
+		painter.light_dir = ClimberPainter.LIGHT_DIR
+		_shadow_offset = SHADOW_OFFSET
+		_shadow.modulate = SHADOW_TINT
 
 
 # ---------------------------------------------------------------- frames
@@ -351,33 +439,42 @@ func _step(delta: float) -> void:
 		motion.pump = session.effort.pump
 		motion.gas = session.effort.gas / maxf(session.effort.gas_cap, 0.01)
 	motion.signs = effort_signs()
-	_light()
 	motion.update_bends(session.pose.tags)
 	motion.step(delta)
 	motion.apply(rig)
+	_light()
 	_paint_extras()
 	_place(_sprite, rig.hip)
 	_place(_shadow, rig.hip)
-	_shadow.position += SHADOW_OFFSET
+	_shadow.position += _shadow_offset
 	_canvas.queue_redraw()
 	if _ghost_move and _ghost_rig:
-		_ghost_rig = ghost_rig(_ghost_move, motion.time)
-		_ghost_canvas.rig = _ghost_rig
-		var tremble := clampf(maxf(_ghost_move.strain, float(_ghost_signs.get("tremble", 0.0))), 0.0, 1.0)
-		var shake := Vector2(sin(motion.time * 83.0), cos(motion.time * 71.0)) * 1.3 * tremble
-		_place(_ghost_sprite, _ghost_rig.hip)
-		_ghost_sprite.position += shake
-		_ghost_painter.hip = _ghost_rig.hip
-		_ghost_painter.kinds = _kinds_of(_ghost_move.to)
-		_ghost_painter.holds = _holds_of(_ghost_move.to)
-		_ghost_painter.warn = _ghost_warn
-		_ghost_canvas.queue_redraw()
-		_ghost_sprite.visible = not motion.falling()
+		var show := not motion.falling()
+		_ghost_sprite.visible = show
+		if show:
+			_ghost_rig = ghost_rig(_ghost_move, motion.time)
+			_ghost_canvas.rig = _ghost_rig
+			var tremble := clampf(maxf(_ghost_move.strain, float(_ghost_signs.get("tremble", 0.0))), 0.0, 1.0)
+			var shake := Vector2(sin(motion.time * 83.0), cos(motion.time * 71.0)) * 1.3 * tremble
+			_place(_ghost_sprite, _ghost_rig.hip)
+			_ghost_sprite.position += shake
+			_ghost_painter.hip = _ghost_rig.hip
+			_ghost_painter.kinds = _kinds_of(_ghost_move.to)
+			_ghost_painter.holds = _holds_of(_ghost_move.to)
+			_ghost_painter.warn = _ghost_warn
+			if _ghost_bake:
+				_ghost_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
+			_ghost_canvas.queue_redraw()
+		elif _ghost_bake:
+			_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	elif _ghost_bake:
+		_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	for f: Dictionary in motion.fx:
 		_fx.add(px(f.pos), str(f.kind), float(f.size))
 		if f.has("limb") and f.kind == "chalk":
 			motion.chalk[f.limb] = maxf(float(motion.chalk.get(f.limb, 0.7)) - 0.12, 0.0)
 	motion.fx.clear()
+	_step_strain_fx(delta)
 	_fx.step(delta)
 	if motion.caught_at != _caught_seen and motion.caught_at >= 0.0:
 		_caught_seen = motion.caught_at
@@ -386,6 +483,27 @@ func _step(delta: float) -> void:
 	_rope_v += ((1.0 - _rope_k) * 300.0 - _rope_v * 6.0) * delta
 	_rope_k += _rope_v * delta
 	queue_redraw()
+
+
+func _step_strain_fx(delta: float) -> void:
+	if motion.falling() or delta <= 0.0:
+		return
+	var signs := motion.signs
+	var cold := session.mods.cold if session and session.mods else 0.0
+	var breath_lvl := maxf(float(signs.get("breath", maxf(motion.pump, 1.0 - motion.gas))), cold * 0.85)
+	if breath_lvl > 0.45:
+		_breath_fx_t += delta * lerpf(0.45, 1.35, clampf((breath_lvl - 0.45) / 0.55, 0.0, 1.0))
+		if _breath_fx_t >= 1.0:
+			_breath_fx_t -= 1.0
+			var dir := -1.0 if rig.head_yaw < -0.15 else 1.0
+			_fx.add(px(rig.head + Vector2(dir * 0.07, -0.02)), "breath", lerpf(0.75, 1.15, clampf(breath_lvl, 0.0, 1.0)), dir)
+	var sweat_lvl := float(signs.get("sweat", clampf(motion.pump - 0.55, 0.0, 0.45) * 2.0))
+	if sweat_lvl > 0.45:
+		_sweat_fx_t += delta * lerpf(0.5, 1.4, clampf((sweat_lvl - 0.45) / 0.55, 0.0, 1.0))
+		if _sweat_fx_t >= 1.0:
+			_sweat_fx_t -= 1.0
+			_sweat_side = -_sweat_side
+			_fx.add(px(rig.head + Vector2(_sweat_side * 0.09, -0.01)), "sweat", 1.0, _sweat_side)
 
 
 func _zoom() -> float:
@@ -417,7 +535,10 @@ func _paint_extras() -> void:
 	painter.sweat = float(signs.get("sweat", clampf(1.0 - motion.gas, 0.0, 1.0) * 0.8 + clampf(motion.pump - 0.6, 0.0, 0.4)))
 	var band := str(signs.get("band", ""))
 	painter.flush = {"fresh": 0.0, "working": 0.25, "pumped": 0.7, "boxed": 1.0}.get(band, clampf((motion.pump - 0.4) / 0.6, 0.0, 1.0))
-	painter.rack = _rack()
+	if _rack_dirty:
+		_rack_cache = _rack()
+		_rack_dirty = false
+	painter.rack = _rack_cache
 	painter.held_piece = _item_color(_held_item) if _held_item != "" else Color(0, 0, 0, 0)
 	if painter.style.version != PlayerLook.version and not style_locked:
 		painter.style = ClimberStyle.current()
@@ -472,7 +593,16 @@ func _item_color(item_id: String) -> Color:
 
 
 static func _key(pose: V2Pose) -> int:
-	return hash(pose.to_dict())
+	var h := hash(pose.hip)
+	h = h * 31 + pose.facing
+	h = h * 31 + hash(pose.next_hand)
+	h = h * 31 + hash(pose.tags)
+	for l in V2Pose.LIMBS:
+		var limb: V2Limb = pose.limb(l)
+		h = h * 31 + hash(limb.kind)
+		h = h * 31 + hash(limb.pos)
+		h = h * 31 + hash(limb.id)
+	return h
 
 
 # ---------------------------------------------------------------- rope and shadow
@@ -488,6 +618,12 @@ func _draw() -> void:
 ## bight hanging below it. Sag comes from the slack out (V2Rope.slack_m); after
 ## a catch it snaps taut and whips back.
 func _draw_rope() -> void:
+	# Swing special draws its own pendulum rope from the pivot in CruxOverlay.
+	if session.phase == &"special":
+		var sp: Variant = session.notes.get(&"cruxes", {}).get("special", {})
+		if sp is Dictionary and str((sp as Dictionary).get("kind", "")) == "swing":
+			return
+	var hanging := session.pose != null and session.pose.tags.has("hang")
 	var pts: Array[Vector2] = [session.wall.start]
 	var extra: Array[float] = []
 	for id in session.rope.clipped:
@@ -495,7 +631,7 @@ func _draw_rope() -> void:
 		if p == null or p.popped:
 			continue
 		pts.append(p.pos - Vector2(0, p.sling_m))
-		extra.append(0.025 if extra.is_empty() else 0.012)
+		extra.append(0.004 if hanging else (0.025 if extra.is_empty() else 0.012))
 	var tie := rig.hip + Vector2(0, 0.1)
 	var rope_hand := _rope_hand()
 	var slack := maxf(session.rope.slack_m, 0.0)
@@ -506,7 +642,7 @@ func _draw_rope() -> void:
 		extra.append(maxf(slack, 0.12))
 	else:
 		pts.append(tie)
-		extra.append(slack + 0.06)
+		extra.append(0.004 if hanging else slack + 0.06)
 	var line := PackedVector2Array()
 	for i in pts.size() - 1:
 		var seg := _sag(pts[i], pts[i + 1], extra[i] * maxf(_rope_k, 0.0), i == pts.size() - 2)
@@ -514,8 +650,8 @@ func _draw_rope() -> void:
 			seg.remove_at(0)
 		line.append_array(seg)
 	var c := painter.style.rope if painter.style else ClimberStyle.ramp(ClimbSprites.ROPE_C)
-	draw_polyline(line, c[ClimberStyle.OUTLINE], 2.2)
-	draw_polyline(line, c[ClimberStyle.BASE], 1.2)
+	draw_polyline(line, c[ClimberStyle.OUTLINE] * _light_tint, 2.2)
+	draw_polyline(line, c[ClimberStyle.BASE] * _light_tint, 1.2)
 
 
 func _rope_hand() -> StringName:
@@ -550,6 +686,9 @@ func _sag(a: Vector2, b: Vector2, extra: float, last: bool) -> PackedVector2Arra
 # ---------------------------------------------------------------- events
 
 func _on_pitch_started(_pitch: int) -> void:
+	_active_fall = null
+	_held_item = ""
+	_rack_dirty = true
 	if session.pose:
 		motion.snap(session.pose)
 		_pose_key = _key(session.pose)
@@ -584,9 +723,9 @@ func _on_effort_changed(effort: V2Effort) -> void:
 	motion.gas = effort.gas / maxf(effort.gas_cap, 0.01)
 
 
-## Shaking out: the free arm drops and flicks; the head drops too.
+## Shaking out: the free arm drops and flicks with chalk puffs; the head drops too.
 func _on_rested(kind: StringName) -> void:
-	if kind == &"hang" or kind == &"belay":
+	if kind == &"belay":
 		return
 	# The effort system says which arm it's shaking out; else the free one.
 	var n: Variant = session.notes.get(&"effort", session.notes.get("effort", null))
@@ -594,7 +733,7 @@ func _on_rested(kind: StringName) -> void:
 	if not hand in [&"lh", &"rh"]:
 		hand = _free_hand()
 	if hand == &"":
-		return
+		hand = &"rh"
 	var side := -1.0 if hand == &"lh" else 1.0
 	var pts: Array = []
 	for i in 9:
@@ -602,6 +741,9 @@ func _on_rested(kind: StringName) -> void:
 	motion.gesture(hand, pts, 1.4)
 	motion.look_goal = motion.hip + Vector2(side * 0.3, -1.0)
 	motion.chalk[hand] = 1.0
+	var shake_pos := motion.hip + Vector2(side * 0.28, -0.22)
+	_fx.add(px(shake_pos), "chalk", 1.1)
+	_fx.add(px(shake_pos + Vector2(side * 0.06, -0.08)), "chalk", 0.85)
 
 
 func _on_food_eaten(_food_id: String, _gas: float) -> void:
@@ -628,14 +770,20 @@ func _on_rope_pulled(_arms: int, _needed: int) -> void:
 
 
 func _on_clipped(_piece_id: String, _back: bool) -> void:
+	_rack_dirty = true
 	var hand := _rope_hand()
 	if hand != &"":
 		# The wrist flick that snaps the gate shut.
 		motion.gesture(hand, [Vector2.ZERO, Vector2(0.03, 0.03), Vector2(-0.01, -0.01), Vector2.ZERO], 0.16, &"base")
 
 
+func _on_unclipped(_piece_id: String) -> void:
+	_rack_dirty = true
+
+
 func _on_piece_offered(item_id: String, _reading: Dictionary) -> void:
 	_held_item = item_id
+	_rack_dirty = true
 	for hand: StringName in [&"lh", &"rh"]:
 		if motion.kinds.get(hand, &"") == &"gear":
 			# Feeding the piece into the crack: in, wiggle, settle.
@@ -644,10 +792,48 @@ func _on_piece_offered(item_id: String, _reading: Dictionary) -> void:
 
 func _on_piece_placed(_piece_id: String) -> void:
 	_held_item = ""
+	_rack_dirty = true
 	for hand: StringName in [&"lh", &"rh"]:
 		if motion.kinds.get(hand, &"") == &"gear":
 			# Two sharp tugs to set it.
 			motion.gesture(hand, [Vector2.ZERO, Vector2(0, -0.05), Vector2.ZERO, Vector2(0, -0.05), Vector2.ZERO], 0.4, &"base")
+
+
+func _on_piece_cancelled(_item_id: String) -> void:
+	_held_item = ""
+	_rack_dirty = true
+
+
+func _on_piece_popped(piece_id: String) -> void:
+	var p := session.piece(piece_id) if session else null
+	if p:
+		_fx.add(px(p.pos), "dust", 0.9)
+
+
+func _on_piece_cleaned(_piece_id: String, _grade: String) -> void:
+	_rack_dirty = true
+
+
+func _on_special_step(kind: StringName, data: Dictionary) -> void:
+	match kind:
+		&"nail":
+			if str(data.get("stage", "tap")) == "tap":
+				var hand := _free_hand()
+				if hand == &"":
+					hand = &"rh"
+				var side := -1.0 if hand == &"lh" else 1.0
+				motion.gesture(hand, [Vector2(side * 0.18, 0.54), Vector2(side * 0.3, 0.68),
+					Vector2(side * 0.08, 0.56), Vector2(side * 0.18, 0.54)], 0.24)
+				motion.exertion = minf(motion.exertion + 0.08, 1.0)
+				_fx.add(px(rig.hip + Vector2(side * 0.08, 0.58)), "grit", 0.6)
+		&"haul":
+			var hand := _free_hand()
+			if hand == &"":
+				hand = &"rh"
+			var side := -1.0 if hand == &"lh" else 1.0
+			motion.gesture(hand, [Vector2(side * 0.14, 0.85), Vector2(side * 0.12, 0.32),
+				Vector2(side * 0.14, 0.62)], 0.36)
+			motion.exertion = minf(motion.exertion + 0.18, 1.0)
 
 
 func _on_fall_started(fall: V2Fall) -> void:
@@ -655,12 +841,15 @@ func _on_fall_started(fall: V2Fall) -> void:
 
 
 func _start_fall(fall: V2Fall) -> void:
-	if fall == null:
+	if fall == null or fall == _active_fall:
 		return
+	_active_fall = fall
 	var catcher := session.piece(fall.caught_by) if fall.caught_by != "" else null
 	var at := catcher.pos if catcher else session.wall.start
 	motion.start_fall(fall, at)
 	_ghost_sprite.visible = false
+	if _ghost_bake:
+		_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func _on_crux_sent(_zone_id: String, clean: bool) -> void:

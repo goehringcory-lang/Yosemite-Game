@@ -271,6 +271,37 @@ func test_pumped_off() -> void:
 	d.handle_verb(&"commit", true)
 	check(s.phase == &"fall" and s.result.falls == 1, "fiddling while pumped out: you come off")
 	check(str(s.rack.to_dict()) == counts, "nothing is lost off the harness in the fall")
+	# Pumping out on the final place spend also triggers a fall.
+	var d2 := new_director()
+	var s2 := d2.session
+	d2.handle_verb(&"commit", true)
+	add_crack(d2, "hands", [4.0, 4.0, 4.0, 4.0, 4.0])
+	stand_at(d2, 3.0)
+	d2.handle_verb(&"rack", true)
+	var ph2 := d2.current as TradGear.PlacePhase
+	while ph2.current_item() != "cam_1":
+		d2.handle_verb(&"aim_right", true)
+	d2.handle_verb(&"commit", true) # offer
+	s2.effort.pump = 0.999
+	d2.handle_verb(&"commit", true) # place -> pumps out
+	check(s2.phase == &"fall", "pumping out on final place spend triggers a fall")
+	# Cancel must never softlock when entries becomes empty (e.g. sole booty freed).
+	var d3 := new_director()
+	var s3 := d3.session
+	d3.handle_verb(&"commit", true)
+	s3.wall.cracks.clear()
+	stand_at(d3, 3.0)
+	s3.note(&"gear").booty = [{"id": "solo", "pos": [3.3, 3.0], "crack": "", "gear": "cam_2", "name": "Gold #2", "text": "", "worked": 0, "needs": 1}]
+	d3.handle_verb(&"rack", true)
+	check(s3.phase == &"place", "sole booty opens place phase")
+	d3.handle_verb(&"commit", true) # frees booty -> entries now empty
+	check((d3.current as TradGear.PlacePhase).entries.is_empty(), "freeing sole booty leaves entries empty")
+	check(d3.handle_verb(&"cancel", true) and s3.phase == &"climb", "cancel exits cleanly when entries is empty (no softlock)")
+	# _hanging_hand inspects the staying hand, not the placing hand on &"gear".
+	var g3 := s3.sys.gear as TradGear
+	s3.pose.set_limb(&"lh", V2Limb.make(&"gear", Vector2(3, 3), ""))
+	s3.pose.set_limb(&"rh", V2Limb.make(&"hold", Vector2(3, 3), "h1"))
+	check(g3._hanging_hand().id == "h1", "offer_cost inspects the staying hand, not the placing hand")
 
 
 func test_auto_gear() -> void:

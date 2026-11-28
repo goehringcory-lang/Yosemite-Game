@@ -134,9 +134,8 @@ static func uses_v2(p_route: RouteData) -> bool:
 	return p_route != null and not p_route.boulder and ClimbV2.enabled_for(p_route.id)
 
 
-## The v2 climb (behind ClimbV2's switch; rescues stay on the old one). Perks, achievements and medals
-## stay on the old climbing until the cutover; the tick, the top-out and the
-## clock work the same.
+## The v2 climb (behind ClimbV2's switch; rescues stay on the old one). Perks,
+## achievements, medals, the tick, the top-out and the clock work the same as v1.
 func _climb_v2(player: Player, top_out: bool, was_paused: bool) -> bool:
 	var tree := player.get_tree()
 	var screen: ClimbScreenV2 = load(SCREEN_V2).instantiate()
@@ -147,7 +146,11 @@ func _climb_v2(player: Player, top_out: bool, was_paused: bool) -> bool:
 	var result: V2Result = screen.result
 	var success: bool = done[0]
 	GameClock.paused = was_paused
+	if result:
+		Perks.note("perfect_cruxes", result.perfect_cruxes)
 	var report: Array[Dictionary] = []
+	if success and result:
+		Achievements.sent(route, result)
 	if success and QuestLog.record_climb(route.id):
 		report = QuestLog.tick_report(route.id)
 	player.can_act = true

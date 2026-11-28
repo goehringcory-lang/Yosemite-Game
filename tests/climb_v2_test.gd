@@ -33,6 +33,7 @@ func _ready() -> void:
 	await test_screen()
 	test_ladder_route()
 	test_crux_contract()
+	await test_polish()
 	ClimbSystems.pins.clear()
 	ClimbV2.force = null
 	print("\nOK: %d failure(s)" % failures)
@@ -319,3 +320,111 @@ func test_crux_contract() -> void:
 	var names := h.session.bus.names([&"pitch_finished", &"special_started", &"special_step", &"special_finished", &"piece_cleaned"])
 	check(ok and names.slice(0, 4) == [&"pitch_finished", &"special_started", &"special_step", &"special_finished"] and names.has(&"piece_cleaned"),
 		"a belay special (the haul) runs before the belay: %s" % [names])
+
+
+func test_polish() -> void:
+	# 1. ClimbInput: JoypadMotion edge-gating (no 60Hz spam) + opposite-axis flip
+	ClimbInput.reset_motion()
+	var m1 := InputEventJoypadMotion.new()
+	m1.device = 0
+	m1.axis = JOY_AXIS_LEFT_Y
+	m1.axis_value = -0.85
+	check(ClimbInput.verbs_for(m1) == [[&"aim_up", true]], "stick up emits aim_up pressed once")
+	var m2 := InputEventJoypadMotion.new()
+	m2.device = 0
+	m2.axis = JOY_AXIS_LEFT_Y
+	m2.axis_value = -0.82
+	check(ClimbInput.verbs_for(m2).is_empty(), "holding stick up emits no repeat spam")
+	var m3 := InputEventJoypadMotion.new()
+	m3.device = 0
+	m3.axis = JOY_AXIS_LEFT_Y
+	m3.axis_value = 0.85
+	var flip := ClimbInput.verbs_for(m3)
+	check(flip.has([&"aim_up", false]) and flip.has([&"aim_down", true]), "snapping stick up->down releases aim_up and presses aim_down")
+	var m4 := InputEventJoypadMotion.new()
+	m4.device = 0
+	m4.axis = JOY_AXIS_LEFT_Y
+	m4.axis_value = 0.05
+	check(ClimbInput.verbs_for(m4) == [[&"aim_down", false]], "returning stick inside deadzone emits released once")
+	check(ClimbInput.verbs_for(m4).is_empty(), "staying inside deadzone emits nothing")
+	ClimbInput.reset_motion()
+
+	# 2. ClimbInput: no gamepad button collisions
+	var pad_up := InputEventJoypadButton.new()
+	pad_up.button_index = JOY_BUTTON_DPAD_UP
+	pad_up.pressed = true
+	check(ClimbInput.verbs_for(pad_up) == [[&"aim_up", true]], "D-pad Up emits only aim_up (not rest)")
+	var pad_down := InputEventJoypadButton.new()
+	pad_down.button_index = JOY_BUTTON_DPAD_DOWN
+	pad_down.pressed = true
+	check(ClimbInput.verbs_for(pad_down) == [[&"aim_down", true]], "D-pad Down emits only aim_down (not rack)")
+	var pad_b := InputEventJoypadButton.new()
+	pad_b.button_index = JOY_BUTTON_B
+	pad_b.pressed = true
+	check(ClimbInput.verbs_for(pad_b) == [[&"body", true]], "Gamepad B emits only body (never cancel)")
+	var pad_y := InputEventJoypadButton.new()
+	pad_y.button_index = JOY_BUTTON_Y
+	pad_y.pressed = true
+	check(ClimbInput.verbs_for(pad_y) == [[&"rest", true]], "Gamepad Y emits rest")
+	var pad_back := InputEventJoypadButton.new()
+	pad_back.button_index = JOY_BUTTON_BACK
+	pad_back.pressed = true
+	check(ClimbInput.verbs_for(pad_back) == [[&"rack", true]], "Gamepad Back emits rack")
+	var pad_start := InputEventJoypadButton.new()
+	pad_start.button_index = JOY_BUTTON_START
+	pad_start.pressed = true
+	check(ClimbInput.verbs_for(pad_start) == [[&"cancel", true]], "Gamepad Start emits cancel")
+
+	# 3. ClimbDirector: clips/back_clips counting + ReadPhase Esc retreat
+	var d := new_director(7, 1)
+	d.start()
+	check(d.current.hint().contains("Esc to back out"), "ReadPhase hint mentions scanning and backing out")
+	check(not d.retreat_armed(), "retreat starts disarmed")
+	d.handle_verb(&"cancel", true)
+	check(d.retreat_armed() and not d.done, "one Esc in ReadPhase arms retreat")
+	d.handle_verb(&"cancel", true)
+	check(d.done and not d.session.result.success, "second Esc in ReadPhase backs out cleanly")
+
+	var d2 := new_director(7, 1)
+	d2.start()
+	d2.session.bus.send(&"clipped", ["b1", false])
+	d2.session.bus.send(&"clipped", ["b2", true])
+	check(d2.session.result.clips == 2 and d2.session.result.back_clips == 1, "ClimbDirector counts clips and back_clips in V2Result")
+
+	# 4. ClimbScreenV2: Result Card stays open when auto_close is false, dismisses on Space
+	var screen: ClimbScreenV2 = load("res://scenes/climb/climb_screen_v2.tscn").instantiate()
+	screen.auto_close = false
+	screen.setup(fixture_route(1), 7, V2Modifiers.new(), fixture_rack())
+	add_child(screen)
+	await get_tree().process_frame
+	# Retreat arm warning on footer
+	_press(screen, &"ui_cancel")
+	await get_tree().process_frame
+	check(screen._hint.text.contains("Press Esc again to retreat"), "HUD footer shows amber retreat warning when armed")
+	_press(screen, &"use_tool")
+	await get_tree().process_frame
+	check(not screen.director.retreat_armed(), "other key disarms retreat")
+	var got := []
+	screen.finished.connect(func(ok_flag: bool, minutes: int) -> void: got.append([ok_flag, minutes]))
+	ClimbV2TestBot.new(screen.director).run()
+	await get_tree().process_frame
+	check(got.is_empty() and is_instance_valid(screen) and not screen.is_queued_for_deletion(), "Result Card keeps ClimbScreenV2 alive until dismissed")
+	check(screen._result_card != null and screen._result_card.visible, "Result Card is shown on top-out")
+	_press(screen, &"use_tool")
+	await get_tree().process_frame
+	check(got.size() == 1 and got[0][0] == true and (not is_instance_valid(screen) or screen.is_queued_for_deletion()), "Space dismisses Result Card, emits finished, and closes screen")
+
+	# 5. V2Modifiers.from_world & Achievements.medal_for(V2Result)
+	var r := V2Result.new()
+	r.route = fixture_route(1)
+	r.success = true
+	r.falls = 0
+	r.aid_moves = 0
+	r.slipped_cruxes = 0
+	check(Achievements.medal_for(r) == Achievements.GOLD, "Achievements.medal_for accepts V2Result (Gold)")
+	r.slipped_cruxes = 1
+	check(Achievements.medal_for(r) == Achievements.SILVER, "V2Result with slipped crux gets Silver")
+	r.falls = 1
+	check(Achievements.medal_for(r) == Achievements.BRONZE, "V2Result with fall gets Bronze")
+	var mods := V2Modifiers.from_world(fixture_route(1))
+	check(mods != null and mods.wet >= 0.0 and mods.wet <= 1.0 and mods.wind >= 0.0 and mods.wind <= 1.0, "V2Modifiers.from_world builds safely")

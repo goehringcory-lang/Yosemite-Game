@@ -80,6 +80,7 @@ var fx: Array[Dictionary] = []
 var _fall := {}
 ## When the last fall was caught (for the rope's whip), -1 if never.
 var caught_at := -1.0
+var _bend_scratch := ClimberRig.new()
 
 
 func _init() -> void:
@@ -361,6 +362,9 @@ func _step_fall() -> void:
 		# and damps, the body folds at the harness then hangs.
 		if caught_at < float(f.t0):
 			caught_at = time
+			var fall_obj: V2Fall = f.fall
+			if fall_obj and fall_obj.lands_on != &"":
+				fx.append({"pos": end, "kind": "dust", "size": 1.3})
 		var omega: float = f.omega
 		var x := end.x + swing * cos(omega * after) * exp(-0.25 * omega * after)
 		var y := end.y - float(f.stretch) * cos(TAU * 1.5 * after) * exp(-2.2 * after)
@@ -515,12 +519,11 @@ func update_bends(tags: PackedStringArray) -> void:
 
 
 func _bend_rig() -> ClimberRig:
-	var rig := ClimberRig.new()
-	rig.hip = hip
-	rig.twist = twist
+	_bend_scratch.hip = hip
+	_bend_scratch.twist = twist
 	for l in V2Pose.LIMBS:
-		rig.ends[l] = ends[l]
-	return rig
+		_bend_scratch.ends[l] = ends[l]
+	return _bend_scratch
 
 
 ## True once nothing is moving: no tracks, gestures, fall or springs.

@@ -245,6 +245,37 @@ func test_too_high() -> void:
 	check(s.rope.arms_pulled == 0, "no pulling a draw you can't reach")
 	d.handle_verb(&"cancel", true)
 	check(s.rack.count("quickdraw") == 5 and s.rack.count("sling") == 2, "letting go puts it all back")
+	# Horizontal reach must align with too_high(): a long sling drops vertically, not sideways.
+	stand(s, Vector2(3.0 + RopeTuning.REACH_M + 0.25, 7.0))
+	check(not rope.clippable().any(func(p: V2Piece) -> bool: return p.id == "bolt_2"), "horizontally out-of-reach bolt isn't offered in clippable()")
+	# Empty rack: don't offer unclipped fixed bolts if rack has neither quickdraw nor sling.
+	stand(s, Vector2(3, 6.4))
+	while s.rack.take("quickdraw"):
+		pass
+	while s.rack.take("sling"):
+		pass
+	check(rope.clippable().is_empty(), "empty rack doesn't offer unclipped fixed bolts")
+	# Entering ClipPhase from PlacePhase must not swallow the first R press.
+	var d_fp := new_director()
+	var s_fp := d_fp.session
+	stand(s_fp, Vector2(3, 6.2))
+	d_fp.go(&"clip", {"piece_id": "bolt_2", "from_place": true})
+	d_fp.handle_verb(&"rope", true)
+	check(s_fp.rope.arms_pulled >= 1 or s_fp.phase == &"climb", "first R press pulls immediately after PlacePhase -> ClipPhase")
+	# Top-rope route: anchored at top, 0 m fall, nothing to clip.
+	var tr_route := Base.fixture_route(1)
+	tr_route.top_rope = true
+	var d_tr := ClimbDirector.new()
+	d_tr.setup(tr_route, 7, V2Modifiers.new(), Base.fixture_rack())
+	d_tr.start()
+	d_tr.handle_verb(&"commit", true)
+	var s_tr := d_tr.session
+	var rope_tr: ClimbRope = s_tr.sys.rope
+	check(rope_tr.is_top_rope() and rope_tr.clippable().is_empty(), "top-rope route offers nothing to clip")
+	var anc := s_tr.wall.anchor()
+	check(anc != null and anc.clipped and s_tr.rope.clipped.has(anc.id), "top-rope anchors from the top anchor")
+	stand(s_tr, Vector2(3, 8.0))
+	check(rope_tr.fall_geometry(s_tr.pose.tie_in()).length_m == 0.0 and rope_tr.drag_for() == 0.0, "top-rope has 0 m lead fall and 0 drag")
 
 
 func test_bot_climb() -> void:

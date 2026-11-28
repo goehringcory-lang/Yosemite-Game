@@ -27,6 +27,8 @@ const LINE_PER_CHAR := 0.045
 const QUEUE_MAX := 5
 ## The widest a line gets before it wraps, pixels.
 const LINE_WIDTH := 340.0
+## Maximum rows rendered in the belay card before summarizing overflow.
+const MAX_CARD_ROWS := 14
 
 var session: ClimbSession
 ## Lines waiting to be said (the first is showing).
@@ -58,22 +60,23 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var size_now := get_viewport().get_visible_rect().size if get_viewport() else Vector2(960, 540)
 	size = size_now
-	# The speech pill.
+	# The speech pill, anchored bottom-left growing upward (x = 12..472).
 	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0, 10.0, 6.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_who.add_theme_color_override("font_color", NAME)
+	_who.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_line.add_theme_color_override("font_color", TEXT)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.custom_minimum_size = Vector2(LINE_WIDTH, 0)
 	row.add_child(_who)
 	row.add_child(_line)
 	_bubble.add_child(row)
-	_bubble.position = Vector2(12, size_now.y - 92)
 	_bubble.modulate.a = 0.0
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_bubble)
-	# The fall tag, top middle.
+	_place_bubble()
+	# The fall tag, top middle (y = 10..38, cleanly above CruxOverlay at y = 46+).
 	_tag.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/tag.png", 4.0, 10.0, 4.0))
 	_tag_label.add_theme_color_override("font_color", TEXT)
 	_tag.add_child(_tag_label)
@@ -84,8 +87,10 @@ func _ready() -> void:
 	_card.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/card.png", 5.0, 14.0, 10.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
+	_card_rows.add_theme_constant_override("separation", 2)
 	_card_title.add_theme_color_override("font_color", NAME)
 	_card_foot.add_theme_color_override("font_color", DIM)
+	_card_foot.add_theme_font_size_override("font_size", 12)
 	col.add_child(_card_title)
 	col.add_child(_card_rows)
 	col.add_child(_card_foot)
@@ -101,6 +106,7 @@ func _process(delta: float) -> void:
 	if not queue.is_empty():
 		_line_left -= delta
 		_bubble.modulate.a = minf(1.0, _bubble.modulate.a + delta * 6.0)
+		_place_bubble()
 		if _line_left <= 0.0:
 			queue.pop_front()
 			_show_next()
@@ -111,6 +117,18 @@ func _process(delta: float) -> void:
 		_tag.modulate.a = minf(1.0, _tag.modulate.a + delta * 6.0)
 	else:
 		_tag.modulate.a = maxf(0.0, _tag.modulate.a - delta * 2.0)
+
+
+func _bubble_bottom() -> float:
+	var h := size.y if size.y > 0.0 else 540.0
+	if session and session.phase == &"place":
+		return h - 106.0
+	return h - 32.0
+
+
+func _place_bubble() -> void:
+	var bh := maxf(_bubble.size.y, _bubble.get_combined_minimum_size().y)
+	_bubble.position = Vector2(12.0, _bubble_bottom() - bh)
 
 
 ## The name shown on the pill.
@@ -136,9 +154,12 @@ func _show_next() -> void:
 	_line.text = queue[0]
 	var font := _line.get_theme_font("font")
 	var font_size := _line.get_theme_font_size("font_size")
-	_line.custom_minimum_size.x = minf(LINE_WIDTH, font.get_string_size(queue[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2.0) if font else LINE_WIDTH
+	var who_w := font.get_string_size(_who.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font else 60.0
+	var max_line_w := minf(LINE_WIDTH, maxf(180.0, 460.0 - who_w - 36.0))
+	_line.custom_minimum_size.x = minf(max_line_w, font.get_string_size(queue[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2.0) if font else max_line_w
 	_line_left = LINE_MIN + LINE_PER_CHAR * queue[0].length()
 	_bubble.reset_size()
+	_place_bubble()
 
 
 ## "Fell 4.2 m · #1 popped · caught by a bolt".
@@ -171,11 +192,14 @@ func _on_fall_caught(_fall: V2Fall) -> void:
 		names[piece_id] = session.sys.falls.piece_name(session.piece(piece_id)) if session.sys.falls is ClimbFalls else piece_id
 	_tag_label.text = fall_text(f, names)
 	_tag.reset_size()
-	_tag.position = Vector2((size.x - _tag.size.x) * 0.5, 14)
+	_tag.position = Vector2((size.x - _tag.size.x) * 0.5, 10)
 	_tag_left = 3.5
 
 
-func _on_phase_changed(_from: StringName, to: StringName) -> void:
+func _on_phase_changed(from: StringName, to: StringName) -> void:
+	if from == &"belay" and to != &"belay":
+		queue.clear()
+		_bubble.modulate.a = 0.0
 	if to == &"belay":
 		# The belay phase cleans after this event goes out: fill next frame.
 		# Its lines come next, so older chatter makes way.
@@ -184,33 +208,51 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 		_fill_card.call_deferred()
 	else:
 		_card.visible = false
+	_place_bubble()
 
 
 func _fill_card() -> void:
 	for c in _card_rows.get_children():
+		_card_rows.remove_child(c)
 		c.queue_free()
 	var report: Array = session.note(&"falls").get("report", [])
 	_card_title.text = "Pitch %d cleaned" % (session.pitch + 1)
 	var minutes := 0
+	for r: Dictionary in report:
+		minutes += int(r.get("minutes", 0))
 	if report.is_empty():
 		var none := Label.new()
 		none.text = "Nothing to clean: all fixed gear."
 		none.add_theme_color_override("font_color", DIM)
+		none.add_theme_font_size_override("font_size", 13)
 		_card_rows.add_child(none)
-	for r: Dictionary in report:
-		minutes += int(r.get("minutes", 0))
+	var overflow := report.size() > MAX_CARD_ROWS
+	var show_count := MAX_CARD_ROWS - 1 if overflow else report.size()
+	for i in show_count:
+		var r: Dictionary = report[i]
 		var row := HBoxContainer.new()
 		var nm := Label.new()
 		nm.text = str(r.get("name", "?"))
 		nm.add_theme_color_override("font_color", TEXT)
+		nm.add_theme_font_size_override("font_size", 13)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var grade := Label.new()
 		var g := str(r.get("grade", ""))
 		grade.text = GRADE_WORDS.get(g, g)
 		grade.add_theme_color_override("font_color", GRADE_COLORS.get(g, TEXT))
+		grade.add_theme_font_size_override("font_size", 13)
 		row.add_child(nm)
 		row.add_child(grade)
 		_card_rows.add_child(row)
+	if overflow:
+		var more := Label.new()
+		more.text = "+%d more pieces" % (report.size() - show_count)
+		more.add_theme_color_override("font_color", DIM)
+		more.add_theme_font_size_override("font_size", 12)
+		_card_rows.add_child(more)
 	_card_foot.text = "%d min to follow and clean" % minutes if minutes > 0 else "Rest up, eat, then climb on"
 	_card.reset_size()
-	_card.position = Vector2(size.x - _card.size.x - 16, 70)
+	var card_h := maxf(_card.size.y, _card.get_combined_minimum_size().y)
+	var max_bottom := (size.y if size.y > 0.0 else 540.0) - 36.0
+	var card_y := minf(70.0, maxf(46.0, max_bottom - card_h))
+	_card.position = Vector2(size.x - _card.size.x - 16, card_y)

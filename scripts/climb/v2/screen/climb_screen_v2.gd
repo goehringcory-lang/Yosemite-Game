@@ -11,11 +11,33 @@ extends CanvasLayer
 signal finished(success: bool, minutes: int)
 
 const SCREEN := Vector2(960, 540)
+const FOOTER_H := 26.0
+const ROUTE_STRIP_POS := Vector2(12, 10)
+const ROUTE_STRIP_MAX_W := 320.0
+const ROUTE_STRIP_H := 34.0
+const CHIPS_POS := Vector2(12, 48)
+const MOUSE_AIM_RADIUS_M := 0.40
+
+const COL_BG := Color(0.08, 0.10, 0.14, 0.88)
+const COL_PILL := Color(0.08, 0.10, 0.14, 0.84)
+const COL_CARD := Color(0.08, 0.10, 0.14, 0.94)
+const COL_BORDER := Color(0.75, 0.70, 0.60, 0.34)
+const COL_INK := Color("f2e6c8")
+const COL_DIM := Color("b8c2d0")
+const COL_AMBER := Color("f2b850")
+const COL_GOLD := Color("f2cc68")
+const COL_CHIP_CLIP := Color("f0c868")
+const COL_CHIP_RACK := Color("98d0ec")
+const COL_CHIP_REST := Color("98d8a0")
+const COL_CHIP_EAT := Color("f0b484")
 
 var route: RouteData
 var director := ClimbDirector.new()
 var session: ClimbSession
 var result: V2Result
+## Closes automatically on finish instead of holding on the result card
+## (default in headless tests that don't dismiss the card interactively).
+var auto_close := DisplayServer.get_name() == "headless"
 
 ## The camera moves this (ClimbLook); it holds the look and the climber.
 var world := Node2D.new()
@@ -27,6 +49,26 @@ var _hint := Label.new()
 var _seed := 0
 var _mods: V2Modifiers
 var _rack: V2Rack
+
+var _screen_size := SCREEN
+var _pitch_count := 1
+var _showing_result := false
+var _hud_dirty := true
+var _last_minutes := -1
+var _last_mouse_aim := ""
+
+var _route_panel: PanelContainer
+var _route_label: Label
+var _pitch_label: Label
+var _time_label: Label
+var _chips_row: HBoxContainer
+var _chip_clip: PanelContainer
+var _chip_rack: PanelContainer
+var _chip_rest: PanelContainer
+var _chip_eat: PanelContainer
+var _chip_labels := {}
+var _footer_bar: Control
+var _result_card: Control
 
 
 ## [param seed] makes the walls the same every time; [param mods] and
@@ -41,29 +83,35 @@ func setup(p_route: RouteData, seed := -1, mods: V2Modifiers = null, rack: V2Rac
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Settings.ensure_loaded()
+	ClimbInput.reset_motion()
+	ClimbBody.hip_hints = Settings.tips
 	session = director.setup(route, _seed, _mods, _rack)
-	var size := get_viewport().get_visible_rect().size if get_viewport() else SCREEN
+	_pitch_count = director.pitch_count()
+	_screen_size = get_viewport().get_visible_rect().size if get_viewport() else SCREEN
 	var back := ColorRect.new()
 	back.color = Color("1a2230")
-	back.size = size
+	back.size = _screen_size
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 	world.name = "World"
 	add_child(world)
 	look = ClimbSystems.make(&"look")
 	look.name = "Look"
-	look.bind(session, world, size)
+	if "reduce_motion" in look:
+		look.reduce_motion = not Settings.wind
+	look.bind(session, world, _screen_size)
 	world.add_child(look)
 	climber = ClimbSystems.make(&"climber")
 	climber.name = "Climber"
 	climber.bind(session)
 	world.add_child(climber)
 	hud.name = "Hud"
-	hud.size = size
+	hud.size = _screen_size
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
 	overlays.name = "Overlays"
-	overlays.size = size
+	overlays.size = _screen_size
 	overlays.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(overlays)
 	for system in session.sys.all():
@@ -71,9 +119,8 @@ func _ready() -> void:
 		if node:
 			node.name = String(system.id())
 			overlays.add_child(node)
-	_hint.position = Vector2(12, size.y - 28)
-	_hint.add_theme_color_override("font_color", Color("f2e6c8"))
-	hud.add_child(_hint)
+	_build_route_strip()
+	_build_footer()
 	var bus := session.bus
 	bus.pitch_started.connect(_on_pitch_started)
 	bus.move_previewed.connect(climber.show_ghost)
@@ -81,29 +128,370 @@ func _ready() -> void:
 	bus.move_committed.connect(_on_move_committed)
 	bus.fall_caught.connect(_on_fall_caught)
 	bus.phase_changed.connect(_on_phase_changed)
+	bus.clipped.connect(_on_clipped)
+	bus.crux_sent.connect(_on_crux_sent)
+	bus.pitch_finished.connect(_on_pitch_finished)
+	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
+		bus.connect(ev, _mark_hud_dirty)
 	director.finished.connect(_on_finished)
 	director.start()
+	_refresh_hud()
+
+
+func _exit_tree() -> void:
+	Rumble.stop()
+	ClimbInput.reset_motion()
 
 
 func _process(delta: float) -> void:
 	if director.current:
 		director.current.step(delta)
-		_hint.text = director.current.hint()
+	_update_footer()
+	if _hud_dirty or (session and session.minutes != _last_minutes):
+		_refresh_hud()
 	if look:
 		look.frame(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	Rumble.note(event)
+	if _showing_result:
+		if _is_result_dismiss(event):
+			_mark_input_handled()
+			_close_result()
+			return
+		if _is_modal_event(event):
+			_mark_input_handled()
+		return
+	if event is InputEventMouseMotion:
+		_handle_mouse_aim(event as InputEventMouseMotion)
+		return
 	var used := false
 	for pair: Array in ClimbInput.verbs_for(event):
-		used = director.handle_verb(pair[0], pair[1]) or used
-	if used:
+		var verb: StringName = pair[0]
+		var pressed: bool = pair[1]
+		if pressed and session and session.phase == &"read" and (verb == &"aim_up" or verb == &"aim_down"):
+			if look and look.has_method("nudge_read_pan"):
+				look.nudge_read_pan(1.0 if verb == &"aim_up" else -1.0)
+				used = true
+		if pressed and verb in [&"aim_up", &"aim_down", &"aim_left", &"aim_right", &"swap"]:
+			_last_mouse_aim = ""
+		used = director.handle_verb(verb, pressed) or used
+	if used or _is_modal_event(event):
+		_mark_input_handled()
+
+
+func _is_modal_event(event: InputEvent) -> bool:
+	return event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion
+
+
+func _mark_input_handled() -> void:
+	if get_viewport():
 		get_viewport().set_input_as_handled()
 
 
+func _is_result_dismiss(event: InputEvent) -> bool:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return false
+	for pair: Array in ClimbInput.verbs_for(event):
+		if pair[1] and (pair[0] == &"commit" or pair[0] == &"cancel"):
+			return true
+	return event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel")
+
+
+func _handle_mouse_aim(mm: InputEventMouseMotion) -> void:
+	if director.done or session == null or session.phase != &"climb" or session.wall == null:
+		return
+	if director.current == null or not director.current.has_method("aim_at"):
+		return
+	if mm.relative.length_squared() <= 0.0:
+		return
+	var wall_pos := _screen_to_wall(mm.position)
+	if wall_pos == Vector2(INF, INF):
+		return
+	var nearby := session.wall.holds_within(wall_pos, MOUSE_AIM_RADIUS_M, true, false)
+	if nearby.is_empty():
+		return
+	var aim_set: Array = director.current.aim_set if "aim_set" in director.current else []
+	var target_id := ""
+	for h: V2Hold in nearby:
+		if aim_set.is_empty() or h.id in aim_set:
+			target_id = h.id
+			break
+	if target_id != "" and target_id != _last_mouse_aim:
+		if director.current.aim_at(target_id):
+			_last_mouse_aim = target_id
+
+
+func _screen_to_wall(screen_pos: Vector2) -> Vector2:
+	if look and look.has_method("to_wall"):
+		return look.to_wall(screen_pos)
+	if look and "camera" in look and look.camera and look.camera.has_method("to_wall"):
+		return look.camera.to_wall(screen_pos)
+	return Vector2(INF, INF)
+
+
+# ---------------------------------------------------------------------- HUD
+
+func _build_route_strip() -> void:
+	_route_panel = PanelContainer.new()
+	_route_panel.name = "RouteStrip"
+	_route_panel.position = ROUTE_STRIP_POS
+	_route_panel.custom_minimum_size = Vector2(0, ROUTE_STRIP_H)
+	_route_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_route_panel.add_theme_stylebox_override("panel", _panel_style(COL_PILL, COL_BORDER, 4, 10, 4))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_route_panel.add_child(row)
+	_route_label = Label.new()
+	_route_label.add_theme_font_size_override("font_size", 12)
+	_route_label.add_theme_color_override("font_color", COL_INK)
+	_route_label.clip_text = true
+	_route_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_route_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_route_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_route_label)
+	_pitch_label = Label.new()
+	_pitch_label.add_theme_font_size_override("font_size", 11)
+	_pitch_label.add_theme_color_override("font_color", COL_AMBER)
+	_pitch_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_pitch_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_pitch_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_pitch_label)
+	_time_label = Label.new()
+	_time_label.add_theme_font_size_override("font_size", 11)
+	_time_label.add_theme_color_override("font_color", COL_DIM)
+	_time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_time_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_time_label)
+	hud.add_child(_route_panel)
+	_chips_row = HBoxContainer.new()
+	_chips_row.name = "ActionChips"
+	_chips_row.position = CHIPS_POS
+	_chips_row.add_theme_constant_override("separation", 5)
+	_chips_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chip_clip = _make_chip("clip", "[R] Clip", COL_CHIP_CLIP)
+	_chip_rack = _make_chip("rack", "[T] Rack", COL_CHIP_RACK)
+	_chip_rest = _make_chip("rest", "[V] Rest", COL_CHIP_REST)
+	_chip_eat = _make_chip("eat", "[E] Eat", COL_CHIP_EAT)
+	for chip: PanelContainer in [_chip_clip, _chip_rack, _chip_rest, _chip_eat]:
+		_chips_row.add_child(chip)
+	hud.add_child(_chips_row)
+
+
+func _make_chip(id: String, text: String, accent: Color) -> PanelContainer:
+	var chip := PanelContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.visible = false
+	var border := Color(accent.r, accent.g, accent.b, 0.55)
+	chip.add_theme_stylebox_override("panel", _panel_style(COL_PILL, border, 3, 6, 2))
+	var lbl := Label.new()
+	lbl.text = Settings.key_text(text)
+	lbl.add_theme_font_size_override("font_size", 10)
+	lbl.add_theme_color_override("font_color", accent)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(lbl)
+	_chip_labels[id] = [lbl, text]
+	return chip
+
+
+func _build_footer() -> void:
+	_footer_bar = Control.new()
+	_footer_bar.name = "FooterBar"
+	_footer_bar.position = Vector2(0, _screen_size.y - FOOTER_H)
+	_footer_bar.size = Vector2(_screen_size.x, FOOTER_H)
+	_footer_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := ColorRect.new()
+	bg.color = COL_BG
+	bg.size = _footer_bar.size
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer_bar.add_child(bg)
+	var line := ColorRect.new()
+	line.color = COL_BORDER
+	line.size = Vector2(_screen_size.x, 1)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer_bar.add_child(line)
+	_hint.position = Vector2(12, 3)
+	_hint.size = Vector2(_screen_size.x - 24, FOOTER_H - 6)
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint.clip_text = true
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_theme_font_size_override("font_size", 12)
+	_hint.add_theme_color_override("font_color", COL_INK)
+	_footer_bar.add_child(_hint)
+	hud.add_child(_footer_bar)
+
+
+func _update_footer() -> void:
+	if _showing_result:
+		_hint.text = "Space or Esc to continue"
+		_hint.add_theme_color_override("font_color", COL_INK)
+		return
+	if director.retreat_armed():
+		_hint.text = "Press Esc again to retreat — any other key cancels"
+		_hint.add_theme_color_override("font_color", COL_AMBER)
+		return
+	if director.current:
+		_hint.text = director.current.hint()
+		_hint.add_theme_color_override("font_color", COL_INK)
+
+
+func _mark_hud_dirty(_a: Variant = null, _b: Variant = null) -> void:
+	_hud_dirty = true
+
+
+func _refresh_hud() -> void:
+	_hud_dirty = false
+	if session == null or _route_panel == null:
+		return
+	_last_minutes = session.minutes
+	var title := route.display_name if route and route.display_name != "" else session.route_id.capitalize()
+	if route and route.grade != "":
+		title += " · " + route.grade
+	_route_label.text = title
+	_pitch_label.visible = _pitch_count > 1
+	if _pitch_label.visible:
+		_pitch_label.text = "P%d/%d" % [mini(session.pitch + 1, _pitch_count), _pitch_count]
+	_time_label.text = _format_minutes(session.minutes)
+	# Clamp the route name label so the pill stays within ROUTE_STRIP_MAX_W.
+	var meta_w := 56.0 + (38.0 if _pitch_label.visible else 0.0)
+	var max_title_w := maxf(80.0, ROUTE_STRIP_MAX_W - 28.0 - meta_w)
+	var font := _route_label.get_theme_font("font")
+	var natural_w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x if font else max_title_w
+	_route_label.custom_minimum_size.x = minf(ceilf(natural_w), max_title_w)
+	_route_panel.size = Vector2(minf(_route_panel.get_combined_minimum_size().x, ROUTE_STRIP_MAX_W), ROUTE_STRIP_H)
+	var show_chips := not director.done and not _showing_result and session.phase == &"climb"
+	_chips_row.visible = show_chips
+	if show_chips:
+		for id: String in _chip_labels:
+			var pair: Array = _chip_labels[id]
+			(pair[0] as Label).text = Settings.key_text(pair[1])
+		_chip_clip.visible = not session.sys.rope.clippable().is_empty()
+		_chip_rack.visible = session.sys.gear.can_rack()
+		_chip_rest.visible = session.sys.body.rest_kind() != &""
+		_chip_eat.visible = session.sys.effort.best_food() != ""
+
+
+static func _format_minutes(minutes: int) -> String:
+	return "%dh %02dm" % [minutes / 60, minutes % 60]
+
+
+static func _panel_style(bg: Color, border: Color, radius: int, pad_x: float, pad_y: float) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(radius)
+	s.content_margin_left = pad_x
+	s.content_margin_right = pad_x
+	s.content_margin_top = pad_y
+	s.content_margin_bottom = pad_y
+	return s
+
+
+# --------------------------------------------------------------- Result Card
+
+func _show_result_card(r: V2Result) -> void:
+	if _result_card and is_instance_valid(_result_card):
+		_result_card.queue_free()
+	var card := PanelContainer.new()
+	card.name = "ResultCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var accent := COL_GOLD if r.success else Color("8a9ab0")
+	var style := _panel_style(COL_CARD, accent, 6, 22, 18)
+	style.set_border_width_all(2)
+	style.shadow_size = 10
+	style.shadow_color = Color(0, 0, 0, 0.48)
+	card.add_theme_stylebox_override("panel", style)
+	card.custom_minimum_size = Vector2(360, 0)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(col)
+	var headline := _card_label("TOPPED OUT!" if r.success else "BACK ON THE GROUND", 20 if r.success else 18, accent, HORIZONTAL_ALIGNMENT_CENTER)
+	col.add_child(headline)
+	var route_name := route.display_name if route and route.display_name != "" else session.route_id.capitalize()
+	var subtitle := route_name + ("  ·  " + route.grade if route and route.grade != "" else "")
+	col.add_child(_card_label(subtitle, 13, COL_INK, HORIZONTAL_ALIGNMENT_CENTER))
+	if r.success:
+		var medal := Achievements.medal_for(r)
+		if medal > Achievements.NO_MEDAL:
+			col.add_child(_card_label("★  %s Medal" % Achievements.MEDALS[medal], 14, Achievements.MEDAL_COLORS[medal], HORIZONTAL_ALIGNMENT_CENTER))
+			if route:
+				var next_tip := Achievements.next_medal_text(route, medal)
+				if next_tip != "":
+					col.add_child(_card_label(next_tip, 11, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(_divider())
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var crux_total := r.perfect_cruxes + r.slipped_cruxes
+	var crux_text := "%d / %d" % [r.perfect_cruxes, crux_total] if crux_total > 0 else "0"
+	var clip_text := "%d (%d back)" % [r.clips, r.back_clips] if r.back_clips > 0 else "%d" % r.clips
+	var rows := [
+		["Time", _format_minutes(r.minutes)],
+		["Pitches", "%d / %d" % [r.pitches_done, _pitch_count]],
+		["Moves", "%d" % r.moves],
+		["Falls", "%d" % r.falls],
+		["Aid moves", "%d" % r.aid_moves],
+		["Clean cruxes", crux_text],
+		["Clips", clip_text],
+		["Food eaten", "%d" % r.food_eaten.size()],
+	]
+	for pair: Array in rows:
+		var k := _card_label(pair[0], 12, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := _card_label(pair[1], 12, COL_INK, HORIZONTAL_ALIGNMENT_RIGHT)
+		grid.add_child(k)
+		grid.add_child(v)
+	col.add_child(grid)
+	col.add_child(_divider())
+	col.add_child(_card_label("Space or Esc to continue", 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
+	hud.add_child(card)
+	var min_size := card.get_combined_minimum_size()
+	card.size = Vector2(maxf(360.0, min_size.x), min_size.y)
+	card.position = ((_screen_size - card.size) * 0.5).round()
+	_result_card = card
+
+
+func _card_label(text: String, font_size: int, color: Color, align: HorizontalAlignment) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.horizontal_alignment = align
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.add_theme_color_override("font_color", color)
+	return lbl
+
+
+func _divider() -> ColorRect:
+	var sep := ColorRect.new()
+	sep.color = COL_BORDER
+	sep.custom_minimum_size = Vector2(0, 1)
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sep
+
+
+func _close_result() -> void:
+	if not _showing_result:
+		return
+	_showing_result = false
+	finished.emit(result.success, result.minutes)
+	queue_free()
+
+
+# ------------------------------------------------------------------ Events
+
 func _on_pitch_started(_pitch: int) -> void:
+	_last_mouse_aim = ""
 	look.show_wall(session.wall)
 	climber.show_pose(session.pose)
+	_hud_dirty = true
 
 
 func _on_aim_changed(hold_id: String) -> void:
@@ -112,19 +500,48 @@ func _on_aim_changed(hold_id: String) -> void:
 
 
 func _on_move_committed(_move: V2Move) -> void:
+	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
+	_hud_dirty = true
 
 
 func _on_fall_caught(fall: V2Fall) -> void:
+	_last_mouse_aim = ""
 	climber.show_ghost(null)
 	climber.show_fall(fall)
+	Rumble.play("fall", clampf(0.6 + fall.drop_m * 0.12, 0.6, 1.0))
+	_hud_dirty = true
 
 
 func _on_phase_changed(_from: StringName, _to: StringName) -> void:
+	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
+	_hud_dirty = true
+
+
+func _on_clipped(_piece_id: String, _back_clipped: bool) -> void:
+	Rumble.play("clip", 0.9)
+	_hud_dirty = true
+
+
+func _on_crux_sent(_zone_id: String, clean: bool) -> void:
+	Rumble.play("crux" if clean else "miss", 0.9)
+	_hud_dirty = true
+
+
+func _on_pitch_finished(_pitch: int) -> void:
+	Rumble.play("top", 0.65)
+	_hud_dirty = true
 
 
 func _on_finished(r: V2Result) -> void:
 	result = r
-	finished.emit(r.success, r.minutes)
-	queue_free()
+	Rumble.play("top" if r.success else "miss", 0.9)
+	if auto_close:
+		finished.emit(r.success, r.minutes)
+		queue_free()
+		return
+	_showing_result = true
+	_chips_row.visible = false
+	_show_result_card(r)
+	_update_footer()

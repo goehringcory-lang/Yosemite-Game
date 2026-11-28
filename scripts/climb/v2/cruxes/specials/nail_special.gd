@@ -19,9 +19,14 @@ const T = preload("res://scripts/climb/v2/cruxes/crux_tuning.gd")
 func start() -> void:
 	var r := CruxReader.rect_of(spot)
 	var s := session()
-	var n := clampi(roundi(r.size.y / 0.75), 2, 5)
+	var w := s.wall
+	var horiz_crack := _find_horizontal_crack(w, r)
+	var is_full_width := r.position.x <= 0.05 and r.end.x >= w.size.x - 0.05
+	var horizontal := horiz_crack != null or (not is_full_width and r.size.x > r.size.y)
+	var span := maxf(r.size.x, r.size.y) if horizontal else r.size.y
+	var n := clampi(roundi(span / 0.75), 2, 5)
 	var x := s.pose.hip.x
-	var cs := s.wall.cracks_within(Vector2(x, r.get_center().y), 1.2)
+	var cs := w.cracks_within(Vector2(x, r.get_center().y), 1.2)
 	if not cs.is_empty():
 		x = float(cs[0].nearest(Vector2(x, r.get_center().y)).pos.x)
 	var iron := {}
@@ -33,15 +38,82 @@ func start() -> void:
 		iron[str(item.id)] = {"name": str(item.get("name", item.id)), "min": float(item.width_min), "max": float(item.width_max), "count": int(item.count)}
 	var ids := iron.keys()
 	var scars: Array = []
+	var from_pt := Vector2.ZERO
+	var to_pt := Vector2.ZERO
+	var reverse_crack := false
+	if horizontal:
+		var exit_h := w.hold(str(spot.get("id", "")) + "_exit")
+		if horiz_crack != null:
+			var c_start := horiz_crack.points[0]
+			var c_end := horiz_crack.points[horiz_crack.points.size() - 1]
+			if exit_h != null:
+				reverse_crack = exit_h.pos.distance_to(c_start) < exit_h.pos.distance_to(c_end)
+			else:
+				reverse_crack = s.pose.hip.distance_to(c_end) < s.pose.hip.distance_to(c_start)
+		else:
+			var left_in := s.pose.hip.x <= r.get_center().x
+			if exit_h != null:
+				left_in = exit_h.pos.x >= r.get_center().x
+			from_pt = Vector2(r.position.x + 0.3 if left_in else r.end.x - 0.3, r.position.y + 0.2)
+			to_pt = Vector2(r.end.x - 0.3 if left_in else r.position.x + 0.3, r.end.y - 0.2)
 	for i in n:
-		var y := r.position.y + (i + 0.5) * r.size.y / n
+		var pos: Vector2
+		if horizontal:
+			var t := (float(i) + 0.5) / float(n)
+			if horiz_crack != null:
+				pos = _sample_crack(horiz_crack, 1.0 - t if reverse_crack else t)
+			else:
+				pos = from_pt.lerp(to_pt, t) + Vector2(0.0, (noise("x%d" % i) - 0.5) * 0.15)
+		else:
+			var y := r.position.y + (i + 0.5) * r.size.y / n
+			pos = Vector2(x + (noise("x%d" % i) - 0.5) * 0.2, y)
 		# Most scars want the middle sizes, so those run out first.
 		var pick: String = ids[clampi(int(noise("scar%d" % i) * 2.0 + (1 if i % 2 == 0 else 0)), 0, ids.size() - 1)]
 		var want: Dictionary = iron[pick]
-		var w := lerpf(float(want.min), float(want.max), 0.25 + 0.5 * noise("w%d" % i))
+		var width := lerpf(float(want.min), float(want.max), 0.25 + 0.5 * noise("w%d" % i))
 		var depth := 0.55 if noise("d%d" % i) > 0.72 else 1.0
-		scars.append({"pos": [x + (noise("x%d" % i) - 0.5) * 0.2, y], "width": w, "depth": depth})
+		scars.append({"pos": [pos.x, pos.y], "width": width, "depth": depth})
 	state = {"stage": "pick", "scar": 0, "scars": scars, "iron": iron, "placed": [], "pin": {}, "pops": 0, "lost": 0}
+
+
+func _find_horizontal_crack(w: V2Wall, r: Rect2) -> V2Crack:
+	var best: V2Crack = null
+	var best_score := -INF
+	var center := r.get_center()
+	for c in w.cracks:
+		if c.points.size() < 2:
+			continue
+		var a := c.points[0]
+		var b := c.points[c.points.size() - 1]
+		var dx := absf(b.x - a.x)
+		var dy := absf(b.y - a.y)
+		if dx <= dy or dx < 1.2:
+			continue
+		var dist := float(c.nearest(center).distance)
+		if dist > 2.5:
+			continue
+		var score := (2.0 if c.kind == &"pinscar" or c.tags.has("pinscars") else 0.0) - dist
+		if score > best_score:
+			best_score = score
+			best = c
+	return best
+
+
+static func _sample_crack(c: V2Crack, t: float) -> Vector2:
+	var total := c.length()
+	if total <= 0.001 or c.points.size() < 2:
+		return c.points[0] if c.points.size() > 0 else Vector2.ZERO
+	var target := clampf(t, 0.0, 1.0) * total
+	var run := 0.0
+	for i in c.points.size() - 1:
+		var a := c.points[i]
+		var b := c.points[i + 1]
+		var seg := a.distance_to(b)
+		if target <= run + seg or i == c.points.size() - 2:
+			var f := 0.0 if seg <= 0.0 else clampf((target - run) / seg, 0.0, 1.0)
+			return a.lerp(b, f)
+		run += seg
+	return c.points[c.points.size() - 1]
 
 
 func title() -> String:
@@ -52,6 +124,17 @@ func scar() -> Dictionary:
 	return state.scars[int(state.scar)]
 
 
+func default_sel() -> int:
+	if str(state.stage) == "drive":
+		var pin: Dictionary = state.pin
+		if str(pin.get("fit", "")) == "snug" and float(pin.get("depth", 0.0)) >= T.RING_DEPTH:
+			var opts := options()
+			for i in opts.size():
+				if str(opts[i].id) != "tap":
+					return i
+	return 0
+
+
 func options() -> Array:
 	var out: Array = []
 	match str(state.stage):
@@ -60,7 +143,7 @@ func options() -> Array:
 				var it: Dictionary = state.iron[id]
 				if int(it.count) > 0:
 					out.append({"id": "pin", "pin": id, "label": "%s (%d)" % [it.name, int(it.count)]})
-			if not (state.placed as Array).is_empty():
+			if (state.placed as Array).size() >= 2:
 				out.append({"id": "backclean", "label": "Back-clean the pin below"})
 			out.append({"id": "hook", "label": "Skyhook it"})
 		"drive":
@@ -135,7 +218,9 @@ func apply(option: Dictionary) -> Dictionary:
 			return {"cost": [0.005, 0.0, 1], "say": "You knock it out.", "step": {"stage": "pull"}}
 		"backclean":
 			var placed: Array = state.placed
-			var p: Dictionary = placed.pop_back()
+			if placed.size() < 2:
+				return {"say": "You're standing on your only pin.", "step": {"stage": "backclean", "pin": ""}}
+			var p: Dictionary = placed.pop_at(placed.size() - 2)
 			if state.iron.has(str(p.id)):
 				state.iron[str(p.id)].count = int(state.iron[str(p.id)].count) + 1
 			return {"cost": [0.02, 0.004, 2], "say": "You lean down and knock out the %s." % _name(str(p.id)), "step": {"stage": "backclean", "pin": p.id}}

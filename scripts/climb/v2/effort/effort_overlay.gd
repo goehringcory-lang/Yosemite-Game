@@ -21,7 +21,10 @@ var _ghost: V2Move
 var _ghost_signs := {}
 var _food_label := ""
 var _food_age := 99.0
+var _toast_label := ""
+var _toast_age := 99.0
 var _breath_clock := 0.0
+var _was_active := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -43,12 +46,37 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var stood := _stood_down()
+	var s := _signs()
+	if stood:
+		var has_food := _food_age < 1.8 and _food_label != ""
+		var has_toast := _toast_age < 1.6 and _toast_label != ""
+		var has_hunger := float(s.get("hunger", 0.0)) > 0.3
+		var has_thirst := float(s.get("thirst", 0.0)) > 0.3
+		var active := not _puffs.is_empty() or has_food or has_toast or has_hunger or has_thirst
+		if not active:
+			if _was_active:
+				_was_active = false
+				queue_redraw()
+			return
+		_was_active = true
+		_time += delta
+		if has_food:
+			_food_age += delta
+		if has_toast:
+			_toast_age += delta
+		for p: Array in _puffs:
+			p[2] += delta
+		_puffs = _puffs.filter(func(p: Array) -> bool: return p[2] < p[3])
+		queue_redraw()
+		return
+	_was_active = true
 	_time += delta
 	_food_age += delta
+	_toast_age += delta
 	for p: Array in _puffs:
 		p[2] += delta
 	_puffs = _puffs.filter(func(p: Array) -> bool: return p[2] < p[3])
-	var s := _signs()
 	var breath := float(s.get("breath", 0.0))
 	if breath > 0.3:
 		_breath_clock += delta * (0.6 + 2.2 * breath)
@@ -61,22 +89,27 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if session == null or session.pose == null or _stood_down():
+	if session == null or session.pose == null:
 		return
+	var stood := _stood_down()
 	var s := _signs()
-	var tremble := float(s.get("tremble", 0.0))
-	var wing := float(s.get("chicken_wing", 0.0))
-	for hand: StringName in [&"lh", &"rh"]:
-		var l: V2Limb = session.pose.limb(hand)
-		if not l.on_rock():
-			continue
-		var elbow := _elbow(hand, l.pos, wing)
-		_draw_forearm(elbow, l.pos, tremble, hand)
-	_draw_ghost()
+	if not stood:
+		var tremble := float(s.get("tremble", 0.0))
+		var wing := float(s.get("chicken_wing", 0.0))
+		for hand: StringName in [&"lh", &"rh"]:
+			var l: V2Limb = session.pose.limb(hand)
+			if not l.on_rock():
+				continue
+			var elbow := _elbow(hand, l.pos, wing)
+			_draw_forearm(elbow, l.pos, tremble, hand)
+		_draw_ghost()
 	for p: Array in _puffs:
+		var kind: StringName = p[4]
+		if stood and kind != &"crumb":
+			continue
 		var t: float = p[2] / p[3]
 		var at: Vector2 = _to_screen(p[0]) + (p[1] as Vector2) * float(p[2])
-		match p[4]:
+		match kind:
 			&"breath":
 				draw_circle(at, 2.0 + 5.0 * t, Color(1, 1, 1, 0.35 * (1.0 - t)))
 			&"chalk":
@@ -92,9 +125,19 @@ func _draw() -> void:
 		for i in 3:
 			var x := belly.x + 6 + i * 4
 			draw_line(Vector2(x, belly.y - 2 + 2 * sin(_time * 8 + i)), Vector2(x + 3, belly.y + 2 * cos(_time * 8 + i)), Color(1, 0.9, 0.6, a), 1.0)
+	if float(s.get("thirst", 0.0)) > 0.3:
+		# Dry throat cue: a subtle pulsing droplet beside the head.
+		var drop := _to_screen(_head()) + Vector2(16 * _facing(), -4 + 1.5 * sin(_time * 2.8))
+		var a := 0.3 + 0.35 * sin(_time * 2.8)
+		var col := Color(0.68, 0.86, 1.0, a)
+		draw_circle(drop + Vector2(0, 2.5), 2.6, col)
+		draw_colored_polygon(PackedVector2Array([drop + Vector2(0, -3.5), drop + Vector2(-2.4, 2.0), drop + Vector2(2.4, 2.0)]), col)
 	if _food_age < 1.8 and _food_label != "":
 		var at := _to_screen(_head()) + Vector2(-30, -26 - 14 * _food_age)
 		draw_string(get_theme_default_font(), at, _food_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.93, 0.75, clampf(2.0 - _food_age * 1.1, 0, 1)))
+	if _toast_age < 1.6 and _toast_label != "":
+		var at := _to_screen(_head()) + Vector2(-28, -14 - 12 * _toast_age)
+		draw_string(get_theme_default_font(), at, _toast_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.78, 0.56, clampf(1.8 - _toast_age * 1.15, 0, 1)))
 
 
 ## Pumped forearms flush and shake: a warm stroke over the forearm, jittering
@@ -144,9 +187,16 @@ func _draw_ghost() -> void:
 
 
 func _on_rested(kind: StringName) -> void:
-	if kind == &"belay" or session.pose == null:
+	if kind == &"belay" or session == null or session.pose == null:
 		return
-	var arm := StringName(str(session.note(&"effort").get("arm", "lh")))
+	var n := session.note(&"effort")
+	var zero_gain := float(n.get("last_rest_gain", 1.0)) <= 0.0001 if n.has("last_rest_gain") else float(_signs().get("rest_left", 1.0)) <= 0.001
+	if zero_gain:
+		_toast_label = "Rest spent"
+		_toast_age = 0.0
+	if _stood_down():
+		return
+	var arm := StringName(str(n.get("arm", "lh")))
 	var l: V2Limb = session.pose.limb(arm)
 	var at := l.pos if l.on_rock() else session.pose.hip
 	# The resting arm drops and shakes: chalk shakes off below the hip.

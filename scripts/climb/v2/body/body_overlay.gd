@@ -19,11 +19,15 @@ const CALM := Color("eef4ff")
 const STRAINED := Color("f2c46a")
 const BREAKING := Color("f08a4b")
 const CANT := Color("e0584a")
-const FAINT := Color(1, 1, 1, 0.28)
+const REACH_NOW := Color(1, 1, 1, 0.46)
+const REACH_SHIFT := Color(1, 1, 1, 0.26)
+const REACH_FAR := Color(1, 1, 1, 0.11)
 
 var body: ClimbBody
 var _t := 0.0
 var _world: Node2D
+var _tier_key := ""
+var _tiers := {}
 
 
 func _ready() -> void:
@@ -54,15 +58,38 @@ func _zoom() -> float:
 	return _world.scale.x if _world else 1.0
 
 
-## The ring colour for a previewed move.
-static func tone(move: V2Move) -> Color:
+## The ring colour for a previewed move (synced with EffortV2 and CruxesV2).
+static func tone(move: V2Move, session: ClimbSession = null) -> Color:
 	if move == null or not move.valid:
+		return CANT
+	if session and session.sys and session.sys.effort and session.sys.effort.has_method("will_fail") \
+			and bool(session.sys.effort.call("will_fail", move)):
 		return CANT
 	if move.strain >= BodyTuning.STRAIN_BREAKING:
 		return BREAKING
 	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor"):
 		return STRAINED
+	if move.crux_id != "" and not move.in_sequence:
+		return STRAINED
 	return CALM
+
+
+func _update_tiers(s: ClimbSession, phase: BodyAimPhase) -> void:
+	var lh: V2Limb = s.pose.limb(&"lh")
+	var rh: V2Limb = s.pose.limb(&"rh")
+	var key := "%s|%s|%s|%s|%s|%d" % [s.pose.next_hand, lh.id, rh.id, s.pose.hip, phase.hip_shift, phase.aim_set.size()]
+	if key == _tier_key:
+		return
+	_tier_key = key
+	_tiers.clear()
+	for hid in phase.aim_set:
+		var m := body.preview(hid, phase.hip_shift)
+		if m and m.valid:
+			_tiers[hid] = 2
+		elif body.suggest_shift(hid)[1] != null:
+			_tiers[hid] = 1
+		else:
+			_tiers[hid] = 0
 
 
 func _draw() -> void:
@@ -74,7 +101,9 @@ func _draw() -> void:
 		return
 	var z := _zoom()
 	var font := get_theme_default_font()
-	# Every hold the next hand could use.
+	var vp := size if size.x > 0.0 and size.y > 0.0 else Vector2(960, 540)
+	_update_tiers(s, phase)
+	# Every hold the next hand could use, visually tiered by reachability.
 	for hid in phase.aim_set:
 		if hid == phase.aimed:
 			continue
@@ -82,14 +111,21 @@ func _draw() -> void:
 		if h == null:
 			continue
 		var at := to_overlay(h.pos)
-		draw_arc(at, 8.0 * z, 0.0, TAU, 20, FAINT, 1.0, true)
-		_pull_tick(at, h, FAINT, z)
+		var tier := int(_tiers.get(hid, 0))
+		if tier == 2:
+			draw_arc(at, 8.5 * z, 0.0, TAU, 22, REACH_NOW, 1.3, true)
+			_pull_tick(at, h, REACH_NOW, z)
+		elif tier == 1:
+			_dashed_ring(at, 6.5 * z, REACH_SHIFT, 1.1)
+			_pull_tick(at, h, REACH_SHIFT, z)
+		else:
+			draw_arc(at, 5.5 * z, 0.0, TAU, 16, REACH_FAR, 1.0, true)
 	# The aimed hold.
 	var move := phase.move
 	var aimed := s.wall.hold(phase.aimed)
 	if aimed:
 		var at := to_overlay(aimed.pos)
-		var col := tone(move)
+		var col := tone(move, s)
 		var pulse := 1.0 + 0.08 * sin(_t * 4.0)
 		draw_arc(at, 11.0 * z * pulse, 0.0, TAU, 28, col, 2.0, true)
 		_pull_tick(at, aimed, col, z)
@@ -102,23 +138,59 @@ func _draw() -> void:
 				sub += ": try " + phase.fix
 		elif move:
 			label = ", ".join(ClimbBody.technique_words(move).slice(0, 2))
-		if label != "":
-			_text(font, at + Vector2(16, -6) * z, label, col, 13)
-		if sub != "":
-			_text(font, at + Vector2(16, 9) * z, sub, Color(col, 0.85), 11)
-	# The hand that moves next.
+		if label != "" or sub != "":
+			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if (font and label != "") else 0.0
+			var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (font and sub != "") else 0.0
+			var max_w := maxf(lw, sw)
+			var ox := 16.0 * clampf(z, 0.9, 1.4)
+			var lx := at.x + ox
+			if lx + max_w > vp.x - 12.0:
+				lx = at.x - ox - max_w
+			lx = clampf(lx, 12.0, maxf(12.0, vp.x - 12.0 - max_w))
+			var max_y := vp.y - (55.0 if sub != "" else 40.0)
+			var ly := clampf(at.y - 6.0 * clampf(z, 0.9, 1.4), 48.0, maxf(48.0, max_y))
+			if label != "":
+				_text(font, Vector2(lx, ly), label, col, 13)
+			if sub != "":
+				_text(font, Vector2(lx, ly + 15.0), sub, Color(col, 0.85), 11)
+	# The hand that moves next: symmetric badge centered cleanly across camera zooms.
 	var hand: V2Limb = s.pose.limb(s.pose.next_hand)
-	var mark := to_overlay(hand.pos) + Vector2(-14 if s.pose.next_hand == &"lh" else 6, -14) * z
-	draw_circle(mark + Vector2(4, -4), 7.0, Color(0.1, 0.12, 0.16, 0.7))
-	_text(font, mark + Vector2(0, 0), "L" if s.pose.next_hand == &"lh" else "R", CALM, 11)
-	# The hips and the plumb line.
+	var hand_side := -1.0 if s.pose.next_hand == &"lh" else 1.0
+	var badge_r := 8.0
+	var badge_off := 12.0 * clampf(z, 0.85, 1.35)
+	var center := to_overlay(hand.pos) + Vector2(hand_side * badge_off, -badge_off)
+	center.x = clampf(center.x, 12.0 + badge_r, maxf(12.0 + badge_r, vp.x - 12.0 - badge_r))
+	center.y = clampf(center.y, 48.0 + badge_r, maxf(48.0 + badge_r, vp.y - 40.0 - badge_r))
+	draw_circle(center, badge_r, Color(0.1, 0.12, 0.16, 0.78))
+	draw_arc(center, badge_r, 0.0, TAU, 20, Color(CALM, 0.5), 1.0, true)
+	var letter := "L" if s.pose.next_hand == &"lh" else "R"
+	if font:
+		var tsize := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+		var tpos := Vector2(center.x - tsize.x * 0.5, center.y + font.get_ascent(11) * 0.36)
+		_text(font, tpos, letter, CALM, 11)
+	# The hips, lattice preview, and plumb line.
 	if phase.body_held or phase.hip_shift != Vector2.ZERO:
 		var base := body.base_hip()
 		var hip := base + phase.hip_shift
+		if phase.body_held:
+			for cell in ClimbBody.lattice():
+				if cell == phase.hip_shift:
+					continue
+				var cp := to_overlay(base + cell)
+				var is_zero := cell == Vector2.ZERO
+				draw_circle(cp, 2.2 if is_zero else 1.6, Color(1, 1, 1, 0.5 if is_zero else 0.25))
 		draw_line(to_overlay(base), to_overlay(hip), Color(1, 1, 1, 0.5), 1.0, true)
 		draw_circle(to_overlay(base), 2.5, Color(1, 1, 1, 0.5))
-		draw_circle(to_overlay(hip), 4.0, tone(move))
-		var lean := (aimed.pos.x - hip.x) * BodyTuning.REACH_LEAN if aimed else 0.0
+		var hip_px := to_overlay(hip)
+		draw_circle(hip_px, 4.0, tone(move, s))
+		if not phase.body_held and phase.hip_shift != Vector2.ZERO:
+			var tag := "hips shifted"
+			var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if font else 64.0
+			var tx := clampf(hip_px.x + 8.0, 12.0, maxf(12.0, vp.x - 12.0 - tw))
+			var ty := clampf(hip_px.y + 4.0, 48.0, maxf(48.0, vp.y - 40.0))
+			_text(font, Vector2(tx, ty), tag, Color(CALM, 0.78), 10)
+		var is_reposition := move != null and move.has_tag("reposition")
+		var lean := (aimed.pos.x - hip.x) * BodyTuning.REACH_LEAN if (aimed and not is_reposition) else 0.0
 		var com := hip + Vector2(lean, ClimbV2.TORSO_M * 0.3)
 		var foot_y := hip.y - ClimbV2.LEG_M
 		var barn := move != null and move.has_tag("barndoor")
@@ -131,6 +203,13 @@ func _draw() -> void:
 					draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), STRAINED, 1.0, true)
 		else:
 			draw_line(a, b, Color(1, 1, 1, 0.35), 1.0, true)
+
+
+func _dashed_ring(at: Vector2, r: float, col: Color, width: float) -> void:
+	var segs := 8
+	var span := TAU / float(segs)
+	for i in segs:
+		draw_arc(at, r, i * span, i * span + span * 0.55, 4, col, width, true)
 
 
 func _pull_tick(at: Vector2, h: V2Hold, col: Color, z: float) -> void:

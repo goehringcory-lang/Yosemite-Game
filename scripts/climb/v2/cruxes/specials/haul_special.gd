@@ -18,8 +18,12 @@ func start() -> void:
 	var lips: Array = []
 	# Flakes and roofs the wall marks first.
 	for z in w.zones:
+		if z.id == "belay_ledge":
+			continue
 		if z.kind == &"ledge" or z.data.get("lip", false):
-			lips.append({"y": z.rect.end.y - w.start.y, "size": float(z.data.get("lip_size", 1.0)), "name": str(z.data.get("name", "a ledge"))})
+			var ly := (z.rect.end.y if z.rect.size.y <= 0.4 else z.rect.position.y + 0.2) - w.start.y
+			if ly > 0.5 and ly < height - 0.5:
+				lips.append({"y": ly, "size": float(z.data.get("lip_size", 1.0)), "name": str(z.data.get("name", "a ledge"))})
 	if lips.is_empty():
 		var n := 1 if int(_diff()) <= 3 else 2
 		for i in n:

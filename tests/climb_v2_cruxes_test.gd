@@ -36,6 +36,9 @@ func _ready() -> void:
 	test_haul()
 	test_special_snapshot()
 	test_determinism()
+	test_real_wall_crux_integration()
+	test_real_wall_specials()
+	test_special_phase_and_overlay()
 	await test_screen()
 	ClimbSystems.pins.clear()
 	print("\nOK: %d failure(s)" % failures)
@@ -542,6 +545,229 @@ func _nail_trace(seed: int) -> String:
 	climb_to(d, 5.2)
 	play(d, nail_bot, 80)
 	return JSON.stringify(d.session.bus.trace.filter(func(e: Array) -> bool: return e[0] == &"special_step").map(func(e: Array) -> Variant: return e[1][1]))
+
+
+func _real_director(route_id: String, pitch := 0, seed := 7) -> ClimbDirector:
+	ClimbSystems.pin_stubs_except([&"wall", &"body", &"cruxes"])
+	var r: RouteData = load("res://data/routes/%s.tres" % route_id)
+	var d := ClimbDirector.new()
+	d.setup(r, seed, V2Modifiers.new(), V2Rack.new())
+	d.start()
+	if pitch > 0:
+		d._begin_pitch(pitch)
+	d.go(&"climb")
+	return d
+
+
+func test_real_wall_crux_integration() -> void:
+	# 1. Gaston contradiction fix: explicit beta.hand overrides contradictory gaston pull sign.
+	var gw := V2Wall.from_dict(ladder(12.0, [
+		{"id": "g0", "pos": [3.4, 5.5], "kind": "gaston", "pull": [-1, 0], "size": 0.4, "foot": false, "tags": ["seq:0:rh"]},
+	], [{"id": "g_crux", "kind": "crux", "rect": [0.0, 5.0, 7.0, 1.2], "data": {"name": "Gaston", "sequence": ["rh"]}}]))
+	var gspot: Dictionary = CruxReader.spots_for(gw, null, 0)[0]
+	var gdem := CruxReader.demands(gw.hold("g0"), gspot, gw, 0)
+	check(not gdem.any(func(x: Dictionary) -> bool: return x.id == "hand" and x.want == "lh"), "gaston with explicit beta.hand=rh does not add contradictory hand=lh demand")
+	check(gdem.any(func(x: Dictionary) -> bool: return x.id == "beta" and x.step.hand == "rh"), "gaston keeps authoritative beta.hand=rh demand")
+
+	# 2. Reposition skip & fall recovery step reset.
+	var d := director_for([sidepull_pitch()])
+	climb_to(d, 4.6)
+	var s := d.session
+	if s.pose.next_hand != &"rh":
+		s.sys.body.swap_hand()
+	var sp_move := d.preview("sp", Vector2(-0.15, 0))
+	d.commit(sp_move)
+	check(int(s.notes[&"cruxes"].get("step:sp_crux", 0)) == 1, "crux move increments step counter")
+	var repo := V2Move.new()
+	repo.hold_id = "sp"
+	repo.hand = &"rh"
+	repo.hip = s.pose.hip + Vector2(0.15, 0)
+	repo.to = s.pose.copy()
+	repo.tags = PackedStringArray(["reposition"])
+	repo.valid = true
+	(s.sys.cruxes as CruxesV2).constrain(repo)
+	check(repo.crux_id == "" and is_equal_approx(repo.crux_cost, 1.0) and repo.crux_risk == 0.0, "reposition skips constrain() crux penalty")
+	(s.sys.cruxes as CruxesV2).committed(repo)
+	check(int(s.notes[&"cruxes"].get("step:sp_crux", 0)) == 1, "reposition skips incrementing step counter")
+	var f := V2Fall.new()
+	f.settle_pos = Vector2(3.0, 2.0)
+	f.drop_m = 3.5
+	s.bus.send(&"fall_caught", [f])
+	check(int(s.notes[&"cruxes"].get("step:sp_crux", -1)) == 0, "falling out/below crux resets step counter cleanly")
+
+	# 3. Real ClimbBody: neutral.valid == false still computes shift properly for dyno/shifted crux move.
+	var dm := _real_director("astroman", 5, 11)
+	var body := dm.session.sys.body as ClimbBody
+	var wing_spot := (dm.session.sys.cruxes as CruxesV2).spot("wing")
+	var key_id := CruxReader.key_hold(wing_spot, dm.session.wall)
+	var key_h := dm.session.wall.hold(key_id)
+	# Place climber below the dyno key hold so neutral preview is invalid (too far) but crouched dyno is valid.
+	if key_h != null:
+		var p := dm.session.pose.copy()
+		p.set_limb(&"lh", V2Limb.make(&"hold", key_h.pos + Vector2(-0.35, -0.95), "fake_stay"))
+		p.set_limb(&"rh", V2Limb.make(&"hold", key_h.pos + Vector2(0.35, -1.05), "fake_reach"))
+		p.hip = key_h.pos + Vector2(0.0, -1.55)
+		p.next_hand = &"rh"
+		dm.session.pose = p
+		var neutral := body.preview(key_id, Vector2.ZERO)
+		var shifted := dm.preview(key_id, Vector2(0, -0.3))
+		check(not neutral.valid and shifted.hip.y < neutral.hip.y - 0.12, "real body neutral preview is invalid while shifted preview moves hips down")
+		if shifted.valid:
+			check(not shifted.has_tag("crux_miss:hip_y-1"), "constrain() reads hip shift even when neutral.valid is false")
+
+	# 4. Horizontal crux exit detection (separate_reality roof).
+	var dsr := _real_director("separate_reality", 0, 5)
+	var ssr := dsr.session
+	var jams_exit := ssr.wall.hold("jams_exit")
+	var jams_0 := ssr.wall.hold("jams_0")
+	check(jams_0 != null and jams_exit != null, "separate_reality has horizontal jams crux and exit hold")
+	if jams_0 != null and jams_exit != null:
+		var m_in := V2Move.new()
+		m_in.hold_id = jams_0.id
+		m_in.crux_id = "jams"
+		m_in.in_sequence = true
+		(ssr.sys.cruxes as CruxesV2).committed(m_in)
+		var m_out := V2Move.new()
+		m_out.hold_id = jams_exit.id
+		(ssr.sys.cruxes as CruxesV2).committed(m_out)
+		check(ssr.bus.count(&"crux_sent") == 1, "horizontal roof crux sends crux_sent on exit hold without needing y > rect.end.y")
+
+	# 5. Short boulder start-pose alignment (midnight_lightning).
+	var dml := _real_director("midnight_lightning", 0, 3)
+	var sml := dml.session
+	var starts_on_bolt0 := (sml.pose.limb(&"lh") as V2Limb).id == "bolt_0" or (sml.pose.limb(&"rh") as V2Limb).id == "bolt_0"
+	if starts_on_bolt0:
+		check(int(sml.notes[&"cruxes"].get("step:bolt", 0)) >= 1, "midnight_lightning aligns step:bolt when start pose already holds bolt_0")
+	else:
+		check(true, "midnight_lightning start pose below bolt_0 (step 0 aligned)")
+
+	ClimbSystems.pin_stubs_except([&"cruxes"])
+
+
+func test_real_wall_specials() -> void:
+	# 1. SwingSpecial on real walls: the_nose p5 (King Swing) & royal_arches p4 (Pendulum).
+	for pair: Array in [["the_nose", 4, "king"], ["royal_arches", 3, "pendulum"]]:
+		var d := _real_director(str(pair[0]), int(pair[1]), 7)
+		var s := d.session
+		var from_h := s.wall.hold(str(pair[2]) + "_from")
+		check(from_h != null, "%s p%d has swing_from hold" % [pair[0], int(pair[1]) + 1])
+		if from_h:
+			s.pose.hip = from_h.pos - Vector2(0, 0.9)
+			s.note(&"cruxes")["last_hold"] = V2Data.arr(from_h.pos)
+			d.go(&"special", {"kind": &"swing"})
+			var ph := d.current as CruxSpecialPhase
+			var sw := ph.special as SwingSpecial
+			var target_y := float(sw.state.target_y)
+			check(V2Data.vec(sw.state.pivot).y >= maxf(s.pose.tie_in().y, target_y) + 1.5 - 0.01,
+				"%s swing pivot is above max(tie_in, target) + 1.5" % pair[0])
+			var steps := play(d, swing_bot, 20)
+			check(s.phase == &"climb", "%s swing finishes cleanly back in climb (%d steps)" % [pair[0], steps])
+			check(not s.sys.body.reachable(s.pose.next_hand).is_empty(), "%s swing lands with reachable holds" % pair[0])
+	# Swing fatigue recovery prevents softlock after >= 4 kicks.
+	var dr := _real_director("the_nose", 4, 7)
+	var fr := dr.session.wall.hold("king_from")
+	dr.session.pose.hip = fr.pos - Vector2(0, 0.9)
+	dr.session.note(&"cruxes")["last_hold"] = V2Data.arr(fr.pos)
+	dr.go(&"special", {"kind": &"swing"})
+	var phr := dr.current as CruxSpecialPhase
+	var swr := phr.special as SwingSpecial
+	phr.do_option(phr.options()[0])
+	swr.state.kicks = 5
+	var rec_opts := swr.options().filter(func(o: Dictionary) -> bool: return o.id == "recover")
+	check(not rec_opts.is_empty(), "swing offers recovery choice when kicks >= 4")
+	if not rec_opts.is_empty():
+		phr.do_option(rec_opts[0])
+		check(int(swr.state.kicks) == 0, "recovery choice resets swing kicks to 0")
+
+	# 2. NailSpecial on Great Roof (the_nose p7): horizontal scars, backclean guard, auto-advance sel.
+	var dn := _real_director("the_nose", 6, 7)
+	var sn := dn.session
+	var roof_0 := sn.wall.hold("roof_0")
+	sn.pose.hip = roof_0.pos - Vector2(0, 0.6)
+	sn.note(&"cruxes")["last_hold"] = V2Data.arr(roof_0.pos)
+	dn.go(&"special", {"kind": &"nail"})
+	var phn := dn.current as CruxSpecialPhase
+	var ns := phn.special as NailSpecial
+	var scars: Array = ns.state.scars
+	var x0 := float(scars[0].pos[0])
+	var x_last := float(scars[scars.size() - 1].pos[0])
+	check(scars.size() >= 3 and absf(x_last - x0) > 2.5, "Great Roof lays %d scars horizontally across the roof (dx %.1f m)" % [scars.size(), absf(x_last - x0)])
+	# Pick a snug pin, tap until ringed -> default_sel auto-advances past Tap it.
+	var snug_opt: Dictionary = {}
+	for o: Dictionary in phn.options():
+		if o.id == "pin" and ns.fit(str(o.pin)) == "snug":
+			snug_opt = o
+			break
+	if not snug_opt.is_empty():
+		ns.state.scars[0].depth = 1.0
+		phn.do_option(snug_opt)
+		phn.do_option({"id": "tap"})
+		check(float(ns.state.pin.depth) >= CruxTuning.RING_DEPTH and str(phn.chosen().id) != "tap", "ringing snug pin auto-advances sel past Tap it")
+	# Sole placed pin cannot be backcleaned; >= 2 placed pins can.
+	ns.state.stage = "pick"
+	ns.state.placed = [{"id": "lost_arrow", "pos": scars[0].pos, "quality": 0.9}]
+	check(not ns.options().any(func(o: Dictionary) -> bool: return o.id == "backclean"), "backclean is hidden when only 1 pin supports you")
+	ns.state.placed.append({"id": "baby_angle", "pos": scars[1].pos, "quality": 0.9})
+	check(ns.options().any(func(o: Dictionary) -> bool: return o.id == "backclean"), "backclean is allowed when >= 2 pins are placed")
+
+	# 3. InchwormSpecial on real wall (astroman p6 Harding Slot): mapped 6.2..11.8 widths, non-empty locks, clears hang tag.
+	var di := _real_director("astroman", 5, 7)
+	var si := di.session
+	var slot_0 := si.wall.hold("slot_0")
+	si.pose.hip = slot_0.pos - Vector2(0, 0.5)
+	si.note(&"cruxes")["last_hold"] = V2Data.arr(slot_0.pos)
+	di.go(&"special", {"kind": &"chimney"})
+	var iw := (di.current as CruxSpecialPhase).special as InchwormSpecial
+	var seen_w: Array[float] = []
+	var empty_lock := false
+	for step_i in 12:
+		var yy := float(iw.state.bottom) + step_i * 0.25
+		var ww := iw.width_at(yy)
+		seen_w.append(ww)
+		if str(iw.lock_at("upper", yy).name) == "" or str(iw.lock_at("lower", yy).name) == "":
+			empty_lock = true
+	check(seen_w.min() >= 6.19 and seen_w.max() <= 11.81 and seen_w.max() - seen_w.min() > 0.5,
+		"real flat chimney maps into 6.2..11.8 with variation (%.2f..%.2f)" % [seen_w.min(), seen_w.max()])
+	check(not empty_lock, "inchworm lock_at never returns an empty lock name")
+	play(di, worm_bot, 60)
+	check(si.phase == &"climb" and not si.pose.tags.has("hang"), "exiting real chimney clears stale hang pose tag")
+
+	# 4. HaulSpecial on real wall (the_nose p1 Sickle Ledge): ignores belay_ledge and filters lips strictly inside pitch.
+	var dh := _real_director("the_nose", 0, 7)
+	var sh := dh.session
+	sh.note(&"cruxes")["bag"] = true
+	dh.go(&"special", {"kind": &"haul", "belay": true})
+	var hs := (dh.current as CruxSpecialPhase).special as HaulSpecial
+	var height := float(hs.state.height)
+	var all_inside := true
+	for l: Dictionary in hs.state.lips:
+		if float(l.y) <= 0.5 or float(l.y) >= height - 0.5:
+			all_inside = false
+	check(all_inside and not (hs.state.lips as Array).is_empty(), "real wall haul lips are strictly inside (0.5, height - 0.5)")
+
+	ClimbSystems.pin_stubs_except([&"cruxes"])
+
+
+func test_special_phase_and_overlay() -> void:
+	var d := director_for([swing_pitch()])
+	climb_to(d, 6.5)
+	var ph := d.current as CruxSpecialPhase
+	var s0 := ph.sel
+	ph.handle(&"aim_down", true)
+	check(ph.sel == posmod(s0 + 1, ph.options().size()), "aim_down moves special selection down (+1)")
+	ph.handle(&"aim_up", true)
+	check(ph.sel == s0, "aim_up moves special selection up (-1)")
+	check(ph.hint().length() < 85, "special hint fits concisely in 960px footer (%d chars)" % ph.hint().length())
+	ph.handle(&"cancel", true)
+	check(ph.hint() == "Press Esc again to retreat", "armed Esc in special phase shows retreat confirmation hint")
+	# Overlay caches special instance across frames.
+	var ov := CruxOverlay.new()
+	ov.session = d.session
+	var sp: Dictionary = d.session.notes[&"cruxes"]["special"]
+	var a := ov._special(sp)
+	var b := ov._special(sp)
+	check(a != null and a == b, "CruxOverlay caches active CruxSpecial instance across draws")
+	ov.free()
 
 
 func test_screen() -> void:

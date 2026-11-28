@@ -152,6 +152,19 @@ static func key_hold(spot: Dictionary, wall: V2Wall) -> String:
 ## [param step] is how many moves you've made in the spot (for authored beta).
 static func demands(hold: V2Hold, spot: Dictionary, wall: V2Wall, step := 0) -> Array:
 	var out: Array = []
+	var seq: Array = spot.get("sequence", [])
+	var beta_step: Dictionary = {}
+	if step < seq.size():
+		var s: Variant = seq[step]
+		beta_step = s if s is Dictionary else {"hand": str(s)}
+	var explicit_hand := str(beta_step.get("hand", ""))
+	if explicit_hand == "":
+		for tag in hold.tags:
+			if tag.begins_with("seq:"):
+				var parts := tag.split(":")
+				if parts.size() >= 3 and parts[2] in ["lh", "rh"]:
+					explicit_hand = parts[2]
+					break
 	var px := signf(hold.pull.x) if absf(hold.pull.x) > 0.3 else 0.0
 	match hold.kind:
 		&"sidepull":
@@ -160,7 +173,9 @@ static func demands(hold: V2Hold, spot: Dictionary, wall: V2Wall, step := 0) -> 
 				out.append({"id": "hip", "x": int(-px), "y": 0})
 		&"gaston":
 			if px != 0.0:
-				out.append({"id": "hand", "want": "rh" if px > 0.0 else "lh"})
+				var want := "rh" if px > 0.0 else "lh"
+				if explicit_hand == "" or explicit_hand == want:
+					out.append({"id": "hand", "want": want})
 				out.append({"id": "hip", "x": int(px), "y": 0})
 		&"undercling":
 			out.append({"id": "hip", "x": 0, "y": -1})
@@ -189,11 +204,8 @@ static func demands(hold: V2Hold, spot: Dictionary, wall: V2Wall, step := 0) -> 
 	if str(spot.kind) == "dyno" and is_key:
 		_set_hip(out, 0, -1)
 		_set_foot(out, 2)
-	var seq: Array = spot.get("sequence", [])
-	if step < seq.size():
-		var s: Variant = seq[step]
-		var st: Dictionary = s if s is Dictionary else {"hand": str(s)}
-		out.append({"id": "beta", "step": st})
+	if not beta_step.is_empty():
+		out.append({"id": "beta", "step": beta_step})
 	return out
 
 

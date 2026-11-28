@@ -291,8 +291,8 @@ func test_other_threads() -> void:
 	var calm := ClimberRig.from_pose(mv.to)
 	var widest := 0.0
 	for i in 20:
-		widest = maxf(widest, art.ghost_rig(mv, i * 0.05).hip.x - calm.hip.x)
-	check(widest > 0.08, "a barn-door tell swings the ghost open that way")
+		widest = maxf(widest, calm.hip.x - art.ghost_rig(mv, i * 0.05).hip.x)
+	check(widest > 0.08, "a barn-door tell swings the ghost open away from the lean")
 	art.free()
 
 

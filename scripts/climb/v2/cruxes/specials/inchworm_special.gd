@@ -47,20 +47,32 @@ func title() -> String:
 
 
 ## Width of the crack at height [param y] (Camalot scale; 7 = #4). From the
-## wall's crack if it has one, else a flaring, pinching profile made from
+## wall's crack if it has one (mapped into the 6.2..11.8 inchworm range when
+## capped at ClimbRack.MAX_WIDTH), else a flaring, pinching profile made from
 ## the pitch.
 func width_at(y: float) -> float:
 	if _crack == null:
 		_crack = _find_crack(CruxReader.rect_of(spot))
-	if _crack:
-		return _crack.width_near(Vector2(float(state.x), y))
-	var base := 11.5 if bool(state.wide) else 8.4
 	var u := y * 1.7
 	var i := floori(u)
 	var f := u - i
-	var a := noise("w%d" % i)
-	var b := noise("w%d" % (i + 1))
-	return base + (lerpf(a, b, f * f * (3.0 - 2.0 * f)) - 0.5) * 3.2
+	var wave := lerpf(noise("w%d" % i), noise("w%d" % (i + 1)), f * f * (3.0 - 2.0 * f)) - 0.5
+	if _crack:
+		var raw := _crack.width_near(Vector2(float(state.x), y))
+		var w_min := INF
+		var w_max := -INF
+		for cw in _crack.widths:
+			w_min = minf(w_min, float(cw))
+			w_max = maxf(w_max, float(cw))
+		if w_max > 7.5:
+			return raw
+		var flat := (w_max - w_min) < 0.5
+		var norm := clampf((raw - 5.5) / 1.5, 0.0, 1.0)
+		var base := (10.2 if bool(state.wide) else 7.6) + (norm - 0.5) * (0.6 if flat else 2.2)
+		var amp := 3.4 if flat else 2.0
+		return clampf(base + wave * amp, 6.2, 11.8)
+	var base := 11.5 if bool(state.wide) else 8.4
+	return base + wave * 3.2
 
 
 ## The best lock for the moving half at [param y]: {name, q}. q is 0..1 and
@@ -68,14 +80,18 @@ func width_at(y: float) -> float:
 func lock_at(half: String, y: float) -> Dictionary:
 	var w := width_at(y)
 	var locks: Array = T.LOCKS_UPPER if half == "upper" else T.LOCKS_LOWER
-	var best := {"name": "", "q": 0.0}
+	var best := {"name": "smear", "q": 0.0}
 	for l: Array in locks:
 		var q := clampf(1.0 - absf(w - float(l[1])) / float(l[2]), 0.0, 1.0)
 		if q > float(best.q):
 			best = {"name": l[0], "q": q}
-	# A pinch just above the lock seats it: the spot narrower than its neighbours.
-	if width_at(y + 0.15) > w + 0.25 and width_at(y - 0.15) > w + 0.25:
+	# A pinch just above the lock seats it; a local flare opens it up and slips.
+	var above := width_at(y + 0.15)
+	var below := width_at(y - 0.15)
+	if above > w + 0.25 and below > w + 0.25:
 		best.q = minf(1.0, float(best.q) + 0.25)
+	elif above < w - 0.25 and below < w - 0.25:
+		best.q = maxf(0.0, float(best.q) - 0.25)
 	return best
 
 
@@ -169,6 +185,7 @@ func apply(option: Dictionary) -> Dictionary:
 				fx["say"] = "You squirm out of the top."
 				fx["hang"] = Vector2(float(state.x), float(state.top) - 0.3)
 				fx["tags"] = PackedStringArray()
+				fx["clear_hang"] = true
 			return fx
 		"rest":
 			return {"rest": &"stance", "say": "Wedged in. You breathe and shake out.", "step": {"stage": "rest"}}

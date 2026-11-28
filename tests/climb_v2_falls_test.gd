@@ -168,6 +168,17 @@ func test_risk() -> void:
 	check(f.risk_of(rest) == 0.0, "a rest never fails")
 	var m := d.preview("h1")
 	check(m.risk == f.risk_of(m), "the director's preview fills move.risk")
+	var cr := move_of(s, "h0", 0.95, 0.1)
+	cr.crux_id = "c1"
+	cr.in_sequence = false
+	cr.crux_risk = 0.42
+	check(absf(f.risk_of(cr) - 0.42) < 0.02 and f.top_cause(cr) == "sequence", "move.crux_risk is honored by ClimbFalls")
+	var dcr := move_of(s, "h0", 0.95, 0.1)
+	dcr.crux_id = "c2"
+	dcr.in_sequence = true
+	dcr.tags = PackedStringArray(["crux", "crux:dyno", "dyno"])
+	dcr.crux_risk = 0.35
+	check(absf(f.risk_of(dcr) - 0.35) < 0.02 and f.top_cause(dcr) == "dyno", "dyno crux_risk is honored with dyno cause")
 
 
 func test_meter() -> void:
@@ -362,6 +373,30 @@ func test_wear_and_cleaning() -> void:
 	place_climber(s2, Vector2(3, 5.0))
 	n2.take_fall()
 	check(welded.loaded == 1 and falls(n2).grade_of(welded) == &"stuck", "a nut that held a fall gets welded in")
+	# Multi-pitch draw & sling return on clean_pitch(): fixed bolts/pins and extended placed pieces return draws/slings.
+	var n3 := new_director()
+	var s3 := n3.session
+	var ext := add_piece(s3, "ext", Vector2(3, 4.0), 0.9)
+	s3.rack.take("sling")
+	ext.sling_m = 0.6
+	var b1 := s3.piece("bolt_1")
+	s3.rack.take("quickdraw")
+	b1.clipped = true
+	b1.sling_m = 0.12
+	var b2 := s3.piece("bolt_2")
+	s3.rack.take("sling")
+	b2.clipped = true
+	b2.sling_m = 0.6
+	var anc := s3.wall.anchor()
+	if anc:
+		anc.clipped = true
+	var draws_before := s3.rack.count("quickdraw")
+	var slings_before := s3.rack.count("sling")
+	var cleaned_before := s3.bus.count(&"piece_cleaned")
+	falls(n3).clean_pitch()
+	check(s3.rack.count("quickdraw") == draws_before + 1, "clean_pitch returns quickdraw hung on fixed bolt (excluding anchor)")
+	check(s3.rack.count("sling") == slings_before + 2, "clean_pitch returns slings on fixed bolt and extended placed piece")
+	check(s3.bus.count(&"piece_cleaned") == cleaned_before + 1, "piece_cleaned emits only for placed pieces")
 
 
 func test_partner_warnings() -> void:
@@ -405,6 +440,17 @@ func test_partner_warnings() -> void:
 		if e[0] == &"partner_said" and str(e[1][0]) in PartnerLines.LINES[&"junk"]:
 			junk_lines += 1
 	check(junk_lines == 1, "junk gear gets one ambiguous \"you sure?\"")
+	# Top-rope route: zero warnings and gentle catch.
+	var tr_route := fixture_route(1)
+	tr_route.top_rope = true
+	var d_tr := ClimbDirector.new()
+	d_tr.setup(tr_route, 7, V2Modifiers.new(), fixture_rack())
+	d_tr.start()
+	d_tr.handle_verb(&"commit", true)
+	place_climber(d_tr.session, Vector2(3, 3.0))
+	check(falls(d_tr).danger_here() == &"", "top-rope route gives zero deck/runout warnings")
+	var tr_fall := d_tr.take_fall()
+	check(tr_fall.drop_m == 0.0 and tr_fall.lands_on == &"", "top-rope fall is a gentle catch with 0 m drop")
 
 
 func test_fall_phase() -> void:
@@ -412,7 +458,9 @@ func test_fall_phase() -> void:
 	var s := d.session
 	place_climber(s, Vector2(3, 4.0))
 	s.effort.pump = 0.7
-	d.take_fall()
+	falls(d).note_cause("pump")
+	var fall := d.take_fall()
+	check(fall.partner_line.to_lower().contains("pump") or fall.partner_line.to_lower().contains("forearm"), "note_cause('pump') reports pumped-out cause: %s" % fall.partner_line)
 	check(s.bus.names([&"fall_started", &"fall_caught", &"partner_said"]).slice(-3) == [&"fall_started", &"fall_caught", &"partner_said"], "a fall plays: started, caught, the partner speaks")
 	var pump := s.effort.pump
 	var mins := s.minutes
@@ -420,14 +468,24 @@ func test_fall_phase() -> void:
 	check(s.phase == &"fall", "...and you're still hanging")
 	d.handle_verb(&"cancel", true)
 	check(not d.done, "one Esc doesn't lower you off")
+	var said_before := s.bus.count(&"partner_said")
 	d.handle_verb(&"commit", true)
 	check(s.phase == &"climb", "Space gets back on the rock")
+	check(s.bus.count(&"partner_said") == said_before + 1 and str(s.bus.trace[-1][1][0]) in PartnerLines.LINES[&"back_on"], "returning from fall plays back_on partner line")
 	var d2 := new_director()
 	place_climber(d2.session, Vector2(3, 4.0))
 	d2.take_fall()
 	d2.handle_verb(&"cancel", true)
 	d2.handle_verb(&"cancel", true)
 	check(d2.done and not d2.session.result.success, "two Esc lower off")
+	# BelayPhase: double Esc rappels off between pitches, and hint omits E: eat when no food.
+	var d3 := new_director(7, 2)
+	d3.go(&"belay")
+	check(not d3.current.hint().contains("E: eat"), "belay hint omits E: eat when no food is available")
+	d3.handle_verb(&"cancel", true)
+	check(not d3.done and d3.current.hint().contains("rappel"), "one Esc in belay arms rappel")
+	d3.handle_verb(&"cancel", true)
+	check(d3.done and not d3.session.result.success, "two Esc in belay rappel off")
 
 
 func test_snapshot() -> void:
@@ -471,7 +529,16 @@ func test_overlay() -> void:
 	await get_tree().process_frame
 	check(o._card.visible and o._card_rows.get_child_count() >= 1, "the belay card lists what was cleaned")
 	d.go(&"climb")
-	check(not o._card.visible, "the card closes when you climb on")
+	check(not o._card.visible and o.queue.is_empty(), "leaving belay closes the card and clears stale belay dialogue")
+	# Belay card caps rows at 14 and summarizes overflow cleanly.
+	var big := []
+	for i in 18:
+		big.append({"name": "Cam #%d" % i, "grade": "bomber", "minutes": 1})
+	s.note(&"falls").report = big
+	o._fill_card()
+	check(o._card_rows.get_child_count() == FallsOverlay.MAX_CARD_ROWS, "belay card caps rows at %d for >14 pieces" % FallsOverlay.MAX_CARD_ROWS)
+	var last_row := o._card_rows.get_child(o._card_rows.get_child_count() - 1) as Label
+	check(last_row != null and last_row.text == "+5 more pieces", "belay card summarizes overflow rows")
 	o.queue_free()
 
 

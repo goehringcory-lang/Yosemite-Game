@@ -261,8 +261,8 @@ func total() -> int:
 
 # ---------------------------------------------------------------- the records
 
-## A route topped out (ClimbStart). [param state] is the finished ClimbState.
-func sent(route: RouteData, state: ClimbState) -> void:
+## A route topped out (ClimbStart). [param state] is the finished ClimbState or V2Result.
+func sent(route: RouteData, state: Variant) -> void:
 	var entry: Dictionary = sends.get(route.id, {"count": 0, "first_day": Friendship.today(), "falls": -1, "minutes": 0, "clean": false, "medal": NO_MEDAL})
 	entry.count = int(entry.count) + 1
 	entry.medal = maxi(int(entry.get("medal", BRONZE)), medal_for(state))
@@ -290,11 +290,13 @@ const MEDALS := ["", "Bronze", "Silver", "Gold"]
 const MEDAL_COLORS := [Color(0, 0, 0, 0), Color("c07a3e"), Color("c9c9c4"), Color("e8c050")]
 
 
-## The medal a send earns ([param state] is a climb that topped out).
-static func medal_for(state: ClimbState) -> int:
+## The medal a send earns ([param state] is a ClimbState or V2Result that topped out).
+static func medal_for(state: Variant) -> int:
+	if state == null:
+		return NO_MEDAL
 	if state.falls > 0 or state.aid_moves > 0:
 		return BRONZE
-	if state.route.boulder:
+	if state.route and state.route.boulder:
 		return GOLD if state.perfect_cruxes >= ClimbProfiles.crux_count(state.route) else SILVER
 	return GOLD if state.slipped_cruxes == 0 else SILVER
 

@@ -20,30 +20,39 @@ const T = preload("res://scripts/climb/v2/cruxes/crux_tuning.gd")
 func start() -> void:
 	var s := session()
 	var w := s.wall
-	var pivot := s.pose.tie_in() + Vector2(0, 1.2)
+	var tie := s.pose.tie_in()
+	var pivot := tie + Vector2(0, 1.2)
 	var data: Dictionary = spot.get("data", {})
 	var side := -1.0 if pivot.x > w.size.x * 0.5 else 1.0
 	var target: Vector2
+	var target_hold := str(data.get("to", ""))
 	var free_grab := false
-	# The far crack: the hand hold furthest across, below the pivot (cracks
-	# win ties), unless the wall names the target.
-	var best: V2Hold = null
-	var best_score := 0.0
-	for h in w.holds:
-		if not h.hand or h.pos.y > pivot.y - 0.5 or h.pos.y < pivot.y - 6.0 or h.has_tag("anchor"):
-			continue
-		var score := absf(h.pos.x - pivot.x) + (0.4 if h.kind == &"jam" or h.crack_id != "" else 0.0)
-		if score > best_score:
-			best_score = score
-			best = h
 	if data.has("target"):
 		target = V2Data.vec(data.target)
-	elif best != null and absf(best.pos.x - pivot.x) >= 0.8:
-		target = best.pos
+		# High pendulum anchor above both tie-in and target crack so the arc
+		# genuinely sweeps across the target holds even when target.y >= tie.y.
+		var min_y := maxf(tie.y, target.y) + 1.5
+		var want_y := maxf(tie.y, target.y) + 3.5
+		pivot = Vector2(tie.x, maxf(min_y, minf(w.top.y - 0.5, want_y)))
 	else:
-		var far_x := clampf(pivot.x + side * maxf(w.size.x * 0.6, 2.4), 0.4, w.size.x - 0.4)
-		target = Vector2(far_x, pivot.y - 1.5)
-		free_grab = true
+		# The far crack: the hand hold furthest across, below the pivot (cracks
+		# win ties), unless the wall names the target.
+		var best: V2Hold = null
+		var best_score := 0.0
+		for h in w.holds:
+			if not h.hand or h.pos.y > pivot.y - 0.5 or h.pos.y < pivot.y - 6.0 or h.has_tag("anchor"):
+				continue
+			var score := absf(h.pos.x - pivot.x) + (0.4 if h.kind == &"jam" or h.crack_id != "" else 0.0)
+			if score > best_score:
+				best_score = score
+				best = h
+		if best != null and absf(best.pos.x - pivot.x) >= 0.8:
+			target = best.pos
+			target_hold = best.id
+		else:
+			var far_x := clampf(pivot.x + side * maxf(w.size.x * 0.6, 2.4), 0.4, w.size.x - 0.4)
+			target = Vector2(far_x, pivot.y - 1.5)
+			free_grab = true
 	side = signf(target.x - pivot.x) if target.x != pivot.x else side
 	var d := absf(target.x - pivot.x)
 	# The least rope that reaches: the crack at 60 degrees out.
@@ -62,14 +71,19 @@ func start() -> void:
 		for r in line:
 			if ropes.is_empty() or r - float(ropes.back()) >= 0.6:
 				ropes.append(r)
+		if ropes.size() < 2 and line.size() >= 2:
+			ropes.clear()
+			for r in line:
+				if ropes.is_empty() or r - float(ropes.back()) >= 0.25:
+					ropes.append(r)
 		if ropes.size() > 3:
 			ropes = [ropes[0], ropes[ropes.size() / 2], ropes.back()]
 	if ropes.is_empty():
 		for extra: float in T.SWING_LOWER_OPTIONS:
 			ropes.append(base + extra)
 	state = {"stage": "lower", "pivot": V2Data.arr(pivot), "side": side, "d": d, "target_y": target.y,
-		"base": base, "rope": float(ropes[0]), "ropes": ropes, "peak": 0.0, "free_grab": free_grab, "target": V2Data.arr(target),
-		"kicks": 0, "slams": 0, "misses": 0, "spots": []}
+		"base": base, "rope": float(ropes[0]), "ropes": ropes, "peak": 0.0, "free_grab": free_grab,
+		"target": V2Data.arr(target), "target_hold": target_hold, "kicks": 0, "slams": 0, "misses": 0, "spots": []}
 
 
 ## Where you can kick off: footholds on the near side under the pivot, or
@@ -120,19 +134,31 @@ func rope_options() -> Array:
 	return out
 
 
-## Holds within grab reach of the current peak on the crack side.
+## Holds within grab reach of the current peak on the crack side (highest first).
 func grab_holds(peak: float) -> Array:
 	var p := peak_pos(peak)
+	var w := session().wall
+	var holds := w.holds_within(p, T.SWING_GRAB_M)
+	if holds.is_empty():
+		var d := float(state.d)
+		if peak >= d - T.SWING_GRAB_M and peak <= d + T.SWING_SLAM_M:
+			holds = w.holds_within(p, T.SWING_GRAB_M + 0.5)
+			if holds.is_empty():
+				var tid := str(state.get("target_hold", ""))
+				var th := w.hold(tid) if tid != "" else null
+				if th != null and th.hand and absf(p.x - th.pos.x) <= T.SWING_GRAB_M + 0.25:
+					holds = [th]
+	holds.sort_custom(func(a: V2Hold, b: V2Hold) -> bool: return a.pos.y > b.pos.y or (is_equal_approx(a.pos.y, b.pos.y) and a.id < b.id))
 	var out: Array = []
-	for h in session().wall.holds_within(p, T.SWING_GRAB_M):
+	for h in holds:
 		out.append(h.id)
 	return out
 
 
 ## Where a swing that reaches [param peak] metres out tops out (wall metres).
-func peak_pos(peak: float) -> Vector2:
+func peak_pos(peak: float, rope_override := -1.0) -> Vector2:
 	var pivot := V2Data.vec(state.pivot)
-	var r := float(state.rope)
+	var r := rope_override if rope_override > 0.0 else float(state.rope)
 	var x := minf(peak, r * 0.98)
 	return pivot + Vector2(float(state.side) * x, -sqrt(maxf(r * r - x * x, 0.0)))
 
@@ -141,7 +167,8 @@ func peak_pos(peak: float) -> Vector2:
 func next_peak(footing: String) -> float:
 	var q: float = T.FOOTING.get(footing, 0.6)
 	var stretch := sqrt(float(state.rope) / float(state.base))
-	var kick := T.SWING_KICK_M * q * pow(T.SWING_TIRE, int(state.kicks)) * stretch
+	var span_scale := maxf(1.0, float(state.d) / 3.3)
+	var kick := T.SWING_KICK_M * span_scale * q * pow(T.SWING_TIRE, int(state.kicks)) * stretch
 	return float(state.peak) * T.SWING_DECAY + kick
 
 
@@ -157,12 +184,31 @@ func options() -> Array:
 	if in_reach(float(state.peak)):
 		var ids := grab_holds(float(state.peak))
 		if ids.is_empty():
-			ids = [""]
-		for id: String in ids:
-			out.append({"id": "grab", "hold": id, "label": "Grab the crack"})
+			out.append({"id": "grab", "hold": "", "label": "Grab the crack"})
+		else:
+			if ids.size() > 3:
+				ids = [ids[0], ids[ids.size() / 2], ids.back()]
+			for i in ids.size():
+				var hid: String = ids[i]
+				out.append({"id": "grab", "hold": hid, "label": _grab_label(hid, i, ids.size())})
+	var best_next := 0.0
 	for s: Dictionary in state.spots:
+		best_next = maxf(best_next, next_peak(str(s.footing)))
 		out.append({"id": "kick", "spot": s.id, "footing": s.footing, "label": "Kick off the %s" % _footing_name(str(s.footing))})
+	if int(state.kicks) >= 4 or (int(state.kicks) >= 2 and best_next < float(state.d) - T.SWING_GRAB_M and not in_reach(float(state.peak))):
+		out.append({"id": "recover", "label": "Rest legs & reset swing"})
 	return out
+
+
+func _grab_label(hid: String, idx: int, total: int) -> String:
+	var h := session().wall.hold(hid)
+	var noun := "crack" if (h == null or h.kind == &"jam" or h.crack_id != "") else "hold"
+	if total <= 1:
+		return "Grab the %s" % noun
+	if total == 2:
+		return "Grab upper %s" % noun if idx == 0 else "Grab lower %s" % noun
+	var pos_word: String = ["upper", "middle", "lower"][mini(idx, 2)]
+	return "Grab %s %s" % [pos_word, noun]
 
 
 static func _footing_name(f: String) -> String:
@@ -172,10 +218,7 @@ static func _footing_name(f: String) -> String:
 func preview(option: Dictionary) -> Dictionary:
 	match str(option.id):
 		"lower":
-			var keep := float(state.rope)
-			state.rope = float(option.rope)
-			var land := peak_pos(float(state.d))
-			state.rope = keep
+			var land := peak_pos(float(state.d), float(option.rope))
 			return {"say": "You'd land at %.0f m" % land.y, "land": V2Data.arr(land)}
 		"kick":
 			var p := next_peak(str(option.footing))
@@ -187,7 +230,9 @@ func preview(option: Dictionary) -> Dictionary:
 				say = "In reach of the crack"
 			return {"peak": p, "pos": V2Data.arr(peak_pos(p)), "say": say}
 		"grab":
-			return {"say": "in reach at the top of this swing", "pos": V2Data.arr(_grab_pos(option))}
+			return {"say": "In reach at the top of this swing", "pos": V2Data.arr(_grab_pos(option))}
+		"recover":
+			return {"say": "Shake out legs and reset for a fresh run (4 min)", "pos": V2Data.arr(peak_pos(0.0))}
 	return {}
 
 
@@ -216,6 +261,12 @@ func apply(option: Dictionary) -> Dictionary:
 			state.peak = p
 			return {"cost": c, "say": say, "hang": peak_pos(p), "tags": PackedStringArray(["hang", "swing"]),
 				"step": {"stage": "swing", "peak": p, "footing": option.footing, "pos": V2Data.arr(peak_pos(p))}}
+		"recover":
+			state.kicks = 0
+			state.peak = 0.0
+			return {"cost": [0.0, 0.0, 4], "say": "You hang, shake out your legs, and reset the swing.",
+				"hang": peak_pos(0.0), "tags": PackedStringArray(["hang", "swing"]),
+				"step": {"stage": "recover"}}
 		"grab":
 			var pump := session().effort.pump
 			var miss_chance := clampf((pump - 0.7) * 2.0, 0.0, 0.8)
@@ -227,15 +278,27 @@ func apply(option: Dictionary) -> Dictionary:
 					"step": {"stage": "missed", "peak": state.peak}}
 			var at := _grab_pos(option)
 			var clean := int(state.slams) == 0 and int(state.misses) == 0
+			var land_hip := Vector2(at.x, maxf(at.y - (ClimbV2.TORSO_M + 0.35), session().wall.start.y + 0.75))
 			return {"cost": cost(T.SWING_GRAB_COST), "say": "Got it! You're across.", "done": true, "ok": clean,
-				"hang": at - Vector2(0, ClimbV2.TORSO_M + 0.35), "tags": PackedStringArray(["swing_landed"]),
+				"hang": land_hip, "tags": PackedStringArray(["swing_landed"]),
 				"step": {"stage": "grabbed", "hold": str(option.hold), "pos": V2Data.arr(at)}}
 	return {}
 
 
 func _grab_pos(option: Dictionary) -> Vector2:
-	var h := session().wall.hold(str(option.get("hold", "")))
-	return h.pos if h else peak_pos(float(state.peak))
+	var w := session().wall
+	var h := w.hold(str(option.get("hold", "")))
+	if h != null:
+		return h.pos
+	var tid := str(state.get("target_hold", ""))
+	var th := w.hold(tid) if tid != "" else null
+	if th != null:
+		return th.pos
+	var target := V2Data.vec(state.target)
+	var near := w.holds_within(target, 2.0)
+	if not near.is_empty():
+		return near[0].pos
+	return peak_pos(float(state.peak))
 
 
 static func _add(a: Array, b: Array) -> Array:

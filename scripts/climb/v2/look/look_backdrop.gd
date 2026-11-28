@@ -26,9 +26,25 @@ var _sky: ImageTexture
 var _layers: Array[Dictionary] = []
 var _clouds: Array[ImageTexture] = []
 var _painted_hour := -99.0
+var _painted_band := -1
 var _task := -1
 var _built := {}
 var _time := 0.0
+
+
+static func _light_band(h: float) -> int:
+	var t := fposmod(h, 24.0)
+	if t < 5.5 or t >= 20.5:
+		return 0
+	if t < 7.5:
+		return 1
+	if t < 10.0:
+		return 2
+	if t < 16.0:
+		return 3
+	if t < 18.5:
+		return 4
+	return 5
 
 
 ## Starts painting for [param route_id] at [param p_hour].
@@ -45,6 +61,7 @@ func _paint(with_land: bool) -> void:
 	_sky = ImageTexture.create_from_image(ClimbSky.sky(pal))
 	if not with_land or _task >= 0:
 		return
+	_painted_band = _light_band(hour)
 	var profile := _profile.duplicate(true)
 	var seed_value := _seed
 	var built := {}
@@ -66,7 +83,10 @@ func frame(delta: float, p_hour: float, p_height: float) -> void:
 	_time += delta
 	hour = p_hour
 	height = p_height
-	if absf(hour - _painted_hour) >= REPAINT_HOURS:
+	var band := _light_band(hour)
+	if band != _painted_band and _task < 0:
+		_paint(true)
+	elif absf(hour - _painted_hour) >= REPAINT_HOURS:
 		_paint(false)
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		_take()
@@ -98,7 +118,9 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(GRID, GRID))
+	var sx := screen_size.x / 480.0 if screen_size.x > 0.0 else GRID
+	var sy := screen_size.y / 270.0 if screen_size.y > 0.0 else GRID
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, sy))
 	if _sky:
 		draw_texture(_sky, Vector2.ZERO)
 	NightSky.draw(self, _time, ClimbSky.stars(ClimbSky.palette(hour)))

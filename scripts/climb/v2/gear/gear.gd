@@ -134,10 +134,25 @@ func tries_here() -> int:
 	return int(n.get("tries", 0)) if n.get("stance", []) == _stance_key() else 0
 
 
+## The hand staying on the rock while the other hand places gear.
+func _hanging_hand() -> V2Limb:
+	var lh := session.pose.limb(&"lh") as V2Limb
+	var rh := session.pose.limb(&"rh") as V2Limb
+	if lh and lh.kind == &"gear":
+		return rh
+	if rh and rh.kind == &"gear":
+		return lh
+	var placing: StringName = session.sys.body.free_hand() if session.sys.body else session.pose.next_hand
+	var staying := rh if placing == &"lh" else lh
+	if staying and staying.kind == &"hold":
+		return staying
+	return lh if placing == &"lh" else rh
+
+
 ## What the next offer (or tug, or working booty) at [param at] costs: effort's
 ## price for an "offer", more for each try from this stance and at a stretch.
 func offer_cost(at: Vector2, kind := &"offer") -> V2Cost:
-	var hand := session.pose.limb(session.pose.next_hand) as V2Limb
+	var hand := _hanging_hand()
 	var base := session.sys.effort.price_action(&"offer", {"stretched": stretched(at),
 		"hand_hold": hand.id if hand and hand.kind == &"hold" else ""})
 	var mult := (1.0 + FIDDLE_STEP * tries_here()) * (STRETCH_COST if stretched(at) else 1.0)
@@ -621,10 +636,21 @@ class PlacePhase extends ClimbPhase:
 		return str(e.id) if e.get("type", "") == "item" else ""
 
 	func handle(verb: StringName, pressed: bool) -> bool:
-		if not pressed or entries.is_empty():
+		if not pressed:
 			return false
 		var s := director.session
 		var g := gear()
+		if verb == &"cancel":
+			s.bus.send(&"piece_cancelled", [current_item()])
+			director.return_hand()
+			director.go(&"climb")
+			return true
+		if entries.is_empty():
+			if verb == &"commit":
+				director.return_hand()
+				director.go(&"climb")
+				return true
+			return false
 		match verb:
 			&"aim_left", &"aim_right":
 				index = wrapi(index + (1 if verb == &"aim_right" else -1), 0, entries.size())
@@ -655,24 +681,29 @@ class PlacePhase extends ClimbPhase:
 			&"commit":
 				_commit()
 				return true
-			&"cancel":
-				s.bus.send(&"piece_cancelled", [current_item()])
-				director.return_hand()
-				director.go(&"climb")
-				return true
 		return false
 
 	func _commit() -> void:
 		var s := director.session
 		var g := gear()
 		var e := current()
+		if e.is_empty():
+			director.return_hand()
+			director.go(&"climb")
+			return
 		if e.type == "item" and not reading.is_empty() and reading.get("item", "") == e.id:
 			var p := g.place(e.id, crack_id, at)
 			if p == null:
 				return
-			director.spend(s.sys.effort.price_action(&"place"))
+			var hang := g._hanging_hand()
+			director.spend(s.sys.effort.price_action(&"place", {"hand_hold": hang.id if hang and hang.kind == &"hold" else ""}))
 			director.return_hand()
-			director.go(&"clip", {"piece_id": p.id})
+			if s.sys.effort.pumped_out():
+				if s.sys.falls and s.sys.falls.has_method("note_cause"):
+					s.sys.falls.call("note_cause", "pump")
+				director.take_fall()
+				return
+			director.go(&"clip", {"piece_id": p.id, "from_place": true})
 			return
 		var spot := at
 		if e.type == "pin":
@@ -689,6 +720,8 @@ class PlacePhase extends ClimbPhase:
 			# your harness (an offer never takes it).
 			s.bus.send(&"piece_cancelled", [current_item()])
 			reading = {}
+			if s.sys.falls and s.sys.falls.has_method("note_cause"):
+				s.sys.falls.call("note_cause", "pump")
 			director.take_fall()
 			return
 		since = 0.0
@@ -713,19 +746,24 @@ class PlacePhase extends ClimbPhase:
 		since += delta
 
 	func hint() -> String:
-		if director == null or entries.is_empty():
+		if director == null:
 			return ""
+		if entries.is_empty():
+			return "Space/Esc: climb on"
 		var e := current()
-		var feel := gear().next_try_feel(at)
-		var cost_line: String = {"light": "", "more": " Each try here costs more.", "heavy": " Your forearms are burning.",
-			"last": " One more try and you're off!"}.get(feel, "")
+		var g := gear()
+		var feel := g.next_try_feel(at)
+		var cost_line: String = {"light": "", "more": " (dearer)", "heavy": " (arms burning)",
+			"last": " (one more and you're off!)"}.get(feel, "")
+		var swap_part := " · Z: crack" if g.placeable().size() > 1 else ""
 		match str(e.type):
 			"pin":
-				return "Space tugs the old pin. Left/Right for your rack, Esc to climb on." + cost_line
+				return "Space: tug pin · Left/Right: rack · Esc: climb" + cost_line
 			"booty":
-				return "Space works the stuck piece. Left/Right for your rack, Esc to climb on." + cost_line
+				return "Space: work piece · Left/Right: rack · Esc: climb" + cost_line
 		if not reading.is_empty() and reading.get("item", "") == e.id:
 			if reading.get("fits", false):
-				return ("Space tugs it to set. " if reading.get("kind", "") != "cam" else "Space lets the lobes go: placed. ") + "Left/Right tries another, Up/Down moves it, Esc puts it back." + cost_line
-			return "Left/Right for another size, Up/Down moves along the crack, Esc puts it back." + cost_line
-		return "Left/Right picks a piece, Up/Down moves along the crack, Space offers it, Esc puts it back." + cost_line
+				var act := "Space: set nut" if reading.get("kind", "") != "cam" else "Space: place"
+				return act + " · Left/Right: size · Up/Down: slide" + swap_part + " · Esc: back" + cost_line
+			return "Left/Right: size · Up/Down: slide" + swap_part + " · Esc: back" + cost_line
+		return "Left/Right: piece · Up/Down: slide" + swap_part + " · Space: offer · Esc: back" + cost_line

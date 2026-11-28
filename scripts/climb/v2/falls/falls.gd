@@ -75,11 +75,36 @@ func causes(move: V2Move) -> Dictionary:
 		t[&"pump"] = float(t[&"pump"]) + T.SMALL_HOLD_PUMP * (1.0 - hf) * (1.0 - clampf(size, 0.0, 1.0))
 	if h and (session.mods.wet > 0.3 or not session.wall.zones_at(h.pos, &"wet").is_empty()):
 		t[&"wet"] = T.WET_SMALL if size < 0.3 else T.WET
-	if move.crux_id != "" and not move.in_sequence:
-		t[&"sequence"] = T.OUT_OF_SEQUENCE
+	var dyno_risk := 0.0
 	if move.has_tag("dyno") or move.has_tag("lunge"):
-		t[&"dyno"] = T.DYNO + T.DYNO_OVERSHOOT * clampf((move.reach - 0.8) / 0.2, 0.0, 1.0)
+		dyno_risk = T.DYNO + T.DYNO_OVERSHOOT * clampf((move.reach - 0.8) / 0.2, 0.0, 1.0)
+	if move.crux_risk > 0.0:
+		if move.has_tag("crux:dyno") or (move.has_tag("dyno") and move.in_sequence):
+			t[&"dyno"] = maxf(dyno_risk, move.crux_risk)
+		else:
+			t[&"sequence"] = move.crux_risk
+			if dyno_risk > 0.0:
+				t[&"dyno"] = dyno_risk
+	else:
+		if move.crux_id != "" and not move.in_sequence:
+			t[&"sequence"] = T.OUT_OF_SEQUENCE
+		if dyno_risk > 0.0:
+			t[&"dyno"] = dyno_risk
 	return t
+
+
+## Records the fall cause when coming off outside a move (e.g. pumping out
+## while clipping or placing gear).
+func note_cause(c: String) -> void:
+	_n()["cause"] = c
+
+
+func _is_top_rope() -> bool:
+	if session == null:
+		return false
+	if session.wall and bool(session.wall.info.get("top_rope", false)):
+		return true
+	return session.route != null and bool(session.route.get("top_rope"))
 
 
 func risk(move: V2Move) -> void:
@@ -205,6 +230,16 @@ func resolve(fall: V2Fall) -> V2Fall:
 	var rng := session.rng_for(id())
 	var max_pops := T.MAX_POPS_STORY if session.mods.story else T.MAX_POPS
 	var unclipped: Array = []
+	var has_real_rope := session.sys.rope != null and session.sys.rope.has_method("rolled_out")
+	if has_real_rope:
+		# Real ClimbRope already removed rolled-out back-clipped pieces from fall.chain.
+		for piece_id in session.rope.clipped:
+			var p := session.piece(piece_id)
+			if p and not p.popped and p.kind != &"anchor" and not piece_id in fall.chain:
+				if not fall.popped.has(piece_id):
+					fall.popped.append(piece_id)
+				if not unclipped.has(piece_id):
+					unclipped.append(piece_id)
 	var damp := 1.0
 	var caught := ""
 	for piece_id in fall.chain:
@@ -212,7 +247,7 @@ func resolve(fall: V2Fall) -> V2Fall:
 		if p == null or p.popped:
 			continue
 		if fall.popped.size() < max_pops:
-			if p.back_clipped:
+			if p.back_clipped and not has_real_rope:
 				var across := absf(fall.from_pos.x - p.pos.x) > T.ACROSS_DX
 				if rng.randf() < (T.BACK_CLIP_ACROSS if across else T.BACK_CLIP_STRAIGHT):
 					fall.popped.append(piece_id)
@@ -263,12 +298,24 @@ func _wear(p: V2Piece) -> void:
 func _land(fall: V2Fall) -> void:
 	var n := _n()
 	n.hard = false
+	if _is_top_rope():
+		var anchor := session.wall.anchor() if session.wall else null
+		var pivot_x := anchor.pos.x if anchor else (session.wall.top.x if session.wall else fall.from_pos.x)
+		fall.drop_m = 0.0
+		fall.swing_m = absf(fall.from_pos.x - pivot_x) * 0.25
+		var tx := lerpf(fall.from_pos.x, pivot_x, 0.25)
+		var ty := maxf(session.wall.start.y + T.FLOOR_M, fall.from_pos.y - 0.25)
+		fall.lands_on = &""
+		fall.settle_pos = Vector2(tx, ty)
+		return
 	var catcher := session.piece(fall.caught_by)
 	var pivot_x := catcher.pos.x if catcher else session.wall.start.x
 	fall.drop_m = session.sys.rope.drop_to(fall.from_pos, fall.caught_by)
 	fall.swing_m = absf(fall.from_pos.x - pivot_x)
 	var x := pivot_x + (fall.from_pos.x - pivot_x) * T.SWING_LEFT
-	var stretch := fall.drop_m * T.STRETCH
+	# Real ClimbRope.drop_to() already includes rope stretch; only add stretch for stub rope.
+	var has_real_rope := session.sys.rope != null and session.sys.rope.has_method("rolled_out")
+	var stretch := 0.0 if has_real_rope else fall.drop_m * T.STRETCH
 	var y := fall.from_pos.y - fall.drop_m - stretch * 0.5
 	# A ledge in the fall line stops you on it.
 	var ledge_top := -INF
@@ -385,6 +432,8 @@ func _after_move(move: V2Move) -> void:
 ## What a fall from right here would do, if the top piece held (pure):
 ## &"deck", &"ledge", &"runout" or &"".
 func danger_here() -> StringName:
+	if _is_top_rope():
+		return &""
 	var from := session.pose.tie_in()
 	var geo := session.sys.rope.fall_geometry(from)
 	var low := from.y - geo.length_m
@@ -425,6 +474,8 @@ func clean_pitch() -> Array[Dictionary]:
 			minutes += T.STUCK_MINUTES if p.tags.has("overcammed") else T.WELDED_MINUTES
 		if p.gear_id != "":
 			session.rack.give_back(p.gear_id)
+		if p.sling_m >= 0.55:
+			session.rack.give_back("sling")
 		var name := piece_name(p)
 		var line := PartnerLines.grade_line(grade, group, rng, {"piece": name})
 		# Trad gear (thread 6) can word the verdict from what it knows about
@@ -437,6 +488,11 @@ func clean_pitch() -> Array[Dictionary]:
 		out.append({"piece_id": p.id, "gear_id": p.gear_id, "name": name, "kind": String(group),
 			"grade": String(grade), "line": line,
 			"minutes": minutes, "highlight": false, "quality": seen_quality(p)})
+	# Also return quickdraws/slings hung on fixed bolts/pins (anchors consume none).
+	if session.wall:
+		for fp in session.wall.fixed:
+			if fp.clipped and fp.kind != &"anchor":
+				session.rack.give_back("sling" if fp.sling_m >= 0.55 else "quickdraw")
 	_mark_highlights(out)
 	_n().report = out.duplicate(true)
 	return out
@@ -561,7 +617,11 @@ class FallPhase extends ClimbPhase:
 			_lower_armed = false
 		match verb:
 			&"commit":
+				var s := director.session
+				var line := PartnerLines.pick(&"back_on", s.rng_for(&"falls"))
 				director.go(&"climb")
+				if line != "":
+					s.bus.send(&"partner_said", [line])
 				return true
 			&"rest":
 				if director.rest(&"hang"):
@@ -580,25 +640,29 @@ class FallPhase extends ClimbPhase:
 
 	func hint() -> String:
 		if _lower_armed:
-			return "Esc again to lower off. Space to get back on"
-		return "Space: back on the rock   V: hang and shake out   E: eat   Esc: lower off"
+			return "Esc again to lower off · Space: back on the rock"
+		return "Space: back on · V: shake out · E: eat · Esc: lower off"
 
 
-## At the anchor: you rest, the partner follows and cleans, and tells you
-## about the best and worst piece. Commit climbs on (or tops out).
+## At the anchor: the partner follows and cleans, you rest and drink, and they
+## tell you about the best and worst piece. Commit climbs on (or tops out);
+## double Esc rappels off.
 class BelayPhase extends ClimbPhase:
 	var report: Array[Dictionary] = []
+	var _retreat_armed := false
 
 	func enter(p_director: ClimbDirector, _args := {}) -> void:
 		director = p_director
 		name = &"belay"
+		_retreat_armed = false
 		var s := director.session
-		director.rest(&"belay")
 		report = s.sys.falls.clean_pitch()
 		var minutes := 0
 		for r in report:
 			minutes += int(r.minutes)
-		director.spend(V2Cost.make(0.0, 0.0, minutes))
+		if minutes > 0:
+			director.spend(V2Cost.make(0.0, 0.0, minutes))
+		director.rest(&"belay")
 		var n := s.note(&"falls")
 		var rng := s.rng_for(&"falls")
 		s.bus.send(&"partner_said", [PartnerLines.pick(&"belay_fell" if int(n.get("pitch_falls", 0)) > 0 else &"belay_clean", rng)])
@@ -607,11 +671,31 @@ class BelayPhase extends ClimbPhase:
 				s.bus.send(&"partner_said", [r.line])
 
 	func handle(verb: StringName, pressed: bool) -> bool:
-		if pressed and verb == &"commit":
-			director.next_pitch()
-			return true
+		if not pressed:
+			return false
+		if verb != &"cancel":
+			_retreat_armed = false
+		match verb:
+			&"commit":
+				director.next_pitch()
+				return true
+			&"cancel":
+				if _retreat_armed:
+					director.retreat()
+				else:
+					_retreat_armed = true
+				return true
 		return false
 
 	func hint() -> String:
-		var last := director.session.pitch + 1 >= director.pitch_count()
-		return "At the anchor. E eats, Space %s" % ("tops out" if last else "climbs the next pitch")
+		var s := director.session if director else null
+		if s == null:
+			return ""
+		var last := s.pitch + 1 >= director.pitch_count()
+		var next_act := "top out" if last else "next pitch"
+		if _retreat_armed:
+			return "Esc again to rappel off · Space: " + next_act
+		var food := s.sys.effort.best_food() if s.sys.effort else ""
+		var eat_part := " · E: eat" if food != "" else ""
+		var esc_part := "" if last else " · Esc: rappel"
+		return "At the anchor · Space: %s%s%s" % [next_act, eat_part, esc_part]
