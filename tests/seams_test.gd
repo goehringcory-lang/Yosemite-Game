@@ -35,9 +35,11 @@ const SEAMS := {
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin.
 	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail"],
-	"tenaya_lake": ["TiogaRoadEast"],
+	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne"],
+	# Up the old Tioga Road from Olmsted Point to May Lake.
+	"may_lake": ["MayLakeRoad"],
 	# The south rim: Glacier Point walks on west into Union Point (the Four
 	# Mile Trail) and Taft Point (the Pohono Trail), and south into
 	# Illilouette Gorge (the Panorama Trail) and Bridalveil Creek (the road).
@@ -115,6 +117,11 @@ func _ready() -> void:
 		for i in 30:
 			await get_tree().process_frame
 		await _walk_across(world, walk[1], walk[2])
+	# North up the May Lake Road from the Tioga Road at Olmsted Point.
+	await world.go_to_region("tenaya_lake", "may_lake_road")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "may_lake")
 	# A north-south seam: from the hotel down the trail by Stoneman Bridge.
 	await world.go_to_region("the_ahwahnee", "south_entry")
 	# stepping in through a gate there's no fade to settle behind

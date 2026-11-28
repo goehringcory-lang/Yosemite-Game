@@ -86,6 +86,10 @@ func _tenaya_layout() -> void:
 	# The Tioga Road, the Olmsted Point lot, the trailhead lot at the lake's
 	# west end and the beach lot.
 	_path(ROAD, 2, Terrain.ROAD)
+	# The May Lake Road: the old Tioga Road's broken pavement, leaving the
+	# new road west of Olmsted Point and off the bottom edge north to May
+	# Lake (build_may_lake.gd, a seam).
+	_path([Vector2(5, 36), Vector2(5, 40), Vector2(5, 47)], 2, Terrain.TRAIL, 0.2)
 	fill(9, 32, 21, 34, Terrain.PARKING)
 	fill(31, 33, 37, 35, Terrain.PARKING)
 	fill(84, 33, 94, 35, Terrain.PARKING)
@@ -131,6 +135,8 @@ func _place_olmsted() -> void:
 		"The boulders lying loose on this bare dome rode here on the ice. The glacier that filled Tenaya Canyon dragged them from the high country to the east, polished the granite under them, and melted away about 15,000 years ago, setting them down where they stand.")
 	_info_sign("ExfoliationSign", foot(21, 22), "Sheets of granite",
 		"Look for curved slabs peeling off the dome like the layers of an onion. Granite that cooled deep underground swells as the rock above it wears away, and cracks off in shells parallel to its surface. That is how the domes got their shape.")
+	_info_sign("MayLakeRoadSign", foot(8, 39), "May Lake Road",
+		"A stretch of the old Tioga Road, its pavement broken and narrow, runs north from here past Snow Flat to the May Lake trailhead. From there it is 1.2 miles on foot to May Lake High Sierra Camp, under Mount Hoffmann.")
 	_info_sign("OlmstedLotSign", foot(10, 31), "Olmsted Point",
 		"A short walk up the granite to the overlook: Clouds Rest, Half Dome and Tenaya Canyon to the south, Tenaya Lake to the east. Stay back from the rim.")
 	# Big erratics on the dome: boulders left on the bare rock.
@@ -167,6 +173,9 @@ func _place_roads_tenaya() -> void:
 	west.set("stop_spawn", "east")
 	# East, on along the lake to Tuolumne Meadows: the same high country, laid
 	# beside this map at the road (a seam), so you walk on with no trip.
+	# North up the old road to May Lake: its map lies below this one's west
+	# end (a seam).
+	region_exit("MayLakeRoad", tile_pos(5.5, 45.5), Vector2(64, 16), "May Lake Road, to May Lake", "may_lake", "tenaya_road")
 	region_exit("TiogaRoadEast", tile_pos(99.5, 37.5), Vector2(12, 48), "Tioga Road, to Tuolumne Meadows", "tuolumne_meadows", "west")
 
 
@@ -175,6 +184,7 @@ func _place_markers_tenaya() -> void:
 	marker("west", 2, 35.5)
 	marker("east", 97, 37.5)
 	marker("olmsted_point", 15, 31)
+	marker("may_lake_road", 5.5, 43.5)
 	marker("overlook", 13, 7)
 	marker("east_beach", 88, 25)
 	marker("sunrise_trailhead", 34, 33)

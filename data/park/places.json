@@ -477,6 +477,30 @@
 		},
 		{
 			"hub": "tuolumne_meadows",
+			"key": "may_lake/May Lake",
+			"name": "May Lake",
+			"region": "may_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "may_lake/May Lake High Sierra Camp",
+			"name": "May Lake High Sierra Camp",
+			"region": "may_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "may_lake/May Lake Trailhead",
+			"name": "May Lake Trailhead",
+			"region": "may_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "may_lake/Snow Flat",
+			"name": "Snow Flat",
+			"region": "may_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
 			"key": "merced_lake/Merced Lake",
 			"name": "Merced Lake",
 			"region": "merced_lake"

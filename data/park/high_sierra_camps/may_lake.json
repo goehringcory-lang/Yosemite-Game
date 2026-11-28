@@ -1,0 +1,21 @@
+{
+	"name": "May Lake High Sierra Camp",
+	"short": "May Lake",
+	"region": "may_lake",
+	"elevation_ft": 9270,
+	"lonlat": [-119.4905, 37.8460],
+	"opened": 1938,
+	"guests": 36,
+	"miles": 16.6,
+	"trail": "1.2 miles and about 500 feet up from the May Lake trailhead, at the end of the old Tioga Road spur west of Olmsted Point.",
+	"order": 2,
+	"blurb": "Eight canvas tent cabins and a stone kitchen on the east shore of May Lake, 9,270 feet up under the granite of Mount Hoffmann, the middle of Yosemite. Opened in July 1938 to replace the old camp at Tenaya Lake, on a site Mary Curry Tresidder chose.",
+	"markers": {
+		"camp": "camp",
+		"dining_tent": "dining_tent",
+		"kitchen": "kitchen",
+		"corral": "corral",
+		"store": "camp_store",
+		"arrival": "trailhead"
+	}
+}

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/may_lake_hoffmann.tscn" id="hoffmann"]
+
+[node name="MayLakeDressing" type="Node2D"]
+
+[node name="MayLakeHoffmann" parent="." instance=ExtResource("hoffmann")]
