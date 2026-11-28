@@ -1549,10 +1549,17 @@
 			"exit_points": {
 				"cathedral_lakes": {
 					"at": [
-						1072,
-						1616
+						1136,
+						2736
 					],
-					"label": "Cathedral Lakes Trail, up to Lower and Upper Cathedral Lake"
+					"label": "John Muir Trail, to Cathedral Lakes"
+				},
+				"glen_aulin": {
+					"at": [
+						2000,
+						16
+					],
+					"label": "Glen Aulin Trail, to Glen Aulin"
 				},
 				"mccauley_cabin": {
 					"at": [
@@ -1595,16 +1602,25 @@
 						1696
 					],
 					"label": "Tuolumne Meadows Visitor Center"
+				},
+				"vogelsang": {
+					"at": [
+						4400,
+						2736
+					],
+					"label": "Rafferty Creek Trail, to Vogelsang"
 				}
 			},
 			"exits": [
 				"cathedral_lakes",
+				"glen_aulin",
 				"mccauley_cabin",
 				"parsons_lodge",
 				"tenaya_lake",
 				"tuolumne_lodge",
 				"tuolumne_store",
-				"tuolumne_visitor_center"
+				"tuolumne_visitor_center",
+				"vogelsang"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "tuolumne_meadows",
@@ -1754,6 +1770,28 @@
 				37.7475
 			],
 			"name": "Village Store"
+		},
+		{
+			"exit_points": {
+				"tuolumne_meadows": {
+					"at": [
+						1872,
+						0
+					],
+					"label": "Rafferty Creek Trail, to Tuolumne Meadows"
+				}
+			},
+			"exits": [
+				"tuolumne_meadows"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "vogelsang",
+			"indoors": false,
+			"lonlat": [
+				-119.3463,
+				37.7951
+			],
+			"name": "Vogelsang"
 		},
 		{
 			"exit_points": {
