@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/may_lake/backdrop/hoffmann.png" id="1_hoff"]
+[ext_resource type="Texture2D" path="res://assets/sprites/may_lake/backdrop/hoffmann_reflection.png" id="2_refl"]
+[ext_resource type="Shader" path="res://assets/shaders/backdrop_unlit.gdshader" id="3_unlit"]
+[ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="4_view"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_unlit"]
+shader = ExtResource("3_unlit")
+
+[node name="MayLakeHoffmann" type="Node2D"]
+
+[node name="MountHoffmann" type="Sprite2D" parent="."]
+z_index = -8
+position = Vector2(0, -180)
+texture = ExtResource("1_hoff")
+centered = false
+material = SubResource("ShaderMaterial_unlit")
+
+[node name="HoffmannReflection" type="Sprite2D" parent="."]
+z_index = -8
+position = Vector2(320, 384)
+texture = ExtResource("2_refl")
+centered = false
+material = SubResource("ShaderMaterial_unlit")
+
+[node name="HoffmannView" type="Node2D" parent="."]
+script = ExtResource("4_view")
+area = Rect2(0, 120, 3000, 1100)
+top = -190.0
+feather = 280.0
+landmark = "mount_hoffmann"
