@@ -1,0 +1,140 @@
+class_name CampCrews
+extends RefCounted
+## The crews of the High Sierra Camps (HighSierraCamps): at each camp a
+## manager, a cook and a housekeeper (the job the concession calls camp
+## helper), who live at the camp for the season and keep it running. They
+## walk a day of their own as Travelers (plans()): the cook in the kitchen
+## before dawn, everyone serving breakfast and dinner in the dining tent,
+## the housekeeper making up the tent cabins in the morning and helping
+## unload the mule string at the corral before lunch, the manager seeing to
+## the string, the guests and the orders. They're there only while the camps
+## are open (summer and the first days of fall).
+##
+## Their characters are data/characters/staff/hsc_<camp>_<role>.tres:
+## invented people, not historical figures.
+
+const ROLES := ["manager", "cook", "housekeeper"]
+
+## Each role's day: where they are when (stops at the camp's markers by
+## role, see HighSierraCamps.marker), and what they say there.
+const DAYS := {
+	"manager": {
+		"home_at": "21:30",
+		"stops": [
+			{"at": "6:30", "role": "dining_tent", "offset": [40, 28],
+				"lines": ["Good morning! Breakfast at seven, sack lunches on the table by the door. Take one.",
+					"Anyone sleeping in tent four, your hot water's on the stove."]},
+			{"at": "10:30", "role": "corral", "offset": [-48, 24],
+				"going": ["Off to meet the string. If the eggs come in whole, it's a good day."],
+				"lines": ["The packers bring everything: food, propane, linens. And they take the trash and the laundry back out.",
+					"I order on Monday for Thursday. Forget the coffee and you'll hear about it for a week."]},
+			{"at": "13:30", "role": "camp", "offset": [24, 36],
+				"going": ["Back to the office. It's a desk in a tent, but it's mine."],
+				"lines": ["New guests come in all afternoon. Everyone walks in, nobody drives. That's the whole idea.",
+					"Every camp is a day's walk from the next. Most folks do the loop in six or seven days."]},
+			{"at": "17:30", "role": "dining_tent", "offset": [40, 28],
+				"going": ["Dinner's soon. I ring the bell, everyone comes running."],
+				"lines": ["Family style. You sit with strangers and leave with friends.",
+					"After dinner there's a talk by the fire, if anyone's still awake."]},
+		],
+	},
+	"cook": {
+		"home_at": "20:30",
+		"stops": [
+			{"at": "5:00", "role": "kitchen", "offset": [24, 24],
+				"lines": ["Coffee's on. Pancakes in ten. Don't touch the griddle.",
+					"Everything I cook with came in on a mule, so nothing goes to waste."]},
+			{"at": "10:00", "role": "corral", "offset": [-24, 40],
+				"going": ["The string's due. I check the eggs myself."],
+				"lines": ["Flour, oats, butter, eggs, a crate of oranges. Christmas twice a week.",
+					"Propane goes straight to the stove shed. Nobody smokes near the propane."]},
+			{"at": "12:30", "role": "kitchen", "offset": [24, 24],
+				"going": ["Back to the stove. Dinner doesn't cook itself."],
+				"lines": ["Up here water boils cooler, so the beans take all afternoon.",
+					"Tonight is soup, roast, and the cake everyone writes home about."]},
+		],
+	},
+	"housekeeper": {
+		"home_at": "21:00",
+		"stops": [
+			{"at": "6:45", "role": "dining_tent", "offset": [-40, 28],
+				"lines": ["Grab a plate. Seconds are free, thirds are frowned on.",
+					"Watch the bench, it wobbles. It's wobbled since 1950."]},
+			{"at": "8:30", "role": "camp", "offset": [-56, 24],
+				"going": ["Off to make up the cabins. Twenty cots, two of me. Well, one of me."],
+				"lines": ["Fresh sheets, wool blankets, sweep the floor, fill the candle lanterns.",
+					"If you leave food in your cabin, the marmots find it. Then I find the marmots."]},
+			{"at": "11:00", "role": "corral", "offset": [24, 40],
+				"going": ["The mules are coming! Everybody helps unload."],
+				"lines": ["Lift with your legs. These boxes weigh fifty pounds each.",
+					"Dirty laundry goes out on the same mules the clean came in on."]},
+			{"at": "14:00", "role": "camp", "offset": [-56, 24],
+				"going": ["Back to the cabins. Showers next, then the washroom."],
+				"lines": ["Best job in the park. My office has a lake in it.",
+					"Days off, I hike to the next camp and say hi to the crew there."]},
+			{"at": "17:30", "role": "dining_tent", "offset": [-40, 28],
+				"going": ["Dinner! I'm serving tonight."],
+				"lines": ["Pass the potatoes down. Everybody eats together here.",
+					"The stars come out over the dining tent like someone flipped a switch."]},
+		],
+	},
+}
+
+## Words for each camp, said by any of its crew alongside their own.
+const CAMP_LINES := {
+	"glen_aulin": ["Listen to White Cascade. That's the camp's music, all night long.",
+		"The river comes right past camp. Down at the pool you'll see brook trout holding in the current."],
+	"may_lake": ["Mount Hoffmann's right behind us. On a clear day the top looks out over the middle of the park.",
+		"We're the closest camp to a road, and folks still say it feels a long way from anywhere."],
+	"sunrise": ["Long Meadow down there. Get up early and you'll see why they named it Sunrise.",
+		"We're the youngest camp. Mary Curry Tresidder opened it in 1961."],
+	"merced_lake": ["We're the lowest camp and the biggest. The lake's right there, and the river runs out of it.",
+		"There was a cavalry outpost here before there was a camp. Soldiers patrolled the park."],
+	"vogelsang": ["Highest camp on the loop, over ten thousand feet. Drink water and walk slow.",
+		"Fletcher Peak right over us, Vogelsang Peak to the south. Snow can come any month up here."],
+}
+
+
+## The crews' plans for Travelers: one person per role at every camp whose
+## area is in the game.
+static func plans() -> Dictionary:
+	var out := {}
+	var tree := Engine.get_main_loop() as SceneTree
+	var camps: Node = tree.root.get_node_or_null("HighSierraCamps") if tree else null
+	if camps == null:
+		return out
+	for camp: String in camps.all():
+		if not camps.is_built(camp):
+			continue
+		for role: String in ROLES:
+			var id := "hsc_%s_%s" % [camp, role]
+			var path := "res://data/characters/staff/%s.tres" % id
+			if not ResourceLoader.exists(path):
+				continue
+			var day: Dictionary = DAYS[role]
+			var stops := []
+			var missing := false
+			for stop: Dictionary in day.stops:
+				var spot: String = camps.marker(camp, stop.role)
+				if spot == "":
+					missing = true
+					break
+				var s := stop.duplicate()
+				s.erase("role")
+				s.region = camps.region_of(camp)
+				s.spot = spot
+				s.lines = Array(stop.lines) + CAMP_LINES.get(camp, [])
+				stops.append(s)
+			if missing:
+				continue
+			# not until their walks are measured (tools/travelers/measure_walks)
+			if not PackTrains.measuring and Travelers.spot_point(camps.region_of(camp), Travelers.point_of(id, stops[0])) == Vector2.INF:
+				continue
+			out[id] = {
+				"character": path,
+				"camps_open": true,
+				"rest": -1,
+				"home_at": day.home_at,
+				"stops": stops,
+			}
+	return out

@@ -48,8 +48,14 @@ func _ready() -> void:
 	collision_layer = 0
 	if _sprite:
 		# a child is drawn smaller, feet on the ground
-		_sprite.scale = Vector2.ONE * float(Travelers.PLANS.get(plan_id, {}).get("scale", 1.0))
+		_sprite.scale = Vector2.ONE * float(Travelers.plans().get(plan_id, {}).get("scale", 1.0))
 		LitSprites.attach_sprite(_sprite)
+	# a packer, mounted, with the mule string behind (PackTrains)
+	var string := int(Travelers.plans().get(plan_id, {}).get("string", 0))
+	if string > 0:
+		var mules := MuleString.new()
+		mules.count = string
+		add_child(mules)
 
 
 ## Their own day, not NPC's hours or timetable: just standing about.
@@ -79,6 +85,9 @@ func arrive(seg: Dictionary, f: float, now: float) -> void:
 		_place(at[0])
 		if at[1] != Vector2.ZERO:
 			_face(at[1])
+		var mules := get_node_or_null("MuleString") as MuleString
+		if mules:
+			mules.lay_back(_points, _along, _find_region())
 	else:
 		_place(_stand)
 		_face_stop()
@@ -236,10 +245,10 @@ func _place(local: Vector2) -> void:
 
 
 func _face_stop() -> void:
-	var plan: Dictionary = Travelers.PLANS.get(plan_id, {})
+	var plan: Dictionary = Travelers.plans().get(plan_id, {})
 	if plan.is_empty() or segment.is_empty() or segment.kind != "stop":
 		return
-	var stop: Dictionary = plan.stops[segment.stop]
+	var stop: Dictionary = segment.get("stops", plan.get("stops", []))[segment.stop]
 	if stop.has("face"):
 		facing = FACES.get(stop.face, facing)
 		_update_frame(false)

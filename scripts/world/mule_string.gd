@@ -1,0 +1,196 @@
+class_name MuleString
+extends Node2D
+## A packer's string (PackTrains): the packer up on a saddle horse in place
+## of walking, and the mules strung out behind, each tied by its lead rope to
+## the one in front, stepping where the one ahead stepped. Put under a
+## Traveler whose plan has "string" (Travelers.plans); it follows the
+## packer's own trail of steps, so the string bends round the switchbacks,
+## bunches up when the packer stops at a corral, and stands in line there.
+##
+## The art is assets/sprites/pack_string.png (tools/npcgen/pack_string_art.gd):
+## five loaded mule rows, a row of the same mules bare (TuolumneStables'
+## corral), then the horse and rider, all facing right.
+
+const ART := preload("res://assets/sprites/pack_string.png")
+const MULE_SIZE := Vector2i(48, 44)
+const HORSE_SIZE := Vector2i(48, 60)
+const MULE_ROWS := 5
+## The row of bare mules at rest (one coat a frame), and the horse's row.
+const BARE_ROW := 5
+const HORSE_ROW := 6
+## Pixels from one animal's feet to the next one's along the trail.
+const SPACING := 46.0
+## The first mule's distance behind the horse.
+const FIRST := 46.0
+## Keep a step in the trail every so many pixels walked.
+const STEP := 3.0
+## A move further than this in one tick is a jump, not a step.
+const JUMP := 64.0
+const ROPE := Color("c8bc98")
+## Seconds a walking frame shows.
+const FRAME_TIME := 0.16
+const WALK_FRAMES := [0, 2, 1, 2]
+
+var count := 5
+## The packer's steps, newest first, in global pixels.
+var _trail := PackedVector2Array()
+var _horse: Sprite2D
+var _mules: Array[Sprite2D] = []
+var _walk_time := 0.0
+var _moving := false
+var _ropes: Node2D
+
+
+func _ready() -> void:
+	name = "MuleString"
+	var packer := get_parent() as Node2D
+	# the string's animals take turns in front of each other and the packer
+	packer.y_sort_enabled = true
+	_horse = _sprite(HORSE_SIZE, HORSE_ROW * MULE_SIZE.y)
+	_horse.name = "Horse"
+	packer.add_child.call_deferred(_horse)
+	for i in count:
+		var mule := _sprite(MULE_SIZE, (i % MULE_ROWS) * MULE_SIZE.y)
+		mule.name = "Mule%d" % i
+		_mules.append(mule)
+		packer.add_child.call_deferred(mule)
+	_ropes = Node2D.new()
+	_ropes.name = "Ropes"
+	_ropes.draw.connect(_draw_ropes)
+	packer.add_child.call_deferred(_ropes)
+
+
+func _sprite(size: Vector2i, y: int) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = ART
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(0, y, size.x, size.y)
+	sprite.offset = Vector2(0, -size.y / 2.0 + 2.0)
+	return sprite
+
+
+## Fills the trail behind the packer along [param points] (their region's
+## way, [param region] to global), as if they'd come along it: for a string
+## met part way along a walk.
+func lay_back(points: PackedVector2Array, along: float, region: Node2D) -> void:
+	_trail.clear()
+	var back := along
+	var reach := FIRST + SPACING * count + STEP
+	var d := 0.0
+	while d <= reach:
+		var at: Array = Travelers.point_along(points, maxf(back - d, 0.0))
+		var p: Vector2 = region.to_global(at[0]) if region else at[0]
+		if back - d < 0.0:
+			# before the way began: on back the way they came, in a line
+			var heading: Vector2 = Travelers.point_along(points, 0.0)[1]
+			p += -heading * (d - back) if heading != Vector2.ZERO else Vector2.ZERO
+		_trail.append(p)
+		d += STEP
+
+
+func _physics_process(delta: float) -> void:
+	var packer := get_parent() as Node2D
+	if packer == null:
+		return
+	var here := packer.global_position
+	if not _trail.is_empty() and _trail[0].distance_to(here) > JUMP:
+		# put somewhere new (come into an area, or set right by the clock)
+		_trail.clear()
+	_moving = not _trail.is_empty() and _trail[0].distance_to(here) > 0.1
+	if _trail.is_empty() or _trail[0].distance_to(here) >= STEP:
+		_trail.insert(0, here)
+	elif _trail[0].distance_to(here) > 0.0:
+		_trail[0] = here
+	var keep := int((FIRST + SPACING * count) / STEP) + 8
+	if _trail.size() > keep:
+		_trail.resize(keep)
+	if _moving:
+		_walk_time += delta
+	_place()
+
+
+func _place() -> void:
+	var packer := get_parent() as Node2D
+	var sprite: Sprite2D = packer.get("_sprite")
+	if sprite:
+		sprite.visible = false
+	var frame := _frame()
+	var ahead := packer.global_position
+	var heading := _heading_at(0.0)
+	if _horse:
+		_horse.position = Vector2.ZERO
+		_horse.flip_h = heading.x < 0.0
+		_horse.region_rect.position.x = frame * HORSE_SIZE.x
+	for i in _mules.size():
+		var at := _point_at(FIRST + SPACING * i)
+		var mule := _mules[i]
+		mule.position = at - packer.global_position
+		var toward := ahead - at
+		if absf(toward.x) > 1.0:
+			mule.flip_h = toward.x < 0.0
+		# each one a little off the others' step
+		var f: int = frame if frame >= 3 else WALK_FRAMES[(int(_walk_time / FRAME_TIME) + i) % WALK_FRAMES.size()]
+		mule.region_rect.position.x = f * MULE_SIZE.x
+		ahead = at
+	if _ropes:
+		_ropes.queue_redraw()
+
+
+## The frame: walking steps while moving, standing, resting at a stop.
+func _frame() -> int:
+	if _moving:
+		return WALK_FRAMES[int(_walk_time / FRAME_TIME) % WALK_FRAMES.size()]
+	var packer := get_parent()
+	var segment: Dictionary = packer.get("segment") if packer else {}
+	return 4 if segment.get("kind", "") == "stop" else 3
+
+
+## The point [param distance] back along the packer's trail.
+func _point_at(distance: float) -> Vector2:
+	if _trail.is_empty():
+		return global_position
+	var left := distance
+	for i in range(1, _trail.size()):
+		var step := _trail[i - 1].distance_to(_trail[i])
+		if left <= step:
+			return _trail[i - 1].lerp(_trail[i], left / maxf(step, 0.001))
+		left -= step
+	# the trail runs out (just set off): on back in a line, the way the
+	# trail's last steps came, or behind the packer
+	var last := _trail[_trail.size() - 1]
+	var dir := _facing_dir()
+	if _trail.size() >= 2 and _trail[_trail.size() - 2].distance_to(last) > 0.5:
+		dir = (_trail[_trail.size() - 2] - last).normalized()
+	return last - dir * left
+
+
+func _facing_dir() -> Vector2:
+	var facing: Vector2i = get_parent().get("facing") if get_parent() else Vector2i.RIGHT
+	return Vector2.LEFT if facing == Vector2i.LEFT else Vector2.RIGHT
+
+
+## Which way the trail heads at [param distance] back.
+func _heading_at(distance: float) -> Vector2:
+	var a := _point_at(distance)
+	var b := _point_at(distance + 8.0)
+	var d := a - b
+	if d.length() < 0.5:
+		# standing where they started: the way the packer faces
+		return _facing_dir()
+	return d.normalized()
+
+
+## The lead ropes: from each mule's halter forward to the tail of the one in
+## front (and the first to the packer's saddle horn).
+func _draw_ropes() -> void:
+	var packer := get_parent() as Node2D
+	# the first lead rope is dallied round the saddle horn and runs back
+	# past the cantle
+	var front := Vector2(-14.0 if not _horse.flip_h else 14.0, -28)
+	for mule in _mules:
+		var head := mule.position + Vector2(18.0 if not mule.flip_h else -18.0, -22.0)
+		var sag := (head + front) / 2.0 + Vector2(0, 5)
+		_ropes.draw_polyline(PackedVector2Array([head, sag, front]), ROPE, 1.0)
+		front = mule.position + Vector2(-16.0 if not mule.flip_h else 16.0, -24.0)
+	if packer == null:
+		return

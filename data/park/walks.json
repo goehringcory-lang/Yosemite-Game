@@ -26,6 +26,12 @@
 				"west"
 			]
 		},
+		"bridalveil_creek": {
+			"glacier_point": [
+				"GlacierPointRoadNorth",
+				"road_south"
+			]
+		},
 		"bridalveil_fall": {
 			"four_mile_trailhead": [
 				"ToFourMile",
@@ -34,6 +40,12 @@
 			"tunnel_view": [
 				"ToTunnelView",
 				"east"
+			]
+		},
+		"cathedral_lakes": {
+			"tuolumne_meadows": [
+				"JMTNorth",
+				"cathedral_lakes_trail"
 			]
 		},
 		"crows_camp": {
@@ -80,6 +92,30 @@
 				"southside_west"
 			]
 		},
+		"glacier_point": {
+			"bridalveil_creek": [
+				"GlacierPointRoad",
+				"north"
+			],
+			"illilouette": [
+				"PanoramaTrailSouth",
+				"north"
+			],
+			"taft_point": [
+				"PohonoTrailWest",
+				"east"
+			],
+			"union_point": [
+				"FourMileTrailWest",
+				"east"
+			]
+		},
+		"glen_aulin": {
+			"tuolumne_meadows": [
+				"ToTuolumne",
+				"glen_aulin_trail"
+			]
+		},
 		"happy_isles": {
 			"tenaya_creek": [
 				"ToTenayaCreek",
@@ -98,6 +134,12 @@
 			"yosemite_village": [
 				"ToVillage",
 				"southside_east"
+			]
+		},
+		"illilouette": {
+			"glacier_point": [
+				"PanoramaNorth",
+				"panorama_south"
 			]
 		},
 		"lamon_homestead": {
@@ -130,6 +172,12 @@
 				"east"
 			]
 		},
+		"taft_point": {
+			"glacier_point": [
+				"PohonoTrailEast",
+				"pohono_west"
+			]
+		},
 		"tenaya_creek": {
 			"happy_isles": [
 				"ToHappyIsles",
@@ -137,6 +185,12 @@
 			],
 			"mirror_lake": [
 				"ToMirrorLake",
+				"west"
+			]
+		},
+		"tenaya_lake": {
+			"tuolumne_meadows": [
+				"TiogaRoadEast",
 				"west"
 			]
 		},
@@ -154,6 +208,26 @@
 			"bridalveil_fall": [
 				"ToBridalveil",
 				"west"
+			]
+		},
+		"tuolumne_meadows": {
+			"cathedral_lakes": [
+				"JMTSouth",
+				"north"
+			],
+			"glen_aulin": [
+				"GlenAulinTrail",
+				"south"
+			],
+			"tenaya_lake": [
+				"TiogaRoadWest",
+				"east"
+			]
+		},
+		"union_point": {
+			"glacier_point": [
+				"FourMileTrailEast",
+				"four_mile_trailhead"
 			]
 		},
 		"upper_pines": {
@@ -714,6 +788,14 @@
 			"tuolumne_lodge@traveler_thru_hiker": [
 				4064,
 				1868
+			],
+			"tuolumne_stables@tuolumne_packer": [
+				3992,
+				650
+			],
+			"tuolumne_stables@tuolumne_packer_lead": [
+				4000,
+				690
 			]
 		},
 		"upper_pines": {
@@ -768,6 +850,121 @@
 			"village_store@traveler_camp_kid": [
 				2932,
 				1156
+			]
+		}
+	},
+	"timed": {
+		"big_oak_flat_junction": {
+			"crane_flat": [
+				"BigOakFlatRoad",
+				"south",
+				20
+			]
+		},
+		"bridalveil_creek": {
+			"illilouette": [
+				"MonoMeadowTrail",
+				"bridge",
+				60
+			]
+		},
+		"cathedral_lakes": {
+			"tenaya_lake": [
+				"JMTSouth",
+				"sunrise_trailhead",
+				85
+			]
+		},
+		"crane_flat": {
+			"big_oak_flat_junction": [
+				"BigOakFlatRoadDown",
+				"north",
+				20
+			],
+			"hetch_hetchy": [
+				"BigOakFlatRoadWest",
+				"road_in",
+				35
+			]
+		},
+		"curry_village": {
+			"glacier_point": [
+				"LedgeTrail",
+				"ledge_trail_top",
+				180
+			]
+		},
+		"four_mile_trailhead": {
+			"union_point": [
+				"FourMileTrail",
+				"switchbacks_top",
+				120
+			]
+		},
+		"glacier_point": {
+			"curry_village": [
+				"LedgeTrail",
+				"ledge_trailhead",
+				120
+			]
+		},
+		"half_dome": {
+			"little_yosemite_valley": [
+				"TrailDown",
+				"half_dome_trail",
+				75
+			]
+		},
+		"happy_isles": {
+			"illilouette": [
+				"MistTrail",
+				"nevada_fall_top",
+				150
+			]
+		},
+		"hetch_hetchy": {
+			"crane_flat": [
+				"HetchHetchyRoadOut",
+				"west",
+				35
+			]
+		},
+		"illilouette": {
+			"happy_isles": [
+				"MistTrailDown",
+				"panorama",
+				150
+			],
+			"little_yosemite_valley": [
+				"JohnMuirTrailEast",
+				"jmt",
+				20
+			]
+		},
+		"little_yosemite_valley": {
+			"half_dome": [
+				"HalfDomeTrail",
+				"trailhead",
+				90
+			],
+			"happy_isles": [
+				"MistTrailDown",
+				"jmt",
+				150
+			]
+		},
+		"taft_point": {
+			"tunnel_view": [
+				"PohonoTrailWest",
+				"arrival",
+				110
+			]
+		},
+		"union_point": {
+			"four_mile_trailhead": [
+				"FourMileTrailDown",
+				"four_mile_trail",
+				45
 			]
 		}
 	}
