@@ -377,6 +377,13 @@ target_region = "half_dome"
 target_spawn = "trailhead"
 minutes = 90
 
+[node name="MercedLakeTrail" parent="Entities" unique_id=1916070401 instance=ExtResource("5_n22qb")]
+position = Vector2(1968, 864)
+label = "Merced River Trail, up past Bunnell Cascade to Merced Lake"
+target_region = "merced_lake"
+target_spawn = "merced_river_trail"
+minutes = 240
+
 [node name="LittleYosemiteSign" type="StaticBody2D" parent="Entities" unique_id=397181014]
 position = Vector2(784, 704)
 collision_mask = 0
@@ -3102,6 +3109,9 @@ position = Vector2(1776, 416)
 
 [node name="river" type="Marker2D" parent="Markers" unique_id=1739830854]
 position = Vector2(976, 944)
+
+[node name="merced_lake_trail" type="Marker2D" parent="Markers" unique_id=1916070402]
+position = Vector2(1936, 896)
 
 [node name="Places" type="Node2D" parent="." unique_id=711554440]
 

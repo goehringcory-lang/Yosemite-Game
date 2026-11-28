@@ -331,6 +331,36 @@
 		},
 		{
 			"exit_points": {
+				"glacier_point": {
+					"at": [
+						1200,
+						0
+					],
+					"label": "Glacier Point Road, north to Glacier Point"
+				},
+				"illilouette": {
+					"at": [
+						2128,
+						1344
+					],
+					"label": "Mono Meadow Trail, down to Illilouette Creek"
+				}
+			},
+			"exits": [
+				"glacier_point",
+				"illilouette"
+			],
+			"hub": "glacier_point",
+			"id": "bridalveil_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.623,
+				37.663
+			],
+			"name": "Bridalveil Creek"
+		},
+		{
+			"exit_points": {
 				"four_mile_trailhead": {
 					"at": [
 						2048,
@@ -371,9 +401,9 @@
 				"tuolumne_meadows": {
 					"at": [
 						976,
-						192
+						16
 					],
-					"label": "John Muir Trail, north down to Tuolumne Meadows"
+					"label": "John Muir Trail, down to Tuolumne Meadows"
 				}
 			},
 			"exits": [
@@ -788,12 +818,12 @@
 					],
 					"label": "Bridalveil Fall"
 				},
-				"glacier_point": {
+				"union_point": {
 					"at": [
 						1040,
 						320
 					],
-					"label": "Four Mile Trail, up to Glacier Point"
+					"label": "Four Mile Trail, up the switchbacks toward Glacier Point"
 				},
 				"yosemite_village": {
 					"at": [
@@ -805,7 +835,7 @@
 			},
 			"exits": [
 				"bridalveil_fall",
-				"glacier_point",
+				"union_point",
 				"yosemite_village"
 			],
 			"hub": "yosemite_valley",
@@ -841,19 +871,19 @@
 		},
 		{
 			"exit_points": {
+				"bridalveil_creek": {
+					"at": [
+						1200,
+						2416
+					],
+					"label": "Glacier Point Road, south to Bridalveil Creek"
+				},
 				"curry_village": {
 					"at": [
 						2352,
 						864
 					],
 					"label": "Ledge Trail, down to Curry Village"
-				},
-				"four_mile_trailhead": {
-					"at": [
-						112,
-						640
-					],
-					"label": "Four Mile Trail, down to the Valley"
 				},
 				"geology_hut": {
 					"at": [
@@ -869,28 +899,36 @@
 					],
 					"label": "Glacier Point Gifts & Snacks"
 				},
-				"happy_isles": {
+				"illilouette": {
 					"at": [
-						2672,
-						1376
+						2832,
+						2416
 					],
-					"label": "Panorama Trail, down to Happy Isles"
+					"label": "Panorama Trail, down past Illilouette Fall"
 				},
 				"taft_point": {
 					"at": [
-						1280,
-						2128
+						16,
+						1744
 					],
-					"label": "Pohono Trail, west to Taft Point and The Fissures"
+					"label": "Pohono Trail, west to Taft Point"
+				},
+				"union_point": {
+					"at": [
+						16,
+						624
+					],
+					"label": "Four Mile Trail, down to the Valley"
 				}
 			},
 			"exits": [
+				"bridalveil_creek",
 				"curry_village",
-				"four_mile_trailhead",
 				"geology_hut",
 				"glacier_snack_stand",
-				"happy_isles",
-				"taft_point"
+				"illilouette",
+				"taft_point",
+				"union_point"
 			],
 			"hub": "glacier_point",
 			"id": "glacier_point",
@@ -922,6 +960,28 @@
 				37.7306
 			],
 			"name": "Glacier Point Gifts & Snacks"
+		},
+		{
+			"exit_points": {
+				"tuolumne_meadows": {
+					"at": [
+						2000,
+						2048
+					],
+					"label": "Glen Aulin Trail, to Tuolumne Meadows"
+				}
+			},
+			"exits": [
+				"tuolumne_meadows"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "glen_aulin",
+			"indoors": false,
+			"lonlat": [
+				-119.422,
+				37.91
+			],
+			"name": "Glen Aulin"
 		},
 		{
 			"exit_points": {
@@ -1021,12 +1081,12 @@
 		},
 		{
 			"exit_points": {
-				"glacier_point": {
+				"illilouette": {
 					"at": [
 						1808,
 						448
 					],
-					"label": "Mist Trail and Panorama Trail, up to Glacier Point"
+					"label": "Mist Trail, up past Vernal and Nevada Falls"
 				},
 				"little_yosemite_valley": {
 					"at": [
@@ -1051,7 +1111,7 @@
 				}
 			},
 			"exits": [
-				"glacier_point",
+				"illilouette",
 				"little_yosemite_valley",
 				"tenaya_creek",
 				"upper_pines"
@@ -1069,8 +1129,8 @@
 			"exit_points": {
 				"crane_flat": {
 					"at": [
-						400,
-						912
+						32,
+						864
 					],
 					"label": "Hetch Hetchy Road and Evergreen Road"
 				}
@@ -1163,6 +1223,52 @@
 		},
 		{
 			"exit_points": {
+				"bridalveil_creek": {
+					"at": [
+						1296,
+						992
+					],
+					"label": "Mono Meadow Trail, up to Glacier Point Road"
+				},
+				"glacier_point": {
+					"at": [
+						336,
+						0
+					],
+					"label": "Panorama Trail, up to Glacier Point"
+				},
+				"happy_isles": {
+					"at": [
+						2800,
+						1312
+					],
+					"label": "Mist Trail, down past Nevada and Vernal Falls to Happy Isles"
+				},
+				"little_yosemite_valley": {
+					"at": [
+						2800,
+						1152
+					],
+					"label": "John Muir Trail, to Little Yosemite Valley"
+				}
+			},
+			"exits": [
+				"bridalveil_creek",
+				"glacier_point",
+				"happy_isles",
+				"little_yosemite_valley"
+			],
+			"hub": "glacier_point",
+			"id": "illilouette",
+			"indoors": false,
+			"lonlat": [
+				-119.56,
+				37.718
+			],
+			"name": "Illilouette Gorge"
+		},
+		{
+			"exit_points": {
 				"ahwahnee_trail": {
 					"at": [
 						320,
@@ -1245,6 +1351,20 @@
 					],
 					"label": "Mist Trail, down past Nevada and Vernal Falls to Happy Isles"
 				},
+				"illilouette": {
+					"at": [
+						176,
+						800
+					],
+					"label": "Panorama Trail, past the top of Nevada Fall to Illilouette Gorge"
+				},
+				"merced_lake": {
+					"at": [
+						1968,
+						864
+					],
+					"label": "Merced River Trail, up past Bunnell Cascade to Merced Lake"
+				},
 				"tenaya_lake": {
 					"at": [
 						1856,
@@ -1256,6 +1376,8 @@
 			"exits": [
 				"half_dome",
 				"happy_isles",
+				"illilouette",
+				"merced_lake",
 				"tenaya_lake"
 			],
 			"hub": "yosemite_valley",
@@ -1288,6 +1410,28 @@
 				37.8736
 			],
 			"name": "McCauley Cabin"
+		},
+		{
+			"exit_points": {
+				"little_yosemite_valley": {
+					"at": [
+						80,
+						704
+					],
+					"label": "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley"
+				}
+			},
+			"exits": [
+				"little_yosemite_valley"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "merced_lake",
+			"indoors": false,
+			"lonlat": [
+				-119.411,
+				37.7378
+			],
+			"name": "Merced Lake"
 		},
 		{
 			"exit_points": {
@@ -1345,8 +1489,8 @@
 			"exit_points": {
 				"glacier_point": {
 					"at": [
-						2928,
-						1056
+						3056,
+						1040
 					],
 					"label": "Pohono Trail, east to Sentinel Dome and Glacier Point"
 				},
@@ -1549,10 +1693,17 @@
 			"exit_points": {
 				"cathedral_lakes": {
 					"at": [
-						1072,
-						1616
+						1136,
+						2736
 					],
-					"label": "Cathedral Lakes Trail, up to Lower and Upper Cathedral Lake"
+					"label": "John Muir Trail, to Cathedral Lakes"
+				},
+				"glen_aulin": {
+					"at": [
+						2000,
+						16
+					],
+					"label": "Glen Aulin Trail, to Glen Aulin"
 				},
 				"mccauley_cabin": {
 					"at": [
@@ -1599,6 +1750,7 @@
 			},
 			"exits": [
 				"cathedral_lakes",
+				"glen_aulin",
 				"mccauley_cabin",
 				"parsons_lodge",
 				"tenaya_lake",
@@ -1658,6 +1810,36 @@
 				37.8736
 			],
 			"name": "Tuolumne Meadows Visitor Center"
+		},
+		{
+			"exit_points": {
+				"four_mile_trailhead": {
+					"at": [
+						272,
+						192
+					],
+					"label": "Four Mile Trail, down the switchbacks to Sentinel Beach"
+				},
+				"glacier_point": {
+					"at": [
+						3184,
+						1200
+					],
+					"label": "Glacier Point"
+				}
+			},
+			"exits": [
+				"four_mile_trailhead",
+				"glacier_point"
+			],
+			"hub": "glacier_point",
+			"id": "union_point",
+			"indoors": false,
+			"lonlat": [
+				-119.588,
+				37.73
+			],
+			"name": "Four Mile Trail"
 		},
 		{
 			"exit_points": {
