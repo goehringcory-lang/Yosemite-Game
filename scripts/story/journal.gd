@@ -940,6 +940,7 @@ func _logbook_page() -> void:
 	_achievements()
 	_places_found()
 	_vistas_seen()
+	_high_sierra_camps()
 	_landmarks_log()
 	_happenings_seen()
 	_finds()
@@ -989,6 +990,22 @@ func _places_found() -> void:
 			DONE if area[0] == area[1] else DIM)
 	if not any:
 		_line("Walk somewhere new and it goes in here. From a high lookout the whole Valley shows on your area map.", DIM)
+
+
+## The five High Sierra Camps (HighSierraStory), in loop order from
+## Tuolumne: slept at, walked into, or still ahead, with their height.
+func _high_sierra_camps() -> void:
+	_heading("High Sierra Camps: slept at %d of %d" % [HighSierraStory.stayed_count(), HighSierraStory.FALLBACK.size()])
+	if HighSierraStory.visited_count() == 0:
+		_line("Five canvas camps a day's walk apart, out of Tuolumne Meadows. The mule strings that keep them leave the Tuolumne stables in the morning.", DIM)
+		return
+	for entry: Dictionary in HighSierraStory.camps():
+		var feet := "{0},{1}".format([int(entry.elevation_ft) / 1000, "%03d" % (int(entry.elevation_ft) % 1000)])
+		var how := "slept here" if HighSierraStory.has_stayed(entry.id) else ("walked in" if HighSierraStory.has_visited(entry.id) else "not yet")
+		_check_line(HighSierraStory.has_stayed(entry.id), "%s · %s ft · %s · %s" % [entry.name, feet, entry.note, how],
+			DONE if HighSierraStory.has_stayed(entry.id) else DIM)
+	if HighSierraStory.walked_unbroken():
+		_line("All five in one go: a gold star on Mary's map.", HEADING)
 
 
 ## The vistas you've taken in (Vistas), with the peak-finder's stamp.

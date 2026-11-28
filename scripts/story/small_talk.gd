@@ -181,6 +181,12 @@ const LINES := {
 			"curry_summer_firefall": [
 				"The string lights look lovely over at the homestead. Every camp deserves a warm glow after the Firefall fades.",
 			],
+			"curry_marys_lake": [
+				"I wrote to Mary about your night at May Lake. She wrote back one line: \"Tell them to go up Hoffmann in the morning.\"",
+			],
+			"curry_six_days": [
+				"Mary's map is on your wall now, and the nail by my door is bare. I don't miss it. I know where it went.",
+			],
 		},
 		"loved": "Oh, my! That's just the thing. You're a dear.",
 	},
@@ -221,6 +227,9 @@ const LINES := {
 			"rescue": "I read Jo's report on %s. Clear notes and a happy ending. I couldn't ask for more.",
 			"sighting": "You saw %s? Log it with the date and the place. That's how we learn what's out there.",
 		},
+		"after": {
+			"hodges_patrol_log": "The Merced Lake log's back on its shelf. Somebody signed it last week: \"Read the entry above. Walked in to see if it was true. It was.\"",
+		},
 		"loved": "Well! That's kind of you. Thank you.",
 	},
 	"ansel_adams": {
@@ -244,6 +253,9 @@ const LINES := {
 		"after": {
 			"ansel_winter_horsetail": [
 				"Horsetail Fall in late winter is a gift you can't schedule. Keep that copper kettle simmering when the snow flies.",
+			],
+			"ansel_sunrise": [
+				"I keep thinking about your dawn at Sunrise. Next summer I'm hauling the big camera up there, mule and all.",
 			],
 		},
 		"loved": "Oh, splendid! You know my weaknesses. Thank you.",
@@ -370,6 +382,9 @@ const LINES := {
 		"news": {
 			"climb": "%s! And what did you see from the top? That's the part that matters.",
 			"sighting": "You saw %s! Wonderful. Every creature up here is a word in the mountains' book.",
+		},
+		"after": {
+			"curry_six_days": "You walked round the high camps with the mules carrying your supper? I'd have taken bread and tea in a sack. But you went, and you looked. That's the main thing.",
 		},
 		"loved": "Ah, mountaineer's fare! You've been listening. Thank you.",
 	},
@@ -509,6 +524,10 @@ const LINES := {
 			"climb": "Word at the grill is you sent %s. I'd put it on a postcard, if I were you.",
 			"rescue": "Heard about %s. The hikers have been talking about it all day.",
 		},
+		"after": {
+			"kochakji_camp_mail": "Hank's been checking under the parcel scale every morning since. Twice.",
+			"curry_six_days": "A letter came down on Hank's string for you, from the kid at Glen Aulin: \"Thank you for walking my mother's letter in. I'm staying the whole summer.\" I'd call that delivered.",
+		},
 		"loved": "Oh, now that's a care package. Usually it's me handing them out!",
 	},
 	"thomas_hill": {
@@ -542,6 +561,9 @@ const LINES := {
 		"news": {
 			"climb": "You climbed %s? Mind the exfoliation slabs — granite likes to peel where you least expect it.",
 			"fish": "Caught %s? Fine trout water, thanks to a glacial lake basin holding the melt.",
+		},
+		"after": {
+			"matthes_highest_camp": "Ice in August at Vogelsang. I've written it in the margin of my cirque notes: confirmed by a walker.",
 		},
 		"loved": "Splendid! Proper survey provisions. Thank you kindly.",
 	},

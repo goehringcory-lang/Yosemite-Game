@@ -26,6 +26,12 @@ const WORLD_ABILITIES := {
 	"saw_hetchy_dusk": "standing at Kolana Overlook above Hetch Hetchy at dusk (HetchyVigil)",
 	"saw_dry_mirror_lake": "visiting Mirror Lake dried to a meadow in fall (World)",
 	"saw_horsetail": "watching Horsetail Fall glow in late winter (HorsetailFall)",
+	"hsc_mail_delivered": "carrying Kochakji's mail sack into Glen Aulin camp (HighSierraStory)",
+	"hsc_stay_may_lake": "a night at May Lake High Sierra Camp (HighSierraCamps)",
+	"hsc_dawn_sunrise": "dawn at Sunrise High Sierra Camp (HighSierraStory)",
+	"hsc_merced_log_signed": "a night at Merced Lake camp with the patrol log (HighSierraStory)",
+	"hsc_stay_vogelsang": "a night at Vogelsang High Sierra Camp (HighSierraCamps)",
+	"hsc_loop": "a night at all five High Sierra Camps (HighSierraStory)",
 }
 
 var failures := 0
