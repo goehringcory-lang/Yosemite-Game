@@ -27,7 +27,8 @@ const ALL_YEAR := SPRING | SUMMER | FALL | WINTER
 const VALLEY := "yosemite_valley"
 const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahwahnee_trail", "lamon_homestead",
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
-	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek"]
+	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek",
+	"tenaya_canyon", "snow_creek"]
 ## Areas that count as Wawona: the Mariposa Grove, down the road.
 const WAWONA_AREAS := ["mariposa_grove"]
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.

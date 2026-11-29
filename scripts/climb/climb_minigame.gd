@@ -100,8 +100,6 @@ var _wall_edge := PackedInt32Array()
 var _wall_gap := Rect2i()
 var _wall_pitch := -1
 var _fx := ClimbFx.new()
-## The grip close-up beside the hand that just took a hold.
-var _grip_view := ClimbGripView.new()
 ## The row the view is centered on; eases toward the climber.
 var _view_row := 0.0
 ## The climber's drawn position in (column, row), easing between holds.
@@ -315,7 +313,6 @@ func _process(delta: float) -> void:
 		_result_age += delta
 	_weather(delta)
 	_fx.update(anim_delta)
-	_grip_view.update(anim_delta)
 	# Low stamina: the climber sweats.
 	if _phase == Phase.CLIMB and state.stamina <= 25 and state.status == ClimbState.Status.CLIMBING and fmod(_time, 0.9) < delta:
 		_fx.sweat(_torso() + Vector2(4, -16))
@@ -553,14 +550,8 @@ func _after_action(before: Vector3i) -> void:
 		_belay_frame_t = 0.3
 		if _fell:
 			_pose_mode = "fall"
-			_grip_view.clear()
 		else:
 			_pose_mode = "wall"
-			if before.y < state.row and state.row < state.top_row:
-				_grip_view.took(state.hold_at(state.row, state.col), _pose_step() % 2 == 0,
-					ClimbRock.colors(profile.get("rock", "apron"), _pal).base, state.chalk_moves > 0)
-			else:
-				_grip_view.clear()
 			Sound.play("climb_move", -2.0, 0.08)
 			if state.style() == "slab" or state.style() == "dike":
 				_fx.dust(_torso() + Vector2(0, 22), _dust_color(), 3)
@@ -585,7 +576,6 @@ func _new_pitch() -> void:
 	_pitch_age = 0.0
 	_look = 0.0
 	_scout_t = -1.0
-	_grip_view.reset()
 	_pose_mode = "wall"
 
 
@@ -1289,8 +1279,6 @@ func _draw_screen() -> void:
 	_draw_reachable()
 	ClimbHud.reach(_canvas, reaching, _reach_target(), _time, last_grab, _grab_at, _grab_age)
 	_fx.draw(_canvas)
-	if _phase == Phase.CLIMB and not _roof and _grip_view.showing():
-		_grip_view.draw(_canvas, _hand_on_hold(), Rect2(L.GRID_X - 30.0, 30.0, float(L.WALL_W) + 20.0, TRAY_TOP - 30.0))
 	_canvas.draw_set_transform(Vector2.ZERO)
 	_draw_atmosphere()
 	if _summit_age >= 0.0:
@@ -1771,14 +1759,6 @@ func _draw_climber() -> void:
 	if _pal.night and _light == null:
 		for i in 6:
 			_canvas.draw_circle(torso + Vector2(0, -14), 52.0 - i * 8.0, Color(1, 0.831, 0.541, 0.045))
-
-
-## Screen position of the hand that took the last hold (the high one).
-func _hand_on_hold() -> Vector2:
-	var pose := _pose()
-	var key := "hr" if _pose_step() % 2 == 0 else "hl"
-	var hand: Vector2 = pose.get(key, Vector2.ZERO)
-	return _torso() + hand + Vector2(float(pose.get("lean", 0)) * 1.4, -4.0)
 
 
 ## The step the pose is drawn for: even with the right hand high, odd with
