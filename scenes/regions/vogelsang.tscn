@@ -6734,6 +6734,14 @@ target_spawn = "fletcher_creek_trail"
 minutes = 210
 closure = "tioga_road"
 
+[node name="IrelandCreekTrail" parent="Entities" unique_id=1871018704 instance=ExtResource("91_mltrl")]
+position = Vector2(2256, 1376)
+label = "Evelyn Lake Trail, over to Ireland Creek and down to Lyell Canyon"
+target_region = "lyell_canyon"
+target_spawn = "ireland_creek_trail"
+minutes = 200
+closure = "tioga_road"
+
 [node name="Forage_vogelsang" type="Node2D" parent="Entities" unique_id=1533772109 node_paths=PackedStringArray("ground", "flora", "oak_canopy")]
 y_sort_enabled = true
 script = ExtResource("48_55i5r")
@@ -6784,6 +6792,9 @@ position = Vector2(1840, 3728)
 
 [node name="merced_lake_trail" type="Marker2D" parent="Markers" unique_id=989630463]
 position = Vector2(144, 2880)
+
+[node name="evelyn_lake_trail" type="Marker2D" parent="Markers" unique_id=1871018705]
+position = Vector2(2224, 1440)
 
 [node name="Places" type="Node2D" parent="." unique_id=588803693]
 
