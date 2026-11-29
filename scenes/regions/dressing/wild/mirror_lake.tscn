@@ -106,11 +106,6 @@ position = Vector2(690, 620)
 texture = ExtResource("4_3hxfa")
 flip_h = true
 
-[node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=687465954]
-use_parent_material = true
-position = Vector2(2197, 621)
-texture = ExtResource("3_omghx")
-
 [node name="WildPebbles4" type="Sprite2D" parent="GroundDetail" unique_id=563907790]
 use_parent_material = true
 position = Vector2(106, 662)
@@ -172,17 +167,6 @@ texture = ExtResource("2_bhdrp")
 use_parent_material = true
 position = Vector2(362, 1004)
 texture = ExtResource("3_omghx")
-
-[node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=799606263]
-use_parent_material = true
-position = Vector2(1937, 1014)
-texture = ExtResource("1_uqgiu")
-
-[node name="WildTwigs11" type="Sprite2D" parent="GroundDetail" unique_id=402942416]
-use_parent_material = true
-position = Vector2(2217, 1006)
-texture = ExtResource("3_omghx")
-flip_h = true
 
 [node name="WildTwigs12" type="Sprite2D" parent="GroundDetail" unique_id=886255457]
 use_parent_material = true

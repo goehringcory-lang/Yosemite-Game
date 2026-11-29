@@ -42,6 +42,7 @@ const ELEVATION := {
 	"white_wolf": 7900,
 	"yosemite_creek": 7500,
 	"ten_lakes": 9400,
+	"snow_creek": 6700,
 }
 ## Areas not listed: their hub's height, or the Valley floor.
 const HUB_ELEVATION := {

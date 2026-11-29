@@ -590,6 +590,18 @@
 			"region": "mono_pass"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek",
+			"name": "Snow Creek",
+			"region": "snow_creek"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek Footbridge",
+			"name": "Snow Creek Footbridge",
+			"region": "snow_creek"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "sunrise_camp/Sunrise High Sierra Camp",
 			"name": "Sunrise High Sierra Camp",
@@ -666,6 +678,18 @@
 			"key": "ten_lakes/Half Moon Meadow",
 			"name": "Half Moon Meadow",
 			"region": "ten_lakes"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tenaya_canyon/Tenaya Canyon",
+			"name": "Tenaya Canyon",
+			"region": "tenaya_canyon"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tenaya_canyon/Mirror Meadow",
+			"name": "Mirror Meadow",
+			"region": "tenaya_canyon"
 		},
 		{
 			"hub": "yosemite_valley",
