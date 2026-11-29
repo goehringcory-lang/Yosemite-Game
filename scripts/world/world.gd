@@ -820,6 +820,7 @@ func _enter_region(id: String, spawn_name := "", staged_seams := false) -> void:
 	if region:
 		remove_child(region)
 	region = _get_region(id)
+	region.remove_meta("persist_nodes")
 	RegionTextures.restore(region)
 	add_child(region)
 	move_child(region, 0)
@@ -993,6 +994,8 @@ func _region_ready(id: String) -> bool:
 ## Is the disk still being read for region [param id]: its scene, or the
 ## normal maps and story scenes that go with it, waiting or loading now?
 func _loading(id: String) -> bool:
+	if _preloading == "" and _preload_queue.is_empty():
+		return false
 	var path := region_scene_path(id)
 	if _preloading == path or path in _preload_queue:
 		return true
@@ -1003,16 +1006,22 @@ func _loading(id: String) -> bool:
 
 
 ## What else is read for the region scene at [param path] once it's loaded:
-## the story scenes laid over it (StoryContent) and the normal maps of the
-## sprites in both (LitSprites). Worked out once, after the scene is read.
+## the story scenes laid over it (StoryContent), its wild dressing scene, and
+## the normal maps of the sprites in all of them (LitSprites). Worked out once,
+## after the scene is read. Returned array is cached and must not be mutated.
 func _extra_loads(path: String) -> Array[String]:
-	var known: Array[String] = []
 	if _extra.has(path):
-		known.assign(_extra[path])
-		return known
+		return _extra[path]
+	var known: Array[String] = []
 	if not (_preloaded.has(path) or ResourceLoader.has_cached(path)):
 		return known
-	for scene in [path] + StoryContent.overlay_paths(path.get_file().get_basename()):
+	var id := path.get_file().get_basename()
+	var scenes: Array[String] = [path]
+	scenes.append_array(StoryContent.overlay_paths(id))
+	var wild_path := Region.WILD_DRESSING_DIR + id + ".tscn"
+	if ResourceLoader.exists(wild_path):
+		scenes.append(wild_path)
+	for scene in scenes:
 		if scene != path:
 			known.append(scene)
 		for normal in LitSprites.normals_for_scene(scene):
@@ -1511,8 +1520,17 @@ func get_offstage_persist_nodes() -> Array[Node]:
 			offstage.append(made)
 	for cached: Region in offstage:
 		if cached != region and not cached.is_inside_tree():
-			for node in cached.find_children("*", "", true, false):
-				if node.is_in_group("persist"):
+			var found: Array
+			if cached.has_meta("persist_nodes"):
+				found = cached.get_meta("persist_nodes")
+			else:
+				found = []
+				for node in cached.find_children("*", "", true, false):
+					if node.is_in_group("persist"):
+						found.append(node)
+				cached.set_meta("persist_nodes", found)
+			for node: Node in found:
+				if is_instance_valid(node) and node.is_in_group("persist"):
 					nodes.append(node)
 	return nodes
 
