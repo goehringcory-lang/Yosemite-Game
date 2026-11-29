@@ -2512,6 +2512,9 @@ size = Vector2(64, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xf0h3"]
 size = Vector2(32, 80)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lyell_edge"]
+size = Vector2(32, 128)
+
 [node name="TuolumneMeadows" type="Node2D" unique_id=1709292344]
 y_sort_enabled = true
 script = ExtResource("1_nbtef")
@@ -14100,6 +14103,9 @@ position = Vector2(1136, 2704)
 [node name="rafferty_creek_trail" type="Marker2D" parent="Markers" unique_id=1940101924]
 position = Vector2(4400, 2672)
 
+[node name="lyell_canyon_trail" type="Marker2D" parent="Markers" unique_id=1871018701]
+position = Vector2(4400, 2256)
+
 [node name="meadow" type="Marker2D" parent="Markers" unique_id=1658879369]
 position = Vector2(1936, 1168)
 
@@ -14241,6 +14247,16 @@ target_spawn = "north"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/RaffertyCreekTrail" unique_id=1940101926]
 shape = SubResource("RectangleShape2D_trail_edge")
+
+[node name="LyellCanyonTrail" type="Area2D" parent="Exits" unique_id=1871018702]
+position = Vector2(4464, 2256)
+script = ExtResource("64_5fc0e")
+label = "John Muir Trail, up Lyell Canyon"
+target_region = "lyell_canyon"
+target_spawn = "west"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/LyellCanyonTrail" unique_id=1871018703]
+shape = SubResource("RectangleShape2D_lyell_edge")
 
 [node name="TiogaRoadEast" type="Area2D" parent="Exits" unique_id=2047907697]
 position = Vector2(4464, 1472)

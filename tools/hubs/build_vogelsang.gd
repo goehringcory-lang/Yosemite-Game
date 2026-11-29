@@ -315,6 +315,11 @@ func _place_trails_vg() -> void:
 		_trail_door("MercedLakeTrail", foot(2.5, MERCED_Y - 1),
 			"Fletcher Creek Trail, down past Emeric Lake to Merced Lake",
 			"merced_lake", "fletcher_creek_trail", 210, "tioga_road")
+	# East past the hikers' camp to Evelyn Lake, over to Ireland Creek and
+	# down it to the John Muir Trail in Lyell Canyon (build_lyell.gd).
+	if ResourceLoader.exists("res://scenes/regions/lyell_canyon.tscn"):
+		_trail_door("IrelandCreekTrail", foot(70, 42), "Evelyn Lake Trail, over to Ireland Creek and down to Lyell Canyon",
+			"lyell_canyon", "ireland_creek_trail", 200, "tioga_road")
 
 
 func _place_markers_vg() -> void:
@@ -332,6 +337,7 @@ func _place_markers_vg() -> void:
 	marker("vogelsang_lake", 50, 96)
 	marker("vogelsang_pass", 57, 116)
 	marker("merced_lake_trail", 4, MERCED_Y - 2.5)
+	marker("evelyn_lake_trail", 69, 44.5)
 	place("Vogelsang High Sierra Camp", 44, 56, 12)
 	place("Fletcher Lake", LAKE.x, LAKE.y, 10)
 	place("Fletcher Peak", 80, 66, 10)

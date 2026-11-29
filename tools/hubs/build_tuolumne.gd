@@ -151,6 +151,9 @@ func _layout() -> void:
 	# it (a seam: the John Muir Trail walks straight on, no trip).
 	_path([Vector2(35, 82), Vector2(35.5, 84), Vector2(35, 86)], 1, Terrain.TRAIL, 0.3)
 	_path([Vector2(133, 60), Vector2(134, 70), Vector2(137, 85)], 1, Terrain.TRAIL, 0.4)
+	# ...and the John Muir Trail on east-south-east up Lyell Canyon, off the
+	# map's east edge (a seam: Lyell Canyon lies beside it there).
+	_path([Vector2(133.5, 64), Vector2(136, 68), Vector2(141, 70)], 1, Terrain.TRAIL, 0.3)
 	_mark_open()
 	clear_trees(34, 44, 56, 54) # the visitor center
 	clear_trees(80, 44, 100, 53) # the store
@@ -159,6 +162,7 @@ func _layout() -> void:
 	clear_trees(33, 82, 38, 86) # the John Muir Trail on to Cathedral Lakes
 	clear_trees(104, 17, 122, 22) # the Lembert lot
 	clear_trees(118, 48, 140, 63) # the lodge
+	clear_trees(133, 63, 140, 72) # the John Muir Trail on up Lyell Canyon
 	clear_trees(12, 76, 38, 85) # the foot of Cathedral Peak
 	clear_trees(0, 62, 18, 70) # the foot of Fairview Dome
 
@@ -302,6 +306,9 @@ func _place_roads() -> void:
 	# Rafferty Creek's trail leaves the Lyell Canyon trail beyond the Lodge
 	# and climbs south to Tuolumne Pass and Vogelsang (a seam too).
 	region_exit("RaffertyCreekTrail", tile_pos(137, 85), Vector2(64, 16), "Rafferty Creek Trail, to Vogelsang", "vogelsang", "north")
+	# The John Muir Trail goes on east up Lyell Canyon (build_lyell.gd), a
+	# seam on the east edge.
+	region_exit("LyellCanyonTrail", tile_pos(139, 70), Vector2(16, 64), "John Muir Trail, up Lyell Canyon", "lyell_canyon", "west")
 	_road_out("TiogaRoadEast", tile_pos(139, 45.5), Vector2(16, 40), "Tioga Road",
 		"Tioga Road climbs east over Tioga Pass toward Lee Vining and Mono Lake.")
 
@@ -313,6 +320,7 @@ func _place_markers() -> void:
 	marker("glen_aulin_trail", 62, 2)
 	marker("cathedral_lakes_trail", 35, 84)
 	marker("rafferty_creek_trail", 137, 83)
+	marker("lyell_canyon_trail", 137, 70)
 	marker("soda_springs", 66, 19.5)
 	marker("lembert_dome", 108, 22)
 	marker("tuolumne_lodge", 128, 57)
