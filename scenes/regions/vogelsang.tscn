@@ -59,6 +59,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/hsc_tent_0_glow.png" id="57_fdwe5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/hsc_tent_1_glow.png" id="58_7buee"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/hsc_tent_2_glow.png" id="59_nj0ac"]
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="91_mltrl"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a5gs1"]
 size = Vector2(288, 47.52)
@@ -6724,6 +6725,14 @@ collision_mask = 0
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA453" unique_id=1113401713]
 texture = ExtResource("47_hjrk6")
 offset = Vector2(0, -8)
+
+[node name="MercedLakeTrail" parent="Entities" unique_id=1916070403 instance=ExtResource("91_mltrl")]
+position = Vector2(96, 2944)
+label = "Fletcher Creek Trail, down past Emeric Lake to Merced Lake"
+target_region = "merced_lake"
+target_spawn = "fletcher_creek_trail"
+minutes = 210
+closure = "tioga_road"
 
 [node name="Forage_vogelsang" type="Node2D" parent="Entities" unique_id=1533772109 node_paths=PackedStringArray("ground", "flora", "oak_canopy")]
 y_sort_enabled = true

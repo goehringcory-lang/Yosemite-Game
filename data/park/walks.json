@@ -712,6 +712,132 @@
 				496
 			]
 		},
+		"merced_lake": {
+			"camp@hsc_merced_lake_housekeeper|corral@hsc_merced_lake_housekeeper": [
+				2200,
+				1064,
+				2860,
+				924,
+				2856,
+				920
+			],
+			"camp@hsc_merced_lake_housekeeper|dining_tent@hsc_merced_lake_housekeeper": [
+				2200,
+				1064,
+				2060,
+				1004,
+				2056,
+				1004
+			],
+			"camp@hsc_merced_lake_manager|dining_tent@hsc_merced_lake_manager": [
+				2280,
+				1076,
+				2140,
+				1004,
+				2136,
+				1004
+			],
+			"corral@hsc_merced_lake_cook|kitchen@hsc_merced_lake_cook": [
+				2808,
+				920,
+				2516,
+				996,
+				2284,
+				1004,
+				2280,
+				1000
+			],
+			"corral@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
+				2856,
+				920,
+				2204,
+				1068,
+				2200,
+				1064
+			],
+			"corral@hsc_merced_lake_manager|camp@hsc_merced_lake_manager": [
+				2784,
+				904,
+				2284,
+				1076,
+				2280,
+				1076
+			],
+			"corral@tuolumne_packer_lead|exit:FletcherCreekTrail": [
+				2832,
+				880,
+				2900,
+				884,
+				3516,
+				252,
+				3716,
+				68,
+				3732,
+				68
+			],
+			"corral@tuolumne_packer|exit:FletcherCreekTrail": [
+				2832,
+				880,
+				2900,
+				884,
+				3516,
+				252,
+				3716,
+				68,
+				3732,
+				68
+			],
+			"dining_tent@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
+				2056,
+				1004,
+				2204,
+				1068,
+				2200,
+				1064
+			],
+			"dining_tent@hsc_merced_lake_manager|corral@hsc_merced_lake_manager": [
+				2136,
+				1004,
+				2788,
+				908,
+				2784,
+				904
+			],
+			"fletcher_creek_trail|corral@tuolumne_packer": [
+				3728,
+				112,
+				3028,
+				740,
+				2892,
+				884,
+				2836,
+				884,
+				2832,
+				880
+			],
+			"fletcher_creek_trail|corral@tuolumne_packer_lead": [
+				3728,
+				112,
+				3028,
+				740,
+				2892,
+				884,
+				2836,
+				884,
+				2832,
+				880
+			],
+			"kitchen@hsc_merced_lake_cook|corral@hsc_merced_lake_cook": [
+				2280,
+				1000,
+				2516,
+				948,
+				2812,
+				924,
+				2808,
+				920
+			]
+		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker|exit:ToTenayaCreek": [
 				1176,
@@ -1507,6 +1633,26 @@
 				920,
 				1688
 			],
+			"merced_lake_trail|exit:ToTuolumne": [
+				144,
+				2880,
+				516,
+				2204,
+				1140,
+				1324,
+				1140,
+				1212,
+				1388,
+				948,
+				1388,
+				916,
+				1612,
+				652,
+				1804,
+				236,
+				1876,
+				20
+			],
 			"north|corral@tuolumne_packer": [
 				1872,
 				96,
@@ -1546,6 +1692,28 @@
 				1652,
 				944,
 				1648
+			],
+			"north|exit:MercedLakeTrail": [
+				1872,
+				96,
+				1796,
+				252,
+				1172,
+				1012,
+				1060,
+				1276,
+				884,
+				1500,
+				884,
+				1524,
+				692,
+				1948,
+				236,
+				2628,
+				220,
+				2676,
+				100,
+				2932
 			]
 		},
 		"wawona": {
@@ -1846,6 +2014,48 @@
 				610
 			]
 		},
+		"merced_lake": {
+			"camp@hsc_merced_lake_housekeeper": [
+				2200,
+				1064
+			],
+			"camp@hsc_merced_lake_manager": [
+				2280,
+				1076
+			],
+			"corral@hsc_merced_lake_cook": [
+				2808,
+				920
+			],
+			"corral@hsc_merced_lake_housekeeper": [
+				2856,
+				920
+			],
+			"corral@hsc_merced_lake_manager": [
+				2784,
+				904
+			],
+			"corral@tuolumne_packer": [
+				2832,
+				880
+			],
+			"corral@tuolumne_packer_lead": [
+				2832,
+				880
+			],
+			"dining_tent@hsc_merced_lake_housekeeper": [
+				2056,
+				1004
+			],
+			"dining_tent@hsc_merced_lake_manager": [
+				2136,
+				1004
+			],
+			"kitchen@hsc_merced_lake_cook": [
+				2280,
+				1000
+			]
+		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker": [
 				1176,
@@ -2125,6 +2335,11 @@
 				"MistTrailDown",
 				"jmt",
 				150
+			],
+			"merced_lake": [
+				"MercedLakeTrail",
+				"merced_river_trail",
+				240
 			]
 		},
 		"may_lake": {
@@ -2132,6 +2347,23 @@
 				"GlenAulinTrail",
 				"may_lake_trail",
 				270
+			]
+		},
+		"merced_lake": {
+			"little_yosemite_valley": [
+				"MercedRiverTrail",
+				"merced_lake_trail",
+				240
+			],
+			"sunrise_camp": [
+				"EchoCreekTrail",
+				"merced_lake_trail",
+				270
+			],
+			"vogelsang": [
+				"FletcherCreekTrail",
+				"merced_lake_trail",
+				210
 			]
 		},
 		"sunrise_camp": {
@@ -2144,6 +2376,11 @@
 				"JMTSouth",
 				"half_dome_trail",
 				210
+			],
+			"merced_lake": [
+				"MercedLakeTrail",
+				"echo_creek_trail",
+				270
 			],
 			"tenaya_lake": [
 				"SunriseLakesTrail",
@@ -2163,6 +2400,13 @@
 				"FourMileTrailDown",
 				"four_mile_trail",
 				45
+			]
+		},
+		"vogelsang": {
+			"merced_lake": [
+				"MercedLakeTrail",
+				"fletcher_creek_trail",
+				210
 			]
 		}
 	}

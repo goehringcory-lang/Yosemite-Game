@@ -28,6 +28,7 @@
 		{"id":"glen_aulin","kind":"campground","lonlat":[-119.42355,37.91274],"name":"Glen Aulin High Sierra Camp","pos":[1304.0,360.0],"region":"glen_aulin","spawn":"camp"},
 		{"id":"may_lake_trailhead","kind":"trailhead","lonlat":[-119.48644,37.84439],"name":"May Lake Trailhead","pos":[3128.0,1800.0],"region":"may_lake","spawn":"trailhead"},
 		{"id":"may_lake","kind":"campground","lonlat":[-119.49096,37.84922],"name":"May Lake High Sierra Camp","pos":[2264.0,632.0],"region":"may_lake","spawn":"camp"},
+		{"id":"merced_lake","kind":"campground","lonlat":[-119.40937,37.7375],"name":"Merced Lake High Sierra Camp","pos":[2296.0,1032.0],"region":"merced_lake","spawn":"camp"},
 		{"id":"vogelsang","kind":"campground","lonlat":[-119.34684,37.7956],"name":"Vogelsang High Sierra Camp","pos":[1496.0,1864.0],"region":"vogelsang","spawn":"camp"}
 	]
 }

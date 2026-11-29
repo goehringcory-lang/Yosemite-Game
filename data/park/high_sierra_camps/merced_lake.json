@@ -1,0 +1,21 @@
+{
+	"name": "Merced Lake High Sierra Camp",
+	"short": "Merced Lake",
+	"region": "merced_lake",
+	"elevation_ft": 7150,
+	"lonlat": [-119.4110, 37.7378],
+	"opened": 1916,
+	"guests": 59,
+	"miles": 34.2,
+	"trail": "Down Fletcher Creek from Vogelsang, or up the Merced River from Little Yosemite Valley.",
+	"order": 4,
+	"blurb": "The lowest, warmest and biggest of the camps: white tents in the shade of big Jeffrey pines at the head of Merced Lake, where the river pours in over a short cascade. First pitched in 1916; every pound of food still comes in on a mule.",
+	"mule_overnight": true,
+	"markers": {
+		"camp": "camp",
+		"dining_tent": "dining_tent",
+		"kitchen": "kitchen",
+		"corral": "corral",
+		"arrival": "merced_river_trail"
+	}
+}

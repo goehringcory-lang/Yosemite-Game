@@ -963,6 +963,13 @@
 		},
 		{
 			"exit_points": {
+				"may_lake": {
+					"at": [
+						432,
+						1952
+					],
+					"label": "Trail to May Lake, 8.6 miles"
+				},
 				"tuolumne_meadows": {
 					"at": [
 						2000,
@@ -972,6 +979,7 @@
 				}
 			},
 			"exits": [
+				"may_lake",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",
@@ -1358,6 +1366,13 @@
 					],
 					"label": "Panorama Trail, past the top of Nevada Fall to Illilouette Gorge"
 				},
+				"merced_lake": {
+					"at": [
+						1968,
+						864
+					],
+					"label": "Merced River Trail, up past Bunnell Cascade to Merced Lake"
+				},
 				"sunrise_camp": {
 					"at": [
 						1696,
@@ -1377,6 +1392,7 @@
 				"half_dome",
 				"happy_isles",
 				"illilouette",
+				"merced_lake",
 				"sunrise_camp",
 				"tenaya_lake"
 			],
@@ -1388,6 +1404,36 @@
 				37.7317
 			],
 			"name": "Little Yosemite Valley"
+		},
+		{
+			"exit_points": {
+				"glen_aulin": {
+					"at": [
+						2784,
+						64
+					],
+					"label": "Trail to Glen Aulin, 8.6 miles"
+				},
+				"tenaya_lake": {
+					"at": [
+						3360,
+						0
+					],
+					"label": "May Lake Road, to the Tioga Road"
+				}
+			},
+			"exits": [
+				"glen_aulin",
+				"tenaya_lake"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "may_lake",
+			"indoors": false,
+			"lonlat": [
+				-119.4936,
+				37.8472
+			],
+			"name": "May Lake"
 		},
 		{
 			"exit_points": {
@@ -1410,6 +1456,44 @@
 				37.8736
 			],
 			"name": "McCauley Cabin"
+		},
+		{
+			"exit_points": {
+				"little_yosemite_valley": {
+					"at": [
+						80,
+						704
+					],
+					"label": "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley"
+				},
+				"sunrise_camp": {
+					"at": [
+						176,
+						704
+					],
+					"label": "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp"
+				},
+				"vogelsang": {
+					"at": [
+						3728,
+						80
+					],
+					"label": "Fletcher Creek Trail, up past Emeric Lake to Vogelsang High Sierra Camp"
+				}
+			},
+			"exits": [
+				"little_yosemite_valley",
+				"sunrise_camp",
+				"vogelsang"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "merced_lake",
+			"indoors": false,
+			"lonlat": [
+				-119.411,
+				37.7378
+			],
+			"name": "Merced Lake"
 		},
 		{
 			"exit_points": {
@@ -1474,10 +1558,17 @@
 				},
 				"little_yosemite_valley": {
 					"at": [
-						1168,
-						2048
+						1187,
+						2010
 					],
 					"label": "John Muir Trail, down Sunrise Creek to Little Yosemite Valley"
+				},
+				"merced_lake": {
+					"at": [
+						3024,
+						1939
+					],
+					"label": "Merced Lake Trail, down Echo Creek to Merced Lake"
 				},
 				"tenaya_lake": {
 					"at": [
@@ -1490,6 +1581,7 @@
 			"exits": [
 				"cathedral_lakes",
 				"little_yosemite_valley",
+				"merced_lake",
 				"tenaya_lake"
 			],
 			"hub": "tuolumne_meadows",
@@ -1577,6 +1669,13 @@
 					],
 					"label": "Sunrise Trail, down to Little Yosemite Valley"
 				},
+				"may_lake": {
+					"at": [
+						192,
+						1472
+					],
+					"label": "May Lake Road, to May Lake"
+				},
 				"sunrise_camp": {
 					"at": [
 						1136,
@@ -1595,6 +1694,7 @@
 			"exits": [
 				"crane_flat",
 				"little_yosemite_valley",
+				"may_lake",
 				"sunrise_camp",
 				"tuolumne_meadows"
 			],
@@ -1963,6 +2063,13 @@
 		},
 		{
 			"exit_points": {
+				"merced_lake": {
+					"at": [
+						96,
+						2944
+					],
+					"label": "Fletcher Creek Trail, down past Emeric Lake to Merced Lake"
+				},
 				"tuolumne_meadows": {
 					"at": [
 						1872,
@@ -1972,6 +2079,7 @@
 				}
 			},
 			"exits": [
+				"merced_lake",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",

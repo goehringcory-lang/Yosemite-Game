@@ -500,6 +500,36 @@
 			"region": "may_lake"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "merced_lake/Merced Lake",
+			"name": "Merced Lake",
+			"region": "merced_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "merced_lake/Merced Lake High Sierra Camp",
+			"name": "Merced Lake High Sierra Camp",
+			"region": "merced_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "merced_lake/Merced Lake Backpackers Camp",
+			"name": "Merced Lake Backpackers Camp",
+			"region": "merced_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "merced_lake/Merced Lake Ranger Station",
+			"name": "Merced Lake Ranger Station",
+			"region": "merced_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "merced_lake/Lewis Creek",
+			"name": "Lewis Creek",
+			"region": "merced_lake"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "mirror_lake/Mirror Lake",
 			"name": "Mirror Lake",
