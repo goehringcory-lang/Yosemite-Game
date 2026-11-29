@@ -1,6 +1,6 @@
 extends Node
 ## Tests the expanded open world and exploration opportunities:
-## - Taft Point & The Fissures (Pohono Trail loop between Tunnel View and Glacier Point)
+## - Taft Point & The Fissures (on the Pohono Trail between Dewey Point and Glacier Point)
 ## - Cathedral Lakes (John Muir Trail loop between Tuolumne Meadows and Tenaya Lake)
 ## - Hetch Hetchy Valley & Wapama Falls (year-round northwest canyon off Crane Flat)
 ## - Panoramic binocular viewers, backcountry camps, fishing waters, hidden finds,
@@ -82,14 +82,19 @@ func _check_pohono_loop(world: Node) -> void:
 	GameClock.minutes = 8 * 60
 	Discoveries.start_new_game()
 
-	# Tunnel View -> Taft Point -> Glacier Point
+	# Tunnel View -> Dewey Point -> Taft Point -> Glacier Point
 	await world.go_to_region("tunnel_view", "arrival")
 	await _settle(world)
 	var up: RegionDoor = world.region.entities.get_node_or_null("PohonoTrailUp")
-	check(up != null and up.target_region == "taft_point", "Tunnel View has PohonoTrailUp to Taft Point")
+	check(up != null and up.target_region == "dewey_point", "Tunnel View has PohonoTrailUp to Dewey Point")
 	up.interact(world.player)
+	await _wait_region(world, "dewey_point")
+	check(world.region.region_id == "dewey_point", "PohonoTrailUp arrives at Dewey Point")
+	var on_east: RegionDoor = world.region.entities.get_node_or_null("PohonoTrailEast")
+	check(on_east != null and on_east.target_region == "taft_point", "Dewey Point's Pohono Trail goes on east to Taft Point")
+	on_east.interact(world.player)
 	await _wait_region(world, "taft_point")
-	check(world.region.region_id == "taft_point", "PohonoTrailUp arrives at Taft Point")
+	check(world.region.region_id == "taft_point", "the Pohono Trail arrives at Taft Point")
 	for _i in 3:
 		await get_tree().process_frame
 	check(Discoveries.valley_seen, "arriving at Taft Point reveals the Valley map")
@@ -156,8 +161,9 @@ func _check_rim_south(world: Node) -> void:
 	await world.go_to_region("bridalveil_creek", "north")
 	await _settle(world)
 	check(world.region.region_id == "bridalveil_creek" and world.region.hub_id == "glacier_point", "Bridalveil Creek counts under Glacier Point")
-	var drive := world.region.find_child("GlacierPointRoadSouth", true, false) as RegionExit
-	check(drive != null and drive.travel_to == "yosemite_valley", "the drive back to the Valley leaves from Bridalveil Creek")
+	var south := world.region.find_child("GlacierPointRoadSouth", true, false) as RegionExit
+	check(south != null and south.target_region == "badger_pass" and south.minutes == 0,
+		"Glacier Point Road walks on south from Bridalveil Creek into Badger Pass")
 	var mono: RegionDoor = world.region.entities.get_node_or_null("MonoMeadowTrail")
 	check(mono != null and mono.target_region == "illilouette", "the Mono Meadow trail goes down to Illilouette Creek")
 

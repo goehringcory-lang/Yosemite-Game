@@ -20,6 +20,12 @@
 				"south_entry"
 			]
 		},
+		"badger_pass": {
+			"bridalveil_creek": [
+				"GlacierPointRoadNorth",
+				"south"
+			]
+		},
 		"big_oak_flat_junction": {
 			"el_capitan_meadow": [
 				"ToElCapitan",
@@ -27,6 +33,14 @@
 			]
 		},
 		"bridalveil_creek": {
+			"badger_pass": [
+				"GlacierPointRoadSouth",
+				"north"
+			],
+			"dewey_point": [
+				"McGurkMeadowTrail",
+				"mcgurk_trail"
+			],
 			"glacier_point": [
 				"GlacierPointRoadNorth",
 				"road_south"
@@ -66,6 +80,18 @@
 			"upper_pines": [
 				"EastRoad",
 				"west"
+			]
+		},
+		"dewey_point": {
+			"bridalveil_creek": [
+				"McGurkMeadowTrail",
+				"mcgurk_trail"
+			]
+		},
+		"donohue_pass": {
+			"lyell_canyon": [
+				"ToLyellCanyon",
+				"south"
 			]
 		},
 		"el_capitan_meadow": {
@@ -162,6 +188,16 @@
 				"west_road"
 			]
 		},
+		"lyell_canyon": {
+			"donohue_pass": [
+				"ToDonohuePass",
+				"north"
+			],
+			"tuolumne_meadows": [
+				"ToTuolumne",
+				"lyell_canyon_trail"
+			]
+		},
 		"may_lake": {
 			"tenaya_lake": [
 				"MayLakeRoad",
@@ -244,6 +280,10 @@
 			"glen_aulin": [
 				"GlenAulinTrail",
 				"south"
+			],
+			"lyell_canyon": [
+				"LyellCanyonTrail",
+				"west"
 			],
 			"tenaya_lake": [
 				"TiogaRoadWest",
@@ -2270,6 +2310,11 @@
 				"MonoMeadowTrail",
 				"bridge",
 				60
+			],
+			"ostrander_lake": [
+				"OstranderLakeTrail",
+				"trail",
+				120
 			]
 		},
 		"cathedral_lakes": {
@@ -2313,6 +2358,18 @@
 				"LedgeTrail",
 				"ledge_trail_top",
 				180
+			]
+		},
+		"dewey_point": {
+			"taft_point": [
+				"PohonoTrailEast",
+				"west",
+				60
+			],
+			"tunnel_view": [
+				"PohonoTrailWest",
+				"arrival",
+				60
 			]
 		},
 		"four_mile_trailhead": {
@@ -2386,6 +2443,13 @@
 				240
 			]
 		},
+		"lyell_canyon": {
+			"vogelsang": [
+				"IrelandCreekTrail",
+				"evelyn_lake_trail",
+				200
+			]
+		},
 		"may_lake": {
 			"glen_aulin": [
 				"GlenAulinTrail",
@@ -2440,10 +2504,10 @@
 			]
 		},
 		"taft_point": {
-			"tunnel_view": [
+			"dewey_point": [
 				"PohonoTrailWest",
-				"arrival",
-				110
+				"pohono_east",
+				60
 			]
 		},
 		"tenaya_canyon": {
@@ -2473,6 +2537,11 @@
 			]
 		},
 		"vogelsang": {
+			"lyell_canyon": [
+				"IrelandCreekTrail",
+				"ireland_creek_trail",
+				200
+			],
 			"merced_lake": [
 				"MercedLakeTrail",
 				"fletcher_creek_trail",
