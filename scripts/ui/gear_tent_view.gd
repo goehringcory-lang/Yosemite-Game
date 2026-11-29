@@ -200,8 +200,8 @@ func _input(event: InputEvent) -> void:
 		leave_one()
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		pack_one()
-	elif event.is_action_pressed("run"):
-		open_list()
+	elif MenuInput.pressed(event, "assist"):
+		open_list() # Shift / pad Y, as the hint says
 
 
 ## Moves the cursor: along the row, or to the nearest piece in the row above
@@ -290,7 +290,7 @@ func open_list() -> void:
 
 
 func _list_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or event.is_action_pressed("run"):
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or MenuInput.pressed(event, "assist"):
 		list.clear()
 		Sound.play("ui_back")
 		return

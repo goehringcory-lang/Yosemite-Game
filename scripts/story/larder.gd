@@ -55,8 +55,16 @@ func spoiling_summary() -> String:
 	return ", ".join(parts.slice(0, parts.size() - 1)) + " and " + parts[-1]
 
 
+## True while the night's spoiled food comes out of the pack: the batches
+## already lost those units, so reconciling after the first removal would
+## refill the next kind's list with fresh ones (and then drop its oldest).
+var _spoiling := false
+
+
 ## Brings the batches back in line with the Inventory's counts.
 func _reconcile() -> void:
+	if _spoiling:
+		return
 	for id: String in batches.keys():
 		if not Inventory.items.has(id):
 			batches.erase(id)
@@ -86,10 +94,13 @@ func _on_day_started() -> void:
 	if spoiled.is_empty():
 		return
 	var names := PackedStringArray()
+	_spoiling = true
 	for id: String in spoiled:
 		Inventory.remove(id, spoiled[id])
 		var item := ItemDB.get_item(id)
 		names.append(ItemDB.count_name(spoiled[id], item.display_name if item else id))
+	_spoiling = false
+	_reconcile()
 	last_spoiled = "Spoiled overnight: %s." % ", ".join(names)
 
 
