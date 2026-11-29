@@ -434,9 +434,9 @@ func _crane_flat() -> void:
 	# north to Hetch Hetchy (build_hetch_hetchy.gd).
 	_long_road("BigOakFlatRoadWest", tile_pos(-0.5, 22.5), Vector2(12, 48), "Evergreen Road and Hetch Hetchy Road", "hetch_hetchy", "road_in", 35, 16.0)
 	# The Tioga Road east: the drive to Tuolumne (its closure and lock hold
-	# as on the map), with its first stop at Tenaya Lake (build_tenaya_lake.gd).
-	_drive_on("TiogaRoad", tile_pos(63.5, 20.5), Vector2(12, 48), "Tioga Road", "tuolumne_meadows", 55, 30.0)
-	_exits.get_node("TiogaRoad").set("stop_region", "tenaya_lake")
+	# as on the map), with its first stop at White Wolf (build_white_wolf.gd).
+	_drive_on("TiogaRoad", tile_pos(63.5, 20.5), Vector2(12, 48), "Tioga Road", "tuolumne_meadows", 25, 15.0)
+	_exits.get_node("TiogaRoad").set("stop_region", "white_wolf")
 	_exits.get_node("TiogaRoad").set("stop_spawn", "west")
 	_finish("crane_flat", 2.0)
 

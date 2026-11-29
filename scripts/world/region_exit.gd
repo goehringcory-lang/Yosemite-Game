@@ -20,6 +20,11 @@ extends Area2D
 ## [member minutes].
 @export var stop_region := ""
 @export var stop_spawn := ""
+## A seasonal closure in Park.SEASONAL (like "tioga_road") that shuts a
+## [member stop_region] road between two stops under the same hub (White
+## Wolf on east to Yosemite Creek), where there is no leg between hubs whose
+## closures could hold instead.
+@export var closure := ""
 ## A road some way to the next place: the minutes and miles of the drive.
 ## For [member drive_to] they are what is left of it from here; for
 ## [member target_region] the clock moves on by them.

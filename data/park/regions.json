@@ -457,7 +457,7 @@
 					],
 					"label": "Evergreen Road and Hetch Hetchy Road"
 				},
-				"tenaya_lake": {
+				"white_wolf": {
 					"at": [
 						2048,
 						672
@@ -468,7 +468,7 @@
 			"exits": [
 				"big_oak_flat_junction",
 				"hetch_hetchy",
-				"tenaya_lake"
+				"white_wolf"
 			],
 			"hub": "yosemite_valley",
 			"id": "crane_flat",
@@ -1625,6 +1625,36 @@
 		},
 		{
 			"exit_points": {
+				"white_wolf": {
+					"at": [
+						48,
+						1728
+					],
+					"label": "Trail to White Wolf, 9.5 miles"
+				},
+				"yosemite_creek": {
+					"at": [
+						400,
+						2224
+					],
+					"label": "Trail to the Tioga Road at Yosemite Creek, 6.4 miles"
+				}
+			},
+			"exits": [
+				"white_wolf",
+				"yosemite_creek"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "ten_lakes",
+			"indoors": false,
+			"lonlat": [
+				-119.53,
+				37.9
+			],
+			"name": "Ten Lakes"
+		},
+		{
+			"exit_points": {
 				"happy_isles": {
 					"at": [
 						0,
@@ -1655,13 +1685,6 @@
 		},
 		{
 			"exit_points": {
-				"crane_flat": {
-					"at": [
-						0,
-						1152
-					],
-					"label": "Tioga Road"
-				},
 				"little_yosemite_valley": {
 					"at": [
 						1040,
@@ -1689,14 +1712,21 @@
 						1216
 					],
 					"label": "Tioga Road, to Tuolumne Meadows"
+				},
+				"yosemite_creek": {
+					"at": [
+						0,
+						1152
+					],
+					"label": "Tioga Road"
 				}
 			},
 			"exits": [
-				"crane_flat",
 				"little_yosemite_valley",
 				"may_lake",
 				"sunrise_camp",
-				"tuolumne_meadows"
+				"tuolumne_meadows",
+				"yosemite_creek"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "tenaya_lake",
@@ -2357,6 +2387,44 @@
 		},
 		{
 			"exit_points": {
+				"crane_flat": {
+					"at": [
+						0,
+						2048
+					],
+					"label": "Tioga Road"
+				},
+				"ten_lakes": {
+					"at": [
+						4400,
+						736
+					],
+					"label": "Trail to Ten Lakes, 9.5 miles"
+				},
+				"yosemite_creek": {
+					"at": [
+						4480,
+						2048
+					],
+					"label": "Tioga Road"
+				}
+			},
+			"exits": [
+				"crane_flat",
+				"ten_lakes",
+				"yosemite_creek"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "white_wolf",
+			"indoors": false,
+			"lonlat": [
+				-119.6471,
+				37.8707
+			],
+			"name": "White Wolf"
+		},
+		{
+			"exit_points": {
 				"yosemite_village": {
 					"at": [
 						480,
@@ -2398,6 +2466,44 @@
 				37.7475
 			],
 			"name": "Yosemite Chapel"
+		},
+		{
+			"exit_points": {
+				"ten_lakes": {
+					"at": [
+						1312,
+						96
+					],
+					"label": "Trail to Ten Lakes, 6.4 miles"
+				},
+				"tenaya_lake": {
+					"at": [
+						2304,
+						928
+					],
+					"label": "Tioga Road"
+				},
+				"white_wolf": {
+					"at": [
+						0,
+						928
+					],
+					"label": "Tioga Road"
+				}
+			},
+			"exits": [
+				"ten_lakes",
+				"tenaya_lake",
+				"white_wolf"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "yosemite_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.576,
+				37.852
+			],
+			"name": "Yosemite Creek"
 		},
 		{
 			"exit_points": {

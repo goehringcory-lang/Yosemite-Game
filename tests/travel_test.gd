@@ -159,8 +159,25 @@ func _ready() -> void:
 	clock = GameClock.minutes
 	world.use_exit(world.region.get_node("Exits/TiogaRoad"))
 	await _settle(world)
-	check(world.region.region_id == "tenaya_lake" and GameClock.minutes == clock + 55,
-		"the Tioga Road drives on from Crane Flat to Tenaya Lake (%d min)" % (GameClock.minutes - clock))
+	check(world.region.region_id == "white_wolf" and GameClock.minutes == clock + 25,
+		"the Tioga Road drives on from Crane Flat to its first stop, White Wolf (%d min)" % (GameClock.minutes - clock))
+	check(world.player.global_position.distance_to(world.region.get_spawn("west").global_position) < 64.0,
+		"the drive comes in at White Wolf's west end")
+	GameClock.season = GameClock.Season.WINTER
+	world.use_exit(world.region.get_node("Exits/TiogaRoadEast"))
+	await _settle(world)
+	check(world.region.region_id == "white_wolf", "the Tioga Road on east of White Wolf is shut in winter")
+	GameClock.season = GameClock.Season.SUMMER
+	clock = GameClock.minutes
+	world.use_exit(world.region.get_node("Exits/TiogaRoadEast"))
+	await _settle(world)
+	check(world.region.region_id == "yosemite_creek" and GameClock.minutes == clock + 12,
+		"on east, the road stops at the Yosemite Creek bridge and the Ten Lakes trailhead (%d min)" % (GameClock.minutes - clock))
+	clock = GameClock.minutes
+	world.use_exit(world.region.get_node("Exits/TiogaRoadEast"))
+	await _settle(world)
+	check(world.region.region_id == "tenaya_lake" and GameClock.minutes == clock + 18,
+		"and drives on to Tenaya Lake (%d min)" % (GameClock.minutes - clock))
 	check(world.player.global_position.distance_to(world.region.get_spawn("west").global_position) < 64.0,
 		"the drive comes in at Tenaya Lake's west end, by Olmsted Point")
 	# Tenaya Lake and Tuolumne Meadows lie side by side at the road: you
@@ -182,8 +199,18 @@ func _ready() -> void:
 	clock = GameClock.minutes
 	world.use_exit(world.region.get_node("Exits/TiogaRoadWest"))
 	await _settle(world)
-	check(world.region.region_id == "crane_flat" and GameClock.minutes == clock + 55,
-		"and drives back down to Crane Flat (%d min)" % (GameClock.minutes - clock))
+	check(world.region.region_id == "yosemite_creek" and GameClock.minutes == clock + 18,
+		"and drives back down to Yosemite Creek (%d min)" % (GameClock.minutes - clock))
+	clock = GameClock.minutes
+	world.use_exit(world.region.get_node("Exits/TiogaRoadWest"))
+	await _settle(world)
+	check(world.region.region_id == "white_wolf" and GameClock.minutes == clock + 12,
+		"then White Wolf (%d min)" % (GameClock.minutes - clock))
+	clock = GameClock.minutes
+	world.use_exit(world.region.get_node("Exits/TiogaRoadWest"))
+	await _settle(world)
+	check(world.region.region_id == "crane_flat" and GameClock.minutes == clock + 25,
+		"and Crane Flat (%d min)" % (GameClock.minutes - clock))
 	await world.go_to_region("big_oak_flat_junction", "east")
 	clock = GameClock.minutes
 	world.use_exit(world.region.get_node("Exits/ElPortalRoad"))

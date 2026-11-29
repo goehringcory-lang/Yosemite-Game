@@ -36,6 +36,9 @@ const ELEVATION := {
 	"vogelsang": 10300,
 	"may_lake": 9270,
 	"sunrise_camp": 9400,
+	"white_wolf": 7900,
+	"yosemite_creek": 7500,
+	"ten_lakes": 9400,
 }
 ## Areas not listed: their hub's height, or the Valley floor.
 const HUB_ELEVATION := {

@@ -435,6 +435,15 @@ func _drive_road(exit: RegionExit, spawn: String, to_region := "") -> void:
 ## minutes and miles are what is left of the drive from here.
 func _drive_on(exit: RegionExit) -> void:
 	var leg := Park.best_leg(region.hub_id, exit.drive_to, "drive")
+	if leg.is_empty() and exit.stop_region != "":
+		# A stop on a road inside this hub's own country (White Wolf east to
+		# the Yosemite Creek bridge, both under Tuolumne's hub): no leg
+		# between hubs to hold, so the road's own seasonal closure does.
+		if exit.closure != "" and not Park.is_open(exit.closure):
+			hud.show_message(Park.SEASONAL[exit.closure].why)
+			return
+		_drive_road(exit, exit.stop_spawn, exit.stop_region)
+		return
 	if leg.is_empty():
 		open_travel_map(exit.drive_to)
 		return
