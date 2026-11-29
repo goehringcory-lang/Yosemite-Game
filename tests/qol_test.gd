@@ -148,6 +148,17 @@ func test_spoilage_warning(world: Node) -> void:
 
 	# Now set 2 strawberries to spoil tonight (1 day left)
 	Inventory.add("wild_strawberry", 2)
+	# Two kinds spoiling the same night: the survivors keep their own age.
+	_empty_pack()
+	Inventory.add("brown_trout", 2)
+	Inventory.add("wild_strawberry", 2)
+	Larder.batches["brown_trout"] = [1, 2]
+	Larder.batches["wild_strawberry"] = [1, 5]
+	Larder._on_day_started()
+	check(Larder.batches.get("brown_trout", []) == [1] and Larder.batches.get("wild_strawberry", []) == [4],
+		"two kinds spoiling on one night don't freshen the rest (%s %s)" % [Larder.batches.get("brown_trout"), Larder.batches.get("wild_strawberry")])
+	_empty_pack()
+	Inventory.add("wild_strawberry", 2)
 	Larder.batches["wild_strawberry"] = [1, 1]
 	check(Larder.spoiling_tonight().get("wild_strawberry", 0) == 2, "spoiling_tonight counts units with 1 day left")
 	check(Larder.spoiling_summary() == "2 Wild Strawberries", "spoiling_summary formats cleanly (%s)" % Larder.spoiling_summary())

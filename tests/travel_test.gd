@@ -22,6 +22,11 @@ func _ready() -> void:
 	Engine.time_scale = 20.0
 
 	_check_hub_maps()
+	# TravelNet, QuestTarget, seams, map fog and more read region scenes as
+	# text; an export that turns them into binary .scn leaves fast travel
+	# and quest flags empty in the shipped game.
+	check(not bool(ProjectSettings.get_setting("editor/export/convert_text_resources_to_binary", true)),
+		"exports keep scenes as text, so the shipped game can read them")
 
 	var world := await _start_world()
 	check(world.region.region_id == Park.HOME_REGION, "a new game starts at the Lamon Homestead")

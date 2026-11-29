@@ -16,6 +16,13 @@ extends Node
 ## and fishing screens teach their own buttons (ClimbMinigame._hint,
 ## FishingMinigame), so these only get you to the start of them.
 ##
+## Between lessons, from the walk to Curry Village until the first climb is
+## ticked, the card says the story's next step ("Next: ..."), and the guide
+## follows that quest on the map so the Tracker's gold pin leads the way to
+## it, across areas and into buildings. Following something else yourself
+## (on the map) stops that. After the first climb, one last lesson shows how
+## to pick anything on the map to follow, and the park is yours.
+##
 ## The Tips setting (pause menu) turns the card off. Saves made before this
 ## existed load with every lesson done. World adds one before the save
 ## loads, and starts it on a new game.
@@ -23,12 +30,19 @@ extends Node
 ## Lesson ids, in the order they're offered. The first one that isn't done
 ## and whose moment has come is the one on the card.
 const LESSONS := ["walk", "talk", "gather", "backpack", "quests", "run", "head_out", "map",
-	"cook", "sleep", "climb", "fish"]
+	"cook", "sleep", "climb", "follow", "fish"]
+## The quest whose tick ends the story guide (the first climb, with Wren).
+const FIRST_CLIMB_QUEST := "partner_apron"
+## The card's id while it shows the story's next step.
+const NEXT := "next"
+## Widest the card's line gets before it wraps (UI pixels).
+const LINE_WIDTH := 160.0
 ## Pixels walked to finish "walk", seconds run to finish "run", and things
-## gathered to finish "gather".
+## gathered to finish "gather" (about what the Mountain Shop's guidebook
+## costs, so you don't arrive at the counter short).
 const WALK_PIXELS := 96.0
 const RUN_SECONDS := 1.2
-const GATHER_COUNT := 3
+const GATHER_COUNT := 5
 ## The hour cooking supper, and then sleeping, come up.
 const SUPPER_HOUR := 17
 const BED_HOUR := 20
@@ -63,6 +77,7 @@ var _time := 0.0
 var _found: Dictionary = {}
 
 var _card: PanelContainer
+var _title: Label
 var _line: ButtonHints
 var _arrow: Control
 var _hud: HUD
@@ -71,6 +86,10 @@ var _map: Node
 var _last_text := ""
 var _last_done_color := -1
 var _last_below := -1.0
+## The main quest the guide is following on the map for you ("" when it
+## isn't), and whether it still may (you following something else stops it).
+var _auto_tracked := ""
+var _may_track := true
 
 
 func _ready() -> void:
@@ -83,6 +102,7 @@ func _ready() -> void:
 	Recipes.made.connect(func(recipe: RecipeData) -> void:
 		if recipe.station == "campfire":
 			mark("cook"))
+	MapFog.tracked_changed.connect(_on_tracked_changed)
 	_build.call_deferred()
 
 
@@ -93,6 +113,8 @@ func start_new_game() -> void:
 	_finishing = ""
 	_walked = 0.0
 	_ran = 0.0
+	_auto_tracked = ""
+	_may_track = true
 	set_process(true)
 	set_physics_process(true)
 
@@ -130,6 +152,51 @@ func _on_day_started() -> void:
 	mark("sleep")
 
 
+## You picked something to follow on the map yourself: that's the "follow"
+## lesson, and the guide stops following the story for you.
+func _on_tracked_changed() -> void:
+	if not is_instance_valid(_map) or not _map.is_open():
+		return
+	if MapFog.tracked.is_empty() or str(MapFog.tracked.get("id", "")) != _auto_tracked:
+		_may_track = false
+		_auto_tracked = ""
+	if not MapFog.tracked.is_empty() and not is_over():
+		mark("follow")
+
+
+## True while the story guide is on: past the gate to Curry Village and
+## before the first climb is ticked.
+func guiding() -> bool:
+	return done.has("head_out") and not QuestLog.is_completed(FIRST_CLIMB_QUEST) and not is_over()
+
+
+## Keeps the main story's quest followed on the map while guiding, moving on
+## to the next quest when one is done. Once the first climb is in, it hands
+## over the next quest one last time and lets go.
+func _follow_story() -> void:
+	if not _may_track:
+		return
+	var tracked := MapFog.tracked
+	if not tracked.is_empty() and (str(tracked.get("kind", "")) != "quest" or str(tracked.get("id", "")) != _auto_tracked):
+		_may_track = false # something you chose yourself
+		_auto_tracked = ""
+		return
+	var main := QuestTarget.current()
+	if main.is_empty() or str(main.get("what", "")) != "main":
+		return
+	var quest: QuestData = main.quest
+	if not tracked.is_empty() and quest.id == _auto_tracked:
+		return
+	var at := MapFog.region_lonlat(str(main.region))
+	if at == Vector2.INF:
+		return
+	MapFog.tracked = {"kind": "quest", "id": quest.id, "label": quest.title, "lonlat": [at.x, at.y], "region": str(main.region)}
+	_auto_tracked = quest.id
+	if not guiding():
+		_may_track = false # the last hand-over
+	MapFog.tracked_changed.emit()
+
+
 func _get_hud() -> HUD:
 	if not is_instance_valid(_hud):
 		_hud = get_tree().get_first_node_in_group("hud") as HUD
@@ -149,6 +216,8 @@ func _build() -> void:
 	_card = PanelContainer.new()
 	_card.name = "FirstDayCard"
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# signposts keep off it (Wayfinding._keep_clear)
+	_card.add_to_group("hud_keep_clear")
 	var style := MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0)
 	style.content_margin_left = 6
 	style.content_margin_right = 6
@@ -159,6 +228,7 @@ func _build() -> void:
 	rows.add_theme_constant_override("separation", 1)
 	_card.add_child(rows)
 	var title := Label.new()
+	_title = title
 	title.text = "First day"
 	title.add_theme_font_size_override("font_size", 8)
 	title.add_theme_color_override("font_color", HEADING)
@@ -174,6 +244,8 @@ func _process(delta: float) -> void:
 	var world := get_parent()
 	var player: Player = world.player if world and "player" in world else null
 	if player == null or (is_over() and _finishing == ""):
+		if is_over():
+			_current = ""
 		_hide()
 		if player != null and is_over() and _finishing == "":
 			set_process(false)
@@ -242,6 +314,8 @@ func _watch(_player: Player, _delta: float) -> void:
 		mark("climb")
 	if Perks.stat("casts") > 0:
 		mark("fish")
+	if guiding() or (_may_track and QuestLog.is_completed(FIRST_CLIMB_QUEST)):
+		_follow_story()
 
 
 ## The first lesson not done whose moment has come, or "".
@@ -249,6 +323,8 @@ func _next() -> String:
 	for id: String in LESSONS:
 		if not done.has(id) and _ready_for(id):
 			return id
+	if guiding() and HUD.objective_text() != "":
+		return NEXT
 	return ""
 
 
@@ -265,11 +341,16 @@ func _ready_for(id: String) -> bool:
 		"map":
 			return _region_id() == "curry_village"
 		"cook":
-			return GameClock.hour >= SUPPER_HOUR and _has_raw_food() and _target_for("cook") != null
+			# at home: out on an errand, the story's next step comes first
+			return _region_id() == Park.HOME_REGION and GameClock.hour >= SUPPER_HOUR and _has_raw_food() and _target_for("cook") != null
 		"sleep":
 			return GameClock.hour >= BED_HOUR or GameClock.hour < 4
 		"climb":
-			return QuestLog.active.has("partner_apron")
+			# once there's food packed for it (till then "Next" says so)
+			var step := QuestLog.current_step(QuestLog.get_quest(FIRST_CLIMB_QUEST)) if QuestLog.active.has(FIRST_CLIMB_QUEST) else {}
+			return step.get("type", "") == "climbed"
+		"follow":
+			return QuestLog.is_completed(FIRST_CLIMB_QUEST)
 		"fish":
 			return Gear.count(Fishing.ROD) > 0
 	return false
@@ -304,7 +385,29 @@ func text_for(id: String) -> String:
 			return "[%s] Climb Firefall Slab with Wren" % use
 		"fish":
 			return "Face the water, [%s] Cast" % use
+		"follow":
+			return "[%s] Map: pick any place to follow" % (hud.prompt("M", "Back") if hud else "M")
+		NEXT:
+			return "Next: " + next_text()
 	return ""
+
+
+## The story's next step for the card, with how far along a trade or a
+## packed lunch is.
+func next_text() -> String:
+	var text := HUD.objective_text()
+	var main := QuestLog.main_objective()
+	if main.is_empty() or not QuestLog.active.has((main.quest as QuestData).id):
+		return text
+	var step := QuestLog.current_step(main.quest)
+	var need := int(step.get("energy", 0))
+	match str(step.get("type", "")):
+		"pay", "have_food":
+			if QuestLog.is_step_done(step):
+				return text + " (ready)"
+			var have := FoodDB.carried_energy() if step.type == "have_food" else Barter.food_purse()
+			return text + " (%d/%d)" % [mini(have, need - 1), need]
+	return text
 
 
 ## [method _find_target], looked up again only after LOOK_EVERY or in
@@ -412,6 +515,13 @@ func _show(_player: Player) -> void:
 			_last_below = below
 			_line.text = next_text
 			_line.add_theme_color_override("font_color", DONE_COLOR if is_done_color == 1 else Color.WHITE)
+			_title.text = "First day" if GameClock.day <= 1 and GameClock.season == GameClock.Season.SPRING and GameClock.year <= 1 else "Getting started"
+			# a long line wraps rather than stretching across the screen
+			_line.autowrap_mode = TextServer.AUTOWRAP_OFF
+			_line.custom_minimum_size.x = 0.0
+			if _line.get_minimum_size().x > LINE_WIDTH:
+				_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				_line.custom_minimum_size.x = LINE_WIDTH
 			_card.size = Vector2.ZERO
 			var width := _card.get_combined_minimum_size().x
 			_card.position = Vector2(UiScale.SCREEN.x - 4.0 - width, below).round()
@@ -421,7 +531,7 @@ func _show(_player: Player) -> void:
 	var a := _card.modulate.a
 	if a != goal:
 		_card.modulate.a = move_toward(a, goal, get_process_delta_time() * 6.0)
-	_arrow.visible = up and id != _finishing and is_instance_valid(_target)
+	_arrow.visible = up and id != _finishing and id != NEXT and is_instance_valid(_target)
 	if _arrow.visible:
 		_arrow.queue_redraw()
 
@@ -511,11 +621,13 @@ func _has_raw_food() -> bool:
 
 
 func save_data() -> Dictionary:
-	return {"done": Array(done)}
+	return {"done": Array(done), "auto_tracked": _auto_tracked, "may_track": _may_track}
 
 
 func load_data(data: Dictionary) -> void:
 	done = PackedStringArray(data.get("done", LESSONS))
+	_auto_tracked = str(data.get("auto_tracked", ""))
+	_may_track = bool(data.get("may_track", false))
 	_current = ""
 	_finishing = ""
 	var active := not is_over()

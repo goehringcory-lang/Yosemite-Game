@@ -179,7 +179,7 @@ func _chips(heading: String, counts: Dictionary, describe: Callable) -> void:
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			chip.add_child(picture)
-		chip.add_child(_label("%s x%d" % [info[1], counts[id]]))
+		chip.add_child(_label(info[1] if counts[id] == 1 else "%s x%d" % [info[1], counts[id]]))
 		badge.add_child(chip)
 		flow.add_child(badge)
 		_hide(badge)

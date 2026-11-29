@@ -424,6 +424,7 @@ func test_rests_and_hands() -> void:
 		["f1", 2.6, 1.8, "edge", 0.6, "f"], ["f2", 3.0, 1.8, "edge", 0.6, "f"]], ["a", "b"], ["f1", "f2"], &"rh")
 	var phase := d.current as BodyAimPhase
 	d.session.pose.next_hand = &"rh"
+	phase._turn_pose = {} # a new stance: entering starts a new turn
 	phase.enter(d)
 	check(d.session.pose.next_hand == &"lh" and phase.auto_swapped, "the body swaps hands itself when the next hand has nowhere to go")
 
@@ -474,6 +475,7 @@ func _press(screen: ClimbScreenV2, action: StringName) -> void:
 
 
 func _hold(screen: ClimbScreenV2, action: StringName, down: bool) -> void:
+	screen._settle = 0.0 # a beat after the read comes up (the screen drops a mashed Space)
 	var e := InputEventAction.new()
 	e.action = action
 	e.pressed = down

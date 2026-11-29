@@ -35,9 +35,19 @@ static func reset_motion() -> void:
 
 
 ## The verbs [param event] presses or releases: [[verb, pressed], ...].
-static func verbs_for(event: InputEvent) -> Array:
+## [param phase] is the screen's phase: gamepad B shifts the hips while
+## climbing and backs out of every card (clip, place, fall, special, belay).
+static func verbs_for(event: InputEvent, phase: StringName = &"climb") -> Array:
 	var out := []
 	if event is InputEventKey and (event as InputEventKey).echo:
+		return out
+	# The mouse only aims (motion) and takes the move (left button): a right
+	# click must not eat a meal or open the rack.
+	if event is InputEventMouseButton:
+		if event.is_action_pressed(VERBS[&"commit"]):
+			out.append([&"commit", true])
+		elif event.is_action_released(VERBS[&"commit"]):
+			out.append([&"commit", false])
 		return out
 	if event is InputEventJoypadMotion:
 		var motion := event as InputEventJoypadMotion
@@ -74,12 +84,16 @@ static func verbs_for(event: InputEvent) -> Array:
 			elif verb == &"cancel":
 				has_cancel = true
 	# Gamepad B is bound to both "run" (&"body") and "ui_cancel" (&"cancel").
-	# Prioritize &"body" so holding B shifts hips without ever arming retreat;
-	# gamepad Start (&"pause") acts as &"cancel" on the climbing screen.
+	# On the wall B is the body button, so holding it shifts hips without ever
+	# arming retreat; in a card (clip, place, fall...) it backs out. Gamepad
+	# Start (&"pause") acts as &"cancel" on the climbing screen.
 	if event is InputEventJoypadButton:
 		if has_body and has_cancel:
-			out = out.filter(func(pair: Array) -> bool: return pair[0] != &"cancel")
-			has_cancel = false
+			if phase == &"climb":
+				out = out.filter(func(pair: Array) -> bool: return pair[0] != &"cancel")
+				has_cancel = false
+			else:
+				out = out.filter(func(pair: Array) -> bool: return pair[0] != &"body")
 		if not has_cancel and InputMap.has_action(&"pause"):
 			if event.is_action_pressed(&"pause"):
 				out.append([&"cancel", true])

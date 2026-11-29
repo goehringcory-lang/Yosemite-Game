@@ -182,9 +182,9 @@ func _place_view() -> void:
 	var im := GlacierArt.new().view_below(drop, MAP_W, MAP_H)
 	im.save_png(ProjectSettings.globalize_path(G + "illilouette_view.png"))
 	import_assets()
-	var falls := []
-	for f: Array in GlacierVistaArt.VISTA_FALLS:
-		falls.append([f[0] * 2.0, f[1] * 2.0, f[2] * 2.0])
+	# Glacier Point's falls: the painting was repainted at 32px since
+	# VISTA_FALLS (16px) was measured.
+	var falls := GlacierVistaArt.scene_falls()
 	_vista(_backdrop("illilouette_view", Vector2.ZERO, -8, G), G + "vista.png", Vector2.ZERO, Vector2(660, 0), Vector2(0.0, 0.05), falls)
 
 

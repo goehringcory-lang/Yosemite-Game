@@ -152,7 +152,7 @@ func _process(delta: float) -> void:
 
 func _step(at: Vector2) -> void:
 	if not quiet:
-		_step_sound()
+		_step_sound(at)
 	if _indoors():
 		return
 	if Seasons.snow_cover() >= PRINT_SNOW:
@@ -197,18 +197,63 @@ func _skid(feet: Vector2) -> void:
 	_add([feet + Vector2(5, 0), 0.0, 0, color, Vector2.ZERO])
 
 
-## A footstep: boards indoors, a crunch in snow or on winter ground, a squelch
-## in the rain, and dirt and duff the rest of the time.
-func _step_sound() -> void:
-	var surface := "step_dirt"
-	var weather := Weather.today()
-	if _indoors():
-		surface = "step_wood"
-	elif weather.snow > 0.0 or GameClock.season == GameClock.Season.WINTER or Seasons.snow_cover() >= PRINT_SNOW:
-		surface = "step_snow"
-	elif Weather.rain_now() > 0.0:
-		surface = "step_wet"
+## A footstep, by what's underfoot (surface): boards indoors and on bridges,
+## a splash wading a creek, a crunch in snow, and granite, grass, gravel, the
+## road or plain dirt by the ground tile. In the rain soft ground squelches,
+## and a hard step (granite, the road, boards) keeps its own sound with a
+## little wet slap under it.
+func _step_sound(at: Vector2) -> void:
+	var surface := surface_at(at)
 	Sound.play(surface, -9.0, 0.08)
+	if surface in HARD_STEPS and not _indoors() and Weather.rain_now() > 0.0:
+		Sound.play("step_wet", -17.0, 0.05, 1.15)
+
+
+## Ground kinds (Terrain) and the footstep each one makes. Anything not here
+## (the forest floor, trails, camps, around buildings) is dirt and duff.
+const _Terrain := preload("res://scripts/world/terrain.gd")
+const SURFACE_STEPS := {
+	_Terrain.GRANITE: "step_rock", _Terrain.TALUS: "step_rock", _Terrain.CLIFF: "step_rock",
+	_Terrain.MEADOW: "step_grass", _Terrain.LAWN: "step_grass", _Terrain.FOOTHILL: "step_grass",
+	_Terrain.WET_MEADOW: "step_wet",
+	_Terrain.SAND: "step_gravel", _Terrain.SUBALPINE: "step_gravel", _Terrain.ALPINE: "step_gravel", _Terrain.SCREE: "step_gravel",
+	_Terrain.ROAD: "step_paved", _Terrain.PARKING: "step_paved", _Terrain.PAVED: "step_paved",
+	_Terrain.BRIDGE: "step_wood",
+	_Terrain.CREEK: "step_splash", _Terrain.RIVER: "step_splash", _Terrain.LAKE: "step_splash",
+	_Terrain.SNOW: "step_snow",
+}
+## Steps that stay themselves in the rain (a wet slap goes under them).
+const HARD_STEPS := ["step_rock", "step_paved", "step_wood"]
+## Soft ground, which turns to a squelch in the rain.
+const SOFT_STEPS := ["step_dirt", "step_grass"]
+
+
+## The footstep sound (a Sound id) for a step at [param at] (global): the
+## ground tile there, then the weather on top. Snow lying on the ground or
+## falling covers everything but boards and water; rain turns soft ground to
+## a squelch.
+func surface_at(at: Vector2) -> String:
+	if _indoors():
+		return "step_wood"
+	var surface := _tile_step(at)
+	if surface in ["step_wood", "step_splash"]:
+		return surface
+	if surface == "step_snow" or Weather.today().snow > 0.0 or Seasons.snow_cover() >= PRINT_SNOW:
+		return "step_snow"
+	if surface in SOFT_STEPS and Weather.rain_now() > 0.0:
+		return "step_wet"
+	return surface
+
+
+func _tile_step(at: Vector2) -> String:
+	var region := _region()
+	var ground: TileMapLayer = region.get_ground() if region else null
+	if ground == null:
+		return "step_dirt"
+	var cell := ground.local_to_map(ground.to_local(at))
+	if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN:
+		return "step_dirt"
+	return SURFACE_STEPS.get(ground.get_cell_atlas_coords(cell).y, "step_dirt")
 
 
 func _add(puff: Array) -> void:

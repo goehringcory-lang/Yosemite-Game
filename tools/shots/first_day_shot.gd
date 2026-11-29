@@ -1,7 +1,8 @@
 extends Node
 ## Screenshots of the guided first day (FirstDay): the card under the clock
 ## on the first lesson, the arrow at the screen's edge and over a find, the
-## card turning green when a lesson is done, and the evening's tent.
+## card turning green when a lesson is done, the story's next step with the
+## map's pin leading to it, and the evening's tent.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/first_day_shot.tscn
 ## SHOT_PAD=1 names the gamepad's buttons.
@@ -37,10 +38,15 @@ func _ready() -> void:
 	# off to one side, so the arrow points from the edge
 	world.player.global_position += Vector2(0, 520)
 	await _snap(dir, "5_gather_edge", 40)
+	world.player.global_position += Vector2(0, -520)
 	for id in ["gather", "backpack", "quests", "run", "head_out", "map"]:
 		guide.mark(id)
+	# past the gate: the story's next step, and the map's pin leading to it
+	world.go_to_region("curry_village", "arrival")
+	await _snap(dir, "7_next", 150)
+	world.go_to_region(Park.HOME_REGION, Park.HOME_SPAWN)
+	await _snap(dir, "7b_back_home", 60)
 	GameClock.minutes = 20 * 60 + 30
-	world.player.global_position += Vector2(0, -520)
 	await _snap(dir, "6_sleep", 120)
 	SaveManager.delete_save()
 	get_tree().quit()

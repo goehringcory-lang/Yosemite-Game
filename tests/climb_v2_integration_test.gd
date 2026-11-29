@@ -590,7 +590,9 @@ func test_live_screen_all_real() -> void:
 	check(not finished_emitted[0], "live screen: Result Card holds screen open when auto_close=false")
 	check(screen.session.phase == &"result", "live screen: stays in result phase for wide pullback")
 
-	# Dismiss Result Card with Space (use_tool)
+	# Dismiss Result Card with Space (use_tool), once the card has settled
+	# (a Space mashed as it comes up is dropped).
+	screen._process(ClimbScreenV2.SETTLE_S + 0.05)
 	var ev := InputEventAction.new()
 	ev.action = &"use_tool"
 	ev.pressed = true
