@@ -55,6 +55,8 @@ const FACE_AWAY_NEAR := 160.0
 ## How far a camera limit the view is up against opens a tick (see
 ## _fit_limits): a little over walking pace.
 const LIMIT_EASE := 4
+## Where the player was when the limits were last fitted (see _fit_limits).
+var _limits_from := Vector2.INF
 
 ## The region the player is in.
 var region: Region
@@ -1236,6 +1238,7 @@ func _cross_seam() -> void:
 	camera.limit_right += roundi(shift.x)
 	camera.limit_top += roundi(shift.y)
 	camera.limit_bottom += roundi(shift.y)
+	_limits_from += shift
 	_fit_camera(true)
 	framing.crossed(region, shift)
 	seam_crossed.emit(shift)
@@ -1512,6 +1515,12 @@ func _fit_limits(ease := false) -> void:
 		lo[axis] = outer_lo[axis]
 		hi[axis] = outer_hi[axis]
 	var want := [floori(lo.x), floori(lo.y), ceili(hi.x), ceili(hi.y)]
+	# Moved somewhere by a script (a shot, a nudge out of a wall), not by
+	# walking: the view jumps there anyway, so the limits do too.
+	var at := player.global_position
+	if _limits_from != Vector2.INF and at.distance_to(_limits_from) > SmoothMotion.TELEPORT:
+		ease = false
+	_limits_from = at
 	if ease:
 		var half := get_viewport().get_visible_rect().size / camera.zoom / 2.0
 		# (just over a seam the camera hasn't caught up with the shift yet:
