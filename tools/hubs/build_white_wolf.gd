@@ -229,7 +229,7 @@ func _place_ww_lodge() -> void:
 	for car: Array in [[31, 43.6, 2], [35, 43.6, 8]]:
 		decor("LodgeCar%d" % int(car[0]), C + "car_%d.png" % car[2], foot(car[0], car[1]), Vector2(24, 12))
 	instance_scene("res://scenes/objects/travel_point.tscn", foot(36, 45), "Travel_White_Wolf").set("label", "White Wolf Lodge Parking")
-	_picnic_tables("Lodge", [[22, 37], [46, 37]])
+	_picnic_tables("Lodge", [[24, 42], [44, 38]])
 
 
 func _glow_ww(body: Node2D, sprite_name: String) -> void:

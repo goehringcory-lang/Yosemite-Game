@@ -97,6 +97,9 @@ func _ways_out(region: Region) -> Dictionary:
 	for node in region.find_children("*", "", true, false):
 		if (node is RegionExit or node is RegionDoor) and node.target_region != "":
 			out[node.target_region] = true
+		elif node is RegionExit and node.stop_region != "":
+			# a stop partway along the road (White Wolf, on the Tioga Road)
+			out[node.stop_region] = true
 		elif node is RegionExit and node.drive_to != "":
 			var hub := Park.get_hub(node.drive_to)
 			out[hub.arrival_region if hub.arrival_region != "" else hub.id] = true
@@ -173,6 +176,8 @@ func _landing_spots() -> Dictionary:
 			for node in scene.find_children("*", "", true, false):
 				if (node is RegionExit or node is RegionDoor) and node.target_region != "":
 					add.call(node.target_region, node.target_spawn)
+				if node is RegionExit and node.stop_region != "":
+					add.call(node.stop_region, node.stop_spawn)
 				# a building's second door: coming back out lands beside it
 				if node is BuildingDoor and node.exit_spawn != "":
 					add.call(region_id, node.exit_spawn)

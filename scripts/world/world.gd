@@ -1374,7 +1374,13 @@ func _budget_textures() -> void:
 	var keep := keep_pictures if keep_pictures >= 0 else KEEP_PICTURES_LOW if Settings.low() else KEEP_PICTURES
 	var ways_on: Array = region.get_meta("exit_targets", [])
 	var kept := 0
-	for id: String in _recent.duplicate():
+	# Regions only ever laid out beside one at a seam, never walked into, are
+	# not in _recent: they count as the least recent.
+	var order := _recent.duplicate()
+	for id: String in _regions.keys():
+		if not id in order:
+			order.append(id)
+	for id: String in order:
 		var r: Region = _regions.get(id)
 		if r == null:
 			continue
