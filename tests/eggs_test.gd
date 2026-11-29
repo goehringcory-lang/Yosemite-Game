@@ -288,13 +288,18 @@ func _trip_effects() -> Array:
 	return get_tree().root.get_children().filter(func(n: Node) -> bool: return n is TripEffect and not n.is_queued_for_deletion())
 
 
-## The secret up Tenaya Creek: the cairn at Mirror Lake, the way through the
-## boulders, and Crow, his paper and his joint.
+## The secret up Tenaya Creek: the cairns at Mirror Lake and at the end of
+## the Tenaya Canyon trail, the way through the boulders, and Crow, his paper
+## and his joint.
 func test_crows_camp() -> void:
 	world._enter_region("mirror_lake", "cairn")
 	await get_tree().process_frame
 	var cairn := world.region.find_child("Cairn", true, false) as InfoSign
 	check(cairn != null and "cairn" in cairn.title.to_lower(), "a cairn stands on the Mirror Lake shore")
+	world._enter_region("tenaya_canyon", "cairn")
+	await get_tree().process_frame
+	cairn = world.region.find_child("Cairn", true, false) as InfoSign
+	check(cairn != null and "cairn" in cairn.title.to_lower(), "another stands at the end of the trail up Tenaya Canyon")
 	var way: RegionExit = world.region.find_child("ToCrowsCamp", true, false)
 	check(way != null and way.target_region == "crows_camp", "past it, a path leads up Tenaya Creek to Crow's Camp")
 	world._enter_region("crows_camp", "west")

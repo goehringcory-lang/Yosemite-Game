@@ -81,6 +81,20 @@ func _check_scenes() -> void:
 		var viewer := region.find_child(v[1], true, false)
 		check(viewer is ScenicViewer and viewer.get("view") == v[2], "%s has %s looking at '%s'" % v)
 		region.free()
+	# the pack trail between North Dome and Snow Creek, both ways
+	for pair: Array in [["north_dome", "SnowCreekTrail", "snow_creek", "north_dome_trail"],
+			["snow_creek", "NorthDomeTrail", "north_dome", "snow_creek_trail"]]:
+		var path := "res://scenes/regions/%s.tscn" % pair[0]
+		if not ResourceLoader.exists(path):
+			continue
+		var region := (load(path) as PackedScene).instantiate() as Region
+		var door := region.find_child(pair[1], true, false) as RegionDoor
+		check(door != null and door.target_region == pair[2] and door.target_spawn == pair[3] and door.minutes == 75,
+			"%s's %s leads to %s" % pair.slice(0, 3))
+		region.free()
+		var target := (load("res://scenes/regions/%s.tscn" % pair[2]) as PackedScene).instantiate() as Region
+		check(target.get_spawn(pair[3]) != null, "%s has the %s spawn" % [pair[2], pair[3]])
+		target.free()
 	check("yosemite_point" in Discoveries.VIEWPOINTS and "eagle_peak" in Discoveries.VIEWPOINTS,
 		"Yosemite Point and Eagle Peak look over the whole Valley")
 

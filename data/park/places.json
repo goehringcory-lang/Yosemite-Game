@@ -626,6 +626,18 @@
 			"region": "north_dome"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek",
+			"name": "Snow Creek",
+			"region": "snow_creek"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek Footbridge",
+			"name": "Snow Creek Footbridge",
+			"region": "snow_creek"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "sunrise_camp/Sunrise High Sierra Camp",
 			"name": "Sunrise High Sierra Camp",
@@ -678,6 +690,18 @@
 			"key": "taft_point/Roosevelt Meadow",
 			"name": "Roosevelt Meadow",
 			"region": "taft_point"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tenaya_canyon/Tenaya Canyon",
+			"name": "Tenaya Canyon",
+			"region": "tenaya_canyon"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tenaya_canyon/Mirror Meadow",
+			"name": "Mirror Meadow",
+			"region": "tenaya_canyon"
 		},
 		{
 			"hub": "yosemite_valley",
