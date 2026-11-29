@@ -60,7 +60,7 @@ const C := "res://assets/sprites/curry/"
 const DIR := "res://scenes/regions/"
 const SCENES := ["el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow",
 	"four_mile_trailhead", "bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek", "crows_camp",
-	"big_oak_flat_junction", "crane_flat", "little_yosemite_valley", "half_dome"]
+	"big_oak_flat_junction", "little_yosemite_valley", "half_dome"]
 
 const FOREST_TABLE := [["tree_ponderosa", 4.0], ["tree_incense_cedar", 3.5], ["tree_black_oak", 2.5], ["tree_white_fir", 1.2], ["tree_dogwood", 1.0]]
 ## The forest above Nevada Fall, at 6,000 to 7,000 feet: white fir, sugar
@@ -86,7 +86,7 @@ func _ready() -> void:
 		"housekeeping_camp": _housekeeping_camp, "upper_pines": _upper_pines,
 		"happy_isles": _happy_isles, "tenaya_creek": _tenaya_creek,
 		"mirror_lake": _mirror_lake, "crows_camp": _crows_camp,
-		"big_oak_flat_junction": _big_oak_flat_junction, "crane_flat": _crane_flat,
+		"big_oak_flat_junction": _big_oak_flat_junction,
 		"little_yosemite_valley": _little_yosemite_valley, "half_dome": _half_dome,
 	}
 	var only := OS.get_environment("ONLY").split(",", false)
@@ -393,52 +393,7 @@ func _big_oak_flat_junction() -> void:
 	_finish("big_oak_flat_junction", 2.0)
 
 
-# ================================================================ Crane Flat
-
-## A meadow in the red fir and white fir at 6,200 feet, at the top of Big
-## Oak Flat Road, where the Tioga Road leaves for the high country. Big Oak
-## Flat Road goes on west out of the park.
-func _crane_flat() -> void:
-	_begin(64, 36, 1961)
-	_ellipse(30.0, 11.0, 17.0, 5.0, Terrain.MEADOW, 0.3)
-	_ellipse(27.0, 11.0, 7.0, 2.5, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
-	_path([Vector2(32, 37), Vector2(32, 28), Vector2(31, 22)], 2, Terrain.ROAD)
-	_path([Vector2(-1, 23), Vector2(16, 22), Vector2(31, 22), Vector2(48, 21), Vector2(65, 20)], 2, Terrain.ROAD)
-	# A turnout at the corner, where drivers stop before the high country.
-	fill(36, 23, 44, 25, Terrain.PARKING)
-	_path([Vector2(24, 21), Vector2(26, 16), Vector2(28, 13)], 1, Terrain.TRAIL, 0.5)
-	_mark_open()
-
-	start_region("CraneFlat", "crane_flat", "Crane Flat", Vector2(-119.7987, 37.7536))
-	paint_ground()
-	_save_ground_art("ground_crane_flat", 1961)
-	_info_sign("CraneFlatSign", foot(26, 15), "Crane Flat",
-		"A meadow at about 6,200 feet, named for the sandhill cranes that once stopped here on their migrations. Snow lies deep here in winter, when the meadow is a place to ski and snowshoe.")
-	_info_sign("TiogaRoadSign", foot(52, 21), "Tioga Road",
-		"Highway 120 east: 39 miles across the high country to Tuolumne Meadows, then over Tioga Pass at nearly 10,000 feet. Snow closes it from about November until late May or June. The Tuolumne Grove of giant sequoias is just up the road.")
-	_info_sign("BigOakFlatWestSign", foot(8, 22), "Big Oak Flat Road",
-		"Highway 120 goes on west past the Big Oak Flat Entrance, out of the park to Groveland and the gold country.")
-	for car: Array in [[38, 25, 2], [43, 25, 9]]:
-		decor("Car%d" % car[0], C + "car_%d.png" % car[2], foot(car[0], car[1]), Vector2(24, 12))
-	_dress(70, 70)
-	marker("arrival", 31, 22.5)
-	marker("south", 32.5, 34)
-	marker("east", 61, 20.5)
-	# (beside the road, not on it: within 200 px of the way back, but walking
-	# on west after arriving from Hetch Hetchy doesn't carry you back out)
-	marker("west", 4.5, 20)
-	marker("meadow", 30, 11)
-	place("Crane Flat", 30, 14, 14)
-	_long_road("BigOakFlatRoadDown", tile_pos(32.5, 35.5), Vector2(48, 12), "Big Oak Flat Road", "big_oak_flat_junction", "north", 20, 9.2)
-	# West toward the Big Oak Flat Entrance, where Evergreen Road turns off
-	# north to Hetch Hetchy (build_hetch_hetchy.gd).
-	_long_road("BigOakFlatRoadWest", tile_pos(-0.5, 22.5), Vector2(12, 48), "Evergreen Road and Hetch Hetchy Road", "hetch_hetchy", "road_in", 35, 16.0)
-	# The Tioga Road east: the drive to Tuolumne (its closure and lock hold
-	# as on the map), with its first stop at Tenaya Lake (build_tenaya_lake.gd).
-	_drive_on("TiogaRoad", tile_pos(63.5, 20.5), Vector2(12, 48), "Tioga Road", "tuolumne_meadows", 55, 30.0)
-	_exits.get_node("TiogaRoad").set("stop_region", "tenaya_lake")
-	_exits.get_node("TiogaRoad").set("stop_spawn", "west")
-	_finish("crane_flat", 2.0)
+# Crane Flat and its groves are built by build_crane_flat.gd.
 
 
 # ================================================================ Leidig Meadow
