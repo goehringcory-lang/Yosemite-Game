@@ -56,10 +56,10 @@ func _ready() -> void:
 	await _seconds(0.5)
 	check(guide._target is Forageable, "and the arrow finds something to pick up")
 	var start := Perks.stat("forage")
-	check(guide.text_for("gather").ends_with("%d/3" % mini(start, 3)), "the card counts what's gathered")
-	Perks.note("forage", 3)
+	check(guide.text_for("gather").ends_with("%d/%d" % [mini(start, FirstDay.GATHER_COUNT), FirstDay.GATHER_COUNT]), "the card counts what's gathered")
+	Perks.note("forage", FirstDay.GATHER_COUNT)
 	await _seconds(1.4)
-	check(guide.current() == "backpack", "three finds, then the backpack (got %s)" % guide.current())
+	check(guide.current() == "backpack", "enough finds, then the backpack (got %s)" % guide.current())
 	var journal: Journal = get_tree().get_first_node_in_group("journal")
 	journal.open(Journal.Tab.BACKPACK)
 	await _frames(3)
@@ -83,6 +83,32 @@ func _ready() -> void:
 	await _seconds(0.5)
 	check(guide._target is RegionExit and guide._target.target_region == "curry_village", "and the arrow finds the gate")
 
+	# past the gate, the story guide: "Next" between lessons, and the
+	# story's quest followed on the map so the gold pin leads there
+	check(not guide.guiding(), "no story guide before heading out")
+	guide.mark("head_out")
+	guide.mark("map")
+	await _seconds(1.4)
+	check(guide.guiding(), "heading out starts the story guide")
+	check(guide.current() == FirstDay.NEXT, "between lessons the card shows the next step (got %s)" % guide.current())
+	check(guide.text_for(FirstDay.NEXT).begins_with("Next: "), "and says it: %s" % guide.text_for(FirstDay.NEXT))
+	check(str(MapFog.tracked.get("kind", "")) == "quest" and str(MapFog.tracked.get("id", "")) == "clark_register",
+		"and follows the story's quest on the map (%s)" % str(MapFog.tracked))
+	check(not guide._arrow.visible, "with the map's pin leading, not a second arrow")
+	# a long step wraps instead of running across the screen
+	await _frames(3)
+	check(guide._card.size.x <= FirstDay.LINE_WIDTH + 40.0, "the card stays narrow (%.0f px)" % guide._card.size.x)
+	# the next quest is followed when this one moves on
+	QuestLog.talk_to("mountain_shop")
+	await _seconds(1.0)
+	check(str(MapFog.tracked.get("id", "")) == "shop_guidebook", "the next quest is followed once one is done (%s)" % str(MapFog.tracked.get("id", "")))
+	# something you follow yourself wins
+	MapFog.tracked = {"kind": "hub", "id": "glacier_point", "label": "Glacier Point", "lonlat": [-119.57, 37.73], "region": "glacier_point"}
+	MapFog.tracked_changed.emit()
+	await _seconds(1.0)
+	check(str(MapFog.tracked.get("id", "")) == "glacier_point", "and the guide leaves your own choice alone")
+	MapFog.untrack()
+
 	# the evening lessons wait for evening
 	check(not guide._ready_for("sleep"), "bed waits for the evening")
 	GameClock.minutes = FirstDay.BED_HOUR * 60 + 5
@@ -91,6 +117,9 @@ func _ready() -> void:
 	check(guide._find_target("sleep") != null, "and the arrow finds the tent")
 	GameClock.day_started.emit(GameClock.day + 1, GameClock.season, GameClock.year)
 	check("sleep" in guide.done, "a new morning finishes it")
+	check(not guide._ready_for("climb"), "the climb lesson waits for Wren's quest")
+	check(not guide._ready_for("follow"), "the map lesson waits for the first climb")
+	check(guide.text_for("follow").contains("[M]"), "and names the map key")
 	check(not guide._ready_for("fish"), "fishing waits for a rod")
 	Gear.add(Fishing.ROD)
 	check(guide._ready_for("fish"), "and comes up once there is one")
