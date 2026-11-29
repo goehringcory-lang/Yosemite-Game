@@ -20,12 +20,6 @@
 				"south_entry"
 			]
 		},
-		"badger_pass": {
-			"bridalveil_creek": [
-				"GlacierPointRoadNorth",
-				"south"
-			]
-		},
 		"big_oak_flat_junction": {
 			"el_capitan_meadow": [
 				"ToElCapitan",
@@ -33,14 +27,6 @@
 			]
 		},
 		"bridalveil_creek": {
-			"badger_pass": [
-				"GlacierPointRoadSouth",
-				"north"
-			],
-			"dewey_point": [
-				"McGurkMeadowTrail",
-				"mcgurk_trail"
-			],
 			"glacier_point": [
 				"GlacierPointRoadNorth",
 				"road_south"
@@ -63,8 +49,8 @@
 			]
 		},
 		"crows_camp": {
-			"tenaya_canyon": [
-				"ToTenayaCanyon",
+			"mirror_lake": [
+				"ToMirrorLake",
 				"cairn"
 			]
 		},
@@ -80,18 +66,6 @@
 			"upper_pines": [
 				"EastRoad",
 				"west"
-			]
-		},
-		"dewey_point": {
-			"bridalveil_creek": [
-				"McGurkMeadowTrail",
-				"mcgurk_trail"
-			]
-		},
-		"donohue_pass": {
-			"lyell_canyon": [
-				"ToLyellCanyon",
-				"south"
 			]
 		},
 		"el_capitan_meadow": {
@@ -188,16 +162,6 @@
 				"west_road"
 			]
 		},
-		"lyell_canyon": {
-			"donohue_pass": [
-				"ToDonohuePass",
-				"north"
-			],
-			"tuolumne_meadows": [
-				"ToTuolumne",
-				"lyell_canyon_trail"
-			]
-		},
 		"may_lake": {
 			"tenaya_lake": [
 				"MayLakeRoad",
@@ -205,9 +169,9 @@
 			]
 		},
 		"mirror_lake": {
-			"tenaya_canyon": [
-				"ToTenayaCanyonSouth",
-				"south_loop"
+			"crows_camp": [
+				"ToCrowsCamp",
+				"west"
 			],
 			"tenaya_creek": [
 				"ToTenayaCreek",
@@ -218,16 +182,6 @@
 			"glacier_point": [
 				"PohonoTrailEast",
 				"pohono_west"
-			]
-		},
-		"tenaya_canyon": {
-			"crows_camp": [
-				"ToCrowsCamp",
-				"west"
-			],
-			"mirror_lake": [
-				"ToMirrorLakeSouth",
-				"tenaya_canyon_south"
 			]
 		},
 		"tenaya_creek": {
@@ -260,12 +214,6 @@
 				"north_entry"
 			]
 		},
-		"tioga_pass": {
-			"tuolumne_meadows": [
-				"TiogaRoadWest",
-				"east"
-			]
-		},
 		"tunnel_view": {
 			"bridalveil_fall": [
 				"ToBridalveil",
@@ -281,17 +229,9 @@
 				"GlenAulinTrail",
 				"south"
 			],
-			"lyell_canyon": [
-				"LyellCanyonTrail",
-				"west"
-			],
 			"tenaya_lake": [
 				"TiogaRoadWest",
 				"east"
-			],
-			"tioga_pass": [
-				"TiogaRoadEast",
-				"west"
 			],
 			"vogelsang": [
 				"RaffertyCreekTrail",
@@ -2354,11 +2294,6 @@
 				"MonoMeadowTrail",
 				"bridge",
 				60
-			],
-			"ostrander_lake": [
-				"OstranderLakeTrail",
-				"trail",
-				120
 			]
 		},
 		"cathedral_lakes": {
@@ -2404,30 +2339,11 @@
 				180
 			]
 		},
-		"dewey_point": {
-			"taft_point": [
-				"PohonoTrailEast",
-				"west",
-				60
-			],
-			"tunnel_view": [
-				"PohonoTrailWest",
-				"arrival",
-				60
-			]
-		},
 		"four_mile_trailhead": {
 			"union_point": [
 				"FourMileTrail",
 				"switchbacks_top",
 				120
-			]
-		},
-		"gaylor_lakes": {
-			"tioga_pass": [
-				"TrailToTiogaPass",
-				"gaylor_trailhead",
-				30
 			]
 		},
 		"glacier_point": {
@@ -2487,13 +2403,6 @@
 				240
 			]
 		},
-		"lyell_canyon": {
-			"vogelsang": [
-				"IrelandCreekTrail",
-				"evelyn_lake_trail",
-				200
-			]
-		},
 		"mariposa_grove": {
 			"wawona": [
 				"Hwy41North",
@@ -2525,13 +2434,6 @@
 				210
 			]
 		},
-		"snow_creek": {
-			"tenaya_canyon": [
-				"SnowCreekTrailDown",
-				"snow_creek_trail",
-				45
-			]
-		},
 		"sunrise_camp": {
 			"cathedral_lakes": [
 				"JMTNorth",
@@ -2555,29 +2457,10 @@
 			]
 		},
 		"taft_point": {
-			"dewey_point": [
+			"tunnel_view": [
 				"PohonoTrailWest",
-				"pohono_east",
-				60
-			]
-		},
-		"tenaya_canyon": {
-			"snow_creek": [
-				"SnowCreekTrail",
-				"switchbacks",
-				60
-			]
-		},
-		"tioga_pass": {
-			"gaylor_lakes": [
-				"GaylorLakesTrail",
-				"trailhead",
-				30
-			],
-			"mono_pass": [
-				"MonoPassTrail",
-				"north",
-				60
+				"arrival",
+				110
 			]
 		},
 		"union_point": {
@@ -2588,11 +2471,6 @@
 			]
 		},
 		"vogelsang": {
-			"lyell_canyon": [
-				"IrelandCreekTrail",
-				"ireland_creek_trail",
-				200
-			],
 			"merced_lake": [
 				"MercedLakeTrail",
 				"fletcher_creek_trail",
