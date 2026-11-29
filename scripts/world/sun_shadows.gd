@@ -261,6 +261,13 @@ func _rebake() -> void:
 	_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## Out of the tree (its region left, or laid beside one and dropped), a
+## bake may never have been drawn: paint it again when it comes back, and
+## only slide it along while it stays in (a seam crossing).
+func _exit_tree() -> void:
+	_painted_view = Rect2()
+
+
 ## Moves the baked picture by [param by] (world pixels) without painting
 ## it again.
 func _move_bake(by: Vector2) -> void:

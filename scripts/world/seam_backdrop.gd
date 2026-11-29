@@ -235,6 +235,11 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 	set_process(true)
 	if rect == _rect and maps == _maps and skies == _skies and places == _places \
 			and (not _job.is_empty() or _look_key() == _look):
+		# wanted now (arriving, the view settling): the rows still to come
+		# are laid at once, so the woods aren't seen filling in
+		if not soon and not _job.is_empty():
+			_lay_rows(_job, 1 << 62)
+			_finish_layout(_job)
 		return
 	_rect = rect
 	_maps = maps
