@@ -8,19 +8,18 @@ extends RefCounted
 ##
 ## ClimbState tags every hold of a pitch with "shape" and "foot" when it
 ## builds it ([method tag]). The climber is painted with the hand shape of
-## the hold each hand is on (ClimberHD), the grip close-up shows it big
-## (ClimbGripView), and anything that plays on how a hold is taken (the
-## controls, the skill game) can read the same tags.
+## the hold each hand is on (ClimberHD), and anything that plays on how a
+## hold is taken (the controls, the skill game) can read the same tags.
 ##
 ## Tagging uses no random numbers, so it never changes the holds a seed makes.
 
-## Every hand shape, in the order the close-up sheet shows them.
+## Every hand shape.
 const HANDS := ["jug", "edge", "crimp", "pinch", "sidepull", "gaston", "undercling", "palm",
 	"finger_jam", "hand_jam", "fist_jam", "tool"]
 ## Every foot technique.
 const FEET := ["edge", "smear", "toe_jam", "step"]
 
-## The word the close-up shows under each shape.
+## Display names for each shape.
 const LABELS := {
 	"jug": "Jug", "edge": "Edge", "crimp": "Crimp", "pinch": "Pinch", "sidepull": "Sidepull",
 	"gaston": "Gaston", "undercling": "Undercling", "palm": "Palm press", "finger_jam": "Finger jam",

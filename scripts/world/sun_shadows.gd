@@ -196,6 +196,10 @@ func _process(delta: float) -> void:
 	var vp := get_viewport()
 	var camera := vp.get_camera_2d()
 	_view = _view_rect_for(vp, camera)
+	var reg_bounds := region.get_bounds()
+	reg_bounds.position += region.global_position
+	if not reg_bounds.grow(400.0).intersects(_view):
+		return
 	var scale_now := _window_scale_for(vp, camera)
 	if (_lean - _painted_lean).length() > LEAN_STEP or not _painted_view.encloses(_view) \
 			or global_position != _painted_at or scale_now != _bake_scale:
@@ -332,6 +336,7 @@ func _scan() -> void:
 		ids[i] = _still[i].get_instance_id()
 	if ids != _still_ids:
 		_still_ids = ids
+		_rebuild_still_grid(to_region, reg_identity)
 		_dirty = true
 	_placed = placed
 	if _upright_tex.size() > _casters.size() * 3 + 512:
@@ -352,6 +357,7 @@ func _animated(caster: CanvasItem) -> void:
 	if i >= 0:
 		_still.remove_at(i)
 		_movers.append(caster)
+		_still_grid.clear()
 		_dirty = true
 
 
@@ -436,6 +442,30 @@ func _view_rect_for(vp: Viewport, camera: Camera2D) -> Rect2:
 	return Rect2(center - size / 2.0, size)
 
 
+## Coarse 256px spatial grid for still casters: Vector2i -> Array[CanvasItem].
+const STILL_CELL := 256.0
+var _still_grid := {}
+var _still_max_reach := 256.0
+
+
+func _rebuild_still_grid(to_region: Transform2D, reg_identity: bool) -> void:
+	_still_grid.clear()
+	_still_max_reach = 128.0
+	for caster in _still:
+		var xform := caster.get_global_transform()
+		var local_foot := xform.origin if reg_identity else (to_region * xform).origin
+		var rect := _rect_of(caster)
+		var reach := rect.size.y * MAX_LENGTH + rect.size.x
+		if reach > _still_max_reach:
+			_still_max_reach = reach
+		var key := Vector2i(floori(local_foot.x / STILL_CELL), floori(local_foot.y / STILL_CELL))
+		var bucket: Variant = _still_grid.get(key)
+		if bucket == null:
+			_still_grid[key] = [caster]
+		else:
+			(bucket as Array).append(caster)
+
+
 ## The moving casters' shadows, every frame.
 func _paint() -> void:
 	if _movers.is_empty():
@@ -446,7 +476,23 @@ func _paint() -> void:
 ## The still casters' shadows, over the view and a margin round it, in white
 ## into the bake (whose canvas transform takes world pixels to its own).
 func _paint_still() -> void:
-	_paint_casters(Transform2D.IDENTITY, _still_painter, _still, _painted_view, Color.WHITE)
+	if _still_grid.is_empty():
+		_paint_casters(Transform2D.IDENTITY, _still_painter, _still, _painted_view, Color.WHITE)
+		return
+	var reg_origin := region.global_position
+	var local_view := Rect2(_painted_view.position - reg_origin, _painted_view.size).grow(_still_max_reach)
+	var cx0 := floori(local_view.position.x / STILL_CELL)
+	var cx1 := floori(local_view.end.x / STILL_CELL)
+	var cy0 := floori(local_view.position.y / STILL_CELL)
+	var cy1 := floori(local_view.end.y / STILL_CELL)
+	var visible_still: Array[CanvasItem] = []
+	for cy in range(cy0, cy1 + 1):
+		for cx in range(cx0, cx1 + 1):
+			var bucket: Variant = _still_grid.get(Vector2i(cx, cy))
+			if bucket != null:
+				visible_still.append_array(bucket as Array)
+	if not visible_still.is_empty():
+		_paint_casters(Transform2D.IDENTITY, _still_painter, visible_still, _painted_view, Color.WHITE)
 
 
 func _paint_casters(to_local: Transform2D, painter: Node2D, casters: Array[CanvasItem], view: Rect2, color: Color) -> void:

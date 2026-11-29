@@ -6,6 +6,8 @@ extends Sprite2D
 @export var strength := 1.0
 
 static var _add_mat: CanvasItemMaterial
+static var _cached_t := -1.0
+static var _cached_night := 0.0
 var _last_night := -1.0
 
 
@@ -20,9 +22,12 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var t := Sun.gradient_progress()
-	var evening := smoothstep(0.66, 0.84, t)
-	var morning := 1.0 - smoothstep(0.2, 0.3, t)
-	var night := maxf(evening, morning)
+	if t != _cached_t:
+		_cached_t = t
+		var evening := smoothstep(0.66, 0.84, t)
+		var morning := 1.0 - smoothstep(0.2, 0.3, t)
+		_cached_night = maxf(evening, morning)
+	var night := _cached_night
 	if absf(night - _last_night) < 0.0005:
 		return
 	_last_night = night

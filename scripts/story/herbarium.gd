@@ -29,7 +29,7 @@ const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahw
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
 	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek"]
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
-const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "merced_lake",
+const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass",
 	"white_wolf", "yosemite_creek", "ten_lakes"]
 ## South-rim areas outside Glacier Point that count under Glacier Point's hub.
 const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek"]

@@ -5,7 +5,7 @@ extends Node
 ## skips ahead after a long frame, or cuts, shows up in numbers.
 ## Needs a window (not --headless):
 ##   xvfb-run godot --path . res://tools/perf/fade_profile.tscn
-## Environment: TRANS_ONLY (one kind: door, fade, journey, drive),
+## Environment: TRANS_ONLY (one kind: door, fade, trail, drive),
 ## TRANS_CSV (a path for every frame's numbers).
 
 var _world: Node
@@ -31,7 +31,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var only := OS.get_environment("TRANS_ONLY")
 	var csv := ""
-	for kind in ["door", "door_back", "fade", "journey", "drive"]:
+	for kind in ["door", "door_back", "fade", "trail", "drive"]:
 		if only != "" and not kind.begins_with(only):
 			continue
 		await _run(kind)
@@ -53,10 +53,8 @@ func _run(kind: String) -> void:
 		"door_back":
 			await _world.go_to_region("curry_village", "arrival")
 		"fade":
-			_world.journeys = false
 			await _world.go_to_region("happy_isles", "arrival", 20)
-			_world.journeys = true
-		"journey":
+		"trail":
 			await _world.go_to_region("glacier_point", "ledge_trail_top", 180, {"title": "Four Mile Trail", "on_foot": true})
 		"drive":
 			GameClock.minutes = 11 * 60
@@ -83,7 +81,7 @@ func _process(_delta: float) -> void:
 
 
 ## How much of the screen is covered this frame, 0 to 1: the HUD's fade,
-## the door picture still showing, or the trip map's veil.
+## or the door picture still showing.
 func _cover() -> float:
 	var hud: HUD = _world.hud
 	var amount: float = hud.fade.color.a if hud.fade.visible else 0.0
@@ -92,9 +90,6 @@ func _cover() -> float:
 		var mat := (door.get_child(0) as CanvasItem).material as ShaderMaterial
 		var progress = mat.get_shader_parameter("progress")
 		amount = maxf(amount, 1.0 - (float(progress) if progress != null else 0.0))
-	for child in _world.get_children():
-		if child is Journey:
-			amount = maxf(amount, child._alpha)
 	return amount
 
 

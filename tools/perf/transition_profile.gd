@@ -118,10 +118,6 @@ func _process(_delta: float) -> void:
 
 
 func _phase_now() -> int:
-	var journey := _world.get_node_or_null("Journey")
-	if journey:
-		var a: float = journey.get("_alpha")
-		return MOVING if journey.get("_running") or (a > 0.0 and a < 1.0) else STILL
 	var cover := _world.get_node_or_null("DoorCover")
 	if cover:
 		var wipe := (cover.get_child(0) as CanvasItem).material as ShaderMaterial
