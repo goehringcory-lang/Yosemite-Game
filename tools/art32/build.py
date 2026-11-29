@@ -79,6 +79,7 @@ CATEGORIES: dict[str, list[str]] = {
         "assets/sprites/merced_lake/*.png",
         "assets/sprites/lyell/*.png",
         "assets/sprites/vogelsang/*.png",
+        "assets/sprites/mariposa_grove/*.png",
         "assets/sprites/badger_pass/*.png",
         "assets/sprites/tioga/*.png",
         "assets/sprites/white_wolf/*.png",

@@ -24,6 +24,7 @@ const ELEVATION := {
 	"el_portal": 2000,
 	"hetch_hetchy": 3900,
 	"wawona": 4000,
+	"mariposa_grove": 6000,
 	"crane_flat": 6200,
 	"big_oak_flat_junction": 4800,
 	"little_yosemite_valley": 6100,

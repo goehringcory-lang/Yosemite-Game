@@ -63,14 +63,14 @@ const SHEET_BIRD_ROWS := 4
 ## Each squirrel (painted on WildlifeSheet): the seasons it's out and where.
 const SQUIRRELS := {
 	"western_gray_squirrel": {"seasons": [0, 1, 2, 3], "where": "low"},
-	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona"]},
-	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona"]},
+	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona", "mariposa_grove"]},
+	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona", "mariposa_grove"]},
 	"golden_mantled_ground_squirrel": {"seasons": [0, 1, 2], "where": "high"},
 }
 ## The high country, above the Valley's oaks: where the nutcrackers, the
 ## chickarees and the golden-mantled ground squirrels live.
 const HIGH_REGIONS := ["tuolumne_meadows", "tuolumne_lodge", "glacier_point", "half_dome", "little_yosemite_valley",
-	"crane_flat", "big_oak_flat_junction", "tenaya_lake", "taft_point", "cathedral_lakes", "glen_aulin", "union_point", "illilouette", "bridalveil_creek", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "snow_creek", "dewey_point", "badger_pass", "ostrander_lake", "white_wolf", "yosemite_creek", "ten_lakes"]
+	"crane_flat", "big_oak_flat_junction", "tenaya_lake", "taft_point", "cathedral_lakes", "glen_aulin", "union_point", "illilouette", "bridalveil_creek", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "snow_creek", "dewey_point", "badger_pass", "ostrander_lake", "mariposa_grove", "white_wolf", "yosemite_creek", "ten_lakes"]
 ## Butterflies of the Valley: western tiger swallowtail, California sister,
 ## Lorquin's admiral, a cabbage white (their columns on the sheet).
 const BUTTERFLY_KINDS := 4

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/story/pickup.tscn" id="4_r"]
+
+[node name="MariposaGroveStory" type="Node2D"]
+
+[node name="SequoiaCone" parent="." instance=ExtResource("4_r")]
+position = Vector2(3196, 2232)
+item_id = "sequoia_cone"
+found_text = "It lay among the duff at the foot of the Grizzly Giant, one of the thousands of cones the old tree carries. Galen Clark asked for one."
+
