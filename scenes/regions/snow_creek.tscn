@@ -869,6 +869,7 @@ label = "Snow Creek Trail, north to the Tioga Road"
 target_region = "tenaya_lake"
 target_spawn = "snow_creek_trailhead"
 minutes = 150
+closure = "tioga_road"
 
 [node name="PackTrailSign" type="StaticBody2D" parent="Entities" unique_id=758497838]
 position = Vector2(176, 608)

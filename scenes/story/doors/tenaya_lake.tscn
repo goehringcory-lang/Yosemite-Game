@@ -10,6 +10,7 @@ label = "Snow Creek Trail, south past Mount Watkins to the rim of Tenaya Canyon"
 target_region = "snow_creek"
 target_spawn = "tioga_trail"
 minutes = 150
+closure = "tioga_road"
 
 [node name="snow_creek_trailhead" type="Marker2D" parent="."]
 position = Vector2(400, 1232)

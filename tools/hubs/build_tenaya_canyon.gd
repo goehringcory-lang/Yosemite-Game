@@ -252,7 +252,7 @@ func _snow_creek() -> void:
 	_trail_door("SnowCreekTrailDown", foot(12, 46), "Snow Creek Trail, down the switchbacks to Mirror Lake",
 		CSCENE, "snow_creek_trail", 45)
 	_trail_door("SnowCreekTrailNorth", foot(50, 2), "Snow Creek Trail, north to the Tioga Road",
-		"tenaya_lake", "snow_creek_trailhead", 150)
+		"tenaya_lake", "snow_creek_trailhead", 150, "tioga_road")
 	if ResourceLoader.exists(NORTH_DOME):
 		_trail_door("NorthDomeTrail", foot(5, 18), "Pack trail west, toward Indian Rock and North Dome",
 			"north_dome", "snow_creek_trail", 75)
