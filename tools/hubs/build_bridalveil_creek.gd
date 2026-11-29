@@ -8,10 +8,13 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ##
 ## Layout (Glacier Point Road runs north to south-west through the map):
 ## - Glacier Point Road enters on the north edge (walk on to Glacier Point) and
-##   leaves on the south edge as the long drive back to the Valley, past
-##   Badger Pass and Chinquapin.
+##   leaves on the south edge, walking on into Badger Pass
+##   (build_badger_pass.gd).
 ## - West of the road, McGurk Meadow, a wet subalpine meadow, with the old
-##   McGurk cabin at its edge, reached by a short trail from the road.
+##   McGurk cabin at its edge, on the trail from the road that walks on off
+##   the west edge to the south rim at Dewey Point (build_dewey_point.gd).
+## - Across the road from the campground's turn, the Ostrander Lake trail
+##   (build_ostrander_lake.gd).
 ## - East of the road, Bridalveil Creek Campground in the firs, and the creek
 ##   itself, running north-west across the road under a bridge.
 ## - On the east side, the Mono Meadow trailhead, with the trail down to
@@ -25,6 +28,9 @@ const ROAD_LINE := [Vector2(37, 0), Vector2(37, 10), Vector2(34, 18), Vector2(28
 const CREEK := [Vector2(71, 36), Vector2(62, 31), Vector2(52, 27), Vector2(43, 24), Vector2(35, 20), Vector2(26, 14),
 	Vector2(16, 9), Vector2(6, 5), Vector2(-1, 3)]
 const CAMP_SITES := [[46, 11], [52, 10], [58, 12], [48, 16], [55, 16]]
+## The McGurk Meadow trail's row on the west edge, where it walks on into
+## Dewey Point.
+const MCGURK_ROW := 36
 
 
 func _ready() -> void:
@@ -60,11 +66,17 @@ func _bridalveil_layout() -> void:
 	_path([Vector2(39, 9), Vector2(44, 11)], 2, Terrain.TRAIL, 0.2)
 	# McGurk Meadow trail: a short trail west off the road to the cabin.
 	_path([Vector2(26, 32), Vector2(21, 33), Vector2(17, 34), Vector2(16, 34)], 1, Terrain.TRAIL, 0.25)
+	# ... and on past the cabin along the meadow's edge, off the west edge
+	# toward the Pohono Trail and Dewey Point.
+	_path([Vector2(16, 34), Vector2(10, 35), Vector2(4, 36), Vector2(0, 36)], 1, Terrain.TRAIL, 0.25)
+	fill(0, MCGURK_ROW, 3, MCGURK_ROW, Terrain.TRAIL)
 	# Mono Meadow trailhead lot beside the road, and the trail east to the meadow.
 	fill(27, 40, 31, 44, Terrain.PARKING)
 	_path([Vector2(31, 42), Vector2(42, 42), Vector2(52, 42), Vector2(62, 41), Vector2(65, 41)], 1, Terrain.TRAIL, 0.3)
 	_mark_open()
 	clear_trees(5, 28, 24, 48) # McGurk Meadow and its cabin
+	clear_trees(0, MCGURK_ROW - 2, 5, MCGURK_ROW + 2) # the McGurk trail at the edge
+	clear_trees(40, 4, 44, 8) # the Ostrander trailhead
 	clear_trees(40, 5, 64, 20) # the campground
 	clear_trees(26, 38, 32, 46) # trailhead lot
 	clear_trees(50, 42, 70, 52) # Mono Meadow
@@ -113,8 +125,15 @@ func _place_exits_bridalveil() -> void:
 	# North on foot to Glacier Point.
 	region_exit("GlacierPointRoadNorth", tile_pos(37, -0.5), Vector2(48, 12), "Glacier Point Road, north to Glacier Point",
 		"glacier_point", "road_south")
-	# South, the long drive back to the Valley, past Chinquapin and Badger Pass.
-	region_exit("GlacierPointRoadSouth", tile_pos(21, H - 1), Vector2(48, 16), "Glacier Point Road", "", "").set("travel_to", "yosemite_valley")
+	# South on foot along the road into Badger Pass.
+	region_exit("GlacierPointRoadSouth", tile_pos(21, H - 1), Vector2(48, 16), "Glacier Point Road, on to Badger Pass",
+		"badger_pass", "north")
+	# West along the McGurk Meadow trail to the Pohono Trail and Dewey Point.
+	region_exit("McGurkMeadowTrail", tile_pos(-0.5, MCGURK_ROW), Vector2(12, 48), "McGurk Meadow trail, to Dewey Point",
+		"dewey_point", "mcgurk_trail")
+	# South (across the road from the campground) up to Ostrander Lake.
+	_trail_door("OstranderLakeTrail", foot(42, 6), "Ostrander Lake Trail, 6.2 miles to the stone ski hut",
+		"ostrander_lake", "trail", 120)
 	# East down to Illilouette Creek.
 	_trail_door("MonoMeadowTrail", foot(66, 41), "Mono Meadow Trail, down to Illilouette Creek",
 		"illilouette", "bridge", 60)
@@ -125,6 +144,9 @@ func _place_markers_bridalveil() -> void:
 	marker("south", 20, H - 3)
 	marker("arrival", 38, 6)
 	marker("mcgurk_meadow", 14, 36)
+	marker("mcgurk_trail", 2, MCGURK_ROW)
+	marker("west", 2, MCGURK_ROW)
+	marker("ostrander_trailhead", 41, 8)
 	marker("campground", 50, 14)
 	marker("mono_meadow", 62, 42)
 	place("McGurk Meadow", 12, 40, 10)

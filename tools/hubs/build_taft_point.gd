@@ -13,7 +13,7 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## - East and west of the point, The Fissures: three deep parallel granite
 ##   chasms slicing back from the cliff edge, with narrow walkable granite
 ##   ledges between them.
-## - West along the rim, Crocker Point: a wind-scoured granite shelf with
+## - West along the rim, Profile Cliff: a wind-scoured granite shelf with
 ##   gnarled Jeffrey pines and open views down the canyon.
 ## - South of the rim, Roosevelt Meadow (a wet subalpine meadow and snowmelt
 ##   creek) framed by red fir and Jeffrey pine forest, with the Pohono Trail
@@ -45,11 +45,11 @@ func _taft_layout() -> void:
 		if x >= 44 and x <= 56:
 			rim = 3.0 # Taft Point juts north out over the abyss
 		elif x >= 12 and x <= 24:
-			rim = 4.0 # Crocker Point promontory
+			rim = 4.0 # Profile Cliff promontory
 		var depth := int(rim)
 		fill(x, 0, x, depth, Terrain.CLIFF)
 		fill(x, depth + 1, x, depth + 2, Terrain.GRANITE)
-	# Broad bare granite shelves behind Taft Point, The Fissures, and Crocker Point.
+	# Broad bare granite shelves behind Taft Point, The Fissures, and Profile Cliff.
 	_ellipse(50.0, 12.0, 22.0, 9.0, Terrain.GRANITE, 0.22, [Terrain.FIR])
 	_ellipse(18.0, 13.0, 11.0, 8.0, Terrain.GRANITE, 0.25, [Terrain.FIR])
 	_ellipse(74.0, 14.0, 10.0, 6.0, Terrain.GRANITE, 0.3, [Terrain.FIR])
@@ -66,7 +66,7 @@ func _taft_layout() -> void:
 	_ellipse(47.0, 41.0, 8.0, 4.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
 	_water(CREEK, 1, Terrain.CREEK, 0.25)
 	# Pohono Trail running east-west, plus spurs to Taft Point, The Fissures,
-	# Crocker Point, and a south backcountry clearing.
+	# Profile Cliff, and a south backcountry clearing.
 	_path([Vector2(4, 34), Vector2(18, 33), Vector2(34, 32), Vector2(50, 31), Vector2(68, 32), Vector2(95, 32)], 1, Terrain.TRAIL, 0.35)
 	_path([Vector2(50, 31), Vector2(50, 22), Vector2(50, 12), Vector2(50, 6)], 1, Terrain.TRAIL, 0.25)
 	_path([Vector2(50, 19), Vector2(40, 19), Vector2(34, 15)], 1, Terrain.TRAIL, 0.25)
@@ -77,7 +77,7 @@ func _taft_layout() -> void:
 	_path([Vector2(70, 32), Vector2(72, 38), Vector2(74, 42)], 1, Terrain.TRAIL, 0.25)
 	_mark_open()
 	clear_trees(30, 3, 69, 21) # Taft Point & The Fissures bare granite
-	clear_trees(10, 4, 27, 20) # Crocker Point bare rim
+	clear_trees(10, 4, 27, 20) # Profile Cliff bare rim
 	clear_trees(3, 30, 13, 38) # west Pohono trailhead
 	clear_trees(84, 28, 94, 36) # east Pohono trailhead
 	clear_trees(69, 40, 80, 48) # backcountry camp clearing
@@ -112,14 +112,14 @@ func _place_rim_features() -> void:
 		"7,503 feet. Named for President William Howard Taft, who rode here on horseback with John Muir in October 1909 and stood looking straight across the 3,500-foot gulf at El Capitan and Yosemite Falls.")
 	_info_sign("FissuresSign", foot(34, 15), "The Fissures",
 		"Deep, vertical fractures split the granite back from the lip of the cliff, dropping hundreds of feet straight down. Water freezing in old joints pried these blocks apart millimeter by millimeter. Mind your footing along the ledges.")
-	_info_sign("CrockerPointSign", foot(21, 10), "Crocker Point",
-		"A quiet granite promontory west of Taft Point along the Pohono Trail. Below you, Bridalveil Fall catches the afternoon wind and El Capitan's southwest face glows orange in late sun.")
+	_info_sign("CrockerPointSign", foot(21, 10), "Profile Cliff",
+		"The sheer cliff just west of Taft Point, named for the face its edge makes seen from the Valley floor. The Pohono Trail goes on west from here, down over Bridalveil Creek and out to Dewey and Crocker Points.")
 	_info_sign("RooseveltMeadowSign", foot(46, 33), "Roosevelt Meadow",
 		"A high red-fir glade fed by snowmelt springs. In summer, corn lilies and shooting stars crowd the wet grass, and great gray owls slip out of the firs at dusk to hunt voles.")
 	_info_sign("PohonoRimSign", foot(86, 30), "Pohono Trail",
-		"Runs thirteen miles along the south rim of Yosemite Valley, from Glacier Point past Sentinel Dome, Taft Point, and Crocker Point all the way down to Wawona Tunnel.")
+		"Runs thirteen miles along the south rim of Yosemite Valley, from Glacier Point past Sentinel Dome, Taft Point, Dewey Point and Crocker Point all the way down to Tunnel View.")
 
-	# Wind-sculpted sentinel Jeffrey pine at Crocker Point, plus erratic granite boulders.
+	# Wind-sculpted sentinel Jeffrey pine at Profile Cliff, plus erratic granite boulders.
 	decor("CrockerJeffrey", G + "sentinel_jeffrey.png", foot(14, 11), Vector2(12, 6))
 	for b: Array in [[32, 10], [46, 13], [57, 11], [67, 11], [12, 16], [24, 15], [72, 15]]:
 		_prop(_pick("rock_granite"), foot(b[0], b[1]))
@@ -135,10 +135,11 @@ func _place_trails_taft() -> void:
 	# (its west edge, by Sentinel Dome), with no fade.
 	region_exit("PohonoTrailEast", tile_pos(W - 0.5, 32), Vector2(12, 48),
 		"Pohono Trail, east to Sentinel Dome and Glacier Point", "glacier_point", "pohono_west")
-	# West down the Pohono Trail to Tunnel View.
+	# West along the Pohono Trail, over Bridalveil Creek to Dewey Point
+	# (build_dewey_point.gd).
 	_trail_door("PohonoTrailWest", foot(5, 34),
-		"Pohono Trail, down along the south rim to Tunnel View",
-		"tunnel_view", "arrival", 110, "four_mile_trail")
+		"Pohono Trail, west over Bridalveil Creek to Dewey Point",
+		"dewey_point", "pohono_east", 60, "four_mile_trail")
 
 
 func _place_markers_taft() -> void:
@@ -147,12 +148,12 @@ func _place_markers_taft() -> void:
 	marker("west", 8, 34)
 	marker("overlook", 50, 8)
 	marker("fissures", 35, 17)
-	marker("crocker_point", 18, 12)
+	marker("profile_cliff", 18, 12)
 	marker("roosevelt_meadow", 46, 35)
 	marker("camp", 73, 44)
 	place("Taft Point", 50, 10, 10)
 	place("The Fissures", 40, 13, 8)
-	place("Crocker Point", 18, 12, 8)
+	place("Profile Cliff", 18, 12, 8)
 	place("Roosevelt Meadow", 46, 40, 9)
 
 
