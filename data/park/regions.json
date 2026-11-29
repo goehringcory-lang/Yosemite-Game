@@ -443,6 +443,44 @@
 		},
 		{
 			"exit_points": {
+				"little_yosemite_valley": {
+					"at": [
+						944,
+						2317
+					],
+					"label": "Clouds Rest Trail, down the south face to the John Muir Trail and Little Yosemite Valley"
+				},
+				"sunrise_camp": {
+					"at": [
+						3168,
+						141
+					],
+					"label": "Sunrise Lakes Trail, east past the three Sunrise Lakes to Sunrise High Sierra Camp"
+				},
+				"tenaya_lake": {
+					"at": [
+						2448,
+						64
+					],
+					"label": "Sunrise Trail, down the switchbacks to Tenaya Lake"
+				}
+			},
+			"exits": [
+				"little_yosemite_valley",
+				"sunrise_camp",
+				"tenaya_lake"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "clouds_rest",
+			"indoors": false,
+			"lonlat": [
+				-119.4897,
+				37.7676
+			],
+			"name": "Clouds Rest"
+		},
+		{
+			"exit_points": {
 				"big_oak_flat_junction": {
 					"at": [
 						1056,
@@ -1345,6 +1383,13 @@
 		},
 		{
 			"exit_points": {
+				"clouds_rest": {
+					"at": [
+						1856,
+						416
+					],
+					"label": "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
+				},
 				"half_dome": {
 					"at": [
 						1840,
@@ -1379,22 +1424,15 @@
 						400
 					],
 					"label": "John Muir Trail, up Sunrise Creek to Sunrise High Sierra Camp"
-				},
-				"tenaya_lake": {
-					"at": [
-						1856,
-						416
-					],
-					"label": "Sunrise Trail, over Clouds Rest shoulder to Tenaya Lake"
 				}
 			},
 			"exits": [
+				"clouds_rest",
 				"half_dome",
 				"happy_isles",
 				"illilouette",
 				"merced_lake",
-				"sunrise_camp",
-				"tenaya_lake"
+				"sunrise_camp"
 			],
 			"hub": "yosemite_valley",
 			"id": "little_yosemite_valley",
@@ -1556,6 +1594,13 @@
 					],
 					"label": "John Muir Trail, north up Long Meadow over Cathedral Pass to Cathedral Lakes"
 				},
+				"clouds_rest": {
+					"at": [
+						48,
+						1792
+					],
+					"label": "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
+				},
 				"little_yosemite_valley": {
 					"at": [
 						1187,
@@ -1569,20 +1614,13 @@
 						1939
 					],
 					"label": "Merced Lake Trail, down Echo Creek to Merced Lake"
-				},
-				"tenaya_lake": {
-					"at": [
-						48,
-						1792
-					],
-					"label": "Sunrise Lakes Trail, west past the Sunrise Lakes to Tenaya Lake"
 				}
 			},
 			"exits": [
 				"cathedral_lakes",
+				"clouds_rest",
 				"little_yosemite_valley",
-				"merced_lake",
-				"tenaya_lake"
+				"merced_lake"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "sunrise_camp",
@@ -1655,6 +1693,13 @@
 		},
 		{
 			"exit_points": {
+				"clouds_rest": {
+					"at": [
+						1136,
+						1120
+					],
+					"label": "Sunrise Trail, south up the switchbacks toward Clouds Rest and the Sunrise Lakes"
+				},
 				"crane_flat": {
 					"at": [
 						0,
@@ -1662,26 +1707,12 @@
 					],
 					"label": "Tioga Road"
 				},
-				"little_yosemite_valley": {
-					"at": [
-						1040,
-						1072
-					],
-					"label": "Sunrise Trail, down to Little Yosemite Valley"
-				},
 				"may_lake": {
 					"at": [
 						192,
 						1472
 					],
 					"label": "May Lake Road, to May Lake"
-				},
-				"sunrise_camp": {
-					"at": [
-						1136,
-						1120
-					],
-					"label": "Sunrise Lakes Trail, past the Sunrise Lakes to Sunrise High Sierra Camp"
 				},
 				"tuolumne_meadows": {
 					"at": [
@@ -1692,10 +1723,9 @@
 				}
 			},
 			"exits": [
+				"clouds_rest",
 				"crane_flat",
-				"little_yosemite_valley",
 				"may_lake",
-				"sunrise_camp",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",

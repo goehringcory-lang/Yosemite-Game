@@ -6,10 +6,10 @@
 
 [node name="SunriseTrailUp" parent="." instance=ExtResource("1_door")]
 position = Vector2(1856, 416)
-label = "Sunrise Trail, over Clouds Rest shoulder to Tenaya Lake"
-target_region = "tenaya_lake"
-target_spawn = "sunrise_trailhead"
-minutes = 180
+label = "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
+target_region = "clouds_rest"
+target_spawn = "south"
+minutes = 150
 closure = "tioga_road"
 
 [node name="JMTSunriseCreek" parent="." instance=ExtResource("1_door")]

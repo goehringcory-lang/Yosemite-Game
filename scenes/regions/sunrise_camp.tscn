@@ -1760,7 +1760,7 @@ position = Vector2(176, 1728)
 collision_mask = 0
 script = ExtResource("7_ofa7r")
 title = "Sunrise Lakes Trail"
-text = "West over the shoulder of Sunrise Mountain to the three Sunrise Lakes, then down to Tenaya Lake: about five miles."
+text = "West over the shoulder of Sunrise Mountain to the three Sunrise Lakes and the junction below Clouds Rest, then down the switchbacks to Tenaya Lake: about seven and a half miles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SunriseLakesSign" unique_id=1796523382]
 texture = ExtResource("32_j0xab")
@@ -1813,10 +1813,10 @@ closure = "tioga_road"
 
 [node name="SunriseLakesTrail" parent="Entities" unique_id=1270295036 instance=ExtResource("33_a54hs")]
 position = Vector2(48, 1792)
-label = "Sunrise Lakes Trail, west past the Sunrise Lakes to Tenaya Lake"
-target_region = "tenaya_lake"
-target_spawn = "sunrise_trailhead"
-minutes = 160
+label = "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
+target_region = "clouds_rest"
+target_spawn = "sunrise_lakes_trail"
+minutes = 100
 closure = "tioga_road"
 
 [node name="JMTSouth" parent="Entities" unique_id=698727013 instance=ExtResource("33_a54hs")]

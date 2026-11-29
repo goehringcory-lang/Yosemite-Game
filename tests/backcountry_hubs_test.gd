@@ -42,8 +42,8 @@ func test_sunrise_traverse_and_tenaya_content(world: Node) -> void:
 
 	await world.go_to_region("little_yosemite_valley", "half_dome_trail")
 	var up: RegionDoor = world.region.entities.get_node_or_null("SunriseTrailUp")
-	check(up != null and up.target_region == "tenaya_lake" and up.target_spawn == "sunrise_trailhead" and up.closure == "tioga_road",
-		"LYV has SunriseTrailUp leading to Tenaya Lake (tioga_road seasonal closure)")
+	check(up != null and up.target_region == "clouds_rest" and up.target_spawn == "south" and up.closure == "tioga_road",
+		"LYV has SunriseTrailUp leading up Clouds Rest (tioga_road seasonal closure)")
 
 	# Closed in winter
 	GameClock.season = GameClock.Season.WINTER
@@ -51,24 +51,33 @@ func test_sunrise_traverse_and_tenaya_content(world: Node) -> void:
 	await get_tree().process_frame
 	check(world.region.region_id == "little_yosemite_valley", "Sunrise Trail is shut in winter")
 
-	# Open in summer: walk through to Tenaya Lake
+	# Open in summer: walk up over Clouds Rest, then down to Tenaya Lake
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.minutes = 9 * 60
 	var before := GameClock.minutes
 	up.interact(world.player)
 	for i in 600:
 		await get_tree().process_frame
-		if not world._busy and world.region.region_id == "tenaya_lake":
+		if not world._busy and world.region.region_id == "clouds_rest":
 			break
-	check(world.region.region_id == "tenaya_lake", "Sunrise Trail walks on foot from LYV to Tenaya Lake")
-	check(GameClock.minutes - before == up.minutes, "Sunrise Trail hike takes %d minutes (%d)" % [up.minutes, GameClock.minutes - before])
+	check(world.region.region_id == "clouds_rest", "the Clouds Rest Trail walks on foot from LYV to Clouds Rest")
+	check(GameClock.minutes - before == up.minutes, "the climb takes %d minutes (%d)" % [up.minutes, GameClock.minutes - before])
+	var north: RegionDoor = world.region.entities.get_node_or_null("SunriseTrailNorth")
+	check(north != null and north.target_region == "tenaya_lake", "Clouds Rest has the Sunrise Trail down to Tenaya Lake")
+	if north:
+		north.interact(world.player)
+		for i in 600:
+			await get_tree().process_frame
+			if not world._busy and world.region.region_id == "tenaya_lake":
+				break
+	check(world.region.region_id == "tenaya_lake", "the Sunrise Trail arrives at Tenaya Lake")
 
-	# Tenaya Lake content: SunriseTrailDown, BackcountryCamp, TenayaLakeBasin
-	var down: RegionDoor = world.region.entities.get_node_or_null("SunriseTrailDown")
+	# Tenaya Lake content: the Sunrise Trail back up, BackcountryCamp, TenayaLakeBasin
+	var back_up: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
 	var camp: BackcountryCamp = world.region.entities.get_node_or_null("TenayaCamp")
 	var water: FishingWater = world.region.entities.get_node_or_null("TenayaLakeBasin")
-	check(down != null and down.target_region == "little_yosemite_valley" and down.target_spawn == "half_dome_trail",
-		"Tenaya Lake has SunriseTrailDown back to LYV")
+	check(back_up != null and back_up.target_region == "clouds_rest" and back_up.target_spawn == "north",
+		"Tenaya Lake has the Sunrise Trail back up toward Clouds Rest")
 	check(camp != null and camp.wake_spot == "sunrise_trailhead" and camp.place_name == "Tenaya Lake",
 		"Tenaya Lake has a backcountry camp site at Sunrise Trailhead")
 	check(Backcountry.is_backcountry("tenaya_lake"), "Tenaya Lake counts as a backcountry region")
