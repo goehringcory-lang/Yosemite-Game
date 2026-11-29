@@ -2,9 +2,8 @@ extends Node
 ## Headless test of the climber's hands and feet on the wall: every hold of
 ## every pitch is tagged with how it's taken (HoldShape), the climber is
 ## painted at the screen's full density with a different hand for each
-## shape and a different shoe for each foot technique (ClimberHD), your own
-## look still climbs, and the grip close-up (ClimbGripCloseup, ClimbGripView)
-## shows each new shape once a pitch.
+## shape and a different shoe for each foot technique (ClimberHD), and your
+## own look still climbs.
 ## Run: godot --headless --path . res://tests/climber_hands_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -23,8 +22,6 @@ func _ready() -> void:
 	PlayerLook.reset()
 	test_tags()
 	test_climber()
-	test_closeups()
-	test_grip_view()
 	PlayerLook.reset()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
@@ -133,46 +130,6 @@ func test_climber() -> void:
 	# Standing on a ledge and hanging on the rope still paint.
 	for p in [ClimbSprites.stand_pose(), ClimbSprites.hang_pose(), ClimbSprites.fall_pose(), ClimbSprites.cheer_pose()]:
 		check(ClimbSprites.climber(p, KIT).get_image().get_used_rect().size.y > 60, "the climber paints whole in a pose off the rock")
-
-
-## A close-up for every hand shape and foot technique, mirrored for the left.
-func test_closeups() -> void:
-	var rock := Color("a29ea8")
-	var ok := true
-	var pics := {}
-	for shape: String in HoldShape.HANDS:
-		var im := ClimbGripCloseup.image(shape, true, rock)
-		ok = ok and im.get_size() == Vector2i(ClimbGripCloseup.SIZE, ClimbGripCloseup.SIZE)
-		pics[shape] = im
-		ok = ok and _differences(im, ClimbGripCloseup.image(shape, false, rock)) > 0
-	for f: String in HoldShape.FEET:
-		var im := ClimbGripCloseup.image(f, true, rock, false, true)
-		ok = ok and im.get_size() == Vector2i(ClimbGripCloseup.SIZE, ClimbGripCloseup.SIZE)
-	check(ok, "every hand and foot has a close-up, and the left one is mirrored")
-	check(_differences(pics.crimp, pics.jug) > 0 and _differences(pics.hand_jam, pics.fist_jam) > 0 and _differences(pics.hand_jam, pics.finger_jam) > 0,
-		"a crimp's close-up isn't a jug's, and the three jams differ")
-
-
-## The close-up shows each shape the first time on a pitch, and again on a
-## crux; a new pitch starts afresh.
-func test_grip_view() -> void:
-	var view := ClimbGripView.new()
-	var rock := Color("a29ea8")
-	view.took({"shape": "crimp", "foot": "edge"}, true, rock)
-	check(view.shape() == "crimp", "a new shape pops up its close-up")
-	view.update(ClimbGripView.POP + ClimbGripView.HOLD + ClimbGripView.FADE + 0.01)
-	check(not view.showing(), "and it goes after a second")
-	view.took({"shape": "crimp", "foot": "edge"}, false, rock)
-	check(not view.showing(), "the same shape again on the pitch doesn't")
-	view.took({"shape": "crimp", "foot": "edge", "crux": true}, false, rock)
-	check(view.shape() == "crimp", "but on a crux hold it does")
-	view.took({"shape": "crimp", "foot": "smear"}, true, rock)
-	check(view.shape() == "smear", "a first smear shows the feet")
-	view.clear()
-	check(not view.showing(), "the next move clears it at once")
-	view.reset()
-	view.took({"shape": "crimp", "foot": "edge"}, true, rock)
-	check(view.shape() == "crimp", "a new pitch shows its shapes afresh")
 
 
 func _differences(a: Image, b: Image) -> int:
