@@ -165,11 +165,12 @@ func _place_lake() -> void:
 
 
 func _place_roads_tenaya() -> void:
-	# West, back down the Tioga Road to Crane Flat; the drive's closure and
+	# West, back down the Tioga Road to the Yosemite Creek bridge (then White
+	# Wolf and Crane Flat: build_white_wolf.gd); the drive's closure and
 	# lock hold as on the map (RegionExit.drive_to with stop_region).
-	_drive_on("TiogaRoadWest", tile_pos(-0.5, 35.5), Vector2(12, 48), "Tioga Road", "yosemite_valley", 55, 30.0)
+	_drive_on("TiogaRoadWest", tile_pos(-0.5, 35.5), Vector2(12, 48), "Tioga Road", "yosemite_valley", 18, 10.5)
 	var west := _exits.get_node("TiogaRoadWest")
-	west.set("stop_region", "crane_flat")
+	west.set("stop_region", "yosemite_creek")
 	west.set("stop_spawn", "east")
 	# East, on along the lake to Tuolumne Meadows: the same high country, laid
 	# beside this map at the road (a seam), so you walk on with no trip.

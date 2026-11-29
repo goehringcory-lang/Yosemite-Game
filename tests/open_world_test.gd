@@ -82,6 +82,8 @@ func _check_doors_and_reach() -> void:
 			for exit in root.find_children("*", "RegionExit", true, false):
 				if exit.target_region != "":
 					to[exit.target_region] = true
+				if exit.stop_region != "":
+					to[exit.stop_region] = true
 				for hub_id in [exit.drive_to, exit.travel_to]:
 					if hub_id != "":
 						to[_arrival(hub_id)] = true

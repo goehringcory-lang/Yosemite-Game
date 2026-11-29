@@ -43,11 +43,11 @@ const GEO_TUOLUMNE_GROVE := Vector2(-119.8072, 37.7591)
 const GEO_MERCED_GROVE := Vector2(-119.8378, 37.7474)
 
 ## The Tioga Road's drive out of the east edge: to Tuolumne Meadows, with its
-## first stop (the White Wolf thread moves this to "white_wolf"/"west").
-const TIOGA_STOP_REGION := "tenaya_lake"
+## first stop (White Wolf, then Yosemite Creek and Tenaya Lake).
+const TIOGA_STOP_REGION := "white_wolf"
 const TIOGA_STOP_SPAWN := "west"
-const TIOGA_MINUTES := 55
-const TIOGA_MILES := 30.0
+const TIOGA_MINUTES := 25
+const TIOGA_MILES := 15.0
 
 ## Crane Flat, in tiles (16px).
 const CW := 120

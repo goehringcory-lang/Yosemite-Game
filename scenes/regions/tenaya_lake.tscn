@@ -4316,10 +4316,10 @@ position = Vector2(0, 1152)
 script = ExtResource("41_2ql6i")
 label = "Tioga Road"
 drive_to = "yosemite_valley"
-stop_region = "crane_flat"
+stop_region = "yosemite_creek"
 stop_spawn = "east"
-minutes = 55
-miles = 30.0
+minutes = 18
+miles = 10.5
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/TiogaRoadWest" unique_id=1768635147]
 shape = SubResource("RectangleShape2D_r62hb")

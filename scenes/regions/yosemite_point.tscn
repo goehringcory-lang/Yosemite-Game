@@ -48,6 +48,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_4.png" id="46_204ql"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_5.png" id="47_lisv6"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/lost_arrow.png" id="48_ekk6p"]
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="49_wwdoor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uawcy"]
 size = Vector2(32, 8)
@@ -1220,6 +1221,14 @@ script = ExtResource("4_ky0qt")
 
 [node name="Entities" type="Node2D" parent="." unique_id=2081995345]
 y_sort_enabled = true
+
+[node name="YosemiteCreekTrail" parent="Entities" unique_id=1720558844 instance=ExtResource("49_wwdoor")]
+position = Vector2(1648, 128)
+label = "Yosemite Creek Trail, north up the creek to the Tioga Road"
+target_region = "yosemite_creek"
+target_spawn = "falls_trail"
+minutes = 200
+closure = "tioga_road"
 
 [node name="OverlookRail52_44" type="StaticBody2D" parent="Entities" unique_id=1616825218]
 position = Vector2(1680, 1438)

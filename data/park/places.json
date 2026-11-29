@@ -1028,6 +1028,30 @@
 			"region": "taft_point"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "ten_lakes/Ten Lakes",
+			"name": "Ten Lakes",
+			"region": "ten_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "ten_lakes/Ten Lakes Pass",
+			"name": "Ten Lakes Pass",
+			"region": "ten_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "ten_lakes/Grant Lakes",
+			"name": "Grant Lakes",
+			"region": "ten_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "ten_lakes/Half Moon Meadow",
+			"name": "Half Moon Meadow",
+			"region": "ten_lakes"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "tenaya_canyon/Tenaya Canyon",
 			"name": "Tenaya Canyon",
@@ -1374,6 +1398,48 @@
 			"key": "wawona/Wawona Meadow",
 			"name": "Wawona Meadow",
 			"region": "wawona"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "white_wolf/White Wolf",
+			"name": "White Wolf",
+			"region": "white_wolf"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "white_wolf/White Wolf Campground",
+			"name": "White Wolf Campground",
+			"region": "white_wolf"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "white_wolf/Lukens Lake",
+			"name": "Lukens Lake",
+			"region": "white_wolf"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "white_wolf/Harden Lake",
+			"name": "Harden Lake",
+			"region": "white_wolf"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "white_wolf/Lukens Lake Trailhead",
+			"name": "Lukens Lake Trailhead",
+			"region": "white_wolf"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "yosemite_creek/Yosemite Creek",
+			"name": "Yosemite Creek",
+			"region": "yosemite_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "yosemite_creek/Ten Lakes Trailhead",
+			"name": "Ten Lakes Trailhead",
+			"region": "yosemite_creek"
 		},
 		{
 			"hub": "yosemite_valley",

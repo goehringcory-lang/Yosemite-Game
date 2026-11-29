@@ -76,8 +76,9 @@ Agreed with the White Wolf area's thread: their post `PateValleyTrail` goes to
 `pate_valley/white_wolf_trail` (270 min, 9.5 mi, down); ours, `WhiteWolfTrail`, goes
 to `white_wolf/pate_valley_trail` (360 min up, closed with the Tioga Road, as White
 Wolf is on it). The builder lays our post as a trail door only when
-`scenes/regions/white_wolf.tscn` exists; until then it is a message at the trail's
-end. Rebuild (or hand-edit the exit into a `region_door.tscn`) once White Wolf lands.
+`scenes/regions/white_wolf.tscn` exists. Both doors are in place now (hand-edited
+into `pate_valley.tscn` and `white_wolf.tscn` when White Wolf merged; a rebuild of
+either lays the same door).
 
 ## Registries
 
