@@ -1670,10 +1670,10 @@ title = "Lower Cathedral Lake"
 
 [node name="JMTSouth" parent="Entities" unique_id=1233079331 instance=ExtResource("15_qs751")]
 position = Vector2(1744, 1952)
-label = "John Muir Trail, south over Cathedral Pass to Tenaya Lake"
-target_region = "tenaya_lake"
-target_spawn = "sunrise_trailhead"
-minutes = 85
+label = "John Muir Trail, south over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp"
+target_region = "sunrise_camp"
+target_spawn = "north"
+minutes = 100
 closure = "tioga_road"
 
 [node name="TreeLodgepoleC19" type="StaticBody2D" parent="Entities" unique_id=49072562]

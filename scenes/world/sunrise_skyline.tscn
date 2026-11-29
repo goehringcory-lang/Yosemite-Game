@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/seasonal_backdrop.gd" id="1_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/sunrise_skyline_summer.png" id="2_sky"]
+[ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="3_view"]
+[ext_resource type="Shader" path="res://assets/shaders/backdrop_unlit.gdshader" id="5_unlit"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_unlit"]
+shader = ExtResource("5_unlit")
+
+[node name="SunriseSkyline" type="Node2D"]
+y_sort_enabled = true
+
+[node name="LongMeadowBackdrop" type="Sprite2D" parent="."]
+z_index = -9
+position = Vector2(0, -344)
+texture = ExtResource("2_sky")
+centered = false
+material = SubResource("ShaderMaterial_unlit")
+script = ExtResource("1_sky")
+summer = "res://assets/sprites/tuolumne/sunrise_skyline_summer.png"
+winter = "res://assets/sprites/tuolumne/sunrise_skyline_winter.png"
+
+[node name="LongMeadowView" type="Node2D" parent="."]
+script = ExtResource("3_view")
+area = Rect2(1200, 0, 1600, 900)
+top = -344.0
+feather = 240.0
+landmark = "long_meadow_peaks"

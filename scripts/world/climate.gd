@@ -35,6 +35,7 @@ const ELEVATION := {
 	"cathedral_lakes": 9500,
 	"vogelsang": 10300,
 	"may_lake": 9270,
+	"sunrise_camp": 9400,
 }
 ## Areas not listed: their hub's height, or the Valley floor.
 const HUB_ELEVATION := {
