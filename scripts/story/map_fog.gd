@@ -68,6 +68,8 @@ func _ready() -> void:
 	add_to_group("persist")
 	_seen.resize(SIZE.x * SIZE.y)
 	_load_regions()
+	# a followed quest moves on with its steps, and is let go once it's done
+	QuestLog.changed.connect(refresh_tracked)
 
 
 func start_new_game() -> void:
