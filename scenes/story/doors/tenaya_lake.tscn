@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="1_door"]
+
+[node name="TenayaLakeDoors" type="Node2D"]
+
+[node name="SnowCreekTrail" parent="." instance=ExtResource("1_door")]
+position = Vector2(336, 1232)
+label = "Snow Creek Trail, south past Mount Watkins to the rim of Tenaya Canyon"
+target_region = "snow_creek"
+target_spawn = "tioga_trail"
+minutes = 150
+
+[node name="snow_creek_trailhead" type="Marker2D" parent="."]
+position = Vector2(400, 1232)
