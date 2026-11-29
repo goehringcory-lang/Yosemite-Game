@@ -42,7 +42,7 @@ travels on foot; a timed `RegionExit` would report a drive):
 | Vogelsang (Fletcher Creek) | north edge, at the ranger station junction | `vogelsang/merced_lake_trail` | `MercedLakeTrail` | `fletcher_creek_trail` | 210 | 7.6 |
 | Sunrise (Echo Creek) | west end, Echo Creek fork | `sunrise_camp/merced_lake_trail` | `MercedLakeTrail` | `echo_creek_trail` | 270 | 10.0 |
 
-The Sunrise link is built both ways: our `EchoCreekTrail` post and Sunrise's `MercedLakeTrail` (both closed with the Tioga Road), and the Tuolumne mule string now comes in this way. Until Vogelsang lands, `FletcherCreekTrail` only says where it goes.
+The Sunrise link is built both ways: our `EchoCreekTrail` post and Sunrise's `MercedLakeTrail` (both closed with the Tioga Road), and the Tuolumne mule string now comes in this way. Vogelsang is linked the same way: our `FletcherCreekTrail` post and Vogelsang's `MercedLakeTrail`.
 `vogelsang_trail` and `sunrise_trail` are kept as alias markers.
 
 Camp data for the shared High Sierra Camps registry: `data/park/high_sierra_camps/merced_lake.json`

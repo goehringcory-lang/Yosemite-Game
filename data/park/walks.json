@@ -763,29 +763,29 @@
 				2280,
 				1076
 			],
-			"corral@tuolumne_packer_lead|exit:EchoCreekTrail": [
+			"corral@tuolumne_packer_lead|exit:FletcherCreekTrail": [
 				2832,
 				880,
-				2620,
+				2900,
 				884,
-				348,
-				772,
-				188,
-				692,
-				180,
-				692
+				3516,
+				252,
+				3716,
+				68,
+				3732,
+				68
 			],
-			"corral@tuolumne_packer|exit:EchoCreekTrail": [
+			"corral@tuolumne_packer|exit:FletcherCreekTrail": [
 				2832,
 				880,
-				2620,
+				2900,
 				884,
-				348,
-				772,
-				188,
-				692,
-				180,
-				692
+				3516,
+				252,
+				3716,
+				68,
+				3732,
+				68
 			],
 			"dining_tent@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
 				2056,
@@ -803,28 +803,24 @@
 				2784,
 				904
 			],
-			"echo_creek_trail|corral@tuolumne_packer": [
-				208,
-				768,
-				1404,
-				820,
-				2620,
-				852,
-				2660,
+			"fletcher_creek_trail|corral@tuolumne_packer": [
+				3728,
+				112,
+				3028,
+				740,
+				2892,
 				884,
 				2836,
 				884,
 				2832,
 				880
 			],
-			"echo_creek_trail|corral@tuolumne_packer_lead": [
-				208,
-				768,
-				1404,
-				820,
-				2620,
-				852,
-				2660,
+			"fletcher_creek_trail|corral@tuolumne_packer_lead": [
+				3728,
+				112,
+				3028,
+				740,
+				2892,
 				884,
 				2836,
 				884,
@@ -1015,18 +1011,6 @@
 				2360,
 				1208
 			],
-			"merced_lake_trail|exit:JMTNorth": [
-				2928,
-				1891,
-				1868,
-				684,
-				1868,
-				644,
-				1500,
-				52,
-				1492,
-				52
-			],
 			"north|corral@tuolumne_packer": [
 				1488,
 				160,
@@ -1050,18 +1034,6 @@
 				1172,
 				2384,
 				1168
-			],
-			"north|exit:MercedLakeTrail": [
-				1488,
-				160,
-				2636,
-				1356,
-				2636,
-				1388,
-				2740,
-				1596,
-				3028,
-				1924
 			]
 		},
 		"tenaya_creek": {
@@ -1661,6 +1633,26 @@
 				920,
 				1688
 			],
+			"merced_lake_trail|exit:ToTuolumne": [
+				144,
+				2880,
+				516,
+				2204,
+				1140,
+				1324,
+				1140,
+				1212,
+				1388,
+				948,
+				1388,
+				916,
+				1612,
+				652,
+				1804,
+				236,
+				1876,
+				20
+			],
 			"north|corral@tuolumne_packer": [
 				1872,
 				96,
@@ -1700,6 +1692,28 @@
 				1652,
 				944,
 				1648
+			],
+			"north|exit:MercedLakeTrail": [
+				1872,
+				96,
+				1796,
+				252,
+				1172,
+				1012,
+				1060,
+				1276,
+				884,
+				1500,
+				884,
+				1524,
+				692,
+				1948,
+				236,
+				2628,
+				220,
+				2676,
+				100,
+				2932
 			]
 		},
 		"wawona": {
@@ -2345,6 +2359,11 @@
 				"EchoCreekTrail",
 				"merced_lake_trail",
 				270
+			],
+			"vogelsang": [
+				"FletcherCreekTrail",
+				"merced_lake_trail",
+				210
 			]
 		},
 		"sunrise_camp": {
@@ -2381,6 +2400,13 @@
 				"FourMileTrailDown",
 				"four_mile_trail",
 				45
+			]
+		},
+		"vogelsang": {
+			"merced_lake": [
+				"MercedLakeTrail",
+				"fletcher_creek_trail",
+				210
 			]
 		}
 	}

@@ -309,6 +309,12 @@ func _place_trails_vg() -> void:
 	# Rafferty Creek trail off the north edge, down to Tuolumne Meadows (a
 	# seam: the Meadows' map lies beside this one).
 	region_exit("ToTuolumne", tile_pos(ENTRY_X, -0.5), Vector2(64, 16), "Rafferty Creek Trail, to Tuolumne Meadows", "tuolumne_meadows", "rafferty_creek_trail")
+	# Down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles: a trail
+	# post at the west edge where the trail leaves.
+	if ResourceLoader.exists("res://scenes/regions/merced_lake.tscn"):
+		_trail_door("MercedLakeTrail", foot(2.5, MERCED_Y - 1),
+			"Fletcher Creek Trail, down past Emeric Lake to Merced Lake",
+			"merced_lake", "fletcher_creek_trail", 210, "tioga_road")
 
 
 func _place_markers_vg() -> void:

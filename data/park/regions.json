@@ -1472,11 +1472,19 @@
 						704
 					],
 					"label": "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp"
+				},
+				"vogelsang": {
+					"at": [
+						3728,
+						80
+					],
+					"label": "Fletcher Creek Trail, up past Emeric Lake to Vogelsang High Sierra Camp"
 				}
 			},
 			"exits": [
 				"little_yosemite_valley",
-				"sunrise_camp"
+				"sunrise_camp",
+				"vogelsang"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "merced_lake",
@@ -2055,6 +2063,13 @@
 		},
 		{
 			"exit_points": {
+				"merced_lake": {
+					"at": [
+						96,
+						2944
+					],
+					"label": "Fletcher Creek Trail, down past Emeric Lake to Merced Lake"
+				},
 				"tuolumne_meadows": {
 					"at": [
 						1872,
@@ -2064,6 +2079,7 @@
 				}
 			},
 			"exits": [
+				"merced_lake",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",
