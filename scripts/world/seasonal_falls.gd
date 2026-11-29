@@ -47,7 +47,7 @@ var _mist_alpha: Array[float] = []
 var _spray: Array[AmbientFx] = []
 ## The droplets and rainbow beside each spray (FallSpray).
 var _bows: Array[FallSpray] = []
-var _key := ""
+var _date_key := -1
 var _region_id := ""
 var _dry_area := {}
 var _ground: ShaderMaterial
@@ -91,7 +91,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if "%d:%d" % [GameClock.season, GameClock.day] != _key:
+	if GameClock.season * 64 + GameClock.day != _date_key:
 		apply()
 
 
@@ -117,7 +117,7 @@ func _kind_of(node: Node) -> String:
 
 ## Dresses the falls for today's flow.
 func apply() -> void:
-	_key = "%d:%d" % [GameClock.season, GameClock.day]
+	_date_key = GameClock.season * 64 + GameClock.day
 	flow = Seasons.waterfall_flow(kind)
 	for fall in _falls:
 		var fall_flow := Seasons.waterfall_flow(_kind_of(fall))

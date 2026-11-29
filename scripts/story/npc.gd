@@ -611,6 +611,10 @@ func _update_frame(walking: bool) -> void:
 
 ## The frame for now: the walk (a step, standing tall, the other step), or
 ## standing about with a wave, their mouth going, a blink or dozing eyes.
+var _last_col := -1
+var _last_facing := Vector2i.ZERO
+
+
 func _show_frame() -> void:
 	if not _sprite:
 		return
@@ -623,7 +627,14 @@ func _show_frame() -> void:
 		col = CharacterSheet.Col.TALK if int(_speaking * TALK_FPS) % 2 == 0 else CharacterSheet.Col.STAND
 	elif _dozing or CharacterSheet.blinking(_clock, _name_hash):
 		col = CharacterSheet.Col.BLINK
-	var next_frame := CharacterSheet.frame(_sprite.texture, facing, col)
+	if col == _last_col and facing == _last_facing:
+		return
+	_last_col = col
+	_last_facing = facing
+	var cols := _sprite.hframes
+	var c := col if col < cols else int(CharacterSheet.FALLBACK.get(col, CharacterSheet.Col.STAND))
+	var row := 0 if facing == Vector2i.DOWN else (1 if facing == Vector2i.UP else (2 if facing == Vector2i.LEFT else 3))
+	var next_frame := row * cols + c
 	if _sprite.frame != next_frame:
 		_sprite.frame = next_frame
 
