@@ -59,6 +59,12 @@ const ELEVATION := {
 	"yosemite_creek": 7500,
 	"ten_lakes": 9400,
 	"snow_creek": 6700,
+	# Off a hub's road, but nowhere near the hub's height.
+	"merced_lake": 7200,
+	"glen_aulin": 7800,
+	"union_point": 6300,
+	"illilouette": 5900,
+	"tenaya_canyon": 4300,
 }
 ## Areas not listed: their hub's height, or the Valley floor.
 const HUB_ELEVATION := {

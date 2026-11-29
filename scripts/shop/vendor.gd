@@ -231,6 +231,7 @@ static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet :
 		var paid := trade_for(offer, data)
 		if not paid.is_empty():
 			GearSale.note_trade(data, offer)
+			Sound.play("trade", -3.0, 0.04)
 		if paid.is_empty():
 			var short := "That's more than your pack's worth to me. Come back with more to trade." if offer.trade.is_empty() \
 				else "Bring me %s and it's yours." % Barter.describe(offer.trade)
@@ -330,6 +331,7 @@ static func sell_menu(box: DialogueBox, data: ShopData, keeper: String) -> void:
 		cursor = choice
 		var got := GearSale.sell(data, ids[choice])
 		if not got.is_empty():
+			Sound.play("trade", -3.0, 0.04)
 			await box.say([{"speaker": keeper, "text": "Deal. Here's %s for your %s." % [Barter.describe(got), Gear.get_gear(ids[choice]).display_name]}])
 
 

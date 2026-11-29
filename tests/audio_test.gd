@@ -10,13 +10,15 @@ extends Node
 ## it sounds. To change the sounds, edit tools/audio/build_sounds.gd.)
 
 const SETTINGS_PATH := "user://audio_test_settings.cfg"
+const Terrain := preload("res://scripts/world/terrain.gd")
 ## Every sound the code plays by name (variants without their number).
 const USED := ["amb_day", "amb_night", "amb_wind", "amb_rain", "waterfall", "campfire",
 	"step_dirt", "step_snow", "step_wood", "step_wet", "climb_move", "climb_clip", "climb_cam",
 	"climb_chalk", "climb_eat", "climb_fall", "climb_jug", "climb_crux", "climb_topout", "climb_pin",
 	"ui_move", "ui_select", "ui_back", "slack_twang", "slack_gust", "slack_cheer", "slack_medal",
 	"call_chickadee", "call_jay", "call_robin", "call_warbler", "call_woodpecker", "call_raven",
-	"call_owl", "call_frogs", "call_swift", "call_coyote", "thunder", "shutter", "huff_party"]
+	"call_owl", "call_frogs", "call_swift", "call_coyote", "thunder", "shutter", "huff_party",
+	"step_rock", "step_grass", "step_gravel", "step_paved", "step_splash", "lake", "door", "sleep", "trade"]
 
 var failures := 0
 var world: Node
@@ -46,6 +48,8 @@ func _ready() -> void:
 	await test_calls()
 	await test_emitters()
 	await test_footsteps()
+	await test_surfaces()
+	await test_lakes()
 	await test_climbing()
 	world.queue_free()
 	await get_tree().process_frame
@@ -72,6 +76,10 @@ func test_files() -> void:
 
 
 func test_volumes() -> void:
+	Sound.apply_volumes()
+	var music := AudioServer.get_bus_index(Sound.BUS_MUSIC)
+	check(is_equal_approx(AudioServer.get_bus_volume_linear(music), float(Settings.music_volume) / Settings.MAX_VOLUME * db_to_linear(Sound.MUSIC_TRIM_DB)),
+		"the music sits under its setting, leaving room for the world")
 	for bus in [&"Master", Sound.BUS_EFFECTS, Sound.BUS_AMBIENCE]:
 		check(AudioServer.get_bus_index(bus) >= 0, "the %s bus exists" % bus)
 	check(AudioServer.get_bus_send(AudioServer.get_bus_index(Sound.BUS_EFFECTS)) == &"Master", "the Effects bus feeds Master")
@@ -275,6 +283,65 @@ func test_footsteps() -> void:
 	var played := _count_playing()
 	footfall._step(world.player.global_position)
 	check(_count_playing() > played, "a step makes a sound")
+	await get_tree().process_frame
+
+
+## Footsteps follow the ground tile underfoot: granite, grass, gravel, the
+## road, boards on a bridge, a splash in a creek; rain turns soft ground to
+## a squelch but leaves granite and the road as they are.
+func test_surfaces() -> void:
+	_clear_weather()
+	GameClock.season = GameClock.Season.SUMMER
+	var footfall: Footfall = world.player.find_children("*", "Footfall", true, false)[0]
+	var want := {Terrain.GRANITE: "step_rock", Terrain.MEADOW: "step_grass", Terrain.SAND: "step_gravel",
+		Terrain.SUBALPINE: "step_gravel", Terrain.ROAD: "step_paved", Terrain.PAVED: "step_paved",
+		Terrain.BRIDGE: "step_wood", Terrain.CREEK: "step_splash", Terrain.FOREST: "step_dirt", Terrain.TRAIL: "step_dirt"}
+	var found := {}
+	for id: String in ["curry_village", "yosemite_village", "tuolumne_meadows", "mirror_lake", "may_lake"]:
+		world._enter_region(id, "arrival")
+		await get_tree().process_frame
+		var ground: TileMapLayer = world.region.get_ground()
+		if ground == null:
+			continue
+		for cell in ground.get_used_cells():
+			if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN:
+				continue
+			var kind := ground.get_cell_atlas_coords(cell).y
+			if not want.has(kind) or found.has(kind):
+				continue
+			var at := ground.to_global(ground.map_to_local(cell))
+			found[kind] = [footfall.surface_at(at), at, id]
+	var wrong := PackedStringArray()
+	for kind: int in found:
+		if found[kind][0] != want[kind]:
+			wrong.append("%s -> %s" % [Terrain.NAMES[kind], found[kind][0]])
+	check(found.size() >= 6 and wrong.is_empty(), "footsteps follow the ground underfoot (%d kinds found, wrong: %s)" % [found.size(), ", ".join(wrong)])
+	if found.has(Terrain.GRANITE) and found.has(Terrain.MEADOW):
+		_set_weather(0.8, 0.0)
+		world._enter_region(found[Terrain.GRANITE][2], "arrival")
+		var rock := footfall.surface_at(found[Terrain.GRANITE][1])
+		world._enter_region(found[Terrain.MEADOW][2], "arrival")
+		var grass := footfall.surface_at(found[Terrain.MEADOW][1])
+		check(rock == "step_rock" and grass == "step_wet", "in the rain granite stays granite and grass squelches (%s, %s)" % [rock, grass])
+		_clear_weather()
+	world._enter_region("curry_village", "arrival")
+	await get_tree().process_frame
+
+
+## Lakes lap at their shores: a few emitters along the edge, not one per
+## tile, and still under winter ice.
+func test_lakes() -> void:
+	world._enter_region("may_lake", "arrival")
+	await get_tree().process_frame
+	var laps: Array = world.region.find_children("Sound_lake*", "", true, false)
+	check(laps.size() >= 1 and laps.size() <= 30, "May Lake laps at its shore (%d spots)" % laps.size())
+	world._enter_region("curry_village", "arrival")
+	check(world.region.find_children("Sound_lake*", "", true, false).is_empty(), "and a place with no lake has none")
+	GameClock.season = GameClock.Season.SUMMER
+	check(SoundEmitter.lake_level() > 0.5, "a summer lake laps")
+	GameClock.season = GameClock.Season.WINTER
+	check(SoundEmitter.lake_level() == 0.0, "a frozen one is still")
+	GameClock.season = GameClock.Season.SUMMER
 	await get_tree().process_frame
 
 

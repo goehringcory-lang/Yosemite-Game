@@ -27,6 +27,27 @@ const VISTA_FALLS := [
 	[Vector2(800, 352), Vector2(801, 392), Vector2(1.0, 2.0)], # Illilouette Fall
 ]
 
+## The falls as Glacier Point's scene shows them on the 32px painting
+## (tools/art32/walls32/vista.py repainted it and wrote them there), for the
+## overlooks that share the painting (Union Point, Illilouette): [top,
+## bottom, half widths] each, so their shimmer runs where the falls are and
+## agrees with Glacier Point's across the seams.
+static func scene_falls() -> Array:
+	var text := FileAccess.get_file_as_string("res://scenes/regions/glacier_point.tscn")
+	var re := RegEx.create_from_string("shader_parameter/falls = PackedVector4Array\\(([^)]*)\\)")
+	var lines := re.search(text)
+	re = RegEx.create_from_string("shader_parameter/fall_widths = PackedVector2Array\\(([^)]*)\\)")
+	var widths := re.search(text)
+	var out := []
+	if lines == null or widths == null:
+		return out
+	var l := lines.get_string(1).split_floats(",")
+	var w := widths.get_string(1).split_floats(",")
+	for i in range(0, mini(l.size() / 4, w.size() / 2)):
+		out.append([Vector2(l[i * 4], l[i * 4 + 1]), Vector2(l[i * 4 + 2], l[i * 4 + 3]), Vector2(w[i * 2], w[i * 2 + 1])])
+	return out
+
+
 const SKY := [Color("235679"), Color("3a86a8"), Color("9fd8d9")]
 const CLOUD := [Color("7088a2"), Color("a6b8c8"), Color("e8eef0"), Color("f5eee0")]
 const RANGE := [Color("5c5f8c"), Color("7088a2"), Color("a6b8c8"), Color("eef2f4")]

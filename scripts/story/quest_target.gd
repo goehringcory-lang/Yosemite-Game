@@ -20,7 +20,12 @@ const VALLEY_POINTS := {
 	"the_ahwahnee": "ahwahnee", "ahwahnee_meadow": "ahwahnee", "ahwahnee_trail": "ahwahnee",
 	"housekeeping_camp": "curry_village", "upper_pines": "curry_village", "leidig_meadow": "cooks_meadow",
 	"four_mile_trailhead": "sentinel_rock", "bridalveil_fall": "bridalveil_fall", "guardian_cave": "royal_arches",
+	"curry_mountain_shop": "curry_village",
 }
+
+## People who stand behind a shop's counter (a Vendor whose ShopData has a
+## talk_target) rather than in a story overlay: character id -> region.
+const COUNTER_PEOPLE := {"mountain_shop": "curry_mountain_shop"}
 
 ## character id -> Array of {"region", "stays"} (NPC.stays: 0 always, 1 early
 ## home, 2 later home); route id -> region id.
@@ -96,7 +101,7 @@ static func region_of(character_id: String) -> String:
 	_read_overlays()
 	var places: Array = _people.get(character_id, [])
 	if places.is_empty():
-		return ""
+		return COUNTER_PEOPLE.get(character_id, "")
 	var character := QuestLog.get_character(character_id)
 	var early := character != null and character.early_home != "" and character.at_early_home(QuestLog.is_completed)
 	for place: Dictionary in places:

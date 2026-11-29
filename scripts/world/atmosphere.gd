@@ -26,6 +26,7 @@ var _last_alpen := -1.0
 var _last_night := -1.0
 var _last_moon := Color(-1, -1, -1, -1)
 var _last_haze := -1.0
+var _last_alpine := -1.0
 
 
 func _ready() -> void:
@@ -47,12 +48,26 @@ func _ready() -> void:
 func _on_region_changed(region: Region) -> void:
 	visible = not region.indoors and region.region_id not in SKIP
 	_high = HighCountry.is_high(region.region_id)
-	_mat.set_shader_parameter("alpine", 1.0 if _high else 0.0)
+	_alpine()
+
+
+## The high country's air, part the next area's near a seam (see
+## World.seam_share), so it doesn't switch over as the player crosses.
+func _alpine() -> void:
+	var world := get_parent()
+	var amount := 1.0 if _high else 0.0
+	var share: float = world.seam_share() if world and world.has_method("seam_share") else 0.0
+	if share > 0.0:
+		amount = lerpf(amount, 1.0 if HighCountry.is_high(world.seam.neighbor.region_id) else 0.0, share)
+	if amount != _last_alpine:
+		_last_alpine = amount
+		_mat.set_shader_parameter("alpine", amount)
 
 
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+	_alpine()
 	var weather := Weather.today()
 	var clear: float = 1.0 - weather.clouds * 0.75
 	var night := Sun.night()

@@ -22,10 +22,10 @@ var _rng := RandomNumberGenerator.new()
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	# Ambience beds and positional loops.
-	_save("amb_day", _amb_day(), RATE_BED, -14.0)
-	_save("amb_night", _amb_night(), RATE_BED, -15.0)
-	_save("amb_wind", _amb_wind(), RATE_BED, -13.0)
-	_save("amb_rain", _amb_rain(), RATE_BED, -14.0)
+	_save("amb_day", _amb_day(), RATE_BED, -11.0)
+	_save("amb_night", _amb_night(), RATE_BED, -12.0)
+	_save("amb_wind", _amb_wind(), RATE_BED, -11.0)
+	_save("amb_rain", _amb_rain(), RATE_BED, -11.0)
 	_save("waterfall", _waterfall(), RATE_BED, -8.0)
 	_save("campfire", _campfire(), RATE_BED, -9.0)
 	# Footsteps, three of each so steps don't sound stamped.
@@ -93,6 +93,23 @@ func _init() -> void:
 	_save("climb_pin", _pin(130), RATE_FX, -5.0)
 	# HUFF late-night forest party speakers: a seamless 120 BPM loop.
 	_save("huff_party", _huff_party(150), RATE_BED, -7.0)
+	# Footsteps by the ground underfoot (Footfall._surface), each from a seed
+	# of its own, so they change nothing above: bare granite, meadow grass,
+	# granite sand and gravel, the road and paved paths, a splash through a
+	# shallow creek. Boards (bridges, floors) and snow are the takes above.
+	for i in 3:
+		_save("step_rock_%d" % (i + 1), _step_rock(170 + i), RATE_FX, -5.0)
+		_save("step_grass_%d" % (i + 1), _step_grass(175 + i), RATE_FX, -8.0)
+		_save("step_gravel_%d" % (i + 1), _step_gravel(180 + i), RATE_FX, -7.0)
+		_save("step_paved_%d" % (i + 1), _step_paved(185 + i), RATE_FX, -7.0)
+		_save("step_splash_%d" % (i + 1), _step_splash(190 + i), RATE_FX, -6.0)
+	# Still water lapping at a lake's shore (SoundEmitter.attach_lakes).
+	_save("lake", _lake(), RATE_BED, -11.0)
+	# A door going in or out of a building, the night's lullaby as you drop
+	# off to sleep, and the clink of a trade made at a counter.
+	_save("door", _door(195), RATE_FX, -9.0)
+	_save("sleep", _chime([79, 76, 72, 67, 64], 0.3, 2.2), RATE_FX, -10.0)
+	_save("trade", _clink(196), RATE_FX, -9.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -103,10 +120,11 @@ func _init() -> void:
 ## A sound that isn't a loop gets a short fade at its end, so it never stops
 ## on a click.
 func _save(sound_name: String, buf: PackedFloat32Array, rate: int, peak_db: float) -> void:
-	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "huff_party"]):
+	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "lake", "huff_party"]):
 		var tail := mini(int(0.008 * rate), buf.size())
 		for i in tail:
 			buf[buf.size() - 1 - i] *= float(i) / tail
+		_fade_head(buf, rate)
 	var peak := 0.0
 	for v in buf:
 		peak = maxf(peak, absf(v))
@@ -123,6 +141,18 @@ func _save(sound_name: String, buf: PackedFloat32Array, rate: int, peak_db: floa
 	var err := wav.save_to_wav(OUT + sound_name + ".wav")
 	if err != OK:
 		push_error("Could not write %s: %s" % [sound_name, error_string(err)])
+
+
+## A sound that starts on a sample far from zero clicks as it begins (the
+## speaker cone jumps): ease the first [constant HEAD_FADE] seconds in. It is
+## too short to soften a knock or a slap, only the jump.
+const HEAD_FADE := 0.0015
+
+
+func _fade_head(buf: PackedFloat32Array, rate: int) -> void:
+	var head := mini(int(HEAD_FADE * rate), buf.size())
+	for i in head:
+		buf[i] *= float(i) / head
 
 
 # ------------------------------------------------------------------ building blocks
@@ -480,6 +510,56 @@ func _river() -> PackedFloat32Array:
 		)
 
 
+## Still water at a lake's edge. A lake doesn't rush like a river, and a
+## steady wash of noise is what reads as static: so this is only wavelets,
+## one after another at uneven gaps with near-quiet between, each a soft low
+## slosh as it runs up the stones and a few gurgles as it draws back (every
+## third or so comes in as a pair). Nothing above 1 kHz but the bubbles'
+## ring. 17 seconds, so it never falls into step with the river's 12.
+func _lake() -> PackedFloat32Array:
+	_rng.seed = 9
+	return _loop(17.0, 1.5, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var t := 0.1
+		var end := float(buf.size()) / rate - 1.0
+		while t < end:
+			var amp := _rng.randf_range(0.55, 1.0)
+			_add_lap(buf, rate, t, amp)
+			if _rng.randf() < 0.33:
+				_add_lap(buf, rate, t + _rng.randf_range(0.35, 0.55), amp * 0.6)
+			t += _rng.randf_range(1.2, 3.2)
+		)
+
+
+## One wavelet lapping at [param at]: band-passed water noise whose pitch
+## glides up from 250 to 600 Hz as it runs up the shore over a quarter
+## second and drains away over half a second, then 2 to 4 gurgles on its
+## back edge.
+func _add_lap(buf: PackedFloat32Array, rate: int, at: float, amp: float) -> void:
+	var rise := _rng.randf_range(0.2, 0.3)
+	var fall := _rng.randf_range(0.4, 0.6)
+	var start := int(at * rate)
+	var n := mini(int((rise + fall) * rate), buf.size() - start)
+	if n <= 0:
+		return
+	var part := PackedFloat32Array()
+	part.resize(n)
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(n)
+	gain.resize(n)
+	for i in n:
+		var t := float(i) / rate
+		center[i] = lerpf(250.0, 600.0, minf(t / (rise + fall * 0.5), 1.0))
+		gain[i] = (smoothstep(0.0, rise, t) if t < rise else pow(1.0 - (t - rise) / fall, 2.0)) * 0.35 * amp
+	_add_band_noise(part, rate, center, 2.0, gain)
+	for i in n:
+		buf[start + i] += part[i]
+	var g := at + rise + _rng.randf_range(0.05, 0.15)
+	for k in _rng.randi_range(2, 4):
+		_add_bubble(buf, rate, g, _rng.randf_range(300.0, 800.0), _rng.randf_range(0.008, 0.018), _rng.randf_range(0.05, 0.11) * amp)
+		g += _rng.randf_range(0.04, 0.12)
+
+
 ## A story moment opening: a warm chord swelling up under a high chime, the
 ## way a scene in a film begins.
 func _sting() -> PackedFloat32Array:
@@ -554,6 +634,91 @@ func _step_wet(seed_value: int) -> PackedFloat32Array:
 	var buf := _step_dirt(seed_value)
 	_add_tone(buf, RATE_FX, 0.03, 0.08, _rng.randf_range(600.0, 800.0), 1300.0, 0.12)
 	_add_noise(buf, RATE_FX, 0.1, 3000.0, 1200.0, int(0.03 * RATE_FX), int(0.1 * RATE_FX))
+	return buf
+
+
+## Bare granite: short and dry, a hard heel tap with a bright edge and no
+## give, a quick thump of the slab, and a little grit ground under the sole.
+func _step_rock(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.14, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.004, 1.0, 3500.0)
+	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(180.0, 240.0), 1.0], [_rng.randf_range(520.0, 600.0), 0.25]], 0.006, 0.25)
+	var t := _rng.randf_range(0.012, 0.02)
+	for i in 6:
+		_add_grain(buf, RATE_FX, t, 0.004, _rng.randf_range(1500.0, 3000.0), _rng.randf_range(0.35, 0.6))
+		t += _rng.randf_range(0.004, 0.008)
+	_envelope(buf, 0.001, RATE_FX)
+	return buf
+
+
+## Meadow grass and lawn: no thump, the turf takes it; only the blades
+## brushing the boot, two airy swishes that overlap and fall away.
+func _step_grass(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.14, RATE_FX)
+	var n := buf.size()
+	for k in 2:
+		var center := PackedFloat32Array()
+		var gain := PackedFloat32Array()
+		center.resize(n)
+		gain.resize(n)
+		var from := int((0.0 if k == 0 else _rng.randf_range(0.02, 0.035)) * RATE_FX)
+		var length := int(0.09 * RATE_FX)
+		var top := _rng.randf_range(1800.0, 3000.0)
+		for i in n:
+			var t := float(i - from) / length
+			if t < 0.0 or t > 1.0:
+				continue
+			center[i] = lerpf(top, top * 0.75, t)
+			gain[i] = (0.5 if k == 0 else 0.35) * smoothstep(0.0, 0.28, t) * pow(1.0 - t, 1.5)
+		_add_band_noise(buf, RATE_FX, center, 1.2, gain)
+	return buf
+
+
+## Granite sand, gravel and scree: a scatter of little crunches as the
+## grains shift under the boot, over a faint dull thump.
+func _step_gravel(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.13, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(190.0, 215.0), 1.0]], 0.008, 0.2)
+	var t := 0.002
+	for i in _rng.randi_range(6, 9):
+		var near := 1.0 - t / 0.1
+		_add_grain(buf, RATE_FX, t, _rng.randf_range(0.004, 0.008), _rng.randf_range(1200.0, 4000.0), _rng.randf_range(0.5, 0.9) * near)
+		t += _rng.randf_range(0.006, 0.013)
+	return buf
+
+
+## The road, a parking lot, a paved path: a firm flat heel strike, duller
+## than granite, then the toe coming down a moment after.
+func _step_paved(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.12, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.005, 0.9, 2000.0)
+	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(130.0, 150.0), 1.0]], 0.008, 0.25)
+	_add_noise(buf, RATE_FX, 0.25, 2500.0, 900.0, int(0.004 * RATE_FX), int(0.03 * RATE_FX))
+	var toe := _rng.randf_range(0.04, 0.05)
+	_add_click(buf, RATE_FX, toe, 0.004, 0.45, 2200.0)
+	_add_ping(buf, RATE_FX, toe, [[_rng.randf_range(150.0, 170.0), 1.0]], 0.005, 0.15)
+	_envelope(buf, 0.001, RATE_FX)
+	return buf
+
+
+## Wading a shallow creek: the boot breaks the surface, a slap of spray, and
+## the water closing over it in a rush of little bubbles.
+func _step_splash(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.28, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(80.0, 100.0), 1.0]], 0.02, 0.35)
+	_add_noise(buf, RATE_FX, 0.22, 4200.0, 900.0, 0, int(0.06 * RATE_FX))
+	var t := 0.01
+	while t < 0.22:
+		var f := _rng.randf_range(350.0, 1300.0)
+		var size := 1.0 - (f - 350.0) / 950.0
+		_add_bubble(buf, RATE_FX, t, f, lerpf(0.004, 0.012, size), lerpf(0.06, 0.18, size) * (1.0 - t / 0.25))
+		t += _rng.randf_range(0.006, 0.025)
+	_envelope(buf, 0.002, RATE_FX)
 	return buf
 
 
@@ -802,6 +967,32 @@ func _knock(freq: float, length: float) -> PackedFloat32Array:
 	var buf := _buf(length, RATE_FX)
 	_add_ping(buf, RATE_FX, 0.0, [[freq, 1.0], [freq * 2.4, 0.5], [freq * 3.9, 0.2]], length / 5.0, 1.0)
 	_add_click(buf, RATE_FX, 0.0, 0.006, 0.4, 3000.0)
+	return buf
+
+
+## A wooden door: the latch lifting, a short creak of the hinge, and the
+## door's soft thump against its frame.
+func _door(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.5, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(1700.0, 1900.0), 1.0], [2650.0, 0.5], [4100.0, 0.2]], 0.01, 0.35)
+	_add_click(buf, RATE_FX, 0.0, 0.004, 0.4, 4000.0)
+	var f := _rng.randf_range(280.0, 330.0)
+	_add_tone(buf, RATE_FX, 0.06, 0.22, f, f * 1.35, 0.12, 0.6)
+	_add_noise(buf, RATE_FX, 0.04, 1400.0, 400.0, int(0.06 * RATE_FX), int(0.28 * RATE_FX))
+	_add_ping(buf, RATE_FX, 0.3, [[_rng.randf_range(120.0, 140.0), 1.0], [310.0, 0.35]], 0.03, 0.7)
+	_add_click(buf, RATE_FX, 0.3, 0.008, 0.35, 1800.0)
+	return buf
+
+
+## Two goods changing hands over a counter: a bright double clink, like a
+## tin cup set down against another.
+func _clink(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.6, RATE_FX)
+	for k in 2:
+		var f := _rng.randf_range(2300.0, 2600.0) * (1.0 if k == 0 else 1.12)
+		_add_ping(buf, RATE_FX, k * 0.075, [[f, 1.0], [f * 1.48, 0.45], [f * 2.03, 0.25], [f * 0.52, 0.2]], 0.07, 0.5 if k == 0 else 0.4)
 	return buf
 
 

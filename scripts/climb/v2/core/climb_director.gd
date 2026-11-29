@@ -126,7 +126,7 @@ func _climb_verb(verb: StringName, pressed: bool) -> bool:
 			go(&"place")
 			return true
 		&"rest":
-			return rest()
+			return can_rest() and rest()
 		&"eat":
 			return eat()
 		&"cancel":
@@ -232,6 +232,23 @@ func rest(kind: StringName = &"") -> bool:
 	if current:
 		current.refresh()
 	return true
+
+
+## True if a shake-out of [param kind] ("" = body's rest_kind) would do any
+## good: a rest that wins nothing back would only cost a minute and gas. A
+## stance or a hang still clears deep pump; the belay always rests.
+func can_rest(kind: StringName = &"") -> bool:
+	if kind == &"":
+		kind = session.sys.body.rest_kind()
+	if kind == &"":
+		return false
+	if kind == &"belay" or not session.sys.effort.has_method("rest_gain"):
+		return true
+	if float(session.sys.effort.call("rest_gain", kind)) > 0.0:
+		return true
+	if kind in [&"stance", &"hang"] and session.sys.effort.has_method("deep"):
+		return float(session.sys.effort.call("deep")) > 0.0
+	return false
 
 
 ## Eats [param food_id] ("" = effort's best pick).

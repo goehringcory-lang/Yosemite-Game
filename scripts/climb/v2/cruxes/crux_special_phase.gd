@@ -81,7 +81,7 @@ func handle(verb: StringName, pressed: bool) -> bool:
 			return true
 		&"rest":
 			var kind := &"belay" if belay else (&"hang" if special.kind in [&"swing", &"nail"] else &"stance")
-			return director.rest(kind)
+			return director.can_rest(kind) and director.rest(kind)
 		&"eat":
 			return director.eat()
 		&"cancel":

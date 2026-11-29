@@ -7,6 +7,15 @@ shader_type canvas_item;
 // [parallax] of the camera's movement, measured from [anchor], the camera's
 // top-left at the overlook, where the screen's top-left shows the painting's
 // pixel [offset]. Its waterfalls shimmer, like the title painting's.
+//
+// The camera is measured in the overlook's own region's pixels (the sprite
+// sits at its region's origin), so the painting hangs the same whether the
+// region is the one the player is in or the neighbor laid beside it at a
+// seam, and nothing jumps as they cross. Where two overlooks showing the same
+// painting meet at a seam (Glacier Point and Union Point or Illilouette), Seam
+// links them: each also gets the other's framing in its own pixels, and both
+// slide from one framing to the other across [blend_width] either side of the
+// seam line, so the sky is one picture over both maps.
 
 uniform sampler2D painting : filter_nearest, repeat_disable;
 // The game's screen in world pixels.
@@ -21,11 +30,23 @@ uniform vec3 marker : source_color = vec3(0.137, 0.337, 0.475);
 uniform vec4 falls[6];
 uniform vec2 fall_widths[6];
 uniform int fall_count = 0;
+// The neighbor overlook's framing, in this region's pixels, and the seam
+// between them: its point and the way out of this map (see Seam.link_vistas).
+uniform float linked = 0.0;
+uniform vec2 other_anchor;
+uniform vec2 other_offset;
+uniform vec2 other_parallax;
+uniform vec2 seam_point;
+uniform vec2 seam_normal;
+uniform float blend_width = 320.0;
 
 varying vec2 world;
+// Where this region's origin is in the world (the sprite stands on it).
+varying vec2 origin;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	origin = MODEL_MATRIX[3].xy;
 }
 
 float hash(float n) {
@@ -36,9 +57,15 @@ void fragment() {
 	vec4 own = texture(TEXTURE, UV);
 	if (own.a > 0.5 && distance(own.rgb, marker) < 0.03) {
 		vec2 screen = SCREEN_UV * screen_size;
-		vec2 cam = world - screen;
+		vec2 cam = world - screen - origin;
 		vec2 size = vec2(textureSize(painting, 0));
-		vec2 p = clamp(screen + offset + (cam - anchor) * parallax, vec2(0.5), size - 0.5);
+		vec2 pan = offset + (cam - anchor) * parallax;
+		if (linked > 0.5) {
+			vec2 theirs = other_offset + (cam - other_anchor) * other_parallax;
+			float d = dot(cam + screen_size * 0.5 - seam_point, seam_normal);
+			pan = mix(pan, theirs, smoothstep(-blend_width, blend_width, d));
+		}
+		vec2 p = clamp(screen + pan, vec2(0.5), size - 0.5);
 		vec3 col = texture(painting, p / size).rgb;
 		// the painting is drawn two screen pixels to its pixel
 		vec2 q = floor(p / 2.0) * 2.0 + 1.0;

@@ -102,6 +102,8 @@ func _ready() -> void:
 	SaveManager.delete_save()
 	_check_all_seams()
 	_check_backdrop()
+	_check_vistas()
+	_check_mountain_woods()
 	Engine.time_scale = 4.0
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
@@ -231,6 +233,62 @@ func _check_all_seams() -> void:
 		region.free()
 
 
+## Glacier Point's far view and Union Point's and Illilouette's, which show
+## the same painting: across each seam both slide to one framing, so the sky
+## is one picture at the seam line, whichever map the player is on; each
+## keeps its own framing away from it; and their falls shimmer in the same
+## places.
+func _check_vistas() -> void:
+	var gp: Region = (load("res://scenes/regions/glacier_point.tscn") as PackedScene).instantiate()
+	var gp_mat := Seam.vista_material(gp)
+	for pair: Array in [["union_point", "FourMileTrailWest"], ["illilouette", "PanoramaTrailSouth"]]:
+		var other: Region = (load("res://scenes/regions/%s.tscn" % pair[0]) as PackedScene).instantiate()
+		var other_mat := Seam.vista_material(other)
+		check(other_mat.get_shader_parameter("falls") == gp_mat.get_shader_parameter("falls") and other_mat.get_shader_parameter("fall_widths") == gp_mat.get_shader_parameter("fall_widths"),
+				"%s's falls shimmer where Glacier Point's do" % pair[0])
+		var away: Vector2 = _pan(other_mat, Vector2(1200, 1200))
+		var seam := Seam.make(gp, gp.find_child(pair[1], true, false), other)
+		seam.link_vistas(gp)
+		check(gp_mat.get_shader_parameter("linked") == 1.0 and other_mat.get_shader_parameter("linked") == 1.0, "Glacier Point's view links with %s's" % pair[0])
+		# the camera centred on the seam line, in each map's own pixels
+		var view := Vector2(960, 540)
+		var cam: Vector2 = seam.point - view * 0.5
+		var mine := _pan(gp_mat, cam)
+		var theirs := _pan(other_mat, cam - seam.offset)
+		check(mine.distance_to(theirs) < 1.0, "at the seam with %s both show the same part of the painting (%s / %s)" % [pair[0], mine, theirs])
+		# well into the other map it keeps its own framing
+		var deep := cam + Vector2(seam.side) * 1200.0
+		check(_pan(other_mat, deep - seam.offset).distance_to(_pan(gp_mat, deep)) < 1.0, "past the seam both agree on %s's framing" % pair[0])
+		seam.close()
+		check(gp_mat.get_shader_parameter("linked") == 0.0 and other_mat.get_shader_parameter("linked") == 0.0, "and unlink when the seam closes")
+		check(_pan(other_mat, Vector2(1200, 1200)) == away, "%s unlinked frames its view as before" % pair[0])
+		other.free()
+	gp.free()
+
+
+## The painting's pixel at the screen's top-left (vista.gdshader's pan) for a
+## camera whose top-left is [param cam] in the overlook's own pixels.
+static func _pan(mat: ShaderMaterial, cam: Vector2) -> Vector2:
+	var own: Vector2 = mat.get_shader_parameter("offset") + (cam - mat.get_shader_parameter("anchor")) * mat.get_shader_parameter("parallax")
+	var linked = mat.get_shader_parameter("linked")
+	if linked == null or linked < 0.5:
+		return own
+	var theirs: Vector2 = mat.get_shader_parameter("other_offset") + (cam - mat.get_shader_parameter("other_anchor")) * mat.get_shader_parameter("other_parallax")
+	var d: float = (cam + Vector2(960, 540) * 0.5 - mat.get_shader_parameter("seam_point")).dot(mat.get_shader_parameter("seam_normal"))
+	return own.lerp(theirs, smoothstep(-320.0, 320.0, d))
+
+
+## The woods past each map are its own height's, whichever map the player
+## is on: Glacier Point's firs, Tuolumne's lodgepoles, the Valley's cedars.
+func _check_mountain_woods() -> void:
+	var gp: Array = SeamBackdrop.woods_for(Climate.elevation("glacier_point", "glacier_point"))[0]
+	check(gp == SeamBackdrop.TREES_FIR, "the woods past Glacier Point are the fir belt's (%s)" % [gp])
+	var tm: Array = SeamBackdrop.woods_for(Climate.elevation("tuolumne_meadows", "tuolumne"))[0]
+	check(tm == SeamBackdrop.TREES_HIGH, "past Tuolumne Meadows, lodgepoles and whitebarks (%s)" % [tm])
+	var yv: Array = SeamBackdrop.woods_for(Climate.elevation("yosemite_village", "yosemite_valley"))[0]
+	check(yv == SeamBackdrop.TREES, "on the Valley floor, the Valley's woods")
+
+
 ## The woods past the maps' edges, with two maps laid side by side as at a
 ## seam: A, and B to its west, 200 px lower and overlapping it by 64.
 func _check_backdrop() -> void:
@@ -321,26 +379,20 @@ func _check_backdrop() -> void:
 	woods.queue_free()
 
 
-## Crossing a seam shifts the world, and the woods come in moved, not worked
-## out again (that stalled a frame for up to 100 ms, and stood different
-## trees in the corners); walking up to a seam they're worked out a few rows
-## a frame, and come out the same as all at once.
+## Hiding the woods (no seam open) keeps them, so the same seam laid again
+## (walking off and back) brings them back without working them out again;
+## walking up to a new seam they're worked out a few rows a frame, and come
+## out the same as all at once.
 func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2]) -> void:
-	woods.cover(merged, maps, [], false, maps[0].position)
+	woods.cover(merged, maps)
 	var laid := woods.layouts
 	var under := woods._under.duplicate()
-	var shift := Vector2(1984, -200)
-	var moved: Array[Rect2] = []
-	for map in maps:
-		moved.append(Rect2(map.position + shift, map.size))
-	var start := Time.get_ticks_usec()
-	woods.cover(Rect2(merged.position + shift, merged.size), moved, [], false, moved[0].position)
-	var took := (Time.get_ticks_usec() - start) / 1000.0
-	check(woods.layouts == laid and woods._under == under and woods.position.is_equal_approx(maps[0].position + shift),
-			"crossing a seam moves the same woods over, not new ones (%.2f ms)" % took)
 	woods.cover(Rect2())
-	woods.cover(Rect2(merged.position + shift, merged.size), moved, [], false, moved[0].position)
-	check(woods.layouts == laid and woods.visible and woods._under == under, "the same seam laid again brings the same woods back")
+	var start := Time.get_ticks_usec()
+	woods.cover(merged, maps)
+	var took := (Time.get_ticks_usec() - start) / 1000.0
+	check(woods.layouts == laid and woods.visible and woods._under == under,
+			"the same seam laid again brings the same woods back (%.2f ms)" % took)
 	# a new seam, walking up to it: a few rows a frame
 	var other: Array[Rect2] = [maps[0], Rect2(maps[0].end.x - 64, 300, 1600, 900)]
 	var other_rect := other[0].merge(other[1])
@@ -350,7 +402,7 @@ func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2
 	woods.cover(Rect2(other_rect.position, other_rect.size + Vector2(2, 0)), other)
 	# a row a frame, so a fast computer still takes more than one
 	woods.layout_budget_usec = 0
-	woods.cover(other_rect, other, [], true)
+	woods.cover(other_rect, other, [], [], true)
 	var frames := 0
 	var worst := 0.0
 	while not woods._job.is_empty() and frames < 1000:
@@ -445,15 +497,27 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	var lag := Vector2.INF
 	var settled := 0.0
 	var lurch := 0.0
+	# What changes in the look as the player crosses: the woods past the maps
+	# (they move with the maps, and nothing in them changes), and the share
+	# of the next area's whole-screen look (half and half at the edge).
+	var woods_moved := INF
+	var woods_same := false
+	var share_step := INF
 	Input.action_press(action)
 	for i in 900:
 		var before: Vector2 = camera.get_screen_center_position()
 		var was: String = world.region.region_id
+		var woods_at: Vector2 = world.backdrop.position
+		var woods: Array = world.backdrop._under.duplicate()
+		var share_was: float = world.seam_share()
 		await get_tree().process_frame
 		faded = faded or world.hud.fade.color.a > 0.0
 		stopped = stopped or not player.can_act or GameClock.paused
 		if world.region.region_id != was:
 			crossed = true
+			woods_moved = (world.backdrop.position - (woods_at + shift)).length()
+			woods_same = world.backdrop._under == woods
+			share_step = absf(world.seam_share() - share_was)
 			# The camera hands over as this frame is drawn (after this
 			# signal), so look a frame on: two frames' steps, in its new
 			# pixels.
@@ -474,6 +538,8 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	check(not faded, "%s -> %s: no fade" % [from, into])
 	check(not stopped, "%s -> %s: the player never stops and the clock runs on" % [from, into])
 	check(jump < 24.0, "%s -> %s: the view doesn't jump over the seam (%.1f px)" % [from, into, jump])
+	check(woods_moved < 0.5 and woods_same, "%s -> %s: the woods past the maps move with them and don't change (%.1f px off)" % [from, into, woods_moved])
+	check(share_step < 0.1, "%s -> %s: the next area's share of the mist and air doesn't jump (%.2f)" % [from, into, share_step])
 	check(lurch < 2.0 * settled + 3.0, "%s -> %s: the view glides on without a lurch (its lag on the player changes by %.1f px over the seam, up to %.1f a frame before)" % [from, into, lurch, settled])
 	check(player.get_parent() == world.region.entities and world.region.position == Vector2.ZERO,
 			"%s: the player is in its Entities and it sits at the origin" % into)

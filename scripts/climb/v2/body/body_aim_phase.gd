@@ -33,12 +33,25 @@ var fix := ""
 var _shifted_while_held := false
 var _memory := {}
 var _turn_pose := {}
+var _turn_pitch := -1
 
 
 func enter(p_director: ClimbDirector, _args := {}) -> void:
 	director = p_director
 	name = &"climb"
-	body_held = false
+	# Coming back from a card (clip, rack, a rest) with the body where it was
+	# keeps the aim and the hips you set up; only a new stance starts a new
+	# turn. A body button still held (pad B backed out of the card) stays held,
+	# and letting it go then doesn't reset the hips.
+	body_held = Input.is_action_pressed(ClimbInput.VERBS[&"body"])
+	_shifted_while_held = body_held
+	var s := director.session
+	if s.pitch == _turn_pitch and not _turn_pose.is_empty() and s.pose.to_dict() == _turn_pose:
+		_rebuild_set()
+		if hip_shift != Vector2.ZERO:
+			s.bus.send(&"hip_changed", [body.base_hip() + hip_shift])
+		_pick_aim(aimed)
+		return
 	_new_turn()
 
 
@@ -186,6 +199,7 @@ func _new_turn() -> void:
 			body.swap_hand()
 			_rebuild_set()
 	_turn_pose = s.pose.to_dict()
+	_turn_pitch = s.pitch
 	_pick_aim("")
 
 

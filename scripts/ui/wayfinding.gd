@@ -327,6 +327,10 @@ func _keep_clear() -> Array[Rect2]:
 	for panel: Control in [hud.clock_panel, hud.status_bar]:
 		if panel and panel.is_visible_in_tree() and panel.modulate.a > 0.05:
 			clear.append(panel.get_global_rect().grow(2.0))
+	# other cards the HUD shows up there (the first day's card)
+	for panel in get_tree().get_nodes_in_group("hud_keep_clear"):
+		if panel is Control and panel.is_visible_in_tree() and panel.modulate.a > 0.05:
+			clear.append((panel as Control).get_global_rect().grow(2.0))
 	return clear
 
 

@@ -67,6 +67,12 @@ static func plan(price: int, data: ShopData = null) -> Dictionary:
 				best = id
 				best_worth = worth
 				best_rank = rank
+		# Settle with one thing only when nothing is lost by it: the next pick
+		# would settle anyway, or what goes over fits on the tab. A big meal
+		# for a small price, when smaller goods would cover it, throws the
+		# rest away past the tab's cap.
+		if closer != "" and best_worth < owed - 0.0001 and closer_worth - owed > float(Market.TAB_CAP):
+			closer = ""
 		var pick := closer if closer != "" else best
 		if pick == "":
 			return {}

@@ -40,6 +40,9 @@ var _opened: Array = []
 ## The two regions whose grounds blend while the seam is open.
 var _blended_a: Region
 var _blended_b: Region
+## The two overlooks' far-view materials linked across this seam (see
+## link_vistas), unlinked when it closes.
+var _linked: Array[ShaderMaterial] = []
 
 ## The two maps overlap by this many pixels at a seam, and their painted
 ## grounds blend across the overlap (see seasonal_ground.gdshader).
@@ -242,6 +245,7 @@ func open(region: Region) -> void:
 	var shift := _along(offset)
 	_open_rim(region, point, side, neighbor_bounds(), span)
 	_open_rim(neighbor, point - offset - Vector2(side) * _overlap(), -side, mine, span - Vector2(shift, shift))
+	link_vistas(region)
 
 
 ## Puts the rims back and the grounds' edges as they were.
@@ -252,6 +256,9 @@ func close() -> void:
 				(ground.material as ShaderMaterial).set_shader_parameter("seam_on", false)
 	_blended_a = null
 	_blended_b = null
+	for mat in _linked:
+		mat.set_shader_parameter("linked", 0.0)
+	_linked.clear()
 	for cell in _opened:
 		var layer: TileMapLayer = cell[0]
 		if is_instance_valid(layer):
@@ -285,6 +292,43 @@ func _blend(r: Region, at: Vector2, edge: Vector2i, other: Rect2, origin: Vector
 		mat.set_shader_parameter("seam_span", Vector2(lo.y, hi.y) if axis == 0 else Vector2(lo.x, hi.x))
 		mat.set_shader_parameter("seam_origin", to_tex.call(origin))
 		mat.set_shader_parameter("seam_flip", edge == Vector2i.RIGHT or edge == Vector2i.DOWN)
+
+
+## Where both maps have an overlook showing the same far painting
+## (assets/shaders/vista.gdshader), hands each the other's framing in its own
+## pixels, so near the seam both slide between the two framings together
+## and the sky reads as one picture across the two maps.
+func link_vistas(region: Region) -> void:
+	var mine := vista_material(region)
+	var theirs := vista_material(neighbor)
+	if mine == null or theirs == null or mine == theirs:
+		return
+	if mine.get_shader_parameter("painting") != theirs.get_shader_parameter("painting"):
+		return
+	# the neighbor's pixels are this region's less the offset
+	_link(mine, theirs, offset, point, Vector2(side))
+	_link(theirs, mine, -offset, point - offset, -Vector2(side))
+	_linked = [mine, theirs]
+
+
+static func _link(mat: ShaderMaterial, other: ShaderMaterial, other_at: Vector2, seam_at: Vector2, normal: Vector2) -> void:
+	mat.set_shader_parameter("linked", 1.0)
+	mat.set_shader_parameter("other_anchor", other.get_shader_parameter("anchor") + other_at)
+	mat.set_shader_parameter("other_offset", other.get_shader_parameter("offset"))
+	mat.set_shader_parameter("other_parallax", other.get_shader_parameter("parallax"))
+	mat.set_shader_parameter("seam_point", seam_at)
+	mat.set_shader_parameter("seam_normal", normal)
+
+
+## The far-view material of [param r]'s overlook, or null if it has none.
+static func vista_material(r: Region) -> ShaderMaterial:
+	for child in r.get_children():
+		var sprite := child as Sprite2D
+		if sprite and sprite.material is ShaderMaterial:
+			var shader := (sprite.material as ShaderMaterial).shader
+			if shader and shader.resource_path.ends_with("vista.gdshader"):
+				return sprite.material
+	return null
 
 
 ## The painted grounds of [param r] that take the seasonal ground shader.

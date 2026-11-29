@@ -44,6 +44,11 @@ const SEAM_SWAP := 160.0
 ## Walking into a seam whose region past it is still loading, the player
 ## waits at the edge this long (ms) for it before it's set up all at once.
 const SEAM_WAIT_MS := 1500
+## Within this many pixels of a seam, looks that differ between the two areas
+## and fill the whole screen (the morning mist, the high country's air) mix
+## toward the next area's, half and half at the edge itself, so they don't
+## switch over as the player crosses (see seam_share).
+const SEAM_BLEND := 320.0
 ## Arriving within this many pixels of the way back, the player faces away
 ## from it (see _face_away_from_way_back).
 const FACE_AWAY_NEAR := 160.0
@@ -253,7 +258,9 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if _crossed:
 		_hand_camera_over()
-	if _curfew_pending and not _busy and not _dialogue_open():
+	# Not under a screen that holds the player (the gear tent, the rock bar):
+	# closing it mid-fade would hand the player back while asleep.
+	if _curfew_pending and not _busy and not _dialogue_open() and player.can_act:
 		sleep(true)
 	_pump_preload()
 	_let_go_a_little()
@@ -411,6 +418,9 @@ func _take_exit(exit: RegionExit) -> void:
 		if exit.minutes > 0:
 			_drive_road(exit, spawn)
 		else:
+			# out of a room through its door (a cave has none)
+			if region.indoors and not region.region_id.contains("cave"):
+				Sound.play("door", -4.0, 0.06)
 			go_to_region(exit.target_region, spawn)
 	elif exit.drive_to != "":
 		_drive_on(exit)
@@ -611,6 +621,7 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	# Down you go, eyes shut, as the screen goes dark.
 	player.lie_down(true)
 	Emote.pop(player, "sleep")
+	Sound.play("sleep", -3.0, 0.0)
 	await hud.fade_to_black()
 	await show_day_summary()
 
@@ -889,6 +900,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			_connect_tents(made)
 			SoundEmitter.attach_waterfalls(made)
 			SoundEmitter.attach_rivers(made)
+			SoundEmitter.attach_lakes(made)
 			SunShadows.attach(made)
 			LampLights.attach(made)
 			remove_child(made)
@@ -1089,6 +1101,17 @@ func _update_seam(now := false, busy_ok := false) -> void:
 	_lay_seam(best, not now)
 
 
+## How much of the next area's look the whole-screen effects take where the
+## player stands: 0 away from any seam, rising to 0.5 at the edge itself
+## (and on the far side the other area is the next one, so it is 0.5 there
+## too, and nothing jumps as they cross). The area is seam.neighbor.
+func seam_share() -> float:
+	if seam == null or region == null or player == null:
+		return 0.0
+	var gap := seam.gap_to(region.to_local(player.global_position))
+	return 0.5 * (1.0 - smoothstep(0.0, SEAM_BLEND, gap))
+
+
 ## Lays [param next] out beside this region (or none, if null), in place of
 ## the seam laid out now.
 ## [param soon] (walking up to it) works the woods past the two maps out
@@ -1179,6 +1202,8 @@ func _cross_seam() -> void:
 	seam._opened = []
 	seam._blended_a = null
 	seam._blended_b = null
+	back._linked = seam._linked
+	seam._linked = []
 	var shift := -seam.offset
 	var camera := _camera()
 	# Where the camera's smoothing had got to (the view, less its offset),
@@ -1435,16 +1460,24 @@ func _fit_camera(soon := false) -> void:
 	camera.limit_right = ceili(bounds.end.x)
 	camera.limit_bottom = ceili(bounds.end.y)
 	if seam:
-		# The two maps in the same order, around the same corner, whichever
-		# the player is in, so the woods past them stay put across a
-		# crossing (see SeamBackdrop.cover).
-		var pair: Array[Region] = [region, seam.neighbor]
-		var maps: Array[Rect2] = [region.get_bounds(), seam.neighbor_bounds()]
+		# The woods are laid out from one of the two maps (the same one
+		# whichever side the player is on), so crossing the seam, which moves
+		# both maps, moves the woods with them and changes nothing in them.
+		var frame: Vector2 = (region if region.region_id < seam.neighbor.region_id else seam.neighbor).position
+		backdrop.position = frame
+		var mine := region.get_bounds()
+		var theirs := seam.neighbor_bounds()
+		mine.position -= frame
+		theirs.position -= frame
+		var maps: Array[Rect2] = [mine, theirs]
+		var skies := [SeamBackdrop.skies_of(region, mine), SeamBackdrop.skies_of(seam.neighbor, theirs)]
+		var places := [[region.region_id, region.hub_id], [seam.neighbor.region_id, seam.neighbor.hub_id]]
+		# in the same order from either side, too
 		if seam.neighbor.region_id < region.region_id:
-			pair.reverse()
 			maps.reverse()
-		backdrop.cover(bounds, maps, [SeamBackdrop.skies_of(pair[0], maps[0]), SeamBackdrop.skies_of(pair[1], maps[1])],
-				soon, pair[0].position)
+			skies.reverse()
+			places.reverse()
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon)
 	else:
 		backdrop.cover(Rect2())
 

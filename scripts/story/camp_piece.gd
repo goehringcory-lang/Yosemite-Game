@@ -259,13 +259,13 @@ func open_rack(player: Player) -> void:
 	while true:
 		var details := [
 			{"title": "Pack for a climb", "rows": [], "facts": "", "note": "Pick a route from your guidebook: the bag gets everything it needs, and whatever else fits."},
-			{"title": "Pack your bag", "rows": [], "facts": "", "note": "Take gear off the rack and into your bag."},
+			{"title": "Pick gear to pack", "rows": [], "facts": "", "note": "Take gear off the rack and into your bag."},
 			{"title": "Hang gear up", "rows": [], "facts": "", "note": "Leave gear here at camp to make room in your bag."},
 			{"title": "Pack what fits", "rows": [], "facts": "", "note": "Fill the bag from the rack: your climbing rack first, then the wall and ice gear, then the rest."},
 			{"title": "Hang up everything", "rows": [], "facts": "", "note": "Empty the bag onto the rack, all but what takes no room."},
 			null,
 		]
-		var choice := await box.choose(rack_prompt(), ["Pack for a climb", "Pack your bag", "Hang gear up", "Pack what fits", "Hang up everything", "Done"], "", [], details, cursor)
+		var choice := await box.choose(rack_prompt(), ["Pack for a climb", "Pick gear to pack", "Hang gear up", "Pack what fits", "Hang up everything", "Done"], "", [], details, cursor)
 		if choice < 0 or choice == 5:
 			break
 		cursor = choice
@@ -290,7 +290,7 @@ func open_rack(player: Player) -> void:
 
 
 static func rack_prompt() -> String:
-	return "Your gear rack. Gear bag: %d of %d room used." % [Gear.bag_used(), Gear.bag_room()]
+	return "Your gear rack. Gear bag: %d of %d filled." % [Gear.bag_used(), Gear.bag_room()]
 
 
 ## Pick a route you own the gear for, and pack for it.

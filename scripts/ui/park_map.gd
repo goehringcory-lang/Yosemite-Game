@@ -257,6 +257,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pick_input(event)
 	elif event.is_action_pressed("map") or event.is_action_pressed("ui_cancel"):
 		close()
+	elif _tab == Tab.PARK and _looking() and event is InputEventMouseButton \
+			and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		# The wheel is also tab_next/tab_previous; looking round the map it zooms.
+		_look_input(event)
 	elif event.is_action_pressed("ui_focus_next") or event.is_action_pressed("tab_next") or event.is_action_pressed("tab_previous"):
 		_tab = Tab.AREA if _tab == Tab.PARK else Tab.PARK
 		_refresh()
@@ -1209,7 +1213,8 @@ func _build() -> void:
 	box.add_child(spacer)
 	_route_label = _label(box)
 	_hint_label = _label(box, true)
-	_hint_label.modulate = DIM
+	# dim words, but keycaps at full strength, like the menus' footers
+	_hint_label.add_theme_color_override("font_color", DIM)
 	_hint_label.add_theme_font_size_override("font_size", 8)
 
 	_area_view = Control.new()
@@ -1240,7 +1245,7 @@ func _build() -> void:
 	_area_hint.size = Vector2(184, 12)
 	_area_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_area_hint.add_theme_font_size_override("font_size", 8)
-	_area_hint.modulate = DIM
+	_area_hint.add_theme_color_override("font_color", DIM)
 	_area_hint.visible = true
 
 
