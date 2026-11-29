@@ -21,11 +21,17 @@ const LIT_LAYER := 1 << 9
 static var _materials := {}
 ## Set to false to keep everything unlit (tests and the renderer comparison).
 static var enabled := true
+## Cached renderer check (-1 unset, 0 gl_compatibility, 1 Forward+/Mobile).
+static var _renderer_high := -1
 
 
 ## True when the game shades sprites with real light.
 static func active() -> bool:
-	return enabled and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	if not enabled:
+		return false
+	if _renderer_high < 0:
+		_renderer_high = 1 if RenderingServer.get_current_rendering_method() != "gl_compatibility" else 0
+	return _renderer_high == 1
 
 
 static func attach(region: Node) -> void:
