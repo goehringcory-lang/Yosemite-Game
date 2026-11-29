@@ -758,6 +758,60 @@
 			"region": "upper_pines"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Vogelsang",
+			"name": "Vogelsang",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Vogelsang High Sierra Camp",
+			"name": "Vogelsang High Sierra Camp",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Fletcher Lake",
+			"name": "Fletcher Lake",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Fletcher Peak",
+			"name": "Fletcher Peak",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Tuolumne Pass",
+			"name": "Tuolumne Pass",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Boothe Lake",
+			"name": "Boothe Lake",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Rafferty Creek",
+			"name": "Rafferty Creek",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Vogelsang Lake",
+			"name": "Vogelsang Lake",
+			"region": "vogelsang"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "vogelsang/Vogelsang Pass",
+			"name": "Vogelsang Pass",
+			"region": "vogelsang"
+		},
+		{
 			"hub": "wawona",
 			"key": "wawona/Wawona",
 			"name": "Wawona",

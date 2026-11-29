@@ -232,6 +232,10 @@
 			"tenaya_lake": [
 				"TiogaRoadWest",
 				"east"
+			],
+			"vogelsang": [
+				"RaffertyCreekTrail",
+				"north"
 			]
 		},
 		"union_point": {
@@ -248,6 +252,12 @@
 			"happy_isles": [
 				"ToHappyIsles",
 				"west"
+			]
+		},
+		"vogelsang": {
+			"tuolumne_meadows": [
+				"ToTuolumne",
+				"rafferty_creek_trail"
 			]
 		},
 		"yosemite_village": {
@@ -1059,6 +1069,46 @@
 				4000,
 				690
 			],
+			"rafferty_creek_trail|tuolumne_stables@tuolumne_packer": [
+				4400,
+				2672,
+				4044,
+				1756,
+				4036,
+				1732,
+				3908,
+				1212,
+				3828,
+				1124,
+				3700,
+				940,
+				3700,
+				828,
+				3996,
+				652,
+				3992,
+				650
+			],
+			"rafferty_creek_trail|tuolumne_stables@tuolumne_packer_lead": [
+				4400,
+				2672,
+				4044,
+				1756,
+				4036,
+				1732,
+				3908,
+				1212,
+				3828,
+				1124,
+				3700,
+				940,
+				3700,
+				828,
+				4004,
+				692,
+				4000,
+				690
+			],
 			"soda_springs@traveler_thru_hiker|tuolumne_lodge@traveler_thru_hiker": [
 				2088,
 				664,
@@ -1143,6 +1193,22 @@
 				1136,
 				2736
 			],
+			"tuolumne_stables@tuolumne_packer_lead|exit:RaffertyCreekTrail": [
+				4000,
+				690,
+				3700,
+				828,
+				3708,
+				1212,
+				3908,
+				1692,
+				4116,
+				1932,
+				4404,
+				2740,
+				4400,
+				2736
+			],
 			"tuolumne_stables@tuolumne_packer_lead|exit:TiogaRoadWest": [
 				4000,
 				690,
@@ -1199,6 +1265,22 @@
 				1140,
 				2740,
 				1136,
+				2736
+			],
+			"tuolumne_stables@tuolumne_packer|exit:RaffertyCreekTrail": [
+				3992,
+				650,
+				3700,
+				836,
+				3708,
+				1212,
+				3908,
+				1692,
+				4116,
+				1932,
+				4404,
+				2740,
+				4400,
 				2736
 			],
 			"tuolumne_stables@tuolumne_packer|exit:TiogaRoadWest": [
@@ -1288,6 +1370,182 @@
 				564,
 				976,
 				560
+			]
+		},
+		"vogelsang": {
+			"camp@hsc_vogelsang_housekeeper|corral@hsc_vogelsang_housekeeper": [
+				1400,
+				1896,
+				1324,
+				1836,
+				972,
+				1692,
+				968,
+				1688
+			],
+			"camp@hsc_vogelsang_housekeeper|dining_tent@hsc_vogelsang_housekeeper": [
+				1400,
+				1896,
+				1268,
+				1900,
+				1268,
+				1972,
+				1500,
+				2044,
+				1496,
+				2044
+			],
+			"camp@hsc_vogelsang_manager|dining_tent@hsc_vogelsang_manager": [
+				1484,
+				1900,
+				1580,
+				1900,
+				1660,
+				1972,
+				1660,
+				2004,
+				1580,
+				2044,
+				1576,
+				2044
+			],
+			"corral@hsc_vogelsang_cook|kitchen@hsc_vogelsang_cook": [
+				920,
+				1688,
+				1028,
+				1748,
+				1324,
+				2044,
+				1320,
+				2040
+			],
+			"corral@hsc_vogelsang_housekeeper|camp@hsc_vogelsang_housekeeper": [
+				968,
+				1688,
+				1180,
+				1796,
+				1268,
+				1876,
+				1404,
+				1900,
+				1400,
+				1896
+			],
+			"corral@hsc_vogelsang_manager|camp@hsc_vogelsang_manager": [
+				896,
+				1672,
+				1484,
+				1900
+			],
+			"corral@tuolumne_packer_lead|exit:ToTuolumne": [
+				944,
+				1648,
+				1132,
+				1252,
+				1148,
+				1204,
+				1388,
+				948,
+				1388,
+				916,
+				1612,
+				652,
+				1804,
+				236,
+				1876,
+				20
+			],
+			"corral@tuolumne_packer|exit:ToTuolumne": [
+				944,
+				1648,
+				1132,
+				1252,
+				1148,
+				1204,
+				1388,
+				948,
+				1388,
+				916,
+				1612,
+				652,
+				1804,
+				236,
+				1876,
+				20
+			],
+			"dining_tent@hsc_vogelsang_housekeeper|camp@hsc_vogelsang_housekeeper": [
+				1496,
+				2044,
+				1268,
+				1972,
+				1268,
+				1900,
+				1404,
+				1900,
+				1400,
+				1896
+			],
+			"dining_tent@hsc_vogelsang_manager|corral@hsc_vogelsang_manager": [
+				1576,
+				2044,
+				1268,
+				1972,
+				1020,
+				1748,
+				900,
+				1676,
+				896,
+				1672
+			],
+			"kitchen@hsc_vogelsang_cook|corral@hsc_vogelsang_cook": [
+				1320,
+				2040,
+				996,
+				1724,
+				924,
+				1692,
+				920,
+				1688
+			],
+			"north|corral@tuolumne_packer": [
+				1872,
+				96,
+				1796,
+				252,
+				1276,
+				892,
+				1276,
+				972,
+				1204,
+				1052,
+				1028,
+				1484,
+				964,
+				1604,
+				948,
+				1652,
+				944,
+				1648
+			],
+			"north|corral@tuolumne_packer_lead": [
+				1872,
+				96,
+				1796,
+				252,
+				1276,
+				892,
+				1276,
+				972,
+				1204,
+				1052,
+				1028,
+				1484,
+				964,
+				1604,
+				948,
+				1652,
+				944,
+				1648
 			]
 		},
 		"wawona": {
@@ -1676,6 +1934,48 @@
 			"campground": [
 				976,
 				560
+			]
+		},
+		"vogelsang": {
+			"camp@hsc_vogelsang_housekeeper": [
+				1400,
+				1896
+			],
+			"camp@hsc_vogelsang_manager": [
+				1484,
+				1900
+			],
+			"corral@hsc_vogelsang_cook": [
+				920,
+				1688
+			],
+			"corral@hsc_vogelsang_housekeeper": [
+				968,
+				1688
+			],
+			"corral@hsc_vogelsang_manager": [
+				896,
+				1672
+			],
+			"corral@tuolumne_packer": [
+				944,
+				1648
+			],
+			"corral@tuolumne_packer_lead": [
+				944,
+				1648
+			],
+			"dining_tent@hsc_vogelsang_housekeeper": [
+				1496,
+				2044
+			],
+			"dining_tent@hsc_vogelsang_manager": [
+				1576,
+				2044
+			],
+			"kitchen@hsc_vogelsang_cook": [
+				1320,
+				2040
 			]
 		},
 		"wawona": {
