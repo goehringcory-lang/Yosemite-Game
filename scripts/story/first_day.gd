@@ -93,6 +93,8 @@ func start_new_game() -> void:
 	_finishing = ""
 	_walked = 0.0
 	_ran = 0.0
+	set_process(true)
+	set_physics_process(true)
 
 
 ## True once every lesson is done.
@@ -173,6 +175,9 @@ func _process(delta: float) -> void:
 	var player: Player = world.player if world and "player" in world else null
 	if player == null or (is_over() and _finishing == ""):
 		_hide()
+		if player != null and is_over() and _finishing == "":
+			set_process(false)
+			set_physics_process(false)
 		return
 	_watch(player, delta)
 	if _finishing != "":
@@ -334,24 +339,49 @@ func _find_target(id: String) -> Node2D:
 func _candidates(region: Region, id: String) -> Array:
 	match id:
 		"talk":
-			return region.find_children("*", "NPC", true, false).filter(func(n: NPC) -> bool:
-				return n.visible and n.character and n.character.id == "galen_clark")
+			var out: Array = []
+			for n in get_tree().get_nodes_in_group("talkers"):
+				if n is NPC and region.is_ancestor_of(n) and (n as NPC).visible and (n as NPC).character and (n as NPC).character.id == "galen_clark":
+					out.append(n)
+			return out
 		"gather":
+			var world := get_parent()
+			var forage: Node = world.forage if world and "forage" in world else null
+			if forage:
+				var out: Array = []
+				for child in forage.get_children():
+					if child is Forageable:
+						out.append(child)
+				return out
 			return region.find_children("*", "Forageable", true, false)
 		"head_out":
-			return region.find_children("*", "RegionExit", true, false).filter(func(n: RegionExit) -> bool:
-				return n.target_region == "curry_village")
-		"cook":
-			return region.find_children("*", "Station", true, false).filter(func(n: Station) -> bool:
-				return n.station == "campfire")
-		"sleep":
-			return region.find_children("Tent", "", true, false).filter(func(n: Node) -> bool:
-				return n is Node2D and n.has_signal("sleep_requested"))
-		"climb":
-			return region.find_children("*", "ClimbStart", true, false).filter(func(n: ClimbStart) -> bool:
-				return n.route and n.route.id == "firefall_slab")
-		"fish":
-			return region.find_children("*", "FishingWater", true, false)
+			var ways: Array = region.get_meta("region_ways") if region.has_meta("region_ways") else region.find_children("*", "RegionExit", true, false)
+			var out: Array = []
+			for n: Node in ways:
+				if is_instance_valid(n) and n is RegionExit and (n as RegionExit).target_region == "curry_village":
+					out.append(n)
+			return out
+		"cook", "sleep", "climb", "fish":
+			var cache: Dictionary = region.get_meta("first_day_candidates") if region.has_meta("first_day_candidates") else {}
+			if not cache.has(id):
+				match id:
+					"cook":
+						cache[id] = region.find_children("*", "Station", true, false).filter(func(n: Station) -> bool:
+							return n.station == "campfire")
+					"sleep":
+						cache[id] = region.find_children("Tent", "", true, false).filter(func(n: Node) -> bool:
+							return n is Node2D and n.has_signal("sleep_requested"))
+					"climb":
+						cache[id] = region.find_children("*", "ClimbStart", true, false).filter(func(n: ClimbStart) -> bool:
+							return n.route and n.route.id == "firefall_slab")
+					"fish":
+						cache[id] = region.find_children("*", "FishingWater", true, false)
+				region.set_meta("first_day_candidates", cache)
+			var kept: Array = []
+			for n: Node in cache[id]:
+				if is_instance_valid(n):
+					kept.append(n)
+			return kept
 	return []
 
 
@@ -488,3 +518,6 @@ func load_data(data: Dictionary) -> void:
 	done = PackedStringArray(data.get("done", LESSONS))
 	_current = ""
 	_finishing = ""
+	var active := not is_over()
+	set_process(active)
+	set_physics_process(active)

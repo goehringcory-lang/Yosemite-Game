@@ -477,9 +477,9 @@ static func day_of(id: String, season: int, wet: bool, day := 1, day_number := 0
 
 ## [param id]'s day today, worked out once a day.
 static func today(id: String) -> Array:
-	var date := "%d:%d:%d" % [GameClock.year, GameClock.season, GameClock.day]
+	var date := (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
 	var kept: Array = _days.get(id, [])
-	if kept.is_empty() or kept[0] != date:
+	if kept.is_empty() or int(kept[0]) != date:
 		# the weather where their day starts, wherever you are
 		var stops: Array = stops_on(plans()[id], day_number()) if plans().has(id) else []
 		var weather := Weather.at(String(stops[0].region)) if not stops.is_empty() else Weather.park_today()
@@ -548,18 +548,51 @@ func _shown() -> Dictionary:
 	return shown
 
 
+const _TRAVELER_SCENE := preload(SCENE_PATH)
+## id -> last matched segment index in today(id) for O(1) lookup.
+var _seg_hint := {}
+
+
 func _physics_process(_delta: float) -> void:
 	var shown := _shown()
+	if shown.is_empty() and _nodes.is_empty():
+		return
 	var now := GameClock.smooth_minutes()
-	for id: String in plans():
-		_keep(id, shown, now)
+	var date := (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
+	var all_plans := plans()
+	for id: String in all_plans:
+		_keep(id, shown, now, date)
+
+
+## O(1) fast path for segment_at using the cached index hint.
+func _segment_fast(id: String, day: Array, now: float) -> Dictionary:
+	var n := day.size()
+	if n == 0:
+		return {}
+	var hint: int = _seg_hint.get(id, 0)
+	if hint >= 0 and hint < n:
+		var seg: Dictionary = day[hint]
+		if now >= seg.from and now < seg.to:
+			return seg
+		if hint + 1 < n:
+			var next: Dictionary = day[hint + 1]
+			if now >= next.from and now < next.to:
+				_seg_hint[id] = hint + 1
+				return next
+	for i in n:
+		var seg: Dictionary = day[i]
+		if now >= seg.from and now < seg.to:
+			_seg_hint[id] = i
+			return seg
+	return {}
 
 
 ## Puts [param id] where the clock says if their area is shown, walks them on
 ## (over a seam into the next area), or takes them away.
-func _keep(id: String, shown: Dictionary, now: float) -> void:
-	var day := today(id)
-	var segment := segment_at(day, now)
+func _keep(id: String, shown: Dictionary, now: float, date: int) -> void:
+	var kept: Variant = _days.get(id)
+	var day: Array = kept[1] if (kept is Array and not (kept as Array).is_empty() and int((kept as Array)[0]) == date) else today(id)
+	var segment := _segment_fast(id, day, now)
 	var node: Traveler = _nodes.get(id)
 	if node and (not is_instance_valid(node) or not node.is_inside_tree() or not is_same(node.day, day)):
 		_drop(id)
@@ -573,7 +606,7 @@ func _keep(id: String, shown: Dictionary, now: float) -> void:
 	var gone: Array = _gone.get(id, [])
 	if not gone.is_empty() and is_same(gone[0], day) and gone[1] == segment.n:
 		return
-	node = (load(SCENE_PATH) as PackedScene).instantiate()
+	node = _TRAVELER_SCENE.instantiate()
 	node.name = "Traveler_" + id
 	node.character = load(plans()[id].get("character", CHARACTER_DIR % id))
 	node.plan_id = id

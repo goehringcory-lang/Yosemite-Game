@@ -166,35 +166,86 @@ func _clear_circle(lonlat: Vector2, radius_m: float) -> int:
 ## parchment with a faint print of the land and light hatching where unseen,
 ## clear where seen, with a one-pixel dithered edge between.
 func fog_image(base: Image) -> Image:
-	var image := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+	var w := SIZE.x
+	var h := SIZE.y
+	var out := PackedByteArray()
+	out.resize(w * h * 4)
 	var paper := Color("d9c49a")
 	var hatch := Color("c4ab7c")
 	var ink := Color("8a6f4a")
-	var has_base := base != null and base.get_width() == SIZE.x and base.get_height() == SIZE.y
-	for y in SIZE.y:
-		for x in SIZE.x:
-			if _seen[y * SIZE.x + x] != 0:
+	var pr := paper.r
+	var pg := paper.g
+	var pb := paper.b
+	var hr := hatch.r
+	var hg := hatch.g
+	var hb := hatch.b
+	var ir := ink.r
+	var ig := ink.g
+	var ib := ink.b
+	var dr := ir - pr
+	var dg := ig - pg
+	var db := ib - pb
+	var has_base := base != null and base.get_width() == w and base.get_height() == h
+	var base_bytes := PackedByteArray()
+	var base_stride := 4
+	if has_base:
+		var fmt := base.get_format()
+		if fmt == Image.FORMAT_RGBA8:
+			base_bytes = base.get_data()
+			base_stride = 4
+		elif fmt == Image.FORMAT_RGB8:
+			base_bytes = base.get_data()
+			base_stride = 3
+		else:
+			var conv := base.duplicate() as Image
+			conv.convert(Image.FORMAT_RGBA8)
+			base_bytes = conv.get_data()
+			base_stride = 4
+	var seen := _seen
+	var inv255 := 1.0 / 255.0
+	var edge_a := roundi(0.82 * 255.0)
+	var wm1 := w - 1
+	var hm1 := h - 1
+	for y in h:
+		var row := y * w
+		var has_up := y > 0
+		var has_dn := y < hm1
+		var y2 := 2 * y
+		for x in w:
+			var idx := row + x
+			if seen[idx] != 0:
 				continue
-			var edge := _seen_near(x, y)
-			if edge and (x + y) % 2 == 0:
+			var edge := (x > 0 and seen[idx - 1] != 0) or (x < wm1 and seen[idx + 1] != 0) \
+				or (has_up and seen[idx - w] != 0) or (has_dn and seen[idx + w] != 0)
+			if edge and ((x + y) & 1) == 0:
 				continue
-			var color := paper
+			var r := pr
+			var g := pg
+			var b := pb
 			if has_base:
 				# the brochure's faint print of the land: dark ground darker
-				var under := base.get_pixel(x, y)
-				color = paper.lerp(ink, clampf(0.55 - under.get_luminance(), 0.0, 0.55) * 0.55)
-			if (x + 2 * y) % 6 == 0:
-				color = color.lerp(hatch, 0.6)
-			color.a = 0.82 if edge else 1.0
-			image.set_pixel(x, y, color)
-	return image
+				var bi := idx * base_stride
+				var lum := (0.2126 * base_bytes[bi] + 0.7152 * base_bytes[bi + 1] + 0.0722 * base_bytes[bi + 2]) * inv255
+				var t := clampf(0.55 - lum, 0.0, 0.55) * 0.55
+				r += dr * t
+				g += dg * t
+				b += db * t
+			if (x + y2) % 6 == 0:
+				r = r * 0.4 + hr * 0.6
+				g = g * 0.4 + hg * 0.6
+				b = b * 0.4 + hb * 0.6
+			var oi := idx * 4
+			out[oi] = clampi(roundi(r * 255.0), 0, 255)
+			out[oi + 1] = clampi(roundi(g * 255.0), 0, 255)
+			out[oi + 2] = clampi(roundi(b * 255.0), 0, 255)
+			out[oi + 3] = edge_a if edge else 255
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, out)
 
 
 func _seen_near(x: int, y: int) -> bool:
-	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if is_seen(Vector2i(x, y) + d):
-			return true
-	return false
+	var idx := y * SIZE.x + x
+	return (x > 0 and _seen[idx - 1] != 0) or (x < SIZE.x - 1 and _seen[idx + 1] != 0) \
+		or (y > 0 and _seen[idx - SIZE.x] != 0) or (y < SIZE.y - 1 and _seen[idx + SIZE.x] != 0)
 
 
 # ---------------------------------------------------------------- walking about
@@ -235,7 +286,7 @@ func _arrive(region: Region, here: Vector2) -> void:
 	var middle := Wayfinding.lonlat_of(region, region.get_bounds().get_center())
 	# a drive or a long trail: the road there is cleared too
 	if _last_lonlat != Vector2.INF and Wayfinding.meters_between(_last_lonlat, here).length() > TRIP_GAP:
-		reveal_path(Journey.route_lonlats({"from": _last_lonlat, "to": here, "from_region": _last_region, "to_region": id}), ROAD_RADIUS)
+		reveal_path(TripRoute.route_lonlats({"from": _last_lonlat, "to": here, "from_region": _last_region, "to_region": id}), ROAD_RADIUS)
 	_last_region = id
 	reveal(middle, ARRIVE_RADIUS)
 	if id in Discoveries.VIEWPOINTS:

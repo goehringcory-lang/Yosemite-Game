@@ -481,7 +481,7 @@ func _on_quest_done(_quest: QuestData) -> void:
 
 ## Covers the screen with the pixel-diamond wipe (see pixel_wipe.gdshader).
 ## How much the HUD shows, 0 to 1 (a CanvasLayer has no modulate of its
-## own), so it can fade out under the trip map rather than vanish.
+## own), so it can fade out rather than vanish.
 var opacity: float:
 	get:
 		return _screen.modulate.a if _screen else 1.0

@@ -53,23 +53,28 @@ float hash(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-float vnoise(vec2 p) {
+vec2 vnoise_grad(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	vec2 du = 6.0 * f * (1.0 - f);
+	float a = hash(i);
+	float b = hash(i + vec2(1.0, 0.0));
+	float c = hash(i + vec2(0.0, 1.0));
+	float d = hash(i + vec2(1.0, 1.0));
+	float k1 = b - a;
+	float k2 = c - a;
+	float k3 = a - b - c + d;
+	return du * vec2(k1 + k3 * u.y, k2 + k3 * u.x);
 }
 
-// Granite's small relief at screen pixels: grain stretched up the face and
-// a finer crystal layer.
-float grain(vec2 p) {
-	return vnoise(p * vec2(0.18, 0.08)) * 0.5 + vnoise(p * vec2(0.45, 0.25) + 17.0) * 0.32 + vnoise(p * 0.9 + 41.0) * 0.18;
-}
-
-// The relief's extra layers at a spot: exfoliation plates and fine grain
-// (the painted height itself is read in fragment(), where TEXTURE lives).
-float extra_at(vec2 uv, vec2 px) {
-	return texture(sheets_tex, uv).r * sheet_depth + (grain(px) - 0.5) * 0.1;
+// Analytical gradient of granite's small relief at screen pixels: replaces
+// 4 finite-difference evaluations (48 hashes) with 1 pass (12 hashes).
+vec2 grain_grad(vec2 p) {
+	vec2 g = vnoise_grad(p * vec2(0.18, 0.08)) * vec2(0.18, 0.08) * 0.5;
+	g += vnoise_grad(p * vec2(0.45, 0.25) + 17.0) * vec2(0.45, 0.25) * 0.32;
+	g += vnoise_grad(p * 0.9 + 41.0) * 0.9 * 0.18;
+	return g;
 }
 
 void fragment() {
@@ -81,13 +86,14 @@ void fragment() {
 		discard;
 	}
 	vec2 d = TEXTURE_PIXEL_SIZE;
-	float hl = texture(TEXTURE, UV - vec2(d.x, 0.0)).r + extra_at(UV - vec2(d.x, 0.0), px - vec2(1.0, 0.0));
-	float hr = texture(TEXTURE, UV + vec2(d.x, 0.0)).r + extra_at(UV + vec2(d.x, 0.0), px + vec2(1.0, 0.0));
-	float hu = texture(TEXTURE, UV - vec2(0.0, d.y)).r + extra_at(UV - vec2(0.0, d.y), px - vec2(0.0, 1.0));
-	float hd = texture(TEXTURE, UV + vec2(0.0, d.y)).r + extra_at(UV + vec2(0.0, d.y), px + vec2(0.0, 1.0));
+	float hl = texture(TEXTURE, UV - vec2(d.x, 0.0)).r + texture(sheets_tex, UV - vec2(d.x, 0.0)).r * sheet_depth;
+	float hr = texture(TEXTURE, UV + vec2(d.x, 0.0)).r + texture(sheets_tex, UV + vec2(d.x, 0.0)).r * sheet_depth;
+	float hu = texture(TEXTURE, UV - vec2(0.0, d.y)).r + texture(sheets_tex, UV - vec2(0.0, d.y)).r * sheet_depth;
+	float hd = texture(TEXTURE, UV + vec2(0.0, d.y)).r + texture(sheets_tex, UV + vec2(0.0, d.y)).r * sheet_depth;
+	vec2 gg = grain_grad(px) * 0.2;
 	float h = texture(TEXTURE, UV).r;
 	// normal: x right, y up the picture, z out of the rock
-	vec3 n = normalize(vec3((hl - hr) * bump, (hd - hu) * bump, 1.0));
+	vec3 n = normalize(vec3((hl - hr - gg.x) * bump, (hd - hu + gg.y) * bump, 1.0));
 	vec3 sun = normalize(vec3(-sun_travel.x, sun_travel.y, 0.9));
 	float facing = dot(n, sun);
 	float lit = ambient + sun_strength * (facing - sun.z * 0.85);
