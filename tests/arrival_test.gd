@@ -84,7 +84,6 @@ func _ready() -> void:
 		check(Vector2(world.player.facing).dot(away) > 0.0, "through a door the player faces away from the way back (facing %s)" % world.player.facing)
 
 	# A trip that fades.
-	world.journeys = false
 	await world.go_to_region("happy_isles", "arrival")
 	for i in 10:
 		await get_tree().process_frame
