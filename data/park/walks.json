@@ -652,6 +652,50 @@
 				484
 			]
 		},
+		"mariposa_grove": {
+			"grizzly_giant@traveler_wawona_walker|exit:Hwy41North": [
+				3136,
+				2344,
+				3004,
+				2284,
+				1828,
+				1132,
+				1788,
+				1132,
+				1692,
+				1092,
+				692,
+				212,
+				604,
+				132,
+				476,
+				60,
+				260,
+				20
+			],
+			"hwy41_north|grizzly_giant@traveler_wawona_walker": [
+				320,
+				144,
+				756,
+				556,
+				780,
+				564,
+				1164,
+				940,
+				1188,
+				940,
+				1900,
+				1636,
+				1924,
+				1644,
+				2588,
+				2100,
+				3140,
+				2348,
+				3136,
+				2344
+			]
+		},
 		"may_lake": {
 			"camp@hsc_may_lake_housekeeper|corral@hsc_may_lake_housekeeper": [
 				2168,
@@ -1777,29 +1821,27 @@
 			]
 		},
 		"wawona": {
-			"history_center@traveler_wawona_walker|mariposa_grove@traveler_wawona_walker": [
-				2380,
-				536,
-				2364,
-				948,
-				2356,
-				1516,
-				2212,
-				2100,
-				2020,
-				2252,
-				2016,
-				2248
-			],
-			"mariposa_grove@traveler_wawona_walker|wawona_hotel@traveler_wawona_walker": [
-				2016,
-				2248,
-				828,
-				1468,
+			"grove_road|wawona_hotel@traveler_wawona_walker": [
+				1344,
+				1888,
+				860,
+				1484,
 				772,
 				1444,
 				768,
 				1440
+			],
+			"history_center@traveler_wawona_walker|exit:WawonaRoadSouth": [
+				2380,
+				536,
+				1764,
+				1084,
+				1716,
+				1268,
+				1348,
+				2036,
+				1344,
+				2032
 			],
 			"wawona_hotel@traveler_wawona_walker|history_center@traveler_wawona_walker": [
 				768,
@@ -2032,6 +2074,12 @@
 				624
 			]
 		},
+		"mariposa_grove": {
+			"grizzly_giant@traveler_wawona_walker": [
+				3136,
+				2344
+			]
+		},
 		"may_lake": {
 			"camp@hsc_may_lake_housekeeper": [
 				2168,
@@ -2253,10 +2301,6 @@
 				2380,
 				536
 			],
-			"mariposa_grove@traveler_wawona_walker": [
-				2016,
-				2248
-			],
 			"wawona_hotel@traveler_wawona_walker": [
 				768,
 				1440
@@ -2450,6 +2494,13 @@
 				200
 			]
 		},
+		"mariposa_grove": {
+			"wawona": [
+				"Hwy41North",
+				"grove_road",
+				10
+			]
+		},
 		"may_lake": {
 			"glen_aulin": [
 				"GlenAulinTrail",
@@ -2546,6 +2597,13 @@
 				"MercedLakeTrail",
 				"fletcher_creek_trail",
 				210
+			]
+		},
+		"wawona": {
+			"mariposa_grove": [
+				"WawonaRoadSouth",
+				"hwy41_north",
+				10
 			]
 		}
 	}

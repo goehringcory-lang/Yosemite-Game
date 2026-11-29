@@ -920,7 +920,7 @@
 		},
 		{
 			"id": "wawona_point",
-			"region": "wawona",
+			"region": "mariposa_grove",
 			"title": "Wawona Point",
 			"stand": "benchmark",
 			"lonlat": [
@@ -985,12 +985,12 @@
 			},
 			"quiz_target": "wawona_dome",
 			"spot": {
-				"place": "Mariposa Grove",
+				"place": "Wawona Point",
 				"center": true
 			},
 			"pos": [
-				3152.0,
-				2576.0
+				2624.0,
+				256.0
 			]
 		},
 		{

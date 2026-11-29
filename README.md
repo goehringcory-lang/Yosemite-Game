@@ -510,8 +510,20 @@ The hubs down the roads out of the Valley are hand-made too, in the same Ahwahne
 - **The Wawona Store** (the arrival and the map kiosk) and, over the **Wawona Covered Bridge** (drawn cut away so you can see yourself walk through it), the **Yosemite History Center**: a homestead cabin, the Wells Fargo office, an artist's studio, the blacksmith's shop and the jail round a dirt yard, with a Concord stagecoach at the hitching rail.
 - **The Wawona Hotel** across the river: the white main building (1879) with its two tiers of verandas, on the site of Galen Clark's station, with its lawn, fountain and benches, Clark Cottage, Washburn Cottage, and Thomas Hill's Studio, under black oaks.
 - **Wawona Meadow** across the road, with the golf course's fairways and flags, split-rail fence, and the meadow loop trail.
-- **The Mariposa Grove** down the road: the welcome plaza with its shuttle and kiosk, then the trail up through the giant sequoias past the Fallen Monarch, the Bachelor and Three Graces, the Grizzly Giant (where the sequoia cone lies) and the California Tunnel Tree (you can walk through it) to the grove museum cabin.
+- **The roads south**: Highway 41 leaves the bottom of the map for the Mariposa Grove (4 miles, 10 minutes), and below the hotel the trail to the grove climbs off into the woods (6 miles, about 2,000 feet up).
 - **Mixed conifer forest**: ponderosa and sugar pine, incense cedar, white fir and black oak, with dogwood, and willows and alders along the river.
+
+**The Mariposa Grove** (`tools/hubs/build_mariposa_grove.gd`, rebuilt by `tools/hubs/rebuild_mariposa_grove.sh`), Yosemite's largest grove of giant sequoias, its own region since the grove moved out of Wawona's map. It counts as Wawona (hub `wawona`), at about 6,000 feet. North is at the top and the real layout is kept, squeezed: the grove lies on a slope facing south-west, so the walk is uphill from the bottom left to the top right.
+
+- **Highway 41** down the left edge: north to Wawona, south past the **South Entrance** station and out of the park.
+- **The Welcome Plaza** (2018) by the entrance, where cars stop now, with its lot, map kiosk and the grove shuttle. The shuttle road and, beside it, the **Washburn Trail** (2 miles, 500 feet up) climb east through the black snags of the Washburn Fire of 2022 to the **Arrival Area** (restrooms, shuttle stop, the trails sign).
+- **The lower grove**: the **Big Trees Loop** on a boardwalk over a wet meadow round the **Fallen Monarch**; then the **Grizzly Giant Loop** past the **Bachelor and Three Graces** to the **Grizzly Giant** (fenced, where the sequoia cone lies) and through the **California Tunnel Tree**.
+- **The Mariposa Grove Trail**, the old road grade, north up the slope past the **Faithful Couple** (two trunks fused at the foot) and the **Clothespin Tree** (a fire-cut gap between two legs).
+- **The upper grove**: the **Mariposa Grove Cabin** (the grove museum, on the site of Galen Clark's 1858 cabin) beside the **Columbia Tree**, the tallest in the grove; the **Guardians Loop** round the **Telescope Tree**, the fallen **Wawona Tunnel Tree** (1881-1969) and the **Galen Clark Tree**.
+- **Wawona Point**, a granite knob at the grove's north tip with the vista over the Wawona basin, and the **trail down to Wawona** (6 miles) leaving to the north-west.
+- Sugar pine, white fir and incense cedar between the giants, dogwood under them, and small wet meadows of corn lily where springs seep out.
+
+![The Mariposa Grove from above](docs/mariposa_grove_overview.png)
 
 **Tenaya Lake and Olmsted Point** (`tools/hubs/build_tenaya_lake.gd`, rebuilt by `tools/hubs/rebuild_tenaya_lake.sh`), the stop on the Tioga Road between Crane Flat (55 min) and Tuolumne Meadows, at 8,150 feet. It counts as the high country (hub `tuolumne_meadows`): Tuolumne's ground painter and lodgepoles, its thin air and afternoon clouds (`HighCountry.REGIONS`), its brook trout in the lake, its marmots and ground squirrels, and some of its plants (the herbarium counts it as Tuolumne). As in the Valley scenes, the far side is at the top whichever way it really lies, and the road runs along the bottom:
 
@@ -571,7 +583,6 @@ Rebuild them with `tools/hubs/rebuild_el_portal.sh`, `tools/hubs/rebuild_wawona.
 ![Arch Rock and its entrance station](docs/el_portal_arch_rock.png)
 ![The Wawona Hotel and its lawn](docs/wawona_hotel.png)
 ![The Wawona Store, the covered bridge and the History Center](docs/wawona_history_center.png)
-![The Mariposa Grove](docs/wawona_grove.png)
 ![Tuolumne Meadows: Soda Springs and Parsons Lodge above the river](docs/tuolumne_soda_springs.png)
 ![Lembert Dome and Dog Lake](docs/tuolumne_lembert_dome.png)
 ![Cathedral Peak at the end of its trail](docs/tuolumne_cathedral_peak.png)

@@ -17,21 +17,19 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## and blacksmith's shop, with a stagecoach. Across the river the white
 ## Wawona Hotel (1879) stands on the site of Galen Clark's station, with its
 ## lawn and fountain, its cottages and Thomas Hill's studio, looking across
-## the road at Wawona Meadow and the golf course (1918). Down the road
-## south is the Mariposa Grove: the welcome plaza and its shuttle, then the
-## trail up through the giant sequoias past the Fallen Monarch, the Bachelor
-## and Three Graces, the Grizzly Giant and the California Tunnel Tree to the
-## grove museum. The forest is ponderosa and sugar pine, incense cedar,
-## white fir and black oak, with dogwood in the grove.
+## the road at Wawona Meadow and the golf course (1918). The forest is
+## ponderosa and sugar pine, incense cedar, white fir and black oak, with
+## dogwood. Four miles down the road south (and six up the trail from below
+## the hotel) is the Mariposa Grove, its own region now
+## (build_mariposa_grove.gd). The scene was cropped to 64 rows by hand when
+## the grove moved out (the grove's rows went); this builder draws the same.
 
 const WawonaArt = preload("res://tools/hubs/wawona_art.gd")
 const WW := "res://assets/sprites/wawona/"
-const GEO := Vector2(-119.6555, 37.5366)
+const GEO := Vector2(-119.6555, 37.53898)
 ## The covered bridge's deck: tile rows and the columns it spans.
 const DECK_Y := 15
 const DECK_X := Vector2i(59, 66)
-## The grove, where the giant sequoias grow.
-const GROVE := Rect2i(70, 60, 58, 40)
 
 
 func _ready() -> void:
@@ -46,7 +44,7 @@ func _ready() -> void:
 
 
 func _layout() -> void:
-	init_grid(128, 100, Terrain.FOREST)
+	init_grid(128, 64, Terrain.FOREST)
 	rng.seed = 1856
 	noise.seed = 1856
 	noise.frequency = 0.1
@@ -59,7 +57,6 @@ func _layout() -> void:
 	# Sunny, rocky slopes of manzanita and deer brush: north of the History
 	# Center, and on the ridge west of the grove road.
 	_ellipse(108, 20, 11, 6, Terrain.SCRUB, 0.35)
-	_ellipse(14, 76, 8, 10, Terrain.SCRUB, 0.35)
 	# The South Fork: down from the northeast, then west under the highway.
 	_water([Vector2(63, -1), Vector2(63, 8), Vector2(62, 16), Vector2(62, 21), Vector2(57, 25), Vector2(46, 25), Vector2(38, 25),
 		Vector2(26, 24), Vector2(12, 26), Vector2(-1, 25)], 3, Terrain.RIVER, 0.6)
@@ -85,20 +82,14 @@ func _layout() -> void:
 	_path([Vector2(14, 44), Vector2(30, 44)], 1, Terrain.PAVED)
 	# The meadow loop, round the south side of the meadow.
 	_path([Vector2(42, 36), Vector2(56, 58), Vector2(80, 61), Vector2(104, 59), Vector2(118, 48)], 1, Terrain.TRAIL, 0.5)
-	# Down to the grove: the plaza's lot and the trail up through the trees.
-	_path([Vector2(41, 62), Vector2(50, 66), Vector2(58, 68)], 2, Terrain.ROAD)
-	fill(56, 66, 74, 71, Terrain.PARKING)
-	_path([Vector2(74, 69), Vector2(80, 72), Vector2(88, 72), Vector2(92, 82), Vector2(99, 89), Vector2(108, 87),
-		Vector2(108, 80), Vector2(114, 74), Vector2(118, 68)], 1, Terrain.TRAIL, 0.3)
+	# The old road toward the grove, branching off the highway.
+	_path([Vector2(41, 62), Vector2(50, 66)], 2, Terrain.ROAD)
 	_mark_open()
 	for k in w * h:
 		if kind[k] == Terrain.LAWN:
 			no_trees[k] = 1
 	clear_trees(42, 6, 88, 22) # the store and the History Center
 	clear_trees(2, 28, 38, 64) # the hotel
-	clear_trees(54, 61, 76, 72) # the plaza
-	clear_trees(74, 76, 90, 84) # in front of the Fallen Monarch
-	clear_trees(94, 86, 114, 97) # in front of the Grizzly Giant and the Tunnel Tree
 
 
 func _wawona() -> void:
@@ -110,7 +101,6 @@ func _wawona() -> void:
 	_place_history_center()
 	_place_hotel()
 	_place_meadow()
-	_place_grove()
 	_place_roads()
 	_place_markers()
 	_dress_wawona()
@@ -195,66 +185,20 @@ func _place_meadow() -> void:
 		decor("FenceN%d" % x, WW + "fence_h.png", foot(x, 33), Vector2(32, 4))
 
 
-func _place_grove() -> void:
-	_lit("WelcomePlaza", WW, "welcome_plaza", 65, 65, "Mariposa Grove Welcome Plaza",
-		"Shuttles run from here up into the grove in summer. The road to the big trees was closed to cars in 2018 to protect their roots.")
-	decor("GroveShuttle", WW + "grove_shuttle.png", foot(69, 70), Vector2(64, 10))
-	instance_scene("res://scenes/objects/travel_point.tscn", foot(59, 68), "Travel_Mariposa_Grove_Welcome_Plaza").set("label", "Mariposa Grove Welcome Plaza")
-	_info_sign("Sign_Mariposa_Grove", foot(74, 67), "Mariposa Grove",
-		"About 500 mature giant sequoias grow in this grove, the largest in Yosemite. It was protected in 1864, together with Yosemite Valley, in the Yosemite Grant.")
-	# The named trees along the trail.
-	_prop("tree_fallen_monarch", foot(80, 77))
-	_info_sign("FallenMonarchSign", foot(86, 74), "The Fallen Monarch",
-		"This sequoia fell hundreds of years ago, and its wood is so full of tannin that it has hardly rotted. In 1899 a troop of cavalry and their horses posed standing on top of it.")
-	_prop("tree_sequoia_giant_a", foot(88, 79), "Bachelor")
-	for i in 3:
-		_prop("tree_sequoia_giant_c", foot(94.5 + i * 2.6, 77.5 + (i % 2) * 0.8), "ThreeGraces%d" % i)
-	_info_sign("ThreeGracesSign", foot(91, 81), "The Bachelor and Three Graces",
-		"Three sequoias grow so close their roots are bound together, and if one falls, all three will. The Bachelor stands a little apart.")
-	_prop("tree_grizzly_giant", foot(101, 87), "GrizzlyGiant")
-	_info_sign("Sign_Grizzly_Giant", foot(97, 89), "Grizzly Giant",
-		"One of the oldest sequoias in the grove, estimated at about 2,000 years old, and around 209 feet tall.")
-	_prop("tree_tunnel", foot(108, 84), "CaliforniaTunnelTree")
-	_info_sign("Sign_California_Tunnel_Tree", foot(111, 86), "California Tunnel Tree",
-		"A tunnel was cut through this living sequoia in 1895 so stagecoaches could drive through. The tree is still alive, and you can walk through it.")
-	_lit("GroveMuseum", WW, "grove_museum", 118, 67, "Mariposa Grove Museum",
-		"A log cabin in the upper grove, like the one Galen Clark kept here when he was the grove's Guardian.")
-	# More giants through the grove, spaced as they grow, in clumps.
-	var giants: Array[Vector2] = [Vector2(88, 79), Vector2(101, 87), Vector2(108, 84)]
-	for i in 3:
-		giants.append(Vector2(94.5 + i * 2.6, 77.5))
-	# keep clear of the Fallen Monarch's length and the museum
-	for x in range(76, 86, 3):
-		giants.append(Vector2(x, 77))
-	giants.append(Vector2(118, 67))
-	var tries := 0
-	var placed := 0
-	# (none in the grove's top rows, where their crowns would stand over the meadow)
-	while placed < 18 and tries < 600:
-		tries += 1
-		var p := Vector2(rng.randi_range(GROVE.position.x + 2, GROVE.end.x - 3), rng.randi_range(GROVE.position.y + 13, GROVE.end.y - 2))
-		var t := Vector2i(p)
-		if at(t.x, t.y) != Terrain.FOREST or no_trees[t.y * w + t.x] or _any_kind(t.x, t.y, [Terrain.TRAIL, Terrain.PARKING, Terrain.ROAD], 2):
-			continue
-		if giants.any(func(g: Vector2) -> bool: return g.distance_to(p) < 6.5) or Rect2(72, 76, 18, 16).has_point(p) or Rect2(93, 86, 23, 14).has_point(p) or Rect2(110, 66, 16, 12).has_point(p):
-			continue
-		giants.append(p)
-		_prop("tree_sequoia_giant_" + "abc"[rng.randi() % 3], foot(p.x, p.y))
-		placed += 1
-
 
 func _place_roads() -> void:
 	region_exit("WawonaRoadNorth", tile_pos(40.5, 0), Vector2(40, 16), "Wawona Road", "", "").set("travel_to", "yosemite_valley")
-	_road_out("WawonaRoadSouth", tile_pos(41.5, 99), Vector2(40, 16), "Wawona Road",
-		"Highway 41 continues south to Oakhurst, outside the park.")
+	_long_road("WawonaRoadSouth", tile_pos(41.5, 63.5), Vector2(40, 16), "Wawona Road south, to the Mariposa Grove",
+		"mariposa_grove", "hwy41_north", 10, 4.0)
+	_trail_door("MariposaGroveTrail", foot(34, 62), "Trail to the Mariposa Grove, 6 miles", "mariposa_grove", "wawona_trail", 180)
 
 
 func _place_markers() -> void:
 	marker("arrival", 50, 19.5)
 	marker("wawona_hotel", 22, 43)
 	marker("history_center", 75, 15)
-	marker("mariposa_grove", 64, 69)
-	marker("grizzly_giant", 100, 89.5)
+	marker("grove_road", 41.5, 59)
+	marker("grove_trail", 34, 60)
 	marker("meadow", 80, 50)
 	marker("covered_bridge", 57, 18)
 	place("Wawona Hotel", 22, 40, 9)
@@ -262,11 +206,6 @@ func _place_markers() -> void:
 	place("Wawona Covered Bridge", 62, DECK_Y, 3, false)
 	place("Wawona Store", 50, 18, 5, false)
 	place("Wawona Meadow", 82, 47, 22)
-	place("Mariposa Grove", 98, 80, 24)
-	place("Mariposa Grove Welcome Plaza", 65, 68, 7, false)
-	place("Grizzly Giant", 101, 88, 4, false)
-	place("California Tunnel Tree", 108, 85, 3, false)
-	place("Mariposa Grove Museum", 118, 68, 4, false)
 	var river := Marker2D.new()
 	river.set_script(load("res://scripts/world/place.gd"))
 	river.name = "SouthForkMercedRiver"
