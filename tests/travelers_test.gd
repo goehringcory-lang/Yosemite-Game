@@ -74,6 +74,8 @@ func test_data() -> void:
 			if i == 0:
 				continue
 			for walk: Dictionary in Travelers.walk_segments(id, stops[i - 1], stop):
+				if not walk.has("region"):
+					continue # time away on a road or trail between areas
 				var way := Travelers.route(walk.region, walk.a, walk.b)
 				if way.size() < 2:
 					missing.append("%s %s -> %s" % [walk.region, walk.a, walk.b])

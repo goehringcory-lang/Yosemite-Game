@@ -151,6 +151,7 @@ func _check_in_world() -> void:
 	# A save from before trailheads: the areas it has seen give their points.
 	Trailheads.start_new_game()
 	Discoveries.found["wawona/Wawona"] = true
+	Discoveries.found["mariposa_grove/Mariposa Grove"] = true
 	Trailheads._backfill()
 	check(Trailheads.is_known("wawona_store") and Trailheads.is_known("mariposa_grove"), "an older save gets the trailheads in areas it has seen")
 	check(not Trailheads.is_known("hetch_hetchy"), "...and not the others")

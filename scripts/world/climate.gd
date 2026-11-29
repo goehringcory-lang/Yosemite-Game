@@ -24,6 +24,7 @@ const ELEVATION := {
 	"el_portal": 2000,
 	"hetch_hetchy": 3900,
 	"wawona": 4000,
+	"mariposa_grove": 6000,
 	"crane_flat": 6200,
 	"tuolumne_grove": 5600,
 	"merced_grove": 5500,
