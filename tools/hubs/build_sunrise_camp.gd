@@ -229,6 +229,9 @@ func _place_trails() -> void:
 	_trail_door("JMTSouth", foot(36.6, 61.8),
 		"John Muir Trail, down Sunrise Creek to Little Yosemite Valley",
 		"little_yosemite_valley", "half_dome_trail", 210, "tioga_road")
+	_trail_door("ForsythTrail", foot(33.6, 61.8),
+		"Forsyth Trail, west off the John Muir Trail through the red firs to the Clouds Rest junction",
+		"clouds_rest", "forsyth_trail", 150, "tioga_road")
 	if ResourceLoader.exists(MERCED_LAKE):
 		_trail_door("MercedLakeTrail", foot(94, 59.6),
 			"Merced Lake Trail, down Echo Creek to Merced Lake",

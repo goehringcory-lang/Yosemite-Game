@@ -1827,6 +1827,14 @@ target_spawn = "half_dome_trail"
 minutes = 210
 closure = "tioga_road"
 
+[node name="ForsythTrail" parent="Entities" unique_id=1739204518 instance=ExtResource("33_a54hs")]
+position = Vector2(1091.2, 2009.6)
+label = "Forsyth Trail, west off the John Muir Trail through the red firs to the Clouds Rest junction"
+target_region = "clouds_rest"
+target_spawn = "forsyth_trail"
+minutes = 150
+closure = "tioga_road"
+
 [node name="MercedLakeTrail" parent="Entities" unique_id=1414031655 instance=ExtResource("33_a54hs")]
 position = Vector2(3024, 1939.2)
 label = "Merced Lake Trail, down Echo Creek to Merced Lake"

@@ -105,7 +105,7 @@ func test_trails(region: Region) -> void:
 ## The neighbors' trails lead here, to spots it has.
 func test_neighbors() -> void:
 	var here: Region = load(REGION).instantiate()
-	for pair: Array in [["tenaya_lake", "SunriseLakesTrail"], ["sunrise_camp", "SunriseLakesTrail"], ["little_yosemite_valley", "SunriseTrailUp"]]:
+	for pair: Array in [["tenaya_lake", "SunriseLakesTrail"], ["sunrise_camp", "SunriseLakesTrail"], ["sunrise_camp", "ForsythTrail"], ["little_yosemite_valley", "SunriseTrailUp"]]:
 		var door := _find_door(pair[0], pair[1])
 		check(door != null and door.target_region == "clouds_rest", "%s's %s leads to Clouds Rest" % pair)
 		if door:

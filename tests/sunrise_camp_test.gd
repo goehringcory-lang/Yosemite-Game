@@ -91,6 +91,7 @@ func test_trails(region: Region) -> void:
 		"JMTNorth": ["cathedral_lakes", "south"],
 		"SunriseLakesTrail": ["clouds_rest", "sunrise_lakes_trail"],
 		"JMTSouth": ["little_yosemite_valley", "half_dome_trail"],
+		"ForsythTrail": ["clouds_rest", "forsyth_trail"],
 	}
 	for door_name in want:
 		var door: RegionDoor = doors.get(door_name)
