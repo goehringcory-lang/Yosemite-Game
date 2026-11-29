@@ -849,6 +849,28 @@
 		},
 		{
 			"exit_points": {
+				"tioga_pass": {
+					"at": [
+						2896,
+						2144
+					],
+					"label": "Trail down to Tioga Pass"
+				}
+			},
+			"exits": [
+				"tioga_pass"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "gaylor_lakes",
+			"indoors": false,
+			"lonlat": [
+				-119.268,
+				37.922
+			],
+			"name": "Gaylor Lakes"
+		},
+		{
+			"exit_points": {
 				"glacier_point": {
 					"at": [
 						384,
@@ -1527,6 +1549,28 @@
 		},
 		{
 			"exit_points": {
+				"tioga_pass": {
+					"at": [
+						736,
+						80
+					],
+					"label": "Mono Pass Trail, back down to Dana Meadows and the Tioga Road"
+				}
+			},
+			"exits": [
+				"tioga_pass"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "mono_pass",
+			"indoors": false,
+			"lonlat": [
+				-119.232,
+				37.858
+			],
+			"name": "Mono Pass"
+		},
+		{
+			"exit_points": {
 				"tuolumne_meadows": {
 					"at": [
 						448,
@@ -1831,6 +1875,44 @@
 		},
 		{
 			"exit_points": {
+				"gaylor_lakes": {
+					"at": [
+						2784,
+						128
+					],
+					"label": "Trail up to the Gaylor Lakes and the Great Sierra Mine"
+				},
+				"mono_pass": {
+					"at": [
+						3952,
+						2816
+					],
+					"label": "Mono Pass Trail, up Parker Pass Creek to Mono Pass"
+				},
+				"tuolumne_meadows": {
+					"at": [
+						16,
+						2272
+					],
+					"label": "Tioga Road, to Tuolumne Meadows"
+				}
+			},
+			"exits": [
+				"gaylor_lakes",
+				"mono_pass",
+				"tuolumne_meadows"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "tioga_pass",
+			"indoors": false,
+			"lonlat": [
+				-119.295,
+				37.893
+			],
+			"name": "Tioga Pass"
+		},
+		{
+			"exit_points": {
 				"bridalveil_fall": {
 					"at": [
 						2048,
@@ -1918,6 +2000,13 @@
 					],
 					"label": "Tioga Road, to Tenaya Lake"
 				},
+				"tioga_pass": {
+					"at": [
+						4464,
+						1472
+					],
+					"label": "Tioga Road, to Tioga Pass"
+				},
 				"tuolumne_lodge": {
 					"at": [
 						4144,
@@ -1953,6 +2042,7 @@
 				"mccauley_cabin",
 				"parsons_lodge",
 				"tenaya_lake",
+				"tioga_pass",
 				"tuolumne_lodge",
 				"tuolumne_store",
 				"tuolumne_visitor_center",

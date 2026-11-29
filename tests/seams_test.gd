@@ -38,11 +38,13 @@ const SEAMS := {
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to
 	# Vogelsang.
-	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail"],
+	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "TiogaRoadEast"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne"],
 	"vogelsang": ["ToTuolumne"],
+	# East up the Tioga Road beside the Dana Fork to Tioga Pass.
+	"tioga_pass": ["TiogaRoadWest"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
 	"may_lake": ["MayLakeRoad"],
 	# The south rim: Glacier Point walks on west into Union Point (the Four

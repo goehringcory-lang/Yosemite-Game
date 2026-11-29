@@ -26,6 +26,47 @@ const GRADIENT_SUNSET := 19.2 / 24.0
 
 static var _times_key := -1
 static var _times_val := Vector2.ZERO
+## Cached values for the latest default-hour call (shared across ~15 systems per frame).
+static var _c_key := -1
+static var _c_hour := -1.0
+static var _c_grad := 0.0
+static var _c_arc := 0.0
+static var _c_height := 0.0
+static var _c_daylight := 0.0
+static var _c_golden := 0.0
+static var _c_night := 0.0
+static var _c_dir := Vector2.ZERO
+
+
+static func _refresh_now() -> void:
+	var h := hour_now()
+	var k := GameClock.season * 64 + GameClock.day
+	if k == _c_key and h == _c_hour:
+		return
+	_c_key = k
+	_c_hour = h
+	var t := times()
+	var fh := fposmod(h, 24.0)
+	var span_day := t.y - t.x
+	if fh >= t.x and fh <= t.y:
+		_c_grad = lerpf(GRADIENT_SUNRISE, GRADIENT_SUNSET, (fh - t.x) / span_day)
+	else:
+		var night_len := 24.0 - span_day
+		var since_sunset := fposmod(fh - t.y, 24.0)
+		var g_span := 1.0 - (GRADIENT_SUNSET - GRADIENT_SUNRISE)
+		_c_grad = fposmod(GRADIENT_SUNSET + g_span * since_sunset / night_len, 1.0)
+	var s := (fh - t.x) / span_day
+	_c_arc = s
+	if s >= 0.0 and s <= 1.0:
+		_c_height = NOON_HEIGHT[clampi(GameClock.season, 0, 3)] * sin(PI * s)
+	else:
+		var away := minf(fposmod(fh - t.y, 24.0), fposmod(t.x - fh, 24.0))
+		_c_height = -minf(away * 11.0, 60.0)
+	_c_daylight = smoothstep(-1.0, 6.0, _c_height)
+	_c_golden = smoothstep(-2.0, 2.0, _c_height) * (1.0 - smoothstep(8.0, 22.0, _c_height))
+	_c_night = 1.0 - smoothstep(-12.0, 0.0, _c_height)
+	var cs := clampf(s, 0.0, 1.0)
+	_c_dir = Vector2(cos(PI * cs), sin(PI * cs))
 
 
 ## Today's sunrise (x) and sunset (y), in clock hours.
@@ -56,7 +97,8 @@ static func hour_now() -> float:
 ## sunset land on the gradient's own sunrise and sunset.
 static func gradient_progress(hour := -1.0) -> float:
 	if hour < 0.0:
-		hour = hour_now()
+		_refresh_now()
+		return _c_grad
 	var t := times()
 	hour = fposmod(hour, 24.0)
 	if hour >= t.x and hour <= t.y:
@@ -71,7 +113,8 @@ static func gradient_progress(hour := -1.0) -> float:
 ## (below 0 or above 1 when it's down).
 static func arc(hour := -1.0) -> float:
 	if hour < 0.0:
-		hour = hour_now()
+		_refresh_now()
+		return _c_arc
 	var t := times()
 	return (fposmod(hour, 24.0) - t.x) / (t.y - t.x)
 
@@ -79,7 +122,8 @@ static func arc(hour := -1.0) -> float:
 ## The sun's height above the horizon in degrees (negative below it).
 static func height(hour := -1.0) -> float:
 	if hour < 0.0:
-		hour = hour_now()
+		_refresh_now()
+		return _c_height
 	var s := arc(hour)
 	if s >= 0.0 and s <= 1.0:
 		return NOON_HEIGHT[clampi(GameClock.season, 0, 3)] * sin(PI * s)
@@ -93,6 +137,9 @@ static func height(hour := -1.0) -> float:
 ## On the ground, the way toward the sun: (1, 0) east at sunrise, (0, 1) south
 ## at midday, (-1, 0) west at sunset.
 static func direction(hour := -1.0) -> Vector2:
+	if hour < 0.0:
+		_refresh_now()
+		return _c_dir
 	var s := clampf(arc(hour), 0.0, 1.0)
 	return Vector2(cos(PI * s), sin(PI * s))
 
@@ -107,11 +154,17 @@ static func moon(day := -1) -> float:
 ## 1 while the sun is up and clear of the ridges, fading to 0 in the half hour
 ## either side of sunrise and sunset.
 static func daylight(hour := -1.0) -> float:
+	if hour < 0.0:
+		_refresh_now()
+		return _c_daylight
 	return smoothstep(-1.0, 6.0, height(hour))
 
 
 ## The golden hours: the first and last hour or so of sun.
 static func golden(hour := -1.0) -> float:
+	if hour < 0.0:
+		_refresh_now()
+		return _c_golden
 	var h := height(hour)
 	return smoothstep(-2.0, 2.0, h) * (1.0 - smoothstep(8.0, 22.0, h))
 
@@ -131,6 +184,9 @@ static func alpenglow(hour := -1.0) -> float:
 
 ## 0 by day, 1 in the dark of night, between at twilight.
 static func night(hour := -1.0) -> float:
+	if hour < 0.0:
+		_refresh_now()
+		return _c_night
 	return 1.0 - smoothstep(-12.0, 0.0, height(hour))
 
 
