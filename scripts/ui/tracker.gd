@@ -88,7 +88,12 @@ func point(world: Node) -> Dictionary:
 	var label := str(target.get("label", ""))
 	# where the target is in this area, if it's in it
 	var spot := Vector2.INF
-	if goal_region == region.region_id:
+	# a quest step's own thing (someone to see, a thing to pick up, a climb's
+	# start) may be right here even when the map files the quest elsewhere
+	var step_spot := _step_spot(region, str(target.id)) if kind == "quest" else Vector2.INF
+	if step_spot != Vector2.INF:
+		spot = step_spot
+	elif goal_region == region.region_id:
 		if kind in ["area", "hub"]:
 			MapFog.untrack()
 			if _hud and _hud.has_method("show_message"):
@@ -211,6 +216,45 @@ static func local_of(region: Region, lonlat: Vector2) -> Vector2:
 
 ## Where the person a tracked quest sends you to stands in this area, or
 ## Vector2.INF.
+## Where [param quest_id]'s current step points in [param region], if its
+## thing is here: an item still to find (a StoryPickup), the start of a
+## route still to climb, or someone to talk to. INF when none of those is.
+static func _step_spot(region: Region, quest_id: String) -> Vector2:
+	var quest := QuestLog.get_quest(quest_id)
+	if quest == null:
+		return Vector2.INF
+	var step := QuestLog.current_step(quest)
+	if step.is_empty() or QuestLog.is_step_done(step):
+		return _quest_spot(region, quest_id)
+	match str(step.get("type", "")):
+		"have":
+			var item := str(step.get("item", ""))
+			for pickup: Node in _things(region, "StoryPickup"):
+				if is_instance_valid(pickup) and str(pickup.get("item_id")) == item and (pickup as CanvasItem).is_visible_in_tree():
+					return region.to_local((pickup as Node2D).global_position)
+		"climbed":
+			var route := str(step.get("route", ""))
+			for start: Node in _things(region, "ClimbStart"):
+				if not is_instance_valid(start):
+					continue
+				var data: RouteData = start.get("route")
+				if data and data.id == route:
+					return region.to_local((start as Node2D).global_position)
+	return _quest_spot(region, quest_id)
+
+
+## The region's nodes of [param type], looked up every couple of seconds
+## rather than every time the sign asks.
+static func _things(region: Region, type: String) -> Array:
+	var cache: Dictionary = region.get_meta("tracker_things") if region.has_meta("tracker_things") else {}
+	var now := Time.get_ticks_msec()
+	# looked again now and then, for story things added to the area later
+	if not cache.has(type) or now - int(cache[type][0]) > 2000:
+		cache[type] = [now, region.find_children("*", type, true, false)]
+		region.set_meta("tracker_things", cache)
+	return cache[type][1]
+
+
 static func _quest_spot(region: Region, quest_id: String) -> Vector2:
 	var quest := QuestLog.get_quest(quest_id)
 	if quest == null:
