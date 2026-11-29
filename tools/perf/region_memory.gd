@@ -12,7 +12,6 @@ func _ready() -> void:
 	for i in 5:
 		await get_tree().process_frame
 	Park.open_world = true
-	Settings.journeys = OS.get_environment("PERF_JOURNEYS") != ""
 	# PERF_OFF=ClassA,ClassB frees World's children of those script classes,
 	# to find what holds memory
 	for off in OS.get_environment("PERF_OFF").split(",", false):

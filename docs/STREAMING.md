@@ -36,7 +36,8 @@ the next map edge to edge. From a script:
 in that test's `CUTS`, with a reason.
 
 Exits with `minutes` > 0 (drives, long trails), shop doors, `drive_to` and
-`travel_to` exits are not seams: they show the trip map or a door wipe.
+`travel_to` exits are not seams: they fade (with the clock moving on) or
+show a door wipe.
 
 ## Long trails and roads: corridors
 
@@ -53,7 +54,7 @@ stepping back and forth at an edge costs nothing at all. Re-entering a
 corridor counts afresh. A timed exit you turn into a corridor link should
 lose its `minutes` (they move onto the corridor's `walk_minutes`).
 
-Keep the trip map (`minutes` > 0 exits, `drive_to`) for drives: driving the
+Keep the faded trip (`minutes` > 0 exits, `drive_to`) for drives: driving the
 Tioga Road isn't walked.
 
 ### Building a corridor

@@ -286,7 +286,7 @@ func _arrive(region: Region, here: Vector2) -> void:
 	var middle := Wayfinding.lonlat_of(region, region.get_bounds().get_center())
 	# a drive or a long trail: the road there is cleared too
 	if _last_lonlat != Vector2.INF and Wayfinding.meters_between(_last_lonlat, here).length() > TRIP_GAP:
-		reveal_path(Journey.route_lonlats({"from": _last_lonlat, "to": here, "from_region": _last_region, "to_region": id}), ROAD_RADIUS)
+		reveal_path(TripRoute.route_lonlats({"from": _last_lonlat, "to": here, "from_region": _last_region, "to_region": id}), ROAD_RADIUS)
 	_last_region = id
 	reveal(middle, ARRIVE_RADIUS)
 	if id in Discoveries.VIEWPOINTS:

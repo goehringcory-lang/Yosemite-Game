@@ -19,7 +19,6 @@ func _ready() -> void:
 	SaveManager.save_path = "user://transition_test_save.json"
 	SaveManager.delete_save()
 	Settings.tips = false
-	Settings.journeys = true
 
 	# The curve: still at both ends, never going back.
 	check(is_equal_approx(Transition.smooth(0.0), 0.0) and is_equal_approx(Transition.smooth(1.0), 1.0), "the curve runs 0 to 1")
@@ -63,25 +62,32 @@ func _ready() -> void:
 	check(world.region.region_id == "curry_store" and world.get_node_or_null("DoorCover") == null, "through a door, the picture of the old place is gone")
 	check(not world._busy and not world._transitioning, "...and the world goes on")
 
-	# A fade (the trip map off).
-	world.journeys = false
+	# A trip that takes time fades.
 	await world.go_to_region("happy_isles", "arrival", 20)
-	world.journeys = true
 	check(world.region.region_id == "happy_isles" and is_zero_approx(hud.fade.color.a), "after a fade the cover is clear")
 	check(not world._busy and not world._transitioning, "...and the world goes on")
 
-	# A trip on the map: the HUD fades out under it and all the way back.
-	world.journeys_headless = true
+	# A long trail with a trip on it: it fades like any trip, and no map
+	# shows (the trip map was taken out); the clock moves on by all of it.
+	var before := GameClock.minutes
+	var layers_before := 0
+	for child in world.get_children():
+		if child is CanvasLayer:
+			layers_before += 1
 	world.go_to_region("glacier_point", "ledge_trail_top", 180, {"title": "Four Mile Trail", "on_foot": true})
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var dimmed: bool = hud.opacity < 1.0
+	var most_layers := layers_before
 	for i in 2000:
+		var layers := 0
+		for child in world.get_children():
+			if child is CanvasLayer:
+				layers += 1
+		most_layers = maxi(most_layers, layers)
 		if not world._busy:
 			break
 		await get_tree().process_frame
-	check(dimmed, "the HUD fades as the map comes down, not in one frame")
-	check(world.region.region_id == "glacier_point" and is_equal_approx(hud.opacity, 1.0) and hud.visible, "after the trip the HUD is fully back")
+	check(most_layers == layers_before, "no map or other layer opens over a trip (%d layers, %d before)" % [most_layers, layers_before])
+	check(world.region.region_id == "glacier_point" and GameClock.minutes - before >= 180, "the trip arrives with the clock moved on (%d min)" % (GameClock.minutes - before))
+	check(is_zero_approx(hud.fade.color.a) and is_equal_approx(hud.opacity, 1.0) and hud.visible, "after the trip the cover is clear and the HUD is there")
 	check(not world._busy and not world._transitioning, "...and the world goes on")
 
 	Engine.time_scale = 1.0

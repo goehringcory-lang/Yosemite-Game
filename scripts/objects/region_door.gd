@@ -51,6 +51,6 @@ func interact(_player: Player) -> void:
 
 
 ## "Mist Trail and Panorama Trail" from "Mist Trail and Panorama Trail, up to
-## Glacier Point": the way's own name, for the trip map.
+## Glacier Point": the way's own name.
 func _trail_name() -> String:
 	return label.get_slice(",", 0).strip_edges()

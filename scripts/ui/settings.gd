@@ -92,10 +92,6 @@ static var wind := true
 static var wayfinding := true
 ## A region's name crosses the screen the first time you arrive (see ArrivalTitle).
 static var arrival_titles := true
-## Trips that take clock time (drives, long trails, the shuttle) play on the
-## park map, a marker running the route, instead of fading to black (see
-## Journey).
-static var journeys := true
 ## Volume of everything, of one-shot sounds (steps, climbing, menus), and of
 ## the ambience (birds, wind, rain, campfires, waterfalls); 0 to MAX_VOLUME.
 static var master_volume := 8
@@ -236,7 +232,6 @@ static func load_settings() -> void:
 	wind = bool(config.get_value("display", "wind", wind))
 	wayfinding = bool(config.get_value("display", "wayfinding", wayfinding))
 	arrival_titles = bool(config.get_value("display", "arrival_titles", arrival_titles))
-	journeys = bool(config.get_value("display", "journeys", journeys))
 	master_volume = clampi(int(config.get_value("audio", "master", master_volume)), 0, MAX_VOLUME)
 	effects_volume = clampi(int(config.get_value("audio", "effects", effects_volume)), 0, MAX_VOLUME)
 	music_volume = clampi(int(config.get_value("audio", "music", music_volume)), 0, MAX_VOLUME)
@@ -275,7 +270,6 @@ static func save() -> Error:
 	config.set_value("display", "wind", wind)
 	config.set_value("display", "wayfinding", wayfinding)
 	config.set_value("display", "arrival_titles", arrival_titles)
-	config.set_value("display", "journeys", journeys)
 	config.set_value("audio", "master", master_volume)
 	config.set_value("audio", "effects", effects_volume)
 	config.set_value("audio", "music", music_volume)
@@ -366,7 +360,6 @@ static func reset_defaults() -> void:
 	wind = true
 	wayfinding = true
 	arrival_titles = true
-	journeys = true
 	master_volume = 8
 	effects_volume = MAX_VOLUME
 	music_volume = 8
