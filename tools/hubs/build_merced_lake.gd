@@ -277,10 +277,12 @@ func _place_trails() -> void:
 	# Down the canyon to Little Yosemite Valley: a trail post to walk it.
 	_trail_door("MercedRiverTrail", foot(2, 21), "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley",
 		"little_yosemite_valley", "merced_lake_trail", 240)
-	# Toward Sunrise and Vogelsang: these become trail posts to those camps
-	# once their regions are built; until then the trail's end says where it goes.
-	# The Echo Creek trail to Sunrise forks off two miles down the canyon;
-	# its trail post goes beside this one once Sunrise is built.
+	# The Echo Creek trail to Sunrise forks off two miles down the canyon,
+	# so its trail post stands beside the one down the river.
+	_trail_door("EchoCreekTrail", foot(5, 21), "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp",
+		"sunrise_camp", "merced_lake_trail", 270, "tioga_road")
+	# Toward Vogelsang: this becomes a trail post once that region is built;
+	# until then the trail's end says where it goes.
 	region_exit("FletcherCreekTrail", tile_pos(FLETCHER_X, 0), Vector2(64, 16), "Trail to Vogelsang", "", "") \
 		.set("message", "The trail climbs 7.6 miles past Babcock and Emeric Lakes, up Fletcher Creek, to Vogelsang High Sierra Camp. It's a full day: start in the morning.")
 	region_exit("WashburnLakeTrail", tile_pos(W - 1, 24), Vector2(16, 64), "Merced River Trail, up to Washburn Lake", "", "") \

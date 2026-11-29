@@ -284,6 +284,26 @@
 				516
 			]
 		},
+		"cathedral_lakes": {
+			"north|exit:JMTSouth": [
+				976,
+				272,
+				1268,
+				716,
+				1548,
+				1508,
+				1748,
+				1940
+			],
+			"south|exit:JMTNorth": [
+				1744,
+				1840,
+				980,
+				20,
+				976,
+				16
+			]
+		},
 		"curry_village": {
 			"plaza@traveler_ranger|exit:WestRoad": [
 				1632,
@@ -682,84 +702,6 @@
 				496
 			]
 		},
-		"merced_lake": {
-			"camp@hsc_merced_lake_housekeeper|corral@hsc_merced_lake_housekeeper": [
-				2200,
-				1064,
-				2860,
-				924,
-				2856,
-				920
-			],
-			"camp@hsc_merced_lake_housekeeper|dining_tent@hsc_merced_lake_housekeeper": [
-				2200,
-				1064,
-				2060,
-				1004,
-				2056,
-				1004
-			],
-			"camp@hsc_merced_lake_manager|dining_tent@hsc_merced_lake_manager": [
-				2280,
-				1076,
-				2140,
-				1004,
-				2136,
-				1004
-			],
-			"corral@hsc_merced_lake_cook|kitchen@hsc_merced_lake_cook": [
-				2808,
-				920,
-				2516,
-				996,
-				2284,
-				1004,
-				2280,
-				1000
-			],
-			"corral@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
-				2856,
-				920,
-				2204,
-				1068,
-				2200,
-				1064
-			],
-			"corral@hsc_merced_lake_manager|camp@hsc_merced_lake_manager": [
-				2784,
-				904,
-				2284,
-				1076,
-				2280,
-				1076
-			],
-			"dining_tent@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
-				2056,
-				1004,
-				2204,
-				1068,
-				2200,
-				1064
-			],
-			"dining_tent@hsc_merced_lake_manager|corral@hsc_merced_lake_manager": [
-				2136,
-				1004,
-				2788,
-				908,
-				2784,
-				904
-			],
-			"kitchen@hsc_merced_lake_cook|corral@hsc_merced_lake_cook": [
-				2280,
-				1000,
-				2516,
-				948,
-				2812,
-				924,
-				2808,
-				920
-			]
-		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker|exit:ToTenayaCreek": [
 				1176,
@@ -778,6 +720,184 @@
 				1044,
 				1176,
 				1040
+			]
+		},
+		"sunrise_camp": {
+			"camp@hsc_sunrise_housekeeper|corral@hsc_sunrise_housekeeper": [
+				1128,
+				1416,
+				1332,
+				1628,
+				1332,
+				1684,
+				1388,
+				1684,
+				2212,
+				1284,
+				2412,
+				1212,
+				2408,
+				1208
+			],
+			"camp@hsc_sunrise_housekeeper|dining_tent@hsc_sunrise_housekeeper": [
+				1128,
+				1416,
+				1172,
+				1364,
+				1156,
+				1228,
+				1100,
+				1084,
+				1096,
+				1084
+			],
+			"camp@hsc_sunrise_manager|dining_tent@hsc_sunrise_manager": [
+				1208,
+				1428,
+				1180,
+				1084,
+				1176,
+				1084
+			],
+			"corral@hsc_sunrise_cook|kitchen_door@hsc_sunrise_cook": [
+				2360,
+				1208,
+				1380,
+				828,
+				1332,
+				828,
+				1244,
+				956,
+				1244,
+				1012,
+				1052,
+				1076
+			],
+			"corral@hsc_sunrise_housekeeper|camp@hsc_sunrise_housekeeper": [
+				2408,
+				1208,
+				1500,
+				1572,
+				1380,
+				1684,
+				1332,
+				1684,
+				1300,
+				1588,
+				1132,
+				1420,
+				1128,
+				1416
+			],
+			"corral@hsc_sunrise_manager|camp@hsc_sunrise_manager": [
+				2336,
+				1192,
+				1380,
+				1684,
+				1332,
+				1684,
+				1300,
+				1588,
+				1212,
+				1428,
+				1208,
+				1428
+			],
+			"corral@tuolumne_packer_lead|exit:JMTNorth": [
+				2384,
+				1168,
+				2404,
+				1132,
+				2404,
+				1108,
+				1508,
+				84,
+				1508,
+				52,
+				1492,
+				52
+			],
+			"corral@tuolumne_packer|exit:JMTNorth": [
+				2384,
+				1168,
+				2404,
+				1132,
+				2404,
+				1108,
+				1508,
+				84,
+				1508,
+				52,
+				1492,
+				52
+			],
+			"dining_tent@hsc_sunrise_housekeeper|camp@hsc_sunrise_housekeeper": [
+				1096,
+				1084,
+				1172,
+				1348,
+				1172,
+				1372,
+				1132,
+				1420,
+				1128,
+				1416
+			],
+			"dining_tent@hsc_sunrise_manager|corral@hsc_sunrise_manager": [
+				1176,
+				1084,
+				1292,
+				948,
+				1292,
+				876,
+				1340,
+				828,
+				1572,
+				844,
+				2340,
+				1196,
+				2336,
+				1192
+			],
+			"kitchen_door@hsc_sunrise_cook|corral@hsc_sunrise_cook": [
+				1052,
+				1076,
+				1252,
+				1004,
+				1300,
+				868,
+				1340,
+				828,
+				1564,
+				844,
+				2364,
+				1212,
+				2360,
+				1208
+			],
+			"north|corral@tuolumne_packer": [
+				1488,
+				160,
+				2404,
+				1116,
+				2396,
+				1156,
+				2388,
+				1172,
+				2384,
+				1168
+			],
+			"north|corral@tuolumne_packer_lead": [
+				1488,
+				160,
+				2404,
+				1116,
+				2396,
+				1156,
+				2388,
+				1172,
+				2384,
+				1168
 			]
 		},
 		"tenaya_creek": {
@@ -854,6 +974,62 @@
 				668,
 				2088,
 				664
+			],
+			"cathedral_lakes_trail|tuolumne_stables@tuolumne_packer": [
+				1136,
+				2704,
+				1236,
+				2668,
+				1548,
+				2444,
+				1572,
+				2444,
+				1700,
+				2356,
+				2228,
+				1900,
+				2252,
+				1892,
+				3044,
+				1316,
+				3068,
+				1316,
+				3676,
+				932,
+				3708,
+				820,
+				3996,
+				652,
+				3992,
+				650
+			],
+			"cathedral_lakes_trail|tuolumne_stables@tuolumne_packer_lead": [
+				1136,
+				2704,
+				1236,
+				2668,
+				1548,
+				2444,
+				1572,
+				2444,
+				1700,
+				2356,
+				2228,
+				1900,
+				2252,
+				1892,
+				3044,
+				1316,
+				3068,
+				1316,
+				3676,
+				932,
+				3700,
+				828,
+				4004,
+				692,
+				4000,
+				690
 			],
 			"glen_aulin_trail|tuolumne_stables@tuolumne_packer": [
 				2000,
@@ -943,6 +1119,30 @@
 				2000,
 				16
 			],
+			"tuolumne_stables@tuolumne_packer_lead|exit:JMTSouth": [
+				4000,
+				690,
+				3692,
+				836,
+				3652,
+				956,
+				3492,
+				1068,
+				2780,
+				1612,
+				2644,
+				1612,
+				2532,
+				1692,
+				1684,
+				2484,
+				1660,
+				2492,
+				1140,
+				2740,
+				1136,
+				2736
+			],
 			"tuolumne_stables@tuolumne_packer_lead|exit:TiogaRoadWest": [
 				4000,
 				690,
@@ -976,6 +1176,30 @@
 				20,
 				2000,
 				16
+			],
+			"tuolumne_stables@tuolumne_packer|exit:JMTSouth": [
+				3992,
+				650,
+				3684,
+				844,
+				3652,
+				956,
+				3492,
+				1068,
+				2780,
+				1612,
+				2644,
+				1612,
+				2532,
+				1692,
+				1684,
+				2484,
+				1660,
+				2492,
+				1140,
+				2740,
+				1136,
+				2736
 			],
 			"tuolumne_stables@tuolumne_packer|exit:TiogaRoadWest": [
 				3992,
@@ -1364,44 +1588,52 @@
 				610
 			]
 		},
-		"merced_lake": {
-			"camp@hsc_merced_lake_housekeeper": [
-				2200,
-				1064
-			],
-			"camp@hsc_merced_lake_manager": [
-				2280,
-				1076
-			],
-			"corral@hsc_merced_lake_cook": [
-				2808,
-				920
-			],
-			"corral@hsc_merced_lake_housekeeper": [
-				2856,
-				920
-			],
-			"corral@hsc_merced_lake_manager": [
-				2784,
-				904
-			],
-			"dining_tent@hsc_merced_lake_housekeeper": [
-				2056,
-				1004
-			],
-			"dining_tent@hsc_merced_lake_manager": [
-				2136,
-				1004
-			],
-			"kitchen@hsc_merced_lake_cook": [
-				2280,
-				1000
-			]
-		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker": [
 				1176,
 				1040
+			]
+		},
+		"sunrise_camp": {
+			"camp@hsc_sunrise_housekeeper": [
+				1128,
+				1416
+			],
+			"camp@hsc_sunrise_manager": [
+				1208,
+				1428
+			],
+			"corral@hsc_sunrise_cook": [
+				2360,
+				1208
+			],
+			"corral@hsc_sunrise_housekeeper": [
+				2408,
+				1208
+			],
+			"corral@hsc_sunrise_manager": [
+				2336,
+				1192
+			],
+			"corral@tuolumne_packer": [
+				2384,
+				1168
+			],
+			"corral@tuolumne_packer_lead": [
+				2384,
+				1168
+			],
+			"dining_tent@hsc_sunrise_housekeeper": [
+				1096,
+				1084
+			],
+			"dining_tent@hsc_sunrise_manager": [
+				1176,
+				1084
+			],
+			"kitchen_door@hsc_sunrise_cook": [
+				1052,
+				1076
 			]
 		},
 		"the_ahwahnee": {
@@ -1511,10 +1743,10 @@
 			]
 		},
 		"cathedral_lakes": {
-			"tenaya_lake": [
+			"sunrise_camp": [
 				"JMTSouth",
-				"sunrise_trailhead",
-				85
+				"north",
+				100
 			]
 		},
 		"crane_flat": {
@@ -1593,11 +1825,6 @@
 				"MistTrailDown",
 				"jmt",
 				150
-			],
-			"merced_lake": [
-				"MercedLakeTrail",
-				"merced_river_trail",
-				240
 			]
 		},
 		"may_lake": {
@@ -1607,11 +1834,21 @@
 				270
 			]
 		},
-		"merced_lake": {
+		"sunrise_camp": {
+			"cathedral_lakes": [
+				"JMTNorth",
+				"south",
+				100
+			],
 			"little_yosemite_valley": [
-				"MercedRiverTrail",
-				"merced_lake_trail",
-				240
+				"JMTSouth",
+				"half_dome_trail",
+				210
+			],
+			"tenaya_lake": [
+				"SunriseLakesTrail",
+				"sunrise_trailhead",
+				160
 			]
 		},
 		"taft_point": {

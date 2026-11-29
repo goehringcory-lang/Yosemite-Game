@@ -391,12 +391,12 @@
 		},
 		{
 			"exit_points": {
-				"tenaya_lake": {
+				"sunrise_camp": {
 					"at": [
 						1744,
 						1952
 					],
-					"label": "John Muir Trail, south over Cathedral Pass to Tenaya Lake"
+					"label": "John Muir Trail, south over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp"
 				},
 				"tuolumne_meadows": {
 					"at": [
@@ -407,7 +407,7 @@
 				}
 			},
 			"exits": [
-				"tenaya_lake",
+				"sunrise_camp",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",
@@ -1358,12 +1358,12 @@
 					],
 					"label": "Panorama Trail, past the top of Nevada Fall to Illilouette Gorge"
 				},
-				"merced_lake": {
+				"sunrise_camp": {
 					"at": [
-						1968,
-						864
+						1696,
+						400
 					],
-					"label": "Merced River Trail, up past Bunnell Cascade to Merced Lake"
+					"label": "John Muir Trail, up Sunrise Creek to Sunrise High Sierra Camp"
 				},
 				"tenaya_lake": {
 					"at": [
@@ -1377,7 +1377,7 @@
 				"half_dome",
 				"happy_isles",
 				"illilouette",
-				"merced_lake",
+				"sunrise_camp",
 				"tenaya_lake"
 			],
 			"hub": "yosemite_valley",
@@ -1410,28 +1410,6 @@
 				37.8736
 			],
 			"name": "McCauley Cabin"
-		},
-		{
-			"exit_points": {
-				"little_yosemite_valley": {
-					"at": [
-						80,
-						704
-					],
-					"label": "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley"
-				}
-			},
-			"exits": [
-				"little_yosemite_valley"
-			],
-			"hub": "tuolumne_meadows",
-			"id": "merced_lake",
-			"indoors": false,
-			"lonlat": [
-				-119.411,
-				37.7378
-			],
-			"name": "Merced Lake"
 		},
 		{
 			"exit_points": {
@@ -1484,6 +1462,44 @@
 				37.8736
 			],
 			"name": "Parsons Memorial Lodge"
+		},
+		{
+			"exit_points": {
+				"cathedral_lakes": {
+					"at": [
+						1488,
+						64
+					],
+					"label": "John Muir Trail, north up Long Meadow over Cathedral Pass to Cathedral Lakes"
+				},
+				"little_yosemite_valley": {
+					"at": [
+						1168,
+						2048
+					],
+					"label": "John Muir Trail, down Sunrise Creek to Little Yosemite Valley"
+				},
+				"tenaya_lake": {
+					"at": [
+						48,
+						1792
+					],
+					"label": "Sunrise Lakes Trail, west past the Sunrise Lakes to Tenaya Lake"
+				}
+			},
+			"exits": [
+				"cathedral_lakes",
+				"little_yosemite_valley",
+				"tenaya_lake"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "sunrise_camp",
+			"indoors": false,
+			"lonlat": [
+				-119.4327,
+				37.7952
+			],
+			"name": "Sunrise High Sierra Camp"
 		},
 		{
 			"exit_points": {
@@ -1547,13 +1563,6 @@
 		},
 		{
 			"exit_points": {
-				"cathedral_lakes": {
-					"at": [
-						1136,
-						1120
-					],
-					"label": "John Muir Trail, north over Cathedral Pass to Cathedral Lakes"
-				},
 				"crane_flat": {
 					"at": [
 						0,
@@ -1568,6 +1577,13 @@
 					],
 					"label": "Sunrise Trail, down to Little Yosemite Valley"
 				},
+				"sunrise_camp": {
+					"at": [
+						1136,
+						1120
+					],
+					"label": "Sunrise Lakes Trail, past the Sunrise Lakes to Sunrise High Sierra Camp"
+				},
 				"tuolumne_meadows": {
 					"at": [
 						3200,
@@ -1577,9 +1593,9 @@
 				}
 			},
 			"exits": [
-				"cathedral_lakes",
 				"crane_flat",
 				"little_yosemite_valley",
+				"sunrise_camp",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",

@@ -1,7 +1,7 @@
 extends "res://tools/hubs/build_outer_hub.gd"
 ## Builds Cathedral Lakes (Lower & Upper Cathedral Lake and Cathedral Pass
 ## Overlook), at 9,288-9,585 ft along the John Muir Trail between Tuolumne
-## Meadows and Tenaya Lake.
+## Meadows and Sunrise High Sierra Camp.
 ##
 ## Run tools/hubs/rebuild_exploration_regions.sh to build, migrate onto the
 ## 32px grid, paint native 32px ground, dress wild clutter, and generate
@@ -126,10 +126,11 @@ func _place_trails_cathedral() -> void:
 	# north edge (a seam, scripts/world/seam.gd): walk straight on, no trip.
 	region_exit("JMTNorth", tile_pos(30, 0), Vector2(64, 16),
 		"John Muir Trail, down to Tuolumne Meadows", "tuolumne_meadows", "cathedral_lakes_trail")
-	# South over Cathedral Pass to Tenaya Lake (Sunrise Lakes Trailhead).
+	# South over Cathedral Pass and down Long Meadow to Sunrise High Sierra
+	# Camp (tools/hubs/build_sunrise_camp.gd).
 	_trail_door("JMTSouth", foot(54, 60),
-		"John Muir Trail, south over Cathedral Pass to Tenaya Lake",
-		"tenaya_lake", "sunrise_trailhead", 85, "tioga_road")
+		"John Muir Trail, south over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp",
+		"sunrise_camp", "north", 100, "tioga_road")
 
 
 func _place_markers_cathedral() -> void:
