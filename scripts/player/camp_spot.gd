@@ -5,10 +5,6 @@ extends Node
 ## action is "Make camp": a box says what's wrong with the spot by Leave No
 ## Trace (Backpacking.preview), and you sleep here or not (World.camp_out).
 
-## The choices in the box, in order.
-enum Choice { SLEEP, FIRE, NOT_YET }
-
-
 func get_prompt() -> String:
 	return "Make camp"
 
@@ -24,8 +20,12 @@ func interact(player: Player) -> void:
 		return
 	player.can_act = false
 	var box := DialogueBox.open(player)
-	var choice := await box.choose(Backpacking.preview(world.region, at), ["Sleep here", "Light a small fire, then sleep", "Not yet"])
+	# a fire is offered only beside a fire ring (Backpacking.choices), so
+	# the choices are read by their words, not their place
+	var options := Backpacking.choices(world.region, at)
+	var choice := await box.choose(Backpacking.preview(world.region, at), options)
 	box.close()
 	player.can_act = true
-	if choice == Choice.SLEEP or choice == Choice.FIRE:
-		world.camp_out(at, Backpacking.problems(world.region, at, choice == Choice.FIRE))
+	var picked: String = options[choice] if choice >= 0 and choice < options.size() else ""
+	if picked == "Sleep here" or picked == Backpacking.FIRE_CHOICE:
+		world.camp_out(at, Backpacking.problems(world.region, at, picked == Backpacking.FIRE_CHOICE))

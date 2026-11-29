@@ -14,11 +14,14 @@ extends RefCounted
 ## Making camp, the game checks the spot against Leave No Trace
 ## (problems()), and the confirm box tells you what's wrong before you
 ## commit:
-##   "food"    everything you carry to eat must fit in the bear canister
+##   "food"    food you carry goes in a bear canister you carry (more than
+##             it holds isn't a ranger matter: a bear may get the rest,
+##             Backcountry.night_out)
 ##   "water"   at least 100 feet (WATER_REACH) from a river, lake or creek
 ##   "trail"   not on a trail or road, or right beside one (TRAIL_REACH)
 ##   "meadow"  on durable ground: not on a meadow (they take years to heal)
-##   "fire"    a fire only in a fire ring that's already there (FIRE_REACH)
+##   "fire"    a fire only in a fire ring that's already there (FIRE_REACH):
+##             the box offers a fire only beside one
 ## A clean night is a quiet morning (your food spends it in the canister,
 ## Backcountry.night_out) and counts for Hodges (CLEAN_CAMP). Break any rule
 ## and you wake up beside a wilderness ranger (RANGER), who tells you what
@@ -55,7 +58,7 @@ const MEADOWS := [Terrain.MEADOW, Terrain.WET_MEADOW]
 
 ## What the confirm box warns of, before you sleep.
 const WARNINGS := {
-	"food": "Not all your food fits in a bear canister.",
+	"food": "You've food with you and no bear canister to keep it in.",
 	"water": "You're within a hundred feet of water.",
 	"trail": "You're on the trail, or right beside it.",
 	"meadow": "You're on the meadow, not on durable ground.",
@@ -69,6 +72,8 @@ const LESSONS := {
 	"meadow": "You camped on the meadow. A tent and boots can kill the grass under them, and up here a meadow takes years to heal. Camp on durable ground: rock, sand, or the duff under the trees.",
 	"fire": "You built a new fire ring. Fires go only in a ring that's already there, small, and dead out, cold to the touch, before you sleep. Better yet, a stove.",
 }
+## The food warning when you own a canister but it hangs on the rack at camp.
+const FOOD_AT_CAMP := "Your bear canister is on the gear rack at camp, so your food would be loose all night."
 const LNT := "Leave No Trace: plan ahead, camp on durable ground, pack out what you pack in, leave what you find, keep fires small and in a ring, respect wildlife, and be kind to whoever comes after you."
 
 
@@ -121,14 +126,19 @@ static func problems(region: Region, at: Vector2, fire := false) -> Array[String
 	return out
 
 
-## True if everything you carry to eat fits in a bear canister you carry.
+## True if you carry nothing to eat, or carry a bear canister to keep it
+## in. Food past what the canister holds is a risk (a bear may get it, see
+## Backcountry.night_out and the box's overflow note), not a broken rule.
 static func food_stored() -> bool:
+	return food_units() == 0 or Backcountry.has_canister()
+
+
+## How many things to eat you carry.
+static func food_units() -> int:
 	var units := 0
 	for id in FoodDB.edible_in_inventory():
 		units += Inventory.count(id)
-	if units == 0:
-		return true
-	return Backcountry.has_canister() and units <= Backcountry.canister_capacity()
+	return units
 
 
 ## The terrain type (Terrain's enum) of the ground at [param at], or -1.
@@ -182,15 +192,37 @@ static func preview(region: Region, at: Vector2) -> String:
 	var found := problems(region, at)
 	var text := "Make camp here for the night? You'll wake up on this spot."
 	if found.is_empty():
-		text += " Your food goes in the bear canister. It looks like a good spot."
+		text += " It looks like a good spot: you'd leave no trace."
+		var units := food_units()
+		if units > 0:
+			text += " Your food goes in the bear canister."
+			var cap := Backcountry.canister_capacity()
+			if units > cap:
+				text += " You carry %d things to eat and it holds %d, so a bear may get what doesn't fit." % [units, cap]
 	else:
 		var lines := PackedStringArray()
 		for id in found:
-			lines.append(WARNINGS[id])
-		text += " But: " + " ".join(lines)
-	if not has_fire_ring(region, at):
-		text += " " + WARNINGS.fire
+			if id == "food" and Gear.count(Backcountry.CANISTER) > 0:
+				lines.append(FOOD_AT_CAMP)
+			else:
+				lines.append(WARNINGS[id])
+		text += " But a ranger won't like it: " + " ".join(lines)
+	if has_fire_ring(region, at):
+		text += " There's a fire ring here, if you want a small fire."
 	return text
+
+
+## The choices in the Make camp box: a fire only beside a fire ring that's
+## already there (a new ring would break the rules).
+static func choices(region: Region, at: Vector2) -> Array[String]:
+	var out: Array[String] = ["Sleep here"]
+	if has_fire_ring(region, at):
+		out.append(FIRE_CHOICE)
+	out.append("Not yet")
+	return out
+
+
+const FIRE_CHOICE := "Light a small fire in the ring, then sleep"
 
 
 ## Takes every bit of food you carry. Returns what was taken (id -> count).

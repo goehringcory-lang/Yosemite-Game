@@ -92,6 +92,9 @@ const BULK := {
 }
 ## The gear bag's room, and how much more a haul bag carries.
 const BAG_ROOM := 24
+## The bear canister, and the backpacking pack it rides in once you wear one.
+const CANISTER := "bear_canister"
+const BACKPACK := "backpacking_pack"
 const HAUL_BAG_ROOM := 12
 ## The order "Pack what fits" fills the bag in: the climbing kit first.
 const PACK_ORDER := ["harness", "climbing_shoes", "rope", "rope_70", "cam_075", "cam_1", "cam_2", "cam_3",
@@ -213,6 +216,8 @@ func add(id: String, amount := 1) -> void:
 	if over > 0 and bulk(id) > 0:
 		sent = mini(amount, ceili(over / float(bulk(id))))
 		cached[id] = cached_count(id) + sent
+	if id == BACKPACK:
+		_canister_in_pack()
 	changed.emit()
 	added.emit(id, amount)
 	if sent > 0:
@@ -273,7 +278,19 @@ func missing(required: Dictionary) -> PackedStringArray:
 # ---------------------------------------------------------------- the bag
 
 static func bulk(id: String) -> int:
+	# Wearing the backpacking pack, the bear canister rides in it, not in the
+	# climbing bag: it never has to fight the rack for room (Backpacking).
+	if id == CANISTER and Gear.carried(BACKPACK) > 0:
+		return 0
 	return int(BULK.get(id, 0))
+
+
+## With the backpacking pack on, a bear canister hanging on the rack goes in
+## it (an old save, or one hung up before the pack came along).
+func _canister_in_pack() -> void:
+	if carried(BACKPACK) > 0 and cached.has(CANISTER):
+		cached.erase(CANISTER)
+		changed.emit()
 
 
 ## How many of [param id] hang on the rack at camp (for "cam", all sizes).
@@ -360,6 +377,8 @@ func pack(id: String, amount := 1) -> int:
 	cached[id] = cached_count(id) - n
 	if cached[id] <= 0:
 		cached.erase(id)
+	if id == BACKPACK:
+		_canister_in_pack()
 	changed.emit()
 	return n
 
@@ -524,4 +543,5 @@ func load_data(data: Dictionary) -> void:
 			cached[str(id)] = int(hung[id])
 	# a save from before cam sizes: its "cam": N becomes the sizes it showed
 	_tidy()
+	_canister_in_pack()
 	changed.emit()

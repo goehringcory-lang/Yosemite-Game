@@ -39,6 +39,7 @@ func _ready() -> void:
 	await test_offer(world)
 	await test_checks(world)
 	await test_clean_camp(world)
+	await test_every_night(world)
 	await test_ranger(world)
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -178,8 +179,19 @@ func test_checks(world: Node) -> void:
 		Gear.add(Backcountry.CANISTER)
 		check(Backpacking.problems(region, clean).is_empty(), "with the canister, it's clean")
 		Inventory.add("trail_mix", Backcountry.CANISTER_HOLDS)
-		check("food" in Backpacking.problems(region, clean), "but not more food than the canister holds")
+		check(Backpacking.problems(region, clean).is_empty(), "more food than the canister holds isn't a ranger matter")
+		check(Backpacking.preview(region, clean).contains("a bear may get what doesn't fit"), "but the box warns a bear may get the rest")
+		Gear.unpack(Backcountry.CANISTER)
+		check(not Backcountry.has_canister(), "a canister left on the rack at camp")
+		Gear.unpack(Backpacking.PACK)
+		Gear.unpack(Backcountry.CANISTER)
+		Gear.pack(Backpacking.PACK)
+		check(Backcountry.has_canister(), "goes in the pack when you put the pack on")
+		Gear.remove(Backcountry.CANISTER, 1)
+		check("food" in Backpacking.problems(region, clean), "food and no canister at all breaks the rules")
 		check(Backpacking.preview(region, clean).contains(Backpacking.WARNINGS.food), "and the box says so before you sleep")
+		check(not Backpacking.choices(region, clean).has(Backpacking.FIRE_CHOICE) or Backpacking.has_fire_ring(region, clean), "no fire is offered away from a fire ring")
+		check(not Backpacking.preview(region, clean).contains("no fire ring"), "and the box doesn't nag about one")
 
 
 func test_clean_camp(world: Node) -> void:
@@ -206,6 +218,75 @@ func test_clean_camp(world: Node) -> void:
 	check(world.region.entities.find_child("WildernessRanger", true, false) == null, "no ranger")
 	var saved := SaveManager.peek_node(world.name)
 	check(str(saved.get("region", "")) == "little_yosemite_valley", "the game saved there")
+
+
+## The bug Cory saw: the ranger came every night. A climber's full rack
+## used to push the bear canister out of the bag (or "Pack for a climb"
+## hung it up), so any food was "loose". Now, wearing the backpacking pack,
+## the canister rides in it, and a clean camp with plenty of food, beer cans
+## and a full rack is a quiet morning.
+func test_every_night(world: Node) -> void:
+	_fresh()
+	for id: String in ["rope_70", "harness", "climbing_shoes", "fly_rod"]:
+		Gear.add(id)
+	Gear.add("cam", 10)
+	Gear.add("nut_mid", 2)
+	while Gear.bag_used() < Gear.bag_room():
+		Gear.add("quickdraw")
+	check(Gear.bag_used() >= Gear.bag_room(), "the bag is full of climbing gear (%d of %d)" % [Gear.bag_used(), Gear.bag_room()])
+	Gear.add(Backcountry.CANISTER)
+	check(not Backcountry.has_canister(), "so a new canister goes to the rack at camp")
+	Gear.add(Backpacking.PACK)
+	check(Backcountry.has_canister(), "and the canister still rides in the backpacking pack")
+	var route := {"rope": 1, "harness": 1, "cam": 4, "quickdraw": 2}
+	Gear.pack_for(route, false)
+	check(Backcountry.has_canister(), "packing just what a climb needs keeps it")
+	Gear.pack_for(route)
+	check(Backcountry.has_canister(), "and so does packing for a climb")
+	# an old save with the canister hanging on the rack
+	var saved := Gear.save_data().duplicate(true)
+	saved.cached[Backcountry.CANISTER] = 1
+	Gear.load_data(saved)
+	check(Backcountry.has_canister(), "an old save's canister on the rack goes in the pack")
+	Inventory.add("trail_mix", 6)
+	Inventory.add("king_cobra", 4)
+	Inventory.add("wild_strawberry", 5)
+	world._enter_region("little_yosemite_valley", "camp")
+	await get_tree().physics_frame
+	var nights := 0
+	var rangers := 0
+	for i in 3:
+		var at = _find_spot(world.region, _clean(world.region))
+		if at == null:
+			check(false, "found a clean spot to camp")
+			return
+		world.player.global_position = at
+		GameClock.minutes = 21 * 60
+		var found := Backpacking.problems(world.region, at)
+		var done := [false]
+		var run := func() -> void:
+			await world.camp_out(at, found)
+			done[0] = true
+		run.call()
+		for f in 4000:
+			await get_tree().process_frame
+			if world.region.entities.find_child("WildernessRanger", true, false):
+				rangers += 1
+				break
+			var box := _find_box()
+			if box:
+				box.press()
+			elif done[0]:
+				break
+		while not done[0]:
+			var box := _find_box()
+			if box:
+				box.press()
+			await get_tree().process_frame
+		nights += 1
+		Inventory.add("trail_mix", 2)
+	check(nights == 3 and rangers == 0, "three clean nights out with food and a full rack: no ranger (%d)" % rangers)
+	check(Inventory.count("trail_mix") > 0 or Inventory.count("king_cobra") > 0, "and food left in the morning")
 
 
 func test_ranger(world: Node) -> void:
