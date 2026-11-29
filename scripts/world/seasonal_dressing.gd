@@ -52,7 +52,7 @@ const GROUND_LOOKS := [
 static var _looks := {}
 
 var _season := -1
-var _key := ""
+var _date_key_int := -1
 var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
@@ -102,7 +102,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _date_key() != _key:
+	if _date_int() != _date_key_int:
 		apply()
 	_wet_wait -= delta
 	if _wet_wait <= 0.0:
@@ -129,13 +129,13 @@ func apply_wet() -> void:
 		mat.set_shader_parameter("puddle_sky", sky)
 
 
-func _date_key() -> String:
-	return "%d:%d:%d" % [GameClock.year, GameClock.season, GameClock.day]
+static func _date_int() -> int:
+	return (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
 
 
 ## Dresses everything for the clock's current season and today's snow.
 func apply() -> void:
-	_key = _date_key()
+	_date_key_int = _date_int()
 	_season = clampi(GameClock.season, 0, 3)
 	for i in _sprites.size():
 		var sprite := _sprites[i]
@@ -168,18 +168,23 @@ func apply() -> void:
 		_cap_material = ShaderMaterial.new()
 		_cap_material.shader = SNOW_CAP_SHADER
 	_cap_material.set_shader_parameter("snow", snow)
-	# No snow shader at all on a bare day: the sprite goes back to being lit
-	# by real light (LitSprites), or to no shader.
-	for sprite in _caps:
-		if not is_instance_valid(sprite):
-			continue
-		if snow > 0.0:
+	# No snow shader at all on a bare day: when snow melts off a cap, put the
+	# sprite back to being lit by real light (LitSprites), or to no shader.
+	# On initial setup with no snow, World._set_up_step attaches LitSprites
+	# in budgeted slices right after, so we avoid stalling step 1 here.
+	if snow > 0.0:
+		for sprite in _caps:
+			if not is_instance_valid(sprite):
+				continue
 			LitSprites.detach_sprite(sprite)
 			sprite.material = _cap_material
-		else:
+	else:
+		for sprite in _caps:
+			if not is_instance_valid(sprite):
+				continue
 			if sprite.material == _cap_material:
 				sprite.material = null
-			LitSprites.attach_sprite(sprite)
+				LitSprites.attach_sprite(sprite)
 
 
 ## True if a sprite drawn from [param path] can hold snow on top.
