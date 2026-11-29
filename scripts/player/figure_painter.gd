@@ -279,6 +279,13 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 			var socks = look.get("socks", "8a8a7a")
 			rect(5, 19 - lift_l, 3, 2, socks)
 			rect(8, 19 - lift_r, 3, 2, socks)
+		if look.has("chaps"):
+			# leather chaps over the jeans, darker down the outside seam
+			var chaps := col(look.chaps)
+			rect(5, 17, 3, 4 - lift_l, chaps)
+			rect(8, 17, 3, 4 - lift_r, chaps)
+			rect(5, 17, 1, 4 - lift_l, tone(chaps, 0.15))
+			rect(10, 17, 1, 4 - lift_r, tone(chaps, -0.3))
 	if skirt and pose == "crouch":
 		# Gathered over the knees.
 		var skirt_col := top if bottom_style == "dress" else bottom
@@ -691,6 +698,19 @@ func _hat(look: Dictionary, facing: int) -> void:
 			_crown(5, 1, 6, 3, c)
 			rect(5, 3, 6, 1, band)
 			_brim(2, 12, c)
+		"cowboy":
+			# A felt cowboy hat: a creased crown, and a brim curled up at
+			# the sides (the packers at the stables).
+			_crown(5, 1, 6, 3, c)
+			px(7, 1, tone(c, -0.3))
+			px(8, 1, tone(c, -0.3))
+			rect(5, 3, 6, 1, band)
+			if side:
+				_brim(2, 12, c)
+			else:
+				_brim(3, 10, c)
+				px(2, 3, c)
+				px(13, 3, tone(c, -0.3))
 		"campaign":
 			# The pinched "Montana peak" of the ranger hat.
 			_crown(5, 2, 6, 2, c)
@@ -771,7 +791,7 @@ func _hat(look: Dictionary, facing: int) -> void:
 			_crown(5, 1, 6, 3, c)
 			rect(4, 4, 8, 1, c)
 			px(6, 2, lighter(c, 0.3))
-	if not back and hat in ["wide", "campaign", "fedora", "bowler", "top"]:
+	if not back and hat in ["wide", "campaign", "fedora", "bowler", "top", "cowboy"]:
 		# The brim's shadow falls across the forehead.
 		rect(5, 5, 6, 1, tone(skin_c, -0.3))
 

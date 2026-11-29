@@ -36,7 +36,9 @@ extends Node
 ## come into its area, "hsc_stay_<id>" the first night you sleep there. A
 ## camp's bed calls stay().
 
+## Each time you come into camp [param id]'s area (not only the first).
 signal camp_visited(id: String)
+## Each night you sleep at camp [param id] (not only the first).
 signal camp_stayed(id: String)
 
 const DIR := "res://data/park/high_sierra_camps"
@@ -51,6 +53,8 @@ const FALL_DAYS_OPEN := 10
 var _camps: Dictionary = {}
 var _by_region: Dictionary = {}
 var _world: Node = null
+## The camp whose area you were last in, so a visit counts once per arrival.
+var _in_camp := ""
 
 
 func _ready() -> void:
@@ -151,10 +155,11 @@ func stayed_count() -> int:
 
 ## Records arriving at camp [param id]. Returns true the first time.
 func visit(id: String) -> bool:
-	if not has_camp(id) or not QuestLog.mark_event("hsc_visit_" + id):
+	if not has_camp(id):
 		return false
+	var first := QuestLog.mark_event("hsc_visit_" + id)
 	camp_visited.emit(id)
-	return true
+	return first
 
 
 ## Sleeps the night at camp [param id], waking at its "camp" marker (or
@@ -164,8 +169,8 @@ func stay(id: String, wake_spawn := "") -> bool:
 	var world := _find_world()
 	if world == null or not has_camp(id) or not is_open(id) or world.get("_busy"):
 		return false
-	if QuestLog.mark_event("hsc_stay_" + id):
-		camp_stayed.emit(id)
+	QuestLog.mark_event("hsc_stay_" + id)
+	camp_stayed.emit(id)
 	var spawn := wake_spawn if wake_spawn != "" else marker(id, "camp")
 	world.sleep(false, spawn)
 	return true
@@ -206,8 +211,10 @@ func _process(_delta: float) -> void:
 	if world == null or world.region == null:
 		return
 	var id := camp_in(world.region.region_id)
-	if id != "" and not has_visited(id):
-		visit(id)
+	if id != _in_camp:
+		_in_camp = id
+		if id != "":
+			visit(id)
 
 
 func _find_world() -> Node:

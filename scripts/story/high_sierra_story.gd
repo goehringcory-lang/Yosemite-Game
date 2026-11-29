@@ -155,8 +155,6 @@ func visited_count() -> int:
 
 ## Walked into camp [param id] (from HighSierraCamps, or the fallback).
 func _on_visited(id: String) -> void:
-	# Marking twice is harmless, and it keeps the story right when it is told
-	# of a visit straight (tests, or a camp without a registry file yet).
 	QuestLog.mark_event("hsc_visit_" + id)
 	_deliver_mail(id)
 	changed.emit()
