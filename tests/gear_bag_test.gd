@@ -130,7 +130,7 @@ func test_menus() -> void:
 	_kit({"rope": 1, "harness": 1, "cam": 3, "chalk_bag": 1, "haul_bag": 1})
 	var bag := CampPiece.rack_menu(false)
 	check("rope" in bag.ids and "haul_bag" in bag.ids and not "chalk_bag" in bag.ids, "Hang gear up lists what takes room, and the haul bag")
-	check(CampPiece.rack_menu(true).ids.is_empty(), "Pack your bag is empty with nothing on the rack")
+	check(CampPiece.rack_menu(true).ids.is_empty(), "Pick gear to pack is empty with nothing on the rack")
 	Gear.unpack("rope")
 	check(CampPiece.rack_menu(true).ids == ["rope"], "then lists the rope")
 	check(CampPiece.rack_prompt().contains("%d of %d" % [Gear.bag_used(), Gear.bag_room()]), "the rack says how full the bag is")
