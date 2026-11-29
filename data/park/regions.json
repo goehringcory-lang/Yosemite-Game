@@ -691,6 +691,28 @@
 		},
 		{
 			"exit_points": {
+				"lyell_canyon": {
+					"at": [
+						1296,
+						0
+					],
+					"label": "John Muir Trail, down to Lyell Canyon"
+				}
+			},
+			"exits": [
+				"lyell_canyon"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "donohue_pass",
+			"indoors": false,
+			"lonlat": [
+				-119.262,
+				37.756
+			],
+			"name": "Donohue Pass"
+		},
+		{
+			"exit_points": {
 				"big_oak_flat_junction": {
 					"at": [
 						0,
@@ -1429,6 +1451,44 @@
 		},
 		{
 			"exit_points": {
+				"donohue_pass": {
+					"at": [
+						2064,
+						5104
+					],
+					"label": "John Muir Trail, up the headwall toward Donohue Pass"
+				},
+				"tuolumne_meadows": {
+					"at": [
+						16,
+						272
+					],
+					"label": "John Muir Trail, to Tuolumne Meadows"
+				},
+				"vogelsang": {
+					"at": [
+						96,
+						2624
+					],
+					"label": "Ireland Creek Trail, over by Evelyn Lake to Vogelsang"
+				}
+			},
+			"exits": [
+				"donohue_pass",
+				"tuolumne_meadows",
+				"vogelsang"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "lyell_canyon",
+			"indoors": false,
+			"lonlat": [
+				-119.295,
+				37.823
+			],
+			"name": "Lyell Canyon"
+		},
+		{
+			"exit_points": {
 				"grove_museum": {
 					"at": [
 						3248,
@@ -2009,6 +2069,13 @@
 					],
 					"label": "Glen Aulin Trail, to Glen Aulin"
 				},
+				"lyell_canyon": {
+					"at": [
+						4464,
+						2256
+					],
+					"label": "John Muir Trail, up Lyell Canyon"
+				},
 				"mccauley_cabin": {
 					"at": [
 						2352,
@@ -2069,6 +2136,7 @@
 			"exits": [
 				"cathedral_lakes",
 				"glen_aulin",
+				"lyell_canyon",
 				"mccauley_cabin",
 				"parsons_lodge",
 				"tenaya_lake",
@@ -2259,6 +2327,13 @@
 		},
 		{
 			"exit_points": {
+				"lyell_canyon": {
+					"at": [
+						2256,
+						1376
+					],
+					"label": "Evelyn Lake Trail, over to Ireland Creek and down to Lyell Canyon"
+				},
 				"merced_lake": {
 					"at": [
 						96,
@@ -2275,6 +2350,7 @@
 				}
 			},
 			"exits": [
+				"lyell_canyon",
 				"merced_lake",
 				"tuolumne_meadows"
 			],

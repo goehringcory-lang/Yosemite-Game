@@ -176,6 +176,48 @@
 			"region": "curry_village"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Donohue Pass",
+			"name": "Donohue Pass",
+			"region": "donohue_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Upper Lyell Fork",
+			"name": "Upper Lyell Fork",
+			"region": "donohue_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Lyell Fork footbridge",
+			"name": "Lyell Fork footbridge",
+			"region": "donohue_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Mount Lyell",
+			"name": "Mount Lyell",
+			"region": "donohue_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Lyell Glacier",
+			"name": "Lyell Glacier",
+			"region": "donohue_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Mount Maclure",
+			"name": "Mount Maclure",
+			"region": "donohue_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "donohue_pass/Donohue Peak",
+			"name": "Donohue Peak",
+			"region": "donohue_pass"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "el_capitan_meadow/El Capitan Meadow",
 			"name": "El Capitan Meadow",
@@ -564,6 +606,42 @@
 			"key": "mariposa_grove/South Entrance",
 			"name": "South Entrance",
 			"region": "mariposa_grove"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Lyell Canyon",
+			"name": "Lyell Canyon",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Lyell Fork",
+			"name": "Lyell Fork",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Ireland Creek",
+			"name": "Ireland Creek",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Lyell Fork Camp",
+			"name": "Lyell Fork Camp",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Kuna Crest",
+			"name": "Kuna Crest",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Mammoth Peak",
+			"name": "Mammoth Peak",
+			"region": "lyell_canyon"
 		},
 		{
 			"hub": "tuolumne_meadows",

@@ -35,6 +35,8 @@ const ELEVATION := {
 	"half_dome": 8000,
 	"cathedral_lakes": 9500,
 	"vogelsang": 10300,
+	"lyell_canyon": 8900,
+	"donohue_pass": 10200,
 	"may_lake": 9270,
 	"sunrise_camp": 9400,
 	"tioga_pass": 9700,
