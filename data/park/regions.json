@@ -510,27 +510,27 @@
 					],
 					"label": "Old Coulterville Road, to the Merced Grove"
 				},
-				"tenaya_lake": {
-					"at": [
-						3840,
-						352
-					],
-					"label": "Tioga Road"
-				},
 				"tuolumne_grove": {
 					"at": [
 						1824,
 						0
 					],
 					"label": "Old Big Oak Flat Road, to the Tuolumne Grove"
+				},
+				"white_wolf": {
+					"at": [
+						3840,
+						352
+					],
+					"label": "Tioga Road"
 				}
 			},
 			"exits": [
 				"big_oak_flat_junction",
 				"hetch_hetchy",
 				"merced_grove",
-				"tenaya_lake",
-				"tuolumne_grove"
+				"tuolumne_grove",
+				"white_wolf"
 			],
 			"hub": "yosemite_valley",
 			"id": "crane_flat",
@@ -1923,10 +1923,18 @@
 						518
 					],
 					"label": "Trail up the canyon to Waterwheel Falls, 10.5 miles"
+				},
+				"white_wolf": {
+					"at": [
+						208,
+						1580
+					],
+					"label": "Trail up to Harden Lake and White Wolf, 9.5 miles"
 				}
 			},
 			"exits": [
-				"grand_canyon_tuolumne"
+				"grand_canyon_tuolumne",
+				"white_wolf"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "pate_valley",
@@ -2053,6 +2061,36 @@
 		},
 		{
 			"exit_points": {
+				"white_wolf": {
+					"at": [
+						48,
+						1728
+					],
+					"label": "Trail to White Wolf, 9.5 miles"
+				},
+				"yosemite_creek": {
+					"at": [
+						400,
+						2224
+					],
+					"label": "Trail to the Tioga Road at Yosemite Creek, 6.4 miles"
+				}
+			},
+			"exits": [
+				"white_wolf",
+				"yosemite_creek"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "ten_lakes",
+			"indoors": false,
+			"lonlat": [
+				-119.53,
+				37.9
+			],
+			"name": "Ten Lakes"
+		},
+		{
+			"exit_points": {
 				"crows_camp": {
 					"at": [
 						1536,
@@ -2121,13 +2159,6 @@
 		},
 		{
 			"exit_points": {
-				"crane_flat": {
-					"at": [
-						0,
-						1152
-					],
-					"label": "Tioga Road"
-				},
 				"little_yosemite_valley": {
 					"at": [
 						1040,
@@ -2162,15 +2193,22 @@
 						1216
 					],
 					"label": "Tioga Road, to Tuolumne Meadows"
+				},
+				"yosemite_creek": {
+					"at": [
+						0,
+						1152
+					],
+					"label": "Tioga Road"
 				}
 			},
 			"exits": [
-				"crane_flat",
 				"little_yosemite_valley",
 				"may_lake",
 				"snow_creek",
 				"sunrise_camp",
-				"tuolumne_meadows"
+				"tuolumne_meadows",
+				"yosemite_creek"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "tenaya_lake",
@@ -2915,6 +2953,52 @@
 		},
 		{
 			"exit_points": {
+				"crane_flat": {
+					"at": [
+						0,
+						2048
+					],
+					"label": "Tioga Road"
+				},
+				"pate_valley": {
+					"at": [
+						320,
+						96
+					],
+					"label": "Trail to Pate Valley, 9.5 miles"
+				},
+				"ten_lakes": {
+					"at": [
+						4400,
+						736
+					],
+					"label": "Trail to Ten Lakes, 9.5 miles"
+				},
+				"yosemite_creek": {
+					"at": [
+						4480,
+						2048
+					],
+					"label": "Tioga Road"
+				}
+			},
+			"exits": [
+				"crane_flat",
+				"pate_valley",
+				"ten_lakes",
+				"yosemite_creek"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "white_wolf",
+			"indoors": false,
+			"lonlat": [
+				-119.6471,
+				37.8707
+			],
+			"name": "White Wolf"
+		},
+		{
+			"exit_points": {
 				"yosemite_village": {
 					"at": [
 						480,
@@ -2956,6 +3040,52 @@
 				37.7475
 			],
 			"name": "Yosemite Chapel"
+		},
+		{
+			"exit_points": {
+				"ten_lakes": {
+					"at": [
+						1312,
+						96
+					],
+					"label": "Trail to Ten Lakes, 6.4 miles"
+				},
+				"tenaya_lake": {
+					"at": [
+						2304,
+						928
+					],
+					"label": "Tioga Road"
+				},
+				"white_wolf": {
+					"at": [
+						0,
+						928
+					],
+					"label": "Tioga Road"
+				},
+				"yosemite_point": {
+					"at": [
+						1136,
+						1264
+					],
+					"label": "Yosemite Creek Trail to Yosemite Falls, 6.8 miles"
+				}
+			},
+			"exits": [
+				"ten_lakes",
+				"tenaya_lake",
+				"white_wolf",
+				"yosemite_point"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "yosemite_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.576,
+				37.852
+			],
+			"name": "Yosemite Creek"
 		},
 		{
 			"exit_points": {
@@ -3025,6 +3155,13 @@
 					],
 					"label": "North Dome Trail, east to North Dome"
 				},
+				"yosemite_creek": {
+					"at": [
+						1648,
+						128
+					],
+					"label": "Yosemite Creek Trail, north up the creek to the Tioga Road"
+				},
 				"yosemite_falls_trail": {
 					"at": [
 						1104,
@@ -3036,6 +3173,7 @@
 			"exits": [
 				"eagle_peak",
 				"north_dome",
+				"yosemite_creek",
 				"yosemite_falls_trail"
 			],
 			"hub": "yosemite_valley",

@@ -70,7 +70,7 @@ const SQUIRRELS := {
 ## The high country, above the Valley's oaks: where the nutcrackers, the
 ## chickarees and the golden-mantled ground squirrels live.
 const HIGH_REGIONS := ["tuolumne_meadows", "tuolumne_lodge", "glacier_point", "half_dome", "little_yosemite_valley",
-	"crane_flat", "tuolumne_grove", "merced_grove", "big_oak_flat_junction", "tenaya_lake", "taft_point", "cathedral_lakes", "glen_aulin", "union_point", "illilouette", "bridalveil_creek", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "snow_creek", "dewey_point", "badger_pass", "ostrander_lake", "mariposa_grove", "grand_canyon_tuolumne", "yosemite_point", "eagle_peak", "north_dome"]
+	"crane_flat", "tuolumne_grove", "merced_grove", "big_oak_flat_junction", "tenaya_lake", "taft_point", "cathedral_lakes", "glen_aulin", "union_point", "illilouette", "bridalveil_creek", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "snow_creek", "dewey_point", "badger_pass", "ostrander_lake", "mariposa_grove", "grand_canyon_tuolumne", "yosemite_point", "eagle_peak", "north_dome", "white_wolf", "yosemite_creek", "ten_lakes"]
 ## Butterflies of the Valley: western tiger swallowtail, California sister,
 ## Lorquin's admiral, a cabbage white (their columns on the sheet).
 const BUTTERFLY_KINDS := 4

@@ -152,6 +152,10 @@ func _push_ways(stack: Array) -> void:
 		if (node is RegionExit or node is RegionDoor) and node.target_region != "":
 			found.append({"from": here.region_id, "to": node.target_region, "spawn": node.target_spawn,
 				"minutes": node.minutes, "kind": "door" if node is RegionDoor else "exit", "node": node.name})
+		elif node is RegionExit and node.stop_region != "":
+			# a stop partway along a road (White Wolf, on the Tioga Road)
+			found.append({"from": here.region_id, "to": node.stop_region, "spawn": node.stop_spawn,
+				"minutes": node.minutes, "kind": "exit", "node": node.name})
 		elif (node is RegionExit and (node.drive_to != "" or node.travel_to != "")) or node is TravelPoint:
 			for leg in Park.legs_from(here.hub_id):
 				var hub := Park.get_hub(leg.to)

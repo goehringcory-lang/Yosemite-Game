@@ -54,6 +54,9 @@ const ELEVATION := {
 	"tioga_pass": 9700,
 	"gaylor_lakes": 10400,
 	"mono_pass": 10300,
+	"white_wolf": 7900,
+	"yosemite_creek": 7500,
+	"ten_lakes": 9400,
 	"snow_creek": 6700,
 }
 ## Areas not listed: their hub's height, or the Valley floor.

@@ -457,9 +457,6 @@ size = Vector2(88, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qu0ft"]
 size = Vector2(112, 14)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vrlm5"]
-size = Vector2(96, 32)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g0p6e"]
 size = Vector2(96, 32)
 
@@ -950,6 +947,14 @@ label = "Trail up the canyon to Waterwheel Falls, 10.5 miles"
 target_region = "grand_canyon_tuolumne"
 target_spawn = "pate_valley_trail"
 minutes = 360
+
+[node name="WhiteWolfTrail" parent="Entities" unique_id=1720558842 instance=ExtResource("22_6g0ty")]
+position = Vector2(208, 1580)
+label = "Trail up to Harden Lake and White Wolf, 9.5 miles"
+target_region = "white_wolf"
+target_spawn = "pate_valley_trail"
+minutes = 360
+closure = "tioga_road"
 
 [node name="TreePonderosaB34" type="StaticBody2D" parent="Entities" unique_id=157244245]
 position = Vector2(1424, 550.4)
@@ -3039,15 +3044,6 @@ radius = 128
 show_on_map = true
 
 [node name="Exits" type="Node2D" parent="." unique_id=180534447]
-
-[node name="WhiteWolfTrail" type="Area2D" parent="Exits" unique_id=198551687]
-position = Vector2(112, 1664)
-script = ExtResource("49_5jt5u")
-label = "Trail to Harden Lake and White Wolf"
-message = "The trail switchbacks on up the south wall, 3,500 feet, past Morrison Creek to Harden Lake and White Wolf."
-
-[node name="Shape" type="CollisionShape2D" parent="Exits/WhiteWolfTrail" unique_id=215829399]
-shape = SubResource("RectangleShape2D_vrlm5")
 
 [node name="PleasantValleyTrail" type="Area2D" parent="Exits" unique_id=139180754]
 position = Vector2(864, 0)

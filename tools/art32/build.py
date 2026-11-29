@@ -85,6 +85,7 @@ CATEGORIES: dict[str, list[str]] = {
         "assets/sprites/mariposa_grove/*.png",
         "assets/sprites/badger_pass/*.png",
         "assets/sprites/tioga/*.png",
+        "assets/sprites/white_wolf/*.png",
         "assets/sprites/clutter/*.png",
     ],
     # Menus keep their layout, so the pictures keep their size and only
