@@ -1107,6 +1107,13 @@
 		},
 		{
 			"exit_points": {
+				"grand_canyon_tuolumne": {
+					"at": [
+						0,
+						352
+					],
+					"label": "Trail down the Grand Canyon of the Tuolumne"
+				},
 				"may_lake": {
 					"at": [
 						432,
@@ -1123,6 +1130,7 @@
 				}
 			},
 			"exits": [
+				"grand_canyon_tuolumne",
 				"may_lake",
 				"tuolumne_meadows"
 			],
@@ -1134,6 +1142,36 @@
 				37.91
 			],
 			"name": "Glen Aulin"
+		},
+		{
+			"exit_points": {
+				"glen_aulin": {
+					"at": [
+						4800,
+						2016
+					],
+					"label": "Trail to Glen Aulin"
+				},
+				"pate_valley": {
+					"at": [
+						112,
+						691
+					],
+					"label": "Trail down the canyon to Pate Valley, 10.5 miles"
+				}
+			},
+			"exits": [
+				"glen_aulin",
+				"pate_valley"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "grand_canyon_tuolumne",
+			"indoors": false,
+			"lonlat": [
+				-119.482,
+				37.934
+			],
+			"name": "Grand Canyon of the Tuolumne"
 		},
 		{
 			"exit_points": {
@@ -1824,6 +1862,36 @@
 				37.8736
 			],
 			"name": "Parsons Memorial Lodge"
+		},
+		{
+			"exit_points": {
+				"grand_canyon_tuolumne": {
+					"at": [
+						2624,
+						518
+					],
+					"label": "Trail up the canyon to Waterwheel Falls, 10.5 miles"
+				},
+				"white_wolf": {
+					"at": [
+						208,
+						1580
+					],
+					"label": "Trail up to Harden Lake and White Wolf, 9.5 miles"
+				}
+			},
+			"exits": [
+				"grand_canyon_tuolumne",
+				"white_wolf"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "pate_valley",
+			"indoors": false,
+			"lonlat": [
+				-119.588,
+				37.931
+			],
+			"name": "Pate Valley"
 		},
 		{
 			"exit_points": {
@@ -2832,6 +2900,13 @@
 					],
 					"label": "Tioga Road"
 				},
+				"pate_valley": {
+					"at": [
+						320,
+						96
+					],
+					"label": "Trail to Pate Valley, 9.5 miles"
+				},
 				"ten_lakes": {
 					"at": [
 						4400,
@@ -2849,6 +2924,7 @@
 			},
 			"exits": [
 				"crane_flat",
+				"pate_valley",
 				"ten_lakes",
 				"yosemite_creek"
 			],

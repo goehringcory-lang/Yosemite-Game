@@ -98,6 +98,22 @@ func test_trails(world: Node) -> void:
 	var falls: Node = world.region.entities.get_node_or_null("YosemiteCreekTrail")
 	var falls_exit: Node = world.region.get_node_or_null("Exits/YosemiteCreekTrail")
 	check(falls != null or falls_exit != null, "the Yosemite Creek trail leaves south for the falls")
+	# North-west off the rim from White Wolf down to Pate Valley, and back up.
+	GameClock.minutes = 8 * 60
+	await world.go_to_region("white_wolf", "pate_valley_trail")
+	var pate := _door(world, "PateValleyTrail")
+	check(pate != null and pate.target_region == "pate_valley" and pate.target_spawn == "white_wolf_trail" and pate.minutes == 270,
+		"White Wolf has the trail down to Pate Valley (270 min)")
+	pate.interact(world.player)
+	await _wait_region(world, "pate_valley")
+	check(world.region.region_id == "pate_valley", "walking it reaches Pate Valley")
+	var rim := _door(world, "WhiteWolfTrail")
+	check(rim != null and rim.target_region == "white_wolf" and rim.target_spawn == "pate_valley_trail" and rim.minutes == 360 and rim.closure == "tioga_road",
+		"Pate Valley's trail climbs back to White Wolf (360 min, shut with the road)")
+	GameClock.minutes = 8 * 60
+	rim.interact(world.player)
+	await _wait_region(world, "white_wolf")
+	check(world.region.region_id == "white_wolf", "and it comes back up to White Wolf")
 
 
 func test_registries() -> void:

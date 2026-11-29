@@ -2876,9 +2876,6 @@ size = Vector2(24, 96)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ifdxf"]
 size = Vector2(24, 96)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_t8er8"]
-size = Vector2(128, 32)
-
 [node name="WhiteWolf" type="Node2D" unique_id=918884327]
 y_sort_enabled = true
 script = ExtResource("1_ni3oy")
@@ -3783,6 +3780,13 @@ label = "Trail to Ten Lakes, 9.5 miles"
 target_region = "ten_lakes"
 target_spawn = "white_wolf_trail"
 minutes = 190
+
+[node name="PateValleyTrail" parent="Entities" unique_id=1720558841 instance=ExtResource("32_fdjww")]
+position = Vector2(320, 96)
+label = "Trail to Pate Valley, 9.5 miles"
+target_region = "pate_valley"
+target_spawn = "white_wolf_trail"
+minutes = 270
 
 [node name="TreeLodgepoleB62" type="StaticBody2D" parent="Entities" unique_id=1703796284]
 position = Vector2(250.6828, 62.2065)
@@ -15080,15 +15084,6 @@ miles = 6.0
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/TiogaRoadEast" unique_id=1124940424]
 shape = SubResource("RectangleShape2D_ifdxf")
-
-[node name="PateValleyTrail" type="Area2D" parent="Exits" unique_id=2000893854]
-position = Vector2(352, 0)
-script = ExtResource("57_ef1p4")
-label = "Trail to Pate Valley"
-message = "The trail drops off the rim here, ten miles and 4,000 feet down switchbacks by Morrison Creek to Pate Valley on the floor of the Grand Canyon of the Tuolumne. Not today: it is a long way down, and longer back up."
-
-[node name="Shape" type="CollisionShape2D" parent="Exits/PateValleyTrail" unique_id=278771377]
-shape = SubResource("RectangleShape2D_t8er8")
 
 [node name="WhiteWolfLodgeGlow" type="Sprite2D" parent="." unique_id=383401133]
 z_index = 4

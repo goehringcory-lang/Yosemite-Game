@@ -1,0 +1,2566 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_needles_b.png" id="1_rvu4p"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_pebbles.png" id="2_niyll"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_twigs.png" id="3_pgpyv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_needles_a.png" id="4_gweux"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_slab_b.png" id="5_0r3pf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_slab_a.png" id="6_wlp4n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_cones.png" id="7_ctgn8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_lichen.png" id="8_uavl0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_seedling.png" id="9_q8n5x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/log_stump.png" id="10_ivl4f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_sedge.png" id="11_433ph"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="12_0nxt2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_b.png" id="13_moxko"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/log_fallen_b.png" id="14_xgypp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_wildflowers_a.png" id="15_lpglv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_wildflowers_c.png" id="16_bkm8e"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rvu4p"]
+size = Vector2(24, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_niyll"]
+size = Vector2(36, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pgpyv"]
+size = Vector2(36, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gweux"]
+size = Vector2(60, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0r3pf"]
+size = Vector2(24, 12)
+
+[node name="WildDressing" type="Node2D" unique_id=1349119214]
+y_sort_enabled = true
+
+[node name="GroundDetail" type="Node2D" parent="." unique_id=660063704]
+z_index = -8
+
+[node name="WildNeedlesB1" type="Sprite2D" parent="GroundDetail" unique_id=1855093891]
+use_parent_material = true
+position = Vector2(2890, 249)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildPebbles1" type="Sprite2D" parent="GroundDetail" unique_id=651199510]
+use_parent_material = true
+position = Vector2(2926, 250)
+texture = ExtResource("2_niyll")
+
+[node name="WildTwigs1" type="Sprite2D" parent="GroundDetail" unique_id=1763158381]
+use_parent_material = true
+position = Vector2(3528, 250)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesB2" type="Sprite2D" parent="GroundDetail" unique_id=29653318]
+use_parent_material = true
+position = Vector2(3706, 247)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildNeedlesA1" type="Sprite2D" parent="GroundDetail" unique_id=203916317]
+use_parent_material = true
+position = Vector2(3795, 244)
+texture = ExtResource("4_gweux")
+
+[node name="WildSlabB1" type="Sprite2D" parent="GroundDetail" unique_id=624159023]
+use_parent_material = true
+position = Vector2(2312, 280)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesA2" type="Sprite2D" parent="GroundDetail" unique_id=685169285]
+use_parent_material = true
+position = Vector2(3564, 283)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs2" type="Sprite2D" parent="GroundDetail" unique_id=2120561235]
+use_parent_material = true
+position = Vector2(3984, 272)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildTwigs3" type="Sprite2D" parent="GroundDetail" unique_id=997299889]
+use_parent_material = true
+position = Vector2(4039, 272)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildTwigs4" type="Sprite2D" parent="GroundDetail" unique_id=1461298104]
+use_parent_material = true
+position = Vector2(4532, 278)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildSlabB2" type="Sprite2D" parent="GroundDetail" unique_id=927056758]
+use_parent_material = true
+position = Vector2(4748, 282)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabA1" type="Sprite2D" parent="GroundDetail" unique_id=863185131]
+use_parent_material = true
+position = Vector2(1785, 301)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=1040381721]
+use_parent_material = true
+position = Vector2(2092, 309)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesB4" type="Sprite2D" parent="GroundDetail" unique_id=765641969]
+use_parent_material = true
+position = Vector2(2444, 307)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildNeedlesB5" type="Sprite2D" parent="GroundDetail" unique_id=2039512695]
+use_parent_material = true
+position = Vector2(2645, 312)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones1" type="Sprite2D" parent="GroundDetail" unique_id=1416422030]
+use_parent_material = true
+position = Vector2(3024, 309)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones2" type="Sprite2D" parent="GroundDetail" unique_id=647642701]
+use_parent_material = true
+position = Vector2(4465, 309)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildSlabB3" type="Sprite2D" parent="GroundDetail" unique_id=19516781]
+use_parent_material = true
+position = Vector2(1976, 332)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabB4" type="Sprite2D" parent="GroundDetail" unique_id=606033253]
+use_parent_material = true
+position = Vector2(2546, 340)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildTwigs5" type="Sprite2D" parent="GroundDetail" unique_id=948765902]
+use_parent_material = true
+position = Vector2(2678, 345)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=2124765325]
+use_parent_material = true
+position = Vector2(2808, 336)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildPebbles2" type="Sprite2D" parent="GroundDetail" unique_id=1286892127]
+use_parent_material = true
+position = Vector2(3474, 338)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesB6" type="Sprite2D" parent="GroundDetail" unique_id=605715047]
+use_parent_material = true
+position = Vector2(3879, 334)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesB7" type="Sprite2D" parent="GroundDetail" unique_id=2044756180]
+use_parent_material = true
+position = Vector2(3350, 371)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesB8" type="Sprite2D" parent="GroundDetail" unique_id=650985057]
+use_parent_material = true
+position = Vector2(3959, 366)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB5" type="Sprite2D" parent="GroundDetail" unique_id=2110747101]
+use_parent_material = true
+position = Vector2(394, 394)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesA3" type="Sprite2D" parent="GroundDetail" unique_id=1354121894]
+use_parent_material = true
+position = Vector2(912, 411)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildSlabB6" type="Sprite2D" parent="GroundDetail" unique_id=1110328666]
+use_parent_material = true
+position = Vector2(2003, 410)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen1" type="Sprite2D" parent="GroundDetail" unique_id=1296927257]
+use_parent_material = true
+position = Vector2(2169, 398)
+texture = ExtResource("8_uavl0")
+
+[node name="WildPebbles3" type="Sprite2D" parent="GroundDetail" unique_id=873201544]
+use_parent_material = true
+position = Vector2(2826, 395)
+texture = ExtResource("2_niyll")
+flip_h = true
+
+[node name="WildPebbles4" type="Sprite2D" parent="GroundDetail" unique_id=1775506840]
+use_parent_material = true
+position = Vector2(4296, 408)
+texture = ExtResource("2_niyll")
+flip_h = true
+
+[node name="WildLichen2" type="Sprite2D" parent="GroundDetail" unique_id=1064846950]
+use_parent_material = true
+position = Vector2(2159, 438)
+texture = ExtResource("8_uavl0")
+
+[node name="WildPebbles5" type="Sprite2D" parent="GroundDetail" unique_id=1034331450]
+use_parent_material = true
+position = Vector2(3052, 437)
+texture = ExtResource("2_niyll")
+
+[node name="WildTwigs7" type="Sprite2D" parent="GroundDetail" unique_id=1509427300]
+use_parent_material = true
+position = Vector2(3499, 429)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildPebbles6" type="Sprite2D" parent="GroundDetail" unique_id=1457370688]
+use_parent_material = true
+position = Vector2(4022, 441)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesA4" type="Sprite2D" parent="GroundDetail" unique_id=1700155466]
+use_parent_material = true
+position = Vector2(174, 477)
+texture = ExtResource("4_gweux")
+
+[node name="WildLichen3" type="Sprite2D" parent="GroundDetail" unique_id=796126664]
+use_parent_material = true
+position = Vector2(681, 473)
+texture = ExtResource("8_uavl0")
+
+[node name="WildPebbles7" type="Sprite2D" parent="GroundDetail" unique_id=48579701]
+use_parent_material = true
+position = Vector2(2190, 474)
+texture = ExtResource("2_niyll")
+
+[node name="WildSlabB7" type="Sprite2D" parent="GroundDetail" unique_id=756841751]
+use_parent_material = true
+position = Vector2(2892, 471)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=196760497]
+use_parent_material = true
+position = Vector2(4431, 458)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesB9" type="Sprite2D" parent="GroundDetail" unique_id=1167624901]
+use_parent_material = true
+position = Vector2(1784, 505)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB8" type="Sprite2D" parent="GroundDetail" unique_id=1926155362]
+use_parent_material = true
+position = Vector2(2606, 492)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen4" type="Sprite2D" parent="GroundDetail" unique_id=1878309299]
+use_parent_material = true
+position = Vector2(3081, 508)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildLichen5" type="Sprite2D" parent="GroundDetail" unique_id=422541195]
+use_parent_material = true
+position = Vector2(3920, 501)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildCones3" type="Sprite2D" parent="GroundDetail" unique_id=1858614266]
+use_parent_material = true
+position = Vector2(234, 533)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildLichen6" type="Sprite2D" parent="GroundDetail" unique_id=277994119]
+use_parent_material = true
+position = Vector2(2072, 537)
+texture = ExtResource("8_uavl0")
+
+[node name="WildSlabB9" type="Sprite2D" parent="GroundDetail" unique_id=750464570]
+use_parent_material = true
+position = Vector2(2283, 538)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen7" type="Sprite2D" parent="GroundDetail" unique_id=283185367]
+use_parent_material = true
+position = Vector2(3281, 530)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildLichen8" type="Sprite2D" parent="GroundDetail" unique_id=829291045]
+use_parent_material = true
+position = Vector2(3475, 525)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildNeedlesB10" type="Sprite2D" parent="GroundDetail" unique_id=199574582]
+use_parent_material = true
+position = Vector2(176, 566)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones4" type="Sprite2D" parent="GroundDetail" unique_id=920919852]
+use_parent_material = true
+position = Vector2(439, 561)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA6" type="Sprite2D" parent="GroundDetail" unique_id=1106481422]
+use_parent_material = true
+position = Vector2(468, 570)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones5" type="Sprite2D" parent="GroundDetail" unique_id=191814743]
+use_parent_material = true
+position = Vector2(1959, 563)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildLichen9" type="Sprite2D" parent="GroundDetail" unique_id=1913648622]
+use_parent_material = true
+position = Vector2(2925, 564)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildNeedlesA7" type="Sprite2D" parent="GroundDetail" unique_id=1225506547]
+use_parent_material = true
+position = Vector2(4661, 568)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs8" type="Sprite2D" parent="GroundDetail" unique_id=1736787216]
+use_parent_material = true
+position = Vector2(4754, 559)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildSlabB10" type="Sprite2D" parent="GroundDetail" unique_id=1086759510]
+use_parent_material = true
+position = Vector2(2407, 598)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen10" type="Sprite2D" parent="GroundDetail" unique_id=1432335458]
+use_parent_material = true
+position = Vector2(3118, 599)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildSlabB11" type="Sprite2D" parent="GroundDetail" unique_id=636108004]
+use_parent_material = true
+position = Vector2(3213, 587)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabB12" type="Sprite2D" parent="GroundDetail" unique_id=1177549656]
+use_parent_material = true
+position = Vector2(4523, 599)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildNeedlesA8" type="Sprite2D" parent="GroundDetail" unique_id=914891921]
+use_parent_material = true
+position = Vector2(809, 621)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones6" type="Sprite2D" parent="GroundDetail" unique_id=29621378]
+use_parent_material = true
+position = Vector2(2072, 618)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildLichen11" type="Sprite2D" parent="GroundDetail" unique_id=835084637]
+use_parent_material = true
+position = Vector2(3158, 625)
+texture = ExtResource("8_uavl0")
+
+[node name="WildSlabA2" type="Sprite2D" parent="GroundDetail" unique_id=1225179077]
+use_parent_material = true
+position = Vector2(4362, 625)
+texture = ExtResource("6_wlp4n")
+flip_h = true
+
+[node name="WildPebbles8" type="Sprite2D" parent="GroundDetail" unique_id=223440209]
+use_parent_material = true
+position = Vector2(777, 650)
+texture = ExtResource("2_niyll")
+flip_h = true
+
+[node name="WildLichen12" type="Sprite2D" parent="GroundDetail" unique_id=1345740389]
+use_parent_material = true
+position = Vector2(3115, 664)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildSlabA3" type="Sprite2D" parent="GroundDetail" unique_id=1514323127]
+use_parent_material = true
+position = Vector2(4202, 660)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildNeedlesA9" type="Sprite2D" parent="GroundDetail" unique_id=950595600]
+use_parent_material = true
+position = Vector2(4688, 650)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones7" type="Sprite2D" parent="GroundDetail" unique_id=242740823]
+use_parent_material = true
+position = Vector2(2546, 682)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildPebbles9" type="Sprite2D" parent="GroundDetail" unique_id=764267229]
+use_parent_material = true
+position = Vector2(2792, 686)
+texture = ExtResource("2_niyll")
+
+[node name="WildSlabA4" type="Sprite2D" parent="GroundDetail" unique_id=1071264272]
+use_parent_material = true
+position = Vector2(2992, 699)
+texture = ExtResource("6_wlp4n")
+flip_h = true
+
+[node name="WildLichen13" type="Sprite2D" parent="GroundDetail" unique_id=1214708942]
+use_parent_material = true
+position = Vector2(3960, 686)
+texture = ExtResource("8_uavl0")
+
+[node name="WildPebbles10" type="Sprite2D" parent="GroundDetail" unique_id=1874004686]
+use_parent_material = true
+position = Vector2(2345, 727)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesA10" type="Sprite2D" parent="GroundDetail" unique_id=569906777]
+use_parent_material = true
+position = Vector2(2581, 727)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildLichen14" type="Sprite2D" parent="GroundDetail" unique_id=1025488742]
+use_parent_material = true
+position = Vector2(2670, 726)
+texture = ExtResource("8_uavl0")
+
+[node name="WildLichen15" type="Sprite2D" parent="GroundDetail" unique_id=2132419778]
+use_parent_material = true
+position = Vector2(3279, 732)
+texture = ExtResource("8_uavl0")
+
+[node name="WildSlabB13" type="Sprite2D" parent="GroundDetail" unique_id=1731951500]
+use_parent_material = true
+position = Vector2(3856, 714)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildLichen16" type="Sprite2D" parent="GroundDetail" unique_id=867878313]
+use_parent_material = true
+position = Vector2(3961, 725)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildSlabB14" type="Sprite2D" parent="GroundDetail" unique_id=1489913201]
+use_parent_material = true
+position = Vector2(4057, 723)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabB15" type="Sprite2D" parent="GroundDetail" unique_id=1889111742]
+use_parent_material = true
+position = Vector2(4120, 718)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen17" type="Sprite2D" parent="GroundDetail" unique_id=1196439933]
+use_parent_material = true
+position = Vector2(4519, 715)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildSlabA5" type="Sprite2D" parent="GroundDetail" unique_id=1879478334]
+use_parent_material = true
+position = Vector2(3634, 750)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildLichen18" type="Sprite2D" parent="GroundDetail" unique_id=725258446]
+use_parent_material = true
+position = Vector2(4024, 753)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildLichen19" type="Sprite2D" parent="GroundDetail" unique_id=68020950]
+use_parent_material = true
+position = Vector2(2446, 792)
+texture = ExtResource("8_uavl0")
+
+[node name="WildSlabB16" type="Sprite2D" parent="GroundDetail" unique_id=602177193]
+use_parent_material = true
+position = Vector2(2759, 780)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabB17" type="Sprite2D" parent="GroundDetail" unique_id=1142391583]
+use_parent_material = true
+position = Vector2(3768, 778)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabB18" type="Sprite2D" parent="GroundDetail" unique_id=2010527860]
+use_parent_material = true
+position = Vector2(4176, 797)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabA6" type="Sprite2D" parent="GroundDetail" unique_id=1302276390]
+use_parent_material = true
+position = Vector2(4249, 781)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildTwigs9" type="Sprite2D" parent="GroundDetail" unique_id=742685520]
+use_parent_material = true
+position = Vector2(4651, 784)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesA11" type="Sprite2D" parent="GroundDetail" unique_id=892210722]
+use_parent_material = true
+position = Vector2(4748, 779)
+texture = ExtResource("4_gweux")
+
+[node name="WildSlabB19" type="Sprite2D" parent="GroundDetail" unique_id=1807881684]
+use_parent_material = true
+position = Vector2(1941, 818)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildPebbles11" type="Sprite2D" parent="GroundDetail" unique_id=415579800]
+use_parent_material = true
+position = Vector2(2514, 810)
+texture = ExtResource("2_niyll")
+
+[node name="WildPebbles12" type="Sprite2D" parent="GroundDetail" unique_id=2055126575]
+use_parent_material = true
+position = Vector2(3145, 817)
+texture = ExtResource("2_niyll")
+
+[node name="WildPebbles13" type="Sprite2D" parent="GroundDetail" unique_id=1879746030]
+use_parent_material = true
+position = Vector2(3975, 826)
+texture = ExtResource("2_niyll")
+
+[node name="WildLichen20" type="Sprite2D" parent="GroundDetail" unique_id=24174590]
+use_parent_material = true
+position = Vector2(2473, 850)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildLichen21" type="Sprite2D" parent="GroundDetail" unique_id=878932730]
+use_parent_material = true
+position = Vector2(3661, 856)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildSlabB20" type="Sprite2D" parent="GroundDetail" unique_id=1008638074]
+use_parent_material = true
+position = Vector2(4055, 851)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones8" type="Sprite2D" parent="GroundDetail" unique_id=265307268]
+use_parent_material = true
+position = Vector2(4689, 847)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildSlabB21" type="Sprite2D" parent="GroundDetail" unique_id=1847300583]
+use_parent_material = true
+position = Vector2(2763, 882)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildPebbles14" type="Sprite2D" parent="GroundDetail" unique_id=2107715521]
+use_parent_material = true
+position = Vector2(3150, 880)
+texture = ExtResource("2_niyll")
+
+[node name="WildSlabA7" type="Sprite2D" parent="GroundDetail" unique_id=684549225]
+use_parent_material = true
+position = Vector2(4266, 878)
+texture = ExtResource("6_wlp4n")
+flip_h = true
+
+[node name="WildSlabA8" type="Sprite2D" parent="GroundDetail" unique_id=1277026590]
+use_parent_material = true
+position = Vector2(2677, 916)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildCones9" type="Sprite2D" parent="GroundDetail" unique_id=191067285]
+use_parent_material = true
+position = Vector2(3047, 912)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildPebbles15" type="Sprite2D" parent="GroundDetail" unique_id=299523357]
+use_parent_material = true
+position = Vector2(4687, 910)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesB11" type="Sprite2D" parent="GroundDetail" unique_id=283745703]
+use_parent_material = true
+position = Vector2(2833, 950)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildTwigs10" type="Sprite2D" parent="GroundDetail" unique_id=425595896]
+use_parent_material = true
+position = Vector2(3024, 942)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildLichen22" type="Sprite2D" parent="GroundDetail" unique_id=2121136458]
+use_parent_material = true
+position = Vector2(3497, 945)
+texture = ExtResource("8_uavl0")
+
+[node name="WildPebbles16" type="Sprite2D" parent="GroundDetail" unique_id=1118887731]
+use_parent_material = true
+position = Vector2(3897, 943)
+texture = ExtResource("2_niyll")
+flip_h = true
+
+[node name="WildTwigs11" type="Sprite2D" parent="GroundDetail" unique_id=1168544363]
+use_parent_material = true
+position = Vector2(2868, 977)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB22" type="Sprite2D" parent="GroundDetail" unique_id=1988206700]
+use_parent_material = true
+position = Vector2(2932, 982)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen23" type="Sprite2D" parent="GroundDetail" unique_id=691238393]
+use_parent_material = true
+position = Vector2(3980, 980)
+texture = ExtResource("8_uavl0")
+
+[node name="WildLichen24" type="Sprite2D" parent="GroundDetail" unique_id=1954984241]
+use_parent_material = true
+position = Vector2(4017, 988)
+texture = ExtResource("8_uavl0")
+
+[node name="WildNeedlesA12" type="Sprite2D" parent="GroundDetail" unique_id=2141453370]
+use_parent_material = true
+position = Vector2(1172, 1004)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesA13" type="Sprite2D" parent="GroundDetail" unique_id=734341690]
+use_parent_material = true
+position = Vector2(1287, 1007)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones10" type="Sprite2D" parent="GroundDetail" unique_id=1431249383]
+use_parent_material = true
+position = Vector2(1362, 1009)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones11" type="Sprite2D" parent="GroundDetail" unique_id=533715959]
+use_parent_material = true
+position = Vector2(3382, 1003)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildLichen25" type="Sprite2D" parent="GroundDetail" unique_id=1737934155]
+use_parent_material = true
+position = Vector2(3883, 1006)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildPebbles17" type="Sprite2D" parent="GroundDetail" unique_id=1804726912]
+use_parent_material = true
+position = Vector2(3945, 1003)
+texture = ExtResource("2_niyll")
+flip_h = true
+
+[node name="WildPebbles18" type="Sprite2D" parent="GroundDetail" unique_id=931094787]
+use_parent_material = true
+position = Vector2(4047, 1042)
+texture = ExtResource("2_niyll")
+
+[node name="WildSlabA9" type="Sprite2D" parent="GroundDetail" unique_id=548488876]
+use_parent_material = true
+position = Vector2(4615, 1050)
+texture = ExtResource("6_wlp4n")
+flip_h = true
+
+[node name="WildSlabB23" type="Sprite2D" parent="GroundDetail" unique_id=510461497]
+use_parent_material = true
+position = Vector2(876, 1070)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabB24" type="Sprite2D" parent="GroundDetail" unique_id=1311959018]
+use_parent_material = true
+position = Vector2(1129, 1067)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildTwigs12" type="Sprite2D" parent="GroundDetail" unique_id=356417964]
+use_parent_material = true
+position = Vector2(2986, 1084)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesB12" type="Sprite2D" parent="GroundDetail" unique_id=2136533521]
+use_parent_material = true
+position = Vector2(3573, 1072)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones12" type="Sprite2D" parent="GroundDetail" unique_id=1617213019]
+use_parent_material = true
+position = Vector2(3783, 1098)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildPebbles19" type="Sprite2D" parent="GroundDetail" unique_id=580981557]
+use_parent_material = true
+position = Vector2(4311, 1111)
+texture = ExtResource("2_niyll")
+
+[node name="WildSlabA10" type="Sprite2D" parent="GroundDetail" unique_id=41974409]
+use_parent_material = true
+position = Vector2(4728, 1105)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildTwigs13" type="Sprite2D" parent="GroundDetail" unique_id=2122297496]
+use_parent_material = true
+position = Vector2(496, 1147)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildCones13" type="Sprite2D" parent="GroundDetail" unique_id=1021530981]
+use_parent_material = true
+position = Vector2(586, 1135)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildPebbles20" type="Sprite2D" parent="GroundDetail" unique_id=1032118914]
+use_parent_material = true
+position = Vector2(3277, 1142)
+texture = ExtResource("2_niyll")
+
+[node name="WildCones14" type="Sprite2D" parent="GroundDetail" unique_id=119525116]
+use_parent_material = true
+position = Vector2(3893, 1147)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildLichen26" type="Sprite2D" parent="GroundDetail" unique_id=579717887]
+use_parent_material = true
+position = Vector2(4497, 1144)
+texture = ExtResource("8_uavl0")
+
+[node name="WildPebbles21" type="Sprite2D" parent="GroundDetail" unique_id=670341200]
+use_parent_material = true
+position = Vector2(4663, 1144)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesB13" type="Sprite2D" parent="GroundDetail" unique_id=975718419]
+use_parent_material = true
+position = Vector2(680, 1167)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildCones15" type="Sprite2D" parent="GroundDetail" unique_id=1556476138]
+use_parent_material = true
+position = Vector2(1007, 1178)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones16" type="Sprite2D" parent="GroundDetail" unique_id=204821080]
+use_parent_material = true
+position = Vector2(1129, 1165)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones17" type="Sprite2D" parent="GroundDetail" unique_id=339708738]
+use_parent_material = true
+position = Vector2(1548, 1162)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildLichen27" type="Sprite2D" parent="GroundDetail" unique_id=484127197]
+use_parent_material = true
+position = Vector2(3338, 1170)
+texture = ExtResource("8_uavl0")
+
+[node name="WildSlabA11" type="Sprite2D" parent="GroundDetail" unique_id=794630506]
+use_parent_material = true
+position = Vector2(3413, 1167)
+texture = ExtResource("6_wlp4n")
+flip_h = true
+
+[node name="WildLichen28" type="Sprite2D" parent="GroundDetail" unique_id=120900822]
+use_parent_material = true
+position = Vector2(3591, 1170)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildCones18" type="Sprite2D" parent="GroundDetail" unique_id=1102034885]
+use_parent_material = true
+position = Vector2(308, 1201)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildSlabB25" type="Sprite2D" parent="GroundDetail" unique_id=491641873]
+use_parent_material = true
+position = Vector2(1775, 1198)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones19" type="Sprite2D" parent="GroundDetail" unique_id=576593537]
+use_parent_material = true
+position = Vector2(4110, 1200)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones20" type="Sprite2D" parent="GroundDetail" unique_id=2110944371]
+use_parent_material = true
+position = Vector2(3857, 1232)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB14" type="Sprite2D" parent="GroundDetail" unique_id=1397508718]
+use_parent_material = true
+position = Vector2(3946, 1226)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildLichen29" type="Sprite2D" parent="GroundDetail" unique_id=1259570687]
+use_parent_material = true
+position = Vector2(4558, 1232)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildLichen30" type="Sprite2D" parent="GroundDetail" unique_id=451287255]
+use_parent_material = true
+position = Vector2(4621, 1237)
+texture = ExtResource("8_uavl0")
+
+[node name="WildCones21" type="Sprite2D" parent="GroundDetail" unique_id=189956440]
+use_parent_material = true
+position = Vector2(80, 1268)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB15" type="Sprite2D" parent="GroundDetail" unique_id=851266341]
+use_parent_material = true
+position = Vector2(750, 1266)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB26" type="Sprite2D" parent="GroundDetail" unique_id=739495266]
+use_parent_material = true
+position = Vector2(3319, 1275)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildLichen31" type="Sprite2D" parent="GroundDetail" unique_id=268157584]
+use_parent_material = true
+position = Vector2(3540, 1263)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildNeedlesA14" type="Sprite2D" parent="GroundDetail" unique_id=1957519183]
+use_parent_material = true
+position = Vector2(4019, 1276)
+texture = ExtResource("4_gweux")
+
+[node name="WildSlabB27" type="Sprite2D" parent="GroundDetail" unique_id=1398749915]
+use_parent_material = true
+position = Vector2(279, 1307)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones22" type="Sprite2D" parent="GroundDetail" unique_id=1066337296]
+use_parent_material = true
+position = Vector2(1454, 1291)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesB16" type="Sprite2D" parent="GroundDetail" unique_id=1979860143]
+use_parent_material = true
+position = Vector2(1553, 1293)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB28" type="Sprite2D" parent="GroundDetail" unique_id=1672636223]
+use_parent_material = true
+position = Vector2(1583, 1304)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildTwigs14" type="Sprite2D" parent="GroundDetail" unique_id=873213545]
+use_parent_material = true
+position = Vector2(1806, 1304)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesB17" type="Sprite2D" parent="GroundDetail" unique_id=966747766]
+use_parent_material = true
+position = Vector2(2001, 1290)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesA15" type="Sprite2D" parent="GroundDetail" unique_id=639623636]
+use_parent_material = true
+position = Vector2(3956, 1302)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones23" type="Sprite2D" parent="GroundDetail" unique_id=1181400832]
+use_parent_material = true
+position = Vector2(4024, 1303)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs15" type="Sprite2D" parent="GroundDetail" unique_id=1854536913]
+use_parent_material = true
+position = Vector2(4104, 1291)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesA16" type="Sprite2D" parent="GroundDetail" unique_id=502732403]
+use_parent_material = true
+position = Vector2(4178, 1298)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildPebbles22" type="Sprite2D" parent="GroundDetail" unique_id=1504357220]
+use_parent_material = true
+position = Vector2(4206, 1300)
+texture = ExtResource("2_niyll")
+
+[node name="WildCones24" type="Sprite2D" parent="GroundDetail" unique_id=1572847953]
+use_parent_material = true
+position = Vector2(4231, 1306)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB18" type="Sprite2D" parent="GroundDetail" unique_id=1548510529]
+use_parent_material = true
+position = Vector2(1099, 1331)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones25" type="Sprite2D" parent="GroundDetail" unique_id=536054947]
+use_parent_material = true
+position = Vector2(1490, 1340)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones26" type="Sprite2D" parent="GroundDetail" unique_id=172148530]
+use_parent_material = true
+position = Vector2(1682, 1332)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildSlabB29" type="Sprite2D" parent="GroundDetail" unique_id=498881234]
+use_parent_material = true
+position = Vector2(3412, 1339)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildPebbles23" type="Sprite2D" parent="GroundDetail" unique_id=861163577]
+use_parent_material = true
+position = Vector2(3530, 1325)
+texture = ExtResource("2_niyll")
+
+[node name="WildTwigs16" type="Sprite2D" parent="GroundDetail" unique_id=542332503]
+use_parent_material = true
+position = Vector2(4135, 1324)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesA17" type="Sprite2D" parent="GroundDetail" unique_id=1998754391]
+use_parent_material = true
+position = Vector2(200, 1359)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones27" type="Sprite2D" parent="GroundDetail" unique_id=1915194574]
+use_parent_material = true
+position = Vector2(750, 1354)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs17" type="Sprite2D" parent="GroundDetail" unique_id=1773806233]
+use_parent_material = true
+position = Vector2(974, 1355)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA18" type="Sprite2D" parent="GroundDetail" unique_id=951862659]
+use_parent_material = true
+position = Vector2(1017, 1371)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildNeedlesA19" type="Sprite2D" parent="GroundDetail" unique_id=1137621134]
+use_parent_material = true
+position = Vector2(1135, 1355)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones28" type="Sprite2D" parent="GroundDetail" unique_id=1009198348]
+use_parent_material = true
+position = Vector2(1288, 1355)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildSlabB30" type="Sprite2D" parent="GroundDetail" unique_id=1669093332]
+use_parent_material = true
+position = Vector2(1449, 1370)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildNeedlesA20" type="Sprite2D" parent="GroundDetail" unique_id=42920447]
+use_parent_material = true
+position = Vector2(1707, 1361)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesB19" type="Sprite2D" parent="GroundDetail" unique_id=121213490]
+use_parent_material = true
+position = Vector2(2038, 1360)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB31" type="Sprite2D" parent="GroundDetail" unique_id=1379800284]
+use_parent_material = true
+position = Vector2(4148, 1364)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen32" type="Sprite2D" parent="GroundDetail" unique_id=1673660466]
+use_parent_material = true
+position = Vector2(4752, 1358)
+texture = ExtResource("8_uavl0")
+
+[node name="WildTwigs18" type="Sprite2D" parent="GroundDetail" unique_id=1707679384]
+use_parent_material = true
+position = Vector2(751, 1393)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones29" type="Sprite2D" parent="GroundDetail" unique_id=851526679]
+use_parent_material = true
+position = Vector2(1751, 1387)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs19" type="Sprite2D" parent="GroundDetail" unique_id=277872728]
+use_parent_material = true
+position = Vector2(2247, 1396)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones30" type="Sprite2D" parent="GroundDetail" unique_id=1488883289]
+use_parent_material = true
+position = Vector2(3980, 1397)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildSlabA12" type="Sprite2D" parent="GroundDetail" unique_id=1670653676]
+use_parent_material = true
+position = Vector2(4625, 1391)
+texture = ExtResource("6_wlp4n")
+
+[node name="WildNeedlesB20" type="Sprite2D" parent="GroundDetail" unique_id=1880367548]
+use_parent_material = true
+position = Vector2(267, 1421)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones31" type="Sprite2D" parent="GroundDetail" unique_id=205750366]
+use_parent_material = true
+position = Vector2(299, 1431)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesB21" type="Sprite2D" parent="GroundDetail" unique_id=1098093756]
+use_parent_material = true
+position = Vector2(339, 1436)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildTwigs20" type="Sprite2D" parent="GroundDetail" unique_id=921633487]
+use_parent_material = true
+position = Vector2(362, 1419)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB32" type="Sprite2D" parent="GroundDetail" unique_id=1180623528]
+use_parent_material = true
+position = Vector2(1102, 1426)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildTwigs21" type="Sprite2D" parent="GroundDetail" unique_id=1219331141]
+use_parent_material = true
+position = Vector2(1286, 1435)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA21" type="Sprite2D" parent="GroundDetail" unique_id=892503816]
+use_parent_material = true
+position = Vector2(2136, 1424)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones32" type="Sprite2D" parent="GroundDetail" unique_id=189426480]
+use_parent_material = true
+position = Vector2(3979, 1424)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs22" type="Sprite2D" parent="GroundDetail" unique_id=108105727]
+use_parent_material = true
+position = Vector2(1675, 1455)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones33" type="Sprite2D" parent="GroundDetail" unique_id=1913077502]
+use_parent_material = true
+position = Vector2(1745, 1468)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildPebbles24" type="Sprite2D" parent="GroundDetail" unique_id=652360731]
+use_parent_material = true
+position = Vector2(4182, 1466)
+texture = ExtResource("2_niyll")
+
+[node name="WildPebbles25" type="Sprite2D" parent="GroundDetail" unique_id=690883700]
+use_parent_material = true
+position = Vector2(3985, 1495)
+texture = ExtResource("2_niyll")
+
+[node name="WildSlabB33" type="Sprite2D" parent="GroundDetail" unique_id=1528986576]
+use_parent_material = true
+position = Vector2(4497, 1497)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones34" type="Sprite2D" parent="GroundDetail" unique_id=520105699]
+use_parent_material = true
+position = Vector2(4749, 1491)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs23" type="Sprite2D" parent="GroundDetail" unique_id=1375346796]
+use_parent_material = true
+position = Vector2(1872, 1515)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones35" type="Sprite2D" parent="GroundDetail" unique_id=551446171]
+use_parent_material = true
+position = Vector2(2609, 1528)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildPebbles26" type="Sprite2D" parent="GroundDetail" unique_id=2083839814]
+use_parent_material = true
+position = Vector2(4013, 1530)
+texture = ExtResource("2_niyll")
+
+[node name="WildCones36" type="Sprite2D" parent="GroundDetail" unique_id=527287510]
+use_parent_material = true
+position = Vector2(1742, 1557)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs24" type="Sprite2D" parent="GroundDetail" unique_id=311353960]
+use_parent_material = true
+position = Vector2(4041, 1557)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildLichen33" type="Sprite2D" parent="GroundDetail" unique_id=1271185533]
+use_parent_material = true
+position = Vector2(4313, 1553)
+texture = ExtResource("8_uavl0")
+
+[node name="WildNeedlesA22" type="Sprite2D" parent="GroundDetail" unique_id=2042555736]
+use_parent_material = true
+position = Vector2(4712, 1559)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs25" type="Sprite2D" parent="GroundDetail" unique_id=1859780818]
+use_parent_material = true
+position = Vector2(75, 1581)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildTwigs26" type="Sprite2D" parent="GroundDetail" unique_id=1128117187]
+use_parent_material = true
+position = Vector2(2387, 1578)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB34" type="Sprite2D" parent="GroundDetail" unique_id=1038493882]
+use_parent_material = true
+position = Vector2(4152, 1592)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildLichen34" type="Sprite2D" parent="GroundDetail" unique_id=1241085621]
+use_parent_material = true
+position = Vector2(4300, 1588)
+texture = ExtResource("8_uavl0")
+flip_h = true
+
+[node name="WildTwigs27" type="Sprite2D" parent="GroundDetail" unique_id=2143829318]
+use_parent_material = true
+position = Vector2(4711, 1591)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones37" type="Sprite2D" parent="GroundDetail" unique_id=1221583516]
+use_parent_material = true
+position = Vector2(54, 1617)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs28" type="Sprite2D" parent="GroundDetail" unique_id=374254372]
+use_parent_material = true
+position = Vector2(1324, 1619)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA23" type="Sprite2D" parent="GroundDetail" unique_id=887355795]
+use_parent_material = true
+position = Vector2(1676, 1611)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones38" type="Sprite2D" parent="GroundDetail" unique_id=2141349475]
+use_parent_material = true
+position = Vector2(2165, 1627)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA24" type="Sprite2D" parent="GroundDetail" unique_id=601710634]
+use_parent_material = true
+position = Vector2(4279, 1621)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesA25" type="Sprite2D" parent="GroundDetail" unique_id=1611642899]
+use_parent_material = true
+position = Vector2(76, 1642)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildSlabB35" type="Sprite2D" parent="GroundDetail" unique_id=1633150269]
+use_parent_material = true
+position = Vector2(1430, 1650)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildTwigs29" type="Sprite2D" parent="GroundDetail" unique_id=1241446814]
+use_parent_material = true
+position = Vector2(4173, 1660)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesB22" type="Sprite2D" parent="GroundDetail" unique_id=1427711372]
+use_parent_material = true
+position = Vector2(1353, 1686)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones39" type="Sprite2D" parent="GroundDetail" unique_id=1760936315]
+use_parent_material = true
+position = Vector2(1844, 1688)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones40" type="Sprite2D" parent="GroundDetail" unique_id=1185401572]
+use_parent_material = true
+position = Vector2(2415, 1684)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones41" type="Sprite2D" parent="GroundDetail" unique_id=482287134]
+use_parent_material = true
+position = Vector2(1688, 1723)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs30" type="Sprite2D" parent="GroundDetail" unique_id=2097011345]
+use_parent_material = true
+position = Vector2(2087, 1718)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesB23" type="Sprite2D" parent="GroundDetail" unique_id=1721630311]
+use_parent_material = true
+position = Vector2(2126, 1717)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB36" type="Sprite2D" parent="GroundDetail" unique_id=1639299903]
+use_parent_material = true
+position = Vector2(55, 1739)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildCones42" type="Sprite2D" parent="GroundDetail" unique_id=388132184]
+use_parent_material = true
+position = Vector2(171, 1744)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs31" type="Sprite2D" parent="GroundDetail" unique_id=531952985]
+use_parent_material = true
+position = Vector2(1647, 1749)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildSlabB37" type="Sprite2D" parent="GroundDetail" unique_id=558334739]
+use_parent_material = true
+position = Vector2(2901, 1751)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildNeedlesA26" type="Sprite2D" parent="GroundDetail" unique_id=1532118650]
+use_parent_material = true
+position = Vector2(4304, 1749)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildTwigs32" type="Sprite2D" parent="GroundDetail" unique_id=772501291]
+use_parent_material = true
+position = Vector2(2007, 1780)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones43" type="Sprite2D" parent="GroundDetail" unique_id=3645492]
+use_parent_material = true
+position = Vector2(2166, 1786)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesB24" type="Sprite2D" parent="GroundDetail" unique_id=349589580]
+use_parent_material = true
+position = Vector2(3190, 1779)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildTwigs33" type="Sprite2D" parent="GroundDetail" unique_id=1332035460]
+use_parent_material = true
+position = Vector2(2127, 1819)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB38" type="Sprite2D" parent="GroundDetail" unique_id=2103918034]
+use_parent_material = true
+position = Vector2(2545, 1811)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabB39" type="Sprite2D" parent="GroundDetail" unique_id=1681499510]
+use_parent_material = true
+position = Vector2(3224, 1806)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildNeedlesA27" type="Sprite2D" parent="GroundDetail" unique_id=701694184]
+use_parent_material = true
+position = Vector2(153, 1853)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildTwigs34" type="Sprite2D" parent="GroundDetail" unique_id=1678176039]
+use_parent_material = true
+position = Vector2(209, 1839)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA28" type="Sprite2D" parent="GroundDetail" unique_id=1507526025]
+use_parent_material = true
+position = Vector2(2352, 1848)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildTwigs35" type="Sprite2D" parent="GroundDetail" unique_id=478539158]
+use_parent_material = true
+position = Vector2(137, 1874)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB40" type="Sprite2D" parent="GroundDetail" unique_id=1022937667]
+use_parent_material = true
+position = Vector2(1176, 1881)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabB41" type="Sprite2D" parent="GroundDetail" unique_id=1784410984]
+use_parent_material = true
+position = Vector2(1519, 1875)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabB42" type="Sprite2D" parent="GroundDetail" unique_id=1780017643]
+use_parent_material = true
+position = Vector2(2951, 1874)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabB43" type="Sprite2D" parent="GroundDetail" unique_id=1404981160]
+use_parent_material = true
+position = Vector2(3061, 1870)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildCones44" type="Sprite2D" parent="GroundDetail" unique_id=754009774]
+use_parent_material = true
+position = Vector2(3188, 1874)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones45" type="Sprite2D" parent="GroundDetail" unique_id=528568402]
+use_parent_material = true
+position = Vector2(339, 1917)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA29" type="Sprite2D" parent="GroundDetail" unique_id=1743594243]
+use_parent_material = true
+position = Vector2(2504, 1913)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesA30" type="Sprite2D" parent="GroundDetail" unique_id=1917991681]
+use_parent_material = true
+position = Vector2(2616, 1904)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones46" type="Sprite2D" parent="GroundDetail" unique_id=812877663]
+use_parent_material = true
+position = Vector2(3431, 1912)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs36" type="Sprite2D" parent="GroundDetail" unique_id=230268996]
+use_parent_material = true
+position = Vector2(967, 1940)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildTwigs37" type="Sprite2D" parent="GroundDetail" unique_id=2112187672]
+use_parent_material = true
+position = Vector2(2393, 1944)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA31" type="Sprite2D" parent="GroundDetail" unique_id=1674885142]
+use_parent_material = true
+position = Vector2(3019, 1941)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones47" type="Sprite2D" parent="GroundDetail" unique_id=1686978248]
+use_parent_material = true
+position = Vector2(175, 1972)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildSlabB44" type="Sprite2D" parent="GroundDetail" unique_id=1071741322]
+use_parent_material = true
+position = Vector2(338, 1973)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildTwigs38" type="Sprite2D" parent="GroundDetail" unique_id=454285599]
+use_parent_material = true
+position = Vector2(409, 1975)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones48" type="Sprite2D" parent="GroundDetail" unique_id=675646399]
+use_parent_material = true
+position = Vector2(2484, 1962)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA32" type="Sprite2D" parent="GroundDetail" unique_id=1749369612]
+use_parent_material = true
+position = Vector2(2935, 1973)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildNeedlesB25" type="Sprite2D" parent="GroundDetail" unique_id=828187415]
+use_parent_material = true
+position = Vector2(3157, 1963)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildSlabB45" type="Sprite2D" parent="GroundDetail" unique_id=1901794287]
+use_parent_material = true
+position = Vector2(1295, 2007)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildNeedlesA33" type="Sprite2D" parent="GroundDetail" unique_id=143627372]
+use_parent_material = true
+position = Vector2(2503, 2011)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones49" type="Sprite2D" parent="GroundDetail" unique_id=1291956114]
+use_parent_material = true
+position = Vector2(2892, 2007)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA34" type="Sprite2D" parent="GroundDetail" unique_id=390549543]
+use_parent_material = true
+position = Vector2(2958, 1999)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs39" type="Sprite2D" parent="GroundDetail" unique_id=1572357676]
+use_parent_material = true
+position = Vector2(3143, 2012)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesA35" type="Sprite2D" parent="GroundDetail" unique_id=1735934064]
+use_parent_material = true
+position = Vector2(3537, 2006)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones50" type="Sprite2D" parent="GroundDetail" unique_id=1561949217]
+use_parent_material = true
+position = Vector2(328, 2037)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs40" type="Sprite2D" parent="GroundDetail" unique_id=94939866]
+use_parent_material = true
+position = Vector2(1199, 2036)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildCones51" type="Sprite2D" parent="GroundDetail" unique_id=17265796]
+use_parent_material = true
+position = Vector2(2577, 2026)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB26" type="Sprite2D" parent="GroundDetail" unique_id=168302648]
+use_parent_material = true
+position = Vector2(3085, 2036)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildTwigs41" type="Sprite2D" parent="GroundDetail" unique_id=1297414195]
+use_parent_material = true
+position = Vector2(723, 2066)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesB27" type="Sprite2D" parent="GroundDetail" unique_id=1002398629]
+use_parent_material = true
+position = Vector2(2580, 2062)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones52" type="Sprite2D" parent="GroundDetail" unique_id=129880604]
+use_parent_material = true
+position = Vector2(111, 2097)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones53" type="Sprite2D" parent="GroundDetail" unique_id=2060392088]
+use_parent_material = true
+position = Vector2(790, 2090)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesA36" type="Sprite2D" parent="GroundDetail" unique_id=884068983]
+use_parent_material = true
+position = Vector2(1294, 2092)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildSlabB46" type="Sprite2D" parent="GroundDetail" unique_id=346627895]
+use_parent_material = true
+position = Vector2(2903, 2094)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesB28" type="Sprite2D" parent="GroundDetail" unique_id=2021824727]
+use_parent_material = true
+position = Vector2(3180, 2103)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildNeedlesB29" type="Sprite2D" parent="GroundDetail" unique_id=435562876]
+use_parent_material = true
+position = Vector2(3321, 2090)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesB30" type="Sprite2D" parent="GroundDetail" unique_id=2024834997]
+use_parent_material = true
+position = Vector2(3411, 2093)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildTwigs42" type="Sprite2D" parent="GroundDetail" unique_id=679644537]
+use_parent_material = true
+position = Vector2(3639, 2090)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildCones54" type="Sprite2D" parent="GroundDetail" unique_id=876816237]
+use_parent_material = true
+position = Vector2(2600, 2132)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildSlabB47" type="Sprite2D" parent="GroundDetail" unique_id=2034259082]
+use_parent_material = true
+position = Vector2(3016, 2131)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildTwigs43" type="Sprite2D" parent="GroundDetail" unique_id=544049155]
+use_parent_material = true
+position = Vector2(1272, 2159)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildTwigs44" type="Sprite2D" parent="GroundDetail" unique_id=116183829]
+use_parent_material = true
+position = Vector2(3733, 2160)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones55" type="Sprite2D" parent="GroundDetail" unique_id=719947056]
+use_parent_material = true
+position = Vector2(756, 2192)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones56" type="Sprite2D" parent="GroundDetail" unique_id=225286477]
+use_parent_material = true
+position = Vector2(1367, 2191)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones57" type="Sprite2D" parent="GroundDetail" unique_id=843691752]
+use_parent_material = true
+position = Vector2(2765, 2186)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesB31" type="Sprite2D" parent="GroundDetail" unique_id=90515442]
+use_parent_material = true
+position = Vector2(3157, 2203)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesA37" type="Sprite2D" parent="GroundDetail" unique_id=95058366]
+use_parent_material = true
+position = Vector2(3495, 2191)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesA38" type="Sprite2D" parent="GroundDetail" unique_id=420962113]
+use_parent_material = true
+position = Vector2(1177, 2222)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildTwigs45" type="Sprite2D" parent="GroundDetail" unique_id=231434848]
+use_parent_material = true
+position = Vector2(2765, 2232)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA39" type="Sprite2D" parent="GroundDetail" unique_id=1556845588]
+use_parent_material = true
+position = Vector2(3308, 2229)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesA40" type="Sprite2D" parent="GroundDetail" unique_id=540242312]
+use_parent_material = true
+position = Vector2(1039, 2253)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones58" type="Sprite2D" parent="GroundDetail" unique_id=1692000904]
+use_parent_material = true
+position = Vector2(1142, 2254)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA41" type="Sprite2D" parent="GroundDetail" unique_id=607796990]
+use_parent_material = true
+position = Vector2(2471, 2257)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildTwigs46" type="Sprite2D" parent="GroundDetail" unique_id=179845960]
+use_parent_material = true
+position = Vector2(2841, 2260)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB48" type="Sprite2D" parent="GroundDetail" unique_id=1317234101]
+use_parent_material = true
+position = Vector2(591, 2295)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildCones59" type="Sprite2D" parent="GroundDetail" unique_id=156975318]
+use_parent_material = true
+position = Vector2(889, 2298)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesB32" type="Sprite2D" parent="GroundDetail" unique_id=1794471975]
+use_parent_material = true
+position = Vector2(2483, 2292)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones60" type="Sprite2D" parent="GroundDetail" unique_id=506273560]
+use_parent_material = true
+position = Vector2(3537, 2283)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildSlabB49" type="Sprite2D" parent="GroundDetail" unique_id=1367608029]
+use_parent_material = true
+position = Vector2(3633, 2283)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildSlabB50" type="Sprite2D" parent="GroundDetail" unique_id=1881247891]
+use_parent_material = true
+position = Vector2(754, 2321)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones61" type="Sprite2D" parent="GroundDetail" unique_id=1071738995]
+use_parent_material = true
+position = Vector2(2381, 2332)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildSlabB51" type="Sprite2D" parent="GroundDetail" unique_id=560544908]
+use_parent_material = true
+position = Vector2(3599, 2323)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildTwigs47" type="Sprite2D" parent="GroundDetail" unique_id=1596846650]
+use_parent_material = true
+position = Vector2(1074, 2351)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA42" type="Sprite2D" parent="GroundDetail" unique_id=1069670340]
+use_parent_material = true
+position = Vector2(2568, 2348)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildNeedlesB33" type="Sprite2D" parent="GroundDetail" unique_id=897557135]
+use_parent_material = true
+position = Vector2(2763, 2353)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones62" type="Sprite2D" parent="GroundDetail" unique_id=1720379522]
+use_parent_material = true
+position = Vector2(3665, 2355)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB34" type="Sprite2D" parent="GroundDetail" unique_id=1815670540]
+use_parent_material = true
+position = Vector2(4374, 2364)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB52" type="Sprite2D" parent="GroundDetail" unique_id=1054371496]
+use_parent_material = true
+position = Vector2(1511, 2396)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesB35" type="Sprite2D" parent="GroundDetail" unique_id=113212767]
+use_parent_material = true
+position = Vector2(1575, 2392)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildNeedlesB36" type="Sprite2D" parent="GroundDetail" unique_id=1336686889]
+use_parent_material = true
+position = Vector2(2348, 2396)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildTwigs48" type="Sprite2D" parent="GroundDetail" unique_id=698443692]
+use_parent_material = true
+position = Vector2(2602, 2395)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildTwigs49" type="Sprite2D" parent="GroundDetail" unique_id=1212632343]
+use_parent_material = true
+position = Vector2(3638, 2391)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB53" type="Sprite2D" parent="GroundDetail" unique_id=55319368]
+use_parent_material = true
+position = Vector2(4361, 2387)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesA43" type="Sprite2D" parent="GroundDetail" unique_id=443436872]
+use_parent_material = true
+position = Vector2(46, 2413)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildTwigs50" type="Sprite2D" parent="GroundDetail" unique_id=1117811538]
+use_parent_material = true
+position = Vector2(2314, 2414)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones63" type="Sprite2D" parent="GroundDetail" unique_id=1603548826]
+use_parent_material = true
+position = Vector2(2518, 2415)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB37" type="Sprite2D" parent="GroundDetail" unique_id=263530169]
+use_parent_material = true
+position = Vector2(3924, 2414)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildPebbles27" type="Sprite2D" parent="GroundDetail" unique_id=1612590905]
+use_parent_material = true
+position = Vector2(4729, 2423)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesA44" type="Sprite2D" parent="GroundDetail" unique_id=7989901]
+use_parent_material = true
+position = Vector2(2677, 2451)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs51" type="Sprite2D" parent="GroundDetail" unique_id=1408632519]
+use_parent_material = true
+position = Vector2(3722, 2444)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA45" type="Sprite2D" parent="GroundDetail" unique_id=72327435]
+use_parent_material = true
+position = Vector2(4496, 2457)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs52" type="Sprite2D" parent="GroundDetail" unique_id=1123194564]
+use_parent_material = true
+position = Vector2(4757, 2455)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildSlabB54" type="Sprite2D" parent="GroundDetail" unique_id=570504329]
+use_parent_material = true
+position = Vector2(1299, 2486)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildCones64" type="Sprite2D" parent="GroundDetail" unique_id=336877504]
+use_parent_material = true
+position = Vector2(1642, 2474)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA46" type="Sprite2D" parent="GroundDetail" unique_id=1846379489]
+use_parent_material = true
+position = Vector2(1712, 2474)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildSlabB55" type="Sprite2D" parent="GroundDetail" unique_id=1394731091]
+use_parent_material = true
+position = Vector2(2187, 2479)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildTwigs53" type="Sprite2D" parent="GroundDetail" unique_id=1889406527]
+use_parent_material = true
+position = Vector2(2420, 2489)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones65" type="Sprite2D" parent="GroundDetail" unique_id=1263123740]
+use_parent_material = true
+position = Vector2(2646, 2489)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA47" type="Sprite2D" parent="GroundDetail" unique_id=1504085098]
+use_parent_material = true
+position = Vector2(4748, 2482)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildNeedlesA48" type="Sprite2D" parent="GroundDetail" unique_id=1044801781]
+use_parent_material = true
+position = Vector2(1709, 2524)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones66" type="Sprite2D" parent="GroundDetail" unique_id=229115602]
+use_parent_material = true
+position = Vector2(4025, 2517)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA49" type="Sprite2D" parent="GroundDetail" unique_id=1244432197]
+use_parent_material = true
+position = Vector2(4207, 2518)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones67" type="Sprite2D" parent="GroundDetail" unique_id=418915184]
+use_parent_material = true
+position = Vector2(948, 2539)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones68" type="Sprite2D" parent="GroundDetail" unique_id=1507755400]
+use_parent_material = true
+position = Vector2(1332, 2539)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesA50" type="Sprite2D" parent="GroundDetail" unique_id=1788841652]
+use_parent_material = true
+position = Vector2(1813, 2553)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildNeedlesB38" type="Sprite2D" parent="GroundDetail" unique_id=1480382177]
+use_parent_material = true
+position = Vector2(4279, 2544)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones69" type="Sprite2D" parent="GroundDetail" unique_id=875567833]
+use_parent_material = true
+position = Vector2(4664, 2556)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs54" type="Sprite2D" parent="GroundDetail" unique_id=84740321]
+use_parent_material = true
+position = Vector2(4756, 2540)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildCones70" type="Sprite2D" parent="GroundDetail" unique_id=2080124228]
+use_parent_material = true
+position = Vector2(83, 2575)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones71" type="Sprite2D" parent="GroundDetail" unique_id=666108318]
+use_parent_material = true
+position = Vector2(857, 2576)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones72" type="Sprite2D" parent="GroundDetail" unique_id=2019765322]
+use_parent_material = true
+position = Vector2(1041, 2586)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs55" type="Sprite2D" parent="GroundDetail" unique_id=739886656]
+use_parent_material = true
+position = Vector2(2407, 2586)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesB39" type="Sprite2D" parent="GroundDetail" unique_id=2033757580]
+use_parent_material = true
+position = Vector2(2508, 2581)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildNeedlesB40" type="Sprite2D" parent="GroundDetail" unique_id=992444602]
+use_parent_material = true
+position = Vector2(2739, 2579)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildPebbles28" type="Sprite2D" parent="GroundDetail" unique_id=1601408744]
+use_parent_material = true
+position = Vector2(4376, 2580)
+texture = ExtResource("2_niyll")
+flip_h = true
+
+[node name="WildNeedlesA51" type="Sprite2D" parent="GroundDetail" unique_id=1628408932]
+use_parent_material = true
+position = Vector2(939, 2614)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesA52" type="Sprite2D" parent="GroundDetail" unique_id=823238141]
+use_parent_material = true
+position = Vector2(1079, 2604)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs56" type="Sprite2D" parent="GroundDetail" unique_id=392888229]
+use_parent_material = true
+position = Vector2(1160, 2615)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesA53" type="Sprite2D" parent="GroundDetail" unique_id=328092394]
+use_parent_material = true
+position = Vector2(1522, 2614)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildSlabB56" type="Sprite2D" parent="GroundDetail" unique_id=354863095]
+use_parent_material = true
+position = Vector2(1709, 2603)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildNeedlesB41" type="Sprite2D" parent="GroundDetail" unique_id=1783625077]
+use_parent_material = true
+position = Vector2(2226, 2619)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildCones73" type="Sprite2D" parent="GroundDetail" unique_id=1557950087]
+use_parent_material = true
+position = Vector2(2265, 2620)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones74" type="Sprite2D" parent="GroundDetail" unique_id=95147434]
+use_parent_material = true
+position = Vector2(982, 2648)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB42" type="Sprite2D" parent="GroundDetail" unique_id=1925322418]
+use_parent_material = true
+position = Vector2(1706, 2652)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildTwigs57" type="Sprite2D" parent="GroundDetail" unique_id=583448901]
+use_parent_material = true
+position = Vector2(1961, 2635)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildCones75" type="Sprite2D" parent="GroundDetail" unique_id=1036230761]
+use_parent_material = true
+position = Vector2(2518, 2640)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones76" type="Sprite2D" parent="GroundDetail" unique_id=138094993]
+use_parent_material = true
+position = Vector2(2841, 2646)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildPebbles29" type="Sprite2D" parent="GroundDetail" unique_id=1309877234]
+use_parent_material = true
+position = Vector2(4215, 2637)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesA54" type="Sprite2D" parent="GroundDetail" unique_id=1488094024]
+use_parent_material = true
+position = Vector2(4623, 2653)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones77" type="Sprite2D" parent="GroundDetail" unique_id=22760579]
+use_parent_material = true
+position = Vector2(755, 2681)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA55" type="Sprite2D" parent="GroundDetail" unique_id=803003233]
+use_parent_material = true
+position = Vector2(1076, 2668)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs58" type="Sprite2D" parent="GroundDetail" unique_id=1077510649]
+use_parent_material = true
+position = Vector2(1623, 2676)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildCones78" type="Sprite2D" parent="GroundDetail" unique_id=2018815835]
+use_parent_material = true
+position = Vector2(1784, 2679)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesA56" type="Sprite2D" parent="GroundDetail" unique_id=947212740]
+use_parent_material = true
+position = Vector2(2387, 2666)
+texture = ExtResource("4_gweux")
+
+[node name="WildNeedlesB43" type="Sprite2D" parent="GroundDetail" unique_id=1939622544]
+use_parent_material = true
+position = Vector2(2644, 2667)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildCones79" type="Sprite2D" parent="GroundDetail" unique_id=1760997666]
+use_parent_material = true
+position = Vector2(1040, 2704)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildTwigs59" type="Sprite2D" parent="GroundDetail" unique_id=631691982]
+use_parent_material = true
+position = Vector2(1457, 2703)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesA57" type="Sprite2D" parent="GroundDetail" unique_id=1109961439]
+use_parent_material = true
+position = Vector2(1778, 2704)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildNeedlesA58" type="Sprite2D" parent="GroundDetail" unique_id=1592977066]
+use_parent_material = true
+position = Vector2(4020, 2698)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildPebbles30" type="Sprite2D" parent="GroundDetail" unique_id=1119573719]
+use_parent_material = true
+position = Vector2(4712, 2701)
+texture = ExtResource("2_niyll")
+
+[node name="WildNeedlesA59" type="Sprite2D" parent="GroundDetail" unique_id=971901060]
+use_parent_material = true
+position = Vector2(4761, 2699)
+texture = ExtResource("4_gweux")
+
+[node name="WildSlabB57" type="Sprite2D" parent="GroundDetail" unique_id=684428216]
+use_parent_material = true
+position = Vector2(279, 2730)
+texture = ExtResource("5_0r3pf")
+flip_h = true
+
+[node name="WildSlabB58" type="Sprite2D" parent="GroundDetail" unique_id=1421152420]
+use_parent_material = true
+position = Vector2(723, 2736)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones80" type="Sprite2D" parent="GroundDetail" unique_id=320004145]
+use_parent_material = true
+position = Vector2(905, 2737)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesA60" type="Sprite2D" parent="GroundDetail" unique_id=827120318]
+use_parent_material = true
+position = Vector2(1735, 2730)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones81" type="Sprite2D" parent="GroundDetail" unique_id=2065101888]
+use_parent_material = true
+position = Vector2(2993, 2743)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones82" type="Sprite2D" parent="GroundDetail" unique_id=335394984]
+use_parent_material = true
+position = Vector2(3346, 2748)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesA61" type="Sprite2D" parent="GroundDetail" unique_id=341930893]
+use_parent_material = true
+position = Vector2(4519, 2746)
+texture = ExtResource("4_gweux")
+
+[node name="WildCones83" type="Sprite2D" parent="GroundDetail" unique_id=1214499743]
+use_parent_material = true
+position = Vector2(55, 2767)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildCones84" type="Sprite2D" parent="GroundDetail" unique_id=2041616798]
+use_parent_material = true
+position = Vector2(560, 2763)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones85" type="Sprite2D" parent="GroundDetail" unique_id=1443304795]
+use_parent_material = true
+position = Vector2(598, 2763)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildCones86" type="Sprite2D" parent="GroundDetail" unique_id=405746434]
+use_parent_material = true
+position = Vector2(977, 2779)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildTwigs60" type="Sprite2D" parent="GroundDetail" unique_id=1064987166]
+use_parent_material = true
+position = Vector2(1464, 2762)
+texture = ExtResource("3_pgpyv")
+
+[node name="WildNeedlesA62" type="Sprite2D" parent="GroundDetail" unique_id=615888209]
+use_parent_material = true
+position = Vector2(2295, 2770)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildSlabB59" type="Sprite2D" parent="GroundDetail" unique_id=53137214]
+use_parent_material = true
+position = Vector2(3255, 2776)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildCones87" type="Sprite2D" parent="GroundDetail" unique_id=1086981392]
+use_parent_material = true
+position = Vector2(4534, 2777)
+texture = ExtResource("7_ctgn8")
+flip_h = true
+
+[node name="WildNeedlesB44" type="Sprite2D" parent="GroundDetail" unique_id=222759016]
+use_parent_material = true
+position = Vector2(271, 2808)
+texture = ExtResource("1_rvu4p")
+
+[node name="WildSlabB60" type="Sprite2D" parent="GroundDetail" unique_id=574421029]
+use_parent_material = true
+position = Vector2(967, 2808)
+texture = ExtResource("5_0r3pf")
+
+[node name="WildNeedlesA63" type="Sprite2D" parent="GroundDetail" unique_id=544294179]
+use_parent_material = true
+position = Vector2(1269, 2802)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones88" type="Sprite2D" parent="GroundDetail" unique_id=143277821]
+use_parent_material = true
+position = Vector2(2581, 2804)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesA64" type="Sprite2D" parent="GroundDetail" unique_id=1917284015]
+use_parent_material = true
+position = Vector2(2992, 2809)
+texture = ExtResource("4_gweux")
+
+[node name="WildTwigs61" type="Sprite2D" parent="GroundDetail" unique_id=1696077055]
+use_parent_material = true
+position = Vector2(3783, 2811)
+texture = ExtResource("3_pgpyv")
+flip_h = true
+
+[node name="WildNeedlesB45" type="Sprite2D" parent="GroundDetail" unique_id=1926578123]
+use_parent_material = true
+position = Vector2(3852, 2796)
+texture = ExtResource("1_rvu4p")
+flip_h = true
+
+[node name="WildNeedlesA65" type="Sprite2D" parent="GroundDetail" unique_id=694670423]
+use_parent_material = true
+position = Vector2(2983, 2833)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones89" type="Sprite2D" parent="GroundDetail" unique_id=1466951436]
+use_parent_material = true
+position = Vector2(3505, 2835)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildNeedlesA66" type="Sprite2D" parent="GroundDetail" unique_id=989594589]
+use_parent_material = true
+position = Vector2(3720, 2844)
+texture = ExtResource("4_gweux")
+flip_h = true
+
+[node name="WildCones90" type="Sprite2D" parent="GroundDetail" unique_id=1125499409]
+use_parent_material = true
+position = Vector2(3800, 2844)
+texture = ExtResource("7_ctgn8")
+
+[node name="WildSeedling1" type="Sprite2D" parent="." unique_id=2077343892]
+position = Vector2(4399, 266)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="LogStump1" type="StaticBody2D" parent="." unique_id=1486234780]
+position = Vector2(3177, 302)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogStump1" unique_id=1937464900]
+texture = ExtResource("10_ivl4f")
+offset = Vector2(0, -20)
+flip_h = true
+
+[node name="Collision" type="CollisionShape2D" parent="LogStump1" unique_id=235001174]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_rvu4p")
+
+[node name="WildSedge1" type="Sprite2D" parent="." unique_id=271267489]
+position = Vector2(3949, 342)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="RockGraniteA1" type="StaticBody2D" parent="." unique_id=2133965823]
+position = Vector2(523, 435)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockGraniteA1" unique_id=513294117]
+texture = ExtResource("12_0nxt2")
+offset = Vector2(0, -38)
+
+[node name="Collision" type="CollisionShape2D" parent="RockGraniteA1" unique_id=886952173]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_niyll")
+
+[node name="WildSedge2" type="Sprite2D" parent="." unique_id=1119703386]
+position = Vector2(148, 475)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="WildSedge3" type="Sprite2D" parent="." unique_id=946220904]
+position = Vector2(4629, 475)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="RockGraniteB1" type="StaticBody2D" parent="." unique_id=2107389643]
+position = Vector2(4208, 522)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockGraniteB1" unique_id=1027821263]
+texture = ExtResource("13_moxko")
+offset = Vector2(0, -30)
+
+[node name="Collision" type="CollisionShape2D" parent="RockGraniteB1" unique_id=1086526252]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_pgpyv")
+
+[node name="WildSeedling2" type="Sprite2D" parent="." unique_id=1571922098]
+position = Vector2(4631, 623)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling3" type="Sprite2D" parent="." unique_id=267381114]
+position = Vector2(558, 694)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="LogFallenB1" type="StaticBody2D" parent="." unique_id=177276977]
+position = Vector2(3272, 819)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenB1" unique_id=194367222]
+texture = ExtResource("14_xgypp")
+offset = Vector2(0, -16)
+flip_h = true
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenB1" unique_id=1566407484]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_gweux")
+
+[node name="WildSeedling4" type="Sprite2D" parent="." unique_id=704318587]
+position = Vector2(2993, 908)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSedge4" type="Sprite2D" parent="." unique_id=15494697]
+position = Vector2(3220, 953)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSedge5" type="Sprite2D" parent="." unique_id=1460011489]
+position = Vector2(4758, 955)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSedge6" type="Sprite2D" parent="." unique_id=1062599169]
+position = Vector2(3442, 1013)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="WildSedge7" type="Sprite2D" parent="." unique_id=1479555209]
+position = Vector2(750, 1037)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling5" type="Sprite2D" parent="." unique_id=1069546570]
+position = Vector2(2860, 1067)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSeedling6" type="Sprite2D" parent="." unique_id=357401710]
+position = Vector2(3719, 1098)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling7" type="Sprite2D" parent="." unique_id=493157448]
+position = Vector2(940, 1144)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling8" type="Sprite2D" parent="." unique_id=753377992]
+position = Vector2(4105, 1176)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling9" type="Sprite2D" parent="." unique_id=270942163]
+position = Vector2(1574, 1204)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSeedling10" type="Sprite2D" parent="." unique_id=295884748]
+position = Vector2(246, 1268)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSedge8" type="Sprite2D" parent="." unique_id=11896807]
+position = Vector2(3978, 1265)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="WildSedge9" type="Sprite2D" parent="." unique_id=1127678288]
+position = Vector2(821, 1293)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling11" type="Sprite2D" parent="." unique_id=355946333]
+position = Vector2(3627, 1355)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling12" type="Sprite2D" parent="." unique_id=857559104]
+position = Vector2(1588, 1423)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSeedling13" type="Sprite2D" parent="." unique_id=1056611043]
+position = Vector2(331, 1717)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSedge10" type="Sprite2D" parent="." unique_id=124242894]
+position = Vector2(1613, 1808)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="PlantWildflowersA1" type="Sprite2D" parent="." unique_id=1196335902]
+position = Vector2(4408, 1845)
+texture = ExtResource("15_lpglv")
+offset = Vector2(0, -16)
+
+[node name="PlantWildflowersC1" type="Sprite2D" parent="." unique_id=960593536]
+position = Vector2(4660, 1872)
+texture = ExtResource("16_bkm8e")
+offset = Vector2(0, -16)
+flip_h = true
+
+[node name="WildSeedling14" type="Sprite2D" parent="." unique_id=1846118003]
+position = Vector2(2568, 1931)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSedge11" type="Sprite2D" parent="." unique_id=1784416253]
+position = Vector2(3088, 1966)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSedge12" type="Sprite2D" parent="." unique_id=1455224443]
+position = Vector2(1005, 2095)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSedge13" type="Sprite2D" parent="." unique_id=1621216874]
+position = Vector2(2680, 2133)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling15" type="Sprite2D" parent="." unique_id=729816341]
+position = Vector2(3210, 2135)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling16" type="Sprite2D" parent="." unique_id=1920436385]
+position = Vector2(3049, 2199)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSedge14" type="Sprite2D" parent="." unique_id=194965051]
+position = Vector2(4467, 2189)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="WildSedge15" type="Sprite2D" parent="." unique_id=531534140]
+position = Vector2(2675, 2233)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling17" type="Sprite2D" parent="." unique_id=152640408]
+position = Vector2(3628, 2232)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="LogStump2" type="StaticBody2D" parent="." unique_id=803039396]
+position = Vector2(2952, 2264)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogStump2" unique_id=1688048860]
+texture = ExtResource("10_ivl4f")
+offset = Vector2(0, -20)
+flip_h = true
+
+[node name="Collision" type="CollisionShape2D" parent="LogStump2" unique_id=336062780]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_0r3pf")
+
+[node name="WildSeedling18" type="Sprite2D" parent="." unique_id=844531751]
+position = Vector2(4587, 2364)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSeedling19" type="Sprite2D" parent="." unique_id=539272143]
+position = Vector2(4657, 2359)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSedge16" type="Sprite2D" parent="." unique_id=628882137]
+position = Vector2(4408, 2419)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="WildSeedling20" type="Sprite2D" parent="." unique_id=911131666]
+position = Vector2(748, 2525)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSeedling21" type="Sprite2D" parent="." unique_id=1966964585]
+position = Vector2(3988, 2547)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling22" type="Sprite2D" parent="." unique_id=1366588871]
+position = Vector2(4238, 2609)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSedge17" type="Sprite2D" parent="." unique_id=275013730]
+position = Vector2(3991, 2642)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling23" type="Sprite2D" parent="." unique_id=1625902296]
+position = Vector2(4693, 2682)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling24" type="Sprite2D" parent="." unique_id=475838455]
+position = Vector2(2963, 2712)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSeedling25" type="Sprite2D" parent="." unique_id=1425728958]
+position = Vector2(1615, 2732)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling26" type="Sprite2D" parent="." unique_id=1353804478]
+position = Vector2(3304, 2740)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling27" type="Sprite2D" parent="." unique_id=657898163]
+position = Vector2(3832, 2733)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSedge18" type="Sprite2D" parent="." unique_id=1501491986]
+position = Vector2(2215, 2778)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+flip_h = true
+
+[node name="WildSedge19" type="Sprite2D" parent="." unique_id=586949572]
+position = Vector2(2638, 2768)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling28" type="Sprite2D" parent="." unique_id=1750231217]
+position = Vector2(3189, 2778)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+
+[node name="WildSeedling29" type="Sprite2D" parent="." unique_id=615570415]
+position = Vector2(1141, 2797)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
+flip_h = true
+
+[node name="WildSedge20" type="Sprite2D" parent="." unique_id=2141183749]
+position = Vector2(779, 2832)
+texture = ExtResource("11_433ph")
+offset = Vector2(0, -7)
+
+[node name="WildSeedling30" type="Sprite2D" parent="." unique_id=842531103]
+position = Vector2(4270, 2826)
+texture = ExtResource("9_q8n5x")
+offset = Vector2(0, -11)
