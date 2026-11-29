@@ -691,6 +691,28 @@
 		},
 		{
 			"exit_points": {
+				"yosemite_point": {
+					"at": [
+						3824,
+						528
+					],
+					"label": "Eagle Peak Trail, east to the top of Yosemite Falls"
+				}
+			},
+			"exits": [
+				"yosemite_point"
+			],
+			"hub": "yosemite_valley",
+			"id": "eagle_peak",
+			"indoors": false,
+			"lonlat": [
+				-119.6211,
+				37.7517
+			],
+			"name": "Eagle Peak"
+		},
+		{
+			"exit_points": {
 				"big_oak_flat_junction": {
 					"at": [
 						0,
@@ -1524,6 +1546,28 @@
 				37.746
 			],
 			"name": "Mirror Lake"
+		},
+		{
+			"exit_points": {
+				"yosemite_point": {
+					"at": [
+						16,
+						976
+					],
+					"label": "North Dome Trail, west to Yosemite Point and the top of the falls"
+				}
+			},
+			"exits": [
+				"yosemite_point"
+			],
+			"hub": "yosemite_valley",
+			"id": "north_dome",
+			"indoors": false,
+			"lonlat": [
+				-119.5493,
+				37.7627
+			],
+			"name": "North Dome"
 		},
 		{
 			"exit_points": {
@@ -2401,6 +2445,36 @@
 		},
 		{
 			"exit_points": {
+				"yosemite_point": {
+					"at": [
+						656,
+						16
+					],
+					"label": "The rim, at the top of the falls"
+				},
+				"yosemite_village": {
+					"at": [
+						784,
+						2976
+					],
+					"label": "Down to Camp 4"
+				}
+			},
+			"exits": [
+				"yosemite_point",
+				"yosemite_village"
+			],
+			"hub": "yosemite_valley",
+			"id": "yosemite_falls_trail",
+			"indoors": false,
+			"lonlat": [
+				-119.6,
+				37.747
+			],
+			"name": "Yosemite Falls Trail"
+		},
+		{
+			"exit_points": {
 				"yosemite_village": {
 					"at": [
 						480,
@@ -2420,6 +2494,44 @@
 				37.7475
 			],
 			"name": "Yosemite Museum"
+		},
+		{
+			"exit_points": {
+				"eagle_peak": {
+					"at": [
+						16,
+						528
+					],
+					"label": "Eagle Peak Trail, west to Eagle Peak and El Capitan"
+				},
+				"north_dome": {
+					"at": [
+						3504,
+						976
+					],
+					"label": "North Dome Trail, east to North Dome"
+				},
+				"yosemite_falls_trail": {
+					"at": [
+						1104,
+						1776
+					],
+					"label": "Yosemite Falls Trail, down the switchbacks to Camp 4"
+				}
+			},
+			"exits": [
+				"eagle_peak",
+				"north_dome",
+				"yosemite_falls_trail"
+			],
+			"hub": "yosemite_valley",
+			"id": "yosemite_point",
+			"indoors": false,
+			"lonlat": [
+				-119.596,
+				37.7565
+			],
+			"name": "Top of Yosemite Falls"
 		},
 		{
 			"exit_points": {
@@ -2529,6 +2641,13 @@
 					],
 					"label": "Yosemite Chapel"
 				},
+				"yosemite_falls_trail": {
+					"at": [
+						720,
+						288
+					],
+					"label": "Yosemite Falls Trail, up the switchbacks to Columbia Rock and the top of the falls"
+				},
 				"yosemite_museum": {
 					"at": [
 						2064,
@@ -2550,6 +2669,7 @@
 				"welcome_center",
 				"wilderness_center",
 				"yosemite_chapel",
+				"yosemite_falls_trail",
 				"yosemite_museum"
 			],
 			"hub": "yosemite_valley",

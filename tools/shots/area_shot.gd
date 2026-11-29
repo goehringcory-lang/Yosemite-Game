@@ -5,11 +5,14 @@ extends Node
 ##   SHOT_REGION  region id
 ##   SHOT_RECTS   "name:x,y,w,h;..." in world pixels
 ##   SHOT_DIR     folder for the PNGs (default user://)
+##   SHOT_SEASON  0 spring, 1 summer, 2 fall, 3 winter (default: the clock's)
 ## Run: SHOT_REGION=yosemite_valley SHOT_RECTS="village:4500,800,1600,1100" godot --path . res://tools/shots/area_shot.tscn
 
 
 func _ready() -> void:
 	var dir := OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
+	if OS.get_environment("SHOT_SEASON") != "":
+		GameClock.season = int(OS.get_environment("SHOT_SEASON"))
 	var region: Region = load("res://scenes/regions/%s.tscn" % OS.get_environment("SHOT_REGION")).instantiate()
 	var viewport := SubViewport.new()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS

@@ -50,6 +50,12 @@ const SEAMS := {
 	"taft_point": ["PohonoTrailEast"],
 	"illilouette": ["PanoramaNorth"],
 	"bridalveil_creek": ["GlacierPointRoadNorth"],
+	# The north rim: the Yosemite Falls Trail tops out into the top of the
+	# falls, which walks on west to Eagle Peak and east to North Dome.
+	"yosemite_falls_trail": ["ToYosemitePoint"],
+	"yosemite_point": ["ToFallsTrail", "ToEaglePeak", "ToNorthDome"],
+	"eagle_peak": ["ToYosemitePoint"],
+	"north_dome": ["ToYosemitePoint"],
 }
 
 var failures := 0
@@ -125,6 +131,14 @@ func _ready() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	await _walk_across(world, "move_down", "may_lake")
+	# The north rim: up out of the falls gully onto the rim, and along it
+	# west toward Eagle Peak and east toward North Dome.
+	for walk: Array in [["yosemite_falls_trail", "north", "move_up", "yosemite_point"],
+			["yosemite_point", "west", "move_left", "eagle_peak"], ["yosemite_point", "east", "move_right", "north_dome"]]:
+		await world.go_to_region(walk[0], walk[1])
+		for i in 30:
+			await get_tree().process_frame
+		await _walk_across(world, walk[2], walk[3])
 	# A north-south seam: from the hotel down the trail by Stoneman Bridge.
 	await world.go_to_region("the_ahwahnee", "south_entry")
 	# stepping in through a gate there's no fade to settle behind

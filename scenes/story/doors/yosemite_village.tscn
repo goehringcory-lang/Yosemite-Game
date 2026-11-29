@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/objects/building_door.gd" id="1_rux3f"]
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="2_fallsdoor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0epv0"]
 size = Vector2(56, 44)
@@ -235,3 +236,12 @@ shape = SubResource("RectangleShape2D_18scq")
 
 [node name="yosemite_chapel_door" type="Marker2D" parent="." unique_id=2109706415]
 position = Vector2(2448, 1928)
+
+[node name="YosemiteFallsTrail" parent="." instance=ExtResource("2_fallsdoor")]
+position = Vector2(720, 288)
+label = "Yosemite Falls Trail, up the switchbacks to Columbia Rock and the top of the falls"
+target_region = "yosemite_falls_trail"
+target_spawn = "trailhead"
+
+[node name="falls_trailhead" type="Marker2D" parent="."]
+position = Vector2(720, 336)
