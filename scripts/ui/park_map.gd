@@ -1209,7 +1209,8 @@ func _build() -> void:
 	box.add_child(spacer)
 	_route_label = _label(box)
 	_hint_label = _label(box, true)
-	_hint_label.modulate = DIM
+	# dim words, but keycaps at full strength, like the menus' footers
+	_hint_label.add_theme_color_override("font_color", DIM)
 	_hint_label.add_theme_font_size_override("font_size", 8)
 
 	_area_view = Control.new()
@@ -1240,7 +1241,7 @@ func _build() -> void:
 	_area_hint.size = Vector2(184, 12)
 	_area_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_area_hint.add_theme_font_size_override("font_size", 8)
-	_area_hint.modulate = DIM
+	_area_hint.add_theme_color_override("font_color", DIM)
 	_area_hint.visible = true
 
 

@@ -48,6 +48,8 @@ const INSET := Rect2(Vector2(8, 8), UiScale.SCREEN - Vector2(16, 16))
 const REFRESH := 0.1
 
 const CARD := Color(0.165, 0.106, 0.078, 0.72)
+## HUD cards in this group keep the signs off them.
+const KEEP_CLEAR := "hud_keep_clear"
 const EDGE := Color(0.573, 0.412, 0.239, 0.9)
 const INK := Color(0.96, 0.91, 0.8)
 const UNKNOWN_INK := Color(1.0, 0.86, 0.47)
@@ -324,9 +326,12 @@ func _keep_clear() -> Array[Rect2]:
 	var hud := _hud if is_instance_valid(_hud) else get_tree().get_first_node_in_group("hud")
 	if hud == null:
 		return clear
-	for panel: Control in [hud.clock_panel, hud.status_bar]:
-		if panel and panel.is_visible_in_tree() and panel.modulate.a > 0.05:
-			clear.append(panel.get_global_rect().grow(2.0))
+	var panels: Array = [hud.clock_panel, hud.status_bar]
+	# and the cards the HUD shows under the clock (the first day's lesson)
+	panels.append_array(get_tree().get_nodes_in_group(KEEP_CLEAR))
+	for panel in panels:
+		if panel is Control and panel.is_visible_in_tree() and panel.modulate.a > 0.05:
+			clear.append((panel as Control).get_global_rect().grow(2.0))
 	return clear
 
 

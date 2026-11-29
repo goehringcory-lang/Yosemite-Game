@@ -1212,7 +1212,7 @@ static func _thousands(n: int) -> String:
 # ---------------------------------------------------------------- the Backpack tab
 
 func _backpack_page() -> void:
-	_slot_section("Gear bag (%d of %d room)" % [Gear.bag_used(), Gear.bag_room()], gear_slots(false), "None yet.")
+	_slot_section("Gear bag (%d of %d filled)" % [Gear.bag_used(), Gear.bag_room()], gear_slots(false), "None yet.")
 	if Gear.any_cached():
 		_slot_section("On the gear rack at camp", gear_slots(true), "")
 

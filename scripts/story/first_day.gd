@@ -148,6 +148,7 @@ func _build() -> void:
 	hud.add_overlay(_arrow)
 	_card = PanelContainer.new()
 	_card.name = "FirstDayCard"
+	_card.add_to_group(Wayfinding.KEEP_CLEAR)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0)
 	style.content_margin_left = 6

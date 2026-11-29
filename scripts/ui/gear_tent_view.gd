@@ -470,7 +470,7 @@ func _draw_side(ci: CanvasItem) -> void:
 	ClimbUI.bar(ci, Rect2(x, y, w, 6), clampf(float(used) / maxf(1.0, room), 0.0, 1.0),
 		ClimbUI.WARN if used >= room else ClimbUI.GOOD, ClimbUI.GOOD_DARK)
 	y += 16
-	ClimbUI.ink(ci, Vector2(x, y), "%d of %d room used" % [used, room], ClimbUI.INK_SOFT, 9)
+	ClimbUI.ink(ci, Vector2(x, y), "%d of %d filled" % [used, room], ClimbUI.INK_SOFT, 9)
 	y += 8
 	ci.draw_line(Vector2(x, y), Vector2(x + w, y), ClimbUI.GILT, 1.0)
 	y += 13

@@ -320,7 +320,8 @@ func _build_settings() -> Control:
 	_sample_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sample_label.custom_minimum_size.x = CARD_WIDTH - 14
 	column.add_child(_sample_label)
-	_more_label = _label("", DIM)
+	# gold, like the journal's "More below": it tells you the list scrolls
+	_more_label = _label("", HEADING)
 	column.add_child(_more_label)
 	both.add_child(card)
 	return both
@@ -339,7 +340,7 @@ func _build_controls() -> Control:
 	# the keys in two columns side by side, so all of them fit the screen
 	var grid := GridContainer.new()
 	grid.columns = 7
-	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 0)
 	page.add_child(grid)
 	for side in 2:
@@ -404,6 +405,7 @@ func _build_slots() -> Control:
 		page.add_child(detail)
 		_slot_details.append(detail)
 		page.add_child(_spacer(3))
+	page.add_child(_spacer(4))
 	_slot_back = _label("")
 	page.add_child(_slot_back)
 	page.add_child(_spacer(4))
@@ -1015,7 +1017,7 @@ func _refresh_slots() -> void:
 		var detail := ""
 		if info.is_empty():
 			text += "Empty"
-			detail = "Start a new game here." if _slot_mode == SlotMode.NEW else ""
+			detail = "Start a new game here." if _slot_mode == SlotMode.NEW else "Nothing saved here yet."
 		elif info.get("broken", false):
 			text += "Can't be read"
 		else:
@@ -1149,6 +1151,11 @@ func _footer_text() -> String:
 	var back := MenuInput.button(tree, "Esc", "B")
 	match _page:
 		Page.SETTINGS:
+			# the Controls row opens a page and Back leaves: neither changes
+			if _settings_cursor == Setting.CONTROLS:
+				return "[%s] Choose   [%s] Open   [%s] Back" % [choose, ok, back]
+			if _settings_cursor == Setting.BACK:
+				return "[%s] Choose   [%s] Back" % [choose, ok]
 			return "[%s] Choose   [%s] Change   [%s] Back" % [choose, MenuInput.button(tree, "Left/Right", "D-pad L/R"), back]
 		Page.CONTROLS:
 			if _listening >= 0:

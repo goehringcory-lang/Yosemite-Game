@@ -24,7 +24,7 @@ const FALL_BOTTOM := Vector2(371.5, 186)
 const FALL_HALF_WIDTH := Vector2(1, 1)
 
 enum Option { CONTINUE, NEW_GAME, SETTINGS, CREDITS, QUIT, LOAD }
-const OPTION_NAMES := ["Continue", "New Game", "Settings", "Credits", "Quit", "Load Game"]
+const OPTION_NAMES := ["Continue", "New game", "Settings", "Credits", "Quit", "Load game"]
 const HEADING := Color(1, 0.831, 0.541)
 const DIM := Color(0.961, 0.933, 0.878, 0.6)
 const MENU_POS := Vector2(176, 128)
