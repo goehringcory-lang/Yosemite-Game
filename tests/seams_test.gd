@@ -348,6 +348,8 @@ func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2
 	var whole := woods._under.duplicate()
 	woods.cover(Rect2())
 	woods.cover(Rect2(other_rect.position, other_rect.size + Vector2(2, 0)), other)
+	# a row a frame, so a fast computer still takes more than one
+	woods.layout_budget_usec = 0
 	woods.cover(other_rect, other, [], true)
 	var frames := 0
 	var worst := 0.0

@@ -124,9 +124,10 @@ var _band_chunks: Array[Node2D] = []
 ## The woods being worked out a few rows a frame (see [method _lay_rows]),
 ## or empty.
 var _job := {}
-## Time for a few rows of trees a frame, and the most time working woods out
-## may take before the rest is done at once.
-const LAYOUT_BUDGET_USEC := 2500
+## Time for a few rows of trees a frame (at least one row goes each frame),
+## and the most time working woods out may take before the rest is done at
+## once.
+var layout_budget_usec := 2500
 const LAYOUT_LATEST_MS := 400
 ## How many times new woods have been worked out (tests count them: a
 ## crossing must not work them out again).
@@ -198,7 +199,7 @@ func _notification(what: int) -> void:
 ## moves, the same trees stand where they stood, and nothing is worked out
 ## again. Walking off and back, the woods last laid out come back the same
 ## way. [param soon] (walking up to a seam, the woods still out of view)
-## works new trees out a few rows a frame (LAYOUT_BUDGET_USEC) instead of
+## works new trees out a few rows a frame (layout_budget_usec) instead of
 ## all at once, which stalled a frame for up to 100 ms in Yosemite Village.
 func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], soon := false, anchor := Vector2.ZERO) -> void:
 	if not rect.has_area():
@@ -247,7 +248,7 @@ func _shown(on: bool) -> void:
 func _process(_delta: float) -> void:
 	if not _job.is_empty():
 		var late := Time.get_ticks_msec() - int(_job.started) > LAYOUT_LATEST_MS
-		if _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + LAYOUT_BUDGET_USEC):
+		if _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
 			_finish_layout(_job)
 		return
 	var look := _look_key()
