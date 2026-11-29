@@ -32,6 +32,9 @@ var _hours_level := 1.0
 const HOURS_FADE := 1.5
 ## Full light energy before RadianceGI direct-spill tightening (read by RadianceGI).
 var gi_energy := 0.0
+var _last_level := -1.0
+var _last_gi_on := -1
+var _last_halo_on := -1
 
 
 func _ready() -> void:
@@ -91,15 +94,23 @@ func _process(delta: float) -> void:
 		gi_energy = 0.0
 		energy = 0.0
 		visible = false
+		_last_level = 0.0
 		return
 	var level := strength * dark * _hours_level
 	if flicker > 0.0 and level > 0.0:
 		_phase += delta * 9.0
 		level *= 1.0 - flicker * (0.5 + 0.5 * sin(_phase) * sin(_phase * 0.37 + 1.0))
+	var gi_on := 1 if RadianceGI.active() else 0
+	var halo_on := 1 if (_halo != null and not AirGlow.active()) else 0
+	if flicker == 0.0 and absf(level - _last_level) < 0.0005 and gi_on == _last_gi_on and halo_on == _last_halo_on:
+		return
+	_last_level = level
+	_last_gi_on = gi_on
+	_last_halo_on = halo_on
 	# A touch over 1 so a lamp clearly lifts the blue night, not just a speck.
 	gi_energy = level * 1.25
 	var want_visible := level > 0.01
-	if RadianceGI.active():
+	if gi_on == 1:
 		# RadianceGI carries the wide, occluded light pool and soft shadows;
 		# keep the direct PointLight2D tighter for close normal-map bevels
 		# without bleeding unoccluded light behind boulders and walls.
@@ -116,7 +127,7 @@ func _process(delta: float) -> void:
 		visible = want_visible
 	if _halo and want_visible:
 		# On High graphics the real glow (AirGlow) does this instead.
-		var want_halo := not AirGlow.active()
+		var want_halo := halo_on == 1
 		if _halo.visible != want_halo:
 			_halo.visible = want_halo
 		if want_halo:
