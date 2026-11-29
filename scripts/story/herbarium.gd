@@ -29,11 +29,11 @@ const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahw
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
 	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek"]
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
-const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "merced_lake"]
+const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "merced_lake", "grand_canyon_tuolumne"]
 ## South-rim areas outside Glacier Point that count under Glacier Point's hub.
 const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek"]
 ## Low foothill-canyon areas that share El Portal's flora group.
-const FOOTHILL_AREAS := ["hetch_hetchy"]
+const FOOTHILL_AREAS := ["hetch_hetchy", "pate_valley"]
 const HUB_NAMES := {"yosemite_valley": "the Valley floor", "el_portal": "El Portal", "wawona": "Wawona",
 	"glacier_point": "Glacier Point", "tuolumne_meadows": "Tuolumne Meadows"}
 ## How rare a plant is. Rarer plants grow in fewer patches, and glint gold.

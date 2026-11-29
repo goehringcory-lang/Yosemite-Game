@@ -38,7 +38,9 @@ const SEAMS := {
 	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
-	"glen_aulin": ["ToTuolumne"],
+	"glen_aulin": ["ToTuolumne", "ToGrandCanyon"],
+	# West from Glen Aulin down the Grand Canyon of the Tuolumne.
+	"grand_canyon_tuolumne": ["ToGlenAulin"],
 	"vogelsang": ["ToTuolumne"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
 	"may_lake": ["MayLakeRoad"],
@@ -120,6 +122,11 @@ func _ready() -> void:
 		for i in 30:
 			await get_tree().process_frame
 		await _walk_across(world, walk[1], walk[2])
+	# West from Glen Aulin's glen into the Grand Canyon of the Tuolumne.
+	await world.go_to_region("glen_aulin", "grand_canyon_trail")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_left", "grand_canyon_tuolumne")
 	# North up the May Lake Road from the Tioga Road at Olmsted Point.
 	await world.go_to_region("tenaya_lake", "may_lake_road")
 	for i in 30:
