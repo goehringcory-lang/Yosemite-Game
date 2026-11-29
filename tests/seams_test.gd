@@ -52,6 +52,10 @@ const SEAMS := {
 	"tioga_pass": ["TiogaRoadWest"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
 	"may_lake": ["MayLakeRoad"],
+	# Down the old roads from Crane Flat into its sequoia groves.
+	"crane_flat": ["OldBigOakFlatRoad", "CoultervilleRoad"],
+	"tuolumne_grove": ["ToCraneFlat"],
+	"merced_grove": ["ToCraneFlat"],
 	# The south rim: Glacier Point walks on west into Union Point (the Four
 	# Mile Trail) and Taft Point (the Pohono Trail), and south into
 	# Illilouette Gorge (the Panorama Trail) and Bridalveil Creek (the road).

@@ -12,8 +12,8 @@
 				"place": "Half Dome"
 			},
 			"pos": [
-				576,
-				488
+				576.0,
+				488.0
 			]
 		},
 		{
@@ -113,11 +113,11 @@
 			"title": "Fire Lookout Logbook",
 			"text": "On a shelf in the lookout, a spiral logbook records visitors by date and weather. One entry reads Dave and Alma, smoke on the horizon, pie for the lookout. You add a line about the view and the wind.",
 			"spot": {
-				"near": "woods"
+				"place": "Crane Flat Fire Lookout"
 			},
 			"pos": [
-				1528.0,
-				504.0
+				576,
+				696
 			]
 		}
 	],

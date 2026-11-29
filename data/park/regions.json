@@ -491,30 +491,46 @@
 			"exit_points": {
 				"big_oak_flat_junction": {
 					"at": [
-						1056,
-						1152
+						2656,
+						2048
 					],
 					"label": "Big Oak Flat Road"
 				},
 				"hetch_hetchy": {
 					"at": [
 						0,
-						736
+						1376
 					],
 					"label": "Evergreen Road and Hetch Hetchy Road"
 				},
+				"merced_grove": {
+					"at": [
+						352,
+						2048
+					],
+					"label": "Old Coulterville Road, to the Merced Grove"
+				},
 				"tenaya_lake": {
 					"at": [
-						2048,
-						672
+						3840,
+						352
 					],
 					"label": "Tioga Road"
+				},
+				"tuolumne_grove": {
+					"at": [
+						1824,
+						0
+					],
+					"label": "Old Big Oak Flat Road, to the Tuolumne Grove"
 				}
 			},
 			"exits": [
 				"big_oak_flat_junction",
 				"hetch_hetchy",
-				"tenaya_lake"
+				"merced_grove",
+				"tenaya_lake",
+				"tuolumne_grove"
 			],
 			"hub": "yosemite_valley",
 			"id": "crane_flat",
@@ -1693,6 +1709,28 @@
 		},
 		{
 			"exit_points": {
+				"crane_flat": {
+					"at": [
+						1376,
+						0
+					],
+					"label": "Old Coulterville Road, up to Crane Flat"
+				}
+			},
+			"exits": [
+				"crane_flat"
+			],
+			"hub": "yosemite_valley",
+			"id": "merced_grove",
+			"indoors": false,
+			"lonlat": [
+				-119.8378,
+				37.7474
+			],
+			"name": "Merced Grove"
+		},
+		{
+			"exit_points": {
 				"little_yosemite_valley": {
 					"at": [
 						80,
@@ -2196,6 +2234,28 @@
 				37.7156
 			],
 			"name": "Tunnel View"
+		},
+		{
+			"exit_points": {
+				"crane_flat": {
+					"at": [
+						1376,
+						1920
+					],
+					"label": "Old Big Oak Flat Road, up to Crane Flat"
+				}
+			},
+			"exits": [
+				"crane_flat"
+			],
+			"hub": "yosemite_valley",
+			"id": "tuolumne_grove",
+			"indoors": false,
+			"lonlat": [
+				-119.8072,
+				37.7591
+			],
+			"name": "Tuolumne Grove"
 		},
 		{
 			"exit_points": {
