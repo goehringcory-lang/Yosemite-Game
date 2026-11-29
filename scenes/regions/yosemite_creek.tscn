@@ -917,9 +917,6 @@ size = Vector2(24, 96)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b11ik"]
 size = Vector2(24, 96)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_yw5te"]
-size = Vector2(96, 32)
-
 [node name="YosemiteCreek" type="Node2D" unique_id=1907338104]
 y_sort_enabled = true
 script = ExtResource("1_tsyee")
@@ -1170,6 +1167,13 @@ label = "Trail to Ten Lakes, 6.4 miles"
 target_region = "ten_lakes"
 target_spawn = "yosemite_creek_trail"
 minutes = 130
+
+[node name="YosemiteCreekTrail" parent="Entities" unique_id=1720558843 instance=ExtResource("17_btjyr")]
+position = Vector2(1136, 1264)
+label = "Yosemite Creek Trail to Yosemite Falls, 6.8 miles"
+target_region = "yosemite_point"
+target_spawn = "yosemite_creek_trail"
+minutes = 200
 
 [node name="TreeLodgepoleB17" type="StaticBody2D" parent="Entities" unique_id=1197499676]
 position = Vector2(7.7784, 30.1922)
@@ -5182,12 +5186,3 @@ miles = 10.5
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/TiogaRoadEast" unique_id=1640992336]
 shape = SubResource("RectangleShape2D_b11ik")
-
-[node name="YosemiteCreekTrail" type="Area2D" parent="Exits" unique_id=555762137]
-position = Vector2(1152, 1280)
-script = ExtResource("40_vwacg")
-label = "Yosemite Creek Trail"
-message = "The trail follows the creek south, 6.8 miles and 2,600 feet down to the brink of Yosemite Falls. Another day: it is a long walk down and a longer one back."
-
-[node name="Shape" type="CollisionShape2D" parent="Exits/YosemiteCreekTrail" unique_id=530354389]
-shape = SubResource("RectangleShape2D_yw5te")

@@ -95,9 +95,20 @@ func test_trails(world: Node) -> void:
 	var up := _door(world, "TenLakesTrail")
 	check(up != null and up.target_region == "ten_lakes" and up.target_spawn == "yosemite_creek_trail" and up.minutes == 130,
 		"the trailhead's trail climbs to Ten Lakes (130 min)")
-	var falls: Node = world.region.entities.get_node_or_null("YosemiteCreekTrail")
-	var falls_exit: Node = world.region.get_node_or_null("Exits/YosemiteCreekTrail")
-	check(falls != null or falls_exit != null, "the Yosemite Creek trail leaves south for the falls")
+	var falls := _door(world, "YosemiteCreekTrail")
+	check(falls != null and falls.target_region == "yosemite_point" and falls.target_spawn == "yosemite_creek_trail" and falls.minutes == 200,
+		"the Yosemite Creek trail leaves south for the top of the falls (200 min)")
+	GameClock.minutes = 8 * 60
+	falls.interact(world.player)
+	await _wait_region(world, "yosemite_point")
+	check(world.region.region_id == "yosemite_point", "walking it reaches the top of Yosemite Falls")
+	var creek := _door(world, "YosemiteCreekTrail")
+	check(creek != null and creek.target_region == "yosemite_creek" and creek.target_spawn == "falls_trail" and creek.closure == "tioga_road",
+		"and the trail up the creek climbs back to the Tioga Road (shut with the road)")
+	GameClock.minutes = 8 * 60
+	creek.interact(world.player)
+	await _wait_region(world, "yosemite_creek")
+	check(world.region.region_id == "yosemite_creek", "back up at the Ten Lakes trailhead")
 	# North-west off the rim from White Wolf down to Pate Valley, and back up.
 	GameClock.minutes = 8 * 60
 	await world.go_to_region("white_wolf", "pate_valley_trail")
