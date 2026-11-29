@@ -482,6 +482,42 @@
 			"region": "glen_aulin"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Grand Canyon of the Tuolumne",
+			"name": "Grand Canyon of the Tuolumne",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/California Falls",
+			"name": "California Falls",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/LeConte Falls",
+			"name": "LeConte Falls",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Waterwheel Falls",
+			"name": "Waterwheel Falls",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Return Creek",
+			"name": "Return Creek",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Cathedral Creek",
+			"name": "Cathedral Creek",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "half_dome/Half Dome",
 			"name": "Half Dome",
@@ -864,6 +900,30 @@
 			"key": "ostrander_lake/Horse Ridge",
 			"name": "Horse Ridge",
 			"region": "ostrander_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Pate Valley",
+			"name": "Pate Valley",
+			"region": "pate_valley"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Pate Valley bridges",
+			"name": "Pate Valley bridges",
+			"region": "pate_valley"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Piute Creek",
+			"name": "Piute Creek",
+			"region": "pate_valley"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Trail crew camp",
+			"name": "Trail crew camp",
+			"region": "pate_valley"
 		},
 		{
 			"hub": "yosemite_valley",

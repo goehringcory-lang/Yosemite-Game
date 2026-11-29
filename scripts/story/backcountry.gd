@@ -22,7 +22,7 @@ extends RefCounted
 const PERMIT := "wilderness_permit"
 const CANISTER := "bear_canister"
 ## Regions past the trailhead. A night out here is a night in the wilderness.
-const REGIONS := ["little_yosemite_valley", "half_dome", "tenaya_lake", "taft_point", "cathedral_lakes", "glen_aulin", "hetch_hetchy", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "gaylor_lakes", "mono_pass", "dewey_point", "ostrander_lake", "eagle_peak", "north_dome"]
+const REGIONS := ["little_yosemite_valley", "half_dome", "tenaya_lake", "taft_point", "cathedral_lakes", "glen_aulin", "hetch_hetchy", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "gaylor_lakes", "mono_pass", "dewey_point", "ostrander_lake", "grand_canyon_tuolumne", "pate_valley", "eagle_peak", "north_dome"]
 ## Firsts, kept in QuestLog.unlocks: a night out with your food in the
 ## canister, standing on top of Half Dome (by either way up), going up the
 ## cables, and the afternoon light from the Diving Board.
