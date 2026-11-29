@@ -32,7 +32,7 @@ const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahw
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
 const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne"]
 ## South-rim areas outside Glacier Point that count under Glacier Point's hub.
-const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek"]
+const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek", "dewey_point", "badger_pass", "ostrander_lake"]
 ## Low foothill-canyon areas that share El Portal's flora group.
 const FOOTHILL_AREAS := ["hetch_hetchy", "pate_valley"]
 const HUB_NAMES := {"yosemite_valley": "the Valley floor", "el_portal": "El Portal", "wawona": "Wawona",
@@ -396,19 +396,19 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "jeffrey_pine", "name": "Jeffrey Pine", "latin": "Pinus jeffreyi",
 		"note": "Like a ponderosa, but put your nose in the bark: vanilla. The cone's prickles turn in.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"glacier_point": "sentinel_dome", "taft_point": "crocker_point", "union_point": "switchbacks", "illilouette": "panorama_point", "bridalveil_creek": "mono_meadow"}},
+		"grows": {"glacier_point": "sentinel_dome", "taft_point": "profile_cliff", "union_point": "switchbacks", "illilouette": "panorama_point", "bridalveil_creek": "mono_meadow", "dewey_point": "dewey_point"}},
 	{"id": "red_fir", "name": "California Red Fir", "latin": "Abies magnifica",
 		"note": "Stiff blue-green needles that curve up like a hockey stick, and cones that stand upright.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"glacier_point": "washburn_point", "taft_point": "roosevelt_meadow", "union_point": "seep", "bridalveil_creek": "campground"}},
+		"grows": {"glacier_point": "washburn_point", "taft_point": "roosevelt_meadow", "union_point": "seep", "bridalveil_creek": "campground", "dewey_point": "camp", "badger_pass": "slopes", "ostrander_lake": ""}},
 	{"id": "pinemat_manzanita", "name": "Pinemat Manzanita", "latin": "Arctostaphylos nevadensis",
 		"note": "A manzanita that lies down: a green mat over the granite under the firs and pines.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"glacier_point": "sentinel_dome", "taft_point": "fissures", "union_point": "union_point", "illilouette": "illilouette_overlook"}},
+		"grows": {"glacier_point": "sentinel_dome", "taft_point": "fissures", "union_point": "union_point", "illilouette": "illilouette_overlook", "dewey_point": "crocker_point"}},
 	{"id": "snow_plant", "name": "Snow Plant", "latin": "Sarcodes sanguinea", "rarity": RARE, "protected": true,
 		"note": "All scarlet, no green. It lives on the fungi at the pines' roots and comes up as the snow goes.",
 		"seasons": SPRING | SUMMER, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"glacier_point": "arrival", "taft_point": "camp", "union_point": "seep", "bridalveil_creek": "arrival"}},
+		"grows": {"glacier_point": "arrival", "taft_point": "camp", "union_point": "seep", "bridalveil_creek": "arrival", "badger_pass": ""}},
 	{"id": "huckleberry_oak", "name": "Huckleberry Oak", "latin": "Quercus vacciniifolia",
 		"note": "An oak that never grows past your waist: a tangle of small leaves over the granite.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.CHAPARRAL,
@@ -444,7 +444,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "western_white_pine", "name": "Western White Pine", "latin": "Pinus monticola",
 		"note": "Soft blue-green needles in fives and long slender cones. Its bark breaks in checkers.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST, "rarity": UNCOMMON,
-		"grows": {"glacier_point": "sentinel_dome", "taft_point": "overlook"}},
+		"grows": {"glacier_point": "sentinel_dome", "taft_point": "overlook", "ostrander_lake": "hut"}},
 	{"id": "sierra_currant", "name": "Sierra Currant", "latin": "Ribes nevadense",
 		"note": "Rosy pink tassels of flowers by the springs, and blue-black berries dusted white.",
 		"seasons": GROWING, "habitat": ItemData.Habitat.RIVERSIDE, "rarity": UNCOMMON,
@@ -465,7 +465,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "lodgepole_pine", "name": "Lodgepole Pine", "latin": "Pinus contorta",
 		"note": "Needles in twos, bark in thin scales like cornflakes. It rings every high meadow.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.HIGH_COUNTRY,
-		"grows": {"tuolumne_meadows": "arrival", "tenaya_lake": "", "cathedral_lakes": "", "glen_aulin": "arrival", "bridalveil_creek": "campground", "may_lake": "trailhead", "sunrise_camp": ""}},
+		"grows": {"tuolumne_meadows": "arrival", "tenaya_lake": "", "cathedral_lakes": "", "glen_aulin": "arrival", "bridalveil_creek": "campground", "may_lake": "trailhead", "sunrise_camp": "", "ostrander_lake": "lake", "badger_pass": "summit_meadow"}},
 	{"id": "sierra_juniper", "name": "Sierra Juniper", "latin": "Juniperus grandis",
 		"note": "Cinnamon bark and a trunk as thick as it is tall, rooted in a crack in a granite dome.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.HIGH_COUNTRY,
@@ -497,7 +497,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "corn_lily", "name": "Corn Lily", "latin": "Veratrum californicum",
 		"note": "Pleated leaves on stalks head-high, like corn in the meadow. Every part of it is poison.",
 		"seasons": SUMMER, "habitat": ItemData.Habitat.MEADOW,
-		"grows": {"tuolumne_meadows": "soda_springs", "taft_point": "roosevelt_meadow", "bridalveil_creek": "mcgurk_meadow", "illilouette": "bridge"}},
+		"grows": {"tuolumne_meadows": "soda_springs", "taft_point": "roosevelt_meadow", "bridalveil_creek": "mcgurk_meadow", "illilouette": "bridge", "badger_pass": "summit_meadow", "dewey_point": "swale"}},
 	{"id": "shorthair_sedge", "name": "Shorthair Sedge", "latin": "Carex filifolia var. erostrata",
 		"note": "The fine green turf of the meadow itself. Sedges have edges: roll a stem, it's three-sided.",
 		"seasons": GROWING, "habitat": ItemData.Habitat.MEADOW,

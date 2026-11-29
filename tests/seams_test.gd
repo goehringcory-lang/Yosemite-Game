@@ -59,7 +59,11 @@ const SEAMS := {
 	"union_point": ["FourMileTrailEast"],
 	"taft_point": ["PohonoTrailEast"],
 	"illilouette": ["PanoramaNorth"],
-	"bridalveil_creek": ["GlacierPointRoadNorth"],
+	"bridalveil_creek": ["GlacierPointRoadNorth", "GlacierPointRoadSouth", "McGurkMeadowTrail"],
+	# Glacier Point Road on down to Badger Pass, and the McGurk Meadow trail
+	# out to the rim at Dewey Point.
+	"badger_pass": ["GlacierPointRoadNorth"],
+	"dewey_point": ["McGurkMeadowTrail"],
 }
 
 var failures := 0

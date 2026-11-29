@@ -12,10 +12,10 @@ route = ExtResource("2_r")
 
 [node name="PohonoTrailUp" parent="." instance=ExtResource("3_door")]
 position = Vector2(1008, 880)
-label = "Pohono Trail, up to Crocker Point and Taft Point"
-target_region = "taft_point"
+label = "Pohono Trail, up past Inspiration Point to Dewey Point"
+target_region = "dewey_point"
 target_spawn = "west"
-minutes = 110
+minutes = 70
 closure = "four_mile_trail"
 needs_hub = "glacier_point"
 locked_text = "The Pohono Trail climbs 3,000 feet to the south rim. Climb the Glacier Point Apron above Curry Village to open the rim first."
