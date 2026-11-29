@@ -495,6 +495,7 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	# How far the view lags the player, and how much that changes from one
 	# frame to the next walking along before the seam, and over it.
 	var lag := Vector2.INF
+	var lag_before := Vector2.INF
 	var settled := 0.0
 	var lurch := 0.0
 	# What changes in the look as the player crosses: the woods past the maps
@@ -530,8 +531,11 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 				await get_tree().physics_frame
 			break
 		var now := _lag
-		if lag != Vector2.INF and i > 2:
-			settled = maxf(settled, (now - lag).length())
+		# over two frames, as the lurch is: how many physics ticks a frame
+		# gets varies, so one frame's change undersells the walk's own wobble
+		if lag_before != Vector2.INF and i > 2:
+			settled = maxf(settled, (now - lag_before).length())
+		lag_before = lag
 		lag = now
 	Input.action_release(action)
 	check(crossed and world.region.region_id == into, "%s: walking on leads into %s" % [from, into])
@@ -540,7 +544,7 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	check(jump < 24.0, "%s -> %s: the view doesn't jump over the seam (%.1f px)" % [from, into, jump])
 	check(woods_moved < 0.5 and woods_same, "%s -> %s: the woods past the maps move with them and don't change (%.1f px off)" % [from, into, woods_moved])
 	check(share_step < 0.1, "%s -> %s: the next area's share of the mist and air doesn't jump (%.2f)" % [from, into, share_step])
-	check(lurch < 2.0 * settled + 3.0, "%s -> %s: the view glides on without a lurch (its lag on the player changes by %.1f px over the seam, up to %.1f a frame before)" % [from, into, lurch, settled])
+	check(lurch < 2.0 * settled + 3.0, "%s -> %s: the view glides on without a lurch (its lag on the player changes by %.1f px over the seam, up to %.1f over two frames before)" % [from, into, lurch, settled])
 	check(player.get_parent() == world.region.entities and world.region.position == Vector2.ZERO,
 			"%s: the player is in its Entities and it sits at the origin" % into)
 	check(world.seam != null and world.seam.neighbor.region_id == from and world.seam.neighbor.is_inside_tree(),
