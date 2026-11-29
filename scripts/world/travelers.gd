@@ -241,10 +241,16 @@ const PLANS := {
 }
 
 ## The walks: {"links": {region: {next region: [exit name, spawn name
-## there]}}, "spots": {region: {spot: [x, y]}}, "routes": {region: {"a|b":
-## [x, y, x, y, ...]}}}. A route's ends are spots, or "exit:<name>" for the
-## way out of the map toward the next area.
+## there]}}, "timed": {region: {next region: [exit name, spawn name, minutes]}},
+## "spots": {region: {spot: [x, y]}}, "routes": {region: {"a|b": [x, y, x,
+## y, ...]}}}. A route's ends are spots, or "exit:<name>" for the way out of
+## the map toward the next area. "timed" are the trails and roads that take
+## clock time of their own (a RegionExit or RegionDoor with minutes): only
+## taken where there's no way on foot, and walked out of sight.
 static var _walks = null
+## Every plan: PLANS, and the plans other parts of the park make (the mule
+## strings and camp crews of the High Sierra Camps), read once.
+static var _plans = null
 ## Each traveler's day, worked out once a day: [date, segments].
 static var _days := {}
 
@@ -257,6 +263,38 @@ var _gone := {}
 func _ready() -> void:
 	# after the player's tick and the World's seam crossing
 	process_physics_priority = 1001
+
+
+## Every traveler's plan by id: PLANS and the High Sierra Camps' packers
+## (PackTrains) and crews (CampCrews). A plan may also have "character" (the
+## path of its CharacterData, if it isn't a visitor), "rotation" (in place of
+## "stops": a list of stop lists, one a day in turn), "camps_open" (only on
+## days the High Sierra Camps are open) and "string" (how many pack mules
+## follow them, see MuleString), and "rest_seasons" (the seasons they keep
+## to their "rest" stop on days they don't travel; in others they're away).
+static func plans() -> Dictionary:
+	if _plans == null:
+		_plans = PLANS.duplicate()
+		_plans.merge(PackTrains.plans())
+		_plans.merge(CampCrews.plans())
+	return _plans
+
+
+## The stop lists [param plan] can walk: its "stops", or each of its "rotation".
+static func stop_lists(plan: Dictionary) -> Array:
+	return plan.rotation if plan.has("rotation") else [plan.stops]
+
+
+## The stops [param plan] walks on day [param day_number] (GameClock days
+## since the first morning).
+static func stops_on(plan: Dictionary, day_number: int) -> Array:
+	var lists := stop_lists(plan)
+	return lists[posmod(day_number, lists.size())] if not lists.is_empty() else []
+
+
+## Days since the first morning of the game.
+static func day_number() -> int:
+	return ((GameClock.year - 1) * 4 + GameClock.season) * GameClock.DAYS_PER_SEASON + GameClock.day - 1
 
 
 static func walks() -> Dictionary:
@@ -273,7 +311,21 @@ static func walks() -> Dictionary:
 ## included: the fewest crossings by the walking links in WALKS_PATH. Empty
 ## if there's no way on foot.
 static func region_path(from: String, to: String) -> PackedStringArray:
-	var links: Dictionary = walks().get("links", {})
+	var path := _path_by(walks().get("links", {}), from, to)
+	if path.is_empty() and walks().has("timed"):
+		# no way on foot: take a trail that takes time of its own as well
+		var both: Dictionary = walks().get("links", {}).duplicate(true)
+		var timed: Dictionary = walks().timed
+		for here: String in timed:
+			var out: Dictionary = both.get_or_add(here, {})
+			for there: String in timed[here]:
+				if not out.has(there):
+					out[there] = timed[here][there]
+		path = _path_by(both, from, to)
+	return path
+
+
+static func _path_by(links: Dictionary, from: String, to: String) -> PackedStringArray:
 	var came := {from: ""}
 	var queue: Array[String] = [from]
 	while not queue.is_empty():
@@ -302,17 +354,23 @@ static func point_of(id: String, stop: Dictionary) -> String:
 
 
 ## The walks, one an area, that [param id] takes from stop [param a] to stop
-## [param b]: [{"region", "a", "b"}], ends named as in WALKS_PATH's routes.
+## [param b]: [{"region", "a", "b"}], ends named as in WALKS_PATH's routes;
+## along a timed trail, {"away": minutes} out of sight between two of them.
 static func walk_segments(id: String, a: Dictionary, b: Dictionary) -> Array:
 	var path := region_path(a.region, b.region)
 	if path.size() <= 1:
 		return [{"region": a.region, "a": point_of(id, a), "b": point_of(id, b)}]
-	var links: Dictionary = walks().links
+	var links: Dictionary = walks().get("links", {})
+	var timed: Dictionary = walks().get("timed", {})
 	var out := []
 	var from := point_of(id, a)
 	for i in path.size() - 1:
-		var link: Array = links[path[i]][path[i + 1]]
+		var link: Array = links.get(path[i], {}).get(path[i + 1], [])
+		if link.is_empty():
+			link = timed[path[i]][path[i + 1]]
 		out.append({"region": path[i], "a": from, "b": "exit:" + str(link[0])})
+		if link.size() > 2 and int(link[2]) > 0:
+			out.append({"away": int(link[2])})
 		from = str(link[1])
 	out.append({"region": b.region, "a": from, "b": point_of(id, b)})
 	return out
@@ -363,8 +421,10 @@ static func point_along(points: PackedVector2Array, distance: float) -> Array:
 
 
 ## True if [param plan] makes its trip in [param season] with this weather.
-static func travels_on(plan: Dictionary, season: int, wet: bool) -> bool:
+static func travels_on(plan: Dictionary, season: int, wet: bool, day := 1) -> bool:
 	if plan.has("seasons") and not season in plan.seasons:
+		return false
+	if plan.get("camps_open", false) and not HighSierraCamps.is_open_on(season, day):
 		return false
 	return not (plan.get("dry", false) and wet)
 
@@ -373,16 +433,23 @@ static func travels_on(plan: Dictionary, season: int, wet: bool) -> bool:
 ## order. A stop {"n", "kind": "stop", "stop" (index), "region", "spot",
 ## "point" (see point_of), "from", "to"}, or a walk across one area on the
 ## way to stop "stop" {"n", "kind": "walk", "stop", "region", "a", "b",
-## "from", "to"}. Times are minutes since midnight. Empty on a day they stay in.
-static func day_of(id: String, season: int, wet: bool) -> Array:
-	var plan: Dictionary = PLANS[id]
-	var stops: Array = plan.stops
+## "from", "to"}, or time spent along a timed trail out of sight {"n",
+## "kind": "away", "stop", "region": "", "from", "to"}. Each has "stops",
+## the day's stop list. Times are minutes since midnight. Empty on a day they
+## stay in. [param day] is the day of the season, [param day_number] the day
+## since the game began (which of a "rotation" they walk).
+static func day_of(id: String, season: int, wet: bool, day := 1, day_number := 0) -> Array:
+	var plan: Dictionary = plans()[id]
+	var stops: Array = stops_on(plan, day_number)
 	var home_at := float(_clock(plan.home_at))
 	var out := []
-	if not travels_on(plan, season, wet):
+	if not travels_on(plan, season, wet, day):
 		var rest: int = plan.get("rest", -1)
+		if plan.has("rest_seasons") and not season in plan.rest_seasons:
+			rest = -1
 		if rest >= 0:
-			out.append({"n": 0, "kind": "stop", "stop": rest, "rest": true, "region": stops[rest].region,
+			stops = stop_lists(plan)[0]
+			out.append({"n": 0, "kind": "stop", "stop": rest, "rest": true, "region": stops[rest].region, "stops": stops,
 				"spot": stops[rest].spot, "point": point_of(id, stops[rest]), "from": float(_clock(stops[0].at)), "to": home_at})
 		return out
 	var t := float(_clock(stops[0].at))
@@ -394,11 +461,16 @@ static func day_of(id: String, season: int, wet: bool) -> Array:
 			t = maxf(t, float(_clock(stop.at)))
 			out[-1].to = t
 			for walk: Dictionary in walk_segments(id, stops[i - 1], stop):
+				if walk.has("away"):
+					out.append({"n": out.size(), "kind": "away", "stop": i, "region": "", "stops": stops,
+						"from": t, "to": t + float(walk.away)})
+					t += float(walk.away)
+					continue
 				var minutes := length_of(route(walk.region, walk.a, walk.b)) / PX_PER_MINUTE
-				out.append({"n": out.size(), "kind": "walk", "stop": i, "region": walk.region,
+				out.append({"n": out.size(), "kind": "walk", "stop": i, "region": walk.region, "stops": stops,
 					"a": walk.a, "b": walk.b, "from": t, "to": t + maxf(minutes, 1.0)})
 				t += maxf(minutes, 1.0)
-		out.append({"n": out.size(), "kind": "stop", "stop": i, "region": stop.region, "spot": stop.spot,
+		out.append({"n": out.size(), "kind": "stop", "stop": i, "region": stop.region, "spot": stop.spot, "stops": stops,
 			"point": point_of(id, stop), "from": t, "to": maxf(home_at, t)})
 	return out
 
@@ -409,10 +481,10 @@ static func today(id: String) -> Array:
 	var kept: Array = _days.get(id, [])
 	if kept.is_empty() or kept[0] != date:
 		# the weather where their day starts, wherever you are
-		var stops: Array = PLANS[id].get("stops", []) if PLANS.has(id) else []
+		var stops: Array = stops_on(plans()[id], day_number()) if plans().has(id) else []
 		var weather := Weather.at(String(stops[0].region)) if not stops.is_empty() else Weather.park_today()
 		var wet: bool = weather.rain > 0.0 or weather.snow > 0.0
-		kept = [date, day_of(id, GameClock.season, wet)]
+		kept = [date, day_of(id, GameClock.season, wet, GameClock.day, day_number())]
 		_days[id] = kept
 	return kept[1]
 
@@ -435,12 +507,12 @@ static func progress(segment: Dictionary, minutes: float) -> float:
 ## What [param id] might say now, in [param segment]: on the way to a stop,
 ## at it, or on a rest day.
 static func lines_for(id: String, segment: Dictionary) -> Array:
-	var plan: Dictionary = PLANS.get(id, {})
+	var plan: Dictionary = plans().get(id, {})
 	if plan.is_empty() or segment.is_empty():
 		return []
 	if segment.get("rest", false):
 		return plan.get("rest_lines", [])
-	var stop: Dictionary = plan.stops[segment.stop]
+	var stop: Dictionary = segment.get("stops", plan.get("stops", []))[segment.stop]
 	var going: Array = stop.get("going", [])
 	return going if segment.kind == "walk" and not going.is_empty() else stop.get("lines", [])
 
@@ -479,7 +551,7 @@ func _shown() -> Dictionary:
 func _physics_process(_delta: float) -> void:
 	var shown := _shown()
 	var now := GameClock.smooth_minutes()
-	for id: String in PLANS:
+	for id: String in plans():
 		_keep(id, shown, now)
 
 
@@ -503,7 +575,7 @@ func _keep(id: String, shown: Dictionary, now: float) -> void:
 		return
 	node = (load(SCENE_PATH) as PackedScene).instantiate()
 	node.name = "Traveler_" + id
-	node.character = load(CHARACTER_DIR % id)
+	node.character = load(plans()[id].get("character", CHARACTER_DIR % id))
 	node.plan_id = id
 	node.day = day
 	(shown[segment.region] as Region).entities.add_child(node)
@@ -559,3 +631,4 @@ func _drop(id: String) -> void:
 static func forget() -> void:
 	_days.clear()
 	_walks = null
+	_plans = null

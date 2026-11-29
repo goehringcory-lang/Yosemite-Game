@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hsc_glen_aulin_cook.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hsc_glen_aulin_cook"
+display_name = "Ben Takahashi"
+years = "1960s"
+affiliation = "Cook, Glen Aulin High Sierra Camp"
+bio = "Cook at the Glen Aulin High Sierra Camp, living at the camp for the season. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Altitude changes everything. Bread rises like it's in a hurry.", "If you smell cinnamon, that's me.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.910, 0.886, 0.831, 1)
+home = "Glen Aulin High Sierra Camp"
+staff = true
+sources = "Invented for the game. The High Sierra Camps have been staffed each summer by a manager, cooks and camp helpers since the 1920s, and resupplied by mule strings from the Tuolumne Meadows pack station (High Sierra Camps National Register nomination; concession job listings)."

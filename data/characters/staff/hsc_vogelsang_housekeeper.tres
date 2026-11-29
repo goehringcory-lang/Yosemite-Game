@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hsc_vogelsang_housekeeper.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hsc_vogelsang_housekeeper"
+display_name = "Maya Lindqvist"
+years = "1960s"
+affiliation = "Camp helper, Vogelsang High Sierra Camp"
+bio = "Camp helper at the Vogelsang High Sierra Camp, living at the camp for the season. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Sheets, blankets, candle lanterns, sweep. Then do it twenty more times.", "I came up for one summer, six years ago.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.604, 0.290, 0.227, 1)
+home = "Vogelsang High Sierra Camp"
+staff = true
+sources = "Invented for the game. The High Sierra Camps have been staffed each summer by a manager, cooks and camp helpers since the 1920s, and resupplied by mule strings from the Tuolumne Meadows pack station (High Sierra Camps National Register nomination; concession job listings)."
