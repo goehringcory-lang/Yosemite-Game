@@ -33,11 +33,13 @@ const SEAMS := {
 	"lamon_homestead": ["ToCurryVillage", "NorthToAhwahnee"],
 	# The high country: the Tioga Road along Tenaya Lake into Tuolumne
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
-	# north from Soda Springs to Glen Aulin.
-	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail"],
+	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to
+	# Vogelsang.
+	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne"],
+	"vogelsang": ["ToTuolumne"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
 	"may_lake": ["MayLakeRoad"],
 	# The south rim: Glacier Point walks on west into Union Point (the Four
@@ -110,9 +112,10 @@ func _ready() -> void:
 	_check_spans()
 	# The high country: on along the Tioga Road from Tuolumne into Tenaya
 	# Lake, down the John Muir Trail into Cathedral Lakes, and up the trail
-	# from Soda Springs into Glen Aulin, each with no trip.
+	# from Soda Springs into Glen Aulin, and up Rafferty Creek from the
+	# Lodge toward Vogelsang, each with no trip.
 	for walk: Array in [["west", "move_left", "tenaya_lake"], ["cathedral_lakes_trail", "move_down", "cathedral_lakes"],
-			["glen_aulin_trail", "move_up", "glen_aulin"]]:
+			["glen_aulin_trail", "move_up", "glen_aulin"], ["rafferty_creek_trail", "move_down", "vogelsang"]]:
 		await world.go_to_region("tuolumne_meadows", walk[0])
 		for i in 30:
 			await get_tree().process_frame

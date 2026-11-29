@@ -1854,6 +1854,13 @@
 						1696
 					],
 					"label": "Tuolumne Meadows Visitor Center"
+				},
+				"vogelsang": {
+					"at": [
+						4400,
+						2736
+					],
+					"label": "Rafferty Creek Trail, to Vogelsang"
 				}
 			},
 			"exits": [
@@ -1864,7 +1871,8 @@
 				"tenaya_lake",
 				"tuolumne_lodge",
 				"tuolumne_store",
-				"tuolumne_visitor_center"
+				"tuolumne_visitor_center",
+				"vogelsang"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "tuolumne_meadows",
@@ -2044,6 +2052,28 @@
 				37.7475
 			],
 			"name": "Village Store"
+		},
+		{
+			"exit_points": {
+				"tuolumne_meadows": {
+					"at": [
+						1872,
+						0
+					],
+					"label": "Rafferty Creek Trail, to Tuolumne Meadows"
+				}
+			},
+			"exits": [
+				"tuolumne_meadows"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "vogelsang",
+			"indoors": false,
+			"lonlat": [
+				-119.3463,
+				37.7951
+			],
+			"name": "Vogelsang"
 		},
 		{
 			"exit_points": {

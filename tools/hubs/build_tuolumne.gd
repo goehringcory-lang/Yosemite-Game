@@ -299,6 +299,9 @@ func _place_roads() -> void:
 	# (build_cathedral_lakes.gd): each lies beside this map's edge there.
 	region_exit("GlenAulinTrail", tile_pos(62, 0), Vector2(64, 16), "Glen Aulin Trail, to Glen Aulin", "glen_aulin", "south")
 	region_exit("JMTSouth", tile_pos(35, 85), Vector2(64, 16), "John Muir Trail, to Cathedral Lakes", "cathedral_lakes", "north")
+	# Rafferty Creek's trail leaves the Lyell Canyon trail beyond the Lodge
+	# and climbs south to Tuolumne Pass and Vogelsang (a seam too).
+	region_exit("RaffertyCreekTrail", tile_pos(137, 85), Vector2(64, 16), "Rafferty Creek Trail, to Vogelsang", "vogelsang", "north")
 	_road_out("TiogaRoadEast", tile_pos(139, 45.5), Vector2(16, 40), "Tioga Road",
 		"Tioga Road climbs east over Tioga Pass toward Lee Vining and Mono Lake.")
 
@@ -309,6 +312,7 @@ func _place_markers() -> void:
 	marker("cathedral_lakes_trailhead", 31, 49)
 	marker("glen_aulin_trail", 62, 2)
 	marker("cathedral_lakes_trail", 35, 84)
+	marker("rafferty_creek_trail", 137, 83)
 	marker("soda_springs", 66, 19.5)
 	marker("lembert_dome", 108, 22)
 	marker("tuolumne_lodge", 128, 57)
