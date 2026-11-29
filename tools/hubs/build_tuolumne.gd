@@ -309,13 +309,15 @@ func _place_roads() -> void:
 	# The John Muir Trail goes on east up Lyell Canyon (build_lyell.gd), a
 	# seam on the east edge.
 	region_exit("LyellCanyonTrail", tile_pos(139, 70), Vector2(16, 64), "John Muir Trail, up Lyell Canyon", "lyell_canyon", "west")
-	_road_out("TiogaRoadEast", tile_pos(139, 45.5), Vector2(16, 40), "Tioga Road",
-		"Tioga Road climbs east over Tioga Pass toward Lee Vining and Mono Lake.")
+	# East up the Tioga Road beside the Dana Fork to Dana Meadows and Tioga
+	# Pass (build_tioga_pass.gd), which lies beside this map at the road.
+	region_exit("TiogaRoadEast", tile_pos(139, 45.5), Vector2(16, 40), "Tioga Road, to Tioga Pass", "tioga_pass", "west")
 
 
 func _place_markers() -> void:
 	marker("arrival", 40, 49.5)
 	marker("west", 2, 46.5)
+	marker("east", 137, 45.5)
 	marker("cathedral_lakes_trailhead", 31, 49)
 	marker("glen_aulin_trail", 62, 2)
 	marker("cathedral_lakes_trail", 35, 84)

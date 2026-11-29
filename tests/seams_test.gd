@@ -34,8 +34,8 @@ const SEAMS := {
 	# The high country: the Tioga Road along Tenaya Lake into Tuolumne
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to
-	# Vogelsang, and the John Muir Trail east up Lyell Canyon.
-	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "LyellCanyonTrail"],
+	# Vogelsang, the John Muir Trail east up Lyell Canyon, and the Tioga Road east.
+	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "LyellCanyonTrail", "TiogaRoadEast"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne"],
@@ -43,6 +43,8 @@ const SEAMS := {
 	# Up Lyell Canyon to its head, and up the headwall toward Donohue Pass.
 	"lyell_canyon": ["ToTuolumne", "ToDonohuePass"],
 	"donohue_pass": ["ToLyellCanyon"],
+	# East up the Tioga Road beside the Dana Fork to Tioga Pass.
+	"tioga_pass": ["TiogaRoadWest"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
 	"may_lake": ["MayLakeRoad"],
 	# The south rim: Glacier Point walks on west into Union Point (the Four

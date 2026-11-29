@@ -78,7 +78,12 @@ func _ready() -> void:
 		if map._points[i].get("stop", "") == "Happy Isles":
 			map._cursor = i
 	map._ride()
-	await get_tree().create_timer(2.5).timeout
+	# the ride fades, with Happy Isles set up under the black: wait it out
+	await get_tree().create_timer(0.5).timeout
+	for i in 600:
+		if not world._busy:
+			break
+		await get_tree().process_frame
 	check(world.region.region_id == "happy_isles" and world.player.position == world.region.get_spawn("shuttle").position,
 		"choosing Happy Isles on the map rides there")
 	check(GameClock.minutes - before == ShuttleStop.RIDE_MINUTES, "the ride takes %d minutes" % ShuttleStop.RIDE_MINUTES)
