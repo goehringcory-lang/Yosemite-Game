@@ -1,7 +1,7 @@
 class_name Crow
 extends NPC
 ## Crow, who camps under the overhang up Tenaya Creek (Crow's Camp, a secret
-## reached from the cairn at Mirror Lake). Not in the Register and gives no
+## reached past the cairns at Mirror Lake and up Tenaya Canyon). Not in the Register and gives no
 ## quests: the first time you find him he hands you a little piece of paper
 ## (TripEffect.play), and when you come back down he sparks a joint with you
 ## (smoke, and TripEffect.haze). After that he's happy to do either again:

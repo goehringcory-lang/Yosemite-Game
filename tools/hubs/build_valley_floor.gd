@@ -1022,6 +1022,10 @@ func _mirror_lake() -> void:
 	# Past the cairn, a faint use trail along the gravel of the creek bank,
 	# east into the boulders: the way to Crow's Camp.
 	_path([Vector2(61, 25), Vector2(65, 26), Vector2(69, 25), Vector2(73, 25)], 2, Terrain.SAND, 0.3)
+	# Both sides of the loop run on east off the edge into Tenaya Canyon
+	# (laid on the finished map by tools/seams/mirror_lake_loop.py).
+	_path([Vector2(62, 18), Vector2(72, 18)], 2, Terrain.TRAIL)
+	_path([Vector2(56, 31), Vector2(72, 31)], 2, Terrain.TRAIL)
 	_mark_open()
 
 	start_region("MirrorLake", "mirror_lake", "Mirror Lake", Vector2(-119.5480, 37.7460))
@@ -1045,13 +1049,20 @@ func _mirror_lake() -> void:
 	place("Mirror Lake", 38, 25, 14)
 	place("Half Dome", 50, 3, 0)
 	region_exit("ToTenayaCreek", tile_pos(-0.5, 37.5), Vector2(12, 48), "Tenaya Creek, to Happy Isles", "tenaya_creek", "east")
-	region_exit("ToCrowsCamp", tile_pos(71.5, 25.5), Vector2(12, 48), "A faint path up Tenaya Creek", "crows_camp", "west")
+	# The loop goes on up Tenaya Canyon (build_tenaya_canyon.gd), both
+	# sides of it straight off the east edge; Crow's Camp is reached from
+	# there now (the strips of trail to the edge are laid above).
+	marker("tenaya_canyon", 69, 18)
+	marker("tenaya_canyon_south", 69, 31)
+	region_exit("ToTenayaCanyon", tile_pos(71.5, 18), Vector2(12, 48), "Tenaya Canyon", "tenaya_canyon", "west")
+	region_exit("ToTenayaCanyonSouth", tile_pos(71.5, 31), Vector2(12, 48), "Tenaya Canyon, the south side of the loop", "tenaya_canyon", "south_loop")
 	_finish("mirror_lake", 2.0)
 
 
 # ================================================================ Crow's Camp
 
-## A secret: past the cairn at Mirror Lake, a use trail climbs along Tenaya
+## A secret: past the cairn at the end of the Tenaya Canyon trail (and the
+## first one, at Mirror Lake), a use trail climbs along Tenaya
 ## Creek and threads up through a field of fallen boulders to a little camp
 ## under a granite overhang, with a bear box and a fire ring. Crow lives
 ## here (scenes/story/content/crows_camp.tscn). Not on any map.
@@ -1113,7 +1124,9 @@ func _crows_camp() -> void:
 	marker("west", 2, 25.5)
 	marker("camp", 36, 14)
 	place("Crow's Camp", 37, 13, 8, false)
-	region_exit("ToMirrorLake", tile_pos(-0.5, 25.5), Vector2(12, 48), "Back down to Mirror Lake", "mirror_lake", "cairn")
+	# Past the cairn at the end of the trail in Tenaya Canyon
+	# (build_tenaya_canyon.gd): the faint path comes in at this edge.
+	region_exit("ToTenayaCanyon", tile_pos(-0.5, 25.5), Vector2(12, 48), "Back down Tenaya Creek", "tenaya_canyon", "cairn")
 	_finish("crows_camp", 1.0)
 
 
