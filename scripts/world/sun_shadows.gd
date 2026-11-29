@@ -201,6 +201,11 @@ func _process(delta: float) -> void:
 	if not reg_bounds.grow(400.0).intersects(_view):
 		return
 	var scale_now := _window_scale_for(vp, camera)
+	if global_position != _painted_at and _painted_view.has_area() and not _dirty:
+		# Crossing a seam, World shifts everything: the baked shadows shift
+		# with their region, painted as they were (painting them again
+		# stalled the crossing frame, both regions' at once).
+		_move_bake(global_position - _painted_at)
 	if (_lean - _painted_lean).length() > LEAN_STEP or not _painted_view.encloses(_view) \
 			or global_position != _painted_at or scale_now != _bake_scale:
 		_dirty = true
@@ -254,6 +259,17 @@ func _rebake() -> void:
 	_mover_mat.set_shader_parameter("still_size", world_size)
 	_still_painter.queue_redraw()
 	_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Moves the baked picture by [param by] (world pixels) without painting
+## it again.
+func _move_bake(by: Vector2) -> void:
+	_painted_view.position += by
+	_painted_at = global_position
+	_bake.canvas_transform = Transform2D(0.0, _bake.canvas_transform.get_scale(), 0.0, _bake.canvas_transform.origin - by * _bake.canvas_transform.get_scale())
+	_still_sprite.global_transform = Transform2D(0.0, _still_sprite.global_transform.get_scale(), 0.0, _painted_view.position)
+	_still_mat.set_shader_parameter("bake_origin", _painted_view.position)
+	_mover_mat.set_shader_parameter("still_origin", _painted_view.position)
 
 
 ## How dark the shadows are now: full in clear sunshine, faint under thin

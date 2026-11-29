@@ -78,6 +78,11 @@ var _preloaded: Dictionary = {}
 var _extra: Dictionary = {}
 ## Normal maps loaded in the background, held until used (see LitSprites).
 var _warm: Dictionary = {}
+## What World let go of, freed a piece a frame (_let_go_a_little): scenes and
+## pictures loaded ahead that aren't wanted any more, and regions whose
+## ground pictures are to be given back.
+var _letting_go: Array = []
+var _to_release: Array[Region] = []
 ## Tests set this to keep fewer (or more) pictures than KEEP_PICTURES.
 var keep_pictures := -1
 ## Regions entered, the latest first (see _budget_textures).
@@ -251,6 +256,7 @@ func _process(delta: float) -> void:
 	if _curfew_pending and not _busy and not _dialogue_open():
 		sleep(true)
 	_pump_preload()
+	_let_go_a_little()
 	_update_seam()
 	_place_check -= delta
 	if _place_check <= 0.0:
@@ -1080,12 +1086,14 @@ func _update_seam(now := false, busy_ok := false) -> void:
 			best_gap = gap
 	if _same_seam(best, seam):
 		return
-	_lay_seam(best)
+	_lay_seam(best, not now)
 
 
 ## Lays [param next] out beside this region (or none, if null), in place of
 ## the seam laid out now.
-func _lay_seam(next: Seam) -> void:
+## [param soon] (walking up to it) works the woods past the two maps out
+## over the next few frames (see SeamBackdrop.cover).
+func _lay_seam(next: Seam, soon := false) -> void:
 	_drop_seam()
 	if next == null:
 		return
@@ -1096,7 +1104,7 @@ func _lay_seam(next: Seam) -> void:
 	seam.open(region)
 	# behind the region the player is in, which draws over its own edges
 	move_child(seam.neighbor, 0)
-	_fit_camera()
+	_fit_camera(soon)
 	stream.sync()
 
 
@@ -1287,11 +1295,15 @@ func _let_go_of_preloads(wanted_ids: Array[String], pictures: Array[String] = []
 		wanted[path] = true
 		for extra in _extra.get(path, []):
 			wanted[extra] = true
+	# let go of them one a frame (see _let_go_a_little): freeing a whole
+	# region's scene and pictures at once stalled the frame they crossed on
 	for path: String in _preloaded.keys():
 		if not wanted.has(path):
+			_letting_go.append(_preloaded[path])
 			_preloaded.erase(path)
 	for path: String in _warm.keys():
 		if not wanted.has(path):
+			_letting_go.append(_warm[path])
 			_warm.erase(path)
 	_preload_queue.assign(_preload_queue.filter(func(path: String) -> bool: return wanted.has(path)))
 
@@ -1324,8 +1336,25 @@ func _budget_textures() -> void:
 			continue
 		if kept < keep:
 			kept += 1
-		else:
-			RegionTextures.release(r)
+		elif not RegionTextures.is_released(r) and not r in _to_release:
+			_to_release.append(r)
+
+
+## Frees what World let go of a piece a frame, not all at once on the frame
+## the player crossed into a new area: one region scene loaded ahead that
+## isn't a way on any more, and one region's ground pictures given back (see
+## _budget_textures; not one back in the world, or a way on, by now).
+func _let_go_a_little() -> void:
+	if not _letting_go.is_empty():
+		_letting_go.pop_back()
+		return
+	while not _to_release.is_empty():
+		var r: Region = _to_release.pop_front()
+		if not is_instance_valid(r) or r == region or r.is_inside_tree() or (seam and seam.neighbor == r) \
+				or r.region_id in region.get_meta("exit_targets", []):
+			continue
+		RegionTextures.release(r)
+		return
 
 
 ## Loads the queued regions one at a time on a background thread.
@@ -1396,7 +1425,7 @@ func _camera() -> Camera2D:
 
 ## Keeps the camera on the map, or beside a seam on the map and the next
 ## one. Where one is wider than the other, the SeamBackdrop forest fills in.
-func _fit_camera() -> void:
+func _fit_camera(soon := false) -> void:
 	var camera := _camera()
 	var bounds := region.get_bounds()
 	if seam:
@@ -1406,8 +1435,16 @@ func _fit_camera() -> void:
 	camera.limit_right = ceili(bounds.end.x)
 	camera.limit_bottom = ceili(bounds.end.y)
 	if seam:
+		# The two maps in the same order, around the same corner, whichever
+		# the player is in, so the woods past them stay put across a
+		# crossing (see SeamBackdrop.cover).
+		var pair: Array[Region] = [region, seam.neighbor]
 		var maps: Array[Rect2] = [region.get_bounds(), seam.neighbor_bounds()]
-		backdrop.cover(bounds, maps, [SeamBackdrop.skies_of(region, maps[0]), SeamBackdrop.skies_of(seam.neighbor, maps[1])])
+		if seam.neighbor.region_id < region.region_id:
+			pair.reverse()
+			maps.reverse()
+		backdrop.cover(bounds, maps, [SeamBackdrop.skies_of(pair[0], maps[0]), SeamBackdrop.skies_of(pair[1], maps[1])],
+				soon, pair[0].position)
 	else:
 		backdrop.cover(Rect2())
 

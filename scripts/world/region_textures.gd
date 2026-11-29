@@ -13,6 +13,9 @@ extends RefCounted
 
 const GROUNDS := ["GroundArt", "GroundPainting"]
 const META := "released_textures"
+## How many regions have given their pictures back (tests count them a
+## frame at a time: World gives back at most one a frame).
+static var releases := 0
 
 
 ## Gives back [param region]'s ground pictures. It must be out of the tree.
@@ -36,6 +39,7 @@ static func release(region: Node) -> void:
 		kept[ground_name] = entry
 	if not kept.is_empty():
 		region.set_meta(META, kept)
+		releases += 1
 
 
 ## Takes the pictures back (loaded already if World loaded them ahead;

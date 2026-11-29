@@ -306,13 +306,57 @@ func _check_backdrop() -> void:
 	GameClock.day = 26
 	check(Seasons.snow_cover() > SeamBackdrop.SNOW_FLOOR, "snow lies late in winter (%.2f)" % Seasons.snow_cover())
 	woods._process(0.0)
+	for i in 1000:
+		if woods._job.is_empty():
+			break
+		woods._process(0.0)
 	check(woods._floor != summer_floor and woods._snowy, "and the woods' floor whitens with it")
 	check(woods._under.any(func(item: Array) -> bool: return item[0] == SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER)), "with the winter firs standing on it")
 	woods.cover(Rect2())
-	check(woods._under.is_empty() and woods._fringe.is_empty() and woods._shade_rects.is_empty() and not woods.is_processing(), "no seam, no woods")
+	check(not woods.visible and not woods.is_processing(), "no seam, no woods")
+	GameClock.season = GameClock.Season.SUMMER
+	_check_backdrop_moves(woods, merged, maps)
 	GameClock.season = was_season
 	GameClock.day = was_day
 	woods.queue_free()
+
+
+## Crossing a seam shifts the world, and the woods come in moved, not worked
+## out again (that stalled a frame for up to 100 ms, and stood different
+## trees in the corners); walking up to a seam they're worked out a few rows
+## a frame, and come out the same as all at once.
+func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2]) -> void:
+	woods.cover(merged, maps, [], false, maps[0].position)
+	var laid := woods.layouts
+	var under := woods._under.duplicate()
+	var shift := Vector2(1984, -200)
+	var moved: Array[Rect2] = []
+	for map in maps:
+		moved.append(Rect2(map.position + shift, map.size))
+	var start := Time.get_ticks_usec()
+	woods.cover(Rect2(merged.position + shift, merged.size), moved, [], false, moved[0].position)
+	var took := (Time.get_ticks_usec() - start) / 1000.0
+	check(woods.layouts == laid and woods._under == under and woods.position.is_equal_approx(maps[0].position + shift),
+			"crossing a seam moves the same woods over, not new ones (%.2f ms)" % took)
+	woods.cover(Rect2())
+	woods.cover(Rect2(merged.position + shift, merged.size), moved, [], false, moved[0].position)
+	check(woods.layouts == laid and woods.visible and woods._under == under, "the same seam laid again brings the same woods back")
+	# a new seam, walking up to it: a few rows a frame
+	var other: Array[Rect2] = [maps[0], Rect2(maps[0].end.x - 64, 300, 1600, 900)]
+	var other_rect := other[0].merge(other[1])
+	woods.cover(other_rect, other)
+	var whole := woods._under.duplicate()
+	woods.cover(Rect2())
+	woods.cover(Rect2(other_rect.position, other_rect.size + Vector2(2, 0)), other)
+	woods.cover(other_rect, other, [], true)
+	var frames := 0
+	var worst := 0.0
+	while not woods._job.is_empty() and frames < 1000:
+		var t := Time.get_ticks_usec()
+		woods._process(0.0)
+		worst = maxf(worst, (Time.get_ticks_usec() - t) / 1000.0)
+		frames += 1
+	check(frames > 1 and woods._under == whole, "walking up to a new seam its woods are worked out over %d frames (slowest %.1f ms), the same as all at once" % [frames, worst])
 
 
 ## The birds and squirrels keep to the ground: none out in the woods or the
