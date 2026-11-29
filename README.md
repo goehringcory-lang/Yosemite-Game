@@ -487,6 +487,17 @@ Three more maps under Glacier Point's hub, laid out from the real ones (position
 
 Rebuild all four maps (and Bridalveil Creek, which they join) with `tools/hubs/rebuild_glacier_road.sh [ids]`: it draws the lodge, lifts and hut (`tools/hubs/badger_art.gd`), runs `build_badger_pass.gd`, `build_dewey_point.gd`, `build_ostrander_lake.gd` and `build_bridalveil_creek.gd`, upgrades and migrates them, paints ground32, dresses wild clutter, and keeps unchanged nodes' unique ids (`tools/hubs/keep_unique_ids.py`). `tests/glacier_road_test.tscn` checks the places and every link both ways, and walks over the McGurk seam.
 
+### The north rim: the Yosemite Falls Trail and the top of the falls
+
+Across the Valley, the north rim is walkable too: four maps under the Valley's hub, joined by seams, built by `tools/hubs/build_north_rim.gd` (art in `north_rim_art.gd`) through `tools/hubs/rebuild_north_rim.sh`.
+
+- **The Yosemite Falls Trail** (`yosemite_falls_trail`, 48x96 tiles). A trail post behind Camp 4 (in the Village's doors overlay, `falls_trailhead`) steps onto the trail's foot in the oaks. The map is the south-facing slope itself: up the canyon live oak switchbacks to **Columbia Rock** (5,031 ft, railed, a viewer looking up the Valley), along the traverse where **Upper Yosemite Fall** comes into view pouring 1,430 feet down the east wall to its pool and the Middle Cascades, and up the gully west of the fall to the rim. The walls either side of the gully are faces seen from the south (`NorthRimArt.walls`); the fall dries up with the season like the Valley's. 150 minutes end to end.
+- **The top of the falls** (`yosemite_point`, 110x56). The falls trail walks over its top edge into a notch in this map's rim (the head of the gully), so the two meet on land. The top-out junction, the railed **overlook** at the lip where Yosemite Creek goes over, the **footbridge** just upstream, and **Yosemite Point** (6,936 ft) to the east with **Lost Arrow Spire** below its rail. Past the rim the map falls away toward the camera: a lit granite face, haze, and a small far-off Valley floor (`NorthRimArt.drop_south`); no skyline is painted there, the viewers show the far side.
+- **Eagle Peak** (`eagle_peak`, 120x56), west: inland through **Eagle Peak Meadows**, the spur south to **Eagle Peak** (7,779 ft, the top of the Three Brothers), and on to the broad granite summit of **El Capitan** (7,569 ft), each with a viewer.
+- **North Dome** (`north_dome`, 120x64), east: across **Indian Canyon Creek** to the Indian Ridge junction, south down onto **North Dome** (7,542 ft, Half Dome face-on across Tenaya Canyon), north to **Indian Rock**'s granite arch, and east toward Snow Creek (a trail door, added when that map exists).
+
+A trail door up Yosemite Creek to the Tioga Road (`yosemite_creek`) and the one to Snow Creek are added by the builder only once those maps exist. `tests/north_rim_test.tscn` checks the maps, links, viewers and the Camp 4 trail post; `tests/seams_test.tscn` walks the three rim seams.
+
 ![Glacier Point overlook, with Half Dome across the canyon](docs/glacier_point_overlook.png)
 ![Washburn Point: Half Dome from the south, over the Merced's canyon](docs/glacier_point_washburn.png)
 ![Glacier Point, the whole map](docs/glacier_point_overview.png)
