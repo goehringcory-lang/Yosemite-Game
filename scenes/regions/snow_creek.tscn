@@ -871,29 +871,12 @@ target_spawn = "snow_creek_trailhead"
 minutes = 150
 closure = "tioga_road"
 
-[node name="PackTrailSign" type="StaticBody2D" parent="Entities" unique_id=758497838]
+[node name="NorthDomeTrail" parent="Entities" instance=ExtResource("7_645n8")]
 position = Vector2(176, 608)
-collision_mask = 0
-script = ExtResource("5_vgvix")
-title = "Pack trail"
-text = "The old pack trail goes west along the rim from here, toward Indian Rock and North Dome."
-
-[node name="Sprite" type="Sprite2D" parent="Entities/PackTrailSign" unique_id=525981592]
-texture = ExtResource("6_f0iwd")
-offset = Vector2(0, -16)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/PackTrailSign" unique_id=306122485]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_06yp2")
-
-[node name="Hitbox" type="Area2D" parent="Entities/PackTrailSign" unique_id=1345805876]
-collision_layer = 4
-collision_mask = 0
-monitoring = false
-
-[node name="Shape" type="CollisionShape2D" parent="Entities/PackTrailSign/Hitbox" unique_id=101748338]
-position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_s2uhf")
+label = "Pack trail west, toward Indian Rock and North Dome"
+target_region = "north_dome"
+target_spawn = "snow_creek_trail"
+minutes = 75
 
 [node name="TreeWhiteFir7" type="StaticBody2D" parent="Entities" unique_id=1559912006]
 position = Vector2(45.3733, 56.8551)

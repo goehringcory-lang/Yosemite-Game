@@ -285,6 +285,24 @@
 		},
 		{
 			"hub": "yosemite_valley",
+			"key": "eagle_peak/Eagle Peak",
+			"name": "Eagle Peak",
+			"region": "eagle_peak"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "eagle_peak/Eagle Peak Meadows",
+			"name": "Eagle Peak Meadows",
+			"region": "eagle_peak"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "eagle_peak/El Capitan summit",
+			"name": "El Capitan summit",
+			"region": "eagle_peak"
+		},
+		{
+			"hub": "yosemite_valley",
 			"key": "el_capitan_meadow/El Capitan Meadow",
 			"name": "El Capitan Meadow",
 			"region": "el_capitan_meadow"
@@ -848,6 +866,24 @@
 			"region": "mono_pass"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "north_dome/North Dome",
+			"name": "North Dome",
+			"region": "north_dome"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "north_dome/Indian Rock",
+			"name": "Indian Rock",
+			"region": "north_dome"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "north_dome/Indian Canyon Creek",
+			"name": "Indian Canyon Creek",
+			"region": "north_dome"
+		},
+		{
 			"hub": "glacier_point",
 			"key": "ostrander_lake/Ostrander Lake",
 			"name": "Ostrander Lake",
@@ -1302,6 +1338,48 @@
 			"key": "wawona/Wawona Meadow",
 			"name": "Wawona Meadow",
 			"region": "wawona"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_falls_trail/Yosemite Falls Trail",
+			"name": "Yosemite Falls Trail",
+			"region": "yosemite_falls_trail"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_falls_trail/Columbia Rock",
+			"name": "Columbia Rock",
+			"region": "yosemite_falls_trail"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_falls_trail/Yosemite Falls Trail switchbacks",
+			"name": "Yosemite Falls Trail switchbacks",
+			"region": "yosemite_falls_trail"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_falls_trail/Upper Yosemite Fall view",
+			"name": "Upper Yosemite Fall view",
+			"region": "yosemite_falls_trail"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_point/Top of Yosemite Falls",
+			"name": "Top of Yosemite Falls",
+			"region": "yosemite_point"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_point/Yosemite Creek footbridge",
+			"name": "Yosemite Creek footbridge",
+			"region": "yosemite_point"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "yosemite_point/Yosemite Point",
+			"name": "Yosemite Point",
+			"region": "yosemite_point"
 		},
 		{
 			"hub": "yosemite_valley",
