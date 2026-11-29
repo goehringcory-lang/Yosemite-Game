@@ -40,7 +40,8 @@ func attach(p_session: ClimbSession) -> void:
 	super(p_session)
 	var bus := session.bus
 	bus.move_committed.connect(_on_moved.unbind(1))
-	bus.hip_changed.connect(_on_moved.unbind(1))
+	# Shifting the hips is only a preview: the belayer doesn't take in for it.
+	bus.hip_changed.connect(_update.unbind(1))
 	bus.fall_started.connect(_on_fall_started)
 	bus.fall_caught.connect(_on_fall_caught)
 
@@ -552,10 +553,15 @@ func fall_preview() -> Dictionary:
 
 func remove(piece_id: String) -> void:
 	var p := session.piece(piece_id)
+	var i := session.rope.clipped.find(piece_id)
+	# The draw (or sling) on a bolt or pin comes back to the rack when the rope
+	# leaves it (rolled out of a back-clip, a pin popped): re-clipping takes it
+	# again, and the belay's clean-up only counts pieces still clipped.
+	if p and p.fixed and p.clipped and p.kind != &"anchor":
+		session.rack.give_back("sling" if p.sling_m >= 0.55 else "quickdraw")
 	if p:
 		p.clipped = false
 		p.back_clipped = false
-	var i := session.rope.clipped.find(piece_id)
 	if i >= 0:
 		session.rope.clipped.remove_at(i)
 		(_n().get("gates", {}) as Dictionary).erase(piece_id)

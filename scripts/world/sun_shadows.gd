@@ -490,7 +490,12 @@ func _paint_still() -> void:
 		for cx in range(cx0, cx1 + 1):
 			var bucket: Variant = _still_grid.get(Vector2i(cx, cy))
 			if bucket != null:
-				visible_still.append_array(bucket as Array)
+				# A caster freed since the grid was built (forage picked up, a
+				# visitor gone) would make append_array drop the whole cell,
+				# and with it every other still shadow in it.
+				for caster: Variant in bucket as Array:
+					if is_instance_valid(caster):
+						visible_still.append(caster)
 	if not visible_still.is_empty():
 		_paint_casters(Transform2D.IDENTITY, _still_painter, visible_still, _painted_view, Color.WHITE)
 

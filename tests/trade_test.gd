@@ -140,6 +140,21 @@ func _paying() -> void:
 	check(Market.tab("curry_store") == Market.TAB_CAP, "a tab never holds more than %d" % Market.TAB_CAP)
 	_fresh_pack({"miners_lettuce": 1})
 	check(Barter.pay(100, marty).is_empty() and Inventory.count("miners_lettuce") == 1, "can't pay, nothing is taken")
+	# Small goods that cover a small price go before one big thing whose
+	# overpay would run past the tab's cap and be lost.
+	var big := ""
+	for item: ItemData in ItemDB.ITEMS:
+		if TradeValues.worth_to(marty, item.id) > 20.0 + Market.TAB_CAP + 5.0:
+			big = item.id
+			break
+	check(big != "", "something in the park is worth more than a small price and a full tab")
+	if big != "":
+		_fresh_pack({"miners_lettuce": 12, big: 1})
+		var small_plan := Barter.plan(20, marty)
+		check(not small_plan.is_empty() and not small_plan.taken.has(big),
+			"a small price is paid in small goods, not a %s worth %.0f (%s)" % [big, TradeValues.worth_to(marty, big), small_plan.taken])
+		_fresh_pack({big: 1})
+		check(Barter.plan(20, marty).get("taken", {}).has(big), "with nothing smaller, the big thing still pays")
 	# The guidebook stays in reach on the first morning: a few berries.
 	_fresh_pack({"wild_strawberry": 3})
 	check(Barter.can_afford(20, marty), "three spring strawberries still buy Marty's guidebook")

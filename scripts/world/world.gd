@@ -248,7 +248,9 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if _crossed:
 		_hand_camera_over()
-	if _curfew_pending and not _busy and not _dialogue_open():
+	# Not under a screen that holds the player (the gear tent, the rock bar):
+	# closing it mid-fade would hand the player back while asleep.
+	if _curfew_pending and not _busy and not _dialogue_open() and player.can_act:
 		sleep(true)
 	_pump_preload()
 	_update_seam()

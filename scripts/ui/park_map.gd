@@ -257,6 +257,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pick_input(event)
 	elif event.is_action_pressed("map") or event.is_action_pressed("ui_cancel"):
 		close()
+	elif _tab == Tab.PARK and _looking() and event is InputEventMouseButton \
+			and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		# The wheel is also tab_next/tab_previous; looking round the map it zooms.
+		_look_input(event)
 	elif event.is_action_pressed("ui_focus_next") or event.is_action_pressed("tab_next") or event.is_action_pressed("tab_previous"):
 		_tab = Tab.AREA if _tab == Tab.PARK else Tab.PARK
 		_refresh()

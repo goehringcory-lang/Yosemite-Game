@@ -260,7 +260,10 @@ func test_screen() -> void:
 	check(not is_instance_valid(screen) or screen.is_queued_for_deletion(), "the screen closes itself")
 
 
+## Presses [param action] on the screen as a player would after a beat: the
+## screen drops a Space for SETTLE_S after a read, belay or result comes up.
 func _press(screen: ClimbScreenV2, action: StringName) -> void:
+	screen._settle = 0.0
 	var down := InputEventAction.new()
 	down.action = action
 	down.pressed = true
@@ -410,6 +413,13 @@ func test_polish() -> void:
 	await get_tree().process_frame
 	check(got.is_empty() and is_instance_valid(screen) and not screen.is_queued_for_deletion(), "Result Card keeps ClimbScreenV2 alive until dismissed")
 	check(screen._result_card != null and screen._result_card.visible, "Result Card is shown on top-out")
+	# The Space that topped out (or a mashed one) right as the card comes up
+	# doesn't dismiss it unseen.
+	var mashed := InputEventAction.new()
+	mashed.action = &"use_tool"
+	mashed.pressed = true
+	screen._unhandled_input(mashed)
+	check(got.is_empty() and screen._showing_result, "a Space right as the Result Card comes up is dropped")
 	_press(screen, &"use_tool")
 	await get_tree().process_frame
 	check(got.size() == 1 and got[0][0] == true and (not is_instance_valid(screen) or screen.is_queued_for_deletion()), "Space dismisses Result Card, emits finished, and closes screen")
