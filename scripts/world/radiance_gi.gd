@@ -407,6 +407,9 @@ func _scan() -> void:
 		_room_windows = _region.get_node_or_null("RoomWindows") as RoomWindows
 
 
+var _draw_stamp := 0
+
+
 func _rebuild_static_grid(static_occs: Array[CanvasItem]) -> void:
 	_static_grid.clear()
 	var to_region := _region.get_global_transform().affine_inverse()
@@ -414,7 +417,7 @@ func _rebuild_static_grid(static_occs: Array[CanvasItem]) -> void:
 		var rect := _rect_of(item)
 		var local_rect := (to_region * item.get_global_transform()) * rect
 		var fp := _footprint_of(local_rect)
-		var entry := [item, fp]
+		var entry := [item, fp, -1]
 		var cx0 := floori(fp.position.x / GRID_CELL)
 		var cx1 := floori(fp.end.x / GRID_CELL)
 		var cy0 := floori(fp.position.y / GRID_CELL)
@@ -561,6 +564,8 @@ static func _footprint_of(world_rect: Rect2) -> Rect2:
 func _draw_scene() -> void:
 	var cull := _view.grow(160.0)
 	var occ_color := Color(0.0, 0.0, 0.0, 1.0)
+	_draw_stamp += 1
+	var stamp := _draw_stamp
 
 	# 1a. Static grounded occluder footprints from the coarse spatial grid.
 	if not _static_grid.is_empty() and _region != null and is_instance_valid(_region):
@@ -576,6 +581,9 @@ func _draw_scene() -> void:
 				if bucket == null:
 					continue
 				for entry: Array in bucket:
+					if int(entry[2]) == stamp:
+						continue
+					entry[2] = stamp
 					var raw: Variant = entry[0]
 					if not is_instance_valid(raw):
 						continue

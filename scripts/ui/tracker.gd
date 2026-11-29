@@ -66,7 +66,8 @@ func _process(delta: float) -> void:
 	var phase := int(Time.get_ticks_msec() / 200) % 4
 	if phase != _phase:
 		_phase = phase
-		dirty = true
+		if not _sign.is_empty() and _alpha > 0.0:
+			dirty = true
 	if dirty:
 		queue_redraw()
 
@@ -145,9 +146,10 @@ func _place(out: Dictionary, player: Node2D, old: Dictionary) -> Dictionary:
 static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dictionary:
 	var best: Dictionary = {}
 	var best_far := INF
-	var exits: Array[Node] = region.find_children("*", "RegionExit", true, false)
-	exits.append_array(region.find_children("*", "RegionDoor", true, false))
+	var exits: Array = _region_exits(region)
 	for exit: Node in exits:
+		if not is_instance_valid(exit):
+			continue
 		var to := str(exit.get("target_region"))
 		var lands := Vector2.INF
 		if to != "":
@@ -168,6 +170,17 @@ static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dic
 			var label := str(exit.get("label"))
 			best = {"label": short_label(label if label != "" else MapFog.region_name(to)), "global": (exit as Node2D).global_position, "to": to}
 	return best
+
+
+static func _region_exits(region: Region) -> Array:
+	if region.has_meta("region_ways"):
+		return region.get_meta("region_ways")
+	if region.has_meta("tracker_exits"):
+		return region.get_meta("tracker_exits")
+	var exits: Array = region.find_children("*", "RegionExit", true, false)
+	exits.append_array(region.find_children("*", "RegionDoor", true, false))
+	region.set_meta("tracker_exits", exits)
+	return exits
 
 
 ## "Ledge Trail, down to Curry Village" -> "Ledge Trail".
@@ -206,8 +219,12 @@ static func _quest_spot(region: Region, quest_id: String) -> Vector2:
 	var step := QuestLog.current_step(quest)
 	if not step.is_empty() and str(step.get("type", "")) == "talk":
 		who = str(step.target)
-	for npc in region.find_children("*", "NPC", true, false):
-		var character: CharacterData = npc.get("character")
+	var tree := region.get_tree()
+	var npcs: Array = tree.get_nodes_in_group("talkers") if tree else region.find_children("*", "NPC", true, false)
+	for npc: Node in npcs:
+		if not (npc is NPC) or not region.is_ancestor_of(npc):
+			continue
+		var character: CharacterData = (npc as NPC).character
 		if character and character.id == who and (npc as CanvasItem).is_visible_in_tree():
 			return region.to_local((npc as Node2D).global_position)
 	return Vector2.INF
@@ -261,14 +278,26 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([tip, at - dir * 2.0 + side * 3.0, at - dir * 2.0 - side * 3.0]), Color(GOLD, a))
 
 
+var _hud_panels: Array[Control] = []
+var _hud_panels_for: Node = null
+var _hud_panel_count := -1
+
+
 ## The HUD's panels showing now, in UI pixels.
 func _keep_clear() -> Array[Rect2]:
 	var clear: Array[Rect2] = []
 	if not is_instance_valid(_hud):
 		return clear
-	for panel in _hud.find_children("*", "PanelContainer", true, false):
-		var control := panel as Control
-		if control.is_visible_in_tree() and control.modulate.a > 0.05 and control.get_global_rect().size.x < UiScale.SCREEN.x * 0.6:
+	var child_count := _hud.get_child_count()
+	if _hud_panels_for != _hud or _hud_panel_count != child_count:
+		_hud_panels_for = _hud
+		_hud_panel_count = child_count
+		_hud_panels.clear()
+		for panel in _hud.find_children("*", "PanelContainer", true, false):
+			if panel is Control:
+				_hud_panels.append(panel as Control)
+	for control in _hud_panels:
+		if is_instance_valid(control) and control.is_visible_in_tree() and control.modulate.a > 0.05 and control.get_global_rect().size.x < UiScale.SCREEN.x * 0.6:
 			clear.append(control.get_global_rect().grow(2.0))
 	return clear
 

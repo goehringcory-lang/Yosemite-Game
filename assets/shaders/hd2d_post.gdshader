@@ -1,4 +1,5 @@
 shader_type canvas_item;
+render_mode blend_disabled;
 // HD-2D cinematic post-processing pass (scripts/world/hd2d_post.gd), running on
 // CanvasLayer 2 right after Atmosphere and below all UI/HUD layers (High
 // graphics only).

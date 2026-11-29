@@ -19,6 +19,13 @@ var _rect: ColorRect
 var _mat: ShaderMaterial
 var _tint: CanvasModulate
 var _high := false
+var _last_gloom := -1.0
+var _last_tint := Color(-1, -1, -1, -1)
+var _last_golden := -1.0
+var _last_alpen := -1.0
+var _last_night := -1.0
+var _last_moon := Color(-1, -1, -1, -1)
+var _last_haze := -1.0
 
 
 func _ready() -> void:
@@ -48,22 +55,39 @@ func _process(_delta: float) -> void:
 		return
 	var weather := Weather.today()
 	var clear: float = 1.0 - weather.clouds * 0.75
+	var night := Sun.night()
 	var gloom := 0.0
 	if _high:
-		gloom = HighCountry.storm_gloom() * (1.0 - Sun.night())
+		gloom = HighCountry.storm_gloom() * (1.0 - night)
 		clear *= 1.0 - gloom * 0.85
-	_mat.set_shader_parameter("gloom", gloom)
-	if _tint:
-		_mat.set_shader_parameter("tint", _tint.color)
-	_mat.set_shader_parameter("golden", Sun.golden() * clear)
-	_mat.set_shader_parameter("alpenglow", Sun.alpenglow() * clear)
-	var night := Sun.night()
-	_mat.set_shader_parameter("night", night)
-	_mat.set_shader_parameter("moon_color", Color(0.5, 0.6, 1.0).lerp(Color(0.72, 0.8, 1.0), Sun.moon()))
+	if absf(gloom - _last_gloom) > 0.0005:
+		_last_gloom = gloom
+		_mat.set_shader_parameter("gloom", gloom)
+	if _tint and _tint.color != _last_tint:
+		_last_tint = _tint.color
+		_mat.set_shader_parameter("tint", _last_tint)
+	var golden := Sun.golden() * clear
+	if absf(golden - _last_golden) > 0.0005:
+		_last_golden = golden
+		_mat.set_shader_parameter("golden", golden)
+	var alpen := Sun.alpenglow() * clear
+	if absf(alpen - _last_alpen) > 0.0005:
+		_last_alpen = alpen
+		_mat.set_shader_parameter("alpenglow", alpen)
+	if absf(night - _last_night) > 0.0005:
+		_last_night = night
+		_mat.set_shader_parameter("night", night)
+	var moon_col := Color(0.5, 0.6, 1.0).lerp(Color(0.72, 0.8, 1.0), Sun.moon())
+	if moon_col != _last_moon:
+		_last_moon = moon_col
+		_mat.set_shader_parameter("moon_color", moon_col)
 	var air := haze()
 	if _high:
 		air *= HighCountry.HAZE[clampi(GameClock.season, 0, 3)]
-	_mat.set_shader_parameter("haze", air * (1.0 - night))
+	var haze_v := air * (1.0 - night)
+	if absf(haze_v - _last_haze) > 0.0005:
+		_last_haze = haze_v
+		_mat.set_shader_parameter("haze", haze_v)
 
 
 static var _haze_key := -1
