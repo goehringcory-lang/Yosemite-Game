@@ -217,7 +217,7 @@ func _place_crane_flat_roads() -> void:
 	_long_road("BigOakFlatRoadDown", tile_pos(82.5, CH - 0.5), Vector2(48, 12), "Big Oak Flat Road", "big_oak_flat_junction", "north", 20, 9.2)
 	# West toward the Big Oak Flat Entrance, where Evergreen Road turns off
 	# north to Hetch Hetchy (build_hetch_hetchy.gd).
-	_long_road("BigOakFlatRoadWest", tile_pos(-0.5, 42.5), Vector2(12, 48), "Evergreen Road and Hetch Hetchy Road", "hetch_hetchy", "road_in", 35, 16.0)
+	_long_road("BigOakFlatRoadWest", tile_pos(-0.5, 42.5), Vector2(12, 48), "Evergreen Road and Hetch Hetchy Road", "hetch_hetchy", "road_in", 45, 22.0)
 	# The Tioga Road east: the drive to Tuolumne (its closure and lock hold
 	# as on the map), with its first stop on the way.
 	_drive_on("TiogaRoad", tile_pos(CW - 0.5, 10.5), Vector2(12, 48), "Tioga Road", "tuolumne_meadows", TIOGA_MINUTES, TIOGA_MILES)

@@ -187,7 +187,10 @@ func _place_arch_rock() -> void:
 	_lit("EntranceStation", EP, "entrance_station", 107.5, 18, "Arch Rock Entrance Station",
 		"Rangers take the entrance fee here and hand out the park map. Yosemite Valley is about 10 miles up the road.")
 	decor("ParkSign", EP + "park_sign.png", foot(104.5, 23), Vector2(104, 6))
-	region_exit("ElPortalRoad", Vector2(112 * T, 7.5 * T), Vector2(30, 14), "El Portal Road", "", "").set("travel_to", "yosemite_valley")
+	var up_road := region_exit("ElPortalRoad", Vector2(112 * T, 7.5 * T), Vector2(30, 14), "El Portal Road", "", "")
+	# back up the road to the junction it came down from (World._drive_on)
+	for pair in [["drive_to", "yosemite_valley"], ["stop_region", "big_oak_flat_junction"], ["stop_spawn", "west"], ["minutes", 15], ["miles", 8.0]]:
+		up_road.set(pair[0], pair[1])
 	_road_out("Highway140West", tile_pos(-0.5, 26.5), Vector2(12, 40), "Central Yosemite Highway",
 		"Highway 140 continues west to Mariposa and Merced, outside the park.")
 

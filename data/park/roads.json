@@ -1,0 +1,38 @@
+{
+	"_note": "The park's roads stretch by stretch, for drives that start or end somewhere other than a hub's arrival (Badger Pass, Crane Flat, White Wolf, Hetch Hetchy). Miles and minutes come from the NPS 'More Driving Times' table (nps.gov/yose/planyourvisit/driving.htm), taken as differences between its Valley figures: Big Oak Flat/El Portal Roads junction 6 mi 10 m, El Portal 14 mi 30 m, Crane Flat 16 mi 30 m, Hetch Hetchy 38 mi 1 h 15 m, White Wolf 31 mi 1 h, Tenaya Lake 47 mi 1 h 15 m, Tuolumne Meadows 55 mi 1 h 30 m, Tioga Pass 62 mi 1 h 45 m, Tunnel View 8 mi 15 m, Chinquapin 14 mi 30 m, Badger Pass 20 mi 45 m, Glacier Point 30 mi 1 h, Wawona 27 mi 45 m. Each stretch has its own closure: the Tioga Road shuts east of Crane Flat, the Glacier Point Road beyond Badger Pass. Nodes are region ids, except chinquapin (the Wawona Road fork, no area of its own). Hub to hub drives still come from routes.json. Park.legs_from_region and TravelNet read this; tests/geography_test.tscn checks it.",
+	"nodes": {
+		"yosemite_village": {"lonlat": [-119.5873, 37.7475]},
+		"big_oak_flat_junction": {"lonlat": [-119.669, 37.7213]},
+		"el_portal": {"lonlat": [-119.7843, 37.6747]},
+		"crane_flat": {"lonlat": [-119.7987, 37.7536]},
+		"hetch_hetchy": {"lonlat": [-119.788, 37.9478]},
+		"white_wolf": {"lonlat": [-119.6471, 37.8707]},
+		"yosemite_creek": {"lonlat": [-119.576, 37.852]},
+		"tenaya_lake": {"lonlat": [-119.456, 37.8325]},
+		"tuolumne_meadows": {"lonlat": [-119.3597, 37.8736]},
+		"tioga_pass": {"lonlat": [-119.295, 37.893]},
+		"tunnel_view": {"lonlat": [-119.6772, 37.7156]},
+		"chinquapin": {"lonlat": [-119.6455, 37.6455]},
+		"badger_pass": {"lonlat": [-119.6636, 37.6619]},
+		"glacier_point": {"lonlat": [-119.5738, 37.7306]},
+		"wawona": {"lonlat": [-119.6555, 37.53898]},
+		"mariposa_grove": {"lonlat": [-119.6075, 37.5185]}
+	},
+	"roads": [
+		{"a": "yosemite_village", "b": "big_oak_flat_junction", "miles": 6.0, "minutes": 10, "via": "Northside Drive", "spawn_a": "arrival", "spawn_b": "east"},
+		{"a": "big_oak_flat_junction", "b": "el_portal", "miles": 8.0, "minutes": 15, "via": "El Portal Road", "spawn_a": "west", "spawn_b": "arrival"},
+		{"a": "big_oak_flat_junction", "b": "crane_flat", "miles": 10.0, "minutes": 20, "via": "Big Oak Flat Road", "spawn_a": "north", "spawn_b": "south"},
+		{"a": "crane_flat", "b": "hetch_hetchy", "miles": 22.0, "minutes": 45, "via": "Evergreen Road and Hetch Hetchy Road", "spawn_a": "west", "spawn_b": "road_in"},
+		{"a": "crane_flat", "b": "white_wolf", "miles": 15.0, "minutes": 25, "via": "Tioga Road", "closure": "tioga_road", "spawn_a": "east", "spawn_b": "west"},
+		{"a": "white_wolf", "b": "yosemite_creek", "miles": 6.0, "minutes": 12, "via": "Tioga Road", "closure": "tioga_road", "spawn_a": "east", "spawn_b": "west"},
+		{"a": "yosemite_creek", "b": "tenaya_lake", "miles": 10.5, "minutes": 18, "via": "Tioga Road", "closure": "tioga_road", "spawn_a": "east", "spawn_b": "west"},
+		{"a": "tenaya_lake", "b": "tuolumne_meadows", "miles": 8.0, "minutes": 15, "via": "Tioga Road", "closure": "tioga_road", "spawn_a": "east", "spawn_b": "west"},
+		{"a": "tuolumne_meadows", "b": "tioga_pass", "miles": 7.0, "minutes": 15, "via": "Tioga Road", "closure": "tioga_road", "spawn_a": "arrival", "spawn_b": "west"},
+		{"a": "yosemite_village", "b": "tunnel_view", "miles": 8.0, "minutes": 15, "via": "Southside Drive and Wawona Road", "spawn_a": "arrival", "spawn_b": "arrival"},
+		{"a": "tunnel_view", "b": "chinquapin", "miles": 6.0, "minutes": 10, "via": "Wawona Road", "spawn_a": "arrival", "spawn_b": ""},
+		{"a": "chinquapin", "b": "wawona", "miles": 13.0, "minutes": 20, "via": "Wawona Road", "spawn_a": "", "spawn_b": "arrival"},
+		{"a": "chinquapin", "b": "badger_pass", "miles": 6.0, "minutes": 15, "via": "Glacier Point Road", "spawn_a": "", "spawn_b": "chinquapin"},
+		{"a": "badger_pass", "b": "glacier_point", "miles": 10.0, "minutes": 20, "via": "Glacier Point Road", "closure": "glacier_point_road", "spawn_a": "arrival", "spawn_b": "arrival"},
+		{"a": "wawona", "b": "mariposa_grove", "miles": 4.0, "minutes": 10, "via": "Wawona Road", "spawn_a": "arrival", "spawn_b": "hwy41_north"}
+	]
+}

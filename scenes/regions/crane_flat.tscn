@@ -8456,8 +8456,8 @@ script = ExtResource("61_wwkjh")
 label = "Evergreen Road and Hetch Hetchy Road"
 target_region = "hetch_hetchy"
 target_spawn = "road_in"
-minutes = 35
-miles = 16.0
+minutes = 45
+miles = 22.0
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/BigOakFlatRoadWest" unique_id=1684875074]
 shape = SubResource("RectangleShape2D_036ed")

@@ -4661,8 +4661,8 @@ script = ExtResource("53_xs1pg")
 label = "Hetch Hetchy Road and Evergreen Road"
 target_region = "crane_flat"
 target_spawn = "west"
-minutes = 35
-miles = 16.0
+minutes = 45
+miles = 22.0
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/HetchHetchyRoadOut" unique_id=512201366]
 shape = SubResource("RectangleShape2D_tt7e6")

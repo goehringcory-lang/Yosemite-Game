@@ -1252,7 +1252,7 @@ func _preload_neighbors() -> void:
 	# them, so they only load ahead where there's memory to spare: a whole
 	# hub's pictures are a lot of video memory for an older computer.
 	if not Settings.low() and Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) < PRELOAD_HUBS_UNDER:
-		for leg in Park.legs_from(region.hub_id):
+		for leg in Park.legs_from_region(region.region_id, region.hub_id):
 			var hub := Park.get_hub(leg.to)
 			ids.append(hub.arrival_region if hub.arrival_region != "" else hub.id)
 	# Regions kept from earlier visits that gave back their ground pictures

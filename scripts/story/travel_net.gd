@@ -116,6 +116,15 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 							way.label, float(way.miles)))
 				elif way.drive_to != "":
 					var leg := Park.best_leg(hub, way.drive_to, "drive")
+					if leg.is_empty() and way.stop_region != "" and int(way.minutes) > 0:
+						# a stop on a road inside this hub's own country (White
+						# Wolf east to Yosemite Creek, as World._drive_on): the
+						# road's own seasonal closure holds, not a leg's
+						if way.closure != "" and not Park.is_open(way.closure):
+							continue
+						out.append(_way(region_id, way.stop_region, way.stop_spawn, int(way.minutes), "drive",
+								way.label, float(way.miles)))
+						continue
 					if leg.is_empty() or not leg.open:
 						continue
 					var to: String = way.stop_region if way.stop_region != "" else _arrival(way.drive_to)
@@ -142,6 +151,10 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 				for stop: Dictionary in ShuttleStop.STOPS:
 					if stop.name != way.stop_name and stop.region != region_id:
 						out.append(_way(region_id, stop.region, stop.spawn, ShuttleStop.RIDE_MINUTES, "shuttle", "Valley shuttle", 0.0))
+	# the road table's stretches, from a stop along a road (Badger Pass,
+	# Crane Flat...): a drive on to the next stops, as fast travel can take
+	if Park.road_nodes.has(region_id):
+		out.append_array(_road_ways(region_id))
 	# keep the quickest way to each place
 	var quickest := {}
 	for way in out:
@@ -184,11 +197,28 @@ static func _walk(region_id: String) -> int:
 	return minutes if minutes > 0 else WALK_MINUTES
 
 
+## Park.road_ways out of [param region_id], driven on through a fork with no
+## area of its own (Chinquapin, where the Glacier Point Road leaves the
+## Wawona Road).
+static func _road_ways(region_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var scale := 1.0 - Perks.bonus("high_country_timing") - Perks.bonus("trail_sense")
+	for step in Park.road_ways(region_id):
+		if graph().has(step.to):
+			out.append(_way(region_id, step.to, step.spawn, maxi(5, roundi(step.minutes * scale)), "drive", step.via, step.miles))
+			continue
+		for on in Park.road_ways(step.to):
+			if on.to != region_id and graph().has(on.to):
+				out.append(_way(region_id, on.to, on.spawn, maxi(5, roundi((step.minutes + on.minutes) * scale)), "drive",
+						step.via if step.via == on.via else "%s and %s" % [step.via, on.via], float(step.miles) + float(on.miles)))
+	return out
+
+
 static func _drives(region_id: String, hub: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if hub == "":
 		return out
-	for leg in Park.legs_from(hub):
+	for leg in Park.legs_from_region(region_id, hub):
 		if leg.open:
 			out.append(_way(region_id, _arrival(leg.to), str(leg.spawn), int(leg.minutes), "drive", str(leg.via), float(leg.miles)))
 	return out
