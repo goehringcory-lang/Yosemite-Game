@@ -1,0 +1,74 @@
+# The backcountry trail network
+
+How the game's backcountry areas join, checked against the park's real trails
+(NPS wilderness trailhead map and trail pages, the High Sierra Camp loop).
+`tests/trail_network_test.gd` holds the same list and fails if a link goes
+missing, a stray one appears, a trail is priced as a drive, or a trail with a
+known length takes an unbelievable time. Change both together.
+
+"seam" = walk straight across, no trip. Minutes are game-clock minutes for a
+trail door, each way (up / down where they differ).
+
+The loops, in short:
+
+- **High Sierra Camp loop:** Tuolumne Meadows → Vogelsang → Merced Lake → Sunrise → (Sunrise Lakes, Tenaya Lake) → May Lake → Glen Aulin → Tuolumne Meadows.
+- **John Muir Trail:** Happy Isles → Little Yosemite Valley → Sunrise → Cathedral Lakes → Tuolumne Meadows → Lyell Canyon → Donohue Pass.
+- **Tuolumne River:** Glen Aulin → Grand Canyon of the Tuolumne → Pate Valley → White Wolf.
+- **Tioga Road and its trails:** White Wolf ↔ Ten Lakes ↔ Yosemite Creek → Yosemite Point (top of the falls); Tenaya Lake → Snow Creek → Mirror Lake; Tenaya Lake → Clouds Rest → Little Yosemite Valley.
+- **North Rim:** Camp 4 → Yosemite Falls Trail → Yosemite Point, with Eagle Peak west and North Dome east, and North Dome → Snow Creek.
+
+## Links
+
+| From | To | How | Real trail |
+|---|---|---|---|
+| Tuolumne Meadows | Glen Aulin HSC | seam | Glen Aulin Trail (PCT) from Soda Springs, 5.5 mi |
+| Tuolumne Meadows | Cathedral Lakes | seam | John Muir Trail, 3.5 mi |
+| Tuolumne Meadows | Vogelsang HSC | seam | Rafferty Creek Trail, 7 mi |
+| Tuolumne Meadows | Lyell Canyon | seam | John Muir Trail up the Lyell Fork |
+| Lyell Canyon | Donohue Pass | seam | JMT up the headwall |
+| Glen Aulin HSC | May Lake HSC | 270 min | past McGee Lake, 8.6 mi |
+| Glen Aulin HSC | Grand Canyon of the Tuolumne | seam | down to Waterwheel Falls |
+| Grand Canyon of the Tuolumne | Pate Valley | 300 / 360 min | down the canyon, 10.5 mi |
+| Pate Valley | White Wolf | 360 / 270 min | up past Harden Lake, ~9.5-10 mi |
+| White Wolf | Ten Lakes | 190 min | by Lukens Lake to the Ten Lakes Trail |
+| Yosemite Creek (Tioga Rd) | Ten Lakes | 130 min | Ten Lakes Trail, 6.4 mi |
+| Yosemite Creek (Tioga Rd) | Yosemite Point | 200 min | Yosemite Creek Trail to the top of the falls |
+| White Wolf, Yosemite Creek, Tenaya Lake | each other | Tioga Road drive | Tioga Road |
+| Tenaya Lake | Tuolumne Meadows | seam | Tioga Road |
+| Tenaya Lake | May Lake HSC | seam | May Lake Road (old Tioga Road) + 1.2 mi trail |
+| Tenaya Lake | Clouds Rest | 70 / 60 min | Sunrise trailhead to the Sunrise Lakes / Clouds Rest junction, 2.5 mi |
+| Tenaya Lake | Snow Creek | 150 min | Snow Creek Trail, leaving the road by the May Lake Road |
+| Clouds Rest | Sunrise HSC | 100 min (and 150 by the Forsyth Trail) | Sunrise Lakes Trail, 2.7 mi |
+| Clouds Rest | Little Yosemite Valley | 120 / 150 min | Clouds Rest Trail down the south face to the JMT |
+| Sunrise HSC | Cathedral Lakes | 100 min | JMT over Cathedral Pass, 4.7 mi |
+| Sunrise HSC | Little Yosemite Valley | 210 min | JMT down Sunrise Creek, ~9 mi |
+| Sunrise HSC | Merced Lake HSC | 270 min | Echo Creek Trail, 10 mi |
+| Merced Lake HSC | Little Yosemite Valley | 240 min | Merced River Trail past Bunnell Cascade, 8.5 mi |
+| Merced Lake HSC | Vogelsang HSC | 210 min | Fletcher Creek Trail past Emeric Lake, 7.6 mi |
+| Vogelsang HSC | Lyell Canyon | 200 min | Evelyn Lake and Ireland Creek, ~6.5 mi |
+| Little Yosemite Valley | Half Dome | 90 / 75 min | Half Dome Trail to Sub Dome, 3.6 mi |
+| Little Yosemite Valley | Happy Isles | 150 / 180 min | Mist Trail, 4 mi |
+| Little Yosemite Valley | Illilouette (top of Nevada Fall) | 20 min | JMT, 1 mi |
+| Illilouette (top of Nevada Fall) | Happy Isles | 120 / 150 min | Mist Trail, 3 mi |
+| Illilouette | Glacier Point | seam | Panorama Trail |
+| Happy Isles - Tenaya Creek - Mirror Lake - Tenaya Canyon | | seams | Valley floor |
+| Tenaya Canyon | Crow's Camp | seam | off trail up Tenaya Creek |
+| Tenaya Canyon | Snow Creek | 60 / 45 min | Snow Creek switchbacks, 2.6 mi |
+| Snow Creek | North Dome | 75 min | east of Indian Rock |
+| North Dome, Eagle Peak, Yosemite Falls Trail | Yosemite Point | seams | North Rim trails |
+| Yosemite Falls Trail | Camp 4 | door | Yosemite Falls Trail |
+
+## Known simplifications
+
+- **Tenaya Lake is drawn looking south** (the road along the bottom, the lake
+  and Tenaya Peak beyond, Polly Dome off the bottom edge), but May Lake is
+  drawn north-up. So the May Lake Road leaves Tenaya Lake's bottom edge (north,
+  in that map) and enters May Lake's top edge. Walking it feels continuous on
+  screen; only the compass is off inside May Lake.
+- **Seams cost no extra clock**, so the 5.5 mi to Glen Aulin and the 3.5 mi
+  to Cathedral Lakes pass in a few minutes. A corridor area (tools/hubs/
+  build_corridor.gd) with `Region.walk_minutes` would fix that.
+- **Not in the game yet** (no area where they start): Porcupine Creek trailhead
+  to North Dome, Ten Lakes over Tuolumne Peak to May Lake, Tenaya Lake by
+  Murphy Creek to Glen Aulin, Vogelsang Pass and Lewis Creek to Merced Lake,
+  Young Lakes, Eagle Peak to El Capitan and Tamarack Flat.

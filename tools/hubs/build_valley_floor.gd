@@ -1043,7 +1043,7 @@ func _crows_camp() -> void:
 			if at(x, y) == Terrain.GRANITE:
 				no_trees[y * w + x] = 1
 
-	start_region("CrowsCamp", "crows_camp", "Crow's Camp", Vector2(-119.5420, 37.7480))
+	start_region("CrowsCamp", "crows_camp", "Crow's Camp", Vector2(-119.5310, 37.7550))
 	paint_ground()
 	_save_ground_art("ground_crows_camp", 1975)
 	_place_wall("crows_camp", 111)

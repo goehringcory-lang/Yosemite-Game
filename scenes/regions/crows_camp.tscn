@@ -299,7 +299,7 @@ script = ExtResource("1_qb2we")
 region_id = "crows_camp"
 hub_id = "yosemite_valley"
 display_name = "Crow's Camp"
-geo_anchor = Vector2(-119.542, 37.748)
+geo_anchor = Vector2(-119.531, 37.755)
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=1385889409]
 z_index = -9

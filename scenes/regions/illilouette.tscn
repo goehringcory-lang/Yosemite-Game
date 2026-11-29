@@ -1265,7 +1265,7 @@ position = Vector2(2800, 1312)
 label = "Mist Trail, down past Nevada and Vernal Falls to Happy Isles"
 target_region = "happy_isles"
 target_spawn = "panorama"
-minutes = 150
+minutes = 120
 closure = "mist_trail"
 
 [node name="JohnMuirTrailEast" parent="Entities" unique_id=1460465968 instance=ExtResource("10_d7kng")]

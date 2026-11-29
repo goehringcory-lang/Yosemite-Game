@@ -116,6 +116,14 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 							way.label, float(way.miles)))
 				elif way.drive_to != "":
 					var leg := Park.best_leg(hub, way.drive_to, "drive")
+					# A road on to a stop in the same hub (the Tioga Road east
+					# from White Wolf to Yosemite Creek and Tenaya Lake) has no
+					# leg: World._drive_on drives it anyway, held by its own
+					# closure, so the graph keeps it too.
+					if leg.is_empty() and way.stop_region != "" and int(way.minutes) > 0:
+						if way.closure != "" and not Park.is_open(way.closure):
+							continue
+						leg = {"open": true, "minutes": int(way.minutes), "miles": float(way.miles), "spawn": way.stop_spawn, "via": way.label}
 					if leg.is_empty() or not leg.open:
 						continue
 					var to: String = way.stop_region if way.stop_region != "" else _arrival(way.drive_to)
@@ -131,8 +139,10 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 				if not _door_unlocked(way):
 					continue
 				var minutes := int(way.minutes)
-				# a gate onto a road (Hetch Hetchy Road) is driven, not hiked
-				var trail := "road" if " Road" in str(way.label).get_slice(",", 0) else "trail"
+				# a gate onto a road (Hetch Hetchy Road) is driven, not hiked; a
+				# trail down to a road ("Trail to the Tioga Road") is still hiked
+				var first := str(way.label).get_slice(",", 0)
+				var trail := "road" if " Road" in first and not "Trail" in first else "trail"
 				out.append(_way(region_id, way.target_region, way.target_spawn,
 						minutes if minutes > 0 else DOOR_MINUTES, trail if minutes > 0 else "door",
 						str(way.label).get_slice(",", 0).strip_edges(), 0.0))

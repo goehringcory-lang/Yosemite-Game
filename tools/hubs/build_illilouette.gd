@@ -229,7 +229,7 @@ func _place_exits() -> void:
 	region_exit("PanoramaNorth", tile_pos(NORTH_COL, -0.5), Vector2(48, 12), "Panorama Trail, up to Glacier Point",
 		"glacier_point", "panorama_south")
 	_trail_door("MistTrailDown", foot(87, 40), "Mist Trail, down past Nevada and Vernal Falls to Happy Isles",
-		"happy_isles", "panorama", 150, "mist_trail")
+		"happy_isles", "panorama", 120, "mist_trail")
 	_trail_door("JohnMuirTrailEast", foot(87, 35), "John Muir Trail, to Little Yosemite Valley",
 		"little_yosemite_valley", "jmt", 20)
 
