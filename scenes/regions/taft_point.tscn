@@ -1408,8 +1408,8 @@ shape = SubResource("RectangleShape2D_sad1l")
 position = Vector2(688, 352)
 collision_mask = 0
 script = ExtResource("8_cnim5")
-title = "Crocker Point"
-text = "A quiet granite promontory west of Taft Point along the Pohono Trail. Below you, Bridalveil Fall catches the afternoon wind and El Capitan's southwest face glows orange in late sun."
+title = "Profile Cliff"
+text = "The sheer cliff just west of Taft Point, named for the face its edge makes seen from the Valley floor. The Pohono Trail goes on west from here, down over Bridalveil Creek and out to Dewey and Crocker Points."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CrockerPointSign" unique_id=1277828065]
 texture = ExtResource("9_gcsxx")
@@ -1457,7 +1457,7 @@ position = Vector2(2768, 992)
 collision_mask = 0
 script = ExtResource("8_cnim5")
 title = "Pohono Trail"
-text = "Runs thirteen miles along the south rim of Yosemite Valley, from Glacier Point past Sentinel Dome, Taft Point, and Crocker Point all the way down to Wawona Tunnel."
+text = "Runs thirteen miles along the south rim of Yosemite Valley, from Glacier Point past Sentinel Dome, Taft Point, Dewey Point and Crocker Point all the way down to Tunnel View."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PohonoRimSign" unique_id=284652174]
 texture = ExtResource("9_gcsxx")
@@ -1578,10 +1578,10 @@ place_name = "Taft Point"
 
 [node name="PohonoTrailWest" parent="Entities" unique_id=1036260934 instance=ExtResource("15_cfwlx")]
 position = Vector2(176, 1120)
-label = "Pohono Trail, down along the south rim to Tunnel View"
-target_region = "tunnel_view"
-target_spawn = "arrival"
-minutes = 110
+label = "Pohono Trail, west over Bridalveil Creek to Dewey Point"
+target_region = "dewey_point"
+target_spawn = "pohono_east"
+minutes = 60
 closure = "four_mile_trail"
 
 [node name="TreeLodgepoleD21" type="StaticBody2D" parent="Entities" unique_id=1236439462]
@@ -7133,7 +7133,7 @@ position = Vector2(1616, 272)
 [node name="fissures" type="Marker2D" parent="Markers" unique_id=217785172]
 position = Vector2(1136, 560)
 
-[node name="crocker_point" type="Marker2D" parent="Markers" unique_id=1189015610]
+[node name="profile_cliff" type="Marker2D" parent="Markers" unique_id=1189015610]
 position = Vector2(592, 400)
 
 [node name="roosevelt_meadow" type="Marker2D" parent="Markers" unique_id=606686558]
@@ -7157,10 +7157,10 @@ script = ExtResource("39_drau2")
 display_name = "The Fissures"
 show_on_map = true
 
-[node name="CrockerPoint" type="Marker2D" parent="Places" unique_id=89135544]
+[node name="ProfileCliff" type="Marker2D" parent="Places" unique_id=89135544]
 position = Vector2(592, 400)
 script = ExtResource("39_drau2")
-display_name = "Crocker Point"
+display_name = "Profile Cliff"
 show_on_map = true
 
 [node name="RooseveltMeadow" type="Marker2D" parent="Places" unique_id=834921693]

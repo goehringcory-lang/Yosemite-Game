@@ -257,6 +257,28 @@
 		},
 		{
 			"exit_points": {
+				"bridalveil_creek": {
+					"at": [
+						2576,
+						0
+					],
+					"label": "Glacier Point Road, on to Bridalveil Creek"
+				}
+			},
+			"exits": [
+				"bridalveil_creek"
+			],
+			"hub": "glacier_point",
+			"id": "badger_pass",
+			"indoors": false,
+			"lonlat": [
+				-119.6636,
+				37.6619
+			],
+			"name": "Badger Pass"
+		},
+		{
+			"exit_points": {
 				"yosemite_village": {
 					"at": [
 						480,
@@ -331,6 +353,20 @@
 		},
 		{
 			"exit_points": {
+				"badger_pass": {
+					"at": [
+						688,
+						1776
+					],
+					"label": "Glacier Point Road, on to Badger Pass"
+				},
+				"dewey_point": {
+					"at": [
+						0,
+						1168
+					],
+					"label": "McGurk Meadow trail, to Dewey Point"
+				},
 				"glacier_point": {
 					"at": [
 						1200,
@@ -344,11 +380,21 @@
 						1344
 					],
 					"label": "Mono Meadow Trail, down to Illilouette Creek"
+				},
+				"ostrander_lake": {
+					"at": [
+						1360,
+						224
+					],
+					"label": "Ostrander Lake Trail, 6.2 miles to the stone ski hut"
 				}
 			},
 			"exits": [
+				"badger_pass",
+				"dewey_point",
 				"glacier_point",
-				"illilouette"
+				"illilouette",
+				"ostrander_lake"
 			],
 			"hub": "glacier_point",
 			"id": "bridalveil_creek",
@@ -704,6 +750,44 @@
 				37.7475
 			],
 			"name": "Degnan's"
+		},
+		{
+			"exit_points": {
+				"bridalveil_creek": {
+					"at": [
+						3520,
+						1296
+					],
+					"label": "McGurk Meadow trail, to Glacier Point Road"
+				},
+				"taft_point": {
+					"at": [
+						3344,
+						928
+					],
+					"label": "Pohono Trail, east over Bridalveil Creek to Taft Point"
+				},
+				"tunnel_view": {
+					"at": [
+						80,
+						864
+					],
+					"label": "Pohono Trail, down past Inspiration Point to Tunnel View"
+				}
+			},
+			"exits": [
+				"bridalveil_creek",
+				"taft_point",
+				"tunnel_view"
+			],
+			"hub": "glacier_point",
+			"id": "dewey_point",
+			"indoors": false,
+			"lonlat": [
+				-119.66,
+				37.702
+			],
+			"name": "Dewey Point"
 		},
 		{
 			"exit_points": {
@@ -1669,6 +1753,28 @@
 		},
 		{
 			"exit_points": {
+				"bridalveil_creek": {
+					"at": [
+						1296,
+						1536
+					],
+					"label": "Ostrander Lake Trail, back to Glacier Point Road"
+				}
+			},
+			"exits": [
+				"bridalveil_creek"
+			],
+			"hub": "glacier_point",
+			"id": "ostrander_lake",
+			"indoors": false,
+			"lonlat": [
+				-119.5506,
+				37.6283
+			],
+			"name": "Ostrander Lake"
+		},
+		{
+			"exit_points": {
 				"tuolumne_meadows": {
 					"at": [
 						448,
@@ -1767,24 +1873,24 @@
 		},
 		{
 			"exit_points": {
+				"dewey_point": {
+					"at": [
+						176,
+						1120
+					],
+					"label": "Pohono Trail, west over Bridalveil Creek to Dewey Point"
+				},
 				"glacier_point": {
 					"at": [
 						3056,
 						1040
 					],
 					"label": "Pohono Trail, east to Sentinel Dome and Glacier Point"
-				},
-				"tunnel_view": {
-					"at": [
-						176,
-						1120
-					],
-					"label": "Pohono Trail, down along the south rim to Tunnel View"
 				}
 			},
 			"exits": [
-				"glacier_point",
-				"tunnel_view"
+				"dewey_point",
+				"glacier_point"
 			],
 			"hub": "glacier_point",
 			"id": "taft_point",
@@ -2018,17 +2124,17 @@
 					],
 					"label": "Wawona Road, down to the Valley"
 				},
-				"taft_point": {
+				"dewey_point": {
 					"at": [
 						1008,
 						880
 					],
-					"label": "Pohono Trail, up to Crocker Point and Taft Point"
+					"label": "Pohono Trail, up past Inspiration Point to Dewey Point"
 				}
 			},
 			"exits": [
 				"bridalveil_fall",
-				"taft_point"
+				"dewey_point"
 			],
 			"hub": "yosemite_valley",
 			"id": "tunnel_view",

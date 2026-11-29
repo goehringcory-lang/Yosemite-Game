@@ -44,6 +44,24 @@
 			"region": "ahwahnee_trail"
 		},
 		{
+			"hub": "glacier_point",
+			"key": "badger_pass/Badger Pass",
+			"name": "Badger Pass",
+			"region": "badger_pass"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "badger_pass/Badger Pass Ski Area",
+			"name": "Badger Pass Ski Area",
+			"region": "badger_pass"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "badger_pass/Summit Meadow",
+			"name": "Summit Meadow",
+			"region": "badger_pass"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "big_oak_flat_junction/Big Oak Flat Road Junction",
 			"name": "Big Oak Flat Road Junction",
@@ -204,6 +222,24 @@
 			"key": "curry_village/HUFF",
 			"name": "HUFF",
 			"region": "curry_village"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "dewey_point/Dewey Point",
+			"name": "Dewey Point",
+			"region": "dewey_point"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "dewey_point/Stanford Point",
+			"name": "Stanford Point",
+			"region": "dewey_point"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "dewey_point/Crocker Point",
+			"name": "Crocker Point",
+			"region": "dewey_point"
 		},
 		{
 			"hub": "tuolumne_meadows",
@@ -710,6 +746,24 @@
 			"region": "mono_pass"
 		},
 		{
+			"hub": "glacier_point",
+			"key": "ostrander_lake/Ostrander Lake",
+			"name": "Ostrander Lake",
+			"region": "ostrander_lake"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "ostrander_lake/Ostrander Ski Hut",
+			"name": "Ostrander Ski Hut",
+			"region": "ostrander_lake"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "ostrander_lake/Horse Ridge",
+			"name": "Horse Ridge",
+			"region": "ostrander_lake"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "snow_creek/Snow Creek",
 			"name": "Snow Creek",
@@ -765,8 +819,8 @@
 		},
 		{
 			"hub": "glacier_point",
-			"key": "taft_point/Crocker Point",
-			"name": "Crocker Point",
+			"key": "taft_point/Profile Cliff",
+			"name": "Profile Cliff",
 			"region": "taft_point"
 		},
 		{
