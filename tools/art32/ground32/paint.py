@@ -149,6 +149,9 @@ class Painter:
         self.H = self.th * self.T
         self.grid = np.array(dump["kinds"], np.int32).reshape(self.th, self.tw)
         self.seed = sum(ord(c) * (i + 1) for i, c in enumerate(self.id)) * 7919
+        # The high country (any subalpine or alpine ground): lodgepole needles
+        # on granite sand, short cool turf, borders shaped by snowmelt.
+        self.high = bool(np.isin(self.grid, (SUBALPINE, ALPINE)).any())
 
     # ------------------------------------------------------------ layout
 
@@ -197,6 +200,19 @@ class Painter:
         ty = np.clip(((yy + wy) // T).astype(np.int32), 0, self.th - 1)
         K = natural[ty, tx]
         del tx, ty, wx, wy
+        if self.high:
+            # Up high the meadow, the forest floor and the sand meet in long
+            # tongues and bays, not along the grid's straight runs: a second,
+            # wider warp, used only where both kinds are soft ground (the rock
+            # and cliffs keep the close warp, so what blocks stays put).
+            soft = (MEADOW, WET_MEADOW, SUBALPINE, FOREST, FIR, SAND)
+            wx = (F.fbm(H, W, 46, s + 8, 3) - 0.5) * 52
+            wy = (F.fbm(H, W, 46, s + 9, 3) - 0.5) * 52
+            tx = np.clip(((xx + wx) // T).astype(np.int32), 0, self.tw - 1)
+            ty = np.clip(((yy + wy) // T).astype(np.int32), 0, self.th - 1)
+            K2 = natural[ty, tx]
+            K = np.where(np.isin(K, soft) & np.isin(K2, soft), K2, K)
+            del tx, ty, wx, wy, K2
 
         # Smoothed groups, lowest priority first.
         trail_m, self.trail_b = self._smooth_mask(g == TRAIL, 6, (self.Nm - 0.5) * 0.18)
@@ -305,6 +321,20 @@ class Painter:
         M[(K == FIR) & (P > 0.68)] = MAT["sand"]
         M[np.isin(K, (GRANITE, CLIFF, TALUS, SCREE, ALPINE, SNOW))] = MAT["granite"]
         M[np.isin(K, (SUBALPINE, SAND))] = MAT["sand"]
+        if self.high:
+            # Lodgepole country: grey granite sand, the needles lying thick
+            # under each crown and thinning out into the open, with tufts of
+            # short turf where the snow lay longest.
+            sub = K == SUBALPINE
+            stands = F.blur(self.canopy, 18)
+            litter = stands * 1.3 + (self.Nl - 0.5) * 0.9 + (self.Nm - 0.5) * 0.35 + (self.Ns - 0.5) * 0.08
+            self.litter = np.clip((litter - 0.1) / 0.5, 0.0, 1.0)
+            M[sub & (litter > 0.62) & (self.R > 0.15)] = MAT["needles"]
+            # small, solid pockets (no ring round a stand), fewer far from water
+            wet_pull = F.blur(np.isin(K, WATER_SET + (WET_MEADOW, MEADOW)).astype(np.float32), 40)
+            turf = (self.Nm - 0.5) * 0.9 + (self.Nl - 0.5) * 0.5 + (self.Ns - 0.5) * 0.06 + wet_pull * 0.5 - F.blur(self.canopy, 6) * 0.5
+            M[sub & (turf > 0.26)] = MAT["dryturf"]
+            M[M == MAT["grass"]] = MAT["alpine"]
         M[K == CAMP] = MAT["camp"]
         M[K == TRAIL] = MAT["trail"]
         M[np.isin(K, (ROAD, PARKING))] = MAT["asphalt"]
@@ -388,6 +418,28 @@ class Painter:
         scatter(2, 0.55, 21, sg, TUFTS)
         dots(10, 0.18, 22, sg, [FLOWERS[3], FLOWERS[0]])
 
+        # ---- high-country turf: short, cool, fewer flowers than the Valley's
+        al = m("alpine")
+        al_open = al
+        tone[al] = self.macro(4.0, (0.42, 0.68), 0.24)[al]
+        dt = m("dryturf")
+        tone[dt] = self.macro(4.0, (0.45, 0.7), 0.24)[dt]
+        scatter(3, 0.5, 29, dt, TUFTS)
+        dots(5, 0.25, 30, dt, SEED)
+        scatter(3, 0.5, 18, al, TUFTS)
+        scatter(4, 0.35, 19, al, DARK_BLADES)
+        dots(6, 0.2, 20, al_open, SEED)
+        dots(8, np.where(flower_zone, 0.22, 0.02).astype(np.float32), 24, al_open,
+             [FLOWERS[0], FLOWERS[3], FLOWERS[2], FLOWERS[1]])
+
+        # ---- lodgepole needle litter
+        ne = m("needles")
+        tone[ne] = self.macro(4.0, (0.44, 0.7), 0.24)[ne]
+        scatter(2, 0.5, 25, ne, NEEDLES)
+        dots(16, 0.18, 26, ne, [CONE])
+        dots(20, 0.2, 27, ne, TWIG)
+        dots(5, 0.12, 28, ne, PEBBLE[:2])
+
         # ---- needle duff
         du = m("duff")
         tone[du] = self.macro(3.0, (0.42, 0.68), 0.2)[du]
@@ -429,6 +481,16 @@ class Painter:
         rip = np.sin(xx * 0.18 + yy * 1.1 + self.Nm * 9.0) > 0.88
         tone[sa & rip & (K == SAND)] += 1.0
         dots(3, 0.3, 81, sa, PEBBLE)
+        if self.high:
+            # granite grit and a few stray needles on the open sand
+            hs = sa & (K == SUBALPINE)
+            lit = self.litter
+            # the sand darkens a step where the needles lie thick, broken up
+            tone[hs & (lit + (self.R - 0.5) * 0.5 > 0.55)] -= 1.0
+            scatter(2, (0.08 + lit * 0.62).astype(np.float32), 82, hs, NEEDLES)
+            scatter(4, 0.25, 83, hs, FINE)
+            dots(15, (lit * 0.22).astype(np.float32), 84, hs, [CONE])
+            dots(19, (lit * 0.2).astype(np.float32), 85, hs, TWIG)
 
         # ---- campground dirt
         ca = m("camp")
@@ -550,7 +612,10 @@ class Painter:
         tone[wa] = wt[wa]
         # creeks run shallower and paler, blending into the river or lake they join
         cb = F.blur((K == CREEK).astype(np.float32), 10)
-        tone[wa] += (cb * 1.2)[wa]
+        tone[wa] += (cb * (0.0 if self.high else 1.2))[wa]
+        if self.high:
+            # clear snowmelt over granite: no paler than a shallow run
+            tone[wa & (K == CREEK)] = np.minimum(tone[wa & (K == CREEK)], 6.0)
         tone[lk] = (7.0 - D * 3.8 + (self.Nl - 0.5) * 0.8)[lk]
         # The bed shows through the shallows: cobbles.
         shallow = (wa | lk) & (D < np.where(creek, 0.8, 0.55))
@@ -592,6 +657,9 @@ class Painter:
         # Foam along the shore, broken.
         edge = (wa | lk) & (D < 0.06) & (self.Ns > 0.3)
         fo = edge & (R > 0.2)
+        if self.high:
+            # a narrow creek is all shore: only the odd fleck of foam on it
+            fo &= (K != CREEK) | (R > 0.85)
         over[fo] = np.where((R[fo] > 0.65)[:, None], C["foam_hi"], C["foam"])
         over_m |= fo
         lo = (wa | lk) & (D >= 0.06) & (D < 0.12) & (self.Ns > 0.55) & (R > 0.45)
@@ -620,13 +688,14 @@ class Painter:
         tone[outside] -= 1.0
 
         # Grass leaning over the edges of everything it meets.
-        grassy = np.isin(M, (MAT["grass"], MAT["sedge"])) & ~over_m
+        grassy = np.isin(M, (MAT["grass"], MAT["sedge"], MAT["alpine"], MAT["dryturf"])) & ~over_m
         gb = F.blur(grassy.astype(np.float32), 1)
         fringe = ~grassy & (gb > 0.12) & ~(wa | lk) & ~curb
         blades = [S(["a", "b"], {"a": "g_hi", "b": "g_lo"}), S(["a.a", "b.b"], {"a": "g_hi", "b": "g_lo"}),
                   S(["a"], {"a": "g_hi"}), S([".a", "b."], {"a": "g_hi", "b": "g_lo"})]
-        C["g_hi"] = RAMP["grass"][6]
-        C["g_lo"] = RAMP["grass"][4]
+        turf = "alpine" if self.high else "grass"
+        C["g_hi"] = RAMP[turf][6]
+        C["g_lo"] = RAMP[turf][4]
         dots(2, 0.6, 171, fringe, blades)
         strawy = (M == MAT["straw"]) & ~over_m
         sb = F.blur(strawy.astype(np.float32), 1)

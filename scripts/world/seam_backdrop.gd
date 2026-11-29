@@ -47,12 +47,33 @@ const TREES: Array[String] = [
 	"tree_white_fir", "tree_incense_cedar_a", "tree_incense_cedar_b",
 	"tree_sugar_pine_a", "tree_sugar_pine_b", "tree_ponderosa_a",
 ]
+## The red fir belt (Glacier Point Road, the north rim, White Wolf): firs
+## and lodgepoles, the odd sugar pine, no cedars or ponderosas.
+const TREES_FIR: Array[String] = [
+	"tree_white_fir", "tree_white_fir", "tree_lodgepole_a", "tree_lodgepole_b",
+	"tree_sugar_pine_a", "tree_lodgepole_c",
+]
+## The high country (Tuolumne and up): lodgepole and whitebark pine.
+const TREES_HIGH: Array[String] = [
+	"tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d",
+	"tree_whitebark", "tree_lodgepole_a",
+]
+## From this height (feet) the woods past the maps are the fir belt's, and
+## from the next the high country's (see Climate).
+const FIR_FT := 6500
+const HIGH_WOODS_FT := 8000
 ## The brush: [picture, clear rows above its art, clear rows below it, clear
 ## columns either side]. The manzanita keeps its leaves through the winter,
 ## when the rest is bare twigs.
 const BRUSH: Array = [
 	["plant_fern_a", 8, 0, 4], ["plant_fern_b", 14, 0, 4], ["plant_shrub_a", 2, 4, 2],
 	["plant_shrub_b", 2, 4, 2], ["plant_bracken", 8, 2, 0], ["plant_manzanita", 2, 2, 0],
+]
+## Up high: wind-flattened whitebark pine and a little low willow, no ferns
+## (a name with a slash is a full path under assets/sprites/).
+const BRUSH_HIGH: Array = [
+	["vogelsang/krummholz_0", 2, 4, 0], ["vogelsang/krummholz_1", 6, 4, 0], ["plant_willow_low_b", 0, 4, 4],
+	["vogelsang/krummholz_2", 2, 4, 0],
 ]
 ## Brush stands about this far apart along a map's top and bottom edges and
 ## along its sides (it is wider than it is tall), with gaps: one spot in
@@ -121,6 +142,10 @@ var _bands: Array[Rect2] = []
 ## What stands on them, back to front: [texture, top-left, tint] each.
 var _on_bands: Array = []
 var _band_chunks: Array[Node2D] = []
+## The trees and brush of the woods round the place the player is in (see
+## [method woods_for]).
+var _trees: Array[String] = TREES
+var _brush: Array = BRUSH
 
 ## Painting -> how deep its sky runs down from its top, column by column
 ## ([from x, to x, rows] each), written by tools/seams/wall_skies.py (reading
@@ -198,7 +223,20 @@ func _process(_delta: float) -> void:
 
 
 func _look_key() -> int:
-	return clampi(GameClock.season, 0, 3) * 2 + (1 if Seasons.snow_cover() > SNOW_FLOOR else 0)
+	var belt := 2 if Climate.elevation() >= HIGH_WOODS_FT else (1 if Climate.elevation() >= FIR_FT else 0)
+	return belt * 8 + clampi(GameClock.season, 0, 3) * 2 + (1 if Seasons.snow_cover() > SNOW_FLOOR else 0)
+
+
+## The trees and the brush ([trees, brush]) of the woods at [param feet]:
+## the Valley's mixed conifers and ferns low down, the fir belt above, and
+## lodgepole, whitebark and low willow in the high country, so the woods past
+## a map's edge are the same woods as on it.
+static func woods_for(feet: int) -> Array:
+	if feet >= HIGH_WOODS_FT:
+		return [TREES_HIGH, BRUSH_HIGH]
+	if feet >= FIR_FT:
+		return [TREES_FIR, BRUSH]
+	return [TREES, BRUSH]
 
 
 ## The sky painted along the top of [param region]'s cliff wall painting (a
@@ -250,6 +288,9 @@ func _lay_out() -> void:
 		return
 	var season := clampi(GameClock.season, 0, 3)
 	_snowy = Seasons.snow_cover() > SNOW_FLOOR
+	var woods := woods_for(Climate.elevation())
+	_trees = woods[0]
+	_brush = woods[1]
 	_floor = _floor_texture(_snowy)
 	# What the camera can see (it stops at the edges of rect), on the art's
 	# two-pixel grain like everything standing on the maps.
@@ -266,10 +307,10 @@ func _lay_out() -> void:
 				if to > from:
 					_bands.append(Rect2(from, sky.position.y, to - from, sky.size.y))
 	var trees: Array[Texture2D] = []
-	for tree_name in TREES:
+	for tree_name in _trees:
 		trees.append(_picture(tree_name, season))
 	var brush: Array[Texture2D] = []
-	for plant: Array in BRUSH:
+	for plant: Array in _brush:
 		brush.append(_picture(plant[0], season))
 	# [foot y, texture, top-left, tint] each
 	var under := []
@@ -310,11 +351,11 @@ func _lay_out() -> void:
 						3: on_bands.append(item)
 				var pick := _hash(cell + Vector2i(13, 57))
 				if pick < UNDERSTORY:
-					var kind := int(pick / UNDERSTORY * BRUSH.size()) % BRUSH.size()
+					var kind := int(pick / UNDERSTORY * _brush.size()) % _brush.size()
 					var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
 					var plant: Texture2D = brush[kind]
 					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
-						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(BRUSH[kind][2])), _shade(_gap(root))])
+						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(_brush[kind][2])), _shade(_gap(root))])
 	for i in _maps.size():
 		_line_edges(_maps[i], brush, over)
 	_under = _back_to_front(under)
@@ -465,12 +506,12 @@ func _line_edges(map: Rect2, brush: Array[Texture2D], out: Array) -> void:
 			var along := from + (step + 0.6 * fmod(noise * 11.0, 1.0)) * apart
 			if along > from + length or fmod(noise * 23.0, 1.0) < BRUSH_GAPS or not _faces_woods(map, side, along):
 				continue
-			var kind := int(noise * BRUSH.size()) % BRUSH.size()
+			var kind := int(noise * _brush.size()) % _brush.size()
 			var plant: Texture2D = brush[kind]
 			var size := plant.get_size()
-			var clear_top := float(BRUSH[kind][1])
-			var clear_bottom := float(BRUSH[kind][2])
-			var clear_side := float(BRUSH[kind][3])
+			var clear_top := float(_brush[kind][1])
+			var clear_bottom := float(_brush[kind][2])
+			var clear_side := float(_brush[kind][3])
 			var over := 2.0 + (BRUSH_OVER - 2.0) * fmod(noise * 5.0, 1.0)
 			var at := Vector2.ZERO
 			match side:
@@ -611,6 +652,8 @@ static func _snap(at: Vector2) -> Vector2:
 ## [param tex_name]'s picture for [param season] (the conifers' winter
 ## drawings carry snow, the brush turns in fall).
 static func _picture(tex_name: String, season: int) -> Texture2D:
+	if "/" in tex_name:
+		return load("res://assets/sprites/" + tex_name + ".png")
 	var look: Array = SeasonalDressing._look_for(tex_name)
 	if not look.is_empty() and look[season] != null:
 		return look[season]
