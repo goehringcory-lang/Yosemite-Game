@@ -47,6 +47,13 @@ const SEAM_WAIT_MS := 1500
 ## Arriving within this many pixels of the way back, the player faces away
 ## from it (see _face_away_from_way_back).
 const FACE_AWAY_NEAR := 160.0
+## How far a camera limit the view is up against opens a tick (see
+## _fit_limits): a little over walking pace.
+const LIMIT_EASE := 4
+## How near the view must be to the area past a seam before it is laid out
+## in place of one still in view (see _update_seam): the camera's lead and
+## a little more.
+const SEAM_SOON := 96.0
 
 ## The region the player is in.
 var region: Region
@@ -1059,6 +1066,12 @@ func _update_seam(now := false, busy_ok := false) -> void:
 		if Seam.edge_gap(bounds, region.to_local(exit.global_position), at) >= SEAM_FAR:
 			continue
 		if not (now or _region_ready(exit.target_region)):
+			# Heading for an edge whose area hasn't loaded yet (the loads
+			# queued on arriving take a while in a big hub): read it next,
+			# ahead of the doors and hubs, so it's laid out before the
+			# player reaches the edge rather than holding them there and
+			# popping in on screen.
+			_want_loaded(exit.target_region)
 			continue
 		# Setting up a region for the first time takes a few frames: a
 		# step a frame, and it's laid out once it's ready.
@@ -1080,13 +1093,31 @@ func _update_seam(now := false, busy_ok := false) -> void:
 			best_gap = gap
 	if _same_seam(best, seam):
 		return
+	# Only one area is laid out beside this one at a time. While the one
+	# laid out now is still in view, keep it until the next one is about to
+	# come into view itself: swapped sooner, it vanished from the screen
+	# and the view jumped back off where it had been.
+	if best and seam and not now and _seam_in_view(seam) and not _seam_in_view(best, SEAM_SOON):
+		return
 	_lay_seam(best)
+
+
+## Can the view see (or, by [param margin] more, nearly see) the area past
+## [param s]?
+func _seam_in_view(s: Seam, margin := 0.0) -> bool:
+	var camera := _camera()
+	var half := get_viewport().get_visible_rect().size / camera.zoom / 2.0
+	var view := region.to_local(camera.get_screen_center_position())
+	return Rect2(view - half, half * 2.0).grow(margin).intersects(s.neighbor_bounds())
 
 
 ## Lays [param next] out beside this region (or none, if null), in place of
 ## the seam laid out now.
 func _lay_seam(next: Seam) -> void:
-	_drop_seam()
+	# (the camera's limits are fitted once, for the new one: fitted to no
+	# seam in between, they'd shut and then open again, easing, under a
+	# view looking over the edge)
+	_drop_seam(next == null)
 	if next == null:
 		return
 	seam = next
@@ -1096,7 +1127,7 @@ func _lay_seam(next: Seam) -> void:
 	seam.open(region)
 	# behind the region the player is in, which draws over its own edges
 	move_child(seam.neighbor, 0)
-	_fit_camera()
+	_fit_camera(not _busy)
 	stream.sync()
 
 
@@ -1126,7 +1157,7 @@ func _seam_for(exit: RegionExit) -> Seam:
 
 
 ## Takes the neighbor away (it stays in memory with the other visited regions).
-func _drop_seam() -> void:
+func _drop_seam(fit := true) -> void:
 	if seam == null:
 		return
 	seam.close()
@@ -1134,8 +1165,8 @@ func _drop_seam() -> void:
 		remove_child(seam.neighbor)
 	seam.neighbor.position = Vector2.ZERO
 	seam = null
-	if region:
-		_fit_camera()
+	if region and fit:
+		_fit_camera(not _busy)
 	stream.sync()
 
 
@@ -1144,6 +1175,8 @@ func _physics_process(_delta: float) -> void:
 		_cross_seam()
 	elif not _busy and region and not region.indoors and not _seam_exits(region).is_empty():
 		_keep_on_map()
+	if region and not _busy and not region.indoors:
+		_fit_limits(true)
 
 
 ## Some map rims have gaps (where a river runs off the edge), and walking
@@ -1173,9 +1206,12 @@ func _cross_seam() -> void:
 	seam._blended_b = null
 	var shift := -seam.offset
 	var camera := _camera()
-	# Where the camera's smoothing had got to (the view, less its offset),
-	# for _hand_camera_over to carry on from this frame.
-	_crossed_view = camera.get_screen_center_position() - camera.offset + shift
+	# Where the view was, for _hand_camera_over to carry on from this frame.
+	# The view itself (held inside the camera's limits), not the camera's
+	# smoothing less its offset: up against a limit those differ, and
+	# carrying the difference over threw the view sideways (Ahwahnee trail
+	# into the homestead, 26-44 px in a frame).
+	_crossed_view = camera.get_screen_center_position() + shift
 	_crossed = true
 	var at := player.global_position + shift
 	region = seam.neighbor
@@ -1188,7 +1224,13 @@ func _cross_seam() -> void:
 	player.global_position = at
 	_arrived_at = at
 	(player.get_node("SmoothMotion") as SmoothMotion).shift(shift)
-	_fit_camera()
+	# the limits shift with everything else, so one still opening (see
+	# _fit_limits) carries on from where it had got to
+	camera.limit_left += roundi(shift.x)
+	camera.limit_right += roundi(shift.x)
+	camera.limit_top += roundi(shift.y)
+	camera.limit_bottom += roundi(shift.y)
+	_fit_camera(true)
 	framing.crossed(region, shift)
 	seam_crossed.emit(shift)
 	_arrive()
@@ -1198,16 +1240,24 @@ func _cross_seam() -> void:
 ## Just after crossing a seam, before the camera moves this frame (and after
 ## SmoothMotion has placed it on the drawn player): the camera's smoothing
 ## was in the old region's pixels, so start it afresh here and carry its lag
-## over through the offset (LandmarkFraming.carry), one frame's easing on,
-## as the camera would have moved. The view glides on as if nothing changed.
+## over through the offset (LandmarkFraming.carry), which eases it away as
+## the camera would have. The view glides on as if nothing changed.
 func _hand_camera_over() -> void:
 	_crossed = false
 	var camera := _camera()
-	var target := camera.global_position
-	var eased := clampf(camera.position_smoothing_speed * get_process_delta_time(), 0.0, 1.0)
-	framing.carry = (_crossed_view - target) * (1.0 - eased)
-	camera.offset = Vector2(framing.carry.x + framing.lead.x, framing.tilt + framing.carry.y + framing.lead.y)
+	# Where the view would sit now with no lag carried over (inside the
+	# limits, as the camera draws it); the lag is the gap from where it was.
+	# LandmarkFraming runs after World each frame and eases the carry on by
+	# this frame's step itself (easing it here too skipped the view on by a
+	# frame's worth, 2-3 px, at every crossing).
+	var base := Vector2(framing.lead.x, framing.tilt + framing.lead.y)
+	camera.offset = base
 	camera.reset_smoothing()
+	camera.force_update_scroll()
+	framing.carry = _crossed_view - camera.get_screen_center_position()
+	camera.offset = base + framing.carry
+	camera.reset_smoothing()
+	camera.force_update_scroll()
 	LandmarkFraming.set_offset_on_pixel(camera, camera.offset)
 
 
@@ -1240,6 +1290,12 @@ func _load_region_scene(id: String) -> PackedScene:
 func _preload_neighbors() -> void:
 	if not region.has_meta("exit_targets"):
 		var targets: Array[String] = []
+		# The areas walked into over an edge first: they are laid out
+		# beside this one as the player nears them, and one still loading
+		# then holds the player at the edge (see _update_seam).
+		for exit in _seam_exits(region):
+			if not exit.target_region in targets:
+				targets.append(exit.target_region)
 		for node in _region_ways(region):
 			if is_instance_valid(node):
 				targets.append(node.target_region)
@@ -1396,20 +1452,82 @@ func _camera() -> Camera2D:
 
 ## Keeps the camera on the map, or beside a seam on the map and the next
 ## one. Where one is wider than the other, the SeamBackdrop forest fills in.
-func _fit_camera() -> void:
-	var camera := _camera()
+func _fit_camera(ease := false) -> void:
 	var bounds := region.get_bounds()
 	if seam:
 		bounds = bounds.merge(seam.neighbor_bounds())
-	camera.limit_left = floori(bounds.position.x)
-	camera.limit_top = floori(bounds.position.y)
-	camera.limit_right = ceili(bounds.end.x)
-	camera.limit_bottom = ceili(bounds.end.y)
+	_fit_limits(ease)
 	if seam:
 		var maps: Array[Rect2] = [region.get_bounds(), seam.neighbor_bounds()]
 		backdrop.cover(bounds, maps, [SeamBackdrop.skies_of(region, maps[0]), SeamBackdrop.skies_of(seam.neighbor, maps[1])])
 	else:
 		backdrop.cover(Rect2())
+
+
+## The camera's limits: the map's edges, or beside a seam, both maps' along
+## the way across (so the view can look over the edge) and, the other way,
+## a blend from this map's edges to the next one's as the player nears and
+## crosses it (see _seam_limit). Opening them all at once when a seam was
+## laid out slid the view sideways, 40-90 px in a frame, wherever the next
+## map reaches further along the edge (May Lake's road onto Tenaya Lake).
+##
+## With [param ease] (walking about), a limit the view is up against opens
+## at most LIMIT_EASE pixels a tick, so a seam laid out as the player walks
+## up to the edge lets the view glide on over it instead of jumping.
+func _fit_limits(ease := false) -> void:
+	var camera := _camera()
+	var bounds := region.get_bounds()
+	var lo := bounds.position
+	var hi := bounds.end
+	var half := get_viewport().get_visible_rect().size / camera.zoom / 2.0
+	# (just over a seam the camera hasn't caught up with the shift yet:
+	# where its view was, shifted, see _cross_seam)
+	var view := region.to_local(_crossed_view if _crossed else camera.get_screen_center_position())
+	if seam:
+		var theirs := seam.neighbor_bounds()
+		var axis := 0 if seam.side.x != 0 else 1
+		var other := 1 - axis
+		lo[axis] = minf(lo[axis], theirs.position[axis])
+		hi[axis] = maxf(hi[axis], theirs.end[axis])
+		var at := region.to_local(player.global_position)
+		# 0 a view's depth back from the middle of the overlap, 1 as far
+		# past it: the same either side of the crossing, so nothing moves
+		# when the player steps over
+		var middle := seam.point - Vector2(seam.side) * seam._overlap() * 0.5
+		var into := Vector2(seam.side).dot(at - middle)
+		var t := clampf(0.5 + into / (2.0 * half[axis]), 0.0, 1.0)
+		# as far as the view reaches now, or would centred on the player
+		var reach := half[other] + LandmarkFraming.LEAD[other] + 32.0
+		var need_lo := minf(at[other] - reach, view[other] - half[other] - 1.0)
+		var need_hi := maxf(at[other] + reach, view[other] + half[other] + 1.0)
+		lo[other] = _seam_limit(bounds.position[other], theirs.position[other], need_lo, t, -1.0)
+		hi[other] = _seam_limit(bounds.end[other], theirs.end[other], need_hi, t, 1.0)
+	var want := [floori(lo.x), floori(lo.y), ceili(hi.x), ceili(hi.y)]
+	if ease:
+		var now := [camera.limit_left, camera.limit_top, camera.limit_right, camera.limit_bottom]
+		var edges := [view.x - half.x, view.y - half.y, view.x + half.x, view.y + half.y]
+		for i in 4:
+			var out := -1 if i < 2 else 1
+			var opening: bool = (want[i] - now[i]) * out > 0
+			# up against it, or past it (the lead's offset is added after the
+			# camera keeps to its limits)
+			if opening and (edges[i] - now[i]) * out > -2.0:
+				want[i] = now[i] + out * mini(absi(want[i] - now[i]), LIMIT_EASE)
+	camera.limit_left = want[0]
+	camera.limit_top = want[1]
+	camera.limit_right = want[2]
+	camera.limit_bottom = want[3]
+
+
+## One limit across a seam: from [param mine] to [param theirs] by [param t],
+## but neither further out than the view needs (it wants up to [param need]
+## with the player where they are; [param out] is +1 for a right or bottom
+## limit, -1 for a left or top one), so the limit only moves as far as the
+## view will and the view eases over instead of being let go all at once.
+static func _seam_limit(mine: float, theirs: float, need: float, t: float, out: float) -> float:
+	var inner := minf(mine * out, theirs * out)
+	var want := maxf(need * out, inner)
+	return lerpf(minf(mine * out, want), minf(theirs * out, want), t) * out
 
 
 func _set_paused(paused: bool) -> void:
