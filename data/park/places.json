@@ -560,18 +560,6 @@
 			"region": "mirror_lake"
 		},
 		{
-			"hub": "yosemite_valley",
-			"key": "snow_creek/Snow Creek",
-			"name": "Snow Creek",
-			"region": "snow_creek"
-		},
-		{
-			"hub": "yosemite_valley",
-			"key": "snow_creek/Snow Creek Footbridge",
-			"name": "Snow Creek Footbridge",
-			"region": "snow_creek"
-		},
-		{
 			"hub": "tuolumne_meadows",
 			"key": "mono_pass/Mono Pass",
 			"name": "Mono Pass",
@@ -600,6 +588,18 @@
 			"key": "mono_pass/Parker Pass Creek",
 			"name": "Parker Pass Creek",
 			"region": "mono_pass"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek",
+			"name": "Snow Creek",
+			"region": "snow_creek"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek Footbridge",
+			"name": "Snow Creek Footbridge",
+			"region": "snow_creek"
 		},
 		{
 			"hub": "tuolumne_meadows",
