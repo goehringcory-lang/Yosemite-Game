@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hsc_sunrise_manager.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hsc_sunrise_manager"
+display_name = "Priya Shah"
+years = "1960s"
+affiliation = "Camp manager, Sunrise High Sierra Camp"
+bio = "Camp manager at the Sunrise High Sierra Camp, living at the camp for the season. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Everything up here comes in on a mule or on somebody's back.", "Dinner's at six. You'll hear the bell.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.541, 0.290, 0.416, 1)
+home = "Sunrise High Sierra Camp"
+staff = true
+sources = "Invented for the game. The High Sierra Camps have been staffed each summer by a manager, cooks and camp helpers since the 1920s, and resupplied by mule strings from the Tuolumne Meadows pack station (High Sierra Camps National Register nomination; concession job listings)."

@@ -12,12 +12,12 @@ extends RefCounted
 ##   hair_style                 short, long, braid, bun, bald, wild, none
 ##   beard                      none, mustache, goatee, short, long (+ beard_color)
 ##   hat                        wide, campaign, fedora, bowler, top, cap, painter_cap,
-##                              beanie, bonnet, scarf, headband, helmet, toque (+ hat_color, hat_band)
+##                              beanie, bonnet, scarf, headband, helmet, toque, cowboy (+ hat_color, hat_band)
 ##   top, top2                  shirt color, accent color
 ##   top_style                  shirt, vest, suspenders, jacket, plaid, sweater, coat,
 ##                              shawl, blouse, stripes
 ##   bottom, bottom_style       pants, knickers, skirt, dress (uses top color), coat_long
-##   shoes, socks, sleeve, collar, belt, apron, bandana, badge, glasses
+##   shoes, socks, sleeve, collar, belt, apron, bandana, badge, glasses, chaps (leather over the legs)
 ##   tattoos                    ink color, on bare arms (set sleeve to the skin)
 ##   pack                       pack, frame_pack, haul_bag (+ pack_color)
 ##   carry                      rope, chalk_bag, book, register, basket, loaf, hammer,
@@ -397,6 +397,24 @@ const LOOKS := {
 		"top": "2c3c58", "top_style": "jacket", "top2": "e4dfd2", "bottom": "263044",
 		"belt": "282018", "badge": "d8b454", "shoes": "241e1a",
 	},
+	# The High Sierra Camps' packers and crews (PackTrains, CampCrews)
+	"tuolumne_packer_lead": {"skin": SKIN_TAN, "hair": "6a5a4a", "hair_style": "short", "beard": "mustache", "beard_color": "6a5a4a", "hat": "cowboy", "hat_color": "8a7458", "hat_band": "3a2a1a", "top": "6a8aa8", "top_style": "plaid", "top2": "4a6a88", "bottom": "3a4a62", "chaps": "7a5236", "belt": "3a2418", "shoes": "3a2418", "bandana": "a83a2a", "carry": ["rope"]},
+	"tuolumne_packer": {"skin": SKIN_LIGHT, "hair": "1a1410", "hair_style": "braid", "hat": "cowboy", "hat_color": "5a4a3a", "hat_band": "8a3a2a", "top": "4a6a8a", "top_style": "shirt", "top2": "3a5070", "bottom": "3a4a62", "chaps": "6a4628", "belt": "3a2418", "shoes": "3a2418", "bandana": "d8b040", "carry": ["rope"]},
+	"hsc_glen_aulin_manager": {"skin": SKIN_FAIR, "hair": "8a5a3a", "hair_style": "bun", "top": "6a8a5a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
+	"hsc_glen_aulin_cook": {"skin": SKIN_LIGHT, "hair": "1a1410", "hair_style": "short", "top": "c8503a", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "3a5a8a", "carry": ["loaf"]},
+	"hsc_glen_aulin_housekeeper": {"skin": SKIN_TAN, "hair": "3a2418", "hair_style": "long", "top": "b85a4a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
+	"hsc_may_lake_manager": {"skin": SKIN_LIGHT, "hair": "b8a888", "hair_style": "bald", "top": "5a6a8a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
+	"hsc_may_lake_cook": {"skin": SKIN_BROWN, "hair": "1a1410", "hair_style": "bun", "top": "4a8a5a", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "2a2a2a", "carry": ["loaf"]},
+	"hsc_may_lake_housekeeper": {"skin": SKIN_FAIR, "hair": "c89a5a", "hair_style": "short", "top": "4a8a7a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
+	"hsc_sunrise_manager": {"skin": SKIN_BROWN, "hair": "1a1410", "hair_style": "braid", "top": "8a4a6a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
+	"hsc_sunrise_cook": {"skin": SKIN_FAIR, "hair": "8a8a8a", "hair_style": "short", "top": "d8a040", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "8a3a2a", "carry": ["loaf"]},
+	"hsc_sunrise_housekeeper": {"skin": SKIN_DEEP, "hair": "1a1410", "hair_style": "short", "top": "c8a040", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
+	"hsc_merced_lake_manager": {"skin": SKIN_FAIR, "hair": "d8c8a0", "hair_style": "short", "top": "7a5a3a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
+	"hsc_merced_lake_cook": {"skin": SKIN_DEEP, "hair": "2a1a12", "hair_style": "bun", "top": "5a7aa8", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "5a6a3a", "carry": ["loaf"]},
+	"hsc_merced_lake_housekeeper": {"skin": SKIN_LIGHT, "hair": "6a4a2a", "hair_style": "wild", "top": "6a7a4a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
+	"hsc_vogelsang_manager": {"skin": SKIN_LIGHT, "hair": "c8a070", "hair_style": "long", "top": "3a6a8a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
+	"hsc_vogelsang_cook": {"skin": SKIN_TAN, "hair": "4a3a2a", "hair_style": "short", "top": "9a6aa0", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "3a3a5a", "carry": ["loaf"]},
+	"hsc_vogelsang_housekeeper": {"skin": SKIN_FAIR, "hair": "e0c890", "hair_style": "braid", "top": "9a4a3a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
 }
 
 ## Icons in assets/sprites/story_items.png, left to right.

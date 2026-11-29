@@ -155,16 +155,14 @@ func visited_count() -> int:
 
 ## Walked into camp [param id] (from HighSierraCamps, or the fallback).
 func _on_visited(id: String) -> void:
-	if registry() == null:
-		QuestLog.mark_event("hsc_visit_" + id)
+	QuestLog.mark_event("hsc_visit_" + id)
 	_deliver_mail(id)
 	changed.emit()
 
 
 ## Slept a night at camp [param id] and woke there.
 func _on_stayed(id: String) -> void:
-	if registry() == null:
-		QuestLog.mark_event("hsc_stay_" + id)
+	QuestLog.mark_event("hsc_stay_" + id)
 	var today := Friendship.today()
 	stay_days[id] = today
 	if today - _trip_last_day > 1:
