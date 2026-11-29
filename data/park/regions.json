@@ -519,16 +519,16 @@
 		},
 		{
 			"exit_points": {
-				"mirror_lake": {
+				"tenaya_canyon": {
 					"at": [
 						0,
 						832
 					],
-					"label": "Back down to Mirror Lake"
+					"label": "Back down Tenaya Creek"
 				}
 			},
 			"exits": [
-				"mirror_lake"
+				"tenaya_canyon"
 			],
 			"hub": "yosemite_valley",
 			"id": "crows_camp",
@@ -884,6 +884,28 @@
 				37.733
 			],
 			"name": "Four Mile Trailhead"
+		},
+		{
+			"exit_points": {
+				"tioga_pass": {
+					"at": [
+						2896,
+						2144
+					],
+					"label": "Trail down to Tioga Pass"
+				}
+			},
+			"exits": [
+				"tioga_pass"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "gaylor_lakes",
+			"indoors": false,
+			"lonlat": [
+				-119.268,
+				37.922
+			],
+			"name": "Gaylor Lakes"
 		},
 		{
 			"exit_points": {
@@ -1535,12 +1557,12 @@
 		},
 		{
 			"exit_points": {
-				"crows_camp": {
+				"tenaya_canyon": {
 					"at": [
 						2304,
-						832
+						592
 					],
-					"label": "A faint path up Tenaya Creek"
+					"label": "Tenaya Canyon"
 				},
 				"tenaya_creek": {
 					"at": [
@@ -1551,7 +1573,7 @@
 				}
 			},
 			"exits": [
-				"crows_camp",
+				"tenaya_canyon",
 				"tenaya_creek"
 			],
 			"hub": "yosemite_valley",
@@ -1562,6 +1584,28 @@
 				37.746
 			],
 			"name": "Mirror Lake"
+		},
+		{
+			"exit_points": {
+				"tioga_pass": {
+					"at": [
+						736,
+						80
+					],
+					"label": "Mono Pass Trail, back down to Dana Meadows and the Tioga Road"
+				}
+			},
+			"exits": [
+				"tioga_pass"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "mono_pass",
+			"indoors": false,
+			"lonlat": [
+				-119.232,
+				37.858
+			],
+			"name": "Mono Pass"
 		},
 		{
 			"exit_points": {
@@ -1584,6 +1628,36 @@
 				37.8736
 			],
 			"name": "Parsons Memorial Lodge"
+		},
+		{
+			"exit_points": {
+				"tenaya_canyon": {
+					"at": [
+						400,
+						1504
+					],
+					"label": "Snow Creek Trail, down the switchbacks to Mirror Lake"
+				},
+				"tenaya_lake": {
+					"at": [
+						1616,
+						96
+					],
+					"label": "Snow Creek Trail, north to the Tioga Road"
+				}
+			},
+			"exits": [
+				"tenaya_canyon",
+				"tenaya_lake"
+			],
+			"hub": "yosemite_valley",
+			"id": "snow_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.529,
+				37.762
+			],
+			"name": "Snow Creek"
 		},
 		{
 			"exit_points": {
@@ -1663,6 +1737,44 @@
 		},
 		{
 			"exit_points": {
+				"crows_camp": {
+					"at": [
+						1536,
+						576
+					],
+					"label": "A faint path up Tenaya Creek"
+				},
+				"mirror_lake": {
+					"at": [
+						0,
+						592
+					],
+					"label": "Mirror Lake"
+				},
+				"snow_creek": {
+					"at": [
+						720,
+						352
+					],
+					"label": "Snow Creek Trail, up the switchbacks to the rim"
+				}
+			},
+			"exits": [
+				"crows_camp",
+				"mirror_lake",
+				"snow_creek"
+			],
+			"hub": "yosemite_valley",
+			"id": "tenaya_canyon",
+			"indoors": false,
+			"lonlat": [
+				-119.538,
+				37.75
+			],
+			"name": "Tenaya Canyon"
+		},
+		{
+			"exit_points": {
 				"happy_isles": {
 					"at": [
 						0,
@@ -1714,6 +1826,13 @@
 					],
 					"label": "May Lake Road, to May Lake"
 				},
+				"snow_creek": {
+					"at": [
+						336,
+						1232
+					],
+					"label": "Snow Creek Trail, south past Mount Watkins to the rim of Tenaya Canyon"
+				},
 				"tuolumne_meadows": {
 					"at": [
 						3200,
@@ -1726,6 +1845,7 @@
 				"clouds_rest",
 				"crane_flat",
 				"may_lake",
+				"snow_creek",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",
@@ -1782,6 +1902,44 @@
 				37.7465
 			],
 			"name": "The Ahwahnee"
+		},
+		{
+			"exit_points": {
+				"gaylor_lakes": {
+					"at": [
+						2784,
+						128
+					],
+					"label": "Trail up to the Gaylor Lakes and the Great Sierra Mine"
+				},
+				"mono_pass": {
+					"at": [
+						3952,
+						2816
+					],
+					"label": "Mono Pass Trail, up Parker Pass Creek to Mono Pass"
+				},
+				"tuolumne_meadows": {
+					"at": [
+						16,
+						2272
+					],
+					"label": "Tioga Road, to Tuolumne Meadows"
+				}
+			},
+			"exits": [
+				"gaylor_lakes",
+				"mono_pass",
+				"tuolumne_meadows"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "tioga_pass",
+			"indoors": false,
+			"lonlat": [
+				-119.295,
+				37.893
+			],
+			"name": "Tioga Pass"
 		},
 		{
 			"exit_points": {
@@ -1872,6 +2030,13 @@
 					],
 					"label": "Tioga Road, to Tenaya Lake"
 				},
+				"tioga_pass": {
+					"at": [
+						4464,
+						1472
+					],
+					"label": "Tioga Road, to Tioga Pass"
+				},
 				"tuolumne_lodge": {
 					"at": [
 						4144,
@@ -1907,6 +2072,7 @@
 				"mccauley_cabin",
 				"parsons_lodge",
 				"tenaya_lake",
+				"tioga_pass",
 				"tuolumne_lodge",
 				"tuolumne_store",
 				"tuolumne_visitor_center",

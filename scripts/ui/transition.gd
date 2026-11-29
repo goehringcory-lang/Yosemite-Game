@@ -1,7 +1,7 @@
 class_name Transition
 extends RefCounted
 ## Timing for every change of scene: the fade between places, the door wipe,
-## the trip map's veil and the wipe over the minigame screens.
+## the trip fade and the wipe over the minigame screens.
 ##
 ## Two things keep them smooth. [method run] steps an animation a frame at a
 ## time but never more than [constant MAX_STEP] of real time in one frame,
@@ -23,9 +23,6 @@ const REVEAL_TIME := 0.55
 const DOOR_TIME := 0.5
 ## Over the minigame screens (climbing, the slackline).
 const SCREEN_TIME := 0.4
-## The trip map's veil coming down over the world, and lifting off it.
-const MAP_COVER_TIME := 0.35
-const MAP_LIFT_TIME := 0.5
 
 ## The most real time one frame may move an animation on, in seconds.
 const MAX_STEP := 1.0 / 30.0

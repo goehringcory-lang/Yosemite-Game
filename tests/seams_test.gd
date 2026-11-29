@@ -25,8 +25,11 @@ const SEAMS := {
 	"upper_pines": ["ToCurry", "ToHappyIsles"],
 	"happy_isles": ["ToUpperPines", "ToTenayaCreek"],
 	"tenaya_creek": ["ToHappyIsles", "ToMirrorLake"],
-	"mirror_lake": ["ToTenayaCreek", "ToCrowsCamp"],
-	"crows_camp": ["ToMirrorLake"],
+	"mirror_lake": ["ToTenayaCreek", "ToTenayaCanyon", "ToTenayaCanyonSouth"],
+	# The Mirror Lake loop's two sides go on up Tenaya Canyon, and past the
+	# cairn at the end of its trail a faint path goes on to Crow's Camp.
+	"tenaya_canyon": ["ToMirrorLake", "ToMirrorLakeSouth", "ToCrowsCamp"],
+	"crows_camp": ["ToTenayaCanyon"],
 	"ahwahnee_meadow": ["ToVillage", "ToAhwahnee"],
 	"the_ahwahnee": ["ToStonemanBridge", "NorthsideDriveWest"],
 	"ahwahnee_trail": ["ToHomestead", "ToAhwahnee"],
@@ -35,11 +38,13 @@ const SEAMS := {
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to
 	# Vogelsang.
-	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail"],
+	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "TiogaRoadEast"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne"],
 	"vogelsang": ["ToTuolumne"],
+	# East up the Tioga Road beside the Dana Fork to Tioga Pass.
+	"tioga_pass": ["TiogaRoadWest"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
 	"may_lake": ["MayLakeRoad"],
 	# The south rim: Glacier Point walks on west into Union Point (the Four
