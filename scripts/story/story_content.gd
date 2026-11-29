@@ -46,6 +46,9 @@ static func attach(region: Region) -> void:
 			child.owner = null
 			region.entities.add_child(child)
 		overlay.free()
+	# The pack station the High Sierra Camps' mule strings leave from (after
+	# the dressing, so it can clear its yard of trees).
+	PackTrains.dress(region)
 
 
 ## The scenes laid over region [param region_id] that exist: its story, the

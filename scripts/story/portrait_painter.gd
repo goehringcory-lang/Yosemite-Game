@@ -461,6 +461,27 @@ func _beard(kind: String, c: Color) -> void:
 
 func _hat(kind: String, c: Color, band: Color, _hair: Color) -> void:
 	match kind:
+		"cowboy":
+			# creased crown, brim curled up at both sides
+			shaded(20, 12, 15, 2.4, c)
+			rect(5, 10, 2, 2, c)
+			rect(33, 10, 2, 2, darker(c, 0.2))
+			rect(7, 12, 26, 1, darker(c, 0.25))
+			shaded(20, 7, 7.0, 5, c, -100, 11)
+			# a cattleman's crease: a dent down the middle of the crown, the
+			# top narrowed, and a pinch on each side at the front
+			for x in [13, 14, 26, 27]:
+				px(x, 3, Color(0, 0, 0, 0))
+			px(13, 4, Color(0, 0, 0, 0))
+			px(27, 4, Color(0, 0, 0, 0))
+			for y in [2, 3, 4]:
+				px(20, y, darker(c, 0.35))
+			px(19, 2, Color(0, 0, 0, 0))
+			px(21, 2, Color(0, 0, 0, 0))
+			px(20, 2, darker(c, 0.2))
+			rect(16, 5, 1, 3, darker(c, 0.3))
+			rect(24, 5, 1, 3, darker(c, 0.3))
+			rect(13, 10, 14, 1, band)
 		"wide", "campaign":
 			shaded(20, 12, 15, 2.6, c)
 			rect(5, 12, 30, 1, darker(c, 0.25))

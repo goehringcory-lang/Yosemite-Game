@@ -612,10 +612,11 @@ func _climb_until(game: ClimbMinigame, predicate: Callable) -> bool:
 
 ## Runs [param frames] of a ClimbCheck on the screen, holding what
 ## [param pilot] says (and letting it press keys through the screen).
-## The screen's own _process is paused meanwhile: it would step the check
-## again with the real frame time and no keys held, and on a slow runner
-## those long frames let the swing die before the pilot can grab.
+## The screen's own _process is held off meanwhile: it would step the check
+## too, by the real frame time and with no keys held, so on a slow machine
+## the check would run down its clock between the pilot's steps.
 func _drive(game: ClimbMinigame, pilot: Callable, frames := 1200) -> void:
+	var was := game.is_processing()
 	game.set_process(false)
 	for i in frames:
 		if game._phase != ClimbMinigame.Phase.CRUX or not game._crux.has("check"):
@@ -624,7 +625,7 @@ func _drive(game: ClimbMinigame, pilot: Callable, frames := 1200) -> void:
 		game.step_check(1.0 / 60.0, held)
 		if i % 20 == 0:
 			await get_tree().process_frame
-	game.set_process(true)
+	game.set_process(was)
 
 
 ## The swing, the layback, the piton and the haul on the real screen: they
