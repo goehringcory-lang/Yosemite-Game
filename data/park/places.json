@@ -177,6 +177,36 @@
 		},
 		{
 			"hub": "yosemite_valley",
+			"key": "crane_flat/Crane Flat Fire Lookout",
+			"name": "Crane Flat Fire Lookout",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Crane Flat Campground",
+			"name": "Crane Flat Campground",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Crane Flat Store",
+			"name": "Crane Flat Store",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Tuolumne Grove Trailhead",
+			"name": "Tuolumne Grove Trailhead",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Merced Grove Trailhead",
+			"name": "Merced Grove Trailhead",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
 			"key": "crows_camp/Crow's Camp",
 			"name": "Crow's Camp",
 			"region": "crows_camp"
@@ -470,6 +500,42 @@
 			"region": "glen_aulin"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Grand Canyon of the Tuolumne",
+			"name": "Grand Canyon of the Tuolumne",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/California Falls",
+			"name": "California Falls",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/LeConte Falls",
+			"name": "LeConte Falls",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Waterwheel Falls",
+			"name": "Waterwheel Falls",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Return Creek",
+			"name": "Return Creek",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "grand_canyon_tuolumne/Cathedral Creek",
+			"name": "Cathedral Creek",
+			"region": "grand_canyon_tuolumne"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "half_dome/Half Dome",
 			"name": "Half Dome",
@@ -740,6 +806,18 @@
 			"region": "may_lake"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "merced_grove/Merced Grove",
+			"name": "Merced Grove",
+			"region": "merced_grove"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_grove/Merced Grove Ranger Station",
+			"name": "Merced Grove Ranger Station",
+			"region": "merced_grove"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "merced_lake/Merced Lake",
 			"name": "Merced Lake",
@@ -822,6 +900,30 @@
 			"key": "ostrander_lake/Horse Ridge",
 			"name": "Horse Ridge",
 			"region": "ostrander_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Pate Valley",
+			"name": "Pate Valley",
+			"region": "pate_valley"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Pate Valley bridges",
+			"name": "Pate Valley bridges",
+			"region": "pate_valley"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Piute Creek",
+			"name": "Piute Creek",
+			"region": "pate_valley"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "pate_valley/Trail crew camp",
+			"name": "Trail crew camp",
+			"region": "pate_valley"
 		},
 		{
 			"hub": "yosemite_valley",
@@ -1020,6 +1122,18 @@
 			"key": "tunnel_view/Tunnel View",
 			"name": "Tunnel View",
 			"region": "tunnel_view"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tuolumne_grove/Tuolumne Grove",
+			"name": "Tuolumne Grove",
+			"region": "tuolumne_grove"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tuolumne_grove/The Dead Giant",
+			"name": "The Dead Giant",
+			"region": "tuolumne_grove"
 		},
 		{
 			"hub": "tuolumne_meadows",

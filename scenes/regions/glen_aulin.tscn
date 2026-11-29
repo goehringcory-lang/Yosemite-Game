@@ -1358,6 +1358,9 @@ size = Vector2(28, 12)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_usbcs"]
 size = Vector2(128, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gctwest"]
+size = Vector2(32, 128)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_s0hn0"]
 animations = [{
 "frames": [{
@@ -7127,6 +7130,9 @@ position = Vector2(640, 416)
 [node name="may_lake_trail" type="Marker2D" parent="Markers" unique_id=197554681]
 position = Vector2(368, 1968)
 
+[node name="grand_canyon_trail" type="Marker2D" parent="Markers" unique_id=1871062501]
+position = Vector2(80, 352)
+
 [node name="hsc_glen_aulin" type="Marker2D" parent="Markers" unique_id=239394119]
 position = Vector2(1264, 368)
 
@@ -7196,6 +7202,16 @@ target_spawn = "glen_aulin_trail"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToTuolumne" unique_id=2067847687]
 shape = SubResource("RectangleShape2D_usbcs")
+
+[node name="ToGrandCanyon" type="Area2D" parent="Exits" unique_id=1871062502]
+position = Vector2(0, 352)
+script = ExtResource("62_f3cxb")
+label = "Trail down the Grand Canyon of the Tuolumne"
+target_region = "grand_canyon_tuolumne"
+target_spawn = "glen_aulin_trail"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToGrandCanyon" unique_id=1871062503]
+shape = SubResource("RectangleShape2D_gctwest")
 
 [node name="GlenAulinWall" type="Sprite2D" parent="." unique_id=2011126183]
 z_index = -8
