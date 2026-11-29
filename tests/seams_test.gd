@@ -37,12 +37,15 @@ const SEAMS := {
 	# The high country: the Tioga Road along Tenaya Lake into Tuolumne
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to
-	# Vogelsang.
-	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "TiogaRoadEast"],
+	# Vogelsang, the John Muir Trail east up Lyell Canyon, and the Tioga Road east.
+	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "LyellCanyonTrail", "TiogaRoadEast"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
 	"cathedral_lakes": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne"],
 	"vogelsang": ["ToTuolumne"],
+	# Up Lyell Canyon to its head, and up the headwall toward Donohue Pass.
+	"lyell_canyon": ["ToTuolumne", "ToDonohuePass"],
+	"donohue_pass": ["ToLyellCanyon"],
 	# East up the Tioga Road beside the Dana Fork to Tioga Pass.
 	"tioga_pass": ["TiogaRoadWest"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
@@ -54,7 +57,11 @@ const SEAMS := {
 	"union_point": ["FourMileTrailEast"],
 	"taft_point": ["PohonoTrailEast"],
 	"illilouette": ["PanoramaNorth"],
-	"bridalveil_creek": ["GlacierPointRoadNorth"],
+	"bridalveil_creek": ["GlacierPointRoadNorth", "GlacierPointRoadSouth", "McGurkMeadowTrail"],
+	# Glacier Point Road on down to Badger Pass, and the McGurk Meadow trail
+	# out to the rim at Dewey Point.
+	"badger_pass": ["GlacierPointRoadNorth"],
+	"dewey_point": ["McGurkMeadowTrail"],
 }
 
 var failures := 0
@@ -120,11 +127,17 @@ func _ready() -> void:
 	# from Soda Springs into Glen Aulin, and up Rafferty Creek from the
 	# Lodge toward Vogelsang, each with no trip.
 	for walk: Array in [["west", "move_left", "tenaya_lake"], ["cathedral_lakes_trail", "move_down", "cathedral_lakes"],
-			["glen_aulin_trail", "move_up", "glen_aulin"], ["rafferty_creek_trail", "move_down", "vogelsang"]]:
+			["glen_aulin_trail", "move_up", "glen_aulin"], ["rafferty_creek_trail", "move_down", "vogelsang"],
+			["lyell_canyon_trail", "move_right", "lyell_canyon"]]:
 		await world.go_to_region("tuolumne_meadows", walk[0])
 		for i in 30:
 			await get_tree().process_frame
 		await _walk_across(world, walk[1], walk[2])
+	# From the head of Lyell Canyon up the headwall toward Donohue Pass.
+	await world.go_to_region("lyell_canyon", "south")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "donohue_pass")
 	# North up the May Lake Road from the Tioga Road at Olmsted Point.
 	await world.go_to_region("tenaya_lake", "may_lake_road")
 	for i in 30:

@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://scenes/climb/climb_start.tscn" id="3_r"]
 [ext_resource type="Resource" path="res://data/routes/cathedral_peak.tres" id="4_r"]
 [ext_resource type="Resource" path="res://data/characters/carrie_bethel.tres" id="5_r"]
-[ext_resource type="Resource" path="res://data/routes/lyell_glacier.tres" id="6_r"]
 [ext_resource type="Resource" path="res://data/characters/visitors/visitor_backpacker.tres" id="7_r"]
 [ext_resource type="Resource" path="res://data/characters/hikers/switchback.tres" id="8_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/tuolumne_skyline.tscn" id="skyline_r"]
@@ -42,10 +41,6 @@ route = ExtResource("4_r")
 character = ExtResource("5_r")
 spot = "soda_springs"
 offset = Vector2(32, 16)
-
-[node name="LyellGlacier" parent="." instance=ExtResource("3_r")]
-position = Vector2(4272, 2032)
-route = ExtResource("6_r")
 
 [node name="VisitorBackpacker" parent="." instance=ExtResource("1_r")]
 character = ExtResource("7_r")

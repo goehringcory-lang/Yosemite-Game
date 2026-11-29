@@ -20,19 +20,26 @@ fi
 # A test that hangs (a script that fails to compile can leave one waiting
 # forever) is stopped after this many seconds, so the rest still run.
 TEST_TIMEOUT="${TEST_TIMEOUT:-300}"
+# transitions_test walks every exit in the park, so it grows with each new
+# area (289 s with 60-odd regions); it gets twice the time.
+LONG_TEST_TIMEOUT="${LONG_TEST_TIMEOUT:-600}"
 
 failed=()
 run() {
 	local name="$1"
 	shift
 	local start=$SECONDS
+	local limit="$TEST_TIMEOUT"
+	if [ "$name" = "transitions_test" ]; then
+		limit="$LONG_TEST_TIMEOUT"
+	fi
 	# A script that fails to compile can leave every check passing, so a
 	# SCRIPT ERROR anywhere in the log fails the test too.
-	if timeout "$TEST_TIMEOUT" "$@" > "/tmp/yosemite_${name}.log" 2>&1 && ! grep -q "SCRIPT ERROR" "/tmp/yosemite_${name}.log"; then
+	if timeout "$limit" "$@" > "/tmp/yosemite_${name}.log" 2>&1 && ! grep -q "SCRIPT ERROR" "/tmp/yosemite_${name}.log"; then
 		printf 'PASS  %-16s %4ss\n' "$name" $((SECONDS - start))
 	else
 		printf 'FAIL  %-16s %4ss  (log: /tmp/yosemite_%s.log)\n' "$name" $((SECONDS - start)) "$name"
-		if [ $((SECONDS - start)) -ge "$TEST_TIMEOUT" ]; then
+		if [ $((SECONDS - start)) -ge "$limit" ]; then
 			echo "      timed out; the log ends:"
 			tail -15 "/tmp/yosemite_${name}.log" | sed 's/^/      /'
 		fi
