@@ -51,6 +51,11 @@ const MUSIC_REST := Vector2(30.0, 75.0)
 const MUSIC_START := 2.5
 ## Seconds to fade a piece out when it no longer fits.
 const MUSIC_FADE := 2.5
+## The music sits this far under its volume setting, so at the same
+## setting as the ambience it leaves room for the birds, the water and your
+## own footsteps (the pieces are mastered hot, peaking at -2 dB, about 15 dB
+## over the ambience beds).
+const MUSIC_TRIM_DB := -5.0
 ## Music level indoors, against 1 outside.
 const MUSIC_INDOORS := 0.55
 ## The night piece plays from this hour until morning.
@@ -58,6 +63,7 @@ const NIGHT_FROM := 20
 const NIGHT_UNTIL := 6
 ## Sounds that come in numbered takes (name_1, name_2, ...).
 const VARIANTS := {"step_dirt": 3, "step_snow": 3, "step_wood": 3, "step_wet": 3, "climb_move": 3,
+	"step_rock": 3, "step_grass": 3, "step_gravel": 3, "step_paved": 3, "step_splash": 3,
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
 	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2}
@@ -178,7 +184,8 @@ func _set_bus(bus: StringName, level: int) -> void:
 	if index < 0:
 		return
 	AudioServer.set_bus_mute(index, level <= 0)
-	AudioServer.set_bus_volume_linear(index, float(level) / Settings.MAX_VOLUME)
+	var trim := db_to_linear(MUSIC_TRIM_DB) if bus == BUS_MUSIC else 1.0
+	AudioServer.set_bus_volume_linear(index, float(level) / Settings.MAX_VOLUME * trim)
 
 
 ## Plays sound [param id] once. [param volume_db] is relative to the sound's
@@ -540,7 +547,7 @@ func play_call(id: String) -> AudioStreamPlayer2D:
 	call.global_position = _listener_center() + offset
 	call.stream = stream
 	# Some from nearby, most from farther off.
-	call.volume_db = randf_range(-7.0, 0.0)
+	call.volume_db = randf_range(-5.0, 0.0)
 	call.pitch_scale = 1.0 + randf_range(-0.04, 0.04)
 	call.play()
 	return call
