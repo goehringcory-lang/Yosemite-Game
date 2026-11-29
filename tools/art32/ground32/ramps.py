@@ -12,6 +12,8 @@ RAMPS: dict[str, list[str]] = {
     # High-country turf at 8,000-10,000 feet: short sedge and grass, cooler
     # and greyer than the Valley's June meadow, going gold in the light.
     "alpine": ["1f3326", "283f29", "334b2d", "3f5831", "4c6536", "5b723c", "6c7f44", "808c4f", "969a5d", "aca96f"],
+    # The odd tuft of turf in a dry lodgepole forest: sedge cured toward khaki.
+    "dryturf": ["2c3122", "373d27", "434a2d", "505632", "5e6238", "6d6e40", "7d7a4a", "8e8756", "a09565", "b2a477"],
     # Wet meadow: bluer, denser sedge.
     "sedge": ["173528", "1f4430", "2a5436", "36643b", "437440", "538548", "659552", "7aa55f"],
     # Ponderosa and incense cedar needle duff.

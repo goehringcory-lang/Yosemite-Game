@@ -330,8 +330,10 @@ class Painter:
             litter = stands * 1.3 + (self.Nl - 0.5) * 0.9 + (self.Nm - 0.5) * 0.35 + (self.Ns - 0.5) * 0.08
             self.litter = np.clip((litter - 0.1) / 0.5, 0.0, 1.0)
             M[sub & (litter > 0.62) & (self.R > 0.15)] = MAT["needles"]
-            turf = (self.Nl - 0.5) * 1.0 + (self.Ns - 0.5) * 0.06 - stands * 0.8
-            M[sub & (litter < 0.3) & (turf > 0.14)] = MAT["alpine"]
+            # small, solid pockets (no ring round a stand), fewer far from water
+            wet_pull = F.blur(np.isin(K, WATER_SET + (WET_MEADOW, MEADOW)).astype(np.float32), 40)
+            turf = (self.Nm - 0.5) * 0.9 + (self.Nl - 0.5) * 0.5 + (self.Ns - 0.5) * 0.06 + wet_pull * 0.5 - F.blur(self.canopy, 6) * 0.5
+            M[sub & (turf > 0.26)] = MAT["dryturf"]
             M[M == MAT["grass"]] = MAT["alpine"]
         M[K == CAMP] = MAT["camp"]
         M[K == TRAIL] = MAT["trail"]
@@ -418,9 +420,12 @@ class Painter:
 
         # ---- high-country turf: short, cool, fewer flowers than the Valley's
         al = m("alpine")
-        al_open = al & (K != SUBALPINE)
+        al_open = al
         tone[al] = self.macro(4.0, (0.42, 0.68), 0.24)[al]
-        tone[al & (K == SUBALPINE)] -= 1.0
+        dt = m("dryturf")
+        tone[dt] = self.macro(4.0, (0.45, 0.7), 0.24)[dt]
+        scatter(3, 0.5, 29, dt, TUFTS)
+        dots(5, 0.25, 30, dt, SEED)
         scatter(3, 0.5, 18, al, TUFTS)
         scatter(4, 0.35, 19, al, DARK_BLADES)
         dots(6, 0.2, 20, al_open, SEED)
@@ -607,7 +612,10 @@ class Painter:
         tone[wa] = wt[wa]
         # creeks run shallower and paler, blending into the river or lake they join
         cb = F.blur((K == CREEK).astype(np.float32), 10)
-        tone[wa] += (cb * (0.5 if self.high else 1.2))[wa]
+        tone[wa] += (cb * (0.0 if self.high else 1.2))[wa]
+        if self.high:
+            # clear snowmelt over granite: no paler than a shallow run
+            tone[wa & (K == CREEK)] = np.minimum(tone[wa & (K == CREEK)], 6.0)
         tone[lk] = (7.0 - D * 3.8 + (self.Nl - 0.5) * 0.8)[lk]
         # The bed shows through the shallows: cobbles.
         shallow = (wa | lk) & (D < np.where(creek, 0.8, 0.55))
@@ -649,6 +657,9 @@ class Painter:
         # Foam along the shore, broken.
         edge = (wa | lk) & (D < 0.06) & (self.Ns > 0.3)
         fo = edge & (R > 0.2)
+        if self.high:
+            # a narrow creek is all shore: only the odd fleck of foam on it
+            fo &= (K != CREEK) | (R > 0.85)
         over[fo] = np.where((R[fo] > 0.65)[:, None], C["foam_hi"], C["foam"])
         over_m |= fo
         lo = (wa | lk) & (D >= 0.06) & (D < 0.12) & (self.Ns > 0.55) & (R > 0.45)
@@ -677,7 +688,7 @@ class Painter:
         tone[outside] -= 1.0
 
         # Grass leaning over the edges of everything it meets.
-        grassy = np.isin(M, (MAT["grass"], MAT["sedge"], MAT["alpine"])) & ~over_m
+        grassy = np.isin(M, (MAT["grass"], MAT["sedge"], MAT["alpine"], MAT["dryturf"])) & ~over_m
         gb = F.blur(grassy.astype(np.float32), 1)
         fringe = ~grassy & (gb > 0.12) & ~(wa | lk) & ~curb
         blades = [S(["a", "b"], {"a": "g_hi", "b": "g_lo"}), S(["a.a", "b.b"], {"a": "g_hi", "b": "g_lo"}),

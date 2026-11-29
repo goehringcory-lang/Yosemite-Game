@@ -205,8 +205,8 @@ void fragment() {
 		// drifts lie deepest on bare ground and duff (open meadow melts out
 		// first in spring, the snow lasting in the shade); asphalt (dark and grey) is ploughed, and
 		// so are the lines painted on it (asphalt an art pixel either side)
-		// (Tuolumne's sun-faded Tioga Road is paler: grey up to 0.41)
-		float asphalt = max(step(lum, 0.32) * step(sat, 0.18), step(lum, 0.41) * step(sat, 0.08));
+		// (Tuolumne's sun-faded Tioga Road is paler: grey up to 0.42)
+		float asphalt = max(step(lum, 0.32) * step(sat, 0.18), step(lum, 0.422) * step(sat, 0.08));
 		if (asphalt < 0.5) {
 			vec2 tp = TEXTURE_PIXEL_SIZE * 4.0;
 			vec3 a = texture(TEXTURE, UV - vec2(0.0, tp.y)).rgb;
