@@ -193,8 +193,8 @@ position = Vector2(384, 392)
 [node name="ToOutside" type="Area2D" parent="Exits" unique_id=1582423411]
 position = Vector2(384, 440)
 script = ExtResource("10_405ec")
-label = "Wawona"
-target_region = "wawona"
+label = "Mariposa Grove"
+target_region = "mariposa_grove"
 target_spawn = "grove_museum_door"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToOutside" unique_id=2116234881]
