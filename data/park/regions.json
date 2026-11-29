@@ -1159,16 +1159,16 @@
 		},
 		{
 			"exit_points": {
-				"wawona": {
+				"mariposa_grove": {
 					"at": [
 						384,
 						440
 					],
-					"label": "Wawona"
+					"label": "Mariposa Grove"
 				}
 			},
 			"exits": [
-				"wawona"
+				"mariposa_grove"
 			],
 			"hub": "wawona",
 			"id": "grove_museum",
@@ -1608,6 +1608,36 @@
 				37.823
 			],
 			"name": "Lyell Canyon"
+		},
+		{
+			"exit_points": {
+				"grove_museum": {
+					"at": [
+						3248,
+						832
+					],
+					"label": "Mariposa Grove Museum"
+				},
+				"wawona": {
+					"at": [
+						256,
+						0
+					],
+					"label": "Wawona Road north, to Wawona"
+				}
+			},
+			"exits": [
+				"grove_museum",
+				"wawona"
+			],
+			"hub": "wawona",
+			"id": "mariposa_grove",
+			"indoors": false,
+			"lonlat": [
+				-119.6075,
+				37.5185
+			],
+			"name": "Mariposa Grove"
 		},
 		{
 			"exit_points": {
@@ -2544,13 +2574,6 @@
 					],
 					"label": "Clark Cottage"
 				},
-				"grove_museum": {
-					"at": [
-						3792,
-						2144
-					],
-					"label": "Mariposa Grove Museum"
-				},
 				"hill_studio": {
 					"at": [
 						224,
@@ -2564,6 +2587,13 @@
 						288
 					],
 					"label": "Hodgdon Homestead Cabin"
+				},
+				"mariposa_grove": {
+					"at": [
+						1344,
+						2032
+					],
+					"label": "Wawona Road south, to the Mariposa Grove"
 				},
 				"washburn_cottage": {
 					"at": [
@@ -2605,9 +2635,9 @@
 				"artist_studio",
 				"blacksmith_shop",
 				"clark_cottage",
-				"grove_museum",
 				"hill_studio",
 				"hodgdon_cabin",
+				"mariposa_grove",
 				"washburn_cottage",
 				"wawona_hotel_lobby",
 				"wawona_jail",
@@ -2619,7 +2649,7 @@
 			"indoors": false,
 			"lonlat": [
 				-119.6555,
-				37.5366
+				37.53898
 			],
 			"name": "Wawona"
 		},

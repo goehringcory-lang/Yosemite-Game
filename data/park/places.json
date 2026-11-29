@@ -650,6 +650,72 @@
 			"region": "lyell_canyon"
 		},
 		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Mariposa Grove",
+			"name": "Mariposa Grove",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Mariposa Grove Welcome Plaza",
+			"name": "Mariposa Grove Welcome Plaza",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Washburn Trail",
+			"name": "Washburn Trail",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Grizzly Giant",
+			"name": "Grizzly Giant",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/California Tunnel Tree",
+			"name": "California Tunnel Tree",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Faithful Couple",
+			"name": "Faithful Couple",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Clothespin Tree",
+			"name": "Clothespin Tree",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Mariposa Grove Cabin",
+			"name": "Mariposa Grove Cabin",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Upper Grove",
+			"name": "Upper Grove",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/Wawona Point",
+			"name": "Wawona Point",
+			"region": "mariposa_grove"
+		},
+		{
+			"hub": "wawona",
+			"key": "mariposa_grove/South Entrance",
+			"name": "South Entrance",
+			"region": "mariposa_grove"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "may_lake/May Lake",
 			"name": "May Lake",
@@ -1181,36 +1247,6 @@
 			"hub": "wawona",
 			"key": "wawona/Wawona Meadow",
 			"name": "Wawona Meadow",
-			"region": "wawona"
-		},
-		{
-			"hub": "wawona",
-			"key": "wawona/Mariposa Grove",
-			"name": "Mariposa Grove",
-			"region": "wawona"
-		},
-		{
-			"hub": "wawona",
-			"key": "wawona/Mariposa Grove Welcome Plaza",
-			"name": "Mariposa Grove Welcome Plaza",
-			"region": "wawona"
-		},
-		{
-			"hub": "wawona",
-			"key": "wawona/Grizzly Giant",
-			"name": "Grizzly Giant",
-			"region": "wawona"
-		},
-		{
-			"hub": "wawona",
-			"key": "wawona/California Tunnel Tree",
-			"name": "California Tunnel Tree",
-			"region": "wawona"
-		},
-		{
-			"hub": "wawona",
-			"key": "wawona/Mariposa Grove Museum",
-			"name": "Mariposa Grove Museum",
 			"region": "wawona"
 		},
 		{

@@ -20,7 +20,7 @@ const LANDMARK_REGIONS := {
 	"sentinel_rock": ["four_mile_trailhead"],
 	"royal_arches": ["ahwahnee_meadow", "the_ahwahnee"],
 	"mirror_lake": ["mirror_lake"],
-	"grizzly_giant": ["wawona"],
+	"grizzly_giant": ["mariposa_grove"],
 	"cathedral_peak": ["tuolumne_meadows"],
 }
 

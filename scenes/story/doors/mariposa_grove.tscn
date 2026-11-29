@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/building_door.gd" id="1_y2tvg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hrl8j"]
+size = Vector2(56, 44)
+
+[node name="MariposaGroveDoors" type="Node2D" unique_id=1185700010]
+
+[node name="DoorToGroveMuseum" type="StaticBody2D" parent="." unique_id=705900181]
+position = Vector2(3248, 832)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_y2tvg")
+open_hour = 9
+close_hour = 17
+label = "Mariposa Grove Museum"
+target_region = "grove_museum"
+target_spawn = "door"
+
+[node name="Hitbox" type="Area2D" parent="DoorToGroveMuseum" unique_id=1645749492]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="DoorToGroveMuseum/Hitbox" unique_id=647777626]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_hrl8j")
+
+[node name="grove_museum_door" type="Marker2D" parent="." unique_id=1609105501]
+position = Vector2(3248, 872)
+
