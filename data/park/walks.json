@@ -682,6 +682,84 @@
 				496
 			]
 		},
+		"merced_lake": {
+			"camp@hsc_merced_lake_housekeeper|corral@hsc_merced_lake_housekeeper": [
+				2200,
+				1064,
+				2860,
+				924,
+				2856,
+				920
+			],
+			"camp@hsc_merced_lake_housekeeper|dining_tent@hsc_merced_lake_housekeeper": [
+				2200,
+				1064,
+				2060,
+				1004,
+				2056,
+				1004
+			],
+			"camp@hsc_merced_lake_manager|dining_tent@hsc_merced_lake_manager": [
+				2280,
+				1076,
+				2140,
+				1004,
+				2136,
+				1004
+			],
+			"corral@hsc_merced_lake_cook|kitchen@hsc_merced_lake_cook": [
+				2808,
+				920,
+				2516,
+				996,
+				2284,
+				1004,
+				2280,
+				1000
+			],
+			"corral@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
+				2856,
+				920,
+				2204,
+				1068,
+				2200,
+				1064
+			],
+			"corral@hsc_merced_lake_manager|camp@hsc_merced_lake_manager": [
+				2784,
+				904,
+				2284,
+				1076,
+				2280,
+				1076
+			],
+			"dining_tent@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
+				2056,
+				1004,
+				2204,
+				1068,
+				2200,
+				1064
+			],
+			"dining_tent@hsc_merced_lake_manager|corral@hsc_merced_lake_manager": [
+				2136,
+				1004,
+				2788,
+				908,
+				2784,
+				904
+			],
+			"kitchen@hsc_merced_lake_cook|corral@hsc_merced_lake_cook": [
+				2280,
+				1000,
+				2516,
+				948,
+				2812,
+				924,
+				2808,
+				920
+			]
+		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker|exit:ToTenayaCreek": [
 				1176,
@@ -1286,6 +1364,40 @@
 				610
 			]
 		},
+		"merced_lake": {
+			"camp@hsc_merced_lake_housekeeper": [
+				2200,
+				1064
+			],
+			"camp@hsc_merced_lake_manager": [
+				2280,
+				1076
+			],
+			"corral@hsc_merced_lake_cook": [
+				2808,
+				920
+			],
+			"corral@hsc_merced_lake_housekeeper": [
+				2856,
+				920
+			],
+			"corral@hsc_merced_lake_manager": [
+				2784,
+				904
+			],
+			"dining_tent@hsc_merced_lake_housekeeper": [
+				2056,
+				1004
+			],
+			"dining_tent@hsc_merced_lake_manager": [
+				2136,
+				1004
+			],
+			"kitchen@hsc_merced_lake_cook": [
+				2280,
+				1000
+			]
+		},
 		"mirror_lake": {
 			"lakeshore@traveler_day_hiker": [
 				1176,
@@ -1481,6 +1593,11 @@
 				"MistTrailDown",
 				"jmt",
 				150
+			],
+			"merced_lake": [
+				"MercedLakeTrail",
+				"merced_river_trail",
+				240
 			]
 		},
 		"may_lake": {
@@ -1488,6 +1605,13 @@
 				"GlenAulinTrail",
 				"may_lake_trail",
 				270
+			]
+		},
+		"merced_lake": {
+			"little_yosemite_valley": [
+				"MercedRiverTrail",
+				"merced_lake_trail",
+				240
 			]
 		},
 		"taft_point": {
