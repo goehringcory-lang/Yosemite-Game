@@ -1125,6 +1125,222 @@
 				208.0,
 				944.0
 			]
+		},
+		{
+			"id": "clouds_rest",
+			"region": "clouds_rest",
+			"title": "Clouds Rest",
+			"stand": "benchmark",
+			"lonlat": [
+				-119.4897,
+				37.7676
+			],
+			"radius_m": 9000.0,
+			"line": "You are higher than Half Dome, and looking down on its back. Tenaya Canyon falls away under your right hand, four and a half thousand feet.",
+			"sights": [
+				"clouds_rest",
+				"tenaya_lake",
+				"sunrise_camp",
+				"little_yosemite_valley",
+				"half_dome",
+				"mirror_lake"
+			],
+			"landmarks": [
+				"half_dome",
+				"mount_watkins",
+				"tenaya_canyon",
+				"north_dome",
+				"mount_hoffmann",
+				"tenaya_lake",
+				"tenaya_peak",
+				"cathedral_peak",
+				"clark_range",
+				"mount_starr_king",
+				"el_capitan",
+				"clouds_rest"
+			],
+			"quiz": "mount_watkins",
+			"quiz_target": "mt_watkins",
+			"panorama": {
+				"title": "Clouds Rest",
+				"vantage": "clouds_rest",
+				"from": 95.0,
+				"to": 405.0,
+				"wrap": 90.0,
+				"ground": "valley_forest",
+				"density": [
+					[
+						95.0,
+						5.0
+					],
+					[
+						200.0,
+						6.0
+					],
+					[
+						230.0,
+						9.0
+					],
+					[
+						290.0,
+						9.0
+					],
+					[
+						320.0,
+						5.0
+					],
+					[
+						405.0,
+						5.0
+					]
+				],
+				"backdrop": [
+					{
+						"k": "sierra_crest",
+						"b": 110.0,
+						"s": 1.0,
+						"l": 0.0
+					},
+					{
+						"k": "sierra_crest",
+						"b": 395.0,
+						"s": 0.7,
+						"l": 0.0
+					}
+				],
+				"elevation": "9,926 ft",
+				"targets": [
+					{
+						"id": "mt_florence",
+						"name": "Mount Florence",
+						"k": "mt_florence",
+						"l": 0.0,
+						"s": 0.9,
+						"bearing": 102.0,
+						"stat": "12,561 ft",
+						"mi": 10.6,
+						"text": "The big snowy peak at the head of the Merced, east past the Clark Range. Its snowmelt runs down past Merced Lake to the Valley."
+					},
+					{
+						"id": "mt_clark",
+						"name": "Mount Clark",
+						"k": "mt_clark",
+						"l": 0.0,
+						"s": 1.0,
+						"bearing": 145.0,
+						"stat": "11,522 ft",
+						"mi": 6.0,
+						"text": "The sharp tooth of the Clark Range to the south-east, across the Merced's canyon. Clarence King and James Gardiner climbed it in 1866."
+					},
+					{
+						"id": "mt_starr_king",
+						"name": "Mount Starr King",
+						"k": "mt_starr_king",
+						"l": 1.0,
+						"s": 0.8,
+						"bearing": 202.0,
+						"stat": "9,092 ft",
+						"mi": 5.2,
+						"text": "The steep bald dome south across Little Yosemite Valley, lower than you. It has no trail to its top."
+					},
+					{
+						"id": "half_dome",
+						"name": "Half Dome",
+						"k": "half_dome",
+						"l": 1.0,
+						"s": 1.25,
+						"bearing": 238.0,
+						"stat": "8,842 ft",
+						"mi": 2.8,
+						"text": "Below you, a thousand feet down: from here you look onto its rounded back and the line of the cables, with the sheer face dropping off on the right."
+					},
+					{
+						"id": "glacier_point",
+						"name": "Glacier Point",
+						"k": "glacier_point",
+						"l": 0.0,
+						"s": 0.7,
+						"bearing": 241.0,
+						"stat": "7,214 ft",
+						"mi": 5.3,
+						"text": "The rim beyond Half Dome, small and far, where the railing at Glacier Point looks back up at this ridge."
+					},
+					{
+						"id": "el_capitan",
+						"name": "El Capitan",
+						"k": "el_capitan",
+						"l": 0.0,
+						"s": 0.5,
+						"bearing": 254.0,
+						"stat": "7,573 ft",
+						"mi": 8.4,
+						"text": "Far down the Valley, a small pale prow at the end of the slot. You are 2,300 feet higher than its summit."
+					},
+					{
+						"id": "north_dome",
+						"name": "North Dome",
+						"k": "north_dome",
+						"l": 1.0,
+						"s": 0.8,
+						"bearing": 266.0,
+						"stat": "7,542 ft",
+						"mi": 4.0,
+						"text": "The rounded dome on the Valley's north rim, above the Royal Arches, small and low from up here."
+					},
+					{
+						"id": "mt_watkins",
+						"name": "Mount Watkins",
+						"k": "mt_watkins",
+						"l": 2.0,
+						"s": 1.4,
+						"bearing": 280.0,
+						"stat": "8,500 ft",
+						"mi": 1.6,
+						"text": "Right across Tenaya Canyon, near enough to see its trees: the broad pale peak over Mirror Lake, named for the photographer Carleton Watkins."
+					},
+					{
+						"id": "mt_hoffmann",
+						"name": "Mount Hoffmann",
+						"k": "mt_hoffmann",
+						"l": 0.0,
+						"s": 1.0,
+						"bearing": 348.0,
+						"stat": "10,850 ft",
+						"mi": 5.5,
+						"text": "The one thing higher than you in this direction, near the very center of the park, with May Lake tucked under its south face."
+					},
+					{
+						"id": "tenaya_peak",
+						"name": "Tenaya Peak",
+						"k": "tenaya_peak",
+						"l": 1.0,
+						"s": 0.9,
+						"bearing": 378.0,
+						"stat": "10,301 ft",
+						"mi": 4.7,
+						"text": "Up the canyon to the north-east, its slabs sweeping down to Tenaya Lake, where this trail started."
+					},
+					{
+						"id": "cathedral_peak",
+						"name": "Cathedral Peak",
+						"k": "cathedral_peak",
+						"l": 0.0,
+						"s": 0.7,
+						"bearing": 400.0,
+						"stat": "10,911 ft",
+						"mi": 7.2,
+						"text": "The spire on the skyline to the north-east, above Cathedral Lakes and the John Muir Trail."
+					}
+				]
+			},
+			"spot": {
+				"place": "Clouds Rest",
+				"center": true
+			},
+			"pos": [
+				720.0,
+				1960.0
+			]
 		}
 	]
 }

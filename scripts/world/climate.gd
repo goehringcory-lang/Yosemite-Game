@@ -47,6 +47,7 @@ const ELEVATION := {
 	"donohue_pass": 10200,
 	"may_lake": 9270,
 	"sunrise_camp": 9400,
+	"clouds_rest": 9500,
 	"yosemite_falls_trail": 4900,
 	"yosemite_point": 6700,
 	"eagle_peak": 7500,

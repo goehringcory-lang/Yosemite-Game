@@ -1038,6 +1038,26 @@
 				976.0,
 				944.0
 			]
+		},
+		{
+			"id": "clouds_rest_cache",
+			"region": "clouds_rest",
+			"title": "Junction Woods Stash",
+			"text": "Wedged under a boulder in the woods above the Clouds Rest junction, a mid-size nut and a sealed bag of jerky, left by a backpacker who camped at the junction and lightened the pack for the climb. The note with them just says: worth it.",
+			"rumor": "From the top of Clouds Rest, something glinted back along the ridge to the north-east, in the woods where the trail leaves the junction.",
+			"reward": {
+				"nut_mid": 1.0,
+				"beef_jerky": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"vista": "clouds_rest",
+			"cache": true,
+			"pos": [
+				1824,
+				1304
+			]
 		}
 	]
 }

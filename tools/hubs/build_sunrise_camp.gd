@@ -214,7 +214,7 @@ func _place_signs() -> void:
 	_info_sign("TarnSign", foot(19, 47), "The Hidden Tarn",
 		"A small lake tucked in the saddle between the two granite domes behind camp. Few guests ever find it.")
 	_info_sign("SunriseLakesSign", foot(5, 53), "Sunrise Lakes Trail",
-		"West over the shoulder of Sunrise Mountain to the three Sunrise Lakes, then down to Tenaya Lake: about five miles.")
+		"West over the shoulder of Sunrise Mountain to the three Sunrise Lakes and the junction below Clouds Rest, then down the switchbacks to Tenaya Lake: about seven and a half miles.")
 	_info_sign("JMTJunctionSign", foot(45.5, 58), "John Muir Trail",
 		"North: Cathedral Pass, Cathedral Lakes, Tuolumne Meadows. South: Sunrise Creek, Little Yosemite Valley, Happy Isles. East: Echo Creek and Merced Lake High Sierra Camp, about ten miles.")
 
@@ -224,11 +224,14 @@ func _place_trails() -> void:
 		"John Muir Trail, north up Long Meadow over Cathedral Pass to Cathedral Lakes",
 		"cathedral_lakes", "south", 100, "tioga_road")
 	_trail_door("SunriseLakesTrail", foot(1, 55),
-		"Sunrise Lakes Trail, west past the Sunrise Lakes to Tenaya Lake",
-		"tenaya_lake", "sunrise_trailhead", 160, "tioga_road")
+		"Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake",
+		"clouds_rest", "sunrise_lakes_trail", 100, "tioga_road")
 	_trail_door("JMTSouth", foot(36.6, 61.8),
 		"John Muir Trail, down Sunrise Creek to Little Yosemite Valley",
 		"little_yosemite_valley", "half_dome_trail", 210, "tioga_road")
+	_trail_door("ForsythTrail", foot(33.6, 61.8),
+		"Forsyth Trail, west off the John Muir Trail through the red firs to the Clouds Rest junction",
+		"clouds_rest", "forsyth_trail", 150, "tioga_road")
 	if ResourceLoader.exists(MERCED_LAKE):
 		_trail_door("MercedLakeTrail", foot(94, 59.6),
 			"Merced Lake Trail, down Echo Creek to Merced Lake",

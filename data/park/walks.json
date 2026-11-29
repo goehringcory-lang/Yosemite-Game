@@ -2303,6 +2303,23 @@
 				100
 			]
 		},
+		"clouds_rest": {
+			"little_yosemite_valley": [
+				"CloudsRestTrailSouth",
+				"half_dome_trail",
+				120
+			],
+			"sunrise_camp": [
+				"SunriseLakesTrail",
+				"sunrise_lakes_trail",
+				100
+			],
+			"tenaya_lake": [
+				"SunriseTrailNorth",
+				"sunrise_trailhead",
+				60
+			]
+		},
 		"crane_flat": {
 			"big_oak_flat_junction": [
 				"BigOakFlatRoadDown",
@@ -2423,6 +2440,11 @@
 				"south",
 				100
 			],
+			"clouds_rest": [
+				"SunriseLakesTrail",
+				"sunrise_lakes_trail",
+				100
+			],
 			"little_yosemite_valley": [
 				"JMTSouth",
 				"half_dome_trail",
@@ -2432,11 +2454,6 @@
 				"MercedLakeTrail",
 				"echo_creek_trail",
 				270
-			],
-			"tenaya_lake": [
-				"SunriseLakesTrail",
-				"sunrise_trailhead",
-				160
 			]
 		},
 		"taft_point": {

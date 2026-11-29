@@ -3,7 +3,7 @@ extends Node
 ## stands where it should and has what the real one has, it is hike-in only
 ## (every way out is a long trail on foot, none a road or a seam), the trails
 ## join the regions they really join (Cathedral Lakes over Cathedral Pass,
-## Tenaya Lake by the Sunrise Lakes, Little Yosemite Valley down Sunrise
+## the Clouds Rest junction by the Sunrise Lakes, Little Yosemite Valley down Sunrise
 ## Creek) both ways, its camp file names markers the map has, and walking
 ## the John Muir Trail in from Cathedral Lakes arrives at the top of Long
 ## Meadow.
@@ -89,8 +89,9 @@ func test_trails(region: Region) -> void:
 			check(child.minutes >= 60, "%s is a long trail on foot (%d min)" % [child.name, child.minutes])
 	var want := {
 		"JMTNorth": ["cathedral_lakes", "south"],
-		"SunriseLakesTrail": ["tenaya_lake", "sunrise_trailhead"],
+		"SunriseLakesTrail": ["clouds_rest", "sunrise_lakes_trail"],
 		"JMTSouth": ["little_yosemite_valley", "half_dome_trail"],
+		"ForsythTrail": ["clouds_rest", "forsyth_trail"],
 	}
 	for door_name in want:
 		var door: RegionDoor = doors.get(door_name)
@@ -114,7 +115,7 @@ func test_camp_file(region: Region) -> void:
 ## The neighbors' trails lead back to Sunrise, to spots it has.
 func test_neighbors() -> void:
 	var sunrise: Region = load(REGION).instantiate()
-	for pair: Array in [["cathedral_lakes", "JMTSouth"], ["tenaya_lake", "SunriseLakesTrail"], ["little_yosemite_valley", "JMTSunriseCreek"]]:
+	for pair: Array in [["cathedral_lakes", "JMTSouth"], ["clouds_rest", "SunriseLakesTrail"], ["clouds_rest", "ForsythTrail"], ["little_yosemite_valley", "JMTSunriseCreek"]]:
 		var door := _find_door(pair[0], pair[1])
 		check(door != null and door.target_region == "sunrise_camp", "%s's %s leads to Sunrise" % pair)
 		if door:

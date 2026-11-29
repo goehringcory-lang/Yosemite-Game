@@ -134,6 +134,42 @@
 			"region": "cathedral_lakes"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "clouds_rest/Clouds Rest",
+			"name": "Clouds Rest",
+			"region": "clouds_rest"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "clouds_rest/Sunrise Lakes Junction",
+			"name": "Sunrise Lakes Junction",
+			"region": "clouds_rest"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "clouds_rest/Forsyth Trail",
+			"name": "Forsyth Trail",
+			"region": "clouds_rest"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "clouds_rest/Clouds Rest Junction",
+			"name": "Clouds Rest Junction",
+			"region": "clouds_rest"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "clouds_rest/The Knife-Edge",
+			"name": "The Knife-Edge",
+			"region": "clouds_rest"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "clouds_rest/Tenaya Canyon",
+			"name": "Tenaya Canyon",
+			"region": "clouds_rest"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "crane_flat/Crane Flat",
 			"name": "Crane Flat",

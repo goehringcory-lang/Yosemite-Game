@@ -92,7 +92,9 @@
 			"name": "Clouds Rest",
 			"hub": "yosemite_valley",
 			"kind": "peak",
-			"visit": [],
+			"visit": [
+				"clouds_rest"
+			],
 			"seen": "A long pale ridge far above the Valley's east end.",
 			"note": "Clouds Rest is a long granite ridge more than a mile above the Valley floor, with a sheer drop on its north side toward Tenaya Canyon. Its summit stands higher than Half Dome, which it looks straight across at."
 		},

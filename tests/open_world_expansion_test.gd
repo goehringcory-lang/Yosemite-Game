@@ -197,7 +197,8 @@ func _check_cathedral_loop(world: Node) -> void:
 	check(water != null and water.kind == "hole", "Lower Cathedral Lake has brook trout fishing water")
 
 	# Continue south over Cathedral Pass, down Long Meadow to Sunrise High
-	# Sierra Camp, and west by the Sunrise Lakes to Tenaya Lake.
+	# Sierra Camp, west by the Sunrise Lakes to the Clouds Rest junction, and
+	# down the switchbacks to Tenaya Lake.
 	var south: RegionDoor = world.region.entities.get_node_or_null("JMTSouth")
 	check(south != null and south.target_region == "sunrise_camp", "Cathedral Lakes has JMTSouth to Sunrise High Sierra Camp")
 	south.interact(world.player)
@@ -206,12 +207,19 @@ func _check_cathedral_loop(world: Node) -> void:
 	var north_back: RegionDoor = world.region.entities.get_node_or_null("JMTNorth")
 	check(north_back != null and north_back.target_region == "cathedral_lakes", "Sunrise has the John Muir Trail back to Cathedral Lakes")
 	var lakes: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
-	check(lakes != null and lakes.target_region == "tenaya_lake", "Sunrise has the Sunrise Lakes Trail to Tenaya Lake")
+	check(lakes != null and lakes.target_region == "clouds_rest", "Sunrise has the Sunrise Lakes Trail to the Clouds Rest junction")
 	lakes.interact(world.player)
+	await _wait_region(world, "clouds_rest")
+	check(world.region.region_id == "clouds_rest", "the Sunrise Lakes Trail arrives at the Clouds Rest junction")
+	var to_sunrise: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
+	check(to_sunrise != null and to_sunrise.target_region == "sunrise_camp", "the junction has the Sunrise Lakes Trail back to Sunrise")
+	var down: RegionDoor = world.region.entities.get_node_or_null("SunriseTrailNorth")
+	check(down != null and down.target_region == "tenaya_lake", "the junction has the Sunrise Trail down to Tenaya Lake")
+	down.interact(world.player)
 	await _wait_region(world, "tenaya_lake")
-	check(world.region.region_id == "tenaya_lake", "the Sunrise Lakes Trail arrives at Tenaya Lake")
+	check(world.region.region_id == "tenaya_lake", "the Sunrise Trail arrives at Tenaya Lake")
 	var back: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
-	check(back != null and back.target_region == "sunrise_camp", "Tenaya Lake has the Sunrise Lakes Trail back to Sunrise")
+	check(back != null and back.target_region == "clouds_rest", "Tenaya Lake has the Sunrise Trail back up to the junction")
 
 
 func _check_hetch_hetchy(world: Node) -> void:
