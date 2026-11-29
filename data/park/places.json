@@ -141,6 +141,36 @@
 		},
 		{
 			"hub": "yosemite_valley",
+			"key": "crane_flat/Crane Flat Fire Lookout",
+			"name": "Crane Flat Fire Lookout",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Crane Flat Campground",
+			"name": "Crane Flat Campground",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Crane Flat Store",
+			"name": "Crane Flat Store",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Tuolumne Grove Trailhead",
+			"name": "Tuolumne Grove Trailhead",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "crane_flat/Merced Grove Trailhead",
+			"name": "Merced Grove Trailhead",
+			"region": "crane_flat"
+		},
+		{
+			"hub": "yosemite_valley",
 			"key": "crows_camp/Crow's Camp",
 			"name": "Crow's Camp",
 			"region": "crows_camp"
@@ -704,6 +734,18 @@
 			"region": "may_lake"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "merced_grove/Merced Grove",
+			"name": "Merced Grove",
+			"region": "merced_grove"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_grove/Merced Grove Ranger Station",
+			"name": "Merced Grove Ranger Station",
+			"region": "merced_grove"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "merced_lake/Merced Lake",
 			"name": "Merced Lake",
@@ -1008,6 +1050,18 @@
 			"key": "tunnel_view/Tunnel View",
 			"name": "Tunnel View",
 			"region": "tunnel_view"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tuolumne_grove/Tuolumne Grove",
+			"name": "Tuolumne Grove",
+			"region": "tuolumne_grove"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tuolumne_grove/The Dead Giant",
+			"name": "The Dead Giant",
+			"region": "tuolumne_grove"
 		},
 		{
 			"hub": "tuolumne_meadows",

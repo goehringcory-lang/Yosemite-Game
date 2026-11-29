@@ -494,10 +494,21 @@
 			"hub": "crane_flat",
 			"kind": "grove",
 			"visit": [
-				"crane_flat"
+				"tuolumne_grove"
 			],
 			"seen": "A small stand of giant trees below the road.",
-			"note": "Tuolumne Grove is a small stand of giant sequoias reached by a trail that follows an old road, and one dead sequoia had a tunnel cut through it in the late 1870s. Sequoia cones are opened by fire, so seedlings come up best on bare, burned ground."
+			"note": "The Tuolumne Grove is about two dozen giant sequoias, a mile down the old Big Oak Flat Road from Crane Flat. The old road runs through the Dead Giant, a dead stump tunneled in 1878. Sequoia cones are opened by fire, so seedlings come up best on bare, burned ground."
+		},
+		{
+			"id": "merced_grove",
+			"name": "Merced Grove",
+			"hub": "crane_flat",
+			"kind": "grove",
+			"visit": [
+				"merced_grove"
+			],
+			"seen": "A dark clump of big trees on a ridge in the forest.",
+			"note": "The Merced Grove is the smallest and quietest of Yosemite's three sequoia groves, about twenty trees, reached down the old Coulterville Road, the first wagon road into the Valley (1874). Its log ranger station dates from 1935."
 		}
 	]
 }
