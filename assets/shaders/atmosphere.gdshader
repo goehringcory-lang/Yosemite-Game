@@ -1,4 +1,5 @@
 shader_type canvas_item;
+render_mode blend_disabled;
 // The outdoor grade (scripts/world/atmosphere.gd): the light of the valley over
 // the whole picture, changing through the day. Shadows lean cool and lights
 // lean warm, a gentle S-curve gives the midtones body, and the corners fall

@@ -101,7 +101,7 @@ var _shade_rects: Array = []
 var _snowy := false
 var _area := Rect2()
 ## The season and snow the woods were last laid out for.
-var _look := ""
+var _look := -1
 ## The layers besides this node's own (the trees and understory under the
 ## maps): the floor behind them, what stands over the maps, and the
 ## shade on the maps' ground.
@@ -197,8 +197,8 @@ func _process(_delta: float) -> void:
 		_lay_out()
 
 
-func _look_key() -> String:
-	return "%d:%s" % [clampi(GameClock.season, 0, 3), Seasons.snow_cover() > SNOW_FLOOR]
+func _look_key() -> int:
+	return clampi(GameClock.season, 0, 3) * 2 + (1 if Seasons.snow_cover() > SNOW_FLOOR else 0)
 
 
 ## The sky painted along the top of [param region]'s cliff wall painting (a
