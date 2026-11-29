@@ -278,15 +278,15 @@ static func _pan(mat: ShaderMaterial, cam: Vector2) -> Vector2:
 	return own.lerp(theirs, smoothstep(-320.0, 320.0, d))
 
 
-## Up in the mountains the woods past a map are its own conifers.
+## The woods past each map are its own height's, whichever map the player
+## is on: Glacier Point's firs, Tuolumne's lodgepoles, the Valley's cedars.
 func _check_mountain_woods() -> void:
-	var gp := SeamBackdrop.trees_of("glacier_point", "glacier_point")
-	check(gp.has("res://assets/sprites/ahwahnee/tree_white_fir.png") and not gp.any(func(p: String) -> bool: return p.contains("cedar") or p.contains("ponderosa")),
-			"the woods past Glacier Point are its firs (%s)" % [gp])
-	var tm := SeamBackdrop.trees_of("tuolumne_meadows", "tuolumne")
-	check(not tm.is_empty() and tm.all(func(p: String) -> bool: return p.contains("lodgepole") or p.contains("whitebark")),
-			"past Tuolumne Meadows, its lodgepoles and whitebarks (%s)" % [tm])
-	check(SeamBackdrop.trees_of("yosemite_village", "yosemite_valley").size() == SeamBackdrop.TREES.size(), "on the Valley floor, the Valley's woods")
+	var gp: Array = SeamBackdrop.woods_for(Climate.elevation("glacier_point", "glacier_point"))[0]
+	check(gp == SeamBackdrop.TREES_FIR, "the woods past Glacier Point are the fir belt's (%s)" % [gp])
+	var tm: Array = SeamBackdrop.woods_for(Climate.elevation("tuolumne_meadows", "tuolumne"))[0]
+	check(tm == SeamBackdrop.TREES_HIGH, "past Tuolumne Meadows, lodgepoles and whitebarks (%s)" % [tm])
+	var yv: Array = SeamBackdrop.woods_for(Climate.elevation("yosemite_village", "yosemite_valley"))[0]
+	check(yv == SeamBackdrop.TREES, "on the Valley floor, the Valley's woods")
 
 
 ## The woods past the maps' edges, with two maps laid side by side as at a

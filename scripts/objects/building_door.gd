@@ -37,4 +37,6 @@ func interact(player: Player) -> void:
 		return
 	if is_unlocked():
 		get_tree().call_group("world", "remember_door", self)
+		if not target_region.contains("cave"):
+			Sound.play("door", -4.0, 0.06)
 	super.interact(player)

@@ -334,7 +334,7 @@ func describe(id: String) -> String:
 				var n := 0 if gear.generic else Gear.cached_count(gear.id)
 				if n > 0:
 					rack.append(ItemDB.count_name(n, gear.display_name) if n > 1 else gear.display_name)
-			text += " Your gear bag: %d of %d room used." % [Gear.bag_used(), Gear.bag_room()]
+			text += " Your gear bag: %d of %d filled." % [Gear.bag_used(), Gear.bag_room()]
 			if not rack.is_empty():
 				text += " Hanging here: %s." % ", ".join(rack)
 		"chest":

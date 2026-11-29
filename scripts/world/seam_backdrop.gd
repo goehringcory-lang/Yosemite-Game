@@ -43,23 +43,39 @@ const CLEARINGS := 0.2
 ## And about half have a fern or a shrub.
 const UNDERSTORY := 0.55
 const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
-## The Valley's woods. Up in the mountains (Climate.MOUNTAIN_FT and higher)
-## the woods past a map are its own conifers instead (see trees_of), so the
-## forest past Glacier Point is its firs and past Tuolumne its lodgepoles,
-## not the Valley's cedars and pines.
+## The Valley's woods. Higher up the woods past a map are its height's
+## instead (see woods_for), each tree the woods of the map it stands nearest.
 const TREES: Array[String] = [
 	"tree_white_fir", "tree_incense_cedar_a", "tree_incense_cedar_b",
 	"tree_sugar_pine_a", "tree_sugar_pine_b", "tree_ponderosa_a",
 ]
+## The red fir belt (Glacier Point Road, the north rim, White Wolf): firs
+## and lodgepoles, the odd sugar pine, no cedars or ponderosas.
+const TREES_FIR: Array[String] = [
+	"tree_white_fir", "tree_white_fir", "tree_lodgepole_a", "tree_lodgepole_b",
+	"tree_sugar_pine_a", "tree_lodgepole_c",
+]
+## The high country (Tuolumne and up): lodgepole and whitebark pine.
+const TREES_HIGH: Array[String] = [
+	"tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d",
+	"tree_whitebark", "tree_lodgepole_a",
+]
+## From this height (feet) the woods past the maps are the fir belt's, and
+## from the next the high country's (see Climate).
+const FIR_FT := 6500
+const HIGH_WOODS_FT := 8000
 ## The brush: [picture, clear rows above its art, clear rows below it, clear
 ## columns either side]. The manzanita keeps its leaves through the winter,
 ## when the rest is bare twigs.
-## Trees a map has that don't make a deep forest: snags, oaks and dogwoods,
-## aspens and the like.
-const NOT_WOODS: Array[String] = ["snag", "dead", "oak", "dogwood", "aspen", "maple", "cottonwood", "willow", "stump", "log", "burnt", "sapling", "small"]
 const BRUSH: Array = [
 	["plant_fern_a", 8, 0, 4], ["plant_fern_b", 14, 0, 4], ["plant_shrub_a", 2, 4, 2],
 	["plant_shrub_b", 2, 4, 2], ["plant_bracken", 8, 2, 0], ["plant_manzanita", 2, 2, 0],
+]
+## Up high: wind-flattened whitebark pine and a little low willow, no ferns
+## (a name with a slash is a full path under assets/sprites/).
+const BRUSH_HIGH: Array = [
+	["vogelsang/krummholz_0", 2, 4, 0], ["vogelsang/krummholz_1", 6, 4, 0], ["plant_willow_low_b", 0, 4, 4],
+	["vogelsang/krummholz_2", 2, 4, 0],
 ]
 ## Brush stands about this far apart along a map's top and bottom edges and
 ## along its sides (it is wider than it is tall), with gaps: one spot in
@@ -98,9 +114,6 @@ var _maps: Array[Rect2] = []
 ## their trees stand in the woods nearest them, and the snow lying in the
 ## woods is the deeper of theirs, the same whichever map the player is on.
 var _places: Array = []
-## The trees in the woods nearest each map: picture paths (season 0's).
-var _tree_paths: Array = []
-static var _trees_by_region := {}
 ## What stands in the woods, back to front: [texture, top-left, tint] each.
 ## Under the maps, and over them.
 var _under: Array = []
@@ -201,9 +214,6 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 	_maps = maps
 	_skies = skies
 	_places = places
-	_tree_paths.clear()
-	for place: Array in places:
-		_tree_paths.append(trees_of(place[0], place[1]))
 	set_process(rect.has_area())
 	_lay_out()
 
@@ -216,7 +226,27 @@ func _process(_delta: float) -> void:
 
 
 func _look_key() -> int:
-	return clampi(GameClock.season, 0, 3) * 2 + (1 if _snow() > SNOW_FLOOR else 0)
+	return _belt() * 8 + clampi(GameClock.season, 0, 3) * 2 + (1 if _snow() > SNOW_FLOOR else 0)
+
+
+## Which woods ([method woods_for]) the maps stand in, as one number that
+## changes when any of them does: the highest belt among them.
+func _belt() -> int:
+	var most := 0
+	for feet in _heights():
+		most = maxi(most, 2 if feet >= HIGH_WOODS_FT else (1 if feet >= FIR_FT else 0))
+	return most
+
+
+## How high each map's area is (feet), in the maps' order; where the player
+## is when none are named.
+func _heights() -> Array[int]:
+	var out: Array[int] = []
+	for place: Array in _places:
+		out.append(Climate.elevation(place[0], place[1]))
+	if out.is_empty():
+		out.append(Climate.elevation())
+	return out
 
 
 ## The snow lying in the woods: the deeper of the two maps' (each lies as
@@ -230,29 +260,18 @@ func _snow() -> float:
 	return most
 
 
-## The trees whose woods stand past [param region_id]'s map: the Valley's
-## (TREES) below Climate.MOUNTAIN_FT, and above it the conifers the map
-## itself has, read from its scene's list of pictures (once per region).
-## Picture paths, season 0's.
-static func trees_of(region_id: String, hub_id := "") -> Array[String]:
-	var key := region_id + "/" + hub_id
-	if _trees_by_region.has(key):
-		return _trees_by_region[key]
-	var paths: Array[String] = []
-	if Climate.elevation(region_id, hub_id) >= Climate.MOUNTAIN_FT:
-		var text := FileAccess.get_file_as_string("res://scenes/regions/%s.tscn" % region_id)
-		var re := RegEx.create_from_string("path=\"(res://assets/sprites/[^\"]*/tree_[^\"/]*\\.png)\"")
-		for found in re.search_all(text):
-			var path := found.get_string(1)
-			var file := path.get_file()
-			if path in paths or NOT_WOODS.any(func(word: String) -> bool: return file.contains(word)):
-				continue
-			paths.append(path)
-	if paths.is_empty():
-		for tree_name in TREES:
-			paths.append(SPRITE_DIR + tree_name + ".png")
-	_trees_by_region[key] = paths
-	return paths
+## The trees and the brush ([trees, brush]) of the woods at [param feet]:
+## the Valley's mixed conifers and ferns low down, the fir belt above, and
+## lodgepole, whitebark and low willow in the high country, so the woods past
+## a map's edge are the same woods as on it. Each tree and bush in the woods
+## is of the map it stands nearest, so where a Valley map meets a higher one
+## each side's woods are its own, the same whichever the player is on.
+static func woods_for(feet: int) -> Array:
+	if feet >= HIGH_WOODS_FT:
+		return [TREES_HIGH, BRUSH_HIGH]
+	if feet >= FIR_FT:
+		return [TREES_FIR, BRUSH]
+	return [TREES, BRUSH]
 
 
 ## The sky painted along the top of [param region]'s cliff wall painting (a
@@ -319,16 +338,21 @@ func _lay_out() -> void:
 				var to := minf(sky.end.x, stretch.y)
 				if to > from:
 					_bands.append(Rect2(from, sky.position.y, to - from, sky.size.y))
-	# the trees nearest each map (or the Valley's, with no maps named)
+	# the trees and brush of the woods nearest each map, by its height
 	var woods: Array = []
-	for paths: Array in (_tree_paths if not _tree_paths.is_empty() else [trees_of("")]):
+	var brushes: Array = []
+	var kinds: Array = []
+	for feet in _heights():
+		var pair := woods_for(feet)
 		var trees: Array[Texture2D] = []
-		for path: String in paths:
-			trees.append(_picture_at(path, season))
+		for tree_name: String in pair[0]:
+			trees.append(_picture(tree_name, season))
+		var brush: Array[Texture2D] = []
+		for plant: Array in pair[1]:
+			brush.append(_picture(plant[0], season))
 		woods.append(trees)
-	var brush: Array[Texture2D] = []
-	for plant: Array in BRUSH:
-		brush.append(_picture(plant[0], season))
+		brushes.append(brush)
+		kinds.append(pair[1])
 	# [foot y, texture, top-left, tint] each
 	var under := []
 	var over := []
@@ -369,13 +393,16 @@ func _lay_out() -> void:
 						3: on_bands.append(item)
 				var pick := _hash(cell + Vector2i(13, 57))
 				if pick < UNDERSTORY:
-					var kind := int(pick / UNDERSTORY * BRUSH.size()) % BRUSH.size()
+					var m := mini(_nearest(foot), brushes.size() - 1)
+					var brush: Array[Texture2D] = brushes[m]
+					var kind := int(pick / UNDERSTORY * brush.size()) % brush.size()
 					var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
 					var plant: Texture2D = brush[kind]
 					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
-						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(BRUSH[kind][2])), _shade(_gap(root))])
+						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2])), _shade(_gap(root))])
 	for i in _maps.size():
-		_line_edges(_maps[i], brush, over)
+		var m := mini(i, brushes.size() - 1)
+		_line_edges(_maps[i], brushes[m], kinds[m], over)
 	_under = _back_to_front(under)
 	_fringe = _back_to_front(over)
 	_chunk(self, _under, _under_chunks)
@@ -488,7 +515,7 @@ static func _back_to_front(items: Array) -> Array:
 ## so often (BRUSH_STEP), standing just off the map and reaching a few pixels over
 ## its edge. None where the next map is, or along an edge the
 ## camera can't look past.
-func _line_edges(map: Rect2, brush: Array[Texture2D], out: Array) -> void:
+func _line_edges(map: Rect2, brush: Array[Texture2D], kinds: Array, out: Array) -> void:
 	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var across := side.y != 0
 		var length := map.size.x if across else map.size.y
@@ -524,12 +551,12 @@ func _line_edges(map: Rect2, brush: Array[Texture2D], out: Array) -> void:
 			var along := from + (step + 0.6 * fmod(noise * 11.0, 1.0)) * apart
 			if along > from + length or fmod(noise * 23.0, 1.0) < BRUSH_GAPS or not _faces_woods(map, side, along):
 				continue
-			var kind := int(noise * BRUSH.size()) % BRUSH.size()
+			var kind := int(noise * kinds.size()) % kinds.size()
 			var plant: Texture2D = brush[kind]
 			var size := plant.get_size()
-			var clear_top := float(BRUSH[kind][1])
-			var clear_bottom := float(BRUSH[kind][2])
-			var clear_side := float(BRUSH[kind][3])
+			var clear_top := float(kinds[kind][1])
+			var clear_bottom := float(kinds[kind][2])
+			var clear_side := float(kinds[kind][3])
 			var over := 2.0 + (BRUSH_OVER - 2.0) * fmod(noise * 5.0, 1.0)
 			var at := Vector2.ZERO
 			match side:
@@ -683,17 +710,12 @@ static func _snap(at: Vector2) -> Vector2:
 ## [param tex_name]'s picture for [param season] (the conifers' winter
 ## drawings carry snow, the brush turns in fall).
 static func _picture(tex_name: String, season: int) -> Texture2D:
-	return _picture_at(SPRITE_DIR + tex_name + ".png", season)
-
-
-## The picture at [param path] for [param season]: the Ahwahnee-style
-## trees' seasonal drawings (SeasonalDressing), or the picture itself.
-static func _picture_at(path: String, season: int) -> Texture2D:
-	if path.begins_with(SPRITE_DIR):
-		var look: Array = SeasonalDressing._look_for(path.get_file().get_basename())
-		if not look.is_empty() and look[season] != null:
-			return look[season]
-	return load(path)
+	if "/" in tex_name:
+		return load("res://assets/sprites/" + tex_name + ".png")
+	var look: Array = SeasonalDressing._look_for(tex_name)
+	if not look.is_empty() and look[season] != null:
+		return look[season]
+	return load(SPRITE_DIR + tex_name + ".png")
 
 
 ## The forest floor in deep shade, as a tile: flat tones in small clusters on

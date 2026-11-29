@@ -253,7 +253,9 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if _crossed:
 		_hand_camera_over()
-	if _curfew_pending and not _busy and not _dialogue_open():
+	# Not under a screen that holds the player (the gear tent, the rock bar):
+	# closing it mid-fade would hand the player back while asleep.
+	if _curfew_pending and not _busy and not _dialogue_open() and player.can_act:
 		sleep(true)
 	_pump_preload()
 	_update_seam()
@@ -410,6 +412,9 @@ func _take_exit(exit: RegionExit) -> void:
 		if exit.minutes > 0:
 			_drive_road(exit, spawn)
 		else:
+			# out of a room through its door (a cave has none)
+			if region.indoors and not region.region_id.contains("cave"):
+				Sound.play("door", -4.0, 0.06)
 			go_to_region(exit.target_region, spawn)
 	elif exit.drive_to != "":
 		_drive_on(exit)
@@ -610,6 +615,7 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	# Down you go, eyes shut, as the screen goes dark.
 	player.lie_down(true)
 	Emote.pop(player, "sleep")
+	Sound.play("sleep", -3.0, 0.0)
 	await hud.fade_to_black()
 	await show_day_summary()
 
@@ -888,6 +894,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			_connect_tents(made)
 			SoundEmitter.attach_waterfalls(made)
 			SoundEmitter.attach_rivers(made)
+			SoundEmitter.attach_lakes(made)
 			SunShadows.attach(made)
 			LampLights.attach(made)
 			remove_child(made)

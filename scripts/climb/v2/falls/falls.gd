@@ -624,7 +624,7 @@ class FallPhase extends ClimbPhase:
 					s.bus.send(&"partner_said", [line])
 				return true
 			&"rest":
-				if director.rest(&"hang"):
+				if director.can_rest(&"hang") and director.rest(&"hang"):
 					shakes += 1
 					return true
 				return false
@@ -641,7 +641,21 @@ class FallPhase extends ClimbPhase:
 	func hint() -> String:
 		if _lower_armed:
 			return "Esc again to lower off · Space: back on the rock"
-		return "Space: back on · V: shake out · E: eat · Esc: lower off"
+		# Only offer what would do something: a shake-out that wins nothing
+		# back, or eating with nothing to eat, reads as a broken key.
+		var s := director.session if director else null
+		var parts := PackedStringArray(["Space: back on"])
+		if s and director.can_rest(&"hang"):
+			parts.append("V: shake out")
+		var food := s.sys.effort.best_food() if s and s.sys.effort else ""
+		if food != "":
+			parts.append("E: eat")
+		elif s and s.effort.gas <= 0.001:
+			# Out of gas with nothing to eat, the arms won't come back: say so,
+			# so endless falls don't look like the only way on.
+			return "Out of gas, nothing to eat · Esc: lower off · Space: back on"
+		parts.append("Esc: lower off")
+		return " · ".join(parts)
 
 
 ## At the anchor: the partner follows and cleans, you rest and drink, and they
@@ -680,6 +694,10 @@ class BelayPhase extends ClimbPhase:
 				director.next_pitch()
 				return true
 			&"cancel":
+				# At the last anchor the route is done: there's nothing to
+				# rappel off from, so Esc can't turn the send into a failure.
+				if director.session.pitch + 1 >= director.pitch_count():
+					return true
 				if _retreat_armed:
 					director.retreat()
 				else:

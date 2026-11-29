@@ -38,6 +38,10 @@ func _save(sound_name: String, buf: PackedFloat32Array, peak_db: float) -> void:
 	var tail := mini(int(0.008 * RATE_FX), buf.size())
 	for i in tail:
 		buf[buf.size() - 1 - i] *= float(i) / tail
+	# and its first 1.5 ms, so a sound that starts far from zero doesn't click
+	var head := mini(int(0.0015 * RATE_FX), buf.size())
+	for i in head:
+		buf[i] *= float(i) / head
 	var peak := 0.0
 	for v in buf:
 		peak = maxf(peak, absf(v))
