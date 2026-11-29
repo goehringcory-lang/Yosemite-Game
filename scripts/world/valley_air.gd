@@ -48,9 +48,13 @@ func _process(delta: float) -> void:
 	var region: Region = world.region if world and "region" in world else null
 	var mist := 0.0
 	var rays := 0.0
+	var share: float = world.seam_share() if world and world.has_method("seam_share") else 0.0
 	if region and not region.indoors:
-		var high := HighCountry.is_high(region.region_id)
-		mist = mist_now(high) * (1.0 if _damp(region.region_id) else 0.6)
+		mist = _mist_at(region.region_id)
+		# near a seam, part the next area's mist, so it doesn't thin or
+		# thicken all at once as the player crosses
+		if share > 0.0:
+			mist = lerpf(mist, _mist_at(world.seam.neighbor.region_id), share)
 		var weather := Weather.today()
 		rays = Sun.golden() * (1.0 - smoothstep(0.6, 0.9, weather.clouds))
 	visible = mist > 0.01 or rays > 0.01
@@ -67,9 +71,11 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("ray_dir", Vector2(away.x, away.y * 0.62 + 0.25))
 	# Mist catches the colour of the low sun. Up in the high country the dawn
 	# is colder: the mist is whiter and bluer and the sun warms it less.
-	var high_air := region != null and HighCountry.is_high(region.region_id)
-	var cold := Color(0.9, 0.94, 1.0) if high_air else Color(0.86, 0.9, 0.97)
-	_mat.set_shader_parameter("mist_color", cold.lerp(Color(1.0, 0.88, 0.78), Sun.golden() * (0.4 if high_air else 0.6)))
+	var high_air := 1.0 if region != null and HighCountry.is_high(region.region_id) else 0.0
+	if share > 0.0:
+		high_air = lerpf(high_air, 1.0 if HighCountry.is_high(world.seam.neighbor.region_id) else 0.0, share)
+	var cold := Color(0.86, 0.9, 0.97).lerp(Color(0.9, 0.94, 1.0), high_air)
+	_mat.set_shader_parameter("mist_color", cold.lerp(Color(1.0, 0.88, 0.78), Sun.golden() * lerpf(0.6, 0.4, high_air)))
 	var size := get_viewport_rect().size
 	var camera := get_viewport().get_camera_2d()
 	var center := size / 2.0
@@ -127,6 +133,11 @@ static func mist_now(high := false) -> float:
 	var rise := smoothstep(t.x - 1.5, t.x + 0.2, h)
 	var burn := 1.0 - smoothstep(t.x + 0.6, t.x + 2.6, h)
 	return thick * rise * burn
+
+
+## How thick the mist is in [param region_id] now.
+static func _mist_at(region_id: String) -> float:
+	return mist_now(HighCountry.is_high(region_id)) * (1.0 if _damp(region_id) else 0.6)
 
 
 static func _damp(region_id: String) -> bool:

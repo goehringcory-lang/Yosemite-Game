@@ -43,6 +43,8 @@ const CLEARINGS := 0.2
 ## And about half have a fern or a shrub.
 const UNDERSTORY := 0.55
 const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
+## The Valley's woods. Higher up the woods past a map are its height's
+## instead (see woods_for), each tree the woods of the map it stands nearest.
 const TREES: Array[String] = [
 	"tree_white_fir", "tree_incense_cedar_a", "tree_incense_cedar_b",
 	"tree_sugar_pine_a", "tree_sugar_pine_b", "tree_ponderosa_a",
@@ -108,6 +110,10 @@ const SHADES := 5.0
 var _rect := Rect2()
 ## The maps themselves, which hide whatever is drawn under them.
 var _maps: Array[Rect2] = []
+## Which areas the maps are ([region id, hub id] each, in the same order):
+## their trees stand in the woods nearest them, and the snow lying in the
+## woods is the deeper of theirs, the same whichever map the player is on.
+var _places: Array = []
 ## What stands in the woods, back to front: [texture, top-left, tint] each.
 ## Under the maps, and over them.
 var _under: Array = []
@@ -142,10 +148,6 @@ var _bands: Array[Rect2] = []
 ## What stands on them, back to front: [texture, top-left, tint] each.
 var _on_bands: Array = []
 var _band_chunks: Array[Node2D] = []
-## The trees and brush of the woods round the place the player is in (see
-## [method woods_for]).
-var _trees: Array[String] = TREES
-var _brush: Array = BRUSH
 
 ## Painting -> how deep its sky runs down from its top, column by column
 ## ([from x, to x, rows] each), written by tools/seams/wall_skies.py (reading
@@ -205,12 +207,13 @@ func _notification(what: int) -> void:
 ## and run on down over the painted sky ([param skies], one list of Rect2s
 ## per map, from [method skies_of]) to the cliff tops, or that band of blue
 ## between the woods and the cliffs reads as a river.
-func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = []) -> void:
-	if rect == _rect and maps == _maps and skies == _skies:
+func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = []) -> void:
+	if rect == _rect and maps == _maps and skies == _skies and places == _places:
 		return
 	_rect = rect
 	_maps = maps
 	_skies = skies
+	_places = places
 	set_process(rect.has_area())
 	_lay_out()
 
@@ -223,14 +226,46 @@ func _process(_delta: float) -> void:
 
 
 func _look_key() -> int:
-	var belt := 2 if Climate.elevation() >= HIGH_WOODS_FT else (1 if Climate.elevation() >= FIR_FT else 0)
-	return belt * 8 + clampi(GameClock.season, 0, 3) * 2 + (1 if Seasons.snow_cover() > SNOW_FLOOR else 0)
+	return _belt() * 8 + clampi(GameClock.season, 0, 3) * 2 + (1 if _snow() > SNOW_FLOOR else 0)
+
+
+## Which woods ([method woods_for]) the maps stand in, as one number that
+## changes when any of them does: the highest belt among them.
+func _belt() -> int:
+	var most := 0
+	for feet in _heights():
+		most = maxi(most, 2 if feet >= HIGH_WOODS_FT else (1 if feet >= FIR_FT else 0))
+	return most
+
+
+## How high each map's area is (feet), in the maps' order; where the player
+## is when none are named.
+func _heights() -> Array[int]:
+	var out: Array[int] = []
+	for place: Array in _places:
+		out.append(Climate.elevation(place[0], place[1]))
+	if out.is_empty():
+		out.append(Climate.elevation())
+	return out
+
+
+## The snow lying in the woods: the deeper of the two maps' (each lies as
+## deep as its height brings), or where the player is when none are named.
+func _snow() -> float:
+	if _places.is_empty():
+		return Seasons.snow_cover()
+	var most := 0.0
+	for place: Array in _places:
+		most = maxf(most, Seasons.snow_cover(-1, -1, -1, place[0], place[1]))
+	return most
 
 
 ## The trees and the brush ([trees, brush]) of the woods at [param feet]:
 ## the Valley's mixed conifers and ferns low down, the fir belt above, and
 ## lodgepole, whitebark and low willow in the high country, so the woods past
-## a map's edge are the same woods as on it.
+## a map's edge are the same woods as on it. Each tree and bush in the woods
+## is of the map it stands nearest, so where a Valley map meets a higher one
+## each side's woods are its own, the same whichever the player is on.
 static func woods_for(feet: int) -> Array:
 	if feet >= HIGH_WOODS_FT:
 		return [TREES_HIGH, BRUSH_HIGH]
@@ -287,10 +322,7 @@ func _lay_out() -> void:
 	if not _rect.has_area():
 		return
 	var season := clampi(GameClock.season, 0, 3)
-	_snowy = Seasons.snow_cover() > SNOW_FLOOR
-	var woods := woods_for(Climate.elevation())
-	_trees = woods[0]
-	_brush = woods[1]
+	_snowy = _snow() > SNOW_FLOOR
 	_floor = _floor_texture(_snowy)
 	# What the camera can see (it stops at the edges of rect), on the art's
 	# two-pixel grain like everything standing on the maps.
@@ -306,12 +338,21 @@ func _lay_out() -> void:
 				var to := minf(sky.end.x, stretch.y)
 				if to > from:
 					_bands.append(Rect2(from, sky.position.y, to - from, sky.size.y))
-	var trees: Array[Texture2D] = []
-	for tree_name in _trees:
-		trees.append(_picture(tree_name, season))
-	var brush: Array[Texture2D] = []
-	for plant: Array in _brush:
-		brush.append(_picture(plant[0], season))
+	# the trees and brush of the woods nearest each map, by its height
+	var woods: Array = []
+	var brushes: Array = []
+	var kinds: Array = []
+	for feet in _heights():
+		var pair := woods_for(feet)
+		var trees: Array[Texture2D] = []
+		for tree_name: String in pair[0]:
+			trees.append(_picture(tree_name, season))
+		var brush: Array[Texture2D] = []
+		for plant: Array in pair[1]:
+			brush.append(_picture(plant[0], season))
+		woods.append(trees)
+		brushes.append(brush)
+		kinds.append(pair[1])
 	# [foot y, texture, top-left, tint] each
 	var under := []
 	var over := []
@@ -332,6 +373,7 @@ func _lay_out() -> void:
 				var noise := _hash(cell)
 				var foot := _snap((Vector2(cell) + Vector2(0.2 + 0.6 * fmod(noise * 7.0, 1.0), 0.2 + 0.6 * fmod(noise * 13.0, 1.0))) * SPACING)
 				if _hash(cell + Vector2i(91, 7)) >= CLEARINGS and _in_woods(foot):
+					var trees: Array[Texture2D] = woods[mini(_nearest(foot), woods.size() - 1)]
 					var tree: Texture2D = trees[int(noise * trees.size()) % trees.size()]
 					var size := tree.get_size()
 					var at := foot - Vector2(size.x * 0.5, size.y - 8.0)
@@ -351,13 +393,16 @@ func _lay_out() -> void:
 						3: on_bands.append(item)
 				var pick := _hash(cell + Vector2i(13, 57))
 				if pick < UNDERSTORY:
-					var kind := int(pick / UNDERSTORY * _brush.size()) % _brush.size()
+					var m := mini(_nearest(foot), brushes.size() - 1)
+					var brush: Array[Texture2D] = brushes[m]
+					var kind := int(pick / UNDERSTORY * brush.size()) % brush.size()
 					var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
 					var plant: Texture2D = brush[kind]
 					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
-						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(_brush[kind][2])), _shade(_gap(root))])
+						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2])), _shade(_gap(root))])
 	for i in _maps.size():
-		_line_edges(_maps[i], brush, over)
+		var m := mini(i, brushes.size() - 1)
+		_line_edges(_maps[i], brushes[m], kinds[m], over)
 	_under = _back_to_front(under)
 	_fringe = _back_to_front(over)
 	_chunk(self, _under, _under_chunks)
@@ -470,7 +515,7 @@ static func _back_to_front(items: Array) -> Array:
 ## so often (BRUSH_STEP), standing just off the map and reaching a few pixels over
 ## its edge. None where the next map is, or along an edge the
 ## camera can't look past.
-func _line_edges(map: Rect2, brush: Array[Texture2D], out: Array) -> void:
+func _line_edges(map: Rect2, brush: Array[Texture2D], kinds: Array, out: Array) -> void:
 	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var across := side.y != 0
 		var length := map.size.x if across else map.size.y
@@ -506,12 +551,12 @@ func _line_edges(map: Rect2, brush: Array[Texture2D], out: Array) -> void:
 			var along := from + (step + 0.6 * fmod(noise * 11.0, 1.0)) * apart
 			if along > from + length or fmod(noise * 23.0, 1.0) < BRUSH_GAPS or not _faces_woods(map, side, along):
 				continue
-			var kind := int(noise * _brush.size()) % _brush.size()
+			var kind := int(noise * kinds.size()) % kinds.size()
 			var plant: Texture2D = brush[kind]
 			var size := plant.get_size()
-			var clear_top := float(_brush[kind][1])
-			var clear_bottom := float(_brush[kind][2])
-			var clear_side := float(_brush[kind][3])
+			var clear_top := float(kinds[kind][1])
+			var clear_bottom := float(kinds[kind][2])
+			var clear_side := float(kinds[kind][3])
 			var over := 2.0 + (BRUSH_OVER - 2.0) * fmod(noise * 5.0, 1.0)
 			var at := Vector2.ZERO
 			match side:
@@ -599,6 +644,19 @@ func _in_woods(foot: Vector2) -> bool:
 		if map.has_point(foot):
 			return false
 	return true
+
+
+## Which map [param foot] is nearest (its index in the maps).
+func _nearest(foot: Vector2) -> int:
+	var best := 0
+	var nearest := INF
+	for i in _maps.size():
+		var map := _maps[i]
+		var off := Vector2(maxf(maxf(map.position.x - foot.x, foot.x - map.end.x), 0.0), maxf(maxf(map.position.y - foot.y, foot.y - map.end.y), 0.0))
+		if off.length() < nearest:
+			nearest = off.length()
+			best = i
+	return best
 
 
 ## How far [param foot] is from the nearest map.
