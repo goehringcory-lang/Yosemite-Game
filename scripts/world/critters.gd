@@ -63,8 +63,8 @@ const SHEET_BIRD_ROWS := 4
 ## Each squirrel (painted on WildlifeSheet): the seasons it's out and where.
 const SQUIRRELS := {
 	"western_gray_squirrel": {"seasons": [0, 1, 2, 3], "where": "low"},
-	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona"]},
-	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona"]},
+	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona", "mariposa_grove"]},
+	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona", "mariposa_grove"]},
 	"golden_mantled_ground_squirrel": {"seasons": [0, 1, 2], "where": "high"},
 }
 ## The high country, above the Valley's oaks: where the nutcrackers, the
