@@ -50,8 +50,8 @@ func _check_graph() -> void:
 	check(stuck.is_empty(), "and every one has a way home%s" % (": not " + ", ".join(stuck) if not stuck.is_empty() else ""))
 
 	var hetch := TravelNet.route("crane_flat", "hetch_hetchy")
-	check(not hetch.is_empty() and hetch.steps.size() == 1 and "Evergreen Road" in str(hetch.via) and hetch.minutes == 35,
-			"Hetch Hetchy is a 35 minute drive west from Crane Flat by Evergreen Road (%s)" % str(hetch.get("via", "")))
+	check(not hetch.is_empty() and hetch.steps.size() == 1 and "Evergreen Road" in str(hetch.via) and hetch.minutes == 45,
+			"Hetch Hetchy is a 45 minute drive west from Crane Flat by Evergreen Road (%s)" % str(hetch.get("via", "")))
 	var back := TravelNet.route("hetch_hetchy", "crane_flat")
 	check(not back.is_empty() and back.steps[0].spawn == "west", "and the road back lands at Crane Flat's west end")
 

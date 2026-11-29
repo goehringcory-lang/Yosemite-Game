@@ -7622,7 +7622,11 @@ show_on_map = true
 position = Vector2(3584, 240)
 script = ExtResource("70_55u7n")
 label = "El Portal Road"
-travel_to = "yosemite_valley"
+drive_to = "yosemite_valley"
+stop_region = "big_oak_flat_junction"
+stop_spawn = "west"
+minutes = 15
+miles = 8.0
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ElPortalRoad" unique_id=1502949911]
 shape = SubResource("RectangleShape2D_qswof")

@@ -279,7 +279,7 @@ func _place_trails_hetch() -> void:
 	# to Big Oak Flat Road and on to Crane Flat (year-round, no winter closure;
 	# Crane Flat's west road lands here at road_in).
 	_long_road("HetchHetchyRoadOut", tile_pos(0.5, 26.5), Vector2(12, 56),
-		"Hetch Hetchy Road and Evergreen Road", "crane_flat", "west", 35, 16.0)
+		"Hetch Hetchy Road and Evergreen Road", "crane_flat", "west", 45, 22.0)
 
 
 func _place_markers_hetch() -> void:

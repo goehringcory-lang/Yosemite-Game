@@ -115,11 +115,12 @@ func _ready() -> void:
 				check(pace >= MIN_PER_MILE and pace <= MAX_PER_MILE,
 						"%s to %s takes a believable time (%d min for %.1f mi)" % [pair[0], pair[1], way.minutes, miles])
 
-	# No backcountry area leads to another one the real trails don't join.
+	# No backcountry area leads to another one the real trails don't join (a drive
+	# along the road table, like White Wolf to Tuolumne by the Tioga Road, is a road).
 	var stray: PackedStringArray = []
 	for key: String in ways:
 		var to: String = key.get_slice(">", 1)
-		if to in AREAS and not real.has(key) and ways[key].mode != "shuttle":
+		if to in AREAS and not real.has(key) and ways[key].mode not in ["shuttle", "drive"]:
 			stray.append(key.replace(">", " to "))
 	check(stray.is_empty(), "no backcountry link the real trails lack%s" % (": " + ", ".join(stray) if not stray.is_empty() else ""))
 

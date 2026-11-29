@@ -217,10 +217,17 @@ func _ready() -> void:
 	await _settle(world)
 	check(world.region.region_id == "el_portal" and not world.park_map.visible and GameClock.minutes == clock + 15,
 		"straight on at the junction drives to El Portal (%d min)" % (GameClock.minutes - clock))
+	# and El Portal Road leads back up the canyon to the same junction
+	clock = GameClock.minutes
+	world.use_exit(world.region.get_node("Exits/ElPortalRoad"))
+	await _settle(world)
+	check(world.region.region_id == "big_oak_flat_junction" and not world.park_map.visible and GameClock.minutes == clock + 15,
+		"El Portal Road drives back up to the junction (%s, %d min)" % [world.region.region_id, GameClock.minutes - clock])
 	GameClock.seconds_per_tick = tick
 
 	# Road exits out of a hub open the travel map with the right destination picked.
-	var exit: RegionExit = world.region.get_node("Exits/ElPortalRoad")
+	await world.go_to_region("wawona", "arrival")
+	var exit: RegionExit = world.region.get_node("Exits/WawonaRoadNorth")
 	world.use_exit(exit)
 	check(world.park_map.visible and world.park_map._selected == exit.travel_to, "a road exit opens the map to %s" % exit.travel_to)
 	world.park_map.close()

@@ -196,7 +196,8 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_here_name = place.display_name if place else region.display_name
 	_targets = QuestTarget.all()
 	_legs.clear()
-	for leg in Park.legs_from(_hub_here):
+	# from a stop along a road (Badger Pass, Hetch Hetchy), priced from here
+	for leg in Park.legs_from_region(region.region_id, _hub_here):
 		var best: Dictionary = _legs.get(leg.to, {})
 		if best.is_empty() or (leg.open and not best.open) or (leg.open == best.open and leg.minutes < best.minutes):
 			_legs[leg.to] = leg
@@ -530,7 +531,7 @@ func _route_text(hub: HubData) -> String:
 
 
 func _road_text(hub: HubData) -> String:
-	if hub.id == _hub_here:
+	if hub.id == _hub_here and not _legs.has(hub.id):
 		return "You are here." if not _travel or _any_road_open() else "You are here. Every road out is closed." + _on_foot_text()
 	if not _legs.has(hub.id):
 		return "No road leads there from here."
