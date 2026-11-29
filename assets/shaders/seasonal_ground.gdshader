@@ -202,16 +202,18 @@ void fragment() {
 		rgb = mix(rgb, frost_color * (0.85 + lum * 0.25), f * 0.6);
 	}
 	if (snow > 0.0) {
-		// drifts lie deepest on grass; asphalt (dark and grey) is ploughed, and
+		// drifts lie deepest on bare ground and duff (open meadow melts out
+		// first in spring, the snow lasting in the shade); asphalt (dark and grey) is ploughed, and
 		// so are the lines painted on it (asphalt an art pixel either side)
-		float asphalt = step(lum, 0.32) * step(sat, 0.18);
+		// (Tuolumne's sun-faded Tioga Road is paler: grey up to 0.41)
+		float asphalt = max(step(lum, 0.32) * step(sat, 0.18), step(lum, 0.41) * step(sat, 0.08));
 		if (asphalt < 0.5) {
 			vec2 tp = TEXTURE_PIXEL_SIZE * 4.0;
 			vec3 a = texture(TEXTURE, UV - vec2(0.0, tp.y)).rgb;
 			vec3 b = texture(TEXTURE, UV + vec2(0.0, tp.y)).rgb;
-			asphalt = step(dot(a, vec3(0.299, 0.587, 0.114)), 0.3) * step(dot(b, vec3(0.299, 0.587, 0.114)), 0.3) * step(distance(a, b), 0.08);
+			asphalt = step(dot(a, vec3(0.299, 0.587, 0.114)), 0.38) * step(dot(b, vec3(0.299, 0.587, 0.114)), 0.38) * step(distance(a, b), 0.08);
 		}
-		float lie = snow * mix(0.8, 1.0, grass) * (1.0 - water) * (1.0 - 0.85 * asphalt);
+		float lie = snow * mix(1.0, 0.8, grass) * (1.0 - water) * (1.0 - 0.85 * asphalt);
 		float d = vnoise(px / 14.0) * 0.62 + vnoise(px / 4.0) * 0.28 + hash(px) * 0.1;
 		// about a fifth of the ground at 0.2, half at 0.5, nearly all at 1
 		float edge = d - (0.78 - 0.62 * lie);

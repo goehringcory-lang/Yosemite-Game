@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/characters/hikers/switchback.tres" id="8_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/tuolumne_skyline.tscn" id="skyline_r"]
 [ext_resource type="Script" path="res://scripts/objects/bulletin_board.gd" id="board_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buildings/camp4_board.png" id="board_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/trailhead_board.png" id="board_tex"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="sign_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="sign_tex"]
 

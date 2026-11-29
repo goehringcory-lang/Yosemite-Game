@@ -9,10 +9,16 @@ as the palette does. A ground pixel is always one of these colors.
 RAMPS: dict[str, list[str]] = {
     # Valley meadow turf in June: sedge and grass, warm in the light.
     "grass": ["1c3a26", "26492b", "325a30", "3f6b33", "4d7c36", "5e8d3b", "729e43", "88ae4f", "a2c160", "bdd477"],
+    # High-country turf at 8,000-10,000 feet: short sedge and grass, cooler
+    # and greyer than the Valley's June meadow, going gold in the light.
+    "alpine": ["1f3326", "283f29", "334b2d", "3f5831", "4c6536", "5b723c", "6c7f44", "808c4f", "969a5d", "aca96f"],
     # Wet meadow: bluer, denser sedge.
     "sedge": ["173528", "1f4430", "2a5436", "36643b", "437440", "538548", "659552", "7aa55f"],
     # Ponderosa and incense cedar needle duff.
     "duff": ["2b211b", "3c2e23", "4f3c2c", "624b35", "755a3f", "88694a", "9b7a56", "ad8c65"],
+    # Lodgepole and whitebark needle litter: thin and grey-brown, lying on
+    # the granite sand rather than hiding it.
+    "needles": ["2b2520", "3a322a", "4a4035", "5b4f41", "6c5f4e", "7e6f5c", "90806b", "a2927b"],
     # Oak leaf litter in the foothills: tan and russet.
     "litter": ["3a2a1c", "523b25", "6a4d2e", "82603a", "9a7447", "b08857", "c29c6a"],
     # Foothill grass cured to straw by June.
