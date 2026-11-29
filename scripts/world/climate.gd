@@ -25,6 +25,8 @@ const ELEVATION := {
 	"hetch_hetchy": 3900,
 	"wawona": 4000,
 	"crane_flat": 6200,
+	"tuolumne_grove": 5600,
+	"merced_grove": 5500,
 	"big_oak_flat_junction": 4800,
 	"little_yosemite_valley": 6100,
 	"glacier_point": 7200,

@@ -516,8 +516,8 @@
 				"start": "summit"
 			},
 			"pos": [
-				912,
-				304
+				912.0,
+				304.0
 			]
 		},
 		{
@@ -809,10 +809,13 @@
 			"line": "From the lookout's catwalk the forest rolls away in every direction, green and then blue. Far to the east the high peaks stand white along the crest.",
 			"sights": [
 				"crane_flat",
-				"big_oak_flat_junction"
+				"big_oak_flat_junction",
+				"tuolumne_grove",
+				"merced_grove"
 			],
 			"landmarks": [
 				"tuolumne_grove",
+				"merced_grove",
 				"half_dome",
 				"clark_range"
 			],
@@ -876,12 +879,12 @@
 			},
 			"quiz_target": "mt_clark",
 			"spot": {
-				"place": "Crane Flat",
+				"place": "Crane Flat Fire Lookout",
 				"center": true
 			},
 			"pos": [
-				968.0,
-				512.0
+				704.0,
+				400.0
 			]
 		},
 		{
