@@ -236,6 +236,30 @@
 			"region": "four_mile_trailhead"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "gaylor_lakes/Gaylor Lakes",
+			"name": "Gaylor Lakes",
+			"region": "gaylor_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "gaylor_lakes/Middle Gaylor Lake",
+			"name": "Middle Gaylor Lake",
+			"region": "gaylor_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "gaylor_lakes/Upper Gaylor Lake",
+			"name": "Upper Gaylor Lake",
+			"region": "gaylor_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "gaylor_lakes/Great Sierra Mine",
+			"name": "Great Sierra Mine",
+			"region": "gaylor_lakes"
+		},
+		{
 			"hub": "glacier_point",
 			"key": "glacier_point/Glacier Point",
 			"name": "Glacier Point",
@@ -573,6 +597,36 @@
 		},
 		{
 			"hub": "tuolumne_meadows",
+			"key": "mono_pass/Mono Pass",
+			"name": "Mono Pass",
+			"region": "mono_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mono_pass/Summit Lake",
+			"name": "Summit Lake",
+			"region": "mono_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mono_pass/Spillway Lake",
+			"name": "Spillway Lake",
+			"region": "mono_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mono_pass/Golden Crown Cabins",
+			"name": "Golden Crown Cabins",
+			"region": "mono_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mono_pass/Parker Pass Creek",
+			"name": "Parker Pass Creek",
+			"region": "mono_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
 			"key": "pate_valley/Pate Valley",
 			"name": "Pate Valley",
 			"region": "pate_valley"
@@ -726,6 +780,42 @@
 			"key": "the_ahwahnee/Royal Arches",
 			"name": "Royal Arches",
 			"region": "the_ahwahnee"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "tioga_pass/Tioga Pass",
+			"name": "Tioga Pass",
+			"region": "tioga_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "tioga_pass/Tioga Pass Entrance Station",
+			"name": "Tioga Pass Entrance Station",
+			"region": "tioga_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "tioga_pass/Dana Meadows",
+			"name": "Dana Meadows",
+			"region": "tioga_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "tioga_pass/Mono Pass Trailhead",
+			"name": "Mono Pass Trailhead",
+			"region": "tioga_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "tioga_pass/Gaylor Lakes Trailhead",
+			"name": "Gaylor Lakes Trailhead",
+			"region": "tioga_pass"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "tioga_pass/Dana Fork",
+			"name": "Dana Fork",
+			"region": "tioga_pass"
 		},
 		{
 			"hub": "yosemite_valley",
