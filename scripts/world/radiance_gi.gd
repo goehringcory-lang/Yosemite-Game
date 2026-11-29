@@ -234,7 +234,7 @@ func _prescan(region: Region) -> void:
 		return
 	_prescanning[key] = true
 	var player := _player if is_instance_valid(_player) else null
-	var statics: Array[CanvasItem] = []
+	var statics: Array = []
 	var ids := PackedInt64Array()
 	var glows: Array[Sprite2D] = []
 	var dynamic: Array[CanvasItem] = []
@@ -253,9 +253,11 @@ func _prescan(region: Region) -> void:
 			if not is_instance_valid(region) or not region.is_inside_tree() or region == _region:
 				_prescanning.erase(key)
 				return
-		var child: Node = stack.pop_back()
-		if not is_instance_valid(child) or child == player:
+		# (a child freed since it was put on the stack is skipped)
+		var raw: Variant = stack.pop_back()
+		if not is_instance_valid(raw) or raw == player:
 			continue
+		var child := raw as Node
 		if child is PointLight2D:
 			lights.append(child as PointLight2D)
 			continue
@@ -284,7 +286,7 @@ func _prescan(region: Region) -> void:
 			stack.append(child.get_child(i))
 	var grid := {}
 	var to_region := region.get_global_transform().affine_inverse()
-	for item in statics:
+	for raw: Variant in statics:
 		if Time.get_ticks_usec() > until:
 			await get_tree().process_frame
 			until = Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
@@ -292,8 +294,8 @@ func _prescan(region: Region) -> void:
 				_prescanning.erase(key)
 				return
 			to_region = region.get_global_transform().affine_inverse()
-		if is_instance_valid(item):
-			_grid_add(grid, item, to_region)
+		if is_instance_valid(raw):
+			_grid_add(grid, raw as CanvasItem, to_region)
 	_prescanning.erase(key)
 	_keep_scan(key, {"ids": ids, "grid": grid, "glows": glows, "dynamic": dynamic, "lights": lights})
 
