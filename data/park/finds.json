@@ -1018,6 +1018,26 @@
 				592.0,
 				1488.0
 			]
+		},
+		{
+			"id": "snow_creek_rim_cache",
+			"region": "tenaya_canyon",
+			"title": "Rockfall Stash",
+			"text": "Tucked under a block at the edge of the rockfall, a stuff sack with a small nut and a bag of trail mix: someone's lunch for a day up the canyon, left for the walk out and forgotten.",
+			"rumor": "From the rim by Snow Creek, something showed bright down in the boulders of the old rockfall, on the south side of Tenaya Creek.",
+			"reward": {
+				"nut_small": 1.0,
+				"trail_mix": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"vista": "snow_creek_rim",
+			"cache": true,
+			"pos": [
+				976.0,
+				944.0
+			]
 		}
 	]
 }

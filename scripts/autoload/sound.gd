@@ -81,7 +81,7 @@ const ZONE_CRICKETS := {"foothill": 1.0, "valley": 1.0, "montane": 0.6, "subalpi
 const ZONE_WIND := {"foothill": 0.0, "valley": 0.0, "montane": 0.25, "subalpine": 0.4}
 ## Areas with canyon walls close by, where the canyon wren's falling song
 ## carries (it sings round the Valley's talus too, less often).
-const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake"]
+const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek"]
 const POOL_SIZE := 10
 ## Seconds a fire, fall or river you've just left (by a door, a trip or a
 ## night's sleep) takes to fade out, instead of stopping dead (let_go).
