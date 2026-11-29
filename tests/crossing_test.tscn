@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/crossing_test.gd" id="1_cross"]
+
+[node name="CrossingTest" type="Node"]
+script = ExtResource("1_cross")
