@@ -641,7 +641,21 @@ class FallPhase extends ClimbPhase:
 	func hint() -> String:
 		if _lower_armed:
 			return "Esc again to lower off · Space: back on the rock"
-		return "Space: back on · V: shake out · E: eat · Esc: lower off"
+		# Only offer what would do something: a shake-out that wins nothing
+		# back, or eating with nothing to eat, reads as a broken key.
+		var s := director.session if director else null
+		var parts := PackedStringArray(["Space: back on"])
+		if s and director.can_rest(&"hang"):
+			parts.append("V: shake out")
+		var food := s.sys.effort.best_food() if s and s.sys.effort else ""
+		if food != "":
+			parts.append("E: eat")
+		elif s and s.effort.gas <= 0.001:
+			# Out of gas with nothing to eat, the arms won't come back: say so,
+			# so endless falls don't look like the only way on.
+			return "Out of gas, nothing to eat · Esc: lower off · Space: back on"
+		parts.append("Esc: lower off")
+		return " · ".join(parts)
 
 
 ## At the anchor: the partner follows and cleans, you rest and drink, and they
