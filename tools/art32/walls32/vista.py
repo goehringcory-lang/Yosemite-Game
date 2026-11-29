@@ -63,6 +63,8 @@ class View:
     far_res: float = 30.0
     sun: tuple[float, float] = (250.0, 32.0)  # azimuth, elevation
     scene: str = ""  # the scene whose vista shader shows it (its falls are fixed up)
+    # more scenes showing the same painting (their falls are fixed up too)
+    more_scenes: list = field(default_factory=list)
     # how far the painting slides as you walk, as a share of the camera's
     # movement (written into the scene, and into the builder's constant)
     parallax: tuple[float, float] | None = None
@@ -95,6 +97,7 @@ VIEWS = {
         sun=(228.0, 46.0), near_more=[(92.0, 140.0, 520.0, 520.0)],
         near_box=(-5000, -2500, 8000, 7500), far_box=(-30000, -30000, 45000, 40000),
         scene="scenes/regions/glacier_point.tscn", builder="tools/hubs/build_glacier_point.gd",
+        more_scenes=["scenes/regions/union_point.tscn", "scenes/regions/illilouette.tscn"],
         parallax=(0.25, 0.05), parallax_const="VISTA_PARALLAX",
         prefer_falls=["Upper Yosemite Fall", "Lower Yosemite Fall", "Nevada Fall", "Vernal Fall", "Royal Arch Cascade"],
         dry_falls=["Horsetail Fall"],
@@ -579,6 +582,15 @@ def fix_scene(view: View, falls: list[tuple]) -> None:
         if view.parallax:
             s = re.sub(r"shader_parameter/parallax = Vector2\([^)]*\)",
                        "shader_parameter/parallax = Vector2(%g, %g)" % view.parallax, s, count=1)
+        open(path, "w").write(s)
+    for more in view.more_scenes:
+        path = os.path.join(ROOT, more)
+        s = open(path).read()
+        s = re.sub(r"shader_parameter/falls = PackedVector4Array\([^)]*\)",
+                   "shader_parameter/falls = PackedVector4Array(%s)" % lines, s, count=1)
+        s = re.sub(r"shader_parameter/fall_widths = PackedVector2Array\([^)]*\)",
+                   "shader_parameter/fall_widths = PackedVector2Array(%s)" % widths, s, count=1)
+        s = re.sub(r"shader_parameter/fall_count = \d+", "shader_parameter/fall_count = %d" % len(falls), s, count=1)
         open(path, "w").write(s)
     if view.title_falls and falls:
         path = os.path.join(ROOT, view.title_falls)

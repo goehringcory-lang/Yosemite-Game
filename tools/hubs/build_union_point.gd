@@ -148,9 +148,9 @@ func _place_union_view() -> void:
 	var im := GlacierArt.new().view_below(drop, UW, UH)
 	im.save_png(ProjectSettings.globalize_path(G + "union_point_view.png"))
 	import_assets()
-	var falls := []
-	for f: Array in GlacierVistaArt.VISTA_FALLS:
-		falls.append([f[0] * 2.0, f[1] * 2.0, f[2] * 2.0])
+	# Glacier Point's falls: the painting was repainted at 32px since
+	# VISTA_FALLS (16px) was measured.
+	var falls := GlacierVistaArt.scene_falls()
 	# The camera's top-left when the camera's at the east edge, on the rim.
 	var anchor := Vector2((UW * T) - 480.0, -ROW_SHIFT * T)
 	_vista(_backdrop("union_point_view", Vector2.ZERO, -8, G), G + "vista.png", anchor, Vector2(4, 0), Vector2(0.0, 0.05), falls)
