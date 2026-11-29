@@ -542,6 +542,42 @@
 			"region": "little_yosemite_valley"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Lyell Canyon",
+			"name": "Lyell Canyon",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Lyell Fork",
+			"name": "Lyell Fork",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Ireland Creek",
+			"name": "Ireland Creek",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Lyell Fork Camp",
+			"name": "Lyell Fork Camp",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Kuna Crest",
+			"name": "Kuna Crest",
+			"region": "lyell_canyon"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "lyell_canyon/Mammoth Peak",
+			"name": "Mammoth Peak",
+			"region": "lyell_canyon"
+		},
+		{
 			"hub": "wawona",
 			"key": "mariposa_grove/Mariposa Grove",
 			"name": "Mariposa Grove",
@@ -606,42 +642,6 @@
 			"key": "mariposa_grove/South Entrance",
 			"name": "South Entrance",
 			"region": "mariposa_grove"
-		},
-		{
-			"hub": "tuolumne_meadows",
-			"key": "lyell_canyon/Lyell Canyon",
-			"name": "Lyell Canyon",
-			"region": "lyell_canyon"
-		},
-		{
-			"hub": "tuolumne_meadows",
-			"key": "lyell_canyon/Lyell Fork",
-			"name": "Lyell Fork",
-			"region": "lyell_canyon"
-		},
-		{
-			"hub": "tuolumne_meadows",
-			"key": "lyell_canyon/Ireland Creek",
-			"name": "Ireland Creek",
-			"region": "lyell_canyon"
-		},
-		{
-			"hub": "tuolumne_meadows",
-			"key": "lyell_canyon/Lyell Fork Camp",
-			"name": "Lyell Fork Camp",
-			"region": "lyell_canyon"
-		},
-		{
-			"hub": "tuolumne_meadows",
-			"key": "lyell_canyon/Kuna Crest",
-			"name": "Kuna Crest",
-			"region": "lyell_canyon"
-		},
-		{
-			"hub": "tuolumne_meadows",
-			"key": "lyell_canyon/Mammoth Peak",
-			"name": "Mammoth Peak",
-			"region": "lyell_canyon"
 		},
 		{
 			"hub": "tuolumne_meadows",
