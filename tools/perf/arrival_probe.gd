@@ -110,8 +110,6 @@ func _ready() -> void:
 	var worst := []
 	for way in ways:
 		# start from where that way is, so seams and limits are as in play
-		Settings.journeys = false
-		world.journeys = false
 		await world.go_to_region(way.from, "arrival")
 		for i in 30:
 			await get_tree().process_frame
@@ -119,24 +117,15 @@ func _ready() -> void:
 		var got := await _measure(world, way, 0, {})
 		print("ARRIVAL door %s -> %s:%s drift=%.1f step=%.1f settled_at=%d" % [way.from, way.to, way.spawn, got.drift, got.step, got.settled_at])
 		worst.append([got.drift, "door %s -> %s:%s" % [way.from, way.to, way.spawn]])
-	# a faded trip and a mapped one
-	for mapped in [false, true]:
-		Settings.journeys = mapped
-		world.journeys = mapped
-		world.journeys_headless = mapped
-		for way in [{"from": "crane_flat", "to": "tenaya_lake", "spawn": "west"}, {"from": "happy_isles", "to": "glacier_point", "spawn": "arrival"}, {"from": "yosemite_village", "to": "curry_village", "spawn": "arrival"}]:
-			Settings.journeys = false
-			world.journeys = false
-			await world.go_to_region(way.from, "arrival")
-			Settings.journeys = mapped
-			world.journeys = mapped
-			for i in 30:
-				await get_tree().process_frame
-			GameClock.minutes = 9 * 60
-			var got := await _measure(world, way, 30, {"title": "Probe"})
-			var kind := "map" if mapped else "fade"
-			print("ARRIVAL %s %s -> %s:%s drift=%.1f step=%.1f settled_at=%d" % [kind, way.from, way.to, way.spawn, got.drift, got.step, got.settled_at])
-			worst.append([got.drift, "%s %s -> %s:%s" % [kind, way.from, way.to, way.spawn]])
+	# faded trips
+	for way in [{"from": "crane_flat", "to": "tenaya_lake", "spawn": "west"}, {"from": "happy_isles", "to": "glacier_point", "spawn": "arrival"}, {"from": "yosemite_village", "to": "curry_village", "spawn": "arrival"}]:
+		await world.go_to_region(way.from, "arrival")
+		for i in 30:
+			await get_tree().process_frame
+		GameClock.minutes = 9 * 60
+		var got := await _measure(world, way, 30, {"title": "Probe"})
+		print("ARRIVAL fade %s -> %s:%s drift=%.1f step=%.1f settled_at=%d" % [way.from, way.to, way.spawn, got.drift, got.step, got.settled_at])
+		worst.append([got.drift, "fade %s -> %s:%s" % [way.from, way.to, way.spawn]])
 	worst.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var moved := worst.filter(func(w: Array) -> bool: return w[0] > 0.5)
 	print("ARRIVAL SUMMARY %d arrivals, %d moved after showing" % [worst.size(), moved.size()])

@@ -28,10 +28,10 @@ const VALLEY := "yosemite_valley"
 const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahwahnee_trail", "lamon_homestead",
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
 	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek"]
-## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
 ## Areas that count as Wawona: the Mariposa Grove, down the road.
 const WAWONA_AREAS := ["mariposa_grove"]
-const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "merced_lake"]
+## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
+const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass"]
 ## South-rim areas outside Glacier Point that count under Glacier Point's hub.
 const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek"]
 ## Low foothill-canyon areas that share El Portal's flora group.
