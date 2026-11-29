@@ -17,7 +17,7 @@ extends Control
 ## "high" ones are signed only outside the Valley, where they're what you
 ## steer by (from the Valley floor the rim hides them).
 const LANDMARKS := [
-	{"name": "Half Dome", "at": Vector2(-119.5332, 37.7459), "over": ["mirror_lake", "half_dome"]},
+	{"name": "Half Dome", "at": Vector2(-119.5332, 37.7459), "over": ["mirror_lake", "half_dome", "tenaya_canyon", "snow_creek"]},
 	{"name": "El Capitan", "at": Vector2(-119.6377, 37.7340), "over": ["el_capitan_meadow"]},
 	{"name": "Yosemite Falls", "at": Vector2(-119.5966, 37.7566), "over": []},
 	{"name": "Glacier Point", "at": Vector2(-119.5735, 37.7302), "over": ["curry_village", "lamon_homestead", "glacier_point", "glacier_snack_stand"]},
