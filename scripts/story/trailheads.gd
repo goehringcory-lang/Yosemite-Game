@@ -4,7 +4,7 @@ extends Node
 ## you got there. From any one you've found (its sign, or the map kiosk at a
 ## parking area) you can plan a trip to any other: the route is the quickest
 ## open way over the park's roads, trails and shuttle (TravelNet), the clock
-## moves on by its real minutes, and the trip map plays it (World._journey).
+## moves on by its real minutes, and the screen fades while it passes (World._trip).
 ## So the walk is still the game; trips only skip the ground you've covered.
 ##
 ## Points at a kiosk already in their region name it ("node"); the rest get
@@ -140,7 +140,7 @@ func trip_to(id: String, from_region := "", from_pos := Vector2.INF) -> Dictiona
 	return trip
 
 
-## Goes to the point [param id], on the trip map, with the clock moving on by
+## Goes to the point [param id], fading there, with the clock moving on by
 ## the trip (see trip_to). Returns false if it can't be done now.
 func travel_to(id: String) -> bool:
 	var world := _find_world()
