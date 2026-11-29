@@ -114,9 +114,18 @@ func placeable() -> Array[V2Crack]:
 	return session.wall.cracks_within(shoulder(), PLACE_REACH)
 
 
-## The rack opens at a crack, an old pin or a stuck piece in reach.
+## The rack opens at a crack (with a cam or nut left to offer), an old pin or
+## a stuck piece in reach.
 func can_rack() -> bool:
-	return not placeable().is_empty() or not pins_in_reach().is_empty() or not booty_in_reach().is_empty()
+	return (has_crack_gear() and not placeable().is_empty()) or not pins_in_reach().is_empty() or not booty_in_reach().is_empty()
+
+
+## True while the rack still holds a cam, nut or offset (query).
+func has_crack_gear() -> bool:
+	for it in session.rack.items:
+		if int(it.count) > 0 and str(it.kind) in ["cam", "nut", "offset"]:
+			return true
+	return false
 
 
 func in_reach(at: Vector2) -> bool:

@@ -53,6 +53,11 @@ var _rack: V2Rack
 var _screen_size := SCREEN
 var _pitch_count := 1
 var _showing_result := false
+## Seconds left in which a pressed Space is dropped: set when a read, belay or
+## result comes up, so the Space that topped out (or a mashed one) can't skip
+## the anchor, the next pitch's read or the result card unseen.
+var _settle := 0.0
+const SETTLE_S := 0.35
 var _hud_dirty := true
 var _last_minutes := -1
 var _last_mouse_aim := ""
@@ -144,6 +149,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_settle = maxf(0.0, _settle - delta)
 	if director.current:
 		director.current.step(delta)
 	_update_footer()
@@ -155,6 +161,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	Rumble.note(event)
+	if _settle > 0.0 and (_showing_result or (session and session.phase in [&"read", &"belay", &"result"])) and _is_settle_drop(event):
+		_mark_input_handled()
+		return
 	if _showing_result:
 		if _is_result_dismiss(event):
 			_mark_input_handled()
@@ -167,7 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_mouse_aim(event as InputEventMouseMotion)
 		return
 	var used := false
-	for pair: Array in ClimbInput.verbs_for(event):
+	for pair: Array in ClimbInput.verbs_for(event, session.phase if session else &"climb"):
 		var verb: StringName = pair[0]
 		var pressed: bool = pair[1]
 		if pressed and session and session.phase == &"read" and (verb == &"aim_up" or verb == &"aim_down"):
@@ -179,6 +188,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		used = director.handle_verb(verb, pressed) or used
 	if used or _is_modal_event(event):
 		_mark_input_handled()
+
+
+## A press that would confirm (Space, Enter, pad X/A) while the screen settles.
+func _is_settle_drop(event: InputEvent) -> bool:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return true
+	# Sticks never confirm, and verbs_for tracks their held state per event.
+	if event is InputEventJoypadMotion or event is InputEventMouseMotion:
+		return false
+	return event.is_action_pressed(ClimbInput.VERBS[&"commit"]) or event.is_action_pressed(&"ui_accept")
 
 
 func _is_modal_event(event: InputEvent) -> bool:
@@ -370,7 +389,7 @@ func _refresh_hud() -> void:
 			(pair[0] as Label).text = Settings.key_text(pair[1])
 		_chip_clip.visible = not session.sys.rope.clippable().is_empty()
 		_chip_rack.visible = session.sys.gear.can_rack()
-		_chip_rest.visible = session.sys.body.rest_kind() != &""
+		_chip_rest.visible = director.can_rest()
 		_chip_eat.visible = session.sys.effort.best_food() != ""
 
 
@@ -513,7 +532,9 @@ func _on_fall_caught(fall: V2Fall) -> void:
 	_hud_dirty = true
 
 
-func _on_phase_changed(_from: StringName, _to: StringName) -> void:
+func _on_phase_changed(_from: StringName, to: StringName) -> void:
+	if to in [&"read", &"belay", &"result"]:
+		_settle = SETTLE_S
 	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
 	_hud_dirty = true
@@ -542,6 +563,7 @@ func _on_finished(r: V2Result) -> void:
 		queue_free()
 		return
 	_showing_result = true
+	_settle = SETTLE_S
 	_chips_row.visible = false
 	_show_result_card(r)
 	_update_footer()

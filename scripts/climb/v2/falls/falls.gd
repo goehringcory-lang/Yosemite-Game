@@ -624,7 +624,7 @@ class FallPhase extends ClimbPhase:
 					s.bus.send(&"partner_said", [line])
 				return true
 			&"rest":
-				if director.rest(&"hang"):
+				if director.can_rest(&"hang") and director.rest(&"hang"):
 					shakes += 1
 					return true
 				return false
@@ -680,6 +680,10 @@ class BelayPhase extends ClimbPhase:
 				director.next_pitch()
 				return true
 			&"cancel":
+				# At the last anchor the route is done: there's nothing to
+				# rappel off from, so Esc can't turn the send into a failure.
+				if director.session.pitch + 1 >= director.pitch_count():
+					return true
 				if _retreat_armed:
 					director.retreat()
 				else:
