@@ -2049,14 +2049,14 @@ display_name = "Crow's Camp"
 
 [node name="Exits" type="Node2D" parent="." unique_id=1965017802]
 
-[node name="ToMirrorLake" type="Area2D" parent="Exits" unique_id=475554264]
+[node name="ToTenayaCanyon" type="Area2D" parent="Exits" unique_id=475554264]
 position = Vector2(0, 832)
 script = ExtResource("42_evsno")
-label = "Back down to Mirror Lake"
-target_region = "mirror_lake"
+label = "Back down Tenaya Creek"
+target_region = "tenaya_canyon"
 target_spawn = "cairn"
 
-[node name="Shape" type="CollisionShape2D" parent="Exits/ToMirrorLake" unique_id=1205481251]
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToTenayaCanyon" unique_id=1205481251]
 shape = SubResource("RectangleShape2D_td83o")
 
 [node name="CrowsCampWall" type="Sprite2D" parent="." unique_id=657847320]

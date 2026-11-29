@@ -596,24 +596,6 @@
 			"region": "mirror_lake"
 		},
 		{
-			"hub": "glacier_point",
-			"key": "ostrander_lake/Ostrander Lake",
-			"name": "Ostrander Lake",
-			"region": "ostrander_lake"
-		},
-		{
-			"hub": "glacier_point",
-			"key": "ostrander_lake/Ostrander Ski Hut",
-			"name": "Ostrander Ski Hut",
-			"region": "ostrander_lake"
-		},
-		{
-			"hub": "glacier_point",
-			"key": "ostrander_lake/Horse Ridge",
-			"name": "Horse Ridge",
-			"region": "ostrander_lake"
-		},
-		{
 			"hub": "tuolumne_meadows",
 			"key": "mono_pass/Mono Pass",
 			"name": "Mono Pass",
@@ -642,6 +624,36 @@
 			"key": "mono_pass/Parker Pass Creek",
 			"name": "Parker Pass Creek",
 			"region": "mono_pass"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "ostrander_lake/Ostrander Lake",
+			"name": "Ostrander Lake",
+			"region": "ostrander_lake"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "ostrander_lake/Ostrander Ski Hut",
+			"name": "Ostrander Ski Hut",
+			"region": "ostrander_lake"
+		},
+		{
+			"hub": "glacier_point",
+			"key": "ostrander_lake/Horse Ridge",
+			"name": "Horse Ridge",
+			"region": "ostrander_lake"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek",
+			"name": "Snow Creek",
+			"region": "snow_creek"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "snow_creek/Snow Creek Footbridge",
+			"name": "Snow Creek Footbridge",
+			"region": "snow_creek"
 		},
 		{
 			"hub": "tuolumne_meadows",
@@ -696,6 +708,18 @@
 			"key": "taft_point/Roosevelt Meadow",
 			"name": "Roosevelt Meadow",
 			"region": "taft_point"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tenaya_canyon/Tenaya Canyon",
+			"name": "Tenaya Canyon",
+			"region": "tenaya_canyon"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "tenaya_canyon/Mirror Meadow",
+			"name": "Mirror Meadow",
+			"region": "tenaya_canyon"
 		},
 		{
 			"hub": "yosemite_valley",

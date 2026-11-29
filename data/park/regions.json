@@ -527,16 +527,16 @@
 		},
 		{
 			"exit_points": {
-				"mirror_lake": {
+				"tenaya_canyon": {
 					"at": [
 						0,
 						832
 					],
-					"label": "Back down to Mirror Lake"
+					"label": "Back down Tenaya Creek"
 				}
 			},
 			"exits": [
-				"mirror_lake"
+				"tenaya_canyon"
 			],
 			"hub": "yosemite_valley",
 			"id": "crows_camp",
@@ -1603,12 +1603,12 @@
 		},
 		{
 			"exit_points": {
-				"crows_camp": {
+				"tenaya_canyon": {
 					"at": [
 						2304,
-						832
+						592
 					],
-					"label": "A faint path up Tenaya Creek"
+					"label": "Tenaya Canyon"
 				},
 				"tenaya_creek": {
 					"at": [
@@ -1619,7 +1619,7 @@
 				}
 			},
 			"exits": [
-				"crows_camp",
+				"tenaya_canyon",
 				"tenaya_creek"
 			],
 			"hub": "yosemite_valley",
@@ -1699,6 +1699,36 @@
 		},
 		{
 			"exit_points": {
+				"tenaya_canyon": {
+					"at": [
+						400,
+						1504
+					],
+					"label": "Snow Creek Trail, down the switchbacks to Mirror Lake"
+				},
+				"tenaya_lake": {
+					"at": [
+						1616,
+						96
+					],
+					"label": "Snow Creek Trail, north to the Tioga Road"
+				}
+			},
+			"exits": [
+				"tenaya_canyon",
+				"tenaya_lake"
+			],
+			"hub": "yosemite_valley",
+			"id": "snow_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.529,
+				37.762
+			],
+			"name": "Snow Creek"
+		},
+		{
+			"exit_points": {
 				"cathedral_lakes": {
 					"at": [
 						1488,
@@ -1775,6 +1805,44 @@
 		},
 		{
 			"exit_points": {
+				"crows_camp": {
+					"at": [
+						1536,
+						576
+					],
+					"label": "A faint path up Tenaya Creek"
+				},
+				"mirror_lake": {
+					"at": [
+						0,
+						592
+					],
+					"label": "Mirror Lake"
+				},
+				"snow_creek": {
+					"at": [
+						720,
+						352
+					],
+					"label": "Snow Creek Trail, up the switchbacks to the rim"
+				}
+			},
+			"exits": [
+				"crows_camp",
+				"mirror_lake",
+				"snow_creek"
+			],
+			"hub": "yosemite_valley",
+			"id": "tenaya_canyon",
+			"indoors": false,
+			"lonlat": [
+				-119.538,
+				37.75
+			],
+			"name": "Tenaya Canyon"
+		},
+		{
+			"exit_points": {
 				"happy_isles": {
 					"at": [
 						0,
@@ -1826,6 +1894,13 @@
 					],
 					"label": "May Lake Road, to May Lake"
 				},
+				"snow_creek": {
+					"at": [
+						336,
+						1232
+					],
+					"label": "Snow Creek Trail, south past Mount Watkins to the rim of Tenaya Canyon"
+				},
 				"sunrise_camp": {
 					"at": [
 						1136,
@@ -1845,6 +1920,7 @@
 				"crane_flat",
 				"little_yosemite_valley",
 				"may_lake",
+				"snow_creek",
 				"sunrise_camp",
 				"tuolumne_meadows"
 			],
