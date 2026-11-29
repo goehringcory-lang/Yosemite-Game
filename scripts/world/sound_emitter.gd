@@ -85,6 +85,52 @@ static func attach_rivers(region: Region) -> void:
 		region.add_child(emitter)
 
 
+## Lakes and still water (Tenaya Lake, May Lake, Mirror Lake, Hetch Hetchy):
+## little waves lapping at the shore, at the lake tile next to dry ground
+## nearest the middle of each LAKE_BLOCK of the map, so walking the shore
+## you hear it lap close by and never a wall of it. Quieter and closer than a
+## river, and silent when the lake is frozen over (SoundEmitter's level).
+const LAKE_BLOCK := 12
+const LAKE_REACH := 260.0
+const LAKE_LEVEL := 0.6
+
+
+static func attach_lakes(region: Region) -> void:
+	if region.indoors or not region.find_children("Sound_lake*", "", true, false).is_empty():
+		return
+	var ground := region.get_ground()
+	if ground == null:
+		return
+	var best := {}
+	for cell in ground.get_used_cells():
+		if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN or ground.get_cell_atlas_coords(cell).y != _Terrain.LAKE:
+			continue
+		# only the shore: a lake tile with walkable ground beside it
+		var shore := false
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + side
+			if ground.get_cell_source_id(next) == ForageSpawner.SOURCE_TERRAIN and not _Terrain.is_solid(ground.get_cell_atlas_coords(next).y):
+				shore = true
+				break
+		if not shore:
+			continue
+		var block := Vector2i(floori(cell.x / float(LAKE_BLOCK)), floori(cell.y / float(LAKE_BLOCK)))
+		var middle := Vector2(block) * LAKE_BLOCK + Vector2.ONE * LAKE_BLOCK / 2.0
+		var d := Vector2(cell).distance_squared_to(middle)
+		if not best.has(block) or d < best[block][1]:
+			best[block] = [cell, d]
+	var placed: Array[Vector2i] = []
+	for block: Vector2i in best:
+		var cell: Vector2i = best[block][0]
+		if placed.any(func(other: Vector2i) -> bool: return Vector2(other).distance_to(Vector2(cell)) < LAKE_BLOCK / 2.0):
+			continue
+		placed.append(cell)
+		var emitter := make("lake", LAKE_REACH, LAKE_LEVEL)
+		emitter.name = "Sound_lake_%d_%d" % [block.x, block.y]
+		emitter.position = ground.to_global(ground.map_to_local(cell)) - region.global_position
+		region.add_child(emitter)
+
+
 ## Seconds to fade in when it starts (its place laid out, or you come back
 ## through a door), so a fire or a fall never starts at full roar.
 const FADE_IN := 0.6
@@ -134,8 +180,18 @@ func _refresh_level() -> void:
 	var season := 1.0
 	if sound == "waterfall":
 		season = Seasons.waterfall_flow(flow_kind) if flow_kind != "" else Sound.waterfall_level()
+	elif sound == "lake":
+		season = lake_level()
 	_target = level * season
 	_resume()
+
+
+## How much a lake laps now, 0 to 1: still under winter's ice and snow,
+## and choppier when a storm blows over it.
+static func lake_level() -> float:
+	if GameClock.season == GameClock.Season.WINTER or Seasons.snow_cover() > 0.5:
+		return 0.0
+	return lerpf(0.8, 1.0, clampf(Weather.rain_now() + Weather.today().snow, 0.0, 1.0))
 
 
 ## Starts the loop at a random point (so two fires don't crackle in step).
