@@ -143,7 +143,7 @@ const CALLS: Array[Dictionary] = [
 		"gift": {"acorn_cake": 2, "king_cobra": 1}},
 	{"id": "wawona_grove_lost", "title": "Off trail in Mariposa Grove", "who": "Arthur Finch", "look": "visitor_tourist",
 		"stages": ["search", "feed", "report"], "feed": 10, "seasons": [0, 1, 2], "hub": "wawona",
-		"region": "wawona", "start": "mariposa_grove", "near": "mariposa_grove", "offset": Vector2(440, 220),
+		"region": "mariposa_grove", "start": "mariposa_grove", "near": "mariposa_grove", "offset": Vector2(440, 220),
 		"place": "Mariposa Grove",
 		"radio": "Older visitor wandered off the Mariposa Grove loop looking for a quiet sequoia to sketch and missed the last stage back to Wawona Hotel. Follow his prints from the grove trailhead.",
 		"found": ["Every giant tree looks like the last one once the shadows get long.", "I didn't notice I'd missed lunch until my knees told me."],

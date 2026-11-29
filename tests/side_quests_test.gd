@@ -66,14 +66,14 @@ func _check_data() -> void:
 	check(QuestLog.get_quest("degnan_snowbound").is_offered_in(GameClock.Season.WINTER)
 		and not QuestLog.get_quest("degnan_snowbound").is_offered_in(GameClock.Season.SPRING), "Snowbound is a winter errand")
 	check(QuestLog.get_quest("clark_big_trees").is_offered_in(GameClock.Season.WINTER), "a quest with no seasons ticked is offered all year")
-	# The one-of-a-kind items lie at Wawona and El Portal.
+	# The one-of-a-kind items lie in the Mariposa Grove and at El Portal.
 	var found := {}
-	for hub in ["wawona", "el_portal"]:
+	for hub in ["mariposa_grove", "el_portal"]:
 		var overlay: Node = load(StoryContent.path_for(hub)).instantiate()
 		for pickup in overlay.find_children("*", "StoryPickup", true, false):
 			found[pickup.item_id] = hub
 		overlay.free()
-	check(found.get("sequoia_cone") == "wawona", "the sequoia cone lies in the Mariposa Grove at Wawona")
+	check(found.get("sequoia_cone") == "mariposa_grove", "the sequoia cone lies in the Mariposa Grove")
 	check(found.get("flour_sack") == "el_portal", "Degnan's flour waits at the El Portal railyard")
 	for id in ["sequoia_cone", "flour_sack"]:
 		check(ItemDB.get_item(id) != null and ItemDB.get_item(id).icon != null, "%s has an icon to lie on the ground with" % id)

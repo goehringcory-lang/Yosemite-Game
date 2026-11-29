@@ -29,6 +29,8 @@ const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahw
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
 	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek",
 	"tenaya_canyon", "snow_creek"]
+## Areas that count as Wawona: the Mariposa Grove, down the road.
+const WAWONA_AREAS := ["mariposa_grove"]
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
 const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "glen_aulin", "may_lake", "sunrise_camp", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass"]
 ## South-rim areas outside Glacier Point that count under Glacier Point's hub.
@@ -100,7 +102,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "pacific_dogwood", "name": "Mountain Dogwood", "latin": "Cornus nuttallii",
 		"note": "The white 'petals' are bracts round a button of tiny flowers. The leaves turn rose in fall.",
 		"seasons": GROWING, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"the_ahwahnee": "cascade", "wawona": "mariposa_grove", "tenaya_creek": ""}},
+		"grows": {"the_ahwahnee": "cascade", "mariposa_grove": "mariposa_grove", "tenaya_creek": ""}},
 	{"id": "white_alder", "name": "White Alder", "latin": "Alnus rhombifolia",
 		"note": "Toothed leaves and tiny woody cones like pine cones for a doll. Its roots hold the riverbank.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.RIVERSIDE,
@@ -220,7 +222,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "hazelnut", "name": "California Hazelnut", "latin": "Corylus cornuta",
 		"note": "Soft, fuzzy leaves and nuts in a bristly husk. Its straight shoots were basket rods.",
 		"seasons": GROWING, "habitat": ItemData.Habitat.FOREST, "rarity": UNCOMMON,
-		"grows": {"tenaya_creek": "", "wawona": "mariposa_grove"}},
+		"grows": {"tenaya_creek": "", "mariposa_grove": "mariposa_grove"}},
 	{"id": "poison_oak", "name": "Western Poison Oak", "latin": "Toxicodendron diversilobum",
 		"note": "Leaves of three, glossy, red in fall. Every part of it, even bare winter twigs, will blister you.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.OAK_WOODLAND, "protected": true,
@@ -237,7 +239,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "wild_ginger", "name": "Hartweg's Wild Ginger", "latin": "Asarum hartwegii",
 		"note": "Heart-shaped leaves veined silver, and a brown three-tailed flower hidden underneath.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST, "rarity": UNCOMMON,
-		"grows": {"tenaya_creek": "", "wawona": "mariposa_grove"}},
+		"grows": {"tenaya_creek": "", "mariposa_grove": "mariposa_grove"}},
 	{"id": "california_fuchsia", "name": "California Fuchsia", "latin": "Epilobium canum",
 		"note": "Scarlet trumpets on dry ledges at the very end of summer, the hummingbirds' last meal.",
 		"seasons": SUMMER | FALL, "habitat": ItemData.Habitat.CHAPARRAL, "rarity": UNCOMMON,
@@ -351,11 +353,11 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "giant_sequoia", "name": "Giant Sequoia", "latin": "Sequoiadendron giganteum",
 		"note": "Awl-shaped scales on rope-like twigs. The largest tree on earth grows from a seed like an oat flake.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"wawona": "grizzly_giant"}},
+		"grows": {"mariposa_grove": "grizzly_giant"}},
 	{"id": "sugar_pine", "name": "Sugar Pine", "latin": "Pinus lambertiana",
 		"note": "Needles in fives and the longest cones of any pine, hung from the tips of level branches.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST,
-		"grows": {"wawona": "mariposa_grove", "glacier_point": "arrival"}},
+		"grows": {"mariposa_grove": "mariposa_grove", "glacier_point": "arrival"}},
 	{"id": "mountain_misery", "name": "Mountain Misery", "latin": "Chamaebatia foliolosa",
 		"note": "Ferny, sticky, knee-high and pungent. It carpets the pine woods and tars your trousers.",
 		"seasons": ALL_YEAR, "habitat": ItemData.Habitat.FOREST,
@@ -371,7 +373,7 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "pacific_starflower", "name": "Pacific Starflower", "latin": "Lysimachia latifolia",
 		"note": "A pink star held up over a whorl of leaves on a stem as thin as thread.",
 		"seasons": SPRING | SUMMER, "habitat": ItemData.Habitat.FOREST, "rarity": UNCOMMON,
-		"grows": {"wawona": "mariposa_grove"}},
+		"grows": {"mariposa_grove": "mariposa_grove"}},
 	{"id": "washington_lily", "name": "Washington Lily", "latin": "Lilium washingtonianum",
 		"note": "White trumpets that smell like a perfume shop and blush purple as they age.",
 		"seasons": SUMMER, "habitat": ItemData.Habitat.FOREST, "rarity": RARE,
@@ -379,11 +381,11 @@ const PLANTS: Array[Dictionary] = [
 	{"id": "spotted_coralroot", "name": "Spotted Coralroot", "latin": "Corallorhiza maculata",
 		"note": "A leafless orchid, all red-brown stem and tiny spotted flowers. It feeds on fungi.",
 		"seasons": SPRING | SUMMER, "habitat": ItemData.Habitat.FOREST, "rarity": RARE, "protected": true,
-		"grows": {"wawona": "mariposa_grove"}},
+		"grows": {"mariposa_grove": "mariposa_grove"}},
 	{"id": "sugar_stick", "name": "Sugar Stick", "latin": "Allotropa virgata",
 		"note": "A white stalk striped red like a peppermint stick, with no green at all. Seldom seen.",
 		"seasons": SUMMER, "habitat": ItemData.Habitat.FOREST, "rarity": VERY_RARE, "protected": true,
-		"grows": {"wawona": "grizzly_giant"}},
+		"grows": {"mariposa_grove": "grizzly_giant"}},
 	{"id": "yosemite_ivesia", "name": "Yosemite Ivesia", "latin": "Ivesia unguiculata",
 		"note": "Tiny white flowers on wet meadow edges, found only in the Sierra near Yosemite.",
 		"seasons": SUMMER, "habitat": ItemData.Habitat.MEADOW, "rarity": VERY_RARE, "protected": true,
@@ -677,7 +679,8 @@ static func hubs_of(plant: Dictionary) -> Array[String]:
 		var hub: String = VALLEY if region_id in VALLEY_AREAS else (
 			"tuolumne_meadows" if region_id in HIGH_COUNTRY_AREAS else (
 			"glacier_point" if region_id in RIM_AREAS else (
-			"el_portal" if region_id in FOOTHILL_AREAS else region_id)))
+			"el_portal" if region_id in FOOTHILL_AREAS else (
+			"wawona" if region_id in WAWONA_AREAS else region_id))))
 		if not hub in result:
 			result.append(hub)
 	return result

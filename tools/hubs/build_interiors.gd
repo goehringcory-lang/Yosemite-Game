@@ -31,7 +31,7 @@ const SIGN := "res://assets/sprites/info_sign.png"
 ## What the way out of a building says, by the region it stands in.
 const REGION_LABELS := {
 	"yosemite_village": "Yosemite Village", "curry_village": "Curry Village", "the_ahwahnee": "The Ahwahnee grounds",
-	"glacier_point": "Glacier Point", "el_portal": "El Portal", "wawona": "Wawona", "tuolumne_meadows": "Tuolumne Meadows",
+	"glacier_point": "Glacier Point", "el_portal": "El Portal", "wawona": "Wawona", "mariposa_grove": "Mariposa Grove", "tuolumne_meadows": "Tuolumne Meadows",
 }
 
 var _art: InteriorsArt
@@ -881,7 +881,7 @@ func _wawona_rooms() -> Array:
 				["chair", 80, 150, {}],
 			]},
 		{"id": "grove_museum", "name": "Mariposa Grove Museum", "size": Vector2i(24, 14), "rows": 4, "seed": 143,
-			"outside": {"region": W, "node": "GroveMuseum", "hours": Vector2i(9, 17)},
+			"outside": {"region": "mariposa_grove", "node": "GroveMuseum", "hours": Vector2i(9, 17)},
 			"floor": ["planks", "8a6440"], "wall": ["logs", "7a4f31"],
 			"deco": [["frame", 30, 10, 60, 34, "photo"], ["frame", 290, 10, 60, 34, "photo"], ["sign", 192, 6, "MARIPOSA GROVE"], ["window", 160, 18, 64, 30, 50, 0], ["print", 110, 10, 26, 36, "grove"]],
 			"props": [
