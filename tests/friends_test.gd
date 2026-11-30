@@ -350,7 +350,7 @@ func test_news() -> void:
 	check(not "Snake Dike" in _said("warren_harding"), "whoever gave the quest has just heard the news")
 	# and a story beat is news enough
 	Friendship.start_new_game()
-	QuestLog.completed.append_array(["harding_summit", "johnson_solo", "johnson_astroman"])
+	QuestLog.completed.append_array(["harding_summit", "johnson_solo", "johnson_astroman", "robbins_roof"])
 	QuestLog.record_climb("swan_slab")
 	var beat := QuestLog.talk_to("beverly_johnson")
 	check(not beat.is_empty() and not beat[0].get("everyday", false) and not "Swan Slab" in _said("beverly_johnson"), "after their news of the story, they don't bring up what you did too")

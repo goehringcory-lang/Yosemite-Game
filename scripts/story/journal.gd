@@ -379,6 +379,7 @@ func _journal_page() -> void:
 		var entry: String = QuestLog.FINAL_ENTRIES[QuestLog.final_entry].entry
 		_line("\"%s\"" % entry if entry != "" else "Left blank.", DIM if entry == "" else Color.WHITE)
 	_guidebook()
+	_climb_history()
 	_perks()
 
 
@@ -663,6 +664,37 @@ func _guidebook() -> void:
 				_line("     Needs %s. You're ready." % need, DIM)
 			else:
 				_line("     Needs %s. Still missing: %s." % [need, ", ".join(entry.missing)], DIM)
+
+
+## The history of Yosemite climbing, an era at a time as the people who lived
+## it tell you (ClimbHistory), each with its routes from your book.
+func _climb_history() -> void:
+	if not QuestLog.has_guidebook():
+		return
+	var eras := ClimbHistory.told()
+	_heading("Climbing history (%d of %d)" % [eras.size(), ClimbHistory.ERAS.size()])
+	if eras.is_empty():
+		_line("Firefall Slab is today's climbing school. The rest of your book climbs through the Valley's history, and the people who made it will tell you about it.", DIM)
+		return
+	for era: Dictionary in eras:
+		_line("%s, %s" % [era.title, era.years], Color(0.827, 0.894, 0.541))
+		_line("     " + era.text, DIM)
+		var names := PackedStringArray()
+		for route_id: String in era.routes:
+			var route := _route(route_id)
+			if route != null:
+				names.append(route.display_name + (" (ticked)" if QuestLog.has_climbed(route_id) else ""))
+		if not names.is_empty():
+			_line("     In your book: " + ", ".join(names), DIM)
+	if eras.size() < ClimbHistory.ERAS.size():
+		_line("More of the story waits further up your book.", DIM)
+
+
+func _route(route_id: String) -> RouteData:
+	for route: RouteData in Guidebook.routes():
+		if route.id == route_id:
+			return route
+	return null
 
 
 ## Perks: what people and experience have taught you. Earned ones show their
