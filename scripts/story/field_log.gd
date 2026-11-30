@@ -334,6 +334,13 @@ func _process(delta: float) -> void:
 		_still = 0.0
 		_quiet = 0.0
 		return
+	# Something on the HUD is being read (the morning's news, a find): listen
+	# once it has faded, so a heard call doesn't talk over it.
+	var hud: Node = world.get("hud")
+	if hud and "message_label" in hud and hud.message_label.modulate.a > 0.05:
+		_still = 0.0
+		_quiet = 0.0
+		return
 	_still += delta
 	_quiet += delta
 	if _still < LISTEN_SECONDS:

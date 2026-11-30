@@ -226,7 +226,42 @@ func _do_step(quest: QuestData, step: Dictionary) -> bool:
 					break
 				if hub == "" or hub in Herbarium.hubs_of(plant):
 					Herbarium.press(plant.id, "playthrough")
+			# The life-zone extras (Naturalist): plants from a zone, or from every
+			# zone named, and nights at High Sierra Camps.
+			var zones: Array = step.get("zones", [])
+			if step.has("zone"):
+				zones = zones + [step.zone]
+			for zone_id: String in zones:
+				var need: int = maxi(int(step.get("per_zone", 1)), int(step.get("zone_count", 1)) if zone_id == step.get("zone", "") else 0)
+				for plant: Dictionary in Herbarium.PLANTS:
+					if Naturalist.plants_in(zone_id)[0] >= need:
+						break
+					if Naturalist.zone_of(plant.id) == zone_id:
+						Herbarium.press(plant.id, "playthrough")
+			for camp_id: String in step.get("stayed", []):
+				QuestLog.mark_event("hsc_stay_" + camp_id)
 			check(Herbarium.has_press(), "%s asks for pressed plants once you have the press" % quest.id)
+		"logged":
+			# Joseph Grinnell's field log: named animals, a zone's worth or a
+			# count in all, an animal from each zone named, nights at camps.
+			for id: String in step.get("animals", []):
+				check(not FieldLog.get_animal(id).is_empty(), "%s asks for an animal that exists: %s" % [quest.id, id])
+				FieldLog.spot(id, true)
+			for zone_id: String in step.get("zones", []):
+				for animal: Dictionary in FieldLog.ANIMALS:
+					if Naturalist.animals_in(zone_id)[0] >= 1:
+						break
+					if Naturalist.zone_of(animal.id) == zone_id:
+						FieldLog.spot(animal.id, true)
+			var in_zone: String = step.get("zone", "")
+			for animal: Dictionary in FieldLog.ANIMALS:
+				var have: int = Naturalist.animals_in(in_zone)[0] if in_zone != "" else FieldLog.count()
+				if have >= int(step.get("count", 0)):
+					break
+				if in_zone == "" or Naturalist.zone_of(animal.id) == in_zone:
+					FieldLog.spot(animal.id, true)
+			for camp_id: String in step.get("stayed", []):
+				QuestLog.mark_event("hsc_stay_" + camp_id)
 		"unlocked":
 			var ability: String = step.ability
 			if ability in WORLD_ABILITIES:
