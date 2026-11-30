@@ -21,7 +21,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="19_umc01"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_b.png" id="20_d4qvn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_c.png" id="21_ldio5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir.png" id="22_33iha"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_black_oak_c.png" id="23_ud1pq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_b.png" id="24_c67c1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_a.png" id="25_dumxu"]
@@ -56,6 +55,8 @@
 [ext_resource type="Script" path="res://scripts/world/forage_spawner.gd" id="54_0rd6m"]
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="55_wul3e"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="56_o2kpg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sqe33"]
 size = Vector2(80, 20)
@@ -668,8 +669,8 @@ position = Vector2(1778.9816, 28.6056)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir18" unique_id=1298286291]
-texture = ExtResource("22_33iha")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_b")
+offset = Vector2(0, -86)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir18" unique_id=924181012]
 position = Vector2(0, -5)
@@ -1316,8 +1317,8 @@ position = Vector2(1424.2649, 894.7332)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir72" unique_id=1870277249]
-texture = ExtResource("22_33iha")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_c")
+offset = Vector2(0, -120)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir72" unique_id=52445792]
 position = Vector2(0, -5)
