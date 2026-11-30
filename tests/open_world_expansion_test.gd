@@ -199,13 +199,14 @@ func _check_cathedral_loop(world: Node) -> void:
 	# Continue south over Cathedral Pass, down Long Meadow to Sunrise High
 	# Sierra Camp, west by the Sunrise Lakes to the Clouds Rest junction, and
 	# down the switchbacks to Tenaya Lake.
-	var south: RegionDoor = world.region.entities.get_node_or_null("JMTSouth")
-	check(south != null and south.target_region == "sunrise_camp", "Cathedral Lakes has JMTSouth to Sunrise High Sierra Camp")
-	south.interact(world.player)
+	var south: RegionExit = world.region.get_node_or_null("Exits/JMTSouth")
+	check(south != null and south.target_region == "upper_long_meadow" and south.minutes == 0,
+		"Cathedral Lakes' JMTSouth walks on over Cathedral Pass into Upper Long Meadow")
+	await world.go_to_region("sunrise_camp", "north")
 	await _wait_region(world, "sunrise_camp")
-	check(world.region.region_id == "sunrise_camp", "JMTSouth arrives at Sunrise High Sierra Camp")
-	var north_back: RegionDoor = world.region.entities.get_node_or_null("JMTNorth")
-	check(north_back != null and north_back.target_region == "cathedral_lakes", "Sunrise has the John Muir Trail back to Cathedral Lakes")
+	check(world.region.region_id == "sunrise_camp", "the John Muir Trail comes down Long Meadow to Sunrise High Sierra Camp")
+	var north_back: RegionExit = world.region.get_node_or_null("Exits/JMTNorth")
+	check(north_back != null and north_back.target_region == "upper_long_meadow", "Sunrise has the John Muir Trail back up Long Meadow")
 	var lakes: RegionDoor = world.region.entities.get_node_or_null("SunriseLakesTrail")
 	check(lakes != null and lakes.target_region == "clouds_rest", "Sunrise has the Sunrise Lakes Trail to the Clouds Rest junction")
 	lakes.interact(world.player)

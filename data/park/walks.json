@@ -60,6 +60,10 @@
 			"tuolumne_meadows": [
 				"JMTNorth",
 				"cathedral_lakes_trail"
+			],
+			"upper_long_meadow": [
+				"JMTSouth",
+				"north"
 			]
 		},
 		"crane_flat": {
@@ -252,6 +256,12 @@
 				"east"
 			]
 		},
+		"sunrise_camp": {
+			"upper_long_meadow": [
+				"JMTNorth",
+				"south"
+			]
+		},
 		"taft_point": {
 			"glacier_point": [
 				"PohonoTrailEast",
@@ -348,6 +358,16 @@
 				"four_mile_trailhead"
 			]
 		},
+		"upper_long_meadow": {
+			"cathedral_lakes": [
+				"ToCathedralLakes",
+				"south"
+			],
+			"sunrise_camp": [
+				"ToSunriseCamp",
+				"north"
+			]
+		},
 		"upper_pines": {
 			"curry_village": [
 				"ToCurry",
@@ -424,14 +444,20 @@
 				272,
 				1268,
 				716,
-				1548,
-				1508,
+				1564,
+				1556,
+				1588,
+				1588,
 				1748,
-				1940
+				2036,
+				1744,
+				2032
 			],
 			"south|exit:JMTNorth": [
 				1744,
-				1840,
+				1952,
+				1324,
+				772,
 				980,
 				20,
 				976,
@@ -1752,12 +1778,12 @@
 				1132,
 				2404,
 				1108,
-				1508,
-				84,
-				1508,
-				52,
+				1532,
+				116,
 				1492,
-				52
+				20,
+				1488,
+				16
 			],
 			"corral@tuolumne_packer|exit:JMTNorth": [
 				2384,
@@ -1766,12 +1792,12 @@
 				1132,
 				2404,
 				1108,
-				1508,
-				84,
-				1508,
-				52,
+				1532,
+				116,
 				1492,
-				52
+				20,
+				1488,
+				16
 			],
 			"dining_tent@hsc_sunrise_housekeeper|camp@hsc_sunrise_housekeeper": [
 				1096,
@@ -2622,6 +2648,42 @@
 				692,
 				4000,
 				690
+			]
+		},
+		"upper_long_meadow": {
+			"north|exit:ToSunriseCamp": [
+				1424,
+				96,
+				1412,
+				1252,
+				1404,
+				1276,
+				1396,
+				1548,
+				1460,
+				1620,
+				1460,
+				2772,
+				1484,
+				2804,
+				1492,
+				4092
+			],
+			"south|exit:ToCathedralLakes": [
+				1488,
+				4016,
+				1484,
+				2508,
+				1460,
+				2476,
+				1460,
+				1548,
+				1396,
+				1476,
+				1412,
+				1100,
+				1428,
+				20
 			]
 		},
 		"upper_pines": {
@@ -3953,13 +4015,6 @@
 				120
 			]
 		},
-		"cathedral_lakes": {
-			"sunrise_camp": [
-				"JMTSouth",
-				"north",
-				100
-			]
-		},
 		"clouds_rest": {
 			"little_yosemite_valley": [
 				"CloudsRestTrailSouth",
@@ -4188,11 +4243,6 @@
 			]
 		},
 		"sunrise_camp": {
-			"cathedral_lakes": [
-				"JMTNorth",
-				"south",
-				100
-			],
 			"clouds_rest": [
 				"SunriseLakesTrail",
 				"sunrise_lakes_trail",

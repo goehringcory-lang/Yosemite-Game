@@ -40,7 +40,8 @@ The loops, in short:
 | Tenaya Lake | Snow Creek | 150 min | Snow Creek Trail, leaving the road by the May Lake Road |
 | Clouds Rest | Sunrise HSC | 100 min (and 150 by the Forsyth Trail) | Sunrise Lakes Trail, 2.7 mi |
 | Clouds Rest | Little Yosemite Valley | 120 / 150 min | Clouds Rest Trail down the south face to the JMT |
-| Sunrise HSC | Cathedral Lakes | 100 min | JMT over Cathedral Pass, 4.7 mi |
+| Cathedral Lakes | Upper Long Meadow | seam | JMT over Cathedral Pass |
+| Upper Long Meadow | Sunrise HSC | seam | JMT down Long Meadow (the section walks 3.4 mi in 100 game minutes) |
 | Sunrise HSC | Little Yosemite Valley | 210 min | JMT down Sunrise Creek, ~9 mi |
 | Sunrise HSC | Merced Lake HSC | 270 min | Echo Creek Trail, 10 mi |
 | Merced Lake HSC | Little Yosemite Valley | 240 min | Merced River Trail past Bunnell Cascade, 8.5 mi |
@@ -57,6 +58,39 @@ The loops, in short:
 | Snow Creek | North Dome | 75 min | east of Indian Rock |
 | North Dome, Eagle Peak, Yosemite Falls Trail | Yosemite Point | seams | North Rim trails |
 | Yosemite Falls Trail | Camp 4 | door | Yosemite Falls Trail |
+
+## Wilderness sections
+
+Where a timed trail door used to fade you from one camp to the next, a
+wilderness section is the country in between, built to walk and to roam
+(tools/hubs/build_wilderness.gd, one builder per section, built with
+tools/hubs/rebuild_wilderness.sh). Each one:
+
+- joins its neighbors by seams at its map edges, and keeps the old door's
+  clock time as `Region.walk_minutes`, charged as you make progress along the
+  map's long side, so it's laid out along that side;
+- has the real trail end to end, plus country off it: tarns, lakes, creeks,
+  granite benches, a summit's shoulder. Use trails start off the trail and
+  fade out, so you follow one a while and finish cross-country;
+- has ragged walls of cliff and talus at its edges with the real peaks on
+  them, so the edges read as ridges;
+- marks its off-trail spots with `wild_<name>` markers, for finds, plants
+  and wildlife to be placed at.
+
+`tests/wilderness_test.gd` checks each section (ends are seams both ways,
+the trail runs end to end, most of the map is open ground, every `wild_`
+spot is reachable and off the trail, there's water and a camp), and
+`tests/trail_network_test.gd` checks its walk time is believable for its
+miles.
+
+| Section | Between | Trail | What's off it |
+|---|---|---|---|
+| Upper Long Meadow (`upper_long_meadow`) | Cathedral Lakes and Sunrise HSC | JMT from Cathedral Pass down Long Meadow, 3.4 mi, 100 min | Tresidder tarns, Columbia Finger's shoulder, Echo Lake in its basin (camp, fishing), Echo Creek, the view of Matthes Crest |
+
+Planned next, in order: Fletcher Creek (Vogelsang to Merced Lake, with
+Vogelsang Pass and Lewis Creek), Echo Creek (Sunrise to Merced Lake), McGee
+Lake (Glen Aulin to May Lake), the Merced River (Merced Lake to Little
+Yosemite Valley), Evelyn Lake (Vogelsang to Lyell Canyon) and Young Lakes.
 
 ## Known simplifications
 
