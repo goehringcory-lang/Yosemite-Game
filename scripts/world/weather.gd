@@ -12,10 +12,10 @@ extends Node2D
 ## you through the snow instead of dragging it along. Hidden indoors.
 
 ## How many of each, at full strength.
-const COUNTS := {"snow": 130, "rain": 55, "petal": 30, "leaf": 30, "fluff": 12, "firefly": 12, "mote": 24}
+const COUNTS := {"snow": 190, "rain": 150, "petal": 30, "leaf": 30, "fluff": 12, "firefly": 12, "mote": 24}
 ## Most flakes on screen at once, whatever the weather. Keeps the draw cost
 ## flat and the view clear enough to see the player.
-const MAX_FLAKES := 140
+const MAX_FLAKES := 260
 ## Extra room round the view, so flakes don't pop in at the edges.
 const MARGIN := 24.0
 
@@ -195,8 +195,8 @@ func _process(delta: float) -> void:
 				vx = wind * 0.6 + sin(_time * 1.3 + ph) * 10.0
 				vy = 18.0 + 18.0 * d
 			1: # rain: fast slanted streaks
-				vx = wind * 3.0 + 36.0
-				vy = 300.0 + 120.0 * d
+				vx = wind * 3.0 + 60.0
+				vy = 340.0 + 160.0 * d
 			2: # petals: flutter on the breeze
 				vx = wind * 1.4 + sin(_time * 2.1 + ph) * 18.0
 				vy = 12.0 + 10.0 * d + cos(_time * 2.1 + ph) * 6.0
@@ -334,7 +334,7 @@ func _color_for(kind_name: String, rng: RandomNumberGenerator) -> Color:
 		"snow":
 			return Color(1.0, 1.0, 1.0, rng.randf_range(0.85, 1.0))
 		"rain":
-			return Color(0.78, 0.86, 0.98, rng.randf_range(0.35, 0.6))
+			return Color(0.8, 0.88, 1.0, rng.randf_range(0.4, 0.72))
 		"petal":
 			return [Color(0.99, 0.86, 0.9), Color(1.0, 0.95, 0.96), Color(0.96, 0.74, 0.82)][rng.randi() % 3]
 		"leaf":
@@ -363,15 +363,15 @@ func _draw() -> void:
 				else:
 					draw_rect(Rect2(p, Vector2(2, 2)), c)
 			1:
-				# A tapered rain streak along the fall direction, with occasional ground splash ticks.
-				draw_rect(Rect2(p, Vector2(2, 2)), c)
-				draw_rect(Rect2(p + Vector2(-2, -4), Vector2(2, 2)), Color(c, c.a * 0.85))
-				if d > 0.45:
-					draw_rect(Rect2(p + Vector2(-2, -8), Vector2(2, 2)), Color(c, c.a * 0.5))
-				if d > 0.82 and fposmod(_time * 4.5 + _phase[i] * 3.0, 1.0) < 0.16:
+				# A slanted streak, longer and brighter the nearer the drop,
+				# fading up its tail; the nearest splash where they land.
+				var length := 2 + int(d * 3.0)
+				for k in length:
+					draw_rect(Rect2(p + Vector2(-2.0 * k, -4.0 * k), Vector2(2, 4)), Color(c, c.a * (1.0 - float(k) / float(length + 1))))
+				if d > 0.8 and fposmod(_time * 4.5 + _phase[i] * 3.0, 1.0) < 0.16:
 					var sp := Color(0.86, 0.93, 1.0, c.a * 0.85)
-					draw_rect(Rect2(p + Vector2(-2, 2), Vector2(2, 2)), sp)
-					draw_rect(Rect2(p + Vector2(2, 2), Vector2(2, 2)), sp)
+					draw_rect(Rect2(p + Vector2(-2, 4), Vector2(2, 2)), sp)
+					draw_rect(Rect2(p + Vector2(2, 4), Vector2(2, 2)), sp)
 			2:
 				# Petals turn over: sunlit edge + blush shadow, then edge-on.
 				if fmod(_time * 2.0 + _phase[i], TAU) < PI:

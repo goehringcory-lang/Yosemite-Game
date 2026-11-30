@@ -14,6 +14,11 @@ uniform vec3 ray_color : source_color = vec3(1.0, 0.86, 0.6);
 // The way the light travels across the ground (away from the sun).
 uniform vec2 ray_dir = vec2(-1.0, -0.3);
 uniform float time = 0.0;
+// A storm in the air (Storm.murk): sheets of rain sweeping across on the
+// gusts, or (veil_snow 1) the white of falling snow thickening and thinning.
+uniform float veil : hint_range(0.0, 1.0) = 0.0;
+uniform float veil_snow : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 veil_color : source_color = vec3(0.74, 0.8, 0.88);
 // Where the world's origin was when the air was laid down: World moves the
 // world under it at a seam, and the air moves with it, so the mist and the
 // shafts don't change all at once as you walk over the edge.
@@ -87,6 +92,29 @@ void fragment() {
 		ray_a = shaft * rays * ((high_quality ? 0.11 : 0.065) + mist_a * 0.42);
 	}
 
-	vec3 rgb = mist_color * mist_a + ray_color * ray_a;
-	COLOR = vec4(rgb, mist_a);
+	// Storm: the far rain is too fine to see drop by drop; it shows as pale
+	// sheets, slanted the way the rain falls, that sweep through on each
+	// gust with clearer air between. Snow has no streaks, only a soft white
+	// that comes and goes.
+	float veil_a = 0.0;
+	if (veil > 0.001) {
+		vec2 fall = normalize(vec2(0.16, 1.0));
+		vec2 across = vec2(fall.y, -fall.x);
+		float a = dot(px, across);
+		float along = dot(px, fall);
+		float gust = vnoise(vec2(a / 260.0 - time * 0.35, along / 340.0 - time * 0.5));
+		float gust_k = smoothstep(0.3, 0.75, gust);
+		float streak = vnoise(vec2(a / 5.0, along / 110.0 - time * 4.5)) * 0.6 + vnoise(vec2(a / 13.0 + 9.0, along / 170.0 - time * 3.2)) * 0.4;
+		float sheet = smoothstep(0.5, 0.82, streak) * gust_k;
+		float soft = 0.45 + 0.55 * vnoise(vec2(px.x / 300.0 + time * 0.06, px.y / 180.0 + time * 0.02));
+		float rain_v = sheet * 0.13 + gust_k * 0.05 + 0.035;
+		float snow_v = soft * 0.16 + 0.04;
+		veil_a = mix(rain_v, snow_v, veil_snow) * veil;
+		if (!high_quality) {
+			veil_a = floor(veil_a * 24.0 + 0.5) / 24.0;
+		}
+	}
+
+	vec3 rgb = mist_color * mist_a + ray_color * ray_a + veil_color * veil_a;
+	COLOR = vec4(rgb, clamp(mist_a + veil_a, 0.0, 1.0));
 }

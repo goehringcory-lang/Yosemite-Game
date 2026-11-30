@@ -119,7 +119,7 @@ func apply_wet() -> void:
 		return
 	_wet = wet
 	var rain: float = Weather.rain_now()
-	var pal := ClimbSky.palette(Sun.hour_now())
+	var pal := ClimbSky.palette(Sun.gradient_progress() * 24.0)
 	var sky: Color = (pal.mid as Color).lerp(pal.low, 0.35)
 	sky = sky.lerp(Color(0.6, 0.63, 0.66), 0.7 if rain > 0.0 else 0.35)
 	for ground in _grounds:

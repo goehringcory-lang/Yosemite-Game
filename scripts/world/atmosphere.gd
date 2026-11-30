@@ -15,6 +15,9 @@ const SKIP: Array[String] = []
 ## the day's own roll: summer heat, and the smoke of fall's fires.
 const SEASON_HAZE := [0.12, 0.35, 0.5, 0.04]
 
+const ALPEN_DUSK := Color(1.0, 0.62, 0.5)
+const ALPEN_DAWN := Color(1.0, 0.76, 0.6)
+
 var _rect: ColorRect
 var _mat: ShaderMaterial
 var _tint: CanvasModulate
@@ -27,6 +30,22 @@ var _last_night := -1.0
 var _last_moon := Color(-1, -1, -1, -1)
 var _last_haze := -1.0
 var _last_alpine := -1.0
+var _last_storm := -1.0
+var _last_snowy := -1.0
+var _last_flash := -1.0
+## The storm light now, eased toward Storm.dark() so a shower rolls in.
+var _storm := -1.0
+## Lightning: seconds until the next stroke (while Storm.electric), how far
+## through the one showing now (-1 none), and when its thunder is due.
+var _strike_wait := 6.0
+var _strike_t := -1.0
+var _thunder_wait := -1.0
+## How long a stroke's light lasts, in seconds: a flicker, then a slow fade.
+const STRIKE_SECONDS := 0.7
+## The gap between strokes at the storm's height, in seconds (shortest, longest).
+const STRIKE_GAP := Vector2(7.0, 22.0)
+## The most a stroke lights the picture (the shader's flash).
+const STRIKE_LIGHT := 0.7
 
 
 func _ready() -> void:
@@ -64,10 +83,11 @@ func _alpine() -> void:
 		_mat.set_shader_parameter("alpine", amount)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible:
 		return
 	_alpine()
+	_storm_light(delta)
 	var weather := Weather.today()
 	var clear: float = 1.0 - weather.clouds * 0.75
 	var night := Sun.night()
@@ -89,6 +109,10 @@ func _process(_delta: float) -> void:
 	if absf(alpen - _last_alpen) > 0.0005:
 		_last_alpen = alpen
 		_mat.set_shader_parameter("alpenglow", alpen)
+		# evening alpenglow is rose and orange; at dawn the first light on
+		# the granite is a paler peach (it was lilac on the blue dawn tint)
+		var dawn := Sun.arc() < 0.5
+		_mat.set_shader_parameter("alpen_color", ALPEN_DAWN if dawn else ALPEN_DUSK)
 	if absf(night - _last_night) > 0.0005:
 		_last_night = night
 		_mat.set_shader_parameter("night", night)
@@ -123,3 +147,59 @@ static func haze() -> float:
 	var afternoon := 0.5 + 0.5 * smoothstep(0.2, 0.75, Sun.arc())
 	var washed: float = 1.0 - maxf(weather.rain, weather.snow)
 	return SEASON_HAZE[season] * _haze_roll * afternoon * washed
+
+
+## The grey of a rain or snow day, and its lightning.
+func _storm_light(delta: float) -> void:
+	var want := Storm.dark()
+	# the first frame takes it whole; after that it comes and goes over a
+	# few seconds, as a shower does
+	_storm = want if _storm < 0.0 else move_toward(_storm, want, delta * 0.25)
+	var dark := _storm * (1.0 - Sun.night() * 0.6)
+	if absf(dark - _last_storm) > 0.0005:
+		_last_storm = dark
+		_mat.set_shader_parameter("storm", dark)
+	var snowy := Storm.snowy()
+	if absf(snowy - _last_snowy) > 0.0005:
+		_last_snowy = snowy
+		_mat.set_shader_parameter("snowy", snowy)
+	var flash := _lightning(delta)
+	if absf(flash - _last_flash) > 0.0005:
+		_last_flash = flash
+		_mat.set_shader_parameter("flash", flash)
+
+
+## Steps the lightning and returns how brightly a stroke lights the picture
+## now (0 none). A stroke is one soft double flicker and a fade, well under
+## the rate that troubles photosensitive players, and its thunder follows a
+## second or two behind.
+func _lightning(delta: float) -> float:
+	if _thunder_wait >= 0.0:
+		_thunder_wait -= delta
+		if _thunder_wait < 0.0:
+			Sound.play_call("thunder")
+	if _strike_t >= 0.0:
+		_strike_t += delta
+		if _strike_t >= STRIKE_SECONDS:
+			_strike_t = -1.0
+		else:
+			return strike_light(_strike_t) * STRIKE_LIGHT
+	if not Storm.electric() or GameClock.paused:
+		_strike_wait = maxf(_strike_wait, 2.0)
+		return 0.0
+	_strike_wait -= delta
+	if _strike_wait <= 0.0:
+		_strike_wait = randf_range(STRIKE_GAP.x, STRIKE_GAP.y)
+		_strike_t = 0.0
+		_thunder_wait = randf_range(0.7, 2.6)
+	return 0.0
+
+
+## The shape of a lightning stroke's light over its [param t] seconds (0..1):
+## up fast, a dip, a second weaker pulse, then a slow fade.
+static func strike_light(t: float) -> float:
+	if t < 0.0 or t >= STRIKE_SECONDS:
+		return 0.0
+	var first := smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(0.05, 0.16, t))
+	var second := smoothstep(0.14, 0.2, t) * (1.0 - smoothstep(0.2, STRIKE_SECONDS, t)) * 0.7
+	return clampf(maxf(first, second), 0.0, 1.0)

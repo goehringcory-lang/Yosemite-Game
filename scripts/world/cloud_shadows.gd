@@ -60,6 +60,11 @@ func shift(by: Vector2) -> void:
 	_view = Rect2()
 
 
+## Where the clouds have drifted to, in world pixels (the water mirrors them).
+func drift() -> Vector2:
+	return _drift
+
+
 func _process(delta: float) -> void:
 	var weather := Weather.today()
 	var clouds: float = weather.clouds
