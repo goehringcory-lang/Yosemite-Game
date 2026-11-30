@@ -415,7 +415,7 @@ needs_hub = "glacier_point"
 locked_text = "The Four Mile Trail climbs 3,200 feet in switchbacks up the wall to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens."
 
 [node name="FourMileSign" type="StaticBody2D" parent="Entities" unique_id=303989724]
-position = Vector2(912, 288)
+position = Vector2(920, 272)
 collision_mask = 0
 script = ExtResource("6_b7adm")
 title = "Four Mile Trail"

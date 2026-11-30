@@ -1999,7 +1999,7 @@ texture = ExtResource("8_quqmq")
 offset = Vector2(0, -270)
 
 [node name="LyellCanyonSign" type="StaticBody2D" parent="Entities" unique_id=1318364167]
-position = Vector2(208, 336)
+position = Vector2(232, 344)
 collision_mask = 0
 script = ExtResource("9_hbk74")
 title = "Lyell Canyon"
@@ -2095,7 +2095,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_18fwj")
 
 [node name="PotterPointSign" type="StaticBody2D" parent="Entities" unique_id=729936155]
-position = Vector2(1488, 2400)
+position = Vector2(1504, 2392)
 collision_mask = 0
 script = ExtResource("9_hbk74")
 title = "Potter Point"

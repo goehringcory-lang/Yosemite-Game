@@ -1160,7 +1160,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_0ctli")
 
 [node name="TenayaCreekOutletSign" type="StaticBody2D" parent="Entities" unique_id=1325568349]
-position = Vector2(944, 640)
+position = Vector2(984, 616)
 collision_mask = 0
 script = ExtResource("7_fkdpe")
 title = "Tenaya Creek"

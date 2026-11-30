@@ -2725,7 +2725,7 @@ position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_raw18")
 
 [node name="Sign_Columbia_Tree" type="StaticBody2D" parent="Entities" unique_id=969160036]
-position = Vector2(3536, 992)
+position = Vector2(3600, 1016)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Columbia Tree"
@@ -2797,7 +2797,7 @@ position = Vector2(-30, -18)
 shape = SubResource("RectangleShape2D_hxsxx")
 
 [node name="Sign_Wawona_Tunnel_Tree" type="StaticBody2D" parent="Entities" unique_id=168307275]
-position = Vector2(3760, 608)
+position = Vector2(3784, 608)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Fallen Wawona Tunnel Tree"

@@ -1148,7 +1148,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_ggsk1")
 
 [node name="BridalveilCreekSign" type="StaticBody2D" parent="Entities" unique_id=84615582]
-position = Vector2(1328, 736)
+position = Vector2(1320, 728)
 collision_mask = 0
 script = ExtResource("5_ujjyb")
 title = "Bridalveil Creek"

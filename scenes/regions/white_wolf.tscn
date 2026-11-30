@@ -3516,7 +3516,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_pmpff")
 
 [node name="LukensLakeSign" type="StaticBody2D" parent="Entities" unique_id=629034814]
-position = Vector2(3216, 1248)
+position = Vector2(3232, 1248)
 collision_mask = 0
 script = ExtResource("5_kfgmy")
 title = "Lukens Lake"

@@ -1042,7 +1042,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_7hgj4")
 
 [node name="MercedOverlook" type="StaticBody2D" parent="Entities" unique_id=488400480]
-position = Vector2(1136, 1532)
+position = Vector2(1152, 1452)
 collision_mask = 0
 script = ExtResource("6_83nn1")
 title = "The Merced River"
