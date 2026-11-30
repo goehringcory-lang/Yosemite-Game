@@ -9,6 +9,27 @@ them in `effort_overlay.gd`. Test: `tests/climb_v2_effort_test.tscn`. Pictures:
 
 - **Nothing drains in real time.** Moves and actions have prices; the ghost
   of a move can show what it will leave you with before you commit.
+- **Runout fear** (`fear.gd`, `ClimbFear`) is the one exception to "pump
+  never makes moves cost more": fear is priced from the rope's geometry, not
+  from pump. It counts the metres you've climbed past a chance to protect
+  (a bolt, pin, slingable horn, or crack your rack fits:
+  `WallCheck.protection_heights`) above the highest clipped piece you trust.
+  Blank rock the route gives you (Snake Dike between bolts) never counts;
+  skipping gear does. Calm for 2 m past the chance (+0.5 m a grade under 3),
+  then full fear over 2.5 m + a quarter of the pitch's `runout`. A piece the
+  partner doubted ("you sure?") or a cam that walked holding a fall is
+  trusted half; a back-clipped draw not at all. No fear on top-rope, the
+  boulder, the glacier, a fixed-rope span, hanging on the rope, at the belay.
+  A move priced at a scared end pose overgrips (×1 + 1.5·fear) and pays a
+  fear tax (0.04·fear², less with the weight on your feet), capped at 0.25;
+  easy ground gives nothing back over 0.25 fear; shake-outs off a hold win
+  back ×(1 − 0.5·fear) (no-hands stances untouched). Placing and clipping
+  never cost more: the cure stays affordable, and a clip or placement lets
+  out a breath (half the fear pump since the last piece back, at most 0.08).
+  Fear's pump never sticks as deep pump (`V2Cost.fear` carries the share).
+  Falls adds a "fear" cause (sewing-machine leg) that grows past full fear,
+  so jug ground can't be run out for ever. The Runout fear setting (Full,
+  Light = half, Off) is `V2Modifiers.fear`. Shaped with Fable's advice.
 - **Pump prices how you hang on, not how many moves you make:** hold kind
   (jug 0.5 … crimp/sloper 1.4) × size × the share of weight on the hands
   (feet on is cheap, feet cut is dear) × stretch × pulling the hold the wrong
@@ -55,12 +76,13 @@ them in `effort_overlay.gd`. Test: `tests/climb_v2_effort_test.tscn`. Pictures:
 
 - **Signs** for art, look and sound (thread 9, 10): `session.notes.effort.signs`
   (band, tremble, chicken_wing, stiff, shake_want, rest_left, breath, hip_sag,
-  sweat, chalk_want, hunger, thirst, bonked, steadied), refreshed on every
+  sweat, chalk_want, hunger, thirst, bonked, steadied, fear, leg_shake),
+  refreshed on every
   `effort_changed`. `sys.effort.ghost_signs(move)` gives the same for a
   previewed move plus `fail` and `unreliable`. The shaking arm is
   `session.notes.effort.arm`. If the climber view has `draws_effort_signs()`
   returning true, the stand-in overlay stands down.
 - **Falls** (thread 7): `will_fail(move)`, `hold_factor()`, `band()`,
-  `pumped_out()` (pump at 1).
+  `pumped_out()` (pump at 1), `fear()`, `fear_at(pose)`.
 - **Bots / solver** (thread 10): `rest_gain(kind)`, `rest_left()`,
   `pump_after(move)`, `can_eat_here(food)`, `food_class(food)`.

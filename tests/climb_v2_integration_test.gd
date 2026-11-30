@@ -82,6 +82,8 @@ class LiveBot extends RefCounted:
 	var _from_place_clip := false
 	var _prev_hold_ids: Array[String] = []
 	var _stuck_ticks := 0
+	## False: a leader who never clips or places (the runout fear test).
+	var protect := true
 
 	func _init(d: ClimbDirector) -> void:
 		director = d
@@ -139,18 +141,21 @@ class LiveBot extends RefCounted:
 			if gain > 0.02 and director.handle_verb(&"rest", true):
 				return
 		var shoulder := s.pose.hip + Vector2(0, ClimbV2.TORSO_M)
-		for p in s.sys.rope.clippable():
+		for p in (s.sys.rope.clippable() if protect else []):
 			if p.pos.y <= shoulder.y + 0.8:
 				if director.handle_verb(&"rope", true):
 					return
 		var on_tr: bool = s.sys.rope.has_method("is_top_rope") and s.sys.rope.is_top_rope()
-		if not on_tr and _place_cooldown <= 0 and s.effort.pump < 0.72:
+		# Runout fear: protect as soon as the legs start to go (a leader who
+		# skips gear can't send), even a bit pumped.
+		var scared: bool = s.sys.effort.has_method("fear") and float(s.sys.effort.call("fear")) > 0.05
+		if protect and not on_tr and _place_cooldown <= 0 and (s.effort.pump < 0.72 or scared and s.effort.pump < 0.88):
 			var nearest_pro := s.pose.hip.distance_to(s.wall.start)
 			for pid in s.rope.clipped:
 				var cp := s.piece(pid)
 				if cp:
 					nearest_pro = minf(nearest_pro, s.pose.hip.distance_to(cp.pos))
-			if nearest_pro > 3.2 and s.sys.gear.can_rack() and not s.sys.gear.placeable().is_empty():
+			if (nearest_pro > 3.2 or scared) and s.sys.gear.can_rack() and not s.sys.gear.placeable().is_empty():
 				_place_tries = 0
 				if director.handle_verb(&"rack", true):
 					return

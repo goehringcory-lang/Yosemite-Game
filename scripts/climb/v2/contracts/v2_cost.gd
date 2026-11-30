@@ -7,6 +7,10 @@ extends RefCounted
 var pump := 0.0
 var gas := 0.0
 var minutes := 0
+## The share of [member pump] that runout fear added (effort keeps it out of
+## deep pump and gives some back when you clip or place). Additive, 0 if
+## nothing to fear.
+var fear := 0.0
 
 
 static func make(p_pump := 0.0, p_gas := 0.0, p_minutes := 0) -> V2Cost:
@@ -18,12 +22,16 @@ static func make(p_pump := 0.0, p_gas := 0.0, p_minutes := 0) -> V2Cost:
 
 
 func plus(other: V2Cost) -> V2Cost:
-	return make(pump + other.pump, gas + other.gas, minutes + other.minutes)
+	var c := make(pump + other.pump, gas + other.gas, minutes + other.minutes)
+	c.fear = fear + other.fear
+	return c
 
 
 func to_dict() -> Dictionary:
-	return {"pump": pump, "gas": gas, "minutes": minutes}
+	return {"pump": pump, "gas": gas, "minutes": minutes, "fear": fear}
 
 
 static func from_dict(d: Dictionary) -> V2Cost:
-	return make(float(d.get("pump", 0.0)), float(d.get("gas", 0.0)), int(d.get("minutes", 0)))
+	var c := make(float(d.get("pump", 0.0)), float(d.get("gas", 0.0)), int(d.get("minutes", 0)))
+	c.fear = float(d.get("fear", 0.0))
+	return c

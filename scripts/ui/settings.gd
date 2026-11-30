@@ -18,6 +18,9 @@ enum Timing { STANDARD, RELAXED, GENTLE }
 ## How a move is made on the climbing screen (ClimbReach): hold and let go,
 ## tap to reach and tap again to grab, or straight onto the hold.
 enum ClimbMoves { REACH, TWO_TAPS, SIMPLE }
+## How scared a leader gets climbing past chances to protect (ClimbFear):
+## shaking legs, fast pump, falls. Light halves it; Off turns it off.
+enum RunoutFear { FULL, LIGHT, OFF }
 
 const DEFAULT_PATH := "user://settings.cfg"
 const TEXT_SPEED_NAMES := ["Slow", "Normal", "Fast", "Instant"]
@@ -26,6 +29,9 @@ const TEXT_SPEED_CPS := [30.0, 60.0, 120.0, 0.0]
 const PROMPT_NAMES := ["Auto", "Keyboard", "Gamepad"]
 const TIMING_NAMES := ["Standard", "Relaxed", "Gentle"]
 const CLIMB_MOVE_NAMES := ["Reach", "Tap twice", "Simple"]
+const RUNOUT_FEAR_NAMES := ["Full", "Light", "Off"]
+## How much fear each Runout fear choice lets through (V2Modifiers.fear).
+const RUNOUT_FEAR_SCALE := [1.0, 0.5, 0.0]
 ## At each Timing: how fast the meters' markers, the fish and the slackline
 ## move (1 is as designed), and how much wider the greens and longer the
 ## time limits are.
@@ -78,6 +84,8 @@ static var timing := Timing.STANDARD
 static var hold_taps := false
 ## Assist: how moves are made on the climbing screen (see ClimbMoves).
 static var climb_moves := ClimbMoves.REACH
+## Assist: runout fear on the climbing screen (see RunoutFear).
+static var runout_fear := RunoutFear.FULL
 ## Controller rumble (see Rumble).
 static var vibration := true
 ## Pause the game when its window isn't the one in front (see LookAway).
@@ -226,6 +234,7 @@ static func load_settings() -> void:
 	timing = clampi(int(config.get_value("assist", "timing", timing)), 0, Timing.size() - 1) as Timing
 	hold_taps = bool(config.get_value("assist", "hold_taps", hold_taps))
 	climb_moves = clampi(int(config.get_value("assist", "climb_moves", climb_moves)), 0, ClimbMoves.size() - 1) as ClimbMoves
+	runout_fear = clampi(int(config.get_value("assist", "runout_fear", runout_fear)), 0, RunoutFear.size() - 1) as RunoutFear
 	vibration = bool(config.get_value("input", "vibration", vibration))
 	pause_away = bool(config.get_value("input", "pause_away", pause_away))
 	auto_run = bool(config.get_value("input", "auto_run", auto_run))
@@ -251,6 +260,11 @@ static func load_settings() -> void:
 	apply_keys()
 
 
+## How much runout fear gets through (1 full, 0.5 light, 0 off).
+static func fear_scale() -> float:
+	return float(RUNOUT_FEAR_SCALE[runout_fear])
+
+
 static func save() -> Error:
 	_loaded = true
 	_customized = true
@@ -264,6 +278,7 @@ static func save() -> Error:
 	config.set_value("assist", "timing", int(timing))
 	config.set_value("assist", "hold_taps", hold_taps)
 	config.set_value("assist", "climb_moves", int(climb_moves))
+	config.set_value("assist", "runout_fear", int(runout_fear))
 	config.set_value("input", "vibration", vibration)
 	config.set_value("input", "pause_away", pause_away)
 	config.set_value("input", "auto_run", auto_run)
@@ -354,6 +369,7 @@ static func reset_defaults() -> void:
 	timing = Timing.STANDARD
 	hold_taps = false
 	climb_moves = ClimbMoves.REACH
+	runout_fear = RunoutFear.FULL
 	vibration = true
 	pause_away = true
 	auto_run = false
