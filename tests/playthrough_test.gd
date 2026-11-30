@@ -33,6 +33,10 @@ const WORLD_ABILITIES := {
 	"hsc_stay_vogelsang": "a night at Vogelsang High Sierra Camp (HighSierraCamps)",
 	"hsc_loop": "a night at all five High Sierra Camps (HighSierraStory)",
 	"hsc_sign_hung": "the Vogelsang sign hung over the Glen Aulin dining tent (SignRaid)",
+	"hsc_megatron_cardboard": "six flattened boxes handed to Glen Aulin's manager (Festivals)",
+	"hsc_prom_danced": "wearing the gown to Sunrise Prom (Festivals)",
+	"hsc_scope_delivered": "the spotting scope handed to Vogelsang's manager (Festivals)",
+	"hsc_ball_delivered": "the volleyball handed to Merced Lake's manager (Festivals)",
 }
 
 var failures := 0

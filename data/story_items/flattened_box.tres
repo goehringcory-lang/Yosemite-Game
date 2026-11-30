@@ -7,5 +7,5 @@
 script = ExtResource("2_item")
 id = "flattened_box"
 display_name = "Flattened Box"
-description = "A mule-string box, flattened for the trip home. Megatron, the cardboard bear at Glen Aulin, needs five of them for his head on the night before the camps close."
+description = "A box flattened for the recycling cage, out back of a Valley store. Megatron, the cardboard bear at Glen Aulin, needs six of them for his head."
 icon = ExtResource("1_icon")

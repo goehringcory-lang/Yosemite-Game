@@ -2,7 +2,8 @@ extends Node
 ## Screenshots of the High Sierra Camps' festivals (Festivals.CAMP_FESTIVALS,
 ## CampFestivalSite): Megatron going up at Glen Aulin and finished on the
 ## night, Sunrise Prom with the dance choice, the Merced Lake Beach Party and
-## Space Camp at Vogelsang, and the journal's camps calendar.
+## Space Camp at Vogelsang, the recycling cage and costume trunk the
+## lead-up quests send you to, and the journal's camps calendar.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/camp_festivals_shot.tscn
 ## SHOT_ONLY=<festival id> takes just that one.
@@ -103,8 +104,23 @@ func _ready() -> void:
 		await _go(world, "beach_party", 17.5, Vector2(0, 92))
 		await _snap(dir, "beach_party", 40)
 	if only in ["", "space_camp"]:
+		QuestLog.unlocks.append("hsc_scope_delivered")
 		await _go(world, "space_camp", 20.6, Vector2(0, 104))
 		await _snap(dir, "space_camp", 40)
+	if only in ["", "stashes"]:
+		# where the quests find their things in the Valley
+		for spot: Array in [["yosemite_village", "village_store", Vector2(3010, 1160), "cage"], ["ahwahnee_dining_room", "from_lobby", Vector2(170, 360), "trunk"]]:
+			GameClock.season = 1
+			GameClock.day = 6
+			GameClock.minutes = 13 * 60
+			await world.go_to_region(spot[0], spot[1])
+			for i in 30:
+				await get_tree().physics_frame
+			world.player.global_position = world.region.to_global(spot[2])
+			world.player.facing = Vector2i.UP
+			world._camera().reset_smoothing()
+			world.hud.message_label.modulate.a = 0.0
+			await _snap(dir, spot[3], 30)
 	if only in ["", "journal"]:
 		GameClock.season = 1
 		GameClock.day = 10

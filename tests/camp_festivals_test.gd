@@ -2,8 +2,10 @@ extends Node
 ## Headless test of the High Sierra Camps' festivals (Festivals.CAMP_FESTIVALS):
 ## Sunrise Prom, the Merced Lake Beach Party, Space Camp at Vogelsang and
 ## Megatron at Glen Aulin. Covers their dates (open season, no clashes),
-## the boxes the camp crews hand out for Megatron (one each a day), each
-## host's part (what you bring, the choice, the reward, once a year), the
+## each one's lead-up quest from the Valley (Megatron's cardboard from the
+## recycling cages, the prom gown from the Ahwahnee's costume trunk, the
+## Space Camp scope, the Beach Party ball) and its delivery to the camp,
+## each host's part (ready or not, the choice, the reward, once a year), the
 ## crew's lines on the day, talk points staying single, the calendar, saving,
 ## and how each camp is dressed (CampFestivalSite.state_for, and room for it
 ## by the dining tent).
@@ -40,7 +42,9 @@ func _ready() -> void:
 	SaveManager.save_path = "user://camp_festivals_test_save.json"
 	SaveManager.delete_save()
 	test_definitions()
-	await test_boxes()
+	test_quests()
+	test_cages()
+	await test_deliveries()
 	await test_megatron()
 	await test_prom()
 	await test_beach_and_space()
@@ -90,60 +94,131 @@ func test_definitions() -> void:
 	check(Festivals.all().size() == Festivals.FESTIVALS.size() + 4, "the calendar has the Valley's and the camps'")
 
 
-func test_boxes() -> void:
+## Each festival's lead-up quest: given in the Valley, in summer, by
+## someone who's there, for real things, and handed over at the camp.
+func test_quests() -> void:
 	NewGame.reset()
-	GameClock.season = GameClock.Season.SPRING
-	GameClock.day = 20
-	check(not Festivals.has_camp_talk("hsc_may_lake_cook"), "no boxes while the camps are shut")
+	for festival: Dictionary in Festivals.CAMP_FESTIVALS:
+		var quest := QuestLog.get_quest(festival.get("quest", ""))
+		var ok := quest != null and QuestLog.get_character(quest.giver) != null and quest.offered_in & 2 != 0
+		if festival.has("deliver"):
+			for id: String in festival.deliver.items:
+				ok = ok and ItemDB.get_item(id) != null
+			ok = ok and quest.steps.any(func(st: Dictionary) -> bool: return st.get("ability", "") == festival.ready)
+		else:
+			ok = ok and ItemDB.get_item(festival.ready_item) != null \
+				and quest.steps.any(func(st: Dictionary) -> bool: return st.get("item", "") == festival.ready_item) \
+				and quest.steps.any(func(st: Dictionary) -> bool: return st.get("ability", "") == festival.sets)
+		check(ok, "%s has its quest (%s), from someone in the Valley, in summer" % [festival.name, quest.title if quest else "none"])
+	check(QuestLog.get_character("scope_regular") == null and QuestLog.ONE_OFF.any(func(c: CharacterData) -> bool: return c.id == "scope_regular"),
+		"Dot Pemberton, who has the scope, is a one-off")
+
+
+func _start(quest_id: String) -> void:
+	var quest := QuestLog.get_quest(quest_id)
+	QuestLog.active[quest_id] = 0
+	for id: String in quest.start_items:
+		Inventory.add(id, int(quest.start_items[id]))
+
+
+## Megatron's boxes come from the Valley's recycling cages: two each, once a
+## year, only while the quest wants them.
+func test_cages() -> void:
+	NewGame.reset()
+	GameClock.year = 1
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 6
+	check(Festivals.cage_boxes("village_store") == 0, "no boxes before Marty asks")
+	_start("kessler_megatron_cardboard")
+	check(Festivals.wants_boxes() and Festivals.take_cage_boxes("village_store") == 2 and Inventory.count(Festivals.BOX) == 2, "a cage hands over two flattened boxes")
+	check(Festivals.take_cage_boxes("village_store") == 0, "...once a year")
+	var cage := FestivalStash.new()
+	cage.stash_id = "curry_store"
+	cage.store = "Curry Village Store"
+	check(cage.take().contains("4 of 6") and Inventory.count(Festivals.BOX) == 4, "the Curry Village cage, looked in, says how many so far")
+	check(cage.take().contains("another store"), "...and points you on once it's given")
+	cage.free()
+	Festivals.take_cage_boxes("housekeeping_store")
+	check(Inventory.count(Festivals.BOX) == 6 and not Festivals.wants_boxes(), "three cages, six boxes: enough for his head")
+	var trunk := FestivalStash.new()
+	trunk.kind = "trunk"
+	check(not trunk.take().contains("Borrowed") and Inventory.count("prom_dress") == 0, "the costume trunk keeps its gown till Lucien asks")
+	_start("marchand_prom_gown")
+	check(trunk.take().contains("Borrowed") and Inventory.count("prom_dress") == 1, "...then you borrow it")
+	check(not trunk.take().contains("Borrowed") and Inventory.count("prom_dress") == 1, "...just the one")
+	trunk.free()
+
+
+## Carrying the thing up: the manager takes it any day the camps are open,
+## and the festival's ready.
+func test_deliveries() -> void:
+	NewGame.reset()
+	GameClock.year = 1
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.day = 6
 	GameClock.minutes = 12 * 60
-	check(Festivals.has_camp_talk("hsc_may_lake_cook") and Festivals.has_camp_talk("hsc_glen_aulin_housekeeper"), "cooks and housekeepers have a box for Megatron")
-	check(not Festivals.has_camp_talk("hsc_may_lake_manager") and not Festivals.has_camp_talk("galen_clark"), "...managers and the cast don't")
-	var box := await _talk("hsc_may_lake_cook")
-	check(Inventory.count(Festivals.BOX) == 1 and box.text().contains("Received a Flattened Box"), "a cook hands you a flattened box")
-	check(not Festivals.has_camp_talk("hsc_may_lake_cook"), "...one a day")
-	await _talk("hsc_may_lake_housekeeper")
-	check(Inventory.count(Festivals.BOX) == 2, "the housekeeper has one too")
-	GameClock.day = 7
-	check(Festivals.has_camp_talk("hsc_may_lake_cook"), "the next day there's another")
-	Inventory.add(Festivals.BOX, 3)
-	check(not Festivals.has_camp_talk("hsc_may_lake_cook"), "with five in your pack, nobody gives you more")
+	check(not Festivals.has_camp_talk("hsc_merced_lake_manager"), "nothing to hand over yet")
+	_start("greg_beach_ball")
+	check(Inventory.count("beach_volleyball") == 1 and Festivals.has_camp_talk("hsc_merced_lake_manager"), "Greg's ball in your pack: Merced Lake's manager wants it")
+	check(not Festivals.has_camp_talk("hsc_vogelsang_manager"), "...not Vogelsang's")
+	var box := await _talk("hsc_merced_lake_manager")
+	check(QuestLog.is_unlocked("hsc_ball_delivered") and Inventory.count("beach_volleyball") == 0 and box.text().contains("Delivered for The Merced Lake Beach Party"),
+		"the ball's handed over and the Beach Party's ready")
+	check(not Festivals.has_camp_talk("hsc_merced_lake_manager"), "...once")
+	_start("reyes_space_scope")
+	Inventory.add("spotting_scope", 1)
+	await _talk("hsc_vogelsang_manager")
+	check(QuestLog.is_unlocked("hsc_scope_delivered") and Festivals.is_ready(Festivals.get_festival("space_camp")), "the scope goes up to Vogelsang")
+	_start("kessler_megatron_cardboard")
+	Inventory.add(Festivals.BOX, 5)
+	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager"), "five boxes aren't a head")
+	Inventory.add(Festivals.BOX, 1)
+	box = await _talk("hsc_glen_aulin_manager")
+	check(QuestLog.is_unlocked("hsc_megatron_cardboard") and Inventory.count(Festivals.BOX) == 0 and box.text().contains("Marty Kessler"),
+		"six boxes go to Glen Aulin, and Marty will want to hear")
+	GameClock.season = GameClock.Season.WINTER
+	_start("greg_beach_ball")
+	QuestLog.unlocks.erase("hsc_ball_delivered")
+	Inventory.add("beach_volleyball", 1)
+	check(not Festivals.has_camp_talk("hsc_merced_lake_manager"), "nobody takes deliveries while the camps are shut")
 
 
 func test_megatron() -> void:
 	NewGame.reset()
 	var festival := _on("megatron")
-	Inventory.add(Festivals.BOX, 3)
 	check(Festivals.has_camp_talk("hsc_glen_aulin_manager"), "Megatron's on: the Glen Aulin manager hosts")
 	var box := await _talk("hsc_glen_aulin_manager")
-	check(box.text().contains("Flattened boxes: 3 of 5") and not Festivals.went_this_year("megatron"), "with three boxes she asks for five")
-	Inventory.add(Festivals.BOX, 2)
+	check(box.text().contains("Marty") and box.text().contains("A Head for Megatron") and not Festivals.went_this_year("megatron"),
+		"no head yet: she sends you to Marty for the cardboard")
+	_start("kessler_megatron_cardboard")
+	Inventory.add(Festivals.BOX, 6)
 	box = await _talk("hsc_glen_aulin_manager")
 	check(Festivals.went_this_year("megatron") and Inventory.count(Festivals.BOX) == 0 and Inventory.count("megatron_ear") == 1,
-		"five boxes finish him: the boxes go, Megatron's Ear comes")
-	check(box.text().contains("Pack it in, pack it out"), "he rides out on the string tomorrow")
+		"on the night, six boxes become his head: the boxes go, Megatron's Ear comes")
+	check(box.text().contains("You beautiful pack mule") and box.text().contains("Pack it in, pack it out"), "...handed over and the party, in one talk")
 	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager"), "once a year")
-	check(Festivals.has_camp_talk("hsc_glen_aulin_cook") and not Festivals.wants_boxes(), "the crew still has a word, but no more boxes")
+	check(Festivals.has_camp_talk("hsc_glen_aulin_cook") and not Festivals.wants_boxes(), "the crew still has a word, but wants no more boxes")
 	check(Festivals.talk_points(10) == 10, "a camp festival doesn't double talk round the park")
 	GameClock.minutes = (festival.hours[1]) * 60
 	Festivals.attended.erase("megatron")
-	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager") and not Festivals.wants_boxes(), "after the night, no party and no boxes")
+	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager"), "after the night, no party")
 
 
 func test_prom() -> void:
 	NewGame.reset()
 	_on("sunrise_prom")
 	var box := await _talk("hsc_sunrise_manager")
-	check(box.text().contains("corsage") and not Festivals.went_this_year("sunrise_prom"), "no corsage, no prom")
+	check(box.text().contains("No gown") and box.text().contains("Lucien Marchand") and not Festivals.went_this_year("sunrise_prom"), "no gown, no prom: ask the Ahwahnee's chef")
 	box = await _talk("hsc_sunrise_housekeeper")
 	check(Inventory.count(Festivals.CORSAGE) == 1, "the housekeeper pins a paper corsage on you")
+	_start("marchand_prom_gown")
+	Inventory.add("prom_dress", 1)
 	box = await _talk("hsc_sunrise_manager", 1)
 	var partner := Festivals.host_of({"host": "hsc_sunrise_cook"}).display_name
 	check(box.asked.size() == 1 and box.asked[0][1].size() == 4 and box.text().contains("slow-dance with %s" % partner),
-		"you choose a partner from the crew (%s)" % partner)
-	check(Inventory.count("tinfoil_crown") == 1 and Inventory.count(Festivals.CORSAGE) == 0 and Festivals.went_this_year("sunrise_prom"),
-		"...and get crowned in tinfoil")
+		"in the gown, you choose a partner from the crew (%s)" % partner)
+	check(Inventory.count("tinfoil_crown") == 1 and Inventory.count("prom_dress") == 1 and Festivals.went_this_year("sunrise_prom") and QuestLog.is_unlocked("hsc_prom_danced"),
+		"...get crowned in tinfoil, keep the gown, and Lucien's quest can end")
 	GameClock.minutes = 12 * 60
 	Festivals.attended.erase("sunrise_prom")
 	check(not Festivals.has_camp_talk("hsc_sunrise_manager") and Festivals.today().id == "sunrise_prom", "before the hours, the day's on but the party isn't")
@@ -153,10 +228,16 @@ func test_beach_and_space() -> void:
 	NewGame.reset()
 	_on("beach_party")
 	var box := await _talk("hsc_merced_lake_manager", 1)
-	check(box.text().contains("Crew wins") and Inventory.count("golden_spatula") == 1, "the Beach Party's volleyball final, for the crew, wins the Golden Spatula")
+	check(box.text().contains("Greg") and Inventory.count("golden_spatula") == 0, "no ball, no final: Greg might have one")
+	QuestLog.unlocks.append("hsc_ball_delivered")
+	box = await _talk("hsc_merced_lake_manager", 1)
+	check(box.text().contains("Crew wins") and Inventory.count("golden_spatula") == 1, "with the ball, the volleyball final, for the crew, wins the Golden Spatula")
 	_on("space_camp")
 	box = await _talk("hsc_vogelsang_manager", 2)
-	check(box.text().contains("satellite") and Inventory.count("space_camp_patch") == 1, "Space Camp: spot a satellite, earn the patch")
+	check(box.text().contains("Mateo Reyes") and Inventory.count("space_camp_patch") == 0, "no telescope, no Space Camp: Mateo might know of one")
+	QuestLog.unlocks.append("hsc_scope_delivered")
+	box = await _talk("hsc_vogelsang_manager", 0)
+	check(box.text().contains("Saturn! The rings") and Inventory.count("space_camp_patch") == 1, "Space Camp: the scope on Saturn, and the patch")
 	box = await _talk("hsc_vogelsang_cook")
 	check(box.text().contains("freeze-dried"), "the cook has a line for the night")
 	check(not Festivals.has_camp_talk("hsc_may_lake_manager"), "May Lake has no party tonight")
@@ -164,14 +245,17 @@ func test_beach_and_space() -> void:
 
 func test_save() -> void:
 	NewGame.reset()
+	GameClock.year = 1
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.day = 6
-	Festivals.boxes_given["hsc_may_lake_cook"] = "1-1-6"
+	QuestLog.active["kessler_megatron_cardboard"] = 0
+	Festivals.take_cage_boxes("village_store")
 	Festivals.attended["sunrise_prom"] = 1
 	var saved := Festivals.save_data()
 	Festivals.start_new_game()
 	Festivals.load_data(saved)
-	check(Festivals.went_this_year("sunrise_prom") and not Festivals.has_camp_talk("hsc_may_lake_cook"), "the prom and today's box survive a save")
+	check(Festivals.went_this_year("sunrise_prom") and Festivals.cage_boxes("village_store") == 0 and Festivals.cage_boxes("curry_store") == 2,
+		"the prom and this year's emptied cage survive a save")
 
 
 func test_dressing() -> void:
@@ -214,5 +298,14 @@ func test_room() -> void:
 			site.setup(region, region.to_local(at), state)
 			check(site.guests.size() == CampFestivalSite.LAYOUTS[festival.id].guests.size() and site.get_node_or_null("Megatron" if festival.id == "megatron" else "Rocket") != null,
 				"%s is dressed: the big piece and its guests" % festival.name)
+			if festival.id == "space_camp":
+				check(site.get_node_or_null("Scope") == null, "...no scope on the tripod till you bring it")
+				site.free()
+				QuestLog.unlocks.append("hsc_scope_delivered")
+				site = CampFestivalSite.new()
+				region.entities.add_child(site)
+				site.setup(region, region.to_local(at), state)
+				check(site.get_node_or_null("Scope") != null, "...and once it's up there, it's on its tripod by the rocket")
+				QuestLog.unlocks.erase("hsc_scope_delivered")
 		region.queue_free()
 		await get_tree().process_frame

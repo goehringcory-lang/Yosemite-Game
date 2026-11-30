@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/visitor_photographer.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "scope_regular"
+display_name = "Dot Pemberton"
+years = "1970s"
+affiliation = "El Capitan Meadow scope watcher"
+bio = "A regular in El Capitan Meadow who watches the climbing parties on the big walls all day through a borrowed spotting scope. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Party of two at the Great Roof. The leader's been there an hour. I'd be there an hour too.", "Coffee, camp chair, scope. That's the whole job. Nobody pays me.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.85, 0.72, 0.2, 1)
+home = "El Capitan Meadow, in a camp chair"
+sources = "Invented for the game. Every day in season, people gather in El Capitan Meadow and along the road with spotting scopes and binoculars to follow the parties climbing El Capitan; the watchers often know where a party is before anyone else does."

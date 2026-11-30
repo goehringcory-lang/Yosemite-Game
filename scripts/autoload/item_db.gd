@@ -83,6 +83,9 @@ const ITEMS := [
 	preload("res://data/story_items/megatron_ear.tres"),
 	preload("res://data/story_items/golden_spatula.tres"),
 	preload("res://data/story_items/space_camp_patch.tres"),
+	preload("res://data/story_items/prom_dress.tres"),
+	preload("res://data/story_items/spotting_scope.tres"),
+	preload("res://data/story_items/beach_volleyball.tres"),
 	# Curios: hidden finds off the paths (Finds), worth trading
 	preload("res://data/story_items/rusty_piton.tres"),
 	preload("res://data/story_items/railroad_spike.tres"),

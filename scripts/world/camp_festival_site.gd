@@ -110,6 +110,9 @@ func setup(region: Region, center_local: Vector2, for_state: String) -> void:
 			add_child(cooler)
 		"space_camp":
 			_prop("space_rocket.png", Vector2.ZERO, Vector2(30, 10), "Rocket")
+			if Festivals.is_ready(Festivals.get_festival("space_camp")):
+				# the scope you carried up, on its tripod by the rocket
+				_prop("scope_tripod.png", Vector2(40, 4), Vector2(20, 6), "Scope")
 	if not on:
 		return
 	var grid := WalkGrid.of(region)

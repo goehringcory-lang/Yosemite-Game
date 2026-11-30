@@ -583,7 +583,12 @@ func _calendar_lines(festivals: Array) -> void:
 			HEADING if days == 0 else Color.WHITE)
 		_line("     %s. Hosted by %s." % [Festivals.when_text(festival), host.display_name if host else festival.host], DIM)
 		if festival.id == "megatron" and Festivals.wants_boxes():
-			_line("     Bring 5 flattened boxes (%d so far): any camp's cook or housekeeper has one a day." % Inventory.count(Festivals.BOX), DIM)
+			_line("     Haul %d flattened boxes up from the Valley's recycling cages (%d so far)." % [Festivals.boxes_wanted(), Inventory.count(Festivals.BOX)], DIM)
+		elif not Festivals.is_ready(festival) and festival.has("quest"):
+			var quest := QuestLog.get_quest(festival.quest)
+			if quest and not QuestLog.is_completed(quest.id):
+				var giver := QuestLog.get_character(quest.giver)
+				_line("     Needs \"%s\" first, from %s." % [quest.title, giver.display_name if giver else quest.giver], DIM)
 
 
 ## How the field log (FieldLog) is coming along, group by group; the

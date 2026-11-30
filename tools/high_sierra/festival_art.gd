@@ -46,6 +46,12 @@ func _init() -> void:
 	_save(megatron(false), PROPS + "megatron_half.png")
 	_save(prom_banner(), PROPS + "prom_banner.png")
 	_save(rocket(), PROPS + "space_rocket.png")
+	_save(prom_dress(), ICONS + "prom_dress.png")
+	_save(spotting_scope(), ICONS + "spotting_scope.png")
+	_save(beach_volleyball(), ICONS + "beach_volleyball.png")
+	_save(recycling_cage(), PROPS + "recycling_cage.png")
+	_save(costume_trunk(), PROPS + "costume_trunk.png")
+	_save(scope_tripod(), PROPS + "scope_tripod.png")
 	quit()
 
 
@@ -432,5 +438,183 @@ func patch() -> Image:
 	rect(22, 17, 1, 3, PRINT_RED)
 	rect(19, 19, 2, 2, "f4a040")
 	px(19, 21, "f4d060")
+	_outline()
+	return im
+
+
+## The Bracebridge costume trunk's gown: a long sea-green gown on a hanger,
+## a sash at the waist and a sparkle or two of sequins.
+func prom_dress() -> Image:
+	_icon()
+	const HI := "8fe0c8"
+	const MID := "4fb89a"
+	const DK := "2e7e6a"
+	line(Vector2(12, 4), Vector2(16, 2), TIN_DK)
+	line(Vector2(20, 4), Vector2(16, 2), TIN_DK)
+	rect(15, 1, 2, 2, TIN_DK)
+	# bodice and straps
+	rect(12, 5, 1, 3, MID)
+	rect(19, 5, 1, 3, MID)
+	rect(12, 8, 8, 6, MID)
+	rect(13, 8, 3, 6, HI)
+	rect(18, 8, 2, 6, DK)
+	# the sash
+	rect(11, 14, 10, 2, "f0d0e0")
+	rect(19, 14, 2, 3, "d8a8c0")
+	# the skirt, flaring to the floor
+	for i in 14:
+		var w := 10 + i
+		var x := 16 - w / 2
+		rect(x, 16 + i, w, 1, MID)
+		rect(x, 16 + i, maxi(2, w / 3), 1, HI)
+		rect(x + w - maxi(2, w / 4), 16 + i, maxi(2, w / 4), 1, DK)
+	for st: Vector2i in [Vector2i(14, 20), Vector2i(18, 24), Vector2i(12, 27), Vector2i(20, 28), Vector2i(16, 10)]:
+		px(st.x, st.y, "fffbe8")
+	_outline()
+	return im
+
+
+## Search and Rescue's retired spotting scope: an olive tube with a big
+## front lens and an eyepiece, on its little folding legs.
+func spotting_scope() -> Image:
+	_icon()
+	const OL := "6e7a48"
+	const OL_HI := "96a468"
+	const OL_DK := "4a5430"
+	# legs
+	line(Vector2(15, 18), Vector2(9, 29), POLE_DK)
+	line(Vector2(16, 18), Vector2(23, 29), POLE_DK)
+	line(Vector2(16, 18), Vector2(16, 29), POLE)
+	# the tube, tilted up toward the sky
+	for i in 18:
+		var x := 5 + i
+		var y := 17 - i / 2
+		rect(x, y - 2, 1, 5, OL)
+		px(x, y - 2, OL_HI)
+		px(x, y + 2, OL_DK)
+	# the front lens hood
+	rect(22, 4, 4, 8, OL_DK)
+	rect(23, 5, 2, 6, "26304a")
+	px(23, 6, "a8d0f0")
+	# eyepiece
+	rect(2, 16, 4, 4, "2e2a34")
+	rect(3, 17, 2, 2, "5a5664")
+	# yellow SAR band
+	rect(13, 8, 2, 7, "e8c020")
+	_outline()
+	return im
+
+
+## The volleyball Greg hooked off Housekeeping beach: white panels,
+## river-scuffed, with a blue stripe.
+func beach_volleyball() -> Image:
+	_icon()
+	disc(16, 16, 12.0, "e8e4d8")
+	disc(14, 14, 9.0, "f6f4ee")
+	disc(11, 11, 3.0, "ffffff")
+	# panel seams
+	for a in 24:
+		var t := a * PI / 23.0
+		px(int(16 + cos(t) * 12 * 0.5 - 6 + a * 0.5), int(9 + sin(t) * 4), "a8a49a")
+	line(Vector2(6, 20), Vector2(26, 12), "3e5a8a", 2)
+	line(Vector2(9, 24), Vector2(27, 17), "a8a49a")
+	line(Vector2(16, 4), Vector2(12, 28), "a8a49a")
+	# a river scuff
+	rect(20, 22, 3, 1, "b8b0a0")
+	rect(21, 23, 2, 1, "b8b0a0")
+	_outline()
+	return im
+
+
+## A Valley store's chain-link recycling cage behind the loading dock, with
+## flattened boxes stacked inside and a stencilled sign.
+func recycling_cage() -> Image:
+	_rng.seed = 2207
+	im = Image.create_empty(48, 44, false, Image.FORMAT_RGBA8)
+	# boxes stacked inside, leaning
+	for i in 6:
+		var y := 14 + i * 4
+		rect(4 + (i % 2) * 2, y, 38, 4, BOX_EDGE)
+		rect(5 + (i % 2) * 2, y + 1, 36, 2, BOX if i % 2 == 0 else BOX_MID)
+		rect(14 + i * 3, y + 1, 3, 2, TAPE)
+	# the frame posts and top rail
+	for x in [1, 23, 45]:
+		rect(x, 6, 2, 38, TIN_DK)
+		rect(x, 6, 1, 38, TIN)
+	rect(1, 6, 46, 2, TIN)
+	rect(1, 42, 46, 2, TIN_DK)
+	# chain link: a diagonal lattice
+	for y in range(8, 42, 4):
+		for x in range(3, 45, 4):
+			px(x, y, TIN)
+			px(x + 1, y + 1, TIN_DK)
+			px(x + 2, y + 2, TIN)
+			px(x + 1, y + 3, TIN_DK)
+	# the sign: CARDBOARD ONLY, green on white
+	rect(12, 0, 24, 8, "2e6a3a")
+	rect(13, 1, 22, 6, SHEET)
+	for i in 6:
+		rect(15 + i * 3, 3, 2, 2, "2e6a3a")
+	_outline()
+	return im
+
+
+## The Ahwahnee's Bracebridge Dinner costume trunk: a steamer trunk with
+## brass corners and its lid propped, a sleeve of gown hanging out.
+func costume_trunk() -> Image:
+	im = Image.create_empty(40, 30, false, Image.FORMAT_RGBA8)
+	const WOOD := "7a4a2c"
+	const WOOD_HI := "9c6440"
+	const WOOD_DK := "54301c"
+	# the lid, propped open behind
+	rect(3, 1, 34, 9, WOOD_DK)
+	rect(4, 2, 32, 7, "a8443a")
+	rect(4, 2, 32, 1, "c8645a")
+	# the body
+	rect(2, 10, 36, 18, WOOD)
+	rect(2, 10, 36, 2, WOOD_HI)
+	rect(2, 26, 36, 2, WOOD_DK)
+	for x in [2, 13, 25, 35]:
+		rect(x, 10, 3, 18, WOOD_DK)
+		rect(x, 10, 1, 18, WOOD_HI)
+	for c: Vector2i in [Vector2i(2, 10), Vector2i(35, 10), Vector2i(2, 25), Vector2i(35, 25)]:
+		rect(c.x, c.y, 3, 3, GOLD)
+		px(c.x, c.y, GOLD_HI)
+	rect(18, 13, 4, 4, GOLD)
+	rect(19, 14, 2, 2, GOLD_DK)
+	# velvet and a green sleeve spilling over the edge
+	rect(6, 8, 10, 3, "6a2a5a")
+	rect(22, 8, 8, 3, "c8b070")
+	rect(27, 9, 4, 12, "4fb89a")
+	rect(27, 9, 1, 12, "8fe0c8")
+	_outline()
+	return im
+
+
+## The spotting scope set up for Space Camp: up on a tall tripod by the
+## dining tent, pointed at the sky, a step stool for the short cadets.
+func scope_tripod() -> Image:
+	im = Image.create_empty(36, 52, false, Image.FORMAT_RGBA8)
+	const OL := "6e7a48"
+	const OL_HI := "96a468"
+	const OL_DK := "4a5430"
+	line(Vector2(17, 20), Vector2(6, 50), POLE_DK, 2)
+	line(Vector2(18, 20), Vector2(30, 50), POLE_DK, 2)
+	line(Vector2(17, 20), Vector2(18, 50), POLE, 2)
+	rect(14, 18, 8, 4, "2e2a34")
+	for i in 22:
+		var x := 6 + i
+		var y := 20 - int(i * 0.7)
+		rect(x, y - 2, 1, 5, OL)
+		px(x, y - 2, OL_HI)
+		px(x, y + 2, OL_DK)
+	rect(26, 0, 5, 7, OL_DK)
+	rect(27, 1, 3, 5, "26304a")
+	rect(2, 18, 5, 4, "2e2a34")
+	rect(14, 10, 2, 6, "e8c020")
+	# the step stool: an upturned crate
+	rect(0, 42, 10, 8, BOX)
+	rect(0, 42, 10, 1, BOX_HI)
+	rect(0, 49, 10, 1, BOX_EDGE)
 	_outline()
 	return im

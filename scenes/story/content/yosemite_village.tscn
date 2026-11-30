@@ -49,6 +49,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_3.png" id="uf_3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_4.png" id="uf_4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_5.png" id="uf_5"]
+[ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sar_cabin"]
 size = Vector2(80, 24)
@@ -441,3 +442,9 @@ top = -204.0
 feather = 200.0
 margin = 28.0
 landmark = "Yosemite Falls"
+
+[node name="RecyclingCageVillage" type="StaticBody2D" parent="."]
+position = Vector2(3010, 1112)
+script = ExtResource("stash_script")
+stash_id = "village_store"
+store = "Village Store"

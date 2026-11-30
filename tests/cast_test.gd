@@ -153,6 +153,10 @@ func _obtainable_items() -> Dictionary:
 	for overlay in _overlays():
 		for pickup in overlay.find_children("*", "StoryPickup", true, false):
 			result[pickup.item_id] = true
+		# the Bracebridge costume trunk's gown (FestivalStash)
+		for stash in overlay.find_children("*", "FestivalStash", true, false):
+			if stash.kind == "trunk":
+				result[FestivalStash.GOWN] = true
 		overlay.free()
 	return result
 
