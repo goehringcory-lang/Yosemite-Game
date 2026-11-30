@@ -95,6 +95,56 @@ const CAMP_LINES := {
 }
 
 
+## The first time you come into a camp, whichever of its crew you talk to
+## first offers you a ladle shot (Cory's camp lore): what's in the ladle
+## stays a mystery. Once a camp has asked, "hsc_ladle_<camp>" is set and its
+## crew go back to their usual talk; "hsc_ladle_shot_<camp>" if you took it.
+const LADLE_OFFER := {
+	"manager": "First time in camp? Then I have to ask. Would you like a ladle shot?",
+	"cook": "New face! Hold still. Want a ladle shot before the soup gets it?",
+	"housekeeper": "You made it up the trail. That earns you a ladle shot, if you want one.",
+}
+const LADLE_ANSWERS := ["Sure, hit me.", "I'll pass, thanks."]
+const LADLE_YES := ["Down the hatch! That's a real camp welcome.",
+	"Tastes like lemonade and mystery. Mostly mystery.",
+	"You didn't even flinch. You'll fit right in up here."]
+const LADLE_NO := ["Smart. Nobody remembers what's in it anyway.",
+	"Fair enough. The ladle will be here when you're ready.",
+	"More for the crew. Welcome to camp anyway."]
+
+
+## The camp and role of crew member [param id] ("hsc_<camp>_<role>"), or
+## {} for anyone else.
+static func crew_of(id: String) -> Dictionary:
+	if not id.begins_with("hsc_"):
+		return {}
+	for role: String in ROLES:
+		if id.ends_with("_" + role):
+			var camp := id.substr(4, id.length() - 5 - role.length())
+			if camp != "":
+				return {"camp": camp, "role": role}
+	return {}
+
+
+## True if crew member [param id]'s camp hasn't offered you a ladle shot yet.
+static func offers_ladle(id: String) -> bool:
+	var crew := crew_of(id)
+	return not crew.is_empty() and not QuestLog.is_unlocked("hsc_ladle_" + crew.camp)
+
+
+## Crew member [param id] offers a ladle shot in [param box] and reacts to
+## the answer. Returns the answer's index (0 yes, 1 no, -1 walked off).
+static func offer_ladle(box: DialogueBox, id: String, speaker: String) -> int:
+	var crew := crew_of(id)
+	QuestLog.mark_event("hsc_ladle_" + crew.camp)
+	var i := await box.choose(LADLE_OFFER[crew.role], LADLE_ANSWERS, speaker)
+	if i == 0:
+		QuestLog.mark_event("hsc_ladle_shot_" + crew.camp)
+	var lines: Array = LADLE_YES if i == 0 else LADLE_NO
+	await box.say([{"speaker": speaker, "text": lines[randi() % lines.size()]}])
+	return i
+
+
 ## The crews' plans for Travelers: one person per role at every camp whose
 ## area is in the game.
 static func plans() -> Dictionary:
