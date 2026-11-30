@@ -788,6 +788,51 @@
 				656,
 				2008
 			]
+		},
+		{
+			"id": "rock_merced_slides_potholes",
+			"region": "echo_creek",
+			"kind": "potholes",
+			"title": "Potholes in the Merced's slides",
+			"text": "Round holes are ground into the granite where the Merced slides over it, some as smooth as a bowl. A stone caught in a hollow gets spun by the current and drills it deeper, flood after flood. Look inside one and you may find the stones still sitting there.",
+			"spot": {
+				"near": "water",
+				"place": "The Merced's Slides"
+			},
+			"pos": [
+				2480,
+				4720
+			]
+		},
+		{
+			"id": "rock_echo_gorge_joints",
+			"region": "echo_creek",
+			"kind": "joints",
+			"title": "Echo Creek's gorge",
+			"text": "Echo Creek runs through a narrow, straight-walled gorge here. The granite is crossed by joints, long straight cracks that formed as the rock cooled and the weight above it was worn away. Water and frost work into the joints first, so the creek follows them and the walls break off along them.",
+			"spot": {
+				"near": "rock",
+				"place": "Echo Creek Gorge"
+			},
+			"pos": [
+				2048,
+				3752
+			]
+		},
+		{
+			"id": "rock_echo_bench_dike",
+			"region": "echo_creek",
+			"kind": "dike",
+			"title": "Stripes on Echo Bench",
+			"text": "Pale stripes cross the gray slabs by the Echo Bench tarns. Each one is an aplite dike. After the granite had hardened, the last of the magma squeezed into its cracks and cooled there as a fine-grained, sugary white rock. Where one dike cuts across another, the one cutting through came later.",
+			"spot": {
+				"near": "rock",
+				"place": "Echo Bench Tarns"
+			},
+			"pos": [
+				1088,
+				2968
+			]
 		}
 	]
 }
