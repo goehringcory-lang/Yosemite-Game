@@ -91,7 +91,7 @@ func interact(player: Player) -> void:
 		return
 	Herbarium.press(plant_id, _where())
 	PickupPop.spawn(sprite, player)
-	Sound.play("item_get")
+	Sound.play("discover", -2.0, 0.0)
 	var title := "Sketched: %s" if plant.get("protected", false) else "Pressed: %s"
 	var text := "%s · %s\n\n%s" % [plant.latin, Herbarium.rarity_name(plant), plant.note]
 	if plant.get("protected", false):

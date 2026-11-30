@@ -78,6 +78,12 @@ const ITEMS := [
 	preload("res://data/story_items/hsc_mail_sack.tres"),
 	preload("res://data/story_items/hsc_patrol_log.tres"),
 	preload("res://data/story_items/hsc_vogelsang_sign.tres"),
+	# The Guardian's Rounds (GuardianRounds): a page from each camp's manager
+	preload("res://data/story_items/rounds_page_glen_aulin.tres"),
+	preload("res://data/story_items/rounds_page_may_lake.tres"),
+	preload("res://data/story_items/rounds_page_sunrise.tres"),
+	preload("res://data/story_items/rounds_page_merced_lake.tres"),
+	preload("res://data/story_items/rounds_page_vogelsang.tres"),
 	# High Sierra Camps festivals (Festivals.CAMP_FESTIVALS)
 	preload("res://data/story_items/flattened_box.tres"),
 	preload("res://data/story_items/paper_corsage.tres"),
@@ -94,6 +100,9 @@ const ITEMS := [
 	preload("res://data/story_items/ski_wax_tin.tres"),
 	preload("res://data/story_items/glass_insulator.tres"),
 	preload("res://data/story_items/lost_headlamp.tres"),
+	preload("res://data/story_items/mule_shoe.tres"),
+	preload("res://data/story_items/enamel_cup.tres"),
+	preload("res://data/story_items/lost_sunglasses.tres"),
 	# Village Store trail food (see data/shops/village_store.tres)
 	preload("res://data/food/trail_mix.tres"),
 	preload("res://data/food/dried_apples.tres"),

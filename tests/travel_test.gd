@@ -464,7 +464,7 @@ func _check_book(world: Node, journal: Journal, player: Player) -> void:
 		check(InputMap.has_action(action) and InputMap.action_get_events(action).any(func(e: InputEvent) -> bool: return e is InputEventKey), "%s has a key" % action)
 	_press("quests")
 	check(journal.is_open() and journal.tab() == Journal.Tab.QUESTS and not player.can_act and GameClock.paused, "Q opens the book on Quests")
-	check(journal._body.get_child(0).text == "Main story" and journal._footer.text.contains("[Q/Esc] Close"), "Quests starts with the main story (%s)" % journal._footer.text)
+	check(journal._body.get_child(0).text == "The Lost Guardian" and journal._footer.text.contains("[Q/Esc] Close"), "Quests starts with the Lost Guardian, the story's trunk (%s)" % journal._footer.text)
 	check(not journal._detail.visible, "only the Backpack shows the detail lines")
 	_press("backpack")
 	check(journal.is_open() and journal.tab() == Journal.Tab.BACKPACK, "B turns to the Backpack without closing")

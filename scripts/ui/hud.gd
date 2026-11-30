@@ -224,7 +224,7 @@ func _on_item_added(id: String, amount: int) -> void:
 
 
 ## A place found for the first time (Discoveries.visit): a card with the
-## tally, and the story sting. A high lookout gets a line of its own.
+## tally, and the discovery motif. A high lookout gets a line of its own.
 func show_discovery(found: Dictionary) -> void:
 	if found.get("viewpoint", false):
 		show_message("From %s the whole Valley lies below you. Every place in it is on your area map now." % found.name)
@@ -237,7 +237,7 @@ func show_discovery(found: Dictionary) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _discovery_sting_at > DISCOVERY_STING_GAP_MS:
 		_discovery_sting_at = now
-		Sound.play("story_sting", -6.0, 0.0)
+		Sound.play("discover", -4.0, 0.0)
 
 
 ## A landmark walked to for the first time (Landmarks): a card of its own,
@@ -252,7 +252,17 @@ func show_landmark(landmark: Dictionary) -> void:
 ## the story sting. The reward's own toast comes from Inventory or Gear.
 func show_find(find: Dictionary) -> void:
 	show_info(str(find.get("title", "")), "%s\n\nYou take: %s." % [str(find.get("text", "")), Finds.reward_text(find)])
-	Sound.play("story_sting", -6.0, 0.0)
+	Sound.play("discover", -4.0, 0.0)
+
+
+## A rock note looked at (RockSpot): its page, and, the first time, the
+## discovery motif and where it went.
+func show_rock_note(note: Dictionary, first: bool) -> void:
+	var text := str(note.get("text", ""))
+	if first:
+		text += "\n\nIt goes in your Rock notes (Logbook)."
+		Sound.play("discover", -4.0, 0.0)
+	show_info(str(note.get("title", "")), text)
 
 
 ## New gear is a bigger moment than a berry: it gets the brighter chime.

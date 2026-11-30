@@ -6,8 +6,8 @@ extends RegionDoor
 ## (GuardianSearch.board), it changes:
 ##
 ##   0  two fallen blocks, and a gap between them
-##   1  cold air coming out (once Clark has told you about the tin box, or
-##      four sightings are in)
+##   1  cold air coming out (once Clark has told you about the tin box, at
+##      the end of What Grows Under the Giants)
 ##   2  frost on the blocks in any season (once the press book is full or the
 ##      Register's last page is written)
 ##   3  a glint deep inside (once Clark sends you in): the way is open
@@ -16,8 +16,10 @@ extends RegionDoor
 
 ## Set the first time you look at the gap (QuestLog.unlocks).
 const SEEN := "talus_gap_seen"
-## Sightings in before the cold air starts.
-const COLD_SIGHTINGS := 4
+## Set when you look at the gap while Clark has asked you to (Under the
+## Arches).
+const VISITED := "talus_gap_visited"
+const VISIT_QUEST := "clark_under_arches"
 
 const LOOKS := [
 	"Two fallen blocks lean together at the foot of the Royal Arches, and there's a dark gap between them. It doesn't feel like yours to go into. Not yet.",
@@ -34,7 +36,9 @@ static func stage() -> int:
 		return 3
 	if QuestLog.is_completed("enid_full_press") or QuestLog.is_completed(QuestLog.LAST_PAGE_QUEST):
 		return 2
-	if QuestLog.is_completed("clark_grove_sprigs") or GuardianSearch.sightings().size() >= COLD_SIGHTINGS:
+	# Only once Clark has said there's a tin box, so the gap never talks
+	# about one before you've heard of it.
+	if QuestLog.is_completed("clark_grove_sprigs"):
 		return 1
 	return 0
 
@@ -80,6 +84,10 @@ func get_prompt() -> String:
 
 
 func interact(player: Player) -> void:
+	# Clark asked you to look (in the open world the gap lets you straight in,
+	# so this counts either way).
+	if QuestLog.active.has(VISIT_QUEST):
+		QuestLog.mark_event(VISITED)
 	if not is_unlocked():
 		if not QuestLog.is_unlocked(SEEN):
 			QuestLog.unlocks.append(SEEN)

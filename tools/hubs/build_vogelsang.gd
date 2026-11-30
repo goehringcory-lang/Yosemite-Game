@@ -17,7 +17,8 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## of the camp under Fletcher Peak's broad grey wall (11,410 ft), fed by
 ## the cascade from Townsley Lake; its outlet, Fletcher Creek, runs west
 ## along the camp's south edge and away south-west, the trail beside it, to
-## Emeric Lake and Merced Lake (a timed trail, 7.6 miles). South of the
+## Emeric Lake and Merced Lake (walked: the Fletcher Creek wilderness
+## section lies beside the west edge). South of the
 ## camp a trail climbs over treeless slabs past Vogelsang Lake, under
 ## Vogelsang Peak's horn and snowfield (11,498 ft), to Vogelsang Pass.
 ##
@@ -309,12 +310,16 @@ func _place_trails_vg() -> void:
 	# Rafferty Creek trail off the north edge, down to Tuolumne Meadows (a
 	# seam: the Meadows' map lies beside this one).
 	region_exit("ToTuolumne", tile_pos(ENTRY_X, -0.5), Vector2(64, 16), "Rafferty Creek Trail, to Tuolumne Meadows", "tuolumne_meadows", "rafferty_creek_trail")
-	# Down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles: a trail
-	# post at the west edge where the trail leaves.
-	if ResourceLoader.exists("res://scenes/regions/merced_lake.tscn"):
-		_trail_door("MercedLakeTrail", foot(2.5, MERCED_Y - 1),
-			"Fletcher Creek Trail, down past Emeric Lake to Merced Lake",
-			"merced_lake", "fletcher_creek_trail", 210, "tioga_road")
+	# Down Fletcher Creek past Emeric Lake toward Merced Lake: a seam into
+	# the Fletcher Creek wilderness section (build_fletcher_creek.gd), whose
+	# map lies beside this one's west edge. South over Vogelsang Pass and
+	# down Lewis Creek: a trail post at the pass, into the same section.
+	region_exit("MercedLakeTrail", tile_pos(-0.5, MERCED_Y), Vector2(16, 64),
+		"Fletcher Creek Trail, down the meadows toward Emeric Lake and Merced Lake", "fletcher_creek", "east")
+	if ResourceLoader.exists("res://scenes/regions/fletcher_creek.tscn"):
+		_trail_door("LewisCreekTrail", foot(57.5, 118),
+			"Lewis Creek Trail, over Vogelsang Pass and down Lewis Creek toward Merced Lake",
+			"fletcher_creek", "lewis_creek_trail", 150, "tioga_road")
 	# East past the hikers' camp to Evelyn Lake, over to Ireland Creek and
 	# down it to the John Muir Trail in Lyell Canyon (build_lyell.gd).
 	if ResourceLoader.exists("res://scenes/regions/lyell_canyon.tscn"):
@@ -336,7 +341,8 @@ func _place_markers_vg() -> void:
 	marker("boothe_lake", 49, 41)
 	marker("vogelsang_lake", 50, 96)
 	marker("vogelsang_pass", 57, 116)
-	marker("merced_lake_trail", 4, MERCED_Y - 2.5)
+	marker("lewis_creek_trail", 56, 115.5)
+	marker("merced_lake_trail", 3, MERCED_Y)
 	marker("evelyn_lake_trail", 69, 44.5)
 	place("Vogelsang High Sierra Camp", 44, 56, 12)
 	place("Fletcher Lake", LAKE.x, LAKE.y, 10)

@@ -1057,6 +1057,738 @@
 				1824.0,
 				1304.0
 			]
+		},
+		{
+			"id": "lyell_mule_shoe",
+			"region": "lyell_canyon",
+			"title": "Thrown Shoe",
+			"text": "A mule shoe lies in the dust beside a boulder, the nails still in it. The strings bound for Vogelsang and the camps beyond come up this canyon all summer; one of them went on a little lopsided.",
+			"rumor": "The Tuolumne packers say a mule threw a shoe somewhere in Lyell Canyon this summer, and nobody went back for it.",
+			"reward": {
+				"mule_shoe": 1.0
+			},
+			"spot": {
+				"near": "meadow"
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"pos": [
+				2152.0,
+				4264.0
+			]
+		},
+		{
+			"id": "lyell_jerky",
+			"region": "lyell_canyon",
+			"title": "Bear Canister Spill",
+			"text": "Under a lodgepole, a strip of jerky still in its wrapper, wedged where a marmot couldn't get at it. Somebody repacked a bear canister in a hurry. Lucky the bears didn't find it first.",
+			"rumor": "",
+			"reward": {
+				"beef_jerky": 2.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				1784.0,
+				4264.0
+			]
+		},
+		{
+			"id": "donohue_sunglasses",
+			"region": "donohue_pass",
+			"title": "Glacier Glasses",
+			"text": "Folded sunglasses sit on a rock by the tarns, lenses up. Up here at eleven thousand feet the snow and the pale granite throw the light back hard; whoever left these is squinting somewhere down the JMT.",
+			"rumor": "A John Muir Trail hiker at Tuolumne was asking after the sunglasses they set down at the tarns below Donohue Pass.",
+			"reward": {
+				"lost_sunglasses": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				2664.0,
+				2680.0
+			]
+		},
+		{
+			"id": "vogelsang_cup",
+			"region": "vogelsang",
+			"title": "Coffee Cup on a Rock",
+			"text": "A blue enamel cup on a flat rock above Fletcher Lake, the dregs dried to a ring. Somebody sat here at dawn with their coffee, watching the light come onto Fletcher Peak, and forgot it when they packed up.",
+			"rumor": "One of the hikers at Vogelsang left their coffee cup on a rock above Fletcher Lake. Said it was the best sunrise of their life.",
+			"reward": {
+				"enamel_cup": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1024.0,
+				3112.0
+			]
+		},
+		{
+			"id": "vogelsang_pass_choc",
+			"region": "vogelsang",
+			"title": "Pass Snack",
+			"text": "Wedged in a crack by the trail up toward Vogelsang Pass: a chocolate bar, frozen hard and perfectly good. Somebody stashed it for the way back and took another trail down.",
+			"rumor": "",
+			"reward": {
+				"chocolate_bar": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2344.0,
+				3112.0
+			]
+		},
+		{
+			"id": "tioga_spike",
+			"region": "tioga_pass",
+			"title": "Wagon Road Spike",
+			"text": "Half buried in the gravel, a square-headed spike, hand-forged. The Great Sierra Wagon Road came this way in 1883 to haul machinery to the silver mine at Bennettville; parts of today's Tioga Road follow its line.",
+			"rumor": "Old hands at the Tioga entrance station say you can still find spikes from the 1880s wagon road if you poke around off the pavement.",
+			"reward": {
+				"railroad_spike": 1.0
+			},
+			"spot": {},
+			"pos": [
+				3624.0,
+				856.0
+			]
+		},
+		{
+			"id": "gaylor_trail_mix",
+			"region": "gaylor_lakes",
+			"title": "Snack at the Saddle",
+			"text": "A zipped bag of trail mix on a rock at the saddle above Middle Gaylor Lake. The climb up from the entrance station is short and steep, and the view east to the lakes makes people forget things.",
+			"rumor": "",
+			"reward": {
+				"trail_mix": 2.0
+			},
+			"spot": {},
+			"pos": [
+				856.0,
+				856.0
+			]
+		},
+		{
+			"id": "mono_cobra",
+			"region": "mono_pass",
+			"title": "Cold Ones in Summit Lake",
+			"text": "Two cans of King Cobra sunk in the shallows at the edge of Summit Lake, weighted with a stone and ice cold. Climbers coming over from the Mono side leave them here for the walk back.",
+			"rumor": "Climbers heading over Mono Pass stash cans to cool in the lake at the top, so the story goes.",
+			"reward": {
+				"king_cobra": 2.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				2344.0,
+				1296.0
+			]
+		},
+		{
+			"id": "pate_crew_cup",
+			"region": "pate_valley",
+			"title": "Trail Crew Cup",
+			"text": "A dented enamel cup under an oak near the old crew camp, a trail crew's initials scratched in the bottom. The crews here spend whole summers in the bottom of the canyon, hauling rock and resetting steps by hand.",
+			"rumor": "The Pate Valley trail crew lost a cup off their camp table. It's out under the oaks somewhere.",
+			"reward": {
+				"enamel_cup": 1.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				808.0,
+				808.0
+			]
+		},
+		{
+			"id": "pate_fly",
+			"region": "pate_valley",
+			"title": "Fly on a Willow",
+			"text": "A fly hooked in the bark of a willow over a deep green pool: an Elk Hair Caddis, its line snapped. Pate Valley's pools hold big trout, and somebody's back cast found the tree instead.",
+			"rumor": "",
+			"reward": {
+				"elk_hair_caddis": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"pos": [
+				1448.0,
+				832.0
+			]
+		},
+		{
+			"id": "gct_headlamp",
+			"region": "grand_canyon_tuolumne",
+			"title": "Headlamp by the Falls",
+			"text": "A headlamp hanging from a juniper near Waterwheel Falls, as if someone hung it there to light their camp and walked out at dawn without it. It still works.",
+			"rumor": "Somebody camped near Waterwheel Falls lost a headlamp. Said they hung it in a tree.",
+			"reward": {
+				"lost_headlamp": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1904.0,
+				856.0
+			]
+		},
+		{
+			"id": "gct_apricots",
+			"region": "grand_canyon_tuolumne",
+			"title": "Forgotten Lunch",
+			"text": "A bag of dried apricots tucked under a slab at a rest spot above California Falls, out of the sun. The canyon is a long, hot walk in summer; someone lightened their pack.",
+			"rumor": "",
+			"reward": {
+				"dried_apricots": 2.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				472.0,
+				472.0
+			]
+		},
+		{
+			"id": "glen_aulin_fly",
+			"region": "glen_aulin",
+			"title": "Fly in the Spray",
+			"text": "A Royal Wulff caught on a branch over the pool below the White Cascade, fluttering in the spray. The brook trout here rise to anything red and white.",
+			"rumor": "A fisherman at Glen Aulin lost his best fly to a branch over the pool below the White Cascade.",
+			"reward": {
+				"royal_wulff": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"pos": [
+				1184.0,
+				856.0
+			]
+		},
+		{
+			"id": "may_lake_cheese",
+			"region": "may_lake",
+			"title": "Cheese on Ice",
+			"text": "A wedge of cheddar in a ziplock, cooling in a snowbank on the shady side of the lake. A camp trick: the snow keeps it hard right into July.",
+			"rumor": "",
+			"reward": {
+				"cheddar_wedge": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"seasons": [
+				"spring",
+				"summer"
+			],
+			"pos": [
+				856.0,
+				1360.0
+			]
+		},
+		{
+			"id": "may_lake_shoe",
+			"region": "may_lake",
+			"title": "Shoe on the Trail",
+			"text": "A mule shoe in the dust where the trail comes up from the trailhead. Every bag of flour at May Lake's camp came up this trail on a mule.",
+			"rumor": "May Lake's camp crew say one of the supply mules came in short a shoe last week.",
+			"reward": {
+				"mule_shoe": 1.0
+			},
+			"spot": {},
+			"pos": [
+				1176.0,
+				1384.0
+			]
+		},
+		{
+			"id": "merced_lake_cobra",
+			"region": "merced_lake",
+			"title": "A Stash Under the Willow",
+			"text": "A can of King Cobra in the cold water of the inlet, under a willow root. Whoever left it here walked a long way down from the high country to drink it, and then didn't.",
+			"rumor": "Somebody left a can cooling in the inlet at Merced Lake and never came back for it.",
+			"reward": {
+				"king_cobra": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				3112.0,
+				1064.0
+			]
+		},
+		{
+			"id": "merced_lake_pilot",
+			"region": "merced_lake",
+			"title": "Pilot Bread Tin",
+			"text": "A dented tin of pilot bread on a ledge by the old ranger station trail, still sealed. Hard tack keeps forever; rangers on long patrols swear by it.",
+			"rumor": "",
+			"reward": {
+				"pilot_bread": 2.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				3520.0,
+				1504.0
+			]
+		},
+		{
+			"id": "sunrise_glasses",
+			"region": "sunrise_camp",
+			"title": "Sunglasses in Long Meadow",
+			"text": "Sunglasses in the grass at the edge of Long Meadow, lenses fogged with dew. Someone lay back here to watch the clouds go over Columbia Finger and dozed off.",
+			"rumor": "A guest at Sunrise Camp lost her sunglasses out in Long Meadow.",
+			"reward": {
+				"lost_sunglasses": 1.0
+			},
+			"spot": {
+				"near": "meadow"
+			},
+			"pos": [
+				2216.0,
+				1192.0
+			]
+		},
+		{
+			"id": "ten_lakes_fly",
+			"region": "ten_lakes",
+			"title": "Fly on the Shore",
+			"text": "A Woolly Bugger snagged in the heather on the shore of one of the lower lakes. Ten Lakes is a fishing trip as much as a hike, and somebody had a long cast.",
+			"rumor": "Fishermen say the lower Ten Lakes eat flies. One of them ate a Woolly Bugger off the bank.",
+			"reward": {
+				"woolly_bugger": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"pos": [
+				2920.0,
+				896.0
+			]
+		},
+		{
+			"id": "ten_lakes_apples",
+			"region": "ten_lakes",
+			"title": "Snack at the Pass",
+			"text": "A bag of dried apples tucked under a rock where the trail tops the pass, the view of the Grand Canyon of the Tuolumne opening below. A good place to stop and a good place to forget a snack.",
+			"rumor": "",
+			"reward": {
+				"dried_apples": 2.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2976.0,
+				1312.0
+			]
+		},
+		{
+			"id": "white_wolf_insulator",
+			"region": "white_wolf",
+			"title": "Snack in the Lodgepoles",
+			"text": "A bag of trail mix in the duff under the lodgepoles past the campground, dropped by someone on the way out to Harden Lake.",
+			"rumor": "",
+			"reward": {
+				"trail_mix": 2.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				3584.0,
+				1456.0
+			]
+		},
+		{
+			"id": "white_wolf_cheese",
+			"region": "white_wolf",
+			"title": "Picnic at Lukens Lake",
+			"text": "A wedge of cheddar left in the grass by Lukens Lake, where families walk out from the road for a picnic. Lucky the ravens haven't spotted it.",
+			"rumor": "",
+			"reward": {
+				"cheddar_wedge": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				3680.0,
+				776.0
+			]
+		},
+		{
+			"id": "yosemite_creek_spike",
+			"region": "yosemite_creek",
+			"title": "Old Tioga Road",
+			"text": "A rusty spike in an old roadbed beside the creek. The first Tioga Road, a narrow, winding mining road, crossed Yosemite Creek near here; the new road, finished in 1961, swings a different way.",
+			"rumor": "Ask anyone who drove the old Tioga Road: it crossed Yosemite Creek near the Ten Lakes trailhead, and bits of it are still out there.",
+			"reward": {
+				"railroad_spike": 1.0
+			},
+			"spot": {},
+			"pos": [
+				640.0,
+				640.0
+			]
+		},
+		{
+			"id": "clouds_rest_choc",
+			"region": "clouds_rest",
+			"title": "Summit Chocolate",
+			"text": "A chocolate bar in a crack on the ridge just below the Knife-Edge, put there by somebody who wanted it for the top and then needed both hands.",
+			"rumor": "",
+			"reward": {
+				"chocolate_bar": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1680.0,
+				1016.0
+			]
+		},
+		{
+			"id": "clouds_rest_glasses",
+			"region": "clouds_rest",
+			"title": "Glasses on the Ridge",
+			"text": "Sunglasses on a rock at the Clouds Rest junction. Someone took them off to look down four and a half thousand feet into Tenaya Canyon and walked on without them.",
+			"rumor": "A hiker came down from Clouds Rest swearing they'd left their sunglasses at the junction.",
+			"reward": {
+				"lost_sunglasses": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1664.0,
+				1600.0
+			]
+		},
+		{
+			"id": "half_dome_gloves",
+			"region": "half_dome",
+			"title": "Under the Cables",
+			"text": "A bag of trail mix wedged under a rock at the foot of Sub Dome, left by someone who wanted both hands and an empty pack for the cables.",
+			"rumor": "",
+			"reward": {
+				"trail_mix": 2.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				576,
+				1456
+			]
+		},
+		{
+			"id": "lyv_cup",
+			"region": "little_yosemite_valley",
+			"title": "Camp Cup",
+			"text": "An enamel cup forgotten on a stump at the edge of the backpackers' camp, the sand around it scratched with bear claw marks. The bears here know every camp; luckily the cup was empty.",
+			"rumor": "The Little Yosemite ranger says somebody left a cup at camp and a bear came by to check it.",
+			"reward": {
+				"enamel_cup": 1.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				1264.0,
+				472.0
+			]
+		},
+		{
+			"id": "snow_creek_jerky",
+			"region": "snow_creek",
+			"title": "Rest Stop Jerky",
+			"text": "Jerky in its wrapper on a ledge partway up the Snow Creek switchbacks, more than a hundred of them, and everybody stops to rest. Someone rested and went on lighter.",
+			"rumor": "",
+			"reward": {
+				"beef_jerky": 2.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1296.0,
+				864.0
+			]
+		},
+		{
+			"id": "tenaya_canyon_piton",
+			"region": "tenaya_canyon",
+			"title": "Old Piton",
+			"text": "A soft-iron piton in a crack low on the canyon wall, rusted fast. Climbers explored the walls of Tenaya Canyon long before there were guidebooks, and left their hardware behind.",
+			"rumor": "Old climbers say there's iron in the cracks of Tenaya Canyon from back when nobody wrote down where they'd been.",
+			"reward": {
+				"rusty_piton": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				888.0,
+				360.0
+			]
+		},
+		{
+			"id": "north_dome_nut",
+			"region": "north_dome",
+			"title": "Stuck Nut",
+			"text": "A little climbing nut jammed in a crack at the edge of the dome, its wire bent. Someone rappelled off here, or practiced placements and couldn't get it back. It comes free with a wiggle.",
+			"rumor": "A climber lost a nut practicing placements at the top of North Dome.",
+			"reward": {
+				"nut_small": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2984.0,
+				1032.0
+			]
+		},
+		{
+			"id": "eagle_peak_apricots",
+			"region": "eagle_peak",
+			"title": "Lunch at the Meadows",
+			"text": "A bag of dried apricots under a red fir at Eagle Peak Meadows, left on a rest stop on the long walk from Yosemite Falls.",
+			"rumor": "",
+			"reward": {
+				"dried_apricots": 2.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				856.0,
+				912.0
+			]
+		},
+		{
+			"id": "yosemite_point_choc",
+			"region": "yosemite_point",
+			"title": "Chocolate by the Arrow",
+			"text": "A chocolate bar on a rock near the rim, facing Lost Arrow Spire. Someone sat here to watch climbers on the spire and stashed it for later.",
+			"rumor": "",
+			"reward": {
+				"chocolate_bar": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2664.0,
+				856.0
+			]
+		},
+		{
+			"id": "yf_trail_piton",
+			"region": "yosemite_falls_trail",
+			"title": "Piton in the Gully",
+			"text": "A rusty piton in a crack beside the gully, left from a climb up the walls by the fall long ago.",
+			"rumor": "Climbers say the gully off the Yosemite Falls Trail has old iron in it, from routes nobody does any more.",
+			"reward": {
+				"rusty_piton": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				744.0,
+				1800.0
+			]
+		},
+		{
+			"id": "badger_wax",
+			"region": "badger_pass",
+			"title": "Wax Tin by the Lift",
+			"text": "A tin of ski wax in the meadow under the old chairlift line, lid still on. Skiers have been waxing up at Badger Pass since 1935, when it opened as one of the first ski areas in California.",
+			"rumor": "Ski patrol at Badger Pass say every spring the melting snow turns up wax tins under the chair.",
+			"reward": {
+				"ski_wax_tin": 1.0
+			},
+			"spot": {},
+			"seasons": [
+				"spring",
+				"summer",
+				"fall"
+			],
+			"pos": [
+				856.0,
+				976.0
+			]
+		},
+		{
+			"id": "dewey_cheese",
+			"region": "dewey_point",
+			"title": "Lunch with a View",
+			"text": "A wedge of cheddar on a rock back from the edge at Dewey Point, straight across from El Capitan. Most people eat their lunch here and forget everything else.",
+			"rumor": "",
+			"reward": {
+				"cheddar_wedge": 1.0
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				808.0,
+				896.0
+			]
+		},
+		{
+			"id": "ostrander_wax",
+			"region": "ostrander_lake",
+			"title": "Wax at the Hut",
+			"text": "A tin of ski wax on a rock by the lake below the stone hut. Skiers come out here all winter on the ten-mile trail; in summer their dropped things turn up as the snow goes.",
+			"rumor": "The Ostrander hut keeper says every summer the meltwater turns up some skier's lost wax by the lake.",
+			"reward": {
+				"ski_wax_tin": 1.0
+			},
+			"spot": {
+				"near": "water"
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"pos": [
+				704.0,
+				896.0
+			]
+		},
+		{
+			"id": "mariposa_insulator",
+			"region": "mariposa_grove",
+			"title": "Cup at the Cabin",
+			"text": "An enamel cup on a stump near the log cabin in the upper grove, built to stand where Galen Clark, the grove's first guardian, kept his. Somebody stopped here for a drink and left it behind.",
+			"rumor": "A hiker left a camp cup out by the cabin in the upper Mariposa Grove.",
+			"reward": {
+				"enamel_cup": 1.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				3944.0,
+				856.0
+			]
+		},
+		{
+			"id": "crane_flat_jerky",
+			"region": "crane_flat",
+			"title": "Lookout Snack",
+			"text": "Jerky in a wrapper under a pine below the fire lookout. The lookouts who watched for smoke here kept snacks close.",
+			"rumor": "",
+			"reward": {
+				"beef_jerky": 1.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				1008.0,
+				1160.0
+			]
+		},
+		{
+			"id": "tuolumne_grove_spike",
+			"region": "tuolumne_grove",
+			"title": "Old Road Spike",
+			"text": "A rusty spike in the old roadbed through the grove. The Big Oak Flat Road ran right through here, and stagecoaches drove through the tunnel cut in the Dead Giant's stump in 1878.",
+			"rumor": "The old Big Oak Flat Road ran through the Tuolumne Grove. People find bits of it among the trees.",
+			"reward": {
+				"railroad_spike": 1.0
+			},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				1104.0,
+				856.0
+			]
+		},
+		{
+			"id": "merced_grove_apples",
+			"region": "merced_grove",
+			"title": "Ranger's Apples",
+			"text": "A bag of dried apples on the porch rail of the old ranger cabin, left by a hiker who sat out a rain shower there.",
+			"rumor": "",
+			"reward": {
+				"dried_apples": 2.0
+			},
+			"spot": {},
+			"pos": [
+				1832.0,
+				1064.0
+			]
+		},
+		{
+			"id": "lamon_apples",
+			"region": "lamon_homestead",
+			"title": "Windfall Apples",
+			"text": "A sack of dried apples tucked in the crotch of an old orchard tree. James Lamon planted these trees in the 1850s and 60s, the first homesteader in the Valley; the bears still come every fall for the windfalls.",
+			"rumor": "Somebody dried apples from Lamon's old orchard and stashed a bag in one of the trees.",
+			"reward": {
+				"dried_apples": 3.0
+			},
+			"spot": {},
+			"seasons": [
+				"fall"
+			],
+			"pos": [
+				808.0,
+				480.0
+			]
+		},
+		{
+			"id": "ahwahnee_meadow_fly",
+			"region": "ahwahnee_meadow",
+			"title": "Fly in the Grass",
+			"text": "A Parachute Adams in the grass of Ahwahnee Meadow, far from any water. It must have been blown off somebody's hat.",
+			"rumor": "",
+			"reward": {
+				"parachute_adams": 1.0
+			},
+			"spot": {
+				"near": "meadow"
+			},
+			"pos": [
+				1568.0,
+				672.0
+			]
 		}
 	]
 }

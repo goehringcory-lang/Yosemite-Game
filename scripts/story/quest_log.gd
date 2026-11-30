@@ -49,6 +49,9 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/muir_cathedral.tres"),
 	preload("res://data/quests/bethel_trade.tres"),
 	preload("res://data/quests/muir_glacier.tres"),
+	# The Guardian's Rounds (GuardianRounds): a page from each High Sierra
+	# Camp, which the cave waits on.
+	preload("res://data/quests/clark_guardian_rounds.tres"),
 	preload("res://data/quests/lebrado_villages.tres"),
 	# More side stories, one or two per chapter
 	preload("res://data/quests/wren_apron.tres"),
@@ -104,6 +107,12 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/jo_first_call.tres"),
 	# The finale: it needs the last page written and the press book full.
 	preload("res://data/quests/lost_guardian.tres"),
+	# The trunk's own beats: Clark has you ask after the Guardian, then look
+	# at the gap under the Royal Arches (StoryTree.TRUNK). After his other
+	# stories and the finale, so they never stand in front of one, and unhurried, so they
+	# don't hold one up either.
+	preload("res://data/quests/clark_asking_after.tres"),
+	preload("res://data/quests/clark_under_arches.tres"),
 	# The Guardian's Year (QuestData.guardian_line): after the finale, one arc
 	# of stewardship a season, each leaving the map changed. See Stewardship.
 	preload("res://data/quests/anderson_mist_steps.tres"),
@@ -380,7 +389,8 @@ func main_objective() -> Dictionary:
 			if quest.id == LAST_PAGE_QUEST:
 				return {"quest": quest, "objective": "Before the last page, hear everyone out: %s" % ", ".join(titles)}
 			if quest.id == FINALE_QUEST:
-				return {"quest": quest, "objective": "One Guardian is still missing. Fill the press book: %s" % ", ".join(titles)}
+				# Whatever the cave still waits on: the press book, the camps.
+				return {"quest": quest, "objective": "One Guardian is still missing. The gap under the Royal Arches waits on %s" % ", ".join(titles)}
 			var next_giver := get_character(quest.giver)
 			return {"quest": quest, "objective": "Before %s will take you on, finish %s" % [
 				next_giver.display_name if next_giver else quest.giver, ", ".join(titles)]}
@@ -398,7 +408,7 @@ func main_objective() -> Dictionary:
 ## The day of fall the Tioga Road closes (Park.SEASONAL).
 const TIOGA_CLOSES_DAY := 23
 ## Main-line and press-book quests that need the high country.
-const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope"]
+const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope", GuardianRounds.QUEST]
 
 
 ## True while the snow has shut the Tioga Road and the story is waiting on
@@ -545,6 +555,15 @@ func write_final_entry(index: int) -> Array[Dictionary]:
 	_add_lines(lines, clark_name, EPILOGUE)
 	lines.append({"speaker": "", "text": "The season turns. Looking after the valley doesn't end, and it was never one person's job."})
 	lines.append({"speaker": "", "text": AFTER_EPILOGUE})
+	# Point the way to what the cave still waits on, so the end of the book
+	# isn't a dead end.
+	var finale := get_quest(FINALE_QUEST)
+	if finale:
+		for id: String in finale.requires:
+			if id == LAST_PAGE_QUEST or is_completed(id):
+				continue
+			var waiting := _first_open(get_quest(id))
+			lines.append({"speaker": "", "text": "Still waiting: %s, from %s." % [waiting.title, _who_and_where(waiting.giver)]})
 	changed.emit()
 	return lines
 
@@ -573,6 +592,8 @@ func available_from(character_id: String) -> QuestData:
 			continue
 		if quest.id == FINALE_QUEST and final_entry < 0:
 			continue # Clark hands you the last page to write first
+		if quest.id in StoryTree.BEFORE_LAST_PAGE and is_completed(LAST_PAGE_QUEST):
+			continue # the trunk's beats on the way; past the last page they'd be stale
 		if Array(quest.requires).all(is_completed) and quest.is_offered_in(GameClock.season):
 			return quest
 	return null
@@ -684,6 +705,8 @@ func objective_text(quest: QuestData) -> String:
 		if is_step_done(step):
 			return "%s (done). Show %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
 		return "%s (%d of %d)" % [step.get("objective", ""), Photos.listed_count(), int(step.get("count", 0))]
+	if step.get("ability") == GuardianRounds.WALKED:
+		return step.get("objective", "") + GuardianRounds.progress_text()
 	if step.get("type") == "work":
 		# a run of work steps goes on to the next one without a talk between
 		var work := Stewardship.next_work_step(quest)
