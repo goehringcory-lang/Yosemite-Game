@@ -16,7 +16,7 @@ extends RefCounted
 ## Register, in the order of the years they had a hand in making the park
 ## (CharacterData.legacy and legacy_year).
 
-## Main-line (or press-book) quest -> what people said about the Guardian
+## Main-line (or press-book, or a branch's last) quest -> what people said about the Guardian
 ## once it was done, in story order. "who" is a character id; the same words are their story
 ## beat, so the Journal remembers sightings the player walked past.
 const SIGHTINGS: Array[Dictionary] = [
@@ -45,7 +45,17 @@ const SIGHTINGS: Array[Dictionary] = [
 		"text": "Somebody carried Galen Clark's Register the length of the valley, getting everybody to write in it. Half of Curry Village thinks that was the Guardian."},
 	{"quest": "enid_full_press", "who": "bridget_degnan",
 		"text": "A botanist told Bridget Degnan someone has pressed plants this year from El Portal to the Tuolumne and signed none of them. Only the Guardian would bother, she told him."},
+	# The branches past the trailheads (BRANCH_QUESTS): Ansel's camera and the
+	# backcountry turn up a sighting each, at the end of their own stories.
+	{"quest": "ansel_muir_trail", "who": "clare_hodges",
+		"text": "Someone at Tuolumne mailed a parcel of photographs to the Secretary of the Interior: a stretch of the John Muir Trail in every print, and not one of them signed. The rangers told Clare Hodges it must be the Guardian, asking Washington to look after what nobody could carry down."},
+	{"quest": "hodges_through_hike", "who": "jennie_curry",
+		"text": "A packer told Jennie Curry about a walker on Donohue Pass at sunrise who'd come all the way up from Happy Isles, slept out on the way, and left every camp as they found it. The old packers say the Guardian walks the whole trail once, and nobody ever sees them start."},
 ]
+
+## Sighting quests that aren't on the main line or the press book: the
+## camera's and the backcountry's last stories, branches off the trunk.
+const BRANCH_QUESTS := ["ansel_muir_trail", "hodges_through_hike"]
 
 ## The line under the sightings once the cave is found.
 const ANSWER := "Every one of them was you."

@@ -12,8 +12,9 @@ extends Node
 ##
 ## The shot list is the collecting half: 25 pictures Ansel would like to see,
 ## from the park's great views to a deer, the Firefall, and a landmark in the
-## last light of day. A photograph fills every entry it answers, and the list
-## keeps what it's seen even if you take the print out of the album.
+## last light of day, and 11 more out in the wilderness, each a riddle. A
+## photograph fills every entry it answers, and the list keeps what it's
+## seen even if you take the print out of the album.
 ##
 ## What can be photographed is asked of the world, not kept here: any node in
 ## the "photo_subjects" group answers photo_subjects() with what it's showing
@@ -83,6 +84,9 @@ const GOLDEN_HOURS := 1.25
 ##   "light"     taken in one of those lights (keys of LIGHTS)
 ##   "landmark"  true: one of the park's landmarks (LANDMARKS) is in the frame
 ##   "snow"      true: with snow coming down
+##   "riddle"    true: the album shows "?" and the hint (a riddle) until
+##               it's made, so you have to work out where it is
+##   "trail"     true: on the John Muir Trail (TRAIL_SHOTS)
 ## "hint" says where to stand; "note" is a line for the album once it's found.
 const SHOT_LIST: Array[Dictionary] = [
 	# The park
@@ -164,7 +168,50 @@ const SHOT_LIST: Array[Dictionary] = [
 	{"id": "portrait", "group": "People", "name": "A portrait", "any": ["kind:person"],
 		"hint": "Anyone in the park who'll stand still for it.",
 		"note": "\"My pictures mostly leave the people out,\" Adams says. Yours needn't."},
+	# Wilderness: the back pages Ansel adds with "The High Trip". Each is a
+	# riddle until you've made it (the album shows "?" and the hint), and
+	# five of them are the John Muir Trail, for his book.
+	{"id": "liberty_cap", "group": "Wilderness", "name": "Liberty Cap", "any": ["place:Liberty Cap"], "regions": ["little_yosemite_valley"], "riddle": true, "trail": true,
+		"hint": "A granite cap above the Merced's second great fall, where the trail out of the Valley spends its first night.",
+		"note": "Liberty Cap over Little Yosemite Valley. The John Muir Trail's first camp out of Happy Isles is under it."},
+	{"id": "clouds_rest", "group": "Wilderness", "name": "The Knife-Edge of Clouds Rest", "any": ["place:The Knife-Edge", "place:Clouds Rest"], "regions": ["clouds_rest"], "riddle": true,
+		"hint": "A ridge of granite a thousand feet higher than Half Dome, narrow enough to make you walk carefully.",
+		"note": "Clouds Rest, 9,926 feet. From the knife-edge Half Dome looks like a foothill."},
+	{"id": "tenaya_lake", "group": "Wilderness", "name": "Tenaya Lake", "any": ["place:Tenaya Lake"], "regions": ["tenaya_lake"], "riddle": true,
+		"hint": "A lake the ice polished, beside the high road. Adams photographed it, and argued with the road.",
+		"note": "Adams photographed Tenaya Lake and Mount Conness around 1946, and in 1958 he protested the new Tioga Road blasted through the polished granite here."},
+	{"id": "white_cascade", "group": "Wilderness", "name": "White Cascade", "any": ["place:White Cascade"], "regions": ["glen_aulin"], "riddle": true,
+		"hint": "A river throws itself into a green pool, and a canvas camp listens to it all night. Down the river from the meadows.",
+		"note": "The Tuolumne drops over a granite step into Glen Aulin's pool. The camp's tents stand on the shore below it."},
+	{"id": "mount_hoffmann", "group": "Wilderness", "name": "Mount Hoffmann over May Lake", "any": ["place:Mount Hoffmann"], "regions": ["may_lake"], "riddle": true,
+		"hint": "The peak at the middle of the park, standing in a lake under its own face.",
+		"note": "Mount Hoffmann, 10,850 feet, near the middle of the park, named for the Whitney Survey's topographer, Charles Hoffmann."},
+	{"id": "long_meadow", "group": "Wilderness", "name": "Long Meadow", "any": ["place:Long Meadow"], "regions": ["sunrise_camp"], "riddle": true, "trail": true,
+		"hint": "A mile of grass on a shelf under the youngest camp, where the long trail walks the whole length of it.",
+		"note": "Long Meadow, under Sunrise camp. The John Muir Trail runs its whole length on the way to Cathedral Pass."},
+	{"id": "cathedral_lakes", "group": "Wilderness", "name": "The Cathedral Lakes", "any": ["place:Cathedral Lakes", "place:Upper Cathedral Lake", "place:Lower Cathedral Lake"], "regions": ["cathedral_lakes"], "riddle": true, "trail": true,
+		"hint": "Two lakes under a spire one naturalist called his church. Over a pass from the youngest camp.",
+		"note": "The Cathedral Lakes, under Cathedral Peak. Muir climbed it in 1869 and called it his first time at church in California."},
+	{"id": "merced_lake", "group": "Wilderness", "name": "Merced Lake", "any": ["place:Merced Lake"], "regions": ["merced_lake"], "riddle": true,
+		"hint": "The lowest and oldest canvas camp, on a lake the river rests in on its way to the Valley.",
+		"note": "Mount Ansel Adams stands at the head of the Merced's Lyell Fork, in the peaks above this lake. The Sierra Club named it on their 1934 outing; the name became official in 1985."},
+	{"id": "fletcher_peak", "group": "Wilderness", "name": "Fletcher Peak", "any": ["place:Fletcher Peak", "place:Fletcher Lake", "place:Vogelsang"], "regions": ["vogelsang"], "riddle": true,
+		"hint": "The highest canvas camp, ten thousand feet up, under a peak with a lake at its feet.",
+		"note": "Fletcher Lake under Fletcher Peak, beside Vogelsang camp, the highest of the five at 10,300 feet."},
+	{"id": "lyell_fork", "group": "Wilderness", "name": "The Lyell Fork", "any": ["place:Lyell Fork", "place:Lyell Canyon"], "regions": ["lyell_canyon"], "riddle": true, "trail": true,
+		"hint": "Eight level miles of river and meadow, walked by everyone heading south on the long trail.",
+		"note": "The Tuolumne's Lyell Fork, up Lyell Canyon. Adams's 1921 lodgepoles were on the other Lyell Fork, the Merced's, over the ridge to the south."},
+	{"id": "donohue_pass", "group": "Wilderness", "name": "Donohue Pass", "any": ["place:Donohue Pass", "place:Mount Lyell", "place:Donohue Peak"], "regions": ["donohue_pass"], "riddle": true, "trail": true,
+		"hint": "Where the park ends on the long trail, and a wilderness with Adams's own name on it begins.",
+		"note": "Donohue Pass, 11,056 feet, the edge of the park. Beyond it, the Minarets Wilderness was renamed the Ansel Adams Wilderness in 1984, the year he died."},
 ]
+
+## The Wilderness pictures the John Muir Trail passes ("trail": true), in
+## trail order: Ansel's book asks for these.
+const TRAIL_SHOTS := ["liberty_cap", "long_meadow", "cathedral_lakes", "lyell_fork", "donohue_pass"]
+## The back pages of the list, beyond the Valley (Ansel's "The High Trip"
+## asks for a few of them, any you like).
+const WILDERNESS := "Wilderness"
 
 ## The landmarks in the far views painted past an overlook's rim (Tunnel
 ## View, Glacier Point: assets/shaders/vista.gdshader), as region id ->
@@ -188,7 +235,7 @@ const VISTA_MARKER := Color(0.137, 0.337, 0.475)
 const VIEW_SIZE := Vector2(960, 540)
 
 ## The order the album lists the groups in.
-const GROUPS := ["The park", "Wildlife", "Light and season", "People"]
+const GROUPS := ["The park", "Wildlife", "Light and season", "People", "Wilderness"]
 
 ## The prints in the album, oldest first. Each is {"id", "title", "where",
 ## "region", "day" (Friendship.today()), "minutes", "light", "film", "lens",

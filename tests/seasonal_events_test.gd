@@ -210,7 +210,7 @@ func test_fall_meadow(world: Node) -> void:
 func test_winter_horsetail() -> void:
 	reset_state(GameClock.Season.FALL, 5, 10)
 	QuestLog.completed.append_array(["clark_register", "ansel_brownie", "ansel_portfolio", "ansel_monolith",
-		"ansel_diving_board", "ansel_high_country", "ansel_exhibition"])
+		"ansel_diving_board", "ansel_high_country", "ansel_exhibition", "ansel_high_trip", "ansel_muir_trail"])
 	var lines := QuestLog.talk_to("ansel_adams")
 	check(not QuestLog.active.has("ansel_winter_horsetail") and said(lines, "winter"),
 		"in fall Ansel says Fire on the Granite, Feast in the Hall waits for winter")

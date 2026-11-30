@@ -50,6 +50,7 @@ func _fresh() -> void:
 	Gear.start_new_game()
 	QuestLog.start_new_game()
 	FieldLog.start_new_game()
+	Photos.start_new_game()
 
 
 func test_data() -> void:
@@ -165,7 +166,7 @@ func test_night_out() -> void:
 
 func test_quests() -> void:
 	_fresh()
-	QuestLog.completed.append_array(["hodges_patrol", "anderson_half_dome", "ansel_monolith"])
+	QuestLog.completed.append_array(["hodges_patrol", "anderson_half_dome", "ansel_monolith", "ansel_brownie", "ansel_portfolio"])
 	var season := GameClock.season
 	GameClock.season = GameClock.Season.WINTER
 	var lines := QuestLog.talk_to("clare_hodges")
@@ -195,7 +196,10 @@ func test_quests() -> void:
 	check(DivingBoard.face_lit(), "at four the light is on the face")
 	Backcountry.mark(Backcountry.DIVING_BOARD)
 	QuestLog.talk_to("ansel_adams")
-	check(QuestLog.is_completed("ansel_diving_board"), "the afternoon light finishes The Diving Board")
+	check(not QuestLog.is_completed("ansel_diving_board"), "the light alone isn't Monolith: Ansel wants the photograph")
+	Photos.listed["monolith"] = {"day": 1, "title": "test"}
+	QuestLog.talk_to("ansel_adams")
+	check(QuestLog.is_completed("ansel_diving_board"), "the afternoon light and a photograph of the face finish Monolith")
 	GameClock.minutes = GameClock.DAY_START_HOUR * 60
 
 
