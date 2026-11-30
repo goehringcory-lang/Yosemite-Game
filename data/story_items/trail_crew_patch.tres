@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/trail_crew_patch.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "trail_crew_patch"
+display_name = "Trail Crew Patch"
+description = "A round cloth patch, a rock bar and shovel crossed under a peak. Teo Alvarez's crew gives them out at the end of a season. Every time you walk the Glen Aulin trail, you step on a stone you helped set."
+icon = ExtResource("1_icon")

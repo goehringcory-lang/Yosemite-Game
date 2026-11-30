@@ -370,6 +370,7 @@ func _journal_page() -> void:
 	_keepers()
 	_friends()
 	_heard_today()
+	_on_the_trail()
 	_calendar()
 	_field_log()
 	_photographs()
@@ -957,6 +958,7 @@ func _logbook_page() -> void:
 	_high_sierra_camps()
 	_landmarks_log()
 	_happenings_seen()
+	_trail_stories()
 	_finds()
 	_registers()
 	_sketchbook()
@@ -1101,6 +1103,45 @@ func _happenings_seen() -> void:
 		var titles: PackedStringArray = area[2]
 		_check_line(area[0] == area[1], "%s (%d of %d): %s" % [_area_name(region_id), area[0], area[1], ", ".join(titles)],
 			DONE if area[0] == area[1] else DIM)
+
+
+## Trail tales under way (TrailTales): who, and the last thing they said
+## about where they were going, in their own words. Then anyone you've only
+## heard of. Never a spot on the map.
+func _on_the_trail() -> void:
+	var going: Array[Dictionary] = []
+	var rumored: Array[Dictionary] = []
+	for tale: Dictionary in TrailTales.all_tales():
+		if TrailTales.is_started(tale.id) and not TrailTales.is_finished(tale.id):
+			going.append(tale)
+		elif TrailTales.heard.has(tale.id) and not TrailTales.is_started(tale.id):
+			rumored.append(tale)
+	if going.is_empty() and rumored.is_empty():
+		return
+	_heading("On the trail")
+	for tale: Dictionary in going:
+		_check_line(false, "%s · %s" % [tale.title, TrailTales.who_of(tale.id)], Color.WHITE)
+		_line("     \"%s\"" % TrailTales.lead_of(tale.id), DIM)
+	for tale: Dictionary in rumored:
+		_line("Heard on the trail: \"%s\"" % tale.hearsay, DIM)
+
+
+## Trail stories told and people met out on the trail (TrailTales).
+func _trail_stories() -> void:
+	_heading("Trail stories: %d of %d" % [TrailTales.finished_count(), TrailTales.all_tales().size()])
+	var any := false
+	for tale: Dictionary in TrailTales.all_tales():
+		if TrailTales.is_finished(tale.id):
+			_check_line(true, "%s · %s" % [tale.title, tale.who], DONE)
+			_line("     " + str(tale.ending), DIM)
+			any = true
+		elif TrailTales.is_started(tale.id):
+			_check_line(false, "%s · %d of %d" % [tale.title, TrailTales.chapters_done(tale.id), tale.chapters.size()], DIM)
+			any = true
+	if not any:
+		_line("Some of the people you meet out in the wilderness have a story to them. Stop and talk.", DIM)
+	if TrailTales.met_count() > 0:
+		_line("People met on the trail: %d of %d" % [TrailTales.met_count(), TrailTales.all_meetings().size()], DIM)
 
 
 ## Hidden finds off the paths (Finds): each area you've found one in, with
