@@ -369,12 +369,14 @@ func _grus(x: int, y: int, a: float, b: float, n: float, trampled: bool) -> Colo
 
 
 ## The trails here are sandy grus, worn paler than the forest floor: a
-## paler tread down the middle where most feet go, scuffs and pebbles, and
-## (in _trail_edges) a sunken lip with the grass leaning over it.
+## bleached tread where most feet go, plainly paler than the buff patches of
+## the floor round it (the trails out to the camps have to read from a
+## screen away), scuffs and pebbles, and (in _ground_edges) a sunken lip
+## with the grass leaning over it and a worn dark rim along the sand.
 func _sand_trail(x: int, y: int, a: float, b: float, n: float) -> Color:
-	var col := T3
-	if not _over(b * 0.6 + n * 0.4, 0.3, x, y, 561):
-		col = T2
+	var col := G5
+	if not _over(b * 0.6 + n * 0.4, 0.42, x, y, 561):
+		col = T3
 	# footprints and scuffs: short dark dashes across the tread
 	var sc := _jit(x, y, 5, 566)
 	if sc.z < 0.18 and int(sc.y) == 0 and (int(sc.x) == 0 or int(sc.x) == 1):
@@ -581,6 +583,15 @@ func _ground_edges(im: Image) -> void:
 					edits[i] = _shade(im.get_pixel(x, y))
 					continue
 			if k == Terrain.TRAIL:
+				# a worn dark rim where the tread meets the forest floor at
+				# its sides, so the trail reads as a trail, not one more
+				# pale patch of sand
+				var lside := _pk[i - 1]
+				var rside := _pk[i + 1]
+				if (lside == Terrain.SUBALPINE or lside == Terrain.CAMP or rside == Terrain.SUBALPINE or rside == Terrain.CAMP) \
+						and hash2(x, y >> 1, 957) < 0.85:
+					edits[i] = T1 if hash2(x, y, 958) < 0.6 else T2
+					continue
 				var up := _pk[i - _pw]
 				var up2 := _pk[i - 2 * _pw]
 				var grass_up := up == Terrain.MEADOW or up == Terrain.WET_MEADOW or up == Terrain.SUBALPINE
