@@ -30,6 +30,8 @@ func _ready() -> void:
 	test_shape()
 	test_asking_after()
 	await test_gap_and_arches()
+	await test_cave_sealed_until_the_end()
+	test_cave_rumors()
 	test_read_back()
 	test_gathering()
 	test_last_page()
@@ -128,12 +130,97 @@ func test_gap_and_arches() -> void:
 		"looking at it while he's asked counts, and you don't go in")
 	Park.open_world = true
 	QuestLog.unlocks.erase(GuardianGap.VISITED)
-	check(mouth.is_unlocked(), "in the open world the gap would let you in")
+	check(not mouth.is_unlocked(), "even in the open world the gap stays stacked shut")
 	Park.open_world = false
 	QuestLog.mark_event(GuardianGap.VISITED)
 	var lines := QuestLog.talk_to("galen_clark")
 	check(QuestLog.is_completed("clark_under_arches") and said(lines, "high camps"),
 		"and he says the cave waits on the book, the press and the high camps")
+
+
+## The gap in the talus stays stacked shut, in the open world too, until
+## every quest the ending needs is done and Clark sends you in; then the
+## stones are set aside, you go in, and the looking-glass tells you.
+func test_cave_sealed_until_the_end() -> void:
+	new_game()
+	Park.open_world = true
+	world._enter_region("the_ahwahnee", "cave_mouth")
+	await get_tree().process_frame
+	var mouth: GuardianGap = world.region.find_child("GuardianCaveMouth", true, false)
+	var sprite: Sprite2D = mouth.get_node("Sprite")
+	check(not mouth.is_unlocked() and mouth.get_prompt().begins_with("Look at"), "on a new open-world game the gap is shut")
+	check(sprite.texture == GuardianGap.SEALED_TEXTURE, "and you can see it's stacked shut with stones")
+	mouth.interact(world.player)
+	for _i in 3:
+		await get_tree().process_frame
+	check(world.region.region_id == "the_ahwahnee", "trying the gap leaves you outside")
+	check(GuardianGap.LOOKS[0].contains("stacked") and GuardianGap.LOOKS.all(func(t: String) -> bool: return t.length() < 320),
+		"with a short line about the stones")
+
+	# Everything but the camps' Rounds: still shut.
+	var finale := QuestLog.get_quest(QuestLog.FINALE_QUEST)
+	for id: String in finale.requires:
+		if id != "clark_guardian_rounds":
+			finish_chain(id)
+	QuestLog.final_entry = 0
+	check(QuestLog.available_from("galen_clark") == null or QuestLog.available_from("galen_clark").id != QuestLog.FINALE_QUEST,
+		"Clark won't send you in while a quest the ending needs is open")
+	check(not mouth.is_unlocked(), "and the gap stays shut")
+
+	# Every quest the ending needs: Clark sends you in, and the stones are gone.
+	finish_chain("clark_guardian_rounds")
+	# (and Clark's own errands on the way, so the end is what he offers next)
+	for quest: QuestData in QuestLog.QUESTS:
+		if quest.giver == "galen_clark" and quest.id != QuestLog.FINALE_QUEST:
+			finish([quest.id])
+	var offered := QuestLog.available_from("galen_clark")
+	check(offered != null and offered.id == QuestLog.FINALE_QUEST, "with all of them done, Clark offers the end")
+	var intro := QuestLog.talk_to("galen_clark")
+	check(QuestLog.active.has(QuestLog.FINALE_QUEST) and said(intro, "set the stones aside"), "and says he's set the stones aside")
+	await get_tree().process_frame
+	check(mouth.is_unlocked() and sprite.texture == GuardianGap.OPEN_TEXTURE, "the gap is open now")
+	mouth.interact(world.player)
+	for _i in 30:
+		await get_tree().process_frame
+		if world.region.region_id == "guardian_cave":
+			break
+	check(world.region.region_id == "guardian_cave", "you go in")
+	var looking := " ".join(GuardianMirror.LOOKING)
+	check(looking.contains("The Lost Guardian of Yosemite is you"), "and the looking-glass tells you you're the Lost Guardian")
+	var found := QuestLog.find_guardian()
+	check(not found.is_empty() and QuestLog.is_completed(QuestLog.FINALE_QUEST), "looking in it finishes the story")
+	Park.open_world = false
+
+
+## Talk of the Guardian's cave starts once Clark sends you out asking, says
+## behind the Ahwahnee, grows with the gap, and stops once you're sent in.
+func test_cave_rumors() -> void:
+	new_game()
+	var chef := QuestLog.get_character("ahwahnee_chef")
+	var said_rumor := func(character: CharacterData) -> bool:
+		var line: String = CaveRumors.line_for(character.id)
+		return line != "" and SmallTalk.choices(character).any(func(o: Array) -> bool: return o[0] == line)
+	check(CaveRumors.stage() == 0 and not said_rumor.call(chef), "no talk of a cave before Clark sends you asking")
+	finish(["clark_register"])
+	check(CaveRumors.stage() == 1 and said_rumor.call(chef), "then people talk of the Guardian living in a cave")
+	check(CaveRumors.line_for("ahwahnee_chef").contains("behind the hotel") and CaveRumors.line_for("dick_leonard").contains("behind the Ahwahnee"),
+		"some say in the talus behind the Ahwahnee")
+	check(CaveRumors.line_for("ahwahnee_chef").contains("scraps"), "coming out for the kitchen's scraps")
+	var rng := RandomNumberGenerator.new()
+	check(CaveRumors.trail_line(rng).contains("cave"), "and passersby on the trail pass it on")
+	check(SmallTalk.AWAITING_REVIEW.all(func(id: String) -> bool: return CaveRumors.line_for(id) == ""), "the Native characters aren't given new lines")
+	check(CaveRumors.all_lines().size() > 20 and Array(CaveRumors.all_lines()).all(func(t: String) -> bool: return not t.contains("tin box")),
+		"nobody but Clark talks of a tin box")
+	var quest_says := " ".join(QuestLog.get_quest("ahwahnee_chef_larder").outro) + " ".join(QuestLog.get_quest("lamon_orchard").outro)
+	check(quest_says.contains("cave") and quest_says.contains("Ahwahnee") or quest_says.contains("behind the hotel"), "quests bring it up too")
+	finish_chain("clark_grove_sprigs")
+	check(CaveRumors.stage() == 2 and CaveRumors.line_for("wren_alvarez").contains("stacked"), "the talk grows: the gap is stacked shut")
+	check(CaveRumors.line_for("jennie_curry") != "", "and someone with nothing new keeps to their last word")
+	finish(["enid_full_press"])
+	check(CaveRumors.stage() == 3 and CaveRumors.line_for("bridget_degnan").contains("Frost"), "then frost on the stones: nearly time")
+	QuestLog.active[QuestLog.FINALE_QUEST] = 0
+	check(CaveRumors.stage() == 0 and not said_rumor.call(chef), "and once Clark sends you in, the talk is done")
+	QuestLog.active.erase(QuestLog.FINALE_QUEST)
 
 
 func test_read_back() -> void:
