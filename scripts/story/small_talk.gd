@@ -10,6 +10,9 @@ extends RefCounted
 ## stay in the mix, and they never say the same line twice running. Lines that fit right now are weighted
 ## (WEIGHTS), so a wet day mostly gets talk about the rain.
 ##
+## Once Clark has sent you out asking, many of them also pass on talk of
+## the Guardian's cave (CaveRumors), which grows as the story does.
+##
 ## They also pass on what you've been up to (Friendship.news): a first
 ## ascent, a rescue, a big fish, a bear. Each person mentions the latest
 ## thing once, if they have something to say about that kind of news, in
@@ -726,6 +729,10 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 			out.append([at[place], WEIGHTS.places])
 	for text: String in character.idle_lines:
 		out.append([text, WEIGHTS.usual])
+	# talk of the Guardian's cave, growing with the story (CaveRumors)
+	var rumor := CaveRumors.line_for(character.id)
+	if rumor != "":
+		out.append([rumor, CaveRumors.WEIGHT])
 	return out
 
 

@@ -15,13 +15,14 @@ const LOOKING := [
 	"A tin box sits open on a ledge of rock, in the light that comes down a chimney in the roof. In it is the last sheet from the press. Its label reads: \"The Guardian of Yosemite.\"",
 	"There's no plant on it, and no outline of one. Where the specimen should be the sheet is cut away, and behind it, hung on the rock, is a small looking-glass.",
 	"You lean in to read the collector's line. Your own face looks back at you, with pine needles in your hair and the press under your arm.",
-	"Collected for the Guardian of Yosemite. Every label, the whole time.",
+	"That is the specimen. The Lost Guardian of Yosemite is you.",
+	"Collected for the Guardian of Yosemite. Every label, the whole time, meant you.",
 	# (here the sightings are read back, branch by branch: read_back())
 	"Sand shifts behind you. You turn around.",
 	"They're all here. Everyone with a page in the Register is standing in the sand of the cave floor, as if they'd been walking up the talus behind you the whole way.",
 ]
 ## Where in LOOKING the sightings are read back (before this line).
-const READ_BACK_AT := 4
+const READ_BACK_AT := 5
 ## Each sighting (GuardianSearch.SIGHTINGS, by quest) as a few words for the
 ## read-back. "" leaves it out (Clark's opening news isn't a sighting). A
 ## sighting not listed here is read back as "what <witness> heard".

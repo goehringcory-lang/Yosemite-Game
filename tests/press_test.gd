@@ -416,7 +416,7 @@ func _check_world() -> void:
 	await get_tree().process_frame
 	var mouth: RegionDoor = world.region.find_child("GuardianCaveMouth", true, false)
 	check(mouth != null and mouth.target_region == "guardian_cave" and world.region.get_spawn("cave_mouth") != null, "the gap in the talus is under the Royal Arches")
-	check(mouth.get_node("Sprite").texture.resource_path.ends_with("cave_mouth.png"), "and looks like a gap in the rocks")
+	check(mouth.get_node("Sprite").texture.resource_path.get_file().begins_with("cave_mouth"), "and looks like a gap in the rocks")
 	world._enter_region("guardian_cave", "door")
 	await get_tree().process_frame
 	var mirror: GuardianMirror = world.region.find_child("GuardianMirror", true, false)

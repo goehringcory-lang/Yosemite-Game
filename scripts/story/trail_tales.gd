@@ -499,7 +499,8 @@ func _region_of(meeting_id: String) -> String:
 
 ## What passerby [param meeting_id] in [param region_id] passes on: word of
 ## a tale's person waiting on you, then of one you haven't met, then a
-## hidden find not found yet. The same all day.
+## hidden find not found yet; now and then, talk of the Guardian's cave
+## (CaveRumors). The same all day.
 func tip_for(meeting_id: String, region_id: String) -> String:
 	var meeting := get_meeting(meeting_id)
 	if not bool(meeting.get("tips", false)):
@@ -517,6 +518,11 @@ func tip_for(meeting_id: String, region_id: String) -> String:
 		var tale: Dictionary = waiting[rng.randi_range(0, waiting.size() - 1)]
 		var lead := lead_of(tale.id)
 		return str(tale.waiting) + (" Last thing they said was: \"%s\"" % lead if lead != "" else "")
+	# talk of the Guardian's cave, behind the Ahwahnee (CaveRumors)
+	if rng.randf() < CaveRumors.TRAIL_CHANCE:
+		var rumor := CaveRumors.trail_line(rng)
+		if rumor != "":
+			return rumor
 	if not unmet.is_empty() and rng.randf() < 0.6:
 		var tale: Dictionary = unmet[rng.randi_range(0, unmet.size() - 1)]
 		if not heard.has(tale.id):

@@ -59,7 +59,8 @@ func _check_hubs_and_roads() -> void:
 	check(Park.nights_until_open("tioga_road") == 0 and not QuestLog.snowed_in(), "the story is never snowed in")
 
 
-## Every door in every region (and its story overlay) opens, and walking,
+## Every door in every region (and its story overlay) opens but a story lock
+## (the gap in the talus, shut until the end), and walking,
 ## driving and the shuttle reach every region from the homestead.
 func _check_doors_and_reach() -> void:
 	var links := {}
@@ -75,7 +76,7 @@ func _check_doors_and_reach() -> void:
 				continue
 			var root: Node = (load(path) as PackedScene).instantiate()
 			for door in root.find_children("*", "RegionDoor", true, false):
-				if not door.is_unlocked():
+				if not door.is_unlocked() and door.needs_quest == "":
 					shut.append("%s/%s" % [id, door.name])
 				if door.target_region != "":
 					to[door.target_region] = true
@@ -178,7 +179,7 @@ func _check_shuttle() -> void:
 	var progress := Achievements.progress(Achievements.ACHIEVEMENTS.filter(func(a: Dictionary) -> bool: return a.id == "wanderer")[0])
 	check(progress[0] == Discoveries.count() and progress[1] == 25, "Wanderer counts the places found (%s)" % str(progress))
 
-	# And from the loop, the once-locked places: the rim and the cave.
+	# And from the loop, the once-locked place: the rim. (The cave stays shut.)
 	await world.go_to_region("glacier_point", "arrival")
 	await _settle(world)
 	for _i in 3:
@@ -195,9 +196,14 @@ func _check_shuttle() -> void:
 	Discoveries.load_data({})
 	check(Discoveries.count() == 0, "a save from before discoveries loads with none")
 	Discoveries.load_data(saved)
-	await world.go_to_region("guardian_cave", "door")
+	# The gap in the talus is a story lock, not an area lock: stacked shut
+	# until Clark sends you in, open world or not.
+	await world.go_to_region("the_ahwahnee", "cave_mouth")
 	await _settle(world)
-	check(world.region.region_id == "guardian_cave", "and into the Guardian's cave")
+	var mouth: GuardianGap = world.region.find_child("GuardianCaveMouth", true, false)
+	mouth.interact(world.player)
+	await _settle(world)
+	check(not mouth.is_unlocked() and world.region.region_id == "the_ahwahnee", "and the gap in the talus doesn't let you in")
 	world.queue_free()
 	await get_tree().process_frame
 
