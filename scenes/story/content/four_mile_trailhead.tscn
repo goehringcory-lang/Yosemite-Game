@@ -15,5 +15,5 @@ wander_radius = 64
 
 
 [node name="SteckSalathe" parent="." instance=ExtResource("3_r")]
-position = Vector2(1488, 336)
+position = Vector2(1488, 864)
 route = ExtResource("4_r")

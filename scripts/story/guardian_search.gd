@@ -16,7 +16,7 @@ extends RefCounted
 ## Register, in the order of the years they had a hand in making the park
 ## (CharacterData.legacy and legacy_year).
 
-## Main-line (or press-book) quest -> what people said about the Guardian
+## Main-line (or press-book, or a branch's last) quest -> what people said about the Guardian
 ## once it was done, in story order. "who" is a character id; the same words are their story
 ## beat, so the Journal remembers sightings the player walked past.
 const SIGHTINGS: Array[Dictionary] = [
@@ -26,10 +26,10 @@ const SIGHTINGS: Array[Dictionary] = [
 		"text": "Somebody climbed the Apron at sunrise, a speck on the granite above the orchard. Lamon's first thought was that the Guardian had come back."},
 	{"quest": "eichorn_apron", "who": "jennie_curry",
 		"text": "A guest at Camp Curry watched someone walk up the Apron all the way to the rim, without the trail and without the toll. The old-timers say the Guardian used to go up that way."},
-	{"quest": "robbins_clean", "who": "bridget_degnan",
-		"text": "A climber at the bakery followed someone up Nutcracker and found not a scratch, not a sling left behind. He said only the Guardian climbs like that."},
 	{"quest": "salathe_steel", "who": "clare_hodges",
 		"text": "A ranger found the old wreck at El Portal with one axle gone and nothing else touched. Whoever took it knew what they wanted and why."},
+	{"quest": "robbins_clean", "who": "bridget_degnan",
+		"text": "A climber at the bakery followed someone up Nutcracker and found not a scratch, not a sling left behind. He said only the Guardian climbs like that."},
 	{"quest": "johnson_astroman", "who": "ansel_adams",
 		"text": "Ansel Adams has a figure on Washington Column in one of his negatives, high in the last light. He's printed it three times and still can't make out the face."},
 	{"quest": "harding_summit", "who": "mountain_shop",
@@ -48,6 +48,12 @@ const SIGHTINGS: Array[Dictionary] = [
 	# The Guardian's rounds of the High Sierra Camps (GuardianRounds).
 	{"quest": "clark_guardian_rounds", "who": "jennie_curry",
 		"text": "Mary wrote from the camps that someone walked all five this summer and left a line at the foot of every crew's page. The packers say the Guardian has been doing the rounds again."},
+	# The branches past the trailheads (StoryTree's camera and backcountry): Ansel's camera and the
+	# backcountry turn up a sighting each, at the end of their own stories.
+	{"quest": "ansel_muir_trail", "who": "clare_hodges",
+		"text": "Someone at Tuolumne mailed a parcel of photographs to the Secretary of the Interior: a stretch of the John Muir Trail in every print, and not one of them signed. The rangers told Clare Hodges it must be the Guardian, asking Washington to look after what nobody could carry down."},
+	{"quest": "hodges_through_hike", "who": "jennie_curry",
+		"text": "A packer told Jennie Curry about a walker on Donohue Pass at sunrise who'd come all the way up from Happy Isles, slept out on the way, and left every camp as they found it. The old packers say the Guardian walks the whole trail once, and nobody ever sees them start."},
 ]
 
 ## The line under the sightings once the cave is found.

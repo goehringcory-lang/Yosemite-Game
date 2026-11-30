@@ -211,6 +211,9 @@ func test_answers() -> void:
 		"firefall": _view([["event", "firefall"]]), "blossom": _view([["plant", "snow_plant"]]),
 		"portrait": _view([["person", "wren_alvarez"]]),
 	}
+	# the Wilderness riddles: their place, in their area
+	for entry: Dictionary in Photos.in_group(Photos.WILDERNESS):
+		samples[entry.id] = _view([["place", str(entry.any[0]).trim_prefix("place:")]], {"region": entry.regions[0]})
 	for entry: Dictionary in Photos.SHOT_LIST:
 		check(samples.has(entry.id) and Photos.answers(entry, samples[entry.id]), "something answers %s" % entry.id)
 
@@ -819,10 +822,16 @@ func test_landmarks_can_be_framed() -> void:
 				check(place != null, "%s has a place for %s" % [region_id, entry.name])
 				if place == null:
 					continue
-				for down in [60, 120, 180, 240, 300, 360, 440, 520, 600]:
-					for across in [0, -96, 96, -200, 200]:
-						if place.global_position.y + down >= place.global_position.y:
-							spots.append(place.global_position + Vector2(across, down))
+				# (and up from one in the lower half of its map, a south wall's
+				# top as on the Valley's south side)
+				var bounds: Rect2 = world.region.get_bounds()
+				var ways: Array[float] = [1.0]
+				if world.region.to_local(place.global_position).y > bounds.get_center().y:
+					ways.append(-1.0)
+				for way in ways:
+					for down in [60, 120, 180, 240, 300, 360, 440, 520, 600]:
+						for across in [0, -96, 96, -200, 200]:
+							spots.append(place.global_position + Vector2(across, down * way))
 			var framed := false
 			var tried := 0
 			for want in spots:

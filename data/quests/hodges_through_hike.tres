@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hodges_through_hike"
+title = "Happy Isles to Donohue Pass"
+giver = "clare_hodges"
+requires = PackedStringArray("hodges_pack_setup")
+offered_in = 6
+out_of_season = PackedStringArray("Donohue Pass is under twenty feet of snow. Come back when the high country melts out, and I'll write you a permit for the whole way.")
+intro = PackedStringArray("You've slept out, and you've left no trace. Time for the long one.", "The John Muir Trail starts at Happy Isles and runs two hundred and eleven miles to Mount Whitney. The first thirty-seven are ours: up past Nevada Fall, through Little Yosemite, over Cathedral Pass, through Tuolumne Meadows and up the Lyell Fork to Donohue Pass, where the park ends.", "This permit says Happy Isles to Donohue Pass. Start at the sign at Happy Isles, walk it on your own feet, and sleep out at least two nights on the way: a camp you'd show me, or a bed at one of the canvas camps.", "Go the way it's marked or go round by Merced Lake and Vogelsang, I don't mind. In pieces is fine. In one go, never sleeping under a roof of your own, is better. You'll know which you did.")
+steps = [{"type": "unlocked", "ability": "jmt_through_hike", "objective": "Walk the John Muir Trail from the Happy Isles sign to Donohue Pass, sleeping out at least two nights on the way", "reminder": "Happy Isles to the pass, on your own feet. Little Yosemite, then Sunrise or Merced Lake, then the meadows or Vogelsang, up the Lyell Fork, and over the top. Two nights out at least.", "done": ["You stood on Donohue Pass. Now you know what I meant.", "Ninety-five parts in a hundred of this park have no roads in them, no buildings, nothing but trails. The law calls it wilderness: a place where people are visitors who don't remain. Most visitors never see a mile of it."]}, {"type": "return", "objective": "Tell Clare Hodges about the John Muir Trail", "reminder": "Come and tell me about it at the station.", "done": []}]
+outro = PackedStringArray("I rode the Tioga Road once, alone, with a saddlebag of gate money, from the meadows down to the Valley. I thought that was the wild part. It wasn't. It was the part with a road.", "Keep the permit stub. Rangers will want to see it, and someday you'll want to see it too.", "And when people ask who looks after all that country with no roads in it: it's whoever walks through and leaves it as they found it.")
+reward_items = {"pilot_bread": 3, "beef_jerky": 3, "chocolate_bar": 1}

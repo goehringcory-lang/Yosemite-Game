@@ -83,8 +83,10 @@ static func candidates(region: Region) -> Array[RegionExit]:
 
 ## The seam from [param region] through [param exit] into [param neighbor],
 ## or null if the two maps don't meet edge to edge there. [param nudged]
-## slides the neighbor by the measured nudge (see NUDGES_PATH).
-static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := true) -> Seam:
+## slides the neighbor by the measured nudge (see NUDGES_PATH), and where both
+## are in the ValleyAtlas, unless [param placed] is false, puts it where the
+## atlas does.
+static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := true, placed := true) -> Seam:
 	if neighbor.indoors:
 		return null
 	var bounds := region.get_bounds()
@@ -102,8 +104,60 @@ static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := t
 	if nudged:
 		seam.offset += Vector2(absf(side.y), absf(side.x)) * nudge(region.region_id, exit.name)
 		seam.offset -= Vector2(side) * OVERLAP
+		# Both in the atlas: it says where, so every way round a loop of
+		# seams agrees, and the areas laid out together tile (ValleyAtlas).
+		var at := ValleyAtlas.delta(region.region_id, neighbor.region_id) if placed else Vector2.INF
+		if at != Vector2.INF:
+			seam.offset = at
 	seam.span = seam._shared_span(region, bounds)
 	return seam
+
+
+## The seam along the whole edge [param region] and [param neighbor] share,
+## both placed in the ValleyAtlas and lying side by side there, with no road
+## between them: a riverbank, a meadow running on. Null if they don't.
+## [member exit] is left null (no exit marks the way); the stretch they share
+## is open (span), and the seam's point is its middle.
+static func beside(region: Region, neighbor: Region) -> Seam:
+	if neighbor.indoors or region.indoors:
+		return null
+	var at := ValleyAtlas.delta(region.region_id, neighbor.region_id)
+	if at == Vector2.INF:
+		return null
+	var bounds := region.get_bounds()
+	var theirs := neighbor.get_bounds()
+	theirs.position += at
+	var side := side_beside(bounds, theirs)
+	if side == Vector2i.ZERO:
+		return null
+	var seam := Seam.new()
+	seam.neighbor = neighbor
+	seam.offset = at
+	seam.side = side
+	var axis := 0 if side.y != 0 else 1
+	var lo := maxf(bounds.position[axis], theirs.position[axis])
+	var hi := minf(bounds.end[axis], theirs.end[axis])
+	var middle := (lo + hi) * 0.5
+	seam.point = _onto_edge(bounds, Vector2(middle, middle), side)
+	seam.span = Vector2(lo, hi)
+	return seam
+
+
+## Which edge of [param bounds] [param other] lies beside (sharing a stretch
+## of it, no further off it than a seam's overlap and a little), or ZERO.
+static func side_beside(bounds: Rect2, other: Rect2) -> Vector2i:
+	var slack := OVERLAP + 32.0
+	var shares_y := minf(bounds.end.y, other.end.y) - maxf(bounds.position.y, other.position.y) > slack
+	var shares_x := minf(bounds.end.x, other.end.x) - maxf(bounds.position.x, other.position.x) > slack
+	if shares_y and absf(other.end.x - bounds.position.x) <= slack:
+		return Vector2i.LEFT
+	if shares_y and absf(other.position.x - bounds.end.x) <= slack:
+		return Vector2i.RIGHT
+	if shares_x and absf(other.end.y - bounds.position.y) <= slack:
+		return Vector2i.UP
+	if shares_x and absf(other.position.y - bounds.end.y) <= slack:
+		return Vector2i.DOWN
+	return Vector2i.ZERO
 
 
 ## How far along the edge [param pos] is: y on an east or west edge, x on a
@@ -124,16 +178,30 @@ func _shared_span(region: Region, bounds: Rect2) -> Vector2:
 	# Other roads off this edge, and off the neighbor's facing edge, in this
 	# region's coordinates.
 	var others: Array[float] = []
+	var targets: Array[String] = []
 	for other in candidates(region):
 		var at := region.to_local(other.global_position)
 		if other != exit and other.target_region != exit.target_region and _side_of(bounds, at, EXIT_SLACK) == side:
 			others.append(_along(at))
+			targets.append(other.target_region)
 	var theirs_bounds := neighbor.get_bounds()
 	for other in candidates(neighbor):
 		var at := neighbor.to_local(other.global_position)
 		if other.target_region != region.region_id and _side_of(theirs_bounds, at, EXIT_SLACK) == -side:
 			others.append(_along(at + offset))
-	for theirs in others:
+			targets.append(other.target_region)
+	var placed := ValleyAtlas.has(region.region_id) and ValleyAtlas.has(neighbor.region_id)
+	for i in others.size():
+		var theirs := others[i]
+		# Both areas off this edge placed in the ValleyAtlas: their maps
+		# meet without overlapping more than a seam's overlap, so the
+		# stretches meet where the further one starts, with the edge open
+		# all the way along (a riverbank between two roads).
+		if placed and ValleyAtlas.has(targets[i]):
+			var at := ValleyAtlas.rect_in(region.region_id, targets[i])
+			if theirs > mine:
+				hi = minf(hi, at.position[axis])
+			continue
 		var middle := (mine + theirs) * 0.5
 		if theirs > mine:
 			hi = minf(hi, middle - SPLIT_GAP)
