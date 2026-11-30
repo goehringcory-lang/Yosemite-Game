@@ -380,6 +380,54 @@
 			"region": "el_portal"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Fletcher Creek",
+			"name": "Fletcher Creek",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Emeric Lake",
+			"name": "Emeric Lake",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Fletcher Creek Slides",
+			"name": "Fletcher Creek Slides",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Lewis Creek Junction",
+			"name": "Lewis Creek Junction",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Babcock Lake",
+			"name": "Babcock Lake",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Fletcher Bench Tarn",
+			"name": "Fletcher Bench Tarn",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/The Dome's Shoulder",
+			"name": "The Dome's Shoulder",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Lewis Creek Meadow",
+			"name": "Lewis Creek Meadow",
+			"region": "fletcher_creek"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "four_mile_trailhead/Four Mile Trailhead",
 			"name": "Four Mile Trailhead",
