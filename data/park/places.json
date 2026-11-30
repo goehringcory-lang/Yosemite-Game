@@ -795,6 +795,12 @@
 		},
 		{
 			"hub": "yosemite_valley",
+			"key": "leidig_meadow/Wahhoga",
+			"name": "Wahhoga",
+			"region": "leidig_meadow"
+		},
+		{
+			"hub": "yosemite_valley",
 			"key": "little_yosemite_valley/Little Yosemite Valley",
 			"name": "Little Yosemite Valley",
 			"region": "little_yosemite_valley"
