@@ -46,6 +46,12 @@ func _ready() -> void:
 	add_child(world)
 	var probe: Node = Probe.new()
 	probe.standalone = false
+	# CI runners are shared and uneven: a frame or two runs long, and the
+	# view catching up after a limit opens moves 5-8 px for a frame (seen
+	# under load: tuolumne_meadows/LyellCanyonTrail, yosemite_village/
+	# NorthsideWest). The jumps these walks guard against were 26-102 px.
+	probe.kick_limit = 8.0
+	probe.step_slack = 4.0
 	add_child(probe)
 	probe.attach(world)
 	for i in 10:
