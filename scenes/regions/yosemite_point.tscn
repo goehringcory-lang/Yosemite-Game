@@ -1234,7 +1234,7 @@ script = ExtResource("4_ky0qt")
 y_sort_enabled = true
 
 [node name="YosemiteCreekTrail" parent="Entities" unique_id=1720558844 instance=ExtResource("49_wwdoor")]
-position = Vector2(1648, 128)
+position = Vector2(1664, 128)
 label = "Yosemite Creek Trail, north up the creek to the Tioga Road"
 target_region = "yosemite_creek"
 target_spawn = "falls_trail"

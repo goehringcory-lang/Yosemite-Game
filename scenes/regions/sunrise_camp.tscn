@@ -1772,7 +1772,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_py8uw")
 
 [node name="SunriseLakesSign" type="StaticBody2D" parent="Entities" unique_id=448585330]
-position = Vector2(176, 1728)
+position = Vector2(184, 1704)
 collision_mask = 0
 script = ExtResource("7_ofa7r")
 title = "Sunrise Lakes Trail"

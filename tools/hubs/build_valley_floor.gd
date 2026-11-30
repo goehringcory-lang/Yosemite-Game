@@ -414,6 +414,10 @@ func _leidig_meadow() -> void:
 	_path([Vector2(7, 15), Vector2(7, 28)], 1, Terrain.TRAIL, 0.5)
 	_mark_open()
 	clear_trees(2, 16, 14, 26)
+	# Wahhoga, just west of Camp 4 between the road and the wall: its
+	# roundhouse, the Wilson Cabin and umachas stand here (story overlay
+	# scenes/story/content/leidig_meadow.tscn), so keep the woods off them.
+	clear_trees(42, 8, 58, 13)
 
 	start_region("LeidigMeadow", "leidig_meadow", "Leidig Meadow", Vector2(-119.6000, 37.7410))
 	paint_ground()
@@ -439,6 +443,7 @@ func _leidig_meadow() -> void:
 	place("Leidig Meadow", 30, 22, 16)
 	place("Three Brothers", 30, 2, 0)
 	place("El Capitan Picnic Area", 7, 20, 5)
+	place("Wahhoga", 49.5, 10.5, 5)
 	region_exit("ToVillage", tile_pos(63.5, 14.5), Vector2(12, 48), "Yosemite Village and Camp 4", "yosemite_village", "west_road")
 	region_exit("ToElCapitan", tile_pos(-0.5, 14.5), Vector2(12, 48), "El Capitan Meadow", "el_capitan_meadow", "east")
 	_finish("leidig_meadow", 2.0)

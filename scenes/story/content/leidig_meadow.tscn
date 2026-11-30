@@ -3,6 +3,41 @@
 [ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_r"]
 [ext_resource type="Resource" path="res://data/characters/visitors/visitor_angler.tres" id="2_r"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="fw_script"]
+[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="wah_info"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/wahhoga_roundhouse.png" id="wah_roundhouse"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/wahhoga_wilson_cabin.png" id="wah_cabin"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/wahhoga_sign.png" id="wah_sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/umacha.png" id="wah_umacha"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/chuckah.png" id="wah_chuckah"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_b.png" id="wah_cedar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="wah_fir"]
+
+[sub_resource type="RectangleShape2D" id="wah_body_0"]
+size = Vector2(44, 8)
+
+[sub_resource type="RectangleShape2D" id="wah_hit_0"]
+size = Vector2(56, 30)
+
+[sub_resource type="RectangleShape2D" id="wah_body_1"]
+size = Vector2(44, 14)
+
+[sub_resource type="RectangleShape2D" id="wah_body_2"]
+size = Vector2(44, 14)
+
+[sub_resource type="RectangleShape2D" id="wah_body_3"]
+size = Vector2(136, 22)
+
+[sub_resource type="RectangleShape2D" id="wah_body_4"]
+size = Vector2(24, 10)
+
+[sub_resource type="RectangleShape2D" id="wah_body_5"]
+size = Vector2(100, 18)
+
+[sub_resource type="RectangleShape2D" id="wah_hit_5"]
+size = Vector2(112, 40)
+
+[sub_resource type="RectangleShape2D" id="wah_trunk"]
+size = Vector2(14, 10)
 
 [node name="LeidigMeadowStory" type="Node2D"]
 
@@ -18,3 +53,123 @@ script = ExtResource("fw_script")
 kind = "hole"
 size = Vector2(300, 124)
 title = "Leidig Hole"
+
+[node name="WahhogaSign" type="StaticBody2D" parent="."]
+position = Vector2(1300, 414)
+collision_mask = 0
+script = ExtResource("wah_info")
+title = "Wahhoga"
+text = "Wahhoga is an ancient village site: people lived here more than 2,500 years ago. In the 1930s the Park Service built a village of cabins here for Native families of the Valley, and in 1969 it evicted them and burned their homes. Today the Southern Sierra Miwuk Nation is leading Wahhoga's return as a cultural center for the seven tribes traditionally associated with Yosemite. Its roundhouse, built of granite blocks and tree trunks by an all-Native crew, held its first ceremony in 2025. This game shows Wahhoga only from the road."
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaSign"]
+texture = ExtResource("wah_sign")
+offset = Vector2(0, -18)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaSign"]
+position = Vector2(0, -4)
+shape = SubResource("wah_body_0")
+
+[node name="Hitbox" type="Area2D" parent="WahhogaSign"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="WahhogaSign/Hitbox"]
+position = Vector2(0, -15)
+shape = SubResource("wah_hit_0")
+
+[node name="WahhogaUmacha0" type="StaticBody2D" parent="."]
+position = Vector2(1404, 394)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaUmacha0"]
+texture = ExtResource("wah_umacha")
+offset = Vector2(0, -40)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaUmacha0"]
+position = Vector2(0, -7)
+shape = SubResource("wah_body_1")
+
+[node name="WahhogaUmacha1" type="StaticBody2D" parent="."]
+position = Vector2(1462, 368)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaUmacha1"]
+texture = ExtResource("wah_umacha")
+offset = Vector2(0, -40)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaUmacha1"]
+position = Vector2(0, -7)
+shape = SubResource("wah_body_2")
+
+[node name="WahhogaRoundhouse" type="StaticBody2D" parent="."]
+position = Vector2(1586, 356)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaRoundhouse"]
+texture = ExtResource("wah_roundhouse")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaRoundhouse"]
+position = Vector2(0, -11)
+shape = SubResource("wah_body_3")
+
+[node name="WahhogaChuckah" type="StaticBody2D" parent="."]
+position = Vector2(1702, 374)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaChuckah"]
+texture = ExtResource("wah_chuckah")
+offset = Vector2(0, -37)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaChuckah"]
+position = Vector2(0, -5)
+shape = SubResource("wah_body_4")
+
+[node name="WilsonCabin" type="StaticBody2D" parent="."]
+position = Vector2(1800, 398)
+collision_mask = 0
+script = ExtResource("wah_info")
+title = "Wilson Cabin"
+text = "Known as the Wilson Cabin, this is one of fifteen cabins the Park Service built for the village, and the only one not burned in 1969. It was moved away and used as an administration building, came back to its old footprint in 2023, and was rehabilitated by the Park Service in 2025 with funds from Yosemite Conservancy donors."
+
+[node name="Sprite" type="Sprite2D" parent="WilsonCabin"]
+texture = ExtResource("wah_cabin")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="WilsonCabin"]
+position = Vector2(0, -9)
+shape = SubResource("wah_body_5")
+
+[node name="Hitbox" type="Area2D" parent="WilsonCabin"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="WilsonCabin/Hitbox"]
+position = Vector2(0, -20)
+shape = SubResource("wah_hit_5")
+
+[node name="WahhogaCedar" type="StaticBody2D" parent="."]
+position = Vector2(1514, 414)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaCedar"]
+texture = ExtResource("wah_cedar")
+offset = Vector2(0, -106)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaCedar"]
+position = Vector2(0, -5)
+shape = SubResource("wah_trunk")
+
+[node name="WahhogaFir" type="StaticBody2D" parent="."]
+position = Vector2(1672, 416)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WahhogaFir"]
+texture = ExtResource("wah_fir")
+offset = Vector2(0, -106)
+
+[node name="Collision" type="CollisionShape2D" parent="WahhogaFir"]
+position = Vector2(0, -5)
+shape = SubResource("wah_trunk")

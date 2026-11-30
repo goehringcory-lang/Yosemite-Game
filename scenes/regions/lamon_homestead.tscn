@@ -430,7 +430,7 @@ position = Vector2(80, 324)
 stop_name = "Lamon Homestead (Curry orchard)"
 
 [node name="GateSign" parent="Entities" unique_id=30927176 instance=ExtResource("8_kbph2")]
-position = Vector2(48, 344)
+position = Vector2(56, 328)
 label = "Curry Village"
 target_region = "curry_village"
 target_spawn = "homestead"

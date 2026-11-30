@@ -1148,7 +1148,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_ggsk1")
 
 [node name="BridalveilCreekSign" type="StaticBody2D" parent="Entities" unique_id=84615582]
-position = Vector2(1328, 736)
+position = Vector2(1320, 728)
 collision_mask = 0
 script = ExtResource("5_ujjyb")
 title = "Bridalveil Creek"
@@ -3080,18 +3080,6 @@ offset = Vector2(0, -94)
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir159" unique_id=770558416]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_n4lvl")
-
-[node name="TreeLodgepoleB160" type="StaticBody2D" parent="Entities" unique_id=828452486]
-position = Vector2(1178.8829, 761.3923)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TreeLodgepoleB160" unique_id=1055192456]
-texture = ExtResource("22_vyal6")
-offset = Vector2(0, -94)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TreeLodgepoleB160" unique_id=1808633906]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_q25lv")
 
 [node name="TreeLodgepoleA161" type="StaticBody2D" parent="Entities" unique_id=1621929399]
 position = Vector2(1498.238, 730.0422)

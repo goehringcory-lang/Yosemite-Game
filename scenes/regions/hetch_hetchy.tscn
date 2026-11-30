@@ -1452,7 +1452,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_iudhs")
 
 [node name="KolanaSign" type="StaticBody2D" parent="Entities" unique_id=1158159581]
-position = Vector2(1936, 1024)
+position = Vector2(1904, 1024)
 collision_mask = 0
 script = ExtResource("9_xx6kw")
 title = "Kolana Overlook"

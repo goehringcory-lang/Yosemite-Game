@@ -5,7 +5,7 @@
 [node name="LittleYosemiteValleyStory" type="Node2D"]
 
 [node name="SunriseTrailUp" parent="." instance=ExtResource("1_door")]
-position = Vector2(1856, 416)
+position = Vector2(1864, 424)
 label = "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
 target_region = "clouds_rest"
 target_spawn = "south"
