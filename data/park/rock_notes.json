@@ -833,6 +833,51 @@
 				1088,
 				2968
 			]
+		},
+		{
+			"id": "rock_mcgee_dome_polish",
+			"region": "mcgee_lake",
+			"kind": "polish",
+			"title": "Polish on McGee's dome",
+			"text": "Patches of the granite by McGee Lake shine like wet glass even when they're dry. That's glacial polish. The ice dragged sand and grit across the rock and buffed it smooth. Weather has been wearing it away since the ice melted, so what's left is only patches. Look close and you can see thin scratches in it, all running the same way the ice moved.",
+			"spot": {
+				"near": "rock",
+				"place": "McGee's Dome"
+			},
+			"pos": [
+				2352,
+				824
+			]
+		},
+		{
+			"id": "rock_tenaya_view_erratic",
+			"region": "mcgee_lake",
+			"kind": "erratic",
+			"title": "A boulder over Tenaya Lake",
+			"text": "A lone boulder sits on the bare knob above Tenaya Lake. Nothing above it could have rolled it here. The ice that filled the basin below once rose over this knob, and when it melted it set the boulder down. Up close, it isn't quite the same rock as the knob under it.",
+			"spot": {
+				"near": "rock",
+				"place": "Over Tenaya Lake"
+			},
+			"pos": [
+				2384,
+				4624
+			]
+		},
+		{
+			"id": "rock_peak_tarns_moraine",
+			"region": "mcgee_lake",
+			"kind": "moraine",
+			"title": "The rubble below the tarns",
+			"text": "The tarns under Tuolumne Peak sit behind a low ridge of jumbled boulders, gravel and sand. That ridge is a moraine. It's the rubble a small glacier pushed and carried down from the peak and dumped at its end. The moraine dams the tarns, so the water pools behind it.",
+			"spot": {
+				"near": "rock",
+				"place": "Tuolumne Peak Tarns"
+			},
+			"pos": [
+				856,
+				3544
+			]
 		}
 	]
 }
