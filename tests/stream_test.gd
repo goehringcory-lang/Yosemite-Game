@@ -86,8 +86,10 @@ func _check_streaming(world: Node) -> void:
 	# sight, laid out around it from the ValleyAtlas).
 	var far: Rect2 = world.region.get_bounds()
 	world.player.global_position = world.region.to_global(Vector2(far.position.x + 300.0, far.get_center().y))
-	for i in 30:
+	for i in 120:
 		await get_tree().process_frame
+		if "yosemite_village" in went:
+			break
 	check("yosemite_village" in went and not stream.is_streamed(world._regions["yosemite_village"]),
 			"walking off, the Village is streamed out (%s)" % [went])
 	# Indoors only the room is laid out.

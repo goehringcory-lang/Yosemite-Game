@@ -1272,6 +1272,18 @@ func _extra_fits(id: String, rect: Rect2) -> bool:
 		return false
 	if seam and not ValleyAtlas.has(seam.neighbor.region_id) and at.intersects(seam.neighbor_bounds().grow(-Seam.OVERLAP)):
 		return false
+	# nor where a seam near the player, to an area not in the atlas, would
+	# lay that area out over it soon: it would only come and go again
+	var here := region.to_local(player.global_position)
+	var bounds := region.get_bounds()
+	for exit: RegionExit in _seam_exits(region):
+		if ValleyAtlas.has(exit.target_region) or not _regions.has(exit.target_region):
+			continue
+		if Seam.edge_gap(bounds, region.to_local(exit.global_position), here) >= SEAM_FAR:
+			continue
+		var other := _seam_for(exit)
+		if other and at.intersects(other.neighbor_bounds().grow(-Seam.OVERLAP)):
+			return false
 	return true
 
 
