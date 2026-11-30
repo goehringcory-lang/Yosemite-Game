@@ -376,6 +376,15 @@ static func crew_of(character_id: String) -> Array:
 	return []
 
 
+## The Merced Lake volleyball court, if [param player] is at it and it's
+## free.
+func _court(player: Node) -> VolleyballCourt:
+	if player == null or not player.is_inside_tree():
+		return null
+	var court := player.get_tree().root.find_child("VolleyballCourt", true, false) as VolleyballCourt
+	return court if court and court.is_inside_tree() and not court.is_busy() else null
+
+
 static func _date_key() -> String:
 	return "%d-%d-%d" % [GameClock.year, GameClock.season, GameClock.day]
 
@@ -411,7 +420,8 @@ func has_camp_talk(character_id: String) -> bool:
 ## What camp crew member [param character_id] has for you today: a box for
 ## Megatron, their festival lines, or (the manager, while it's on) the
 ## festival itself. Returns false if they had nothing.
-func camp_talk(box: DialogueBox, character_id: String) -> bool:
+## [param player] lets the Beach Party's final be played on the court.
+func camp_talk(box: DialogueBox, character_id: String, player: Node = null) -> bool:
 	var crew := crew_of(character_id)
 	if crew.is_empty() or not has_camp_talk(character_id):
 		return false
@@ -421,7 +431,7 @@ func camp_talk(box: DialogueBox, character_id: String) -> bool:
 	var festival := camp_today(camp)
 	var lines: Array[Dictionary] = []
 	if role == "manager":
-		await _host(box, festival, speaker)
+		await _host(box, festival, speaker, player)
 		return true
 	if not festival.is_empty() and festival.get("crew", {}).has(role):
 		var said: Array = festival.crew[role]
@@ -444,7 +454,7 @@ func camp_talk(box: DialogueBox, character_id: String) -> bool:
 
 
 ## The host's part: what they say, what you bring, any choice, the reward.
-func _host(box: DialogueBox, festival: Dictionary, speaker: String) -> void:
+func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node = null) -> void:
 	var lines: Array[Dictionary] = []
 	for text: String in festival.lines:
 		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
@@ -485,6 +495,19 @@ func _host(box: DialogueBox, festival: Dictionary, speaker: String) -> void:
 	elif festival.has("stars"):
 		var pick := await box.choose(festival.stars, ["The North Star", "The Milky Way", "A satellite"], speaker)
 		lines.append({"speaker": speaker, "text": festival.star_lines[maxi(pick, 0)], "mood": "happy"})
+	elif festival.has("serve") and _court(player) != null:
+		# the final on the real court: you and a guest against the crew
+		var court: VolleyballCourt = _court(player)
+		await box.say([{"speaker": speaker, "text": "It's the final! You and a guest against the crew. First to the score takes it. Go get 'em!", "mood": "happy"}])
+		box.visible = false
+		var result := [false]
+		court.game_finished.connect(func(won: bool, _games: int) -> void: result[0] = won, CONNECT_ONE_SHOT)
+		await court.play(player)
+		box.visible = true
+		if result[0]:
+			lines.append({"speaker": "", "text": "The guests win the final! The whole beach cheers, and somebody falls in the lake on purpose."})
+		else:
+			lines.append({"speaker": "", "text": "The crew takes the final, just. Nobody on the sand dove harder than you did."})
 	elif festival.has("serve"):
 		var pick := await box.choose(festival.serve, ["The guests", "The crew"], speaker)
 		if pick == 1:

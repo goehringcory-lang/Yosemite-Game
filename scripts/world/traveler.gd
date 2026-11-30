@@ -279,7 +279,7 @@ func interact(player: Player) -> void:
 	if character and Festivals.has_camp_talk(character.id):
 		player.can_act = false
 		var box := DialogueBox.open(player)
-		await Festivals.camp_talk(box, character.id)
+		await Festivals.camp_talk(box, character.id, player)
 		box.close()
 		player.can_act = true
 	else:
