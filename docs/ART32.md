@@ -71,6 +71,43 @@ lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
 real park". Their colors are ramps of their own, cool in the shadows and
 warm in the light like the rest of the 32px art (`walls32/ramps.py`).
 
+## Trees and plants by life zone (`tools/flora/`)
+
+Every area's trees and understory follow the elevation the species really
+grow at. `data/park/flora_zones.json` holds the feet each species grows
+between (`limits_ft`, `plant_limits_ft`) and, per area, the mix of conifers
+(`pool`), what lines the water (`riparian`) and what stands in talus.
+`tests/flora_zones_test` fails if any tree or planted flower stands outside
+its range.
+
+Two tools apply it. Both read a ground dump and give the same answer every
+run, so they are safe to run again:
+
+    godot --headless --path . res://tools/art32/ground32/dump.tscn -- /tmp/dump
+    python3 tools/flora/retree.py /tmp/dump [area ...] [--report]
+    python3 tools/flora/plant.py /tmp/dump [area ...] [--report]
+
+- `retree.py` recasts the trees already in `scenes/regions/<area>.tscn` by
+  the area's pool. A tree keeps its node, its place and its collision; only
+  its picture changes, so a node called `TreePonderosa3` may now be a red fir
+  (ask the sprite's art, not the name).
+- `plant.py` writes `scenes/regions/dressing/flora/<area>.tscn`, the shrubs,
+  wildflowers and extra trees (aspen groves, streamside cottonwood, juniper on
+  granite) that `Region._add_flora()` adds under the area's entities. Its
+  `RECIPES` say which plants grow on which ground, how near water or shade,
+  and between which feet.
+
+After a region is rebuilt by its builder, or a new one is added: give it an
+elevation in `Climate`, a `pool` in `flora_zones.json`, then run the dump and
+both tools for it. Run `retree.py` on the freshly built scene (streamside
+trees it turned to cottonwood stay cottonwood if the pool changes later).
+
+The tree painters are in `tools/art32/trees32/` (`mountain.py` for the
+red fir, Jeffrey pine, western white pine, Douglas-fir, mountain hemlock,
+Sierra juniper, whitebark, bigleaf maple, black cottonwood and aspen;
+`plants32.py` for 38 shrubs and wildflowers). `plants32.hidden()` lists the
+seasons each flower is out of bloom; `SeasonalDressing.HIDDEN` mirrors it.
+
 ## Known limits
 
 - The climbing screen's painters still work on the 480x270 grid. Their pictures

@@ -1,0 +1,1138 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_azalea_a.png" id="plant_azalea_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_azalea_b.png" id="plant_azalea_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_bracken.png" id="plant_bracken"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_cow_parsnip.png" id="plant_cow_parsnip"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_deerbrush.png" id="plant_deerbrush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_a.png" id="plant_fern_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_b.png" id="plant_fern_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_leopard_lily.png" id="plant_leopard_lily"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_lupine.png" id="plant_lupine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_monkeyflower.png" id="plant_monkeyflower"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_sedge.png" id="plant_sedge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_shooting_star.png" id="plant_shooting_star"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_snow_plant.png" id="plant_snow_plant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_whiteleaf_manzanita.png" id="plant_whiteleaf_manzanita"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_alder_a.png" id="tree_alder_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_cottonwood_a.png" id="tree_cottonwood_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_cottonwood_b.png" id="tree_cottonwood_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_live_oak_b.png" id="tree_live_oak_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_maple_a.png" id="tree_maple_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_maple_b.png" id="tree_maple_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_willow_a.png" id="tree_willow_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_willow_b.png" id="tree_willow_b"]
+
+[sub_resource type="RectangleShape2D" id="trunk"]
+size = Vector2(12, 8)
+
+[node name="Flora" type="Node2D"]
+y_sort_enabled = true
+
+[node name="TreeLiveOakB0" type="StaticBody2D" parent="."]
+position = Vector2(1464, 331)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeLiveOakB0"]
+texture = ExtResource("tree_live_oak_b")
+offset = Vector2(0, -64)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeLiveOakB0"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="TreeMapleA1" type="StaticBody2D" parent="."]
+position = Vector2(622, 343)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeMapleA1"]
+texture = ExtResource("tree_maple_a")
+offset = Vector2(0, -86)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeMapleA1"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantWhiteleafManzanita2" type="Sprite2D" parent="."]
+position = Vector2(670, 355)
+texture = ExtResource("plant_whiteleaf_manzanita")
+offset = Vector2(0, -30)
+flip_h = true
+
+[node name="PlantWhiteleafManzanita3" type="Sprite2D" parent="."]
+position = Vector2(887, 358)
+texture = ExtResource("plant_whiteleaf_manzanita")
+offset = Vector2(0, -30)
+flip_h = true
+
+[node name="TreeMapleB4" type="StaticBody2D" parent="."]
+position = Vector2(1449, 401)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeMapleB4"]
+texture = ExtResource("tree_maple_b")
+offset = Vector2(0, -74)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeMapleB4"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="TreeMapleB5" type="StaticBody2D" parent="."]
+position = Vector2(1722, 406)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeMapleB5"]
+texture = ExtResource("tree_maple_b")
+offset = Vector2(0, -74)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeMapleB5"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantWhiteleafManzanita6" type="Sprite2D" parent="."]
+position = Vector2(1152, 410)
+texture = ExtResource("plant_whiteleaf_manzanita")
+offset = Vector2(0, -30)
+flip_h = true
+
+[node name="PlantLupine7" type="Sprite2D" parent="."]
+position = Vector2(802, 419)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine8" type="Sprite2D" parent="."]
+position = Vector2(1691, 435)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine9" type="Sprite2D" parent="."]
+position = Vector2(808, 436)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine10" type="Sprite2D" parent="."]
+position = Vector2(1659, 446)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine11" type="Sprite2D" parent="."]
+position = Vector2(832, 447)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantBracken12" type="Sprite2D" parent="."]
+position = Vector2(222, 450)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantFernB13" type="Sprite2D" parent="."]
+position = Vector2(1087, 450)
+texture = ExtResource("plant_fern_b")
+offset = Vector2(0, -26)
+flip_h = true
+
+[node name="PlantWhiteleafManzanita14" type="Sprite2D" parent="."]
+position = Vector2(1177, 452)
+texture = ExtResource("plant_whiteleaf_manzanita")
+offset = Vector2(0, -30)
+flip_h = true
+
+[node name="PlantLupine15" type="Sprite2D" parent="."]
+position = Vector2(1691, 457)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantDeerbrush16" type="Sprite2D" parent="."]
+position = Vector2(778, 462)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine17" type="Sprite2D" parent="."]
+position = Vector2(1632, 462)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine18" type="Sprite2D" parent="."]
+position = Vector2(284, 464)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine19" type="Sprite2D" parent="."]
+position = Vector2(855, 464)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantDeerbrush20" type="Sprite2D" parent="."]
+position = Vector2(1201, 469)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine21" type="Sprite2D" parent="."]
+position = Vector2(334, 470)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine22" type="Sprite2D" parent="."]
+position = Vector2(1155, 474)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantFernB23" type="Sprite2D" parent="."]
+position = Vector2(1708, 474)
+texture = ExtResource("plant_fern_b")
+offset = Vector2(0, -26)
+flip_h = true
+
+[node name="PlantBracken24" type="Sprite2D" parent="."]
+position = Vector2(949, 475)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantSnowPlant25" type="Sprite2D" parent="."]
+position = Vector2(1087, 477)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantBracken26" type="Sprite2D" parent="."]
+position = Vector2(586, 478)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantBracken27" type="Sprite2D" parent="."]
+position = Vector2(632, 478)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantDeerbrush28" type="Sprite2D" parent="."]
+position = Vector2(850, 479)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantDeerbrush29" type="Sprite2D" parent="."]
+position = Vector2(216, 481)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantSnowPlant30" type="Sprite2D" parent="."]
+position = Vector2(993, 482)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantFernB31" type="Sprite2D" parent="."]
+position = Vector2(740, 485)
+texture = ExtResource("plant_fern_b")
+offset = Vector2(0, -26)
+
+[node name="PlantFernB32" type="Sprite2D" parent="."]
+position = Vector2(787, 487)
+texture = ExtResource("plant_fern_b")
+offset = Vector2(0, -26)
+flip_h = true
+
+[node name="PlantLupine33" type="Sprite2D" parent="."]
+position = Vector2(1202, 488)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine34" type="Sprite2D" parent="."]
+position = Vector2(1663, 491)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine35" type="Sprite2D" parent="."]
+position = Vector2(320, 492)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantSnowPlant36" type="Sprite2D" parent="."]
+position = Vector2(1113, 493)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSnowPlant37" type="Sprite2D" parent="."]
+position = Vector2(1096, 502)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSnowPlant38" type="Sprite2D" parent="."]
+position = Vector2(991, 503)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSnowPlant39" type="Sprite2D" parent="."]
+position = Vector2(956, 504)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantBracken40" type="Sprite2D" parent="."]
+position = Vector2(692, 509)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine41" type="Sprite2D" parent="."]
+position = Vector2(1246, 510)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantDeerbrush42" type="Sprite2D" parent="."]
+position = Vector2(1075, 511)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine43" type="Sprite2D" parent="."]
+position = Vector2(1204, 515)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine44" type="Sprite2D" parent="."]
+position = Vector2(118, 519)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantDeerbrush45" type="Sprite2D" parent="."]
+position = Vector2(2156, 520)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantDeerbrush46" type="Sprite2D" parent="."]
+position = Vector2(1022, 536)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantDeerbrush47" type="Sprite2D" parent="."]
+position = Vector2(226, 537)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine48" type="Sprite2D" parent="."]
+position = Vector2(1229, 538)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantFernA49" type="Sprite2D" parent="."]
+position = Vector2(1605, 541)
+texture = ExtResource("plant_fern_a")
+offset = Vector2(0, -26)
+
+[node name="PlantFernA50" type="Sprite2D" parent="."]
+position = Vector2(653, 548)
+texture = ExtResource("plant_fern_a")
+offset = Vector2(0, -26)
+flip_h = true
+
+[node name="PlantDeerbrush51" type="Sprite2D" parent="."]
+position = Vector2(1464, 568)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantDeerbrush52" type="Sprite2D" parent="."]
+position = Vector2(2128, 570)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantBracken53" type="Sprite2D" parent="."]
+position = Vector2(728, 577)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantAzaleaB54" type="Sprite2D" parent="."]
+position = Vector2(1399, 578)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+flip_h = true
+
+[node name="PlantFernA55" type="Sprite2D" parent="."]
+position = Vector2(672, 582)
+texture = ExtResource("plant_fern_a")
+offset = Vector2(0, -26)
+flip_h = true
+
+[node name="PlantAzaleaB56" type="Sprite2D" parent="."]
+position = Vector2(1039, 586)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+flip_h = true
+
+[node name="TreeWillowB57" type="StaticBody2D" parent="."]
+position = Vector2(1196, 586)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeWillowB57"]
+texture = ExtResource("tree_willow_b")
+offset = Vector2(0, -56)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeWillowB57"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantAzaleaB58" type="Sprite2D" parent="."]
+position = Vector2(1111, 589)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+flip_h = true
+
+[node name="PlantSedge59" type="Sprite2D" parent="."]
+position = Vector2(1079, 610)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantMonkeyflower60" type="Sprite2D" parent="."]
+position = Vector2(963, 612)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantFernA61" type="Sprite2D" parent="."]
+position = Vector2(608, 617)
+texture = ExtResource("plant_fern_a")
+offset = Vector2(0, -26)
+
+[node name="PlantLupine62" type="Sprite2D" parent="."]
+position = Vector2(282, 618)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantSedge63" type="Sprite2D" parent="."]
+position = Vector2(1059, 619)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantSedge64" type="Sprite2D" parent="."]
+position = Vector2(1093, 621)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantSedge65" type="Sprite2D" parent="."]
+position = Vector2(1041, 623)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantSedge66" type="Sprite2D" parent="."]
+position = Vector2(1024, 626)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantMonkeyflower67" type="Sprite2D" parent="."]
+position = Vector2(998, 628)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="TreeAlderA68" type="StaticBody2D" parent="."]
+position = Vector2(1425, 632)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeAlderA68"]
+texture = ExtResource("tree_alder_a")
+offset = Vector2(0, -80)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeAlderA68"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantMonkeyflower69" type="Sprite2D" parent="."]
+position = Vector2(961, 633)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+
+[node name="PlantSedge70" type="Sprite2D" parent="."]
+position = Vector2(1041, 637)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantSnowPlant71" type="Sprite2D" parent="."]
+position = Vector2(201, 638)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantAzaleaA72" type="Sprite2D" parent="."]
+position = Vector2(1538, 647)
+texture = ExtResource("plant_azalea_a")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantSedge73" type="Sprite2D" parent="."]
+position = Vector2(1508, 656)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantShootingStar74" type="Sprite2D" parent="."]
+position = Vector2(1487, 666)
+texture = ExtResource("plant_shooting_star")
+offset = Vector2(0, -16)
+flip_h = true
+
+[node name="PlantSedge75" type="Sprite2D" parent="."]
+position = Vector2(1524, 667)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="TreeAlderA76" type="StaticBody2D" parent="."]
+position = Vector2(1845, 672)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeAlderA76"]
+texture = ExtResource("tree_alder_a")
+offset = Vector2(0, -80)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeAlderA76"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="TreeWillowA77" type="StaticBody2D" parent="."]
+position = Vector2(915, 681)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeWillowA77"]
+texture = ExtResource("tree_willow_a")
+offset = Vector2(0, -56)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeWillowA77"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantAzaleaA78" type="Sprite2D" parent="."]
+position = Vector2(1916, 688)
+texture = ExtResource("plant_azalea_a")
+offset = Vector2(0, -24)
+
+[node name="PlantSedge79" type="Sprite2D" parent="."]
+position = Vector2(895, 701)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="TreeWillowA80" type="StaticBody2D" parent="."]
+position = Vector2(1681, 708)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeWillowA80"]
+texture = ExtResource("tree_willow_a")
+offset = Vector2(0, -56)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeWillowA80"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantLeopardLily81" type="Sprite2D" parent="."]
+position = Vector2(1722, 711)
+texture = ExtResource("plant_leopard_lily")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantCowParsnip82" type="Sprite2D" parent="."]
+position = Vector2(2175, 713)
+texture = ExtResource("plant_cow_parsnip")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantAzaleaB83" type="Sprite2D" parent="."]
+position = Vector2(2159, 723)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+
+[node name="PlantDeerbrush84" type="Sprite2D" parent="."]
+position = Vector2(360, 743)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantMonkeyflower85" type="Sprite2D" parent="."]
+position = Vector2(2201, 744)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+
+[node name="PlantCowParsnip86" type="Sprite2D" parent="."]
+position = Vector2(2230, 755)
+texture = ExtResource("plant_cow_parsnip")
+offset = Vector2(0, -32)
+
+[node name="PlantMonkeyflower87" type="Sprite2D" parent="."]
+position = Vector2(2201, 767)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSnowPlant88" type="Sprite2D" parent="."]
+position = Vector2(483, 776)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSedge89" type="Sprite2D" parent="."]
+position = Vector2(1839, 776)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantCowParsnip90" type="Sprite2D" parent="."]
+position = Vector2(759, 781)
+texture = ExtResource("plant_cow_parsnip")
+offset = Vector2(0, -32)
+
+[node name="PlantDeerbrush91" type="Sprite2D" parent="."]
+position = Vector2(370, 789)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantSedge92" type="Sprite2D" parent="."]
+position = Vector2(1855, 799)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantSnowPlant93" type="Sprite2D" parent="."]
+position = Vector2(624, 805)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+
+[node name="PlantLupine94" type="Sprite2D" parent="."]
+position = Vector2(675, 812)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantSedge95" type="Sprite2D" parent="."]
+position = Vector2(1776, 812)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantSedge96" type="Sprite2D" parent="."]
+position = Vector2(1657, 817)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantShootingStar97" type="Sprite2D" parent="."]
+position = Vector2(1676, 817)
+texture = ExtResource("plant_shooting_star")
+offset = Vector2(0, -16)
+
+[node name="PlantDeerbrush98" type="Sprite2D" parent="."]
+position = Vector2(305, 819)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="TreeCottonwoodB99" type="StaticBody2D" parent="."]
+position = Vector2(1603, 824)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodB99"]
+texture = ExtResource("tree_cottonwood_b")
+offset = Vector2(0, -106)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodB99"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="TreeCottonwoodB100" type="StaticBody2D" parent="."]
+position = Vector2(1716, 827)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodB100"]
+texture = ExtResource("tree_cottonwood_b")
+offset = Vector2(0, -106)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodB100"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantSedge101" type="Sprite2D" parent="."]
+position = Vector2(1795, 827)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantSedge102" type="Sprite2D" parent="."]
+position = Vector2(1680, 829)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantLupine103" type="Sprite2D" parent="."]
+position = Vector2(701, 831)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine104" type="Sprite2D" parent="."]
+position = Vector2(660, 838)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantShootingStar105" type="Sprite2D" parent="."]
+position = Vector2(1616, 843)
+texture = ExtResource("plant_shooting_star")
+offset = Vector2(0, -16)
+
+[node name="PlantMonkeyflower106" type="Sprite2D" parent="."]
+position = Vector2(1561, 849)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantLupine107" type="Sprite2D" parent="."]
+position = Vector2(587, 854)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantBracken108" type="Sprite2D" parent="."]
+position = Vector2(325, 859)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantDeerbrush109" type="Sprite2D" parent="."]
+position = Vector2(497, 859)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantDeerbrush110" type="Sprite2D" parent="."]
+position = Vector2(373, 861)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantShootingStar111" type="Sprite2D" parent="."]
+position = Vector2(1602, 864)
+texture = ExtResource("plant_shooting_star")
+offset = Vector2(0, -16)
+flip_h = true
+
+[node name="TreeWillowB112" type="StaticBody2D" parent="."]
+position = Vector2(672, 867)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeWillowB112"]
+texture = ExtResource("tree_willow_b")
+offset = Vector2(0, -56)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeWillowB112"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantSedge113" type="Sprite2D" parent="."]
+position = Vector2(1633, 883)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantBracken114" type="Sprite2D" parent="."]
+position = Vector2(306, 890)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+
+[node name="PlantSedge115" type="Sprite2D" parent="."]
+position = Vector2(1652, 891)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="TreeCottonwoodA116" type="StaticBody2D" parent="."]
+position = Vector2(932, 892)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA116"]
+texture = ExtResource("tree_cottonwood_a")
+offset = Vector2(0, -122)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodA116"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantLupine117" type="Sprite2D" parent="."]
+position = Vector2(574, 900)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantMonkeyflower118" type="Sprite2D" parent="."]
+position = Vector2(657, 906)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSedge119" type="Sprite2D" parent="."]
+position = Vector2(1016, 906)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="TreeCottonwoodB120" type="StaticBody2D" parent="."]
+position = Vector2(824, 909)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodB120"]
+texture = ExtResource("tree_cottonwood_b")
+offset = Vector2(0, -106)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodB120"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantMonkeyflower121" type="Sprite2D" parent="."]
+position = Vector2(992, 909)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantMonkeyflower122" type="Sprite2D" parent="."]
+position = Vector2(1354, 910)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantSedge123" type="Sprite2D" parent="."]
+position = Vector2(882, 911)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantSedge124" type="Sprite2D" parent="."]
+position = Vector2(1432, 911)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantDeerbrush125" type="Sprite2D" parent="."]
+position = Vector2(1725, 912)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantMonkeyflower126" type="Sprite2D" parent="."]
+position = Vector2(1313, 914)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+
+[node name="PlantCowParsnip127" type="Sprite2D" parent="."]
+position = Vector2(1141, 916)
+texture = ExtResource("plant_cow_parsnip")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLeopardLily128" type="Sprite2D" parent="."]
+position = Vector2(657, 917)
+texture = ExtResource("plant_leopard_lily")
+offset = Vector2(0, -32)
+
+[node name="PlantSedge129" type="Sprite2D" parent="."]
+position = Vector2(1410, 917)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="PlantSedge130" type="Sprite2D" parent="."]
+position = Vector2(1447, 924)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantSedge131" type="Sprite2D" parent="."]
+position = Vector2(882, 925)
+texture = ExtResource("plant_sedge")
+offset = Vector2(0, -10)
+
+[node name="TreeCottonwoodA132" type="StaticBody2D" parent="."]
+position = Vector2(1098, 926)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA132"]
+texture = ExtResource("tree_cottonwood_a")
+offset = Vector2(0, -122)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodA132"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantAzaleaA133" type="Sprite2D" parent="."]
+position = Vector2(1211, 939)
+texture = ExtResource("plant_azalea_a")
+offset = Vector2(0, -24)
+
+[node name="PlantAzaleaB134" type="Sprite2D" parent="."]
+position = Vector2(1268, 946)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+flip_h = true
+
+[node name="PlantAzaleaB135" type="Sprite2D" parent="."]
+position = Vector2(873, 949)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+
+[node name="PlantDeerbrush136" type="Sprite2D" parent="."]
+position = Vector2(1678, 951)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantAzaleaB137" type="Sprite2D" parent="."]
+position = Vector2(934, 952)
+texture = ExtResource("plant_azalea_b")
+offset = Vector2(0, -18)
+
+[node name="PlantCowParsnip138" type="Sprite2D" parent="."]
+position = Vector2(792, 954)
+texture = ExtResource("plant_cow_parsnip")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantDeerbrush139" type="Sprite2D" parent="."]
+position = Vector2(158, 959)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLeopardLily140" type="Sprite2D" parent="."]
+position = Vector2(582, 974)
+texture = ExtResource("plant_leopard_lily")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine141" type="Sprite2D" parent="."]
+position = Vector2(1854, 1070)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine142" type="Sprite2D" parent="."]
+position = Vector2(2150, 1073)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine143" type="Sprite2D" parent="."]
+position = Vector2(1845, 1088)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine144" type="Sprite2D" parent="."]
+position = Vector2(1890, 1094)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine145" type="Sprite2D" parent="."]
+position = Vector2(1795, 1095)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantDeerbrush146" type="Sprite2D" parent="."]
+position = Vector2(117, 1099)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantLupine147" type="Sprite2D" parent="."]
+position = Vector2(2179, 1108)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantDeerbrush148" type="Sprite2D" parent="."]
+position = Vector2(199, 1109)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantMonkeyflower149" type="Sprite2D" parent="."]
+position = Vector2(384, 1116)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+
+[node name="PlantMonkeyflower150" type="Sprite2D" parent="."]
+position = Vector2(362, 1128)
+texture = ExtResource("plant_monkeyflower")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantDeerbrush151" type="Sprite2D" parent="."]
+position = Vector2(901, 1132)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine152" type="Sprite2D" parent="."]
+position = Vector2(868, 1133)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantDeerbrush153" type="Sprite2D" parent="."]
+position = Vector2(304, 1141)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantDeerbrush154" type="Sprite2D" parent="."]
+position = Vector2(1002, 1143)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine155" type="Sprite2D" parent="."]
+position = Vector2(863, 1153)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine156" type="Sprite2D" parent="."]
+position = Vector2(836, 1156)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantSnowPlant157" type="Sprite2D" parent="."]
+position = Vector2(2043, 1158)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+
+[node name="PlantDeerbrush158" type="Sprite2D" parent="."]
+position = Vector2(2007, 1165)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantDeerbrush159" type="Sprite2D" parent="."]
+position = Vector2(1223, 1175)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantDeerbrush160" type="Sprite2D" parent="."]
+position = Vector2(1009, 1195)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantSnowPlant161" type="Sprite2D" parent="."]
+position = Vector2(1960, 1220)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantLupine162" type="Sprite2D" parent="."]
+position = Vector2(489, 1224)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantDeerbrush163" type="Sprite2D" parent="."]
+position = Vector2(1253, 1236)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantLupine164" type="Sprite2D" parent="."]
+position = Vector2(458, 1237)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+
+[node name="PlantLupine165" type="Sprite2D" parent="."]
+position = Vector2(481, 1246)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine166" type="Sprite2D" parent="."]
+position = Vector2(487, 1269)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantLupine167" type="Sprite2D" parent="."]
+position = Vector2(1569, 1275)
+texture = ExtResource("plant_lupine")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantDeerbrush168" type="Sprite2D" parent="."]
+position = Vector2(435, 1294)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="PlantSnowPlant169" type="Sprite2D" parent="."]
+position = Vector2(766, 1304)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantFernB170" type="Sprite2D" parent="."]
+position = Vector2(1952, 1304)
+texture = ExtResource("plant_fern_b")
+offset = Vector2(0, -26)
+
+[node name="PlantSnowPlant171" type="Sprite2D" parent="."]
+position = Vector2(753, 1318)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+flip_h = true
+
+[node name="PlantDeerbrush172" type="Sprite2D" parent="."]
+position = Vector2(1392, 1321)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+
+[node name="TreeAlderA173" type="StaticBody2D" parent="."]
+position = Vector2(53, 1329)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeAlderA173"]
+texture = ExtResource("tree_alder_a")
+offset = Vector2(0, -80)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeAlderA173"]
+position = Vector2(0, -4)
+shape = SubResource("trunk")
+
+[node name="PlantFernB174" type="Sprite2D" parent="."]
+position = Vector2(636, 1332)
+texture = ExtResource("plant_fern_b")
+offset = Vector2(0, -26)
+
+[node name="PlantSnowPlant175" type="Sprite2D" parent="."]
+position = Vector2(759, 1335)
+texture = ExtResource("plant_snow_plant")
+offset = Vector2(0, -12)
+
+[node name="PlantDeerbrush176" type="Sprite2D" parent="."]
+position = Vector2(1498, 1336)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantFernA177" type="Sprite2D" parent="."]
+position = Vector2(419, 1346)
+texture = ExtResource("plant_fern_a")
+offset = Vector2(0, -26)
+
+[node name="PlantBracken178" type="Sprite2D" parent="."]
+position = Vector2(1713, 1351)
+texture = ExtResource("plant_bracken")
+offset = Vector2(0, -24)
+flip_h = true
+
+[node name="PlantDeerbrush179" type="Sprite2D" parent="."]
+position = Vector2(643, 1358)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="PlantDeerbrush180" type="Sprite2D" parent="."]
+position = Vector2(1320, 1365)
+texture = ExtResource("plant_deerbrush")
+offset = Vector2(0, -32)
+flip_h = true

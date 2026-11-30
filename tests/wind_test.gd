@@ -87,9 +87,11 @@ func test_region() -> void:
 	check(ground.material is ShaderMaterial and (ground.material as ShaderMaterial).get_shader_parameter("gust_grass") != 0.0, "gusts cross the painted grass")
 	# the seasons swap the art; the new picture still sways
 	var oak: Sprite2D = null
-	for node in world.region.find_children("TreeBlackOak*", "", true, false):
-		oak = node.get_node("Sprite")
-		break
+	for node in world.region.find_children("Sprite", "Sprite2D", true, false):
+		var s := node as Sprite2D
+		if s.texture and s.texture.resource_path.get_file().begins_with("tree_black_oak"):
+			oak = s
+			break
 	check(oak != null, "there is a black oak")
 	if oak:
 		var summer := oak.texture

@@ -36,6 +36,34 @@ const HIDDEN_IN_WINTER := [
 	"plant_wildflowers_c", "plant_cornlily",
 ]
 
+## The wildflowers and shrubs that are only there to be seen part of the
+## year (tools/art32/trees32/plants32.py; its hidden() prints this): sprite
+## name -> the seasons (0 spring .. 3 winter) it is hidden in. Snow plants
+## come up as the snow goes and are gone by fall; goldenrod and asters wait
+## for late summer; the poppies and camas are spring's alone.
+const HIDDEN := {
+	"plant_bilberry": [3],
+	"plant_cushion_a": [3],
+	"plant_cushion_b": [3],
+	"plant_mountain_pride": [3],
+	"plant_lupine_high": [3],
+	"plant_snow_plant": [2, 3],
+	"plant_shooting_star": [2, 3],
+	"plant_milkweed": [0, 3],
+	"plant_cow_parsnip": [3],
+	"plant_goldenrod": [0, 3],
+	"plant_mules_ears": [3],
+	"plant_monkeyflower": [2, 3],
+	"plant_leopard_lily": [0, 2, 3],
+	"plant_fireweed": [0, 3],
+	"plant_elephant_heads": [0, 2, 3],
+	"plant_aster": [0, 3],
+	"plant_columbine": [2, 3],
+	"plant_camas": [1, 2, 3],
+	"plant_poppy": [1, 2, 3],
+	"plant_alpine_gold": [0, 2, 3],
+}
+
 ## Ground grade per season: tint, tint strength, desaturation, frost, and the
 ## colour that covers the painted wildflower dots (transparent keeps them).
 ## Spring is the fresh green of the snowmelt; by midsummer the Valley's
@@ -217,7 +245,7 @@ static func _look_for(tex_name: String) -> Array:
 		if ResourceLoader.exists(path):
 			look.append(load(path))
 			any = true
-		elif s == 3 and tex_name in HIDDEN_IN_WINTER:
+		elif (s == 3 and tex_name in HIDDEN_IN_WINTER) or (HIDDEN.has(tex_name) and s in HIDDEN[tex_name]):
 			look.append(null)
 			any = true
 		else:
