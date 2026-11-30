@@ -8,6 +8,7 @@ extends Node
 ## Exit code is the number of failed checks.
 
 var failures := 0
+var _world: Node
 
 
 func check(cond: bool, what: String) -> void:
@@ -27,6 +28,14 @@ func _signs(world: Node) -> Wayfinding:
 func _settle() -> void:
 	for i in 400:
 		await get_tree().process_frame
+	# A bird spotted or a place found puts words on the HUD, and the signs
+	# step back for it: wait for it to fade, as a player would.
+	for i in 1200:
+		if _world == null or not Wayfinding._hud_talking(_world.hud):
+			break
+		await get_tree().process_frame
+	for i in 60:
+		await get_tree().process_frame
 
 
 func _ready() -> void:
@@ -37,6 +46,7 @@ func _ready() -> void:
 	Engine.time_scale = 4.0
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
+	_world = world
 	await get_tree().process_frame
 	await get_tree().process_frame
 	# No listening for the field log: standing still to read the signs would
