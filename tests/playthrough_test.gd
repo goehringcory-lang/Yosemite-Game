@@ -39,6 +39,7 @@ const WORLD_ABILITIES := {
 	"hsc_prom_danced": "wearing the gown to Sunrise Prom (Festivals)",
 	"hsc_scope_delivered": "the spotting scope handed to Vogelsang's manager (Festivals)",
 	"hsc_ball_delivered": "the volleyball handed to Merced Lake's manager (Festivals)",
+	"jmt_through_hike": "walking the John Muir Trail from Happy Isles to Donohue Pass (ThroughHike)",
 }
 
 var failures := 0
@@ -284,11 +285,14 @@ func _do_step(quest: QuestData, step: Dictionary) -> bool:
 			for id: String in shots:
 				check(not Photos.get_entry(id).is_empty(), "%s asks for a picture on the list: %s" % [quest.id, id])
 				Photos.listed[id] = {"day": Friendship.today(), "title": "playthrough"}
+			var group: String = step.get("group", "")
+			var have := func() -> int: return Photos.listed_in(group) if group != "" else Photos.listed_count()
 			for entry: Dictionary in Photos.SHOT_LIST:
-				if Photos.listed_count() >= int(step.get("count", 0)):
+				if have.call() >= int(step.get("count", 0)):
 					break
-				Photos.listed[entry.id] = {"day": Friendship.today(), "title": "playthrough"}
-			check(Photos.listed_count() >= int(step.get("count", 0)), "%s asks for no more pictures than the list holds" % quest.id)
+				if group == "" or entry.group == group:
+					Photos.listed[entry.id] = {"day": Friendship.today(), "title": "playthrough"}
+			check(have.call() >= int(step.get("count", 0)), "%s asks for no more pictures than the list holds" % quest.id)
 		"work":
 			var work := Stewardship.next_work_step(quest)
 			var task: String = work.get("task", step.task)

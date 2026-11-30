@@ -211,6 +211,9 @@ func test_answers() -> void:
 		"firefall": _view([["event", "firefall"]]), "blossom": _view([["plant", "snow_plant"]]),
 		"portrait": _view([["person", "wren_alvarez"]]),
 	}
+	# the Wilderness riddles: their place, in their area
+	for entry: Dictionary in Photos.in_group(Photos.WILDERNESS):
+		samples[entry.id] = _view([["place", str(entry.any[0]).trim_prefix("place:")]], {"region": entry.regions[0]})
 	for entry: Dictionary in Photos.SHOT_LIST:
 		check(samples.has(entry.id) and Photos.answers(entry, samples[entry.id]), "something answers %s" % entry.id)
 

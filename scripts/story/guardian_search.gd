@@ -16,7 +16,7 @@ extends RefCounted
 ## Register, in the order of the years they had a hand in making the park
 ## (CharacterData.legacy and legacy_year).
 
-## Main-line (or press-book) quest -> what people said about the Guardian
+## Main-line (or press-book, or a branch's last) quest -> what people said about the Guardian
 ## once it was done, in story order. "who" is a character id; the same words are their story
 ## beat, so the Journal remembers sightings the player walked past.
 const SIGHTINGS: Array[Dictionary] = [
@@ -48,6 +48,12 @@ const SIGHTINGS: Array[Dictionary] = [
 	# The Guardian's rounds of the High Sierra Camps (GuardianRounds).
 	{"quest": "clark_guardian_rounds", "who": "jennie_curry",
 		"text": "Mary wrote from the camps that someone walked all five this summer and left a line at the foot of every crew's page. The packers say the Guardian has been doing the rounds again."},
+	# The branches past the trailheads (StoryTree's camera and backcountry): Ansel's camera and the
+	# backcountry turn up a sighting each, at the end of their own stories.
+	{"quest": "ansel_muir_trail", "who": "clare_hodges",
+		"text": "Someone at Tuolumne mailed a parcel of photographs to the Secretary of the Interior: a stretch of the John Muir Trail in every print, and not one of them signed. The rangers told Clare Hodges it must be the Guardian, asking Washington to look after what nobody could carry down."},
+	{"quest": "hodges_through_hike", "who": "jennie_curry",
+		"text": "A packer told Jennie Curry about a walker on Donohue Pass at sunrise who'd come all the way up from Happy Isles, slept out on the way, and left every camp as they found it. The old packers say the Guardian walks the whole trail once, and nobody ever sees them start."},
 ]
 
 ## The line under the sightings once the cave is found.

@@ -191,7 +191,7 @@ func test_case_board() -> void:
 	check(blanks.all(func(e: Dictionary) -> bool: return str(e.get("hint", "")) != ""), "every blank says who might turn something up")
 	for sighting: Dictionary in GuardianSearch.SIGHTINGS:
 		var quest := QuestLog.get_quest(sighting.quest)
-		check(quest != null and (quest.main_line or quest.press_line), "the sighting after %s is on the main line or the press book's" % sighting.quest)
+		check(quest != null and (quest.main_line or quest.press_line or StoryTree.branch_of(quest.id) != ""), "the sighting after %s is on the main line or the press book's" % sighting.quest)
 	finish(["enid_press", "hodges_herbarium", "hodges_canyon", "enid_rim"])
 	check(GuardianSearch.sightings().any(func(s: Dictionary) -> bool: return s.text.contains("snow plant")), "the press book's walk turns up a sighting of its own")
 

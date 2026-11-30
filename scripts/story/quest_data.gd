@@ -34,7 +34,8 @@ extends Resource
 ##                on the Mist Trail
 ##   "photographed" count, shots (ids from Photos.SHOT_LIST): have these
 ##                pictures on Ansel's shot list, and at least this many of
-##                the list in all (see Photos)
+##                the list in all (see Photos), or of one group of the
+##                list if it names a group ("group": "Wilderness")
 ##   "logged"     animals (FieldLog ids), count, zone, zones: have these
 ##                animals in the field log, and at least this many in all (of
 ##                those that live in that life zone, if one is named; see
