@@ -1565,7 +1565,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD42" unique_id=845481650]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD42" unique_id=1820609019]
 position = Vector2(0, -8)
@@ -1577,7 +1577,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD43" unique_id=1367369334]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD43" unique_id=1831632408]
 position = Vector2(0, -8)
@@ -1589,7 +1589,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteA44" unique_id=525003174]
 texture = ExtResource("19_4l3xc")
-offset = Vector2(0, -17)
+offset = Vector2(0, -34)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteA44" unique_id=1245314263]
 position = Vector2(0, -12)
@@ -1601,7 +1601,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC45" unique_id=279622932]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC45" unique_id=980691154]
 position = Vector2(0, -9)
@@ -1613,7 +1613,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD46" unique_id=1112084607]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD46" unique_id=19655923]
 position = Vector2(0, -8)
@@ -1625,7 +1625,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteA47" unique_id=1601323206]
 texture = ExtResource("19_4l3xc")
-offset = Vector2(0, -17)
+offset = Vector2(0, -34)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteA47" unique_id=1887740888]
 position = Vector2(0, -12)
@@ -1637,7 +1637,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC48" unique_id=234620311]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC48" unique_id=931195492]
 position = Vector2(0, -9)
@@ -1649,7 +1649,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD49" unique_id=1459618618]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD49" unique_id=1438511760]
 position = Vector2(0, -8)
@@ -1661,7 +1661,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC50" unique_id=518456744]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC50" unique_id=518941433]
 position = Vector2(0, -9)
@@ -1690,7 +1690,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud54" unique_id=429785342]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud54" unique_id=1397583752]
 position = Vector2(0, -4)
@@ -1702,7 +1702,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA55" unique_id=1079173595]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA55" unique_id=867512087]
 position = Vector2(0, -5)
@@ -1714,7 +1714,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud56" unique_id=1760784747]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud56" unique_id=648998958]
 position = Vector2(0, -4)
@@ -1726,7 +1726,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA57" unique_id=560484580]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA57" unique_id=285411115]
 position = Vector2(0, -5)
@@ -1738,7 +1738,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB58" unique_id=1213331832]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB58" unique_id=1331770405]
 position = Vector2(0, -5)
@@ -1750,7 +1750,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA59" unique_id=377611051]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA59" unique_id=550677236]
 position = Vector2(0, -5)
@@ -1762,7 +1762,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud60" unique_id=1023547185]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud60" unique_id=627936075]
 position = Vector2(0, -4)
@@ -1774,7 +1774,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB61" unique_id=910354025]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB61" unique_id=1578876927]
 position = Vector2(0, -5)
@@ -1786,7 +1786,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB62" unique_id=801761363]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB62" unique_id=619429004]
 position = Vector2(0, -5)
@@ -1798,7 +1798,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA63" unique_id=533943487]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA63" unique_id=1203280577]
 position = Vector2(0, -5)
@@ -1810,7 +1810,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA64" unique_id=1240131406]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA64" unique_id=220988154]
 position = Vector2(0, -5)
@@ -1822,7 +1822,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud65" unique_id=282121995]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud65" unique_id=2003211867]
 position = Vector2(0, -4)
@@ -1834,7 +1834,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA66" unique_id=1613130812]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA66" unique_id=493012104]
 position = Vector2(0, -5)
@@ -1846,7 +1846,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB67" unique_id=860376091]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB67" unique_id=77287153]
 position = Vector2(0, -5)
@@ -1858,7 +1858,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC68" unique_id=1787539254]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC68" unique_id=705087881]
 position = Vector2(0, -5)
@@ -1870,7 +1870,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud69" unique_id=1750039408]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud69" unique_id=756159001]
 position = Vector2(0, -4)
@@ -1882,7 +1882,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud70" unique_id=1037355832]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud70" unique_id=1805620457]
 position = Vector2(0, -4)
@@ -1894,7 +1894,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB71" unique_id=1952644092]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB71" unique_id=2115132747]
 position = Vector2(0, -5)
@@ -1906,7 +1906,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB72" unique_id=1269499814]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB72" unique_id=742005394]
 position = Vector2(0, -5)
@@ -1918,7 +1918,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB73" unique_id=2066682763]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB73" unique_id=1930594049]
 position = Vector2(0, -5)
@@ -1930,7 +1930,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB74" unique_id=500231851]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB74" unique_id=250242797]
 position = Vector2(0, -5)
@@ -1942,7 +1942,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA75" unique_id=299117972]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA75" unique_id=86989426]
 position = Vector2(0, -5)
@@ -1954,7 +1954,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA76" unique_id=1723287297]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA76" unique_id=161409256]
 position = Vector2(0, -5)
@@ -1966,7 +1966,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud77" unique_id=818145561]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud77" unique_id=2075494410]
 position = Vector2(0, -4)
@@ -1978,7 +1978,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA78" unique_id=1741016131]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA78" unique_id=2004122532]
 position = Vector2(0, -5)
@@ -1990,7 +1990,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB79" unique_id=1612456658]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB79" unique_id=192379247]
 position = Vector2(0, -5)
@@ -2002,7 +2002,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA80" unique_id=592185024]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA80" unique_id=1609515231]
 position = Vector2(0, -5)
@@ -2014,7 +2014,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud81" unique_id=1784214554]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud81" unique_id=1549413662]
 position = Vector2(0, -4)
@@ -2026,7 +2026,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye82" unique_id=666062437]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye82" unique_id=191603130]
 position = Vector2(0, -5)
@@ -2038,7 +2038,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA83" unique_id=1383996508]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA83" unique_id=780130029]
 position = Vector2(0, -5)
@@ -2050,7 +2050,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye84" unique_id=505599356]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye84" unique_id=2104200736]
 position = Vector2(0, -5)
@@ -2062,7 +2062,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA85" unique_id=1790879196]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA85" unique_id=41032936]
 position = Vector2(0, -5)
@@ -2074,7 +2074,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA86" unique_id=267004923]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA86" unique_id=795683503]
 position = Vector2(0, -5)
@@ -2086,7 +2086,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC87" unique_id=693314883]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC87" unique_id=393552213]
 position = Vector2(0, -5)
@@ -2098,7 +2098,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud88" unique_id=1036741054]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud88" unique_id=1663674544]
 position = Vector2(0, -4)
@@ -2110,7 +2110,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB89" unique_id=459684260]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB89" unique_id=2064873078]
 position = Vector2(0, -5)
@@ -2122,7 +2122,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye90" unique_id=2090658707]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye90" unique_id=681559239]
 position = Vector2(0, -5)
@@ -2134,7 +2134,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB91" unique_id=1513198632]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB91" unique_id=660585375]
 position = Vector2(0, -5)
@@ -2146,7 +2146,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye92" unique_id=1721368054]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye92" unique_id=957305296]
 position = Vector2(0, -5)
@@ -2158,7 +2158,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA93" unique_id=345504786]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA93" unique_id=1173313197]
 position = Vector2(0, -5)
@@ -2170,7 +2170,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud94" unique_id=27264352]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud94" unique_id=1883274859]
 position = Vector2(0, -4)
@@ -2182,7 +2182,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB95" unique_id=631731339]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB95" unique_id=343744038]
 position = Vector2(0, -5)
@@ -2194,7 +2194,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB96" unique_id=1793416486]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB96" unique_id=1574617829]
 position = Vector2(0, -5)
@@ -2206,7 +2206,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC97" unique_id=604891505]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC97" unique_id=936259689]
 position = Vector2(0, -5)
@@ -2218,7 +2218,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud98" unique_id=441075297]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud98" unique_id=1341586888]
 position = Vector2(0, -4)
@@ -2230,7 +2230,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye99" unique_id=129948160]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye99" unique_id=1232716613]
 position = Vector2(0, -5)
@@ -2242,7 +2242,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA100" unique_id=481234830]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA100" unique_id=28132618]
 position = Vector2(0, -5)
@@ -2254,7 +2254,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud101" unique_id=1685345960]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud101" unique_id=167559129]
 position = Vector2(0, -4)
@@ -2266,7 +2266,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB102" unique_id=1998236347]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB102" unique_id=993664773]
 position = Vector2(0, -5)
@@ -2278,7 +2278,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB103" unique_id=1250496049]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB103" unique_id=1062981807]
 position = Vector2(0, -5)
@@ -2290,7 +2290,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeSnag104" unique_id=195488834]
 texture = ExtResource("32_5ayv1")
-offset = Vector2(0, -37)
+offset = Vector2(0, -74)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeSnag104" unique_id=1387237436]
 position = Vector2(0, -4)
@@ -2302,7 +2302,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB105" unique_id=903423076]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB105" unique_id=2074518838]
 position = Vector2(0, -5)
@@ -2314,7 +2314,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineB106" unique_id=1529866146]
 texture = ExtResource("25_tshgd")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineB106" unique_id=2014644833]
 position = Vector2(0, -5)
@@ -2326,7 +2326,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB107" unique_id=2062312538]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB107" unique_id=1896568344]
 position = Vector2(0, -5)
@@ -2338,7 +2338,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA108" unique_id=956815500]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA108" unique_id=1897163438]
 position = Vector2(0, -5)
@@ -2350,7 +2350,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye109" unique_id=196716732]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye109" unique_id=1732995591]
 position = Vector2(0, -5)
@@ -2362,7 +2362,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeSnag110" unique_id=462210211]
 texture = ExtResource("32_5ayv1")
-offset = Vector2(0, -37)
+offset = Vector2(0, -74)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeSnag110" unique_id=2004364808]
 position = Vector2(0, -4)
@@ -2374,7 +2374,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC111" unique_id=1738757256]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC111" unique_id=708733411]
 position = Vector2(0, -5)
@@ -2386,7 +2386,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA112" unique_id=1204072175]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA112" unique_id=574882586]
 position = Vector2(0, -5)
@@ -2398,7 +2398,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB113" unique_id=1468346347]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB113" unique_id=1376809220]
 position = Vector2(0, -5)
@@ -2410,7 +2410,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA114" unique_id=1662648307]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA114" unique_id=400055471]
 position = Vector2(0, -5)
@@ -2422,7 +2422,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakB115" unique_id=1638791146]
 texture = ExtResource("30_x1ld7")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakB115" unique_id=261679553]
 position = Vector2(0, -5)
@@ -2434,7 +2434,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBuckeye116" unique_id=1533203456]
 texture = ExtResource("31_rev71")
-offset = Vector2(0, -22)
+offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBuckeye116" unique_id=2039619611]
 position = Vector2(0, -5)
@@ -2446,7 +2446,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA117" unique_id=1207971995]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA117" unique_id=95688173]
 position = Vector2(0, -5)
@@ -2458,7 +2458,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA118" unique_id=875777035]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA118" unique_id=1072477291]
 position = Vector2(0, -5)
@@ -2470,7 +2470,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB119" unique_id=202413079]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB119" unique_id=1751917776]
 position = Vector2(0, -5)
@@ -2482,7 +2482,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeRedbud120" unique_id=424381215]
 texture = ExtResource("23_ohvy0")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeRedbud120" unique_id=740911769]
 position = Vector2(0, -4)
@@ -2494,7 +2494,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA121" unique_id=2139674990]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA121" unique_id=364985788]
 position = Vector2(0, -5)
@@ -2506,7 +2506,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB122" unique_id=1800743530]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB122" unique_id=1179997915]
 position = Vector2(0, -5)
@@ -2518,7 +2518,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA123" unique_id=1816215936]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA123" unique_id=494131801]
 position = Vector2(0, -5)
@@ -2530,7 +2530,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeSnag124" unique_id=747479212]
 texture = ExtResource("32_5ayv1")
-offset = Vector2(0, -37)
+offset = Vector2(0, -74)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeSnag124" unique_id=1555915743]
 position = Vector2(0, -4)
@@ -2542,7 +2542,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC125" unique_id=1997974678]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC125" unique_id=1366989600]
 position = Vector2(0, -5)
@@ -2554,7 +2554,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaA126" unique_id=1505867200]
 texture = ExtResource("33_u78p6")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA126" unique_id=271914053]
 position = Vector2(0, -5)
@@ -2566,7 +2566,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA127" unique_id=1851600710]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA127" unique_id=317432579]
 position = Vector2(0, -5)
@@ -2578,7 +2578,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB128" unique_id=980438444]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB128" unique_id=1061463776]
 position = Vector2(0, -5)
@@ -2590,7 +2590,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB129" unique_id=1729347903]
 texture = ExtResource("34_infvb")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB129" unique_id=1903068806]
 position = Vector2(0, -5)
@@ -2602,7 +2602,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaA130" unique_id=693337580]
 texture = ExtResource("flora_tree_douglas_fir_a")
-offset = Vector2(0, -65)
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA130" unique_id=784274369]
 position = Vector2(0, -5)
@@ -2614,7 +2614,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB131" unique_id=181098442]
 texture = ExtResource("flora_tree_douglas_fir_b")
-offset = Vector2(0, -53)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB131" unique_id=1738474033]
 position = Vector2(0, -5)
@@ -2626,7 +2626,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC132" unique_id=1954734021]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC132" unique_id=48931759]
 position = Vector2(0, -5)
@@ -2638,7 +2638,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB133" unique_id=965217454]
 texture = ExtResource("34_infvb")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB133" unique_id=294892444]
 position = Vector2(0, -5)
@@ -2650,7 +2650,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC134" unique_id=745822002]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC134" unique_id=168348748]
 position = Vector2(0, -5)
@@ -2662,7 +2662,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC135" unique_id=1321833345]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC135" unique_id=1894411683]
 position = Vector2(0, -5)
@@ -2674,7 +2674,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC136" unique_id=1176982590]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC136" unique_id=1784285485]
 position = Vector2(0, -5)
@@ -2686,7 +2686,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB137" unique_id=1529515144]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB137" unique_id=1544899536]
 position = Vector2(0, -5)
@@ -2698,7 +2698,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB138" unique_id=803986023]
 texture = ExtResource("34_infvb")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB138" unique_id=738513763]
 position = Vector2(0, -5)
@@ -2710,7 +2710,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC139" unique_id=500799926]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC139" unique_id=1033540452]
 position = Vector2(0, -5)
@@ -2722,7 +2722,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeSnag140" unique_id=1701716880]
 texture = ExtResource("32_5ayv1")
-offset = Vector2(0, -37)
+offset = Vector2(0, -74)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeSnag140" unique_id=1516942]
 position = Vector2(0, -4)
@@ -2734,7 +2734,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB141" unique_id=1672523834]
 texture = ExtResource("33_u78p6")
-offset = Vector2(0, -69)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB141" unique_id=2131692874]
 position = Vector2(0, -5)
@@ -2746,7 +2746,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB142" unique_id=1018360090]
 texture = ExtResource("34_infvb")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB142" unique_id=1232177461]
 position = Vector2(0, -5)
@@ -2758,7 +2758,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA143" unique_id=1269549518]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA143" unique_id=2104225459]
 position = Vector2(0, -5)
@@ -2770,7 +2770,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB144" unique_id=1489415219]
 texture = ExtResource("flora_tree_douglas_fir_b")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB144" unique_id=918002483]
 position = Vector2(0, -5)
@@ -2782,7 +2782,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC145" unique_id=3932761]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC145" unique_id=1363756790]
 position = Vector2(0, -5)
@@ -2794,7 +2794,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA146" unique_id=2112758191]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA146" unique_id=424776566]
 position = Vector2(0, -5)
@@ -2806,7 +2806,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB147" unique_id=1275981404]
 texture = ExtResource("33_u78p6")
-offset = Vector2(0, -69)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB147" unique_id=2031777879]
 position = Vector2(0, -5)
@@ -2818,7 +2818,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaA148" unique_id=1131484963]
 texture = ExtResource("flora_tree_douglas_fir_a")
-offset = Vector2(0, -65)
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA148" unique_id=1144090866]
 position = Vector2(0, -5)
@@ -2830,7 +2830,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC149" unique_id=1349590178]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC149" unique_id=1361115342]
 position = Vector2(0, -5)
@@ -2842,7 +2842,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarA150" unique_id=487734078]
 texture = ExtResource("flora_tree_douglas_fir_a")
-offset = Vector2(0, -73)
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarA150" unique_id=1413345169]
 position = Vector2(0, -5)
@@ -2854,7 +2854,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC151" unique_id=1227606949]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC151" unique_id=340381089]
 position = Vector2(0, -5)
@@ -2866,7 +2866,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB152" unique_id=1650370598]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB152" unique_id=76387032]
 position = Vector2(0, -5)
@@ -2878,7 +2878,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB153" unique_id=1123396639]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -53)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB153" unique_id=1257158439]
 position = Vector2(0, -5)
@@ -2890,7 +2890,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB154" unique_id=314713570]
 texture = ExtResource("flora_tree_douglas_fir_b")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB154" unique_id=1345814189]
 position = Vector2(0, -5)
@@ -2902,7 +2902,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarA155" unique_id=233922822]
 texture = ExtResource("37_kbu6q")
-offset = Vector2(0, -53)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarA155" unique_id=30361646]
 position = Vector2(0, -5)
@@ -2914,7 +2914,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA156" unique_id=1277326114]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA156" unique_id=1494847125]
 position = Vector2(0, -5)
@@ -2926,7 +2926,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB157" unique_id=1027319272]
 texture = ExtResource("34_infvb")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB157" unique_id=568580597]
 position = Vector2(0, -5)
@@ -2938,7 +2938,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaA158" unique_id=1916442761]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA158" unique_id=912937392]
 position = Vector2(0, -5)
@@ -2950,7 +2950,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarA159" unique_id=47451802]
 texture = ExtResource("33_u78p6")
-offset = Vector2(0, -69)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarA159" unique_id=195641802]
 position = Vector2(0, -5)
@@ -2962,7 +2962,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaA160" unique_id=1718876994]
 texture = ExtResource("33_u78p6")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA160" unique_id=2045359214]
 position = Vector2(0, -5)
@@ -2974,7 +2974,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarA161" unique_id=748344604]
 texture = ExtResource("33_u78p6")
-offset = Vector2(0, -69)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarA161" unique_id=1479178829]
 position = Vector2(0, -5)
@@ -2986,7 +2986,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA162" unique_id=1458368435]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA162" unique_id=1633890171]
 position = Vector2(0, -5)
@@ -2998,7 +2998,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB163" unique_id=325400860]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB163" unique_id=1351454828]
 position = Vector2(0, -5)
@@ -3010,7 +3010,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC164" unique_id=1712152421]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC164" unique_id=1258797487]
 position = Vector2(0, -5)
@@ -3022,7 +3022,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC165" unique_id=1189982907]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC165" unique_id=838354708]
 position = Vector2(0, -5)
@@ -3034,7 +3034,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB166" unique_id=1541768890]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB166" unique_id=1719951935]
 position = Vector2(0, -5)
@@ -3046,7 +3046,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB167" unique_id=616739711]
 texture = ExtResource("34_infvb")
-offset = Vector2(0, -69)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB167" unique_id=832374043]
 position = Vector2(0, -5)
@@ -3058,7 +3058,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC168" unique_id=667370819]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC168" unique_id=1016340676]
 position = Vector2(0, -5)
@@ -3070,7 +3070,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA169" unique_id=1397319678]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA169" unique_id=928229131]
 position = Vector2(0, -5)
@@ -3082,7 +3082,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA170" unique_id=325759103]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA170" unique_id=2065975130]
 position = Vector2(0, -5)
@@ -3094,7 +3094,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakA171" unique_id=1001185110]
 texture = ExtResource("27_3xojt")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakA171" unique_id=1885651551]
 position = Vector2(0, -5)
@@ -3106,7 +3106,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC172" unique_id=914308011]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC172" unique_id=754320339]
 position = Vector2(0, -5)
@@ -3118,7 +3118,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB173" unique_id=1573121040]
 texture = ExtResource("37_kbu6q")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaB173" unique_id=1961258858]
 position = Vector2(0, -5)
@@ -3130,7 +3130,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB174" unique_id=1285234730]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -53)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB174" unique_id=20712883]
 position = Vector2(0, -5)
@@ -3142,7 +3142,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC175" unique_id=811453862]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC175" unique_id=148818276]
 position = Vector2(0, -5)
@@ -3154,7 +3154,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB176" unique_id=1530675211]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB176" unique_id=2062466558]
 position = Vector2(0, -5)
@@ -3166,7 +3166,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC177" unique_id=841515876]
 texture = ExtResource("37_kbu6q")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC177" unique_id=1082804957]
 position = Vector2(0, -5)
@@ -3178,7 +3178,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakC178" unique_id=215276778]
 texture = ExtResource("29_5m3nr")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakC178" unique_id=118512970]
 position = Vector2(0, -5)
@@ -3190,7 +3190,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB179" unique_id=424046508]
 texture = ExtResource("28_nua6u")
-offset = Vector2(0, -45)
+offset = Vector2(0, -90)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB179" unique_id=709108494]
 position = Vector2(0, -5)
@@ -3202,7 +3202,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC180" unique_id=1813529002]
 texture = ExtResource("35_fccle")
-offset = Vector2(0, -45)
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC180" unique_id=252821481]
 position = Vector2(0, -5)
@@ -3214,7 +3214,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarB181" unique_id=1190005995]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -69)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeIncenseCedarB181" unique_id=882146766]
 position = Vector2(0, -5)
@@ -3226,7 +3226,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC182" unique_id=1925049134]
 texture = ExtResource("36_jdcy5")
-offset = Vector2(0, -61)
+offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC182" unique_id=1112169192]
 position = Vector2(0, -5)
@@ -3238,7 +3238,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLiveOakA183" unique_id=1093762293]
 texture = ExtResource("24_wodbs")
-offset = Vector2(0, -33)
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeLiveOakA183" unique_id=120131231]
 position = Vector2(0, -5)
@@ -3250,7 +3250,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeGrayPineA184" unique_id=1058048262]
 texture = ExtResource("26_bni76")
-offset = Vector2(0, -51)
+offset = Vector2(0, -102)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeGrayPineA184" unique_id=1627766404]
 position = Vector2(0, -5)
@@ -3262,7 +3262,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita185" unique_id=1253092058]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita186" type="StaticBody2D" parent="Entities" unique_id=931750788]
 position = Vector2(3912.6922, 312.2626)
@@ -3270,7 +3270,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita186" unique_id=1655171387]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita187" type="StaticBody2D" parent="Entities" unique_id=1344569691]
 position = Vector2(3924.7966, 1629.1854)
@@ -3278,7 +3278,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita187" unique_id=1620416900]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita188" type="StaticBody2D" parent="Entities" unique_id=482461175]
 position = Vector2(1242.0198, 1686.3147)
@@ -3286,7 +3286,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita188" unique_id=1478687415]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita189" type="StaticBody2D" parent="Entities" unique_id=1041839979]
 position = Vector2(1701.2504, 1721.6062)
@@ -3294,7 +3294,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita189" unique_id=104522870]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita190" type="StaticBody2D" parent="Entities" unique_id=732945313]
 position = Vector2(2612.6296, 925.8514)
@@ -3302,7 +3302,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita190" unique_id=1422317573]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita191" type="StaticBody2D" parent="Entities" unique_id=127253137]
 position = Vector2(1158.4121, 763.4512)
@@ -3310,7 +3310,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita191" unique_id=656248228]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita192" type="StaticBody2D" parent="Entities" unique_id=1897528682]
 position = Vector2(3696.2012, 1080.1572)
@@ -3318,7 +3318,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita192" unique_id=1331758822]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita193" type="StaticBody2D" parent="Entities" unique_id=489539174]
 position = Vector2(1649.3141, 758.5847)
@@ -3326,7 +3326,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita193" unique_id=1994075858]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita194" type="StaticBody2D" parent="Entities" unique_id=82521914]
 position = Vector2(1207.6872, 1689.3547)
@@ -3334,7 +3334,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita194" unique_id=2030037745]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita195" type="StaticBody2D" parent="Entities" unique_id=184091729]
 position = Vector2(565.6581, 345.1149)
@@ -3342,7 +3342,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita195" unique_id=1147677553]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita196" type="StaticBody2D" parent="Entities" unique_id=918112153]
 position = Vector2(1306.3766, 1591.882)
@@ -3350,7 +3350,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita196" unique_id=459695302]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita197" type="StaticBody2D" parent="Entities" unique_id=1833439069]
 position = Vector2(1705.8721, 1689.8336)
@@ -3358,7 +3358,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita197" unique_id=1755623627]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita198" type="StaticBody2D" parent="Entities" unique_id=31880612]
 position = Vector2(1636.3367, 503.672)
@@ -3366,7 +3366,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita198" unique_id=35689459]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita199" type="StaticBody2D" parent="Entities" unique_id=1928609256]
 position = Vector2(120.0619, 567.5686)
@@ -3374,7 +3374,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita199" unique_id=262973218]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita200" type="StaticBody2D" parent="Entities" unique_id=147146454]
 position = Vector2(4233.629, 1597.3498)
@@ -3382,7 +3382,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita200" unique_id=239067794]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita201" type="StaticBody2D" parent="Entities" unique_id=427855090]
 position = Vector2(100.231, 319.8832)
@@ -3390,7 +3390,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita201" unique_id=1170313876]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita202" type="StaticBody2D" parent="Entities" unique_id=1143788171]
 position = Vector2(1786.7273, 570.6034)
@@ -3398,7 +3398,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita202" unique_id=1569508700]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita203" type="StaticBody2D" parent="Entities" unique_id=2048819132]
 position = Vector2(1060.7214, 378.671)
@@ -3406,7 +3406,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita203" unique_id=2035406014]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita204" type="StaticBody2D" parent="Entities" unique_id=153153356]
 position = Vector2(3469.6608, 470.1867)
@@ -3414,7 +3414,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita204" unique_id=981598374]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita205" type="StaticBody2D" parent="Entities" unique_id=241148253]
 position = Vector2(1512.825, 1690.5181)
@@ -3422,7 +3422,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita205" unique_id=977311787]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita206" type="StaticBody2D" parent="Entities" unique_id=2115296567]
 position = Vector2(3846.392, 1017.7733)
@@ -3430,7 +3430,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita206" unique_id=135681779]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita207" type="StaticBody2D" parent="Entities" unique_id=287076556]
 position = Vector2(3602.9448, 472.2095)
@@ -3438,7 +3438,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita207" unique_id=1163130523]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantManzanita208" type="StaticBody2D" parent="Entities" unique_id=802271417]
 position = Vector2(1957.0939, 351.8102)
@@ -3446,7 +3446,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita208" unique_id=691732958]
 texture = ExtResource("38_gmv5b")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantShrubA209" type="StaticBody2D" parent="Entities" unique_id=933691390]
 position = Vector2(3433.7132, 381.8156)
@@ -3454,7 +3454,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA209" unique_id=1538084536]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA210" type="StaticBody2D" parent="Entities" unique_id=1860402921]
 position = Vector2(808.6759, 1626.7601)
@@ -3462,7 +3462,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA210" unique_id=1257254607]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA211" type="StaticBody2D" parent="Entities" unique_id=618986934]
 position = Vector2(1381.4663, 923.168)
@@ -3470,7 +3470,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA211" unique_id=591825174]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA212" type="StaticBody2D" parent="Entities" unique_id=1944053424]
 position = Vector2(3635.5874, 350.7356)
@@ -3478,7 +3478,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA212" unique_id=952162503]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB213" type="StaticBody2D" parent="Entities" unique_id=1523547907]
 position = Vector2(3733.9816, 1756.5454)
@@ -3486,7 +3486,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB213" unique_id=1097445547]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB214" type="StaticBody2D" parent="Entities" unique_id=459985740]
 position = Vector2(986.5529, 1625.8013)
@@ -3494,7 +3494,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB214" unique_id=896647781]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA215" type="StaticBody2D" parent="Entities" unique_id=1434789043]
 position = Vector2(3630.2964, 573.2371)
@@ -3502,7 +3502,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA215" unique_id=454467170]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB216" type="StaticBody2D" parent="Entities" unique_id=1237255564]
 position = Vector2(3144.8458, 505.2949)
@@ -3510,7 +3510,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB216" unique_id=1885381403]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB217" type="StaticBody2D" parent="Entities" unique_id=765180023]
 position = Vector2(2419.8936, 1690.6758)
@@ -3518,7 +3518,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB217" unique_id=2029676293]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB218" type="StaticBody2D" parent="Entities" unique_id=1530708691]
 position = Vector2(2597.9914, 574.9917)
@@ -3526,7 +3526,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB218" unique_id=651932037]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB219" type="StaticBody2D" parent="Entities" unique_id=320709073]
 position = Vector2(2372.574, 1658.4426)
@@ -3534,7 +3534,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB219" unique_id=1589772953]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB220" type="StaticBody2D" parent="Entities" unique_id=1816948335]
 position = Vector2(2456.2898, 374.1396)
@@ -3542,7 +3542,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB220" unique_id=694345093]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB221" type="StaticBody2D" parent="Entities" unique_id=136117073]
 position = Vector2(3686.0952, 829.9002)
@@ -3550,7 +3550,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB221" unique_id=1862857105]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB222" type="StaticBody2D" parent="Entities" unique_id=1434340598]
 position = Vector2(1851.135, 378.8146)
@@ -3558,7 +3558,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB222" unique_id=1236594963]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA223" type="StaticBody2D" parent="Entities" unique_id=445721553]
 position = Vector2(2508.7034, 1693.1997)
@@ -3566,7 +3566,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA223" unique_id=825840889]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA224" type="StaticBody2D" parent="Entities" unique_id=127345038]
 position = Vector2(4086.9248, 313.1486)
@@ -3574,7 +3574,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA224" unique_id=577647710]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA225" type="StaticBody2D" parent="Entities" unique_id=1307168378]
 position = Vector2(119.2231, 407.6711)
@@ -3582,7 +3582,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA225" unique_id=357195802]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA226" type="StaticBody2D" parent="Entities" unique_id=985644741]
 position = Vector2(3887.634, 858.5477)
@@ -3590,7 +3590,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA226" unique_id=1643423270]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubA227" type="StaticBody2D" parent="Entities" unique_id=955555276]
 position = Vector2(2826.0638, 1657.257)
@@ -3598,7 +3598,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA227" unique_id=1350286654]
 texture = ExtResource("39_u41sn")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantShrubB228" type="StaticBody2D" parent="Entities" unique_id=1821265365]
 position = Vector2(4530.5688, 984.592)
@@ -3606,7 +3606,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB228" unique_id=1025832400]
 texture = ExtResource("40_ofans")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantWildflowersB229" type="StaticBody2D" parent="Entities" unique_id=780787164]
 position = Vector2(4537.9628, 988.04)
@@ -3614,7 +3614,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB229" unique_id=184785951]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA230" type="StaticBody2D" parent="Entities" unique_id=1545627291]
 position = Vector2(971.0558, 732.5032)
@@ -3622,7 +3622,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA230" unique_id=1691822912]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersB231" type="StaticBody2D" parent="Entities" unique_id=1849063783]
 position = Vector2(3150.7788, 344.3216)
@@ -3630,7 +3630,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB231" unique_id=84223227]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersB232" type="StaticBody2D" parent="Entities" unique_id=128881686]
 position = Vector2(3145.9432, 1655.87)
@@ -3638,7 +3638,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB232" unique_id=1487296188]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA233" type="StaticBody2D" parent="Entities" unique_id=1764302616]
 position = Vector2(4617.7198, 537.4385)
@@ -3646,7 +3646,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA233" unique_id=1174592403]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersB234" type="StaticBody2D" parent="Entities" unique_id=1786755121]
 position = Vector2(3385.2404, 317.3694)
@@ -3654,7 +3654,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB234" unique_id=769252197]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersC235" type="StaticBody2D" parent="Entities" unique_id=99043243]
 position = Vector2(1227.8278, 860.7295)
@@ -3662,7 +3662,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersC235" unique_id=208225141]
 texture = ExtResource("43_wciw5")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersC236" type="StaticBody2D" parent="Entities" unique_id=2004950843]
 position = Vector2(420.5754, 407.9785)
@@ -3670,7 +3670,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersC236" unique_id=1087875418]
 texture = ExtResource("43_wciw5")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA237" type="StaticBody2D" parent="Entities" unique_id=418073520]
 position = Vector2(4153.9976, 319.9909)
@@ -3678,7 +3678,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA237" unique_id=114682549]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersC238" type="StaticBody2D" parent="Entities" unique_id=2001756614]
 position = Vector2(3032.442, 1631.0972)
@@ -3686,7 +3686,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersC238" unique_id=743071196]
 texture = ExtResource("43_wciw5")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersC239" type="StaticBody2D" parent="Entities" unique_id=1176336949]
 position = Vector2(556.6248, 383.4912)
@@ -3694,7 +3694,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersC239" unique_id=632380542]
 texture = ExtResource("43_wciw5")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA240" type="StaticBody2D" parent="Entities" unique_id=2136344189]
 position = Vector2(1256.7931, 855.4467)
@@ -3702,7 +3702,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA240" unique_id=2145382700]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersC241" type="StaticBody2D" parent="Entities" unique_id=931625543]
 position = Vector2(1545.7308, 983.1321)
@@ -3710,7 +3710,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersC241" unique_id=1075563977]
 texture = ExtResource("43_wciw5")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA242" type="StaticBody2D" parent="Entities" unique_id=1916127148]
 position = Vector2(4292.1972, 1020.2308)
@@ -3718,7 +3718,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA242" unique_id=384453179]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersB243" type="StaticBody2D" parent="Entities" unique_id=1558050940]
 position = Vector2(4586.7626, 509.0507)
@@ -3726,7 +3726,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB243" unique_id=343013501]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersB244" type="StaticBody2D" parent="Entities" unique_id=693737070]
 position = Vector2(1083.3376, 991.6111)
@@ -3734,7 +3734,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB244" unique_id=950370290]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersB245" type="StaticBody2D" parent="Entities" unique_id=1600921162]
 position = Vector2(2890.7266, 313.7539)
@@ -3742,7 +3742,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersB245" unique_id=1061707270]
 texture = ExtResource("41_x8f41")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA246" type="StaticBody2D" parent="Entities" unique_id=247222951]
 position = Vector2(2066.1602, 575.8286)
@@ -3750,7 +3750,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA246" unique_id=764717132]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersC247" type="StaticBody2D" parent="Entities" unique_id=386441224]
 position = Vector2(4144.1856, 318.1492)
@@ -3758,7 +3758,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersC247" unique_id=980735622]
 texture = ExtResource("43_wciw5")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA248" type="StaticBody2D" parent="Entities" unique_id=876194050]
 position = Vector2(3665.1778, 440.0011)
@@ -3766,7 +3766,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA248" unique_id=831971223]
 texture = ExtResource("42_fy0j4")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="PlantLupine249" type="StaticBody2D" parent="Entities" unique_id=1461335252]
 position = Vector2(2699.7954, 1020.8793)
@@ -3774,7 +3774,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine249" unique_id=656201404]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine250" type="StaticBody2D" parent="Entities" unique_id=1002930278]
 position = Vector2(1740.8153, 1594.5803)
@@ -3782,7 +3782,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine250" unique_id=373093212]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine251" type="StaticBody2D" parent="Entities" unique_id=1889606024]
 position = Vector2(3032.5922, 886.4695)
@@ -3790,7 +3790,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine251" unique_id=306999162]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine252" type="StaticBody2D" parent="Entities" unique_id=743695582]
 position = Vector2(2935.4204, 826.103)
@@ -3798,7 +3798,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine252" unique_id=568234324]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine253" type="StaticBody2D" parent="Entities" unique_id=278743197]
 position = Vector2(1045.2838, 1662.8206)
@@ -3806,7 +3806,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine253" unique_id=1394380538]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine254" type="StaticBody2D" parent="Entities" unique_id=1534734473]
 position = Vector2(1649.0233, 379.9259)
@@ -3814,7 +3814,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine254" unique_id=590429319]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine255" type="StaticBody2D" parent="Entities" unique_id=902042079]
 position = Vector2(3987.9394, 636.2997)
@@ -3822,7 +3822,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine255" unique_id=189040772]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine256" type="StaticBody2D" parent="Entities" unique_id=392707640]
 position = Vector2(2852.0578, 347.4669)
@@ -3830,7 +3830,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine256" unique_id=974970077]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine257" type="StaticBody2D" parent="Entities" unique_id=221816825]
 position = Vector2(4038.1758, 1688.2893)
@@ -3838,7 +3838,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine257" unique_id=74347199]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine258" type="StaticBody2D" parent="Entities" unique_id=642583863]
 position = Vector2(3086.3188, 1689.7824)
@@ -3846,7 +3846,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine258" unique_id=1575281948]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine259" type="StaticBody2D" parent="Entities" unique_id=456303954]
 position = Vector2(1775.8366, 536.8787)
@@ -3854,7 +3854,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine259" unique_id=925277168]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine260" type="StaticBody2D" parent="Entities" unique_id=216160451]
 position = Vector2(1429.3274, 1018.3323)
@@ -3862,7 +3862,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine260" unique_id=2070465549]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine261" type="StaticBody2D" parent="Entities" unique_id=1170996469]
 position = Vector2(1071.4457, 349.3295)
@@ -3870,7 +3870,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine261" unique_id=1953235465]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantLupine262" type="StaticBody2D" parent="Entities" unique_id=915566527]
 position = Vector2(561.3889, 439.2692)
@@ -3878,7 +3878,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine262" unique_id=591691484]
 texture = ExtResource("44_ybxly")
-offset = Vector2(0, -12)
+offset = Vector2(0, -24)
 
 [node name="PlantTallGrassA263" type="StaticBody2D" parent="Entities" unique_id=838656601]
 position = Vector2(4139.3046, 1594.4174)
@@ -3886,7 +3886,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA263" unique_id=2127330325]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB264" type="StaticBody2D" parent="Entities" unique_id=1983680329]
 position = Vector2(3147.2166, 1084.5754)
@@ -3894,7 +3894,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB264" unique_id=1136422450]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB265" type="StaticBody2D" parent="Entities" unique_id=99106250]
 position = Vector2(2666.8854, 311.9835)
@@ -3902,7 +3902,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB265" unique_id=1405637544]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB266" type="StaticBody2D" parent="Entities" unique_id=1448726131]
 position = Vector2(4528.8256, 511.6352)
@@ -3910,7 +3910,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB266" unique_id=872940599]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA267" type="StaticBody2D" parent="Entities" unique_id=1315324306]
 position = Vector2(4475.6308, 1660.9689)
@@ -3918,7 +3918,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA267" unique_id=1908772727]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA268" type="StaticBody2D" parent="Entities" unique_id=2127527488]
 position = Vector2(114.984, 282.0561)
@@ -3926,7 +3926,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA268" unique_id=1537507421]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB269" type="StaticBody2D" parent="Entities" unique_id=1044684211]
 position = Vector2(3916.6756, 1629.4348)
@@ -3934,7 +3934,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB269" unique_id=146989278]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA270" type="StaticBody2D" parent="Entities" unique_id=559545992]
 position = Vector2(392.1414, 378.1223)
@@ -3942,7 +3942,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA270" unique_id=509580299]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB271" type="StaticBody2D" parent="Entities" unique_id=1672801862]
 position = Vector2(1606.8828, 727.6086)
@@ -3950,7 +3950,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB271" unique_id=892475262]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA272" type="StaticBody2D" parent="Entities" unique_id=418673303]
 position = Vector2(1586.3948, 797.0685)
@@ -3958,7 +3958,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA272" unique_id=1603130858]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB273" type="StaticBody2D" parent="Entities" unique_id=1592102837]
 position = Vector2(556.0557, 344.0464)
@@ -3966,7 +3966,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB273" unique_id=1442900808]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB274" type="StaticBody2D" parent="Entities" unique_id=1689374176]
 position = Vector2(2692.8968, 1563.6705)
@@ -3974,7 +3974,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB274" unique_id=336567868]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA275" type="StaticBody2D" parent="Entities" unique_id=1211997742]
 position = Vector2(4443.3144, 1563.9519)
@@ -3982,7 +3982,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA275" unique_id=1718065831]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB276" type="StaticBody2D" parent="Entities" unique_id=1515625157]
 position = Vector2(2629.8388, 439.7086)
@@ -3990,7 +3990,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB276" unique_id=292171251]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB277" type="StaticBody2D" parent="Entities" unique_id=829902812]
 position = Vector2(1195.542, 733.5141)
@@ -3998,7 +3998,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB277" unique_id=970731946]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA278" type="StaticBody2D" parent="Entities" unique_id=467839736]
 position = Vector2(3770.6602, 631.6675)
@@ -4006,7 +4006,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA278" unique_id=1472518663]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA279" type="StaticBody2D" parent="Entities" unique_id=1827067479]
 position = Vector2(4492.7036, 314.1704)
@@ -4014,7 +4014,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA279" unique_id=666993920]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA280" type="StaticBody2D" parent="Entities" unique_id=85477678]
 position = Vector2(1493.0945, 734.0783)
@@ -4022,7 +4022,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA280" unique_id=1464479449]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB281" type="StaticBody2D" parent="Entities" unique_id=1413629606]
 position = Vector2(4647.4092, 985.2744)
@@ -4030,7 +4030,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB281" unique_id=1909617472]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA282" type="StaticBody2D" parent="Entities" unique_id=1093976696]
 position = Vector2(3666.1384, 889.5425)
@@ -4038,7 +4038,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA282" unique_id=1391091703]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassB283" type="StaticBody2D" parent="Entities" unique_id=444945051]
 position = Vector2(3899.0932, 1597.6618)
@@ -4046,7 +4046,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassB283" unique_id=1157853978]
 texture = ExtResource("46_jimel")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA284" type="StaticBody2D" parent="Entities" unique_id=2034240180]
 position = Vector2(4597.076, 671.8076)
@@ -4054,7 +4054,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA284" unique_id=760124237]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA285" type="StaticBody2D" parent="Entities" unique_id=500661756]
 position = Vector2(1558.7683, 1791.1145)
@@ -4062,7 +4062,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA285" unique_id=1363164463]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="PlantTallGrassA286" type="StaticBody2D" parent="Entities" unique_id=1424208011]
 position = Vector2(1015.3879, 346.8636)
@@ -4070,7 +4070,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA286" unique_id=1306381097]
 texture = ExtResource("45_xqhtt")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="RockGraniteC287" type="StaticBody2D" parent="Entities" unique_id=878806686]
 position = Vector2(4397.9024, 990.1052)
@@ -4078,7 +4078,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC287" unique_id=1375204675]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC287" unique_id=1832322779]
 position = Vector2(0, -9)
@@ -4090,7 +4090,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD288" unique_id=350099130]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD288" unique_id=1282673868]
 position = Vector2(0, -8)
@@ -4102,7 +4102,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD289" unique_id=1527391656]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD289" unique_id=2091327054]
 position = Vector2(0, -8)
@@ -4114,7 +4114,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD290" unique_id=1334413801]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD290" unique_id=967282359]
 position = Vector2(0, -8)
@@ -4126,7 +4126,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD291" unique_id=1398495503]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD291" unique_id=193609559]
 position = Vector2(0, -8)
@@ -4138,7 +4138,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteA292" unique_id=1879099222]
 texture = ExtResource("19_4l3xc")
-offset = Vector2(0, -17)
+offset = Vector2(0, -34)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteA292" unique_id=13126086]
 position = Vector2(0, -12)
@@ -4150,7 +4150,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB293" unique_id=101394320]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB293" unique_id=946413755]
 position = Vector2(0, -10)
@@ -4162,7 +4162,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB294" unique_id=1719591068]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB294" unique_id=1565487268]
 position = Vector2(0, -10)
@@ -4174,7 +4174,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB295" unique_id=167671511]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB295" unique_id=409272290]
 position = Vector2(0, -10)
@@ -4186,7 +4186,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD296" unique_id=1755659509]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD296" unique_id=198077781]
 position = Vector2(0, -8)
@@ -4198,7 +4198,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD297" unique_id=1914017818]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD297" unique_id=875551479]
 position = Vector2(0, -8)
@@ -4210,7 +4210,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB298" unique_id=603910837]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB298" unique_id=1406385138]
 position = Vector2(0, -10)
@@ -4222,7 +4222,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC299" unique_id=370618354]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC299" unique_id=2073980752]
 position = Vector2(0, -9)
@@ -4234,7 +4234,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD300" unique_id=1024690928]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD300" unique_id=587121330]
 position = Vector2(0, -8)
@@ -4246,7 +4246,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB301" unique_id=634078790]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB301" unique_id=1794783925]
 position = Vector2(0, -10)
@@ -4258,7 +4258,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB302" unique_id=443009533]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB302" unique_id=1753151758]
 position = Vector2(0, -10)
@@ -4270,7 +4270,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC303" unique_id=643900378]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC303" unique_id=1859791510]
 position = Vector2(0, -9)
@@ -4282,7 +4282,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD304" unique_id=1772647729]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD304" unique_id=1071635235]
 position = Vector2(0, -8)
@@ -4294,7 +4294,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteA305" unique_id=1013159280]
 texture = ExtResource("19_4l3xc")
-offset = Vector2(0, -17)
+offset = Vector2(0, -34)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteA305" unique_id=1175850111]
 position = Vector2(0, -12)
@@ -4306,7 +4306,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD306" unique_id=1967427992]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD306" unique_id=1165714689]
 position = Vector2(0, -8)
@@ -4318,7 +4318,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB307" unique_id=204102510]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB307" unique_id=913363042]
 position = Vector2(0, -10)
@@ -4330,7 +4330,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC308" unique_id=394375553]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC308" unique_id=805812480]
 position = Vector2(0, -9)
@@ -4342,7 +4342,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD309" unique_id=1591434773]
 texture = ExtResource("18_73nos")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteD309" unique_id=968768908]
 position = Vector2(0, -8)
@@ -4354,7 +4354,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC310" unique_id=1004238961]
 texture = ExtResource("20_0kfam")
-offset = Vector2(0, -10)
+offset = Vector2(0, -20)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC310" unique_id=982723665]
 position = Vector2(0, -9)
@@ -4366,7 +4366,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB311" unique_id=1538869881]
 texture = ExtResource("47_5x1l3")
-offset = Vector2(0, -13)
+offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteB311" unique_id=96428709]
 position = Vector2(0, -10)
@@ -4378,7 +4378,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteA312" unique_id=817338900]
 texture = ExtResource("19_4l3xc")
-offset = Vector2(0, -17)
+offset = Vector2(0, -34)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteA312" unique_id=1772771757]
 position = Vector2(0, -12)
@@ -4390,7 +4390,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB313" unique_id=737101172]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB313" unique_id=1248605036]
 position = Vector2(0, -7)
@@ -4402,7 +4402,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB314" unique_id=652056919]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB314" unique_id=1030187960]
 position = Vector2(0, -7)
@@ -4414,7 +4414,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenA315" unique_id=1407348490]
 texture = ExtResource("49_ipjix")
-offset = Vector2(0, -7)
+offset = Vector2(0, -14)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenA315" unique_id=1828187752]
 position = Vector2(0, -7)
@@ -4426,7 +4426,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB316" unique_id=1187738983]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB316" unique_id=1274449377]
 position = Vector2(0, -7)
@@ -4438,7 +4438,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB317" unique_id=1675540254]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB317" unique_id=156099105]
 position = Vector2(0, -7)
@@ -4450,7 +4450,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB318" unique_id=735831894]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB318" unique_id=519926622]
 position = Vector2(0, -7)
@@ -4462,7 +4462,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB319" unique_id=529452227]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB319" unique_id=1586094488]
 position = Vector2(0, -7)
@@ -4474,7 +4474,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB320" unique_id=253898201]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB320" unique_id=1567789038]
 position = Vector2(0, -7)
@@ -4486,7 +4486,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB321" unique_id=1393066260]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB321" unique_id=109051926]
 position = Vector2(0, -7)
@@ -4498,7 +4498,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogFallenB322" unique_id=521836771]
 texture = ExtResource("48_71nhr")
-offset = Vector2(0, -6)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogFallenB322" unique_id=651697453]
 position = Vector2(0, -7)
@@ -4510,7 +4510,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogStump323" unique_id=1343765168]
 texture = ExtResource("50_4pwcj")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogStump323" unique_id=59994248]
 position = Vector2(0, -6)
@@ -4522,7 +4522,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogStump324" unique_id=1659633607]
 texture = ExtResource("50_4pwcj")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogStump324" unique_id=1355619956]
 position = Vector2(0, -6)
@@ -4534,7 +4534,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogStump325" unique_id=381450016]
 texture = ExtResource("50_4pwcj")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogStump325" unique_id=2121170067]
 position = Vector2(0, -6)
@@ -4546,7 +4546,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogStump326" unique_id=144189776]
 texture = ExtResource("50_4pwcj")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogStump326" unique_id=1171928673]
 position = Vector2(0, -6)
@@ -4558,7 +4558,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LogStump327" unique_id=1992394001]
 texture = ExtResource("50_4pwcj")
-offset = Vector2(0, -8)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LogStump327" unique_id=385990597]
 position = Vector2(0, -6)

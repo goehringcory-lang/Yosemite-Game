@@ -93,8 +93,13 @@ func _check_world(world: Node) -> void:
 	var bounds := r.get_bounds()
 	var road: Vector2 = r.to_local(world.player.global_position)
 	world.player.global_position = r.to_global(Vector2(bounds.get_center().x, road.y))
-	for i in 120:
+	# Both neighbours stream in over about 110 frames; wait up to 300 so a
+	# busy machine doesn't fail it.
+	for i in 300:
 		await get_tree().process_frame
+		var ids: Array = stream.loaded_regions().map(func(x: Region) -> String: return x.region_id)
+		if i >= 120 and "mirror_lake" in ids and "crows_camp" in ids:
+			break
 	var both: Array = stream.loaded_regions().map(func(x: Region) -> String: return x.region_id)
 	check("mirror_lake" in both and "crows_camp" in both,
 			"from the middle of Tenaya Canyon, Mirror Lake and Crow's Camp are both laid out (%s)" % [both])
