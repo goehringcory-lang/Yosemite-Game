@@ -23,6 +23,12 @@ const FOOTPRINTS := {
 }
 ## How far from the anchor to look for that much open ground, and in what
 ## steps.
+## Ground kept clear for things already standing in a camp: a marker and
+## the size round it (the Merced Lake volleyball court, VolleyballCourt).
+const KEEP_CLEAR := {"volleyball_court": Vector2(256, 128)}
+## ...and the same by place, in the region's own pixels, for when the marker
+## is in a dressing overlay get_spawn doesn't look in.
+const KEEP_CLEAR_AT := {"merced_lake": Rect2(2126, 946, 260, 132)}
 const SEARCH := 360.0
 const SEARCH_STEP := 16.0
 const CHECK_EVERY := 0.5
@@ -82,6 +88,14 @@ static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
 	var grid := WalkGrid.of(region)
 	var want: Vector2 = marker.global_position + anchor[1]
 	var foot: Rect2 = FOOTPRINTS.get(festival_id, Rect2(-48, -16, 96, 64))
+	var clear: Array[Rect2] = []
+	for keep: String in KEEP_CLEAR:
+		var other := region.get_spawn(keep)
+		if other:
+			clear.append(Rect2(other.global_position - KEEP_CLEAR[keep] / 2.0, KEEP_CLEAR[keep]))
+	if KEEP_CLEAR_AT.has(region.region_id):
+		var r: Rect2 = KEEP_CLEAR_AT[region.region_id]
+		clear.append(Rect2(region.to_global(r.position), r.size))
 	var best := Vector2.INF
 	var best_d := INF
 	var steps := int(SEARCH / SEARCH_STEP)
@@ -90,6 +104,8 @@ static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
 			var at := want + Vector2(gx, gy) * SEARCH_STEP
 			var d := at.distance_squared_to(want)
 			if d >= best_d or d > SEARCH * SEARCH:
+				continue
+			if clear.any(func(r: Rect2) -> bool: return r.intersects(Rect2(at + foot.position, foot.size))):
 				continue
 			if _room(grid, at, foot):
 				best = at

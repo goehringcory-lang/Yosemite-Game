@@ -203,6 +203,10 @@ func test_room() -> void:
 		var at := CampFestivalField.spot(region, festival.camp, festival.id)
 		var room := at != Vector2.INF and CampFestivalField._room(WalkGrid.of(region), at, CampFestivalField.FOOTPRINTS[festival.id])
 		check(room, "%s has room at %s" % [festival.name, HighSierraCamps.info(festival.camp).short])
+		if festival.camp == "merced_lake":
+			var court: Rect2 = CampFestivalField.KEEP_CLEAR_AT.merced_lake
+			var foot: Rect2 = CampFestivalField.FOOTPRINTS[festival.id]
+			check(not court.intersects(Rect2(region.to_local(at) + foot.position, foot.size)), "...clear of the volleyball court")
 		if festival.id == "space_camp" or festival.id == "megatron":
 			var state := "%s:day:on" % festival.id if festival.id != "megatron" else "megatron:done:on"
 			var site := CampFestivalSite.new()
