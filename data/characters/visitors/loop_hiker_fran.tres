@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/loop_hiker_fran.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "loop_hiker_fran"
+display_name = "Fran Iverson"
+years = "1970s"
+bio = "Hiking the High Sierra Camp loop with Ranger Dick Ewart's group, forty years after she first meant to, with her husband Walt. Not a historical figure."
+idle_lines = PackedStringArray("Walt, the water bottles. Both of them.", "I wanted to do this since I was a girl.")
+sprite_sheet = ExtResource("2_sprite")
+home = "The High Sierra Camp loop"
+visitor = true

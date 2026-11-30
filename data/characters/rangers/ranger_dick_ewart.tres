@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/ranger_dick_ewart.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "ranger_dick_ewart"
+display_name = "Ranger Dick Ewart"
+years = "1970s"
+affiliation = "National Park Service, ranger naturalist"
+bio = "A ranger naturalist who leads guided hiking groups round the High Sierra Camp loop out of Tuolumne Meadows: six days, five camps and forty-nine miles, then back to the lodge to meet the next group. Ends every sentence with \"anyway.\""
+idle_lines = PackedStringArray("Every camp is a day's walk from the next, anyway.", "Drink more water than you think you need, anyway.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.415, 0.47, 0.3, 1)
+home = "Tuolumne Meadows, and the High Sierra Camp loop"
+sources = "Added to the game at its author's request. The route is the High Sierra Camp loop as the guided trips walk it: Tuolumne Meadows, Glen Aulin, May Lake, Sunrise, Merced Lake, Vogelsang and back, about 49 miles (NPS and the High Sierra Camps' trail descriptions)."
