@@ -16,10 +16,29 @@ const LOOKING := [
 	"There's no plant on it, and no outline of one. Where the specimen should be the sheet is cut away, and behind it, hung on the rock, is a small looking-glass.",
 	"You lean in to read the collector's line. Your own face looks back at you, with pine needles in your hair and the press under your arm.",
 	"Collected for the Guardian of Yosemite. Every label, the whole time.",
-	"The speck on the Apron at sunrise. The climber who left no scratch on Nutcracker. The figure in Ansel Adams's negative, the headlamp on the Nose, the climber on the Lyell ice, the snow plant drawn and never picked. Every sighting, the whole time.",
+	# (here the sightings are read back, branch by branch: read_back())
 	"Sand shifts behind you. You turn around.",
 	"They're all here. Everyone with a page in the Register is standing in the sand of the cave floor, as if they'd been walking up the talus behind you the whole way.",
 ]
+## Where in LOOKING the sightings are read back (before this line).
+const READ_BACK_AT := 4
+## Each sighting (GuardianSearch.SIGHTINGS, by quest) as a few words for the
+## read-back. "" leaves it out (Clark's opening news isn't a sighting). A
+## sighting not listed here is read back as "what <witness> heard".
+const SHORT := {
+	"clark_register": "",
+	"partner_apron": "the speck on the Apron at sunrise",
+	"eichorn_apron": "the walker who went up to the rim without the trail",
+	"robbins_clean": "the climber who left no scratch on Nutcracker",
+	"salathe_steel": "the one axle taken at El Portal",
+	"johnson_astroman": "the figure in Ansel Adams's negative",
+	"harding_summit": "the headlamp on the Nose",
+	"muir_glacier": "the climber on the Lyell ice",
+	"enid_rim": "the snow plant drawn and never picked",
+	"muir_cassiope": "the figure in the Tuolumne heather",
+	"clark_last_page": "the Register carried the length of the valley",
+	"enid_full_press": "the plants pressed and never signed",
+}
 ## What they say, in order: [character id, line]. An empty id is the narrator.
 const GATHERING := [
 	["galen_clark", "It was you. It was you all along."],
@@ -72,7 +91,9 @@ func interact(player: Player) -> void:
 	_busy = true
 	player.can_act = false
 	var box := DialogueBox.open(player)
-	await box.say(narrate(LOOKING.slice(0, LOOKING.size() - 1)))
+	await box.say(narrate(LOOKING.slice(0, READ_BACK_AT)))
+	await box.say(narrate(read_back()))
+	await box.say(narrate(LOOKING.slice(READ_BACK_AT, LOOKING.size() - 1)))
 	gather()
 	player.facing = Vector2i.DOWN
 	player.interaction_area.position = Vector2(player.facing) * 24.0
@@ -96,10 +117,50 @@ static func narrate(texts: Array) -> Array[Dictionary]:
 	return lines
 
 
-## GATHERING as lines for a DialogueBox, each under its speaker's name.
+## The sightings read back, a line for each branch of the story they came
+## from (StoryTree): the walls, the press book, the lens, the backcountry.
+## Only the ones the player has, so an optional branch they never walked
+## isn't read back to them.
+static func read_back() -> PackedStringArray:
+	var out := PackedStringArray()
+	for group: Dictionary in StoryTree.sightings_by_branch():
+		var words := PackedStringArray()
+		for sighting: Dictionary in group.sightings:
+			var short: String = SHORT.get(sighting.quest, "")
+			if not SHORT.has(sighting.quest):
+				var who := QuestLog.get_character(sighting.who)
+				short = "what %s heard" % (who.display_name if who else String(sighting.who))
+			if short != "":
+				words.append(short)
+		if words.is_empty():
+			continue
+		var label: String = group.branch.get("mirror", "And in the Register")
+		out.append("%s: %s." % [label, _list(words)])
+	out.append("Every sighting, the whole time.")
+	return out
+
+
+## "a, b and c".
+static func _list(words: PackedStringArray) -> String:
+	if words.size() == 1:
+		return words[0]
+	return "%s and %s" % [", ".join(words.slice(0, words.size() - 1)), words[words.size() - 1]]
+
+
+## Whether the player has met [param character_id] (talked with them, or
+## done something for them), so nobody they've never met speaks in the cave.
+static func has_met(character_id: String) -> bool:
+	return character_id == "" or character_id == "galen_clark" \
+		or int(Friendship.points.get(character_id, 0)) > 0 or Friendship.talked.has(character_id)
+
+
+## GATHERING as lines for a DialogueBox, each under its speaker's name: Clark,
+## the narrator, and everyone else the player has met.
 static func gathering_lines() -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	for entry: Array in GATHERING:
+		if not has_met(entry[0]):
+			continue
 		var character := QuestLog.get_character(entry[0])
 		lines.append({"speaker": character.display_name if character else "", "text": entry[1]})
 	return lines
@@ -127,9 +188,21 @@ func walk_home() -> void:
 static func closing_lines() -> Array[Dictionary]:
 	return narrate([
 		"The fire burns down. One by one they say goodnight and go back to their own years, and the meadow is quiet, and the camp is yours.",
-		"The end of Valley Days. Your tick list holds %d of %d routes and your press book %d of %d plants. The valley is still open, and it has a Guardian." % [
-			Guidebook.ticked_count(), Guidebook.routes().size(), Herbarium.count(), Herbarium.total()],
+		"The end of Valley Days. %s The valley is still open, and it has a Guardian." % tally(),
 	])
+
+
+## One sentence on how far each branch of the story got: routes, plants,
+## animals, photographs and High Sierra Camps, leaving out what you never
+## started.
+static func tally() -> String:
+	var parts := PackedStringArray(["%d of %d routes on your tick list" % [Guidebook.ticked_count(), Guidebook.routes().size()],
+		"%d of %d plants in your press book" % [Herbarium.count(), Herbarium.total()]])
+	if FieldLog.count() > 0:
+		parts.append("%d of %d animals in your field log" % [FieldLog.count(), FieldLog.total()])
+	if Photos.has_camera() and Photos.listed_count() > 0:
+		parts.append("%d of %d pictures from Ansel's list" % [Photos.listed_count(), Photos.SHOT_LIST.size()])
+	return "You finished with %s." % _list(parts)
 
 
 ## Stands everyone in the Register (and the invented staff) in the cave

@@ -330,7 +330,7 @@ func _check_world() -> void:
 	check(journal._detail_name.get_minimum_size().x <= Journal.LINE_WIDTH + 1, "a long plant name and its facts fit on the line")
 	journal.show_tab(Journal.Tab.QUESTS)
 	texts = journal._body.get_children().filter(func(n: Node) -> bool: return n is Label).map(func(n: Label) -> String: return n.text)
-	check(texts[0] == "Main story" and texts.any(func(t: String) -> bool: return t.begins_with("The press book (1 of")), "the Quests tab carries the press book beside the main story")
+	check(texts[0] == "The Lost Guardian" and texts.any(func(t: String) -> bool: return t.begins_with("The press book and field log (1 of")), "the Quests tab carries the press book beside the main story %s" % [texts])
 	journal.close()
 
 	# Enid at the Museum garden, then at Sentinel Dome.
