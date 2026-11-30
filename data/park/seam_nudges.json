@@ -19,7 +19,7 @@
 	},
 	"four_mile_trailhead": {
 		"ToBridalveil": 1,
-		"ToVillage": -32
+		"ToVillage": 0
 	},
 	"happy_isles": {
 		"ToTenayaCreek": -6,

@@ -81,25 +81,31 @@ func _ready() -> void:
 		var moved := true
 		var sliced := true
 		most_releases = 0
+		var counts: Array[String] = []
 		for leg in 3:
 			var from: String = pair[0] if leg % 2 == 0 else pair[1]
 			var to: String = pair[1] if leg % 2 == 0 else pair[0]
 			cross_ms = 0.0
 			lay_ms = 0.0
 			var layouts: int = world.backdrop.layouts
+			_laid_count = 0
+			_laid_ids = ""
 			var walked := await _walk(from, to)
 			if not walked:
 				check(false, "%s -> %s: walked over the seam" % [from, to])
 				break
-			# one layout at most: the woods for this seam, laid out on the
-			# way up to it (none on the crossing)
-			moved = moved and world.backdrop.layouts - layouts <= 1 and _crossing_layouts == 0
+			# one layout at most each time the areas laid out round the
+			# player's change on the way up to the seam (the seam's own, and
+			# in the Valley those the atlas lays round it), and none on the
+			# crossing
+			moved = moved and world.backdrop.layouts - layouts <= maxi(1, _laid_count) and _crossing_layouts == 0
+			counts.append("%d/%d for %d changes" % [world.backdrop.layouts - layouts, _crossing_layouts, _laid_count])
 			sliced = sliced and (world.backdrop.layouts == layouts or _saw_sliced)
 			best_cross = minf(best_cross, cross_ms)
 			if lay_ms > 0.0:
 				best_lay = minf(best_lay, lay_ms)
 		var what := "%s <-> %s" % pair
-		check(moved, "%s: crossing moves the woods over, and works none out again" % what)
+		check(moved, "%s: crossing moves the woods over, and works none out again (layouts/at the crossing, each walk: %s)" % [what, ", ".join(counts)])
 		check(sliced, "%s: walking up to the seam, its woods are worked out over a few frames" % what)
 		check(most_releases <= 1, "%s: at most one region gives back its pictures a frame (%d)" % [what, most_releases])
 		check(best_cross < budget, "%s: the crossing frame takes %.1f ms at best (budget %.1f)" % [what, best_cross, budget])
@@ -128,6 +134,10 @@ func _calibrate() -> float:
 
 
 var _crossing_layouts := 0
+## How often the set of areas laid out beside the player's (the seam's, and
+## those round it from the ValleyAtlas) changed since the walk began.
+var _laid_count := 0
+var _laid_ids := ""
 var _saw_sliced := false
 var _layouts_before_cross := 0
 
@@ -146,6 +156,16 @@ func _process(_delta: float) -> void:
 		most_releases = maxi(most_releases, released)
 	if is_instance_valid(world) and not world.backdrop._job.is_empty():
 		_saw_sliced = true
+	if is_instance_valid(world) and world.region:
+		var ids: Array = world.laid_neighbors().map(func(r: Region) -> String: return r.region_id)
+		ids.sort()
+		var key: String = world.region.region_id + ":" + ",".join(ids)
+		# (a change while in one area: not the walk's start, nor the
+		# crossing, which hands the same areas round)
+		if key != _laid_ids:
+			if _laid_ids.get_slice(":", 0) == world.region.region_id:
+				_laid_count += 1
+			_laid_ids = key
 	_crossed = false
 	_laid = false
 	_was_released = RegionTextures.releases

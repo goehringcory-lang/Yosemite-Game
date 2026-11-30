@@ -31,6 +31,9 @@ RAMPS: dict[str, list[str]] = {
     "firduff": ["1f1a16", "2b231c", "392e24", "483a2c", "584835", "6a5840", "7d6a50", "927f63"],
     # Granite, cool grey to warm white.
     "granite": ["34343b", "46464d", "5a5a60", "6e6d6f", "838180", "999590", "aea99f", "c3bdb0", "d7d1c2", "e9e4d6"],
+    # Metamorphic rock of the Sierra crest (Dana, Gibbs, Gaylor): rust-brown
+    # hornfels and slate, darker and warmer than any granite.
+    "hornfels": ["2a2224", "3a2e2e", "4c3b38", "5f4a42", "72594c", "866a58", "997c66", "ab8f78", "bca38c", "ccb7a2"],
     # Asphalt: blue-black to sun-faded grey.
     "asphalt": ["1d1e23", "25272c", "2e3035", "373a3f", "42454a", "4e5155", "5c5e61", "6b6c6d"],
     # Concrete walks and plazas, warm with granite aggregate.
@@ -94,4 +97,11 @@ COLORS: dict[str, str] = {
     "manz_leaf": "6b7a3e",
     "manz_leaf2": "4c5a2c",
     "bark_chip": "8a5a3a",
+    # wolf lichen (Letharia), the chartreuse tufts on red fir and lodgepole
+    "wolf": "b9c545",
+    "wolf_dk": "8a9a2f",
+    # alpine cushion plants: tight grey-green mats
+    "cush": "7c8c5a",
+    "cush_hi": "a0ad74",
+    "cush_dk": "4f5f3c",
 }

@@ -34,7 +34,7 @@
 			"spot": {
 				"near": "rock",
 				"place": "Camp 4",
-				"off": 1.0
+				"off": 1
 			},
 			"pos": [
 				280.0,
@@ -387,8 +387,8 @@
 				"near": "woods"
 			},
 			"pos": [
-				624.0,
-				536.0
+				576.0,
+				576.0
 			]
 		},
 		{
@@ -623,42 +623,41 @@
 		},
 		{
 			"id": "floor_shallows_cobra",
-			"region": "four_mile_trailhead",
+			"region": "ahwahnee_meadow",
 			"title": "Cans in the Shallows",
 			"text": "Two cans of King Cobra, wedged between river stones in the shallows to stay cold, with a note on a scrap of guidebook page: \"For whoever bothers to wade over. Send it.\"",
-			"rumor": "A climber at Camp 4 says somebody left beer cooling in the Merced across from Sentinel Beach, on the side nobody walks to.",
+			"rumor": "A climber at Camp 4 says somebody left beer cooling in the Merced at the foot of Ahwahnee Meadow, across from Housekeeping, where hardly anybody walks down to the water.",
 			"reward": {
 				"king_cobra": 2.0
 			},
 			"spot": {
 				"near": "water",
-				"place": "Sentinel Shallows"
+				"off": 1.0
 			},
 			"seasons": [
 				"summer",
 				"fall"
 			],
 			"pos": [
-				920.0,
-				1112.0
+				1720,
+				864
 			]
 		},
 		{
 			"id": "floor_housekeeping_beach_bag",
 			"region": "housekeeping_camp",
 			"title": "Forgotten Beach Bag",
-			"text": "A canvas beach bag half buried in the sand on the far side of the footbridge: a damp paperback, one flip-flop, and a bag of dried apricots nobody is coming back for.",
-			"rumor": "Kids at Housekeeping say the best beach is the one over the footbridge, and somebody forgot their whole bag there.",
+			"text": "A canvas beach bag half buried in pine needles in the woods across the road from the cabins, still sandy from the beach: a damp paperback, one flip-flop, and a bag of dried apricots nobody is coming back for.",
+			"rumor": "Kids at Housekeeping say somebody coming up from the beach set their whole bag down in the woods across the road and never came back for it.",
 			"reward": {
 				"dried_apricots": 2.0
 			},
 			"spot": {
-				"near": "water",
-				"place": "Housekeeping Beach"
+				"place": "Housekeeping Camp"
 			},
 			"pos": [
-				1260.0,
-				1112.0
+				1360,
+				576
 			]
 		},
 		{
@@ -736,7 +735,7 @@
 			"cache": true,
 			"pos": [
 				1664.0,
-				408.0
+				768.0
 			]
 		},
 		{
@@ -1055,8 +1054,8 @@
 			"vista": "clouds_rest",
 			"cache": true,
 			"pos": [
-				1824,
-				1304
+				1824.0,
+				1304.0
 			]
 		},
 		{
@@ -1789,6 +1788,92 @@
 			"pos": [
 				1568.0,
 				672.0
+			]
+		},
+		{
+			"id": "ulm_mule_shoe",
+			"region": "upper_long_meadow",
+			"title": "Thrown Mule Shoe",
+			"text": "In the grass beside the John Muir Trail, a mule shoe with two nails still in it. The pack strings that carry supplies up to Sunrise High Sierra Camp come up Long Meadow all summer, and now and then a mule throws a shoe.",
+			"rumor": "The packers bringing mules up to Sunrise camp say one of them threw a shoe somewhere in Long Meadow.",
+			"reward": {
+				"mule_shoe": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "meadow",
+				"place": "Long Meadow"
+			},
+			"pos": [
+				2120,
+				3240
+			]
+		},
+		{
+			"id": "ulm_echo_sunglasses",
+			"region": "upper_long_meadow",
+			"title": "Sunglasses at Echo Lake",
+			"text": "Folded on a granite slab at Echo Lake, a pair of sunglasses. Someone sat here to watch the light on Echo Peaks and walked off without them.",
+			"reward": {
+				"lost_sunglasses": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Echo Lake"
+			},
+			"pos": [
+				2192,
+				1176
+			]
+		},
+		{
+			"id": "fletcher_emeric_cup",
+			"region": "fletcher_creek",
+			"title": "Enamel Cup at Emeric Lake",
+			"text": "Wedged between two rocks at the old campsite on Emeric Lake, a chipped enamel cup, blue with white speckles. Somebody made coffee here watching the sun come up over the lake and packed up without it.",
+			"rumor": "A hiker coming down from Vogelsang said they left their coffee cup at the camp on Emeric Lake.",
+			"reward": {
+				"enamel_cup": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Emeric Lake"
+			},
+			"pos": [
+				856,
+				1208
+			]
+		},
+		{
+			"id": "fletcher_babcock_fly",
+			"region": "fletcher_creek",
+			"title": "Fly at Babcock Lake",
+			"text": "Snagged in the willows on the shore of Babcock Lake, an Elk Hair Caddis on a scrap of line. Somebody cast too far back, and the trout here are glad of it.",
+			"reward": {
+				"elk_hair_caddis": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Babcock Lake"
+			},
+			"pos": [
+				888,
+				2264
 			]
 		}
 	]

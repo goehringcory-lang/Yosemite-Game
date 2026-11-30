@@ -13,9 +13,7 @@ const CREEK := 13
 ## Keep in step with CROSSINGS in tools/seams/river_crossings.py.
 ## [area, kind, x0, y0, x1, y1] in tiles, plus the far bank's Place.
 const CROSSINGS := [
-	["housekeeping_camp", "bridge", 22, 30, 23, 32, "Housekeeping Beach"],
 	["upper_pines", "bridge", 27, 43, 28, 45, "Pines Gravel Bar"],
-	["four_mile_trailhead", "ford", 46, 30, 47, 32, "Sentinel Shallows"],
 	["leidig_meadow", "ford", 24, 30, 25, 33, "Devil's Elbow"],
 ]
 

@@ -698,6 +698,96 @@
 				3456.0,
 				1280.0
 			]
+		},
+		{
+			"id": "rock_echo_lake_cirque",
+			"region": "upper_long_meadow",
+			"kind": "cirque",
+			"title": "Echo Lake's cirque",
+			"text": "Echo Lake sits in a cirque under Echo Peaks, a bowl that a small glacier dug into the mountain. Snow piled up against the peaks year after year and turned to ice, and the ice pulled blocks off the back wall as it crept downhill. The lake fills the hollow the ice left behind.",
+			"spot": {
+				"near": "water",
+				"place": "Echo Lake"
+			},
+			"pos": [
+				2400,
+				1496
+			]
+		},
+		{
+			"id": "rock_long_meadow_floor",
+			"region": "upper_long_meadow",
+			"kind": "lake_floor",
+			"title": "Long Meadow was a lake",
+			"text": "Dig your heel in at the edge of Long Meadow and you'll find fine sand and silt, not rocks. When the ice melted it left a lake in this hollow. Creeks filled it with sand and mud over thousands of years, and grass grew over the top. Many of the high country's meadows started out as lakes.",
+			"spot": {
+				"near": "meadow",
+				"place": "Long Meadow"
+			},
+			"pos": [
+				1792,
+				3240
+			]
+		},
+		{
+			"id": "rock_columbia_finger_joints",
+			"region": "upper_long_meadow",
+			"kind": "joints",
+			"title": "Columbia Finger above the ice",
+			"text": "The lower slopes here are smooth and rounded, but Columbia Finger is a jagged spire. The ice ground everything it covered smooth, and Columbia Finger stuck up above it. For thousands of years, water froze in its cracks and split off one block after another along the straight joints. Geologist François Matthes mapped how high the ice rose by finding where smooth rock gives way to jagged rock. Matthes Crest, to the east, is named for him.",
+			"spot": {
+				"near": "rock",
+				"place": "Columbia Finger"
+			},
+			"pos": [
+				896,
+				2360
+			]
+		},
+		{
+			"id": "rock_fletcher_slides_polish",
+			"region": "fletcher_creek",
+			"kind": "polish",
+			"title": "Fletcher Creek's slides",
+			"text": "Fletcher Creek runs down long, smooth granite slabs here instead of through a rocky bed. The glacier that came down this valley scraped the granite smooth, and the creek's water has kept it shining. Where the water spreads thin it slides along in a sheet. Careful: wet polish is as slick as ice.",
+			"spot": {
+				"near": "water",
+				"place": "Fletcher Creek Slides"
+			},
+			"pos": [
+				1448,
+				2816
+			]
+		},
+		{
+			"id": "rock_dome_shoulder_sheets",
+			"region": "fletcher_creek",
+			"kind": "exfoliation",
+			"title": "Sheets on the dome",
+			"text": "The granite dome above Fletcher Creek is coming apart in curved slabs, like layers of an onion. The granite formed deep underground, under the weight of miles of rock. Once erosion stripped that weight away, the rock expanded and cracked into sheets that run parallel to its surface. That's why the domes are round.",
+			"spot": {
+				"near": "rock",
+				"place": "The Dome's Shoulder"
+			},
+			"pos": [
+				1120,
+				2488
+			]
+		},
+		{
+			"id": "rock_babcock_erratics",
+			"region": "fletcher_creek",
+			"kind": "erratic",
+			"title": "Boulders by Babcock Lake",
+			"text": "The boulders around Babcock Lake don't match the slabs they sit on. The ice carried them down from the peaks above and dropped them here when it melted. Some sit balanced on a corner, just where the ice left them.",
+			"spot": {
+				"near": "rock",
+				"place": "Babcock Lake"
+			},
+			"pos": [
+				656,
+				2008
+			]
 		}
 	]
 }
