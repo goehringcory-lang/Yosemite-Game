@@ -1914,6 +1914,45 @@
 				2168,
 				2872
 			]
+		},
+		{
+			"id": "mcgee_headlamp",
+			"region": "mcgee_lake",
+			"title": "Headlamp at McGee Lake",
+			"text": "Hanging from a lodgepole branch over the camp at McGee Lake, a headlamp with the batteries still good. Somebody walking the High Sierra Camp loop hung it there to see by at supper and walked on in the morning without it.",
+			"rumor": "A hiker on the camp loop between Glen Aulin and May Lake said they left their headlamp hanging in a tree at McGee Lake.",
+			"reward": {
+				"lost_headlamp": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "woods",
+				"place": "McGee Lake"
+			},
+			"pos": [
+				1520,
+				920
+			]
+		},
+		{
+			"id": "raisin_lake_trail_mix",
+			"region": "mcgee_lake",
+			"title": "Trail Mix at Raisin Lake",
+			"text": "Tucked under a rock on the shore of Raisin Lake, a bag of trail mix with every raisin picked out. Someone must have thought it was funny to leave it here, of all places.",
+			"reward": {
+				"trail_mix": 2
+			},
+			"spot": {
+				"near": "water",
+				"place": "Raisin Lake"
+			},
+			"pos": [
+				1088,
+				4280
+			]
 		}
 	]
 }
