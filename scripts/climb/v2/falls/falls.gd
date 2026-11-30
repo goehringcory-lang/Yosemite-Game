@@ -78,6 +78,15 @@ func causes(move: V2Move) -> Dictionary:
 	var dyno_risk := 0.0
 	if move.has_tag("dyno") or move.has_tag("lunge"):
 		dyno_risk = T.DYNO + T.DYNO_OVERSHOOT * clampf((move.reach - 0.8) / 0.2, 0.0, 1.0)
+	# Runout fear (thread 4's effort): sewing-machine leg, the feet skate.
+	# Grows past full fear too, so easy ground can't be run out for ever.
+	if session.sys.effort.has_method("fear_at"):
+		var f := float(session.sys.effort.call("fear_at", move.to))
+		if f > 0.0:
+			var tie := move.to.tie_in() if move.to else session.pose.tie_in()
+			var past := ClimbFear.beyond(session, tie)
+			var scale := maxf(session.mods.fear, T.FEAR_FLOOR_SCALE) if session.mods.fear > 0.0 else 0.0
+			t[&"fear"] = minf(T.RISK_CAP, T.W_FEAR * f * f * (1.0 - T.FEAR_SECURITY * clampf(move.security, 0.0, 1.0)) + T.FEAR_PER_M * past * scale)
 	if move.crux_risk > 0.0:
 		if move.has_tag("crux:dyno") or (move.has_tag("dyno") and move.in_sequence):
 			t[&"dyno"] = maxf(dyno_risk, move.crux_risk)
@@ -127,6 +136,13 @@ func risk_of(move: V2Move) -> float:
 	return minf(total, T.RISK_CAP)
 
 
+## Runout fear at the end of [param move] (0 without thread 4's effort).
+func _fear_of(move: V2Move) -> float:
+	if move == null or not session.sys.effort.has_method("fear_at"):
+		return 0.0
+	return float(session.sys.effort.call("fear_at", move.to))
+
+
 ## Pumped out, or (with thread 4's effort) a move that leaves you boxed:
 ## effort shows the ghost red for these, and they always fail (pure).
 func _boxed(move: V2Move) -> bool:
@@ -138,7 +154,7 @@ func _boxed(move: V2Move) -> bool:
 ## The biggest cause of [param move]'s risk, or "" (pure).
 func top_cause(move: V2Move) -> String:
 	if move and move.valid and _boxed(move):
-		return "pump"
+		return "fear" if _fear_of(move) >= T.FEAR_CAUSE else "pump"
 	var best := ""
 	var most := 0.0
 	var t := causes(move)
@@ -430,8 +446,19 @@ func _after_move(move: V2Move) -> void:
 
 
 ## What a fall from right here would do, if the top piece held (pure):
-## &"deck", &"ledge", &"runout" or &"".
+## &"deck", &"ledge", &"scared" (runout fear: legs going), &"runout" or &"".
 func danger_here() -> StringName:
+	var d := geo_danger()
+	if d == &"deck" or d == &"ledge":
+		return d
+	if session.sys.effort.has_method("fear") and float(session.sys.effort.call("fear")) >= T.SCARED_CALL:
+		return &"scared"
+	return d
+
+
+## danger_here without the fear (ClimbFear reads it): &"deck", &"ledge",
+## &"runout" or &"". Pure.
+func geo_danger() -> StringName:
 	if _is_top_rope():
 		return &""
 	var from := session.pose.tie_in()

@@ -21,6 +21,9 @@ extends RefCounted
 ##   thirst        lip-licking when the water is low
 ##   bonked        1 when out of gas
 ##   steadied      1 just after a nibble steadied the arms
+##   fear          runout fear (ClimbFear): climbing past gear you could
+##                 have placed
+##   leg_shake     sewing-machine leg: a knee jackhammering on its foothold
 ## A ghost (EffortSystem.ghost_signs) adds:
 ##   fail          1 if this move will fail at the pump it leaves you with
 ##   unreliable    how unreliable small holds are at that pump
@@ -55,6 +58,7 @@ static func make(effort: V2Effort, note: Dictionary, mods: V2Modifiers, rest_lef
 	var sun := mods.sun if mods else 0.0
 	var sweat := clampf(0.25 * sun + 0.5 * sun * recent * 10.0 + 0.4 * smooth(0.6, 1.0, pump), 0.0, 1.0)
 	var since_chalk := float(note.get("since_chalk", 0))
+	var fear := clampf(float(note.get("fear", 0.0)), 0.0, 1.0)
 	return {
 		"band": String(band(pump)),
 		"tremble": smooth(0.5, 0.95, pump),
@@ -62,12 +66,14 @@ static func make(effort: V2Effort, note: Dictionary, mods: V2Modifiers, rest_lef
 		"stiff": smooth(0.05, 0.4, deep),
 		"shake_want": smooth(0.3, 0.8, pump),
 		"rest_left": clampf(rest_left / 0.3, 0.0, 1.0),
-		"breath": clampf(maxf(recent * 12.0, 1.0 - gas_share - 0.2), 0.0, 1.0),
+		"breath": clampf(maxf(maxf(recent * 12.0, 1.0 - gas_share - 0.2), 0.8 * fear), 0.0, 1.0),
 		"hip_sag": smooth(0.4, 0.1, gas_share) if gas_share < 0.4 else 0.0,
-		"sweat": sweat,
+		"sweat": clampf(sweat + 0.35 * fear, 0.0, 1.0),
 		"chalk_want": clampf(sweat * since_chalk / 10.0 + 0.1 * smooth(0.5, 0.9, pump), 0.0, 1.0),
 		"hunger": smooth(T.LOW_GAS, 0.1, gas_share) if has_food and gas_share < T.LOW_GAS else 0.0,
 		"thirst": smooth(0.4, 0.05, effort.water) if effort.water < 0.4 else 0.0,
 		"bonked": 1.0 if effort.gas <= 0.001 else 0.0,
 		"steadied": 1.0 if note.get("steadied", false) else 0.0,
+		"fear": fear,
+		"leg_shake": smooth(0.2, 0.75, fear) if fear > 0.0 else 0.0,
 	}

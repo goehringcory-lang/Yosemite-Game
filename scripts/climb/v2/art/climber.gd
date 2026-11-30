@@ -383,6 +383,13 @@ func ghost_rig(move: V2Move, time: float) -> ClimberRig:
 				if not skated:
 					var slip := fmod(time * 2.0, 1.0)
 					r.ends[&"lf"] = (r.ends[&"lf"] as Vector2) + Vector2(sin(time * 40.0) * 0.03 - 0.02 * slip, -0.04 * slip)
+	# Runout fear at the ghost's end: its knees jackhammer (sewing-machine leg).
+	var shake := clampf(float(_ghost_signs.get("leg_shake", 0.0)), 0.0, 1.0)
+	if shake > 0.0:
+		for f: StringName in [&"lf", &"rf"]:
+			if pose.limb(f).on_rock():
+				var seed := 0.0 if f == &"lf" else 1.9
+				r.joint_push[f] = Vector2(0.25 * sin(time * 51.0 + seed), sin(time * 57.0 + seed * 2.0)) * 0.03 * shake
 	r.solve()
 	return r
 
