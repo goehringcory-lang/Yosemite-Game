@@ -33,11 +33,17 @@ var _draw_rects: Array[Rect2] = []
 ## Copies just the part of the screen the water reads (its rects and the
 ## banks above them) for the shader, not the whole screen.
 var _copy: BackBufferCopy
+## The part of the world the shader reads this frame (see _copy_rect).
+var _copy_world := Rect2()
 ## How far above the water the shader reads the screen, in world pixels: a
 ## reflection reaches 30 art pixels below the bank and mirrors as far above
 ## it, plus the ripples' sway.
 const READ_ABOVE := 128.0
 const READ_AROUND := 8.0
+## How strongly the sky's clouds show in still water, and in a running river.
+const CLOUDS_LAKE := 0.42
+const CLOUDS_RIVER := 0.16
+var _clouds: CloudShadows
 
 var _last_hq := -1
 var _last_ground_origin := Vector2.INF
@@ -100,8 +106,17 @@ func _process(_delta: float) -> void:
 	if view != _view:
 		_view = view
 		_draw_rects = _rects_in_view(view)
-		_copy.rect = _copy_rect(_draw_rects, view)
+		_copy_world = _copy_rect(_draw_rects, view)
 		queue_redraw()
+	# The renderer takes a BackBufferCopy's rect as pixels of the picture it
+	# is drawing, not as world pixels: handed the world rect, it copied the
+	# wrong part of the screen, and the water outside that part read a stale
+	# picture (a box of rippling water in a still lake). So the rect goes
+	# over in screen pixels, wherever the camera is this frame.
+	var copy_px := (get_viewport().get_final_transform() * xf * _copy_world).grow(2.0)
+	copy_px = Rect2(copy_px.position.floor(), copy_px.size.ceil() + Vector2.ONE)
+	if copy_px != _copy.rect:
+		_copy.rect = copy_px
 	# no water in view: skip the screen copy, palette lookup, and uniform uploads
 	visible = not _draw_rects.is_empty()
 	if not visible:
@@ -152,25 +167,58 @@ func _process(_delta: float) -> void:
 	# and stars in the water at dusk
 	var hour := GameClock.smooth_minutes() / 60.0
 	var weather := Weather.today()
-	var w_key := hash(weather)
+	# the date too: the same hour on another day has another sun and moon
+	var w_key := hash([weather, GameClock.season, GameClock.day])
 	if absf(hour - _last_hour) > 0.0002 or w_key != _last_weather_id:
 		_last_hour = hour
 		_last_weather_id = w_key
-		var pal := ClimbSky.palette(hour)
-		var overcast := clampf(maxf(weather.clouds - 0.4, 0.0) / 0.6 + weather.rain + weather.snow, 0.0, 1.0)
+		# the sky's colours by the sun, not the clock: ClimbSky's day runs
+		# sunrise 6:12 to sunset 7:12 PM, and the season stretches the real
+		# day over it (as DayNight does), so the water turns gold when the
+		# light does, at 5 PM in winter and after 8 in summer
+		var pal := ClimbSky.palette(Sun.gradient_progress() * 24.0)
+		var storm := maxf(Storm.rain(), Storm.snow())
+		var overcast := clampf(maxf(weather.clouds - 0.4, 0.0) / 0.6 + storm, 0.0, 1.0)
 		var sky_col: Color = (pal.mid as Color).lerp(pal.low, 0.35)
 		sky_col = sky_col.lerp(Color(0.62, 0.66, 0.7), overcast * 0.7)
 		_mat.set_shader_parameter("sky", Vector3(sky_col.r, sky_col.g, sky_col.b))
 		# The sky shows most in the water at either end of the day.
-		_mat.set_shader_parameter("sky_amount", 0.12 + 0.22 * float(pal.glow))
+		var glow := float(pal.glow)
+		_mat.set_shader_parameter("sky_amount", 0.12 + 0.22 * glow)
 		_mat.set_shader_parameter("clear", 1.0 - overcast)
-		_mat.set_shader_parameter("daylight", Sun.daylight(hour))
+		var daylight := Sun.daylight()
+		_mat.set_shader_parameter("daylight", daylight)
 		var sun: Color = pal.sun
 		_mat.set_shader_parameter("sun", Vector3(sun.r, sun.g, sun.b))
-		_mat.set_shader_parameter("glow", float(pal.glow))
-		var night := clampf(1.0 - absf(fposmod(hour + 12.0, 24.0) - 12.0) / 7.0, 0.0, 1.0)
+		_mat.set_shader_parameter("glow", glow)
+		var night := Sun.night()
 		_mat.set_shader_parameter("stars", clampf(night * 1.6 - 0.3, 0.0, 1.0) * (1.0 - overcast))
+		_mat.set_shader_parameter("moon", night * Sun.moon() * (1.0 - overcast))
+		_mat.set_shader_parameter("rain", Storm.rain())
+		# Clouds mirrored in the open water: white by day, lit rose and gold
+		# from below at either end of it, and by the moon after dark. None
+		# under a full overcast (the water is already its grey).
+		var cover := cloud_cover(weather, region as Region)
+		var lit_cloud := Color(0.95, 0.97, 1.0).lerp(Color(1.0, 0.74, 0.58), glow)
+		var night_cloud := Color(0.5, 0.56, 0.7)
+		var cloud_col := night_cloud.lerp(lit_cloud, daylight)
+		_mat.set_shader_parameter("cloud_color", Vector3(cloud_col.r, cloud_col.g, cloud_col.b))
+		_mat.set_shader_parameter("cloud_cover", cover)
+		var show := lerpf(0.3 * Sun.moon(), 1.0, daylight) * (1.0 - overcast)
+		_mat.set_shader_parameter("cloud_amount", (CLOUDS_RIVER if runs == 1 else CLOUDS_LAKE) * show if cover > 0.02 else 0.0)
+	if _clouds == null:
+		_clouds = world.get_node_or_null("CloudShadows") as CloudShadows
+	if _clouds:
+		_mat.set_shader_parameter("cloud_drift", _clouds.drift())
 
+
+## How much of the sky the clouds cover over [param region], as CloudShadows
+## draws their shadows (the high country's afternoon build included).
+static func cloud_cover(weather: Dictionary, region: Region) -> float:
+	var clouds := float(weather.clouds)
+	if region and HighCountry.is_high(region.region_id) and clouds < 1.0:
+		clouds = lerpf(clouds, 0.72, HighCountry.cloud_build())
+	return clampf(clouds, 0.0, 0.75)
 
 func _draw() -> void:
 	for rect in _draw_rects:

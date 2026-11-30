@@ -36,6 +36,13 @@ uniform float haze : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 haze_color : source_color = vec3(0.78, 0.82, 0.9);
 uniform float alpine : hint_range(0.0, 1.0) = 0.0;
 uniform float gloom : hint_range(0.0, 1.0) = 0.0;
+// A storm overhead (Storm.dark): the sun gone, the light flat and slate
+// under the cloud; [snowy] 1 makes it a snowstorm's pale light instead.
+uniform float storm : hint_range(0.0, 1.0) = 0.0;
+uniform float snowy : hint_range(0.0, 1.0) = 0.0;
+// Lightning: for a moment everything not already lit by a lamp is thrown
+// into cold white light.
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
 
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -64,7 +71,7 @@ void fragment() {
 	float base_lum = 0.0;
 	float base_sat = 0.0;
 	float lit = 0.0;
-	if (pale_light || low || high || alpenglow > 0.0 || gloom > 0.0 || night > 0.0) {
+	if (pale_light || low || high || alpenglow > 0.0 || gloom > 0.0 || night > 0.0 || storm > 0.0 || flash > 0.0) {
 		base = c / max(tint, vec3(0.05));
 		base_lum = luma(base);
 		base_sat = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b));
@@ -126,7 +133,9 @@ void fragment() {
 	// paving; up high the domes and snow catch it strongly.
 	if (alpenglow > 0.0) {
 		float rock = smoothstep(0.5, 0.72, base_lum) * (1.0 - smoothstep(0.1, 0.24, base_sat)) * (1.0 - lit);
-		g = mix(g, base * tint_lum * alpen_color * 1.35, rock * alpenglow * (0.3 + alpine * 0.5));
+		// the glowing rock is brighter than the shaded ground around it: the
+		// last sun is still on it when the floor has lost it
+		g = mix(g, base * max(tint_lum, 0.62) * alpen_color * 1.38, rock * alpenglow * (0.42 + alpine * 0.43));
 	}
 
 	// Storm light: under the thunderheads the colour goes out of the meadow
@@ -135,6 +144,20 @@ void fragment() {
 		float sl = luma(g);
 		g = mix(g, vec3(sl) * vec3(0.82, 0.88, 0.97), gloom * 0.38 * (1.0 - lit));
 		g *= 1.0 - gloom * 0.1 * (1.0 - lit);
+	}
+
+	// A rain or snow day: no sun, so no hard light and no warm and cool
+	// sides; everything sits in the same soft grey. Rain light is dim and
+	// slate, and the wet greens stay deep rather than washing out; a
+	// snowstorm is brighter and nearly colourless. The darkest darks lift a
+	// little, as they do through falling water.
+	if (storm > 0.0) {
+		float sl = luma(g);
+		vec3 rainy = mix(vec3(sl), g, 0.78) * vec3(0.8, 0.87, 0.95) * 0.84;
+		vec3 snowing = mix(vec3(sl), g, 0.62) * vec3(0.93, 0.96, 1.0) * 0.95;
+		vec3 under = mix(rainy, snowing, snowy);
+		under = mix(under, vec3(0.34, 0.37, 0.42) * tint_lum, 0.08);
+		g = mix(g, under, storm * (1.0 - lit) * (1.0 - gloom * 0.6));
 	}
 
 	// Night: colour drains from what the lamps don't reach. Up high the
@@ -152,6 +175,12 @@ void fragment() {
 		g = mix(g, max(g, haze_color * 0.18 * tint_lum), haze * 0.5);
 		g = mix(g, vec3(luma(g)), haze * 0.12);
 		g = mix(g, haze_color * tint, haze * 0.06);
+	}
+
+	// Lightning lights the whole scene at once, cold and without shadow.
+	if (flash > 0.0) {
+		vec3 struck = mix(vec3(luma(base)), base, 0.45) * vec3(0.86, 0.92, 1.0) * 0.9 + vec3(0.03, 0.035, 0.05);
+		g = mix(g, max(g, struck), flash * (1.0 - lit));
 	}
 
 	vec2 d = (SCREEN_UV - 0.5) * vec2(1.0, 0.78);

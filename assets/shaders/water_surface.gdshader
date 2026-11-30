@@ -53,10 +53,37 @@ uniform bool river_runs = false;
 // and richer golden-hour sun-path glints.
 uniform bool high_quality = false;
 
+// Rain falling on the water now (0..1): rings where the drops land.
+uniform float rain : hint_range(0.0, 1.0) = 0.0;
+// The sky's clouds, mirrored in open water: how much of the sky they cover
+// (0 none), where they have drifted to (world pixels, CloudShadows' own
+// drift, so the reflections travel with the shadows on the ground), their
+// colour in this light (white at noon, rose and gold at sunset) and how
+// strongly still water shows them.
+uniform float cloud_cover : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 cloud_drift = vec2(0.0);
+uniform vec3 cloud_color : source_color = vec3(0.94, 0.96, 1.0);
+uniform float cloud_amount : hint_range(0.0, 1.0) = 0.0;
+// Moonlight on the ripples (0 new moon or cloud, 1 a clear full moon).
+uniform float moon : hint_range(0.0, 1.0) = 0.0;
+
 varying vec2 world_pos;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float hash2(vec2 p) {
+	p = fract(p * vec2(0.1031, 0.1030));
+	p += dot(p, p.yx + 33.33);
+	return fract((p.x + p.y) * p.x);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 // Crisp dual-wave underwater caustic web in art-pixel space.
@@ -172,6 +199,20 @@ void fragment() {
 		// the open water takes the sky's colour, a little more out in the middle
 		float sky_k = sky_amount * (found ? smoothstep(0.0, reach, d) : 1.0);
 		c = mix(c, c * 0.55 + sky * 0.55, sky_k);
+		// Clouds in the water. The same field that throws the cloud shadows
+		// (cloud_shadows.gdshader), seen from below: shifted, so a cloud's
+		// reflection doesn't sit on its own shadow, and pulled about a
+		// little by the ripples. It shows out in open water, clear of the
+		// dark reflections of the bank, and a running river breaks it up.
+		if (cloud_amount > 0.0) {
+			vec2 cp = (wp + cloud_drift + vec2(410.0, -260.0) + vec2(wave * 3.0, bend * 4.0)) / 300.0;
+			cp.y *= 1.4;
+			float cn = vnoise(cp) * 0.62 + vnoise(cp * 2.3 + 7.1) * 0.28 + vnoise(cp * 5.1 + 3.7) * 0.1;
+			float edge = 1.0 - cloud_cover;
+			float cloud = floor(smoothstep(edge - 0.1, edge + 0.2, cn) * 3.0 + 0.5) / 3.0;
+			float open_k = found ? smoothstep(3.0, reach * 0.8, d) : 1.0;
+			c = mix(c, c * 0.35 + cloud_color * 0.72, cloud * cloud_amount * open_k * (1.0 - crest * 0.5));
+		}
 		if (found) {
 			// the reflection: the bank's own pixels mirrored about the waterline,
 			// pulled side to side by the ripples (more the further out)
@@ -211,6 +252,27 @@ void fragment() {
 			float open_k = found ? smoothstep(2.0, 12.0, d) : 1.0;
 			float streak = smoothstep(0.82, 0.99, sin(ap.y * 0.92 + bend * 2.2 - t * 2.1)) * smoothstep(0.3, 0.95, patch);
 			c += sun * streak * open_k * clear * daylight * (0.14 + glow * 0.28);
+		}
+		// Moonlight: the crests that would catch the sun by day catch the
+		// moon, silver, on a clear night.
+		if (moon > 0.0) {
+			c += vec3(0.8, 0.88, 1.0) / max(tint, vec3(0.15)) * (smoothstep(0.55, 0.99, sheen) * 0.5 + sheen * 0.12) * moon;
+		}
+		// Rain: each drop leaves a ring that spreads and fades. Cells of 14
+		// art pixels each get a drop at a new spot every beat; harder rain
+		// fills more of the cells.
+		if (rain > 0.0) {
+			vec2 cell = floor(ap / 14.0);
+			float h = hash2(cell + 7.0);
+			float beat = t * (1.1 + h * 0.7) + h * 10.0;
+			float cyc = floor(beat);
+			float age = beat - cyc;
+			if (hash2(cell + cyc * 1.37) < 0.25 + rain * 0.7) {
+				vec2 ctr = (cell + 0.25 + 0.5 * vec2(hash2(cell + cyc + 3.7), hash2(cell + cyc + 11.3))) * 14.0;
+				vec2 to = (ap - ctr) * vec2(1.0, 1.7);
+				float ring = 1.0 - smoothstep(0.0, 1.1, abs(length(to) - age * 5.0));
+				c += vec3(0.78, 0.88, 0.98) * ring * (1.0 - age) * (0.3 + 0.25 * daylight);
+			}
 		}
 		// stars on still water after dark, each twinkling on its own beat
 		if (stars > 0.0) {

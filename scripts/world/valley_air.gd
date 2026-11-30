@@ -23,6 +23,8 @@ var _mat: ShaderMaterial
 var _time := 0.0
 ## How far World has moved the world at seams (see the shader's anchor).
 var _anchor := Vector2.ZERO
+## The storm in the air now, eased toward Storm.murk() (-1: not yet read).
+var _murk := -1.0
 
 
 func _ready() -> void:
@@ -57,7 +59,14 @@ func _process(delta: float) -> void:
 			mist = lerpf(mist, _mist_at(world.seam.neighbor.region_id), share)
 		var weather := Weather.today()
 		rays = Sun.golden() * (1.0 - smoothstep(0.6, 0.9, weather.clouds))
-	visible = mist > 0.01 or rays > 0.01
+	var veil := 0.0
+	if region and not region.indoors:
+		_murk = Storm.murk() if _murk < 0.0 else move_toward(_murk, Storm.murk(), delta * 0.25)
+		veil = _murk
+		# low cloud drags along the ground while it storms, and when a
+		# shower has passed the wet ground steams as the sun comes back
+		mist = maxf(mist, maxf(_murk * 0.3, steam()))
+	visible = mist > 0.01 or rays > 0.01 or veil > 0.01
 	if not visible:
 		return
 	_time += delta
@@ -67,6 +76,8 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("time", _time)
 	_mat.set_shader_parameter("mist", mist)
 	_mat.set_shader_parameter("rays", rays)
+	_mat.set_shader_parameter("veil", veil)
+	_mat.set_shader_parameter("veil_snow", Storm.snowy())
 	_mat.set_shader_parameter("high_quality", LitSprites.active())
 	_mat.set_shader_parameter("ray_dir", Vector2(away.x, away.y * 0.62 + 0.25))
 	# Mist catches the colour of the low sun. Up in the high country the dawn
@@ -75,6 +86,8 @@ func _process(delta: float) -> void:
 	if share > 0.0:
 		high_air = lerpf(high_air, 1.0 if HighCountry.is_high(world.seam.neighbor.region_id) else 0.0, share)
 	var cold := Color(0.86, 0.9, 0.97).lerp(Color(0.9, 0.94, 1.0), high_air)
+	# under a storm the mist is cloud: greyer, with no sun in it
+	cold = cold.lerp(Color(0.74, 0.78, 0.84).lerp(Color(0.9, 0.92, 0.96), Storm.snowy()), veil)
 	_mat.set_shader_parameter("mist_color", cold.lerp(Color(1.0, 0.88, 0.78), Sun.golden() * lerpf(0.6, 0.4, high_air)))
 	var size := get_viewport_rect().size
 	var camera := get_viewport().get_camera_2d()
@@ -90,6 +103,20 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(_view, Color.WHITE)
+
+
+## Steam off the wet ground after the high country's afternoon shower has
+## passed (0..1): it rises as the rain stops and is gone within the hour or
+## two the ground stays wet.
+static func steam() -> float:
+	if Climate.shower_strength() <= 0.0 or Climate.elevation() < Climate.SHOWER_FT:
+		return 0.0
+	var since := Climate.since_storm()
+	if since < 0.0:
+		return 0.0
+	var up := smoothstep(Climate.SHOWER_HOURS - 0.2, Climate.SHOWER_HOURS + 0.15, since)
+	var gone := 1.0 - smoothstep(Climate.SHOWER_HOURS + 0.5, Climate.SHOWER_WET, since)
+	return 0.5 * up * gone * (1.0 - Sun.night())
 
 
 static var _mist_key := -1
