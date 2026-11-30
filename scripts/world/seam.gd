@@ -83,8 +83,10 @@ static func candidates(region: Region) -> Array[RegionExit]:
 
 ## The seam from [param region] through [param exit] into [param neighbor],
 ## or null if the two maps don't meet edge to edge there. [param nudged]
-## slides the neighbor by the measured nudge (see NUDGES_PATH).
-static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := true) -> Seam:
+## slides the neighbor by the measured nudge (see NUDGES_PATH), and where both
+## are in the ValleyAtlas, unless [param placed] is false, puts it where the
+## atlas does.
+static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := true, placed := true) -> Seam:
 	if neighbor.indoors:
 		return null
 	var bounds := region.get_bounds()
@@ -102,6 +104,11 @@ static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := t
 	if nudged:
 		seam.offset += Vector2(absf(side.y), absf(side.x)) * nudge(region.region_id, exit.name)
 		seam.offset -= Vector2(side) * OVERLAP
+		# Both in the atlas: it says where, so every way round a loop of
+		# seams agrees, and the areas laid out together tile (ValleyAtlas).
+		var at := ValleyAtlas.delta(region.region_id, neighbor.region_id) if placed else Vector2.INF
+		if at != Vector2.INF:
+			seam.offset = at
 	seam.span = seam._shared_span(region, bounds)
 	return seam
 

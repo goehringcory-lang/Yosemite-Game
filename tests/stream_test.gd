@@ -81,8 +81,11 @@ func _check_streaming(world: Node) -> void:
 	check(went.is_empty() and came.is_empty(), "crossing streams nothing in or out: both stay laid out (%s / %s)" % [came, went])
 	check(stream.loaded_regions()[0] == world.region, "the area the player is in comes first")
 	check(stream.to_current(world.region, spot) == spot, "and is at the origin now")
-	# Walking away from the edge takes the Village away.
-	world.player.global_position = world.region.to_global(world.region.get_bounds().get_center())
+	# Walking away from the edge takes the Village away (over by the far
+	# edge: in a map this narrow, from the middle the Village is still in
+	# sight, laid out around it from the ValleyAtlas).
+	var far: Rect2 = world.region.get_bounds()
+	world.player.global_position = world.region.to_global(Vector2(far.position.x + 300.0, far.get_center().y))
 	for i in 30:
 		await get_tree().process_frame
 	check("yosemite_village" in went and not stream.is_streamed(world._regions["yosemite_village"]),

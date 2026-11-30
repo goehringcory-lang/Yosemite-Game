@@ -55,6 +55,12 @@ const FACE_AWAY_NEAR := 160.0
 ## How far a camera limit the view is up against opens a tick (see
 ## _fit_limits): a little over walking pace.
 const LIMIT_EASE := 4
+## In an area placed in the ValleyAtlas, the other atlas areas are laid out
+## too (besides the seam's) once their ground comes this near the view
+## (pixels: a few seconds' walk ahead of it showing), and taken away past
+## EXTRA_FAR.
+const EXTRA_NEAR := 240.0
+const EXTRA_FAR := 400.0
 ## Where the player was when the limits were last fitted (see _fit_limits).
 var _limits_from := Vector2.INF
 
@@ -109,6 +115,12 @@ var _started := false
 ## The region laid beside this one where a road runs off the map edge, while
 ## the player is near that edge (see Seam), so they walk across with no fade.
 var seam: Seam
+## The other areas laid out around this one besides the seam's, where both
+## are placed in the ValleyAtlas: by region id (see _update_extras).
+var _extras: Dictionary = {}
+## The frame a region was last set up a step on while walking, so two set-up
+## steps never share a frame.
+var _stepped_frame := -1
 ## Seams found so far, by region id and then exit name: a Seam, or null where
 ## the exit turned out not to meet the next map edge to edge.
 var _seams: Dictionary = {}
@@ -272,6 +284,7 @@ func _process(delta: float) -> void:
 	_pump_preload()
 	_let_go_a_little()
 	_update_seam()
+	_update_extras()
 	_place_check -= delta
 	if _place_check <= 0.0:
 		_place_check = 0.25
@@ -771,6 +784,7 @@ func _enter_region(id: String, spawn_name := "", staged_seams := false) -> void:
 	Sound.let_go(region)
 	var left := region.region_id if region else ""
 	_drop_seam()
+	_clear_extras()
 	var at := player.global_position
 	if player.get_parent():
 		player.get_parent().remove_child(player)
@@ -798,6 +812,7 @@ func _enter_region(id: String, spawn_name := "", staged_seams := false) -> void:
 	# Beside a seam, lay the next region out now, while the screen is dark,
 	# so the camera starts out looking over the edge.
 	_update_seam(not staged_seams, staged_seams)
+	_update_extras(not staged_seams)
 	_fit_camera()
 	_settle_view()
 	_arrive()
@@ -893,6 +908,7 @@ func _get_region(id: String) -> Region:
 ## its sprites a call, LIT_BUDGET_USEC long, unless [param all_at_once]).
 ## Once done it is in [member _regions].
 func _set_up_step(id: String, all_at_once := true) -> void:
+	_stepped_frame = Engine.get_process_frames()
 	var made: Region = _setting_up.get(id)
 	var step: int = made.get_meta("set_up_step", 0) if made else 0
 	match step:
@@ -1039,6 +1055,7 @@ func _settle_seams() -> void:
 				_set_up_step(id)
 		await get_tree().process_frame
 	_update_seam(true)
+	_update_extras(true)
 	_fit_camera()
 	_settle_view()
 
@@ -1139,7 +1156,12 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	seam = next
 	seam.neighbor.position = seam.offset
 	RegionTextures.restore(seam.neighbor)
-	add_child(seam.neighbor)
+	# laid out already, around this one (see _update_extras): it stays
+	# where it is, and only its edge opens
+	if _extras.get(seam.neighbor.region_id) == seam.neighbor:
+		_extras.erase(seam.neighbor.region_id)
+	if seam.neighbor.get_parent() != self:
+		add_child(seam.neighbor)
 	seam.open(region)
 	# behind the region the player is in, which draws over its own edges
 	move_child(seam.neighbor, 0)
@@ -1178,12 +1200,136 @@ func _drop_seam(fit := true) -> void:
 		return
 	seam.close()
 	if seam.neighbor.get_parent() == self:
-		remove_child(seam.neighbor)
-	seam.neighbor.position = Vector2.ZERO
+		# still in sight in the atlas: it stays laid out, as one of those
+		# around this one, so nothing goes on screen
+		if _keeps_as_extra(seam.neighbor):
+			_extras[seam.neighbor.region_id] = seam.neighbor
+		else:
+			remove_child(seam.neighbor)
+			seam.neighbor.position = Vector2.ZERO
 	seam = null
 	if region and fit:
 		_fit_camera(not _busy)
 	stream.sync()
+
+
+## Where the areas tile (see ValleyAtlas), lays out every other area of the
+## atlas whose ground comes within EXTRA_NEAR of the view, each where the
+## atlas puts it beside this one, and takes away those past EXTRA_FAR; the
+## seam's own area is laid out by _update_seam as ever. So at a corner where
+## three or four areas meet, all of them are there, and walking about one
+## never goes from the screen for another. Walking, an area set up for the
+## first time is set up a step a frame (never two set-up steps a frame);
+## [param now] (behind a fade) does it at once.
+func _update_extras(now := false) -> void:
+	if region == null or player == null:
+		return
+	if region.indoors or not ValleyAtlas.has(region.region_id):
+		if not _extras.is_empty():
+			_clear_extras()
+			_fit_camera(not _busy)
+			stream.sync()
+		return
+	if _busy and not now:
+		return
+	var view := _view_rect()
+	var changed := false
+	for id: String in _extras.keys():
+		var kept: Region = _extras[id]
+		if not is_instance_valid(kept) or not _keeps_as_extra(kept, view):
+			_take_extra(id)
+			changed = true
+	var near := view.grow(EXTRA_NEAR)
+	for id: String in ValleyAtlas.ids():
+		if id == region.region_id or _extras.has(id) or (seam and seam.neighbor.region_id == id):
+			continue
+		if not _extra_fits(id, near):
+			continue
+		if not _regions.has(id):
+			if now:
+				_get_region(id)
+			elif not _region_ready(id):
+				_want_loaded(id)
+				continue
+			elif _stepped_frame == Engine.get_process_frames() or _setting_up.size() > 1:
+				continue
+			else:
+				_set_up_step(id, false)
+				continue
+		_put_extra(id)
+		changed = true
+	if changed:
+		_fit_camera(not _busy and not now, not now)
+		stream.sync()
+
+
+## May atlas area [param id] be laid out around this one, its ground within
+## [param rect] (this region's coordinates)? Not where it would lie over the
+## seam's area, when that isn't in the atlas (two maps on one spot).
+func _extra_fits(id: String, rect: Rect2) -> bool:
+	var at := ValleyAtlas.rect_in(region.region_id, id)
+	if not at.has_area() or not at.intersects(rect):
+		return false
+	if seam and not ValleyAtlas.has(seam.neighbor.region_id) and at.intersects(seam.neighbor_bounds().grow(-Seam.OVERLAP)):
+		return false
+	return true
+
+
+## Should [param r], laid out in the world, stay laid out around this region?
+func _keeps_as_extra(r: Region, view := Rect2()) -> bool:
+	if _busy or region == null or region.indoors or r.indoors:
+		return false
+	if ValleyAtlas.delta(region.region_id, r.region_id) == Vector2.INF:
+		return false
+	if not view.has_area():
+		view = _view_rect()
+	return _extra_fits(r.region_id, view.grow(EXTRA_FAR))
+
+
+## What the camera sees now, in this region's coordinates.
+func _view_rect() -> Rect2:
+	var camera := _camera()
+	var half := get_viewport().get_visible_rect().size / camera.zoom / 2.0
+	var at := region.to_local(camera.get_screen_center_position() if camera.is_inside_tree() else player.global_position)
+	return Rect2(at - half, half * 2.0)
+
+
+func _put_extra(id: String) -> void:
+	var r: Region = _regions[id]
+	r.position = ValleyAtlas.delta(region.region_id, id)
+	RegionTextures.restore(r)
+	if r.get_parent() != self:
+		if r.get_parent():
+			r.get_parent().remove_child(r)
+		add_child(r)
+	# behind the region the player is in, like the seam's
+	move_child(r, 0)
+	_extras[id] = r
+
+
+func _take_extra(id: String) -> void:
+	var r: Region = _extras.get(id)
+	_extras.erase(id)
+	if is_instance_valid(r) and r.get_parent() == self and r != region and not (seam and seam.neighbor == r):
+		remove_child(r)
+		r.position = Vector2.ZERO
+
+
+func _clear_extras() -> void:
+	for id: String in _extras.keys():
+		_take_extra(id)
+
+
+## The areas laid out beside the one the player is in: the seam's, then
+## those around it from the atlas.
+func laid_neighbors() -> Array[Region]:
+	var laid: Array[Region] = []
+	if seam and is_instance_valid(seam.neighbor):
+		laid.append(seam.neighbor)
+	for r: Region in _extras.values():
+		if is_instance_valid(r) and not r in laid:
+			laid.append(r)
+	return laid
 
 
 func _physics_process(_delta: float) -> void:
@@ -1234,6 +1380,14 @@ func _cross_seam() -> void:
 	var at := player.global_position + shift
 	region = seam.neighbor
 	region.position = Vector2.ZERO
+	# the areas laid out around move with everything else, to where the
+	# atlas puts them beside the new one (or go, if it isn't in it)
+	for id: String in _extras.keys():
+		var placed := ValleyAtlas.delta(region.region_id, id)
+		if placed == Vector2.INF:
+			_take_extra(id)
+		else:
+			(_extras[id] as Region).position = placed
 	# before the player moves in, so the exit back they land on stays quiet
 	seam = back
 	_known_back(behind, back)
@@ -1494,31 +1648,45 @@ func _camera() -> Camera2D:
 ## one. Where one is wider than the other, the SeamBackdrop forest fills in.
 ## [param soon]: see _lay_seam.
 func _fit_camera(ease := false, soon := false) -> void:
+	var laid := laid_neighbors()
 	var bounds := region.get_bounds()
-	if seam:
-		bounds = bounds.merge(seam.neighbor_bounds())
+	for r in laid:
+		bounds = bounds.merge(_bounds_here(r))
 	_fit_limits(ease)
-	if seam:
-		# The woods are laid out from one of the two maps (the same one
-		# whichever side the player is on), so crossing the seam, which moves
-		# both maps, moves the woods with them and changes nothing in them.
-		var frame: Vector2 = (region if region.region_id < seam.neighbor.region_id else seam.neighbor).position
+	if not laid.is_empty():
+		# The woods are laid out from one of the maps (the same one
+		# whichever the player is in: the first by region id), so crossing
+		# a seam, which moves them all, moves the woods with them and
+		# changes nothing in them.
+		var all: Array[Region] = [region]
+		all.append_array(laid)
+		# in the same order from any of them, too
+		all.sort_custom(func(a: Region, b: Region) -> bool: return a.region_id < b.region_id)
+		var frame: Vector2 = all[0].position
+		# in the atlas, its own origin: one frame for all its areas, so
+		# areas coming and going around the player leave the woods be
+		if all.all(func(r: Region) -> bool: return ValleyAtlas.has(r.region_id)):
+			frame = region.position - ValleyAtlas.pos(region.region_id)
 		backdrop.position = frame
-		var mine := region.get_bounds()
-		var theirs := seam.neighbor_bounds()
-		mine.position -= frame
-		theirs.position -= frame
-		var maps: Array[Rect2] = [mine, theirs]
-		var skies := [SeamBackdrop.skies_of(region, mine), SeamBackdrop.skies_of(seam.neighbor, theirs)]
-		var places := [[region.region_id, region.hub_id], [seam.neighbor.region_id, seam.neighbor.hub_id]]
-		# in the same order from either side, too
-		if seam.neighbor.region_id < region.region_id:
-			maps.reverse()
-			skies.reverse()
-			places.reverse()
+		var maps: Array[Rect2] = []
+		var skies := []
+		var places := []
+		for r in all:
+			var rect := _bounds_here(r)
+			rect.position -= frame
+			maps.append(rect)
+			skies.append(SeamBackdrop.skies_of(r, rect))
+			places.append([r.region_id, r.hub_id])
 		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon)
 	else:
 		backdrop.cover(Rect2())
+
+
+## [param r]'s map bounds in the current region's coordinates (r laid out).
+func _bounds_here(r: Region) -> Rect2:
+	var rect := r.get_bounds()
+	rect.position += r.position - region.position
+	return rect
 
 
 ## The camera's limits: the map's edges, or beside a seam, both maps' along
@@ -1546,6 +1714,22 @@ func _fit_limits(ease := false) -> void:
 		var axis := 0 if seam.side.x != 0 else 1
 		lo[axis] = outer_lo[axis]
 		hi[axis] = outer_hi[axis]
+	# the areas laid out around this one (ValleyAtlas) open the view the
+	# same way, over the edge each lies beside
+	for r: Region in _extras.values():
+		if not is_instance_valid(r):
+			continue
+		var theirs := _bounds_here(r)
+		var side := _side_beside(bounds, theirs)
+		if side == Vector2i.ZERO:
+			continue
+		outer_lo = outer_lo.min(theirs.position)
+		outer_hi = outer_hi.max(theirs.end)
+		var axis := 0 if side.x != 0 else 1
+		if side[axis] < 0:
+			lo[axis] = minf(lo[axis], theirs.position[axis])
+		else:
+			hi[axis] = maxf(hi[axis], theirs.end[axis])
 	var want := [floori(lo.x), floori(lo.y), ceili(hi.x), ceili(hi.y)]
 	# Moved somewhere by a script (a shot, a nudge out of a wall), not by
 	# walking: the view jumps there anyway, so the limits do too.
@@ -1581,6 +1765,23 @@ func _fit_limits(ease := false) -> void:
 	camera.limit_top = want[1]
 	camera.limit_right = want[2]
 	camera.limit_bottom = want[3]
+
+
+## Which edge of [param bounds] [param other] lies beside (sharing a stretch
+## of it, no further off it than a seam's overlap and a little), or ZERO.
+static func _side_beside(bounds: Rect2, other: Rect2) -> Vector2i:
+	var slack := Seam.OVERLAP + 32.0
+	var shares_y := minf(bounds.end.y, other.end.y) - maxf(bounds.position.y, other.position.y) > slack
+	var shares_x := minf(bounds.end.x, other.end.x) - maxf(bounds.position.x, other.position.x) > slack
+	if shares_y and absf(other.end.x - bounds.position.x) <= slack:
+		return Vector2i.LEFT
+	if shares_y and absf(other.position.x - bounds.end.x) <= slack:
+		return Vector2i.RIGHT
+	if shares_x and absf(other.end.y - bounds.position.y) <= slack:
+		return Vector2i.UP
+	if shares_x and absf(other.position.y - bounds.end.y) <= slack:
+		return Vector2i.DOWN
+	return Vector2i.ZERO
 
 
 func _set_paused(paused: bool) -> void:

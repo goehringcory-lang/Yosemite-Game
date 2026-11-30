@@ -1,0 +1,17 @@
+{
+	"_note": "Where each Valley floor area sits in one shared frame: at = its origin (px), bounds = its own map bounds (Region.get_bounds, its own px). See scripts/world/valley_atlas.gd.",
+	"regions": {
+		"big_oak_flat_junction": {"at": [-6464, 561], "bounds": [0, 0, 2048, 1152]},
+		"el_capitan_meadow": {"at": [-4480, 561], "bounds": [0, 0, 2560, 1472]},
+		"leidig_meadow": {"at": [-1984, 784], "bounds": [0, 0, 2048, 1152]},
+		"yosemite_village": {"at": [0, 0], "bounds": [0, 0, 3840, 2048]},
+		"ahwahnee_meadow": {"at": [3776, 721], "bounds": [0, 0, 2048, 1152]},
+		"the_ahwahnee": {"at": [5760, -675], "bounds": [0, 0, 3072, 2048]},
+		"upper_pines": {"at": [8896, 1082], "bounds": [0, 0, 2048, 1536]},
+		"happy_isles": {"at": [10880, 695], "bounds": [0, 0, 2304, 1408]},
+		"tenaya_creek": {"at": [13120, 1201], "bounds": [0, 0, 2048, 1152]},
+		"mirror_lake": {"at": [15104, 702], "bounds": [0, 0, 2304, 1408]},
+		"tenaya_canyon": {"at": [17344, 702], "bounds": [0, 0, 1536, 1152]},
+		"crows_camp": {"at": [18816, 446], "bounds": [0, 0, 1536, 1088]}
+	}
+}
