@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_2.png" id="po_car_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_7.png" id="po_car_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_10.png" id="po_car_c"]
+[ext_resource type="Resource" path="res://data/characters/hikers/scope_regular.tres" id="scope_regular_r"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_po_car"]
 size = Vector2(48, 24)
@@ -84,3 +85,10 @@ offset = Vector2(0, -40)
 [node name="Collision" type="CollisionShape2D" parent="PulloutCarC"]
 position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_po_car")
+
+[node name="DotPemberton" parent="." instance=ExtResource("1_r")]
+character = ExtResource("scope_regular_r")
+spot = "meadow"
+offset = Vector2(60, 40)
+wander_radius = 8
+only_on_step = "reyes_space_scope:0"

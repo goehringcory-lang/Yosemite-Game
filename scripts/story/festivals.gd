@@ -17,6 +17,21 @@ extends Node
 ##   Ahwahnee since 1927, which Ansel Adams staged for decades.
 ## Native gatherings (an acorn time, Indian Field Days) wait for the tribal
 ## review, like the rest of the Native cast's new lines.
+##
+## And the High Sierra Camps (HighSierraCamps) keep summer parties of their
+## own, the crews' own traditions (invented for the game), each hosted by the
+## camp's manager, at the camp, on a summer evening (CAMP_FESTIVALS):
+## - Sunrise Prom: a high school prom in hiking boots, under the full moon.
+## - The Merced Lake Beach Party: grass skirts, lemonade, and the volleyball
+##   final, crew against guests.
+## - Space Camp at Vogelsang, on the new moon: cardboard rockets and the
+##   darkest sky in the park.
+## - Megatron at Glen Aulin, the night before the camps close: a bear eleven
+##   feet tall made of cardboard boxes, his head hauled up from the Valley.
+## Each has a lead-up quest given in the Valley (see CAMP_FESTIVALS).
+## Each camp's crew is dressed for it (CampFestivalField) and has something
+## to say that day (camp_talk). Wilderness rules hold: no fire, no amplified
+## music, everything packs out on the mules.
 
 signal changed
 
@@ -67,8 +82,121 @@ const FESTIVALS := [
 		"reward": {"cheddar_wedge": 2, "bread_pudding": 2, "chocolate_bar": 2, "lamon_apple": 2}, "points": 100},
 ]
 
+## The High Sierra Camps' festivals, like FESTIVALS plus "camp" (the camp's
+## id in HighSierraCamps); the host is its manager. Each needs its lead-up
+## quest ("quest", given in the Valley): "ready" is the ability the quest
+## sets when you hand its "deliver" items to the camp's manager (any day the
+## camps are open), or for the prom "ready_item" is the gown you wear, and
+## "sets" is marked at the party. "ask_lines" are what the host says when
+## it isn't ready, "done_lines" when it is; "crew" are lines for the rest of
+## the crew that day, by role.
+## "dance" (prom), "serve" (the Beach Party) and "stars" (Space Camp) add a
+## choice before the reward.
+const CAMP_FESTIVALS := [
+	{"id": "sunrise_prom", "name": "Sunrise Prom", "camp": "sunrise", "season": 1, "day": 14, "hours": [18, 21],
+		"host": "hsc_sunrise_manager",
+		"lines": [
+			"Welcome to Sunrise Prom! The theme is \"A Night Under the Actual Stars.\"",
+			"Formal wear is required. Formal wear is whatever you carried up the trail.",
+		],
+		"quest": "marchand_prom_gown", "ready_item": "prom_dress", "sets": "hsc_prom_danced",
+		"ask_lines": ["No gown? Oh, honey. Hiking shorts are formal wear up here, but you'd shine in a real one. They say the Ahwahnee's chef keeps a whole trunk of them."],
+		"done_lines": [
+			"Look at you! A real gown, and hiking boots under it. That's the Sunrise look exactly.",
+			"The band is a guitar and a washtub bass. They know three songs. This is the slow one.",
+		],
+		"dance": "Who will you ask to dance?",
+		"after_lines": [
+			"And now, by a vote of everyone still awake, your Prom Royalty! Hold still, the crown is tinfoil.",
+			"Last dance at nine. Quiet hours wait for no prom king, and no prom queen either.",
+		],
+		"crew": {
+			"cook": ["The punch is powdered lemonade. I made it with snowmelt, so it's fancy.",
+				"Leftover cake goes straight back in the bear box. Even on prom night."],
+			"housekeeper": ["Every prom needs a photo backdrop. Ours is a bedsheet painted like the Cathedral Range, in front of the actual Cathedral Range."],
+		},
+		"reward": {"tinfoil_crown": 1, "chocolate_bar": 2, "wildflower_honey_cake": 1}, "points": 100},
+	{"id": "beach_party", "name": "The Merced Lake Beach Party", "camp": "merced_lake", "season": 1, "day": 21, "hours": [16, 20],
+		"host": "hsc_merced_lake_manager",
+		"lines": [
+			"Surf's up! Well, the lake's flat. Welcome to the Merced Lake Beach Party anyway!",
+			"Grass skirts from the packers, sunglasses from the lost and found, and the volleyball final at six: crew against guests.",
+		],
+		"quest": "greg_beach_ball", "ready": "hsc_ball_delivered",
+		"deliver": {"items": {"beach_volleyball": 1}, "lines": [
+			"A brand new ball! Well, a river-washed one. Ours has more patches than a packer's jeans.",
+			"It's going straight in the crate for the Beach Party. Summer 21, by the lake. Bring your best serve."]},
+		"ask_lines": ["The final's off unless somebody finds us a ball. Ours split on a granite serve. Greg down on the Merced in the Valley swears he hooked one once."],
+		"serve": "Which side will you play for in the final?",
+		"after_lines": [
+			"What a match! The Golden Spatula goes to the best player on the sand, and tonight that's you.",
+			"It's a real spatula, sprayed gold. The cook wants it back by breakfast. Last swim before dark, and stay off the meadow.",
+		],
+		"crew": {
+			"cook": ["Lemonade on ice. The ice is snow from up by Vogelsang, carried down in a cooler on a mule. Luxury.",
+				"I'm the crew's secret weapon. Twenty summers flipping pancakes, I can bump anything."],
+			"housekeeper": ["Sunscreen, everybody! We're at seven thousand feet, the sun doesn't care that it's a party.",
+				"I keep score in chalk on the dining tent step. Nobody checks my math."],
+		},
+		"reward": {"golden_spatula": 1, "bread_pudding": 2, "trail_mix": 1}, "points": 100},
+	{"id": "space_camp", "name": "Space Camp at Vogelsang", "camp": "vogelsang", "season": 1, "day": 27, "hours": [19, 21],
+		"host": "hsc_vogelsang_manager",
+		"lines": [
+			"Welcome to Space Camp! Highest camp on the loop, darkest sky in the park, and the new moon's on our side tonight.",
+			"Mission control is the dining tent. The rockets are cardboard. The stars are real.",
+		],
+		"quest": "reyes_space_scope", "ready": "hsc_scope_delivered",
+		"deliver": {"items": {"spotting_scope": 1}, "lines": [
+			"Is that... a real spotting scope? Search and Rescue's old one? Oh, Saturn is going to be so embarrassed.",
+			"It goes on the tripod by the dining tent for Space Camp, Summer 27. And it goes back down to Mateo when the camps close. Promise."]},
+		"ask_lines": ["Space Camp's no good with only eyeballs. We need a telescope, and we haven't got one. Mateo Reyes keeps Search and Rescue's cache in Camp 4; he might know where one is."],
+		"stars": "Where will you point the scope first?",
+		"star_lines": [
+			"Saturn! The rings, tilted, like a hat brim. Everybody in line says \"oh\" exactly the same way.",
+			"Jupiter and four little moons in a row, just like Galileo drew them. Come back in an hour and they'll have moved.",
+			"The Milky Way, down the middle, from Scorpius to Cassiopeia. In the scope it breaks into a million stars. At ten thousand feet you can see the dust lanes too.",
+		],
+		"after_lines": [
+			"Graduation! Every cadet gets a patch. Sewn by hand, by headlamp, by me.",
+			"Lights out at nine. Out here even the stars keep quiet hours.",
+		],
+		"crew": {
+			"cook": ["Astronaut food tonight: freeze-dried ice cream. It came up on a mule, which is not how NASA does it."],
+			"housekeeper": ["I made the rocket out of three boxes and a stovepipe. Glen Aulin wants the boxes back for Megatron."],
+		},
+		"reward": {"space_camp_patch": 1, "chocolate_bar": 2, "trail_mix": 1}, "points": 100},
+	{"id": "megatron", "name": "Megatron", "camp": "glen_aulin", "season": 2, "day": 9, "hours": [18, 21],
+		"host": "hsc_glen_aulin_manager",
+		"lines": [
+			"Megatron night! Every box that came up on a mule this summer is in that bear. He's eleven feet tall and structurally a suggestion.",
+		],
+		"quest": "kessler_megatron_cardboard", "ready": "hsc_megatron_cardboard",
+		"deliver": {"items": {"flattened_box": 6}, "lines": [
+			"Six boxes, all the way up from the Valley? You beautiful pack mule. That's his head, right there.",
+			"He goes up through the first days of fall, and on Fall 9 we finish him. Come to Megatron night."]},
+		"ask_lines": ["He's headless, poor thing. The mules bring boxes up, but never enough. Marty at the Mountain Shop in Curry Village knows where the Valley's cardboard goes."],
+		"done_lines": [
+			"Up the ladder goes his head, the one you hauled up from the Valley. And the pie tins for eyes... there. Megatron is complete.",
+			"Megatron is the only bear allowed in the dining tent. He's also the only one who's never tried.",
+			"Now the parade, once round camp by lantern, pot lids for the band. Then cocoa, and everybody signs him.",
+			"Tomorrow he gets flattened and rides out on the string. Pack it in, pack it out. Even gods.",
+		],
+		"crew": {
+			"cook": ["Pie tins for the eyes. Those were last night's pies. You're welcome."],
+			"housekeeper": ["I've been saving boxes since June. Megatron has a whole leg that used to be toilet paper."],
+		},
+		"reward": {"megatron_ear": 1, "chocolate_bar": 2, "bread_pudding": 1}, "points": 100},
+]
+const BOX := "flattened_box"
+const CORSAGE := "paper_corsage"
+## Megatron's cardboard: the recycling cages in the Valley (CardboardCage)
+## hand over this many boxes each, once a year, while the quest is on.
+const BOXES_PER_CAGE := 2
+
 ## Festival id -> the year you last went (talked with its host on the day).
 var attended: Dictionary = {}
+## Recycling cage id -> the year it last gave you boxes for Megatron.
+var cages_used: Dictionary = {}
 
 
 func _ready() -> void:
@@ -78,11 +206,28 @@ func _ready() -> void:
 
 func start_new_game() -> void:
 	attended = {}
+	cages_used = {}
 	changed.emit()
 
 
+## Every festival: the Valley's, then the camps' (only camps built in the
+## game).
+static func all() -> Array:
+	var out: Array = FESTIVALS.duplicate()
+	for festival: Dictionary in CAMP_FESTIVALS:
+		if _camp_built(festival.camp):
+			out.append(festival)
+	return out
+
+
+static func _camp_built(camp: String) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var camps: Node = tree.root.get_node_or_null("HighSierraCamps") if tree else null
+	return camps != null and camps.has_camp(camp) and camps.is_built(camp)
+
+
 func get_festival(id: String) -> Dictionary:
-	for festival: Dictionary in FESTIVALS:
+	for festival: Dictionary in FESTIVALS + CAMP_FESTIVALS:
 		if festival.id == id:
 			return festival
 	return {}
@@ -90,10 +235,20 @@ func get_festival(id: String) -> Dictionary:
 
 ## The festival on today's date, or {}.
 func today() -> Dictionary:
-	for festival: Dictionary in FESTIVALS:
-		if festival.season == GameClock.season and festival.day == GameClock.day:
+	return on_date(GameClock.season, GameClock.day)
+
+
+func on_date(season: int, day: int) -> Dictionary:
+	for festival: Dictionary in all():
+		if festival.season == season and festival.day == day:
 			return festival
 	return {}
+
+
+## The camp festival at [param camp] today, or {}.
+func camp_today(camp: String) -> Dictionary:
+	var festival := today()
+	return festival if festival.get("camp", "") == camp else {}
 
 
 ## True while today's festival is on (within its hours).
@@ -114,7 +269,7 @@ static func when_text(festival: Dictionary) -> String:
 
 ## "5 PM to 10 PM, at Camp Curry".
 static func hours_text(festival: Dictionary) -> String:
-	var host := QuestLog.get_character(festival.host)
+	var host := host_of(festival)
 	var where := host.home_now(QuestLog.is_completed) if host else ""
 	return "%s to %s%s" % [_hour_text(festival.hours[0]), _hour_text(festival.hours[1]), ", at %s" % where if where != "" else ""]
 
@@ -131,6 +286,18 @@ static func days_until(festival: Dictionary) -> int:
 	return posmod(then - now, 4 * GameClock.DAYS_PER_SEASON)
 
 
+## Who hosts [param festival]: one of the cast, or a camp's manager.
+static func host_of(festival: Dictionary) -> CharacterData:
+	return character_of(festival.host)
+
+
+static func character_of(id: String) -> CharacterData:
+	var character := QuestLog.get_character(id)
+	if character == null and ResourceLoader.exists("res://data/characters/staff/%s.tres" % id):
+		character = load("res://data/characters/staff/%s.tres" % id)
+	return character
+
+
 func _on_day_started() -> void:
 	var festival := today()
 	if festival.is_empty():
@@ -140,9 +307,11 @@ func _on_day_started() -> void:
 	get_tree().call_group("hud", "show_message", "Today: %s, %s." % [festival.name, hours_text(festival)])
 
 
-## Talk points for a first talk today: doubled on a festival day.
+## Talk points for a first talk today: doubled on a Valley festival day
+## (a camp's party is the camp's own).
 func talk_points(points: int) -> int:
-	return points * TALK_BONUS if not today().is_empty() else points
+	var festival := today()
+	return points * TALK_BONUS if not festival.is_empty() and not festival.has("camp") else points
 
 
 ## What [param character_id] has to say for today's festival, as dialogue
@@ -151,7 +320,7 @@ func talk_points(points: int) -> int:
 func talk_to(character_id: String) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	var festival := today()
-	if festival.is_empty() or festival.host != character_id or not is_on() or went_this_year(festival.id):
+	if festival.is_empty() or festival.has("camp") or festival.host != character_id or not is_on() or went_this_year(festival.id):
 		return lines
 	var speaker := _who(character_id)
 	if festival.id == "facelift":
@@ -186,7 +355,9 @@ func _give(festival: Dictionary) -> String:
 		Inventory.add(id, amount)
 		var item := ItemDB.get_item(id)
 		got.append(ItemDB.count_name(amount, item.display_name if item else id))
-	Friendship.add(festival.host, int(festival.points))
+	# the camps' crews keep no hearts
+	if QuestLog.get_character(festival.host):
+		Friendship.add(festival.host, int(festival.points))
 	changed.emit()
 	return "%s! Received %s." % [festival.name, ", ".join(got)]
 
@@ -197,12 +368,224 @@ func litter_today(hub_id: String) -> int:
 
 
 func _who(character_id: String) -> String:
-	var character := QuestLog.get_character(character_id)
+	var character := character_of(character_id)
 	return character.display_name if character else character_id
 
 
+# --- The High Sierra Camps' festivals -------------------------------------
+
+## The camp and role of a camp crew id "hsc_<camp>_<role>", or [] if it
+## isn't one.
+static func crew_of(character_id: String) -> Array:
+	if not character_id.begins_with("hsc_"):
+		return []
+	for role: String in CampCrews.ROLES:
+		if character_id.ends_with("_" + role):
+			return [character_id.trim_prefix("hsc_").trim_suffix("_" + role), role]
+	return []
+
+
+## The Merced Lake volleyball court, if [param player] is at it and it's
+## free.
+func _court(player: Node) -> VolleyballCourt:
+	if player == null or not player.is_inside_tree():
+		return null
+	var court := player.get_tree().root.find_child("VolleyballCourt", true, false) as VolleyballCourt
+	return court if court and court.is_inside_tree() and not court.is_busy() else null
+
+
+static func _date_key() -> String:
+	return "%d-%d-%d" % [GameClock.year, GameClock.season, GameClock.day]
+
+
+## True if [param festival]'s lead-up is done: its quest's delivery made,
+## or (the prom) the gown in your pack.
+static func is_ready(festival: Dictionary) -> bool:
+	if festival.has("ready_item"):
+		return Inventory.count(festival.ready_item) > 0
+	return not festival.has("ready") or QuestLog.is_unlocked(festival.ready)
+
+
+## The camp festival whose delivery you could hand to [param camp]'s
+## manager right now (its quest on, the camps open, the things in your
+## pack), or {}.
+func delivery_at(camp: String) -> Dictionary:
+	if not HighSierraCamps.is_open():
+		return {}
+	for festival: Dictionary in CAMP_FESTIVALS:
+		if festival.camp != camp or not festival.has("deliver") or QuestLog.is_unlocked(festival.ready):
+			continue
+		if not QuestLog.active.has(festival.get("quest", "")):
+			continue
+		var items: Dictionary = festival.deliver.items
+		if items.keys().all(func(id: String) -> bool: return Inventory.count(id) >= int(items[id])):
+			return festival
+	return {}
+
+
+## True while Megatron's quest wants boxes from the Valley's recycling cages.
+func wants_boxes() -> bool:
+	var megatron := get_festival("megatron")
+	return QuestLog.active.has(megatron.quest) and not QuestLog.is_unlocked(megatron.ready) \
+		and Inventory.count(BOX) < boxes_wanted()
+
+
+## How many boxes Megatron's head takes.
+func boxes_wanted() -> int:
+	return int(get_festival("megatron").deliver.items[BOX])
+
+
+## Boxes recycling cage [param cage_id] has for you now: BOXES_PER_CAGE while
+## Megatron's quest wants them and it hasn't given any this year, else 0.
+func cage_boxes(cage_id: String) -> int:
+	return BOXES_PER_CAGE if wants_boxes() and int(cages_used.get(cage_id, 0)) != GameClock.year else 0
+
+
+## Takes the boxes from recycling cage [param cage_id]; returns how many.
+func take_cage_boxes(cage_id: String) -> int:
+	var count := cage_boxes(cage_id)
+	if count > 0:
+		cages_used[cage_id] = GameClock.year
+		Inventory.add(BOX, count)
+		changed.emit()
+	return count
+
+
+## True if camp crew member [param character_id] has festival business with
+## you now (camp_talk says it).
+func has_camp_talk(character_id: String) -> bool:
+	var crew := crew_of(character_id)
+	if crew.is_empty():
+		return false
+	if crew[1] == "manager" and not delivery_at(crew[0]).is_empty():
+		return true
+	var festival := camp_today(crew[0])
+	if festival.is_empty():
+		return false
+	if crew[1] == "manager":
+		return is_on() and not went_this_year(festival.id)
+	return festival.get("crew", {}).has(crew[1])
+
+
+## What camp crew member [param character_id] has for you today: (the
+## manager) a festival's delivery taken off your hands, or the festival
+## itself while it's on; (the others) their festival lines. Returns false if
+## they had nothing. [param player] lets the Beach Party's final be played
+## on the court.
+func camp_talk(box: DialogueBox, character_id: String, player: Node = null) -> bool:
+	var crew := crew_of(character_id)
+	if crew.is_empty() or not has_camp_talk(character_id):
+		return false
+	var speaker := _who(character_id)
+	var camp: String = crew[0]
+	var role: String = crew[1]
+	var festival := camp_today(camp)
+	var lines: Array[Dictionary] = []
+	if role == "manager":
+		var delivery := delivery_at(camp)
+		if not delivery.is_empty():
+			_deliver(delivery, speaker, lines)
+			if festival.is_empty() or not is_on() or went_this_year(festival.id):
+				await box.say(lines)
+				return true
+			await box.say(lines)
+		await _host(box, festival, speaker, player)
+		return true
+	if not festival.is_empty() and festival.get("crew", {}).has(role):
+		var said: Array = festival.crew[role]
+		lines.append({"speaker": speaker, "text": said[GameClock.day % said.size()], "mood": "happy"})
+		if festival.id == "sunrise_prom" and role == "housekeeper" and Inventory.count(CORSAGE) == 0 \
+				and not went_this_year(festival.id):
+			Inventory.add(CORSAGE, 1)
+			lines.append({"speaker": speaker, "text": "And you need a corsage! Paper flowers and a bit of bandana. Hold out your wrist.", "mood": "happy"})
+			lines.append({"speaker": "", "text": "Received a Paper Corsage."})
+	if lines.is_empty():
+		return false
+	await box.say(lines)
+	return true
+
+
+## Hands [param festival]'s delivery to the camp: the things go, the quest's
+## step is done.
+func _deliver(festival: Dictionary, speaker: String, lines: Array[Dictionary]) -> void:
+	var items: Dictionary = festival.deliver.items
+	for id: String in items:
+		Inventory.remove(id, int(items[id]))
+	if not QuestLog.is_unlocked(festival.ready):
+		QuestLog.unlocks.append(festival.ready)
+		QuestLog.changed.emit()
+	for text: String in festival.deliver.lines:
+		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
+	var giver := QuestLog.get_character(QuestLog.get_quest(festival.quest).giver) if QuestLog.get_quest(festival.quest) else null
+	lines.append({"speaker": "", "text": "Delivered for %s. %s will want to hear about it." % [festival.name, giver.display_name if giver else "Whoever sent you"]})
+	changed.emit()
+
+
+## The host's part: what they say, what you bring, any choice, the reward.
+func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node = null) -> void:
+	var lines: Array[Dictionary] = []
+	for text: String in festival.lines:
+		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
+	if not is_ready(festival):
+		for text: String in festival.get("ask_lines", []):
+			lines.append({"speaker": speaker, "text": text})
+		var quest := QuestLog.get_quest(festival.get("quest", ""))
+		if quest and not QuestLog.active.has(quest.id) and not QuestLog.is_completed(quest.id):
+			var giver := QuestLog.get_character(quest.giver)
+			lines.append({"speaker": "", "text": "%s needs \"%s\" first: ask %s." % [festival.name, quest.title, giver.display_name if giver else quest.giver]})
+		await box.say(lines)
+		return
+	if festival.has("sets") and not QuestLog.is_unlocked(festival.sets):
+		QuestLog.unlocks.append(festival.sets)
+		QuestLog.changed.emit()
+	for text: String in festival.get("done_lines", []):
+		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
+	await box.say(lines)
+	lines = []
+	if festival.has("dance"):
+		var partners: Array[String] = []
+		var names: Array[String] = []
+		for role: String in CampCrews.ROLES:
+			var id := "hsc_%s_%s" % [festival.camp, role]
+			partners.append(id)
+			names.append(_who(id))
+		names.append("Dance with everyone")
+		var pick := await box.choose(festival.dance, names, speaker)
+		if pick >= 0 and pick < partners.size():
+			lines.append({"speaker": names[pick], "text": "Me? Oh, all right. Mind my boots, they've done fourteen miles today.", "mood": "happy"})
+			lines.append({"speaker": "", "text": "You slow-dance with %s on the dirt by the dining tent while the washtub bass thumps along." % names[pick]})
+		else:
+			lines.append({"speaker": "", "text": "You dance with everyone at once, in a circle, in hiking boots. It counts."})
+	elif festival.has("stars"):
+		var pick := await box.choose(festival.stars, ["Saturn", "Jupiter", "The Milky Way"], speaker)
+		lines.append({"speaker": speaker, "text": festival.star_lines[maxi(pick, 0)], "mood": "happy"})
+	elif festival.has("serve") and _court(player) != null:
+		# the final on the real court: you and a guest against the crew
+		var court: VolleyballCourt = _court(player)
+		await box.say([{"speaker": speaker, "text": "It's the final! You and a guest against the crew. First to the score takes it. Go get 'em!", "mood": "happy"}])
+		box.visible = false
+		var result := [false]
+		court.game_finished.connect(func(won: bool, _games: int) -> void: result[0] = won, CONNECT_ONE_SHOT)
+		await court.play(player)
+		box.visible = true
+		if result[0]:
+			lines.append({"speaker": "", "text": "The guests win the final! The whole beach cheers, and somebody falls in the lake on purpose."})
+		else:
+			lines.append({"speaker": "", "text": "The crew takes the final, just. Nobody on the sand dove harder than you did."})
+	elif festival.has("serve"):
+		var pick := await box.choose(festival.serve, ["The guests", "The crew"], speaker)
+		if pick == 1:
+			lines.append({"speaker": "", "text": "You join the crew. The cook bumps, the housekeeper sets, and you hit one over the rope net. Crew wins, 15 to 13."})
+		else:
+			lines.append({"speaker": "", "text": "You play for the guests. A long rally, one dive into the sand, and a serve the cook can't reach. Guests win, 15 to 12."})
+	for text: String in festival.get("after_lines", []):
+		lines.append({"speaker": _who(festival.host), "text": text, "mood": "happy"})
+	lines.append({"speaker": "", "text": _give(festival)})
+	await box.say(lines)
+
+
 func save_data() -> Dictionary:
-	return {"attended": attended}
+	return {"attended": attended, "cages_used": cages_used}
 
 
 func load_data(data: Dictionary) -> void:
@@ -210,4 +593,8 @@ func load_data(data: Dictionary) -> void:
 	var saved: Dictionary = data.get("attended", {})
 	for key in saved:
 		attended[str(key)] = int(saved[key])
+	cages_used = {}
+	var used: Dictionary = data.get("cages_used", {})
+	for key in used:
+		cages_used[str(key)] = int(used[key])
 	changed.emit()

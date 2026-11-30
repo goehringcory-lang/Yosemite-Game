@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://data/characters/staff/greg.tres" id="15_r"]
 [ext_resource type="Resource" path="res://data/shops/greg_flies.tres" id="16_r"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="fw_script"]
+[ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
 
 [node name="CurryVillageStory" type="Node2D"]
 
@@ -123,3 +124,9 @@ script = ExtResource("fw_script")
 kind = "hole"
 size = Vector2(340, 140)
 title = "Stoneman Hole"
+
+[node name="RecyclingCageCurry" type="StaticBody2D" parent="."]
+position = Vector2(1880, 1200)
+script = ExtResource("stash_script")
+stash_id = "curry_store"
+store = "Curry Village Store"
