@@ -45,7 +45,9 @@ The loops, in short:
 | Sunrise HSC | Little Yosemite Valley | 210 min | JMT down Sunrise Creek, ~9 mi |
 | Sunrise HSC | Merced Lake HSC | 270 min | Echo Creek Trail, 10 mi |
 | Merced Lake HSC | Little Yosemite Valley | 240 min | Merced River Trail past Bunnell Cascade, 8.5 mi |
-| Merced Lake HSC | Vogelsang HSC | 210 min | Fletcher Creek Trail past Emeric Lake, 7.6 mi |
+| Vogelsang HSC | Fletcher Creek | seam | Fletcher Creek Trail down the meadows |
+| Fletcher Creek | Merced Lake HSC | seam | Fletcher Creek Trail (the section walks 5.5 mi in 190 game minutes) |
+| Vogelsang HSC | Fletcher Creek | 150 min | Vogelsang Pass and down Lewis Creek to its junction, ~4.5 mi |
 | Vogelsang HSC | Lyell Canyon | 200 min | Evelyn Lake and Ireland Creek, ~6.5 mi |
 | Little Yosemite Valley | Half Dome | 90 / 75 min | Half Dome Trail to Sub Dome, 3.6 mi |
 | Little Yosemite Valley | Happy Isles | 150 / 180 min | Mist Trail, 4 mi |
@@ -86,9 +88,9 @@ miles.
 | Section | Between | Trail | What's off it |
 |---|---|---|---|
 | Upper Long Meadow (`upper_long_meadow`) | Cathedral Lakes and Sunrise HSC | JMT from Cathedral Pass down Long Meadow, 3.4 mi, 100 min | Tresidder tarns, Columbia Finger's shoulder, Echo Lake in its basin (camp, fishing), Echo Creek, the view of Matthes Crest |
+| Fletcher Creek (`fletcher_creek`) | Vogelsang HSC and Merced Lake HSC | Fletcher Creek Trail, 5.5 mi, 190 min; Emeric Lake spur; Lewis Creek trail (a trail post over Vogelsang Pass) | Babcock Lake (a fading path), a tarn on the east bench, the dome's shoulder over the slides, Lewis Creek's meadow |
 
-Planned next, in order: Fletcher Creek (Vogelsang to Merced Lake, with
-Vogelsang Pass and Lewis Creek), Echo Creek (Sunrise to Merced Lake), McGee
+Planned next, in order: Echo Creek (Sunrise to Merced Lake), McGee
 Lake (Glen Aulin to May Lake), the Merced River (Merced Lake to Little
 Yosemite Valley), Evelyn Lake (Vogelsang to Lyell Canyon) and Young Lakes.
 
