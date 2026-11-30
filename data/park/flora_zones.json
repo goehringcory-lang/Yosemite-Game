@@ -48,6 +48,7 @@
     "yosemite_point": {"pool": {"jeffrey": 35, "white_fir": 25, "red_fir": 20, "sugar_pine": 8, "incense_cedar": 5, "lodgepole": 4, "juniper": 3}},
     "bridalveil_creek": {"pool": {"red_fir": 40, "lodgepole": 40, "white_fir": 8, "jeffrey": 6, "aspen": 4, "western_white_pine": 2}},
     "glacier_point": {"pool": {"jeffrey": 35, "red_fir": 30, "white_fir": 15, "sugar_pine": 7, "lodgepole": 8, "juniper": 5}},
+    "fletcher_creek": {"pool": {"lodgepole": 62, "hemlock": 14, "western_white_pine": 10, "whitebark": 8, "juniper": 6}},
     "merced_lake": {"pool": {"jeffrey": 30, "lodgepole": 30, "white_fir": 12, "red_fir": 12, "juniper": 8, "aspen": 5, "western_white_pine": 3}},
     "badger_pass": {"pool": {"red_fir": 55, "lodgepole": 30, "western_white_pine": 5, "jeffrey": 5, "white_fir": 3, "aspen": 2}},
     "dewey_point": {"pool": {"red_fir": 40, "jeffrey": 30, "lodgepole": 10, "white_fir": 10, "western_white_pine": 6, "juniper": 4}},
