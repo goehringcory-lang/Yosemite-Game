@@ -483,10 +483,16 @@ func _check_spans() -> void:
 		# Southside Drive runs off near the map's foot, so there the stretch
 		# is the road's corridor, cut by the map's corner.
 		var least := 2.0 * Seam.CORRIDOR + 64.0 if exit_name.begins_with("Northside") else village.get_bounds().end.y - seam.point.y + Seam.CORRIDOR
+		# On the south side the ValleyAtlas puts the river's north bank
+		# (Leidig or Ahwahnee Meadow) right above the road's area, so the
+		# road's stretch runs from where that one ends down to the foot.
+		var north: String = exit_name.replace("Southside", "Northside")
+		if exit_name.begins_with("Southside") and ValleyAtlas.has(exit.target_region) and spans.has(north):
+			least = village.get_bounds().end.y - (spans[north] as Vector2).y
 		check(seam.span.y - seam.span.x >= least,
 				"yosemite_village: %s opens %d px of edge (at least %d)" % [exit_name, seam.span.y - seam.span.x, least])
 		neighbor.free()
-	check(spans.NorthsideWest.y < spans.SouthsideWest.x and spans.NorthsideEast.y < spans.SouthsideEast.x,
+	check(spans.NorthsideWest.y <= spans.SouthsideWest.x and spans.NorthsideEast.y <= spans.SouthsideEast.x,
 			"yosemite_village: the two areas off each side get their own stretch of edge")
 	village.free()
 

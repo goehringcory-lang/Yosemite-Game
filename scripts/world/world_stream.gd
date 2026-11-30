@@ -125,6 +125,8 @@ func sync() -> void:
 ## A region World holds in the tree only while it sets it up for the first
 ## time (StoryContent needs it there) isn't laid out.
 func _is_laid_neighbor(r: Region) -> bool:
+	if world.has_method("laid_neighbors"):
+		return r in world.laid_neighbors()
 	var seam: Seam = world.seam
 	return seam != null and seam.neighbor == r
 

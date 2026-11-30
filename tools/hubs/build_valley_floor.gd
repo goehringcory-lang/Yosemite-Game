@@ -445,62 +445,96 @@ func _leidig_meadow() -> void:
 
 # ================================================================ Four Mile Trailhead
 
-## Southside Drive west of the Village, under Sentinel Rock: the foot of the
-## Four Mile Trail up to Glacier Point, Sentinel Beach on the Merced, and
-## Sentinel Fall in its gully in spring.
+## The wall of the Valley across the bottom, for an area on the Valley's
+## south side (ValleyAtlas puts it below the north side's area, the Merced
+## between): solid rock up from the bottom edge for about [param depth] rows
+## (ragged), and a band of talus above it. Seen from the north side, a south
+## wall shows its top, not a face, so it has no wall picture.
+func _south_wall(depth: float, ragged := 2.0, talus := 2) -> void:
+	for x in w:
+		var top := h - 1 - int(depth + noise.get_noise_1d(x * 3.0 + 300.0) * ragged)
+		fill(x, top, x, h - 1, Terrain.CLIFF)
+		fill(x, top - talus - int(absf(noise.get_noise_1d(x * 5.0 + 340.0)) * 2.0), x, top - 1, Terrain.TALUS)
+
+
+## The last walkable row above a south wall at column [param x] (where a
+## climb's sign stands).
+func _foot_of_south_wall(x: int) -> int:
+	var y := h - 1
+	while y > 0 and at(x, y) in [Terrain.CLIFF, Terrain.TALUS, Terrain.FALLS]:
+		y -= 1
+	return y
+
+
+## Southside Drive west of the Village, under Sentinel Rock, on the Valley's
+## south side: Leidig Meadow and the Merced lie just north of it (the map
+## above in the ValleyAtlas), Sentinel Beach is on the river's south bank at
+## the top, the road runs along under it, and the Four Mile Trail sets off
+## south across the flat to the foot of the wall, where it starts its
+## switchbacks up toward Glacier Point. Sentinel Creek comes down out of its
+## gully in the wall in spring and runs north to the river.
 func _four_mile_trailhead() -> void:
 	_begin(64, 36, 1872)
-	_wall(8.0, 2.0, 2)
+	_south_wall(6.0, 2.0, 2)
+	_ellipse(18.0, 15.0, 9.0, 3.0, Terrain.MEADOW, 0.3)
+	_ellipse(52.0, 18.0, 6.0, 2.5, Terrain.MEADOW, 0.3)
+	# Sentinel Fall's foot: the creek out of the gully in the wall.
 	var fall_x := 14
-	for y in range(0, 9):
+	for y in range(_foot_of_south_wall(fall_x) + 1, h):
 		put(fall_x, y, Terrain.FALLS)
-	var river := [Vector2(-1, 31), Vector2(20, 32), Vector2(40, 30), Vector2(65, 31)]
-	_water(river, 3)
-	_path([Vector2(-1, 22), Vector2(20, 22), Vector2(44, 21), Vector2(65, 22)], 2, Terrain.ROAD)
-	# The trailhead's pullout and the trail up to the foot of the wall.
-	fill(26, 18, 34, 20, Terrain.PARKING)
-	_path([Vector2(30, 18), Vector2(30, 14), Vector2(32, _foot_of_wall(32))], 1, Terrain.TRAIL, 0.4)
-	_path([Vector2(48, 21), Vector2(46, _foot_of_wall(46))], 1, Terrain.TRAIL, 0.4)
-	# Sentinel Beach: a sandy bar with picnic tables.
-	_ellipse(50.0, 28.0, 6.0, 2.0, Terrain.SAND)
-	_path([Vector2(50, 23), Vector2(50, 27)], 1, Terrain.TRAIL)
-	_ellipse(14.0, 26.0, 9.0, 3.0, Terrain.MEADOW, 0.3)
+	_water([Vector2(fall_x, _foot_of_south_wall(fall_x)), Vector2(13, 22), Vector2(14, 12), Vector2(14, 4), Vector2(12, -1)], 1, Terrain.CREEK, 0.0)
+	# Sentinel Beach: the sandy south bank of the Merced, at the top edge
+	# (the river itself is Leidig Meadow's, just over the edge).
+	_ellipse(48.0, 0.5, 9.0, 2.0, Terrain.SAND)
+	_ellipse(24.0, 0.0, 6.0, 1.2, Terrain.SAND)
+	# Southside Drive: at the Village end it meets the Village's road where
+	# it runs off its west edge (rows 1-2 here); west it swings south of the beach.
+	_path([Vector2(-1, 6), Vector2(20, 6), Vector2(40, 5), Vector2(54, 2), Vector2(65, 1)], 2, Terrain.ROAD)
+	# The trailhead's pullout south of the road, and the trail across the
+	# flat to the foot of the wall.
+	fill(26, 8, 34, 10, Terrain.PARKING)
+	_path([Vector2(30, 10), Vector2(31, 18), Vector2(32, _foot_of_south_wall(32))], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(46, 5), Vector2(46, 14), Vector2(46, _foot_of_south_wall(46))], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(48, 3), Vector2(48, 1)], 1, Terrain.TRAIL)
 	_mark_open()
 
 	# Room for Valley shuttle stop 11.
-	clear_trees(35, 18, 39, 20)
+	clear_trees(35, 6, 39, 9)
 
 	start_region("FourMileTrailhead", "four_mile_trailhead", "Four Mile Trailhead", Vector2(-119.6030, 37.7330))
 	paint_ground()
 	_save_ground_art("ground_four_mile_trailhead", 1872)
-	_place_wall("sentinel", 103, fall_x * T + T / 2, 9, "SentinelFall")
-	_trail_door("FourMileTrail", foot(32, _foot_of_wall(32)), "Four Mile Trail, up the switchbacks toward Glacier Point", "union_point", "switchbacks_top", 120,
+	_trail_door("FourMileTrail", foot(32, _foot_of_south_wall(32) - 1), "Four Mile Trail, up the switchbacks toward Glacier Point", "union_point", "switchbacks_top", 120,
 		"four_mile_trail", "The Four Mile Trail climbs 3,200 feet in switchbacks up the wall to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens.")
-	_info_sign("FourMileSign", foot(28, 18), "Four Mile Trail",
+	# It opens with Glacier Point (the hub at the top), not Union Point.
+	_root.find_child("FourMileTrail", true, false).set("needs_hub", "glacier_point")
+	_info_sign("FourMileSign", foot(28, 8), "Four Mile Trail",
 		"Up to Glacier Point in switchbacks along the wall, past Union Point: 4.8 miles and 3,200 feet of climbing. The toll trail built in 1872 was four miles, and the name stuck.")
-	_info_sign("SentinelRockSign", foot(44, 20), "Sentinel Rock",
-		"A granite obelisk 3,000 feet above the Valley. The Steck-Salathe route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress.")
-	_info_sign("SentinelFallSign", foot(16, 21), "Sentinel Fall",
-		"Sentinel Creek drops nearly 2,000 feet in steps beside Sentinel Rock. It runs in spring and is gone by midsummer.")
-	for t: Array in [[47, 28], [53, 28]]:
-		decor("PicnicTable%d" % t[0], B + "camp4_table.png", foot(t[0], t[1]), Vector2(30, 8))
+	_info_sign("SentinelRockSign", foot(44, 7), "Sentinel Rock",
+		"A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathe route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress.")
+	_info_sign("SentinelFallSign", foot(16, 8), "Sentinel Fall",
+		"Sentinel Creek drops nearly 2,000 feet in steps beside Sentinel Rock, then runs north across the flat to the Merced. It runs in spring and is gone by midsummer.")
+	# (named as they were when the beach was in this map's own river bend)
+	for t: Array in [[45, 2, 47], [51, 2, 53]]:
+		decor("PicnicTable%d" % t[2], B + "camp4_table.png", foot(t[0], t[1]), Vector2(30, 8))
 	_dress(40, 60)
-	_river_rocks(river, 5)
-	shuttle("ShuttleFourMile", "Four Mile Trailhead", foot(37, 20))
-	marker("shuttle", 37, 21.5)
-	marker("arrival", 36, 22.5)
-	marker("east", 61, 22.5)
-	marker("west", 2, 22.5)
-	marker("trailhead", 30, 19)
+	shuttle("ShuttleFourMile", "Four Mile Trailhead", foot(37, 8))
+	marker("shuttle", 37, 7.5)
+	marker("arrival", 36, 6.5)
+	marker("east", 61, 2.5)
+	marker("west", 2, 6.5)
+	marker("trailhead", 30, 9)
 	# Down from Glacier Point you come out by the trail's sign at the foot of the wall.
-	marker("four_mile_trail", 32, _foot_of_wall(32) + 2)
-	marker("steck_salathe", 46, _foot_of_wall(46))
-	marker("beach", 50, 27)
-	place("Four Mile Trailhead", 30, 18, 8)
-	place("Sentinel Beach", 50, 28, 7)
-	place("Sentinel Rock", 46, 2, 0)
-	region_exit("ToVillage", tile_pos(63.5, 22.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_west")
-	region_exit("ToBridalveil", tile_pos(-0.5, 22.5), Vector2(12, 48), "Bridalveil Fall", "bridalveil_fall", "east")
+	marker("four_mile_trail", 32, _foot_of_south_wall(32) - 2)
+	marker("steck_salathe", 46, _foot_of_south_wall(46))
+	marker("beach", 48, 1)
+	marker("sentinel_creek", 15, 12)
+	place("Four Mile Trailhead", 30, 9, 8)
+	place("Sentinel Beach", 48, 1, 7)
+	place("Sentinel Rock", 46, 33, 0)
+	place("Sentinel Creek", 15, 14, 5)
+	region_exit("ToVillage", tile_pos(63.5, 1.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_west")
+	region_exit("ToBridalveil", tile_pos(-0.5, 6.5), Vector2(12, 48), "Bridalveil Fall", "bridalveil_fall", "east")
 	_finish("four_mile_trailhead", 2.0)
 
 
@@ -667,6 +701,8 @@ func _foot_of_talus(x: int) -> int:
 ## Northside Drive east of the Village, across Ahwahnee Meadow with its big
 ## black oaks (they drop acorns), under the Royal Arches side of the Valley.
 ## The columns the clinic and the school stand on in Ahwahnee Meadow.
+## The Merced through Ahwahnee Meadow (tiles), along its south edge.
+const AHWAHNEE_MEADOW_RIVER := [Vector2(-1, 29), Vector2(18, 30), Vector2(38, 32), Vector2(65, 32)]
 const CLINIC_X := 6
 const SCHOOL_X := 16
 
@@ -707,18 +743,22 @@ func _valley_building(prop_name: String, sprite_name: String, tile_x: float, bas
 func _ahwahnee_meadow() -> void:
 	_begin(64, 36, 1927)
 	_wall(6.0, 2.0, 2)
-	_ellipse(34.0, 25.0, 20.0, 7.0, Terrain.MEADOW, 0.3)
-	_ellipse(42.0, 27.0, 6.0, 2.5, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
+	_ellipse(34.0, 22.0, 20.0, 6.0, Terrain.MEADOW, 0.3)
+	_ellipse(42.0, 24.0, 6.0, 2.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
 	_path([Vector2(-1, 15), Vector2(20, 15), Vector2(44, 14), Vector2(65, 15)], 2, Terrain.ROAD)
-	_path([Vector2(-1, 33), Vector2(30, 33), Vector2(65, 32)], 1, Terrain.TRAIL, 0.6)
-	_path([Vector2(22, 16), Vector2(26, 24), Vector2(30, 33)], 1, Terrain.TRAIL, 0.6)
+	# The Merced along the meadow's south side, on from the Village's river
+	# (row 29 at the Village's east edge) toward Stoneman Bridge; Housekeeping
+	# Camp's beach is its far bank, in the map below (ValleyAtlas).
+	_water(AHWAHNEE_MEADOW_RIVER, 3, Terrain.RIVER, 0.5)
+	_path([Vector2(-1, 26), Vector2(30, 27), Vector2(65, 27)], 1, Terrain.TRAIL, 0.6)
+	_path([Vector2(22, 16), Vector2(26, 22), Vector2(30, 27)], 1, Terrain.TRAIL, 0.6)
 	# The Yosemite Medical Clinic stands on the north side of the road at the
 	# Village end, just east of Degnan's (the NPS Yosemite Guide's Village
 	# map), with the Valley School beside it: level ground under the talus.
 	fill(CLINIC_X - 4, 11, SCHOOL_X + 4, 14, Terrain.FOREST)
 	_mark_open()
 	# Room under the oaks, and round the clinic and the school.
-	for o: Vector2i in [Vector2i(14, 24), Vector2i(20, 30), Vector2i(52, 22), Vector2i(56, 29)]:
+	for o: Vector2i in [Vector2i(14, 21), Vector2i(24, 25), Vector2i(50, 19), Vector2i(58, 24)]:
 		clear_trees(o.x - 3, o.y - 3, o.x + 3, o.y + 1)
 	clear_trees(CLINIC_X - 4, 9, SCHOOL_X + 4, 14)
 
@@ -726,12 +766,12 @@ func _ahwahnee_meadow() -> void:
 	paint_ground()
 	_save_ground_art("ground_ahwahnee_meadow", 1927)
 	_place_wall("royal_arches", 105)
-	var oaks := [Vector2i(14, 24), Vector2i(20, 30), Vector2i(52, 22), Vector2i(56, 29)]
+	var oaks := [Vector2i(14, 21), Vector2i(24, 25), Vector2i(50, 19), Vector2i(58, 24)]
 	for i in oaks.size():
 		instance_scene("res://scenes/objects/black_oak.tscn", foot(oaks[i].x, oaks[i].y), "BlackOak%d" % (i + 1))
 	_info_sign("AhwahneeMeadowSign", foot(30, 16), "Ahwahnee Meadow",
 		"The Ahwahneechee lived in villages along the Valley's meadows, gathering acorns from the black oaks. Park staff now burn the meadows now and then, as they did, to keep the conifers from taking over.")
-	_info_sign("BlackOakSign", foot(18, 27), "California Black Oak",
+	_info_sign("BlackOakSign", foot(18, 24), "California Black Oak",
 		"The oaks drop their acorns in fall. Ground and leached in running water, they were the Valley's main food.")
 	_valley_building("MedicalClinic", "medical_clinic", CLINIC_X, 14, "Yosemite Medical Clinic",
 		"The Valley's clinic, just east of Degnan's: a small pharmacy and X-ray, and a paramedic ambulance on call day and night. In an emergency, call 911.")
@@ -745,9 +785,11 @@ func _ahwahnee_meadow() -> void:
 	marker("arrival", 30, 15.5)
 	marker("west", 2, 15.5)
 	marker("east", 61, 15.5)
-	marker("meadow", 34, 25)
-	marker("oaks", 18, 27)
-	place("Ahwahnee Meadow", 34, 25, 18)
+	_river_rocks(AHWAHNEE_MEADOW_RIVER, 5)
+	marker("meadow", 34, 22)
+	marker("river_bank", 34, 28.5)
+	marker("oaks", 18, 24)
+	place("Ahwahnee Meadow", 34, 22, 18)
 	place("Royal Arches", 34, 2, 0)
 	region_exit("ToVillage", tile_pos(-0.5, 15.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "east_road")
 	region_exit("ToAhwahnee", tile_pos(63.5, 15.5), Vector2(12, 48), "The Ahwahnee", "the_ahwahnee", "west_road")
@@ -756,46 +798,55 @@ func _ahwahnee_meadow() -> void:
 
 # ================================================================ Housekeeping Camp
 
-## Southside Drive east of the Village: Housekeeping Camp's canvas-roofed
-## cabins on the Merced, and its beach.
+## Southside Drive east of the Village, on the Valley's south side:
+## Housekeeping Camp's canvas-roofed cabins stand on the Merced's south bank
+## (the river is Ahwahnee Meadow's, just over the top edge: ValleyAtlas),
+## with their beach at the water; the road comes in from the Village at the
+## top and swings south of the camp on its way to Curry Village; south of
+## it the woods run up to the foot of the wall.
 func _housekeeping_camp() -> void:
 	_begin(64, 36, 1926)
-	_wall(4.0, 1.5, 2)
-	_path([Vector2(-1, 14), Vector2(20, 14), Vector2(44, 15), Vector2(65, 14)], 2, Terrain.ROAD)
-	fill(10, 18, 46, 27, Terrain.CAMP)
-	var river := [Vector2(-1, 31), Vector2(20, 31), Vector2(40, 30), Vector2(65, 32)]
-	_water(river, 3, Terrain.RIVER, 0.9)
-	_path([Vector2(28, 16), Vector2(28, 18)], 2, Terrain.TRAIL)
+	_south_wall(5.0, 1.5, 2)
+	# The beach: the sand along the river's south bank, at the top edge.
+	_ellipse(34.0, 0.0, 12.0, 2.0, Terrain.SAND)
+	_ellipse(12.0, 0.0, 5.0, 1.2, Terrain.SAND)
+	# Southside Drive: meets the Village's road where it runs off its east
+	# edge (rows 3-4 here), then runs south of the camp.
+	_path([Vector2(-1, 3), Vector2(6, 3), Vector2(12, 11), Vector2(30, 12), Vector2(50, 11), Vector2(65, 11)], 2, Terrain.ROAD)
+	fill(14, 3, 50, 9, Terrain.CAMP)
+	_path([Vector2(28, 10), Vector2(28, 9)], 2, Terrain.TRAIL)
+	_path([Vector2(34, 3), Vector2(34, 1)], 1, Terrain.TRAIL)
+	_ellipse(40.0, 20.0, 8.0, 3.0, Terrain.MEADOW, 0.3)
 	_mark_open()
 
 	# Room for Valley shuttle stop 12.
-	clear_trees(18, 11, 22, 13)
+	clear_trees(18, 13, 22, 15)
 
 	start_region("HousekeepingCamp", "housekeeping_camp", "Housekeeping Camp", Vector2(-119.5800, 37.7420))
 	paint_ground()
 	_save_ground_art("ground_housekeeping_camp", 1926)
-	_place_wall("housekeeping", 106)
 	var n := 0
-	for row: int in [21, 26]:
-		for col in range(12, 46, 6):
-			_tent_cabin(col + (2 if row == 26 else 0), row, (n * 11 + 4) % 64)
+	for row: int in [5, 9]:
+		for col in range(16, 50, 6):
+			_tent_cabin(col + (2 if row == 9 else 0), row, (n * 11 + 4) % 64)
 			n += 1
-	for b: Array in [[16, 23], [28, 23], [40, 23]]:
-		decor("BearBox%d" % b[0], B + "bear_box.png", foot(b[0], b[1]), Vector2(14, 6))
-	_info_sign("HousekeepingSign", foot(26, 16), "Housekeeping Camp",
-		"Canvas-roofed cabins with concrete walls on the bank of the Merced, rented since the 1920s for campers who brought their own bedding and cooked for themselves.")
+	# (named as they were before the camp moved up onto the river bank)
+	for b: Array in [[20, 7, 16], [32, 7, 28], [44, 7, 40]]:
+		decor("BearBox%d" % b[2], B + "bear_box.png", foot(b[0], b[1]), Vector2(14, 6))
+	_info_sign("HousekeepingSign", foot(26, 11), "Housekeeping Camp",
+		"Canvas-roofed cabins with concrete walls on the south bank of the Merced, rented since the 1920s for campers who brought their own bedding and cooked for themselves.")
 	_dress(20, 50)
-	_river_rocks(river, 6)
-	shuttle("ShuttleHousekeeping", "Housekeeping Camp", foot(20, 13))
-	marker("shuttle", 20, 14.5)
-	marker("arrival", 30, 14.5)
-	marker("west", 2, 14.5)
-	marker("east", 61, 14.5)
-	marker("camp", 28, 19)
-	marker("beach", 34, 29)
-	place("Housekeeping Camp", 28, 22, 14)
-	region_exit("ToVillage", tile_pos(-0.5, 14.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_east")
-	region_exit("ToCurry", tile_pos(63.5, 14.5), Vector2(12, 48), "Curry Village", "curry_village", "west_road")
+	shuttle("ShuttleHousekeeping", "Housekeeping Camp", foot(20, 15))
+	marker("shuttle", 20, 13.5)
+	marker("arrival", 30, 13.5)
+	marker("west", 2, 3.5)
+	marker("east", 61, 11.5)
+	marker("camp", 28, 6)
+	marker("beach", 34, 1)
+	place("Housekeeping Camp", 30, 6, 14)
+	place("Housekeeping Beach", 34, 1, 6)
+	region_exit("ToVillage", tile_pos(-0.5, 3.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_east")
+	region_exit("ToCurry", tile_pos(63.5, 11.5), Vector2(12, 48), "Curry Village", "curry_village", "west_road")
 	_finish("housekeeping_camp", 2.0)
 
 
@@ -1202,3 +1253,4 @@ func _half_dome() -> void:
 	place("Sub Dome", 28, 46, 8)
 	place("The Diving Board", 7, 39, 5)
 	_finish("half_dome", 0.5)
+

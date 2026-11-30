@@ -60,7 +60,7 @@ CLEARANCE = 20
 POOLS = [
     ("leidig_meadow", (1520, 1048), (150, 62)),
     ("el_capitan_meadow", (1136, 1336), (170, 70)),
-    ("housekeeping_camp", (1392, 1048), (170, 70)),
+    ("ahwahnee_meadow", (1520, 1000), (130, 56)),
     ("curry_village", (2288, 1960), (170, 70)),
     ("yosemite_village", (1328, 1688), (170, 70)),
     ("el_portal", (1360, 1320), (170, 70)),

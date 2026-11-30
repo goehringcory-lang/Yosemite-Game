@@ -22,6 +22,11 @@ if [ -z "${DISPLAY:-}" ] && command -v xvfb-run > /dev/null; then
 	RUN=(xvfb-run -a -s "-screen 0 1920x1080x24")
 fi
 
+# --fixed-fps: every frame is 1/60 s of game time however long it really
+# took, so what eases by delta (the player's light coming on at dusk, lamps,
+# water) has got as far in each picture on every machine and renderer. With
+# real time, a faster run caught the light part way on (the Ahwahnee at 10 and
+# 19:30 in CI).
 status=0
 for run in gl_compatibility gl_compatibility_again forward_plus; do
 	method="${run%_again}"
@@ -29,7 +34,7 @@ for run in gl_compatibility gl_compatibility_again forward_plus; do
 	rm -rf "$dir"
 	mkdir -p "$dir"
 	echo "== Tour under $method ($run)"
-	SHOT_DIR="$dir" SHOT_RENDERER="$method" SHOT_UNLIT=1 "${RUN[@]}" "$GODOT" --path . --rendering-method "$method" \
+	SHOT_DIR="$dir" SHOT_RENDERER="$method" SHOT_UNLIT=1 "${RUN[@]}" "$GODOT" --fixed-fps 60 --path . --rendering-method "$method" \
 		res://tools/shots/renderer_tour.tscn > "$OUT/$run.log" 2>&1
 	grep -E "^Renderer|ERROR" "$OUT/$run.log" | head -20
 	if [ "$(ls "$dir" | wc -l)" -eq 0 ]; then

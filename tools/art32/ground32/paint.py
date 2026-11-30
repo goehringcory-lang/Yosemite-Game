@@ -50,6 +50,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 
 import field as F  # noqa: E402
+import granite  # noqa: E402
 import roads as RD  # noqa: E402
 import shadows  # noqa: E402
 from pixel32 import scale2x  # noqa: E402
@@ -74,6 +75,11 @@ REGIONS: dict[str, dict] = {
     # The back of Half Dome: steep rock round the summit and the saddle, and
     # the drop off the northwest face beyond the top two rows.
     "half_dome": {"steep": True, "drop": 2},
+    # The roof of the range east of the Tuolumne: red-brown and slate-dark
+    # metamorphic rock (Dana, Gibbs, the Gaylor ridge), not granite.
+    "gaylor_lakes": {"fell": "hornfels"},
+    "mono_pass": {"fell": "hornfels"},
+    "tioga_pass": {"fell": "hornfels"},
 }
 
 C = {k: F.hexrgb(v) for k, v in COLORS.items()}
@@ -128,6 +134,24 @@ MANZ = [S(["m"], {"m": "manz_leaf"}), S(["mn"], {"m": "manz_leaf", "n": "manz_le
 LICHEN = [
     S(["ll", "Ll"], {"l": "lichen", "L": "lichen_dk"}), S(["o"], {"o": "lichen_o"}),
     S(["l."], {"l": "lichen"}), S(["L"], {"L": "lichen_dk"}),
+]
+LIMBS = [
+    S(["ttttT"], {"t": "twig", "T": "twig_hi"}), S(["t....", ".tt..", "...tT"], {"t": "twig", "T": "twig_hi"}),
+    S(["...tT", ".tt..", "t...."], {"t": "twig", "T": "twig_hi"}), S(["t.", "t.", ".t", ".T"], {"t": "twig", "T": "twig_hi"}),
+    S(["tttT.", "..t.."], {"t": "twig", "T": "twig_hi"}),
+]
+WOLF = [S(["w"], {"w": "wolf"}), S(["wW"], {"w": "wolf", "W": "wolf_dk"}), S(["w.", ".W"], {"w": "wolf", "W": "wolf_dk"})]
+# Cobbles lying on the sand: lit on top, a shadow under the low side.
+COBBLE = [
+    S(["ab", "cs"], {"a": "peb_d", "b": "peb_a", "c": "peb_a", "s": "peb_sh"}),
+    S(["aab", "bbs", ".ss"], {"a": "peb_d", "b": "peb_a", "s": "peb_sh"}),
+    S(["ab", "ss"], {"a": "peb_a", "b": "peb_b", "s": "peb_sh"}),
+    S(["a", "s"], {"a": "peb_d", "s": "peb_sh"}),
+]
+CUSHION = [
+    S(["ab", "cc"], {"a": "cush_hi", "b": "cush", "c": "cush_dk"}), S(["a", "c"], {"a": "cush", "c": "cush_dk"}),
+    S(["pa", "cc"], {"p": "shooting", "a": "cush", "c": "cush_dk"}), S(["ya", "cc"], {"y": "buttercup", "a": "cush", "c": "cush_dk"}),
+    S(["la", "cc"], {"l": "lupine_hi", "a": "cush", "c": "cush_dk"}),
 ]
 CLOVER = S(["c.c"], {"c": "clover"})
 GLINT = [S(["f"], {"f": "foam_hi"}), S(["ff"], {"f": "foam_hi"})]
@@ -318,6 +342,9 @@ class Painter:
         M[K == SCRUB] = MAT["soil"]
         M[(K == SCRUB) & (P > 0.62)] = MAT["straw"]
         M[K == FIR] = MAT["firduff"]
+        # openings of granite sand in the fir forest, with thin grey needles
+        # round each one so the duff thins out into it
+        M[(K == FIR) & (P > 0.63)] = MAT["needles"]
         M[(K == FIR) & (P > 0.68)] = MAT["sand"]
         M[np.isin(K, (GRANITE, CLIFF, TALUS, SCREE, ALPINE, SNOW))] = MAT["granite"]
         M[np.isin(K, (SUBALPINE, SAND))] = MAT["sand"]
@@ -335,6 +362,21 @@ class Painter:
             turf = (self.Nm - 0.5) * 0.9 + (self.Nl - 0.5) * 0.5 + (self.Ns - 0.5) * 0.06 + wet_pull * 0.5 - F.blur(self.canopy, 6) * 0.5
             M[sub & (turf > 0.26)] = MAT["dryturf"]
             M[M == MAT["grass"]] = MAT["alpine"]
+            # Bedrock breaks through the sand in low knobs, away from the stands.
+            knob = F.fbm(self.H, self.W, 26, self.seed + 31, 2) + (self.Ns - 0.5) * 0.05 - stands * 0.25
+            self.knob = sub & (knob > 0.71) & (M == MAT["sand"])
+            M[self.knob] = MAT["granite"]
+            # Above the trees: frost-shattered rock with mats of short turf
+            # in the lee of it, thickest where the snowmelt runs.
+            alp = K == ALPINE
+            mat_f = (self.Np - 0.5) * 1.0 + (self.Nm - 0.5) * 0.5 + (self.Ns - 0.5) * 0.08 + wet_pull * 0.6
+            M[alp & (mat_f > 0.2)] = MAT["alpine"]
+            self.fell = alp & (M == MAT["granite"])
+            if self.cfg.get("fell"):
+                M[self.fell] = MAT[self.cfg["fell"]]
+        else:
+            self.knob = np.zeros(K.shape, bool)
+            self.fell = np.zeros(K.shape, bool)
         M[K == CAMP] = MAT["camp"]
         M[K == TRAIL] = MAT["trail"]
         M[np.isin(K, (ROAD, PARKING))] = MAT["asphalt"]
@@ -469,11 +511,16 @@ class Painter:
 
         # ---- red fir duff
         fd = m("firduff")
-        tone[fd] = self.macro(3.0, (0.42, 0.68), 0.2)[fd]
+        # Red fir duff: a deep brown mat, a step lighter in the sun flecks
+        # between the crowns, littered with big cones, shed limbs and the
+        # chartreuse wolf lichen that falls off them.
+        tone[fd] = (self.macro(3.0, (0.42, 0.68), 0.2) + (self.canopy < 0.25) * 1.0)[fd]
         scatter(2, 0.5, 71, fd, NEEDLES)
         dots(15, 0.3, 72, fd, [FIR_CONE])
         dots(4, 0.1, 73, fd, PEBBLE[:2])
         dots(18, 0.25, 74, fd, TWIG)
+        dots(13, 0.3, 75, fd, LIMBS)
+        dots(9, np.where(self.canopy > 0.3, 0.3, 0.06).astype(np.float32), 76, fd, WOLF)
 
         # ---- sand bars, granite grit
         sa = m("sand")
@@ -491,6 +538,11 @@ class Painter:
             scatter(4, 0.25, 83, hs, FINE)
             dots(15, (lit * 0.22).astype(np.float32), 84, hs, [CONE])
             dots(19, (lit * 0.2).astype(np.float32), 85, hs, TWIG)
+            # cobbles the ice dropped, gathered in lags rather than strewn evenly
+            lag = F.fbm(H, W, 30, s + 86, 2)
+            dots(5, np.clip((lag - 0.55) * 3.0, 0.0, 0.6).astype(np.float32), 87, hs, COBBLE)
+            # darker, damper sand in the hollows
+            tone[hs & (lag < 0.3) & (lit < 0.4)] -= 1.0
 
         # ---- campground dirt
         ca = m("camp")
@@ -507,14 +559,29 @@ class Painter:
 
         # ---- granite: slabs peeling in sheets, cracks, lichen; talus as blocks
         gr = m("granite")
-        slab = gr & np.isin(K, (GRANITE, CLIFF, SNOW, ALPINE))
-        tone[slab] = self.macro(5.0, (0.4, 0.62))[slab]
-        sheet = (self.Nl * 3.0 + self.Nm * 0.5) % 1.0
-        tone[slab & (sheet < 0.03)] -= 2.0
-        tone[slab & (sheet >= 0.03) & (sheet < 0.06)] += 1.0
-        crack = (np.abs(F.value_noise(H, W, 20, s + 111) - 0.5) < 0.014) & (self.Np > 0.45)
-        tone[slab & crack] -= 2.0
-        dots(4, np.where(self.Np > 0.55, 0.4, 0.05).astype(np.float32), 112, slab, LICHEN)
+        fell = self.fell
+        slab = (gr & np.isin(K, (GRANITE, CLIFF, SNOW)) | self.knob) & ~fell
+        walls = (K == CLIFF) if (self.high or self.cfg.get("steep")) else None
+        granite.slab(self, tone, slab, over, over_m, RAMP, C, walls)
+        if fell.any():
+            granite.fellfield(self, tone, fell, over, over_m, RAMP, C, dots, CUSHION)
+        # A slab stands a little proud of the sand and turf round it: a lit
+        # edge toward the light, a dark one and a thin shadow on the far side.
+        sb = F.blur(slab.astype(np.float32), 1)
+        sgy, sgx = np.gradient(sb)
+        soft = np.isin(M, (MAT["sand"], MAT["needles"], MAT["dryturf"], MAT["alpine"], MAT["firduff"], MAT["grass"], MAT["duff"]))
+        rim = slab & (sb < 0.8) & (F.box_blur(soft.astype(np.float32), 1) > 0.05)
+        tone[rim & (sgx + sgy > 0.03)] = 8.0
+        tone[rim & (sgx + sgy < -0.03)] = 3.0
+        tone[soft & (sb > 0.04) & (sgx + sgy < -0.02)] -= 1.0
+        if self.high and not self.cfg.get("steep"):
+            # The walls above the walking ground: a shade darker than the
+            # slabs underfoot, streaked down the fall line where water runs.
+            cl = slab & (K == CLIFF)
+            far = F.blur((K == CLIFF).astype(np.float32), 6) > 0.92
+            tone[cl & far] -= 1.0
+            col = F.hash2(xx // 2 + 0 * yy, yy // 70 + 0 * xx, s + 181)
+            tone[cl & far & (col > 0.93) & (self.Nm > 0.5)] -= 1.0
         if self.cfg.get("steep"):
             # Steep granite (the cliff tiles) falls away from the rock you can
             # walk on: a shade darker, with dark water streaks down the fall

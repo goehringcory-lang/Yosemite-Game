@@ -7,7 +7,7 @@
 		{"id":"happy_isles","kind":"trailhead","lonlat":[-119.55788,37.7318],"name":"Happy Isles Trailhead (Mist Trail, John Muir Trail)","pos":[1272.0,872.0],"region":"happy_isles","spawn":"isles"},
 		{"id":"mirror_lake","kind":"trailhead","lonlat":[-119.55206,37.74398],"name":"Mirror Lake Trailhead","pos":[376.0,1192.0],"region":"mirror_lake","spawn":"arrival"},
 		{"id":"upper_pines","kind":"campground","lonlat":[-119.56504,37.73589],"name":"Upper Pines Campground","pos":[1016.0,552.0],"region":"upper_pines","spawn":"campground"},
-		{"id":"four_mile","kind":"trailhead","lonlat":[-119.60303,37.73284],"name":"Four Mile Trailhead","pos":[1016.0,616.0],"region":"four_mile_trailhead","spawn":"trailhead"},
+		{"id":"four_mile","kind":"trailhead","lonlat":[-119.60303,37.73284],"name":"Four Mile Trailhead","pos":[1016.0,304.0],"region":"four_mile_trailhead","spawn":"trailhead"},
 		{"id":"el_cap_meadow","kind":"trailhead","lonlat":[-119.6357,37.72204],"name":"El Capitan Meadow","pos":[1528.0,968.0],"region":"el_capitan_meadow","spawn":"meadow"},
 		{"id":"bridalveil","kind":"trailhead","lonlat":[-119.64804,37.7165],"name":"Bridalveil Fall Trailhead","pos":[1208.0,696.0],"region":"bridalveil_fall","spawn":"arrival"},
 		{"id":"tunnel_view","kind":"parking","lonlat":[-119.67845,37.71454],"name":"Tunnel View Parking","node":"Travel_TunnelViewParking","pos":[784.0,960.0],"region":"tunnel_view","spawn":"arrival"},

@@ -20,7 +20,7 @@ extends Node
 ##   SHOT_PREFIX    put before every file name (default none)
 ##   SHOT_RENDERER  if set, quit with an error unless this renderer is the
 ##                  one running (forward_plus, mobile or gl_compatibility)
-## Run: SHOT_DIR=/tmp/shots xvfb-run -a godot --path . --rendering-method forward_plus res://tools/shots/renderer_tour.tscn
+## Run: SHOT_DIR=/tmp/shots xvfb-run -a godot --fixed-fps 60 --path . --rendering-method forward_plus res://tools/shots/renderer_tour.tscn
 
 const TOUR := [
 	"curry_village", "yosemite_village", "lamon_homestead", "el_capitan_meadow",

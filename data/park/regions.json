@@ -1034,21 +1034,21 @@
 				"bridalveil_fall": {
 					"at": [
 						0,
-						736
+						224
 					],
 					"label": "Bridalveil Fall"
 				},
 				"union_point": {
 					"at": [
 						1040,
-						320
+						864
 					],
 					"label": "Four Mile Trail, up the switchbacks toward Glacier Point"
 				},
 				"yosemite_village": {
 					"at": [
 						2048,
-						736
+						64
 					],
 					"label": "Yosemite Village"
 				}
@@ -1484,14 +1484,14 @@
 				"curry_village": {
 					"at": [
 						2048,
-						480
+						384
 					],
 					"label": "Curry Village"
 				},
 				"yosemite_village": {
 					"at": [
 						0,
-						480
+						128
 					],
 					"label": "Yosemite Village"
 				}

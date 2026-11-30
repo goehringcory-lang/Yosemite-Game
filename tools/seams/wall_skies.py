@@ -19,9 +19,16 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "data", "park", "wall_skies.json")
 
 
+# The hazy far ridges painted into the sky behind a rim (the "haze" ramp of
+# tools/art32/walls32/ramps.py): left bare between the woods and the cliff
+# tops, they read as a grey river just as the blue does.
+HAZE = {(0x3a, 0x4c, 0x4d), (0x43, 0x55, 0x56), (0x4d, 0x5f, 0x5e), (0x58, 0x69, 0x66), (0x63, 0x73, 0x6f),
+        (0x6f, 0x7e, 0x78), (0x7b, 0x89, 0x81)}
+
+
 def is_sky(px) -> bool:
     r, g, b, a = px
-    return a > 230 and b > r + 20 and b > g
+    return a > 230 and ((b > r + 20 and b > g) or (r, g, b) in HAZE)
 
 
 def main() -> None:
