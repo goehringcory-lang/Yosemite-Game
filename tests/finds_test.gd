@@ -41,7 +41,7 @@ func _check_list() -> void:
 		regions[find.region] = int(regions.get(find.region, 0)) + 1
 		check(ResourceLoader.exists("res://scenes/regions/%s.tscn" % find.region), "%s: lies in a region that exists (%s)" % [id, find.region])
 		check(find.has("pos") and (find.pos as Array).size() == 2, "%s: has a spot" % id)
-		for key in ["title", "text", "rumor"]:
+		for key in ["title", "text"]:
 			check(str(find.get(key, "")) != "", "%s: has a %s" % [id, key])
 		var reward: Dictionary = find.get("reward", {})
 		check(not reward.is_empty(), "%s: gives something" % id)
@@ -51,6 +51,11 @@ func _check_list() -> void:
 		for season: String in find.get("seasons", []):
 			check(Finds.SEASONS.has(season), "%s: season %s is a season" % [id, season])
 		check(Finds.icon_of(find) != null, "%s: has an icon to lie on the ground" % id)
+	# Most come with a rumor; some are only found by wandering.
+	var rumored := 0
+	for find: Dictionary in Finds.all():
+		rumored += int(str(find.get("rumor", "")) != "")
+	check(rumored * 2 >= Finds.total() and rumored < Finds.total(), "%d of %d finds have a rumor (most, not all)" % [rumored, Finds.total()])
 	# Spread over the park, not piled into a few areas.
 	check(regions.size() >= 15, "finds lie in %d areas (15 or more)" % regions.size())
 	# (a gear cache seen from a vista (Vistas) can make a third)

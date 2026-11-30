@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/enamel_cup.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "enamel_cup"
+display_name = "Enamel Cup"
+description = "A blue speckled enamel camp cup, chipped at the rim. Somebody drank a lot of cowboy coffee out of this before they left it on a rock."
+icon = ExtResource("1_icon")

@@ -1,0 +1,703 @@
+{
+	"_note": "Rock notes (RockNotes): geology features to kneel and look at. 'kind' is a RockNotes.KINDS key. 'pos' in the region's pixels; tools/discovery/find_spots.tscn with FIND_PLACE=1 fills it in; tests/rock_notes_test.tscn checks each.",
+	"notes": [
+		{
+			"id": "rock_lembert_roche",
+			"region": "tuolumne_meadows",
+			"kind": "polish",
+			"title": "Polish on Lembert Dome",
+			"text": "Lembert Dome's long gentle side faces up-canyon, where the ice came from; the steep side faces away, where the glacier plucked blocks loose as it went over. Geologists call a hill shaped like this a roche moutonnée. The gentle side still shines where the ice ground it smooth.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1808.0,
+				1888.0
+			]
+		},
+		{
+			"id": "rock_tenaya_polish",
+			"region": "tenaya_lake",
+			"kind": "polish",
+			"title": "Tenaya's polished slabs",
+			"text": "The granite around Tenaya Lake was ground smooth by ice more than a thousand feet thick, and it still shines after some fifteen thousand years of weather. Thin parallel scratches run across it: striations, cut by stones frozen into the bottom of the glacier, all pointing the way the ice flowed.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1808.0,
+				880.0
+			]
+		},
+		{
+			"id": "rock_olmsted_erratics",
+			"region": "tenaya_lake",
+			"kind": "erratic",
+			"title": "Olmsted Point erratics",
+			"text": "Boulders sit on the bare slabs here as if someone set them down, and in a way someone did. The glacier carried them, frozen in its ice, and left them where it melted. Some aren't even the same granite as the rock under them.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				280.0,
+				864.0
+			]
+		},
+		{
+			"id": "rock_cathedral_crystals",
+			"region": "cathedral_lakes",
+			"kind": "crystals",
+			"title": "Cathedral Peak Granodiorite",
+			"text": "White rectangles of feldspar as long as your thumb stand out of the gray, because the rock around them weathers away faster. This rock is named for Cathedral Peak above you, and it's easy to know anywhere in the high country by these big crystals, which grew slowly as the magma cooled deep underground.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2848.0,
+				1000.0
+			]
+		},
+		{
+			"id": "rock_glen_aulin_crystals",
+			"region": "glen_aulin",
+			"kind": "crystals",
+			"title": "Big crystals by the White Cascade",
+			"text": "The same big-crystal granite as Cathedral Peak, scrubbed clean by the river. The White Cascade pours over it, and on the polished slabs beside the pool the white feldspar crystals stand out like dropped dominoes.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1504.0,
+				864.0
+			]
+		},
+		{
+			"id": "rock_glen_aulin_polish",
+			"region": "glen_aulin",
+			"kind": "polish",
+			"title": "Polish on the river slabs",
+			"text": "Where the Tuolumne leaves the meadows it drops over slab after slab of polished granite. The ice that filled this canyon left the rock as smooth as a countertop; the river has only had to keep it clean.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2312.0,
+				856.0
+			]
+		},
+		{
+			"id": "rock_may_lake_erratic",
+			"region": "may_lake",
+			"kind": "erratic",
+			"title": "A boulder on the slabs",
+			"text": "A big erratic, dropped by the ice on the slabs below Mount Hoffmann. Hoffmann rises near the middle of the park, and on a clear day from its top you can see much of everything the glaciers carved.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1536.0,
+				1384.0
+			]
+		},
+		{
+			"id": "rock_may_lake_cirque",
+			"region": "may_lake",
+			"kind": "cirque",
+			"title": "Hoffmann's bowl",
+			"text": "May Lake sits in a basin scooped out under Mount Hoffmann by a small glacier of its own. Ice that sits in one place under a peak plucks at the rock behind it and grinds a bowl in front of it: a cirque. When the ice went, the bowl filled with snowmelt.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				496.0,
+				472.0
+			]
+		},
+		{
+			"id": "rock_sunrise_erratic",
+			"region": "sunrise_camp",
+			"kind": "erratic",
+			"title": "An erratic at Long Meadow",
+			"text": "A lone boulder at the edge of Long Meadow, left by the ice. Erratics like this tell geologists how far a glacier reached, and which way it came from: follow the kind of rock back uphill until you find where it was torn loose.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				840.0,
+				1208.0
+			]
+		},
+		{
+			"id": "rock_merced_lake_polish",
+			"region": "merced_lake",
+			"kind": "polish",
+			"title": "Polish at Merced Lake",
+			"text": "The Merced glacier poured down this canyon on its way to the Valley, and it left the granite around the lake polished and scratched. In late light the slabs shine like wet stone even when they're bone dry.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				2848.0,
+				1248.0
+			]
+		},
+		{
+			"id": "rock_merced_lake_erratic",
+			"region": "merced_lake",
+			"kind": "erratic",
+			"title": "A stranger on the slab",
+			"text": "This boulder is darker and grainier than the slab it sits on. It rode down from somewhere higher up the canyon inside the ice, and was left behind here when the glacier melted back.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				3408.0,
+				440.0
+			]
+		},
+		{
+			"id": "rock_vogelsang_cirque",
+			"region": "vogelsang",
+			"kind": "cirque",
+			"title": "Vogelsang Lake's cirque",
+			"text": "Vogelsang Lake fills a cirque, a bowl a glacier ground out of the mountainside. The steep back wall is where the ice plucked the rock away; the lip of the lake is where the bowl ends.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1376.0,
+				3016.0
+			]
+		},
+		{
+			"id": "rock_fletcher_erratic",
+			"region": "vogelsang",
+			"kind": "erratic",
+			"title": "Erratics by Fletcher Lake",
+			"text": "Boulders lie scattered on the slabs around Fletcher Lake, dropped where the ice melted out from under them. The last big glaciers here melted back only about fifteen thousand years ago, a blink for rock.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1968.0,
+				3112.0
+			]
+		},
+		{
+			"id": "rock_lyell_polish",
+			"region": "lyell_canyon",
+			"kind": "polish",
+			"title": "Polish in Lyell Canyon",
+			"text": "Lyell Canyon is a classic U, the shape a glacier carves; a river alone cuts a V. The ice that made it came down from Mount Lyell, and it left the low granite knobs in the meadow polished on their up-canyon sides.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1576.0,
+				4016.0
+			]
+		},
+		{
+			"id": "rock_lyell_moraine",
+			"region": "lyell_canyon",
+			"kind": "moraine",
+			"title": "A moraine at the canyon head",
+			"text": "A ridge of jumbled boulders and gravel, all sizes mixed together. A glacier pushes and carries rubble like this and dumps it along its edges and at its snout. Where it stops, a ridge is left: a moraine, drawing where the ice once was.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1472.0,
+				4352.0
+			]
+		},
+		{
+			"id": "rock_donohue_glacier",
+			"region": "donohue_pass",
+			"kind": "glacier",
+			"title": "Lyell Glacier",
+			"text": "Under Mount Lyell, the highest peak in the park, lies the Lyell Glacier, one of the last two glaciers in Yosemite. It has shrunk a long way since John Muir drove stakes into it in 1872 to show that it was still moving. Today parts of it barely move at all.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2344.0,
+				2728.0
+			]
+		},
+		{
+			"id": "rock_donohue_meta",
+			"region": "donohue_pass",
+			"kind": "metamorphic",
+			"title": "Dark rock at the pass",
+			"text": "Up here the gray granite gives way to dark, banded rock: old volcanic rock and sediment, older than the granite, cooked and squeezed when the granite's magma pushed up under it. Most of that old roof has worn away; up near the crest, pieces of it are still here.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				856.0,
+				2728.0
+			]
+		},
+		{
+			"id": "rock_dana_meta",
+			"region": "tioga_pass",
+			"kind": "metamorphic",
+			"title": "The red rock of Mount Dana",
+			"text": "Mount Dana is rust-red and brown, not gray. It's metamorphic rock: ancient volcanic rock and sediment, baked and squeezed by the granite's magma rising beneath it. It's part of the old roof that once covered the granite, still here on the crest.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				3624.0,
+				1176.0
+			]
+		},
+		{
+			"id": "rock_dana_kettle",
+			"region": "tioga_pass",
+			"kind": "kettle",
+			"title": "A kettle pond in Dana Meadows",
+			"text": "A small round pond with no stream in or out. As the glaciers melted back, blocks of ice were left buried in the gravel; when they melted, the ground slumped into a hollow that filled with water: a kettle.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				3648.0,
+				1496.0
+			]
+		},
+		{
+			"id": "rock_gaylor_meta",
+			"region": "gaylor_lakes",
+			"kind": "metamorphic",
+			"title": "Where the granite ends",
+			"text": "The rock under your feet turns from gray granite to dark, rusty metamorphic rock. Silver hunters in the 1870s and 80s knew that ore was most likely to be found along a contact like this one, which is why the Great Sierra Mine was dug right here.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				856.0,
+				1176.0
+			]
+		},
+		{
+			"id": "rock_gaylor_cirque",
+			"region": "gaylor_lakes",
+			"kind": "cirque",
+			"title": "Upper Gaylor's bowl",
+			"text": "Upper Gaylor Lake sits in a high bowl right under the crest, one of the cirques where the glaciers that filled Tuolumne Meadows were born, snow on snow, year on year, until it pressed into ice and began to flow.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1440.0,
+				856.0
+			]
+		},
+		{
+			"id": "rock_mono_meta",
+			"region": "mono_pass",
+			"kind": "metamorphic",
+			"title": "Red rock toward Bloody Canyon",
+			"text": "Over the pass the trail drops down Bloody Canyon toward Mono Lake through red and dark metamorphic rock. The sharp rock is said to have cut the legs of the pack animals that came over this way, and some say the canyon got its name from that.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2344.0,
+				952.0
+			]
+		},
+		{
+			"id": "rock_mono_moraine",
+			"region": "mono_pass",
+			"kind": "moraine",
+			"title": "Moraine below the pass",
+			"text": "A long, lumpy ridge of mixed rubble: a moraine, left at the edge of the ice that once filled this valley. East of the pass, glaciers ran all the way down Bloody Canyon and left moraines so big you can see them from the Mono Lake shore.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2008.0,
+				1792.0
+			]
+		},
+		{
+			"id": "rock_waterwheel_potholes",
+			"region": "grand_canyon_tuolumne",
+			"kind": "potholes",
+			"title": "Potholes by Waterwheel Falls",
+			"text": "Round holes worn into the riverbed granite, some deep enough to stand in. A stone caught in an eddy spins and spins with the current, and over centuries it drills a pothole. The same river makes Waterwheel Falls: where it hits a ledge it throws arcs of water back upstream.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1472.0,
+				336.0
+			]
+		},
+		{
+			"id": "rock_gct_joints",
+			"region": "grand_canyon_tuolumne",
+			"kind": "joints",
+			"title": "The canyon's joints",
+			"text": "Long straight cracks run through the canyon walls, all in the same few directions. They're joints, where the granite split as it cooled and as the rock above it wore away. Ice and water work along them, so they decide where cliffs break and which way side canyons run.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2600.0,
+				856.0
+			]
+		},
+		{
+			"id": "rock_gct_polish",
+			"region": "grand_canyon_tuolumne",
+			"kind": "polish",
+			"title": "Polish above California Falls",
+			"text": "Ice more than a thousand feet thick once ground down this canyon, and polished slabs still line the river. The Tuolumne glacier was the biggest in Yosemite, running some sixty miles from the crest to below Hetch Hetchy.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				3616.0,
+				1632.0
+			]
+		},
+		{
+			"id": "rock_pate_joints",
+			"region": "pate_valley",
+			"kind": "joints",
+			"title": "The walls of Pate Valley",
+			"text": "From the flat floor of Pate Valley the canyon walls rise in steps, broken along joints. Down here, at about 4,400 feet, it's warm enough for oaks and rattlesnakes, a world away from the polished granite and lodgepoles a day's walk up the river.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				568.0,
+				592.0
+			]
+		},
+		{
+			"id": "rock_ten_lakes_cirques",
+			"region": "ten_lakes",
+			"kind": "cirque",
+			"title": "A staircase of lakes",
+			"text": "The Ten Lakes lie in a chain of basins one below the other, each a bowl the ice scooped out where it lingered and dug in. Geologists call a staircase of lakes like this paternoster lakes, after the beads of a rosary.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				2552.0,
+				1376.0
+			]
+		},
+		{
+			"id": "rock_ten_lakes_polish",
+			"region": "ten_lakes",
+			"kind": "polish",
+			"title": "Polish at the lakes",
+			"text": "Bare, shining slabs between the lakes: the glacier rode right over this rock and smoothed it. Look for long scratches in the polish, all running the same way the ice went.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2616.0,
+				776.0
+			]
+		},
+		{
+			"id": "rock_yosemite_creek_erratics",
+			"region": "yosemite_creek",
+			"kind": "erratic",
+			"title": "Erratics on the slabs",
+			"text": "The broad basin of Yosemite Creek is bare granite scattered with boulders the ice left behind. This is the creek that makes Yosemite Falls; by late summer the snowmelt that feeds it is gone, and so is the fall.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				968.0,
+				640.0
+			]
+		},
+		{
+			"id": "rock_yosemite_creek_polish",
+			"region": "yosemite_creek",
+			"kind": "polish",
+			"title": "A polished bend in the creek",
+			"text": "The creek runs over slabs smoothed first by the ice, then by thousands of springs of snowmelt. Wet, it's as slick as glass, which is why rangers warn people off the polished rock above the falls.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				896.0,
+				328.0
+			]
+		},
+		{
+			"id": "rock_clouds_rest_sheets",
+			"region": "clouds_rest",
+			"kind": "exfoliation",
+			"title": "Clouds Rest's sheets",
+			"text": "The granite here comes off in curved sheets, like layers of an onion. As the rock that buried this granite wore away, the weight came off and the granite swelled and cracked in shells parallel to its surface. The Knife-Edge is what's left where the sheets peel away on both sides.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2056.0,
+				904.0
+			]
+		},
+		{
+			"id": "rock_clouds_rest_face",
+			"region": "clouds_rest",
+			"kind": "joints",
+			"title": "The face above Tenaya Canyon",
+			"text": "Clouds Rest's northwest face drops some 4,500 feet to Tenaya Creek, one of the biggest sweeps of granite in the Sierra. It's broken mostly along sheeting joints that run with the face, so it falls away in slabs rather than steps.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1600.0,
+				704.0
+			]
+		},
+		{
+			"id": "rock_half_dome_sheets",
+			"region": "half_dome",
+			"kind": "exfoliation",
+			"title": "Half Dome's shell",
+			"text": "The rounded back of Half Dome is wrapped in exfoliation sheets, shells of granite that peel away parallel to the surface. The sheer face is a different story: there the dome broke along vertical joints, and rockfalls have been carrying it away a slab at a time.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1136.0,
+				1248.0
+			]
+		},
+		{
+			"id": "rock_lyv_lake_floor",
+			"region": "little_yosemite_valley",
+			"kind": "lake_floor",
+			"title": "Little Yosemite's sandy floor",
+			"text": "Little Yosemite Valley is flat and sandy, which is strange for the middle of the mountains. After the glacier melted back, a lake filled the basin behind a rock step, and sand and gravel washed in until it filled to the brim. You're walking on an old lake bottom.",
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				664.0,
+				568.0
+			]
+		},
+		{
+			"id": "rock_lyv_erratic",
+			"region": "little_yosemite_valley",
+			"kind": "erratic",
+			"title": "An erratic in the pines",
+			"text": "A big boulder sitting alone among the trees. On Moraine Dome above you, the ice left a boulder perched on the bare top of the dome, and a pale aplite dike that stands out of the rock because the granite around it has worn down faster.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				384.0,
+				400.0
+			]
+		},
+		{
+			"id": "rock_snow_creek_sheets",
+			"region": "snow_creek",
+			"kind": "exfoliation",
+			"title": "Sheets above Tenaya Canyon",
+			"text": "The Snow Creek switchbacks climb past granite peeling off in curved sheets. Across the canyon Mount Watkins and Half Dome show the same rounded shapes: domes are what granite becomes when it sheds itself in shells.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1552.0,
+				1064.0
+			]
+		},
+		{
+			"id": "rock_tenaya_canyon_polish",
+			"region": "tenaya_canyon",
+			"kind": "polish",
+			"title": "Endless polish",
+			"text": "Tenaya Canyon was scoured by ice pouring down from the high country, and its floor is slab after polished slab, slick as glass when wet. That's what makes it so dangerous: John Muir fell here in 1873, and it has caught many careless hikers since.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1248.0,
+				376.0
+			]
+		},
+		{
+			"id": "rock_tenaya_canyon_rockfall",
+			"region": "tenaya_canyon",
+			"kind": "rockfall",
+			"title": "Fresh rockfall",
+			"text": "Pale, sharp-edged blocks without lichen: this rock came down not long ago. Rockfall is how Yosemite's walls go on changing now that the ice is gone. Water freezes in the joints, roots pry, and one day a slab lets go.",
+			"spot": {},
+			"pos": [
+				704.0,
+				768.0
+			]
+		},
+		{
+			"id": "rock_north_dome_sheets",
+			"region": "north_dome",
+			"kind": "exfoliation",
+			"title": "North Dome's onion skin",
+			"text": "North Dome is a near-perfect dome, wrapped in curved sheets of granite that peel off one at a time. The shells form as the rock swells after the miles of rock that once buried it have worn away.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2744.0,
+				1256.0
+			]
+		},
+		{
+			"id": "rock_indian_rock_arch",
+			"region": "north_dome",
+			"kind": "arch",
+			"title": "Indian Rock arch",
+			"text": "A natural arch through the granite, rare in Yosemite. It formed where a block came out from between sheeting joints, leaving the sheet above it standing as a bridge.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				3224.0,
+				1256.0
+			]
+		},
+		{
+			"id": "rock_eagle_peak_joints",
+			"region": "eagle_peak",
+			"kind": "joints",
+			"title": "The tilted Three Brothers",
+			"text": "The Three Brothers below you lean like a row of books tipped on the shelf. Their faces follow joints that cut the granite at a slant, and the rock breaks off along them, step after step.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1112.0,
+				720.0
+			]
+		},
+		{
+			"id": "rock_middle_brother_rockfall",
+			"region": "eagle_peak",
+			"kind": "rockfall",
+			"title": "The Middle Brother scar",
+			"text": "In March 1987 a great slab broke off the Middle Brother below you and roared down to the Valley floor, closing the road for days. Pale rock still marks where it came from. It was one of the biggest rockfalls in the park in the last century.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1728.0,
+				960.0
+			]
+		},
+		{
+			"id": "rock_yosemite_point_joints",
+			"region": "yosemite_point",
+			"kind": "joints",
+			"title": "Lost Arrow Spire",
+			"text": "Just below the rim, Lost Arrow Spire stands free of the cliff, split away along a joint. Climbers reached its tip by rope from the rim in 1946 and from its base in 1947, one of the boldest climbs of its day.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2368.0,
+				728.0
+			]
+		},
+		{
+			"id": "rock_yosemite_point_hanging",
+			"region": "yosemite_point",
+			"kind": "hanging_valley",
+			"title": "A hanging valley",
+			"text": "Yosemite Creek runs gently across the high country and then simply falls off the edge. The glacier deepened the main Valley far more than this side valley, which was left hanging high above it. Most of the Valley's waterfalls leap from hanging valleys like this one.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1944.0,
+				792.0
+			]
+		},
+		{
+			"id": "rock_yf_trail_rockfall",
+			"region": "yosemite_falls_trail",
+			"kind": "rockfall",
+			"title": "Talus under Columbia Rock",
+			"text": "The slope below the switchbacks is talus: rock that fell off the cliffs above and piled at their feet. In 1980 a rockfall swept part of this trail. The pale scars on the walls are fresh breaks; the darker, lichen-crusted ones are old.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1088.0,
+				456.0
+			]
+		},
+		{
+			"id": "rock_yf_trail_joints",
+			"region": "yosemite_falls_trail",
+			"kind": "joints",
+			"title": "The upper fall's notch",
+			"text": "The Upper Fall leaps from a notch in the cliff, cut along a set of joints the creek found and widened. The water falls 1,430 feet in a single drop, one of the tallest falls in North America.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1040.0,
+				800.0
+			]
+		},
+		{
+			"id": "rock_dewey_hanging",
+			"region": "dewey_point",
+			"kind": "hanging_valley",
+			"title": "Ribbon Fall's notch",
+			"text": "Across the Valley, Ribbon Fall drops from a notch beside El Capitan: a small hanging valley, left high when the ice deepened the main Valley. In spring it's the longest single drop of water in the Valley; by summer it's often dry.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				704.0,
+				536.0
+			]
+		},
+		{
+			"id": "rock_ostrander_cirque",
+			"region": "ostrander_lake",
+			"kind": "cirque",
+			"title": "Under Horse Ridge",
+			"text": "Ostrander Lake fills a bowl under the steep wall of Horse Ridge, carved by a small glacier that sat right here in the shade of the ridge. North-facing slopes held their ice longest, so the cirques face north.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1600.0,
+				896.0
+			]
+		},
+		{
+			"id": "rock_tuolumne_erratics",
+			"region": "tuolumne_meadows",
+			"kind": "erratic",
+			"title": "Erratics on the meadow",
+			"text": "Boulders lie scattered across Tuolumne Meadows where the ice dropped them. The Tuolumne icefield was so thick here that only the tallest peaks stood above it, like islands in a frozen sea.",
+			"spot": {
+				"near": "meadow"
+			},
+			"pos": [
+				3456.0,
+				1280.0
+			]
+		}
+	]
+}

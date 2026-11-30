@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Paints the icons of the curios you can come across as hidden finds
 (Finds, data/park/finds.json): an old piton, a railroad spike, a tin of ski
-wax, a glass insulator and a lost headlamp. 32x32, outlined like the other
+wax, a glass insulator, a lost headlamp, a thrown mule shoe, an enamel
+camp cup and somebody's sunglasses. 32x32, outlined like the other
 story item icons.
 
     python3 tools/discovery/curio_icons.py
@@ -129,12 +130,70 @@ def headlamp():
     return outline(im)
 
 
+def mule_shoe():
+    # A thrown mule shoe: narrower than a horse's, nail holes, gone dull.
+    im = canvas()
+    iron, light, dark = (112, 106, 100, 255), (168, 160, 150, 255), (74, 66, 60, 255)
+    for y in range(32):
+        for x in range(32):
+            dx, dy = (x - 16) / 8.0, (y - 15) / 11.0
+            r = dx * dx + dy * dy
+            if 0.45 <= r <= 1.0 and y <= 25:
+                im.putpixel((x, y), iron)
+    for x, y in ((10, 10), (9, 15), (10, 20), (22, 10), (23, 15), (22, 20)):
+        im.putpixel((x, y), dark)
+    for y in range(6, 14):
+        im.putpixel((11 - (y - 6) // 3, y), light)
+    rect(im, 13, 4, 19, 4, light)
+    return outline(im)
+
+
+def enamel_cup():
+    # A blue speckled enamel camp cup with a chipped rim and a loop handle.
+    im = canvas()
+    blue, light, white, dark = (54, 92, 150, 255), (98, 138, 196, 255), (230, 232, 236, 255), (34, 58, 100, 255)
+    rect(im, 8, 11, 20, 25, blue)
+    rect(im, 8, 11, 20, 12, white)  # the rolled rim
+    rect(im, 9, 13, 10, 24, light)
+    rect(im, 8, 24, 20, 25, dark)
+    for x, y in ((12, 15), (16, 18), (13, 21), (18, 14), (15, 23), (11, 19)):
+        im.putpixel((x, y), white)
+    rect(im, 16, 11, 17, 12, dark)  # a chip in the rim
+    rect(im, 21, 14, 25, 15, blue)  # the handle
+    rect(im, 24, 16, 25, 20, blue)
+    rect(im, 21, 21, 25, 22, blue)
+    return outline(im)
+
+
+def sunglasses():
+    # Lost sunglasses, folded, one lens catching the light.
+    im = canvas()
+    frame, lens, glint = (36, 36, 40, 255), (70, 88, 96, 255), (190, 220, 230, 255)
+    for cx in (10, 22):
+        for y in range(32):
+            for x in range(32):
+                dx, dy = (x - cx) / 5.5, (y - 17) / 4.5
+                if dx * dx + dy * dy <= 1.0:
+                    im.putpixel((x, y), frame)
+                if dx * dx + dy * dy <= 0.6:
+                    im.putpixel((x, y), lens)
+    rect(im, 15, 15, 17, 16, frame)  # the bridge
+    rect(im, 3, 14, 5, 14, frame)
+    rect(im, 27, 14, 29, 14, frame)
+    rect(im, 8, 15, 10, 15, glint)
+    im.putpixel((9, 16), glint)
+    return outline(im)
+
+
 ICONS = {
     "rusty_piton": piton,
     "railroad_spike": spike,
     "ski_wax_tin": wax,
     "glass_insulator": insulator,
     "lost_headlamp": headlamp,
+    "mule_shoe": mule_shoe,
+    "enamel_cup": enamel_cup,
+    "lost_sunglasses": sunglasses,
 }
 
 if __name__ == "__main__":

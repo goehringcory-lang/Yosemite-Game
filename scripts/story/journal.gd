@@ -960,6 +960,7 @@ func _logbook_page() -> void:
 	_finds()
 	_registers()
 	_sketchbook()
+	_rock_notes()
 	_summits()
 	_sends()
 	_fish()
@@ -1078,6 +1079,20 @@ func _sketchbook() -> void:
 			_check_line(false, "%s · %s" % [sketch.title, str(sketch.early)], DIM)
 	if Challenges.sketched_count() == 0 and Challenges.tried_count() == 0:
 		_line("Some views are worth drawing, if you're there at the right hour. Look for a flat rock to sit on.", DIM)
+
+
+## Rock notes (RockNotes): each feature you've knelt and looked at, with
+## what it is and how it got that way. Nothing about the ones still out there.
+func _rock_notes() -> void:
+	_heading("Rock notes: %d" % RockNotes.count())
+	if RockNotes.count() == 0:
+		_line("The rock tells how this place was made: a shine on a slab, a boulder sitting where it doesn't belong. Kneel and look closely.", DIM)
+		return
+	for note: Dictionary in RockNotes.all():
+		if RockNotes.is_noted(note.id):
+			var kind: Dictionary = RockNotes.KINDS.get(str(note.kind), {})
+			_check_line(true, "%s · %s · %s" % [note.title, kind.get("name", ""), _area_name(note.region)], DONE)
+			_line("     " + str(note.text), DIM)
 
 
 ## The Happenings you've seen through (Happenings), area by area: the
