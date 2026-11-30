@@ -45,7 +45,7 @@ const SHORT := {
 ## What they say, in order: [character id, line]. An empty id is the narrator.
 const GATHERING := [
 	["galen_clark", "It was you. It was you all along."],
-	["james_lamon", "Pitched your tent in the Guardian's spot the very first night. I ought to have said something."],
+	["james_lamon", "Moved in right beside the Guardian's camp the very first night. I ought to have said something."],
 	["enid_michael", "I gave you a press full of empty sheets, and you filled every one. Nobody else was ever going to."],
 	["clare_hodges", "I looked for a name in the files. It couldn't have been there. You hadn't done the walking yet."],
 	["dick_leonard", "You held the rope for every one of us, one way or another. That's a guardian's work too."],

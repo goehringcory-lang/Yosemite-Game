@@ -443,7 +443,7 @@ func snowed_in_text() -> String:
 	var meanwhile := things_to_do_now(3)
 	if not meanwhile.is_empty():
 		text += " Meanwhile: %s." % ", ".join(meanwhile)
-	text += " Or sleep through to the thaw in your tent."
+	text += " Or sleep through to the thaw in your cabin."
 	return text
 
 

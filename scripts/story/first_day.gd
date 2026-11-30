@@ -389,7 +389,9 @@ func text_for(id: String) -> String:
 		"cook":
 			return "[%s] Cook supper at the campfire" % use
 		"sleep":
-			return "[%s] Sleep in your tent" % use if _target_for("sleep") != null else "Head back to your tent at Lamon's camp"
+			if _target_for("sleep") == null:
+				return "Head home to your cabin at Lamon's place"
+			return "[%s] Go to bed" % use if _region_id() == Cabin.ROOM_REGION else "[%s] Go in to bed in your cabin" % use
 		"climb":
 			return "[%s] Climb Firefall Slab with Wren" % use
 		"fish":
@@ -484,8 +486,12 @@ func _candidates(region: Region, id: String) -> Array:
 						cache[id] = region.find_children("*", "Station", true, false).filter(func(n: Station) -> bool:
 							return n.station == "campfire")
 					"sleep":
-						cache[id] = region.find_children("Tent", "", true, false).filter(func(n: Node) -> bool:
+						# the bed in the cabin, or the cabin's door from outside
+						cache[id] = region.find_children("Bed", "", true, false).filter(func(n: Node) -> bool:
 							return n is Node2D and n.has_signal("sleep_requested"))
+						if cache[id].is_empty():
+							cache[id] = region.find_children("*", "BuildingDoor", true, false).filter(func(n: Node) -> bool:
+								return str(n.get("target_region")) == Cabin.ROOM_REGION)
 					"climb":
 						cache[id] = region.find_children("*", "ClimbStart", true, false).filter(func(n: ClimbStart) -> bool:
 							return n.route and n.route.id == "firefall_slab")

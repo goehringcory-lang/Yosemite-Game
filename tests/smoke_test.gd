@@ -103,6 +103,11 @@ func _ready() -> void:
 	# Sleep, then save + reload
 	await world.sleep()
 	check(GameClock.day == 2, "sleeping starts the next day")
+	check(world.region.region_id == Cabin.ROOM_REGION, "and you wake up in your cabin")
+	# out the door to the homestead's forage, and save there
+	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
+	await get_tree().process_frame
+	SaveManager.save_game()
 	var saved_day := GameClock.day
 	var saved_forage := _forage_ids(world)
 	var saved_items := Inventory.items.duplicate()
@@ -136,6 +141,8 @@ func _ready() -> void:
 	GameClock.day = 28
 	GameClock.season = GameClock.Season.SPRING
 	await world.sleep()
+	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
+	await get_tree().process_frame
 	check(GameClock.season == GameClock.Season.SUMMER and GameClock.day == 1, "season rolls to Summer")
 	check(not _forage_ids(world).has("morel_mushroom") and not _forage_ids(world).has("miners_lettuce"), "spring-only forage is gone in Summer")
 

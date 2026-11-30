@@ -961,10 +961,10 @@ func test_climb_ending_past_the_curfew() -> void:
 	check(done[0], "the climb finishes without an error when it ends past the curfew")
 	# The player is passed out and sent home to a new day.
 	var waited := 0.0
-	while world.region.region_id != Park.HOME_REGION and waited < 6.0:
+	while world.region.region_id != Cabin.ROOM_REGION and waited < 6.0:
 		await get_tree().create_timer(0.25).timeout
 		waited += 0.25
-	check(world.region.region_id == Park.HOME_REGION and GameClock.day == day + 1, "a climb that runs past 2 AM ends with the player passed out at home")
+	check(world.region.region_id == Cabin.ROOM_REGION and GameClock.day == day + 1, "a climb that runs past 2 AM ends with the player passed out, waking in the cabin")
 	world.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_save()

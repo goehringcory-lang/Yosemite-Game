@@ -216,7 +216,7 @@ func _build_main() -> Control:
 	_goal_label.custom_minimum_size.x = PANEL_SIZE.x - 16 - CARD_WIDTH - 8
 	page.add_child(_goal_label)
 	page.add_child(_spacer(4))
-	var note := _label("Save here any time. Sleeping in your tent saves too.", DIM)
+	var note := _label("Save here any time. Going to bed saves too.", DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = _goal_label.custom_minimum_size.x
 	page.add_child(note)
@@ -1043,7 +1043,7 @@ func _refresh_slots() -> void:
 		SlotMode.SAVE when _save_note != "":
 			_slot_note.text = _save_note
 		SlotMode.SAVE:
-			_slot_note.text = "Save into any slot. Saving in another slot keeps this game there from now on, and sleeping in your tent saves there too."
+			_slot_note.text = "Save into any slot. Saving in another slot keeps this game there from now on, and going to bed saves there too."
 		SlotMode.LOAD:
 			_slot_note.text = "Pick a game to carry on."
 		SlotMode.NEW:

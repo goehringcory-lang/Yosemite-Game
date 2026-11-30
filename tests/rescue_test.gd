@@ -153,7 +153,7 @@ func test_first_call(world: Node) -> void:
 	var lines := _talk_to_jo()
 	check(QuestLog.active.has(Rescues.JOIN_QUEST) and said(lines, "volunteer") and said(lines, "Mateo"), "at the rescue site, Jo asks you to volunteer and sends you to Mateo")
 	lines = QuestLog.talk_to(MATEO)
-	check(QuestLog.is_completed(Rescues.JOIN_QUEST) and said(lines, "shirt") and Inventory.count("pilot_bread") >= 2, "Mateo gives you your yellow shirt and some pilot bread")
+	check(QuestLog.is_completed(Rescues.JOIN_QUEST) and said(lines, "shirt") and Camp.has("sar_peg"), "Mateo gives you your yellow shirt, and a peg by your gear tent for the helmet and radio")
 	lines = _talk_to_jo()
 	check(QuestLog.active.has(Rescues.FIRST_QUEST), "then Jo sets you a first call")
 	check(Rescues.current == Rescues.FIRST_CALL and Rescues.current_stage() == "search", "the radio calls about a lost boy")

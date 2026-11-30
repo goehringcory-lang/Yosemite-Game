@@ -118,8 +118,9 @@ func _ready() -> void:
 	check(not guide._ready_for("sleep"), "bed waits for the evening")
 	GameClock.minutes = FirstDay.BED_HOUR * 60 + 5
 	check(guide._ready_for("sleep"), "and comes up after %d:00" % FirstDay.BED_HOUR)
-	check(guide.text_for("sleep") == "[E] Sleep in your tent", "at home it's the tent")
-	check(guide._find_target("sleep") != null, "and the arrow finds the tent")
+	check(guide.text_for("sleep") == "[E] Go in to bed in your cabin", "at home it's the cabin (%s)" % guide.text_for("sleep"))
+	var door := guide._find_target("sleep")
+	check(door is BuildingDoor and door.target_region == Cabin.ROOM_REGION, "and the arrow finds the cabin door")
 	GameClock.day_started.emit(GameClock.day + 1, GameClock.season, GameClock.year)
 	check("sleep" in guide.done, "a new morning finishes it")
 	check(not guide._ready_for("climb"), "the climb lesson waits for Wren's quest")

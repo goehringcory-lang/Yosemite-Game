@@ -118,11 +118,6 @@ func _refresh() -> void:
 		_body.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 		for child in _body.get_children():
 			(child as CollisionShape2D).set_deferred("disabled", not shown)
-	if piece.id == "wall_tent":
-		# the canvas tent stands where the little one was, and you still sleep in it
-		var tent := get_parent().get_node_or_null("Tent") if get_parent() else null
-		if tent and tent.has_node("Sprite"):
-			tent.get_node("Sprite").visible = not shown
 	queue_redraw()
 
 

@@ -1,14 +1,15 @@
 extends Node
-## The Guardian's camp (autoload "Camp"): your tent at the Lamon Homestead,
-## pitched in the missing Guardian's empty spot, and everything that turns it
-## into a home as the story goes on.
+## The Guardian's camp (autoload "Camp"): your home at the Lamon Homestead,
+## Lamon's old cabin beside the missing Guardian's empty camp, where you sleep
+## from the first night, and everything that turns it into a homestead as the
+## story goes on.
 ##
 ## - Camp things (PIECES). Some quests give something for your camp instead
-##   of food: Lamon's apple-box chest, Jennie Curry's canvas tent, Hodges's
+##   of food: Lamon's apple-box chest, Jennie Curry's canvas tent (kept for the Guardian), Hodges's
 ##   lantern, Salathé's pot crane. Each stands at the homestead from the day
 ##   you finish its quest, drawn by CampPiece, and says who gave it.
 ## - Keepsakes (KEEPSAKES). Every main-line quest leaves one small thing on
-##   the plank shelf by your tent: Wren's tick card, Salathé's piton, a
+##   the plank shelf by the fire: Wren's tick card, Salathé's piton, a
 ##   pebble off the Lyell ice.
 ## - Things that follow what you did: the gear rack shows your rack, the
 ##   summit cairn gets a stone for every summit (Achievements.summits), the
@@ -50,8 +51,8 @@ const PIECES: Array[Dictionary] = [
 		"got": "a ranger's lantern on a post, for your camp",
 		"text": "A kerosene lantern from the ranger station, on an oak post. Hodges says a camp with a light in it looks lived in, and bears agree."},
 	{"id": "wall_tent", "name": "Canvas tent", "quest": "curry_starter", "from": "jennie_curry", "pos": Vector2(304, 256),
-		"got": "a Camp Curry canvas tent on a wooden floor, in place of your little one",
-		"text": "Camp Curry's kind of tent: white canvas walls on a plank floor, a cot, and room to stand up. Jennie Curry says the Guardian's spot deserved better than a pup tent."},
+		"got": "the canvas tent Camp Curry kept for the Guardian, pitched in their old spot by your cabin",
+		"text": "Camp Curry's kind of tent: white canvas walls on a plank floor, a cot, and room to stand up. Jennie Curry has kept it for the Guardian every summer since 1899. Till they're back, it's for your guests."},
 	{"id": "print", "name": "Half Dome print", "quest": "ansel_monolith", "from": "ansel_adams", "pos": Vector2(500, 266),
 		"got": "a print of Half Dome from Ansel Adams, for your camp",
 		"text": "Monolith, the Face of Half Dome, from 1927, on a little easel by your shelf. In the margin, in pencil: \"For the camp under the oaks.\""},
@@ -83,11 +84,11 @@ const PIECES: Array[Dictionary] = [
 		"got": "a board to mount your best fish on",
 		"text": "A plank on a post with a chalk outline on it. Greg says you trace your best fish, then let it go."},
 	{"id": "press_frames", "name": "Framed sheets", "quest": "enid_full_press", "from": "enid_michael", "pos": Vector2(560, 480),
-		"got": "frames for your best press-book sheets, on a line by your tent",
+		"got": "frames for your best press-book sheets, on a line by your cabin",
 		"text": "Your best sheets from the press, framed under glass and hung on a line between two posts to air."},
 	{"id": "keepsake_shelf", "name": "Keepsake shelf", "quest": "partner_apron", "from": "james_lamon", "pos": Vector2(440, 252),
 		"got": "",
-		"text": "A plank on two rounds of oak, by the tent. It holds the things people give you along the way."},
+		"text": "A plank on two rounds of oak, by the fire. It holds the things people give you along the way."},
 	{"id": "summit_cairn", "name": "Summit cairn", "quest": "", "from": "", "pos": Vector2(680, 432),
 		"got": "",
 		"text": "A little cairn of stones by your camp, one for every summit you've stood on."},
@@ -223,7 +224,7 @@ const CABIN: Array[Dictionary] = [
 		"got": "a patched roof on Lamon's old cabin",
 		"text": "Lamon's old roof, the holes stopped with a wagon sheet and battens. It won't win prizes. It keeps the rain off the bed."},
 	{"id": "rope_bed", "name": "Rope bed", "quest": "lamon_orchard", "from": "james_lamon", "where": "inside", "pos": Vector2(72, 250),
-		"got": "his old rope bed, so you can sleep inside",
+		"got": "his old rope bed, so you're off the floor at last",
 		"text": "A pine frame strung with rope, a tick stuffed with meadow hay, and a wool blanket. Lamon slept on it his first winter in the valley, in 1859."},
 	{"id": "table", "name": "Plank table", "quest": "degnan_bread", "from": "bridget_degnan", "where": "inside", "pos": Vector2(296, 250),
 		"yield": {"item": "degnan_loaf", "count": 1, "every": 3},
@@ -355,7 +356,7 @@ const YARD_CLEAR := {
 ## the place is for, and how you come to belong to it.
 const LAMON_NOTE := {"id": "lamon_note", "name": "Lamon's note", "where": "inside", "pos": Vector2(212, 100)}
 const LAMON_NOTE_TITLE := "A note tacked to the wall"
-const LAMON_NOTE_TEXT := "To whoever's camped under my apple trees:\n\nI built this cabin in '59, my first winter in the valley. The roof leaks and the windows are boards, but the logs are sound. It's yours, if you mean to stay.\n\nHelp folks out and they'll help you fix it up. Everybody here has something to give a cabin, a yard or a gear tent. Stay a season and you're a camper. Winter over and you're a resident.\n\nCome and see me about that roof.\nJames Lamon"
+const LAMON_NOTE_TEXT := "To whoever's sleeping under my roof:\n\nI built this cabin in '59, my first winter in the valley. The roof leaks and the windows are boards, but the logs are sound. It's yours, if you mean to stay.\n\nHelp folks out and they'll help you fix it up. Everybody here has something to give a cabin, a yard or a gear tent. Stay a season and you're a camper. Winter over and you're a resident.\n\nCome and see me about that roof.\nJames Lamon"
 ## What's said when you step up the residency ladder (by RESIDENCY index).
 const RESIDENCY_NEWS := ["",
 	"You're a camper at Lamon's place now, not just passing through.",
