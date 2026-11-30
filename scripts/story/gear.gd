@@ -69,6 +69,8 @@ const GEAR: Array[GearData] = [
 	preload("res://data/gear/backpacking_pack.tres"),
 	# For winter: the Mountain Shop's down jacket (Warmth, quest "shop_puffy").
 	preload("res://data/gear/puffy_jacket.tres"),
+	# Telemark skis from the Badger Pass Nordic Center (SkiArea, quest "solberg_kick_and_glide").
+	preload("res://data/gear/skis.tres"),
 	# The camera Ansel Adams lends you, and his other lenses (Photos).
 	preload("res://data/gear/camera.tres"),
 	preload("res://data/gear/camera_lenses.tres"),

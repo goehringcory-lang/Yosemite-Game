@@ -48,6 +48,7 @@ const LINES := [
 	["thomas_hill", "Look at that firelight on the oak bark. Don't move a muscle — I'm remembering this for tomorrow's canvas."],
 	["francois_matthes", "I left the contour map on the table at Glacier Point. Tonight belongs to the people who live inside the lines."],
 	["arthur_bellamy", "Left the switch lantern burning down in El Portal and caught the last stage up. Wouldn't miss the Guardian's supper."],
+	["marit_solberg", "I skied down from Badger Pass and hitched the rest. Somebody pass me a plate before my legs notice."],
 ]
 ## The ring of guests round the campfire (offsets from the fire).
 const SEATS := [
@@ -55,7 +56,7 @@ const SEATS := [
 	Vector2(30, 66), Vector2(-14, 70), Vector2(-60, 54), Vector2(-88, 14), Vector2(-112, -32), Vector2(-68, -84),
 	Vector2(-14, -100), Vector2(44, -96), Vector2(102, -70), Vector2(128, -18), Vector2(126, 40), Vector2(96, 92),
 	Vector2(40, 108), Vector2(-24, 112), Vector2(-86, 98), Vector2(-130, 60), Vector2(-150, 4), Vector2(-138, -66),
-	Vector2(-100, -112), Vector2(14, -130), Vector2(132, -96),
+	Vector2(-100, -112), Vector2(14, -130), Vector2(132, -96), Vector2(-56, -128),
 ]
 const FIRE := Vector2(420, 400)
 

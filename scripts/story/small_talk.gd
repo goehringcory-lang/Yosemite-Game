@@ -584,6 +584,26 @@ const LINES := {
 		},
 		"loved": "Well now, that's better than a first-class parcel! Much obliged.",
 	},
+	"marit_solberg": {
+		"spring": "Corn snow in March: frozen hard at nine, perfect at eleven, mashed potatoes by two. Ski it in the morning.",
+		"summer": "Summer up here is all wildflowers on the ski runs. I lead walks out to Dewey Point and pretend I'm not counting the days till snow.",
+		"fall": "Fall's for waxing every ski in the fleet and staring at the sky. The first storm usually comes in November. Usually.",
+		"winter": "Some winters the snow comes by Christmas. Some winters it doesn't come at all, and the lifts never open. This one's a good one so far.",
+		"rain": "Rain on snow. The worst weather there is for a skier. Klister weather. Go and sit by the lodge fire.",
+		"snow": "Fresh snow! The groomer goes out tonight, and in the morning the track to Glacier Point will be like corduroy.",
+		"morning": "Morning! Can you hear the snow squeak? Green wax. I'm already right.",
+		"evening": "Rentals are in, skis are racked. The Ostrander hut will have its stove lit by now, ten miles out there in the dark.",
+		"friend": "You stand on your skis like you mean it now. I can tell from across the lot.",
+		"close": "Most people come up for the lifts and go home. You came back to the track. That's the difference between a visitor and a skier.",
+		"news": {
+			"climb": "Somebody on the sundeck said you climbed %s. Good legs. Bring them to my class.",
+			"rescue": "I heard about %s. In the snow, you learn quickly how much one person's help is worth.",
+		},
+		"after": {
+			"solberg_kick_and_glide": "How are the skis? Wax them before you go up. And take the green run first, whatever your pride says.",
+		},
+		"loved": "For me? Takk! That's the Norwegian. It means thank you, and also, you're my favourite now.",
+	},
 }
 
 

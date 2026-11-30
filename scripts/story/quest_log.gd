@@ -129,6 +129,9 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/hodges_patrol_log.tres"),
 	preload("res://data/quests/matthes_highest_camp.tres"),
 	preload("res://data/quests/curry_six_days.tres"),
+	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
+	# for the Eagle chair (SkiArea).
+	preload("res://data/quests/solberg_kick_and_glide.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -174,6 +177,7 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/mateo_reyes.tres"),
 	preload("res://data/characters/staff/michael_kochakji.tres"),
 	preload("res://data/characters/staff/arthur_bellamy.tres"),
+	preload("res://data/characters/staff/marit_solberg.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific
