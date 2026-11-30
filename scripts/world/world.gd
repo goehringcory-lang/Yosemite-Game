@@ -88,6 +88,11 @@ var _preloaded: Dictionary = {}
 var _extra: Dictionary = {}
 ## Normal maps loaded in the background, held until used (see LitSprites).
 var _warm: Dictionary = {}
+## What World let go of, freed a piece a frame (_let_go_a_little): scenes and
+## pictures loaded ahead that aren't wanted any more, and regions whose
+## ground pictures are to be given back.
+var _letting_go: Array = []
+var _to_release: Array[Region] = []
 ## Tests set this to keep fewer (or more) pictures than KEEP_PICTURES.
 var keep_pictures := -1
 ## Regions entered, the latest first (see _budget_textures).
@@ -174,6 +179,8 @@ func _ready() -> void:
 	add_child(HappeningField.new())
 	# HUFF crew's secret off-trail forest party after 10 PM
 	add_child(HuffPartyField.new())
+	# the High Sierra Camps dressed for their summer festivals
+	add_child(CampFestivalField.new())
 	# people walking between the Valley's areas on days of their own
 	add_child(Travelers.new())
 	seam_crossed.connect(Sound.shift_calls)
@@ -263,6 +270,7 @@ func _process(delta: float) -> void:
 	if _curfew_pending and not _busy and not _dialogue_open() and player.can_act:
 		sleep(true)
 	_pump_preload()
+	_let_go_a_little()
 	_update_seam()
 	_place_check -= delta
 	if _place_check <= 0.0:
@@ -1104,7 +1112,7 @@ func _update_seam(now := false, busy_ok := false) -> void:
 			best_gap = gap
 	if _same_seam(best, seam):
 		return
-	_lay_seam(best)
+	_lay_seam(best, not now)
 
 
 ## How much of the next area's look the whole-screen effects take where the
@@ -1120,7 +1128,9 @@ func seam_share() -> float:
 
 ## Lays [param next] out beside this region (or none, if null), in place of
 ## the seam laid out now.
-func _lay_seam(next: Seam) -> void:
+## [param soon] (walking up to it) works the woods past the two maps out
+## over the next few frames (see SeamBackdrop.cover).
+func _lay_seam(next: Seam, soon := false) -> void:
 	# (the camera's limits are fitted once, for the new one: fitted to no
 	# seam in between, they'd shut and then open again, easing, under a
 	# view looking over the edge)
@@ -1134,7 +1144,7 @@ func _lay_seam(next: Seam) -> void:
 	seam.open(region)
 	# behind the region the player is in, which draws over its own edges
 	move_child(seam.neighbor, 0)
-	_fit_camera(not _busy)
+	_fit_camera(not _busy, soon)
 	stream.sync()
 
 
@@ -1353,11 +1363,15 @@ func _let_go_of_preloads(wanted_ids: Array[String], pictures: Array[String] = []
 		wanted[path] = true
 		for extra in _extra.get(path, []):
 			wanted[extra] = true
+	# let go of them one a frame (see _let_go_a_little): freeing a whole
+	# region's scene and pictures at once stalled the frame they crossed on
 	for path: String in _preloaded.keys():
 		if not wanted.has(path):
+			_letting_go.append(_preloaded[path])
 			_preloaded.erase(path)
 	for path: String in _warm.keys():
 		if not wanted.has(path):
+			_letting_go.append(_warm[path])
 			_warm.erase(path)
 	_preload_queue.assign(_preload_queue.filter(func(path: String) -> bool: return wanted.has(path)))
 
@@ -1390,8 +1404,25 @@ func _budget_textures() -> void:
 			continue
 		if kept < keep:
 			kept += 1
-		else:
-			RegionTextures.release(r)
+		elif not RegionTextures.is_released(r) and not r in _to_release:
+			_to_release.append(r)
+
+
+## Frees what World let go of a piece a frame, not all at once on the frame
+## the player crossed into a new area: one region scene loaded ahead that
+## isn't a way on any more, and one region's ground pictures given back (see
+## _budget_textures; not one back in the world, or a way on, by now).
+func _let_go_a_little() -> void:
+	if not _letting_go.is_empty():
+		_letting_go.pop_back()
+		return
+	while not _to_release.is_empty():
+		var r: Region = _to_release.pop_front()
+		if not is_instance_valid(r) or r == region or r.is_inside_tree() or (seam and seam.neighbor == r) \
+				or r.region_id in region.get_meta("exit_targets", []):
+			continue
+		RegionTextures.release(r)
+		return
 
 
 ## Loads the queued regions one at a time on a background thread.
@@ -1462,7 +1493,8 @@ func _camera() -> Camera2D:
 
 ## Keeps the camera on the map, or beside a seam on the map and the next
 ## one. Where one is wider than the other, the SeamBackdrop forest fills in.
-func _fit_camera(ease := false) -> void:
+## [param soon]: see _lay_seam.
+func _fit_camera(ease := false, soon := false) -> void:
 	var bounds := region.get_bounds()
 	if seam:
 		bounds = bounds.merge(seam.neighbor_bounds())
@@ -1485,7 +1517,7 @@ func _fit_camera(ease := false) -> void:
 			maps.reverse()
 			skies.reverse()
 			places.reverse()
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places)
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon)
 	else:
 		backdrop.cover(Rect2())
 

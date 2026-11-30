@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/snow_thermometer.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "snow_thermometer"
+display_name = "Snow Thermometer"
+description = "A steel dial on a long probe, with a red tag: \"M. SOLBERG, NORDIC CENTER. PLEASE RETURN.\" Pushed into the snow, it tells you what wax the day wants."
+icon = ExtResource("1_icon")

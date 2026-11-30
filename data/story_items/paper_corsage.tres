@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/paper_corsage.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "paper_corsage"
+display_name = "Paper Corsage"
+description = "Paper flowers and a sprig of green on a band of red bandana, made by the Sunrise crew. Nobody picked the meadow for this."
+icon = ExtResource("1_icon")

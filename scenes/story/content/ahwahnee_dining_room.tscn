@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_r"]
 [ext_resource type="Resource" path="res://data/characters/staff/ahwahnee_chef.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
 
 [node name="AhwahneeDiningRoomStory" type="Node2D"]
 
@@ -9,3 +10,8 @@
 character = ExtResource("2_r")
 position = Vector2(168, 432)
 away_on_step = "ahwahnee_chef_larder:2"
+
+[node name="BracebridgeTrunk" type="StaticBody2D" parent="."]
+position = Vector2(160, 320)
+script = ExtResource("stash_script")
+kind = "trunk"

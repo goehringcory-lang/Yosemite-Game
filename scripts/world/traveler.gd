@@ -281,7 +281,14 @@ func interact(player: Player) -> void:
 	_update_frame(false)
 	_hop()
 	var speaker := character.display_name if character else ""
-	if CampCrews.offers_ladle(plan_id):
+	if character and Festivals.has_camp_talk(character.id):
+		# the High Sierra Camps' crews on a festival day, or taking a delivery
+		player.can_act = false
+		var box := DialogueBox.open(player)
+		await Festivals.camp_talk(box, character.id, player)
+		box.close()
+		player.can_act = true
+	elif CampCrews.offers_ladle(plan_id):
 		# a camp's crew greets you with a ladle shot, the first time there
 		player.can_act = false
 		var box := DialogueBox.open(player)

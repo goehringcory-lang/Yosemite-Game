@@ -566,15 +566,29 @@ static func _area_name(region_id: String) -> String:
 ## The festivals (Festivals), soonest first.
 func _calendar() -> void:
 	_heading("Valley calendar")
-	var festivals: Array = Festivals.FESTIVALS.duplicate()
+	_calendar_lines(Festivals.FESTIVALS.duplicate())
+	var camps: Array = Festivals.all().filter(func(f: Dictionary) -> bool: return f.has("camp"))
+	if not camps.is_empty():
+		_heading("High Sierra Camps calendar")
+		_calendar_lines(camps)
+
+
+func _calendar_lines(festivals: Array) -> void:
 	festivals.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Festivals.days_until(a) < Festivals.days_until(b))
 	for festival: Dictionary in festivals:
 		var days := Festivals.days_until(festival)
 		var soon := "Today!" if days == 0 else ("Tomorrow" if days == 1 else "In %d days" % days)
-		var host := QuestLog.get_character(festival.host)
+		var host := Festivals.host_of(festival)
 		_check_line(Festivals.went_this_year(festival.id), "%s · %s" % [festival.name, soon],
 			HEADING if days == 0 else Color.WHITE)
 		_line("     %s. Hosted by %s." % [Festivals.when_text(festival), host.display_name if host else festival.host], DIM)
+		if festival.id == "megatron" and Festivals.wants_boxes():
+			_line("     Haul %d flattened boxes up from the Valley's recycling cages (%d so far)." % [Festivals.boxes_wanted(), Inventory.count(Festivals.BOX)], DIM)
+		elif not Festivals.is_ready(festival) and festival.has("quest"):
+			var quest := QuestLog.get_quest(festival.quest)
+			if quest and not QuestLog.is_completed(quest.id):
+				var giver := QuestLog.get_character(quest.giver)
+				_line("     Needs \"%s\" first, from %s." % [quest.title, giver.display_name if giver else quest.giver], DIM)
 
 
 ## How the field log (FieldLog) is coming along, group by group; the

@@ -129,8 +129,17 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/hodges_patrol_log.tres"),
 	preload("res://data/quests/matthes_highest_camp.tres"),
 	preload("res://data/quests/curry_six_days.tres"),
+	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
+	# for the Eagle chair (SkiArea).
+	preload("res://data/quests/solberg_kick_and_glide.tres"),
 	# A prank between camp crews (SignRaid), after the camp mail.
 	preload("res://data/quests/kochakji_sign_raid.tres"),
+	# The camps' festivals (Festivals.CAMP_FESTIVALS): each needs something
+	# fetched from the Valley first, by someone there who knows where it is.
+	preload("res://data/quests/marchand_prom_gown.tres"),
+	preload("res://data/quests/greg_beach_ball.tres"),
+	preload("res://data/quests/reyes_space_scope.tres"),
+	preload("res://data/quests/kessler_megatron_cardboard.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -176,6 +185,7 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/mateo_reyes.tres"),
 	preload("res://data/characters/staff/michael_kochakji.tres"),
 	preload("res://data/characters/staff/arthur_bellamy.tres"),
+	preload("res://data/characters/staff/marit_solberg.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific
@@ -183,6 +193,7 @@ const STAFF: Array[CharacterData] = [
 ## hearts, no Register page, no everyday talk (get_character doesn't find them).
 const ONE_OFF: Array[CharacterData] = [
 	preload("res://data/characters/hikers/switchback.tres"),
+	preload("res://data/characters/hikers/scope_regular.tres"),
 ]
 
 ## What the player can write on the Register's last page, after The Last Page.

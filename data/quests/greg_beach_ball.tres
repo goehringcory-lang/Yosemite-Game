@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "greg_beach_ball"
+title = "A Ball for the Beach Party"
+giver = "greg"
+requires = PackedStringArray("harding_summit", "greg_first_rod")
+offered_in = 2
+out_of_season = PackedStringArray("Beach Party's in the summer, up at Merced Lake. Nobody's playing volleyball in the snow. Well. Nobody sensible.")
+intro = PackedStringArray("Guess what I hooked off Housekeeping beach this morning? Not a trout. A volleyball. Floated down from who-knows-where, bumping along like a lost duck.", "And guess who's got a split ball and a Beach Party final? Dutch Halvorsen, up at Merced Lake. His crew plays the guests every summer, and they're down to tape and hope.", "It's up the Merced, past Vernal and Nevada and through Little Yosemite. A long day. Longer with a ball under your arm.", "Take it to Dutch for me, would you? Tell him it's a gift from the river. The river's very generous when you hold a rod near it.")
+start_items = {"beach_volleyball": 1}
+steps = [{"type": "unlocked", "ability": "hsc_ball_delivered", "objective": "Carry the river volleyball up the Merced to Dutch Halvorsen at the Merced Lake High Sierra Camp", "reminder": "Up the Mist Trail, through Little Yosemite, and keep following the Merced. Dutch is the manager. Big laugh, bigger sunburn.", "done": ["Dutch sent a note down with the packers. \"Ball arrived. Crew practising. Guests doomed.\"", "Beach Party's Summer 21. I'd go, but somebody's got to watch the river. In case it sends another ball."]}]
+outro = PackedStringArray("Here. One of my caddis, for the lake up there. The brookies at Merced Lake will hit anything that floats right.", "And if you win the final, tell them Greg from the Valley sent the ball. I want the credit.")
+reward_items = {"trail_mix": 2, "chocolate_bar": 1}
+reward_gear = {"elk_hair_caddis": 1}

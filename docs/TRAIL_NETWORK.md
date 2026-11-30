@@ -11,7 +11,7 @@ trail door, each way (up / down where they differ).
 
 The loops, in short:
 
-- **High Sierra Camp loop:** Tuolumne Meadows → Vogelsang → Merced Lake → Sunrise → (Sunrise Lakes, Tenaya Lake) → May Lake → Glen Aulin → Tuolumne Meadows.
+- **High Sierra Camp loop:** Tuolumne Meadows → Glen Aulin → May Lake → (May Lake Road, over the Tioga Road at Tenaya Lake's Sunrise trailhead, up past the Clouds Rest turnoff and the Sunrise Lakes) → Sunrise → Merced Lake → Vogelsang → Tuolumne Meadows, about 49 miles, walkable either way. `tests/guided_hikes_test.gd` walks every area's stretch on its trail ground, and Ranger Dick Ewart's guided group (`GuidedHikes`) hikes it in six days.
 - **John Muir Trail:** Happy Isles → Little Yosemite Valley → Sunrise → Cathedral Lakes → Tuolumne Meadows → Lyell Canyon → Donohue Pass.
 - **Tuolumne River:** Glen Aulin → Grand Canyon of the Tuolumne → Pate Valley → White Wolf.
 - **Tioga Road and its trails:** White Wolf ↔ Ten Lakes ↔ Yosemite Creek → Yosemite Point (top of the falls); Tenaya Lake → Snow Creek → Mirror Lake; Tenaya Lake → Clouds Rest → Little Yosemite Valley.

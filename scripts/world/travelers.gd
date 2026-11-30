@@ -249,7 +249,7 @@ const PLANS := {
 ## taken where there's no way on foot, and walked out of sight.
 static var _walks = null
 ## Every plan: PLANS, and the plans other parts of the park make (the mule
-## strings and camp crews of the High Sierra Camps), read once.
+## strings, camp crews and guided hikes of the High Sierra Camps), read once.
 static var _plans = null
 ## Each traveler's day, worked out once a day: [date, segments].
 static var _days := {}
@@ -265,8 +265,9 @@ func _ready() -> void:
 	process_physics_priority = 1001
 
 
-## Every traveler's plan by id: PLANS and the High Sierra Camps' packers
-## (PackTrains) and crews (CampCrews). A plan may also have "character" (the
+## Every traveler's plan by id: PLANS, the High Sierra Camps' packers
+## (PackTrains) and crews (CampCrews), and Ranger Dick Ewart's guided group
+## round the camps' loop (GuidedHikes). A plan may also have "character" (the
 ## path of its CharacterData, if it isn't a visitor), "rotation" (in place of
 ## "stops": a list of stop lists, one a day in turn), "camps_open" (only on
 ## days the High Sierra Camps are open) and "string" (how many pack mules
@@ -277,6 +278,7 @@ static func plans() -> Dictionary:
 		_plans = PLANS.duplicate()
 		_plans.merge(PackTrains.plans())
 		_plans.merge(CampCrews.plans())
+		_plans.merge(GuidedHikes.plans())
 	return _plans
 
 
@@ -356,8 +358,12 @@ static func point_of(id: String, stop: Dictionary) -> String:
 ## The walks, one an area, that [param id] takes from stop [param a] to stop
 ## [param b]: [{"region", "a", "b"}], ends named as in WALKS_PATH's routes;
 ## along a timed trail, {"away": minutes} out of sight between two of them.
+## The areas on the way are region_path's, or [param b]'s "via" (every area
+## from [param a]'s to [param b]'s, in order) for a stop reached by a
+## particular trail: the High Sierra Camp loop goes from Glen Aulin to May
+## Lake past McGee Lake, not round by the Tioga Road.
 static func walk_segments(id: String, a: Dictionary, b: Dictionary) -> Array:
-	var path := region_path(a.region, b.region)
+	var path := PackedStringArray(b.via) if b.has("via") else region_path(a.region, b.region)
 	if path.size() <= 1:
 		return [{"region": a.region, "a": point_of(id, a), "b": point_of(id, b)}]
 	var links: Dictionary = walks().get("links", {})

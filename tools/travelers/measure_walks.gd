@@ -113,12 +113,22 @@ func _links(timed: Dictionary) -> Dictionary:
 					slow.get_or_add(region.region_id, {})[exit.target_region] = [String(exit.name), exit.target_spawn, exit.minutes]
 			# trails with minutes of their own (the John Muir Trail over
 			# Cathedral Pass, the long ways between the High Sierra Camps)
-			for node in region.find_children("*", "RegionDoor", true, false):
+			# (and the trail posts the story overlays add, such as Glen
+			# Aulin's to May Lake and Tenaya Lake's up the Sunrise Trail)
+			var doors := region.find_children("*", "RegionDoor", true, false)
+			var overlays := []
+			for path: String in StoryContent.overlay_paths(region.region_id):
+				var overlay: Node = (load(path) as PackedScene).instantiate()
+				overlays.append(overlay)
+				doors.append_array(overlay.find_children("*", "RegionDoor", true, false))
+			for node in doors:
 				var door := node as RegionDoor
 				if door.target_region != "" and door.minutes > 0 and not " Road" in door.label:
 					var have: Array = slow.get(region.region_id, {}).get(door.target_region, [])
 					if have.is_empty() or int(have[2]) > door.minutes:
 						slow.get_or_add(region.region_id, {})[door.target_region] = [String(door.name), door.target_spawn, door.minutes]
+			for overlay: Node in overlays:
+				overlay.free()
 		region.free()
 	var links := {}
 	for id: String in exits:

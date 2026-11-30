@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/gear_data.gd" id="1_gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/skis.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "skis"
+display_name = "Telemark Skis"
+description = "An old pair from the Badger Pass Nordic Center's rental fleet: free-heel telemark skis with steel edges, good on the groomed track and down the hill. In ski season, show them at the Eagle chair and ride up to the top of the ridge."
+icon = ExtResource("2_icon")
+tier = 1
+trade_value = 70
+kind = "camp"

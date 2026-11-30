@@ -1006,6 +1006,42 @@ const SCENES := {
 			"saved": "Tucked this behind the freight ledger for you. Station regular's share.",
 		},
 	},
+	"marit_solberg": {
+		3: {
+			"lines": [
+				"When I was small, in Telemark, the snow came in October and stayed till May. Here, some winters it barely comes at all.",
+				"The winter before last, the lifts never opened. Not one day. We groomed the track with what we had and skied the shady bits.",
+				"So when it does snow, I don't waste it. Not one morning.",
+			],
+			"ask": "What would you do on a perfect snow day?",
+			"options": ["First chair up Eagle", "The track to Glacier Point", "Cocoa by the fire"],
+			"replies": [
+				"Ha! A downhiller. Fine. Corduroy at nine o'clock is a beautiful thing, I'll admit it.",
+				"Twenty-one miles, there and back, and Half Dome across the gorge the whole time. My answer too.",
+				"Honest. Everybody says the track, and then I find them by the fire at noon.",
+			],
+			"end": "Here, some chocolate for your pocket. On the track it's worth more than money.",
+			"gift": {"chocolate_bar": 2},
+		},
+		5: {
+			"lines": [
+				"I teach a hundred people a winter to kick and glide. Most of them I never see again, and that's all right.",
+				"But some of them come back the next year, and the next, and one day they're out on the track ahead of me, and I can't catch them.",
+				"That's the best thing a teacher gets. You're going to be one of those. I can tell already.",
+			],
+			"ask": "What keeps you up here every winter?",
+			"options": ["The quiet", "The students", "The snow itself"],
+			"replies": [
+				"Yes. Ten miles out on the track, with no sound but your own skis. You can't buy that.",
+				"A five-year-old on her first skis, falling over and laughing. Every time. Every single time.",
+				"It's never the same twice. You read it every morning like a letter from the mountain.",
+			],
+			"end": "I'll keep a thermos and something warm by the wax bench for you, now and then. Instructor's privilege.",
+			"gift": {"yerba_buena_tea": 2},
+			"saves": ["chocolate_bar", "yerba_buena_tea", "trail_mix"],
+			"saved": "From the wax bench. Something warm, for the track.",
+		},
+	},
 }
 
 

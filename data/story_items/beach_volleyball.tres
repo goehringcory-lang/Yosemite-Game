@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/beach_volleyball.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "beach_volleyball"
+display_name = "River Volleyball"
+description = "A volleyball Greg hooked off Housekeeping beach, river-scuffed but holding air. Merced Lake's Beach Party final needs it."
+icon = ExtResource("1_icon")

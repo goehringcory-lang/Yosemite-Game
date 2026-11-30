@@ -20,6 +20,12 @@
 				"south_entry"
 			]
 		},
+		"badger_pass": {
+			"bridalveil_creek": [
+				"GlacierPointRoadNorth",
+				"south"
+			]
+		},
 		"big_oak_flat_junction": {
 			"el_capitan_meadow": [
 				"ToElCapitan",
@@ -27,6 +33,14 @@
 			]
 		},
 		"bridalveil_creek": {
+			"badger_pass": [
+				"GlacierPointRoadSouth",
+				"north"
+			],
+			"dewey_point": [
+				"McGurkMeadowTrail",
+				"mcgurk_trail"
+			],
 			"glacier_point": [
 				"GlacierPointRoadNorth",
 				"road_south"
@@ -48,9 +62,19 @@
 				"cathedral_lakes_trail"
 			]
 		},
+		"crane_flat": {
+			"merced_grove": [
+				"CoultervilleRoad",
+				"crane_flat"
+			],
+			"tuolumne_grove": [
+				"OldBigOakFlatRoad",
+				"crane_flat"
+			]
+		},
 		"crows_camp": {
-			"mirror_lake": [
-				"ToMirrorLake",
+			"tenaya_canyon": [
+				"ToTenayaCanyon",
 				"cairn"
 			]
 		},
@@ -65,6 +89,24 @@
 			],
 			"upper_pines": [
 				"EastRoad",
+				"west"
+			]
+		},
+		"dewey_point": {
+			"bridalveil_creek": [
+				"McGurkMeadowTrail",
+				"mcgurk_trail"
+			]
+		},
+		"donohue_pass": {
+			"lyell_canyon": [
+				"ToLyellCanyon",
+				"south"
+			]
+		},
+		"eagle_peak": {
+			"yosemite_point": [
+				"ToYosemitePoint",
 				"west"
 			]
 		},
@@ -111,9 +153,19 @@
 			]
 		},
 		"glen_aulin": {
+			"grand_canyon_tuolumne": [
+				"ToGrandCanyon",
+				"glen_aulin_trail"
+			],
 			"tuolumne_meadows": [
 				"ToTuolumne",
 				"glen_aulin_trail"
+			]
+		},
+		"grand_canyon_tuolumne": {
+			"glen_aulin": [
+				"ToGlenAulin",
+				"grand_canyon_trail"
 			]
 		},
 		"happy_isles": {
@@ -162,19 +214,41 @@
 				"west_road"
 			]
 		},
+		"lyell_canyon": {
+			"donohue_pass": [
+				"ToDonohuePass",
+				"north"
+			],
+			"tuolumne_meadows": [
+				"ToTuolumne",
+				"lyell_canyon_trail"
+			]
+		},
 		"may_lake": {
 			"tenaya_lake": [
 				"MayLakeRoad",
 				"may_lake_road"
 			]
 		},
+		"merced_grove": {
+			"crane_flat": [
+				"ToCraneFlat",
+				"merced_grove"
+			]
+		},
 		"mirror_lake": {
-			"crows_camp": [
-				"ToCrowsCamp",
-				"west"
+			"tenaya_canyon": [
+				"ToTenayaCanyonSouth",
+				"south_loop"
 			],
 			"tenaya_creek": [
 				"ToTenayaCreek",
+				"east"
+			]
+		},
+		"north_dome": {
+			"yosemite_point": [
+				"ToYosemitePoint",
 				"east"
 			]
 		},
@@ -182,6 +256,16 @@
 			"glacier_point": [
 				"PohonoTrailEast",
 				"pohono_west"
+			]
+		},
+		"tenaya_canyon": {
+			"crows_camp": [
+				"ToCrowsCamp",
+				"west"
+			],
+			"mirror_lake": [
+				"ToMirrorLakeSouth",
+				"tenaya_canyon_south"
 			]
 		},
 		"tenaya_creek": {
@@ -214,10 +298,22 @@
 				"north_entry"
 			]
 		},
+		"tioga_pass": {
+			"tuolumne_meadows": [
+				"TiogaRoadWest",
+				"east"
+			]
+		},
 		"tunnel_view": {
 			"bridalveil_fall": [
 				"ToBridalveil",
 				"west"
+			]
+		},
+		"tuolumne_grove": {
+			"crane_flat": [
+				"ToCraneFlat",
+				"tuolumne_grove"
 			]
 		},
 		"tuolumne_meadows": {
@@ -229,9 +325,17 @@
 				"GlenAulinTrail",
 				"south"
 			],
+			"lyell_canyon": [
+				"LyellCanyonTrail",
+				"west"
+			],
 			"tenaya_lake": [
 				"TiogaRoadWest",
 				"east"
+			],
+			"tioga_pass": [
+				"TiogaRoadEast",
+				"west"
 			],
 			"vogelsang": [
 				"RaffertyCreekTrail",
@@ -258,6 +362,26 @@
 			"tuolumne_meadows": [
 				"ToTuolumne",
 				"rafferty_creek_trail"
+			]
+		},
+		"yosemite_falls_trail": {
+			"yosemite_point": [
+				"ToYosemitePoint",
+				"south"
+			]
+		},
+		"yosemite_point": {
+			"eagle_peak": [
+				"ToEaglePeak",
+				"east"
+			],
+			"north_dome": [
+				"ToNorthDome",
+				"west"
+			],
+			"yosemite_falls_trail": [
+				"ToFallsTrail",
+				"north"
 			]
 		},
 		"yosemite_village": {
@@ -312,6 +436,128 @@
 				20,
 				976,
 				16
+			]
+		},
+		"clouds_rest": {
+			"junction@loop_hiker_doris|exit:SunriseLakesTrail": [
+				2440,
+				1400,
+				2724,
+				1092,
+				2724,
+				1036,
+				3012,
+				500,
+				3116,
+				388,
+				3148,
+				132,
+				3172,
+				132
+			],
+			"junction@loop_hiker_fran|exit:SunriseLakesTrail": [
+				2384,
+				1388,
+				2916,
+				740,
+				2948,
+				620,
+				3116,
+				388,
+				3148,
+				132,
+				3172,
+				132
+			],
+			"junction@loop_hiker_kenji|exit:SunriseLakesTrail": [
+				2466,
+				1386,
+				2724,
+				1092,
+				2724,
+				1036,
+				3012,
+				500,
+				3116,
+				388,
+				3148,
+				132,
+				3172,
+				132
+			],
+			"junction@loop_hiker_walt|exit:SunriseLakesTrail": [
+				2412,
+				1400,
+				2916,
+				740,
+				2948,
+				620,
+				3116,
+				388,
+				3148,
+				132,
+				3172,
+				132
+			],
+			"junction@ranger_dick_ewart|exit:SunriseLakesTrail": [
+				2424,
+				1352,
+				2916,
+				740,
+				2948,
+				620,
+				3116,
+				388,
+				3148,
+				132,
+				3172,
+				132
+			],
+			"north|junction@loop_hiker_doris": [
+				2448,
+				160,
+				2444,
+				1404,
+				2440,
+				1400
+			],
+			"north|junction@loop_hiker_fran": [
+				2448,
+				160,
+				2404,
+				956,
+				2388,
+				1388,
+				2384,
+				1388
+			],
+			"north|junction@loop_hiker_kenji": [
+				2448,
+				160,
+				2468,
+				1388,
+				2466,
+				1386
+			],
+			"north|junction@loop_hiker_walt": [
+				2448,
+				160,
+				2436,
+				1356,
+				2412,
+				1404,
+				2412,
+				1400
+			],
+			"north|junction@ranger_dick_ewart": [
+				2448,
+				160,
+				2436,
+				1340,
+				2428,
+				1356,
+				2424,
+				1352
 			]
 		},
 		"curry_village": {
@@ -402,6 +648,58 @@
 				332,
 				1256,
 				332
+			],
+			"hsc_glen_aulin@loop_hiker_doris|exit:MayLakeTrail": [
+				1208,
+				480,
+				1332,
+				572,
+				1332,
+				612,
+				436,
+				1940
+			],
+			"hsc_glen_aulin@loop_hiker_fran|exit:MayLakeTrail": [
+				1156,
+				460,
+				1188,
+				460,
+				1332,
+				572,
+				1332,
+				612,
+				436,
+				1940
+			],
+			"hsc_glen_aulin@loop_hiker_kenji|exit:MayLakeTrail": [
+				1234,
+				466,
+				1332,
+				572,
+				1332,
+				612,
+				436,
+				1940
+			],
+			"hsc_glen_aulin@loop_hiker_walt|exit:MayLakeTrail": [
+				1188,
+				484,
+				1332,
+				572,
+				1332,
+				612,
+				436,
+				1940
+			],
+			"hsc_glen_aulin@ranger_dick_ewart|exit:MayLakeTrail": [
+				1192,
+				432,
+				1332,
+				572,
+				1332,
+				612,
+				436,
+				1940
 			],
 			"hsc_glen_aulin_dining@hsc_glen_aulin_housekeeper|hsc_glen_aulin@hsc_glen_aulin_housekeeper": [
 				1176,
@@ -530,6 +828,144 @@
 				308,
 				1536,
 				304
+			],
+			"south|tuolumne_falls@loop_hiker_doris": [
+				2000,
+				1984,
+				1908,
+				1596,
+				1904,
+				1592
+			],
+			"south|tuolumne_falls@loop_hiker_fran": [
+				2000,
+				1984,
+				1852,
+				1580,
+				1848,
+				1580
+			],
+			"south|tuolumne_falls@loop_hiker_kenji": [
+				2000,
+				1984,
+				1932,
+				1580,
+				1930,
+				1578
+			],
+			"south|tuolumne_falls@loop_hiker_walt": [
+				2000,
+				1984,
+				1876,
+				1596,
+				1876,
+				1592
+			],
+			"south|tuolumne_falls@ranger_dick_ewart": [
+				2000,
+				1984,
+				1892,
+				1548,
+				1888,
+				1544
+			],
+			"tuolumne_falls@loop_hiker_doris|hsc_glen_aulin@loop_hiker_doris": [
+				1904,
+				1592,
+				1268,
+				1012,
+				1204,
+				908,
+				1204,
+				780,
+				1332,
+				604,
+				1332,
+				564,
+				1212,
+				484,
+				1208,
+				480
+			],
+			"tuolumne_falls@loop_hiker_fran|hsc_glen_aulin@loop_hiker_fran": [
+				1848,
+				1580,
+				1644,
+				1412,
+				1268,
+				1004,
+				1204,
+				908,
+				1204,
+				780,
+				1332,
+				604,
+				1332,
+				564,
+				1180,
+				460,
+				1156,
+				460
+			],
+			"tuolumne_falls@loop_hiker_kenji|hsc_glen_aulin@loop_hiker_kenji": [
+				1930,
+				1578,
+				1460,
+				1188,
+				1268,
+				1004,
+				1204,
+				908,
+				1204,
+				780,
+				1332,
+				604,
+				1332,
+				564,
+				1236,
+				468,
+				1234,
+				466
+			],
+			"tuolumne_falls@loop_hiker_walt|hsc_glen_aulin@loop_hiker_walt": [
+				1876,
+				1592,
+				1564,
+				1260,
+				1484,
+				1212,
+				1268,
+				1004,
+				1204,
+				908,
+				1204,
+				780,
+				1332,
+				604,
+				1332,
+				564,
+				1188,
+				484
+			],
+			"tuolumne_falls@ranger_dick_ewart|hsc_glen_aulin@ranger_dick_ewart": [
+				1888,
+				1544,
+				1460,
+				1188,
+				1268,
+				1004,
+				1204,
+				908,
+				1204,
+				780,
+				1332,
+				604,
+				1332,
+				564,
+				1196,
+				436,
+				1192,
+				432
 			]
 		},
 		"happy_isles": {
@@ -661,6 +1097,56 @@
 				2216,
 				614
 			],
+			"camp@loop_hiker_doris|exit:MayLakeRoad": [
+				2176,
+				760,
+				2692,
+				452,
+				3212,
+				124,
+				3364,
+				20
+			],
+			"camp@loop_hiker_fran|exit:MayLakeRoad": [
+				2120,
+				748,
+				2684,
+				460,
+				3212,
+				124,
+				3364,
+				20
+			],
+			"camp@loop_hiker_kenji|exit:MayLakeRoad": [
+				2202,
+				746,
+				2692,
+				452,
+				3212,
+				124,
+				3364,
+				20
+			],
+			"camp@loop_hiker_walt|exit:MayLakeRoad": [
+				2148,
+				760,
+				2684,
+				460,
+				3212,
+				124,
+				3364,
+				20
+			],
+			"camp@ranger_dick_ewart|exit:MayLakeRoad": [
+				2160,
+				712,
+				2684,
+				460,
+				3212,
+				124,
+				3364,
+				20
+			],
 			"corral@hsc_may_lake_cook|kitchen@hsc_may_lake_cook": [
 				2584,
 				536,
@@ -723,6 +1209,66 @@
 				2560,
 				520
 			],
+			"glen_aulin_trail|camp@loop_hiker_doris": [
+				2768,
+				144,
+				2476,
+				516,
+				2476,
+				564,
+				2180,
+				764,
+				2176,
+				760
+			],
+			"glen_aulin_trail|camp@loop_hiker_fran": [
+				2768,
+				144,
+				2476,
+				516,
+				2476,
+				564,
+				2124,
+				748,
+				2120,
+				748
+			],
+			"glen_aulin_trail|camp@loop_hiker_kenji": [
+				2768,
+				144,
+				2476,
+				516,
+				2476,
+				564,
+				2204,
+				748,
+				2202,
+				746
+			],
+			"glen_aulin_trail|camp@loop_hiker_walt": [
+				2768,
+				144,
+				2476,
+				516,
+				2476,
+				564,
+				2148,
+				764,
+				2148,
+				760
+			],
+			"glen_aulin_trail|camp@ranger_dick_ewart": [
+				2768,
+				144,
+				2476,
+				516,
+				2476,
+				564,
+				2164,
+				716,
+				2160,
+				712
+			],
 			"kitchen@hsc_may_lake_cook|corral@hsc_may_lake_cook": [
 				2432,
 				610,
@@ -780,6 +1326,90 @@
 				1004,
 				2136,
 				1004
+			],
+			"camp@loop_hiker_doris|exit:FletcherCreekTrail": [
+				2172,
+				1140,
+				2172,
+				1108,
+				2444,
+				932,
+				2940,
+				460,
+				3132,
+				460,
+				3548,
+				196,
+				3716,
+				68,
+				3732,
+				68
+			],
+			"camp@loop_hiker_fran|exit:FletcherCreekTrail": [
+				2120,
+				1124,
+				2444,
+				932,
+				2940,
+				460,
+				3132,
+				460,
+				3548,
+				196,
+				3716,
+				68,
+				3732,
+				68
+			],
+			"camp@loop_hiker_kenji|exit:FletcherCreekTrail": [
+				2204,
+				1108,
+				2460,
+				916,
+				2932,
+				468,
+				3132,
+				460,
+				3548,
+				196,
+				3716,
+				68,
+				3732,
+				68
+			],
+			"camp@loop_hiker_walt|exit:FletcherCreekTrail": [
+				2148,
+				1136,
+				2380,
+				948,
+				2428,
+				948,
+				2940,
+				460,
+				3132,
+				460,
+				3548,
+				196,
+				3716,
+				68,
+				3732,
+				68
+			],
+			"camp@ranger_dick_ewart|exit:FletcherCreekTrail": [
+				2160,
+				1088,
+				2436,
+				940,
+				2940,
+				460,
+				3132,
+				460,
+				3548,
+				196,
+				3716,
+				68,
+				3732,
+				68
 			],
 			"corral@hsc_merced_lake_cook|kitchen@hsc_merced_lake_cook": [
 				2808,
@@ -862,6 +1492,60 @@
 				996,
 				2316,
 				998
+			],
+			"echo_creek_trail|camp@loop_hiker_doris": [
+				208,
+				768,
+				1508,
+				836,
+				2172,
+				1140
+			],
+			"echo_creek_trail|camp@loop_hiker_fran": [
+				208,
+				768,
+				1476,
+				828,
+				2124,
+				1124,
+				2120,
+				1124
+			],
+			"echo_creek_trail|camp@loop_hiker_kenji": [
+				208,
+				768,
+				1612,
+				836,
+				1764,
+				924,
+				1796,
+				948,
+				2204,
+				1108
+			],
+			"echo_creek_trail|camp@loop_hiker_walt": [
+				208,
+				768,
+				1468,
+				828,
+				2148,
+				1140,
+				2148,
+				1136
+			],
+			"echo_creek_trail|camp@ranger_dick_ewart": [
+				208,
+				768,
+				1604,
+				836,
+				1756,
+				916,
+				1796,
+				948,
+				2164,
+				1092,
+				2160,
+				1088
 			],
 			"fletcher_creek_trail|corral@tuolumne_packer": [
 				3728,
@@ -954,6 +1638,68 @@
 				1084,
 				1176,
 				1084
+			],
+			"camp@loop_hiker_doris|exit:MercedLakeTrail": [
+				1120,
+				1504,
+				1212,
+				1636,
+				1396,
+				1700,
+				2772,
+				1804,
+				3028,
+				1924
+			],
+			"camp@loop_hiker_fran|exit:MercedLakeTrail": [
+				1068,
+				1476,
+				1156,
+				1484,
+				1332,
+				1620,
+				1332,
+				1684,
+				2892,
+				1860,
+				3028,
+				1924
+			],
+			"camp@loop_hiker_kenji|exit:MercedLakeTrail": [
+				1146,
+				1490,
+				1332,
+				1620,
+				1332,
+				1684,
+				2892,
+				1860,
+				3028,
+				1924
+			],
+			"camp@loop_hiker_walt|exit:MercedLakeTrail": [
+				1092,
+				1524,
+				1212,
+				1636,
+				1348,
+				1684,
+				2908,
+				1868,
+				3028,
+				1924
+			],
+			"camp@ranger_dick_ewart|exit:MercedLakeTrail": [
+				1104,
+				1456,
+				1332,
+				1620,
+				1332,
+				1684,
+				2892,
+				1860,
+				3028,
+				1924
 			],
 			"corral@hsc_sunrise_cook|kitchen_door@hsc_sunrise_cook": [
 				2360,
@@ -1094,6 +1840,68 @@
 				1172,
 				2384,
 				1168
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_doris": [
+				160,
+				1808,
+				828,
+				1644,
+				988,
+				1564,
+				1124,
+				1516,
+				1124,
+				1508,
+				1120,
+				1504
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_fran": [
+				160,
+				1808,
+				980,
+				1508,
+				1020,
+				1476,
+				1068,
+				1476
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_kenji": [
+				160,
+				1808,
+				676,
+				1644,
+				820,
+				1644,
+				1076,
+				1524,
+				1116,
+				1524,
+				1148,
+				1492,
+				1146,
+				1490
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_walt": [
+				160,
+				1808,
+				836,
+				1644,
+				988,
+				1564,
+				1092,
+				1524
+			],
+			"sunrise_lakes_trail|camp@ranger_dick_ewart": [
+				160,
+				1808,
+				980,
+				1508,
+				1020,
+				1476,
+				1108,
+				1460,
+				1104,
+				1456
 			]
 		},
 		"tenaya_creek": {
@@ -1130,6 +1938,94 @@
 				1236,
 				3188,
 				1220
+			],
+			"may_lake_road|sunrise_trailhead@loop_hiker_doris": [
+				192,
+				1408,
+				740,
+				1228,
+				1180,
+				1140,
+				1176,
+				1136
+			],
+			"may_lake_road|sunrise_trailhead@loop_hiker_fran": [
+				192,
+				1408,
+				1092,
+				1156,
+				1108,
+				1156,
+				1116,
+				1124
+			],
+			"may_lake_road|sunrise_trailhead@loop_hiker_kenji": [
+				192,
+				1408,
+				740,
+				1228,
+				1172,
+				1140,
+				1204,
+				1124,
+				1202,
+				1122
+			],
+			"may_lake_road|sunrise_trailhead@loop_hiker_walt": [
+				192,
+				1408,
+				1148,
+				1140,
+				1148,
+				1136
+			],
+			"may_lake_road|sunrise_trailhead@ranger_dick_ewart": [
+				192,
+				1408,
+				1052,
+				1108,
+				1164,
+				1092,
+				1160,
+				1088
+			],
+			"sunrise_trailhead@loop_hiker_doris|exit:SunriseLakesTrail": [
+				1176,
+				1136,
+				1148,
+				1108,
+				1140,
+				1108
+			],
+			"sunrise_trailhead@loop_hiker_fran|exit:SunriseLakesTrail": [
+				1116,
+				1124,
+				1116,
+				1108,
+				1140,
+				1108
+			],
+			"sunrise_trailhead@loop_hiker_kenji|exit:SunriseLakesTrail": [
+				1202,
+				1122,
+				1140,
+				1108
+			],
+			"sunrise_trailhead@loop_hiker_walt|exit:SunriseLakesTrail": [
+				1148,
+				1136,
+				1156,
+				1140,
+				1156,
+				1108,
+				1140,
+				1108
+			],
+			"sunrise_trailhead@ranger_dick_ewart|exit:SunriseLakesTrail": [
+				1160,
+				1088,
+				1140,
+				1108
 			]
 		},
 		"the_ahwahnee": {
@@ -1255,6 +2151,58 @@
 				4000,
 				690
 			],
+			"rafferty_creek_trail|tuolumne_lodge@loop_hiker_doris": [
+				4400,
+				2672,
+				4036,
+				2060,
+				4012,
+				1956,
+				4012,
+				1924,
+				4036,
+				1924
+			],
+			"rafferty_creek_trail|tuolumne_lodge@loop_hiker_fran": [
+				4400,
+				2672,
+				4028,
+				2044,
+				3980,
+				1932,
+				3976,
+				1932
+			],
+			"rafferty_creek_trail|tuolumne_lodge@loop_hiker_kenji": [
+				4400,
+				2672,
+				4116,
+				1924,
+				4060,
+				1924
+			],
+			"rafferty_creek_trail|tuolumne_lodge@loop_hiker_walt": [
+				4400,
+				2672,
+				4036,
+				2060,
+				4004,
+				1948,
+				4004,
+				1944
+			],
+			"rafferty_creek_trail|tuolumne_lodge@ranger_dick_ewart": [
+				4400,
+				2672,
+				4036,
+				2060,
+				4012,
+				1956,
+				4020,
+				1900,
+				4016,
+				1896
+			],
 			"rafferty_creek_trail|tuolumne_stables@tuolumne_packer": [
 				4400,
 				2672,
@@ -1295,6 +2243,68 @@
 				4000,
 				690
 			],
+			"soda_springs@loop_hiker_doris|exit:GlenAulinTrail": [
+				2200,
+				728,
+				2196,
+				548,
+				2108,
+				364,
+				2076,
+				324,
+				2004,
+				20,
+				2000,
+				16
+			],
+			"soda_springs@loop_hiker_fran|exit:GlenAulinTrail": [
+				2144,
+				716,
+				2060,
+				588,
+				2004,
+				20,
+				2000,
+				16
+			],
+			"soda_springs@loop_hiker_kenji|exit:GlenAulinTrail": [
+				2226,
+				714,
+				2196,
+				556,
+				2108,
+				364,
+				2076,
+				324,
+				2004,
+				20,
+				2000,
+				16
+			],
+			"soda_springs@loop_hiker_walt|exit:GlenAulinTrail": [
+				2172,
+				728,
+				2060,
+				588,
+				2004,
+				20,
+				2000,
+				16
+			],
+			"soda_springs@ranger_dick_ewart|exit:GlenAulinTrail": [
+				2184,
+				680,
+				2196,
+				548,
+				2108,
+				364,
+				2076,
+				324,
+				2004,
+				20,
+				2000,
+				16
+			],
 			"soda_springs@traveler_thru_hiker|tuolumne_lodge@traveler_thru_hiker": [
 				2088,
 				664,
@@ -1320,6 +2330,88 @@
 				1868,
 				4064,
 				1868
+			],
+			"tuolumne_lodge@loop_hiker_doris|soda_springs@loop_hiker_doris": [
+				4036,
+				1924,
+				3348,
+				1252,
+				2068,
+				1012,
+				2068,
+				860,
+				2204,
+				732,
+				2200,
+				728
+			],
+			"tuolumne_lodge@loop_hiker_fran|soda_springs@loop_hiker_fran": [
+				3976,
+				1932,
+				3852,
+				1908,
+				2436,
+				1012,
+				2068,
+				1012,
+				2068,
+				860,
+				2148,
+				716,
+				2144,
+				716
+			],
+			"tuolumne_lodge@loop_hiker_kenji|soda_springs@loop_hiker_kenji": [
+				4060,
+				1924,
+				3148,
+				1132,
+				2636,
+				1044,
+				2548,
+				1044,
+				2068,
+				1012,
+				2068,
+				860,
+				2228,
+				716,
+				2226,
+				714
+			],
+			"tuolumne_lodge@loop_hiker_walt|soda_springs@loop_hiker_walt": [
+				4004,
+				1944,
+				3844,
+				1900,
+				2436,
+				1012,
+				2068,
+				1012,
+				2068,
+				860,
+				2172,
+				732,
+				2172,
+				728
+			],
+			"tuolumne_lodge@ranger_dick_ewart|soda_springs@ranger_dick_ewart": [
+				4016,
+				1896,
+				3268,
+				1172,
+				2708,
+				1044,
+				2548,
+				1044,
+				2068,
+				1012,
+				2068,
+				860,
+				2188,
+				684,
+				2184,
+				680
 			],
 			"tuolumne_lodge@traveler_thru_hiker|cathedral_lakes_trailhead@traveler_thru_hiker": [
 				4064,
@@ -1595,6 +2687,154 @@
 				1576,
 				2044
 			],
+			"camp@loop_hiker_doris|fletcher_lake@loop_hiker_doris": [
+				1392,
+				1968,
+				1596,
+				2004,
+				1660,
+				2004,
+				1812,
+				1884,
+				1812,
+				1788,
+				1808,
+				1784
+			],
+			"camp@loop_hiker_doris|tuolumne_pass@loop_hiker_doris": [
+				1392,
+				1968,
+				1596,
+				2004,
+				1660,
+				2004,
+				1716,
+				1836,
+				1836,
+				1572,
+				2116,
+				1188,
+				2112,
+				1184
+			],
+			"camp@loop_hiker_fran|fletcher_lake@loop_hiker_fran": [
+				1340,
+				1972,
+				1604,
+				2004,
+				1660,
+				2004,
+				1716,
+				1836,
+				1756,
+				1772,
+				1752,
+				1772
+			],
+			"camp@loop_hiker_fran|tuolumne_pass@loop_hiker_fran": [
+				1340,
+				1972,
+				1268,
+				1972,
+				1268,
+				1900,
+				1340,
+				1868,
+				1484,
+				1780,
+				1828,
+				1428,
+				1828,
+				1380,
+				2060,
+				1172,
+				2056,
+				1172
+			],
+			"camp@loop_hiker_kenji|fletcher_lake@loop_hiker_kenji": [
+				1420,
+				1972,
+				1596,
+				2004,
+				1660,
+				2004,
+				1812,
+				1884,
+				1836,
+				1772,
+				1834,
+				1770
+			],
+			"camp@loop_hiker_kenji|tuolumne_pass@loop_hiker_kenji": [
+				1420,
+				1972,
+				1596,
+				2004,
+				1660,
+				2004,
+				1716,
+				1836,
+				1836,
+				1572,
+				2140,
+				1172,
+				2138,
+				1170
+			],
+			"camp@loop_hiker_walt|fletcher_lake@loop_hiker_walt": [
+				1364,
+				1968,
+				1596,
+				2004,
+				1660,
+				2004,
+				1716,
+				1836,
+				1780,
+				1788,
+				1780,
+				1784
+			],
+			"camp@loop_hiker_walt|tuolumne_pass@loop_hiker_walt": [
+				1364,
+				1968,
+				1596,
+				2004,
+				1660,
+				2004,
+				1716,
+				1836,
+				1836,
+				1572,
+				2084,
+				1196,
+				2084,
+				1188,
+				2084,
+				1184
+			],
+			"camp@ranger_dick_ewart|fletcher_lake@ranger_dick_ewart": [
+				1380,
+				1900,
+				1740,
+				1764,
+				1796,
+				1740,
+				1792,
+				1736
+			],
+			"camp@ranger_dick_ewart|tuolumne_pass@ranger_dick_ewart": [
+				1380,
+				1900,
+				1828,
+				1428,
+				1828,
+				1380,
+				2100,
+				1140,
+				2096,
+				1136
+			],
 			"corral@hsc_vogelsang_cook|kitchen@hsc_vogelsang_cook": [
 				920,
 				1688,
@@ -1683,6 +2923,64 @@
 				896,
 				1672
 			],
+			"fletcher_lake@loop_hiker_doris|camp@loop_hiker_doris": [
+				1808,
+				1784,
+				1812,
+				1892,
+				1652,
+				2004,
+				1444,
+				1996,
+				1396,
+				1972,
+				1392,
+				1968
+			],
+			"fletcher_lake@loop_hiker_fran|camp@loop_hiker_fran": [
+				1752,
+				1772,
+				1660,
+				1948,
+				1428,
+				2004,
+				1340,
+				1972
+			],
+			"fletcher_lake@loop_hiker_kenji|camp@loop_hiker_kenji": [
+				1834,
+				1770,
+				1812,
+				1892,
+				1652,
+				2004,
+				1468,
+				1996,
+				1420,
+				1972
+			],
+			"fletcher_lake@loop_hiker_walt|camp@loop_hiker_walt": [
+				1780,
+				1784,
+				1660,
+				1900,
+				1532,
+				2004,
+				1364,
+				1972,
+				1364,
+				1968
+			],
+			"fletcher_lake@ranger_dick_ewart|camp@ranger_dick_ewart": [
+				1792,
+				1736,
+				1676,
+				1788,
+				1396,
+				1892,
+				1380,
+				1900
+			],
 			"kitchen@hsc_vogelsang_cook|corral@hsc_vogelsang_cook": [
 				1320,
 				2040,
@@ -1692,6 +2990,62 @@
 				1692,
 				920,
 				1688
+			],
+			"merced_lake_trail|camp@loop_hiker_doris": [
+				144,
+				2880,
+				844,
+				2220,
+				1212,
+				2028,
+				1396,
+				1972,
+				1392,
+				1968
+			],
+			"merced_lake_trail|camp@loop_hiker_fran": [
+				144,
+				2880,
+				900,
+				2172,
+				1340,
+				1972
+			],
+			"merced_lake_trail|camp@loop_hiker_kenji": [
+				144,
+				2880,
+				820,
+				2244,
+				1212,
+				2028,
+				1420,
+				1972
+			],
+			"merced_lake_trail|camp@loop_hiker_walt": [
+				144,
+				2880,
+				868,
+				2196,
+				1212,
+				2028,
+				1364,
+				1972,
+				1364,
+				1968
+			],
+			"merced_lake_trail|camp@ranger_dick_ewart": [
+				144,
+				2880,
+				1004,
+				2068,
+				1060,
+				2068,
+				1220,
+				1996,
+				1268,
+				1900,
+				1380,
+				1900
 			],
 			"merced_lake_trail|exit:ToTuolumne": [
 				144,
@@ -1774,6 +3128,36 @@
 				2676,
 				100,
 				2932
+			],
+			"tuolumne_pass@loop_hiker_doris|exit:ToTuolumne": [
+				2112,
+				1184,
+				1876,
+				20
+			],
+			"tuolumne_pass@loop_hiker_fran|exit:ToTuolumne": [
+				2056,
+				1172,
+				1876,
+				20
+			],
+			"tuolumne_pass@loop_hiker_kenji|exit:ToTuolumne": [
+				2138,
+				1170,
+				1876,
+				20
+			],
+			"tuolumne_pass@loop_hiker_walt|exit:ToTuolumne": [
+				2084,
+				1184,
+				1876,
+				20
+			],
+			"tuolumne_pass@ranger_dick_ewart|exit:ToTuolumne": [
+				2096,
+				1136,
+				1876,
+				20
 			]
 		},
 		"wawona": {
@@ -1962,6 +3346,28 @@
 		}
 	},
 	"spots": {
+		"clouds_rest": {
+			"junction@loop_hiker_doris": [
+				2440,
+				1400
+			],
+			"junction@loop_hiker_fran": [
+				2384,
+				1388
+			],
+			"junction@loop_hiker_kenji": [
+				2466,
+				1386
+			],
+			"junction@loop_hiker_walt": [
+				2412,
+				1400
+			],
+			"junction@ranger_dick_ewart": [
+				2424,
+				1352
+			]
+		},
 		"curry_village": {
 			"plaza@traveler_ranger": [
 				1632,
@@ -1986,6 +3392,26 @@
 			"hsc_glen_aulin@hsc_glen_aulin_manager": [
 				1288,
 				404
+			],
+			"hsc_glen_aulin@loop_hiker_doris": [
+				1208,
+				480
+			],
+			"hsc_glen_aulin@loop_hiker_fran": [
+				1156,
+				460
+			],
+			"hsc_glen_aulin@loop_hiker_kenji": [
+				1234,
+				466
+			],
+			"hsc_glen_aulin@loop_hiker_walt": [
+				1188,
+				484
+			],
+			"hsc_glen_aulin@ranger_dick_ewart": [
+				1192,
+				432
 			],
 			"hsc_glen_aulin_dining@hsc_glen_aulin_housekeeper": [
 				1176,
@@ -2018,6 +3444,26 @@
 			"hsc_glen_aulin_kitchen@hsc_glen_aulin_cook": [
 				1464,
 				312
+			],
+			"tuolumne_falls@loop_hiker_doris": [
+				1904,
+				1592
+			],
+			"tuolumne_falls@loop_hiker_fran": [
+				1848,
+				1580
+			],
+			"tuolumne_falls@loop_hiker_kenji": [
+				1930,
+				1578
+			],
+			"tuolumne_falls@loop_hiker_walt": [
+				1876,
+				1592
+			],
+			"tuolumne_falls@ranger_dick_ewart": [
+				1888,
+				1544
 			]
 		},
 		"housekeeping_camp": {
@@ -2044,6 +3490,26 @@
 			"camp@hsc_may_lake_manager": [
 				2248,
 				676
+			],
+			"camp@loop_hiker_doris": [
+				2176,
+				760
+			],
+			"camp@loop_hiker_fran": [
+				2120,
+				748
+			],
+			"camp@loop_hiker_kenji": [
+				2202,
+				746
+			],
+			"camp@loop_hiker_walt": [
+				2148,
+				760
+			],
+			"camp@ranger_dick_ewart": [
+				2160,
+				712
 			],
 			"corral@hsc_may_lake_cook": [
 				2584,
@@ -2086,6 +3552,26 @@
 			"camp@hsc_merced_lake_manager": [
 				2280,
 				1076
+			],
+			"camp@loop_hiker_doris": [
+				2172,
+				1140
+			],
+			"camp@loop_hiker_fran": [
+				2120,
+				1124
+			],
+			"camp@loop_hiker_kenji": [
+				2204,
+				1108
+			],
+			"camp@loop_hiker_walt": [
+				2148,
+				1136
+			],
+			"camp@ranger_dick_ewart": [
+				2160,
+				1088
 			],
 			"corral@hsc_merced_lake_cook": [
 				2808,
@@ -2143,6 +3629,26 @@
 				1208,
 				1428
 			],
+			"camp@loop_hiker_doris": [
+				1120,
+				1504
+			],
+			"camp@loop_hiker_fran": [
+				1068,
+				1476
+			],
+			"camp@loop_hiker_kenji": [
+				1146,
+				1490
+			],
+			"camp@loop_hiker_walt": [
+				1092,
+				1524
+			],
+			"camp@ranger_dick_ewart": [
+				1104,
+				1456
+			],
 			"corral@hsc_sunrise_cook": [
 				2360,
 				1208
@@ -2176,6 +3682,28 @@
 				1076
 			]
 		},
+		"tenaya_lake": {
+			"sunrise_trailhead@loop_hiker_doris": [
+				1176,
+				1136
+			],
+			"sunrise_trailhead@loop_hiker_fran": [
+				1116,
+				1124
+			],
+			"sunrise_trailhead@loop_hiker_kenji": [
+				1202,
+				1122
+			],
+			"sunrise_trailhead@loop_hiker_walt": [
+				1148,
+				1136
+			],
+			"sunrise_trailhead@ranger_dick_ewart": [
+				1160,
+				1088
+			]
+		},
 		"the_ahwahnee": {
 			"front_door@traveler_hotel_guest": [
 				1624,
@@ -2195,9 +3723,49 @@
 				1056,
 				1608
 			],
+			"soda_springs@loop_hiker_doris": [
+				2200,
+				728
+			],
+			"soda_springs@loop_hiker_fran": [
+				2144,
+				716
+			],
+			"soda_springs@loop_hiker_kenji": [
+				2226,
+				714
+			],
+			"soda_springs@loop_hiker_walt": [
+				2172,
+				728
+			],
+			"soda_springs@ranger_dick_ewart": [
+				2184,
+				680
+			],
 			"soda_springs@traveler_thru_hiker": [
 				2088,
 				664
+			],
+			"tuolumne_lodge@loop_hiker_doris": [
+				4036,
+				1924
+			],
+			"tuolumne_lodge@loop_hiker_fran": [
+				3976,
+				1932
+			],
+			"tuolumne_lodge@loop_hiker_kenji": [
+				4060,
+				1924
+			],
+			"tuolumne_lodge@loop_hiker_walt": [
+				4004,
+				1944
+			],
+			"tuolumne_lodge@ranger_dick_ewart": [
+				4016,
+				1896
 			],
 			"tuolumne_lodge@traveler_thru_hiker": [
 				4064,
@@ -2225,6 +3793,26 @@
 			],
 			"camp@hsc_vogelsang_manager": [
 				1484,
+				1900
+			],
+			"camp@loop_hiker_doris": [
+				1392,
+				1968
+			],
+			"camp@loop_hiker_fran": [
+				1340,
+				1972
+			],
+			"camp@loop_hiker_kenji": [
+				1420,
+				1972
+			],
+			"camp@loop_hiker_walt": [
+				1364,
+				1968
+			],
+			"camp@ranger_dick_ewart": [
+				1380,
 				1900
 			],
 			"corral@hsc_vogelsang_cook": [
@@ -2255,9 +3843,49 @@
 				1576,
 				2044
 			],
+			"fletcher_lake@loop_hiker_doris": [
+				1808,
+				1784
+			],
+			"fletcher_lake@loop_hiker_fran": [
+				1752,
+				1772
+			],
+			"fletcher_lake@loop_hiker_kenji": [
+				1834,
+				1770
+			],
+			"fletcher_lake@loop_hiker_walt": [
+				1780,
+				1784
+			],
+			"fletcher_lake@ranger_dick_ewart": [
+				1792,
+				1736
+			],
 			"kitchen@hsc_vogelsang_cook": [
 				1320,
 				2040
+			],
+			"tuolumne_pass@loop_hiker_doris": [
+				2112,
+				1184
+			],
+			"tuolumne_pass@loop_hiker_fran": [
+				2056,
+				1172
+			],
+			"tuolumne_pass@loop_hiker_kenji": [
+				2138,
+				1170
+			],
+			"tuolumne_pass@loop_hiker_walt": [
+				2084,
+				1184
+			],
+			"tuolumne_pass@ranger_dick_ewart": [
+				2096,
+				1136
 			]
 		},
 		"wawona": {
@@ -2318,6 +3946,11 @@
 				"MonoMeadowTrail",
 				"bridge",
 				60
+			],
+			"ostrander_lake": [
+				"OstranderLakeTrail",
+				"trail",
+				120
 			]
 		},
 		"cathedral_lakes": {
@@ -2353,7 +3986,7 @@
 			"hetch_hetchy": [
 				"BigOakFlatRoadWest",
 				"road_in",
-				35
+				45
 			]
 		},
 		"curry_village": {
@@ -2363,11 +3996,30 @@
 				180
 			]
 		},
+		"dewey_point": {
+			"taft_point": [
+				"PohonoTrailEast",
+				"west",
+				60
+			],
+			"tunnel_view": [
+				"PohonoTrailWest",
+				"arrival",
+				60
+			]
+		},
 		"four_mile_trailhead": {
 			"union_point": [
 				"FourMileTrail",
 				"switchbacks_top",
 				120
+			]
+		},
+		"gaylor_lakes": {
+			"tioga_pass": [
+				"TrailToTiogaPass",
+				"gaylor_trailhead",
+				30
 			]
 		},
 		"glacier_point": {
@@ -2377,7 +4029,26 @@
 				120
 			]
 		},
+		"glen_aulin": {
+			"may_lake": [
+				"MayLakeTrail",
+				"glen_aulin_trail",
+				270
+			]
+		},
+		"grand_canyon_tuolumne": {
+			"pate_valley": [
+				"PateValleyTrail",
+				"canyon_trail",
+				300
+			]
+		},
 		"half_dome": {
+			"half_dome": [
+				"CablesDown",
+				"cables_foot",
+				30
+			],
 			"little_yosemite_valley": [
 				"TrailDown",
 				"half_dome_trail",
@@ -2389,20 +4060,25 @@
 				"MistTrail",
 				"nevada_fall_top",
 				150
+			],
+			"little_yosemite_valley": [
+				"LittleYosemiteTrail",
+				"jmt",
+				180
 			]
 		},
 		"hetch_hetchy": {
 			"crane_flat": [
 				"HetchHetchyRoadOut",
 				"west",
-				35
+				45
 			]
 		},
 		"illilouette": {
 			"happy_isles": [
 				"MistTrailDown",
 				"panorama",
-				150
+				120
 			],
 			"little_yosemite_valley": [
 				"JohnMuirTrailEast",
@@ -2411,6 +4087,11 @@
 			]
 		},
 		"little_yosemite_valley": {
+			"clouds_rest": [
+				"SunriseTrailUp",
+				"south",
+				150
+			],
 			"half_dome": [
 				"HalfDomeTrail",
 				"trailhead",
@@ -2421,10 +4102,27 @@
 				"jmt",
 				150
 			],
+			"illilouette": [
+				"PanoramaTrailWest",
+				"nevada_fall_top",
+				20
+			],
 			"merced_lake": [
 				"MercedLakeTrail",
 				"merced_river_trail",
 				240
+			],
+			"sunrise_camp": [
+				"JMTSunriseCreek",
+				"jmt_south",
+				210
+			]
+		},
+		"lyell_canyon": {
+			"vogelsang": [
+				"IrelandCreekTrail",
+				"evelyn_lake_trail",
+				200
 			]
 		},
 		"mariposa_grove": {
@@ -2458,6 +4156,37 @@
 				210
 			]
 		},
+		"north_dome": {
+			"snow_creek": [
+				"SnowCreekTrail",
+				"north_dome_trail",
+				75
+			]
+		},
+		"pate_valley": {
+			"grand_canyon_tuolumne": [
+				"CanyonTrail",
+				"pate_valley_trail",
+				360
+			],
+			"white_wolf": [
+				"WhiteWolfTrail",
+				"pate_valley_trail",
+				360
+			]
+		},
+		"snow_creek": {
+			"north_dome": [
+				"NorthDomeTrail",
+				"snow_creek_trail",
+				75
+			],
+			"tenaya_canyon": [
+				"SnowCreekTrailDown",
+				"snow_creek_trail",
+				45
+			]
+		},
 		"sunrise_camp": {
 			"cathedral_lakes": [
 				"JMTNorth",
@@ -2481,10 +4210,55 @@
 			]
 		},
 		"taft_point": {
-			"tunnel_view": [
+			"dewey_point": [
 				"PohonoTrailWest",
-				"arrival",
-				110
+				"pohono_east",
+				60
+			]
+		},
+		"ten_lakes": {
+			"white_wolf": [
+				"WhiteWolfTrail",
+				"ten_lakes_trail",
+				190
+			]
+		},
+		"tenaya_canyon": {
+			"snow_creek": [
+				"SnowCreekTrail",
+				"switchbacks",
+				60
+			]
+		},
+		"tenaya_lake": {
+			"clouds_rest": [
+				"SunriseLakesTrail",
+				"north",
+				70
+			],
+			"snow_creek": [
+				"SnowCreekTrail",
+				"tioga_trail",
+				150
+			]
+		},
+		"tioga_pass": {
+			"gaylor_lakes": [
+				"GaylorLakesTrail",
+				"trailhead",
+				30
+			],
+			"mono_pass": [
+				"MonoPassTrail",
+				"north",
+				60
+			]
+		},
+		"tunnel_view": {
+			"dewey_point": [
+				"PohonoTrailUp",
+				"west",
+				70
 			]
 		},
 		"union_point": {
@@ -2495,6 +4269,11 @@
 			]
 		},
 		"vogelsang": {
+			"lyell_canyon": [
+				"IrelandCreekTrail",
+				"ireland_creek_trail",
+				200
+			],
 			"merced_lake": [
 				"MercedLakeTrail",
 				"fletcher_creek_trail",
@@ -2506,6 +4285,30 @@
 				"WawonaRoadSouth",
 				"hwy41_north",
 				10
+			]
+		},
+		"white_wolf": {
+			"pate_valley": [
+				"PateValleyTrail",
+				"white_wolf_trail",
+				270
+			],
+			"ten_lakes": [
+				"TenLakesTrail",
+				"white_wolf_trail",
+				190
+			]
+		},
+		"yosemite_creek": {
+			"ten_lakes": [
+				"TenLakesTrail",
+				"yosemite_creek_trail",
+				130
+			],
+			"yosemite_point": [
+				"YosemiteCreekTrail",
+				"yosemite_creek_trail",
+				200
 			]
 		}
 	}

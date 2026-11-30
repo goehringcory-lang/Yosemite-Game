@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/flattened_box.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "flattened_box"
+display_name = "Flattened Box"
+description = "A box flattened for the recycling cage, out back of a Valley store. Megatron, the cardboard bear at Glen Aulin, needs six of them for his head."
+icon = ExtResource("1_icon")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "reyes_space_scope"
+title = "A Telescope for Space Camp"
+giver = "mateo_reyes"
+requires = PackedStringArray("harding_summit")
+offered_in = 2
+out_of_season = PackedStringArray("Space Camp's a summer thing, up at Vogelsang. The camps are shut now. Come and see me when the passes open.")
+intro = PackedStringArray("Nell Brandt up at Vogelsang radioed down. She's running Space Camp this summer, the highest camp, the darkest sky in the park, and she's got no telescope.", "We had a spotting scope in the cache. Used it for finding people on the walls, before we got better glass. It's retired now.", "I lent it to Dot Pemberton. She watches climbers from El Cap Meadow every day, all day, with a coffee and a camp chair. She calls out the parties on the Nose before the rangers know they're up there.", "Ask Dot for it. Tell her I said Vogelsang needs it more than the Nose does this month. She'll argue. Then she'll hand it over.")
+steps = [{"type": "talk", "target": "scope_regular", "objective": "Ask Dot Pemberton for Search and Rescue's old spotting scope. She watches the climbers from El Capitan Meadow", "reminder": "El Cap Meadow, out in the grass with a camp chair and a coffee. If somebody's yelling \"he's at the Great Roof!\" that's her.", "done": ["Mateo wants the scope back? For STARS? There's a party on the Nose right now at the Great Roof! ...Oh, fine. They'll top out without me watching.", "It's SAR's old glass. Yellow band, that's how you know. Watch the front lens, it's got one scratch and that's mine.", "Point it at Saturn for me. Then bring it back down. The Nose doesn't watch itself."], "items": {"spotting_scope": 1}}, {"type": "unlocked", "ability": "hsc_scope_delivered", "objective": "Carry the spotting scope up to Nell Brandt at Vogelsang, for Space Camp on Summer 27", "reminder": "Up Rafferty Creek from Tuolumne, to Vogelsang. Nell's the manager. Don't drop it. It's survived two rescues and a bear.", "done": ["Nell radioed: \"Scope received. Saturn located. Cadets losing their minds.\" That's the whole message.", "When the camps close, it comes back down on the mules. Dot's already asking."]}]
+outro = PackedStringArray("Search and Rescue thanks you. Unofficially. Officially, a scope was moved from one place to another.", "Take this from the cache. Every rescuer carries some, and we've got more than we can eat before it expires.")
+reward_items = {"trail_mix": 2, "pilot_bread": 2, "chocolate_bar": 1}

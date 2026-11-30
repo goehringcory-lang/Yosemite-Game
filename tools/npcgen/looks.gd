@@ -397,6 +397,13 @@ const LOOKS := {
 		"top": "2c3c58", "top_style": "jacket", "top2": "e4dfd2", "bottom": "263044",
 		"belt": "282018", "badge": "d8b454", "shoes": "241e1a",
 	},
+	# The Badger Pass Nordic Center's ski instructor: a Norwegian sweater, a
+	# wool hat, knickers and long red socks, the cross-country uniform.
+	"marit_solberg": {
+		"skin": SKIN_LIGHT, "hair": "d8b878", "hair_style": "braid", "hat": "beanie", "hat_color": "23567a",
+		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
+		"socks": "c8402a", "shoes": "2a2420",
+	},
 	# The High Sierra Camps' packers and crews (PackTrains, CampCrews)
 	"tuolumne_packer_lead": {"skin": SKIN_TAN, "hair": "6a5a4a", "hair_style": "short", "beard": "mustache", "beard_color": "6a5a4a", "hat": "cowboy", "hat_color": "8a7458", "hat_band": "3a2a1a", "top": "6a8aa8", "top_style": "plaid", "top2": "4a6a88", "bottom": "3a4a62", "chaps": "7a5236", "belt": "3a2418", "shoes": "3a2418", "bandana": "a83a2a", "carry": ["rope"]},
 	"tuolumne_packer": {"skin": SKIN_LIGHT, "hair": "1a1410", "hair_style": "braid", "hat": "cowboy", "hat_color": "5a4a3a", "hat_band": "8a3a2a", "top": "4a6a8a", "top_style": "shirt", "top2": "3a5070", "bottom": "3a4a62", "chaps": "6a4628", "belt": "3a2418", "shoes": "3a2418", "bandana": "d8b040", "carry": ["rope"]},
@@ -415,6 +422,24 @@ const LOOKS := {
 	"hsc_vogelsang_manager": {"skin": SKIN_LIGHT, "hair": "c8a070", "hair_style": "long", "top": "3a6a8a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
 	"hsc_vogelsang_cook": {"skin": SKIN_TAN, "hair": "4a3a2a", "hair_style": "short", "top": "9a6aa0", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "3a3a5a", "carry": ["loaf"]},
 	"hsc_vogelsang_housekeeper": {"skin": SKIN_FAIR, "hair": "e0c890", "hair_style": "braid", "top": "9a4a3a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
+	# Ranger Dick Ewart's guided group round the High Sierra Camp loop
+	# (GuidedHikes): the ranger naturalist in his flat hat, and four hikers
+	# with light packs (the camps carry the beds and the food).
+	"ranger_dick_ewart": {"skin": SKIN_FAIR, "hair": "c8c4b8", "hair_style": "short", "beard": "mustache", "beard_color": "c8c4b8",
+		"hat": "campaign", "hat_color": "8a7a52", "top": "a8a698", "top_style": "shirt", "top2": "8a887a", "bottom": "4a5a3a",
+		"belt": "3a2a1a", "badge": "e0c060", "shoes": "4a3222", "pack": "pack", "pack_color": "5a6a3a", "carry": ["stick"]},
+	"loop_hiker_fran": {"skin": SKIN_LIGHT, "hair": "d8d0c0", "hair_style": "bun", "hat": "wide", "hat_color": "e0d4a8",
+		"top": "c86a8a", "top_style": "shirt", "top2": "9a4a68", "bottom": "6a6a5a", "bottom_style": "pants", "shoes": "6a4a30",
+		"pack": "pack", "pack_color": "4a7a9a", "carry": ["stick"]},
+	"loop_hiker_walt": {"skin": SKIN_LIGHT, "hair": "a8a8a0", "hair_style": "bald", "beard": "short", "beard_color": "a8a8a0",
+		"hat": "cap", "hat_color": "3a5a8a", "top": "6a8a5a", "top_style": "plaid", "top2": "4a6a3a", "bottom": "7a6a52",
+		"bottom_style": "knickers", "socks": "c8402e", "shoes": "4a3020", "pack": "frame_pack", "pack_color": "c87a2a"},
+	"loop_hiker_doris": {"skin": SKIN_DEEP, "hair": "6a6a6a", "hair_style": "short", "hat": "wide", "hat_color": "c8b070",
+		"top": "e8c050", "top_style": "shirt", "top2": "b89030", "bottom": "4a4a5a", "bottom_style": "pants", "shoes": "3a2a20",
+		"pack": "pack", "pack_color": "8a3a3a", "carry": ["notebook"]},
+	"loop_hiker_kenji": {"skin": SKIN_TAN, "hair": "1a1410", "hair_style": "short", "hat": "beanie", "hat_color": "c8502e",
+		"top": "3a7a8a", "top_style": "jacket", "top2": "2a5a6a", "bottom": "5a5244", "bottom_style": "pants", "shoes": "8a6a4a",
+		"pack": "pack", "pack_color": "3a3a3a", "carry": ["camera"]},
 }
 
 ## Icons in assets/sprites/story_items.png, left to right.
