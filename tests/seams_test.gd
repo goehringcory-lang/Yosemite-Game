@@ -46,7 +46,9 @@ const SEAMS := {
 	"sunrise_camp": ["JMTNorth", "MercedLakeTrail"],
 	# East from Sunrise over the ridge, down Echo Creek and up the Merced.
 	"echo_creek": ["ToSunriseCamp", "ToMercedLake"],
-	"glen_aulin": ["ToTuolumne", "ToGrandCanyon"],
+	"glen_aulin": ["ToTuolumne", "ToGrandCanyon", "MayLakeTrail"],
+	# South-west from Glen Aulin past McGee Lake and up to May Lake.
+	"mcgee_lake": ["ToGlenAulin", "ToMayLake"],
 	# West from Glen Aulin down the Grand Canyon of the Tuolumne.
 	"grand_canyon_tuolumne": ["ToGlenAulin"],
 	"vogelsang": ["ToTuolumne", "MercedLakeTrail"],
@@ -59,7 +61,7 @@ const SEAMS := {
 	# East up the Tioga Road beside the Dana Fork to Tioga Pass.
 	"tioga_pass": ["TiogaRoadWest"],
 	# Up the old Tioga Road from Olmsted Point to May Lake.
-	"may_lake": ["MayLakeRoad"],
+	"may_lake": ["MayLakeRoad", "GlenAulinTrail"],
 	# Down the old roads from Crane Flat into its sequoia groves.
 	"crane_flat": ["OldBigOakFlatRoad", "CoultervilleRoad"],
 	"tuolumne_grove": ["ToCraneFlat"],
@@ -195,6 +197,16 @@ func _ready() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	await _walk_across(world, "move_left", "grand_canyon_tuolumne")
+	# South-west from Glen Aulin into McGee Lake, and from McGee Lake over
+	# the rise down to May Lake.
+	await world.go_to_region("glen_aulin", "may_lake_trail")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "mcgee_lake")
+	await world.go_to_region("mcgee_lake", "south")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "may_lake")
 	# North up the May Lake Road from the Tioga Road at Olmsted Point.
 	await world.go_to_region("tenaya_lake", "may_lake_road")
 	for i in 30:

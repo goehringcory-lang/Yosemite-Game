@@ -305,6 +305,9 @@ func _place_trails_glen() -> void:
 	# The Glen Aulin Trail runs off the south edge, up to Tuolumne Meadows
 	# (a seam: the Meadows' map lies beside this one).
 	region_exit("ToTuolumne", tile_pos(62, H - 0.5), Vector2(64, 16), "Glen Aulin Trail, to Tuolumne Meadows", "tuolumne_meadows", "glen_aulin_trail")
+	# South-west up past McGee Lake to May Lake, the High Sierra Camp loop (a
+	# seam: the McGee Lake wilderness section, build_mcgee_lake.gd).
+	region_exit("MayLakeTrail", tile_pos(10, H - 0.5), Vector2(64, 16), "McGee Lake Trail, up past McGee Lake to May Lake", "mcgee_lake", "north")
 	# West down the glen into the Grand Canyon of the Tuolumne (a seam:
 	# tools/hubs/build_grand_canyon_tuolumne.gd).
 	region_exit("ToGrandCanyon", tile_pos(-0.5, 10.5), Vector2(16, 64), "Trail down the Grand Canyon of the Tuolumne", "grand_canyon_tuolumne", "glen_aulin_trail")

@@ -258,9 +258,10 @@ func _place_exits_may() -> void:
 	# Up the old road to the Tioga Road at Tenaya Lake's west end (a seam:
 	# that map's bottom edge lies along this map's top edge there).
 	region_exit("MayLakeRoad", tile_pos(ROAD_X + 0.5, -0.5), Vector2(64, 16), "May Lake Road, to the Tioga Road", "tenaya_lake", "may_lake_road")
-	# On north past the camp to Raisin Lake and Glen Aulin: the next High
-	# Sierra Camp on the loop, 8.6 miles.
-	_trail_door("GlenAulinTrail", foot(86.5, 1), "Trail to Glen Aulin, 8.6 miles", "glen_aulin", "may_lake_trail", 270)
+	# On north past the camp to Raisin Lake, McGee Lake and Glen Aulin, the
+	# next High Sierra Camp on the loop (a seam: the McGee Lake wilderness
+	# section, build_mcgee_lake.gd, whose map lies beside this one's top edge).
+	region_exit("GlenAulinTrail", tile_pos(86.5, -0.5), Vector2(64, 16), "Trail past Raisin Lake and McGee Lake to Glen Aulin", "mcgee_lake", "south")
 	# The use trail up Mount Hoffmann leaves the map to the left.
 	_road_out("HoffmannUseTrail", tile_pos(-0.5, 26.5), Vector2(16, 64), "Mount Hoffmann use trail",
 		"The use trail climbs steeply up Mount Hoffmann's south-west slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon.")
@@ -279,7 +280,7 @@ func _place_markers_may() -> void:
 	marker("corral", 81, 15)
 	marker("lake", 50, 31)
 	marker("backpackers", 45, 38)
-	marker("glen_aulin_trail", 86, 4)
+	marker("glen_aulin_trail", 84.75, 3.5)
 	marker("hoffmann_trail", 3, 26.5)
 	marker("view_south", 52, 50)
 	place("May Lake High Sierra Camp", 70, 20, 12)

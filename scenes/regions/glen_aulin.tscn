@@ -7212,6 +7212,16 @@ target_spawn = "glen_aulin_trail"
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToTuolumne" unique_id=2067847687]
 shape = SubResource("RectangleShape2D_usbcs")
 
+[node name="MayLakeTrail" type="Area2D" parent="Exits" unique_id=1499355301]
+position = Vector2(336, 2048)
+script = ExtResource("62_f3cxb")
+label = "McGee Lake Trail, up past McGee Lake to May Lake"
+target_region = "mcgee_lake"
+target_spawn = "north"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/MayLakeTrail" unique_id=1499355302]
+shape = SubResource("RectangleShape2D_usbcs")
+
 [node name="ToGrandCanyon" type="Area2D" parent="Exits" unique_id=1871062502]
 position = Vector2(0, 352)
 script = ExtResource("62_f3cxb")

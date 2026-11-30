@@ -26,7 +26,8 @@ The loops, in short:
 | Tuolumne Meadows | Vogelsang HSC | seam | Rafferty Creek Trail, 7 mi |
 | Tuolumne Meadows | Lyell Canyon | seam | John Muir Trail up the Lyell Fork |
 | Lyell Canyon | Donohue Pass | seam | JMT up the headwall |
-| Glen Aulin HSC | May Lake HSC | 270 min | past McGee Lake, 8.6 mi |
+| Glen Aulin HSC | McGee Lake | seam | McGee Lake Trail up out of the canyon (the section walks 8.6 mi to May Lake in 270 game minutes) |
+| McGee Lake | May Lake HSC | seam | past Raisin Lake and over the rise to the lake |
 | Glen Aulin HSC | Grand Canyon of the Tuolumne | seam | down to Waterwheel Falls |
 | Grand Canyon of the Tuolumne | Pate Valley | 300 / 360 min | down the canyon, 10.5 mi |
 | Pate Valley | White Wolf | 360 / 270 min | up past Harden Lake, ~9.5-10 mi |
@@ -92,8 +93,9 @@ miles.
 | Upper Long Meadow (`upper_long_meadow`) | Cathedral Lakes and Sunrise HSC | JMT from Cathedral Pass down Long Meadow, 3.4 mi, 100 min | Tresidder tarns, Columbia Finger's shoulder, Echo Lake in its basin (camp, fishing), Echo Creek, the view of Matthes Crest |
 | Fletcher Creek (`fletcher_creek`) | Vogelsang HSC and Merced Lake HSC | Fletcher Creek Trail, 5.5 mi, 190 min; Emeric Lake spur; Lewis Creek trail (a trail post over Vogelsang Pass) | Babcock Lake (a fading path), a tarn on the east bench, the dome's shoulder over the slides, Lewis Creek's meadow |
 | Echo Creek (`echo_creek`) | Sunrise HSC and Merced Lake HSC | Merced Lake Trail over the ridge and down the Cathedral Fork and Echo Creek to Echo Valley, then up the Merced, 8.5 mi, 300 min; trail posts west down the Merced and by the high trail to Little Yosemite Valley | a granite lookout under the ridge, a meadow across the Cathedral Fork, the confluence pools, tarns on a granite bench, the high trail's view over Echo Valley to Bunnell Point and the Clark Range, the Merced's slides below the lake |
+| McGee Lake (`mcgee_lake`) | Glen Aulin HSC and May Lake HSC | up out of the Tuolumne's canyon, along McGee Lake's north shore, across Cathedral Creek and up through lodgepole and red fir past the Murphy Creek and Ten Lakes junctions and Raisin Lake to May Lake, 8.6 mi, 270 min; the Murphy Creek (to Tenaya Lake) and Ten Lakes trails go on beyond the map | the slabs of McGee's dome, Cathedral Creek's pools, Polly Dome Lakes, tarns on a bench under Tuolumne Peak, Raisin Lake, a granite knob over Tenaya Lake |
 
-Planned next, in order: McGee Lake (Glen Aulin to May Lake), the Merced
+Planned next, in order: the Merced
 River (Echo Valley to Little Yosemite Valley), Evelyn Lake (Vogelsang to
 Lyell Canyon) and Young Lakes.
 

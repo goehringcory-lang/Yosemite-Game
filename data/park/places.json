@@ -926,6 +926,54 @@
 			"region": "may_lake"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/McGee Lake",
+			"name": "McGee Lake",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/Cathedral Creek",
+			"name": "Cathedral Creek",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/Polly Dome Lakes",
+			"name": "Polly Dome Lakes",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/Raisin Lake",
+			"name": "Raisin Lake",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/McGee's Dome",
+			"name": "McGee's Dome",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/Cathedral Creek Pools",
+			"name": "Cathedral Creek Pools",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/Tuolumne Peak Tarns",
+			"name": "Tuolumne Peak Tarns",
+			"region": "mcgee_lake"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "mcgee_lake/Over Tenaya Lake",
+			"name": "Over Tenaya Lake",
+			"region": "mcgee_lake"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "merced_grove/Merced Grove",
 			"name": "Merced Grove",

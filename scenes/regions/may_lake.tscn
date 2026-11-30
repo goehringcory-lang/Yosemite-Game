@@ -32,7 +32,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="30_848lf"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="31_gw2be"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="32_1axyj"]
-[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="33_ki87o"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_c.png" id="37_3kgjs"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_a.png" id="38_htm34"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_b.png" id="39_fusdq"]
@@ -2417,13 +2416,6 @@ offset = Vector2(0, -10)
 [node name="Collision" type="CollisionShape2D" parent="Entities/RockGraniteC59" unique_id=749907869]
 position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_1243p")
-
-[node name="GlenAulinTrail" parent="Entities" unique_id=30927176 instance=ExtResource("33_ki87o")]
-position = Vector2(2784, 64)
-label = "Trail to Glen Aulin, 8.6 miles"
-target_region = "glen_aulin"
-target_spawn = "may_lake_trail"
-minutes = 270
 
 [node name="MountainHemlock0" type="StaticBody2D" parent="Entities" unique_id=28807734]
 position = Vector2(1872, 320)
@@ -7972,7 +7964,7 @@ position = Vector2(1616, 1008)
 position = Vector2(1456, 1232)
 
 [node name="glen_aulin_trail" type="Marker2D" parent="Markers" unique_id=1912236926]
-position = Vector2(2768, 144)
+position = Vector2(2728, 128)
 
 [node name="hoffmann_trail" type="Marker2D" parent="Markers" unique_id=598268129]
 position = Vector2(112, 864)
@@ -8035,6 +8027,16 @@ target_region = "tenaya_lake"
 target_spawn = "may_lake_road"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/MayLakeRoad" unique_id=920543441]
+shape = SubResource("RectangleShape2D_nk4uj")
+
+[node name="GlenAulinTrail" type="Area2D" parent="Exits" unique_id=30927176]
+position = Vector2(2784, 0)
+script = ExtResource("59_n6w0u")
+label = "Trail past Raisin Lake and McGee Lake to Glen Aulin"
+target_region = "mcgee_lake"
+target_spawn = "south"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/GlenAulinTrail" unique_id=30927177]
 shape = SubResource("RectangleShape2D_nk4uj")
 
 [node name="HoffmannUseTrail" type="Area2D" parent="Exits" unique_id=1202862463]
