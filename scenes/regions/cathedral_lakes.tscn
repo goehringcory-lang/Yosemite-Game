@@ -1501,7 +1501,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_jjyxi")
 
 [node name="UpperLakeSign" type="StaticBody2D" parent="Entities" unique_id=1846421588]
-position = Vector2(2384, 1184)
+position = Vector2(2400, 1184)
 collision_mask = 0
 script = ExtResource("7_1g7m2")
 title = "Upper Cathedral Lake"

@@ -887,7 +887,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_kyrfx")
 
 [node name="MercedGroveSign" type="StaticBody2D" parent="Entities" unique_id=1917549538]
-position = Vector2(1424, 1184)
+position = Vector2(1408, 1208)
 collision_mask = 0
 script = ExtResource("5_tgebi")
 title = "Merced Grove"

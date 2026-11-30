@@ -358,11 +358,6 @@ texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 flip_h = true
 
-[node name="PlantLupine54" type="Sprite2D" parent="."]
-position = Vector2(2951, 626)
-texture = ExtResource("plant_lupine")
-offset = Vector2(0, -24)
-
 [node name="PlantLupine55" type="Sprite2D" parent="."]
 position = Vector2(3004, 634)
 texture = ExtResource("plant_lupine")

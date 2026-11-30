@@ -218,6 +218,10 @@ class Area:
                 self.block(cx - w * 0.3, bottom - 14, cx + w * 0.3, bottom)
             elif w * h > 400000:
                 continue  # a backdrop painting
+            elif w * h <= 48 * 48:
+                # a sign or a post: something you walk up to; a plant much
+                # below it would be drawn over it (tests/hidden_spots_test)
+                self.block(cx - w / 2 - 14, bottom - h - 6, cx + w / 2 + 14, bottom + 56)
             else:
                 self.block(cx - w / 2 - 10, bottom - h - 6, cx + w / 2 + 10, bottom + 14)
         for x, y in list(dump["markers"].values()) + overlay_points(region) + data_points(region):
