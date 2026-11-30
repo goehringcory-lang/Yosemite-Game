@@ -62,5 +62,8 @@ old["grounds"] = dict(sorted(old["grounds"].items()))
 open("data/park/water_cells.json", "w").write(json.dumps(old, separators=(",", ":")) + "\n")
 PY
 
+# The Sign Raid's bare posts and hung board are cut from the camp sign.
+"$PYTHON" tools/high_sierra/sign_raid_art.py
+
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
 echo "== Done rebuilding Vogelsang"

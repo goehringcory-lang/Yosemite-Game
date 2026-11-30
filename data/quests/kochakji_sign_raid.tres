@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "kochakji_sign_raid"
+title = "The Sign Raid"
+giver = "michael_kochakji"
+requires = PackedStringArray("kochakji_camp_mail")
+offered_in = 2
+out_of_season = PackedStringArray("Nothing for you from the camps. They're shut till summer, and their crews have gone down the hill.")
+intro = PackedStringArray("Letter for you. Well, it says \"To whoever carried our mail down.\" That's you. It came up this morning with the Glen Aulin laundry.", "I didn't open it. I don't want to know what's in it. Read it somewhere I can't see your face.", "The letter is in three handwritings: \"Last summer the Vogelsang crew borrowed our camp sign and hung it over their dining tent for a WEEK. We'd like theirs over ours, please. They all sit down to supper at six, and they sleep like logs after ten. Don't get caught. Don't break it. Signed, the Glen Aulin Sign Committee (Ben, Lily, and Marta, who knows nothing).\"", "...Vogelsang's up Rafferty Creek from the Lodge. Seven miles, and three thousand feet of up. Glen Aulin's the other way, down the river, about six. I'm sure I don't know why I'm telling you that.")
+steps = [{"type": "unlocked", "ability": "hsc_sign_hung", "objective": "Lift the Vogelsang camp sign while their crew is at supper or asleep, and hang it over the Glen Aulin dining tent", "reminder": "Supper's at six up there, and lights out by ten. Then it's a long way down to Glen Aulin with a sign under your arm. ...I said nothing.", "done": ["It's up? Over the Glen Aulin dining tent? I didn't hear that from you.", "Ben sent a note down with this morning's laundry. One word: \"HA,\" underlined three times."]}]
+outro = PackedStringArray("Vogelsang will have it back by next week, you know. They always do. That sign lives on its posts, and it's going home. This is crew business, mind: real signs stay where they're put.", "Ben sent this down for whoever did it. He says it's the cake everyone writes home about.")
+reward_items = {"wildflower_honey_cake": 2, "trail_mix": 2}

@@ -144,6 +144,16 @@ func test_crews() -> void:
 	check(Travelers.day_of("hsc_glen_aulin_manager", GameClock.Season.WINTER, false, 1, 0).is_empty(), "nobody's at camp in winter")
 	check(not Travelers.day_of("hsc_glen_aulin_manager", GameClock.Season.SUMMER, false, 1, 0).is_empty(), "everyone's there in summer")
 	check(not plans.has("hsc_may_lake_cook"), "no crew for a camp with no area")
+	# the first crew member you talk to at a camp offers a ladle shot, once
+	check(CampCrews.crew_of("hsc_merced_lake_housekeeper") == {"camp": "merced_lake", "role": "housekeeper"}, "a crew id names its camp and job")
+	check(CampCrews.crew_of(LEAD).is_empty(), "a packer isn't camp crew")
+	QuestLog.unlocks.erase("hsc_ladle_glen_aulin")
+	check(CampCrews.offers_ladle("hsc_glen_aulin_cook") and CampCrews.offers_ladle("hsc_glen_aulin_manager"), "anyone at a new camp offers a ladle shot")
+	QuestLog.mark_event("hsc_ladle_glen_aulin")
+	check(not CampCrews.offers_ladle("hsc_glen_aulin_manager"), "and once that camp has asked, nobody there asks again")
+	check(CampCrews.offers_ladle("hsc_vogelsang_cook"), "while the next camp still will")
+	for role: String in CampCrews.ROLES:
+		check(CampCrews.LADLE_OFFER.has(role), "the %s has a way of asking" % role)
 	PackTrains.measuring = false
 	Travelers.forget()
 
