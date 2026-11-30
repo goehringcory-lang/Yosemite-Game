@@ -16,6 +16,12 @@ const LINES := {
 		"That's a big one if you blow it. Find some gear.",
 		"Runout! I'm watching, but get something in.",
 	],
+	&"scared": [
+		"Your leg's going! Get a piece in and breathe.",
+		"Sewing-machine leg! Find gear, you'll calm right down.",
+		"You're way past your last piece. Plug something!",
+		"I can see you shaking from here. Gear, then breathe.",
+	],
 	&"deck": [
 		"Careful, you're looking at the deck from there.",
 		"If you come off there you're on the ground. Gear, please.",
@@ -75,6 +81,11 @@ const LINES := {
 		"That backwards draw let the rope out. That's why we clip it right.",
 	],
 	# --- why you came off (the biggest cause)
+	&"cause_fear": [
+		"You ran it out and the fear got you. Place more and you'll climb better.",
+		"Way above your gear, legs shaking. A piece there and you'd have stuck it.",
+		"That was nerves, not strength. Protect it and you'll float it.",
+	],
 	&"cause_pump": [
 		"You were pumped out. Shake out sooner.",
 		"Your forearms were done. Rest before the hard bit.",

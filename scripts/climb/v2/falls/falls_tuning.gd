@@ -22,6 +22,16 @@ const DYNO_OVERSHOOT := 0.25
 ## With thread 4's effort: small holds get this much riskier as
 ## hold_factor() drops from 1 (reliable) to 0 (full pump).
 const SMALL_HOLD_PUMP := 0.2
+## Runout fear (thread 4's ClimbFear): sewing-machine leg. W_FEAR * fear^2,
+## less with good feet (x 1 - FEAR_SECURITY * security), plus FEAR_PER_M a
+## metre past full fear (so jug ground can't be run out for ever; the Light
+## setting still gets at least FEAR_FLOOR_SCALE of it). Fable 2026-11-30.
+const W_FEAR := 0.22
+const FEAR_SECURITY := 0.5
+const FEAR_PER_M := 0.06
+const FEAR_FLOOR_SCALE := 0.5
+## Coming off boxed at this much fear: the partner says fear did it.
+const FEAR_CAUSE := 0.5
 ## Below this a move is solid: it never fails (a 2% fall on a jug reads as a bug).
 const DEAD_ZONE := 0.08
 ## The highest risk short of being pumped out.
@@ -85,6 +95,9 @@ const BIG_FALL_M := 6.0
 const CHATTER_GAP := 7
 ## A runout warning when the fall from here would be this long, metres.
 const RUNOUT_M := 8.0
+## "Get a piece in!" once per top piece when fear reaches this (before the
+## worst of it, so the warning comes first).
+const SCARED_CALL := 0.3
 ## A placement under this (as the partner sees it) gets one "...you sure?".
 const JUNK := 0.2
 ## Chance of a flavour line when the partner has nothing else to say.

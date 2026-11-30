@@ -31,6 +31,14 @@ extends EffortSystem
 ##
 ## Water drains in the sun (dry arms pump faster) and is topped up at belays.
 ##
+## Runout fear (ClimbFear): climb past chances to protect without taking
+## them and fear grows. A move priced at a scared end pose overgrips (x up to
+## 2.5) and pays a fear tax; easy ground gives nothing back; shake-outs off a
+## hold work less. Clipping or placing lets out a breath (some of the fear's
+## pump back), and fear's pump never sticks as deep pump. Placing and
+## clipping never cost more for being scared. Falls (thread 7) reads fear as
+## a cause: sewing-machine leg.
+##
 ## Body signs for art, look and sound: session.notes.effort.signs (see
 ## EffortSigns), ghost_signs(move) for a previewed move.
 
@@ -46,7 +54,15 @@ func attach(p_session: ClimbSession) -> void:
 	var n := _note()
 	if not n.has("deep"):
 		n.merge({"deep": 0.0, "digest": [], "meal_rest": false, "recent": 0.0,
-			"since_chalk": 0, "clock": 0, "arm": "lh", "steadied": false})
+			"since_chalk": 0, "clock": 0, "arm": "lh", "steadied": false, "fear_pump": 0.0})
+	var bus := p_session.bus
+	if bus and not bus.clipped.is_connected(_on_protected):
+		bus.clipped.connect(_on_protected)
+		bus.piece_placed.connect(_on_protected)
+		bus.move_committed.connect(_on_fear_moved)
+		bus.unclipped.connect(_on_fear_moved)
+		bus.fall_caught.connect(_on_fear_moved)
+		bus.phase_changed.connect(_on_fear_moved)
 	_publish()
 
 
@@ -58,6 +74,7 @@ func pitch_started() -> void:
 		e.gas_cap = maxf(T.CAP_MIN, e.gas_cap - T.PITCH_CAP)
 		e.gas = minf(e.gas, e.gas_cap)
 	n["meal_rest"] = false
+	n["fear_pump"] = 0.0
 	_publish()
 
 
@@ -82,9 +99,16 @@ func price(move: V2Move) -> void:
 	for tag: StringName in T.MOVE_TAG:
 		if move.has_tag(tag):
 			pump *= float(T.MOVE_TAG[tag])
-	pump = minf(T.MOVE_CAP, pump) * pump_mult()
-	if hands < T.EASY_HANDS and h.size >= T.EASY_SIZE and move.strain < 0.3 and not move.has_tag("dyno"):
+	pump = minf(T.MOVE_CAP, pump)
+	# Runout fear at the move's end pose: overgripping and the fear tax.
+	var f := fear_at(to)
+	var calm := pump
+	pump = ClimbFear.move_pump(pump, hands, f)
+	pump *= pump_mult()
+	c.fear = (pump - calm * pump_mult()) if f > 0.0 else 0.0
+	if f < T.FEAR_EASY_OFF and hands < T.EASY_HANDS and h.size >= T.EASY_SIZE and move.strain < 0.3 and not move.has_tag("dyno"):
 		pump = -T.EASY_BACK
+		c.fear = 0.0
 	var gas := T.GAS_MOVE + T.GAS_STRAIN * move.strain
 	for tag: StringName in T.GAS_TAG:
 		if move.has_tag(tag):
@@ -92,6 +116,7 @@ func price(move: V2Move) -> void:
 	# Off the crux's beta (cruxes sets crux_cost, contract v2): dearer.
 	var crux := float(move.get("crux_cost")) if move.get("crux_cost") != null else 1.0
 	c.pump = pump * crux if pump > 0.0 else pump
+	c.fear *= crux
 	c.minutes = 1
 	c.gas = gas * crux * session.mods.gas_mult + c.minutes * T.GAS_PER_MINUTE
 
@@ -218,6 +243,20 @@ func deep() -> float:
 	return float(_note().get("deep", 0.0))
 
 
+## Runout fear now (0..1, ClimbFear).
+func fear() -> float:
+	return ClimbFear.now(session)
+
+
+## Runout fear with the body in [param pose] (a ghost's end pose). Pure.
+func fear_at(pose: V2Pose) -> float:
+	if pose == null:
+		return fear()
+	if pose.tags.has("hang"):
+		return 0.0
+	return ClimbFear.at(session, pose.tie_in())
+
+
 ## How reliable small holds are at [param pump] (now if -1): 1 until the
 ## pumped band, falling to 0 at full pump. For falls (thread 7).
 func hold_factor(pump := -1.0) -> float:
@@ -269,6 +308,8 @@ func rest_gain(kind: StringName) -> float:
 		fl += T.LOW_GAS_FLOOR
 	if _note().get("meal_rest", false):
 		rate = minf(0.9, rate * T.MEAL_REST)
+	if not kind in [&"stance", &"hang"]:
+		rate *= 1.0 - T.FEAR_REST * fear()
 	var gain := rate * (e.pump - fl)
 	if kind == &"jug":
 		gain -= T.JUG_HOLD_COST
@@ -285,7 +326,9 @@ func rest_left() -> float:
 func ghost_signs(move: V2Move) -> Dictionary:
 	var e := session.effort.copy()
 	e.pump = pump_after(move)
-	var s := EffortSigns.make(e, _note(), session.mods, 0.0, false)
+	var n := _note().duplicate()
+	n["fear"] = fear_at(move.to)
+	var s := EffortSigns.make(e, n, session.mods, 0.0, false)
 	s["fail"] = 1.0 if will_fail(move) else 0.0
 	s["unreliable"] = 1.0 - hold_factor(e.pump)
 	return s
@@ -348,9 +391,12 @@ func apply(cost: V2Cost) -> void:
 	if cost.pump > 0.0:
 		var before := e.pump
 		e.pump = minf(1.0, e.pump + cost.pump * _scale())
-		var over := e.pump - maxf(before, T.DEEP_FROM)
+		# Fear's pump never sticks as deep pump: clip and it's mostly gone.
+		var fear_part := clampf(cost.fear * _scale(), 0.0, e.pump - before)
+		var over := e.pump - fear_part - maxf(before, T.DEEP_FROM)
 		if over > 0.0:
 			n["deep"] = minf(e.pump, deep() + T.DEEP_SHARE * over)
+		n["fear_pump"] = float(n.get("fear_pump", 0.0)) + fear_part
 		n["steadied"] = false
 	elif cost.pump < 0.0:
 		e.pump = maxf(minf(e.pump, floor_now()), e.pump + cost.pump)
@@ -490,7 +536,34 @@ func _publish() -> void:
 	if db and _inventory():
 		has_food = not db.edible_in_inventory().is_empty()
 	var rl := rest_left() if session.wall and session.sys.body else 0.0
+	n["fear"] = fear() if session.wall and session.pose else 0.0
 	n["signs"] = EffortSigns.make(session.effort, n, session.mods, rl, has_food)
+
+
+## A piece clipped or placed: a breath out. Some of the pump fear added
+## since the last piece comes back, and the legs settle.
+func _on_protected(_a: Variant = null, _b: Variant = null) -> void:
+	if session == null:
+		return
+	var n := _note()
+	var back := minf(T.FEAR_EXHALE_MAX, T.FEAR_EXHALE * float(n.get("fear_pump", 0.0)))
+	n["fear_pump"] = 0.0
+	var e := session.effort
+	if back > 0.0:
+		e.pump = maxf(minf(e.pump, floor_now()), e.pump - back)
+	_publish()
+	if back > 0.0:
+		session.bus.send(&"effort_changed", [e])
+
+
+## The body moved, the rope changed or the phase did: fear may have.
+func _on_fear_moved(_a: Variant = null, _b: Variant = null) -> void:
+	if session == null:
+		return
+	var before := float(_note().get("fear", 0.0))
+	_publish()
+	if absf(float(_note().get("fear", 0.0)) - before) > 0.001:
+		session.bus.send(&"effort_changed", [session.effort])
 
 
 func _note() -> Dictionary:

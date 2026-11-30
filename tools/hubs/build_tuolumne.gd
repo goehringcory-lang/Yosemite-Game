@@ -254,7 +254,7 @@ func _place_road_south() -> void:
 		"Rangers, maps and wilderness permits for the high country. The road over Tioga Pass is open only from about June to November.")
 	instance_scene("res://scenes/objects/travel_point.tscn", foot(36, 49), "Travel_Visitor_Center_Parking").set("label", "Visitor Center Parking")
 	_info_sign("CathedralTrailSign", foot(28, 48), "Cathedral Lakes Trailhead",
-		"Up through the lodgepoles to the Cathedral Lakes, under Cathedral Peak: 3.5 miles. This stretch is the John Muir Trail.")
+		"Up through the lodgepoles to the Cathedral Lakes, under Cathedral Peak: 3.5 miles. This stretch is the John Muir Trail, and it goes on over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp.")
 	_lit("Store", TM, "store_tent", 86, 52, "Tuolumne Meadows Store",
 		"Groceries, camp supplies and the grill, all under a canvas roof that comes down for the winter.")
 	var CS_ := "res://assets/sprites/curry/"
@@ -289,6 +289,11 @@ func _place_lodge() -> void:
 	var cabins := [[121.5, 58, 2], [126.5, 60, 5], [132, 60, 8], [137, 58, 11], [123, 51, 14]]
 	for c: Array in cabins:
 		decor("TentCabin%d" % c[2], C + "tent_cabin_%d.png" % c[2], foot(c[0], c[1]), Vector2(40, 10))
+	# The trail out to Vogelsang High Sierra Camp, signed where it leaves the
+	# Lyell Canyon trail (Glen Aulin's and the JMT's signs are in the story
+	# content overlay).
+	_info_sign("RaffertyCreekTrailSign", foot(136, 72), "Rafferty Creek Trail",
+		"South up Rafferty Creek and over Tuolumne Pass to Vogelsang High Sierra Camp. From there the trail drops down Fletcher Creek to Merced Lake High Sierra Camp.")
 	_info_sign("LyellTrailSign", foot(131, 62), "Lyell Canyon Trail",
 		"The John Muir Trail heads up Lyell Canyon to Donohue Pass. Mount Lyell, the park's highest peak, holds its shrinking glacier at the head of the canyon.")
 

@@ -183,11 +183,9 @@ static func via_text(steps: Array) -> String:
 
 ## RegionDoor.is_unlocked, from the scene's text.
 static func _door_unlocked(way: Dictionary) -> bool:
-	if Park.open_world:
-		return true
 	if way.needs_quest != "" and not (QuestLog.active.has(way.needs_quest) or QuestLog.is_completed(way.needs_quest)):
 		return false
-	return way.needs_hub == "" or Park.is_hub_unlocked(way.needs_hub)
+	return Park.open_world or way.needs_hub == "" or Park.is_hub_unlocked(way.needs_hub)
 
 
 ## Minutes to walk into [param region_id] and across it: its own

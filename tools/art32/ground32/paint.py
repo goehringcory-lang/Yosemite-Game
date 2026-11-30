@@ -26,7 +26,8 @@ motifs rather than noise:
 - A shadow under every tree, building, rock, car and bench, cast down and to
   the right (the light is from the upper left), on the ground's own ramps.
 
-Tuolumne Meadows keeps its own ground.
+Tuolumne Meadows and Tenaya Lake keep their own ground; own_roads.py paints
+their roads the way this paints everyone else's.
 
     godot --headless --path . res://tools/art32/ground32/dump.tscn -- DUMP_DIR
     python3 tools/art32/ground32/paint.py DUMP_DIR [region ids]

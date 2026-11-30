@@ -28,8 +28,11 @@ Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
   the climb still goes on.
 - **Fall phase**: Space back on, V hang and shake out (repeatable, costs
   minutes), E eat, Esc twice lower off.
+- **Fear** (effort's runout fear): a "fear" cause, 0.22·fear² (less with
+  good feet) plus 0.06 a metre past full fear. Coming off boxed while scared,
+  the partner names fear as the cause.
 - **Partner**: during the lead, safety calls once per top piece (back-clip,
-  ledge, deck, runout over 8 m), one ambiguous "you sure?" for junk gear,
+  ledge, deck, "scared" when runout fear reaches 0.3, runout over 8 m), one ambiguous "you sure?" for junk gear,
   crux encouragement, rare flavour; at most one line per 7 moves except
   safety. After a fall: what happened plus why you came off. At the belay:
   cleans bottom up, grades each piece (bomber, good, walked, tipped,

@@ -87,7 +87,7 @@ position = Vector2(2112, 432)
 collision_mask = 0
 script = ExtResource("sign_script")
 title = "Glen Aulin Trail"
-text = "North over the granite beside the Tuolumne River: Tuolumne Falls, White Cascade and the Glen Aulin camp, about 4.5 miles. Most of it is easy walking on glacier-polished slabs."
+text = "North over the granite beside the Tuolumne River: Tuolumne Falls, White Cascade and Glen Aulin High Sierra Camp, about 4.5 miles. Most of it is easy walking on glacier-polished slabs."
 
 [node name="Sprite" type="Sprite2D" parent="GlenAulinTrailSign"]
 texture = ExtResource("sign_tex")
@@ -131,7 +131,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_sign_hit")
 
 [node name="TiogaRoadWestSign" type="StaticBody2D" parent="."]
-position = Vector2(160, 1440)
+position = Vector2(144, 1440)
 collision_mask = 0
 script = ExtResource("sign_script")
 title = "Tioga Road"
