@@ -129,6 +129,8 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/hodges_patrol_log.tres"),
 	preload("res://data/quests/matthes_highest_camp.tres"),
 	preload("res://data/quests/curry_six_days.tres"),
+	# A prank between camp crews (SignRaid), after the camp mail.
+	preload("res://data/quests/kochakji_sign_raid.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [

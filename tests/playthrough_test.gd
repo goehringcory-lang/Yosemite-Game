@@ -32,6 +32,7 @@ const WORLD_ABILITIES := {
 	"hsc_merced_log_signed": "a night at Merced Lake camp with the patrol log (HighSierraStory)",
 	"hsc_stay_vogelsang": "a night at Vogelsang High Sierra Camp (HighSierraCamps)",
 	"hsc_loop": "a night at all five High Sierra Camps (HighSierraStory)",
+	"hsc_sign_hung": "the Vogelsang sign hung over the Glen Aulin dining tent (SignRaid)",
 }
 
 var failures := 0
