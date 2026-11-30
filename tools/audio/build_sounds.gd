@@ -110,6 +110,10 @@ func _init() -> void:
 	_save("door", _door(195), RATE_FX, -9.0)
 	_save("sleep", _chime([79, 76, 72, 67, 64], 0.3, 2.2), RATE_FX, -10.0)
 	_save("trade", _clink(196), RATE_FX, -9.0)
+	# A wax box going up on a High Sierra Camp's fire (WaxBoxFire): the roar
+	# as it catches, then the deep whoomp of the fireball.
+	_save("fire_roar", _fire_roar(197), RATE_BED, -7.0)
+	_save("fire_whoomp", _fire_whoomp(198), RATE_FX, -3.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -591,6 +595,50 @@ func _campfire() -> PackedFloat32Array:
 			_add_click(buf, rate, t, _rng.randf_range(0.01, 0.025), _rng.randf_range(0.7, 1.0), 4000.0)
 			t += _rng.randf_range(0.6, 2.2)
 		)
+
+
+## A wax box catching: a crackle under it, then a breathy roar swelling up
+## over a second and a half and easing off.
+func _fire_roar(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var rate := RATE_BED
+	var buf := _buf(4.2, rate)
+	var n := buf.size()
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(n)
+	gain.resize(n)
+	for i in n:
+		var t := float(i) / rate
+		var swell := clampf((t - 0.6) / 0.6, 0.0, 1.0)
+		var fade := 1.0 - clampf((t - 2.0) / 2.2, 0.0, 1.0)
+		center[i] = 140.0 + 260.0 * swell * fade
+		gain[i] = (0.15 + 0.85 * swell) * fade
+	_add_band_noise(buf, rate, center, 0.8, gain)
+	var t := 0.0
+	while t < 4.0:
+		var busy := 0.3 if t < 0.6 else 1.0
+		_add_click(buf, rate, t, _rng.randf_range(0.002, 0.01), _rng.randf_range(0.2, 0.6) * busy, _rng.randf_range(2500.0, 6000.0))
+		t += _rng.randf_range(0.01, 0.09) / busy
+	return buf
+
+
+## The fireball going up: a deep thump falling in pitch, a burst of air,
+## and crackles tailing off after it.
+func _fire_whoomp(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(2.2, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[62.0, 1.0], [124.0, 0.3]], 0.35, 1.0)
+	_add_tone(buf, RATE_FX, 0.0, 0.7, 95.0, 38.0, 0.6, 0.3)
+	_add_noise(buf, RATE_FX, 0.9, 900.0, 60.0, 0, int(0.5 * RATE_FX))
+	_add_noise(buf, RATE_FX, 0.35, 2500.0, 400.0, int(0.02 * RATE_FX), int(0.9 * RATE_FX))
+	var t := 0.15
+	while t < 2.1:
+		var tail := 1.0 - t / 2.2
+		_add_click(buf, RATE_FX, t, _rng.randf_range(0.003, 0.012), _rng.randf_range(0.15, 0.5) * tail, _rng.randf_range(2000.0, 5000.0))
+		t += _rng.randf_range(0.02, 0.12)
+	_envelope(buf, 0.004, RATE_FX)
+	return buf
 
 
 # ------------------------------------------------------------------ footsteps

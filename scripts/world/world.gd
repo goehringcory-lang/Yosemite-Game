@@ -902,6 +902,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_lakes(made)
 			SunShadows.attach(made)
 			LampLights.attach(made)
+			WaxBoxFire.attach(made)
 			remove_child(made)
 		2:
 			# the lit material and wind sway, sprite by sprite (most of the
