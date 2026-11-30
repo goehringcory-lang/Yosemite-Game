@@ -1875,6 +1875,45 @@
 				888,
 				2264
 			]
+		},
+		{
+			"id": "echo_burn_cup",
+			"region": "echo_creek",
+			"title": "Cup from the Burn",
+			"text": "In the ashy ground among the standing snags in Echo Valley, an enamel cup gone black and blistered. The Meadow Fire burned through here in 2014, and this cup was lying at somebody's old campsite when it came.",
+			"rumor": "A trail crew working in Echo Valley said they keep turning up old camp things in the burn, scorched by the 2014 fire.",
+			"reward": {
+				"enamel_cup": 1
+			},
+			"spot": {
+				"near": "woods",
+				"place": "Echo Valley"
+			},
+			"pos": [
+				2120,
+				4640
+			]
+		},
+		{
+			"id": "echo_confluence_fly",
+			"region": "echo_creek",
+			"title": "Fly at the Confluence Pools",
+			"text": "Caught on a branch over the Confluence Pools, a Royal Wulff, red band and white wings still bright. Someone was fishing where Echo Creek pours into the deep green water and lost it on a back cast.",
+			"reward": {
+				"royal_wulff": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "The Confluence Pools"
+			},
+			"pos": [
+				2168,
+				2872
+			]
 		}
 	]
 }
