@@ -138,7 +138,7 @@ def elevations() -> tuple[dict[str, int], dict[str, int]]:
 def overlay_points(region: str) -> list[tuple[float, float]]:
     """Where the story, the doors and the hand-placed dressing put things."""
     pts = []
-    for d in ("scenes/story", "scenes/story/doors", "scenes/story/dressing"):
+    for d in ("scenes/story", "scenes/story/content", "scenes/story/doors", "scenes/story/dressing"):
         p = os.path.join(ROOT, d, region + ".tscn")
         if os.path.exists(p):
             for m in re.finditer(r'\nposition = Vector2\(([-\d.e]+), ([-\d.e]+)\)', open(p).read()):
@@ -221,7 +221,7 @@ class Area:
             else:
                 self.block(cx - w / 2 - 10, bottom - h - 6, cx + w / 2 + 10, bottom + 14)
         for x, y in list(dump["markers"].values()) + overlay_points(region) + data_points(region):
-            self.block(x - 44, y - 44, x + 44, y + 44)
+            self.block(x - 44, y - 44, x + 44, y + 80)  # tall plants below would draw over it
         # the edges: other areas are laid alongside, and people arrive there
         e = 5
         self.taken[:e, :] = self.taken[-e:, :] = True

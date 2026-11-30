@@ -308,55 +308,54 @@ position = Vector2(577, 843)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
-[node name="TreeAlderB34" type="StaticBody2D" parent="."]
+[node name="PlantAzaleaA34" type="Sprite2D" parent="."]
+position = Vector2(1169, 843)
+texture = ExtResource("plant_azalea_a")
+offset = Vector2(0, -24)
+
+[node name="TreeAlderB35" type="StaticBody2D" parent="."]
 position = Vector2(481, 849)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="TreeAlderB34"]
+[node name="Sprite" type="Sprite2D" parent="TreeAlderB35"]
 texture = ExtResource("tree_alder_b")
 offset = Vector2(0, -80)
 
-[node name="Collision" type="CollisionShape2D" parent="TreeAlderB34"]
+[node name="Collision" type="CollisionShape2D" parent="TreeAlderB35"]
 position = Vector2(0, -4)
 shape = SubResource("trunk")
 
-[node name="PlantSedge35" type="Sprite2D" parent="."]
+[node name="PlantSedge36" type="Sprite2D" parent="."]
 position = Vector2(526, 853)
 texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
-[node name="PlantMonkeyflower36" type="Sprite2D" parent="."]
+[node name="PlantMonkeyflower37" type="Sprite2D" parent="."]
 position = Vector2(543, 856)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
-[node name="PlantSedge37" type="Sprite2D" parent="."]
+[node name="PlantSedge38" type="Sprite2D" parent="."]
 position = Vector2(448, 862)
 texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
-[node name="TreeAlderB38" type="StaticBody2D" parent="."]
+[node name="TreeAlderB39" type="StaticBody2D" parent="."]
 position = Vector2(250, 878)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="TreeAlderB38"]
+[node name="Sprite" type="Sprite2D" parent="TreeAlderB39"]
 texture = ExtResource("tree_alder_b")
 offset = Vector2(0, -80)
 
-[node name="Collision" type="CollisionShape2D" parent="TreeAlderB38"]
+[node name="Collision" type="CollisionShape2D" parent="TreeAlderB39"]
 position = Vector2(0, -4)
 shape = SubResource("trunk")
 
-[node name="PlantBracken39" type="Sprite2D" parent="."]
+[node name="PlantBracken40" type="Sprite2D" parent="."]
 position = Vector2(1266, 893)
 texture = ExtResource("plant_bracken")
 offset = Vector2(0, -24)
-flip_h = true
-
-[node name="PlantAzaleaB40" type="Sprite2D" parent="."]
-position = Vector2(101, 905)
-texture = ExtResource("plant_azalea_b")
-offset = Vector2(0, -18)
 flip_h = true
 
 [node name="PlantLupine41" type="Sprite2D" parent="."]
@@ -365,109 +364,104 @@ texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 flip_h = true
 
-[node name="PlantAzaleaB42" type="Sprite2D" parent="."]
-position = Vector2(130, 926)
-texture = ExtResource("plant_azalea_b")
-offset = Vector2(0, -18)
-
-[node name="PlantDeerbrush43" type="Sprite2D" parent="."]
+[node name="PlantDeerbrush42" type="Sprite2D" parent="."]
 position = Vector2(1126, 936)
 texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
-[node name="PlantMonkeyflower44" type="Sprite2D" parent="."]
+[node name="PlantMonkeyflower43" type="Sprite2D" parent="."]
 position = Vector2(555, 937)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
-[node name="PlantMonkeyflower45" type="Sprite2D" parent="."]
+[node name="PlantMonkeyflower44" type="Sprite2D" parent="."]
 position = Vector2(593, 938)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 flip_h = true
 
-[node name="PlantLeopardLily46" type="Sprite2D" parent="."]
+[node name="PlantLeopardLily45" type="Sprite2D" parent="."]
 position = Vector2(669, 939)
 texture = ExtResource("plant_leopard_lily")
 offset = Vector2(0, -32)
 
-[node name="PlantColumbine47" type="Sprite2D" parent="."]
+[node name="PlantColumbine46" type="Sprite2D" parent="."]
 position = Vector2(630, 941)
 texture = ExtResource("plant_columbine")
 offset = Vector2(0, -22)
 
-[node name="PlantMonkeyflower48" type="Sprite2D" parent="."]
+[node name="PlantMonkeyflower47" type="Sprite2D" parent="."]
 position = Vector2(671, 953)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
-[node name="PlantAzaleaB49" type="Sprite2D" parent="."]
+[node name="PlantAzaleaB48" type="Sprite2D" parent="."]
 position = Vector2(378, 973)
 texture = ExtResource("plant_azalea_b")
 offset = Vector2(0, -18)
 flip_h = true
 
-[node name="TreeCottonwoodA50" type="StaticBody2D" parent="."]
+[node name="TreeCottonwoodA49" type="StaticBody2D" parent="."]
 position = Vector2(309, 976)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA50"]
+[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA49"]
 texture = ExtResource("tree_cottonwood_a")
 offset = Vector2(0, -122)
 
-[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodA50"]
+[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodA49"]
 position = Vector2(0, -4)
 shape = SubResource("trunk")
 
-[node name="PlantAzaleaB51" type="Sprite2D" parent="."]
+[node name="PlantAzaleaB50" type="Sprite2D" parent="."]
 position = Vector2(248, 981)
 texture = ExtResource("plant_azalea_b")
 offset = Vector2(0, -18)
 flip_h = true
 
-[node name="PlantLeopardLily52" type="Sprite2D" parent="."]
+[node name="PlantLeopardLily51" type="Sprite2D" parent="."]
 position = Vector2(488, 984)
 texture = ExtResource("plant_leopard_lily")
 offset = Vector2(0, -32)
 flip_h = true
 
-[node name="PlantLupine53" type="Sprite2D" parent="."]
+[node name="PlantLupine52" type="Sprite2D" parent="."]
 position = Vector2(1399, 990)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 
-[node name="PlantDeerbrush54" type="Sprite2D" parent="."]
+[node name="PlantDeerbrush53" type="Sprite2D" parent="."]
 position = Vector2(131, 1009)
 texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
-[node name="PlantLupine55" type="Sprite2D" parent="."]
+[node name="PlantLupine54" type="Sprite2D" parent="."]
 position = Vector2(666, 1019)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 
-[node name="PlantDeerbrush56" type="Sprite2D" parent="."]
+[node name="PlantDeerbrush55" type="Sprite2D" parent="."]
 position = Vector2(197, 1027)
 texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
-[node name="PlantLupine57" type="Sprite2D" parent="."]
+[node name="PlantLupine56" type="Sprite2D" parent="."]
 position = Vector2(629, 1027)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 flip_h = true
 
-[node name="PlantDeerbrush58" type="Sprite2D" parent="."]
+[node name="PlantDeerbrush57" type="Sprite2D" parent="."]
 position = Vector2(586, 1041)
 texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
-[node name="PlantDeerbrush59" type="Sprite2D" parent="."]
+[node name="PlantDeerbrush58" type="Sprite2D" parent="."]
 position = Vector2(1430, 1044)
 texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
-[node name="PlantLupine60" type="Sprite2D" parent="."]
+[node name="PlantLupine59" type="Sprite2D" parent="."]
 position = Vector2(613, 1047)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
