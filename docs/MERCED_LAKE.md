@@ -31,6 +31,18 @@ then re-run `tools/discovery/list_places.tscn`, `tools/map/list_regions.tscn` an
 
 The south shore is scenery, out of reach (no bridge over the Merced at the camp, as in life).
 
+## The volleyball court
+
+In the camp yard between the cookhouse and the campfire ring (`VolleyballCourt`, placed
+with its `volleyball_court` marker by `scenes/story/dressing/merced_lake.tscn`, so a
+rebuild of the area keeps it). No record shows a court at any High Sierra Camp; it's
+invented. Fable's advice for one that fits a remote, mule-supplied camp: decomposed
+granite sand and duff with lines of laid rope (no imported beach sand, no painted lines),
+two peeled lodgepole posts, a faded net patched with twine, a slightly soft ball in a milk
+crate (nobody packs a pump), crew playing after the supper dishes until dusk and the cook
+heckling from the cookhouse; no lights, bleachers or metal posts. The manager and the
+housekeeper walk over at 6:45 PM (`CampCrews.CAMP_STOPS`).
+
 ## Links to the other camps
 
 Sunrise (`sunrise_camp`) and Vogelsang (`vogelsang`) are built by other threads. Agreed
