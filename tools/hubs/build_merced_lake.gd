@@ -281,10 +281,12 @@ func _place_trails() -> void:
 	# so its trail post stands beside the one down the river.
 	_trail_door("EchoCreekTrail", foot(5, 21), "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp",
 		"sunrise_camp", "merced_lake_trail", 270, "tioga_road")
-	# Up Fletcher Creek past Babcock and Emeric Lakes to Vogelsang, 7.6 miles,
-	# from the junction by the ranger station.
-	_trail_door("FletcherCreekTrail", foot(FLETCHER_X, 1.5), "Fletcher Creek Trail, up past Emeric Lake to Vogelsang High Sierra Camp",
-		"vogelsang", "merced_lake_trail", 210, "tioga_road")
+	# Up Fletcher Creek past Babcock and Emeric Lakes to Vogelsang, from the
+	# junction by the ranger station: a seam into the Fletcher Creek
+	# wilderness section (build_fletcher_creek.gd), whose map lies beside
+	# this one's north edge.
+	region_exit("FletcherCreekTrail", tile_pos(FLETCHER_X, -0.5), Vector2(64, 16),
+		"Fletcher Creek Trail, up toward Emeric Lake and Vogelsang", "fletcher_creek", "south")
 	region_exit("WashburnLakeTrail", tile_pos(W - 1, 24), Vector2(16, 64), "Merced River Trail, up to Washburn Lake", "", "") \
 		.set("message", "The trail goes on up the Merced three miles to Washburn Lake, and on toward the river's sources under the Clark Range and Mount Lyell.")
 

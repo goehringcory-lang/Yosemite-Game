@@ -1001,6 +1001,36 @@
 		},
 		{
 			"exit_points": {
+				"merced_lake": {
+					"at": [
+						1936,
+						4800
+					],
+					"label": "Fletcher Creek Trail, down to Merced Lake"
+				},
+				"vogelsang": {
+					"at": [
+						3200,
+						464
+					],
+					"label": "Fletcher Creek Trail, up the meadows to Vogelsang"
+				}
+			},
+			"exits": [
+				"merced_lake",
+				"vogelsang"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "fletcher_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.372,
+				37.768
+			],
+			"name": "Fletcher Creek"
+		},
+		{
+			"exit_points": {
 				"bridalveil_fall": {
 					"at": [
 						0,
@@ -1799,6 +1829,13 @@
 		},
 		{
 			"exit_points": {
+				"fletcher_creek": {
+					"at": [
+						3728,
+						0
+					],
+					"label": "Fletcher Creek Trail, up toward Emeric Lake and Vogelsang"
+				},
 				"little_yosemite_valley": {
 					"at": [
 						80,
@@ -1812,19 +1849,12 @@
 						704
 					],
 					"label": "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp"
-				},
-				"vogelsang": {
-					"at": [
-						3728,
-						80
-					],
-					"label": "Fletcher Creek Trail, up past Emeric Lake to Vogelsang High Sierra Camp"
 				}
 			},
 			"exits": [
+				"fletcher_creek",
 				"little_yosemite_valley",
-				"sunrise_camp",
-				"vogelsang"
+				"sunrise_camp"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "merced_lake",
@@ -2719,19 +2749,19 @@
 		},
 		{
 			"exit_points": {
+				"fletcher_creek": {
+					"at": [
+						0,
+						2960
+					],
+					"label": "Fletcher Creek Trail, down the meadows toward Emeric Lake and Merced Lake"
+				},
 				"lyell_canyon": {
 					"at": [
 						2256,
 						1376
 					],
 					"label": "Evelyn Lake Trail, over to Ireland Creek and down to Lyell Canyon"
-				},
-				"merced_lake": {
-					"at": [
-						96,
-						2944
-					],
-					"label": "Fletcher Creek Trail, down past Emeric Lake to Merced Lake"
 				},
 				"tuolumne_meadows": {
 					"at": [
@@ -2742,8 +2772,8 @@
 				}
 			},
 			"exits": [
+				"fletcher_creek",
 				"lyell_canyon",
-				"merced_lake",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",
