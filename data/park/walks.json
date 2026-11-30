@@ -119,6 +119,10 @@
 				"ToMercedLake",
 				"west"
 			],
+			"merced_river": [
+				"MercedRiverTrail",
+				"east"
+			],
 			"sunrise_camp": [
 				"ToSunriseCamp",
 				"merced_lake_trail"
@@ -294,6 +298,12 @@
 			"fletcher_creek": [
 				"FletcherCreekTrail",
 				"south"
+			]
+		},
+		"merced_river": {
+			"echo_creek": [
+				"ToEchoValley",
+				"merced_river_trail"
 			]
 		},
 		"mirror_lake": {
@@ -4262,7 +4272,7 @@
 		"echo_creek": {
 			"little_yosemite_valley": [
 				"HighTrail",
-				"merced_lake_trail",
+				"high_trail",
 				150
 			]
 		},
@@ -4351,9 +4361,9 @@
 				150
 			],
 			"echo_creek": [
-				"MercedLakeTrail",
-				"merced_river_trail",
-				190
+				"SunriseCreekTrail",
+				"high_trail",
+				150
 			],
 			"half_dome": [
 				"HalfDomeTrail",
@@ -4368,6 +4378,11 @@
 			"illilouette": [
 				"PanoramaTrailWest",
 				"nevada_fall_top",
+				20
+			],
+			"merced_river": [
+				"MercedLakeTrail",
+				"west",
 				20
 			],
 			"sunrise_camp": [
@@ -4388,6 +4403,13 @@
 				"Hwy41North",
 				"grove_road",
 				10
+			]
+		},
+		"merced_river": {
+			"little_yosemite_valley": [
+				"LittleYosemiteTrail",
+				"merced_lake_trail",
+				20
 			]
 		},
 		"north_dome": {

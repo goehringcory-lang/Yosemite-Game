@@ -45,7 +45,9 @@ const SEAMS := {
 	"upper_long_meadow": ["ToCathedralLakes", "ToSunriseCamp"],
 	"sunrise_camp": ["JMTNorth", "MercedLakeTrail"],
 	# East from Sunrise over the ridge, down Echo Creek and up the Merced.
-	"echo_creek": ["ToSunriseCamp", "ToMercedLake"],
+	"echo_creek": ["ToSunriseCamp", "ToMercedLake", "MercedRiverTrail"],
+	# Up the Merced from Little Yosemite Valley past Bunnell Cascade.
+	"merced_river": ["ToEchoValley"],
 	"glen_aulin": ["ToTuolumne", "ToGrandCanyon", "MayLakeTrail"],
 	# South-west from Glen Aulin past McGee Lake and up to May Lake.
 	"mcgee_lake": ["ToGlenAulin", "ToMayLake"],
@@ -187,6 +189,11 @@ func _ready() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	await _walk_across(world, "move_right", "merced_lake")
+	# Up the Merced past Bunnell Cascade into Echo Valley.
+	await world.go_to_region("merced_river", "east")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_right", "echo_creek")
 	# From the head of Lyell Canyon up the headwall toward Donohue Pass.
 	await world.go_to_region("lyell_canyon", "south")
 	for i in 30:

@@ -46,8 +46,9 @@ The loops, in short:
 | Sunrise HSC | Little Yosemite Valley | 210 min | JMT down Sunrise Creek, ~9 mi |
 | Sunrise HSC | Echo Creek | seam | Merced Lake Trail east over the ridge |
 | Echo Creek | Merced Lake HSC | seam | Merced River Trail up from Echo Valley (the section walks 8.5 mi in 300 game minutes) |
-| Echo Creek | Little Yosemite Valley | 190 min | Merced River Trail from Echo Valley past Bunnell Cascade, 6.5 mi |
-| Echo Creek | Little Yosemite Valley | 150 min | the high trail over to Sunrise Creek and down the JMT, ~5 mi (you come out by the Merced River trail post, the way back to Echo Valley) |
+| Echo Creek | Merced River | seam | Merced River Trail down from Echo Valley past Bunnell Cascade |
+| Merced River | Little Yosemite Valley | 20 min | the last stretch of the Merced River Trail down to the camp, 0.6 mi (the section walks 5.9 mi in 170 game minutes) |
+| Echo Creek | Little Yosemite Valley | 150 min | the high trail over to Sunrise Creek and down the JMT, ~5 mi, both ways (Little Yosemite Valley's John Muir Trail post up Sunrise Creek) |
 | Vogelsang HSC | Fletcher Creek | seam | Fletcher Creek Trail down the meadows |
 | Fletcher Creek | Merced Lake HSC | seam | Fletcher Creek Trail (the section walks 5.5 mi in 190 game minutes) |
 | Vogelsang HSC | Fletcher Creek | 150 min | Vogelsang Pass and down Lewis Creek to its junction, ~4.5 mi |
@@ -94,9 +95,9 @@ miles.
 | Fletcher Creek (`fletcher_creek`) | Vogelsang HSC and Merced Lake HSC | Fletcher Creek Trail, 5.5 mi, 190 min; Emeric Lake spur; Lewis Creek trail (a trail post over Vogelsang Pass) | Babcock Lake (a fading path), a tarn on the east bench, the dome's shoulder over the slides, Lewis Creek's meadow |
 | Echo Creek (`echo_creek`) | Sunrise HSC and Merced Lake HSC | Merced Lake Trail over the ridge and down the Cathedral Fork and Echo Creek to Echo Valley, then up the Merced, 8.5 mi, 300 min; trail posts west down the Merced and by the high trail to Little Yosemite Valley | a granite lookout under the ridge, a meadow across the Cathedral Fork, the confluence pools, tarns on a granite bench, the high trail's view over Echo Valley to Bunnell Point and the Clark Range, the Merced's slides below the lake |
 | McGee Lake (`mcgee_lake`) | Glen Aulin HSC and May Lake HSC | up out of the Tuolumne's canyon, along McGee Lake's north shore, across Cathedral Creek and up through lodgepole and red fir past the Murphy Creek and Ten Lakes junctions and Raisin Lake to May Lake, 8.6 mi, 270 min; the Murphy Creek (to Tenaya Lake) and Ten Lakes trails go on beyond the map | the slabs of McGee's dome, Cathedral Creek's pools, Polly Dome Lakes, tarns on a bench under Tuolumne Peak, Raisin Lake, a granite knob over Tenaya Lake |
+| Merced River (`merced_river`) | Little Yosemite Valley and Echo Creek | Merced River Trail up the north bank through fir and Jeffrey pine to Lost Valley and Bunnell Cascade, then onto the blasted ledge over the gorge and up the flats to Echo Valley, 5.9 mi, 170 min; a 20-minute trail post down the last stretch to Little Yosemite Valley's camp | Lost Valley's beach, the slabs by Bunnell Cascade, a look down into the gorge from the ledge, a tarn on a bench up the north wall, the river's upper slides |
 
-Planned next, in order: the Merced
-River (Echo Valley to Little Yosemite Valley), Evelyn Lake (Vogelsang to
+Planned next, in order: Evelyn Lake (Vogelsang to
 Lyell Canyon) and Young Lakes.
 
 ## Known simplifications

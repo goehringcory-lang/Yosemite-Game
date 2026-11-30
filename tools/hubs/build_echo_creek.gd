@@ -242,12 +242,13 @@ func _ec_exits() -> void:
 		"Merced Lake Trail, up over the ridge to Sunrise High Sierra Camp", "sunrise_camp", "merced_lake_trail")
 	region_exit("ToMercedLake", tile_pos(W - 0.5, EAST_Y), Vector2(16, 64),
 		"Merced River Trail, up the river to Merced Lake", "merced_lake", "west")
-	# The high trail over to Sunrise Creek and the John Muir Trail, and the
-	# Merced River trail down to Little Yosemite Valley: trail posts.
+	# The Merced River trail down past Bunnell Cascade: a seam into the
+	# Merced River wilderness section (build_merced_river.gd). The high trail
+	# over to Sunrise Creek and the John Muir Trail: a trail post.
 	_trail_door("HighTrail", foot(1.5, HIGH_Y - 1), "High trail, over to Sunrise Creek and down the John Muir Trail to Little Yosemite Valley",
-		"little_yosemite_valley", "merced_lake_trail", 150)
-	_trail_door("MercedRiverTrail", foot(1.5, RIVER_Y - 1), "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley",
-		"little_yosemite_valley", "merced_lake_trail", 190)
+		"little_yosemite_valley", "high_trail", 150)
+	region_exit("MercedRiverTrail", tile_pos(-0.5, RIVER_Y), Vector2(16, 64),
+		"Merced River Trail, down past Bunnell Cascade toward Little Yosemite Valley", "merced_river", "east")
 
 
 func _ec_markers() -> void:
