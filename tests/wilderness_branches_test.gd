@@ -221,8 +221,11 @@ func test_save() -> void:
 
 func test_sightings() -> void:
 	new_game()
-	for id: String in GuardianSearch.BRANCH_QUESTS:
+	var ends := ["ansel_muir_trail", "hodges_through_hike"]
+	for id: String in ends:
 		check(GuardianSearch.SIGHTINGS.any(func(s: Dictionary) -> bool: return s.quest == id), "%s turns up a Guardian sighting" % id)
-	QuestLog.completed.append_array(GuardianSearch.BRANCH_QUESTS)
+		check(GuardianMirror.SHORT.get(id, "") != "", "and the mirror has a few words for it (%s)" % id)
+	check(StoryTree.branch_of("ansel_muir_trail") == "camera" and StoryTree.branch_of("hodges_through_hike") == "backcountry", "they end the camera and backcountry branches")
+	QuestLog.completed.append_array(ends)
 	var texts := GuardianSearch.sightings().map(func(s: Dictionary) -> String: return s.text)
 	check(texts.any(func(t: String) -> bool: return "Donohue Pass" in t) and texts.any(func(t: String) -> bool: return "Secretary of the Interior" in t), "both are in the Journal once done")

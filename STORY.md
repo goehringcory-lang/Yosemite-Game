@@ -183,7 +183,7 @@ Nearly 95 percent of Yosemite is designated wilderness, with no roads in it, and
 - **The Patrol Log** and the other High Sierra Camp stories below, and Muir's **Above the Clouds** on Half Dome.
 - **Happy Isles to Donohue Pass**, the branch's last story: a permit for the whole of the John Muir Trail in the park, about 37 miles. The walk starts at Happy Isles and moves on one stretch at a time (`ThroughHike`): Little Yosemite, then Sunrise or Merced Lake, then Cathedral Lakes, Tuolumne Meadows or Vogelsang, then Lyell Canyon and the pass. A drive up the Tioga Road skips nothing. It asks for two nights out on the way, in a camp the player would show a ranger or a bed at one of the canvas camps. In pieces is fine; in one go, never a morning under a roof of the player's own, Hodges stamps the permit in gold. On the pass, the park ends and the Ansel Adams Wilderness begins, and Hodges talks about the Wilderness Act: a place where people are visitors who don't remain. The stamped permit goes on the cabin wall, and Jennie Curry hears a packer's sighting of a walker on Donohue Pass at sunrise who'd come all the way from Happy Isles.
 
-The two branches meet on the trail: one walk can make Ansel's book and Hodges's permit both, but neither asks for the other. Their sightings go at the end of `GuardianSearch.SIGHTINGS` (`BRANCH_QUESTS`), so the cave's mirror reads them back with the rest.
+The two branches meet on the trail: one walk can make Ansel's book and Hodges's permit both, but neither asks for the other. Their sightings go at the end of `GuardianSearch.SIGHTINGS` (with a few words each in `GuardianMirror.SHORT`), so the cave's mirror reads them back with the rest, under the camera and the backcountry (`StoryTree`).
 
 ### Wren's own story
 
