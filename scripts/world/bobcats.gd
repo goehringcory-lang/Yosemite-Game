@@ -16,6 +16,9 @@ const MEADOWS := ["el_capitan_meadow", "leidig_meadow", "ahwahnee_meadow", "yose
 	"tuolumne_meadows", "mirror_lake", "big_oak_flat_junction", "taft_point", "cathedral_lakes", "upper_long_meadow", "glen_aulin", "hetch_hetchy", "union_point", "bridalveil_creek", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "tenaya_canyon", "badger_pass", "dewey_point", "eagle_peak", "white_wolf", "ten_lakes"]
 ## In the middle of the day the odds are this much of the rest.
 const MIDDAY := 0.4
+## Bobcats thin out toward timberline: above this one is this much as likely.
+const HIGH_FT := 9000
+const HIGH := 0.3
 const NOTICE_MESSAGE := "A bobcat! It freezes mid-stalk and stares at you, ear tufts up. Then it slips off into the grass."
 
 
@@ -51,4 +54,6 @@ func _place_odds(odds: float, at_dusk: bool) -> float:
 	var region := _region()
 	if region and region.region_id in MEADOWS:
 		odds *= 2.0
+	if Climate.elevation() > HIGH_FT:
+		odds *= HIGH
 	return odds

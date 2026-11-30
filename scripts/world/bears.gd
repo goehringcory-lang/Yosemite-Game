@@ -11,7 +11,8 @@ extends Wanderers
 ## most of all in fall when they eat all day to fatten up for winter, hardly
 ## ever in winter, and more at dawn and dusk than midday. Near a campground
 ## with bear boxes they come round more at dusk. In spring and summer a
-## mother may have a cub or two at her heels.
+## mother may have a cub or two at her heels. Most keep to the forest belt:
+## above the last trees there's little for a bear to eat, so few go there.
 
 const SEASON_CHANCE := [0.7, 1.0, 1.6, 0.06]
 ## The chance a spring or summer bear is a mother with cubs.
@@ -19,6 +20,9 @@ const CUBS_CHANCE := 0.35
 ## Coats and how common each is (the rows of Bear.SHEET).
 const COATS := ["brown", "cinnamon", "blond", "black"]
 const COAT_WEIGHTS := [0.45, 0.3, 0.1, 0.15]
+## Above this (about timberline) a bear is this much as likely.
+const ALPINE_FT := 9800
+const ALPINE := 0.3
 const NOTICE_DISTANCE := 150.0
 ## Bears are big: this close and on screen is a good enough look.
 const SPOT_DISTANCE := 260.0
@@ -48,6 +52,8 @@ func _new_animal() -> Wanderer:
 
 
 func _place_odds(odds: float, at_dusk: bool) -> float:
+	if Climate.elevation() > ALPINE_FT:
+		odds *= ALPINE
 	return odds * 1.5 if at_dusk and _has_bear_boxes(_region()) else odds
 
 

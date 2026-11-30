@@ -5,7 +5,16 @@ extends RefCounted
 ## row 30 of each cell, facing right.
 ##
 ##   squirrels:       0 sitting up nibbling, 1 sitting up alert, 2 and 3 bounding
-##   birds:           0 standing, 1 pecking, 2 wings up, 3 wings down
+##   birds:           0 standing, 1 pecking, 2 wings up, 3 wings down; the
+##                    woodpeckers also 4 clinging to a trunk, 5 drumming on
+##                    it; the dipper 4 mid-bob, knees bent
+##   pika:            0 hunched on a rock, 1 calling, 2 and 3 running with a
+##                    sprig of hay in its mouth
+##   marmot:          0 sprawled out sunning, 1 upright and whistling, 2 and
+##                    3 loping
+##   coyote:          0 step, 1 passing, 2 other step, 3 head cocked,
+##                    listening, 4 the mousing pounce, 5 looking at you,
+##                    6 sitting, howling
 ##   peregrine:       0 gliding, 1 wings up, 2 stooping, 3 wings down, 4 perched
 ##   great gray owl:  0 sitting, 1 face turned, 2 wings up, 3 wings down, 4 plunging
 ##   bobcat:          0 step, 1 passing, 2 other step, 3 stalking, 4 looking at
@@ -53,6 +62,12 @@ const ROWS := [
 	"coyote",
 	"sierran_treefrog",
 	"yosemite_toad",
+	# The first four ground birds, repainted here at the 32px art's size
+	# (they were on critters.png, where the upscale had turned the jay purple).
+	"stellers_jay",
+	"junco",
+	"robin",
+	"quail",
 ]
 
 

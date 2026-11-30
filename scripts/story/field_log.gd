@@ -7,7 +7,8 @@ extends Node
 ## close enough to get a good look before it's off (Critters calls spot()).
 ## A peregrine falcon (Falcons) you log by watching one over the big walls
 ## for a moment, or from a climb (ClimbMinigame); a great gray owl (Owls) or
-## a bobcat (Bobcats), rare as they are, by getting a look as it passes. Some animals
+## a bobcat (Bobcats), rare as they are, by getting a look as it passes; a
+## coyote (Coyotes) by seeing one mousing, or by its howl after dark. Some animals
 ## you only hear: stand still a few seconds outdoors and listen, by day for a
 ## mountain chickadee or at night for a great horned owl, the same calls the
 ## ambience plays. A mule deer (Deer) or a black bear (Bears) you log by
@@ -112,10 +113,10 @@ const ANIMALS := [
 		"regions": ["el_portal", "hetch_hetchy", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek", "pate_valley"],
 		"hint": "Stand still under a big wall or down the canyon by day and listen.",
 		"note": "A cascade of whistles tumbling down the scale and echoing off the granite. Climbers know the song far better than the bird, a rusty wren with a long bill for probing cracks."},
-	{"id": "coyote", "group": "mammal", "name": "Coyote", "latin": "Canis latrans", "how": "heard", "call": "call_coyote", "seasons": [0, 1, 2],
+	{"id": "coyote", "group": "mammal", "name": "Coyote", "latin": "Canis latrans", "how": "seen", "call": "call_coyote", "seasons": [0, 1, 2, 3],
 		"regions": ["el_capitan_meadow", "ahwahnee_meadow", "leidig_meadow", "wawona", "crane_flat", "tuolumne_meadows", "lyell_canyon", "el_portal"],
-		"hint": "Stand still outdoors after dark and listen, from the foothills to Tuolumne.",
-		"note": "Yips and howls after dark, from the foothills to the crest. By day one may be mousing in a meadow: it listens for a vole under the grass or snow, then leaps and pins it with both forefeet."},
+		"hint": "Mousing in a meadow early or late in the day, most of all in winter. Or stand still outdoors after dark and listen.",
+		"note": "Yips and howls after dark, from the foothills to the crest. By day one may be mousing in a meadow: it listens for a vole under the grass or snow, then leaps and pins it with both forefeet. A fed coyote learns to beg at the roadside, and that's where it dies."},
 	{"id": "sierran_treefrog", "group": "amphibian", "name": "Sierran Treefrog", "latin": "Pseudacris sierra", "how": "heard", "call": "call_frogs", "seasons": [0, 1],
 		"regions": ["yosemite_village", "mirror_lake", "leidig_meadow", "wawona", "hetch_hetchy", "el_portal", "tuolumne_meadows", "may_lake"],
 		"hint": "Stand still by wet ground on a warm night and listen.",
