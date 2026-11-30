@@ -19,7 +19,7 @@ const FOOTPRINT := {
 	"mailbox": Vector2(6, 6), "porch_chair": Vector2(16, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["valley_map", "prints", "loop_map"]
+const ON_WALL := ["valley_map", "prints", "loop_map", "pass_print", "trail_permit"]
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -148,6 +148,8 @@ func _draw() -> void:
 		"writing_desk": _draw_desk()
 		"register_stand": _draw_register()
 		"loop_map": _draw_loop_map()
+		"pass_print": _draw_pass_print()
+		"trail_permit": _draw_permit()
 
 
 func _shadow(width: float, height := 6.0) -> void:
@@ -329,6 +331,31 @@ func _draw_loop_map() -> void:
 		draw_rect(Rect2(camps[i] - Vector2(1, 1), Vector2(2, 2)), Color("3a3a5a") if i == 0 else star)
 	# your name at the bottom
 	draw_line(Vector2(-12, -54), Vector2(4, -54), Color("3a3a5a"), 1.0)
+
+
+## Ansel's print of Donohue Pass: a pass between dark peaks, a river below.
+func _draw_pass_print() -> void:
+	var r := Rect2(-11, -80, 22, 26)
+	draw_rect(r.grow(2), INK)
+	draw_rect(r.grow(1), Color("e8e4dc"))
+	draw_rect(Rect2(-8, -77, 16, 20), Color("6a6a6a"))
+	draw_colored_polygon(PackedVector2Array([Vector2(-8, -66), Vector2(-4, -74), Vector2(-1, -69), Vector2(2, -71), Vector2(8, -63), Vector2(8, -57), Vector2(-8, -57)]), Color("2a2a2a"))
+	draw_rect(Rect2(-3, -70, 4, 2), Color("f0f0f0"))
+	draw_line(Vector2(-6, -57), Vector2(2, -62), Color("d0d0d0"), 1.0)
+
+
+## Hodges's permit, pinned up, with a scrap of bark beside it.
+func _draw_permit() -> void:
+	var r := Rect2(-9, -76, 14, 18)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, PAPER)
+	for y in [-72.0, -69.0, -66.0]:
+		draw_line(Vector2(-7, y), Vector2(3, y), Color("8a8070"), 1.0)
+	# Hodges's stamp: gold for a walk in one go
+	draw_circle(Vector2(0, -62), 3.0, Color("e0b030") if QuestLog.is_unlocked(ThroughHike.UNBROKEN) else Color(0.7, 0.2, 0.2, 0.8))
+	draw_rect(Rect2(-3, -78, 2, 2), IRON_HI)
+	draw_rect(Rect2(7, -72, 4, 10).grow(1), INK)
+	draw_rect(Rect2(7, -72, 4, 10), Color("8a5a3a"))
 
 
 func _draw_prints() -> void:

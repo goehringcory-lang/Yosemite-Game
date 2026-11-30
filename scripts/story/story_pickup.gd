@@ -7,6 +7,9 @@ extends Node2D
 @export var item_id: String
 ## Shown when it's picked up, after the item's own description.
 @export_multiline var found_text: String
+## Only there while this quest is in progress (Ansel's plate box waits at
+## Glen Aulin for "The High Trip"); empty for always.
+@export var while_quest := ""
 
 var taken := false
 
@@ -19,11 +22,14 @@ func _ready() -> void:
 	var item := ItemDB.get_item(item_id)
 	if item:
 		sprite.texture = item.icon
+	if while_quest != "":
+		QuestLog.changed.connect(_refresh)
+		QuestLog.quest_started.connect(_refresh.unbind(1))
 	_refresh()
 
 
 func interact(player: Player) -> void:
-	if taken:
+	if not visible:
 		return
 	PickupPop.spawn(sprite, player)
 	player.pose("crouch", Player.PICK_TIME)
@@ -38,8 +44,9 @@ func interact(player: Player) -> void:
 
 
 func _refresh() -> void:
-	visible = not taken
-	hitbox.set_deferred("monitorable", not taken)
+	var there := not taken and (while_quest == "" or QuestLog.active.has(while_quest))
+	visible = there
+	hitbox.set_deferred("monitorable", there)
 
 
 func save_data() -> Dictionary:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/ansel_plate_box.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "ansel_plate_box"
+display_name = "Ansel's Plate Box"
+description = "A wooden box with brass corners and a leather strap, stenciled A. ADAMS, BEST'S STUDIO. Inside, in grooved slots, a dozen glass plates wrapped in paper, and a red filter in a tin. It came up from Tuolumne on the morning mule string."
+icon = ExtResource("1_icon")

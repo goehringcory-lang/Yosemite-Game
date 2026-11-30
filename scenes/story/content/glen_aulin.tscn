@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/story/pickup.tscn" id="1_pickup"]
+
+[node name="GlenAulinStory" type="Node2D"]
+
+[node name="AnselPlateBox" parent="." instance=ExtResource("1_pickup")]
+position = Vector2(1412, 304)
+item_id = "ansel_plate_box"
+found_text = "It's been left on the bench by the kitchen door, under a tarp, with a note in Hank Lyle's hand: FOR THE PHOTOGRAPHER. HANDLE LIKE EGGS. Now for the wilderness pages at the back of Ansel's list."
+while_quest = "ansel_high_trip"

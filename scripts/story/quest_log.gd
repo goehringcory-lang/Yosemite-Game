@@ -143,6 +143,13 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/hodges_patrol_log.tres"),
 	preload("res://data/quests/matthes_highest_camp.tres"),
 	preload("res://data/quests/curry_six_days.tres"),
+	# Into the wilderness, past the trailheads: Ansel's plate box comes up to
+	# Glen Aulin on the mule string for the riddles at the back of his list,
+	# then his John Muir Trail book; Ranger Hodges's permit for the whole of
+	# the trail in the park, Happy Isles to Donohue Pass (ThroughHike).
+	preload("res://data/quests/ansel_high_trip.tres"),
+	preload("res://data/quests/ansel_muir_trail.tres"),
+	preload("res://data/quests/hodges_through_hike.tres"),
 	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
 	# for the Eagle chair (SkiArea).
 	preload("res://data/quests/solberg_kick_and_glide.tres"),
@@ -685,10 +692,18 @@ func is_step_done(step: Dictionary) -> bool:
 		"work":
 			return Stewardship.count(step.task) >= int(step.get("count", 1))
 		"photographed":
-			return Photos.listed_count() >= int(step.get("count", 0)) \
+			return _photo_progress(step) >= int(step.get("count", 0)) \
 					and step.get("shots", []).all(func(id: String) -> bool: return Photos.is_listed(id))
 	push_error("Unknown quest step type: %s" % step.get("type", ""))
 	return false
+
+
+## How many shot-list pictures count toward a "photographed" step: the whole
+## list, or one group of it when the step names a "group".
+func _photo_progress(step: Dictionary) -> int:
+	if step.has("group"):
+		return Photos.listed_in(str(step.group))
+	return Photos.listed_count()
 
 
 ## One line per active quest, for the quest list: "Title: objective".
@@ -707,6 +722,8 @@ func objective_text(quest: QuestData) -> String:
 	if step.get("type") == "climbed" and is_step_done(step):
 		var giver := get_character(quest.giver)
 		return "Ticked! Tell %s" % (giver.display_name if giver else quest.giver)
+	if step.get("type") == "unlocked" and step.get("ability") == ThroughHike.DONE and ThroughHike.started():
+		return "%s. %s" % [step.get("objective", ""), ThroughHike.progress_text()]
 	if step.get("type") == "pressed":
 		return step.get("objective", "") + _pressed_progress(step)
 	if step.get("type") == "logged":
@@ -715,7 +732,10 @@ func objective_text(quest: QuestData) -> String:
 		var giver := get_character(quest.giver)
 		if is_step_done(step):
 			return "%s (done). Show %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
-		return "%s (%d of %d)" % [step.get("objective", ""), Photos.listed_count(), int(step.get("count", 0))]
+		if step.has("shots") and int(step.get("count", 0)) == 0:
+			var shots: Array = step.shots
+			return "%s (%d of %d)" % [step.get("objective", ""), shots.filter(func(id: String) -> bool: return Photos.is_listed(id)).size(), shots.size()]
+		return "%s (%d of %d)" % [step.get("objective", ""), _photo_progress(step), int(step.get("count", 0))]
 	if step.get("ability") == GuardianRounds.WALKED:
 		return step.get("objective", "") + GuardianRounds.progress_text()
 	if step.get("type") == "work":
