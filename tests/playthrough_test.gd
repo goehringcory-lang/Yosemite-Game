@@ -13,6 +13,7 @@ const SHOP_DIR := "res://data/shops/"
 ## (not another quest), with what does it, so the bot can stand in for it.
 const WORLD_ABILITIES := {
 	"guardian_found": "the mirror in the Guardian's cave",
+	"guardian_rounds_walked": "a page from each High Sierra Camp's manager (GuardianRounds)",
 	"first_rescue": "carrying the lost boy back to Jo (Rescues)",
 	"slackline_gold": "a gold medal on a Camp 4 slackline",
 	"night_out": "a night at the backcountry camp (Backcountry)",

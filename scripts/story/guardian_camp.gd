@@ -121,6 +121,7 @@ const KEEPSAKES: Array[Dictionary] = [
 	{"quest": "robbins_roof", "name": "A chalky handprint", "look": "hand", "text": "A card with a white handprint on it, from the lip of Separate Reality."},
 	{"quest": "harding_summit", "name": "A bent bolt hanger", "look": "hanger", "text": "From the Nose, retired after years of hauling. Warren Harding says it's a souvenir. Royal Robbins says it's evidence."},
 	{"quest": "muir_cathedral", "name": "A whitebark pine cone", "look": "cone", "text": "From under the trees below Cathedral Peak, where John Muir says he went to church."},
+	{"quest": "clark_guardian_rounds", "name": "Five pages from the camps", "look": "page", "text": "One from each High Sierra Camp, in five hands, none of them signed, tied up with mule-string twine. Your own line is at the foot of every one."},
 	{"quest": "muir_glacier", "name": "A glacier-polished pebble", "look": "pebble", "text": "Ground smooth under the Lyell ice. Muir says it's older than anything else on your shelf, and he's right."},
 	{"quest": "clark_last_page", "name": "A pencil stub", "look": "pencil", "text": "The pencil you wrote the Register's last page with, sharpened down to a stub."},
 	{"quest": "lost_guardian", "name": "The tin box", "look": "tin", "text": "The tin box from the cave under the Royal Arches. It's empty now. Everything that was in it was you."},

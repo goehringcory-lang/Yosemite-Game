@@ -45,6 +45,9 @@ const SIGHTINGS: Array[Dictionary] = [
 		"text": "Somebody carried Galen Clark's Register the length of the valley, getting everybody to write in it. Half of Curry Village thinks that was the Guardian."},
 	{"quest": "enid_full_press", "who": "bridget_degnan",
 		"text": "A botanist told Bridget Degnan someone has pressed plants this year from El Portal to the Tuolumne and signed none of them. Only the Guardian would bother, she told him."},
+	# The Guardian's rounds of the High Sierra Camps (GuardianRounds).
+	{"quest": "clark_guardian_rounds", "who": "jennie_curry",
+		"text": "Mary wrote from the camps that someone walked all five this summer and left a line at the foot of every crew's page. The packers say the Guardian has been doing the rounds again."},
 	# The branches past the trailheads (BRANCH_QUESTS): Ansel's camera and the
 	# backcountry turn up a sighting each, at the end of their own stories.
 	{"quest": "ansel_muir_trail", "who": "clare_hodges",

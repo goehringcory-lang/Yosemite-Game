@@ -79,6 +79,12 @@ const ITEMS := [
 	preload("res://data/story_items/ansel_plate_box.tres"),
 	preload("res://data/story_items/hsc_patrol_log.tres"),
 	preload("res://data/story_items/hsc_vogelsang_sign.tres"),
+	# The Guardian's Rounds (GuardianRounds): a page from each camp's manager
+	preload("res://data/story_items/rounds_page_glen_aulin.tres"),
+	preload("res://data/story_items/rounds_page_may_lake.tres"),
+	preload("res://data/story_items/rounds_page_sunrise.tres"),
+	preload("res://data/story_items/rounds_page_merced_lake.tres"),
+	preload("res://data/story_items/rounds_page_vogelsang.tres"),
 	# High Sierra Camps festivals (Festivals.CAMP_FESTIVALS)
 	preload("res://data/story_items/flattened_box.tres"),
 	preload("res://data/story_items/paper_corsage.tres"),
