@@ -80,6 +80,26 @@ const DAYS := {
 	},
 }
 
+## Stops only some camps' crews make, by camp and role, slotted into the
+## day by time. A stop whose marker the camp doesn't have is left out.
+const CAMP_STOPS := {
+	"merced_lake": {
+		# the pickup game on the court after supper (VolleyballCourt)
+		"manager": [
+			{"at": "18:45", "role": "volleyball_court", "offset": [60, -14],
+				"going": ["Dishes are done. Who's playing? Volleyball, after supper, every night."],
+				"lines": ["We're two short. Grab a side! You can be with Ruth from tent nine.",
+					"Kitchen crew against the guests. We lose on purpose. Mostly."]},
+		],
+		"housekeeper": [
+			{"at": "18:45", "role": "volleyball_court", "offset": [84, 20],
+				"going": ["Volleyball! Last one to the court rakes it in the morning."],
+				"lines": ["Mind the rope, it's the line. If it's on the rope it's in.",
+					"The ball's soft. Nobody packed a pump. Hit it harder."]},
+		],
+	},
+}
+
 ## Words for each camp, said by any of its crew alongside their own.
 const CAMP_LINES := {
 	"glen_aulin": ["Listen to White Cascade. That's the camp's music, all night long.",
@@ -93,6 +113,24 @@ const CAMP_LINES := {
 	"vogelsang": ["Highest camp on the loop, over ten thousand feet. Drink water and walk slow.",
 		"Fletcher Peak right over us, Vogelsang Peak to the south. Snow can come any month up here."],
 }
+
+
+## Role [param role]'s stops at [param camp], in time order: the day every
+## crew keeps, plus the camp's own (CAMP_STOPS) where it has their markers.
+static func day_stops(camp: String, role: String, camps: Node) -> Array:
+	var stops: Array = DAYS[role].stops.duplicate()
+	var extra: Array = CAMP_STOPS.get(camp, {}).get(role, [])
+	if extra.is_empty():
+		return stops
+	for stop: Dictionary in extra:
+		if camps.marker(camp, stop.role) != "":
+			stops.append(stop)
+	stops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _minutes(a.at) < _minutes(b.at))
+	return stops
+
+
+static func _minutes(at: String) -> int:
+	return int(at.get_slice(":", 0)) * 60 + int(at.get_slice(":", 1))
 
 
 ## The crews' plans for Travelers: one person per role at every camp whose
@@ -114,7 +152,7 @@ static func plans() -> Dictionary:
 			var day: Dictionary = DAYS[role]
 			var stops := []
 			var missing := false
-			for stop: Dictionary in day.stops:
+			for stop: Dictionary in day_stops(camp, role, camps):
 				var spot: String = camps.marker(camp, stop.role)
 				if spot == "":
 					missing = true

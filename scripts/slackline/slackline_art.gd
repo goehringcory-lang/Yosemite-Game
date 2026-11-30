@@ -37,10 +37,11 @@ const STUMP_X := 462.0
 ## The whole still background for [param pal] (a ClimbSky palette): sky, far
 ## walls, the forest round Camp 4, the boulders, tents and the dirt. Without
 ## [param camp] it's a quiet clearing anywhere in the park: the same woods,
-## with no tents, table, fire ring or crash pads.
-static func backdrop(pal: Dictionary, seed_value: int, camp := true) -> Image:
+## with no tents, table, fire ring or crash pads. [param view] swaps the
+## skyline (ClimbLandscape landmarks) for somewhere other than Camp 4.
+static func backdrop(pal: Dictionary, seed_value: int, camp := true, view: Array = VIEW) -> Image:
 	var im := ClimbSky.sky(pal)
-	var land := ClimbLandscape.build({"view": VIEW}, pal, seed_value)
+	var land := ClimbLandscape.build({"view": view}, pal, seed_value)
 	# The three skyline layers, as they look from the ground. The last layer
 	# is the valley floor seen from above, which isn't wanted down here.
 	for i in 3:
