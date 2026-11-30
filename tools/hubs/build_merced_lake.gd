@@ -274,13 +274,12 @@ func _place_features() -> void:
 
 
 func _place_trails() -> void:
-	# Down the canyon to Little Yosemite Valley: a trail post to walk it.
-	_trail_door("MercedRiverTrail", foot(2, 21), "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley",
-		"little_yosemite_valley", "merced_lake_trail", 240)
-	# The Echo Creek trail to Sunrise forks off two miles down the canyon,
-	# so its trail post stands beside the one down the river.
-	_trail_door("EchoCreekTrail", foot(5, 21), "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp",
-		"sunrise_camp", "merced_lake_trail", 270, "tioga_road")
+	# Down the canyon to Echo Valley, where the Echo Creek trail goes up to
+	# Sunrise and the river trail on down to Little Yosemite Valley: a seam
+	# into the Echo Creek wilderness section (build_echo_creek.gd), whose map
+	# lies beside this one's west edge.
+	region_exit("MercedRiverTrail", tile_pos(-0.5, 23), Vector2(16, 64),
+		"Merced River Trail, down the river to Echo Valley", "echo_creek", "east")
 	# Up Fletcher Creek past Babcock and Emeric Lakes to Vogelsang, from the
 	# junction by the ranger station: a seam into the Fletcher Creek
 	# wilderness section (build_fletcher_creek.gd), whose map lies beside

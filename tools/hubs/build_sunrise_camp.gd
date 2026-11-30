@@ -24,7 +24,8 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## Meadow (walked, through Upper Long Meadow to Cathedral Pass; the others
 ## are timed RegionDoors), west by the Sunrise
 ## Lakes (Tenaya Lake), south down Sunrise Creek (Little Yosemite Valley),
-## and east down Echo Creek (Merced Lake, once that region exists).
+## and east over the ridge and down Echo Creek (walked too, through the Echo
+## Creek wilderness section to Merced Lake).
 ##
 ## Run tools/hubs/rebuild_sunrise.sh to build, migrate onto the 32px grid,
 ## paint native 32px ground, dress wild clutter, and generate normal maps
@@ -50,9 +51,6 @@ const STAIR := Vector2(38.5, 56.6)
 ## The guest tent cabins, two irregular rows facing the meadow: [x, foot y, variant].
 const CABINS := [[40, 36, 0], [38.6, 40.8, 1], [40.2, 45.2, 2], [38.8, 49.6, 0], [33, 36.8, 1],
 	[34.6, 41.4, 0], [32.8, 46, 2], [28.5, 34, 1], [34.4, 50.4, 2]]
-## Merced Lake's region, built by its own thread: the trail east is only a
-## door once the region is there.
-const MERCED_LAKE := "res://scenes/regions/merced_lake.tscn"
 
 
 func _ready() -> void:
@@ -234,10 +232,11 @@ func _place_trails() -> void:
 	_trail_door("ForsythTrail", foot(33.6, 61.8),
 		"Forsyth Trail, west off the John Muir Trail through the red firs to the Clouds Rest junction",
 		"clouds_rest", "forsyth_trail", 150, "tioga_road")
-	if ResourceLoader.exists(MERCED_LAKE):
-		_trail_door("MercedLakeTrail", foot(94, 59.6),
-			"Merced Lake Trail, down Echo Creek to Merced Lake",
-			"merced_lake", "echo_creek_trail", 270, "tioga_road")
+	# East over the ridge and down Echo Creek toward Merced Lake: a seam into
+	# the Echo Creek wilderness section (tools/hubs/build_echo_creek.gd),
+	# whose map lies beside this one's east edge.
+	region_exit("MercedLakeTrail", tile_pos(W - 0.5, 60), Vector2(16, 64),
+		"Merced Lake Trail, over the ridge and down Echo Creek toward Merced Lake", "echo_creek", "west")
 
 
 func _place_markers() -> void:
@@ -245,7 +244,7 @@ func _place_markers() -> void:
 	marker("north", 46, 4.5)
 	marker("sunrise_lakes_trail", 4.5, 56)
 	marker("jmt_south", 38.4, 59.4)
-	marker("merced_lake_trail", 91, 58.6)
+	marker("merced_lake_trail", 93, 59.6)
 	marker("camp", 36.5, 43)
 	marker("dining_tent", 35, 32.5)
 	marker("kitchen_door", 31.5, 32.5)

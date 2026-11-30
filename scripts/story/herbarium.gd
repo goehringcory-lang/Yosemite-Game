@@ -34,7 +34,7 @@ const VALLEY_AREAS := ["yosemite_village", "curry_village", "the_ahwahnee", "ahw
 ## mid-elevation woods and sequoia groves around Crane Flat.
 const WAWONA_AREAS := ["mariposa_grove", "crane_flat", "tuolumne_grove", "merced_grove"]
 ## High-country areas outside Tuolumne Meadows that count under Tuolumne's hub.
-const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "upper_long_meadow", "fletcher_creek", "glen_aulin", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne", "white_wolf", "yosemite_creek", "ten_lakes"]
+const HIGH_COUNTRY_AREAS := ["tenaya_lake", "cathedral_lakes", "upper_long_meadow", "fletcher_creek", "echo_creek", "glen_aulin", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne", "white_wolf", "yosemite_creek", "ten_lakes"]
 ## Rim areas outside Glacier Point that count under Glacier Point's hub (the
 ## north rim's red fir and Jeffrey pine woods too).
 const RIM_AREAS := ["taft_point", "union_point", "illilouette", "bridalveil_creek", "dewey_point", "badger_pass", "ostrander_lake",

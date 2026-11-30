@@ -338,6 +338,66 @@
 			"region": "eagle_peak"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Echo Creek",
+			"name": "Echo Creek",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Cathedral Fork",
+			"name": "Cathedral Fork",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Echo Valley",
+			"name": "Echo Valley",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Echo Creek Gorge",
+			"name": "Echo Creek Gorge",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/The Ridge Lookout",
+			"name": "The Ridge Lookout",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Cathedral Fork Meadow",
+			"name": "Cathedral Fork Meadow",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/The Confluence Pools",
+			"name": "The Confluence Pools",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Echo Bench Tarns",
+			"name": "Echo Bench Tarns",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/Over Echo Valley",
+			"name": "Over Echo Valley",
+			"region": "echo_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "echo_creek/The Merced's Slides",
+			"name": "The Merced's Slides",
+			"region": "echo_creek"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "el_capitan_meadow/El Capitan Meadow",
 			"name": "El Capitan Meadow",

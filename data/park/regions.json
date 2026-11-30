@@ -873,6 +873,44 @@
 		},
 		{
 			"exit_points": {
+				"little_yosemite_valley": {
+					"at": [
+						64,
+						3840
+					],
+					"label": "High trail, over to Sunrise Creek and down the John Muir Trail to Little Yosemite Valley"
+				},
+				"merced_lake": {
+					"at": [
+						3200,
+						4368
+					],
+					"label": "Merced River Trail, up the river to Merced Lake"
+				},
+				"sunrise_camp": {
+					"at": [
+						0,
+						272
+					],
+					"label": "Merced Lake Trail, up over the ridge to Sunrise High Sierra Camp"
+				}
+			},
+			"exits": [
+				"little_yosemite_valley",
+				"merced_lake",
+				"sunrise_camp"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "echo_creek",
+			"indoors": false,
+			"lonlat": [
+				-119.44,
+				37.765
+			],
+			"name": "Echo Creek"
+		},
+		{
+			"exit_points": {
 				"big_oak_flat_junction": {
 					"at": [
 						0,
@@ -1632,6 +1670,13 @@
 					],
 					"label": "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
 				},
+				"echo_creek": {
+					"at": [
+						1968,
+						864
+					],
+					"label": "Merced River Trail, up past Bunnell Cascade to Echo Valley and Merced Lake"
+				},
 				"half_dome": {
 					"at": [
 						1840,
@@ -1653,13 +1698,6 @@
 					],
 					"label": "Panorama Trail, past the top of Nevada Fall to Illilouette Gorge"
 				},
-				"merced_lake": {
-					"at": [
-						1968,
-						864
-					],
-					"label": "Merced River Trail, up past Bunnell Cascade to Merced Lake"
-				},
 				"sunrise_camp": {
 					"at": [
 						1696,
@@ -1670,10 +1708,10 @@
 			},
 			"exits": [
 				"clouds_rest",
+				"echo_creek",
 				"half_dome",
 				"happy_isles",
 				"illilouette",
-				"merced_lake",
 				"sunrise_camp"
 			],
 			"hub": "yosemite_valley",
@@ -1829,32 +1867,24 @@
 		},
 		{
 			"exit_points": {
+				"echo_creek": {
+					"at": [
+						0,
+						736
+					],
+					"label": "Merced River Trail, down the river to Echo Valley"
+				},
 				"fletcher_creek": {
 					"at": [
 						3728,
 						0
 					],
 					"label": "Fletcher Creek Trail, up toward Emeric Lake and Vogelsang"
-				},
-				"little_yosemite_valley": {
-					"at": [
-						80,
-						704
-					],
-					"label": "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley"
-				},
-				"sunrise_camp": {
-					"at": [
-						176,
-						704
-					],
-					"label": "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp"
 				}
 			},
 			"exits": [
-				"fletcher_creek",
-				"little_yosemite_valley",
-				"sunrise_camp"
+				"echo_creek",
+				"fletcher_creek"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "merced_lake",
@@ -2068,19 +2098,19 @@
 					],
 					"label": "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
 				},
+				"echo_creek": {
+					"at": [
+						3072,
+						1920
+					],
+					"label": "Merced Lake Trail, over the ridge and down Echo Creek toward Merced Lake"
+				},
 				"little_yosemite_valley": {
 					"at": [
 						1187,
 						2010
 					],
 					"label": "John Muir Trail, down Sunrise Creek to Little Yosemite Valley"
-				},
-				"merced_lake": {
-					"at": [
-						3024,
-						1939
-					],
-					"label": "Merced Lake Trail, down Echo Creek to Merced Lake"
 				},
 				"upper_long_meadow": {
 					"at": [
@@ -2092,8 +2122,8 @@
 			},
 			"exits": [
 				"clouds_rest",
+				"echo_creek",
 				"little_yosemite_valley",
-				"merced_lake",
 				"upper_long_meadow"
 			],
 			"hub": "tuolumne_meadows",

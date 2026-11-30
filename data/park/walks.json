@@ -114,6 +114,16 @@
 				"west"
 			]
 		},
+		"echo_creek": {
+			"merced_lake": [
+				"ToMercedLake",
+				"west"
+			],
+			"sunrise_camp": [
+				"ToSunriseCamp",
+				"merced_lake_trail"
+			]
+		},
 		"el_capitan_meadow": {
 			"big_oak_flat_junction": [
 				"NorthsideDriveWest",
@@ -251,6 +261,10 @@
 			]
 		},
 		"merced_lake": {
+			"echo_creek": [
+				"MercedRiverTrail",
+				"east"
+			],
 			"fletcher_creek": [
 				"FletcherCreekTrail",
 				"south"
@@ -273,6 +287,10 @@
 			]
 		},
 		"sunrise_camp": {
+			"echo_creek": [
+				"MercedLakeTrail",
+				"west"
+			],
 			"upper_long_meadow": [
 				"JMTNorth",
 				"south"
@@ -634,6 +652,42 @@
 				1404,
 				1632,
 				1400
+			]
+		},
+		"echo_creek": {
+			"west|exit:ToMercedLake": [
+				112,
+				272,
+				196,
+				412,
+				236,
+				412,
+				412,
+				836,
+				412,
+				940,
+				444,
+				1012,
+				636,
+				1284,
+				732,
+				1396,
+				732,
+				1420,
+				1004,
+				1724,
+				2548,
+				3276,
+				2660,
+				3444,
+				2868,
+				3660,
+				2932,
+				4172,
+				3092,
+				4332,
+				3188,
+				4372
 			]
 		},
 		"el_capitan_meadow": {
@@ -1573,60 +1627,6 @@
 				2316,
 				998
 			],
-			"echo_creek_trail|camp@loop_hiker_doris": [
-				208,
-				768,
-				1508,
-				836,
-				2172,
-				1140
-			],
-			"echo_creek_trail|camp@loop_hiker_fran": [
-				208,
-				768,
-				1476,
-				828,
-				2124,
-				1124,
-				2120,
-				1124
-			],
-			"echo_creek_trail|camp@loop_hiker_kenji": [
-				208,
-				768,
-				1612,
-				836,
-				1764,
-				924,
-				1796,
-				948,
-				2204,
-				1108
-			],
-			"echo_creek_trail|camp@loop_hiker_walt": [
-				208,
-				768,
-				1468,
-				828,
-				2148,
-				1140,
-				2148,
-				1136
-			],
-			"echo_creek_trail|camp@ranger_dick_ewart": [
-				208,
-				768,
-				1604,
-				836,
-				1756,
-				916,
-				1796,
-				948,
-				2164,
-				1092,
-				2160,
-				1088
-			],
 			"fletcher_creek_trail|corral@tuolumne_packer": [
 				3728,
 				112,
@@ -1660,6 +1660,60 @@
 				924,
 				2808,
 				920
+			],
+			"west|camp@loop_hiker_doris": [
+				144,
+				768,
+				1492,
+				828,
+				2172,
+				1140
+			],
+			"west|camp@loop_hiker_fran": [
+				144,
+				768,
+				1476,
+				828,
+				2124,
+				1124,
+				2120,
+				1124
+			],
+			"west|camp@loop_hiker_kenji": [
+				144,
+				768,
+				1596,
+				828,
+				1764,
+				924,
+				1796,
+				948,
+				2204,
+				1108
+			],
+			"west|camp@loop_hiker_walt": [
+				144,
+				768,
+				1468,
+				828,
+				2148,
+				1140,
+				2148,
+				1136
+			],
+			"west|camp@ranger_dick_ewart": [
+				144,
+				768,
+				1588,
+				828,
+				1756,
+				916,
+				1796,
+				948,
+				2164,
+				1092,
+				2160,
+				1088
 			]
 		},
 		"mirror_lake": {
@@ -1726,9 +1780,9 @@
 				1636,
 				1396,
 				1700,
-				2772,
-				1804,
-				3028,
+				2820,
+				1812,
+				3060,
 				1924
 			],
 			"camp@loop_hiker_fran|exit:MercedLakeTrail": [
@@ -1740,9 +1794,9 @@
 				1620,
 				1332,
 				1684,
-				2892,
-				1860,
-				3028,
+				2940,
+				1868,
+				3060,
 				1924
 			],
 			"camp@loop_hiker_kenji|exit:MercedLakeTrail": [
@@ -1752,9 +1806,9 @@
 				1620,
 				1332,
 				1684,
-				2892,
-				1860,
-				3028,
+				2940,
+				1868,
+				3060,
 				1924
 			],
 			"camp@loop_hiker_walt|exit:MercedLakeTrail": [
@@ -1764,9 +1818,9 @@
 				1636,
 				1348,
 				1684,
-				2908,
-				1868,
-				3028,
+				2956,
+				1876,
+				3060,
 				1924
 			],
 			"camp@ranger_dick_ewart|exit:MercedLakeTrail": [
@@ -1776,9 +1830,9 @@
 				1620,
 				1332,
 				1684,
-				2892,
-				1860,
-				3028,
+				2940,
+				1868,
+				3060,
 				1924
 			],
 			"corral@hsc_sunrise_cook|kitchen_door@hsc_sunrise_cook": [
@@ -4127,6 +4181,13 @@
 				60
 			]
 		},
+		"echo_creek": {
+			"little_yosemite_valley": [
+				"HighTrail",
+				"half_dome_trail",
+				150
+			]
+		},
 		"fletcher_creek": {
 			"vogelsang": [
 				"LewisCreekTrail",
@@ -4218,6 +4279,11 @@
 				"south",
 				150
 			],
+			"echo_creek": [
+				"MercedLakeTrail",
+				"merced_river_trail",
+				190
+			],
 			"half_dome": [
 				"HalfDomeTrail",
 				"trailhead",
@@ -4232,11 +4298,6 @@
 				"PanoramaTrailWest",
 				"nevada_fall_top",
 				20
-			],
-			"merced_lake": [
-				"MercedLakeTrail",
-				"merced_river_trail",
-				240
 			],
 			"sunrise_camp": [
 				"JMTSunriseCreek",
@@ -4262,18 +4323,6 @@
 			"glen_aulin": [
 				"GlenAulinTrail",
 				"may_lake_trail",
-				270
-			]
-		},
-		"merced_lake": {
-			"little_yosemite_valley": [
-				"MercedRiverTrail",
-				"merced_lake_trail",
-				240
-			],
-			"sunrise_camp": [
-				"EchoCreekTrail",
-				"merced_lake_trail",
 				270
 			]
 		},
@@ -4318,11 +4367,6 @@
 				"JMTSouth",
 				"half_dome_trail",
 				210
-			],
-			"merced_lake": [
-				"MercedLakeTrail",
-				"echo_creek_trail",
-				270
 			]
 		},
 		"taft_point": {

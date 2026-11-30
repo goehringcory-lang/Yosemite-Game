@@ -43,14 +43,16 @@ const SEAMS := {
 	"cathedral_lakes": ["JMTNorth", "JMTSouth"],
 	# The John Muir Trail on over Cathedral Pass and down Long Meadow to Sunrise.
 	"upper_long_meadow": ["ToCathedralLakes", "ToSunriseCamp"],
-	"sunrise_camp": ["JMTNorth"],
+	"sunrise_camp": ["JMTNorth", "MercedLakeTrail"],
+	# East from Sunrise over the ridge, down Echo Creek and up the Merced.
+	"echo_creek": ["ToSunriseCamp", "ToMercedLake"],
 	"glen_aulin": ["ToTuolumne", "ToGrandCanyon"],
 	# West from Glen Aulin down the Grand Canyon of the Tuolumne.
 	"grand_canyon_tuolumne": ["ToGlenAulin"],
 	"vogelsang": ["ToTuolumne", "MercedLakeTrail"],
 	# Down Fletcher Creek from Vogelsang to Merced Lake.
 	"fletcher_creek": ["ToVogelsang", "ToMercedLake"],
-	"merced_lake": ["FletcherCreekTrail"],
+	"merced_lake": ["FletcherCreekTrail", "MercedRiverTrail"],
 	# Up Lyell Canyon to its head, and up the headwall toward Donohue Pass.
 	"lyell_canyon": ["ToTuolumne", "ToDonohuePass"],
 	"donohue_pass": ["ToLyellCanyon"],
@@ -173,6 +175,16 @@ func _ready() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	await _walk_across(world, "move_down", "merced_lake")
+	# East from Sunrise into Echo Creek, and from Echo Valley up the river
+	# into Merced Lake.
+	await world.go_to_region("sunrise_camp", "merced_lake_trail")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_right", "echo_creek")
+	await world.go_to_region("echo_creek", "east")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_right", "merced_lake")
 	# From the head of Lyell Canyon up the headwall toward Donohue Pass.
 	await world.go_to_region("lyell_canyon", "south")
 	for i in 30:
