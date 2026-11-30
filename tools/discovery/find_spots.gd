@@ -36,15 +36,17 @@ func _ready() -> void:
 	var wanted := OS.get_environment("FIND_REGIONS").split(",", false)
 	var placing := OS.get_environment("FIND_PLACE") != ""
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Finds.DATA))
-	# Vistas and the registers and sketch spots (Challenges) are placed the
-	# same way, into their own files.
+	# Vistas, the registers and sketch spots (Challenges) and rock notes
+	# (RockNotes) are placed the same way, into their own files.
 	var vistas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Vistas.DATA))
 	var challenges: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Challenges.DATA))
+	var rocks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RockNotes.DATA))
 	var everything: Array = []
 	everything.append_array(data.finds)
 	everything.append_array(vistas.vistas)
 	everything.append_array(challenges.registers)
 	everything.append_array(challenges.sketches)
+	everything.append_array(rocks.notes)
 	if placing:
 		wanted = PackedStringArray()
 		for find: Dictionary in everything:
@@ -71,7 +73,7 @@ func _ready() -> void:
 		remove_child(region)
 		region.free()
 	if placing:
-		for pair in [[Finds.DATA, data], [Vistas.DATA, vistas], [Challenges.DATA, challenges]]:
+		for pair in [[Finds.DATA, data], [Vistas.DATA, vistas], [Challenges.DATA, challenges], [RockNotes.DATA, rocks]]:
 			var file := FileAccess.open(pair[0], FileAccess.WRITE)
 			file.store_string(JSON.stringify(pair[1], "\t", false) + "\n")
 			file.close()

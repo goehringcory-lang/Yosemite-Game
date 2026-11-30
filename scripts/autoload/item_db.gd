@@ -94,6 +94,9 @@ const ITEMS := [
 	preload("res://data/story_items/ski_wax_tin.tres"),
 	preload("res://data/story_items/glass_insulator.tres"),
 	preload("res://data/story_items/lost_headlamp.tres"),
+	preload("res://data/story_items/mule_shoe.tres"),
+	preload("res://data/story_items/enamel_cup.tres"),
+	preload("res://data/story_items/lost_sunglasses.tres"),
 	# Village Store trail food (see data/shops/village_store.tres)
 	preload("res://data/food/trail_mix.tres"),
 	preload("res://data/food/dried_apples.tres"),
