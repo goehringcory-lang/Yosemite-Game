@@ -1,19 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="fw_script"]
 [ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
 
 [node name="HousekeepingCampStory" type="Node2D"]
 
-[node name="HousekeepingHole" type="Node2D" parent="."]
-position = Vector2(1222, 978)
-script = ExtResource("fw_script")
-kind = "hole"
-size = Vector2(340, 140)
-title = "Housekeeping Hole"
-
 [node name="RecyclingCageHousekeeping" type="StaticBody2D" parent="."]
-position = Vector2(1010, 650)
+position = Vector2(1180, 300)
 script = ExtResource("stash_script")
 stash_id = "housekeeping_store"
 store = "Housekeeping Camp Store"
