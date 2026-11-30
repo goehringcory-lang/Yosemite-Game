@@ -2896,7 +2896,7 @@ position = Vector2(912, 1568)
 collision_mask = 0
 script = ExtResource("9_jbh2c")
 title = "Cathedral Lakes Trailhead"
-text = "Up through the lodgepoles to the Cathedral Lakes, under Cathedral Peak: 3.5 miles. This stretch is the John Muir Trail."
+text = "Up through the lodgepoles to the Cathedral Lakes, under Cathedral Peak: 3.5 miles. This stretch is the John Muir Trail, and it goes on over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralTrailSign" unique_id=1508959136]
 texture = ExtResource("10_p5dqo")
@@ -3936,6 +3936,31 @@ collision_mask = 0
 monitoring = false
 
 [node name="Shape" type="CollisionShape2D" parent="Entities/LyellTrailSign/Hitbox" unique_id=152849040]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_d1jd4")
+
+
+[node name="RaffertyCreekTrailSign" type="StaticBody2D" parent="Entities" unique_id=203694312]
+position = Vector2(4368, 2336)
+collision_mask = 0
+script = ExtResource("9_jbh2c")
+title = "Rafferty Creek Trail"
+text = "South up Rafferty Creek and over Tuolumne Pass to Vogelsang High Sierra Camp. From there the trail drops down Fletcher Creek to Merced Lake High Sierra Camp."
+
+[node name="Sprite" type="Sprite2D" parent="Entities/RaffertyCreekTrailSign" unique_id=255555737]
+texture = ExtResource("10_p5dqo")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/RaffertyCreekTrailSign" unique_id=1863673106]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_rgcth")
+
+[node name="Hitbox" type="Area2D" parent="Entities/RaffertyCreekTrailSign" unique_id=1250797845]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/RaffertyCreekTrailSign/Hitbox" unique_id=302142728]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_d1jd4")
 
