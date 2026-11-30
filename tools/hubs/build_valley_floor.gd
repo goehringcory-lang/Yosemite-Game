@@ -60,7 +60,7 @@ const C := "res://assets/sprites/curry/"
 const DIR := "res://scenes/regions/"
 const SCENES := ["el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow",
 	"four_mile_trailhead", "bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek", "crows_camp",
-	"big_oak_flat_junction", "little_yosemite_valley", "half_dome"]
+	"big_oak_flat_junction", "little_yosemite_valley", "half_dome", "southside_woods"]
 
 const FOREST_TABLE := [["tree_ponderosa", 4.0], ["tree_incense_cedar", 3.5], ["tree_black_oak", 2.5], ["tree_white_fir", 1.2], ["tree_dogwood", 1.0]]
 ## The forest above Nevada Fall, at 6,000 to 7,000 feet: white fir, sugar
@@ -88,6 +88,7 @@ func _ready() -> void:
 		"mirror_lake": _mirror_lake, "crows_camp": _crows_camp,
 		"big_oak_flat_junction": _big_oak_flat_junction,
 		"little_yosemite_valley": _little_yosemite_valley, "half_dome": _half_dome,
+		"southside_woods": _southside_woods,
 	}
 	var only := OS.get_environment("ONLY").split(",", false)
 	for id: String in builds:
@@ -500,6 +501,8 @@ func _four_mile_trailhead() -> void:
 
 	# Room for Valley shuttle stop 11.
 	clear_trees(35, 6, 39, 9)
+	# and the way east into Southside Woods, through the woods at the edge
+	clear_trees(59, 24, 63, 26)
 
 	start_region("FourMileTrailhead", "four_mile_trailhead", "Four Mile Trailhead", Vector2(-119.6030, 37.7330))
 	paint_ground()
@@ -535,6 +538,9 @@ func _four_mile_trailhead() -> void:
 	place("Sentinel Creek", 15, 14, 5)
 	region_exit("ToVillage", tile_pos(63.5, 1.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_west")
 	region_exit("ToBridalveil", tile_pos(-0.5, 6.5), Vector2(12, 48), "Bridalveil Fall", "bridalveil_fall", "east")
+	# East through the woods under the wall (Southside Woods, below the Village).
+	marker("southside_woods", 62.0, 25.0)
+	region_exit("ToSouthsideWoods", Vector2(2048, 816), Vector2(24, 48), "Southside Woods", "southside_woods", "west")
 	_finish("four_mile_trailhead", 2.0)
 
 
@@ -847,6 +853,9 @@ func _housekeeping_camp() -> void:
 	place("Housekeeping Beach", 34, 1, 6)
 	region_exit("ToVillage", tile_pos(-0.5, 3.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_east")
 	region_exit("ToCurry", tile_pos(63.5, 11.5), Vector2(12, 48), "Curry Village", "curry_village", "west_road")
+	# West through the woods under the wall (Southside Woods, below the Village).
+	marker("southside_woods", 1.0, 26.0)
+	region_exit("ToSouthsideWoods", Vector2(0, 848), Vector2(24, 48), "Southside Woods", "southside_woods", "east")
 	_finish("housekeeping_camp", 2.0)
 
 
@@ -1254,3 +1263,52 @@ func _half_dome() -> void:
 	place("The Diving Board", 7, 39, 5)
 	_finish("half_dome", 0.5)
 
+
+# ================================================================ Southside Woods
+
+## The woods on the Valley's south side, between Southside Drive (the
+## Village's road, just over the top edge: ValleyAtlas) and the foot of the
+## south wall: Four Mile Trailhead lies to the west and Housekeeping Camp to
+## the east, and no road comes in; you walk in from any of them. The Old
+## Village stood in the clearing off Sentinel Bridge, and the Valley Loop
+## Trail runs along under the wall.
+func _southside_woods() -> void:
+	_begin(120, 32, 1864)
+	_south_wall(5.5, 1.5, 2)
+	# The Old Village's clearing, and a smaller meadow toward Housekeeping.
+	_ellipse(40.0, 9.0, 14.0, 4.0, Terrain.MEADOW, 0.25)
+	_ellipse(88.0, 12.0, 8.0, 3.0, Terrain.MEADOW, 0.3)
+	_ellipse(20.0, 14.0, 5.0, 2.0, Terrain.MEADOW, 0.3)
+	# The Valley Loop Trail along under the wall, off both ends into the
+	# neighbours' woods, and the old road up from the clearing to Southside
+	# Drive.
+	var foot_row := func(x: int) -> int: return mini(_foot_of_south_wall(x) - 3, 22)
+	_path([Vector2(-1, foot_row.call(0)), Vector2(24, foot_row.call(24)), Vector2(50, foot_row.call(50)),
+		Vector2(76, foot_row.call(76)), Vector2(100, foot_row.call(100)), Vector2(120, foot_row.call(119))], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(40, 10), Vector2(41, 4), Vector2(40, -1)], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(40, 10), Vector2(46, 15), Vector2(50, foot_row.call(50))], 1, Terrain.TRAIL, 0.4)
+	_mark_open()
+
+	start_region("SouthsideWoods", "southside_woods", "Southside Woods", Vector2(-119.5880, 37.7380))
+	paint_ground()
+	_save_ground_art("ground_southside_woods", 1864)
+	_info_sign("OldVillageSign", foot(37, 11), "The Old Village",
+		"Yosemite's first village stood along this side of the river from the 1860s, with its hotels, store, studios and post office. In the 1920s the Park Service built a new village across the river, and the woods and meadow came back here.")
+	_info_sign("LoopTrailSign", foot(52, foot_row.call(52) - 1), "Valley Loop Trail",
+		"The Valley Loop Trail goes all the way round the Valley floor, much of it on old wagon roads in the woods along the foot of the walls. West, it passes Four Mile Trailhead; east, Housekeeping Camp.")
+	_dress(50, 70)
+	marker("arrival", 40, 10.5)
+	marker("old_village", 40, 9)
+	marker("west", 2, foot_row.call(2) + 0.5)
+	marker("east", 117, foot_row.call(117) + 0.5)
+	marker("loop_trail", 76, foot_row.call(76) + 0.5)
+	place("Southside Woods", 70, 14, 30)
+	place("Old Village Site", 40, 9, 9)
+	# Walking ways out along the whole edges shared with the neighbours
+	# (seams): up to the Village's road, west to Four Mile, east to
+	# Housekeeping.
+	marker("village", 40, 1.0)
+	region_exit("ToVillage", Vector2(1296, 0), Vector2(48, 12), "Yosemite Village", "yosemite_village", "southside_woods")
+	region_exit("ToFourMile", Vector2(0, 704), Vector2(24, 48), "Four Mile Trailhead", "four_mile_trailhead", "southside_woods")
+	region_exit("ToHousekeeping", Vector2(3840, 672), Vector2(24, 48), "Housekeeping Camp", "housekeeping_camp", "southside_woods")
+	_finish("southside_woods", 2.0)

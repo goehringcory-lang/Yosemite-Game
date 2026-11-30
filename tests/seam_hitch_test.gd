@@ -87,9 +87,6 @@ func _ready() -> void:
 			var to: String = pair[1] if leg % 2 == 0 else pair[0]
 			cross_ms = 0.0
 			lay_ms = 0.0
-			var layouts: int = world.backdrop.layouts
-			_laid_count = 0
-			_laid_ids = ""
 			var walked := await _walk(from, to)
 			if not walked:
 				check(false, "%s -> %s: walked over the seam" % [from, to])
@@ -98,9 +95,9 @@ func _ready() -> void:
 			# player's change on the way up to the seam (the seam's own, and
 			# in the Valley those the atlas lays round it), and none on the
 			# crossing
-			moved = moved and world.backdrop.layouts - layouts <= maxi(1, _laid_count) and _crossing_layouts == 0
-			counts.append("%d/%d for %d changes" % [world.backdrop.layouts - layouts, _crossing_layouts, _laid_count])
-			sliced = sliced and (world.backdrop.layouts == layouts or _saw_sliced)
+			moved = moved and world.backdrop.layouts - _walk_layouts <= maxi(1, _laid_count) and _crossing_layouts == 0
+			counts.append("%d/%d for %d changes" % [world.backdrop.layouts - _walk_layouts, _crossing_layouts, _laid_count])
+			sliced = sliced and (world.backdrop.layouts == _walk_layouts or _saw_sliced)
 			best_cross = minf(best_cross, cross_ms)
 			if lay_ms > 0.0:
 				best_lay = minf(best_lay, lay_ms)
@@ -138,6 +135,7 @@ var _crossing_layouts := 0
 ## those round it from the ValleyAtlas) changed since the walk began.
 var _laid_count := 0
 var _laid_ids := ""
+var _walk_layouts := 0
 var _saw_sliced := false
 var _layouts_before_cross := 0
 
@@ -213,6 +211,11 @@ func _walk(from: String, to: String) -> bool:
 	world._settle_view()
 	for i in 20:
 		await get_tree().process_frame
+	# (counted from here: the jump back to the start can take areas away
+	# that come back on the walk)
+	_walk_layouts = world.backdrop.layouts
+	_laid_count = 0
+	_laid_ids = ""
 	_crossing_layouts = 0
 	_saw_sliced = false
 	cross_ms = 0.0

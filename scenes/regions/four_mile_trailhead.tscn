@@ -363,6 +363,9 @@ size = Vector2(24, 96)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tqkex"]
 size = Vector2(24, 96)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tosouthsidewoods"]
+size = Vector2(24, 48)
+
 [node name="FourMileTrailhead" type="Node2D" unique_id=101580375]
 y_sort_enabled = true
 script = ExtResource("1_cye5q")
@@ -1200,18 +1203,6 @@ offset = Vector2(0, -122)
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA63" unique_id=349363647]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_3vpwy")
-
-[node name="TreePonderosaC64" type="StaticBody2D" parent="Entities" unique_id=989797171]
-position = Vector2(1967.7124, 824.3235)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC64" unique_id=1838576533]
-texture = ExtResource("10_u7pck")
-offset = Vector2(0, -122)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC64" unique_id=1663556683]
-position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_k6qld")
 
 [node name="TreeDogwoodBloomA65" type="StaticBody2D" parent="Entities" unique_id=94242378]
 position = Vector2(685.2297, 408.7535)
@@ -3266,6 +3257,9 @@ position = Vector2(1552, 48)
 [node name="sentinel_creek" type="Marker2D" parent="Markers" unique_id=1934286382]
 position = Vector2(496, 400)
 
+[node name="southside_woods" type="Marker2D" parent="Markers" unique_id=1660118691]
+position = Vector2(2000, 816)
+
 [node name="Places" type="Node2D" parent="." unique_id=359898602]
 
 [node name="FourMileTrailhead" type="Marker2D" parent="Places" unique_id=1199512781]
@@ -3316,3 +3310,13 @@ target_spawn = "east"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToBridalveil" unique_id=1801950221]
 shape = SubResource("RectangleShape2D_tqkex")
+
+[node name="ToSouthsideWoods" type="Area2D" parent="Exits" unique_id=1419370785]
+position = Vector2(2048, 816)
+script = ExtResource("44_2rxse")
+label = "Southside Woods"
+target_region = "southside_woods"
+target_spawn = "west"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToSouthsideWoods" unique_id=1978023049]
+shape = SubResource("RectangleShape2D_tosouthsidewoods")

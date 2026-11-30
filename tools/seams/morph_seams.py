@@ -87,7 +87,8 @@ CORE = {"river": {RIVER, LAKE}, "way": {ROAD, BRIDGE, TRAIL, PAVED}, "creek": {C
 # the others are drawn by hand and keep their edges.
 BUILT = {"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow",
          "four_mile_trailhead", "bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow",
-         "upper_pines", "tenaya_creek", "crows_camp", "big_oak_flat_junction", "crane_flat"}
+         "upper_pines", "tenaya_creek", "crows_camp", "big_oak_flat_junction", "crane_flat",
+         "southside_woods"}
 
 
 # --- scene files ------------------------------------------------------------
