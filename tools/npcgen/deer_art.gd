@@ -128,16 +128,21 @@ func _deer(look: Dictionary, frame: int, o: Vector2i) -> void:
 		leg(o, Vector2(10, body.y + 3), Vector2(10 - s, foot), legs.darkened(0.2))
 		leg(o, Vector2(24, body.y + 3), Vector2(24 + s, foot), legs.darkened(0.2))
 	blob(o, body.x, body.y, 10.0, 5.2, coat)
-	# the white rump patch, and the thin tail with its black tip
-	blob(o, body.x - 8.5, body.y - 0.5, 2.2, 3.2, WHITE)
-	px(o, int(body.x) - 11, int(body.y) - 2, WHITE)
-	px(o, int(body.x) - 11, int(body.y) - 1, WHITE)
-	px(o, int(body.x) - 11, int(body.y), EYE)
+	# the white rump patch, and over it the thin rope of a tail, white with
+	# a black tip (a white-tailed deer's is a broad brown flag: not here)
+	blob(o, body.x - 8.5, body.y - 0.2, 2.4, 3.6, WHITE)
 	if frame == 7:
 		# the tail flagged up, black tip high
-		for i in 4:
-			px(o, int(body.x) - 11 - (1 if i > 1 else 0), int(body.y) - 3 - i, WHITE)
+		for i in 5:
+			px(o, int(body.x) - 11 - (1 if i > 1 else 0), int(body.y) - 2 - i, WHITE)
 		px(o, int(body.x) - 12, int(body.y) - 7, EYE)
+		px(o, int(body.x) - 12, int(body.y) - 8, EYE)
+	else:
+		for i in 3:
+			px(o, int(body.x) - 10, int(body.y) - 2 + i, WHITE.darkened(0.14))
+		for i in 2:
+			px(o, int(body.x) - 10, int(body.y) + 1 + i, EYE)
+			px(o, int(body.x) - 9, int(body.y) + 1 + i, EYE)
 	# near legs
 	if frame == 4:
 		leg(o, Vector2(12, body.y + 3), Vector2(15, foot - lift), legs)
@@ -164,8 +169,8 @@ func _deer(look: Dictionary, frame: int, o: Vector2i) -> void:
 		blob(o, lerpf(neck_base.x, head.x - 1.5, t), lerpf(neck_base.y, head.y + 1.0, t), 2.6, 2.6, coat)
 	if frame == 3:
 		# looking round at you: a broad face, an ear out each side
-		blob(o, head.x - 4.0, head.y - 3.0, 2.8, 1.6, coat)
-		blob(o, head.x + 4.0, head.y - 3.0, 2.8, 1.6, coat)
+		_ear(o, head + Vector2(-2.0, -2.0), Vector2(-5.5, -3.5), coat)
+		_ear(o, head + Vector2(2.0, -2.0), Vector2(5.5, -3.5), coat)
 		blob(o, head.x, head.y, 2.8, 3.2, coat)
 		blob(o, head.x, head.y + 2.0, 1.8, 1.6, coat.lightened(0.12))
 		blob(o, head.x, head.y + 4.6, 1.6, 1.0, WHITE)
@@ -174,11 +179,14 @@ func _deer(look: Dictionary, frame: int, o: Vector2i) -> void:
 		blob(o, head.x + 3.0, head.y + 0.8, 2.0, 1.6, coat.lightened(0.08))
 		# the big ears, up and back (one flicked back further, chewing)
 		if frame == 6:
-			blob(o, head.x - 3.6, head.y - 2.4, 2.4, 1.4, coat)
+			_ear(o, head + Vector2(-2.0, -1.0), Vector2(-6.5, -1.0), coat)
+		elif frame == 2:
+			_ear(o, head + Vector2(-2.0, -1.5), Vector2(-5.0, -4.5), coat)
 		else:
-			blob(o, head.x - 2.6, head.y - 3.2, 1.6, 2.6, coat)
+			# the far ear, darker, then the near one
+			_ear(o, head + Vector2(-0.5 + (0.5 if frame == 1 else 0.0), -2.0), Vector2(-0.5, -7.0), coat.darkened(0.14))
+			_ear(o, head + Vector2(-2.0, -1.5), Vector2(-4.0, -6.0), coat)
 		if frame != 2 and frame != 6:
-			blob(o, head.x - 1.0 + (0.5 if frame == 1 else 0.0), head.y - 3.6, 1.4, 2.4, coat.darkened(0.1))
 			blob(o, head.x - 0.5, head.y + 3.0, 1.4, 1.0, WHITE)
 	if look.buck:
 		_antlers(o, head, frame == 3)
@@ -193,7 +201,19 @@ func _deer(look: Dictionary, frame: int, o: Vector2i) -> void:
 	else:
 		px(o, int(head.x), int(head.y) - 1, EYE)
 		px(o, int(head.x) + 5, int(head.y) + 1, NOSE)
-		px(o, int(head.x) + 1, int(head.y) - 2, coat.darkened(0.3))
+		px(o, int(head.x) + 1, int(head.y) - 2, coat.darkened(0.4))
+		px(o, int(head.x) + 2, int(head.y) - 2, coat.darkened(0.4))
+
+
+## One of the big ears a mule deer is named for: a long leaf from [param at]
+## out along [param reach], two thirds as long as the face, pale inside.
+func _ear(o: Vector2i, at: Vector2, reach: Vector2, coat: Color) -> void:
+	for i in 6:
+		var t := i / 5.0
+		var r := 1.0 + sin(t * PI) * 0.9
+		blob(o, at.x + reach.x * t, at.y + reach.y * t, r, r, coat)
+	var mid := at + reach * 0.55
+	px(o, int(mid.x), int(mid.y), Color("d8c8b4"))
 
 
 ## A buck's antlers: each beam forks, and the front tine forks again.

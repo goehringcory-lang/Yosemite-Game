@@ -17,6 +17,18 @@ extends Node2D
 ## at Wawona, and golden-mantled ground squirrels among the high granite. The
 ## ground squirrels sleep through the winter. A squirrel sits up to nibble,
 ## scampers a little way, sits up again, and dashes off when you come close.
+##
+## Each keeps to its own way of living ("habit"): a woodpecker flies in to a
+## trunk, hitches up it and drums; a dipper stands on a rock in fast water,
+## bobbing, and walks in under the surface; a mountain bluebird hangs on the
+## wind over a meadow and drops on a grasshopper; a covey of quail runs before
+## it flies. A pika keeps to the talus, calls, and carries flowers to its
+## haypile; a marmot sprawls on a boulder in the sun, stands to whistle when
+## you're still far off, and is down its burrow when you're near; a tree
+## squirrel runs for the nearest trunk and goes up it. They come when the
+## hour suits them: more birds early and late than at noon, lizards and
+## butterflies once the day has warmed, pikas only while it's cool. And at
+## dusk on a warm evening, bats.
 
 const Terrain := preload("res://scripts/world/terrain.gd")
 ## The Ground layer's tiles that are the park's terrain (the row is its kind).
@@ -25,7 +37,14 @@ const SOURCE_TERRAIN := 1
 ## Most birds and butterflies about at once.
 const MAX_BIRDS := 5
 const MAX_BUTTERFLIES := 4
-const MAX_SQUIRRELS := 2
+const MAX_SQUIRRELS := 3
+const MAX_BATS := 3
+## A marmot stands and whistles when you're this close, long before it runs.
+const MARMOT_ALERT := 150.0
+## How high a bluebird hangs over the grass.
+const HOVER_HEIGHT := 26.0
+## A woodpecker hitches no higher up a trunk than this.
+const TRUNK_REACH := 72.0
 ## How close the player can come before a squirrel dashes off.
 const SQUIRREL_FLEE := 70.0
 const SQUIRREL_RUN := 70.0
@@ -50,37 +69,82 @@ const SHEET := preload("res://assets/sprites/critters.png")
 const FRAME := Vector2(24, 22)
 ## Each bird: its row on the sheet (or -1 for one painted on
 ## WildlifeSheet), the seasons it's about, and where (see _lives_here).
+## Every bird is painted on WildlifeSheet now (row -1); the sheet here
+## keeps the butterflies. Options, all optional:
+##   "habit"   "trunk" (clings to a tree of "trees"), "water" (a rock in a
+##             river, creek or fall), "hover" (hangs over open ground)
+##   "ground"  the kinds of ground (Terrain) it likes best; with "strict"
+##             it lands on no other
+##   "gait"    "run" for the birds that run and stop; the rest hop
+##   "flock"   how many come together, least and most
+##   "flee"    its spook distance, as a share of FLEE_DISTANCE
+##   "covey"   true if it runs from you before it flies
 const BIRDS := {
-	"stellers_jay": {"row": 0, "seasons": [0, 1, 2, 3]},
-	"junco": {"row": 1, "seasons": [0, 1, 2, 3]},
-	"robin": {"row": 2, "seasons": [0, 1, 2]},
-	"quail": {"row": 3, "seasons": [0, 1, 2, 3], "only": ["el_portal", "hetch_hetchy", "pate_valley", "wawona", "tunnel_view", "bridalveil_fall", "el_capitan_meadow"]},
-	"acorn_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "where": "low"},
-	"clarks_nutcracker": {"row": -1, "seasons": [0, 1, 2, 3], "where": "high"},
+	"stellers_jay": {"row": -1, "seasons": [0, 1, 2, 3], "flee": 0.65},
+	"junco": {"row": -1, "seasons": [0, 1, 2, 3], "flock": [2, 3]},
+	"robin": {"row": -1, "seasons": [0, 1, 2], "gait": "run", "ground": [Terrain.MEADOW, Terrain.WET_MEADOW, Terrain.LAWN]},
+	"quail": {"row": -1, "seasons": [0, 1, 2, 3], "gait": "run", "flock": [3, 4], "covey": true, "flee": 1.15,
+		"ground": [Terrain.FOOTHILL, Terrain.SCRUB], "only": ["el_portal", "hetch_hetchy", "pate_valley", "wawona", "tunnel_view", "bridalveil_fall", "el_capitan_meadow"]},
+	"acorn_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "where": "low", "habit": "trunk", "flock": [1, 2],
+		"trees": ["TreeBlackOak", "TreeLiveOak", "TreeBlueOak", "TreeSnag", "TreePonderosa", "TreeGrayPine"]},
+	"clarks_nutcracker": {"row": -1, "seasons": [0, 1, 2, 3], "where": "high", "flee": 0.8},
 	# The naturalist's line (FieldLog): each only where it really lives.
-	"american_dipper": {"row": -1, "seasons": [0, 1, 2, 3], "only": ["happy_isles", "bridalveil_fall", "tenaya_creek", "glen_aulin", "grand_canyon_tuolumne", "lyell_canyon", "merced_lake", "yosemite_creek"]},
-	"mountain_bluebird": {"row": -1, "seasons": [1, 2], "only": ["tuolumne_meadows", "gaylor_lakes", "tioga_pass", "lyell_canyon", "vogelsang"]},
-	"gray_crowned_rosy_finch": {"row": -1, "seasons": [1, 2], "only": ["donohue_pass", "vogelsang", "mono_pass", "gaylor_lakes", "tioga_pass"]},
-	"white_headed_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "only": ["upper_pines", "curry_village", "yosemite_village", "wawona", "mariposa_grove", "crane_flat"]},
-	"mountain_quail": {"row": -1, "seasons": [0, 1, 2], "only": ["tunnel_view", "four_mile_trailhead", "snow_creek", "glacier_point", "illilouette", "yosemite_creek", "wawona"]},
+	"american_dipper": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "water", "gait": "run", "only": ["happy_isles", "bridalveil_fall", "tenaya_creek", "glen_aulin", "grand_canyon_tuolumne", "lyell_canyon", "merced_lake", "yosemite_creek"]},
+	"mountain_bluebird": {"row": -1, "seasons": [1, 2], "habit": "hover", "strict": true, "ground": [Terrain.MEADOW, Terrain.WET_MEADOW, Terrain.ALPINE],
+		"only": ["tuolumne_meadows", "gaylor_lakes", "tioga_pass", "lyell_canyon", "vogelsang"]},
+	"gray_crowned_rosy_finch": {"row": -1, "seasons": [1, 2], "flock": [2, 3], "strict": true, "ground": [Terrain.SNOW, Terrain.ALPINE, Terrain.SCREE, Terrain.GRANITE],
+		"only": ["donohue_pass", "vogelsang", "mono_pass", "gaylor_lakes", "tioga_pass"]},
+	"white_headed_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "trunk",
+		"trees": ["TreePonderosa", "TreeSugarPine", "TreeIncenseCedar", "TreeWhiteFir", "TreeSequoia", "TreeSnag"],
+		"only": ["upper_pines", "curry_village", "yosemite_village", "wawona", "mariposa_grove", "crane_flat"]},
+	"mountain_quail": {"row": -1, "seasons": [0, 1, 2], "gait": "run", "flock": [2, 3], "covey": true, "flee": 1.15, "ground": [Terrain.SCRUB, Terrain.FIR],
+		"only": ["tunnel_view", "four_mile_trailhead", "snow_creek", "glacier_point", "illilouette", "yosemite_creek", "wawona"]},
 }
-## The rows of birds on SHEET, above the butterflies.
+## The rows of birds that used to be on SHEET, above the butterflies.
 const SHEET_BIRD_ROWS := 4
 ## Each squirrel (painted on WildlifeSheet): the seasons it's out and where.
+## Options, all optional:
+##   "habit"   "talus" (keeps to the rockslides), "rock" (likes a boulder to
+##             sit on), "log" (likes a fallen log or a stump)
+##   "ground"  the kinds of ground it likes best; with "strict" it's
+##             seen on no other (but for its boulder, log or talus)
+##   "burrow"  true if it bolts down a hole (or under the rocks) and is gone
+##   "tree"    true if it runs for the nearest trunk and goes up it
+##   "bask"    true if it lies sprawled until something stirs it (frame 0),
+##             and stands up tall on the alert (frame 1)
+##   "call"    the Sound it makes, on the alert or to its neighbors
+##   "min_f", "max_f"  the air temperatures it's out in
 const SQUIRRELS := {
-	"western_gray_squirrel": {"seasons": [0, 1, 2, 3], "where": "low"},
-	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona", "mariposa_grove"]},
-	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona", "mariposa_grove"]},
-	"golden_mantled_ground_squirrel": {"seasons": [0, 1, 2], "where": "high"},
+	"western_gray_squirrel": {"seasons": [0, 1, 2, 3], "where": "low", "tree": true},
+	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona", "mariposa_grove"], "burrow": true},
+	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona", "mariposa_grove"], "tree": true, "habit": "log"},
+	"golden_mantled_ground_squirrel": {"seasons": [0, 1, 2], "where": "high", "burrow": true, "habit": "rock"},
 	# The naturalist's line (FieldLog): the talus, the high meadows and the
 	# sunny boulders down the canyon, each only where it really lives.
-	"american_pika": {"seasons": [0, 1, 2], "only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake", "ten_lakes", "cathedral_lakes"]},
-	"yellow_bellied_marmot": {"seasons": [0, 1, 2], "only": ["tuolumne_meadows", "lyell_canyon", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake"]},
-	"beldings_ground_squirrel": {"seasons": [0, 1], "only": ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "vogelsang", "mono_pass"]},
-	"alpine_chipmunk": {"seasons": [1, 2], "only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass"]},
-	"lodgepole_chipmunk": {"seasons": [0, 1, 2], "only": ["glacier_point", "white_wolf", "may_lake", "glen_aulin", "sunrise_camp", "tenaya_lake", "cathedral_lakes", "tuolumne_meadows", "merced_lake"]},
-	"western_fence_lizard": {"seasons": [0, 1, 2], "only": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "yosemite_village", "wawona", "four_mile_trailhead"]},
+	"american_pika": {"seasons": [0, 1, 2], "habit": "talus", "burrow": true, "call": "call_pika", "max_f": 78.0, "flee": 0.7,
+		"only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake", "ten_lakes", "cathedral_lakes"]},
+	"yellow_bellied_marmot": {"seasons": [0, 1, 2], "habit": "rock", "burrow": true, "bask": true, "call": "call_marmot", "min_f": 40.0,
+		"strict": true, "ground": [Terrain.MEADOW, Terrain.ALPINE, Terrain.GRANITE],
+		"only": ["tuolumne_meadows", "lyell_canyon", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake"]},
+	"beldings_ground_squirrel": {"seasons": [0, 1], "burrow": true, "strict": true, "ground": [Terrain.MEADOW, Terrain.WET_MEADOW, Terrain.ALPINE],
+		"only": ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "vogelsang", "mono_pass"]},
+	"alpine_chipmunk": {"seasons": [1, 2], "habit": "rock", "burrow": true, "strict": true, "ground": [Terrain.ALPINE, Terrain.GRANITE, Terrain.SUBALPINE],
+		"only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass"]},
+	"lodgepole_chipmunk": {"seasons": [0, 1, 2], "habit": "log", "tree": true,
+		"only": ["glacier_point", "white_wolf", "may_lake", "glen_aulin", "sunrise_camp", "tenaya_lake", "cathedral_lakes", "tuolumne_meadows", "merced_lake"]},
+	"western_fence_lizard": {"seasons": [0, 1, 2], "habit": "rock", "burrow": true, "min_f": 60.0, "strict": true, "ground": [Terrain.GRANITE, Terrain.FOOTHILL, Terrain.SCRUB, Terrain.SAND],
+		"only": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "yosemite_village", "wawona", "four_mile_trailhead"]},
 }
+## Butterflies fly once the air is this warm.
+const BUTTERFLY_MIN_F := 55.0
+## Bats come out at dusk (and again before dawn) from spring to fall, when
+## the evening is this warm and it's below this height.
+const BAT_HOURS := [5, 19, 20]
+const BAT_MIN_F := 48.0
+const BAT_MAX_FT := 9000
+## Water a dipper works: the fast kinds.
+const DIPPER_WATER := [Terrain.RIVER, Terrain.CREEK, Terrain.FALLS]
+const TALUS := [Terrain.TALUS, Terrain.SCREE]
 ## The high country, above the Valley's oaks: where the nutcrackers, the
 ## chickarees and the golden-mantled ground squirrels live.
 const HIGH_REGIONS := ["tuolumne_meadows", "tuolumne_lodge", "glacier_point", "half_dome", "little_yosemite_valley",
@@ -93,6 +157,17 @@ const BUTTERFLY_KINDS := 4
 var _birds: Array[Dictionary] = []
 var _flies: Array[Dictionary] = []
 var _squirrels: Array[Dictionary] = []
+var _bats: Array[Dictionary] = []
+## Things to sit on in the area you're in, found once per area: kind
+## ("trunk", "rock", "log", "river_rock") -> [{at, rect, name}], in this
+## node's own coordinates. "at" is the foot of the thing, "rect" its picture.
+var _perches := {}
+var _perch_region: Node
+## Everything tall in the area (trees, buildings, big boulders) as {rect,
+## base}: its picture, and the y of its foot. Ground behind one is hidden.
+var _tall: Array[Dictionary] = []
+## Taller than this, a thing hides the ground behind it.
+const TALL := 56.0
 var _spawn_timer := 1.0
 var _rng := RandomNumberGenerator.new()
 var _last_region: Node
@@ -115,7 +190,9 @@ func _on_seam_crossed(shift: Vector2) -> void:
 	shift_places(_birds, shift)
 	shift_places(_flies, shift)
 	shift_places(_squirrels, shift)
+	shift_places(_bats, shift)
 	_last_region = _world().region
+	_perch_region = null
 
 
 ## Moves every place (Vector2) in each of [param items] by [param by], but
@@ -143,21 +220,21 @@ func photo_subjects() -> Array:
 
 ## Puts a bird of [param kind] at [param at] (for tests).
 func add_bird(kind: String, at: Vector2) -> Dictionary:
-	var bird := {"kind": kind, "pos": at, "vel": Vector2.ZERO, "state": "peck", "time": 1.0, "facing": 1, "hop": 0.0, "flap": 0.0}
+	var bird := {"kind": kind, "pos": at, "vel": Vector2.ZERO, "state": "peck", "time": 1.0, "facing": 1, "hop": 0.0, "flap": 0.0, "alt": 0.0, "home": at}
 	_birds.append(bird)
 	return bird
 
 
 ## Puts a squirrel of [param kind] at [param at] (for tests).
 func add_squirrel(kind: String, at: Vector2) -> Dictionary:
-	var squirrel := {"kind": kind, "pos": at, "vel": Vector2.ZERO, "state": "sit", "time": 1.5, "facing": 1, "steps": 0.0, "alert": false}
+	var squirrel := {"kind": kind, "pos": at, "vel": Vector2.ZERO, "state": "sit", "time": 1.5, "facing": 1, "steps": 0.0, "alert": false, "age": 10.0, "perched": false}
 	_squirrels.append(squirrel)
 	return squirrel
 
 
 ## How many of each are about (for tests).
 func counts() -> Dictionary:
-	return {"birds": _birds.size(), "butterflies": _flies.size(), "squirrels": _squirrels.size()}
+	return {"birds": _birds.size(), "butterflies": _flies.size(), "squirrels": _squirrels.size(), "bats": _bats.size()}
 
 
 ## True if a bird or squirrel of [param info] (an entry of BIRDS or
@@ -256,14 +333,18 @@ func _process(delta: float) -> void:
 		_birds.clear()
 		_flies.clear()
 		_squirrels.clear()
+		_bats.clear()
 		_spawn_timer = 0.8
 	var active := _outdoors_by_day()
-	if active:
+	if active or _bat_time():
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_timer = SPAWN_EVERY
-			_try_spawn()
-	if _birds.is_empty() and _flies.is_empty() and _squirrels.is_empty():
+			if active:
+				_try_spawn()
+			else:
+				_try_bat()
+	if _birds.is_empty() and _flies.is_empty() and _squirrels.is_empty() and _bats.is_empty():
 		if _had_any:
 			_had_any = false
 			queue_redraw()
@@ -281,6 +362,8 @@ func _process(delta: float) -> void:
 		_update_butterfly(fly, delta, active)
 	for squirrel in _squirrels:
 		_update_squirrel(squirrel, delta, player, active)
+	for bat in _bats:
+		_update_bat(bat, delta)
 	if active and not _running():
 		_spot(player)
 	var view160 := view.grow(160.0)
@@ -295,9 +378,13 @@ func _process(delta: float) -> void:
 			_flies.remove_at(i)
 	for i in range(_squirrels.size() - 1, -1, -1):
 		var q: Dictionary = _squirrels[i]
-		if not view.has_point(q.pos) and (q.state == "flee" or not view160.has_point(q.pos)):
+		if q.get("gone", false) or (not view.has_point(q.pos) and (q.state == "flee" or not view160.has_point(q.pos))):
 			_squirrels.remove_at(i)
-	_had_any = not (_birds.is_empty() and _flies.is_empty() and _squirrels.is_empty())
+	var bat_time := _bat_time()
+	for i in range(_bats.size() - 1, -1, -1):
+		if not view80.has_point(_bats[i].pos) and (not bat_time or _bats[i].time > 4.0):
+			_bats.remove_at(i)
+	_had_any = not (_birds.is_empty() and _flies.is_empty() and _squirrels.is_empty() and _bats.is_empty())
 	queue_redraw()
 
 
@@ -329,49 +416,210 @@ func _spot(player: Vector2) -> void:
 	var reach := spot_distance()
 	var fly_reach := spot_butterfly()
 	for bird in _birds:
-		if bird.state != "fly" and bird.pos.distance_to(player) < reach:
+		if not bird.state in ["fly", "arrive", "dive"] and bird.pos.distance_to(player) < reach:
 			FieldLog.spot(bird.kind)
 	for fly in _flies:
 		if fly.pos.distance_to(player) < fly_reach:
 			FieldLog.spot("butterfly_%d" % fly.wings)
 	for squirrel in _squirrels:
-		if squirrel.state != "flee" and squirrel.pos.distance_to(player) < reach:
+		if not squirrel.state in ["flee", "climb"] and squirrel.pos.distance_to(player) < reach:
 			FieldLog.spot(squirrel.kind)
 
+
+# ------------------------------------------------------------- where and when
+
+## The kind of ground (Terrain) at [param at], on the map you're in or the
+## one laid beside it; -1 off the maps.
+func _kind_at(at: Vector2) -> int:
+	var world := _world()
+	if world == null or not "region" in world or world.region == null:
+		return -1
+	var maps: Array[Region] = [world.region]
+	if "seam" in world and world.seam != null and is_instance_valid(world.seam.neighbor) and world.seam.neighbor.is_inside_tree():
+		maps.append(world.seam.neighbor)
+	for map in maps:
+		var ground := map.get_ground()
+		if ground == null:
+			continue
+		var cell := ground.local_to_map(ground.to_local(to_global(at)))
+		if ground.get_cell_source_id(cell) == SOURCE_TERRAIN:
+			return ground.get_cell_atlas_coords(cell).y
+	return -1
+
+
+## Finds the trees, boulders, logs and river rocks of the area you're in
+## (they're named for what they are), for the animals that sit on them.
+func _find_perches() -> void:
+	_perches = {"trunk": [], "rock": [], "log": [], "river_rock": []}
+	_tall.clear()
+	var world := _world()
+	var region: Region = world.region if world and "region" in world else null
+	_perch_region = region
+	if region == null or region.entities == null:
+		return
+	var nodes: Array[Node] = region.entities.get_children()
+	var dressing := region.entities.get_node_or_null("WildDressing")
+	if dressing:
+		nodes.append_array(dressing.get_children())
+	for node in nodes:
+		var sprite := node.get_node_or_null("Sprite") as Sprite2D
+		if sprite == null or sprite.texture == null or not node is Node2D:
+			continue
+		var global_rect: Rect2 = sprite.get_global_transform() * sprite.get_rect()
+		var rect := Rect2(to_local(global_rect.position), global_rect.size)
+		var at := to_local((node as Node2D).global_position)
+		if rect.size.y >= TALL:
+			_tall.append({"rect": rect, "base": at.y})
+		var title := String(node.name)
+		var kind := ""
+		if title.begins_with("Tree"):
+			kind = "trunk"
+		elif title.begins_with("RockRiver"):
+			kind = "river_rock"
+		elif title.begins_with("RockGranite") or title.begins_with("RockMossy") or title.begins_with("Boulder"):
+			kind = "rock"
+		elif title.begins_with("LogFallen") or title.begins_with("LogStump"):
+			kind = "log"
+		else:
+			continue
+		_perches[kind].append({"at": at, "rect": rect, "name": title})
+
+
+func _perch_list(kind: String) -> Array:
+	var world := _world()
+	if world and "region" in world and world.region != _perch_region:
+		_find_perches()
+	return _perches.get(kind, [])
+
+
+## True if a critter already has [param at] (or the spot right by it).
+func _taken(at: Vector2) -> bool:
+	for bird in _birds:
+		if bird.pos.distance_to(at) < 20.0:
+			return true
+	for squirrel in _squirrels:
+		if squirrel.pos.distance_to(at) < 20.0:
+			return true
+	return false
+
+
+## A perch of [param kind] in [param view], away from [param player], whose
+## name starts with one of [param names] (any, if empty); {} if none.
+func _pick_perch(kind: String, view: Rect2, player: Vector2, names: Array = []) -> Dictionary:
+	var inner := view.grow(-28.0)
+	var found := []
+	for perch: Dictionary in _perch_list(kind):
+		var at: Vector2 = perch.at
+		if not inner.has_point(at) or at.distance_to(player) < SPAWN_CLEAR or _taken(at):
+			continue
+		var ok := names.is_empty()
+		for prefix: String in names:
+			if String(perch.name).begins_with(prefix):
+				ok = true
+				break
+		if ok:
+			found.append(perch)
+	return found[_rng.randi() % found.size()] if not found.is_empty() else {}
+
+
+## Where a critter would sit on top of [param perch] (a boulder, a log).
+func _perch_top(perch: Dictionary) -> Vector2:
+	var rect: Rect2 = perch.rect
+	return Vector2(rect.get_center().x + _rng.randf_range(-0.16, 0.16) * rect.size.x, rect.position.y + rect.size.y * 0.34)
+
+
+## True if [param at] is behind something tall (the crown of a tree, a
+## roof, a big boulder), where a critter on the ground would show through
+## the leaves or seem to stand on the shingles.
+func _under_canopy(at: Vector2) -> bool:
+	_perch_list("trunk")
+	for thing in _tall:
+		var rect: Rect2 = thing.rect
+		if rect.has_point(at) and at.y < float(thing.base) - 10.0:
+			return true
+	return false
+
+
+## Open ground in [param view] away from [param player], on one of the
+## kinds of ground in [param prefer] if any is about; else any open ground,
+## unless [param strict]. Vector2.INF if there's nowhere.
+func _ground_spot(view: Rect2, player: Vector2, prefer: Array = [], strict := false) -> Vector2:
+	var fallback := Vector2.INF
+	for i in 10 if not prefer.is_empty() else 3:
+		var at := Vector2(_rng.randf_range(view.position.x + 32, view.end.x - 32), _rng.randf_range(view.position.y + 48, view.end.y - 32))
+		if at.distance_to(player) <= SPAWN_CLEAR or not _open(at) or _under_canopy(at):
+			continue
+		if prefer.is_empty() or _kind_at(at) in prefer:
+			return at
+		if fallback == Vector2.INF:
+			fallback = at
+	return Vector2.INF if strict else fallback
+
+
+## A spot out on ground of [param kinds] the player can't walk on (a
+## rockslide, fast water) but near ground they can, so it can be seen from
+## close by. Vector2.INF if there's none in [param view].
+func _edge_spot(view: Rect2, player: Vector2, kinds: Array) -> Vector2:
+	for i in 16:
+		var at := Vector2(_rng.randf_range(view.position.x + 32, view.end.x - 32), _rng.randf_range(view.position.y + 48, view.end.y - 32))
+		if at.distance_to(player) <= SPAWN_CLEAR * 0.8 or not _kind_at(at) in kinds or _taken(at):
+			continue
+		for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var beside := _kind_at(at + dir * 44.0)
+			if beside >= 0 and not Terrain.is_solid(beside) and not beside in kinds:
+				return at
+	return Vector2.INF
+
+
+## True if it's the hour and the weather for [param info] (an entry of
+## BIRDS or SQUIRRELS): not too cold for a lizard, not too warm for a pika.
+static func out_now(info: Dictionary) -> bool:
+	var f := Climate.temperature_f()
+	return f >= float(info.get("min_f", -100.0)) and f <= float(info.get("max_f", 200.0))
+
+
+## How many birds may be about: the most early and late in the day, fewer
+## through the middle of it, and fewer in winter.
+static func bird_cap() -> int:
+	var hour := GameClock.hour
+	var cap := MAX_BIRDS if hour < 10 or hour >= 16 else MAX_BIRDS - 2
+	if GameClock.season == GameClock.Season.WINTER:
+		cap -= 1
+	return cap
+
+
+func _bat_time() -> bool:
+	var world := _world()
+	var region: Region = world.region if world and "region" in world else null
+	if region == null or region.indoors or Weather.today().rain > 0.0:
+		return false
+	return GameClock.hour in BAT_HOURS and GameClock.season != GameClock.Season.WINTER \
+		and Climate.temperature_f() >= BAT_MIN_F and Climate.elevation() <= BAT_MAX_FT
+
+
+# ------------------------------------------------------------- arrivals
 
 func _try_spawn() -> void:
 	var view := _view()
 	var player := _player_position()
 	var season := GameClock.season
 	var here := _region_id()
-	if _birds.size() < MAX_BIRDS and _rng.randf() < 0.7:
+	if _birds.size() < bird_cap() and _rng.randf() < 0.7:
 		var kinds := []
 		for kind: String in BIRDS:
-			if season in BIRDS[kind].seasons and lives_in(BIRDS[kind], here):
-				kinds.append(kind)
-		var kind: String = kinds[_rng.randi() % kinds.size()]
-		var flock := 3 if kind == "quail" else (2 if kind == "junco" else 1)
-		var at := Vector2(_rng.randf_range(view.position.x + 32, view.end.x - 32), _rng.randf_range(view.position.y + 48, view.end.y - 32))
-		if at.distance_to(player) > SPAWN_CLEAR:
-			for i in mini(flock, MAX_BIRDS - _birds.size()):
-				# a flock spreads out a little, never one bird on another
-				var spot := at + Vector2((i - flock / 2.0) * 22.0 + _rng.randf_range(-4, 4), _rng.randf_range(-10, 10))
-				if _open(spot):
-					_birds.append({"kind": kind, "pos": spot, "vel": Vector2.ZERO, "state": "peck",
-						"time": _rng.randf_range(0.5, 2.0), "facing": 1 if _rng.randf() < 0.5 else -1, "hop": 0.0, "flap": 0.0})
-	if _squirrels.size() < MAX_SQUIRRELS and _rng.randf() < 0.35:
-		var kinds := []
-		for kind: String in SQUIRRELS:
-			if season in SQUIRRELS[kind].seasons and lives_in(SQUIRRELS[kind], here):
+			if season in BIRDS[kind].seasons and lives_in(BIRDS[kind], here) and out_now(BIRDS[kind]):
 				kinds.append(kind)
 		if not kinds.is_empty():
-			var at := Vector2(_rng.randf_range(view.position.x + 32, view.end.x - 32), _rng.randf_range(view.position.y + 48, view.end.y - 32))
-			if at.distance_to(player) > SPAWN_CLEAR and _open(at):
-				var squirrel := add_squirrel(kinds[_rng.randi() % kinds.size()], at)
-				squirrel.facing = 1 if _rng.randf() < 0.5 else -1
-				squirrel.time = _rng.randf_range(1.0, 3.0)
+			_spawn_bird(kinds[_rng.randi() % kinds.size()], view, player)
+	if _squirrels.size() < MAX_SQUIRRELS and _rng.randf() < 0.4:
+		var kinds := []
+		for kind: String in SQUIRRELS:
+			if season in SQUIRRELS[kind].seasons and lives_in(SQUIRRELS[kind], here) and out_now(SQUIRRELS[kind]):
+				kinds.append(kind)
+		if not kinds.is_empty():
+			_spawn_squirrel(kinds[_rng.randi() % kinds.size()], view, player)
 	var warm := season == GameClock.Season.SPRING or season == GameClock.Season.SUMMER
-	if warm and _flies.size() < MAX_BUTTERFLIES and _rng.randf() < 0.5:
+	if warm and _flies.size() < MAX_BUTTERFLIES and _rng.randf() < 0.5 and Climate.temperature_f() >= BUTTERFLY_MIN_F:
 		var from_left := _rng.randf() < 0.5
 		var y := _rng.randf_range(view.position.y + 40, view.end.y - 40)
 		_flies.append({"pos": Vector2(view.position.x - 16 if from_left else view.end.x + 16, y),
@@ -379,13 +627,151 @@ func _try_spawn() -> void:
 			"wings": _rng.randi() % BUTTERFLY_KINDS, "seed": _rng.randf() * TAU})
 
 
+## Sends in a bird of [param kind] (or its little flock), on the wing, to
+## land where its kind lands. Returns how many came.
+func _spawn_bird(kind: String, view: Rect2, player: Vector2) -> int:
+	var info: Dictionary = BIRDS[kind]
+	var flock_range: Array = info.get("flock", [1, 1])
+	var flock := mini(_rng.randi_range(flock_range[0], flock_range[1]), bird_cap() - _birds.size())
+	var came := 0
+	match info.get("habit", ""):
+		"trunk":
+			for i in flock:
+				var tree := _pick_perch("trunk", view, player, info.get("trees", []))
+				if tree.is_empty():
+					break
+				var side := 1 if _rng.randf() < 0.5 else -1
+				# on the side of the trunk, facing the bark
+				var bird := _fly_in(kind, tree.at + Vector2(-7.0 * side, -_rng.randf_range(26.0, 46.0)), "cling")
+				bird.facing = side
+				bird.home = tree.at
+				bird.time += _rng.randf_range(0.4, 1.2)
+				bird.stay = _rng.randf_range(9.0, 18.0)
+				came += 1
+			if came > 0:
+				return came
+			# no tree of its kind in sight: it works the ground instead
+		"water":
+			var rock := _pick_perch("river_rock", view, player)
+			var at := _perch_top(rock) if not rock.is_empty() else _edge_spot(view, player, DIPPER_WATER)
+			if at == Vector2.INF:
+				return 0
+			var bird := _fly_in(kind, at, "bob")
+			bird.rock = rock.is_empty()
+			bird.facing = 1 if _rng.randf() < 0.5 else -1
+			return 1
+		"hover":
+			var at := _ground_spot(view, player, info.get("ground", []), info.get("strict", false))
+			if at == Vector2.INF:
+				return 0
+			var bird := _fly_in(kind, at, "hover")
+			bird.alt = HOVER_HEIGHT
+			bird.home = at
+			return 1
+	var at := _ground_spot(view, player, info.get("ground", []), info.get("strict", false))
+	if at == Vector2.INF:
+		return 0
+	for i in flock:
+		# a flock spreads out a little, never one bird on another
+		var spot := at + Vector2((i - flock / 2.0) * 22.0 + _rng.randf_range(-4, 4), _rng.randf_range(-10, 10))
+		if _open(spot):
+			var bird := _fly_in(kind, spot, "peck")
+			bird.time += i * 0.12
+			bird.glide = bird.time
+			came += 1
+	return came
+
+
+## A bird of [param kind] coming down out of the air to [param at], to do
+## [param then] once it's there ("peck", "cling", "bob" or "hover").
+func _fly_in(kind: String, at: Vector2, then: String) -> Dictionary:
+	var bird := add_bird(kind, at)
+	var side := 1 if _rng.randf() < 0.5 else -1
+	bird.state = "arrive"
+	bird.then = then
+	bird.from = Vector2(side * _rng.randf_range(110.0, 190.0), -_rng.randf_range(120.0, 200.0))
+	bird.time = _rng.randf_range(0.8, 1.2)
+	bird.glide = bird.time
+	bird.facing = -side
+	return bird
+
+
+## Brings out a squirrel (or a pika, a marmot, a lizard) of [param kind]
+## where its kind lives: on the talus, up on a boulder or a log, or out on
+## the ground it likes. Returns it, or {} if there's nowhere for it here.
+func _spawn_squirrel(kind: String, view: Rect2, player: Vector2) -> Dictionary:
+	var info: Dictionary = SQUIRRELS[kind]
+	var at := Vector2.INF
+	var perched := false
+	match info.get("habit", ""):
+		"talus":
+			at = _edge_spot(view, player, TALUS)
+			if at == Vector2.INF:
+				var rock := _pick_perch("rock", view, player)
+				if rock.is_empty():
+					return {}
+				at = _perch_top(rock)
+				perched = true
+		"rock":
+			var rock := _pick_perch("rock", view, player) if _rng.randf() < 0.75 else {}
+			if rock.is_empty() and not info.get("bask", false) and _rng.randf() < 0.5:
+				rock = _pick_perch("log", view, player)
+			if not rock.is_empty():
+				at = _perch_top(rock)
+				perched = true
+			elif info.get("bask", false):
+				at = _edge_spot(view, player, TALUS)
+		"log":
+			var log_perch := _pick_perch("log", view, player) if _rng.randf() < 0.6 else {}
+			if not log_perch.is_empty():
+				at = _perch_top(log_perch)
+				perched = true
+	if at == Vector2.INF:
+		at = _ground_spot(view, player, info.get("ground", []), info.get("strict", false))
+	if at == Vector2.INF:
+		return {}
+	var squirrel := add_squirrel(kind, at)
+	squirrel.facing = 1 if _rng.randf() < 0.5 else -1
+	squirrel.time = _rng.randf_range(1.0, 3.0)
+	squirrel.age = 0.0
+	squirrel.perched = perched
+	squirrel.on_talus = _kind_at(at) in TALUS
+	return squirrel
+
+
+func _try_bat() -> void:
+	if _bats.size() >= MAX_BATS or _rng.randf() > 0.6:
+		return
+	var view := _view()
+	var from_left := _rng.randf() < 0.5
+	_bats.append({"pos": Vector2(view.position.x - 12 if from_left else view.end.x + 12, _rng.randf_range(view.position.y + 30, view.end.y - 120)),
+		"dir": 0.0 if from_left else PI, "time": 0.0, "turn": 0.0, "jink": 0.0})
+
+
+# ------------------------------------------------------------- birds
+
 func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 	bird.time -= delta
 	bird.flap += delta
+	var info: Dictionary = BIRDS[bird.kind]
+	var flee: float = flee_distance() * float(info.get("flee", 1.0))
+	var near: float = bird.pos.distance_to(player)
 	match bird.state:
-		"peck", "hop":
-			if bird.pos.distance_to(player) < flee_distance():
+		"arrive":
+			if near < flee:
 				_take_off(bird, player)
+			elif bird.time <= 0.0:
+				bird.state = bird.get("then", "peck")
+				bird.time = _rng.randf_range(0.5, 2.0)
+				if bird.state == "hover":
+					bird.time = _rng.randf_range(2.0, 4.0)
+		"peck", "hop", "run":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			bird.wary = maxf(float(bird.get("wary", 0.0)) - delta, 0.0)
+			if info.get("covey", false) and near < flee * 2.2 and bird.wary <= 0.0:
+				_covey_runs(bird, player)
 				return
 			if bird.state == "hop":
 				bird.hop += delta
@@ -394,35 +780,133 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 				if t >= 1.0:
 					bird.state = "peck"
 					bird.vel = Vector2.ZERO
+			elif bird.state == "run":
+				var next: Vector2 = bird.pos + bird.vel * delta
+				if bird.time <= 0.0 or not _open(next):
+					bird.state = "peck"
+					bird.vel = Vector2.ZERO
+					bird.time = _rng.randf_range(0.6, 1.8)
+				else:
+					bird.pos = next
 			elif bird.time <= 0.0:
-				# a hop to somewhere near, or a peck at the ground
+				if bird.get("hoverer", false):
+					# back up onto the wind
+					bird.state = "hover"
+					bird.hoverer = false
+					bird.time = _rng.randf_range(2.0, 4.0)
+					var to: Vector2 = bird.pos + Vector2(_rng.randf_range(-70.0, 70.0), _rng.randf_range(-40.0, 40.0))
+					bird.home = to if _open(to) else bird.pos
+					return
+				# a hop (or a run) to somewhere near, or a peck at the ground
 				bird.time = _rng.randf_range(0.6, 2.2)
 				if _rng.randf() < 0.55:
-					var step := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.5, 0.5)).normalized() * HOP
+					var running: bool = info.get("gait", "hop") == "run"
+					var reach := _rng.randf_range(18.0, 40.0) if running else HOP
+					var step := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.5, 0.5)).normalized() * reach
 					if _open(bird.pos + step):
-						bird.state = "hop"
-						bird.hop = 0.0
-						bird.vel = step / 0.18
 						bird.facing = 1 if step.x >= 0.0 else -1
+						if running:
+							bird.state = "run"
+							bird.vel = step.normalized() * 55.0
+							bird.time = reach / 55.0
+						else:
+							bird.state = "hop"
+							bird.hop = 0.0
+							bird.vel = step / 0.18
 				else:
 					bird.pecked = 0.25
 			if bird.get("pecked", 0.0) > 0.0:
 				bird.pecked = bird.pecked - delta
+		"cling", "drum":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			bird.stay = float(bird.get("stay", 12.0)) - delta
+			if bird.stay <= 0.0:
+				_take_off(bird, bird.pos + Vector2(-bird.facing * 10.0, 14.0), false)
+			elif bird.time <= 0.0:
+				var roll := _rng.randf()
+				bird.state = "cling"
+				bird.time = _rng.randf_range(0.5, 1.4)
+				if roll < 0.4 and bird.pos.y > bird.home.y - TRUNK_REACH:
+					bird.pos.y -= 4.0 # a hitch up the bark
+				elif roll < 0.75:
+					bird.state = "drum"
+					bird.time = _rng.randf_range(0.5, 0.9)
+		"bob":
+			if near < flee:
+				_take_off(bird, player)
+			elif bird.time <= 0.0:
+				if _rng.randf() < 0.55:
+					# in it goes, to walk the bottom after larvae
+					bird.state = "dive"
+					bird.time = _rng.randf_range(1.6, 3.2)
+					bird.rings = 0.0
+				else:
+					bird.facing = -bird.facing
+					bird.time = _rng.randf_range(2.5, 5.0)
+		"dive":
+			bird.rings = float(bird.get("rings", 0.0)) + delta
+			if bird.time <= 0.0:
+				bird.state = "bob"
+				bird.time = _rng.randf_range(3.0, 7.0)
+				bird.rings = 0.0
+		"hover":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			bird.alt = move_toward(bird.alt, HOVER_HEIGHT, 70.0 * delta)
+			var home: Vector2 = bird.home
+			if bird.pos.distance_to(home) > 1.0:
+				bird.facing = 1 if home.x >= bird.pos.x else -1
+				bird.pos = bird.pos.move_toward(home, 60.0 * delta)
+			elif bird.time <= 0.0:
+				bird.state = "stoop"
+		"stoop":
+			bird.alt = move_toward(bird.alt, 0.0, 130.0 * delta)
+			if bird.alt <= 0.0:
+				bird.state = "peck"
+				bird.hoverer = true
+				bird.pecked = 0.35
+				bird.time = _rng.randf_range(0.9, 1.6)
 		"fly":
 			bird.pos += bird.vel * delta
-			bird.vel.y -= 60.0 * delta
+			bird.vel.y -= 60.0 * delta * (0.25 if info.get("habit", "") == "water" else 1.0)
+
+
+## A covey that's seen you runs off in a string, heads up, before it flies.
+func _covey_runs(bird: Dictionary, player: Vector2) -> void:
+	var away: Vector2 = (bird.pos - player).normalized()
+	for other in _birds:
+		if other.kind != bird.kind or other.state in ["fly", "arrive"] or other.pos.distance_to(bird.pos) > 70.0:
+			continue
+		var dir := away.rotated(_rng.randf_range(-0.25, 0.25))
+		other.wary = 2.5
+		if _open(other.pos + dir * 30.0):
+			other.state = "run"
+			other.vel = dir * 78.0
+			other.time = _rng.randf_range(0.7, 1.1)
+			other.facing = 1 if dir.x >= 0.0 else -1
 
 
 func _take_off(bird: Dictionary, player: Vector2, loud := true) -> void:
+	# one that was hanging in the air or still coming down goes from there
+	if bird.state == "arrive":
+		var t: float = clampf(bird.time / maxf(float(bird.get("glide", 1.0)), 0.01), 0.0, 1.0)
+		bird.pos += bird.get("from", Vector2.ZERO) * t * t
+	bird.pos.y -= float(bird.get("alt", 0.0))
+	bird.alt = 0.0
 	bird.state = "fly"
 	var away: Vector2 = (bird.pos - player).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT
-	bird.vel = (away + Vector2(0, -0.8)).normalized() * FLY_SPEED * _rng.randf_range(0.8, 1.2)
+	# a dipper goes low and straight, up or down the stream; the rest go up
+	var up := 0.15 if BIRDS[bird.kind].get("habit", "") == "water" else 0.8
+	bird.vel = (away + Vector2(0, -up)).normalized() * FLY_SPEED * _rng.randf_range(0.8, 1.2)
 	bird.facing = 1 if bird.vel.x >= 0.0 else -1
 	# a covey goes up together
 	for other in _birds:
-		if other != bird and other.state != "fly" and other.kind == bird.kind and other.pos.distance_to(bird.pos) < 48.0:
+		if other != bird and not other.state in ["fly", "arrive", "dive"] and other.kind == bird.kind and other.pos.distance_to(bird.pos) < 48.0:
 			other.state = "fly"
 			other.vel = (bird.vel.rotated(_rng.randf_range(-0.4, 0.4))) * _rng.randf_range(0.9, 1.1)
 			other.facing = bird.facing
@@ -430,51 +914,108 @@ func _take_off(bird: Dictionary, player: Vector2, loud := true) -> void:
 		Sound.play("flutter", -4.0, 0.15)
 
 
+# ------------------------------------------------------------- squirrels
+
 ## A squirrel sits up and nibbles, looks about, scampers a little way and
-## sits up again; come close and it dashes off, away from you, at a run.
+## sits up again; come close and it dashes off, away from you, at a run: up
+## the nearest tree if it's a tree squirrel, down its hole if it has one.
 func _update_squirrel(squirrel: Dictionary, delta: float, player: Vector2, active: bool) -> void:
 	squirrel.time -= delta
-	var flee := squirrel_flee()
+	squirrel.age = float(squirrel.get("age", 10.0)) + delta
+	var info: Dictionary = SQUIRRELS[squirrel.kind]
+	var flee: float = squirrel_flee() * float(info.get("flee", 1.0))
+	var near: float = squirrel.pos.distance_to(player)
 	match squirrel.state:
-		"sit":
-			if squirrel.pos.distance_to(player) < flee or not active:
+		"sit", "call":
+			if near < flee or not active:
 				_squirrel_flee(squirrel, player)
 				return
+			if info.get("bask", false) and near < MARMOT_ALERT and not squirrel.get("warned", false):
+				# up on its haunches, and a whistle the whole meadow hears
+				squirrel.warned = true
+				squirrel.alert = true
+				squirrel.state = "sit"
+				squirrel.time = 4.0
+				squirrel.facing = 1 if player.x >= squirrel.pos.x else -1
+				Sound.play(str(info.call), -5.0, 0.04)
+				return
 			if squirrel.time <= 0.0:
-				if _rng.randf() < 0.5:
+				if squirrel.state == "call":
+					squirrel.state = "sit"
+					squirrel.alert = false
+					squirrel.time = _rng.randf_range(1.5, 3.5)
+					return
+				var roll := _rng.randf()
+				if info.get("habit", "") == "talus" and roll < 0.3:
+					# a pika's "eenk!", head thrown back
+					squirrel.state = "call"
+					squirrel.alert = true
+					squirrel.time = 0.6
+					Sound.play(str(info.call), -9.0, 0.06)
+					return
+				if roll < 0.5 and (not squirrel.get("perched", false) or squirrel.get("on_talus", false)):
 					var step := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.6, 0.6)).normalized() * _rng.randf_range(24.0, 56.0)
-					if _open(squirrel.pos + step) and (squirrel.pos + step).distance_to(player) > flee + 10.0:
+					var to: Vector2 = squirrel.pos + step
+					var ok: bool = (_kind_at(to) in TALUS) if squirrel.get("on_talus", false) else _open(to)
+					if ok and to.distance_to(player) > flee + 10.0:
 						squirrel.state = "run"
 						squirrel.vel = step.normalized() * SQUIRREL_RUN
 						squirrel.time = step.length() / SQUIRREL_RUN
 						squirrel.facing = 1 if step.x >= 0.0 else -1
 						return
-				squirrel.alert = not squirrel.alert
+				# a basker mostly lies flat; the rest look about as often as not
+				squirrel.alert = _rng.randf() < 0.25 if info.get("bask", false) and not squirrel.get("warned", false) else not squirrel.alert
 				squirrel.time = _rng.randf_range(0.8, 2.4)
 		"run", "flee":
 			var next: Vector2 = squirrel.pos + squirrel.vel * delta
-			if squirrel.state == "run" and not _open(next):
+			if squirrel.state == "run" and not squirrel.get("on_talus", false) and not _open(next):
 				squirrel.state = "sit"
 				squirrel.time = 1.0
 				return
 			squirrel.pos = next
 			squirrel.steps += delta
 			if squirrel.state == "run":
-				if squirrel.pos.distance_to(player) < flee:
+				if near < flee:
 					_squirrel_flee(squirrel, player)
 				elif squirrel.time <= 0.0:
 					squirrel.state = "sit"
 					squirrel.alert = true
 					squirrel.time = _rng.randf_range(1.0, 2.5)
+			elif squirrel.has("tree") and absf(squirrel.pos.x - squirrel.tree.x) < 8.0 and absf(squirrel.pos.y - squirrel.tree.y) < 10.0:
+				# at the foot of the trunk: up it goes
+				squirrel.state = "climb"
+				squirrel.pos = Vector2(squirrel.tree.x - 3.0, squirrel.pos.y)
+				squirrel.time = 0.75
+			elif info.get("burrow", false) and squirrel.time <= 0.0:
+				squirrel.gone = true # down its hole, or under the rocks
+		"climb":
+			squirrel.pos.y -= 95.0 * delta
+			squirrel.steps += delta
+			if squirrel.time <= 0.0:
+				squirrel.gone = true # into the branches
 
 
 func _squirrel_flee(squirrel: Dictionary, player: Vector2) -> void:
+	var info: Dictionary = SQUIRRELS[squirrel.kind]
 	squirrel.state = "flee"
 	var away: Vector2 = (squirrel.pos - player).normalized()
 	if away == Vector2.ZERO or not away.is_finite():
 		away = Vector2.RIGHT
+	squirrel.erase("tree")
+	if info.get("tree", false):
+		# the nearest trunk that's away from you, if there's one close
+		var best := 240.0
+		for tree: Dictionary in _perch_list("trunk"):
+			var to: Vector2 = tree.at - squirrel.pos
+			if to.length() < best and to.length() > 12.0 and to.normalized().dot(away) > 0.75:
+				best = to.length()
+				squirrel.tree = tree.at
+		if squirrel.has("tree"):
+			away = (squirrel.tree - squirrel.pos).normalized()
 	squirrel.vel = away * SQUIRREL_FLEE_SPEED
 	squirrel.facing = 1 if away.x >= 0.0 else -1
+	# a burrower only has a body length or two to go
+	squirrel.time = _rng.randf_range(0.3, 0.5)
 	Sound.play("rustle", -10.0, 0.2, 1.6)
 
 
@@ -485,6 +1026,19 @@ func _update_butterfly(fly: Dictionary, delta: float, active: bool) -> void:
 	if not active:
 		fly.vel.y -= 40.0 * delta # off they go at dusk or in the rain
 
+
+## A bat hunts in jinks and swerves, never straight for long.
+func _update_bat(bat: Dictionary, delta: float) -> void:
+	bat.time += delta
+	bat.jink -= delta
+	if bat.jink <= 0.0:
+		bat.jink = _rng.randf_range(0.15, 0.5)
+		bat.turn = _rng.randf_range(-5.0, 5.0)
+	bat.dir += bat.turn * delta
+	bat.pos += Vector2.RIGHT.rotated(bat.dir) * 150.0 * delta
+
+
+# ------------------------------------------------------------- drawing
 
 func _draw() -> void:
 	for squirrel in _squirrels:
@@ -498,38 +1052,122 @@ func _draw() -> void:
 		draw_rect(Rect2((at + Vector2(-2, 18)).round(), Vector2(6, 2)), Color(0, 0, 0, 0.16))
 		var src := Rect2((int(fly.wings) * 2 + (0 if open else 1)) * 16, SHEET_BIRD_ROWS * FRAME.y + 2, 16, 16)
 		draw_texture_rect_region(SHEET, Rect2((at - Vector2(8, 8)).round(), Vector2(16, 16)), src)
+	for bat in _bats:
+		_draw_bat(bat)
 
 
 func _draw_bird(bird: Dictionary) -> void:
 	var at: Vector2 = bird.pos
-	var flying: bool = bird.state == "fly"
 	var frame := 0
 	var lift := 0.0
-	if flying:
-		frame = 2 + int(bird.flap * 12.0) % 2
-	elif bird.state == "hop":
-		lift = -sin(clampf(bird.hop / 0.18, 0.0, 1.0) * PI) * 6.0
-	elif bird.get("pecked", 0.0) > 0.0:
-		frame = 1
-	# a shadow on the ground while it's on the ground
-	if not flying:
-		draw_rect(Rect2((at + Vector2(-6, -2)).round(), Vector2(12, 2)), Color(0, 0, 0, 0.2))
-		draw_rect(Rect2((at + Vector2(-4, 0)).round(), Vector2(8, 2)), Color(0, 0, 0, 0.12))
-	var row: int = BIRDS[bird.kind].row
-	if row < 0:
-		WildlifeSheet.draw(self, bird.kind, frame, at + Vector2(0, lift), bird.facing)
-		return
-	var src := Rect2(frame * FRAME.x, row * FRAME.y, FRAME.x, FRAME.y)
-	# feet on [param at]; mirrored when facing left
-	draw_set_transform((at + Vector2(0, lift)).round(), 0.0, Vector2(bird.facing, 1))
-	draw_texture_rect_region(SHEET, Rect2(-FRAME.x / 2.0, -FRAME.y + 2, FRAME.x, FRAME.y), src)
-	draw_set_transform(Vector2.ZERO)
+	var shadow := 0.0
+	match bird.state:
+		"fly":
+			frame = 2 + int(bird.flap * 12.0) % 2
+		"arrive":
+			frame = 2 + int(bird.flap * 12.0) % 2
+			var t: float = clampf(bird.time / maxf(float(bird.get("glide", 1.0)), 0.01), 0.0, 1.0)
+			at += bird.get("from", Vector2.ZERO) * t * t
+			lift = -float(bird.get("alt", 0.0))
+		"hop":
+			lift = -sin(clampf(bird.hop / 0.18, 0.0, 1.0) * PI) * 6.0
+			shadow = 1.0
+		"run":
+			lift = -float(int(bird.flap * 12.0) % 2)
+			shadow = 1.0
+		"cling":
+			frame = 4
+		"drum":
+			frame = 5 if int(bird.flap * 16.0) % 2 == 0 else 4
+		"bob":
+			# the knee-bend a dipper is named for, about once a second
+			frame = 4 if fmod(bird.flap, 1.05) < 0.24 else 0
+			if bird.get("rock", false):
+				_draw_river_rock(at, bird.flap)
+		"dive":
+			if bird.get("rock", false):
+				_draw_river_rock(at, bird.flap)
+			_draw_rings(at + Vector2(bird.facing * 12.0, 3.0), float(bird.get("rings", 0.0)))
+			return
+		"hover", "stoop":
+			frame = 2 + int(bird.flap * 18.0) % 2
+			lift = -float(bird.alt) - (sin(bird.flap * 7.0) * 1.5 if bird.state == "hover" else 0.0)
+			shadow = 0.5
+		_:
+			shadow = 1.0
+			if bird.get("pecked", 0.0) > 0.0:
+				frame = 1
+	# a shadow on the ground while it's on the ground (fainter under one
+	# hanging in the air above it)
+	if shadow > 0.0:
+		draw_rect(Rect2((at + Vector2(-6, -2)).round(), Vector2(12, 2)), Color(0, 0, 0, 0.2 * shadow))
+		draw_rect(Rect2((at + Vector2(-4, 0)).round(), Vector2(8, 2)), Color(0, 0, 0, 0.12 * shadow))
+	WildlifeSheet.draw(self, bird.kind, frame, at + Vector2(0, lift), bird.facing)
+
+
+## A wet rock out in the current for a dipper to stand on, the water
+## lapping white at either end of it.
+func _draw_river_rock(at: Vector2, time: float) -> void:
+	var p := at.round()
+	draw_rect(Rect2(p + Vector2(-9, 0), Vector2(18, 5)), Color("4c5058"))
+	draw_rect(Rect2(p + Vector2(-8, -2), Vector2(16, 4)), Color("7e8288"))
+	draw_rect(Rect2(p + Vector2(-6, -3), Vector2(11, 2)), Color("a4a8aa"))
+	var lap := int(time * 3.0) % 2
+	draw_rect(Rect2(p + Vector2(-12 - lap, 3), Vector2(4, 1)), Color(1, 1, 1, 0.7))
+	draw_rect(Rect2(p + Vector2(9 + lap, 2), Vector2(4, 1)), Color(1, 1, 1, 0.7))
+	draw_rect(Rect2(p + Vector2(-5, 5), Vector2(9, 1)), Color(1, 1, 1, 0.35))
+
+
+## The rings where a dipper went under, spreading and fading.
+func _draw_rings(at: Vector2, age: float) -> void:
+	for i in 2:
+		var t := fmod(age * 0.8 + i * 0.5, 1.0)
+		var w := 6.0 + t * 16.0
+		var alpha := (1.0 - t) * 0.6
+		var p := at.round()
+		draw_rect(Rect2(p + Vector2(-w / 2.0, -w * 0.18), Vector2(w, 1)), Color(1, 1, 1, alpha))
+		draw_rect(Rect2(p + Vector2(-w / 2.0, w * 0.18), Vector2(w, 1)), Color(1, 1, 1, alpha))
+		draw_rect(Rect2(p + Vector2(-w / 2.0 - 1, -w * 0.18 + 1), Vector2(1, maxf(w * 0.36 - 1, 1))), Color(1, 1, 1, alpha))
+		draw_rect(Rect2(p + Vector2(w / 2.0, -w * 0.18 + 1), Vector2(1, maxf(w * 0.36 - 1, 1))), Color(1, 1, 1, alpha))
 
 
 func _draw_squirrel(squirrel: Dictionary) -> void:
 	var at: Vector2 = squirrel.pos
 	var frame := 1 if squirrel.alert else 0
-	if squirrel.state != "sit":
+	if not squirrel.state in ["sit", "call"]:
 		frame = 2 + int(squirrel.steps * 12.0) % 2
-	draw_rect(Rect2((at + Vector2(-6, -2)).round(), Vector2(12, 2)), Color(0, 0, 0, 0.2))
-	WildlifeSheet.draw(self, squirrel.kind, frame, at, squirrel.facing)
+	elif frame == 0 and SQUIRRELS[squirrel.kind].get("bask", false) and not squirrel.get("perched", false):
+		frame = 3 # a marmot off its boulder is on its feet, grazing, not sprawled
+	# it comes out of its hole, or the grass, rather than out of thin air;
+	# and a burrower is gone down it as quickly
+	var alpha := clampf(float(squirrel.get("age", 10.0)) / 0.45, 0.0, 1.0)
+	if squirrel.state == "flee" and SQUIRRELS[squirrel.kind].get("burrow", false) and not squirrel.has("tree"):
+		alpha = minf(alpha, clampf(squirrel.time / 0.15, 0.0, 1.0))
+	if squirrel.state == "climb":
+		# head up the trunk, feet on the bark
+		alpha = clampf(squirrel.time / 0.2, 0.0, 1.0)
+		draw_set_transform(at.round(), -PI / 2.0, Vector2.ONE)
+		draw_texture_rect_region(WildlifeSheet.sheet(), Rect2(-WildlifeSheet.CELL.x / 2.0, -WildlifeSheet.CELL.y + 2.0, WildlifeSheet.CELL.x, WildlifeSheet.CELL.y),
+			WildlifeSheet.region(squirrel.kind, frame), Color(1, 1, 1, alpha))
+		draw_set_transform(Vector2.ZERO)
+		return
+	draw_rect(Rect2((at + Vector2(-6, -2)).round(), Vector2(12, 2)), Color(0, 0, 0, 0.2 * alpha))
+	WildlifeSheet.draw(self, squirrel.kind, frame, at, squirrel.facing, alpha)
+
+
+## A bat against the last of the light: a dark scrap a hand wide, wings
+## up, wings down, with its faint shadow jinking over the ground below.
+func _draw_bat(bat: Dictionary) -> void:
+	var p: Vector2 = bat.pos.round()
+	var dark := Color(0.05, 0.04, 0.06, 0.95)
+	var up := int(bat.time * 14.0) % 2 == 0
+	draw_rect(Rect2(p + Vector2(-5, 26), Vector2(10, 2)), Color(0, 0, 0, 0.14))
+	draw_rect(Rect2(p + Vector2(-1, -2), Vector2(3, 4)), dark)
+	draw_rect(Rect2(p + Vector2(-1, -3), Vector2(1, 1)), dark) # the ears
+	draw_rect(Rect2(p + Vector2(1, -3), Vector2(1, 1)), dark)
+	for side: int in [-1, 1]:
+		var x := 2 if side > 0 else -3
+		draw_rect(Rect2(p + Vector2(x, -3 if up else 0), Vector2(2, 3)), dark)
+		draw_rect(Rect2(p + Vector2(x + side * 2, -5 if up else 1), Vector2(2, 3)), dark)
+		draw_rect(Rect2(p + Vector2(x + side * 4, -4 if up else 3), Vector2(2, 2)), dark)
+		draw_rect(Rect2(p + Vector2(x + side * 6, -2 if up else 4), Vector2(1, 1)), dark)
