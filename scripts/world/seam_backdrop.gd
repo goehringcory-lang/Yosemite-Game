@@ -148,6 +148,17 @@ var _bands: Array[Rect2] = []
 ## What stands on them, back to front: [texture, top-left, tint] each.
 var _on_bands: Array = []
 var _band_chunks: Array[Node2D] = []
+## The woods being worked out a few rows a frame (see [method _lay_rows]),
+## or empty.
+var _job := {}
+## Time for a few rows of trees a frame (at least one row goes each frame),
+## and the most time working woods out may take before the rest is done at
+## once.
+var layout_budget_usec := 2500
+const LAYOUT_LATEST_MS := 400
+## How many times new woods have been worked out (tests count them: a
+## crossing must not work them out again).
+var layouts := 0
 
 ## Painting -> how deep its sky runs down from its top, column by column
 ## ([from x, to x, rows] each), written by tools/seams/wall_skies.py (reading
@@ -207,22 +218,64 @@ func _notification(what: int) -> void:
 ## and run on down over the painted sky ([param skies], one list of Rect2s
 ## per map, from [method skies_of]) to the cliff tops, or that band of blue
 ## between the woods and the cliffs reads as a river.
-func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = []) -> void:
-	if rect == _rect and maps == _maps and skies == _skies and places == _places:
+##
+## World lays the woods out from one of the two maps (see World._fit_camera),
+## so the same seam gives the same rect and maps from either side: crossing
+## it, or walking off and back, finds the woods already there (hidden while
+## no seam is open, not thrown away). [param soon] (walking up to a seam,
+## the woods still out of view) works new trees out a few rows a frame
+## (layout_budget_usec) instead of all at once, which stalled a frame for up
+## to 100 ms in Yosemite Village.
+func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false) -> void:
+	if not rect.has_area():
+		visible = false
+		set_process(false)
+		return
+	visible = true
+	set_process(true)
+	if rect == _rect and maps == _maps and skies == _skies and places == _places \
+			and (not _job.is_empty() or _look_key() == _look):
+		# wanted now (arriving, the view settling): the rows still to come
+		# are laid at once, so the woods aren't seen filling in
+		if not soon and not _job.is_empty():
+			_lay_rows(_job, 1 << 62)
+			_finish_layout(_job)
 		return
 	_rect = rect
 	_maps = maps
 	_skies = skies
 	_places = places
-	set_process(rect.has_area())
-	_lay_out()
+	layouts += 1
+	if soon:
+		_begin_layout()
+	else:
+		_lay_out()
 
 
 ## The woods turn with the year: the firs and cedars carry snow in winter,
-## the ferns go gold in fall, and the floor whitens while snow lies.
+## the ferns go gold in fall, and the floor whitens while snow lies (only
+## the floor and shade change for that, not the trees). Woods being worked
+## out a few rows a frame get their next rows.
 func _process(_delta: float) -> void:
-	if _look_key() != _look:
-		_lay_out()
+	if not _job.is_empty():
+		var late := Time.get_ticks_msec() - int(_job.started) > LAYOUT_LATEST_MS
+		if _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
+			_finish_layout(_job)
+		return
+	var look := _look_key()
+	if look == _look:
+		return
+	if look / 2 == _look / 2:
+		# only the snow on the floor changed
+		_look = look
+		_snowy = _snow() > SNOW_FLOOR
+		_floor = _floor_texture(_snowy)
+		_behind.queue_redraw()
+		_shadow.queue_redraw()
+		_band.queue_redraw()
+		return
+	layouts += 1
+	_begin_layout()
 
 
 func _look_key() -> int:
@@ -305,6 +358,18 @@ static func skies_of(region: Region, bounds: Rect2) -> Array[Rect2]:
 ## Works out what stands where: the trees and understory on their grid, each
 ## under the maps or over them, and the brush along the maps' edges.
 func _lay_out() -> void:
+	_begin_layout()
+	if not _job.is_empty():
+		_lay_rows(_job, 1 << 62)
+		_finish_layout(_job)
+
+
+## Starts working the woods out: clears the old ones, and lays the floor,
+## the bands over painted sky, the shade on the maps' edges and the brush
+## along them now (all quick, so the ground past the maps is never bare);
+## the trees on their grid come a few rows at a time (see [method _lay_rows]).
+func _begin_layout() -> void:
+	_job = {}
 	_under.clear()
 	_fringe.clear()
 	_chunk(self, [], _under_chunks)
@@ -353,17 +418,37 @@ func _lay_out() -> void:
 		woods.append(trees)
 		brushes.append(brush)
 		kinds.append(pair[1])
-	# [foot y, texture, top-left, tint] each
-	var under := []
+	# [foot y, texture, top-left, tint] each; the brush along the edges
+	# goes over the maps with the trees that reach over them
 	var over := []
-	var on_bands := []
+	for i in _maps.size():
+		var m := mini(i, brushes.size() - 1)
+		_line_edges(_maps[i], brushes[m], kinds[m], over)
 	# The grid: a column past the view either side, and down to where the
 	# tallest tree standing below the view still reaches into it. Most of it
 	# lies under a map: only the cells off them are looked at.
 	var first := Vector2i(floori(_area.position.x / SPACING) - 1, floori(_area.position.y / SPACING))
 	var last := Vector2i(floori(_area.end.x / SPACING) + 1, floori((_area.end.y + TALLEST) / SPACING))
-	var below := _below_view(first.x, last.x + 1)
-	for row in range(first.y, last.y + 1):
+	_job = {"started": Time.get_ticks_msec(), "woods": woods, "brushes": brushes, "kinds": kinds, "under": [], "over": over,
+			"on_bands": [], "first": first, "last": last, "row": first.y, "below": _below_view(first.x, last.x + 1)}
+
+
+## Works the grid rows of [param job] out until all are done (true) or the
+## clock passes [param until] (usec, Time.get_ticks_usec). At least one row
+## goes each call.
+func _lay_rows(job: Dictionary, until: int) -> bool:
+	var woods: Array = job.woods
+	var brushes: Array = job.brushes
+	var kinds: Array = job.kinds
+	var under: Array = job.under
+	var over: Array = job.over
+	var on_bands: Array = job.on_bands
+	var first: Vector2i = job.first
+	var last: Vector2i = job.last
+	var below: Array[Vector2i] = job.below
+	while job.row <= last.y:
+		var row: int = job.row
+		job.row = row + 1
 		var runs := _open_cells(first.x, row, last.x + 1 - first.x)
 		if row * SPACING >= _rect.end.y:
 			runs = _both(runs, below)
@@ -400,14 +485,19 @@ func _lay_out() -> void:
 					var plant: Texture2D = brush[kind]
 					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
 						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2])), _shade(_gap(root))])
-	for i in _maps.size():
-		var m := mini(i, brushes.size() - 1)
-		_line_edges(_maps[i], brushes[m], kinds[m], over)
-	_under = _back_to_front(under)
-	_fringe = _back_to_front(over)
+		if Time.get_ticks_usec() >= until:
+			break
+	return job.row > last.y
+
+
+## Puts the trees worked out in [param job] in, back to front.
+func _finish_layout(job: Dictionary) -> void:
+	_job = {}
+	_under = _back_to_front(job.under)
+	_fringe = _back_to_front(job.over)
 	_chunk(self, _under, _under_chunks)
 	_chunk(_over, _fringe, _fringe_chunks)
-	_on_bands = _back_to_front(on_bands)
+	_on_bands = _back_to_front(job.on_bands)
 	_chunk(_band, _on_bands, _band_chunks)
 
 

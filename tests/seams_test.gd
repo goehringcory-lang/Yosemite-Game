@@ -364,13 +364,53 @@ func _check_backdrop() -> void:
 	GameClock.day = 26
 	check(Seasons.snow_cover() > SeamBackdrop.SNOW_FLOOR, "snow lies late in winter (%.2f)" % Seasons.snow_cover())
 	woods._process(0.0)
+	for i in 1000:
+		if woods._job.is_empty():
+			break
+		woods._process(0.0)
 	check(woods._floor != summer_floor and woods._snowy, "and the woods' floor whitens with it")
 	check(woods._under.any(func(item: Array) -> bool: return item[0] == SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER)), "with the winter firs standing on it")
 	woods.cover(Rect2())
-	check(woods._under.is_empty() and woods._fringe.is_empty() and woods._shade_rects.is_empty() and not woods.is_processing(), "no seam, no woods")
+	check(not woods.visible and not woods.is_processing(), "no seam, no woods")
+	GameClock.season = GameClock.Season.SUMMER
+	_check_backdrop_moves(woods, merged, maps)
 	GameClock.season = was_season
 	GameClock.day = was_day
 	woods.queue_free()
+
+
+## Hiding the woods (no seam open) keeps them, so the same seam laid again
+## (walking off and back) brings them back without working them out again;
+## walking up to a new seam they're worked out a few rows a frame, and come
+## out the same as all at once.
+func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2]) -> void:
+	woods.cover(merged, maps)
+	var laid := woods.layouts
+	var under := woods._under.duplicate()
+	woods.cover(Rect2())
+	var start := Time.get_ticks_usec()
+	woods.cover(merged, maps)
+	var took := (Time.get_ticks_usec() - start) / 1000.0
+	check(woods.layouts == laid and woods.visible and woods._under == under,
+			"the same seam laid again brings the same woods back (%.2f ms)" % took)
+	# a new seam, walking up to it: a few rows a frame
+	var other: Array[Rect2] = [maps[0], Rect2(maps[0].end.x - 64, 300, 1600, 900)]
+	var other_rect := other[0].merge(other[1])
+	woods.cover(other_rect, other)
+	var whole := woods._under.duplicate()
+	woods.cover(Rect2())
+	woods.cover(Rect2(other_rect.position, other_rect.size + Vector2(2, 0)), other)
+	# a row a frame, so a fast computer still takes more than one
+	woods.layout_budget_usec = 0
+	woods.cover(other_rect, other, [], [], true)
+	var frames := 0
+	var worst := 0.0
+	while not woods._job.is_empty() and frames < 1000:
+		var t := Time.get_ticks_usec()
+		woods._process(0.0)
+		worst = maxf(worst, (Time.get_ticks_usec() - t) / 1000.0)
+		frames += 1
+	check(frames > 1 and woods._under == whole, "walking up to a new seam its woods are worked out over %d frames (slowest %.1f ms), the same as all at once" % [frames, worst])
 
 
 ## The birds and squirrels keep to the ground: none out in the woods or the
@@ -455,6 +495,7 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	# How far the view lags the player, and how much that changes from one
 	# frame to the next walking along before the seam, and over it.
 	var lag := Vector2.INF
+	var lag_before := Vector2.INF
 	var settled := 0.0
 	var lurch := 0.0
 	# What changes in the look as the player crosses: the woods past the maps
@@ -490,8 +531,11 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 				await get_tree().physics_frame
 			break
 		var now := _lag
-		if lag != Vector2.INF and i > 2:
-			settled = maxf(settled, (now - lag).length())
+		# over two frames, as the lurch is: how many physics ticks a frame
+		# gets varies, so one frame's change undersells the walk's own wobble
+		if lag_before != Vector2.INF and i > 2:
+			settled = maxf(settled, (now - lag_before).length())
+		lag_before = lag
 		lag = now
 	Input.action_release(action)
 	check(crossed and world.region.region_id == into, "%s: walking on leads into %s" % [from, into])
@@ -500,7 +544,7 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	check(jump < 24.0, "%s -> %s: the view doesn't jump over the seam (%.1f px)" % [from, into, jump])
 	check(woods_moved < 0.5 and woods_same, "%s -> %s: the woods past the maps move with them and don't change (%.1f px off)" % [from, into, woods_moved])
 	check(share_step < 0.1, "%s -> %s: the next area's share of the mist and air doesn't jump (%.2f)" % [from, into, share_step])
-	check(lurch < 2.0 * settled + 3.0, "%s -> %s: the view glides on without a lurch (its lag on the player changes by %.1f px over the seam, up to %.1f a frame before)" % [from, into, lurch, settled])
+	check(lurch < 2.0 * settled + 3.0, "%s -> %s: the view glides on without a lurch (its lag on the player changes by %.1f px over the seam, up to %.1f over two frames before)" % [from, into, lurch, settled])
 	check(player.get_parent() == world.region.entities and world.region.position == Vector2.ZERO,
 			"%s: the player is in its Entities and it sits at the origin" % into)
 	check(world.seam != null and world.seam.neighbor.region_id == from and world.seam.neighbor.is_inside_tree(),

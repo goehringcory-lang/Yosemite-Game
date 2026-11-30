@@ -70,6 +70,15 @@ var _room_windows: RoomWindows
 ## What each scanned sprite is (instance id -> KIND_*), kept for the region so
 ## a rescan only re-walks the tree instead of re-testing ~1000 sprites.
 var _kinds := {}
+## What the scans of the last few regions the player was in (and of the one
+## beside them, scanned ahead) found, by region instance id: {ids, grid,
+## glows, dynamic, lights} each (see _on_region_changed).
+var _scans := {}
+const KEEP_SCANS := 4
+## Regions being scanned ahead now, and the time for that a frame.
+var _prescanning := {}
+var _streaming := false
+const PRESCAN_BUDGET_USEC := 1500
 const KIND_NONE := 0
 const KIND_GLOW := 1
 const KIND_STATIC_OCCLUDER := 2
@@ -143,15 +152,152 @@ func _on_tree_changed(_node: Node) -> void:
 
 
 func _on_region_changed(region: Region) -> void:
+	# What lights and shades the light in each region (its still occluders'
+	# grid, in its own coordinates, and its moving ones, glows and lamps) is
+	# kept for when the player is back in it, often a moment later, walking
+	# to and fro over a seam, and is worked out ahead, a slice a frame, for
+	# the region laid out beside this one (see _prescan): scanning a region
+	# afresh on the crossing frame took up to 30 ms. A rescan follows a
+	# moment later (RESCAN) to catch what changed. Sprites keep their kinds
+	# (_kinds, by instance id) from region to region.
+	if _region != null and is_instance_valid(_region) and _region != region and not _region.indoors:
+		_keep_scan(_region.get_instance_id(), {"ids": _static_occ_ids, "grid": _static_grid, "glows": _glows,
+				"dynamic": _dynamic_occluders, "lights": _region_lights()})
+	if _kinds.size() > 60000:
+		_kinds.clear()
 	_region = region
 	_watch_region(region)
-	_kinds.clear()
-	_static_grid.clear()
-	_static_occ_ids.clear()
-	_tree_dirty = false
+	var key := region.get_instance_id() if region else 0
+	var kept: Dictionary = _scans.get(key, {})
+	_scans.erase(key)
 	_force_scan_in = 12.0
 	_scan_in = RESCAN
-	_scan()
+	if kept.is_empty() or region.indoors:
+		_static_occ_ids = PackedInt64Array()
+		_static_grid = {}
+		_tree_dirty = false
+		_scan()
+		return
+	_static_occ_ids = kept.ids
+	_static_grid = kept.grid
+	_glows = kept.glows
+	_dynamic_occluders = kept.dynamic
+	_lights = kept.lights
+	_lights.append_array(_player_lights())
+	_room_windows = null
+	# a look round soon for anything that came or went
+	_tree_dirty = true
+
+
+## Keeps a region's scan by its instance id, the last few only.
+func _keep_scan(key: int, scan: Dictionary) -> void:
+	_scans.erase(key)
+	_scans[key] = scan
+	while _scans.size() > KEEP_SCANS:
+		_scans.erase(_scans.keys()[0])
+
+
+## The lamps in the region (the lights in _lights that aren't the player's).
+func _region_lights() -> Array[PointLight2D]:
+	var lights: Array[PointLight2D] = []
+	var player := _player if is_instance_valid(_player) else null
+	for light in _lights:
+		if is_instance_valid(light) and (player == null or not player.is_ancestor_of(light)):
+			lights.append(light)
+	return lights
+
+
+func _player_lights() -> Array[PointLight2D]:
+	var lights: Array[PointLight2D] = []
+	if _player == null or not is_instance_valid(_player):
+		var world := get_parent()
+		_player = world.get_node_or_null("Player") if world else null
+	if _player:
+		for i in _player.get_child_count():
+			var child := _player.get_child(i)
+			if child is PointLight2D:
+				lights.append(child as PointLight2D)
+			elif child.get_child_count() > 0:
+				for sub in child.find_children("*", "PointLight2D", true, false):
+					lights.append(sub as PointLight2D)
+	return lights
+
+
+## Scans [param region] (laid out beside the one the player is in) ahead,
+## PRESCAN_BUDGET_USEC a frame, the way _scan would once the player is in
+## it, and keeps what it found for when they cross into it.
+func _prescan(region: Region) -> void:
+	if region == null or region == _region or region.indoors or region.entities == null:
+		return
+	var key := region.get_instance_id()
+	if _scans.has(key) or _prescanning.has(key):
+		return
+	_prescanning[key] = true
+	var player := _player if is_instance_valid(_player) else null
+	var statics: Array = []
+	var ids := PackedInt64Array()
+	var glows: Array[Sprite2D] = []
+	var dynamic: Array[CanvasItem] = []
+	var lights: Array[PointLight2D] = []
+	var skips := {}
+	# children still to look at, last first (so they come in tree order,
+	# as _collect_entities finds them)
+	var stack: Array[Node] = []
+	for i in range(region.entities.get_child_count() - 1, -1, -1):
+		stack.append(region.entities.get_child(i))
+	var until := Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
+	while not stack.is_empty():
+		if Time.get_ticks_usec() > until:
+			await get_tree().process_frame
+			until = Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
+			if not is_instance_valid(region) or not region.is_inside_tree() or region == _region:
+				_prescanning.erase(key)
+				return
+		# (a child freed since it was put on the stack is skipped)
+		var raw: Variant = stack.pop_back()
+		if not is_instance_valid(raw) or raw == player:
+			continue
+		var child := raw as Node
+		if child is PointLight2D:
+			lights.append(child as PointLight2D)
+			continue
+		if child is Sprite2D or child is AnimatedSprite2D:
+			var id := child.get_instance_id()
+			var kind: int = _kinds.get(id, -1)
+			if kind < 0:
+				kind = KIND_NONE
+				var parent := child.get_parent()
+				if child is Sprite2D and _is_night_glow(child as Sprite2D):
+					kind = KIND_GLOW
+				else:
+					if not skips.has(parent):
+						skips[parent] = _parent_skips(parent)
+					if not skips[parent] and _is_occluder(child as CanvasItem):
+						kind = KIND_DYNAMIC_OCCLUDER if _is_dynamic(child as CanvasItem, region.entities) else KIND_STATIC_OCCLUDER
+				_kinds[id] = kind
+			if kind == KIND_GLOW:
+				glows.append(child as Sprite2D)
+			elif kind == KIND_STATIC_OCCLUDER:
+				statics.append(child as CanvasItem)
+				ids.append(id)
+			elif kind == KIND_DYNAMIC_OCCLUDER:
+				dynamic.append(child as CanvasItem)
+		for i in range(child.get_child_count() - 1, -1, -1):
+			stack.append(child.get_child(i))
+	var grid := {}
+	var to_region := region.get_global_transform().affine_inverse()
+	for raw: Variant in statics:
+		if Time.get_ticks_usec() > until:
+			await get_tree().process_frame
+			until = Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
+			if not is_instance_valid(region) or not region.is_inside_tree() or region == _region:
+				_prescanning.erase(key)
+				return
+			to_region = region.get_global_transform().affine_inverse()
+		if is_instance_valid(raw):
+			_grid_add(grid, raw as CanvasItem, to_region)
+	_prescanning.erase(key)
+	_keep_scan(key, {"ids": ids, "grid": grid, "glows": glows, "dynamic": dynamic, "lights": lights})
 
 
 func _build_pipeline() -> void:
@@ -278,6 +424,12 @@ func _process(delta: float) -> void:
 		return
 
 	_set_running(true)
+	if not _streaming:
+		var world: Node = get_parent()
+		var stream: Variant = world.get("stream") if world else null
+		if stream is WorldStream:
+			_streaming = true
+			(stream as WorldStream).region_streamed_in.connect(_prescan)
 
 	_scan_in -= delta
 	_force_scan_in -= delta
@@ -411,25 +563,31 @@ var _draw_stamp := 0
 
 
 func _rebuild_static_grid(static_occs: Array[CanvasItem]) -> void:
-	_static_grid.clear()
+	_static_grid = {}
 	var to_region := _region.get_global_transform().affine_inverse()
 	for item in static_occs:
-		var rect := _rect_of(item)
-		var local_rect := (to_region * item.get_global_transform()) * rect
-		var fp := _footprint_of(local_rect)
-		var entry := [item, fp, -1]
-		var cx0 := floori(fp.position.x / GRID_CELL)
-		var cx1 := floori(fp.end.x / GRID_CELL)
-		var cy0 := floori(fp.position.y / GRID_CELL)
-		var cy1 := floori(fp.end.y / GRID_CELL)
-		for cy in range(cy0, cy1 + 1):
-			for cx in range(cx0, cx1 + 1):
-				var key := Vector2i(cx, cy)
-				var bucket: Variant = _static_grid.get(key)
-				if bucket == null:
-					_static_grid[key] = [entry]
-				else:
-					(bucket as Array).append(entry)
+		_grid_add(_static_grid, item, to_region)
+
+
+## Puts [param item]'s footprint (in its region's coordinates, by
+## [param to_region]) in the grid cells it covers.
+func _grid_add(grid: Dictionary, item: CanvasItem, to_region: Transform2D) -> void:
+	var rect := _rect_of(item)
+	var local_rect := (to_region * item.get_global_transform()) * rect
+	var fp := _footprint_of(local_rect)
+	var entry := [item, fp, -1]
+	var cx0 := floori(fp.position.x / GRID_CELL)
+	var cx1 := floori(fp.end.x / GRID_CELL)
+	var cy0 := floori(fp.position.y / GRID_CELL)
+	var cy1 := floori(fp.end.y / GRID_CELL)
+	for cy in range(cy0, cy1 + 1):
+		for cx in range(cx0, cx1 + 1):
+			var key := Vector2i(cx, cy)
+			var bucket: Variant = grid.get(key)
+			if bucket == null:
+				grid[key] = [entry]
+			else:
+				(bucket as Array).append(entry)
 
 
 func _collect_entities(node: Node, player: Node, static_occs: Array[CanvasItem], static_ids: PackedInt64Array) -> void:
@@ -473,11 +631,13 @@ func _collect_entities(node: Node, player: Node, static_occs: Array[CanvasItem],
 			_collect_entities(child, player, static_occs, static_ids)
 
 
-func _is_dynamic(item: CanvasItem) -> bool:
+func _is_dynamic(item: CanvasItem, entities: Node = null) -> bool:
 	if item is AnimatedSprite2D or item.has_meta("shadow_moves"):
 		return true
+	if entities == null:
+		entities = _region.entities
 	var node: Node = item.get_parent()
-	while node != null and node != _region.entities:
+	while node != null and node != entities:
 		if node is CharacterBody2D or node is RigidBody2D or node is AnimatableBody2D:
 			return true
 		node = node.get_parent()
