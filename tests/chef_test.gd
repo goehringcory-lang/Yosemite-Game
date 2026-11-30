@@ -1,6 +1,6 @@
 extends Node
 ## Plays the Ahwahnee chef's side story, The Chef's Larder: Lucien Marchand
-## in the dining room asks for wild strawberries and yerba buena, then leaves
+## in the dining room asks for wild strawberries and wild mint, then leaves
 ## his kitchen to meet you at the old black oak on the Tea Lawn, pulls the
 ## wild grape aside, and shows you the face carved in its bark.
 ## Run: godot --headless --path . res://tests/chef_test.tscn
@@ -69,7 +69,7 @@ func _play(world) -> void:
 	Inventory.add("wild_strawberry", 1)
 	Inventory.add("yerba_buena", 2)
 	lines = QuestLog.talk_to(CHEF)
-	check(Inventory.count("wild_strawberry") == 0 and Inventory.count("yerba_buena") == 0, "he takes the strawberries and the yerba buena")
+	check(Inventory.count("wild_strawberry") == 0 and Inventory.count("yerba_buena") == 0, "he takes the strawberries and the wild mint")
 	check(QuestLog.active.get(QUEST, -1) == 2 and said(lines, "old black oak"), "then sends you out to the old black oak")
 	check(not cook.is_here() and not cook.visible, "and leaves the dining room")
 

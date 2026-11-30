@@ -11,4 +11,4 @@ inputs = {"wild_strawberry": 2, "cow_clover": 2, "yerba_buena": 1}
 output_id = "wildflower_honey_cake"
 output_count = 2
 minutes = 45
-description = "Spring strawberries, clover, and yerba buena baked into two golden cakes that keep over a week."
+description = "Spring strawberries, clover, and wild mint baked into two golden cakes that keep over a week."

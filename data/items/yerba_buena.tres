@@ -10,8 +10,8 @@ region = Rect2(256, 0, 32, 32)
 [resource]
 script = ExtResource("2_futhe")
 id = "yerba_buena"
-display_name = "Yerba Buena"
-description = "A trailing native mint that brews a calming tea."
+display_name = "Wild Mint"
+description = "A native mint of wet ground by the river that brews a calming tea."
 icon = SubResource("AtlasTexture_j2qwg")
 forage_seasons = 3
 habitat = 4

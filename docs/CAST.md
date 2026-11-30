@@ -72,7 +72,7 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 
 ### Ahwahnee staff
 
-- **Lucien Marchand**, the Ahwahnee's head chef (1930s), invented like the Mountain Shop's two (`data/characters/staff/ahwahnee_chef.tres`). He works in the dining room (`scenes/story/content/ahwahnee_dining_room.tscn`) and gives one side story, *The Chef's Larder*: wild strawberries and yerba buena for a tart, and in return he takes you out to the old black oak at the edge of the Tea Lawn, pulls back the wild grape that hangs over its trunk, and shows you a face carved into the bark.
+- **Lucien Marchand**, the Ahwahnee's head chef (1930s), invented like the Mountain Shop's two (`data/characters/staff/ahwahnee_chef.tres`). He works in the dining room (`scenes/story/content/ahwahnee_dining_room.tscn`) and gives one side story, *The Chef's Larder*: wild strawberries and wild mint for a tart, and in return he takes you out to the old black oak at the edge of the Tea Lawn, pulls back the wild grape that hangs over its trunk, and shows you a face carved into the bark.
 - **The carved oak** (`CarvedOak`, `scripts/objects/carved_oak.gd`; art by `tools/hubs/ahwahnee32/carved_tree.py`) is invented. The carving shows a face with long hair, no regalia, and the chef says plainly that he doesn't know who carved it or who it shows, and that the story belongs to the families whose valley this was first. Because it depicts a Native person, the carving, its description and the chef's lines about it are **pending tribal review**; until that review, it's a placeholder.
 
 **Firefall Slab** is an invented route too: a stand-in for the many bolted friction climbs on the lower Glacier Point Apron, named for the Firefall that poured from the cliff above.
@@ -288,7 +288,7 @@ Wren's own story (invented, like Wren; Marty and Jo have parts in it):
   Anderson: Anderson's Iron ....... food worth 60 energy → Anderson's eyebolt (keepsake)
 After the Apron:
   McCauley: The Fall of Fire ...... ask Curry about the Firefall → 2 bread, Register entry
-  Enid Michael: Leave Some Behind . 2 yerba buena → elderberry sauce, toasted toyon, manzanita cider recipes
+  Enid Michael: Leave Some Behind . 2 wild mint → elderberry sauce, toasted toyon, manzanita cider recipes
   Hodges: Mounted Patrol .......... check on Anderson and Michael → 2 quickdraws
 After Nutcracker (the classics off the ladder):
   Bestor Robinson: The Long Way Up  food, climb the Royal Arches (5.7 A0, 16 pitches), tell him → cheese, dried apples
@@ -302,7 +302,7 @@ After Tuolumne (Muir's glacier first):
                                     (8 PM to 2 AM) → dry crusts recipe, 2 bread
   Muir: Above the Clouds .......... (summer and fall; after Cathedral Peak and Anderson's Cables) a night at
                                     Little Yosemite Valley, on top of Half Dome before 10 AM: the Valley under
-                                    cloud and your shadow in a glory; tell him → 3 dry crusts, 2 yerba buena
+                                    cloud and your shadow in a glory; tell him → 3 dry crusts, 2 wild mint
 The seasons, the hours, and the hubs past the Valley:
   Clark: The Big Trees ............ (after Swan Slab) a sequoia cone from the Grizzly Giant,
                                     Mariposa Grove at Wawona → pilot bread, apricots
@@ -313,7 +313,7 @@ The seasons, the hours, and the hubs past the Valley:
   Degnan: Snowbound ............... (winter only; after Bread for the Valley and Leave Some Behind)
                                     her flour from the El Portal railyard + toasted toyon → bread pudding recipe, 2 bread
   Chef Marchand: The Chef's Larder  (spring and summer; after The Guardian's Register) 4 wild strawberries,
-                                    2 yerba buena, then meet him at the old oak on the Tea Lawn
+                                    2 wild mint, then meet him at the old oak on the Tea Lawn
                                     → he shows you the carved face in its bark, 2 bread pudding
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring

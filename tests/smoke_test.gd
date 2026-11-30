@@ -44,7 +44,7 @@ func _ready() -> void:
 	for f: Forageable in forage.get_children():
 		match f.item.id:
 			"yerba_buena":
-				check(forage._touches_tile(f.cell, ForageSpawner.WATER_TILE), "yerba buena grows by the river")
+				check(forage._touches_tile(f.cell, ForageSpawner.WATER_TILE), "wild mint grows by the river")
 			"morel_mushroom", "miners_lettuce":
 				check(_near_oak(world, f.cell), "%s grows under a black oak" % f.item.display_name)
 	GameClock.season = GameClock.Season.FALL

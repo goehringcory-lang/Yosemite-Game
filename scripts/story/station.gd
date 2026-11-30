@@ -286,7 +286,7 @@ func _cook_in_pot(box: DialogueBox) -> void:
 				pot.append(action.trim_prefix("add:"))
 
 
-## "The pot holds 2 California Blackberries and 1 Yerba Buena (3 of 5)."
+## "The pot holds 2 California Blackberries and 1 Wild Mint (3 of 5)."
 static func pot_prompt(pot: Array) -> String:
 	if pot.is_empty():
 		return "The pot is empty. What goes in?"

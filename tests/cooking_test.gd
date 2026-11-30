@@ -139,7 +139,7 @@ func test_dishes() -> void:
 
 func test_effects() -> void:
 	var tea := Cooking.result_for(["yerba_buena", "yerba_buena"])
-	check(tea.effect == "steady" and tea.moves == 2 * Cooking.MOVES_PER_POTENCY, "two yerba buena: Steady for %d moves" % tea.moves)
+	check(tea.effect == "steady" and tea.moves == 2 * Cooking.MOVES_PER_POTENCY, "two wild mint: Steady for %d moves" % tea.moves)
 	var strong := Cooking.result_for(["coyote_mint", "coyote_mint", "coyote_mint", "coyote_mint", "coyote_mint"])
 	check(strong.moves == Cooking.MAX_EFFECT_MOVES, "an effect tops out at %d moves" % Cooking.MAX_EFFECT_MOVES)
 	var cancel := Cooking.result_for(["coyote_mint", "thimbleberry"])
