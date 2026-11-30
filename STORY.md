@@ -14,6 +14,19 @@ The Register fills up as the game goes on. It starts as Clark's book, and by the
 
 The search is the spine of the story, and its answer is the ending: the player is the missing Guardian (see "The missing Guardian" below).
 
+## The story tree
+
+The search for the lost Guardian is the **trunk**: it starts with Clark's Register on the first morning and ends in the cave under the Royal Arches. Four **branches** grow off it, and each one feeds the trunk with sightings of the missing Guardian (`StoryTree`, `scripts/story/story_tree.gd`):
+
+- **Climbing**: the guidebook's tick list, which tells the history of Yosemite climbing route by route, from Firefall Slab to the Nose and the Lyell ice (`QuestData.main_line`).
+- **Naturalist**: the press book and the field log, plant by plant and animal by animal, life zone by life zone (`QuestData.press_line`).
+- **Camera**: Ansel Adams's camera and his shot list (the `ansel_*` quests).
+- **Backcountry**: nights out, the wilderness and the High Sierra Camps (`StoryTree.BACKCOUNTRY`).
+
+The trunk has beats of its own, all Clark's: the Register (*The Guidebook*), *Asking After the Guardian* once the player has stood on the rim (he sends them to the first witnesses, Lamon, Jennie Curry and Enid Michael, and then names the four ways the Guardians before him went), *Under the Arches* once the Nose is climbed and he has told them about the tin box (look at the gap, don't go in), *The Guardian's Rounds* to the High Sierra Camps, *The Last Page*, and *The Lost Guardian*. The cave needs what `lost_guardian.tres` requires: the climbing branch (through the last page), the full press, and the Rounds. The camera stays optional, but its sightings are read back in the cave like the rest.
+
+The Journal's Quests tab shows the tree: the trunk on top (its step now, and a checklist of what the cave still waits on), then each branch with its own next step. When the last page is written, the narrator says what the cave still waits on and who has it, so the end of the book is never a dead end.
+
 Beside the Register runs a second book. Early on, **Enid Michael**, the ranger-naturalist who keeps the Museum's wildflower garden, hands the player an old **plant press** that came with a stack of bare sheets, each labeled "Collected for the Guardian of Yosemite." Nobody knows who that Guardian was, and Enid suspects the labels mean the one who's gone missing. Filling the press book, plant by plant, for the park's naturalists and rangers is the game's second storyline, and it carries the same mystery to the very end, where the player finds out the Guardian is themselves.
 
 ## The missing Guardian
@@ -27,7 +40,9 @@ How the game carries this:
 - **Sightings.** As the tick list climbs, people pass on what they've heard about the Guardian, and each sighting is something the player just did: a speck on the Apron at sunrise (Lamon), someone walking up to the rim without the trail (Curry), a Nutcracker ascent that left no scratch (Degnan), an axle taken and nothing else touched (Hodges), a figure in one of Ansel Adams's negatives he can't quite make out ("It looks a bit like you"), a headlamp on the Nose (Marty), a climber on the Lyell ice whom Muir's sheepherders take for the Guardian. They're story beats, and the Journal keeps them all under "The missing Guardian" (`GuardianSearch.SIGHTINGS`), so a player who walks past one can still read it.
 - **The keepers' timeline.** The Journal lists every Register character the player has met, in the order they had a hand in making the park, each with one plain sentence of what they did (`CharacterData.legacy` and `legacy_year`). These are facts, like the bio, not dialogue. Native people's entries are marked as placeholders pending tribal review.
 - **The case board.** The Journal puts the sightings and the press book's clues on one page, with a blank for each one still to come, so the mystery is something the player watches build. The last four sightings come from the press book's walk and the last page: a snow plant drawn and never picked (Jennie Curry), a figure in the Tuolumne heather (Ansel Adams), the Register carried the length of the valley (Wren), plants pressed and never signed (Bridget Degnan). The gap in the talus changes as they come in: cold air, then frost, then a glint when Clark sends the player in.
-- **The cave.** The mirror reads the sightings back ("Every sighting, the whole time"), and the keepers who reported them say so. Clark ends it: they were all looking for the Guardian, and the player was the one doing the looking.
+- **Clark's own search.** Clark doesn't only send the player out and wait. After the rim he has them ask the first witnesses what they saw (*Asking After the Guardian*), his beats after the first tick, Salathé's axle and the Nose come back to the Guardian, and once he has told them about the tin box he sends them to look at the gap, not into it (*Under the Arches*).
+- **The gap** only talks of a tin box once Clark has: it stays two fallen blocks until *What Grows Under the Giants*.
+- **The cave.** The mirror reads back the sightings the player actually has, a line for each branch ("On the walls: ...", "In the press book: ...", "Through the lens: ...", "In the backcountry: ..."), then "Every sighting, the whole time" (`GuardianMirror.read_back`, with each sighting's few words in `GuardianMirror.SHORT`). Only the people the player has met speak in the gathering. Clark ends it: they were all looking for the Guardian, and the player was the one doing the looking. The closing line tallies every branch the player walked.
 
 Sightings and worried lines never come from Native characters: anything new in their voices waits on tribal review.
 
