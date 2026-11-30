@@ -128,7 +128,7 @@ Yosemite Village is the hand-made hub you arrive at when you drive to the Valley
 
 The main storyline is one chain of quests (marked ★ in the Journal). Each one ends on a **tick**: a route topped out and logged in the climbing guidebook. The giver hands over the reward when you report back, so no main quest finishes without a climb. The only exceptions are the first (fetching the guidebook) and the last two (the last page, and the finale in the cave, which also needs the press book: see below).
 
-The main-line climbs climb the **Yosemite Decimal System** one grade at a time, from 5.5 on Firefall Slab to 5.13 on the Nose, climbed free. Marty explains the scale when he sells you the guidebook, Dick Leonard explains the Sierra Club's classes, and Robbins tells how the decimals were worked out at Tahquitz. The tick report and the journal show your hardest grade so far (`Guidebook.yds()` turns a grade into a number). `tests/cast_test.tscn` checks the ladder: one main-line climb per grade, each harder than the last.
+The main-line climbs climb the **Yosemite Decimal System** one grade at a time, from 5.5 on Firefall Slab to 5.13 on the Nose, climbed free, in the order of the Valley's climbing history (`ClimbHistory.ERAS`, the Journal's "Climbing history" section). History puts one climb out of grade order: Nutcracker (5.8, 1967), climbed clean after the 5.10 on Sentinel. Marty explains the scale when he sells you the guidebook, Dick Leonard explains the Sierra Club's classes, and Robbins tells how the decimals were worked out at Tahquitz. The tick report and the journal show your hardest grade so far (`Guidebook.yds()` turns a grade into a number). `tests/cast_test.tscn` checks the ladder: one main-line climb per grade, each harder than everything before it except Nutcracker, and every climb in history's order.
 
 Gear arrives in the order the routes need it, and a quest can hand over gear as each of its steps is finished (a step's `gear` key). `tests/cast_test.tscn` plays the chain and checks every climb's gear is in hand when it comes up.
 
@@ -139,15 +139,21 @@ Gear arrives in the order the routes need it, and a quest can hand over gear as 
 ★ 1b Fitted Out ............ Marty Kessler .................... lost rental shoes + 40 energy of food → climbing shoes,
                               chalk bag, harness, 5 quickdraws. Marty points you to Wren.
                                                                   grade
-★ 1c Looking for a Partner . Wren Alvarez, foot of the Apron .. 5.5   food, then TICK Firefall Slab (Wren belays, brings the rope)
+★ 1c Looking for a Partner . Wren Alvarez, foot of the Apron .. 5.5   food, then TICK Firefall Slab (Wren belays, brings the rope) → belay device
+     — Ropes Arrive, 1931-36 —
 ★ 2  Rock Climbing Section  Leonard, Swan Slab ................ 5.6   food, then TICK Swan Slab (top rope) → rope, 2 cams
-★ 3  Up the Apron .......... Eichorn, at Curry Village ........ 5.7   TICK Glacier Point Apron (the Grack) → 2 cams, 2 quickdraws (opens Glacier Point)
-★ 4  Clean Climbing ........ Robbins, at the Ahwahnee ......... 5.8   TICK Nutcracker, leaving no trace → belay device, 2 cams, 2 quickdraws
-★ 5  The Cathedral Spires .. Eichorn; Robinson's story first .. 5.9   TICK Higher Cathedral Spire → 2 quickdraws
-★ 6  Hard Steel ............ Salathé, Camp 4 ................. 5.10b Model A axle from El Portal, then TICK Steck-Salathé (Sentinel Rock) → 2 cams
+★ 3  Up the Apron .......... Eichorn, at Curry Village ........ 5.7   TICK Glacier Point Apron (the Grack) → 4 cams, 2 quickdraws (opens Glacier Point)
+★ 4  The Cathedral Spires .. Eichorn; Robinson's story first .. 5.9   TICK Higher Cathedral Spire (1934) → 2 quickdraws
+     — Hard Steel, 1946-50 —
+★ 5  Hard Steel ............ Salathé, Camp 4 ................. 5.10b Model A axle from El Portal, then TICK Steck-Salathé (Sentinel Rock) → 2 cams
+     — The Big Walls, A Question of Style, Climbing Clean, 1957-72 —
+★ 6  Clean Climbing ........ Robbins, at the Ahwahnee ......... 5.8   hear Harding on the 1958 Nose siege, come back → nuts;
+                              (a step down on purpose)          then TICK Nutcracker, leaving no trace → 2 quickdraws
+     — Free Climbing, 1973-78 —
 ★ 7  The East Face ......... Beverly Johnson, El Cap Meadow ... 5.11c food, then TICK Astroman (Washington Column) → 2 ascenders, portaledge
-★ 8  Separate Reality ...... Robbins .......................... 5.12a TICK Separate Reality (the west-end roof crack) → 2 cams
-★ 9  The Nose .............. Harding, El Capitan Meadow ....... 5.13  acorn cakes → aiders; food → haul bag; 30 acorns stored;
+★ 8  Separate Reality ...... Beverly Johnson .................. 5.12a TICK Separate Reality (the west-end roof crack) → 2 cams (the new kind)
+     — The Nose, Free —
+★ 9  The Nose .............. Harding, El Capitan Meadow ....... 5.13  acorn cakes → aiders; food → haul bag; 20 acorns stored;
                               (free)  then TICK The Nose, free → the road to Tuolumne
 ★ 10 Cathedral Peak ........ Muir, Tuolumne ................... 5.6   TICK Cathedral Peak → ice axe, crampons
 ★ 11 Living Ice ............ Muir ............................ ice   TICK Lyell Glacier

@@ -10,8 +10,8 @@ const CONTENT_DIR := "res://scenes/story/content/"
 const ROUTE_DIR := "res://data/routes/"
 const VISITOR_DIR := "res://data/characters/visitors/"
 ## The main storyline in order, from Clark's errand to the ending.
-const MAIN_ORDER := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron", "robbins_clean",
-	"eichorn_spires", "salathe_steel", "johnson_astroman", "robbins_roof", "harding_summit", "muir_cathedral", "muir_glacier", "clark_last_page"]
+const MAIN_ORDER := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron",
+	"eichorn_spires", "salathe_steel", "robbins_clean", "johnson_astroman", "robbins_roof", "harding_summit", "muir_cathedral", "muir_glacier", "clark_last_page"]
 const NATIVE_IDS := ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]
 
 var failures := 0
@@ -281,7 +281,9 @@ func _check_main_line() -> void:
 
 
 ## The main line climbs the Yosemite Decimal System one grade at a time,
-## from 5.5 on Firefall Slab to 5.13 on the Nose.
+## from 5.5 on Firefall Slab to 5.13 on the Nose, in the order of the Valley's
+## climbing history (ClimbHistory). History puts one climb out of grade order:
+## Nutcracker (1967), a 5.8 after the 5.10 on Sentinel, climbed a new way.
 func _check_grade_ladder() -> void:
 	var grades: Array[float] = []
 	var routes: Array[String] = []
@@ -296,9 +298,26 @@ func _check_grade_ladder() -> void:
 	check(routes.front() == "firefall_slab" and is_equal_approx(grades.front(), 5.0), "the ladder starts at 5.5 on Firefall Slab (%s)" % [grades])
 	check(routes.back() == "the_nose" and floori(grades.back()) == 13, "the ladder tops out at 5.13 on the Nose")
 	var whole := grades.map(func(g: float) -> int: return floori(g))
-	check(whole == [5, 6, 7, 8, 9, 10, 11, 12, 13], "one main-line climb per grade from 5.5 to 5.13 %s" % [routes])
-	for i in range(1, grades.size()):
-		check(grades[i] > grades[i - 1], "%s is harder than %s" % [routes[i], routes[i - 1]])
+	var sorted: Array = whole.duplicate()
+	sorted.sort()
+	check(sorted == [5, 6, 7, 8, 9, 10, 11, 12, 13], "one main-line climb per grade from 5.5 to 5.13 %s" % [routes])
+	var hardest := 0.0
+	for i in grades.size():
+		if routes[i] == "nutcracker":
+			check(grades[i] < hardest, "Nutcracker is the one step down the scale, after Sentinel")
+		else:
+			check(grades[i] > hardest, "%s is harder than everything before it" % routes[i])
+			hardest = grades[i]
+	# The climbs come in history's order, an era at a time.
+	var last_era := -1
+	for route_id in routes:
+		var era: Dictionary = ClimbHistory.era_of(route_id)
+		if era.is_empty():
+			check(route_id == ClimbHistory.SCHOOL_ROUTE, "%s belongs to an era of climbing history" % route_id)
+			continue
+		var at: int = ClimbHistory.ERAS.find(era)
+		check(at >= last_era, "%s (%s) comes after the climbs before it in history" % [route_id, era.title])
+		last_era = at
 	check(Guidebook.yds("5.10b") > Guidebook.yds("5.9") and Guidebook.yds("5.13+") > Guidebook.yds("5.13a"), "decimal grades sort as numbers, not text")
 
 
@@ -409,11 +428,11 @@ func _play_the_nose() -> void:
 	QuestLog.talk_to("beverly_johnson")
 	check(QuestLog.is_completed("johnson_astroman") and Gear.count("ascenders") == 2 and Gear.count("portaledge") == 1,
 		"Astroman earns Beverly Johnson's wall kit")
-	# 5.12: Robbins and Separate Reality.
-	QuestLog.talk_to("royal_robbins")
-	check(QuestLog.active.has("robbins_roof"), "Royal Robbins sets Separate Reality, 5.12")
+	# 5.12: Beverly Johnson again, and Separate Reality (1978).
+	QuestLog.talk_to("beverly_johnson")
+	check(QuestLog.active.has("robbins_roof"), "Beverly Johnson sets Separate Reality, 5.12")
 	QuestLog.record_climb("separate_reality")
-	QuestLog.talk_to("royal_robbins")
+	QuestLog.talk_to("beverly_johnson")
 	check(QuestLog.is_completed("robbins_roof") and Gear.count("cam") == 10, "the roof crack earns the last two cams")
 	# 5.13: the Nose.
 	QuestLog.talk_to("warren_harding")
