@@ -979,6 +979,9 @@ func _extra_loads(path: String) -> Array[String]:
 	var wild_path := Region.WILD_DRESSING_DIR + id + ".tscn"
 	if ResourceLoader.exists(wild_path):
 		scenes.append(wild_path)
+	var flora_path := Region.FLORA_DIR + id + ".tscn"
+	if ResourceLoader.exists(flora_path):
+		scenes.append(flora_path)
 	for scene in scenes:
 		if scene != path:
 			known.append(scene)

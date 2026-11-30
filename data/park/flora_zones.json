@@ -1,13 +1,22 @@
 {
   "_about": "Which trees stand where, by life zone (tools/flora/retree.py reads this and rewrites the trees in each area's scene; tests/flora_zones_test.gd holds every area to it). 'pool' rerolls the area's conifers by these weights, shaped by the ground each tree stands on (see AFFINITY in retree.py). 'convert' changes a share of one species to another. 'riparian' is the share of trees within three tiles of water that become river-bank broadleaves. 'talus' is the share of oaks and pines beside talus that become canyon live oak or bigleaf maple.",
   "limits_ft": {
-    "ponderosa": [0, 7000], "incense_cedar": [0, 7000], "black_oak": [0, 6500], "douglas_fir": [0, 6000],
+    "ponderosa": [0, 7000], "incense_cedar": [0, 7000], "black_oak": [0, 7000], "douglas_fir": [0, 6000],
     "gray_pine": [0, 4500], "blue_oak": [0, 3500], "live_oak": [0, 6000], "buckeye": [0, 4000], "redbud": [0, 4500],
     "alder": [0, 5500], "cottonwood": [0, 6500], "maple": [0, 6000], "dogwood_bloom": [0, 6500],
     "sugar_pine": [3000, 8000], "white_fir": [3500, 8000], "sequoia_giant": [4500, 7500],
     "jeffrey": [5500, 9600], "red_fir": [5800, 9500], "lodgepole": [5800, 10700], "juniper": [6000, 10000],
     "aspen": [6000, 10000], "western_white_pine": [7000, 10000], "hemlock": [7800, 10800],
-    "whitebark": [9000, 12000]
+    "whitebark": [8800, 12000]
+  },
+  "plant_limits_ft": {
+    "poppy": [0, 4000], "bush_lupine": [0, 4000], "whiteleaf_manzanita": [0, 5500], "milkweed": [3500, 5000],
+    "mountain_misery": [3000, 6500], "deerbrush": [3000, 6500], "azalea": [3500, 7000], "camas": [3500, 7000],
+    "leopard_lily": [4000, 7600], "snow_plant": [4000, 8800], "greenleaf_manzanita": [5000, 9000],
+    "chinquapin": [6000, 8400], "whitethorn": [5000, 8800], "mules_ears": [5500, 8600], "huckleberry_oak": [5500, 9800],
+    "pinemat": [6500, 10000], "mountain_pride": [5500, 10500], "elephant_heads": [7000, 10500],
+    "lupine_high": [8000, 10600], "bilberry": [8000, 11000], "red_heather": [8500, 11000], "sagebrush": [8500, 10600],
+    "cushion": [9800, 12500], "alpine_gold": [10000, 12500]
   },
   "valley": {"riparian": 0.6, "talus": 0.4, "convert": {"white_fir": {"douglas_fir": 0.2}}},
   "regions": {

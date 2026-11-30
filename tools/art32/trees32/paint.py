@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 
 import broadleaf as B  # noqa: E402
 import mountain as M  # noqa: E402
+import plants32 as P  # noqa: E402
 import pines  # noqa: E402
 from kit import scale2x  # noqa: E402
 
@@ -111,6 +112,11 @@ for _v, _s in (("a", (124, 260)), ("b", (108, 228))):
     _new(f"tree_cottonwood_{_v}", _s, lambda w, h, s, v=_v: M.cottonwood(w, h, v, s), extra=("fall", "winter"))
 for _v, _s in (("a", (72, 180)), ("b", (64, 156)), ("c", (56, 128))):
     _new(f"tree_aspen_{_v}", _s, lambda w, h, s, v=_v: M.aspen(w, h, v, s), extra=("fall", "winter"))
+
+# The shrubs, ground covers and wildflowers (plants32.py).
+for _name, (_size, _painter, _base, _extra) in P.PLANTS.items():
+    SIZES[_name] = _size
+    _add(_name, A, _painter, _base, _extra)
 
 # the homestead's acorn oaks: one sheet, spring | summer | fall | winter
 OAK_SHEET = A + "tree_oak_seasons.png"
