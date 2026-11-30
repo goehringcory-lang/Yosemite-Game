@@ -2060,6 +2060,18 @@
 			"name": "Snow Creek"
 		},
 		{
+			"exit_points": {},
+			"exits": [],
+			"hub": "yosemite_valley",
+			"id": "southside_woods",
+			"indoors": false,
+			"lonlat": [
+				-119.588,
+				37.738
+			],
+			"name": "Southside Woods"
+		},
+		{
 			"exit_points": {
 				"clouds_rest": {
 					"at": [

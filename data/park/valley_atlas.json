@@ -8,6 +8,7 @@
 		"yosemite_village": {"at": [0, 0], "bounds": [0, 0, 3840, 2048]},
 		"ahwahnee_meadow": {"at": [3776, 721], "bounds": [0, 0, 2048, 1152]},
 		"housekeeping_camp": {"at": [3776, 1809], "bounds": [0, 0, 2048, 1152]},
+		"southside_woods": {"at": [0, 1984], "bounds": [0, 0, 3840, 1024]},
 		"the_ahwahnee": {"at": [5760, -675], "bounds": [0, 0, 3072, 2048]},
 		"upper_pines": {"at": [8896, 1082], "bounds": [0, 0, 2048, 1536]},
 		"happy_isles": {"at": [10880, 695], "bounds": [0, 0, 2304, 1408]},

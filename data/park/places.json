@@ -1016,6 +1016,18 @@
 			"region": "snow_creek"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "southside_woods/Southside Woods",
+			"name": "Southside Woods",
+			"region": "southside_woods"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "southside_woods/Old Village Site",
+			"name": "Old Village Site",
+			"region": "southside_woods"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "sunrise_camp/Sunrise High Sierra Camp",
 			"name": "Sunrise High Sierra Camp",

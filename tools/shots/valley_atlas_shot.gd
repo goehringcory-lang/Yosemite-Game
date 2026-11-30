@@ -2,7 +2,8 @@ extends Node
 ## Screenshots of the Valley's two sides laid out as one map (ValleyAtlas):
 ## the corner where Leidig Meadow, the Village and Four Mile meet, wading the
 ## Merced at Leidig Meadow over to Four Mile on the south side, and Ahwahnee
-## Meadow's river with Housekeeping Camp on its far bank.
+## Meadow's river with Housekeeping Camp on its far bank, and Southside
+## Woods under the south wall.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/valley_atlas_shot.tscn
 
@@ -73,5 +74,14 @@ func _ready() -> void:
 	await _go(world, "housekeeping_camp", Vector2(900, 200))
 	await _snap(dir, "housekeeping", 120)
 	print("housekeeping: ", _laid(world))
+	# Southside Woods: south off the Village's road into the woods, and the
+	# Old Village's clearing.
+	await _go(world, "yosemite_village", Vector2(1280, 1880))
+	await _walk(world, "move_down", 160)
+	await _snap(dir, "southside_from_road", 60)
+	print("south of the road: in ", world.region.region_id, " ", _laid(world))
+	await _go(world, "southside_woods", Vector2(1280, 300))
+	await _snap(dir, "old_village", 120)
+	print("old village: ", _laid(world))
 	SaveManager.delete_save()
 	get_tree().quit()
