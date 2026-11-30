@@ -1790,6 +1790,49 @@
 				1568.0,
 				672.0
 			]
+		},
+		{
+			"id": "ulm_mule_shoe",
+			"region": "upper_long_meadow",
+			"title": "Thrown Mule Shoe",
+			"text": "In the grass beside the John Muir Trail, a mule shoe with two nails still in it. The pack strings that carry supplies up to Sunrise High Sierra Camp come up Long Meadow all summer, and now and then a mule throws a shoe.",
+			"rumor": "The packers bringing mules up to Sunrise camp say one of them threw a shoe somewhere in Long Meadow.",
+			"reward": {
+				"mule_shoe": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "meadow",
+				"place": "Long Meadow"
+			},
+			"pos": [
+				2120,
+				3240
+			]
+		},
+		{
+			"id": "ulm_echo_sunglasses",
+			"region": "upper_long_meadow",
+			"title": "Sunglasses at Echo Lake",
+			"text": "Folded on a granite slab at Echo Lake, a pair of sunglasses. Someone sat here to watch the light on Echo Peaks and walked off without them.",
+			"reward": {
+				"lost_sunglasses": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Echo Lake"
+			},
+			"pos": [
+				2192,
+				1176
+			]
 		}
 	]
 }
