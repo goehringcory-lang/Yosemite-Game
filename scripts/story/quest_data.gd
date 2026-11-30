@@ -34,7 +34,8 @@ extends Resource
 ##                on the Mist Trail
 ##   "photographed" count, shots (ids from Photos.SHOT_LIST): have these
 ##                pictures on Ansel's shot list, and at least this many of
-##                the list in all (see Photos)
+##                the list in all (see Photos), or of one group of the
+##                list if it names a group ("group": "Wilderness")
 ## Every step except "talk" is turned in by talking to the quest giver.
 ##
 ## Any step can also hand the player something the moment it's done:

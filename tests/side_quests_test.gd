@@ -113,8 +113,9 @@ func _play_dawn_chorus() -> void:
 
 func _play_bear_season() -> void:
 	new_game(GameClock.Season.SUMMER)
-	# (her summer side stories, the first night out and Leave No Trace, done already)
-	QuestLog.completed.append_array(["eichorn_apron", "hodges_patrol", "tabuce_acorns", "tabuce_chuckah", "hodges_first_night", "hodges_pack_setup"])
+	# (her summer side stories, the first night out, Leave No Trace and the
+	# John Muir Trail permit, done already)
+	QuestLog.completed.append_array(["eichorn_apron", "hodges_patrol", "tabuce_acorns", "tabuce_chuckah", "hodges_first_night", "hodges_pack_setup", "hodges_through_hike"])
 	var lines := QuestLog.talk_to("clare_hodges")
 	check(not QuestLog.active.has("hodges_bear_season") and said(lines, "fall"), "in summer Hodges says to come back in the fall")
 	set_clock(GameClock.Season.FALL, 10)

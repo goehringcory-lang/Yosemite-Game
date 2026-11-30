@@ -163,7 +163,27 @@ Back from the glacier, Clark doesn't go quiet if the last page is still waiting 
 
 ### Ansel's camera
 
-Ansel Adams's line in the story has always been that he photographs the valley and leaves the people out, and that the Register doesn't. The camera turns that round: he lends the player the Box Brownie his parents gave him in 1916 (*The Box Brownie*, offered any time after Clark's Register), asks for a portfolio (*A Portfolio*), and then gives the back wall of the studio to the player's prints (*The Back Wall*). His list of 25 pictures is a collection like the press book and the field log, but it asks for something those don't: being in the right place at the right hour. "The rest is light, and light is mostly waiting." It's a side line, never needed for the tick list or the finale. Nothing on the list is of Native people or their places as such, and the portrait line takes anyone who's about. The README's Photography section has the rules.
+Ansel Adams's line in the story has always been that he photographs the valley and leaves the people out, and that the Register doesn't. The camera turns that round, and his branch off the trunk follows his own life outward from the Valley floor to the wilderness:
+
+- **The Box Brownie** (any time after Clark's Register): he lends the player the camera his parents gave him in 1916. "The rest is light, and light is mostly waiting."
+- **A Portfolio** (8 pictures off his list) and **The Back Wall** (18): the list of pictures is a collection like the press book and the field log, but it asks for something those don't: being in the right place at the right hour.
+- **Across from Half Dome** (the Apron climb to the rim), then **Monolith**: after the first night out, the player stands on the Diving Board in the hour of afternoon light and photographs the face, as he did in 1927 with one plate left.
+- **The High Trip** (summer or fall, after Monolith and the portfolio): he has been the Sierra Club's High Trip photographer since 1928, and sends a box of glass plates up on Hank Lyle's mule string to Glen Aulin. With it come the back pages of his list: eleven Wilderness pictures, each a riddle with no place name ("the peak at the middle of the park, standing in a lake under its own face"), so the player has to work out where to go. Four finish the quest. Every High Sierra Camp has one, and so do Tenaya Lake, Clouds Rest, Little Yosemite, the Cathedral Lakes, the Lyell Fork and Donohue Pass. "It's very hard to fight for a place you've never seen."
+- **Sunrise at Sunrise** and **High Country Light** (the Lyell Glacier) send the player back up for light.
+- **Sierra Nevada: The John Muir Trail**, the branch's last story: his 1938 book for Walter Starr, which went to Washington and helped make Kings Canyon a park. The player photographs the park's stretch of the trail (Liberty Cap, Long Meadow, the Cathedral Lakes, the Lyell Fork and Donohue Pass, in any order, in any number of trips), and mails the prints to the Secretary of the Interior from Michael Kochakji's counter at Tuolumne. Ansel hears the President kept the book. "A photograph can't look after a place. All it can do is make somebody who's never been there want it to still be there. Then somebody has to go and do the looking after." His print of the player's own Donohue Pass goes on the cabin wall, and Ranger Hodges hears a Guardian sighting: someone mailed the whole trail to Washington, and signed none of it.
+
+It's a branch, never needed for the tick list or the finale. Nothing on the list is of Native people or their places as such, and the portrait line takes anyone who's about. The README's Photography section has the rules.
+
+### Into the wilderness
+
+Nearly 95 percent of Yosemite is designated wilderness, with no roads in it, and the backcountry branch is Ranger Clare Hodges's: a way of walking into it, one permit at a time, with the High Sierra Camps on the way.
+
+- **The First Night Out**: a permit, a bear canister, and a night in Little Yosemite Valley.
+- **Leave No Trace**: Marty fits a pack, and the player can make camp anywhere, off the trail and back from the water, or wake up beside a wilderness ranger.
+- **The Patrol Log** and the other High Sierra Camp stories below, and Muir's **Above the Clouds** on Half Dome.
+- **Happy Isles to Donohue Pass**, the branch's last story: a permit for the whole of the John Muir Trail in the park, about 37 miles. The walk starts at Happy Isles and moves on one stretch at a time (`ThroughHike`): Little Yosemite, then Sunrise or Merced Lake, then Cathedral Lakes, Tuolumne Meadows or Vogelsang, then Lyell Canyon and the pass. A drive up the Tioga Road skips nothing. It asks for two nights out on the way, in a camp the player would show a ranger or a bed at one of the canvas camps. In pieces is fine; in one go, never a morning under a roof of the player's own, Hodges stamps the permit in gold. On the pass, the park ends and the Ansel Adams Wilderness begins, and Hodges talks about the Wilderness Act: a place where people are visitors who don't remain. The stamped permit goes on the cabin wall, and Jennie Curry hears a packer's sighting of a walker on Donohue Pass at sunrise who'd come all the way from Happy Isles.
+
+The two branches meet on the trail: one walk can make Ansel's book and Hodges's permit both, but neither asks for the other. Their sightings go at the end of `GuardianSearch.SIGHTINGS` (with a few words each in `GuardianMirror.SHORT`), so the cave's mirror reads them back with the rest, under the camera and the backcountry (`StoryTree`).
 
 ### Wren's own story
 

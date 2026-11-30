@@ -555,7 +555,7 @@ func _refresh_list() -> void:
 				_check_line(true, entry.name + (" · %s" % when if when != "" else ""), DONE)
 				_line(entry.note, DIM)
 			else:
-				_check_line(false, "%s · %s" % [entry.name, entry.hint], Color.WHITE)
+				_check_line(false, "%s · %s" % ["?" if entry.get("riddle", false) else entry.name, entry.hint], Color.WHITE)
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 5
 	_list_body.add_child(gap)
