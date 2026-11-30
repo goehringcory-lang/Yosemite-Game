@@ -281,7 +281,14 @@ func interact(player: Player) -> void:
 	_update_frame(false)
 	_hop()
 	var speaker := character.display_name if character else ""
-	if character and Festivals.has_camp_talk(character.id):
+	if character and GuardianRounds.has_crew_talk(character.id):
+		# a camp's manager hands over the page the Guardian left (GuardianRounds)
+		player.can_act = false
+		var box := DialogueBox.open(player)
+		await box.say(GuardianRounds.crew_talk(character.id, speaker))
+		box.close()
+		player.can_act = true
+	elif character and Festivals.has_camp_talk(character.id):
 		# the High Sierra Camps' crews on a festival day, or taking a delivery
 		player.can_act = false
 		var box := DialogueBox.open(player)

@@ -49,6 +49,9 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/muir_cathedral.tres"),
 	preload("res://data/quests/bethel_trade.tres"),
 	preload("res://data/quests/muir_glacier.tres"),
+	# The Guardian's Rounds (GuardianRounds): a page from each High Sierra
+	# Camp, which the cave waits on.
+	preload("res://data/quests/clark_guardian_rounds.tres"),
 	preload("res://data/quests/lebrado_villages.tres"),
 	# More side stories, one or two per chapter
 	preload("res://data/quests/wren_apron.tres"),
@@ -405,7 +408,7 @@ func main_objective() -> Dictionary:
 ## The day of fall the Tioga Road closes (Park.SEASONAL).
 const TIOGA_CLOSES_DAY := 23
 ## Main-line and press-book quests that need the high country.
-const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope"]
+const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope", GuardianRounds.QUEST]
 
 
 ## True while the snow has shut the Tioga Road and the story is waiting on
@@ -702,6 +705,8 @@ func objective_text(quest: QuestData) -> String:
 		if is_step_done(step):
 			return "%s (done). Show %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
 		return "%s (%d of %d)" % [step.get("objective", ""), Photos.listed_count(), int(step.get("count", 0))]
+	if step.get("ability") == GuardianRounds.WALKED:
+		return step.get("objective", "") + GuardianRounds.progress_text()
 	if step.get("type") == "work":
 		# a run of work steps goes on to the next one without a talk between
 		var work := Stewardship.next_work_step(quest)

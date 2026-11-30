@@ -83,6 +83,10 @@ static func for_quest(quest: QuestData) -> Dictionary:
 				region = _routes.get(route, "")
 			"talk":
 				region = region_of(step.target)
+			"unlocked":
+				# the Guardian's rounds: the next High Sierra Camp still to visit
+				if quest.id == GuardianRounds.QUEST:
+					region = GuardianRounds.next_region()
 	if region == "":
 		region = region_of(quest.giver)
 	if region == "":

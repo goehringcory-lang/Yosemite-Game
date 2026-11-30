@@ -38,6 +38,7 @@ const SHORT := {
 	"muir_cassiope": "the figure in the Tuolumne heather",
 	"clark_last_page": "the Register carried the length of the valley",
 	"enid_full_press": "the plants pressed and never signed",
+	"clark_guardian_rounds": "the pages left at the five camps",
 }
 ## What they say, in order: [character id, line]. An empty id is the narrator.
 const GATHERING := [

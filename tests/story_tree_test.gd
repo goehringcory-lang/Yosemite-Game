@@ -167,5 +167,9 @@ func test_last_page() -> void:
 	var lines := QuestLog.write_final_entry(0)
 	check(said(lines, "Still waiting: ") and said(lines, "Enid Michael"),
 		"the last page points at what the cave still waits on (%s)" % [lines.map(func(l): return l.text)])
+	# (the camps' Rounds is a main-line step of its own; with it walked, the
+	# step names what's left)
+	if QuestLog.get_quest("clark_guardian_rounds"):
+		finish(["clark_guardian_rounds"])
 	var main := QuestLog.main_objective()
 	check(not main.is_empty() and main.objective.contains("Royal Arches"), "and so does the main story's step (%s)" % main.get("objective", ""))

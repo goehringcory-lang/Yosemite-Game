@@ -258,7 +258,7 @@ func _check_main_line() -> void:
 	var main: Array[QuestData] = QuestLog.QUESTS.filter(func(q: QuestData) -> bool: return q.main_line)
 	check(main.size() >= 10, "the main line has its quests (%d)" % main.size())
 	for quest in main:
-		if quest.id in ["clark_register", "shop_guidebook", "shop_outfit", "clark_last_page", "lost_guardian"]:
+		if StoryTree.is_trunk(quest.id) or quest.id in ["shop_guidebook", "shop_outfit"]:
 			continue # the errands for the guidebook and the first kit, the last page, and the finale in the cave
 		check(quest.steps.back().type == "climbed", "%s finishes on a tick in the guidebook" % quest.id)
 	for route in Guidebook.routes():
