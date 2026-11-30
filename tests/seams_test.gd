@@ -47,7 +47,10 @@ const SEAMS := {
 	"glen_aulin": ["ToTuolumne", "ToGrandCanyon"],
 	# West from Glen Aulin down the Grand Canyon of the Tuolumne.
 	"grand_canyon_tuolumne": ["ToGlenAulin"],
-	"vogelsang": ["ToTuolumne"],
+	"vogelsang": ["ToTuolumne", "MercedLakeTrail"],
+	# Down Fletcher Creek from Vogelsang to Merced Lake.
+	"fletcher_creek": ["ToVogelsang", "ToMercedLake"],
+	"merced_lake": ["FletcherCreekTrail"],
 	# Up Lyell Canyon to its head, and up the headwall toward Donohue Pass.
 	"lyell_canyon": ["ToTuolumne", "ToDonohuePass"],
 	"donohue_pass": ["ToLyellCanyon"],
@@ -160,6 +163,16 @@ func _ready() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	await _walk_across(world, "move_down", "sunrise_camp")
+	# West from Vogelsang down into Fletcher Creek, and from the foot of
+	# Fletcher Creek down into Merced Lake.
+	await world.go_to_region("vogelsang", "merced_lake_trail")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_left", "fletcher_creek")
+	await world.go_to_region("fletcher_creek", "south")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "merced_lake")
 	# From the head of Lyell Canyon up the headwall toward Donohue Pass.
 	await world.go_to_region("lyell_canyon", "south")
 	for i in 30:
