@@ -157,6 +157,11 @@ Gear arrives in the order the routes need it, and a quest can hand over gear as 
                               (free)  then TICK The Nose, free → the road to Tuolumne
 ★ 10 Cathedral Peak ........ Muir, Tuolumne ................... 5.6   TICK Cathedral Peak → ice axe, crampons
 ★ 11 Living Ice ............ Muir ............................ ice   TICK Lyell Glacier
+   Trunk beats (Clark's, not on the tick list; StoryTree.TRUNK):
+   · Asking After the Guardian  after the Apron: ask Lamon, Jennie Curry and Enid Michael what they saw → dried apples;
+                                Clark names the four branches (walls, plants and animals, the camera, nights out)
+   · Under the Arches ......... after What Grows Under the Giants and the Nose: look at the gap in the talus, don't go in
+                                → pilot bread; Clark says the cave waits on the book, the press and the high camps
 ★ 12 The Last Page ......... Clark: after Lucy Telles's and Maria Lebrado's stories → you write the last page
                               (pick one of four entries, or leave it blank; it's saved and shown in the journal)
                               → Clark leafs back through the book, and the season turns

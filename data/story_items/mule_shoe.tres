@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/mule_shoe.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "mule_shoe"
+display_name = "Mule Shoe"
+description = "A shoe thrown by one of the mules that pack supplies out to the High Sierra Camps. Narrower than a horse's, and worn bright at the toe from granite trail. Packers nail on a lot of them in a season."
+icon = ExtResource("1_icon")
