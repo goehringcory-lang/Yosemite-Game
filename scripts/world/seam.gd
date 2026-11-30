@@ -113,6 +113,53 @@ static func make(region: Region, exit: RegionExit, neighbor: Region, nudged := t
 	return seam
 
 
+## The seam along the whole edge [param region] and [param neighbor] share,
+## both placed in the ValleyAtlas and lying side by side there, with no road
+## between them: a riverbank, a meadow running on. Null if they don't.
+## [member exit] is left null (no exit marks the way); the stretch they share
+## is open (span), and the seam's point is its middle.
+static func beside(region: Region, neighbor: Region) -> Seam:
+	if neighbor.indoors or region.indoors:
+		return null
+	var at := ValleyAtlas.delta(region.region_id, neighbor.region_id)
+	if at == Vector2.INF:
+		return null
+	var bounds := region.get_bounds()
+	var theirs := neighbor.get_bounds()
+	theirs.position += at
+	var side := side_beside(bounds, theirs)
+	if side == Vector2i.ZERO:
+		return null
+	var seam := Seam.new()
+	seam.neighbor = neighbor
+	seam.offset = at
+	seam.side = side
+	var axis := 0 if side.y != 0 else 1
+	var lo := maxf(bounds.position[axis], theirs.position[axis])
+	var hi := minf(bounds.end[axis], theirs.end[axis])
+	var middle := (lo + hi) * 0.5
+	seam.point = _onto_edge(bounds, Vector2(middle, middle), side)
+	seam.span = Vector2(lo, hi)
+	return seam
+
+
+## Which edge of [param bounds] [param other] lies beside (sharing a stretch
+## of it, no further off it than a seam's overlap and a little), or ZERO.
+static func side_beside(bounds: Rect2, other: Rect2) -> Vector2i:
+	var slack := OVERLAP + 32.0
+	var shares_y := minf(bounds.end.y, other.end.y) - maxf(bounds.position.y, other.position.y) > slack
+	var shares_x := minf(bounds.end.x, other.end.x) - maxf(bounds.position.x, other.position.x) > slack
+	if shares_y and absf(other.end.x - bounds.position.x) <= slack:
+		return Vector2i.LEFT
+	if shares_y and absf(other.position.x - bounds.end.x) <= slack:
+		return Vector2i.RIGHT
+	if shares_x and absf(other.end.y - bounds.position.y) <= slack:
+		return Vector2i.UP
+	if shares_x and absf(other.position.y - bounds.end.y) <= slack:
+		return Vector2i.DOWN
+	return Vector2i.ZERO
+
+
 ## How far along the edge [param pos] is: y on an east or west edge, x on a
 ## north or south one.
 func _along(pos: Vector2) -> float:

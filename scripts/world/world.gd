@@ -1126,9 +1126,66 @@ func _update_seam(now := false, busy_ok := false) -> void:
 		if gap < best_gap:
 			best = found
 			best_gap = gap
+	# Areas side by side in the atlas with no road between (a riverbank, a
+	# meadow running on): the whole edge they share is a seam.
+	for id: String in _atlas_beside(region):
+		var neighbor: Region = _regions.get(id)
+		if neighbor == null:
+			if now:
+				neighbor = _get_region(id)
+			elif not _region_ready(id):
+				_want_loaded(id)
+				continue
+			else:
+				if not made and not busy_ok and _stepped_frame != Engine.get_process_frames():
+					made = true
+					_set_up_step(id, false)
+				continue
+		var found := _seam_beside(neighbor)
+		if found == null:
+			continue
+		var gap := found.gap_to(at)
+		if _same_seam(found, seam):
+			gap = gap - SEAM_SWAP if gap < SEAM_FAR else INF
+		if gap < best_gap:
+			best = found
+			best_gap = gap
 	if _same_seam(best, seam):
 		return
 	_lay_seam(best, not now)
+
+
+## The atlas areas lying side by side with [param r] along an edge where no
+## exit of r leads to them (see Seam.beside).
+func _atlas_beside(r: Region) -> Array:
+	if r.has_meta("atlas_beside"):
+		return r.get_meta("atlas_beside")
+	var ids: Array = []
+	if not r.indoors and ValleyAtlas.has(r.region_id):
+		var bounds := r.get_bounds()
+		for id: String in ValleyAtlas.ids():
+			if id == r.region_id:
+				continue
+			var side := Seam.side_beside(bounds, ValleyAtlas.rect_in(r.region_id, id))
+			if side == Vector2i.ZERO:
+				continue
+			var by_exit := false
+			for exit: RegionExit in _seam_exits(r):
+				if exit.target_region == id and Seam._side_of(bounds, r.to_local(exit.global_position), Seam.EXIT_SLACK) == side:
+					by_exit = true
+			if not by_exit:
+				ids.append(id)
+	r.set_meta("atlas_beside", ids)
+	return ids
+
+
+## The seam along the edge this region shares with atlas area [param neighbor].
+func _seam_beside(neighbor: Region) -> Seam:
+	var known: Dictionary = _seams.get_or_add(region.region_id, {})
+	var key := "beside:" + neighbor.region_id
+	if not known.has(key):
+		known[key] = Seam.beside(region, neighbor)
+	return known[key]
 
 
 ## How much of the next area's look the whole-screen effects take where the
@@ -1481,6 +1538,9 @@ func _preload_neighbors() -> void:
 		for exit in _seam_exits(region):
 			if not exit.target_region in targets:
 				targets.append(exit.target_region)
+		for id: String in _atlas_beside(region):
+			if not id in targets:
+				targets.append(id)
 		for node in _region_ways(region):
 			if is_instance_valid(node):
 				targets.append(node.target_region)
@@ -1732,7 +1792,7 @@ func _fit_limits(ease := false) -> void:
 		if not is_instance_valid(r):
 			continue
 		var theirs := _bounds_here(r)
-		var side := _side_beside(bounds, theirs)
+		var side := Seam.side_beside(bounds, theirs)
 		if side == Vector2i.ZERO:
 			continue
 		outer_lo = outer_lo.min(theirs.position)
@@ -1777,23 +1837,6 @@ func _fit_limits(ease := false) -> void:
 	camera.limit_top = want[1]
 	camera.limit_right = want[2]
 	camera.limit_bottom = want[3]
-
-
-## Which edge of [param bounds] [param other] lies beside (sharing a stretch
-## of it, no further off it than a seam's overlap and a little), or ZERO.
-static func _side_beside(bounds: Rect2, other: Rect2) -> Vector2i:
-	var slack := Seam.OVERLAP + 32.0
-	var shares_y := minf(bounds.end.y, other.end.y) - maxf(bounds.position.y, other.position.y) > slack
-	var shares_x := minf(bounds.end.x, other.end.x) - maxf(bounds.position.x, other.position.x) > slack
-	if shares_y and absf(other.end.x - bounds.position.x) <= slack:
-		return Vector2i.LEFT
-	if shares_y and absf(other.position.x - bounds.end.x) <= slack:
-		return Vector2i.RIGHT
-	if shares_x and absf(other.end.y - bounds.position.y) <= slack:
-		return Vector2i.UP
-	if shares_x and absf(other.position.y - bounds.end.y) <= slack:
-		return Vector2i.DOWN
-	return Vector2i.ZERO
 
 
 func _set_paused(paused: bool) -> void:

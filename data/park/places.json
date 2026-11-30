@@ -393,8 +393,8 @@
 		},
 		{
 			"hub": "yosemite_valley",
-			"key": "four_mile_trailhead/Sentinel Shallows",
-			"name": "Sentinel Shallows",
+			"key": "four_mile_trailhead/Sentinel Creek",
+			"name": "Sentinel Creek",
 			"region": "four_mile_trailhead"
 		},
 		{
@@ -623,12 +623,6 @@
 			"hub": "yosemite_valley",
 			"key": "housekeeping_camp/Housekeeping Camp",
 			"name": "Housekeeping Camp",
-			"region": "housekeeping_camp"
-		},
-		{
-			"hub": "yosemite_valley",
-			"key": "housekeeping_camp/Housekeeping Footbridge",
-			"name": "Housekeeping Footbridge",
 			"region": "housekeeping_camp"
 		},
 		{

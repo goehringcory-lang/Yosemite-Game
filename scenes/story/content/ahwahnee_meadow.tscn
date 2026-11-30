@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_r"]
 [ext_resource type="Resource" path="res://data/characters/maria_lebrado.tres" id="2_r"]
+[ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="fw_script"]
 
 [node name="AhwahneeMeadowStory" type="Node2D"]
 
@@ -9,3 +10,11 @@
 character = ExtResource("2_r")
 spot = "meadow"
 offset = Vector2(0, -40)
+
+
+[node name="HousekeepingHole" type="Node2D" parent="."]
+position = Vector2(1030, 1020)
+script = ExtResource("fw_script")
+kind = "hole"
+size = Vector2(340, 120)
+title = "Housekeeping Hole"

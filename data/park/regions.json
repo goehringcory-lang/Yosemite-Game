@@ -911,6 +911,13 @@
 		},
 		{
 			"exit_points": {
+				"big_oak_flat_junction": {
+					"at": [
+						3584,
+						240
+					],
+					"label": "El Portal Road"
+				},
 				"el_portal_market": {
 					"at": [
 						1680,
@@ -934,6 +941,7 @@
 				}
 			},
 			"exits": [
+				"big_oak_flat_junction",
 				"el_portal_market",
 				"el_portal_post_office",
 				"yosemite_view_lodge"
@@ -996,21 +1004,21 @@
 				"bridalveil_fall": {
 					"at": [
 						0,
-						736
+						224
 					],
 					"label": "Bridalveil Fall"
 				},
 				"union_point": {
 					"at": [
 						1040,
-						320
+						896
 					],
 					"label": "Four Mile Trail, up the switchbacks toward Glacier Point"
 				},
 				"yosemite_village": {
 					"at": [
 						2048,
-						736
+						64
 					],
 					"label": "Yosemite Village"
 				}
@@ -1446,14 +1454,14 @@
 				"curry_village": {
 					"at": [
 						2048,
-						480
+						384
 					],
 					"label": "Curry Village"
 				},
 				"yosemite_village": {
 					"at": [
 						0,
-						480
+						128
 					],
 					"label": "Yosemite Village"
 				}

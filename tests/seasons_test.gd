@@ -179,10 +179,10 @@ func test_falls() -> void:
 	var bridalveil := _sprite("BridalveilFall")
 	check(bridalveil != null and not (bridalveil.material as ShaderMaterial).get_shader_parameter("dry"), "Bridalveil still runs in fall")
 	set_date(SUMMER, 20)
-	world._enter_region("four_mile_trailhead", "arrival")
+	world._enter_region("curry_village", "arrival")
 	await get_tree().process_frame
-	var sentinel := _sprite("SentinelFall")
-	check(sentinel != null and (sentinel.material as ShaderMaterial).get_shader_parameter("dry"), "Sentinel Fall is dry by late summer")
+	var staircase := _sprite("StaircaseFalls")
+	check(staircase != null and (staircase.material as ShaderMaterial).get_shader_parameter("dry"), "Staircase Falls is dry by late summer")
 
 
 ## The animated drawing called [param node_name] (a Place can share its name).
