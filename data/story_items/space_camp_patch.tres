@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/space_camp_patch.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "space_camp_patch"
+display_name = "Space Camp Patch"
+description = "A round patch sewn by headlamp at Vogelsang: a cardboard rocket over a granite peak and the darkest sky in the park."
+icon = ExtResource("1_icon")

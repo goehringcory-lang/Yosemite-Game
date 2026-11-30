@@ -75,6 +75,13 @@ const ITEMS := [
 	# High Sierra Camps stories (HighSierraStory)
 	preload("res://data/story_items/hsc_mail_sack.tres"),
 	preload("res://data/story_items/hsc_patrol_log.tres"),
+	# High Sierra Camps festivals (Festivals.CAMP_FESTIVALS)
+	preload("res://data/story_items/flattened_box.tres"),
+	preload("res://data/story_items/paper_corsage.tres"),
+	preload("res://data/story_items/tinfoil_crown.tres"),
+	preload("res://data/story_items/megatron_ear.tres"),
+	preload("res://data/story_items/golden_spatula.tres"),
+	preload("res://data/story_items/space_camp_patch.tres"),
 	# Curios: hidden finds off the paths (Finds), worth trading
 	preload("res://data/story_items/rusty_piton.tres"),
 	preload("res://data/story_items/railroad_spike.tres"),

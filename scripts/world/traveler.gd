@@ -275,7 +275,15 @@ func interact(player: Player) -> void:
 	_face(player.global_position - global_position)
 	_update_frame(false)
 	_hop()
-	await DialogueBox.say_to(player, [{"speaker": character.display_name if character else "", "text": line_now()}])
+	# the High Sierra Camps' crews on a festival day, or with a box for Megatron
+	if character and Festivals.has_camp_talk(character.id):
+		player.can_act = false
+		var box := DialogueBox.open(player)
+		await Festivals.camp_talk(box, character.id)
+		box.close()
+		player.can_act = true
+	else:
+		await DialogueBox.say_to(player, [{"speaker": character.display_name if character else "", "text": line_now()}])
 	_talking = false
 	_held = 0.0
 	talked_to.emit()
