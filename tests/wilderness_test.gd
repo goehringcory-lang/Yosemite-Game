@@ -23,6 +23,10 @@ const SECTIONS := {
 		"ends": [["ToCathedralLakes", "cathedral_lakes", "JMTSouth"], ["ToSunriseCamp", "sunrise_camp", "JMTNorth"]],
 		"wild": 4,
 	},
+	"fletcher_creek": {
+		"ends": [["ToVogelsang", "vogelsang", "MercedLakeTrail"], ["ToMercedLake", "merced_lake", "FletcherCreekTrail"]],
+		"wild": 4,
+	},
 }
 ## How far from the trail's ground a hiker may step and still be on it.
 const TRAIL_REACH := 48.0

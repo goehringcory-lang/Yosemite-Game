@@ -128,6 +128,16 @@
 				"west"
 			]
 		},
+		"fletcher_creek": {
+			"merced_lake": [
+				"ToMercedLake",
+				"fletcher_creek_trail"
+			],
+			"vogelsang": [
+				"ToVogelsang",
+				"merced_lake_trail"
+			]
+		},
 		"four_mile_trailhead": {
 			"bridalveil_fall": [
 				"ToBridalveil",
@@ -238,6 +248,12 @@
 			"crane_flat": [
 				"ToCraneFlat",
 				"merced_grove"
+			]
+		},
+		"merced_lake": {
+			"fletcher_creek": [
+				"FletcherCreekTrail",
+				"south"
 			]
 		},
 		"mirror_lake": {
@@ -379,6 +395,10 @@
 			]
 		},
 		"vogelsang": {
+			"fletcher_creek": [
+				"MercedLakeTrail",
+				"east"
+			],
 			"tuolumne_meadows": [
 				"ToTuolumne",
 				"rafferty_creek_trail"
@@ -648,6 +668,58 @@
 				652,
 				2548,
 				708
+			]
+		},
+		"fletcher_creek": {
+			"east|exit:ToMercedLake": [
+				3120,
+				464,
+				2932,
+				708,
+				2900,
+				844,
+				2812,
+				1636,
+				2740,
+				1716,
+				2580,
+				1956,
+				2444,
+				2844,
+				2236,
+				3060,
+				2164,
+				3172,
+				2156,
+				3292,
+				2132,
+				3324,
+				1940,
+				4796
+			],
+			"south|exit:ToVogelsang": [
+				1936,
+				4720,
+				2100,
+				3476,
+				2100,
+				2756,
+				2452,
+				2196,
+				2532,
+				2108,
+				2612,
+				1828,
+				2620,
+				1708,
+				2700,
+				1484,
+				2740,
+				900,
+				3164,
+				476,
+				3188,
+				468
 			]
 		},
 		"glen_aulin": {
@@ -1366,10 +1438,8 @@
 				460,
 				3548,
 				196,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"camp@loop_hiker_fran|exit:FletcherCreekTrail": [
 				2120,
@@ -1382,10 +1452,8 @@
 				460,
 				3548,
 				196,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"camp@loop_hiker_kenji|exit:FletcherCreekTrail": [
 				2204,
@@ -1398,10 +1466,8 @@
 				460,
 				3548,
 				196,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"camp@loop_hiker_walt|exit:FletcherCreekTrail": [
 				2148,
@@ -1416,10 +1482,8 @@
 				460,
 				3548,
 				196,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"camp@ranger_dick_ewart|exit:FletcherCreekTrail": [
 				2160,
@@ -1432,10 +1496,8 @@
 				460,
 				3548,
 				196,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"corral@hsc_merced_lake_cook|kitchen@hsc_merced_lake_cook": [
 				2808,
@@ -1468,24 +1530,16 @@
 				880,
 				2900,
 				884,
-				3516,
-				252,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"corral@tuolumne_packer|exit:FletcherCreekTrail": [
 				2832,
 				880,
 				2900,
 				884,
-				3516,
-				252,
-				3716,
-				68,
 				3732,
-				68
+				20
 			],
 			"dining_tent@hsc_merced_lake_housekeeper|camp@hsc_merced_lake_housekeeper": [
 				2056,
@@ -3054,40 +3108,42 @@
 				1688
 			],
 			"merced_lake_trail|camp@loop_hiker_doris": [
-				144,
-				2880,
-				844,
-				2220,
-				1212,
-				2028,
+				112,
+				2960,
+				1204,
+				2068,
+				1292,
+				2068,
 				1396,
 				1972,
 				1392,
 				1968
 			],
 			"merced_lake_trail|camp@loop_hiker_fran": [
-				144,
-				2880,
-				900,
-				2172,
+				112,
+				2960,
+				1052,
+				2188,
+				1212,
+				2028,
 				1340,
 				1972
 			],
 			"merced_lake_trail|camp@loop_hiker_kenji": [
-				144,
-				2880,
-				820,
-				2244,
-				1212,
-				2028,
+				112,
+				2960,
+				1204,
+				2068,
+				1292,
+				2068,
 				1420,
 				1972
 			],
 			"merced_lake_trail|camp@loop_hiker_walt": [
-				144,
-				2880,
-				868,
-				2196,
+				112,
+				2960,
+				1052,
+				2188,
 				1212,
 				2028,
 				1364,
@@ -3096,26 +3152,32 @@
 				1968
 			],
 			"merced_lake_trail|camp@ranger_dick_ewart": [
-				144,
-				2880,
-				1004,
-				2068,
-				1060,
-				2068,
-				1220,
-				1996,
+				112,
+				2960,
+				1052,
+				2188,
+				1268,
+				1932,
 				1268,
 				1900,
 				1380,
 				1900
 			],
 			"merced_lake_trail|exit:ToTuolumne": [
-				144,
-				2880,
-				516,
+				112,
+				2960,
+				836,
 				2204,
+				836,
+				2028,
+				932,
+				1812,
+				932,
+				1740,
+				964,
+				1596,
 				1140,
-				1324,
+				1236,
 				1140,
 				1212,
 				1388,
@@ -3184,12 +3246,14 @@
 				1524,
 				692,
 				1948,
-				236,
-				2628,
-				220,
-				2676,
-				100,
-				2932
+				228,
+				2636,
+				228,
+				2668,
+				76,
+				2908,
+				12,
+				2964
 			],
 			"tuolumne_pass@loop_hiker_doris|exit:ToTuolumne": [
 				2112,
@@ -4063,6 +4127,13 @@
 				60
 			]
 		},
+		"fletcher_creek": {
+			"vogelsang": [
+				"LewisCreekTrail",
+				"lewis_creek_trail",
+				150
+			]
+		},
 		"four_mile_trailhead": {
 			"union_point": [
 				"FourMileTrail",
@@ -4204,11 +4275,6 @@
 				"EchoCreekTrail",
 				"merced_lake_trail",
 				270
-			],
-			"vogelsang": [
-				"FletcherCreekTrail",
-				"merced_lake_trail",
-				210
 			]
 		},
 		"north_dome": {
@@ -4319,15 +4385,15 @@
 			]
 		},
 		"vogelsang": {
+			"fletcher_creek": [
+				"LewisCreekTrail",
+				"lewis_creek_trail",
+				150
+			],
 			"lyell_canyon": [
 				"IrelandCreekTrail",
 				"ireland_creek_trail",
 				200
-			],
-			"merced_lake": [
-				"MercedLakeTrail",
-				"fletcher_creek_trail",
-				210
 			]
 		},
 		"wawona": {

@@ -91,6 +91,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fletcher_north"]
+size = Vector2(128, 32)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exn7o"]
 size = Vector2(140, 33.12)
 
@@ -2366,14 +2369,6 @@ label = "Echo Creek Trail, up past Echo Valley to Sunrise High Sierra Camp"
 target_region = "sunrise_camp"
 target_spawn = "merced_lake_trail"
 minutes = 270
-closure = "tioga_road"
-
-[node name="FletcherCreekTrail" parent="Entities" unique_id=1469143722 instance=ExtResource("39_ehwxb")]
-position = Vector2(3728, 80)
-label = "Fletcher Creek Trail, up past Emeric Lake to Vogelsang High Sierra Camp"
-target_region = "vogelsang"
-target_spawn = "merced_lake_trail"
-minutes = 210
 closure = "tioga_road"
 
 [node name="TreeWhiteFir75" type="StaticBody2D" parent="Entities" unique_id=2057745356]
@@ -5985,6 +5980,16 @@ radius = 160
 show_on_map = true
 
 [node name="Exits" type="Node2D" parent="." unique_id=1566269184]
+
+[node name="FletcherCreekTrail" type="Area2D" parent="Exits" unique_id=1469143730]
+position = Vector2(3728, 0)
+script = ExtResource("69_d56es")
+label = "Fletcher Creek Trail, up toward Emeric Lake and Vogelsang"
+target_region = "fletcher_creek"
+target_spawn = "south"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/FletcherCreekTrail" unique_id=1469143731]
+shape = SubResource("RectangleShape2D_fletcher_north")
 
 [node name="WashburnLakeTrail" type="Area2D" parent="Exits" unique_id=1161307427]
 position = Vector2(3952, 784)

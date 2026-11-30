@@ -50,6 +50,13 @@ func _ready() -> void:
 	SaveManager.save_path = "user://renderer_tour_save.json"
 	SaveManager.delete_save()
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
+	# The woods past the map edges are worked out a few rows a frame, for so
+	# many microseconds each (SeamBackdrop.layout_budget_usec): how far they
+	# get in the frames before a picture depends on how fast the machine is,
+	# so a faster run showed a square of bare ground where a slower one had
+	# trees (the Ahwahnee at 10 and 19:30 in CI). Here they're all laid out
+	# in the frame they start, the same on every machine and renderer.
+	world.backdrop.layout_budget_usec = 1 << 40
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame

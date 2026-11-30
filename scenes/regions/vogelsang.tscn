@@ -67,6 +67,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fletcher_west"]
+size = Vector2(32, 128)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a5gs1"]
 size = Vector2(288, 47.52)
 
@@ -6732,12 +6735,12 @@ collision_mask = 0
 texture = ExtResource("47_hjrk6")
 offset = Vector2(0, -8)
 
-[node name="MercedLakeTrail" parent="Entities" unique_id=1916070403 instance=ExtResource("91_mltrl")]
-position = Vector2(96, 2944)
-label = "Fletcher Creek Trail, down past Emeric Lake to Merced Lake"
-target_region = "merced_lake"
-target_spawn = "fletcher_creek_trail"
-minutes = 210
+[node name="LewisCreekTrail" parent="Entities" unique_id=1916070403 instance=ExtResource("91_mltrl")]
+position = Vector2(1840, 3808)
+label = "Lewis Creek Trail, over Vogelsang Pass and down Lewis Creek toward Merced Lake"
+target_region = "fletcher_creek"
+target_spawn = "lewis_creek_trail"
+minutes = 150
 closure = "tioga_road"
 
 [node name="IrelandCreekTrail" parent="Entities" unique_id=1871018704 instance=ExtResource("91_mltrl")]
@@ -6796,8 +6799,11 @@ position = Vector2(1616, 3088)
 [node name="vogelsang_pass" type="Marker2D" parent="Markers" unique_id=474038168]
 position = Vector2(1840, 3728)
 
+[node name="lewis_creek_trail" type="Marker2D" parent="Markers" unique_id=474038169]
+position = Vector2(1808, 3712)
+
 [node name="merced_lake_trail" type="Marker2D" parent="Markers" unique_id=989630463]
-position = Vector2(144, 2880)
+position = Vector2(112, 2960)
 
 [node name="evelyn_lake_trail" type="Marker2D" parent="Markers" unique_id=1871018705]
 position = Vector2(2224, 1440)
@@ -6861,6 +6867,16 @@ radius = 192
 show_on_map = true
 
 [node name="Exits" type="Node2D" parent="." unique_id=492838702]
+
+[node name="MercedLakeTrail" type="Area2D" parent="Exits" unique_id=1916070410]
+position = Vector2(0, 2960)
+script = ExtResource("50_vhwo6")
+label = "Fletcher Creek Trail, down the meadows toward Emeric Lake and Merced Lake"
+target_region = "fletcher_creek"
+target_spawn = "east"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/MercedLakeTrail" unique_id=1916070411]
+shape = SubResource("RectangleShape2D_fletcher_west")
 
 [node name="ToTuolumne" type="Area2D" parent="Exits" unique_id=845979791]
 position = Vector2(1872, 0)
