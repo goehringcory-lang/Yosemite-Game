@@ -38,6 +38,20 @@ func _settle() -> void:
 		await get_tree().process_frame
 
 
+## Settles, then waits out anything passing over the HUD (a card for
+## something picked up, a message): the signs step back while one is up, and
+## which frame it clears on depends on the machine.
+func _settle_signs(signs: Wayfinding) -> void:
+	await _settle()
+	for i in 1600:
+		if signs._alpha > 0.9 and not signs._signs.is_empty():
+			break
+		await get_tree().process_frame
+	# one more look round, so the set is this spot's
+	for i in 60:
+		await get_tree().process_frame
+
+
 func _ready() -> void:
 	SaveManager.save_path = "user://wayfinding_test_save.json"
 	SaveManager.delete_save()
@@ -66,7 +80,7 @@ func _ready() -> void:
 	village.free()
 
 	await world.go_to_region("yosemite_village", "arrival")
-	await _settle()
+	await _settle_signs(signs)
 	check(signs._signs.has("Half Dome") and signs._signs["Half Dome"].dir.x > 0.9, "from the Village a sign points east to Half Dome")
 	var unknown := signs._signs.keys().filter(func(k: String) -> bool: return k.begins_with("?"))
 	check(not unknown.is_empty(), "and a ? points somewhere you haven't been (%s)" % [unknown])
@@ -81,7 +95,7 @@ func _ready() -> void:
 	# Walk into an area and its ? goes. (From the meadow's east end, Leidig
 	# is near enough to point to.)
 	world.player.global_position = world.region.to_global(Vector2(1600, 720))
-	await _settle()
+	await _settle_signs(signs)
 	var key := Discoveries.key_for("leidig_meadow", "Leidig Meadow")
 	var toward_leidig := "?" + key
 	check(signs._signs.has(toward_leidig), "a ? points east toward Leidig Meadow, not yet walked into (%s, at %s)" % [signs._signs.keys(), world.region.to_local(world.player.global_position)])

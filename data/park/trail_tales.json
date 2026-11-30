@@ -1,0 +1,1185 @@
+{
+	"_note": "Trail tales and trail meetings (TrailTales, scripts/story/trail_tales.gd). Tale and meeting ids are saved: never change them. Everyone here is invented, not a historical figure, and nobody is from the Native cast. Offsets are [x, y] pixels from the marker. Seasons are GameClock.Season numbers (0 spring, 1 summer, 2 fall, 3 winter).",
+	"tales": [
+		{
+			"id": "tin_box",
+			"title": "The Tin Box",
+			"who": "Marian Hollis",
+			"look": "loop_hiker_doris",
+			"seasons": [
+				1,
+				2
+			],
+			"hearsay": "There's a woman going camp to camp with a little tin box in her pack. She holds onto it at dinner. Wouldn't say what's in it. Last I saw her was at Vogelsang.",
+			"waiting": "That woman with the tin box asked after you. She's still up there, waiting on somebody.",
+			"ending": "You stood with Marian on Donohue Pass while Frank went out on the wind.",
+			"keepsake": "franks_tin_cup",
+			"chapters": [
+				{
+					"region": "vogelsang",
+					"near": "dining_tent",
+					"offset": [
+						70,
+						40
+					],
+					"hours": [
+						16,
+						20.5
+					],
+					"kind": "ask",
+					"lines": [
+						"Frank and I came to this camp every August for thirty-one years. This is my first August without him.",
+						"He's in this box. The park gave me a permit to scatter him, as long as it's well away from the trails and the water.",
+						"He told me where, once, and I've gone and forgotten. A pass, he said, where you can see the glacier and the whole way home."
+					],
+					"question": "Where might Frank have meant?",
+					"options": [
+						"Donohue Pass, at the head of Lyell Canyon, under the Lyell Glacier",
+						"Glacier Point, by the snack stand",
+						"The bottom of Tenaya Lake"
+					],
+					"wrong": "Marian laughs, a little. \"No. Frank hated a crowd, and he couldn't swim.\"",
+					"thanks": "Donohue. Of course it was Donohue. He used to say the glacier was the last of the ice that carved the whole Valley.",
+					"lead": "I'll walk down to Lyell Canyon and camp by the river a night or two. I'm slow these days. Come find me if you're going that way.",
+					"reward": {
+						"dried_apricots": 2,
+						"chocolate_bar": 1
+					}
+				},
+				{
+					"region": "lyell_canyon",
+					"near": "lyell_fork_camp",
+					"offset": [
+						60,
+						36
+					],
+					"hours": [
+						8,
+						18
+					],
+					"after_days": 1,
+					"kind": "find",
+					"lines": [
+						"Oh, it's you. I'm all right. I'm a fool, but I'm all right.",
+						"The wind took my permit off the rock while I was eating. It went into the willows by the river. I can't do this without it."
+					],
+					"late": [
+						"There you are. I've been here four days. The marmots know me by name now.",
+						"I'd have gone on, but the wind took my permit into the willows, and I can't do this without it."
+					],
+					"thing": {
+						"name": "Marian's permit",
+						"icon": "wilderness_permit",
+						"near": "lyell_fork_camp",
+						"offset": [
+							-230,
+							60
+						]
+					},
+					"found_lines": [
+						"A folded park permit, caught in a willow root at the water's edge. \"Special Use: Scattering of Remains. Hollis, F.\""
+					],
+					"thanks": "Thank you. I know it's only paper. But Frank always did things properly, so I will too.",
+					"lead": "I'll go up over the top tomorrow, early, before the clouds build. To Donohue Pass. I'd like it if somebody was there.",
+					"reward": {
+						"pilot_bread": 2
+					}
+				},
+				{
+					"region": "donohue_pass",
+					"near": "donohue_pass",
+					"offset": [
+						-60,
+						40
+					],
+					"hours": [
+						6,
+						12
+					],
+					"after_days": 1,
+					"kind": "witness",
+					"lines": [
+						"You came. Good. Look, there's the glacier, and down there is the whole canyon we walked.",
+						"Stand with me a minute. I don't need you to say anything."
+					],
+					"late": [
+						"I waited for you. Frank would have liked that, the waiting. He was never on time for anything.",
+						"Stand with me a minute. I don't need you to say anything."
+					],
+					"watch": "Marian opens the tin and tips it into the wind, off the rocks and well away from the trail. The ash goes out over the snowfield and is gone. She stands there a long time.",
+					"minutes": 30,
+					"thanks": "Thirty-one years. Here: this was his cup. He drank cowboy coffee out of it every morning at Vogelsang. It ought to keep walking.",
+					"lead": "I'll go down slow. I don't think I'll be back up here. But I'm glad I came.",
+					"reward": {
+						"franks_tin_cup": 1,
+						"trail_mix": 2
+					}
+				}
+			]
+		},
+		{
+			"id": "then_and_now",
+			"title": "Then and Now",
+			"who": "Dr. Lena Marsh",
+			"look": "visitor_photographer",
+			"seasons": [
+				1,
+				2
+			],
+			"hearsay": "Up at May Lake there's a photographer with a tripod and a stack of old photographs. She stands exactly where the old ones were taken and takes the same picture again.",
+			"waiting": "Your photographer friend with the old prints was asking if anyone had seen you. She's still out there with her tripod.",
+			"ending": "You helped Lena re-take the 1883 photograph of the Lyell Glacier, and saw how much ice is gone.",
+			"keepsake": "repeat_photograph",
+			"chapters": [
+				{
+					"region": "may_lake",
+					"near": "view_south",
+					"offset": [
+						60,
+						30
+					],
+					"hours": [
+						9,
+						17
+					],
+					"kind": "find",
+					"lines": [
+						"It's called repeat photography. I find where an old picture was taken, stand on that exact spot, and take it again.",
+						"This print of Mount Hoffmann is from the 1890s. Same rocks, same lake. But I've dropped my lens cap somewhere along the shore, and I can't shoot into this sun without it."
+					],
+					"thing": {
+						"name": "a lens cap",
+						"icon": "lost_headlamp",
+						"near": "lake",
+						"offset": [
+							200,
+							60
+						]
+					},
+					"found_lines": [
+						"A small black lens cap, sitting on a slab of granite by the water."
+					],
+					"thanks": "You found it! Now look: the old photo, and the real thing. The mountain hasn't moved. The trees have filled in. A hundred years is nothing to granite.",
+					"lead": "Next I'm going over to Merced Lake. There's a print of the old camp there I've wanted to match for years.",
+					"reward": {
+						"trail_mix": 1,
+						"dried_apples": 2
+					}
+				},
+				{
+					"region": "merced_lake",
+					"near": "lake",
+					"offset": [
+						-70,
+						40
+					],
+					"hours": [
+						9,
+						17
+					],
+					"after_days": 2,
+					"kind": "ask",
+					"lines": [
+						"Here's the old photograph of this shore. See all those tents, right down at the water? Now look at it today.",
+						"The camping moved back from the lake years ago, and the bare ground has grown in with sedge again."
+					],
+					"late": [
+						"I wondered if you'd come. I've taken this picture nine times now, waiting. They're all the same, which is the point.",
+						"See all those tents in the old print, right down at the water? Now look at the shore today."
+					],
+					"question": "Why do they ask people to camp back from the water?",
+					"options": [
+						"Trampled shorelines wash into the lake, and the plants there take years to grow back",
+						"So the fish can sleep",
+						"Because the mosquitoes are worse back in the trees"
+					],
+					"wrong": "She smiles. \"Not quite. Look at the shore in the old print, and then at this one.\"",
+					"thanks": "That's it. Every photograph I take is a little story about what changed. This one's a happy story.",
+					"lead": "Now for the hard one. In 1883 a geologist named Israel Russell photographed the Lyell Glacier. I'm going up to Donohue to stand where he stood.",
+					"reward": {
+						"cheddar_wedge": 1,
+						"whitebark_pine_nuts": 2
+					}
+				},
+				{
+					"region": "donohue_pass",
+					"near": "lyell_glacier",
+					"offset": [
+						50,
+						50
+					],
+					"hours": [
+						9,
+						16
+					],
+					"after_days": 3,
+					"kind": "witness",
+					"lines": [
+						"This is the spot. Hold the old print up next to the real thing for me, would you? Right there.",
+						"In 1883 the ice came all the way down to that bench. Watch while I take it."
+					],
+					"late": [
+						"There you are. I've been camped under this glacier for days, waiting for clear light. Today's the day.",
+						"Hold the old print up next to the real thing for me, would you? Right there."
+					],
+					"watch": "The shutter clicks. In the old print the glacier fills the cirque, white down to the rocks below. Today it is a thin gray sheet high under the peak, with bare, polished granite where the ice used to be.",
+					"minutes": 30,
+					"thanks": "Most of the ice is gone. It has nearly stopped moving. That's what the pictures are for, so nobody can say it didn't happen. Here, keep a print of the pair.",
+					"lead": "I'll go home and put them side by side on the wall. Then I'll come back in ten years and do it again.",
+					"reward": {
+						"repeat_photograph": 1,
+						"chocolate_bar": 2
+					}
+				}
+			]
+		},
+		{
+			"id": "first_season",
+			"title": "First Season",
+			"who": "Teo Alvarez",
+			"look": "visitor_ccc_worker",
+			"seasons": [
+				0,
+				1,
+				2
+			],
+			"hearsay": "The trail crew's down in Pate Valley for the summer. Their new kid's out on the trail every day, breaking rocks. Hungry all the time, they say.",
+			"waiting": "That trail crew kid, Teo, said to tell you he's still working the same stretch. Said you'd know.",
+			"ending": "You helped Teo set the last stone step of his first season on the trail crew.",
+			"keepsake": "trail_crew_patch",
+			"chapters": [
+				{
+					"region": "pate_valley",
+					"near": "trail_crew",
+					"offset": [
+						80,
+						40
+					],
+					"hours": [
+						7,
+						18
+					],
+					"kind": "give",
+					"lines": [
+						"First season on the trail crew. Nineteen years old, and I've swung a rock bar more in a month than most people do in their lives.",
+						"The cook doesn't feed us till six. I've been hungry since noon. You don't have anything, do you?"
+					],
+					"wants": "trail_food",
+					"wants_text": "something to eat",
+					"thanks": "Oh, man. Thank you. My foreman says the trail eats you before you eat lunch.",
+					"lead": "They're sending me up the canyon toward Waterwheel Falls tomorrow, to fix the water bars. Come say hi if you're walking through.",
+					"reward": {
+						"rusty_piton": 1,
+						"dried_apples": 1
+					}
+				},
+				{
+					"region": "grand_canyon_tuolumne",
+					"near": "waterwheel_camp",
+					"offset": [
+						70,
+						36
+					],
+					"hours": [
+						7,
+						18
+					],
+					"after_days": 2,
+					"kind": "ask",
+					"lines": [
+						"This is a water bar: a row of rocks set across the trail at an angle. Every one of these I put in by hand.",
+						"And look: people cut the corner on the switchback right there, and now there's a gully where there used to be a hillside."
+					],
+					"late": [
+						"Hey! I figured you went home. I've put in eleven water bars since I saw you. Eleven!",
+						"And look: people cut the corner on the switchback right there, and now there's a gully."
+					],
+					"question": "Why does a water bar go across the trail?",
+					"options": [
+						"It turns rain and snowmelt off the trail, so the water doesn't run down it and wash it out",
+						"So mules have something to step over",
+						"To mark where the trail crew has been"
+					],
+					"wrong": "Teo shakes his head. \"Nah. Think about where the water goes in a storm.\"",
+					"thanks": "Yep. Water is the trail's worst enemy. Water, and people in a hurry.",
+					"lead": "Last job of the season is up at Glen Aulin: a rock step below the camp. My foreman says I get to set the last stone. Come and see?",
+					"reward": {
+						"beef_jerky": 1,
+						"pilot_bread": 1
+					}
+				},
+				{
+					"region": "glen_aulin",
+					"near": "junction",
+					"offset": [
+						60,
+						40
+					],
+					"hours": [
+						8,
+						17
+					],
+					"after_days": 2,
+					"kind": "witness",
+					"lines": [
+						"You made it! This is the last one. Two hundred pounds of granite, and it'll be here longer than I'm alive.",
+						"Grab the other end of the bar with me. Easy. On three."
+					],
+					"late": [
+						"I waited for you. The foreman thinks I'm crazy, keeping a stone back for a hiker. Ready?",
+						"Grab the other end of the bar with me. Easy. On three."
+					],
+					"watch": "You lean on the bar together. The stone rocks, slides and drops into its bed with a deep thunk. Teo stamps on it, then jumps on it, then whoops loud enough to echo off the domes.",
+					"minutes": 40,
+					"thanks": "First season, done. Here, they give us these patches. I got two. You earned the other one.",
+					"lead": "I'll be back next summer. Every time you walk this trail, you're walking on my rocks.",
+					"reward": {
+						"trail_crew_patch": 1,
+						"trail_mix": 2
+					}
+				}
+			]
+		},
+		{
+			"id": "evies_letter",
+			"title": "Evie's Letter",
+			"who": "Rosa Benitez",
+			"look": "visitor_pavilion_cook",
+			"seasons": [
+				1,
+				2
+			],
+			"hearsay": "The kitchen crew at Sunrise found an old letter behind the stove when they moved it. Nobody knows who it's for. They're asking every hiker who comes through.",
+			"waiting": "Somebody up at the camps is still asking after that old letter. The packer said to watch for you.",
+			"ending": "You carried a letter lost for sixty years around the High Sierra Camps, to the granddaughter of the cook it was written to.",
+			"keepsake": "evies_recipe_card",
+			"chapters": [
+				{
+					"region": "sunrise_camp",
+					"near": "dining_tent",
+					"offset": [
+						-70,
+						40
+					],
+					"hours": [
+						10,
+						19
+					],
+					"kind": "talk",
+					"who": "Rosa Benitez",
+					"look": "visitor_pavilion_cook",
+					"lines": [
+						"We moved the old stove to fix the floor, and this was behind it. Look at the stamp: 1962. Addressed to \"Evie, the cook, Sunrise Camp.\"",
+						"Nobody here's heard of an Evie. But the packers have been running mules between these camps forever.",
+						"Would you take it? If anyone knows, it's the packers. They come through Merced Lake."
+					],
+					"gives": {
+						"faded_letter": 1
+					},
+					"thanks": "Thank you. Somebody wrote it by hand and carried it up on a mule. It ought to get where it's going.",
+					"lead": "Ask for Dusty at Merced Lake. He runs the mule string and he's been at this longer than anybody.",
+					"reward": {
+						"bread_pudding": 1
+					}
+				},
+				{
+					"region": "merced_lake",
+					"near": "corral",
+					"offset": [
+						60,
+						40
+					],
+					"hours": [
+						7,
+						18
+					],
+					"after_days": 1,
+					"kind": "talk",
+					"who": "Dusty Kell",
+					"look": "visitor_dirtbag",
+					"needs": "faded_letter",
+					"lines": [
+						"Evie? Evie Abbott. Best cook the camps ever had. Her biscuits could make a mule cry.",
+						"She's long gone now, rest her. But her granddaughter June hikes the loop every summer, like a pilgrimage.",
+						"Last I heard, June was headed for Glen Aulin. Tell her Dusty says hello."
+					],
+					"late": [
+						"There you are. Rosa sent word down the line on the mules that you had something for me. Let me see it.",
+						"Evie Abbott! Best cook the camps ever had. Her granddaughter June hikes the loop every summer. Last I heard, she was headed for Glen Aulin."
+					],
+					"thanks": "Sixty years in the mail. That's slow even for a mule.",
+					"lead": "June Abbott. Glen Aulin, by the White Cascade. She sits by the water most afternoons.",
+					"reward": {
+						"pilot_bread": 1,
+						"beef_jerky": 1
+					}
+				},
+				{
+					"region": "glen_aulin",
+					"near": "white_cascade",
+					"offset": [
+						-60,
+						40
+					],
+					"hours": [
+						12,
+						19
+					],
+					"after_days": 1,
+					"kind": "witness",
+					"who": "June Abbott",
+					"look": "loop_hiker_fran",
+					"take": {
+						"faded_letter": 1
+					},
+					"lines": [
+						"Evie was my grandmother. Dusty sent you? You have a letter for her? From 1962?",
+						"Sit down. I want to read it here, by the water. She loved this spot."
+					],
+					"late": [
+						"Dusty's mules got here ahead of you, and everyone said a hiker was carrying something for me. I've been waiting by the water every day.",
+						"Sit down. I want to read it here. She loved this spot."
+					],
+					"watch": "June reads it twice. It's from a young packer, asking Evie to the dance at Tuolumne Meadows at the end of the season. She laughs, then cries a little. \"That's Grandpa,\" she says. \"She said yes.\"",
+					"minutes": 30,
+					"thanks": "This is her recipe for the camp biscuits, in her own hand. Nobody's ever been able to make them right. Maybe you can.",
+					"lead": "I'll read it to my mother. She'll never believe it came down the mountain after sixty years.",
+					"reward": {
+						"evies_recipe_card": 1,
+						"dried_apricots": 2
+					}
+				}
+			]
+		},
+		{
+			"id": "one_more_pass",
+			"title": "One More Pass",
+			"who": "Sparrow",
+			"look": "traveler_thru_hiker",
+			"seasons": [
+				1,
+				2
+			],
+			"hearsay": "A John Muir Trail hiker at Sunrise Camp is limping on a bad knee. Trail name's Sparrow. Half the people going by are telling her to go home.",
+			"waiting": "Sparrow, the JMT hiker with the knee, was asking if you'd come by. Still deciding whether to go on, last I heard.",
+			"ending": "You saw Sparrow over Donohue Pass on her bad knee, heading south for Mount Whitney.",
+			"keepsake": "sparrows_trail_tag",
+			"chapters": [
+				{
+					"region": "sunrise_camp",
+					"near": "jmt_south",
+					"offset": [
+						60,
+						30
+					],
+					"hours": [
+						8,
+						18
+					],
+					"kind": "give",
+					"lines": [
+						"Twenty miles in from Happy Isles and my knee is already talking. Two hundred to go, all the way to Mount Whitney.",
+						"Everybody at dinner says go home. I don't want to go home. I want to sit in this meadow and eat something."
+					],
+					"wants": [
+						"yerba_buena_tea",
+						"trail_mix",
+						"dried_apricots",
+						"beef_jerky",
+						"chocolate_bar",
+						"whitebark_pine_nuts"
+					],
+					"wants_text": "trail food, or a hot cup of tea",
+					"thanks": "Oh, that's good. Okay. I'm not quitting today. Today I'm just resting.",
+					"lead": "I'll limp on over Cathedral Pass and down to Lyell Canyon. It's flat there for miles. If the knee holds, I'll know.",
+					"reward": {
+						"spring_greens": 1,
+						"sierra_bilberry": 2
+					}
+				},
+				{
+					"region": "lyell_canyon",
+					"near": "canyon_head",
+					"offset": [
+						60,
+						40
+					],
+					"hours": [
+						12,
+						19
+					],
+					"after_days": 2,
+					"kind": "ask",
+					"lines": [
+						"It held! Eleven flat miles, and it held. Now there's just Donohue Pass, eleven thousand feet, and every afternoon the clouds stack up over it.",
+						"When do I go over?"
+					],
+					"late": [
+						"Took you long enough. I've been sitting here three days arguing with my knee. The knee was winning.",
+						"There's just Donohue Pass left, and every afternoon the clouds stack up over it. When do I go over?"
+					],
+					"question": "What do you tell Sparrow?",
+					"options": [
+						"Go at first light and be over the top before the afternoon storms build",
+						"Wait for the clouds, it'll be cooler",
+						"Go at sunset for the view"
+					],
+					"wrong": "She looks up at the thunderheads piling up over the peaks. \"On that bare ridge? With lightning? I don't think so.\"",
+					"thanks": "Dawn it is. Lightning, bare granite and a bad knee. One of those I can do something about.",
+					"lead": "I'll camp at the upper tarns tonight and go over at dawn. Come see me off? Donohue Pass, early.",
+					"reward": {
+						"cheddar_wedge": 1,
+						"trail_mix": 1
+					}
+				},
+				{
+					"region": "donohue_pass",
+					"near": "upper_tarn",
+					"offset": [
+						60,
+						30
+					],
+					"hours": [
+						5,
+						11
+					],
+					"after_days": 1,
+					"kind": "witness",
+					"lines": [
+						"Cold! But clear. Not a cloud. The knee's taped up like a mummy.",
+						"Walk with me to the top? Then I'm on my own."
+					],
+					"late": [
+						"I was about to give up on you and go. But it's a long way to Whitney, and I wanted someone to see me over.",
+						"Walk with me to the top?"
+					],
+					"watch": "You walk up together over the snow and the rock. At the sign, Sparrow touches the post, looks back once at Yosemite, and starts down the far side into the Ansel Adams Wilderness. She doesn't limp much at all.",
+					"minutes": 40,
+					"thanks": "Here, my trail tag. Everybody I meet, I tell them where I'm going. You're the one who got me over the first hard pass.",
+					"lead": "South to Whitney. Tell everyone who said go home that Sparrow kept going.",
+					"reward": {
+						"sparrows_trail_tag": 1,
+						"chocolate_bar": 2
+					}
+				}
+			]
+		}
+	],
+	"meetings": [
+		{
+			"id": "ranger_permit_check",
+			"who": "Ranger Okonkwo",
+			"look": "visitor_ranger",
+			"kind": "chat",
+			"lines": [
+				"Wilderness patrol. Mind if I see your permit? Just a friendly check.",
+				"Bear canister in the pack? Good. Bears up here know every trick with a rope hang."
+			],
+			"tips": true
+		},
+		{
+			"id": "ranger_campsite",
+			"who": "Ranger Haldane",
+			"look": "hetchy_ranger",
+			"kind": "chat",
+			"lines": [
+				"If you're camping tonight, pick a spot that's already bare, well back from the water and the trail.",
+				"The meadows look tough, but one night of tents can leave a scar for years."
+			],
+			"tips": true
+		},
+		{
+			"id": "packer_string",
+			"who": "Packer Lou",
+			"look": "visitor_dirtbag",
+			"kind": "chat",
+			"regions": [
+				"vogelsang",
+				"merced_lake",
+				"sunrise_camp",
+				"glen_aulin",
+				"may_lake",
+				"lyell_canyon",
+				"little_yosemite_valley"
+			],
+			"lines": [
+				"Step off on the downhill side, friend, and let the string go by. The mules will thank you.",
+				"Six mules, six hundred pounds of food for the camps. Every egg you eat up here came up on one of these girls."
+			],
+			"tips": true
+		},
+		{
+			"id": "pct_northbound",
+			"who": "Deadline",
+			"look": "traveler_thru_hiker",
+			"kind": "chat",
+			"regions": [
+				"lyell_canyon",
+				"donohue_pass",
+				"cathedral_lakes",
+				"glen_aulin",
+				"grand_canyon_tuolumne",
+				"pate_valley"
+			],
+			"lines": [
+				"Pacific Crest Trail, northbound. Started at the Mexican border in April. Canada by the snow, if my feet hold out.",
+				"Trail name's Deadline. Long story. Mostly about me being late."
+			],
+			"tips": true
+		},
+		{
+			"id": "jmt_couple",
+			"who": "The Larsens",
+			"look": "loop_hiker_kenji",
+			"kind": "chat",
+			"regions": [
+				"little_yosemite_valley",
+				"clouds_rest",
+				"sunrise_camp",
+				"cathedral_lakes",
+				"lyell_canyon",
+				"donohue_pass"
+			],
+			"lines": [
+				"We're doing the John Muir Trail for our fortieth anniversary. Happy Isles to Whitney.",
+				"She carries the stove, I carry the jokes. Guess whose pack is lighter."
+			],
+			"tips": true
+		},
+		{
+			"id": "angler_high_lake",
+			"who": "Frank Iwasaki",
+			"look": "visitor_angler",
+			"kind": "chat",
+			"regions": [
+				"ten_lakes",
+				"may_lake",
+				"ostrander_lake",
+				"merced_lake",
+				"vogelsang",
+				"gaylor_lakes",
+				"cathedral_lakes"
+			],
+			"lines": [
+				"Most of these high lakes had no fish at all until people carried trout up in milk cans, a hundred years ago.",
+				"Now they're stopping the stocking in some lakes, so the frogs can come back. Mountain yellow-legged frogs. Fair's fair."
+			],
+			"tips": true
+		},
+		{
+			"id": "angler_trade",
+			"who": "Marty Doyle",
+			"look": "hetchy_angler",
+			"kind": "give",
+			"regions": [
+				"ten_lakes",
+				"merced_lake",
+				"lyell_canyon",
+				"pate_valley",
+				"grand_canyon_tuolumne",
+				"little_yosemite_valley"
+			],
+			"lines": [
+				"Caught three brookies before breakfast and forgot to pack any bread.",
+				"Trade you a fish for anything to eat that isn't a fish?"
+			],
+			"wants": "trail_food",
+			"wants_text": "something to eat that isn't a fish",
+			"thanks": "Deal. Fry it in a little oil with salt, and nothing else.",
+			"reward": {
+				"brook_trout": 1
+			}
+		},
+		{
+			"id": "trail_crew_lunch",
+			"who": "Crew Boss Annie",
+			"look": "visitor_ccc_worker",
+			"kind": "chat",
+			"lines": [
+				"Trail crew. We're rebuilding the tread on this stretch. Every rock you step on, somebody set by hand.",
+				"Do me one favor: stay on the switchbacks. Every shortcut turns into a gully."
+			],
+			"tips": true
+		},
+		{
+			"id": "botanist_whitebark",
+			"who": "Dr. Priya Nair",
+			"look": "loop_hiker_fran",
+			"kind": "chat",
+			"regions": [
+				"donohue_pass",
+				"gaylor_lakes",
+				"mono_pass",
+				"vogelsang",
+				"clouds_rest",
+				"ten_lakes"
+			],
+			"lines": [
+				"I'm counting whitebark pines. A fungus called white pine blister rust is killing them, and so are beetles in the warm winters.",
+				"See the orange blisters on that branch? That's it. These trees can be five hundred years old."
+			],
+			"tips": true,
+			"rocks": true
+		},
+		{
+			"id": "birder_nutcracker",
+			"who": "Gus Whitfield",
+			"look": "visitor_tourist",
+			"kind": "chat",
+			"regions": [
+				"donohue_pass",
+				"gaylor_lakes",
+				"mono_pass",
+				"clouds_rest",
+				"may_lake",
+				"cathedral_lakes",
+				"ten_lakes"
+			],
+			"lines": [
+				"Hear that harsh 'kraa'? Clark's nutcracker. It buries tens of thousands of pine seeds every fall, and finds most of them again under the snow.",
+				"The ones it forgets grow into the next whitebark pines. The bird plants the forest."
+			],
+			"tips": true
+		},
+		{
+			"id": "geology_student",
+			"who": "Sam Okafor",
+			"look": "visitor_backpacker",
+			"kind": "chat",
+			"regions": [
+				"tenaya_canyon",
+				"glen_aulin",
+				"may_lake",
+				"cathedral_lakes",
+				"clouds_rest",
+				"north_dome",
+				"lyell_canyon"
+			],
+			"lines": [
+				"See how the granite shines, like it's been polished? That's glacier polish. Ice dragged grit over it like sandpaper.",
+				"And that big boulder sitting all alone on the slab? An erratic. The glacier carried it here and melted out from under it."
+			],
+			"tips": true,
+			"rocks": true
+		},
+		{
+			"id": "radio_summit",
+			"who": "Hank 'KB6' Moreno",
+			"look": "visitor_motorist",
+			"kind": "chat",
+			"regions": [
+				"clouds_rest",
+				"north_dome",
+				"eagle_peak",
+				"yosemite_point",
+				"dewey_point",
+				"gaylor_lakes"
+			],
+			"lines": [
+				"Ham radio. I carry a little set up to summits and talk to other hikers on other summits. Hear the static?",
+				"Just talked to a fellow on a peak in the Cascades. Eight hundred miles, on four watts."
+			],
+			"tips": true
+		},
+		{
+			"id": "first_trip_family",
+			"who": "The Pak family",
+			"look": "visitor_camper",
+			"kind": "chat",
+			"regions": [
+				"little_yosemite_valley",
+				"ostrander_lake",
+				"may_lake",
+				"ten_lakes",
+				"glen_aulin",
+				"bridalveil_creek"
+			],
+			"lines": [
+				"First backpacking trip! The kids have asked 'are we there yet' forty times.",
+				"Then we came around the bend and saw the lake, and they stopped asking. That was worth the whole drive."
+			],
+			"tips": true
+		},
+		{
+			"id": "bear_lost_food",
+			"who": "Kyle Brenner",
+			"look": "hetchy_backpacker",
+			"kind": "give",
+			"regions": [
+				"little_yosemite_valley",
+				"pate_valley",
+				"merced_lake",
+				"glen_aulin",
+				"ten_lakes",
+				"tenaya_canyon"
+			],
+			"lines": [
+				"I hung my food in a tree last night instead of using the canister. 'It'll be fine,' I said.",
+				"A bear got it in about five minutes. I have two days left and a bag of crumbs."
+			],
+			"wants": "trail_food",
+			"wants_text": "any food at all",
+			"thanks": "You saved my trip. And I'm renting a canister on the way out. Lesson learned.",
+			"reward": {
+				"lost_headlamp": 1
+			}
+		},
+		{
+			"id": "old_timer",
+			"who": "Walt Ingram",
+			"look": "loop_hiker_walt",
+			"kind": "chat",
+			"lines": [
+				"Fifty-two summers up here. Walked my first High Sierra Camp loop in 1974, in jeans and Army boots.",
+				"The rocks don't change. The people do. Everybody's gear gets lighter, and everybody still forgets the moleskin."
+			],
+			"tips": true,
+			"rocks": true
+		},
+		{
+			"id": "sketcher",
+			"who": "Iris Chen",
+			"look": "visitor_painter",
+			"kind": "chat",
+			"lines": [
+				"I'm sketching the light on that dome. I come up every year and draw the same three views.",
+				"Ansel Adams said you don't take a photograph, you make it. Same with a drawing."
+			],
+			"tips": true,
+			"rocks": true
+		},
+		{
+			"id": "loop_hikers",
+			"who": "Doris and Fran",
+			"look": "loop_hiker_doris",
+			"kind": "chat",
+			"regions": [
+				"vogelsang",
+				"merced_lake",
+				"sunrise_camp",
+				"glen_aulin",
+				"may_lake"
+			],
+			"lines": [
+				"We're doing the whole High Sierra Camp loop, six camps in seven days. Somebody else makes dinner every night!",
+				"The showers at Vogelsang are cold enough to stop your heart, though. Fair warning."
+			],
+			"tips": true
+		},
+		{
+			"id": "cross_country",
+			"who": "Jess Taggart",
+			"look": "visitor_shop_climber",
+			"kind": "chat",
+			"regions": [
+				"ten_lakes",
+				"mono_pass",
+				"donohue_pass",
+				"vogelsang",
+				"clouds_rest",
+				"grand_canyon_tuolumne"
+			],
+			"lines": [
+				"I go off-trail mostly. Map, compass, and lots of time looking at the ground.",
+				"Out there, there's no one. You could walk a week and not meet a soul. That's the whole point of wilderness."
+			],
+			"tips": true,
+			"rocks": true
+		},
+		{
+			"id": "volunteer_crew",
+			"who": "Volunteer Dee",
+			"look": "visitor_sar_volunteer",
+			"kind": "chat",
+			"regions": [
+				"tuolumne_grove",
+				"merced_grove",
+				"little_yosemite_valley",
+				"glen_aulin",
+				"may_lake",
+				"cathedral_lakes",
+				"ostrander_lake"
+			],
+			"lines": [
+				"Volunteer restoration crew. We pull out the old fire rings people build, and scatter the rocks so nobody camps on the meadow.",
+				"Then the meadow does the rest. Give it a few years and you'd never know."
+			],
+			"tips": true
+		},
+		{
+			"id": "pika_watcher",
+			"who": "Marta Lindgren",
+			"look": "loop_hiker_fran",
+			"kind": "chat",
+			"regions": [
+				"donohue_pass",
+				"gaylor_lakes",
+				"mono_pass",
+				"vogelsang",
+				"ten_lakes"
+			],
+			"lines": [
+				"Shh. Hear that little 'eep'? A pika, in the talus. They don't sleep through the winter; they make haypiles of flowers and grass to eat under the snow.",
+				"They can't take the heat, so as it warms they move higher. Some day there's no higher left."
+			],
+			"tips": true
+		},
+		{
+			"id": "stargazer",
+			"who": "Professor Abe Klein",
+			"look": "visitor_stage_gent",
+			"kind": "chat",
+			"hours": [
+				19,
+				23.5
+			],
+			"lines": [
+				"No town lights for thirty miles. Look up: that cloudy band is the Milky Way, our own galaxy, edge on.",
+				"People drive from the city and cry the first time they see it. I did."
+			],
+			"tips": true
+		},
+		{
+			"id": "early_hiker",
+			"who": "Nadia Rahimi",
+			"look": "visitor_backpacker",
+			"kind": "chat",
+			"hours": [
+				5,
+				9
+			],
+			"lines": [
+				"On the trail at five. In the summer the afternoon storms come in like a clock, and I want to be off the high ground by then.",
+				"Also, the coffee tastes better before anyone else is up."
+			],
+			"tips": true
+		},
+		{
+			"id": "lost_and_found",
+			"who": "Benji Ruiz",
+			"look": "huff_rico",
+			"kind": "give",
+			"lines": [
+				"Sorry, have you got anything to eat? We split up a mile back. My friend has all the food. And the map.",
+				"Also the stove. And the tent. I have the frisbee."
+			],
+			"wants": "trail_food",
+			"wants_text": "something to eat",
+			"thanks": "Thank you! If you see a guy with a really big pack and a frisbee-shaped hole in it, tell him I went this way.",
+			"reward": {
+				"king_cobra": 1
+			}
+		},
+		{
+			"id": "mule_lost_shoe",
+			"who": "Packer Bea",
+			"look": "visitor_housekeeper",
+			"kind": "chat",
+			"regions": [
+				"vogelsang",
+				"merced_lake",
+				"sunrise_camp",
+				"glen_aulin",
+				"may_lake",
+				"pate_valley"
+			],
+			"lines": [
+				"Bella threw a shoe on the rocks back there. I'll walk her slow to camp and the farrier will fix her up.",
+				"The camps don't run without the mules. No road, no truck, just these girls and a lot of hay."
+			],
+			"tips": true
+		},
+		{
+			"id": "photographer_dawn",
+			"who": "Luis Ortega",
+			"look": "visitor_photographer",
+			"kind": "chat",
+			"hours": [
+				5,
+				9.5
+			],
+			"lines": [
+				"Up before dawn for twenty minutes of pink light on the peaks. Alpenglow.",
+				"Most mornings I get nothing. Then one morning it all lines up, and that's the one picture I keep."
+			],
+			"tips": true
+		},
+		{
+			"id": "solo_woman",
+			"who": "Ruth Adeyemi",
+			"look": "loop_hiker_doris",
+			"kind": "chat",
+			"lines": [
+				"Seventy-one and still carrying my own pack. My doctor says I'm stubborn. My doctor is right.",
+				"I came up here alone the first time at sixty, after my husband passed. It turned out I wasn't alone at all."
+			],
+			"tips": true
+		},
+		{
+			"id": "trail_runner",
+			"who": "Kai Nakamura",
+			"look": "traveler_day_hiker",
+			"kind": "chat",
+			"lines": [
+				"Morning! Running from Tuolumne to the Valley today. Twenty-six miles, mostly downhill.",
+				"My knees hate me. My lungs love me. It evens out."
+			],
+			"tips": true,
+			"rocks": true
+		},
+		{
+			"id": "scout_troop",
+			"who": "Scoutmaster Ellis",
+			"look": "visitor_tourist",
+			"kind": "chat",
+			"regions": [
+				"little_yosemite_valley",
+				"ostrander_lake",
+				"ten_lakes",
+				"may_lake",
+				"glen_aulin",
+				"bridalveil_creek"
+			],
+			"lines": [
+				"Twelve scouts, one leader, three days. Pray for me.",
+				"Today's lesson: pack it in, pack it out. They've picked up every wrapper for a mile, and two that weren't theirs."
+			],
+			"tips": true
+		},
+		{
+			"id": "snow_survey",
+			"who": "Hydrographer Pell",
+			"look": "visitor_ranger",
+			"kind": "chat",
+			"seasons": [
+				0,
+				3
+			],
+			"regions": [
+				"ostrander_lake",
+				"badger_pass",
+				"dewey_point",
+				"bridalveil_creek",
+				"crane_flat"
+			],
+			"lines": [
+				"Snow survey. I ski out to the same meadows every winter and push a tube down to measure how much water is in the snowpack.",
+				"Every glass of water in the Valley this summer is lying right here under my skis."
+			],
+			"tips": true
+		},
+		{
+			"id": "ski_tourer",
+			"who": "Anneliese Berg",
+			"look": "visitor_stage_lady",
+			"kind": "chat",
+			"seasons": [
+				3
+			],
+			"regions": [
+				"ostrander_lake",
+				"badger_pass",
+				"dewey_point",
+				"bridalveil_creek",
+				"crane_flat"
+			],
+			"lines": [
+				"Ten miles on skis to the hut at Ostrander Lake. Stone walls, a woodstove, bunks for a whole party.",
+				"There's nothing as quiet as the woods in deep snow. You can hear your own heart."
+			],
+			"tips": true
+		},
+		{
+			"id": "spring_wildflowers",
+			"who": "Elena Vasquez",
+			"look": "visitor_painter",
+			"kind": "chat",
+			"seasons": [
+				0
+			],
+			"lines": [
+				"Spring down low is all redbud and lupine. I follow the flowers uphill all summer, a little higher every week.",
+				"By August I'll be at timberline, and the flowers will be just starting up there."
+			],
+			"tips": true
+		},
+		{
+			"id": "fall_colors",
+			"who": "Hugh Bramwell",
+			"look": "visitor_stage_gent",
+			"kind": "chat",
+			"seasons": [
+				2
+			],
+			"lines": [
+				"The aspens are turning gold up in the high country, and the dogwoods red down low.",
+				"Fall's the best season up here. No bugs, no crowds, and the light goes long and gold all afternoon."
+			],
+			"tips": true
+		},
+		{
+			"id": "hiker_blister",
+			"who": "Megan Toft",
+			"look": "traveler_day_hiker",
+			"kind": "give",
+			"lines": [
+				"New boots. Never wear new boots on a long hike. I knew that. I did it anyway.",
+				"I'm sitting here till my feet stop yelling. You wouldn't have a snack, would you?"
+			],
+			"wants": "trail_food",
+			"wants_text": "a snack",
+			"thanks": "Thanks. Here, I found this by the trail this morning. I can't carry one more thing.",
+			"reward": {
+				"glass_insulator": 1
+			}
+		},
+		{
+			"id": "berry_trade",
+			"who": "Gwen Liddell",
+			"look": "loop_hiker_fran",
+			"kind": "give",
+			"lines": [
+				"I've been eating instant oatmeal for six days. Six days! I would trade almost anything for something fresh.",
+				"Berries, greens, anything that grew in the dirt."
+			],
+			"wants": "berries",
+			"wants_text": "a handful of berries",
+			"thanks": "Oh, real food. Take these. I can't look at another one.",
+			"reward": {
+				"pilot_bread": 1,
+				"dried_apples": 1
+			}
+		}
+	],
+	"find_tips": {
+		"_note": "Word of hidden finds (Finds) that have no rumor of their own, in a passerby's voice. Skipped while the find isn't in finds.json or once it's found.",
+		"lyell_jerky": "Somebody repacked their bear canister in a hurry back in Lyell Canyon and left a strip of jerky under a lodgepole. The marmots are furious about it.",
+		"vogelsang_pass_choc": "I stashed a chocolate bar in a crack by the trail up toward Vogelsang Pass, and then I came down the other way. It's still up there, frozen solid.",
+		"gaylor_trail_mix": "If you go up to the Gaylor Lakes, look on the rocks at the saddle. Everybody stops there gasping, and somebody always leaves a snack.",
+		"gct_apricots": "There's a shady rest spot above California Falls, down in the Grand Canyon of the Tuolumne. I left half my lunch under a slab there. Long story.",
+		"may_lake_cheese": "Camp trick at May Lake: people bury cheese in the snowbank on the shady side of the lake to keep it cold, and then forget it.",
+		"merced_lake_pilot": "There's a tin of pilot bread on a ledge along the old ranger station trail at Merced Lake. Rangers leave those. Hard tack keeps forever.",
+		"ten_lakes_apples": "Right where the trail tops the pass above Ten Lakes, somebody tucked a bag of dried apples under a rock. I was too full to take it.",
+		"clouds_rest_choc": "Somebody left a chocolate bar in a crack on the ridge just below the top of Clouds Rest. Needed both hands, I guess. I would.",
+		"half_dome_gloves": "People leave things under the rocks at the foot of Sub Dome before they go up the cables. Not all of them come back for them.",
+		"snow_creek_jerky": "On the Snow Creek switchbacks, everyone stops to rest about halfway up. Somebody left their jerky on a ledge there.",
+		"eagle_peak_apricots": "I ate lunch under the red firs at Eagle Peak Meadows and left my apricots behind. If you're going that way, they're yours.",
+		"yosemite_point_choc": "Sit on the rim at Yosemite Point and watch the climbers on Lost Arrow Spire. Somebody did, and left a chocolate bar on the rock.",
+		"dewey_cheese": "Everyone eats lunch at Dewey Point looking at El Capitan and forgets everything else. There's cheese on a rock back from the edge, I swear.",
+		"merced_grove_apples": "There's a bag of dried apples sitting on the porch rail of the old ranger cabin in the Merced Grove. Somebody waited out the rain there."
+	},
+	"rock_tips": {
+		"_note": "Word of rock notes (RockNotes) from someone who knows rocks (meetings with \"rocks\": true). Skipped when RockNotes isn't there or the note's taken.",
+		"rock_olmsted_erratics": "Walk out on the slabs at Olmsted Point and look at the boulders sitting there like someone set them down. Some aren't even the same granite.",
+		"rock_waterwheel_potholes": "By Waterwheel Falls the river has drilled round holes into the granite, smooth as bowls. Stones swirling in the current did it.",
+		"rock_ten_lakes_cirques": "From the pass above Ten Lakes you can see the lakes stepping down like a staircase. Each step is a bowl a glacier scooped out.",
+		"rock_indian_rock_arch": "Near North Dome there's a granite arch, Indian Rock. You have to leave the trail a little to find it. Worth it.",
+		"rock_middle_brother_rockfall": "From Eagle Peak, look down at the Middle Brother. That pale scar is where a whole slab of the cliff let go.",
+		"rock_dana_meta": "On the way up Mount Dana the rock goes rusty red. That's not granite at all. It's much older rock the granite pushed up into.",
+		"rock_donohue_glacier": "Up at Donohue Pass, look at what's left of the Lyell Glacier. It's mostly stopped moving now.",
+		"rock_lyell_moraine": "At the head of Lyell Canyon there's a long ridge of jumbled rock. A moraine: the rubble a glacier pushed in front of it.",
+		"rock_north_dome_sheets": "North Dome peels like an onion. Look at the curved sheets of granite coming off it, like layers of skin.",
+		"rock_tenaya_canyon_rockfall": "Down in Tenaya Canyon there's a pile of rock that's fresh, sharp-edged, not a lichen on it. That came down not long ago.",
+		"rock_vogelsang_cirque": "Vogelsang Lake sits in a bowl under the peak. A cirque. Stand at the lip and you can see where the ice started."
+	}
+}

@@ -25,6 +25,7 @@ const CUES := {
 	"buck": [0.2, 0.35, 0.1],
 	"quest": [0.4, 0.3, 0.25],
 	"heart": [0.3, 0.0, 0.15],
+	"flare": [0.3, 0.6, 0.35],
 }
 
 ## The gamepad in use, or -1 while the keyboard or mouse is.

@@ -13,7 +13,7 @@ extends Node
 const AREAS := [
 	"tuolumne_meadows", "glen_aulin", "grand_canyon_tuolumne", "pate_valley",
 	"white_wolf", "yosemite_creek", "ten_lakes", "may_lake", "tenaya_lake",
-	"clouds_rest", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake", "fletcher_creek",
+	"clouds_rest", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake", "fletcher_creek", "echo_creek",
 	"vogelsang", "lyell_canyon", "donohue_pass", "little_yosemite_valley",
 	"half_dome", "illilouette", "happy_isles", "tenaya_creek", "mirror_lake", "tenaya_canyon",
 	"crows_camp", "snow_creek", "north_dome", "yosemite_point", "eagle_peak",
@@ -46,8 +46,9 @@ const LINKS := [
 	["cathedral_lakes", "upper_long_meadow", 0], # JMT over Cathedral Pass
 	["upper_long_meadow", "sunrise_camp", 0], # JMT down Long Meadow
 	["sunrise_camp", "little_yosemite_valley", 9.0], # JMT down Sunrise Creek
-	["sunrise_camp", "merced_lake", 10.0], # Echo Creek Trail
-	["merced_lake", "little_yosemite_valley", 8.5], # past Bunnell Cascade
+	["sunrise_camp", "echo_creek", 0], # Merced Lake Trail over the ridge to Echo Creek
+	["echo_creek", "merced_lake", 0], # up the Merced from Echo Valley
+	["echo_creek", "little_yosemite_valley", 6.5], # down past Bunnell Cascade (and the high trail)
 	["vogelsang", "fletcher_creek", 0], # Fletcher Creek Trail down the meadows (and a trail post over Vogelsang Pass and down Lewis Creek)
 	["fletcher_creek", "merced_lake", 0], # ...down to Merced Lake
 	["vogelsang", "lyell_canyon", 6.5], # by Evelyn Lake and Ireland Creek
@@ -76,6 +77,7 @@ const LINKS := [
 const SECTIONS := [
 	["upper_long_meadow", 3.4], # Cathedral Pass down Long Meadow to Sunrise
 	["fletcher_creek", 5.5], # Fletcher Creek from Vogelsang down to Merced Lake
+	["echo_creek", 8.5], # Sunrise over the ridge, down Echo Creek and up the Merced
 ]
 
 ## Slowest and quickest believable minutes per mile on a mountain trail in

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/sparrows_trail_tag.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "sparrows_trail_tag"
+display_name = "Sparrow's Trail Tag"
+description = "A laminated tag on a loop of orange cord with a little sparrow drawn on it. Sparrow gave it to you on Donohue Pass before she headed south for Mount Whitney on her bad knee."
+icon = ExtResource("1_icon")

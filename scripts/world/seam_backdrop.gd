@@ -49,21 +49,30 @@ const TREES: Array[String] = [
 	"tree_white_fir", "tree_incense_cedar_a", "tree_incense_cedar_b",
 	"tree_sugar_pine_a", "tree_sugar_pine_b", "tree_ponderosa_a",
 ]
-## The red fir belt (Glacier Point Road, the north rim, White Wolf): firs
-## and lodgepoles, the odd sugar pine, no cedars or ponderosas.
+## The red fir belt (Glacier Point Road, the north rim, White Wolf): red
+## fir and lodgepole, Jeffrey and western white pine, the last white firs;
+## no cedars or ponderosas.
 const TREES_FIR: Array[String] = [
-	"tree_white_fir", "tree_white_fir", "tree_lodgepole_a", "tree_lodgepole_b",
-	"tree_sugar_pine_a", "tree_lodgepole_c",
+	"tree_red_fir_a", "tree_red_fir_b", "tree_lodgepole_a", "tree_jeffrey_b",
+	"tree_white_fir_c", "tree_lodgepole_c", "tree_western_white_pine_b",
 ]
-## The high country (Tuolumne and up): lodgepole and whitebark pine.
+## The high country (Tuolumne and the lake basins): lodgepole, with
+## mountain hemlock and western white pine.
 const TREES_HIGH: Array[String] = [
 	"tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d",
-	"tree_whitebark", "tree_lodgepole_a",
+	"tree_hemlock_a", "tree_western_white_pine_a", "tree_hemlock_b",
+]
+## Treeline (the passes, Vogelsang): whitebark pine, the last lodgepoles and
+## hemlocks.
+const TREES_TREELINE: Array[String] = [
+	"tree_whitebark_b", "tree_lodgepole_c", "tree_whitebark", "tree_hemlock_c",
+	"tree_lodgepole_d", "tree_whitebark_b",
 ]
 ## From this height (feet) the woods past the maps are the fir belt's, and
 ## from the next the high country's (see Climate).
 const FIR_FT := 6500
 const HIGH_WOODS_FT := 8000
+const TREELINE_FT := 9600
 ## The brush: [picture, clear rows above its art, clear rows below it, clear
 ## columns either side]. The manzanita keeps its leaves through the winter,
 ## when the rest is bare twigs.
@@ -287,7 +296,7 @@ func _look_key() -> int:
 func _belt() -> int:
 	var most := 0
 	for feet in _heights():
-		most = maxi(most, 2 if feet >= HIGH_WOODS_FT else (1 if feet >= FIR_FT else 0))
+		most = maxi(most, 3 if feet >= TREELINE_FT else (2 if feet >= HIGH_WOODS_FT else (1 if feet >= FIR_FT else 0)))
 	return most
 
 
@@ -320,6 +329,8 @@ func _snow() -> float:
 ## is of the map it stands nearest, so where a Valley map meets a higher one
 ## each side's woods are its own, the same whichever the player is on.
 static func woods_for(feet: int) -> Array:
+	if feet >= TREELINE_FT:
+		return [TREES_TREELINE, BRUSH_HIGH]
 	if feet >= HIGH_WOODS_FT:
 		return [TREES_HIGH, BRUSH_HIGH]
 	if feet >= FIR_FT:

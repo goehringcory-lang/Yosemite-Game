@@ -44,6 +44,8 @@
 [ext_resource type="Script" path="res://scripts/world/forage_spawner.gd" id="42_nnubx"]
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="43_gngpx"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="44_2rxse"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w3cgw"]
 size = Vector2(24, 8)
@@ -837,8 +839,8 @@ position = Vector2(1192.6633, 506.9192)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir33" unique_id=1553100844]
-texture = ExtResource("13_o2yv0")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_b")
+offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir33" unique_id=939983703]
 position = Vector2(0, -5)
@@ -1041,8 +1043,8 @@ position = Vector2(1227.9403, 701.5807)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir50" unique_id=558617239]
-texture = ExtResource("13_o2yv0")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_a")
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir50" unique_id=1629023356]
 position = Vector2(0, -5)

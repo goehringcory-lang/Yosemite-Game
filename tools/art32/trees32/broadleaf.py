@@ -68,6 +68,21 @@ RAMPS = {
     "apple_bloom": ["b48090", "d09ca8", "e6bec4", "f4dcdc", "fcf2ee"],
     "apple_fruit": ["520e0e", "801a16", "a8281e", "c6402c", "da6640"],
     "apple_bark": ["211a15", "30261e", "413429", "534436", "665443"],
+    # Bigleaf maple: big light-green leaves, gold in fall, mossy grey-brown bark.
+    "maple_leaf": ["12261a", "1a3520", "244527", "30562e", "3d6835", "4c7a3d", "5d8c46", "71a050", "88b25d", "a2c46e"],
+    "maple_fall": ["4a3210", "664613", "855d18", "a4761e", "c08f27", "d6a835", "e6c04c", "f1d66c"],
+    "maple_bark": ["231d18", "332b23", "443a2f", "564a3c", "695b4a", "7c6d59"],
+    "moss": ["1c2c14", "2a3f1a", "3a5322", "4c682b", "607d36"],
+    # Black cottonwood: glossy dark leaves with pale undersides, yellow in
+    # fall; grey, deeply furrowed bark.
+    "cottonwood_leaf": ["10231a", "173020", "1f3e27", "294d2f", "345c38", "416c42", "507d4e", "628e5c", "78a06d", "92b384"],
+    "cottonwood_fall": ["43340f", "5f4a12", "7d6217", "9c7c1e", "b99528", "d0ad38", "e2c450", "eed870"],
+    "cottonwood_bark": ["24231f", "34322d", "46433c", "59554c", "6d685d", "827c6f", "968f81"],
+    # Quaking aspen: fresh green, clear gold in fall; white bark, black scars.
+    "aspen_leaf": ["13281a", "1b3720", "254828", "305930", "3d6b39", "4c7d42", "5e904c", "73a359", "8cb669"],
+    "aspen_fall": ["5a4310", "775a12", "967416", "b58e1c", "d0a826", "e4c03a", "f1d558", "f8e680"],
+    "aspen_bark": ["6e7166", "8c8f82", "a9ab9d", "c3c5b6", "d9dacc", "eaebdf"],
+    "aspen_scar": ["161614", "24231f", "34322c"],
     "twig_snow": ["8698ae", "a7b7c8", "c8d4df", "e4ebf1", "f6f9fb"],
 }
 

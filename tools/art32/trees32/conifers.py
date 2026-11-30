@@ -250,6 +250,19 @@ RAMPS = {
     "sequoia_leaf": ["0e211e", "142d27", "1b3a30", "234839", "2d5742", "39664b", "477656", "588763", "6d9972", "86ab84"],
     "sequoia_bark": ["3e1a12", "5a2618", "76341f", "924427", "aa5630", "c0693b", "d28149", "e09a5c", "ebb476"],
     "sequoia_fissure": ["1c0b08", "2a110b", "3a1910", "4c2216"],
+    # Mountain hemlock: dark blue-grey-green; purple-brown, narrow-ridged bark.
+    "hemlock_needle": ["0d1a1c", "132325", "1a2e2f", "223a39", "2b4643", "36534e", "43625a", "537268", "66847a"],
+    "hemlock_bark": ["21181c", "30222a", "412e36", "533b42", "66494e", "7a5a5c"],
+    # Sierra juniper: grey-green scale leaves; shreddy cinnamon bark that
+    # weathers to silver where the wind has stripped it.
+    "juniper_leaf": ["16261e", "1f3325", "29412d", "344f36", "405e3f", "4f6d4a", "607d57", "748e67", "8aa07a"],
+    "juniper_bark": ["3a1c12", "55291a", "723a22", "8e4d2c", "a66238", "ba7a48", "cb935e", "d9ac78"],
+    # Western white pine: blue-green needles; dark bark in small square plates.
+    "wwp_needle": ["0e2022", "142b2c", "1b3836", "234540", "2d534a", "396255", "477261", "58836f", "6c957f"],
+    "wwp_bark": ["1c1719", "2a2225", "392e31", "493b3d", "5a494a", "6c5958", "7f6a67"],
+    # Douglas-fir: dark yellow-green; deep-furrowed, corky brown bark.
+    "douglas_needle": ["0d1f17", "13291c", "1a3522", "224229", "2b4f30", "365d37", "436c3f", "527c48", "648d53"],
+    "douglas_bark": ["1f1611", "2e2018", "402d20", "533b29", "664a33", "7a5a3e", "8e6c4b"],
     # Limbs, live and dead.
     "limb": ["1d1511", "2b2019", "3b2c22", "4d3a2c", "604937"],
     "limb_red": ["2a1410", "3e1e16", "55291c", "6c3524", "84432d"],

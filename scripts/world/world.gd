@@ -190,6 +190,8 @@ func _ready() -> void:
 	add_child(RescueField.new())
 	# today's happenings around the park, in the area you're in
 	add_child(HappeningField.new())
+	# people met on the trail out in the wilderness, and trail tales' people
+	add_child(TrailTaleField.new())
 	# HUFF crew's secret off-trail forest party after 10 PM
 	add_child(HuffPartyField.new())
 	# the High Sierra Camps dressed for their summer festivals
@@ -927,6 +929,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_lakes(made)
 			SunShadows.attach(made)
 			LampLights.attach(made)
+			WaxBoxFire.attach(made)
 			remove_child(made)
 		2:
 			# the lit material and wind sway, sprite by sprite (most of the
@@ -996,6 +999,9 @@ func _extra_loads(path: String) -> Array[String]:
 	var wild_path := Region.WILD_DRESSING_DIR + id + ".tscn"
 	if ResourceLoader.exists(wild_path):
 		scenes.append(wild_path)
+	var flora_path := Region.FLORA_DIR + id + ".tscn"
+	if ResourceLoader.exists(flora_path):
+		scenes.append(flora_path)
 	for scene in scenes:
 		if scene != path:
 			known.append(scene)

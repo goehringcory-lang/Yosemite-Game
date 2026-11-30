@@ -27,6 +27,9 @@ extends Node2D
 
 const SeasonalDressing = preload("res://scripts/world/seasonal_dressing.gd")
 const WILD_DRESSING_DIR := "res://scenes/regions/dressing/wild/"
+## The understory each area's height and ground grow: shrubs, ground covers,
+## wildflowers, river-bank trees (tools/flora/plant.py).
+const FLORA_DIR := "res://scenes/regions/dressing/flora/"
 
 ## The Place nodes in this region, found once and kept until a Place enters or
 ## leaves (see Place). place_at() runs several times a second.
@@ -42,6 +45,7 @@ var _bounds_valid := false
 func _ready() -> void:
 	if not indoors:
 		_add_wild_dressing()
+		_add_flora()
 		add_child(SeasonalDressing.new())
 		add_child(SeasonalFalls.new())
 
@@ -52,6 +56,17 @@ func _ready() -> void:
 func _add_wild_dressing() -> void:
 	var path := WILD_DRESSING_DIR + region_id + ".tscn"
 	if region_id == "" or entities.has_node("WildDressing") or not ResourceLoader.exists(path):
+		return
+	entities.add_child((load(path) as PackedScene).instantiate())
+
+
+## The shrubs, flowers and river-bank trees planted by tools/flora/plant.py,
+## kept apart from the region scene so a rebuild never loses them. Added
+## before SeasonalDressing looks for plants to dress, so they follow the
+## seasons; sorted in among everything else standing on the map.
+func _add_flora() -> void:
+	var path := FLORA_DIR + region_id + ".tscn"
+	if region_id == "" or entities.has_node("Flora") or not ResourceLoader.exists(path):
 		return
 	entities.add_child((load(path) as PackedScene).instantiate())
 

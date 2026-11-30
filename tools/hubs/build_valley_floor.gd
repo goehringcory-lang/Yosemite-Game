@@ -1174,7 +1174,7 @@ func _little_yosemite_valley() -> void:
 	_place_wall("little_yosemite", 112)
 	_trail_door("MistTrailDown", foot(4, 26), "Mist Trail, down past Nevada and Vernal Falls to Happy Isles", "happy_isles", "jmt", 150)
 	_trail_door("HalfDomeTrail", foot(57, _foot_of_wall(57) + 1), "Half Dome Trail, up through the forest to Sub Dome", "half_dome", "trailhead", 90)
-	_trail_door("MercedLakeTrail", foot(61, 26), "Merced River Trail, up past Bunnell Cascade to Merced Lake", "merced_lake", "merced_river_trail", 240)
+	_trail_door("MercedLakeTrail", foot(61, 26), "Merced River Trail, up past Bunnell Cascade to Echo Valley and Merced Lake", "echo_creek", "merced_river_trail", 190)
 	_info_sign("LittleYosemiteSign", foot(24, 21), "Little Yosemite Valley",
 		"6,100 feet. Above Nevada Fall the Merced runs slow and sandy through a little valley of its own, carved by the same glaciers as the big one below. Half Dome's back rises over the north side. Backpackers camp here on the way to the Dome and the high country.")
 	_info_sign("FoodStorageSign", foot(36, 21), "Bears and your food",

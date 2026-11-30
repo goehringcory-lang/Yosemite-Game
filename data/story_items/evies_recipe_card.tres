@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/evies_recipe_card.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "evies_recipe_card"
+display_name = "Evie's Biscuit Recipe"
+description = "Evie Abbott's recipe for the camp biscuits, in her own hand, on a grease-spotted index card. June says nobody has ever been able to make them right."
+icon = ExtResource("1_icon")

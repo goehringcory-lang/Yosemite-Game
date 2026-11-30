@@ -95,6 +95,13 @@ const ITEMS := [
 	preload("res://data/story_items/prom_dress.tres"),
 	preload("res://data/story_items/spotting_scope.tres"),
 	preload("res://data/story_items/beach_volleyball.tres"),
+	# Trail tales' keepsakes, and the letter you carry (TrailTales)
+	preload("res://data/story_items/franks_tin_cup.tres"),
+	preload("res://data/story_items/repeat_photograph.tres"),
+	preload("res://data/story_items/trail_crew_patch.tres"),
+	preload("res://data/story_items/faded_letter.tres"),
+	preload("res://data/story_items/evies_recipe_card.tres"),
+	preload("res://data/story_items/sparrows_trail_tag.tres"),
 	# Curios: hidden finds off the paths (Finds), worth trading
 	preload("res://data/story_items/rusty_piton.tres"),
 	preload("res://data/story_items/railroad_spike.tres"),

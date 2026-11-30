@@ -24,6 +24,16 @@ const TREES := {
 }
 ## How far apart two trees can be, in pixels, and how far off level (a share
 ## of the gap across): roughly side by side, a few strides apart.
+## The same by art file name ("tree_red_fir_b.png").
+const ART := {
+	"ponderosa": "ponderosa pine", "sugar_pine": "sugar pine", "lodgepole": "lodgepole pine",
+	"whitebark": "whitebark pine", "gray_pine": "gray pine", "incense_cedar": "incense cedar",
+	"white_fir": "white fir", "red_fir": "red fir", "jeffrey": "Jeffrey pine",
+	"western_white_pine": "western white pine", "douglas_fir": "Douglas-fir",
+	"hemlock": "mountain hemlock", "juniper": "Sierra juniper", "black_oak": "black oak",
+	"live_oak": "live oak", "blue_oak": "blue oak", "sequoia": "giant sequoia",
+	"maple": "bigleaf maple", "cottonwood": "black cottonwood", "aspen": "quaking aspen",
+}
 const MIN_GAP := 128.0
 const MAX_GAP := 448.0
 const MAX_SLOPE := 0.5
@@ -68,8 +78,22 @@ static func kind_of(tree: Node) -> String:
 		return ""
 	for key: String in TREES:
 		if node_name.begins_with("Tree" + key):
-			return TREES[key]
+			return _by_art(tree, TREES[key])
 	return ""
+
+
+## The tree's name by the art it wears (an area's stand is recast by life
+## zone, tools/flora/retree.py, and a node keeps its old name), else
+## [param fallback].
+static func _by_art(tree: Node, fallback: String) -> String:
+	var sprite := tree.get_node_or_null("Sprite") as Sprite2D
+	if sprite == null or sprite.texture == null:
+		return fallback
+	var art := sprite.texture.resource_path.get_file()
+	for key: String in ART:
+		if art.begins_with("tree_" + key):
+			return ART[key]
+	return fallback
 
 
 ## True if [param a] and [param b] are the right distance apart to rig.
