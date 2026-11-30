@@ -40,7 +40,10 @@ const SEAMS := {
 	# Vogelsang, the John Muir Trail east up Lyell Canyon, and the Tioga Road east.
 	"tuolumne_meadows": ["TiogaRoadWest", "JMTSouth", "GlenAulinTrail", "RaffertyCreekTrail", "LyellCanyonTrail", "TiogaRoadEast"],
 	"tenaya_lake": ["TiogaRoadEast", "MayLakeRoad"],
-	"cathedral_lakes": ["JMTNorth"],
+	"cathedral_lakes": ["JMTNorth", "JMTSouth"],
+	# The John Muir Trail on over Cathedral Pass and down Long Meadow to Sunrise.
+	"upper_long_meadow": ["ToCathedralLakes", "ToSunriseCamp"],
+	"sunrise_camp": ["JMTNorth"],
 	"glen_aulin": ["ToTuolumne", "ToGrandCanyon"],
 	# West from Glen Aulin down the Grand Canyon of the Tuolumne.
 	"grand_canyon_tuolumne": ["ToGlenAulin"],
@@ -147,6 +150,16 @@ func _ready() -> void:
 		for i in 30:
 			await get_tree().process_frame
 		await _walk_across(world, walk[1], walk[2])
+	# South over Cathedral Pass into Upper Long Meadow, and from the foot of
+	# Long Meadow into Sunrise High Sierra Camp.
+	await world.go_to_region("cathedral_lakes", "south")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "upper_long_meadow")
+	await world.go_to_region("upper_long_meadow", "south")
+	for i in 30:
+		await get_tree().process_frame
+	await _walk_across(world, "move_down", "sunrise_camp")
 	# From the head of Lyell Canyon up the headwall toward Donohue Pass.
 	await world.go_to_region("lyell_canyon", "south")
 	for i in 30:

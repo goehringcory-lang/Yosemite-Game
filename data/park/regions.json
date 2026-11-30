@@ -437,24 +437,24 @@
 		},
 		{
 			"exit_points": {
-				"sunrise_camp": {
-					"at": [
-						1744,
-						1952
-					],
-					"label": "John Muir Trail, south over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp"
-				},
 				"tuolumne_meadows": {
 					"at": [
 						976,
 						16
 					],
 					"label": "John Muir Trail, down to Tuolumne Meadows"
+				},
+				"upper_long_meadow": {
+					"at": [
+						1744,
+						2032
+					],
+					"label": "John Muir Trail, south over Cathedral Pass and down Long Meadow toward Sunrise"
 				}
 			},
 			"exits": [
-				"sunrise_camp",
-				"tuolumne_meadows"
+				"tuolumne_meadows",
+				"upper_long_meadow"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "cathedral_lakes",
@@ -911,6 +911,13 @@
 		},
 		{
 			"exit_points": {
+				"big_oak_flat_junction": {
+					"at": [
+						3584,
+						240
+					],
+					"label": "El Portal Road"
+				},
 				"el_portal_market": {
 					"at": [
 						1680,
@@ -934,6 +941,7 @@
 				}
 			},
 			"exits": [
+				"big_oak_flat_junction",
 				"el_portal_market",
 				"el_portal_post_office",
 				"yosemite_view_lodge"
@@ -2023,13 +2031,6 @@
 		},
 		{
 			"exit_points": {
-				"cathedral_lakes": {
-					"at": [
-						1488,
-						64
-					],
-					"label": "John Muir Trail, north up Long Meadow over Cathedral Pass to Cathedral Lakes"
-				},
 				"clouds_rest": {
 					"at": [
 						48,
@@ -2050,13 +2051,20 @@
 						1939
 					],
 					"label": "Merced Lake Trail, down Echo Creek to Merced Lake"
+				},
+				"upper_long_meadow": {
+					"at": [
+						1488,
+						16
+					],
+					"label": "John Muir Trail, north up Long Meadow toward Cathedral Pass"
 				}
 			},
 			"exits": [
-				"cathedral_lakes",
 				"clouds_rest",
 				"little_yosemite_valley",
-				"merced_lake"
+				"merced_lake",
+				"upper_long_meadow"
 			],
 			"hub": "tuolumne_meadows",
 			"id": "sunrise_camp",
@@ -2582,6 +2590,36 @@
 				37.73
 			],
 			"name": "Four Mile Trail"
+		},
+		{
+			"exit_points": {
+				"cathedral_lakes": {
+					"at": [
+						1424,
+						0
+					],
+					"label": "John Muir Trail, north over Cathedral Pass to Cathedral Lakes"
+				},
+				"sunrise_camp": {
+					"at": [
+						1488,
+						4096
+					],
+					"label": "John Muir Trail, down Long Meadow to Sunrise High Sierra Camp"
+				}
+			},
+			"exits": [
+				"cathedral_lakes",
+				"sunrise_camp"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "upper_long_meadow",
+			"indoors": false,
+			"lonlat": [
+				-119.425,
+				37.821
+			],
+			"name": "Upper Long Meadow"
 		},
 		{
 			"exit_points": {

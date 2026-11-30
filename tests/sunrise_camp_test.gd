@@ -78,17 +78,19 @@ func test_camp(region: Region) -> void:
 	check(corral.position.x > camp.position.x and corral.position.y < camp.position.y, "the corral is north-east of camp")
 
 
-## Every way out is a long walk: no roads, no seams, no gates.
+## Every way out is a long walk: no roads, no gates. North up Long Meadow is
+## walked on (a seam into Upper Long Meadow); the rest are long trail doors.
 func test_trails(region: Region) -> void:
 	for exit in region.get_node("Exits").get_children():
-		check(false, "no walk-off-the-edge exit (%s)" % exit.name)
+		check(exit.name == "JMTNorth" and exit.target_region == "upper_long_meadow" and exit.target_spawn == "south",
+			"the only walk-off-the-edge exit is the JMT north up Long Meadow (%s)" % exit.name)
+	check(region.get_node_or_null("Exits/JMTNorth") != null, "the John Muir Trail walks on north up Long Meadow")
 	var doors := {}
 	for child in region.entities.get_children():
 		if child is RegionDoor:
 			doors[child.name] = child
 			check(child.minutes >= 60, "%s is a long trail on foot (%d min)" % [child.name, child.minutes])
 	var want := {
-		"JMTNorth": ["cathedral_lakes", "south"],
 		"SunriseLakesTrail": ["clouds_rest", "sunrise_lakes_trail"],
 		"JMTSouth": ["little_yosemite_valley", "half_dome_trail"],
 		"ForsythTrail": ["clouds_rest", "forsyth_trail"],
@@ -115,7 +117,7 @@ func test_camp_file(region: Region) -> void:
 ## The neighbors' trails lead back to Sunrise, to spots it has.
 func test_neighbors() -> void:
 	var sunrise: Region = load(REGION).instantiate()
-	for pair: Array in [["cathedral_lakes", "JMTSouth"], ["clouds_rest", "SunriseLakesTrail"], ["clouds_rest", "ForsythTrail"], ["little_yosemite_valley", "JMTSunriseCreek"]]:
+	for pair: Array in [["clouds_rest", "SunriseLakesTrail"], ["clouds_rest", "ForsythTrail"], ["little_yosemite_valley", "JMTSunriseCreek"]]:
 		var door := _find_door(pair[0], pair[1])
 		check(door != null and door.target_region == "sunrise_camp", "%s's %s leads to Sunrise" % pair)
 		if door:
@@ -150,20 +152,19 @@ func test_walk_in() -> void:
 	Settings.tips = false
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.minutes = 8 * 60
-	await world.go_to_region("cathedral_lakes", "south")
+	await world.go_to_region("upper_long_meadow", "south")
 	for i in 60:
 		await get_tree().process_frame
-	var south: RegionDoor = world.region.entities.get_node_or_null("JMTSouth")
-	check(south != null, "Cathedral Lakes has the John Muir Trail south")
-	if south:
-		south.interact(world.player)
-		for i in 600:
-			await get_tree().process_frame
-			if world.region.region_id == "sunrise_camp" and not world._busy:
-				break
-	check(world.region.region_id == "sunrise_camp", "walking the JMT over Cathedral Pass arrives at Sunrise")
+	check(world.region.get_node_or_null("Exits/ToSunriseCamp") != null, "Upper Long Meadow has the John Muir Trail on down to Sunrise")
+	Input.action_press("move_down")
+	for i in 1200:
+		await get_tree().process_frame
+		if world.region.region_id == "sunrise_camp" and not world._busy:
+			break
+	Input.action_release("move_down")
+	check(world.region.region_id == "sunrise_camp", "walking the JMT down Long Meadow arrives at Sunrise, with no trip")
 	var north := world.region.get_node("Markers/north") as Node2D
-	check(world.player.position.distance_to(north.position) < 200.0, "...at the top of Long Meadow")
+	check(world.region.to_local(world.player.global_position).y < 600.0, "...at the top of the camp's map")
 	check(world.region.get_node_or_null("SunriseCampStory/SunriseSkyline") != null or world.region.find_child("SunriseSkyline", true, false) != null,
 		"the peaks north up Long Meadow hang over the map")
 	Engine.time_scale = 1.0

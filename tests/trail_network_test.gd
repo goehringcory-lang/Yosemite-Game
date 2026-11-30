@@ -13,7 +13,7 @@ extends Node
 const AREAS := [
 	"tuolumne_meadows", "glen_aulin", "grand_canyon_tuolumne", "pate_valley",
 	"white_wolf", "yosemite_creek", "ten_lakes", "may_lake", "tenaya_lake",
-	"clouds_rest", "sunrise_camp", "cathedral_lakes", "merced_lake",
+	"clouds_rest", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake",
 	"vogelsang", "lyell_canyon", "donohue_pass", "little_yosemite_valley",
 	"half_dome", "illilouette", "happy_isles", "tenaya_creek", "mirror_lake", "tenaya_canyon",
 	"crows_camp", "snow_creek", "north_dome", "yosemite_point", "eagle_peak",
@@ -43,7 +43,8 @@ const LINKS := [
 	["tenaya_lake", "snow_creek", 5.0], # Snow Creek Trail
 	["clouds_rest", "sunrise_camp", 2.7], # Sunrise Lakes Trail
 	["clouds_rest", "little_yosemite_valley", 5.5], # down the south face
-	["sunrise_camp", "cathedral_lakes", 4.7], # JMT over Cathedral Pass
+	["cathedral_lakes", "upper_long_meadow", 0], # JMT over Cathedral Pass
+	["upper_long_meadow", "sunrise_camp", 0], # JMT down Long Meadow
 	["sunrise_camp", "little_yosemite_valley", 9.0], # JMT down Sunrise Creek
 	["sunrise_camp", "merced_lake", 10.0], # Echo Creek Trail
 	["merced_lake", "little_yosemite_valley", 8.5], # past Bunnell Cascade
@@ -66,6 +67,13 @@ const LINKS := [
 	["north_dome", "yosemite_point", 0],
 	["yosemite_point", "eagle_peak", 0],
 	["yosemite_point", "yosemite_falls_trail", 0],
+]
+
+## Wilderness sections (tools/hubs/build_wilderness.gd): areas walked end to
+## end in place of a trail door, [area, miles of trail across it]. Their
+## Region.walk_minutes must be a believable time for those miles.
+const SECTIONS := [
+	["upper_long_meadow", 3.4], # Cathedral Pass down Long Meadow to Sunrise
 ]
 
 ## Slowest and quickest believable minutes per mile on a mountain trail in
@@ -114,6 +122,12 @@ func _ready() -> void:
 				var pace: float = float(way.minutes) / miles
 				check(pace >= MIN_PER_MILE and pace <= MAX_PER_MILE,
 						"%s to %s takes a believable time (%d min for %.1f mi)" % [pair[0], pair[1], way.minutes, miles])
+
+	for section: Array in SECTIONS:
+		var minutes := int(g.get(section[0], {}).get("walk_minutes", 0))
+		var pace: float = minutes / float(section[1])
+		check(pace >= MIN_PER_MILE and pace <= MAX_PER_MILE,
+				"walking across %s takes a believable time (%d min for %.1f mi)" % [section[0], minutes, section[1]])
 
 	# No backcountry area leads to another one the real trails don't join (a drive
 	# along the road table, like White Wolf to Tuolumne by the Tioga Road, is a road).

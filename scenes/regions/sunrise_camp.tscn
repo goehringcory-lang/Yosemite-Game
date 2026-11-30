@@ -58,6 +58,10 @@
 [ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="56_ixtl7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/sunrise_bath_house_glow.png" id="57_gt1i8"]
 [ext_resource type="Script" path="res://scripts/world/ambient_fx.gd" id="58_y80vo"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="exit_jmt_north"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jmt_north"]
+size = Vector2(128, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_31uxl"]
 size = Vector2(252, 46.08)
@@ -1802,14 +1806,6 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Entities/JMTJunctionSign/Hitbox" unique_id=712354027]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_t7anl")
-
-[node name="JMTNorth" parent="Entities" unique_id=30927176 instance=ExtResource("33_a54hs")]
-position = Vector2(1488, 64)
-label = "John Muir Trail, north up Long Meadow over Cathedral Pass to Cathedral Lakes"
-target_region = "cathedral_lakes"
-target_spawn = "south"
-minutes = 100
-closure = "tioga_road"
 
 [node name="SunriseLakesTrail" parent="Entities" unique_id=1270295036 instance=ExtResource("33_a54hs")]
 position = Vector2(48, 1792)
@@ -6187,6 +6183,16 @@ radius = 160
 show_on_map = true
 
 [node name="Exits" type="Node2D" parent="." unique_id=1989909244]
+
+[node name="JMTNorth" type="Area2D" parent="Exits" unique_id=1989909300]
+position = Vector2(1488, 16)
+script = ExtResource("exit_jmt_north")
+label = "John Muir Trail, north up Long Meadow toward Cathedral Pass"
+target_region = "upper_long_meadow"
+target_spawn = "south"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/JMTNorth" unique_id=1989909301]
+shape = SubResource("RectangleShape2D_jmt_north")
 
 [node name="CookhouseGlow" type="Sprite2D" parent="." unique_id=1243236654]
 z_index = 4

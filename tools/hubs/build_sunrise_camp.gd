@@ -20,8 +20,9 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## west with a tarn in the saddle between them. The pack string's corral is
 ## across the meadow in the lodgepoles to the north-east.
 ##
-## Every way out is a long trail (a timed RegionDoor), so the camp is hike-in
-## only: north over Cathedral Pass (Cathedral Lakes), west by the Sunrise
+## Every way out is a long trail, so the camp is hike-in only: north up Long
+## Meadow (walked, through Upper Long Meadow to Cathedral Pass; the others
+## are timed RegionDoors), west by the Sunrise
 ## Lakes (Tenaya Lake), south down Sunrise Creek (Little Yosemite Valley),
 ## and east down Echo Creek (Merced Lake, once that region exists).
 ##
@@ -220,9 +221,10 @@ func _place_signs() -> void:
 
 
 func _place_trails() -> void:
-	_trail_door("JMTNorth", foot(46, 1),
-		"John Muir Trail, north up Long Meadow over Cathedral Pass to Cathedral Lakes",
-		"cathedral_lakes", "south", 100, "tioga_road")
+	# North up Long Meadow toward Cathedral Pass: a seam, Upper Long
+	# Meadow's map (tools/hubs/build_long_meadow.gd) lying beside this one.
+	region_exit("JMTNorth", tile_pos(46, -0.5), Vector2(64, 16),
+		"John Muir Trail, north up Long Meadow toward Cathedral Pass", "upper_long_meadow", "south")
 	_trail_door("SunriseLakesTrail", foot(1, 55),
 		"Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake",
 		"clouds_rest", "sunrise_lakes_trail", 100, "tioga_road")

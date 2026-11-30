@@ -126,17 +126,17 @@ func _place_trails_cathedral() -> void:
 	# north edge (a seam, scripts/world/seam.gd): walk straight on, no trip.
 	region_exit("JMTNorth", tile_pos(30, 0), Vector2(64, 16),
 		"John Muir Trail, down to Tuolumne Meadows", "tuolumne_meadows", "cathedral_lakes_trail")
-	# South over Cathedral Pass and down Long Meadow to Sunrise High Sierra
-	# Camp (tools/hubs/build_sunrise_camp.gd).
-	_trail_door("JMTSouth", foot(54, 60),
-		"John Muir Trail, south over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp",
-		"sunrise_camp", "north", 100, "tioga_road")
+	# South over Cathedral Pass into Upper Long Meadow (tools/hubs/
+	# build_long_meadow.gd), whose map lies beside this one's south edge (a
+	# seam too), and on down Long Meadow to Sunrise High Sierra Camp.
+	region_exit("JMTSouth", tile_pos(54.5, H - 0.5), Vector2(64, 16),
+		"John Muir Trail, south over Cathedral Pass and down Long Meadow toward Sunrise", "upper_long_meadow", "north")
 
 
 func _place_markers_cathedral() -> void:
 	marker("arrival", 30, 12)
 	marker("north", 30, 8)
-	marker("south", 54, 57)
+	marker("south", 54, 60)
 	marker("lower_lake", 28, 39)
 	marker("upper_lake", 78, 36)
 	marker("meadow", 54, 35)
