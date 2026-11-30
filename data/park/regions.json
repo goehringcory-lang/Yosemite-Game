@@ -1258,12 +1258,12 @@
 					],
 					"label": "Trail down the Grand Canyon of the Tuolumne"
 				},
-				"may_lake": {
+				"mcgee_lake": {
 					"at": [
-						432,
-						1952
+						336,
+						2048
 					],
-					"label": "Trail to May Lake, 8.6 miles"
+					"label": "McGee Lake Trail, up past McGee Lake to May Lake"
 				},
 				"tuolumne_meadows": {
 					"at": [
@@ -1275,7 +1275,7 @@
 			},
 			"exits": [
 				"grand_canyon_tuolumne",
-				"may_lake",
+				"mcgee_lake",
 				"tuolumne_meadows"
 			],
 			"hub": "tuolumne_meadows",
@@ -1809,12 +1809,12 @@
 		},
 		{
 			"exit_points": {
-				"glen_aulin": {
+				"mcgee_lake": {
 					"at": [
 						2784,
-						64
+						0
 					],
-					"label": "Trail to Glen Aulin, 8.6 miles"
+					"label": "Trail past Raisin Lake and McGee Lake to Glen Aulin"
 				},
 				"tenaya_lake": {
 					"at": [
@@ -1825,7 +1825,7 @@
 				}
 			},
 			"exits": [
-				"glen_aulin",
+				"mcgee_lake",
 				"tenaya_lake"
 			],
 			"hub": "tuolumne_meadows",
@@ -1858,6 +1858,36 @@
 				37.8736
 			],
 			"name": "McCauley Cabin"
+		},
+		{
+			"exit_points": {
+				"glen_aulin": {
+					"at": [
+						2384,
+						0
+					],
+					"label": "McGee Lake Trail, down to Glen Aulin"
+				},
+				"may_lake": {
+					"at": [
+						1872,
+						5120
+					],
+					"label": "Trail up to May Lake"
+				}
+			},
+			"exits": [
+				"glen_aulin",
+				"may_lake"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "mcgee_lake",
+			"indoors": false,
+			"lonlat": [
+				-119.46,
+				37.86
+			],
+			"name": "McGee Lake"
 		},
 		{
 			"exit_points": {

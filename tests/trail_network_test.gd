@@ -13,7 +13,7 @@ extends Node
 const AREAS := [
 	"tuolumne_meadows", "glen_aulin", "grand_canyon_tuolumne", "pate_valley",
 	"white_wolf", "yosemite_creek", "ten_lakes", "may_lake", "tenaya_lake",
-	"clouds_rest", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake", "fletcher_creek", "echo_creek",
+	"clouds_rest", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake", "fletcher_creek", "echo_creek", "mcgee_lake",
 	"vogelsang", "lyell_canyon", "donohue_pass", "little_yosemite_valley",
 	"half_dome", "illilouette", "happy_isles", "tenaya_creek", "mirror_lake", "tenaya_canyon",
 	"crows_camp", "snow_creek", "north_dome", "yosemite_point", "eagle_peak",
@@ -29,7 +29,8 @@ const LINKS := [
 	["tuolumne_meadows", "vogelsang", 0], # Rafferty Creek Trail
 	["tuolumne_meadows", "lyell_canyon", 0], # John Muir Trail up the Lyell Fork
 	["tuolumne_meadows", "tenaya_lake", 0], # Tioga Road
-	["glen_aulin", "may_lake", 8.6], # past McGee Lake
+	["glen_aulin", "mcgee_lake", 0], # up out of the canyon to McGee Lake
+	["mcgee_lake", "may_lake", 0], # past Raisin Lake and over the rise
 	["glen_aulin", "grand_canyon_tuolumne", 0], # down to Waterwheel Falls
 	["grand_canyon_tuolumne", "pate_valley", 10.5],
 	["pate_valley", "white_wolf", 9.5], # up past Harden Lake
@@ -78,6 +79,7 @@ const SECTIONS := [
 	["upper_long_meadow", 3.4], # Cathedral Pass down Long Meadow to Sunrise
 	["fletcher_creek", 5.5], # Fletcher Creek from Vogelsang down to Merced Lake
 	["echo_creek", 8.5], # Sunrise over the ridge, down Echo Creek and up the Merced
+	["mcgee_lake", 8.6], # Glen Aulin past McGee Lake and Raisin Lake up to May Lake
 ]
 
 ## Slowest and quickest believable minutes per mile on a mountain trail in

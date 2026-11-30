@@ -153,6 +153,10 @@
 				"ToBridalveil",
 				"east"
 			],
+			"southside_woods": [
+				"ToSouthsideWoods",
+				"west"
+			],
 			"yosemite_village": [
 				"ToVillage",
 				"southside_west"
@@ -181,6 +185,10 @@
 				"ToGrandCanyon",
 				"glen_aulin_trail"
 			],
+			"mcgee_lake": [
+				"MayLakeTrail",
+				"north"
+			],
 			"tuolumne_meadows": [
 				"ToTuolumne",
 				"glen_aulin_trail"
@@ -206,6 +214,10 @@
 			"curry_village": [
 				"ToCurry",
 				"west_road"
+			],
+			"southside_woods": [
+				"ToSouthsideWoods",
+				"east"
 			],
 			"yosemite_village": [
 				"ToVillage",
@@ -249,9 +261,23 @@
 			]
 		},
 		"may_lake": {
+			"mcgee_lake": [
+				"GlenAulinTrail",
+				"south"
+			],
 			"tenaya_lake": [
 				"MayLakeRoad",
 				"may_lake_road"
+			]
+		},
+		"mcgee_lake": {
+			"glen_aulin": [
+				"ToGlenAulin",
+				"may_lake_trail"
+			],
+			"may_lake": [
+				"ToMayLake",
+				"glen_aulin_trail"
 			]
 		},
 		"merced_grove": {
@@ -284,6 +310,20 @@
 			"yosemite_point": [
 				"ToYosemitePoint",
 				"east"
+			]
+		},
+		"southside_woods": {
+			"four_mile_trailhead": [
+				"ToFourMile",
+				"southside_woods"
+			],
+			"housekeeping_camp": [
+				"ToHousekeeping",
+				"southside_woods"
+			],
+			"yosemite_village": [
+				"ToVillage",
+				"southside_woods"
 			]
 		},
 		"sunrise_camp": {
@@ -458,6 +498,10 @@
 			"leidig_meadow": [
 				"NorthsideWest",
 				"east"
+			],
+			"southside_woods": [
+				"ToSouthsideWoods",
+				"village"
 			]
 		}
 	},
@@ -808,8 +852,8 @@
 				572,
 				1332,
 				612,
-				436,
-				1940
+				340,
+				2044
 			],
 			"hsc_glen_aulin@loop_hiker_fran|exit:MayLakeTrail": [
 				1156,
@@ -820,8 +864,8 @@
 				572,
 				1332,
 				612,
-				436,
-				1940
+				340,
+				2044
 			],
 			"hsc_glen_aulin@loop_hiker_kenji|exit:MayLakeTrail": [
 				1234,
@@ -830,8 +874,8 @@
 				572,
 				1332,
 				612,
-				436,
-				1940
+				340,
+				2044
 			],
 			"hsc_glen_aulin@loop_hiker_walt|exit:MayLakeTrail": [
 				1188,
@@ -840,8 +884,8 @@
 				572,
 				1332,
 				612,
-				436,
-				1940
+				340,
+				2044
 			],
 			"hsc_glen_aulin@ranger_dick_ewart|exit:MayLakeTrail": [
 				1192,
@@ -850,8 +894,8 @@
 				572,
 				1332,
 				612,
-				436,
-				1940
+				340,
+				2044
 			],
 			"hsc_glen_aulin_dining@hsc_glen_aulin_housekeeper|hsc_glen_aulin@hsc_glen_aulin_housekeeper": [
 				1176,
@@ -1372,60 +1416,60 @@
 				520
 			],
 			"glen_aulin_trail|camp@loop_hiker_doris": [
-				2768,
-				144,
+				2728,
+				128,
 				2476,
-				516,
-				2476,
-				564,
+				548,
+				2468,
+				572,
 				2180,
 				764,
 				2176,
 				760
 			],
 			"glen_aulin_trail|camp@loop_hiker_fran": [
-				2768,
-				144,
+				2728,
+				128,
 				2476,
-				516,
-				2476,
-				564,
+				548,
+				2468,
+				572,
 				2124,
 				748,
 				2120,
 				748
 			],
 			"glen_aulin_trail|camp@loop_hiker_kenji": [
-				2768,
-				144,
+				2728,
+				128,
 				2476,
-				516,
-				2476,
-				564,
+				548,
+				2468,
+				572,
 				2204,
 				748,
 				2202,
 				746
 			],
 			"glen_aulin_trail|camp@loop_hiker_walt": [
-				2768,
-				144,
+				2728,
+				128,
 				2476,
-				516,
-				2476,
-				564,
+				548,
+				2468,
+				572,
 				2148,
 				764,
 				2148,
 				760
 			],
 			"glen_aulin_trail|camp@ranger_dick_ewart": [
-				2768,
-				144,
+				2728,
+				128,
 				2476,
-				516,
-				2476,
-				564,
+				548,
+				2468,
+				572,
 				2164,
 				716,
 				2160,
@@ -1462,6 +1506,26 @@
 				500,
 				2608,
 				496
+			]
+		},
+		"mcgee_lake": {
+			"north|exit:ToMayLake": [
+				2368,
+				112,
+				2380,
+				364,
+				2396,
+				412,
+				2364,
+				772,
+				2228,
+				3436,
+				2204,
+				3468,
+				1988,
+				4876,
+				1876,
+				5116
 			]
 		},
 		"merced_lake": {
@@ -1594,6 +1658,8 @@
 				880,
 				2900,
 				884,
+				3396,
+				364,
 				3732,
 				20
 			],
@@ -1602,6 +1668,8 @@
 				880,
 				2900,
 				884,
+				3396,
+				364,
 				3732,
 				20
 			],
@@ -1640,8 +1708,8 @@
 			"fletcher_creek_trail|corral@tuolumne_packer": [
 				3728,
 				112,
-				3028,
-				740,
+				3196,
+				564,
 				2892,
 				884,
 				2836,
@@ -1652,8 +1720,8 @@
 			"fletcher_creek_trail|corral@tuolumne_packer_lead": [
 				3728,
 				112,
-				3028,
-				740,
+				3196,
+				564,
 				2892,
 				884,
 				2836,
@@ -3474,8 +3542,8 @@
 			"southside_east|ranger_station@traveler_ranger": [
 				3760,
 				1936,
-				3388,
-				1724,
+				3404,
+				1732,
 				2708,
 				1716,
 				2652,
@@ -3494,8 +3562,8 @@
 			"southside_east|village_store@traveler_camp_kid": [
 				3760,
 				1936,
-				3388,
-				1724,
+				3404,
+				1732,
 				2708,
 				1716,
 				2708,
@@ -4226,13 +4294,6 @@
 				120
 			]
 		},
-		"glen_aulin": {
-			"may_lake": [
-				"MayLakeTrail",
-				"glen_aulin_trail",
-				270
-			]
-		},
 		"grand_canyon_tuolumne": {
 			"pate_valley": [
 				"PateValleyTrail",
@@ -4327,13 +4388,6 @@
 				"Hwy41North",
 				"grove_road",
 				10
-			]
-		},
-		"may_lake": {
-			"glen_aulin": [
-				"GlenAulinTrail",
-				"may_lake_trail",
-				270
 			]
 		},
 		"north_dome": {

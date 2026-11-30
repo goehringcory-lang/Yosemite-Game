@@ -33,7 +33,7 @@ const GAP := 1
 ## The camps' loop in the order the guided trips walk it, by area: where
 ## each night is spent. tests/guided_hikes_test checks the days below go
 ## round it, through these areas and no others.
-const LOOP_AREAS := ["tuolumne_meadows", "glen_aulin", "may_lake", "tenaya_lake", "clouds_rest",
+const LOOP_AREAS := ["tuolumne_meadows", "glen_aulin", "mcgee_lake", "may_lake", "tenaya_lake", "clouds_rest",
 	"sunrise_camp", "echo_creek", "merced_lake", "fletcher_creek", "vogelsang", "tuolumne_meadows"]
 
 ## The six days of the loop. Each stop: "at" (when Dick sets off for it, or
@@ -129,7 +129,7 @@ const DAYS := [
 				"Blister report: one. Small. Brave.",
 			]},
 		{"at": "8:00", "region": "may_lake", "spot": "camp", "offset": [-64, 72],
-			"via": ["glen_aulin", "may_lake"],
+			"via": ["glen_aulin", "mcgee_lake", "may_lake"],
 			"going": [
 				"Up the McGee Lake trail to May Lake, anyway. Pace yourselves, it climbs all day, anyway.",
 				"Take a breather when you need one, anyway. I'll wait at the top, anyway.",

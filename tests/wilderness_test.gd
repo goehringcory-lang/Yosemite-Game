@@ -27,6 +27,10 @@ const SECTIONS := {
 		"ends": [["ToSunriseCamp", "sunrise_camp", "MercedLakeTrail"], ["ToMercedLake", "merced_lake", "MercedRiverTrail"]],
 		"wild": 6,
 	},
+	"mcgee_lake": {
+		"ends": [["ToGlenAulin", "glen_aulin", "MayLakeTrail"], ["ToMayLake", "may_lake", "GlenAulinTrail"]],
+		"wild": 6,
+	},
 	"fletcher_creek": {
 		"ends": [["ToVogelsang", "vogelsang", "MercedLakeTrail"], ["ToMercedLake", "merced_lake", "FletcherCreekTrail"]],
 		"wild": 4,

@@ -25,6 +25,7 @@ const LEGS := [
 	["tuolumne_meadows", "soda_springs", "exit:GlenAulinTrail"],
 	["glen_aulin", "south", "hsc_glen_aulin"],
 	["glen_aulin", "hsc_glen_aulin", "exit:MayLakeTrail"],
+	["mcgee_lake", "north", "exit:ToMayLake"],
 	["may_lake", "glen_aulin_trail", "camp"],
 	["may_lake", "camp", "exit:MayLakeRoad"],
 	["tenaya_lake", "may_lake_road", "exit:SunriseLakesTrail"],
