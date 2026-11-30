@@ -1,0 +1,257 @@
+extends Node
+## Headless test of skiing at Badger Pass: Marit Solberg's quest at the
+## Nordic Center ("Kick and Glide", winter only) and the skis it gives, the
+## Eagle chair's season, hours and skis check (SkiArea, SkiLift), the rules of
+## a run (SkiState: steering, turns and flow, tumbles, the slow zone, a medal
+## at the bottom) and the ski screen (SkiMinigame) from the ride up to the
+## results card.
+## Run: godot --headless --path . res://tests/ski_test.tscn
+## Exit code is the number of failed checks.
+
+const DT := 1.0 / 60.0
+
+var failures := 0
+
+
+func check(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond:
+		failures += 1
+
+
+func _ready() -> void:
+	SaveManager.save_path = "user://ski_test_save.json"
+	SaveManager.delete_save()
+	test_definitions()
+	test_quest()
+	test_season()
+	test_runs()
+	test_tumbles_and_slow_zone()
+	await test_screen()
+	SaveManager.delete_save()
+	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
+	get_tree().quit(failures)
+
+
+func new_game(season: int, day := 10) -> void:
+	NewGame.reset()
+	GameClock.season = season
+	GameClock.day = day
+	GameClock.minutes = 10 * 60
+
+
+func test_definitions() -> void:
+	var quest := QuestLog.get_quest(SkiArea.QUEST)
+	check(quest != null and quest.giver == "marit_solberg", "Marit Solberg gives Kick and Glide")
+	var marit := QuestLog.get_character("marit_solberg")
+	check(marit != null and marit.staff and marit in QuestLog.STAFF and not marit.sources.is_empty(), "Marit is invented staff, with sources")
+	check(Gear.get_gear(SkiArea.SKIS) != null and Gear.get_gear(SkiArea.SKIS).icon != null, "the skis are gear, with an icon")
+	check(ItemDB.get_item("snow_thermometer") != null and ItemDB.get_item("snow_thermometer").icon != null, "the snow thermometer is an item, with an icon")
+	check(HeartScenes.SCENES.has("marit_solberg") and HeartScenes.SCENES.marit_solberg.has(3) and HeartScenes.SCENES.marit_solberg.has(5), "Marit has 3- and 5-heart scenes")
+	check(SmallTalk.all_lines("marit_solberg").size() >= 10, "Marit has everyday talk")
+	var overlay: Node = load("res://scenes/story/content/badger_pass.tscn").instantiate()
+	var npc := overlay.get_node_or_null("MaritSolberg") as NPC
+	check(npc != null and npc.character == marit, "Marit stands by the lodge at Badger Pass")
+	var lift := overlay.get_node_or_null("EagleLiftLoading")
+	check(lift is SkiLift, "the Eagle chair's loading ramp is a SkiLift")
+	var pickup := overlay.get_node_or_null("SummitMeadowThermometer") as StoryPickup
+	check(pickup != null and pickup.item_id == "snow_thermometer", "the thermometer is out at Summit Meadow")
+	var region: Node2D = load("res://scenes/regions/badger_pass.tscn").instantiate()
+	var meadow := region.get_node("Markers/summit_meadow") as Marker2D
+	check(pickup.position.distance_to(meadow.position) < 96.0, "...by the Summit Meadow marker")
+	var eagle := region.get_node("Entities/EagleLift") as Node2D
+	check(absf(lift.position.x - eagle.position.x) < 8.0 and lift.position.y < eagle.position.y, "the loading ramp is at the lodge end of the Eagle lift line")
+	region.free()
+	overlay.free()
+
+
+func test_quest() -> void:
+	new_game(GameClock.Season.SUMMER)
+	check(QuestLog.available_from("marit_solberg") == null, "not offered in summer")
+	check(QuestLog.waiting_for_season("marit_solberg") == QuestLog.get_quest(SkiArea.QUEST), "in summer Marit says to come back when it snows")
+	GameClock.season = GameClock.Season.WINTER
+	check(QuestLog.available_from("marit_solberg") == QuestLog.get_quest(SkiArea.QUEST), "offered in winter, with nothing before it")
+	QuestLog.talk_to("marit_solberg")
+	check(QuestLog.active.get(SkiArea.QUEST) == 0, "talking to Marit starts it")
+	QuestLog.talk_to("marit_solberg")
+	check(QuestLog.active.get(SkiArea.QUEST) == 0, "nothing turns in without the thermometer")
+	Inventory.add("snow_thermometer")
+	GameClock.minutes = 18 * 60
+	QuestLog.talk_to("marit_solberg")
+	check(QuestLog.active.get(SkiArea.QUEST) == 1 and Inventory.count("snow_thermometer") == 0, "the thermometer is handed back")
+	QuestLog.talk_to("marit_solberg")
+	check(QuestLog.active.get(SkiArea.QUEST) == 1, "class is over at four")
+	check(not SkiArea.has_skis(), "no skis yet")
+	GameClock.minutes = 10 * 60
+	QuestLog.talk_to("marit_solberg")
+	check(QuestLog.is_completed(SkiArea.QUEST), "helping with the class finishes it")
+	check(Gear.count(SkiArea.SKIS) == 1 and SkiArea.has_skis(), "and Marit hands over the skis")
+
+
+func test_season() -> void:
+	new_game(GameClock.Season.SUMMER)
+	check(SkiArea.closed_reason() != "", "the lift is closed in summer")
+	GameClock.season = GameClock.Season.FALL
+	check(not SkiArea.in_season(), "and in fall")
+	GameClock.season = GameClock.Season.SPRING
+	check(not SkiArea.in_season(), "and in spring")
+	# Most winter days have snow enough; a dry spell can keep the lifts shut.
+	var open := 0
+	var days := 0
+	for year in [1, 2, 3]:
+		for day in range(1, GameClock.DAYS_PER_SEASON + 1):
+			days += 1
+			if SkiArea.in_season(year, GameClock.Season.WINTER, day):
+				open += 1
+	print("      the lifts run %d of %d winter days over three years" % [open, days])
+	check(open >= days / 2, "the lifts run on most winter days")
+	var opening := -1
+	for day in range(1, GameClock.DAYS_PER_SEASON + 1):
+		if SkiArea.in_season(GameClock.year, GameClock.Season.WINTER, day):
+			opening = day
+			break
+	check(opening > 0, "there's a ski day this winter")
+	new_game(GameClock.Season.WINTER, maxi(opening, 1))
+	check(SkiArea.closed_reason() == "", "a snowy winter morning: the Eagle chair is running")
+	GameClock.minutes = 17 * 60
+	check(SkiArea.closed_reason() != "", "after four the lifts are closed")
+	GameClock.minutes = 8 * 60
+	check(SkiArea.closed_reason() != "", "and before nine")
+
+
+func test_runs() -> void:
+	for run: Dictionary in SkiState.RUNS:
+		var s := SkiState.new(3, run.id)
+		while s.status != SkiState.Status.DOWN and s.time < 400.0:
+			s.step(DT, s.autopilot())
+			s.take_events()
+		check(s.status == SkiState.Status.DOWN, "%s: a steady skier gets to the bottom (%.0f s)" % [run.id, s.time])
+		check(s.time < 200.0, "%s: in a sensible time" % run.id)
+		check(s.turns > 10 and s.best_flow > 1, "%s: linked turns build flow (%d turns, x%d)" % [run.id, s.turns, s.best_flow])
+		check(s.medal() >= 1, "%s: any run to the bottom wins a medal (score %d)" % [run.id, s.score])
+		var again := SkiState.new(3, run.id)
+		while again.status != SkiState.Status.DOWN and again.time < 400.0:
+			again.step(DT, again.autopilot())
+		check(again.score == s.score and is_equal_approx(again.time, s.time), "%s: the same seed skis the same" % run.id)
+	# Straight down, no turns: down, but slower scoring.
+	var schuss := SkiState.new(4, "green")
+	while schuss.status != SkiState.Status.DOWN and schuss.time < 400.0:
+		schuss.step(DT, 0.0)
+	check(schuss.status == SkiState.Status.DOWN and schuss.turns == 0, "straight down with no turns still gets you to the lodge")
+	# Turned across the hill, you slow down.
+	var across := SkiState.new(4, "blue")
+	across.things.clear()
+	across.speed = 10.0
+	across.angle = SkiState.MAX_ANGLE
+	across.step(0.5, 1.0)
+	check(across.speed < 10.0, "across the fall line you slow")
+	var plow := SkiState.new(4, "blue")
+	plow.things.clear()
+	plow.speed = 10.0
+	plow.step(0.5, 0.0, -1.0)
+	var ride := SkiState.new(4, "blue")
+	ride.things.clear()
+	ride.speed = 10.0
+	ride.step(0.5, 0.0, 0.0)
+	check(plow.speed < ride.speed, "a snowplow slows you")
+	var tuck := SkiState.new(4, "black")
+	tuck.things.clear()
+	var upright := SkiState.new(4, "black")
+	upright.things.clear()
+	for i in 600:
+		tuck.step(DT, 0.0, 1.0)
+		upright.step(DT, 0.0, 0.0)
+	check(tuck.y > upright.y, "a tuck goes faster")
+
+
+func test_tumbles_and_slow_zone() -> void:
+	var s := SkiState.new(5, "green")
+	s.things.clear()
+	s.things.append({"kind": "tree", "x": s.x, "y": s.y + 3.0, "r": 1.0, "seed": 1})
+	s.speed = 6.0
+	var tumbled := false
+	for i in 120:
+		s.step(DT, 0.0)
+		for e in s.take_events():
+			if e.kind == "tumble":
+				tumbled = true
+		if tumbled:
+			break
+	check(tumbled and s.tumbles == 1 and s.flow == 1, "skiing into a red fir is a tumble, and your flow's gone")
+	var got_up := false
+	for i in 200:
+		s.step(DT, 0.0)
+		for e in s.take_events():
+			if e.kind == "up":
+				got_up = true
+	check(got_up and s.status == SkiState.Status.SKIING, "you get up and carry on: a tumble never ends the run")
+	# The ski school's slow zone, too fast.
+	var z := SkiState.new(5, "green")
+	var zone: Dictionary = {}
+	for t in z.things:
+		if t.kind == "slow_zone":
+			zone = t
+	check(not zone.is_empty(), "the green run has the ski school's slow zone")
+	z.things = [zone]
+	z.y = float(zone.y) - float(zone.r) - 2.0
+	z.x = z.center(z.y)
+	z.speed = 9.0
+	var warned := false
+	for i in 120:
+		z.step(DT, 0.0, 1.0)
+		for e in z.take_events():
+			if e.kind == "too_fast":
+				warned = true
+	check(warned, "too fast through the ski school: the instructor calls you on it")
+	check(SkiState.new(5, "black").things.all(func(t: Dictionary) -> bool: return t.kind != "slow_zone"), "no ski school on the black")
+	# The edge of the run: deep snow, then the trees.
+	var edge := SkiState.new(6, "blue")
+	edge.things.clear()
+	edge.x = edge.center(edge.y) + edge.half_width(edge.y) + 5.0
+	edge.angle = SkiState.MAX_ANGLE
+	edge.speed = 8.0
+	var hit_trees := false
+	for i in 600:
+		edge.step(DT, 1.0)
+		for e in edge.take_events():
+			if e.kind == "tumble" and e.what == "trees":
+				hit_trees = true
+		if hit_trees:
+			break
+	check(hit_trees, "ski off the side and you end up in the trees")
+
+
+func test_screen() -> void:
+	new_game(GameClock.Season.WINTER)
+	Perks.start_new_game()
+	var game: SkiMinigame = load("res://scripts/ski/ski_minigame.gd").new()
+	game.setup(9)
+	add_child(game)
+	await get_tree().process_frame
+	check(game._phase == SkiMinigame.Phase.LIFT, "the screen opens on the ride up the Eagle chair")
+	game._lift_t = 1.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(game._phase == SkiMinigame.Phase.TOP, "at the top you pick a run")
+	game.begin("green")
+	check(game._phase == SkiMinigame.Phase.SKI and game.state.run.id == "green", "and push off down the green")
+	for i in int(300.0 / DT):
+		game.step(DT, game.state.autopilot())
+		if game._phase != SkiMinigame.Phase.SKI:
+			break
+	check(game._phase == SkiMinigame.Phase.RESULT and game.runs == 1, "down at the lodge: the results card")
+	check(Perks.stat("ski_medal_green") >= 1 and Perks.stat("ski_best_green") == game.state.score, "the medal and best score are kept")
+	check(game.minutes() == SkiMinigame.MINUTES_PER_LAP, "a lap takes twenty minutes")
+	check(game.another_chair(), "at ten in the morning there's time for another chair")
+	GameClock.minutes = 15 * 60 + 50
+	var late: SkiMinigame = load("res://scripts/ski/ski_minigame.gd").new()
+	add_child(late)
+	await get_tree().process_frame
+	late.runs = 1
+	check(not late.another_chair(), "at ten to four that was the last chair")
+	late.leave()
+	var ended := [-1]
+	game.finished.connect(func(runs: int) -> void: ended[0] = runs)
+	game.leave()
+	check(ended[0] == 1, "leaving says how many runs you skied")
+	await get_tree().process_frame

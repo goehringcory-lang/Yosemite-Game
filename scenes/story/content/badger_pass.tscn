@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_npc"]
+[ext_resource type="Resource" path="res://data/characters/staff/marit_solberg.tres" id="2_marit"]
+[ext_resource type="PackedScene" path="res://scenes/objects/info_sign.tscn" id="3_sign"]
+[ext_resource type="Script" path="res://scripts/objects/ski_lift.gd" id="4_lift"]
+[ext_resource type="PackedScene" path="res://scenes/story/pickup.tscn" id="5_pickup"]
+
+[node name="BadgerPassStory" type="Node2D"]
+
+[node name="MaritSolberg" parent="." instance=ExtResource("1_npc")]
+character = ExtResource("2_marit")
+spot = "lodge"
+offset = Vector2(320, -28)
+wander_radius = 24
+
+[node name="NordicCenterSign" parent="." instance=ExtResource("3_sign")]
+position = Vector2(1952, 1232)
+title = "Badger Pass Nordic Center"
+text = "Home of Yosemite's cross-country ski school, teaching here since 1970: rentals, and lessons in classic, skate and telemark skiing, 8:30 to 4. From the gate the groomed track follows the closed Glacier Point Road 10.5 miles to Glacier Point. Step out of the set tracks to rest, and keep boot prints out of them."
+
+[node name="EagleLiftLoading" parent="." instance=ExtResource("3_sign")]
+position = Vector2(2128, 1452)
+script = ExtResource("4_lift")
+title = "Eagle chair"
+text = "The loading ramp at the foot of Eagle, the triple chair, which runs to the top of the ridge. Lifts run nine to four in ski season. Three ways down: green, blue, and one short black."
+
+[node name="SummitMeadowThermometer" parent="." instance=ExtResource("5_pickup")]
+position = Vector2(2736, 656)
+item_id = "snow_thermometer"
+found_text = "Stuck in the snowbank beside the track, where Marit Solberg left it. The needle reads 24 degrees in the shade."

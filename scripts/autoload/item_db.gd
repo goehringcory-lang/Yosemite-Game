@@ -72,6 +72,8 @@ const ITEMS := [
 	preload("res://data/story_items/wilderness_permit.tres"),
 	preload("res://data/story_items/resupply_box.tres"),
 	preload("res://data/story_items/hiker_postcard.tres"),
+	# Badger Pass: Marit Solberg's snow thermometer, left at Summit Meadow.
+	preload("res://data/story_items/snow_thermometer.tres"),
 	# High Sierra Camps stories (HighSierraStory)
 	preload("res://data/story_items/hsc_mail_sack.tres"),
 	preload("res://data/story_items/hsc_patrol_log.tres"),

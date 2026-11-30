@@ -397,6 +397,13 @@ const LOOKS := {
 		"top": "2c3c58", "top_style": "jacket", "top2": "e4dfd2", "bottom": "263044",
 		"belt": "282018", "badge": "d8b454", "shoes": "241e1a",
 	},
+	# The Badger Pass Nordic Center's ski instructor: a Norwegian sweater, a
+	# wool hat, knickers and long red socks, the cross-country uniform.
+	"marit_solberg": {
+		"skin": SKIN_LIGHT, "hair": "d8b878", "hair_style": "braid", "hat": "beanie", "hat_color": "23567a",
+		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
+		"socks": "c8402a", "shoes": "2a2420",
+	},
 	# The High Sierra Camps' packers and crews (PackTrains, CampCrews)
 	"tuolumne_packer_lead": {"skin": SKIN_TAN, "hair": "6a5a4a", "hair_style": "short", "beard": "mustache", "beard_color": "6a5a4a", "hat": "cowboy", "hat_color": "8a7458", "hat_band": "3a2a1a", "top": "6a8aa8", "top_style": "plaid", "top2": "4a6a88", "bottom": "3a4a62", "chaps": "7a5236", "belt": "3a2418", "shoes": "3a2418", "bandana": "a83a2a", "carry": ["rope"]},
 	"tuolumne_packer": {"skin": SKIN_LIGHT, "hair": "1a1410", "hair_style": "braid", "hat": "cowboy", "hat_color": "5a4a3a", "hat_band": "8a3a2a", "top": "4a6a8a", "top_style": "shirt", "top2": "3a5070", "bottom": "3a4a62", "chaps": "6a4628", "belt": "3a2418", "shoes": "3a2418", "bandana": "d8b040", "carry": ["rope"]},

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/marit_solberg.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "marit_solberg"
+display_name = "Marit Solberg"
+years = "1970s"
+affiliation = "Badger Pass Nordic Center"
+bio = "Teaches classic, skate and telemark at the cross-country ski school at Badger Pass, which has taught in Yosemite since 1970, and leads tours out the groomed track toward Glacier Point. Grew up in Telemark, in Norway, where the free-heel turn was born. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Kick, and glide. Kick, and glide. Most of skiing is learning to wait for the glide.", "Out the door, past the gate, and the track runs ten and a half miles to Glacier Point. Bring lunch.", "Step out of the set tracks to rest, please. And no boot prints in them. The groomer worked all night.", "Downhill people ride the chair. We ride our own legs. Then we sit in the lodge and drink the same cocoa.", "In Telemark, where I grew up, a man named Sondre Norheim worked out this turn in the 1860s. We still do it his way.")
+rare_lines = PackedStringArray("My grandmother skied to school. Four kilometers each way. She says uphill both ways, but she also says the trolls took her mittens.", "When the snow squeaks under your boots in the morning, that's a green-wax day. You'll hear it now. You won't stop hearing it.")
+rare_after_quest = "solberg_kick_and_glide"
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.784, 0.251, 0.165, 1)
+home = "Badger Pass, at the Nordic Center by the lodge"
+staff = true
+sources = "Invented for the game. The Badger Pass Nordic Center is home to Yosemite's cross-country ski school, teaching since 1970, with rentals and lessons in classic, skate and telemark skiing; its groomed track follows the closed Glacier Point Road 10.5 miles to Glacier Point. Telemark skiing is named for the Telemark region of Norway, where Sondre Norheim developed the turn in the mid-1800s."
