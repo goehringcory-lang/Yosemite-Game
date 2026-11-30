@@ -878,6 +878,51 @@
 				856,
 				3544
 			]
+		},
+		{
+			"id": "rock_merced_gorge_rockfall",
+			"region": "merced_river",
+			"kind": "rockfall",
+			"title": "Fresh rock in the gorge",
+			"text": "Pale, sharp-edged blocks lie heaped below the gorge walls, lighter than the weathered gray rock around them. They broke off not long ago, as rock goes. Water gets into the cracks and freezes, and over many winters it pries the blocks loose until they fall. The canyon is still getting wider, one block at a time.",
+			"spot": {
+				"near": "rock",
+				"place": "Merced Gorge"
+			},
+			"pos": [
+				3736,
+				1768
+			]
+		},
+		{
+			"id": "rock_lost_valley_floor",
+			"region": "merced_river",
+			"kind": "lake_floor",
+			"title": "Lost Valley's flat floor",
+			"text": "After the steep gorge, Lost Valley opens out flat and sandy. When the glacier melted, a lake filled this part of the canyon. The river dropped its sand and gravel into the still water until the lake filled in. Today the Merced winds slowly across the old lake bed, and that's where its beaches come from.",
+			"spot": {
+				"near": "meadow",
+				"place": "Lost Valley"
+			},
+			"pos": [
+				1784,
+				1832
+			]
+		},
+		{
+			"id": "rock_upper_slides_polish",
+			"region": "merced_river",
+			"kind": "polish",
+			"title": "The upper slides",
+			"text": "Below Echo Valley the Merced slides over broad slabs of polished granite. The glacier that came down this canyon ground the rock smooth, and the river has kept it bare and shining ever since. Where the water runs thin over the polish, it is as slick as ice.",
+			"spot": {
+				"near": "water",
+				"place": "The Upper Slides"
+			},
+			"pos": [
+				4736,
+				1672
+			]
 		}
 	]
 }
