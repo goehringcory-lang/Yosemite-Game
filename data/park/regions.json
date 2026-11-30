@@ -887,6 +887,13 @@
 					],
 					"label": "Merced River Trail, up the river to Merced Lake"
 				},
+				"merced_river": {
+					"at": [
+						0,
+						4688
+					],
+					"label": "Merced River Trail, down past Bunnell Cascade toward Little Yosemite Valley"
+				},
 				"sunrise_camp": {
 					"at": [
 						0,
@@ -898,6 +905,7 @@
 			"exits": [
 				"little_yosemite_valley",
 				"merced_lake",
+				"merced_river",
 				"sunrise_camp"
 			],
 			"hub": "tuolumne_meadows",
@@ -1688,10 +1696,10 @@
 				},
 				"echo_creek": {
 					"at": [
-						1968,
-						864
+						1680,
+						480
 					],
-					"label": "Merced River Trail, up past Bunnell Cascade to Echo Valley and Merced Lake"
+					"label": "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valley"
 				},
 				"half_dome": {
 					"at": [
@@ -1714,6 +1722,13 @@
 					],
 					"label": "Panorama Trail, past the top of Nevada Fall to Illilouette Gorge"
 				},
+				"merced_river": {
+					"at": [
+						1968,
+						864
+					],
+					"label": "Merced River Trail, up the canyon toward Lost Valley, Echo Valley and Merced Lake"
+				},
 				"sunrise_camp": {
 					"at": [
 						1696,
@@ -1728,6 +1743,7 @@
 				"half_dome",
 				"happy_isles",
 				"illilouette",
+				"merced_river",
 				"sunrise_camp"
 			],
 			"hub": "yosemite_valley",
@@ -1940,6 +1956,36 @@
 				37.7378
 			],
 			"name": "Merced Lake"
+		},
+		{
+			"exit_points": {
+				"echo_creek": {
+					"at": [
+						5440,
+						1424
+					],
+					"label": "Merced River Trail, up to Echo Valley"
+				},
+				"little_yosemite_valley": {
+					"at": [
+						64,
+						1280
+					],
+					"label": "Merced River Trail, down to Little Yosemite Valley"
+				}
+			},
+			"exits": [
+				"echo_creek",
+				"little_yosemite_valley"
+			],
+			"hub": "yosemite_valley",
+			"id": "merced_river",
+			"indoors": false,
+			"lonlat": [
+				-119.48,
+				37.74
+			],
+			"name": "Merced River"
 		},
 		{
 			"exit_points": {

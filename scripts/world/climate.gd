@@ -32,6 +32,7 @@ const ELEVATION := {
 	"merced_grove": 5500,
 	"big_oak_flat_junction": 4800,
 	"little_yosemite_valley": 6100,
+	"merced_river": 6600,
 	"glacier_point": 7200,
 	"taft_point": 7500,
 	"dewey_point": 7300,
