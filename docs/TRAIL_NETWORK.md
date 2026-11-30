@@ -46,7 +46,7 @@ The loops, in short:
 | Sunrise HSC | Echo Creek | seam | Merced Lake Trail east over the ridge |
 | Echo Creek | Merced Lake HSC | seam | Merced River Trail up from Echo Valley (the section walks 8.5 mi in 300 game minutes) |
 | Echo Creek | Little Yosemite Valley | 190 min | Merced River Trail from Echo Valley past Bunnell Cascade, 6.5 mi |
-| Echo Creek | Little Yosemite Valley | 150 min | the high trail over to Sunrise Creek and down the JMT, ~5 mi (one way: Little Yosemite Valley's door up the river goes to Echo Valley) |
+| Echo Creek | Little Yosemite Valley | 150 min | the high trail over to Sunrise Creek and down the JMT, ~5 mi (you come out by the Merced River trail post, the way back to Echo Valley) |
 | Vogelsang HSC | Fletcher Creek | seam | Fletcher Creek Trail down the meadows |
 | Fletcher Creek | Merced Lake HSC | seam | Fletcher Creek Trail (the section walks 5.5 mi in 190 game minutes) |
 | Vogelsang HSC | Fletcher Creek | 150 min | Vogelsang Pass and down Lewis Creek to its junction, ~4.5 mi |

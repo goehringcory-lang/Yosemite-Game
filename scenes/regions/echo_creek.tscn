@@ -3352,7 +3352,7 @@ place_name = "Echo Valley"
 position = Vector2(64, 3840)
 label = "High trail, over to Sunrise Creek and down the John Muir Trail to Little Yosemite Valley"
 target_region = "little_yosemite_valley"
-target_spawn = "half_dome_trail"
+target_spawn = "merced_lake_trail"
 minutes = 150
 
 [node name="MercedRiverTrail" parent="Entities" unique_id=1234198278 instance=ExtResource("19_xxsh4")]

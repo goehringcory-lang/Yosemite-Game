@@ -245,7 +245,7 @@ func _ec_exits() -> void:
 	# The high trail over to Sunrise Creek and the John Muir Trail, and the
 	# Merced River trail down to Little Yosemite Valley: trail posts.
 	_trail_door("HighTrail", foot(1.5, HIGH_Y - 1), "High trail, over to Sunrise Creek and down the John Muir Trail to Little Yosemite Valley",
-		"little_yosemite_valley", "half_dome_trail", 150)
+		"little_yosemite_valley", "merced_lake_trail", 150)
 	_trail_door("MercedRiverTrail", foot(1.5, RIVER_Y - 1), "Merced River Trail, down past Bunnell Cascade to Little Yosemite Valley",
 		"little_yosemite_valley", "merced_lake_trail", 190)
 
