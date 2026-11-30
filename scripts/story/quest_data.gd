@@ -36,6 +36,11 @@ extends Resource
 ##                pictures on Ansel's shot list, and at least this many of
 ##                the list in all (see Photos), or of one group of the
 ##                list if it names a group ("group": "Wilderness")
+##   "logged"     animals (FieldLog ids), count, zone, zones: have these
+##                animals in the field log, and at least this many in all (of
+##                those that live in that life zone, if one is named; see
+##                Naturalist). With zones (a list of life zones), at least one
+##                animal logged in each of them.
 ## Every step except "talk" is turned in by talking to the quest giver.
 ##
 ## Any step can also hand the player something the moment it's done:
@@ -52,8 +57,9 @@ extends Resource
 ## Part of the main storyline: the quests that follow the guidebook's tick
 ## list. Everything else is a side story.
 @export var main_line := false
-## Part of the press book's storyline, which runs beside the tick list: the
-## naturalists and rangers who ask for plants. The finale needs both.
+## Part of the naturalist storyline (the press book and the field log),
+## which runs beside the tick list: the naturalists and rangers who ask for
+## plants and animals, from the foothills to the alpine. The finale needs both.
 @export var press_line := false
 ## Part of the Guardian's Year, the year of stewardship after the finale:
 ## one arc a season, each ending in a change you can see on the map (see

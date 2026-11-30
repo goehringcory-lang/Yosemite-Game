@@ -59,6 +59,7 @@ const LOVES := {
 	"francois_matthes": ["cheddar_wedge", "beef_jerky"],
 	"arthur_bellamy": ["pilot_bread", "dried_apricots"],
 	"marit_solberg": ["chocolate_bar", "yerba_buena_tea"],
+	"joseph_grinnell": ["pilot_bread", "beef_jerky"],
 }
 const LOVED_LINES := [
 	"Oh! For me? I love these. Thank you!",

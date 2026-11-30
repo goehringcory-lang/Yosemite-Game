@@ -39,6 +39,9 @@ func _ready() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# No listening for the field log: standing still to read the signs would
+	# log a call and put a "Heard:" message up, which sends the signs away.
+	FieldLog.set_process(false)
 	var signs := _signs(world)
 	check(signs != null, "the HUD has signposts")
 

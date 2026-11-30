@@ -47,7 +47,7 @@ const NOTES := [
 		"text": "Yampah wanted, roots and all, to show the garden visitors. Look in the meadows.",
 		"thanks": "That's yampah, sure enough. The carrot family has some dangerous cousins, and you picked the right one.", "reward": {"dried_apricots": 1}},
 	{"id": "muir_tea", "giver": "john_muir", "item": "yerba_buena", "count": 3, "seasons": [0, 1],
-		"text": "A few sprigs of yerba buena for a pot of tea, if any wanderer finds it by the river. J.M.",
+		"text": "A few sprigs of wild mint for a pot of tea, if any wanderer finds it by the river. J.M.",
 		"thanks": "Ah, that smell! The whole river in a cup. You've earned a share of my crusts.", "reward": {"dry_crusts": 2}},
 	{"id": "clark_morels", "giver": "galen_clark", "item": "morel_mushroom", "count": 2, "seasons": [0],
 		"text": "Morels wanted for supper. They come up under the black oaks after the spring rains.",

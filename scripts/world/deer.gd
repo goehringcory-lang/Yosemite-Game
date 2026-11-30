@@ -10,6 +10,11 @@ extends Wanderers
 ## the winter), most of all at dawn and dusk. Their coats are reddish in
 ## spring and summer and gray from fall; bucks carry antlers from summer
 ## (in velvet) through the fall rut into winter, and shed them in spring.
+##
+## They follow the snow line: in winter there are none in the high country
+## (the herds have gone down the west slope and into the Valley), and in
+## spring they're only starting back up. Above the last trees there are few
+## at any time.
 
 const SEASON_CHANCE := [1.0, 1.1, 1.2, 0.8]
 ## The rows of MuleDeer.SHEET.
@@ -20,6 +25,12 @@ const FAWNS_CHANCE := 0.4
 const BUCK_CHANCE := 0.3
 const NOTICE_DISTANCE := 120.0
 const SPOT_DISTANCE := 200.0
+## Above WINTER_FT there are no deer in winter and few in spring; above
+## ALPINE_FT, few ever.
+const WINTER_FT := 5200
+const ALPINE_FT := 10000
+const SPRING_HIGH := 0.4
+const ALPINE := 0.3
 
 
 func _init() -> void:
@@ -43,6 +54,21 @@ func _init() -> void:
 
 func _new_animal() -> Wanderer:
 	return MuleDeer.new()
+
+
+func _place_odds(odds: float, _at_dusk: bool) -> float:
+	return odds * elevation_odds(Climate.elevation(), GameClock.season)
+
+
+## How much of the usual odds of a deer there are at [param ft] in
+## [param season]: they winter below the snow.
+static func elevation_odds(ft: int, season: int) -> float:
+	if ft > WINTER_FT:
+		if season == GameClock.Season.WINTER:
+			return 0.0
+		if season == GameClock.Season.SPRING and ft > Climate.HIGH_FT:
+			return SPRING_HIGH
+	return ALPINE if ft > ALPINE_FT else 1.0
 
 
 ## The row for a doe or buck in this season's coat.

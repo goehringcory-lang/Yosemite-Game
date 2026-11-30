@@ -91,10 +91,15 @@ const QUESTS: Array[QuestData] = [
 	# rangers, beside the tick list. See Herbarium.
 	preload("res://data/quests/enid_press.tres"),
 	preload("res://data/quests/hodges_herbarium.tres"),
+	# Joseph Grinnell's field log, up the life zones (Naturalist).
+	preload("res://data/quests/grinnell_field_notes.tres"),
 	preload("res://data/quests/hodges_canyon.tres"),
 	preload("res://data/quests/clark_grove_sprigs.tres"),
 	preload("res://data/quests/enid_rim.tres"),
+	preload("res://data/quests/grinnell_life_zones.tres"),
 	preload("res://data/quests/muir_cassiope.tres"),
+	preload("res://data/quests/enid_above_trees.tres"),
+	preload("res://data/quests/grinnell_century.tres"),
 	preload("res://data/quests/enid_full_press.tres"),
 	# Seasonal festivity and natural-event quests, one per season.
 	preload("res://data/quests/enid_spring_moonbow.tres"),
@@ -183,6 +188,7 @@ const CHARACTERS: Array[CharacterData] = [
 	preload("res://data/characters/carrie_bethel.tres"),
 	preload("res://data/characters/thomas_hill.tres"),
 	preload("res://data/characters/francois_matthes.tres"),
+	preload("res://data/characters/joseph_grinnell.tres"),
 ]
 
 ## Invented staff (CharacterData.staff): the Mountain Shop's two, the
@@ -415,7 +421,7 @@ func main_objective() -> Dictionary:
 ## The day of fall the Tioga Road closes (Park.SEASONAL).
 const TIOGA_CLOSES_DAY := 23
 ## Main-line and press-book quests that need the high country.
-const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope", GuardianRounds.QUEST]
+const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope", GuardianRounds.QUEST, "enid_above_trees", "grinnell_century"]
 
 
 ## True while the snow has shut the Tioga Road and the story is waiting on
@@ -677,9 +683,12 @@ func is_step_done(step: Dictionary) -> bool:
 		"time":
 			return GameClock.hour_in_range(int(step.from), int(step.to))
 		"pressed":
-			return Herbarium.has_all(step.get("plants", [])) and Herbarium.count(step.get("hub", "")) >= int(step.get("count", 0))
+			return Herbarium.has_all(step.get("plants", [])) and Herbarium.count(step.get("hub", "")) >= int(step.get("count", 0)) \
+					and Naturalist.pressed_extras_done(step)
 		"unlocked":
 			return is_unlocked(step.ability)
+		"logged":
+			return Naturalist.logged_step_done(step)
 		"work":
 			return Stewardship.count(step.task) >= int(step.get("count", 1))
 		"photographed":
@@ -717,6 +726,8 @@ func objective_text(quest: QuestData) -> String:
 		return "%s. %s" % [step.get("objective", ""), ThroughHike.progress_text()]
 	if step.get("type") == "pressed":
 		return step.get("objective", "") + _pressed_progress(step)
+	if step.get("type") == "logged":
+		return step.get("objective", "") + Naturalist.logged_progress(step)
 	if step.get("type") == "photographed":
 		var giver := get_character(quest.giver)
 		if is_step_done(step):
@@ -754,6 +765,7 @@ func _pressed_progress(step: Dictionary) -> String:
 	var got := Herbarium.count(step.get("hub", ""))
 	if need > 0 and got < need:
 		parts.append("%d of %d pressed" % [got, need])
+	parts.append_array(Naturalist.pressed_extras_progress(step))
 	return " (%s)" % "; ".join(parts) if not parts.is_empty() else ""
 
 

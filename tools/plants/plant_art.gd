@@ -1013,3 +1013,74 @@ func _white_bog_orchid() -> Image:
 
 func _sierra_primrose() -> Image:
 	return _rosette(Color("3f7a44"), Color("d040a0"), Color("f0d040"), 3)
+
+
+# Above the trees: the alpine plants of Enid Michael's "Above the Trees".
+
+func _sky_pilot() -> Image:
+	var im := _rosette(Color("4a7a50"), Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
+	_seg(im, 8, 14, 8, 6, Color("4a7a50"))
+	K.ellipse(im, 8.5, 4.5, 2.8, 2.6, Color("5a58c8"))
+	return _dots(im, Color("f0d040"), [Vector2i(7, 4), Vector2i(9, 5)])
+
+
+func _alpine_gold() -> Image:
+	return _flower(Color("f0c020"), [[8, 5, 3.0]], Color("8a9a6a"), Color("a8b090"), Color("c08a20"))
+
+
+func _covilles_columbine() -> Image:
+	return _flower(Color("f0ead0"), [[5, 5, 1.8], [11, 4, 1.8]], Color("6a8a5a"), Color("7aa070"), Color("f0d060"))
+
+
+func _rock_fringe() -> Image:
+	var im := _mound(Color("4a7a40"), Color("6a5a40"), 2.0)
+	return _dots(im, Color("e0408a"), [Vector2i(3, 11), Vector2i(6, 10), Vector2i(10, 10), Vector2i(13, 11), Vector2i(8, 11)])
+
+
+func _alpine_paintbrush() -> Image:
+	return _spike(Color("c8b060"), Color("9a80a0"), Color("6a6a4a"), Color("7a8a5a"), [8])
+
+
+func _alpine_willow() -> Image:
+	var im := _mound(Color("5a8a48"), Color("6a4a3a"), 2.0)
+	return _dots(im, Color("e8d8a0"), [Vector2i(5, 9), Vector2i(10, 9)]) # catkins standing up
+
+
+func _cushion_phlox() -> Image:
+	var im := _mound(Color("3f6a3a"), Color("4a5a34"), 3.0)
+	return _dots(im, Color("f6f4ee"), [Vector2i(3, 10), Vector2i(6, 9), Vector2i(9, 9), Vector2i(12, 10), Vector2i(5, 12), Vector2i(10, 12)])
+
+
+func _mountain_sorrel() -> Image:
+	var im := K.make(S, S)
+	var leaf := Color("5aa048")
+	K.rect(im, 7, 4, 1, 9, Color("8a4a3a")) # the flower stalk
+	for p in [Vector2(4.5, 12.5), Vector2(11.5, 12.5), Vector2(6.5, 10.5), Vector2(10.0, 10.5)]:
+		K.ellipse(im, p.x, p.y, 2.2, 1.8, leaf) # round, kidney-shaped leaves at the foot
+	K.rect(im, 6, 3, 3, 1, Color("b84a3a")) # reddish winged seeds up the stalk
+	K.rect(im, 6, 5, 3, 1, Color("b84a3a"))
+	K.rect(im, 6, 7, 3, 1, Color("a85a3a"))
+	return im
+
+
+func _davidsons_penstemon() -> Image:
+	var im := _mound(Color("4a7a44"), Color("6a5a40"), 2.0)
+	return _dots(im, Color("9a78d8"), [Vector2i(4, 10), Vector2i(8, 9), Vector2i(12, 10)])
+
+
+func _roseroot() -> Image:
+	var im := _tuft(Color("6a9a7a"), Color(0, 0, 0, 0), Vector2.ONE, 5)
+	K.ellipse(im, 8.5, 4.5, 2.6, 1.8, Color("8a1a2a"))
+	return im
+
+
+func _alpine_lewisia() -> Image:
+	return _rosette(Color("4a7a40"), Color("f0d0d8"), Color("f0e070"), 3)
+
+
+func _tundra_aster() -> Image:
+	return _flower(Color("a890d8"), [[8, 5, 2.4]], Color("6a8a4a"), Color("5a9048"), Color("f0d040"))
+
+
+func _alpine_goldenrod() -> Image:
+	return _spike(Color("f0c828"), Color("f8e070"), Color("6a8a4a"), Color("5a9048"), [8])

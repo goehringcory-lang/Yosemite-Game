@@ -604,6 +604,30 @@ const LINES := {
 		},
 		"loved": "For me? Takk! That's the Norwegian. It means thank you, and also, you're my favourite now.",
 	},
+	"joseph_grinnell": {
+		"spring": "Spring down here, winter up there. The juncos know it: they nest on the Valley floor now and in the lodgepoles in July.",
+		"summer": "Summer's for the high country. My crews are camped along the whole line, trapping and writing, writing and trapping.",
+		"fall": "Watch the mountain quail this month. They walk down the mountain for the winter, a whole covey in single file.",
+		"winter": "Winter is for the notes. Every record copied fair into the catalog, so a stranger can read it in a hundred years.",
+		"rain": "Rain brings the newts out down the canyon. Mind where you step, and write down how many.",
+		"snow": "Fresh snow is the best field guide there is. Every track tells you who passed and when.",
+		"morning": "Up before the birds? Good. The first hour of light is when a census means something.",
+		"evening": "Stand still at dusk and count what you hear. The owls and the coyotes don't care that you can't see them.",
+		"places": {
+			"yosemite_village": "The Museum should be full of live questions, not dead birds. Send the visitors outdoors with a good guide.",
+			"tuolumne_meadows": "Belding's ground squirrels everywhere in this meadow, standing up like picket pins. Awake four months a year, asleep for eight.",
+		},
+		"friend": "Your notes are getting better. You wrote the weather down today without my asking.",
+		"close": "Most people bring me a story. You bring me a record. That's the rarer gift, and it lasts longer.",
+		"news": {
+			"sighting": "You saw %s? Where exactly, and how high? Write it down before supper, not after.",
+			"climb": "You climbed %s? Then you've seen where the swifts nest. Did you note any?",
+		},
+		"after": {
+			"grinnell_century": "Uphill is a short road when you're already at the top. Keep your notes honest.",
+		},
+		"loved": "Now that's field rations worth the name. Thank you kindly.",
+	},
 }
 
 
