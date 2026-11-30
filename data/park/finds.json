@@ -1833,6 +1833,49 @@
 				2192,
 				1176
 			]
+		},
+		{
+			"id": "fletcher_emeric_cup",
+			"region": "fletcher_creek",
+			"title": "Enamel Cup at Emeric Lake",
+			"text": "Wedged between two rocks at the old campsite on Emeric Lake, a chipped enamel cup, blue with white speckles. Somebody made coffee here watching the sun come up over the lake and packed up without it.",
+			"rumor": "A hiker coming down from Vogelsang said they left their coffee cup at the camp on Emeric Lake.",
+			"reward": {
+				"enamel_cup": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Emeric Lake"
+			},
+			"pos": [
+				856,
+				1208
+			]
+		},
+		{
+			"id": "fletcher_babcock_fly",
+			"region": "fletcher_creek",
+			"title": "Fly at Babcock Lake",
+			"text": "Snagged in the willows on the shore of Babcock Lake, an Elk Hair Caddis on a scrap of line. Somebody cast too far back, and the trout here are glad of it.",
+			"reward": {
+				"elk_hair_caddis": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Babcock Lake"
+			},
+			"pos": [
+				888,
+				2264
+			]
 		}
 	]
 }

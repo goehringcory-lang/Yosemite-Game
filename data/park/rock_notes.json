@@ -743,6 +743,51 @@
 				896,
 				2360
 			]
+		},
+		{
+			"id": "rock_fletcher_slides_polish",
+			"region": "fletcher_creek",
+			"kind": "polish",
+			"title": "Fletcher Creek's slides",
+			"text": "Fletcher Creek runs down long, smooth granite slabs here instead of through a rocky bed. The glacier that came down this valley scraped the granite smooth, and the creek's water has kept it shining. Where the water spreads thin it slides along in a sheet. Careful: wet polish is as slick as ice.",
+			"spot": {
+				"near": "water",
+				"place": "Fletcher Creek Slides"
+			},
+			"pos": [
+				1448,
+				2816
+			]
+		},
+		{
+			"id": "rock_dome_shoulder_sheets",
+			"region": "fletcher_creek",
+			"kind": "exfoliation",
+			"title": "Sheets on the dome",
+			"text": "The granite dome above Fletcher Creek is coming apart in curved slabs, like layers of an onion. The granite formed deep underground, under the weight of miles of rock. Once erosion stripped that weight away, the rock expanded and cracked into sheets that run parallel to its surface. That's why the domes are round.",
+			"spot": {
+				"near": "rock",
+				"place": "The Dome's Shoulder"
+			},
+			"pos": [
+				1120,
+				2488
+			]
+		},
+		{
+			"id": "rock_babcock_erratics",
+			"region": "fletcher_creek",
+			"kind": "erratic",
+			"title": "Boulders by Babcock Lake",
+			"text": "The boulders around Babcock Lake don't match the slabs they sit on. The ice carried them down from the peaks above and dropped them here when it melted. Some sit balanced on a corner, just where the ice left them.",
+			"spot": {
+				"near": "rock",
+				"place": "Babcock Lake"
+			},
+			"pos": [
+				656,
+				2008
+			]
 		}
 	]
 }
