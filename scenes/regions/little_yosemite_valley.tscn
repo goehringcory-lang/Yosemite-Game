@@ -388,12 +388,19 @@ target_region = "half_dome"
 target_spawn = "trailhead"
 minutes = 90
 
+[node name="SunriseCreekTrail" parent="Entities" unique_id=1916070411 instance=ExtResource("5_n22qb")]
+position = Vector2(1680, 480)
+label = "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valley"
+target_region = "echo_creek"
+target_spawn = "high_trail"
+minutes = 150
+
 [node name="MercedLakeTrail" parent="Entities" unique_id=1916070401 instance=ExtResource("5_n22qb")]
 position = Vector2(1968, 864)
-label = "Merced River Trail, up past Bunnell Cascade to Echo Valley and Merced Lake"
-target_region = "echo_creek"
-target_spawn = "merced_river_trail"
-minutes = 190
+label = "Merced River Trail, up the canyon toward Lost Valley, Echo Valley and Merced Lake"
+target_region = "merced_river"
+target_spawn = "west"
+minutes = 20
 
 [node name="LittleYosemiteSign" type="StaticBody2D" parent="Entities" unique_id=397181014]
 position = Vector2(784, 704)
@@ -3123,6 +3130,9 @@ position = Vector2(976, 944)
 
 [node name="merced_lake_trail" type="Marker2D" parent="Markers" unique_id=1916070402]
 position = Vector2(1936, 896)
+
+[node name="high_trail" type="Marker2D" parent="Markers" unique_id=1916070412]
+position = Vector2(1648, 544)
 
 [node name="Places" type="Node2D" parent="." unique_id=711554440]
 

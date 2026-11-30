@@ -17,7 +17,8 @@ extends Node
 const FindWalk := preload("res://scripts/story/find_walk.gd")
 
 ## Each section: its ends ([exit name, neighbor, the neighbor's exit back]),
-## and how many off-trail spots it has at least.
+## a trail post at one end in place of a seam ("door", optional), and how
+## many off-trail spots it has at least.
 const SECTIONS := {
 	"upper_long_meadow": {
 		"ends": [["ToCathedralLakes", "cathedral_lakes", "JMTSouth"], ["ToSunriseCamp", "sunrise_camp", "JMTNorth"]],
@@ -30,6 +31,11 @@ const SECTIONS := {
 	"mcgee_lake": {
 		"ends": [["ToGlenAulin", "glen_aulin", "MayLakeTrail"], ["ToMayLake", "may_lake", "GlenAulinTrail"]],
 		"wild": 6,
+	},
+	"merced_river": {
+		"ends": [["ToEchoValley", "echo_creek", "MercedRiverTrail"]],
+		"door": "LittleYosemiteTrail",
+		"wild": 5,
 	},
 	"fletcher_creek": {
 		"ends": [["ToVogelsang", "vogelsang", "MercedLakeTrail"], ["ToMercedLake", "merced_lake", "FletcherCreekTrail"]],
@@ -89,6 +95,11 @@ func _section(id: String, spec: Dictionary) -> void:
 		if back != null:
 			check(region.get_spawn(back.target_spawn) != null, "%s: ...arriving at its %s spot" % [id, back.target_spawn])
 		ends.append(p)
+	if spec.has("door"):
+		var door := region.get_node_or_null("Entities/" + str(spec.door)) as Node2D
+		check(door != null, "%s: its %s trail post goes on" % [id, spec.door])
+		if door != null:
+			ends.push_front(door.position)
 	var grid := WalkGrid.finer(region, 8, Vector2(20, 12))
 	if ends.size() >= 2:
 		var a := grid.nearest_open(ends[0])

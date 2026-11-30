@@ -1017,6 +1017,60 @@
 		},
 		{
 			"hub": "yosemite_valley",
+			"key": "merced_river/Merced River",
+			"name": "Merced River",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/Lost Valley",
+			"name": "Lost Valley",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/Bunnell Cascade",
+			"name": "Bunnell Cascade",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/Merced Gorge",
+			"name": "Merced Gorge",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/Lost Valley Beach",
+			"name": "Lost Valley Beach",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/Bunnell Cascade Slabs",
+			"name": "Bunnell Cascade Slabs",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/Over the Gorge",
+			"name": "Over the Gorge",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/North Wall Tarn",
+			"name": "North Wall Tarn",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
+			"key": "merced_river/The Upper Slides",
+			"name": "The Upper Slides",
+			"region": "merced_river"
+		},
+		{
+			"hub": "yosemite_valley",
 			"key": "mirror_lake/Mirror Lake",
 			"name": "Mirror Lake",
 			"region": "mirror_lake"

@@ -51,6 +51,7 @@
     "fletcher_creek": {"pool": {"lodgepole": 62, "hemlock": 14, "western_white_pine": 10, "whitebark": 8, "juniper": 6}},
     "echo_creek": {"pool": {"lodgepole": 40, "red_fir": 20, "jeffrey": 15, "western_white_pine": 10, "juniper": 7, "hemlock": 5, "aspen": 3}},
     "merced_lake": {"pool": {"jeffrey": 30, "lodgepole": 30, "white_fir": 12, "red_fir": 12, "juniper": 8, "aspen": 5, "western_white_pine": 3}},
+    "merced_river": {"pool": {"jeffrey": 35, "white_fir": 18, "lodgepole": 18, "incense_cedar": 10, "juniper": 9, "red_fir": 6, "sugar_pine": 4}},
     "badger_pass": {"pool": {"red_fir": 55, "lodgepole": 30, "western_white_pine": 5, "jeffrey": 5, "white_fir": 3, "aspen": 2}},
     "dewey_point": {"pool": {"red_fir": 40, "jeffrey": 30, "lodgepole": 10, "white_fir": 10, "western_white_pine": 6, "juniper": 4}},
     "north_dome": {"pool": {"jeffrey": 35, "red_fir": 35, "western_white_pine": 8, "lodgepole": 8, "white_fir": 8, "juniper": 6}},
