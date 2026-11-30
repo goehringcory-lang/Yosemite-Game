@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/hsc_vogelsang_sign.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "hsc_vogelsang_sign"
+display_name = "Vogelsang Camp Sign"
+description = "Five feet of routed pine that says VOGELSANG HIGH SIERRA CAMP, on loan to the Glen Aulin crew without Vogelsang's say-so. It's heavier than it looks and catches every branch. Mind the splinters."
+icon = ExtResource("1_icon")

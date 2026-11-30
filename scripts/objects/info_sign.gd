@@ -24,13 +24,23 @@ extends StaticBody2D
 ## Optional extra test that returns a bool, for conditions the fields above
 ## can't say (set from code).
 var extra_when := Callable()
+## Set from code to make reading do something else for a while (SignRaid
+## lifts the Vogelsang sign): called with this sign, and returns true if it
+## handled the press, false to read the sign as usual.
+var read_instead := Callable()
+## Set from code for a different prompt (returns the prompt text).
+var prompt_instead := Callable()
 
 
 func get_prompt() -> String:
+	if prompt_instead.is_valid():
+		return prompt_instead.call()
 	return "Read: %s" % title
 
 
 func interact(_player: Player) -> void:
+	if read_instead.is_valid() and read_instead.call(self):
+		return
 	get_tree().call_group("hud", "show_info", title, current_text())
 
 
