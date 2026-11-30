@@ -235,7 +235,7 @@ func test_snowed_in() -> void:
 	objective = QuestLog.main_objective().get("objective", "")
 	check(objective.contains("Summer 1") and objective.contains("tent"), "the card says when it opens and offers the tent (%s)" % objective)
 	check(QuestLog.things_to_do_now(3).size() > 0 and objective != "", "and names stories to get on with meanwhile: %s" % ", ".join(QuestLog.things_to_do_now(3)))
-	finish(["muir_cathedral", "muir_glacier", "muir_cassiope", "clark_guardian_rounds"])
+	finish(["muir_cathedral", "muir_glacier", "muir_cassiope", "clark_guardian_rounds", "enid_above_trees", "grinnell_century"])
 	check(not QuestLog.snowed_in(), "nothing's snowed in once the high country's done")
 
 

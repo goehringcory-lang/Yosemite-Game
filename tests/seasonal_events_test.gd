@@ -86,7 +86,7 @@ func test_definitions() -> void:
 func test_spring_moonbow(world: Node) -> void:
 	reset_state(GameClock.Season.SUMMER, 5, 10)
 	QuestLog.completed.append_array(["clark_register", "eichorn_apron", "enid_leave_some", "enid_dawn_chorus",
-		"enid_press", "hodges_herbarium", "hodges_canyon", "clark_grove_sprigs", "enid_rim", "muir_cassiope", "enid_full_press"])
+		"enid_press", "hodges_herbarium", "hodges_canyon", "clark_grove_sprigs", "enid_rim", "muir_cassiope", "enid_above_trees", "enid_full_press"])
 	var lines := QuestLog.talk_to("enid_michael")
 	check(not QuestLog.active.has("enid_spring_moonbow") and said(lines, "spring"),
 		"in summer Enid says Moonbow and High Water belongs to spring")

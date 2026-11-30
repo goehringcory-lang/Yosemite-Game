@@ -97,7 +97,7 @@ func test_remembered_favorites(world: Node) -> void:
 		if child is Label:
 			texts.append(child.text)
 	journal.close()
-	check(Array(texts).any(func(t: String) -> bool: return "Loves:" in t and "Yerba Buena Tea" in t),
+	check(Array(texts).any(func(t: String) -> bool: return "Loves:" in t and "Wild Mint Tea" in t),
 		"Friends section in Journal lists discovered favorites")
 
 

@@ -392,6 +392,14 @@ const LOOKS := {
 		"top": "8a7e5c", "top_style": "jacket", "top2": "d8d0b8", "bottom": "4e4838",
 		"belt": "3a2a1a", "shoes": "3e2c1e", "carry": ["map"],
 	},
+	# Joseph Grinnell on a field season: a felt hat, a canvas field coat
+	# over a collar and tie, breeches and boots, and his notebook.
+	"joseph_grinnell": {
+		"skin": SKIN_LIGHT, "hair": "4a3a2c", "hair_style": "short", "beard": "mustache", "beard_color": "4a3a2c",
+		"hat": "wide", "hat_color": "6a5e48", "hat_band": "2e261c",
+		"top": "a89870", "top_style": "jacket", "top2": "e8e2d0", "bottom": "6a5e44",
+		"belt": "3a2a1a", "shoes": "3a2a1c", "carry": ["notebook"],
+	},
 	"arthur_bellamy": {
 		"skin": SKIN_TAN, "hair": "3c2e24", "hair_style": "short", "hat": "cap", "hat_color": "283854",
 		"top": "2c3c58", "top_style": "jacket", "top2": "e4dfd2", "bottom": "263044",

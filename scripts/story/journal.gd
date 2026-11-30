@@ -46,7 +46,7 @@ const SLOT_EDGE := Color("47301f")
 const SLOT_FILL_CHOSEN := Color("d6bd88")
 const SLOT_EDGE_CHOSEN := Color("f5eee0")
 ## Lines of description the Backpack shows under the slots.
-const DETAIL_LINES := 2
+const DETAIL_LINES := 4
 
 var _panel: PanelContainer
 var _tab := Tab.JOURNAL
@@ -942,6 +942,7 @@ func _press_page() -> void:
 	var rare := Herbarium.rare_count(Herbarium.RARE)
 	var very_rare := Herbarium.rare_count(Herbarium.VERY_RARE)
 	_line("Rare finds: %d of %d, %d of %d of them very rare. Rare plants glint gold." % [rare[0], rare[1], very_rare[0], very_rare[1]], DIM)
+	_transect(true)
 	_heading("The lost Guardian")
 	var clues := Herbarium.clues()
 	if clues.is_empty():
@@ -959,7 +960,17 @@ func _pressed(plant: Dictionary) -> Dictionary:
 	var entry: Dictionary = Herbarium.pressed[plant.id]
 	var found: String = " Found at %s." % entry.where if str(entry.get("where", "")) != "" else ""
 	return {"name": plant.name, "count": 1, "icon": Herbarium.icon(plant.id), "facts": "%s · %s" % [plant.latin, Herbarium.rarity_name(plant)],
-		"description": plant.note + found, "dim": false}
+		"description": "%s%s %s" % [plant.note, found, Naturalist.zone_line(plant.id)], "dim": false}
+
+
+## The life zones, foothills to the passes, with how many of each zone's
+## plants (or animals) you have: Grinnell's transect up the Merced and
+## the Tuolumne, kept as a running tally.
+func _transect(plants: bool) -> void:
+	_heading("Up the transect: the life zones")
+	for zone: Dictionary in Naturalist.ZONES:
+		var got: Array[int] = Naturalist.plants_in(zone.id) if plants else Naturalist.animals_in(zone.id)
+		_line("%s (%s), %s: %d of %d" % [zone.name, zone.now, zone.feet, got[0], got[1]], DIM if got[0] < got[1] else Color(0.827, 0.894, 0.541))
 
 
 # ---------------------------------------------------------------- the Wildlife tab
@@ -972,6 +983,7 @@ func _wildlife_page() -> void:
 		for animal: Dictionary in FieldLog.in_group(group):
 			pages.append(_logged(animal))
 		_slot_section("%s (%d of %d)" % [FieldLog.GROUP_NAMES[group], FieldLog.count_in(group), FieldLog.total_in(group)], pages, "")
+	_transect(false)
 	if FieldLog.count() == FieldLog.total():
 		_line("Every animal in the book. The valley's naturalists would be proud.", Color(0.827, 0.894, 0.541))
 	else:
@@ -988,7 +1000,8 @@ func _logged(animal: Dictionary) -> Dictionary:
 	var entry: Dictionary = FieldLog.seen[animal.id]
 	var found: String = " First %s at %s." % [how, entry.where] if str(entry.get("where", "")) != "" else ""
 	return {"name": animal.name, "count": 1, "icon": FieldLog.icon(animal.id),
-		"facts": "%s · %s" % [animal.latin, FieldLog.seasons_text(animal.seasons)], "description": animal.note + found, "dim": false}
+		"facts": "%s · %s" % [animal.latin, FieldLog.seasons_text(animal.seasons)],
+		"description": "%s%s %s" % [animal.note, found, Naturalist.zone_line(animal.id)], "dim": false}
 
 
 # ---------------------------------------------------------------- the Logbook tab

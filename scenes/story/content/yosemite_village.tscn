@@ -50,6 +50,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_4.png" id="uf_4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_5.png" id="uf_5"]
 [ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
+[ext_resource type="Resource" path="res://data/characters/joseph_grinnell.tres" id="grinnell_r"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sar_cabin"]
 size = Vector2(80, 24)
@@ -448,3 +449,10 @@ position = Vector2(3010, 1112)
 script = ExtResource("stash_script")
 stash_id = "village_store"
 store = "Village Store"
+
+[node name="JosephGrinnellMuseum" parent="." instance=ExtResource("1_r")]
+character = ExtResource("grinnell_r")
+spot = "yosemite_museum"
+offset = Vector2(-72, 52)
+wander_radius = 24
+stays = 1

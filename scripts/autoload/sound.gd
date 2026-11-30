@@ -29,6 +29,10 @@ extends Node
 ## two takes, panned and pitched a little differently every time, so the
 ## soundscape never comes round on a loop you can learn.
 
+## Sent as a wildlife call (not thunder) starts playing, with its sound id
+## ("call_pika"): FieldLog logs what you heard if you were standing still.
+signal call_played(id: String)
+
 const DIR := "res://assets/audio/"
 const BUS_EFFECTS := &"Effects"
 const BUS_AMBIENCE := &"Ambience"
@@ -66,7 +70,7 @@ const VARIANTS := {"step_dirt": 3, "step_snow": 3, "step_wood": 3, "step_wet": 3
 	"step_rock": 3, "step_grass": 3, "step_gravel": 3, "step_paved": 3, "step_splash": 3,
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
-	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2}
+	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).
@@ -87,6 +91,12 @@ const ZONE_CRICKETS := {"foothill": 1.0, "valley": 1.0, "montane": 0.6, "subalpi
 const ZONE_WIND := {"foothill": 0.0, "valley": 0.0, "montane": 0.25, "subalpine": 0.4}
 ## Areas with canyon walls close by, where the canyon wren's falling song
 ## carries (it sings round the Valley's talus too, less often).
+## Where pikas and marmots live in the high country, so their calls come
+## from the talus they really live in (not the rim's fir forest), and where
+## Yosemite toads trill over the snowmelt meadows in early summer.
+const PIKA_PLACES := ["tuolumne_meadows", "cathedral_lakes", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass",
+	"tioga_pass", "may_lake", "ten_lakes", "lyell_canyon", "clouds_rest", "sunrise_camp"]
+const TOAD_PLACES := ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "sunrise_camp", "vogelsang"]
 const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek"]
 const POOL_SIZE := 10
 ## Seconds a fire, fall or river you've just left (by a door, a trip or a
@@ -413,8 +423,9 @@ func _day_calls(zone: String, place: String, hour: float, season: int) -> Dictio
 				"call_raven": 3 if winter else 2,
 				"call_woodpecker": 1 if not winter else 0,
 				"call_swift": 0 if winter else 1,
-				"call_pika": 0 if winter else 2,
-				"call_marmot": 2 if warm else 0,
+				"call_pika": 0 if winter or not place in PIKA_PLACES else 2,
+				"call_marmot": 2 if warm and place in PIKA_PLACES else 0,
+				"call_toad": 2 if season == GameClock.Season.SUMMER and place in TOAD_PLACES else 0,
 			}
 		"montane":
 			# Crane Flat, Little Yosemite: fir forest, jays and chickadees,
@@ -550,6 +561,8 @@ func play_call(id: String) -> AudioStreamPlayer2D:
 	call.volume_db = randf_range(-5.0, 0.0)
 	call.pitch_scale = 1.0 + randf_range(-0.04, 0.04)
 	call.play()
+	if id != "thunder":
+		call_played.emit(id)
 	return call
 
 

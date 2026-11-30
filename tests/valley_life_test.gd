@@ -293,13 +293,18 @@ func test_field_log_listening(world: Node) -> void:
 	check("mountain_chickadee" in FieldLog.audible() and not "great_horned_owl" in FieldLog.audible(), "by day you can hear a chickadee, not the owl")
 	check(FieldLog.listen() == "mountain_chickadee" and FieldLog.has("mountain_chickadee"), "standing still logs the chickadee")
 	GameClock.minutes = 22 * 60
-	check(FieldLog.audible() == PackedStringArray(["great_horned_owl"]), "at night you hear the owl")
+	var night := FieldLog.audible()
+	check("great_horned_owl" in night and "coyote" in night and "sierran_treefrog" in night and not "mountain_chickadee" in night,
+		"a summer night has the owl, coyotes and treefrogs, not the chickadee %s" % [night])
 	GameClock.season = GameClock.Season.WINTER
 	_fair_weather()
-	check(FieldLog.audible().is_empty(), "...but not on a winter night, when the night ambience is quiet")
+	check(FieldLog.audible() == PackedStringArray(["great_horned_owl"]),
+		"...and a winter night only the owl, courting in the cold %s" % [FieldLog.audible()])
 	GameClock.season = GameClock.Season.SUMMER
 	_fair_weather()
-	check(FieldLog.listen() == "great_horned_owl", "a summer night logs the owl")
+	check(FieldLog.listen() == "great_horned_owl", "a summer night logs the owl first")
+	for i in night.size():
+		FieldLog.listen()
 	check(FieldLog.listen() == "", "nothing new to hear after that")
 	FieldLog.spot("black_bear", false, "tracks")
 	check(FieldLog.has("black_bear"), "bear tracks log a black bear")

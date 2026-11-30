@@ -29,6 +29,15 @@ const SQUIRRELS := {
 	"california_ground_squirrel": {"coat": "8e7458", "belly": "c8b494", "tail": "7e6650", "fringe": "b8a688", "legs": "6a5440", "bushy": 2.1, "size": 0.95, "mottle": "c4ac88", "mantle": "aaa69e"},
 	"douglas_squirrel": {"coat": "6e5e48", "belly": "e0a050", "tail": "4e4234", "fringe": "c8b090", "legs": "54473a", "bushy": 2.6, "size": 0.82, "side": "2a2420"},
 	"golden_mantled_ground_squirrel": {"coat": "8a7a64", "belly": "d8c8a8", "tail": "7a6a56", "fringe": "b8a890", "legs": "64584a", "bushy": 1.9, "size": 0.8, "head": "c4883e", "stripes": true},
+	# The naturalist's line: the pika (no tail to speak of, a sprig of hay in
+	# its mouth), the marmot (big and grizzled, a gold belly), the picket-pin
+	# Belding's, the two chipmunks (stripes across the face), and the fence
+	# lizard is painted on its own (_lizard).
+	"american_pika": {"coat": "8a7e6c", "belly": "b8ac96", "tail": "8a7e6c", "fringe": "8a7e6c", "legs": "6a6050", "bushy": 0.4, "size": 0.72, "food": "d070a0", "round_ears": true, "no_tail": true},
+	"yellow_bellied_marmot": {"coat": "7a6248", "belly": "d0a040", "tail": "5e4a36", "fringe": "8a7458", "legs": "5a4836", "bushy": 1.1, "size": 1.22, "mottle": "a89478", "mantle": "c8c0b0", "food": ""},
+	"beldings_ground_squirrel": {"coat": "8e8070", "belly": "c8b8a0", "tail": "7a5a40", "fringe": "a87c58", "legs": "6a5c4c", "bushy": 1.3, "size": 0.82, "head": "9a8a78", "back": "a8744c", "food": ""},
+	"alpine_chipmunk": {"coat": "a89a80", "belly": "ece6d8", "tail": "a08c70", "fringe": "d8ccb4", "legs": "807260", "bushy": 1.5, "size": 0.62, "head": "b0a088", "stripes": true, "face_stripes": true},
+	"lodgepole_chipmunk": {"coat": "9a6a40", "belly": "e8e0d0", "tail": "8a5a38", "fringe": "c8a070", "legs": "6a4a30", "bushy": 1.6, "size": 0.66, "head": "a87448", "stripes": true, "face_stripes": true},
 }
 ## The two new birds, in the critters' frames (standing, pecking, wings up,
 ## wings down), painted at twice their size.
@@ -37,6 +46,18 @@ const BIRDS := {
 		"cap": "d02a28", "face": "f2eed8", "throat": "e8d888", "size": [6.4, 4.2], "patch": "f4f2ea"},
 	"clarks_nutcracker": {"body": "8e9094", "head": "9a9ca0", "breast": "a4a6aa", "wing": "1c1c22", "tail": "2a2a30", "tail_edge": "f0f0ec", "beak": "1a1a1a",
 		"face": "e0e0dc", "size": [7.2, 4.6], "patch": "f0f0ec", "long_beak": true},
+	# The naturalist's line.
+	"american_dipper": {"body": "6c7076", "head": "7a7068", "breast": "787c82", "wing": "5e6268", "tail": "5a5e64", "beak": "2a2a2a", "size": [6.8, 5.0]},
+	"mountain_bluebird": {"body": "78b4e6", "head": "68ace4", "breast": "acd2ee", "wing": "4a8ed0", "tail": "4a86c8", "beak": "202020", "size": [5.8, 4.0]},
+	"gray_crowned_rosy_finch": {"body": "6e4c40", "head": "3a2a24", "crown": "a8a8b0", "breast": "7c5448", "wing": "86565e", "tail": "4a3430", "beak": "c8b040", "size": [5.6, 3.9], "patch": "e08aa4"},
+	"white_headed_woodpecker": {"body": "1c1c20", "head": "f2f0ea", "crown": "c82a28", "breast": "1c1c20", "wing": "18181c", "tail": "18181c", "beak": "3a3a40", "size": [6.2, 4.2], "patch": "f4f2ea"},
+	"mountain_quail": {"body": "6a7088", "head": "6a7088", "breast": "7a8098", "throat": "8a4a30", "wing": "8a6a4e", "tail": "5a6070", "beak": "2a2a2a", "size": [6.8, 5.2], "plume": "1e1e24", "patch": "f0ece0"},
+}
+## Birds you only hear, a single picture each (standing; the swift flying).
+const HEARD_BIRDS := {
+	"canyon_wren": {"body": "8a5a3a", "head": "a0846a", "breast": "f2ece0", "wing": "7a4a30", "tail": "a8602e", "beak": "3a3030", "size": [5.2, 3.6], "long_beak": true, "patch": "f2ece0"},
+	"common_raven": {"body": "1c1c24", "head": "1c1c24", "breast": "26262e", "wing": "16161c", "tail": "16161c", "beak": "1a1a20", "size": [8.6, 5.4], "long_beak": true},
+	"white_throated_swift": {"body": "2a2a30", "head": "2a2a30", "face": "f0f0ec", "breast": "f0f0ec", "wing": "202026", "tail": "202026", "beak": "1a1a1a", "size": [5.2, 3.0], "frame": 2},
 }
 
 var im: Image
@@ -57,6 +78,13 @@ func _init() -> void:
 	for frame in 7:
 		_bobcat(frame, _cell("bobcat", frame))
 	_chickadee(_cell("mountain_chickadee", 0))
+	for frame in 4:
+		_lizard(frame, _cell("western_fence_lizard", frame))
+	for id: String in HEARD_BIRDS:
+		_bird(HEARD_BIRDS[id], int(HEARD_BIRDS[id].get("frame", 0)), _cell(id, 0))
+	_coyote(_cell("coyote", 0))
+	_frog(_cell("sierran_treefrog", 0), {"skin": "6aa848", "belly": "d8d8b0", "mask": "1e1a16"})
+	_frog(_cell("yosemite_toad", 0), {"skin": "7a7a4a", "belly": "d0c8a0", "blotch": "2a2a1e", "toad": true})
 	_horned_owl(_cell("great_horned_owl", 0))
 	_fish(_cell("rainbow_trout", 0), {"back": "5e6e44", "side": "b8bca0", "stripe": "d8788a", "belly": "e6e8e2", "spots": true})
 	_fish(_cell("sacramento_sucker", 0), {"back": "5a5038", "side": "8a7c58", "belly": "d8d0b0", "sucker": true})
@@ -145,6 +173,8 @@ func outline(o: Vector2i) -> void:
 ## A bushy tail as a chain of blobs from [param a] through [param mid] to
 ## [param b], [param r] thick, with a pale fringe.
 func tail(o: Vector2i, a: Vector2, mid: Vector2, b: Vector2, r: float, look: Dictionary) -> void:
+	if look.get("no_tail", false):
+		return # a pika's tail doesn't show
 	for i in 9:
 		var t := i / 8.0
 		var p := a.lerp(mid, t).lerp(mid.lerp(b, t), t)
@@ -229,8 +259,24 @@ func _squirrel(look: Dictionary, frame: int, o: Vector2i) -> void:
 		line(o, a - across, b - across, Color("1e1a16"))
 		line(o, a, b, Color("f0ece0"))
 		line(o, a + across, b + across, Color("1e1a16"))
-	if frame == 0:
-		px(o, int(head.x + 2.6 * look.size), int(head.y + 3.0 * look.size), Color("7a5430")) # an acorn
+	if look.has("back"):
+		# a Belding's: a cinnamon wash down the back
+		if frame <= 1:
+			line(o, Vector2(cx - 2, FOOT - 12 * look.size), Vector2(cx - 4, FOOT - 3), Color(look.back))
+		else:
+			line(o, Vector2(cx - 5 * look.size, FOOT - 6.8 * look.size), Vector2(cx + 4 * look.size, FOOT - 6.8 * look.size), Color(look.back))
+	if look.get("face_stripes", false):
+		# a chipmunk's dark stripe through the eye, pale above and below
+		px(o, int(head.x) - 1, int(head.y) - 1, Color("2a2018"))
+		px(o, int(head.x), int(head.y) - 1, Color("2a2018"))
+		px(o, int(head.x) + 2, int(head.y) - 1, Color("2a2018"))
+		px(o, int(head.x), int(head.y) - 2, Color("f0ece0"))
+		px(o, int(head.x), int(head.y), Color("f0ece0"))
+	if look.get("round_ears", false):
+		# a pika's round ears, pale-rimmed
+		px(o, int(head.x - 1.2 * look.size), int(head.y - 3.0 * look.size) - 1, Color("d8d0c0"))
+	if frame == 0 and look.get("food", "7a5430") != "":
+		px(o, int(head.x + 2.6 * look.size), int(head.y + 3.0 * look.size), Color(look.get("food", "7a5430"))) # an acorn (a pika's flower)
 
 
 # ------------------------------------------------------------- birds
@@ -256,6 +302,8 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 		blob(o, head.x + 1.2, head.y + 0.6, 2.2, 1.8, Color(look.face))
 	if look.has("cap"):
 		blob(o, head.x - 0.4, head.y - 2.4, 2.6, 1.5, Color(look.cap))
+	if look.has("crown"):
+		blob(o, head.x - 1.6, head.y - 1.8, 2.0, 1.4, Color(look.crown))
 	if look.has("throat"):
 		px(o, int(head.x) + 1, int(head.y) + 3, Color(look.throat))
 		px(o, int(head.x) + 2, int(head.y) + 3, Color(look.throat))
@@ -275,6 +323,10 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 			poly(o, PackedVector2Array([Vector2(cx - 4, body_y), Vector2(cx - 3, body_y + 8), Vector2(cx + 2, body_y + 7), Vector2(cx + 2, body_y)]), wing.darkened(0.1))
 			if look.has("patch"):
 				blob(o, cx - 0.5, body_y + 4, 1.2, 1.2, Color(look.patch))
+	if look.has("plume"):
+		# a mountain quail's tall straight plume
+		line(o, Vector2(head.x - 0.5, head.y - 3), Vector2(head.x - 2.5, head.y - 9), Color(look.plume))
+		line(o, Vector2(head.x + 0.5, head.y - 3), Vector2(head.x - 1.5, head.y - 9), Color(look.plume))
 	outline(o)
 	# the eye, the beak, and the legs go on after the rim
 	px(o, int(head.x) + 1, int(head.y) - 1, EYE)
@@ -576,6 +628,84 @@ func _horned_owl(o: Vector2i) -> void:
 	px(o, 20, 14, Color("3a3430"))
 	for x in range(17, 24):
 		px(o, x, 17, Color("f0ece0")) # the white throat
+
+
+## A western fence lizard, side on, low to the rock: 0 basking, 1 doing a
+## push-up (front legs straight, blue belly showing), 2 and 3 scurrying.
+func _lizard(frame: int, o: Vector2i) -> void:
+	var back := Color("6a6250")
+	var scales := Color("4a4436")
+	var belly := Color("3a6aa8")
+	var up := 3.0 if frame == 1 else 0.0
+	var y := float(FOOT) - 2.0
+	# the long tapering tail, then the body and head
+	for i in 14:
+		var t := i / 13.0
+		blob(o, 15.0 - i * 1.0, y + t * 0.6, 1.8 * (1.0 - t) + 0.5, 1.5 * (1.0 - t) + 0.5, back)
+	blob(o, 21.0, y - up * 0.4, 6.0, 2.4, back)
+	blob(o, 28.0, y - 1.0 - up, 3.0, 2.0, back.lightened(0.05))
+	if frame == 1:
+		blob(o, 22.0, y + 0.6, 4.0, 1.0, belly)
+	var step := 1 if frame == 3 else 0
+	for x: int in [17 + step, 24 - step]:
+		leg(o, x, int(y), FOOT, 1, back.darkened(0.2))
+	if frame == 1:
+		leg(o, 25, int(y - up), FOOT, 1, back.darkened(0.2))
+	outline(o)
+	for x in range(16, 26, 3):
+		px(o, x, int(y - up * 0.4) - 1, scales)
+	px(o, 29, int(y - 2.0 - up), EYE)
+
+
+## A coyote, standing side on and looking out, for the Wildlife journal.
+func _coyote(o: Vector2i) -> void:
+	var coat := Color("9a8466")
+	var pale := Color("d8ccb4")
+	var dark := Color("5a4a3a")
+	# the bushy tail held low, black-tipped
+	tail(o, Vector2(11, 19), Vector2(7, 23), Vector2(5, 27), 1.8, {"tail": "8a765a", "fringe": "a8967a"})
+	blob(o, 5.5, 27.0, 1.6, 1.6, Color("2a2420"))
+	for x: int in [12, 15, 24, 27]:
+		leg(o, x, 20, FOOT, 2, coat.darkened(0.15))
+	blob(o, 19.0, 18.0, 9.0, 4.4, coat)
+	blob(o, 19.0, 20.4, 6.0, 1.8, pale)
+	blob(o, 28.5, 12.5, 3.6, 3.2, coat) # the head
+	poly(o, PackedVector2Array([Vector2(30, 12), Vector2(36, 14), Vector2(35, 16), Vector2(30, 15)]), coat.lightened(0.05)) # the muzzle
+	poly(o, PackedVector2Array([Vector2(26, 10), Vector2(27, 5), Vector2(29, 9)]), dark) # the ears
+	poly(o, PackedVector2Array([Vector2(29, 9), Vector2(31, 5), Vector2(31, 10)]), coat.darkened(0.1))
+	outline(o)
+	px(o, 31, 11, EYE)
+	px(o, 36, 14, NOSE)
+	for x in range(30, 35):
+		px(o, x, 16, pale)
+
+
+## A frog or a toad, crouched, side on, for the Wildlife journal: a Sierran
+## treefrog with its black eye mask, or a Yosemite toad, warty and blotched.
+func _frog(o: Vector2i, look: Dictionary) -> void:
+	var skin := Color(look.skin)
+	var toad: bool = look.get("toad", false)
+	# the folded hind leg, the body, the head, the front leg
+	blob(o, 15.0, 26.0, 5.0, 3.2, skin.darkened(0.12))
+	blob(o, 20.0, 23.0, 8.0 if toad else 7.0, 5.4 if toad else 4.6, skin)
+	blob(o, 21.0, 26.0, 6.0, 2.0, Color(look.belly))
+	blob(o, 27.0, 20.0, 4.0, 3.2, skin.lightened(0.04))
+	blob(o, 26.0, 17.0, 1.8, 1.6, skin.lightened(0.1)) # the eye bump
+	leg(o, 25, 25, FOOT, 2, skin.darkened(0.15))
+	poly(o, PackedVector2Array([Vector2(10, 28), Vector2(19, 29), Vector2(12, FOOT)]), skin.darkened(0.2)) # the long foot
+	if look.has("blotch"):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 41
+		for i in 9:
+			blob(o, rng.randf_range(14, 25), rng.randf_range(19, 24), 1.2, 1.0, Color(look.blotch))
+	if toad:
+		blob(o, 24.0, 18.6, 1.6, 1.0, skin.lightened(0.2)) # the parotoid gland
+	outline(o)
+	if look.has("mask"):
+		for x in range(22, 31):
+			px(o, x, 18, Color(look.mask)) # the dark stripe through the eye
+	px(o, 26, 16, EYE)
+	px(o, 27, 16, Color("e8c060") if toad else Color("c8a040"))
 
 
 ## A fish from the side, for the Wildlife journal: a rainbow trout with its

@@ -72,7 +72,7 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 
 ### Ahwahnee staff
 
-- **Lucien Marchand**, the Ahwahnee's head chef (1930s), invented like the Mountain Shop's two (`data/characters/staff/ahwahnee_chef.tres`). He works in the dining room (`scenes/story/content/ahwahnee_dining_room.tscn`) and gives one side story, *The Chef's Larder*: wild strawberries and yerba buena for a tart, and in return he takes you out to the old black oak at the edge of the Tea Lawn, pulls back the wild grape that hangs over its trunk, and shows you a face carved into the bark.
+- **Lucien Marchand**, the Ahwahnee's head chef (1930s), invented like the Mountain Shop's two (`data/characters/staff/ahwahnee_chef.tres`). He works in the dining room (`scenes/story/content/ahwahnee_dining_room.tscn`) and gives one side story, *The Chef's Larder*: wild strawberries and wild mint for a tart, and in return he takes you out to the old black oak at the edge of the Tea Lawn, pulls back the wild grape that hangs over its trunk, and shows you a face carved into the bark.
 - **The carved oak** (`CarvedOak`, `scripts/objects/carved_oak.gd`; art by `tools/hubs/ahwahnee32/carved_tree.py`) is invented. The carving shows a face with long hair, no regalia, and the chef says plainly that he doesn't know who carved it or who it shows, and that the story belongs to the families whose valley this was first. Because it depicts a Native person, the carving, its description and the chef's lines about it are **pending tribal review**; until that review, it's a placeholder.
 
 **Firefall Slab** is an invented route too: a stand-in for the many bolted friction climbs on the lower Glacier Point Apron, named for the Firefall that poured from the cliff above.
@@ -179,18 +179,25 @@ P1 The Plant Press ......... Enid Michael, Museum garden ....... after Clark's e
                               Press 3 Valley-floor plants → dried apples. Clue: the bare sheets "for the Guardian of Yosemite".
 P2 The Station Herbarium ... Ranger Hodges, ranger station ..... incense-cedar + canyon live oak, 6 plants in all → jerky.
                               Clue: every State Guardian from 1866 to 1906 is on file, and it was none of them.
+G1 The Field Notebook ............. Joseph Grinnell, Yosemite Museum .. after P1. Log 6 Transition-zone animals, an acorn woodpecker among them.
 P3 Down the Canyon ......... Ranger Hodges ..................... 3 foothill plants from El Portal → trail mix.
                               Clue: the labels name places from El Portal to the Tuolumne.
 P4 What Grows Under the Giants  Galen Clark .................... giant sequoia + sugar pine from the Mariposa Grove → bread, apples.
                               Clue: the gap in the talus under the Royal Arches, and a tin box he left alone.
 P5 Above the Rim ........... Enid Michael, Sentinel Dome ....... after P2 and the Apron. Jeffrey pine, 3 rim plants in all → tea.
                               The snow plant is protected: you sketch it, and the sketch counts.
+G2 Up the Transect ........... Joseph Grinnell ................... after G1, P3, P5. An animal from the foothill, Canadian and
+                              Hudsonian zones, 14 animals in all.
 P6 Cassiope ................ John Muir, Tuolumne ............... after P5 and Cathedral Peak. White heather, 4 high-country plants → dry crusts.
-P7 The Full Press .......... Enid Michael ...................... after P4 and P6. 20 of the 133 plants → elderberry sauce.
+P7 Above the Trees .......... Enid Michael ...................... after P6. Sketch 4 alpine plants and spend a night at Vogelsang HSC.
+G3 A Century Hence ............. Joseph Grinnell, Soda Springs ..... after G2 and P6. Log a pika and an alpine chipmunk, and a night at
+                              Vogelsang. He tells what the 2003-06 Resurvey found.
+P8 The Full Press .......... Enid Michael ...................... after P4, P6, P7 and G3. 30 of the 146 plants, 3 from every
+                              life zone → elderberry sauce.
                               Every outline is filled, by your hand. One sheet is left with no outline. → opens ★ 13.
 ```
 
-Enid Michael is the one person with two homes (`CharacterData.early_home`, `NPC.stays`): the Museum garden in Yosemite Village until the Apron is climbed, then Sentinel Dome.
+Enid Michael and Joseph Grinnell have two homes (`CharacterData.early_home`, `NPC.stays`): Enid keeps the Museum garden in Yosemite Village until the Apron is climbed, then Sentinel Dome; Grinnell works at the Museum until Up the Transect, then camps at Soda Springs in Tuolumne Meadows.
 
 The plants (`Herbarium.PLANTS`), by where they grow:
 
@@ -286,7 +293,7 @@ Wren's own story (invented, like Wren; Marty and Jo have parts in it):
   Anderson: Anderson's Iron ....... food worth 60 energy → Anderson's eyebolt (keepsake)
 After the Apron:
   McCauley: The Fall of Fire ...... ask Curry about the Firefall → 2 bread, Register entry
-  Enid Michael: Leave Some Behind . 2 yerba buena → elderberry sauce, toasted toyon, manzanita cider recipes
+  Enid Michael: Leave Some Behind . 2 wild mint → elderberry sauce, toasted toyon, manzanita cider recipes
   Hodges: Mounted Patrol .......... check on Anderson and Michael → 2 quickdraws
 After Nutcracker (the classics off the ladder):
   Bestor Robinson: The Long Way Up  food, climb the Royal Arches (5.7 A0, 16 pitches), tell him → cheese, dried apples
@@ -300,7 +307,7 @@ After Tuolumne (Muir's glacier first):
                                     (8 PM to 2 AM) → dry crusts recipe, 2 bread
   Muir: Above the Clouds .......... (summer and fall; after Cathedral Peak and Anderson's Cables) a night at
                                     Little Yosemite Valley, on top of Half Dome before 10 AM: the Valley under
-                                    cloud and your shadow in a glory; tell him → 3 dry crusts, 2 yerba buena
+                                    cloud and your shadow in a glory; tell him → 3 dry crusts, 2 wild mint
 The seasons, the hours, and the hubs past the Valley:
   Clark: The Big Trees ............ (after Swan Slab) a sequoia cone from the Grizzly Giant,
                                     Mariposa Grove at Wawona → pilot bread, apricots
@@ -311,7 +318,7 @@ The seasons, the hours, and the hubs past the Valley:
   Degnan: Snowbound ............... (winter only; after Bread for the Valley and Leave Some Behind)
                                     her flour from the El Portal railyard + toasted toyon → bread pudding recipe, 2 bread
   Chef Marchand: The Chef's Larder  (spring and summer; after The Guardian's Register) 4 wild strawberries,
-                                    2 yerba buena, then meet him at the old oak on the Tea Lawn
+                                    2 wild mint, then meet him at the old oak on the Tea Lawn
                                     → he shows you the carved face in its bark, 2 bread pudding
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring

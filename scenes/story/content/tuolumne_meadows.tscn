@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/trailhead_board.png" id="board_tex"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="sign_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="sign_tex"]
+[ext_resource type="Resource" path="res://data/characters/joseph_grinnell.tres" id="grinnell_r"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_board_col"]
 size = Vector2(72, 12)
@@ -152,3 +153,10 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="TiogaRoadWestSign/Hitbox"]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_sign_hit")
+
+[node name="JosephGrinnell" parent="." instance=ExtResource("1_r")]
+character = ExtResource("grinnell_r")
+spot = "soda_springs"
+offset = Vector2(-56, -20)
+wander_radius = 24
+stays = 2

@@ -113,6 +113,10 @@ func _init() -> void:
 	# Something new found out in the park, the same three notes for all of it:
 	# a plant pressed, an animal logged, a rock note, a hidden find.
 	_save("discover", _chime([67, 74, 79], 0.16, 1.8), RATE_FX, -9.0)
+	# The Yosemite toad's trill over a snowmelt meadow (Sound._day_calls), from
+	# seeds of its own, so it changes nothing above.
+	for i in 2:
+		_save("call_toad_%d" % (i + 1), _call_toad(200 + i), RATE_FX, -16.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -1279,6 +1283,23 @@ func _distance_copy(buf: PackedFloat32Array, cutoff: float) -> PackedFloat32Arra
 	var out := buf.duplicate()
 	_distance(out, RATE_FX, cutoff)
 	return out
+
+
+## A Yosemite toad's song over a flooded high meadow: a long, sweet trill,
+## a dozen-odd pulses a second for one to three seconds, far off.
+func _call_toad(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var span := _rng.randf_range(1.2, 2.6)
+	var buf := _buf(span + 0.4, RATE_FX)
+	var f := _rng.randf_range(1350.0, 1650.0)
+	var rate := _rng.randf_range(13.0, 17.0)
+	var at := 0.05
+	while at < span:
+		var t := at / span
+		_add_voice(buf, RATE_FX, at, 0.045, f * 1.02, f * 0.98, 0.25 * sin(PI * minf(t * 1.6, 1.0)), [[1.0, 1.0], [2.0, 0.15]], 0.0, 0.0, 0.02, 0.6)
+		at += 1.0 / rate
+	_distance(buf, RATE_FX, 3200.0)
+	return buf
 
 
 ## A yellow-bellied marmot's alarm: two to four sharp, short whistles

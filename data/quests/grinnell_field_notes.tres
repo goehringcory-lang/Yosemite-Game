@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "grinnell_field_notes"
+title = "The Field Notebook"
+press_line = true
+giver = "joseph_grinnell"
+requires = PackedStringArray("enid_press")
+intro = PackedStringArray("Mrs. Michael says you carry a press and ask good questions. I count animals for the Museum at Berkeley. Grinnell. We're working a line across these mountains, the foothills to Mono Lake.", "Your Wildlife journal is a start. A real field note has the date, the exact place, the height, the weather, and what the animal was doing. Get those down the day you see it, and in a hundred years somebody can still use it.", "Begin here, on the Valley floor. Log six of its animals, and find me an acorn woodpecker at its granary. Walk slowly. Stand still and listen: half of what lives here you'll hear before you see.")
+steps = [{"type": "logged", "animals": ["acorn_woodpecker"], "zone": "transition", "count": 6, "objective": "Log 6 animals of the Valley floor (the Transition zone), an acorn woodpecker among them, for Joseph Grinnell", "reminder": "Six from the Valley floor. The acorn woodpeckers keep to the black oaks. Jays, squirrels and deer are easy; stand still at dusk and the night will give you the rest.", "done": ["Six, with dates and places. And the woodpecker: a whole family storing acorns in one snag, thousands of them. Good.", "Now look at your old sheets with me. Each label names a place, and some name a height. Whoever wrote them kept notes the way I do."]}]
+outro = PackedStringArray("The Valley floor is one band of the mountain. Merriam called it the Transition zone: yellow pine and black oak. Below it is the foothill country, above it the fir forest, then the lodgepole, then rock and sky.", "When you've been down the canyon and up to the rim, come and see me again. I've a longer walk in mind.")
+reward_items = {"pilot_bread": 2, "dried_apples": 1}

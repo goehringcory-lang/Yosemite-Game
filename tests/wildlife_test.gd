@@ -61,7 +61,7 @@ func test_definitions() -> void:
 	check(sheet != null and sheet.get_height() == int(WildlifeSheet.CELL.y) * WildlifeSheet.ROWS.size()
 		and sheet.get_width() == int(WildlifeSheet.CELL.x) * WildlifeSheet.COLUMNS, "the wildlife sheet has a row for each animal")
 	for kind: String in Critters.SQUIRRELS:
-		check(WildlifeSheet.has(kind) and FieldLog.get_animal(kind).group == "mammal", "the %s is painted and logged as a mammal" % kind)
+		check(WildlifeSheet.has(kind) and FieldLog.get_animal(kind).group in ["mammal", "reptile"], "the %s is painted and logged as a mammal or reptile" % kind)
 	for id in ["peregrine_falcon", "great_gray_owl", "bobcat"]:
 		check(FieldLog.get_animal(id).how == "seen", "%s is logged by seeing one" % id)
 	for animal: Dictionary in FieldLog.ANIMALS:

@@ -1042,6 +1042,42 @@ const SCENES := {
 			"saved": "From the wax bench. Something warm, for the track.",
 		},
 	},
+	"joseph_grinnell": {
+		3: {
+			"lines": [
+				"I was born at Fort Sill, where my father was the agency doctor. As a boy in Pasadena I collected birds and stuffed them, badly.",
+				"It took me years to learn that the bird is worth less than the note about it: where it was, when, and what it was doing.",
+				"Every specimen in my museum has its page. Without the page, it's just feathers.",
+			],
+			"ask": "What would you most want written down?",
+			"options": ["Where it was", "What it was doing", "The weather"],
+			"replies": [
+				"The exact place. Not 'near the Valley': which meadow, how far from the river, how high.",
+				"Behavior. A dead bird can't tell you it was singing. Your notebook can.",
+				"Everyone forgets the weather, and it explains half of what you saw. Good.",
+			],
+			"end": "Here. A field man's lunch. Eat it standing up, the way we do.",
+			"gift": {"pilot_bread": 2},
+		},
+		5: {
+			"lines": [
+				"People ask why a park should keep its coyotes and its lions. Storer and I wrote it out for Science in 1916.",
+				"A national park ought to be the one place where every animal that belongs here is left alone to be itself. Even the inconvenient ones.",
+				"I won't see the end of that argument. You might.",
+			],
+			"ask": "Which animal would you speak up for?",
+			"options": ["The coyote", "The mountain lion", "The pika"],
+			"replies": [
+				"Good. Everybody wants the deer. Somebody has to want the coyote too.",
+				"Seldom seen and always here. A park with lions is a whole park.",
+				"The smallest of the lot, at the top of the mountain, with nowhere higher to go. Yes.",
+			],
+			"end": "I'll leave something in your pack now and then. Field habits.",
+			"gift": {"trail_mix": 2},
+			"saves": ["pilot_bread", "trail_mix", "beef_jerky"],
+			"saved": "From the field kit. Eat before you're hungry.",
+		},
+	},
 }
 
 

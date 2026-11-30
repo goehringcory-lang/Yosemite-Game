@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/joseph_grinnell.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "joseph_grinnell"
+display_name = "Joseph Grinnell"
+years = "1877–1939"
+affiliation = "Museum of Vertebrate Zoology, University of California"
+bio = "Zoologist and first director of the Museum of Vertebrate Zoology at Berkeley. From 1914 to 1920 he and Tracy Storer led a survey of every bird, mammal, reptile and amphibian along a line from the San Joaquin Valley across Yosemite to Mono Lake, and wrote it up as Animal Life in the Yosemite (1924)."
+legacy = "Argued that national parks should protect all their wildlife, predators included, and pressed for naturalists in the parks; his student Harold Bryant started Yosemite's nature guide service in 1920. His field notes became the baseline for the Grinnell Resurvey a century later."
+legacy_year = 1914
+idle_lines = PackedStringArray("Date, place, height, weather, what it was doing. Write it down today; tomorrow you'll remember it wrong.", "A park ought to keep its coyotes and its lions too. Take them out and you've a garden, not a wilderness.", "Every animal keeps to its own band of the mountain. Learn the bands and you can tell where you stand by who's singing.")
+story_beats = [{"after": "lost_guardian", "lines": ["So the Guardian kept the best field notes in the park, and never signed one. I've read worse ethics in better-bound books.", "Keep writing them. Somebody will walk your line again one day, and they'll need to know what you saw."]}]
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.62, 0.56, 0.42, 1)
+home = "Soda Springs, Tuolumne Meadows"
+early_home = "the Yosemite Museum, Yosemite Village"
+early_until = "grinnell_life_zones"
+needs_tribal_review = false
+sources = "Documented: Joseph Grinnell and Tracy I. Storer, Animal Life in the Yosemite (University of California Press, 1924); Grinnell and Storer, Animal Life as an Asset of National Parks, Science 44 (1916); C. Moritz et al., Impact of a Century of Climate Change on Small-Mammal Communities in Yosemite National Park, Science 322 (2008); Museum of Vertebrate Zoology, Grinnell Resurvey Project."

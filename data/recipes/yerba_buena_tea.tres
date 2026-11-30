@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_recipe")
 id = "yerba_buena_tea"
-display_name = "Yerba Buena Tea"
+display_name = "Wild Mint Tea"
 station = "campfire"
 inputs = {"yerba_buena": 2}
 output_id = "yerba_buena_tea"
