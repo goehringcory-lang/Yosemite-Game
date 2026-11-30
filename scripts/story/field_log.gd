@@ -31,33 +31,33 @@ const ANIMALS := [
 	{"id": "stellers_jay", "group": "bird", "name": "Steller's Jay", "latin": "Cyanocitta stelleri", "how": "seen", "seasons": [0, 1, 2, 3],
 		"hint": "Open ground by day, all year.",
 		"note": "A loud, crested blue jay of the conifer forest. It can mimic a red-tailed hawk well enough to scatter the other birds from a picnic table."},
-	{"id": "junco", "group": "bird", "name": "Dark-eyed Junco", "latin": "Junco hyemalis", "how": "seen", "seasons": [0, 2, 3],
-		"hint": "Open ground by day, from fall to spring.",
-		"note": "Flashes white tail feathers as it flies. The Sierra's are the Oregon form, with a black hood; in summer many move upslope to nest."},
+	{"id": "junco", "group": "bird", "name": "Dark-eyed Junco", "latin": "Junco hyemalis", "how": "seen", "seasons": [0, 1, 2, 3],
+		"hint": "Open ground by day, all year.",
+		"note": "Flashes white tail feathers as it flies. The Sierra's are the Oregon form, with a black hood. Juncos nest on the Valley floor and all the way up to timberline."},
 	{"id": "robin", "group": "bird", "name": "American Robin", "latin": "Turdus migratorius", "how": "seen", "seasons": [0, 1, 2],
 		"hint": "Lawns and meadows by day, from spring to fall.",
 		"note": "Runs, stops and cocks its head over the meadow, watching for worms. Robins nest as high as the timberline here."},
 	{"id": "quail", "group": "bird", "name": "California Quail", "latin": "Callipepla californica", "how": "seen", "seasons": [0, 1, 2, 3],
-		"hint": "Little coveys on open ground by day, all year.",
+		"hint": "Little coveys in the brush down the canyon, at El Portal and Hetch Hetchy, all year. A few reach the Valley.",
 		"note": "California's state bird, with a black topknot that nods as it walks. A covey keeps in touch with soft calls and bursts up together."},
 	{"id": "butterfly_0", "group": "butterfly", "name": "Western Tiger Swallowtail", "latin": "Papilio rutulus", "how": "seen", "seasons": [0, 1],
 		"hint": "Drifting over on fair spring and summer days.",
 		"note": "A big yellow butterfly striped in black. Males gather on damp sand by streams to sip salts."},
-	{"id": "butterfly_1", "group": "butterfly", "name": "California Sister", "latin": "Adelpha californica", "how": "seen", "seasons": [0, 1],
+	{"id": "butterfly_1", "group": "butterfly", "name": "California Sister", "latin": "Adelpha californica", "how": "seen", "seasons": [0, 1, 2],
 		"hint": "Drifting over on fair spring and summer days.",
 		"note": "Black wings with an orange patch at each tip, said to look like a nun's habit. Its caterpillars feed on oaks."},
 	{"id": "butterfly_2", "group": "butterfly", "name": "Lorquin's Admiral", "latin": "Limenitis lorquini", "how": "seen", "seasons": [0, 1],
 		"hint": "Drifting over on fair spring and summer days.",
-		"note": "Like the California Sister but with a white band. It guards a perch and chases off birds much bigger than itself. Its caterpillars eat willow."},
-	{"id": "butterfly_3", "group": "butterfly", "name": "Cabbage White", "latin": "Pieris rapae", "how": "seen", "seasons": [0, 1],
+		"note": "Like the California Sister, but its orange runs right out to the wingtip edge. It guards a perch and chases off birds much bigger than itself. Its caterpillars eat willow, cottonwood and chokecherry."},
+	{"id": "butterfly_3", "group": "butterfly", "name": "Cabbage White", "latin": "Pieris rapae", "how": "seen", "seasons": [0, 1, 2],
 		"hint": "Drifting over on fair spring and summer days.",
 		"note": "Not from here at all: it came from Europe in the 1860s and spread across the continent on garden cabbages."},
 	{"id": "mountain_chickadee", "group": "bird", "name": "Mountain Chickadee", "latin": "Poecile gambeli", "how": "heard", "seasons": [0, 1, 2, 3],
 		"hint": "Stand still outdoors by day and listen.",
 		"note": "Sings a clear \"fee-bee-bee\" from the pines. A white eyebrow sets it apart from the chickadees of the lowlands."},
-	{"id": "great_horned_owl", "group": "bird", "name": "Great Horned Owl", "latin": "Bubo virginianus", "how": "heard", "seasons": [0, 1, 2],
+	{"id": "great_horned_owl", "group": "bird", "name": "Great Horned Owl", "latin": "Bubo virginianus", "how": "heard", "seasons": [0, 1, 2, 3],
 		"hint": "Stand still outdoors after dark and listen.",
-		"note": "Its deep \"hoo, hoo-hoo, hoo, hoo\" carries across the meadows at night. It hunts anything from beetles to skunks."},
+		"note": "Its deep \"hoo, hoo-hoo, hoo, hoo\" carries across the meadows at night, most of all in winter, when pairs court. It hunts anything from beetles to skunks."},
 	{"id": "rainbow_trout", "group": "fish", "name": "Rainbow Trout", "latin": "Oncorhynchus mykiss", "how": "caught", "seasons": [0, 1, 2, 3],
 		"hint": "Fish the Merced in the Valley, El Portal or Wawona. They hold in fast water, so try the rapids.",
 		"note": "The Merced's own trout, with a rosy stripe down each side. In the Valley it's catch and release, so it goes back in the river."},
@@ -74,8 +74,8 @@ const ANIMALS := [
 		"hint": "Under the Valley's oaks by day, all year.",
 		"note": "A clown-faced woodpecker that lives in family groups. They drill a tree full of holes and wedge an acorn in each, a granary that can hold thousands."},
 	{"id": "clarks_nutcracker", "group": "bird", "name": "Clark's Nutcracker", "latin": "Nucifraga columbiana", "how": "seen", "seasons": [0, 1, 2, 3],
-		"hint": "Open ground in the high country by day: Tuolumne, Glacier Point, Half Dome, Crane Flat.",
-		"note": "A gray jay of the high pines with black and white wings. It buries tens of thousands of whitebark pine seeds each fall and finds most of them again under the snow."},
+		"hint": "Open ground in the high country by day: Tuolumne, Glacier Point, Half Dome, the passes.",
+		"note": "A gray cousin of the crows, with black and white wings. It buries tens of thousands of whitebark pine seeds each fall and remembers thousands of caches months later, under the snow. The ones it misses become whitebark pines."},
 	{"id": "peregrine_falcon", "group": "bird", "name": "Peregrine Falcon", "latin": "Falco peregrinus", "how": "seen", "seasons": [0, 1, 2, 3],
 		"hint": "Look up under the big walls by day: El Capitan, the Cathedral Rocks, Glacier Point, Half Dome. Or watch for one from a long climb.",
 		"note": "The fastest animal alive: it folds its wings and stoops on other birds at over 200 miles an hour. DDT all but wiped peregrines out of California by the 1970s; now pairs nest on the Valley's walls again, and climbers keep off routes near their nests in spring."},
@@ -102,7 +102,80 @@ const ANIMALS := [
 		"note": "Named for its big, mule-like ears. Startled, it bounds off on all four feet at once. Deer here seem tame, but they kick and gore: rangers say they hurt more visitors than bears do."},
 	{"id": "black_bear", "group": "mammal", "name": "American Black Bear", "latin": "Ursus americanus", "how": "seen", "seasons": [0, 1, 2, 3],
 		"hint": "One may wander by anywhere outdoors, most often at dawn and dusk, and in fall. Or stay out too late and look for tracks the next morning.",
-		"note": "Most of Yosemite's bears are brown or cinnamon, not black. There are no grizzlies left: the last one in Yosemite was killed in 1895."},
+		"note": "Most of Yosemite's bears are brown or cinnamon, not black. There are no grizzlies left: the last known grizzly in the Yosemite region was shot around 1895."},
+	# The naturalist's line up the mountain (Joseph Grinnell's quests): the
+	# voices you log by standing still ("call" is the Sound call that is
+	# them), and the animals of the talus, the high meadows, the rapids and
+	# the passes. "regions" is where each really lives (Critters spawns the
+	# seen ones only there, and Naturalist takes its life zone from them).
+	{"id": "canyon_wren", "group": "bird", "name": "Canyon Wren", "latin": "Catherpes mexicanus", "how": "heard", "call": "call_canyon_wren", "seasons": [0, 1, 2, 3],
+		"regions": ["el_portal", "hetch_hetchy", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek", "pate_valley"],
+		"hint": "Stand still under a big wall or down the canyon by day and listen.",
+		"note": "A cascade of whistles tumbling down the scale and echoing off the granite. Climbers know the song far better than the bird, a rusty wren with a long bill for probing cracks."},
+	{"id": "coyote", "group": "mammal", "name": "Coyote", "latin": "Canis latrans", "how": "heard", "call": "call_coyote", "seasons": [0, 1, 2],
+		"regions": ["el_capitan_meadow", "ahwahnee_meadow", "leidig_meadow", "wawona", "crane_flat", "tuolumne_meadows", "lyell_canyon", "el_portal"],
+		"hint": "Stand still outdoors after dark and listen, from the foothills to Tuolumne.",
+		"note": "Yips and howls after dark, from the foothills to the crest. By day one may be mousing in a meadow: it listens for a vole under the grass or snow, then leaps and pins it with both forefeet."},
+	{"id": "sierran_treefrog", "group": "amphibian", "name": "Sierran Treefrog", "latin": "Pseudacris sierra", "how": "heard", "call": "call_frogs", "seasons": [0, 1],
+		"regions": ["yosemite_village", "mirror_lake", "leidig_meadow", "wawona", "hetch_hetchy", "el_portal", "tuolumne_meadows", "may_lake"],
+		"hint": "Stand still by wet ground on a warm night and listen.",
+		"note": "A thumb-sized frog with a black eye mask and a voice a hundred times its size: \"krek-ek\". It lives everywhere from the foothill ponds to tarns above timberline."},
+	{"id": "common_raven", "group": "bird", "name": "Common Raven", "latin": "Corvus corax", "how": "heard", "call": "call_raven", "seasons": [0, 1, 2, 3],
+		"regions": ["yosemite_village", "glacier_point", "tuolumne_meadows", "el_capitan_meadow", "half_dome"],
+		"hint": "Stand still by day and listen, most of all up high, in winter, or on a wall.",
+		"note": "A croak on the wind, and a black bird rolling over on its back in the updraft for the fun of it. Ravens learn which packs zip and which don't; hang your food."},
+	{"id": "white_throated_swift", "group": "bird", "name": "White-throated Swift", "latin": "Aeronautes saxatalis", "how": "heard", "call": "call_swift", "seasons": [0, 1, 2],
+		"regions": ["el_capitan_meadow", "glacier_point", "tuolumne_meadows", "half_dome"],
+		"hint": "Listen high on the big walls, or out on a long climb.",
+		"note": "A shrill twitter screaming past the wall. Swifts nest in deep cracks on the cliffs and eat, drink and even court on the wing; they hardly ever land anywhere else."},
+	{"id": "yosemite_toad", "group": "amphibian", "name": "Yosemite Toad", "latin": "Anaxyrus canorus", "how": "heard", "call": "call_toad", "seasons": [1],
+		"regions": ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "sunrise_camp", "vogelsang"],
+		"hint": "Stand still by a flooded high meadow in early summer, just as the snow goes, and listen. Never handle one.",
+		"note": "A long, sweet trill: canorus means \"tuneful\". Charles Camp of Grinnell's survey named it in 1916 from Porcupine Flat. Males are plain olive, females blotched black. It is federally threatened."},
+	{"id": "american_pika", "group": "mammal", "name": "American Pika", "latin": "Ochotona princeps", "how": "seen", "call": "call_pika", "seasons": [0, 1, 2],
+		"regions": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake", "ten_lakes", "cathedral_lakes"],
+		"hint": "Sit still by a rockslide up high and listen for a nasal \"eenk\", then look for it on a rock.",
+		"note": "A rabbit cousin the size of a potato. It never hibernates: all summer it cuts flowers, dries them in the sun and stacks hay under the rocks. A few hours of real heat can kill one."},
+	{"id": "yellow_bellied_marmot", "group": "mammal", "name": "Yellow-bellied Marmot", "latin": "Marmota flaviventris", "how": "seen", "call": "call_marmot", "seasons": [0, 1, 2],
+		"regions": ["tuolumne_meadows", "lyell_canyon", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake"],
+		"hint": "Sunning on a boulder beside a high meadow, or listen for its whistle.",
+		"note": "A fat, grizzled ground squirrel the size of a house cat. It whistles when a hawk passes and sleeps through more than half the year."},
+	{"id": "beldings_ground_squirrel", "group": "mammal", "name": "Belding's Ground Squirrel", "latin": "Urocitellus beldingi", "how": "seen", "seasons": [0, 1],
+		"regions": ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "vogelsang", "mono_pass"],
+		"hint": "Standing bolt upright in the short grass of a high meadow, in early summer.",
+		"note": "The \"picket pin\", awake barely four months a year. At Tioga Pass, biologists learned that the females who whistle the alarm are warning their own kin."},
+	{"id": "alpine_chipmunk", "group": "mammal", "name": "Alpine Chipmunk", "latin": "Neotamias alpinus", "how": "seen", "seasons": [1, 2],
+		"regions": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass"],
+		"hint": "Small and pale, on bare rock above the last trees, in summer.",
+		"note": "It lives only in the high Sierra and nowhere else on earth. Since Grinnell's survey the lowest places it lives have moved about 1,600 feet upslope, and its range has shrunk."},
+	{"id": "lodgepole_chipmunk", "group": "mammal", "name": "Lodgepole Chipmunk", "latin": "Neotamias speciosus", "how": "seen", "seasons": [0, 1, 2],
+		"regions": ["glacier_point", "white_wolf", "may_lake", "glen_aulin", "sunrise_camp", "tenaya_lake", "cathedral_lakes", "tuolumne_meadows", "merced_lake"],
+		"hint": "Up a lodgepole trunk round the high camps. Look for stripes on its face.",
+		"note": "The chipmunk of the high camps. Stripes run right across its face, where the golden-mantled ground squirrel has none."},
+	{"id": "western_fence_lizard", "group": "reptile", "name": "Western Fence Lizard", "latin": "Sceloporus occidentalis", "how": "seen", "seasons": [0, 1, 2],
+		"regions": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "yosemite_village", "wawona", "four_mile_trailhead"],
+		"hint": "Doing push-ups on a sunny boulder down low, spring to fall.",
+		"note": "The \"blue-belly\". A protein in its blood kills the Lyme disease bacteria in the ticks that feed on it, so where fence lizards are common, fewer ticks carry Lyme."},
+	{"id": "american_dipper", "group": "bird", "name": "American Dipper", "latin": "Cinclus mexicanus", "how": "seen", "seasons": [0, 1, 2, 3],
+		"regions": ["happy_isles", "bridalveil_fall", "tenaya_creek", "glen_aulin", "grand_canyon_tuolumne", "lyell_canyon", "merced_lake", "yosemite_creek"],
+		"hint": "A gray bird bobbing on a wet rock in fast water, all year.",
+		"note": "Muir's water-ouzel, his favorite bird. It walks underwater along the stream bed hunting insect larvae, and sings all winter beside the ice."},
+	{"id": "mountain_bluebird", "group": "bird", "name": "Mountain Bluebird", "latin": "Sialia currucoides", "how": "seen", "seasons": [1, 2],
+		"regions": ["tuolumne_meadows", "gaylor_lakes", "tioga_pass", "lyell_canyon", "vogelsang"],
+		"hint": "Hovering over a high meadow in summer like a scrap of sky.",
+		"note": "Sky-blue all over. It hovers and drops on grasshoppers, and nests in old woodpecker holes in the lodgepoles."},
+	{"id": "gray_crowned_rosy_finch", "group": "bird", "name": "Gray-crowned Rosy-Finch", "latin": "Leucosticte tephrocotis", "how": "seen", "seasons": [1, 2],
+		"regions": ["donohue_pass", "vogelsang", "mono_pass", "gaylor_lakes", "tioga_pass"],
+		"hint": "At the edge of a summer snowbank on the passes.",
+		"note": "It nests higher than any other Sierra bird, in cliffs above the glaciers, and picks up the insects the wind drops on the snow."},
+	{"id": "white_headed_woodpecker", "group": "bird", "name": "White-headed Woodpecker", "latin": "Dryobates albolarvatus", "how": "seen", "seasons": [0, 1, 2, 3],
+		"regions": ["upper_pines", "curry_village", "yosemite_village", "wawona", "mariposa_grove", "crane_flat"],
+		"hint": "On the trunk of a big pine, all year.",
+		"note": "The only North American woodpecker with a black body and an all-white head. It pries the seeds out of pine cones more than it drills."},
+	{"id": "mountain_quail", "group": "bird", "name": "Mountain Quail", "latin": "Oreortyx pictus", "how": "seen", "seasons": [0, 1, 2],
+		"regions": ["tunnel_view", "four_mile_trailhead", "snow_creek", "glacier_point", "illilouette", "yosemite_creek", "wawona"],
+		"hint": "In the brush on the Valley walls and the rim, spring to fall.",
+		"note": "It wears a tall, straight plume where the California quail's curls forward. Each fall it walks down the mountain for the winter, and each spring it walks back up."},
 ]
 
 ## Animal id -> {"day": Friendship.today(), "where": place name} when you
@@ -110,10 +183,14 @@ const ANIMALS := [
 var seen: Dictionary = {}
 
 var _still := 0.0
+## Seconds you've stood still, for the calls (not reset by listening).
+var _quiet := 0.0
 
 
 func _ready() -> void:
 	add_to_group("persist")
+	# Sound is an autoload after this one: connect once it's there.
+	(func() -> void: Sound.call_played.connect(_on_call_played)).call_deferred()
 
 
 func start_new_game() -> void:
@@ -142,8 +219,8 @@ func total() -> int:
 
 
 ## The groups in the order the Wildlife journal shows them.
-const GROUPS := ["bird", "mammal", "butterfly", "fish"]
-const GROUP_NAMES := {"bird": "Birds", "mammal": "Mammals", "butterfly": "Butterflies", "fish": "Fish"}
+const GROUPS := ["bird", "mammal", "amphibian", "reptile", "butterfly", "fish"]
+const GROUP_NAMES := {"bird": "Birds", "mammal": "Mammals", "amphibian": "Frogs and toads", "reptile": "Reptiles", "butterfly": "Butterflies", "fish": "Fish"}
 
 
 ## How many of [param group] you've logged.
@@ -207,23 +284,47 @@ func spot(id: String, quiet := false, how := "") -> bool:
 	return true
 
 
+## The Sound calls that are the first two voices in the log (the others say
+## so with their own "call").
+const OLD_CALLS := {"mountain_chickadee": "call_chickadee", "great_horned_owl": "call_owl"}
+## Seconds of standing still before a call that plays is one you log.
+const HEAR_STILL := 1.5
+
+
+## The Sound call that is [param animal]'s voice, or "".
+static func call_of(animal: Dictionary) -> String:
+	return animal.get("call", OLD_CALLS.get(animal.id, ""))
+
+
 ## The animals you can hear right now outdoors, out of the heavy rain: the
-## chickadee by day, and the owl at night in the seasons the ambience has it.
+## ones whose calls the ambience might play here and now (Sound.call_choices:
+## the chickadee by day, the owl, coyotes and frogs at night, pikas and
+## marmots in the high talus, and so on), in their seasons.
 func audible() -> PackedStringArray:
 	var out := PackedStringArray()
 	var world := get_tree().get_first_node_in_group("world")
 	var region: Region = world.region if world and "region" in world else null
 	if region == null or region.indoors or Weather.today().rain > 0.5:
 		return out
-	var hour := GameClock.hour
-	var night := hour >= 21 or hour < 5
+	var choices: Dictionary = Sound.call_choices()
 	for animal: Dictionary in ANIMALS:
-		if animal.how != "heard" or not GameClock.season in animal.seasons:
+		var call := call_of(animal)
+		if call == "" or not GameClock.season in animal.seasons:
 			continue
-		var by_night: bool = animal.id == "great_horned_owl"
-		if by_night == night and (night or (hour >= 7 and hour < 19)):
+		if float(choices.get(call, 0)) > 0.0:
 			out.append(animal.id)
 	return out
+
+
+## A call the ambience just played: if you've been standing still a moment,
+## it's the one you log.
+func _on_call_played(call: String) -> void:
+	if _quiet < HEAR_STILL:
+		return
+	for animal: Dictionary in ANIMALS:
+		if call_of(animal) == call and not seen.has(animal.id) and GameClock.season in animal.seasons:
+			spot(animal.id, false, "heard")
+			return
 
 
 func _process(delta: float) -> void:
@@ -231,8 +332,10 @@ func _process(delta: float) -> void:
 	var player: Player = world.player if world and "player" in world else null
 	if player == null or not player.can_act or player.velocity != Vector2.ZERO:
 		_still = 0.0
+		_quiet = 0.0
 		return
 	_still += delta
+	_quiet += delta
 	if _still < LISTEN_SECONDS:
 		return
 	_still = 0.0

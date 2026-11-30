@@ -32,6 +32,27 @@ const ROWS := [
 	"great_horned_owl",
 	"rainbow_trout",
 	"sacramento_sucker",
+	# The naturalist's line (FieldLog): squirrel frames for the pika, marmot,
+	# Belding's and chipmunks, bird frames for the five new birds, the fence
+	# lizard (0 basking, 1 push-up, 2 and 3 scurrying, read as squirrel
+	# frames), and a single picture each for the voices you only hear.
+	"american_pika",
+	"yellow_bellied_marmot",
+	"beldings_ground_squirrel",
+	"alpine_chipmunk",
+	"lodgepole_chipmunk",
+	"western_fence_lizard",
+	"american_dipper",
+	"mountain_bluebird",
+	"gray_crowned_rosy_finch",
+	"white_headed_woodpecker",
+	"mountain_quail",
+	"canyon_wren",
+	"common_raven",
+	"white_throated_swift",
+	"coyote",
+	"sierran_treefrog",
+	"yosemite_toad",
 ]
 
 

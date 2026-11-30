@@ -174,18 +174,25 @@ P1 The Plant Press ......... Enid Michael, Museum garden ....... after Clark's e
                               Press 3 Valley-floor plants → dried apples. Clue: the bare sheets "for the Guardian of Yosemite".
 P2 The Station Herbarium ... Ranger Hodges, ranger station ..... incense-cedar + canyon live oak, 6 plants in all → jerky.
                               Clue: every State Guardian from 1866 to 1906 is on file, and it was none of them.
+G1 The Field Notebook ............. Joseph Grinnell, Yosemite Museum .. after P1. Log 6 Transition-zone animals, an acorn woodpecker among them.
 P3 Down the Canyon ......... Ranger Hodges ..................... 3 foothill plants from El Portal → trail mix.
                               Clue: the labels name places from El Portal to the Tuolumne.
 P4 What Grows Under the Giants  Galen Clark .................... giant sequoia + sugar pine from the Mariposa Grove → bread, apples.
                               Clue: the gap in the talus under the Royal Arches, and a tin box he left alone.
 P5 Above the Rim ........... Enid Michael, Sentinel Dome ....... after P2 and the Apron. Jeffrey pine, 3 rim plants in all → tea.
                               The snow plant is protected: you sketch it, and the sketch counts.
+G2 Up the Transect ........... Joseph Grinnell ................... after G1, P3, P5. An animal from the foothill, Canadian and
+                              Hudsonian zones, 14 animals in all.
 P6 Cassiope ................ John Muir, Tuolumne ............... after P5 and Cathedral Peak. White heather, 4 high-country plants → dry crusts.
-P7 The Full Press .......... Enid Michael ...................... after P4 and P6. 20 of the 133 plants → elderberry sauce.
+P7 Above the Trees .......... Enid Michael ...................... after P6. Sketch 4 alpine plants and spend a night at Vogelsang HSC.
+G3 A Century Hence ............. Joseph Grinnell, Soda Springs ..... after G2 and P6. Log a pika and an alpine chipmunk, and a night at
+                              Vogelsang. He tells what the 2003-06 Resurvey found.
+P8 The Full Press .......... Enid Michael ...................... after P4, P6, P7 and G3. 30 of the 146 plants, 3 from every
+                              life zone → elderberry sauce.
                               Every outline is filled, by your hand. One sheet is left with no outline. → opens ★ 13.
 ```
 
-Enid Michael is the one person with two homes (`CharacterData.early_home`, `NPC.stays`): the Museum garden in Yosemite Village until the Apron is climbed, then Sentinel Dome.
+Enid Michael and Joseph Grinnell have two homes (`CharacterData.early_home`, `NPC.stays`): Enid keeps the Museum garden in Yosemite Village until the Apron is climbed, then Sentinel Dome; Grinnell works at the Museum until Up the Transect, then camps at Soda Springs in Tuolumne Meadows.
 
 The plants (`Herbarium.PLANTS`), by where they grow:
 

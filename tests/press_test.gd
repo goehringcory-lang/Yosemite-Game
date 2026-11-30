@@ -6,7 +6,8 @@ extends Node
 ## Uses its own save file, so it never touches a real save.
 ## Exit code is the number of failed checks.
 
-const PRESS_ORDER := ["enid_press", "hodges_herbarium", "hodges_canyon", "clark_grove_sprigs", "enid_rim", "muir_cassiope", "enid_full_press"]
+const PRESS_ORDER := ["enid_press", "hodges_herbarium", "grinnell_field_notes", "hodges_canyon", "clark_grove_sprigs", "enid_rim",
+	"grinnell_life_zones", "muir_cassiope", "enid_above_trees", "grinnell_century", "enid_full_press"]
 const REGIONS := ["lamon_homestead", "curry_village", "ahwahnee_trail", "the_ahwahnee", "yosemite_village",
 	"el_capitan_meadow", "tunnel_view", "happy_isles", "mirror_lake", "leidig_meadow", "four_mile_trailhead",
 	"bridalveil_fall", "housekeeping_camp", "ahwahnee_meadow", "upper_pines", "tenaya_creek",
@@ -44,6 +45,7 @@ func new_game() -> void:
 	Recipes.start_new_game()
 	QuestLog.start_new_game()
 	Herbarium.start_new_game()
+	FieldLog.start_new_game()
 	GameClock.season = GameClock.Season.SPRING
 
 
@@ -63,6 +65,20 @@ func talk_until(character_id: String, quest_id: String) -> void:
 func press_from(hub: String, n: int) -> void:
 	for plant: Dictionary in Herbarium.PLANTS:
 		if n > 0 and Herbarium.hubs_of(plant) == [hub] and Herbarium.press(plant.id, hub):
+			n -= 1
+
+
+## Logs the first [param n] animals of the life zone [param zone] not yet in the field log.
+func log_zone(zone: String, n: int) -> void:
+	for animal: Dictionary in FieldLog.ANIMALS:
+		if n > 0 and Naturalist.zone_of(animal.id) == zone and FieldLog.spot(animal.id, true):
+			n -= 1
+
+
+## Presses the first [param n] plants of the life zone [param zone] not yet in the book.
+func press_zone(zone: String, n: int) -> void:
+	for plant: Dictionary in Herbarium.PLANTS:
+		if n > 0 and Naturalist.zone_of(plant.id) == zone and Herbarium.press(plant.id):
 			n -= 1
 
 
@@ -125,11 +141,17 @@ func _check_plants() -> void:
 ## The press book's quests ask for plants that exist, in numbers that can be found.
 func _check_quests() -> void:
 	var press: Array = QuestLog.QUESTS.filter(func(q: QuestData) -> bool: return q.press_line)
-	check(press.map(func(q: QuestData) -> String: return q.id) == PRESS_ORDER, "the press book has its seven quests, in order")
+	check(press.map(func(q: QuestData) -> String: return q.id) == PRESS_ORDER, "the press book has its quests, in order (%s)" % [press.map(func(q: QuestData) -> String: return q.id)])
 	for quest: QuestData in press:
 		check(not quest.main_line and QuestLog.get_character(quest.giver) != null, "%s is a press-book quest with a giver" % quest.id)
 		var pressed_steps := quest.steps.filter(func(s: Dictionary) -> bool: return s.type == "pressed")
-		check(not pressed_steps.is_empty(), "%s asks for plants" % quest.id)
+		var logged_steps := quest.steps.filter(func(s: Dictionary) -> bool: return s.type == "logged")
+		check(not (pressed_steps + logged_steps).is_empty(), "%s asks for plants or animals" % quest.id)
+		for step: Dictionary in logged_steps:
+			var zone_total: int = Naturalist.animals_in(step.zone)[1] if step.has("zone") else FieldLog.ANIMALS.size()
+			check(step.get("animals", []).all(func(id: String) -> bool: return not FieldLog.get_animal(id).is_empty())
+				and step.get("zones", []).all(func(z: String) -> bool: return Naturalist.animals_in(z)[1] > 0)
+				and int(step.get("count", 0)) <= zone_total, "%s asks for animals that exist, in numbers that live there" % quest.id)
 		for step: Dictionary in pressed_steps:
 			var hub: String = step.get("hub", "")
 			var known: bool = step.get("plants", []).all(func(id: String) -> bool: return not Herbarium.get_plant(id).is_empty())
@@ -176,6 +198,16 @@ func _play_press_line() -> void:
 	check(QuestLog.is_completed("enid_press") and Inventory.count("dried_apples") == 2, "three Valley plants finish The Plant Press")
 	check(said(lines, "New in the Register: a page from Enid Michael") and Herbarium.clues().size() == 1, "it writes a Register page and the first clue")
 
+	# Joseph Grinnell's field log: the Valley first, then up the life zones.
+	talk_until("joseph_grinnell", "grinnell_field_notes")
+	check(QuestLog.active.has("grinnell_field_notes"), "Joseph Grinnell asks for a field log of the Valley floor")
+	log_zone("transition", 6)
+	check("still to find: Acorn Woodpecker" in QuestLog.objective_text(QuestLog.get_quest("grinnell_field_notes")),
+		"without the acorn woodpecker the log isn't done (%s)" % QuestLog.objective_text(QuestLog.get_quest("grinnell_field_notes")))
+	FieldLog.spot("acorn_woodpecker", true)
+	lines = QuestLog.talk_to("joseph_grinnell")
+	check(QuestLog.is_completed("grinnell_field_notes") and Herbarium.clues().size() == 2, "six Valley animals and the woodpecker finish Field Notes")
+
 	# The press book doesn't hold up a giver's other stories, or the other way round.
 	QuestLog.completed.append_array(["shop_guidebook", "shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron"])
 	check(QuestLog.get_character("enid_michael").home_now(QuestLog.is_completed) == "Sentinel Dome", "once the rim is open, Enid is up at Sentinel Dome")
@@ -209,6 +241,17 @@ func _play_press_line() -> void:
 	lines = QuestLog.talk_to("enid_michael")
 	check(QuestLog.is_completed("enid_rim") and said(lines, "needle for needle"), "Jeffrey pine and three rim plants (the sketched snow plant counts)")
 	check(QuestLog.available_from("john_muir") == null or QuestLog.available_from("john_muir").id != "muir_cassiope", "Muir's heather waits on the road to Tuolumne")
+	talk_until("joseph_grinnell", "grinnell_life_zones")
+	check(QuestLog.active.has("grinnell_life_zones"), "then Grinnell sends you up and down the life zones")
+	log_zone("transition", 10)
+	log_zone("foothill", 1)
+	log_zone("canadian", 1)
+	QuestLog.talk_to("joseph_grinnell")
+	check(not QuestLog.is_completed("grinnell_life_zones") and "Hudsonian" in QuestLog.objective_text(QuestLog.get_quest("grinnell_life_zones")),
+		"a zone with nothing logged holds it up (%s)" % QuestLog.objective_text(QuestLog.get_quest("grinnell_life_zones")))
+	log_zone("hudsonian", 1)
+	QuestLog.talk_to("joseph_grinnell")
+	check(QuestLog.is_completed("grinnell_life_zones"), "an animal from every zone finishes The Life Zones")
 	check("has plants to ask for once" in QuestLog.press_objective().objective, "and the journal says what it's waiting on (%s)" % QuestLog.press_objective().objective)
 	QuestLog.completed.append_array(["robbins_clean", "eichorn_spires", "salathe_steel", "johnson_astroman", "robbins_roof", "harding_summit", "muir_cathedral"])
 	QuestLog.active.clear()
@@ -220,21 +263,45 @@ func _play_press_line() -> void:
 	press_from("tuolumne_meadows", 3)
 	lines = QuestLog.talk_to("john_muir")
 	check(QuestLog.is_completed("muir_cassiope") and Inventory.count("dry_crusts") == 3, "Cassiope and four high-country plants")
+
+	# Above the trees: Enid's alpine sketches and Grinnell's pikas, both after a night at Vogelsang.
+	talk_until("enid_michael", "enid_above_trees")
+	talk_until("joseph_grinnell", "grinnell_century")
+	check(QuestLog.active.has("enid_above_trees") and QuestLog.active.has("grinnell_century"), "Enid and Grinnell both send you above the trees")
+	press_zone("alpine", 4)
+	FieldLog.spot("american_pika", true)
+	FieldLog.spot("alpine_chipmunk", true)
+	QuestLog.talk_to("enid_michael")
+	QuestLog.talk_to("joseph_grinnell")
+	check(not QuestLog.is_completed("enid_above_trees") and not QuestLog.is_completed("grinnell_century")
+		and "Vogelsang" in QuestLog.objective_text(QuestLog.get_quest("grinnell_century")),
+		"they want a night at Vogelsang first (%s)" % QuestLog.objective_text(QuestLog.get_quest("grinnell_century")))
+	QuestLog.mark_event("hsc_stay_vogelsang")
+	QuestLog.talk_to("enid_michael")
+	lines = QuestLog.talk_to("joseph_grinnell")
+	check(QuestLog.is_completed("enid_above_trees") and QuestLog.is_completed("grinnell_century"), "after the night, both are done")
+	check(said(lines, "a hundred years on"), "and Grinnell tells how the resurvey came out")
+
 	talk_until("enid_michael", "enid_full_press")
 	check(QuestLog.active.has("enid_full_press"), "The Full Press starts")
-	check(not QuestLog.is_completed("enid_full_press") and Herbarium.count() < 20, "it wants twenty plants, and you have %d" % Herbarium.count())
+	check(not QuestLog.is_completed("enid_full_press") and Herbarium.count() < 30, "it wants thirty plants, and you have %d" % Herbarium.count())
+	check("short in" in ", ".join(Naturalist.pressed_extras_progress({"zones": ["alpine"], "per_zone": 99})),
+		"a zone with too few plants holds the press up")
+	for zone: String in Naturalist.zone_ids():
+		press_zone(zone, 3)
 	for plant: Dictionary in Herbarium.PLANTS:
-		if Herbarium.count() < 20:
+		if Herbarium.count() < 30:
 			Herbarium.press(plant.id)
 	lines = QuestLog.talk_to("enid_michael")
-	check(QuestLog.is_completed("enid_full_press") and said(lines, "no outline on it at all"), "twenty plants fill every outline but one")
+	check(QuestLog.is_completed("enid_full_press") and said(lines, "no outline on it at all"), "three from every zone fill every outline but one")
 	check(Herbarium.clues().size() == PRESS_ORDER.size(), "every press-book quest leaves a clue (%d)" % Herbarium.clues().size())
 	check(RegisterPages.written().filter(func(p: Dictionary) -> bool: return p.by == "Enid Michael").size() >= 1, "Enid's page is in the Register")
+	var pressed_count := Herbarium.count()
 	var saved := Herbarium.save_data()
 	Herbarium.start_new_game()
 	check(Herbarium.count() == 0, "a new game empties the press book")
 	Herbarium.load_data(saved)
-	check(Herbarium.count() == 20 and Herbarium.pressed.jeffrey_pine.where == "Sentinel Dome", "the press book is saved, with where each plant was found")
+	check(Herbarium.count() == pressed_count and Herbarium.pressed.jeffrey_pine.where == "Sentinel Dome", "the press book is saved, with where each plant was found")
 
 
 ## The finale: the last page, the gap in the talus, and the mirror.

@@ -52,11 +52,17 @@ const FRAME := Vector2(24, 22)
 ## WildlifeSheet), the seasons it's about, and where (see _lives_here).
 const BIRDS := {
 	"stellers_jay": {"row": 0, "seasons": [0, 1, 2, 3]},
-	"junco": {"row": 1, "seasons": [0, 2, 3]},
+	"junco": {"row": 1, "seasons": [0, 1, 2, 3]},
 	"robin": {"row": 2, "seasons": [0, 1, 2]},
-	"quail": {"row": 3, "seasons": [0, 1, 2, 3]},
+	"quail": {"row": 3, "seasons": [0, 1, 2, 3], "only": ["el_portal", "hetch_hetchy", "pate_valley", "wawona", "tunnel_view", "bridalveil_fall", "el_capitan_meadow"]},
 	"acorn_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "where": "low"},
 	"clarks_nutcracker": {"row": -1, "seasons": [0, 1, 2, 3], "where": "high"},
+	# The naturalist's line (FieldLog): each only where it really lives.
+	"american_dipper": {"row": -1, "seasons": [0, 1, 2, 3], "only": ["happy_isles", "bridalveil_fall", "tenaya_creek", "glen_aulin", "grand_canyon_tuolumne", "lyell_canyon", "merced_lake", "yosemite_creek"]},
+	"mountain_bluebird": {"row": -1, "seasons": [1, 2], "only": ["tuolumne_meadows", "gaylor_lakes", "tioga_pass", "lyell_canyon", "vogelsang"]},
+	"gray_crowned_rosy_finch": {"row": -1, "seasons": [1, 2], "only": ["donohue_pass", "vogelsang", "mono_pass", "gaylor_lakes", "tioga_pass"]},
+	"white_headed_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "only": ["upper_pines", "curry_village", "yosemite_village", "wawona", "mariposa_grove", "crane_flat"]},
+	"mountain_quail": {"row": -1, "seasons": [0, 1, 2], "only": ["tunnel_view", "four_mile_trailhead", "snow_creek", "glacier_point", "illilouette", "yosemite_creek", "wawona"]},
 }
 ## The rows of birds on SHEET, above the butterflies.
 const SHEET_BIRD_ROWS := 4
@@ -66,6 +72,14 @@ const SQUIRRELS := {
 	"california_ground_squirrel": {"seasons": [0, 1, 2], "where": "low", "also": ["glacier_point", "wawona", "mariposa_grove"]},
 	"douglas_squirrel": {"seasons": [0, 1, 2, 3], "where": "high", "also": ["wawona", "mariposa_grove"]},
 	"golden_mantled_ground_squirrel": {"seasons": [0, 1, 2], "where": "high"},
+	# The naturalist's line (FieldLog): the talus, the high meadows and the
+	# sunny boulders down the canyon, each only where it really lives.
+	"american_pika": {"seasons": [0, 1, 2], "only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake", "ten_lakes", "cathedral_lakes"]},
+	"yellow_bellied_marmot": {"seasons": [0, 1, 2], "only": ["tuolumne_meadows", "lyell_canyon", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake"]},
+	"beldings_ground_squirrel": {"seasons": [0, 1], "only": ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "vogelsang", "mono_pass"]},
+	"alpine_chipmunk": {"seasons": [1, 2], "only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass"]},
+	"lodgepole_chipmunk": {"seasons": [0, 1, 2], "only": ["glacier_point", "white_wolf", "may_lake", "glen_aulin", "sunrise_camp", "tenaya_lake", "cathedral_lakes", "tuolumne_meadows", "merced_lake"]},
+	"western_fence_lizard": {"seasons": [0, 1, 2], "only": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "yosemite_village", "wawona", "four_mile_trailhead"]},
 }
 ## The high country, above the Valley's oaks: where the nutcrackers, the
 ## chickarees and the golden-mantled ground squirrels live.
@@ -147,10 +161,13 @@ func counts() -> Dictionary:
 
 
 ## True if a bird or squirrel of [param info] (an entry of BIRDS or
-## SQUIRRELS) lives in [param region_id]: "where" is "low" for below the
+## SQUIRRELS) lives in [param region_id]: "only" lists every place it
+## lives, if it has one; otherwise "where" is "low" for below the
 ## high country, "high" for HIGH_REGIONS, or absent for anywhere; "also"
 ## names more places.
 static func lives_in(info: Dictionary, region_id: String) -> bool:
+	if info.has("only"):
+		return region_id in info.only
 	if region_id in info.get("also", []):
 		return true
 	match info.get("where", ""):

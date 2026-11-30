@@ -60,6 +60,15 @@ The rules are Enid's, and they're the park's: collecting takes a permit (the pla
 
 Naturalists and rangers ask for plants, the way climbers ask for ticks: Enid Michael, Ranger Clare Hodges for her station herbarium, Galen Clark for the big trees, and John Muir for Cassiope. Each quest sends the player to a different life zone, so the press book is also a walk up the mountain: foothills, Valley floor, sequoia grove, rim, and high country. The chain is in [docs/CAST.md](docs/CAST.md#the-press-book).
 
+**The transect.** The naturalist line is built on a real survey. From 1914 to 1920 **Joseph Grinnell** of the Museum of Vertebrate Zoology and his crew (Tracy Storer, Walter Taylor, Joseph Dixon, Charles Camp) walked a line from the San Joaquin foothills over the park to Mono Lake and logged every animal by height, in C. Hart Merriam's life zones; in 1910 Grinnell wrote that the notes might be most valuable a century on, and the Grinnell Resurvey (2003-06; Moritz et al., *Science* 2008) found about half the small mammals had shifted, mostly uphill. The game uses his zones as its spine (`Naturalist`, `scripts/story/naturalist.gd`): every plant and animal has one, shown with its modern name on its journal page (Upper Sonoran or foothill woodland below about 3,500 ft, Transition or lower montane to 6,000, Canadian or upper montane to 8,000, Hudsonian or subalpine to 10,000, Arctic-Alpine above timberline), and both the Press Book and Wildlife tabs keep a tally for each zone. Grinnell appears at the Museum early and at Soda Springs later, and asks for the field log the way Enid asks for plants:
+
+1. **The Field Notebook** (after Enid's press): six Valley animals, an acorn woodpecker among them.
+2. **Up the Transect** (after Hodges's canyon and Enid's rim): an animal from the foothills, the fir forest and the lodgepole country, fourteen in all.
+3. **Above the Trees** (Enid, after Muir's Cassiope): sketch four alpine plants and spend a night at Vogelsang High Sierra Camp.
+4. **A Century Hence** (Grinnell, after Cassiope): log a pika and an alpine chipmunk above the trees, with a night at Vogelsang; he tells what the Resurvey found.
+
+**The Full Press** then needs both: thirty plants, three from every life zone. So the press book now runs through the High Sierra Camps, and the finale waits on the whole mountain, foothills to the passes.
+
 **The lost Guardian.** The press's old sheets are bare, but each carries the faint outline of a plant, and the player's specimens fit them. Each press-book quest adds a clue (the Journal's Press Book tab keeps them): Hodges's files hold every Guardian the State named from 1866 to 1906, and the sheets belong to none of them; the labels name places from El Portal to the Tuolumne; Clark remembers a tin box in a gap in the talus under the Royal Arches that he never felt was his to open. When the book is full, every outline has been filled by the player's own hand, and one sheet is left with no outline at all.
 
 Nothing in this is magic (see "The timeline" below). The sheets are a list: walk the whole park with a press and these are the plants you'd bring home. Who left them is never said.
