@@ -1953,6 +1953,49 @@
 				1088,
 				4280
 			]
+		},
+		{
+			"id": "bunnell_headlamp",
+			"region": "merced_river",
+			"title": "Headlamp at Bunnell Cascade",
+			"text": "Wedged in a crack beside the camp at Bunnell Cascade, a headlamp that still turns on. Somebody read late by the roar of the water and packed up in the dark of the canyon without it.",
+			"rumor": "A backpacker coming out from Merced Lake said they lost a headlamp at the camp by Bunnell Cascade.",
+			"reward": {
+				"lost_headlamp": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "woods",
+				"place": "Bunnell Cascade"
+			},
+			"pos": [
+				2504,
+				1832
+			]
+		},
+		{
+			"id": "lost_valley_fly",
+			"region": "merced_river",
+			"title": "Fly on Lost Valley Beach",
+			"text": "Half buried in the sand of the little beach in Lost Valley, a Parachute Adams, its white post still standing up. The river runs slow and clear past here, and somebody was fishing the long pool.",
+			"reward": {
+				"parachute_adams": 1
+			},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water",
+				"place": "Lost Valley Beach"
+			},
+			"pos": [
+				1272,
+				1856
+			]
 		}
 	]
 }
