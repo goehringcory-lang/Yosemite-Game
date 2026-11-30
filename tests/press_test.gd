@@ -242,7 +242,7 @@ func _play_finale() -> void:
 	check(QuestLog.available_from("galen_clark") == null or QuestLog.available_from("galen_clark").id != QuestLog.FINALE_QUEST,
 		"the full press alone doesn't open the finale")
 	QuestLog.active.clear()
-	QuestLog.completed.append_array(["lebrado_villages", "lucy_basket", "tenaya_ahwahnee", "clark_big_trees", "clark_last_page"])
+	QuestLog.completed.append_array(["lebrado_villages", "lucy_basket", "tenaya_ahwahnee", "clark_big_trees", "clark_last_page", "clark_guardian_rounds"])
 	check(QuestLog.final_entry_pending() and QuestLog.available_from("galen_clark") == null, "nor does the last page until it's written")
 	check(QuestLog.main_objective().is_empty(), "the journal asks for the last page first")
 	var lines := QuestLog.write_final_entry(0)
