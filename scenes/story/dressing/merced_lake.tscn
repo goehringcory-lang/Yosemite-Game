@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/volleyball_court.gd" id="court"]
+
+[node name="MercedLakeDressing" type="Node2D"]
+
+[node name="VolleyballCourt" type="Node2D" parent="."]
+position = Vector2(2256, 1012)
+script = ExtResource("court")
+
+[node name="volleyball_court" type="Marker2D" parent="."]
+position = Vector2(2256, 1012)

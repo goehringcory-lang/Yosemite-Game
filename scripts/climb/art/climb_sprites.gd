@@ -26,7 +26,10 @@ extends RefCounted
 ## 1 pay out, 2 take in), "look_up" (same, head tipped back to watch the
 ## leader), "sit" (relaxed, rope in the lap), "anchor" (seated and clipped to the
 ## anchor, belaying; frames 0/1/2 like "belay"), "spot" (a boulderer's spotter,
-## no rope, both hands up), "cheer" (arms up; frame 1 hops).
+## no rope, both hands up), "cheer" (arms up; frame 1 hops), and for games
+## with no rope (VolleyballScreen) "ready" (hands out at the waist) and
+## "bump" (forearms together, low). A look with "no_harness" goes without
+## the harness; one with an "apron" color wears one.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SIZE := Vector2i(56, 64)
@@ -630,7 +633,7 @@ static func _paint_belayer(look: Dictionary, mode: String, frame: int) -> Image:
 		P.hline(im, tx - 1, by2, tw + 2, Color("d6bd88"))
 		P.rect(im, tx + tw / 2 - 2, by2 + 1, 4, 3, ROPE_C)
 		P.rect(im, tx + tw / 2 - 2, by2 + 3, 4, 1, ROPE_D)
-	elif id != "chongo":
+	elif id != "chongo" and not look.get("no_harness", false):
 		P.rect(im, tx - 1, by2, tw + 2, 3, HARNESS)
 		P.hline(im, tx - 1, by2, tw + 2, HARNESS.lightened(0.35))
 		P.hline(im, tx - 1, by2 + 2, tw + 2, HARNESS.darkened(0.3))
@@ -646,7 +649,7 @@ static func _paint_belayer(look: Dictionary, mode: String, frame: int) -> Image:
 		P.vline(im, tx + tw + 1, by2 + 1, 8, Color("92693d"))
 		P.rect(im, tx + tw - 1, by2 + 8, 5, 3, STEEL_DARK)
 		P.rect(im, tx + tw - 1, by2 + 8, 5, 1, STEEL)
-	if id == "john_salathe" and not seated:
+	if (id == "john_salathe" or look.has("apron")) and not seated:
 		var ap := Color(look.get("apron", "5a3a22"))
 		P.rect(im, tx + 1, by2 + 3, tw - 2, 10, ap)
 		P.rect(im, tx + 1, by2 + 3, 2, 10, ap.lightened(0.2))
@@ -882,6 +885,14 @@ static func _belayer_arms(im: Image, id: String, look: Dictionary, mode: String,
 		"sit":
 			guide = Vector2(tx - 3, ty + 8)
 			brake = Vector2(tx + 3, ty + 11)
+		"ready":
+			# Hands out in front at the waist, waiting on the ball (no rope).
+			guide = Vector2(tx - 5, ty + 9)
+			brake = Vector2(tx - 1, ty + 10)
+		"bump":
+			# Forearms together low in front: a dig (no rope).
+			guide = Vector2(tx - 6, by2 + 2)
+			brake = Vector2(tx - 5, by2 + 3)
 		"spot":
 			# Spotting a boulderer: both hands up, ready to steer a fall onto the pad.
 			var bob := 1.0 if frame == 1 else 0.0
@@ -898,7 +909,7 @@ static func _belayer_arms(im: Image, id: String, look: Dictionary, mode: String,
 				guide = Vector2(tx - 3, by2 - 1)
 				brake = Vector2(tx + 3, by2 + 7)
 	# Rope: hand to device and a tail swinging down from the brake hand.
-	if mode != "cheer" and mode != "spot":
+	if mode not in ["cheer", "spot", "ready", "bump"]:
 		var rc := ROPE_C
 		P.line(im, Vector2(guide.x, guide.y - 3), dev + Vector2(0, 1), rc, 1)
 		# Device and locking carabiner.

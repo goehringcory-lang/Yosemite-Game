@@ -839,6 +839,14 @@
 				2200,
 				1064
 			],
+			"dining_tent@hsc_merced_lake_housekeeper|volleyball_court@hsc_merced_lake_housekeeper": [
+				2056,
+				1004,
+				2340,
+				1036,
+				2340,
+				1032
+			],
 			"dining_tent@hsc_merced_lake_manager|corral@hsc_merced_lake_manager": [
 				2136,
 				1004,
@@ -846,6 +854,14 @@
 				908,
 				2784,
 				904
+			],
+			"dining_tent@hsc_merced_lake_manager|volleyball_court@hsc_merced_lake_manager": [
+				2136,
+				1004,
+				2316,
+				996,
+				2316,
+				998
 			],
 			"fletcher_creek_trail|corral@tuolumne_packer": [
 				3728,
@@ -2102,6 +2118,14 @@
 			"kitchen@hsc_merced_lake_cook": [
 				2280,
 				1000
+			],
+			"volleyball_court@hsc_merced_lake_housekeeper": [
+				2340,
+				1032
+			],
+			"volleyball_court@hsc_merced_lake_manager": [
+				2316,
+				998
 			]
 		},
 		"mirror_lake": {
