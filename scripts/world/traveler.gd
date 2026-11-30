@@ -256,6 +256,11 @@ func _face_stop() -> void:
 
 ## What they say: where they're off to, or what they're doing here.
 func line_now() -> String:
+	# the High Sierra Camp crews have the Sign Raid on their minds (once a day)
+	var raid := SignRaid.crew_line(character.id) if character else ""
+	if raid != "":
+		_said = raid
+		return raid
 	var lines: Array = Travelers.lines_for(plan_id, segment)
 	if lines.is_empty():
 		lines = Array(character.idle_lines) if character else []
@@ -275,7 +280,16 @@ func interact(player: Player) -> void:
 	_face(player.global_position - global_position)
 	_update_frame(false)
 	_hop()
-	await DialogueBox.say_to(player, [{"speaker": character.display_name if character else "", "text": line_now()}])
+	var speaker := character.display_name if character else ""
+	if CampCrews.offers_ladle(plan_id):
+		# a camp's crew greets you with a ladle shot, the first time there
+		player.can_act = false
+		var box := DialogueBox.open(player)
+		await CampCrews.offer_ladle(box, plan_id, speaker)
+		box.close()
+		player.can_act = true
+	else:
+		await DialogueBox.say_to(player, [{"speaker": speaker, "text": line_now()}])
 	_talking = false
 	_held = 0.0
 	talked_to.emit()

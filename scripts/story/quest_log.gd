@@ -132,6 +132,8 @@ const QUESTS: Array[QuestData] = [
 	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
 	# for the Eagle chair (SkiArea).
 	preload("res://data/quests/solberg_kick_and_glide.tres"),
+	# A prank between camp crews (SignRaid), after the camp mail.
+	preload("res://data/quests/kochakji_sign_raid.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [

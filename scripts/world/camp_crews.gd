@@ -80,6 +80,26 @@ const DAYS := {
 	},
 }
 
+## Stops only some camps' crews make, by camp and role, slotted into the
+## day by time. A stop whose marker the camp doesn't have is left out.
+const CAMP_STOPS := {
+	"merced_lake": {
+		# the pickup game on the court after supper (VolleyballCourt)
+		"manager": [
+			{"at": "18:45", "role": "volleyball_court", "offset": [60, -14],
+				"going": ["Dishes are done. Who's playing? Volleyball, after supper, every night."],
+				"lines": ["We're two short. Grab a side! You can be with Ruth from tent nine.",
+					"Kitchen crew against the guests. We lose on purpose. Mostly."]},
+		],
+		"housekeeper": [
+			{"at": "18:45", "role": "volleyball_court", "offset": [84, 20],
+				"going": ["Volleyball! Last one to the court rakes it in the morning."],
+				"lines": ["Mind the rope, it's the line. If it's on the rope it's in.",
+					"The ball's soft. Nobody packed a pump. Hit it harder."]},
+		],
+	},
+}
+
 ## Words for each camp, said by any of its crew alongside their own.
 const CAMP_LINES := {
 	"glen_aulin": ["Listen to White Cascade. That's the camp's music, all night long.",
@@ -93,6 +113,74 @@ const CAMP_LINES := {
 	"vogelsang": ["Highest camp on the loop, over ten thousand feet. Drink water and walk slow.",
 		"Fletcher Peak right over us, Vogelsang Peak to the south. Snow can come any month up here."],
 }
+
+
+## The first time you come into a camp, whichever of its crew you talk to
+## first offers you a ladle shot (Cory's camp lore): what's in the ladle
+## stays a mystery. Once a camp has asked, "hsc_ladle_<camp>" is set and its
+## crew go back to their usual talk; "hsc_ladle_shot_<camp>" if you took it.
+const LADLE_OFFER := {
+	"manager": "First time in camp? Then I have to ask. Would you like a ladle shot?",
+	"cook": "New face! Hold still. Want a ladle shot before the soup gets it?",
+	"housekeeper": "You made it up the trail. That earns you a ladle shot, if you want one.",
+}
+const LADLE_ANSWERS := ["Sure, hit me.", "I'll pass, thanks."]
+const LADLE_YES := ["Down the hatch! That's a real camp welcome.",
+	"Tastes like lemonade and mystery. Mostly mystery.",
+	"You didn't even flinch. You'll fit right in up here."]
+const LADLE_NO := ["Smart. Nobody remembers what's in it anyway.",
+	"Fair enough. The ladle will be here when you're ready.",
+	"More for the crew. Welcome to camp anyway."]
+
+
+## The camp and role of crew member [param id] ("hsc_<camp>_<role>"), or
+## {} for anyone else.
+static func crew_of(id: String) -> Dictionary:
+	if not id.begins_with("hsc_"):
+		return {}
+	for role: String in ROLES:
+		if id.ends_with("_" + role):
+			var camp := id.substr(4, id.length() - 5 - role.length())
+			if camp != "":
+				return {"camp": camp, "role": role}
+	return {}
+
+
+## True if crew member [param id]'s camp hasn't offered you a ladle shot yet.
+static func offers_ladle(id: String) -> bool:
+	var crew := crew_of(id)
+	return not crew.is_empty() and not QuestLog.is_unlocked("hsc_ladle_" + crew.camp)
+
+
+## Crew member [param id] offers a ladle shot in [param box] and reacts to
+## the answer. Returns the answer's index (0 yes, 1 no, -1 walked off).
+static func offer_ladle(box: DialogueBox, id: String, speaker: String) -> int:
+	var crew := crew_of(id)
+	QuestLog.mark_event("hsc_ladle_" + crew.camp)
+	var i := await box.choose(LADLE_OFFER[crew.role], LADLE_ANSWERS, speaker)
+	if i == 0:
+		QuestLog.mark_event("hsc_ladle_shot_" + crew.camp)
+	var lines: Array = LADLE_YES if i == 0 else LADLE_NO
+	await box.say([{"speaker": speaker, "text": lines[randi() % lines.size()]}])
+	return i
+
+
+## Role [param role]'s stops at [param camp], in time order: the day every
+## crew keeps, plus the camp's own (CAMP_STOPS) where it has their markers.
+static func day_stops(camp: String, role: String, camps: Node) -> Array:
+	var stops: Array = DAYS[role].stops.duplicate()
+	var extra: Array = CAMP_STOPS.get(camp, {}).get(role, [])
+	if extra.is_empty():
+		return stops
+	for stop: Dictionary in extra:
+		if camps.marker(camp, stop.role) != "":
+			stops.append(stop)
+	stops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _minutes(a.at) < _minutes(b.at))
+	return stops
+
+
+static func _minutes(at: String) -> int:
+	return int(at.get_slice(":", 0)) * 60 + int(at.get_slice(":", 1))
 
 
 ## The crews' plans for Travelers: one person per role at every camp whose
@@ -114,7 +202,7 @@ static func plans() -> Dictionary:
 			var day: Dictionary = DAYS[role]
 			var stops := []
 			var missing := false
-			for stop: Dictionary in day.stops:
+			for stop: Dictionary in day_stops(camp, role, camps):
 				var spot: String = camps.marker(camp, stop.role)
 				if spot == "":
 					missing = true

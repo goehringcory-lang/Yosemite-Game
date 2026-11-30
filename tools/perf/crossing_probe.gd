@@ -41,18 +41,28 @@ var _acc := Vector2.ZERO
 var _crossed := 0
 var _changed := 0
 var _csv: FileAccess = null
+## How big a kick counts as a jump, and how far past a walking step a
+## frame's step may go (KICK, STEP_SLACK by default). Tests on shared
+## machines loosen them: there an uneven frame or the view catching up
+## after a limit opens moves a few px more, while the jumps they guard
+## against are 20 px and more.
+var kick_limit := KICK
+var step_slack := STEP_SLACK
 ## Runs last each frame, after the cameras have moved.
 var _late := Late.new()
 
 
 class Late extends Node:
 	signal ticked
+	## How long the frame just read took.
+	var delta := 0.0
 
 	func _init() -> void:
 		process_priority = 1 << 20
 		process_mode = Node.PROCESS_MODE_ALWAYS
 
-	func _process(_delta: float) -> void:
+	func _process(frame_delta: float) -> void:
+		delta = frame_delta
 		ticked.emit()
 
 
@@ -225,7 +235,7 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 	var biggest_view := 0.0
 	var biggest_screen := 0.0
 	var biggest_player := 0.0
-	var steps_limit := Player.SPEED / 60.0 * STEP_SLACK
+	var steps_limit := Player.SPEED / 60.0 * step_slack
 	var view_steps: Array[float] = []
 	# the areas laid out (this one and the one past a seam): where each
 	# sits, in the walk's unbroken coordinates
@@ -235,6 +245,7 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 	var last_limits := _limits(camera)
 	var start_region: String = region.region_id
 	var drawn_from := Engine.get_frames_drawn()
+	var last_ticks := Engine.get_physics_frames()
 	var frame := 0
 	while frame < MAX_FRAMES:
 		var dir := walk_dir
@@ -253,12 +264,18 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 		await _late.ticked
 		frame += 1
 		var ticks := Engine.get_physics_frames()
+		# A slow frame (a busy machine, a load) takes longer than 1/60 s,
+		# and the player (more physics ticks) and the easing camera (a
+		# longer delta) rightly move that much further: measure each step
+		# per 60th of a second, so only a real jump stands out.
+		var per := maxf(1.0, maxf(float(ticks - last_ticks), _late.delta * 60.0))
+		last_ticks = ticks
 		var pos: Vector2 = world.player.global_position + _acc
 		var view := camera.get_screen_center_position() + _acc
 		var screen: Vector2 = world.player.get_global_transform_with_canvas().origin
-		var moved := pos.distance_to(last_pos)
-		var view_step := view.distance_to(last_view)
-		var screen_step := screen.distance_to(last_screen)
+		var moved := pos.distance_to(last_pos) / per
+		var view_step := view.distance_to(last_view) / per
+		var screen_step := screen.distance_to(last_screen) / per
 		var busy: bool = world._busy
 		view_steps.append(view_step if not busy else -1.0)
 		var view_rect := Rect2(view - view_size / 2.0, view_size)
@@ -359,7 +376,7 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 			kick = k
 			kick_at = i + 1
 	result.kick = kick
-	if kick > KICK:
+	if kick > kick_limit:
 		problems.append("view kicked %.1f px (frame %d)" % [kick, kick_at])
 	for p in popped.slice(0, 4):
 		problems.append(p)

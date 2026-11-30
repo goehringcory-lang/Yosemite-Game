@@ -77,6 +77,7 @@ const ITEMS := [
 	# High Sierra Camps stories (HighSierraStory)
 	preload("res://data/story_items/hsc_mail_sack.tres"),
 	preload("res://data/story_items/hsc_patrol_log.tres"),
+	preload("res://data/story_items/hsc_vogelsang_sign.tres"),
 	# Curios: hidden finds off the paths (Finds), worth trading
 	preload("res://data/story_items/rusty_piton.tres"),
 	preload("res://data/story_items/railroad_spike.tres"),
