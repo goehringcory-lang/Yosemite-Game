@@ -7,6 +7,7 @@
 		"ToAhwahnee": -17
 	},
 	"bridalveil_fall": {
+		"ToFourMile": -1,
 		"ToTunnelView": 1
 	},
 	"curry_village": {
@@ -17,7 +18,8 @@
 		"ToLeidigMeadow": -1
 	},
 	"four_mile_trailhead": {
-		"ToVillage": -17
+		"ToBridalveil": 1,
+		"ToVillage": 0
 	},
 	"happy_isles": {
 		"ToTenayaCreek": -6,
@@ -25,7 +27,7 @@
 	},
 	"housekeeping_camp": {
 		"ToCurry": 1,
-		"ToVillage": -6
+		"ToVillage": -4
 	},
 	"leidig_meadow": {
 		"ToElCapitan": 1,
@@ -52,7 +54,7 @@
 	"yosemite_village": {
 		"NorthsideEast": 1,
 		"NorthsideWest": 32,
-		"SouthsideEast": 6,
-		"SouthsideWest": 17
+		"SouthsideEast": 4,
+		"SouthsideWest": 32
 	}
 }

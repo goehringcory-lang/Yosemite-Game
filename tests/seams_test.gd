@@ -355,10 +355,10 @@ func _check_mountain_woods() -> void:
 func _check_joints() -> void:
 	var tunnel: Region = (load("res://scenes/regions/tunnel_view.tscn") as PackedScene).instantiate()
 	var bridalveil: Region = (load("res://scenes/regions/bridalveil_fall.tscn") as PackedScene).instantiate()
-	var meadow: Region = (load("res://scenes/regions/ahwahnee_meadow.tscn") as PackedScene).instantiate()
+	var meadow: Region = (load("res://scenes/regions/housekeeping_camp.tscn") as PackedScene).instantiate()
 	check(SeamBackdrop.painting_depth(tunnel) > 0.0 and SeamBackdrop.painting_depth(bridalveil) > 0.0,
 			"Tunnel View and Bridalveil Fall have cliff paintings along their tops")
-	check(SeamBackdrop.painting_depth(meadow) == 0.0, "Ahwahnee Meadow has none")
+	check(SeamBackdrop.painting_depth(meadow) == 0.0, "Housekeeping Camp has none")
 	var west := Rect2(0, 0, 2048, 1600)
 	var east := Rect2(2048 - Seam.OVERLAP, 352, 2048, 1152)
 	var depths := [SeamBackdrop.painting_depth(tunnel), SeamBackdrop.painting_depth(bridalveil)]
