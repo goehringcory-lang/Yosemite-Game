@@ -117,7 +117,7 @@ func _check_plants() -> void:
 	for hub: String in Herbarium.HUB_NAMES:
 		check(Herbarium.total(hub) >= 4, "%s has at least four plants (%d)" % [hub, Herbarium.total(hub)])
 	check(Herbarium.PLANTS.any(func(p: Dictionary) -> bool: return p.get("protected", false)), "at least one plant is sketched, not picked")
-	check(Herbarium.hint(Herbarium.get_plant("snow_plant")) == "Conifer shade, Glacier Point. Spring and summer.",
+	check(Herbarium.hint(Herbarium.get_plant("snow_plant")) == "Conifer shade, Glacier Point and Wawona. Spring and summer.",
 		"an empty page says where and when to look (%s)" % Herbarium.hint(Herbarium.get_plant("snow_plant")))
 	check(Herbarium.seasons_text(Herbarium.ALL_YEAR) == "All year" and Herbarium.seasons_text(Herbarium.SUMMER) == "Summer only", "seasons read plainly")
 
@@ -163,7 +163,7 @@ func _play_press_line() -> void:
 	check(said(lines, "Collected for the Guardian of Yosemite"), "and the mystery of the old labels begins")
 	check(Herbarium.clues().is_empty(), "no clues yet")
 	Herbarium.press("incense_cedar", "Curry Village")
-	check(not Herbarium.press("incense_cedar") and Herbarium.count() == 1 and Herbarium.count("yosemite_valley") == 1 and Herbarium.count("wawona") == 0,
+	check(not Herbarium.press("incense_cedar") and Herbarium.count() == 1 and Herbarium.count("yosemite_valley") == 1 and Herbarium.count("glacier_point") == 0,
 		"a plant goes in the book once, under the place it grows")
 	check("1 of 3 pressed" in QuestLog.objective_text(QuestLog.get_quest("enid_press")), "the objective counts what's pressed (%s)" % QuestLog.objective_text(QuestLog.get_quest("enid_press")))
 	lines = QuestLog.talk_to("enid_michael")
@@ -242,7 +242,7 @@ func _play_finale() -> void:
 	check(QuestLog.available_from("galen_clark") == null or QuestLog.available_from("galen_clark").id != QuestLog.FINALE_QUEST,
 		"the full press alone doesn't open the finale")
 	QuestLog.active.clear()
-	QuestLog.completed.append_array(["lebrado_villages", "lucy_basket", "tenaya_ahwahnee", "clark_big_trees", "clark_last_page"])
+	QuestLog.completed.append_array(["lebrado_villages", "lucy_basket", "tenaya_ahwahnee", "clark_big_trees", "clark_last_page", "clark_guardian_rounds"])
 	check(QuestLog.final_entry_pending() and QuestLog.available_from("galen_clark") == null, "nor does the last page until it's written")
 	check(QuestLog.main_objective().is_empty(), "the journal asks for the last page first")
 	var lines := QuestLog.write_final_entry(0)
@@ -318,7 +318,9 @@ func _check_world() -> void:
 	check(journal.tab() == Journal.Tab.PRESS and journal._slots.size() == Herbarium.PLANTS.size() and journal._detail.visible,
 		"the Press Book shows a slot for every plant (%d)" % journal._slots.size())
 	var texts: Array = journal._body.get_children().filter(func(n: Node) -> bool: return n is Label).map(func(n: Label) -> String: return n.text)
-	check(texts.has("The Valley floor (1 of %d)" % Herbarium.total("yosemite_valley")) and texts.has("The lost Guardian"),
+	# (each plant is shown once, under the first place it grows)
+	var valley_pages := Herbarium.PLANTS.filter(func(p: Dictionary) -> bool: return Herbarium.hubs_of(p)[0] == "yosemite_valley").size()
+	check(texts.has("The Valley floor (1 of %d)" % valley_pages) and texts.has("The lost Guardian"),
 		"grouped by where they grow, with the lost Guardian's clues below %s" % [texts])
 	var fern_slot := journal._slot_items.find_custom(func(item: Dictionary) -> bool: return item.name == "Western Bracken Fern")
 	check(fern_slot >= 0 and not journal._slot_items[fern_slot].dim and "Found at" in journal._slot_items[fern_slot].description, "a pressed plant shows where you found it")

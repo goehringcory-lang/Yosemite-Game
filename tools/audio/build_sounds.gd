@@ -110,6 +110,9 @@ func _init() -> void:
 	_save("door", _door(195), RATE_FX, -9.0)
 	_save("sleep", _chime([79, 76, 72, 67, 64], 0.3, 2.2), RATE_FX, -10.0)
 	_save("trade", _clink(196), RATE_FX, -9.0)
+	# Something new found out in the park, the same three notes for all of it:
+	# a plant pressed, an animal logged, a rock note, a hidden find.
+	_save("discover", _chime([67, 74, 79], 0.16, 1.8), RATE_FX, -9.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 

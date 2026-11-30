@@ -144,7 +144,8 @@ func _find_door(region_id: String, door_name: String) -> RegionDoor:
 func test_walk_in() -> void:
 	SaveManager.save_path = "user://sunrise_camp_test_save.json"
 	SaveManager.delete_save()
-	Engine.time_scale = 10.0
+	# Not too fast: at 10x a slow machine takes big steps per frame.
+	Engine.time_scale = 4.0
 	var world = load("res://scenes/world/world.tscn").instantiate()
 	get_tree().root.add_child(world)
 	await get_tree().process_frame
@@ -155,14 +156,24 @@ func test_walk_in() -> void:
 	await world.go_to_region("upper_long_meadow", "south")
 	for i in 60:
 		await get_tree().process_frame
+	# Arriving starts the clock again; hold it, so a slow walk can't run the
+	# day out (and pass out at home) before it gets there.
+	GameClock.paused = true
+	GameClock.minutes = 8 * 60
 	check(world.region.get_node_or_null("Exits/ToSunriseCamp") != null, "Upper Long Meadow has the John Muir Trail on down to Sunrise")
 	Input.action_press("move_down")
-	for i in 1200:
+	for i in 2400:
 		await get_tree().process_frame
+		GameClock.paused = true
 		if world.region.region_id == "sunrise_camp" and not world._busy:
 			break
 	Input.action_release("move_down")
-	check(world.region.region_id == "sunrise_camp", "walking the JMT down Long Meadow arrives at Sunrise, with no trip")
+	check(world.region.region_id == "sunrise_camp", "walking the JMT down Long Meadow arrives at Sunrise, with no trip (in %s at %s, %s)"
+			% [world.region.region_id, world.region.to_local(world.player.global_position), GameClock.time_string() if GameClock.has_method("time_string") else str(GameClock.minutes)])
+	if world.region.region_id != "sunrise_camp":
+		Engine.time_scale = 1.0
+		world.queue_free()
+		return
 	var north := world.region.get_node("Markers/north") as Node2D
 	check(world.region.to_local(world.player.global_position).y < 600.0, "...at the top of the camp's map")
 	check(world.region.get_node_or_null("SunriseCampStory/SunriseSkyline") != null or world.region.find_child("SunriseSkyline", true, false) != null,

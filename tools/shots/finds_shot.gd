@@ -5,6 +5,8 @@ extends Node
 ##   SHOT_DIR   folder for the PNGs (default user://)
 ##   SHOT_FINDS comma-separated find ids (default all)
 ##   SHOT_SIZE  "w,h" of each shot in world pixels (default 480,270)
+##   SHOT_ROCKS comma-separated rock note ids (RockNotes) to shoot instead,
+##              or "all"
 ## Run: xvfb-run -a godot --path . res://tools/shots/finds_shot.tscn
 
 
@@ -22,6 +24,25 @@ func _ready() -> void:
 	var camera := Camera2D.new()
 	viewport.add_child(camera)
 	GameClock.paused = true
+	var rocks := OS.get_environment("SHOT_ROCKS").split(",", false)
+	for note: Dictionary in RockNotes.all():
+		if rocks.is_empty() or not (note.id in rocks or rocks[0] == "all") or not note.has("pos"):
+			continue
+		GameClock.season = GameClock.Season.SUMMER
+		GameClock.minutes = 12 * 60
+		var rock_region: Region = load("res://scenes/regions/%s.tscn" % note.region).instantiate()
+		viewport.add_child(rock_region)
+		StoryContent.attach(rock_region)
+		camera.position = Vector2(note.pos[0], note.pos[1])
+		for i in 10:
+			await get_tree().process_frame
+		viewport.get_texture().get_image().save_png("%s/rock_%s.png" % [dir, note.id])
+		print("shot ", note.id)
+		viewport.remove_child(rock_region)
+		rock_region.free()
+	if not rocks.is_empty():
+		get_tree().quit()
+		return
 	for find: Dictionary in Finds.all():
 		if not only.is_empty() and not find.id in only:
 			continue

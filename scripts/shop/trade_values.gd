@@ -34,8 +34,9 @@ const ACORN_CHAIN := {"black_oak_acorn": 3, "acorn_flour": 8, "leached_acorn_mea
 const SET_VALUES := {"king_cobra": 20, "litter": 0,
 	# Curios found off the trail (hidden finds): odd old things people
 	# collect. Climbers want the piton and the headlamp.
-	"rusty_piton": 18, "lost_headlamp": 25, "railroad_spike": 10, "ski_wax_tin": 8, "glass_insulator": 14}
-const CURIOS := ["rusty_piton", "lost_headlamp", "railroad_spike", "ski_wax_tin", "glass_insulator"]
+	"rusty_piton": 18, "lost_headlamp": 25, "railroad_spike": 10, "ski_wax_tin": 8, "glass_insulator": 14,
+	"mule_shoe": 9, "enamel_cup": 12, "lost_sunglasses": 16}
+const CURIOS := ["rusty_piton", "lost_headlamp", "railroad_spike", "ski_wax_tin", "glass_insulator", "mule_shoe", "enamel_cup", "lost_sunglasses"]
 ## Fish caught on the fly rod (Fishing).
 const FISH := ["brown_trout", "brook_trout"]
 ## The climber's favorite snacks off the store shelf.
