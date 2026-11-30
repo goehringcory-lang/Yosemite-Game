@@ -380,6 +380,54 @@
 			"region": "el_portal"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Fletcher Creek",
+			"name": "Fletcher Creek",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Emeric Lake",
+			"name": "Emeric Lake",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Fletcher Creek Slides",
+			"name": "Fletcher Creek Slides",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Lewis Creek Junction",
+			"name": "Lewis Creek Junction",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Babcock Lake",
+			"name": "Babcock Lake",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Fletcher Bench Tarn",
+			"name": "Fletcher Bench Tarn",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/The Dome's Shoulder",
+			"name": "The Dome's Shoulder",
+			"region": "fletcher_creek"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "fletcher_creek/Lewis Creek Meadow",
+			"name": "Lewis Creek Meadow",
+			"region": "fletcher_creek"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "four_mile_trailhead/Four Mile Trailhead",
 			"name": "Four Mile Trailhead",
@@ -1284,6 +1332,72 @@
 			"key": "union_point/Four Mile switchbacks",
 			"name": "Four Mile switchbacks",
 			"region": "union_point"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Upper Long Meadow",
+			"name": "Upper Long Meadow",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Cathedral Pass",
+			"name": "Cathedral Pass",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Long Meadow",
+			"name": "Long Meadow",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Tresidder Peak",
+			"name": "Tresidder Peak",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Columbia Finger",
+			"name": "Columbia Finger",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Echo Peaks",
+			"name": "Echo Peaks",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Tresidder Tarns",
+			"name": "Tresidder Tarns",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Echo Lake",
+			"name": "Echo Lake",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Columbia Finger's Shoulder",
+			"name": "Columbia Finger's Shoulder",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Under Matthes Crest",
+			"name": "Under Matthes Crest",
+			"region": "upper_long_meadow"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "upper_long_meadow/Echo Creek",
+			"name": "Echo Creek",
+			"region": "upper_long_meadow"
 		},
 		{
 			"hub": "yosemite_valley",
