@@ -19,7 +19,8 @@ the builders redraw the shared flora at 16px while they run (load_flora), so
 those offsets came out at half and the pictures stood about a quarter of
 their height below their spots (a tall pine some 55 px, a rock 10 px). A few
 props whose art was drawn at full size but sized as 16px stood as far above.
-migrate_built.py now runs this on every scene it migrates.
+migrate_built.py now runs this on every scene it migrates, sizing the
+pictures as committed.
 
 A picture already drawn 0 to 6 px below its spot is left alone: that is the
 ground line, or a stump or lamp set flush on purpose. Only the picture's
@@ -46,29 +47,38 @@ EXT = re.compile(r'\[ext_resource type="Texture2D"[^\]]*?path="([^"]+)" id="([^"
 # a sprite straight under one of the area's entities
 SPRITE = re.compile(r'(\[node name="[^"]+" type="Sprite2D" parent="Entities/[^"/]+"[^\]]*\]\n)((?:[a-z_]+ = .*\n)*)')
 
-_heights: dict[str, int] = {}
+_heights: dict[tuple[str, bool], int] = {}
 
 
-def height(res_path: str) -> int:
-    """The picture's height as committed: while a builder runs, the shared
-    flora on disk is its 16px redraw, put back only after the migration."""
-    if res_path not in _heights:
+def height(res_path: str, committed: bool = False) -> int:
+    """The picture's height on disk, or as committed when [param committed]:
+    while a builder runs, the shared flora on disk is its 16px redraw, put
+    back only after the migration (a picture not committed yet is read from
+    disk)."""
+    key = (res_path, committed)
+    if key not in _heights:
         rel = res_path.replace("res://", "")
-        try:
-            data = subprocess.run(["git", "-C", ROOT, "show", "HEAD:" + rel], capture_output=True, check=True).stdout
-            _heights[res_path] = Image.open(io.BytesIO(data)).size[1]
-        except (subprocess.CalledProcessError, OSError):
-            _heights[res_path] = Image.open(os.path.join(ROOT, rel)).size[1]
-    return _heights[res_path]
+        size = None
+        if committed:
+            try:
+                data = subprocess.run(["git", "-C", ROOT, "show", "HEAD:" + rel], capture_output=True, check=True).stdout
+                size = Image.open(io.BytesIO(data)).size
+            except (subprocess.CalledProcessError, OSError):
+                size = None
+        if size is None:
+            size = Image.open(os.path.join(ROOT, rel)).size
+        _heights[key] = size[1]
+    return _heights[key]
 
 
 def stands_on(res_path: str) -> bool:
     return res_path.startswith(SHARED) and os.path.basename(res_path).startswith(KINDS)
 
 
-def stand_text(text: str) -> tuple[str, int]:
+def stand_text(text: str, committed: bool = False) -> tuple[str, int]:
     """[param text] with its shared props standing on their spots, and how
-    many it moved."""
+    many it moved. [param committed]: size pictures as committed (see
+    [method height])."""
     ext = {m.group(2): m.group(1) for m in EXT.finditer(text)}
     moved = 0
 
@@ -78,7 +88,7 @@ def stand_text(text: str) -> tuple[str, int]:
         tm = re.search(r'^texture = ExtResource\("([^"]+)"\)$', body, re.M)
         if not tm or not stands_on(ext.get(tm.group(1), "")) or re.search(r"^centered = false$", body, re.M):
             return m.group(0)
-        h = height(ext[tm.group(1)])
+        h = height(ext[tm.group(1)], committed)
         want = -h / 2.0 + GROUND_LINE
         om = re.search(r'^offset = Vector2\(([-\d.e]+), ([-\d.e]+)\)$', body, re.M)
         oy = float(om.group(2)) if om else 0.0

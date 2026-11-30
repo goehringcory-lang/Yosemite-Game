@@ -65,6 +65,7 @@
     "tuolumne_meadows": {"pool": {"lodgepole": 96, "western_white_pine": 2, "juniper": 2}},
     "lyell_canyon": {"pool": {"lodgepole": 80, "hemlock": 8, "whitebark": 8, "western_white_pine": 4}},
     "may_lake": {"pool": {"lodgepole": 35, "hemlock": 25, "red_fir": 18, "western_white_pine": 14, "juniper": 4, "whitebark": 4}},
+    "mcgee_lake": {"pool": {"lodgepole": 45, "red_fir": 20, "hemlock": 14, "western_white_pine": 12, "juniper": 6, "jeffrey": 3}},
     "sunrise_camp": {"pool": {"lodgepole": 55, "hemlock": 15, "western_white_pine": 12, "whitebark": 13, "juniper": 5}},
     "ten_lakes": {"pool": {"lodgepole": 45, "hemlock": 20, "western_white_pine": 15, "red_fir": 8, "whitebark": 10, "juniper": 2}},
     "cathedral_lakes": {"pool": {"lodgepole": 45, "hemlock": 25, "whitebark": 18, "western_white_pine": 12}},

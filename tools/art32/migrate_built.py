@@ -53,7 +53,7 @@ def main() -> None:
                 x, y = (float(v) / 4 for v in m.group(1).split(","))
                 line = "offset = Vector2(%s, %s)" % (M.dbl(str(x)), M.dbl(str(y)))
             out.append(line)
-        text, _ = stand_props.stand_text("\n".join(out))
+        text, _ = stand_props.stand_text("\n".join(out), committed=True)
         open(scene, "w").write(text)
         print("migrated", scene)
 
