@@ -1217,6 +1217,7 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	# where it is, and only its edge opens
 	if _extras.get(seam.neighbor.region_id) == seam.neighbor:
 		_extras.erase(seam.neighbor.region_id)
+	_set_solid(seam.neighbor, true)
 	if seam.neighbor.get_parent() != self:
 		add_child(seam.neighbor)
 	seam.open(region)
@@ -1261,6 +1262,7 @@ func _drop_seam(fit := true) -> void:
 		# around this one, so nothing goes on screen
 		if _keeps_as_extra(seam.neighbor):
 			_extras[seam.neighbor.region_id] = seam.neighbor
+			_set_solid(seam.neighbor, false)
 		else:
 			remove_child(seam.neighbor)
 			seam.neighbor.position = Vector2.ZERO
@@ -1374,14 +1376,28 @@ func _put_extra(id: String) -> void:
 	# behind the region the player is in, like the seam's
 	move_child(r, 0)
 	_extras[id] = r
+	_set_solid(r, false)
 
 
 func _take_extra(id: String) -> void:
 	var r: Region = _extras.get(id)
 	_extras.erase(id)
+	if is_instance_valid(r):
+		_set_solid(r, true)
 	if is_instance_valid(r) and r.get_parent() == self and r != region and not (seam and seam.neighbor == r):
 		remove_child(r)
 		r.position = Vector2.ZERO
+
+
+## Turns [param r]'s walls and edge (its Blocker) on or off. An area only
+## laid out around this one is off: the player can't reach it without its
+## seam, and its closed edge (the ring round every map) would otherwise
+## stand a wall in this one, over the maps' overlap.
+func _set_solid(r: Region, on: bool) -> void:
+	for path in ["Blocker", "Map/Blocker"]:
+		var blocker := r.get_node_or_null(path) as TileMapLayer
+		if blocker:
+			blocker.collision_enabled = on
 
 
 func _clear_extras() -> void:

@@ -178,16 +178,30 @@ func _shared_span(region: Region, bounds: Rect2) -> Vector2:
 	# Other roads off this edge, and off the neighbor's facing edge, in this
 	# region's coordinates.
 	var others: Array[float] = []
+	var targets: Array[String] = []
 	for other in candidates(region):
 		var at := region.to_local(other.global_position)
 		if other != exit and other.target_region != exit.target_region and _side_of(bounds, at, EXIT_SLACK) == side:
 			others.append(_along(at))
+			targets.append(other.target_region)
 	var theirs_bounds := neighbor.get_bounds()
 	for other in candidates(neighbor):
 		var at := neighbor.to_local(other.global_position)
 		if other.target_region != region.region_id and _side_of(theirs_bounds, at, EXIT_SLACK) == -side:
 			others.append(_along(at + offset))
-	for theirs in others:
+			targets.append(other.target_region)
+	var placed := ValleyAtlas.has(region.region_id) and ValleyAtlas.has(neighbor.region_id)
+	for i in others.size():
+		var theirs := others[i]
+		# Both areas off this edge placed in the ValleyAtlas: their maps
+		# meet without overlapping more than a seam's overlap, so the
+		# stretches meet where the further one starts, with the edge open
+		# all the way along (a riverbank between two roads).
+		if placed and ValleyAtlas.has(targets[i]):
+			var at := ValleyAtlas.rect_in(region.region_id, targets[i])
+			if theirs > mine:
+				hi = minf(hi, at.position[axis])
+			continue
 		var middle := (mine + theirs) * 0.5
 		if theirs > mine:
 			hi = minf(hi, middle - SPLIT_GAP)

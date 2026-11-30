@@ -34,7 +34,7 @@
 			"spot": {
 				"near": "rock",
 				"place": "Camp 4",
-				"off": 1.0
+				"off": 1
 			},
 			"pos": [
 				280.0,
@@ -623,23 +623,24 @@
 		},
 		{
 			"id": "floor_shallows_cobra",
-			"region": "leidig_meadow",
+			"region": "ahwahnee_meadow",
 			"title": "Cans in the Shallows",
 			"text": "Two cans of King Cobra, wedged between river stones in the shallows to stay cold, with a note on a scrap of guidebook page: \"For whoever bothers to wade over. Send it.\"",
-			"rumor": "A climber at Camp 4 says somebody left beer cooling in the Merced along Leidig Meadow, where hardly anybody walks down to the water.",
+			"rumor": "A climber at Camp 4 says somebody left beer cooling in the Merced at the foot of Ahwahnee Meadow, across from Housekeeping, where hardly anybody walks down to the water.",
 			"reward": {
 				"king_cobra": 2.0
 			},
 			"spot": {
-				"near": "water"
+				"near": "water",
+				"off": 1.0
 			},
 			"seasons": [
 				"summer",
 				"fall"
 			],
 			"pos": [
-				616.0,
-				832.0
+				1720,
+				864
 			]
 		},
 		{

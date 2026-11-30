@@ -504,8 +504,10 @@ func _four_mile_trailhead() -> void:
 	start_region("FourMileTrailhead", "four_mile_trailhead", "Four Mile Trailhead", Vector2(-119.6030, 37.7330))
 	paint_ground()
 	_save_ground_art("ground_four_mile_trailhead", 1872)
-	_trail_door("FourMileTrail", foot(32, _foot_of_south_wall(32)), "Four Mile Trail, up the switchbacks toward Glacier Point", "union_point", "switchbacks_top", 120,
+	_trail_door("FourMileTrail", foot(32, _foot_of_south_wall(32) - 1), "Four Mile Trail, up the switchbacks toward Glacier Point", "union_point", "switchbacks_top", 120,
 		"four_mile_trail", "The Four Mile Trail climbs 3,200 feet in switchbacks up the wall to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens.")
+	# It opens with Glacier Point (the hub at the top), not Union Point.
+	_root.find_child("FourMileTrail", true, false).set("needs_hub", "glacier_point")
 	_info_sign("FourMileSign", foot(28, 8), "Four Mile Trail",
 		"Up to Glacier Point in switchbacks along the wall, past Union Point: 4.8 miles and 3,200 feet of climbing. The toll trail built in 1872 was four miles, and the name stuck.")
 	_info_sign("SentinelRockSign", foot(44, 7), "Sentinel Rock",
@@ -1251,3 +1253,4 @@ func _half_dome() -> void:
 	place("Sub Dome", 28, 46, 8)
 	place("The Diving Board", 7, 39, 5)
 	_finish("half_dome", 0.5)
+

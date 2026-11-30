@@ -13,8 +13,8 @@ offset = Vector2(0, -40)
 
 
 [node name="HousekeepingHole" type="Node2D" parent="."]
-position = Vector2(1030, 1020)
+position = Vector2(1390, 944)
 script = ExtResource("fw_script")
 kind = "hole"
-size = Vector2(340, 120)
+size = Vector2(260, 112)
 title = "Housekeeping Hole"

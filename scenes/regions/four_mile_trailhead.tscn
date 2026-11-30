@@ -400,13 +400,13 @@ script = ExtResource("4_jtx78")
 y_sort_enabled = true
 
 [node name="FourMileTrail" parent="Entities" unique_id=30927176 instance=ExtResource("5_2x8b5")]
-position = Vector2(1040, 896)
+position = Vector2(1040, 864)
 label = "Four Mile Trail, up the switchbacks toward Glacier Point"
 target_region = "union_point"
 target_spawn = "switchbacks_top"
 minutes = 120
 closure = "four_mile_trail"
-needs_hub = "union_point"
+needs_hub = "glacier_point"
 locked_text = "The Four Mile Trail climbs 3,200 feet in switchbacks up the wall to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens."
 
 [node name="FourMileSign" type="StaticBody2D" parent="Entities" unique_id=303989724]

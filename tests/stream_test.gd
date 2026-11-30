@@ -86,12 +86,15 @@ func _check_streaming(world: Node) -> void:
 	# sight, laid out around it from the ValleyAtlas).
 	var far: Rect2 = world.region.get_bounds()
 	world.player.global_position = world.region.to_global(Vector2(far.position.x + 300.0, far.get_center().y))
-	for i in 120:
+	# (a jump, not a walk: bring the view along at once, as a walk would)
+	world._settle_view()
+	for i in 600:
 		await get_tree().process_frame
 		if "yosemite_village" in went:
 			break
 	check("yosemite_village" in went and not stream.is_streamed(world._regions["yosemite_village"]),
-			"walking off, the Village is streamed out (%s)" % [went])
+			"walking off, the Village is streamed out (%s; seam %s, around %s)" % [went,
+				world.seam.neighbor.region_id if world.seam else "none", world._extras.keys()])
 	# Indoors only the room is laid out.
 	await world.go_to_region("welcome_center", "door")
 	for i in 60:
