@@ -439,18 +439,6 @@ offset = Vector2(0, -56)
 position = Vector2(0, -4)
 shape = SubResource("trunk")
 
-[node name="TreeCottonwoodA70" type="StaticBody2D" parent="."]
-position = Vector2(1492, 871)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA70"]
-texture = ExtResource("tree_cottonwood_a")
-offset = Vector2(0, -122)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodA70"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
-
 [node name="PlantColumbine71" type="Sprite2D" parent="."]
 position = Vector2(1831, 885)
 texture = ExtResource("plant_columbine")
@@ -527,18 +515,6 @@ texture = ExtResource("tree_alder_b")
 offset = Vector2(0, -80)
 
 [node name="Collision" type="CollisionShape2D" parent="TreeAlderB82"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
-
-[node name="TreeCottonwoodA83" type="StaticBody2D" parent="."]
-position = Vector2(591, 924)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA83"]
-texture = ExtResource("tree_cottonwood_a")
-offset = Vector2(0, -122)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeCottonwoodA83"]
 position = Vector2(0, -4)
 shape = SubResource("trunk")
 
