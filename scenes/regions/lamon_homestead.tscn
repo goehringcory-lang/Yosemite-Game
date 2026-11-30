@@ -42,6 +42,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_river_a.png" id="38_bysx6"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_river_c.png" id="39_g8awv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/log_fallen_a.png" id="40_80lqk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y7rw6"]
 size = Vector2(12, 10)
@@ -588,8 +590,8 @@ position = Vector2(585.0438, 31.6458)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Dec_13" unique_id=159560903]
-texture = ExtResource("20_d6586")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_b")
+offset = Vector2(0, -86)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Dec_13" unique_id=1169926410]
 position = Vector2(0, -5)
@@ -932,8 +934,8 @@ position = Vector2(17.7013, 219.175)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Dec_47" unique_id=1324285456]
-texture = ExtResource("20_d6586")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_a")
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Dec_47" unique_id=1301800794]
 position = Vector2(0, -5)
@@ -1620,8 +1622,8 @@ position = Vector2(426.4677, 957.6191)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Dec_111" unique_id=42363277]
-texture = ExtResource("20_d6586")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_b")
+offset = Vector2(0, -86)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Dec_111" unique_id=761770269]
 position = Vector2(0, -5)

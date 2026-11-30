@@ -26,6 +26,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 
 import broadleaf as B  # noqa: E402
+import mountain as M  # noqa: E402
 import pines  # noqa: E402
 from kit import scale2x  # noqa: E402
 
@@ -78,6 +79,39 @@ for _v in "ab":
 _add("gp_lodgepole", G, lambda w, h, s: pines.lodgepole(w, h, "gp"))
 _add("gp_snag", G, lambda w, h, s: pines.snag(w, h, "b"))
 
+# The trees of the life zones (mountain.py). A new sprite has no file to take
+# its canvas from, so its size is given here.
+SIZES: dict[str, tuple[int, int]] = {}
+
+
+def _new(name: str, size: tuple[int, int], painter, extra: tuple[str, ...] = ("winter",)) -> None:
+    SIZES[name] = size
+    _add(name, A, painter, extra=extra)
+
+
+for _v, _s in (("b", (64, 184)), ("c", (84, 252))):
+    _new(f"tree_white_fir_{_v}", _s, lambda w, h, s, v=_v: M.white_fir(w, h, v, s))
+for _v, _s in (("a", (76, 252)), ("b", (68, 216)), ("c", (56, 156))):
+    _new(f"tree_red_fir_{_v}", _s, lambda w, h, s, v=_v: M.red_fir(w, h, v, s))
+for _v, _s in (("a", (128, 252)), ("b", (116, 220)), ("c", (140, 172))):
+    _new(f"tree_jeffrey_{_v}", _s, lambda w, h, s, v=_v: M.jeffrey(w, h, v, s))
+for _v, _s in (("a", (88, 264)), ("b", (80, 228))):
+    _new(f"tree_western_white_pine_{_v}", _s, lambda w, h, s, v=_v: M.western_white_pine(w, h, v, s))
+for _v, _s in (("a", (108, 264)), ("b", (96, 224))):
+    _new(f"tree_douglas_fir_{_v}", _s, lambda w, h, s, v=_v: M.douglas_fir(w, h, v, s))
+for _v, _s in (("a", (68, 224)), ("b", (60, 184)), ("c", (52, 132))):
+    _new(f"tree_hemlock_{_v}", _s, lambda w, h, s, v=_v: M.hemlock(w, h, v, s))
+for _v, _s in (("a", (132, 156)), ("b", (116, 132))):
+    _new(f"tree_juniper_{_v}", _s, lambda w, h, s, v=_v: M.juniper(w, h, v, s))
+for _v, _s in (("b", (96, 148)), ("c", (136, 100))):
+    _new(f"tree_whitebark_{_v}", _s, lambda w, h, s, v=_v: M.whitebark(w, h, v, s), extra=())
+for _v, _s in (("a", (172, 188)), ("b", (148, 164))):
+    _new(f"tree_maple_{_v}", _s, lambda w, h, s, v=_v: M.maple(w, h, v, s), extra=("fall", "winter"))
+for _v, _s in (("a", (124, 260)), ("b", (108, 228))):
+    _new(f"tree_cottonwood_{_v}", _s, lambda w, h, s, v=_v: M.cottonwood(w, h, v, s), extra=("fall", "winter"))
+for _v, _s in (("a", (72, 180)), ("b", (64, 156)), ("c", (56, 128))):
+    _new(f"tree_aspen_{_v}", _s, lambda w, h, s, v=_v: M.aspen(w, h, v, s), extra=("fall", "winter"))
+
 # the homestead's acorn oaks: one sheet, spring | summer | fall | winter
 OAK_SHEET = A + "tree_oak_seasons.png"
 OAK_SHEET_TREE = "c"
@@ -99,6 +133,8 @@ def target(name: str) -> str:
 
 
 def size_of(name: str) -> tuple[int, int]:
+    if name in SIZES:
+        return SIZES[name]
     return Image.open(target(name)).size
 
 

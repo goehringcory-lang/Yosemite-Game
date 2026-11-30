@@ -21,7 +21,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_b.png" id="19_jblvh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_dogwood_bloom_b.png" id="20_t6bgl"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_black_oak_b.png" id="21_anfy5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir.png" id="22_abnyd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_c.png" id="23_snj6i"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_a.png" id="24_2shru"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_b.png" id="25_7hygd"]
@@ -46,6 +45,8 @@
 [ext_resource type="Shader" path="res://assets/shaders/vista.gdshader" id="44_elh75"]
 [ext_resource type="Texture2D" path="res://assets/ui/title_background.png" id="45_l7ew7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/tunnel_view_below.png" id="46_ynwk5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_live_oak_a.png" id="flora_tree_live_oak_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pxprf"]
 size = Vector2(32, 8)
@@ -881,8 +882,8 @@ position = Vector2(1320.3718, 1215.5448)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB42" unique_id=56967141]
-texture = ExtResource("21_anfy5")
-offset = Vector2(0, -90)
+texture = ExtResource("flora_tree_live_oak_a")
+offset = Vector2(0, -66)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeBlackOakB42" unique_id=916782708]
 position = Vector2(0, -5)
@@ -893,8 +894,8 @@ position = Vector2(1563.7522, 1180.3528)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir43" unique_id=1294413516]
-texture = ExtResource("22_abnyd")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_c")
+offset = Vector2(0, -120)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir43" unique_id=118019402]
 position = Vector2(0, -5)
