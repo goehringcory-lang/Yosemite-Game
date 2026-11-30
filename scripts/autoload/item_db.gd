@@ -75,6 +75,7 @@ const ITEMS := [
 	# High Sierra Camps stories (HighSierraStory)
 	preload("res://data/story_items/hsc_mail_sack.tres"),
 	preload("res://data/story_items/hsc_patrol_log.tres"),
+	preload("res://data/story_items/hsc_vogelsang_sign.tres"),
 	# High Sierra Camps festivals (Festivals.CAMP_FESTIVALS)
 	preload("res://data/story_items/flattened_box.tres"),
 	preload("res://data/story_items/paper_corsage.tres"),
