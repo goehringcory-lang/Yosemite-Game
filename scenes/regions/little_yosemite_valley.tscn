@@ -379,10 +379,10 @@ minutes = 90
 
 [node name="MercedLakeTrail" parent="Entities" unique_id=1916070401 instance=ExtResource("5_n22qb")]
 position = Vector2(1968, 864)
-label = "Merced River Trail, up past Bunnell Cascade to Merced Lake"
-target_region = "merced_lake"
+label = "Merced River Trail, up past Bunnell Cascade to Echo Valley and Merced Lake"
+target_region = "echo_creek"
 target_spawn = "merced_river_trail"
-minutes = 240
+minutes = 190
 
 [node name="LittleYosemiteSign" type="StaticBody2D" parent="Entities" unique_id=397181014]
 position = Vector2(784, 704)

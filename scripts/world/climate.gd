@@ -44,6 +44,7 @@ const ELEVATION := {
 	"cathedral_lakes": 9500,
 	"upper_long_meadow": 9700,
 	"fletcher_creek": 8800,
+	"echo_creek": 8400,
 	"vogelsang": 10300,
 	"lyell_canyon": 8900,
 	"donohue_pass": 10200,

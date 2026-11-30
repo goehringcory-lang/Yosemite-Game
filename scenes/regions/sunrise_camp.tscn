@@ -63,6 +63,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jmt_north"]
 size = Vector2(128, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_echo_east"]
+size = Vector2(32, 128)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_31uxl"]
 size = Vector2(252, 46.08)
 
@@ -1829,14 +1832,6 @@ label = "Forsyth Trail, west off the John Muir Trail through the red firs to the
 target_region = "clouds_rest"
 target_spawn = "forsyth_trail"
 minutes = 150
-closure = "tioga_road"
-
-[node name="MercedLakeTrail" parent="Entities" unique_id=1414031655 instance=ExtResource("33_a54hs")]
-position = Vector2(3024, 1939.2)
-label = "Merced Lake Trail, down Echo Creek to Merced Lake"
-target_region = "merced_lake"
-target_spawn = "echo_creek_trail"
-minutes = 270
 closure = "tioga_road"
 
 [node name="TreeLodgepoleB63" type="StaticBody2D" parent="Entities" unique_id=1413825709]
@@ -6122,7 +6117,7 @@ position = Vector2(160, 1808)
 position = Vector2(1244.8, 1916.8)
 
 [node name="merced_lake_trail" type="Marker2D" parent="Markers" unique_id=1381159517]
-position = Vector2(2928, 1891.2)
+position = Vector2(2976, 1907.2)
 
 [node name="camp" type="Marker2D" parent="Markers" unique_id=605625958]
 position = Vector2(1184, 1392)
@@ -6193,6 +6188,16 @@ target_spawn = "south"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/JMTNorth" unique_id=1989909301]
 shape = SubResource("RectangleShape2D_jmt_north")
+
+[node name="MercedLakeTrail" type="Area2D" parent="Exits" unique_id=1951070410]
+position = Vector2(3072, 1920)
+script = ExtResource("exit_jmt_north")
+label = "Merced Lake Trail, over the ridge and down Echo Creek toward Merced Lake"
+target_region = "echo_creek"
+target_spawn = "west"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/MercedLakeTrail" unique_id=1951070411]
+shape = SubResource("RectangleShape2D_echo_east")
 
 [node name="CookhouseGlow" type="Sprite2D" parent="." unique_id=1243236654]
 z_index = 4

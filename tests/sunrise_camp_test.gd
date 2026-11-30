@@ -78,13 +78,16 @@ func test_camp(region: Region) -> void:
 	check(corral.position.x > camp.position.x and corral.position.y < camp.position.y, "the corral is north-east of camp")
 
 
-## Every way out is a long walk: no roads, no gates. North up Long Meadow is
-## walked on (a seam into Upper Long Meadow); the rest are long trail doors.
+## Every way out is a long walk: no roads, no gates. North up Long Meadow and
+## east down Echo Creek are walked on (seams into Upper Long Meadow and Echo
+## Creek); the rest are long trail doors.
 func test_trails(region: Region) -> void:
+	var seams := {"JMTNorth": ["upper_long_meadow", "south"], "MercedLakeTrail": ["echo_creek", "west"]}
 	for exit in region.get_node("Exits").get_children():
-		check(exit.name == "JMTNorth" and exit.target_region == "upper_long_meadow" and exit.target_spawn == "south",
-			"the only walk-off-the-edge exit is the JMT north up Long Meadow (%s)" % exit.name)
+		check(seams.has(exit.name) and [exit.target_region, exit.target_spawn] == seams.get(exit.name),
+			"the only walk-off-the-edge exits are the JMT north up Long Meadow and the trail east to Echo Creek (%s)" % exit.name)
 	check(region.get_node_or_null("Exits/JMTNorth") != null, "the John Muir Trail walks on north up Long Meadow")
+	check(region.get_node_or_null("Exits/MercedLakeTrail") != null, "the Merced Lake trail walks on east to Echo Creek")
 	var doors := {}
 	for child in region.entities.get_children():
 		if child is RegionDoor:
@@ -99,9 +102,6 @@ func test_trails(region: Region) -> void:
 		var door: RegionDoor = doors.get(door_name)
 		check(door != null and door.target_region == want[door_name][0] and door.target_spawn == want[door_name][1],
 			"%s goes to %s" % [door_name, want[door_name][0]])
-	if ResourceLoader.exists("res://scenes/regions/merced_lake.tscn"):
-		var merced: RegionDoor = doors.get("MercedLakeTrail")
-		check(merced != null and merced.target_region == "merced_lake", "the Merced Lake trail goes down Echo Creek to Merced Lake")
 	for spawn in ["arrival", "north", "sunrise_lakes_trail", "jmt_south", "merced_lake_trail", "camp", "backpackers"]:
 		check(region.get_node_or_null("Markers/" + spawn) != null, "Sunrise has a %s spot" % spawn)
 
