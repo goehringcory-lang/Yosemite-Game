@@ -3808,7 +3808,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_lmqg5")
 
 [node name="CampgroundSign" type="StaticBody2D" parent="Entities" unique_id=1097544003]
-position = Vector2(2352, 1600)
+position = Vector2(2328, 1600)
 collision_mask = 0
 script = ExtResource("9_jbh2c")
 title = "Tuolumne Meadows Campground"

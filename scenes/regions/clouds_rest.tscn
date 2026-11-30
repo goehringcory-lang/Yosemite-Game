@@ -1453,7 +1453,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_g3am5")
 
 [node name="PondSign" type="StaticBody2D" parent="Entities" unique_id=370483657]
-position = Vector2(2832, 944)
+position = Vector2(2856, 936)
 collision_mask = 0
 script = ExtResource("11_0p0yl")
 title = "A Pond in the Woods"

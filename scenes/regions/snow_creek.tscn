@@ -795,7 +795,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_cafry")
 
 [node name="SnowCreekSign" type="StaticBody2D" parent="Entities" unique_id=1887321091]
-position = Vector2(1072, 672)
+position = Vector2(1056, 664)
 collision_mask = 0
 script = ExtResource("5_vgvix")
 title = "Snow Creek"
@@ -882,7 +882,7 @@ minutes = 150
 closure = "tioga_road"
 
 [node name="NorthDomeTrail" parent="Entities" instance=ExtResource("7_645n8")]
-position = Vector2(176, 608)
+position = Vector2(136, 608)
 label = "Pack trail west, toward Indian Rock and North Dome"
 target_region = "north_dome"
 target_spawn = "snow_creek_trail"

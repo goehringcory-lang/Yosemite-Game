@@ -2073,7 +2073,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_fd8wi")
 
 [node name="GlenSign" type="StaticBody2D" parent="Entities" unique_id=1405443532]
-position = Vector2(272, 432)
+position = Vector2(256, 432)
 collision_mask = 0
 script = ExtResource("5_5ocnd")
 title = "The Glen"

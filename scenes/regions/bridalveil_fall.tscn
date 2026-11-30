@@ -485,7 +485,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_wycrl")
 
 [node name="CathedralBeachSign" type="StaticBody2D" parent="Entities" unique_id=395159563]
-position = Vector2(1296, 800)
+position = Vector2(1312, 800)
 collision_mask = 0
 script = ExtResource("5_1ihlu")
 title = "Cathedral Beach"
@@ -981,14 +981,6 @@ position = Vector2(282.9574, 414.4917)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantFernA51" unique_id=1783293309]
-texture = ExtResource("20_l0cit")
-offset = Vector2(0, -26)
-
-[node name="PlantFernA52" type="StaticBody2D" parent="Entities" unique_id=1036355551]
-position = Vector2(1643.6212, 378.8542)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/PlantFernA52" unique_id=2140464446]
 texture = ExtResource("20_l0cit")
 offset = Vector2(0, -26)
 

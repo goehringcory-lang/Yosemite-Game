@@ -1682,7 +1682,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_adgrd")
 
 [node name="MayLakeTrailheadSign" type="StaticBody2D" parent="Entities" unique_id=1851413351]
-position = Vector2(2928, 1888)
+position = Vector2(2920, 1888)
 collision_mask = 0
 script = ExtResource("11_vi33y")
 title = "May Lake Trailhead"
@@ -1706,7 +1706,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_dcpwm")
 
 [node name="SnowFlatSign" type="StaticBody2D" parent="Entities" unique_id=391664166]
-position = Vector2(2960, 896)
+position = Vector2(2992, 896)
 collision_mask = 0
 script = ExtResource("11_vi33y")
 title = "Snow Flat"
@@ -1754,7 +1754,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_837i7")
 
 [node name="PondSign" type="StaticBody2D" parent="Entities" unique_id=1133536429]
-position = Vector2(2544, 2080)
+position = Vector2(2576, 2080)
 collision_mask = 0
 script = ExtResource("11_vi33y")
 title = "A trailhead pond"
