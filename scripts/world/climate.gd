@@ -42,6 +42,8 @@ const ELEVATION := {
 	"tuolumne_meadows": 8600,
 	"half_dome": 8000,
 	"cathedral_lakes": 9500,
+	"upper_long_meadow": 9700,
+	"fletcher_creek": 8800,
 	"vogelsang": 10300,
 	"lyell_canyon": 8900,
 	"donohue_pass": 10200,
