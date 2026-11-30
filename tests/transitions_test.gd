@@ -49,6 +49,8 @@ var world: Node
 var player: Player
 ## Region ids, in order, from World.region_changed since the last clear.
 var changes: Array[String] = []
+## Whether each of [member changes] was a walk over a seam (not a cut).
+var walked_over: Array[bool] = []
 ## How many of those were cuts (a door, a fade, a jump to a spot) rather
 ## than walking over a seam.
 var cuts := 0
@@ -97,6 +99,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	world.region_changed.connect(func(r: Region) -> void:
 		changes.append(r.region_id)
+		walked_over.append(world._crossed)
 		if OS.has_environment("TRANSITIONS_DEBUG"):
 			print("CHANGE to %s at %s" % [r.region_id, player.global_position])
 		# _cross_seam sets this just before it says the region changed
@@ -242,6 +245,7 @@ func _walk_into(from: String, exit: RegionExit) -> void:
 			break
 		await get_tree().process_frame
 	changes.clear()
+	walked_over.clear()
 	cuts = 0
 	worst_frame = 0.0
 	worst_jump = 0.0
@@ -269,6 +273,10 @@ func _walk_into(from: String, exit: RegionExit) -> void:
 	await _settle()
 	var landed_at := player.global_position
 	var landed_in := world.region.region_id as String
+	# (where it landed, before walking on: on in the Valley's one map, that
+	# can be over the next seam)
+	if not changes.is_empty() and not (is_seam and walked) and exit.target_region != "":
+		_check_landing(what, from, landed_in, landed_at, exit.target_spawn if exit.target_region == landed_in else "")
 	Input.action_press(action)
 	for i in HOLD_TICKS:
 		await get_tree().physics_frame
@@ -280,12 +288,15 @@ func _walk_into(from: String, exit: RegionExit) -> void:
 		report.append("%-48s stays (%s)" % [what, exit.label])
 		return
 	check(changes[0] == expected or expected == "", "%s: leads to %s (went to %s)" % [what, expected, changes[0]])
-	check(changes.size() == 1, "%s: changes place once, not again as you walk on (%s)" % [what, " -> ".join(changes)])
+	# (walking on over a seam into the next area is fine in the Valley's one
+	# map: out of the chapel and on south into the woods; a cut, or back
+	# where you came from, is not)
+	var onward := range(1, changes.size()).all(func(i: int) -> bool:
+		return walked_over[i] and changes[i] != from and changes[i] != changes[0])
+	check(changes.size() == 1 or onward, "%s: changes place once, not again as you walk on (%s)" % [what, " -> ".join(changes)])
 	if is_seam and walked:
 		check(cuts == 0, "%s: walks over the edge into %s, with no cut to its far spot" % [what, expected])
 		check(worst_jump < JUMP_PX, "%s: walking over the edge, nothing jumps on screen (%.0f px)" % [what, worst_jump])
-	elif exit.target_region != "":
-		_check_landing(what, from, landed_in, landed_at, exit.target_spawn if exit.target_region == landed_in else "")
 	report.append("%-48s -> %-24s %s worst frame %5.1f ms%s" % [what, landed_in,
 		"seam" if is_seam else "cut ", worst_frame, "" if walked else " (used from a script)"])
 

@@ -694,6 +694,7 @@ func _place_markers_and_places() -> void:
 	_marker("east_road", W - 3, 38)
 	_marker("southside_west", 2, 60)
 	_marker("southside_east", W - 3, 60)
+	_marker("southside_woods", 40, 62.5)
 	_place("Camp 4", 18, 20, 16)
 	_place("Yosemite Valley Lodge", 38, 43, 6)
 	_place("Lower Yosemite Fall", 46, 9, 5)
@@ -717,6 +718,8 @@ func _place_exits() -> void:
 		["NorthsideEast", Vector2i(W - 1, 38), "ahwahnee_meadow", "west", "Northside Drive east", true],
 		["SouthsideWest", Vector2i(0, 60), "four_mile_trailhead", "east", "Southside Drive west", true],
 		["SouthsideEast", Vector2i(W - 1, 60), "housekeeping_camp", "west", "Southside Drive east", true],
+		# the woods under the south wall, from the Old Village's clearing
+		["ToSouthsideWoods", Vector2i(40, H - 1), "southside_woods", "village", "Southside Woods", false],
 	]
 	for e: Array in exits:
 		var area := Area2D.new()

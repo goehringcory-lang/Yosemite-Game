@@ -396,6 +396,9 @@ size = Vector2(24, 96)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q2dor"]
 size = Vector2(24, 96)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tosouthsidewoods"]
+size = Vector2(24, 48)
+
 [node name="HousekeepingCamp" type="Node2D" unique_id=1344518905]
 y_sort_enabled = true
 script = ExtResource("1_ewc0h")
@@ -2876,6 +2879,9 @@ position = Vector2(912, 208)
 [node name="beach" type="Marker2D" parent="Markers" unique_id=1252504188]
 position = Vector2(1104, 48)
 
+[node name="southside_woods" type="Marker2D" parent="Markers" unique_id=1306966949]
+position = Vector2(48, 848)
+
 [node name="Places" type="Node2D" parent="." unique_id=1026555348]
 
 [node name="HousekeepingCamp" type="Marker2D" parent="Places" unique_id=501731336]
@@ -2913,3 +2919,13 @@ target_spawn = "west_road"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToCurry" unique_id=1937987474]
 shape = SubResource("RectangleShape2D_q2dor")
+
+[node name="ToSouthsideWoods" type="Area2D" parent="Exits" unique_id=809683414]
+position = Vector2(0, 848)
+script = ExtResource("56_o2kpg")
+label = "Southside Woods"
+target_region = "southside_woods"
+target_spawn = "east"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToSouthsideWoods" unique_id=996291177]
+shape = SubResource("RectangleShape2D_tosouthsidewoods")

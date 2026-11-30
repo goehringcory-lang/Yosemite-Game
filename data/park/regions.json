@@ -1038,6 +1038,13 @@
 					],
 					"label": "Bridalveil Fall"
 				},
+				"southside_woods": {
+					"at": [
+						2048,
+						816
+					],
+					"label": "Southside Woods"
+				},
 				"union_point": {
 					"at": [
 						1040,
@@ -1055,6 +1062,7 @@
 			},
 			"exits": [
 				"bridalveil_fall",
+				"southside_woods",
 				"union_point",
 				"yosemite_village"
 			],
@@ -1488,6 +1496,13 @@
 					],
 					"label": "Curry Village"
 				},
+				"southside_woods": {
+					"at": [
+						0,
+						848
+					],
+					"label": "Southside Woods"
+				},
 				"yosemite_village": {
 					"at": [
 						0,
@@ -1498,6 +1513,7 @@
 			},
 			"exits": [
 				"curry_village",
+				"southside_woods",
 				"yosemite_village"
 			],
 			"hub": "yosemite_valley",
@@ -2060,8 +2076,34 @@
 			"name": "Snow Creek"
 		},
 		{
-			"exit_points": {},
-			"exits": [],
+			"exit_points": {
+				"four_mile_trailhead": {
+					"at": [
+						0,
+						704
+					],
+					"label": "Four Mile Trailhead"
+				},
+				"housekeeping_camp": {
+					"at": [
+						3840,
+						672
+					],
+					"label": "Housekeeping Camp"
+				},
+				"yosemite_village": {
+					"at": [
+						1296,
+						0
+					],
+					"label": "Yosemite Village"
+				}
+			},
+			"exits": [
+				"four_mile_trailhead",
+				"housekeeping_camp",
+				"yosemite_village"
+			],
 			"hub": "yosemite_valley",
 			"id": "southside_woods",
 			"indoors": false,
@@ -3361,6 +3403,13 @@
 					],
 					"label": "Northside Drive west"
 				},
+				"southside_woods": {
+					"at": [
+						1296,
+						2032
+					],
+					"label": "Southside Woods"
+				},
 				"valley_lodge_lobby": {
 					"at": [
 						1232,
@@ -3425,6 +3474,7 @@
 				"four_mile_trailhead",
 				"housekeeping_camp",
 				"leidig_meadow",
+				"southside_woods",
 				"valley_lodge_lobby",
 				"valley_post_office",
 				"village_store_inside",

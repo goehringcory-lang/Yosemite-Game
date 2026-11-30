@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://scripts/world/forage_spawner.gd" id="40_alsf2"]
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="41_sr3h8"]
 
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="rexit_8009"]
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5e7yd"]
 size = Vector2(24, 8)
 
@@ -539,6 +540,15 @@ size = Vector2(10, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qhsiy"]
 size = Vector2(10, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tovillage"]
+size = Vector2(48, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tofourmile"]
+size = Vector2(24, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tohousekeeping"]
+size = Vector2(24, 48)
 
 [node name="SouthsideWoods" type="Node2D" unique_id=638671105]
 y_sort_enabled = true
@@ -4459,6 +4469,9 @@ position = Vector2(3760, 672)
 [node name="loop_trail" type="Marker2D" parent="Markers" unique_id=1747522672]
 position = Vector2(2448, 672)
 
+[node name="village" type="Marker2D" parent="Markers" unique_id=1294584772]
+position = Vector2(1296, 48)
+
 [node name="Places" type="Node2D" parent="." unique_id=1496498847]
 
 [node name="SouthsideWoods" type="Marker2D" parent="Places" unique_id=709323138]
@@ -4476,3 +4489,33 @@ radius = 288
 show_on_map = true
 
 [node name="Exits" type="Node2D" parent="." unique_id=1587747208]
+
+[node name="ToVillage" type="Area2D" parent="Exits" unique_id=872125659]
+position = Vector2(1296, 0)
+script = ExtResource("rexit_8009")
+label = "Yosemite Village"
+target_region = "yosemite_village"
+target_spawn = "southside_woods"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToVillage" unique_id=567084228]
+shape = SubResource("RectangleShape2D_tovillage")
+
+[node name="ToFourMile" type="Area2D" parent="Exits" unique_id=950294740]
+position = Vector2(0, 704)
+script = ExtResource("rexit_8009")
+label = "Four Mile Trailhead"
+target_region = "four_mile_trailhead"
+target_spawn = "southside_woods"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToFourMile" unique_id=230381588]
+shape = SubResource("RectangleShape2D_tofourmile")
+
+[node name="ToHousekeeping" type="Area2D" parent="Exits" unique_id=1354226443]
+position = Vector2(3840, 672)
+script = ExtResource("rexit_8009")
+label = "Housekeeping Camp"
+target_region = "housekeeping_camp"
+target_spawn = "southside_woods"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/ToHousekeeping" unique_id=656317117]
+shape = SubResource("RectangleShape2D_tohousekeeping")

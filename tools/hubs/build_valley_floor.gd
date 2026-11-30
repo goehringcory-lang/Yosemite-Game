@@ -501,6 +501,8 @@ func _four_mile_trailhead() -> void:
 
 	# Room for Valley shuttle stop 11.
 	clear_trees(35, 6, 39, 9)
+	# and the way east into Southside Woods, through the woods at the edge
+	clear_trees(59, 24, 63, 26)
 
 	start_region("FourMileTrailhead", "four_mile_trailhead", "Four Mile Trailhead", Vector2(-119.6030, 37.7330))
 	paint_ground()
@@ -536,6 +538,9 @@ func _four_mile_trailhead() -> void:
 	place("Sentinel Creek", 15, 14, 5)
 	region_exit("ToVillage", tile_pos(63.5, 1.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_west")
 	region_exit("ToBridalveil", tile_pos(-0.5, 6.5), Vector2(12, 48), "Bridalveil Fall", "bridalveil_fall", "east")
+	# East through the woods under the wall (Southside Woods, below the Village).
+	marker("southside_woods", 62.0, 25.0)
+	region_exit("ToSouthsideWoods", Vector2(2048, 816), Vector2(24, 48), "Southside Woods", "southside_woods", "west")
 	_finish("four_mile_trailhead", 2.0)
 
 
@@ -848,6 +853,9 @@ func _housekeeping_camp() -> void:
 	place("Housekeeping Beach", 34, 1, 6)
 	region_exit("ToVillage", tile_pos(-0.5, 3.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_east")
 	region_exit("ToCurry", tile_pos(63.5, 11.5), Vector2(12, 48), "Curry Village", "curry_village", "west_road")
+	# West through the woods under the wall (Southside Woods, below the Village).
+	marker("southside_woods", 1.0, 26.0)
+	region_exit("ToSouthsideWoods", Vector2(0, 848), Vector2(24, 48), "Southside Woods", "southside_woods", "east")
 	_finish("housekeeping_camp", 2.0)
 
 
@@ -1296,4 +1304,11 @@ func _southside_woods() -> void:
 	marker("loop_trail", 76, foot_row.call(76) + 0.5)
 	place("Southside Woods", 70, 14, 30)
 	place("Old Village Site", 40, 9, 9)
+	# Walking ways out along the whole edges shared with the neighbours
+	# (seams): up to the Village's road, west to Four Mile, east to
+	# Housekeeping.
+	marker("village", 40, 1.0)
+	region_exit("ToVillage", Vector2(1296, 0), Vector2(48, 12), "Yosemite Village", "yosemite_village", "southside_woods")
+	region_exit("ToFourMile", Vector2(0, 704), Vector2(24, 48), "Four Mile Trailhead", "four_mile_trailhead", "southside_woods")
+	region_exit("ToHousekeeping", Vector2(3840, 672), Vector2(24, 48), "Housekeeping Camp", "housekeeping_camp", "southside_woods")
 	_finish("southside_woods", 2.0)
