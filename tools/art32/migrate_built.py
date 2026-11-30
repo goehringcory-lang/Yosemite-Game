@@ -5,7 +5,10 @@ The hub builders (tools/hubs/) still lay scenes out in 16px pixels, so a
 rebuilt scene needs the same doubling migrate_scenes.py gave every scene once.
 One difference: a sprite's offset is worked out from its texture's height, and
 a texture the builder didn't redraw (the info sign, Curry Village's props) is
-already 32px, so its offset is already right and is left as it is.
+already 32px, so its offset is already right and is left as it is. The
+shared flora (trees, plants, rocks, logs) is the exception: the builders
+redraw it at 16px while they run, so after the move it is stood on its spots
+by stand_props.py.
 
     python3 tools/art32/migrate_built.py SCENE --fresh PNG...
 
@@ -21,6 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import migrate_scenes as M  # noqa: E402
+import stand_props  # noqa: E402
 
 ROOT = M.ROOT
 
@@ -49,7 +53,8 @@ def main() -> None:
                 x, y = (float(v) / 4 for v in m.group(1).split(","))
                 line = "offset = Vector2(%s, %s)" % (M.dbl(str(x)), M.dbl(str(y)))
             out.append(line)
-        open(scene, "w").write("\n".join(out))
+        text, _ = stand_props.stand_text("\n".join(out))
+        open(scene, "w").write(text)
         print("migrated", scene)
 
 
