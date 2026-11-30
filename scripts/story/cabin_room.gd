@@ -55,6 +55,7 @@ static func furnish(region: Node) -> void:
 	for part: Dictionary in Camp.CABIN:
 		if part.where != "outside" and part.has("pos"):
 			region.entities.add_child(CabinPiece.make(part, part.pos))
+	region.entities.add_child(CabinPiece.make(Camp.LAMON_NOTE, Camp.LAMON_NOTE.pos))
 
 
 ## The bed sleeps like the tent does (World connects anything with

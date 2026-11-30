@@ -363,10 +363,13 @@ func _refresh_more() -> void:
 # ---------------------------------------------------------------- the Journal tab
 
 func _journal_page() -> void:
+	# home first: where you live, and how settled you are
+	_homestead()
 	_missing_guardian()
 	_register()
-	_camp()
 	_cabin()
+	_camp()
+	_gear_tent()
 	_keepers()
 	_friends()
 	_heard_today()
@@ -428,6 +431,31 @@ func _missing_guardian() -> void:
 ## Your camp at the homestead (Camp): what the story has given it so far,
 ## a blank for each thing still to come and who has it, the keepsake shelf,
 ## and what's in the chest.
+## Your homestead as a whole: how settled you are (Camp.RESIDENCY), and
+## what's new there that you haven't gone to see.
+func _homestead() -> void:
+	_heading("Your homestead at Lamon's place: %s" % Camp.residency_name())
+	_line(Camp.residency_line())
+	if Camp.home_count() == 0:
+		_line("Everything people give you for your cabin, your camp and your gear tent counts. The longer you stay and the more you put into the place, the more it's home.", DIM)
+	var fresh := Camp.unseen_names()
+	if not fresh.is_empty():
+		_line("New, waiting for you to go and see: %s." % ", ".join(fresh), HEADING)
+
+
+## The gear tent and its fittings (Camp.GEAR_TENT).
+func _gear_tent() -> void:
+	var have := Camp.tent_parts()
+	_heading("Your gear tent: %d of %d" % [have.size(), Camp.GEAR_TENT.size()])
+	for part: Dictionary in Camp.GEAR_TENT:
+		var who := Camp.giver_name(part)
+		if Camp.has(part.id):
+			_check_line(true, "%s · from %s" % [part.name, who])
+		else:
+			var quest := QuestLog.get_quest(part.quest)
+			_check_line(false, "? ? ?   Something from %s, after \"%s\"." % [who, quest.title if quest else part.quest], DIM)
+
+
 func _camp() -> void:
 	var have := Camp.pieces()
 	_heading("Your camp: %d of %d things" % [have.size(), Camp.PIECES.size()])

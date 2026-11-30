@@ -120,7 +120,7 @@ func test_rewards() -> void:
 	QuestLog.completed.append("clark_register")
 	QuestLog.active["lamon_orchard"] = quest.steps.size() - 1
 	line = QuestLog._give_rewards(quest)
-	check(line.contains("For your camp: an apple-box chest"), "finishing Lamon's orchard says what it brings the camp (%s)" % line)
+	check(line.contains("For your homestead: ") and line.contains("an apple-box chest"), "finishing Lamon's orchard says what it brings the homestead (%s)" % line)
 	finish(["partner_apron"])
 	check(Camp.has("camp_chair") and Camp.has("keepsake_shelf") and Camp.keepsakes().size() == 1, "Wren's first climb brings a stool, the shelf, and its first keepsake")
 	check(Camp.reward_line("partner_apron").contains("tick card"), "and the keepsake is in the reward line")

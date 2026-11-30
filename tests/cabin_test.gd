@@ -72,7 +72,7 @@ func test_definitions() -> void:
 				"%s stands in the room (%s)" % [part.id, part.get("pos")])
 	check(Camp.CABIN.size() >= 12 and givers.size() >= 10, "a dozen or more additions, from ten or more keepers (%d, %d)" % [Camp.CABIN.size(), givers.size()])
 	for part: Dictionary in Camp.CABIN:
-		check(Camp.reward_line(part.quest).contains("For your cabin: "), "finishing %s says what it brings the cabin" % part.quest)
+		check(Camp.reward_line(part.quest).contains("For your homestead: ") and Camp.reward_line(part.quest).contains(part.got), "finishing %s says what it brings the cabin" % part.quest)
 
 
 func test_outside(world: Node) -> void:
@@ -106,8 +106,8 @@ func test_inside(world: Node) -> void:
 	check(region.region_id == Cabin.ROOM_REGION and region.indoors, "the door leads into the cabin")
 	var room: CabinRoom = region.entities.get_node_or_null("CabinRoom")
 	check(room != null, "the room is drawn")
-	var shown: Array = region.entities.get_children().filter(func(n: Node) -> bool: return n is CabinPiece and n.visible)
-	check(shown.is_empty(), "and it's empty on the first day (%s)" % [shown])
+	var shown: Array = region.entities.get_children().filter(func(n: Node) -> bool: return n is CabinPiece and n.visible and n.piece.id != "lamon_note")
+	check(shown.is_empty(), "and it's empty on the first day but for Lamon's note (%s)" % [shown])
 	var bed := room.bed() if room else null
 	check(bed != null and bed.has_signal("sleep_requested"), "there's a place for a bed")
 	check(bed != null and not bed.get_node("Hitbox").monitorable, "but nothing to sleep on yet")

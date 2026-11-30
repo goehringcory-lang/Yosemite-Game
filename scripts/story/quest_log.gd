@@ -954,6 +954,10 @@ func _give_rewards(quest: QuestData) -> String:
 	var camp := Camp.reward_line(quest.id)
 	if camp != "":
 		text += " " + camp
+	# a step up from camper to local to resident, said once
+	var settled := Camp.residency_news()
+	if settled != "":
+		text += " " + settled
 	var perk := Perks.quest_perk_line(quest.id)
 	if perk != "":
 		text += " " + perk
