@@ -682,10 +682,12 @@ func _perks() -> void:
 # ---------------------------------------------------------------- the Quests tab
 
 func _quests_page() -> void:
-	_heading("Main story")
+	# The trunk: the search for the lost Guardian (StoryTree).
+	_heading("The Lost Guardian")
 	var main := QuestLog.main_objective()
-	if not main.is_empty():
-		_quest_card(main.quest, main.objective)
+	var trunk := _trunk_step(main)
+	if not trunk.is_empty():
+		_quest_card(trunk.quest, trunk.objective)
 	elif not QuestLog.has_guidebook():
 		_line("Pick up a climbing guidebook at the Mountain Shop in Curry Village.")
 	elif QuestLog.final_entry_pending():
@@ -694,16 +696,42 @@ func _quests_page() -> void:
 		_line("You found the lost Guardian, and gave the valley a year of work. It's still open.", DIM)
 	elif QuestLog.is_completed(QuestLog.FINALE_QUEST):
 		_line("You found the lost Guardian. The valley is still open.", DIM)
-	elif QuestLog.final_entry >= 0:
+	if QuestLog.is_completed(QuestLog.LAST_PAGE_QUEST) and QuestLog.final_entry >= 0 and not QuestLog.is_completed(QuestLog.FINALE_QUEST):
 		_line("You've written your last page. It's in the Journal.", DIM)
-	else:
-		_line("Explore, and talk to people around the valley.", DIM)
+	if not QuestLog.is_completed(QuestLog.FINALE_QUEST) and QuestLog.is_completed("clark_register"):
+		var leads := GuardianSearch.board_count()
+		_line("The cave under the Royal Arches waits on (%d of %d leads found so far):" % [leads.x, leads.y], DIM)
+		for need: Dictionary in StoryTree.finale_needs():
+			_check_line(need.done, "%s: %s" % [need.branch, need.quest.title], DIM)
 
-	# The press book runs beside the main story, so it gets a card of its own.
-	var press := QuestLog.press_objective()
-	if not press.is_empty():
-		_heading("The press book (%d of %d plants)" % [Herbarium.count(), Herbarium.total()])
-		_quest_card(press.quest, press.objective)
+	# The branches, each with its own next step.
+	var shown: Array[QuestData] = []
+	if not trunk.is_empty():
+		shown.append(trunk.quest)
+	for branch: Dictionary in StoryTree.BRANCHES:
+		var progress := StoryTree.progress(branch.id)
+		if progress.y == 0:
+			continue
+		var next := StoryTree.next_step(branch.id)
+		# Before Clark's Register, only a branch you've already started.
+		var started: bool = progress.x > 0 or (not next.is_empty() and QuestLog.active.has(next.quest.id)) \
+			or (branch.id == "naturalist" and QuestLog.is_unlocked(Herbarium.ABILITY)) \
+			or (branch.id == "camera" and Photos.has_camera())
+		if not QuestLog.is_completed("clark_register") and not started:
+			continue
+		if not next.is_empty() and next.quest in shown:
+			continue
+		var count := "%d of %d" % [progress.x, progress.y]
+		if branch.id == "naturalist":
+			count = "%d of %d plants" % [Herbarium.count(), Herbarium.total()]
+		_heading("%s (%s)" % [branch.name, count])
+		if next.is_empty():
+			_line("Every story on this branch is done.", DIM)
+			continue
+		_quest_card(next.quest, next.objective)
+		shown.append(next.quest)
+	if trunk.is_empty() and not main.is_empty() and not main.quest in shown:
+		shown.append(main.quest)
 
 	# After the finale, the Guardian's Year: a season's work at a time.
 	var year := QuestLog.guardian_objective()
@@ -711,10 +739,8 @@ func _quests_page() -> void:
 		_heading("The Guardian's Year (%d of 4 seasons)" % _seasons_of_work())
 		_quest_card(year.quest, year.objective)
 
-	var shown: Array[QuestData] = []
-	for card: Dictionary in [main, press, year]:
-		if not card.is_empty():
-			shown.append(card.quest)
+	if not year.is_empty():
+		shown.append(year.quest)
 	var open: Array[QuestData] = []
 	for quest: QuestData in QuestLog.QUESTS:
 		if QuestLog.active.has(quest.id) and not quest in shown:
@@ -763,6 +789,24 @@ func _quests_page() -> void:
 			who.add_child(name_label)
 			flow.add_child(who)
 		_body.add_child(flow)
+
+
+## The trunk's step now, as {"quest", "objective"}: a trunk quest under way,
+## or one Clark would start with you, or the main line's step when it's a
+## trunk quest (the last page, the finale). {} when the trunk is waiting on
+## its branches.
+func _trunk_step(main: Dictionary) -> Dictionary:
+	if not main.is_empty() and StoryTree.is_trunk(main.quest.id):
+		return main
+	for id: String in StoryTree.TRUNK:
+		var quest := QuestLog.get_quest(id)
+		if quest == null:
+			continue
+		if QuestLog.active.has(id):
+			return {"quest": quest, "objective": QuestLog.objective_text(quest)}
+		if not QuestLog.is_completed(id) and QuestLog.available_from(quest.giver) == quest:
+			return {"quest": quest, "objective": "Talk to %s" % QuestLog._who_and_where(quest.giver)}
+	return {}
 
 
 ## A board note as a card, like a quest's: who pinned it up, what it says,
@@ -960,6 +1004,7 @@ func _logbook_page() -> void:
 	_finds()
 	_registers()
 	_sketchbook()
+	_rock_notes()
 	_summits()
 	_sends()
 	_fish()
@@ -1078,6 +1123,20 @@ func _sketchbook() -> void:
 			_check_line(false, "%s · %s" % [sketch.title, str(sketch.early)], DIM)
 	if Challenges.sketched_count() == 0 and Challenges.tried_count() == 0:
 		_line("Some views are worth drawing, if you're there at the right hour. Look for a flat rock to sit on.", DIM)
+
+
+## Rock notes (RockNotes): each feature you've knelt and looked at, with
+## what it is and how it got that way. Nothing about the ones still out there.
+func _rock_notes() -> void:
+	_heading("Rock notes: %d" % RockNotes.count())
+	if RockNotes.count() == 0:
+		_line("The rock tells how this place was made: a shine on a slab, a boulder sitting where it doesn't belong. Kneel and look closely.", DIM)
+		return
+	for note: Dictionary in RockNotes.all():
+		if RockNotes.is_noted(note.id):
+			var kind: Dictionary = RockNotes.KINDS.get(str(note.kind), {})
+			_check_line(true, "%s · %s · %s" % [note.title, kind.get("name", ""), _area_name(note.region)], DONE)
+			_line("     " + str(note.text), DIM)
 
 
 ## The Happenings you've seen through (Happenings), area by area: the
