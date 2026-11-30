@@ -256,6 +256,11 @@ func _face_stop() -> void:
 
 ## What they say: where they're off to, or what they're doing here.
 func line_now() -> String:
+	# the High Sierra Camp crews have the Sign Raid on their minds (once a day)
+	var raid := SignRaid.crew_line(character.id) if character else ""
+	if raid != "":
+		_said = raid
+		return raid
 	var lines: Array = Travelers.lines_for(plan_id, segment)
 	if lines.is_empty():
 		lines = Array(character.idle_lines) if character else []
