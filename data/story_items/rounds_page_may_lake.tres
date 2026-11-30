@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/rounds_page_may_lake.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "rounds_page_may_lake"
+display_name = "May Lake Page"
+description = "A page torn from a school exercise book, in small neat ink: first light on Mount Hoffmann, and sitting by the lake till dark. Unsigned. Your line is at the bottom."
+icon = ExtResource("1_icon")

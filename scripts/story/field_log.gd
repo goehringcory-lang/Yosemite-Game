@@ -278,7 +278,7 @@ func spot(id: String, quiet := false, how := "") -> bool:
 	if not quiet:
 		var verb: String = {"seen": "Spotted", "heard": "Heard", "tracks": "Found tracks of"}.get(how if how != "" else animal.how, "Logged")
 		get_tree().call_group("hud", "show_message", "%s: %s. It's in your Wildlife journal (N)." % [verb, animal.name])
-		Sound.play("item_get", -6.0, 0.0)
+		Sound.play("discover", -4.0, 0.0)
 	logged.emit(id)
 	changed.emit()
 	return true
