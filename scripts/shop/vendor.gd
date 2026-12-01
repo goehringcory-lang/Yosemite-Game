@@ -193,6 +193,11 @@ static func card_of(offer: ShopOffer, data: ShopData = null) -> Dictionary:
 ## player is done. With [param quiet], a keeper with nothing to offer yet
 ## just says nothing (Greg, before you have a rod).
 static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet := false) -> void:
+	await _trade_rounds(box, data, keeper, quiet)
+	Lessons.stop("trading")
+
+
+static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quiet: bool) -> void:
 	while true:
 		var offers := offers_open(data)
 		var extras := _extras(data)
@@ -217,6 +222,9 @@ static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet :
 		icons.append(null)
 		details.append(null)
 		var prompt := purse_line(data)
+		# the first trade, a card says how paying works (Lessons)
+		if not offers.is_empty():
+			Lessons.begin("trading")
 		var choice := await box.choose(prompt, options, keeper, icons, details)
 		if choice >= offers.size() and choice < offers.size() + extras.size():
 			match extras[choice - offers.size()].kind:
@@ -230,6 +238,7 @@ static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet :
 		var offer := offers[choice]
 		var paid := trade_for(offer, data)
 		if not paid.is_empty():
+			Lessons.did("trading", "trade")
 			GearSale.note_trade(data, offer)
 			Sound.play("trade", -3.0, 0.04)
 		if paid.is_empty():

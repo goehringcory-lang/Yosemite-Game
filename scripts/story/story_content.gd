@@ -48,6 +48,9 @@ static func attach(region: Region) -> void:
 			child.owner = null
 			region.entities.add_child(child)
 		overlay.free()
+	# A room's dressing, and the hearths, windows and pianos you can use
+	# (after the overlays, so a sign or a person set there keeps the prompt).
+	RoomFixtures.attach(region)
 	# The pack station the High Sierra Camps' mule strings leave from (after
 	# the dressing, so it can clear its yard of trees).
 	PackTrains.dress(region)

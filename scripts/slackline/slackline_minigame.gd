@@ -240,6 +240,10 @@ func begin(id := "") -> bool:
 	Sound.play("slack_twang", -6.0, 0.05, 1.2)
 	if attempts == 1 or _rng.randf() < 0.4:
 		_say("start")
+	# the first visits, a card names the lean and the trick (Lessons)
+	Lessons.begin("slackline")
+	Lessons.wait(true)
+	_was_tipping = false
 	return true
 
 
@@ -249,8 +253,15 @@ func go() -> void:
 		_set_phase(Phase.WALK)
 
 
+## Leaned past steady this walk (the lesson waits to see you come back).
+var _was_tipping := false
+
+
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
+	# the card only while you're on the line
+	if Lessons.current() == "slackline":
+		Lessons.wait(phase != Phase.WALK)
 	_phase_age = 0.0
 
 
@@ -294,6 +305,12 @@ func _walk(delta: float) -> void:
 	var dt := delta * _slowmo * Settings.pace()
 	var before := state.progress
 	state.step(dt, _push)
+	if Lessons.current() == "slackline":
+		var tip := absf(state.lean)
+		if tip >= SlacklineState.STEADY_LEAN:
+			_was_tipping = true
+		elif _was_tipping and tip < SlacklineState.CENTER or state.progress > 0.35:
+			Lessons.did("slackline", "lean")
 	_ghost = lerpf(_ghost, state.lean, minf(1.0, delta * 6.0))
 	# the line bounces a little with each step
 	if int(state.progress * 40.0) != int(before * 40.0):
@@ -335,6 +352,7 @@ func _on_event(e: Dictionary) -> void:
 			_score_pulse = 1.0
 			Sound.play("ui_select", -8.0, 0.0, 1.0 + 0.15 * e.flow)
 		"trick":
+			Lessons.did("slackline", "trick")
 			_popup("%s! +%d" % [e.name, e.points], UI.GOLD, at, true)
 			_score_pulse = 1.0
 			_fx.chalk(feet() + Vector2(0, -20), 10)
@@ -511,6 +529,7 @@ func _to_select() -> void:
 
 ## Closes the screen. Each walk out takes a little time (see [method minutes]).
 func leave() -> void:
+	Lessons.stop("slackline")
 	set_process(false)
 	set_process_input(false)
 	Sound.play("ui_close")
