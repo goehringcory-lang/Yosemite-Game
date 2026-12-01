@@ -94,6 +94,13 @@ const TALK_NEAR := 160.0
 const TALK_TIME := 0.7
 var talk := Vector2.ZERO
 var _talk_vel := Vector2.ZERO
+## While a dialogue box is up, the tilt keeps the player this many pixels
+## above the box's top edge (rather than [constant MARGIN] above the bottom
+## of the screen), so under a cliff (May Lake's camp under Mount Hoffmann)
+## the box doesn't cover you and whoever you're talking to. -1 when there's
+## no box. Set each frame from the box.
+const TALK_HEAD := 56.0
+var _talk_margin := -1.0
 ## Everything in the offset but the carry and the shake, as set this frame.
 var _base := Vector2.ZERO
 ## Frames the springs hold still for (see crossed()).
@@ -151,6 +158,7 @@ func _process(delta: float) -> void:
 	if arrived:
 		_region = region
 		_walls = _wall_feet(region)
+	_talk_margin = _box_margin(camera)
 	var target := target_tilt(camera, at)
 	# Arriving somewhere (a new region, a spawn, a door) frames the view at
 	# once, as the camera itself does; only walking eases the tilt.
@@ -571,8 +579,23 @@ func _tilt_in(region: Node, walls: Array[float], camera: Camera2D, at: Vector2, 
 	# the player stands still, however fast the frames come).
 	var natural_top := clampf(at.y - height / 2.0, camera.limit_top - shift, camera.limit_bottom - shift - height)
 	var margin: float = look.margin if look.margin >= 0.0 else MARGIN
+	margin = maxf(margin, _talk_margin)
 	var want_top := maxf(look.top, at.y - (height - margin))
 	return minf(0.0, want_top - natural_top) * look.weight
+
+
+## How far above the bottom of the screen the player should stand while a
+## dialogue box is up (the box's height plus [constant TALK_HEAD]), or -1.
+func _box_margin(camera: Camera2D) -> float:
+	for box in get_tree().get_nodes_in_group("dialogue_box"):
+		if box.is_queued_for_deletion() or not box.has_method("top"):
+			continue
+		var top: float = box.top()
+		var height := camera.get_viewport_rect().size.y
+		if top <= 0.0 or top >= height:
+			continue
+		return (height - top) / camera.zoom.y + TALK_HEAD
+	return -1.0
 
 
 func _view_in(region: Node, walls: Array[float], at: Vector2) -> Dictionary:

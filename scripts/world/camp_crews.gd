@@ -115,6 +115,19 @@ const CAMP_LINES := {
 }
 
 
+## Words for one crew member, said alongside their role's and camp's. May
+## Lake is run by Brian Shoor (manager) and Jen Shoor (cook), a couple: a nod
+## to the real Brian and Jen Shoor, asked for by Cory. Keep their lines warm
+## and about camp life; don't invent personal facts about them.
+const CREW_LINES := {
+	"hsc_may_lake_manager": ["Jen runs the kitchen, I run the rest. Between you and me, Jen runs me too.",
+		"If you need anything, ask me. If you need anything good, ask Jen.",
+		"Running a camp with your partner? Jen and I recommend it. Most days."],
+	"hsc_may_lake_cook": ["Brian rings the bell, I make the dinner. Guess which one of us gets the thank-yous.",
+		"Brian's out front with the guests, I'm back here with the griddle. It works.",
+		"Tell Brian the soup was good. Brian will take the credit."],
+}
+
 ## The first time you come into a camp, whichever of its crew you talk to
 ## first offers you a ladle shot (Cory's camp lore): what's in the ladle
 ## stays a mystery. Once a camp has asked, "hsc_ladle_<camp>" is set and its
@@ -211,7 +224,7 @@ static func plans() -> Dictionary:
 				s.erase("role")
 				s.region = camps.region_of(camp)
 				s.spot = spot
-				s.lines = Array(stop.lines) + CAMP_LINES.get(camp, [])
+				s.lines = Array(stop.lines) + CAMP_LINES.get(camp, []) + CREW_LINES.get(id, [])
 				stops.append(s)
 			if missing:
 				continue
