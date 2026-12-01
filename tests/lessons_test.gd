@@ -257,6 +257,10 @@ func _ready() -> void:
 	Lessons.load_data({})
 	check(Lessons.learned.is_empty(), "a save from before lessons has them all to learn")
 
+	# the Replay row saved the settings: put back the defaults for the next test
+	Settings.prompts = Settings.Prompts.AUTO
+	Settings.tips = true
+	Settings.save()
 	Engine.time_scale = 1.0
 	SaveManager.delete_save()
 	print("lessons_test: %d failed" % failures)
