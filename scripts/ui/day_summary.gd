@@ -12,8 +12,8 @@ extends CanvasLayer
 signal closed
 
 const PANEL_SIZE := Vector2(320, 0)
-const HEADING := Color(1, 0.831, 0.541)
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+const HEADING := MenuInput.HEADING
+const DIM := MenuInput.DIM
 ## Seconds between each thing counted out.
 const STEP := 0.09
 const ICON := Vector2(16, 16)
@@ -32,6 +32,8 @@ var _queue: Array[Control] = []
 var _reveal_time := 0.0
 var _opened_frame := 0
 var _done := false
+var _opened := false
+var _closing := false
 
 
 ## Builds the page for [param log] over everything, and returns it.
@@ -53,7 +55,7 @@ func _ready() -> void:
 
 ## Always open while it exists (HUD checks this to hide itself).
 func is_open() -> bool:
-	return true
+	return not _closing
 
 
 func _build(log: DayLog) -> void:
@@ -62,11 +64,7 @@ func _build(log: DayLog) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	# the world dims behind the page
-	var dim := ColorRect.new()
-	dim.color = Color(0.082, 0.078, 0.11, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(dim)
+	MenuInput.add_shade(root, 0.6)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
@@ -78,6 +76,8 @@ func _build(log: DayLog) -> void:
 	_panel.add_child(_column)
 	var title := _label("%s, Year %d" % [GameClock.get_date_string(), GameClock.year], HEADING)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 20)
+	MenuInput.title_tab(title, true)
 	_column.add_child(title)
 	var sub := _label("The day's page", DIM)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -124,6 +124,14 @@ func _build(log: DayLog) -> void:
 	_footer.modulate.a = 0.0
 	_column.add_child(_footer)
 	_panel.modulate.a = 0.0
+
+
+## Opens the page the way the other menus open: the shade fades in and the
+## page grows into place. Done on the first frame, when the panel has a size.
+func _open_page() -> void:
+	_opened = true
+	_panel.pivot_offset = _panel.size / 2.0
+	MenuInput.pop_in(_panel, false)
 
 
 func _label(text: String, color := Color.WHITE) -> Label:
@@ -209,8 +217,11 @@ func _hide(control: Control) -> void:
 
 
 func _process(delta: float) -> void:
+	if _closing:
+		return
+	if not _opened:
+		_open_page()
 	_shrink_to_fit()
-	_panel.modulate.a = minf(1.0, _panel.modulate.a + delta * 5.0)
 	if _queue.is_empty():
 		if not _done:
 			_done = true
@@ -229,14 +240,13 @@ func _process(delta: float) -> void:
 ## nothing runs off the top and bottom. Everything is built before the first
 ## frame, so its height is known by then.
 func _shrink_to_fit() -> void:
+	# the panel's own scale belongs to its pop-in, so the page shrinks as a whole
+	var holder := _panel.get_parent() as Control
 	var room := UiScale.SCREEN.y - 8.0
 	var tall := _panel.get_combined_minimum_size().y
-	if tall > room:
-		var ratio := room / tall
-		_panel.pivot_offset = Vector2(_panel.size.x / 2.0, 0.0)
-		_panel.scale = Vector2(ratio, ratio)
-	else:
-		_panel.scale = Vector2.ONE
+	holder.pivot_offset = Vector2(UiScale.SCREEN.x / 2.0, 0.0)
+	var ratio := minf(1.0, room / tall)
+	holder.scale = Vector2(ratio, ratio)
 
 
 ## Shows everything at once (the first press), then closes (the second).
@@ -246,9 +256,14 @@ func press() -> void:
 			control.modulate.a = 1.0
 		_queue.clear()
 		return
+	if _closing:
+		return
+	_closing = true
 	Sound.play("ui_select")
 	closed.emit()
-	queue_free()
+	# the page leaves the way it came, then is gone
+	MenuInput.pop_out(_panel)
+	get_tree().create_timer(0.14).timeout.connect(queue_free)
 
 
 func _input(event: InputEvent) -> void:

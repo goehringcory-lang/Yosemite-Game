@@ -86,6 +86,11 @@ static func horizontal(event: InputEvent) -> int:
 	return 0
 
 
+## The colors every menu shares: gold headings and dim secondary text.
+const HEADING := Color(1, 0.831, 0.541)
+const DIM := Color(0.961, 0.933, 0.878, 0.6)
+
+
 ## The warm dark veil that menus open over, the same one the title screen
 ## lays over its painting, so every menu sits on one kind of shade.
 const SHADE := Color(0.055, 0.035, 0.03, 0.55)
@@ -107,8 +112,17 @@ static func add_shade(layer: Node, alpha := 0.45) -> ColorRect:
 
 
 static func _shade_of(panel: Control) -> CanvasItem:
+	# the shade sits beside the panel, or one level up when the panel is
+	# centered by a container
 	var parent := panel.get_parent()
-	return parent.get_node_or_null("MenuShade") as CanvasItem if parent else null
+	for _level in 2:
+		if parent == null:
+			return null
+		var shade := parent.get_node_or_null("MenuShade") as CanvasItem
+		if shade:
+			return shade
+		parent = parent.get_parent()
+	return null
 
 
 ## Opens [param panel] with a quick fade and grow and the page swish, so
@@ -166,6 +180,53 @@ static func _stop(panel: CanvasItem) -> void:
 static func fade_page(page: Control) -> void:
 	page.modulate.a = 0.0
 	page.create_tween().tween_property(page, "modulate:a", 1.0, 0.12)
+
+
+## Seconds a page takes to slide in, and how far (UI pixels) it travels.
+const SLIDE_TIME := 0.14
+const SLIDE_DISTANCE := 14.0
+
+
+## Turns to [param page] (already shown) with a slide: it comes in from the
+## right when [param direction] is 1 (going deeper) and from the left when
+## it's -1 (going back), fading in as it settles. Short enough that a menu
+## never waits on it; input isn't held. The page sits in a container, so
+## its rest position is read once the container has placed it.
+static func slide_page(page: Control, direction: int) -> void:
+	settle_page(page)
+	page.modulate.a = 0.0
+	var rest := [0.0]
+	var tween := page.create_tween()
+	page.set_meta("slide_tween", tween)
+	page.set_meta("slide_rest", rest)
+	tween.tween_interval(0.02)
+	tween.tween_callback(func() -> void: rest[0] = page.position.x)
+	tween.tween_method(func(t: float) -> void:
+		page.position.x = rest[0] + (1.0 - t) * direction * SLIDE_DISTANCE
+		page.modulate.a = t, 0.0, 1.0, SLIDE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void: page.position.x = rest[0])
+
+
+## Ends a page's slide where it stands: the page sits at rest, fully shown.
+static func settle_page(page: Control) -> void:
+	if page.has_meta("slide_tween"):
+		var running: Tween = page.get_meta("slide_tween")
+		if running and running.is_valid():
+			running.kill()
+			page.position.x = (page.get_meta("slide_rest") as Array)[0]
+		page.remove_meta("slide_tween")
+	page.modulate.a = 1.0
+
+
+## The brass tab a menu's title sits on (the pause menu's), so every menu
+## wears the same one. The tab hugs the title; [param center] puts it in
+## the middle of the column instead of its left edge.
+static func title_tab(title: Label, center := false) -> void:
+	var tab := nine_slice("res://assets/ui/tag.png", 4.0, 6.0)
+	tab.expand_margin_top = 5.0
+	tab.expand_margin_left = 2.0
+	title.add_theme_stylebox_override("normal", tab)
+	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if center else Control.SIZE_SHRINK_BEGIN
 
 
 ## The pointer beside the chosen line of a menu: a small gold arrow with a
