@@ -34,11 +34,17 @@ var _world: Node
 
 
 func _ready() -> void:
+	TravelNet.warm()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 
+func _exit_tree() -> void:
+	TravelNet.settle(true)
+
+
 func _process(delta: float) -> void:
+	TravelNet.settle()
 	if not is_instance_valid(_hud):
 		_hud = get_tree().get_first_node_in_group("hud")
 	if not is_instance_valid(_world):
@@ -63,10 +69,12 @@ func _process(delta: float) -> void:
 func _nearest() -> Fingerpost:
 	if _world == null or not ("region" in _world) or _world.region == null or _world.player == null:
 		return null
-	Fingerposts.place(_world.region)
-	var seam: Variant = _world.get("seam")
-	if seam and seam.get("neighbor"):
-		Fingerposts.place(seam.neighbor)
+	# the posts need the travel graph, read on a worker thread at first
+	if TravelNet.is_ready():
+		Fingerposts.place(_world.region)
+		var seam: Variant = _world.get("seam")
+		if seam and seam.get("neighbor"):
+			Fingerposts.place(seam.neighbor)
 	var at: Vector2 = (_world.player as Node2D).global_position
 	var best: Fingerpost = null
 	var best_d := REACH

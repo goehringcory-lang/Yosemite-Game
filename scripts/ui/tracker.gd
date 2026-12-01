@@ -171,8 +171,12 @@ func _place(out: Dictionary, player: Node2D, old: Dictionary) -> Dictionary:
 ## unknown)} or {}.
 static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dictionary:
 	var exits: Array = _region_exits(region)
-	var target := goal_region if goal_region != "" else nearest_region(goal)
-	var trip := route(region.region_id, target)
+	# until the travel graph is read (on a worker thread, see
+	# TravelNet.warm), the straight-line rule below stands in
+	var trip := {}
+	if TravelNet.is_ready():
+		var target := goal_region if goal_region != "" else nearest_region(goal)
+		trip = route(region.region_id, target)
 	if not trip.is_empty():
 		var step: Dictionary = trip.steps[0]
 		var node := way_node(region, exits, step)
