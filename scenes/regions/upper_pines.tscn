@@ -50,6 +50,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/camp4_tent_dome_1_glow.png" id="48_ta8qi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/camp4_tent_dome_2_glow.png" id="49_c2mg7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/camp4_tent_dome_3_glow.png" id="50_4ehp6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1ceuh"]
 size = Vector2(56, 16)
@@ -1439,8 +1442,8 @@ position = Vector2(1173.8738, 57.1524)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir69" unique_id=1481565738]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_a")
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir69" unique_id=1490707892]
 position = Vector2(0, -5)
@@ -1463,8 +1466,8 @@ position = Vector2(1429.3441, 94.3323)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir71" unique_id=1177926434]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_c")
+offset = Vector2(0, -120)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir71" unique_id=2122560998]
 position = Vector2(0, -5)
@@ -1487,8 +1490,8 @@ position = Vector2(1606.1556, 26.0544)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir73" unique_id=485403789]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_b")
+offset = Vector2(0, -86)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir73" unique_id=551748764]
 position = Vector2(0, -5)
@@ -1667,8 +1670,8 @@ position = Vector2(1489.0114, 121.7564)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir88" unique_id=2053628092]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_a")
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir88" unique_id=296023015]
 position = Vector2(0, -5)
@@ -1703,8 +1706,8 @@ position = Vector2(1959.6346, 155.3794)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir91" unique_id=80148533]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_white_fir_b")
+offset = Vector2(0, -86)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir91" unique_id=1664112399]
 position = Vector2(0, -5)
@@ -1871,8 +1874,8 @@ position = Vector2(1840.5505, 223.3222)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir105" unique_id=60711403]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_a")
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir105" unique_id=729174366]
 position = Vector2(0, -5)
@@ -1907,8 +1910,8 @@ position = Vector2(170.9719, 700.0765)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir108" unique_id=1062570706]
-texture = ExtResource("20_c2821")
-offset = Vector2(0, -104)
+texture = ExtResource("flora_tree_douglas_fir_a")
+offset = Vector2(0, -126)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir108" unique_id=458350592]
 position = Vector2(0, -5)
@@ -3547,7 +3550,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_li2s0")
 
 [node name="ShuttleUpperPines" parent="Entities" unique_id=1333494725 instance=ExtResource("41_a1if0")]
-position = Vector2(656, 992)
+position = Vector2(640, 992)
 stop_name = "Upper Pines Campground"
 
 [node name="ShuttleLowerPines" parent="Entities" unique_id=1262698610 instance=ExtResource("41_a1if0")]
