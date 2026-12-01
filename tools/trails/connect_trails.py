@@ -48,6 +48,11 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
  RIVER, LAKE, CREEK, FALLS, SAND, ROAD, PARKING, BRIDGE, TRAIL, PAVED, CAMP, SNOW, ALPINE,
  LAWN, BUILT) = range(26)
 PATH = (ROAD, PARKING, BRIDGE, TRAIL, PAVED, CAMP, BUILT)
+# What the painter draws as a way you follow (camp and built ground is a plaza
+# you cross, not a way): pieces of these have to join up on their own.
+STRICT = (ROAD, PARKING, BRIDGE, TRAIL, PAVED)
+# A piece of way this big (tiles) is long enough to show, so it's joined on.
+PIECE = 6
 SOLID = (CLIFF, TALUS, SCREE, RIVER, LAKE, FALLS)
 WATER = (RIVER, LAKE, CREEK, FALLS)
 GAP = 3
@@ -388,6 +393,97 @@ class Area:
             if not done:
                 return
 
+
+    # ---------------------------------------------------- roads and lots
+
+    def strict(self) -> np.ndarray:
+        return np.isin(self.g, STRICT)
+
+    def lay_as(self, cells, kind: int, why: str) -> int:
+        """Lay [param kind] on the cells (over camp and built ground too,
+        which a way crosses) that aren't already a way. A creek becomes a
+        footbridge."""
+        n = 0
+        for y, x in cells:
+            if self.g[y, x] in STRICT or self.blocked[y, x] or self.g[y, x] in SOLID:
+                continue
+            self.g[y, x] = BRIDGE if self.g[y, x] == CREEK and kind == TRAIL else kind
+            n += 1
+        if n:
+            self.log.append(f"{why}: {n} tiles")
+        return n
+
+    def reach_lots(self) -> None:
+        """A parking lot touches its road: a lot that stops short of the road
+        it belongs to is grown out to it (two tiles wide, like a drive in)."""
+        for _ in range(12):
+            lab, n = self.components(self.g == PARKING)
+            road = np.isin(self.g, (ROAD, PAVED))
+            if not road.any():
+                return
+            done = False
+            for i in range(1, n + 1):
+                mine = lab == i
+                if (_dilate(mine, 1) & road).any():
+                    continue
+                if not (_dilate(mine, 8) & road).any():
+                    continue
+                ys, xs = np.nonzero(mine)
+                route = self.astar(list(zip(ys.tolist(), xs.tolist())), road, 14.0)
+                if route is None:
+                    continue
+                cells = [c for c in route if not mine[c] and not road[c]]
+                wide = set(cells)
+                # a second row beside the drive, on the side away from blocked ground
+                for y, x in cells:
+                    for dy, dx in ((0, 1), (1, 0)):
+                        c = (y + dy, x + dx)
+                        if len(cells) and 0 <= c[0] < self.h and 0 <= c[1] < self.w and self.can_be_trail(*c) \
+                                and self.g[c] not in WATER and not road[c]:
+                            wide.add(c)
+                            break
+                if self.lay_as(sorted(wide), PARKING, "lot grown out to its road"):
+                    done = True
+                    break
+            if not done:
+                return
+
+    def join_pieces(self) -> None:
+        """Every piece of road or trail long enough to see (PIECE tiles), or
+        leading to a way out, is on the one network: a piece that stands
+        apart is joined to the nearest of the rest, over camp and built
+        ground and across a creek by footbridge."""
+        for _ in range(16):
+            lab, n = self.components(self.strict())
+            if n < 2:
+                return
+            sizes = np.bincount(lab.ravel(), minlength=n + 1)
+            sizes[0] = 0
+            with_way = set()
+            for way in self.ways():
+                with_way |= set(np.unique(lab[_dilate(way["cells"], 1)]).tolist()) - {0}
+            wanted = {i for i in range(1, n + 1) if sizes[i] >= PIECE or i in with_way}
+            if len(wanted) < 2:
+                return
+            # the network is the biggest piece; the rest join onto it
+            main = max(wanted, key=lambda k: sizes[k])
+            lone = sorted(wanted - {main}, key=lambda k: sizes[k])
+            progressed = False
+            for i in lone:
+                mine = lab == i
+                goal = self.strict() & ~mine
+                ys, xs = np.nonzero(mine)
+                route = self.astar(list(zip(ys.tolist(), xs.tolist())), goal, 45.0)
+                if route is None:
+                    self.log.append(f"piece of {sizes[i]} tiles at {ys[0]},{xs[0]}: no way to the rest")
+                    continue
+                kind = PARKING if (self.g[mine] == PARKING).all() else TRAIL
+                if self.lay_as([c for c in route if not self.strict()[c]], kind, f"piece of {sizes[i]} tiles joined on"):
+                    progressed = True
+                    break
+            if not progressed:
+                return
+
     def keep_mask(self) -> np.ndarray:
         keep = np.zeros((self.h, self.w), bool)
         for way in self.ways():
@@ -401,6 +497,9 @@ class Area:
         self.reach_ways()
         self.join_ways()
         self.link_lots()
+        self.fill_corners()
+        self.reach_lots()
+        self.join_pieces()
         self.fill_corners()
 
 

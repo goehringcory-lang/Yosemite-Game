@@ -38,6 +38,13 @@ const SEAM_SLACK := 20.0
 ## haven't run tools/trails/connect_trails.py yet); remove an area when fixed.
 const LOTS_PENDING := ["badger_pass", "four_mile_trailhead", "happy_isles", "may_lake", "tenaya_lake", "tioga_pass", "tunnel_view"]
 
+## The high country's areas, where every piece of road or trail long enough
+## to see (PIECE tiles), or leading to a way out, is on one network of
+## roads, trails, walks and bridges, and every parking lot touches a road.
+const HIGH := ["tenaya_lake", "may_lake", "tuolumne_meadows", "glen_aulin", "cathedral_lakes", "lyell_canyon", "donohue_pass", "vogelsang", "merced_lake", "sunrise_camp", "clouds_rest", "little_yosemite_valley", "white_wolf", "yosemite_creek", "ten_lakes", "tioga_pass", "gaylor_lakes", "mono_pass", "upper_long_meadow", "fletcher_creek", "echo_creek", "merced_river", "mcgee_lake", "grand_canyon_tuolumne", "pate_valley", "tenaya_canyon", "snow_creek", "mirror_lake"]
+const STRICT := [Terrain.ROAD, Terrain.PARKING, Terrain.BRIDGE, Terrain.TRAIL, Terrain.PAVED]
+const PIECE := 6
+
 var failures := 0
 var _regions := {}
 
@@ -199,6 +206,9 @@ func _check_area(region: Region) -> void:
 	if id not in LOTS_PENDING:
 		_check_lots(id, kind, w, h)
 
+	if id in HIGH:
+		_check_pieces(id, kind, w, h, comp, sizes)
+
 	# 5. seams: every trail, road or walk that runs to the edge at a seam
 	# carries on into the next map, and the next map's carry on into this one
 	for e in Seam.candidates(region):
@@ -259,6 +269,37 @@ func _check_lots(id: String, kind: PackedInt32Array, w: int, h: int) -> void:
 						stack.append(k)
 		check(touches or size < 4, "%s: a parking lot of %d tiles at tile (%d, %d) touches no road (run tools/trails/connect_trails.py)" % [id, size, i % w, i / w])
 
+
+## Pieces of way (not counting camp and built ground) that stand apart.
+func _check_pieces(id: String, kind: PackedInt32Array, w: int, h: int, _comp: PackedInt32Array, _sizes: Array) -> void:
+	var lab := PackedInt32Array()
+	lab.resize(w * h)
+	var sizes := [0]
+	for i in w * h:
+		if kind[i] not in STRICT or lab[i] != 0:
+			continue
+		var n := sizes.size()
+		var size := 0
+		var stack := [i]
+		lab[i] = n
+		while not stack.is_empty():
+			var j: int = stack.pop_back()
+			size += 1
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx: int = j % w + d.x
+				var ny: int = j / w + d.y
+				if nx < 0 or ny < 0 or nx >= w or ny >= h:
+					continue
+				var k := ny * w + nx
+				if kind[k] in STRICT and lab[k] == 0:
+					lab[k] = n
+					stack.append(k)
+		sizes.append(size)
+	var seen := 0
+	for n in range(1, sizes.size()):
+		if sizes[n] >= PIECE:
+			seen += 1
+	check(seen <= 1, "%s: %d separate pieces of road/trail of %d+ tiles (run tools/trails/connect_trails.py)" % [id, seen, PIECE])
 
 func _way(id: String, what: String, cells: Rect2i, comp: PackedInt32Array, w: int, h: int, networks: Dictionary) -> void:
 	var found := {}
