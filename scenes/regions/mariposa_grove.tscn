@@ -11908,7 +11908,7 @@ script = ExtResource("69_xoivs")
 
 [node name="WelcomePlazaGlow" type="Sprite2D" parent="." unique_id=1701173031]
 z_index = 4
-position = Vector2(400, 2264)
+position = Vector2(504, 2380)
 texture = ExtResource("70_h2ym1")
 centered = false
 script = ExtResource("69_xoivs")

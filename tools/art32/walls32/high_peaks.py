@@ -45,6 +45,11 @@ SNOW = hexes("8d9cb0", "a8b8c8", "c4d2dd", "dbe6ec", "eef4f5", "fbfcfa")
 FOREST = hexes("10241a", "173220", "204127", "2b512d", "386134", "48723b", "5b8443")
 MORAINE = hexes("3c3a3e", "55524f", "706a63", "8a837a", "a49c90", "bcb3a5")
 
+# the foot's ragged lower edge: up to this many (16px-scale) pixels high,
+# wandering every FOOT_STEP columns
+FOOT_RAGGED = 10
+FOOT_STEP = 14
+
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]],
                   np.float32) + 0.5) / 16.0
 
@@ -424,6 +429,21 @@ def paint(name):
     alpha[:, -edge:] = False
     out[:, edge] = spec["rock"][1]
     out[:, w - edge - 1] = spec["rock"][1]
+    # a ragged foot: the apron's lower edge wanders up and down (talus
+    # spilling out between bays), so the peak doesn't stand on a ruled line
+    # across the walkable ground. Its lowest row is still the foot.
+    frng = np.random.default_rng(spec["seed"] + 101)
+    knots = np.arange(0, w + FOOT_STEP, FOOT_STEP)
+    lift = np.interp(np.arange(w), knots, frng.random(knots.size))
+    lift = (lift - lift.min()) / max(1e-6, lift.max() - lift.min())
+    lift = (lift * FOOT_RAGGED + frng.integers(0, 2, w)).astype(int)
+    rows = np.arange(h)[:, None]
+    cut = rows >= (h - lift)[None, :]
+    alpha &= ~cut
+    # the new lower edge dark, as the sides are
+    below = alpha & ~np.roll(alpha, -1, axis=0)
+    below[-1] = alpha[-1]
+    rgba[..., :3] = np.where(below[..., None], spec["rock"][1], rgba[..., :3]).astype(np.uint8)
     rgba[..., 3] = np.where(alpha, 255, 0)
     im = Image.fromarray(rgba, "RGBA")
     return im.resize((w * 2, h * 2), Image.NEAREST)
