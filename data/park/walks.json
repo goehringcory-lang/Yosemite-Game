@@ -37,6 +37,10 @@
 			]
 		},
 		"bridalveil_fall": {
+			"el_capitan_meadow": [
+				"ToPohonoBridge",
+				"pohono_bridge"
+			],
 			"four_mile_trailhead": [
 				"ToFourMile",
 				"west"
@@ -128,8 +132,8 @@
 				"east"
 			],
 			"bridalveil_fall": [
-				"ToElCapBridge",
-				"el_cap_bridge"
+				"ToPohonoBridge",
+				"pohono"
 			],
 			"leidig_meadow": [
 				"ToLeidigMeadow",

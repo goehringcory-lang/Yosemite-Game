@@ -10,6 +10,8 @@ extends Node
 ##   loaded last, behind its doors and the hubs down the road.
 ## - Ahwahnee trail south to the homestead: the view held against the
 ##   map's side, where the lag carried over the crossing was mismeasured.
+## - El Capitan Meadow over El Capitan Bridge to Bridalveil Fall: two
+##   atlas maps stacked north and south, the river between them.
 ## - May Lake's road onto Tenaya Lake: the next map reaches further along
 ##   the edge, and opening the camera's limits slid the view sideways.
 ## - Tuolumne Meadows to Lyell Canyon: laid out with the view against the
@@ -24,6 +26,7 @@ const WALKS := [
 	["yosemite_village", "NorthsideWest"],
 	["lamon_homestead", "ToCurryVillage"],
 	["may_lake", "MayLakeRoad"],
+	["el_capitan_meadow", "ToElCapBridge"],
 	["tuolumne_meadows", "LyellCanyonTrail"],
 ]
 

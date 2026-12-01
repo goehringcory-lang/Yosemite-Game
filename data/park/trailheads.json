@@ -9,7 +9,7 @@
 		{"id":"upper_pines","kind":"campground","lonlat":[-119.56504,37.73325],"name":"Upper Pines Campground","pos":[1016.0,1192.0],"region":"upper_pines","spawn":"campground"},
 		{"id":"four_mile","kind":"trailhead","lonlat":[-119.60303,37.73416],"name":"Four Mile Trailhead","pos":[1016.0,296.0],"region":"four_mile_trailhead","spawn":"trailhead"},
 		{"id":"el_cap_meadow","kind":"trailhead","lonlat":[-119.6357,37.72204],"name":"El Capitan Meadow","pos":[1528.0,968.0],"region":"el_capitan_meadow","spawn":"meadow"},
-		{"id":"bridalveil","kind":"trailhead","lonlat":[-119.64804,37.7165],"name":"Bridalveil Fall Trailhead","pos":[1208.0,696.0],"region":"bridalveil_fall","spawn":"arrival"},
+		{"id":"bridalveil","kind":"trailhead","lonlat":[-119.65072,37.71564],"name":"Bridalveil Fall Trailhead","pos":[696.0,1096.0],"region":"bridalveil_fall","spawn":"arrival"},
 		{"id":"tunnel_view","kind":"parking","lonlat":[-119.67845,37.71454],"name":"Tunnel View Parking","node":"Travel_TunnelViewParking","pos":[784.0,960.0],"region":"tunnel_view","spawn":"arrival"},
 		{"id":"little_yosemite","kind":"campground","lonlat":[-119.51362,37.7312],"name":"Little Yosemite Valley Camp","pos":[1000.0,760.0],"region":"little_yosemite_valley","spawn":"camp"},
 		{"id":"glacier_point","kind":"parking","lonlat":[-119.57405,37.7298],"name":"Glacier Point Parking","node":"Travel_GlacierPointParking","pos":[1744.0,1408.0],"region":"glacier_point","spawn":"arrival"},

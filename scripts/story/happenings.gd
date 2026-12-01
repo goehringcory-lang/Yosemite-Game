@@ -179,7 +179,7 @@ const HAPPENINGS: Array[Dictionary] = [
 		"thanks": "You found it! Somebody's going to stop crying now. Here, from the snack bag.",
 		"reward": {"chocolate_bar": 2, "cheddar_wedge": 1}},
 	{"id": "bridalveil_soaked", "title": "Soaked at Bridalveil Fall", "kind": "give",
-		"region": "bridalveil_fall", "near": "fall_base", "offset": Vector2(110, 150), "hours": [12, 17],
+		"region": "bridalveil_fall", "near": "fall_base", "offset": Vector2(110, -130), "hours": [12, 17],
 		"seasons": [0], "weather": "dry", "hub": "yosemite_valley",
 		"who": "Mr. Abernathy", "look": "visitor_motorist",
 		"rumor": "A man drove all the way from the coast to see Bridalveil Fall in flood. He got closer than he meant to.",

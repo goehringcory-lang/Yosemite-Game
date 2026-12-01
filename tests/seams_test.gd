@@ -15,9 +15,11 @@ extends Node
 const SEAMS := {
 	"yosemite_village": ["NorthsideWest", "NorthsideEast", "SouthsideWest", "SouthsideEast"],
 	"leidig_meadow": ["ToVillage", "ToElCapitan"],
-	"el_capitan_meadow": ["ToLeidigMeadow", "NorthsideDriveWest"],
+	"el_capitan_meadow": ["ToLeidigMeadow", "NorthsideDriveWest", "ToElCapBridge", "ToPohonoBridge"],
 	"big_oak_flat_junction": ["ToElCapitan"],
-	"bridalveil_fall": ["ToFourMile", "ToTunnelView"],
+	# The west end: El Capitan Bridge and Pohono Bridge over the Merced, and
+	# Wawona Road up to Tunnel View.
+	"bridalveil_fall": ["ToFourMile", "ToTunnelView", "ToElCapitan", "ToPohonoBridge"],
 	"tunnel_view": ["ToBridalveil"],
 	"four_mile_trailhead": ["ToVillage", "ToBridalveil"],
 	"housekeeping_camp": ["ToVillage", "ToCurry"],
