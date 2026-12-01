@@ -55,6 +55,12 @@ const FACE_AWAY_NEAR := 160.0
 ## How far a camera limit the view is up against opens a tick (see
 ## _fit_limits): a little over walking pace.
 const LIMIT_EASE := 4
+## How far short of a limit that is opening the camera's aim may be and
+## still count as heading past it (see _fit_limits).
+const LIMIT_LAG := 48.0
+## Seconds a seam's area takes to fade in or out when another takes its
+## place walking along an edge.
+const SWAP_FADE := 0.4
 ## In an area placed in the ValleyAtlas, the other atlas areas are laid out
 ## too (besides the seam's) once their ground comes this near the view
 ## (pixels: a few seconds' walk ahead of it showing), and taken away past
@@ -118,6 +124,11 @@ var seam: Seam
 ## The other areas laid out around this one besides the seam's, where both
 ## are placed in the ValleyAtlas: by region id (see _update_extras).
 var _extras: Dictionary = {}
+## Seam areas fading in or out as one seam gives way to another along an
+## edge (Tuolumne's two trails over its east edge): region -> Tween. The
+## view looks over the edge at both, so one swapped for the other in a
+## frame is a pop across the screen.
+var _fading: Dictionary = {}
 ## The frame a region was last set up a step on while walking, so two set-up
 ## steps never share a frame.
 var _stepped_frame := -1
@@ -839,6 +850,7 @@ func _enter_region(id: String, spawn_name := "", staged_seams := false) -> void:
 	Sound.let_go(region)
 	var left := region.region_id if region else ""
 	_drop_seam()
+	_clear_fades()
 	_clear_extras()
 	var at := player.global_position
 	if player.get_parent():
@@ -1181,7 +1193,7 @@ func _update_seam(now := false, busy_ok := false) -> void:
 		# The one laid out now stays until the player is well away from it
 		# (SEAM_FAR), or clearly at another stretch of the same edge.
 		if _same_seam(found, seam):
-			gap = gap - SEAM_SWAP if gap < SEAM_FAR else INF
+			gap = _sticky_gap(gap)
 		if gap < best_gap:
 			best = found
 			best_gap = gap
@@ -1205,13 +1217,26 @@ func _update_seam(now := false, busy_ok := false) -> void:
 			continue
 		var gap := found.gap_to(at)
 		if _same_seam(found, seam):
-			gap = gap - SEAM_SWAP if gap < SEAM_FAR else INF
+			gap = _sticky_gap(gap)
 		if gap < best_gap:
 			best = found
 			best_gap = gap
 	if _same_seam(best, seam):
 		return
 	_lay_seam(best, not now)
+
+
+## How near the seam laid out now counts as, against the others, so one
+## has to be SEAM_SWAP nearer to take over. But where it stretches along
+## the whole edge (Tuolumne's Lyell Canyon beside the Rafferty trail's
+## exit) the player is close to it whatever they do there, and taking SEAM_SWAP
+## off left it unbeatable: the player stood at the trail's exit with the
+## wrong area laid out. So a seam is never counted nearer than the smaller
+## of its real gap and half of SEAM_SWAP.
+static func _sticky_gap(gap: float) -> float:
+	if gap >= SEAM_FAR:
+		return INF
+	return maxf(gap - SEAM_SWAP, minf(gap, SEAM_SWAP * 0.5))
 
 
 ## The atlas areas lying side by side with [param r] along an edge where no
@@ -1266,10 +1291,12 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	# (the camera's limits are fitted once, for the new one: fitted to no
 	# seam in between, they'd shut and then open again, easing, under a
 	# view looking over the edge)
-	_drop_seam(next == null)
+	var swapping := soon and next != null and seam != null and next.neighbor != seam.neighbor
+	_drop_seam(next == null, swapping)
 	if next == null:
 		return
 	seam = next
+	var was_there: bool = seam.neighbor.get_parent() == self
 	seam.neighbor.position = seam.offset
 	RegionTextures.restore(seam.neighbor)
 	# laid out already, around this one (see _update_extras): it stays
@@ -1282,6 +1309,10 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	seam.open(region)
 	# behind the region the player is in, which draws over its own edges
 	move_child(seam.neighbor, 0)
+	# one seam taking over from another along an edge: fade in, as the
+	# other fades out
+	if swapping and (not was_there or _fading.has(seam.neighbor)):
+		_fade(seam.neighbor, 1.0, seam.neighbor.modulate.a if _fading.has(seam.neighbor) else 0.0)
 	_fit_camera(not _busy, soon)
 	stream.sync()
 
@@ -1312,11 +1343,15 @@ func _seam_for(exit: RegionExit) -> Seam:
 
 
 ## Takes the neighbor away (it stays in memory with the other visited regions).
-func _drop_seam(fit := true) -> void:
+func _drop_seam(fit := true, fade := false) -> void:
 	if seam == null:
 		return
 	seam.close()
-	if seam.neighbor.get_parent() == self:
+	if fade and seam.neighbor.get_parent() == self and not _keeps_as_extra(seam.neighbor) and _fades_beside(seam.neighbor):
+		# stays, fading, while the next one fades in (see _fading)
+		_set_solid(seam.neighbor, false)
+		_fade(seam.neighbor, 0.0, seam.neighbor.modulate.a, true)
+	elif seam.neighbor.get_parent() == self:
 		# still in sight in the atlas: it stays laid out, as one of those
 		# around this one, so nothing goes on screen
 		if _keeps_as_extra(seam.neighbor):
@@ -1329,6 +1364,48 @@ func _drop_seam(fit := true) -> void:
 	if region and fit:
 		_fit_camera(not _busy)
 	stream.sync()
+
+
+## Can [param r] fade out beside the player's area? (An outdoor one.)
+func _fades_beside(r: Region) -> bool:
+	return r != null and not r.indoors and not (region and region.indoors)
+
+
+## Fades [param r]'s whole picture to [param alpha] over SWAP_FADE seconds
+## from [param from]; when it has faded out ([param retire]) it is taken
+## away again.
+func _fade(r: Region, alpha: float, from: float, retire := false) -> void:
+	if _fading.has(r):
+		(_fading[r] as Tween).kill()
+	r.modulate.a = from
+	var tween := create_tween()
+	tween.tween_property(r, "modulate:a", alpha, SWAP_FADE * absf(alpha - from) if absf(alpha - from) > 0.01 else 0.01)
+	tween.tween_callback(_faded.bind(r, retire))
+	_fading[r] = tween
+
+
+func _faded(r: Region, retire: bool) -> void:
+	_fading.erase(r)
+	if not is_instance_valid(r):
+		return
+	r.modulate.a = 1.0
+	if retire and r.get_parent() == self and r != region and not (seam and seam.neighbor == r) and not _extras.has(r.region_id):
+		remove_child(r)
+		r.position = Vector2.ZERO
+
+
+## Ends every fade at once, areas fading out gone.
+func _clear_fades() -> void:
+	for r: Region in _fading.keys():
+		if is_instance_valid(_fading[r]):
+			(_fading[r] as Tween).kill()
+		_fading.erase(r)
+		if not is_instance_valid(r):
+			continue
+		r.modulate.a = 1.0
+		if r.get_parent() == self and r != region and not (seam and seam.neighbor == r) and not _extras.has(r.region_id):
+			remove_child(r)
+			r.position = Vector2.ZERO
 
 
 ## Where the areas tile (see ValleyAtlas), lays out every other area of the
@@ -1476,6 +1553,17 @@ func laid_neighbors() -> Array[Region]:
 	return laid
 
 
+## The areas still fading out after another seam took their place, with how
+## much of each shows (0-1): in sight, so they count as laid out for anything
+## that watches for areas coming and going.
+func fading_neighbors() -> Dictionary:
+	var out := {}
+	for r: Region in _fading.keys():
+		if is_instance_valid(r) and r.is_inside_tree():
+			out[r] = r.modulate.a
+	return out
+
+
 func _physics_process(_delta: float) -> void:
 	if seam and not _busy and seam.is_across(region.to_local(player.global_position), region.get_bounds()):
 		_cross_seam()
@@ -1524,6 +1612,15 @@ func _cross_seam() -> void:
 	var at := player.global_position + shift
 	region = seam.neighbor
 	region.position = Vector2.ZERO
+	# an area still fading out moves with everything else; the one the
+	# player is in is whole
+	for r: Region in _fading.keys():
+		if r == region:
+			(_fading[r] as Tween).kill()
+			_fading.erase(r)
+			r.modulate.a = 1.0
+		elif is_instance_valid(r):
+			r.position += shift
 	# the areas laid out around move with everything else, to where the
 	# atlas puts them beside the new one (or go, if it isn't in it)
 	for id: String in _extras.keys():
@@ -1567,14 +1664,20 @@ func _hand_camera_over() -> void:
 	# LandmarkFraming runs after World each frame and eases the carry on by
 	# this frame's step itself (easing it here too skipped the view on by a
 	# frame's worth, 2-3 px, at every crossing).
-	var base := framing.base_offset()
-	camera.offset = base
-	camera.reset_smoothing()
-	camera.force_update_scroll()
-	framing.carry = _crossed_view - camera.get_screen_center_position()
-	camera.offset = base + framing.carry
-	camera.reset_smoothing()
-	camera.force_update_scroll()
+	# (the framing holds its lead inside the room left before the limits
+	# each frame: where the view is up against one when the crossing shifts
+	# the limits, the lead goes at once, so it goes here, before the carry
+	# is worked out from it, not a frame on as a step)
+	for pass_no in 3:
+		camera.offset = framing.base_offset()
+		camera.reset_smoothing()
+		camera.force_update_scroll()
+		framing.carry = _crossed_view - camera.get_screen_center_position()
+		camera.offset = framing.base_offset() + framing.carry
+		camera.reset_smoothing()
+		camera.force_update_scroll()
+		if not framing.hold_in_room(camera):
+			break
 	LandmarkFraming.set_offset_on_pixel(camera, camera.offset)
 
 
@@ -1928,7 +2031,10 @@ func _fit_limits(ease := false) -> void:
 			# Would the view move? Opening: the camera is heading past the
 			# limit (it may not have reached it yet). Closing: the limit
 			# comes in past the view's edge.
-			var moves: bool = (aims[i] - cur) * out > 0.0 if gap * out > 0 else (edges[i] - want[i]) * out > 0.0
+			# (the camera's smoothing trails its aim, so "heading past" starts
+			# a little short of the limit: opening one with the aim just
+			# inside it let the view catch up in a burst, 4-5 px a frame)
+			var moves: bool = (aims[i] - cur) * out > -LIMIT_LAG if gap * out > 0 else (edges[i] - want[i]) * out > 0.0
 			if moves:
 				want[i] = cur + signi(gap) * mini(absi(gap), LIMIT_EASE)
 	camera.limit_left = want[0]
