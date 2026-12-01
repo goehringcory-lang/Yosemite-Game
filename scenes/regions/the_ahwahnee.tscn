@@ -6567,8 +6567,8 @@ show_on_map = true
 position = Vector2(1600, 2048)
 script = ExtResource("61_kks21")
 label = "Stoneman Bridge"
-target_region = "ahwahnee_trail"
-target_spawn = "north_entry"
+target_region = "curry_village"
+target_spawn = "stoneman_bridge"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToStonemanBridge" unique_id=1368468143]
 shape = SubResource("RectangleShape2D_75cfo")
