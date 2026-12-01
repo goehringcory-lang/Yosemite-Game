@@ -1,0 +1,870 @@
+{
+	"_about": "Daily routines for the main cast. See scripts/story/routines.gd.",
+	"ansel_adams": {
+		"yosemite_village": {
+			"day": [
+				"5:30 bests_studio work",
+				"6:00 cooks_meadow work",
+				"9:30 bests_studio work",
+				"12:00 degnans_bakery meal",
+				"13:00 bests_studio work",
+				"17:30 cooks_meadow work",
+				"19:30 camp_4_fire fire",
+				"21:30 bests_studio bed"
+			],
+			"wet": [
+				"6:00 bests_studio work",
+				"12:00 degnans_bakery meal",
+				"13:00 bests_studio work",
+				"17:00 cooks_meadow work",
+				"18:30 bests_studio porch",
+				"21:30 bests_studio bed"
+			],
+			"snow": [
+				"6:00 cooks_meadow work",
+				"9:00 bests_studio work",
+				"12:00 degnans_bakery meal",
+				"13:00 bests_studio work",
+				"17:00 cooks_meadow work",
+				"18:30 bests_studio porch",
+				"21:30 bests_studio bed"
+			],
+			"wildflower_walk": [
+				"5:30 bests_studio work",
+				"6:00 cooks_meadow work",
+				"9:00 yosemite_museum festival",
+				"12:30 degnans_bakery meal",
+				"13:30 bests_studio work",
+				"17:30 cooks_meadow work",
+				"19:30 camp_4_fire fire",
+				"21:30 bests_studio bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"clare_hodges": {
+		"yosemite_village": {
+			"day": [
+				"6:00 ranger_station work",
+				"7:30 camp_4 walk",
+				"9:00 ranger_station work",
+				"12:00 village_store meal",
+				"13:00 ranger_station work",
+				"15:30 lower_yosemite_fall walk",
+				"17:00 ranger_station work",
+				"19:30 camp_4_fire fire",
+				"21:30 ranger_station bed"
+			],
+			"wet": [
+				"6:00 ranger_station work",
+				"7:30 camp_4 walk",
+				"9:00 ranger_station work",
+				"12:00 village_store meal",
+				"13:00 ranger_station work",
+				"15:30 lower_yosemite_fall walk",
+				"17:00 ranger_station work",
+				"19:30 ranger_station porch",
+				"21:30 ranger_station bed"
+			],
+			"facelift": [
+				"6:00 ranger_station work",
+				"8:00 camp_4 festival",
+				"10:00 ranger_station work",
+				"12:00 village_store meal",
+				"13:00 ranger_station work",
+				"15:30 lower_yosemite_fall festival",
+				"17:00 ranger_station work",
+				"19:30 camp_4_fire fire",
+				"21:30 ranger_station bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"dick_leonard": {
+		"yosemite_village": {
+			"day": [
+				"6:00 camp_4 work",
+				"12:00 camp_4 meal",
+				"13:00 camp_4 work",
+				"17:00 village_store walk",
+				"18:30 camp_4_fire fire",
+				"22:30 camp_4 bed"
+			],
+			"wet": [
+				"6:00 camp_4 work",
+				"7:00 degnans_bakery meal",
+				"9:00 camp_4 work",
+				"12:00 village_store meal",
+				"13:00 camp_4 work",
+				"18:00 village_store porch",
+				"21:30 camp_4 bed"
+			],
+			"facelift": [
+				"6:00 camp_4 work",
+				"8:00 lower_yosemite_fall festival",
+				"12:00 camp_4 meal",
+				"13:00 cooks_meadow festival",
+				"17:00 camp_4 work",
+				"18:30 camp_4_fire fire",
+				"22:30 camp_4 bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"john_salathe": {
+		"yosemite_village": {
+			"day": [
+				"6:00 camp_4 work",
+				"7:00 degnans_bakery meal",
+				"8:30 camp_4 work",
+				"12:30 camp_4 meal",
+				"13:30 camp_4 work",
+				"19:00 camp_4_fire fire",
+				"22:00 camp_4 bed"
+			],
+			"wet": [
+				"6:00 camp_4 work",
+				"7:00 degnans_bakery meal",
+				"8:30 camp_4 work",
+				"12:30 camp_4 meal",
+				"13:30 camp_4 work",
+				"17:30 village_store porch",
+				"21:00 camp_4 bed"
+			],
+			"facelift": [
+				"6:00 camp_4 work",
+				"7:00 degnans_bakery meal",
+				"8:30 cooks_meadow festival",
+				"12:30 camp_4 meal",
+				"13:30 camp_4 work",
+				"19:00 camp_4_fire fire",
+				"22:00 camp_4 bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"bridget_degnan": {
+		"yosemite_village": {
+			"day": [
+				"5:00 degnans_bakery work",
+				"13:30 degnans_bakery meal",
+				"14:00 degnans_bakery work",
+				"18:00 cooks_meadow walk",
+				"19:30 degnans_bakery porch",
+				"21:30 degnans_bakery bed"
+			],
+			"wet": [
+				"5:00 degnans_bakery work",
+				"13:30 degnans_bakery meal",
+				"14:00 degnans_bakery work",
+				"19:30 degnans_bakery porch",
+				"21:30 degnans_bakery bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"enid_michael": {
+		"yosemite_village": {
+			"day": [
+				"5:30 yosemite_museum work",
+				"7:00 cooks_meadow walk",
+				"9:00 yosemite_museum work",
+				"12:00 degnans_bakery meal",
+				"13:00 yosemite_museum work",
+				"17:30 cooks_meadow walk",
+				"19:30 yosemite_museum porch",
+				"21:30 yosemite_museum bed"
+			],
+			"wet": [
+				"6:00 yosemite_museum work",
+				"12:00 degnans_bakery meal",
+				"13:00 yosemite_museum work",
+				"19:00 yosemite_museum porch",
+				"21:30 yosemite_museum bed"
+			],
+			"wildflower_walk": [
+				"5:30 yosemite_museum work",
+				"9:00 yosemite_museum festival",
+				"13:00 degnans_bakery meal",
+				"14:00 yosemite_museum work",
+				"17:30 cooks_meadow walk",
+				"19:30 yosemite_museum porch",
+				"21:30 yosemite_museum bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		},
+		"glacier_point": {
+			"day": [
+				"5:30 sentinel_dome walk",
+				"9:00 sentinel_dome work",
+				"12:00 snack_stand meal",
+				"13:00 sentinel_dome work",
+				"17:00 amphitheater porch",
+				"20:30 sentinel_dome bed"
+			],
+			"wet": [
+				"6:00 sentinel_dome work",
+				"7:30 geology_hut work",
+				"9:30 sentinel_dome work",
+				"12:00 geology_hut meal",
+				"13:00 sentinel_dome work",
+				"16:30 geology_hut porch",
+				"21:00 geology_hut bed"
+			],
+			"labels": {
+				"sentinel_dome": "Sentinel Dome",
+				"geology_hut": "the Geology Hut",
+				"snack_stand": "the snack stand",
+				"amphitheater": "the amphitheater"
+			}
+		}
+	},
+	"jo_tolliver": {
+		"yosemite_village": {
+			"day": [
+				"6:00 sar_site work",
+				"7:00 degnans_bakery meal",
+				"8:00 sar_site work",
+				"12:00 sar_site meal",
+				"13:00 sar_site work",
+				"18:30 camp_4_fire fire",
+				"22:00 sar_site bed"
+			],
+			"wet": [
+				"6:00 sar_site work",
+				"7:00 degnans_bakery meal",
+				"8:00 sar_site work",
+				"12:00 sar_site meal",
+				"13:00 sar_site work",
+				"22:00 sar_site bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"mateo_reyes": {
+		"yosemite_village": {
+			"day": [
+				"6:30 sar_site work",
+				"12:30 village_store meal",
+				"13:30 sar_site work",
+				"17:30 lower_yosemite_fall walk",
+				"19:00 camp_4_fire fire",
+				"22:30 sar_site bed"
+			],
+			"wet": [
+				"6:30 sar_site work",
+				"12:30 village_store meal",
+				"13:30 sar_site work",
+				"18:00 village_store porch",
+				"22:00 sar_site bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"jennie_curry": {
+		"curry_village": {
+			"day": [
+				"6:00 registration_porch work",
+				"12:00 pavilion_door meal",
+				"13:30 registration_porch work",
+				"18:00 pavilion_door meal",
+				"20:30 amphitheater fire",
+				"22:00 registration_porch bed"
+			],
+			"wet": [
+				"6:00 registration_porch work",
+				"12:00 pavilion_door meal",
+				"13:30 registration_porch work",
+				"18:00 pavilion_door meal",
+				"20:00 registration_porch porch",
+				"22:00 registration_porch bed"
+			],
+			"fourth_of_july": [
+				"6:00 registration_porch work",
+				"12:00 pavilion_door meal",
+				"13:30 registration_porch work",
+				"17:00 registration_porch festival",
+				"20:30 amphitheater fire",
+				"22:00 registration_porch bed"
+			],
+			"labels": {
+				"registration_porch": "the registration porch",
+				"pavilion_door": "the Pavilion",
+				"amphitheater": "the amphitheater",
+				"apron_trailhead": "the foot of the Apron trail",
+				"shop_door": "the Mountain Shop",
+				"plaza": "the plaza",
+				"store_door": "the store",
+				"river_bank": "the river",
+				"pool_side": "the pool",
+				"orchard": "the orchard"
+			}
+		}
+	},
+	"jules_eichorn": {
+		"curry_village": {
+			"day": [
+				"6:00 apron_trailhead work",
+				"12:00 pavilion_door meal",
+				"13:00 apron_trailhead work",
+				"19:30 amphitheater fire",
+				"21:30 apron_trailhead bed"
+			],
+			"wet": [
+				"6:00 apron_trailhead work",
+				"12:00 pavilion_door meal",
+				"13:00 apron_trailhead work",
+				"18:00 pavilion_door meal",
+				"19:30 store_door porch",
+				"21:30 apron_trailhead bed"
+			],
+			"fourth_of_july": [
+				"6:00 apron_trailhead work",
+				"12:00 pavilion_door meal",
+				"13:00 apron_trailhead work",
+				"17:00 plaza festival",
+				"20:30 amphitheater fire",
+				"22:00 apron_trailhead bed"
+			],
+			"facelift": [
+				"6:00 apron_trailhead work",
+				"8:00 plaza festival",
+				"12:00 pavilion_door meal",
+				"13:00 orchard festival",
+				"17:00 apron_trailhead work",
+				"19:30 amphitheater fire",
+				"21:30 apron_trailhead bed"
+			],
+			"labels": {
+				"registration_porch": "the registration porch",
+				"pavilion_door": "the Pavilion",
+				"amphitheater": "the amphitheater",
+				"apron_trailhead": "the foot of the Apron trail",
+				"shop_door": "the Mountain Shop",
+				"plaza": "the plaza",
+				"store_door": "the store",
+				"river_bank": "the river",
+				"pool_side": "the pool",
+				"orchard": "the orchard"
+			}
+		}
+	},
+	"wren_alvarez": {
+		"curry_village": {
+			"day": [
+				"6:00 apron_trailhead work",
+				"12:30 shop_door meal",
+				"13:30 apron_trailhead work",
+				"18:30 plaza walk",
+				"19:30 amphitheater fire",
+				"21:30 apron_trailhead bed"
+			],
+			"wet": [
+				"7:00 shop_door work",
+				"9:30 apron_trailhead work",
+				"12:30 shop_door meal",
+				"13:30 apron_trailhead work",
+				"16:30 shop_door work",
+				"19:30 store_door porch",
+				"21:30 apron_trailhead bed"
+			],
+			"facelift": [
+				"6:00 apron_trailhead work",
+				"8:00 apron_trailhead festival",
+				"12:30 apron_trailhead meal",
+				"13:15 apron_trailhead festival",
+				"18:00 plaza walk",
+				"19:30 amphitheater fire",
+				"21:30 apron_trailhead bed"
+			],
+			"fourth_of_july": [
+				"6:00 apron_trailhead work",
+				"12:30 shop_door meal",
+				"13:30 apron_trailhead work",
+				"17:00 plaza festival",
+				"20:30 amphitheater fire",
+				"22:00 apron_trailhead bed"
+			],
+			"labels": {
+				"registration_porch": "the registration porch",
+				"pavilion_door": "the Pavilion",
+				"amphitheater": "the amphitheater",
+				"apron_trailhead": "the foot of the Apron trail",
+				"shop_door": "the Mountain Shop",
+				"plaza": "the plaza",
+				"store_door": "the store",
+				"river_bank": "the river",
+				"pool_side": "the pool",
+				"orchard": "the orchard"
+			}
+		}
+	},
+	"greg": {
+		"curry_village": {
+			"day": [
+				"5:30 plaza work",
+				"6:00 river_bank work",
+				"8:30 store_door walk",
+				"9:30 plaza work",
+				"12:00 pavilion_door meal",
+				"13:00 shop_door walk",
+				"13:45 plaza work",
+				"16:00 pool_side walk",
+				"17:30 river_bank work",
+				"20:00 amphitheater fire",
+				"21:30 plaza bed"
+			],
+			"wet": [
+				"5:30 plaza work",
+				"6:00 river_bank work",
+				"8:30 store_door walk",
+				"9:30 plaza work",
+				"12:00 pavilion_door meal",
+				"13:00 shop_door walk",
+				"13:45 plaza work",
+				"17:30 river_bank work",
+				"19:30 pavilion_door porch",
+				"21:30 plaza bed"
+			],
+			"fourth_of_july": [
+				"5:30 plaza work",
+				"6:00 river_bank work",
+				"9:30 plaza work",
+				"12:00 pavilion_door meal",
+				"13:45 plaza work",
+				"17:00 plaza festival",
+				"20:30 amphitheater fire",
+				"22:00 plaza bed"
+			],
+			"labels": {
+				"registration_porch": "the registration porch",
+				"pavilion_door": "the Pavilion",
+				"amphitheater": "the amphitheater",
+				"apron_trailhead": "the foot of the Apron trail",
+				"shop_door": "the Mountain Shop",
+				"plaza": "the plaza",
+				"store_door": "the store",
+				"river_bank": "the river",
+				"pool_side": "the pool",
+				"orchard": "the orchard"
+			}
+		}
+	},
+	"galen_clark": {
+		"lamon_homestead": {
+			"day": [
+				"5:30 gate work",
+				"6:30 north_gate walk",
+				"8:30 gate work",
+				"12:00 home meal",
+				"13:00 gate work",
+				"17:30 galen_fire fire",
+				"21:30 galen_fire bed"
+			],
+			"wet": [
+				"6:00 gate work",
+				"12:00 home meal",
+				"13:00 gate work",
+				"17:30 home porch",
+				"21:30 home bed"
+			],
+			"labels": {
+				"gate": "the homestead gate",
+				"north_gate": "the north gate",
+				"home": "Lamon's cabin",
+				"galen_fire": "the campfire"
+			}
+		}
+	},
+	"james_lamon": {
+		"lamon_homestead": {
+			"day": [
+				"6:00 home work",
+				"7:30 north_gate work",
+				"9:30 home work",
+				"12:00 home meal",
+				"13:00 home work",
+				"18:00 galen_fire fire",
+				"21:00 home bed"
+			],
+			"wet": [
+				"6:30 home work",
+				"12:00 home meal",
+				"13:00 home work",
+				"17:30 home porch",
+				"21:00 home bed"
+			],
+			"labels": {
+				"home": "his cabin",
+				"galen_fire": "the campfire",
+				"north_gate": "the north gate"
+			}
+		}
+	},
+	"george_anderson": {
+		"happy_isles": {
+			"day": [
+				"6:00 arrival work",
+				"7:00 isles walk",
+				"9:00 arrival work",
+				"12:00 isles meal",
+				"13:00 arrival work",
+				"17:30 isles porch",
+				"20:30 arrival bed"
+			],
+			"wet": [
+				"6:00 arrival work",
+				"12:00 arrival meal",
+				"13:00 arrival work",
+				"18:00 arrival porch",
+				"20:30 arrival bed"
+			],
+			"labels": {
+				"arrival": "Happy Isles",
+				"isles": "the isles"
+			}
+		}
+	},
+	"beverly_johnson": {
+		"el_capitan_meadow": {
+			"day": [
+				"5:30 meadow work",
+				"7:00 the_nose work",
+				"9:30 meadow work",
+				"12:00 meadow meal",
+				"13:00 meadow work",
+				"17:30 el_cap_bridge walk",
+				"19:30 meadow porch",
+				"21:30 meadow bed"
+			],
+			"wet": [
+				"6:00 meadow work",
+				"12:00 meadow meal",
+				"13:00 meadow work",
+				"17:00 meadow porch",
+				"21:30 meadow bed"
+			],
+			"labels": {
+				"meadow": "El Capitan Meadow",
+				"the_nose": "the foot of the Nose",
+				"el_cap_bridge": "El Capitan Bridge"
+			}
+		}
+	},
+	"warren_harding": {
+		"el_capitan_meadow": {
+			"day": [
+				"7:30 meadow work",
+				"12:00 meadow meal",
+				"13:00 meadow work",
+				"16:30 the_nose work",
+				"19:00 el_cap_bridge porch",
+				"22:00 meadow bed"
+			],
+			"wet": [
+				"8:00 meadow work",
+				"12:00 meadow meal",
+				"13:00 meadow work",
+				"18:00 meadow porch",
+				"22:00 meadow bed"
+			],
+			"labels": {
+				"meadow": "El Capitan Meadow",
+				"the_nose": "the foot of the Nose",
+				"el_cap_bridge": "El Capitan Bridge"
+			}
+		}
+	},
+	"john_muir": {
+		"tuolumne_meadows": {
+			"day": [
+				"5:30 cathedral_lakes_trailhead work",
+				"6:30 meadow walk",
+				"9:30 cathedral_lakes_trailhead work",
+				"12:00 cathedral_lakes_trailhead meal",
+				"13:00 cathedral_lakes_trailhead work",
+				"16:30 meadow walk",
+				"18:30 soda_springs porch",
+				"21:30 cathedral_lakes_trailhead bed"
+			],
+			"wet": [
+				"6:00 cathedral_lakes_trailhead work",
+				"12:00 cathedral_lakes_trailhead meal",
+				"13:00 cathedral_lakes_trailhead work",
+				"17:00 tuolumne_lodge porch",
+				"21:30 cathedral_lakes_trailhead bed"
+			],
+			"labels": {
+				"cathedral_lakes_trailhead": "the Cathedral Lakes trailhead",
+				"meadow": "the meadow",
+				"soda_springs": "Soda Springs",
+				"tuolumne_lodge": "Tuolumne Lodge"
+			}
+		}
+	},
+	"royal_robbins": {
+		"the_ahwahnee": {
+			"day": [
+				"6:00 royal_arches_base work",
+				"12:00 royal_arches_base meal",
+				"13:00 royal_arches_base work",
+				"17:30 tea_lawn porch",
+				"21:00 royal_arches_base bed"
+			],
+			"wet": [
+				"7:00 front_door porch",
+				"9:30 royal_arches_base work",
+				"12:00 front_door meal",
+				"13:00 royal_arches_base work",
+				"17:00 front_door porch",
+				"21:00 royal_arches_base bed"
+			],
+			"labels": {
+				"royal_arches_base": "the foot of Royal Arches",
+				"tea_lawn": "the tea lawn",
+				"front_door": "the Ahwahnee's front door"
+			}
+		}
+	},
+	"bestor_robinson": {
+		"curry_village": {
+			"day": [
+				"6:30 apron_trailhead work",
+				"12:00 pavilion_door meal",
+				"13:00 apron_trailhead work",
+				"19:30 amphitheater fire",
+				"21:30 apron_trailhead bed"
+			],
+			"wet": [
+				"7:00 apron_trailhead work",
+				"12:00 pavilion_door meal",
+				"13:00 apron_trailhead work",
+				"18:30 store_door porch",
+				"21:30 apron_trailhead bed"
+			],
+			"fourth_of_july": [
+				"6:30 apron_trailhead work",
+				"12:00 pavilion_door meal",
+				"13:00 apron_trailhead work",
+				"17:30 plaza festival",
+				"20:30 amphitheater fire",
+				"22:00 apron_trailhead bed"
+			],
+			"labels": {
+				"registration_porch": "the registration porch",
+				"pavilion_door": "the Pavilion",
+				"amphitheater": "the amphitheater",
+				"apron_trailhead": "the foot of the Apron trail",
+				"shop_door": "the Mountain Shop",
+				"plaza": "the plaza",
+				"store_door": "the store",
+				"river_bank": "the river",
+				"pool_side": "the pool",
+				"orchard": "the orchard"
+			}
+		}
+	},
+	"joseph_grinnell": {
+		"tuolumne_meadows": {
+			"day": [
+				"6:00 soda_springs work",
+				"6:30 meadow walk",
+				"9:30 soda_springs work",
+				"12:00 soda_springs meal",
+				"13:00 soda_springs work",
+				"17:30 meadow walk",
+				"19:00 soda_springs porch",
+				"21:30 soda_springs bed"
+			],
+			"wet": [
+				"6:30 soda_springs work",
+				"12:00 soda_springs meal",
+				"13:00 soda_springs work",
+				"17:00 tuolumne_lodge porch",
+				"21:30 soda_springs bed"
+			],
+			"labels": {
+				"soda_springs": "Soda Springs",
+				"meadow": "the meadow",
+				"tuolumne_lodge": "Tuolumne Lodge"
+			}
+		},
+		"yosemite_village": {
+			"day": [
+				"6:00 yosemite_museum work",
+				"7:00 cooks_meadow walk",
+				"9:00 yosemite_museum work",
+				"12:00 degnans_bakery meal",
+				"13:00 yosemite_museum work",
+				"18:00 yosemite_museum porch",
+				"21:30 yosemite_museum bed"
+			],
+			"wet": [
+				"6:30 yosemite_museum work",
+				"12:00 degnans_bakery meal",
+				"13:00 yosemite_museum work",
+				"18:00 yosemite_museum porch",
+				"21:30 yosemite_museum bed"
+			],
+			"labels": {
+				"bests_studio": "Best's Studio",
+				"cooks_meadow": "Cook's Meadow",
+				"degnans_bakery": "Degnan's Bakery",
+				"camp_4": "Camp 4",
+				"camp_4_fire": "the Camp 4 fire",
+				"yosemite_museum": "the Museum garden",
+				"ranger_station": "the ranger station",
+				"village_store": "the Village Store",
+				"lower_yosemite_fall": "Lower Yosemite Fall",
+				"sar_site": "the SAR site"
+			}
+		}
+	},
+	"james_mccauley": {
+		"glacier_point": {
+			"day": [
+				"5:30 apron_top work",
+				"12:00 snack_stand meal",
+				"13:00 apron_top work",
+				"17:30 hotel_site work",
+				"20:30 apron_top fire",
+				"21:30 hotel_site bed"
+			],
+			"wet": [
+				"6:00 apron_top work",
+				"12:00 hotel_site meal",
+				"13:00 apron_top work",
+				"17:30 hotel_site porch",
+				"21:30 hotel_site bed"
+			],
+			"labels": {
+				"apron_top": "the point",
+				"snack_stand": "the snack stand",
+				"hotel_site": "the hotel site"
+			}
+		}
+	},
+	"marit_solberg": {
+		"badger_pass": {
+			"day": [
+				"6:00 lodge work",
+				"8:00 slopes work",
+				"9:30 lodge work",
+				"12:00 lodge meal",
+				"13:00 lodge work",
+				"16:30 slopes walk",
+				"18:00 lodge porch",
+				"21:00 lodge bed"
+			],
+			"snow": [
+				"6:00 lodge work",
+				"8:00 slopes work",
+				"9:30 lodge work",
+				"12:00 lodge meal",
+				"13:00 lodge work",
+				"16:30 slopes walk",
+				"18:00 lodge porch",
+				"21:00 lodge bed"
+			],
+			"wet": [
+				"7:00 lodge work",
+				"12:00 lodge meal",
+				"13:00 lodge work",
+				"18:00 lodge porch",
+				"21:00 lodge bed"
+			],
+			"labels": {
+				"lodge": "the Nordic Center",
+				"slopes": "the ski slopes"
+			}
+		}
+	}
+}

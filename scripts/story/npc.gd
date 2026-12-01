@@ -101,6 +101,24 @@ var _home_at := HOME_FROM
 var _rain_stay := false
 var _region_dirty := true
 var _world: Node
+## The region whose routine (Routines) they keep, "" for none; which of its
+## days holds today, and the date it was picked on.
+var _routine_region := ""
+var _day_kind := ""
+var _routine_date := -1
+## The clock at the last routine check, to catch a jump (a night's sleep, a
+## trip) and put them where the new hour has them.
+var _checked_minutes := -1
+## False until their first look at the clock, which puts them properly at
+## their stop: when they're made, the doors laid over the region after them
+## (and their doorsteps, see _off_doorsteps) aren't there yet.
+var _settled := false
+var _last_jump := 0
+## What they bump into when not walking between stops. On the way (by the
+## walk grid's open ground) they pass through people, and you through them,
+## rather than jam in a crowd at a door or stand in a doorway you come out of.
+var _rest_mask := 0
+var _passing := false
 ## Looking at you while you stand near (see _notice_player).
 var _noticing := false
 var _notice_check := 0.0
@@ -131,6 +149,15 @@ const STROLL := 72.0
 ## How fast people walk between stops (pixels a second): a purposeful walk,
 ## quicker than a stroll, slower than the player.
 const TRAVEL_SPEED := 56.0
+## Minutes the clock can move between two looks before it counts as a jump
+## (see _keep_up).
+const JUMP_MINUTES := 30
+## A jump this long (a night's sleep, a long trip) puts them at their stop
+## even in sight: you weren't watching the hours go by.
+const LONG_JUMP := 120
+## How far people keep from a doorstep when they stop by a building.
+const KEEP_OFF_DOOR := 52.0
+const DOORSTEP_DEPTH := 80.0
 ## A friend (this many hearts or more) waves when you walk up, once a day,
 ## from within GREET_REACH px.
 const GREET_HEARTS := 1
@@ -202,6 +229,11 @@ func _ready() -> void:
 	_rng.seed = _name_hash
 	_wait = _rng.randf_range(0.5, 3.0)
 	_stops = parse_timetable(timetable)
+	# The main cast's days are kept in data/park/routines.json.
+	if character and home_region and Routines.has(character.id, home_region.region_id):
+		_routine_region = home_region.region_id
+		timetable = PackedStringArray(Routines.data()[character.id][_routine_region].get("day", []))
+		_pick_day()
 	if not _stops.is_empty():
 		# Start the day where the timetable has them now.
 		_stop = stop_index(GameClock.minutes)
@@ -212,6 +244,7 @@ func _ready() -> void:
 			global_position = at
 			_home = at
 			_target = at
+		_checked_minutes = GameClock.minutes
 	# Wanderers (and quest givers, who stroll by day) bump into the map
 	# (layer 1) and the player (layer 2).
 	collision_mask = 3 if wander_radius > 0.0 or not _stops.is_empty() or (character and not character.visitor) else 0
@@ -289,7 +322,8 @@ func _idle_life(delta: float) -> void:
 	_show_frame()
 	if _talking:
 		return
-	var dozing_now := character != null and not character.visitor and not stands_still and is_dozing_hour()
+	var dozing_now := character != null and not character.visitor and not stands_still \
+		and (is_dozing_hour() or activity() == "bed")
 	_dozing = standing and dozing_now
 	if not standing:
 		_glance_back = Vector2i.ZERO
@@ -314,7 +348,9 @@ func _idle_life(delta: float) -> void:
 			_glance = _rng.randf_range(GLANCE_MIN, GLANCE_MAX)
 			_glances += 1
 			if _glances % GLANCES_PER_HABIT == 0 and not _dozing and _pose_left == 0.0 and character:
-				_beats = IdleHabits.beats_for(character.id, _rng)
+				_beats = Routines.beats_for(activity(), _rng)
+				if _beats.is_empty():
+					_beats = IdleHabits.beats_for(character.id, _rng)
 				_next_beat()
 		else:
 			_glance_back = facing
@@ -577,12 +613,17 @@ func _refresh_stay() -> void:
 func _process(delta: float) -> void:
 	_idle_life(delta)
 	_routine_check -= delta
+	# a jump of the clock is seen at once, not at the next look
+	if _checked_minutes >= 0 and _jump_size() > JUMP_MINUTES:
+		_routine_check = 0.0
 	# Visitors keep hours; people with quests keep a timetable if they have
 	# one (always out: they stand at their first stop overnight).
 	if _routine_check > 0.0 or character == null or (not character.visitor and _stops.is_empty()):
 		return
 	_routine_check = 0.5
 	_follow_region()
+	if not _talking and not _stops.is_empty():
+		_keep_up()
 	var out := is_out()
 	if _stops.is_empty():
 		if out != _out and not _talking:
@@ -594,6 +635,10 @@ func _process(delta: float) -> void:
 		# home time: walk back to the first stop, then go in (see _arrive)
 		_heading_home = true
 		_go_to(_stops[0][1])
+	elif out and _out and _heading_home:
+		# the clock's gone back (a test, or a load) before they got home
+		_heading_home = false
+		_stop = -1
 	elif out and not _out:
 		# morning: out of the door at home
 		_heading_home = false
@@ -609,29 +654,96 @@ func _process(delta: float) -> void:
 			_go_to(_stops[now][1])
 
 
-## [param lines] ("9:00 plaza", "13:30 pool_side") as [minutes, spot] pairs
-## in time order. Lines that don't read are skipped with a warning.
+## A new day may be a wet one or a festival (Routines): today's stops then.
+## And when the clock has jumped (a night's sleep, a trip, the time set in a
+## test), they're put straight at the stop the new hour has them at rather
+## than walking there in front of you.
+func _keep_up() -> void:
+	_last_jump = _jump_size() if _checked_minutes >= 0 else 0
+	var jumped := _last_jump > JUMP_MINUTES
+	_checked_minutes = GameClock.minutes
+	if _routine_region != "" and _date_key() != _routine_date:
+		var kind := _day_kind
+		_pick_day()
+		jumped = jumped or kind != _day_kind
+	var first := not _settled
+	_settled = true
+	if first and _stop >= 0 and _stop < _stops.size() and _stops[_stop][1] != spot and _route.is_empty():
+		jumped = true
+	elif not jumped or (_on_screen() and _last_jump < LONG_JUMP):
+		return
+	if (character and character.visitor and not _out) or _heading_home:
+		return
+	_stop = stop_index(GameClock.minutes)
+	# (the first time, only off a doorstep: the walk grid can wait till they
+	# walk, rather than be built while the area is still coming in)
+	var at: Variant = _spot_position(_stops[_stop][1], not first)
+	if at == null:
+		return
+	global_position = at
+	_home = at
+	_target = at
+	_route = PackedVector2Array()
+	velocity = Vector2.ZERO
+	_update_frame(false)
+
+
+## True if you can see them now (then they walk, rather than appear).
+func _on_screen() -> bool:
+	if not is_visible_in_tree() or get_viewport() == null:
+		return false
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	return view.grow(32.0).has_point(global_position)
+
+
+## Minutes the clock has moved since the last look, either way round the
+## day (a jump from 11 PM to 1 AM is two hours).
+func _jump_size() -> int:
+	var moved := absi(GameClock.minutes - _checked_minutes)
+	return mini(moved, 24 * 60 - moved)
+
+
+## Today's stops from their routine (Routines.stops_for).
+func _pick_day() -> void:
+	_routine_date = _date_key()
+	_day_kind = Routines.day_kind(character.id, _routine_region)
+	_stops = Routines.stops_of(character.id, _routine_region, _day_kind)
+	_stop = -1
+
+
+static func _date_key() -> int:
+	return (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
+
+
+## What they're doing at the stop they're at (Routines.ACTIVITIES): "" when
+## walking between stops or keeping no timetable.
+func activity() -> String:
+	if _stops.is_empty() or not _route.is_empty() or _heading_home:
+		return ""
+	var stop: Array = _stops[stop_index(GameClock.minutes)]
+	return str(stop[2]) if stop.size() > 2 else ""
+
+
+## [param lines] ("9:00 plaza", "13:30 pool_side", "19:30 camp_4_fire fire")
+## as [minutes, spot, activity] in time order (activity is "" when the line
+## names none; see Routines.ACTIVITIES). Lines that don't read are skipped with a warning.
 static func parse_timetable(lines: PackedStringArray) -> Array:
 	var stops := []
 	for line in lines:
 		var parts := line.strip_edges().split(" ", false)
-		var clock := parts[0].split(":") if parts.size() == 2 else PackedStringArray()
+		var clock := parts[0].split(":") if parts.size() == 2 or parts.size() == 3 else PackedStringArray()
 		if clock.size() != 2 or not clock[0].is_valid_int() or not clock[1].is_valid_int():
 			push_warning("timetable: can't read '%s'" % line)
 			continue
-		stops.append([int(clock[0]) * 60 + int(clock[1]), parts[1]])
+		stops.append([int(clock[0]) * 60 + int(clock[1]), parts[1], parts[2] if parts.size() == 3 else ""])
 	stops.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	return stops
 
 
 ## Which stop of the timetable holds at [param minutes] past midnight: the
-## last one begun, or home (the first) before the day's first stop.
+## last one begun, or before the day's first stop, last night's (the last).
 func stop_index(minutes: int) -> int:
-	var index := 0
-	for i in _stops.size():
-		if _stops[i][0] <= minutes:
-			index = i
-	return index
+	return maxi(Routines.stop_at(_stops, minutes), 0)
 
 
 ## Where this person stands at [param spot_name]: the marker, moved a little
@@ -643,13 +755,33 @@ func _spot_position(spot_name: String, snap := true) -> Variant:
 	if marker == null:
 		push_warning("%s: no spot named '%s'" % [name, spot_name])
 		return null
-	var nudge := Vector2.from_angle(float(absi(hash(name + spot_name)) % 628) / 100.0) * 20.0
+	# round a fire or an evening program, a ring of them, not a huddle
+	var ring := 40.0 if spot_name.contains("fire") or spot_name == "amphitheater" else 20.0
+	var nudge := Vector2.from_angle(float(absi(hash(name + spot_name)) % 628) / 100.0) * ring
 	# at their own spot they stand just where the scene puts them
 	if spot_name == spot:
 		nudge = offset
 	var at := marker.global_position + nudge
+	# never on a doorstep, in the way of the door
+	if spot_name != spot:
+		at = _off_doorsteps(region, at)
 	if snap:
 		at = WalkGrid.of(region).nearest_open(at)
+		# (the open ground nearest may be back on the step)
+		if spot_name != spot and _off_doorsteps(region, at) != at:
+			at = WalkGrid.of(region).nearest_open(_off_doorsteps(region, _off_doorsteps(region, at)))
+	return at
+
+
+## [param at], moved to one side if it's in front of a building's door
+## (BuildingDoor), so nobody stands in the way of it.
+static func _off_doorsteps(region: Region, at: Vector2) -> Vector2:
+	for door: Node2D in region.find_children("*", "BuildingDoor", true, false):
+		var step := door.global_position
+		var dx := at.x - step.x
+		if absf(dx) < KEEP_OFF_DOOR and at.y > step.y - 16.0 and at.y < step.y + DOORSTEP_DEPTH:
+			var side := signf(dx) if absf(dx) > 1.0 else 1.0
+			at.x = step.x + side * (KEEP_OFF_DOOR + absf(dx) * 0.5)
 	return at
 
 
@@ -756,6 +888,9 @@ func _draw() -> void:
 func roam_radius() -> float:
 	if stands_still:
 		return 0.0
+	var doing := activity()
+	if doing != "" and not Routines.ACTIVITIES.get(doing, {}).get("stroll", true):
+		return 0.0
 	if character == null or character.visitor:
 		return wander_radius
 	var hour := GameClock.minutes / 60.0
@@ -770,6 +905,15 @@ func roam_radius() -> float:
 
 func _physics_process(delta: float) -> void:
 	_follow_region()
+	if not _route.is_empty() and not _passing:
+		_passing = true
+		_rest_mask = collision_mask
+		collision_mask = 0
+		collision_layer = 0
+	elif _route.is_empty() and _passing:
+		_passing = false
+		collision_mask = _rest_mask
+		collision_layer = 1 if _out and is_here() else 0
 	if _talking or not visible:
 		return
 	if not _route.is_empty():
