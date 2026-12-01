@@ -19,6 +19,10 @@ const STEP := 0.09
 const ICON := Vector2(16, 16)
 ## The headings of one-line entries sit in a column this wide, like a ledger.
 const HEADING_WIDTH := 92.0
+## A long day lists this many names on a line, then "and 3 more"; and this
+## many chips (items, gear), so the page stays a page.
+const MAX_NAMES := 6
+const MAX_CHIPS := 12
 
 var _panel: PanelContainer
 var _column: VBoxContainer
@@ -144,7 +148,11 @@ func _list(heading: String, names: PackedStringArray) -> void:
 	var head := _label(heading, HEADING)
 	head.custom_minimum_size.x = HEADING_WIDTH
 	row.add_child(head)
-	var text := _label("  ·  ".join(names))
+	var shown := names
+	if names.size() > MAX_NAMES:
+		shown = names.slice(0, MAX_NAMES)
+		shown.append("and %d more" % (names.size() - MAX_NAMES))
+	var text := _label("  ·  ".join(shown))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
@@ -164,7 +172,11 @@ func _chips(heading: String, counts: Dictionary, describe: Callable) -> void:
 	flow.custom_minimum_size.x = PANEL_SIZE.x - 16
 	_column.add_child(flow)
 	var badge_style := MenuInput.card_style(4.0, 5.0, 2.0, 2.0)
+	var more := 0
 	for id: String in counts:
+		if flow.get_child_count() >= MAX_CHIPS:
+			more += 1
+			continue
 		var info: Array = describe.call(id)
 		var badge := PanelContainer.new()
 		badge.add_theme_stylebox_override("panel", badge_style)
@@ -183,6 +195,12 @@ func _chips(heading: String, counts: Dictionary, describe: Callable) -> void:
 		badge.add_child(chip)
 		flow.add_child(badge)
 		_hide(badge)
+	if more > 0:
+		var rest := PanelContainer.new()
+		rest.add_theme_stylebox_override("panel", badge_style)
+		rest.add_child(_label("and %d more" % more, DIM))
+		flow.add_child(rest)
+		_hide(rest)
 
 
 func _hide(control: Control) -> void:
@@ -191,6 +209,7 @@ func _hide(control: Control) -> void:
 
 
 func _process(delta: float) -> void:
+	_shrink_to_fit()
 	_panel.modulate.a = minf(1.0, _panel.modulate.a + delta * 5.0)
 	if _queue.is_empty():
 		if not _done:
@@ -204,6 +223,20 @@ func _process(delta: float) -> void:
 		var next: Control = _queue.pop_front()
 		create_tween().tween_property(next, "modulate:a", 1.0, 0.15)
 		Sound.play("ui_move", -4.0, 0.1)
+
+
+## A page taller than the screen (a very full day) shrinks to fit it, so
+## nothing runs off the top and bottom. Everything is built before the first
+## frame, so its height is known by then.
+func _shrink_to_fit() -> void:
+	var room := UiScale.SCREEN.y - 8.0
+	var tall := _panel.get_combined_minimum_size().y
+	if tall > room:
+		var ratio := room / tall
+		_panel.pivot_offset = Vector2(_panel.size.x / 2.0, 0.0)
+		_panel.scale = Vector2(ratio, ratio)
+	else:
+		_panel.scale = Vector2.ONE
 
 
 ## Shows everything at once (the first press), then closes (the second).
