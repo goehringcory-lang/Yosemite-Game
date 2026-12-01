@@ -13,359 +13,380 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_wildflowers_c.png" id="11_0bdxv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_sedge.png" id="11_hor0f"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_b.png" id="11_jxlwl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_cornlily.png" id="13_0bdxv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_wildflowers_a.png" id="13_5cdhf"]
 
-[node name="WildDressing" type="Node2D" unique_id=63647727]
+[node name="WildDressing" type="Node2D" unique_id=1600116735]
 y_sort_enabled = true
 
-[node name="GroundDetail" type="Node2D" parent="." unique_id=1924128074]
+[node name="GroundDetail" type="Node2D" parent="." unique_id=545614904]
 z_index = -8
 
-[node name="WildPebbles1" type="Sprite2D" parent="GroundDetail" unique_id=594805205]
+[node name="WildPebbles1" type="Sprite2D" parent="GroundDetail" unique_id=109800129]
 use_parent_material = true
 position = Vector2(73, 508)
 texture = ExtResource("1_lyklg")
 
-[node name="WildLeaves1" type="Sprite2D" parent="GroundDetail" unique_id=1654695468]
+[node name="WildLeaves1" type="Sprite2D" parent="GroundDetail" unique_id=273941455]
 use_parent_material = true
 position = Vector2(842, 501)
 texture = ExtResource("2_hor0f")
 
-[node name="WildNeedlesB1" type="Sprite2D" parent="GroundDetail" unique_id=1182585516]
+[node name="WildNeedlesB1" type="Sprite2D" parent="GroundDetail" unique_id=119945050]
 use_parent_material = true
 position = Vector2(980, 504)
 texture = ExtResource("3_0bdxv")
 
-[node name="WildNeedlesA1" type="Sprite2D" parent="GroundDetail" unique_id=302912389]
+[node name="WildNeedlesA1" type="Sprite2D" parent="GroundDetail" unique_id=1975742443]
 use_parent_material = true
 position = Vector2(2231, 495)
 texture = ExtResource("4_5cdhf")
 
-[node name="WildNeedlesB2" type="Sprite2D" parent="GroundDetail" unique_id=2028688447]
+[node name="WildNeedlesB2" type="Sprite2D" parent="GroundDetail" unique_id=1425417181]
 use_parent_material = true
 position = Vector2(2314, 504)
 texture = ExtResource("3_0bdxv")
 flip_h = true
 
-[node name="WildTwigs1" type="Sprite2D" parent="GroundDetail" unique_id=1728482999]
+[node name="WildTwigs1" type="Sprite2D" parent="GroundDetail" unique_id=426994841]
 use_parent_material = true
 position = Vector2(568, 531)
 texture = ExtResource("5_565wq")
 
-[node name="WildCones1" type="Sprite2D" parent="GroundDetail" unique_id=840020938]
+[node name="WildCones1" type="Sprite2D" parent="GroundDetail" unique_id=734133336]
 use_parent_material = true
 position = Vector2(903, 537)
 texture = ExtResource("6_n73vu")
 
-[node name="WildNeedlesA2" type="Sprite2D" parent="GroundDetail" unique_id=838449805]
+[node name="WildNeedlesA2" type="Sprite2D" parent="GroundDetail" unique_id=400288791]
 use_parent_material = true
 position = Vector2(938, 530)
 texture = ExtResource("4_5cdhf")
 
-[node name="WildTwigs2" type="Sprite2D" parent="GroundDetail" unique_id=1200008476]
+[node name="WildTwigs2" type="Sprite2D" parent="GroundDetail" unique_id=131512724]
 use_parent_material = true
 position = Vector2(1136, 525)
 texture = ExtResource("5_565wq")
 
-[node name="WildLeaves2" type="Sprite2D" parent="GroundDetail" unique_id=879366911]
+[node name="WildLeaves2" type="Sprite2D" parent="GroundDetail" unique_id=1672017522]
 use_parent_material = true
 position = Vector2(2483, 527)
 texture = ExtResource("2_hor0f")
 flip_h = true
 
-[node name="WildTwigs3" type="Sprite2D" parent="GroundDetail" unique_id=390699202]
+[node name="WildTwigs3" type="Sprite2D" parent="GroundDetail" unique_id=1876921030]
 use_parent_material = true
 position = Vector2(456, 571)
 texture = ExtResource("5_565wq")
 
-[node name="WildPebbles2" type="Sprite2D" parent="GroundDetail" unique_id=2017384684]
+[node name="WildPebbles2" type="Sprite2D" parent="GroundDetail" unique_id=700042522]
 use_parent_material = true
 position = Vector2(1131, 567)
 texture = ExtResource("1_lyklg")
 flip_h = true
 
-[node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=639568634]
+[node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=487515617]
 use_parent_material = true
 position = Vector2(2381, 565)
 texture = ExtResource("3_0bdxv")
 flip_h = true
 
-[node name="WildLeaves3" type="Sprite2D" parent="GroundDetail" unique_id=114441401]
+[node name="WildLeaves3" type="Sprite2D" parent="GroundDetail" unique_id=1671245946]
 use_parent_material = true
 position = Vector2(2449, 555)
 texture = ExtResource("2_hor0f")
 flip_h = true
 
-[node name="WildCones2" type="Sprite2D" parent="GroundDetail" unique_id=864371748]
+[node name="WildLeaves4" type="Sprite2D" parent="GroundDetail" unique_id=1064980954]
 use_parent_material = true
-position = Vector2(472, 596)
-texture = ExtResource("6_n73vu")
-flip_h = true
+position = Vector2(713, 591)
+texture = ExtResource("2_hor0f")
 
-[node name="WildNeedlesB4" type="Sprite2D" parent="GroundDetail" unique_id=121823076]
+[node name="WildNeedlesB4" type="Sprite2D" parent="GroundDetail" unique_id=1124151780]
 use_parent_material = true
-position = Vector2(622, 605)
+position = Vector2(1771, 596)
 texture = ExtResource("3_0bdxv")
-flip_h = true
 
-[node name="WildPebbles3" type="Sprite2D" parent="GroundDetail" unique_id=286715590]
+[node name="WildLeaves5" type="Sprite2D" parent="GroundDetail" unique_id=128201150]
 use_parent_material = true
-position = Vector2(1527, 597)
-texture = ExtResource("1_lyklg")
-flip_h = true
+position = Vector2(1807, 598)
+texture = ExtResource("2_hor0f")
 
-[node name="WildCones3" type="Sprite2D" parent="GroundDetail" unique_id=1599545552]
+[node name="WildTwigs4" type="Sprite2D" parent="GroundDetail" unique_id=1714805981]
 use_parent_material = true
-position = Vector2(328, 618)
-texture = ExtResource("6_n73vu")
-
-[node name="WildTwigs4" type="Sprite2D" parent="GroundDetail" unique_id=890780053]
-use_parent_material = true
-position = Vector2(566, 636)
+position = Vector2(268, 631)
 texture = ExtResource("5_565wq")
 
-[node name="WildCones4" type="Sprite2D" parent="GroundDetail" unique_id=977960159]
+[node name="WildCones2" type="Sprite2D" parent="GroundDetail" unique_id=719290366]
 use_parent_material = true
-position = Vector2(2166, 630)
+position = Vector2(296, 618)
 texture = ExtResource("6_n73vu")
 
-[node name="WildPebbles4" type="Sprite2D" parent="GroundDetail" unique_id=2078982392]
+[node name="WildTwigs5" type="Sprite2D" parent="GroundDetail" unique_id=353848545]
 use_parent_material = true
-position = Vector2(1739, 779)
-texture = ExtResource("1_lyklg")
-
-[node name="WildTwigs5" type="Sprite2D" parent="GroundDetail" unique_id=2033606699]
-use_parent_material = true
-position = Vector2(2036, 781)
+position = Vector2(534, 636)
 texture = ExtResource("5_565wq")
 
-[node name="WildCones5" type="Sprite2D" parent="GroundDetail" unique_id=130412995]
+[node name="WildCones3" type="Sprite2D" parent="GroundDetail" unique_id=2058794625]
 use_parent_material = true
-position = Vector2(121, 823)
+position = Vector2(2006, 630)
 texture = ExtResource("6_n73vu")
+
+[node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=1862659378]
+use_parent_material = true
+position = Vector2(103, 828)
+texture = ExtResource("5_565wq")
 flip_h = true
 
-[node name="WildPebbles5" type="Sprite2D" parent="GroundDetail" unique_id=2056603859]
+[node name="WildTwigs7" type="Sprite2D" parent="GroundDetail" unique_id=1024790218]
 use_parent_material = true
-position = Vector2(2186, 812)
-texture = ExtResource("1_lyklg")
-
-[node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=3737733]
-use_parent_material = true
-position = Vector2(440, 844)
+position = Vector2(2130, 812)
 texture = ExtResource("5_565wq")
 
-[node name="WildCones6" type="Sprite2D" parent="GroundDetail" unique_id=1076444992]
+[node name="WildNeedlesB5" type="Sprite2D" parent="GroundDetail" unique_id=1071707084]
 use_parent_material = true
-position = Vector2(492, 849)
+position = Vector2(247, 848)
+texture = ExtResource("3_0bdxv")
+
+[node name="WildTwigs8" type="Sprite2D" parent="GroundDetail" unique_id=169662251]
+use_parent_material = true
+position = Vector2(408, 844)
+texture = ExtResource("5_565wq")
+
+[node name="WildCones4" type="Sprite2D" parent="GroundDetail" unique_id=170626121]
+use_parent_material = true
+position = Vector2(460, 849)
 texture = ExtResource("6_n73vu")
 
-[node name="WildPebbles6" type="Sprite2D" parent="GroundDetail" unique_id=1083418887]
+[node name="WildTwigs9" type="Sprite2D" parent="GroundDetail" unique_id=1329188689]
 use_parent_material = true
-position = Vector2(2253, 856)
-texture = ExtResource("1_lyklg")
-flip_h = true
+position = Vector2(2419, 859)
+texture = ExtResource("5_565wq")
 
-[node name="WildPebbles7" type="Sprite2D" parent="GroundDetail" unique_id=253673362]
+[node name="WildLeaves6" type="Sprite2D" parent="GroundDetail" unique_id=535607475]
 use_parent_material = true
-position = Vector2(694, 947)
-texture = ExtResource("1_lyklg")
+position = Vector2(2477, 916)
+texture = ExtResource("2_hor0f")
 
-[node name="WildPebbles8" type="Sprite2D" parent="GroundDetail" unique_id=1500135677]
+[node name="WildPebbles3" type="Sprite2D" parent="GroundDetail" unique_id=2073532688]
 use_parent_material = true
 position = Vector2(433, 1019)
 texture = ExtResource("1_lyklg")
 
-[node name="WildNeedlesA3" type="Sprite2D" parent="GroundDetail" unique_id=619948448]
+[node name="WildNeedlesA3" type="Sprite2D" parent="GroundDetail" unique_id=991698964]
 use_parent_material = true
-position = Vector2(244, 1051)
+position = Vector2(2256, 1007)
 texture = ExtResource("4_5cdhf")
 
-[node name="WildCones7" type="Sprite2D" parent="GroundDetail" unique_id=222254689]
+[node name="WildNeedlesB6" type="Sprite2D" parent="GroundDetail" unique_id=1153102624]
 use_parent_material = true
-position = Vector2(360, 1036)
-texture = ExtResource("6_n73vu")
-flip_h = true
-
-[node name="WildNeedlesB5" type="Sprite2D" parent="GroundDetail" unique_id=1002314905]
-use_parent_material = true
-position = Vector2(2254, 1045)
+position = Vector2(2446, 1045)
 texture = ExtResource("3_0bdxv")
 flip_h = true
 
-[node name="WildNeedlesB6" type="Sprite2D" parent="GroundDetail" unique_id=1509217066]
+[node name="WildNeedlesB7" type="Sprite2D" parent="GroundDetail" unique_id=945567192]
 use_parent_material = true
-position = Vector2(333, 1107)
+position = Vector2(429, 1107)
 texture = ExtResource("3_0bdxv")
 
-[node name="WildNeedlesA4" type="Sprite2D" parent="GroundDetail" unique_id=826894916]
+[node name="WildNeedlesA4" type="Sprite2D" parent="GroundDetail" unique_id=2061218506]
 use_parent_material = true
-position = Vector2(2511, 1107)
+position = Vector2(431, 1139)
 texture = ExtResource("4_5cdhf")
 flip_h = true
 
-[node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=1982684302]
+[node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=158784003]
 use_parent_material = true
-position = Vector2(679, 1137)
+position = Vector2(775, 1137)
 texture = ExtResource("4_5cdhf")
 
-[node name="WildPebbles9" type="Sprite2D" parent="GroundDetail" unique_id=697015899]
+[node name="WildPebbles4" type="Sprite2D" parent="GroundDetail" unique_id=690167266]
 use_parent_material = true
-position = Vector2(809, 1145)
+position = Vector2(905, 1145)
 texture = ExtResource("1_lyklg")
 flip_h = true
 
-[node name="WildTwigs7" type="Sprite2D" parent="GroundDetail" unique_id=1349961278]
+[node name="WildTwigs10" type="Sprite2D" parent="GroundDetail" unique_id=2033046145]
 use_parent_material = true
-position = Vector2(2058, 1143)
+position = Vector2(2154, 1143)
 texture = ExtResource("5_565wq")
 
-[node name="WildNeedlesB7" type="Sprite2D" parent="GroundDetail" unique_id=831067504]
+[node name="WildNeedlesB8" type="Sprite2D" parent="GroundDetail" unique_id=426870370]
 use_parent_material = true
-position = Vector2(2507, 1139)
+position = Vector2(395, 1171)
 texture = ExtResource("3_0bdxv")
 
-[node name="WildNeedlesA6" type="Sprite2D" parent="GroundDetail" unique_id=1964681181]
+[node name="WildCones5" type="Sprite2D" parent="GroundDetail" unique_id=2101135635]
 use_parent_material = true
-position = Vector2(2070, 1169)
-texture = ExtResource("4_5cdhf")
+position = Vector2(889, 1170)
+texture = ExtResource("6_n73vu")
 
-[node name="WildNeedlesB8" type="Sprite2D" parent="GroundDetail" unique_id=2026747711]
+[node name="WildTwigs11" type="Sprite2D" parent="GroundDetail" unique_id=1817804578]
 use_parent_material = true
-position = Vector2(1176, 1195)
-texture = ExtResource("3_0bdxv")
+position = Vector2(810, 1198)
+texture = ExtResource("5_565wq")
 
-[node name="WildLeaves4" type="Sprite2D" parent="GroundDetail" unique_id=106044518]
+[node name="WildCones6" type="Sprite2D" parent="GroundDetail" unique_id=1127854198]
 use_parent_material = true
-position = Vector2(56, 1237)
+position = Vector2(1236, 1203)
+texture = ExtResource("6_n73vu")
+flip_h = true
+
+[node name="WildLeaves7" type="Sprite2D" parent="GroundDetail" unique_id=539276934]
+use_parent_material = true
+position = Vector2(504, 1237)
 texture = ExtResource("2_hor0f")
 flip_h = true
 
-[node name="WildNeedlesA7" type="Sprite2D" parent="GroundDetail" unique_id=957550705]
+[node name="WildTwigs12" type="Sprite2D" parent="GroundDetail" unique_id=821244087]
 use_parent_material = true
-position = Vector2(2251, 1232)
+position = Vector2(1363, 1229)
+texture = ExtResource("5_565wq")
+
+[node name="WildNeedlesA6" type="Sprite2D" parent="GroundDetail" unique_id=1942839484]
+use_parent_material = true
+position = Vector2(75, 1296)
 texture = ExtResource("4_5cdhf")
 flip_h = true
 
-[node name="WildCones8" type="Sprite2D" parent="GroundDetail" unique_id=1149384910]
+[node name="WildCones7" type="Sprite2D" parent="GroundDetail" unique_id=355695148]
 use_parent_material = true
-position = Vector2(39, 1308)
+position = Vector2(167, 1340)
 texture = ExtResource("6_n73vu")
 
-[node name="WildNeedlesB9" type="Sprite2D" parent="GroundDetail" unique_id=1236458923]
+[node name="WildNeedlesB9" type="Sprite2D" parent="GroundDetail" unique_id=861800860]
 use_parent_material = true
-position = Vector2(110, 1301)
+position = Vector2(238, 1333)
 texture = ExtResource("3_0bdxv")
 
-[node name="WildTwigs8" type="Sprite2D" parent="GroundDetail" unique_id=1572090090]
+[node name="WildCones8" type="Sprite2D" parent="GroundDetail" unique_id=978373837]
 use_parent_material = true
-position = Vector2(168, 1294)
+position = Vector2(311, 1365)
+texture = ExtResource("6_n73vu")
+flip_h = true
+
+[node name="WildTwigs13" type="Sprite2D" parent="GroundDetail" unique_id=1613810417]
+use_parent_material = true
+position = Vector2(81, 1395)
 texture = ExtResource("5_565wq")
 flip_h = true
 
-[node name="WildNeedlesB10" type="Sprite2D" parent="GroundDetail" unique_id=1437820638]
+[node name="WildCones9" type="Sprite2D" parent="GroundDetail" unique_id=1080934650]
 use_parent_material = true
-position = Vector2(209, 1332)
-texture = ExtResource("3_0bdxv")
+position = Vector2(115, 1404)
+texture = ExtResource("6_n73vu")
+
+[node name="WildNeedlesA7" type="Sprite2D" parent="GroundDetail" unique_id=1628819384]
+use_parent_material = true
+position = Vector2(114, 1430)
+texture = ExtResource("4_5cdhf")
 flip_h = true
 
-[node name="WildNeedlesB11" type="Sprite2D" parent="GroundDetail" unique_id=1382589381]
+[node name="WildCones10" type="Sprite2D" parent="GroundDetail" unique_id=171271460]
 use_parent_material = true
-position = Vector2(344, 1420)
-texture = ExtResource("3_0bdxv")
-
-[node name="WildCones9" type="Sprite2D" parent="GroundDetail" unique_id=1259991044]
-use_parent_material = true
-position = Vector2(1927, 1431)
+position = Vector2(826, 1421)
 texture = ExtResource("6_n73vu")
 flip_h = true
 
-[node name="WildCones10" type="Sprite2D" parent="GroundDetail" unique_id=1655471999]
+[node name="WildTwigs14" type="Sprite2D" parent="GroundDetail" unique_id=1523131839]
 use_parent_material = true
-position = Vector2(2090, 1430)
-texture = ExtResource("6_n73vu")
+position = Vector2(1042, 1437)
+texture = ExtResource("5_565wq")
 flip_h = true
 
-[node name="PlantFernA1" type="Sprite2D" parent="." unique_id=663869388]
+[node name="WildPebbles5" type="Sprite2D" parent="GroundDetail" unique_id=1341582808]
+use_parent_material = true
+position = Vector2(1742, 1419)
+texture = ExtResource("1_lyklg")
+
+[node name="PlantFernA1" type="Sprite2D" parent="." unique_id=1444643627]
 position = Vector2(234, 527)
 texture = ExtResource("7_kohgb")
 offset = Vector2(0, -30)
 
-[node name="PlantMushrooms1" type="Sprite2D" parent="." unique_id=1839195348]
+[node name="PlantMushrooms1" type="Sprite2D" parent="." unique_id=1842499991]
 position = Vector2(2386, 531)
 texture = ExtResource("8_g28kp")
 offset = Vector2(0, -12)
 
-[node name="PlantBracken1" type="Sprite2D" parent="." unique_id=857981446]
+[node name="PlantBracken1" type="Sprite2D" parent="." unique_id=781695635]
 position = Vector2(524, 564)
 texture = ExtResource("9_asenm")
 offset = Vector2(0, -28)
 flip_h = true
 
-[node name="WildSeedling1" type="Sprite2D" parent="." unique_id=1149969259]
+[node name="WildSeedling1" type="Sprite2D" parent="." unique_id=9806238]
 position = Vector2(2292, 561)
 texture = ExtResource("10_xx7oi")
 offset = Vector2(0, -11)
 
-[node name="PlantMushrooms2" type="Sprite2D" parent="." unique_id=1027678411]
-position = Vector2(2518, 793)
-texture = ExtResource("8_g28kp")
-offset = Vector2(0, -12)
-flip_h = true
-
-[node name="PlantFernA2" type="Sprite2D" parent="." unique_id=1831910341]
-position = Vector2(369, 906)
+[node name="PlantFernA2" type="Sprite2D" parent="." unique_id=1115451655]
+position = Vector2(615, 593)
 texture = ExtResource("7_kohgb")
 offset = Vector2(0, -30)
+flip_h = true
 
-[node name="PlantWildflowersC1" type="Sprite2D" parent="." unique_id=264036206]
-position = Vector2(523, 919)
+[node name="PlantWildflowersC1" type="Sprite2D" parent="." unique_id=509470845]
+position = Vector2(1050, 817)
 texture = ExtResource("11_0bdxv")
 offset = Vector2(0, -16)
 flip_h = true
 
-[node name="WildSedge1" type="Sprite2D" parent="." unique_id=285363483]
-position = Vector2(1869, 909)
+[node name="PlantWildflowersA1" type="Sprite2D" parent="." unique_id=841951521]
+position = Vector2(2037, 828)
+texture = ExtResource("13_5cdhf")
+offset = Vector2(0, -16)
+
+[node name="PlantFernA3" type="Sprite2D" parent="." unique_id=625648087]
+position = Vector2(337, 906)
+texture = ExtResource("7_kohgb")
+offset = Vector2(0, -30)
+
+[node name="PlantWildflowersC2" type="Sprite2D" parent="." unique_id=282654035]
+position = Vector2(491, 919)
+texture = ExtResource("11_0bdxv")
+offset = Vector2(0, -16)
+flip_h = true
+
+[node name="WildSedge1" type="Sprite2D" parent="." unique_id=1963785621]
+position = Vector2(1837, 909)
 texture = ExtResource("11_hor0f")
 offset = Vector2(0, -7)
 flip_h = true
 
-[node name="WildSedge2" type="Sprite2D" parent="." unique_id=389506910]
+[node name="WildSedge2" type="Sprite2D" parent="." unique_id=319121919]
 position = Vector2(718, 1015)
 texture = ExtResource("11_hor0f")
 offset = Vector2(0, -7)
 
-[node name="PlantCornlily1" type="Sprite2D" parent="." unique_id=2782553]
-position = Vector2(1721, 1035)
-texture = ExtResource("13_0bdxv")
-offset = Vector2(0, -36)
-flip_h = true
-
-[node name="WildSeedling2" type="Sprite2D" parent="." unique_id=1127561406]
-position = Vector2(396, 1084)
+[node name="WildSeedling2" type="Sprite2D" parent="." unique_id=103665068]
+position = Vector2(492, 1084)
 texture = ExtResource("10_xx7oi")
 offset = Vector2(0, -11)
 
-[node name="PlantWildflowersA1" type="Sprite2D" parent="." unique_id=1255054844]
-position = Vector2(1080, 1067)
+[node name="PlantWildflowersA2" type="Sprite2D" parent="." unique_id=1701644658]
+position = Vector2(1176, 1067)
 texture = ExtResource("13_5cdhf")
 offset = Vector2(0, -16)
 flip_h = true
 
-[node name="PlantWildflowersA2" type="Sprite2D" parent="." unique_id=1745082097]
-position = Vector2(1895, 1116)
-texture = ExtResource("13_5cdhf")
-offset = Vector2(0, -16)
+[node name="PlantBracken2" type="Sprite2D" parent="." unique_id=1690701162]
+position = Vector2(1991, 1116)
+texture = ExtResource("9_asenm")
+offset = Vector2(0, -28)
 
-[node name="PlantFernB1" type="Sprite2D" parent="." unique_id=282763321]
-position = Vector2(1941, 1209)
+[node name="WildSeedling3" type="Sprite2D" parent="." unique_id=1274649535]
+position = Vector2(1842, 1210)
+texture = ExtResource("10_xx7oi")
+offset = Vector2(0, -11)
+
+[node name="PlantFernB1" type="Sprite2D" parent="." unique_id=645956537]
+position = Vector2(1973, 1209)
 texture = ExtResource("11_jxlwl")
 offset = Vector2(0, -30)
 flip_h = true
 
-[node name="PlantFernB2" type="Sprite2D" parent="." unique_id=2111600469]
-position = Vector2(1706, 1420)
-texture = ExtResource("11_jxlwl")
+[node name="PlantFernA4" type="Sprite2D" parent="." unique_id=786597192]
+position = Vector2(1774, 1243)
+texture = ExtResource("7_kohgb")
 offset = Vector2(0, -30)
 flip_h = true
