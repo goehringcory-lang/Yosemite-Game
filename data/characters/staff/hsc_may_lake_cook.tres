@@ -6,13 +6,13 @@
 [resource]
 script = ExtResource("1_s")
 id = "hsc_may_lake_cook"
-display_name = "Rosa Delgado"
+display_name = "Jen Shoor"
 years = "1960s"
 affiliation = "Cook, May Lake High Sierra Camp"
-bio = "Cook at the May Lake High Sierra Camp, living at the camp for the season. An invented character, not a historical figure."
-idle_lines = PackedStringArray("Altitude changes everything. Bread rises like it's in a hurry.", "If you smell cinnamon, that's me.")
+bio = "Cook at the May Lake High Sierra Camp, which Jen runs for the season with Brian Shoor, the camp manager. Named as a nod to Brian and Jen Shoor; the camp life here is invented for the game, not a historical figure."
+idle_lines = PackedStringArray("Altitude changes everything. Bread rises like it's in a hurry.", "If you smell cinnamon, that's me.", "Brian rings the bell, I make the dinner. Guess which one of us gets the thank-yous.")
 sprite_sheet = ExtResource("2_sprite")
 color = Color(0.910, 0.886, 0.831, 1)
 home = "May Lake High Sierra Camp"
 staff = true
-sources = "Invented for the game. The High Sierra Camps have been staffed each summer by a manager, cooks and camp helpers since the 1920s, and resupplied by mule strings from the Tuolumne Meadows pack station (High Sierra Camps National Register nomination; concession job listings)."
+sources = "Named for Jen Shoor, at Cory's request; the character's camp life is invented for the game. The High Sierra Camps have been staffed each summer by a manager, cooks and camp helpers since the 1920s, and resupplied by mule strings from the Tuolumne Meadows pack station (High Sierra Camps National Register nomination; concession job listings)."
