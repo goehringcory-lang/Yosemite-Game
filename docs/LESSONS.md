@@ -6,13 +6,13 @@ Two small teaching systems that never block play: the **guided first day** (`Fir
 
 **FirstDay** (`scripts/story/first_day.gd`, a node `World` adds): a card under the clock with the next lesson, and a gold arrow pointing at what it is about (bobbing over a campfire or a fishing hole when on screen, at the screen's edge when not). Lessons, in order: `walk, talk, gather, backpack, quests, cabin, run, head_out, map, cook, sleep, climb, follow, fish`. Each waits for its moment, not a schedule: gathering after Clark's opening, the map once you reach Curry, cooking and the tent once evening comes, the climb once Wren waits at Firefall Slab, the cast once Greg's rod is in your pack. A lesson you already did on your own is marked off without being shown. Between lessons, from the walk to Curry until the first climb is ticked (`FIRST_CLIMB_QUEST` = `partner_apron`), the card says the story's next step ("Next: ...") and follows that quest on the map so the Tracker's gold pin leads the way (see [WAYFINDING.md](WAYFINDING.md)). If the player follows something else, it stops steering.
 
-**Lessons** (`scripts/story/lessons.gd`, autoload `Lessons`, persisted): taught today are fishing, skiing, slackline, volleyball, the Half Dome cables (`cables`), rescue lowering (`lower`), trading, the field log (`listen`) and the press book (`press`). Each activity calls `begin(id)` when it opens, `did(id, step)` as the player does each step, `stop(id)` when it closes. Steps can be done in any order; the card shows the first not done. A step the activity never reports moves on after `STEP_TIMEOUT` (30 s), and a lesson left unfinished `MAX_TRIES` (4) times counts as learned. While a step is on the card `teaching(id, step)` is true so an activity can go easy for that try (the fishing meter runs slower and its green is wider), with rewards unchanged.
+**Lessons** (`scripts/story/lessons.gd`, autoload `Lessons`, persisted): taught today are fishing, skiing, slackline, volleyball, the Half Dome cables (`cables`), rescue lowering (`lower`), trading, the field log (`listen`), the press book (`press`), the weekly gift limit (`gifts`, from `GiftGiving`) and food spoiling (`spoil`, from `Larder.teach_spoiling`, only for food that keeps a few days or less). Each activity calls `begin(id)` when it opens, `did(id, step)` as the player does each step, `stop(id)` when it closes. Steps can be done in any order; the card shows the first not done. A step the activity never reports moves on after `STEP_TIMEOUT` (30 s), and a lesson left unfinished `MAX_TRIES` (4) times counts as learned. While a step is on the card `teaching(id, step)` is true so an activity can go easy for that try (the fishing meter runs slower and its green is wider), with rewards unchanged.
 
 - **Tips setting.** With Tips off the card never shows, but steps done still count, so turning Tips back on later does not lecture someone who knows.
 - **Skip.** Hold Tab (or the left stick click) for half a second: action `skip_lesson`.
-- **Old saves** start with every lesson to learn, except those whose counter (`Perks.stat`, the lesson's `stat`/`veteran`) says you did that thing a few times already (casts 3, ski runs 2, slackline crossings 2; press book and field log by count).
+- **Old saves** (`replayed` is saved too) start with every lesson to learn, except those whose counter (`Perks.stat`, the lesson's `stat`/`veteran`) says you did that thing a few times already (casts 3, ski runs 2, slackline crossings 2; press book and field log by count).
 - **Layering.** Lesson card on a `CanvasLayer` at layer 22: over minigames (18 to 20), under the journal (25), pause (28), dialogue (30). `where: "hud"` lessons sit under the clock, wait for FirstDay's card and covered HUD, and never replace an activity's own lesson. Text goes through `MenuInput.button`, so it follows rebound keys and works without a HUD.
-- `Lessons.wait(bool)` tucks the card away between runs or menus; `learn(id)` marks learned silently; `replay()` exists but has no Settings row yet.
+- `Lessons.wait(bool)` tucks the card away between runs or menus; `learn(id)` marks learned silently; `replay()` backs the **Replay lessons** row in the pause menu's Settings: it clears everything learned and puts every lesson in `replayed`, so a lesson teaches again even to a veteran whose counter would skip it (`learn` takes it back off the list). `learned_count()` is what the row reports.
 
 ## Key files
 
@@ -38,7 +38,7 @@ Two small teaching systems that never block play: the **guided first day** (`Fir
 
 - Keep lessons non-blocking: nothing waits on the card.
 - Never let a lesson card cover a minigame's own HUD: use `y` offsets (slackline sits lower).
-- Left out on purpose: climbing, the weekly gift limit, larder spoiling, the camera shot list.
+- Left out on purpose: climbing and the camera shot list.
 - New game: `Lessons.start_new_game()` is called from `NewGame.reset` and `FirstDay.start_new_game()` from `World`; both are saved (persist group).
 - In shot tools set `Settings.tips = false` or the first-day card appears in every picture.
 
