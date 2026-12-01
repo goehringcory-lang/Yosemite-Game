@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "clark_cave"
+title = "Something Behind the Ahwahnee"
+main_line = true
+giver = "galen_clark"
+requires = PackedStringArray("partner_apron")
+intro = PackedStringArray("Up the Apron and down again in one piece. Good. Climbing teaches you to look at rock properly.", "Then look at some for me. Behind the Ahwahnee, where the Royal Arches come down into the talus, there's something I've wondered about for a good many years.", "I won't say what. Go and look, then come and tell me what you make of it.")
+steps = [{"type": "unlocked", "ability": "talus_gap_seen", "objective": "Find what Galen Clark means in the talus behind the Ahwahnee", "reminder": "Behind the Ahwahnee hotel, at the foot of the Royal Arches, where the big fallen blocks lean against the cliff. Have a good look round.", "done": ["A cave, stacked shut with stones. So it's still there.", "I'll tell you what's said, and you can believe as much as you like. They say the Guardian never left this valley.", "That they're asleep somewhere in its rocks, and that place has been shut a good many years. If I were looking, I'd start behind those stones.", "Go back and try the stones. I'd like to know how they sit."]}, {"type": "unlocked", "ability": "talus_gap_tried", "objective": "Try to get into the cave behind the Ahwahnee", "reminder": "Back up behind the Ahwahnee, to the stacked stones under the Royal Arches. See if they'll give.", "done": ["Wouldn't give, would it? Not one stone of it.", "Then pulling isn't the way in. Maybe if we knew more about the Guardian, who they were, where they went, what they looked after, we'd find the way.", "Everybody in this valley has a story about the Guardian, and hardly anyone has asked them for it. Go and ask."]}]
+outro = PackedStringArray("Climb with the climbers: Dick Leonard at Swan Slab is waiting on you, Wren tells me. Press plants with Mrs. Michael. Walk where the Guardians walked. Write down whatever anyone tells you about them in that Register.", "Somewhere in all of it is the way into that cave. When you've learned enough, I think we'll both know.")
+reward_items = {"dried_apples": 1}

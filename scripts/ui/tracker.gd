@@ -410,6 +410,12 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 			for pickup: Node in _things(region, "StoryPickup"):
 				if is_instance_valid(pickup) and str(pickup.get("item_id")) == item and (pickup as CanvasItem).is_visible_in_tree():
 					return region.to_local((pickup as Node2D).global_position)
+		"unlocked":
+			# the stacked-shut cave behind the Ahwahnee
+			if str(step.get("ability", "")) in GuardianGap.ABILITIES:
+				for gap: Node in _things(region, "GuardianGap"):
+					if is_instance_valid(gap):
+						return region.to_local((gap as Node2D).global_position)
 		"climbed":
 			var route := str(step.get("route", ""))
 			for start: Node in _things(region, "ClimbStart"):

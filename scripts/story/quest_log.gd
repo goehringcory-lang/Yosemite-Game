@@ -16,6 +16,10 @@ signal quest_completed(quest: QuestData)
 signal ticked(route_id: String)
 
 const QUESTS: Array[QuestData] = [
+	# Right after the first climb, Clark sends you to find the stacked-shut
+	# cave behind the Ahwahnee (the trunk's first mystery, StoryTree.TRUNK).
+	# First in the list, so the main line points at him before Dick Leonard.
+	preload("res://data/quests/clark_cave.tres"),
 	preload("res://data/quests/leonard_belay.tres"),
 	preload("res://data/quests/tabuce_acorns.tres"),
 	preload("res://data/quests/tabuce_chuckah.tres"),
@@ -222,6 +226,9 @@ const ONE_OFF: Array[CharacterData] = [
 ## "choice" is the menu option, "entry" what goes in the book, "reply" Clark's
 ## answer.
 const LAST_PAGE_QUEST := "clark_last_page"
+## Clark's first mystery, just after the first climb: find the stacked-shut
+## cave behind the Ahwahnee, hear what's said of it, and try to get in.
+const CAVE_QUEST := "clark_cave"
 ## The finale, which Clark offers once the last page is written and the press
 ## book is full (see GuardianMirror for how it ends).
 const FINALE_QUEST := "lost_guardian"
@@ -407,7 +414,7 @@ func main_objective() -> Dictionary:
 				return {"quest": quest, "objective": "Before the last page, hear everyone out: %s" % ", ".join(titles)}
 			if quest.id == FINALE_QUEST:
 				# Whatever the cave still waits on: the press book, the camps.
-				return {"quest": quest, "objective": "One Guardian is still missing. The gap under the Royal Arches waits on %s" % ", ".join(titles)}
+				return {"quest": quest, "objective": "The cave under the Royal Arches won't let you in yet. Clark thinks the answer is with %s" % titles[0]}
 			var next_giver := get_character(quest.giver)
 			return {"quest": quest, "objective": "Before %s will take you on, finish %s" % [
 				next_giver.display_name if next_giver else quest.giver, ", ".join(titles)]}
@@ -1026,4 +1033,17 @@ func load_data(data: Dictionary) -> void:
 	unlocks.assign(data.get("unlocks", []))
 	final_entry = int(data.get("final_entry", -1))
 	heard_beats.assign(data.get("heard_beats", []))
+	_migrate_cave_quest()
 	changed.emit()
+
+
+## A save from before Something Behind the Ahwahnee (CAVE_QUEST) that's
+## already past it, asking after the Guardian or climbing beyond the Apron,
+## counts it done, so Clark doesn't send an old hand off to discover a cave
+## the story has long since talked about.
+func _migrate_cave_quest() -> void:
+	if is_completed(CAVE_QUEST) or active.has(CAVE_QUEST):
+		return
+	var past := ["leonard_belay", "eichorn_apron", "clark_asking_after", "clark_grove_sprigs", LAST_PAGE_QUEST, FINALE_QUEST]
+	if past.any(func(id: String) -> bool: return is_completed(id) or active.has(id)):
+		completed.append(CAVE_QUEST)

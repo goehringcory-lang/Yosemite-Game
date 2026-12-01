@@ -20,11 +20,12 @@ extends RefCounted
 ## lost_guardian.tres requires; the camera stays optional (Cory, 2026-11-30)
 ## but still shows up in the cave.
 
-## The trunk's own quests, in story order: the Register, asking after the
-## first sightings, the gap under the Royal Arches, the Guardian's Rounds
+## The trunk's own quests, in story order: the Register, the stacked-shut
+## cave behind the Ahwahnee that won't let you in, asking after the first
+## sightings, the gap under the Royal Arches, the Guardian's Rounds
 ## (Clark's errand to the High Sierra Camps, where it exists), the last page
 ## and the cave.
-const TRUNK := ["clark_register", "clark_asking_after", "clark_under_arches", "clark_guardian_rounds",
+const TRUNK := ["clark_register", "clark_cave", "clark_asking_after", "clark_under_arches", "clark_guardian_rounds",
 	"clark_last_page", "lost_guardian"]
 
 const BRANCHES: Array[Dictionary] = [
@@ -152,6 +153,45 @@ static func finale_needs() -> Array[Dictionary]:
 		if id == QuestLog.LAST_PAGE_QUEST:
 			label = "The Register"
 		out.append({"quest": quest, "done": QuestLog.is_completed(id), "branch": label})
+	return out
+
+
+## What the cave behind the Ahwahnee waits on, told as the story, one line a
+## quest the finale needs: what Clark hoped you'd learn about the Guardian,
+## and whether you have. quest id -> [still to come, done].
+const CAVE_STORY := {
+	"clark_last_page": [
+		"Clark's Register is still filling up with what people tell you about the Guardian.",
+		"The Register is written, down to its last page."],
+	"enid_full_press": [
+		"Mrs. Michael's old sheets, labeled \"Collected for the Guardian of Yosemite\", are still waiting for their plants.",
+		"The Guardian's press sheets are full, every one."],
+	"clark_guardian_rounds": [
+		"The Guardians used to walk the High Sierra Camps every summer. Nobody has, lately.",
+		"You've walked the Guardian's rounds of the High Sierra Camps."],
+}
+
+
+## The Quests tab's story of the cave, once Clark has sent you to learn about
+## the Guardian (Something Behind the Ahwahnee) and until he sends you in:
+## [{"text", "done"}], the first line saying where things stand. [] before
+## then, while the cave is still a mystery, and after.
+static func cave_story() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not QuestLog.is_completed(QuestLog.CAVE_QUEST) or QuestLog.active.has(QuestLog.FINALE_QUEST) \
+			or QuestLog.is_completed(QuestLog.FINALE_QUEST):
+		return out
+	var needs := finale_needs().filter(func(n: Dictionary) -> bool: return n.quest.id != QuestLog.CAVE_QUEST)
+	if needs.all(func(n: Dictionary) -> bool: return n.done):
+		out.append({"text": "There's nothing left to ask anyone about the Guardian. Go and see Clark.", "done": true})
+		return out
+	out.append({"text": "The cave behind the Ahwahnee still won't let you in. Clark thinks it will, once you know enough about the Guardian.", "done": false})
+	for need: Dictionary in needs:
+		var told: Array = CAVE_STORY.get(need.quest.id, [])
+		var text: String = told[1 if need.done else 0] if told.size() == 2 else \
+			("" if need.done else "There's more to learn yet from %s." % QuestLog._who_and_where(QuestLog._first_open(need.quest).giver))
+		if text != "":
+			out.append({"text": text, "done": need.done})
 	return out
 
 

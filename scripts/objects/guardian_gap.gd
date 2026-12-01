@@ -16,20 +16,37 @@ extends RegionDoor
 ##   3  the stones set aside and a glint deep inside (once Clark sends you
 ##      in): the way is open
 ##
+## It's the story's first mystery, too. Just after the first climb Clark
+## sends you to find "something behind the Ahwahnee" without saying what
+## (Something Behind the Ahwahnee, QuestLog.CAVE_QUEST): you find the cave,
+## he tells you the Guardian is said to sleep in the rocks, and you go back
+## and try to get in. The stones won't give, and he sends you off to learn
+## about the Guardian instead. (He walled it up himself; he owns up to that
+## in The Lost Guardian.)
+##
 ## The first time you look at it, the Journal's case board says so.
 
 ## Set the first time you look at the gap (QuestLog.unlocks).
 const SEEN := "talus_gap_seen"
+## Set when you try to get in while Clark has sent you to (Something Behind
+## the Ahwahnee's second step).
+const TRIED := "talus_gap_tried"
 ## Set when you look at the gap while Clark has asked you to (Under the
 ## Arches).
 const VISITED := "talus_gap_visited"
 const VISIT_QUEST := "clark_under_arches"
+## The quest steps that wait on the gap itself (for the map and the pointer).
+const ABILITIES := [SEEN, TRIED, VISITED]
 
 const LOOKS := [
-	"Two fallen blocks lean together at the foot of the Royal Arches. Somebody has stacked the gap between them shut with talus, stone on stone, neat as a wall. Whoever built it meant it to wait until the work was done.",
+	"Two fallen blocks lean together at the foot of the Royal Arches. Somebody has stacked the gap between them shut with talus, stone on stone, neat as a wall.",
 	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Cold air breathes out of a crack at the top, smelling of wet stone. Somewhere in there is the tin box Clark never opened. Whoever built the wall meant it to wait until the work was done.",
 	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. There's frost on the stones whatever the season, and the cold air sighs out of the crack at the top. The work's nearly done. Clark would want to know first.",
 ]
+## Finding it the first time, while Clark has sent you looking.
+const FOUND_LOOK := "Behind the hotel, two great blocks of fallen granite lean together at the foot of the Royal Arches. Between them is the dark mouth of a cave, stacked shut with stones, neat as a wall. This must be what Clark meant."
+## Trying to get in, once Clark has said what's said of it.
+const TRY_LOOK := "You get your fingers round the stones and pull. They're stacked so that each one holds the next, and not one of them gives."
 ## The gap stacked shut (until Clark sends you in), and open.
 const SEALED_TEXTURE := preload("res://assets/sprites/cave/cave_mouth_sealed.png")
 const OPEN_TEXTURE := preload("res://assets/sprites/cave/cave_mouth.png")
@@ -63,8 +80,10 @@ static func journal_line() -> String:
 			if QuestLog.is_unlocked(SEEN):
 				return "Cold air breathes out of the stacked-shut gap in the talus under the Royal Arches. Clark's tin box is in there somewhere."
 			return "Clark remembers a gap in the talus under the Royal Arches, behind the Ahwahnee, and a tin box he left alone."
+	if QuestLog.is_unlocked(TRIED) or QuestLog.is_completed(QuestLog.CAVE_QUEST):
+		return "The cave behind the Ahwahnee, under the Royal Arches, is stacked shut and won't give. Clark thinks the more you learn about the Guardian, the nearer you are to the way in."
 	if QuestLog.is_unlocked(SEEN):
-		return "You've seen a gap in the talus under the Royal Arches, behind the Ahwahnee, stacked shut with stones. It isn't yours to go into yet."
+		return "You've found a cave in the talus under the Royal Arches, behind the Ahwahnee, stacked shut with stones."
 	return "Nobody has said where to look yet."
 
 
@@ -88,8 +107,26 @@ func _process(delta: float) -> void:
 
 func get_prompt() -> String:
 	if not is_unlocked():
+		if _trying():
+			return "Try to get into %s" % label
 		return "Look at %s" % label
 	return "Go into %s" % label
+
+
+## True while Clark has sent you back to try the stones.
+static func _trying() -> bool:
+	var quest := QuestLog.get_quest(QuestLog.CAVE_QUEST)
+	return quest != null and QuestLog.current_step(quest).get("ability") == TRIED
+
+
+## What looking at the stacked-shut gap shows now.
+static func look_text() -> String:
+	if _trying():
+		return TRY_LOOK
+	var quest := QuestLog.get_quest(QuestLog.CAVE_QUEST)
+	if quest != null and QuestLog.current_step(quest).get("ability") == SEEN:
+		return FOUND_LOOK
+	return LOOKS[mini(stage(), LOOKS.size() - 1)]
 
 
 func interact(player: Player) -> void:
@@ -97,10 +134,17 @@ func interact(player: Player) -> void:
 	if QuestLog.active.has(VISIT_QUEST):
 		QuestLog.mark_event(VISITED)
 	if not is_unlocked():
-		if not QuestLog.is_unlocked(SEEN):
+		var text := look_text()
+		var first := not QuestLog.is_unlocked(SEEN)
+		if first:
 			QuestLog.unlocks.append(SEEN)
-			QuestLog.changed.emit()
-		get_tree().call_group("hud", "show_message", LOOKS[mini(stage(), LOOKS.size() - 1)])
+		if text == TRY_LOOK and not QuestLog.is_unlocked(TRIED):
+			QuestLog.unlocks.append(TRIED)
+			Sound.play("ui_back", -6.0)
+		elif first:
+			Sound.play("discover", -4.0, 0.0)
+		QuestLog.changed.emit()
+		get_tree().call_group("hud", "show_message", text)
 		return
 	super.interact(player)
 

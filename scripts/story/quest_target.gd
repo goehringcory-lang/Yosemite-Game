@@ -87,6 +87,9 @@ static func for_quest(quest: QuestData) -> Dictionary:
 				# the Guardian's rounds: the next High Sierra Camp still to visit
 				if quest.id == GuardianRounds.QUEST:
 					region = GuardianRounds.next_region()
+				# the stacked-shut cave behind the Ahwahnee (GuardianGap)
+				elif str(step.get("ability", "")) in GuardianGap.ABILITIES:
+					return _target(quest, "the_ahwahnee", "", "royal_arches")
 	if region == "":
 		region = region_of(quest.giver)
 	if region == "":
