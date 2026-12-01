@@ -114,8 +114,8 @@ var _checked_minutes := -1
 ## (and their doorsteps, see _off_doorsteps) aren't there yet.
 var _settled := false
 ## What they bump into when not walking between stops. On the way (by the
-## walk grid's open ground) they pass through people rather than jam in a
-## crowd at a door, as travelers do.
+## walk grid's open ground) they pass through people, and you through them,
+## rather than jam in a crowd at a door or stand in a doorway you come out of.
 var _rest_mask := 0
 var _passing := false
 ## Looking at you while you stand near (see _notice_player).
@@ -152,8 +152,8 @@ const TRAVEL_SPEED := 56.0
 ## (see _keep_up).
 const JUMP_MINUTES := 30
 ## How far people keep from a doorstep when they stop by a building.
-const KEEP_OFF_DOOR := 44.0
-const DOORSTEP_DEPTH := 72.0
+const KEEP_OFF_DOOR := 52.0
+const DOORSTEP_DEPTH := 80.0
 ## A friend (this many hearts or more) waves when you walk up, once a day,
 ## from within GREET_REACH px.
 const GREET_HEARTS := 1
@@ -668,7 +668,9 @@ func _keep_up() -> void:
 	if (character and character.visitor and not _out) or _heading_home:
 		return
 	_stop = stop_index(GameClock.minutes)
-	var at: Variant = _spot_position(_stops[_stop][1])
+	# (the first time, only off a doorstep: the walk grid can wait till they
+	# walk, rather than be built while the area is still coming in)
+	var at: Variant = _spot_position(_stops[_stop][1], not first)
 	if at == null:
 		return
 	global_position = at
@@ -751,6 +753,9 @@ func _spot_position(spot_name: String, snap := true) -> Variant:
 		at = _off_doorsteps(region, at)
 	if snap:
 		at = WalkGrid.of(region).nearest_open(at)
+		# (the open ground nearest may be back on the step)
+		if spot_name != spot and _off_doorsteps(region, at) != at:
+			at = WalkGrid.of(region).nearest_open(_off_doorsteps(region, _off_doorsteps(region, at)))
 	return at
 
 
@@ -890,9 +895,11 @@ func _physics_process(delta: float) -> void:
 		_passing = true
 		_rest_mask = collision_mask
 		collision_mask = 0
+		collision_layer = 0
 	elif _route.is_empty() and _passing:
 		_passing = false
 		collision_mask = _rest_mask
+		collision_layer = 1 if _out and is_here() else 0
 	if _talking or not visible:
 		return
 	if not _route.is_empty():
