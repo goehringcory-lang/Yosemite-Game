@@ -129,15 +129,59 @@ vec3 graded(vec3 c) {
 	return mix(rgb, vec3(dot(rgb, vec3(0.299, 0.587, 0.114))), season_desaturate);
 }
 
+// How far [seen] is from the bare ground [base] once the light on it is
+// allowed for: the shade of the player or a tree, a lamp or headlamp's pool,
+// the sun on High graphics all change how bright the ground is and warm or
+// cool it a little, but leave grass green and sand tan. So the colour is
+// compared without its brightness, and the brightness only counts when it
+// is far off (deep shadow, a lit window). 0 is the ground as painted.
+// Whether [seen] is [base] in another light: the same colour, brighter or
+// darker (within reason).
+bool same_hue(vec3 seen, vec3 base) {
+	float ls = dot(seen, vec3(0.299, 0.587, 0.114));
+	float lb = dot(base, vec3(0.299, 0.587, 0.114));
+	float ratio = ls / max(lb, 0.03);
+	return ratio > 0.45 && ratio < 2.4 && distance(seen / max(ls, 0.03), base / max(lb, 0.03)) < 0.6;
+}
+
+float ground_away(vec3 seen, vec3 base) {
+	float exact = distance(seen, base);
+	float ls = dot(seen, vec3(0.299, 0.587, 0.114));
+	float lb = dot(base, vec3(0.299, 0.587, 0.114));
+	float ratio = ls / max(lb, 0.03);
+	vec3 hue_seen = seen / max(ls, 0.03);
+	vec3 hue_base = base / max(lb, 0.03);
+	float lit = distance(hue_seen, hue_base) * 0.16 * clamp(lb * 3.0, 0.4, 1.0);
+	lit += smoothstep(1.9, 2.6, ratio) + (1.0 - smoothstep(0.55, 0.68, ratio));
+	return min(exact, lit);
+}
+
 // How much the screen at [wp] shows something standing there (a tree, a
 // boulder, a person, a cliff) and not the flat ground: 0 bare ground, 1 a
 // thing. Only things are mirrored. Flat banks don't show in real water, and
 // mirroring bright grass or sand washed the water pale. Off the painted
 // ground (the next area, a wall hung above the map) everything counts.
+//
+// The ground is checked at this art pixel and its four neighbours: the view
+// sits between whole pixels while it glides, so the screen can show the
+// texel beside the one under [wp], and the grass is dotted from texel to
+// texel. And it is checked with the light taken out (ground_away), so the
+// player's shadow or headlamp on the grass, or a river's wet bank, isn't
+// mirrored as a box of ground under them.
 float standing(vec2 wp, vec3 seen) {
 	vec4 g = ground_at(wp);
 	if (g.a < 0.5) return 1.0;
-	float away = distance(seen, graded(g.rgb));
+	// the ripples pull the mirrored spot sideways, and by a slanting bank
+	// that can land it back on the water (which a running river has redrawn,
+	// so it never matches the painting): water doesn't mirror water, though
+	// a rock or a person standing in it still does
+	if (waterness(g.rgb) > 0.5 && waterness(seen) > 0.5) return 0.0;
+	float away = ground_away(seen, graded(g.rgb));
+	vec2 nb[4] = vec2[](vec2(2.0, 0.0), vec2(-2.0, 0.0), vec2(0.0, 2.0), vec2(0.0, -2.0));
+	for (int i = 0; i < 4; i++) {
+		vec4 n = ground_at(wp + nb[i]);
+		if (n.a > 0.5) away = min(away, ground_away(seen, graded(n.rgb)));
+	}
 	if (snow > 0.0) {
 		// lying snow: white, or the blue of a drift's edge
 		away = min(away, min(distance(seen, vec3(0.95, 0.97, 1.0)), distance(seen, vec3(0.76, 0.83, 0.93))) + (1.0 - snow) * 0.1);
@@ -162,8 +206,12 @@ void fragment() {
 		if (g.a > 0.5 && waterness(g.rgb) > 0.5) {
 			here = untint(screen_at(wp));
 			// a running river (river_flow.gdshaderinc) redraws its painted water in
-			// other blues, so there any water still showing counts
-			open = distance(here, g.rgb) < 0.2 || (river_runs && waterness(here) > 0.5);
+			// other blues, so there any water still showing counts. Elsewhere
+			// water lit or shaded by something nearby (the player's headlamp,
+			// a campfire, a shadow) still counts as long as it is still the
+			// water's colour: left out, the light's pool around a person in
+			// the water showed as a box of flat painted water.
+			open = distance(here, g.rgb) < 0.2 || (waterness(here) > 0.5 && (river_runs || same_hue(here, g.rgb)));
 		}
 	}
 	if (!open) {
@@ -234,24 +282,30 @@ void fragment() {
 		// colour and a short bright tip as the light travels over them.
 		float patch = sin(ap.x * 0.033 + ap.y * 0.059 - t * 0.33 + bend);
 		float sheen = crest * smoothstep(0.12, 0.96, patch);
-		c += sun * (sheen * 0.10 + smoothstep(0.8, 0.99, sheen) * (0.15 + glow * 0.19)) * clear * daylight;
+		// A running river (river_flow.gdshaderinc) already draws its own
+		// current lines, glints, light on the bed and lapping at the bars:
+		// the lake's long wave fronts, its caustic web and its foam line laid
+		// over those read as a second, sideways set of ripples and pale
+		// rings on the stream, so there they are left out or turned down.
+		float lake = river_runs ? 0.0 : 1.0;
+		c += sun * (sheen * 0.10 + smoothstep(0.8, 0.99, sheen) * (0.15 + glow * 0.19)) * clear * daylight * mix(0.35, 1.0, lake);
 		if (high_quality) {
 			// Sunlit underwater caustics dancing in the shallows near banks.
 			float shallow = found ? (1.0 - smoothstep(2.0, 18.0, d)) : 0.18;
 			float caust = caustic_web(ap + vec2(bend * 1.5, wave * 0.8), t);
 			vec3 caust_col = mix(vec3(0.75, 0.95, 0.98), sun, 0.45 + glow * 0.4);
-			c += caust_col * caust * shallow * clear * daylight * 0.24;
+			c += caust_col * caust * shallow * clear * daylight * 0.24 * lake;
 			// Lapping shoreline foam line modulated by the arriving wave crest.
 			if (found && d < 3.0) {
 				float lap = 1.0 - smoothstep(0.8, 3.0, d + wave * 0.55);
 				float foam_break = smoothstep(0.15, 0.85, sin(ap.x * 0.28 + t * 0.9) * 0.5 + 0.5);
 				vec3 foam_col = mix(vec3(0.86, 0.95, 0.96), sun * 1.05, glow * 0.45);
-				c = mix(c, foam_col, lap * (0.22 + 0.24 * foam_break) * mix(0.4, 1.0, daylight));
+				c = mix(c, foam_col, lap * (0.22 + 0.24 * foam_break) * mix(0.4, 1.0, daylight) * mix(0.45, 1.0, lake));
 			}
 			// Extra golden-hour Fresnel shimmer streaks across open water.
 			float open_k = found ? smoothstep(2.0, 12.0, d) : 1.0;
 			float streak = smoothstep(0.82, 0.99, sin(ap.y * 0.92 + bend * 2.2 - t * 2.1)) * smoothstep(0.3, 0.95, patch);
-			c += sun * streak * open_k * clear * daylight * (0.14 + glow * 0.28);
+			c += sun * streak * open_k * clear * daylight * (0.14 + glow * 0.28) * mix(0.4, 1.0, lake);
 		}
 		// Moonlight: the crests that would catch the sun by day catch the
 		// moon, silver, on a clear night.

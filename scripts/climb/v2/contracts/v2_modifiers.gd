@@ -26,6 +26,8 @@ var knowledge := PackedStringArray()
 var assists := PackedStringArray()
 ## A story route: no ground falls, at most two pieces pop.
 var story := true
+## Runout fear (ClimbFear): 1 full, 0.5 light, 0 off (Settings.runout_fear).
+var fear := 1.0
 
 
 func knows(what: String) -> bool:
@@ -120,6 +122,7 @@ static func from_world(route: RouteData) -> V2Modifiers:
 		m.assists.append("relaxed")
 	if Settings.climb_moves == Settings.ClimbMoves.SIMPLE or Settings.timing == Settings.Timing.GENTLE:
 		m.assists.append("auto_gear")
+	m.fear = Settings.fear_scale()
 	return m
 
 
@@ -127,14 +130,14 @@ func to_dict() -> Dictionary:
 	return {"has_shoes": has_shoes, "has_chalk": has_chalk, "has_device": has_device,
 		"pump_mult": pump_mult, "gas_mult": gas_mult, "wet": wet, "sun": sun, "cold": cold,
 		"wind": wind, "perks": perks.duplicate(), "knowledge": Array(knowledge),
-		"assists": Array(assists), "story": story}
+		"assists": Array(assists), "story": story, "fear": fear}
 
 
 static func from_dict(d: Dictionary) -> V2Modifiers:
 	var m := V2Modifiers.new()
 	for key in ["has_shoes", "has_chalk", "has_device", "story"]:
 		m.set(key, bool(d.get(key, m.get(key))))
-	for key in ["pump_mult", "gas_mult", "wet", "sun", "cold", "wind"]:
+	for key in ["pump_mult", "gas_mult", "wet", "sun", "cold", "wind", "fear"]:
 		m.set(key, float(d.get(key, m.get(key))))
 	m.perks = (d.get("perks", {}) as Dictionary).duplicate()
 	m.knowledge = PackedStringArray(d.get("knowledge", []))

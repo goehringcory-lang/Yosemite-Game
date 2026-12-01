@@ -22,12 +22,12 @@ extends StaticBody2D
 
 
 ## Is the way open yet (its quest under way, its hub unlocked)?
+## A story lock (needs_quest) holds even in the open world: the gap in the
+## talus stays shut until Clark sends you in at the very end.
 func is_unlocked() -> bool:
-	if Park.open_world:
-		return true
 	if needs_quest != "" and not (QuestLog.active.has(needs_quest) or QuestLog.is_completed(needs_quest)):
 		return false
-	return needs_hub == "" or Park.is_hub_unlocked(needs_hub)
+	return Park.open_world or needs_hub == "" or Park.is_hub_unlocked(needs_hub)
 
 
 func get_prompt() -> String:

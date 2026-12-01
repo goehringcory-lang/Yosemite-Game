@@ -54,8 +54,9 @@ signal hub_unlocked(id: String)
 
 ## Open world: every area is open from the first day. Glacier Point and
 ## Tuolumne Meadows can be reached before their climbs, the roads and trails
-## that close for snow stay open all year, story-locked ways (the gap in the
-## talus) let you in, and the Half Dome cables need no permit. Climbs still
+## that close for snow stay open all year, and the Half Dome cables need no
+## permit. Story locks still hold: the gap in the talus stays stacked shut
+## until Clark sends you in at the very end (RegionDoor.needs_quest). Climbs still
 ## mark hubs unlocked (unlock_hub), so their story beats play as before.
 ## Shop hours, the 1 AM curfew, rain on the cables and climbing gear still
 ## apply: they aren't locks on an area. Set false for the original, gated

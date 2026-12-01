@@ -475,6 +475,27 @@ func swing() -> Vector2:
 ## Pump tremor on limb [param l]'s elbow or knee: bursts at ~10 Hz, bigger
 ## on loaded limbs and higher pump. Never on the contact itself.
 func tremor(l: StringName) -> Vector2:
+	return _pump_tremor(l) + leg_shake(l)
+
+
+## Sewing-machine leg (runout fear, signs.leg_shake): the knee of a foot on
+## the rock jackhammers up and down at ~9 Hz, the heel bouncing, the loaded
+## leg most. Steady, not in bursts: you can't stop it until you place gear.
+func leg_shake(l: StringName) -> Vector2:
+	if not l in [&"lf", &"rf"]:
+		return Vector2.ZERO
+	var s := clampf(float(signs.get("leg_shake", 0.0)), 0.0, 1.0)
+	if s <= 0.0 or kinds.get(l, &"free") != &"hold" and kinds.get(l, &"free") != &"smear":
+		return Vector2.ZERO
+	var seed := 0.0 if l == &"lf" else 1.9
+	var share := clampf(0.45 + float(load.get(l, 0.25)) * 1.6, 0.45, 1.0)
+	# A slow swell so it reads as a body losing control, not a vibrating sprite.
+	var swell := 0.75 + 0.25 * sin(time * 1.7 + seed)
+	var amp := s * share * swell * 0.034
+	return Vector2(0.25 * sin(time * 51.0 + seed), sin(time * 57.0 + seed * 2.0)) * amp
+
+
+func _pump_tremor(l: StringName) -> Vector2:
 	var p := clampf((pump - 0.25) / 0.75, 0.0, 1.0)
 	if signs.has("tremble"):
 		p = clampf(float(signs.tremble), 0.0, 1.0)

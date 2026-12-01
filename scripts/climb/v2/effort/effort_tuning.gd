@@ -166,3 +166,49 @@ const NO_CHALK_MULT := 1.15
 const COLD_MULT := 0.2
 ## Assists: "relaxed" (Settings timing) makes every pump cost this much.
 const RELAXED := 0.75
+
+# ------------------------------------------------------------------ runout fear (ClimbFear)
+# Shaped with Fable's advice (2026-11-30). Fear counts metres climbed past a
+# chance to protect that you didn't take; the route's own blank stretches
+# never count.
+
+## A chance this close above the catching piece is the one you used.
+const FEAR_PASSED_GAP := 0.3
+## Pitch 0: chances under this height don't count (a low first piece isn't
+## forced; the deck rule starts here too).
+const FEAR_GROUND_FREE := 2.5
+## Calm for this many metres past a skipped chance, plus this per grade step
+## under 3 (diff 1-2 easy slabs and knobs are calmer).
+const FEAR_COMFORT := 2.0
+const FEAR_COMFORT_EASY := 0.5
+## Then fear ramps to full over SPAN + SPAN_PER_GAP * the pitch's runout.
+const FEAR_SPAN := 2.5
+const FEAR_SPAN_PER_GAP := 0.25
+## The runout a pitch with no "runout" in its plan expects (WallCheck.RUNOUT).
+const FEAR_GAP := 4.0
+## A doubted piece (the partner's "you sure?", a walked cam) is trusted this
+## much: the catch counts this share of the way up from the next piece down.
+const FEAR_DOUBT_TRUST := 0.5
+## Under this quality (as falls sees it) the partner said "you sure?" (FallsTuning.JUNK).
+const FEAR_JUNK := 0.2
+## Overgripping: a move's pump x (1 + FEAR_GRIP * fear), after the move cap.
+const FEAR_GRIP := 1.5
+## The fear tax on every move: FEAR_TAX * fear^2 * (FEAR_TAX_FEET + the rest
+## by the share of weight on the hands), so slabs pay less but still pay.
+const FEAR_TAX := 0.04
+const FEAR_TAX_FEET := 0.4
+## No single scared move costs more pump than this.
+const FEAR_MOVE_CAP := 0.25
+## Easy ground gives no pump back over this much fear (you can't relax).
+const FEAR_EASY_OFF := 0.25
+## Shake-outs off a hold win back x (1 - FEAR_REST * fear); a no-hands stance
+## or the rope is untouched (a place to compose yourself and place).
+const FEAR_REST := 0.5
+## Clipping or placing a piece lets out a breath: this share of the pump fear
+## added since the last piece comes back, at most FEAR_EXHALE_MAX.
+const FEAR_EXHALE := 0.5
+const FEAR_EXHALE_MAX := 0.08
+## Past a chance with the deck or a ledge in the fall line, fear is at least this.
+const FEAR_DECK := 0.4
+## Runout fear setting: Full, Light, Off.
+const FEAR_SETTING := [1.0, 0.5, 0.0]

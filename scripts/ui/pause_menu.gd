@@ -28,8 +28,8 @@ const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again 
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
@@ -39,6 +39,7 @@ const SETTING_HELP := [
 	"How much room climbing cruxes, casting, reeling, the cables, trail work and the slackline give you. Relaxed and Gentle slow them down and widen the green.",
 	"On a climbing crux that wants quick taps, hold the key instead.",
 	"Reach: hold an arrow to reach for a hold and let go to grab it. Tap twice: tap to reach, tap again to grab. Simple: an arrow moves straight onto the hold.",
+	"Climb far past a place you could have put gear and your legs shake and your arms pump fast until you fall. Light eases it; Off turns it off.",
 	"A controller rumbles on a fall, a crux, a fish on the line, and a quest done.",
 	"The game pauses when you switch to another window.",
 	"Run without holding the run key; hold it to walk instead.",
@@ -897,6 +898,8 @@ func change_setting(which: int, step: int) -> void:
 			Settings.hold_taps = not Settings.hold_taps
 		Setting.CLIMB_MOVES:
 			Settings.climb_moves = wrapi(Settings.climb_moves + step, 0, Settings.ClimbMoves.size()) as Settings.ClimbMoves
+		Setting.RUNOUT_FEAR:
+			Settings.runout_fear = wrapi(Settings.runout_fear + step, 0, Settings.RunoutFear.size()) as Settings.RunoutFear
 		Setting.VIBRATION:
 			Settings.vibration = not Settings.vibration
 			if Settings.vibration:
@@ -1087,6 +1090,8 @@ func _setting_value(which: int) -> String:
 			value = "On" if Settings.hold_taps else "Off"
 		Setting.CLIMB_MOVES:
 			value = Settings.CLIMB_MOVE_NAMES[Settings.climb_moves]
+		Setting.RUNOUT_FEAR:
+			value = Settings.RUNOUT_FEAR_NAMES[Settings.runout_fear]
 		Setting.VIBRATION:
 			value = "On" if Settings.vibration else "Off"
 		Setting.PAUSE_AWAY:
