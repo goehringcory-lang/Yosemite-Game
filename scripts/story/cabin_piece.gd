@@ -18,6 +18,9 @@ const FOOTPRINT := {
 	"kitchen": Vector2(50, 10), "loft": Vector2(18, 8), "writing_desk": Vector2(40, 14), "register_stand": Vector2(16, 8),
 	"mailbox": Vector2(6, 6), "porch_chair": Vector2(16, 6),
 }
+## Pieces that hang in the lean-to kitchen (east of x = 480), so only show
+## once it's built.
+const IN_KITCHEN := ["loop_map"]
 ## Pieces hung on the wall: you look at them from the floor below.
 const ON_WALL := ["valley_map", "prints", "loop_map", "pass_print", "trail_permit"]
 
@@ -94,6 +97,12 @@ func _ready() -> void:
 
 
 func is_shown() -> bool:
+	# Mary's map hangs in the lean-to kitchen; given before the kitchen is
+	# built, it waits rolled up until there's a wall for it (there's no room
+	# left on the main room's, and it used to hang out in the dark past the
+	# east wall, where nobody could get to it).
+	if piece.id in IN_KITCHEN and not Camp.has("kitchen"):
+		return false
 	return Camp.has(piece.id)
 
 

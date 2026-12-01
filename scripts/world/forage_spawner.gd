@@ -190,8 +190,72 @@ func is_unblocked(cell: Vector2i) -> bool:
 ## (it reads every tile of a hub, which takes a noticeable moment) and kept.
 func _find_habitats() -> Dictionary:
 	if _habitats.is_empty():
-		_habitats = _scan_habitats()
+		_habitats = _keep_reachable(_scan_habitats())
 	return _habitats
+
+
+## [param habitats] with only the cells the player can walk to from one of
+## the region's spawns. A far riverbank with no bridge (El Portal's south
+## shore) or ground walled in by cliffs still has habitat, but forage and
+## press-book plants there would glint where nobody can reach them.
+func _keep_reachable(habitats: Dictionary) -> Dictionary:
+	var reachable := reachable_cells()
+	if reachable.is_empty():
+		return habitats
+	var out := {}
+	for habitat: int in habitats:
+		out[habitat] = (habitats[habitat] as Array).filter(func(cell: Vector2i) -> bool: return reachable.has(cell))
+	return out
+
+
+## The ground cells the player can walk to from the region's spawns (open
+## cells joined side by side), or {} if the region has no spawns to start from.
+func reachable_cells() -> Dictionary:
+	var region := _region()
+	if region == null:
+		return {}
+	var queue: Array[Vector2i] = []
+	var seen := {}
+	for parent_path in ["Markers", "Map/Spawns", "Spawns"]:
+		var parent := region.get_node_or_null(parent_path)
+		if parent == null:
+			continue
+		for spawn in parent.get_children():
+			if not spawn is Node2D:
+				continue
+			var cell := world_to_cell((spawn as Node2D).global_position)
+			# a spawn can sit on a doorstep or a road's edge: start from the
+			# nearest open cell beside it
+			for start: Vector2i in [cell, cell + Vector2i.DOWN, cell + Vector2i.UP, cell + Vector2i.LEFT, cell + Vector2i.RIGHT]:
+				if not seen.has(start) and ground.get_cell_source_id(start) != -1 and _is_unblocked(start):
+					seen[start] = true
+					queue.append(start)
+					break
+	if queue.is_empty():
+		return {}
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := at + step
+			if seen.has(next) or ground.get_cell_source_id(next) == -1:
+				continue
+			seen[next] = true
+			if _is_unblocked(next):
+				queue.append(next)
+			else:
+				seen[next] = false
+	var out := {}
+	for cell: Vector2i in seen:
+		if seen[cell]:
+			out[cell] = true
+	return out
+
+
+func _region() -> Region:
+	var node := get_parent()
+	while node != null and not node is Region:
+		node = node.get_parent()
+	return node as Region
 
 
 func _scan_habitats() -> Dictionary:
