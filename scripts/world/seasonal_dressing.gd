@@ -9,7 +9,8 @@ extends Node
 ## painted ground (GroundArt) with a small shader: dry and golden in fall,
 ## cool and frosted in winter. As the winter's snow builds up
 ## (Seasons.snow_cover) it lies on the ground in drifts and on the tops of
-## roofs, cars, rocks, logs and signs (a small shader on each), and it melts
+## roofs, cars, rocks, logs and signs (a small shader on each; deeper snow
+## covers whole roofs, drawn by tools/art32/snow_roofs.py), and it melts
 ## away in early spring. Only sprites change. Collision and foraging don't.
 
 const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
@@ -30,6 +31,10 @@ const CAP_DIRS := ["buildings", "cars", "curry", "wawona", "el_portal", "glacier
 const NO_CAP := ["glow", "shadow", "light", "window", "_fall_", "_mist_", "_wall", "ground_", "water", "pool", "rink",
 	"snow_patch", "lift_rope", "lift_line", "clothesline", "_drop", "_view", "vista"]
 const NO_CAP_PREFIX := ["tree_", "plant_", "garden_"]
+
+## Snow this deep lies over whole roofs: a building whose roof
+## tools/art32/snow_roofs.py found is drawn from <dir>/seasons/<name>_snow.png.
+const ROOF_SNOW := 0.25
 
 ## Regions that don't get the shimmer on their water (Tuolumne's river runs by
 ## its own "water_flow" instead; see the shader).
@@ -90,6 +95,10 @@ var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
 static var _cap_material: ShaderMaterial
+## Each capped sprite's own picture, for when the snow on its roof melts.
+var _bare: Dictionary = {}
+## base texture path -> its snowed-roof picture, or null.
+static var _roofs := {}
 var _names: Array[String] = []
 var _grounds: Array[CanvasItem] = []
 var _wet := 0.0
@@ -211,13 +220,33 @@ func apply() -> void:
 				continue
 			LitSprites.detach_sprite(sprite)
 			sprite.material = _cap_material
+			_roof(sprite, snow >= ROOF_SNOW)
 	else:
 		for sprite in _caps:
 			if not is_instance_valid(sprite):
 				continue
+			_roof(sprite, false)
 			if sprite.material == _cap_material:
 				sprite.material = null
 				LitSprites.attach_sprite(sprite)
+
+
+## Puts [param sprite]'s snowed roof on (or back off).
+func _roof(sprite: Sprite2D, snowed: bool) -> void:
+	if not snowed:
+		if _bare.has(sprite):
+			sprite.texture = _bare[sprite]
+			_bare.erase(sprite)
+		return
+	if _bare.has(sprite) or sprite.region_enabled or sprite.hframes > 1 or sprite.vframes > 1:
+		return
+	var path := sprite.texture.resource_path
+	if not _roofs.has(path):
+		var roof := "%s/seasons/%s_snow.png" % [path.get_base_dir(), path.get_file().get_basename()]
+		_roofs[path] = load(roof) if ResourceLoader.exists(roof) else null
+	if _roofs[path] != null:
+		_bare[sprite] = sprite.texture
+		sprite.texture = _roofs[path]
 
 
 ## True if a sprite drawn from [param path] can hold snow on top.
