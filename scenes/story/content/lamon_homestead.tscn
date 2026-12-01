@@ -13,6 +13,9 @@
 
 [node name="LamonHomesteadStory" type="Node2D"]
 
+[node name="galen_fire" type="Marker2D" parent="."]
+position = Vector2(420, 408)
+
 [node name="Chuckah" parent="." instance=ExtResource("1_r")]
 position = Vector2(430, 530)
 texture_empty = ExtResource("6_r")

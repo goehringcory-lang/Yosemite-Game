@@ -101,6 +101,14 @@ var _home_at := HOME_FROM
 var _rain_stay := false
 var _region_dirty := true
 var _world: Node
+## The region whose routine (Routines) they keep, "" for none; which of its
+## days holds today, and the date it was picked on.
+var _routine_region := ""
+var _day_kind := ""
+var _routine_date := -1
+## The clock at the last routine check, to catch a jump (a night's sleep, a
+## trip) and put them where the new hour has them.
+var _checked_minutes := -1
 ## Looking at you while you stand near (see _notice_player).
 var _noticing := false
 var _notice_check := 0.0
@@ -131,6 +139,9 @@ const STROLL := 72.0
 ## How fast people walk between stops (pixels a second): a purposeful walk,
 ## quicker than a stroll, slower than the player.
 const TRAVEL_SPEED := 56.0
+## Minutes the clock can move between two looks before it counts as a jump
+## (see _keep_up).
+const JUMP_MINUTES := 30
 ## A friend (this many hearts or more) waves when you walk up, once a day,
 ## from within GREET_REACH px.
 const GREET_HEARTS := 1
@@ -202,6 +213,11 @@ func _ready() -> void:
 	_rng.seed = _name_hash
 	_wait = _rng.randf_range(0.5, 3.0)
 	_stops = parse_timetable(timetable)
+	# The main cast's days are kept in data/park/routines.json.
+	if character and home_region and Routines.has(character.id, home_region.region_id):
+		_routine_region = home_region.region_id
+		timetable = PackedStringArray(Routines.data()[character.id][_routine_region].get("day", []))
+		_pick_day()
 	if not _stops.is_empty():
 		# Start the day where the timetable has them now.
 		_stop = stop_index(GameClock.minutes)
@@ -212,6 +228,7 @@ func _ready() -> void:
 			global_position = at
 			_home = at
 			_target = at
+		_checked_minutes = GameClock.minutes
 	# Wanderers (and quest givers, who stroll by day) bump into the map
 	# (layer 1) and the player (layer 2).
 	collision_mask = 3 if wander_radius > 0.0 or not _stops.is_empty() or (character and not character.visitor) else 0
@@ -289,7 +306,8 @@ func _idle_life(delta: float) -> void:
 	_show_frame()
 	if _talking:
 		return
-	var dozing_now := character != null and not character.visitor and not stands_still and is_dozing_hour()
+	var dozing_now := character != null and not character.visitor and not stands_still \
+		and (is_dozing_hour() or activity() == "bed")
 	_dozing = standing and dozing_now
 	if not standing:
 		_glance_back = Vector2i.ZERO
@@ -314,7 +332,9 @@ func _idle_life(delta: float) -> void:
 			_glance = _rng.randf_range(GLANCE_MIN, GLANCE_MAX)
 			_glances += 1
 			if _glances % GLANCES_PER_HABIT == 0 and not _dozing and _pose_left == 0.0 and character:
-				_beats = IdleHabits.beats_for(character.id, _rng)
+				_beats = Routines.beats_for(activity(), _rng)
+				if _beats.is_empty():
+					_beats = IdleHabits.beats_for(character.id, _rng)
 				_next_beat()
 		else:
 			_glance_back = facing
@@ -583,6 +603,8 @@ func _process(delta: float) -> void:
 		return
 	_routine_check = 0.5
 	_follow_region()
+	if not _talking and not _stops.is_empty():
+		_keep_up()
 	var out := is_out()
 	if _stops.is_empty():
 		if out != _out and not _talking:
@@ -609,29 +631,81 @@ func _process(delta: float) -> void:
 			_go_to(_stops[now][1])
 
 
-## [param lines] ("9:00 plaza", "13:30 pool_side") as [minutes, spot] pairs
-## in time order. Lines that don't read are skipped with a warning.
+## A new day may be a wet one or a festival (Routines): today's stops then.
+## And when the clock has jumped (a night's sleep, a trip, the time set in a
+## test), they're put straight at the stop the new hour has them at rather
+## than walking there in front of you.
+func _keep_up() -> void:
+	var jumped := _checked_minutes >= 0 and absi(GameClock.minutes - _checked_minutes) > JUMP_MINUTES \
+		and absi(GameClock.minutes - _checked_minutes) < 24 * 60 - JUMP_MINUTES
+	_checked_minutes = GameClock.minutes
+	if _routine_region != "" and _date_key() != _routine_date:
+		var kind := _day_kind
+		_pick_day()
+		jumped = jumped or kind != _day_kind
+	if not jumped or (character and character.visitor and not _out) or _heading_home or _on_screen():
+		return
+	_stop = stop_index(GameClock.minutes)
+	var at: Variant = _spot_position(_stops[_stop][1])
+	if at == null:
+		return
+	global_position = at
+	_home = at
+	_target = at
+	_route = PackedVector2Array()
+	velocity = Vector2.ZERO
+	_update_frame(false)
+
+
+## True if you can see them now (then they walk, rather than appear).
+func _on_screen() -> bool:
+	if not is_visible_in_tree() or get_viewport() == null:
+		return false
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	return view.grow(32.0).has_point(global_position)
+
+
+## Today's stops from their routine (Routines.stops_for).
+func _pick_day() -> void:
+	_routine_date = _date_key()
+	_day_kind = Routines.day_kind(character.id, _routine_region)
+	_stops = Routines.stops_of(character.id, _routine_region, _day_kind)
+	_stop = -1
+
+
+static func _date_key() -> int:
+	return (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
+
+
+## What they're doing at the stop they're at (Routines.ACTIVITIES): "" when
+## walking between stops or keeping no timetable.
+func activity() -> String:
+	if _stop < 0 or _stop >= _stops.size() or not _route.is_empty() or _heading_home:
+		return ""
+	var stop: Array = _stops[_stop]
+	return str(stop[2]) if stop.size() > 2 else ""
+
+
+## [param lines] ("9:00 plaza", "13:30 pool_side", "19:30 camp_4_fire fire")
+## as [minutes, spot, activity] in time order (activity is "" when the line
+## names none; see Routines.ACTIVITIES). Lines that don't read are skipped with a warning.
 static func parse_timetable(lines: PackedStringArray) -> Array:
 	var stops := []
 	for line in lines:
 		var parts := line.strip_edges().split(" ", false)
-		var clock := parts[0].split(":") if parts.size() == 2 else PackedStringArray()
+		var clock := parts[0].split(":") if parts.size() == 2 or parts.size() == 3 else PackedStringArray()
 		if clock.size() != 2 or not clock[0].is_valid_int() or not clock[1].is_valid_int():
 			push_warning("timetable: can't read '%s'" % line)
 			continue
-		stops.append([int(clock[0]) * 60 + int(clock[1]), parts[1]])
+		stops.append([int(clock[0]) * 60 + int(clock[1]), parts[1], parts[2] if parts.size() == 3 else ""])
 	stops.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	return stops
 
 
 ## Which stop of the timetable holds at [param minutes] past midnight: the
-## last one begun, or home (the first) before the day's first stop.
+## last one begun, or before the day's first stop, last night's (the last).
 func stop_index(minutes: int) -> int:
-	var index := 0
-	for i in _stops.size():
-		if _stops[i][0] <= minutes:
-			index = i
-	return index
+	return maxi(Routines.stop_at(_stops, minutes), 0)
 
 
 ## Where this person stands at [param spot_name]: the marker, moved a little
@@ -643,7 +717,9 @@ func _spot_position(spot_name: String, snap := true) -> Variant:
 	if marker == null:
 		push_warning("%s: no spot named '%s'" % [name, spot_name])
 		return null
-	var nudge := Vector2.from_angle(float(absi(hash(name + spot_name)) % 628) / 100.0) * 20.0
+	# round a fire or an evening program, a ring of them, not a huddle
+	var ring := 40.0 if spot_name.contains("fire") or spot_name == "amphitheater" else 20.0
+	var nudge := Vector2.from_angle(float(absi(hash(name + spot_name)) % 628) / 100.0) * ring
 	# at their own spot they stand just where the scene puts them
 	if spot_name == spot:
 		nudge = offset
@@ -755,6 +831,9 @@ func _draw() -> void:
 ## people with quests, their time of day (see STROLL).
 func roam_radius() -> float:
 	if stands_still:
+		return 0.0
+	var doing := activity()
+	if doing != "" and not Routines.ACTIVITIES.get(doing, {}).get("stroll", true):
 		return 0.0
 	if character == null or character.visitor:
 		return wander_radius

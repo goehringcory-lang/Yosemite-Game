@@ -19,9 +19,12 @@ size = Vector2(44, 14)
 
 [node name="TheAhwahneeStory" type="Node2D"]
 
+[node name="royal_arches_base" type="Marker2D" parent="."]
+position = Vector2(2056, 476)
+
 [node name="RoyalRobbins" parent="." instance=ExtResource("1_r")]
 character = ExtResource("2_r")
-position = Vector2(2056, 476)
+spot = "royal_arches_base"
 
 [node name="RoyalArches" parent="." instance=ExtResource("3_r")]
 position = Vector2(2008, 452)

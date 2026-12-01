@@ -182,6 +182,12 @@ func test_places() -> void:
 			list.append(npc.spot)
 			for stop: Array in NPC.parse_timetable(npc.timetable):
 				list.append(stop[1])
+			# (the main cast's days are in data/park/routines.json)
+			var region_id := file.get_basename()
+			if Routines.has(npc.character.id, region_id):
+				for kind: String in Routines.kinds(npc.character.id, region_id):
+					for stop: Array in Routines.stops_of(npc.character.id, region_id, kind):
+						list.append(stop[1])
 		scene.free()
 	var stray := []
 	var count := 0
