@@ -300,7 +300,9 @@ func _el_capitan_meadow() -> void:
 		fill(x, 12 + bulge, x, 13 + bulge, Terrain.TALUS)
 	_ellipse(42.0, 30.0, 27.0, 7.5, Terrain.MEADOW, 0.25)
 	_ellipse(56.0, 31.0, 7.0, 3.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
-	var river := [Vector2(-1, 40), Vector2(14, 41), Vector2(30, 39), Vector2(46, 41), Vector2(62, 40), Vector2(81, 42)]
+	# At the east end the river swings north toward Leidig Meadow, clear of
+	# Four Mile's top edge (the south-side map below the corner).
+	var river := [Vector2(-1, 40), Vector2(14, 41), Vector2(30, 39), Vector2(46, 41), Vector2(62, 40), Vector2(72, 39), Vector2(81, 37)]
 	_water(river, 3)
 	var road := [Vector2(-1, 21), Vector2(20, 21), Vector2(40, 20), Vector2(60, 21), Vector2(81, 21)]
 	_path(road, 2, Terrain.ROAD)
@@ -611,8 +613,8 @@ func _bridalveil_fall() -> void:
 	# Wawona Road, up along the foot of the wall to Tunnel View.
 	_path([Vector2(20, 32), Vector2(12, 36), Vector2(5, 38.5), Vector2(-1, 38.5)], 2, Terrain.ROAD)
 	# The fall's lot off Wawona Road and the paved walk to the viewing platform.
-	fill(17, 35, 23, 36, Terrain.PARKING)
-	_path([Vector2(22, 35), Vector2(24, _foot_of_south_wall(24))], 1, Terrain.PAVED, 0.0)
+	fill(16, 33, 22, 34, Terrain.PARKING)
+	_path([Vector2(22, 34), Vector2(24, _foot_of_south_wall(24))], 1, Terrain.PAVED, 0.0)
 	# The El Capitan view pullouts.
 	fill(41, 10, 46, 11, Terrain.PARKING)
 	# Trails to the foot of Cathedral Rocks and the Spires.
