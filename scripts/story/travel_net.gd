@@ -36,6 +36,8 @@ const KEYS := [
 static var _graph: Dictionary = {}
 ## scene path -> the script its root node runs ("" if none)
 static var _root_scripts: Dictionary = {}
+static var _warming := false
+static var _task := -1
 
 
 ## The graph, read once.
@@ -43,6 +45,34 @@ static func graph() -> Dictionary:
 	if _graph.is_empty():
 		_build()
 	return _graph
+
+
+## True once the graph has been read.
+static func is_ready() -> bool:
+	return not _graph.is_empty()
+
+
+## Starts reading the graph on a worker thread, so whatever first needs it
+## in play (the Tracker, signposts) doesn't stall a frame for most of a
+## second (it reads every area's scene files). Until it's ready, those wait
+## or fall back.
+static func warm() -> void:
+	if is_ready() or _warming:
+		return
+	_warming = true
+	_task = WorkerThreadPool.add_task(func() -> void:
+		var built := _built()
+		if _graph.is_empty():
+			_graph = built
+		_warming = false)
+
+
+## Lets go of the worker thread once it's done (or waits for it, with
+## [param wait], as when the game closes): a task must be waited on.
+static func settle(wait := false) -> void:
+	if _task >= 0 and (wait or WorkerThreadPool.is_task_completed(_task)):
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
 
 
 ## Forgets the graph, so the next call reads the scenes again (tests).
@@ -235,7 +265,13 @@ static func _way(from: String, to: String, spawn: String, minutes: int, mode: St
 
 
 static func _build() -> void:
-	_graph = {}
+	_graph = _built()
+
+
+## Reads the graph from the scene files into a new Dictionary (safe off the
+## main thread: it only reads text files).
+static func _built() -> Dictionary:
+	var built := {}
 	for file in DirAccess.get_files_at(REGION_DIR):
 		if not file.ends_with(".tscn"):
 			continue
@@ -257,7 +293,8 @@ static func _build() -> void:
 			var way := _as_way(node)
 			if not way.is_empty():
 				area.ways.append(way)
-		_graph[id] = area
+		built[id] = area
+	return built
 
 
 ## The way [param node] is, or {} if it isn't one.
