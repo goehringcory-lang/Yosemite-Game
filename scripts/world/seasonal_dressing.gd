@@ -99,6 +99,9 @@ static var _cap_material: ShaderMaterial
 var _bare: Dictionary = {}
 ## base texture path -> its snowed-roof picture, or null.
 static var _roofs := {}
+## base texture path -> the snow cap material lit through its normal map
+## (null where it has none: those share _cap_material).
+static var _lit_caps := {}
 var _names: Array[String] = []
 var _grounds: Array[CanvasItem] = []
 var _wet := 0.0
@@ -210,6 +213,9 @@ func apply() -> void:
 		_cap_material = ShaderMaterial.new()
 		_cap_material.shader = SNOW_CAP_SHADER
 	_cap_material.set_shader_parameter("snow", snow)
+	for mat: ShaderMaterial in _lit_caps.values():
+		if mat:
+			mat.set_shader_parameter("snow", snow)
 	# No snow shader at all on a bare day: when snow melts off a cap, put the
 	# sprite back to being lit by real light (LitSprites), or to no shader.
 	# On initial setup with no snow, World._set_up_step attaches LitSprites
@@ -219,16 +225,41 @@ func apply() -> void:
 			if not is_instance_valid(sprite):
 				continue
 			LitSprites.detach_sprite(sprite)
-			sprite.material = _cap_material
 			_roof(sprite, snow >= ROOF_SNOW)
+			sprite.material = _cap_for(sprite, snow)
 	else:
 		for sprite in _caps:
 			if not is_instance_valid(sprite):
 				continue
 			_roof(sprite, false)
-			if sprite.material == _cap_material:
+			if sprite.material == _cap_material or sprite.material in _lit_caps.values():
 				sprite.material = null
 				LitSprites.attach_sprite(sprite)
+
+
+## The snow cap material for [param sprite]: lit through its normal map as
+## LitSprites lit it before the snow (on High), so it keeps its relief and
+## doesn't stand brighter than the lit things round it.
+func _cap_for(sprite: Sprite2D, snow: float) -> ShaderMaterial:
+	var bare: Texture2D = _bare.get(sprite, sprite.texture)
+	var path := bare.resource_path
+	if not LitSprites.active():
+		return _cap_material
+	if not _lit_caps.has(path):
+		var normal := LitSprites.normal_for(path)
+		var mat: ShaderMaterial = null
+		if normal:
+			mat = ShaderMaterial.new()
+			mat.shader = SNOW_CAP_SHADER
+			mat.set_shader_parameter("normal_map", normal)
+			mat.set_shader_parameter("lit", true)
+			mat.set_shader_parameter("snow", snow)
+		_lit_caps[path] = mat
+	var lit: ShaderMaterial = _lit_caps[path]
+	if lit:
+		sprite.light_mask |= LitSprites.LIT_LAYER
+		return lit
+	return _cap_material
 
 
 ## Puts [param sprite]'s snowed roof on (or back off).

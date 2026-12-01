@@ -67,6 +67,10 @@ func _ready() -> void:
 	print("Renderer: %s" % RenderingServer.get_current_rendering_method())
 	Transition.hold_long_frames = false
 	Wind.enabled = false
+	# SHOT_NO_GI=1 / SHOT_UNLIT=1: High without RadianceGI, or without lit
+	# sprites at all, to tell which pass a look comes from
+	RadianceGI.enabled = OS.get_environment("SHOT_NO_GI") != "1"
+	LitSprites.enabled = OS.get_environment("SHOT_UNLIT") != "1"
 	SaveManager.save_path = "user://glitch_sweep_save.json"
 	SaveManager.delete_save()
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
