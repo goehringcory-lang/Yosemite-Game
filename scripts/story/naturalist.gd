@@ -32,7 +32,7 @@ const ZONES: Array[Dictionary] = [
 		"note": "Deep snow and deep shade: the fir forest of the rim, Crane Flat and the upper groves."},
 	{"id": "hudsonian", "now": "subalpine", "name": "Hudsonian", "feet": "8,000 to 10,000 ft",
 		"marks": "lodgepole pine, mountain hemlock, whitebark pine",
-		"note": "Tuolumne Meadows and the High Sierra Camps: lodgepole round the meadows, a short summer, frost most nights."},
+		"note": "Tuolumne Meadows and the High Sierra Camps: lodgepole around the meadows, a short summer, frost most nights."},
 	{"id": "alpine", "now": "alpine", "name": "Arctic-Alpine", "feet": "above timberline, about 10,000 ft",
 		"marks": "no trees: cushion plants, talus and snowfields",
 		"note": "Over Vogelsang, Donohue and Mono passes: the climate of the Arctic, a few weeks of summer, pikas in the rocks."},

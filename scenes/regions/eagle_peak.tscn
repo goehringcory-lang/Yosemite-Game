@@ -1264,7 +1264,7 @@ position = Vector2(720, 1312)
 collision_mask = 0
 script = ExtResource("7_i45xu")
 title = "El Capitan"
-text = "7,569 feet. From the Valley it is a 3,000-foot wall; from here it is a broad dome of granite you can walk across, sloping gently to an edge you should not go near. Climbers topping out on the Nose and the Salathe come up over that edge."
+text = "7,569 feet. From the Valley it is a 3,000-foot wall; from here it is a broad dome of granite you can walk across, sloping gently to an edge you should not go near. Climbers topping out on the Nose and the Salathé come up over that edge."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ElCapitanSign" unique_id=181327535]
 texture = ExtResource("8_4noek")

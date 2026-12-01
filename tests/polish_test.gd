@@ -52,6 +52,7 @@ func _ready() -> void:
 	await test_button_hints()
 	await test_nearest_target(world)
 	await test_game_feel(world)
+	await test_action_feel(world)
 	SaveManager.delete_save()
 	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
 	get_tree().quit(failures)
@@ -112,6 +113,28 @@ func test_portraits() -> void:
 	check(Portraits.mood_for("Oh! You found it?") == "surprised", "\"Oh!\" reads as surprised")
 	check(Portraits.mood_for("The trail goes up past the falls.") == "neutral", "a plain line stays neutral")
 	check(Portraits.mood_for("Never take the last one.") == "neutral", "advice isn't sad")
+	check(Portraits.mood_for("Ha! You actually did it.") == "laugh", "a \"Ha!\" reads as laughing")
+	check(Portraits.mood_for("Hmm. Let me think on that...") == "thinking", "a trailing-off line reads as thinking")
+	check(Portraits.mood_for("Fire! Get back from the trees!") == "surprised", "a warning cry doesn't smile")
+	# every mood, blinking and mid-word, on one strip
+	var side := 80
+	var full := side * Portraits.MOODS.size() * PortraitPainter.FRAMES.size()
+	check(Portraits.region(full, side, "neutral") == Rect2(0, 0, side, side), "the first face is the still neutral one")
+	check(Portraits.region(full, side, "stern", PortraitPainter.TALK).position.x == (Portraits.MOODS.find("stern") + 2 * Portraits.MOODS.size()) * side,
+			"mid-word faces come after the blinking ones")
+	check(Portraits.region(side * 4, side, "laugh", PortraitPainter.TALK).position.x == side * Portraits.MOODS.find("happy"),
+			"an older strip of four shows the nearest mood, still")
+	check(Portraits.region(side, side, "sad", PortraitPainter.BLINK).position.x == 0, "a single face is shown for everything")
+	var wren_talk := Portraits.for_speaker("Wren Alvarez", "happy", PortraitPainter.TALK) as AtlasTexture
+	check(wren_talk != null and wren_talk.region != (Portraits.for_speaker("Wren Alvarez", "happy") as AtlasTexture).region, "Wren has a face for talking")
+	var tenaya := Portraits.for_speaker("Tenaya", "stern") as AtlasTexture
+	check(tenaya != null and tenaya.region == (Portraits.for_speaker("Tenaya", "neutral") as AtlasTexture).region,
+			"the Native characters keep the faces their lines were reviewed with")
+	check(Portraits.backdrop("Wren Alvarez") != null and Portraits.backdrop("Wren Alvarez") == Portraits.backdrop("Wren Alvarez"), "a speaker has a backdrop (made once)")
+	check(DialogueBox.face_frame(true, 4, "a", false) == PortraitPainter.TALK and DialogueBox.face_frame(true, 4, " ", false) == PortraitPainter.STILL,
+			"the mouth opens on letters and shuts on spaces")
+	check(DialogueBox.face_frame(false, 0, "", true) == PortraitPainter.BLINK and DialogueBox.face_frame(false, 0, "", false) == PortraitPainter.STILL,
+			"and once it's all said, they blink now and then")
 	check(is_equal_approx(Portraits.voice_pitch("Galen Clark"), Portraits.voice_pitch("Galen Clark")), "a voice is the same every time")
 	check(Portraits.voice_pitch("Galen Clark") != Portraits.voice_pitch("Wren Alvarez"), "people sound different")
 	var lo := 10.0
@@ -710,3 +733,62 @@ func test_game_feel(world: Node) -> void:
 	for i in 120:
 		await get_tree().physics_frame
 	check(framing.lead.length() < 4.0, "standing still, it settles back over the player (lead %.1f)" % framing.lead.length())
+
+
+## The second game-feel pass: the view's small shake (and its setting),
+## dust that matches the ground, the player's nod on a pickup, a haul that
+## climbs in pitch, and a sign's panel that still shuts at once.
+func test_action_feel(world: Node) -> void:
+	var framing: LandmarkFraming = world.framing
+	var shake_was := Settings.screen_shake
+	Settings.screen_shake = true
+	framing.kick(2.0, 0.3)
+	var most := 0.0
+	for i in 8:
+		await get_tree().process_frame
+		most = maxf(most, framing.shake.length())
+	check(most > 0.0 and most <= LandmarkFraming.SHAKE_MAX * 1.2, "a kick shakes the view a little (%.1f px)" % most)
+	await get_tree().create_timer(0.5).timeout
+	await get_tree().process_frame
+	check(framing.shake == Vector2.ZERO, "and the shake dies away")
+	framing.kick(50.0, 0.3)
+	check(framing._shake_px <= LandmarkFraming.SHAKE_MAX, "a shake is never more than a nudge")
+	framing._still()
+	Settings.screen_shake = false
+	framing.kick(2.0, 0.3)
+	most = 0.0
+	for i in 4:
+		await get_tree().process_frame
+		most = maxf(most, framing.shake.length())
+	check(most == 0.0, "Screen shake off keeps the view still")
+	Settings.screen_shake = shake_was
+
+	var feet: Footfall = null
+	for child in world.player.get_children():
+		if child is Footfall:
+			feet = child
+	check(feet != null and feet._ground_color("step_splash").a > 0.0, "wading leaves rings on the water")
+	if Weather.rain_now() == 0.0 and Weather.today().snow == 0.0 and Seasons.snow_cover() < Footfall.PRINT_SNOW:
+		check(feet._ground_color("step_paved").a == 0.0 and feet._ground_color("step_wood").a == 0.0, "the road and boards kick up no dust")
+		var rock := feet._ground_color("step_rock")
+		var dirt := feet._ground_color("step_dirt")
+		check(rock.a == 0.0 or rock.a < dirt.a, "granite gives a fainter puff than dirt")
+
+	var player: Player = world.player
+	player.squash()
+	check(player.sprite.scale.y < 1.0, "a pickup squashes the player for a moment")
+	await get_tree().create_timer(0.3).timeout
+	check(player.sprite.scale.is_equal_approx(Vector2.ONE), "and they spring back")
+
+	var hud: HUD = world.hud
+	hud._pickup_at = -100000
+	var first := hud.pickup_pitch()
+	var second := hud.pickup_pitch()
+	var third := hud.pickup_pitch()
+	check(second > first and third > second, "pickups in quick succession climb in pitch (%.2f, %.2f, %.2f)" % [first, second, third])
+
+	hud.show_info("A sign", "Some words.")
+	check(hud.info_panel.visible, "a sign's panel opens")
+	await get_tree().process_frame
+	hud.hide_info()
+	check(not hud.info_panel.visible and hud.info_panel.scale == Vector2.ONE, "and shuts at once, at its own size")

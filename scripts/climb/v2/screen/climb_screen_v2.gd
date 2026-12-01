@@ -349,7 +349,7 @@ func _update_footer() -> void:
 		_hint.add_theme_color_override("font_color", COL_INK)
 		return
 	if director.retreat_armed():
-		_hint.text = "Press Esc again to retreat — any other key cancels"
+		_hint.text = "Press Esc again to retreat: any other key cancels"
 		_hint.add_theme_color_override("font_color", COL_AMBER)
 		return
 	if director.current:

@@ -489,7 +489,7 @@ func _pass_signs() -> void:
 	_info_sign("MaclureSign", foot(26, 100), "Mount Maclure",
 		"About 12,880 feet, just west of Lyell, with its own small glacier. In 1872 John Muir drove stakes across the Maclure ice and came back weeks later to find them carried downhill: proof that the Sierra's glaciers were alive.")
 	_info_sign("ClimbersPathSign", foot(55, 48), "Climbers' path",
-		"A boot path, not a trail: over the outlet on the stones, round the tarn and up the moraine to the foot of the Lyell Glacier. Ice axe and crampons from here.")
+		"A boot path, not a trail: over the outlet on the stones, around the tarn and up the moraine to the foot of the Lyell Glacier. Ice axe and crampons from here.")
 	_info_sign("DonohuePeakSign", foot(86, 64), "Donohue Peak",
 		"12,023 feet, north of the pass. Pass and peak are named for Sergeant Donohue of the U.S. Cavalry, who patrolled the park in its army years and was the first to take a horse over the pass.")
 	sign_prop("BoundarySign", LY + "boundary_sign.png", foot(103, PASS_Y - 1.5), Vector2(60, 4), "Donohue Pass",

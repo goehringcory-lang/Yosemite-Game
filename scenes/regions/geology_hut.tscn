@@ -152,7 +152,7 @@ position = Vector2(384, 360)
 collision_mask = 0
 script = ExtResource("4_xtcap")
 title = "The view in miniature"
-text = "Half Dome, Clouds Rest, Nevada and Vernal falls and the Valley floor in granite and paint, so you can match the model to the real thing outside."
+text = "Half Dome, Clouds Rest, Nevada and Vernal Falls and the Valley floor in granite and paint, so you can match the model to the real thing outside."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Relief4" unique_id=91343293]
 texture = ExtResource("7_ucfjb")

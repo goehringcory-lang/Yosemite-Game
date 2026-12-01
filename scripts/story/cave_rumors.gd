@@ -35,12 +35,12 @@ const LINES := {
 		"I left extra crusts at the back door last night. I have a feeling about this week, and so does the porter.",
 	],
 	"bridget_degnan": [
-		"There's talk the Guardian's living rough in a cave somewhere in the valley. Some say up in the rocks behind the Ahwahnee, eating the hotel's scraps. They'd only to knock here. I'd give them a whole loaf.",
+		"There's talk the Guardian's living rough in a cave somewhere in the Valley. Some say up in the rocks behind the Ahwahnee, eating the hotel's scraps. They'd only to knock here. I'd give them a whole loaf.",
 		"They say the gap behind the Ahwahnee is stacked shut with stones, neat as a baker's shelf. Somebody meant that. Somebody's keeping it for someone.",
 		"Frost on those stones behind the Ahwahnee in high summer, they say. Whatever's in there, it's nearly time. You'll come and tell me first, won't you?",
 	],
 	"james_lamon": [
-		"Folks say the Guardian's holed up in a cave somewhere hereabouts. Could be. The valley's all crannies, if you count the gaps under the fallen rock. Some say behind the Ahwahnee.",
+		"Folks say the Guardian's holed up in a cave somewhere hereabouts. Could be. The Valley's all crannies, if you count the gaps under the fallen rock. Some say behind the Ahwahnee.",
 		"You've seen that gap behind the Ahwahnee, then? Stacked shut. I'd not pull at it. Some walls aren't for keeping folks out. They're for keeping a place for somebody.",
 		"Nearly there, I'd say. That gap's been breathing cold all season. Ask Clark. He's been up there more than he lets on.",
 	],
@@ -75,7 +75,7 @@ const LINES := {
 		"",
 	],
 	"mateo_reyes": [
-		"Ranger gossip: there's a cave somewhere in the park where the Guardian sleeps. Behind the Ahwahnee, some say. Nobody has a grid reference, which is how you know it's a good story.",
+		"Ranger gossip: there's a cave somewhere in the park where the Guardian sleeps. Behind the Ahwahnee, some say. Nobody has coordinates, which is how you know it's a good story.",
 		"Somebody logged it, finally: a stacked rock wall in the talus behind the Ahwahnee, cold air from a crack at the top. Not on any map. I've left it off mine too.",
 		"",
 	],

@@ -37,7 +37,7 @@ const SHORT := {
 	"muir_glacier": "the climber on the Lyell ice",
 	"enid_rim": "the snow plant drawn and never picked",
 	"muir_cassiope": "the figure in the Tuolumne heather",
-	"clark_last_page": "the Register carried the length of the valley",
+	"clark_last_page": "the Register carried the length of the Valley",
 	"enid_full_press": "the plants pressed and never signed",
 	"clark_guardian_rounds": "the pages left at the five camps",
 	"ansel_muir_trail": "the John Muir Trail mailed to Washington, unsigned",
@@ -46,7 +46,7 @@ const SHORT := {
 ## What they say, in order: [character id, line]. An empty id is the narrator.
 const GATHERING := [
 	["galen_clark", "It was you. It was you all along."],
-	["james_lamon", "Pitched your tent in the Guardian's spot the very first night. I ought to have said something."],
+	["james_lamon", "Moved in right beside the Guardian's camp the very first night. I ought to have said something."],
 	["enid_michael", "I gave you a press full of empty sheets, and you filled every one. Nobody else was ever going to."],
 	["clare_hodges", "I looked for a name in the files. It couldn't have been there. You hadn't done the walking yet."],
 	["dick_leonard", "You held the rope for every one of us, one way or another. That's a guardian's work too."],
@@ -64,8 +64,8 @@ const GATHERING := [
 	["mateo_reyes", "I brought a litter, just in case. Old habit."],
 	["michael_kochakji", "Somebody's always looking for somebody. I just never thought it'd be the whole park."],
 	["thomas_hill", "I painted the light on these cliffs for thirty years, and never once caught a better subject than this."],
-	["francois_matthes", "Rivers, glaciers, and now you. Every era leaves a careful mark on the valley."],
-	["arthur_bellamy", "Every train I ever signed for brought something the valley needed. Turns out the best arrival walked in on foot."],
+	["francois_matthes", "Rivers, glaciers, and now you. Every era leaves a careful mark on the Valley."],
+	["arthur_bellamy", "Every train I ever signed for brought something the Valley needed. Turns out the best arrival walked in on foot."],
 	["marit_solberg", "Kick, and glide. I said it to you once at Badger Pass. You were listening the whole time, weren't you?"],
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],
 	["", "[Placeholder pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado and Carrie Bethel say here, and whether they are part of this scene.]"],
@@ -193,7 +193,7 @@ func walk_home() -> void:
 static func closing_lines() -> Array[Dictionary]:
 	return narrate([
 		"The fire burns down. One by one they say goodnight and go back to their own years, and the meadow is quiet, and the camp is yours.",
-		"The end of Valley Days. %s The valley is still open, and it has a Guardian." % tally(),
+		"The end of Valley Days. %s The Valley is still open, and it has a Guardian." % tally(),
 	])
 
 

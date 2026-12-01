@@ -2924,7 +2924,7 @@ position = Vector2(912, 1184)
 collision_mask = 0
 script = ExtResource("5_kfgmy")
 title = "White Wolf Lodge"
-text = "John and Alice Meyer's lodge on the meadow, opened about 1926 on the cattle homestead John Meyer took up in 1884, and run by the park's concessioner since the park bought it in 1951. The dining room is inside, and the porch looks out over the meadow. The roof fell in under the snow of 1968-69 and was built back as it was."
+text = "John and Alice Meyer's lodge on the meadow, opened about 1926 on the cattle homestead John Meyer took up in 1884, and run by the park's concessioner since the park bought it in 1951. The dining room is inside, and the porch looks out over the meadow. The roof fell in under the snow of 1968 to 1969 and was built back as it was."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/WhiteWolfLodge" unique_id=108937442]
 texture = ExtResource("6_lwjfg")
@@ -3496,7 +3496,7 @@ position = Vector2(1168, 768)
 collision_mask = 0
 script = ExtResource("5_kfgmy")
 title = "Middle Fork of the Tuolumne"
-text = "The river here is young: Lukens Lake's outflow and the snowmelt off the ridges, running north-west to meet the main Tuolumne deep in its Grand Canyon. In June it runs cold and high; by September you step across on the stones."
+text = "The river here is young: Lukens Lake's outflow and the snowmelt off the ridges, running northwest to meet the main Tuolumne deep in its Grand Canyon. In June it runs cold and high; by September you step across on the stones."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MiddleForkSign" unique_id=1896169804]
 texture = ExtResource("12_yk318")
@@ -3652,7 +3652,7 @@ position = Vector2(1232, 608)
 collision_mask = 0
 script = ExtResource("5_kfgmy")
 title = "The old Tioga Road"
-text = "The gravel road north-west to Harden Lake is the old Great Sierra Wagon Road of 1883, which hauled machinery over these mountains to the Tioga silver mine east of the pass. It is closed to cars now; walk or ride."
+text = "The gravel road northwest to Harden Lake is the old Great Sierra Wagon Road of 1883, which hauled machinery over these mountains to the Tioga silver mine east of the pass. It is closed to cars now; walk or ride."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/OldTiogaRoadSign" unique_id=2101308178]
 texture = ExtResource("12_yk318")

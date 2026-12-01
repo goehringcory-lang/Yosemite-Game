@@ -20,8 +20,19 @@ const BLUSH := Color("e07a70")
 const MOUTH := Color("9a4a44")
 const GLINT := Color("fbf6ea")
 const EYE_WHITE := Color("f4eee2")
-## Must match Portraits.MOODS.
-const MOODS := ["neutral", "happy", "sad", "surprised"]
+## Portraits.MOODS is this list. New moods go on the end, so a strip's first
+## faces stay where they always were.
+const MOODS := ["neutral", "happy", "sad", "surprised", "laugh", "thinking", "stern"]
+## Each mood is painted three ways: as it is, blinking, and with the mouth
+## open mid-word (the conversation box moves between them as the words type
+## out). A strip is every mood still, then every mood blinking, then every
+## mood talking.
+const FRAMES := ["still", "blink", "talk"]
+const STILL := 0
+const BLINK := 1
+const TALK := 2
+const TEETH := Color("f4eee2")
+const TONGUE := Color("c8605a")
 
 var im: Image
 var _rng := RandomNumberGenerator.new()
@@ -30,9 +41,10 @@ var _rng := RandomNumberGenerator.new()
 ## Every mood of one person, side by side. [param id] seeds the small random
 ## touches, so the same person is painted the same way every time.
 func strip(look: Dictionary, id: String) -> Image:
-	var out := Image.create_empty(R * MOODS.size(), R, false, Image.FORMAT_RGBA8)
-	for i in MOODS.size():
-		out.blit_rect(paint(look, id, MOODS[i]), Rect2i(0, 0, R, R), Vector2i(i * R, 0))
+	var out := Image.create_empty(R * MOODS.size() * FRAMES.size(), R, false, Image.FORMAT_RGBA8)
+	for f in FRAMES.size():
+		for i in MOODS.size():
+			out.blit_rect(paint(look, id, MOODS[i], f), Rect2i(0, 0, R, R), Vector2i((f * MOODS.size() + i) * R, 0))
 	return out
 
 
@@ -161,7 +173,7 @@ func outline() -> void:
 
 # ------------------------------------------------------------ the portrait
 
-func paint(look: Dictionary, id: String, mood := "neutral") -> Image:
+func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> Image:
 	im = Image.create_empty(R, R, false, Image.FORMAT_RGBA8)
 	_rng.seed = hash(id)
 	var skin := col(look.get("skin", "e0ac7e"))
@@ -177,15 +189,16 @@ func paint(look: Dictionary, id: String, mood := "neutral") -> Image:
 	if look.has("bandana"):
 		_bandana(col(look.bandana))
 	_head(skin)
-	_face(look, skin, mood)
+	_face(look, skin, mood, frame)
 	_hair_front(hair, style, hat != "" and hat not in ["headband", "scarf", "bonnet"])
 	if look.get("beard", "none") != "none":
 		_beard(look.beard, col(look.get("beard_color", hair)))
 	if hat != "":
 		_hat(hat, col(look.get("hat_color", "5a4a3a")), col(look.get("hat_band", darker(look.get("hat_color", "5a4a3a"), 0.4))), hair)
+	_cast_shadows(skin)
 	if look.get("glasses", false):
 		_glasses()
-	_mouth(mood, skin)
+	_mouth(mood, skin, frame)
 	_rim_light()
 	# a rim as heavy as one dot (two pixels), like every sprite in the game
 	for i in K:
@@ -210,7 +223,8 @@ func _torso(look: Dictionary) -> void:
 	var top_style: String = look.get("top_style", "shirt")
 	# shoulders: a wide rounded block from y 30 down off the bottom edge
 	for y in range(29, S):
-		var inset := maxi(0, 3 - (y - 29))
+		# sloped, rounded shoulders rather than a block
+		var inset := maxi(0, 5 - int((y - 29) * 1.6))
 		for x in range(5 + inset, 35 - inset):
 			var c := top
 			if x > 28 - inset:
@@ -283,6 +297,8 @@ func _torso(look: Dictionary) -> void:
 func _neck(skin: Color) -> void:
 	rect(17, 25, 6, 6, darker(skin, 0.15))
 	rect(17, 25, 2, 4, darker(skin, 0.08))
+	# the chin's shadow on the neck (the head covers all but its lower edge)
+	rect(17, 27, 6, 1, darker(skin, 0.3))
 
 
 ## Ink on the neck and the bare shoulders: a crow's wing on the left, a
@@ -324,14 +340,15 @@ func _head(skin: Color) -> void:
 	px(27, 24, Color(0, 0, 0, 0))
 
 
-func _face(look: Dictionary, skin: Color, mood: String) -> void:
+func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 	var eyes := col(look.get("eyes", "2a1f1a"))
 	var brow := darker(col(look.get("hair", "4a3020")), 0.15)
 	if look.get("hair_style", "") == "bald" or col(look.get("hair", "4a3020")).get_luminance() > 0.6:
 		brow = darker(skin, 0.35)
-	# brows: level, raised (happy, surprised), or tilted up in the middle (sad)
+	# brows: level, raised (happy, laughing, surprised), tilted up in the
+	# middle (sad), one up (thinking), or drawn down to the nose (stern)
 	match mood:
-		"happy", "surprised":
+		"happy", "surprised", "laugh":
 			rect(15, 15, 3, 1, brow)
 			rect(22, 15, 3, 1, brow)
 		"sad":
@@ -339,16 +356,33 @@ func _face(look: Dictionary, skin: Color, mood: String) -> void:
 			px(17, 15, brow)
 			px(22, 15, brow)
 			rect(23, 16, 2, 1, brow)
+		"thinking":
+			rect(15, 16, 3, 1, brow)
+			rect(22, 15, 3, 1, brow)
+			px(24, 14, brow)
+		"stern":
+			px(15, 15, brow)
+			rect(16, 16, 2, 1, brow)
+			rect(22, 16, 2, 1, brow)
+			px(24, 15, brow)
 		_:
 			rect(15, 16, 3, 1, brow)
 			rect(22, 16, 3, 1, brow)
-	# eyes: a white, the iris, a glint; wide when surprised, cast down when sad,
-	# and creased into happy arcs
+	var lid := darker(skin, 0.3)
+	var iris_light := eyes.lightened(0.3)
 	for x0 in [15, 22]:
+		# shut, mid-blink (glad eyes are creased shut already)
+		if frame == BLINK and mood not in ["happy", "laugh"]:
+			rect(x0, 19, 3, 1, lid)
+			fine(x0 * K, 19 * K + 1, 3 * K, 1, OUTLINE)
+			continue
 		match mood:
-			"happy":
+			"happy", "laugh":
 				rect(x0, 19, 3, 1, eyes)
 				px(x0 + 1, 18, eyes)
+				if mood == "laugh":
+					# squeezed tight, with a crease at the outer corner
+					px(x0 + (2 if x0 == 22 else 0), 18, eyes)
 			"surprised":
 				rect(x0, 17, 3, 3, EYE_WHITE)
 				rect(x0 + 1, 18, 1, 2, eyes)
@@ -357,43 +391,139 @@ func _face(look: Dictionary, skin: Color, mood: String) -> void:
 				rect(x0, 18, 3, 2, EYE_WHITE)
 				rect(x0 + 1, 19, 2, 1, eyes)
 				rect(x0, 18, 3, 1, darker(skin, 0.15))
+			"thinking":
+				# looking up and away, working it out
+				rect(x0, 18, 3, 2, EYE_WHITE)
+				px(x0 + 2, 18, eyes)
+				fine((x0 + 2) * K, 18 * K, 1, 1, GLINT)
+				fine(x0 * K, 18 * K, 3 * K, 1, lid)
+			"stern":
+				# narrowed under a heavy lid
+				rect(x0, 18, 3, 1, lid)
+				rect(x0, 19, 3, 1, EYE_WHITE)
+				rect(x0 + 1, 19, 2, 1, eyes)
 			_:
 				rect(x0, 18, 3, 2, EYE_WHITE)
 				rect(x0 + 1, 18, 2, 2, eyes)
+				# a lighter lower iris, so the eye reads round
+				fine((x0 + 1) * K, 19 * K + 1, 2 * K, 1, iris_light)
 				px(x0 + 1, 18, GLINT)
+				# the upper lid's line
+				fine(x0 * K, 18 * K, 3 * K, 1, OUTLINE)
 	# nose and its shadow
 	px(20, 20, darker(skin, 0.12))
 	px(20, 21, darker(skin, 0.2))
 	px(21, 21, darker(skin, 0.28))
-	# blush, warmer when happy; the mouth comes last (see _mouth)
-	var blush := BLUSH.lerp(skin, 0.15 if mood == "happy" else 0.4)
+	# blush, warmer when glad; the mouth comes last (see _mouth)
+	var glad := mood == "happy" or mood == "laugh"
+	var blush := BLUSH.lerp(skin, 0.15 if glad else 0.4)
 	px(14, 22, blush)
 	px(26, 22, blush)
-	if mood == "happy":
+	if glad:
 		px(13, 22, blush.lerp(skin, 0.5))
 		px(27, 22, blush.lerp(skin, 0.5))
 
 
-## The mouth, drawn over any beard so the mood always shows.
-func _mouth(mood: String, skin: Color) -> void:
+## A rect in picture pixels rather than dots, for lines finer than a dot
+## (an eyelid, the lower half of an iris).
+func fine(x: int, y: int, w: int, h: int, c) -> void:
+	im.fill_rect(Rect2i(x, y, w, h).intersection(Rect2i(0, 0, R, R)), col(c))
+
+
+## The shadow that hair, a hat brim and the brows cast on the face just under
+## them: a dot of shade wherever skin meets them from below, above the eyes.
+func _cast_shadows(skin: Color) -> void:
+	var src := im.duplicate() as Image
+	for y in range(1, 18 * K):
+		for x in range(10 * K, 30 * K):
+			var c := src.get_pixel(x, y)
+			if c.a < 0.5 or not _skin_like(c, skin):
+				continue
+			var above := src.get_pixel(x, y - 1)
+			var above2 := src.get_pixel(x, maxi(0, y - 2))
+			var from_above := above.a > 0.5 and not _skin_like(above, skin) and above != EYE_WHITE
+			var from_two := above2.a > 0.5 and not _skin_like(above2, skin) and above2 != EYE_WHITE and _skin_like(above, skin)
+			if from_above or from_two:
+				im.set_pixel(x, y, c.darkened(0.14))
+
+
+func _skin_like(c: Color, skin: Color) -> bool:
+	return absf(c.r - skin.r) + absf(c.g - skin.g) + absf(c.b - skin.b) < 0.33
+
+
+## The mouth, drawn over any beard so the mood always shows; open mid-word
+## on the talking frame.
+func _mouth(mood: String, skin: Color, frame := STILL) -> void:
+	var inside := darker(MOUTH, 0.45)
+	var talk := frame == TALK
 	match mood:
 		"happy":
-			rect(18, 24, 4, 1, MOUTH)
+			if talk:
+				px(17, 23, MOUTH)
+				px(22, 23, MOUTH)
+				rect(18, 23, 4, 1, TEETH)
+				rect(18, 24, 4, 1, inside)
+				rect(19, 25, 2, 1, MOUTH)
+			else:
+				rect(18, 24, 4, 1, MOUTH)
+				px(17, 23, MOUTH)
+				px(22, 23, MOUTH)
+				rect(18, 23, 4, 1, TEETH)
+		"laugh":
+			# wide open, head back
+			px(16, 22, MOUTH)
+			px(23, 22, MOUTH)
+			rect(17, 23, 6, 1, TEETH)
+			rect(17, 24, 6, 1, inside)
+			rect(18, 25, 4, 1, TONGUE if not talk else inside)
+			if talk:
+				rect(18, 26, 4, 1, TONGUE)
 			px(17, 23, MOUTH)
 			px(22, 23, MOUTH)
-			rect(18, 23, 4, 1, Color("f4eee2"))
 		"sad":
-			rect(18, 23, 4, 1, MOUTH)
-			px(17, 24, MOUTH)
-			px(22, 24, MOUTH)
+			if talk:
+				rect(18, 23, 4, 1, MOUTH)
+				rect(19, 24, 2, 1, inside)
+				px(17, 24, MOUTH)
+				px(22, 24, MOUTH)
+			else:
+				rect(18, 23, 4, 1, MOUTH)
+				px(17, 24, MOUTH)
+				px(22, 24, MOUTH)
 		"surprised":
-			rect(19, 23, 2, 2, darker(MOUTH, 0.35))
+			rect(19, 23, 2, 2 if not talk else 3, darker(MOUTH, 0.35))
 			px(18, 23, MOUTH)
 			px(21, 23, MOUTH)
+			if talk:
+				px(18, 24, MOUTH)
+				px(21, 24, MOUTH)
+		"thinking":
+			# pulled to one side
+			if talk:
+				rect(20, 23, 2, 2, inside)
+				px(22, 23, MOUTH)
+			else:
+				rect(20, 23, 3, 1, MOUTH)
+				px(19, 23, darker(skin, 0.18))
+				px(23, 22, darker(skin, 0.18))
+		"stern":
+			if talk:
+				rect(18, 23, 4, 1, darker(MOUTH, 0.25))
+				rect(19, 24, 2, 1, inside)
+			else:
+				rect(17, 23, 6, 1, darker(MOUTH, 0.25))
+			px(16, 24, darker(skin, 0.2))
+			px(23, 24, darker(skin, 0.2))
 		_:
-			rect(18, 23, 4, 1, MOUTH)
-			px(17, 22, darker(skin, 0.18))
-			px(22, 22, darker(skin, 0.18))
+			if talk:
+				rect(18, 23, 4, 1, MOUTH)
+				rect(18, 24, 4, 1, inside)
+				px(17, 23, darker(skin, 0.18))
+				px(22, 23, darker(skin, 0.18))
+			else:
+				rect(18, 23, 4, 1, MOUTH)
+				px(17, 22, darker(skin, 0.18))
+				px(22, 22, darker(skin, 0.18))
 
 
 func _hair_front(hair: Color, style: String, under_hat: bool) -> void:
@@ -420,6 +550,15 @@ func _hair_front(hair: Color, style: String, under_hat: bool) -> void:
 		px(x, y, hair if x != 18 else darker(hair, 0.2))
 	rect(11, 13, 2, 6, hair)
 	rect(27, 13, 2, 6, darker(hair, 0.15))
+	if not under_hat:
+		# a band of sheen across the crown, and a few strands
+		for x in range(14, 25):
+			if (x % 2 == 0) or x < 21:
+				fine(x * K, 10 * K + (1 if x > 20 else 0), K, 1, lighter(hair, 0.16))
+		for i in 3:
+			var sx := _rng.randi_range(13, 25)
+			px(sx, 11 + i % 2, darker(hair, 0.18))
+			px(sx + (1 if sx < 20 else -1), 12 + i % 2, darker(hair, 0.18))
 	px(15, 10, lighter(hair, 0.2))
 	px(16, 9, lighter(hair, 0.2))
 	match style:

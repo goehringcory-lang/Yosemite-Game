@@ -207,9 +207,9 @@ func _place_signs() -> void:
 	sign_prop("MeadowSign", TM + "sunrise_meadow_sign.png", foot(41, 59.5), Vector2(8, 4), "Sunrise Camp",
 		"Up the stone stairs: Sunrise High Sierra Camp. The John Muir Trail runs on along the meadow, north to Cathedral Pass and south down Sunrise Creek.")
 	_info_sign("LongMeadowSign", foot(50, 30), "Long Meadow",
-		"A long sedge meadow at 9,300 feet, fed by snowmelt off Columbia Finger and Tresidder Peak. The John Muir Trail follows its west edge from Cathedral Pass. Look north for the knife-edge of Matthes Crest and the teeth of Echo Peaks; at dawn the sun comes up over the Clark Range to the south-east, which gave the camp its name.")
+		"A long sedge meadow at 9,300 feet, fed by snowmelt off Columbia Finger and Tresidder Peak. The John Muir Trail follows its west edge from Cathedral Pass. Look north for the knife-edge of Matthes Crest and the teeth of Echo Peaks; at dawn the sun comes up over the Clark Range to the southeast, which gave the camp its name.")
 	_info_sign("ClarkRangeSign", foot(41, 33), "The Clark Range",
-		"From the dining tent's screened side you look south-east past the meadow's tail to the Clark Range: Mount Clark's sharp summit and the dome of Mount Florence. They catch the first light here and the last pink alpenglow at dusk.")
+		"From the dining tent's screened side you look southeast past the meadow's tail to the Clark Range: Mount Clark's sharp summit and the dome of Mount Florence. They catch the first light here and the last pink alpenglow at dusk.")
 	_info_sign("TarnSign", foot(19, 47), "The Hidden Tarn",
 		"A small lake tucked in the saddle between the two granite domes behind camp. Few guests ever find it.")
 	_info_sign("SunriseLakesSign", foot(5, 53), "Sunrise Lakes Trail",

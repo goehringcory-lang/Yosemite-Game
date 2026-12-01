@@ -1608,7 +1608,7 @@ position = Vector2(1808, 1856)
 collision_mask = 0
 script = ExtResource("5_i5ua6")
 title = "Wawona Meadow"
-text = "A loop of three and a half miles goes all the way round the meadow. The name Wawona is said to come from a Miwok word for the big trees, or for the owl that guards them."
+text = "A loop of three and a half miles goes all the way around the meadow. The name Wawona is said to come from a Miwok word for the big trees, or for the owl that guards them."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MeadowSign" unique_id=1422619333]
 texture = ExtResource("13_3kk08")

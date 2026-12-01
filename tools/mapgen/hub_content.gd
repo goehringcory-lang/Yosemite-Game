@@ -67,7 +67,7 @@ const CONTENT := {
 			{"title": "Lower Yosemite Fall", "osm": "Lower Yosemite Falls Vista Point",
 				"text": "Lower Yosemite Fall drops 320 feet. Above it are the middle cascades and Upper Yosemite Fall, which alone falls 1,430 feet."},
 			{"title": "El Capitan", "osm": "Big Wall Permit Kiosk",
-				"text": "El Capitan rises about 3,000 feet from the Valley floor. Climbers first reached the top by the Nose in 1958, after 47 days of climbing spread over 18 months."},
+				"text": "El Capitan rises about 3,000 feet from the Valley floor. Climbers first reached the top by the Nose in 1958, after 47 days of climbing spread over 16 months."},
 			{"title": "Tunnel View", "osm": "Tunnel View",
 				"text": "This view opened with the Wawona Tunnel in 1933. El Capitan stands on the left, Bridalveil Fall on the right, and Half Dome in the distance."},
 			{"title": "Bridalveil Fall", "osm": "Bridalveil Fall Viewpoint",

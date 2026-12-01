@@ -273,6 +273,7 @@ func _tab_turn(event: InputEvent) -> int:
 func _on_tab_input(event: InputEvent, which: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and which != _tab:
 		show_tab(which as Tab)
+		Sound.play("ui_move")
 
 
 func _process(delta: float) -> void:
@@ -363,10 +364,13 @@ func _refresh_more() -> void:
 # ---------------------------------------------------------------- the Journal tab
 
 func _journal_page() -> void:
+	# home first: where you live, and how settled you are
+	_homestead()
 	_missing_guardian()
 	_register()
-	_camp()
 	_cabin()
+	_camp()
+	_gear_tent()
 	_keepers()
 	_friends()
 	_heard_today()
@@ -428,6 +432,31 @@ func _missing_guardian() -> void:
 ## Your camp at the homestead (Camp): what the story has given it so far,
 ## a blank for each thing still to come and who has it, the keepsake shelf,
 ## and what's in the chest.
+## Your homestead as a whole: how settled you are (Camp.RESIDENCY), and
+## what's new there that you haven't gone to see.
+func _homestead() -> void:
+	_heading("Your homestead at Lamon's place: %s" % Camp.residency_name())
+	_line(Camp.residency_line())
+	if Camp.home_count() == 0:
+		_line("Everything people give you for your cabin, your camp and your gear tent counts. The longer you stay and the more you put into the place, the more it's home.", DIM)
+	var fresh := Camp.unseen_names()
+	if not fresh.is_empty():
+		_line("New, waiting for you to go and see: %s." % ", ".join(fresh), HEADING)
+
+
+## The gear tent and its fittings (Camp.GEAR_TENT).
+func _gear_tent() -> void:
+	var have := Camp.tent_parts()
+	_heading("Your gear tent: %d of %d" % [have.size(), Camp.GEAR_TENT.size()])
+	for part: Dictionary in Camp.GEAR_TENT:
+		var who := Camp.giver_name(part)
+		if Camp.has(part.id):
+			_check_line(true, "%s · from %s" % [part.name, who])
+		else:
+			var quest := QuestLog.get_quest(part.quest)
+			_check_line(false, "? ? ?   Something from %s, after \"%s\"." % [who, quest.title if quest else part.quest], DIM)
+
+
 func _camp() -> void:
 	var have := Camp.pieces()
 	_heading("Your camp: %d of %d things" % [have.size(), Camp.PIECES.size()])
@@ -480,7 +509,7 @@ func _keepers() -> void:
 	var keepers := GuardianSearch.keepers()
 	if keepers.is_empty():
 		return
-	_heading("Keepers of the valley, through the years")
+	_heading("Keepers of the Valley, through the years")
 	for character in keepers:
 		var years := " (%s)" % character.years if character.years != "" else ""
 		_line("%s%s · %s" % [character.display_name, years, character.legacy])
@@ -701,7 +730,7 @@ func _route(route_id: String) -> RouteData:
 ## Perks: what people and experience have taught you. Earned ones show their
 ## effect and a line of history; the rest show how to earn them.
 func _perks() -> void:
-	_heading("Perks: what the valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()])
+	_heading("Perks: what the Valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()])
 	for perk: Dictionary in Perks.PERKS:
 		if Perks.has(perk.id):
 			_line("%s: %s" % [perk.name, perk.effect], Color(0.827, 0.894, 0.541))
@@ -726,9 +755,9 @@ func _quests_page() -> void:
 	elif QuestLog.final_entry_pending():
 		_line("The Last Page: talk to Galen Clark and write your entry.")
 	elif QuestLog.is_completed(QuestLog.GUARDIAN_YEAR_QUEST):
-		_line("You found the lost Guardian, and gave the valley a year of work. It's still open.", DIM)
+		_line("You found the lost Guardian, and gave the Valley a year of work. It's still open.", DIM)
 	elif QuestLog.is_completed(QuestLog.FINALE_QUEST):
-		_line("You found the lost Guardian. The valley is still open.", DIM)
+		_line("You found the lost Guardian. The Valley is still open.", DIM)
 	if QuestLog.is_completed(QuestLog.LAST_PAGE_QUEST) and QuestLog.final_entry >= 0 and not QuestLog.is_completed(QuestLog.FINALE_QUEST):
 		_line("You've written your last page. It's in the Journal.", DIM)
 	if not QuestLog.is_completed(QuestLog.FINALE_QUEST) and QuestLog.is_completed("clark_register"):
@@ -780,7 +809,7 @@ func _quests_page() -> void:
 			open.append(quest)
 	_heading("Open quests (%d)" % open.size())
 	if open.is_empty():
-		_line("No open quests. Talk to people around the valley.", DIM)
+		_line("No open quests. Talk to people around the Valley.", DIM)
 	for quest in open:
 		_quest_card(quest, QuestLog.objective_text(quest))
 
@@ -1018,7 +1047,7 @@ func _wildlife_page() -> void:
 		_slot_section("%s (%d of %d)" % [FieldLog.GROUP_NAMES[group], FieldLog.count_in(group), FieldLog.total_in(group)], pages, "")
 	_transect(false)
 	if FieldLog.count() == FieldLog.total():
-		_line("Every animal in the book. The valley's naturalists would be proud.", Color(0.827, 0.894, 0.541))
+		_line("Every animal in the book. The Valley's naturalists would be proud.", Color(0.827, 0.894, 0.541))
 	else:
 		_line("Walk up slowly to get a good look; running scares things off. Stand still a while to listen.", DIM)
 

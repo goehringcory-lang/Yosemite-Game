@@ -165,7 +165,7 @@ position = Vector2(720, 400)
 collision_mask = 0
 script = ExtResource("11_uphqq")
 title = "Clark Cottage"
-text = "The oldest building in the Wawona Hotel's group, put up in the 1870s and named for Galen Clark, who homesteaded here in 1856 and was the first guardian of the Yosemite Grant."
+text = "The oldest building in the Wawona Hotel's group, put up in the 1870s and named for Galen Clark, who homesteaded here in 1856 and was the first Guardian of the Yosemite Grant."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Chair8" unique_id=2013824661]
 texture = ExtResource("12_w3817")

@@ -325,15 +325,15 @@ func _place_tp_road() -> void:
 
 func _place_tp_meadows() -> void:
 	_info_sign("DanaMeadowsSign", foot(104, 34), "Dana Meadows",
-		"About 9,700 feet: a long sedge meadow along the head of the Dana Fork, its kettle ponds left where blocks of glacier ice melted out. Belding's ground squirrels whistle from their burrows here all summer, and the meadow is white with snow eight months of the year. Mount Dana rises to the east, Mount Gibbs to the south-east, and the grey Kuna Crest with Mammoth Peak to the south.")
+		"About 9,700 feet: a long sedge meadow along the head of the Dana Fork, its kettle ponds left where blocks of glacier ice melted out. Belding's ground squirrels whistle from their burrows here all summer, and the meadow is white with snow eight months of the year. Mount Dana rises to the east, Mount Gibbs to the southeast, and the gray Kuna Crest with Mammoth Peak to the south.")
 	_info_sign("MonoPassTrailheadSign", foot(100, 47.5), "Mono Pass Trailhead",
-		"The trail fords the Dana Fork and climbs south-east up Parker Pass Creek, past old miners' cabins, to Mono Pass on the park's east boundary: about four miles and 1,000 feet. Spillway Lake and Parker Pass branch off on the way.")
+		"The trail fords the Dana Fork and climbs southeast up Parker Pass Creek, past old miners' cabins, to Mono Pass on the park's east boundary: about four miles and 1,000 feet. Spillway Lake and Parker Pass branch off on the way.")
 	decor("MonoTrailPost", TG + "sign_mono.png", foot(105.5, 43), Vector2(6, 4))
 	for i in 2:
 		decor("MonoFoodLocker%d" % i, VG + "bear_box.png", foot(100.5 + i * 2.0, 48.2), Vector2(28, 8))
 	decor("MonoCar", C + "car_5.png", foot(102, 45.6), Vector2(24, 12))
 	_info_sign("MammothPeakSign", foot(96, 76), "Mammoth Peak and the Kuna Crest",
-		"12,117 feet, the north end of the Kuna Crest: grey granodiorite, like the domes of Tuolumne, while Dana and Gibbs across the meadows are the much older, rust-red metamorphic rock of the Sierra crest.")
+		"12,117 feet, the north end of the Kuna Crest: gray granodiorite, like the domes of Tuolumne, while Dana and Gibbs across the meadows are the much older, rust-red metamorphic rock of the Sierra crest.")
 	_info_sign("MountGibbsSign", foot(124, 58), "Mount Gibbs",
 		"12,773 feet, the long rust-brown mountain south of Dana, named for the Harvard chemist Oliver Wolcott Gibbs. Mono Pass lies on its south side.")
 	_fish("DanaForkWater", Vector2(70, 67), Vector2(200, 50), "Dana Fork", "river")
@@ -494,7 +494,7 @@ func _place_mine() -> void:
 	_info_sign("ShaftSign", foot(MINE.x - 6.0, MINE.y + 4.5), "Open mine shafts",
 		"Old shafts drop straight down behind these rails. Stay outside the fences, and leave everything where it lies: the cabin and its scattered iron are protected history.")
 	_info_sign("CrestViewSign", foot(MINE.x + 2.0, MINE.y + 6.0), "The view north",
-		"From the crest at the mine: Mount Conness and White Mountain to the north-north-west, North Peak between them, and the Saddlebag Lake country outside the park below. The park boundary runs along this hill.")
+		"From the crest at the mine: Mount Conness and White Mountain to the north-northwest, North Peak between them, and the Saddlebag Lake country outside the park below. The park boundary runs along this hill.")
 
 
 func _place_gl_lakes() -> void:
@@ -614,7 +614,7 @@ func _place_mp_signs() -> void:
 	decor("SpillwayPost", TG + "sign_spillway.png", foot(37.5, 39.5), Vector2(6, 4))
 	decor("ParkerPost", TG + "sign_parker.png", foot(45.5, 48.5), Vector2(6, 4))
 	_info_sign("SpillwayJunctionSign", foot(38.5, 41.5), "Spillway Lake junction",
-		"The spur west follows the creek up to Spillway Lake, under the grey wall of the Kuna Crest.")
+		"The spur west follows the creek up to Spillway Lake, under the gray wall of the Kuna Crest.")
 	_info_sign("SpillwayLakeSign", foot(20, 54.5), "Spillway Lake",
 		"About 10,450 feet, at the foot of the Kuna Crest. Its outlet tumbles down into Parker Pass Creek. No trail goes over the crest: Lyell Canyon is on the other side.")
 	_info_sign("ParkerJunctionSign", foot(48.5, 53), "Parker Pass junction",
@@ -622,7 +622,7 @@ func _place_mp_signs() -> void:
 	_info_sign("ParkerCreekSign", foot(28, 12), "Parker Pass Creek",
 		"The trail follows this creek up from the Dana Fork, through the last lodgepoles and whitebark pines and onto open alpine meadow.")
 	_info_sign("KunaCrestSign", foot(12, 30), "Kuna Crest",
-		"The long grey granite ridge west of the trail, running south from Mammoth Peak. Lyell Canyon lies beyond it.")
+		"The long gray granite ridge west of the trail, running south from Mammoth Peak. Lyell Canyon lies beyond it.")
 	_fish("SpillwayLakeWater", Vector2(SPILLWAY.x + 2.0, SPILLWAY.y + 3.0), Vector2(120, 50), "Spillway Lake")
 	_snow_patches([[60, 30, 1], [90, 36, 0], [92, 60, 2], [16, 64, 1], [56, 72, 0], [70, 34, 2]])
 

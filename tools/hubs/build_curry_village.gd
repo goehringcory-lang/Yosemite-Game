@@ -659,7 +659,7 @@ func _build_mountain_shop() -> void:
 	sign_prop("SchoolBoard", "res://assets/sprites/info_sign.png", Vector2(200, 110), Vector2(12, 4), "Mountaineering School",
 		"The Yosemite Mountaineering School teaches from Curry Village: knots, belaying, and a first few pitches on the granite slabs. Sign up at the counter.")
 	sign_prop("NoseNotice", "res://assets/sprites/info_sign.png", Vector2(250, 110), Vector2(12, 4), "The Nose, 1958",
-		"A photograph of Warren Harding, Wayne Merry and George Whitmore at the top of El Capitan on November 12, 1958, after 47 days of climbing spread over 18 months.")
+		"A photograph of Warren Harding, Wayne Merry and George Whitmore at the top of El Capitan on November 12, 1958, after 47 days of climbing spread over 16 months.")
 	_marker_px("door", 240, 244)
 	_marker_px("counter", 386, 150)
 	_marker_px("customer", 244, 190)

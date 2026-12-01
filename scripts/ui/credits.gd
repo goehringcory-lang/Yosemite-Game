@@ -123,14 +123,15 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	_panel.visible = true
 	_show_page(Page.CREDITS)
+	MenuInput.pop_in(_panel)
 
 
 func close() -> void:
 	if not is_open():
 		return
 	_panel.visible = false
+	Sound.play("ui_close", -4.0)
 	closed.emit()
 
 
@@ -212,6 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif step == 0 and event.is_action_pressed("tab_previous"):
 		step = -1
 	if step != 0:
+		Sound.play("ui_move")
 		_show_page(wrapi(_page + step, 0, Page.size()) as Page)
 	elif MenuInput.vertical(event) != 0:
 		_drifting = false

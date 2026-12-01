@@ -41,7 +41,7 @@ const WIN_POINTS := 10
 const WON := "merced_lake_volleyball_won"
 const TITLE := "Volleyball court"
 const ABOUT := "Granite sand raked smooth between rope lines, and a net patched with baling twine between two peeled lodgepole posts. The ball lives in a milk crate by the crew tent: it's a little soft, because nobody packed in a pump."
-const WHEN := "The crew play pickup after supper, from about a quarter to seven until dark, all the while the camp is open."
+const WHEN := "The crew play pickup after supper, from about a quarter to seven until dark, every day the camp is open."
 
 static var _textures := {}
 static var _rewarded_day := -1

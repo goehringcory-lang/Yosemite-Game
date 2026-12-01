@@ -134,11 +134,7 @@ func test_spoilage_warning(world: Node) -> void:
 	check(Larder.spoiling_tonight().is_empty() and Larder.spoiling_summary() == "",
 		"fresh apples don't spoil tonight")
 
-	var tent: Node = world.region.entities.get_node_or_null("Tent")
-	var slept := [false]
-	var on_sleep := func() -> void: slept[0] = true
-	tent.sleep_requested.connect(on_sleep, CONNECT_ONE_SHOT)
-	# Disconnect world's real sleep handler briefly or test on a standalone Tent instance
+	# a standalone Tent, so the world's real sleep handler isn't connected
 	var test_tent: Node = load("res://scenes/objects/tent.tscn").instantiate()
 	add_child(test_tent)
 	var test_slept := [false]

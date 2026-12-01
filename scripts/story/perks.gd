@@ -37,7 +37,7 @@ signal changed
 const PERKS: Array[Dictionary] = [
 	{"id": "muirs_stride", "name": "Muir's Stride", "amount": 0.08,
 		"unlock": {"stat": "mornings", "count": 14},
-		"how": "Wake up in the valley 14 mornings.",
+		"how": "Wake up in the Valley 14 mornings.",
 		"effect": "You walk a little faster.",
 		"flavor": "In 1868 John Muir walked from San Francisco to Yosemite, across the Central Valley in spring flowers. He walked nearly everywhere after that."},
 	{"id": "enids_eye", "name": "Enid's Eye", "amount": 1,
@@ -132,7 +132,7 @@ const PERKS: Array[Dictionary] = [
 		"flavor": "Best's Studio and the Valley stores have traded prints and postcards since 1902; a sharp eye for light is currency of its own."},
 	{"id": "night_trail", "name": "Night Trail", "amount": 1, "grant_gear": "headlamp",
 		"unlock": {"stat": "happenings", "count": 5},
-		"how": "See 5 unscripted happenings through around the park.",
+		"how": "See 5 unscripted happenings around the park.",
 		"effect": "Earns a wearable Trail Headlamp that lights dark paths at night and lets you set out on trips an hour later.",
 		"flavor": "Help enough strangers on Yosemite's roads and trails, and someone always hands you a spare lamp for the walk home."},
 	{"id": "granite_reader", "name": "Granite Reader", "amount": 0.04,

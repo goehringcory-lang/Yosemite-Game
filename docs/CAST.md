@@ -12,6 +12,7 @@ This is the full cast of people the player meets, where they live in the park, a
 - The sheets are drawn in code by `tools/npcgen/npcgen.gd` from the looks in `tools/npcgen/looks.gd` (hair, hat, clothes, era props). The painting itself is `scripts/player/figure_painter.gd` (and `scripts/story/portrait_painter.gd` for portraits), which the game also runs for the player's own look (`PlayerLook`). The tool paints at 16px and `tools/art32` then makes the 32px sheets, so regenerate them with:
   ```bash
   tools/art32/regen.sh res://tools/npcgen/npcgen.gd
+  python3 tools/art32/breathe_column.py assets/sprites/npcs/*.png
   godot --headless --path . --import
   ```
   You can replace any PNG with hand-drawn art in the same layout.

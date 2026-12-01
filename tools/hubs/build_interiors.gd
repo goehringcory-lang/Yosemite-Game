@@ -671,7 +671,7 @@ func _glacier_rooms() -> Array:
 				["panel", 64, 120, "Reading the view", "The Geology Hut was built in 1924, one of the first places in any national park where visitors could stand and have the scenery explained to them. From here you can see what the glaciers left: hanging valleys, polished domes and the deep U of the Valley.", {"color": "4a4a42"}],
 				["panel", 320, 120, "Ice ages", "At least three times, glaciers filled the Valley, the largest reaching nearly to Glacier Point's rim. The last one melted about 15,000 years ago.", {"color": "4a4a42", "picture": "painting"}],
 				["read", "relief", 192, 180, {"w": 64, "look": "glacier"}, "The view in miniature",
-					"Half Dome, Clouds Rest, Nevada and Vernal falls and the Valley floor in granite and paint, so you can match the model to the real thing outside."],
+					"Half Dome, Clouds Rest, Nevada and Vernal Falls and the Valley floor in granite and paint, so you can match the model to the real thing outside."],
 				["bench", 80, 200, {"w": 48}], ["bench", 304, 200, {"w": 48}],
 			]},
 	]
@@ -801,7 +801,7 @@ func _wawona_rooms() -> Array:
 				["trunk", 270, 200, {"color": "3a2a1e", "look": "dark"}],
 				["rocker", 40, 200, {}], ["table_lamp", 270, 140, {}],
 				["read", "chair", 360, 200, {}, "Clark Cottage",
-					"The oldest building in the Wawona Hotel's group, put up in the 1870s and named for Galen Clark, who homesteaded here in 1856 and was the first guardian of the Yosemite Grant."],
+					"The oldest building in the Wawona Hotel's group, put up in the 1870s and named for Galen Clark, who homesteaded here in 1856 and was the first Guardian of the Yosemite Grant."],
 			]},
 		{"id": "washburn_cottage", "name": "Washburn Cottage", "size": Vector2i(28, 15), "rows": 5, "seed": 131,
 			"outside": {"region": W, "node": "WashburnCottage"},

@@ -6,7 +6,7 @@ module.exports = {
     // Cliffs, falls and peaks (slate ribbons)
     { id: 'half_dome', name: 'Half Dome', tier: 'landmark', osm: 'Half Dome', label: [421, 22], blurb: 'Rises about 4,800 feet above the Valley floor. Snake Dike climbs its southwest side.' },
     { id: 'yosemite_falls', name: 'Yosemite Falls', tier: 'fall', osm: 'Upper Yosemite Fall', label: [283, 12], blurb: 'Drops 2,425 feet in three parts. It roars in late spring and can dry to a trickle by late summer.' },
-    { id: 'el_capitan', name: 'El Capitan', tier: 'landmark', osm: 'El Capitan', label: [123, 79], blurb: 'About 3,000 feet of granite. The Nose was first climbed in 1958, after 47 days spread over 18 months.' },
+    { id: 'el_capitan', name: 'El Capitan', tier: 'landmark', osm: 'El Capitan', label: [123, 79], blurb: 'About 3,000 feet of granite. The Nose was first climbed in 1958, after 47 days spread over 16 months.' },
     { id: 'three_brothers', name: 'Three Brothers', tier: 'landmark', osm: 'Middle Brother', label: [194, 50], blurb: 'Three stacked summits on the north wall. The highest is Eagle Peak.' },
     { id: 'royal_arches', name: 'Royal Arches', tier: 'landmark', osm: 'Royal Arches', label: [338, 42], blurb: 'Great stone arches above the Ahwahnee. The classic route up them is 16 pitches long.' },
     { id: 'north_dome', name: 'North Dome', tier: 'landmark', osm: 'North Dome', label: [382, 9], blurb: 'A granite dome on the north rim, looking across at Half Dome.' },
@@ -23,7 +23,7 @@ module.exports = {
     { id: 'cooks_meadow', name: "Cook's Meadow", tier: 'place', osm: "Cook's Meadow", label: [258, 103], blurb: 'Open meadow under Yosemite Falls, good for foraging in season.' },
     { id: 'ahwahnee', name: 'The Ahwahnee', tier: 'place', osm: 'Ahwahnee Hotel', label: [338, 80], stop: 'The Ahwahnee', blurb: 'Opened in 1927. Stone and concrete stained to look like redwood keep fire out.' },
     { id: 'curry_village', name: 'Curry Village', tier: 'place', osm: 'Curry Village', label: [290, 121], stop: 'Curry Village', blurb: 'David and Jennie Curry opened Camp Curry here in 1899 with just seven tents.' },
-    { id: 'lamon_homestead', name: 'Lamon Homestead', tier: 'home', at: [-119.5672, 37.7352], label: [366, 121], stop: 'Lamon Homestead (Curry orchard)', blurb: 'Your camp, beside what is left of James Lamon’s 1860s apple orchard.' },
+    { id: 'lamon_homestead', name: 'Lamon Homestead', tier: 'home', at: [-119.5672, 37.7352], label: [366, 121], stop: 'Lamon Homestead (Curry orchard)', blurb: 'Your camp, beside what is left of James Lamon's 1860s apple orchard.' },
     { id: 'happy_isles', name: 'Happy Isles', tier: 'place', osm: 'Happy Isles Trailhead', label: [382, 140], stop: 'Happy Isles', blurb: 'The John Muir Trail starts here, about 211 miles from Mount Whitney.' },
     { id: 'mirror_lake', name: 'Mirror Lake', tier: 'place', osm: 'Mirror Lake', label: [398, 60], stop: 'Mirror Lake Trailhead', blurb: 'Tenaya Creek forms a seasonal lake below Half Dome. By late summer it is often a meadow.' },
     { id: 'el_capitan_meadow', name: 'El Capitan Meadow', tier: 'place', osm: 'El Capitan Meadow', label: [152, 176], stop: 'El Capitan Meadow', blurb: 'Open meadow at the foot of El Capitan, where climbers scan the wall.' },

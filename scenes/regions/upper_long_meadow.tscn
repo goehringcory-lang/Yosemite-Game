@@ -2230,7 +2230,7 @@ position = Vector2(2192, 1312)
 collision_mask = 0
 script = ExtResource("9_ufd2l")
 title = "Echo Lake"
-text = "About 9,800 feet, in its own granite basin under Echo Peaks, reached only cross-country. Echo Creek leaves it for Echo Valley and the Merced, far below. The long fin to the south-east is Matthes Crest."
+text = "About 9,800 feet, in its own granite basin under Echo Peaks, reached only cross-country. Echo Creek leaves it for Echo Valley and the Merced, far below. The long fin to the southeast is Matthes Crest."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EchoLakeSign" unique_id=1950666052]
 texture = ExtResource("11_u2yl4")

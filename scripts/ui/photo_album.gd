@@ -560,7 +560,7 @@ func _refresh_list() -> void:
 	gap.custom_minimum_size.y = 5
 	_list_body.add_child(gap)
 	if Photos.listed_count() == Photos.SHOT_LIST.size():
-		_line("Every picture on the list. \"The whole valley, on paper,\" Ansel says.", DONE)
+		_line("Every picture on the list. \"The whole Valley, on paper,\" Ansel says.", DONE)
 	else:
 		_line("One photograph can answer more than one line: a deer under El Capitan at sunset is three.", DIM)
 

@@ -1958,7 +1958,7 @@ collision_layer = 0
 collision_mask = 0
 script = ExtResource("8_1wt5o")
 title = "Overhanging Rock"
-text = "A slab of granite jutting out from the point, 3,000 feet above the Valley floor. In old photographs people stand, dance and even do handstands on its tip. It has been closed to visitors for years: enjoy it from behind the railing."
+text = "A slab of granite jutting out from the point, 3,200 feet above the Valley floor. In old photographs people stand, dance and even do handstands on its tip. It has been closed to visitors for years: enjoy it from behind the railing."
 
 [node name="Hitbox" type="Area2D" parent="Entities/OverhangingRockInfo" unique_id=1087723683]
 collision_layer = 4
@@ -2091,7 +2091,7 @@ position = Vector2(2224, 384)
 collision_mask = 0
 script = ExtResource("8_1wt5o")
 title = "The Firefall"
-text = "On summer nights from 1872 until 1968, glowing embers of red fir bark were pushed off this cliff, and fell like a waterfall of fire to the cheers from Camp Curry below. James McCauley of the Mountain House began it. The Park Service ended it because it wasn't a natural event."
+text = "On summer nights from 1872 until 1968, glowing embers of red fir bark were pushed off this cliff, and fell like a waterfall of fire to cheers from Camp Curry below. James McCauley of the Mountain House began it. The Park Service ended it because it wasn't a natural event."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FirefallSign" unique_id=12111270]
 texture = ExtResource("9_c8gah")
@@ -3122,7 +3122,7 @@ position = Vector2(144, 1696)
 collision_mask = 0
 script = ExtResource("8_1wt5o")
 title = "Pohono Trail"
-text = "West along the rim to Taft Point and its fissures, deep cracks in the granite you can look straight down, and on to Dewey and Inspiration Points."
+text = "West along the rim to Taft Point and its fissures, deep cracks in the granite that you can look straight down into, and on to Dewey and Inspiration Points."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PohonoSign" unique_id=1725765537]
 texture = ExtResource("9_c8gah")
@@ -3187,7 +3187,7 @@ position = Vector2(688, 1760)
 collision_mask = 0
 script = ExtResource("8_1wt5o")
 title = "Sentinel Dome"
-text = "8,122 feet, a bare granite dome higher than Glacier Point, with a view all the way round: El Capitan, Yosemite Falls, Half Dome, Clouds Rest and the High Sierra."
+text = "8,122 feet, a bare granite dome higher than Glacier Point, with a view all the way around: El Capitan, Yosemite Falls, Half Dome, Clouds Rest and the High Sierra."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SentinelDomeSign" unique_id=1374331638]
 texture = ExtResource("9_c8gah")

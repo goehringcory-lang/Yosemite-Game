@@ -2026,7 +2026,7 @@ position = Vector2(1856, 736)
 collision_mask = 0
 script = ExtResource("11_vi33y")
 title = "Mount Hoffmann"
-text = "10,850 feet, straight across the water: the mountain at the geographic center of Yosemite. Its pale granite face glows pink at sunrise and lies upside down in the lake on a still morning. A steep use trail climbs its south-west slopes from the backpackers' camp to a summit view of nearly the whole park."
+text = "10,850 feet, straight across the water: the mountain at the geographic center of Yosemite. Its pale granite face glows pink at sunrise and lies upside down in the lake on a still morning. A steep use trail climbs its southwest slopes from the backpackers' camp to a summit view of nearly the whole park."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/HoffmannSign" unique_id=1117832419]
 texture = ExtResource("12_jmbjv")
@@ -8043,7 +8043,7 @@ shape = SubResource("RectangleShape2D_nk4uj")
 position = Vector2(0, 864)
 script = ExtResource("59_n6w0u")
 label = "Mount Hoffmann use trail"
-message = "The use trail climbs steeply up Mount Hoffmann's south-west slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon."
+message = "The use trail climbs steeply up Mount Hoffmann's southwest slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon."
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/HoffmannUseTrail" unique_id=1054925079]
 shape = SubResource("RectangleShape2D_8lxdq")

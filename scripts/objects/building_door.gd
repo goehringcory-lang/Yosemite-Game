@@ -34,6 +34,7 @@ func interact(player: Player) -> void:
 	if is_unlocked() and not is_open_now():
 		get_tree().call_group("hud", "show_message", "%s is closed. It's open from %s to %s." % [label,
 			RegionExit._clock_text(open_hour), RegionExit._clock_text(close_hour)])
+		Sound.play("ui_back", -6.0)
 		return
 	if is_unlocked():
 		get_tree().call_group("world", "remember_door", self)

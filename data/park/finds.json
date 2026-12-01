@@ -415,7 +415,7 @@
 			"id": "curry_cooler_bag",
 			"region": "curry_village",
 			"title": "Forgotten Cooler Bag",
-			"text": "Behind the tent cabins, a soft cooler bag somebody set down while they packed the car and drove off without. A wedge of cheddar and two pilot bread, still good.",
+			"text": "Behind the tent cabins, a soft cooler bag somebody set down while they packed the car and drove off without. A wedge of cheddar and two pieces of pilot bread, still good.",
 			"rumor": "People packing up their tent cabins at Curry Village leave things behind the rows.",
 			"reward": {
 				"cheddar_wedge": 1.0,
@@ -1043,7 +1043,7 @@
 			"region": "clouds_rest",
 			"title": "Junction Woods Stash",
 			"text": "Wedged under a boulder in the woods above the Clouds Rest junction, a mid-size nut and a sealed bag of jerky, left by a backpacker who camped at the junction and lightened the pack for the climb. The note with them just says: worth it.",
-			"rumor": "From the top of Clouds Rest, something glinted back along the ridge to the north-east, in the woods where the trail leaves the junction.",
+			"rumor": "From the top of Clouds Rest, something glinted back along the ridge to the northeast, in the woods where the trail leaves the junction.",
 			"reward": {
 				"nut_mid": 1.0,
 				"beef_jerky": 1.0
@@ -1100,7 +1100,7 @@
 			"id": "donohue_sunglasses",
 			"region": "donohue_pass",
 			"title": "Glacier Glasses",
-			"text": "Folded sunglasses sit on a rock by the tarns, lenses up. Up here at eleven thousand feet the snow and the pale granite throw the light back hard; whoever left these is squinting somewhere down the JMT.",
+			"text": "Folded sunglasses sit on a rock by the tarns, lenses up. Up here at 11,000 feet the snow and the pale granite throw the light back hard; whoever left these is squinting somewhere down the JMT.",
 			"rumor": "A John Muir Trail hiker at Tuolumne was asking after the sunglasses they set down at the tarns below Donohue Pass.",
 			"reward": {
 				"lost_sunglasses": 1.0
@@ -1344,7 +1344,7 @@
 			"id": "merced_lake_pilot",
 			"region": "merced_lake",
 			"title": "Pilot Bread Tin",
-			"text": "A dented tin of pilot bread on a ledge by the old ranger station trail, still sealed. Hard tack keeps forever; rangers on long patrols swear by it.",
+			"text": "A dented tin of pilot bread on a ledge by the old ranger station trail, still sealed. Hardtack keeps forever; rangers on long patrols swear by it.",
 			"rumor": "",
 			"reward": {
 				"pilot_bread": 2.0
@@ -1482,7 +1482,7 @@
 			"id": "clouds_rest_glasses",
 			"region": "clouds_rest",
 			"title": "Glasses on the Ridge",
-			"text": "Sunglasses on a rock at the Clouds Rest junction. Someone took them off to look down four and a half thousand feet into Tenaya Canyon and walked on without them.",
+			"text": "Sunglasses on a rock at the Clouds Rest junction. Someone took them off to look down 4,500 feet into Tenaya Canyon and walked on without them.",
 			"rumor": "A hiker came down from Clouds Rest swearing they'd left their sunglasses at the junction.",
 			"reward": {
 				"lost_sunglasses": 1.0
@@ -1619,7 +1619,7 @@
 			"region": "yosemite_falls_trail",
 			"title": "Piton in the Gully",
 			"text": "A rusty piton in a crack beside the gully, left from a climb up the walls by the fall long ago.",
-			"rumor": "Climbers say the gully off the Yosemite Falls Trail has old iron in it, from routes nobody does any more.",
+			"rumor": "Climbers say the gully off the Yosemite Falls Trail has old iron in it, from routes nobody does anymore.",
 			"reward": {
 				"rusty_piton": 1.0
 			},
@@ -1693,7 +1693,7 @@
 			"id": "mariposa_insulator",
 			"region": "mariposa_grove",
 			"title": "Cup at the Cabin",
-			"text": "An enamel cup on a stump near the log cabin in the upper grove, built to stand where Galen Clark, the grove's first guardian, kept his. Somebody stopped here for a drink and left it behind.",
+			"text": "An enamel cup on a stump near the log cabin in the upper grove, built to stand where Galen Clark, the grove's first Guardian, kept his. Somebody stopped here for a drink and left it behind.",
 			"rumor": "A hiker left a camp cup out by the cabin in the upper Mariposa Grove.",
 			"reward": {
 				"enamel_cup": 1.0
