@@ -66,6 +66,11 @@ uniform vec3 cloud_color : source_color = vec3(0.94, 0.96, 1.0);
 uniform float cloud_amount : hint_range(0.0, 1.0) = 0.0;
 // Moonlight on the ripples (0 new moon or cloud, 1 a clear full moon).
 uniform float moon : hint_range(0.0, 1.0) = 0.0;
+// How much of a still lake is frozen (Seasons.ice_cover): 0 open water, 1
+// ice from shore to shore. It forms from the banks inward, frosted white in
+// patches and dark clear ice between, cracked, with the lying snow (snow)
+// drifted over it. Frozen water shows no ripples, glints, foam or rain rings.
+uniform float ice : hint_range(0.0, 1.0) = 0.0;
 
 varying vec2 world_pos;
 
@@ -337,6 +342,41 @@ void fragment() {
 				vec3 sc = h > 0.985 ? vec3(1.0, 0.86, 0.7) : vec3(0.85, 0.92, 1.0);
 				// bright enough to read through the night tint
 				c = mix(c, sc / max(tint, vec3(0.15)), stars * tw * 0.85);
+			}
+		}
+		// Ice over the lake (not a running river): the water drawn above
+		// goes under it where it has frozen. Still, so nothing here moves
+		// with the clock but the sparkle of sun on frost.
+		if (ice > 0.0 && !river_runs) {
+			float shore = found ? 1.0 - smoothstep(0.0, reach, d) : 0.0;
+			float n = vnoise(ap / 13.0 + 4.0) * 0.55 + vnoise(ap / 4.5 + 19.0) * 0.3 + vnoise(ap / 1.8 + 8.0) * 0.15;
+			float score = n * 0.72 + shore * 0.28;
+			float thr = mix(1.0, -0.02, ice);
+			if (score >= thr) {
+				float rim = 1.0 - step(0.045, score - thr);
+				float frost = smoothstep(0.38, 0.72, vnoise(ap / 8.0 + 31.0) * 0.7 + vnoise(ap / 2.6 + 2.0) * 0.3);
+				vec3 clear_ice = mix(here * 0.8, vec3(0.5, 0.69, 0.79), 0.7);
+				vec3 frost_ice = vec3(0.80, 0.89, 0.93);
+				vec3 ice_c = mix(clear_ice, frost_ice, frost);
+				ice_c = mix(ice_c, sky * 0.95, sky_amount * 0.5);
+				// cracks: thin ridges where two noise fields cross
+				float crack = 1.0 - smoothstep(0.0, 0.02, abs(vnoise(ap / 6.5 + 53.0) - 0.5));
+				crack = max(crack, 1.0 - smoothstep(0.0, 0.016, abs(vnoise(ap / 15.0 + 71.0) - 0.5)));
+				ice_c = mix(ice_c, mix(vec3(0.22, 0.38, 0.5), vec3(0.93, 0.97, 1.0), frost), step(0.5, crack) * 0.55);
+				ice_c = mix(ice_c, vec3(0.93, 0.97, 1.0), rim * 0.6);
+				// snow lying on the ice, thicker toward the shore, in
+				// wind-drawn streaks
+				if (snow > 0.0) {
+					float drift = vnoise(vec2(ap.x / 22.0, ap.y / 6.0) + 91.0) * 0.55 + vnoise(ap / 2.4 + 5.0) * 0.45;
+					drift += shore * 0.12;
+					float lie = step(1.0 - snow * 0.55, drift);
+					vec3 snow_c = mix(vec3(0.95, 0.97, 1.0), vec3(0.78, 0.85, 0.94), step(0.5, vnoise(ap / 3.1 + 14.0)) * 0.7);
+					ice_c = mix(ice_c, snow_c, lie);
+				}
+				// the sun glitters on frost
+				float spark = step(0.992, hash2(ap + floor(TIME * 0.7))) * frost * clear * daylight;
+				ice_c += sun * spark * 0.5;
+				c = ice_c;
 			}
 		}
 		// SunLight lifts the canvas modulate by 1 + the sun (see

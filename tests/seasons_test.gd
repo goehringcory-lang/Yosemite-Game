@@ -35,6 +35,7 @@ func _ready() -> void:
 	GameClock.year = 2
 	test_snow_cover()
 	test_flow()
+	test_lake_ice()
 	world = load("res://scenes/world/world.tscn").instantiate()
 	get_tree().root.add_child(world)
 	await get_tree().process_frame
@@ -322,3 +323,17 @@ func test_running_river() -> void:
 			await get_tree().process_frame
 			check(bool((node as WaterSurface).material.get_shader_parameter("river_runs")), "and the water's surface knows it runs, so it still mirrors the banks")
 
+
+
+## Mountain lakes freeze over (Seasons.ice_cover): open in summer, locked
+## and snowed over in deep winter, thawing late (later the higher the lake),
+## and the Valley's pools and the running rivers never freeze.
+func test_lake_ice() -> void:
+	var may := Climate.elevation("may_lake", "")
+	check(Seasons.ice_cover(SUMMER, 10, "may_lake", "") == 0.0, "May Lake is open water in summer")
+	check(Seasons.ice_cover(3, 14, "may_lake", "") >= 0.9, "and frozen over in deep winter")
+	var freezing := Seasons.ice_cover(2, 24, "may_lake", "")
+	check(freezing > 0.0 and freezing < 0.9, "skinning over in late fall (%.2f)" % freezing)
+	check(Seasons.ice_cover(0, 28, "may_lake", "") < Seasons.ice_cover(0, 2, "may_lake", ""), "and thawing through spring")
+	check(Seasons.ice_cover(0, 20, "gaylor_lakes", "") > Seasons.ice_cover(0, 20, "merced_lake", ""), "the higher lake keeps its ice longer (%d ft)" % may)
+	check(Seasons.ice_cover(3, 14, "yosemite_valley", "") == 0.0 and Seasons.ice_cover(3, 14, "mirror_lake", "") == 0.0, "the Valley floor never freezes")
