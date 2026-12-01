@@ -110,6 +110,8 @@ func _ready() -> void:
 	_screen.add_child(arrival_title)
 	# a pointer toward what you track on the park map
 	_screen.add_child(Tracker.new())
+	# the plate of the trail signpost you stand by
+	_screen.add_child(SignPlate.new())
 	_screen.move_child(toasts, fade.get_index()) # under the fade, so the black covers it
 	Inventory.added.connect(_on_item_added)
 	Gear.added.connect(_on_gear_added)

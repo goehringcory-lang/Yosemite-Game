@@ -14,6 +14,20 @@ extends Node
 ## Leidig Meadow's ThreeBrothersWall...). Within [constant WALL_FULL] pixels of
 ## its foot the tilt is full, fading out over the next [constant WALL_FADE].
 ##
+## It also does the rest of the camera's framing, all through the same
+## offset (see [method base_offset]):
+## - the lead: as you walk the view slides ahead the way you're going, more
+##   when you run, so you see what's coming rather than what's behind;
+## - the open view: near one of the big lookouts (Vistas) the view opens out
+##   toward what there is to see, with you lower in the frame;
+## - the talk framing: in a conversation outdoors the view eases to between
+##   you and whoever you're talking to;
+## - and the beats (CameraBeat): the first time you come up to a lookout, or
+##   sign a summit register, the view pauses a moment with thin bars.
+## Each eases on a critically damped spring ([method damp]), which starts and
+## stops gently: no lurch when you turn round. The Camera moves setting turns
+## all of these off; the look up at the cliffs stays.
+##
 ## Added to the World by world.gd.
 
 ## The least the player stands above the bottom of the screen, in pixels.
@@ -30,14 +44,64 @@ const JUMP := 48.0
 
 ## The camera's current tilt, in pixels (0 or less).
 var tilt := 0.0
-## How far the camera looks ahead of the player as they walk, in pixels, and
-## how quickly it swings round (per second): slower than the walk, so a turn
-## eases the view over rather than snapping it. Up and down the lead is
-## shorter (the screen is shorter), and gives way to the tilt under a cliff.
-const LEAD := Vector2(36, 20)
-const LEAD_SPEED := 1.6
+## How far past the player the view leads as they walk, in pixels, on top of
+## making up the camera's own lag (which would otherwise leave the player
+## ahead of the middle of the screen, a running player most of all): at a
+## walk, and at a run. Up and down it is shorter (the screen is shorter), and
+## gives way to the tilt under a cliff. The lead never goes further than
+## [constant LEAD_MAX].
+const AHEAD_WALK := Vector2(30, 14)
+const AHEAD_RUN := Vector2(42, 20)
+const LEAD_MAX := Vector2(96, 72)
+## The lead's spring: how long it takes to swing round (seconds) while
+## walking, and to settle back over the player after they stop.
+const LEAD_TIME := 0.5
+const LEAD_BACK_TIME := 0.6
+## The "ahead" part only comes in once the player has kept on one way (within
+## [constant STEADY_ANGLE] radians) for this long, and the lead stays put for
+## [constant LEAD_HOLD] seconds after they stop, so tapping about or a
+## stumble doesn't pump the view back and forth.
+const STEADY_AFTER := 0.35
+const STEADY_ANGLE := PI / 4.0
+const STEADY_RAMP := 0.8
+const LEAD_HOLD := 0.25
 ## The camera's current lead ahead of the player.
 var lead := Vector2.ZERO
+var _lead_vel := Vector2.ZERO
+var _heading := Vector2.ZERO
+var _steady := 0.0
+var _stopped := 0.0
+var _lead_want := Vector2.ZERO
+## The open view at a lookout: the most it turns the view, across and up or
+## down, in pixels; how near the lookout's spot it holds fully, and over how
+## much further it fades; and its spring's time, slow, like stepping back.
+const OPEN_MAX := Vector2(80, 64)
+const OPEN_NEAR := 96.0
+const OPEN_FADE := 160.0
+const OPEN_TIME := 0.9
+## The open view now, and how near a lookout the player is (0 .. 1).
+var open := Vector2.ZERO
+var open_weight := 0.0
+var _open_vel := Vector2.ZERO
+## The nearest lookout's vista id, for the beats.
+var near_vista := ""
+## Talking outdoors, the view eases toward the person talked to: this share
+## of the way, at most [constant TALK_MAX] pixels, if they are within
+## [constant TALK_NEAR].
+const TALK_SHARE := 0.5
+const TALK_MAX := 48.0
+const TALK_NEAR := 160.0
+const TALK_TIME := 0.7
+var talk := Vector2.ZERO
+var _talk_vel := Vector2.ZERO
+## Everything in the offset but the carry and the shake, as set this frame.
+var _base := Vector2.ZERO
+## Frames the springs hold still for (see crossed()).
+var _hold_frames := 0
+## The lookouts' spots by region id: [{"id", "at", "look"}].
+var _spots := {}
+## A pause at a lookout or a summit register (see CameraBeat).
+var beat: CameraBeat
 ## Added to the camera's offset on top of the tilt: the camera's lag carried
 ## over a seam between regions (World._cross_seam). It closes just as the
 ## camera's own lag would have, so the view eases on without a lurch.
@@ -69,6 +133,8 @@ const SEAM_BLEND := 480.0
 func _ready() -> void:
 	name = "LandmarkFraming"
 	process_priority = 10 # after SmoothMotion has placed the camera
+	beat = CameraBeat.new()
+	add_child(beat)
 
 
 func _process(delta: float) -> void:
@@ -88,26 +154,134 @@ func _process(delta: float) -> void:
 	var target := target_tilt(camera, at)
 	# Arriving somewhere (a new region, a spawn, a door) frames the view at
 	# once, as the camera itself does; only walking eases the tilt.
-	var jumped := arrived or _last_at.distance_to(at) > JUMP
+	# (a slow frame lets a walk cover more than JUMP: allow for that)
+	var walked := (player as CharacterBody2D).velocity.length() * delta * 1.5 if player is CharacterBody2D else 0.0
+	var jumped := arrived or _last_at.distance_to(at) > JUMP + walked
 	if jumped:
 		tilt = target
 	_last_at = at
 	tilt = lerpf(tilt, target, 1.0 - exp(-SPEED * delta))
 	if absf(tilt - target) < 0.05:
 		tilt = target
-	var want := lead_for(player, target)
+	var room := _room(camera)
+	var moves := Settings.camera_moves
+	var open_want := _open_for(player, camera) if moves else Vector2.ZERO
+	open_want = open_want.clamp(room[0], room[1])
+	var want := lead_for(player, target, delta) * (1.0 - 0.5 * open_weight) if moves else Vector2.ZERO
+	want = want.clamp(room[0], room[1])
+	var talk_want := talk_for(player) if moves else Vector2.ZERO
 	if jumped:
-		lead = Vector2.ZERO
-	lead = lead.lerp(want, 1.0 - exp(-LEAD_SPEED * delta))
-	if lead.distance_to(want) < 0.05:
+		_still_framing(open_want)
+	# The frame a seam is crossed the view is handed over (World
+	# ._hand_camera_over); the framing holds still that frame, so the two
+	# don't stack up into a step.
+	var step := delta
+	if _hold_frames > 0:
+		_hold_frames -= 1
+		step = 0.0
+	var back := want.length_squared() < lead.length_squared()
+	var stepped := damp(lead, want, _lead_vel, LEAD_BACK_TIME if back else LEAD_TIME, step)
+	lead = stepped[0]
+	_lead_vel = stepped[1]
+	if lead.distance_to(want) < 0.05 and _lead_vel.length() < 0.5:
 		lead = want
+		_lead_vel = Vector2.ZERO
+	stepped = damp(open, open_want, _open_vel, OPEN_TIME, step)
+	open = stepped[0]
+	_open_vel = stepped[1]
+	# The camera keeps moving on after the targets were set (its own lag),
+	# so hold both inside the room left as well: the view stops at the edge
+	# of the map as the camera itself would.
+	var held := _hold_in(lead, _lead_vel, room)
+	lead = held[0]
+	_lead_vel = held[1]
+	held = _hold_in(open, _open_vel, room)
+	open = held[0]
+	_open_vel = held[1]
+	stepped = damp(talk, talk_want, _talk_vel, TALK_TIME, step)
+	talk = stepped[0]
+	_talk_vel = stepped[1]
 	if carry != Vector2.ZERO:
 		# Camera2D closes its lag by speed * delta of it each frame.
 		carry *= 1.0 - clampf(camera.position_smoothing_speed * delta, 0.0, 1.0)
 		if carry.length() < 0.05:
 			carry = Vector2.ZERO
 	shake = _shake_step(delta)
-	set_offset_on_pixel(camera, Vector2(carry.x + lead.x, tilt + carry.y + lead.y) + shake)
+	_base = base_offset()
+	set_offset_on_pixel(camera, _base + carry + shake)
+
+
+## The camera's offset from the player, all but the lag carried over a seam
+## and the shake: the tilt or the open view up or down (whichever turns the
+## view further), the open view across, the lead and the talk framing.
+## World._hand_camera_over starts the view afresh from it after a crossing,
+## so everything in the framing has to be in it (anything missing would be
+## taken for lag, then eased away while it is added back: a lurch).
+func base_offset() -> Vector2:
+	var y := tilt if absf(tilt) >= absf(open.y) else open.y
+	return Vector2(open.x, y) + lead + talk
+
+
+## Puts the lead, open view and talk framing straight where they belong
+## ([param open_want] for the open view), with no swing (an arrival, a jump).
+func _still_framing(open_want: Vector2) -> void:
+	lead = Vector2.ZERO
+	_lead_vel = Vector2.ZERO
+	_steady = 0.0
+	_stopped = LEAD_HOLD
+	_heading = Vector2.ZERO
+	_lead_want = Vector2.ZERO
+	open = open_want
+	_open_vel = Vector2.ZERO
+	talk = Vector2.ZERO
+	_talk_vel = Vector2.ZERO
+
+
+## A frame longer than this is a hitch (see [method damp]), in seconds.
+const HITCH := 0.05
+
+
+## Steps [param current] toward [param target] as a critically damped spring
+## taking about [param smooth_time] seconds, from [param velocity] (pixels a
+## second): it sets off gently and comes to rest without overshooting.
+## Returns [new value, new velocity].
+static func damp(current: Vector2, target: Vector2, velocity: Vector2, smooth_time: float, delta: float) -> Array:
+	# A hitch (a long frame: an area loading) holds it where it is: the
+	# view already moves a long way in one go then, and shouldn't swing on
+	# as well.
+	if delta <= 0.0 or delta > HITCH:
+		return [current, velocity]
+	var omega := 2.0 / maxf(smooth_time, 0.0001)
+	var x := omega * delta
+	var e := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var change := current - target
+	var temp := (velocity + change * omega) * delta
+	var new_velocity := (velocity - temp * omega) * e
+	return [target + (change + temp) * e, new_velocity]
+
+
+## [param v] (moving at [param velocity]) held inside [param room] (see
+## [method _room]); where it is held, it stops. Returns [value, velocity].
+static func _hold_in(v: Vector2, velocity: Vector2, room: Array) -> Array:
+	var held := v.clamp(room[0], room[1])
+	if held.x != v.x:
+		velocity.x = 0.0
+	if held.y != v.y:
+		velocity.y = 0.0
+	return [held, velocity]
+
+
+## How far the view's middle can move from where the camera has it (before
+## the offset) without its edge passing one of the camera's limits: [the
+## most it can move left/up (0 or less), right/down (0 or more)]. The lead
+## and the open view stay inside, so they never show past the edge of the
+## map (the offset isn't held in by the limits).
+func _room(camera: Camera2D) -> Array:
+	var half := camera.get_viewport_rect().size / camera.zoom / 2.0
+	var middle := camera.get_screen_center_position() - camera.offset
+	var lo := Vector2(camera.limit_left + half.x - middle.x, camera.limit_top + half.y - middle.y)
+	var hi := Vector2(camera.limit_right - half.x - middle.x, camera.limit_bottom - half.y - middle.y)
+	return [lo.min(Vector2.ZERO), hi.max(Vector2.ZERO)]
 
 
 ## Shakes the view by up to [param px] art pixels for [param seconds],
@@ -183,26 +357,142 @@ static func set_offset_on_pixel(camera: Camera2D, want: Vector2) -> void:
 
 
 ## Where the camera leads to with [param player] walking as they are, under a
-## tilt of [param target_tilt]: ahead of them, so you see where you're going.
-## Standing still (or not free to move: a conversation, a screen), it
-## settles back over them. Indoors the rooms are small, so it stays put.
-func lead_for(player: Node2D, target_tilt: float) -> Vector2:
+## tilt of [param target_tilt]: ahead of them, so you see where you're going,
+## further at a run. Standing still (or not free to move: a conversation, a
+## screen), it settles back over them. Indoors the rooms are small, so it
+## stays put. [param delta] moves on its timers (0 just asks).
+func lead_for(player: Node2D, target_tilt: float, delta := 0.0) -> Vector2:
 	var body := player as CharacterBody2D
 	if body == null or not is_instance_valid(_region) or _region.get("indoors") == true:
+		_steady = 0.0
+		_lead_want = Vector2.ZERO
 		return Vector2.ZERO
 	if "can_act" in player and not player.get("can_act"):
+		_steady = 0.0
+		_lead_want = Vector2.ZERO
 		return Vector2.ZERO
 	# Only a walk leads: the way they mean to go (a nudge out of a wall after
 	# a spawn is not a walk), and only while they really move (walking into
 	# a wall is standing still).
 	var heading := body.velocity
 	if heading.length() < 1.0 or body.get_real_velocity().length() < 20.0:
-		return Vector2.ZERO
+		# held a moment, so a stumble or tapping about doesn't pump the view
+		_stopped += delta
+		_steady = 0.0
+		if _stopped >= LEAD_HOLD:
+			_lead_want = Vector2.ZERO
+		return _lead_want
+	_stopped = 0.0
+	var speed := heading.length()
 	heading = heading.normalized()
+	if _heading != Vector2.ZERO and absf(_heading.angle_to(heading)) <= STEADY_ANGLE:
+		_steady += delta
+	else:
+		_steady = 0.0
+		_heading = heading
 	# Under a cliff the tilt keeps the player near the bottom of the screen;
 	# leading up or down there would fight it.
 	var free := 1.0 - clampf(absf(target_tilt) / 24.0, 0.0, 1.0)
-	return Vector2(heading.x * LEAD.x, heading.y * LEAD.y * free).round()
+	# the camera's own lag at this speed (Camera2D closes speed * delta of
+	# the gap each frame), made up...
+	var smoothing := 6.0
+	var camera := player.get_node_or_null("Camera") as Camera2D
+	if camera and camera.position_smoothing_enabled:
+		smoothing = maxf(camera.position_smoothing_speed, 1.0)
+	var want := heading * (speed / smoothing)
+	# ...and, once they keep on one way, a little further: more at a run
+	# (coming in over [constant STEADY_RAMP] seconds, so it doesn't kick)
+	if _steady >= STEADY_AFTER:
+		var run := clampf((speed - Player.SPEED) / (Player.SPEED * (Player.RUN_BOOST - 1.0)), 0.0, 1.0)
+		var ramp := smoothstep(0.0, 1.0, (_steady - STEADY_AFTER) / STEADY_RAMP)
+		want += heading * AHEAD_WALK.lerp(AHEAD_RUN, run) * ramp
+	want.y *= free
+	_lead_want = want.clamp(-LEAD_MAX, LEAD_MAX).round()
+	return _lead_want
+
+
+## Where the open view at a lookout turns the view, with [param player]
+## where they are: toward the lookout's view ("look" in vistas.json, up the
+## screen if it has none), fully near its spot, fading further off; more
+## during a beat. Sets [member open_weight] and [member near_vista].
+func _open_for(player: Node2D, camera: Camera2D) -> Vector2:
+	open_weight = 0.0
+	near_vista = ""
+	var at := player.global_position
+	var look := Vector2.ZERO
+	if not is_instance_valid(_region) or _region.get("indoors") == true:
+		return Vector2.ZERO
+	for region in _regions_about():
+		for spot: Dictionary in _spots_in(region):
+			var d := at.distance_to((region as Node2D).to_global(spot.at))
+			var w := 1.0 - clampf((d - OPEN_NEAR) / OPEN_FADE, 0.0, 1.0)
+			if w > open_weight:
+				open_weight = w
+				near_vista = spot.id
+				look = spot.look
+	var boost := beat.weight if beat else 0.0
+	if open_weight <= 0.0:
+		# a beat away from any lookout (a register): a gentle look up
+		return Vector2(0.0, -OPEN_MAX.y * 0.75 * boost).round()
+	return (look * OPEN_MAX * open_weight * (1.0 + 0.5 * boost)).round()
+
+
+## The region the player is in, the one laid out across the seam, and those
+## laid out around it (the Valley's one map), so the open view is the same
+## whichever of them the player counts as in.
+func _regions_about() -> Array:
+	var out := [_region]
+	var world := get_parent()
+	var seam: Seam = world.get("seam") if world else null
+	if seam and is_instance_valid(seam.neighbor) and seam.neighbor.is_inside_tree():
+		out.append(seam.neighbor)
+	var extras = world.get("_extras") if world else null
+	if extras is Dictionary:
+		for r in extras.values():
+			if is_instance_valid(r) and r.is_inside_tree() and r not in out:
+				out.append(r)
+	return out
+
+
+## The lookouts' spots in [param region] (see Vistas), in its own pixels.
+func _spots_in(region: Node) -> Array:
+	var id: String = str(region.get("region_id")) if region.get("region_id") != null else ""
+	if _spots.has(id):
+		return _spots[id]
+	var list := []
+	var vistas := get_node_or_null("/root/Vistas")
+	if vistas and id != "":
+		for v: Dictionary in vistas.all():
+			if v.get("region", "") != id or not v.has("pos"):
+				continue
+			var look: Array = v.get("look", [0, -1])
+			list.append({"id": v.id, "at": Vector2(v.pos[0], v.pos[1]),
+				"look": Vector2(float(look[0]), float(look[1])).normalized()})
+	_spots[id] = list
+	return list
+
+
+## Talking to someone outdoors: the view eases toward them, so both of you
+## are in the picture above the conversation box.
+func talk_for(player: Node2D) -> Vector2:
+	if not ("can_act" in player) or player.get("can_act") or not is_instance_valid(_region) or _region.get("indoors") == true:
+		return Vector2.ZERO
+	if not player.has_method("get_target"):
+		return Vector2.ZERO
+	var talking := false
+	for box in get_tree().get_nodes_in_group("dialogue_box"):
+		if not box.is_queued_for_deletion():
+			talking = true
+			break
+	if not talking:
+		return Vector2.ZERO
+	var other := player.call("get_target") as Node2D
+	if other == null or not other.is_in_group("talkers"):
+		return Vector2.ZERO
+	var gap := other.global_position - player.global_position
+	if gap.length() > TALK_NEAR:
+		return Vector2.ZERO
+	return (gap * TALK_SHARE).limit_length(TALK_MAX).round()
 
 
 ## The player has just arrived in [param region] (a door, a trip, a night's
@@ -215,10 +505,17 @@ func settle(region: Node, player: Node2D, camera: Camera2D) -> void:
 	var at := player.global_position
 	_last_at = at
 	tilt = target_tilt(camera, at)
-	lead = Vector2.ZERO
 	carry = Vector2.ZERO
 	_still()
-	camera.offset = Vector2(0.0, tilt)
+	camera.offset = Vector2.ZERO
+	var open_want := Vector2.ZERO
+	if Settings.camera_moves and camera.is_inside_tree():
+		open_want = _open_for(player, camera).clamp(_room(camera)[0], _room(camera)[1])
+	_still_framing(open_want)
+	if beat:
+		beat.cut()
+	_base = base_offset()
+	camera.offset = _base
 
 
 ## The player walked over a seam into [param region] and everything shifted
@@ -228,8 +525,14 @@ func crossed(region: Node, by: Vector2) -> void:
 	_region = region
 	_walls = _wall_feet(region)
 	_still()
+	# (the lead, the open view and the talk framing carry on as they were:
+	# the open view is worked out from where the lookouts are on screen, so
+	# it is the same from either side)
 	if _last_at != Vector2.INF:
 		_last_at += by
+	_hold_frames = 1
+	if beat:
+		beat.moved()
 
 
 ## The tilt the camera is easing toward with the player at [param at].
