@@ -82,7 +82,7 @@ func _ready() -> void:
 	_pause.slot_chosen.connect(_on_slot_chosen)
 	add_child(_pause)
 	_creator = CharacterCreator.new()
-	_creator.done.connect(_start)
+	_creator.done.connect(_start_new)
 	_creator.cancelled.connect(_on_creator_cancelled)
 	add_child(_creator)
 	_credits = Credits.new()
@@ -374,6 +374,13 @@ func _on_slot_chosen(_slot: int) -> void:
 func _on_creator_cancelled() -> void:
 	SaveManager.cancel_fresh()
 	_refresh()
+
+
+## Out of the character screen: a new game, which opens with the arrival
+## in the Valley (Opening).
+func _start_new() -> void:
+	Opening.from_title = true
+	_start()
 
 
 func _start() -> void:

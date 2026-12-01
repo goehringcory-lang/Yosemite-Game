@@ -19,8 +19,8 @@ extends CanvasLayer
 ##      (FirstDay) takes it from there.
 ##
 ## Esc (B) skips straight to step 5, leaving everything as watching it would.
-## Confirm hurries the words. Headless runs (the tests) skip it unless
-## [member force] is set.
+## Confirm hurries the words. It plays only on a New Game from the title
+## screen (or when [member force] is set), never in the tests.
 
 signal finished
 
@@ -72,6 +72,9 @@ const DAY_CARD := 3.5
 static var force := false
 ## Never plays (shot tools that start a new game for something else).
 static var off := false
+## Set by the title screen when New Game goes into the World; the World
+## clears it when it starts the opening.
+static var from_title := false
 
 var _world: Node
 var _player: Player
@@ -89,11 +92,13 @@ var _hud_was := true
 var _hidden: Array[Node] = []
 
 
-## Whether a new game should open with it: not headless (the tests), unless
+## Whether a new game should open with it: only one started from the title
+## screen's New Game (TitleScreen sets [member from_title]), so the tests and
+## the shot tools, which make a World of their own, start as before; or when
 ## forced. A loaded save never gets here (World plays it on the new-game
 ## path only).
 static func should_play() -> bool:
-	return not off and (force or DisplayServer.get_name() != "headless")
+	return not off and (force or from_title)
 
 
 func _ready() -> void:

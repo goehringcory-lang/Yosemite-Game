@@ -242,9 +242,11 @@ func _ready() -> void:
 		first_day.start_new_game()
 		if forage:
 			forage.respawn()
-		# arriving in the Valley the evening before day one (not in tests)
+		# arriving in the Valley the evening before day one (a New Game
+		# from the title screen)
 		if Opening.should_play():
 			add_child.call_deferred(Opening.new())
+		Opening.from_title = false
 	else:
 		# The save put the player back where they were, off the fallback
 		# spawn. Saved in an area that has since gone (or been replaced),

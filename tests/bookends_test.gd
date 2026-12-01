@@ -60,7 +60,7 @@ func _check_morning(world: Node, how: String) -> void:
 
 
 func test_not_in_tests() -> void:
-	check(not Opening.should_play(), "headless runs (the tests) skip the opening")
+	check(not Opening.should_play(), "a World made without the title screen (tests, shot tools) skips the opening")
 	var world := await _new_world()
 	check(get_tree().get_first_node_in_group("opening") == null, "so a new game here starts as before")
 	check(world.region.region_id == Park.HOME_REGION, "at the homestead")

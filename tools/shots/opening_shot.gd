@@ -15,7 +15,7 @@ const AT := {3.5: "opening_1_black", 16.0: "opening_2_tunnel_view", 31.0: "openi
 func _ready() -> void:
 	SaveManager.save_path = "user://opening_shot_save.json"
 	SaveManager.delete_save()
-	Opening.force = true
+	Opening.from_title = true # as if from the title screen's New Game
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	var dir := OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
