@@ -42,6 +42,8 @@ func go_to(line: Control) -> void:
 	var from := _rect
 	_tween = create_tween()
 	_tween.tween_method(func(t: float) -> void:
+		if not is_instance_valid(_target):
+			return
 		var to := _line_rect()
 		_rect = Rect2(from.position.lerp(to.position, t), from.size.lerp(to.size, t))
 		queue_redraw(), 0.0, 1.0, TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -50,6 +52,8 @@ func go_to(line: Control) -> void:
 ## The target's place in the page's own space.
 func _line_rect() -> Rect2:
 	var page := get_parent() as Control
+	if not is_instance_valid(_target) or page == null:
+		return _rect
 	return Rect2(_target.global_position - page.global_position, _target.size)
 
 

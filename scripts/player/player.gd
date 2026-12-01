@@ -100,7 +100,7 @@ func get_target() -> Node:
 	var reach := interaction_area.global_position
 	for area in interaction_area.get_overlapping_areas():
 		var target := area.get_parent()
-		if not target.has_method("interact"):
+		if target == null or target.is_queued_for_deletion() or not target.has_method("interact"):
 			continue
 		var priority: int = target.get("interact_priority") if "interact_priority" in target else 0
 		var distance := reach.distance_squared_to(area.global_position)

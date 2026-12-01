@@ -172,7 +172,8 @@ func save_game() -> bool:
 		return false
 	# Keep a rolling backup of the previous valid save before replacing it.
 	if FileAccess.file_exists(save_path):
-		var existing = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		var json := JSON.new()
+		var existing = json.data if json.parse(FileAccess.get_file_as_string(save_path)) == OK else null
 		if typeof(existing) == TYPE_DICTIONARY:
 			DirAccess.copy_absolute(
 				ProjectSettings.globalize_path(save_path),

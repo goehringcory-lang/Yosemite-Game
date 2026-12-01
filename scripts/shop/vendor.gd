@@ -20,6 +20,7 @@ var _talking := false
 var _last_emote := ""
 ## Their mouth moves until then (seconds, on Time's clock).
 var _speaking_until := 0.0
+var _last_col := -1
 
 
 func _ready() -> void:
@@ -30,8 +31,21 @@ func _ready() -> void:
 		add_child(_marker)
 
 
+func _anim_col() -> int:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _speaking_until:
+		return CharacterSheet.Col.TALK if int(now * 7.0) % 2 == 0 else CharacterSheet.Col.STAND
+	if CharacterSheet.blinking(now, hash(name)):
+		return CharacterSheet.Col.BLINK
+	return CharacterSheet.Col.STAND
+
+
 func _process(_delta: float) -> void:
-	if sprite_sheet:
+	if not sprite_sheet:
+		return
+	var col := _anim_col()
+	if col != _last_col:
+		_last_col = col
 		queue_redraw()
 
 
@@ -40,12 +54,8 @@ func _draw() -> void:
 	if sprite_sheet:
 		# Blinking, and talking while their lines are up, so the shopkeeper
 		# isn't a statue.
-		var col: int = CharacterSheet.Col.STAND
-		var now := Time.get_ticks_msec() / 1000.0
-		if now < _speaking_until:
-			col = CharacterSheet.Col.TALK if int(now * 7.0) % 2 == 0 else CharacterSheet.Col.STAND
-		elif CharacterSheet.blinking(now, hash(name)):
-			col = CharacterSheet.Col.BLINK
+		var col := _anim_col()
+		_last_col = col
 		draw_texture_rect_region(sprite_sheet, Rect2(-16, -48, 32, 48), CharacterSheet.region(sprite_sheet, CharacterSheet.FACINGS[facing], col))
 		return
 	draw_rect(Rect2(-8, -28, 16, 22), color)
@@ -198,6 +208,7 @@ static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet :
 
 
 static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quiet: bool) -> void:
+	var cursor := 0
 	while true:
 		var offers := offers_open(data)
 		var extras := _extras(data)
@@ -225,8 +236,9 @@ static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quie
 		# the first trade, a card says how paying works (Lessons)
 		if not offers.is_empty():
 			Lessons.begin("trading")
-		var choice := await box.choose(prompt, options, keeper, icons, details)
+		var choice := await box.choose(prompt, options, keeper, icons, details, cursor)
 		if choice >= offers.size() and choice < offers.size() + extras.size():
+			cursor = choice
 			match extras[choice - offers.size()].kind:
 				"sell":
 					await sell_menu(box, data, keeper)
@@ -235,6 +247,7 @@ static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quie
 			continue
 		if choice < 0 or choice >= offers.size():
 			break
+		cursor = choice
 		var offer := offers[choice]
 		var paid := trade_for(offer, data)
 		if not paid.is_empty():

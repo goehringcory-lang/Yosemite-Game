@@ -131,13 +131,12 @@ static func trick_prompt(ci: CanvasItem, state: SlacklineState, key: String, tim
 		label = state.trick.name + "..."
 	var w := UI.keys_width(label, 10) + 18
 	var r := Rect2((SCREEN.x - w) / 2.0, SCREEN.y - 26, w, 18)
-	ci.modulate.a = 1.0 if ready or doing else 0.55
-	UI.panel(ci, r)
+	var a := 1.0 if ready or doing else 0.55
+	UI.panel(ci, r, UI.PAPER, true, a)
 	var col := UI.GOLD if doing else (UI.INK if ready else UI.INK_SOFT)
 	if ready and fmod(time, 1.0) < 0.12:
 		col = UI.CREAM
-	UI.keys(ci, Vector2(r.position.x + 9, r.position.y + 13), label, col, 10)
-	ci.modulate.a = 1.0
+	UI.keys(ci, Vector2(r.position.x + 9, r.position.y + 13), label, col, 10, HORIZONTAL_ALIGNMENT_LEFT, a)
 
 
 ## A key hint along the bottom (the first walk shows how to lean).
@@ -146,10 +145,8 @@ static func hint(ci: CanvasItem, text: String, y: float, alpha: float) -> void:
 		return
 	var w := UI.keys_width(text, 10) + 16
 	var r := Rect2((SCREEN.x - w) / 2.0, y, w, 18)
-	ci.modulate.a = alpha
-	UI.panel(ci, r)
-	UI.keys(ci, Vector2(r.position.x + 8, r.position.y + 13), text, UI.INK, 10)
-	ci.modulate.a = 1.0
+	UI.panel(ci, r, UI.PAPER, true, alpha)
+	UI.keys(ci, Vector2(r.position.x + 8, r.position.y + 13), text, UI.INK, 10, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 
 
 ## Callouts that pop up and float away: {"text", "color", "age", "at", "big"}.

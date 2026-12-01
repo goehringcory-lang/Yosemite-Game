@@ -105,6 +105,8 @@ func _ready() -> void:
 	look.name = "Look"
 	if "reduce_motion" in look:
 		look.reduce_motion = not Settings.wind
+	if "screen_shake" in look:
+		look.screen_shake = Settings.screen_shake
 	look.bind(session, world, _screen_size)
 	world.add_child(look)
 	climber = ClimbSystems.make(&"climber")

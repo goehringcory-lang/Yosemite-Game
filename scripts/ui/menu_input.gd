@@ -178,8 +178,14 @@ static func _stop(panel: CanvasItem) -> void:
 
 ## Fades a page's new content in, for a tab or page turned in place.
 static func fade_page(page: Control) -> void:
+	if page.has_meta("fade_tween"):
+		var running: Tween = page.get_meta("fade_tween")
+		if running and running.is_valid():
+			running.kill()
 	page.modulate.a = 0.0
-	page.create_tween().tween_property(page, "modulate:a", 1.0, 0.12)
+	var tween := page.create_tween()
+	tween.tween_property(page, "modulate:a", 1.0, 0.12)
+	page.set_meta("fade_tween", tween)
 
 
 ## Seconds a page takes to slide in, and how far (UI pixels) it travels.
@@ -195,12 +201,14 @@ const SLIDE_DISTANCE := 14.0
 static func slide_page(page: Control, direction: int) -> void:
 	settle_page(page)
 	page.modulate.a = 0.0
-	var rest := [0.0]
+	var rest := [page.position.x, false]
 	var tween := page.create_tween()
 	page.set_meta("slide_tween", tween)
 	page.set_meta("slide_rest", rest)
 	tween.tween_interval(0.02)
-	tween.tween_callback(func() -> void: rest[0] = page.position.x)
+	tween.tween_callback(func() -> void:
+		rest[0] = page.position.x
+		rest[1] = true)
 	tween.tween_method(func(t: float) -> void:
 		page.position.x = rest[0] + (1.0 - t) * direction * SLIDE_DISTANCE
 		page.modulate.a = t, 0.0, 1.0, SLIDE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -213,7 +221,9 @@ static func settle_page(page: Control) -> void:
 		var running: Tween = page.get_meta("slide_tween")
 		if running and running.is_valid():
 			running.kill()
-			page.position.x = (page.get_meta("slide_rest") as Array)[0]
+			var rest: Array = page.get_meta("slide_rest")
+			if rest.size() >= 2 and rest[1]:
+				page.position.x = rest[0]
 		page.remove_meta("slide_tween")
 	page.modulate.a = 1.0
 

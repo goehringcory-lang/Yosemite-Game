@@ -43,6 +43,7 @@ var _covered := false
 var arrival_title: ArrivalTitle
 ## What the use prompt names, so a new target fades its prompt in.
 var _prompt_target: Node
+var _prompt_tween: Tween
 
 ## Sent when the player switches between keyboard and gamepad, so screens
 ## showing button names can refresh them.
@@ -343,6 +344,9 @@ func _show_location_banner() -> void:
 		return # the big region card stands in for it
 	if _location_tween:
 		_location_tween.kill()
+	if _covered:
+		location_panel.modulate.a = 0.0
+		return
 	location_panel.modulate.a = 1.0
 	_location_tween = create_tween()
 	_location_tween.tween_interval(LOCATION_SHOWN)
@@ -451,11 +455,14 @@ func _update_cover() -> void:
 		return
 	_covered = covered
 	var alpha := 0.0 if covered else 1.0
-	for panel: Control in [clock_panel, location_panel, info_panel]:
+	for panel: Control in [clock_panel, info_panel]:
 		panel.modulate.a = alpha
 	message_label.visible = not covered
 	arrival_title.set_covered(covered)
 	if covered:
+		if _location_tween:
+			_location_tween.kill()
+		location_panel.modulate.a = 0.0
 		if _hints_tween:
 			_hints_tween.kill()
 		status_bar.modulate.a = 0.0
@@ -497,9 +504,12 @@ func _update_prompt() -> void:
 	prompt_panel.visible = target != null
 	if target != _prompt_target:
 		_prompt_target = target
+		if _prompt_tween and _prompt_tween.is_valid():
+			_prompt_tween.kill()
 		if target:
 			prompt_panel.modulate.a = 0.0
-			create_tween().tween_property(prompt_panel, "modulate:a", 1.0, 0.12)
+			_prompt_tween = create_tween()
+			_prompt_tween.tween_property(prompt_panel, "modulate:a", 1.0, 0.12)
 	if target == null:
 		return
 	var text := "[%s] %s" % [interact_button(), Player.prompt_for(target)]

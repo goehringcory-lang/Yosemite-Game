@@ -127,6 +127,8 @@ var _seams: Dictionary = {}
 var _busy := false
 ## True while a transition plays out (see _reveal, _step_through, _trip).
 var _transitioning := false
+var _transition_count := 0
+var _active_cover: CanvasLayer = null
 ## Behind a cover (the door's picture, the black), a new place is set up
 ## a few steps a frame, up to this many microseconds of steps a frame, so
 ## the window keeps drawing; and the cover waits at most PREPARE_WAIT
@@ -528,11 +530,31 @@ func go_to_region(id: String, spawn_name := "arrival", minutes := 0, _trip_info 
 	await _trip(id, spawn_name, minutes)
 
 
+func _clear_door_cover() -> void:
+	if is_instance_valid(_active_cover):
+		var old := _active_cover
+		_active_cover = null
+		if old.get_parent():
+			old.get_parent().remove_child(old)
+		old.queue_free()
+
+
+func _begin_transition() -> void:
+	_transition_count += 1
+	_transitioning = true
+
+
+func _end_transition() -> void:
+	_transition_count = maxi(_transition_count - 1, 0)
+	_transitioning = _transition_count > 0
+
+
 ## A trip that takes [param minutes]: the screen fades to black, the new
 ## place is set up and laid out under it, the clock moves on once by the
 ## whole trip, and the black lifts off the new place. No map is shown.
 func _trip(id: String, spawn_name: String, minutes: int) -> void:
 	_busy = true
+	_clear_door_cover()
 	_set_paused(true)
 	# start reading the new place off the disk now, while the screen fades
 	_want_loaded(id)
@@ -551,10 +573,10 @@ func _trip(id: String, spawn_name: String, minutes: int) -> void:
 ## Under the cover, waits for the new place to draw evenly, then wipes the
 ## cover away (see Transition).
 func _reveal() -> void:
-	_transitioning = true
+	_begin_transition()
 	await _settle()
 	await hud.fade_from_black()
-	_transitioning = false
+	_end_transition()
 
 
 ## Goes through a door, gate or short way that takes no time: the new place
@@ -563,11 +585,13 @@ func _reveal() -> void:
 ## the player walks on as soon as they're through.
 func _step_through(id: String, spawn_name: String) -> void:
 	_busy = true
+	_clear_door_cover()
 	_set_paused(true)
 	var picture := await _snapshot()
 	var cover: CanvasLayer = null
 	if picture:
 		cover = _door_cover(picture)
+		_active_cover = cover
 		# Under the still picture: set the new place up, lay it out, and let
 		# its first slow frames pass before the picture opens away.
 		await _prepare_region(id)
@@ -581,15 +605,18 @@ func _step_through(id: String, spawn_name: String) -> void:
 		return
 	# The picture of the old place stays up until the new one draws evenly,
 	# then opens over smooth frames (see Transition).
-	_transitioning = true
+	_begin_transition()
 	await _settle()
 	_set_paused(false)
 	_busy = false
-	var wipe := (cover.get_child(0) as CanvasItem).material as ShaderMaterial
-	var at := player.get_global_transform_with_canvas().origin / get_viewport().get_visible_rect().size
-	wipe.set_shader_parameter("center", at.clamp(Vector2.ZERO, Vector2.ONE))
-	await Transition.run(cover, Transition.DOOR_TIME, func(t: float) -> void: wipe.set_shader_parameter("progress", t))
-	_transitioning = false
+	if is_instance_valid(cover) and cover.is_inside_tree():
+		var wipe := (cover.get_child(0) as CanvasItem).material as ShaderMaterial
+		var at := player.get_global_transform_with_canvas().origin / get_viewport().get_visible_rect().size
+		wipe.set_shader_parameter("center", at.clamp(Vector2.ZERO, Vector2.ONE))
+		await Transition.run(cover, Transition.DOOR_TIME, func(t: float) -> void: wipe.set_shader_parameter("progress", t))
+	_end_transition()
+	if _active_cover == cover:
+		_active_cover = null
 	if is_instance_valid(cover):
 		cover.queue_free()
 
@@ -657,6 +684,7 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	if passed_out:
 		camp = {}
 	_busy = true
+	_clear_door_cover()
 	_curfew_pending = false
 	_set_paused(true)
 	# Down you go, eyes shut, as the screen goes dark.

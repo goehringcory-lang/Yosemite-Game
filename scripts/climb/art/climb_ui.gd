@@ -82,19 +82,19 @@ static func outlined(ci: CanvasItem, pos: Vector2, s: String, color := CREAM, si
 	ci.draw_string(font(), p, s, left, width, size, Color(color, color.a * alpha))
 
 
-## Ink on parchment: no shadow.
-static func ink(ci: CanvasItem, pos: Vector2, s: String, color := INK, size := 10, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	ci.draw_string(font(), _aligned(pos, s, size, align).round(), s, HORIZONTAL_ALIGNMENT_LEFT, width, size, color)
+## Ink on parchment: no shadow. [param alpha] fades it.
+static func ink(ci: CanvasItem, pos: Vector2, s: String, color := INK, size := 10, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT, alpha := 1.0) -> void:
+	ci.draw_string(font(), _aligned(pos, s, size, align).round(), s, HORIZONTAL_ALIGNMENT_LEFT, width, size, _fade(color, alpha))
 
 
 ## Like [method ink], but each "[key]" in [param s] is drawn as a pixel
 ## button (see ButtonHints), for the keys hints on the climbing screens.
-static func keys(ci: CanvasItem, pos: Vector2, s: String, color := INK, size := 10, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+static func keys(ci: CanvasItem, pos: Vector2, s: String, color := INK, size := 10, align := HORIZONTAL_ALIGNMENT_LEFT, alpha := 1.0) -> void:
 	var f := font()
 	var w := keys_width(s, size)
 	if align != HORIZONTAL_ALIGNMENT_LEFT:
 		pos.x -= w * 0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else w
-	ButtonHints.draw_hint(ci, f, size, s, Vector2(pos.x, pos.y - f.get_ascent(size)).round(), color)
+	ButtonHints.draw_hint(ci, f, size, s, Vector2(pos.x, pos.y - f.get_ascent(size)).round(), color, 0, Color.BLACK, alpha)
 
 
 static func keys_width(s: String, size := 10) -> float:
@@ -129,39 +129,46 @@ static func text_width(s: String, size := 10) -> float:
 	return font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 
 
+static func _fade(c: Color, alpha: float) -> Color:
+	return c if alpha >= 1.0 else Color(c, c.a * alpha)
+
+
 ## A wooden-framed parchment panel with a 1 px highlight and a drop shadow.
-static func panel(ci: CanvasItem, r: Rect2, paper := PAPER, frame := true) -> void:
+static func panel(ci: CanvasItem, r: Rect2, paper := PAPER, frame := true, alpha := 1.0) -> void:
 	r = Rect2(r.position.round(), r.size.round())
-	ci.draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0.082, 0.078, 0.11, 0.28))
+	ci.draw_rect(Rect2(r.position + Vector2(2, 3), r.size), _fade(Color(0.082, 0.078, 0.11, 0.28), alpha))
 	if frame:
-		ci.draw_rect(r, WOOD_DARK)
-		ci.draw_rect(r.grow(-1), WOOD)
+		var wd := _fade(WOOD_DARK, alpha)
+		var wl := _fade(WOOD_LIGHT, alpha)
+		var wh := _fade(WOOD_HI, alpha)
+		ci.draw_rect(r, wd)
+		ci.draw_rect(r.grow(-1), _fade(WOOD, alpha))
 		# Bevel: the upper-left rims catch the light, the lower-right rims fall
 		# into shade.
-		ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), WOOD_HI)
-		ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(1, r.size.y - 2)), WOOD_LIGHT)
-		ci.draw_rect(Rect2(r.position + Vector2(r.size.x - 2, 2), Vector2(1, r.size.y - 4)), WOOD_DARK)
-		ci.draw_rect(Rect2(r.position + Vector2(1, r.size.y - 2), Vector2(r.size.x - 2, 1)), WOOD_DARK)
+		ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), wh)
+		ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(1, r.size.y - 2)), wl)
+		ci.draw_rect(Rect2(r.position + Vector2(r.size.x - 2, 2), Vector2(1, r.size.y - 4)), wd)
+		ci.draw_rect(Rect2(r.position + Vector2(1, r.size.y - 2), Vector2(r.size.x - 2, 1)), wd)
 		# Grain: short darker and lighter dashes along the top and bottom rails.
 		for gx in range(7, int(r.size.x) - 9, 11):
 			var k := gx / 11
-			ci.draw_rect(Rect2(r.position + Vector2(gx, 2 + k % 2), Vector2(4, 1)), WOOD_LIGHT)
-			ci.draw_rect(Rect2(r.position + Vector2(gx + 5, r.size.y - 3 - k % 2), Vector2(3, 1)), WOOD_DARK)
+			ci.draw_rect(Rect2(r.position + Vector2(gx, 2 + k % 2), Vector2(4, 1)), wl)
+			ci.draw_rect(Rect2(r.position + Vector2(gx + 5, r.size.y - 3 - k % 2), Vector2(3, 1)), wd)
 		var inner := r.grow(-3)
-		ci.draw_rect(inner, GILT) # the gold edge round the board
-		ci.draw_rect(inner.grow(-1), paper)
+		ci.draw_rect(inner, _fade(GILT, alpha)) # the gold edge round the board
+		ci.draw_rect(inner.grow(-1), _fade(paper, alpha))
 		# The paper sits in a recess: the frame throws a shadow across its top
 		# and left, and the bottom and right catch a little light.
-		ci.draw_rect(Rect2(inner.position + Vector2(1, 1), Vector2(inner.size.x - 2, 1)), PAPER_DARK.darkened(0.12))
-		ci.draw_rect(Rect2(inner.position + Vector2(1, 1), Vector2(1, inner.size.y - 2)), PAPER_DARK.darkened(0.06))
-		ci.draw_rect(Rect2(inner.position + Vector2(inner.size.x - 2, 2), Vector2(1, inner.size.y - 4)), paper.lightened(0.18))
-		ci.draw_rect(Rect2(inner.position + Vector2(2, 2), Vector2(inner.size.x - 4, 1)), paper.lightened(0.35))
+		ci.draw_rect(Rect2(inner.position + Vector2(1, 1), Vector2(inner.size.x - 2, 1)), _fade(PAPER_DARK.darkened(0.12), alpha))
+		ci.draw_rect(Rect2(inner.position + Vector2(1, 1), Vector2(1, inner.size.y - 2)), _fade(PAPER_DARK.darkened(0.06), alpha))
+		ci.draw_rect(Rect2(inner.position + Vector2(inner.size.x - 2, 2), Vector2(1, inner.size.y - 4)), _fade(paper.lightened(0.18), alpha))
+		ci.draw_rect(Rect2(inner.position + Vector2(2, 2), Vector2(inner.size.x - 4, 1)), _fade(paper.lightened(0.35), alpha))
 		# Little rivets in the corners.
 		for c: Vector2 in [Vector2(2, 2), Vector2(r.size.x - 4, 2), Vector2(2, r.size.y - 4), Vector2(r.size.x - 4, r.size.y - 4)]:
-			ci.draw_rect(Rect2(r.position + c, Vector2(2, 2)), WOOD_DARK)
-			ci.draw_rect(Rect2(r.position + c, Vector2(1, 1)), WOOD_HI)
+			ci.draw_rect(Rect2(r.position + c, Vector2(2, 2)), wd)
+			ci.draw_rect(Rect2(r.position + c, Vector2(1, 1)), wh)
 	else:
-		ci.draw_rect(r, paper)
+		ci.draw_rect(r, _fade(paper, alpha))
 
 
 ## A dark glass panel for text over the sky (no parchment).

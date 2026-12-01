@@ -246,13 +246,14 @@ func step(dt: float, steer: float, pull := 0.0) -> void:
 	if state.status == SkiState.Status.SKIING and absf(steer) > 0.5 and state.speed > 5.0 and _spray <= 0.0 and state.air <= 0.0:
 		_spray = 0.05
 		var side := -signf(state.angle) if state.angle != 0.0 else 1.0
-		_fx.spawn(SKIER_AT + Vector2(side * 4.0, 4.0), Vector2(side * _rng.randf_range(20, 50), _rng.randf_range(-30, 0)), 0.4, SNOW, 1, 60.0)
+		_fx.spawn(_skier_screen() + Vector2(side * 4.0, 4.0), Vector2(side * _rng.randf_range(20, 50), _rng.randf_range(-30, 0)), 0.4, SNOW, 1, 60.0)
 	for e in state.take_events():
 		_on_event(e)
 
 
 func _on_event(e: Dictionary) -> void:
-	var at := SKIER_AT + Vector2(0, -22)
+	var skier := _skier_screen()
+	var at := skier + Vector2(0, -22)
 	match str(e.kind):
 		"turn":
 			if int(e.points) > 0 and int(e.flow) >= 3 and _time - _air_at > 0.9:
@@ -268,7 +269,7 @@ func _on_event(e: Dictionary) -> void:
 		"tumble":
 			_shake = 1.0
 			for i in 3:
-				_fx.dust(SKIER_AT + Vector2(0, 2), SNOW, 6)
+				_fx.dust(skier + Vector2(0, 2), SNOW, 6)
 			Sound.play("climb_fall", -6.0, 0.05, 1.3)
 			Rumble.play("fall", 0.4)
 			_say("tumble")
@@ -307,7 +308,7 @@ func _finish_run() -> void:
 	Perks.note("ski_runs")
 	Sound.play("climb_topout")
 	Rumble.play("top")
-	_fx.confetti(SKIER_AT + Vector2(0, -20), 40)
+	_fx.confetti(_skier_screen() + Vector2(0, -20), 40)
 	_say("down")
 	var rows: Array = []
 	rows.append(["Time", "%d:%02d" % [int(state.time) / 60, int(state.time) % 60]])
@@ -417,7 +418,7 @@ func _button(keyboard: String, gamepad: String) -> String:
 
 func _draw_screen() -> void:
 	var ci := _canvas
-	var shake := Vector2(sin(_time * 53.0), cos(_time * 41.0)) * _shake * 1.5
+	var shake := Vector2(sin(_time * 53.0), cos(_time * 41.0)) * _shake * 1.5 if Settings.screen_shake else Vector2.ZERO
 	ci.draw_set_transform(shake.round(), 0.0, Vector2.ONE)
 	match _phase:
 		Phase.LIFT, Phase.TOP:
@@ -589,6 +590,13 @@ func _to_screen(p: Vector2) -> Vector2:
 	return SKIER_AT + (p - _cam) * PX
 
 
+## Where the skier stands on screen (matches trees, obstacles and tracks).
+func _skier_screen() -> Vector2:
+	if state == null:
+		return SKIER_AT
+	return _to_screen(Vector2(state.x, state.y))
+
+
 func _draw_hill(ci: CanvasItem) -> void:
 	var lum: float = clampf(_pal.lum, 0.55, 1.0)
 	var tint := Color(lum, lum, lum * 1.03)
@@ -657,8 +665,9 @@ func _draw_tracks(ci: CanvasItem) -> void:
 			continue
 		left.append(p + Vector2(-1.5, 0))
 		right.append(p + Vector2(1.5, 0))
-	left.append(SKIER_AT + Vector2(-1.5, 0))
-	right.append(SKIER_AT + Vector2(1.5, 0))
+	var skier := _skier_screen()
+	left.append(skier + Vector2(-1.5, 0))
+	right.append(skier + Vector2(1.5, 0))
 	if left.size() >= 2:
 		ci.draw_polyline(left, Color("b8c8d8"), 1.0)
 		ci.draw_polyline(right, Color("b8c8d8"), 1.0)
@@ -791,7 +800,7 @@ func _figure(ci: CanvasItem, at: Vector2, dir: Vector2, jacket: Color, skis: Col
 
 
 func _draw_skier(ci: CanvasItem) -> void:
-	var at := SKIER_AT
+	var at := _skier_screen()
 	if state.status == SkiState.Status.TUMBLE:
 		# sprawled in the snow, skis every which way
 		ci.draw_circle(at + Vector2(2, 3), 6.0, Color(0.3, 0.38, 0.5, 0.3))
@@ -852,11 +861,11 @@ func _draw_speech(ci: CanvasItem) -> void:
 		return
 	var a := clampf(2.0 - _speech.age * 1.1, 0.0, 1.0)
 	var w := UI.text_width(_speech.text, 9) + 12
-	var r := Rect2(SKIER_AT.x - w / 2.0, SKIER_AT.y + 22, w, 15)
-	ci.modulate.a = a
-	UI.panel(ci, r)
-	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 11), _speech.text, UI.CREAM, 9, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	ci.modulate.a = 1.0
+	var anchor := _skier_screen() if _phase in [Phase.SKI, Phase.RESULT] else SKIER_AT
+	var x := clampf(anchor.x - w / 2.0, 4.0, SCREEN.x - w - 4.0)
+	var r := Rect2(x, anchor.y + 22, w, 15)
+	UI.panel(ci, r, UI.PAPER, true, a)
+	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 11), _speech.text, UI.CREAM, 9, -1, HORIZONTAL_ALIGNMENT_CENTER, a)
 
 
 ## A steady pseudo-random 0..1 for [param n] (the woods don't flicker).

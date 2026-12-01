@@ -605,8 +605,7 @@ func feet() -> Vector2:
 
 func _draw_screen() -> void:
 	var ci := _canvas
-	var shake := Vector2(sin(_time * 53.0), cos(_time * 41.0)) * _shake * 1.5
-	ci.draw_set_transform(shake.round(), 0.0, Vector2.ONE)
+	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
 	ci.draw_texture(_back_tex, Vector2.ZERO)
 	_draw_clouds(ci)
 	if not is_travel():
@@ -646,7 +645,7 @@ func _draw_screen() -> void:
 
 
 func _draw_walk_hud(ci: CanvasItem) -> void:
-	HUD.meter(ci, state, _ghost, _time, _shake * 0.6)
+	HUD.meter(ci, state, _ghost, _time, _shake * 0.6 if Settings.screen_shake else 0.0)
 	HUD.plate(ci, state.line, state)
 	HUD.score_box(ci, state, int(_shown_score), _score_pulse)
 	if _phase == Phase.WALK:
@@ -836,6 +835,8 @@ func _pose_standing() -> Dictionary:
 
 
 func _shake_offset() -> Vector2:
+	if not Settings.screen_shake:
+		return Vector2.ZERO
 	return (Vector2(sin(_time * 53.0), cos(_time * 41.0)) * _shake * 1.5).round()
 
 

@@ -1678,6 +1678,8 @@ func _draw_birds() -> void:
 
 
 func _shake_offset() -> Vector2:
+	if not Settings.screen_shake:
+		return Vector2.ZERO
 	return Vector2(roundf(sin(_time * 80.0) * _shake * 0.35), roundf(cos(_time * 63.0) * _shake * 0.25))
 
 
@@ -1791,7 +1793,7 @@ func _draw_summit() -> void:
 	var lit: Color = _pal.get("lit", Color("e4ddcc"))
 	var rise := (1.0 - ease) * 30.0
 	var rim := PackedVector2Array([Vector2(0, 238 + rise), Vector2(36, 231 + rise), Vector2(84, 227 + rise), Vector2(130, 228 + rise),
-		Vector2(168, 234 + rise), Vector2(200, 246 + rise), Vector2(222, 270), Vector2(0, 270)])
+		Vector2(168, 234 + rise), Vector2(200, 246 + rise), Vector2(222, 270 + rise), Vector2(0, 270 + rise)])
 	_canvas.draw_colored_polygon(rim, Color(rock.darkened(0.4), ease))
 	for i in rim.size() - 3:
 		_canvas.draw_line(rim[i], rim[i + 1], Color(lit, 0.8 * ease), 1.0)

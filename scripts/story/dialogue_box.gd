@@ -93,6 +93,7 @@ var _hint_text_width := 0.0
 ## The speaker's face, in a frame at the right of the box.
 var _portrait_frame: PanelContainer
 var _portrait: TextureRect
+var _portrait_tween: Tween
 var _backdrop: TextureRect
 ## The face showing: whose, in what mood, and which frame (still, blinking,
 ## mid-word), and the clock their blinks keep to.
@@ -123,11 +124,12 @@ func top() -> float:
 static func say_to(player: Player, lines: Array) -> void:
 	if lines.is_empty():
 		return
+	var was_able := player.can_act
 	player.can_act = false
 	var box := open(player)
 	await box.say(lines)
 	box.close()
-	player.can_act = true
+	player.can_act = was_able
 
 
 func _ready() -> void:
@@ -345,8 +347,11 @@ func _show(speaker: String, text: String, options: Array, mood := "neutral") -> 
 	if face != null and text != "" and new_face:
 		# a new face fades up rather than squashing (scaling pixel art
 		# resamples its rows unevenly)
+		if _portrait_tween and _portrait_tween.is_valid():
+			_portrait_tween.kill()
 		_portrait.modulate.a = 0.55
-		_portrait.create_tween().tween_property(_portrait, "modulate:a", 1.0, 0.12)
+		_portrait_tween = _portrait.create_tween()
+		_portrait_tween.tween_property(_portrait, "modulate:a", 1.0, 0.12)
 	var card := not _details.is_empty()
 	var width := minf(BOX_WIDTH_CARD if card else BOX_WIDTH, UiScale.SCREEN.x - SCREEN_MARGIN * 2.0)
 	_column_width = width - FRAME_SIDES - (PORTRAIT_ROOM if face else 0.0) - (DETAIL_WIDTH + 6.0 if card else 0.0)
@@ -631,8 +636,8 @@ func _next_input() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	# Ignore the key press that opened the box.
-	if Engine.get_process_frames() == _opened_frame:
+	# Ignore the key press that opened the box, and any event after close().
+	if is_queued_for_deletion() or Engine.get_process_frames() == _opened_frame:
 		return
 	# On a page with nothing to choose, back reads on like confirm (a gamepad's
 	# B always did), so a pad player can tap either through a talk.

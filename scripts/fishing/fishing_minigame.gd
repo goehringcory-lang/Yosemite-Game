@@ -168,7 +168,7 @@ func start(caught_fish: Dictionary, seed := -1, tied_fly := {}) -> void:
 ## (Settings).
 func window() -> float:
 	var lesson := LESSON_ROOM if Lessons.teaching("fishing") else 1.0
-	return (WINDOW + float(fly.get("window", 0.0))) * Settings.room() * lesson
+	return minf(0.9, (WINDOW + float(fly.get("window", 0.0))) * Settings.room() * lesson)
 
 
 ## Points for the two casts so far (0 to 4).
@@ -221,7 +221,7 @@ func step(delta: float, holding: bool) -> Phase:
 					Rumble.play("bite")
 				else:
 					_end("no_rise", false)
-			_show_label()
+				_show_label()
 		Phase.REEL:
 			_move_band(delta, holding)
 			_move_fish(delta)
