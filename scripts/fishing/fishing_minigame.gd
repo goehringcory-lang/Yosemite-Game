@@ -57,6 +57,10 @@ const HOOK_SET := [0.3, 0.3, 0.3, 0.42, 0.55]
 ## how long the fly drifts before you give up on a cast nothing rose to.
 const BITE_WAIT := Vector2(1.2, 3.2)
 const DRIFT := 2.4
+## Through the ice: how often a fish comes to the hole, and how much longer
+## the wait is.
+const ICE_BITE := 0.8
+const ICE_WAIT := 1.4
 ## The band's height, as a share of the bar.
 const BAND := 0.3
 ## How fast holding lifts the band, and how fast it falls.
@@ -94,6 +98,8 @@ var back_cast := ""
 var forward_cast := ""
 ## Whether a fish rises to this cast (decided on the forward cast).
 var rises := false
+## True for a line down an ice hole (start_ice).
+var ice := false
 ## How it ended: "caught", "lost" (it threw the hook), "snagged" (a missed
 ## back cast), "spooked" (a missed forward cast), "no_rise" or "gave_up".
 var outcome := ""
@@ -155,6 +161,7 @@ func start(caught_fish: Dictionary, seed := -1, tied_fly := {}) -> void:
 	back_cast = ""
 	forward_cast = ""
 	rises = false
+	ice = false
 	outcome = ""
 	band = 0.0
 	band_speed = 0.0
@@ -162,6 +169,20 @@ func start(caught_fish: Dictionary, seed := -1, tied_fly := {}) -> void:
 	_target = 0.5
 	_begin_cast(Phase.BACK_CAST)
 	Sound.play("slack_twang", -8.0, 0.1)
+
+
+## Drops a line down a chopped ice hole for [param caught_fish]: no cast to
+## time, just the wait (a little longer than on open water) and then the
+## reel. Brook trout under the ice are slow and don't always rise.
+func start_ice(caught_fish: Dictionary, tied_fly := {}) -> void:
+	start(caught_fish, -1, tied_fly)
+	ice = true
+	back_cast = ""
+	forward_cast = ""
+	rises = _rng.randf() < ICE_BITE
+	phase = Phase.WAIT
+	_wait = _rng.randf_range(BITE_WAIT.x, BITE_WAIT.y) * ICE_WAIT if rises else DRIFT * ICE_WAIT
+	_show_label()
 
 
 ## The green's width with the fly tied on, wider under the Timing assist
@@ -358,7 +379,7 @@ func _show_label() -> void:
 		return
 	_label.visible = phase == Phase.WAIT or phase == Phase.REEL
 	if phase == Phase.WAIT:
-		_label.text = "The fly drifts..."
+		_label.text = "The line hangs in the dark..." if ice else "The fly drifts..."
 	elif phase == Phase.REEL:
 		_label.text = "!  Hold [%s] to reel" % _use_button()
 
