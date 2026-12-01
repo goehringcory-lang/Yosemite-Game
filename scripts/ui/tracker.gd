@@ -6,9 +6,10 @@ extends Control
 ##
 ## In the same area it points straight at the spot, with how far it is, and
 ## when the spot is on screen the pin bobs over it. In another area it points
-## at the way out that leads nearest to it ("via Ledge Trail"), since the
-## areas are joined by trails and roads, not laid edge to edge. Reaching a
-## tracked area or hub stops tracking it.
+## at the way out that starts the quickest way there over the park's trails
+## and roads (TravelNet.route), with the whole trip's time ("via Ledge
+## Trail · 1 h 20 min"), since the areas are joined by trails and roads, not
+## laid edge to edge. Reaching a tracked area or hub stops tracking it.
 ##
 ## The HUD adds one. It follows the Signposts setting (Settings.wayfinding)
 ## and hides under menus and conversations like the rest of the HUD.
@@ -25,6 +26,17 @@ const GOLD_SHADE := Color("d8a63b")
 const INK := Color("f5eee0")
 const DIM := Color(0.96, 0.91, 0.8, 0.75)
 const RIM := Color(0.1, 0.06, 0.04, 0.9)
+## A hiker's pace on a trail, minutes to the kilometer (about 2 mph, with
+## the climbs).
+const WALK_MINUTES_PER_KM := 25.0
+## How long (ms) a worked-out route is kept.
+const ROUTE_KEEP_MS := 4000
+
+## from>to -> [ticks, TravelNet.route], see route.
+static var _routes: Dictionary = {}
+## The area the tracked way leaves for next ("" when the target is here or
+## nothing is tracked): signposts gild that way's arm (SignPlate).
+static var next_region := ""
 
 ## {text, via, dir (screen), at (UI px, the arrow or pin), on_screen}, or {}.
 var _sign: Dictionary = {}
@@ -56,6 +68,7 @@ func _process(delta: float) -> void:
 		_sign = point(_world)
 	elif not shown and _alpha <= 0.0:
 		_sign = {}
+		next_region = ""
 	var dirty := prev != _alpha
 	if not _sign.is_empty():
 		var at: Vector2 = _sign.get("at", _goal)
@@ -111,6 +124,7 @@ func point(world: Node) -> Dictionary:
 			spot = local
 	var old: Dictionary = _sign
 	var out: Dictionary
+	next_region = ""
 	if spot != Vector2.INF:
 		var meters := Wayfinding.meters_between(here, goal_lonlat).length() if kind != "quest" else (spot - at).length() * Wayfinding.METERS_PER_PIXEL
 		out = {"text": label, "via": "here" if meters < HERE else distance_text(meters), "world": region.to_global(spot)}
@@ -118,7 +132,11 @@ func point(world: Node) -> Dictionary:
 		var exit := best_exit(region, goal_lonlat, goal_region)
 		if exit.is_empty():
 			return {}
-		out = {"text": label, "via": "via %s" % exit.label, "world": exit.global}
+		var via := "via %s" % exit.label
+		if int(exit.get("minutes", 0)) > 0:
+			via += " · %s" % time_text(int(exit.minutes))
+		out = {"text": label, "via": via, "world": exit.global, "next": exit.get("to", "")}
+		next_region = str(exit.get("to", ""))
 	return _place(out, player, old)
 
 
@@ -145,13 +163,31 @@ func _place(out: Dictionary, player: Node2D, old: Dictionary) -> Dictionary:
 	return out
 
 
-## The way out of [param region] that leads nearest to [param goal]: the
-## exit straight into [param goal_region] if there is one, else the one whose
-## far side is nearest. {label, global} or {}.
+## The way out of [param region] toward [param goal] (in [param
+## goal_region], or the area nearest [param goal] when that's ""): the first
+## step of the quickest way there over the park's trails and roads
+## (TravelNet.route), or, with no route, the way whose far side is nearest in
+## a straight line. {label, global, to, minutes (the whole trip, 0 when
+## unknown)} or {}.
 static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dictionary:
+	var exits: Array = _region_exits(region)
+	# until the travel graph is read (on a worker thread, see
+	# TravelNet.warm), the straight-line rule below stands in
+	var trip := {}
+	if TravelNet.is_ready():
+		var target := goal_region if goal_region != "" else nearest_region(goal)
+		trip = route(region.region_id, target)
+	if not trip.is_empty():
+		var step: Dictionary = trip.steps[0]
+		var node := way_node(region, exits, step)
+		if node:
+			var name := short_label(str(step.label)) if str(step.label) != "" else ""
+			if name == "" or step.mode in ["walk", "door"]:
+				var label := str(node.get("label")) if node.get("label") != null else ""
+				name = short_label(label) if label != "" else MapFog.region_name(str(step.to))
+			return {"label": name, "global": node.global_position, "to": str(step.to), "minutes": int(trip.minutes), "mode": str(step.mode)}
 	var best: Dictionary = {}
 	var best_far := INF
-	var exits: Array = _region_exits(region)
 	for exit: Node in exits:
 		if not is_instance_valid(exit):
 			continue
@@ -173,8 +209,150 @@ static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dic
 		if far < best_far:
 			best_far = far
 			var label := str(exit.get("label"))
-			best = {"label": short_label(label if label != "" else MapFog.region_name(to)), "global": (exit as Node2D).global_position, "to": to}
+			best = {"label": short_label(label if label != "" else MapFog.region_name(to)), "global": (exit as Node2D).global_position, "to": to, "minutes": 0}
 	return best
+
+
+## The quickest way from one area to another over TravelNet's ways, timed
+## the way a hiker would: a timed trail, road or ride takes its own minutes,
+## and a walk over a seam into the next area takes the straight distance
+## between the two areas' middles at a hiker's pace (TravelNet prices those
+## all alike, which is fine for fast travel's fares but sends a pointer the
+## long way round). {minutes, steps: [TravelNet ways]} or {}. Remembered a
+## few seconds, since the sign asks several times a second.
+static func route(from: String, to: String) -> Dictionary:
+	if from == "" or to == "" or from == to:
+		return {}
+	var key := from + ">" + to
+	var now := Time.get_ticks_msec()
+	if _routes.has(key) and now - int(_routes[key][0]) < ROUTE_KEEP_MS:
+		return _routes[key][1]
+	var trip := _quickest(from, to)
+	if _routes.size() > 64:
+		_routes.clear()
+	_routes[key] = [now, trip]
+	return trip
+
+
+static func _quickest(from: String, to: String) -> Dictionary:
+	if not TravelNet.has_region(from) or not TravelNet.has_region(to):
+		return {}
+	var best := {from: 0.0}
+	var came := {}
+	var done := {}
+	while true:
+		var here := ""
+		var low := INF
+		for id: String in best:
+			if not done.has(id) and best[id] < low:
+				low = best[id]
+				here = id
+		if here == "" or here == to:
+			break
+		done[here] = true
+		for way: Dictionary in TravelNet.ways_from(here):
+			var cost: float = low + step_minutes(way)
+			if not best.has(way.to) or cost < best[way.to]:
+				best[way.to] = cost
+				came[way.to] = way
+	if not best.has(to):
+		return {}
+	var steps: Array[Dictionary] = []
+	var at := to
+	while at != from:
+		var way: Dictionary = came[at]
+		steps.push_front(way)
+		at = way.from
+	return {"minutes": roundi(best[to]), "steps": steps}
+
+
+## A hiker's minutes for one TravelNet way (see route).
+static func step_minutes(way: Dictionary) -> float:
+	match str(way.mode):
+		"trail", "road", "drive", "shuttle":
+			return float(way.minutes)
+		"door":
+			return float(way.minutes)
+	var a := MapFog.region_lonlat(str(way.from))
+	var b := MapFog.region_lonlat(str(way.to))
+	if a == Vector2.INF or b == Vector2.INF:
+		return float(way.minutes)
+	var km := Wayfinding.meters_between(a, b).length() / 1000.0
+	return maxf(float(way.minutes), km * WALK_MINUTES_PER_KM)
+
+
+## The node in [param region] a TravelNet step leaves by: the exit or door
+## into its area, the road exit or kiosk a drive starts from, or the
+## shuttle stop. null if none is in the region.
+static func way_node(region: Region, exits: Array, step: Dictionary) -> Node2D:
+	var to := str(step.get("to", ""))
+	var mode := str(step.get("mode", ""))
+	if mode != "drive":
+		for exit: Node in exits:
+			if is_instance_valid(exit) and exit is Node2D and str(exit.get("target_region")) == to:
+				return exit
+	else:
+		for exit: Node in exits:
+			if is_instance_valid(exit) and exit is RegionExit and (exit as RegionExit).stop_region == to:
+				return exit
+		for exit: Node in exits:
+			if is_instance_valid(exit) and exit is RegionExit and ((exit as RegionExit).drive_to != "" or (exit as RegionExit).travel_to != ""):
+				var hub := Park.get_hub((exit as RegionExit).drive_to if (exit as RegionExit).drive_to != "" else (exit as RegionExit).travel_to)
+				if hub and (hub.id == TravelNet.region_hub(to) or hub.arrival_region == to):
+					return exit
+		# a road out that opens the map to drive anywhere
+		for exit: Node in exits:
+			if is_instance_valid(exit) and exit is RegionExit and (exit as RegionExit).travel_to != "":
+				return exit
+		for kiosk: Node in _things(region, "TravelPoint"):
+			if is_instance_valid(kiosk):
+				return kiosk
+		# the road the drive goes by, or a road exit straight into the place
+		var roads := str(step.get("label", "")).split(" and ")
+		for exit: Node in exits:
+			if not is_instance_valid(exit) or not exit is Node2D:
+				continue
+			var label := str(exit.get("label"))
+			for road: String in roads:
+				if road != "" and label.begins_with(road.strip_edges()):
+					return exit
+		for exit: Node in exits:
+			if is_instance_valid(exit) and exit is Node2D and str(exit.get("target_region")) == to:
+				return exit
+	if mode == "shuttle":
+		for stop: Node in _things(region, "ShuttleStop"):
+			if is_instance_valid(stop):
+				return stop
+	return null
+
+
+## The outdoor area whose middle is nearest [param lonlat] (for a stamp,
+## which belongs to no area).
+static func nearest_region(lonlat: Vector2) -> String:
+	var best := ""
+	var best_d := INF
+	var regions: Dictionary = MapFog.regions() if MapFog.has_method("regions") else {}
+	for id: String in regions:
+		if bool(regions[id].get("indoors", false)) or not TravelNet.has_region(id):
+			continue
+		var at := MapFog.region_lonlat(id)
+		if at == Vector2.INF:
+			continue
+		var d := Wayfinding.meters_between(at, lonlat).length()
+		if d < best_d:
+			best_d = d
+			best = id
+	return best
+
+
+## "25 min", "1 h 20 min", "3 h".
+static func time_text(minutes: int) -> String:
+	if minutes < 60:
+		return "%d min" % maxi(minutes, 1)
+	var rounded := roundi(minutes / 10.0) * 10 if minutes < 180 else roundi(minutes / 30.0) * 30
+	var hours := rounded / 60
+	var rest := rounded % 60
+	return "%d h" % hours if rest == 0 else "%d h %d min" % [hours, rest]
 
 
 static func _region_exits(region: Region) -> Array:
@@ -330,6 +508,8 @@ var _hud_panel_count := -1
 ## The HUD's panels showing now, in UI pixels.
 func _keep_clear() -> Array[Rect2]:
 	var clear: Array[Rect2] = []
+	if SignPlate.rect.has_area():
+		clear.append(SignPlate.rect)
 	if not is_instance_valid(_hud):
 		return clear
 	var child_count := _hud.get_child_count()
