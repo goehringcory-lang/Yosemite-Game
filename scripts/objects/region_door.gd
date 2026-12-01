@@ -42,7 +42,7 @@ func interact(_player: Player) -> void:
 		Sound.play("ui_back", -6.0)
 		return
 	var world := get_tree().get_first_node_in_group("world")
-	var leaving := world != null and world.has_method("snow_lets_you_out") and world.snow_lets_you_out()
+	var leaving: bool = world != null and world.has_method("snow_lets_you_out") and world.call("snow_lets_you_out", target_region)
 	if closure != "" and not Park.is_open(closure) and not leaving:
 		get_tree().call_group("hud", "show_message", Park.SEASONAL[closure].why)
 		Sound.play("ui_back", -6.0)
