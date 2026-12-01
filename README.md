@@ -1232,6 +1232,7 @@ It walks the way from the homestead's north gate through Stoneman Meadow, over S
 godot --headless --path . res://tests/story_test.tscn
 godot --headless --path . res://tests/world_story_test.tscn
 godot --headless --path . res://tests/cast_test.tscn
+godot --headless --path . res://tests/data_refs_test.tscn   # every ID in the data files, scenes and scripts (quests, items, gear, shops, regions, finds, tales) points at something that exists
 godot --headless --path . res://tests/climb_access_test.tscn   # every climb can be walked to, at the foot of a wall
 godot --headless --path . res://tests/reach_everything_test.tscn   # everything you can press, and every press-book plant, can be walked to
 godot --headless --path . res://tests/climb_test.tscn   # every route, every piece of gear
