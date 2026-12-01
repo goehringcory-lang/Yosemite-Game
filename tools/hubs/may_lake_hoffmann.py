@@ -222,28 +222,48 @@ def paint() -> tuple[Image.Image, np.ndarray]:
 
 def _trees(rgb: np.ndarray, rock: np.ndarray, top: np.ndarray, foot: np.ndarray, W: int) -> None:
     """Whitebark pines and hemlocks on the lower ledges, thickening into the
-    dark band of forest along the far shore: each a little cone, lit on its
-    left, drawn back to front."""
+    dark band of forest along the far shore. They stand in groves (a noise
+    field decides where), not evenly: tall hemlock cones low down, ragged
+    whitebark spires on the ledges, and krummholz, low wind-shaped mats,
+    creeping up the lower ledges. Each is lit on its left, drawn
+    back to front."""
     rng = np.random.default_rng(1938)
     pal = np.array(TREES, np.uint8)
+    grove = _noise1(np.arange(W) / 26.0, 71) * 0.7 + _noise1(np.arange(W) / 7.0, 72) * 0.3
     spots = []
-    for _ in range(int(W * 0.7)):
+    for _ in range(int(W * 1.1)):
         x = int(rng.integers(0, W))
         span = foot[x] - top[x]
         if span < 12:
             continue
-        # most trees low down; a few up the ledges
+        # most trees low down; the lowest ledges
         d = 0.84 - rng.random() ** 2.2 * 0.84
-        if d < 0.6 and rng.random() > 0.08:
+        if d < 0.6:
+            continue
+        # groves: thin out between them, packed inside
+        if rng.random() > max(0.0, (grove[x] - 0.36) * 3.4):
             continue
         y = int(top[x] + d * span)
-        spots.append((y, x, d))
+        spots.append((y, x, d, rng.random()))
     spots.sort()
-    for y, x, d in spots:
-        h = int(5 + d * 8 + rng.random() * 4)
-        for k in range(h):
-            half = int(k * 0.38 + 0.5)
-            yy = y - h + k
+    for y, x, d, r in spots:
+        # high up and out on the ledges: krummholz mats; low: real trees
+        if d < 0.76 and r < 0.8:
+            kind = "mat"
+        elif r < 0.3:
+            kind = "spire"
+        else:
+            kind = "cone"
+        if kind == "mat":
+            w2 = int(4 + r * 6)
+            h = int(2 + r * 3)
+            rows = [(k, int(w2 * (1.0 - ((k + 0.5) / h - 1.0) ** 2 * 0.0) * (0.55 + 0.45 * (k + 1) / h))) for k in range(h)]
+        else:
+            h = int(5 + d * 9 + r * 6) + (4 if kind == "spire" else 0)
+            slope = 0.26 if kind == "spire" else 0.4
+            rows = [(k, int(k * slope + 0.5)) for k in range(h)]
+        for k, half in rows:
+            yy = y - h + k + (1 if kind == "mat" else 0)
             if yy < 0 or yy >= rgb.shape[0]:
                 continue
             for dx in range(-half, half + 1):
@@ -252,10 +272,12 @@ def _trees(rgb: np.ndarray, rock: np.ndarray, top: np.ndarray, foot: np.ndarray,
                     c = 3 if dx < 0 and k % 3 != 2 else (2 if dx <= 0 else 1)
                     if k % 3 == 2 and abs(dx) == half:
                         c = 0
+                    if kind == "mat":
+                        c = 2 if (dx + k) % 3 == 0 else (3 if dx < 0 else 1)
                     if d > 0.85:
                         c = max(0, c - 1)
                     rgb[yy, xx] = pal[c]
-        if 0 <= y < rgb.shape[0]:
+        if kind != "mat" and 0 <= y < rgb.shape[0]:
             rgb[y, x] = (0x3A, 0x2A, 0x24)
 
 
