@@ -157,8 +157,8 @@ func _beer(player: Player) -> void:
 		return
 	box.close()
 	Sound.play("climb_eat")
-	Emote.pop(self, "happy")
-	Emote.pop(player, "happy")
+	Emote.pop(self, "glad")
+	Emote.pop(player, "glad")
 	TripEffect.buzz(self)
 	var first_tonight := HuffParty.beer_day != HuffParty.today_key()
 	if first_tonight:

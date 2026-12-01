@@ -263,16 +263,17 @@ static func sheet() -> Texture2D:
 	return _sheet
 
 
-## Your portrait in [param mood] (one of Portraits.MOODS).
-static func face(mood := "neutral") -> Texture2D:
+## Your portrait in [param mood] (one of Portraits.MOODS), still, blinking
+## or mid-word ([param frame], PortraitPainter.FRAMES).
+static func face(mood := "neutral", frame := 0) -> Texture2D:
 	_paint()
-	if not _face_cache.has(mood):
-		var side := _faces.get_height()
+	var key := "%s:%d" % [mood, frame]
+	if not _face_cache.has(key):
 		var atlas := AtlasTexture.new()
 		atlas.atlas = _faces
-		atlas.region = Rect2(maxi(0, Portraits.MOODS.find(mood)) * side, 0, side, side)
-		_face_cache[mood] = atlas
-	return _face_cache[mood]
+		atlas.region = Portraits.region(_faces.get_width(), _faces.get_height(), mood, frame)
+		_face_cache[key] = atlas
+	return _face_cache[key]
 
 
 static func save_data() -> Dictionary:

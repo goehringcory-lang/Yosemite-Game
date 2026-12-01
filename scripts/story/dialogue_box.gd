@@ -93,6 +93,12 @@ var _hint_text_width := 0.0
 ## The speaker's face, in a frame at the right of the box.
 var _portrait_frame: PanelContainer
 var _portrait: TextureRect
+var _backdrop: TextureRect
+## The face showing: whose, in what mood, and which frame (still, blinking,
+## mid-word), and the clock their blinks keep to.
+var _face_mood := "neutral"
+var _face_frame := 0
+var _face_time := 0.0
 ## The speaker's voice pitch, and the last letter that blipped.
 var _voice := 1.0
 var _blipped := 0
@@ -160,6 +166,12 @@ func _ready() -> void:
 	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_portrait_frame.visible = false
 	row.add_child(_portrait_frame)
+	# a soft wash of the speaker's own color behind their face
+	_backdrop = TextureRect.new()
+	_backdrop.custom_minimum_size = PORTRAIT_SIZE
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait_frame.add_child(_backdrop)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = PORTRAIT_SIZE
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -323,12 +335,18 @@ func _show(speaker: String, text: String, options: Array, mood := "neutral") -> 
 	_name_label.text = PlayerLook.display_name() if speaker == "You" else speaker
 	_name_label.visible = speaker != ""
 	var face := Portraits.for_speaker(speaker, mood)
+	var new_face := speaker != _speaker or mood != _face_mood
 	_portrait.texture = face
+	_face_mood = mood
+	_face_frame = PortraitPainter.STILL
 	_portrait_frame.visible = face != null
-	if face != null and text != "":
-		_portrait.pivot_offset = PORTRAIT_SIZE / 2.0
-		_portrait.scale = Vector2(1.03, 0.97)
-		_portrait.create_tween().tween_property(_portrait, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if face != null:
+		_backdrop.texture = Portraits.backdrop(speaker)
+	if face != null and text != "" and new_face:
+		# a new face fades up rather than squashing (scaling pixel art
+		# resamples its rows unevenly)
+		_portrait.modulate.a = 0.55
+		_portrait.create_tween().tween_property(_portrait, "modulate:a", 1.0, 0.12)
 	var card := not _details.is_empty()
 	var width := minf(BOX_WIDTH_CARD if card else BOX_WIDTH, UiScale.SCREEN.x - SCREEN_MARGIN * 2.0)
 	_column_width = width - FRAME_SIDES - (PORTRAIT_ROOM if face else 0.0) - (DETAIL_WIDTH + 6.0 if card else 0.0)
@@ -407,6 +425,7 @@ func reveal_all() -> void:
 
 func _process(delta: float) -> void:
 	_keep_on_screen()
+	_animate_face(delta)
 	if not is_revealed():
 		_shown += delta * Settings.chars_per_second()
 		if is_revealed():
@@ -418,6 +437,33 @@ func _process(delta: float) -> void:
 		# The next arrow bobs beside "Next", so the box reads as waiting for you.
 		_hint_time += delta
 		_position_arrow()
+
+
+## The speaker's face as their words type out: the mouth opens on letters
+## and closes on spaces and stops, and between words and once they've said
+## it all they blink now and then.
+func _animate_face(delta: float) -> void:
+	if not _portrait_frame.visible or _speaker == "":
+		return
+	_face_time += delta
+	var typing := not is_revealed() and Settings.chars_per_second() > 0.0
+	var at := int(_shown)
+	var letter := _text_label.text[at] if typing and at < _text_label.text.length() else ""
+	var frame := face_frame(typing, at, letter, CharacterSheet.blinking(_face_time, hash(_speaker)))
+	if frame != _face_frame:
+		_face_frame = frame
+		_portrait.texture = Portraits.for_speaker(_speaker, _face_mood, frame)
+
+
+## Which face (PortraitPainter.STILL, BLINK or TALK) to show: mid-word while
+## words type out (the mouth opening every other pair of letters, shut on
+## spaces and stops), else a blink when one is due.
+static func face_frame(typing: bool, shown: int, letter: String, blink: bool) -> int:
+	if typing:
+		if letter == "" or letter in [" ", ".", ",", "!", "?", ";", ":", "-"]:
+			return PortraitPainter.STILL
+		return PortraitPainter.TALK if (shown / 2) % 2 == 0 else PortraitPainter.STILL
+	return PortraitPainter.BLINK if blink else PortraitPainter.STILL
 
 
 ## A soft syllable in the speaker's voice as their words type out. Narration
