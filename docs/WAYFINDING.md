@@ -11,7 +11,11 @@ How the player finds their way, and how the world rewards exploring. The pieces:
 - **Discoveries and landmarks.** `Discoveries` marks every named place undiscovered until you walk in ("Discovered: Sentinel Beach, 12 of 140", and the Valley map turns its "?" into a name). `Landmarks` is the log of big features: *sighted* from a vista, *visited* at their foot or top. `ArrivalTitle` shows the area's name on first arrival (Settings: Region titles).
 - **Vistas** (`Vistas`, `VistaSpot`, `VistaView`): lookouts, like towers in an open-world game. Stop and take in the view; a panorama names what you can really see, one landmark at a time, and the map clears a wide circle. Vistas also hint at gear caches, registers and sketch spots (`Challenges`).
 - **Fast travel** (`Trailheads`, `TravelNet`): trailheads, campgrounds and parking areas (`data/park/trailheads.json`) are *found by walking up to them*. From any found one (its sign `TrailheadSign`, or a parking map kiosk) you can plan a trip to any other; the route is the quickest open way over roads, trails and shuttle, the clock moves on by real minutes, and the screen fades. Walking is still the game: trips only skip ground you've covered.
-- **Landmark framing.** The camera looks up at cliffs and landmarks (`scripts/world/landmark_framing.gd`, `landmark_view.gd`).
+- **Trail signposts** (`Fingerposts`, `scripts/world/fingerposts.gd`, node `Fingerpost`): code-drawn posts placed at runtime beside every way out onto a trail or road, so each junction is signed. Ways within 140 px share one post with an arm each; a nearby `InfoSign`, `TrailheadSign` or `TravelPoint` (within 72 px) carries the plate instead. Inside the Valley floor only named trails and roads get posts; indoors gets none. `SignPlate` (`scripts/ui/sign_plate.gd`, a HUD child) places posts for the area you are in and the one across the seam, and shows a plate when you stand by one: each way with an arrow, destination and distance, with the way your tracked trip takes next in gold.
+- **Pointer routes.** `Tracker.route(from, to)` is its own quickest-way search over `TravelNet`'s ways, timed like a hiker (a seam walk costs the straight distance between area middles, not TravelNet's flat fare), remembered a few seconds. `Tracker.way_node` maps a step to the exit, door, kiosk or stop to point at. `Tracker.best_exit` is the old greedy fallback.
+- **Park map opens on you.** `ParkMap` opens at zoom `ZOOM_OPEN` (3) when just looking (travel mode stays 1x), zoom up to `ZOOM_MAX` (4), a 316x256 window, dotted trail lines from zoom 2 and your route as gold dashes.
+- **Following quests.** In the Journal's Quests tab `E` calls `follow_next()`; `MapFog.refresh_tracked` keeps an active quest followed and hands a finished main-line quest on to `QuestTarget.current()`.
+- **Camera.** `LandmarkFraming` (`scripts/world/landmark_framing.gd`, `landmark_view.gd`) looks up at cliffs and landmarks, leads the view ahead of a walk (further at a run, eased, never past the map edge, kept over a seam crossing) and opens the view at lookouts. `CameraBeat` (`scripts/world/camera_beat.gd`) adds thin bars and a dimmed HUD when you first take in a lookout or sign a summit register. The **Camera moves** setting (`Settings.camera_moves`) turns the beat off. `tests/camera_test` guards the framing.
 - **Signs.** `InfoSign` (interpretive signs with conditional extra paragraphs), `TrailheadSign`, `TravelPoint`, `ShuttleStop`.
 
 ## Key files
@@ -23,6 +27,7 @@ How the player finds their way, and how the world rewards exploring. The pieces:
 | `scripts/ui/tracker.gd` (`Tracker`) | The pin sign, `best_exit`. |
 | `scripts/story/quest_target.gd` (`QuestTarget`) | `current()` gives the next story step's place. |
 | `scripts/ui/wayfinding.gd` (`Wayfinding`) | Edge signs. |
+| `scripts/world/fingerposts.gd`, `scripts/ui/sign_plate.gd` | Trail signposts and their plate. |
 | `scripts/story/discoveries.gd`, `landmarks.gd`, `vistas.gd` | Exploration logs; `data/park/places.json`, `landmarks.json`, `vistas.json`. |
 | `scripts/story/trailheads.gd` (autoload `Trailheads`) | Found points, `trip_to`, `travel_to`, `plan_trip`; `data/park/trailheads.json`; `tools/travel/place_trailheads.tscn` places signs. |
 | `scripts/story/travel_net.gd` (`TravelNet`) | The graph of every way between areas, read from scene text: seams, doors, timed trails and roads, drives along `Park.routes`, the Valley shuttle. |
@@ -41,7 +46,9 @@ How the player finds their way, and how the world rewards exploring. The pieces:
 
 ## Known gotchas
 
-- `Tracker.best_exit` is greedy (the exit whose far side is nearest the goal); an audit showed it never arrives for some area pairs and is 1.5x slower for others. Anything that needs a real route should use `TravelNet.route`/`ways_from`, not `best_exit`.
+- `Tracker.best_exit` is greedy (the exit whose far side is nearest the goal); an audit showed it never arrives for some area pairs and is 1.5x slower for others. Use `Tracker.route` (pointer) or `TravelNet.route` (fares), not `best_exit`, for anything that needs a real route.
+- Fingerposts are created at runtime with meta `fingerposts` set per region, so no scene is edited; do not hand-place posts. A new trail exit gets a post automatically: `tests/trail_signs_test` (loads every outdoor area) fails if a way has no post, a post is off open ground, or the pointer's first step is not something in the area.
+- A map hover helper must not run on zoom changes in travel mode (it changes the selection; `travel_test` caught it).
 - `TravelNet` prices a walk across an area and through a seam with rough fixed minutes (see its header), so trip prices are approximate.
 - `wayfinding_test` has failed once in CI unrelated to the diff, possibly when a HUD toast or message is up at the check. It passed on a rerun; if it fails only on a PR that does not touch signs, rerun before debugging.
 - `transitions_test` and `wayfinding_test` have each failed once on a single PR and passed on rerun; rerun the job before assuming a real regression.
@@ -49,7 +56,7 @@ How the player finds their way, and how the world rewards exploring. The pieces:
 
 ## Tests that guard it
 
-`wayfinding_test` (edge signs), `map_fog_test`, `arrival_title_test`, `valley_map_test` (illustrated map: M opens it, labels fit), `trailheads_test` (travel graph and fast travel), `travel_test`, `geography_test`, `landmarks_test`, `vistas_test`, `exit_access_test`, `first_day_test`.
+`wayfinding_test` (edge signs), `trail_signs_test` (signposts, pointer route, plate, quest follow), `camera_test`, `map_fog_test`, `arrival_title_test`, `valley_map_test` (illustrated map: M opens it, labels fit), `trailheads_test` (travel graph and fast travel), `travel_test`, `geography_test`, `landmarks_test`, `vistas_test`, `exit_access_test`, `first_day_test`.
 
 ## Related
 
