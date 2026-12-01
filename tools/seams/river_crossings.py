@@ -57,7 +57,7 @@ FEATHER = 16
 # Keep in step with CROSSINGS in scripts/world/valley_floor.gd.
 # (area, kind, x0, y0, x1, y1): tiles x0..x1, y0..y1 inclusive.
 CROSSINGS = [
-    ("upper_pines", "bridge", 27, 43, 28, 45),
+    ("upper_pines", "bridge", 32, 11, 33, 15),
     ("leidig_meadow", "ford", 24, 30, 25, 33),
 ]
 

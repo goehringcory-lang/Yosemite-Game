@@ -916,6 +916,9 @@ func _upper_pines() -> void:
 	marker("lower_pines", 32, 21)
 	marker("river_bank", 32, 16.5)
 	place("Lower Pines", 32, 21, 12)
+	# Clark's Bridge (laid by tools/seams/river_crossings.py) over to the gravel bar on the far bank.
+	place("Clark's Bridge", 32.5, 13, 2.5)
+	place("Pines Gravel Bar", 37, 7, 4)
 	marker("arrival", 30, 27.5)
 	marker("west", 2, 27.5)
 	marker("east", 61, 27.5)
