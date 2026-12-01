@@ -209,7 +209,7 @@ func _white_wolf() -> void:
 
 func _place_ww_lodge() -> void:
 	var lodge := building("WhiteWolfLodge", WW + "lodge.png", 28.0, 37, "White Wolf Lodge",
-		"John and Alice Meyer's lodge on the meadow, opened about 1926 on the cattle homestead John Meyer took up in 1884, and run by the park's concessioner since the park bought it in 1951. The dining room is inside, and the porch looks out over the meadow. The roof fell in under the snow of 1968-69 and was built back as it was.",
+		"John and Alice Meyer's lodge on the meadow, opened about 1926 on the cattle homestead John Meyer took up in 1884, and run by the park's concessioner since the park bought it in 1951. The dining room is inside, and the porch looks out over the meadow. The roof fell in under the snow of 1968 to 1969 and was built back as it was.",
 		24, 0)
 	_glow_ww(lodge, "lodge")
 	for c: Array in [[18.5, 38], [13.0, 35]]:
@@ -257,7 +257,7 @@ func _place_ww_campground() -> void:
 	decor("CampFireRing", ML + "fire_ring.png", foot(55, 22), Vector2(20, 6))
 	_ambient("CampSmoke", "smoke", foot(55, 21.5), Vector2(4, 2))
 	_info_sign("MiddleForkSign", foot(36, 23), "Middle Fork of the Tuolumne",
-		"The river here is young: Lukens Lake's outflow and the snowmelt off the ridges, running north-west to meet the main Tuolumne deep in its Grand Canyon. In June it runs cold and high; by September you step across on the stones.")
+		"The river here is young: Lukens Lake's outflow and the snowmelt off the ridges, running northwest to meet the main Tuolumne deep in its Grand Canyon. In June it runs cold and high; by September you step across on the stones.")
 
 
 func _place_ww_lakes() -> void:
@@ -273,7 +273,7 @@ func _place_ww_lakes() -> void:
 		"7,500 feet, 2.9 miles down the old road from White Wolf. A shallow lake in the forest with no stream in or out: it warms enough for a swim by July, and by late summer it has shrunk to a pond inside a wide ring of dry mud. Half a mile on, the trail starts its long fall into the Grand Canyon of the Tuolumne.")
 	_sign_post("HardenJunction", "sign_harden", Vector2(43, 25))
 	_info_sign("OldTiogaRoadSign", foot(38, 18), "The old Tioga Road",
-		"The gravel road north-west to Harden Lake is the old Great Sierra Wagon Road of 1883, which hauled machinery over these mountains to the Tioga silver mine east of the pass. It is closed to cars now; walk or ride.")
+		"The gravel road northwest to Harden Lake is the old Great Sierra Wagon Road of 1883, which hauled machinery over these mountains to the Tioga silver mine east of the pass. It is closed to cars now; walk or ride.")
 	_fish_water("LukensLakeWater", LUKENS_C + Vector2(-4, 1), Vector2(360, 110), "Lukens Lake")
 	_fish_water("HardenLakeWater", HARDEN_C + Vector2(0, 1), Vector2(200, 80), "Harden Lake")
 	_river_rocks(MIDDLE_FORK, 10)
@@ -467,11 +467,11 @@ func _ten_lakes() -> void:
 		"9,668 feet, a broad plateau of granite and whitebark pine. Ahead, east, the trail drops into the Ten Lakes basin; the spur south goes down 1.2 miles to the two Grant Lakes. Walk north to the edge for the canyon.")
 	_sign_post("PassJunction", "sign_pass", PASS + Vector2(-2, 1))
 	_info_sign("CanyonRimSign", foot(20, 10), "Grand Canyon of the Tuolumne",
-		"From the north edge of the pass, the ground falls away 4,000 feet to the Tuolumne River, roaring down its Grand Canyon from Tuolumne Meadows to Pate Valley and Hetch Hetchy. Far to the north-east, the peaks of the park's northern wilderness.")
+		"From the north edge of the pass, the ground falls away 4,000 feet to the Tuolumne River, roaring down its Grand Canyon from Tuolumne Meadows to Pate Valley and Hetch Hetchy. Far to the northeast, the peaks of the park's northern wilderness.")
 	_info_sign("HalfMoonMeadowSign", foot(22, 60), "Half Moon Meadow",
 		"A long meadow on the way up, where the climb to the pass begins in earnest: switchbacks for most of the next 1,500 feet. Stop and fill your water here.")
 	_info_sign("TenLakesSign", foot(74, 39), "Ten Lakes",
-		"Some 9,400 feet up, a staircase of lakes in a granite bowl under Grand Mountain, each a step lower than the last as the basin falls north-east toward the canyon. Brook and rainbow trout in the bigger lakes; mosquitoes in July.")
+		"Some 9,400 feet up, a staircase of lakes in a granite bowl under Grand Mountain, each a step lower than the last as the basin falls northeast toward the canyon. Brook and rainbow trout in the bigger lakes; mosquitoes in July.")
 	_info_sign("GrantLakesSign", foot(48, 49), "Grant Lakes",
 		"Two lakes in their own granite basin south of the pass, quieter than the Ten Lakes and a little warmer for a swim.")
 	_info_sign("GrandMountainSign", foot(98, 14), "Grand Mountain",

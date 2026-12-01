@@ -151,7 +151,7 @@ const ANIMALS := [
 		"note": "It lives only in the high Sierra and nowhere else on earth. Since Grinnell's survey the lowest places it lives have moved about 1,600 feet upslope, and its range has shrunk."},
 	{"id": "lodgepole_chipmunk", "group": "mammal", "name": "Lodgepole Chipmunk", "latin": "Neotamias speciosus", "how": "seen", "seasons": [0, 1, 2],
 		"regions": ["glacier_point", "white_wolf", "may_lake", "glen_aulin", "sunrise_camp", "tenaya_lake", "cathedral_lakes", "tuolumne_meadows", "merced_lake"],
-		"hint": "Up a lodgepole trunk round the high camps. Look for stripes on its face.",
+		"hint": "Up a lodgepole trunk around the high camps. Look for stripes on its face.",
 		"note": "The chipmunk of the high camps. Stripes run right across its face, where the golden-mantled ground squirrel has none."},
 	{"id": "western_fence_lizard", "group": "reptile", "name": "Western Fence Lizard", "latin": "Sceloporus occidentalis", "how": "seen", "seasons": [0, 1, 2],
 		"regions": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "yosemite_village", "wawona", "four_mile_trailhead"],

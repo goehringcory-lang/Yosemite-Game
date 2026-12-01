@@ -2764,7 +2764,7 @@ position = Vector2(1136, 1440)
 collision_mask = 0
 script = ExtResource("9_xc7rh")
 title = "Cathedral Creek"
-text = "Down from under Cathedral Peak, the creek winds north-west to the Tuolumne below Glen Aulin. In early summer the ford can run knee deep; later you can hop across on rocks."
+text = "Down from under Cathedral Peak, the creek winds northwest to the Tuolumne below Glen Aulin. In early summer the ford can run knee deep; later you can hop across on rocks."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralCreekSign" unique_id=16653037]
 texture = ExtResource("10_lbwsm")
@@ -2812,7 +2812,7 @@ position = Vector2(1360, 2944)
 collision_mask = 0
 script = ExtResource("9_xc7rh")
 title = "Trail junction"
-text = "Steel signs where the trail west to Ten Lakes leaves, round under Tuolumne Peak: south, up through the red fir to May Lake; north, down to Glen Aulin and Tenaya Lake."
+text = "Steel signs where the trail west to Ten Lakes leaves, around under Tuolumne Peak: south, up through the red fir to May Lake; north, down to Glen Aulin and Tenaya Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TenLakesSign" unique_id=1033051415]
 texture = ExtResource("12_8153m")
@@ -2860,7 +2860,7 @@ position = Vector2(1616, 4704)
 collision_mask = 0
 script = ExtResource("9_xc7rh")
 title = "Mount Hoffmann"
-text = "Mount Hoffmann's pale cliffs, 10,850 feet, at the very centre of the park. May Lake lies under them, just over this rise. The trail to the summit leaves from the lake."
+text = "Mount Hoffmann's pale cliffs, 10,850 feet, at the very center of the park. May Lake lies under them, just over this rise. The trail to the summit leaves from the lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/HoffmannSign" unique_id=1729030941]
 texture = ExtResource("10_lbwsm")
@@ -13820,7 +13820,7 @@ shape = SubResource("RectangleShape2D_rudk5")
 position = Vector2(16, 2832)
 script = ExtResource("42_y1j4m")
 label = "Trail to Ten Lakes"
-message = "The trail goes on west round under Tuolumne Peak and over to the Ten Lakes basin, about nine miles."
+message = "The trail goes on west around under Tuolumne Peak and over to the Ten Lakes basin, about nine miles."
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/TenLakesTrail" unique_id=781434325]
 shape = SubResource("RectangleShape2D_vh05k")

@@ -565,7 +565,7 @@ func _build_eagle_peak() -> void:
 	_info_sign("EaglePeakSign", foot(63, 44), "Eagle Peak",
 		"7,779 feet, the top of the Three Brothers and the highest point on the Valley's north rim. The two lower brothers step down below you toward Leidig Meadow; the Valley's people called them Pompompasus, mountains playing leap-frog.")
 	_info_sign("ElCapitanSign", foot(22, 40), "El Capitan",
-		"7,569 feet. From the Valley it is a 3,000-foot wall; from here it is a broad dome of granite you can walk across, sloping gently to an edge you should not go near. Climbers topping out on the Nose and the Salathe come up over that edge.")
+		"7,569 feet. From the Valley it is a 3,000-foot wall; from here it is a broad dome of granite you can walk across, sloping gently to an edge you should not go near. Climbers topping out on the Nose and the Salathé come up over that edge.")
 	_info_sign("MeadowsSign", foot(98, 13), "Eagle Peak Meadows",
 		"A wet meadow of corn lilies and shooting stars in the red fir, fed by snowmelt. The trail runs through it, a mile back from the rim, before the spur turns south to the peak.")
 	_info_sign("OnWestSign", foot(7, 28), "El Capitan Trail",

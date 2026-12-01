@@ -1861,7 +1861,7 @@ position = Vector2(1296, 1520)
 collision_mask = 0
 script = ExtResource("7_2jvc5")
 title = "Trail junction"
-text = "Steel signs at the camp: north over Tuolumne Pass and down Rafferty Creek to Tuolumne Meadows, 7.2 miles; south-west down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles; south up to Vogelsang Pass, and on down Lewis Creek; east to Evelyn Lake and Ireland Lake."
+text = "Steel signs at the camp: north over Tuolumne Pass and down Rafferty Creek to Tuolumne Meadows, 7.2 miles; southwest down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles; south up to Vogelsang Pass, and on down Lewis Creek; east to Evelyn Lake and Ireland Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/JunctionSign" unique_id=1341232843]
 texture = ExtResource("23_1csjm")
@@ -1986,7 +1986,7 @@ position = Vector2(1840, 1632)
 collision_mask = 0
 script = ExtResource("7_2jvc5")
 title = "Fletcher Lake"
-text = "10,157 feet, with a grassy shore and the broad grey wall of Fletcher Peak rising 1,250 feet straight out of its south side. The cascade on the east side comes down from Townsley Lake."
+text = "10,157 feet, with a grassy shore and the broad gray wall of Fletcher Peak rising 1,250 feet straight out of its south side. The cascade on the east side comes down from Townsley Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FletcherLakeSign" unique_id=1159615111]
 texture = ExtResource("25_a351q")
@@ -2154,7 +2154,7 @@ position = Vector2(1552, 3360)
 collision_mask = 0
 script = ExtResource("7_2jvc5")
 title = "Vogelsang Peak"
-text = "11,498 feet, named for Charles A. Vogelsang of the California Fish and Game Commission. A long snowfield lies under its north-east ridge into summer."
+text = "11,498 feet, named for Charles A. Vogelsang of the California Fish and Game Commission. A long snowfield lies under its northeast ridge into summer."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/VogelsangPeakSign" unique_id=1592989879]
 texture = ExtResource("25_a351q")

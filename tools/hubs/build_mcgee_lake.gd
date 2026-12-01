@@ -191,15 +191,15 @@ func _mg_signs() -> void:
 	_info_sign("McGeeLakeSign", foot(60, 13), "McGee Lake",
 		"A shallow lake under a low granite dome, warm enough by August for a quick swim. Its outlet trickles west to Cathedral Creek; by late summer the lake can drop to a pond.")
 	_info_sign("CathedralCreekSign", foot(35, 44), "Cathedral Creek",
-		"Down from under Cathedral Peak, the creek winds north-west to the Tuolumne below Glen Aulin. In early summer the ford can run knee deep; later you can hop across on rocks.")
+		"Down from under Cathedral Peak, the creek winds northwest to the Tuolumne below Glen Aulin. In early summer the ford can run knee deep; later you can hop across on rocks.")
 	sign_prop("MurphySign", MG + "murphy_sign.png", foot(MURPHY_JCT.x + 2, MURPHY_JCT.y - 2), Vector2(8, 4), "Trail junction",
 		"Steel signs where the Murphy Creek trail leaves: east past Polly Dome Lakes and down Murphy Creek to Tenaya Lake; north, down to Glen Aulin; south, up to May Lake and the Ten Lakes trail.")
 	sign_prop("TenLakesSign", MG + "ten_lakes_sign.png", foot(TEN_LAKES_JCT.x + 2, TEN_LAKES_JCT.y - 2), Vector2(8, 4), "Trail junction",
-		"Steel signs where the trail west to Ten Lakes leaves, round under Tuolumne Peak: south, up through the red fir to May Lake; north, down to Glen Aulin and Tenaya Lake.")
+		"Steel signs where the trail west to Ten Lakes leaves, around under Tuolumne Peak: south, up through the red fir to May Lake; north, down to Glen Aulin and Tenaya Lake.")
 	_info_sign("RedFirSign", foot(47, 112), "Red fir",
 		"Tall, straight red firs, their bark deep red-brown and furrowed, in a cool forest of their own between the lodgepole below and the hemlock above. Snow stays late in their shade.")
 	_info_sign("HoffmannSign", foot(50, 146), "Mount Hoffmann",
-		"Mount Hoffmann's pale cliffs, 10,850 feet, at the very centre of the park. May Lake lies under them, just over this rise. The trail to the summit leaves from the lake.")
+		"Mount Hoffmann's pale cliffs, 10,850 feet, at the very center of the park. May Lake lies under them, just over this rise. The trail to the summit leaves from the lake.")
 	_info_sign("TuolumnePeakSign", foot(30, 118), "Tuolumne Peak",
 		"West, the broken granite summit of Tuolumne Peak, 10,845 feet. Its benches hold little tarns that few people visit.")
 	_ambient("CreekFordSpray", "mist", foot(32, 46), Vector2(8, 4))
@@ -224,7 +224,7 @@ func _mg_exits() -> void:
 	region_exit("MurphyCreekTrail", tile_pos(W - 1, MURPHY_Y), Vector2(16, 64), "Murphy Creek Trail, to Tenaya Lake", "", "") \
 		.set("message", "The trail goes on past Polly Dome Lakes and down Murphy Creek, about three miles, to the Tioga Road at Tenaya Lake.")
 	region_exit("TenLakesTrail", tile_pos(0, TEN_LAKES_Y), Vector2(16, 64), "Trail to Ten Lakes", "", "") \
-		.set("message", "The trail goes on west round under Tuolumne Peak and over to the Ten Lakes basin, about nine miles.")
+		.set("message", "The trail goes on west around under Tuolumne Peak and over to the Ten Lakes basin, about nine miles.")
 
 
 func _mg_markers() -> void:

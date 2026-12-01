@@ -516,7 +516,7 @@ position = Vector2(2192, 320)
 collision_mask = 0
 script = ExtResource("6_ua01r")
 title = "Great Sierra Mine"
-text = "The stone cabin of the Great Sierra Consolidated Silver Company, on Tioga Hill at about 10,700 feet. In 1881-84 miners camped up here at 'Dana City', sinking shafts after a silver lode, and in the winter of 1882 they dragged 16,000 pounds of machinery over the crest from Lundy on sleds. The ore was never rich enough. The company quit in 1884 without shipping a pound of silver; the road it built became the Tioga Road."
+text = "The stone cabin of the Great Sierra Consolidated Silver Company, on Tioga Hill at about 10,700 feet. From 1881 to 1884 miners camped up here at 'Dana City', sinking shafts after a silver lode, and in the winter of 1882 they dragged 16,000 pounds of machinery over the crest from Lundy on sleds. The ore was never rich enough. The company quit in 1884 without shipping a pound of silver; the road it built became the Tioga Road."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GreatSierraCabin" unique_id=452458241]
 texture = ExtResource("7_kp8l4")
@@ -612,7 +612,7 @@ position = Vector2(2256, 512)
 collision_mask = 0
 script = ExtResource("6_ua01r")
 title = "The view north"
-text = "From the crest at the mine: Mount Conness and White Mountain to the north-north-west, North Peak between them, and the Saddlebag Lake country outside the park below. The park boundary runs along this hill."
+text = "From the crest at the mine: Mount Conness and White Mountain to the north-northwest, North Peak between them, and the Saddlebag Lake country outside the park below. The park boundary runs along this hill."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CrestViewSign" unique_id=2130844202]
 texture = ExtResource("10_yhstl")
@@ -636,7 +636,7 @@ position = Vector2(2384, 1616)
 collision_mask = 0
 script = ExtResource("6_ua01r")
 title = "Gaylor saddle"
-text = "About 10,500 feet: the top of the steep climb from the pass. Gaylor Peak is just above to the north; below you, Middle Gaylor Lake, and on clear days the Cathedral Range far to the south-west."
+text = "About 10,500 feet: the top of the steep climb from the pass. Gaylor Peak is just above to the north; below you, Middle Gaylor Lake, and on clear days the Cathedral Range far to the southwest."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SaddleSign" unique_id=1600718500]
 texture = ExtResource("10_yhstl")
@@ -660,7 +660,7 @@ position = Vector2(1936, 1760)
 collision_mask = 0
 script = ExtResource("6_ua01r")
 title = "Middle Gaylor Lake"
-text = "10,335 feet, in an open alpine basin above the trees. Brook trout cruise its clear shallows; Belding's ground squirrels and marmots work the meadow round it."
+text = "10,335 feet, in an open alpine basin above the trees. Brook trout cruise its clear shallows; Belding's ground squirrels and marmots work the meadow around it."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MiddleGaylorSign" unique_id=1044020909]
 texture = ExtResource("10_yhstl")

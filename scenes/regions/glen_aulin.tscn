@@ -2125,7 +2125,7 @@ position = Vector2(873.6, 1024)
 collision_mask = 0
 script = ExtResource("5_5ocnd")
 title = "Trail Junction"
-text = "Rust-brown steel, the letters cut through. South-west: McGee Lake, and May Lake, 8.6 miles on, by the trail over the granite: the next High Sierra Camp on the loop."
+text = "Rust-brown steel, the letters cut through. Southwest: McGee Lake, and May Lake, 8.6 miles on, by the trail over the granite: the next High Sierra Camp on the loop."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/McGeeSign" unique_id=686640578]
 texture = ExtResource("35_6n286")

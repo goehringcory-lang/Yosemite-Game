@@ -963,7 +963,7 @@ func _refresh() -> void:
 		elif i == Option.QUIT_TITLE and _confirm_quit and i == _cursor:
 			text = TITLE_SAVED if _just_saved else TITLE_CONFIRM
 		_set_choice(_option_labels[i], text, i == _cursor)
-	_goal_label.text = HUD.objective_text() if HUD.objective_text() != "" else "Explore, and talk to people around the valley."
+	_goal_label.text = HUD.objective_text() if HUD.objective_text() != "" else "Explore, and talk to people around the Valley."
 	_card_face.texture = Portraits.for_speaker("You")
 	_card_date.text = "%s, Year %d" % [GameClock.get_date_string(), GameClock.year]
 	if PlayerLook.player_name != "":

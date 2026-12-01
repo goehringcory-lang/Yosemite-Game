@@ -443,7 +443,7 @@ position = Vector2(1424, 256)
 collision_mask = 0
 script = ExtResource("6_b7adm")
 title = "Sentinel Rock"
-text = "A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathe route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress."
+text = "A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathé route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SentinelRockSign" unique_id=1405565539]
 texture = ExtResource("7_j53u5")

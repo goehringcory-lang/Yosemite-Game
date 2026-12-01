@@ -202,7 +202,7 @@ func _place_camp() -> void:
 			var bed := instance_scene(BED, foot(float(t[0]) + door_dx / T, float(t[1]) + 0.6), "GuestBed%d" % i)
 			bed.set("camp_id", "may_lake")
 	_info_sign("HoffmannSign", foot(57.5, 22), "Mount Hoffmann",
-		"10,850 feet, straight across the water: the mountain at the geographic center of Yosemite. Its pale granite face glows pink at sunrise and lies upside down in the lake on a still morning. A steep use trail climbs its south-west slopes from the backpackers' camp to a summit view of nearly the whole park.")
+		"10,850 feet, straight across the water: the mountain at the geographic center of Yosemite. Its pale granite face glows pink at sunrise and lies upside down in the lake on a still morning. A steep use trail climbs its southwest slopes from the backpackers' camp to a summit view of nearly the whole park.")
 	_info_sign("CampHistorySign", foot(66.5, 33), "May Lake High Sierra Camp",
 		"Opened in July 1938, on a site Mary Curry Tresidder chose, to replace the old camp at Tenaya Lake. Eight tent cabins sleep 36 guests on the loop of five High Sierra Camps, each a day's walk from the next. Everything else, the food, the linen and the propane, comes up the trail on the mule strings from the Tuolumne Meadows stables.")
 	_info_sign("WaterIntakeSign", foot(57.5, 15), "No swimming",
@@ -264,7 +264,7 @@ func _place_exits_may() -> void:
 	region_exit("GlenAulinTrail", tile_pos(86.5, -0.5), Vector2(64, 16), "Trail past Raisin Lake and McGee Lake to Glen Aulin", "mcgee_lake", "south")
 	# The use trail up Mount Hoffmann leaves the map to the left.
 	_road_out("HoffmannUseTrail", tile_pos(-0.5, 26.5), Vector2(16, 64), "Mount Hoffmann use trail",
-		"The use trail climbs steeply up Mount Hoffmann's south-west slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon.")
+		"The use trail climbs steeply up Mount Hoffmann's southwest slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon.")
 
 
 func _place_markers_may() -> void:

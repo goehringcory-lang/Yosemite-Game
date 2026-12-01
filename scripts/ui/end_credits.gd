@@ -119,7 +119,7 @@ static func lines() -> Array:
 	for name in register_names():
 		out.append(["line", name])
 	out.append(["gap", ""])
-	out.append(["heading", "And in the valley today"])
+	out.append(["heading", "And in the Valley today"])
 	for name in staff_names():
 		out.append(["line", name])
 	for entry: Array in Credits.CREDITS:

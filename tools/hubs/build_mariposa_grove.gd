@@ -157,16 +157,16 @@ func _place_entrance() -> void:
 		"About 500 mature giant sequoias grow in this grove, the largest in Yosemite. With the Valley it was set aside in the Yosemite Grant of 1864, the first land the nation protected for everyone.")
 	decor("WashburnTrailSign", MG + "trail_sign_plaza.png", foot(27, 75.5), Vector2(6, 4))
 	_info_sign("Sign_Washburn_Trail", foot(28, 75), "Washburn Trail",
-		"Two miles and about 500 feet up to the grove's Arrival Area. In July 2022 the Washburn Fire started beside this trail and burned nearly 5,000 acres; the black pines are its mark. The sequoias, thick-barked and cleared round by years of prescribed burns, came through.")
+		"Two miles and about 500 feet up to the grove's Arrival Area. In July 2022 the Washburn Fire started beside this trail and burned nearly 5,000 acres; the black pines are its mark. The sequoias, thick-barked and cleared around by years of prescribed burns, came through.")
 
 
 func _place_arrival() -> void:
 	_lit("ArrivalRestrooms", MG, "arrival_restrooms", 60, 86, "Arrival Area",
-		"Restrooms and water at the grove's Arrival Area, 5,600 feet up, where the shuttle turns round. The trails start here.")
+		"Restrooms and water at the grove's Arrival Area, 5,600 feet up, where the shuttle turns around. The trails start here.")
 	decor("ArrivalShuttle", WW + "grove_shuttle.png", foot(58, 91), Vector2(64, 10))
 	decor("ArrivalTrailSign", MG + "trail_sign_arrival.png", foot(62.5, 92.5), Vector2(6, 4))
 	_info_sign("Sign_Grove_Trails", foot(65, 92.5), "Grove trails",
-		"Big Trees Loop: 0.3 mile, flat, round the Fallen Monarch. Grizzly Giant Loop: 2 miles, 300 feet up. Guardians Loop: 6.5 miles to the upper grove and the cabin. Wawona Point: 7 miles there and back, 1,200 feet up. Stay on the trails: a sequoia's roots run shallow and far.")
+		"Big Trees Loop: 0.3 mile, flat, around the Fallen Monarch. Grizzly Giant Loop: 2 miles, 300 feet up. Guardians Loop: 6.5 miles to the upper grove and the cabin. Wawona Point: 7 miles there and back, 1,200 feet up. Stay on the trails: a sequoia's roots run shallow and far.")
 
 
 func _place_lower_grove() -> void:
@@ -200,13 +200,13 @@ func _place_upper_grove() -> void:
 		"A log cabin of 1930, on the site of the cabin Galen Clark built here in 1858, when he was the grove's first Guardian. Inside, a little museum of the big trees.")
 	_prop("tree_sequoia_giant_a", foot(108, 28), "ColumbiaTree")
 	_info_sign("Sign_Columbia_Tree", foot(110, 30), "Columbia Tree",
-		"The tallest tree in the grove, about 285 feet, as high as a twenty-five storey building.")
+		"The tallest tree in the grove, about 285 feet, as high as a twenty-five story building.")
 	_mg_tree("TelescopeTree", "tree_telescope", 106.5, 19, [base_rect(Vector2(40, 10))])
 	_info_sign("Sign_Telescope_Tree", foot(103.5, 21), "Telescope Tree",
 		"Fire hollowed this living tree from its foot to its top. Step in through the burned doorway and look up: the sky shows through the trunk, as at the end of a telescope.")
 	_mg_tree("FallenWawonaTunnelTree", "tree_fallen_wawona_tunnel", 123, 15, [Rect2(-98, -16, 166, 14)])
 	_info_sign("Sign_Wawona_Tunnel_Tree", foot(117, 18), "Fallen Wawona Tunnel Tree",
-		"The most famous tree in the world, once. Its tunnel was cut in 1881 and stages and then cars drove through it for 88 years, until under a heavy load of snow in the winter of 1968-69 it fell. Cutting the tunnel had weakened it.")
+		"The most famous tree in the world, once. Its tunnel was cut in 1881 and stages and then cars drove through it for 88 years, until under a heavy load of snow in the winter of 1968 to 1969 it fell. Cutting the tunnel had weakened it.")
 	_prop("tree_sequoia_giant_b", foot(90, 15), "GalenClarkTree")
 	_info_sign("Sign_Galen_Clark_Tree", foot(92.5, 17), "Galen Clark Tree",
 		"The first sequoia Galen Clark saw when he came on the grove in 1857. He counted the big trees, built his cabin among them, and kept them for the State for twenty-four years.")

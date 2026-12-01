@@ -172,7 +172,7 @@ func _place_dewey_points() -> void:
 	_info_sign("StanfordPointSign", foot(16, 12), "Stanford Point",
 		"6,659 feet. Look east along the rim: Bridalveil Fall pours off the hanging valley between Leaning Tower and the Cathedral Rocks, and El Capitan stands across the Valley. Below, the Merced runs west out of the Valley into its gorge.")
 	_info_sign("CrockerPointSign", foot(47, 12), "Crocker Point",
-		"7,090 feet, named for Charles Crocker, one of the railroad's Big Four. El Capitan's whole south-west face is across the gulf, and in spring Ribbon Fall drops 1,612 feet off the cliff just west of it, the longest single drop in the Valley.")
+		"7,090 feet, named for Charles Crocker, one of the railroad's Big Four. El Capitan's whole southwest face is across the gulf, and in spring Ribbon Fall drops 1,612 feet off the cliff just west of it, the longest single drop in the Valley.")
 	_info_sign("DeweyPointSign", foot(83, 9), "Dewey Point",
 		"7,385 feet, named for Admiral George Dewey. El Capitan is straight across, two miles off and only a little higher than you, with the Valley floor 3,400 feet straight down. There's no railing here: stay back from the edge.")
 	_info_sign("PohonoTrailSign", foot(60, 26), "Pohono Trail",

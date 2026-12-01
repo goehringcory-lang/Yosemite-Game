@@ -622,7 +622,7 @@ position = Vector2(1680, 640)
 collision_mask = 0
 script = ExtResource("5_veumf")
 title = "Valley Loop Trail"
-text = "The Valley Loop Trail goes all the way round the Valley floor, much of it on old wagon roads in the woods along the foot of the walls. West, it passes Four Mile Trailhead; east, Housekeeping Camp."
+text = "The Valley Loop Trail goes all the way around the Valley floor, much of it on old wagon roads in the woods along the foot of the walls. West, it passes Four Mile Trailhead; east, Housekeeping Camp."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LoopTrailSign" unique_id=302380980]
 texture = ExtResource("6_5vtsi")

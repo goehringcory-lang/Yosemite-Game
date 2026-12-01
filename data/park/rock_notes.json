@@ -272,7 +272,7 @@
 			"region": "gaylor_lakes",
 			"kind": "metamorphic",
 			"title": "Where the granite ends",
-			"text": "The rock under your feet turns from gray granite to dark, rusty metamorphic rock. Silver hunters in the 1870s and 80s knew that ore was most likely to be found along a contact like this one, which is why the Great Sierra Mine was dug right here.",
+			"text": "The rock under your feet turns from gray granite to dark, rusty metamorphic rock. Silver hunters in the 1870s and 1880s knew that ore was most likely to be found along a contact like this one, which is why the Great Sierra Mine was dug right here.",
 			"spot": {
 				"near": "rock"
 			},
@@ -496,7 +496,7 @@
 			"region": "little_yosemite_valley",
 			"kind": "erratic",
 			"title": "An erratic in the pines",
-			"text": "A big boulder sitting alone among the trees. On Moraine Dome above you, the ice left a boulder perched on the bare top of the dome, and a pale aplite dike that stands out of the rock because the granite around it has worn down faster.",
+			"text": "A big boulder sitting alone among the trees. On Moraine Dome above you, the ice left a boulder perched on the bare top of the dome. A pale aplite dike stands out of the rock there because the granite around it has worn down faster.",
 			"spot": {
 				"near": "rock"
 			},

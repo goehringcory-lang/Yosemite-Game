@@ -12,6 +12,6 @@ func extra_active() -> bool:
 func current_text() -> String:
 	if extra_active():
 		var area := HuffParty.region_label(HuffParty.tonight_region())
-		var note := "Past ten. Half the tents are empty — somebody pinned a scrap to the post: \"Speakers and lights are off-trail in the heavy woods and boulders around %s tonight. Follow the bass.\"" % area
+		var note := "Past ten. Half the tents are empty: somebody pinned a scrap to the post: \"Speakers and lights are off-trail in the heavy woods and boulders around %s tonight. Follow the bass.\"" % area
 		return "%s\n\n%s" % [text, note]
 	return text

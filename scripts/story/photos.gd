@@ -125,7 +125,7 @@ const SHOT_LIST: Array[Dictionary] = [
 		"note": "A giant sequoia some three thousand years old, with limbs thicker than most trees' trunks. It was old when Rome was founded."},
 	{"id": "cathedral_peak", "group": "The park", "name": "Cathedral Peak", "any": ["place:Cathedral Peak"],
 		"hint": "South of Tuolumne Meadows, in the high country.",
-		"note": "A spire of granite the glaciers flowed round and never over, which is why its top is still sharp."},
+		"note": "A spire of granite the glaciers flowed around and never over, which is why its top is still sharp."},
 	# Wildlife
 	{"id": "deer", "group": "Wildlife", "name": "A mule deer", "any": ["animal:mule_deer"],
 		"hint": "They graze the meadows at dawn and dusk. Walk, don't run, and let the long lens do the reaching.",
@@ -153,7 +153,7 @@ const SHOT_LIST: Array[Dictionary] = [
 		"hint": "Any of the park's landmarks in the first hour of sun.",
 		"note": "Adams made \"El Capitan, Winter, Sunrise\" in 1968. The early light is the cleanest of the day."},
 	{"id": "moon", "group": "Light and season", "name": "A landmark by moonlight", "any": [], "landmark": true, "light": ["moonlight"],
-		"hint": "Any of the park's landmarks at night, in the three nights round the full moon (day 14 of a season).",
+		"hint": "Any of the park's landmarks at night, in the three nights around the full moon (day 14 of a season).",
 		"note": "Adams made \"Moon and Half Dome\" in 1960, the moon rising beside the face in the last sun."},
 	{"id": "winter_storm", "group": "Light and season", "name": "A winter storm from Tunnel View", "any": [], "regions": ["tunnel_view"], "seasons": [3], "snow": true,
 		"hint": "From Tunnel View on a winter day with snow coming down.",

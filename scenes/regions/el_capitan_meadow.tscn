@@ -419,7 +419,7 @@ position = Vector2(1168, 700)
 collision_mask = 0
 script = ExtResource("5_bffvk")
 title = "El Capitan"
-text = "El Capitan rises about 3,000 feet from the Valley floor. Climbers first reached the top by the Nose in 1958, after 47 days of climbing spread over 18 months."
+text = "El Capitan rises about 3,000 feet from the Valley floor. Climbers first reached the top by the Nose in 1958, after 47 days of climbing spread over 16 months."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ElCapitanSign" unique_id=421685278]
 texture = ExtResource("6_hhe0k")

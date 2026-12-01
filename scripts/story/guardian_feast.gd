@@ -36,7 +36,7 @@ const LINES := [
 	["beverly_johnson", "You did most of it alone. That's not the same as doing it by yourself. You figured that out."],
 	["george_anderson", "I drilled my way up Half Dome to see the top. You walked the whole park to see the people. Better climb."],
 	["james_mccauley", "No Firefall tonight, I'm afraid. Just this one. It'll do."],
-	["ansel_adams", "I printed that negative again. You can make out the face now. I'll bring it round."],
+	["ansel_adams", "I printed that negative again. You can make out the face now. I'll bring it around."],
 	["bridget_degnan", "I brought the first loaves. Somebody had to, and it was always going to be me."],
 	["john_muir", "The mountains are glad of you. I'm nearly sure of it. I'm quite sure of it, in fact."],
 	["wren_alvarez", "First tick to last. I'm still calling you Guardian on belay, and you can't stop me."],
@@ -45,7 +45,7 @@ const LINES := [
 	["jo_tolliver", "Everybody gets found. The Guardian too. Eat something, you look like you walked the whole park."],
 	["mateo_reyes", "I brought the first-aid kit to a supper. Old habit. Pass me a roll."],
 	["michael_kochakji", "I closed the post office early for this. First time in nine summers. The boxes can wait."],
-	["thomas_hill", "Look at that firelight on the oak bark. Don't move a muscle — I'm remembering this for tomorrow's canvas."],
+	["thomas_hill", "Look at that firelight on the oak bark. Do not move a muscle. I am remembering this for tomorrow's canvas."],
 	["francois_matthes", "I left the contour map on the table at Glacier Point. Tonight belongs to the people who live inside the lines."],
 	["arthur_bellamy", "Left the switch lantern burning down in El Portal and caught the last stage up. Wouldn't miss the Guardian's supper."],
 	["marit_solberg", "I skied down from Badger Pass and hitched the rest. Somebody pass me a plate before my legs notice."],
@@ -151,7 +151,7 @@ static func arrival_lines() -> Array[Dictionary]:
 	])
 
 
-const HINT := "Talk to everyone round the fire. When you're ready, go to bed in your cabin."
+const HINT := "Talk to everyone around the fire. When you're ready, go to bed in your cabin."
 
 
 ## Ends the supper: the game's last words, the credits, and the guests go

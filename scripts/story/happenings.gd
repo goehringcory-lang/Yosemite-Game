@@ -75,7 +75,7 @@ const HAPPENINGS: Array[Dictionary] = [
 		"wrong": "He looks, and lowers the binoculars. \"Nope. Just rock. Are you sure?\"",
 		"thanks": "There! Two of them, tiny as ants! On a ledge! Martha! MARTHA, COME LOOK!",
 		"reward": {"chocolate_bar": 2, "king_cobra": 1}},
-	{"id": "horsetail_wait", "title": "Waiting for the firefall on Horsetail", "kind": "give",
+	{"id": "horsetail_wait", "title": "Waiting for the Firefall on Horsetail", "kind": "give",
 		"region": "el_capitan_meadow", "near": "meadow", "offset": Vector2(110, -30), "hours": [15.5, 17.9],
 		"seasons": [3], "sky": "horsetail", "hub": "yosemite_valley",
 		"who": "Dot Kimura", "look": "visitor_photographer",

@@ -48,7 +48,7 @@ const BANTER := {
 	"kill": ["Oof. Who taught you that?", "Okay, okay, I see you.", "Into the duff!"],
 	"shank": ["Off the arms!", "Toward the river, again.", "Somebody go get it!"],
 	"net": ["Into the net. Cook's buying.", "The net's patched for a reason."],
-	"cook": ["Supper's dishes are still in the sink, you know!", "Watch the woodpile!", "Dutch, you're slow tonight!", "Two more points and I'm ringing the bell!"],
+	"cook": ["The supper dishes are still in the sink, you know!", "Watch the woodpile!", "Dutch, you're slow tonight!", "Two more points and I'm ringing the bell!"],
 }
 
 var rally: VolleyballRally

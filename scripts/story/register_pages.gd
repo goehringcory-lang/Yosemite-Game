@@ -17,13 +17,13 @@ const PAGES: Array[Dictionary] = [
 	{"quest": "lebrado_villages", "front": true, "by": "Maria Lebrado (Totuya)",
 		"text": "She was a girl in 1851 when the soldiers came. She remembers where the villages stood: by the river, and below the cliffs."},
 	{"quest": "clark_register", "by": "Galen Clark",
-		"text": "1864: the valley and the Big Tree Grove granted to California, 'for public use, resort and recreation.' 1866: the State made me Guardian. These pages record what happens here.",
+		"text": "1864: the Valley and the Big Tree Grove granted to California, 'for public use, resort and recreation.' 1866: the State made me Guardian. These pages record what happens here.",
 		"notes": [
 			{"quest": "tenaya_ahwahnee", "text": "In the margin, in Clark's hand: My pages start after 1851, as if nothing came before."},
 			{"quest": "lebrado_villages", "text": "Below that: The places I thought were just meadows were homes. My pages were wrong."},
 		]},
 	{"quest": "lamon_orchard", "by": "James Lamon",
-		"text": "Planted apples on the valley floor. Apples keep.",
+		"text": "Planted apples on the Valley floor. Apples keep.",
 		"notes": [
 			{"quest": "lamon_winter", "text": "Added later: I didn't learn to lay food by on my own. The people here had been doing it for a very long time."},
 		]},
@@ -82,7 +82,7 @@ const PAGES: Array[Dictionary] = [
 	{"quest": "muir_glacier", "by": "John Muir",
 		"text": "Glaciers made this valley. I didn't always see the people who lived here, and they saw a great deal I missed.",
 		"notes": [
-			{"quest": "matthes_reading_ice", "text": "In the margin, in François Matthes's neat surveyor's hand: Three ice ages, Mr. Muir—and the Merced River cutting deep between them. Your boots read the granite better than the professors did."},
+			{"quest": "matthes_reading_ice", "text": "In the margin, in François Matthes's neat surveyor's hand: Three ice ages, Mr. Muir, and the Merced River cutting deep between them. Your boots read the granite better than the professors did."},
 		]},
 	{"quest": "bethel_trade", "by": "Carrie Bethel",
 		"text": "The valley was never cut off. People came and went over the passes long before any road."},
@@ -103,12 +103,12 @@ const PAGES: Array[Dictionary] = [
 	{"quest": "hill_painters_light", "by": "Thomas Hill",
 		"text": "Wawona Studio, 1886: Bridalveil Fall in spring mist takes the warm afternoon sun like spun gold. Paint what the air is doing, and the cliffs paint themselves.",
 		"notes": [
-			{"quest": "hill_painters_light", "text": "Below, from Ansel Adams: Silver gelatin needs no paint, Mr. Hill—though I confess I mixed a warm filter just to see what you saw."},
+			{"quest": "hill_painters_light", "text": "Below, from Ansel Adams: Silver gelatin needs no paint, Mr. Hill, though I confess I mixed a warm filter just to see what you saw."},
 		]},
 	{"quest": "hill_last_canvas", "by": "Thomas Hill",
 		"text": "A clearing storm at Tunnel View: cold slate cloud above, warm granite below, and ten minutes before the sun goes. Forty years of Yosemite, and I am still hurrying to finish the glaze."},
 	{"quest": "matthes_reading_ice", "by": "François Matthes",
-		"text": "Glacier Point, 1930: The valley is neither cataclysm nor ice alone. Three times glaciers filled this trough nearly to the rim, widening the river's canyon into a cathedral of sheer granite."},
+		"text": "Glacier Point, 1930: The Valley is neither cataclysm nor ice alone. Three times glaciers filled this trough nearly to the rim, widening the river's canyon into a cathedral of sheer granite."},
 	{"quest": "matthes_glacial_erratic", "by": "François Matthes",
 		"text": "Exfoliation shells and vertical joints: Half Dome and the Apron peel like giant granite onions as the load above them erodes away. Read the joints, and the rock tells you where to climb."},
 	# The press book: what the naturalists and rangers added along the way.

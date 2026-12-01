@@ -42,7 +42,7 @@ const SIGHTINGS: Array[Dictionary] = [
 	{"quest": "muir_cassiope", "who": "ansel_adams",
 		"text": "Ansel Adams caught someone far out on the Tuolumne granite, on their knees in the white heather. Everyone up there says it was the Guardian. The face is no bigger than a grain on the negative."},
 	{"quest": "clark_last_page", "who": "wren_alvarez",
-		"text": "Somebody carried Galen Clark's Register the length of the valley, getting everybody to write in it. Half of Curry Village thinks that was the Guardian."},
+		"text": "Somebody carried Galen Clark's Register the length of the Valley, getting everybody to write in it. Half of Curry Village thinks that was the Guardian."},
 	{"quest": "enid_full_press", "who": "bridget_degnan",
 		"text": "A botanist told Bridget Degnan someone has pressed plants this year from El Portal to the Tuolumne and signed none of them. Only the Guardian would bother, she told him."},
 	# The Guardian's rounds of the High Sierra Camps (GuardianRounds).

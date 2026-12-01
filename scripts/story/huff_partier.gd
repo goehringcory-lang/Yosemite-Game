@@ -78,7 +78,7 @@ func _speaker() -> String:
 func _first_meeting(player: Player) -> void:
 	var box := DialogueBox.open(player)
 	await box.say(_lines([
-		["Whoa! Hey — somebody actually tracked the bass out into the boulders!", "surprised"],
+		["Whoa! Hey, somebody actually tracked the bass out into the boulders!", "surprised"],
 		["Relax, you're cool, right? Not a ranger? Good. Welcome to the Huff after-hours.", "happy"],
 		["Half of Curry Village thinks we're asleep in our tents. After ten we haul the speakers and lights off-trail into the heavy woods somewhere new."],
 		["Cooler's packed with cold beers, joint's going round, and Devon brought little pieces of paper for your tongue.", "happy"],
@@ -139,7 +139,7 @@ func _dance_line() -> String:
 	var lines := [
 		"Move your feet! Dish shift starts at six, might as well earn the hangover.",
 		"Every night a different patch of woods. Keeps the rangers guessing.",
-		"Look up between the pine tops — stars and dance lights, unbeatable combo.",
+		"Look up between the pine tops: stars and dance lights, unbeatable combo.",
 		"Rico's speakers have survived three Yosemite summers and one curious bear.",
 	]
 	return lines[_rng.randi() % lines.size()]
@@ -171,7 +171,7 @@ func _beer(player: Player) -> void:
 	if first_tonight:
 		await _box_say(player, [
 			["*psssht* ...Cheers to the Valley!", "happy"],
-			["Here — toss an extra cold King Cobra in your pack for the trail. Don't let Jennie see it.", "happy"],
+			["Here, toss an extra cold King Cobra in your pack for the trail. Don't let Jennie see it.", "happy"],
 		])
 	else:
 		await _box_say(player, [

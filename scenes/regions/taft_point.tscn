@@ -1420,7 +1420,7 @@ position = Vector2(688, 352)
 collision_mask = 0
 script = ExtResource("8_cnim5")
 title = "Profile Cliff"
-text = "The sheer cliff just west of Taft Point, named for the face its edge makes seen from the Valley floor. The Pohono Trail goes on west from here, down over Bridalveil Creek and out to Dewey and Crocker Points."
+text = "The sheer cliff just west of Taft Point, named for the face its edge makes when seen from the Valley floor. The Pohono Trail goes on west from here, down over Bridalveil Creek and out to Dewey and Crocker Points."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CrockerPointSign" unique_id=1277828065]
 texture = ExtResource("9_gcsxx")

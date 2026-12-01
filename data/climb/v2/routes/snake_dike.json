@@ -57,7 +57,7 @@
 			"line": [[4.0, 0.0], [3.6, 10.0], [4.0, 20]],
 			"belay": "ledge",
 			"runout": 8.0,
-			"beta": "The bolts get further apart. Clip every one; there's nothing in between.",
+			"beta": "The bolts get farther apart. Clip every one; there's nothing in between.",
 			"bolts": [4.0, 11.5, 18.0],
 			"cruxes": [
 				{

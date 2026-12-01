@@ -249,18 +249,18 @@ const EPILOGUE := [
 ]
 
 ## The line after the last page: the Register is done, the mystery isn't.
-const AFTER_EPILOGUE := "The Guardian's Register is finished, with your page at the back. But the valley's Guardian is still missing, and the press book's old labels still say \"Collected for the Guardian of Yosemite.\""
+const AFTER_EPILOGUE := "The Guardian's Register is finished, with your page at the back. But the Valley's Guardian is still missing, and the press book's old labels still say \"Collected for the Guardian of Yosemite.\""
 
 ## What Galen Clark says once the Register is finished.
 const AFTER_LAST_PAGE := [
 	"The book's yours now. I read it some evenings, the parts that aren't mine especially.",
-	"The valley keeps going. So should you: there's always someone new on the trail with a story.",
+	"The Valley keeps going. So should you: there's always someone new on the trail with a story.",
 ]
 
 ## What he says once the lost Guardian is found.
 const AFTER_FINALE := [
 	"Guardian. It suits you better than it ever suited me.",
-	"The valley keeps going. So should you: there's work in every season, and someone in each one who could use your hands.",
+	"The Valley keeps going. So should you: there's work in every season, and someone in each one who could use your hands.",
 ]
 ## The Guardian's Year ends with Clark's quest of that name.
 const GUARDIAN_YEAR_QUEST := "clark_guardian_year"
@@ -566,7 +566,7 @@ func write_final_entry(index: int) -> Array[Dictionary]:
 		leafing += " Tenaya's page is still at the front, where Clark put it."
 	lines.append({"speaker": "", "text": leafing})
 	_add_lines(lines, clark_name, EPILOGUE)
-	lines.append({"speaker": "", "text": "The season turns. Looking after the valley doesn't end, and it was never one person's job."})
+	lines.append({"speaker": "", "text": "The season turns. Looking after the Valley doesn't end, and it was never one person's job."})
 	lines.append({"speaker": "", "text": AFTER_EPILOGUE})
 	# Point the way to what the cave still waits on, so the end of the book
 	# isn't a dead end.

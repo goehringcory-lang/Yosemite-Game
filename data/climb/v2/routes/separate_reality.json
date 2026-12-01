@@ -10,7 +10,7 @@
 			"width": 13,
 			"line": [[2.5, 0.0], [2.5, 6.5], [10.5, 6.8], [10.8, 12.0]],
 			"belay": "top",
-			"beta": "Up a corner to the roof, then out its crack upside down for six metres, high over the river. Don't look down until you've turned the lip.",
+			"beta": "Up a corner to the roof, then out its crack upside down for twenty feet, high over the river. Don't look down until you've turned the lip.",
 			"sections": [
 				{"from": 6.2, "to": 7.4, "style": "roof", "angle": 90}
 			],

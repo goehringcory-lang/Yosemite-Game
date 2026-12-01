@@ -30,7 +30,7 @@ const NUDGES := {
 	15: "Frost on the meadow this morning. Marty at the Mountain Shop still has a down jacket set aside for you.",
 	24: "Your breath smokes in the morning air. The snow's coming soon: get that puffy from Marty.",
 }
-const FIRST_SNOW_NOTE := "Winter's here, and you've no down jacket. You'll walk slower out in the cold. Marty at the Mountain Shop can still fit you."
+const FIRST_SNOW_NOTE := "Winter's here, and you don't have a down jacket. You'll walk slower out in the cold. Marty at the Mountain Shop can still fit you."
 
 ## Set by World as the player arrives in a region: false indoors.
 static var outdoors := true
