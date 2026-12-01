@@ -351,18 +351,18 @@ func _check_mountain_woods() -> void:
 ## The woods past the maps' edges, with two maps laid side by side as at a
 ## seam: A, and B to its west, 200 px lower and overlapping it by 64.
 ## Where two maps side by side end their tops in different cliff paintings
-## (Tunnel View's view down the Valley beside Bridalveil's Cathedral Rocks),
+## (Tunnel View's view down the Valley beside El Capitan's wall),
 ## woods stand over the join instead of one picture cut off against the other.
 func _check_joints() -> void:
 	var tunnel: Region = (load("res://scenes/regions/tunnel_view.tscn") as PackedScene).instantiate()
-	var bridalveil: Region = (load("res://scenes/regions/bridalveil_fall.tscn") as PackedScene).instantiate()
+	var el_cap: Region = (load("res://scenes/regions/el_capitan_meadow.tscn") as PackedScene).instantiate()
 	var meadow: Region = (load("res://scenes/regions/housekeeping_camp.tscn") as PackedScene).instantiate()
-	check(SeamBackdrop.painting_depth(tunnel) > 0.0 and SeamBackdrop.painting_depth(bridalveil) > 0.0,
-			"Tunnel View and Bridalveil Fall have cliff paintings along their tops")
+	check(SeamBackdrop.painting_depth(tunnel) > 0.0 and SeamBackdrop.painting_depth(el_cap) > 0.0,
+			"Tunnel View and El Capitan Meadow have cliff paintings along their tops")
 	check(SeamBackdrop.painting_depth(meadow) == 0.0, "Housekeeping Camp has none")
 	var west := Rect2(0, 0, 2048, 1600)
 	var east := Rect2(2048 - Seam.OVERLAP, 352, 2048, 1152)
-	var depths := [SeamBackdrop.painting_depth(tunnel), SeamBackdrop.painting_depth(bridalveil)]
+	var depths := [SeamBackdrop.painting_depth(tunnel), SeamBackdrop.painting_depth(el_cap)]
 	var joints := SeamBackdrop.joints_of([west, east] as Array[Rect2], depths)
 	check(joints.size() == 2, "a column of woods on each painted side of the join (%d)" % joints.size())
 	for joint in joints:
@@ -370,7 +370,7 @@ func _check_joints() -> void:
 				"each by the join (%s)" % joint)
 	check(SeamBackdrop.joints_of([west, east] as Array[Rect2], [0.0, 0.0]).is_empty(), "and none where neither has a painting")
 	check(SeamBackdrop.joints_of([west, Rect2(4000, 0, 100, 100)] as Array[Rect2], depths).is_empty(), "nor between maps not side by side")
-	for r: Region in [tunnel, bridalveil, meadow]:
+	for r: Region in [tunnel, el_cap, meadow]:
 		r.free()
 
 
