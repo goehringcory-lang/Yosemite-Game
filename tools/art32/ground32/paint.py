@@ -54,6 +54,7 @@ import field as F  # noqa: E402
 import granite  # noqa: E402
 import roads as RD  # noqa: E402
 import shadows  # noqa: E402
+import trails as TR  # noqa: E402
 from pixel32 import scale2x  # noqa: E402
 from ramps import COLORS, RAMPS  # noqa: E402
 
@@ -64,6 +65,8 @@ WATER_SET = (RIVER, LAKE, CREEK, FALLS)
 PAVE_SET = (PARKING, PAVED, BUILT, BRIDGE)
 
 SKIP = {"tuolumne_meadows", "tenaya_lake"}
+# The share of the trail's half width that is its worn rim.
+EDGE_SHARE = TR.EDGE / TR.HALF
 
 # Per-area settings: what the forest kind is in that place, and the shapes
 # the 16px builders drew over the tile ground.
@@ -240,7 +243,11 @@ class Painter:
             del tx, ty, wx, wy, K2
 
         # Smoothed groups, lowest priority first.
-        trail_m, self.trail_b = self._smooth_mask(g == TRAIL, 6, (self.Nm - 0.5) * 0.18)
+        # Trails traced to one clean line each and painted at a steady width
+        # (see trails.py), not the tiles rounded off one by one.
+        anchors = np.isin(g, (ROAD, PARKING, BRIDGE, PAVED, CAMP, BUILT))
+        self.trails = TR.trace(g == TRAIL, anchors, T)
+        trail_m, self.trail_x = TR.paint_mask(self.trails, g == TRAIL, T, (H, W), self.Nl)
         K = np.where(trail_m, TRAIL, K)
         pave_tiles = np.isin(g, PAVE_SET)
         pave_m, self.pave_b = self._smooth_mask(pave_tiles, 6)
@@ -554,9 +561,16 @@ class Painter:
 
         # ---- trails: decomposed granite, worn pale down the middle
         tr = m("trail")
-        tone[tr] = (self.macro(3.0, (0.5,)) + (self.trail_b > 0.78) + (self.trail_b < 0.58) * -1.0)[tr]
-        dots(3, 0.3, 101, tr, PEBBLE)
-        scatter(3, 0.22, 102, tr, [FINE[1], FINE[2]])
+        # A worn rim darker than the ground round it, packed tread inside, a
+        # paler line down the middle where feet go, and grit thinned out
+        # there; a step paler again in sand, which is the tread's own colour.
+        x = self.trail_x
+        sandy = (F.blur(np.isin(M, (MAT["sand"], MAT["granite"])).astype(np.float32), 8) > 0.35) | self.high
+        tone[tr] = (4.0 + (x < 0.45) + (self.Nm > 0.55) * (x < 0.75) + sandy * 2.0)[tr]
+        rim = tr & (x > 1.0 - EDGE_SHARE)
+        tone[rim] = np.where(sandy[rim], 2.0, 2.0) + (self.R[rim] > 0.85)
+        dots(3, 0.22, 101, tr & (x > 0.45), PEBBLE)
+        scatter(3, 0.16, 102, tr & (x > 0.3), [FINE[1], FINE[2]])
 
         # ---- granite: slabs peeling in sheets, cracks, lichen; talus as blocks
         gr = m("granite")

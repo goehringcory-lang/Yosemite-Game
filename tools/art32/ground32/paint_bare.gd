@@ -6,6 +6,7 @@ extends Node
 ## blurred road bulged past the traced one.
 ##   godot --headless --path . res://tools/art32/ground32/paint_bare.tscn -- OUT_DIR [--keep]
 ## --keep paints the roads too (to check it reproduces the committed ground).
+## --untrail also takes the trails up (own_trails.py: the ground under them).
 
 const Terrain = preload("res://scripts/world/terrain.gd")
 const TuolumneGround = preload("res://tools/hubs/tuolumne_ground.gd")
@@ -19,6 +20,7 @@ func _ready() -> void:
 	var args := Array(OS.get_cmdline_user_args())
 	var out_dir: String = args.pop_front()
 	var keep := "--keep" in args
+	var untrail := "--untrail" in args
 	for id: String in SEEDS:
 		var region: Node = load("res://scenes/regions/%s.tscn" % id).instantiate()
 		var layer := region.get_node("Ground") as TileMapLayer
@@ -33,7 +35,7 @@ func _ready() -> void:
 				kind[y * w + x] = layer.get_cell_atlas_coords(cell).y if layer.get_cell_source_id(cell) >= 0 else 0
 		region.free()
 		if not keep:
-			kind = _unroad(kind, w, h)
+			kind = _unroad(kind, w, h, [Terrain.TRAIL] if untrail else [Terrain.ROAD])
 		var painter = TuolumneGround.new()
 		painter.smooth_granite = true
 		var im: Image = painter.paint(kind, w, h, SEEDS[id])
@@ -44,11 +46,11 @@ func _ready() -> void:
 
 ## Road tiles take the kind of the nearest tile that isn't a road, lot, walk,
 ## trail, bridge or water, spreading out a ring at a time.
-func _unroad(kind: PackedInt32Array, w: int, h: int) -> PackedInt32Array:
+func _unroad(kind: PackedInt32Array, w: int, h: int, lift: Array) -> PackedInt32Array:
 	var out := kind.duplicate()
 	var todo: Array[int] = []
 	for i in out.size():
-		if out[i] == Terrain.ROAD:
+		if out[i] in lift:
 			out[i] = -1
 			todo.append(i)
 	while not todo.is_empty():
