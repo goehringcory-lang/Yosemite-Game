@@ -253,7 +253,10 @@ func _read_slot_data(n: int) -> Dictionary:
 		var path: String = attempt[0]
 		if not FileAccess.file_exists(path):
 			continue
-		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+		# JSON.new().parse() fails quietly; parse_string() prints an engine
+		# error for every corrupt file, which is a normal case here.
+		var json := JSON.new()
+		var data = json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
 		if typeof(data) == TYPE_DICTIONARY:
 			return {"data": data, "from_backup": attempt[1]}
 	return {}

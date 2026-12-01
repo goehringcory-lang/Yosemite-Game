@@ -300,7 +300,9 @@ func _el_capitan_meadow() -> void:
 		fill(x, 12 + bulge, x, 13 + bulge, Terrain.TALUS)
 	_ellipse(42.0, 30.0, 27.0, 7.5, Terrain.MEADOW, 0.25)
 	_ellipse(56.0, 31.0, 7.0, 3.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
-	var river := [Vector2(-1, 40), Vector2(14, 41), Vector2(30, 39), Vector2(46, 41), Vector2(62, 40), Vector2(81, 42)]
+	# At the east end the river swings north toward Leidig Meadow, clear of
+	# Four Mile's top edge (the south-side map below the corner).
+	var river := [Vector2(-1, 40), Vector2(14, 41), Vector2(30, 39), Vector2(46, 41), Vector2(62, 40), Vector2(72, 39), Vector2(81, 37)]
 	_water(river, 3)
 	var road := [Vector2(-1, 21), Vector2(20, 21), Vector2(40, 20), Vector2(60, 21), Vector2(81, 21)]
 	_path(road, 2, Terrain.ROAD)
@@ -310,8 +312,10 @@ func _el_capitan_meadow() -> void:
 	_path([Vector2(64, 20), Vector2(66, 17), Vector2(66, _foot_of_wall(66))], 1, Terrain.TRAIL, 0.4)
 	# A path out into the meadow, to the river.
 	_path([Vector2(48, 22), Vector2(47, 30), Vector2(45, 37)], 1, Terrain.TRAIL, 0.6)
-	# El Capitan Bridge, over the Merced to Southside Drive.
+	# El Capitan Bridge, over the Merced to Southside Drive, and Pohono Bridge
+	# at the west end, where Southside Drive crosses back.
 	_road_bridge(72, 23)
+	_road_bridge(18, 23)
 	_mark_open()
 
 	start_region("ElCapitanMeadow", "el_capitan_meadow", "El Capitan Meadow", Vector2(-119.6370, 37.7230))
@@ -333,11 +337,13 @@ func _el_capitan_meadow() -> void:
 	marker("meadow", 46, 30)
 	marker("the_nose", 40, _foot_of_wall(40))
 	marker("nutcracker", 66, _foot_of_wall(66))
-	marker("el_cap_bridge", 73, 44)
+	marker("el_cap_bridge", 72.5, 44)
+	marker("pohono_bridge", 18.5, 44)
 	place("El Capitan Meadow", 42, 30, 20)
 	place("El Capitan", 40, 5, 0)
 	region_exit("ToLeidigMeadow", tile_pos(79.5, 21.5), Vector2(12, 48), "Northside Drive east", "leidig_meadow", "west")
 	region_exit("ToElCapBridge", tile_pos(72.5, 45.5), Vector2(48, 12), "El Capitan Bridge, to Southside Drive", "bridalveil_fall", "el_cap_bridge")
+	region_exit("ToPohonoBridge", tile_pos(18.5, 45.5), Vector2(48, 12), "Pohono Bridge, to Southside Drive", "bridalveil_fall", "pohono")
 	region_exit("NorthsideDriveWest", tile_pos(-0.5, 21.5), Vector2(12, 48), "Northside Drive west, to the Big Oak Flat Road junction",
 		"big_oak_flat_junction", "east")
 	_finish("el_capitan_meadow", 2.0)
@@ -551,62 +557,128 @@ func _four_mile_trailhead() -> void:
 
 # ================================================================ Bridalveil Fall
 
-## Southside Drive under Cathedral Rocks, with Bridalveil Fall blowing
-## sideways down its gully and the creek running down to the Merced.
+## The west end of the Valley's south side, under the south wall: the Merced
+## is El Capitan Meadow's, just over the top edge, with El Capitan Bridge
+## landing at the top near the east end and Cathedral Beach upstream of it.
+## Southside Drive comes in from Four Mile along the river, swings down past
+## the El Capitan pullouts and over Bridalveil Creek's braided channels to the
+## junction just north of the fall, then runs on west-northwest by Bridalveil
+## Meadow and Fern Spring to Pohono Bridge (back over the river, top left).
+## Wawona Road climbs off the west edge along the foot of the wall toward
+## Tunnel View. Bridalveil Fall drops down the wall at the bottom, with the
+## Leaning Tower west of it and Cathedral Rocks and Spires to the east.
+const BV_FALL_X := 25
+const BV_FALL_ROWS := 10
+
 func _bridalveil_fall() -> void:
-	_begin(64, 36, 1851)
-	_wall(9.0, 2.0, 2)
-	var fall_x := 22
-	for y in range(0, 10):
-		put(fall_x, y, Terrain.FALLS)
-	var creek := [Vector2(fall_x, 10), Vector2(fall_x + 1, 16), Vector2(fall_x - 1, 24), Vector2(fall_x + 2, 31)]
-	_water(creek, 2, Terrain.CREEK, 0.3)
-	var river := [Vector2(-1, 32), Vector2(20, 32), Vector2(44, 31), Vector2(65, 33)]
-	_water(river, 3)
-	_path([Vector2(-1, 21), Vector2(18, 21), Vector2(40, 22), Vector2(65, 21)], 2, Terrain.ROAD)
-	_bridge(fall_x - 1, 20, 23, 4)
-	fill(28, 17, 36, 19, Terrain.PARKING)
-	_path([Vector2(29, 17), Vector2(26, 13), Vector2(fall_x + 2, 11)], 1, Terrain.TRAIL, 0.5)
-	_path([Vector2(48, 20), Vector2(50, _foot_of_wall(50))], 1, Terrain.TRAIL, 0.4)
-	# The road down to El Capitan Bridge. The bridge is in El Capitan Meadow:
-	# here the road ends at the south bank. It is crossed one way only, from
-	# El Capitan Meadow, so there is no exit back over it from this side.
-	fill(54, 23, 55, 30, Terrain.ROAD)
-	# Cathedral Beach: a picnic area off Southside Drive, and a sandy beach on
-	# the Merced below Cathedral Rocks.
-	fill(36, 29, 51, 30, Terrain.SAND)
-	_path([Vector2(42, 23), Vector2(43, 29)], 1, Terrain.TRAIL, 0.4)
+	_begin(64, 48, 1851)
+	# The south wall: low at the west where Wawona Road climbs along it,
+	# deep at the fall's gully and under Cathedral Rocks.
+	for x in w:
+		var depth := 7.0
+		if x < 8:
+			depth = 5.0
+		elif absi(x - BV_FALL_X) <= 4:
+			depth = float(BV_FALL_ROWS) + 1.0
+		elif x >= 30 and x <= 48:
+			depth = 9.0
+		var top := h - 1 - int(depth + noise.get_noise_1d(x * 3.0 + 300.0) * 1.5)
+		fill(x, top, x, h - 1, Terrain.CLIFF)
+		fill(x, top - 2 - int(absf(noise.get_noise_1d(x * 5.0 + 340.0)) * 2.0), x, top - 1, Terrain.TALUS)
+	for y in range(_foot_of_south_wall(BV_FALL_X) + 1, h):
+		put(BV_FALL_X, y, Terrain.FALLS)
+	# Bridalveil Meadow by Fern Spring, and the sandy south bank of the Merced.
+	_ellipse(12.0, 16.0, 8.0, 6.0, Terrain.MEADOW, 0.3)
+	_ellipse(14.0, 17.0, 3.0, 2.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
+	_ellipse(46.0, 18.0, 6.0, 3.0, Terrain.MEADOW, 0.3)
+	_ellipse(32.0, 0.5, 22.0, 1.6, Terrain.SAND)
+	# Cathedral Beach, upstream of the bridge.
+	_ellipse(61.0, 1.0, 5.0, 2.6, Terrain.SAND)
+	# Bridalveil Creek: out of the fall's plunge pool, braiding north to the river.
+	var creek_a := [Vector2(BV_FALL_X, _foot_of_south_wall(BV_FALL_X)), Vector2(27, 32), Vector2(31, 24), Vector2(33, 14), Vector2(34, 6), Vector2(35, -1)]
+	var creek_b := [Vector2(27, 32), Vector2(30, 27), Vector2(34, 21), Vector2(36, 12), Vector2(38, 5), Vector2(38, -1)]
+	_water(creek_a, 1, Terrain.CREEK, 0.3)
+	_water(creek_b, 1, Terrain.CREEK, 0.2)
+	var creek := {}
+	for y in h:
+		for x in w:
+			if at(x, y) == Terrain.CREEK:
+				creek[Vector2i(x, y)] = true
+	# Southside Drive, east to west: from Four Mile along the river, down
+	# past the pullouts and over the creek to the junction, then on to
+	# Pohono Bridge. The road to El Capitan Bridge leaves it near the east end.
+	_path([Vector2(65, 3.5), Vector2(57, 4), Vector2(48, 8), Vector2(38, 18), Vector2(28, 27), Vector2(20, 32)], 2, Terrain.ROAD)
+	_path([Vector2(20, 32), Vector2(13, 26), Vector2(7, 16), Vector2(3, 7), Vector2(2, -1)], 2, Terrain.ROAD)
+	fill(56, 0, 57, 4, Terrain.ROAD)
+	# Wawona Road, up along the foot of the wall to Tunnel View.
+	_path([Vector2(20, 32), Vector2(12, 36), Vector2(5, 38.5), Vector2(-1, 38.5)], 2, Terrain.ROAD)
+	# The fall's lot off Wawona Road and the paved walk to the viewing platform.
+	fill(16, 33, 22, 34, Terrain.PARKING)
+	_path([Vector2(22, 34), Vector2(24, _foot_of_south_wall(24))], 1, Terrain.PAVED, 0.0)
+	# The El Capitan view pullouts.
+	fill(41, 10, 46, 11, Terrain.PARKING)
+	# Trails to the foot of Cathedral Rocks and the Spires.
+	_path([Vector2(40, 17), Vector2(40, _foot_of_south_wall(40))], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(52, 6), Vector2(54, 20), Vector2(54, _foot_of_south_wall(54))], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(58, 4), Vector2(61, 2)], 1, Terrain.TRAIL)
+	# Trails cross the creek on little footbridges; the roads run over it on
+	# culverts.
+	for c: Vector2i in creek:
+		if at(c.x, c.y) in [Terrain.TRAIL, Terrain.PAVED]:
+			put(c.x, c.y, Terrain.BRIDGE)
 	_mark_open()
-	clear_trees(36, 23, 52, 30)
+	clear_trees(56, 0, 63, 5)
+	clear_trees(0, 36, 6, 41)
 
 	start_region("BridalveilFall", "bridalveil_fall", "Bridalveil Fall", Vector2(-119.6490, 37.7170))
 	paint_ground()
 	_save_ground_art("ground_bridalveil_fall", 1851)
-	_place_wall("cathedral", 104, fall_x * T + T / 2, 10, "BridalveilFall")
-	_info_sign("BridalveilSign", foot(27, 13), "Bridalveil Fall",
+	# Bridalveil Fall down the south wall, drawn upside down: the wall rises
+	# toward the bottom of the screen on this side, so the water falls up the
+	# screen to the talus.
+	# Its foot is where the falls tiles meet the plunge pool.
+	var fall_cx := BV_FALL_X * T + T / 2
+	var fall_foot := (_foot_of_south_wall(BV_FALL_X) + 1) * T
+	var falls := _animation("BridalveilFall", "cathedral_fall", 8.0, Vector2(fall_cx - ValleyLandArt.FALL_W / 2.0, fall_foot + BV_FALL_ROWS * T), -7, V)
+	falls.scale = Vector2(1, -1)
+	var mist := _animation("BridalveilFallMist", "cathedral_mist", 5.0, Vector2(fall_cx - 32, fall_foot + 11), -6, V)
+	mist.scale = Vector2(1, -1)
+	_ambient("BridalveilFallSpray", "mist", Vector2(fall_cx, fall_foot - 2), Vector2(28, 6))
+	_info_sign("BridalveilSign", foot(23, _foot_of_south_wall(23) - 2), "Bridalveil Fall",
 		"Bridalveil Fall drops 620 feet and flows all year. On windy days its spray blows sideways across the cliff. The Ahwahneechee called it Pohono.")
-	_info_sign("CathedralSign", foot(46, 20), "Cathedral Rocks",
+	_info_sign("LeaningTowerSign", foot(12, 34), "Leaning Tower",
+		"The overhanging buttress west of Bridalveil Fall leans out past vertical for most of its 1,000 feet. Its west face was first climbed in 1961, almost all on bolts and pitons.")
+	_info_sign("CathedralSign", foot(42, 24), "Cathedral Rocks",
 		"Three buttresses stepping up the south wall, with Higher and Lower Cathedral Spires standing free beside them. The Higher Spire was first climbed in 1934 by the Sierra Club's first rock climbers.")
-	_picnic_tables("CathedralBeach", [[39, 26], [46, 25], [49, 27]])
-	_info_sign("CathedralBeachSign", foot(40, 24), "Cathedral Beach",
+	_info_sign("FernSpringSign", foot(5, 11), "Fern Spring",
+		"A little spring under the trees by Southside Drive, said to be the smallest waterfall in the park: a foot high, and it runs all year.")
+	_info_sign("ElCapViewSign", foot(44, 12), "El Capitan",
+		"Across the river, El Capitan fills the sky. From these pullouts you can follow the Nose and the Salathe Wall all the way up.")
+	_picnic_tables("CathedralBeach", [[60, 5], [62, 4], [59, 7]])
+	_info_sign("CathedralBeachSign", foot(58, 5), "Cathedral Beach",
 		"A picnic area and a sandy beach on the Merced, with Cathedral Rocks straight above and El Capitan across the river. In late summer the river runs slow and shallow enough to wade.")
-	shuttle("ShuttleCathedralBeach", "Cathedral Beach", foot(50, 23))
-	marker("shuttle", 50, 21.5)
-	marker("cathedral_beach", 43, 28)
+	shuttle("ShuttleCathedralBeach", "Cathedral Beach", foot(51, 9))
+	marker("shuttle", 51, 8)
+	marker("cathedral_beach", 61, 3)
 	_dress(30, 70)
-	_river_rocks(river, 5)
-	marker("arrival", 36, 21.5)
-	marker("east", 61, 21.5)
-	marker("west", 2, 21.5)
-	marker("fall_base", fall_x + 2, 12)
-	marker("cathedral_spire", 50, _foot_of_wall(50))
-	# Off the bridge you come out on Southside Drive, clear of the road down to it.
-	marker("el_cap_bridge", 55, 21.5)
-	place("Bridalveil Fall", fall_x, 14, 9)
-	place("Cathedral Rocks", 46, 3, 0)
-	place("Cathedral Beach", 44, 27, 7)
-	region_exit("ToFourMile", tile_pos(63.5, 21.5), Vector2(12, 48), "Southside Drive east", "four_mile_trailhead", "west")
-	region_exit("ToTunnelView", tile_pos(-0.5, 21.5), Vector2(12, 48), "Wawona Road, up to Tunnel View", "tunnel_view", "east")
+	marker("arrival", 20, 34)
+	marker("east", 61, 3.5)
+	marker("west", 2, 38.5)
+	marker("fall_base", BV_FALL_X - 1, _foot_of_south_wall(BV_FALL_X - 1) - 1)
+	marker("cathedral_spire", 54, _foot_of_south_wall(54))
+	# Off El Capitan Bridge, on the road down to Southside Drive.
+	marker("el_cap_bridge", 56.5, 2)
+	# Off Pohono Bridge, on Southside Drive's west end.
+	marker("pohono", 2.5, 2)
+	place("Bridalveil Fall", BV_FALL_X, 36, 9)
+	place("Leaning Tower", 14, 44, 0)
+	place("Cathedral Rocks", 40, 44, 0)
+	place("Cathedral Beach", 61, 2, 6)
+	place("Bridalveil Meadow", 12, 16, 7)
+	region_exit("ToFourMile", tile_pos(63.5, 3.5), Vector2(12, 48), "Southside Drive east", "four_mile_trailhead", "west")
+	region_exit("ToTunnelView", tile_pos(-0.5, 38.5), Vector2(12, 48), "Wawona Road, up to Tunnel View", "tunnel_view", "east")
+	region_exit("ToElCapitan", tile_pos(56.5, -0.5), Vector2(48, 12), "El Capitan Bridge, to Northside Drive", "el_capitan_meadow", "el_cap_bridge")
+	region_exit("ToPohonoBridge", tile_pos(2.5, -0.5), Vector2(48, 12), "Pohono Bridge, to Northside Drive", "el_capitan_meadow", "pohono_bridge")
 	_finish("bridalveil_fall", 2.0)
 
 

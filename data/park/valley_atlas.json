@@ -5,6 +5,8 @@
 		"el_capitan_meadow": {"at": [-4480, 561], "bounds": [0, 0, 2560, 1472]},
 		"leidig_meadow": {"at": [-1984, 784], "bounds": [0, 0, 2048, 1152]},
 		"four_mile_trailhead": {"at": [-1984, 1872], "bounds": [0, 0, 2048, 1152]},
+		"bridalveil_fall": {"at": [-3968, 1969], "bounds": [0, 0, 2048, 1536]},
+		"tunnel_view": {"at": [-5952, 2161], "bounds": [0, 0, 2048, 1408]},
 		"yosemite_village": {"at": [0, 0], "bounds": [0, 0, 3840, 2048]},
 		"ahwahnee_meadow": {"at": [3776, 721], "bounds": [0, 0, 2048, 1152]},
 		"housekeeping_camp": {"at": [3776, 1809], "bounds": [0, 0, 2048, 1152]},

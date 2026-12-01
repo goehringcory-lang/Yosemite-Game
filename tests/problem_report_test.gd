@@ -39,6 +39,8 @@ func _ready() -> void:
 
 func _clear() -> void:
 	var path := ProjectSettings.globalize_path(TEST_DIR)
+	if not DirAccess.dir_exists_absolute(path):
+		return
 	for f in DirAccess.get_files_at(path):
 		DirAccess.remove_absolute(path + "/" + f)
 	DirAccess.remove_absolute(path)
@@ -53,7 +55,8 @@ func _key(code: Key) -> InputEventKey:
 
 
 func _reports() -> PackedStringArray:
-	return DirAccess.get_files_at(ProjectSettings.globalize_path(TEST_DIR))
+	var path := ProjectSettings.globalize_path(TEST_DIR)
+	return DirAccess.get_files_at(path) if DirAccess.dir_exists_absolute(path) else PackedStringArray()
 
 
 func test_card() -> void:

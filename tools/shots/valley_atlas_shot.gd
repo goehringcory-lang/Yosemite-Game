@@ -4,6 +4,8 @@ extends Node
 ## Merced at Leidig Meadow over to Four Mile on the south side, and Ahwahnee
 ## Meadow's river with Housekeeping Camp on its far bank, and Southside
 ## Woods under the south wall.
+## SHOT_SET=west shoots the west end instead: El Capitan Bridge and Pohono
+## Bridge over to Bridalveil Fall, the fall, and Wawona Road up to Tunnel View.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/valley_atlas_shot.tscn
 
@@ -54,6 +56,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var dir := _env("SHOT_DIR", "user://")
 	Engine.time_scale = 1.0
+	if _env("SHOT_SET", "") == "west":
+		await _west(world, dir)
+		SaveManager.delete_save()
+		get_tree().quit()
+		return
 
 	# The corner: the Village's south road at its west edge.
 	await _go(world, "yosemite_village", Vector2(260, 1840))
@@ -85,3 +92,28 @@ func _ready() -> void:
 	print("old village: ", _laid(world))
 	SaveManager.delete_save()
 	get_tree().quit()
+
+
+func _west(world: Node, dir: String) -> void:
+	# El Capitan Bridge, looking south over the river to Bridalveil.
+	await _go(world, "el_capitan_meadow", Vector2(2336, 1360))
+	await _snap(dir, "el_cap_bridge", 120)
+	print("el cap bridge: ", _laid(world))
+	await _walk(world, "move_down", 160)
+	await _snap(dir, "bridalveil_from_bridge", 30)
+	print("over the bridge: in ", world.region.region_id, " ", _laid(world))
+	# Pohono Bridge at the west end.
+	await _go(world, "el_capitan_meadow", Vector2(608, 1360))
+	await _snap(dir, "pohono_bridge", 120)
+	print("pohono: ", _laid(world))
+	# Bridalveil Fall from its lot.
+	await _go(world, "bridalveil_fall", Vector2(720, 1100))
+	await _snap(dir, "bridalveil_fall", 120)
+	# Wawona Road at the seam with Tunnel View.
+	await _go(world, "bridalveil_fall", Vector2(120, 1248))
+	await _snap(dir, "wawona_road", 120)
+	print("wawona road: ", _laid(world))
+	# Southside Drive at the seam with Four Mile.
+	await _go(world, "bridalveil_fall", Vector2(1940, 128))
+	await _snap(dir, "southside_east", 120)
+	print("southside east: ", _laid(world))

@@ -104,6 +104,12 @@
 			"region": "bridalveil_fall"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "bridalveil_fall/Bridalveil Meadow",
+			"name": "Bridalveil Meadow",
+			"region": "bridalveil_fall"
+		},
+		{
 			"hub": "tuolumne_meadows",
 			"key": "cathedral_lakes/Cathedral Lakes",
 			"name": "Cathedral Lakes",
