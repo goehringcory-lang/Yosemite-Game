@@ -588,7 +588,10 @@ func _input(event: InputEvent) -> void:
 	# Ignore the key press that opened the box.
 	if Engine.get_process_frames() == _opened_frame:
 		return
-	if MenuInput.confirm(event):
+	# On a page with nothing to choose, back reads on like confirm (a gamepad's
+	# B always did), so a pad player can tap either through a talk.
+	var reads_on := _options.is_empty() and MenuInput.is_pad_back(event)
+	if MenuInput.confirm(event) or reads_on:
 		get_viewport().set_input_as_handled()
 		if not is_revealed():
 			reveal_all() # the first press finishes the page

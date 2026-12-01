@@ -76,6 +76,9 @@ var _page := Page.CREDITS
 var _drifting := true
 var _wait := DRIFT_WAIT
 var _scroll := 0.0
+## Open from the press that opens it; the panel may still be fading out after
+## a close (MenuInput.pop_out), so it doesn't say.
+var _open := false
 
 
 func _ready() -> void:
@@ -114,23 +117,26 @@ func _ready() -> void:
 	_fade_above = MenuInput.edge_fade(_text, true)
 	_fade_below = MenuInput.edge_fade(_text, false)
 	_footer = ButtonHints.new()
-	_footer.modulate = DIM
+	_footer.add_theme_color_override("font_color", DIM) # the keycaps stay bright, as on every menu
 	column.add_child(_footer)
 
 
 func is_open() -> bool:
-	return _panel.visible
+	return _open
 
 
 func open() -> void:
-	_panel.visible = true
+	_open = true
 	_show_page(Page.CREDITS)
+	MenuInput.pop_in(_panel)
 
 
 func close() -> void:
 	if not is_open():
 		return
-	_panel.visible = false
+	_open = false
+	MenuInput.pop_out(_panel)
+	Sound.play("ui_close")
 	closed.emit()
 
 
@@ -242,10 +248,16 @@ func _process(delta: float) -> void:
 	_fade_below.visible = _scroll < end - 0.5
 
 
+## Puts the footer's hints on the device in hand (the title calls it).
+func refresh_footer() -> void:
+	if is_inside_tree():
+		_footer.text = _footer_text()
+
+
 func _footer_text() -> String:
 	var tree := get_tree()
 	var pages := MenuInput.button(tree, "Left/Right", "LB/RB")
-	var scroll := MenuInput.button(tree, "Up/Down", "Stick")
+	var scroll := MenuInput.button(tree, "Up/Down", "D-pad")
 	var back := MenuInput.button(tree, "Esc", "B")
 	var other := "Licenses" if _page == Page.CREDITS else "Credits"
 	return "[%s] Scroll   [%s] %s   [%s] Back" % [scroll, pages, other, back]

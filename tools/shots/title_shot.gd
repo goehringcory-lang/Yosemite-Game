@@ -34,6 +34,20 @@ func _ready() -> void:
 	sky._time += 8.0 # the ravens across the sky, the clouds on their way
 	sky._ravens.start = sky._time - 9.0
 	await _snap(dir, scale, "title")
+	# the same menu with a gamepad in hand: its hints follow the pad
+	MenuInput.pad_in_use = true
+	title._refresh()
+	await _snap(dir, scale, "title_pad")
+	title.select(TitleScreen.Option.NEW_GAME)
+	title._pause.close()
+	title._creator.open()
+	title._refresh() # the title steps back under it, as when a slot is picked
+	await get_tree().create_timer(0.3).timeout
+	await _snap(dir, scale, "title_creator_pad")
+	title._creator.close()
+	MenuInput.pad_in_use = false
+	title._refresh()
+	await get_tree().create_timer(0.4).timeout
 	title.select(TitleScreen.Option.NEW_GAME)
 	await _snap(dir, scale, "title_new_game")
 	title._pause.close()

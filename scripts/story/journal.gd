@@ -82,6 +82,7 @@ func _ready() -> void:
 	layer = 25
 	UiScale.layer(self)
 	add_to_group("journal")
+	MenuInput.add_shade(self) # the world dims behind the book, as behind the pause menu
 	_build_styles()
 	_panel = PanelContainer.new()
 	_panel.position = PANEL_POS
@@ -226,7 +227,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			open(asked as Tab)
 			get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel") or asked == _tab:
+	if MenuInput.back(event) or asked == _tab:
 		close()
 		get_viewport().set_input_as_handled()
 		return
