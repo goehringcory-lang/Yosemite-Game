@@ -99,6 +99,37 @@ static func snow_cover(year := -1, season := -1, day := -1, region_id := "_here"
 	return cover
 
 
+## How much of a still lake is frozen over, 0 (open water) to 1 (locked
+## ice from shore to shore). Only the mountains freeze (MOUNTAIN_FT up; the
+## Valley's pools don't, and the Merced runs all winter): ice forms from
+## the shores in late fall, earlier and thicker the higher the lake sits,
+## and goes out in spring or early summer, the highest lakes last. Worked
+## out from the date alone, so nothing is saved. Leave the date out for
+## today, and the place out for where you are.
+static func ice_cover(season := -1, day := -1, region_id := "_here", hub_id := "") -> float:
+	if season < 0:
+		season = GameClock.season
+		day = GameClock.day
+	var ft := Climate.elevation(region_id, hub_id)
+	if ft < Climate.MOUNTAIN_FT:
+		return 0.0
+	# 0 at the montane edge, 1 at the highest lakes
+	var high := clampf((ft - Climate.MOUNTAIN_FT) / 5500.0, 0.0, 1.0)
+	# the year from spring day 1 (0) round to winter's last day (4)
+	var p := season + (day - 1) / float(GameClock.DAYS_PER_SEASON)
+	var freeze_from := lerpf(2.85, 2.5, high)
+	var freeze_full := freeze_from + lerpf(0.55, 0.3, high)
+	var thaw_from := lerpf(0.05, 0.55, high)
+	var thaw_full := thaw_from + lerpf(0.4, 0.45, high)
+	var covered := 0.0
+	if p >= freeze_from:
+		covered = smoothstep(freeze_from, freeze_full, p)
+	elif p < thaw_full:
+		covered = 1.0 - smoothstep(thaw_from, thaw_full, p)
+	# a low mountain lake only skins over in the hardest weeks
+	return covered * lerpf(0.6, 1.0, high)
+
+
 ## The snow after [param day] days of winter.
 static func _winter_snow(year: int, day: int) -> float:
 	var depth := 0.0

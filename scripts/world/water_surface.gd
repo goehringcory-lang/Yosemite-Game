@@ -57,6 +57,8 @@ var _last_season_amount := -1.0
 var _last_season_desat := -1.0
 var _last_snow := -1.0
 var _last_river_runs := -1
+var _last_ice := -1.0
+var _last_ice_key := -1
 
 
 func _ready() -> void:
@@ -91,6 +93,7 @@ func _process(_delta: float) -> void:
 		_last_ground_origin = Vector2.INF
 		_last_season_amount = -1.0
 		_last_river_runs = -1
+		_last_ice_key = -1
 		if _ground:
 			_mat.set_shader_parameter("ground_tex", _ground.texture)
 			_mat.set_shader_parameter("ground_size", _ground.texture.get_size())
@@ -159,6 +162,15 @@ func _process(_delta: float) -> void:
 	if runs != _last_river_runs:
 		_last_river_runs = runs
 		_mat.set_shader_parameter("river_runs", runs == 1)
+	# the lake's ice, from the date and how high it lies; rivers never freeze
+	var ice_key := hash([GameClock.season, GameClock.day, _region.get_instance_id()])
+	if ice_key != _last_ice_key:
+		_last_ice_key = ice_key
+		var reg := region as Region
+		var frozen := 0.0 if runs == 1 else Seasons.ice_cover(-1, -1, reg.region_id, reg.hub_id)
+		if frozen != _last_ice:
+			_last_ice = frozen
+			_mat.set_shader_parameter("ice", frozen)
 	var tint := _tint_color()
 	if tint != _last_tint:
 		_last_tint = tint
