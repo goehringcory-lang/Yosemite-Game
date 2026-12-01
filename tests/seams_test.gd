@@ -32,8 +32,7 @@ const SEAMS := {
 	"crows_camp": ["ToTenayaCanyon"],
 	"ahwahnee_meadow": ["ToVillage", "ToAhwahnee"],
 	"the_ahwahnee": ["ToStonemanBridge", "NorthsideDriveWest"],
-	"ahwahnee_trail": ["ToHomestead"],
-	"lamon_homestead": ["ToCurryVillage", "NorthToAhwahnee"],
+	"lamon_homestead": ["ToCurryVillage"],
 	# The high country: the Tioga Road along Tenaya Lake into Tuolumne
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to

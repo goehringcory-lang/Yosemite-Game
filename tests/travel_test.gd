@@ -661,8 +661,11 @@ func _check_valley_links() -> void:
 			if spot == null:
 				broken.append("%s -> %s/%s (no spot)" % [id, exit.target_region, exit.target_spawn])
 				continue
-			var back := there.find_children("*", "RegionExit", true, false).filter(func(e: RegionExit) -> bool:
-				return e.target_region == id and e.position.distance_to(spot.position) < 200.0)
+			# back by an exit, or by a trail's door (the Ahwahnee Trail off the lawn)
+			var ways_back: Array = there.find_children("*", "RegionExit", true, false)
+			ways_back.append_array(there.find_children("*", "RegionDoor", true, false))
+			var back := ways_back.filter(func(e: Node2D) -> bool:
+				return e.get("target_region") == id and e.position.distance_to(spot.position) < 200.0)
 			if back.is_empty() and not ONE_WAY_ROADS.has("%s -> %s/%s" % [id, exit.target_region, exit.target_spawn]):
 				broken.append("%s -> %s/%s (no way back)" % [id, exit.target_region, exit.target_spawn])
 	# Every trail up to Glacier Point (the Ledge Trail, the Four Mile Trail

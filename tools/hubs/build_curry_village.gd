@@ -204,14 +204,11 @@ func _layout() -> void:
 	noise.seed = 1899
 	noise.frequency = 0.12
 	# The wall below Glacier Point along the bottom, with talus at its foot
-	# and Staircase Falls coming down it.
+	# (Staircase Falls comes down it in _place_wall).
 	for x in w:
 		var base := 3 + int(noise.get_noise_1d(x * 3.0) * 1.5)
 		fill(x, _c(base), x, h - 1, Terrain.CLIFF)
 		fill(x, _c(base + 2 + int(absf(noise.get_noise_1d(x * 5.0)) * 3.0)), x, _c(base + 1), Terrain.TALUS)
-	for y in range(_c(6), h):
-		put(70, y, Terrain.FALLS)
-		put(71, y, Terrain.FALLS)
 	# The village green in the middle, with flagstones under the buildings.
 	fill(26, int(_p(28)), 78, int(_p(50)), Terrain.MEADOW)
 	fill(29, int(_p(31)), 76, int(_p(36)), Terrain.BUILT)
@@ -347,7 +344,14 @@ func _build_village() -> void:
 ## Mile and Housekeeping), with Staircase Falls coming down it and mist where
 ## it lands.
 func _place_wall() -> void:
-	pass
+	# Staircase Falls down the south wall, drawn upside down: the wall rises
+	# toward the bottom of the screen on this side of the Valley, so the water
+	# falls up the screen to the talus. SeasonalFalls dries it in summer.
+	var fall_cx := 71 * T
+	var falls := _animation("StaircaseFalls", "curry_fall", 8.0, Vector2(fall_cx - ValleyLandArt.FALL_W / 2.0, h * T), -7, CS)
+	falls.scale = Vector2(1, -1)
+	var mist := _animation("FallMist", "curry_mist", 5.0, Vector2(fall_cx - 32, h * T - 74), -6, CS)
+	mist.scale = Vector2(1, -1)
 
 
 ## Trees, plants, rocks and logs: the same dressing as the Ahwahnee grounds,
@@ -607,7 +611,7 @@ func _place_orchard() -> void:
 
 func _place_markers_and_exits() -> void:
 	marker("arrival", 46, _p(40.5))
-	marker("homestead", 96, GATE_ROW + 0.5)
+	marker("homestead", 96, GATE_ROW)
 	marker("shuttle", 13, ROAD_ROW + 1)
 	marker("store_door", 56, _p(36))
 	marker("shop_door", 66, _p(36))

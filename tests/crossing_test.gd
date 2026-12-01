@@ -22,7 +22,7 @@ const Probe := preload("res://tools/perf/crossing_probe.gd")
 
 const WALKS := [
 	["yosemite_village", "NorthsideWest"],
-	["ahwahnee_trail", "ToHomestead"],
+	["lamon_homestead", "ToCurryVillage"],
 	["may_lake", "MayLakeRoad"],
 	["tuolumne_meadows", "LyellCanyonTrail"],
 ]

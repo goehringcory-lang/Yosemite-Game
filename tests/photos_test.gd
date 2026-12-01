@@ -577,7 +577,9 @@ func test_subjects_in_the_world() -> void:
 			firefall = node
 	check(firefall != null, "Curry Village has its Firefall")
 	if firefall:
-		var wall := Rect2(firefall.global_position - Vector2(100, 40), Vector2(200, 240))
+		# a frame round the fall (it runs down the screen from a north wall's
+		# rim, up it from a south wall's, as at Curry Village)
+		var wall := Rect2(firefall.to_global(Vector2(0, Firefall.LENGTH * 0.35)) - Vector2(100, 120), Vector2(200, 240))
 		check(not Photos.observe(wall, here).subjects.any(func(s: Dictionary) -> bool: return s.kind == "event"), "nothing falls at noon")
 		firefall.level = 1.0
 		firefall.visible = true
