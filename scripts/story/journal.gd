@@ -273,6 +273,7 @@ func _tab_turn(event: InputEvent) -> int:
 func _on_tab_input(event: InputEvent, which: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and which != _tab:
 		show_tab(which as Tab)
+		Sound.play("ui_move")
 
 
 func _process(delta: float) -> void:

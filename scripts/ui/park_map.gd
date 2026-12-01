@@ -221,6 +221,8 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_tab = Tab.AREA if not _view.is_empty() and not travel and _on_view(_here) else Tab.PARK
 	_start_cursor()
 	_refresh()
+	if not visible:
+		Sound.play("ui_open", -2.0)
 	visible = true
 
 
@@ -229,6 +231,8 @@ func is_open() -> bool:
 
 
 func close() -> void:
+	if visible:
+		Sound.play("ui_close", -4.0)
 	visible = false
 	_picking = false
 	_shuttle_from = ""
@@ -263,6 +267,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_look_input(event)
 	elif event.is_action_pressed("ui_focus_next") or event.is_action_pressed("tab_next") or event.is_action_pressed("tab_previous"):
 		_tab = Tab.AREA if _tab == Tab.PARK else Tab.PARK
+		Sound.play("ui_move", -4.0)
 		_refresh()
 	elif _tab != Tab.PARK:
 		_area_input(event)
@@ -273,6 +278,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if clicked != "" and clicked == _selected:
 			_confirm()
 		elif clicked != "":
+			Sound.play("ui_move", -6.0)
 			_select(clicked)
 	elif MenuInput.pressed(event, "move_left") or MenuInput.pressed(event, "move_up"):
 		_cycle(-1)
@@ -284,6 +290,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _cycle(step: int) -> void:
 	var i := HUB_ORDER.find(_selected)
+	Sound.play("ui_move", -6.0)
 	_select(HUB_ORDER[wrapi(i + step, 0, HUB_ORDER.size())])
 
 
@@ -303,8 +310,11 @@ func _confirm() -> void:
 		return
 	var leg: Dictionary = _legs[_selected]
 	if leg.open:
+		Sound.play("ui_select")
 		close()
 		travel_requested.emit(leg)
+	else:
+		Sound.play("ui_back", -6.0)
 
 
 func _hub_near(point: Vector2) -> String:
@@ -352,13 +362,17 @@ func _area_input(event: InputEvent) -> void:
 	elif MenuInput.pressed(event, "move_down"):
 		dir = Vector2.DOWN
 	if dir != Vector2.ZERO:
+		var was := _cursor
 		_move_cursor(dir)
+		if _cursor != was:
+			Sound.play("ui_move", -6.0)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var clicked := _point_near(_area_canvas.get_local_mouse_position())
 		if clicked >= 0 and clicked == _cursor:
 			_ride()
 		elif clicked >= 0:
 			_cursor = clicked
+			Sound.play("ui_move", -6.0)
 			_refresh()
 	elif event.is_action_pressed("interact") or event.is_action_pressed("use_tool") or event.is_action_pressed("ui_accept"):
 		_ride()
@@ -428,6 +442,7 @@ func _ride() -> void:
 		return
 	for stop: Dictionary in ShuttleStop.STOPS:
 		if stop.name == stop_name:
+			Sound.play("ui_select")
 			close()
 			shuttle_requested.emit(stop)
 			return
@@ -1460,12 +1475,15 @@ func _start_pick() -> void:
 func _pick_input(event: InputEvent) -> void:
 	if MenuInput.pressed(event, "move_left") or MenuInput.pressed(event, "move_up"):
 		_pick = wrapi(_pick - 1, 0, MapFog.STAMPS.size())
+		Sound.play("ui_move", -6.0)
 		_refresh()
 	elif MenuInput.pressed(event, "move_right") or MenuInput.pressed(event, "move_down"):
 		_pick = wrapi(_pick + 1, 0, MapFog.STAMPS.size())
+		Sound.play("ui_move", -6.0)
 		_refresh()
 	elif event.is_action_pressed("ui_cancel"):
 		_picking = false
+		Sound.play("ui_back", -4.0)
 		_refresh()
 	elif MenuInput.confirm(event):
 		_picking = false

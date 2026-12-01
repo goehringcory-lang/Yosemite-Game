@@ -54,6 +54,13 @@ signal device_changed
 @onready var message_label: Label = %MessageLabel
 @onready var fade: ColorRect = %Fade
 @onready var location_label: Label = %LocationLabel
+## Pickups closer together than this (ms) count as one haul (see
+## pickup_pitch): each a step higher, up to PICKUP_STEPS steps.
+const PICKUP_CHAIN_MS := 1500
+const PICKUP_STEP := 0.06
+const PICKUP_STEPS := 6
+var _pickup_chain := 0
+var _pickup_at := -100000
 @onready var info_panel: PanelContainer = %InfoPanel
 @onready var info_title: Label = %InfoTitle
 @onready var info_text: Label = %InfoText
@@ -220,7 +227,17 @@ func _on_item_added(id: String, amount: int) -> void:
 	var item := ItemDB.get_item(id)
 	if item:
 		toasts.notify(id, item.icon, item.display_name, amount)
-		Sound.play("pickup", 0.0, 0.08)
+		Sound.play("pickup", 0.0, 0.0, pickup_pitch())
+
+
+## Pickups in quick succession (a bush of berries, a handful of pine nuts)
+## climb a little in pitch, up a step each, so a good haul sings; a pause
+## starts over. Returns the pitch for this pickup.
+func pickup_pitch() -> float:
+	var now := Time.get_ticks_msec()
+	_pickup_chain = _pickup_chain + 1 if now - _pickup_at < PICKUP_CHAIN_MS else 0
+	_pickup_at = now
+	return 1.0 + PICKUP_STEP * mini(_pickup_chain, PICKUP_STEPS) + randf_range(-0.02, 0.02)
 
 
 ## A place found for the first time (Discoveries.visit): a card with the
@@ -251,7 +268,7 @@ func show_landmark(landmark: Dictionary) -> void:
 ## A hidden find taken (FindSpot): its little story, with what you took, and
 ## the story sting. The reward's own toast comes from Inventory or Gear.
 func show_find(find: Dictionary) -> void:
-	show_info(str(find.get("title", "")), "%s\n\nYou take: %s." % [str(find.get("text", "")), Finds.reward_text(find)])
+	show_info(str(find.get("title", "")), "%s\n\nYou take: %s." % [str(find.get("text", "")), Finds.reward_text(find)], false)
 	Sound.play("discover", -4.0, 0.0)
 
 
@@ -262,7 +279,7 @@ func show_rock_note(note: Dictionary, first: bool) -> void:
 	if first:
 		text += "\n\nIt goes in your Rock notes (Logbook)."
 		Sound.play("discover", -4.0, 0.0)
-	show_info(str(note.get("title", "")), text)
+	show_info(str(note.get("title", "")), text, not first)
 
 
 ## New gear is a bigger moment than a berry: it gets the brighter chime.
@@ -344,18 +361,40 @@ func _show_hints() -> void:
 	_hints_tween.tween_property(status_bar, "modulate:a", 0.0, 0.8)
 
 
-## Shows a sign's text until the player walks away from it.
-func show_info(title: String, text: String) -> void:
+## Shows a sign's text until the player walks away from it. It opens with a
+## quick grow and a soft page sound ([param sound] false leaves the sound
+## out, when the caller plays its own sting).
+func show_info(title: String, text: String, sound := true) -> void:
 	info_title.text = title
 	info_text.text = text
+	var opening := not info_panel.visible
 	info_panel.visible = true
 	info_panel.set_deferred("size", Vector2.ZERO) # shrink to fit
+	if opening:
+		# after the shrink, so it grows from the panel's real middle
+		_pop_info.call_deferred(sound)
 	if _player:
 		_info_anchor = _player.global_position
 
 
+func _pop_info(sound: bool) -> void:
+	if not info_panel.visible:
+		return
+	MenuInput.pop_in(info_panel, false)
+	if sound:
+		Sound.play("ui_open", -8.0, 0.05)
+
+
+## Puts the sign's text away at once (the game goes on as soon as it's
+## gone), with a soft page sound.
 func hide_info() -> void:
+	if not info_panel.visible:
+		return
+	MenuInput._stop(info_panel)
+	info_panel.modulate.a = 1.0
+	info_panel.scale = Vector2.ONE
 	info_panel.visible = false
+	Sound.play("ui_close", -8.0, 0.05)
 
 
 func _process(_delta: float) -> void:
