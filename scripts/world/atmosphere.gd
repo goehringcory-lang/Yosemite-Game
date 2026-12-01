@@ -15,6 +15,10 @@ const SKIP: Array[String] = []
 ## the day's own roll: summer heat, and the smoke of fall's fires.
 const SEASON_HAZE := [0.12, 0.35, 0.5, 0.04]
 
+const SHADER := preload("res://assets/shaders/atmosphere.gdshader")
+## The same grade with AirGlow's glow laid in first (see set_glow).
+const GLOW_SHADER := preload("res://assets/shaders/atmosphere_glow.gdshader")
+
 const ALPEN_DUSK := Color(1.0, 0.62, 0.5)
 const ALPEN_DAWN := Color(1.0, 0.76, 0.6)
 
@@ -33,6 +37,8 @@ var _last_alpine := -1.0
 var _last_storm := -1.0
 var _last_snowy := -1.0
 var _last_flash := -1.0
+var _last_glow := -1.0
+var _last_glow_threshold := -1.0
 ## The storm light now, eased toward Storm.dark() so a shower rolls in.
 var _storm := -1.0
 ## Lightning: seconds until the next stroke (while Storm.electric), how far
@@ -54,7 +60,7 @@ func _ready() -> void:
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
-	_mat.shader = preload("res://assets/shaders/atmosphere.gdshader")
+	_mat.shader = SHADER
 	_rect.material = _mat
 	add_child(_rect)
 	visible = false
@@ -81,6 +87,21 @@ func _alpine() -> void:
 	if amount != _last_alpine:
 		_last_alpine = amount
 		_mat.set_shader_parameter("alpine", amount)
+
+
+## Lays AirGlow's glow into the grade (as its first step, so it costs no
+## pass of its own), or takes it out at 0. [param keep] keeps the glow's
+## shader on at nothing (AirGlow warming it up while the game loads).
+func set_glow(intensity: float, threshold: float, keep := false) -> void:
+	var shader: Shader = GLOW_SHADER if intensity > 0.0 or keep else SHADER
+	if _mat.shader != shader:
+		_mat.shader = shader
+	if intensity != _last_glow:
+		_last_glow = intensity
+		_mat.set_shader_parameter("glow_intensity", intensity)
+	if threshold != _last_glow_threshold:
+		_last_glow_threshold = threshold
+		_mat.set_shader_parameter("glow_threshold", threshold)
 
 
 func _process(delta: float) -> void:

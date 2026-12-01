@@ -98,6 +98,8 @@ var _last_ao_str := -1.0
 var _last_ao_col := Vector3(-1, -1, -1)
 var _last_bounce_col := Vector3(-1, -1, -1)
 var _last_bounce_str := -1.0
+var _last_pools := -1.0
+var _air_glow: AirGlow
 var _last_sky_ao := -1.0
 var _watched_region: Region
 var _watched_entities: Node
@@ -493,6 +495,18 @@ func _update_uniforms() -> void:
 		var top_mat := _cascade_mats[CASCADE_COUNT - 1]
 		top_mat.set_shader_parameter("sky_radiance", Vector3.ZERO)
 		top_mat.set_shader_parameter("sky_ao_weight", sky_ao)
+
+	# In the evening (AirGlow's), keep the light to its strong pools, as the
+	# old glow environment's linear canvas did (see gi_composite.gdshader),
+	# easing in as the evening begins instead of switching at once.
+	if _air_glow == null:
+		_air_glow = get_parent().get_node_or_null("AirGlow") as AirGlow
+	var pools := 0.0
+	if _air_glow != null:
+		pools = clampf(_air_glow.evening / 0.06, 0.0, 1.0)
+	if pools != _last_pools:
+		_last_pools = pools
+		_composite_mat.set_shader_parameter("pools", pools)
 
 	var tint_v := Vector3(world_tint.r, world_tint.g, world_tint.b)
 	if tint_v != _last_tint:

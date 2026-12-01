@@ -72,6 +72,11 @@ func _ready() -> void:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			if node is CanvasItem or node is CanvasLayer:
 				node.visible = false
+			if node is WorldEnvironment:
+				# a hidden environment still draws: take it away (and keep
+				# it away, should the node have its own _process)
+				node.set_script(null)
+				node.environment = null
 			print("PERF off ", node.get_path())
 	if _env("PERF_CENSUS", "") != "":
 		_census()
