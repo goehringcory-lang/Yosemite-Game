@@ -34,7 +34,11 @@ const LABEL_SIDE := {
 	"wawona": Vector2(1, 0), "tuolumne_meadows": Vector2(-1, -1),
 }
 const MAP_POS := Vector2(6, 7)
-const INFO_RECT := Rect2(212, 7, 262, 256)
+## The window the park map shows through: wider than the picture, so zoomed
+## in it fills most of the screen; zoomed right out the picture sits in the
+## middle of it on bare parchment.
+const WINDOW := Vector2(316, 256)
+const INFO_RECT := Rect2(332, 7, 142, 256)
 const AREA_BOX := Rect2(6, 18, 468, 222)
 const FONT_SIZE := 8
 ## Signs may slide this far (pixels) from their spot to clear a neighbor.
@@ -85,11 +89,17 @@ const CURSOR_SPEED := 50.0
 const CURSOR_FAST := 130.0
 ## How near (screen pixels) the cursor must be to settle on a marker.
 const HOVER_REACH := 7.0
-const ZOOM_MAX := 2
+const ZOOM_MAX := 4
+## Looking around, the map opens this close, centered on you: near enough to
+## tell the areas apart, far enough to see the country around.
+const ZOOM_OPEN := 3
 ## Colors of the stamps (MapFog.STAMPS), and the tracked target's ring.
 const STAMP_COLORS := {"star": Color("f1cf6a"), "tent": Color("d9783a"), "fish": Color("6fb3d2"), "flower": Color("e58bb4"), "climb": Color("c9c2b4")}
 const TRACK_RING := Color("f5eee0")
 const AREA_DOT := Color("e4ddcc")
+## The trails between walked areas, and how close the map must be to show them.
+const TRAIL_INK := Color(0.29, 0.19, 0.12, 0.75)
+const TRAIL_ZOOM := 2
 
 var _tab := Tab.PARK
 var _travel := false
@@ -161,6 +171,9 @@ var _hover: Dictionary = {}
 var _picking := false
 var _pick := 0
 var _park_clip: Control
+var _parchment: ColorRect
+## _trail_lines, worked out when the map opens.
+var _trails: Array = []
 var _park_layers: Control
 var _fog_rect: TextureRect
 var _fog_version := -1
@@ -195,6 +208,7 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	var place := region.place_at(player_position)
 	_here_name = place.display_name if place else region.display_name
 	_targets = QuestTarget.all()
+	_trails = _trail_lines()
 	_legs.clear()
 	# from a stop along a road (Badger Pass, Hetch Hetchy), priced from here
 	for leg in Park.legs_from_region(region.region_id, _hub_here):
@@ -220,6 +234,10 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	# Out past the edge of the picture (up at Crane Flat, say), it opens on the park map.
 	_tab = Tab.AREA if not _view.is_empty() and not travel and _on_view(_here) else Tab.PARK
 	_start_cursor()
+	if _looking():
+		_set_zoom(ZOOM_OPEN)
+	else:
+		_set_zoom(1)
 	_refresh()
 	if not visible:
 		Sound.play("ui_open", -2.0)
@@ -499,6 +517,14 @@ func _fit_info() -> void:
 		_acts_label.add_theme_font_size_override("font_size", size)
 		if _info_panel.get_combined_minimum_size().y <= INFO_RECT.size.y:
 			return
+	# the note is narrow beside the wide map: drop the list of things to
+	# do, then all but the description's first sentence
+	_acts_label.text = ""
+	if _info_panel.get_combined_minimum_size().y <= INFO_RECT.size.y:
+		return
+	var cut := _desc_label.text.find(". ")
+	if cut > 0:
+		_desc_label.text = _desc_label.text.substr(0, cut + 1)
 
 
 func _button(keyboard: String) -> String:
@@ -626,7 +652,7 @@ func _draw_park() -> void:
 ## Baseline of a hub's name: its preferred side of the marker, or the nearest
 ## spot around it that stays off the route, the markers and the other names.
 func _park_label_at(p: Vector2, size: Vector2, side: Vector2, route: PackedVector2Array, markers: Array[Rect2], taken: Array[Rect2]) -> Vector2:
-	var bounds := Rect2(Vector2.ZERO, PARK_MAP.get_size())
+	var bounds := Rect2(Vector2.ZERO, WINDOW)
 	var best := p
 	var best_cost := INF
 	var tries := 0
@@ -930,14 +956,15 @@ func _draw_park_marker() -> void:
 	var home := _home_lonlat()
 	if home != Vector2.INF:
 		_draw_home_flag(_park_marker, _map_point(home) + Vector2(0, -4))
-	_draw_pin(_park_marker, _map_point(_here))
 	if _looking():
 		_draw_tracked_ring(_park_marker)
 		_draw_cursor(_park_marker)
 		if _tab == Tab.PARK and not _picking:
 			_draw_hover_label(_park_marker)
-		if _picking:
-			_draw_picker(_park_marker)
+	# you are always on top
+	_draw_pin(_park_marker, _map_point(_here))
+	if _looking() and _picking:
+		_draw_picker(_park_marker)
 
 
 ## Where the homestead's "something new" flag goes on the park map, or
@@ -1059,7 +1086,7 @@ func _draw_frame(canvas: Control, picture: Rect2) -> void:
 ## The park map's frame and plank backdrop; the picture sits at MAP_POS.
 func _draw_park_frame() -> void:
 	_draw_planks(_park_frame)
-	_draw_frame(_park_frame, Rect2(MAP_POS, PARK_MAP.get_size()))
+	_draw_frame(_park_frame, Rect2(MAP_POS, WINDOW))
 
 
 func _route_ready(route_id: String) -> bool:
@@ -1206,10 +1233,15 @@ func _build() -> void:
 	# The picture and its fog sit in a clipped window, scaled for the zoom.
 	_park_clip = Control.new()
 	_park_clip.position = MAP_POS
-	_park_clip.size = PARK_MAP.get_size()
+	_park_clip.size = WINDOW
 	_park_clip.clip_contents = true
 	_park_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_view.add_child(_park_clip)
+	_parchment = ColorRect.new()
+	_parchment.size = WINDOW
+	_parchment.color = PARCHMENT
+	_parchment.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_park_clip.add_child(_parchment)
 	_park_layers = Control.new()
 	_park_layers.size = PARK_MAP.get_size()
 	_park_layers.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1225,7 +1257,7 @@ func _build() -> void:
 	_park_layers.add_child(_fog_rect)
 	_park_canvas = Control.new()
 	_park_canvas.position = MAP_POS
-	_park_canvas.size = PARK_MAP.get_size()
+	_park_canvas.size = WINDOW
 	_park_canvas.clip_contents = true
 	_park_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_canvas.draw.connect(_draw_park)
@@ -1244,7 +1276,7 @@ func _build() -> void:
 	panel.clip_contents = true
 	_info_panel = panel
 	_name_label = _label(box)
-	_name_label.add_theme_font_size_override("font_size", 17)
+	_name_label.add_theme_font_size_override("font_size", 14)
 	_name_label.add_theme_color_override("font_color", GOLD)
 	_sub_label = _label(box)
 	_sub_label.add_theme_font_size_override("font_size", 9)
@@ -1257,6 +1289,7 @@ func _build() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	_route_label = _label(box)
+	_route_label.add_theme_font_size_override("font_size", 8)
 	_hint_label = _label(box, true)
 	# dim words, but keycaps at full strength, like the menus' footers
 	_hint_label.add_theme_color_override("font_color", DIM)
@@ -1369,31 +1402,41 @@ func _steer_cursor(delta: float) -> void:
 		_park_marker.queue_redraw()
 
 
-## Zoomed in, the view slides to keep the cursor away from its edges.
+## Zoomed in, the view slides to keep the cursor away from its edges. Where
+## the window is wider than the picture, the picture sits in its middle.
 func _follow_cursor() -> void:
-	if _zoom == 1:
-		_pan = Vector2.ZERO
-		return
 	var size := Vector2(PARK_MAP.get_size())
-	var window := size / float(_zoom)
+	var window := WINDOW / float(_zoom)
 	var margin := window * 0.25
 	var pan := _pan
 	pan.x = clampf(pan.x, _cursor_at.x - window.x + margin.x, _cursor_at.x - margin.x)
 	pan.y = clampf(pan.y, _cursor_at.y - window.y + margin.y, _cursor_at.y - margin.y)
-	_pan = pan.clamp(Vector2.ZERO, size - window).floor()
+	_pan = _clamp_pan(pan)
 	_park_layers.position = -_pan * float(_zoom)
+
+
+## [param pan] kept on the picture (or centered, on an axis the window
+## outgrows).
+func _clamp_pan(pan: Vector2) -> Vector2:
+	var size := Vector2(PARK_MAP.get_size())
+	var window := WINDOW / float(_zoom)
+	for axis in 2:
+		if window[axis] >= size[axis]:
+			pan[axis] = (size[axis] - window[axis]) / 2.0
+		else:
+			pan[axis] = clampf(pan[axis], 0.0, size[axis] - window[axis])
+	return pan.floor()
 
 
 func _set_zoom(zoom: int) -> void:
-	_zoom = zoom
+	_zoom = clampi(zoom, 1, ZOOM_MAX)
 	_park_layers.scale = Vector2(_zoom, _zoom)
-	if _zoom > 1:
-		# centered on the cursor
-		var window := Vector2(PARK_MAP.get_size()) / float(_zoom)
-		_pan = (_cursor_at - window / 2.0).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - window).floor()
-	_follow_cursor()
+	# centered on the cursor
+	var window := WINDOW / float(_zoom)
+	_pan = _clamp_pan(_cursor_at - window / 2.0)
 	_park_layers.position = -_pan * float(_zoom)
-	_hover_nearest()
+	if _looking():
+		_hover_nearest()
 	_refresh()
 
 
@@ -1442,6 +1485,102 @@ func _build_markers() -> void:
 		_markers.append({"kind": "home", "id": Camp.REGION, "label": "New at your homestead", "lonlat": home, "region": Camp.REGION})
 
 
+## The trails between the areas you've walked, as the map's dotted lines:
+## whole between two you've walked, a short stub into one you haven't. Each
+## is [a, b (longitude/latitude), whole], worked out on opening.
+func _trail_lines() -> Array:
+	var out: Array = []
+	var seen := {}
+	for id: String in MapFog.visited:
+		var a := MapFog.region_lonlat(id)
+		if a == Vector2.INF or not TravelNet.has_region(id):
+			continue
+		for way: Dictionary in TravelNet.ways_from(id):
+			if not way.mode in ["walk", "trail", "door", "road"]:
+				continue
+			var to := str(way.to)
+			if bool(TravelNet.graph().get(to, {}).get("indoors", false)):
+				continue
+			var key := "%s>%s" % [to, id] if to < id else "%s>%s" % [id, to]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var b := MapFog.region_lonlat(to)
+			if b == Vector2.INF or a.distance_to(b) < 0.0005:
+				continue
+			out.append([a, b, MapFog.visited.has(to)])
+	return out
+
+
+func _draw_trails(canvas: Control) -> void:
+	for line: Array in _trails:
+		var a := _map_point(line[0]) + Vector2(0.5, 0.5)
+		var b := _map_point(line[1]) + Vector2(0.5, 0.5)
+		if not bool(line[2]):
+			b = a.lerp(b, 0.45)
+		_dotted(canvas, a, b, TRAIL_INK, 1.0, 2.0, 2.0)
+
+
+## The way to what you track, from where you stand, over the trails and
+## roads (Tracker.route): a gold dashed line, drawn over fog too, without
+## clearing it.
+func _draw_route(canvas: Control) -> void:
+	var points := _route_points()
+	if points.size() < 2:
+		return
+	var screen := PackedVector2Array()
+	for lonlat: Vector2 in points:
+		screen.append(_map_point(lonlat) + Vector2(0.5, 0.5))
+	for i in range(1, screen.size()):
+		_dotted(canvas, screen[i - 1], screen[i], INK, 3.0, 4.0, 2.0)
+	for i in range(1, screen.size()):
+		_dotted(canvas, screen[i - 1], screen[i], GOLD, 1.0, 4.0, 2.0)
+
+
+## The tracked trip's points (longitude/latitude), or none: where you are,
+## each area the way passes, and the target, with roads along their bends.
+func _route_points() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var target := MapFog.tracked
+	if target.is_empty() or _region == null:
+		return out
+	var goal := MapFog._v2(target.lonlat)
+	var goal_region := str(target.get("region", ""))
+	if goal_region == "":
+		goal_region = Tracker.nearest_region(goal)
+	if goal_region == _region.region_id or goal_region == "":
+		return PackedVector2Array([_here, goal])
+	var trip := Tracker.route(_region.region_id, goal_region)
+	if trip.is_empty():
+		return out
+	var at := _here
+	out.append(at)
+	for step: Dictionary in trip.steps:
+		var next := MapFog.region_lonlat(str(step.to))
+		if next == Vector2.INF:
+			continue
+		var bends := TripRoute.route_lonlats({"from": at, "to": next, "from_region": step.from, "to_region": step.to, "on_foot": not step.mode in ["drive", "road"]})
+		for i in range(1, bends.size()):
+			out.append(bends[i])
+		at = next
+	if goal.distance_to(at) > 0.0003:
+		out.append(goal)
+	return out
+
+
+## A dashed line, [param dash] on and [param gap] off, in canvas pixels.
+func _dotted(canvas: Control, a: Vector2, b: Vector2, color: Color, width: float, dash: float, gap: float) -> void:
+	var length := a.distance_to(b)
+	if length < 0.5:
+		return
+	var dir := (b - a) / length
+	var t := 0.0
+	while t < length:
+		var end := minf(t + dash, length)
+		canvas.draw_line(a + dir * t, a + dir * end, color, width)
+		t = end + gap
+
+
 ## Trailheads you've found, from the Trailheads autoload when the game has
 ## one (they're how you travel on foot between them).
 func _trailheads() -> Array[Dictionary]:
@@ -1470,9 +1609,10 @@ func _look_input(event: InputEvent) -> void:
 			_track_hover()
 		_refresh()
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_set_zoom(ZOOM_MAX if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		_set_zoom(_zoom + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1))
 	elif event.is_action_pressed("assist"):
-		_set_zoom(1 if _zoom > 1 else ZOOM_MAX)
+		# Shift steps in to the closest view, then back out to the whole park
+		_set_zoom(_zoom + 1 if _zoom < ZOOM_MAX else 1)
 	elif event.is_action_pressed("use_tool"):
 		if _hover.get("kind", "") == "stamp":
 			MapFog.remove_stamp(int(_hover.index))
@@ -1536,8 +1676,9 @@ func _refresh_look_info() -> void:
 	if kind != "":
 		e_text = "Stop tracking" if tracked else "Track"
 	var space_text := "Remove" if kind == "stamp" else "Stamp"
-	var zoom_text := "Zoom out" if _zoom > 1 else "Zoom in"
-	_hint_label.text = "[%s] Move   [%s] %s   [%s] %s   [%s] %s\n[%s] Close   [%s] Area" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("M"), _button("Tab")]
+	var zoom_text := "Whole park" if _zoom >= ZOOM_MAX else "Zoom in"
+	# two to a line, to fit the narrow note
+	_hint_label.text = "[%s] Move   [%s] %s\n[%s] %s   [%s] %s\n[%s] Close   [%s] Area" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("M"), _button("Tab")]
 	if _picking:
 		var stamp: String = MapFog.STAMPS[_pick]
 		_name_label.text = "Put down a stamp"
@@ -1583,10 +1724,34 @@ func _refresh_look_info() -> void:
 			_desc_label.text = "The map fills in as you go. Walk, drive and climb; from a high lookout you can see the country all around."
 			_acts_label.text = "Stamps: %d of %d." % [MapFog.stamps.size(), MapFog.MAX_STAMPS]
 			_route_label.text = ""
+	if _route_label.text == "" and not tracked:
+		_route_label.text = _following_text()
+
+
+## "Following May Lake: McGee Lake Trail next, about 6 h.", or "" when
+## nothing is followed (the gold dashes on the map are its way).
+func _following_text() -> String:
+	var target := MapFog.tracked
+	if target.is_empty() or _region == null:
+		return ""
+	var label := str(target.get("label", ""))
+	var goal_region := str(target.get("region", ""))
+	if goal_region == "":
+		goal_region = Tracker.nearest_region(MapFog._v2(target.lonlat))
+	if goal_region == _region.region_id:
+		return "Following %s: it's in this area." % label
+	var exit := Tracker.best_exit(_region, MapFog._v2(target.lonlat), goal_region)
+	if exit.is_empty():
+		return "Following %s." % label
+	var time := " about %s" % Tracker.time_text(int(exit.minutes)) if int(exit.get("minutes", 0)) > 0 else ""
+	return "Following %s: %s next,%s." % [label, exit.label, time] if time != "" else "Following %s: %s next." % [label, exit.label]
 
 
 ## Areas you've walked, stamps and trailheads, under the hubs' markers.
 func _draw_open_world(canvas: Control) -> void:
+	if _zoom >= TRAIL_ZOOM:
+		_draw_trails(canvas)
+	_draw_route(canvas)
 	for marker: Dictionary in _markers:
 		var p := _map_point(marker.lonlat)
 		match marker.kind:
@@ -1608,6 +1773,10 @@ func _draw_hover_label(canvas: Control) -> void:
 		var text := str(_hover.label)
 		var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 		var at := (p + Vector2(-width / 2.0, -9.0)).floor()
+		# below the marker instead when it would cover the "you are here" pin
+		var pin := _map_point(_here)
+		if Rect2(at + Vector2(-3, -8), Vector2(width + 6.0, 11.0)).intersects(Rect2(pin - Vector2(6, 12), Vector2(12, 14))):
+			at.y = p.y + 14.0
 		at.x = clampf(at.x, 4.0, canvas.size.x - width - 4.0)
 		at.y = clampf(at.y, 10.0, canvas.size.y - 4.0)
 		_plaque(canvas, at + Vector2(-3, -8), Vector2(width + 6.0, 11.0), SIGN_GOLD, SIGN_GOLD_SHADE, SIGN_GOLD_LIGHT, 1.0)

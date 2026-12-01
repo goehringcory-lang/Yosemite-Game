@@ -136,6 +136,7 @@ func _ready() -> void:
 	var map: ParkMap = world.park_map
 	map._unhandled_input(_key("ui_focus_next"))
 	check(map._tab == ParkMap.Tab.PARK and map._looking(), "Tab shows the park map, looking around")
+	check(Rect2(Vector2(16, 16), ParkMap.WINDOW - Vector2(32, 32)).has_point(map._map_point(map._here)), "it opens with you well inside the window (%s)" % map._map_point(map._here))
 	check(map._fog_rect.texture != null, "the fog is drawn on it")
 	map._hover_nearest()
 	check(map._hover.get("kind", "") in ["area", "hub", "trailhead"], "the cursor starts on where you are (%s)" % map._hover.get("label", ""))
@@ -153,10 +154,13 @@ func _ready() -> void:
 	check(MapFog.tracked.get("kind", "") == "stamp", "[E] on it tracks it")
 	map._unhandled_input(_key("use_tool"))
 	check(MapFog.stamps.is_empty() and MapFog.tracked.is_empty(), "[Space] takes it up")
+	check(map._zoom == ParkMap.ZOOM_OPEN, "looking around, the map opens zoomed in (%d)" % map._zoom)
 	map._unhandled_input(_key("assist"))
-	check(map._zoom == 2 and map._park_layers.scale == Vector2(2, 2), "[Shift] zooms in")
+	check(map._zoom == ParkMap.ZOOM_OPEN + 1 and map._park_layers.scale == Vector2(map._zoom, map._zoom), "[Shift] zooms in")
 	map._unhandled_input(_key("assist"))
-	check(map._zoom == 1, "and out")
+	check(map._zoom == 1, "and back out to the whole park")
+	var pin := map._map_point(map._here)
+	check(Rect2(Vector2.ZERO, ParkMap.WINDOW).has_point(pin), "the whole park fits the window, you in it (%s)" % pin)
 	check(map._info_panel.get_combined_minimum_size().y <= ParkMap.INFO_RECT.size.y, "the note fits its panel")
 	map.close()
 

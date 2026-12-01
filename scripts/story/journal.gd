@@ -236,6 +236,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		show_tab((asked if asked >= 0 else wrapi(_tab + turn, 0, Tab.size())) as Tab)
 		Sound.play("ui_move")
 		get_viewport().set_input_as_handled()
+	elif _tab == Tab.QUESTS and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+		follow_next()
+		get_viewport().set_input_as_handled()
 	elif _uses_slots():
 		var step := Vector2i(MenuInput.horizontal(event), MenuInput.vertical(event))
 		if step != Vector2i.ZERO:
@@ -343,6 +346,9 @@ func _refresh_hints() -> void:
 	var close_key := "Y/B" if _tab == Tab.JOURNAL else "B"
 	_footer.text = "%s   [%s] Next tab   [%s] Close" % [move, MenuInput.button(tree, "Tab", "LB/RB"),
 		MenuInput.button(tree, "%s/Esc" % TAB_KEYS[_tab], close_key)]
+	if _tab == Tab.QUESTS and not followable().is_empty():
+		var now := _following()
+		_footer.text = "[%s] %s   %s" % [MenuInput.button(tree, "E", "A"), "Follow the next" if now != null else "Follow on map", _footer.text]
 
 
 ## "More below" with a down arrow while there's more page below, "More above" with an up arrow at the end of a long page.
@@ -744,6 +750,63 @@ func _perks() -> void:
 
 # ---------------------------------------------------------------- the Quests tab
 
+## The quests you can follow on the map from here, the main story first,
+## each with its target (QuestTarget): [{quest, region}].
+func followable() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	var quests: Array[QuestData] = []
+	for target: Dictionary in QuestTarget.all():
+		quests.append(target.quest)
+	for quest: QuestData in QuestLog.QUESTS:
+		if QuestLog.active.has(quest.id):
+			quests.append(quest)
+	for quest: QuestData in quests:
+		if seen.has(quest.id):
+			continue
+		seen[quest.id] = true
+		var target := QuestTarget.for_quest(quest)
+		if target.is_empty() or MapFog.region_lonlat(str(target.region)) == Vector2.INF:
+			continue
+		out.append({"quest": quest, "region": str(target.region)})
+	return out
+
+
+## The quest you follow on the map now, or null.
+func _following() -> QuestData:
+	if str(MapFog.tracked.get("kind", "")) != "quest":
+		return null
+	return QuestLog.get_quest(str(MapFog.tracked.get("id", "")))
+
+
+## [E] on the Quests tab: follow the next quest on the map (the main story
+## first), and after the last one, nothing. The pointer on screen and the
+## park map's route lead the way.
+func follow_next() -> void:
+	var list := followable()
+	if list.is_empty():
+		return
+	var now := _following()
+	var index := -1
+	for i in list.size():
+		if now != null and list[i].quest.id == now.id:
+			index = i
+	var hud := get_tree().get_first_node_in_group("hud")
+	if index + 1 >= list.size():
+		MapFog.untrack()
+		Sound.play("ui_back", -4.0)
+		if hud and hud.has_method("show_message"):
+			hud.show_message("Not following anything on the map.")
+	else:
+		var pick: Dictionary = list[index + 1]
+		var at := MapFog.region_lonlat(pick.region)
+		MapFog.track({"kind": "quest", "id": pick.quest.id, "label": pick.quest.title, "lonlat": at, "region": pick.region})
+		Sound.play("ui_select", -4.0)
+		if hud and hud.has_method("show_message"):
+			hud.show_message("Following %s: %s." % [pick.quest.title, MapFog.region_name(pick.region)])
+	_refresh()
+
+
 func _quests_page() -> void:
 	# The trunk: the search for the lost Guardian (StoryTree).
 	_heading("The Lost Guardian")
@@ -940,6 +1003,9 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := Label.new()
 	title.text = quest.title + ("  · from %s" % giver.display_name if giver else "")
+	var followed := _following()
+	if followed != null and followed.id == quest.id:
+		title.text += "  · on your map"
 	title.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
 	words.add_child(title)
 	var step := Label.new()
