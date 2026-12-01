@@ -1,0 +1,119 @@
+{
+ "guardian_cave": {
+  "decals": [
+   {
+    "name": "CaveFloor",
+    "tex": "res://assets/sprites/cave/dressing/cave_floor.png",
+    "x": 0,
+    "y": 0,
+    "z": -7
+   }
+  ],
+  "pieces": [
+   {
+    "foot": [
+     96,
+     22
+    ],
+    "look": {
+     "text": "A bed of fir boughs with a gray wool blanket folded back and a rolled coat for a pillow. The boughs are brown and dry. Nobody has slept here in a long time.",
+     "thing": "bed"
+    },
+    "name": "BoughBed",
+    "tex": "res://assets/sprites/cave/dressing/bough_bed.png",
+    "x": 268,
+    "y": 252
+   },
+   {
+    "foot": [
+     64,
+     18
+    ],
+    "look": {
+     "text": "A ring of stones, black inside and cold for years. The pot on it has been dented and hammered back out more than once.",
+     "thing": "fire ring"
+    },
+    "name": "FireRing",
+    "tex": "res://assets/sprites/cave/dressing/fire_ring.png",
+    "x": 700,
+    "y": 256
+   },
+   {
+    "foot": [
+     76,
+     12
+    ],
+    "look": {
+     "text": "Things set by on a slab: a jar of dried apple, a tin cup, two apple cores and a flour sack folded small. Whoever lived here wasted nothing.",
+     "thing": "ledge"
+    },
+    "name": "Ledge",
+    "tex": "res://assets/sprites/cave/dressing/ledge.png",
+    "x": 600,
+    "y": 214
+   },
+   {
+    "foot": [
+     18,
+     8
+    ],
+    "frames": 2,
+    "light": {
+     "color": "ffbc70",
+     "flicker": 0.3,
+     "head": 12,
+     "radius": 120.0,
+     "strength": 0.95
+    },
+    "name": "Candle",
+    "tex": "res://assets/sprites/cave/dressing/candle.png",
+    "x": 392,
+    "y": 212
+   },
+   {
+    "foot": [
+     8,
+     6
+    ],
+    "look": {
+     "text": "An oak walking stick, worn pale where a hand held it, leaning where its owner left it.",
+     "thing": "walking stick"
+    },
+    "name": "WalkingStick",
+    "tex": "res://assets/sprites/cave/dressing/walking_stick.png",
+    "x": 52,
+    "y": 318
+   },
+   {
+    "foot": [
+     52,
+     16
+    ],
+    "look": {
+     "text": "Scratches on the face of the rock, in fives. A great many fives.",
+     "thing": "scratches"
+    },
+    "name": "TallyRock",
+    "tex": "res://assets/sprites/cave/dressing/tally_rock.png",
+    "x": 904,
+    "y": 330
+   },
+   {
+    "foot": [
+     52,
+     14
+    ],
+    "name": "Kindling",
+    "tex": "res://assets/sprites/cave/dressing/kindling.png",
+    "x": 72,
+    "y": 486
+   },
+   {
+    "name": "Ferns",
+    "tex": "res://assets/sprites/cave/dressing/ferns.png",
+    "x": 902,
+    "y": 470
+   }
+  ]
+ }
+}

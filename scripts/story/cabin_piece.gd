@@ -199,6 +199,8 @@ func get_prompt() -> String:
 		return "Read Lamon's note"
 	if piece.id == "table" and Camp.can_harvest("table"):
 		return "Take a loaf from the bread box"
+	if _warms():
+		return "Warm your hands"
 	return "Look at the %s" % str(piece.name).to_lower()
 
 
@@ -209,6 +211,12 @@ func interact(_player: Player) -> void:
 		Camp.note_read = true
 		_read_note()
 		return
+	if _warms():
+		get_tree().call_group("hud", "show_message", RoomFixture.warm_line("stove" if piece.id == "kitchen" else "hearth", GameClock.season, Warmth.has_jacket()))
+		Warmth.warm_up()
+		return
+	if piece.id == "hearth" or piece.id == "kitchen":
+		set_meta("looked", true)
 	Camp.mark_seen(piece.id)
 	var picked := Camp.harvest(piece.id)
 	if picked != "":
@@ -216,6 +224,13 @@ func interact(_player: Player) -> void:
 		get_tree().call_group("hud", "show_message", "From the bread box: %s. Bridget Degnan's doing, somehow." % picked)
 		return
 	get_tree().call_group("hud", "show_info", piece.name, Camp.describe(piece.id))
+
+
+## True for the hearth and the cookstove inside, once you've read about them
+## (here, this visit): from then on you warm your hands there
+## (RoomFixture.warm_line).
+func _warms() -> bool:
+	return (piece.id == "hearth" or piece.id == "kitchen") and not Warmth.outdoors and has_meta("looked")
 
 
 # ------------------------------------------------------------------ drawing

@@ -10,7 +10,9 @@ extends RefCounted
 ##     (Player, [method speed_factor], [method is_cold]).
 ##   - On the wall, a night without a portaledge leaves you stiff and the
 ##     afternoon snow goes to slush (ClimbState.has_puffy cancels both).
-## With the jacket, both go away for good. The quest stays on offer all
+## With the jacket, both go away for good. Warming your hands at a hearth or
+## a stove indoors (RoomFixture) keeps the cold off for a couple of hours
+## even without it ([method warm_up]). The quest stays on offer all
 ## winter, so missing the deadline never locks you out.
 ##
 ## The mornings of late fall carry a nudge until you have it
@@ -32,8 +34,28 @@ const NUDGES := {
 }
 const FIRST_SNOW_NOTE := "Winter's here, and you don't have a down jacket. You'll walk slower out in the cold. Marty at the Mountain Shop can still fit you."
 
+## How long a warm-up at an indoor fire keeps the cold off, in game minutes.
+const WARM_MINUTES := 120
+
 ## Set by World as the player arrives in a region: false indoors.
 static var outdoors := true
+## The game minute (see [method now]) a warm-up by a fire lasts until; -1 for none.
+static var warm_until := -1
+
+
+## The game's minutes since the start of year 1: a clock that only goes forward.
+static func now() -> int:
+	return (((GameClock.year - 1) * 4 + GameClock.season) * GameClock.DAYS_PER_SEASON + GameClock.day - 1) * 1440 + GameClock.minutes
+
+
+## Warms you at a fire: the winter cold won't slow you for WARM_MINUTES.
+static func warm_up() -> void:
+	warm_until = now() + WARM_MINUTES
+
+
+## True while a warm-up at a fire still keeps the cold off.
+static func warmed() -> bool:
+	return warm_until >= 0 and now() < warm_until
 
 
 static func has_jacket() -> bool:
@@ -42,7 +64,7 @@ static func has_jacket() -> bool:
 
 ## True while the winter cold gets to you: outdoors, in winter, no jacket.
 static func is_cold() -> bool:
-	return outdoors and GameClock.season == GameClock.Season.WINTER and not has_jacket()
+	return outdoors and GameClock.season == GameClock.Season.WINTER and not has_jacket() and not warmed()
 
 
 ## What the cold does to your walking speed (1 when it doesn't).
