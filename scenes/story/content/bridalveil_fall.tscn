@@ -6,5 +6,5 @@
 [node name="BridalveilFallStory" type="Node2D"]
 
 [node name="HigherCathedralSpire" parent="." instance=ExtResource("1_r")]
-position = Vector2(1616, 368)
+position = Vector2(1744, 1200)
 route = ExtResource("2_r")

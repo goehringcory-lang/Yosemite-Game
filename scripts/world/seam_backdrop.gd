@@ -384,8 +384,28 @@ static func painting_depth(region: Region) -> float:
 		var art := child as Sprite2D
 		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
 			continue
-		deepest = maxf(deepest, art.position.y + art.texture.get_height() * art.scale.y)
+		deepest = maxf(deepest, art.position.y + _drawn_height(art.texture) * art.scale.y)
 	return deepest
+
+
+## How far down [param tex] has anything drawn: a vista below an overlook is
+## a map-sized picture that is clear below the drop (Tunnel View's ends a
+## third of the way down), so the woods over a join stop where it does.
+static var _drawn_heights := {}
+static func _drawn_height(tex: Texture2D) -> float:
+	var key: Variant = tex.resource_path if tex.resource_path != "" else tex.get_instance_id()
+	if _drawn_heights.has(key):
+		return _drawn_heights[key]
+	var height := float(tex.get_height())
+	var img := tex.get_image()
+	if img != null:
+		if img.is_compressed():
+			img.decompress()
+		var used := img.get_used_rect()
+		if used.has_area():
+			height = float(used.end.y)
+	_drawn_heights[key] = height
+	return height
 
 
 ## The woods' columns over the joins of [param maps] (Rect2s in one frame,

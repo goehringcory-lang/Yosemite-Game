@@ -9,9 +9,8 @@ extends Node
 ## Exit code is the number of failed checks.
 
 const REGIONS_DIR := "res://scenes/regions/"
-## Doubled plants in areas another piece of work is rebuilding (the west end):
-## left to it, and dropped from here once its scenes land.
-const KNOWN_TWINS := ["el_capitan_meadow/PlantCattails218", "tunnel_view/PlantManzanita186"]
+## Doubled plants left for another piece of work to clear ("region/Node").
+const KNOWN_TWINS: Array[String] = []
 
 var failures := 0
 
