@@ -28,8 +28,8 @@ const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again 
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, CAMERA_MOVES, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Camera moves", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
@@ -47,6 +47,7 @@ const SETTING_HELP := [
 	"Low uses a simpler renderer for older computers. A change takes effect when you next start the game.",
 	"Trees and plants sway and gusts cross the grass. Off keeps them still.",
 	"The view gives a small shake at a few big moments: thunder, a wax box flaring, a big fish landed. Off keeps it still.",
+	"The view looks ahead as you walk, opens out at the big lookouts, frames who you talk to and pauses at the first sight of a view. Off keeps it centred on you.",
 	"Little signs at the screen's edge point to Half Dome, El Capitan and the other landmarks, a ? to places you haven't found, and a pin to whatever you track on the park map.",
 	"Show a region's name across the screen the first time you arrive.",
 	"How loud the whole game is.",
@@ -926,6 +927,8 @@ func change_setting(which: int, step: int) -> void:
 			Settings.wind = not Settings.wind
 		Setting.SCREEN_SHAKE:
 			Settings.screen_shake = not Settings.screen_shake
+		Setting.CAMERA_MOVES:
+			Settings.camera_moves = not Settings.camera_moves
 		Setting.WAYFINDING:
 			Settings.wayfinding = not Settings.wayfinding
 		Setting.ARRIVAL_TITLES:
@@ -1120,6 +1123,8 @@ func _setting_value(which: int) -> String:
 			value = "On" if Settings.wind else "Off"
 		Setting.SCREEN_SHAKE:
 			value = "On" if Settings.screen_shake else "Off"
+		Setting.CAMERA_MOVES:
+			value = "On" if Settings.camera_moves else "Off"
 		Setting.WAYFINDING:
 			value = "On" if Settings.wayfinding else "Off"
 		Setting.ARRIVAL_TITLES:
