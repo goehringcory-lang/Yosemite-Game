@@ -113,6 +113,7 @@ var _checked_minutes := -1
 ## their stop: when they're made, the doors laid over the region after them
 ## (and their doorsteps, see _off_doorsteps) aren't there yet.
 var _settled := false
+var _last_jump := 0
 ## What they bump into when not walking between stops. On the way (by the
 ## walk grid's open ground) they pass through people, and you through them,
 ## rather than jam in a crowd at a door or stand in a doorway you come out of.
@@ -151,6 +152,9 @@ const TRAVEL_SPEED := 56.0
 ## Minutes the clock can move between two looks before it counts as a jump
 ## (see _keep_up).
 const JUMP_MINUTES := 30
+## A jump this long (a night's sleep, a long trip) puts them at their stop
+## even in sight: you weren't watching the hours go by.
+const LONG_JUMP := 120
 ## How far people keep from a doorstep when they stop by a building.
 const KEEP_OFF_DOOR := 52.0
 const DOORSTEP_DEPTH := 80.0
@@ -609,6 +613,9 @@ func _refresh_stay() -> void:
 func _process(delta: float) -> void:
 	_idle_life(delta)
 	_routine_check -= delta
+	# a jump of the clock is seen at once, not at the next look
+	if _checked_minutes >= 0 and _jump_size() > JUMP_MINUTES:
+		_routine_check = 0.0
 	# Visitors keep hours; people with quests keep a timetable if they have
 	# one (always out: they stand at their first stop overnight).
 	if _routine_check > 0.0 or character == null or (not character.visitor and _stops.is_empty()):
@@ -652,8 +659,8 @@ func _process(delta: float) -> void:
 ## test), they're put straight at the stop the new hour has them at rather
 ## than walking there in front of you.
 func _keep_up() -> void:
-	var jumped := _checked_minutes >= 0 and absi(GameClock.minutes - _checked_minutes) > JUMP_MINUTES \
-		and absi(GameClock.minutes - _checked_minutes) < 24 * 60 - JUMP_MINUTES
+	_last_jump = _jump_size() if _checked_minutes >= 0 else 0
+	var jumped := _last_jump > JUMP_MINUTES
 	_checked_minutes = GameClock.minutes
 	if _routine_region != "" and _date_key() != _routine_date:
 		var kind := _day_kind
@@ -663,7 +670,7 @@ func _keep_up() -> void:
 	_settled = true
 	if first and _stop >= 0 and _stop < _stops.size() and _stops[_stop][1] != spot and _route.is_empty():
 		jumped = true
-	elif not jumped or _on_screen():
+	elif not jumped or (_on_screen() and _last_jump < LONG_JUMP):
 		return
 	if (character and character.visitor and not _out) or _heading_home:
 		return
@@ -687,6 +694,13 @@ func _on_screen() -> bool:
 		return false
 	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	return view.grow(32.0).has_point(global_position)
+
+
+## Minutes the clock has moved since the last look, either way round the
+## day (a jump from 11 PM to 1 AM is two hours).
+func _jump_size() -> int:
+	var moved := absi(GameClock.minutes - _checked_minutes)
+	return mini(moved, 24 * 60 - moved)
 
 
 ## Today's stops from their routine (Routines.stops_for).
