@@ -2276,14 +2276,6 @@ collision_mask = 0
 texture = ExtResource("26_v2n5s")
 offset = Vector2(0, -30)
 
-[node name="PlantCattails208" type="StaticBody2D" parent="Entities" unique_id=1019996152]
-position = Vector2(1645.147, 1052.215)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/PlantCattails208" unique_id=200165120]
-texture = ExtResource("26_v2n5s")
-offset = Vector2(0, -30)
-
 [node name="PlantFernA209" type="StaticBody2D" parent="Entities" unique_id=1009239440]
 position = Vector2(332.0252, 1054.5991)
 collision_mask = 0
