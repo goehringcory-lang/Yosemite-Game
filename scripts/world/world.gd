@@ -1531,7 +1531,7 @@ func _hand_camera_over() -> void:
 	# LandmarkFraming runs after World each frame and eases the carry on by
 	# this frame's step itself (easing it here too skipped the view on by a
 	# frame's worth, 2-3 px, at every crossing).
-	var base := Vector2(framing.lead.x, framing.tilt + framing.lead.y)
+	var base := framing.base_offset()
 	camera.offset = base
 	camera.reset_smoothing()
 	camera.force_update_scroll()

@@ -31,6 +31,7 @@ func _ready() -> void:
 	await test_pause()
 	await test_dialogue()
 	await test_journal()
+	await test_motion()
 	SaveManager.delete_save()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -178,3 +179,54 @@ func test_journal() -> void:
 	check(not journal.is_open(), "Start closes the journal")
 	journal.queue_free()
 	await get_tree().process_frame
+
+
+## The menu motion stays short and never traps input: the highlight bar glides
+## to the next line, pages slide in and settle, and the day page and the
+## report card wear the same shade and title tab as the pause menu.
+func test_motion() -> void:
+	var pause := PauseMenu.new()
+	add_child(pause)
+	await get_tree().process_frame
+	pause.open()
+	await get_tree().create_timer(0.3).timeout
+	var main: Control = pause._pages[PauseMenu.Page.MAIN]
+	var glide := main.get_node_or_null("Glide") as MenuGlide
+	check(glide != null and glide.visible, "the pause menu has a highlight bar")
+	var first: Label = pause._option_labels[pause._cursor]
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await get_tree().process_frame
+	var line: Label = pause._option_labels[pause._cursor]
+	check(line != first and glide._tween != null and glide._tween.is_valid(), "moving the cursor sends the bar gliding")
+	await get_tree().create_timer(0.3).timeout
+	check(is_equal_approx(glide._rect.position.y, line.global_position.y - main.global_position.y), "and it settles on the new line")
+	pause._cursor = PauseMenu.Option.SETTINGS
+	await _pad(JOY_BUTTON_A)
+	var settings: Control = pause._pages[PauseMenu.Page.SETTINGS]
+	await get_tree().process_frame
+	check(settings.modulate.a < 1.0 or settings.has_meta("slide_tween"), "a page turn slides in")
+	await _pad(JOY_BUTTON_B)
+	check(pause.page() == PauseMenu.Page.MAIN, "input isn't held while a page slides")
+	await get_tree().create_timer(0.3).timeout
+	check(is_equal_approx(main.modulate.a, 1.0) and is_equal_approx(settings.position.x, main.position.x), "pages come to rest")
+	pause.close()
+	pause.queue_free()
+	var report := ProblemReport.new()
+	add_child(report)
+	await get_tree().process_frame
+	report.open()
+	await get_tree().process_frame
+	check(report.get_node_or_null("MenuShade") != null and report._card.visible, "the report card opens over the shared shade")
+	check(report._card.get_child(0).get_child(0).has_theme_stylebox_override("normal"), "and its title wears the brass tab")
+	report.close()
+	report.queue_free()
+	var log := DayLog.new()
+	var page := DaySummary.open(self, log)
+	await get_tree().create_timer(0.3).timeout
+	check(page.find_child("MenuShade", true, false) != null and page._panel.modulate.a > 0.9, "the day page opens over the shared shade")
+	var gone := [false]
+	page.closed.connect(func() -> void: gone[0] = true)
+	page.press()
+	check(gone[0] and not page.is_open(), "the day page closes at once, then fades away")
+	await get_tree().create_timer(0.3).timeout
+	check(not is_instance_valid(page) or page.is_queued_for_deletion(), "and is gone")
