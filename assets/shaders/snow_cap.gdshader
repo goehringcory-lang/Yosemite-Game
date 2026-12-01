@@ -5,12 +5,24 @@ shader_type canvas_item;
 // upper edge and grows thicker as the snow deepens. The art is drawn at 2x,
 // so it works in whole art pixels and stays crisp.
 
+// Lit like the sprite was before the snow came (lit.gdshaderinc), so a
+// snowed-on tent or cabin isn't left standing 1 + the sun brighter under
+// SunLight's lift of the canvas: the sprite's normal map if it has one, flat
+// if not.
+#include "res://assets/shaders/lit.gdshaderinc"
+
 uniform float snow : hint_range(0.0, 1.0) = 0.0;
+// whether the sprite was lit (had a normal map) before the snow
+uniform bool lit = false;
 const vec3 SNOW = vec3(0.95, 0.97, 1.0);
 const vec3 SNOW_SHADE = vec3(0.77, 0.84, 0.94);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void vertex() {
+	LIT_SUN_VERTEX
 }
 
 void fragment() {
@@ -35,4 +47,11 @@ void fragment() {
 			}
 		}
 	}
+	NORMAL_MAP = texture(normal_map, UV).rgb;
+	lit_sun_gain = lit ? lit_sun(NORMAL_MAP) : vec3(1.0);
+	COLOR.rgb *= lit_sun_gain;
+}
+
+void light() {
+	LIGHT = lit_light(NORMAL, LIGHT_DIRECTION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, LIGHT_ENERGY, vec4(COLOR.rgb / lit_sun_gain, COLOR.a));
 }
