@@ -51,6 +51,10 @@ const RUN_SPEED_SQ := RUN_SPEED * RUN_SPEED
 var _running := false
 ## The body's speed when last looked at, to see it pull up from a run.
 var _pace := 0.0
+## Which way the body was running, to see it turn hard back.
+var _heading := Vector2.ZERO
+## Wading: the rings a step leaves on the water.
+const SPLASH_COLOR := Color(0.86, 0.94, 1.0, 0.7)
 var _parent_body: Node2D
 var _mover: CharacterBody2D
 var _cached_region: Region
@@ -108,9 +112,16 @@ func _process(delta: float) -> void:
 	if mover:
 		var speed_sq := mover.get_real_velocity().length_squared()
 		_running = speed_sq > RUN_SPEED_SQ
-		# Stopping dead from a run.
+		# Stopping dead from a run, or turning hard back the way you came.
+		var going := mover.get_real_velocity()
 		if _pace > RUN_SPEED and speed_sq < 1.0:
 			_skid(feet)
+		elif _running and _heading != Vector2.ZERO and going.normalized().dot(_heading) < -0.5:
+			_skid(feet)
+		if _running:
+			_heading = going.normalized()
+		elif speed_sq < 1.0:
+			_heading = Vector2.ZERO
 		_pace = sqrt(speed_sq) if _running else 0.0
 	else:
 		_running = delta > 0.0 and moved / delta > RUN_SPEED
@@ -151,8 +162,9 @@ func _process(delta: float) -> void:
 
 
 func _step(at: Vector2) -> void:
+	var surface := surface_at(at)
 	if not quiet:
-		_step_sound(at)
+		_step_sound(at, surface)
 	if _indoors():
 		return
 	if Seasons.snow_cover() >= PRINT_SNOW:
@@ -161,19 +173,41 @@ func _step(at: Vector2) -> void:
 		if _prints.size() > MAX_PRINTS:
 			_prints.pop_front()
 		_prints_dirty = true
-	var color := _ground_color()
+	var color := _ground_color(surface)
 	if color.a <= 0.0:
-		return # frozen ground: no dust
+		return # frozen ground, the road, boards: no dust
 	var behind := Vector2.ZERO
-	if _running and _parent_body and "facing" in _parent_body:
+	if _parent_body and "facing" in _parent_body:
 		behind = -Vector2(_parent_body.get("facing"))
-	_add([at, 0.0, 2 if _running else 0, color, behind])
+	var kind := 2 if _running else 0
+	if surface == "step_splash":
+		kind = 3
+	_add([at, 0.0, kind, color, behind])
 
 
-## What the feet kick up here: dust, spray in the rain, powder in the snow,
-## less off damp spring earth, and nothing (alpha 0) off frozen ground.
-func _ground_color() -> Color:
+## What the feet kick up from [param surface] (a footstep id, see
+## [method surface_at]): dust off dirt and gravel, a few green flecks off
+## grass, a faint pale puff off granite, rings in a creek, spray in the
+## rain, powder in the snow, less off damp spring earth, and nothing (alpha
+## 0) off frozen ground, the road or boards.
+func _ground_color(surface := "step_dirt") -> Color:
+	match surface:
+		"step_splash":
+			return SPLASH_COLOR
+		"step_snow":
+			return Color(0.96, 0.98, 1.0, 0.8)
+		"step_wood", "step_paved":
+			# hard and swept: only rain and snow on the boards kick anything up
+			if Weather.today().snow > 0.0 or Seasons.snow_cover() >= PRINT_SNOW:
+				return Color(0.96, 0.98, 1.0, 0.6)
+			return Color(0.8, 0.88, 1.0, 0.5) if Weather.rain_now() > 0.0 else Color(0, 0, 0, 0)
 	var color := Color(0.8, 0.72, 0.56, 0.6)
+	if surface == "step_grass":
+		color = Color(0.56, 0.68, 0.38, 0.55)
+	elif surface == "step_rock":
+		color = Color(0.86, 0.83, 0.78, 0.35)
+	elif surface == "step_gravel":
+		color = Color(0.78, 0.74, 0.66, 0.55)
 	var weather := Weather.today()
 	if Weather.rain_now() > 0.0:
 		color = Color(0.8, 0.88, 1.0, 0.65)
@@ -190,7 +224,7 @@ func _ground_color() -> Color:
 func _skid(feet: Vector2) -> void:
 	if _indoors():
 		return
-	var color := _ground_color()
+	var color := _ground_color(surface_at(feet))
 	if color.a <= 0.0:
 		return
 	_add([feet + Vector2(-5, 0), 0.0, 0, color, Vector2.ZERO])
@@ -202,8 +236,7 @@ func _skid(feet: Vector2) -> void:
 ## road or plain dirt by the ground tile. In the rain soft ground squelches,
 ## and a hard step (granite, the road, boards) keeps its own sound with a
 ## little wet slap under it.
-func _step_sound(at: Vector2) -> void:
-	var surface := surface_at(at)
+func _step_sound(at: Vector2, surface: String) -> void:
 	Sound.play(surface, -9.0, 0.08)
 	if surface in HARD_STEPS and not _indoors() and Weather.rain_now() > 0.0:
 		Sound.play("step_wet", -17.0, 0.05, 1.15)
@@ -339,6 +372,17 @@ func _draw() -> void:
 		var p: Vector2 = (puff[0] as Vector2).floor()
 		var c: Color = puff[3]
 		c.a *= 1.0 - t
+		if puff[2] == 3:
+			# wading: a ring spreading on the water round the step, and a
+			# couple of drops flicked up
+			var r := floorf(2.0 + t * 6.0)
+			draw_rect(Rect2(p + Vector2(-r, 0), Vector2(r * 2.0, 1)), c)
+			draw_rect(Rect2(p + Vector2(-r + 2.0, -2), Vector2(r * 2.0 - 4.0, 1)), Color(c, c.a * 0.6))
+			if t < 0.4:
+				var up := floorf(t * 20.0)
+				draw_rect(Rect2(p + Vector2(-3, -3 - up), Vector2(1, 1)), c)
+				draw_rect(Rect2(p + Vector2(3, -4 - up), Vector2(1, 1)), c)
+			continue
 		if puff[2] == 2:
 			# a running kick: a spray flung back off the toe, arcing down
 			var back: Vector2 = puff[4]
@@ -346,7 +390,9 @@ func _draw() -> void:
 				var fly := back * (4.0 + i * 3.0) * (0.4 + t) + Vector2((i - 1.5) * 3.0, -8.0 * t * (1.0 - t) * (2.0 + i))
 				draw_rect(Rect2((p + fly).floor(), Vector2(2, 2)), c)
 			continue
-		# Three motes spreading out from the heel and settling.
+		# Three motes spreading out from the heel and settling, drifting a
+		# little back the way the foot pushed off.
+		p += ((puff[4] as Vector2) * floorf(t * 3.0)).floor()
 		var spread := floorf(1.0 + t * 3.0) * 2.0
 		var lift := floorf(t * 2.0) * 2.0
 		draw_rect(Rect2(p + Vector2(-spread, -lift), Vector2(2, 2)), c)

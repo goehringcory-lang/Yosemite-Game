@@ -393,6 +393,7 @@ func _launch() -> void:
 	flares += 1
 	Sound.play("fire_whoomp", 0.0, 0.03)
 	Rumble.play("flare")
+	LandmarkFraming.kick_view(self, 2.0, 0.3)
 	for i in 26:
 		var a := _rng.randf_range(-PI * 0.8, -PI * 0.2)
 		var v := Vector2(cos(a), sin(a)) * _rng.randf_range(40.0, 120.0)
