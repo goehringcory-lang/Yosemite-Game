@@ -111,6 +111,10 @@ func _ready() -> void:
 	process_priority = 1 << 30
 	SaveManager.save_path = "user://seams_test_save.json"
 	SaveManager.delete_save()
+	# midsummer: the high country's trail and road seams are shut while the
+	# Tioga Road is snowed in (Park.SEASONAL), open world or not
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 14
 	_check_all_seams()
 	_check_backdrop()
 	_check_vistas()

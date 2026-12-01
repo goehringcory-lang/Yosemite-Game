@@ -123,7 +123,9 @@ class Player:
             return True
         if t == "have" and step["item"] in ("whitebark_pine_nuts", "pine_nuts", "sierra_bilberry"):
             return False
-        if t in ("talk", "return") and q["giver"] in ("john_muir", "carrie_bethel", "michael_kochakji") and "harding_summit" in self.requires_all(q["id"]):
+        if t in ("talk", "return") and q["giver"] in ("john_muir", "carrie_bethel", "michael_kochakji"):
+            return True
+        if t == "unlocked" and (step["ability"].startswith("hsc_") or step["ability"] in ("guardian_rounds_walked", "jmt_through_hike")):
             return True
         return False
 

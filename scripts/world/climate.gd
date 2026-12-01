@@ -101,6 +101,19 @@ const SNOW_GAIN := 0.35
 ## How fast the snow goes on a day without fresh snow, at the Valley floor's
 ## height, by season; higher up it goes slower (see melt).
 const MELT := [0.2, 0.4, 0.08, 0.03]
+## How much slower the snow goes per doubling of height above the Valley
+## floor (as a power of the height ratio).
+const HIGH_MELT_POWER := 2.5
+## The same in spring, when the sun is still low and the nights freeze up
+## high: the high country's snowpack lasts into the summer.
+const SPRING_MELT_POWER := 3.2
+## Below this the spring melt is the usual one (Glacier Point clears about
+## when its road opens); it slows to SPRING_MELT_POWER by 1,100 ft higher.
+const SPRING_SLOW_FROM_FT := 7500
+## The summer melt up high, as a share of MELT[summer], on Summer 1 and on
+## the last day of summer: it quickens as summer goes on.
+const SUMMER_MELT_START := 0.3
+const SUMMER_MELT_END := 1.6
 ## The summer afternoon shower over the high country: from how high it rains
 ## and how long it rains once the storm breaks (hours).
 const SHOWER_FT := 8000
@@ -214,13 +227,23 @@ static func localize(w: Dictionary, season: int, day: int, ft: int) -> Dictionar
 	return w
 
 
-## How fast the snow goes at [param ft] on a day without fresh snow.
-static func melt(season: int, ft: int) -> float:
+## How fast the snow goes at [param ft] on a day without fresh snow, on
+## [param day] of the season (the high country's summer melt starts slow and
+## quickens as the days lengthen and warm, so snow still lies about
+## Tuolumne when the Tioga Road is plowed open and clears by midsummer).
+static func melt(season: int, ft: int, day := -1) -> float:
 	var rate: float = MELT[clampi(season, 0, 3)]
 	if season == GameClock.Season.WINTER:
 		return rate
 	# the thin cold air up high keeps it far longer
-	return rate * pow(float(VALLEY_FT) / float(maxi(ft, VALLEY_FT)), 2.5)
+	var power := HIGH_MELT_POWER
+	if season == GameClock.Season.SPRING:
+		power = lerpf(HIGH_MELT_POWER, SPRING_MELT_POWER, clampf(float(ft - SPRING_SLOW_FROM_FT) / 1100.0, 0.0, 1.0))
+	rate *= pow(float(VALLEY_FT) / float(maxi(ft, VALLEY_FT)), power)
+	if season == GameClock.Season.SUMMER:
+		var through := 1.0 if day < 0 else float(day) / GameClock.DAYS_PER_SEASON
+		rate *= lerpf(SUMMER_MELT_START, SUMMER_MELT_END, through)
+	return rate
 
 
 ## The snow lying at [param ft] feet on a date, 0 (bare) to 1 (deep): built
@@ -244,7 +267,7 @@ static func mountain_snow(year: int, season: int, day: int, ft: int) -> float:
 				depth = minf(depth + lerpf(Seasons.SNOWFALL.x, Seasons.SNOWFALL.y, w.snow) * (1.0 + SNOW_GAIN * (ft - MOUNTAIN_FT) / 1000.0), 1.0)
 			else:
 				var lowest := floor_f if snowed and s == GameClock.Season.WINTER else 0.0
-				depth = maxf(depth - melt(s, ft), minf(lowest, depth))
+				depth = maxf(depth - melt(s, ft, d), minf(lowest, depth))
 			if sy == year and s == season and d == day:
 				return depth
 	return depth

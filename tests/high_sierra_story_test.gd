@@ -52,6 +52,7 @@ func new_game(season := GameClock.Season.SUMMER) -> void:
 	GameClock.day = 3
 	GameClock.minutes = 10 * 60
 	QuestLog.completed.append("harding_summit")
+	QuestLog.completed.append("partner_apron")
 	QuestLog.completed.append("kochakji_general_delivery")
 
 
@@ -103,8 +104,9 @@ func test_offered() -> void:
 		"not offered in winter")
 	new_game()
 	QuestLog.completed.erase("harding_summit")
+	QuestLog.completed.erase("partner_apron")
 	var quest := QuestLog.available_from("francois_matthes")
-	check(quest == null or quest.id != "matthes_highest_camp", "not before the Tioga Road is open")
+	check(quest == null or quest.id != "matthes_highest_camp", "not before your first climb")
 
 
 func test_mail() -> void:

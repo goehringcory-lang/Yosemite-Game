@@ -292,6 +292,7 @@ func test_footsteps() -> void:
 func test_surfaces() -> void:
 	_clear_weather()
 	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 24 # late summer: the high country's snow has melted out
 	var footfall: Footfall = world.player.find_children("*", "Footfall", true, false)[0]
 	var want := {Terrain.GRANITE: "step_rock", Terrain.MEADOW: "step_grass", Terrain.SAND: "step_gravel",
 		Terrain.SUBALPINE: "step_gravel", Terrain.ROAD: "step_paved", Terrain.PAVED: "step_paved",
