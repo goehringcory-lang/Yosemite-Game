@@ -443,7 +443,7 @@ func snowed_in_text() -> String:
 	var meanwhile := things_to_do_now(3)
 	if not meanwhile.is_empty():
 		text += " Meanwhile: %s." % ", ".join(meanwhile)
-	text += " Or sleep through to the thaw in your tent."
+	text += " Or sleep through to the thaw in your cabin."
 	return text
 
 
@@ -954,6 +954,10 @@ func _give_rewards(quest: QuestData) -> String:
 	var camp := Camp.reward_line(quest.id)
 	if camp != "":
 		text += " " + camp
+	# a step up from camper to local to resident, said once
+	var settled := Camp.residency_news()
+	if settled != "":
+		text += " " + settled
 	var perk := Perks.quest_perk_line(quest.id)
 	if perk != "":
 		text += " " + perk

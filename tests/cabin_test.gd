@@ -72,7 +72,7 @@ func test_definitions() -> void:
 				"%s stands in the room (%s)" % [part.id, part.get("pos")])
 	check(Camp.CABIN.size() >= 12 and givers.size() >= 10, "a dozen or more additions, from ten or more keepers (%d, %d)" % [Camp.CABIN.size(), givers.size()])
 	for part: Dictionary in Camp.CABIN:
-		check(Camp.reward_line(part.quest).contains("For your cabin: "), "finishing %s says what it brings the cabin" % part.quest)
+		check(Camp.reward_line(part.quest).contains("For your homestead: ") and Camp.reward_line(part.quest).contains(part.got), "finishing %s says what it brings the cabin" % part.quest)
 
 
 func test_outside(world: Node) -> void:
@@ -89,8 +89,7 @@ func test_outside(world: Node) -> void:
 		return d.target_region == Cabin.ROOM_REGION)
 	check(doors.size() == 1 and doors[0].is_unlocked() and doors[0].is_open_now(), "its door is always open")
 	check(world.region.get_spawn("guardian_cabin_door") != null, "with a spot outside it to come back out to")
-	var tent: Node = world.region.entities.get_node_or_null("Tent")
-	check(tent != null and tent.get_node("Sprite").visible, "your tent is still pitched beside it, for the first nights")
+	check(world.region.entities.get_node_or_null("Tent") == null, "and no little tent: you sleep in the cabin from the first night")
 	var chair: CabinPiece = world.region.entities.get_node_or_null(CabinPiece.NAME_PREFIX + "porch_chair")
 	check(chair != null and not chair.visible, "no porch chair yet")
 	finish(["leonard_belay", "clark_big_trees"])
@@ -106,11 +105,12 @@ func test_inside(world: Node) -> void:
 	check(region.region_id == Cabin.ROOM_REGION and region.indoors, "the door leads into the cabin")
 	var room: CabinRoom = region.entities.get_node_or_null("CabinRoom")
 	check(room != null, "the room is drawn")
-	var shown: Array = region.entities.get_children().filter(func(n: Node) -> bool: return n is CabinPiece and n.visible)
-	check(shown.is_empty(), "and it's empty on the first day (%s)" % [shown])
+	var shown: Array = region.entities.get_children().filter(func(n: Node) -> bool: return n is CabinPiece and n.visible and n.piece.id != "lamon_note")
+	check(shown.is_empty(), "and it's empty on the first day but for Lamon's note (%s)" % [shown])
 	var bed := room.bed() if room else null
 	check(bed != null and bed.has_signal("sleep_requested"), "there's a place for a bed")
-	check(bed != null and not bed.get_node("Hitbox").monitorable, "but nothing to sleep on yet")
+	check(bed != null and bed.get_node("Hitbox").monitorable, "and your bedroll on the floor to sleep on from the first night")
+	check(Player.prompt_for(bed) == "Sleep", "it says Sleep")
 	var wall: StaticBody2D = room.get_node("KitchenWall") if room else null
 	check(wall != null and not (wall.get_child(0) as CollisionShape2D).disabled, "the east wall is shut")
 	finish(["clark_register", "lamon_orchard"])
@@ -118,8 +118,7 @@ func test_inside(world: Node) -> void:
 	await get_tree().physics_frame
 	var bed_piece: CabinPiece = region.entities.get_node_or_null(CabinPiece.NAME_PREFIX + "rope_bed")
 	check(bed_piece != null and bed_piece.visible, "Lamon's rope bed is in once his orchard is done")
-	check(bed != null and bed.get_node("Hitbox").monitorable, "and you can sleep in it")
-	check(Player.prompt_for(bed) == "Sleep", "it says Sleep")
+	check(bed != null and bed.get_node("Hitbox").monitorable, "and you sleep in it")
 	finish(["degnan_bread", "enid_leave_some", "degnan_snowbound"])
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -131,13 +130,12 @@ func test_inside(world: Node) -> void:
 
 func test_sleep(world: Node) -> void:
 	new_game()
-	finish(["clark_register", "lamon_orchard"])
 	world._enter_region(Cabin.ROOM_REGION, "door")
 	await get_tree().process_frame
 	var day := GameClock.day
 	await world.sleep()
-	check(GameClock.day == day + 1, "sleeping in the bed starts the next day")
-	check(world.region.region_id == Cabin.ROOM_REGION, "and you wake up in your cabin, not out by the tent")
+	check(GameClock.day == day + 1, "sleeping on the bedroll the first night starts the next day")
+	check(world.region.region_id == Cabin.ROOM_REGION, "and you wake up in your cabin")
 	var spot: Marker2D = world.region.get_spawn(CabinRoom.BED_SPOT)
 	check(spot != null and world.player.global_position.distance_to(spot.global_position) < 40.0, "beside the bed")
 	world._enter_region("lamon_homestead", "home")

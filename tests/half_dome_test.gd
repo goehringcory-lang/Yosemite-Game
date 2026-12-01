@@ -247,7 +247,7 @@ func test_sleep_out(world: Node) -> void:
 	var saved := SaveManager.peek_node(world.name)
 	check(str(saved.get("region", "")) == "little_yosemite_valley", "and the game saved there")
 	await world.sleep()
-	check(world.region.region_id == Park.HOME_REGION, "the tent at home still takes you home")
+	check(world.region.region_id == Cabin.ROOM_REGION, "a night at home wakes you in your cabin")
 
 
 func test_muir_quest() -> void:

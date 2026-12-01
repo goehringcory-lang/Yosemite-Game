@@ -104,9 +104,10 @@ func test_homestead(world: Node) -> void:
 	finish(["clark_register", "lamon_orchard"])
 	await get_tree().process_frame
 	check(chest != null and chest.visible, "Lamon's apple box turns up once his orchard is done")
-	var tent: Node = world.region.entities.get_node_or_null("Tent")
 	finish(["degnan_bread", "curry_starter"])
-	check(tent != null and not tent.get_node("Sprite").visible, "Jennie Curry's canvas tent stands where the little one was")
+	await get_tree().process_frame
+	var canvas: CampPiece = world.region.entities.get_node_or_null(CampPiece.node_name("wall_tent"))
+	check(canvas != null and canvas.visible, "Jennie Curry's canvas tent goes up in the Guardian's spot")
 	world._enter_region("curry_village", "homestead")
 	await get_tree().process_frame
 	check(world.region.entities.get_node_or_null(CampPiece.node_name("chest")) == null, "camp things only go up at the homestead")
@@ -120,7 +121,7 @@ func test_rewards() -> void:
 	QuestLog.completed.append("clark_register")
 	QuestLog.active["lamon_orchard"] = quest.steps.size() - 1
 	line = QuestLog._give_rewards(quest)
-	check(line.contains("For your camp: an apple-box chest"), "finishing Lamon's orchard says what it brings the camp (%s)" % line)
+	check(line.contains("For your homestead: ") and line.contains("an apple-box chest"), "finishing Lamon's orchard says what it brings the homestead (%s)" % line)
 	finish(["partner_apron"])
 	check(Camp.has("camp_chair") and Camp.has("keepsake_shelf") and Camp.keepsakes().size() == 1, "Wren's first climb brings a stool, the shelf, and its first keepsake")
 	check(Camp.reward_line("partner_apron").contains("tick card"), "and the keepsake is in the reward line")
@@ -233,7 +234,7 @@ func test_snowed_in() -> void:
 	check(QuestLog.snowed_in(), "after Fall 23 the story is snowed in")
 	check(Park.nights_until_open("tioga_road") == 4 + 28 + 28 + 1, "the road opens Summer 1 (%d nights)" % Park.nights_until_open("tioga_road"))
 	objective = QuestLog.main_objective().get("objective", "")
-	check(objective.contains("Summer 1") and objective.contains("tent"), "the card says when it opens and offers the tent (%s)" % objective)
+	check(objective.contains("Summer 1") and objective.contains("cabin"), "the card says when it opens and offers to sleep through in the cabin (%s)" % objective)
 	check(QuestLog.things_to_do_now(3).size() > 0 and objective != "", "and names stories to get on with meanwhile: %s" % ", ".join(QuestLog.things_to_do_now(3)))
 	finish(["muir_cathedral", "muir_glacier", "muir_cassiope", "clark_guardian_rounds", "enid_above_trees", "grinnell_century"])
 	check(not QuestLog.snowed_in(), "nothing's snowed in once the high country's done")

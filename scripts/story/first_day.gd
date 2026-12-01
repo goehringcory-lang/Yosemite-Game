@@ -29,7 +29,7 @@ extends Node
 
 ## Lesson ids, in the order they're offered. The first one that isn't done
 ## and whose moment has come is the one on the card.
-const LESSONS := ["walk", "talk", "gather", "backpack", "quests", "run", "head_out", "map",
+const LESSONS := ["walk", "talk", "gather", "backpack", "quests", "cabin", "run", "head_out", "map",
 	"cook", "sleep", "climb", "follow", "fish"]
 ## The quest whose tick ends the story guide (the first climb, with Wren).
 const FIRST_CLIMB_QUEST := "partner_apron"
@@ -308,6 +308,9 @@ func _watch(_player: Player, _delta: float) -> void:
 	if _map and _map.is_open():
 		mark("map")
 	var region_id := _region_id()
+	# in the cabin, or already off into the park (an older save)
+	if region_id == Cabin.ROOM_REGION or Camp.note_read or done.has("head_out"):
+		mark("cabin")
 	if region_id == "curry_village" or _started("shop_guidebook"):
 		mark("head_out")
 	if QuestLog.has_climbed("firefall_slab"):
@@ -334,6 +337,10 @@ func _ready_for(id: String) -> bool:
 			return true
 		"talk", "gather", "backpack", "quests":
 			return _all_done(LESSONS.slice(0, LESSONS.find(id)))
+		"cabin":
+			# your home, before you head out into the park: Lamon's note
+			# inside says what it's for
+			return _region_id() == Park.HOME_REGION and _all_done(LESSONS.slice(0, LESSONS.find(id)))
 		"run":
 			return _all_done(["walk", "talk"])
 		"head_out":
@@ -371,6 +378,8 @@ func text_for(id: String) -> String:
 			return "[B] Look in your backpack" if (hud.prompt("k", "g") if hud else "k") == "k" else "[Y] then [RB] Backpack"
 		"quests":
 			return "[Q] See what to do next" if (hud.prompt("k", "g") if hud else "k") == "k" else "[Y] then [RB] Quests"
+		"cabin":
+			return "[%s] Look inside your cabin" % use
 		"run":
 			return "Hold [%s] to run" % (hud.prompt("Shift", "B") if hud else "Shift")
 		"head_out":
@@ -380,7 +389,9 @@ func text_for(id: String) -> String:
 		"cook":
 			return "[%s] Cook supper at the campfire" % use
 		"sleep":
-			return "[%s] Sleep in your tent" % use if _target_for("sleep") != null else "Head back to your tent at Lamon's camp"
+			if _target_for("sleep") == null:
+				return "Head home to your cabin at Lamon's place"
+			return "[%s] Go to bed" % use if _region_id() == Cabin.ROOM_REGION else "[%s] Go in to bed in your cabin" % use
 		"climb":
 			return "[%s] Climb Firefall Slab with Wren" % use
 		"fish":
@@ -457,6 +468,9 @@ func _candidates(region: Region, id: String) -> Array:
 						out.append(child)
 				return out
 			return region.find_children("*", "Forageable", true, false)
+		"cabin":
+			return region.find_children("*", "BuildingDoor", true, false).filter(func(n: Node) -> bool:
+				return str(n.get("target_region")) == Cabin.ROOM_REGION)
 		"head_out":
 			var ways: Array = region.get_meta("region_ways") if region.has_meta("region_ways") else region.find_children("*", "RegionExit", true, false)
 			var out: Array = []
@@ -472,8 +486,12 @@ func _candidates(region: Region, id: String) -> Array:
 						cache[id] = region.find_children("*", "Station", true, false).filter(func(n: Station) -> bool:
 							return n.station == "campfire")
 					"sleep":
-						cache[id] = region.find_children("Tent", "", true, false).filter(func(n: Node) -> bool:
+						# the bed in the cabin, or the cabin's door from outside
+						cache[id] = region.find_children("Bed", "", true, false).filter(func(n: Node) -> bool:
 							return n is Node2D and n.has_signal("sleep_requested"))
+						if cache[id].is_empty():
+							cache[id] = region.find_children("*", "BuildingDoor", true, false).filter(func(n: Node) -> bool:
+								return str(n.get("target_region")) == Cabin.ROOM_REGION)
 					"climb":
 						cache[id] = region.find_children("*", "ClimbStart", true, false).filter(func(n: ClimbStart) -> bool:
 							return n.route and n.route.id == "firefall_slab")

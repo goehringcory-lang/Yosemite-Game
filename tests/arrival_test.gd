@@ -98,7 +98,7 @@ func _ready() -> void:
 	# Waking up at home from somewhere else.
 	await world.go_to_region("glacier_point", "arrival")
 	world.sleep()
-	while world.region.region_id != Park.HOME_REGION:
+	while world.region.region_id != Cabin.ROOM_REGION:
 		await get_tree().process_frame
 	var woke := await _watch(world, 30)
 	check(woke.drift < 1.0, "waking up at home the view is already there (%.1f px)" % woke.drift)

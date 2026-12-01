@@ -912,6 +912,9 @@ func _draw_park_marker() -> void:
 		var at := _quest_lonlat(target)
 		if at != Vector2.INF:
 			_draw_quest_flag(_park_marker, _map_point(at) + Vector2(0, -4), target.what)
+	var home := _home_lonlat()
+	if home != Vector2.INF:
+		_draw_home_flag(_park_marker, _map_point(home) + Vector2(0, -4))
 	_draw_pin(_park_marker, _map_point(_here))
 	if _looking():
 		_draw_tracked_ring(_park_marker)
@@ -920,6 +923,29 @@ func _draw_park_marker() -> void:
 			_draw_hover_label(_park_marker)
 		if _picking:
 			_draw_picker(_park_marker)
+
+
+## Where the homestead's "something new" flag goes on the park map, or
+## Vector2.INF when there's nothing new there to go and see.
+func _home_lonlat() -> Vector2:
+	if Camp.unseen.is_empty():
+		return Vector2.INF
+	return MapFog.region_lonlat(Camp.REGION)
+
+
+## A little cabin with a gold star over it: something new at your
+## homestead (Camp.unseen) that you haven't gone to see.
+func _draw_home_flag(canvas: Control, at: Vector2) -> void:
+	var c := at.floor() + Vector2(10, -2)
+	canvas.draw_rect(Rect2(c + Vector2(-5, -6), Vector2(11, 7)), INK)
+	canvas.draw_rect(Rect2(c + Vector2(-4, -5), Vector2(9, 5)), WOOD_MID)
+	canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -5), c + Vector2(0.5, -11), c + Vector2(8, -5)]), INK)
+	canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -6), c + Vector2(0.5, -10), c + Vector2(6, -6)]), WOOD_LIGHT)
+	canvas.draw_rect(Rect2(c + Vector2(0, -3), Vector2(2, 3)), INK)
+	var arm := 3.0 if _pin_phase % 2 == 0 else 2.0
+	var star := c + Vector2(0, -15)
+	canvas.draw_rect(Rect2(star + Vector2(0, -arm), Vector2(1, arm * 2 + 1)), SIGN_GOLD)
+	canvas.draw_rect(Rect2(star + Vector2(-arm, 0), Vector2(arm * 2 + 1, 1)), SIGN_GOLD)
 
 
 ## Where a story target's flag goes on the park map: its area, if the map
@@ -973,6 +999,10 @@ func _draw_area_marker() -> void:
 			var anchor := _target_anchor(target)
 			if anchor != Vector2.INF:
 				_draw_quest_flag(_area_marker, anchor * float(_area_scale), target.what)
+		if not Camp.unseen.is_empty():
+			for point: Dictionary in _points:
+				if point.id == Camp.REGION:
+					_draw_home_flag(_area_marker, _v2(point.anchor) * float(_area_scale))
 		_draw_pin(_area_marker, _view_point(_here) * float(_area_scale))
 		return
 	var hub := Park.get_hub(_hub_here)
@@ -1392,6 +1422,9 @@ func _build_markers() -> void:
 			_markers.append({"kind": "quest", "id": target.quest.id, "label": target.quest.title, "lonlat": at, "region": target.region, "what": target.what})
 	for trailhead: Dictionary in _trailheads():
 		_markers.append(trailhead)
+	var home := _home_lonlat()
+	if home != Vector2.INF:
+		_markers.append({"kind": "home", "id": Camp.REGION, "label": "New at your homestead", "lonlat": home, "region": Camp.REGION})
 
 
 ## Trailheads you've found, from the Trailheads autoload when the game has
@@ -1518,6 +1551,10 @@ func _refresh_look_info() -> void:
 			_sub_label.text = "The story's next step." if _hover.what == "main" else "The press book's next step."
 			var where := MapFog.region_name(str(_hover.region))
 			_desc_label.text = "Head for %s." % where if where != "" else "Head this way."
+		"home":
+			_name_label.text = _hover.label
+			_sub_label.text = Camp.residency_line()
+			_desc_label.text = "Waiting at Lamon's place: %s. Go and have a look." % ", ".join(Camp.unseen_names()).to_lower()
 		"trailhead":
 			_name_label.text = _hover.label
 			_sub_label.text = "A trailhead you've found."
@@ -1547,7 +1584,7 @@ func _draw_open_world(canvas: Control) -> void:
 
 ## The name of what's under the cursor, on a gold plaque above it.
 func _draw_hover_label(canvas: Control) -> void:
-	if _hover.get("kind", "") in ["area", "stamp", "trailhead", "quest"]:
+	if _hover.get("kind", "") in ["area", "stamp", "trailhead", "quest", "home"]:
 		var font := canvas.get_theme_default_font()
 		var p := _map_point(_hover.lonlat)
 		var text := str(_hover.label)
