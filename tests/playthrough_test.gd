@@ -92,6 +92,37 @@ func _new_game() -> void:
 	GameClock.minutes = 10 * 60
 
 
+## The people placed in the story overlays (scenes/story/content), by
+## character id, read once.
+var _placed := {}
+func _read_placed() -> void:
+	const CONTENT_DIR := "res://scenes/story/content/"
+	for file in DirAccess.get_files_at(CONTENT_DIR):
+		if not file.ends_with(".tscn"):
+			continue
+		var overlay: Node = (load(CONTENT_DIR + file) as PackedScene).instantiate()
+		for npc: NPC in overlay.find_children("*", "NPC", true, false):
+			if npc.character == null:
+				continue
+			if not _placed.has(npc.character.id):
+				_placed[npc.character.id] = []
+			_placed[npc.character.id].append({"overlay": overlay, "npc": npc})
+	# A shop's clerk behind the counter (QuestTarget.COUNTER_PEOPLE) is always in.
+	for id: String in QuestTarget.COUNTER_PEOPLE:
+		_placed[id] = [{}]
+
+
+## True if someone talking as [param id] is standing in the park now: a
+## placed NPC who isn't away (NPC.is_here: moved house, off on a quest step).
+func _standing_somewhere(id: String) -> bool:
+	if _placed.is_empty():
+		_read_placed()
+	for place: Dictionary in _placed.get(id, []):
+		if place.is_empty() or (place.npc as NPC).is_here():
+			return true
+	return false
+
+
 func _people() -> Array[String]:
 	var ids: Array[String] = []
 	for c: CharacterData in QuestLog.CHARACTERS + QuestLog.STAFF + QuestLog.ONE_OFF:
@@ -118,8 +149,13 @@ func _play() -> void:
 					var n_active := QuestLog.active.size()
 					var n_done := QuestLog.completed.size()
 					var steps := _step_signature()
+					var here := _standing_somewhere(id)
 					QuestLog.talk_to(id)
-					moved = moved or n_active != QuestLog.active.size() or n_done != QuestLog.completed.size() or steps != _step_signature()
+					var answered := n_active != QuestLog.active.size() or n_done != QuestLog.completed.size() or steps != _step_signature()
+					if answered and not here and not _flagged.has("away:" + id):
+						_flagged["away:" + id] = true
+						check(false, "%s is somewhere in the park when the story needs them (active: %s)" % [id, JSON.stringify(QuestLog.active)])
+					moved = moved or answered
 				_check_journal()
 				if QuestLog.final_entry_pending():
 					QuestLog.write_final_entry(0)

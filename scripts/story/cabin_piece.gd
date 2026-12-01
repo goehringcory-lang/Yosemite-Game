@@ -112,6 +112,9 @@ const NOTE_DELAY := 2.8
 func _on_region_changed(region: Node) -> void:
 	if Camp.note_read or region == null or region.get("region_id") != Cabin.ROOM_REGION:
 		return
+	# the opening walks you in after dark, and opens it in the morning
+	if get_tree().get_first_node_in_group("opening"):
+		return
 	Camp.note_read = true
 	# after the place name has come and gone across the screen
 	get_tree().create_timer(NOTE_DELAY).timeout.connect(_read_note)
@@ -123,9 +126,20 @@ func _read_note() -> void:
 	get_tree().call_group("hud", "show_info", Camp.LAMON_NOTE_TITLE, Camp.LAMON_NOTE_TEXT)
 
 
+## True if this piece's place is in the lean-to kitchen (CabinRoom.KITCHEN).
+func in_kitchen() -> bool:
+	return piece.get("where", "") != "outside" and piece.has("pos") and CabinRoom.KITCHEN.has_point(piece.pos)
+
+
 func is_shown() -> bool:
 	if piece.id == "lamon_note":
 		return true
+	# Things that stand or hang in the lean-to kitchen (Mary's loop map, the
+	# naturalist's case and drawer...) wait until it's built: given before,
+	# they stood out in the dark past the east wall, where nobody could get
+	# to them.
+	if in_kitchen() and not Camp.has("kitchen"):
+		return false
 	return Camp.has(piece.id) and (not ON_TOP.has(piece.id) or Camp.has(ON_TOP[piece.id]))
 
 

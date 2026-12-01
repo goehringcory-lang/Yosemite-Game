@@ -123,7 +123,7 @@ func _build() -> void:
 	both.add_child(_build_list())
 	both.add_child(_build_preview())
 	_footer = ButtonHints.new()
-	_footer.modulate = DIM
+	_footer.add_theme_color_override("font_color", DIM) # the keycaps stay bright, as on every menu
 	column.add_child(_footer)
 
 
@@ -281,7 +281,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel"):
 			_finish_name(false)
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+	if event.is_action_pressed("pause") and not event.is_action_pressed("ui_cancel"):
+		# Start (on a pad) heads for Start, and starts from there; it never
+		# throws away the look the way back does.
+		var last := _rows.size() - 1
+		if _cursor != last:
+			_cursor = last
+			Sound.play("ui_move")
+			_refresh()
+		else:
+			select()
+		return
+	if event.is_action_pressed("ui_cancel"):
 		Sound.play("ui_back")
 		if _changing:
 			PlayerLook.load_data(_before)
@@ -324,8 +335,11 @@ func select() -> void:
 	MenuInput.press(_names[_cursor])
 	match here.kind:
 		Row.NAME:
-			Sound.play("ui_select")
-			_start_name()
+			if ButtonHints.gamepad(get_tree()):
+				change(1) # no keyboard in hand: A draws another name
+			else:
+				Sound.play("ui_select")
+				_start_name()
 		Row.PART:
 			change(1)
 		Row.SURPRISE:
@@ -432,6 +446,8 @@ func _footer_text() -> String:
 	var back := MenuInput.button(tree, "Esc", "B")
 	match _rows[_cursor].kind:
 		Row.NAME:
+			if ButtonHints.gamepad(tree):
+				return "[%s] Choose   [%s] Pick a name   [%s] Back" % [choose, ok, back]
 			return "[%s] Choose   [%s] Type a name   [%s] Pick one   [%s] Back" % [choose, ok, turn, back]
 		Row.PART:
 			return "[%s] Choose   [%s] Change   [%s] Back" % [choose, turn, back]

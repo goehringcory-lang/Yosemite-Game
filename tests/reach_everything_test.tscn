@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/reach_everything_test.gd" id="1"]
+
+[node name="ReachEverythingTest" type="Node"]
+script = ExtResource("1")

@@ -24,12 +24,48 @@ static func button(tree: SceneTree, keyboard: String, gamepad: String) -> String
 	if hud:
 		return hud.prompt(keyboard, gamepad)
 	Settings.ensure_loaded()
-	return gamepad if Settings.prompts == Settings.Prompts.GAMEPAD else Settings.key_text(keyboard)
+	match Settings.prompts:
+		Settings.Prompts.GAMEPAD:
+			return gamepad
+		Settings.Prompts.KEYBOARD:
+			return Settings.key_text(keyboard)
+	return gamepad if pad_in_use else Settings.key_text(keyboard)
 
 
-## True for a fresh press of confirm (interact, use, or Enter).
+## Where there's no HUD (the title screen), whether the last thing pressed
+## was on a gamepad, so hints there follow the device the way the HUD's do.
+## The title screen keeps it up to date with [method note_device].
+static var pad_in_use := false
+
+
+## Notes which device [param event] came from; true when that changed.
+static func note_device(event: InputEvent) -> bool:
+	var was := pad_in_use
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		pad_in_use = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		pad_in_use = false
+	return pad_in_use != was
+
+
+## True for a fresh press of confirm (interact, use, or Enter). On a gamepad
+## the back button (B) is never confirm, though the field shares it with
+## use_tool and run: in a menu B always goes back.
 static func confirm(event: InputEvent) -> bool:
+	if is_pad_back(event):
+		return false
 	return event.is_action_pressed("interact") or event.is_action_pressed("use_tool") or event.is_action_pressed("ui_accept")
+
+
+## True for a fresh press of back: Esc, the gamepad's B, or Start (pause),
+## which closes a menu the way it opens the pause menu in the field.
+static func back(event: InputEvent) -> bool:
+	return event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")
+
+
+## True when [param event] is the gamepad's back button (B) going down.
+static func is_pad_back(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton and event.is_action_pressed("ui_cancel")
 
 
 ## -1, 0 or +1 for a fresh Up/Down press (keys, D-pad, or a stick flick).
@@ -50,11 +86,43 @@ static func horizontal(event: InputEvent) -> int:
 	return 0
 
 
+## The warm dark veil that menus open over, the same one the title screen
+## lays over its painting, so every menu sits on one kind of shade.
+const SHADE := Color(0.055, 0.035, 0.03, 0.55)
+
+
+## Adds the shade, full screen, under everything else in [param layer]
+## (a menu's CanvasLayer). pop_in/pop_out on a panel in that layer fade it
+## with the panel.
+static func add_shade(layer: Node, alpha := 0.45) -> ColorRect:
+	var shade := ColorRect.new()
+	shade.name = "MenuShade"
+	shade.color = Color(SHADE, alpha)
+	shade.size = UiScale.SCREEN
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.visible = false
+	layer.add_child(shade)
+	layer.move_child(shade, 0)
+	return shade
+
+
+static func _shade_of(panel: Control) -> CanvasItem:
+	var parent := panel.get_parent()
+	return parent.get_node_or_null("MenuShade") as CanvasItem if parent else null
+
+
 ## Opens [param panel] with a quick fade and grow and the page swish, so
 ## menus don't just blink into place. [param sound] false leaves the swish
 ## out, for a panel that comes with a sound of its own.
 static func pop_in(panel: Control, sound := true) -> void:
 	_stop(panel)
+	var shade := _shade_of(panel)
+	if shade:
+		_stop(shade)
+		shade.visible = true
+		var fade := shade.create_tween()
+		fade.tween_property(shade, "modulate:a", 1.0, 0.16).from(0.0)
+		shade.set_meta("menu_tween", fade)
 	panel.visible = true
 	panel.pivot_offset = panel.size / 2.0
 	panel.modulate.a = 0.0
@@ -72,6 +140,13 @@ static func pop_in(panel: Control, sound := true) -> void:
 ## own open flag), so input and the HUD don't wait on the animation.
 static func pop_out(panel: Control) -> void:
 	_stop(panel)
+	var shade := _shade_of(panel)
+	if shade:
+		_stop(shade)
+		var fade := shade.create_tween()
+		fade.tween_property(shade, "modulate:a", 0.0, 0.12)
+		fade.tween_callback(shade.hide)
+		shade.set_meta("menu_tween", fade)
 	panel.pivot_offset = panel.size / 2.0
 	var tween := panel.create_tween().set_parallel()
 	tween.tween_property(panel, "modulate:a", 0.0, 0.1)
@@ -80,7 +155,7 @@ static func pop_out(panel: Control) -> void:
 	panel.set_meta("menu_tween", tween)
 
 
-static func _stop(panel: Control) -> void:
+static func _stop(panel: CanvasItem) -> void:
 	if panel.has_meta("menu_tween"):
 		var running: Tween = panel.get_meta("menu_tween")
 		if running and running.is_valid():
@@ -145,10 +220,47 @@ static func mark(label: Control, chosen: bool) -> void:
 	# cursor reads as motion rather than a blink.
 	if chosen and (not arrow.visible or arrow.get_meta("fresh", true)):
 		arrow.set_meta("fresh", false)
-		arrow.create_tween().tween_method(func(x: float) -> void:
+		_stop_bob(arrow)
+		var slide := arrow.create_tween()
+		slide.tween_method(func(x: float) -> void:
 			arrow.offset_left = roundf(x)
 			arrow.offset_right = roundf(x) + 5.0, -2.0, 1.0, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		# then it nods a pixel to the right and back while it waits, so the
+		# line you're on always looks alive
+		slide.tween_callback(_bob.bind(arrow))
+	elif not chosen:
+		_stop_bob(arrow)
 	arrow.visible = chosen
+
+
+## The waiting arrow's slow nod: a pixel right and back every BOB_TIME.
+const BOB_TIME := 0.7
+
+
+static func _bob(arrow: TextureRect) -> void:
+	if not is_instance_valid(arrow) or not arrow.visible:
+		return
+	_stop_bob(arrow)
+	var nod := arrow.create_tween().set_loops()
+	nod.tween_interval(BOB_TIME * 0.5)
+	nod.tween_callback(func() -> void:
+		arrow.offset_left = 2.0
+		arrow.offset_right = 7.0)
+	nod.tween_interval(BOB_TIME * 0.5)
+	nod.tween_callback(func() -> void:
+		arrow.offset_left = 1.0
+		arrow.offset_right = 6.0)
+	arrow.set_meta("bob", nod)
+
+
+static func _stop_bob(arrow: TextureRect) -> void:
+	if arrow.has_meta("bob"):
+		var nod: Tween = arrow.get_meta("bob")
+		if nod and nod.is_valid():
+			nod.kill()
+		arrow.remove_meta("bob")
+		arrow.offset_left = 1.0
+		arrow.offset_right = 6.0
 
 
 ## The line you just chose answers the press: it flashes bright and settles,
@@ -168,11 +280,14 @@ static func press(line: Control) -> void:
 	line.set_meta("press_tween", tween)
 	var arrow := line.find_child("Cursor", true, false) as TextureRect
 	if arrow and arrow.visible:
+		_stop_bob(arrow)
 		arrow.offset_left = 3.0
 		arrow.offset_right = 8.0
-		arrow.create_tween().tween_method(func(x: float) -> void:
+		var poke := arrow.create_tween()
+		poke.tween_method(func(x: float) -> void:
 			arrow.offset_left = roundf(x)
 			arrow.offset_right = roundf(x) + 5.0, 3.0, 1.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		poke.tween_callback(_bob.bind(arrow))
 
 
 static var _boxes: Dictionary = {}

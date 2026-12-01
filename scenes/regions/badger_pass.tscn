@@ -6,7 +6,16 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="4_ffaqj"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="5_l5wkb"]
 [ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/badger_lodge.png" id="6_7skct"]
-[ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/lift_line.png" id="7_qbl6c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/lift_rope.png" id="7_qbl6c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/lift_tower.png" id="7_lifttower"]
+[ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/lift_terminal.png" id="7_liftterm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_0.png" id="7_car_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_2.png" id="7_car_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_3.png" id="7_car_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_5.png" id="7_car_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_7.png" id="7_car_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_8.png" id="7_car_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cars/car_10.png" id="7_car_10"]
 [ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/ski_rack.png" id="8_pxc63"]
 [ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/road_gate.png" id="9_p1art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="10_am8m1"]
@@ -57,6 +66,15 @@ size = Vector2(300, 51.84)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6kg0s"]
 size = Vector2(312, 71.84)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
+size = Vector2(48, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lifttower"]
+size = Vector2(12, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_liftterm"]
+size = Vector2(44, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_87ry7"]
 size = Vector2(32, 16)
@@ -1466,7 +1484,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EagleLift" unique_id=786047061]
 texture = ExtResource("7_qbl6c")
-offset = Vector2(0, -208)
+z_index = 6
+offset = Vector2(0, -228)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/EagleLift" unique_id=199303550]
 position = Vector2(0, -8)
@@ -1478,11 +1497,184 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BruinLift" unique_id=936517222]
 texture = ExtResource("7_qbl6c")
-offset = Vector2(0, -208)
+z_index = 6
+offset = Vector2(0, -218)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BruinLift" unique_id=1614307593]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_1khy0")
+
+[node name="EagleTerminal" type="StaticBody2D" parent="Entities" unique_id=892649570]
+position = Vector2(2128, 1462)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/EagleTerminal" unique_id=1222687421]
+texture = ExtResource("7_liftterm")
+offset = Vector2(0, -26)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/EagleTerminal" unique_id=1288731295]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_liftterm")
+
+[node name="EagleTower1" type="StaticBody2D" parent="Entities" unique_id=1293811545]
+position = Vector2(2128, 1600)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/EagleTower1" unique_id=577301730]
+texture = ExtResource("7_lifttower")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/EagleTower1" unique_id=853367969]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_lifttower")
+
+[node name="EagleTower2" type="StaticBody2D" parent="Entities" unique_id=100048376]
+position = Vector2(2128, 1740)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/EagleTower2" unique_id=1455234909]
+texture = ExtResource("7_lifttower")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/EagleTower2" unique_id=295938138]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_lifttower")
+
+[node name="BruinTerminal" type="StaticBody2D" parent="Entities" unique_id=1690315029]
+position = Vector2(1232, 1440)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/BruinTerminal" unique_id=306377259]
+texture = ExtResource("7_liftterm")
+offset = Vector2(0, -26)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/BruinTerminal" unique_id=1176183529]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_liftterm")
+
+[node name="BruinTower1" type="StaticBody2D" parent="Entities" unique_id=758191243]
+position = Vector2(1232, 1580)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/BruinTower1" unique_id=398157331]
+texture = ExtResource("7_lifttower")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/BruinTower1" unique_id=1999057966]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_lifttower")
+
+[node name="BruinTower2" type="StaticBody2D" parent="Entities" unique_id=151536193]
+position = Vector2(1232, 1720)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/BruinTower2" unique_id=415811631]
+texture = ExtResource("7_lifttower")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/BruinTower2" unique_id=1326649951]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_lifttower")
+
+[node name="EagleTower3" type="StaticBody2D" parent="Entities" unique_id=1369285027]
+position = Vector2(2128, 1880)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/EagleTower3" unique_id=402698305]
+texture = ExtResource("7_lifttower")
+offset = Vector2(0, -16)
+
+[node name="BruinTower3" type="StaticBody2D" parent="Entities" unique_id=1469535987]
+position = Vector2(1232, 1856)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/BruinTower3" unique_id=996714680]
+texture = ExtResource("7_lifttower")
+offset = Vector2(0, -16)
+
+[node name="ParkedCar1" type="StaticBody2D" parent="Entities" unique_id=559049635]
+position = Vector2(1280, 860)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar1" unique_id=1825346695]
+texture = ExtResource("7_car_0")
+offset = Vector2(0, -42)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar1" unique_id=1504908739]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
+
+[node name="ParkedCar2" type="StaticBody2D" parent="Entities" unique_id=1672614399]
+position = Vector2(1344, 984)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar2" unique_id=418136401]
+texture = ExtResource("7_car_2")
+offset = Vector2(0, -46)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar2" unique_id=1192584205]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
+
+[node name="ParkedCar3" type="StaticBody2D" parent="Entities" unique_id=367205109]
+position = Vector2(1536, 860)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar3" unique_id=172533432]
+texture = ExtResource("7_car_3")
+offset = Vector2(0, -40)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar3" unique_id=851789439]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
+
+[node name="ParkedCar4" type="StaticBody2D" parent="Entities" unique_id=472834870]
+position = Vector2(1600, 984)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar4" unique_id=1831350905]
+texture = ExtResource("7_car_5")
+offset = Vector2(0, -42)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar4" unique_id=1540623759]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
+
+[node name="ParkedCar5" type="StaticBody2D" parent="Entities" unique_id=1133143270]
+position = Vector2(1664, 984)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar5" unique_id=1298419607]
+texture = ExtResource("7_car_7")
+offset = Vector2(0, -46)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar5" unique_id=590004314]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
+
+[node name="ParkedCar6" type="StaticBody2D" parent="Entities" unique_id=1438020482]
+position = Vector2(1856, 984)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar6" unique_id=512603160]
+texture = ExtResource("7_car_8")
+offset = Vector2(0, -40)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar6" unique_id=1707977509]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
+
+[node name="ParkedCar7" type="StaticBody2D" parent="Entities" unique_id=648537583]
+position = Vector2(2112, 860)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/ParkedCar7" unique_id=1040590196]
+texture = ExtResource("7_car_10")
+offset = Vector2(0, -42)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/ParkedCar7" unique_id=403762365]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_car")
 
 [node name="SkiRack" type="StaticBody2D" parent="Entities" unique_id=1861914946]
 position = Vector2(2032, 1184)

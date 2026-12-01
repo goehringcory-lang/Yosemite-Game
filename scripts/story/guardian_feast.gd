@@ -151,6 +151,11 @@ static func arrival_lines() -> Array[Dictionary]:
 	])
 
 
+## The first morning after the credits, the first of the Guardian's Year:
+## said when you wake (World.sleep), once.
+const MORNING_AFTER := "Morning. Smoke from the fire ring under the apple trees: somebody kept it in for you. The first day of the Guardian's Year."
+static var morning_after := false
+
 const HINT := "Talk to everyone around the fire. When you're ready, go to bed in your cabin."
 
 
@@ -176,6 +181,8 @@ static func end_supper(tree: SceneTree) -> void:
 		QuestLog.unlocks.append(FEAST_DONE)
 	if not headless:
 		await EndCredits.roll(tree).finished
+	# the next morning says so (World.sleep: MORNING_AFTER)
+	morning_after = true
 	QuestLog.changed.emit()
 	if player:
 		player.can_act = true

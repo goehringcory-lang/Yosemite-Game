@@ -274,7 +274,7 @@ func _canyon_signs() -> void:
 		"No camping within four trail miles of Tuolumne Meadows. The first sites are past Ireland Creek. Food goes in a bear canister: they're required, and the bears of Lyell Canyon are famous for knowing it.")
 	_info_sign("LyellForkSign", foot(54, 56), "Lyell Fork of the Tuolumne",
 		"The river slides slow and clear over sand and granite through miles of sedge meadow, in green pools under undercut banks. It begins on the Lyell Glacier, at the head of the canyon.")
-	_info_sign("MammothPeakSign", foot(70, 44), "Mammoth Peak",
+	_info_sign("MammothPeakSign", foot(62, 44), "Mammoth Peak",
 		"12,117 feet, the north end of the Kuna Crest. It hides Mount Lyell: you won't see the park's highest peak until the canyon's head.")
 	_info_sign("PotterPointSign", foot(46, 74), "Potter Point",
 		"The granite knob on the canyon's west rim, above the lodgepoles.")
@@ -342,7 +342,9 @@ func _canyon_markers() -> void:
 
 func _canyon_dress() -> void:
 	_reserve_entities(1, 3)
-	_dress_rock(260, 0.3)
+	# no late snow on the canyon's walls: at 8,900 ft in summer it is long
+	# gone (the snow patches lie up at Donohue Pass)
+	_dress_rock(260, 0.0)
 	var all := Rect2i(0, 0, w, h)
 	_fringe_trees([Terrain.SUBALPINE], 2, 0.62, [["tree_lodgepole", 6.0], ["tree_snag", 0.3]], 1, 20.0)
 	_fringe_trees([Terrain.MEADOW], 9, 0.1, [["tree_lodgepole", 1.0]], 2, 70.0)
@@ -484,7 +486,7 @@ func _pass_signs() -> void:
 		"A cold tarn at about 10,200 feet, the last water before the pass, where climbers camp for Mount Lyell. Pikas whistle from the talus, and the marmots will be into anything you leave out.")
 	_info_sign("LyellSign", foot(66, 100), "Mount Lyell",
 		"13,114 feet, the highest point in Yosemite. Its north side holds the Lyell Glacier: the big west lobe and a little east one, split by a rib of rock. Muir found it moving in 1871; since a 2012 survey it has stopped, and it shrinks every summer.")
-	_info_sign("MaclureSign", foot(26, 100), "Mount Maclure",
+	_info_sign("MaclureSign", foot(26, 104), "Mount Maclure",
 		"About 12,880 feet, just west of Lyell, with its own small glacier. In 1872 John Muir drove stakes across the Maclure ice and came back weeks later to find them carried downhill: proof that the Sierra's glaciers were alive.")
 	_info_sign("ClimbersPathSign", foot(55, 48), "Climbers' path",
 		"A boot path, not a trail: over the outlet on the stones, around the tarn and up the moraine to the foot of the Lyell Glacier. Ice axe and crampons from here.")

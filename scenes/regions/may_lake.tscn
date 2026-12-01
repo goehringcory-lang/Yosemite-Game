@@ -69,6 +69,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hsc_bed.tscn" id="hsc_bed_ml"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jp224"]
 size = Vector2(72, 20)
@@ -8059,3 +8060,35 @@ script = ExtResource("61_3xs2g")
 z_index = 6
 position = Vector2(1952, 592)
 script = ExtResource("62_pjrmb")
+
+[node name="GuestBed0" parent="Entities" unique_id=795425564 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(1894, 403.2)
+camp_id = "may_lake"
+
+[node name="GuestBed1" parent="Entities" unique_id=423946139 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2136, 339.2)
+camp_id = "may_lake"
+
+[node name="GuestBed2" parent="Entities" unique_id=947876999 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(1974, 819.2)
+camp_id = "may_lake"
+
+[node name="GuestBed3" parent="Entities" unique_id=1497871144 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2184, 851.2)
+camp_id = "may_lake"
+
+[node name="GuestBed4" parent="Entities" unique_id=203694312 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2310, 787.2)
+camp_id = "may_lake"
+
+[node name="GuestBed5" parent="Entities" unique_id=255555737 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2520, 915.2)
+camp_id = "may_lake"
+
+[node name="GuestBed6" parent="Entities" unique_id=1863673106 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2054, 1011.2)
+camp_id = "may_lake"
+
+[node name="GuestBed7" parent="Entities" unique_id=1250797845 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2296, 1043.2)
+camp_id = "may_lake"

@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/lyell/krummholz_0.png" id="lyell_krummholz_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lyell/krummholz_1.png" id="lyell_krummholz_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lyell/krummholz_2.png" id="lyell_krummholz_2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_alpine_gold.png" id="plant_alpine_gold"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_aster.png" id="plant_aster"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_bilberry.png" id="plant_bilberry"]
@@ -641,17 +644,11 @@ position = Vector2(1703, 1431)
 texture = ExtResource("plant_red_heather")
 offset = Vector2(0, -8)
 
-[node name="TreeWhitebarkC109" type="StaticBody2D" parent="."]
+[node name="Krummholz2109" type="Sprite2D" parent="."]
 position = Vector2(2606, 1435)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC109"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC109"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
+flip_h = true
 
 [node name="PlantCushionB110" type="Sprite2D" parent="."]
 position = Vector2(1883, 1448)
@@ -856,17 +853,10 @@ position = Vector2(191, 1885)
 texture = ExtResource("plant_bilberry")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebark147" type="StaticBody2D" parent="."]
+[node name="Krummholz1147" type="Sprite2D" parent="."]
 position = Vector2(755, 1894)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark147"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark147"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_1")
+offset = Vector2(0, -18)
 
 [node name="PlantPaintbrush148" type="Sprite2D" parent="."]
 position = Vector2(1093, 1897)
@@ -946,17 +936,11 @@ position = Vector2(2263, 2053)
 texture = ExtResource("plant_alpine_gold")
 offset = Vector2(0, -10)
 
-[node name="TreeWhitebarkC162" type="StaticBody2D" parent="."]
+[node name="Krummholz0162" type="Sprite2D" parent="."]
 position = Vector2(2845, 2059)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC162"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC162"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
+flip_h = true
 
 [node name="PlantAlpineGold163" type="Sprite2D" parent="."]
 position = Vector2(2970, 2062)
@@ -986,17 +970,10 @@ texture = ExtResource("plant_alpine_gold")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="TreeWhitebark168" type="StaticBody2D" parent="."]
+[node name="Krummholz2168" type="Sprite2D" parent="."]
 position = Vector2(3245, 2093)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark168"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark168"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
 
 [node name="PlantAlpineGold169" type="Sprite2D" parent="."]
 position = Vector2(2121, 2098)
@@ -1031,17 +1008,11 @@ position = Vector2(2522, 2180)
 texture = ExtResource("plant_cushion_a")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebark175" type="StaticBody2D" parent="."]
+[node name="Krummholz0175" type="Sprite2D" parent="."]
 position = Vector2(270, 2186)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark175"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark175"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
+flip_h = true
 
 [node name="PlantAlpineGold176" type="Sprite2D" parent="."]
 position = Vector2(1266, 2195)
@@ -1148,17 +1119,10 @@ position = Vector2(2260, 2343)
 texture = ExtResource("plant_cushion_a")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebark195" type="StaticBody2D" parent="."]
+[node name="Krummholz0195" type="Sprite2D" parent="."]
 position = Vector2(1351, 2416)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark195"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark195"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
 
 [node name="PlantCushionB196" type="Sprite2D" parent="."]
 position = Vector2(2409, 2418)
@@ -1326,46 +1290,27 @@ texture = ExtResource("plant_bilberry")
 offset = Vector2(0, -4)
 flip_h = true
 
-[node name="TreeWhitebark226" type="StaticBody2D" parent="."]
+[node name="Krummholz1226" type="Sprite2D" parent="."]
 position = Vector2(1543, 2595)
-collision_mask = 0
+texture = ExtResource("lyell_krummholz_1")
+offset = Vector2(0, -18)
+flip_h = true
 
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark226"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark226"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
-
-[node name="TreeWhitebark227" type="StaticBody2D" parent="."]
+[node name="Krummholz0227" type="Sprite2D" parent="."]
 position = Vector2(2169, 2612)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark227"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark227"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
 
 [node name="PlantMountainPride228" type="Sprite2D" parent="."]
 position = Vector2(2965, 2614)
 texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
 
-[node name="TreeWhitebark229" type="StaticBody2D" parent="."]
+[node name="Krummholz0229" type="Sprite2D" parent="."]
 position = Vector2(1801, 2625)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark229"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark229"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
+flip_h = true
 
 [node name="PlantMountainPride230" type="Sprite2D" parent="."]
 position = Vector2(162, 2633)
@@ -1379,17 +1324,11 @@ texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="TreeWhitebark232" type="StaticBody2D" parent="."]
+[node name="Krummholz2232" type="Sprite2D" parent="."]
 position = Vector2(1495, 2648)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark232"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark232"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
+flip_h = true
 
 [node name="PlantAlpineGold233" type="Sprite2D" parent="."]
 position = Vector2(1779, 2648)
@@ -1414,21 +1353,21 @@ offset = Vector2(0, -4)
 flip_h = true
 
 [node name="PlantCushionA237" type="Sprite2D" parent="."]
-position = Vector2(2269, 2704)
-texture = ExtResource("plant_cushion_a")
-offset = Vector2(0, -4)
-flip_h = true
-
-[node name="PlantCushionA238" type="Sprite2D" parent="."]
 position = Vector2(2233, 2709)
 texture = ExtResource("plant_cushion_a")
 offset = Vector2(0, -4)
 flip_h = true
 
-[node name="PlantMountainPride239" type="Sprite2D" parent="."]
+[node name="PlantMountainPride238" type="Sprite2D" parent="."]
 position = Vector2(3392, 2712)
 texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
+flip_h = true
+
+[node name="PlantCushionA239" type="Sprite2D" parent="."]
+position = Vector2(2243, 2731)
+texture = ExtResource("plant_cushion_a")
+offset = Vector2(0, -4)
 flip_h = true
 
 [node name="PlantMountainPride240" type="Sprite2D" parent="."]
@@ -1447,17 +1386,10 @@ texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="TreeWhitebark243" type="StaticBody2D" parent="."]
+[node name="Krummholz0243" type="Sprite2D" parent="."]
 position = Vector2(1606, 2814)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark243"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark243"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
 
 [node name="PlantMountainPride244" type="Sprite2D" parent="."]
 position = Vector2(2857, 2815)
@@ -1475,17 +1407,10 @@ position = Vector2(2747, 2835)
 texture = ExtResource("plant_cushion_b")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebarkC247" type="StaticBody2D" parent="."]
+[node name="Krummholz2247" type="Sprite2D" parent="."]
 position = Vector2(1289, 2837)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC247"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC247"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
 
 [node name="PlantCushionB248" type="Sprite2D" parent="."]
 position = Vector2(2925, 2840)
@@ -1503,17 +1428,10 @@ position = Vector2(471, 2843)
 texture = ExtResource("plant_cushion_b")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebarkC251" type="StaticBody2D" parent="."]
+[node name="Krummholz0251" type="Sprite2D" parent="."]
 position = Vector2(2352, 2844)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC251"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC251"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
 
 [node name="PlantCushionB252" type="Sprite2D" parent="."]
 position = Vector2(2700, 2850)
@@ -1548,17 +1466,10 @@ position = Vector2(2731, 2879)
 texture = ExtResource("plant_cushion_b")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebarkC258" type="StaticBody2D" parent="."]
+[node name="Krummholz2258" type="Sprite2D" parent="."]
 position = Vector2(1304, 2898)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC258"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC258"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
 
 [node name="PlantAlpineGold259" type="Sprite2D" parent="."]
 position = Vector2(2034, 2916)
@@ -1570,17 +1481,10 @@ position = Vector2(2021, 2940)
 texture = ExtResource("plant_alpine_gold")
 offset = Vector2(0, -10)
 
-[node name="TreeWhitebarkC261" type="StaticBody2D" parent="."]
+[node name="Krummholz1261" type="Sprite2D" parent="."]
 position = Vector2(1275, 2955)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC261"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC261"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_1")
+offset = Vector2(0, -18)
 
 [node name="PlantAlpineGold262" type="Sprite2D" parent="."]
 position = Vector2(1215, 2963)
@@ -1685,17 +1589,11 @@ texture = ExtResource("plant_alpine_gold")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="TreeWhitebarkC281" type="StaticBody2D" parent="."]
+[node name="Krummholz0281" type="Sprite2D" parent="."]
 position = Vector2(3303, 3184)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC281"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC281"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
+flip_h = true
 
 [node name="PlantAlpineGold282" type="Sprite2D" parent="."]
 position = Vector2(3068, 3192)
@@ -1718,34 +1616,26 @@ texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="PlantCushionA286" type="Sprite2D" parent="."]
-position = Vector2(2111, 3302)
-texture = ExtResource("plant_cushion_a")
-offset = Vector2(0, -4)
-flip_h = true
-
-[node name="PlantMountainPride287" type="Sprite2D" parent="."]
+[node name="PlantMountainPride286" type="Sprite2D" parent="."]
 position = Vector2(3398, 3317)
 texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
 
-[node name="PlantCushionA288" type="Sprite2D" parent="."]
+[node name="PlantCushionA287" type="Sprite2D" parent="."]
 position = Vector2(2151, 3323)
 texture = ExtResource("plant_cushion_a")
 offset = Vector2(0, -4)
 flip_h = true
 
-[node name="TreeWhitebarkC289" type="StaticBody2D" parent="."]
+[node name="Krummholz0288" type="Sprite2D" parent="."]
 position = Vector2(132, 3336)
-collision_mask = 0
+texture = ExtResource("lyell_krummholz_0")
+offset = Vector2(0, -16)
 
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC289"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC289"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+[node name="PlantCushionA289" type="Sprite2D" parent="."]
+position = Vector2(2090, 3339)
+texture = ExtResource("plant_cushion_a")
+offset = Vector2(0, -4)
 
 [node name="PlantCushionB290" type="Sprite2D" parent="."]
 position = Vector2(2374, 3347)
@@ -1794,17 +1684,10 @@ position = Vector2(1505, 3452)
 texture = ExtResource("plant_cushion_b")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebarkC299" type="StaticBody2D" parent="."]
+[node name="Krummholz2299" type="Sprite2D" parent="."]
 position = Vector2(1946, 3453)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebarkC299"]
-texture = ExtResource("tree_whitebark_c")
-offset = Vector2(0, -42)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebarkC299"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
 
 [node name="PlantMountainPride300" type="Sprite2D" parent="."]
 position = Vector2(620, 3458)
@@ -1835,17 +1718,10 @@ position = Vector2(585, 3477)
 texture = ExtResource("plant_mountain_pride")
 offset = Vector2(0, -10)
 
-[node name="TreeWhitebark305" type="StaticBody2D" parent="."]
+[node name="Krummholz1305" type="Sprite2D" parent="."]
 position = Vector2(2031, 3478)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark305"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark305"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_1")
+offset = Vector2(0, -18)
 
 [node name="PlantCushionB306" type="Sprite2D" parent="."]
 position = Vector2(1552, 3484)
@@ -1862,17 +1738,10 @@ position = Vector2(525, 3501)
 texture = ExtResource("plant_bilberry")
 offset = Vector2(0, -4)
 
-[node name="TreeWhitebark309" type="StaticBody2D" parent="."]
+[node name="Krummholz2309" type="Sprite2D" parent="."]
 position = Vector2(1630, 3502)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="TreeWhitebark309"]
-texture = ExtResource("tree_whitebark")
-offset = Vector2(0, -52)
-
-[node name="Collision" type="CollisionShape2D" parent="TreeWhitebark309"]
-position = Vector2(0, -4)
-shape = SubResource("trunk")
+texture = ExtResource("lyell_krummholz_2")
+offset = Vector2(0, -20)
 
 [node name="PlantBilberry310" type="Sprite2D" parent="."]
 position = Vector2(3328, 3511)

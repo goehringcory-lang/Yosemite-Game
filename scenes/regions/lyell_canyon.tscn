@@ -45,9 +45,6 @@
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="43_11rxo"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="44_yxsml"]
 [ext_resource type="Script" path="res://scripts/world/ambient_fx.gd" id="45_jxvq8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/lyell/snow_patch_2.png" id="46_52lru"]
-[ext_resource type="Texture2D" path="res://assets/sprites/lyell/snow_patch_1.png" id="47_85aym"]
-[ext_resource type="Texture2D" path="res://assets/sprites/lyell/snow_patch_0.png" id="48_luaqw"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_a.png" id="flora_tree_hemlock_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_b.png" id="flora_tree_hemlock_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_c.png" id="flora_tree_hemlock_c"]
@@ -2071,7 +2068,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_bt4mk")
 
 [node name="MammothPeakSign" type="StaticBody2D" parent="Entities" unique_id=836426730]
-position = Vector2(2256, 1440)
+position = Vector2(2000, 1440)
 collision_mask = 0
 script = ExtResource("9_hbk74")
 title = "Mammoth Peak"
@@ -10469,113 +10466,3 @@ position = Vector2(2704, 4480)
 script = ExtResource("45_jxvq8")
 effect = "mist"
 area = Vector2(24, 16)
-
-[node name="SnowPatch24_69" type="Sprite2D" parent="." unique_id=1352117362]
-z_index = -8
-position = Vector2(784, 2224)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch10_106" type="Sprite2D" parent="." unique_id=1402252909]
-z_index = -8
-position = Vector2(336, 3408)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch6_99" type="Sprite2D" parent="." unique_id=838172606]
-z_index = -8
-position = Vector2(208, 3184)
-texture = ExtResource("47_85aym")
-
-[node name="SnowPatch30_103" type="Sprite2D" parent="." unique_id=1155668551]
-z_index = -8
-position = Vector2(976, 3312)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch7_48" type="Sprite2D" parent="." unique_id=88869621]
-z_index = -8
-position = Vector2(240, 1552)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch8_139" type="Sprite2D" parent="." unique_id=604912646]
-z_index = -8
-position = Vector2(272, 4464)
-texture = ExtResource("47_85aym")
-
-[node name="SnowPatch19_115" type="Sprite2D" parent="." unique_id=644326235]
-z_index = -8
-position = Vector2(624, 3696)
-texture = ExtResource("48_luaqw")
-
-[node name="SnowPatch90_22" type="Sprite2D" parent="." unique_id=898667215]
-z_index = -8
-position = Vector2(2896, 720)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch35_60" type="Sprite2D" parent="." unique_id=858740458]
-z_index = -8
-position = Vector2(1136, 1936)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch5_103" type="Sprite2D" parent="." unique_id=294873057]
-z_index = -8
-position = Vector2(176, 3312)
-texture = ExtResource("47_85aym")
-
-[node name="SnowPatch35_149" type="Sprite2D" parent="." unique_id=1148244295]
-z_index = -8
-position = Vector2(1136, 4784)
-texture = ExtResource("48_luaqw")
-
-[node name="SnowPatch89_36" type="Sprite2D" parent="." unique_id=85907370]
-z_index = -8
-position = Vector2(2864, 1168)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch38_155" type="Sprite2D" parent="." unique_id=157349999]
-z_index = -8
-position = Vector2(1232, 4976)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch16_61" type="Sprite2D" parent="." unique_id=100013002]
-z_index = -8
-position = Vector2(528, 1968)
-texture = ExtResource("48_luaqw")
-
-[node name="SnowPatch3_122" type="Sprite2D" parent="." unique_id=1842175608]
-z_index = -8
-position = Vector2(112, 3920)
-texture = ExtResource("48_luaqw")
-
-[node name="SnowPatch76_21" type="Sprite2D" parent="." unique_id=2102042066]
-z_index = -8
-position = Vector2(2448, 688)
-texture = ExtResource("48_luaqw")
-
-[node name="SnowPatch32_137" type="Sprite2D" parent="." unique_id=1938275862]
-z_index = -8
-position = Vector2(1040, 4400)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch11_102" type="Sprite2D" parent="." unique_id=395177701]
-z_index = -8
-position = Vector2(368, 3280)
-texture = ExtResource("48_luaqw")
-
-[node name="SnowPatch19_35" type="Sprite2D" parent="." unique_id=1026622150]
-z_index = -8
-position = Vector2(624, 1136)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch32_115" type="Sprite2D" parent="." unique_id=160111341]
-z_index = -8
-position = Vector2(1040, 3696)
-texture = ExtResource("47_85aym")
-
-[node name="SnowPatch1_32" type="Sprite2D" parent="." unique_id=539284600]
-z_index = -8
-position = Vector2(48, 1040)
-texture = ExtResource("46_52lru")
-
-[node name="SnowPatch20_40" type="Sprite2D" parent="." unique_id=1187620130]
-z_index = -8
-position = Vector2(656, 1296)
-texture = ExtResource("48_luaqw")

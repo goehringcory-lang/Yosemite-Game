@@ -26,6 +26,8 @@ mine=(
 )
 mapfile -t fresh < <(find assets -name '*.png' -newer "$stamp")
 "$PYTHON" tools/art32/upgrade.py --fresh "${mine[@]}"
+# The peaks are repainted as lit massifs (the GDScript ones are stand-ins).
+"$PYTHON" tools/art32/walls32/high_peaks.py
 for scene in scenes/regions/lyell_canyon.tscn scenes/regions/donohue_pass.tscn; do
 	"$PYTHON" tools/art32/migrate_built.py "$scene" --fresh "${mine[@]}"
 done

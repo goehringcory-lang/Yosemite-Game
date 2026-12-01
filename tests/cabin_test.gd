@@ -119,9 +119,16 @@ func test_inside(world: Node) -> void:
 	var bed_piece: CabinPiece = region.entities.get_node_or_null(CabinPiece.NAME_PREFIX + "rope_bed")
 	check(bed_piece != null and bed_piece.visible, "Lamon's rope bed is in once his orchard is done")
 	check(bed != null and bed.get_node("Hitbox").monitorable, "and you sleep in it")
+	# Mary's loop map can come before the kitchen it hangs in
+	finish(["curry_six_days"])
+	await get_tree().physics_frame
+	var loop_map: CabinPiece = region.entities.get_node_or_null(CabinPiece.NAME_PREFIX + "loop_map")
+	check(loop_map != null and not loop_map.visible and not loop_map.get_node("Hitbox").monitorable,
+		"Mary's loop map waits for the kitchen rather than hanging out past the east wall")
 	finish(["degnan_bread", "enid_leave_some", "degnan_snowbound"])
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	check(loop_map != null and loop_map.visible, "and goes up once the kitchen is built")
 	check(wall != null and (wall.get_child(0) as CollisionShape2D).disabled, "Bridget Degnan's kitchen opens through the east wall")
 	var stove: CabinPiece = region.entities.get_node_or_null(CabinPiece.NAME_PREFIX + "kitchen")
 	check(stove != null and stove.visible and CabinRoom.KITCHEN.has_point(stove.position), "with her cookstove in it")

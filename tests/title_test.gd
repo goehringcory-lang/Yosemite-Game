@@ -76,7 +76,7 @@ func test_without_save() -> void:
 	_press("move_down")
 	_press("interact")
 	check(title._pause.is_open() and title._pause.page() == PauseMenu.Page.SETTINGS, "Settings opens the Settings page on its own")
-	check(not title._menu.visible, "and the title menu hides under it")
+	check(title.is_covered(), "and the title menu steps back under it")
 	_press("move_right")
 	check(Settings.text_speed == Settings.TextSpeed.FAST, "the Settings page works from the title screen")
 	for i in PauseMenu.Setting.CONTROLS:

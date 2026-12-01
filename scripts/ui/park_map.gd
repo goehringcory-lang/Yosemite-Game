@@ -259,7 +259,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if _picking and _tab == Tab.PARK and not event.is_action_pressed("map"):
 		_pick_input(event)
-	elif event.is_action_pressed("map") or event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("map") or MenuInput.back(event):
 		close()
 	elif _tab == Tab.PARK and _looking() and event is InputEventMouseButton \
 			and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:

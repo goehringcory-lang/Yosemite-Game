@@ -197,7 +197,7 @@ func test_title() -> void:
 	var title := await _open_title()
 	_press("interact")
 	var creator := title._creator
-	check(creator.is_open() and not title._starting and not title._menu.visible, "New Game opens the character screen first")
+	check(creator.is_open() and not title._starting and title.is_covered(), "New Game opens the character screen first")
 	check(creator.row() == CharacterCreator.Row.NAME and PlayerLook.is_default(), "on Name, with the shipped look")
 	_press("move_right")
 	check(PlayerLook.player_name == PlayerLook.NAMES[0], "Right on Name deals a name (%s)" % PlayerLook.player_name)

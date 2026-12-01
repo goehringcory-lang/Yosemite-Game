@@ -223,6 +223,9 @@ func _world() -> Node:
 func _deliver_mail(id: String) -> bool:
 	if id != MAIL_CAMP or Inventory.count(MAIL_SACK) == 0 or not QuestLog.active.has(MAIL_QUEST):
 		return false
+	# out of season the camp is packed up: there's no crew to take it
+	if not HighSierraCamps.is_open(id):
+		return false
 	Inventory.remove(MAIL_SACK, Inventory.count(MAIL_SACK))
 	QuestLog.mark_event(MAIL_DELIVERED, "You hand the mail sack to the Glen Aulin crew. One of them, on a first summer away from home, sits down on the dining tent step to read a letter, then reads it again.")
 	return true
