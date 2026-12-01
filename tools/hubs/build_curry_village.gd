@@ -50,7 +50,7 @@ const STONEMAN_HOLE := Vector2(2288, 496)
 const STONEMAN_HOLE_RADII := Vector2(170, 70)
 ## The homestead gate's row on the east edge (Lamon Homestead lies past it,
 ## below Upper Pines).
-const GATE_ROW := 56.5
+const GATE_ROW := 57.5
 ## The three curving rows of tent cabins: base y at x = 0, then how far the
 ## row swings and how fast. The first is the one nearest the wall.
 const ROWS := [[66.0, 1.3, 0.085, 0.0], [60.4, 1.4, 0.07, 1.9], [54.8, 1.2, 0.09, 3.7]]

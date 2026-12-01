@@ -3319,6 +3319,7 @@ script = ExtResource("10_xc7fm")
 label = "The Ahwahnee"
 target_region = "ahwahnee_trail"
 target_spawn = "south_entry"
+minutes = 10
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/NorthToAhwahnee" unique_id=896998166]
 shape = SubResource("RectangleShape2D_xpw10")

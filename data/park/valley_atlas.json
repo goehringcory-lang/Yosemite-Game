@@ -11,6 +11,7 @@
 		"curry_village": {"at": [5760, 1309], "bounds": [0, 0, 3200, 2592]},
 		"southside_woods": {"at": [0, 1984], "bounds": [0, 0, 3840, 1024]},
 		"the_ahwahnee": {"at": [5760, -675], "bounds": [0, 0, 3072, 2048]},
+		"lamon_homestead": {"at": [8896, 2797], "bounds": [0, 0, 1280, 960]},
 		"upper_pines": {"at": [8896, 1325], "bounds": [0, 0, 2048, 1536]},
 		"happy_isles": {"at": [10880, 938], "bounds": [0, 0, 2304, 1408]},
 		"tenaya_creek": {"at": [13120, 1444], "bounds": [0, 0, 2048, 1152]},

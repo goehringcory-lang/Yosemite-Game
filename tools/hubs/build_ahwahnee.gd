@@ -244,6 +244,7 @@ func _trail_markers_and_exits() -> void:
 	place("Stoneman Bridge", _trail_river_x0 + _trail_river_w / 2.0, DECK_ROW + 0.5, 9)
 	place("Far bank", 62, 14, 12, false)
 	region_exit("ToHomestead", tile_pos(13.5, TH - 0.5), Vector2(48, 12), "Lamon Homestead", "lamon_homestead", "north_gate")
+	(_exits.get_node("ToHomestead") as Node).set("minutes", 10)
 	region_exit("ToAhwahnee", tile_pos(63.5, 0.0), Vector2(48, 12), "The Ahwahnee", "the_ahwahnee", "ahwahnee_trail")
 	(_exits.get_node("ToAhwahnee") as Node).set("minutes", 10)
 
@@ -575,6 +576,7 @@ func _patch_homestead() -> void:
 		exit_area.set("label", "The Ahwahnee")
 		exit_area.set("target_region", "ahwahnee_trail")
 		exit_area.set("target_spawn", "south_entry")
+		exit_area.set("minutes", 10)
 		var shape := CollisionShape2D.new()
 		shape.name = "Shape"
 		var r := RectangleShape2D.new()
