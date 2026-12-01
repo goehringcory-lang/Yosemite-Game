@@ -5,7 +5,8 @@ extends Node2D
 ## keepers fix it up and furnish it (Camp.CABIN). The scene itself
 ## (tools/hubs/build_cabin.gd) only holds the walls' tiles, the way out and
 ## the spots; Camp.dress calls [method furnish] to add this, the furniture
-## (CabinPiece) and the bed you sleep in.
+## (CabinPiece) and the bed you sleep in: a bedroll on the floor from the
+## first night, Lamon's rope bed once he gives it.
 ##
 ## The room is sized for the finished cabin: the lean-to kitchen through
 ## the east wall is shut off (a wall and darkness) until Bridget Degnan
@@ -55,10 +56,12 @@ static func furnish(region: Node) -> void:
 	for part: Dictionary in Camp.CABIN:
 		if part.where != "outside" and part.has("pos"):
 			region.entities.add_child(CabinPiece.make(part, part.pos))
+	region.entities.add_child(CabinPiece.make(Camp.LAMON_NOTE, Camp.LAMON_NOTE.pos))
 
 
-## The bed sleeps like the tent does (World connects anything with
-## sleep_requested), from the day Lamon gives it.
+## The bed sleeps like a tent does (World connects anything with
+## sleep_requested). The cabin is where you sleep from the first night: on a
+## bedroll on the floor, until Lamon gives you his rope bed.
 static func _make_bed() -> StaticBody2D:
 	var bed := StaticBody2D.new()
 	bed.name = "Bed"
@@ -99,7 +102,7 @@ func _ready() -> void:
 	_refresh()
 
 
-## The bed you sleep in, once you have one.
+## The bed you sleep in (a bedroll, then the rope bed).
 func bed() -> StaticBody2D:
 	return _bed
 
@@ -108,8 +111,6 @@ func _refresh() -> void:
 	var kitchen := Camp.has("kitchen")
 	for child in _doorway.get_children():
 		(child as CollisionShape2D).set_deferred("disabled", kitchen)
-	var hitbox := _bed.get_node("Hitbox") as Area2D
-	hitbox.set_deferred("monitorable", Camp.has("rope_bed"))
 	queue_redraw()
 
 
@@ -134,6 +135,8 @@ func _draw() -> void:
 		_draw_rug(Vector2(256, 176))
 	if Camp.has("loft"):
 		_draw_loft()
+	if not Camp.has("rope_bed"):
+		_draw_bedroll(Camp.get_piece("rope_bed").pos)
 	# the walls' tops: west, east (or the partition), the kitchen's east,
 	# and the front wall with the door's gap
 	_draw_wall_top(Rect2(0, 0, 32, 384))
@@ -263,6 +266,23 @@ func _draw_rug(at: Vector2) -> void:
 		draw_set_transform(at, 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, 54.0 - i * 11.0, colors[i])
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Your bedroll on the floor where the rope bed will go: a canvas ground
+## sheet, a rolled jacket for a pillow and a wool blanket.
+func _draw_bedroll(at: Vector2) -> void:
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.4))
+	draw_circle(Vector2(0, -2), 34.0, Color(0, 0, 0, 0.18))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_rect(Rect2(at + Vector2(-31, -27), Vector2(60, 24)).grow(1), INK)
+	draw_rect(Rect2(at + Vector2(-31, -27), Vector2(60, 24)), Color("8a7a52"))
+	draw_rect(Rect2(at + Vector2(-28, -24), Vector2(12, 18)), Color("5a6a4a"))
+	draw_rect(Rect2(at + Vector2(-28, -24), Vector2(12, 3)), Color("7a8a62"))
+	draw_rect(Rect2(at + Vector2(-13, -26), Vector2(40, 22)).grow(1), INK)
+	draw_rect(Rect2(at + Vector2(-13, -26), Vector2(40, 22)), Color("4a5a7a"))
+	draw_rect(Rect2(at + Vector2(-13, -26), Vector2(40, 2)), Color("6a7a9a"))
+	for x in [-1.0, 13.0]:
+		draw_rect(Rect2(at + Vector2(x, -26), Vector2(2, 22)), Color("c8b070"))
 
 
 func _draw_loft() -> void:

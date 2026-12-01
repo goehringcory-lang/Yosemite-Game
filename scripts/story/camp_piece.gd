@@ -45,7 +45,16 @@ const FOOTPRINT := {
 	"field_table": Vector2(34, 10), "string_lights": Vector2(0, 0),
 	"workbench": Vector2(38, 10), "hearth_kettle": Vector2(12, 6),
 	"hill_study": Vector2(14, 6),
+	"apple_tree": Vector2(12, 8), "kitchen_garden": Vector2(76, 10), "rock_garden": Vector2(56, 10),
+	"redbud": Vector2(8, 6), "food_pole": Vector2(8, 6), "root_cellar": Vector2(46, 12),
+	"rope_hooks": Vector2(6, 6), "iron_board": Vector2(34, 8), "topo_board": Vector2(28, 8),
+	"tent_trunk": Vector2(22, 8), "rescue_litter": Vector2(30, 8), "sar_peg": Vector2(6, 6),
+	"ice_pegs": Vector2(26, 6), "drying_line": Vector2(0, 0),
 }
+## Pixels from a new thing you walk within for it to count as seen.
+const SEEN_REACH := 72.0
+## How high over each thing its "new" twinkle hangs.
+const TWINKLE_HEIGHT := {"apple_tree": 70.0, "redbud": 54.0, "food_pole": 62.0, "drying_line": 40.0, "kitchen_garden": 34.0}
 
 
 func _ready() -> void:
@@ -86,6 +95,7 @@ func _ready() -> void:
 		add_child(light)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
+	GameClock.day_started.connect(func(_d: int, _s: int, _y: int) -> void: queue_redraw())
 	Gear.changed.connect(_refresh)
 	Herbarium.changed.connect(_refresh)
 	Achievements.changed.connect(_refresh)
@@ -108,15 +118,47 @@ func _refresh() -> void:
 		_body.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 		for child in _body.get_children():
 			(child as CollisionShape2D).set_deferred("disabled", not shown)
-	if piece.id == "wall_tent":
-		# the canvas tent stands where the little one was, and you still sleep in it
-		var tent := get_parent().get_node_or_null("Tent") if get_parent() else null
-		if tent and tent.has_node("Sprite"):
-			tent.get_node("Sprite").visible = not shown
 	queue_redraw()
 
 
+var _twinkle := 0.0
+
+
+func _process(delta: float) -> void:
+	if not Camp.is_new(piece.id) or not is_shown():
+		return
+	_twinkle += delta
+	if fmod(_twinkle, 0.25) < delta:
+		queue_redraw()
+	var scene := get_tree().get_first_node_in_group("world")
+	var player: Node2D = scene.get("player") if scene else null
+	if player and player.is_inside_tree() and is_inside_tree() and player.global_position.distance_to(global_position) < SEEN_REACH:
+		Camp.mark_seen(piece.id)
+		Sparkle.burst(get_parent(), global_position + Vector2(0, -_twinkle_height()), Sparkle.GLOW)
+		queue_redraw()
+
+
+func _twinkle_height() -> float:
+	return TWINKLE_HEIGHT.get(piece.id, 30.0)
+
+
+## A little four-point star over a thing you haven't gone to see yet.
+func _draw_twinkle() -> void:
+	if not Camp.is_new(piece.id):
+		return
+	var big := int(_twinkle * 4.0) % 2 == 0
+	var c := Vector2(0, -_twinkle_height() - 6.0)
+	var arm := 5.0 if big else 4.0
+	draw_rect(Rect2(c + Vector2(-1, -arm - 1), Vector2(3, arm * 2 + 3)), INK)
+	draw_rect(Rect2(c + Vector2(-arm - 1, -1), Vector2(arm * 2 + 3, 3)), INK)
+	draw_rect(Rect2(c + Vector2(0, -arm), Vector2(1, arm * 2 + 1)), FLAME_HI)
+	draw_rect(Rect2(c + Vector2(-arm, 0), Vector2(arm * 2 + 1, 1)), FLAME_HI)
+	draw_rect(Rect2(c, Vector2(1, 1)), Color.WHITE)
+
+
 func get_prompt() -> String:
+	if Camp.can_harvest(piece.id):
+		return HARVEST_PROMPT.get(piece.id, "Pick")
 	if piece.id == "chest":
 		return "Open the chest"
 	if piece.id == "gear_rack":
@@ -126,8 +168,17 @@ func get_prompt() -> String:
 	return "Look at the %s" % str(piece.name).to_lower() if piece.id != "guardian_sign" else "Read the sign"
 
 
+const HARVEST_PROMPT := {"apple_tree": "Pick apples", "kitchen_garden": "Pull an onion", "root_cellar": "Fetch dried apples from the cellar"}
+
+
 func interact(player: Player) -> void:
 	if not is_shown() or _busy:
+		return
+	Camp.mark_seen(piece.id)
+	var picked := Camp.harvest(piece.id)
+	if picked != "":
+		Sound.play("pickup", 0.0, 0.08)
+		get_tree().call_group("hud", "show_message", "From your %s: %s." % [str(piece.name).to_lower(), picked])
 		return
 	if piece.id == "chest":
 		await open_chest(player)
@@ -494,6 +545,24 @@ func _draw() -> void:
 		"workbench": _draw_workbench()
 		"hearth_kettle": _draw_hearth_kettle()
 		"hill_study": _draw_hill_study()
+		"apple_tree": _draw_apple_tree()
+		"kitchen_garden": _draw_kitchen_garden()
+		"rock_garden": _draw_rock_garden()
+		"redbud": _draw_redbud()
+		"food_pole": _draw_food_pole()
+		"root_cellar": _draw_root_cellar()
+		"rope_hooks": _draw_rope_hooks()
+		"iron_board": _draw_iron_board()
+		"topo_board": _draw_topo_board()
+		"haul_bag": _draw_haul_bag()
+		"guide_slate": _draw_guide_slate()
+		"chalk_bucket": _draw_chalk_bucket()
+		"tent_trunk": _draw_tent_trunk()
+		"rescue_litter": _draw_rescue_litter()
+		"sar_peg": _draw_sar_peg()
+		"ice_pegs": _draw_ice_pegs()
+		"drying_line": _draw_drying_line()
+	_draw_twinkle()
 
 
 func _shadow(width: float, height := 6.0) -> void:
@@ -981,3 +1050,314 @@ func _draw_hearth_kettle() -> void:
 		draw_rect(Rect2(-1, -18, 2, 2), Color(1, 1, 1, 0.55))
 		draw_rect(Rect2(1, -21, 2, 2), Color(1, 1, 1, 0.35))
 
+
+
+# ------------------------------------------------------- the homestead's yard
+
+const LEAF := Color("4f7a34")
+const LEAF_HI := Color("78a24a")
+const LEAF_DARK := Color("33521f")
+const BARK := Color("6a4a30")
+const APPLE := Color("c23a2a")
+const SOIL := Color("5a3e28")
+const SOIL_HI := Color("7a5636")
+const PICKET := Color("e4dccb")
+const REDBUD := Color("c8458a")
+const REDBUD_HI := Color("e47ab0")
+
+
+## A leafy blob: a rimmed circle, lit from the upper left.
+func _leaves(at: Vector2, r: float, fill := LEAF, hi := LEAF_HI) -> void:
+	draw_circle(at, r + 1.0, INK)
+	draw_circle(at, r, fill)
+	draw_circle(at + Vector2(-r * 0.3, -r * 0.3), r * 0.55, hi)
+
+
+func _draw_apple_tree() -> void:
+	_shadow(46, 10)
+	# trunk and the stake it's tied to
+	draw_rect(Rect2(-3, -34, 6, 34).grow(1), INK)
+	draw_rect(Rect2(-3, -34, 6, 34), BARK)
+	draw_rect(Rect2(-3, -34, 2, 34), WOOD_HI)
+	draw_rect(Rect2(7, -26, 2, 26), WOOD_DARK)
+	draw_line(Vector2(3, -18), Vector2(7, -18), PICKET, 1.0)
+	# the crown
+	_leaves(Vector2(-13, -46), 14.0, LEAF_DARK, LEAF)
+	_leaves(Vector2(13, -48), 14.0, LEAF_DARK, LEAF)
+	_leaves(Vector2(0, -58), 16.0)
+	var ripe := GameClock.season in [GameClock.Season.SUMMER, GameClock.Season.FALL]
+	if ripe and Camp.can_harvest(piece.id):
+		for at: Vector2 in [Vector2(-16, -44), Vector2(-4, -52), Vector2(10, -46), Vector2(16, -54), Vector2(2, -64), Vector2(-9, -38), Vector2(20, -42)]:
+			draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), INK)
+			draw_rect(Rect2(at, Vector2(2, 2)), APPLE)
+	elif GameClock.season == GameClock.Season.SPRING:
+		for at: Vector2 in [Vector2(-12, -48), Vector2(-2, -58), Vector2(9, -50), Vector2(14, -44)]:
+			draw_rect(Rect2(at, Vector2(2, 2)), Color("f4dde6"))
+
+
+func _draw_kitchen_garden() -> void:
+	# two raised beds of dark soil
+	for x: float in [-34.0, 2.0]:
+		_plank_box(Rect2(x, -22, 32, 14), WOOD_DARK)
+		draw_rect(Rect2(x + 1, -21, 30, 9), SOIL)
+		draw_rect(Rect2(x + 1, -21, 30, 1), SOIL_HI)
+	# onions in the left bed (green tops, pink heads in spring), mint in the right
+	var growing := GameClock.season != GameClock.Season.WINTER
+	if growing:
+		for i in 5:
+			var x := -31.0 + i * 6.0
+			draw_line(Vector2(x, -14), Vector2(x - 1, -24), LEAF_DARK, 1.0)
+			draw_line(Vector2(x + 1, -14), Vector2(x + 2, -23), LEAF_HI, 1.0)
+			if Camp.can_harvest(piece.id):
+				draw_rect(Rect2(x - 1, -27, 3, 3), Color("d478a8"))
+		for i in 4:
+			_leaves(Vector2(8.0 + i * 7.0, -17), 3.0)
+	# a picket fence along the back and the ends
+	for x in range(-40, 42, 6):
+		draw_rect(Rect2(x - 1, -38, 4, 12), INK)
+		draw_rect(Rect2(x, -37, 2, 11), PICKET)
+	draw_rect(Rect2(-40, -33, 82, 1), CANVAS_DARK)
+	for x: float in [-40.0, 40.0]:
+		for y in range(-30, -4, 6):
+			draw_rect(Rect2(x - 1, y - 1, 4, 6), INK)
+			draw_rect(Rect2(x, y, 2, 4), PICKET)
+
+
+func _draw_rock_garden() -> void:
+	_shadow(70, 10)
+	# a bed of crushed granite, with boulders round it
+	draw_set_transform(Vector2(0, -6), 0.0, Vector2(1.0, 0.36))
+	draw_circle(Vector2.ZERO, 31.0, INK)
+	draw_circle(Vector2.ZERO, 30.0, GRANITE_SHADE)
+	draw_circle(Vector2(-4, -6), 24.0, GRANITE)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for rock: Array in [[Vector2(-26, -8), 7.0], [Vector2(22, -10), 8.0], [Vector2(4, -16), 6.0]]:
+		var at: Vector2 = rock[0]
+		var r: float = rock[1]
+		draw_circle(at, r + 1.0, INK)
+		draw_circle(at, r, GRANITE_SHADE)
+		draw_circle(at + Vector2(-r * 0.3, -r * 0.35), r * 0.6, GRANITE_HI)
+	# cushion plants: phlox, sky pilot, a tuft of grass
+	for plant: Array in [[Vector2(-12, -6), Color("e8b8d8")], [Vector2(10, -4), Color("8a7ad8")], [Vector2(-2, -2), Color("f0f0e0")]]:
+		var at: Vector2 = plant[0]
+		draw_circle(at, 4.0, INK)
+		draw_circle(at, 3.0, LEAF_DARK)
+		draw_rect(Rect2(at + Vector2(-1, -2), Vector2(1, 1)), plant[1])
+		draw_rect(Rect2(at + Vector2(1, -1), Vector2(1, 1)), plant[1])
+		draw_rect(Rect2(at + Vector2(-2, 0), Vector2(1, 1)), plant[1])
+
+
+func _draw_redbud() -> void:
+	_shadow(26, 6)
+	draw_rect(Rect2(-1, -30, 3, 30).grow(1), INK)
+	draw_rect(Rect2(-1, -30, 3, 30), BARK)
+	draw_line(Vector2(0, -22), Vector2(-8, -32), BARK, 1.0)
+	draw_line(Vector2(1, -26), Vector2(9, -36), BARK, 1.0)
+	var spring := GameClock.season == GameClock.Season.SPRING
+	var fall := GameClock.season == GameClock.Season.FALL
+	var fill := REDBUD if spring else (Color("c88a3a") if fall else LEAF)
+	var hi := REDBUD_HI if spring else (Color("e8b45a") if fall else LEAF_HI)
+	if GameClock.season != GameClock.Season.WINTER:
+		_leaves(Vector2(-8, -36), 7.0, fill, hi)
+		_leaves(Vector2(9, -40), 7.0, fill, hi)
+		_leaves(Vector2(0, -46), 8.0, fill, hi)
+	# its freight tag
+	draw_rect(Rect2(3, -14, 5, 4), PAPER)
+	draw_rect(Rect2(4, -13, 3, 1), INK)
+
+
+func _draw_food_pole() -> void:
+	_shadow(70, 8)
+	_post(-30, -66, 4)
+	_post(30, -66, 4)
+	draw_rect(Rect2(-32, -66, 64, 3).grow(1), INK)
+	draw_rect(Rect2(-32, -66, 64, 3), WOOD_HI)
+	# the pulley, the line and the sack
+	draw_rect(Rect2(-2, -64, 4, 4), IRON)
+	draw_line(Vector2(0, -60), Vector2(0, -44), CANVAS_DARK, 1.0)
+	draw_line(Vector2(1, -62), Vector2(26, -20), CANVAS_DARK, 1.0)
+	draw_rect(Rect2(-5, -44, 10, 12).grow(1), INK)
+	draw_rect(Rect2(-5, -44, 10, 12), Color("5f7a8a"))
+	draw_rect(Rect2(-5, -44, 3, 12), Color("7f9aaa"))
+
+
+func _draw_root_cellar() -> void:
+	# a grassy mound with a plank door in its face
+	draw_set_transform(Vector2(0, -12), 0.0, Vector2(1.0, 0.6))
+	draw_circle(Vector2.ZERO, 26.0, INK)
+	draw_circle(Vector2.ZERO, 25.0, LEAF_DARK)
+	draw_circle(Vector2(-6, -6), 18.0, LEAF)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# stone facing round the door
+	draw_rect(Rect2(-14, -26, 28, 26).grow(1), INK)
+	draw_rect(Rect2(-14, -26, 28, 26), GRANITE_SHADE)
+	for y: float in [-24.0, -17.0, -10.0]:
+		draw_rect(Rect2(-13, y, 26, 1), GRANITE_DARK)
+	draw_rect(Rect2(-9, -22, 18, 22).grow(1), INK)
+	draw_rect(Rect2(-9, -22, 18, 22), WOOD)
+	for x: float in [-4.0, 1.0, 6.0]:
+		draw_rect(Rect2(x, -22, 1, 22), WOOD_DARK)
+	draw_rect(Rect2(-9, -22, 18, 1), WOOD_HI)
+	draw_rect(Rect2(4, -12, 3, 2), IRON)
+	if Camp.can_harvest(piece.id):
+		# a string of dried apples hung by the door
+		draw_line(Vector2(-16, -24), Vector2(-16, -8), CANVAS_DARK, 1.0)
+		for y in range(-22, -8, 4):
+			draw_rect(Rect2(-18, y, 4, 3), Color("c8a060"))
+
+
+# ---------------------------------------------------- the gear tent's fittings
+
+func _draw_rope_hooks() -> void:
+	_shadow(12, 4)
+	_post(0, -40, 4)
+	for i in 3:
+		var y := -36.0 + i * 11.0
+		draw_rect(Rect2(2, y, 4, 2), IRON)
+		draw_rect(Rect2(5, y - 2, 1, 3), IRON_HI)
+	# a rope coiled over the top hook
+	if Gear.have("rope") > 0:
+		for i in 3:
+			draw_arc(Vector2(6, -30 + i * 2), 5.0 - i * 0.6, 0.2, PI - 0.2, 8, INK, 2.0)
+			draw_arc(Vector2(6, -30 + i * 2), 5.0 - i * 0.6, 0.2, PI - 0.2, 8, ROPE_RED if i % 2 == 0 else ROPE_HI, 1.0)
+
+
+func _draw_iron_board() -> void:
+	_shadow(38)
+	_post(-14, -30)
+	_post(14, -30)
+	draw_rect(Rect2(-18, -32, 36, 16).grow(1), INK)
+	draw_rect(Rect2(-18, -32, 36, 16), WOOD)
+	draw_rect(Rect2(-18, -32, 36, 1), WOOD_HI)
+	# a row of old pitons and an eyebolt
+	for i in 6:
+		var x := -15.0 + i * 5.5
+		draw_rect(Rect2(x, -29, 2, 9), IRON)
+		draw_rect(Rect2(x, -29, 1, 9), IRON_HI)
+		draw_rect(Rect2(x - 1, -29, 4, 2), IRON)
+	draw_circle(Vector2(14, -22), 2.5, IRON_HI)
+	draw_circle(Vector2(14, -22), 1.2, WOOD)
+
+
+func _draw_topo_board() -> void:
+	_shadow(30)
+	_post(-10, -34)
+	_post(10, -34)
+	draw_rect(Rect2(-14, -36, 28, 22).grow(1), INK)
+	draw_rect(Rect2(-14, -36, 28, 22), Color("d8cfb4"))
+	# three pencil topos: a crack line with belay dots
+	for i in 3:
+		var x := -10.0 + i * 9.0
+		draw_rect(Rect2(x - 1, -34, 8, 18), PAPER)
+		draw_line(Vector2(x + 3, -17), Vector2(x + 1, -26), INK, 1.0)
+		draw_line(Vector2(x + 1, -26), Vector2(x + 4, -33), INK, 1.0)
+		draw_rect(Rect2(x + 1, -26, 1, 1), ROPE_RED)
+	draw_rect(Rect2(-14, -36, 28, 1), Color("f0ead8"))
+
+
+func _draw_haul_bag() -> void:
+	_shadow(16, 5)
+	draw_rect(Rect2(-6, -18, 12, 18).grow(1), INK)
+	draw_rect(Rect2(-6, -18, 12, 18), Color("8a7a52"))
+	draw_rect(Rect2(-6, -18, 3, 18), Color("a8966a"))
+	draw_rect(Rect2(-6, -12, 12, 1), Color("6a5a3a"))
+	draw_rect(Rect2(1, -9, 4, 4), Color("b8402e"))
+	# the haul loops
+	draw_arc(Vector2(-2, -19), 3.0, PI, TAU, 6, INK, 1.0)
+	draw_arc(Vector2(3, -19), 3.0, PI, TAU, 6, INK, 1.0)
+
+
+func _draw_guide_slate() -> void:
+	draw_rect(Rect2(-1, -10, 2, 10), WOOD_DARK)
+	draw_rect(Rect2(-8, -22, 16, 12).grow(1), INK)
+	draw_rect(Rect2(-8, -22, 16, 12), WOOD)
+	draw_rect(Rect2(-7, -21, 14, 10), Color("2e3a36"))
+	draw_rect(Rect2(-5, -19, 6, 1), PAPER)
+	draw_rect(Rect2(-5, -16, 9, 1), PAPER)
+	draw_rect(Rect2(-5, -13, 4, 1), Color(PAPER, 0.6))
+
+
+func _draw_chalk_bucket() -> void:
+	_shadow(12, 4)
+	draw_rect(Rect2(-5, -9, 10, 9).grow(1), INK)
+	draw_rect(Rect2(-5, -9, 10, 9), IRON_HI)
+	draw_rect(Rect2(-5, -9, 2, 9), Color("8a8682"))
+	draw_rect(Rect2(-4, -10, 8, 2), PAPER)
+	# the brush
+	draw_line(Vector2(2, -9), Vector2(6, -16), WOOD, 2.0)
+	draw_rect(Rect2(5, -18, 3, 3), Color("d8c8a0"))
+
+
+func _draw_tent_trunk() -> void:
+	_shadow(24, 5)
+	_plank_box(Rect2(-11, -12, 22, 12), Color("4f5a38"))
+	draw_rect(Rect2(-12, -15, 24, 4).grow(1), INK)
+	draw_rect(Rect2(-12, -15, 24, 4), Color("5f6a44"))
+	draw_rect(Rect2(-7, -13, 14, 1), PAPER)
+	draw_rect(Rect2(-1, -11, 2, 3), IRON_HI)
+
+
+func _draw_rescue_litter() -> void:
+	_shadow(30, 6)
+	# a wire basket leaned up on its end against a stake
+	var frame := PackedVector2Array([Vector2(-12, 0), Vector2(-8, -30), Vector2(6, -30), Vector2(12, 0)])
+	draw_colored_polygon(frame, Color(INK, 0.9))
+	var inner := PackedVector2Array([Vector2(-10, -1), Vector2(-7, -28), Vector2(5, -28), Vector2(10, -1)])
+	draw_colored_polygon(inner, Color("a8b0a8"))
+	for y in range(-26, -1, 4):
+		draw_line(Vector2(-9, y), Vector2(9, y), Color("6a726a"), 1.0)
+	draw_line(Vector2(-1, -28), Vector2(0, -1), Color("6a726a"), 1.0)
+	draw_rect(Rect2(-12, -2, 3, 2), Color("d04a2a"))
+	draw_rect(Rect2(9, -2, 3, 2), Color("d04a2a"))
+
+
+func _draw_sar_peg() -> void:
+	_shadow(10, 4)
+	_post(0, -34, 4)
+	draw_rect(Rect2(2, -30, 4, 2), WOOD_DARK)
+	# the helmet hung on the peg, and the radio case under it
+	draw_circle(Vector2(6, -26), 6.0, INK)
+	draw_circle(Vector2(6, -26), 5.0, Color("e8a020"))
+	draw_circle(Vector2(4, -28), 2.0, Color("f8d070"))
+	draw_rect(Rect2(-1, -28, 14, 2), Color("e8a020"))
+	draw_rect(Rect2(2, -16, 7, 9).grow(1), INK)
+	draw_rect(Rect2(2, -16, 7, 9), Color("6a5a3a"))
+	draw_line(Vector2(8, -16), Vector2(10, -22), IRON, 1.0)
+
+
+func _draw_ice_pegs() -> void:
+	_shadow(28, 5)
+	_post(-11, -28)
+	_post(11, -28)
+	draw_rect(Rect2(-13, -28, 26, 2).grow(1), INK)
+	draw_rect(Rect2(-13, -28, 26, 2), WOOD_HI)
+	for x in range(-10, 12, 4):
+		draw_rect(Rect2(x, -28, 1, 1), INK)
+	if Gear.have("ice_axe") > 0:
+		draw_line(Vector2(-4, -27), Vector2(-4, -6), WOOD_DARK, 2.0)
+		draw_rect(Rect2(-9, -30, 10, 2), IRON_HI)
+	if Gear.have("crampons") > 0:
+		draw_rect(Rect2(3, -24, 6, 8), Color(IRON, 0.9))
+		for y in range(-24, -15, 2):
+			draw_rect(Rect2(2, y, 1, 1), IRON_HI)
+
+
+func _draw_drying_line() -> void:
+	_shadow(10, 4)
+	_post(-22, -40, 4)
+	_post(22, -40, 4)
+	# the line sags between the poles, with things pegged on it
+	var sag := PackedVector2Array()
+	for i in 11:
+		var t := i / 10.0
+		sag.append(Vector2(-20 + 40.0 * t, -36 + 5.0 * sin(t * PI)))
+	draw_polyline(sag, INK, 1.0)
+	# a rope draped over it, a sock, a bandana
+	draw_rect(Rect2(-14, -34, 3, 12), ROPE_RED)
+	draw_rect(Rect2(-12, -34, 2, 14), ROPE_HI)
+	draw_rect(Rect2(-2, -32, 4, 8).grow(1), INK)
+	draw_rect(Rect2(-2, -32, 4, 8), Color("d8d0b8"))
+	draw_rect(Rect2(-2, -26, 6, 2), Color("d8d0b8"))
+	draw_rect(Rect2(8, -34, 8, 7).grow(1), INK)
+	draw_rect(Rect2(8, -34, 8, 7), Color("b83a3a"))
+	draw_rect(Rect2(10, -31, 1, 1), PAPER)

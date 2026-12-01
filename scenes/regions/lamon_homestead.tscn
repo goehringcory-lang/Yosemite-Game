@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/world/region.gd" id="1_cty7p"]
 [ext_resource type="TileSet" path="res://assets/tiles/world_tileset.tres" id="2_kbph2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/ground_homestead.png" id="2_t1ci2"]
-[ext_resource type="PackedScene" path="res://scenes/objects/tent.tscn" id="4_h0nib"]
 [ext_resource type="PackedScene" path="res://scenes/objects/black_oak.tscn" id="6_1sda5"]
 [ext_resource type="Script" path="res://scripts/world/forage_spawner.gd" id="7_b63qy"]
 [ext_resource type="PackedScene" path="res://scenes/objects/shuttle_stop.tscn" id="7_cty7p"]
@@ -396,9 +395,6 @@ tile_set = ExtResource("2_kbph2")
 
 [node name="Entities" type="Node2D" parent="." unique_id=900246361]
 y_sort_enabled = true
-
-[node name="Tent" parent="Entities" unique_id=1982925934 instance=ExtResource("4_h0nib")]
-position = Vector2(304, 256)
 
 [node name="BlackOak1" parent="Entities" unique_id=1903779846 instance=ExtResource("6_1sda5")]
 position = Vector2(464, 156)
