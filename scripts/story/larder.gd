@@ -74,11 +74,34 @@ func _reconcile() -> void:
 			continue
 		var list: Array = batches.get(id, [])
 		var have := Inventory.count(id)
+		if list.size() < have and life <= TEACH_LIFE:
+			teach_spoiling() # something that won't keep has come into the pack
 		while list.size() < have:
 			list.append(life) # fresh items are the newest, so they go last
+		if list.size() > have:
+			Lessons.did("spoil", "use") # eaten, cooked, traded or given away first
 		while list.size() > have:
 			list.pop_front() # the oldest get used first
 		batches[id] = list
+
+
+## Foods that keep this many days or fewer start the first-time spoiling tip.
+const TEACH_LIFE := 4
+## Dishes cooked, or nights food has spoiled, that mean you know about it.
+const VETERAN_DISHES := 3
+const VETERAN_SPOILS := 2
+
+
+## The first-time tip about food spoiling (Lessons "spoil"): a card says to
+## look at how long it keeps and to use it first. Someone who has cooked a
+## few dishes or lost food already (an old save too) never sees it.
+func teach_spoiling() -> void:
+	if Lessons.knows("spoil"):
+		return
+	if Cooking.discovered.size() >= VETERAN_DISHES or Perks.stat("food_spoiled") >= VETERAN_SPOILS:
+		Lessons.learn("spoil")
+		return
+	Lessons.begin("spoil")
 
 
 func _on_day_started() -> void:
@@ -101,6 +124,8 @@ func _on_day_started() -> void:
 		names.append(ItemDB.count_name(spoiled[id], item.display_name if item else id))
 	_spoiling = false
 	_reconcile()
+	Perks.note("food_spoiled")
+	teach_spoiling() # the first loss: a card on how to keep food
 	last_spoiled = "Spoiled overnight: %s." % ", ".join(names)
 
 

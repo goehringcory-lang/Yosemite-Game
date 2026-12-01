@@ -72,6 +72,15 @@ const LESSONS := {
 	"press": {"title": "Press book", "where": "hud", "stat": "", "veteran": 0, "steps": [
 		{"id": "look", "kb": "[P] Have a look in your press book", "pad": "[Y] then [RB] Press Book", "tab": "PRESS"},
 	]},
+	"gifts": {"title": "Gifts", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "other", "kb": "[G] Give someone else a gift too", "pad": "[LB] Give someone else a gift too",
+			"note": "Each person takes one gift a week"},
+	]},
+	"spoil": {"title": "Fresh food", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "look", "kb": "[B] See how long your food keeps", "pad": "[Y] then [RB] Backpack", "tab": "BACKPACK"},
+		{"id": "use", "kb": "Eat, cook or trade it before it spoils", "pad": "Eat, cook or trade it before it spoils",
+			"note": "Spoiled food is gone by morning"},
+	]},
 }
 ## Seconds a step stays on the card before it moves on by itself.
 const STEP_TIMEOUT := 30.0
@@ -93,6 +102,9 @@ const RING := Color("f7a64a")
 var learned: PackedStringArray = PackedStringArray()
 ## Unfinished tries per lesson.
 var tries: Dictionary = {}
+## Lessons put back by [method replay]: their veteran counter is ignored, so
+## they teach again even to someone who has done the thing a hundred times.
+var replayed: PackedStringArray = PackedStringArray()
 
 ## The lesson under way ("" for none), and the steps of it done.
 var _lesson := ""
@@ -125,6 +137,7 @@ func _ready() -> void:
 func start_new_game() -> void:
 	learned = PackedStringArray()
 	tries = {}
+	replayed = PackedStringArray()
 	_end()
 
 
@@ -139,7 +152,7 @@ func begin(id: String) -> bool:
 	if _lesson != "" and LESSONS[id].where == "hud" and LESSONS[_lesson].where != "hud":
 		return false
 	var stat: String = LESSONS[id].stat
-	if stat != "" and Perks.stat(stat) >= int(LESSONS[id].veteran):
+	if stat != "" and not replayed.has(id) and Perks.stat(stat) >= int(LESSONS[id].veteran):
 		learn(id) # an old save: you've done this a few times already
 		return false
 	_lesson = id
@@ -208,6 +221,7 @@ func learn(id: String) -> void:
 		return
 	learned.append(id)
 	tries.erase(id)
+	replayed.erase(id)
 	learned_one.emit(id)
 
 
@@ -234,10 +248,18 @@ func stop(id: String) -> void:
 		_end()
 
 
-## Clears every lesson learned (Settings: Replay lessons).
+## Clears every lesson learned (Settings: Replay lessons), so each one comes
+## back the next time you try its activity, whatever your counters say.
 func replay() -> void:
 	learned = PackedStringArray()
 	tries = {}
+	replayed = PackedStringArray(LESSONS.keys())
+	_end()
+
+
+## How many lessons are learned (the Replay lessons row says so).
+func learned_count() -> int:
+	return learned.size()
 
 
 func _learned_now() -> void:
@@ -471,11 +493,12 @@ func _draw_ring() -> void:
 
 
 func save_data() -> Dictionary:
-	return {"learned": Array(learned), "tries": tries}
+	return {"learned": Array(learned), "tries": tries, "replayed": Array(replayed)}
 
 
 func load_data(data: Dictionary) -> void:
 	learned = PackedStringArray(data.get("learned", []))
+	replayed = PackedStringArray(data.get("replayed", []))
 	tries = {}
 	var saved: Dictionary = data.get("tries", {})
 	for key in saved:

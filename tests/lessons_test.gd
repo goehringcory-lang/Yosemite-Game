@@ -166,6 +166,87 @@ func _ready() -> void:
 	await _frames(2)
 	check(Lessons.current() == "", "leaving the lines ends it for now")
 
+	# the weekly gift limit: a card after the first gift, done by a second person's
+	Lessons.learned.erase("gifts")
+	Friendship.gifted = {}
+	Friendship.gifted["clark"] = Friendship.today()
+	GiftGiving._teach_limit("clark")
+	check(Lessons.current() == "gifts" and not Lessons.knows("gifts"), "the first gift starts the weekly-limit tip")
+	check(Lessons.text_for("gifts", "other") == "[G] Give someone else a gift too", "it names the gift key")
+	Settings.prompts = Settings.Prompts.GAMEPAD
+	check(Lessons.text_for("gifts", "other") == "[LB] Give someone else a gift too", "and the pad's button")
+	Settings.prompts = Settings.Prompts.KEYBOARD
+	Friendship.gifted["wren"] = Friendship.today()
+	GiftGiving._teach_limit("wren")
+	check(Lessons.knows("gifts"), "a gift to a second person finishes it")
+	await _until(func() -> bool: return Lessons.current() == "", 4.0)
+	Lessons.learned.erase("gifts")
+	Friendship.gifted = {"clark": 1, "wren": 1, "ranger": 1}
+	GiftGiving._teach_limit("clark")
+	check(Lessons.knows("gifts") and Lessons.current() == "", "an old save that has given to three people never sees it")
+	Friendship.gifted = {}
+
+	# food spoiling: a card when something that won't keep comes into the pack
+	Lessons.learned.erase("spoil")
+	Perks.stats.erase("food_spoiled")
+	Cooking.discovered = {}
+	Larder.teach_spoiling()
+	check(Lessons.current() == "spoil", "the spoiling tip starts for a new cook")
+	check(Lessons.text_for("spoil", "look") == "[B] See how long your food keeps", "it names the backpack key")
+	Lessons.stop("spoil")
+	Lessons.begin("spoil")
+	Inventory.add("wild_strawberry", 2)
+	check(Lessons.current() == "spoil", "forage that spoils fast keeps it going")
+	Inventory.remove("wild_strawberry", 1)
+	check("use" in Lessons._done, "using some up before it spoils ticks the step")
+	Lessons.stop("spoil")
+	Lessons.learned.erase("spoil")
+	Lessons.begin("spoil")
+	var journal2: Journal = get_tree().get_first_node_in_group("journal")
+	journal2.open(Journal.Tab.BACKPACK)
+	await _frames(3)
+	check("look" in Lessons._done, "opening the backpack ticks the look")
+	journal2.close()
+	Lessons.stop("spoil")
+	Lessons.learned.erase("spoil")
+	Cooking.discovered = {"a": {}, "b": {}, "c": {}}
+	Larder.teach_spoiling()
+	check(Lessons.knows("spoil") and Lessons.current() == "", "an old save with dishes cooked never sees it")
+	Cooking.discovered = {}
+	Lessons.learned.erase("spoil")
+	Perks.note("food_spoiled", 2)
+	Larder.teach_spoiling()
+	check(Lessons.knows("spoil"), "nor does someone who has lost food twice")
+	Perks.stats.erase("food_spoiled")
+	Lessons.learned.erase("spoil")
+	Inventory.remove("wild_strawberry", Inventory.count("wild_strawberry"))
+	Inventory.add("wild_strawberry", 1)
+	Larder.batches["wild_strawberry"] = [1]
+	Lessons.learned.erase("spoil")
+	Larder._on_day_started()
+	check(Lessons.current() == "spoil" and Perks.stat("food_spoiled") == 1, "food lost overnight starts the tip and is counted")
+	Lessons.stop("spoil")
+
+	# Replay lessons: everything comes back, even for a veteran
+	Lessons.learn("fishing")
+	Perks.note("casts", 9)
+	check(Lessons.learned_count() > 0, "some lessons are learned")
+	var pause: PauseMenu = get_tree().get_first_node_in_group("pause_menu")
+	check(pause != null, "the pause menu is there")
+	check(pause._setting_value(PauseMenu.Setting.REPLAY_LESSONS).ends_with("learned"), "the Replay lessons row counts what's learned")
+	pause.change_setting(PauseMenu.Setting.REPLAY_LESSONS, 1)
+	check(Lessons.learned_count() == 0 and Lessons.tries.is_empty(), "Replay lessons clears every lesson learned")
+	check(pause._setting_value(PauseMenu.Setting.REPLAY_LESSONS) == "all to learn", "and the row says so")
+	check(Lessons.begin("fishing"), "a veteran's counters don't hide a replayed lesson")
+	Lessons.stop("fishing")
+	Lessons.learn("fishing")
+	check(Lessons.replayed.has("fishing") == false and Lessons.replayed.has("skiing"), "a replayed lesson that's learned again goes back to counting")
+	var again := Lessons.save_data()
+	Lessons.load_data(JSON.parse_string(JSON.stringify(again)))
+	check(Lessons.replayed.has("skiing"), "a save keeps what's waiting to replay")
+	Lessons.start_new_game()
+	check(Lessons.replayed.is_empty(), "a new game starts clean")
+
 	# a save keeps what's learned
 	var learned := Lessons.learned.duplicate()
 	var data := Lessons.save_data()

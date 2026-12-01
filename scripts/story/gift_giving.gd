@@ -57,5 +57,21 @@ static func offer(player: Player, character_id: String, speaker: String, anchor:
 							more += " %s has something to tell you." % speaker.split(" ")[0]
 						lines.append({"speaker": "", "text": more})
 					await box.say(lines)
+					_teach_limit(character_id)
 	box.close()
 	player.can_act = true
+
+
+## The first-time tip about the weekly limit (Lessons "gifts"): after your
+## first gift a card says each person takes one a week, so try someone else.
+## It's done by giving a second person something. Old saves that have given
+## to a few people never see it.
+static func _teach_limit(character_id: String) -> void:
+	if Lessons.knows("gifts"):
+		return
+	if Friendship.gifted.size() >= 3:
+		Lessons.learn("gifts")
+		return
+	Lessons.begin("gifts")
+	if Friendship.gifted.size() >= 2:
+		Lessons.did("gifts", "other")

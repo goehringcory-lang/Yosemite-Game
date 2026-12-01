@@ -28,14 +28,15 @@ const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again 
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, REPLAY_LESSONS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Replay lessons", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
 	"The window's size, in whole steps of 960 x 540.",
 	"Which buttons hints name. Auto follows the last device you used.",
 	"The first day's card under the clock, and the short lesson card the first time you try fishing, skiing, a trade and the rest.",
+	"Press E (A) to bring back every first-time lesson card: each shows again the next time you try its activity. Needs Tips on.",
 	"How much room climbing cruxes, casting, reeling, the cables, trail work and the slackline give you. Relaxed and Gentle slow them down and widen the green.",
 	"On a climbing crux that wants quick taps, hold the key instead.",
 	"Reach: hold an arrow to reach for a hold and let go to grab it. Tap twice: tap to reach, tap again to grab. Simple: an arrow moves straight onto the hold.",
@@ -904,6 +905,10 @@ func change_setting(which: int, step: int) -> void:
 			Settings.prompts = wrapi(Settings.prompts + step, 0, Settings.Prompts.size()) as Settings.Prompts
 		Setting.TIPS:
 			Settings.tips = not Settings.tips
+		Setting.REPLAY_LESSONS:
+			if Lessons.learned_count() > 0:
+				Lessons.replay()
+				Sound.play("ui_select")
 		Setting.TIMING:
 			Settings.timing = wrapi(Settings.timing + step, 0, Settings.Timing.size()) as Settings.Timing
 		Setting.HOLD_TAPS:
@@ -1102,6 +1107,9 @@ func _setting_value(which: int) -> String:
 			value = Settings.PROMPT_NAMES[Settings.prompts]
 		Setting.TIPS:
 			value = "On" if Settings.tips else "Off"
+		Setting.REPLAY_LESSONS:
+			var n := Lessons.learned_count()
+			return "%d learned" % n if n > 0 else "all to learn"
 		Setting.TIMING:
 			value = Settings.TIMING_NAMES[Settings.timing]
 		Setting.HOLD_TAPS:
