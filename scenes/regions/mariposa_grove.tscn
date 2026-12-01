@@ -2289,7 +2289,7 @@ position = Vector2(912, 2432)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Washburn Trail"
-text = "Two miles and about 500 feet up to the grove's Arrival Area. In July 2022 the Washburn Fire started beside this trail and burned nearly 5,000 acres; the black pines are its mark. The sequoias, thick-barked and cleared round by years of prescribed burns, came through."
+text = "Two miles and about 500 feet up to the grove's Arrival Area. In July 2022 the Washburn Fire started beside this trail and burned nearly 5,000 acres; the black pines are its mark. The sequoias, thick-barked and cleared around by years of prescribed burns, came through."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Sign_Washburn_Trail" unique_id=1790391831]
 texture = ExtResource("15_swq8c")
@@ -2313,7 +2313,7 @@ position = Vector2(1936, 2752)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Arrival Area"
-text = "Restrooms and water at the grove's Arrival Area, 5,600 feet up, where the shuttle turns round. The trails start here."
+text = "Restrooms and water at the grove's Arrival Area, 5,600 feet up, where the shuttle turns around. The trails start here."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ArrivalRestrooms" unique_id=920946377]
 texture = ExtResource("17_jni7m")
@@ -2361,7 +2361,7 @@ position = Vector2(2096, 2992)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Grove trails"
-text = "Big Trees Loop: 0.3 mile, flat, round the Fallen Monarch. Grizzly Giant Loop: 2 miles, 300 feet up. Guardians Loop: 6.5 miles to the upper grove and the cabin. Wawona Point: 7 miles there and back, 1,200 feet up. Stay on the trails: a sequoia's roots run shallow and far."
+text = "Big Trees Loop: 0.3 mile, flat, around the Fallen Monarch. Grizzly Giant Loop: 2 miles, 300 feet up. Guardians Loop: 6.5 miles to the upper grove and the cabin. Wawona Point: 7 miles there and back, 1,200 feet up. Stay on the trails: a sequoia's roots run shallow and far."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Sign_Grove_Trails" unique_id=1310308106]
 texture = ExtResource("15_swq8c")
@@ -2505,7 +2505,7 @@ position = Vector2(3008, 2320)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Grizzly Giant"
-text = "One of the oldest sequoias in the grove, some 2,000 to 3,000 years old, about 209 feet tall and 92 feet round. Its first limb, out over the trail, is thicker than most trees."
+text = "One of the oldest sequoias in the grove, some 2,000 to 3,000 years old, about 209 feet tall and 92 feet around. Its first limb, out over the trail, is thicker than most trees."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Sign_Grizzly_Giant" unique_id=1596236853]
 texture = ExtResource("15_swq8c")
@@ -2729,7 +2729,7 @@ position = Vector2(3600, 1016)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Columbia Tree"
-text = "The tallest tree in the grove, about 285 feet, as high as a twenty-five storey building."
+text = "The tallest tree in the grove, about 285 feet, as high as a twenty-five story building."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Sign_Columbia_Tree" unique_id=927935899]
 texture = ExtResource("15_swq8c")
@@ -2801,7 +2801,7 @@ position = Vector2(3784, 608)
 collision_mask = 0
 script = ExtResource("5_ejeyp")
 title = "Fallen Wawona Tunnel Tree"
-text = "The most famous tree in the world, once. Its tunnel was cut in 1881 and stages and then cars drove through it for 88 years, until under a heavy load of snow in the winter of 1968-69 it fell. Cutting the tunnel had weakened it."
+text = "The most famous tree in the world, once. Its tunnel was cut in 1881 and stages and then cars drove through it for 88 years, until under a heavy load of snow in the winter of 1968 to 1969 it fell. Cutting the tunnel had weakened it."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Sign_Wawona_Tunnel_Tree" unique_id=226908368]
 texture = ExtResource("15_swq8c")

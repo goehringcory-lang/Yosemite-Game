@@ -247,7 +247,7 @@ static func fine_for(count: int) -> int:
 static func ranger_morning(found: Array) -> Dictionary:
 	var lines: Array[Dictionary] = []
 	var say := func(text: String) -> void: lines.append({"speaker": RANGER, "text": text})
-	lines.append({"speaker": "", "text": "Someone is standing over your tent in the grey light: a ranger in a flat hat, with a pack bigger than yours and a notebook open."})
+	lines.append({"speaker": "", "text": "Someone is standing over your tent in the gray light: a ranger in a flat hat, with a pack bigger than yours and a notebook open."})
 	say.call("Morning. Wilderness ranger. Stay in your bag a minute, I want to talk to you about your camp.")
 	for id: String in PROBLEMS:
 		if id in found:

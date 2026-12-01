@@ -509,7 +509,7 @@ func _keepers() -> void:
 	var keepers := GuardianSearch.keepers()
 	if keepers.is_empty():
 		return
-	_heading("Keepers of the valley, through the years")
+	_heading("Keepers of the Valley, through the years")
 	for character in keepers:
 		var years := " (%s)" % character.years if character.years != "" else ""
 		_line("%s%s · %s" % [character.display_name, years, character.legacy])
@@ -730,7 +730,7 @@ func _route(route_id: String) -> RouteData:
 ## Perks: what people and experience have taught you. Earned ones show their
 ## effect and a line of history; the rest show how to earn them.
 func _perks() -> void:
-	_heading("Perks: what the valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()])
+	_heading("Perks: what the Valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()])
 	for perk: Dictionary in Perks.PERKS:
 		if Perks.has(perk.id):
 			_line("%s: %s" % [perk.name, perk.effect], Color(0.827, 0.894, 0.541))
@@ -755,9 +755,9 @@ func _quests_page() -> void:
 	elif QuestLog.final_entry_pending():
 		_line("The Last Page: talk to Galen Clark and write your entry.")
 	elif QuestLog.is_completed(QuestLog.GUARDIAN_YEAR_QUEST):
-		_line("You found the lost Guardian, and gave the valley a year of work. It's still open.", DIM)
+		_line("You found the lost Guardian, and gave the Valley a year of work. It's still open.", DIM)
 	elif QuestLog.is_completed(QuestLog.FINALE_QUEST):
-		_line("You found the lost Guardian. The valley is still open.", DIM)
+		_line("You found the lost Guardian. The Valley is still open.", DIM)
 	if QuestLog.is_completed(QuestLog.LAST_PAGE_QUEST) and QuestLog.final_entry >= 0 and not QuestLog.is_completed(QuestLog.FINALE_QUEST):
 		_line("You've written your last page. It's in the Journal.", DIM)
 	if not QuestLog.is_completed(QuestLog.FINALE_QUEST) and QuestLog.is_completed("clark_register"):
@@ -809,7 +809,7 @@ func _quests_page() -> void:
 			open.append(quest)
 	_heading("Open quests (%d)" % open.size())
 	if open.is_empty():
-		_line("No open quests. Talk to people around the valley.", DIM)
+		_line("No open quests. Talk to people around the Valley.", DIM)
 	for quest in open:
 		_quest_card(quest, QuestLog.objective_text(quest))
 
@@ -1047,7 +1047,7 @@ func _wildlife_page() -> void:
 		_slot_section("%s (%d of %d)" % [FieldLog.GROUP_NAMES[group], FieldLog.count_in(group), FieldLog.total_in(group)], pages, "")
 	_transect(false)
 	if FieldLog.count() == FieldLog.total():
-		_line("Every animal in the book. The valley's naturalists would be proud.", Color(0.827, 0.894, 0.541))
+		_line("Every animal in the book. The Valley's naturalists would be proud.", Color(0.827, 0.894, 0.541))
 	else:
 		_line("Walk up slowly to get a good look; running scares things off. Stand still a while to listen.", DIM)
 

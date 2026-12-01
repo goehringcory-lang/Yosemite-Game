@@ -158,7 +158,7 @@ const GEAR_TENT: Array[Dictionary] = [
 		"text": "Pencil topos of the Valley's old lines, pinned to a board under oilcloth: belays, pitons, where Jules ate the chocolate. Bestor Robinson says the record matters as much as the climb."},
 	{"id": "haul_bag", "name": "Old haul bag", "quest": "johnson_solo", "from": "beverly_johnson", "at": Vector2(32, 6),
 		"got": "Beverly Johnson's old haul bag, patched, by your gear tent door",
-		"text": "A canvas haul bag gone soft as a shirt, ten days of El Cap ground into it. Beverly Johnson says it's carried more than she has, and it's done carrying."},
+		"text": "A canvas haul bag gone soft as a shirt, ten days of El Capitan ground into it. Beverly Johnson says it's carried more than she has, and it's done carrying."},
 	{"id": "guide_slate", "name": "Guide's slate", "quest": "wren_first_client", "from": "wren_alvarez", "at": Vector2(-26, 24),
 		"got": "a slate by your gear tent with \"Guide: you\" chalked on it",
 		"text": "A school slate on a stake. Wren chalked GUIDE: and your name on it, and then, smaller, PARTNER RULE STILL COUNTS."},
@@ -166,8 +166,8 @@ const GEAR_TENT: Array[Dictionary] = [
 		"got": "a chalk bucket and a boar-bristle brush for your gear tent",
 		"text": "A tin bucket of chalk with a brush in it, the kind you leave at the foot of a boulder. Wren says it's from the Midnight Lightning bucket, and not to ask."},
 	{"id": "tent_trunk", "name": "Footlocker", "quest": "wren_reference", "from": "wren_alvarez", "at": Vector2(58, 8),
-		"got": "a footlocker for your gear tent, stencilled with your name",
-		"text": "An army-surplus footlocker with your name stencilled on the lid, crooked. Inside, a reference letter in Wren's hand, in case you ever need one."},
+		"got": "a footlocker for your gear tent, stenciled with your name",
+		"text": "An army-surplus footlocker with your name stenciled on the lid, crooked. Inside, a reference letter in Wren's hand, in case you ever need one."},
 	{"id": "rescue_litter", "name": "Rescue litter", "quest": "jo_first_call", "from": "jo_tolliver", "at": Vector2(196, -2),
 		"got": "a retired rescue litter, leaned by your gear tent",
 		"text": "A wire-basket litter with its paint worn through at the handles, too dented for the team. Jo Tolliver says every rescuer keeps one where they'll see it."},
@@ -225,7 +225,7 @@ const CABIN: Array[Dictionary] = [
 		"text": "Lamon's old roof, the holes stopped with a wagon sheet and battens. It won't win prizes. It keeps the rain off the bed."},
 	{"id": "rope_bed", "name": "Rope bed", "quest": "lamon_orchard", "from": "james_lamon", "where": "inside", "pos": Vector2(72, 250),
 		"got": "his old rope bed, so you're off the floor at last",
-		"text": "A pine frame strung with rope, a tick stuffed with meadow hay, and a wool blanket. Lamon slept on it his first winter in the valley, in 1859."},
+		"text": "A pine frame strung with rope, a tick stuffed with meadow hay, and a wool blanket. Lamon slept on it his first winter in the Valley, in 1859."},
 	{"id": "table", "name": "Plank table", "quest": "degnan_bread", "from": "bridget_degnan", "where": "inside", "pos": Vector2(296, 250),
 		"yield": {"item": "degnan_loaf", "count": 1, "every": 3},
 		"got": "a plank table and a bread box from the Degnans' kitchen (a fresh loaf in it every few days)",
@@ -234,8 +234,8 @@ const CABIN: Array[Dictionary] = [
 		"got": "a window box of wildflowers for your cabin",
 		"text": "A cedar box under the front window, planted with shooting stars, monkeyflower and a little lupine. Enid Michael says to let them go to seed."},
 	{"id": "valley_map", "name": "Valley map", "quest": "matthes_reading_ice", "from": "francois_matthes", "where": "inside", "pos": Vector2(186, 100),
-		"got": "a survey map of the valley for your cabin wall",
-		"text": "Matthes's own survey sheet of Yosemite Valley, every contour inked by hand, with the old glaciers' reach pencilled in blue."},
+		"got": "a survey map of the Valley for your cabin wall",
+		"text": "Matthes's own survey sheet of Yosemite Valley, every contour inked by hand, with the old glaciers' reach penciled in blue."},
 	{"id": "bookshelf", "name": "Bookshelf", "quest": "shop_guidebook", "from": "mountain_shop", "where": "inside", "pos": Vector2(64, 108),
 		"got": "a bookshelf for your cabin, with a few field guides on it",
 		"text": "Three planks on brackets, holding field guides, a tide of maps, and your climbing guidebook, its corners already soft."},
@@ -306,9 +306,9 @@ const CABIN: Array[Dictionary] = [
 		"text": "Bound notebooks, Grinnell's kind: journal in front, species accounts behind, and every page dated and placed. He says if you didn't write it down, you didn't see it."},
 	{"id": "zone_chart", "name": "Life-zone chart", "quest": "grinnell_life_zones", "from": "joseph_grinnell", "where": "inside", "pos": Vector2(712, 300),
 		"got": "a life-zone chart of the Sierra on a stand, for your cabin",
-		"text": "A hand-tinted chart of the mountain's bands from the foothills to the crest, on a folding stand: blue oak, yellow pine, fir, lodgepole, and the bare top. Your own sightings are pencilled in."},
+		"text": "A hand-tinted chart of the mountain's bands from the foothills to the crest, on a folding stand: blue oak, yellow pine, fir, lodgepole, and the bare top. Your own sightings are penciled in."},
 	{"id": "specimen_drawer", "name": "Specimen cabinet", "quest": "grinnell_century", "from": "joseph_grinnell", "where": "inside", "pos": Vector2(560, 300),
-		"got": "a specimen cabinet for your cabin, with labelled drawers",
+		"got": "a specimen cabinet for your cabin, with labeled drawers",
 		"text": "A walnut cabinet of shallow drawers, each with a brass label holder, mostly empty. Grinnell says it's for whoever walks the transect a hundred years on. He'd like it to be you."},
 	{"id": "easel", "name": "Sketching easel", "quest": "hill_painters_light", "from": "thomas_hill", "where": "inside", "pos": Vector2(352, 170),
 		"got": "a sketching easel and paint box by your window",
@@ -356,7 +356,7 @@ const YARD_CLEAR := {
 ## the place is for, and how you come to belong to it.
 const LAMON_NOTE := {"id": "lamon_note", "name": "Lamon's note", "where": "inside", "pos": Vector2(212, 100)}
 const LAMON_NOTE_TITLE := "A note tacked to the wall"
-const LAMON_NOTE_TEXT := "To whoever's sleeping under my roof:\n\nI built this cabin in '59, my first winter in the valley. The roof leaks and the windows are boards, but the logs are sound. It's yours, if you mean to stay.\n\nHelp folks out and they'll help you fix it up. Everybody here has something to give a cabin, a yard or a gear tent. Stay a season and you're a camper. Winter over and you're a resident.\n\nCome and see me about that roof.\nJames Lamon"
+const LAMON_NOTE_TEXT := "To whoever's sleeping under my roof:\n\nI built this cabin in '59, my first winter in the Valley. The roof leaks and the windows are boards, but the logs are sound. It's yours, if you mean to stay.\n\nHelp folks out and they'll help you fix it up. Everybody here has something to give a cabin, a yard or a gear tent. Stay a season and you're a camper. Winter over and you're a resident.\n\nCome and see me about that roof.\nJames Lamon"
 ## What's said when you step up the residency ladder (by RESIDENCY index).
 const RESIDENCY_NEWS := ["",
 	"You're a camper at Lamon's place now, not just passing through.",

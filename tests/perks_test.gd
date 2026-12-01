@@ -67,7 +67,7 @@ func test_fresh_game(world: Node) -> void:
 		check(Perks.bonus(perk.id) == 0.0, "%s does nothing until it's earned" % perk.name)
 	check(Perks.recipe_minutes(FLOUR) == FLOUR.minutes, "the mortar takes its usual time")
 	var lines := _journal_lines()
-	check("Perks: what the valley taught you (0 of %d)" % Perks.PERKS.size() in lines, "the Journal has a Perks section")
+	check("Perks: what the Valley taught you (0 of %d)" % Perks.PERKS.size() in lines, "the Journal has a Perks section")
 	check("Enid's Eye: Pick up 25 wild plants and berries. (0 of 25)" in lines, "a perk to earn says how, with progress")
 	check(lines.any(func(l: String) -> bool: return l.begins_with("Lamon's Cellar:") and not "of 1)" in l), "a quest perk shows no count")
 
@@ -228,7 +228,7 @@ func test_toast_and_journal(world: Node) -> void:
 	check(shown, "the message shows on the HUD (%s)" % world.hud.message_label.text)
 
 	var lines := _journal_lines()
-	check("Perks: what the valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()] in lines, "the Journal counts your perks")
+	check("Perks: what the Valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()] in lines, "the Journal counts your perks")
 	check("Muir's Stride: You walk a little faster." in lines, "an earned perk shows its effect")
 	check(lines.any(func(l: String) -> bool: return "John Muir walked" in l), "...and its line of history")
 	check(lines.any(func(l: String) -> bool: return "Tabuce" in l) and not lines.any(func(l: String) -> bool: return "Tabuce" in l and "tribal review" in l), "Tabuce's perk is listed, with no review flag")

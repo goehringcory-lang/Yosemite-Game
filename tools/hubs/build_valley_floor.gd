@@ -319,7 +319,7 @@ func _el_capitan_meadow() -> void:
 	_save_ground_art("ground_el_capitan_meadow", 1958)
 	_place_wall("el_capitan", 101)
 	_info_sign("ElCapitanSign", foot(36, 21) + Vector2(0, -2), "El Capitan",
-		"El Capitan rises about 3,000 feet from the Valley floor. Climbers first reached the top by the Nose in 1958, after 47 days of climbing spread over 18 months.")
+		"El Capitan rises about 3,000 feet from the Valley floor. Climbers first reached the top by the Nose in 1958, after 47 days of climbing spread over 16 months.")
 	_info_sign("MeadowSign", foot(50, 23), "El Capitan Meadow",
 		"Stand here with binoculars and look for climbers on the wall: tiny colored dots on the Nose, some of them days into their climb. At night their headlamps glow on the face.")
 	_info_sign("MercedSign", foot(46, 37), "The Merced River",
@@ -519,7 +519,7 @@ func _four_mile_trailhead() -> void:
 	_info_sign("FourMileSign", foot(28, 8), "Four Mile Trail",
 		"Up to Glacier Point in switchbacks along the wall, past Union Point: 4.8 miles and 3,200 feet of climbing. The toll trail built in 1872 was four miles, and the name stuck.")
 	_info_sign("SentinelRockSign", foot(44, 7), "Sentinel Rock",
-		"A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathe route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress.")
+		"A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathé route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress.")
 	_info_sign("SentinelFallSign", foot(16, 8), "Sentinel Fall",
 		"Sentinel Creek drops nearly 2,000 feet in steps beside Sentinel Rock, then runs north across the flat to the Merced. It runs in spring and is gone by midsummer.")
 	# (named as they were when the beach was in this map's own river bend)
@@ -1306,7 +1306,7 @@ func _southside_woods() -> void:
 	_info_sign("OldVillageSign", foot(37, 11), "The Old Village",
 		"Yosemite's first village stood along this side of the river from the 1860s, with its hotels, store, studios and post office. In the 1920s the Park Service built a new village across the river, and the woods and meadow came back here.")
 	_info_sign("LoopTrailSign", foot(52, foot_row.call(52) - 1), "Valley Loop Trail",
-		"The Valley Loop Trail goes all the way round the Valley floor, much of it on old wagon roads in the woods along the foot of the walls. West, it passes Four Mile Trailhead; east, Housekeeping Camp.")
+		"The Valley Loop Trail goes all the way around the Valley floor, much of it on old wagon roads in the woods along the foot of the walls. West, it passes Four Mile Trailhead; east, Housekeeping Camp.")
 	_dress(50, 70)
 	marker("arrival", 40, 10.5)
 	marker("old_village", 40, 9)

@@ -21,7 +21,7 @@ const CLEARING := Rect2(2710.0, 456.0, 424.0, 336.0)
 const WEST_APPROACH := Rect2(2560.0, 562.0, 168.0, 124.0)
 const SOUTH_APPROACH := Rect2(2836.0, 760.0, 128.0, 96.0)
 
-const SIGN_TEXT := "HUFF — Curry Village employee tent housing. Tucked in the pines behind the guest rows, where cooks, housekeepers, dishwashers and pool staff bunk down in canvas tents for the season. Laundry on the line, coolers chained to the bear box, and somebody always has a speaker."
+const SIGN_TEXT := "HUFF: Curry Village employee tent housing. Tucked in the pines behind the guest rows, where cooks, housekeepers, dishwashers and pool staff bunk down in canvas tents for the season. Laundry on the line, coolers chained to the bear box, and somebody always has a speaker."
 const BEAR_BOX_TEXT := "HUFF employee bear box. Packed tight with ramen, tortillas, hot sauce, and a six-pack of King Cobra with someone's initials written on every can in Sharpie."
 
 

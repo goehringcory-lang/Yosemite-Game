@@ -51,7 +51,7 @@ const FESTIVALS := [
 		"host": "enid_michael",
 		"lines": [
 			"You came! Good. We walk slowly and we look closely. That's the whole of it.",
-			"See the miner's lettuce, the leaf wrapped right round the stem? The forty-niners ate it against scurvy. Taste one.",
+			"See the miner's lettuce, the leaf wrapped right around the stem? The forty-niners ate it against scurvy. Taste one.",
 			"And that's a shooting star, nodding over the wet ground. Every flower here had a name before mine, remember.",
 		],
 		"reward": {"spring_greens": 2, "yerba_buena_tea": 2, "pine_nuts": 1}, "points": 100},
@@ -178,7 +178,7 @@ const CAMP_FESTIVALS := [
 		"done_lines": [
 			"Up the ladder goes his head, the one you hauled up from the Valley. And the pie tins for eyes... there. Megatron is complete.",
 			"Megatron is the only bear allowed in the dining tent. He's also the only one who's never tried.",
-			"Now the parade, once round camp by lantern, pot lids for the band. Then cocoa, and everybody signs him.",
+			"Now the parade, once around camp by lantern, pot lids for the band. Then cocoa, and everybody signs him.",
 			"Tomorrow he gets flattened and rides out on the string. Pack it in, pack it out. Even gods.",
 		],
 		"crew": {

@@ -1473,7 +1473,7 @@ position = Vector2(592, 384)
 collision_mask = 0
 script = ExtResource("5_05aqv")
 title = "Crane Flat Fire Lookout"
-text = "Built by the Park Service in 1931, a two-story lookout with windows all round. For decades a lookout lived up here all summer, watching for smoke. Fire crews still use the hilltop."
+text = "Built by the Park Service in 1931, a two-story lookout with windows all around. For decades a lookout lived up here all summer, watching for smoke. Fire crews still use the hilltop."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CraneFlatLookout" unique_id=366792702]
 texture = ExtResource("12_ferab")

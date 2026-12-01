@@ -154,7 +154,7 @@ func _lm_signs() -> void:
 	_info_sign("LongMeadowSign", foot(44, 92), "Long Meadow",
 		"A mile and a half of sedge and grass along a slow creek, the John Muir Trail on its west edge. Belding's ground squirrels whistle from the edges; deer come down in the evening. Sunrise camp is at its south end.")
 	_info_sign("EchoLakeSign", foot(68, 40), "Echo Lake",
-		"About 9,800 feet, in its own granite basin under Echo Peaks, reached only cross-country. Echo Creek leaves it for Echo Valley and the Merced, far below. The long fin to the south-east is Matthes Crest.")
+		"About 9,800 feet, in its own granite basin under Echo Peaks, reached only cross-country. Echo Creek leaves it for Echo Valley and the Merced, far below. The long fin to the southeast is Matthes Crest.")
 	_info_sign("MatthesCrestSign", foot(73, 92), "Matthes Crest",
 		"A mile-and-a-half knife edge of granite, named for the geologist François Matthes, who worked out how glaciers carved Yosemite. Its crest stood above the ice, which is why it's still so sharp.")
 	_ambient("EchoCreekSpray", "mist", foot(90, 58), Vector2(10, 6))

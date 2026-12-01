@@ -190,7 +190,7 @@ func _place_view() -> void:
 
 func _place_overlook() -> void:
 	_info_sign("IllilouetteFallSign", foot(44, 15), "Illilouette Fall",
-		"370 feet. Illilouette Creek drains the Clark Range to the south-east and goes over the lip of this gorge in a single plume. It is the biggest tributary of the Merced, and its canyon was cut by its own small glaciers, not the great ice of the Valley.")
+		"370 feet. Illilouette Creek drains the Clark Range to the southeast and goes over the lip of this gorge in a single plume. It is the biggest tributary of the Merced, and its canyon was cut by its own small glaciers, not the great ice of the Valley.")
 	_ambient("IllilouetteFallSpray", "mist", Vector2(57 * T, 12 * T), Vector2(28, 6))
 	_info_sign("PanoramaTrailSign", foot(11, 3), "Panorama Trail",
 		"From Glacier Point down through red fir and Jeffrey pine, across Illilouette Creek, past Panorama Point to the top of Nevada Fall. Carry water: there is none on the ridge.")

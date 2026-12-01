@@ -103,7 +103,7 @@ static func night_out(rng: RandomNumberGenerator = null) -> String:
 			return "There was nothing to eat in your pack, so there was nothing for a bear either."
 		if rng.randf() < BEAR_VISITS:
 			FieldLog.spot("black_bear", true, "tracks")
-			return "Bear tracks round the canister this morning, and it had rolled off into the manzanita. The lid held: your food is all there."
+			return "Bear tracks around the canister this morning, and it had rolled off into the manzanita. The lid held: your food is all there."
 		return "Your food spent the night in the bear canister, well away from the tent. Nothing touched it."
 	var taken := {}
 	for i in ceili(units.size() * BEAR_SHARE):
@@ -148,7 +148,7 @@ const CLOUD_SEA_VIEW := {
 	"ground": "valley_forest", "cloud_sea": true, "sun_behind": true, "glory_x": 250, "foreground": "summit_lip",
 }
 const CLOUD_SEA_WORDS := {"who": "Half Dome at sunrise",
-	"text": "The Valley is gone. A sea of cloud fills it wall to wall, with Glacier Point and North Dome standing out of it like islands, and out on the cloud below the lip lies your own shadow, with a ring of rainbow light round its head."}
+	"text": "The Valley is gone. A sea of cloud fills it wall to wall, with Glacier Point and North Dome standing out of it like islands, and out on the cloud below the lip lies your own shadow, with a ring of rainbow light around its head."}
 
 
 ## Whether the summit should show the sea of cloud now: Muir's quest is

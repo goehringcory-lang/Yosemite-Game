@@ -262,7 +262,7 @@ func _place_overlook() -> void:
 	# Overhanging Rock, off the west side of the point.
 	decor("OverhangingRock", G + "overhanging_rock.png", Vector2(55 * T, 7 * T + 2))
 	_info("OverhangingRockInfo", foot(56, 8), Vector2(24, 16), "Overhanging Rock",
-		"A slab of granite jutting out from the point, 3,000 feet above the Valley floor. In old photographs people stand, dance and even do handstands on its tip. It has been closed to visitors for years: enjoy it from behind the railing.")
+		"A slab of granite jutting out from the point, 3,200 feet above the Valley floor. In old photographs people stand, dance and even do handstands on its tip. It has been closed to visitors for years: enjoy it from behind the railing.")
 	_info_sign("GlacierPointSign", foot(60, 10), "Glacier Point",
 		"7,214 feet. The Valley floor is 3,200 feet straight down. Across the canyon: Half Dome, and to its right Liberty Cap and Nevada Fall, with Vernal Fall below. Below you, Curry Village and the Merced.")
 	_info_sign("HalfDomeSign", foot(66, 6), "Half Dome",
@@ -278,7 +278,7 @@ func _place_overlook() -> void:
 		_hitbox(viewer, Vector2(14, 22))
 	# The Firefall: McCauley's crew pushed the embers off just east of here.
 	_info_sign("FirefallSign", foot(69, 11), "The Firefall",
-		"On summer nights from 1872 until 1968, glowing embers of red fir bark were pushed off this cliff, and fell like a waterfall of fire to the cheers from Camp Curry below. James McCauley of the Mountain House began it. The Park Service ended it because it wasn't a natural event.")
+		"On summer nights from 1872 until 1968, glowing embers of red fir bark were pushed off this cliff, and fell like a waterfall of fire to cheers from Camp Curry below. James McCauley of the Mountain House began it. The Park Service ended it because it wasn't a natural event.")
 
 
 func _place_walk() -> void:
@@ -372,14 +372,14 @@ func _place_rim_trails() -> void:
 	_info_sign("SentinelCreekSign", foot(11, 21), "Sentinel Creek",
 		"The creek runs off the rim just north of here as Sentinel Fall, which drops nearly 2,000 feet in steps in spring and is gone by midsummer.")
 	_info_sign("PohonoSign", foot(4, 52), "Pohono Trail",
-		"West along the rim to Taft Point and its fissures, deep cracks in the granite you can look straight down, and on to Dewey and Inspiration Points.")
+		"West along the rim to Taft Point and its fissures, deep cracks in the granite that you can look straight down into, and on to Dewey and Inspiration Points.")
 	decor("TrailPost", G + "trail_post.png", foot(38, 39), Vector2(4, 3))
 	# Sentinel Dome and the fallen Jeffrey pine on its summit.
 	decor("SentinelJeffrey", G + "sentinel_jeffrey.png", foot(18, 47), Vector2(60, 6))
 	_info("SentinelJeffreyInfo", foot(18, 47), Vector2(64, 18), "The Sentinel Dome Jeffrey pine",
 		"The most photographed tree in Yosemite: Ansel Adams photographed it in 1940, bent by the wind. The drought of 1976 and 1977 killed it, and it fell in August 2003. It still lies where it fell.")
 	_info_sign("SentinelDomeSign", foot(21, 54), "Sentinel Dome",
-		"8,122 feet, a bare granite dome higher than Glacier Point, with a view all the way round: El Capitan, Yosemite Falls, Half Dome, Clouds Rest and the High Sierra.")
+		"8,122 feet, a bare granite dome higher than Glacier Point, with a view all the way around: El Capitan, Yosemite Falls, Half Dome, Clouds Rest and the High Sierra.")
 	_info_sign("SentinelTrailheadSign", foot(38, 64), "Sentinel Dome Trailhead",
 		"Sentinel Dome, 1.1 miles. Taft Point, 1.1 miles the other way.")
 

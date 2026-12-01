@@ -173,7 +173,7 @@ func _place_meadow() -> void:
 	_info_sign("GolfSign", foot(46, 37), "Wawona Golf Course",
 		"Nine holes laid out in the meadow in 1918, one of the first golf courses in the Sierra. Sheep once grazed here, and the meadow is still ringed by split-rail fence.")
 	_info_sign("MeadowSign", foot(56, 57), "Wawona Meadow",
-		"A loop of three and a half miles goes all the way round the meadow. The name Wawona is said to come from a Miwok word for the big trees, or for the owl that guards them.")
+		"A loop of three and a half miles goes all the way around the meadow. The name Wawona is said to come from a Miwok word for the big trees, or for the owl that guards them.")
 	# split-rail fence along the road and the north side of the meadow, with gaps
 	for y in range(35, 58, 2):
 		if y in [39, 41, 47, 49]:

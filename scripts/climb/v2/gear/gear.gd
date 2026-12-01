@@ -227,7 +227,7 @@ func _offer_cam(item: Dictionary, crack: V2Crack, near: Dictionary) -> Dictionar
 	elif e > 0.85:
 		r.merge({"lobes": "tipped", "state": "tipped", "note": ("Tips barely biting: it could walk right out." if lobes_known else "The lobes are wide open.")})
 	elif e > 0.7:
-		r.merge({"lobes": "sweet", "state": "open", "note": ("Open past halfway. It'll do, a size up would be better." if lobes_known else "The lobes are well open.")})
+		r.merge({"lobes": "sweet", "state": "open", "note": ("Open past halfway. It'll do: a size up would be better." if lobes_known else "The lobes are well open.")})
 	else:
 		r.merge({"lobes": "sweet", "state": "sweet", "note": ("Lobes about half shut, all four flat on the rock." if lobes_known else "The lobes are half shut.")})
 	if r.fits and walks:

@@ -929,7 +929,7 @@ position = Vector2(1248, 1360)
 collision_mask = 0
 script = ExtResource("7_g45bf")
 title = "Spillway Lake junction"
-text = "The spur west follows the creek up to Spillway Lake, under the grey wall of the Kuna Crest."
+text = "The spur west follows the creek up to Spillway Lake, under the gray wall of the Kuna Crest."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SpillwayJunctionSign" unique_id=1460614405]
 texture = ExtResource("11_u5pl6")
@@ -1025,7 +1025,7 @@ position = Vector2(400, 992)
 collision_mask = 0
 script = ExtResource("7_g45bf")
 title = "Kuna Crest"
-text = "The long grey granite ridge west of the trail, running south from Mammoth Peak. Lyell Canyon lies beyond it."
+text = "The long gray granite ridge west of the trail, running south from Mammoth Peak. Lyell Canyon lies beyond it."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/KunaCrestSign" unique_id=1869152905]
 texture = ExtResource("11_u5pl6")

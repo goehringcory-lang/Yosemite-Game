@@ -4213,7 +4213,7 @@ position = Vector2(3344, 1120)
 collision_mask = 0
 script = ExtResource("8_vmtnn")
 title = "Dana Meadows"
-text = "About 9,700 feet: a long sedge meadow along the head of the Dana Fork, its kettle ponds left where blocks of glacier ice melted out. Belding's ground squirrels whistle from their burrows here all summer, and the meadow is white with snow eight months of the year. Mount Dana rises to the east, Mount Gibbs to the south-east, and the grey Kuna Crest with Mammoth Peak to the south."
+text = "About 9,700 feet: a long sedge meadow along the head of the Dana Fork, its kettle ponds left where blocks of glacier ice melted out. Belding's ground squirrels whistle from their burrows here all summer, and the meadow is white with snow eight months of the year. Mount Dana rises to the east, Mount Gibbs to the southeast, and the gray Kuna Crest with Mammoth Peak to the south."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/DanaMeadowsSign" unique_id=1484732631]
 texture = ExtResource("12_u0alu")
@@ -4237,7 +4237,7 @@ position = Vector2(3216, 1552)
 collision_mask = 0
 script = ExtResource("8_vmtnn")
 title = "Mono Pass Trailhead"
-text = "The trail fords the Dana Fork and climbs south-east up Parker Pass Creek, past old miners' cabins, to Mono Pass on the park's east boundary: about four miles and 1,000 feet. Spillway Lake and Parker Pass branch off on the way."
+text = "The trail fords the Dana Fork and climbs southeast up Parker Pass Creek, past old miners' cabins, to Mono Pass on the park's east boundary: about four miles and 1,000 feet. Spillway Lake and Parker Pass branch off on the way."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MonoPassTrailheadSign" unique_id=1068101063]
 texture = ExtResource("12_u0alu")
@@ -4309,7 +4309,7 @@ position = Vector2(3088, 2464)
 collision_mask = 0
 script = ExtResource("8_vmtnn")
 title = "Mammoth Peak and the Kuna Crest"
-text = "12,117 feet, the north end of the Kuna Crest: grey granodiorite, like the domes of Tuolumne, while Dana and Gibbs across the meadows are the much older, rust-red metamorphic rock of the Sierra crest."
+text = "12,117 feet, the north end of the Kuna Crest: gray granodiorite, like the domes of Tuolumne, while Dana and Gibbs across the meadows are the much older, rust-red metamorphic rock of the Sierra crest."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MammothPeakSign" unique_id=641968202]
 texture = ExtResource("12_u0alu")

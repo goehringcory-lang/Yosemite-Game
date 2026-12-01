@@ -258,7 +258,7 @@ func _tap() -> Dictionary:
 		"tight":
 			pin.depth = minf(float(pin.depth) + T.TAP_TIGHT, T.TIGHT_STALL)
 			tone = "ping"
-			say = "A sharp ping." if float(pin.depth) < T.TIGHT_STALL else "Ping, ping. It won't go further: tie it off."
+			say = "A sharp ping." if float(pin.depth) < T.TIGHT_STALL else "Ping, ping. It won't go farther: tie it off."
 			if float(pin.depth) >= T.TIGHT_STALL:
 				pin.stopped = true
 	if float(pin.depth) >= float(sc.depth):

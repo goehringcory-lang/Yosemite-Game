@@ -146,7 +146,7 @@ const VIEWS := {
 	},
 	"olmsted_point": {
 		"title": "Olmsted Point", "elevation": "8,400 ft", "vantage": "olmsted_point",
-		"hint": "Pan along the skyline: down Tenaya Canyon to the south, round to Tenaya Lake and the high country east. Hold a peak in the crosshairs to name it.",
+		"hint": "Pan along the skyline: down Tenaya Canyon to the south, around to Tenaya Lake and the high country east. Hold a peak in the crosshairs to name it.",
 		"from": 170.0, "to": 440.0, "ground": "valley_forest",
 		"density": [[170, 8], [178, 12], [192, 12], [200, 14], [224, 14], [232, 6], [246, 2.5], [316, 2.5], [324, 9], [338, 9],
 			[346, 2.5], [404, 2.5], [412, 10], [436, 10], [440, 8]],
@@ -189,7 +189,7 @@ const VIEWS := {
 	},
 	"union_point": {
 		"title": "Union Point", "elevation": "6,316 ft", "vantage": "taft_point",
-		"hint": "Pan along the north wall from the knob on the Four Mile Trail: El Capitan far west, Yosemite Falls straight across, and Half Dome round to the east. Hold a landmark to name it.",
+		"hint": "Pan along the north wall from the knob on the Four Mile Trail: El Capitan far west, Yosemite Falls straight across, and Half Dome around to the east. Hold a landmark to name it.",
 		"from": 280.0, "to": 445.0, "ground": "valley_forest",
 		"density": [[280, 8], [300, 12], [330, 14], [355, 12], [380, 12], [410, 12], [445, 8]],
 		"backdrop": [{"k": "north_rim", "b": 350.0, "s": 1.0, "l": 0}, {"k": "north_rim", "b": 390.0, "s": 0.9, "l": 0}],
@@ -205,7 +205,7 @@ const VIEWS := {
 			{"id": "royal_arches", "name": "Royal Arches", "k": "royal_arches", "l": 2, "s": 1.0, "bearing": 52, "stat": "1,500 ft arches", "mi": 2.0,
 				"text": "Great curved sheets of granite stacked above the Ahwahnee, peeling off the wall like layers of an onion."},
 			{"id": "half_dome", "name": "Half Dome", "k": "half_dome", "l": 1, "s": 1.2, "bearing": 78, "stat": "8,842 ft", "mi": 3.3,
-				"text": "Round to the east past Glacier Point, its sheer face catching the evening light."},
+				"text": "Around to the east past Glacier Point, its sheer face catching the evening light."},
 		],
 	},
 	"columbia_rock": {
@@ -315,7 +315,7 @@ const VIEWS := {
 	},
 	"cathedral_pass": {
 		"title": "Cathedral Pass Overlook", "elevation": "9,700 ft", "vantage": "cathedral_pass",
-		"hint": "Pan round the High Sierra crest: Mount Hoffmann northwest, Cathedral Peak and Echo Peaks north, Mount Lyell east, and Clouds Rest south. Hold a peak to name it.",
+		"hint": "Pan around the High Sierra crest: Mount Hoffmann northwest, Cathedral Peak and Echo Peaks north, Mount Lyell east, and Clouds Rest south. Hold a peak to name it.",
 		"from": 300.0, "to": 548.0, "ground": "valley_forest",
 		"density": [[300, 7], [318, 11], [358, 9], [372, 13], [408, 12], [445, 7], [475, 11], [512, 11], [536, 12], [548, 7]],
 		"backdrop": [{"k": "sierra_crest", "b": 442.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 524.0, "s": 0.85, "l": 0}],

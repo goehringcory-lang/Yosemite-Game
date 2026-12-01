@@ -164,8 +164,8 @@ const PROFILES := {
 			{"k": "washington_column", "x": 330, "s": 0.9, "l": 2},
 		],
 		"facts": [
-			"Half Dome rises nearly 4,800 feet above the valley floor.",
-			"The Four Mile Trail has linked Glacier Point to the valley since 1872.",
+			"Half Dome rises nearly 4,800 feet above the Valley floor.",
+			"The Four Mile Trail has linked Glacier Point to the Valley since 1872.",
 			"The Apron's smooth granite was polished by glaciers.",
 		],
 		"pitches": [
@@ -393,7 +393,7 @@ const PROFILES := {
 			{"k": "sierra_crest", "x": 260, "s": 1.0, "l": 2},
 		],
 		"facts": [
-			"Warren Harding's team took 47 days over 18 months in 1957-58.",
+			"Warren Harding's team took 47 days over 16 months, in 1957 and 1958.",
 			"The first free ascent came in 1993.",
 			"Everyone goes by the Great Roof and the Changing Corners; both are famous cruxes.",
 		],
