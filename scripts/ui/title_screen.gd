@@ -379,15 +379,18 @@ func _on_creator_cancelled() -> void:
 ## Out of the character screen: a new game, which opens with the arrival
 ## in the Valley (Opening).
 func _start_new() -> void:
-	Opening.from_title = true
-	_start()
+	_start(true)
 
 
-func _start() -> void:
+## new_game: a New Game from here, which the World greets with the opening.
+## Set only as the scene really changes, so a title screen freed mid-fade
+## (as tests do) leaves no opening waiting for the next World.
+func _start(new_game := false) -> void:
 	_starting = true
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, 0.5)
 	await tween.finished
+	Opening.from_title = new_game
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
