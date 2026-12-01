@@ -16,11 +16,20 @@ extends Node
 ##   the edge, and opening the camera's limits slid the view sideways.
 ## - Tuolumne Meadows to Lyell Canyon: laid out with the view against the
 ##   map's edge, so the limit opened under it.
-## The whole park: tools/perf/crossing_probe.tscn.
+## - Tuolumne Meadows' east edge, two trails 480 px apart: Lyell Canyon
+##   (laid across the whole edge) kept the Rafferty trail's way to
+##   Vogelsang from being laid, the player stood at its exit, and when the
+##   areas swapped they popped across the screen. Both ways, one seam taking
+##   over from the other fading, not popping.
+## - Crows Camp to Tenaya Canyon: the camera's limit opened with the aim
+##   just short of it, so the view caught up in a burst.
+## - The Ahwahnee to Stoneman Bridge: a walled start, walked round it.
+## The whole park: tools/perf/crossing_probe.tscn (CROSS_SHARD=i/n to split).
 ## Run: godot --headless --path . res://tests/crossing_test.tscn
 ## Exit code is the number of failed checks.
 
 const Probe := preload("res://tools/perf/crossing_probe.gd")
+const WorldScript := preload("res://scripts/world/world.gd")
 
 const WALKS := [
 	["yosemite_village", "NorthsideWest"],
@@ -28,6 +37,10 @@ const WALKS := [
 	["may_lake", "MayLakeRoad"],
 	["el_capitan_meadow", "ToElCapBridge"],
 	["tuolumne_meadows", "LyellCanyonTrail"],
+	["tuolumne_meadows", "RaffertyCreekTrail"],
+	["vogelsang", "ToTuolumne"],
+	["crows_camp", "ToTenayaCanyon"],
+	["the_ahwahnee", "ToStonemanBridge"],
 ]
 
 var failures := 0
@@ -62,6 +75,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	Engine.max_physics_steps_per_frame = 1
 	Engine.max_fps = 60
+	_check_sticky_seam()
 	await _check_preload_order(world)
 	for pair in WALKS:
 		var ways: Array = probe.ways_out([pair[0]], [pair[1]])
@@ -86,3 +100,12 @@ func _check_preload_order(world: Node) -> void:
 	var first: Array = targets.slice(0, seams.size())
 	check(not seams.is_empty() and first.all(func(id: String) -> bool: return id in seams),
 		"Yosemite Village loads the areas over its edges first (%s)" % ", ".join(first))
+
+
+## The seam laid out now is held against others, but never so well that
+## one the player is standing at can't take over from it.
+func _check_sticky_seam() -> void:
+	check(WorldScript._sticky_gap(142.0) > 8.0, "a seam 142 px off still has others beat it (%.0f)" % WorldScript._sticky_gap(142.0))
+	check(WorldScript._sticky_gap(5.0) <= 5.0, "a seam the player is at is not held nearer than it is (%.0f)" % WorldScript._sticky_gap(5.0))
+	check(WorldScript._sticky_gap(400.0) == 240.0, "SEAM_SWAP is taken off a far seam (%.0f)" % WorldScript._sticky_gap(400.0))
+	check(WorldScript._sticky_gap(WorldScript.SEAM_FAR) == INF, "a seam past SEAM_FAR is let go")

@@ -292,6 +292,21 @@ func _room(camera: Camera2D) -> Array:
 	return [lo.min(Vector2.ZERO), hi.max(Vector2.ZERO)]
 
 
+## Holds the lead and the open view inside the room [param camera] has now
+## (as _process does each frame), so a caller working out where the view
+## sits can do it first. True if either moved.
+func hold_in_room(camera: Camera2D) -> bool:
+	var room := _room(camera)
+	var before := base_offset()
+	var held := _hold_in(lead, _lead_vel, room)
+	lead = held[0]
+	_lead_vel = held[1]
+	held = _hold_in(open, _open_vel, room)
+	open = held[0]
+	_open_vel = held[1]
+	return base_offset().distance_to(before) > 0.01
+
+
 ## Shakes the view by up to [param px] art pixels for [param seconds],
 ## easing away (for a thunderclap, a wax box going up, a big fish landed).
 ## The Screen shake setting turns it off. A stronger kick replaces a weaker
