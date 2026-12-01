@@ -8070,7 +8070,7 @@ position = Vector2(2136, 339.2)
 camp_id = "may_lake"
 
 [node name="GuestBed2" parent="Entities" unique_id=947876999 instance=ExtResource("hsc_bed_ml")]
-position = Vector2(1958, 819.2)
+position = Vector2(1974, 819.2)
 camp_id = "may_lake"
 
 [node name="GuestBed3" parent="Entities" unique_id=1497871144 instance=ExtResource("hsc_bed_ml")]
