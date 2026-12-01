@@ -13,6 +13,8 @@ const SHOP_DIR := "res://data/shops/"
 ## (not another quest), with what does it, so the bot can stand in for it.
 const WORLD_ABILITIES := {
 	"guardian_found": "the mirror in the Guardian's cave",
+	"talus_gap_seen": "finding the stacked-shut cave behind the Ahwahnee (GuardianGap)",
+	"talus_gap_tried": "trying the stones of the cave behind the Ahwahnee while Clark has sent you to (GuardianGap)",
 	"talus_gap_visited": "looking at the gap under the Royal Arches while Clark has asked you to (GuardianGap)",
 	"guardian_rounds_walked": "a page from each High Sierra Camp's manager (GuardianRounds)",
 	"first_rescue": "carrying the lost boy back to Jo (Rescues)",

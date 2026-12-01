@@ -36,7 +36,7 @@ func _ready() -> void:
 	check(leonard != null and leonard.get_parent() == world.region.entities, "Dick Leonard is in Camp 4's Entities (Yosemite Village)")
 	# talk to Leonard: quest starts
 	QuestLog.unlocks.append("guidebook")
-	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron"])
+	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", QuestLog.CAVE_QUEST])
 	Gear.add("harness") # the Mountain Shop's first kit
 	var lines = QuestLog.talk_to("dick_leonard")
 	check(QuestLog.active.has("leonard_belay"), "talking to Leonard starts his quest")

@@ -1446,11 +1446,12 @@ func _quests_page() -> void:
 		_line("You found the lost Guardian. The Valley is still open.", DIM)
 	if QuestLog.is_completed(QuestLog.LAST_PAGE_QUEST) and QuestLog.final_entry >= 0 and not QuestLog.is_completed(QuestLog.FINALE_QUEST):
 		_line("You've written your last page. It's in the Journal.", DIM)
-	if not QuestLog.is_completed(QuestLog.FINALE_QUEST) and QuestLog.is_completed("clark_register"):
-		var leads := GuardianSearch.board_count()
-		_line("The cave under the Royal Arches waits on (%d of %d leads found so far):" % [leads.x, leads.y], DIM)
-		for need: Dictionary in StoryTree.finale_needs():
-			_check_line(need.done, "%s: %s" % [need.branch, need.quest.title], DIM)
+	# The cave behind the Ahwahnee, as the story tells it (no tally: the
+	# leads are on the Journal's case board).
+	var cave := StoryTree.cave_story()
+	for i in cave.size():
+		var entry: Dictionary = cave[i]
+		_line(entry.text, DONE if entry.done else DIM, 0 if i == 0 else INDENT)
 
 	# The branches, each with its own next step.
 	var shown: Array[QuestData] = []

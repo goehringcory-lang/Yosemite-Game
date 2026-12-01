@@ -10,7 +10,7 @@ const CONTENT_DIR := "res://scenes/story/content/"
 const ROUTE_DIR := "res://data/routes/"
 const VISITOR_DIR := "res://data/characters/visitors/"
 ## The main storyline in order, from Clark's errand to the ending.
-const MAIN_ORDER := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron",
+const MAIN_ORDER := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "clark_cave", "leonard_belay", "eichorn_apron",
 	"eichorn_spires", "salathe_steel", "robbins_clean", "johnson_astroman", "robbins_roof", "harding_summit", "muir_cathedral", "muir_glacier", "clark_last_page"]
 const NATIVE_IDS := ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]
 
@@ -375,6 +375,14 @@ func _play_first_chapter() -> void:
 	check(QuestLog.tick_report("firefall_slab").size() == 2, "the tick report says Wren is waiting")
 	QuestLog.talk_to("wren_alvarez")
 	check(QuestLog.is_completed("partner_apron") and QuestLog.has_climbed("firefall_slab"), "the tick finishes Wren's quest")
+	# Clark's cave behind the Ahwahnee comes first (Something Behind the Ahwahnee).
+	check(QuestLog.main_objective().objective.contains("Galen Clark"), "the journal points you to Galen Clark next")
+	QuestLog.talk_to("galen_clark")
+	QuestLog.mark_event(GuardianGap.SEEN)
+	QuestLog.talk_to("galen_clark")
+	QuestLog.mark_event(GuardianGap.TRIED)
+	QuestLog.talk_to("galen_clark")
+	check(QuestLog.is_completed(QuestLog.CAVE_QUEST), "you find the cave behind the Ahwahnee, and it won't let you in")
 	check(QuestLog.main_objective().objective.contains("Dick Leonard"), "the journal points you to Dick Leonard next")
 	QuestLog.talk_to("dick_leonard")
 	Inventory.add("lamon_apple", 3)

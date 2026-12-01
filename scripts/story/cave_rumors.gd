@@ -1,7 +1,8 @@
 class_name CaveRumors
 extends RefCounted
-## Talk of the Guardian's cave: once Clark has sent the player out asking
-## after the missing Guardian, people say the Guardian lives in a cave
+## Talk of the Guardian's cave: once Clark has told the player what's said of
+## the stacked-shut cave they found behind the Ahwahnee (Something Behind the
+## Ahwahnee, QuestLog.CAVE_QUEST), people say the Guardian lives in a cave
 ## somewhere in Yosemite. Most say it's in the talus behind the Ahwahnee,
 ## and that something comes down from it at night for the kitchen's scraps,
 ## but nobody's sure. The talk grows as the story does, and it points at the
@@ -9,7 +10,7 @@ extends RefCounted
 ## shut until every quest the ending needs is done.
 ##
 ##   1  a cave somewhere, maybe behind the Ahwahnee; scraps go missing
-##   2  the gap stacked shut with stones, cold air; "it opens when the work's done"
+##   2  (once Clark has told of the tin box) the gap stacked shut with stones, cold air; "it opens when the work's done"
 ##   3  frost on the stones in any season: nearly time
 ##
 ## Nobody talks of it once Clark has sent the player in. It's hearsay, never
@@ -41,7 +42,7 @@ const LINES := {
 	],
 	"james_lamon": [
 		"Folks say the Guardian's holed up in a cave somewhere hereabouts. Could be. The Valley's all crannies, if you count the gaps under the fallen rock. Some say behind the Ahwahnee.",
-		"You've seen that gap behind the Ahwahnee, then? Stacked shut. I'd not pull at it. Some walls aren't for keeping folks out. They're for keeping a place for somebody.",
+		"You pulled at those stones behind the Ahwahnee, I hear. I'd not, again. Some walls aren't for keeping folks out. They're for keeping a place for somebody.",
 		"Nearly there, I'd say. That gap's been breathing cold all season. Ask Clark. He's been up there more than he lets on.",
 	],
 	"dick_leonard": [
@@ -66,7 +67,7 @@ const LINES := {
 	],
 	"wren_alvarez": [
 		"Did you hear? People say the Guardian lives in a cave. An actual cave, in the boulders behind the Ahwahnee, and sneaks down for the kitchen's scraps. I want that to be true so much.",
-		"So there really is something up there! A gap stacked shut with stones, cold air coming out. Everyone says it'll open when the work's done. Which work? All of it, I guess.",
+		"You found that cave before anyone! All stacked shut with stones, and now there's cold air coming out. Everyone says it'll open when the work's done. Which work? All of it, I guess.",
 		"Everyone's saying the cave's about to open. And everybody looks at you when they say it. Have you noticed that?",
 	],
 	"greg": [
@@ -110,16 +111,27 @@ const TRAIL := [
 ## How far the talk has got (see the class notes): 0 before Clark sends you
 ## out asking, and again once he sends you into the cave.
 static func stage() -> int:
-	if not QuestLog.is_completed("clark_register"):
+	# The cave is Clark's to reveal (Something Behind the Ahwahnee): nobody
+	# talks of it until he's told you what's said of it.
+	if not _clark_has_told():
 		return 0
 	var gap := GuardianGap.stage()
 	if gap >= 3:
 		return 0
 	if gap == 2:
 		return 3
-	if gap == 1 or QuestLog.is_unlocked(GuardianGap.SEEN):
+	if gap == 1:
 		return 2
 	return 1
+
+
+## True once Clark has told you the Guardian is said to sleep in the rocks
+## (the cave quest past its first step), or in a save from before it.
+static func _clark_has_told() -> bool:
+	if QuestLog.is_completed(QuestLog.CAVE_QUEST):
+		return true
+	var quest := QuestLog.get_quest(QuestLog.CAVE_QUEST)
+	return quest != null and QuestLog.active.has(quest.id) and int(QuestLog.active[quest.id]) > 0
 
 
 ## What [param character_id] says about the cave now, or "". Someone with

@@ -28,6 +28,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	test_shape()
+	await test_cave_discovery()
+	test_old_save_skips_the_discovery()
 	test_asking_after()
 	await test_gap_and_arches()
 	await test_cave_sealed_until_the_end()
@@ -96,10 +98,72 @@ func test_shape() -> void:
 	check(not naturalist.is_empty() and naturalist.quest.press_line, "the naturalist branch starts with the press")
 
 
+## Just after the first climb, Clark sends you to find "something" behind the
+## Ahwahnee without saying what. You find a cave stacked shut, he tells you
+## the Guardian is said to sleep in the rocks, you go back and can't get in,
+## and he sends you off to learn about the Guardian. Nobody talks of the cave
+## before he does, and the Quests tab tells the rest as a story.
+func test_cave_discovery() -> void:
+	new_game()
+	finish(["clark_register"])
+	check(QuestLog.available_from("galen_clark") == null or QuestLog.available_from("galen_clark").id != QuestLog.CAVE_QUEST,
+		"no cave before the first climb")
+	check(StoryTree.cave_story().is_empty(), "and the Quests tab says nothing of a cave yet")
+	finish_chain("partner_apron")
+	var main := QuestLog.main_objective()
+	check(not main.is_empty() and main.quest.id == QuestLog.CAVE_QUEST and main.objective.contains("Galen Clark"),
+		"after the first climb, the story's next step is Clark (%s)" % main.get("objective", ""))
+	var intro := QuestLog.talk_to("galen_clark")
+	var quest := QuestLog.get_quest(QuestLog.CAVE_QUEST)
+	check(QuestLog.active.has(quest.id) and said(intro, "behind the Ahwahnee") and not said(intro, "cave"),
+		"he sends you behind the Ahwahnee, and doesn't say it's a cave")
+	check(CaveRumors.stage() == 0, "nobody talks of a cave yet")
+	var target := QuestTarget.for_quest(quest)
+	check(target.get("region", "") == "the_ahwahnee", "the map points behind the Ahwahnee (%s)" % target)
+
+	world._enter_region("the_ahwahnee", "cave_mouth")
+	await get_tree().process_frame
+	var mouth: GuardianGap = world.region.find_child("GuardianCaveMouth", true, false)
+	check(GuardianGap.look_text() == GuardianGap.FOUND_LOOK and GuardianGap.FOUND_LOOK.contains("cave"), "you find a cave, stacked shut")
+	check(Tracker._step_spot(world.region, quest.id).distance_to(world.region.to_local(mouth.global_position)) < 1.0,
+		"and the pointer leads to it")
+	mouth.interact(world.player)
+	check(QuestLog.is_unlocked(GuardianGap.SEEN) and not mouth.is_unlocked(), "looking finds it, and it stays shut")
+	var lines := QuestLog.talk_to("galen_clark")
+	check(said(lines, "asleep somewhere in its rocks") and int(QuestLog.active.get(quest.id, -1)) == 1,
+		"Clark says the Guardian is said to sleep in the rocks, and sends you to try to get in")
+	check(CaveRumors.stage() == 1, "now people talk of it too")
+	check(mouth.get_prompt().begins_with("Try to get into"), "the stones are there to try")
+	mouth.interact(world.player)
+	for _i in 3:
+		await get_tree().process_frame
+	check(QuestLog.is_unlocked(GuardianGap.TRIED) and world.region.region_id == "the_ahwahnee" and not mouth.is_unlocked(),
+		"they won't give: you can't get in")
+	lines = QuestLog.talk_to("galen_clark")
+	check(QuestLog.is_completed(quest.id) and said(lines, "knew more about the Guardian") and said(lines, "Go and ask"),
+		"Clark says to learn more about the Guardian, and to go and ask")
+	var story := StoryTree.cave_story()
+	check(story.size() == 4 and story[0].text.contains("won't let you in") and not story.any(func(e: Dictionary) -> bool: return e.done),
+		"the Quests tab tells what the cave waits on as a story (%s)" % [story])
+	check(not story.any(func(e: Dictionary) -> bool: return e.text.contains("leads")), "with no tally of leads")
+	check(GuardianGap.journal_line().contains("won't give"), "and the case board remembers the stones that wouldn't give")
+
+
+## A save from before the cave quest that's past it counts it done.
+func test_old_save_skips_the_discovery() -> void:
+	new_game()
+	QuestLog.load_data({"completed": ["clark_register", "partner_apron", "leonard_belay", "eichorn_apron"]})
+	check(QuestLog.is_completed(QuestLog.CAVE_QUEST), "an old hand isn't sent off to discover the cave")
+	new_game()
+	QuestLog.load_data({"completed": ["clark_register", "partner_apron"]})
+	check(not QuestLog.is_completed(QuestLog.CAVE_QUEST) and QuestLog.available_from("galen_clark").id == QuestLog.CAVE_QUEST,
+		"one just off the first climb gets it from Clark")
+
+
 func test_asking_after() -> void:
 	new_game()
 	finish_chain("eichorn_apron")
-	finish(["enid_press", "hodges_patrol", "lamon_orchard", "clark_big_trees"])
+	finish([QuestLog.CAVE_QUEST, "enid_press", "hodges_patrol", "lamon_orchard", "clark_big_trees"])
 	var lines := QuestLog.talk_to("galen_clark")
 	check(QuestLog.active.has("clark_asking_after") and said(lines, "Asking After the Guardian"),
 		"after the rim, Clark asks you to ask after the Guardian")
@@ -114,7 +178,7 @@ func test_asking_after() -> void:
 
 func test_gap_and_arches() -> void:
 	new_game()
-	finish(["clark_register", "partner_apron", "eichorn_apron", "robbins_clean", "salathe_steel", "johnson_astroman"])
+	finish(["clark_register", "partner_apron", QuestLog.CAVE_QUEST, "eichorn_apron", "robbins_clean", "salathe_steel", "johnson_astroman"])
 	check(GuardianSearch.sightings().size() >= 4 and GuardianGap.stage() == 0,
 		"sightings alone don't make the gap talk of a tin box nobody's mentioned")
 	finish_chain("harding_summit")
@@ -202,7 +266,9 @@ func test_cave_rumors() -> void:
 		var line: String = CaveRumors.line_for(character.id)
 		return line != "" and SmallTalk.choices(character).any(func(o: Array) -> bool: return o[0] == line)
 	check(CaveRumors.stage() == 0 and not said_rumor.call(chef), "no talk of a cave before Clark sends you asking")
-	finish(["clark_register"])
+	finish(["clark_register", "partner_apron"])
+	check(CaveRumors.stage() == 0, "nor before Clark has told you of the cave behind the Ahwahnee")
+	finish([QuestLog.CAVE_QUEST])
 	check(CaveRumors.stage() == 1 and said_rumor.call(chef), "then people talk of the Guardian living in a cave")
 	check(CaveRumors.line_for("ahwahnee_chef").contains("behind the hotel") and CaveRumors.line_for("dick_leonard").contains("behind the Ahwahnee"),
 		"some say in the talus behind the Ahwahnee")
@@ -213,7 +279,7 @@ func test_cave_rumors() -> void:
 	check(CaveRumors.all_lines().size() > 20 and Array(CaveRumors.all_lines()).all(func(t: String) -> bool: return not t.contains("tin box")),
 		"nobody but Clark talks of a tin box")
 	var quest_says := " ".join(QuestLog.get_quest("ahwahnee_chef_larder").outro) + " ".join(QuestLog.get_quest("lamon_orchard").outro)
-	check(quest_says.contains("cave") and quest_says.contains("Ahwahnee") or quest_says.contains("behind the hotel"), "quests bring it up too")
+	check(quest_says.contains("behind the hotel") and not quest_says.contains("cave"), "quests hint at the talus, but leave the cave to Clark")
 	finish_chain("clark_grove_sprigs")
 	check(CaveRumors.stage() == 2 and CaveRumors.line_for("wren_alvarez").contains("stacked"), "the talk grows: the gap is stacked shut")
 	check(CaveRumors.line_for("jennie_curry") != "", "and someone with nothing new keeps to their last word")

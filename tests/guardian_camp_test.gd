@@ -218,7 +218,7 @@ func test_targets() -> void:
 	check(target.get("region") == "the_ahwahnee" and target.get("point") == "royal_arches", "the finale's flag is on the gap under the Royal Arches")
 
 
-const UP_TO_THE_NOSE := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron",
+const UP_TO_THE_NOSE := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "clark_cave", "leonard_belay", "eichorn_apron",
 	"robbins_clean", "eichorn_spires", "salathe_steel", "johnson_astroman", "robbins_roof", "harding_summit"]
 
 

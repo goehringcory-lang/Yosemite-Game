@@ -209,7 +209,7 @@ func _play_press_line() -> void:
 	check(QuestLog.is_completed("grinnell_field_notes") and Herbarium.clues().size() == 2, "six Valley animals and the woodpecker finish Field Notes")
 
 	# The press book doesn't hold up a giver's other stories, or the other way round.
-	QuestLog.completed.append_array(["shop_guidebook", "shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron"])
+	QuestLog.completed.append_array(["shop_guidebook", "shop_outfit", "partner_apron", QuestLog.CAVE_QUEST, "leonard_belay", "eichorn_apron"])
 	check(QuestLog.get_character("enid_michael").home_now(QuestLog.is_completed) == "Sentinel Dome", "once the rim is open, Enid is up at Sentinel Dome")
 	QuestLog.talk_to("clare_hodges")
 	check(QuestLog.active.has("hodges_patrol") or QuestLog.active.has("hodges_herbarium"), "Hodges has something for you")

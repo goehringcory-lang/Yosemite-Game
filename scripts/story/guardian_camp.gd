@@ -198,6 +198,7 @@ const RESIDENCY: Array[Dictionary] = [
 ## words, and how it's drawn on the shelf ("look").
 const KEEPSAKES: Array[Dictionary] = [
 	{"quest": "partner_apron", "name": "Wren's tick card", "look": "card", "text": "Firefall Slab, 5.5, with the date and Wren's initials as witness."},
+	{"quest": "clark_cave", "name": "A sketch of the stacked stones", "look": "page", "text": "Galen Clark's pencil sketch of the cave behind the Ahwahnee, stacked shut, with a question mark where the way in should be."},
 	{"quest": "leonard_belay", "name": "A whipped rope end", "look": "coil", "text": "The end of an old hemp rope, whipped with waxed thread. Dick Leonard says every climber should own one rope they never trust again."},
 	{"quest": "eichorn_apron", "name": "A Glacier Point postcard", "look": "postcard", "text": "From the top of the Apron, addressed to your camp. Jennie Curry posted it for you."},
 	{"quest": "robbins_clean", "name": "A hex nut", "look": "nut", "text": "An aluminum hex on a sling, from Royal Robbins. No hammer needed."},
