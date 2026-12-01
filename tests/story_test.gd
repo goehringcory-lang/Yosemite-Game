@@ -57,7 +57,7 @@ func test_leonard_quest() -> void:
 	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit"])
 	check(QuestLog.talk_to("dick_leonard").size() > 0 and not QuestLog.active.has("leonard_belay"),
 		"Leonard waits until you've climbed with Wren")
-	QuestLog.completed.append("partner_apron")
+	QuestLog.completed.append_array(["partner_apron", QuestLog.CAVE_QUEST])
 	var lines := QuestLog.talk_to("dick_leonard")
 	check(QuestLog.active.has("leonard_belay") and lines.size() == 5, "Dick Leonard offers his quest")
 	lines = QuestLog.talk_to("dick_leonard")
@@ -272,7 +272,7 @@ func test_register_notes() -> void:
 		check(QuestLog.get_quest(quest_id) != null, "Register note %s belongs to a real quest" % quest_id)
 	# Finishing a quest writes its page, with the note, before the rewards.
 	new_game()
-	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron"])
+	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", QuestLog.CAVE_QUEST])
 	QuestLog.talk_to("dick_leonard")
 	Inventory.add("miners_lettuce", 4)
 	QuestLog.talk_to("dick_leonard")
@@ -308,7 +308,7 @@ func test_story_beats() -> void:
 	check(first.size() == 1 and "two books" in first[0].text, "Clark has news after the guidebook")
 	var second := QuestLog.talk_to("galen_clark")
 	check(second.size() > 0 and second[0].get("everyday", false), "and then goes back to everyday talk")
-	QuestLog.completed.append_array(["shop_outfit", "partner_apron", "leonard_belay", "eichorn_apron"])
+	QuestLog.completed.append_array(["shop_outfit", "partner_apron", QuestLog.CAVE_QUEST, "leonard_belay", "eichorn_apron"])
 	QuestLog.completed.append_array(["clark_big_trees", "clark_asking_after"]) # his other stories would be offered first
 	var news := QuestLog.talk_to("galen_clark")
 	check(news.size() > 0 and "Glacier Point" in news[0].text, "skipping ahead, Clark only has the latest news (%s)" % news[0].text)
@@ -363,7 +363,7 @@ func test_missing_guardian() -> void:
 			var beat := QuestLog.get_character(sighting.who).latest_beat(func(q: String) -> bool: return q == sighting.quest)
 			check(not beat.is_empty() and "Guardian" in " ".join(beat.lines), "%s tells the player about the sighting after %s" % [sighting.who, sighting.quest])
 	QuestLog.active.erase("clark_register")
-	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron"])
+	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", QuestLog.CAVE_QUEST])
 	check(GuardianSearch.sightings().size() == 2, "a sighting for each main-line quest done (%d)" % GuardianSearch.sightings().size())
 	QuestLog.completed.append("lamon_orchard") # or he'd offer his apples first
 	var heard := QuestLog.talk_to("james_lamon")
