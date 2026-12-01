@@ -636,12 +636,14 @@ func _bridalveil_fall() -> void:
 	# Bridalveil Fall down the south wall, drawn upside down: the wall rises
 	# toward the bottom of the screen on this side, so the water falls up the
 	# screen to the talus.
+	# Its foot is where the falls tiles meet the plunge pool.
 	var fall_cx := BV_FALL_X * T + T / 2
-	var falls := _animation("BridalveilFall", "cathedral_fall", 8.0, Vector2(fall_cx - ValleyLandArt.FALL_W / 2.0, h * T), -7, V)
+	var fall_foot := (_foot_of_south_wall(BV_FALL_X) + 1) * T
+	var falls := _animation("BridalveilFall", "cathedral_fall", 8.0, Vector2(fall_cx - ValleyLandArt.FALL_W / 2.0, fall_foot + BV_FALL_ROWS * T), -7, V)
 	falls.scale = Vector2(1, -1)
-	var mist := _animation("BridalveilFallMist", "cathedral_mist", 5.0, Vector2(fall_cx - 32, h * T - BV_FALL_ROWS * T + 22), -6, V)
+	var mist := _animation("BridalveilFallMist", "cathedral_mist", 5.0, Vector2(fall_cx - 32, fall_foot + 11), -6, V)
 	mist.scale = Vector2(1, -1)
-	_ambient("BridalveilFallSpray", "mist", Vector2(fall_cx, h * T - BV_FALL_ROWS * T - 4), Vector2(28, 6))
+	_ambient("BridalveilFallSpray", "mist", Vector2(fall_cx, fall_foot - 2), Vector2(28, 6))
 	_info_sign("BridalveilSign", foot(23, _foot_of_south_wall(23) - 2), "Bridalveil Fall",
 		"Bridalveil Fall drops 620 feet and flows all year. On windy days its spray blows sideways across the cliff. The Ahwahneechee called it Pohono.")
 	_info_sign("LeaningTowerSign", foot(12, 34), "Leaning Tower",

@@ -3752,7 +3752,7 @@ shape = SubResource("RectangleShape2D_iufao")
 
 [node name="BridalveilFall" type="AnimatedSprite2D" parent="." unique_id=1050577333]
 z_index = -7
-position = Vector2(768, 1536)
+position = Vector2(768, 1440)
 scale = Vector2(1, -1)
 sprite_frames = SubResource("SpriteFrames_p50uj")
 autoplay = "default"
@@ -3760,7 +3760,7 @@ centered = false
 
 [node name="BridalveilFallMist" type="AnimatedSprite2D" parent="." unique_id=424696330]
 z_index = -6
-position = Vector2(752, 1260)
+position = Vector2(752, 1142)
 scale = Vector2(1, -1)
 sprite_frames = SubResource("SpriteFrames_4cqgj")
 autoplay = "default"
@@ -3768,7 +3768,7 @@ centered = false
 
 [node name="BridalveilFallSpray" type="CPUParticles2D" parent="." unique_id=1978133687]
 z_index = 6
-position = Vector2(816, 1208)
+position = Vector2(816, 1116)
 script = ExtResource("58_q6o3q")
 effect = "mist"
 area = Vector2(56, 12)
