@@ -857,8 +857,3 @@ position = Vector2(537, 972)
 texture = ExtResource("19_f8ki1")
 offset = Vector2(0, -28)
 
-[node name="PlantBracken3" type="Sprite2D" parent="." unique_id=306883553]
-position = Vector2(1357, 1005)
-texture = ExtResource("19_f8ki1")
-offset = Vector2(0, -28)
-flip_h = true

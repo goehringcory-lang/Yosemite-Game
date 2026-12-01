@@ -475,7 +475,7 @@ func _place_cabins() -> void:
 			_tents += 1
 			wx += 4.4 + rng.randf() * 0.8
 	# Second-rank cabins tucked up among the trees behind the first row.
-	for i in 12:
+	for i in 13:
 		var bx := 10.0 + i * 6.1 + rng.randf_range(-0.8, 0.8)
 		if bx > NO_TENT_X.x - 3 and bx < NO_TENT_X.y + 3:
 			continue
@@ -607,9 +607,9 @@ func _place_markers_and_exits() -> void:
 	marker("pool_side", 29, _p(46.4))
 	marker("apron_trailhead", 78, _cf(10))
 	marker("ledge_trailhead", 59, _cf(12))
-	marker("campsite_west", 16, _cf(21))
-	marker("campsite_center", 33, _cf(21))
-	marker("campsite_east", 50, _cf(21))
+	marker("campsite_west", 16, _row_y(ROWS[1], 16) + 1.6)
+	marker("campsite_center", 33, _row_y(ROWS[1], 33) + 1.6)
+	marker("campsite_east", 50, _row_y(ROWS[1], 50) + 1.6)
 	marker("orchard", 90, _p(37))
 	marker("west_road", 2, ROAD_ROW)
 	marker("east_road", 97, ROAD_ROW)
