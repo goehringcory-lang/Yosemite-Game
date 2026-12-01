@@ -22,9 +22,6 @@ const FOOTPRINT := {
 	"specimen_drawer": Vector2(34, 10), "easel": Vector2(18, 8), "herbarium_case": Vector2(28, 10),
 	"coat_tree": Vector2(10, 8), "exhibit_card": Vector2(14, 6),
 }
-## Pieces that hang in the lean-to kitchen (east of x = 480), so only show
-## once it's built.
-const IN_KITCHEN := ["loop_map"]
 ## Pieces hung on the wall: you look at them from the floor below.
 const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
 ## Things that sit on furniture you already have, and the furniture.
@@ -126,14 +123,19 @@ func _read_note() -> void:
 	get_tree().call_group("hud", "show_info", Camp.LAMON_NOTE_TITLE, Camp.LAMON_NOTE_TEXT)
 
 
+## True if this piece's place is in the lean-to kitchen (CabinRoom.KITCHEN).
+func in_kitchen() -> bool:
+	return piece.get("where", "") != "outside" and piece.has("pos") and CabinRoom.KITCHEN.has_point(piece.pos)
+
+
 func is_shown() -> bool:
 	if piece.id == "lamon_note":
 		return true
-	# Mary's map hangs in the lean-to kitchen; given before the kitchen is
-	# built, it waits rolled up until there's a wall for it (there's no room
-	# left on the main room's, and it used to hang out in the dark past the
-	# east wall, where nobody could get to it).
-	if piece.id in IN_KITCHEN and not Camp.has("kitchen"):
+	# Things that stand or hang in the lean-to kitchen (Mary's loop map, the
+	# naturalist's case and drawer...) wait until it's built: given before,
+	# they stood out in the dark past the east wall, where nobody could get
+	# to them.
+	if in_kitchen() and not Camp.has("kitchen"):
 		return false
 	return Camp.has(piece.id) and (not ON_TOP.has(piece.id) or Camp.has(ON_TOP[piece.id]))
 
