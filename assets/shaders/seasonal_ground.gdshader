@@ -91,6 +91,16 @@ float hue_of(vec3 c) {
 	return fract(h / 6.0);
 }
 
+// A wildflower dot's colour: vivid, and neither green, water nor the
+// browns of paths and bark.
+float flowery(vec3 c) {
+	float mx = max(c.r, max(c.g, c.b));
+	float sat = (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.001);
+	float grass = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
+	float water = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
+	return step(0.4, sat) * step(0.035, abs(hue_of(c) - 0.09)) * step(0.5, 1.0 - grass) * (1.0 - water);
+}
+
 // smooth value noise, for drifts with soft edges
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
@@ -209,6 +219,7 @@ void fragment() {
 		float f = step(1.0 - cover, n);
 		rgb = mix(rgb, frost_color * (0.85 + lum * 0.25), f * 0.6);
 	}
+	bool snowed = false;
 	if (snow > 0.0) {
 		// drifts lie deepest on bare ground and duff (open meadow melts out
 		// first in spring, the snow lasting in the shade); asphalt (dark and grey) is ploughed, and
@@ -240,6 +251,7 @@ void fragment() {
 			vec3 s = edge < 0.05 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.45);
 			if (hash(px + 17.0) > 0.992) s = vec3(1.0);
 			rgb = s * (0.92 + lum * 0.1);
+			snowed = true;
 		}
 	}
 	if (wet > 0.0 && snow < 0.05) {
@@ -304,10 +316,17 @@ void fragment() {
 		float bed = smoothstep(0.27, 0.62, lum);
 		rgb += sun_light * vec3(0.19, 0.21, 0.16) * caustic * bed * water_shimmer;
 	}
-	if (flower_fill.a > 0.0) {
-		float hue = hue_of(c.rgb);
-		// vivid, and neither green nor the browns of paths and bark: a wildflower dot
-		float flower = step(0.4, sat) * step(0.035, abs(hue - 0.09)) * step(0.5, 1.0 - grass) * (1.0 - water);
+	if (flower_fill.a > 0.0 && !snowed) {
+		float flower = flowery(c.rgb);
+		if (flower > 0.5) {
+			// a dot, not a patch: olive dry-turf pockets and sedge flats are
+			// the same colour, and filled whole they showed as green blots
+			// lying on top of winter snow
+			vec2 tq = TEXTURE_PIXEL_SIZE * 6.0;
+			float around = flowery(texture(TEXTURE, UV + vec2(tq.x, 0.0)).rgb) + flowery(texture(TEXTURE, UV - vec2(tq.x, 0.0)).rgb)
+				+ flowery(texture(TEXTURE, UV + vec2(0.0, tq.y)).rgb) + flowery(texture(TEXTURE, UV - vec2(0.0, tq.y)).rgb);
+			flower *= step(around, 1.5);
+		}
 		if (flower > 0.5) {
 			rgb = flower_fill.rgb * (0.9 + 0.2 * hash(px));
 		}
