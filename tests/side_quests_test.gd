@@ -182,9 +182,9 @@ func _check_register() -> void:
 	check(pages.size() == NEW_QUESTS.size(), "each new side story writes one Register page (%d)" % pages.size())
 	for page: Dictionary in pages:
 		var notes := " ".join(page.notes)
-		check("Register note: Real" in notes and "Dramatized" in notes, "%s's page carries a note on what's real" % page.by)
+		check(not "Dramatized" in notes and "Real" in page.history, "%s's page keeps its source note out of the journal" % page.by)
 	var hodges := pages.filter(func(p: Dictionary) -> bool: return p.by == "Clare Marie Hodges")
-	check(hodges.size() == 1 and hodges[0].notes.size() == 2, "Hodges's page has Lamon's margin note and the history note")
+	check(hodges.size() == 1 and hodges[0].notes.size() == 1, "Hodges's page has Lamon's margin note, and no source note")
 
 
 func _check_recipes() -> void:
