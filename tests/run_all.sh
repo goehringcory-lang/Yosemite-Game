@@ -64,6 +64,15 @@ else
 	echo "SKIP  climb_screen_test (needs a window: install xvfb)"
 fi
 
+# ui_fit_test ran above headless (every screen at its worst); with a window it
+# also checks the real window sizes (1280x720, 1366x768, 1920x1080, 2560x1440,
+# ultrawide, Steam Deck).
+if [ -n "${DISPLAY:-}" ]; then
+	run ui_fit_windows "$GODOT" --path . res://tests/ui_fit_test.tscn
+elif command -v xvfb-run > /dev/null; then
+	run ui_fit_windows xvfb-run -a "$GODOT" --path . res://tests/ui_fit_test.tscn
+fi
+
 if [ ${#failed[@]} -gt 0 ]; then
 	echo "${#failed[@]} test(s) failed: ${failed[*]}"
 	exit 1

@@ -1,6 +1,7 @@
 extends Node
 ## Checks the open world (Park.open_world): on a fresh game, in any season,
-## every hub, road, trail and door is open, every region can be reached from
+## every hub, road, trail and door is open (but the Tioga Road in the snow
+## months, as in the real park), every region can be reached from
 ## the homestead, and the Valley shuttle still runs to every stop.
 ## Run: godot --headless --path . res://tests/open_world_test.tscn
 ## Exit code is the number of failed checks.
@@ -33,7 +34,9 @@ func _ready() -> void:
 	get_tree().quit(failures)
 
 
-## Every hub is open on day one, and no road or trail closes for the winter.
+## Every hub is open on day one, and no road or trail closes for the winter
+## but the Tioga Road, which the snow shuts and the plows open each summer as
+## in the real park (Park.SEASONAL "open_world").
 func _check_hubs_and_roads() -> void:
 	Park.start_new_game()
 	var locked := PackedStringArray()
@@ -42,21 +45,31 @@ func _check_hubs_and_roads() -> void:
 			locked.append(hub.id)
 	check(locked.is_empty(), "every hub is open on a new game (locked: %s)" % ", ".join(locked))
 	var was := [GameClock.season, GameClock.day]
-	for season in [GameClock.Season.SPRING, GameClock.Season.WINTER]:
+	for season in [GameClock.Season.SPRING, GameClock.Season.SUMMER, GameClock.Season.WINTER]:
 		GameClock.season = season
 		GameClock.day = 1
 		var shut := PackedStringArray()
 		for closure: String in Park.SEASONAL:
-			if not Park.is_open(closure):
+			if not Park.is_open(closure) and not Park.SEASONAL[closure].get("open_world", false):
 				shut.append(closure)
 		for hub in ParkAtlas.HUBS:
 			for leg in Park.legs_from(hub.id):
-				if not leg.open:
+				if not leg.open and not _over_tioga(leg):
 					shut.append("%s->%s" % [hub.id, leg.to])
-		check(shut.is_empty(), "season %d: every road, trail and the cables are open (shut: %s)" % [season, ", ".join(shut)])
+		check(shut.is_empty(), "season %d: every road, trail and the cables are open but the Tioga Road (shut: %s)" % [season, ", ".join(shut)])
+		check(Park.is_open("tioga_road") == (season == GameClock.Season.SUMMER), "season %d: the Tioga Road is %s" % [season, "plowed open" if season == GameClock.Season.SUMMER else "shut for snow"])
+	GameClock.season = GameClock.Season.FALL
+	GameClock.day = 23
+	check(Park.is_open("tioga_road"), "the Tioga Road is open through Fall 23")
+	GameClock.day = 24
+	check(not Park.is_open("tioga_road"), "and shut from Fall 24")
 	GameClock.season = was[0]
 	GameClock.day = was[1]
-	check(Park.nights_until_open("tioga_road") == 0 and not QuestLog.snowed_in(), "the story is never snowed in")
+
+
+## True for a leg that crosses the Tioga Road (shut by the snow, not a lock).
+func _over_tioga(leg: Dictionary) -> bool:
+	return "tuolumne_meadows" in [leg.get("to", ""), leg.get("from", "")] or str(leg.get("closed_reason", "")).begins_with("Tioga Road")
 
 
 ## Every door in every region (and its story overlay) opens but a story lock

@@ -39,6 +39,7 @@ func new_game(season: int) -> void:
 	GameClock.day = 3
 	GameClock.minutes = 10 * 60
 	QuestLog.completed.append("harding_summit")
+	QuestLog.completed.append("partner_apron")
 
 
 func _texts(lines: Array) -> String:
@@ -60,7 +61,8 @@ func test_definitions() -> void:
 func test_offered() -> void:
 	new_game(GameClock.Season.SUMMER)
 	QuestLog.completed.erase("harding_summit")
-	check(QuestLog.available_from(POSTMAN) == null, "not before Tuolumne is open (after the Nose)")
+	QuestLog.completed.erase("partner_apron")
+	check(QuestLog.available_from(POSTMAN) == null, "not before your first climb (the high country opens with the seasons, not the Nose)")
 	new_game(GameClock.Season.WINTER)
 	check(QuestLog.available_from(POSTMAN) == null and QuestLog.waiting_for_season(POSTMAN) != null, "not in winter: come back in summer")
 	check("summer" in _texts(QuestLog.talk_to(POSTMAN, "Michael Kochakji")), "and he says so")

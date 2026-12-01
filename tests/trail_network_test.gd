@@ -102,7 +102,8 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	Park.open_world = true
 	# Midsummer, with the Tioga Road open.
-	GameClock.day = 200
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 14
 	TravelNet.clear()
 	var g := TravelNet.graph()
 	for id: String in AREAS:

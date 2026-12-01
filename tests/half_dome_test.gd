@@ -188,6 +188,8 @@ func test_quests() -> void:
 	Backcountry.mark(Backcountry.CABLES)
 	QuestLog.talk_to("george_anderson")
 	check(QuestLog.is_completed("anderson_cables"), "going up the cables finishes Anderson's Cables")
+	# (his high-country errands, offered first in summer, out of the way)
+	QuestLog.completed.append_array(["ansel_sunrise", "ansel_high_country"])
 	QuestLog.talk_to("ansel_adams")
 	check(QuestLog.active.has("ansel_diving_board"), "Ansel Adams sends you to the Diving Board")
 	GameClock.minutes = 11 * 60

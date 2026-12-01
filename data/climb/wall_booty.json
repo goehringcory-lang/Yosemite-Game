@@ -24,6 +24,12 @@
 			"text": "Tipped into a pin scar in the fingertip crack, the trigger bent. It still works. Finders keepers."},
 		{"id": "nose_green", "route": "the_nose", "pitch": 1, "row": 5, "gear": "cam_075", "width": 3,
 			"name": "A green #0.75",
-			"text": "Left in the Stoveleg Cracks by a speed team who couldn't stop to clean it. Its sling has a name written on it, too faded to read."}
+			"text": "Left in the Stoveleg Cracks by a speed team who couldn't stop to clean it. Its sling has a name written on it, too faded to read."},
+		{"id": "roof_red", "route": "separate_reality", "pitch": 0, "row": 3, "gear": "cam_1", "width": 4,
+			"name": "A red #1",
+			"text": "Wedged under the roof where the crack turns out to the lip. Whoever left it was upside down at the time, and not for long."},
+		{"id": "nose_gold", "route": "the_nose", "pitch": 3, "row": 4, "gear": "cam_2", "width": 5,
+			"name": "A gold #2",
+			"text": "Fixed in the crack by a team that bailed in a storm and never came back for it. The trigger still works if you wiggle it."}
 	]
 }

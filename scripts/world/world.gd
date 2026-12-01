@@ -474,6 +474,14 @@ func _drive_road(exit: RegionExit, spawn: String, to_region := "") -> void:
 	hud.show_message("You drove %s miles to %s (%s)." % [str(exit.miles), region.display_name, Park.format_minutes(exit.minutes)])
 
 
+## True while you're up in the high country (HighCountry.REGIONS) and heading
+## out of it (to = the place or hub you're bound for): the snow that shuts the
+## Tioga Road keeps people out, never in, so the way down stays open to
+## someone caught up there by the first storm of winter, but not the way on.
+func snow_lets_you_out(to: String) -> bool:
+	return region != null and HighCountry.is_high(region.region_id) and not HighCountry.is_high(to)
+
+
 ## A road that carries straight on to another hub, without the map: the
 ## leg's closures and locks hold as they do on the map, and the exit's
 ## minutes and miles are what is left of the drive from here.
@@ -483,7 +491,7 @@ func _drive_on(exit: RegionExit) -> void:
 		# A stop on a road inside this hub's own country (White Wolf east to
 		# the Yosemite Creek bridge, both under Tuolumne's hub): no leg
 		# between hubs to hold, so the road's own seasonal closure does.
-		if exit.closure != "" and not Park.is_open(exit.closure):
+		if exit.closure != "" and not Park.is_open(exit.closure) and not snow_lets_you_out(exit.drive_to):
 			hud.show_message(Park.SEASONAL[exit.closure].why)
 			return
 		_drive_road(exit, exit.stop_spawn, exit.stop_region)
@@ -491,7 +499,7 @@ func _drive_on(exit: RegionExit) -> void:
 	if leg.is_empty():
 		open_travel_map(exit.drive_to)
 		return
-	if not leg.open:
+	if not leg.open and not (snow_lets_you_out(exit.drive_to) and Park.is_hub_unlocked(leg.to)):
 		hud.show_message(leg.closed_reason)
 		return
 	if exit.stop_region != "":

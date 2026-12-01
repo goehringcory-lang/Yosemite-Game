@@ -41,6 +41,10 @@ func check(cond: bool, what: String) -> void:
 
 func _ready() -> void:
 	Park.open_world = true
+	# drive times are the summer ones: the Tioga Road is shut by snow the
+	# rest of the year, open world or not
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 10
 	TravelNet.clear()
 	_check_nps_table()
 	_check_road_table()

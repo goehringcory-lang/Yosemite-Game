@@ -116,7 +116,8 @@ func test_snowpack() -> void:
 	print("      bare by (day of spring and summer): ", bare)
 	check(bare.get(6100, 99) < bare.get(7200, 99) and bare.get(7200, 99) < bare.get(8600, 99), "the higher it is, the later the snow melts out")
 	check(bare.get(7200, 0) >= 15 and bare.get(7200, 0) <= 28, "Glacier Point is bare late in spring, about when its road opens (%d)" % bare.get(7200, 0))
-	check(bare.get(8600, 0) > 28 and bare.get(8600, 0) <= 40, "Tuolumne melts out early in summer, when the Tioga Road opens (%d)" % bare.get(8600, 0))
+	check(bare.get(8600, 0) > 36 and bare.get(8600, 0) <= 46, "Tuolumne still has snow when the Tioga Road is plowed open, and melts out by midsummer (%d)" % bare.get(8600, 0))
+	check(Climate.mountain_snow(2, GameClock.Season.SUMMER, 1, 8600) > 0.3, "Summer 1 at Tuolumne: snow still lying when the road opens")
 	check(Climate.mountain_snow(2, GameClock.Season.SUMMER, 20, 8600) == 0.0, "and late summer is bare")
 
 

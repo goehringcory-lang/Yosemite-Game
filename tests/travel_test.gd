@@ -196,16 +196,18 @@ func _ready() -> void:
 	await _walk_into(world, "move_left", "tenaya_lake")
 	check(world.region.region_id == "tenaya_lake" and GameClock.minutes - clock < 15,
 		"west from Tuolumne, the Tioga Road walks back to Tenaya Lake (%d min)" % (GameClock.minutes - clock))
+	# the snow keeps people out, never in: caught up here in winter, the road
+	# still takes you down (but not on east again)
 	GameClock.season = GameClock.Season.WINTER
-	world.use_exit(world.region.get_node("Exits/TiogaRoadWest"))
-	await _settle(world)
-	check(world.region.region_id == "tenaya_lake", "the Tioga Road west of Tenaya Lake is shut in winter too")
-	GameClock.season = GameClock.Season.SUMMER
 	clock = GameClock.minutes
 	world.use_exit(world.region.get_node("Exits/TiogaRoadWest"))
 	await _settle(world)
 	check(world.region.region_id == "yosemite_creek" and GameClock.minutes == clock + 18,
-		"and drives back down to Yosemite Creek (%d min)" % (GameClock.minutes - clock))
+		"caught at Tenaya Lake in winter, the Tioga Road still drives you down to Yosemite Creek (%d min)" % (GameClock.minutes - clock))
+	world.use_exit(world.region.get_node("Exits/TiogaRoadEast"))
+	await _settle(world)
+	check(world.region.region_id == "yosemite_creek", "but not back up east into the snow")
+	GameClock.season = GameClock.Season.SUMMER
 	clock = GameClock.minutes
 	world.use_exit(world.region.get_node("Exits/TiogaRoadWest"))
 	await _settle(world)
@@ -254,7 +256,7 @@ func _ready() -> void:
 	var day := GameClock.day
 	GameClock.advance_minutes(GameClock.PASS_OUT_HOUR * 60)
 	await get_tree().create_timer(3.0).timeout
-	check(world.region.region_id == Cabin.ROOM_REGION and GameClock.day == day + 1, "passing out away from home wakes you in your cabin")
+	check(world.region.region_id == Cabin.ROOM_REGION and GameClock.day == day + 1, "passing out away from home wakes you in your cabin (%s, day %d from %d)" % [world.region.region_id, GameClock.day, day])
 	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
 	await get_tree().process_frame
 	check(world.forage != null, "and out the door the homestead forage is back")

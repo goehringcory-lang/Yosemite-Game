@@ -7,15 +7,19 @@
 		"ToAhwahnee": -17
 	},
 	"bridalveil_fall": {
+		"ToElCapitan": -2,
 		"ToFourMile": -1,
-		"ToTunnelView": 1
+		"ToPohonoBridge": -3,
+		"ToTunnelView": 2
 	},
 	"curry_village": {
 		"EastRoad": 32,
 		"WestRoad": -1
 	},
 	"el_capitan_meadow": {
-		"ToLeidigMeadow": -1
+		"ToElCapBridge": 2,
+		"ToLeidigMeadow": -1,
+		"ToPohonoBridge": 3
 	},
 	"four_mile_trailhead": {
 		"ToBridalveil": 1,
@@ -44,7 +48,7 @@
 		"NorthsideDriveWest": 36
 	},
 	"tunnel_view": {
-		"ToBridalveil": -1
+		"ToBridalveil": -2
 	},
 	"upper_pines": {
 		"ToCurry": -32,

@@ -411,7 +411,7 @@ func main_objective() -> Dictionary:
 			var next_giver := get_character(quest.giver)
 			return {"quest": quest, "objective": "Before %s will take you on, finish %s" % [
 				next_giver.display_name if next_giver else quest.giver, ", ".join(titles)]}
-		if unmet.is_empty() and not quest.is_offered_in(GameClock.season):
+		if unmet.is_empty() and not offered_now(quest):
 			if later.is_empty():
 				later = {"quest": quest, "objective": "In %s, talk to %s" % [_seasons_text(quest), _who_and_where(quest.giver)]}
 			continue
@@ -426,8 +426,16 @@ func main_objective() -> Dictionary:
 	return later
 
 
+## Whether [param quest]'s giver would hand it over today: its seasons, and
+## for a camp story (QuestData.camps_open), the camps open.
+func offered_now(quest: QuestData) -> bool:
+	return quest.is_offered_in(GameClock.season) and (not quest.camps_open or HighSierraCamps.is_open())
+
+
 ## The seasons [param quest] is given in, as words ("summer", "spring or fall").
 static func _seasons_text(quest: QuestData) -> String:
+	if quest.camps_open:
+		return "summer or early fall"
 	var names := PackedStringArray()
 	for season in 4:
 		if quest.is_offered_in(season):
@@ -624,7 +632,7 @@ func available_from(character_id: String) -> QuestData:
 			continue # Clark hands you the last page to write first
 		if quest.id in StoryTree.BEFORE_LAST_PAGE and is_completed(LAST_PAGE_QUEST):
 			continue # the trunk's beats on the way; past the last page they'd be stale
-		if Array(quest.requires).all(is_completed) and quest.is_offered_in(GameClock.season):
+		if Array(quest.requires).all(is_completed) and offered_now(quest):
 			return quest
 	return null
 
@@ -649,7 +657,7 @@ func waiting_for_season(character_id: String) -> QuestData:
 	for quest: QuestData in QUESTS:
 		if quest.giver != character_id or active.has(quest.id) or is_completed(quest.id):
 			continue
-		if Array(quest.requires).all(is_completed) and not quest.is_offered_in(GameClock.season):
+		if Array(quest.requires).all(is_completed) and not offered_now(quest):
 			return quest
 	return null
 
