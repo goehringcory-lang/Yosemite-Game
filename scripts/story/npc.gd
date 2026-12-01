@@ -558,13 +558,14 @@ func _greet_friend() -> bool:
 	if player == null or player.global_position.distance_squared_to(global_position) > GREET_REACH * GREET_REACH:
 		return false
 	_greeted_day = today
+	if not _noticing:
+		_rest_facing = _glance_back if _glance_back != Vector2i.ZERO else facing
+	_glance_back = Vector2i.ZERO
 	_face(player.global_position - global_position)
 	_update_frame(false)
 	_pose_col = CharacterSheet.Col.ARMS_UP
 	_pose_left = WAVE_TIME
 	_noticing = true
-	_rest_facing = _glance_back if _glance_back != Vector2i.ZERO else facing
-	_glance_back = Vector2i.ZERO
 	_noticed_at = _clock
 	_end_chat()
 	Emote.ambient(self, "heart" if Friendship.hearts(character.id) >= 3 else "glad")
@@ -1136,14 +1137,20 @@ func receive_gift(player: Player) -> void:
 	_talking = false
 
 
+var _hop_tween: Tween
+
+
 ## A small hop of greeting when you start talking to them.
 func _hop() -> void:
-	var target: Node2D = _sprite if _sprite else self
-	if target == self:
+	if _sprite == null:
 		return
-	var tween := create_tween()
-	tween.tween_property(_sprite, "position:y", -6.0, 0.07).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_sprite, "position:y", 0.0, 0.1).set_ease(Tween.EASE_IN)
+	_nod = 0.0
+	if _hop_tween and _hop_tween.is_valid():
+		_hop_tween.kill()
+	_sprite.position.y = 0.0
+	_hop_tween = create_tween()
+	_hop_tween.tween_property(_sprite, "position:y", -6.0, 0.07).set_ease(Tween.EASE_OUT)
+	_hop_tween.tween_property(_sprite, "position:y", 0.0, 0.1).set_ease(Tween.EASE_IN)
 
 
 ## After The Last Page, Clark hands you the Register to write your own entry.

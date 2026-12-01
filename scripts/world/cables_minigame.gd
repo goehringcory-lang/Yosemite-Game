@@ -98,7 +98,7 @@ func start(how_busy: String, seed := -1) -> void:
 
 
 func window() -> float:
-	return float(CROWDS[crowd].window) * Settings.room()
+	return minf(0.9, float(CROWDS[crowd].window) * Settings.room())
 
 
 ## What a stop at [param pos] is: "perfect", "good" or "miss".
@@ -147,7 +147,7 @@ func _begin_pull() -> void:
 	meter_dir = 1.0
 	meter_passes = 0
 	var half := window() / 2.0
-	meter_center = _rng.randf_range(0.2 + half, 0.8 - half)
+	meter_center = _rng.randf_range(0.2 + half, 0.8 - half) if half < 0.3 else 0.5
 
 
 func _stop(result: String) -> void:

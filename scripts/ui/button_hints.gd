@@ -136,10 +136,10 @@ func content_width() -> float:
 
 ## Draws [param hint] on [param ci] with its top left at [param at]: one line,
 ## for screens that draw their own HUD.
-static func draw_hint(ci: CanvasItem, font: Font, font_size: int, hint: String, at: Vector2, color: Color, outline := 0, outline_color := Color.BLACK) -> void:
+static func draw_hint(ci: CanvasItem, font: Font, font_size: int, hint: String, at: Vector2, color: Color, outline := 0, outline_color := Color.BLACK, alpha := 1.0) -> void:
 	var pad := gamepad(ci.get_tree() if ci.is_inside_tree() else null)
 	for line: Array in layout(hint, font, font_size, INF):
-		_draw_items(ci, line, font, font_size, at, font.get_height(font_size), color, outline, outline_color, pad)
+		_draw_items(ci, line, font, font_size, at, font.get_height(font_size), color, outline, outline_color, pad, Vector2.ZERO, Color(0, 0, 0, 0), alpha)
 		at.y += font.get_height(font_size)
 
 
@@ -211,21 +211,27 @@ static func _item_width(item: Variant, font: Font, font_size: int) -> float:
 	return key_width(item.key, font) + CAP_GAP
 
 
-static func _draw_items(ci: CanvasItem, line: Array, font: Font, font_size: int, at: Vector2, line_height: float, color: Color, outline: int, outline_color: Color, pad: bool, shadow_offset := Vector2.ZERO, shadow_color := Color(0, 0, 0, 0)) -> void:
+static func _fade(c: Color, alpha: float) -> Color:
+	return c if alpha >= 1.0 else Color(c, c.a * alpha)
+
+
+static func _draw_items(ci: CanvasItem, line: Array, font: Font, font_size: int, at: Vector2, line_height: float, color: Color, outline: int, outline_color: Color, pad: bool, shadow_offset := Vector2.ZERO, shadow_color := Color(0, 0, 0, 0), alpha := 1.0) -> void:
 	var x := at.x
 	var ascent := font.get_ascent(font_size)
 	var baseline := at.y + roundf((line_height - font.get_height(font_size)) / 2.0) + ascent
+	var draw_color := _fade(color, alpha)
+	var draw_outline := _fade(outline_color, alpha)
 	for item in line:
 		if item is String:
 			if outline > 0:
-				ci.draw_string_outline(font, Vector2(x, baseline), item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline, outline_color)
+				ci.draw_string_outline(font, Vector2(x, baseline), item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline, draw_outline)
 			elif shadow_color.a > 0.0 and shadow_offset != Vector2.ZERO:
-				ci.draw_string(font, Vector2(x, baseline) + shadow_offset, item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(shadow_color, shadow_color.a * color.a))
-			ci.draw_string(font, Vector2(x, baseline), item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+				ci.draw_string(font, Vector2(x, baseline) + shadow_offset, item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(shadow_color, shadow_color.a * draw_color.a))
+			ci.draw_string(font, Vector2(x, baseline), item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, draw_color)
 			x += font.get_string_size(item, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		else:
 			var top := roundf(at.y + (line_height - CAP_HEIGHT) / 2.0)
-			x += draw_key(ci, font, item.key, Vector2(roundf(x), top), pad) + CAP_GAP
+			x += draw_key(ci, font, item.key, Vector2(roundf(x), top), pad, alpha) + CAP_GAP
 
 
 # ---------------------------------------------------------------- the buttons
@@ -268,7 +274,7 @@ static func _part_width(part: String, font: Font) -> float:
 
 ## Draws the button(s) for [param key] with their top left at [param at];
 ## returns the width used.
-static func draw_key(ci: CanvasItem, font: Font, key: String, at: Vector2, pad := false) -> float:
+static func draw_key(ci: CanvasItem, font: Font, key: String, at: Vector2, pad := false, alpha := 1.0) -> float:
 	var x := at.x
 	var parts := _parts(key)
 	for i in parts.size():
@@ -277,63 +283,66 @@ static func draw_key(ci: CanvasItem, font: Font, key: String, at: Vector2, pad :
 		var spot := Vector2(x, at.y)
 		match part:
 			"Up/Down":
-				_keycap(ci, Rect2(spot, Vector2(9, CAP_HEIGHT)))
-				_arrow(ci, spot + Vector2(2, 3), Vector2i.UP)
-				_keycap(ci, Rect2(spot + Vector2(10, 0), Vector2(9, CAP_HEIGHT)))
-				_arrow(ci, spot + Vector2(12, 3), Vector2i.DOWN)
+				_keycap(ci, Rect2(spot, Vector2(9, CAP_HEIGHT)), alpha)
+				_arrow(ci, spot + Vector2(2, 3), Vector2i.UP, alpha)
+				_keycap(ci, Rect2(spot + Vector2(10, 0), Vector2(9, CAP_HEIGHT)), alpha)
+				_arrow(ci, spot + Vector2(12, 3), Vector2i.DOWN, alpha)
 			"Left/Right":
-				_keycap(ci, Rect2(spot, Vector2(9, CAP_HEIGHT)))
-				_arrow(ci, spot + Vector2(3, 2), Vector2i.LEFT)
-				_keycap(ci, Rect2(spot + Vector2(10, 0), Vector2(9, CAP_HEIGHT)))
-				_arrow(ci, spot + Vector2(13, 2), Vector2i.RIGHT)
+				_keycap(ci, Rect2(spot, Vector2(9, CAP_HEIGHT)), alpha)
+				_arrow(ci, spot + Vector2(3, 2), Vector2i.LEFT, alpha)
+				_keycap(ci, Rect2(spot + Vector2(10, 0), Vector2(9, CAP_HEIGHT)), alpha)
+				_arrow(ci, spot + Vector2(13, 2), Vector2i.RIGHT, alpha)
 			"Arrows":
-				_keycap(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)))
-				_arrow(ci, spot + Vector2(2, 2), Vector2i.LEFT)
-				_dot_arrows(ci, spot + Vector2(5, 1))
-				_arrow(ci, spot + Vector2(11, 2), Vector2i.RIGHT)
+				_keycap(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)), alpha)
+				_arrow(ci, spot + Vector2(2, 2), Vector2i.LEFT, alpha)
+				_dot_arrows(ci, spot + Vector2(5, 1), alpha)
+				_arrow(ci, spot + Vector2(11, 2), Vector2i.RIGHT, alpha)
 			"A", "B", "X", "Y" when pad:
-				_face_button(ci, spot, FACE_COLORS[part], part, font)
+				_face_button(ci, spot, FACE_COLORS[part], part, font, alpha)
 			"D-pad", "D-pad L/R", "D-pad U/D":
-				_dpad(ci, spot, part)
+				_dpad(ci, spot, part, alpha)
 			"Stick", "L stick", "R stick":
-				_stick(ci, spot)
+				_stick(ci, spot, alpha)
 			"LB", "RB", "LT", "RT", "Back", "Start", "Menu", "View", "Select":
-				_pill(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)), part, font)
+				_pill(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)), part, font, alpha)
 			_:
-				_keycap(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)))
-				_cap_text(ci, font, part, Rect2(spot, Vector2(w, CAP_HEIGHT - 2)), RIM)
+				_keycap(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)), alpha)
+				_cap_text(ci, font, part, Rect2(spot, Vector2(w, CAP_HEIGHT - 2)), _fade(RIM, alpha))
 		x += w + PAIR_GAP
 	return x - PAIR_GAP - at.x
 
 
 ## A keyboard key: a dark rim with its corners cut, a light top edge, the
 ## cream face and a darker lip under it, with a soft shadow below.
-static func _keycap(ci: CanvasItem, r: Rect2) -> void:
+static func _keycap(ci: CanvasItem, r: Rect2, alpha := 1.0) -> void:
 	var p := r.position
 	var w := r.size.x
 	var h := r.size.y
-	ci.draw_rect(Rect2(p + Vector2(1, h - 1), Vector2(w - 1, 1)), SHADOW)
-	ci.draw_rect(Rect2(p + Vector2(1, 0), Vector2(w - 2, h - 1)), RIM)
-	ci.draw_rect(Rect2(p + Vector2(0, 1), Vector2(w, h - 3)), RIM)
-	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(w - 2, h - 4)), KEY_FACE)
-	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(w - 2, 1)), KEY_TOP)
-	ci.draw_rect(Rect2(p + Vector2(1, h - 4), Vector2(w - 2, 2)), KEY_LIP)
+	var rim := _fade(RIM, alpha)
+	ci.draw_rect(Rect2(p + Vector2(1, h - 1), Vector2(w - 1, 1)), _fade(SHADOW, alpha))
+	ci.draw_rect(Rect2(p + Vector2(1, 0), Vector2(w - 2, h - 1)), rim)
+	ci.draw_rect(Rect2(p + Vector2(0, 1), Vector2(w, h - 3)), rim)
+	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(w - 2, h - 4)), _fade(KEY_FACE, alpha))
+	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(w - 2, 1)), _fade(KEY_TOP, alpha))
+	ci.draw_rect(Rect2(p + Vector2(1, h - 4), Vector2(w - 2, 2)), _fade(KEY_LIP, alpha))
 
 
 ## A shoulder button or a small center button: a dark rounded pill.
-static func _pill(ci: CanvasItem, r: Rect2, label: String, font: Font) -> void:
+static func _pill(ci: CanvasItem, r: Rect2, label: String, font: Font, alpha := 1.0) -> void:
 	var p := r.position
 	var w := r.size.x
 	var h := r.size.y
-	ci.draw_rect(Rect2(p + Vector2(1, h - 1), Vector2(w - 1, 1)), SHADOW)
-	ci.draw_rect(Rect2(p + Vector2(2, 0), Vector2(w - 4, h - 1)), RIM)
-	ci.draw_rect(Rect2(p + Vector2(0, 2), Vector2(w, h - 5)), RIM)
-	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(w - 2, h - 3)), RIM)
-	ci.draw_rect(Rect2(p + Vector2(2, 1), Vector2(w - 4, h - 3)), PAD_FACE)
-	ci.draw_rect(Rect2(p + Vector2(1, 2), Vector2(w - 2, h - 5)), PAD_FACE)
-	ci.draw_rect(Rect2(p + Vector2(2, 1), Vector2(w - 4, 1)), PAD_TOP)
-	ci.draw_rect(Rect2(p + Vector2(2, h - 3), Vector2(w - 4, 1)), PAD_LIP)
-	_cap_text(ci, font, label, Rect2(p, Vector2(w, h - 1)), PAD_TEXT)
+	var rim := _fade(RIM, alpha)
+	var face := _fade(PAD_FACE, alpha)
+	ci.draw_rect(Rect2(p + Vector2(1, h - 1), Vector2(w - 1, 1)), _fade(SHADOW, alpha))
+	ci.draw_rect(Rect2(p + Vector2(2, 0), Vector2(w - 4, h - 1)), rim)
+	ci.draw_rect(Rect2(p + Vector2(0, 2), Vector2(w, h - 5)), rim)
+	ci.draw_rect(Rect2(p + Vector2(1, 1), Vector2(w - 2, h - 3)), rim)
+	ci.draw_rect(Rect2(p + Vector2(2, 1), Vector2(w - 4, h - 3)), face)
+	ci.draw_rect(Rect2(p + Vector2(1, 2), Vector2(w - 2, h - 5)), face)
+	ci.draw_rect(Rect2(p + Vector2(2, 1), Vector2(w - 4, 1)), _fade(PAD_TOP, alpha))
+	ci.draw_rect(Rect2(p + Vector2(2, h - 3), Vector2(w - 4, 1)), _fade(PAD_LIP, alpha))
+	_cap_text(ci, font, label, Rect2(p, Vector2(w, h - 1)), _fade(PAD_TEXT, alpha))
 
 
 ## Half-widths of each row of an 11 px disc.
@@ -351,29 +360,32 @@ static func _disc(ci: CanvasItem, at: Vector2, rim: Color, fill: Color, lip: Col
 
 
 ## A face button: a colored disc with its letter.
-static func _face_button(ci: CanvasItem, at: Vector2, color: Color, letter: String, font: Font) -> void:
-	ci.draw_rect(Rect2(at + Vector2(3, 11), Vector2(5, 1)), SHADOW)
-	_disc(ci, at, RIM, color, color.darkened(0.3))
-	ci.draw_rect(Rect2(at + Vector2(3, 2), Vector2(2, 1)), color.lightened(0.35))
-	_cap_text(ci, font, letter, Rect2(at, Vector2(11, 10)), PAD_TEXT)
+static func _face_button(ci: CanvasItem, at: Vector2, color: Color, letter: String, font: Font, alpha := 1.0) -> void:
+	ci.draw_rect(Rect2(at + Vector2(3, 11), Vector2(5, 1)), _fade(SHADOW, alpha))
+	_disc(ci, at, _fade(RIM, alpha), _fade(color, alpha), _fade(color.darkened(0.3), alpha))
+	ci.draw_rect(Rect2(at + Vector2(3, 2), Vector2(2, 1)), _fade(color.lightened(0.35), alpha))
+	_cap_text(ci, font, letter, Rect2(at, Vector2(11, 10)), _fade(PAD_TEXT, alpha))
 
 
 ## The thumbstick: a grey disc with a darker dip in it.
-static func _stick(ci: CanvasItem, at: Vector2) -> void:
-	_disc(ci, at, RIM, STICK_RING, PAD_TOP)
-	ci.draw_rect(Rect2(at + Vector2(3, 4), Vector2(5, 3)), PAD_FACE)
-	ci.draw_rect(Rect2(at + Vector2(4, 3), Vector2(3, 5)), PAD_FACE)
-	ci.draw_rect(Rect2(at + Vector2(4, 4), Vector2(3, 1)), PAD_LIP)
+static func _stick(ci: CanvasItem, at: Vector2, alpha := 1.0) -> void:
+	_disc(ci, at, _fade(RIM, alpha), _fade(STICK_RING, alpha), _fade(PAD_TOP, alpha))
+	var face := _fade(PAD_FACE, alpha)
+	ci.draw_rect(Rect2(at + Vector2(3, 4), Vector2(5, 3)), face)
+	ci.draw_rect(Rect2(at + Vector2(4, 3), Vector2(3, 5)), face)
+	ci.draw_rect(Rect2(at + Vector2(4, 4), Vector2(3, 1)), _fade(PAD_LIP, alpha))
 
 
 ## The D-pad: a dark cross, with the arms in use lit.
-static func _dpad(ci: CanvasItem, at: Vector2, part: String) -> void:
-	ci.draw_rect(Rect2(at + Vector2(3, 0), Vector2(5, 11)), RIM)
-	ci.draw_rect(Rect2(at + Vector2(0, 3), Vector2(11, 5)), RIM)
-	ci.draw_rect(Rect2(at + Vector2(4, 1), Vector2(3, 9)), PAD_TOP)
-	ci.draw_rect(Rect2(at + Vector2(1, 4), Vector2(9, 3)), PAD_TOP)
-	ci.draw_rect(Rect2(at + Vector2(4, 4), Vector2(3, 3)), PAD_FACE)
-	var lit := PAD_TEXT
+static func _dpad(ci: CanvasItem, at: Vector2, part: String, alpha := 1.0) -> void:
+	var rim := _fade(RIM, alpha)
+	var top := _fade(PAD_TOP, alpha)
+	ci.draw_rect(Rect2(at + Vector2(3, 0), Vector2(5, 11)), rim)
+	ci.draw_rect(Rect2(at + Vector2(0, 3), Vector2(11, 5)), rim)
+	ci.draw_rect(Rect2(at + Vector2(4, 1), Vector2(3, 9)), top)
+	ci.draw_rect(Rect2(at + Vector2(1, 4), Vector2(9, 3)), top)
+	ci.draw_rect(Rect2(at + Vector2(4, 4), Vector2(3, 3)), _fade(PAD_FACE, alpha))
+	var lit := _fade(PAD_TEXT, alpha)
 	if part != "D-pad L/R":
 		ci.draw_rect(Rect2(at + Vector2(4, 1), Vector2(3, 2)), lit)
 		ci.draw_rect(Rect2(at + Vector2(4, 8), Vector2(3, 2)), lit)
@@ -384,25 +396,27 @@ static func _dpad(ci: CanvasItem, at: Vector2, part: String) -> void:
 
 ## A small solid arrow, 5x3 (up and down) or 3x5 (left and right), with its
 ## top left at [param at].
-static func _arrow(ci: CanvasItem, at: Vector2, dir: Vector2i) -> void:
+static func _arrow(ci: CanvasItem, at: Vector2, dir: Vector2i, alpha := 1.0) -> void:
+	var rim := _fade(RIM, alpha)
 	for i in 3:
 		match dir:
 			Vector2i.UP:
-				ci.draw_rect(Rect2(at + Vector2(2 - i, i), Vector2(1 + 2 * i, 1)), RIM)
+				ci.draw_rect(Rect2(at + Vector2(2 - i, i), Vector2(1 + 2 * i, 1)), rim)
 			Vector2i.DOWN:
-				ci.draw_rect(Rect2(at + Vector2(i, i), Vector2(5 - 2 * i, 1)), RIM)
+				ci.draw_rect(Rect2(at + Vector2(i, i), Vector2(5 - 2 * i, 1)), rim)
 			Vector2i.LEFT:
-				ci.draw_rect(Rect2(at + Vector2(i, 2 - i), Vector2(1, 1 + 2 * i)), RIM)
+				ci.draw_rect(Rect2(at + Vector2(i, 2 - i), Vector2(1, 1 + 2 * i)), rim)
 			Vector2i.RIGHT:
-				ci.draw_rect(Rect2(at + Vector2(i, i), Vector2(1, 5 - 2 * i)), RIM)
+				ci.draw_rect(Rect2(at + Vector2(i, i), Vector2(1, 5 - 2 * i)), rim)
 
 
 ## Up and down arrows stacked, 5 wide, between the left and right ones.
-static func _dot_arrows(ci: CanvasItem, at: Vector2) -> void:
-	ci.draw_rect(Rect2(at + Vector2(2, 0), Vector2(1, 1)), RIM)
-	ci.draw_rect(Rect2(at + Vector2(1, 1), Vector2(3, 1)), RIM)
-	ci.draw_rect(Rect2(at + Vector2(1, 5), Vector2(3, 1)), RIM)
-	ci.draw_rect(Rect2(at + Vector2(2, 6), Vector2(1, 1)), RIM)
+static func _dot_arrows(ci: CanvasItem, at: Vector2, alpha := 1.0) -> void:
+	var rim := _fade(RIM, alpha)
+	ci.draw_rect(Rect2(at + Vector2(2, 0), Vector2(1, 1)), rim)
+	ci.draw_rect(Rect2(at + Vector2(1, 1), Vector2(3, 1)), rim)
+	ci.draw_rect(Rect2(at + Vector2(1, 5), Vector2(3, 1)), rim)
+	ci.draw_rect(Rect2(at + Vector2(2, 6), Vector2(1, 1)), rim)
 
 
 static func _cap_text(ci: CanvasItem, font: Font, label: String, r: Rect2, color: Color) -> void:

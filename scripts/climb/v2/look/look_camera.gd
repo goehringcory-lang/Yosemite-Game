@@ -22,6 +22,7 @@ var offset := Vector2.ZERO
 ## Where across the screen the focus sits (0..1), eased between phases.
 var frame_x := T.FRAME_X
 var reduce_motion := false
+var screen_shake := true
 var screen_size := Vector2(960, 540)
 
 var _target := Vector2(3, 2)
@@ -94,7 +95,7 @@ func move_committed() -> void:
 ## The rope caught a fall of [param drop_m] metres. Pass [param delay] > 0 to
 ## synchronize the shake with the freefall drop duration (0 shakes immediately).
 func fall_caught(drop_m: float, delay := 0.0) -> void:
-	if reduce_motion:
+	if reduce_motion or not screen_shake:
 		return
 	var mag := minf(T.SHAKE_MAX, T.SHAKE_BASE + T.SHAKE_PER_M * maxf(drop_m, 0.0))
 	if delay > 0.0:

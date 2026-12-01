@@ -24,6 +24,7 @@ static var force_hour := -1.0
 ## The hour to light the wall at (-1 = the game clock).
 var hour_override := -1.0
 var reduce_motion := false
+var screen_shake := true
 
 var camera := LookCamera.new()
 var sound := LookSound.new()
@@ -48,6 +49,7 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	hour_override = force_hour
 	camera.screen_size = screen_size
 	camera.reduce_motion = reduce_motion
+	camera.screen_shake = screen_shake
 	var clock := _autoload("GameClock")
 	if clock:
 		_start_minutes = int(clock.minutes)
@@ -175,6 +177,7 @@ func frame(delta: float) -> void:
 		_clip_state_key = ""
 		_refresh_fixtures()
 	camera.reduce_motion = reduce_motion
+	camera.screen_shake = screen_shake
 	camera.step(delta, session, _aim, _special_zone)
 	_apply_camera()
 	_light()

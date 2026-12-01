@@ -213,8 +213,16 @@ func play(id: String, volume_db := 0.0, jitter := 0.05, pitch := 1.0) -> void:
 	var stream := _stream(_pick(id))
 	if stream == null:
 		return
-	var player := _pool[_next]
-	_next = (_next + 1) % _pool.size()
+	var player: AudioStreamPlayer = null
+	for i in _pool.size():
+		var idx := (_next + i) % _pool.size()
+		if not _pool[idx].playing:
+			player = _pool[idx]
+			_next = (idx + 1) % _pool.size()
+			break
+	if player == null:
+		player = _pool[_next]
+		_next = (_next + 1) % _pool.size()
 	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = pitch * (1.0 + randf_range(-jitter, jitter))

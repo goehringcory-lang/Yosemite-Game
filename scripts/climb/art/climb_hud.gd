@@ -157,11 +157,9 @@ static func toast(ci: CanvasItem, text: String, age: float) -> void:
 	# wrapped to the board inside the frame (174 wide, text 8 in from each side)
 	var lines := UI.wrap_lines(text, 158.0, 10)
 	var r := Rect2(SCREEN.x - 190, 8, 174, 12 + lines.size() * 11)
-	ci.modulate.a = alpha
-	UI.panel(ci, r)
+	UI.panel(ci, r, UI.PAPER, true, alpha)
 	for i in lines.size():
-		UI.ink(ci, r.position + Vector2(8, 17 + i * 11), lines[i], UI.INK, 10)
-	ci.modulate.a = 1.0
+		UI.ink(ci, r.position + Vector2(8, 17 + i * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 
 
 ## A line of banter from the belayer, in a speech bubble above them.
@@ -176,17 +174,15 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 		w = maxf(w, UI.text_width(line, 10))
 	w += 14
 	var r := Rect2(clampf(at.x - 10, 4, SCREEN.x - w - 4), clampf(at.y - h - 24, 4, SCREEN.y - h - 40), w, h)
-	ci.modulate.a = alpha
-	UI.panel(ci, r, UI.PAPER, true)
+	UI.panel(ci, r, UI.PAPER, true, alpha)
 	if name != "":
-		UI.ink(ci, r.position + Vector2(6, 11), name, UI.WARN_DARK, 10)
+		UI.ink(ci, r.position + Vector2(6, 11), name, UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	for i in lines.size():
-		UI.ink(ci, r.position + Vector2(6, 11 + (i + (1 if name != "" else 0)) * 11), lines[i], UI.INK, 10)
+		UI.ink(ci, r.position + Vector2(6, 11 + (i + (1 if name != "" else 0)) * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	# The tail of the bubble.
 	var tail := PackedVector2Array([Vector2(r.position.x + 12, r.end.y), Vector2(r.position.x + 22, r.end.y), Vector2(at.x, at.y - 8)])
-	ci.draw_colored_polygon(tail, UI.PAPER)
-	ci.draw_polyline(PackedVector2Array([tail[0], tail[2], tail[1]]), UI.WOOD_DARK, 1.0)
-	ci.modulate.a = 1.0
+	ci.draw_colored_polygon(tail, Color(UI.PAPER, UI.PAPER.a * alpha))
+	ci.draw_polyline(PackedVector2Array([tail[0], tail[2], tail[1]]), Color(UI.WOOD_DARK, UI.WOOD_DARK.a * alpha), 1.0)
 
 
 ## Pitch title banner, sliding down from the top.
