@@ -8,7 +8,7 @@ Your home is the Lamon Homestead (`lamon_homestead` region): James Lamon's old l
 - **Keepsakes** (`Camp.KEEPSAKES`): every main-line quest leaves one small thing on the plank shelf by the fire.
 - **Cabin things** (`Camp.CABIN`): roof, rope bed, table, hearth, glass windows, kitchen, loft, porch. Each has `where` = `outside`, `inside` or `both`.
 - **Gear tent** (`Camp.GEAR_TENT`): the tent at the cabin that holds your climbing rack, plus about a dozen fittings. See `gear_tent.gd`; sized cams, nuts and rope are part of the gear data (`data/gear/`).
-- **Residency** (`Camp.RESIDENCY`): Passing through, Camper (3 things), Seasonal (10), Local (22), Resident (38 and a winter), Old-timer (58 and a winter). `Camp.residency_news()` announces a step once, appended to the quest reward text.
+- **Residency** (`Camp.RESIDENCY`): Passing through, Camper (3 things), Seasonal (10), Local (22), Resident (38 and a winter), Old-timer (66 and a winter). `Camp.residency_news()` announces a step once, appended to the quest reward text.
 - **Unseen things:** `Camp.unseen` is filled when a quest completes. A twinkle shows on the piece until you walk within reach of it or use it, and the park map draws a home flag. The HUD toasts "Homestead: ...".
 - **Yields:** an entry with a `yield` ({item, count, every, seasons}) gives something back (apple tree, garden, root cellar, table's bread box) via `Camp.can_harvest` / `Camp.harvest`. They do not pile up.
 - **Sleeping:** you sleep in the cabin from night one (bedroll on the floor until `lamon_orchard` gives the rope bed). `World.sleep` wakes you at the cabin's `bed` marker after any home night. The cabin bed refuses on a feast night and sends you to the tent (`GuardianFeast`).
