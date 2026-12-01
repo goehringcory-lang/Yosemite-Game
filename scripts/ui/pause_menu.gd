@@ -68,8 +68,8 @@ const LISTEN_TEXT := "Press a key for %s.  Esc keeps the old one."
 const RESERVED_TEXT := "Esc, Enter, Tab, and the arrows stay with the menus."
 ## A line that plays at the chosen text speed while Text speed is selected.
 const SPEED_SAMPLE := "Sample: The granite glows gold at dusk."
-const HEADING := Color(1, 0.831, 0.541)
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+const HEADING := MenuInput.HEADING
+const DIM := MenuInput.DIM
 const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 ## The shortest the panel gets when it fits a short page.
@@ -137,9 +137,8 @@ var _just_saved := false
 var _was_paused := false
 ## Opened by open_settings(): backing out of Settings closes the menu.
 var _settings_only := false
-## The brass tab the page title sits on, the bar behind the chosen row, and the
+## The bar behind the chosen row (it glides, see MenuGlide), and the
 ## plain style every other row gets (it keeps the rows' text in the same place).
-var _title_style: StyleBoxTexture
 var _select_style: StyleBoxTexture
 var _plain_style: StyleBoxEmpty
 
@@ -166,13 +165,7 @@ func _ready() -> void:
 	_title.add_theme_font_size_override("font_size", 20)
 	_title.add_theme_color_override("font_color", HEADING)
 	# a brass tab on the panel's top-left edge, the page's name sitting in it
-	_title_style = _style("res://assets/ui/tag.png", 4.0)
-	_title_style.content_margin_left = 6.0
-	_title_style.content_margin_right = 6.0
-	_title_style.expand_margin_top = 5.0
-	_title_style.expand_margin_left = 2.0
-	_title.add_theme_stylebox_override("normal", _title_style)
-	_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN # the tab hugs the title
+	MenuInput.title_tab(_title)
 	column.add_child(_title)
 	_select_style = _style("res://assets/ui/select.png", 3.0)
 	_select_style.content_margin_left = 2.0
@@ -531,7 +524,9 @@ func page() -> Page:
 
 func _show_page(which: Page) -> void:
 	if which != _page and _open:
-		MenuInput.fade_page(_pages[which])
+		MenuInput.slide_page(_pages[which], 1 if which > _page else -1)
+	elif which != _page:
+		MenuInput.settle_page(_pages[which])
 	_page = which
 	for i in _pages.size():
 		_pages[i].visible = i == which
@@ -1196,7 +1191,22 @@ func _set_choice(label: Label, text: String, chosen: bool) -> void:
 	label.text = "   " + text
 	MenuInput.mark(label, chosen)
 	label.add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
-	label.add_theme_stylebox_override("normal", _select_style if chosen else _plain_style)
+	# the bar behind the chosen line is one per page and glides between lines
+	label.add_theme_stylebox_override("normal", _plain_style)
+	if chosen:
+		var page := _page_of(label)
+		if page:
+			MenuGlide.of(page, _select_style).go_to(label)
+
+
+## The page that holds [param line], or null.
+func _page_of(line: Control) -> Control:
+	var node: Node = line
+	while node and node != _panel:
+		if node.get_parent() != null and _pages.has(node):
+			return node as Control
+		node = node.get_parent()
+	return null
 
 
 func _label(text: String, color := Color.WHITE) -> Label:
