@@ -6494,7 +6494,7 @@ minutes = 10
 [node name="Markers" type="Node2D" parent="." unique_id=1090771863]
 
 [node name="south_entry" type="Marker2D" parent="Markers" unique_id=157448088]
-position = Vector2(1584, 1968)
+position = Vector2(1600, 1968)
 
 [node name="west_road" type="Marker2D" parent="Markers" unique_id=41924928]
 position = Vector2(112, 1872)

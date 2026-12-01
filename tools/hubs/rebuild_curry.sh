@@ -24,5 +24,8 @@ python3 tools/art32/upgrade.py --fresh "${fresh[@]}"
 python3 tools/art32/migrate_built.py scenes/regions/curry_village.tscn scenes/regions/curry_store.tscn \
 	scenes/regions/curry_mountain_shop.tscn --fresh "${fresh[@]}"
 git checkout -- data/
+# The fishing hole (Stoneman Hole) back into the fresh tiles; finish_valley_floor.sh
+# paints it into the ground picture.
+python3 tools/fishing/river_pools.py --tiles curry_village
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
 echo "Rebuilt. Now: tools/hubs/finish_valley_floor.sh curry_village"

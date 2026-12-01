@@ -18,6 +18,7 @@ don't).
     python3 tools/fishing/river_pools.py --find AREA     # suggest places
     python3 tools/fishing/river_pools.py --repaint AREA...
                                                          # paint these areas' holes again
+    python3 tools/fishing/river_pools.py --tiles AREA... # cut only these areas' tiles
 
 Run it once on the committed pictures: cutting a pool twice paints it twice.
 --repaint is for an area whose tiles already hold its hole but whose ground
@@ -256,6 +257,25 @@ def paint(img: np.ndarray, center, radii, rng: np.random.Generator) -> None:
                 img[yy + wy0, xx + wx0, :3] = sand[rng.integers(len(sand))]
 
 
+def cut_tiles(area: str, center, radii) -> str:
+    """Makes the hole's Ground tiles river and blocks them; returns the
+    scene's new text (written back)."""
+    path = scene_path(area)
+    text = open(path).read()
+    gm, ground = read_layer(text, "Ground")
+    for (cx, cy), (src, ax, ay, alt) in list(ground.items()):
+        if inside(cx * TILE + 16, cy * TILE + 16, center, radii, -4):
+            ground[(cx, cy)] = (TERRAIN_SOURCE, (cx * 7 + cy * 3) % 4, RIVER, 0)
+    text = text[:gm.start(2)] + pack_layer(ground) + text[gm.end(2):]
+    bm, blocker = read_layer(text, "Blocker")
+    for (cx, cy), cell in ground.items():
+        if cell[0] == TERRAIN_SOURCE and cell[2] == RIVER and inside(cx * TILE + 16, cy * TILE + 16, center, radii, 24):
+            blocker[(cx, cy)] = (BLOCK_SOURCE, 0, 0, 0)
+    text = text[:bm.start(2)] + pack_layer(blocker) + text[bm.end(2):]
+    open(path, "w").write(text)
+    return text
+
+
 def cut(area: str, center, radii, rng) -> None:
     path = scene_path(area)
     text = open(path).read()
@@ -341,6 +361,14 @@ def main() -> None:
         return
     if args and args[0] == "--repaint":
         repaint(args[1:])
+        return
+    if args and args[0] == "--tiles":
+        # After a builder lays an area out afresh: cut its holes into the new
+        # tiles, before the ground is painted from them (and --repaint).
+        for area, center, radii in POOLS:
+            if area in args[1:]:
+                cut_tiles(area, center, radii)
+                print("cut the tiles of the hole in %s at %s" % (area, center))
         return
     bad = False
     for area, center, radii in POOLS:

@@ -912,7 +912,7 @@ func _upper_pines() -> void:
 	shuttle("ShuttleUpperPines", "Upper Pines Campground", foot(20, 30))
 	marker("shuttle", 20, 28.5)
 	shuttle("ShuttleLowerPines", "Lower Pines Campground", foot(LOWER_PINES_STOP_X, 25))
-	marker("shuttle_lower_pines", LOWER_PINES_STOP_X, 25.5)
+	marker("shuttle_lower_pines", LOWER_PINES_STOP_X, 27)
 	marker("lower_pines", 32, 21)
 	marker("river_bank", 32, 16.5)
 	place("Lower Pines", 32, 21, 12)

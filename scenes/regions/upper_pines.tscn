@@ -3571,7 +3571,7 @@ amount_scale = 2.0
 position = Vector2(656, 928)
 
 [node name="shuttle_lower_pines" type="Marker2D" parent="Markers" unique_id=909183168]
-position = Vector2(1040, 832)
+position = Vector2(1040, 880)
 
 [node name="lower_pines" type="Marker2D" parent="Markers" unique_id=704632811]
 position = Vector2(1040, 688)

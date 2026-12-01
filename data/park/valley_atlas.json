@@ -8,14 +8,14 @@
 		"yosemite_village": {"at": [0, 0], "bounds": [0, 0, 3840, 2048]},
 		"ahwahnee_meadow": {"at": [3776, 721], "bounds": [0, 0, 2048, 1152]},
 		"housekeeping_camp": {"at": [3776, 1809], "bounds": [0, 0, 2048, 1152]},
-		"curry_village": {"at": [5760, 1313], "bounds": [0, 0, 3200, 2592]},
+		"curry_village": {"at": [5760, 1309], "bounds": [0, 0, 3200, 2592]},
 		"southside_woods": {"at": [0, 1984], "bounds": [0, 0, 3840, 1024]},
 		"the_ahwahnee": {"at": [5760, -675], "bounds": [0, 0, 3072, 2048]},
-		"upper_pines": {"at": [8896, 1297], "bounds": [0, 0, 2048, 1536]},
-		"happy_isles": {"at": [10880, 910], "bounds": [0, 0, 2304, 1408]},
-		"tenaya_creek": {"at": [13120, 1416], "bounds": [0, 0, 2048, 1152]},
-		"mirror_lake": {"at": [15104, 917], "bounds": [0, 0, 2304, 1408]},
-		"tenaya_canyon": {"at": [17344, 917], "bounds": [0, 0, 1536, 1152]},
-		"crows_camp": {"at": [18816, 661], "bounds": [0, 0, 1536, 1088]}
+		"upper_pines": {"at": [8896, 1325], "bounds": [0, 0, 2048, 1536]},
+		"happy_isles": {"at": [10880, 938], "bounds": [0, 0, 2304, 1408]},
+		"tenaya_creek": {"at": [13120, 1444], "bounds": [0, 0, 2048, 1152]},
+		"mirror_lake": {"at": [15104, 945], "bounds": [0, 0, 2304, 1408]},
+		"tenaya_canyon": {"at": [17344, 945], "bounds": [0, 0, 1536, 1152]},
+		"crows_camp": {"at": [18816, 689], "bounds": [0, 0, 1536, 1088]}
 	}
 }

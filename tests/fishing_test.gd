@@ -340,7 +340,8 @@ func test_greg_in_camp(world: Node) -> void:
 	check(near and not Fishing.is_water(ground, bank) and WalkGrid.of(world.region).is_open(bank), "his spot on the bank is dry ground beside the Merced")
 	var player: Player = world.player
 	player.global_position = bank
-	player.facing = Vector2i.DOWN
+	# Curry Village is on the south bank: the river is up the screen from him.
+	player.facing = Vector2i.UP if Fishing.is_water(ground, bank + Vector2.UP * 64.0) else Vector2i.DOWN
 	Gear.add(Fishing.ROD)
 	var hole := Fishing.water_ahead(player)
 	check(hole != null and hole.kind == "hole" and player.fishing.get_prompt() == "Fish Stoneman Hole", "and from it you cast into Stoneman Hole (%s)" % player.fishing.get_prompt())
@@ -358,10 +359,10 @@ func test_greg_in_camp(world: Node) -> void:
 func _test_fly_box(world: Node, box: StoryPickup, ground: TileMapLayer) -> void:
 	var at := box.global_position
 	var meadow: Node2D = world.region.find_child("StonemanMeadow", true, false)
-	check(meadow != null and absf(at.x - meadow.global_position.x) < 96.0 and at.y > meadow.global_position.y, "the fly box is below Stoneman Meadow")
+	check(meadow != null and absf(at.x - meadow.global_position.x) < 96.0 and at.y < meadow.global_position.y, "the fly box is past Stoneman Meadow, on the river side")
 	var by_water := false
 	for reach in [16.0, 24.0, 32.0, 40.0]:
-		by_water = by_water or Fishing.is_water(ground, at + Vector2(0, reach))
+		by_water = by_water or Fishing.is_water(ground, at - Vector2(0, reach))
 	check(by_water, "right where the grass meets the water")
 	var footprint := Rect2(at + Vector2(-20, -26), Vector2(40, 40))
 	var over: Array[String] = []

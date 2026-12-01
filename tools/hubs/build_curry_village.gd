@@ -45,6 +45,9 @@ const RIVER_WEST := Vector2(12.4, 16.4)
 const RIVER_EAST := Vector2(11.4, 15.1)
 ## The Stoneman Bridge's column (the path from the Ahwahnee comes down it).
 const BRIDGE_X := 49
+## Stoneman Hole (px): its middle on the bank, and its half width and height.
+const STONEMAN_HOLE := Vector2(2288, 496)
+const STONEMAN_HOLE_RADII := Vector2(170, 70)
 ## The homestead gate's row on the east edge (Lamon Homestead lies past it,
 ## below Upper Pines).
 const GATE_ROW := 56.5
@@ -234,6 +237,14 @@ func _layout() -> void:
 		var bottom := lerpf(RIVER_WEST.y, RIVER_EAST.y, t) + noise.get_noise_1d(x * 2.0 + 90.0) * 0.8 * calm
 		for y in range(int(roundf(top)), int(roundf(bottom))):
 			water[y * w + x] = 1
+	# Stoneman Hole, the fishing hole on the south bank (POOLS in
+	# tools/fishing/river_pools.py, which paints its shore): water from the start,
+	# so nothing is planted in it.
+	for y in h:
+		for x in w:
+			var d := (Vector2(x * 32 + 16, y * 32 + 16) - STONEMAN_HOLE) / (STONEMAN_HOLE_RADII - Vector2(4, 4))
+			if d.length_squared() <= 1.0:
+				water[y * w + x] = 1
 	for k in w * h:
 		if water[k]:
 			kind[k] = Terrain.RIVER

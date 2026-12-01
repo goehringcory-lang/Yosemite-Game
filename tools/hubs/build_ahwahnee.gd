@@ -511,7 +511,7 @@ func _grounds_scenery() -> void:
 
 
 func _grounds_markers_and_exits() -> void:
-	marker("south_entry", _cx, 61)
+	marker("south_entry", _cx + 0.5, 61)
 	marker("west_road", 3, 58)
 	marker("front_door", _cx, HOTEL_BASE_ROW + 3)
 	marker("entrance_circle", _cx, 46)
