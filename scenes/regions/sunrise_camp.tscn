@@ -1704,7 +1704,7 @@ position = Vector2(1616, 992)
 collision_mask = 0
 script = ExtResource("7_ofa7r")
 title = "Long Meadow"
-text = "A long sedge meadow at 9,300 feet, fed by snowmelt off Columbia Finger and Tresidder Peak. The John Muir Trail follows its west edge from Cathedral Pass. Look north for the knife-edge of Matthes Crest and the teeth of Echo Peaks; at dawn the sun comes up over the Clark Range to the south-east, which gave the camp its name."
+text = "A long sedge meadow at 9,300 feet, fed by snowmelt off Columbia Finger and Tresidder Peak. The John Muir Trail follows its west edge from Cathedral Pass. Look north for the knife-edge of Matthes Crest and the teeth of Echo Peaks; at dawn the sun comes up over the Clark Range to the southeast, which gave the camp its name."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LongMeadowSign" unique_id=585663915]
 texture = ExtResource("32_j0xab")
@@ -1728,7 +1728,7 @@ position = Vector2(1328, 1088)
 collision_mask = 0
 script = ExtResource("7_ofa7r")
 title = "The Clark Range"
-text = "From the dining tent's screened side you look south-east past the meadow's tail to the Clark Range: Mount Clark's sharp summit and the dome of Mount Florence. They catch the first light here and the last pink alpenglow at dusk."
+text = "From the dining tent's screened side you look southeast past the meadow's tail to the Clark Range: Mount Clark's sharp summit and the dome of Mount Florence. They catch the first light here and the last pink alpenglow at dusk."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ClarkRangeSign" unique_id=912322256]
 texture = ExtResource("32_j0xab")

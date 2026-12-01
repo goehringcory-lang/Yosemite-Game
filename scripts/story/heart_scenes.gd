@@ -31,9 +31,9 @@ const SCENES := {
 	"galen_clark": {
 		3: {
 			"lines": [
-				"Sit a moment, if you've time. Do you know what a guardian does all day?",
+				"Sit a moment, if you've time. Do you know what a Guardian does all day?",
 				"Mostly it's fences, roads and complaints. Somebody's cows in the meadow. Somebody's hotel in the wrong place.",
-				"But now and then someone stops at the gate just to say the valley looks fine today. Those are the days I remember.",
+				"But now and then someone stops at the gate just to say the Valley looks fine today. Those are the days I remember.",
 			],
 			"ask": "If it were up to you, what would you look after first?",
 			"options": ["The big trees", "The meadows", "The people here"],
@@ -55,7 +55,7 @@ const SCENES := {
 			"options": ["The view from the top", "The people on the way", "Just the walking"],
 			"replies": [
 				"A fine reason. But you'll find the best views are halfway up, when you stop to catch your breath.",
-				"Yes. You meet the valley's whole history on its trails, if you stop and listen.",
+				"Yes. You meet the Valley's whole history on its trails, if you stop and listen.",
 				"Then you've found the secret already. It took me a few months and a doctor's verdict to learn it.",
 			],
 			"end": "You've been a true friend to an old man. I'll keep something by the gate for you now and then.",
@@ -67,7 +67,7 @@ const SCENES := {
 	"james_lamon": {
 		3: {
 			"lines": [
-				"My first winter here, I was the only one in the valley who stayed. Me and the apple trees.",
+				"My first winter here, I was the only one in the Valley who stayed. Me and the apple trees.",
 				"I got so lonesome I took to talking to them. Told them the news, such as it was.",
 				"Come spring, the first fellow up the trail asked if I'd gone mad. I said no, but the trees had some opinions.",
 			],
@@ -85,7 +85,7 @@ const SCENES := {
 			"lines": [
 				"You've been a good neighbor. Better than the deer, anyway.",
 				"People ask why I stayed when everybody else went down the mountain for the winter. I never had a good answer.",
-				"I think it's that the valley's different when it's empty. Quieter. It sounds like it's breathing.",
+				"I think it's that the Valley's different when it's empty. Quieter. It sounds like it's breathing.",
 			],
 			"ask": "Would you ever stay a winter?",
 			"options": ["In a heartbeat", "With enough apples", "I'd miss people"],
@@ -285,7 +285,7 @@ const SCENES := {
 			"lines": [
 				"Want to hear how I got up the Dome? Everybody does, so I've got it polished.",
 				"I drilled a hole in the granite and drove in an iron eyebolt. Stood on it, drilled the next. A few feet at a time.",
-				"It took days. Folks down in the valley thought I'd gone mad. Maybe I had, but I got to the top.",
+				"It took days. Folks down in the Valley thought I'd gone mad. Maybe I had, but I got to the top.",
 			],
 			"ask": "Would you have tried it?",
 			"options": ["Absolutely", "With your iron, maybe", "Not a chance"],
@@ -399,7 +399,7 @@ const SCENES := {
 			"options": ["Every penny", "It should be free", "Depends on the view"],
 			"replies": [
 				"A sensible person! I knew I liked you.",
-				"You and half the valley. Maybe you're right. Don't tell the toll box.",
+				"You and half the Valley. Maybe you're right. Don't tell the toll box.",
 				"Fair. This one's worth it, I promise you.",
 			],
 			"end": "Here, a bit of cheese from the Mountain House kitchen. Paid for with tolls, so it's half yours.",
@@ -592,7 +592,7 @@ const SCENES := {
 				"It made me want to come down safe. Having people to come down to is everything.",
 			],
 			"ask": "Who would you come down for?",
-			"options": ["My friends", "My family", "Everyone in this valley"],
+			"options": ["My friends", "My family", "Everyone in this Valley"],
 			"replies": [
 				"Good. Hang on to them.",
 				"Good. Call them when you get down. They worry.",
@@ -901,7 +901,7 @@ const SCENES := {
 	"thomas_hill": {
 		3: {
 			"lines": [
-				"People think an oil painter sits still and waits for the valley to pose. Not Yosemite. The light moves faster than my brush ever could.",
+				"People think an oil painter sits still and waits for the Valley to pose. Not Yosemite. The light moves faster than my brush ever could.",
 				"So I paint the cliff first while the shadow is long, and I catch the mist in three strokes before the wind carries it up the canyon.",
 				"You have the same eye, you know. You stop at the railing when everybody else has already walked back to their wagon.",
 			],
@@ -918,13 +918,13 @@ const SCENES := {
 		5: {
 			"lines": [
 				"I have painted Bridalveil Fall more times than I care to count. Critics in San Francisco ask why I do not find a fresh subject.",
-				"I tell them the fall is never the same twice. Spring snowmelt, autumn smoke, winter ice — a man could spend forty years at one railing and still miss a morning.",
+				"I tell them the fall is never the same twice. Spring snowmelt, autumn smoke, winter ice: a man could spend forty years at one railing and still miss a morning.",
 				"When I am gone, the studio will be quiet. I am glad someone else is watching the light turn gold down the canyon.",
 			],
 			"ask": "Will you keep looking once the register is full?",
 			"options": ["Every season", "Whenever the light turns", "I'll bring a camera"],
 			"replies": [
-				"Good. Spring, summer, fall, winter — the canyon pays you back for every one.",
+				"Good. Spring, summer, fall, winter: the canyon pays you back for every one.",
 				"That is the whole secret of Wawona. Five minutes before sunset, drop whatever you're holding.",
 				"Ha! Tell young Adams his box is clever, but it still needs a little gold in the glaze.",
 			],
@@ -944,7 +944,7 @@ const SCENES := {
 			"ask": "What do you see when you look across from Glacier Point?",
 			"options": ["The path of the ice", "A thousand climbs", "Home"],
 			"replies": [
-				"Precisely! Look at the polished shoulder on Half Dome — the ice reached nearly that high.",
+				"Precisely! Look at the polished shoulder on Half Dome: the ice reached nearly that high.",
 				"Ha! Well, every crack you jam a hand into is a joint the granite chose millions of years ago.",
 				"A fine answer. Geology is only the very long story of how a home got built.",
 			],
@@ -955,14 +955,14 @@ const SCENES := {
 			"lines": [
 				"Muir saw the glaciers with his heart before any geologist believed him. Whitney laughed at him, and Whitney was wrong.",
 				"My job was the slow part: measuring erratics, pacing moraines, checking every elevation twice so nobody could laugh again.",
-				"You walk the park the same way — curious enough to wonder, patient enough to look twice. That is the best kind of science.",
+				"You walk the park the same way: curious enough to wonder, patient enough to look twice. That is the best kind of science.",
 			],
 			"ask": "What still puzzles you about these mountains?",
 			"options": ["How much time it took", "Why the domes peel", "What comes next"],
 			"replies": [
 				"Millions of years, and we only get a single season at a time to notice. It keeps a person humble.",
 				"Exfoliation! Take the weight off granite and it breathes outward in great curved shells. Like Royal Arches.",
-				"More frost, more water, more rockfall. The Sierra is not finished yet — not by a long way.",
+				"More frost, more water, more rockfall. The Sierra is not finished yet. Not by a long way.",
 			],
 			"end": "I'll set aside some trail rations at the hut for you now and then. Survey issue, for a colleague.",
 			"gift": {"yerba_buena_tea": 2},
@@ -973,9 +973,9 @@ const SCENES := {
 	"arthur_bellamy": {
 		3: {
 			"lines": [
-				"Folks rush right past El Portal with their eyes already up on El Capitan. I don't blame them — the canyon opens like a curtain just past the arch.",
+				"Folks rush right past El Portal with their eyes already up on El Capitan. I don't blame them. The canyon opens like a curtain just past the arch.",
 				"Still, somebody has to sign for the flour, grease the handcart, and tell the engineer when the bridge timbers are iced over.",
-				"Every loaf of bread and coil of rope in that valley passed over my platform first. Makes a station agent proud.",
+				"Every loaf of bread and coil of rope in that Valley passed over my platform first. Makes a station agent proud.",
 			],
 			"ask": "What's the best thing that ever came off the train?",
 			"options": ["Winter flour", "Mail from home", "Fresh climbers"],
@@ -984,7 +984,7 @@ const SCENES := {
 				"Nothing beats watching somebody tear open a letter right there on the planks.",
 				"Ha! They step off looking up at the cliffs and nearly trip over their own rucksacks. Every single time.",
 			],
-			"end": "Here — pilot bread from the express crate. Keeps forever, tastes best with company.",
+			"end": "Here, pilot bread from the express crate. Keeps forever, tastes best with company.",
 			"gift": {"pilot_bread": 3},
 		},
 		5: {

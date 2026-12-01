@@ -58,7 +58,7 @@ static func journal_line() -> String:
 		3:
 			return "Clark has set the stones aside and sent you into the gap in the talus under the Royal Arches, behind the Ahwahnee."
 		2:
-			return "The stacked-shut gap in the talus under the Royal Arches has frost round it now, in any season. Ask Clark."
+			return "The stacked-shut gap in the talus under the Royal Arches has frost around it now, in any season. Ask Clark."
 		1:
 			if QuestLog.is_unlocked(SEEN):
 				return "Cold air breathes out of the stacked-shut gap in the talus under the Royal Arches. Clark's tin box is in there somewhere."

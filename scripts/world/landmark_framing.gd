@@ -42,6 +42,18 @@ var lead := Vector2.ZERO
 ## over a seam between regions (World._cross_seam). It closes just as the
 ## camera's own lag would have, so the view eases on without a lurch.
 var carry := Vector2.ZERO
+## A small shake of the view on top of everything else (see [method kick]):
+## how strong it is now, in art pixels, how long it has left, and how long
+## it lasts in all. A decaying wobble, not random jitter, so it reads as a
+## thump through the ground rather than a glitch.
+var shake := Vector2.ZERO
+var _shake_px := 0.0
+var _shake_left := 0.0
+var _shake_time := 0.0
+## The strongest shake allowed, in art pixels: a nudge, never a jolt.
+const SHAKE_MAX := 2.0
+## How many times a second the shake wobbles.
+const SHAKE_HZ := 18.0
 
 var _region: Node = null
 var _walls: Array[float] = []
@@ -94,7 +106,55 @@ func _process(delta: float) -> void:
 		carry *= 1.0 - clampf(camera.position_smoothing_speed * delta, 0.0, 1.0)
 		if carry.length() < 0.05:
 			carry = Vector2.ZERO
-	set_offset_on_pixel(camera, Vector2(carry.x + lead.x, tilt + carry.y + lead.y))
+	shake = _shake_step(delta)
+	set_offset_on_pixel(camera, Vector2(carry.x + lead.x, tilt + carry.y + lead.y) + shake)
+
+
+## Shakes the view by up to [param px] art pixels for [param seconds],
+## easing away (for a thunderclap, a wax box going up, a big fish landed).
+## The Screen shake setting turns it off. A stronger kick replaces a weaker
+## one still running; a weaker one is ignored.
+func kick(px: float, seconds := 0.25) -> void:
+	Settings.ensure_loaded()
+	if not Settings.screen_shake or seconds <= 0.0:
+		return
+	px = minf(px, SHAKE_MAX)
+	if _shake_left > 0.0 and _shake_px * (_shake_left / _shake_time) >= px:
+		return
+	_shake_px = px
+	_shake_time = seconds
+	_shake_left = seconds
+
+
+## Shakes the World's view (see [method kick]) from anywhere in the tree;
+## does nothing outside the World (a test, the title screen).
+static func kick_view(from: Node, px: float, seconds := 0.25) -> void:
+	if from == null or not from.is_inside_tree():
+		return
+	var world := from.get_tree().get_first_node_in_group("world")
+	var framing := world.get("framing") as LandmarkFraming if world else null
+	if framing:
+		framing.kick(px, seconds)
+
+
+func _shake_step(delta: float) -> Vector2:
+	if _shake_left <= 0.0:
+		return Vector2.ZERO
+	_shake_left = maxf(0.0, _shake_left - delta)
+	if _shake_left <= 0.0 or not Settings.screen_shake:
+		_shake_left = 0.0
+		return Vector2.ZERO
+	var t := _shake_time - _shake_left
+	var fade := _shake_left / _shake_time
+	var amp := _shake_px * fade * fade
+	# mostly up and down, like a thump through the ground; whole art pixels
+	return Vector2(sin(t * TAU * SHAKE_HZ * 0.7) * amp * 0.5, sin(t * TAU * SHAKE_HZ) * amp).round()
+
+
+## Stops any shake at once (an arrival, a seam crossing).
+func _still() -> void:
+	_shake_left = 0.0
+	shake = Vector2.ZERO
 
 
 ## Sets [param camera]'s offset to [param want], nudged by under a screen
@@ -157,6 +217,7 @@ func settle(region: Node, player: Node2D, camera: Camera2D) -> void:
 	tilt = target_tilt(camera, at)
 	lead = Vector2.ZERO
 	carry = Vector2.ZERO
+	_still()
 	camera.offset = Vector2(0.0, tilt)
 
 
@@ -166,6 +227,7 @@ func settle(region: Node, player: Node2D, camera: Camera2D) -> void:
 func crossed(region: Node, by: Vector2) -> void:
 	_region = region
 	_walls = _wall_feet(region)
+	_still()
 	if _last_at != Vector2.INF:
 		_last_at += by
 

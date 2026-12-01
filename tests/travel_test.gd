@@ -250,12 +250,14 @@ func _ready() -> void:
 	check(Park.is_hub_unlocked("glacier_point"), "unlocked hubs are saved")
 	check(world.forage == null or world.forage.get_parent() == world.region.entities, "Tuolumne uses its own forage spawner")
 
-	# Staying up too late away from home: a ranger drives you back to camp.
+	# Staying up too late away from home: a ranger drives you home to your cabin.
 	var day := GameClock.day
 	GameClock.advance_minutes(GameClock.PASS_OUT_HOUR * 60)
 	await get_tree().create_timer(3.0).timeout
-	check(world.region.region_id == Park.HOME_REGION and GameClock.day == day + 1, "passing out away from home wakes you at the homestead")
-	check(world.forage != null, "the homestead forage is back")
+	check(world.region.region_id == Cabin.ROOM_REGION and GameClock.day == day + 1, "passing out away from home wakes you in your cabin")
+	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
+	await get_tree().process_frame
+	check(world.forage != null, "and out the door the homestead forage is back")
 
 	await _check_spawns_are_free(world)
 	await _check_unstick(world)
@@ -659,8 +661,11 @@ func _check_valley_links() -> void:
 			if spot == null:
 				broken.append("%s -> %s/%s (no spot)" % [id, exit.target_region, exit.target_spawn])
 				continue
-			var back := there.find_children("*", "RegionExit", true, false).filter(func(e: RegionExit) -> bool:
-				return e.target_region == id and e.position.distance_to(spot.position) < 200.0)
+			# back by an exit, or by a trail's door (the Ahwahnee Trail off the lawn)
+			var ways_back: Array = there.find_children("*", "RegionExit", true, false)
+			ways_back.append_array(there.find_children("*", "RegionDoor", true, false))
+			var back := ways_back.filter(func(e: Node2D) -> bool:
+				return e.get("target_region") == id and e.position.distance_to(spot.position) < 200.0)
 			if back.is_empty() and not ONE_WAY_ROADS.has("%s -> %s/%s" % [id, exit.target_region, exit.target_spawn]):
 				broken.append("%s -> %s/%s (no way back)" % [id, exit.target_region, exit.target_spawn])
 	# Every trail up to Glacier Point (the Ledge Trail, the Four Mile Trail
@@ -745,8 +750,8 @@ func _check_curfew(world: Node) -> void:
 	GameClock.minutes = 25 * 60 + 50
 	await world.go_to_region("happy_isles", "shuttle", ShuttleStop.RIDE_MINUTES)
 	await _wait_until(func() -> bool:
-		return GameClock.day == day + 1 and world.region.region_id == Park.HOME_REGION and world.player.can_act and not world._busy)
-	check(GameClock.day == day + 1 and world.region.region_id == Park.HOME_REGION and world.player.can_act and not world._busy,
+		return GameClock.day == day + 1 and world.region.region_id == Cabin.ROOM_REGION and world.player.can_act and not world._busy)
+	check(GameClock.day == day + 1 and world.region.region_id == Cabin.ROOM_REGION and world.player.can_act and not world._busy,
 		"a ride that ends at 2 AM still passes the player out (day %d, %s)" % [GameClock.day, world.region.region_id])
 
 	# The pass-out waits for an open conversation to end.
@@ -761,8 +766,8 @@ func _check_curfew(world: Node) -> void:
 	check(box != null and not box.is_queued_for_deletion(), "the dialogue box is still on screen at 2 AM")
 	box.press()
 	await _wait_until(func() -> bool:
-		return GameClock.day == day + 1 and world.region.region_id == Park.HOME_REGION and world.player.can_act and not world._busy)
-	check(GameClock.day == day + 1 and world.region.region_id == Park.HOME_REGION and world.player.can_act, "the player passes out once the box closes")
+		return GameClock.day == day + 1 and world.region.region_id == Cabin.ROOM_REGION and world.player.can_act and not world._busy)
+	check(GameClock.day == day + 1 and world.region.region_id == Cabin.ROOM_REGION and world.player.can_act, "the player passes out once the box closes")
 	check(world.get_tree().get_nodes_in_group("dialogue_box").all(func(b: Node) -> bool: return b.is_queued_for_deletion()), "no dialogue box is left open")
 
 

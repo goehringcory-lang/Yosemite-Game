@@ -104,7 +104,7 @@ func options() -> Array:
 		out = _shuffles("lower" if str(state.moving) == "upper" else "upper")
 	if float(state.last_q) >= 0.5:
 		out.append({"id": "rest", "label": "Rest, both halves locked"})
-	out.append({"id": "switch", "label": "Turn round: other side in"})
+	out.append({"id": "switch", "label": "Turn around: other side in"})
 	return out
 
 
@@ -191,7 +191,7 @@ func apply(option: Dictionary) -> Dictionary:
 			return {"rest": &"stance", "say": "Wedged in. You breathe and shake out.", "step": {"stage": "rest"}}
 		"switch":
 			state.side = -float(state.side)
-			return {"cost": [0.05, 0.03, 4], "say": "You thrash round to face the other way.", "hang": hip_pos(), "tags": _tags(), "step": {"stage": "switch", "side": state.side}}
+			return {"cost": [0.05, 0.03, 4], "say": "You thrash around to face the other way.", "hang": hip_pos(), "tags": _tags(), "step": {"stage": "switch", "side": state.side}}
 	return {}
 
 

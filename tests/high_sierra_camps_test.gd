@@ -47,6 +47,14 @@ func test_real_files() -> void:
 	for id in HighSierraCamps.all():
 		check(id in HighSierraCamps.LOOP, "%s is one of the five camps" % id)
 		check(HighSierraCamps.camp_in(HighSierraCamps.region_of(id)) == id, "%s is the camp in its area" % id)
+	# A night at each camp is a quest step (curry_marys_lake, the loop), and
+	# only a bed in the camp's own area counts it (HighSierraCamps.stay).
+	for id in HighSierraCamps.LOOP:
+		var region: Node = (load("res://scenes/regions/%s.tscn" % HighSierraCamps.region_of(id)) as PackedScene).instantiate()
+		var beds := region.find_children("*", "", true, false).filter(func(n: Node) -> bool:
+			return (n is HscBed or n is HscGuestTent or n is HscTentCabin) and str(n.get("camp_id")) == id)
+		check(not beds.is_empty(), "%s has a bed to stay the night in (%d)" % [id, beds.size()])
+		region.free()
 
 
 func _write_fixture() -> void:

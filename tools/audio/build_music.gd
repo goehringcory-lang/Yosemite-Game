@@ -29,6 +29,32 @@ const MINOR := [0, 2, 3, 5, 7, 8, 10]
 const LYDIAN := [0, 2, 4, 6, 7, 9, 11]
 const MIXOLYDIAN := [0, 2, 4, 5, 7, 9, 10]
 
+## The Guardian's theme, bar by bar (I V vi IV, a half close on V, a climb
+## through vi and IV to the high E, home), and its tune as (start eighth,
+## length in eighths, scale degree; 7 is the tonic an octave up).
+const GUARDIAN_CHORDS := [0, 4, 5, 3, 0, 4, 3, 4, 5, 3, 0, 4, 3, 4, 0, 0]
+## The opening plays only its first half, and stops on the open chord (V):
+## the tune isn't finished until the looking-glass.
+const ARRIVAL_CHORDS := [0, 4, 5, 3, 0, 4, 3, 4]
+const GUARDIAN_TUNE := [
+	[0, 3, 7], [3, 1, 8], [4, 4, 11],
+	[8, 3, 8], [11, 1, 9], [12, 4, 8],
+	[16, 3, 9], [19, 1, 10], [20, 2, 11], [22, 2, 12],
+	[24, 6, 10], [30, 2, 9],
+	[32, 3, 7], [35, 1, 8], [36, 4, 11],
+	[40, 2, 12], [42, 2, 11], [44, 4, 13],
+	[48, 3, 14], [51, 1, 12], [52, 4, 10],
+	[56, 8, 11],
+	[64, 3, 12], [67, 1, 11], [68, 2, 9], [70, 2, 11],
+	[72, 3, 14], [75, 1, 12], [76, 4, 10],
+	[80, 3, 9], [83, 1, 10], [84, 2, 11], [86, 2, 14],
+	[88, 4, 15], [92, 4, 13],
+	[96, 3, 14], [99, 1, 12], [100, 4, 10],
+	[104, 3, 11], [107, 1, 12], [108, 2, 11], [110, 2, 8],
+	[112, 4, 9], [116, 4, 8],
+	[120, 8, 7],
+]
+
 ## Each piece: tempo, key (MIDI root), scale, one chord a bar (scale degrees,
 ## 0 = the tonic), the arpeggio (eighth notes into the chord's tones over two
 ## octaves; -1 rests), and which instruments play.
@@ -108,6 +134,23 @@ const PIECES := {
 		"chords": [0, 1, 5, 4, 0, 1, 3, 4, 5, 3, 0, 4, 0, 1, 4, 0],
 		"arp": [0, 2, 4, 5, 3, 4, 2, 4], "arp_voice": "harp", "lead": "flute",
 		"lead_octave": 12, "pad": 0.12, "bass": 0.45, "busy": 0.5, "loop": true,
+	},
+	# The Guardian's theme: the story's bookends. One written tune
+	# (GUARDIAN_TUNE, not made up from the seed) in two settings: its first
+	# half, unfinished, on the music box as you first see the Valley from
+	# Tunnel View (the opening), and all of it under the looking-glass and
+	# the credits (a seamless loop).
+	"music_arrival": {
+		"seed": 71, "bpm": 60.0, "root": 50, "scale": MAJOR,
+		"chords": ARRIVAL_CHORDS, "melody": GUARDIAN_TUNE,
+		"arp": [0, -1, 2, 4, -1, 2, 4, -1], "arp_voice": "harp", "lead": "music_box",
+		"lead_octave": 12, "pad": 0.16, "bass": 0.3, "busy": 0.3,
+	},
+	"music_guardian": {
+		"seed": 73, "bpm": 64.0, "root": 50, "scale": MAJOR,
+		"chords": GUARDIAN_CHORDS, "melody": GUARDIAN_TUNE,
+		"arp": [0, 2, 4, 5, 3, 4, 2, 4], "arp_voice": "harp", "lead": "flute",
+		"lead_octave": 12, "pad": 0.16, "bass": 0.45, "busy": 0.4, "loop": true,
 	},
 }
 
@@ -256,6 +299,9 @@ func _vary(motif: Array, from_chords: Array, chords: Array) -> Array:
 ## The tune for all 16 bars, as (start eighth, length, degree).
 func _melody(spec: Dictionary) -> Array:
 	var chords: Array = spec.chords
+	if spec.has("melody"):
+		# a written tune (the Guardian's theme), cut to the piece's bars
+		return spec.melody.filter(func(n: Array) -> bool: return n[0] < chords.size() * 8)
 	var busy: float = spec.busy
 	var c := func(bar: int) -> Array: return chords.slice(bar, bar + 2)
 	var a := _motif(c.call(0), busy)

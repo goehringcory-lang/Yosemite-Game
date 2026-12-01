@@ -52,7 +52,9 @@ func get_prompt() -> String:
 	return "Look: Costume Trunk" if kind == "trunk" else "Look: Recycling Cage"
 
 
-func interact(_player: Player) -> void:
+func interact(player: Player) -> void:
+	if player:
+		player.pose("crouch", Player.PICK_TIME) # a rummage through it
 	get_tree().call_group("hud", "show_message", take())
 
 

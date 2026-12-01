@@ -1539,7 +1539,7 @@ position = Vector2(656, 352)
 collision_mask = 0
 script = ExtResource("5_cxnl2")
 title = "Grand Canyon of the Tuolumne"
-text = "From the north edge of the pass, the ground falls away 4,000 feet to the Tuolumne River, roaring down its Grand Canyon from Tuolumne Meadows to Pate Valley and Hetch Hetchy. Far to the north-east, the peaks of the park's northern wilderness."
+text = "From the north edge of the pass, the ground falls away 4,000 feet to the Tuolumne River, roaring down its Grand Canyon from Tuolumne Meadows to Pate Valley and Hetch Hetchy. Far to the northeast, the peaks of the park's northern wilderness."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CanyonRimSign" unique_id=587103784]
 texture = ExtResource("6_omhm7")
@@ -1587,7 +1587,7 @@ position = Vector2(2384, 1280)
 collision_mask = 0
 script = ExtResource("5_cxnl2")
 title = "Ten Lakes"
-text = "Some 9,400 feet up, a staircase of lakes in a granite bowl under Grand Mountain, each a step lower than the last as the basin falls north-east toward the canyon. Brook and rainbow trout in the bigger lakes; mosquitoes in July."
+text = "Some 9,400 feet up, a staircase of lakes in a granite bowl under Grand Mountain, each a step lower than the last as the basin falls northeast toward the canyon. Brook and rainbow trout in the bigger lakes; mosquitoes in July."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TenLakesSign" unique_id=341443437]
 texture = ExtResource("6_omhm7")

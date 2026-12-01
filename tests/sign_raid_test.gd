@@ -139,10 +139,9 @@ func test_hang_and_reward() -> void:
 	check(SignRaid.line_for("hsc_vogelsang_manager").contains("Revenge"), "Nell plans her revenge")
 	check(SignRaid.line_for("hsc_may_lake_cook") == "", "the other camps keep out of it")
 	check(QuestLog.marker_for(KOCHAKJI) == "?", "Kochakji wants to hear")
-	var cakes := Inventory.count("wildflower_honey_cake")
 	var said := _talk(KOCHAKJI)
 	check(QuestLog.is_completed(SignRaid.QUEST) and said.contains("HA"), "and the quest is done")
-	check(Inventory.count("wildflower_honey_cake") == cakes + 2, "with Ben's cake")
+	check(Camp.has("homestead_sign"), "with a homestead sign for your cabin")
 
 
 func test_goes_home() -> void:

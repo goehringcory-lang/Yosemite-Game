@@ -165,9 +165,9 @@ func _check_region(region: Region) -> void:
 	for spawn in ["arrival", "homestead", "shuttle", "store_door", "shop_door", "registration_porch", "plaza", "apron_trailhead", "ledge_trailhead", "west_road", "east_road", "campsite_west", "campsite_center", "campsite_east"]:
 		check(region.get_spawn(spawn) != null, "Curry Village has a %s spot" % spawn)
 	var ground := region.get_ground()
-	check(ground.get_used_rect().size == Vector2i(100, 64), "the village is 100 x 64 tiles")
+	check(ground.get_used_rect().size == Vector2i(100, 81), "the village is 100 x 81 tiles")
 	var painting := region.get_node_or_null("GroundArt") as Sprite2D
-	check(painting != null and painting.texture.get_size() == Vector2(3200, 2048), "the ground is one painted picture")
+	check(painting != null and painting.texture.get_size() == Vector2(3200, 2592), "the ground is one painted picture")
 	check(not ground.visible, "the tile ground underneath stays hidden")
 	var tents := region.find_children("TentCabin*", "StaticBody2D", true, false)
 	check(tents.size() >= 48, "the camp has its tent cabins (%d)" % tents.size())

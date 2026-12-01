@@ -34,7 +34,7 @@ const RUNS: Array[Dictionary] = [
 		"length": 620.0, "width": 46.0, "slope": 2.6, "top": 9.0, "wiggle": 16.0, "trees": 1.6, "skiers": 5,
 		"rollers": 3, "silver": 1400, "gold": 2800},
 	{"id": "blue", "name": "Blue: down the middle", "short": "Blue", "color": Color("3a86a8"),
-		"blurb": "Half the hill is blue: steady, open cruising under the Eagle chair, past the lift towers, with tree islands to pick a line round.",
+		"blurb": "Half the hill is blue: steady, open cruising under the Eagle chair, past the lift towers, with tree islands to pick a line around.",
 		"length": 560.0, "width": 40.0, "slope": 3.6, "top": 12.5, "wiggle": 11.0, "trees": 2.4, "skiers": 4,
 		"rollers": 5, "silver": 1300, "gold": 2600},
 	{"id": "black", "name": "Black: the steep pitch", "short": "Black", "color": Color("2a2a30"),

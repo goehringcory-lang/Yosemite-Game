@@ -1242,7 +1242,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_eaw8l")
 
 [node name="MaclureSign" type="StaticBody2D" parent="Entities" unique_id=67316456]
-position = Vector2(848, 3232)
+position = Vector2(848, 3360)
 collision_mask = 0
 script = ExtResource("8_7k25b")
 title = "Mount Maclure"
@@ -1270,7 +1270,7 @@ position = Vector2(1776, 1568)
 collision_mask = 0
 script = ExtResource("8_7k25b")
 title = "Climbers' path"
-text = "A boot path, not a trail: over the outlet on the stones, round the tarn and up the moraine to the foot of the Lyell Glacier. Ice axe and crampons from here."
+text = "A boot path, not a trail: over the outlet on the stones, around the tarn and up the moraine to the foot of the Lyell Glacier. Ice axe and crampons from here."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ClimbersPathSign" unique_id=671158660]
 texture = ExtResource("9_ssywd")

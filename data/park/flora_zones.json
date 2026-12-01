@@ -1,5 +1,5 @@
 {
-  "_about": "Which trees stand where, by life zone (tools/flora/retree.py reads this and rewrites the trees in each area's scene; tests/flora_zones_test.gd holds every area to it). 'pool' rerolls the area's conifers by these weights, shaped by the ground each tree stands on (see AFFINITY in retree.py). 'convert' changes a share of one species to another. 'riparian' is the share of trees within three tiles of water that become river-bank broadleaves. 'talus' is the share of oaks and pines beside talus that become canyon live oak or bigleaf maple.",
+  "_about": "Which trees stand where, by life zone (tools/flora/retree.py reads this and rewrites the trees in each area's scene; tests/flora_zones_test.gd holds every area to it). 'pool' rerolls the area's conifers by these weights, shaped by the ground each tree stands on (see AFFINITY in retree.py). 'convert' changes a share of one species to another. 'riparian' is the share of trees within three tiles of water that become river-bank broadleaves. 'talus' is the share of oaks and pines beside talus that become canyon live oak or bigleaf maple. 'krummholz_row' (tools/flora/plant.py) is the tile row from which the whitebark it plants grows as low krummholz mats instead of upright trees (Donohue Pass: above the upper Lyell Fork basin, about 10,000 ft).",
   "limits_ft": {
     "ponderosa": [0, 7000], "incense_cedar": [0, 7000], "black_oak": [0, 7000], "douglas_fir": [0, 6000],
     "gray_pine": [0, 4500], "blue_oak": [0, 3500], "live_oak": [0, 6000], "buckeye": [0, 4000], "redbud": [0, 4500],
@@ -74,7 +74,7 @@
     "tioga_pass": {"pool": {"lodgepole": 55, "whitebark": 35, "hemlock": 7, "western_white_pine": 3}},
     "upper_long_meadow": {"pool": {"lodgepole": 50, "whitebark": 35, "hemlock": 12, "western_white_pine": 3}},
     "vogelsang": {"pool": {"whitebark": 60, "lodgepole": 25, "hemlock": 15}},
-    "donohue_pass": {"pool": {"whitebark": 80, "lodgepole": 15, "hemlock": 5}},
+    "donohue_pass": {"pool": {"whitebark": 80, "lodgepole": 15, "hemlock": 5}, "krummholz_row": 44},
     "mono_pass": {"pool": {"whitebark": 72, "lodgepole": 25, "hemlock": 3}}
   }
 }

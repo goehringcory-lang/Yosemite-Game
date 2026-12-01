@@ -69,6 +69,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hsc_bed.tscn" id="hsc_bed_ml"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jp224"]
 size = Vector2(72, 20)
@@ -2026,7 +2027,7 @@ position = Vector2(1856, 736)
 collision_mask = 0
 script = ExtResource("11_vi33y")
 title = "Mount Hoffmann"
-text = "10,850 feet, straight across the water: the mountain at the geographic center of Yosemite. Its pale granite face glows pink at sunrise and lies upside down in the lake on a still morning. A steep use trail climbs its south-west slopes from the backpackers' camp to a summit view of nearly the whole park."
+text = "10,850 feet, straight across the water: the mountain at the geographic center of Yosemite. Its pale granite face glows pink at sunrise and lies upside down in the lake on a still morning. A steep use trail climbs its southwest slopes from the backpackers' camp to a summit view of nearly the whole park."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/HoffmannSign" unique_id=1117832419]
 texture = ExtResource("12_jmbjv")
@@ -8043,7 +8044,7 @@ shape = SubResource("RectangleShape2D_nk4uj")
 position = Vector2(0, 864)
 script = ExtResource("59_n6w0u")
 label = "Mount Hoffmann use trail"
-message = "The use trail climbs steeply up Mount Hoffmann's south-west slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon."
+message = "The use trail climbs steeply up Mount Hoffmann's southwest slopes, over loose granite sand, toward the summit plateau 1,500 feet above. Not today: the light is going, and the camp's dinner bell will ring soon."
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/HoffmannUseTrail" unique_id=1054925079]
 shape = SubResource("RectangleShape2D_8lxdq")
@@ -8059,3 +8060,35 @@ script = ExtResource("61_3xs2g")
 z_index = 6
 position = Vector2(1952, 592)
 script = ExtResource("62_pjrmb")
+
+[node name="GuestBed0" parent="Entities" unique_id=795425564 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(1894, 403.2)
+camp_id = "may_lake"
+
+[node name="GuestBed1" parent="Entities" unique_id=423946139 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2136, 339.2)
+camp_id = "may_lake"
+
+[node name="GuestBed2" parent="Entities" unique_id=947876999 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(1974, 819.2)
+camp_id = "may_lake"
+
+[node name="GuestBed3" parent="Entities" unique_id=1497871144 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2184, 851.2)
+camp_id = "may_lake"
+
+[node name="GuestBed4" parent="Entities" unique_id=203694312 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2310, 787.2)
+camp_id = "may_lake"
+
+[node name="GuestBed5" parent="Entities" unique_id=255555737 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2520, 915.2)
+camp_id = "may_lake"
+
+[node name="GuestBed6" parent="Entities" unique_id=1863673106 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2054, 1011.2)
+camp_id = "may_lake"
+
+[node name="GuestBed7" parent="Entities" unique_id=1250797845 instance=ExtResource("hsc_bed_ml")]
+position = Vector2(2296, 1043.2)
+camp_id = "may_lake"

@@ -39,13 +39,16 @@ func get_prompt() -> String:
 func interact(_player: Player) -> void:
 	if not is_unlocked():
 		get_tree().call_group("hud", "show_message", locked_text)
+		Sound.play("ui_back", -6.0)
 		return
 	if closure != "" and not Park.is_open(closure):
 		get_tree().call_group("hud", "show_message", Park.SEASONAL[closure].why)
+		Sound.play("ui_back", -6.0)
 		return
 	# Like driving, you must arrive by 1 AM.
 	if minutes > 0 and GameClock.is_too_late_for(minutes):
 		get_tree().call_group("hud", "show_message", "It's too late to start on the trail tonight.")
+		Sound.play("ui_back", -6.0)
 		return
 	get_tree().call_group("world", "go_to_region", target_region, target_spawn, minutes, {"title": _trail_name(), "on_foot": true})
 

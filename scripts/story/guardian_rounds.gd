@@ -34,7 +34,7 @@ const PAGES := {
 	},
 	"may_lake": {
 		"item": "rounds_page_may_lake",
-		"hand": "small, neat ink on a page torn from a school exercise book",
+		"hand": "small, neat ink on a page torn from a school notebook",
 		"text": "Hoffmann takes the first light before anything else up here, and the lake holds it upside down until the wind gets up. They say the mountain stands near the middle of the park. You could stand on top and see most of what there is to look after. I sat by the water till it went dark, just looking. Somebody ought to, every so often.",
 		"hand_over": ["The page? It's been pinned over my desk since the snow went. I read it most mornings.", "Take it, it's meant to travel. Write your line first, at the bottom. Everyone who's carried it has."],
 	},

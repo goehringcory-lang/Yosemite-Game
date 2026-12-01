@@ -23,6 +23,9 @@ const LOOKING := [
 ]
 ## Where in LOOKING the sightings are read back (before this line).
 const READ_BACK_AT := 5
+## Where the looking-glass fills the screen (GuardianReveal): after you lean
+## in and see your own face.
+const LEAN_IN := 3
 ## Each sighting (GuardianSearch.SIGHTINGS, by quest) as a few words for the
 ## read-back. "" leaves it out (Clark's opening news isn't a sighting). A
 ## sighting not listed here is read back as "what <witness> heard".
@@ -37,7 +40,7 @@ const SHORT := {
 	"muir_glacier": "the climber on the Lyell ice",
 	"enid_rim": "the snow plant drawn and never picked",
 	"muir_cassiope": "the figure in the Tuolumne heather",
-	"clark_last_page": "the Register carried the length of the valley",
+	"clark_last_page": "the Register carried the length of the Valley",
 	"enid_full_press": "the plants pressed and never signed",
 	"clark_guardian_rounds": "the pages left at the five camps",
 	"ansel_muir_trail": "the John Muir Trail mailed to Washington, unsigned",
@@ -46,7 +49,7 @@ const SHORT := {
 ## What they say, in order: [character id, line]. An empty id is the narrator.
 const GATHERING := [
 	["galen_clark", "It was you. It was you all along."],
-	["james_lamon", "Pitched your tent in the Guardian's spot the very first night. I ought to have said something."],
+	["james_lamon", "Moved in right beside the Guardian's camp the very first night. I ought to have said something."],
 	["enid_michael", "I gave you a press full of empty sheets, and you filled every one. Nobody else was ever going to."],
 	["clare_hodges", "I looked for a name in the files. It couldn't have been there. You hadn't done the walking yet."],
 	["dick_leonard", "You held the rope for every one of us, one way or another. That's a guardian's work too."],
@@ -64,8 +67,8 @@ const GATHERING := [
 	["mateo_reyes", "I brought a litter, just in case. Old habit."],
 	["michael_kochakji", "Somebody's always looking for somebody. I just never thought it'd be the whole park."],
 	["thomas_hill", "I painted the light on these cliffs for thirty years, and never once caught a better subject than this."],
-	["francois_matthes", "Rivers, glaciers, and now you. Every era leaves a careful mark on the valley."],
-	["arthur_bellamy", "Every train I ever signed for brought something the valley needed. Turns out the best arrival walked in on foot."],
+	["francois_matthes", "Rivers, glaciers, and now you. Every era leaves a careful mark on the Valley."],
+	["arthur_bellamy", "Every train I ever signed for brought something the Valley needed. Turns out the best arrival walked in on foot."],
 	["marit_solberg", "Kick, and glide. I said it to you once at Badger Pass. You were listening the whole time, weren't you?"],
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],
 	["", "[Placeholder pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado and Carrie Bethel say here, and whether they are part of this scene.]"],
@@ -76,6 +79,8 @@ const GATHERING := [
 ## mirror left open down the middle.
 const COLUMNS := [120, 200, 280, 360, 600, 680, 760, 840]
 const ROWS := [300, 356, 412, 468]
+## Seconds between one row of the crowd coming in and the next.
+const ROW_DELAY := 0.55
 
 var _busy := false
 
@@ -96,8 +101,24 @@ func interact(player: Player) -> void:
 	_busy = true
 	player.can_act = false
 	var box := DialogueBox.open(player)
-	await box.say(narrate(LOOKING.slice(0, READ_BACK_AT)))
-	await box.say(narrate(read_back()))
+	if DisplayServer.get_name() == "headless":
+		# the tests: the words alone
+		await box.say(narrate(LOOKING.slice(0, READ_BACK_AT)))
+		await box.say(narrate(read_back()))
+	else:
+		# you lean in, and the looking-glass fills the screen (GuardianReveal):
+		# your face in the cut-away, your name on the label, the sightings
+		await box.say(narrate(LOOKING.slice(0, LEAN_IN)))
+		box.close()
+		var reveal := GuardianReveal.play_for(player)
+		await reveal.finished
+		box = DialogueBox.open(player)
+		if reveal.is_skipped():
+			await box.say(narrate(LOOKING.slice(LEAN_IN, READ_BACK_AT)))
+			await box.say(narrate(read_back()))
+		else:
+			# the reveal said "That is the specimen..." itself
+			await box.say(narrate(LOOKING.slice(LEAN_IN + 1, READ_BACK_AT)))
 	await box.say(narrate(LOOKING.slice(READ_BACK_AT, LOOKING.size() - 1)))
 	gather()
 	player.facing = Vector2i.DOWN
@@ -107,6 +128,9 @@ func interact(player: Player) -> void:
 	await box.say(QuestLog.find_guardian())
 	await box.say(walk_out_lines())
 	box.close()
+	# the theme fades as you walk home; the world's sounds come back
+	Sound.score("")
+	Sound.set_ambience("world")
 	# everyone walks you home to a supper at your camp (GuardianFeast); the
 	# credits roll when you turn in, and then comes the Guardian's Year
 	walk_home()
@@ -193,7 +217,8 @@ func walk_home() -> void:
 static func closing_lines() -> Array[Dictionary]:
 	return narrate([
 		"The fire burns down. One by one they say goodnight and go back to their own years, and the meadow is quiet, and the camp is yours.",
-		"The end of Valley Days. %s The valley is still open, and it has a Guardian." % tally(),
+		# (the numbers are on the credits now: EndCredits.stats)
+		"The end of Valley Days. The Valley is still open, and it has a Guardian.",
 	])
 
 
@@ -227,4 +252,9 @@ func gather() -> void:
 		npc.add_to_group("guardian_crowd")
 		npc.modulate.a = 0.0
 		entities.add_child(npc)
-		npc.create_tween().tween_property(npc, "modulate:a", 1.0, 0.8)
+		# row by row, the back of the cave first, as if they'd just come in
+		var row := (i / COLUMNS.size()) % ROWS.size()
+		var delay := (ROWS.size() - 1 - row) * ROW_DELAY
+		npc.create_tween().tween_property(npc, "modulate:a", 1.0, 0.8).set_delay(delay)
+	for row in ROWS.size():
+		get_tree().create_timer(row * ROW_DELAY).timeout.connect(func() -> void: Sound.play("step_dirt", -8.0))

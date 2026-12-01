@@ -90,6 +90,7 @@ func _ready() -> void:
 	_hitbox.add_child(shape)
 	add_child(_hitbox)
 	Gear.changed.connect(_refresh)
+	Camp.changed.connect(_refresh)
 	_refresh()
 
 
@@ -127,6 +128,8 @@ func _draw() -> void:
 	var ridge := 58.0
 	# shadow on the grass
 	draw_rect(Rect2(-w / 2 - 4, -6, w + 12, 9), SHADOW)
+	if Camp.has("tent_floor"):
+		_floor(w)
 	# the far roof, seen past the ridge on the right
 	_poly([Vector2(-w / 2, -wall), Vector2(0, -ridge), Vector2(w / 2 + 6, -ridge + 4), Vector2(w / 2 + 6, -wall + 3)], CANVAS_SHADE)
 	# the front: walls, then the gable up to the ridge
@@ -160,6 +163,51 @@ func _draw() -> void:
 	draw_rect(Rect2(-42, -18, 16, 7), WOOD)
 	draw_rect(Rect2(-42, -18, 16, 1), WOOD_HI)
 	draw_rect(Rect2(-40, -15, 12, 1), INK)
+	_draw_twinkle()
+
+
+## Anderson's plank floor: a deck under the tent that runs out in front
+## of the door as a step.
+func _floor(w: float) -> void:
+	draw_rect(Rect2(-w / 2 - 3, -4, w + 6, 10).grow(1), INK)
+	draw_rect(Rect2(-w / 2 - 3, -4, w + 6, 10), WOOD)
+	for x in range(int(-w / 2), int(w / 2) + 4, 8):
+		draw_rect(Rect2(x, -4, 1, 10), WOOD_DARK)
+	draw_rect(Rect2(-w / 2 - 3, -4, w + 6, 1), WOOD_HI)
+	draw_rect(Rect2(-14, 6, 28, 5).grow(1), INK)
+	draw_rect(Rect2(-14, 6, 28, 5), WOOD_HI)
+	draw_rect(Rect2(-14, 10, 28, 1), WOOD_DARK)
+
+
+## A twinkle over the tent while it (or its floor) is new.
+func _process(delta: float) -> void:
+	if not (Camp.is_new("gear_tent") or Camp.is_new("tent_floor")) or not visible:
+		return
+	_twinkle += delta
+	if fmod(_twinkle, 0.25) < delta:
+		queue_redraw()
+	var scene := get_tree().get_first_node_in_group("world")
+	var player: Node2D = scene.get("player") if scene else null
+	if player and player.is_inside_tree() and player.global_position.distance_to(global_position) < CampPiece.SEEN_REACH + 30.0:
+		Camp.mark_seen("gear_tent")
+		Camp.mark_seen("tent_floor")
+		Sparkle.burst(get_parent(), global_position + Vector2(0, -70), Sparkle.GLOW)
+		queue_redraw()
+
+
+var _twinkle := 0.0
+
+
+func _draw_twinkle() -> void:
+	if not (Camp.is_new("gear_tent") or Camp.is_new("tent_floor")):
+		return
+	var big := int(_twinkle * 4.0) % 2 == 0
+	var c := Vector2(0, -74)
+	var arm := 5.0 if big else 4.0
+	draw_rect(Rect2(c + Vector2(-1, -arm - 1), Vector2(3, arm * 2 + 3)), INK)
+	draw_rect(Rect2(c + Vector2(-arm - 1, -1), Vector2(arm * 2 + 3, 3)), INK)
+	draw_rect(Rect2(c + Vector2(0, -arm), Vector2(1, arm * 2 + 1)), CampPiece.FLAME_HI)
+	draw_rect(Rect2(c + Vector2(-arm, 0), Vector2(arm * 2 + 1, 1)), CampPiece.FLAME_HI)
 
 
 ## What you see through the door: a coiled rope on a peg and a run of cams

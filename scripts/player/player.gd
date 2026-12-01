@@ -9,6 +9,9 @@ const RUN_BOOST := 1.75
 var facing := Vector2i.DOWN
 ## Set to false during cutscenes, menus, and sleeping.
 var can_act := true
+## A direction to walk in while a scene has the player (can_act false): the
+## opening walks them up to Lamon's cabin with it. Zero leaves them standing.
+var steer := Vector2.ZERO
 
 ## Walking frames a second, and running ones (a run's strides come quicker).
 const WALK_FPS := 8.0
@@ -42,6 +45,7 @@ var _glance := Vector2i.ZERO
 var _glance_left := 0.0
 var _stretched := false
 var _asleep := false
+var _squash_tween: Tween
 ## Seconds until the next shiver while out in the winter cold (Warmth).
 var _shiver_left := Warmth.SHIVER_EVERY * 0.5
 
@@ -130,7 +134,9 @@ func _physics_process(_delta: float) -> void:
 	var input := Vector2.ZERO
 	if can_act:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var running := input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
+	elif steer != Vector2.ZERO:
+		input = steer.limit_length(1.0)
+	var running := can_act and input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
 	var speed_mult := 1.0 + Perks.bonus("muirs_stride") + Perks.bonus("park_walker")
 	velocity = input * SPEED * speed_mult * (RUN_BOOST if running else 1.0) * Rescues.speed_factor() * Warmth.speed_factor()
 	_shiver(_delta)
@@ -164,9 +170,24 @@ func clear_pose() -> void:
 	_action_left = 0.0
 
 
+## A little squash and spring back from the feet, as something lands in
+## your pack: a nod that you got it.
+func squash() -> void:
+	if _asleep or sprite == null:
+		return
+	if _squash_tween and _squash_tween.is_valid():
+		_squash_tween.kill()
+	sprite.scale = Vector2(1.08, 0.92)
+	_squash_tween = create_tween()
+	_squash_tween.tween_property(sprite, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 ## Lies down to sleep (on your back, eyes shut), or gets up again.
 func lie_down(asleep := true) -> void:
 	_asleep = asleep
+	if _squash_tween and _squash_tween.is_valid():
+		_squash_tween.kill()
+	sprite.scale = Vector2.ONE
 	clear_pose()
 	sprite.rotation = -PI / 2.0 if asleep else 0.0
 	# lying down, your middle is where your feet were

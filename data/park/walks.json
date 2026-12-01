@@ -10,16 +10,6 @@
 				"east_road"
 			]
 		},
-		"ahwahnee_trail": {
-			"lamon_homestead": [
-				"ToHomestead",
-				"north_gate"
-			],
-			"the_ahwahnee": [
-				"ToAhwahnee",
-				"south_entry"
-			]
-		},
 		"badger_pass": {
 			"bridalveil_creek": [
 				"GlacierPointRoadNorth",
@@ -90,6 +80,10 @@
 			"lamon_homestead": [
 				"HomesteadGate",
 				"gate"
+			],
+			"the_ahwahnee": [
+				"ToAhwahnee",
+				"south_entry"
 			],
 			"upper_pines": [
 				"EastRoad",
@@ -235,10 +229,6 @@
 			]
 		},
 		"lamon_homestead": {
-			"ahwahnee_trail": [
-				"NorthToAhwahnee",
-				"south_entry"
-			],
 			"curry_village": [
 				"ToCurryVillage",
 				"homestead"
@@ -387,9 +377,9 @@
 				"NorthsideDriveWest",
 				"east"
 			],
-			"ahwahnee_trail": [
+			"curry_village": [
 				"ToStonemanBridge",
-				"north_entry"
+				"stoneman_bridge"
 			]
 		},
 		"tioga_pass": {
@@ -681,31 +671,31 @@
 		"curry_village": {
 			"plaza@traveler_ranger|exit:WestRoad": [
 				1632,
-				1400,
-				1532,
-				1452,
-				588,
-				1556,
-				556,
-				1580,
+				1464,
+				1348,
+				1332,
+				276,
+				1004,
+				220,
+				964,
 				20,
-				1652,
+				884,
 				16,
-				1648
+				880
 			],
 			"west_road|plaza@traveler_ranger": [
 				80,
-				1648,
-				852,
-				1532,
-				876,
-				1524,
-				1532,
-				1452,
+				880,
+				956,
+				1156,
+				1028,
+				1220,
+				1364,
+				1340,
 				1636,
-				1404,
+				1468,
 				1632,
-				1400
+				1464
 			]
 		},
 		"echo_creek": {
@@ -1668,8 +1658,6 @@
 				880,
 				2900,
 				884,
-				3396,
-				364,
 				3732,
 				20
 			],
@@ -1678,8 +1666,6 @@
 				880,
 				2900,
 				884,
-				3396,
-				364,
 				3732,
 				20
 			],
@@ -1718,8 +1704,8 @@
 			"fletcher_creek_trail|corral@tuolumne_packer": [
 				3728,
 				112,
-				3196,
-				564,
+				3028,
+				740,
 				2892,
 				884,
 				2836,
@@ -1730,8 +1716,8 @@
 			"fletcher_creek_trail|corral@tuolumne_packer_lead": [
 				3728,
 				112,
-				3196,
-				564,
+				3028,
+				740,
 				2892,
 				884,
 				2836,
@@ -2146,17 +2132,15 @@
 				1216,
 				540,
 				1308,
-				468,
-				1356,
 				196,
 				1468
 			],
 			"may_lake_road|exit:TiogaRoadEast": [
 				192,
 				1408,
-				716,
+				964,
 				1260,
-				1684,
+				1636,
 				1236,
 				3188,
 				1220
@@ -2164,8 +2148,6 @@
 			"may_lake_road|sunrise_trailhead@loop_hiker_doris": [
 				192,
 				1408,
-				740,
-				1228,
 				1180,
 				1140,
 				1176,
@@ -2174,8 +2156,6 @@
 			"may_lake_road|sunrise_trailhead@loop_hiker_fran": [
 				192,
 				1408,
-				1092,
-				1156,
 				1108,
 				1156,
 				1116,
@@ -2184,10 +2164,6 @@
 			"may_lake_road|sunrise_trailhead@loop_hiker_kenji": [
 				192,
 				1408,
-				740,
-				1228,
-				1172,
-				1140,
 				1204,
 				1124,
 				1202,
@@ -2542,10 +2518,6 @@
 				1356,
 				2980,
 				1388,
-				3476,
-				1596,
-				3532,
-				1644,
 				3820,
 				1740,
 				4068,
@@ -2720,8 +2692,8 @@
 				1044,
 				732,
 				1188,
-				100,
-				1444,
+				108,
+				1436,
 				20,
 				1508,
 				16,
@@ -2794,8 +2766,10 @@
 				1044,
 				732,
 				1188,
-				84,
-				1452,
+				436,
+				1308,
+				100,
+				1436,
 				20,
 				1508,
 				16,
@@ -2885,27 +2859,27 @@
 		"upper_pines": {
 			"campground|exit:ToHappyIsles": [
 				976,
-				560,
-				1460,
-				692,
-				1636,
-				716,
+				1200,
+				1212,
+				1052,
+				1292,
+				1036,
+				1756,
+				1028,
 				2036,
 				900
 			],
 			"east|campground": [
 				1968,
 				896,
-				1628,
-				716,
-				1252,
-				660,
-				1204,
-				620,
+				1196,
+				1140,
+				1028,
+				1180,
 				980,
-				564,
+				1204,
 				976,
-				560
+				1200
 			]
 		},
 		"vogelsang": {
@@ -3639,7 +3613,7 @@
 		"curry_village": {
 			"plaza@traveler_ranger": [
 				1632,
-				1400
+				1464
 			]
 		},
 		"el_capitan_meadow": {
@@ -4051,7 +4025,7 @@
 		"upper_pines": {
 			"campground": [
 				976,
-				560
+				1200
 			]
 		},
 		"vogelsang": {
@@ -4202,6 +4176,18 @@
 		}
 	},
 	"timed": {
+		"ahwahnee_trail": {
+			"lamon_homestead": [
+				"ToHomestead",
+				"north_gate",
+				10
+			],
+			"the_ahwahnee": [
+				"ToAhwahnee",
+				"ahwahnee_trail",
+				10
+			]
+		},
 		"big_oak_flat_junction": {
 			"crane_flat": [
 				"BigOakFlatRoad",
@@ -4354,6 +4340,13 @@
 				20
 			]
 		},
+		"lamon_homestead": {
+			"ahwahnee_trail": [
+				"NorthTrailSign",
+				"south_entry",
+				10
+			]
+		},
 		"little_yosemite_valley": {
 			"clouds_rest": [
 				"SunriseTrailUp",
@@ -4486,6 +4479,13 @@
 				"SnowCreekTrail",
 				"tioga_trail",
 				150
+			]
+		},
+		"the_ahwahnee": {
+			"ahwahnee_trail": [
+				"AhwahneeTrail",
+				"north_entry",
+				10
 			]
 		},
 		"tioga_pass": {

@@ -1,14 +1,15 @@
 extends Node
-## The Guardian's camp (autoload "Camp"): your tent at the Lamon Homestead,
-## pitched in the missing Guardian's empty spot, and everything that turns it
-## into a home as the story goes on.
+## The Guardian's camp (autoload "Camp"): your home at the Lamon Homestead,
+## Lamon's old cabin beside the missing Guardian's empty camp, where you sleep
+## from the first night, and everything that turns it into a homestead as the
+## story goes on.
 ##
 ## - Camp things (PIECES). Some quests give something for your camp instead
-##   of food: Lamon's apple-box chest, Jennie Curry's canvas tent, Hodges's
+##   of food: Lamon's apple-box chest, Jennie Curry's canvas tent (kept for the Guardian), Hodges's
 ##   lantern, Salathé's pot crane. Each stands at the homestead from the day
 ##   you finish its quest, drawn by CampPiece, and says who gave it.
 ## - Keepsakes (KEEPSAKES). Every main-line quest leaves one small thing on
-##   the plank shelf by your tent: Wren's tick card, Salathé's piton, a
+##   the plank shelf by the fire: Wren's tick card, Salathé's piton, a
 ##   pebble off the Lyell ice.
 ## - Things that follow what you did: the gear rack shows your rack, the
 ##   summit cairn gets a stone for every summit (Achievements.summits), the
@@ -50,8 +51,8 @@ const PIECES: Array[Dictionary] = [
 		"got": "a ranger's lantern on a post, for your camp",
 		"text": "A kerosene lantern from the ranger station, on an oak post. Hodges says a camp with a light in it looks lived in, and bears agree."},
 	{"id": "wall_tent", "name": "Canvas tent", "quest": "curry_starter", "from": "jennie_curry", "pos": Vector2(304, 256),
-		"got": "a Camp Curry canvas tent on a wooden floor, in place of your little one",
-		"text": "Camp Curry's kind of tent: white canvas walls on a plank floor, a cot, and room to stand up. Jennie Curry says the Guardian's spot deserved better than a pup tent."},
+		"got": "the canvas tent Camp Curry kept for the Guardian, pitched in their old spot by your cabin",
+		"text": "Camp Curry's kind of tent: white canvas walls on a plank floor, a cot, and room to stand up. Jennie Curry has kept it for the Guardian every summer since 1899. Till they're back, it's for your guests."},
 	{"id": "print", "name": "Half Dome print", "quest": "ansel_monolith", "from": "ansel_adams", "pos": Vector2(500, 266),
 		"got": "a print of Half Dome from Ansel Adams, for your camp",
 		"text": "Monolith, the Face of Half Dome, from 1927, on a little easel by your shelf. In the margin, in pencil: \"For the camp under the oaks.\""},
@@ -83,11 +84,11 @@ const PIECES: Array[Dictionary] = [
 		"got": "a board to mount your best fish on",
 		"text": "A plank on a post with a chalk outline on it. Greg says you trace your best fish, then let it go."},
 	{"id": "press_frames", "name": "Framed sheets", "quest": "enid_full_press", "from": "enid_michael", "pos": Vector2(560, 480),
-		"got": "frames for your best press-book sheets, on a line by your tent",
+		"got": "frames for your best press-book sheets, on a line by your cabin",
 		"text": "Your best sheets from the press, framed under glass and hung on a line between two posts to air."},
 	{"id": "keepsake_shelf", "name": "Keepsake shelf", "quest": "partner_apron", "from": "james_lamon", "pos": Vector2(440, 252),
 		"got": "",
-		"text": "A plank on two rounds of oak, by the tent. It holds the things people give you along the way."},
+		"text": "A plank on two rounds of oak, by the fire. It holds the things people give you along the way."},
 	{"id": "summit_cairn", "name": "Summit cairn", "quest": "", "from": "", "pos": Vector2(680, 432),
 		"got": "",
 		"text": "A little cairn of stones by your camp, one for every summit you've stood on."},
@@ -106,6 +107,91 @@ const PIECES: Array[Dictionary] = [
 	{"id": "hearth_kettle", "name": "Ahwahnee hearth kettle", "quest": "ansel_winter_horsetail", "from": "ansel_adams", "pos": Vector2(474, 404),
 		"got": "a copper hearth kettle for your campfire (pour a free mug of spiced wassail each morning)",
 		"text": "A hammered copper kettle from the Ahwahnee kitchen, kept simmering on the coals of your fire. Step up once a day to pour a hot mug of Bracebridge Spiced Wassail for the trail."},
+	# The homestead's yard, past the camp: things that make it a place you
+	# live, not a place you're camped. Some of them feed you ("yield": an
+	# item, how many, every so many days, in which seasons (GameClock.Season:
+	# 0 spring, 1 summer, 2 fall, 3 winter); nothing builds up while you're
+	# away).
+	{"id": "apple_tree", "name": "Apple tree", "quest": "lamon_winter", "from": "james_lamon", "pos": Vector2(600, 470),
+		"yield": {"item": "lamon_apple", "count": 2, "every": 3, "seasons": [1, 2]},
+		"got": "a young apple tree of your own, grafted from his orchard (apples every few days in summer and fall)",
+		"text": "A Lamon apple on its own roots, grafted from the 1859 orchard and staked against the wind. Lamon says a man who plants an apple tree means to stay and see it bear."},
+	{"id": "kitchen_garden", "name": "Kitchen garden", "quest": "enid_cooks_meadow", "from": "enid_michael", "pos": Vector2(880, 420),
+		"yield": {"item": "sierra_onion", "count": 1, "every": 2, "seasons": [0, 1]},
+		"got": "a kitchen garden by your cabin, fenced against the deer (an onion every other day in spring and summer)",
+		"text": "Two raised beds behind a little picket fence: Sierra onions, a row of yerba buena, and a corner Enid Michael has left wild on purpose. She says a garden should be half kept and half let be."},
+	{"id": "rock_garden", "name": "Alpine rock garden", "quest": "enid_above_trees", "from": "enid_michael", "pos": Vector2(704, 452),
+		"got": "an alpine rock garden: high-country plants grown from seed in a granite bed",
+		"text": "A bed of crushed granite between boulders, with cushion plants grown from seed: a dwarf phlox, a tuft of sky pilot that may or may not flower. Enid Michael says they'll sulk down here, but they'll live."},
+	{"id": "redbud", "name": "Redbud sapling", "quest": "bellamy_first_bloom", "from": "arthur_bellamy", "pos": Vector2(1204, 444),
+		"got": "a western redbud sapling, dug from the Merced canyon and sent up on the railway",
+		"text": "A western redbud from the canyon below El Portal, magenta in early spring before its leaves come. Arthur Bellamy sent it up as freight: \"one tree, live, handle gently.\""},
+	{"id": "food_pole", "name": "Bear pole", "quest": "hodges_bear_boxes", "from": "clare_hodges", "pos": Vector2(1060, 404),
+		"got": "a bear pole for your homestead, with a pulley and a stuff sack",
+		"text": "A peeled lodgepole crossbar fifteen feet up, with a pulley and a line. Hodges says it's for when the bear box is full, and that a bear looking at it is half the fun."},
+	{"id": "root_cellar", "name": "Root cellar", "quest": "degnan_snowbound", "from": "bridget_degnan", "pos": Vector2(1120, 476),
+		"yield": {"item": "dried_apples", "count": 1, "every": 2},
+		"got": "a root cellar dug into the slope, stocked for winter (a bag of dried apples every other day)",
+		"text": "A plank door in the hillside and three steps down into the cool: crocks, a barrel of apples drying on strings, sacks hung off the floor. Bridget Degnan says nobody who keeps a cellar is ever snowbound for long."},
+]
+
+## Your gear tent's fittings: the gear tent itself (Wren helps you pitch it
+## after your first climb), then what the climbing world gives you for it.
+## "at" is where each stands from the middle of the tent's front
+## (GearTent.POS); the floor and the tent itself have no "at", since
+## GearTent draws them.
+const GEAR_TENT: Array[Dictionary] = [
+	{"id": "gear_tent", "name": "Gear tent", "quest": "partner_apron", "from": "wren_alvarez",
+		"got": "Wren helps you pitch a gear tent by the cabin, to lay out your rack and pick what to take",
+		"text": "A canvas wall tent east of the cabin, its flaps tied back, for everything you climb with. Wren says a climber with a gear tent is a climber who's staying."},
+	{"id": "tent_floor", "name": "Plank floor", "quest": "anderson_cables", "from": "george_anderson",
+		"got": "a plank floor and a front step for your gear tent, so the rack stays out of the mud",
+		"text": "Sugar-pine planks on sleepers, laid the way George Anderson laid steps on the Dome: level, pinned, and meant to outlast him."},
+	{"id": "rope_hooks", "name": "Iron rope hooks", "quest": "anderson_summit", "from": "george_anderson", "at": Vector2(-54, -2),
+		"got": "forged iron hooks for your ropes, on a post by the gear tent",
+		"text": "Three hooks off Anderson's forge on an oak post, one for each rope you'll ever trust. He says a rope on the ground is a rope stepped on."},
+	{"id": "iron_board", "name": "Old iron board", "quest": "robbins_eyebolt", "from": "royal_robbins", "at": Vector2(88, 0),
+		"got": "a board of retired pitons for your gear tent",
+		"text": "A plank on two posts, with every piton and eyebolt that ever came out of a crack in your hands nailed up in a row. Royal Robbins says you should have to look at the old iron every time you pack the new."},
+	{"id": "topo_board", "name": "Topo board", "quest": "bestor_arches", "from": "bestor_robinson", "at": Vector2(160, 0),
+		"got": "a board of route sketches for your gear tent, in the Sierra Club's hand",
+		"text": "Pencil topos of the Valley's old lines, pinned to a board under oilcloth: belays, pitons, where Jules ate the chocolate. Bestor Robinson says the record matters as much as the climb."},
+	{"id": "haul_bag", "name": "Old haul bag", "quest": "johnson_solo", "from": "beverly_johnson", "at": Vector2(32, 6),
+		"got": "Beverly Johnson's old haul bag, patched, by your gear tent door",
+		"text": "A canvas haul bag gone soft as a shirt, ten days of El Capitan ground into it. Beverly Johnson says it's carried more than she has, and it's done carrying."},
+	{"id": "guide_slate", "name": "Guide's slate", "quest": "wren_first_client", "from": "wren_alvarez", "at": Vector2(-26, 24),
+		"got": "a slate by your gear tent with \"Guide: you\" chalked on it",
+		"text": "A school slate on a stake. Wren chalked GUIDE: and your name on it, and then, smaller, PARTNER RULE STILL COUNTS."},
+	{"id": "chalk_bucket", "name": "Chalk bucket", "quest": "wren_lightning", "from": "wren_alvarez", "at": Vector2(20, 18),
+		"got": "a chalk bucket and a boar-bristle brush for your gear tent",
+		"text": "A tin bucket of chalk with a brush in it, the kind you leave at the foot of a boulder. Wren says it's from the Midnight Lightning bucket, and not to ask."},
+	{"id": "tent_trunk", "name": "Footlocker", "quest": "wren_reference", "from": "wren_alvarez", "at": Vector2(58, 8),
+		"got": "a footlocker for your gear tent, stenciled with your name",
+		"text": "An army-surplus footlocker with your name stenciled on the lid, crooked. Inside, a reference letter in Wren's hand, in case you ever need one."},
+	{"id": "rescue_litter", "name": "Rescue litter", "quest": "jo_first_call", "from": "jo_tolliver", "at": Vector2(196, -2),
+		"got": "a retired rescue litter, leaned by your gear tent",
+		"text": "A wire-basket litter with its paint worn through at the handles, too dented for the team. Jo Tolliver says every rescuer keeps one where they'll see it."},
+	{"id": "sar_peg", "name": "Rescue peg", "quest": "hodges_rescue_team", "from": "jo_tolliver", "at": Vector2(-44, 22),
+		"got": "a peg by your gear tent for a rescue helmet and radio",
+		"text": "An oak peg on a post with your rescue helmet hung on it and a radio in a canvas case. When it squawks, you go."},
+	{"id": "ice_pegs", "name": "Ice tool pegs", "quest": "matthes_highest_camp", "from": "francois_matthes", "at": Vector2(124, 2),
+		"got": "a rack for an ice axe and crampons at your gear tent",
+		"text": "Two survey stakes driven in and a crossbar between, with notches cut for an axe and hooks for crampons. Matthes marked the crossbar in feet, out of habit."},
+	{"id": "drying_line", "name": "Drying line", "quest": "ansel_high_trip", "from": "ansel_adams", "at": Vector2(150, 62),
+		"got": "a drying line by your gear tent, for wet ropes and wet socks",
+		"text": "A line between two lodgepoles, the way the High Trip strung them at every camp, with clothespins Ansel Adams says he carved on a rest day. Wet rope, wet socks, wet film bag: everything dries on it."},
+]
+
+## How settled you are: how many homestead things you need to be each kind
+## of Yosemite local. Resident and Old-timer also need a winter in the
+## Valley.
+const RESIDENCY: Array[Dictionary] = [
+	{"name": "Passing through", "need": 0},
+	{"name": "Camper", "need": 3},
+	{"name": "Seasonal", "need": 10},
+	{"name": "Local", "need": 22},
+	{"name": "Resident", "need": 38, "winter": true},
+	{"name": "Old-timer", "need": 58, "winter": true},
 ]
 
 ## What every main-line quest leaves on the keepsake shelf: name, a few
@@ -138,17 +224,18 @@ const CABIN: Array[Dictionary] = [
 		"got": "a patched roof on Lamon's old cabin",
 		"text": "Lamon's old roof, the holes stopped with a wagon sheet and battens. It won't win prizes. It keeps the rain off the bed."},
 	{"id": "rope_bed", "name": "Rope bed", "quest": "lamon_orchard", "from": "james_lamon", "where": "inside", "pos": Vector2(72, 250),
-		"got": "his old rope bed, so you can sleep inside",
-		"text": "A pine frame strung with rope, a tick stuffed with meadow hay, and a wool blanket. Lamon slept on it his first winter in the valley, in 1859."},
+		"got": "his old rope bed, so you're off the floor at last",
+		"text": "A pine frame strung with rope, a tick stuffed with meadow hay, and a wool blanket. Lamon slept on it his first winter in the Valley, in 1859."},
 	{"id": "table", "name": "Plank table", "quest": "degnan_bread", "from": "bridget_degnan", "where": "inside", "pos": Vector2(296, 250),
-		"got": "a plank table and a bread box from the Degnans' kitchen",
+		"yield": {"item": "degnan_loaf", "count": 1, "every": 3},
+		"got": "a plank table and a bread box from the Degnans' kitchen (a fresh loaf in it every few days)",
 		"text": "A scrubbed plank table with a bench, and a tin bread box that is never quite empty. Bridget Degnan says a house without a table is only a shelter."},
 	{"id": "window_box", "name": "Window box", "quest": "enid_press", "from": "enid_michael", "where": "outside",
 		"got": "a window box of wildflowers for your cabin",
 		"text": "A cedar box under the front window, planted with shooting stars, monkeyflower and a little lupine. Enid Michael says to let them go to seed."},
 	{"id": "valley_map", "name": "Valley map", "quest": "matthes_reading_ice", "from": "francois_matthes", "where": "inside", "pos": Vector2(186, 100),
-		"got": "a survey map of the valley for your cabin wall",
-		"text": "Matthes's own survey sheet of Yosemite Valley, every contour inked by hand, with the old glaciers' reach pencilled in blue."},
+		"got": "a survey map of the Valley for your cabin wall",
+		"text": "Matthes's own survey sheet of Yosemite Valley, every contour inked by hand, with the old glaciers' reach penciled in blue."},
 	{"id": "bookshelf", "name": "Bookshelf", "quest": "shop_guidebook", "from": "mountain_shop", "where": "inside", "pos": Vector2(64, 108),
 		"got": "a bookshelf for your cabin, with a few field guides on it",
 		"text": "Three planks on brackets, holding field guides, a tide of maps, and your climbing guidebook, its corners already soft."},
@@ -194,6 +281,62 @@ const CABIN: Array[Dictionary] = [
 	{"id": "register_stand", "name": "Register stand", "quest": "clark_guardian_year", "from": "galen_clark", "where": "both", "pos": Vector2(170, 324),
 		"got": "a stand for the Register by your door, and a nameplate over it",
 		"text": "An oak stand by the door with the Register open on it, and over the door outside a carved board: THE GUARDIAN. Galen Clark says the job comes with a desk now."},
+	# Outside, from the porch out.
+	{"id": "stone_steps", "name": "Granite steps", "quest": "anderson_mist_steps", "from": "george_anderson", "where": "outside",
+		"got": "granite steps up to your cabin door, cut and set by George Anderson",
+		"text": "Three granite steps to the door, split from a boulder in the yard and set level on gravel, the way Anderson set them below Vernal Fall. Nobody will know your name from them either."},
+	{"id": "porch_bench", "name": "Porch bench", "quest": "ansel_high_country", "from": "ansel_adams", "where": "outside",
+		"got": "a long bench for your porch, for company",
+		"text": "A plank bench along the porch wall, long enough for three. Ansel Adams says a cabin with one chair is a hermitage and a cabin with a bench is a camp."},
+	{"id": "boot_scraper", "name": "Boot scraper", "quest": "hodges_canyon", "from": "clare_hodges", "where": "outside",
+		"got": "an iron boot scraper by your cabin step",
+		"text": "A bar of iron set in a granite block by the step, from the old El Portal ranger station. Hodges says she's tracked the whole canyon into enough cabins."},
+	{"id": "homestead_sign", "name": "Homestead sign", "quest": "kochakji_sign_raid", "from": "michael_kochakji", "where": "outside",
+		"got": "a trail sign for your homestead, made by the High Sierra Camps' crews",
+		"text": "A routed sign on a post by the path, in the camps' brown and cream: LAMON HOMESTEAD, POP. 1. The crews made it so nobody would ever need to raid yours. Somebody has scratched a 2 over the 1 and scratched it out again."},
+	# Inside: on the furniture you have, and in the corners that were bare.
+	{"id": "quilt", "name": "Camp Curry quilt", "quest": "curry_marys_lake", "from": "jennie_curry", "where": "inside", "pos": Vector2(72, 252),
+		"got": "a Camp Curry quilt for your bed",
+		"text": "A patchwork quilt pieced from old Camp Curry tent flies and dining-room linen, with a lake in blue in the middle. Jennie Curry says Mary would have wanted somebody warm under it."},
+	{"id": "brownie_shelf", "name": "The Box Brownie", "quest": "ansel_brownie", "from": "ansel_adams", "where": "inside", "pos": Vector2(64, 110),
+		"got": "a place on your bookshelf for the Box Brownie and its album",
+		"text": "The little Kodak Box Brownie on the top shelf, beside the album of your prints. Ansel Adams had one like it at fourteen, in 1916, on his first trip to the Valley. He says that was the start of everything."},
+	{"id": "field_notebooks", "name": "Field notebooks", "quest": "grinnell_field_notes", "from": "joseph_grinnell", "where": "inside", "pos": Vector2(436, 252),
+		"got": "a stack of bound field notebooks for your desk",
+		"text": "Bound notebooks, Grinnell's kind: journal in front, species accounts behind, and every page dated and placed. He says if you didn't write it down, you didn't see it."},
+	{"id": "zone_chart", "name": "Life-zone chart", "quest": "grinnell_life_zones", "from": "joseph_grinnell", "where": "inside", "pos": Vector2(712, 300),
+		"got": "a life-zone chart of the Sierra on a stand, for your cabin",
+		"text": "A hand-tinted chart of the mountain's bands from the foothills to the crest, on a folding stand: blue oak, yellow pine, fir, lodgepole, and the bare top. Your own sightings are penciled in."},
+	{"id": "specimen_drawer", "name": "Specimen cabinet", "quest": "grinnell_century", "from": "joseph_grinnell", "where": "inside", "pos": Vector2(560, 300),
+		"got": "a specimen cabinet for your cabin, with labeled drawers",
+		"text": "A walnut cabinet of shallow drawers, each with a brass label holder, mostly empty. Grinnell says it's for whoever walks the transect a hundred years on. He'd like it to be you."},
+	{"id": "easel", "name": "Sketching easel", "quest": "hill_painters_light", "from": "thomas_hill", "where": "inside", "pos": Vector2(352, 170),
+		"got": "a sketching easel and paint box by your window",
+		"text": "A folding field easel by the window with a half-finished study of the light on the far wall. Thomas Hill says the window faces the right way, and that's half of painting."},
+	{"id": "exhibit_card", "name": "Exhibition card", "quest": "ansel_exhibition", "from": "ansel_adams", "where": "inside", "pos": Vector2(530, 166),
+		"got": "the framed card from your own exhibition, for your cabin",
+		"text": "The card from your wall at the studio, the one by the window, framed: your name, eighteen titles, and in Ansel Adams's hand, \"Yosemite, by somebody who lives here.\""},
+	{"id": "curtains", "name": "Kitchen curtains", "quest": "ansel_sunrise", "from": "ansel_adams", "where": "inside", "pos": Vector2(676, 104),
+		"got": "gingham curtains for the kitchen window, from the Sunrise camp cooks",
+		"text": "Red-and-white gingham from the Sunrise camp's cookhouse, hung on a string on the east window. Open them, and the sunrise comes straight in onto the stove."},
+	{"id": "herbarium_case", "name": "Herbarium case", "quest": "hodges_herbarium", "from": "clare_hodges", "where": "inside", "pos": Vector2(610, 300),
+		"got": "a herbarium case from the ranger station, for your pressed sheets",
+		"text": "A tin-lined case of pressed sheets, the station herbarium's spares, kept dry with a bag of camphor. Hodges says the station has two of everything now, thanks to you."},
+	{"id": "rim_jar", "name": "Jar of rim flowers", "quest": "enid_rim", "from": "enid_michael", "where": "inside", "pos": Vector2(296, 252),
+		"got": "a jar of dried rim flowers for your table",
+		"text": "A canning jar of dried flowers from above the rim, every one picked where there were many: pussypaws, mule ears, a sprig of mountain pride. Enid Michael says to leave the label off. You'll remember."},
+	{"id": "erratic", "name": "Erratic doorstop", "quest": "matthes_glacial_erratic", "from": "francois_matthes", "where": "inside", "pos": Vector2(292, 340),
+		"got": "a glacier-polished granite doorstop",
+		"text": "A fist of granite polished by ice, carried a long way and set down here. Matthes says your door is held open by something older than the Valley's floor."},
+	{"id": "hetch_sketch", "name": "Hetch Hetchy sketch", "quest": "muir_valley_under_water", "from": "john_muir", "where": "inside", "pos": Vector2(632, 100),
+		"got": "John Muir's pencil sketch of Hetch Hetchy Valley, before the water, for your wall",
+		"text": "Hetch Hetchy in pencil, the meadow and Kolana Rock and the falls, drawn the year Muir first walked into it. Under it: \"Dam Hetch Hetchy! As well dam for water-tanks the people's cathedrals and churches.\""},
+	{"id": "letter_rack", "name": "Letter rack", "quest": "kochakji_camp_mail", "from": "michael_kochakji", "where": "inside", "pos": Vector2(216, 340),
+		"got": "a letter rack by your door, with a few letters already in it",
+		"text": "A pine letter rack with three slots by the door: IN, OUT, and LATER. Michael Kochakji says LATER always fills up first. There are postcards in it from the camps' crews."},
+	{"id": "coat_tree", "name": "Coat tree", "quest": "hodges_patrol_log", "from": "clare_hodges", "where": "inside", "pos": Vector2(128, 336),
+		"got": "a coat tree by your door, with a ranger's slicker on it",
+		"text": "A bentwood coat tree with an old ranger's rubber slicker on it, and room for your own things. Hodges says the patrol log is full of troopers who got rained on. She'd rather you didn't."},
 ]
 
 ## How many kinds of thing the camp chest holds, and how many more once the
@@ -202,6 +345,26 @@ const CHEST_SPACES := 10
 const BEAR_BOX_SPACES := 6
 ## Extra stamina restored on belay ledges and rest stances once Camp Curry string lights are hung.
 const STRING_LIGHTS_REST := 3
+## Room cleared of the map's plants and rocks under each yard thing, from
+## where it stands.
+const YARD_CLEAR := {
+	"apple_tree": Rect2(-34, -24, 68, 44), "kitchen_garden": Rect2(-52, -44, 104, 76),
+	"rock_garden": Rect2(-40, -26, 80, 40), "redbud": Rect2(-24, -18, 48, 36),
+	"food_pole": Rect2(-40, -20, 80, 44), "root_cellar": Rect2(-60, -40, 120, 72),
+}
+## James Lamon's note, tacked up in the empty cabin on your first day: what
+## the place is for, and how you come to belong to it.
+const LAMON_NOTE := {"id": "lamon_note", "name": "Lamon's note", "where": "inside", "pos": Vector2(212, 100)}
+const LAMON_NOTE_TITLE := "A note tacked to the wall"
+const LAMON_NOTE_TEXT := "To whoever's sleeping under my roof:\n\nI built this cabin in '59, my first winter in the Valley. The roof leaks and the windows are boards, but the logs are sound. It's yours, if you mean to stay.\n\nHelp folks out and they'll help you fix it up. Everybody here has something to give a cabin, a yard or a gear tent. Stay a season and you're a camper. Winter over and you're a resident.\n\nCome and see me about that roof.\nJames Lamon"
+## What's said when you step up the residency ladder (by RESIDENCY index).
+const RESIDENCY_NEWS := ["",
+	"You're a camper at Lamon's place now, not just passing through.",
+	"You're a seasonal now: people in the Valley expect to see you next year.",
+	"You're a local now. People give directions by your cabin.",
+	"You're a Yosemite resident now. You've wintered over, and the Valley counts you as its own.",
+	"You're an old-timer now. Newcomers ask you where to camp.",
+]
 
 ## The camp chest: item id -> count.
 var chest: Dictionary = {}
@@ -214,12 +377,22 @@ var last_spoiled := ""
 var kettle_day := -1
 ## Toggles each night while field_table is present so chest food ages every other night.
 var _field_table_skip := false
+## Homestead things you've been given but haven't gone to see yet (ids).
+## They twinkle at the homestead and flag it on the map until you walk up.
+var unseen: Array[String] = []
+## Piece id -> the day (Friendship.today()) you last picked what it grows.
+var yield_day: Dictionary = {}
+## Index into RESIDENCY you've been told about, so a step up is said once.
+var residency_told := 0
+## Whether you've read Lamon's note in the cabin (it opens by itself the
+## first time you go in).
+var note_read := false
 
 
 func _ready() -> void:
 	add_to_group("persist")
 	GameClock.day_started.connect(_age_food.unbind(3))
-	QuestLog.quest_completed.connect(func(_q: QuestData) -> void: changed.emit())
+	QuestLog.quest_completed.connect(_on_quest_completed)
 
 
 func start_new_game() -> void:
@@ -228,16 +401,30 @@ func start_new_game() -> void:
 	last_spoiled = ""
 	kettle_day = -1
 	_field_table_skip = false
+	unseen = []
+	yield_day = {}
+	residency_told = 0
+	note_read = false
 	changed.emit()
 
 
+func _on_quest_completed(quest: QuestData) -> void:
+	for thing: Dictionary in home_things():
+		if thing.quest == quest.id and not thing.id in unseen and _drawn(thing):
+			unseen.append(thing.id)
+	changed.emit()
+
+
+## True for things you can walk up to at the homestead (and so go and see).
+func _drawn(thing: Dictionary) -> bool:
+	return thing.has("pos") or thing.has("at") or thing.get("where", "") == "outside" or thing.id in ["gear_tent", "tent_floor"]
+
+
 func get_piece(id: String) -> Dictionary:
-	for piece: Dictionary in PIECES:
-		if piece.id == id:
-			return piece
-	for part: Dictionary in CABIN:
-		if part.id == id:
-			return part
+	for list: Array[Dictionary] in [PIECES, CABIN, GEAR_TENT]:
+		for piece: Dictionary in list:
+			if piece.id == id:
+				return piece
 	return {}
 
 
@@ -258,6 +445,8 @@ func has(id: String) -> bool:
 		return false
 	if id == "summit_cairn":
 		return Achievements.summit_count() > 0
+	if id == "gear_tent":
+		return QuestLog.is_completed(piece.quest) or GearTent.is_pitched()
 	return QuestLog.is_completed(piece.quest)
 
 
@@ -270,6 +459,15 @@ func pieces() -> Array[Dictionary]:
 	return out
 
 
+## The gear tent and its fittings you have, in GEAR_TENT order.
+func tent_parts() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for part: Dictionary in GEAR_TENT:
+		if has(part.id):
+			out.append(part)
+	return out
+
+
 ## The keepsakes on your shelf so far.
 func keepsakes() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -279,25 +477,137 @@ func keepsakes() -> Array[Dictionary]:
 	return out
 
 
-## The line a finished quest adds to its rewards ("For your camp: ..."), or
-## "" if it brings nothing for the camp.
+# ---------------------------------------------------------------- homestead
+
+## Everything somebody gives your homestead for a quest: camp things, the
+## cabin's additions, and the gear tent's fittings (keepsakes don't count;
+## they're the shelf's).
+func home_things() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for list: Array[Dictionary] in [PIECES, CABIN, GEAR_TENT]:
+		for thing: Dictionary in list:
+			if thing.quest != "":
+				out.append(thing)
+	return out
+
+
+## How many homestead things you have.
+func home_count() -> int:
+	var n := 0
+	for thing: Dictionary in home_things():
+		if has(thing.id):
+			n += 1
+	return n
+
+
+## Whether you've seen a winter through in the Valley.
+func wintered() -> bool:
+	return GameClock.year > 1 or GameClock.season == GameClock.Season.WINTER
+
+
+## Your step on RESIDENCY (an index into it).
+func residency() -> int:
+	var count := home_count()
+	var step := 0
+	for i in RESIDENCY.size():
+		if count >= int(RESIDENCY[i].need) and (not RESIDENCY[i].get("winter", false) or wintered()):
+			step = i
+	return step
+
+
+func residency_name(step := -1) -> String:
+	return str(RESIDENCY[residency() if step < 0 else step].name)
+
+
+## A line about where you stand ("Local: 24 things at your homestead. 14
+## more to Resident, and a winter in the Valley.").
+func residency_line() -> String:
+	var step := residency()
+	var count := home_count()
+	var text := "%s: %d %s at your homestead." % [RESIDENCY[step].name, count, "thing" if count == 1 else "things"]
+	if step + 1 < RESIDENCY.size():
+		var next: Dictionary = RESIDENCY[step + 1]
+		var more := int(next.need) - count
+		var needs := PackedStringArray()
+		if more > 0:
+			needs.append("%d more" % more)
+		if next.get("winter", false) and not wintered():
+			needs.append("a winter in the Valley")
+		if not needs.is_empty():
+			text += " %s to %s." % [" and ".join(needs), next.name]
+	return text
+
+
+## If you've just stepped up the ladder, the line that says so (once), else "".
+func residency_news() -> String:
+	var step := residency()
+	if step <= residency_told:
+		return ""
+	residency_told = step
+	return RESIDENCY_NEWS[step] if step < RESIDENCY_NEWS.size() else ""
+
+
+## Whether you haven't gone to look at [param id] yet.
+func is_new(id: String) -> bool:
+	return id in unseen
+
+
+func mark_seen(id: String) -> void:
+	if id in unseen:
+		unseen.erase(id)
+		changed.emit()
+
+
+## What's waiting to be seen, as names ("a kitchen garden, granite steps").
+func unseen_names() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in unseen:
+		var thing := get_piece(id)
+		if not thing.is_empty():
+			out.append(str(thing.name))
+	return out
+
+
+## Whether [param id] has something ready to pick (an apple tree in fall).
+func can_harvest(id: String) -> bool:
+	var piece := get_piece(id)
+	if not piece.has("yield") or not has(id):
+		return false
+	var grow: Dictionary = piece["yield"]
+	if grow.has("seasons") and not GameClock.season in grow.seasons:
+		return false
+	return not yield_day.has(id) or Friendship.today() - int(yield_day[id]) >= int(grow.every)
+
+
+## Picks what [param id] grows. Returns what you got ("2 Lamon apples"), or "".
+func harvest(id: String) -> String:
+	if not can_harvest(id):
+		return ""
+	var grow: Dictionary = get_piece(id)["yield"]
+	yield_day[id] = Friendship.today()
+	Inventory.add(grow.item, int(grow.count))
+	changed.emit()
+	var item := ItemDB.get_item(grow.item)
+	return ItemDB.count_name(int(grow.count), item.display_name if item else grow.item)
+
+
+## The line a finished quest adds to its rewards ("For your homestead:
+## ..."), or "" if it brings nothing home.
 func reward_line(quest_id: String) -> String:
-	var parts := PackedStringArray()
-	for piece: Dictionary in PIECES:
-		if piece.quest == quest_id and piece.got != "":
-			parts.append(piece.got % BEAR_BOX_SPACES if piece.got.contains("%d") else piece.got)
+	var home := PackedStringArray()
+	for list: Array[Dictionary] in [CABIN, PIECES, GEAR_TENT]:
+		for thing: Dictionary in list:
+			if thing.quest == quest_id and thing.got != "":
+				home.append(thing.got % BEAR_BOX_SPACES if thing.got.contains("%d") else thing.got)
+	var shelf := PackedStringArray()
 	for keepsake: Dictionary in KEEPSAKES:
 		if keepsake.quest == quest_id:
-			parts.append("%s for your keepsake shelf" % keepsake.name.to_lower())
-	var cabin := PackedStringArray()
-	for part: Dictionary in CABIN:
-		if part.quest == quest_id:
-			cabin.append(part.got)
+			shelf.append(keepsake.name.to_lower())
 	var out := PackedStringArray()
-	if not parts.is_empty():
-		out.append("For your camp: %s." % "; ".join(parts))
-	if not cabin.is_empty():
-		out.append("For your cabin: %s." % "; ".join(cabin))
+	if not home.is_empty():
+		out.append("For your homestead: %s." % "; ".join(home))
+	if not shelf.is_empty():
+		out.append("For your keepsake shelf: %s." % "; ".join(shelf))
 	return " ".join(out)
 
 
@@ -486,13 +796,35 @@ func dress(region: Node) -> void:
 	Cabin.build(region)
 	GearTent.build(region)
 	for piece: Dictionary in PIECES:
+		if piece.id in YARD_CLEAR:
+			clear_under(region, Rect2(piece.pos + YARD_CLEAR[piece.id].position, YARD_CLEAR[piece.id].size))
 		region.entities.add_child(CampPiece.make(piece))
+	for part: Dictionary in GEAR_TENT:
+		if part.has("at"):
+			var placed := part.duplicate()
+			placed.pos = GearTent.POS + part.at
+			clear_under(region, Rect2(placed.pos + Vector2(-24, -30), Vector2(48, 44)))
+			region.entities.add_child(CampPiece.make(placed))
 	# the supper after the finale, laid on here while it's waiting
 	region.entities.add_child(GuardianFeast.new())
 
 
+## Frees the map's plants and rocks (Dec_ nodes and wild dressing) whose
+## feet are in [param area], so a homestead thing has room to stand.
+static func clear_under(region: Node, area: Rect2) -> void:
+	for parent: Node in [region.entities, region.entities.get_node_or_null("WildDressing"), region.entities.get_node_or_null("Flora")]:
+		if parent == null:
+			continue
+		for child in parent.get_children():
+			if not child is Node2D or (parent == region.entities and not str(child.name).begins_with("Dec_")):
+				continue
+			if area.has_point((child as Node2D).global_position if child.is_inside_tree() else (child as Node2D).position):
+				child.free()
+
+
 func save_data() -> Dictionary:
-	return {"chest": chest, "batches": chest_batches, "kettle_day": kettle_day, "field_table_skip": _field_table_skip}
+	return {"chest": chest, "batches": chest_batches, "kettle_day": kettle_day, "field_table_skip": _field_table_skip,
+		"unseen": unseen, "yield_day": yield_day, "residency_told": residency_told, "note_read": note_read}
 
 
 func load_data(data: Dictionary) -> void:
@@ -500,6 +832,15 @@ func load_data(data: Dictionary) -> void:
 	chest_batches = {}
 	kettle_day = int(data.get("kettle_day", -1))
 	_field_table_skip = bool(data.get("field_table_skip", false))
+	unseen.assign(data.get("unseen", []))
+	# an older save has been past its first day
+	note_read = bool(data.get("note_read", true))
+	yield_day = {}
+	var grown: Dictionary = data.get("yield_day", {})
+	for id in grown:
+		yield_day[str(id)] = int(grown[id])
+	# a save from before the ladder: you're told nothing you already were
+	residency_told = int(data["residency_told"]) if data.has("residency_told") else residency()
 	var saved: Dictionary = data.get("chest", {})
 	for id in saved:
 		if ItemDB.get_item(str(id)) and int(saved[id]) > 0:

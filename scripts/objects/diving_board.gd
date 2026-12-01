@@ -34,9 +34,9 @@ func interact(player: Player) -> void:
 	var words := {"who": "The Diving Board"}
 	if lit:
 		Backcountry.mark(Backcountry.DIVING_BOARD)
-		words["text"] = "The sun has come round onto the face, and for about an hour the whole 2,000 feet of it stands out bright against the sky. This is the picture."
+		words["text"] = "The sun has come around onto the face, and for about an hour the whole 2,000 feet of it stands out bright against the sky. This is the picture."
 	else:
-		words["text"] = "The Dome's face, close enough to count the streaks on it. The light's flat now. It comes round onto the face in the afternoon, for about an hour, between three and five."
+		words["text"] = "The Dome's face, close enough to count the streaks on it. The light's flat now. It comes around onto the face in the afternoon, for about an hour, between three and five."
 	await Backcountry.show_view(player, moment, words)
 
 

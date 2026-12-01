@@ -932,7 +932,7 @@ position = Vector2(1520, 416)
 collision_mask = 0
 script = ExtResource("5_wx5k7")
 title = "Crocker Point"
-text = "7,090 feet, named for Charles Crocker, one of the railroad's Big Four. El Capitan's whole south-west face is across the gulf, and in spring Ribbon Fall drops 1,612 feet off the cliff just west of it, the longest single drop in the Valley."
+text = "7,090 feet, named for Charles Crocker, one of the railroad's Big Four. El Capitan's whole southwest face is across the gulf, and in spring Ribbon Fall drops 1,612 feet off the cliff just west of it, the longest single drop in the Valley."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CrockerPointSign" unique_id=66969286]
 texture = ExtResource("6_q34uf")

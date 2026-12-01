@@ -229,7 +229,12 @@ func _ready() -> void:
 	if not ResourceLoader.exists(region_scene_path(start)):
 		start = Park.HOME_REGION
 	# A loaded save puts the player back where they were; this is the fallback.
-	_enter_region(start, Park.HOME_SPAWN if start == Park.HOME_REGION else "arrival")
+	var fallback_spawn := "arrival"
+	if start == Park.HOME_REGION:
+		fallback_spawn = Park.HOME_SPAWN
+	elif start == Cabin.ROOM_REGION:
+		fallback_spawn = CabinRoom.BED_SPOT
+	_enter_region(start, fallback_spawn)
 	var fallback := player.global_position
 	if not SaveManager.load_game():
 		SaveManager.clear_pending()
@@ -237,6 +242,11 @@ func _ready() -> void:
 		first_day.start_new_game()
 		if forage:
 			forage.respawn()
+		# arriving in the Valley the evening before day one (a New Game
+		# from the title screen)
+		if Opening.should_play():
+			add_child.call_deferred(Opening.new())
+		Opening.from_title = false
 	else:
 		# The save put the player back where they were, off the fallback
 		# spawn. Saved in an area that has since gone (or been replaced),
@@ -626,7 +636,7 @@ func travel(leg: Dictionary) -> void:
 	hud.show_message("You drove %s miles to %s (%s)." % [str(leg.miles), hub.display_name, Park.format_minutes(leg.minutes)])
 
 
-## Ends the day. You wake up at home, unless [param camp_spawn] names a
+## Ends the day. You wake up at home in your cabin, beside the bed, unless [param camp_spawn] names a
 ## spot in this region where you pitched your tent for a night out in the
 ## backcountry (BackcountryCamp): then you wake up there, and the morning
 ## says what became of your food.
@@ -662,14 +672,17 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	elif camp_spawn != "" and not passed_out:
 		wake_spawn = camp_spawn
 		night_out = Backcountry.night_out()
-	elif region.region_id == Cabin.ROOM_REGION and Camp.has("rope_bed"):
+	elif region.region_id == Cabin.ROOM_REGION:
 		# home in your own bed: wake up beside it
 		wake_spawn = CabinRoom.BED_SPOT
-	elif region.region_id != Park.HOME_REGION:
-		fell_asleep_at = _location_name()
-		if passed_out and Backcountry.is_backcountry(region.region_id):
-			fell_asleep_at = "backcountry:" + fell_asleep_at
-		_enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
+	else:
+		# anywhere else, you wake up at home all the same: in your cabin
+		if region.region_id != Park.HOME_REGION:
+			fell_asleep_at = _location_name()
+			if passed_out and Backcountry.is_backcountry(region.region_id):
+				fell_asleep_at = "backcountry:" + fell_asleep_at
+		wake_spawn = CabinRoom.BED_SPOT
+		_enter_region(Cabin.ROOM_REGION, CabinRoom.BED_SPOT)
 	GameClock.start_new_day()
 	# sleeping through the winter: every day still turns over (food spoils,
 	# the seasons change), you just don't see them
@@ -718,11 +731,14 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	if night_out != "":
 		message = "Good morning in %s! %s\n%s" % [region.display_name, save_status, night_out]
 	elif passed_out and fell_asleep_at.begins_with("backcountry:"):
-		message = "You fell asleep on the trail at %s. A ranger on patrol walked you down and drove you back to camp." % fell_asleep_at.trim_prefix("backcountry:")
+		message = "You fell asleep on the trail at %s. A ranger on patrol walked you down and drove you home to your cabin." % fell_asleep_at.trim_prefix("backcountry:")
 	elif passed_out and fell_asleep_at != "":
-		message = "You fell asleep at %s. A ranger drove you back to camp." % fell_asleep_at
+		message = "You fell asleep at %s. A ranger drove you home to your cabin." % fell_asleep_at
 	elif passed_out:
 		message = "You stayed out too late and passed out..."
+	if GuardianFeast.morning_after:
+		GuardianFeast.morning_after = false
+		message = GuardianFeast.MORNING_AFTER + " " + save_status
 	if message_extra != "":
 		message += "\n" + message_extra
 	var sky_note := Climate.forecast_note()
@@ -1702,6 +1718,28 @@ func _pump_preload() -> void:
 ## Makes sure the player isn't standing inside something solid (a spawn that
 ## landed in a tree, say): waits for physics, then looks outward in rings for
 ## the nearest free spot.
+## Puts the player on [param spawn_name] in region [param id] (here, or
+## another region with no trip or fade), with the view settled on them. The
+## opening moves them about under its own black with it.
+func place_player(id: String, spawn_name: String) -> void:
+	if region.region_id != id:
+		_enter_region(id, spawn_name)
+	else:
+		var spawn: Marker2D = region.get_spawn(spawn_name)
+		if spawn:
+			player.global_position = spawn.global_position
+		_arrived_at = player.global_position
+		_update_seam(true)
+		_fit_camera()
+		_settle_view()
+	await _unstick_player()
+
+
+## True while a door, trip or night's sleep is under way.
+func is_busy() -> bool:
+	return _busy
+
+
 func _unstick_player() -> void:
 	await get_tree().physics_frame
 	if not player.test_move(player.global_transform, Vector2.ZERO):
@@ -1772,7 +1810,8 @@ func _fit_camera(ease := false, soon := false) -> void:
 			maps.append(rect)
 			skies.append(SeamBackdrop.skies_of(r, rect))
 			places.append([r.region_id, r.hub_id])
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon)
+		var depths := all.map(func(r: Region) -> float: return SeamBackdrop.painting_depth(r))
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths))
 	else:
 		backdrop.cover(Rect2())
 

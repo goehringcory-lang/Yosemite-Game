@@ -101,6 +101,22 @@ var _home_at := HOME_FROM
 var _rain_stay := false
 var _region_dirty := true
 var _world: Node
+## Looking at you while you stand near (see _notice_player).
+var _noticing := false
+var _notice_check := 0.0
+var _noticed_at := -1000.0
+var _rest_facing := Vector2i.ZERO
+var _nod := 0.0
+## Bits of business (IdleHabits) still to play: [[col, seconds], ...].
+var _beats: Array = []
+var _glances := 0
+## A chat with someone standing beside them (see _chat).
+var _chat_with: NPC
+var _chat_lead := false
+var _chat_turns := 0
+var _chat_turn_left := 0.0
+var _chat_check := 0.0
+var _chat_rest := 0.0
 
 ## Visitors head home between these hours (each at their own time) and come
 ## back out in the morning; on a rainy day about half of them stay in.
@@ -126,6 +142,31 @@ const GLANCE_MAX := 11.0
 const GLANCE_HOLD := 1.4
 ## People with quests doze on their feet late at night: "Zzz" every DOZE s.
 const DOZE := 6.0
+## Anyone standing about turns to look at you once you're this close, and
+## looks away again once you're past the farther mark (so they don't flick
+## back and forth at the edge).
+const NOTICE_REACH := 56.0
+const NOTICE_LEAVE := 72.0
+## How often (seconds) they check where you are.
+const NOTICE_EVERY := 0.2
+## A first look (a nod, or a hop from someone with an errand) comes again only
+## after this long.
+const NOTICE_AGAIN := 20.0
+const NOD_TIME := 0.2
+## Business (IdleHabits) comes after this many glances round.
+const GLANCES_PER_HABIT := 3
+## Two people standing this close chat with each other now and then.
+const CHAT_REACH := 48.0
+## Only near enough to you to be seen.
+const CHAT_SEEN := 260.0
+const CHAT_EVERY := 2.0
+const CHAT_TURN := 1.6
+const CHAT_TURNS_MIN := 3
+const CHAT_TURNS_MAX := 5
+const CHAT_REST := 45.0
+## What they show while chatting: no words, so nothing new is written for
+## anyone.
+const CHAT_EMOTES := ["thinking", "glad", "question", "glad", "thinking", "sparkle"]
 ## A friend's wave lasts this long; their mouth moves this long a letter of
 ## their line (within TALK_MIN and TALK_MAX), opening and closing TALK_FPS
 ## times a second.
@@ -198,6 +239,10 @@ func _ready() -> void:
 	add_to_group("photo_subjects")
 	_glance = _rng.randf_range(GLANCE_MIN, GLANCE_MAX)
 	_doze = _rng.randf_range(0.0, DOZE)
+	# spread everyone's checks over the frames
+	_notice_check = float(absi(_name_hash) % 100) / 100.0 * NOTICE_EVERY
+	_chat_check = float(absi(_name_hash) % 100) / 100.0 * CHAT_EVERY
+	_chat_rest = _rng.randf_range(0.0, CHAT_REST * 0.5)
 
 
 ## What a camera pointed this way sees (Photos): them, if they're about.
@@ -229,6 +274,13 @@ func _idle_life(delta: float) -> void:
 		_speaking = maxf(_speaking - delta, 0.0)
 	if _pose_left > 0.0:
 		_pose_left = maxf(_pose_left - delta, 0.0)
+		if _pose_left == 0.0 and not _beats.is_empty():
+			_next_beat()
+	if _nod > 0.0:
+		_nod = maxf(_nod - delta, 0.0)
+		if _nod == 0.0 and _sprite:
+			_sprite.position.y = 0.0
+	_chat_rest = maxf(_chat_rest - delta, 0.0)
 	if _sprite == null or not visible:
 		return
 	var standing := velocity == Vector2.ZERO and _route.is_empty()
@@ -241,15 +293,29 @@ func _idle_life(delta: float) -> void:
 	_dozing = standing and dozing_now
 	if not standing:
 		_glance_back = Vector2i.ZERO
+		_noticing = false
+		_beats.clear()
+		_end_chat()
 		return
 	if _greet_friend():
 		return
+	if not _dozing and _notice_player(delta):
+		return
+	if _chat_with != null:
+		_chat(delta)
+		return
+	if not _dozing:
+		_look_for_chat(delta)
 	_glance -= delta
 	if _glance <= 0.0:
 		if _glance_back != Vector2i.ZERO:
 			facing = _glance_back
 			_glance_back = Vector2i.ZERO
 			_glance = _rng.randf_range(GLANCE_MIN, GLANCE_MAX)
+			_glances += 1
+			if _glances % GLANCES_PER_HABIT == 0 and not _dozing and _pose_left == 0.0 and character:
+				_beats = IdleHabits.beats_for(character.id, _rng)
+				_next_beat()
 		else:
 			_glance_back = facing
 			var turns: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
@@ -261,7 +327,179 @@ func _idle_life(delta: float) -> void:
 		_doze -= delta
 		if _doze <= 0.0:
 			_doze = DOZE
-			Emote.pop(self, "sleep")
+			Emote.ambient(self, "sleep")
+
+
+## Plays the next of [member _beats] (a column and how long it shows).
+func _next_beat() -> void:
+	if _beats.is_empty():
+		return
+	var beat: Array = _beats.pop_front()
+	_pose_col = int(beat[0])
+	_pose_left = float(beat[1])
+	_show_frame()
+
+
+## You, if you're about and free to wander (not in a conversation or a
+## scene), else null.
+func _free_player() -> Node2D:
+	if not is_instance_valid(_world):
+		_world = get_tree().get_first_node_in_group("world")
+	var player: Node2D = _world.player if _world and "player" in _world else null
+	if player == null or ("can_act" in player and not player.can_act):
+		return null
+	return player
+
+
+## Standing about, they turn to look at you as you come near and follow you
+## with their eyes while you're close, then turn back to what they were
+## looking at once you go. The first look (once in a while) is a nod, or a
+## hop from someone with an errand for you. True while they're looking.
+func _notice_player(delta: float) -> bool:
+	_notice_check -= delta
+	if _notice_check > 0.0:
+		return _noticing
+	_notice_check = NOTICE_EVERY
+	var player := _free_player()
+	var reach := NOTICE_LEAVE if _noticing else NOTICE_REACH
+	var near := player != null and player.global_position.distance_squared_to(global_position) <= reach * reach
+	if near and not _noticing:
+		_noticing = true
+		# back to where they faced before any glance round
+		_rest_facing = _glance_back if _glance_back != Vector2i.ZERO else facing
+		_glance_back = Vector2i.ZERO
+		_beats.clear()
+		_end_chat()
+		_look_at(player.global_position - global_position, true)
+		if _clock - _noticed_at >= NOTICE_AGAIN:
+			_noticed_at = _clock
+			_first_look()
+	elif near:
+		_look_at(player.global_position - global_position, false)
+	elif _noticing:
+		_noticing = false
+		facing = _rest_facing
+		_update_frame(false)
+	return _noticing
+
+
+## Turns to look along [param direction]. Unless [param snap], they keep
+## facing the way they are until you're clearly round the other side, so
+## walking past them on a slant doesn't make them flick back and forth.
+func _look_at(direction: Vector2, snap: bool) -> void:
+	var across := absf(direction.x)
+	var along := absf(direction.y)
+	var sideways := facing == Vector2i.LEFT or facing == Vector2i.RIGHT
+	var before := facing
+	if snap:
+		_face(direction)
+	elif sideways and along > across * 1.3:
+		facing = Vector2i.DOWN if direction.y > 0 else Vector2i.UP
+	elif not sideways and across > along * 1.3:
+		facing = Vector2i.RIGHT if direction.x > 0 else Vector2i.LEFT
+	elif sideways:
+		facing = Vector2i.RIGHT if direction.x > 0 else Vector2i.LEFT
+	else:
+		facing = Vector2i.DOWN if direction.y > 0 else Vector2i.UP
+	if facing != before:
+		_update_frame(false)
+
+
+## The first look as you come up: someone with an errand for you hops, and
+## anyone else gives a little nod.
+func _first_look() -> void:
+	if quest_marker and quest_marker.marker != "":
+		_hop()
+		return
+	_nod = NOD_TIME
+	if _sprite:
+		_sprite.position.y = 1.0
+	_show_frame()
+
+
+## Looks now and then for someone standing close by to chat with: they turn
+## to each other and take turns, their mouths going and a bubble now and
+## then (no words). Only in sight of you.
+func _look_for_chat(delta: float) -> void:
+	_chat_check -= delta
+	if _chat_check > 0.0 or _chat_rest > 0.0 or character == null:
+		return
+	_chat_check = CHAT_EVERY
+	var player := _free_player()
+	if player == null or player.global_position.distance_squared_to(global_position) > CHAT_SEEN * CHAT_SEEN:
+		return
+	for node in get_tree().get_nodes_in_group("talkers"):
+		var other := node as NPC
+		if other == null or other == self or not other.can_chat():
+			continue
+		if other.global_position.distance_squared_to(global_position) > CHAT_REACH * CHAT_REACH:
+			continue
+		_start_chat(other)
+		return
+
+
+## True if they're standing about and free for a chat.
+func can_chat() -> bool:
+	return character != null and visible and _sprite != null and not _talking and not _noticing \
+			and _chat_with == null and _chat_rest <= 0.0 and velocity == Vector2.ZERO and _route.is_empty() \
+			and not _dozing and _pose_left == 0.0
+
+
+func _start_chat(other: NPC) -> void:
+	_chat_with = other
+	_chat_lead = true
+	_chat_turns = _rng.randi_range(CHAT_TURNS_MIN, CHAT_TURNS_MAX)
+	_chat_turn_left = 0.0
+	other._chat_with = self
+	other._chat_lead = false
+	for person: NPC in [self, other]:
+		person._rest_facing = person._glance_back if person._glance_back != Vector2i.ZERO else person.facing
+		person._glance_back = Vector2i.ZERO
+		person._beats.clear()
+	_face(other.global_position - global_position)
+	other._face(global_position - other.global_position)
+	_update_frame(false)
+	other._update_frame(false)
+
+
+## One step of a chat (the one who started it keeps the turns).
+func _chat(delta: float) -> void:
+	if not is_instance_valid(_chat_with) or _chat_with._chat_with != self:
+		_end_chat()
+		return
+	if not _chat_lead:
+		return
+	_chat_turn_left -= delta
+	if _chat_turn_left > 0.0:
+		return
+	if _chat_turns <= 0:
+		_end_chat()
+		return
+	_chat_turns -= 1
+	_chat_turn_left = CHAT_TURN
+	# turns go back and forth, starting with whoever began it
+	var speaker: NPC = self if _chat_turns % 2 == 0 else _chat_with
+	speaker._speaking = CHAT_TURN * 0.7
+	if _rng.randf() < 0.6:
+		Emote.ambient(speaker, CHAT_EMOTES[_rng.randi() % CHAT_EMOTES.size()])
+
+
+## Ends a chat on both sides: each turns back the way they were facing and
+## rests a while before the next.
+func _end_chat() -> void:
+	var other := _chat_with
+	_chat_with = null
+	if other == null:
+		return
+	for person: NPC in [self, other]:
+		if not is_instance_valid(person):
+			continue
+		if person._chat_with == self or person == self:
+			person._chat_with = null
+			person._chat_rest = CHAT_REST
+			if person._rest_facing != Vector2i.ZERO and not person._noticing and not person._talking:
+				person.facing = person._rest_facing
+			person._update_frame(false)
 
 
 ## True late at night, when people with quests nod off at their spot.
@@ -288,7 +526,12 @@ func _greet_friend() -> bool:
 	_update_frame(false)
 	_pose_col = CharacterSheet.Col.ARMS_UP
 	_pose_left = WAVE_TIME
-	Emote.pop(self, "heart" if Friendship.hearts(character.id) >= 3 else "glad")
+	_noticing = true
+	_rest_facing = _glance_back if _glance_back != Vector2i.ZERO else facing
+	_glance_back = Vector2i.ZERO
+	_noticed_at = _clock
+	_end_chat()
+	Emote.ambient(self, "heart" if Friendship.hearts(character.id) >= 3 else "glad")
 	return true
 
 
@@ -545,7 +788,9 @@ func _physics_process(delta: float) -> void:
 		_target = _home
 		_wait = 0.0
 	if _wait > 0.0:
-		_wait -= delta
+		# they don't stroll off mid-chat, or while they're looking at you
+		if _chat_with == null and not _noticing:
+			_wait -= delta
 		if _wait <= 0.0:
 			_target = _home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.0) * radius
 			_stuck_time = 0.0
@@ -625,8 +870,10 @@ func _show_frame() -> void:
 		col = _pose_col
 	elif _speaking > 0.0:
 		col = CharacterSheet.Col.TALK if int(_speaking * TALK_FPS) % 2 == 0 else CharacterSheet.Col.STAND
-	elif _dozing or CharacterSheet.blinking(_clock, _name_hash):
+	elif _dozing or _nod > 0.0 or CharacterSheet.blinking(_clock, _name_hash):
 		col = CharacterSheet.Col.BLINK
+	elif CharacterSheet.breathing(_clock, _name_hash):
+		col = CharacterSheet.Col.BREATHE
 	if col == _last_col and facing == _last_facing:
 		return
 	_last_col = col
@@ -642,6 +889,15 @@ func _show_frame() -> void:
 func interact(player: Player) -> void:
 	_talking = true
 	_last_emote = ""
+	_end_chat()
+	_beats.clear()
+	_pose_left = 0.0
+	# afterwards they keep an eye on you, then turn back the way they were
+	if not _noticing:
+		_rest_facing = _glance_back if _glance_back != Vector2i.ZERO else facing
+	_glance_back = Vector2i.ZERO
+	_noticing = true
+	_noticed_at = _clock
 	_glance_back = Vector2i.ZERO
 	velocity = Vector2.ZERO
 	_face(player.global_position - global_position)
@@ -719,6 +975,15 @@ func receive_gift(player: Player) -> void:
 	if character == null or character.visitor or _talking:
 		return
 	_talking = true
+	_end_chat()
+	_beats.clear()
+	_pose_left = 0.0
+	# afterwards they keep an eye on you, then turn back the way they were
+	if not _noticing:
+		_rest_facing = _glance_back if _glance_back != Vector2i.ZERO else facing
+	_glance_back = Vector2i.ZERO
+	_noticing = true
+	_noticed_at = _clock
 	velocity = Vector2.ZERO
 	_face(player.global_position - global_position)
 	_update_frame(false)

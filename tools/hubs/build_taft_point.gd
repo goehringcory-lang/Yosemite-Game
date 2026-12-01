@@ -113,7 +113,7 @@ func _place_rim_features() -> void:
 	_info_sign("FissuresSign", foot(34, 15), "The Fissures",
 		"Deep, vertical fractures split the granite back from the lip of the cliff, dropping hundreds of feet straight down. Water freezing in old joints pried these blocks apart millimeter by millimeter. Mind your footing along the ledges.")
 	_info_sign("CrockerPointSign", foot(21, 10), "Profile Cliff",
-		"The sheer cliff just west of Taft Point, named for the face its edge makes seen from the Valley floor. The Pohono Trail goes on west from here, down over Bridalveil Creek and out to Dewey and Crocker Points.")
+		"The sheer cliff just west of Taft Point, named for the face its edge makes when seen from the Valley floor. The Pohono Trail goes on west from here, down over Bridalveil Creek and out to Dewey and Crocker Points.")
 	_info_sign("RooseveltMeadowSign", foot(46, 33), "Roosevelt Meadow",
 		"A high red-fir glade fed by snowmelt springs. In summer, corn lilies and shooting stars crowd the wet grass, and great gray owls slip out of the firs at dusk to hunt voles.")
 	_info_sign("PohonoRimSign", foot(86, 30), "Pohono Trail",

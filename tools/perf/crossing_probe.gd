@@ -414,8 +414,10 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 func _laid(world: Node) -> Dictionary:
 	var out := {}
 	var regions: Array = [world.region]
-	if world.seam and is_instance_valid(world.seam.neighbor) and world.seam.neighbor.is_inside_tree():
-		regions.append(world.seam.neighbor)
+	# the seam's area and, in the Valley atlas, the areas laid round it
+	for r: Region in world.laid_neighbors():
+		if r.is_inside_tree():
+			regions.append(r)
 	for r in regions:
 		var rect: Rect2 = r.get_bounds()
 		rect.position += r.global_position + _acc

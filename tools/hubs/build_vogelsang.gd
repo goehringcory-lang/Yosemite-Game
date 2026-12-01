@@ -230,7 +230,7 @@ func _place_camp() -> void:
 	decor("Woodpile", TM + "woodpile.png", foot(36, 61), Vector2(28, 8))
 	decor("Restroom", VG + "restroom.png", foot(27, 56), Vector2(30, 10))
 	sign_prop("JunctionSign", VG + "junction_steel.png", foot(40, 46.5), Vector2(8, 4), "Trail junction",
-		"Steel signs at the camp: north over Tuolumne Pass and down Rafferty Creek to Tuolumne Meadows, 7.2 miles; south-west down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles; south up to Vogelsang Pass, and on down Lewis Creek; east to Evelyn Lake and Ireland Lake.")
+		"Steel signs at the camp: north over Tuolumne Pass and down Rafferty Creek to Tuolumne Meadows, 7.2 miles; southwest down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles; south up to Vogelsang Pass, and on down Lewis Creek; east to Evelyn Lake and Ireland Lake.")
 	sign_prop("CampSign", VG + "camp_sign.png", foot(48.5, 46), Vector2(60, 4), "Vogelsang High Sierra Camp",
 		"Elevation 10,300 feet: the highest of the five High Sierra Camps. The camp began in 1924 down at Boothe Lake and has stood here on Fletcher Creek since 1940. Canvas tent cabins, a hot supper and breakfast, and no road for seven miles in any direction.")
 	_info_sign("CorralSign", foot(29, 47.5), "Packers' hitch rail",
@@ -275,7 +275,7 @@ func _krummholz(x: float, y: float) -> void:
 
 func _place_lakes_and_signs() -> void:
 	_info_sign("FletcherLakeSign", foot(57, 50), "Fletcher Lake",
-		"10,157 feet, with a grassy shore and the broad grey wall of Fletcher Peak rising 1,250 feet straight out of its south side. The cascade on the east side comes down from Townsley Lake.")
+		"10,157 feet, with a grassy shore and the broad gray wall of Fletcher Peak rising 1,250 feet straight out of its south side. The cascade on the east side comes down from Townsley Lake.")
 	_info_sign("FletcherPeakSign", foot(60, 61), "Fletcher Peak",
 		"11,410 feet of granodiorite, square-shouldered and streaked dark by meltwater. Snow lies in its gullies well into August.")
 	_info_sign("TuolumnePassSign", foot(60, 30), "Tuolumne Pass",
@@ -289,7 +289,7 @@ func _place_lakes_and_signs() -> void:
 	_info_sign("VogelsangPassSign", foot(55, 116), "Vogelsang Pass",
 		"About 10,680 feet, between Vogelsang and Fletcher Peaks. South, the Clark Range, Parsons Peak and Simmons Peak; the trail goes on down Lewis Creek to Merced Lake, 8.4 miles from camp.")
 	_info_sign("VogelsangPeakSign", foot(48, 104), "Vogelsang Peak",
-		"11,498 feet, named for Charles A. Vogelsang of the California Fish and Game Commission. A long snowfield lies under its north-east ridge into summer.")
+		"11,498 feet, named for Charles A. Vogelsang of the California Fish and Game Commission. A long snowfield lies under its northeast ridge into summer.")
 	_info_sign("FletcherCreekSign", foot(26, 75), "Fletcher Creek",
 		"Fletcher Lake's outlet, sliding over the slabs below camp and on down past Emeric Lake to the Merced River.")
 	# Fletcher Lake: trout.

@@ -11,7 +11,7 @@ size = Vector2(56, 44)
 [node name="CurryVillageDoors" type="Node2D" unique_id=1768738169]
 
 [node name="DoorToCurryRegistration" type="StaticBody2D" parent="." unique_id=1639364494]
-position = Vector2(1104, 1120)
+position = Vector2(1104, 1184)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_f2udv")
@@ -29,10 +29,10 @@ position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_1rc6m")
 
 [node name="curry_registration_door" type="Marker2D" parent="." unique_id=1648304840]
-position = Vector2(1104, 1160)
+position = Vector2(1104, 1224)
 
 [node name="DoorToCurryPavilion" type="StaticBody2D" parent="." unique_id=1021131963]
-position = Vector2(1488, 1120)
+position = Vector2(1488, 1184)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_f2udv")
@@ -50,4 +50,4 @@ position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_wewi3")
 
 [node name="curry_pavilion_door" type="Marker2D" parent="." unique_id=1841345623]
-position = Vector2(1488, 1160)
+position = Vector2(1488, 1224)

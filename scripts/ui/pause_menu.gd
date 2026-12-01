@@ -28,8 +28,8 @@ const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again 
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
@@ -46,6 +46,7 @@ const SETTING_HELP := [
 	"Smooth letters are easiest to read; pixel letters match the art.",
 	"Low uses a simpler renderer for older computers. A change takes effect when you next start the game.",
 	"Trees and plants sway and gusts cross the grass. Off keeps them still.",
+	"The view gives a small shake at a few big moments: thunder, a wax box flaring, a big fish landed. Off keeps it still.",
 	"Little signs at the screen's edge point to Half Dome, El Capitan and the other landmarks, a ? to places you haven't found, and a pin to whatever you track on the park map.",
 	"Show a region's name across the screen the first time you arrive.",
 	"How loud the whole game is.",
@@ -61,6 +62,8 @@ const CONTROLS_PER_COLUMN := 10
 const CONTROLS_RESET := "Reset keys"
 const CONTROLS_BACK := "Back"
 const CONTROLS_NOTE := "Menus also take the arrows, Enter, and Esc. Climbing: E eats or chalks up, Esc retreats."
+## The same note when playing on a gamepad, whose buttons stay as they are.
+const CONTROLS_NOTE_PAD := "These are the keyboard's keys; a gamepad's buttons stay put. B goes back, Start closes the menu."
 const LISTEN_TEXT := "Press a key for %s.  Esc keeps the old one."
 const RESERVED_TEXT := "Esc, Enter, Tab, and the arrows stay with the menus."
 ## A line that plays at the chosen text speed while Text speed is selected.
@@ -147,6 +150,9 @@ func _ready() -> void:
 	add_to_group("pause_menu")
 	Settings.ensure_loaded()
 	Settings.apply(get_window())
+	# in the field the world dims behind the menu; the title has its own veil
+	if not get_parent() is TitleScreen:
+		MenuInput.add_shade(self)
 	_panel = PanelContainer.new()
 	_panel.position = PANEL_POS
 	_panel.custom_minimum_size = PANEL_SIZE
@@ -217,7 +223,7 @@ func _build_main() -> Control:
 	_goal_label.custom_minimum_size.x = PANEL_SIZE.x - 16 - CARD_WIDTH - 8
 	page.add_child(_goal_label)
 	page.add_child(_spacer(4))
-	var note := _label("Save here any time. Sleeping in your tent saves too.", DIM)
+	var note := _label("Save here any time. Going to bed saves too.", DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = _goal_label.custom_minimum_size.x
 	page.add_child(note)
@@ -561,9 +567,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _listening >= 0:
 		_listen_input(event)
 		return
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
 		Sound.play("ui_back")
 		_back()
+		return
+	if event.is_action_pressed("pause"):
+		# Start shuts the whole menu from any page (B steps back one).
+		Sound.play("ui_back")
+		close()
 		return
 	match _page:
 		Page.MAIN:
@@ -849,6 +860,7 @@ func _settings_input(event: InputEvent) -> void:
 		return
 	if change == 0 and MenuInput.confirm(event):
 		if _settings_cursor == Setting.BACK:
+			Sound.play("ui_back")
 			if _settings_only:
 				close()
 				return
@@ -912,6 +924,8 @@ func change_setting(which: int, step: int) -> void:
 			Settings.auto_run = not Settings.auto_run
 		Setting.WIND:
 			Settings.wind = not Settings.wind
+		Setting.SCREEN_SHAKE:
+			Settings.screen_shake = not Settings.screen_shake
 		Setting.WAYFINDING:
 			Settings.wayfinding = not Settings.wayfinding
 		Setting.ARRIVAL_TITLES:
@@ -931,6 +945,8 @@ func change_setting(which: int, step: int) -> void:
 	Sound.apply_volumes()
 	if which in [Setting.MASTER_VOLUME, Setting.EFFECTS_VOLUME]:
 		Sound.play("ui_select", 0.0, 0.0) # a sample at the new level
+	else:
+		Sound.play("ui_select", -4.0, 0.03) # a click for the choice changed
 	var hud := get_tree().get_first_node_in_group("hud") as HUD
 	if hud:
 		hud.refresh_settings()
@@ -963,7 +979,7 @@ func _refresh() -> void:
 		elif i == Option.QUIT_TITLE and _confirm_quit and i == _cursor:
 			text = TITLE_SAVED if _just_saved else TITLE_CONFIRM
 		_set_choice(_option_labels[i], text, i == _cursor)
-	_goal_label.text = HUD.objective_text() if HUD.objective_text() != "" else "Explore, and talk to people around the valley."
+	_goal_label.text = HUD.objective_text() if HUD.objective_text() != "" else "Explore, and talk to people around the Valley."
 	_card_face.texture = Portraits.for_speaker("You")
 	_card_date.text = "%s, Year %d" % [GameClock.get_date_string(), GameClock.year]
 	if PlayerLook.player_name != "":
@@ -1006,6 +1022,8 @@ func _refresh_controls() -> void:
 		_control_note.text = LISTEN_TEXT % Settings.BINDINGS[_listening].name
 	elif _controls_message != "":
 		_control_note.text = _controls_message
+	elif ButtonHints.gamepad(get_tree()):
+		_control_note.text = CONTROLS_NOTE_PAD
 	else:
 		_control_note.text = CONTROLS_NOTE
 
@@ -1046,7 +1064,7 @@ func _refresh_slots() -> void:
 		SlotMode.SAVE when _save_note != "":
 			_slot_note.text = _save_note
 		SlotMode.SAVE:
-			_slot_note.text = "Save into any slot. Saving in another slot keeps this game there from now on, and sleeping in your tent saves there too."
+			_slot_note.text = "Save into any slot. Saving in another slot keeps this game there from now on, and going to bed saves there too."
 		SlotMode.LOAD:
 			_slot_note.text = "Pick a game to carry on."
 		SlotMode.NEW:
@@ -1100,6 +1118,8 @@ func _setting_value(which: int) -> String:
 			value = "On" if Settings.auto_run else "Off"
 		Setting.WIND:
 			value = "On" if Settings.wind else "Off"
+		Setting.SCREEN_SHAKE:
+			value = "On" if Settings.screen_shake else "Off"
 		Setting.WAYFINDING:
 			value = "On" if Settings.wayfinding else "Off"
 		Setting.ARRIVAL_TITLES:
@@ -1164,7 +1184,7 @@ func _footer_text() -> String:
 			return "[%s] Choose   [%s] Change   [%s] Back" % [choose, MenuInput.button(tree, "Left/Right", "D-pad L/R"), back]
 		Page.CONTROLS:
 			if _listening >= 0:
-				return "Press any key   [Esc] Cancel"
+				return "Press any key   [%s] Cancel" % back
 			return "[%s] Choose   [%s] Change key   [%s] Back" % [MenuInput.button(tree, "Arrows", "D-pad"), ok, back]
 		Page.SLOTS:
 			return "[%s] Choose   [%s] %s   [%s] Back" % [choose, ok, ["Save here", "Load", "Start here"][_slot_mode], back]

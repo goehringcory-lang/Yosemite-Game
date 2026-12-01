@@ -221,6 +221,6 @@ func press() -> void:
 func _input(event: InputEvent) -> void:
 	if Engine.get_process_frames() == _opened_frame:
 		return
-	if MenuInput.confirm(event) or event.is_action_pressed("ui_cancel"):
+	if MenuInput.confirm(event) or MenuInput.back(event):
 		get_viewport().set_input_as_handled()
 		press()

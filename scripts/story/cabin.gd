@@ -68,7 +68,7 @@ static func build(region: Node) -> void:
 	cabin.position = POS
 	region.entities.add_child(cabin)
 	region.entities.add_child(CabinPorch.make())
-	for id: String in ["porch_chair", "mailbox"]:
+	for id: String in CabinPiece.OUTSIDE_AT:
 		region.entities.add_child(CabinPiece.make(Camp.get_piece(id), POS + CabinPiece.OUTSIDE_AT[id]))
 
 
@@ -154,6 +154,8 @@ func _draw() -> void:
 		_draw_window_box(-47.0)
 	if Camp.has("porch"):
 		_draw_porch()
+	elif Camp.has("stone_steps"):
+		pass # Anderson's granite steps are a CabinPiece of their own
 	else:
 		# a flat stone for a doorstep
 		draw_rect(Rect2(-14, 0, 28, 6).grow(1), INK)
@@ -372,7 +374,9 @@ func _draw_porch() -> void:
 		draw_rect(Rect2(x, deck.position.y, 1, deck.size.y), PLANK.darkened(0.28))
 	draw_rect(Rect2(deck.position.x, deck.position.y, deck.size.x, 2), PLANK_HI)
 	draw_rect(Rect2(deck.position.x, deck.end.y - 3, deck.size.x, 3), PLANK.darkened(0.35))
-	# steps down to the yard
+	# steps down to the yard (granite ones, once Anderson has set them)
+	if Camp.has("stone_steps"):
+		return
 	for i in 2:
 		var s := Rect2(-16 + i * 2, 16 + i * 4, 32 - i * 4, 4)
 		draw_rect(s.grow(1), INK)

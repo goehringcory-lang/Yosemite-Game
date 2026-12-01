@@ -249,18 +249,18 @@ const EPILOGUE := [
 ]
 
 ## The line after the last page: the Register is done, the mystery isn't.
-const AFTER_EPILOGUE := "The Guardian's Register is finished, with your page at the back. But the valley's Guardian is still missing, and the press book's old labels still say \"Collected for the Guardian of Yosemite.\""
+const AFTER_EPILOGUE := "The Guardian's Register is finished, with your page at the back. But the Valley's Guardian is still missing, and the press book's old labels still say \"Collected for the Guardian of Yosemite.\""
 
 ## What Galen Clark says once the Register is finished.
 const AFTER_LAST_PAGE := [
 	"The book's yours now. I read it some evenings, the parts that aren't mine especially.",
-	"The valley keeps going. So should you: there's always someone new on the trail with a story.",
+	"The Valley keeps going. So should you: there's always someone new on the trail with a story.",
 ]
 
 ## What he says once the lost Guardian is found.
 const AFTER_FINALE := [
 	"Guardian. It suits you better than it ever suited me.",
-	"The valley keeps going. So should you: there's work in every season, and someone in each one who could use your hands.",
+	"The Valley keeps going. So should you: there's work in every season, and someone in each one who could use your hands.",
 ]
 ## The Guardian's Year ends with Clark's quest of that name.
 const GUARDIAN_YEAR_QUEST := "clark_guardian_year"
@@ -382,6 +382,10 @@ func main_objective() -> Dictionary:
 				objective += " (The Tioga Road to the high country closes on Fall %d.)" % TIOGA_CLOSES_DAY
 			return {"quest": quest, "objective": objective}
 	# Between quests: point at the next person on the main line.
+	# One that's only given in another season (the Guardian's Rounds, in
+	# summer) gives way to the next that can be done now, and is named only
+	# if nothing else is left.
+	var later := {}
 	for quest: QuestData in QUESTS:
 		if not quest.main_line or is_completed(quest.id):
 			continue
@@ -407,6 +411,10 @@ func main_objective() -> Dictionary:
 			var next_giver := get_character(quest.giver)
 			return {"quest": quest, "objective": "Before %s will take you on, finish %s" % [
 				next_giver.display_name if next_giver else quest.giver, ", ".join(titles)]}
+		if unmet.is_empty() and not quest.is_offered_in(GameClock.season):
+			if later.is_empty():
+				later = {"quest": quest, "objective": "In %s, talk to %s" % [_seasons_text(quest), _who_and_where(quest.giver)]}
+			continue
 		if unmet.is_empty():
 			var objective := "Talk to %s" % _who_and_where(quest.giver)
 			# Muir waits up in Tuolumne, and the Tioga Road shuts for winter.
@@ -415,7 +423,16 @@ func main_objective() -> Dictionary:
 			elif quest.id == "muir_cathedral" and GameClock.season == GameClock.Season.FALL:
 				objective += ". Go soon: the Tioga Road closes for winter on Fall %d." % TIOGA_CLOSES_DAY
 			return {"quest": quest, "objective": objective}
-	return {}
+	return later
+
+
+## The seasons [param quest] is given in, as words ("summer", "spring or fall").
+static func _seasons_text(quest: QuestData) -> String:
+	var names := PackedStringArray()
+	for season in 4:
+		if quest.is_offered_in(season):
+			names.append(GameClock.SEASON_NAMES[season].to_lower())
+	return " or ".join(names)
 
 
 ## The day of fall the Tioga Road closes (Park.SEASONAL).
@@ -443,7 +460,7 @@ func snowed_in_text() -> String:
 	var meanwhile := things_to_do_now(3)
 	if not meanwhile.is_empty():
 		text += " Meanwhile: %s." % ", ".join(meanwhile)
-	text += " Or sleep through to the thaw in your tent."
+	text += " Or sleep through to the thaw in your cabin."
 	return text
 
 
@@ -566,7 +583,7 @@ func write_final_entry(index: int) -> Array[Dictionary]:
 		leafing += " Tenaya's page is still at the front, where Clark put it."
 	lines.append({"speaker": "", "text": leafing})
 	_add_lines(lines, clark_name, EPILOGUE)
-	lines.append({"speaker": "", "text": "The season turns. Looking after the valley doesn't end, and it was never one person's job."})
+	lines.append({"speaker": "", "text": "The season turns. Looking after the Valley doesn't end, and it was never one person's job."})
 	lines.append({"speaker": "", "text": AFTER_EPILOGUE})
 	# Point the way to what the cave still waits on, so the end of the book
 	# isn't a dead end.
@@ -851,6 +868,11 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 		_add_lines(lines, speaker, AFTER_FINALE if is_completed(FINALE_QUEST) else AFTER_LAST_PAGE)
 	elif seasonal and not seasonal.out_of_season.is_empty():
 		_add_lines(lines, speaker, seasonal.out_of_season)
+		# and what can be done meanwhile (Clark's Rounds wait for summer,
+		# but the last page waits on people you can go and see now)
+		var meanwhile := waiting_hint(character_id)
+		if meanwhile != "":
+			_add_lines(lines, speaker, [meanwhile])
 	elif lines.is_empty() and character:
 		# News of the main line first, once; then their usual lines.
 		var beat := character.latest_beat(is_completed)
@@ -954,6 +976,10 @@ func _give_rewards(quest: QuestData) -> String:
 	var camp := Camp.reward_line(quest.id)
 	if camp != "":
 		text += " " + camp
+	# a step up from camper to local to resident, said once
+	var settled := Camp.residency_news()
+	if settled != "":
+		text += " " + settled
 	var perk := Perks.quest_perk_line(quest.id)
 	if perk != "":
 		text += " " + perk
@@ -980,7 +1006,13 @@ func load_data(data: Dictionary) -> void:
 	active = {}
 	var saved: Dictionary = data.get("active", {})
 	for id in saved:
-		active[str(id)] = int(saved[id])
+		# A save from before a quest was rewritten can name a quest that's
+		# gone, or a step past its last one: drop the one, and put the other
+		# on its last step, so talking to anyone doesn't break.
+		var quest := get_quest(str(id))
+		if quest == null or quest.steps.is_empty():
+			continue
+		active[str(id)] = clampi(int(saved[id]), 0, quest.steps.size() - 1)
 	completed.assign(data.get("completed", []))
 	climbed.assign(data.get("climbed", []))
 	unlocks.assign(data.get("unlocks", []))

@@ -244,7 +244,9 @@ func _trail_markers_and_exits() -> void:
 	place("Stoneman Bridge", _trail_river_x0 + _trail_river_w / 2.0, DECK_ROW + 0.5, 9)
 	place("Far bank", 62, 14, 12, false)
 	region_exit("ToHomestead", tile_pos(13.5, TH - 0.5), Vector2(48, 12), "Lamon Homestead", "lamon_homestead", "north_gate")
-	region_exit("ToAhwahnee", tile_pos(63.5, 0.0), Vector2(48, 12), "The Ahwahnee", "the_ahwahnee", "south_entry")
+	(_exits.get_node("ToHomestead") as Node).set("minutes", 10)
+	region_exit("ToAhwahnee", tile_pos(63.5, 0.0), Vector2(48, 12), "The Ahwahnee", "the_ahwahnee", "ahwahnee_trail")
+	(_exits.get_node("ToAhwahnee") as Node).set("minutes", 10)
 
 
 # ================================================================ GROUNDS
@@ -510,7 +512,7 @@ func _grounds_scenery() -> void:
 
 
 func _grounds_markers_and_exits() -> void:
-	marker("south_entry", _cx, 61)
+	marker("south_entry", _cx + 0.5, 61)
 	marker("west_road", 3, 58)
 	marker("front_door", _cx, HOTEL_BASE_ROW + 3)
 	marker("entrance_circle", _cx, 46)
@@ -520,6 +522,15 @@ func _grounds_markers_and_exits() -> void:
 	marker("cascade", int(_land_consts.get("POOL_POS", Vector2i(416, 210)).x / T), 18)
 	# Where you come out of the Guardian's cave (tools/hubs/build_guardian_cave.gd).
 	marker("cave_mouth", 70, 15)
+	# The Ahwahnee Trail: a side trail along the meadows to Stoneman Bridge and
+	# the homestead, its own map a short walk away (the way to Curry Village is
+	# straight on south over the bridge).
+	marker("ahwahnee_trail", 90, 59)
+	var trail := instance_scene("res://scenes/objects/region_door.tscn", tile_pos(90, 57), "AhwahneeTrail")
+	trail.set("label", "Ahwahnee Trail, along the meadows to Stoneman Bridge")
+	trail.set("target_region", "ahwahnee_trail")
+	trail.set("target_spawn", "north_entry")
+	trail.set("minutes", 10)
 	place("The Ahwahnee", _cx, 38, 22)
 	place("Entrance Circle", _cx, 42, 8, false)
 	place("Rose Garden", 69, 42, 8)
@@ -527,7 +538,7 @@ func _grounds_markers_and_exits() -> void:
 	place("East Lawn", 89, 42, 12)
 	place("Royal Arch Cascade", int(_land_consts.get("POOL_POS", Vector2i(416, 210)).x / T), 17, 9)
 	place("Royal Arches", 58, 8, 30)
-	region_exit("ToStonemanBridge", tile_pos(_cx + 0.5, GH - 0.5), Vector2(64, 12), "Stoneman Bridge", "ahwahnee_trail", "north_entry")
+	region_exit("ToStonemanBridge", tile_pos(_cx + 0.5, GH - 0.5), Vector2(64, 12), "Stoneman Bridge", "curry_village", "stoneman_bridge")
 	region_exit("NorthsideDriveWest", tile_pos(0, 58), Vector2(12, 56), "Northside Drive", "ahwahnee_meadow", "east")
 
 
@@ -557,34 +568,21 @@ func _patch_homestead() -> void:
 			if ground.get_cell_atlas_coords(Vector2i(x, y)) != dirt_atlas:
 				ground.set_cell(Vector2i(x, y), dirt_src, dirt_atlas)
 				changed = true
-	if not root.has_node("Exits/NorthToAhwahnee"):
-		var exit_area := Area2D.new()
-		exit_area.name = "NorthToAhwahnee"
-		exit_area.set_script(load("res://scripts/world/region_exit.gd"))
-		exit_area.position = Vector2(160, 6)
-		exit_area.set("label", "The Ahwahnee")
-		exit_area.set("target_region", "ahwahnee_trail")
-		exit_area.set("target_spawn", "south_entry")
-		var shape := CollisionShape2D.new()
-		shape.name = "Shape"
-		var r := RectangleShape2D.new()
-		r.size = Vector2(28, 10)
-		shape.shape = r
-		exit_area.add_child(shape)
-		root.get_node("Exits").add_child(exit_area)
+	# Lamon's north edge meets Upper Pines in the one-map Valley, so the trail
+	# to the Ahwahnee is a signed gate (a short fade), not a walking exit.
+	if not root.has_node("Spawns/north_gate"):
 		var spawn := Marker2D.new()
 		spawn.name = "north_gate"
-		spawn.position = Vector2(160, 30)
+		spawn.position = Vector2(160, 72)
 		root.get_node("Spawns").add_child(spawn)
 		var door: Node2D = (load("res://scenes/objects/region_door.tscn") as PackedScene).instantiate()
 		door.name = "NorthTrailSign"
-		door.position = Vector2(184, 22)
-		door.set("label", "The Ahwahnee")
+		door.position = Vector2(184, 52)
+		door.set("label", "Ahwahnee Trail, across Stoneman Meadow to the hotel")
 		door.set("target_region", "ahwahnee_trail")
 		door.set("target_spawn", "south_entry")
+		door.set("minutes", 10)
 		root.get_node("Entities").add_child(door)
-		exit_area.owner = root
-		shape.owner = root
 		spawn.owner = root
 		door.owner = root
 		changed = true

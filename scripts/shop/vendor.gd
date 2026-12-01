@@ -233,6 +233,7 @@ static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet :
 			GearSale.note_trade(data, offer)
 			Sound.play("trade", -3.0, 0.04)
 		if paid.is_empty():
+			Sound.play("ui_back", -6.0)
 			var short := "That's more than your pack's worth to me. Come back with more to trade." if offer.trade.is_empty() \
 				else "Bring me %s and it's yours." % Barter.describe(offer.trade)
 			await box.say([{"speaker": keeper, "text": short}])

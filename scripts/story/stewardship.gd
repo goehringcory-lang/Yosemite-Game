@@ -30,7 +30,7 @@ const TASKS := {
 	"mist_steps": {"verb": "Reset the step", "minutes": 30, "where": "the foot of the Mist Trail, Happy Isles"},
 	"meadow_weeds": {"verb": "Pull", "minutes": 15, "where": "Cook's Meadow, Yosemite Village"},
 	"meadow_paths": {"verb": "Rope off the shortcut", "minutes": 20, "where": "Cook's Meadow, Yosemite Village"},
-	"grove_fuel": {"verb": "Clear the fuel", "minutes": 40, "where": "round the Grizzly Giant, Mariposa Grove"},
+	"grove_fuel": {"verb": "Clear the fuel", "minutes": 40, "where": "around the Grizzly Giant, Mariposa Grove"},
 	"grove_burn": {"verb": "Light the burn", "minutes": 180, "where": "below the Grizzly Giant, Mariposa Grove"},
 	"bear_boxes": {"verb": "Set a bear box", "minutes": 30, "where": "Camp 4, Curry Village, Upper Pines and Housekeeping Camp"},
 }
@@ -44,7 +44,7 @@ const WEEDS := {
 	"bull_thistle": {"name": "bull thistle", "native": "broadleaf_lupine",
 		"tell": "it comes up where the lupine should be, spiny all over, with a purple brush on top"},
 	"velvet_grass": {"name": "velvet grass", "native": "deergrass",
-		"tell": "the native bunchgrass stands in tall clumps; this one is soft and grey-green, and it creeps until nothing else is left"},
+		"tell": "the native bunchgrass stands in tall clumps; this one is soft and gray-green, and it creeps until nothing else is left"},
 }
 
 ## Every work spot: its id (unique, and the key it's saved under), task,
@@ -70,16 +70,16 @@ const SPOTS := [
 	{"id": "grove_fuel_4", "task": "grove_fuel", "region": "mariposa_grove", "pos": Vector2(3020, 2180), "kind": "fuel"},
 	{"id": "grove_burn", "task": "grove_burn", "region": "mariposa_grove", "pos": Vector2(3080, 2120), "kind": "burn"},
 	{"id": "bear_box_camp4", "task": "bear_boxes", "region": "yosemite_village", "pos": Vector2(624, 624), "kind": "bear_box"},
-	{"id": "bear_box_curry", "task": "bear_boxes", "region": "curry_village", "pos": Vector2(1328, 688), "kind": "bear_box"},
-	{"id": "bear_box_pines", "task": "bear_boxes", "region": "upper_pines", "pos": Vector2(656, 512), "kind": "bear_box"},
+	{"id": "bear_box_curry", "task": "bear_boxes", "region": "curry_village", "pos": Vector2(1328, 1904), "kind": "bear_box"},
+	{"id": "bear_box_pines", "task": "bear_boxes", "region": "upper_pines", "pos": Vector2(656, 1152), "kind": "bear_box"},
 	{"id": "bear_box_housekeeping", "task": "bear_boxes", "region": "housekeeping_camp", "pos": Vector2(720, 272), "kind": "bear_box"},
 ]
 
 ## What the HUD says when a spot is done, by kind. Weeds say their own.
 const DONE_TEXT := {
-	"step": "The block drops onto its bed with a thud you feel in your boots. You stamp the gravel in round it. It doesn't rock.",
+	"step": "The block drops onto its bed with a thud you feel in your boots. You stamp the gravel in around it. It doesn't rock.",
 	"path": "Two stakes, a rope between them, and a card: Closed for restoration. The worn strip will grow back if people let it.",
-	"fuel": "You drag the dead branches and the deep needle litter back from the trunk, and rake a bare line round the tree. The bark is a foot thick and scarred black from fires older than the park.",
+	"fuel": "You drag the dead branches and the deep needle litter back from the trunk, and rake a bare line around the tree. The bark is a foot thick and scarred black from fires older than the park.",
 	"burn": "The crew calls it, and you walk the drip torch along the line. The fire creeps low through the needles, popping and smoking, never higher than your knee. By dusk the grove floor is black, and the giants stand in it untouched.",
 	"bear_box": "You bolt the new steel locker to its pad, stow the cooler and the bag of groceries that were sitting out, and latch it. A card on the lid says why. A black bear can smell a candy wrapper from a long way off.",
 }
@@ -92,7 +92,7 @@ const SIGN_NOTES := {
 	"yosemite_village": {"CooksMeadowSign": ["enid_cooks_meadow",
 		"Ropes close the old shortcuts across the meadow so the wet ground can heal. Thank you for staying on the boardwalk."]},
 	"mariposa_grove": {"Sign_Grizzly_Giant": ["clark_grove_fire",
-		"The ground round the Grizzly Giant is black from a prescribed fire. Sequoias need it: the heat opens their cones and bares the soil their seedlings need."]},
+		"The ground around the Grizzly Giant is black from a prescribed fire. Sequoias need it: the heat opens their cones and bares the soil their seedlings need."]},
 }
 
 ## Spot id -> {"season", "year"} it was done in.
