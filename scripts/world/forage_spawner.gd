@@ -47,6 +47,12 @@ const PLACE_TRIES := 12
 ## The game day this forage was spawned on (see _today()); -1 = never.
 var spawned_day := -1
 
+## Not 0 to place the day's forage the same way every time (it is seeded from
+## this and the region's name instead of from the clock): the renderer tour
+## sets it, so a berry that landed in one run's picture and not the next's
+## doesn't read as a difference between renderers.
+static var fixed_seed := 0
+
 var _rng := RandomNumberGenerator.new()
 ## Bumped by clear(), so a respawn that's still waiting gives way to a newer
 ## respawn or a loaded save.
@@ -76,6 +82,11 @@ func respawn() -> void:
 	if generation != _generation or not is_inside_tree():
 		return
 	spawned_day = _today()
+	if fixed_seed != 0:
+		var owner_region := get_parent()
+		while owner_region and not owner_region is Region:
+			owner_region = owner_region.get_parent()
+		_rng.seed = hash("%d@%s" % [fixed_seed, (owner_region as Region).region_id if owner_region else ""])
 	var habitats := _find_habitats()
 	var taken := _keep_clear()
 	for item in ItemDB.forage_items():

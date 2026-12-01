@@ -21,7 +21,9 @@ fi
 # forever) is stopped after this many seconds, so the rest still run.
 TEST_TIMEOUT="${TEST_TIMEOUT:-300}"
 # transitions_test walks every exit in the park, so it grows with each new
-# area (289 s with 60-odd regions); it gets twice the time.
+# area (289 s with 60-odd regions); it gets twice the time. So does the
+# climbing screen test: it draws on a software renderer, and on CI it took
+# anywhere from 184 s to 293 s, too close to the 300 s limit.
 LONG_TEST_TIMEOUT="${LONG_TEST_TIMEOUT:-600}"
 
 failed=()
@@ -30,7 +32,7 @@ run() {
 	shift
 	local start=$SECONDS
 	local limit="$TEST_TIMEOUT"
-	if [ "$name" = "transitions_test" ]; then
+	if [ "$name" = "transitions_test" ] || [ "$name" = "climb_screen_test" ]; then
 		limit="$LONG_TEST_TIMEOUT"
 	fi
 	# A script that fails to compile can leave every check passing, so a
