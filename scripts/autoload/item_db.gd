@@ -114,6 +114,8 @@ const ITEMS := [
 	# Village Store trail food (see data/shops/village_store.tres)
 	preload("res://data/food/trail_mix.tres"),
 	preload("res://data/food/dried_apples.tres"),
+	# ...and the bottle of whiskey Cobble wants for Megatron night
+	preload("res://data/story_items/whiskey.tres"),
 	# Camp Curry Store food (see data/shops/curry_store.tres)
 	preload("res://data/food/pilot_bread.tres"),
 	preload("res://data/food/cheddar_wedge.tres"),

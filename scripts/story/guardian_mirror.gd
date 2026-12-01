@@ -70,6 +70,7 @@ const GATHERING := [
 	["francois_matthes", "Rivers, glaciers, and now you. Every era leaves a careful mark on the Valley."],
 	["arthur_bellamy", "Every train I ever signed for brought something the Valley needed. Turns out the best arrival walked in on foot."],
 	["marit_solberg", "Kick, and glide. I said it to you once at Badger Pass. You were listening the whole time, weren't you?"],
+	["cobble", "Fourteen years I held that torch for Megatron. Then I handed it to you. Best trade I ever made, and I've traded for a lot of King Cobra."],
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],
 	["", "[Placeholder pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado and Carrie Bethel say here, and whether they are part of this scene.]"],
 	["galen_clark", "Every one of us kept this valley for a while, and every one of us was afraid there'd be nobody after. We were all looking for the Guardian, and the whole time you were the one doing the looking."],
