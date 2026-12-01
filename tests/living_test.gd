@@ -157,13 +157,20 @@ func test_emotes(world: Node) -> void:
 			child.free()
 	degnan.velocity = Vector2.ZERO
 	degnan._route = PackedVector2Array()
+	# (you, free to walk about again, standing off where she doesn't turn to
+	# look at you)
+	world.player.can_act = true
+	world.player.global_position = degnan.global_position + Vector2(0, 400)
+	degnan._noticing = false
 	var sheet := degnan._sprite.texture
 	var columns := {}
 	for i in 60:
 		degnan._idle_life(0.1)
 		columns[degnan._sprite.frame % CharacterSheet.columns(sheet)] = true
 	check(columns.has(CharacterSheet.Col.STAND) and columns.has(CharacterSheet.Col.BLINK), "standing about, they blink (%s)" % [columns.keys()])
+	check(columns.has(CharacterSheet.Col.BREATHE), "and breathe, a pixel down and up (%s)" % [columns.keys()])
 	var facings := {}
+	degnan._glance_back = Vector2i.ZERO
 	degnan._glance = 0.0
 	for i in 40:
 		degnan._idle_life(0.2)
@@ -183,6 +190,90 @@ func test_emotes(world: Node) -> void:
 	check(degnan.get_node_or_null("Emote") == null, "only once a day")
 	check(degnan._sprite.frame % CharacterSheet.columns(sheet) == CharacterSheet.Col.ARMS_UP, "waving with an arm up")
 	Friendship.points.erase("bridget_degnan")
+	world.player.global_position = world.region.get_spawn("degnans_bakery").global_position
+	await test_alive(world, degnan)
+
+
+## People turn to look at you as you come by, keep habits of their own, and
+## chat with whoever stands beside them.
+func test_alive(world: Node, degnan: NPC) -> void:
+	var sheet := degnan._sprite.texture
+	check(CharacterSheet.columns(sheet) == CharacterSheet.Col.BREATHE + 1, "people's sheets have the breathing column")
+	for child in degnan.get_children():
+		if child is Emote:
+			child.free()
+	degnan._pose_left = 0.0
+	degnan._beats.clear()
+	degnan._greeted_day = Friendship.today()
+	degnan._noticing = false
+	degnan.facing = Vector2i.DOWN
+	degnan._glance_back = Vector2i.ZERO
+	degnan._noticed_at = -1000.0
+	world.player.global_position = degnan.global_position + Vector2(-40, 4)
+	degnan._notice_check = 0.0
+	degnan._idle_life(0.016)
+	check(degnan._noticing and degnan.facing == Vector2i.LEFT, "walking up, they turn to look at you (%s)" % degnan.facing)
+	check(degnan._nod > 0.0 or degnan.quest_marker and degnan.quest_marker.marker != "", "with a nod (or a hop if they've an errand)")
+	world.player.global_position = degnan.global_position + Vector2(10, 50)
+	degnan._notice_check = 0.0
+	degnan._idle_life(0.016)
+	check(degnan.facing == Vector2i.DOWN, "and follow you with their eyes as you go round (%s)" % degnan.facing)
+	world.player.global_position = degnan.global_position + Vector2(0, 400)
+	degnan._notice_check = 0.0
+	degnan._idle_life(0.016)
+	check(not degnan._noticing and degnan.facing == Vector2i.DOWN, "then turn back the way they were once you've gone")
+	world.player.can_act = false
+	degnan._noticing = false
+	world.player.global_position = degnan.global_position + Vector2(40, 0)
+	degnan._notice_check = 0.0
+	degnan._idle_life(0.016)
+	check(not degnan._noticing, "not while a scene has you")
+	check(Emote.ambient(degnan, "glad") == null, "and no bubbles of their own then either")
+	world.player.can_act = true
+	# habits
+	var rng := RandomNumberGenerator.new()
+	var chalk := IdleHabits.beats_for("dick_leonard", rng)
+	check(not chalk.is_empty(), "a climber has habits of their own")
+	check(IdleHabits.habits_for("maria_lebrado").is_empty() and IdleHabits.habits_for("tenaya").is_empty(),
+			"the Native characters keep to what was reviewed")
+	world.player.global_position = degnan.global_position + Vector2(0, 400)
+	degnan._noticing = false
+	degnan._pose_left = 0.0
+	degnan._glances = NPC.GLANCES_PER_HABIT - 1
+	degnan._glance_back = Vector2i.LEFT
+	degnan._glance = 0.0
+	degnan._chat_rest = 999.0
+	degnan._idle_life(0.016)
+	check(degnan._pose_left > 0.0, "every few glances they do a bit of business (col %d)" % degnan._pose_col)
+	degnan._pose_left = 0.0
+	degnan._beats.clear()
+	# a chat with a neighbour
+	var other := NPC.new()
+	other.name = "ChatNeighbour"
+	other.character = load("res://data/characters/visitors/visitor_tourist.tres")
+	other.stands_still = true
+	degnan.get_parent().add_child(other)
+	other.global_position = degnan.global_position + Vector2(30, 0)
+	await get_tree().process_frame
+	other.global_position = degnan.global_position + Vector2(30, 0)
+	other.velocity = Vector2.ZERO
+	other._chat_rest = 0.0
+	other._noticing = false
+	degnan._chat_rest = 0.0
+	degnan._chat_check = 0.0
+	degnan._noticing = false
+	world.player.global_position = degnan.global_position + Vector2(0, 150)
+	degnan._look_for_chat(0.1)
+	check(degnan._chat_with == other and other._chat_with == degnan, "two people standing together get chatting")
+	check(degnan.facing == Vector2i.RIGHT and other.facing == Vector2i.LEFT, "turned to each other")
+	var spoke := false
+	for i in 60:
+		degnan._chat(0.2)
+		spoke = spoke or degnan._speaking > 0.0 or other._speaking > 0.0
+	check(spoke, "taking turns, their mouths going")
+	check(degnan._chat_with == null and other._chat_with == null, "and the chat ends after a few turns")
+	check(degnan._chat_rest > 0.0, "with a rest before the next")
+	other.queue_free()
 	world.player.global_position = world.region.get_spawn("degnans_bakery").global_position
 
 

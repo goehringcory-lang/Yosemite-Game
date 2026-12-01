@@ -11,14 +11,16 @@ const ROWS := {Vector2i.DOWN: 0, Vector2i.UP: 1, Vector2i.LEFT: 2, Vector2i.RIGH
 ## The facing of each row, top to bottom.
 const FACINGS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]
 
-## The columns, in tools/npcgen/npcgen.gd's COLUMNS order.
-enum Col { STAND, STEP_A, STEP_B, BLINK, RUN_A, RUN_B, CROUCH, ARMS_UP, REACH, CARRY, CARRY_A, CARRY_B, TALK }
+## The columns, in tools/npcgen/npcgen.gd's COLUMNS order. BREATHE (standing
+## with the head and shoulders a pixel lower, the feet where they were) is
+## added after the rest by tools/art32/breathe_column.py.
+enum Col { STAND, STEP_A, STEP_B, BLINK, RUN_A, RUN_B, CROUCH, ARMS_UP, REACH, CARRY, CARRY_A, CARRY_B, TALK, BREATHE }
 ## What to show instead on a sheet with only the first three columns.
 const FALLBACK := {
 	Col.BLINK: Col.STAND, Col.RUN_A: Col.STEP_A, Col.RUN_B: Col.STEP_B,
 	Col.CROUCH: Col.STAND, Col.ARMS_UP: Col.STAND, Col.REACH: Col.STAND,
 	Col.CARRY: Col.STAND, Col.CARRY_A: Col.STEP_A, Col.CARRY_B: Col.STEP_B,
-	Col.TALK: Col.STAND,
+	Col.TALK: Col.STAND, Col.BREATHE: Col.STAND,
 }
 
 ## The walk: a step, standing tall between, the other step, standing again.
@@ -69,3 +71,12 @@ static func blinking(time: float, seed: int) -> bool:
 	var period := 3.2 + float(posmod(seed, 7)) * 0.3
 	var t := fposmod(time + float(posmod(seed, 101)) * 0.37, period)
 	return t < 0.13 or (posmod(seed, 3) == 0 and t > 0.3 and t < 0.43)
+
+
+## True while someone standing about has breathed out (show Col.BREATHE) at
+## [param time] (seconds): a slow rise and fall every three seconds or so,
+## each person ([param seed]) on their own beat.
+static func breathing(time: float, seed: int) -> bool:
+	var period := 2.8 + float(posmod(seed, 5)) * 0.25
+	var t := fposmod(time + float(posmod(seed, 97)) * 0.41, period)
+	return t > period * 0.55

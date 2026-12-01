@@ -58,6 +58,23 @@ static func pop(anchor: Node2D, emote_kind: String) -> Emote:
 	return bubble
 
 
+## Like [method pop], for what people show by themselves (a wave, dozing, a
+## chat with a neighbour): nothing while a conversation or a scene has you
+## (you can't act), so bubbles don't crowd what the story is showing.
+static func ambient(anchor: Node2D, emote_kind: String) -> Emote:
+	if anchor == null or not anchor.is_inside_tree():
+		return null
+	var tree := anchor.get_tree()
+	for box in tree.get_nodes_in_group("dialogue_box"):
+		if not box.is_queued_for_deletion():
+			return null
+	var world := tree.get_first_node_in_group("world")
+	var player: Node = world.player if world and "player" in world else null
+	if player and "can_act" in player and not player.can_act:
+		return null
+	return pop(anchor, emote_kind)
+
+
 ## The emote a line of dialogue reads as, from its mood (Portraits.mood_for)
 ## and its words: "" when it reads as nothing much.
 static func for_line(text: String, mood: String) -> String:
