@@ -1772,7 +1772,8 @@ func _fit_camera(ease := false, soon := false) -> void:
 			maps.append(rect)
 			skies.append(SeamBackdrop.skies_of(r, rect))
 			places.append([r.region_id, r.hub_id])
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon)
+		var depths := all.map(func(r: Region) -> float: return SeamBackdrop.painting_depth(r))
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths))
 	else:
 		backdrop.cover(Rect2())
 

@@ -123,6 +123,13 @@ var _maps: Array[Rect2] = []
 ## their trees stand in the woods nearest them, and the snow lying in the
 ## woods is the deeper of theirs, the same whichever map the player is on.
 var _places: Array = []
+## Where two maps side by side both end their tops in cliff paintings (or
+## one does), a column of woods over the paintings across the join, from
+## the map tops down to the paintings' feet: Rect2s, one per map's side of
+## it (see [method joints_of]). Two different cliff pictures cut off
+## against each other read as a torn picture; woods between them read as a
+## wooded gully.
+var _joints: Array[Rect2] = []
 ## What stands in the woods, back to front: [texture, top-left, tint] each.
 ## Under the maps, and over them.
 var _under: Array = []
@@ -235,14 +242,14 @@ func _notification(what: int) -> void:
 ## the woods still out of view) works new trees out a few rows a frame
 ## (layout_budget_usec) instead of all at once, which stalled a frame for up
 ## to 100 ms in Yosemite Village.
-func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false) -> void:
+func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false, joints: Array[Rect2] = []) -> void:
 	if not rect.has_area():
 		visible = false
 		set_process(false)
 		return
 	visible = true
 	set_process(true)
-	if rect == _rect and maps == _maps and skies == _skies and places == _places \
+	if rect == _rect and maps == _maps and skies == _skies and places == _places and joints == _joints \
 			and (not _job.is_empty() or _look_key() == _look):
 		# wanted now (arriving, the view settling): the rows still to come
 		# are laid at once, so the woods aren't seen filling in
@@ -253,6 +260,7 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 	_rect = rect
 	_maps = maps
 	_skies = skies
+	_joints = joints
 	_places = places
 	layouts += 1
 	if soon:
@@ -366,6 +374,51 @@ static func skies_of(region: Region, bounds: Rect2) -> Array[Rect2]:
 	return found
 
 
+## How far down [param region]'s cliff painting reaches (a Sprite2D at the
+## map's top drawn from its top-left corner at the paintings' z, -8, such as
+## a "...Wall" or a vista below an overlook), in its own pixels, or 0.0 if it
+## has none.
+static func painting_depth(region: Region) -> float:
+	var deepest := 0.0
+	for child in region.get_children():
+		var art := child as Sprite2D
+		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
+			continue
+		deepest = maxf(deepest, art.position.y + art.texture.get_height() * art.scale.y)
+	return deepest
+
+
+## The woods' columns over the joins of [param maps] (Rect2s in one frame,
+## as given to cover) where two lie side by side, overlapping by
+## Seam.OVERLAP, and at least one has a cliff painting along its top
+## ([param depths]: painting_depth of each, in the same order, 0.0 if none):
+## a JOINT-wide column on each painted side, from that map's top down to its
+## painting's foot.
+const JOINT := 112.0
+static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in maps.size():
+		for j in maps.size():
+			var a := maps[i]
+			var b := maps[j]
+			# a's right edge over b's left one
+			if i == j or absf(a.end.x - b.position.x - Seam.OVERLAP) > 4.0:
+				continue
+			if minf(a.end.y, b.end.y) <= maxf(a.position.y, b.position.y):
+				continue
+			if float(depths[i]) <= 0.0 and float(depths[j]) <= 0.0:
+				continue
+			var x := (a.end.x + b.position.x) / 2.0
+			for k in [i, j]:
+				var depth := float(depths[k])
+				var map := maps[k]
+				var from := maxf(x - JOINT, map.position.x)
+				var to := minf(x + JOINT, map.end.x)
+				if depth > 0.0 and to > from:
+					out.append(Rect2(from, map.position.y, to - from, depth))
+	return out
+
+
 ## Works out what stands where: the trees and understory on their grid, each
 ## under the maps or over them, and the brush along the maps' edges.
 func _lay_out() -> void:
@@ -414,6 +467,10 @@ func _begin_layout() -> void:
 				var to := minf(sky.end.x, stretch.y)
 				if to > from:
 					_bands.append(Rect2(from, sky.position.y, to - from, sky.size.y))
+	# and the joins between cliff paintings side by side
+	for joint in _joints:
+		if joint.has_area() and not _bands.has(joint):
+			_bands.append(joint)
 	# the trees and brush of the woods nearest each map, by its height
 	var woods: Array = []
 	var brushes: Array = []
