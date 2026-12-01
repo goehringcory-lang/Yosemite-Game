@@ -20,10 +20,15 @@ const SNOW_CAP_SHADER := preload("res://assets/shaders/snow_cap.gdshader")
 
 ## Sprite folders whose pictures can hold snow on top: buildings, cars, camp
 ## gear, rocks and logs. Trees and plants have their own winter drawings.
-const CAP_DIRS := ["buildings", "cars", "curry", "wawona", "el_portal", "glacier", "tuolumne", "ahwahnee", "lamon"]
+## (The high country's own folders too: its camps, cabins and peaks stood
+## bare on white ground in winter.)
+const CAP_DIRS := ["buildings", "cars", "curry", "wawona", "el_portal", "glacier", "tuolumne", "ahwahnee", "lamon",
+	"badger_pass", "crane_flat", "hub_buildings", "mariposa_grove", "may_lake", "merced_lake", "tioga",
+	"vogelsang", "white_wolf", "lyell", "tuolumne_canyon"]
 ## Pictures that never hold snow: lit windows, shadows, the falls and walls,
 ## the painted ground, and the trees and plants.
-const NO_CAP := ["glow", "shadow", "light", "window", "_fall_", "_mist_", "_wall", "ground_", "water", "pool", "rink"]
+const NO_CAP := ["glow", "shadow", "light", "window", "_fall_", "_mist_", "_wall", "ground_", "water", "pool", "rink",
+	"snow_patch", "lift_rope", "lift_line", "clothesline", "_drop", "_view", "vista"]
 const NO_CAP_PREFIX := ["tree_", "plant_", "garden_"]
 
 ## Regions that don't get the shimmer on their water (Tuolumne's river runs by
