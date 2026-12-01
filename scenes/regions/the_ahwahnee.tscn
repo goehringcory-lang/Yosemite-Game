@@ -80,6 +80,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="door_region_door"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_c61i5"]
 size = Vector2(888, 66)
@@ -6483,6 +6484,13 @@ flora = NodePath("../../Flora")
 oak_canopy = NodePath("../../OakCanopy")
 amount_scale = 2.0
 
+[node name="AhwahneeTrail" parent="Entities" unique_id=1840512397 instance=ExtResource("door_region_door")]
+position = Vector2(2896, 1840)
+label = "Ahwahnee Trail, along the meadows to Stoneman Bridge"
+target_region = "ahwahnee_trail"
+target_spawn = "north_entry"
+minutes = 10
+
 [node name="Markers" type="Node2D" parent="." unique_id=1090771863]
 
 [node name="south_entry" type="Marker2D" parent="Markers" unique_id=157448088]
@@ -6511,6 +6519,9 @@ position = Vector2(368, 592)
 
 [node name="cave_mouth" type="Marker2D" parent="Markers" unique_id=1846203771]
 position = Vector2(2256, 496)
+
+[node name="ahwahnee_trail" type="Marker2D" parent="Markers" unique_id=1620337711]
+position = Vector2(2896, 1904)
 
 [node name="Places" type="Node2D" parent="." unique_id=1320548063]
 

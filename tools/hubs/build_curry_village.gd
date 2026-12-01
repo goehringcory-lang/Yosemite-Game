@@ -475,7 +475,7 @@ func _place_cabins() -> void:
 			_tents += 1
 			wx += 4.4 + rng.randf() * 0.8
 	# Second-rank cabins tucked up among the trees behind the first row.
-	for i in 13:
+	for i in 14:
 		var bx := 10.0 + i * 6.1 + rng.randf_range(-0.8, 0.8)
 		if bx > NO_TENT_X.x - 3 and bx < NO_TENT_X.y + 3:
 			continue

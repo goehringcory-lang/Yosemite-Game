@@ -244,7 +244,8 @@ func _trail_markers_and_exits() -> void:
 	place("Stoneman Bridge", _trail_river_x0 + _trail_river_w / 2.0, DECK_ROW + 0.5, 9)
 	place("Far bank", 62, 14, 12, false)
 	region_exit("ToHomestead", tile_pos(13.5, TH - 0.5), Vector2(48, 12), "Lamon Homestead", "lamon_homestead", "north_gate")
-	region_exit("ToAhwahnee", tile_pos(63.5, 0.0), Vector2(48, 12), "The Ahwahnee", "the_ahwahnee", "south_entry")
+	region_exit("ToAhwahnee", tile_pos(63.5, 0.0), Vector2(48, 12), "The Ahwahnee", "the_ahwahnee", "ahwahnee_trail")
+	(_exits.get_node("ToAhwahnee") as Node).set("minutes", 10)
 
 
 # ================================================================ GROUNDS
@@ -520,6 +521,15 @@ func _grounds_markers_and_exits() -> void:
 	marker("cascade", int(_land_consts.get("POOL_POS", Vector2i(416, 210)).x / T), 18)
 	# Where you come out of the Guardian's cave (tools/hubs/build_guardian_cave.gd).
 	marker("cave_mouth", 70, 15)
+	# The Ahwahnee Trail: a side trail along the meadows to Stoneman Bridge and
+	# the homestead, its own map a short walk away (the way to Curry Village is
+	# straight on south over the bridge).
+	marker("ahwahnee_trail", 90, 59)
+	var trail := instance_scene("res://scenes/objects/region_door.tscn", tile_pos(90, 57), "AhwahneeTrail")
+	trail.set("label", "Ahwahnee Trail, along the meadows to Stoneman Bridge")
+	trail.set("target_region", "ahwahnee_trail")
+	trail.set("target_spawn", "north_entry")
+	trail.set("minutes", 10)
 	place("The Ahwahnee", _cx, 38, 22)
 	place("Entrance Circle", _cx, 42, 8, false)
 	place("Rose Garden", 69, 42, 8)

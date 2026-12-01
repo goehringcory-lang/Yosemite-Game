@@ -41,7 +41,13 @@ static func dress(region: Region) -> void:
 ## HUFF's clearing and entry walkways while leaving the surrounding pines intact.
 static func _clear_patch(region: Region) -> void:
 	var keep_prefixes := ["Cabin", "AppleTree", "OrchardFence", "PathLamp", "TentCabin"]
-	for child in region.entities.get_children():
+	# The planted flora and the ground clutter stand in their own overlays.
+	var candidates := region.entities.get_children()
+	for overlay_name in ["Flora", "WildDressing"]:
+		var overlay := region.entities.get_node_or_null(overlay_name)
+		if overlay:
+			candidates.append_array(overlay.get_children())
+	for child in candidates:
 		if not child is Node2D:
 			continue
 		var pos := (child as Node2D).position

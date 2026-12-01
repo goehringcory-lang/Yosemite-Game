@@ -7462,7 +7462,8 @@ position = Vector2(2048, 16)
 script = ExtResource("48_pstxp")
 label = "The Ahwahnee"
 target_region = "the_ahwahnee"
-target_spawn = "south_entry"
+target_spawn = "ahwahnee_trail"
+minutes = 10
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToAhwahnee" unique_id=1608333322]
 shape = SubResource("RectangleShape2D_mucix")

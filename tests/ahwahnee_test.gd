@@ -124,7 +124,9 @@ func _ready() -> void:
 	for spawn_name in ["west_road", "front_door", "entrance_circle", "rose_garden", "tea_lawn", "ahwahnee_meadow", "cascade"]:
 		check(reached.has(Vector2i(grounds.get_spawn(spawn_name).position / 32.0)), "%s is reachable on foot from the trail" % spawn_name)
 	var to_bridge: RegionExit = grounds.get_node("Exits/ToStonemanBridge")
-	check(to_bridge.target_region == "ahwahnee_trail" and to_bridge.target_spawn == "north_entry", "the drive's foot leads back to the bridge")
+	check(to_bridge.target_region == "curry_village" and to_bridge.target_spawn == "stoneman_bridge", "the drive's foot leads over Stoneman Bridge to Curry Village")
+	var trail_door := grounds.find_child("AhwahneeTrail", true, false)
+	check(trail_door != null and trail_door.get("target_region") == "ahwahnee_trail" and int(trail_door.get("minutes")) > 0, "and the Ahwahnee Trail is a short walk off the lawn")
 	var west_exit: RegionExit = grounds.get_node("Exits/NorthsideDriveWest")
 	check(west_exit.target_region == "ahwahnee_meadow" and west_exit.target_spawn == "east", "the west road leads across Ahwahnee Meadow")
 
