@@ -335,7 +335,7 @@ func _el_capitan_meadow() -> void:
 	marker("meadow", 46, 30)
 	marker("the_nose", 40, _foot_of_wall(40))
 	marker("nutcracker", 66, _foot_of_wall(66))
-	marker("el_cap_bridge", 73, 44)
+	marker("el_cap_bridge", 72.5, 44)
 	marker("pohono_bridge", 18.5, 44)
 	place("El Capitan Meadow", 42, 30, 20)
 	place("El Capitan", 40, 5, 0)
@@ -606,7 +606,7 @@ func _bridalveil_fall() -> void:
 	# past the pullouts and over the creek to the junction, then on to
 	# Pohono Bridge. The road to El Capitan Bridge leaves it near the east end.
 	_path([Vector2(65, 3.5), Vector2(57, 4), Vector2(48, 8), Vector2(38, 18), Vector2(28, 27), Vector2(20, 32)], 2, Terrain.ROAD)
-	_path([Vector2(20, 32), Vector2(13, 26), Vector2(7, 16), Vector2(4, 7), Vector2(3, -1)], 2, Terrain.ROAD)
+	_path([Vector2(20, 32), Vector2(13, 26), Vector2(7, 16), Vector2(3, 7), Vector2(2, -1)], 2, Terrain.ROAD)
 	fill(56, 0, 57, 4, Terrain.ROAD)
 	# Wawona Road, up along the foot of the wall to Tunnel View.
 	_path([Vector2(20, 32), Vector2(12, 36), Vector2(5, 38.5), Vector2(-1, 38.5)], 2, Terrain.ROAD)
@@ -672,7 +672,7 @@ func _bridalveil_fall() -> void:
 	place("Bridalveil Meadow", 12, 16, 7)
 	region_exit("ToFourMile", tile_pos(63.5, 3.5), Vector2(12, 48), "Southside Drive east", "four_mile_trailhead", "west")
 	region_exit("ToTunnelView", tile_pos(-0.5, 38.5), Vector2(12, 48), "Wawona Road, up to Tunnel View", "tunnel_view", "east")
-	region_exit("ToElCapitan", tile_pos(57, -0.5), Vector2(48, 12), "El Capitan Bridge, to Northside Drive", "el_capitan_meadow", "el_cap_bridge")
+	region_exit("ToElCapitan", tile_pos(56.5, -0.5), Vector2(48, 12), "El Capitan Bridge, to Northside Drive", "el_capitan_meadow", "el_cap_bridge")
 	region_exit("ToPohonoBridge", tile_pos(2.5, -0.5), Vector2(48, 12), "Pohono Bridge, to Northside Drive", "el_capitan_meadow", "pohono_bridge")
 	_finish("bridalveil_fall", 2.0)
 
