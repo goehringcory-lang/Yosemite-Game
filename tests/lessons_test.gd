@@ -1,0 +1,191 @@
+extends Node
+## Headless test of the first-try lessons (Lessons): a lesson starts the
+## first time, its card names the right keys or pad buttons, each step done
+## turns green and hands over to the next, the last one marks it learned for
+## good, holding the skip button puts it away, an unfinished lesson gives up
+## after a few tries, Tips off runs it quietly, a veteran's counter skips it,
+## a save keeps what's learned, and the activities report their steps (the
+## fishing meter goes easy while its card is up).
+## Run: godot --headless --path . res://tests/lessons_test.tscn
+## Exit code is the number of failed checks.
+
+var failures := 0
+
+
+func check(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond:
+		failures += 1
+
+
+func _ready() -> void:
+	SaveManager.save_path = "user://lessons_test_save.json"
+	SaveManager.delete_save()
+	Settings.prompts = Settings.Prompts.KEYBOARD
+	Settings.tips = true
+	Engine.time_scale = 4.0
+	var world: Node = load("res://scenes/world/world.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(world)
+	await _frames(3)
+	# the first day's card would hold back the lessons out in the world
+	var guide: FirstDay = world.get_node("FirstDay")
+	guide.done = PackedStringArray(FirstDay.LESSONS)
+
+	check(Lessons.learned.is_empty(), "a new game has every lesson to learn")
+	for id: String in Lessons.LESSONS:
+		for s: Dictionary in Lessons.LESSONS[id].steps:
+			var kb: String = s.kb
+			var pad: String = s.pad
+			check(kb.length() <= 44 and pad.length() <= 44, "%s/%s fits the card (%d)" % [id, s.id, kb.length()])
+			check(not ("—" in kb or "–" in kb), "%s/%s has no dashes" % [id, s.id])
+
+	# the card, step by step
+	check(Lessons.begin("fishing"), "the first cast starts the fishing lesson")
+	check(Lessons.current() == "fishing", "and it's the one under way")
+	await _frames(3)
+	check(Lessons.step() == "back", "the back cast comes first (got %s)" % Lessons.step())
+	check(Lessons.text_for("fishing", "back") == "[E] Back cast: stop in the green", "it names the key")
+	Settings.prompts = Settings.Prompts.GAMEPAD
+	check(Lessons.text_for("fishing", "back") == "[A] Back cast: stop in the green", "and the pad's button")
+	check(Lessons.skip_text() == "Hold [L3] Got it", "and the pad's skip")
+	Settings.prompts = Settings.Prompts.KEYBOARD
+	check(Lessons.skip_text() == "Hold [Tab] Got it", "Tab puts it away on a keyboard")
+	await _seconds(0.3)
+	check(Lessons._card.modulate.a > 0.5, "the card is up over the screen")
+	check(Lessons.teaching("fishing", "back"), "the activity knows it's teaching the back cast")
+	Lessons.did("fishing", "back")
+	await _frames(2)
+	check(Lessons._line.text == "[E] Back cast: stop in the green" and Lessons._finishing == "back", "the line stays a moment, done (green)")
+	check(not Lessons.teaching("fishing"), "and nothing goes easy while it's green")
+	await _seconds(1.0)
+	check(Lessons.step() == "forward", "then the forward cast (got %s)" % Lessons.step())
+	Lessons.did("fishing", "forward")
+	Lessons.did("fishing", "reel")
+	check(Lessons.knows("fishing"), "every step done: learned")
+	await _seconds(0.2)
+	check(Lessons._line.text == "Got it!", "the card says so")
+	await _seconds(1.6)
+	check(Lessons.current() == "", "then it goes")
+	check(not Lessons.begin("fishing"), "and a learned lesson never comes back")
+
+	# skipping
+	check(Lessons.begin("skiing"), "the first run starts the skiing lesson")
+	await _seconds(0.2)
+	Input.action_press("skip_lesson")
+	await _seconds(Lessons.SKIP_HOLD + 0.3)
+	Input.action_release("skip_lesson")
+	check(Lessons.knows("skiing") and Lessons.current() == "", "holding the skip button puts it away for good")
+
+	# waiting (between walks) and a lesson left unfinished
+	check(Lessons.begin("slackline"), "the slackline lesson starts")
+	Lessons.wait(true)
+	await _seconds(0.3)
+	check(Lessons._card.modulate.a < 0.1 and not Lessons.teaching("slackline"), "waiting tucks the card away")
+	Lessons.wait(false)
+	for i in Lessons.MAX_TRIES:
+		check(not Lessons.knows("slackline"), "not learned after %d unfinished tries" % i)
+		Lessons.begin("slackline")
+		Lessons.stop("slackline")
+	check(Lessons.knows("slackline"), "but %d unfinished tries is enough: it stops asking" % Lessons.MAX_TRIES)
+
+	# steps that just don't get reported move on by themselves
+	Lessons.begin("volleyball")
+	await _frames(2)
+	Lessons._step_time = Lessons.STEP_TIMEOUT
+	await _frames(2)
+	check("serve" in Lessons._done, "a step left on the card too long moves on")
+	Lessons.stop("volleyball")
+
+	# Tips off: no card, but steps still count
+	Settings.tips = false
+	check(not Lessons.begin("cables"), "with Tips off no card comes up")
+	check(Lessons.current() == "cables", "but the lesson runs quietly")
+	Lessons.did("cables", "pull")
+	Lessons.did("cables", "perfect")
+	check(Lessons.knows("cables"), "so doing it still counts")
+	Settings.tips = true
+
+	# an old save that's been out on the line before
+	Lessons.learned.erase("slackline")
+	Perks.note("slackline_crossings", 5)
+	check(not Lessons.begin("slackline") and Lessons.knows("slackline"), "a veteran's counter marks it learned without a word")
+
+	# out in the world: the field log, done by opening its tab
+	check(Lessons.begin("listen"), "the field log lesson starts out in the world")
+	check(not Lessons.begin("fishing"), "learned lessons don't cut in")
+	Lessons.did("listen", "still")
+	await _seconds(1.0)
+	check(Lessons.step() == "look", "then a look in the field log")
+	var journal: Journal = get_tree().get_first_node_in_group("journal")
+	journal.open(Journal.Tab.WILDLIFE)
+	await _frames(3)
+	check(Lessons.knows("listen"), "opening the Wildlife tab finishes it")
+	journal.close()
+	await _seconds(0.5)
+	Lessons.learned.erase("trading")
+	Lessons.begin("lower")
+	check(not Lessons.begin("press") and Lessons.current() == "lower", "a lesson in the world never cuts into an activity's")
+	Lessons.stop("lower")
+
+	# the fishing screen reports its steps, and goes easy while teaching
+	Lessons.learned.erase("fishing")
+	Lessons.begin("fishing")
+	await _frames(3)
+	var game := FishingMinigame.new()
+	get_tree().root.add_child(game)
+	game.start({"id": "rainbow_trout", "fight": 0.3}, 7)
+	var easy := game.window()
+	check(is_equal_approx(easy, FishingMinigame.WINDOW * Settings.room() * FishingMinigame.LESSON_ROOM), "the green is wider on the first cast (%.2f)" % easy)
+	game._grace = 0.0
+	game.meter_pos = game.meter_center
+	game.press()
+	check(game.back_cast != "miss" and "back" in Lessons._done, "a back cast in the green ticks the step")
+	game.queue_free()
+	Lessons.stop("fishing")
+	check(not Lessons.knows("fishing") and "fishing" in Lessons.tries, "a cast that ends early counts a try")
+	Lessons.learn("fishing")
+	var plain := FishingMinigame.new()
+	get_tree().root.add_child(plain)
+	plain.start({"id": "rainbow_trout", "fight": 0.3}, 7)
+	check(is_equal_approx(plain.window(), FishingMinigame.WINDOW * Settings.room()), "once learned, the green is its usual width")
+	plain.queue_free()
+
+	# the slackline screen: a walk teaches the lean
+	Lessons.learned.erase("slackline")
+	Perks.stats.erase("slackline_crossings")
+	var line: Node = load("res://scripts/slackline/slackline_minigame.gd").new()
+	line.setup(3)
+	get_tree().root.add_child(line)
+	await _frames(2)
+	line.begin(SlacklineState.LINES[0].id)
+	check(Lessons.current() == "slackline" and not Lessons.teaching("slackline"), "the slackline lesson waits through the 'Ready'")
+	line.go()
+	await _frames(2)
+	check(Lessons.teaching("slackline", "lean"), "and comes up once you're walking")
+	line.leave()
+	await _frames(2)
+	check(Lessons.current() == "", "leaving the lines ends it for now")
+
+	# a save keeps what's learned
+	var learned := Lessons.learned.duplicate()
+	var data := Lessons.save_data()
+	Lessons.start_new_game()
+	check(Lessons.learned.is_empty(), "a new game forgets")
+	Lessons.load_data(JSON.parse_string(JSON.stringify(data)))
+	check(Lessons.learned == learned, "and a save brings them back")
+	Lessons.load_data({})
+	check(Lessons.learned.is_empty(), "a save from before lessons has them all to learn")
+
+	Engine.time_scale = 1.0
+	SaveManager.delete_save()
+	print("lessons_test: %d failed" % failures)
+	get_tree().quit(failures)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _seconds(s: float) -> void:
+	await get_tree().create_timer(s).timeout
