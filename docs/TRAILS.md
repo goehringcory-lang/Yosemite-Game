@@ -1,0 +1,71 @@
+# Worn trails on the ground
+
+Every outdoor area's ground picture is painted from the terrain grid in its
+`Ground` tile layer (`scripts/world/terrain.gd`; `TRAIL` is row 19). The trail
+you see is the `TRAIL` tiles, so a trail is only as good as its tiles and the
+way they're painted.
+
+## What was wrong (2026-12-01)
+
+- The builders drew a slanting trail as single tiles stepping in stairs, and
+  many steps touched only at a corner. The painter blurred each tile on its
+  own (`_smooth_mask(g == TRAIL, 6)`), so a stair became a chain of blobs,
+  pinched or broken at every corner: 59 of 66 areas had them (Donohue Pass:
+  56 separate pieces of trail where there were 3).
+- Wilderness use trails (`build_wilderness.gd` `_use_trail`) dropped tiles at
+  random as they faded, leaving scattered scraps.
+- A few trails stopped a few tiles short of the exit or trail post they lead
+  to (Little Yosemite's Merced River Trail post, the Ahwahnee Trail, Taft
+  Point's Pohono Trail, Tuolumne's JMT exits...), and a few ways out were on
+  pieces of trail not joined to the rest.
+- Where a trail crosses a seam onto the next map, a few met the next map's
+  trail a tile apart (Fletcher Creek/Vogelsang, Cathedral Lakes/Tuolumne).
+- Trail tread was the same tan as high-country granite sand, so it barely
+  showed.
+
+## The fix
+
+1. **Tiles** (`tools/trails/connect_trails.py`): fills the corner of every
+   stair step that only touches diagonally, closes gaps of up to 3 tiles from
+   a trail's loose end, takes up scraps of 3 tiles or less lying alone, runs
+   the trail on (A* round blocked cells, water and tree feet; shallow creeks
+   become footbridges) to every exit, seam and trail post whose name or label
+   says Trail/Path/JMT, joins every such way onto one network, and moves the
+   last tiles of the later map at a seam to meet the first map's trail. It
+   only adds trail (or takes up a scrap); running it again changes nothing.
+2. **Paint** (`tools/art32/ground32/trails.py`, used by `paint.py`): the
+   trail tiles are rounded off and thinned to a middle line, split at
+   junctions, smoothed, and painted at a steady width (11 art px; 17 for the
+   Valley's two-tile paths) with a darker worn rim, a paler middle and grit
+   thinned out where feet go; a step paler on sand and granite and anywhere
+   in the high country. Trails run on off the map's edge, into the road or
+   walk they meet, and narrow to nothing where they stop. Wide trail ground
+   (3x3 tiles or more) keeps the rounded tiles.
+3. **Tuolumne Meadows and Tenaya Lake** keep their own painter
+   (`tools/hubs/tuolumne_ground.gd`); `tools/art32/ground32/own_trails.py`
+   paints their trails the native way over it, as `own_roads.py` does roads,
+   with the ground under the old trails from `paint_bare.tscn --untrail`.
+4. `build_wilderness.gd` `_use_trail` now lays its tiles unbroken to where
+   the trail is half faded (the painter tapers the end), and
+   `tools/hubs/finish_valley_floor.sh` runs `connect_trails.py` before
+   painting.
+
+## The check
+
+`tests/trail_paths_test.tscn` (about 20 s) fails on any of: trail steps
+touching only at a corner, a way out by trail with no trail beside it, ways
+out on separate networks, a scrap of trail on its own, or two maps' trails
+meeting more than 20 px apart at a seam. It failed 104 times on the grids
+before this fix.
+
+## After rebuilding an area
+
+    godot --headless --path . res://tools/art32/ground32/dump.tscn -- /tmp/ground
+    godot --headless --path . res://tools/trails/trail_dump.tscn -- /tmp/trails
+    python3 tools/trails/connect_trails.py /tmp/trails /tmp/ground AREA...
+    # then repaint AREA: dump.tscn again, paint.py, normals.py, water_cells.py, --import
+
+To repaint every area without losing other tools' later edits to the
+pictures: paint the old grid with the old painter (base) and the new grid
+with the new one (new), and take the new picture only where it differs from
+the base (`out = where(new != base, new, committed)`).

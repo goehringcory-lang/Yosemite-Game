@@ -72,9 +72,12 @@ func _tarn(cx: float, cy: float, rx: float, ry: float) -> void:
 	_ellipse(cx, cy, rx, ry, Terrain.LAKE, 0.22, shore)
 
 
-## A use trail: trodden at first, then fading out tile by tile from
-## [param fade] (0..1 of the way along) to nothing, so the player follows it
-## a while and finishes cross-country. Never crosses water or rock.
+## A use trail: trodden at first, then fading out from [param fade] (0..1 of
+## the way along), so the player follows it a while and finishes
+## cross-country. Never crosses water or rock. The tiles run unbroken to
+## where it has half faded and stop there; the ground painter narrows the
+## tread to nothing at the end (tools/art32/ground32/trails.py). Dropping
+## tiles at random made scattered scraps instead of a trail fading out.
 func _use_trail(points: Array, fade := 0.5) -> void:
 	var total := 0.0
 	for i in points.size() - 1:
@@ -92,7 +95,8 @@ func _use_trail(points: Array, fade := 0.5) -> void:
 			var y := int(round(p.y))
 			if x < 0 or y < 0 or x >= w or y >= h or at(x, y) in Terrain.SOLID or at(x, y) in [Terrain.CREEK, Terrain.TRAIL]:
 				continue
-			if rng.randf() < keep * keep:
+			# (the roll is kept so the rest of the area builds as it did)
+			if rng.randf() >= 0.0 and keep >= 0.5:
 				put(x, y, Terrain.TRAIL)
 		gone += a.distance_to(b)
 

@@ -2563,7 +2563,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_xv8hp")
 
 [node name="CampCooler2" type="StaticBody2D" parent="." unique_id=1421211840]
-position = Vector2(3462, 1914)
+position = Vector2(3526, 1914)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="CampCooler2" unique_id=1166254647]

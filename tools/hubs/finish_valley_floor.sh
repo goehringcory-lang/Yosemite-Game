@@ -7,6 +7,9 @@
 #
 #   1. bends the rivers, creeks and roads at the areas' edges to meet across
 #      the seams again (tools/seams/morph_seams.py), until nothing more bends;
+#   1b. joins up the named areas' trails (stair steps that only touch at a
+#      corner, gaps, trails stopping short of their exits) and lines them up
+#      across the seams (tools/trails/connect_trails.py);
 #   2. paints the named areas' ground natively at 32px
 #      (tools/art32/ground32/dump.tscn and paint.py);
 #   3. lays their ground clutter out again round whatever the builders
@@ -45,6 +48,14 @@ for pass in 1 2 3 4; do
 	fi
 	GODOT="$GODOT" "$PYTHON" tools/seams/morph_seams.py "$tmp/seams.json" | grep -v "nothing to bend" || true
 done
+
+echo "== Trails"
+# join up the trails' stair steps and run them on to every way out by trail
+# (tools/trails/connect_trails.py; tests/trail_paths_test.tscn checks it)
+"$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump" 2> /dev/null > /dev/null
+"$GODOT" --headless --path . res://tools/trails/trail_dump.tscn -- "$tmp/trails" 2> /dev/null > /dev/null
+"$PYTHON" tools/trails/connect_trails.py "$tmp/trails" "$tmp/dump" "$@" | tail -1
+rm -rf "$tmp/dump"
 
 echo "== Ground"
 "$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump" "$@" 2> /dev/null | grep dumped

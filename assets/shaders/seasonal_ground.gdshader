@@ -79,6 +79,17 @@ float paved(vec3 c) {
 	return max(step(lum, 0.32) * step(sat, 0.18), step(lum, 0.422) * step(sat, 0.08));
 }
 
+// A trail's tread: the painted ground's trail colours (the "trail" ramp in
+// tools/art32/ground32/ramps.py, used for nothing else but road shoulders).
+const vec3 TRAIL_RAMP[8] = vec3[8](vec3(92.0, 70.0, 50.0), vec3(114.0, 90.0, 64.0), vec3(136.0, 112.0, 79.0), vec3(158.0, 134.0, 96.0), vec3(178.0, 155.0, 113.0), vec3(196.0, 174.0, 132.0), vec3(212.0, 192.0, 152.0), vec3(224.0, 207.0, 170.0));
+bool trail_tread(vec3 c) {
+	vec3 q = floor(c * 255.0 + 0.5);
+	for (int i = 0; i < 8; i++) {
+		if (distance(q, TRAIL_RAMP[i]) < 0.5) return true;
+	}
+	return false;
+}
+
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -242,6 +253,17 @@ void fragment() {
 			asphalt = step(dot(a, vec3(0.299, 0.587, 0.114)), 0.38) * step(dot(b, vec3(0.299, 0.587, 0.114)), 0.38) * step(distance(a, b), 0.08);
 		}
 		float lie = snow * mix(1.0, 0.8, grass) * (1.0 - water) * (1.0 - 0.85 * asphalt);
+		if (trail_tread(c.rgb)) {
+			// A trail through the snow is a trodden track: packed snow in a
+			// blue-grey trough, the tread showing through where it's worn
+			// bare, never buried in drifts, so the way stays plain to follow.
+			float worn = vnoise(px / 5.0);
+			float packed = step(0.08, snow) * step(worn, 0.3 + 0.5 * snow);
+			vec3 trough = mix(SNOW_SHADE * 0.82, SNOW_SHADE * 0.9, step(0.6, lum));
+			rgb = mix(rgb, trough, packed * 0.9);
+			snowed = packed > 0.5;
+			lie = 0.0;
+		}
 		float d = vnoise(px / 14.0) * 0.62 + vnoise(px / 4.0) * 0.28 + hash(px) * 0.1;
 		// about a fifth of the ground at 0.2, half at 0.5, nearly all at 1
 		float edge = d - (0.78 - 0.62 * lie);
