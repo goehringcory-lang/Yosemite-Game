@@ -88,7 +88,7 @@ size = Vector2(62, 10)
 y_sort_enabled = true
 
 [node name="Suitcases1" type="StaticBody2D" parent="." unique_id=873167860]
-position = Vector2(1052, 1140)
+position = Vector2(1052, 1204)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Suitcases1" unique_id=361216447]
@@ -100,7 +100,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_fi5hs")
 
 [node name="NewspaperRack1" type="StaticBody2D" parent="." unique_id=1421688606]
-position = Vector2(1166, 1140)
+position = Vector2(1166, 1204)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="NewspaperRack1" unique_id=1583227921]
@@ -112,7 +112,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_4t77f")
 
 [node name="MilkCans1" type="StaticBody2D" parent="." unique_id=254805381]
-position = Vector2(1290, 1118)
+position = Vector2(1290, 1182)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="MilkCans1" unique_id=805398287]
@@ -124,7 +124,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_hdn3e")
 
 [node name="Barrel1" type="StaticBody2D" parent="." unique_id=511022483]
-position = Vector2(1326, 1116)
+position = Vector2(1326, 1180)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Barrel1" unique_id=480885682]
@@ -136,7 +136,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_3i73g")
 
 [node name="Crate1" type="StaticBody2D" parent="." unique_id=789992511]
-position = Vector2(1350, 1122)
+position = Vector2(1350, 1186)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Crate1" unique_id=204176164]
@@ -148,7 +148,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_sruwm")
 
 [node name="SandwichBoard1" type="StaticBody2D" parent="." unique_id=1239260382]
-position = Vector2(1566, 1150)
+position = Vector2(1566, 1214)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="SandwichBoard1" unique_id=1990583022]
@@ -160,7 +160,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_t0vp4")
 
 [node name="TrashCan1" type="StaticBody2D" parent="." unique_id=1237930910]
-position = Vector2(1398, 1152)
+position = Vector2(1398, 1216)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TrashCan1" unique_id=732156553]
@@ -172,7 +172,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_1ciwm")
 
 [node name="IceChest1" type="StaticBody2D" parent="." unique_id=672532388]
-position = Vector2(1758, 1144)
+position = Vector2(1758, 1208)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="IceChest1" unique_id=1118815541]
@@ -184,7 +184,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_w3xi7")
 
 [node name="Firewood1" type="StaticBody2D" parent="." unique_id=1248972017]
-position = Vector2(1866, 1142)
+position = Vector2(1866, 1206)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Firewood1" unique_id=899262078]
@@ -196,7 +196,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_5dobv")
 
 [node name="Bicycle1" type="StaticBody2D" parent="." unique_id=680921220]
-position = Vector2(1990, 1148)
+position = Vector2(1990, 1212)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Bicycle1" unique_id=1925791957]
@@ -208,7 +208,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_vp1q8")
 
 [node name="CrateStack1" type="StaticBody2D" parent="." unique_id=1284295561]
-position = Vector2(2244, 1134)
+position = Vector2(2244, 1198)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="CrateStack1" unique_id=721064310]
@@ -220,7 +220,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_sdhur")
 
 [node name="Crate2" type="StaticBody2D" parent="." unique_id=1974217648]
-position = Vector2(2276, 1150)
+position = Vector2(2276, 1214)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Crate2" unique_id=1279398681]
@@ -232,7 +232,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_d6tec")
 
 [node name="Wheelbarrow1" type="StaticBody2D" parent="." unique_id=1564023331]
-position = Vector2(2330, 1150)
+position = Vector2(2330, 1214)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Wheelbarrow1" unique_id=797368164]
@@ -244,7 +244,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_vq8wd")
 
 [node name="TrashCan2" type="StaticBody2D" parent="." unique_id=1611422979]
-position = Vector2(1252, 1438)
+position = Vector2(1252, 1502)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TrashCan2" unique_id=1231552532]
@@ -256,7 +256,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_yilix")
 
 [node name="TrashCan3" type="StaticBody2D" parent="." unique_id=986154457]
-position = Vector2(2148, 1438)
+position = Vector2(2148, 1502)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TrashCan3" unique_id=298031405]
@@ -268,7 +268,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_p61wo")
 
 [node name="TrashCan4" type="StaticBody2D" parent="." unique_id=131963835]
-position = Vector2(1382, 1570)
+position = Vector2(1382, 1634)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TrashCan4" unique_id=1716733080]
@@ -280,7 +280,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_byodi")
 
 [node name="Crate3" type="StaticBody2D" parent="." unique_id=1905193044]
-position = Vector2(1172, 1596)
+position = Vector2(1172, 1660)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Crate3" unique_id=1303668860]
@@ -292,7 +292,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_k2yvk")
 
 [node name="Barrel2" type="StaticBody2D" parent="." unique_id=363078460]
-position = Vector2(1200, 1602)
+position = Vector2(1200, 1666)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Barrel2" unique_id=761029202]
@@ -304,7 +304,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_byx2x")
 
 [node name="PicnicTable1" type="StaticBody2D" parent="." unique_id=1445487285]
-position = Vector2(1100, 1466)
+position = Vector2(1100, 1530)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="PicnicTable1" unique_id=988035410]
@@ -316,7 +316,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_lopip")
 
 [node name="PicnicTable2" type="StaticBody2D" parent="." unique_id=860071256]
-position = Vector2(2380, 1424)
+position = Vector2(2380, 1488)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="PicnicTable2" unique_id=686012876]
@@ -328,7 +328,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_uy83o")
 
 [node name="FlowerBed01" type="StaticBody2D" parent="." unique_id=86753066]
-position = Vector2(1150, 1372)
+position = Vector2(1150, 1436)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="FlowerBed01" unique_id=1894811737]
@@ -340,7 +340,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_2m1b5")
 
 [node name="FlowerBed21" type="StaticBody2D" parent="." unique_id=1121718149]
-position = Vector2(2010, 1478)
+position = Vector2(2010, 1542)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="FlowerBed21" unique_id=782111349]
@@ -354,19 +354,19 @@ shape = SubResource("RectangleShape2D_fhoqy")
 [node name="WornPatchA1" type="Sprite2D" parent="." unique_id=1102433853]
 position = Vector2(1476, 0)
 texture = ExtResource("16_ol8px")
-offset = Vector2(0, 1326)
+offset = Vector2(0, 1390)
 
 [node name="WornPatchB1" type="Sprite2D" parent="." unique_id=1128868311]
 position = Vector2(1736, 0)
 texture = ExtResource("17_7g13l")
-offset = Vector2(0, 1362)
+offset = Vector2(0, 1426)
 
 [node name="WornPatchA2" type="Sprite2D" parent="." unique_id=1062596146]
 position = Vector2(1960, 0)
 texture = ExtResource("16_ol8px")
-offset = Vector2(0, 1384)
+offset = Vector2(0, 1448)
 
 [node name="WornPatchB2" type="Sprite2D" parent="." unique_id=1659007465]
 position = Vector2(1232, 0)
 texture = ExtResource("17_7g13l")
-offset = Vector2(0, 1490)
+offset = Vector2(0, 1554)

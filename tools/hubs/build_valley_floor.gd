@@ -868,59 +868,62 @@ func _housekeeping_camp() -> void:
 
 ## The campground between Curry Village and Happy Isles: sites in the pines,
 ## each with its tent, picnic table and bear box.
-## Lower Pines' sites, below the road in the Upper Pines scene.
-const LOWER_PINES_SITES := [[16, 33], [24, 32], [40, 33], [48, 32], [20, 40], [28, 40], [38, 40], [46, 40]]
+## Lower Pines' sites, between the road and the river in the Upper Pines scene.
+const LOWER_PINES_SITES := [[8, 22], [15, 22], [21, 22], [27, 22], [38, 22], [44, 22], [50, 22], [57, 22]]
 ## The column of Lower Pines' shuttle stop (Valley shuttle stop 18).
 const LOWER_PINES_STOP_X := 32
 
 
 func _upper_pines() -> void:
-	# Taller than the other trail scenes: Upper Pines above the road (toward
-	# the south wall) and Lower Pines below it, on the Merced, as they lie
-	# either side of the road in the real Valley.
+	# On the Valley's south side, as Curry Village and Housekeeping are
+	# (the ValleyAtlas): the Merced along the top, with North Pines over it,
+	# Lower Pines between the river and the road, and Upper Pines south of
+	# the road toward the wall below Glacier Point along the bottom.
 	_begin(64, 48, 1964)
-	_wall(5.0, 1.5, 2)
-	_path([Vector2(-1, 26), Vector2(20, 27), Vector2(44, 26), Vector2(65, 27)], 2, Terrain.ROAD)
-	var river := [Vector2(-1, 44), Vector2(30, 44), Vector2(65, 45)]
-	_water(river, 2)
-	var sites := [[10, 13], [18, 12], [26, 14], [34, 12], [42, 13], [50, 12], [14, 20], [24, 21], [36, 20], [46, 21], [54, 19]]
+	_south_wall(5.0, 1.5, 2)
+	_path([Vector2(-1, 27), Vector2(20, 26), Vector2(44, 27), Vector2(65, 26)], 2, Terrain.ROAD)
+	var river := [Vector2(-1, 12), Vector2(30, 12), Vector2(65, 12)]
+	_water(river, 4)
+	var sites := [[10, 42], [18, 43], [26, 41], [34, 43], [42, 42], [50, 43], [14, 35], [24, 34], [36, 35], [46, 34], [54, 36]]
 	for s: Array in LOWER_PINES_SITES + sites:
 		fill(s[0] - 2, s[1] - 2, s[0] + 3, s[1] + 1, Terrain.CAMP)
-	_path([Vector2(8, 26), Vector2(8, 16), Vector2(56, 16), Vector2(56, 26)], 1, Terrain.TRAIL, 0.3)
+	_path([Vector2(8, 29), Vector2(8, 39), Vector2(56, 39), Vector2(56, 29)], 1, Terrain.TRAIL, 0.3)
 	# Lower Pines' loop, and a path on down to the river.
-	_path([Vector2(12, 28), Vector2(12, 37), Vector2(52, 37), Vector2(52, 28)], 1, Terrain.TRAIL, 0.3)
-	_path([Vector2(32, 37), Vector2(32, 42)], 1, Terrain.TRAIL, 0.4)
+	_path([Vector2(12, 25), Vector2(12, 18), Vector2(52, 18), Vector2(52, 25)], 1, Terrain.TRAIL, 0.3)
+	_path([Vector2(32, 18), Vector2(32, 16)], 1, Terrain.TRAIL, 0.4)
 	_mark_open()
 
 	# Room for Valley shuttle stop 18.
-	clear_trees(LOWER_PINES_STOP_X - 2, 28, LOWER_PINES_STOP_X + 2, 30)
+	clear_trees(LOWER_PINES_STOP_X - 2, 23, LOWER_PINES_STOP_X + 2, 25)
 
 	# Room for Valley shuttle stop 15.
-	clear_trees(18, 23, 22, 25)
+	clear_trees(18, 29, 22, 31)
 
 	start_region("UpperPines", "upper_pines", "Upper Pines", Vector2(-119.5650, 37.7350))
 	paint_ground()
 	_save_ground_art("ground_upper_pines", 1964)
-	_place_wall("upper_pines", 107)
 	_campsites("", sites)
 	_campsites("LowerPines", LOWER_PINES_SITES)
-	_info_sign("LowerPinesSign", foot(14, 29), "Lower Pines",
-		"The campground between the road and the Merced, under ponderosa pines, with Half Dome up the Valley and the river a short walk below the sites. Clark's Bridge crosses to North Pines.")
-	_info_sign("UpperPinesSign", foot(10, 25), "Upper Pines",
+	_info_sign("LowerPinesSign", foot(14, 25), "Lower Pines",
+		"The campground between the road and the Merced, under ponderosa pines, with Half Dome up the Valley and the river a short walk from the sites. Clark's Bridge crosses to North Pines.")
+	_info_sign("UpperPinesSign", foot(10, 30), "Upper Pines",
 		"The Valley's biggest campground, under ponderosa pines and incense cedars. Keep every scrap of food in the bear box: black bears here know what a cooler looks like.")
 	_dress(10, 60)
-	shuttle("ShuttleUpperPines", "Upper Pines Campground", foot(20, 25))
-	marker("shuttle", 20, 26.5)
-	shuttle("ShuttleLowerPines", "Lower Pines Campground", foot(LOWER_PINES_STOP_X, 30))
-	marker("shuttle_lower_pines", LOWER_PINES_STOP_X, 28.5)
-	marker("lower_pines", 32, 33)
-	marker("river_bank", 32, 42)
-	place("Lower Pines", 32, 34, 12)
+	shuttle("ShuttleUpperPines", "Upper Pines Campground", foot(20, 30))
+	marker("shuttle", 20, 28.5)
+	shuttle("ShuttleLowerPines", "Lower Pines Campground", foot(LOWER_PINES_STOP_X, 25))
+	marker("shuttle_lower_pines", LOWER_PINES_STOP_X, 27)
+	marker("lower_pines", 32, 21)
+	marker("river_bank", 32, 16.5)
+	place("Lower Pines", 32, 21, 12)
+	# Clark's Bridge (laid by tools/seams/river_crossings.py) over to the gravel bar on the far bank.
+	place("Clark's Bridge", 32.5, 13, 2.5)
+	place("Pines Gravel Bar", 37, 7, 4)
 	marker("arrival", 30, 27.5)
 	marker("west", 2, 27.5)
 	marker("east", 61, 27.5)
-	marker("campground", 30, 17)
-	place("Upper Pines", 30, 17, 16)
+	marker("campground", 30, 37)
+	place("Upper Pines", 30, 37, 16)
 	region_exit("ToCurry", tile_pos(-0.5, 27.5), Vector2(12, 48), "Curry Village", "curry_village", "east_road")
 	region_exit("ToHappyIsles", tile_pos(63.5, 27.5), Vector2(12, 48), "Happy Isles", "happy_isles", "west")
 	_finish("upper_pines", 2.0)

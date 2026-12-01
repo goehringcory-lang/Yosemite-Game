@@ -7453,6 +7453,7 @@ script = ExtResource("48_pstxp")
 label = "Lamon Homestead"
 target_region = "lamon_homestead"
 target_spawn = "north_gate"
+minutes = 10
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToHomestead" unique_id=850933737]
 shape = SubResource("RectangleShape2D_penta")
@@ -7462,7 +7463,8 @@ position = Vector2(2048, 16)
 script = ExtResource("48_pstxp")
 label = "The Ahwahnee"
 target_region = "the_ahwahnee"
-target_spawn = "south_entry"
+target_spawn = "ahwahnee_trail"
+minutes = 10
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToAhwahnee" unique_id=1608333322]
 shape = SubResource("RectangleShape2D_mucix")

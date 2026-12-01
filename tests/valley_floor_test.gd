@@ -13,7 +13,7 @@ const CREEK := 13
 ## Keep in step with CROSSINGS in tools/seams/river_crossings.py.
 ## [area, kind, x0, y0, x1, y1] in tiles, plus the far bank's Place.
 const CROSSINGS := [
-	["upper_pines", "bridge", 27, 43, 28, 45, "Pines Gravel Bar"],
+	["upper_pines", "bridge", 32, 11, 33, 15, "Pines Gravel Bar"],
 	["leidig_meadow", "ford", 24, 30, 25, 33, "Devil's Elbow"],
 ]
 
@@ -50,6 +50,13 @@ func _ready() -> void:
 		var x_mid: float = (int(c[2]) + int(c[4]) + 1) * 16.0
 		var near := Vector2(x_mid, int(c[3]) * 32.0 - 24.0)
 		var far := Vector2(x_mid, (int(c[5]) + 1) * 32.0 + 24.0)
+		# The far bank is the side away from where you arrive (the south side's
+		# maps have the river at the top, so theirs is north).
+		var south := WalkCheck.start_of(region).position.y < (near.y + far.y) / 2.0
+		if not south:
+			var t := near
+			near = far
+			far = t
 		check(WalkCheck.reaches(walked, near, 40.0) and WalkCheck.reaches(walked, far, 40.0),
 			"%s: you can walk from the arrival to both ends of the %s" % [area, c[1]])
 		var place: Place = null
@@ -58,11 +65,11 @@ func _ready() -> void:
 				place = p
 		check(place != null, "%s: the far bank is named %s" % [area, c[6]])
 		if place:
-			check(place.position.y > far.y - 48.0, "%s: %s lies past the river" % [area, c[6]])
+			check(place.position.y > far.y - 48.0 if south else place.position.y < far.y + 48.0, "%s: %s lies past the river" % [area, c[6]])
 			check(WalkCheck.reaches(walked, place.position, 64.0), "%s: %s can be walked to" % [area, c[6]])
 		var finds := 0
 		for find: Dictionary in Finds.all():
-			if find.region == area and str(find.id).begins_with("floor_") and float(find.pos[1]) > far.y - 48.0:
+			if find.region == area and str(find.id).begins_with("floor_") and (float(find.pos[1]) > far.y - 48.0 if south else float(find.pos[1]) < far.y + 48.0):
 				finds += 1
 		check(finds >= 1, "%s: something is hidden on the far bank (%d)" % [area, finds])
 		remove_child(region)

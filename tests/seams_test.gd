@@ -21,7 +21,7 @@ const SEAMS := {
 	"tunnel_view": ["ToBridalveil"],
 	"four_mile_trailhead": ["ToVillage", "ToBridalveil"],
 	"housekeeping_camp": ["ToVillage", "ToCurry"],
-	"curry_village": ["WestRoad", "EastRoad", "HomesteadGate"],
+	"curry_village": ["WestRoad", "EastRoad", "HomesteadGate", "ToAhwahnee"],
 	"upper_pines": ["ToCurry", "ToHappyIsles"],
 	"happy_isles": ["ToUpperPines", "ToTenayaCreek"],
 	"tenaya_creek": ["ToHappyIsles", "ToMirrorLake"],
@@ -32,8 +32,7 @@ const SEAMS := {
 	"crows_camp": ["ToTenayaCanyon"],
 	"ahwahnee_meadow": ["ToVillage", "ToAhwahnee"],
 	"the_ahwahnee": ["ToStonemanBridge", "NorthsideDriveWest"],
-	"ahwahnee_trail": ["ToHomestead", "ToAhwahnee"],
-	"lamon_homestead": ["ToCurryVillage", "NorthToAhwahnee"],
+	"lamon_homestead": ["ToCurryVillage"],
 	# The high country: the Tioga Road along Tenaya Lake into Tuolumne
 	# Meadows, the John Muir Trail south to Cathedral Lakes, and the trail
 	# north from Soda Springs to Glen Aulin, and Rafferty Creek south to
@@ -228,12 +227,12 @@ func _ready() -> void:
 		for i in 30:
 			await get_tree().process_frame
 		await _walk_across(world, walk[2], walk[3])
-	# A north-south seam: from the hotel down the trail by Stoneman Bridge.
+	# A north-south seam: from the hotel down over Stoneman Bridge to Curry Village.
 	await world.go_to_region("the_ahwahnee", "south_entry")
 	# stepping in through a gate there's no fade to settle behind
 	for i in 30:
 		await get_tree().process_frame
-	await _walk_across(world, "move_down", "ahwahnee_trail")
+	await _walk_across(world, "move_down", "curry_village")
 	_check_blend(world, true)
 	var ahwahnee: Region = world.seam.neighbor
 	world.seam.close()

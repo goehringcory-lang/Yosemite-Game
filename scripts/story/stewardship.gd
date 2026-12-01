@@ -70,8 +70,8 @@ const SPOTS := [
 	{"id": "grove_fuel_4", "task": "grove_fuel", "region": "mariposa_grove", "pos": Vector2(3020, 2180), "kind": "fuel"},
 	{"id": "grove_burn", "task": "grove_burn", "region": "mariposa_grove", "pos": Vector2(3080, 2120), "kind": "burn"},
 	{"id": "bear_box_camp4", "task": "bear_boxes", "region": "yosemite_village", "pos": Vector2(624, 624), "kind": "bear_box"},
-	{"id": "bear_box_curry", "task": "bear_boxes", "region": "curry_village", "pos": Vector2(1328, 688), "kind": "bear_box"},
-	{"id": "bear_box_pines", "task": "bear_boxes", "region": "upper_pines", "pos": Vector2(656, 512), "kind": "bear_box"},
+	{"id": "bear_box_curry", "task": "bear_boxes", "region": "curry_village", "pos": Vector2(1328, 1904), "kind": "bear_box"},
+	{"id": "bear_box_pines", "task": "bear_boxes", "region": "upper_pines", "pos": Vector2(656, 1152), "kind": "bear_box"},
 	{"id": "bear_box_housekeeping", "task": "bear_boxes", "region": "housekeeping_camp", "pos": Vector2(720, 272), "kind": "bear_box"},
 ]
 
