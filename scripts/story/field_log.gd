@@ -320,12 +320,27 @@ func audible() -> PackedStringArray:
 ## A call the ambience just played: if you've been standing still a moment,
 ## it's the one you log.
 func _on_call_played(call: String) -> void:
-	if _quiet < HEAR_STILL:
-		return
 	for animal: Dictionary in ANIMALS:
 		if call_of(animal) == call and not seen.has(animal.id) and GameClock.season in animal.seasons:
+			if _quiet < HEAR_STILL:
+				# on the move: the first few times, a card says to stop and
+				# listen (Lessons)
+				_teach_listening(false)
+				return
 			spot(animal.id, false, "heard")
+			_teach_listening(true)
 			return
+
+
+## The listening lesson: begun by a call you walked past (or your first one
+## heard), its first step done by a call heard standing still.
+func _teach_listening(heard: bool) -> void:
+	if count() > 3:
+		Lessons.learn("listen")
+		return
+	Lessons.begin("listen")
+	if heard:
+		Lessons.did("listen", "still")
 
 
 func _process(delta: float) -> void:
@@ -356,6 +371,7 @@ func listen() -> String:
 	for id in audible():
 		if not seen.has(id):
 			spot(id)
+			_teach_listening(true)
 			return id
 	return ""
 

@@ -1,37 +1,45 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/world/region.gd" id="1_sfj6p"]
-[ext_resource type="TileSet" path="res://assets/tiles/world_tileset.tres" id="2_5gpg2"]
-[ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="3_bonyf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/counter.png" id="4_pwa7q"]
-[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/desk_writing.png" id="5_ya8ox"]
-[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/plant.png" id="6_svgr5"]
-[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="7_nxnv8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="8_pwmbc"]
-[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="9_tegnt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/interiors/el_portal_post_office.png" id="10_xb72k"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h4tro"]
-size = Vector2(212, 18)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_gud2e"]
-size = Vector2(84, 15.6)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fe6f5"]
-size = Vector2(24, 16.8)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_krbjx"]
-size = Vector2(24, 8)
+[ext_resource type="Script" path="res://scripts/world/region.gd" id="1_bonyf"]
+[ext_resource type="TileSet" path="res://assets/tiles/world_tileset.tres" id="2_pwa7q"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="3_ya8ox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/counter.png" id="4_svgr5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/desk_writing.png" id="5_nxnv8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/plant.png" id="6_pwmbc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/bench.png" id="7_tegnt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/props/table_lamp.png" id="8_xb72k"]
+[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="9_h4tro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="10_gud2e"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="11_fe6f5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/el_portal_post_office.png" id="12_krbjx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trr76"]
-size = Vector2(36, 28)
+size = Vector2(212, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i0dr8"]
+size = Vector2(84, 15.6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ntdo5"]
+size = Vector2(24, 16.8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5r71t"]
+size = Vector2(84, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b44il"]
+size = Vector2(28, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_by4nt"]
+size = Vector2(24, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f008m"]
+size = Vector2(36, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b1f8r"]
 size = Vector2(88, 20)
 
 [node name="ElPortalPostOffice" type="Node2D" unique_id=1986394381]
 y_sort_enabled = true
-script = ExtResource("1_sfj6p")
+script = ExtResource("1_bonyf")
 region_id = "el_portal_post_office"
 hub_id = "el_portal"
 display_name = "El Portal Post Office"
@@ -41,21 +49,21 @@ indoors = true
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1054729471]
 z_index = -10
 tile_map_data = PackedByteArray("AAAAAAAAAQAAAAgAAAABAAAAAQADAAgAAAACAAAAAQACAAgAAAADAAAAAQABAAgAAAAEAAAAAQAAAAgAAAAFAAAAAQADAAgAAAAGAAAAAQACAAgAAAAHAAAAAQABAAgAAAAIAAAAAQAAAAgAAAAJAAAAAQADAAgAAAAKAAAAAQACAAgAAAALAAAAAQABAAgAAAAMAAAAAQAAAAgAAAANAAAAAQADAAgAAAAOAAAAAQACAAgAAAAPAAAAAQABAAgAAAAQAAAAAQAAAAgAAAARAAAAAQADAAgAAAASAAAAAQACAAgAAAATAAAAAQABAAgAAAAUAAAAAQAAAAgAAAAVAAAAAQADAAgAAAAWAAAAAQACAAgAAAAXAAAAAQABAAgAAAAAAAEAAQABAAgAAAABAAEAAQABAAgAAAACAAEAAQABAAgAAAADAAEAAQABAAgAAAAEAAEAAQABAAgAAAAFAAEAAQAAAAgAAAAGAAEAAQAAAAgAAAAHAAEAAQAAAAgAAAAIAAEAAQAAAAgAAAAJAAEAAQAAAAgAAAAKAAEAAQADAAgAAAALAAEAAQADAAgAAAAMAAEAAQADAAgAAAANAAEAAQADAAgAAAAOAAEAAQADAAgAAAAPAAEAAQACAAgAAAAQAAEAAQACAAgAAAARAAEAAQACAAgAAAASAAEAAQACAAgAAAATAAEAAQACAAgAAAAUAAEAAQABAAgAAAAVAAEAAQABAAgAAAAWAAEAAQABAAgAAAAXAAEAAQABAAgAAAAAAAIAAQACAAgAAAABAAIAAQADAAgAAAACAAIAAQAAAAgAAAADAAIAAQAAAAgAAAAEAAIAAQABAAgAAAAFAAIAAQABAAgAAAAGAAIAAQACAAgAAAAHAAIAAQADAAgAAAAIAAIAAQADAAgAAAAJAAIAAQAAAAgAAAAKAAIAAQAAAAgAAAALAAIAAQABAAgAAAAMAAIAAQACAAgAAAANAAIAAQACAAgAAAAOAAIAAQADAAgAAAAPAAIAAQADAAgAAAAQAAIAAQAAAAgAAAARAAIAAQABAAgAAAASAAIAAQABAAgAAAATAAIAAQACAAgAAAAUAAIAAQACAAgAAAAVAAIAAQADAAgAAAAWAAIAAQAAAAgAAAAXAAIAAQAAAAgAAAAAAAMAAQADAAgAAAABAAMAAQABAAgAAAACAAMAAQACAAgAAAADAAMAAQAAAAgAAAAEAAMAAQABAAgAAAAFAAMAAQACAAgAAAAGAAMAAQAAAAgAAAAHAAMAAQABAAgAAAAIAAMAAQADAAgAAAAJAAMAAQAAAAgAAAAKAAMAAQABAAgAAAALAAMAAQADAAgAAAAMAAMAAQAAAAgAAAANAAMAAQACAAgAAAAOAAMAAQADAAgAAAAPAAMAAQAAAAgAAAAQAAMAAQACAAgAAAARAAMAAQADAAgAAAASAAMAAQABAAgAAAATAAMAAQACAAgAAAAUAAMAAQADAAgAAAAVAAMAAQABAAgAAAAWAAMAAQACAAgAAAAXAAMAAQAAAAgAAAAAAAQAAQAAAAgAAAABAAQAAQADABkAAAACAAQAAQABABkAAAADAAQAAQADABkAAAAEAAQAAQABABkAAAAFAAQAAQADABkAAAAGAAQAAQACABkAAAAHAAQAAQAAABkAAAAIAAQAAQACABkAAAAJAAQAAQAAABkAAAAKAAQAAQACABkAAAALAAQAAQABABkAAAAMAAQAAQADABkAAAANAAQAAQABABkAAAAOAAQAAQADABkAAAAPAAQAAQABABkAAAAQAAQAAQAAABkAAAARAAQAAQACABkAAAASAAQAAQAAABkAAAATAAQAAQACABkAAAAUAAQAAQAAABkAAAAVAAQAAQADABkAAAAWAAQAAQABABkAAAAXAAQAAQADAAgAAAAAAAUAAQABAAgAAAABAAUAAQAAABkAAAACAAUAAQADABkAAAADAAUAAQACABkAAAAEAAUAAQABABkAAAAFAAUAAQAAABkAAAAGAAUAAQADABkAAAAHAAUAAQACABkAAAAIAAUAAQABABkAAAAJAAUAAQAAABkAAAAKAAUAAQADABkAAAALAAUAAQACABkAAAAMAAUAAQABABkAAAANAAUAAQAAABkAAAAOAAUAAQADABkAAAAPAAUAAQACABkAAAAQAAUAAQABABkAAAARAAUAAQAAABkAAAASAAUAAQADABkAAAATAAUAAQACABkAAAAUAAUAAQABABkAAAAVAAUAAQAAABkAAAAWAAUAAQADABkAAAAXAAUAAQACAAgAAAAAAAYAAQACAAgAAAABAAYAAQACABkAAAACAAYAAQACABkAAAADAAYAAQACABkAAAAEAAYAAQACABkAAAAFAAYAAQABABkAAAAGAAYAAQABABkAAAAHAAYAAQABABkAAAAIAAYAAQABABkAAAAJAAYAAQABABkAAAAKAAYAAQAAABkAAAALAAYAAQAAABkAAAAMAAYAAQAAABkAAAANAAYAAQAAABkAAAAOAAYAAQAAABkAAAAPAAYAAQADABkAAAAQAAYAAQADABkAAAARAAYAAQADABkAAAASAAYAAQADABkAAAATAAYAAQADABkAAAAUAAYAAQACABkAAAAVAAYAAQACABkAAAAWAAYAAQACABkAAAAXAAYAAQACAAgAAAAAAAcAAQADAAgAAAABAAcAAQAAABkAAAACAAcAAQABABkAAAADAAcAAQABABkAAAAEAAcAAQACABkAAAAFAAcAAQACABkAAAAGAAcAAQADABkAAAAHAAcAAQAAABkAAAAIAAcAAQAAABkAAAAJAAcAAQABABkAAAAKAAcAAQABABkAAAALAAcAAQACABkAAAAMAAcAAQADABkAAAANAAcAAQADABkAAAAOAAcAAQAAABkAAAAPAAcAAQAAABkAAAAQAAcAAQABABkAAAARAAcAAQACABkAAAASAAcAAQACABkAAAATAAcAAQADABkAAAAUAAcAAQADABkAAAAVAAcAAQAAABkAAAAWAAcAAQABABkAAAAXAAcAAQABAAgAAAAAAAgAAQAAAAgAAAABAAgAAQACABkAAAACAAgAAQADABkAAAADAAgAAQABABkAAAAEAAgAAQACABkAAAAFAAgAAQADABkAAAAGAAgAAQABABkAAAAHAAgAAQACABkAAAAIAAgAAQAAABkAAAAJAAgAAQABABkAAAAKAAgAAQACABkAAAALAAgAAQAAABkAAAAMAAgAAQABABkAAAANAAgAAQADABkAAAAOAAgAAQAAABkAAAAPAAgAAQABABkAAAAQAAgAAQADABkAAAARAAgAAQAAABkAAAASAAgAAQACABkAAAATAAgAAQADABkAAAAUAAgAAQAAABkAAAAVAAgAAQACABkAAAAWAAgAAQADABkAAAAXAAgAAQABAAgAAAAAAAkAAQABAAgAAAABAAkAAQAAABkAAAACAAkAAQACABkAAAADAAkAAQAAABkAAAAEAAkAAQACABkAAAAFAAkAAQAAABkAAAAGAAkAAQADABkAAAAHAAkAAQABABkAAAAIAAkAAQADABkAAAAJAAkAAQABABkAAAAKAAkAAQADABkAAAALAAkAAQACABkAAAAMAAkAAQAAABkAAAANAAkAAQACABkAAAAOAAkAAQAAABkAAAAPAAkAAQACABkAAAAQAAkAAQABABkAAAARAAkAAQADABkAAAASAAkAAQABABkAAAATAAkAAQADABkAAAAUAAkAAQABABkAAAAVAAkAAQAAABkAAAAWAAkAAQACABkAAAAXAAkAAQAAAAgAAAAAAAoAAQACAAgAAAABAAoAAQABABkAAAACAAoAAQAAABkAAAADAAoAAQADABkAAAAEAAoAAQACABkAAAAFAAoAAQABABkAAAAGAAoAAQAAABkAAAAHAAoAAQADABkAAAAIAAoAAQACABkAAAAJAAoAAQABABkAAAAKAAoAAQAAABkAAAALAAoAAQADABkAAAAMAAoAAQACABkAAAANAAoAAQABABkAAAAOAAoAAQAAABkAAAAPAAoAAQADABkAAAAQAAoAAQACABkAAAARAAoAAQABABkAAAASAAoAAQAAABkAAAATAAoAAQADABkAAAAUAAoAAQACABkAAAAVAAoAAQABABkAAAAWAAoAAQAAABkAAAAXAAoAAQADAAgAAAAAAAsAAQADAAgAAAABAAsAAQADABkAAAACAAsAAQADABkAAAADAAsAAQADABkAAAAEAAsAAQADABkAAAAFAAsAAQACABkAAAAGAAsAAQACABkAAAAHAAsAAQACABkAAAAIAAsAAQACABkAAAAJAAsAAQACABkAAAAKAAsAAQABABkAAAALAAsAAQABABkAAAAMAAsAAQABABkAAAANAAsAAQABABkAAAAOAAsAAQABABkAAAAPAAsAAQAAABkAAAAQAAsAAQAAABkAAAARAAsAAQAAABkAAAASAAsAAQAAABkAAAATAAsAAQAAABkAAAAUAAsAAQADABkAAAAVAAsAAQADABkAAAAWAAsAAQADABkAAAAXAAsAAQADAAgAAAAAAAwAAQAAAAgAAAABAAwAAQABABkAAAACAAwAAQACABkAAAADAAwAAQACABkAAAAEAAwAAQADABkAAAAFAAwAAQADABkAAAAGAAwAAQAAABkAAAAHAAwAAQABABkAAAAIAAwAAQABABkAAAAJAAwAAQACABkAAAAKAAwAAQACABkAAAALAAwAAQADABkAAAAMAAwAAQAAABkAAAANAAwAAQAAABkAAAAOAAwAAQABABkAAAAPAAwAAQABABkAAAAQAAwAAQACABkAAAARAAwAAQADABkAAAASAAwAAQADABkAAAATAAwAAQAAABkAAAAUAAwAAQAAABkAAAAVAAwAAQABABkAAAAWAAwAAQACABkAAAAXAAwAAQACAAgAAAAAAA0AAQABAAgAAAABAA0AAQADAAgAAAACAA0AAQAAAAgAAAADAA0AAQACAAgAAAAEAA0AAQADAAgAAAAFAA0AAQAAAAgAAAAGAA0AAQACAAgAAAAHAA0AAQADAAgAAAAIAA0AAQABAAgAAAAJAA0AAQACAAgAAAAKAA0AAQADAAgAAAALAA0AAQABABkAAAAMAA0AAQACABkAAAANAA0AAQAAAAgAAAAOAA0AAQABAAgAAAAPAA0AAQACAAgAAAAQAA0AAQAAAAgAAAARAA0AAQABAAgAAAASAA0AAQADAAgAAAATAA0AAQAAAAgAAAAUAA0AAQABAAgAAAAVAA0AAQADAAgAAAAWAA0AAQAAAAgAAAAXAA0AAQACAAgAAAA=")
-tile_set = ExtResource("2_5gpg2")
+tile_set = ExtResource("2_pwa7q")
 
 [node name="Blocker" type="TileMapLayer" parent="." unique_id=1966014378]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAMAAwAAAAAAAAABAAMAAwAAAAAAAAACAAMAAwAAAAAAAAADAAMAAwAAAAAAAAAEAAMAAwAAAAAAAAAFAAMAAwAAAAAAAAAGAAMAAwAAAAAAAAAHAAMAAwAAAAAAAAAIAAMAAwAAAAAAAAAJAAMAAwAAAAAAAAAKAAMAAwAAAAAAAAALAAMAAwAAAAAAAAAMAAMAAwAAAAAAAAANAAMAAwAAAAAAAAAOAAMAAwAAAAAAAAAPAAMAAwAAAAAAAAAQAAMAAwAAAAAAAAARAAMAAwAAAAAAAAASAAMAAwAAAAAAAAATAAMAAwAAAAAAAAAUAAMAAwAAAAAAAAAVAAMAAwAAAAAAAAAWAAMAAwAAAAAAAAAXAAMAAwAAAAAAAAAAAAQAAwAAAAAAAAAXAAQAAwAAAAAAAAAAAAUAAwAAAAAAAAAXAAUAAwAAAAAAAAAAAAYAAwAAAAAAAAAXAAYAAwAAAAAAAAAAAAcAAwAAAAAAAAAXAAcAAwAAAAAAAAAAAAgAAwAAAAAAAAAXAAgAAwAAAAAAAAAAAAkAAwAAAAAAAAAXAAkAAwAAAAAAAAAAAAoAAwAAAAAAAAAXAAoAAwAAAAAAAAAAAAsAAwAAAAAAAAAXAAsAAwAAAAAAAAAAAAwAAwAAAAAAAAAXAAwAAwAAAAAAAAAAAA0AAwAAAAAAAAABAA0AAwAAAAAAAAACAA0AAwAAAAAAAAADAA0AAwAAAAAAAAAEAA0AAwAAAAAAAAAFAA0AAwAAAAAAAAAGAA0AAwAAAAAAAAAHAA0AAwAAAAAAAAAIAA0AAwAAAAAAAAAJAA0AAwAAAAAAAAAKAA0AAwAAAAAAAAANAA0AAwAAAAAAAAAOAA0AAwAAAAAAAAAPAA0AAwAAAAAAAAAQAA0AAwAAAAAAAAARAA0AAwAAAAAAAAASAA0AAwAAAAAAAAATAA0AAwAAAAAAAAAUAA0AAwAAAAAAAAAVAA0AAwAAAAAAAAAWAA0AAwAAAAAAAAAXAA0AAwAAAAAAAAA=")
-tile_set = ExtResource("2_5gpg2")
+tile_set = ExtResource("2_pwa7q")
 
 [node name="Flora" type="TileMapLayer" parent="." unique_id=1102041319]
 y_sort_enabled = true
-tile_set = ExtResource("2_5gpg2")
+tile_set = ExtResource("2_pwa7q")
 
 [node name="OakCanopy" type="TileMapLayer" parent="." unique_id=1278642693]
 y_sort_enabled = true
-tile_set = ExtResource("2_5gpg2")
-script = ExtResource("3_bonyf")
+tile_set = ExtResource("2_pwa7q")
+script = ExtResource("3_ya8ox")
 
 [node name="Entities" type="Node2D" parent="." unique_id=236892904]
 y_sort_enabled = true
@@ -65,60 +73,84 @@ position = Vector2(440, 208)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Counter1" unique_id=504140402]
-texture = ExtResource("4_pwa7q")
+texture = ExtResource("4_svgr5")
 offset = Vector2(0, -30)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Counter1" unique_id=764996751]
 position = Vector2(0, -9)
-shape = SubResource("RectangleShape2D_h4tro")
+shape = SubResource("RectangleShape2D_trr76")
 
 [node name="Desk2" type="StaticBody2D" parent="Entities" unique_id=1518728016]
 position = Vector2(160, 340)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Desk2" unique_id=103086059]
-texture = ExtResource("5_ya8ox")
+texture = ExtResource("5_nxnv8")
 offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Desk2" unique_id=486800533]
 position = Vector2(0, -7.8)
-shape = SubResource("RectangleShape2D_gud2e")
+shape = SubResource("RectangleShape2D_i0dr8")
 
 [node name="Plant3" type="StaticBody2D" parent="Entities" unique_id=1279279891]
 position = Vector2(680, 240)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Plant3" unique_id=1229115782]
-texture = ExtResource("6_svgr5")
+texture = ExtResource("6_pwmbc")
 offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Plant3" unique_id=1396313467]
 position = Vector2(0, -8.4)
-shape = SubResource("RectangleShape2D_fe6f5")
+shape = SubResource("RectangleShape2D_ntdo5")
 
-[node name="Sign4" type="StaticBody2D" parent="Entities" unique_id=1664513206]
+[node name="Bench4" type="StaticBody2D" parent="Entities" unique_id=555302383]
+position = Vector2(600, 412)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/Bench4" unique_id=609676378]
+texture = ExtResource("7_tegnt")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/Bench4" unique_id=350712253]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_5r71t")
+
+[node name="TableLamp5" type="StaticBody2D" parent="Entities" unique_id=329053723]
+position = Vector2(224, 336)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/TableLamp5" unique_id=2057746918]
+texture = ExtResource("8_xb72k")
+offset = Vector2(0, -30)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/TableLamp5" unique_id=285724669]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_b44il")
+
+[node name="Sign6" type="StaticBody2D" parent="Entities" unique_id=948466471]
 position = Vector2(640, 344)
 collision_mask = 0
-script = ExtResource("7_nxnv8")
+script = ExtResource("9_h4tro")
 title = "El Portal, CA 95318"
 text = "The post office serves the park's staff houses down here on the river. Mail for the Valley used to come up by rail and then by stage."
 
-[node name="Sprite" type="Sprite2D" parent="Entities/Sign4" unique_id=2136770510]
-texture = ExtResource("8_pwmbc")
+[node name="Sprite" type="Sprite2D" parent="Entities/Sign6" unique_id=1570922388]
+texture = ExtResource("10_gud2e")
 offset = Vector2(0, -16)
 
-[node name="Collision" type="CollisionShape2D" parent="Entities/Sign4" unique_id=1095121257]
+[node name="Collision" type="CollisionShape2D" parent="Entities/Sign6" unique_id=880019793]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_krbjx")
+shape = SubResource("RectangleShape2D_by4nt")
 
-[node name="Hitbox" type="Area2D" parent="Entities/Sign4" unique_id=1887430605]
+[node name="Hitbox" type="Area2D" parent="Entities/Sign6" unique_id=1641247892]
 collision_layer = 4
 collision_mask = 0
 monitoring = false
 
-[node name="Shape" type="CollisionShape2D" parent="Entities/Sign4/Hitbox" unique_id=1223956846]
+[node name="Shape" type="CollisionShape2D" parent="Entities/Sign6/Hitbox" unique_id=63877182]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_trr76")
+shape = SubResource("RectangleShape2D_f008m")
 
 [node name="Markers" type="Node2D" parent="." unique_id=925257455]
 
@@ -131,17 +163,17 @@ position = Vector2(384, 392)
 
 [node name="ToOutside" type="Area2D" parent="Exits" unique_id=1442566945]
 position = Vector2(384, 440)
-script = ExtResource("9_tegnt")
+script = ExtResource("11_fe6f5")
 label = "El Portal"
 target_region = "el_portal"
 target_spawn = "el_portal_post_office_door"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToOutside" unique_id=738236801]
-shape = SubResource("RectangleShape2D_i0dr8")
+shape = SubResource("RectangleShape2D_b1f8r")
 
 [node name="Room" type="Sprite2D" parent="." unique_id=1683373116]
 z_index = -8
-texture = ExtResource("10_xb72k")
+texture = ExtResource("12_krbjx")
 centered = false
 
 [node name="Dark" type="Polygon2D" parent="." unique_id=545344209]

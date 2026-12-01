@@ -65,6 +65,10 @@ var _snap: ColorRect
 var _keep := PackedVector3Array()
 var speed := 0.0
 var heat := 0.0
+## Seconds the rope has run, for the lesson (Lessons "lower"), and how many
+## teach letting it run.
+var _ran := 0.0
+const LESSON_RUN := 1.5
 ## Bumps into the rock so far.
 var bumps := 0
 var done := false
@@ -143,7 +147,12 @@ func step(delta: float, holding: bool) -> void:
 	var running := holding and _stopped <= 0.0 and _locked <= 0.0
 	if running:
 		speed = minf(speed + ACCEL * delta, MAX_SPEED)
+		_ran += delta
+		if _ran >= LESSON_RUN:
+			Lessons.did("lower", "run")
 	else:
+		if not holding and speed > 0.0 and _ran >= LESSON_RUN:
+			Lessons.did("lower", "brake")
 		speed = maxf(speed - BRAKE * delta, 0.0)
 	heat = clampf(heat + (HEAT_RATE if speed > HOT_SPEED else -COOL_RATE) * delta, 0.0, 1.0)
 	if heat >= 1.0 and _locked <= 0.0:

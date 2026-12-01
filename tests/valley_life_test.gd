@@ -500,8 +500,8 @@ func test_facelift(world: Node) -> void:
 
 
 func test_journal_and_day_log(world: Node) -> void:
-	var lines := _journal_lines()
-	check("Field log: %d of %d animals" % [FieldLog.count(), FieldLog.total()] in lines, "the Journal has the field log, with its count")
+	var lines := _journal_lines(Journal.Tab.WILDLIFE)
+	check("Field log: %d of %d animals" % [FieldLog.count(), FieldLog.total()] in lines, "the Wildlife tab has the field log, with its count")
 	var journal: Journal = get_tree().get_first_node_in_group("journal")
 	journal.open(Journal.Tab.WILDLIFE)
 	var robin: Array = journal._slot_items.filter(func(i: Dictionary) -> bool: return i.name == "American Robin")
