@@ -342,7 +342,9 @@ func _canyon_markers() -> void:
 
 func _canyon_dress() -> void:
 	_reserve_entities(1, 3)
-	_dress_rock(260, 0.3)
+	# no late snow on the canyon's walls: at 8,900 ft in summer it is long
+	# gone (the snow patches lie up at Donohue Pass)
+	_dress_rock(260, 0.0)
 	var all := Rect2i(0, 0, w, h)
 	_fringe_trees([Terrain.SUBALPINE], 2, 0.62, [["tree_lodgepole", 6.0], ["tree_snag", 0.3]], 1, 20.0)
 	_fringe_trees([Terrain.MEADOW], 9, 0.1, [["tree_lodgepole", 1.0]], 2, 70.0)

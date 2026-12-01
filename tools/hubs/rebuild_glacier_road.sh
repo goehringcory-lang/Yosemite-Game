@@ -75,6 +75,10 @@ done
 
 "$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump" "${ids[@]}"
 "$PYTHON" tools/art32/ground32/paint.py "$tmp/dump" "${ids[@]}"
+case " ${ids[*]} " in *" badger_pass "*)
+	"$PYTHON" tools/art32/ground32/badger_base.py "$tmp/dump"
+	"$PYTHON" tools/art32/ground32/dry_slopes.py "$tmp/dump" ;;
+esac
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- "${ids[@]}"
 
 "$PYTHON" tools/normals/normals.py "${mine[@]}"
