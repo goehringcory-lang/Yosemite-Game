@@ -19,11 +19,12 @@ godot project.godot         # opens the editor; press F5 to play
 | Give a gift (facing someone) | G | LB |
 | Fish (facing water, with a fly rod): cast, stop the meter (back cast, then forward cast) / reel in (hold) / give up | E / E, E / hold E / Esc | A / A, A / hold A / B |
 | Park and area map | M (Tab or mouse wheel switches tabs) | Back (LB / RB switch tabs) |
-| Journal (the Register, friends, the calendar, the field log, guidebook, perks) | J | Y |
+| Journal (an Overview of every collection, then Home, Guardian and People chapters) | J | Y |
 | Quests | Q | Y, then LB / RB |
-| Press Book (the plants you've pressed, and where the rest grow) | P | Y, then LB / RB |
-| Wildlife (every bird, mammal, butterfly and fish in the field log, a picture each) | N | Y, then LB / RB |
-| Logbook (achievements, summits, climbs sent, fish caught) | L | Y, then LB / RB |
+| Press Book (the plants you've pressed, a chapter per place, and where the rest grow) | P | Y, then LB / RB |
+| Wildlife (every bird, mammal, butterfly and fish in the field log, a picture each; fish carry their catch records) | N | Y, then LB / RB |
+| Logbook (Climbs, Places, Views and Honors chapters) | L | Y, then LB / RB |
+| Journal chapters | Left / Right (or the slot cursor runs on) | LT / RT |
 | Backpack (gear, food, forage) | B | Y, then LB / RB |
 | Pause menu (save, settings, every control) | Esc | Start |
 | Back out of a menu | Esc | B |
@@ -72,6 +73,17 @@ Controls are set in **Project > Project Settings > Input Map**.
 **Real light (High graphics).** Every outdoor area is lit by real 2D light on the art's own relief. `python3 tools/normals/normals.py --outdoors` paints a normal map for each sprite those areas use (`assets/normals/`, mirroring `assets/sprites/`) by reading the painted shading back as height and rounding each shape's edge; glows, windows and shadows get none. `LitSprites` (`scripts/world/lit_sprites.gd`) puts them on the sprites through `assets/shaders/lit.gdshaderinc`. `SunLight` follows the `Sun` across the sky, so the morning sun catches the east sides of roofs, trunks and rocks and the evening sun the west (it isn't a `DirectionalLight2D`, which Godot runs over every canvas item whatever its light mask, a light pass on the whole picture; it hands the sun to the lit shaders as the global uniforms `sun_toward` and `sun_light` and lifts the canvas modulate by the same amount the light used to add to everything else, so the picture is unchanged), and the lamps (`NightLight`) light the sides of things facing them. After dark, `AirGlow` gives the lights real glow in the night air in place of the halo sprites. Low graphics keeps the painted look, with the halos.
 
 Rooms are lit too (`--indoors` paints their maps): by day `SunLight` is the window light falling from the back of the room, and as the day outside fades `RoomLight` dims the room to a warm low light while its lamps, stoves and hearths (`LampLights.LIGHTS`) come up and light the floor and furniture round them, glowing in the air; the Ahwahnee's Great Lounge is lit by its two hearths. The rooms' windows follow the clock too (`RoomWindows`, `scripts/world/room_windows.gd`): the pictures are painted at noon, so it takes the painted sun off the floor as the day goes, lays the low sun in long, warm and leaning across the room at either end of the day, lets a faint moonbeam in on clear nights near full moon, and turns the glass to the hour's sky (gold and pink at dusk, deep blue with stars at night, grey under cloud). Where each room's windows and shafts are is in `data/park/room_windows.json`, written by `tools/hubs/interiors32/room_windows.py` from the room painters; `tools/shots/room_windows_shot.tscn` photographs rooms through the day. On the climbing screen, `ClimbLight` (`scripts/climb/art/climb_light.gd`) draws the wall on its own canvas item through `assets/shaders/lit_luma.gdshader`, which reads the relief from the painted rock as it draws, so the sun rakes across the face from its side of the sky and after dark the climber's headlamp throws a real pool of light on the stone. The Lighting workflow (`.github/workflows/lighting.yml`) photographs every outdoor area at dawn, noon, dusk and night, a few rooms by day and at night, and the climbing wall through the day, unlit and lit side by side, on every pull request.
+
+### The journal
+
+One book, six tabs (J, Q, P, N, L, B; Tab or LB/RB turns them), one frame: the same brass tabs, gold headings, ticked lines with a hanging indent, and a hint line that follows the keyboard or the pad. The long tabs come in chapters named on a strip under the tabs, each starting at its own top: Left/Right (or LT/RT) turn them on the pages that scroll, LT/RT on the slot pages, where the cursor also runs on from one chapter into the next. They stop at the ends rather than wrapping.
+
+- **Journal:** Overview (a row per collection with a progress bar: homestead, the Guardian's trail, friends, plants, animals, fish, climbs, summits, vistas, landmarks, photographs, achievements; the row under the cursor gives a hint under the page, and E/A opens its page, Back comes back to the row once), Home (homestead rank, cabin, camp, gear tent), Guardian (leads, the Register, keepers, the last page), People (friends, rumors, trail tales, happenings, the calendar, rescues).
+- **Press Book:** a chapter per place (Valley, El Portal, Wawona, Glacier Pt, Tuolumne) and Notes (the tally, rare finds, the life-zone transect, the Guardian's clues).
+- **Wildlife:** Birds, Mammals, Fish (each fish's slot carries its catch record), Others, Notes.
+- **Logbook:** Climbs (the guidebook's tick list, each tick with its send record and next medal; summits; climbing history), Places, Views (vistas, sketchbook, photographs), Honors (achievements, perks).
+
+Hints are said as hearsay or something noticed, one at a time ("Jennie Curry seems to know more than they've said", "In season now: ..."), never a pin. Long runs of things still to come are one line ("33 more to come. François Matthes and Galen Clark have something in mind for the place."), naming at most two people. The big hidden sets (places, hidden finds) say how many you have, not "of 308". `tests/journal_test` checks chapters, the Overview and that every tab and chapter fits on screen with both kinds of prompts; `tools/shots/journal_shot.tscn` photographs every chapter.
 
 ## The core loop
 
