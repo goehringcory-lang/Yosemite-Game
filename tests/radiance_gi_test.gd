@@ -69,7 +69,11 @@ func test_hd2d_pillars() -> void:
 	var aerial: float = post._mat.get_shader_parameter("aerial_strength")
 	check(aerial > 0.05, "outdoor aerial perspective haze is active at golden hour (%.2f)" % aerial)
 	var glow := world.get_node("AirGlow") as AirGlow
-	check(glow.environment != null and glow.environment.glow_enabled, "AirGlow blooms golden-hour highlights")
+	# (its golden-hour glow, over a 0.96 threshold, never showed in the 2D
+	# picture's colours; the evening light it brought to RadianceGI's pools stays)
+	var gi_node := world.get_node("RadianceGI") as RadianceGI
+	check(glow.evening > 0.05 and float(gi_node._composite_mat.get_shader_parameter("pools")) > 0.5,
+			"golden hour keeps the GI light to its pools, as under the old glow (%.2f)" % glow.evening)
 	var shadows := world.region.get_node_or_null("SunShadows") as SunShadows
 	check(shadows != null and bool(shadows._still_mat.get_shader_parameter("high_quality")), "SunShadows enables soft penumbra on High graphics")
 	var water: WaterSurface = null
