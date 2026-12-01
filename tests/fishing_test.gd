@@ -376,11 +376,13 @@ func _test_fly_box(world: Node, box: StoryPickup, ground: TileMapLayer) -> void:
 			over.append(sprite.get_parent().name)
 	check(over.is_empty(), "and in the open, not hidden in the flowers %s" % [over])
 	var grid := WalkGrid.of(world.region)
-	var path := grid.route(world.region.get_spawn("arrival").global_position, at + Vector2(0, -24))
-	check(not path.is_empty() and path[path.size() - 1].distance_to(at + Vector2(0, -24)) < 8.0, "you can walk to it from the camp")
+	# You come up to it from the land side, the river behind it.
+	var stand := at + Vector2(0, 24)
+	var path := grid.route(world.region.get_spawn("arrival").global_position, stand)
+	check(not path.is_empty() and path[path.size() - 1].distance_to(stand) < 8.0, "you can walk to it from the camp")
 	var player: Player = world.player
-	player.global_position = at + Vector2(0, -24)
-	player.facing = Vector2i.DOWN
+	player.global_position = stand
+	player.facing = Vector2i.UP
 	player.interaction_area.position = Vector2(player.facing) * 24.0
 	for i in 3:
 		await get_tree().physics_frame
