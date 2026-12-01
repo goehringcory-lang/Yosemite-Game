@@ -619,9 +619,10 @@ func _bridalveil_fall() -> void:
 	_path([Vector2(40, 17), Vector2(40, _foot_of_south_wall(40))], 1, Terrain.TRAIL, 0.4)
 	_path([Vector2(52, 6), Vector2(54, 20), Vector2(54, _foot_of_south_wall(54))], 1, Terrain.TRAIL, 0.4)
 	_path([Vector2(58, 4), Vector2(61, 2)], 1, Terrain.TRAIL)
-	# Roads and trails cross the creek on little stone bridges.
+	# Trails cross the creek on little footbridges; the roads run over it on
+	# culverts.
 	for c: Vector2i in creek:
-		if at(c.x, c.y) in [Terrain.ROAD, Terrain.TRAIL, Terrain.PAVED, Terrain.PARKING]:
+		if at(c.x, c.y) in [Terrain.TRAIL, Terrain.PAVED]:
 			put(c.x, c.y, Terrain.BRIDGE)
 	_mark_open()
 	clear_trees(56, 0, 63, 5)
