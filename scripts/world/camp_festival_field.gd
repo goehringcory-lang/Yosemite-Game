@@ -8,7 +8,10 @@ extends Node
 ## Where each festival is set up: a camp marker (HighSierraCamps roles) and
 ## an offset from it.
 const ANCHORS := {
-	"megatron": ["dining_tent", Vector2(10, 52)],
+	# west of the tent cabins by the beach fire ring, out in the open where
+	# the whole camp can see him burn (by the dining tent, a lodgepole
+	# stood in front of him)
+	"megatron": ["camp", Vector2(-160, -28)],
 	"sunrise_prom": ["dining_tent", Vector2(0, 96)],
 	"beach_party": ["dining_tent", Vector2(0, 96)],
 	"space_camp": ["dining_tent", Vector2(96, 80)],
@@ -16,7 +19,7 @@ const ANCHORS := {
 ## The open ground each needs round its middle (left, top, right, bottom),
 ## so nobody dances through a tent cabin. The big pieces stand at the top.
 const FOOTPRINTS := {
-	"megatron": Rect2(-72, -40, 144, 112),
+	"megatron": Rect2(-56, -16, 112, 64),
 	"sunrise_prom": Rect2(-104, -24, 208, 104),
 	"beach_party": Rect2(-84, -24, 168, 96),
 	"space_camp": Rect2(-64, -24, 128, 96),
@@ -36,6 +39,11 @@ const CHECK_EVERY := 0.5
 var site: CampFestivalSite
 var _region: Region
 var _check := 0.0
+
+
+func _ready() -> void:
+	# Megatron lit: put the fire on him now, not at the next look
+	Festivals.changed.connect(func() -> void: _check = 0.0)
 
 
 func _world() -> Node:
@@ -96,6 +104,7 @@ static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
 	if KEEP_CLEAR_AT.has(region.region_id):
 		var r: Rect2 = KEEP_CLEAR_AT[region.region_id]
 		clear.append(Rect2(region.to_global(r.position), r.size))
+	var ground := region.find_child("Ground", true, false) as TileMapLayer
 	var best := Vector2.INF
 	var best_d := INF
 	var steps := int(SEARCH / SEARCH_STEP)
@@ -107,19 +116,23 @@ static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
 				continue
 			if clear.any(func(r: Rect2) -> bool: return r.intersects(Rect2(at + foot.position, foot.size))):
 				continue
-			if _room(grid, at, foot):
+			if _room(grid, at, foot, ground):
 				best = at
 				best_d = d
 	return best if best != Vector2.INF else grid.nearest_open(want)
 
 
-## True if every spot of [param foot] round [param at] is open ground.
-static func _room(grid: WalkGrid, at: Vector2, foot: Rect2) -> bool:
+## True if every spot of [param foot] round [param at] is open ground (and,
+## given the region's [param ground], dry: a pool you can wade is no place
+## for a party, or a bonfire).
+static func _room(grid: WalkGrid, at: Vector2, foot: Rect2, ground: TileMapLayer = null) -> bool:
 	var y := foot.position.y
 	while y <= foot.end.y:
 		var x := foot.position.x
 		while x <= foot.end.x:
 			if not grid.is_open(at + Vector2(x, y)):
+				return false
+			if ground and Fishing.is_water(ground, at + Vector2(x, y)):
 				return false
 			x += 8.0
 		y += 8.0

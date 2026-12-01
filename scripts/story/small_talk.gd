@@ -607,6 +607,26 @@ const LINES := {
 		},
 		"loved": "For me? Takk! That's the Norwegian. It means thank you, and also, you're my favorite now.",
 	},
+	"cobble": {
+		"spring": "Spring, I'm down at the crew camp sharpening rock bars. Snow's still ten feet deep up here. The trail waits.",
+		"summer": "Summer's for stone. We're setting steps below the camp this year, down toward the Waterwheel. Come carry a rock.",
+		"fall": "Fall means Megatron. The boxes have been piling up behind the kitchen since June. He's going to be a big one.",
+		"winter": "Winter, nobody's up here but the marten and the snow. I tend bar in Lee Vining and dream about granite.",
+		"rain": "Rain! Good. Rain shows you where the water wants to go, and that's where the next water bar goes.",
+		"snow": "Snow up here in season? Pack up and head down, friend. Glen Aulin doesn't negotiate.",
+		"morning": "Morning. Coffee's cowboy style, grounds in the pot. Chew carefully.",
+		"evening": "Evening's the best part of crew. Feet in the pool, can in the creek, nobody asking for anything.",
+		"friend": "You're all right. You'd make a decent crew hand, if you could stand the mosquitoes.",
+		"close": "Fourteen summers I've had nobody to hand the torch to. Feels good to have somebody now.",
+		"news": {
+			"climb": "Somebody on the trail said you climbed %s. Rock's rock. Some of us carry it, some of us climb it.",
+			"rescue": "Heard you helped bring %s out. Crew does that too, when it comes to it. Good on you.",
+		},
+		"after": {
+			"cobble_megatron_match": "Megatron night, Fall 9. You've got the torch. Don't practice on anything, please.",
+		},
+		"loved": "Oh, now that's the good stuff. You know me too well already.",
+	},
 	"joseph_grinnell": {
 		"spring": "Spring down here, winter up there. The juncos know it: they nest on the Valley floor now and in the lodgepoles in July.",
 		"summer": "Summer's for the high country. My crews are camped along the whole line, trapping and writing, writing and trapping.",

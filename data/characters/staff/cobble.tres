@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/cobble.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "cobble"
+display_name = "Cobble"
+years = "1970s"
+affiliation = "Tuolumne trail crew, Glen Aulin"
+bio = "A trail crew lifer with a blond mane and a blond beard, who has spent fifteen summers setting stone steps down the Grand Canyon of the Tuolumne, which is how he got the name. Camps by Glen Aulin on his days off, and has lit Megatron every year since the first one. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Every step on this trail below the camp, somebody set by hand. About four hundred of them are mine.", "Rock bar, chisel, and a strong back. That's trail crew. The back goes first.", "They call me Cobble because I set cobbles. The guy before me was called Dirt. Count your blessings.", "The White Cascade's loud tonight. Snowmelt's still coming down from Conness.", "Mosquitoes up here have their own trail crew. They're better organized than us.")
+rare_lines = PackedStringArray("First summer on crew, I set a step crooked and the foreman made me sleep next to it. I've never set one crooked since.", "Megatron's the only bear I ever liked. He never once got in the bear box.")
+rare_after_quest = "cobble_megatron_match"
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.835, 0.663, 0.235, 1)
+home = "Glen Aulin, by the beach fire ring"
+staff = true
+sources = "Invented for the game. Trail crews have built and kept Yosemite's backcountry trails every summer for over a century, setting rock steps and water bars by hand with rock bars and chisels; the trail down the Grand Canyon of the Tuolumne past Glen Aulin is one of their stone-stepped trails. Megatron, the cardboard bear, is invented for the game too."

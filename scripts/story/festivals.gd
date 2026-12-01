@@ -27,11 +27,15 @@ extends Node
 ## - Space Camp at Vogelsang, on the new moon: cardboard rockets and the
 ##   darkest sky in the park.
 ## - Megatron at Glen Aulin, the night before the camps close: a bear eleven
-##   feet tall made of cardboard boxes, his head hauled up from the Valley.
+##   feet tall made of cardboard boxes, his head hauled up from the Valley,
+##   and at the end of the night he burns. Cobble, of the trail crew, has
+##   lit him every year; do his quest ("Megatron's Match": twelve cans of
+##   King Cobra and a bottle of whiskey) and he hands you the torch
+##   ([constant LIGHTER], [method _light_megatron]).
 ## Each has a lead-up quest given in the Valley (see CAMP_FESTIVALS).
 ## Each camp's crew is dressed for it (CampFestivalField) and has something
-## to say that day (camp_talk). Wilderness rules hold: no fire, no amplified
-## music, everything packs out on the mules.
+## to say that day (camp_talk). Wilderness rules hold otherwise: no amplified
+## music, and everything (Megatron's ash too) packs out on the mules.
 
 signal changed
 
@@ -179,7 +183,10 @@ const CAMP_FESTIVALS := [
 			"Up the ladder goes his head, the one you hauled up from the Valley. And the pie tins for eyes... there. Megatron is complete.",
 			"Megatron is the only bear allowed in the dining tent. He's also the only one who's never tried.",
 			"Now the parade, once around camp by lantern, pot lids for the band. Then cocoa, and everybody signs him.",
-			"Tomorrow he gets flattened and rides out on the string. Pack it in, pack it out. Even gods.",
+		],
+		"after_lines": [
+			"There he goes. Every box that came up on a mule this summer, going up at once.",
+			"In the morning his ash goes in a coffee can and rides out on the string. Pack it in, pack it out. Even gods.",
 		],
 		"crew": {
 			"cook": ["Pie tins for the eyes. Those were last night's pies. You're welcome."],
@@ -187,6 +194,19 @@ const CAMP_FESTIVALS := [
 		},
 		"reward": {"megatron_ear": 1, "chocolate_bar": 2, "bread_pudding": 1}, "points": 100},
 ]
+## Megatron's burning: Cobble lights him at the end of the night unless
+## you've earned the torch from him (this ability, from his quest
+## cobble_megatron_match); then you do. LIT_BY_YOU is marked the first time.
+const LIGHTER := "hsc_megatron_lighter"
+const LIT_BY_YOU := "hsc_megatron_lit"
+const COBBLE := "cobble"
+## Seconds the dialogue stays out of the way while you light him and he
+## catches (in the world, with the player there).
+const IGNITE_WATCH := 4.5
+## The last time Megatron was lit, as Time.get_ticks_msec(), so his flames
+## climb from the feet only right after the torch (a saved game finds him
+## burning full).
+static var lit_ticks := -1
 const BOX := "flattened_box"
 const CORSAGE := "paper_corsage"
 ## Megatron's cardboard: the recycling cages in the Valley (CardboardCage)
@@ -542,7 +562,9 @@ func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node
 		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
 	await box.say(lines)
 	lines = []
-	if festival.has("dance"):
+	if festival.id == "megatron":
+		await _light_megatron(box, player, lines)
+	elif festival.has("dance"):
 		var partners: Array[String] = []
 		var names: Array[String] = []
 		for role: String in CampCrews.ROLES:
@@ -582,6 +604,64 @@ func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node
 		lines.append({"speaker": _who(festival.host), "text": text, "mood": "happy"})
 	lines.append({"speaker": "", "text": _give(festival)})
 	await box.say(lines)
+
+
+## True if you've earned Cobble's torch for Megatron night.
+static func has_torch() -> bool:
+	return QuestLog.is_unlocked(LIGHTER)
+
+
+## The end of Megatron night: he burns. With Cobble's torch, you light him
+## (the player turns to him and reaches, and the dialogue steps aside while
+## the flames climb); without it, Cobble does, and the narration says so.
+## Adds the lines that follow to [param lines].
+func _light_megatron(box: DialogueBox, player: Node, lines: Array[Dictionary]) -> void:
+	var cobble := _who(COBBLE)
+	if not has_torch():
+		_burn()
+		lines.append({"speaker": "", "text": "When the parade's done, Cobble from the trail crew steps up with a torch, the same as every year. The whole camp counts down from ten, and he touches it to Megatron's feet."})
+		lines.append({"speaker": cobble, "text": "Fourteen years. One of these Falls I'll find somebody to hand this to.", "mood": "happy"})
+		return
+	await box.say([
+		{"speaker": cobble, "text": "Hold the cocoa! Before he goes up. This year somebody else has the match.", "mood": "happy"},
+		{"speaker": "", "text": "Cobble pushes through the crowd with a torch: a lodgepole stick wrapped in an old wool sock and dipped in bacon grease from the kitchen. He lights it off a lantern and puts it in your hand. He stands on the sand by the pool, the crew has the river buckets lined up, and the granite round him is wetted down."},
+		{"speaker": cobble, "text": "Twelve cans and a bottle. A deal's a deal. Feet first, so he goes up slow.", "mood": "happy"},
+	])
+	var pick := await box.choose("Megatron waits, eleven feet of cardboard and pie tins. The whole camp is watching you.",
+		["Light his feet", "Wait for the countdown"], cobble)
+	QuestLog.mark_event(LIT_BY_YOU)
+	_burn()
+	if player is Player and is_instance_valid(player) and player.is_inside_tree():
+		_reach_for_megatron(player as Player)
+		box.visible = false
+		await get_tree().create_timer(IGNITE_WATCH).timeout
+		box.visible = true
+	if pick == 1:
+		lines.append({"speaker": "", "text": "\"Ten! Nine! Eight!\" Forty people and one mule count down. On \"one!\" you touch the torch to his cardboard feet."})
+	else:
+		lines.append({"speaker": "", "text": "You don't wait for anybody. You touch the torch to his cardboard feet, and somebody yells \"HEY, the countdown!\" and then everybody laughs."})
+	lines.append({"speaker": "", "text": "The flame catches the packing tape first, then the boxes. It climbs his legs, his belly, the pie-tin eyes, and Megatron goes up all at once, a bear of fire against the dark of the canyon, sparks riding up over the White Cascade."})
+	lines.append({"speaker": cobble, "text": "Ha! Look at him go! Now the toast. One sip each, crew first, and you're crew.", "mood": "laugh"})
+	lines.append({"speaker": "", "text": "The whiskey goes round. Cobble raises the bottle to the fire and doesn't say anything, and nobody needs him to."})
+
+
+## Megatron catches: the party counts as had (so the camp's dressing puts
+## him on fire, CampFestivalSite.state_for), and his flames start climbing.
+func _burn() -> void:
+	attended["megatron"] = GameClock.year
+	lit_ticks = Time.get_ticks_msec()
+	changed.emit()
+
+
+## Turns [param player] toward Megatron and has them reach out with the torch.
+func _reach_for_megatron(player: Player) -> void:
+	var site := player.get_tree().root.find_child("CampFestivalSite", true, false) as Node2D
+	if site:
+		var away := site.global_position - player.global_position
+		player.facing = Vector2i(signi(roundi(away.x)), 0) if absf(away.x) > absf(away.y) else Vector2i(0, signi(roundi(away.y)))
+		if player.facing == Vector2i.ZERO:
+			player.facing = Vector2i.UP
+	player.pose("reach", 1.2)
 
 
 func save_data() -> Dictionary:

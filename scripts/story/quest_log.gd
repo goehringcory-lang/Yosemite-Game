@@ -161,6 +161,8 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/greg_beach_ball.tres"),
 	preload("res://data/quests/reyes_space_scope.tres"),
 	preload("res://data/quests/kessler_megatron_cardboard.tres"),
+	# Cobble at Glen Aulin: twelve cans and a bottle, and you light Megatron
+	preload("res://data/quests/cobble_megatron_match.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -208,6 +210,7 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/michael_kochakji.tres"),
 	preload("res://data/characters/staff/arthur_bellamy.tres"),
 	preload("res://data/characters/staff/marit_solberg.tres"),
+	preload("res://data/characters/staff/cobble.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific
