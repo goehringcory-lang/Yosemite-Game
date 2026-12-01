@@ -168,7 +168,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="WahhogaFir"]
 texture = ExtResource("wah_fir")
-offset = Vector2(0, -106)
+offset = Vector2(0, -86)
 
 [node name="Collision" type="CollisionShape2D" parent="WahhogaFir"]
 position = Vector2(0, -5)
