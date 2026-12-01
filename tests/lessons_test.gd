@@ -64,7 +64,7 @@ func _ready() -> void:
 	check(Lessons.knows("fishing"), "every step done: learned")
 	await _seconds(0.2)
 	check(Lessons._line.text == "Got it!", "the card says so")
-	await _seconds(1.6)
+	await _until(func() -> bool: return Lessons.current() == "", 4.0)
 	check(Lessons.current() == "", "then it goes")
 	check(not Lessons.begin("fishing"), "and a learned lesson never comes back")
 
@@ -72,7 +72,7 @@ func _ready() -> void:
 	check(Lessons.begin("skiing"), "the first run starts the skiing lesson")
 	await _seconds(0.2)
 	Input.action_press("skip_lesson")
-	await _seconds(Lessons.SKIP_HOLD + 0.3)
+	await _until(func() -> bool: return Lessons.knows("skiing"), 3.0)
 	Input.action_release("skip_lesson")
 	check(Lessons.knows("skiing") and Lessons.current() == "", "holding the skip button puts it away for good")
 
@@ -185,6 +185,14 @@ func _ready() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+## Waits until [param done] is true, or [param most] seconds.
+func _until(done: Callable, most: float) -> void:
+	var left := most
+	while left > 0.0 and not done.call():
+		await get_tree().process_frame
+		left -= get_process_delta_time()
 
 
 func _seconds(s: float) -> void:

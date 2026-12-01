@@ -40,7 +40,7 @@ const LESSONS := {
 		{"id": "forward", "kb": "[E] Now forward, in the green again", "pad": "[A] Now forward, in the green again"},
 		{"id": "reel", "kb": "Hold [E] to keep the green on the fish", "pad": "Hold [A] to keep the green on the fish"},
 	]},
-	"skiing": {"title": "Skiing", "where": "top", "stat": "ski_runs", "veteran": 2, "y": 42.0, "steps": [
+	"skiing": {"title": "Skiing", "where": "top", "stat": "ski_runs", "veteran": 2, "y": 20.0, "steps": [
 		{"id": "turn", "kb": "[Left] [Right] Carve a turn each way", "pad": "[Stick] Carve a turn each way"},
 		{"id": "speed", "kb": "[Up] Tuck to go faster, [Down] to slow", "pad": "[Stick] Up to tuck, down to slow"},
 		{"id": "flow", "kb": "Link turns in a rhythm to build flow", "pad": "Link turns in a rhythm to build flow"},
@@ -191,8 +191,11 @@ func did(id: String, step_id: String) -> void:
 		return
 	_done.append(step_id)
 	var showing := _visible()
-	if step_id == _on_card and showing:
-		_finishing = step_id
+	if showing and (step_id == _on_card or _all_done()):
+		# the line on the card turns green; the last one says "Got it!"
+		_finishing = step_id if step_id == _on_card else _finishing
+		if _finishing == "":
+			_finishing = step_id
 		_finish_left = DONE_HOLD if _all_done() else STEP_HOLD
 		Sound.play("ui_select", -4.0, 0.0)
 	if _all_done():
@@ -282,15 +285,13 @@ func _step_data(step_id: String) -> Dictionary:
 func text_for(id: String, step_id: String) -> String:
 	for s: Dictionary in LESSONS.get(id, {}).get("steps", []):
 		if s.id == step_id:
-			var hud := _hud()
-			return hud.prompt(s.kb, s.pad) if hud else Settings.key_text(s.kb)
+			return MenuInput.button(get_tree(), s.kb, s.pad)
 	return ""
 
 
 ## The skip hint, for the device in use.
 func skip_text() -> String:
-	var hud := _hud()
-	return "Hold [%s] Got it" % (hud.prompt("Tab", "L3") if hud else "Tab")
+	return "Hold [%s] Got it" % MenuInput.button(get_tree(), "Tab", "L3")
 
 
 func _hud() -> HUD:
