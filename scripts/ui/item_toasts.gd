@@ -17,6 +17,8 @@ const GAP := 2.0
 ## Pixels the card slides in from the left.
 const SLIDE := 24.0
 const NAME_COLOR := Color(1, 0.831, 0.541)
+## The widest a card's text gets; a longer name is cut short with "…".
+const MAX_TEXT_WIDTH := 220.0
 
 ## Each entry: {"key", "card", "count", "label", "time"}.
 var _cards: Array[Dictionary] = []
@@ -115,7 +117,16 @@ func _make_card(icon: Texture2D, entry: Dictionary) -> PanelContainer:
 
 
 func _set_text(entry: Dictionary, display_name: String) -> void:
-	entry.label.text = display_name if entry.count == 1 else "%s x%d" % [display_name, entry.count]
+	var tail := "" if entry.count == 1 else " x%d" % entry.count
+	var label: Label = entry.label
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	var name_text := display_name
+	var kept := display_name.length()
+	while kept > 3 and font.get_string_size(name_text + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > MAX_TEXT_WIDTH:
+		kept -= 1
+		name_text = display_name.left(kept).strip_edges() + "…"
+	label.text = name_text + tail
 
 
 ## A quick pop when a card's count goes up.
