@@ -29,6 +29,9 @@ const FRAME_TIME := 0.18
 ## Away while a quest is on one step, as "quest_id:step index" (the chef's
 ## out of his kitchen then).
 @export var away_on_step := ""
+## Only here while the High Sierra Camps are open (Cobble, on crew at Glen
+## Aulin through the summer and into early fall).
+@export var only_while_camps_open := false
 ## Never strolls, whatever the hour (the crowd in the Guardian's cave).
 @export var stands_still := false
 ## A day, as Stardew Valley's villagers keep one: stops like "9:00 plaza",
@@ -267,6 +270,8 @@ func _ready() -> void:
 		add_child(quest_marker)
 	if _comes_and_goes():
 		QuestLog.changed.connect(_refresh_stay)
+		if only_while_camps_open:
+			GameClock.day_started.connect(_refresh_stay.unbind(3))
 		_refresh_stay()
 	add_to_group("talkers")
 	add_to_group("photo_subjects")
@@ -575,7 +580,7 @@ func _greet_friend() -> bool:
 ## True if the story moves them about (see [member stays], [member only_on_step]
 ## and [member away_on_step]).
 func _comes_and_goes() -> bool:
-	return stays != 0 or only_on_step != "" or away_on_step != ""
+	return stays != 0 or only_on_step != "" or away_on_step != "" or only_while_camps_open
 
 
 ## True while this node is where the person is now (see [member stays],
@@ -586,6 +591,8 @@ func is_here() -> bool:
 	if only_on_step != "" and not _on_step(only_on_step):
 		return false
 	if away_on_step != "" and _on_step(away_on_step):
+		return false
+	if only_while_camps_open and not HighSierraCamps.is_open():
 		return false
 	if stays == 0:
 		return true

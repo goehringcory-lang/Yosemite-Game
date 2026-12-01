@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/story/pickup.tscn" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="2_npc"]
+[ext_resource type="Resource" path="res://data/characters/staff/cobble.tres" id="3_cobble"]
 
 [node name="GlenAulinStory" type="Node2D"]
 
@@ -9,3 +11,10 @@ position = Vector2(1412, 304)
 item_id = "ansel_plate_box"
 found_text = "It's been left on the bench by the kitchen door, under a tarp, with a note in Hank Lyle's hand: FOR THE PHOTOGRAPHER. HANDLE LIKE EGGS. Now for the wilderness pages at the back of Ansel's list."
 while_quest = "ansel_high_trip"
+
+[node name="Cobble" parent="." instance=ExtResource("2_npc")]
+character = ExtResource("3_cobble")
+spot = "hsc_glen_aulin"
+offset = Vector2(-136, 80)
+wander_radius = 20
+only_while_camps_open = true

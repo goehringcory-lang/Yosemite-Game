@@ -7,5 +7,5 @@
 script = ExtResource("2_item")
 id = "megatron_ear"
 display_name = "Megatron's Ear"
-description = "A half-round of cardboard cut from Megatron before he was flattened and packed out on the mules. Signed all over in marker, yours among them."
+description = "A half-round of cardboard cut from Megatron before he went up in flames. Signed all over in marker, yours among them."
 icon = ExtResource("1_icon")

@@ -412,6 +412,13 @@ const LOOKS := {
 		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
 		"socks": "c8402a", "shoes": "2a2420",
 	},
+	# Cobble, Glen Aulin's keeper of the Megatron match: a trail-crew lifer
+	# with a blond mane and a blond beard to match, in a faded red flannel.
+	"cobble": {
+		"skin": SKIN_LIGHT, "hair": "e8c860", "hair_style": "short", "beard": "long", "beard_color": "c8a040",
+		"top": "a83a2a", "top_style": "plaid", "top2": "6a2418", "bottom": "6a5a40", "belt": "3a2a1a",
+		"shoes": "4a3222", "bandana": "3a5a8a",
+	},
 	# The High Sierra Camps' packers and crews (PackTrains, CampCrews)
 	"tuolumne_packer_lead": {"skin": SKIN_TAN, "hair": "6a5a4a", "hair_style": "short", "beard": "mustache", "beard_color": "6a5a4a", "hat": "cowboy", "hat_color": "8a7458", "hat_band": "3a2a1a", "top": "6a8aa8", "top_style": "plaid", "top2": "4a6a88", "bottom": "3a4a62", "chaps": "7a5236", "belt": "3a2418", "shoes": "3a2418", "bandana": "a83a2a", "carry": ["rope"]},
 	"tuolumne_packer": {"skin": SKIN_LIGHT, "hair": "1a1410", "hair_style": "braid", "hat": "cowboy", "hat_color": "5a4a3a", "hat_band": "8a3a2a", "top": "4a6a8a", "top_style": "shirt", "top2": "3a5070", "bottom": "3a4a62", "chaps": "6a4628", "belt": "3a2418", "shoes": "3a2418", "bandana": "d8b040", "carry": ["rope"]},
