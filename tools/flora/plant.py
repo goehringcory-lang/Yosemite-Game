@@ -60,7 +60,7 @@ RECIPES = [
          n=(1, 1), r=0, rock=(0.7, 1), tree=True, gap=110),
     dict(what=["tree_aspen_a", "tree_aspen_b", "tree_aspen_c"], ft=(6000, 9000), on=(FIR, SUBALPINE, MEADOW), per=1.2, n=(5, 8), r=70,
          wetwater=(0.6, 1), tree=True, gap=30,
-         only=("bridalveil_creek", "white_wolf", "yosemite_creek", "merced_lake", "glen_aulin", "badger_pass", "crane_flat", "ostrander_lake")),
+         only=("bridalveil_creek", "white_wolf", "yosemite_creek", "merced_lake", "glen_aulin", "crane_flat", "ostrander_lake")),
     dict(what=["tree_juniper_a", "tree_juniper_b", "tree_jeffrey_c", "tree_juniper_a"], ft=(6500, 9500), on=(FIR, SUBALPINE, SCRUB, SAND, GRANITE),
          per=0.9, n=(1, 1), r=0, rock=(0.75, 1), shade=(0, 0.3), tree=True, gap=150),
     dict(what=["tree_whitebark_c", "tree_whitebark"], ft=(9600, 12000), on=(ALPINE, SUBALPINE, SCREE), per=0.8, n=(1, 2), r=50, rock=(0.5, 1),
@@ -123,8 +123,23 @@ _sizes: dict[str, tuple[int, int]] = {}
 
 def size_of(name: str) -> tuple[int, int]:
     if name not in _sizes:
-        _sizes[name] = Image.open(os.path.join(ROOT, "assets/sprites/ahwahnee", name + ".png")).size
+        _sizes[name] = Image.open(os.path.join(ROOT, "assets/sprites", art_path(name))).size
     return _sizes[name]
+
+
+def art_path(name: str) -> str:
+    """The picture's path under assets/sprites/: shared flora lives in
+    ahwahnee/, a name with a folder ("lyell/krummholz_0") is its own."""
+    return name + ".png" if "/" in name else "ahwahnee/" + name + ".png"
+
+
+def krummholz_row(region: str) -> int:
+    """The tile row from which an area's whitebark grows as krummholz,
+    low wind-shorn mats, not upright trees (flora_zones.json
+    "krummholz_row"; -1 for none). Upright whitebark stops a little above
+    10,000 ft on the Sierra crest; above that it hugs the ground."""
+    zones = json.load(open(os.path.join(ROOT, "data/park/flora_zones.json")))
+    return int(zones["regions"].get(region, {}).get("krummholz_row", -1))
 
 
 def elevations() -> tuple[dict[str, int], dict[str, int]]:
@@ -285,6 +300,7 @@ def plant(region: str, dump: dict, feet: int, valley_floor: bool) -> list[tuple[
     area = Area(region, dump, feet, valley_floor)
     g = area.g
     out: list[tuple[float, float, str, bool]] = []
+    kz = krummholz_row(region)
     for ri, rc in enumerate(RECIPES):
         if not (rc["ft"][0] <= feet < rc["ft"][1]):
             continue
@@ -328,7 +344,11 @@ def plant(region: str, dump: dict, feet: int, valley_floor: bool) -> list[tuple[
                     continue
                 mine.append((x, y))
                 area.placed.append((x, y, name, 34 if tree else min(22, w * 0.3)))
-                out.append((x, y, name, tree))
+                if kz >= 0 and name.startswith("tree_whitebark") and y >= kz * TILE:
+                    # above the treeline: a krummholz mat, walked round, not a tree
+                    out.append((x, y, "lyell/krummholz_%d" % int(h01(region, "kz", x, y) * 3), False))
+                else:
+                    out.append((x, y, name, tree))
                 got += 1
                 if tree:
                     area.block(x - 14, y - 22, x + 14, y + 4)
@@ -346,14 +366,14 @@ def write(region: str, items: list[tuple[float, float, str, bool]]) -> None:
     names = sorted({n for _x, _y, n, _t in items})
     lines = ["[gd_scene format=3]", ""]
     for n in names:
-        lines.append('[ext_resource type="Texture2D" path="%s%s.png" id="%s"]' % (A, n, n))
+        lines.append('[ext_resource type="Texture2D" path="res://assets/sprites/%s" id="%s"]' % (art_path(n), n.replace("/", "_")))
     lines += ["", '[sub_resource type="RectangleShape2D" id="trunk"]', "size = Vector2(12, 8)", "",
               '[node name="Flora" type="Node2D"]', "y_sort_enabled = true", ""]
     for i, (x, y, n, tree) in enumerate(sorted(items, key=lambda t: (t[1], t[0]))):
         w, h = size_of(n)
         # the foot of a tree or shrub is 8 pixels up its picture, of a herb 4
         foot = 8 if n.startswith("tree_") else 6
-        label = "".join(p.capitalize() for p in n.split("_")) + str(i)
+        label = "".join(p.capitalize() for p in n.split("/")[-1].split("_")) + str(i)
         flip = h01(region, "flip", x, y) < 0.5 and not n.startswith("tree_")
         if tree:
             lines += ['[node name="%s" type="StaticBody2D" parent="."]' % label, "position = Vector2(%d, %d)" % (x, y),
@@ -363,7 +383,7 @@ def write(region: str, items: list[tuple[float, float, str, bool]]) -> None:
                       'shape = SubResource("trunk")', ""]
         else:
             lines += ['[node name="%s" type="Sprite2D" parent="."]' % label, "position = Vector2(%d, %d)" % (x, y),
-                      'texture = ExtResource("%s")' % n, "offset = Vector2(0, %g)" % -(h / 2 - foot)]
+                      'texture = ExtResource("%s")' % n.replace("/", "_"), "offset = Vector2(0, %g)" % -(h / 2 - foot)]
             if flip:
                 lines.append("flip_h = true")
             lines.append("")
