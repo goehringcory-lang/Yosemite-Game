@@ -51,16 +51,10 @@ func _ready() -> void:
 	UiScale.layer(self)
 	# the game is held while the card is up, so the HUD can't fade itself out:
 	# shade the screen behind the card, as the other menus do
-	_shade = ColorRect.new()
-	_shade.color = Color(0, 0, 0, 0.42)
-	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiScale.fit(_shade)
-	_shade.visible = false
-	add_child(_shade)
+	_shade = MenuInput.add_shade(self)
 	_card = PanelContainer.new()
 	_card.custom_minimum_size.x = CARD_WIDTH
 	_card.visible = false
-	_shade.visible = false
 	add_child(_card)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
@@ -68,7 +62,8 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = TITLE
 	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", PauseMenu.HEADING)
+	title.add_theme_color_override("font_color", MenuInput.HEADING)
+	MenuInput.title_tab(title)
 	column.add_child(title)
 	_ask = _wrapped(ASK)
 	column.add_child(_ask)
@@ -78,10 +73,10 @@ func _ready() -> void:
 	_note.text_submitted.connect(func(_text: String) -> void: save())
 	column.add_child(_note)
 	_what = _wrapped(WHAT)
-	_what.add_theme_color_override("font_color", PauseMenu.DIM)
+	_what.add_theme_color_override("font_color", MenuInput.DIM)
 	column.add_child(_what)
 	_footer = ButtonHints.new()
-	_footer.add_theme_color_override("font_color", PauseMenu.DIM)
+	_footer.add_theme_color_override("font_color", MenuInput.DIM)
 	column.add_child(_footer)
 
 
@@ -121,11 +116,9 @@ func open() -> void:
 	_note.visible = true
 	_ask.text = ASK
 	_what.text = WHAT
-	_card.visible = true
-	_shade.visible = true
 	_refresh()
+	MenuInput.pop_in(_card)
 	_note.grab_focus()
-	Sound.play("ui_open")
 
 
 func _screenshot() -> Image:
@@ -153,8 +146,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
-	_card.visible = false
-	_shade.visible = false
+	MenuInput.pop_out(_card)
 	_note.release_focus()
 	_shot = null
 	get_tree().paused = _was_paused

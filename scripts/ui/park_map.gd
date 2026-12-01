@@ -47,7 +47,7 @@ const GOLD := Color("f1cf6a")
 const CLOSED := Color("b3362b")
 const LOCKED := Color("93918f")
 const TEXT := Color("f5eee0")
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+const DIM := MenuInput.DIM
 ## Sub-heading text: light enough to read on the dark panel.
 const SUBHEAD := Color("e4ddcc")
 

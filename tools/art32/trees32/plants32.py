@@ -42,6 +42,8 @@ RAMPS = {
     "bilberry_fall": ["3c0f12", "561418", "741b1e", "942624", "b0362c", "c84e38", "d86c48"],
     "sedge": ["1c2c16", "283d1b", "364f22", "45622a", "567633", "698a3e", "7f9f4b", "97b25c"],
     "sedge_fall": ["4a3a16", "63501c", "7e6824", "99812e", "b39a3c", "c9b250", "dbc86c"],
+    # bleached under the snow: the gold is gone by winter
+    "sedge_winter": ["3e382c", "554d3e", "6c6350", "857b66", "9d937c", "b3aa94", "c8c0ac"],
     "herb_leaf": ["13281a", "1b3720", "254828", "315a31", "3e6c3a", "4d7f45", "5f9351", "74a760", "8cba72"],
     "herb_grey": ["2c3a30", "3b4b3e", "4b5d4c", "5d705c", "71846e", "879882", "9dac97"],
     "herb_dry": ["3a2c18", "523f20", "6c552a", "876d36", "a18744", "b89f58", "ccb672"],
@@ -279,7 +281,7 @@ def mountain_pride(W, H, variant, season):
 
 def sedge(W, H, variant, season):
     """A tussock of sedge in a wet meadow; gold after the first frosts."""
-    leaf = "sedge_fall" if season in ("fall", "winter") else "sedge"
+    leaf = {"fall": "sedge_fall", "winter": "sedge_winter"}.get(season, "sedge")
     art = Art(W, H, B.ramps(leaf=leaf), 4711)
     rng = np.random.default_rng(4711)
     by, cx = H - 2.0, W / 2.0
