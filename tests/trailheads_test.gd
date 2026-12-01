@@ -25,6 +25,10 @@ func _ready() -> void:
 	Settings.tips = false
 	Park.open_world = true
 	Engine.time_scale = 4.0
+	# midsummer, with the Tioga Road plowed open (it shuts for snow, open
+	# world or not)
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 14
 
 	_check_graph()
 	_check_points()
@@ -97,6 +101,8 @@ func _check_in_world() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(Trailheads.count_known() == 1, "a new game knows only your cabin (%d)" % Trailheads.count_known())
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 14
 
 	# Walk up to a trailhead and it's found; its sign is in the world.
 	GameClock.minutes = 9 * 60

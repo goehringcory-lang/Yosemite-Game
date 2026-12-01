@@ -19,6 +19,8 @@ const SEASONAL := {
 		"close": [2, 23],
 		"reopens": "late May or June",
 		"why": "Tioga Road is closed for winter. It usually reopens in late May or June, once plows clear the snow.",
+		# shut in the open world too: the high country opens with the plows
+		"open_world": true,
 	},
 	"glacier_point_road": {
 		"name": "Glacier Point Road",
@@ -54,7 +56,9 @@ signal hub_unlocked(id: String)
 
 ## Open world: every area is open from the first day. Glacier Point and
 ## Tuolumne Meadows can be reached before their climbs, the roads and trails
-## that close for snow stay open all year, and the Half Dome cables need no
+## that close for snow stay open all year (except the Tioga Road, which the
+## plows open each Summer 1 and the snow shuts on Fall 23, as in the real
+## park: SEASONAL "open_world"), and the Half Dome cables need no
 ## permit. Story locks still hold: the gap in the talus stays stacked shut
 ## until Clark sends you in at the very end (RegionDoor.needs_quest). Climbs still
 ## mark hubs unlocked (unlock_hub), so their story beats play as before.
@@ -114,9 +118,9 @@ func unlock_hub(id: String) -> void:
 
 ## Is this seasonal road or trail open on the current game date?
 func is_open(closure: String) -> bool:
-	if open_world:
-		return true
 	var rule: Dictionary = SEASONAL.get(closure, {})
+	if open_world and not rule.get("open_world", false):
+		return true
 	if rule.is_empty():
 		return true
 	var today := _date_index(GameClock.season, GameClock.day)

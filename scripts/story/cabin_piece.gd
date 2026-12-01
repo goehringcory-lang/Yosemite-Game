@@ -21,6 +21,7 @@ const FOOTPRINT := {
 	"porch_bench": Vector2(40, 6), "homestead_sign": Vector2(6, 6), "zone_chart": Vector2(24, 8),
 	"specimen_drawer": Vector2(34, 10), "easel": Vector2(18, 8), "herbarium_case": Vector2(28, 10),
 	"coat_tree": Vector2(10, 8), "exhibit_card": Vector2(14, 6),
+	"snowshoes": Vector2(14, 6), "rail_lantern": Vector2(10, 6), "mule_bell": Vector2(8, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
 const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
@@ -273,6 +274,9 @@ func _draw() -> void:
 		"hetch_sketch": _draw_hetch_sketch()
 		"letter_rack": _draw_letter_rack()
 		"coat_tree": _draw_coat_tree()
+		"snowshoes": _draw_snowshoes()
+		"rail_lantern": _draw_rail_lantern()
+		"mule_bell": _draw_mule_bell()
 	_draw_twinkle()
 
 
@@ -785,6 +789,52 @@ func _draw_coat_tree() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-4, -52), Vector2(4, -52), Vector2(7, -24), Vector2(-7, -24)]), INK)
 	draw_colored_polygon(PackedVector2Array([Vector2(-3, -51), Vector2(3, -51), Vector2(6, -25), Vector2(-6, -25)]), Color("b8963a"))
 	draw_rect(Rect2(-3, -51, 2, 26), Color("d0b050"))
+
+
+func _draw_snowshoes() -> void:
+	# two ash-framed snowshoes leaned on the wall, tails down
+	_shadow(20, 4)
+	var ash := Color("c8a46a")
+	var lace := Color("e6d8b0")
+	for x: float in [-5.0, 5.0]:
+		var top := -40.0 if x < 0 else -36.0
+		draw_rect(Rect2(x - 5, top, 10, -top - 2).grow(1), INK)
+		draw_rect(Rect2(x - 5, top, 10, -top - 2), ash)
+		draw_rect(Rect2(x - 3, top + 3, 6, -top - 10), Color("8a6a40"))
+		for y in range(int(top) + 5, -8, 4):
+			draw_rect(Rect2(x - 3, y, 6, 1), lace)
+		draw_rect(Rect2(x - 1, -6, 2, 6), ash.darkened(0.2))
+
+
+func _draw_rail_lantern() -> void:
+	_shadow(12, 4)
+	var red := Color("b8322a")
+	# bail, cap, red globe, base
+	draw_rect(Rect2(-4, -26, 8, 1), IRON)
+	draw_rect(Rect2(-5, -25, 1, 4), IRON)
+	draw_rect(Rect2(4, -25, 1, 4), IRON)
+	draw_rect(Rect2(-5, -21, 10, 3).grow(1), INK)
+	draw_rect(Rect2(-5, -21, 10, 3), IRON)
+	draw_rect(Rect2(-4, -18, 8, 11).grow(1), INK)
+	draw_rect(Rect2(-4, -18, 8, 11), red)
+	draw_rect(Rect2(-3, -17, 2, 8), red.lightened(0.45))
+	draw_rect(Rect2(-6, -7, 12, 4).grow(1), INK)
+	draw_rect(Rect2(-6, -7, 12, 4), IRON)
+	draw_rect(Rect2(-6, -7, 12, 1), IRON_HI)
+
+
+func _draw_mule_bell() -> void:
+	_shadow(10, 4)
+	# an oak post with a crossarm, the bell on a leather strap
+	draw_rect(Rect2(-1, -34, 3, 34).grow(1), INK)
+	draw_rect(Rect2(-1, -34, 3, 34), WOOD)
+	draw_rect(Rect2(-1, -34, 10, 2), WOOD_DARK)
+	draw_rect(Rect2(6, -32, 1, 5), Color("6a4022"))
+	var brass := Color("c8a040")
+	draw_colored_polygon(PackedVector2Array([Vector2(4, -27), Vector2(9, -27), Vector2(11, -19), Vector2(2, -19)]), INK)
+	draw_colored_polygon(PackedVector2Array([Vector2(5, -26), Vector2(8, -26), Vector2(10, -20), Vector2(3, -20)]), brass)
+	draw_rect(Rect2(5, -25, 1, 4), brass.lightened(0.4))
+	draw_rect(Rect2(6, -19, 1, 2), IRON)
 
 
 func _draw_lamon_note() -> void:

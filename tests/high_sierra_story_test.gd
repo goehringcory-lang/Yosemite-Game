@@ -17,6 +17,8 @@ const QUESTS := {
 	"matthes_highest_camp": "francois_matthes",
 	"curry_six_days": "jennie_curry",
 }
+## Camp quests offered only in summer (the rest run into the fall).
+const SUMMER_ONLY := ["ansel_sunrise", "curry_six_days"]
 const CAMPS := ["glen_aulin", "may_lake", "sunrise", "merced_lake", "vogelsang"]
 
 var failures := 0
@@ -50,6 +52,7 @@ func new_game(season := GameClock.Season.SUMMER) -> void:
 	GameClock.day = 3
 	GameClock.minutes = 10 * 60
 	QuestLog.completed.append("harding_summit")
+	QuestLog.completed.append("partner_apron")
 	QuestLog.completed.append("kochakji_general_delivery")
 
 
@@ -79,7 +82,10 @@ func _start(quest_id: String) -> void:
 func test_definitions() -> void:
 	for id: String in QUESTS:
 		var quest := QuestLog.get_quest(id)
-		check(quest != null and quest.giver == QUESTS[id] and quest.offered_in == 2, "%s is a summer quest from %s" % [id, QUESTS[id]])
+		# offered while the camps are open: summer, and for the ones that aren't
+		# a summer-only errand, fall too (the camps stay open till Fall 10)
+		var seasons := 2 if id in SUMMER_ONLY else 6
+		check(quest != null and quest.giver == QUESTS[id] and quest.offered_in == seasons, "%s is a camp-season quest from %s" % [id, QUESTS[id]])
 	check(Array(QuestLog.get_quest("curry_six_days").requires).size() == 5, "the loop waits on all five camp stories")
 	for id in ["hsc_mail_sack", "hsc_patrol_log"]:
 		check(ItemDB.get_item(id) != null and ItemDB.get_item(id).icon != null, "%s is an item, with an icon" % id)
@@ -98,8 +104,9 @@ func test_offered() -> void:
 		"not offered in winter")
 	new_game()
 	QuestLog.completed.erase("harding_summit")
+	QuestLog.completed.erase("partner_apron")
 	var quest := QuestLog.available_from("francois_matthes")
-	check(quest == null or quest.id != "matthes_highest_camp", "not before the Tioga Road is open")
+	check(quest == null or quest.id != "matthes_highest_camp", "not before your first climb")
 
 
 func test_mail() -> void:

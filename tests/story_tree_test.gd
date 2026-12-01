@@ -263,13 +263,15 @@ func test_last_page() -> void:
 	check(not main.is_empty() and main.objective.contains("Royal Arches"), "and so does the main story's step (%s)" % main.get("objective", ""))
 
 
-## The Rounds are only given in summer. The rest of the year the main story's
+## The Rounds are only given while the camps are open (summer, and fall
+## until the crews go down). The rest of the year the main story's
 ## card names what can be done now (the last page's side stories), not
 ## "talk to Galen Clark", and Clark says both: come back in summer, and who
 ## to go and see meanwhile.
 func test_rounds_out_of_season() -> void:
 	new_game()
 	GameClock.season = GameClock.Season.FALL
+	GameClock.day = HighSierraCamps.FALL_DAYS_OPEN + 5
 	finish_chain("muir_glacier")
 	finish_chain("muir_cathedral")
 	var main := QuestLog.main_objective()
@@ -283,7 +285,7 @@ func test_rounds_out_of_season() -> void:
 	check(said(lines, "summer") and said(lines, "Tenaya Creek"), "and Clark says when to come back and who to see meanwhile (%s)" % [lines.map(func(l): return l.text)])
 	finish_chain("clark_last_page")
 	main = QuestLog.main_objective()
-	check(not main.is_empty() and main.quest.id == "clark_guardian_rounds" and main.objective.begins_with("In summer, talk to Galen Clark"),
+	check(not main.is_empty() and main.quest.id == "clark_guardian_rounds" and main.objective.begins_with("In summer or early fall, talk to Galen Clark"),
 		"with only the Rounds left, the card says to come in summer (%s)" % main.get("objective", ""))
 	GameClock.season = GameClock.Season.SUMMER
 	main = QuestLog.main_objective()

@@ -64,8 +64,8 @@ func _start() -> void:
 
 func test_definitions() -> void:
 	var quest := QuestLog.get_quest(SignRaid.QUEST)
-	check(quest != null and quest.giver == KOCHAKJI and quest.offered_in == 2 and "kochakji_camp_mail" in quest.requires,
-		"The Sign Raid is a summer quest from Kochakji, after Camp Mail")
+	check(quest != null and quest.giver == KOCHAKJI and quest.offered_in == 6 and "kochakji_camp_mail" in quest.requires,
+		"The Sign Raid is a summer-and-fall quest from Kochakji, after Camp Mail")
 	check(quest != null and quest.steps.size() == 1 and quest.steps[0].ability == SignRaid.HUNG, "its one step is the sign hung at Glen Aulin")
 	var item := ItemDB.get_item(SignRaid.ITEM)
 	check(item != null and item.icon != null, "the sign is an item, with an icon")
