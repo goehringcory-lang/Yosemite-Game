@@ -26,6 +26,8 @@ const DOOR_X := Vector2(224, 288)
 ## Windows in the back wall (centres).
 const WINDOWS := [128.0, 384.0]
 const KITCHEN_WINDOW := 680.0
+## The crate with the candle on it, beside the bed.
+const CANDLE_AT := Vector2(136, 236)
 ## Where you wake after sleeping in the bed (a marker in the scene).
 const BED_SPOT := "bed"
 
@@ -57,6 +59,38 @@ static func furnish(region: Node) -> void:
 		if part.where != "outside" and part.has("pos"):
 			region.entities.add_child(CabinPiece.make(part, part.pos))
 	region.entities.add_child(CabinPiece.make(Camp.LAMON_NOTE, Camp.LAMON_NOTE.pos))
+	region.entities.add_child(_make_candle())
+	for x: float in WINDOWS:
+		var look := RoomFixture.make(RoomFixture.Kind.WINDOW, Vector2(x, 124), Vector2(40, 28))
+		look.name = "Window%d" % int(x)
+		region.entities.add_child(look)
+
+
+## The crate by the bed with a candle on it, there from the first night, so
+## the cabin is never quite dark.
+static func _make_candle() -> StaticBody2D:
+	var crate := StaticBody2D.new()
+	crate.name = "CandleCrate"
+	crate.collision_mask = 0
+	crate.position = CANDLE_AT
+	var solid := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(22, 8)
+	solid.shape = rect
+	solid.position = Vector2(0, -4)
+	crate.add_child(solid)
+	var art := CandleCrate.new()
+	art.name = "Art"
+	crate.add_child(art)
+	var light := NightLight.new()
+	light.name = "NightLight"
+	light.radius = 110.0
+	light.strength = 0.9
+	light.flicker = 0.3
+	light.position = Vector2(0, -30)
+	crate.add_child(light)
+	light.color = Color(1.0, 0.74, 0.44)
+	return crate
 
 
 ## The bed sleeps like a tent does (World connects anything with
@@ -120,6 +154,8 @@ func _draw() -> void:
 	var kitchen := Camp.has("kitchen")
 	_draw_back_wall(Rect2(32, 0, 448, 96))
 	_draw_floor(MAIN)
+	_draw_worn_path()
+	_draw_dust_outlines()
 	if kitchen:
 		_draw_back_wall(Rect2(512, 0, 224, 96))
 		_draw_floor(KITCHEN)
@@ -131,6 +167,8 @@ func _draw() -> void:
 		_draw_window(KITCHEN_WINDOW, 32.0)
 	if not Camp.has("roof_patch") and not Camp.has("shake_roof"):
 		_draw_leaks()
+		_draw_cobwebs()
+	_draw_wall_shade(MAIN)
 	if Camp.has("hearth"):
 		_draw_rug(Vector2(256, 176))
 	if Camp.has("loft"):
@@ -162,6 +200,7 @@ func _draw_back_wall(r: Rect2) -> void:
 	for i in logs:
 		var y := r.position.y + i * h
 		draw_rect(Rect2(r.position.x, y + 1, r.size.x, 2), LOG_HI)
+		draw_rect(Rect2(r.position.x, y + h * 0.6, r.size.x, h * 0.4 - 2), Color(0, 0, 0, 0.12))
 		draw_rect(Rect2(r.position.x, y + h - 2, r.size.x, 2), CHINK if chinked else GAP)
 		# the grain
 		for x in range(int(r.position.x) + (i * 37) % 50, int(r.end.x), 53):
@@ -183,9 +222,24 @@ func _draw_floor(r: Rect2) -> void:
 		draw_rect(Rect2(r.position.x, y, r.size.x, 1), FLOOR_DARK)
 		draw_rect(Rect2(r.position.x, y + 1, r.size.x, 1), FLOOR_HI)
 		var x := r.position.x + float((row * 71) % 96)
-		while x < r.end.x:
-			draw_rect(Rect2(x, y, 1, 16), FLOOR_DARK)
+		var start := r.position.x
+		var board := 0
+		while start < r.end.x:
+			var end := minf(x, r.end.x)
+			# each board a shade of its own, and a knot now and then
+			var n := fposmod(sin(row * 12.9898 + board * 78.233) * 43758.5453, 1.0)
+			draw_rect(Rect2(start, y + 2, end - start, 14), Color(1, 0.95, 0.85, 0.05) if n > 0.6 else Color(0, 0, 0, 0.06 * n))
+			if n > 0.82 and end - start > 30.0:
+				var kx := start + (end - start) * n * 0.7
+				draw_rect(Rect2(kx, y + 7, 4, 2), FLOOR_DARK)
+				draw_rect(Rect2(kx + 1, y + 6, 2, 1), FLOOR_DARK.lightened(0.15))
+			draw_rect(Rect2(end - 4, y + 4, 1, 1), Color("3a2a1e"))
+			draw_rect(Rect2(end - 4, y + 12, 1, 1), Color("3a2a1e"))
+			if x < r.end.x:
+				draw_rect(Rect2(x, y, 1, 16), FLOOR_DARK)
+			start = x
 			x += 96.0
+			board += 1
 		y += 16.0
 		row += 1
 	# shade under the back wall
@@ -313,3 +367,92 @@ func _draw_kitchen_things() -> void:
 	# strings of drying apples and chilies
 	for i in 6:
 		draw_rect(Rect2(540 + i * 4, 44 + (i % 2) * 2, 3, 3), Color("b83a2a") if i % 2 else Color("e0b040"))
+
+
+## Lamon's dust: a paler patch of floor where each of his old things stood,
+## until whoever gives you its like puts something there again.
+func _draw_dust_outlines() -> void:
+	for part: Dictionary in Camp.CABIN:
+		if part.where == "outside" or not part.has("pos") or Camp.has(part.id):
+			continue
+		var foot: Vector2 = CabinPiece.FOOTPRINT.get(part.id, Vector2.ZERO)
+		if foot.x < 20.0 or part.id == "rope_bed" or (part.id == "kitchen"):
+			continue
+		var p: Vector2 = part.pos
+		if not MAIN.has_point(p - Vector2(0, 4)):
+			continue
+		var r := Rect2(p.x - foot.x / 2.0 - 2, p.y - foot.y - 6, foot.x + 4, foot.y + 6)
+		draw_rect(r, Color(1.0, 0.92, 0.76, 0.07))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1.0, 0.92, 0.76, 0.1))
+		draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), Color(0, 0, 0, 0.08))
+
+
+## Cobwebs in the back corners, while the old roof still leaks.
+func _draw_cobwebs() -> void:
+	var web := Color(0.9, 0.88, 0.82, 0.35)
+	for corner: Array in [[Vector2(32, 0), 1.0], [Vector2(480, 0), -1.0]]:
+		var c: Vector2 = corner[0]
+		var dir: float = corner[1]
+		for i in 4:
+			var a := (float(i) + 0.5) / 4.0 * PI / 2.0
+			draw_line(c, c + Vector2(cos(a) * 26.0 * dir, sin(a) * 26.0), web, 1.0)
+		for r in [9.0, 17.0, 24.0]:
+			var pts := PackedVector2Array()
+			for k in 5:
+				var a := float(k) / 4.0 * PI / 2.0
+				pts.append(c + Vector2(cos(a) * r * dir, sin(a) * r))
+			draw_polyline(pts, web, 1.0)
+
+
+## A path worn pale in the boards from the door toward the hearth and the bed.
+func _draw_worn_path() -> void:
+	var door := Vector2((DOOR_X.x + DOOR_X.y) / 2.0, 352)
+	for target: Vector2 in [Vector2(256, 140), Vector2(110, 250)]:
+		for k in 24:
+			var t := float(k) / 24.0
+			var p := door.lerp(target, t)
+			var w := 18.0 - t * 8.0
+			draw_rect(Rect2(p.x - w / 2.0, p.y - 4, w, 8), Color(1.0, 0.9, 0.7, 0.035 * (1.0 - t * 0.6)))
+
+
+## Darker boards along the foot of every wall, where the light doesn't reach.
+func _draw_wall_shade(r: Rect2) -> void:
+	for i in 4:
+		var a := 0.12 - i * 0.03
+		draw_rect(Rect2(r.position.x, r.position.y + i * 4, r.size.x, 4), Color(0, 0, 0, a))
+		draw_rect(Rect2(r.position.x + i * 4, r.position.y, 4, r.size.y), Color(0, 0, 0, a))
+		draw_rect(Rect2(r.end.x - 4 - i * 4, r.position.y, 4, r.size.y), Color(0, 0, 0, a))
+		draw_rect(Rect2(r.position.x, r.end.y - 4 - i * 4, r.size.x, 4), Color(0, 0, 0, a * 0.6))
+
+
+## The crate and its candle (drawn by CabinRoom._make_candle's piece).
+class CandleCrate extends Node2D:
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if fmod(_t, 0.3) < delta:
+			queue_redraw()
+
+	func _draw() -> void:
+		# shadow, the crate, its slats and the stencil on its side
+		draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.35))
+		draw_circle(Vector2.ZERO, 16.0, Color(0, 0, 0, 0.22))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var box := Rect2(-12, -20, 24, 20)
+		draw_rect(box.grow(1), CampPiece.INK)
+		draw_rect(box, Color("9a7048"))
+		draw_rect(Rect2(-12, -20, 24, 4), Color("b8895a"))
+		for y in [-13.0, -6.0]:
+			draw_rect(Rect2(-12, y, 24, 1), Color("6a4a2e"))
+		draw_rect(Rect2(-6, -11, 12, 3), Color("5a3a22", 0.6))
+		# the candle in a tin holder, wax run down its side
+		draw_rect(Rect2(-6, -22, 12, 2), Color("8a9098"))
+		draw_rect(Rect2(-3, -30, 6, 8), Color("efe6cc"))
+		draw_rect(Rect2(-3, -30, 1, 8), Color("fffaf0"))
+		draw_rect(Rect2(2, -26, 1, 4), Color("e0d6b8"))
+		draw_rect(Rect2(0, -32, 1, 2), CampPiece.INK)
+		if RoomLight.level > 0.05 or not LitSprites.active():
+			var lean := 1.0 if fmod(_t, 0.6) < 0.3 else 0.0
+			draw_rect(Rect2(-1 + lean, -37, 3, 5), Color("f7a64a"))
+			draw_rect(Rect2(lean, -39, 1, 3), Color("ffd48a"))

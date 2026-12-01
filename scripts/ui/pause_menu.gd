@@ -28,14 +28,14 @@ const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again 
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, CAMERA_MOVES, WAYFINDING, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Camera moves", "Signposts", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
 	"The window's size, in whole steps of 960 x 540.",
 	"Which buttons hints name. Auto follows the last device you used.",
-	"The first day's card under the clock, naming the next thing to try.",
+	"The first day's card under the clock, and the short lesson card the first time you try fishing, skiing, a trade and the rest.",
 	"How much room climbing cruxes, casting, reeling, the cables, trail work and the slackline give you. Relaxed and Gentle slow them down and widen the green.",
 	"On a climbing crux that wants quick taps, hold the key instead.",
 	"Reach: hold an arrow to reach for a hold and let go to grab it. Tap twice: tap to reach, tap again to grab. Simple: an arrow moves straight onto the hold.",
@@ -47,6 +47,7 @@ const SETTING_HELP := [
 	"Low uses a simpler renderer for older computers. A change takes effect when you next start the game.",
 	"Trees and plants sway and gusts cross the grass. Off keeps them still.",
 	"The view gives a small shake at a few big moments: thunder, a wax box flaring, a big fish landed. Off keeps it still.",
+	"The view looks ahead as you walk, opens out at the big lookouts, frames who you talk to and pauses at the first sight of a view. Off keeps it centred on you.",
 	"Little signs at the screen's edge point to Half Dome, El Capitan and the other landmarks, a ? to places you haven't found, and a pin to whatever you track on the park map.",
 	"Show a region's name across the screen the first time you arrive.",
 	"How loud the whole game is.",
@@ -68,8 +69,8 @@ const LISTEN_TEXT := "Press a key for %s.  Esc keeps the old one."
 const RESERVED_TEXT := "Esc, Enter, Tab, and the arrows stay with the menus."
 ## A line that plays at the chosen text speed while Text speed is selected.
 const SPEED_SAMPLE := "Sample: The granite glows gold at dusk."
-const HEADING := Color(1, 0.831, 0.541)
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+const HEADING := MenuInput.HEADING
+const DIM := MenuInput.DIM
 const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 ## The shortest the panel gets when it fits a short page.
@@ -137,9 +138,8 @@ var _just_saved := false
 var _was_paused := false
 ## Opened by open_settings(): backing out of Settings closes the menu.
 var _settings_only := false
-## The brass tab the page title sits on, the bar behind the chosen row, and the
+## The bar behind the chosen row (it glides, see MenuGlide), and the
 ## plain style every other row gets (it keeps the rows' text in the same place).
-var _title_style: StyleBoxTexture
 var _select_style: StyleBoxTexture
 var _plain_style: StyleBoxEmpty
 
@@ -166,13 +166,7 @@ func _ready() -> void:
 	_title.add_theme_font_size_override("font_size", 20)
 	_title.add_theme_color_override("font_color", HEADING)
 	# a brass tab on the panel's top-left edge, the page's name sitting in it
-	_title_style = _style("res://assets/ui/tag.png", 4.0)
-	_title_style.content_margin_left = 6.0
-	_title_style.content_margin_right = 6.0
-	_title_style.expand_margin_top = 5.0
-	_title_style.expand_margin_left = 2.0
-	_title.add_theme_stylebox_override("normal", _title_style)
-	_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN # the tab hugs the title
+	MenuInput.title_tab(_title)
 	column.add_child(_title)
 	_select_style = _style("res://assets/ui/select.png", 3.0)
 	_select_style.content_margin_left = 2.0
@@ -531,7 +525,9 @@ func page() -> Page:
 
 func _show_page(which: Page) -> void:
 	if which != _page and _open:
-		MenuInput.fade_page(_pages[which])
+		MenuInput.slide_page(_pages[which], 1 if which > _page else -1)
+	elif which != _page:
+		MenuInput.settle_page(_pages[which])
 	_page = which
 	for i in _pages.size():
 		_pages[i].visible = i == which
@@ -926,6 +922,8 @@ func change_setting(which: int, step: int) -> void:
 			Settings.wind = not Settings.wind
 		Setting.SCREEN_SHAKE:
 			Settings.screen_shake = not Settings.screen_shake
+		Setting.CAMERA_MOVES:
+			Settings.camera_moves = not Settings.camera_moves
 		Setting.WAYFINDING:
 			Settings.wayfinding = not Settings.wayfinding
 		Setting.ARRIVAL_TITLES:
@@ -1120,6 +1118,8 @@ func _setting_value(which: int) -> String:
 			value = "On" if Settings.wind else "Off"
 		Setting.SCREEN_SHAKE:
 			value = "On" if Settings.screen_shake else "Off"
+		Setting.CAMERA_MOVES:
+			value = "On" if Settings.camera_moves else "Off"
 		Setting.WAYFINDING:
 			value = "On" if Settings.wayfinding else "Off"
 		Setting.ARRIVAL_TITLES:
@@ -1196,7 +1196,22 @@ func _set_choice(label: Label, text: String, chosen: bool) -> void:
 	label.text = "   " + text
 	MenuInput.mark(label, chosen)
 	label.add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
-	label.add_theme_stylebox_override("normal", _select_style if chosen else _plain_style)
+	# the bar behind the chosen line is one per page and glides between lines
+	label.add_theme_stylebox_override("normal", _plain_style)
+	if chosen:
+		var page := _page_of(label)
+		if page:
+			MenuGlide.of(page, _select_style).go_to(label)
+
+
+## The page that holds [param line], or null.
+func _page_of(line: Control) -> Control:
+	var node: Node = line
+	while node and node != _panel:
+		if node.get_parent() != null and _pages.has(node):
+			return node as Control
+		node = node.get_parent()
+	return null
 
 
 func _label(text: String, color := Color.WHITE) -> Label:

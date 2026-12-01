@@ -876,17 +876,16 @@ func test_landmarks_can_be_framed() -> void:
 func test_journal_and_logbook() -> void:
 	_new_game()
 	var journal: Journal = get_tree().get_first_node_in_group("journal")
-	journal.open(Journal.Tab.JOURNAL)
+	journal.open(Journal.Tab.LOGBOOK)
 	var page := _page(journal)
-	check(not page.contains("Photographs:"), "the Journal says nothing of photographs before you have the camera")
+	check(not page.contains("Photographs:"), "the Logbook says nothing of photographs before you have the camera")
 	journal.close()
 	QuestLog.unlocks.append(Photos.ABILITY)
 	Photos.develop(_view([["place", "El Capitan"]]))
-	journal.open(Journal.Tab.JOURNAL)
+	journal.open_at(Journal.Tab.LOGBOOK, "Views")
 	page = _page(journal)
-	check(page.contains("Photographs: 1 of %d on Ansel's list" % Photos.SHOT_LIST.size()) and page.contains("1 print in the album"), "with it, the Journal counts the list and the prints")
-	journal.show_tab(Journal.Tab.LOGBOOK)
-	page = _page(journal)
+	check(journal.chapter_name(journal.chapter()) == "Views" and page.contains("Photographs: 1 of %d on Ansel's list" % Photos.SHOT_LIST.size()) and page.contains("1 print in the album"),
+		"with it, the Logbook's Views count the list and the prints")
 	check(page.contains("PHOTOGRAPHY") and page.contains("First Exposure"), "the Logbook has the Photography achievements")
 	journal.close()
 	# the day's page

@@ -340,6 +340,11 @@ func region_data(id: String) -> Dictionary:
 	return _regions.get(id, {})
 
 
+## Every area in regions.json: id -> its data.
+func regions() -> Dictionary:
+	return _regions
+
+
 func region_name(id: String) -> String:
 	return str(_regions.get(id, {}).get("name", visited.get(id, {}).get("name", "")))
 
@@ -422,17 +427,27 @@ func is_tracked(target: Dictionary) -> bool:
 	return str(target.get("id", "")) == str(tracked.get("id", ""))
 
 
-## Has the tracked thing gone (a finished quest)? Then stop following it.
+## A followed quest moves on: its next step may be somewhere else. Once it's
+## done, a main story quest hands over to the story's next step, so you can
+## follow the story all the way; any other finished quest stops being
+## followed.
 func refresh_tracked() -> void:
 	if tracked.get("kind", "") != "quest":
 		return
-	for target: Dictionary in QuestTarget.all():
-		if target.quest.id == tracked.id:
-			# the quest's next step may have moved
+	var quest := QuestLog.get_quest(str(tracked.id))
+	if quest and QuestLog.active.has(quest.id):
+		var target := QuestTarget.for_quest(quest)
+		var at := region_lonlat(str(target.get("region", "")))
+		if at != Vector2.INF:
 			tracked.region = target.region
-			var at := region_lonlat(target.region)
-			if at != Vector2.INF:
-				tracked.lonlat = [at.x, at.y]
+			tracked.lonlat = [at.x, at.y]
+		return
+	if quest and quest.main_line:
+		var next := QuestTarget.current()
+		var at := region_lonlat(str(next.get("region", "")))
+		if not next.is_empty() and str(next.get("what", "")) == "main" and next.quest != quest and at != Vector2.INF:
+			tracked = {"kind": "quest", "id": next.quest.id, "label": next.quest.title, "lonlat": [at.x, at.y], "region": str(next.region)}
+			tracked_changed.emit()
 			return
 	untrack()
 

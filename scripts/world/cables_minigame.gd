@@ -158,6 +158,9 @@ func _stop(result: String) -> void:
 	Sound.play("item_get" if result == "perfect" else ("climb_move" if result == "good" else "ui_back"), -4.0, 0.08)
 	if result != "miss":
 		board += 1
+		Lessons.did("cables", "pull")
+	if result == "perfect":
+		Lessons.did("cables", "perfect")
 	if board >= BOARDS:
 		_end("summit")
 	elif grip <= 0.0:

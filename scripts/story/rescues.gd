@@ -443,8 +443,11 @@ func climb_to_party(player: Player, start: ClimbStart) -> void:
 	var visitor_path := RescueField.VISITOR_DIR % call.get("look", "")
 	var visitor: CharacterData = load(visitor_path) if ResourceLoader.exists(visitor_path) else null
 	lower.start(route, visitor.sprite_sheet if visitor else null)
+	# the first lower, a card names the run and the brake (Lessons)
+	Lessons.begin("lower")
 	GameClock.paused = true
 	await lower.finished
+	Lessons.stop("lower")
 	GameClock.paused = false
 	var how := lower.outcome_text()
 	lower.queue_free()

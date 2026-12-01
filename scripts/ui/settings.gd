@@ -99,6 +99,11 @@ static var wind := true
 ## wax box going up, landing a big fish). Off keeps the view still, for
 ## anyone the movement bothers (see LandmarkFraming.kick).
 static var screen_shake := true
+## The view leads a little ahead as you walk, opens out at the big lookouts,
+## frames the person you talk to and pauses at the first sight of a view
+## (see LandmarkFraming, CameraBeat). Off keeps it on the player, for anyone
+## the movement bothers; the look up at the cliffs stays.
+static var camera_moves := true
 ## Small signs at the screen's edge point toward the great landmarks and
 ## the parts of the Valley you haven't found yet (see Wayfinding).
 static var wayfinding := true
@@ -244,6 +249,7 @@ static func load_settings() -> void:
 	auto_run = bool(config.get_value("input", "auto_run", auto_run))
 	wind = bool(config.get_value("display", "wind", wind))
 	screen_shake = bool(config.get_value("display", "screen_shake", screen_shake))
+	camera_moves = bool(config.get_value("display", "camera_moves", camera_moves))
 	wayfinding = bool(config.get_value("display", "wayfinding", wayfinding))
 	arrival_titles = bool(config.get_value("display", "arrival_titles", arrival_titles))
 	master_volume = clampi(int(config.get_value("audio", "master", master_volume)), 0, MAX_VOLUME)
@@ -289,6 +295,7 @@ static func save() -> Error:
 	config.set_value("input", "auto_run", auto_run)
 	config.set_value("display", "wind", wind)
 	config.set_value("display", "screen_shake", screen_shake)
+	config.set_value("display", "camera_moves", camera_moves)
 	config.set_value("display", "wayfinding", wayfinding)
 	config.set_value("display", "arrival_titles", arrival_titles)
 	config.set_value("audio", "master", master_volume)
@@ -381,6 +388,7 @@ static func reset_defaults() -> void:
 	auto_run = false
 	wind = true
 	screen_shake = true
+	camera_moves = true
 	wayfinding = true
 	arrival_titles = true
 	master_volume = 8

@@ -869,6 +869,10 @@ static func _snap(at: Vector2) -> Vector2:
 ## drawings carry snow, the brush turns in fall).
 static func _picture(tex_name: String, season: int) -> Texture2D:
 	if "/" in tex_name:
+		# the high country's krummholz under snow (tools/art32/snow_top.py)
+		var winter := "res://assets/sprites/%s/seasons/%s_winter.png" % [tex_name.get_base_dir(), tex_name.get_file()]
+		if season == 3 and ResourceLoader.exists(winter):
+			return load(winter)
 		return load("res://assets/sprites/" + tex_name + ".png")
 	var look: Array = SeasonalDressing._look_for(tex_name)
 	if not look.is_empty() and look[season] != null:

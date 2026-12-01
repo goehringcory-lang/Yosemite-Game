@@ -1,0 +1,79 @@
+# Photographs every outdoor area at morning, sunset and night in each season,
+# on High (Forward+) and Low (Compatibility), for hunting visual glitches
+# (tools/shots/glitch_sweep.tscn), and lays them out as one contact sheet per
+# area (tools/shots/contact_sheet.py). Run it by hand from the Actions tab; it
+# also runs when the sweep tool itself changes. The sheets are uploaded as
+# artifacts, one per renderer and share of the areas.
+name: Glitch sweep
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/shots/glitch_sweep.*"
+      - "tools/shots/contact_sheet.py"
+      - ".github/workflows/sweep.yml"
+
+concurrency:
+  group: sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7"
+  PARTS: 6
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [forward_plus, gl_compatibility]
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xvfb and software graphics drivers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 python3-pil
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+
+      - name: Import assets
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Photograph this share of the areas
+        run: |
+          areas=$(grep -L "indoors = true" scenes/regions/*.tscn | xargs -n1 basename | sed 's/\.tscn$//' \
+            | awk -v n="$PARTS" -v p="${{ matrix.part }}" '(NR - 1) % n == p' | paste -sd,)
+          echo "Areas: $areas"
+          mkdir -p /tmp/sweep/shots
+          # Low gets one spot per area; High gets three, the extra two in summer only
+          if [ "${{ matrix.renderer }}" = "gl_compatibility" ]; then export SHOT_SPOTS=1; else export SHOT_MORE_SEASONS=1; fi
+          SHOT_DIR=/tmp/sweep/shots SHOT_REGIONS="$areas" xvfb-run -a -s "-screen 0 960x540x24" \
+            ~/godot/godot --resolution 960x540 --fixed-fps 60 --path . --rendering-method ${{ matrix.renderer }} \
+            res://tools/shots/glitch_sweep.tscn 2>&1 | grep -E "Renderer|done in|ERROR|SCRIPT" | head -200
+          python3 tools/shots/contact_sheet.py /tmp/sweep/shots /tmp/sweep/sheets
+          test "$(ls /tmp/sweep/sheets | wc -l)" -gt 0
+
+      - name: Upload sheets and pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-${{ matrix.renderer }}-${{ matrix.part }}
+          path: /tmp/sweep

@@ -121,6 +121,11 @@ func _init() -> void:
 	# as it catches, then the deep whoomp of the fireball.
 	_save("fire_roar", _fire_roar(197), RATE_BED, -7.0)
 	_save("fire_whoomp", _fire_whoomp(198), RATE_FX, -3.0)
+	# Three little tunes picked out on a lobby piano (RoomFixture). Chimes,
+	# with no seed, so they change nothing above.
+	_save("piano_1", _chime([67, 71, 74, 72, 71, 67], 0.22, 1.4), RATE_FX, -9.0)
+	_save("piano_2", _chime([64, 67, 72, 71, 69, 67, 64], 0.2, 1.6), RATE_FX, -9.0)
+	_save("piano_3", _chime([60, 64, 67, 72, 67, 64, 60], 0.18, 1.6), RATE_FX, -9.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 

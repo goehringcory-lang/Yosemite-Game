@@ -388,6 +388,7 @@ func _check_menus(world: Node) -> void:
 
 	var journal: Journal = world.get_tree().get_first_node_in_group("journal")
 	journal.open()
+	journal.show_chapter(1) # a page that scrolls (the Overview's rows take a cursor)
 	for i in 30:
 		journal._line("Filler line %d" % i)
 	for i in 3:

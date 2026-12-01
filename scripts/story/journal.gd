@@ -1,17 +1,18 @@
 class_name Journal
 extends CanvasLayer
-## The player's book, in six tabs:
-##   Journal: the Guardian's Register, the missing Guardian, the valley's
-##            keepers, the guidebook's tick list, and perks
+## The player's book, in six tabs, the long ones in chapters:
+##   Journal: Overview (every collection's progress, a hint for the row under
+##            the cursor, E/A to open its page), Home, Guardian, People
 ##   Quests: the main story's next step and every open quest
-##   Press Book: the plants you've pressed, and where the rest grow
-##   Wildlife: every bird, mammal, butterfly and fish in the field log
-##             (FieldLog), a picture each, filled in as you find them
-##   Logbook: achievements, and the collection log of summits, climbs sent
-##            and fish caught (Achievements)
+##   Press Book: the plants you've pressed, a chapter per place, and Notes
+##   Wildlife: every animal in the field log (FieldLog) by group, a picture
+##             each; fish slots carry their catch records
+##   Logbook: Climbs (tick list with send records, summits, history), Places,
+##            Views, Honors (achievements, perks)
 ##   Backpack: everything you carry (climbing gear, food, forage) in slots
-## J, Q, P, N, L and B open it on their tab (gamepad Y opens the Journal), Tab (LB/RB)
-## turns to the next tab, and the tab's own key or Esc (B) closes it.
+## J, Q, P, N, L and B open it on their tab (gamepad Y opens the Journal), Tab
+## (LB/RB) turns to the next tab, Left/Right or LT/RT turn chapters, and the
+## tab's own key or Esc (B) closes it.
 ##
 ## World adds one of these. It pauses the clock while it's open.
 
@@ -47,6 +48,36 @@ const SLOT_FILL_CHOSEN := Color("d6bd88")
 const SLOT_EDGE_CHOSEN := Color("f5eee0")
 ## Lines of description the Backpack shows under the slots.
 const DETAIL_LINES := 4
+## The long tabs come in chapters, named on a strip under the tabs; each
+## starts at its own top. LT/RT turn them on every tab, Left/Right too on the
+## pages that scroll, and on the slot pages the cursor carries on into the
+## next chapter. The Quests and the Backpack are one page each.
+## The Press Book's chapters: one per place plants are filed under.
+const HUB_CHAPTERS := {"yosemite_valley": "Valley", "el_portal": "El Portal", "wawona": "Wawona",
+	"glacier_point": "Glacier Pt", "tuolumne_meadows": "Tuolumne"}
+## The Wildlife tab's chapters and the field-log groups in each.
+const WILDLIFE_CHAPTERS := [["Birds", ["bird"]], ["Mammals", ["mammal"]], ["Fish", ["fish"]],
+	["Others", ["amphibian", "reptile", "butterfly"]]]
+## How far a trigger goes down before it counts as a press.
+const TRIGGER_PRESS := 0.6
+## Lines of hint under the Overview.
+const OVERVIEW_DETAIL_LINES := 2
+## The Overview's progress bars: how wide, and their colors.
+const BAR_WIDTH := 34
+## Width of an Overview column, and the gap between the two.
+const OVERVIEW_COLUMN := 196
+const OVERVIEW_GAP := 4
+const BAR_BACK := Color("2a1b14")
+const BAR_FILL := Color("d8a63b")
+const BAR_FULL := Color(0.827, 0.894, 0.541)
+## Where the Overview's name and count columns start (the bar sits between).
+const OVERVIEW_NAME_WIDTH := 84
+## How far a ticked line's text (and the notes under it) sit in from the
+## edge, clear of the checkbox, and how far down the box sits on its line.
+const INDENT := 12
+## Past this many, a hidden collection says how many you have, not "of" how many.
+const MAX_SHOWN_TOTAL := 60
+const CHECK_TOP := 3
 
 var _panel: PanelContainer
 var _tab := Tab.JOURNAL
@@ -76,6 +107,30 @@ var _tab_idle_style: StyleBoxTexture
 var _card_style: StyleBoxTexture
 var _slot_style: StyleBoxTexture
 var _slot_chosen_style: StyleBoxTexture
+var _select_style: StyleBoxTexture
+var _row_style: StyleBoxEmpty
+## The chapter showing on a tab with chapters, the chapter last read on each
+## tab (so the book reopens where you left it), the index in _body where
+## each chapter's lines begin, and the strip that names them.
+var _chapter := 0
+var _chapter_of_tab := {}
+var _chapter_starts: Array[int] = []
+var _chapter_names: Array[String] = []
+## A chapter asked for by name (open_at) before the page is written.
+var _chapter_wanted := ""
+## The chapter each slot is in, and whether each trigger is held (a press is
+## the moment it goes down).
+var _slot_chapter: Array[int] = []
+var _trigger_held := {}
+## Set when the Overview sent you to a page: Back returns to its row once.
+var _from_overview := -1
+var _chapter_strip: HBoxContainer
+var _chapter_labels: Array[Label] = []
+## The Overview's rows ({"name", "have", "total", "count", "hint", "tab",
+## "chapter"}), their controls, and the one under its cursor.
+var _overview: Array[Dictionary] = []
+var _overview_rows: Array[PanelContainer] = []
+var _overview_cursor := 0
 
 
 func _ready() -> void:
@@ -109,6 +164,11 @@ func _ready() -> void:
 	tab_rule.color = Color(0.84, 0.66, 0.34, 0.72)
 	tab_rule.custom_minimum_size = Vector2(LINE_WIDTH + 8, 1)
 	tab_strip.add_child(tab_rule)
+	# The chapters of the long tabs, under the tab row: the open one bright on
+	# a little brass underline, the others dim; Left/Right turn them.
+	_chapter_strip = HBoxContainer.new()
+	_chapter_strip.add_theme_constant_override("separation", 0)
+	tab_strip.add_child(_chapter_strip)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size.x = LINE_WIDTH + 8
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -173,6 +233,17 @@ func _build_styles() -> void:
 	_card_style = MenuInput.card_style(6.0, 6.0, 4.0, 4.0)
 	_slot_style = MenuInput.nine_slice("res://assets/ui/slot.png", 4.0, 3.0, 3.0)
 	_slot_chosen_style = MenuInput.nine_slice("res://assets/ui/slot_chosen.png", 4.0, 3.0, 3.0)
+	# The Overview's chosen row sits on the same plate as a chosen menu line.
+	_select_style = MenuInput.nine_slice("res://assets/ui/select.png", 3.0)
+	_select_style.content_margin_left = 9.0
+	_select_style.content_margin_right = 4.0
+	_select_style.content_margin_top = 1.0
+	_select_style.content_margin_bottom = 1.0
+	_row_style = StyleBoxEmpty.new()
+	_row_style.content_margin_left = 9.0
+	_row_style.content_margin_right = 4.0
+	_row_style.content_margin_top = 1.0
+	_row_style.content_margin_bottom = 1.0
 
 
 func is_open() -> bool:
@@ -203,21 +274,74 @@ func close() -> void:
 	if not is_open():
 		return
 	_open = false
+	# the book opens fresh next time: the Journal at its Overview, each tab
+	# at its first chapter
+	_chapter_of_tab.clear()
+	_chapter = 0
+	_from_overview = -1
+	_trigger_held.clear()
 	MenuInput.pop_out(_panel)
 	Sound.play("ui_close")
 	GameClock.paused = false
 	_set_player_can_act(true)
 
 
-## Turns to tab [param which], at the top of its page.
+## Turns to tab [param which], at the top of its page (on the chapter you
+## last read there, for a tab with chapters).
 func show_tab(which: Tab) -> void:
 	if _open and which != _tab:
 		MenuInput.fade_page(_scroll)
+	_chapter_of_tab[_tab] = _chapter
 	_tab = which
-	_cursor = 0
+	_chapter = int(_chapter_of_tab.get(which, 0))
+	_cursor = -1
+	_overview_cursor = 0
 	_refresh()
 	_scroll.scroll_vertical = 0
 	_repeat = REPEAT_DELAY
+
+
+## How many chapters the tab showing now has (0 for a one-page tab).
+func chapter_count() -> int:
+	return _chapter_names.size()
+
+
+## The name of chapter [param index] of the tab showing now.
+func chapter_name(index: int) -> String:
+	return _chapter_names[index] if index >= 0 and index < _chapter_names.size() else ""
+
+
+## The chapter showing now (0 on a one-page tab).
+func chapter() -> int:
+	return _chapter
+
+
+## Turns to chapter [param index] of the tab showing now, at its top.
+func show_chapter(index: int) -> void:
+	if chapter_count() == 0:
+		return
+	index = clampi(index, 0, chapter_count() - 1)
+	if index != _chapter and _open:
+		MenuInput.fade_page(_scroll)
+	_chapter = index
+	_chapter_of_tab[_tab] = index
+	if _uses_slots() and (_cursor < 0 or _cursor >= _slots.size() or _slot_chapter[_cursor] != index):
+		_cursor = _slot_chapter.find(index)
+	_apply_chapter()
+	_scroll.scroll_vertical = 0
+	_repeat = REPEAT_DELAY
+
+
+## Opens the book at [param which] tab and its chapter called [param name].
+func open_at(which: Tab, name: String) -> void:
+	_chapter_wanted = name
+	if is_open() and which == _tab:
+		_chapter_wanted = ""
+		show_chapter(maxi(0, _chapter_names.find(name)))
+	elif is_open():
+		show_tab(which)
+	else:
+		open(which)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -227,8 +351,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			open(asked as Tab)
 			get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed("ui_cancel") and _from_overview >= 0 and not (_tab == Tab.JOURNAL and _chapter == 0):
+		# back from a page the Overview opened: to the Overview's row first
+		var row := _from_overview
+		_from_overview = -1
+		_chapter_of_tab[Tab.JOURNAL] = 0
+		show_tab(Tab.JOURNAL)
+		show_chapter(0)
+		_overview_cursor = clampi(row, 0, maxi(0, _overview.size() - 1))
+		_refresh_overview()
+		Sound.play("ui_move")
+		get_viewport().set_input_as_handled()
+		return
 	if MenuInput.back(event) or asked == _tab:
 		close()
+		get_viewport().set_input_as_handled()
+		return
+	var trigger := _trigger_turn(event)
+	if trigger != 0:
+		if chapter_count() > 1:
+			turn_chapter(trigger)
 		get_viewport().set_input_as_handled()
 		return
 	var turn := _tab_turn(event)
@@ -236,12 +378,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		show_tab((asked if asked >= 0 else wrapi(_tab + turn, 0, Tab.size())) as Tab)
 		Sound.play("ui_move")
 		get_viewport().set_input_as_handled()
+	elif _tab == Tab.QUESTS and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+		follow_next()
+		get_viewport().set_input_as_handled()
 	elif _uses_slots():
 		var step := Vector2i(MenuInput.horizontal(event), MenuInput.vertical(event))
 		if step != Vector2i.ZERO:
 			move_cursor(step)
 			get_viewport().set_input_as_handled()
 	else:
+		var side := MenuInput.horizontal(event)
+		if side != 0 and chapter_count() > 1:
+			turn_chapter(side)
+			get_viewport().set_input_as_handled()
+			return
+		if _on_overview():
+			var row_step := MenuInput.vertical(event)
+			if row_step != 0:
+				move_overview(row_step)
+				get_viewport().set_input_as_handled()
+			elif MenuInput.confirm(event):
+				follow_overview()
+				get_viewport().set_input_as_handled()
+			return
 		# Up/Down (or the stick) scroll the page; holding repeats in _process.
 		var step := MenuInput.vertical(event)
 		if step != 0:
@@ -251,6 +410,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_page_down", true) or event.is_action_pressed("ui_page_up", true):
 			scroll_by((1 if event.is_action_pressed("ui_page_down", true) else -1) * (int(_scroll.size.y) - SCROLL_STEP))
 			get_viewport().set_input_as_handled()
+
+
+## Turns one chapter left (-1) or right (+1); it stops at the ends.
+func turn_chapter(step: int) -> void:
+	var to := clampi(_chapter + step, 0, chapter_count() - 1)
+	if chapter_count() < 2 or to == _chapter:
+		return
+	if _uses_slots():
+		_cursor = _slot_chapter.find(to)
+	show_chapter(to)
+	Sound.play("ui_move")
+
+
+## -1 for a fresh pull of LT, +1 for RT, 0 for anything else.
+func _trigger_turn(event: InputEvent) -> int:
+	if not event is InputEventJoypadMotion:
+		return 0
+	var motion := event as InputEventJoypadMotion
+	if motion.axis != JOY_AXIS_TRIGGER_LEFT and motion.axis != JOY_AXIS_TRIGGER_RIGHT:
+		return 0
+	var was: bool = _trigger_held.get(motion.axis, false)
+	var now := motion.axis_value >= TRIGGER_PRESS
+	if now == was or (not now and motion.axis_value > TRIGGER_PRESS * 0.5):
+		return 0
+	_trigger_held[motion.axis] = now
+	if not now:
+		return 0
+	return -1 if motion.axis == JOY_AXIS_TRIGGER_LEFT else 1
 
 
 ## The tab whose key [param event] presses (J, Q or B), or -1.
@@ -277,11 +464,17 @@ func _on_tab_input(event: InputEvent, which: int) -> void:
 		Sound.play("ui_move")
 
 
+func _on_chapter_input(event: InputEvent, which: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and which != _chapter:
+		show_chapter(which)
+		Sound.play("ui_move")
+
+
 func _process(delta: float) -> void:
 	if not is_open():
 		return
 	_refresh_more()
-	if _uses_slots():
+	if _uses_slots() or _on_overview():
 		return
 	var held := int(Input.is_action_pressed("move_down") or Input.is_action_pressed("ui_down")) \
 			- int(Input.is_action_pressed("move_up") or Input.is_action_pressed("ui_up"))
@@ -305,6 +498,11 @@ func _refresh() -> void:
 		child.queue_free()
 	_slots.clear()
 	_slot_items.clear()
+	_overview.clear()
+	_overview_rows.clear()
+	_chapter_starts.clear()
+	_chapter_names.clear()
+	_slot_chapter.clear()
 	match _tab:
 		Tab.JOURNAL:
 			_journal_page()
@@ -318,9 +516,84 @@ func _refresh() -> void:
 			_logbook_page()
 		Tab.BACKPACK:
 			_backpack_page()
-	_detail.visible = _uses_slots()
+	if _chapter_wanted != "":
+		_chapter = maxi(0, _chapter_names.find(_chapter_wanted))
+		_chapter_wanted = ""
+	_chapter = clampi(_chapter, 0, maxi(0, chapter_count() - 1))
+	_chapter_of_tab[_tab] = _chapter
+	if _cursor < 0 or _cursor >= _slots.size():
+		_cursor = maxi(0, _slot_chapter.find(_chapter)) if chapter_count() > 0 else 0
+	_overview_cursor = clampi(_overview_cursor, 0, maxi(0, _overview.size() - 1))
+	_build_chapter_strip()
+	_apply_chapter()
+
+
+## Every chapter's lines are on the page at once (so the book can be read as
+## a whole); this shows only the chapter you're on, names it on the strip,
+## and sets the detail lines and hints to suit it.
+func _apply_chapter() -> void:
+	var children := _body.get_children()
+	for i in children.size():
+		(children[i] as CanvasItem).visible = chapter_count() == 0 or _chapter_at(i) == _chapter
+	for i in _chapter_labels.size():
+		_style_chapter_label(_chapter_labels[i], i == _chapter)
+	_detail.visible = (_uses_slots() and (chapter_count() == 0 or _slot_chapter.has(_chapter))) or _on_overview()
+	var lines := OVERVIEW_DETAIL_LINES if _on_overview() else DETAIL_LINES
+	_detail_text.max_lines_visible = lines
+	_detail_text.custom_minimum_size.y = lines * (_detail_text.get_line_height() + _detail_text.get_theme_constant("line_spacing"))
 	_refresh_cursor()
+	_refresh_overview()
 	_refresh_hints()
+
+
+## Which chapter the page's child at [param index] belongs to.
+func _chapter_at(index: int) -> int:
+	var at := 0
+	for i in _chapter_starts.size():
+		if index >= _chapter_starts[i]:
+			at = i
+	return at
+
+
+## Marks where chapter [param name]'s lines begin, while a page is written.
+func _begin_chapter(name: String) -> void:
+	_chapter_starts.append(_body.get_child_count())
+	_chapter_names.append(name)
+
+
+## The chapter strip for the tab showing now (hidden on one-page tabs), each
+## name with its count where the chapter has one.
+func _build_chapter_strip() -> void:
+	for child in _chapter_strip.get_children():
+		_chapter_strip.remove_child(child)
+		child.queue_free()
+	_chapter_labels.clear()
+	_chapter_strip.visible = chapter_count() > 0
+	for i in chapter_count():
+		if i > 0:
+			var dot := Label.new()
+			dot.text = "·"
+			dot.add_theme_color_override("font_color", DIM)
+			_chapter_strip.add_child(dot)
+		var label := Label.new()
+		label.text = chapter_name(i)
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.gui_input.connect(_on_chapter_input.bind(i))
+		_chapter_strip.add_child(label)
+		_chapter_labels.append(label)
+
+
+func _style_chapter_label(label: Label, chosen: bool) -> void:
+	label.add_theme_color_override("font_color", HEADING if chosen else DIM)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0, 0, 0, 0)
+	box.content_margin_left = 4.0
+	box.content_margin_right = 4.0
+	box.content_margin_bottom = 1.0
+	if chosen:
+		box.border_color = Color(0.945, 0.812, 0.416, 0.85)
+		box.border_width_bottom = 1
+	label.add_theme_stylebox_override("normal", box)
 
 
 ## True on the tabs laid out as slots with a cursor (the Backpack, the
@@ -329,20 +602,40 @@ func _uses_slots() -> bool:
 	return _tab == Tab.BACKPACK or _tab == Tab.PRESS or _tab == Tab.WILDLIFE
 
 
+## True on the Journal's Overview, whose rows take a cursor.
+func _on_overview() -> bool:
+	return _tab == Tab.JOURNAL and _chapter == 0
+
+
 ## The tab names and the controls hint, in the current device's buttons.
 func _refresh_hints() -> void:
 	var tree := get_tree()
+	if tree == null:
+		return
 	var gamepad := MenuInput.button(tree, "k", "g") == "g"
 	for i in _tab_labels.size():
 		var label := _tab_labels[i]
 		label.text = TAB_NAMES[i] if gamepad else "[%s] %s" % [TAB_KEYS[i], TAB_NAMES[i]]
 		label.add_theme_color_override("font_color", HEADING if i == _tab else DIM)
 		label.add_theme_stylebox_override("normal", _tab_style if i == _tab else _tab_idle_style)
-	var move := "[%s] Choose" % MenuInput.button(tree, "Arrows", "Stick") if _uses_slots() \
-			else "[%s] Scroll" % MenuInput.button(tree, "Up/Down", "Stick")
+	var parts := PackedStringArray()
+	if _uses_slots():
+		if gamepad and chapter_count() > 1:
+			parts.append("[LT/RT] Chapter")
+		parts.append("[%s] Choose" % MenuInput.button(tree, "Arrows", "Stick"))
+	else:
+		if chapter_count() > 1:
+			parts.append("[%s] Chapter" % MenuInput.button(tree, "Left/Right", "LT/RT"))
+		if _on_overview():
+			parts.append("[%s] Open" % MenuInput.button(tree, "E", "A"))
+		else:
+			parts.append("[%s] Scroll" % MenuInput.button(tree, "Up/Down", "Stick"))
+	parts.append("[%s] Next tab" % MenuInput.button(tree, "Tab", "LB/RB"))
 	var close_key := "Y/B" if _tab == Tab.JOURNAL else "B"
-	_footer.text = "%s   [%s] Next tab   [%s] Close" % [move, MenuInput.button(tree, "Tab", "LB/RB"),
-		MenuInput.button(tree, "%s/Esc" % TAB_KEYS[_tab], close_key)]
+	parts.append("[%s] Close" % MenuInput.button(tree, "%s/Esc" % TAB_KEYS[_tab], close_key))
+	if _tab == Tab.QUESTS and not followable().is_empty():
+		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Follow the next" if _following() != null else "Follow on map"])
+	_footer.text = "   ".join(parts)
 
 
 ## "More below" with a down arrow while there's more page below, "More above" with an up arrow at the end of a long page.
@@ -365,28 +658,319 @@ func _refresh_more() -> void:
 # ---------------------------------------------------------------- the Journal tab
 
 func _journal_page() -> void:
-	# home first: where you live, and how settled you are
+	_begin_chapter("Overview")
+	_overview_page()
+	# home: where you live, and how settled you are
+	_begin_chapter("Home")
 	_homestead()
-	_missing_guardian()
-	_register()
 	_cabin()
 	_camp()
 	_gear_tent()
+	# the trunk of the story: the missing Guardian and the Register
+	_begin_chapter("Guardian")
+	_missing_guardian()
+	_register()
 	_keepers()
-	_friends()
-	_heard_today()
-	_on_the_trail()
-	_calendar()
-	_field_log()
-	_photographs()
-	_rescue_log()
 	if QuestLog.final_entry >= 0:
 		_heading("The last page")
 		var entry: String = QuestLog.FINAL_ENTRIES[QuestLog.final_entry].entry
 		_line("\"%s\"" % entry if entry != "" else "Left blank.", DIM if entry == "" else Color.WHITE)
-	_guidebook()
-	_climb_history()
-	_perks()
+	# the people of the park, and what's going on among them
+	_begin_chapter("People")
+	_friends()
+	_heard_today()
+	_on_the_trail()
+	_trail_stories()
+	_happenings_seen()
+	_calendar()
+	_rescue_log()
+
+
+# ---------------------------------------------------------------- the Overview
+
+## The book's contents: a row for each collection with how far along you
+## are, and under the page a word about what might come next for the row
+## under the cursor. E (A) turns to that collection's page.
+func _overview_page() -> void:
+	_overview = _overview_entries()
+	# two columns, read down the left then the right, so it all fits one page
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", OVERVIEW_GAP)
+	_body.add_child(columns)
+	var per_column := ceili(_overview.size() / 2.0)
+	var column: VBoxContainer
+	for i in _overview.size():
+		if i % per_column == 0:
+			column = VBoxContainer.new()
+			column.add_theme_constant_override("separation", 3)
+			columns.add_child(column)
+		var row := _overview_row(_overview[i], i)
+		column.add_child(row)
+		_overview_rows.append(row)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 6
+	_body.add_child(gap)
+	_line(_overview_footnote(), DIM)
+
+
+## A line under the Overview: how settled you are and how long you've been here.
+func _overview_footnote() -> String:
+	return "Today: %s. Lamon's place: %s." % [GameClock.get_date_string(), Camp.residency_name()]
+
+
+## Every row of the Overview, in the book's order.
+func _overview_entries() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var home := Camp.home_things().size()
+	rows.append(_entry("Homestead", Camp.home_count(), home, Camp.residency_name(), _home_hint(home), Tab.JOURNAL, "Home"))
+	var leads := GuardianSearch.board_count()
+	rows.append(_entry("Guardian's trail", leads.x, leads.y, "%d leads" % leads.x if leads.x != 1 else "1 lead", _guardian_hint(), Tab.JOURNAL, "Guardian"))
+	var friends := _friend_count()
+	rows.append(_entry("Friends", friends, 0, "%d friend%s" % [friends, "" if friends == 1 else "s"], _friends_hint(), Tab.JOURNAL, "People"))
+	rows.append(_entry("Plants pressed", Herbarium.count(), Herbarium.total(), "", _plant_hint(), Tab.PRESS, ""))
+	var animals := FieldLog.count() - FieldLog.count_in("fish")
+	var animal_total := FieldLog.total() - FieldLog.total_in("fish")
+	rows.append(_entry("Animals logged", animals, animal_total, "", _animal_hint(), Tab.WILDLIFE, ""))
+	var kinds := Achievements.fish.size()
+	rows.append(_entry("Fish", kinds, Fishing.FISH.size(), "%d kinds" % kinds if kinds != 1 else "1 kind", _fish_hint(), Tab.WILDLIFE, "Fish"))
+	if QuestLog.has_guidebook():
+		rows.append(_entry("Climbs ticked", Guidebook.ticked_count(), Guidebook.routes().size(), "", _climb_hint(), Tab.LOGBOOK, "Climbs"))
+	else:
+		rows.append(_entry("Climbs ticked", 0, 0, "no book yet", "The Mountain Shop in Curry Village sells the guidebook, and every route in it.", Tab.LOGBOOK, "Climbs"))
+	rows.append(_entry("Summits", Achievements.summit_count(), Achievements.SUMMITS.size(), "", _summit_hint(), Tab.LOGBOOK, "Climbs"))
+	rows.append(_entry("Vistas", Vistas.count(), Vistas.total(), "", _vista_hint(), Tab.LOGBOOK, "Views"))
+	rows.append(_entry("Landmarks", Landmarks.known_count(), 0, "%d seen" % Landmarks.known_count(), _landmark_hint(), Tab.LOGBOOK, "Places"))
+	if Photos.has_camera():
+		rows.append(_entry("Photographs", Photos.listed_count(), Photos.SHOT_LIST.size(), "", "%d %s in the album. Raise the camera and open it to look through them." % [Photos.album.size(), "print" if Photos.album.size() == 1 else "prints"], Tab.LOGBOOK, "Views"))
+	rows.append(_entry("Achievements", Achievements.count(), Achievements.total(), "", _achievement_hint(), Tab.LOGBOOK, "Honors"))
+	return rows
+
+
+func _entry(name: String, have: int, total: int, count: String, hint: String, tab_id: Tab, chapter_id: String) -> Dictionary:
+	return {"name": name, "have": have, "total": total, "count": count if count != "" else "%d of %d" % [have, total],
+		"hint": hint, "tab": tab_id, "chapter": chapter_id}
+
+
+## One Overview row: the name (with room for the cursor's arrow), a bar
+## filled as far as you've got (only for collections you can see the end
+## of), and the count.
+func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
+	var row := PanelContainer.new()
+	row.add_theme_stylebox_override("panel", _row_style)
+	row.custom_minimum_size.x = OVERVIEW_COLUMN
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.gui_input.connect(_on_overview_input.bind(index))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 5)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(line)
+	var full: bool = entry.total > 0 and entry.have >= entry.total
+	var name_label := Label.new()
+	name_label.text = entry.name
+	name_label.custom_minimum_size.x = OVERVIEW_NAME_WIDTH
+	name_label.add_theme_color_override("font_color", DONE if full else Color.WHITE)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(name_label)
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(BAR_WIDTH, 5)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if entry.total > 0:
+		var back := ColorRect.new()
+		back.color = BAR_BACK
+		back.set_anchors_preset(Control.PRESET_FULL_RECT)
+		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(back)
+		var fill := ColorRect.new()
+		fill.color = BAR_FULL if full else BAR_FILL
+		fill.position = Vector2(1, 1)
+		fill.size = Vector2(roundf((BAR_WIDTH - 2) * clampf(float(entry.have) / entry.total, 0.0, 1.0)), 3)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(fill)
+	line.add_child(bar)
+	var count := Label.new()
+	count.text = entry.count
+	# the count takes what's left of the column, and never pushes it wider
+	count.clip_text = true
+	count.custom_minimum_size.x = OVERVIEW_COLUMN - _row_style.content_margin_left - _row_style.content_margin_right - OVERVIEW_NAME_WIDTH - BAR_WIDTH - 10
+	count.add_theme_color_override("font_color", DONE if full else DIM)
+	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(count)
+	return row
+
+
+## The Overview's cursor row, and its hint under the page.
+func _refresh_overview() -> void:
+	if not _on_overview() or _overview.is_empty():
+		return
+	for i in _overview_rows.size():
+		var chosen := i == _overview_cursor
+		_overview_rows[i].add_theme_stylebox_override("panel", _select_style if chosen else _row_style)
+		MenuInput.mark(_overview_rows[i], chosen)
+	var entry := _overview[_overview_cursor]
+	_detail_name.text = ""
+	_detail_name.visible = false
+	_detail_text.text = entry.hint
+
+
+## Moves the Overview's cursor a row up (-1) or down (+1); it stops at the ends.
+func move_overview(step: int) -> void:
+	var to := clampi(_overview_cursor + step, 0, _overview.size() - 1)
+	if to == _overview_cursor:
+		return
+	_overview_cursor = to
+	Sound.play("ui_move")
+	_refresh_overview()
+
+
+## Turns to the page of the Overview row under the cursor. Back comes back
+## to this row once.
+func follow_overview() -> void:
+	if _overview.is_empty():
+		return
+	var entry := _overview[_overview_cursor]
+	MenuInput.press(_overview_rows[_overview_cursor])
+	Sound.play("ui_select")
+	var row := _overview_cursor
+	if entry.tab == Tab.JOURNAL:
+		show_chapter(maxi(0, _chapter_names.find(entry.chapter)))
+	else:
+		open_at(entry.tab, entry.chapter)
+	_from_overview = row
+
+
+func _on_overview_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if index == _overview_cursor:
+			follow_overview()
+		else:
+			_overview_cursor = index
+			_refresh_overview()
+
+
+func _friend_count() -> int:
+	var n := 0
+	for character: CharacterData in QuestLog.CHARACTERS + QuestLog.STAFF:
+		if int(Friendship.points.get(character.id, 0)) > 0:
+			n += 1
+	return n
+
+
+# Hints: a word each, said as something you've heard or noticed, about
+# where the next one of a collection might be. Never a pin on a map.
+
+func _home_hint(total: int) -> String:
+	if Camp.home_count() >= total:
+		return "Every corner of Lamon's old place is lived in now. It's home."
+	return "%s Friends bring things for the place as you help them." % Camp.residency_line()
+
+
+func _guardian_hint() -> String:
+	var count := GuardianSearch.board_count()
+	if GuardianSearch.sightings().is_empty():
+		return "Nobody has said much about the Guardian yet. People open up once you've helped them."
+	if count.x >= count.y:
+		return "Every lead is on the board. The rest is up to you."
+	for entry: Dictionary in GuardianSearch.board():
+		if not entry.found and entry.kind == "sighting":
+			return "%s seems to know more than they've said." % entry.who
+	return "The press book's old sheets may have more to say as it fills."
+
+
+func _friends_hint() -> String:
+	var best: CharacterData = null
+	for character: CharacterData in QuestLog.CHARACTERS + QuestLog.STAFF:
+		if int(Friendship.points.get(character.id, 0)) <= 0:
+			continue
+		if HeartScenes.ready_for(character.id) > 0:
+			return "%s has something to tell you." % character.display_name
+		if best == null or int(Friendship.points[character.id]) > int(Friendship.points[best.id]):
+			best = character
+	if best == null:
+		return "Talk with people each day, help them out, and bring a gift now and then."
+	return "%s is always glad to see you." % best.display_name
+
+
+func _plant_hint() -> String:
+	if not Herbarium.has_press():
+		return "Enid Michael keeps the wildflower garden at the Museum in Yosemite Village. She has a press."
+	if Herbarium.count() >= Herbarium.total():
+		return "Every page of the press book is full. Enid would be proud."
+	var pick := {}
+	for plant: Dictionary in Herbarium.PLANTS:
+		if Herbarium.has(plant.id) or not Herbarium.in_season(plant, GameClock.season):
+			continue
+		if pick.is_empty() or int(plant.get("rarity", 0)) < int(pick.get("rarity", 0)):
+			pick = plant
+	if pick.is_empty():
+		return "Nothing new is out this season. The press waits for spring."
+	return "In season now: %s. %s" % [pick.name, Herbarium.hint(pick)]
+
+
+func _animal_hint() -> String:
+	for animal: Dictionary in FieldLog.ANIMALS:
+		if animal.group != "fish" and not FieldLog.has(animal.id) and GameClock.season in animal.seasons:
+			return "About now: %s. %s" % [animal.name, animal.hint]
+	return "Every creature you can find this season is in the log. Others come with the seasons."
+
+
+func _fish_hint() -> String:
+	for one: Dictionary in Fishing.FISH:
+		if not Achievements.fish.has(one.id):
+			var animal := FieldLog.get_animal(one.id)
+			return "Not landed yet: %s. %s" % [animal.get("name", one.id), animal.get("hint", "")]
+	return "Every kind of fish in the park has been on your line. Greg would tip his hat."
+
+
+func _climb_hint() -> String:
+	var waiting := {}
+	for entry in Guidebook.entries():
+		if entry.ticked:
+			continue
+		if entry.ready:
+			return "Your rack is ready for %s (%s)." % [entry.route.display_name, entry.route.grade]
+		if waiting.is_empty():
+			waiting = entry
+	if waiting.is_empty():
+		return "Every route in the book is ticked. The Valley is yours to climb again."
+	return "%s still wants %s." % [waiting.route.display_name, ", ".join(waiting.missing)]
+
+
+func _summit_hint() -> String:
+	for summit: Dictionary in Achievements.SUMMITS:
+		if not Achievements.on_summit(summit.id):
+			return "%s: %s" % [summit.name, summit.how]
+	return "You've stood on every summit in the log."
+
+
+func _vista_hint() -> String:
+	for vista: Dictionary in Vistas.all():
+		if not Vistas.is_surveyed(vista.id):
+			return "They say there's a view worth the climb somewhere around %s." % _area_name(str(vista.region))
+	return "You've taken in every view. The names on your map are all your own."
+
+
+func _landmark_hint() -> String:
+	for landmark: Dictionary in Landmarks.all():
+		if Landmarks.is_sighted(landmark.id) and not Landmarks.is_visited(landmark.id):
+			return "You've seen %s from afar. It's closer than it looks." % landmark.name
+	return "The big walls, domes and falls go in once you've seen them from a high lookout."
+
+
+func _achievement_hint() -> String:
+	var best := {}
+	var best_share := -1.0
+	for achievement: Dictionary in Achievements.ACHIEVEMENTS:
+		if Achievements.has(achievement.id):
+			continue
+		var p := Achievements.progress(achievement)
+		var share := float(p[0]) / maxf(1.0, float(p[1]))
+		if share > best_share:
+			best_share = share
+			best = achievement
+	if best.is_empty():
+		return "Every one of them. Nobody knows the park like you."
+	return "%s: %s" % [best.name, best.how]
 
 
 ## The Register's pages: the stories you've heard, front pages first, with
@@ -401,9 +985,9 @@ func _register() -> void:
 	for page: Dictionary in pages:
 		_line("%s · %s" % [page.by, page.text])
 		for note: String in page.notes:
-			_line("     " + note, DIM)
+			_sub(note)
 		if page.review:
-			_line("     (Placeholder pending tribal review.)", DIM)
+			_sub("(Placeholder pending tribal review.)")
 
 
 ## The case board: what people have said about the missing Guardian
@@ -417,14 +1001,18 @@ func _missing_guardian() -> void:
 	_heading("The missing Guardian: %d of %d leads" % [count.x, count.y])
 	var board := GuardianSearch.board()
 	var shown_clue_heading := false
+	var waiting: Array[Dictionary] = []
 	for entry: Dictionary in board:
+		if not entry.found:
+			waiting.append(entry)
+			continue
 		if entry.kind == "clue" and not shown_clue_heading:
 			shown_clue_heading = true
 			_line("What the press book's old sheets say:", HEADING)
-		if entry.found:
-			_check_line(true, "%s · %s" % [entry.who, entry.text] if entry.kind == "sighting" else entry.text)
-		else:
-			_check_line(false, "? ? ?   %s" % entry.hint, DIM)
+		_check_line(true, "%s · %s" % [entry.who, entry.text] if entry.kind == "sighting" else entry.text)
+	if not waiting.is_empty():
+		_still_to_come(waiting.size(), "%s." % _who_might(waiting.filter(func(e: Dictionary) -> bool: return e.kind == "sighting").map(func(e: Dictionary) -> String: return e.who),
+			"may have seen something", "The press book's old sheets may say more as it fills"))
 	_line(GuardianGap.journal_line(), DIM if not QuestLog.is_completed(QuestLog.FINALE_QUEST) else Color.WHITE)
 	if QuestLog.is_completed(QuestLog.FINALE_QUEST):
 		_line(GuardianSearch.ANSWER, Color(0.827, 0.894, 0.541))
@@ -449,28 +1037,15 @@ func _homestead() -> void:
 func _gear_tent() -> void:
 	var have := Camp.tent_parts()
 	_heading("Your gear tent: %d of %d" % [have.size(), Camp.GEAR_TENT.size()])
-	for part: Dictionary in Camp.GEAR_TENT:
-		var who := Camp.giver_name(part)
-		if Camp.has(part.id):
-			_check_line(true, "%s · from %s" % [part.name, who])
-		else:
-			var quest := QuestLog.get_quest(part.quest)
-			_check_line(false, "? ? ?   Something from %s, after \"%s\"." % [who, quest.title if quest else part.quest], DIM)
+	_home_list(Camp.GEAR_TENT)
 
 
 func _camp() -> void:
 	var have := Camp.pieces()
 	_heading("Your camp: %d of %d things" % [have.size(), Camp.PIECES.size()])
-	for piece: Dictionary in Camp.PIECES:
-		if Camp.has(piece.id):
-			var who := Camp.giver_name(piece)
-			_check_line(true, "%s%s" % [piece.name, " · from %s" % who if who != "" else ""])
-		elif piece.id == "summit_cairn":
-			_check_line(false, "? ? ?   Something for every summit you stand on.", DIM)
-		else:
-			var quest := QuestLog.get_quest(piece.quest)
-			var who := Camp.giver_name(piece)
-			_check_line(false, "? ? ?   Something from %s, after \"%s\"." % [who, quest.title if quest else piece.quest], DIM)
+	_home_list(Camp.PIECES)
+	if not Camp.has("summit_cairn") and Camp.PIECES.any(func(p: Dictionary) -> bool: return p.id == "summit_cairn"):
+		_sub("A stone for every summit you stand on.")
 	var keepsakes := Camp.keepsakes()
 	if not keepsakes.is_empty():
 		var names := PackedStringArray()
@@ -495,13 +1070,47 @@ func _cabin() -> void:
 	_heading("Your cabin: %d of %d additions" % [have.size(), Camp.CABIN.size()])
 	if have.is_empty():
 		_line("James Lamon's old log cabin: an empty room, a leaky roof and boarded windows.", DIM)
-	for part: Dictionary in Camp.CABIN:
-		var who := Camp.giver_name(part)
-		if Camp.has(part.id):
-			_check_line(true, "%s · from %s" % [part.name, who])
-		else:
-			var quest := QuestLog.get_quest(part.quest)
-			_check_line(false, "? ? ?   Something from %s, after \"%s\"." % [who, quest.title if quest else part.quest], DIM)
+	_home_list(Camp.CABIN)
+
+
+## A homestead list: what you have, ticked, with who gave it, then one line
+## for the rest and a word on who might be bringing something soon.
+func _home_list(list: Array[Dictionary]) -> void:
+	var waiting: Array[Dictionary] = []
+	for thing: Dictionary in list:
+		if Camp.has(thing.id):
+			var who := Camp.giver_name(thing)
+			_check_line(true, "%s%s" % [thing.name, " · from %s" % who if who != "" else ""])
+		elif thing.id != "summit_cairn":
+			waiting.append(thing)
+	if waiting.is_empty():
+		return
+	# who's closest: someone whose quest is under way, or on offer now
+	var soon := PackedStringArray()
+	for thing: Dictionary in waiting:
+		var quest := QuestLog.get_quest(thing.quest)
+		if quest == null:
+			continue
+		var who := Camp.giver_name(thing)
+		if who != "" and not who in soon and (QuestLog.active.has(quest.id) or QuestLog.available_from(quest.giver) == quest):
+			soon.append(who)
+	_still_to_come(waiting.size(), "%s." % _who_might(Array(soon), "has something in mind for the place", "Friends bring things as you help them"))
+
+
+## "Jennie Curry has something in mind" / "Jennie Curry and Ansel Adams
+## have ...": at most two names, with [param doing] said of them; or
+## [param otherwise] when there's nobody to name.
+func _who_might(names: Array, doing: String, otherwise: String) -> String:
+	var unique := PackedStringArray()
+	for name: String in names:
+		if name != "" and not name in unique:
+			unique.append(name)
+	if unique.is_empty():
+		return otherwise
+	if unique.size() == 1:
+		return "%s %s" % [unique[0], doing]
+	var plural := doing.replace("has ", "have ").replace("may have", "may have")
+	return "%s and %s %s" % [unique[0], unique[1], plural]
 
 
 ## The keepers you've met: everyone in the Register you've talked with, in
@@ -515,7 +1124,7 @@ func _keepers() -> void:
 		var years := " (%s)" % character.years if character.years != "" else ""
 		_line("%s%s · %s" % [character.display_name, years, character.legacy])
 		if character.needs_tribal_review:
-			_line("     (Placeholder pending tribal review.)", DIM)
+			_sub("(Placeholder pending tribal review.)")
 
 
 ## Everyone you've got to know, with their hearts (Friendship).
@@ -560,7 +1169,7 @@ func _friends() -> void:
 			for item_id in loves:
 				var item := ItemDB.get_item(item_id)
 				love_names.append(item.display_name if item else item_id)
-			_line("      Loves: %s" % ", ".join(love_names), DIM)
+			_sub("Loves: %s" % ", ".join(love_names))
 
 
 ## A word after a friend's hearts: a heart scene waiting (HeartScenes), a
@@ -586,7 +1195,7 @@ func _heard_today() -> void:
 	for happening: Dictionary in heard:
 		var done := Happenings.is_done(happening.id)
 		_check_line(done, "\"%s\"" % happening.rumor, DONE if done else Color.WHITE)
-		_line("     %s, %s." % [_area_name(happening.region), Happenings.hours_text(happening)], DIM)
+		_sub("%s, %s." % [_area_name(happening.region), Happenings.hours_text(happening)])
 	if Happenings.today().size() > heard.size():
 		_line("And something else going on somewhere, for whoever wanders by.", DIM)
 
@@ -613,24 +1222,14 @@ func _calendar_lines(festivals: Array) -> void:
 		var host := Festivals.host_of(festival)
 		_check_line(Festivals.went_this_year(festival.id), "%s · %s" % [festival.name, soon],
 			HEADING if days == 0 else Color.WHITE)
-		_line("     %s. Hosted by %s." % [Festivals.when_text(festival), host.display_name if host else festival.host], DIM)
+		_sub("%s. Hosted by %s." % [Festivals.when_text(festival), host.display_name if host else festival.host])
 		if festival.id == "megatron" and Festivals.wants_boxes():
-			_line("     Haul %d flattened boxes up from the Valley's recycling cages (%d so far)." % [Festivals.boxes_wanted(), Inventory.count(Festivals.BOX)], DIM)
+			_sub("Haul %d flattened boxes up from the Valley's recycling cages (%d so far)." % [Festivals.boxes_wanted(), Inventory.count(Festivals.BOX)])
 		elif not Festivals.is_ready(festival) and festival.has("quest"):
 			var quest := QuestLog.get_quest(festival.quest)
 			if quest and not QuestLog.is_completed(quest.id):
 				var giver := QuestLog.get_character(quest.giver)
-				_line("     Needs \"%s\" first, from %s." % [quest.title, giver.display_name if giver else quest.giver], DIM)
-
-
-## How the field log (FieldLog) is coming along, group by group; the
-## animals themselves are on the Wildlife tab.
-func _field_log() -> void:
-	_heading("Field log: %d of %d animals" % [FieldLog.count(), FieldLog.total()])
-	var parts := PackedStringArray()
-	for group: String in FieldLog.GROUPS:
-		parts.append("%s %d of %d" % [FieldLog.GROUP_NAMES[group], FieldLog.count_in(group), FieldLog.total_in(group)])
-	_line(", ".join(parts) + ". Every one is on the Wildlife tab (N).", DIM)
+				_sub("Needs \"%s\" first, from %s." % [quest.title, giver.display_name if giver else quest.giver])
 
 
 ## How the photograph album (Photos) is coming along, once you have the
@@ -661,7 +1260,7 @@ func _rescue_log() -> void:
 		if call.is_empty():
 			continue
 		_check_line(true, "%s · %s" % [call.title, call.who], Color(0.827, 0.894, 0.541))
-		_line("     " + call.done, DIM)
+		_sub(call.done)
 
 
 ## The guidebook's tick list: every route, its grade, the gear it needs, and
@@ -670,6 +1269,11 @@ func _guidebook() -> void:
 	if not QuestLog.has_guidebook():
 		_heading("Guidebook")
 		_line("You don't have one yet. The Mountain Shop in Curry Village sells them.", DIM)
+		# what you've climbed without one still goes in the log
+		for route in Guidebook.routes():
+			if Achievements.sends.has(route.id):
+				_check_line(true, "%s  %s" % [route.display_name, route.grade], DONE)
+				_sub(_send_record(route.id))
 		return
 	_heading("Guidebook: tick list (%d of %d)" % [Guidebook.ticked_count(), Guidebook.routes().size()])
 	var hardest := Guidebook.hardest_tick()
@@ -687,14 +1291,38 @@ func _guidebook() -> void:
 		var medal := Achievements.medal(route.id)
 		var medal_text := "  · %s" % Achievements.MEDALS[medal] if entry.ticked and medal > 0 else ""
 		_check_line(entry.ticked, "%s%s  %s%s" % [route.display_name, star, route.grade, medal_text], Color(0.827, 0.894, 0.541) if entry.ticked else Color.WHITE)
-		if entry.ticked and medal < Achievements.GOLD:
-			_line("     Next: %s" % Achievements.next_medal_text(route, medal), DIM)
+		if entry.ticked:
+			var record := _send_record(route.id)
+			if medal < Achievements.GOLD:
+				record += (" " if record != "" else "") + "Next: %s" % Achievements.next_medal_text(route, medal)
+			if record != "":
+				_sub(record)
 		if not entry.ticked:
 			var need: String = Guidebook.gear_text(route)
 			if entry.ready:
-				_line("     Needs %s. You're ready." % need, DIM)
+				_sub("Needs %s. You're ready." % need)
 			else:
-				_line("     Needs %s. Still missing: %s." % [need, ", ".join(entry.missing)], DIM)
+				_sub("Needs %s. Still missing: %s." % [need, ", ".join(entry.missing)])
+
+
+## A route's record from the collection log: how often you've sent it, your
+## cleanest and fastest go, and the day of the first ("" if none).
+func _send_record(route_id: String) -> String:
+	if not Achievements.sends.has(route_id):
+		return ""
+	var entry: Dictionary = Achievements.sends[route_id]
+	var times := int(entry.count)
+	var facts := PackedStringArray(["sent once" if times == 1 else "sent %d times" % times])
+	var falls := int(entry.falls)
+	if falls == 0:
+		facts.append("no falls")
+	elif falls > 0:
+		facts.append("fewest falls %d" % falls)
+	var fastest := Achievements.time_text(int(entry.minutes))
+	if fastest != "":
+		facts.append("fastest %s" % fastest)
+	var text := ", ".join(facts)
+	return "%s%s." % [text.left(1).to_upper(), text.substr(1)]
 
 
 ## The history of Yosemite climbing, an era at a time as the people who lived
@@ -709,14 +1337,14 @@ func _climb_history() -> void:
 		return
 	for era: Dictionary in eras:
 		_line("%s, %s" % [era.title, era.years], Color(0.827, 0.894, 0.541))
-		_line("     " + era.text, DIM)
+		_sub(era.text)
 		var names := PackedStringArray()
 		for route_id: String in era.routes:
 			var route := _route(route_id)
 			if route != null:
 				names.append(route.display_name + (" (ticked)" if QuestLog.has_climbed(route_id) else ""))
 		if not names.is_empty():
-			_line("     In your book: " + ", ".join(names), DIM)
+			_sub("In your book: " + ", ".join(names))
 	if eras.size() < ClimbHistory.ERAS.size():
 		_line("More of the story waits further up your book.", DIM)
 
@@ -735,7 +1363,7 @@ func _perks() -> void:
 	for perk: Dictionary in Perks.PERKS:
 		if Perks.has(perk.id):
 			_line("%s: %s" % [perk.name, perk.effect], Color(0.827, 0.894, 0.541))
-			_line("     " + perk.flavor + (" (Placeholder pending tribal review.)" if perk.get("review", false) else ""), DIM)
+			_sub(perk.flavor + (" (Placeholder pending tribal review.)" if perk.get("review", false) else ""))
 		else:
 			var p := Perks.progress(perk)
 			var count := " (%d of %d)" % [p[0], p[1]] if p[1] > 1 else ""
@@ -743,6 +1371,63 @@ func _perks() -> void:
 
 
 # ---------------------------------------------------------------- the Quests tab
+
+## The quests you can follow on the map from here, the main story first,
+## each with its target (QuestTarget): [{quest, region}].
+func followable() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	var quests: Array[QuestData] = []
+	for target: Dictionary in QuestTarget.all():
+		quests.append(target.quest)
+	for quest: QuestData in QuestLog.QUESTS:
+		if QuestLog.active.has(quest.id):
+			quests.append(quest)
+	for quest: QuestData in quests:
+		if seen.has(quest.id):
+			continue
+		seen[quest.id] = true
+		var target := QuestTarget.for_quest(quest)
+		if target.is_empty() or MapFog.region_lonlat(str(target.region)) == Vector2.INF:
+			continue
+		out.append({"quest": quest, "region": str(target.region)})
+	return out
+
+
+## The quest you follow on the map now, or null.
+func _following() -> QuestData:
+	if str(MapFog.tracked.get("kind", "")) != "quest":
+		return null
+	return QuestLog.get_quest(str(MapFog.tracked.get("id", "")))
+
+
+## [E] on the Quests tab: follow the next quest on the map (the main story
+## first), and after the last one, nothing. The pointer on screen and the
+## park map's route lead the way.
+func follow_next() -> void:
+	var list := followable()
+	if list.is_empty():
+		return
+	var now := _following()
+	var index := -1
+	for i in list.size():
+		if now != null and list[i].quest.id == now.id:
+			index = i
+	var hud := get_tree().get_first_node_in_group("hud")
+	if index + 1 >= list.size():
+		MapFog.untrack()
+		Sound.play("ui_back", -4.0)
+		if hud and hud.has_method("show_message"):
+			hud.show_message("Not following anything on the map.")
+	else:
+		var pick: Dictionary = list[index + 1]
+		var at := MapFog.region_lonlat(pick.region)
+		MapFog.track({"kind": "quest", "id": pick.quest.id, "label": pick.quest.title, "lonlat": at, "region": pick.region})
+		Sound.play("ui_select", -4.0)
+		if hud and hud.has_method("show_message"):
+			hud.show_message("Following %s: %s." % [pick.quest.title, MapFog.region_name(pick.region)])
+	_refresh()
+
 
 func _quests_page() -> void:
 	# The trunk: the search for the lost Guardian (StoryTree).
@@ -940,6 +1625,9 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := Label.new()
 	title.text = quest.title + ("  · from %s" % giver.display_name if giver else "")
+	var followed := _following()
+	if followed != null and followed.id == quest.id:
+		title.text += "  · on your map"
 	title.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
 	words.add_child(title)
 	var step := Label.new()
@@ -1001,9 +1689,12 @@ func _press_page() -> void:
 			found += int(Herbarium.has(plant.id))
 			pages.append(_pressed(plant))
 		var place: String = Herbarium.HUB_NAMES.get(hub, hub)
+		_begin_chapter(HUB_CHAPTERS.get(hub, place.capitalize()))
 		_slot_section("%s (%d of %d)" % [place[0].to_upper() + place.substr(1), found, pages.size()], pages, "")
+	_begin_chapter("Notes")
 	var rare := Herbarium.rare_count(Herbarium.RARE)
 	var very_rare := Herbarium.rare_count(Herbarium.VERY_RARE)
+	_heading("Pressed: %d of %d" % [Herbarium.count(), Herbarium.total()])
 	_line("Rare finds: %d of %d, %d of %d of them very rare. Rare plants glint gold." % [rare[0], rare[1], very_rare[0], very_rare[1]], DIM)
 	_transect(true)
 	_heading("The lost Guardian")
@@ -1041,16 +1732,23 @@ func _transect(plants: bool) -> void:
 ## The wildlife journal: every animal in the field log as a slot, by group.
 ## One not yet found is a shadow of itself, and says where and when to look.
 func _wildlife_page() -> void:
-	for group: String in FieldLog.GROUPS:
-		var pages: Array[Dictionary] = []
-		for animal: Dictionary in FieldLog.in_group(group):
-			pages.append(_logged(animal))
-		_slot_section("%s (%d of %d)" % [FieldLog.GROUP_NAMES[group], FieldLog.count_in(group), FieldLog.total_in(group)], pages, "")
-	_transect(false)
+	for chapter: Array in WILDLIFE_CHAPTERS:
+		_begin_chapter(chapter[0])
+		for group: String in chapter[1]:
+			var pages: Array[Dictionary] = []
+			for animal: Dictionary in FieldLog.in_group(group):
+				pages.append(_logged(animal))
+			_slot_section("%s (%d of %d)" % [FieldLog.GROUP_NAMES[group], FieldLog.count_in(group), FieldLog.total_in(group)], pages, "")
+		if chapter[1] == ["fish"]:
+			_line("Landed: %d fish of %d %s." % [Achievements.fish_count(), Achievements.fish.size(), "kind" if Achievements.fish.size() == 1 else "kinds"]
+				if Achievements.fish_count() > 0 else "Greg at Curry Village knows every hole on the Merced.", DIM)
+	_begin_chapter("Notes")
+	_heading("Field log: %d of %d animals" % [FieldLog.count(), FieldLog.total()])
 	if FieldLog.count() == FieldLog.total():
-		_line("Every animal in the book. The Valley's naturalists would be proud.", Color(0.827, 0.894, 0.541))
+		_line("Every animal in the book. The Valley's naturalists would be proud.", DONE)
 	else:
 		_line("Walk up slowly to get a good look; running scares things off. Stand still a while to listen.", DIM)
+	_transect(false)
 
 
 ## What a slot shows for [param animal]: its picture, and either its
@@ -1062,29 +1760,47 @@ func _logged(animal: Dictionary) -> Dictionary:
 			"facts": FieldLog.seasons_text(animal.seasons), "description": "Look: " + animal.hint, "dim": true}
 	var entry: Dictionary = FieldLog.seen[animal.id]
 	var found: String = " First %s at %s." % [how, entry.where] if str(entry.get("where", "")) != "" else ""
+	if Achievements.fish.has(animal.id):
+		found += " " + _catch_line(animal.id)
 	return {"name": animal.name, "count": 1, "icon": FieldLog.icon(animal.id),
 		"facts": "%s · %s" % [animal.latin, FieldLog.seasons_text(animal.seasons)],
 		"description": "%s%s %s" % [animal.note, found, Naturalist.zone_line(animal.id)], "dim": false}
 
 
+## A fish's catch record ("Landed 3, the biggest 16 in, 1 trophy.").
+func _catch_line(fish_id: String) -> String:
+	var entry: Dictionary = Achievements.fish[fish_id]
+	var line := "Landed %d" % int(entry.count)
+	if int(entry.biggest) > 0:
+		line += ", the biggest %d in" % int(entry.biggest)
+	if int(entry.trophies) > 0:
+		line += ", %d %s" % [int(entry.trophies), "trophy" if int(entry.trophies) == 1 else "trophies"]
+	return line + "."
+
+
 # ---------------------------------------------------------------- the Logbook tab
 
-## Achievements, then the collection log: summits, climbs sent, fish caught.
+## The collection log in four chapters: climbs, places, views, and the
+## achievements and perks earned along the way.
 func _logbook_page() -> void:
-	_achievements()
-	_places_found()
-	_vistas_seen()
-	_high_sierra_camps()
-	_landmarks_log()
-	_happenings_seen()
-	_trail_stories()
-	_finds()
-	_registers()
-	_sketchbook()
-	_rock_notes()
+	_begin_chapter("Climbs")
+	_guidebook()
 	_summits()
-	_sends()
-	_fish()
+	_climb_history()
+	_begin_chapter("Places")
+	_places_found()
+	_landmarks_log()
+	_high_sierra_camps()
+	_registers()
+	_rock_notes()
+	_finds()
+	_begin_chapter("Views")
+	_vistas_seen()
+	_sketchbook()
+	_photographs()
+	_begin_chapter("Honors")
+	_achievements()
+	_perks()
 
 
 ## Every achievement by group: earned ones ticked, the rest with how to earn
@@ -1100,14 +1816,15 @@ func _achievements() -> void:
 				_check_line(true, "%s · %s" % [achievement.name, achievement.how], DONE)
 				continue
 			var p := Achievements.progress(achievement)
-			var count := " (%d of %d)" % [p[0], p[1]] if p[1] > 1 else ""
+			# (no running count on the big hidden sets: "3 of 308" reads as a chore)
+			var count := " (%d of %d)" % [p[0], p[1]] if p[1] > 1 and p[1] <= MAX_SHOWN_TOTAL else ""
 			_check_line(false, "%s · %s%s" % [achievement.name, achievement.how, count], DIM)
 
 
 ## Places discovered, area by area (Discoveries): how many of each area's
 ## places you've walked to, and the names of those you have.
 func _places_found() -> void:
-	_heading("Places discovered: %d of %d" % [Discoveries.count(), Discoveries.total()])
+	_heading("Places discovered: %d" % Discoveries.count())
 	var areas: Dictionary = {}
 	for place: Dictionary in Discoveries.places():
 		var area: Array = areas.get_or_add(place.region, [0, 0, PackedStringArray()])
@@ -1166,10 +1883,10 @@ func _landmarks_log() -> void:
 	for landmark: Dictionary in Landmarks.all():
 		if Landmarks.is_visited(landmark.id):
 			_check_line(true, str(landmark.name), DONE)
-			_line("     " + str(landmark.note), DIM)
+			_sub(str(landmark.note))
 		elif Landmarks.is_sighted(landmark.id):
 			_check_line(false, "%s · seen from %s" % [landmark.name, Landmarks.sighted[landmark.id]], DIM)
-			_line("     " + str(landmark.get("seen", "")), DIM)
+			_sub(str(landmark.get("seen", "")))
 
 
 ## Summit registers and benchmarks signed (Challenges), and what the next
@@ -1195,7 +1912,7 @@ func _sketchbook() -> void:
 	for sketch: Dictionary in Challenges.sketches():
 		if Challenges.is_sketched(sketch.id):
 			_check_line(true, "%s · %s" % [sketch.title, _area_name(sketch.region)], DONE)
-			_line("     " + str(sketch.text), DIM)
+			_sub(str(sketch.text))
 		elif Challenges.is_tried(sketch.id):
 			_check_line(false, "%s · %s" % [sketch.title, str(sketch.early)], DIM)
 	if Challenges.sketched_count() == 0 and Challenges.tried_count() == 0:
@@ -1213,7 +1930,7 @@ func _rock_notes() -> void:
 		if RockNotes.is_noted(note.id):
 			var kind: Dictionary = RockNotes.KINDS.get(str(note.kind), {})
 			_check_line(true, "%s · %s · %s" % [note.title, kind.get("name", ""), _area_name(note.region)], DONE)
-			_line("     " + str(note.text), DIM)
+			_sub(str(note.text))
 
 
 ## The Happenings you've seen through (Happenings), area by area: the
@@ -1255,7 +1972,7 @@ func _on_the_trail() -> void:
 	_heading("On the trail")
 	for tale: Dictionary in going:
 		_check_line(false, "%s · %s" % [tale.title, TrailTales.who_of(tale.id)], Color.WHITE)
-		_line("     \"%s\"" % TrailTales.lead_of(tale.id), DIM)
+		_sub("\"%s\"" % TrailTales.lead_of(tale.id))
 	for tale: Dictionary in rumored:
 		_line("Heard on the trail: \"%s\"" % tale.hearsay, DIM)
 
@@ -1267,7 +1984,7 @@ func _trail_stories() -> void:
 	for tale: Dictionary in TrailTales.all_tales():
 		if TrailTales.is_finished(tale.id):
 			_check_line(true, "%s · %s" % [tale.title, tale.who], DONE)
-			_line("     " + str(tale.ending), DIM)
+			_sub(str(tale.ending))
 			any = true
 		elif TrailTales.is_started(tale.id):
 			_check_line(false, "%s · %d of %d" % [tale.title, TrailTales.chapters_done(tale.id), tale.chapters.size()], DIM)
@@ -1311,70 +2028,9 @@ func _summits() -> void:
 		if Achievements.on_summit(summit.id):
 			var when := Achievements.day_text(int(Achievements.summits[summit.id].day))
 			_check_line(true, title + (" · %s" % when if when != "" else ""), DONE)
-			_line("     " + summit.note, DIM)
+			_sub(summit.note)
 		else:
 			_check_line(false, "%s · %s" % [title, summit.how], DIM)
-
-
-## Every route you've topped out, in guidebook order: how often, your
-## cleanest and fastest send, and the day of the first.
-func _sends() -> void:
-	var routes := 0
-	for route in Guidebook.routes():
-		if Achievements.sends.has(route.id):
-			routes += 1
-	_heading("Climbs sent: %d %s, %d route%s · %d gold" % [Achievements.send_count(), "send" if Achievements.send_count() == 1 else "sends",
-		routes, "" if routes == 1 else "s", Achievements.medal_count(Achievements.GOLD)])
-	if routes == 0:
-		_line("Top out on a route and it goes in here, with how many times you've sent it, your cleanest go and your fastest.", DIM)
-		return
-	for route in Guidebook.routes():
-		if not Achievements.sends.has(route.id):
-			continue
-		var entry: Dictionary = Achievements.sends[route.id]
-		var times := int(entry.count)
-		_check_line(true, "%s  %s · %s · %s" % [route.display_name, route.grade, "sent once" if times == 1 else "sent %d times" % times,
-			Achievements.MEDALS[clampi(int(entry.get("medal", Achievements.BRONZE)), Achievements.BRONZE, Achievements.GOLD)]], DONE)
-		var facts := PackedStringArray()
-		var falls := int(entry.falls)
-		if falls == 0:
-			facts.append("no falls")
-		elif falls > 0:
-			facts.append("fewest falls: %d" % falls)
-		var fastest := Achievements.time_text(int(entry.minutes))
-		if fastest != "":
-			facts.append("fastest: %s" % fastest)
-		var first := Achievements.day_text(int(entry.first_day))
-		if first != "":
-			facts.append("first: %s" % first)
-		if not facts.is_empty():
-			var text := ", ".join(facts)
-			_line("     %s%s." % [text.left(1).to_upper(), text.substr(1)], DIM)
-
-
-## Every kind of fish: how many you've landed, the biggest and the trophies,
-## or where to try for one you haven't.
-func _fish() -> void:
-	_heading("Fish caught: %d" % Achievements.fish_count())
-	for one: Dictionary in Fishing.FISH:
-		var animal := FieldLog.get_animal(one.id)
-		var fish_name: String = animal.get("name", one.id)
-		if not Achievements.fish.has(one.id):
-			_check_line(false, "%s · %s" % [fish_name, animal.get("hint", "")], DIM)
-			continue
-		var entry: Dictionary = Achievements.fish[one.id]
-		var line := "%s · %d caught" % [fish_name, int(entry.count)]
-		if int(entry.biggest) > 0:
-			line += ", biggest %d in" % int(entry.biggest)
-		if int(entry.trophies) > 0:
-			line += ", %d %s" % [int(entry.trophies), "trophy" if int(entry.trophies) == 1 else "trophies"]
-		_check_line(true, line, DONE)
-		var first := PackedStringArray()
-		for part: String in [str(entry.where), Achievements.day_text(int(entry.first_day))]:
-			if part != "":
-				first.append(part)
-		if not first.is_empty():
-			_line("     First one: %s." % ", ".join(first), DIM)
 
 
 ## The gear in your bag, or on the rack at camp ([param at_camp]), as slots:
@@ -1518,6 +2174,7 @@ func _slot(item: Dictionary) -> PanelContainer:
 		slot.add_child(count)
 	_slots.append(slot)
 	_slot_items.append(item)
+	_slot_chapter.append(maxi(0, _chapter_names.size() - 1))
 	return slot
 
 
@@ -1527,10 +2184,10 @@ func _on_slot_input(event: InputEvent, index: int) -> void:
 		_refresh_cursor()
 
 
-## Moves the Backpack's cursor one slot left or right, or to the nearest slot
-## in the row above or below.
+## Moves the slot cursor one slot left or right (on into the next chapter
+## at the end of one), or to the nearest slot in the row above or below.
 func move_cursor(step: Vector2i) -> void:
-	if _slots.is_empty():
+	if _slots.is_empty() or _cursor < 0:
 		return
 	var target := _cursor
 	if step.x != 0:
@@ -1539,6 +2196,8 @@ func move_cursor(step: Vector2i) -> void:
 		var here := _slots[_cursor].get_global_rect().get_center()
 		var nearest := INF
 		for i in _slots.size():
+			if not _slots[i].is_visible_in_tree():
+				continue
 			var there := _slots[i].get_global_rect().get_center()
 			var rows := (there.y - here.y) * step.y
 			# The closest row first, then the closest slot along it.
@@ -1554,15 +2213,22 @@ func move_cursor(step: Vector2i) -> void:
 		return
 	_cursor = target
 	Sound.play("ui_move")
+	if chapter_count() > 0 and _slot_chapter[_cursor] != _chapter:
+		show_chapter(_slot_chapter[_cursor])
+		if step.x < 0:
+			_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 	_refresh_cursor()
-	_scroll.ensure_control_visible(_slots[_cursor])
+	_scroll.ensure_control_visible.call_deferred(_slots[_cursor])
 
 
 ## Marks the slot under the cursor and describes it under the page.
 func _refresh_cursor() -> void:
+	if _on_overview():
+		return
+	_detail_name.visible = true
 	for i in _slots.size():
 		_slots[i].add_theme_stylebox_override("panel", _slot_chosen_style if i == _cursor else _slot_style)
-	if _slots.is_empty():
+	if _slots.is_empty() or _cursor < 0 or _cursor >= _slots.size():
 		_detail_name.text = "Your pack is empty." if _tab == Tab.BACKPACK else ""
 		_detail_text.text = ""
 		return
@@ -1578,7 +2244,7 @@ func _refresh_cursor() -> void:
 ## A section heading: a gap above (but not at the top of the page), the
 ## title in gold, and a thin rule under it.
 func _heading(text: String) -> void:
-	if _body.get_child_count() > 0:
+	if _body.get_child_count() > (_chapter_starts[-1] if not _chapter_starts.is_empty() else 0):
 		var gap := Control.new()
 		gap.custom_minimum_size.y = 5
 		_body.add_child(gap)
@@ -1605,18 +2271,42 @@ func _edge_fade(holder: Control, top: bool) -> TextureRect:
 	return MenuInput.edge_fade(holder, top, 8.0)
 
 
-## A line with a drawn checkbox in front of it (ticked or not).
+## A line with a drawn checkbox in front of it (ticked or not). A long one
+## wraps under its own first word, clear of the box.
 func _check_line(ticked: bool, text: String, color := Color.WHITE) -> void:
-	_line("     " + text, color)
-	MenuInput.badge(_body.get_child(_body.get_child_count() - 1), MenuInput.checkbox_texture(ticked))
+	_line(text, color, INDENT)
+	var label := _body.get_child(_body.get_child_count() - 1) as Label
+	var box := TextureRect.new()
+	box.name = "Badge"
+	box.texture = MenuInput.checkbox_texture(ticked)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.position = Vector2(1, CHECK_TOP)
+	label.add_child(box)
 
 
-func _line(text: String, color := Color.WHITE) -> void:
+## A dim note under the line above it, indented to line up with the text
+## after a checkbox.
+func _sub(text: String, color := DIM) -> void:
+	_line(text, color, INDENT)
+
+
+## [param have] blanks still to fill in a list, as one quiet line rather than
+## a row each: how many, and a word on who might bring them.
+func _still_to_come(count: int, text: String) -> void:
+	if count > 0:
+		_check_line(false, "%d more to come. %s" % [count, text], DIM)
+
+
+func _line(text: String, color := Color.WHITE, indent := 0) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(LINE_WIDTH, 0)
 	label.add_theme_color_override("font_color", color)
+	if indent > 0:
+		var margin := StyleBoxEmpty.new()
+		margin.content_margin_left = indent
+		label.add_theme_stylebox_override("normal", margin)
 	_body.add_child(label)
 
 

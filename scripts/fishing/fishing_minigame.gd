@@ -20,6 +20,10 @@ extends CanvasLayer
 ## out. Fill it and the fish is yours; run it dry and it's gone. Cancel gives
 ## up at any point.
 ##
+## The first time, a lesson card (Lessons "fishing") names each part as it
+## comes, and while it's up the meter goes easy: slower (LESSON_PACE) with
+## a wider green (LESSON_ROOM).
+##
 ## The rules are in [method step] and [method press], so tests can play it
 ## without the keyboard. Fishing opens one and waits for finished, then reads
 ## [member outcome] to say what happened.
@@ -62,6 +66,11 @@ const GRAVITY := 2.0
 ## this much a second without.
 const GAIN := 0.32
 const LOSS := 0.22
+## While the lesson card is up: the marker's speed and the green's width.
+const LESSON_PACE := 0.75
+const LESSON_ROOM := 1.5
+## Seconds with the fish in the band that teach the reel.
+const LESSON_REEL := 2.0
 ## The reel's bar on screen, in UI pixels, and the cast meter's card.
 const BAR := Rect2(372, 66, 22, 136)
 const CARD := Rect2(130, 52, 220, 78)
@@ -110,6 +119,7 @@ var _flash_age := 9.0
 var _rng := RandomNumberGenerator.new()
 var _canvas: Control
 var _label: Label
+var _in_band := 0.0
 
 
 func _ready() -> void:
@@ -157,7 +167,8 @@ func start(caught_fish: Dictionary, seed := -1, tied_fly := {}) -> void:
 ## The green's width with the fly tied on, wider under the Timing assist
 ## (Settings).
 func window() -> float:
-	return (WINDOW + float(fly.get("window", 0.0))) * Settings.room()
+	var lesson := LESSON_ROOM if Lessons.teaching("fishing") else 1.0
+	return (WINDOW + float(fly.get("window", 0.0))) * Settings.room() * lesson
 
 
 ## Points for the two casts so far (0 to 4).
@@ -216,6 +227,10 @@ func step(delta: float, holding: bool) -> Phase:
 			_move_fish(delta)
 			var inside := fish_at >= band and fish_at <= band + BAND
 			line = clampf(line + (GAIN if inside else -LOSS) * delta, 0.0, 1.0)
+			if inside:
+				_in_band += delta
+				if _in_band >= LESSON_REEL:
+					Lessons.did("fishing", "reel")
 			if line >= 1.0 or line <= 0.0:
 				_end("caught" if line >= 1.0 else "lost", line >= 1.0)
 	if _canvas:
@@ -237,6 +252,8 @@ func _begin_cast(which: Phase) -> void:
 
 func _sweep(delta: float) -> void:
 	var speed := BACK_SPEED if phase == Phase.BACK_CAST else FORWARD_SPEED
+	if Lessons.teaching("fishing"):
+		speed *= LESSON_PACE
 	meter_pos += meter_dir * speed * Settings.pace() * delta
 	if meter_pos >= 1.0 or meter_pos <= 0.0:
 		meter_pos = clampf(meter_pos, 0.0, 1.0)
@@ -251,6 +268,8 @@ func _stop(result: String) -> void:
 	_flash = {"perfect": "PERFECT!", "good": "Good", "miss": "Missed!"}[result]
 	_flash_age = 0.0
 	Sound.play("item_get" if result == "perfect" else ("climb_move" if result == "good" else "ui_back"), -4.0, 0.08)
+	if result != "miss":
+		Lessons.did("fishing", "back" if phase == Phase.BACK_CAST else "forward")
 	if phase == Phase.BACK_CAST:
 		back_cast = result
 		if result == "miss":
@@ -275,6 +294,8 @@ func _stop(result: String) -> void:
 
 
 func _end(how: String, caught: bool) -> void:
+	if caught:
+		Lessons.did("fishing", "reel")
 	outcome = how
 	phase = Phase.DONE
 	finished.emit(caught)

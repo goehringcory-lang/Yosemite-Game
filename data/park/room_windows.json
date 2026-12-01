@@ -1,5 +1,17 @@
 {
  "ahwahnee_dining_room": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 712,
+    "y": 109
+   },
+   {
+    "kind": "sconce",
+    "x": 828,
+    "y": 109
+   }
+  ],
   "panes": [
    {
     "h": 116,
@@ -96,6 +108,28 @@
   ]
  },
  "ahwahnee_great_lounge": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 250,
+    "y": 79
+   },
+   {
+    "kind": "sconce",
+    "x": 640,
+    "y": 79
+   },
+   {
+    "kind": "sconce",
+    "x": 768,
+    "y": 79
+   },
+   {
+    "kind": "sconce",
+    "x": 1158,
+    "y": 79
+   }
+  ],
   "panes": [
    {
     "h": 122,
@@ -192,6 +226,18 @@
   ]
  },
  "ahwahnee_guest_room": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 300,
+    "y": 61
+   },
+   {
+    "kind": "sconce",
+    "x": 480,
+    "y": 61
+   }
+  ],
   "panes": [
    {
     "h": 102,
@@ -213,6 +259,18 @@
   ]
  },
  "ahwahnee_lobby": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 238,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 722,
+    "y": 53
+   }
+  ],
   "panes": [],
   "shafts": [
    {
@@ -341,6 +399,27 @@
    }
   ]
  },
+ "blacksmith_shop": {
+  "panes": [
+   {
+    "h": 56,
+    "kind": "sash",
+    "w": 64,
+    "x": 592,
+    "y": 24
+   }
+  ],
+  "shafts": [
+   {
+    "len": 80,
+    "slant": -0.25,
+    "strength": 0.9,
+    "w": 64,
+    "x": 592,
+    "y": 128
+   }
+  ]
+ },
  "clark_cottage": {
   "panes": [
    {
@@ -361,6 +440,43 @@
     "y": 160
    }
   ]
+ },
+ "curry_mountain_shop": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 336,
+    "y": 33
+   },
+   {
+    "kind": "sconce",
+    "x": 580,
+    "y": 33
+   },
+   {
+    "kind": "sconce",
+    "x": 924,
+    "y": 33
+   }
+  ],
+  "panes": [],
+  "shafts": []
+ },
+ "curry_pavilion": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 120,
+    "y": 65
+   },
+   {
+    "kind": "sconce",
+    "x": 1032,
+    "y": 65
+   }
+  ],
+  "panes": [],
+  "shafts": []
  },
  "curry_registration": {
   "panes": [
@@ -399,6 +515,28 @@
   ]
  },
  "curry_store": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 44,
+    "y": 41
+   },
+   {
+    "kind": "sconce",
+    "x": 176,
+    "y": 29
+   },
+   {
+    "kind": "sconce",
+    "x": 780,
+    "y": 29
+   },
+   {
+    "kind": "sconce",
+    "x": 916,
+    "y": 41
+   }
+  ],
   "panes": [
    {
     "h": 56,
@@ -433,6 +571,22 @@
     "y": 128
    }
   ]
+ },
+ "degnans": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 280,
+    "y": 65
+   },
+   {
+    "kind": "sconce",
+    "x": 680,
+    "y": 65
+   }
+  ],
+  "panes": [],
+  "shafts": []
  },
  "geology_hut": {
   "panes": [
@@ -627,6 +781,18 @@
   ]
  },
  "valley_lodge_lobby": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 540,
+    "y": 65
+   },
+   {
+    "kind": "sconce",
+    "x": 840,
+    "y": 65
+   }
+  ],
   "panes": [
    {
     "h": 104,
@@ -647,7 +813,51 @@
    }
   ]
  },
+ "valley_post_office": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 372,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 588,
+    "y": 53
+   }
+  ],
+  "panes": [],
+  "shafts": []
+ },
+ "village_store_inside": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 372,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 780,
+    "y": 53
+   }
+  ],
+  "panes": [],
+  "shafts": []
+ },
  "washburn_cottage": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 280,
+    "y": 65
+   },
+   {
+    "kind": "sconce",
+    "x": 600,
+    "y": 65
+   }
+  ],
   "panes": [
    {
     "h": 92,
@@ -684,6 +894,18 @@
   ]
  },
  "wawona_hotel_dining": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 400,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 624,
+    "y": 53
+   }
+  ],
   "panes": [
    {
     "h": 100,
@@ -750,6 +972,18 @@
   ]
  },
  "wawona_hotel_lobby": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 400,
+    "y": 65
+   },
+   {
+    "kind": "sconce",
+    "x": 620,
+    "y": 65
+   }
+  ],
   "panes": [
    {
     "h": 88,
@@ -786,6 +1020,18 @@
   ]
  },
  "welcome_center": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 240,
+    "y": 41
+   },
+   {
+    "kind": "sconce",
+    "x": 720,
+    "y": 109
+   }
+  ],
   "panes": [
    {
     "h": 56,
@@ -821,7 +1067,30 @@
    }
   ]
  },
+ "wilderness_center": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 520,
+    "y": 41
+   }
+  ],
+  "panes": [],
+  "shafts": []
+ },
  "yosemite_chapel": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 400,
+    "y": 65
+   },
+   {
+    "kind": "sconce",
+    "x": 560,
+    "y": 65
+   }
+  ],
   "panes": [
    {
     "h": 100,
@@ -886,6 +1155,22 @@
     "y": 160
    }
   ]
+ },
+ "yosemite_museum": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 300,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 660,
+    "y": 53
+   }
+  ],
+  "panes": [],
+  "shafts": []
  },
  "yosemite_view_lodge": {
   "panes": [

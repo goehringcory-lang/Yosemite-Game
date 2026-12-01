@@ -1,0 +1,62 @@
+# Climbing (the screen players get today)
+
+This is the original, shipped climbing screen ("v1"). Players get it for every route unless the switched-off rebuild is turned on; that is covered in [CLIMBING_V2.md](CLIMBING_V2.md). For the player-facing description of the play loop (route card, reading holds, pump, protecting, cruxes, nights, flow) read [CLIMBING_MINIGAME.md](CLIMBING_MINIGAME.md); this page is the developer map.
+
+Climbing is the heart of the game: the guidebook's tick list is the main story line, and the rack you curate (from quests, climbs and "booty" found on walls) drives what you can climb.
+
+## What it does
+
+- Every route in the guidebook has its own climb, set in the real place, with its own pitches, rock, skyline and weather.
+- A climb is a grid of holds (`ClimbState.COLUMNS` wide). Each move costs stamina and six game minutes. Pump, flow and technique change the cost. You protect with quickdraws on bolts and old pitons, or cams and nuts in cracks; running out of stamina is a fall to your last piece.
+- Cruxes ask for a short skill check. Four are quick ones (`timing`, `rhythm`, `mash`, `dyno`), four are longer ones with their own rules (`swing`, `layback`, nailing a piton, hauling a bag).
+- Assist options (`Settings.timing`, `Settings.climb_moves`, runout fear) soften timing, change how moves are made, and scale how scared a leader gets. See [SAVES_AND_SETTINGS.md](SAVES_AND_SETTINGS.md).
+
+## Key files
+
+| File | Role |
+|------|------|
+| `scripts/climb/climb_start.gd` (`ClimbStart`) | The sign and rope coil at the foot of a route. Checks gear and food, runs the climb, records the tick (`QuestLog.record_climb`), applies elapsed time once, hands the result to `Achievements` and `Perks`, and unlocks a destination hub. Chooses v1 or v2 (`uses_v2`). |
+| `scenes/climb/climb_minigame.tscn`, `scripts/climb/climb_minigame.gd` (`ClimbMinigame`) | The screen: draws the wall, turns input into moves. |
+| `scripts/climb/climb_state.gd` (`ClimbState`) | **The rules, with no drawing or input**, so tests and bots play a climb directly. |
+| `scripts/climb/route_data.gd` (`RouteData`), `data/routes/*.tres` | One resource per route: grade, pitches, required gear, nights, protection, destination, guidebook chapter, partner quest. About 14 routes. |
+| `scripts/climb/climb_profiles.gd` (`ClimbProfiles`) | What each route looks and plays like: place, rock, skyline (`view`), sun hours, and every pitch's spec (style, cracks, bolts, pins, crux kind, rests, beta). The header lists every key. |
+| `scripts/climb/climb_rack.gd` (`ClimbRack`) | Crack widths on the Camalot scale (0 to 7), and which cams and nuts fit. |
+| `scripts/climb/climb_reach.gd` (`ClimbReach`) | One move: hold to reach, let go to grab; technique per hold (jug, edge, crimp, jam, sloper), precise/good/sloppy grabs, alternating hands. |
+| `scripts/climb/checks/*.gd` | The longer skill checks (`ClimbCheck` base, `SwingCheck`, `LaybackCheck`, `NailCheck`, `HaulCheck`) and the gear checks (`PlaceCheck`, `ClipCheck`, `BootyCheck`). `ClimbState.make_check` builds the pending one. |
+| `scripts/climb/wall_booty.gd` (autoload `WallBooty`), `data/climb/wall_booty.json` | Stuck gear found on walls, once per game. Ids are saved: never change one. |
+| `scripts/climb/wall_weather.gd` (`WallWeather`) | Wet rock, wind, heat and storms on the wall from the day's weather and the route's sun hours. |
+| `scripts/climb/art/*.gd` | All painting: rock, sky, landscape, props, hands, HUD, light, night, hi-res climber. Facts about each route live in `ClimbProfiles`, not in the painters. |
+| `scripts/climb/rescue_lower.gd` | The rescue lowering minigame (stays on v1 even when v2 is on). |
+| `scripts/story/gear.gd` (autoload `Gear`), `scripts/story/gear_data.gd`, `data/gear/*.tres` | What you carry, the gear bag (`BAG_ROOM`), sizes, trade values. |
+| `scripts/story/achievements.gd` | Medals, records, summits, flow streaks. |
+
+## How to extend it safely
+
+**Add a route**
+1. Make `data/routes/<id>.tres` (`RouteData`), with the guidebook chapter and order.
+2. Add the route's profile in `ClimbProfiles` (pitches, place, rock, view, food, sun).
+3. Place a `ClimbStart` with that route in a story overlay (`scenes/story/content/<region>.tscn`), somewhere the player can walk to (`climb_access_test` checks).
+4. If gear gates it, check the gear curve (`cast_test`) so every climb is reachable in story order.
+5. Run `climb_test`, `climb_screen_test` (needs a window, xvfb), `climb_access_test`, `cast_test`.
+6. For a v2 version of the same route, see [CLIMBING_V2.md](CLIMBING_V2.md): v2 has its own route JSON.
+
+**Add a crux kind or pitch style:** extend `ClimbProfiles` keys first, then `ClimbState` rules, then the painter. Keep the rules in `ClimbState` so bots and tests still work without drawing.
+
+**Add gear:** a `GearData` resource in `data/gear/`, a trade value (`GearData.trade_value`), an entry in `Gear.BULK` (bag room), and a width range for cams/nuts. See [ECONOMY.md](ECONOMY.md).
+
+## Known gotchas
+
+- The caller (`ClimbStart`) records the tick once and applies elapsed time once. Do not do either inside the screen.
+- A route's `food` value is checked by tests: a careful climber must be able to top out with it.
+- `climb_screen_test` plays every route frame by frame on the real screen and needs a display (`xvfb-run`). Run it alone: it can fail when another Godot process loads the machine (the King Swing check is timing based).
+- Hands and feet are checked against every hold (`climber_hands_test`), so a new hold shape needs art for it.
+- Boulders (`RouteData.boulder`) and rescues never use v2.
+- The v1 screen gets regular feel polish (moves, falls and sends have weight since PR #302). To watch motion frame by frame, use `tools/shots/climb_film.tscn` with Godot's movie writer (needs a window; see its header for `FILM_*` variables). Check open PRs before restructuring the screen.
+
+## Tests that guard it
+
+`climb_test` (every route's pitches are authored, rules), `climb_checks_test`, `climb_screen_test` (real screen, xvfb), `climb_access_test`, `climber_hands_test`, `gear_placement_test`, `gear_tent_test`, `gear_bag_test`, `climber_trades_test`, `achievements_test`, `assist_test`, `rescue_test`. `tests/climb_bot.gd` is the scripted climber the tests share.
+
+## Related
+
+[CLIMBING_MINIGAME.md](CLIMBING_MINIGAME.md), [CLIMBING_V2.md](CLIMBING_V2.md), [HOMESTEAD.md](HOMESTEAD.md) (the rack at camp), [QUESTS.md](QUESTS.md) (the tick list), [ECONOMY.md](ECONOMY.md) (selling spare gear).
