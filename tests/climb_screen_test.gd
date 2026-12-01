@@ -76,7 +76,10 @@ func test_presentation() -> void:
 	check(game._height_mark.ends_with("ft up"), "a belay past a 500 ft mark calls it out (%s)" % game._height_mark)
 	game.state.events.append({"type": "fall"})
 	game._events()
-	check(game._twang == 1.0, "a fall sets the rope bouncing")
+	check(game._fell and game._twang < 1.0, "a fall starts in the air: the rope isn't tight yet")
+	game._fell = false
+	game._catch(3.0)
+	check(game._twang == 1.0 and game._hitstop > 0.0 and game._shake >= 5.0, "the catch sets the rope bouncing, with a beat held and a jolt")
 	game.state.status = ClimbState.Status.TOPPED_OUT
 	game.state.events.append({"type": "topout"})
 	game._events()
