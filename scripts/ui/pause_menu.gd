@@ -62,6 +62,8 @@ const CONTROLS_PER_COLUMN := 10
 const CONTROLS_RESET := "Reset keys"
 const CONTROLS_BACK := "Back"
 const CONTROLS_NOTE := "Menus also take the arrows, Enter, and Esc. Climbing: E eats or chalks up, Esc retreats."
+## The same note when playing on a gamepad, whose buttons stay as they are.
+const CONTROLS_NOTE_PAD := "These are the keyboard's keys; a gamepad's buttons stay put. B goes back, Start closes the menu."
 const LISTEN_TEXT := "Press a key for %s.  Esc keeps the old one."
 const RESERVED_TEXT := "Esc, Enter, Tab, and the arrows stay with the menus."
 ## A line that plays at the chosen text speed while Text speed is selected.
@@ -148,6 +150,9 @@ func _ready() -> void:
 	add_to_group("pause_menu")
 	Settings.ensure_loaded()
 	Settings.apply(get_window())
+	# in the field the world dims behind the menu; the title has its own veil
+	if not get_parent() is TitleScreen:
+		MenuInput.add_shade(self)
 	_panel = PanelContainer.new()
 	_panel.position = PANEL_POS
 	_panel.custom_minimum_size = PANEL_SIZE
@@ -562,9 +567,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _listening >= 0:
 		_listen_input(event)
 		return
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
 		Sound.play("ui_back")
 		_back()
+		return
+	if event.is_action_pressed("pause"):
+		# Start shuts the whole menu from any page (B steps back one).
+		Sound.play("ui_back")
+		close()
 		return
 	match _page:
 		Page.MAIN:
@@ -1012,6 +1022,8 @@ func _refresh_controls() -> void:
 		_control_note.text = LISTEN_TEXT % Settings.BINDINGS[_listening].name
 	elif _controls_message != "":
 		_control_note.text = _controls_message
+	elif ButtonHints.gamepad(get_tree()):
+		_control_note.text = CONTROLS_NOTE_PAD
 	else:
 		_control_note.text = CONTROLS_NOTE
 
@@ -1172,7 +1184,7 @@ func _footer_text() -> String:
 			return "[%s] Choose   [%s] Change   [%s] Back" % [choose, MenuInput.button(tree, "Left/Right", "D-pad L/R"), back]
 		Page.CONTROLS:
 			if _listening >= 0:
-				return "Press any key   [Esc] Cancel"
+				return "Press any key   [%s] Cancel" % back
 			return "[%s] Choose   [%s] Change key   [%s] Back" % [MenuInput.button(tree, "Arrows", "D-pad"), ok, back]
 		Page.SLOTS:
 			return "[%s] Choose   [%s] %s   [%s] Back" % [choose, ok, ["Save here", "Load", "Start here"][_slot_mode], back]

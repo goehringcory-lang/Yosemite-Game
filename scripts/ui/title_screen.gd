@@ -29,6 +29,13 @@ const HEADING := Color(1, 0.831, 0.541)
 const DIM := Color(0.961, 0.933, 0.878, 0.6)
 const MENU_POS := Vector2(176, 128)
 const MENU_WIDTH := 128.0
+## The veil over the painting while a page is open on the title, and how long
+## the menu takes to step back under it and come forward again.
+const VEIL := Color(0.055, 0.035, 0.03, 0.55)
+const COVER_TIME := 0.14
+const UNCOVER_TIME := 0.22
+## How far the menu sinks as it steps back (it rises back into place).
+const COVER_DROP := 6.0
 
 var _options: Array[int] = []
 var _labels: Array[Label] = []
@@ -52,6 +59,12 @@ var _logo: Control
 var _intro: Tween
 ## Whether the clock was stopped before the title came up (see _enter_tree).
 var _clock_was_paused := false
+## A soft dark veil over the painting while a page (Settings, Saves, the
+## credits, the character screen) is open over the title, so the page reads
+## and the menu under it steps back rather than blinking out.
+var _veil: ColorRect
+var _covered := false
+var _cover_tween: Tween
 
 
 ## The clock waits while the title is up, and goes back as it was when the
@@ -75,6 +88,12 @@ func _ready() -> void:
 	Settings.apply(get_window())
 	_build_background()
 	_build_title()
+	_veil = ColorRect.new()
+	_veil.color = VEIL
+	_veil.size = SCREEN
+	_veil.modulate.a = 0.0
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_veil)
 	_build_menu()
 	_play_intro()
 	_pause = PauseMenu.new()
@@ -131,6 +150,8 @@ const INTRO_LOGO_DELAY := 0.35
 const INTRO_LOGO_TIME := 0.8
 const INTRO_MENU_DELAY := 0.9
 const INTRO_MENU_TIME := 0.5
+const INTRO_ROW_TIME := 0.2
+const INTRO_ROW_STEP := 0.05
 
 
 func _play_intro() -> void:
@@ -144,6 +165,11 @@ func _play_intro() -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for node: CanvasItem in [_menu, _footer_band]:
 		_intro.tween_property(node, "modulate:a", 1.0, INTRO_MENU_TIME).set_delay(INTRO_MENU_DELAY)
+	# the lines come in one after another as the frame fades up
+	for i in _labels.size():
+		_labels[i].modulate.a = 0.0
+		_intro.tween_property(_labels[i], "modulate:a", 1.0, INTRO_ROW_TIME) \
+			.set_delay(INTRO_MENU_DELAY + 0.1 + i * INTRO_ROW_STEP)
 
 
 ## True while the logo and menu are still coming in.
@@ -160,6 +186,8 @@ func finish_intro() -> void:
 	_logo.position.y = 0.0
 	_menu.modulate.a = 1.0
 	_footer_band.modulate.a = 1.0
+	for label in _labels:
+		label.modulate.a = 1.0
 	_fade.color.a = 0.0
 
 
@@ -310,6 +338,15 @@ func _draw_shimmer() -> void:
 			_shimmer.draw_rect(Rect2(Vector2(roundf(x), y), Vector2(1, 2)), Color(0.961, 0.933, 0.878, 0.8))
 
 
+## Hints on the title (and the pages over it) follow the device in hand.
+func _input(event: InputEvent) -> void:
+	if MenuInput.note_device(event):
+		_refresh()
+		_pause._refresh()
+		_credits.refresh_footer()
+		_creator._refresh()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo():
 		finish_intro() # the menu works at once; a key just hurries the opening
@@ -321,9 +358,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cursor = wrapi(_cursor + step, 0, _options.size())
 		Sound.play("ui_move")
 		_refresh()
-	elif MenuInput.confirm(event):
+	elif MenuInput.confirm(event) or (event.is_action_pressed("pause") and not event.is_action_pressed("ui_cancel")):
+		# (Start picks too, as on a console title screen)
 		get_viewport().set_input_as_handled()
 		select(cursor_option())
+	elif MenuInput.is_pad_back(event) or event.is_action_pressed("ui_cancel"):
+		# There's nothing behind the title to go back to: back puts the
+		# cursor on Quit, as on a console, and a second press is still only a
+		# move (quitting always takes a confirm).
+		get_viewport().set_input_as_handled()
+		var quit := _options.find(Option.QUIT)
+		if _cursor != quit:
+			_cursor = quit
+			Sound.play("ui_back")
+			_refresh()
 
 
 ## Does what the menu option does (Option.CONTINUE, NEW_GAME, ...).
@@ -384,11 +432,40 @@ func _start() -> void:
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
+## True while a page (Settings, Saves, credits, the character screen) is
+## open over the title, and the menu has stepped back under it.
+func is_covered() -> bool:
+	return _covered
+
+
+## The menu steps back under a page opening over it: it fades and sinks a
+## little while a veil darkens the painting, then hides. When the page
+## closes it all comes back the other way, the menu rising into place.
+func _set_covered(covered: bool) -> void:
+	if covered == _covered:
+		return
+	_covered = covered
+	finish_intro()
+	if _cover_tween and _cover_tween.is_valid():
+		_cover_tween.kill()
+	var parts: Array[CanvasItem] = [_menu, _hint, _footer_band]
+	var time := COVER_TIME if covered else UNCOVER_TIME
+	_cover_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_cover_tween.tween_property(_veil, "modulate:a", 1.0 if covered else 0.0, time)
+	for part in parts:
+		if not covered:
+			part.visible = true
+		_cover_tween.tween_property(part, "modulate:a", 0.0 if covered else 1.0, time)
+	_cover_tween.tween_property(_menu, "position:y", MENU_POS.y + (COVER_DROP if covered else 0.0), time) \
+		.set_ease(Tween.EASE_IN if covered else Tween.EASE_OUT)
+	if covered:
+		_cover_tween.chain().tween_callback(func() -> void:
+			for part in parts:
+				part.visible = false)
+
+
 func _refresh() -> void:
-	var covered := _pause.is_open() or _credits.is_open() or _creator.is_open()
-	_menu.visible = not covered
-	_hint.visible = not covered
-	_footer_band.visible = not covered
+	_set_covered(_pause.is_open() or _credits.is_open() or _creator.is_open())
 	for i in _labels.size():
 		var chosen := i == _cursor
 		_labels[i].text = "   " + OPTION_NAMES[_options[i]]
