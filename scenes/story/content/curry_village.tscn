@@ -32,7 +32,7 @@ offset = Vector2(44, 52)
 [node name="VisitorCamper" parent="." instance=ExtResource("1_r")]
 character = ExtResource("3_r")
 spot = "campsite_center"
-offset = Vector2(-20, 40)
+offset = Vector2(-20, -40)
 wander_radius = 48
 timetable = PackedStringArray("7:00 campsite_center", "8:30 store_door", "10:00 plaza", "12:30 pool_side", "15:00 orchard", "17:30 plaza", "19:30 amphitheater")
 
@@ -60,35 +60,36 @@ timetable = PackedStringArray("7:00 campsite_east", "8:00 pavilion_door", "9:30 
 character = ExtResource("7_r")
 spot = "apron_trailhead"
 timetable = PackedStringArray("6:00 apron_trailhead", "19:30 amphitheater", "21:30 apron_trailhead")
-offset = Vector2(-40, 72)
+offset = Vector2(-40, -72)
 
 [node name="BestorRobinson" parent="." instance=ExtResource("1_r")]
 character = ExtResource("8_r")
 spot = "apron_trailhead"
-offset = Vector2(28, 88)
+offset = Vector2(28, -88)
 wander_radius = 24
 
 [node name="WrenAlvarez" parent="." instance=ExtResource("1_r")]
 character = ExtResource("9_r")
 spot = "apron_trailhead"
 timetable = PackedStringArray("6:00 apron_trailhead", "12:30 shop_door", "13:30 apron_trailhead", "18:30 plaza", "21:00 apron_trailhead")
-offset = Vector2(-168, -64)
+offset = Vector2(-168, 64)
 
 [node name="FirefallSlab" parent="." instance=ExtResource("10_r")]
-position = Vector2(2300, 236)
+position = Vector2(2300, 2356)
 route = ExtResource("11_r")
 
 [node name="GlacierPointApron" parent="." instance=ExtResource("10_r")]
-position = Vector2(2608, 236)
+position = Vector2(2608, 2356)
 route = ExtResource("14_r")
 
 [node name="CurryRentalShoes" parent="." instance=ExtResource("12_r")]
-position = Vector2(1640, 660)
+position = Vector2(1640, 1932)
 item_id = "rental_shoes"
 found_text = "Somebody's rental shoes from the Mountain Shop, left outside a tent cabin. Marty will want these back."
 
 [node name="Firefall" type="Node2D" parent="."]
-position = Vector2(1960, 16)
+position = Vector2(1960, 2576)
+scale = Vector2(1, -1)
 script = ExtResource("13_r")
 
 [node name="VisitorLifeguard" parent="." instance=ExtResource("1_r")]
@@ -102,7 +103,7 @@ wander_radius = 40
 timetable = PackedStringArray("7:00 campsite_center", "7:30 campsite_west", "9:30 campsite_center", "11:30 campsite_east", "13:00 pavilion_door", "14:30 store_door", "16:00 registration_porch", "18:30 plaza")
 
 [node name="river_bank" type="Marker2D" parent="."]
-position = Vector2(2288, 1848)
+position = Vector2(2288, 600)
 
 [node name="Greg" parent="." instance=ExtResource("1_r")]
 character = ExtResource("15_r")
@@ -114,19 +115,19 @@ timetable = PackedStringArray("5:30 plaza", "6:00 river_bank", "8:30 store_door"
 shop = ExtResource("16_r")
 
 [node name="GregFlyBox" parent="." instance=ExtResource("12_r")]
-position = Vector2(2032, 1928)
+position = Vector2(2032, 560)
 item_id = "greg_fly_box"
 found_text = "A dented aluminum fly box in the grass by the water, GREG scratched in the lid. Greg will want this back."
 
 [node name="StonemanHole" type="Node2D" parent="."]
-position = Vector2(2118, 1890)
+position = Vector2(2118, 426)
 script = ExtResource("fw_script")
 kind = "hole"
 size = Vector2(340, 140)
 title = "Stoneman Hole"
 
 [node name="RecyclingCageCurry" type="StaticBody2D" parent="."]
-position = Vector2(1880, 1200)
+position = Vector2(1880, 1264)
 script = ExtResource("stash_script")
 stash_id = "curry_store"
 store = "Curry Village Store"
