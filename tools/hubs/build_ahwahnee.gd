@@ -568,35 +568,21 @@ func _patch_homestead() -> void:
 			if ground.get_cell_atlas_coords(Vector2i(x, y)) != dirt_atlas:
 				ground.set_cell(Vector2i(x, y), dirt_src, dirt_atlas)
 				changed = true
-	if not root.has_node("Exits/NorthToAhwahnee"):
-		var exit_area := Area2D.new()
-		exit_area.name = "NorthToAhwahnee"
-		exit_area.set_script(load("res://scripts/world/region_exit.gd"))
-		exit_area.position = Vector2(160, 6)
-		exit_area.set("label", "The Ahwahnee")
-		exit_area.set("target_region", "ahwahnee_trail")
-		exit_area.set("target_spawn", "south_entry")
-		exit_area.set("minutes", 10)
-		var shape := CollisionShape2D.new()
-		shape.name = "Shape"
-		var r := RectangleShape2D.new()
-		r.size = Vector2(28, 10)
-		shape.shape = r
-		exit_area.add_child(shape)
-		root.get_node("Exits").add_child(exit_area)
+	# Lamon's north edge meets Upper Pines in the one-map Valley, so the trail
+	# to the Ahwahnee is a signed gate (a short fade), not a walking exit.
+	if not root.has_node("Spawns/north_gate"):
 		var spawn := Marker2D.new()
 		spawn.name = "north_gate"
-		spawn.position = Vector2(160, 30)
+		spawn.position = Vector2(160, 72)
 		root.get_node("Spawns").add_child(spawn)
 		var door: Node2D = (load("res://scenes/objects/region_door.tscn") as PackedScene).instantiate()
 		door.name = "NorthTrailSign"
-		door.position = Vector2(184, 22)
-		door.set("label", "The Ahwahnee")
+		door.position = Vector2(184, 52)
+		door.set("label", "Ahwahnee Trail, across Stoneman Meadow to the hotel")
 		door.set("target_region", "ahwahnee_trail")
 		door.set("target_spawn", "south_entry")
+		door.set("minutes", 10)
 		root.get_node("Entities").add_child(door)
-		exit_area.owner = root
-		shape.owner = root
 		spawn.owner = root
 		door.owner = root
 		changed = true

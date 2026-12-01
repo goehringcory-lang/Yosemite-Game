@@ -30,19 +30,20 @@ func _ready() -> void:
 	# The homestead's north gate.
 	var home: Region = world.region
 	check(home.region_id == "lamon_homestead", "a new game starts at the homestead")
-	var north: RegionExit = home.get_node_or_null("Exits/NorthToAhwahnee")
-	check(north != null and north.target_region == "ahwahnee_trail" and north.target_spawn == "south_entry", "the homestead has a north gate to the Stoneman Meadow trail")
+	var north: RegionDoor = home.get_node_or_null("Entities/NorthTrailSign")
+	check(north != null and north.target_region == "ahwahnee_trail" and north.target_spawn == "south_entry" and north.minutes > 0, "the homestead has a signed gate to the Stoneman Meadow trail")
 	check(home.get_spawn("north_gate") != null, "the homestead has a north_gate spot to return to")
 	check(home.get_node_or_null("Exits/ToCurryVillage") != null, "the way west to Curry Village is untouched")
-	var gate_tile := Vector2i(north.position / 32.0)
+	var gate_tile := Vector2i(home.get_spawn("north_gate").position / 32.0)
 	check(home.get_ground().get_cell_source_id(gate_tile) != -1, "the gate opening has ground under it")
-	world.player.global_position = north.global_position + Vector2(0, 30)
-	Input.action_press("move_up")
-	for i in 90:
-		await get_tree().physics_frame
-	Input.action_release("move_up")
+	world.player.global_position = home.get_spawn("north_gate").global_position
+	north.interact(world.player)
+	for i in 600:
+		if world.region.region_id == "ahwahnee_trail" and world.player.can_act:
+			break
+		await get_tree().process_frame
 	await get_tree().create_timer(2.0).timeout
-	check(world.region.region_id == "ahwahnee_trail", "walking through the north gate leads onto the trail (now in %s)" % world.region.region_id)
+	check(world.region.region_id == "ahwahnee_trail", "going through the north gate leads onto the trail (now in %s)" % world.region.region_id)
 
 	# The trail.
 	var trail: Region = world.region

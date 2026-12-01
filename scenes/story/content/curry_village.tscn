@@ -75,7 +75,7 @@ timetable = PackedStringArray("6:00 apron_trailhead", "12:30 shop_door", "13:30 
 offset = Vector2(-168, 64)
 
 [node name="FirefallSlab" parent="." instance=ExtResource("10_r")]
-position = Vector2(2300, 2356)
+position = Vector2(2300, 2384)
 route = ExtResource("11_r")
 
 [node name="GlacierPointApron" parent="." instance=ExtResource("10_r")]

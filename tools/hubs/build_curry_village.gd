@@ -611,7 +611,7 @@ func _place_orchard() -> void:
 
 func _place_markers_and_exits() -> void:
 	marker("arrival", 46, _p(40.5))
-	marker("homestead", 96, GATE_ROW)
+	marker("homestead", 97, GATE_ROW) # east of the HUFF camp tents
 	marker("shuttle", 13, ROAD_ROW + 1)
 	marker("store_door", 56, _p(36))
 	marker("shop_door", 66, _p(36))

@@ -8608,7 +8608,7 @@ amount_scale = 3.0
 position = Vector2(1488, 1376)
 
 [node name="homestead" type="Marker2D" parent="Markers" unique_id=1216956716]
-position = Vector2(3088, 1856)
+position = Vector2(3120, 1856)
 
 [node name="shuttle" type="Marker2D" parent="Markers" unique_id=18234601]
 position = Vector2(432, 912)
