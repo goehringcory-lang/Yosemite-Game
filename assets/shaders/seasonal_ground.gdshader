@@ -71,6 +71,14 @@ uniform float water_shimmer : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 flow = vec2(0.0);
 
 
+// dark, grey paving: asphalt (Tuolumne's sun-faded Tioga Road is paler: grey up to 0.42)
+float paved(vec3 c) {
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	float mx = max(c.r, max(c.g, c.b));
+	float sat = (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.001);
+	return max(step(lum, 0.32) * step(sat, 0.18), step(lum, 0.422) * step(sat, 0.08));
+}
+
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -206,7 +214,16 @@ void fragment() {
 		// first in spring, the snow lasting in the shade); asphalt (dark and grey) is ploughed, and
 		// so are the lines painted on it (asphalt an art pixel either side)
 		// (Tuolumne's sun-faded Tioga Road is paler: grey up to 0.42)
-		float asphalt = max(step(lum, 0.32) * step(sat, 0.18), step(lum, 0.422) * step(sat, 0.08));
+		float asphalt = paved(c.rgb);
+		if (asphalt > 0.5) {
+			// a road, not a dark speck: paving reaches a few pixels on both
+			// sides one way or the other (the dark corner notches and outlines
+			// of lawns and beds used to poke black through the snow)
+			vec2 tq = TEXTURE_PIXEL_SIZE * 6.0;
+			float across = paved(texture(TEXTURE, UV - vec2(tq.x, 0.0)).rgb) * paved(texture(TEXTURE, UV + vec2(tq.x, 0.0)).rgb);
+			float down = paved(texture(TEXTURE, UV - vec2(0.0, tq.y)).rgb) * paved(texture(TEXTURE, UV + vec2(0.0, tq.y)).rgb);
+			asphalt = max(across, down);
+		}
 		if (asphalt < 0.5) {
 			vec2 tp = TEXTURE_PIXEL_SIZE * 4.0;
 			vec3 a = texture(TEXTURE, UV - vec2(0.0, tp.y)).rgb;
