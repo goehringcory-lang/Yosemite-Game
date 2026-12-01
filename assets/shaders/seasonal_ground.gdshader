@@ -90,6 +90,17 @@ bool trail_tread(vec3 c) {
 	return false;
 }
 
+// A footbridge's decking and rails: the "wood" ramp in the same file, used
+// for nothing else on the ground.
+const vec3 WOOD_RAMP[7] = vec3[7](vec3(42.0, 27.0, 20.0), vec3(71.0, 48.0, 31.0), vec3(95.0, 65.0, 41.0), vec3(120.0, 84.0, 52.0), vec3(143.0, 106.0, 68.0), vec3(166.0, 129.0, 86.0), vec3(185.0, 152.0, 104.0));
+bool wood_deck(vec3 c) {
+	vec3 q = floor(c * 255.0 + 0.5);
+	for (int i = 0; i < 7; i++) {
+		if (distance(q, WOOD_RAMP[i]) < 0.5) return true;
+	}
+	return false;
+}
+
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -262,6 +273,15 @@ void fragment() {
 			vec3 trough = mix(SNOW_SHADE * 0.82, SNOW_SHADE * 0.9, step(0.6, lum));
 			rgb = mix(rgb, trough, packed * 0.9);
 			snowed = packed > 0.5;
+			lie = 0.0;
+		}
+		if (wood_deck(c.rgb)) {
+			// A footbridge stays a bridge: swept planks and rails, with only
+			// a dusting of snow caught along the edges of the boards, so the
+			// dark wood reads clearly against the drifts on both banks.
+			float dust = step(0.62, vnoise(px / 3.0) * 0.6 + hash(px + 7.0) * 0.4) * snow * 0.5;
+			rgb = mix(rgb * 0.92, SNOW * (0.9 + lum * 0.1), dust);
+			snowed = dust > 0.5;
 			lie = 0.0;
 		}
 		float d = vnoise(px / 14.0) * 0.62 + vnoise(px / 4.0) * 0.28 + hash(px) * 0.1;
