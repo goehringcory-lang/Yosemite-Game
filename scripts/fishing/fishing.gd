@@ -26,6 +26,17 @@ const ROD := "fly_rod"
 const REACH := [24.0, 40.0]
 ## Game minutes a cast takes, caught or not.
 const CAST_MINUTES := 15
+## Water kind of a hole chopped in lake ice (see LakeIce, IceHole): the fish
+## that winter under the ice list it in "waters" and their "ice_hubs".
+const ICE := "ice"
+## Game minutes it takes to chop a hole, and the wait a line down it adds to
+## a cast.
+const CHOP_MINUTES := 10
+const ICE_EXTRA_MINUTES := 10
+## What pressing use does from where you stand (see mode).
+const MODE_CAST := "cast"
+const MODE_ICE := "ice"
+const MODE_TEST := "test"
 
 
 ## Each fish: its field log id, the hubs it's in, the seasons it bites, how
@@ -50,7 +61,8 @@ const FISH := [
 		"waters": {"run": 1, "rapids": 0, "hole": 4}, "fight": 0.3, "inches": [10, 20],
 		"keep": "", "release": "A native bottom feeder, all lips and patience. Back it goes."},
 	{"id": "brook_trout", "hubs": ["tuolumne_meadows"], "seasons": [0, 1, 2],
-		"waters": {"run": 5, "rapids": 5, "hole": 5}, "fight": 0.45, "inches": [6, 13],
+		"ice_hubs": ["tuolumne_meadows", "glacier_point"],
+		"waters": {"run": 5, "rapids": 5, "hole": 5, "ice": 6}, "fight": 0.45, "inches": [6, 13],
 		"keep": "brook_trout", "release": ""},
 ]
 
@@ -194,8 +206,36 @@ func _curve(a: Vector2, b: Vector2, via: Vector2) -> void:
 
 func get_prompt() -> String:
 	var player := get_parent() as Player
+	match mode(player) if player else "":
+		MODE_ICE:
+			return "Fish the ice hole" if IceHole.near(get_tree(), _hole_spot(player)) else "Chop an ice hole"
+		MODE_TEST:
+			return "Test the ice"
 	var water := water_ahead(player) if player else null
 	return "Fish %s" % water.title if water and water.title != "" else "Fish"
+
+
+## Where a hole is chopped from where [param player] stands: on the ice
+## beside them, on the side they face (to the right if facing up or down),
+## or at their feet.
+func _hole_spot(player: Player) -> Vector2:
+	var world := get_tree().get_first_node_in_group("world")
+	var ground := _ground(world) if world else null
+	var side := -1.0 if player.facing.x < 0 else 1.0
+	var beside := player.global_position + Vector2(side * 20.0, 3.0)
+	if ground and LakeIce.is_lake(ground, beside):
+		return beside
+	return player.global_position
+
+
+## The fish that winter under lake ice in [param hub_id]: brook trout, which
+## were stocked in the high lakes and bite all winter.
+static func ice_fish_in(hub_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fish: Dictionary in FISH:
+		if hub_id in fish.get("ice_hubs", []):
+			out.append(fish)
+	return out
 
 
 ## The fish that bite in [param hub_id] in [param season].
@@ -215,22 +255,47 @@ static func get_fish(id: String) -> Dictionary:
 
 
 ## True if you can cast from where [param player] stands: rod in the pack,
-## outdoors where fish bite this season, and water just in front.
+## outdoors where fish bite this season, and water just in front (or, on
+## solid lake ice, a hole to cut).
 static func can_fish(player: Player) -> bool:
+	return mode(player) != ""
+
+
+## What the use button does for [param player] here: MODE_CAST at open
+## water, MODE_ICE out on solid lake ice (cut a hole, fish it), MODE_TEST
+## facing a frozen lake from the shore (it says whether the ice will bear
+## you), or "" if there's nothing to fish.
+static func mode(player: Player) -> String:
 	if Gear.carried(ROD) <= 0:
-		return false
+		return ""
 	var world := player.get_tree().get_first_node_in_group("world")
 	var region: Region = world.region if world and "region" in world else null
-	if region == null or region.indoors or fish_in(region.hub_id, GameClock.season).is_empty():
-		return false
+	if region == null or region.indoors:
+		return ""
 	var ground := _ground(world)
 	if ground == null:
-		return false
+		return ""
+	var iced := LakeIce.cover(region)
+	var ice_fish := not ice_fish_in(region.hub_id).is_empty()
+	# out on the ice, with something under it to catch
+	if ice_fish and iced >= LakeIce.SOLID and LakeIce.is_lake(ground, player.global_position):
+		return MODE_ICE
 	for reach: float in REACH:
 		var at := player.global_position + Vector2(player.facing) * reach
-		if is_water(ground, at) and not SeasonalFalls.dried_up(region, at):
-			return true
-	return false
+		if not is_water(ground, at) or SeasonalFalls.dried_up(region, at):
+			continue
+		if iced >= LakeIce.THIN and LakeIce.is_lake(ground, at):
+			# a frozen lake: no fly goes in, but the shore can tell you why
+			return MODE_TEST if ice_fish or iced < LakeIce.SOLID else ""
+		return MODE_CAST if not fish_in(region.hub_id, GameClock.season).is_empty() else ""
+	return ""
+
+
+## What the shore says about the ice in front of you.
+static func ice_test_message(cover: float) -> String:
+	if cover < LakeIce.SOLID:
+		return "The ice is too thin to trust, and too thick to cast through. It needs a few harder freezes."
+	return "The ice is solid. Walk out onto it with your rod and you can chop a hole to fish through."
 
 
 ## Where the fly lands from where [param player] stands: the nearest of
@@ -291,7 +356,8 @@ static func weight_for(fish: Dictionary, fly: Dictionary, water := FishingWater.
 ## "inches" drawn ("length") and its fight for the water. {} if nothing
 ## lives there.
 func pick(hub_id: String, season: int, fly := {}, water := FishingWater.RUN) -> Dictionary:
-	var fish := fish_in(hub_id, season).filter(func(one: Dictionary) -> bool: return weight_for(one, fly, water) > 0)
+	var pool := ice_fish_in(hub_id) if water == ICE else fish_in(hub_id, season)
+	var fish := pool.filter(func(one: Dictionary) -> bool: return weight_for(one, fly, water) > 0)
 	if fish.is_empty():
 		return {}
 	var total := 0
@@ -328,16 +394,32 @@ static func hooked(fish: Dictionary, water: String, roll: float) -> Dictionary:
 
 
 func interact(player: Player) -> void:
-	if _busy or not can_fish(player):
+	if _busy:
 		return
+	var how := mode(player)
+	if how == MODE_TEST:
+		var world := get_tree().get_first_node_in_group("world")
+		get_tree().call_group("hud", "show_message", ice_test_message(LakeIce.cover(world.region)))
+		Sound.play("ui_back", -6.0, 0.05)
+		return
+	if how == MODE_ICE and IceHole.near(get_tree(), _hole_spot(player)) == null:
+		await _chop_hole(player)
+		return
+	if how == "":
+		return
+	var hole: IceHole = IceHole.near(get_tree(), _hole_spot(player)) if how == MODE_ICE else null
 	_busy = true
 	player.can_act = false
 	Perks.note("casts")
 	var world := get_tree().get_first_node_in_group("world")
 	var fly := tied_fly()
-	var fish := pick(world.region.hub_id, GameClock.season, fly, FishingWater.kind_at(get_tree(), cast_point(player)))
-	if fish.is_empty():
-		fish = pick(world.region.hub_id, GameClock.season, fly)
+	var fish := {}
+	if hole:
+		fish = pick(world.region.hub_id, GameClock.season, fly, ICE)
+	else:
+		fish = pick(world.region.hub_id, GameClock.season, fly, FishingWater.kind_at(get_tree(), cast_point(player)))
+		if fish.is_empty():
+			fish = pick(world.region.hub_id, GameClock.season, fly)
 	var game := FishingMinigame.new()
 	# The clock waits while you play the cast, as on the other screens, and
 	# the cast's own CAST_MINUTES go on after: it ran on underneath, so a cast
@@ -345,13 +427,19 @@ func interact(player: Player) -> void:
 	var was_paused := GameClock.paused
 	GameClock.paused = true
 	get_tree().root.add_child(game)
-	# the first few casts, a card on the screen walks you through it
-	Lessons.begin("fishing")
-	game.start(fish, -1, fly)
+	# the first few casts, a card on the screen walks you through it (the
+	# cast meter isn't in a line down a hole)
+	if not hole:
+		Lessons.begin("fishing")
+	if hole:
+		game.start_ice(fish, fly)
+	else:
+		game.start(fish, -1, fly)
 	_game = game
-	_fly_at = to_local(cast_point(player))
+	_fly_at = to_local(hole.global_position if hole else cast_point(player))
 	var caught: bool = await game.finished
-	Lessons.stop("fishing")
+	if not hole:
+		Lessons.stop("fishing")
 	GameClock.paused = was_paused
 	var outcome := game.outcome
 	_game = null
@@ -362,12 +450,38 @@ func interact(player: Player) -> void:
 		Sparkle.burst(player.get_parent(), to_global(_fly_at), Sparkle.SPLASH)
 	queue_redraw()
 	game.queue_free()
-	GameClock.advance_minutes(cast_minutes())
+	GameClock.advance_minutes(cast_minutes() + (ICE_EXTRA_MINUTES if hole else 0))
 	if caught:
 		land(fish)
 	else:
 		get_tree().call_group("hud", "show_message", MISSES.get(outcome, MISSES.lost))
 		Sound.play("ui_back", -4.0, 0.05)
+	player.can_act = true
+	_busy = false
+
+
+## Chops a hole through the ice where [param player] stands: a few swings,
+## chips flying, then dark water and a ring of broken ice.
+func _chop_hole(player: Player) -> void:
+	_busy = true
+	player.can_act = false
+	var world := get_tree().get_first_node_in_group("world")
+	var at := _hole_spot(player)
+	for swing in 3:
+		player.pose("arms_up", 0.35)
+		await get_tree().create_timer(0.4).timeout
+		Sound.play("pickup", -6.0, 0.15)
+		Sparkle.burst(player.get_parent(), at, Sparkle.STAR)
+		player.pose("reach", 0.2)
+		await get_tree().create_timer(0.25).timeout
+	player.clear_pose()
+	var hole := IceHole.new()
+	world.region.add_child(hole)
+	hole.global_position = at
+	Sparkle.burst(player.get_parent(), at, Sparkle.SPLASH)
+	Sound.play("item_get", -6.0, 0.1)
+	GameClock.advance_minutes(CHOP_MINUTES)
+	get_tree().call_group("hud", "show_message", "You chop a hole through the ice. Cold, dark water wells up. Use again to drop a line.")
 	player.can_act = true
 	_busy = false
 

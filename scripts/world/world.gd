@@ -219,6 +219,7 @@ func _ready() -> void:
 	add_child(StringLights.new())
 	player.add_child(Lantern.new())
 	add_child(WaterSurface.new())
+	add_child(LakeIce.new())
 	add_child(SunLight.new())
 	add_child(RadianceGI.new())
 	add_child(AirGlow.new())
