@@ -118,6 +118,69 @@ for _name, (_size, _painter, _base, _extra) in P.PLANTS.items():
     SIZES[_name] = _size
     _add(_name, A, _painter, _base, _extra)
 
+# Evergreens that had no winter drawing and so stood green on white ground
+# all winter: they get their summer drawing with snow lying on the tops of
+# their foliage (soft drifts where the painter recorded which way each clump
+# faces, else along each clump's upper edge). name -> foliage materials.
+EVERGREEN_SNOW: dict[str, tuple[str, ...]] = {
+    **{f"tree_lodgepole_{v}": ("needle",) for v in ("a", "b", "c", "d", "sapling_1", "sapling_2")},
+    **{f"tree_sugar_pine_{v}": ("needle",) for v in "ab"},
+    **{f"tree_sequoia_giant_{v}": ("needle",) for v in "abc"},
+    **{f"tree_whitebark_{v}": ("whitebark_needle",) for v in "bc"},
+    **{f"plant_greenleaf_manzanita_{v}": ("manz_green",) for v in "ab"},
+    "plant_whiteleaf_manzanita": ("manz_white",),
+    **{f"plant_huckleberry_oak_{v}": ("hucko_leaf",) for v in "ab"},
+    "plant_chinquapin": ("chinq_leaf",),
+    "plant_whitethorn": ("thorn_leaf",),
+    "plant_sagebrush": ("sage_leaf",),
+    **{f"plant_pinemat_{v}": ("leaf", "leaf2") for v in "ab"},
+    **{f"plant_mountain_misery_{v}": ("leaf", "leaf2") for v in "ab"},
+}
+SNOW_RAMP = ["7c8ea6", "9aaec4", "bccbdb", "dbe5ee", "f2f6f8"]
+
+
+def snow_on(art, mats: tuple[str, ...], seed: int, amount: float = 0.6) -> None:
+    """Lays winter snow on the tops of [param art]'s foliage."""
+    if "snow" not in art.names:
+        art.names.append("snow")
+        art.ramps.append(np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in SNOW_RAMP], dtype=np.uint8))
+        art.dither["snow"] = 0.32
+    ids = [art.m(m) for m in mats if m in art.names]
+    fol = np.isin(art.mat, ids)
+    if not fol.any():
+        raise ValueError("no foliage %s in %s" % (mats, art.names))
+    if (art.up[fol] < -0.18).any():
+        from conifers import snow_cover
+        snow_cover(art, seed, amount, mats)
+        return
+    from kit import value_noise
+    # the pixel above is open air: a crust along each clump's upper edge,
+    # a little deeper here and there
+    above = np.roll(fol, 1, axis=0)
+    above[0] = False
+    edge = fol & ~above
+    noise = value_noise(art.w, art.h, 2.0, seed + 3)
+    deep = fol & np.roll(edge, 1, axis=0) & (noise > 0.4)
+    deeper = fol & np.roll(deep, 1, axis=0) & (noise > 0.65)
+    patch = deeper
+    art.put(edge | deep | patch, "snow", np.clip(art.val + 0.3, 0.45, 1.0))
+
+
+def _with_snow(painter, mats: tuple[str, ...], seed: int):
+    def paint(w: int, h: int, s: str):
+        if s != "winter":
+            return painter(w, h, s)
+        art = painter(w, h, "summer")
+        snow_on(art, mats, seed)
+        return art
+    return paint
+
+
+for _name, _mats in EVERGREEN_SNOW.items():
+    _folder, _painter, _base, _extra = SPECIES[_name]
+    if "winter" not in _extra:
+        SPECIES[_name] = (_folder, _with_snow(_painter, _mats, sum(map(ord, _name))), _base, _extra + ("winter",))
+
 # the homestead's acorn oaks: one sheet, spring | summer | fall | winter
 OAK_SHEET = A + "tree_oak_seasons.png"
 OAK_SHEET_TREE = "c"

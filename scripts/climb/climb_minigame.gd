@@ -37,8 +37,6 @@ const UI := preload("res://scripts/climb/art/climb_ui.gd")
 enum Phase { INTRO, CLIMB, CRUX, NIGHT, PAUSE, RESULT }
 
 const SCREEN := Vector2(480, 270)
-const MOVE_TIME := 0.2
-const FALL_TIME := 0.55
 ## A crux check ignores input for this long when it starts.
 const CRUX_GRACE := 0.35
 ## On a swing (SwingCheck) the climber hangs this far below the pivot.
@@ -285,17 +283,21 @@ func _process(delta: float) -> void:
 		anim_delta = 0.0
 	if _move_t < 1.0:
 		_move_t = minf(_move_t + anim_delta / _move_dur, 1.0)
-		var t := _move_t * _move_t * (3.0 - 2.0 * _move_t)
-		_shown = _from.lerp(Vector2(state.col, state.row), t)
+		_shown = _move_at(_move_t)
 	else:
 		_shown = Vector2(state.col, state.row)
+	_ease_lift(anim_delta)
+	_replay_buffer(delta)
 	_update_look(delta)
 	_pitch_age += delta
 	_height_mark_age += delta
 	_twang = maxf(_twang - delta * 1.1, 0.0)
 	if _summit_age >= 0.0:
 		_summit_age += delta
-	var look_row := lerpf(_shown.y, _look_row(), _look * _look * (3.0 - 2.0 * _look))
+	# The view drops with a fall, but once the rope has caught it holds on
+	# the catch, so the bounce plays in a still frame.
+	var follow_y := float(state.row) if _move_kind == "fall" and _caught and _move_t < 1.0 else _shown.y
+	var look_row := lerpf(follow_y, _look_row(), _look * _look * (3.0 - 2.0 * _look))
 	_view_row = lerpf(_view_row, look_row, minf(delta * 6.0, 1.0))
 	_fade = maxf(_fade - delta * 2.5, 0.0)
 	if _phase == Phase.CRUX:
@@ -391,9 +393,15 @@ func _input(event: InputEvent) -> void:
 func _climb_input(event: InputEvent) -> void:
 	# Climbing on stops the look up the line (the view eases back).
 	_scout_t = -1.0
-	if state.status != ClimbState.Status.CLIMBING or _move_t < 0.55:
+	if state.status != ClimbState.Status.CLIMBING or _move_t < MOVE_LOCK:
 		if event.is_action_pressed("ui_cancel") and state.status == ClimbState.Status.CLIMBING:
 			_phase = Phase.PAUSE
+		elif state.status == ClimbState.Status.CLIMBING and _move_kind == "move":
+			# Pressed a beat early, while the body is still coming up: it
+			# isn't lost, it goes as soon as the body is set (_replay_buffer).
+			for pair in [["move_up", 0], ["move_left", -1], ["move_right", 1]]:
+				if MenuInput.pressed(event, pair[0]):
+					_buffered = {"event": event, "action": pair[0], "age": 0.0}
 		return
 	var before := Vector3i(state.col, state.row, state.pitch)
 	var dx := 99
@@ -456,6 +464,10 @@ func start_reach(dx: int) -> bool:
 		return false
 	reaching = ClimbReach.new(dx, technique, state.sequence_for(dx), state.pump, Settings.room(), Settings.pace())
 	_reach_action = {-1: "move_left", 0: "move_up", 1: "move_right"}[dx]
+	# The last grab's word, and a gear or crux stamp, give way to this reach.
+	_grab_age = 99.0
+	if _phase == Phase.CLIMB:
+		_crux_result_age = maxf(_crux_result_age, 1.2)
 	return true
 
 
@@ -483,6 +495,9 @@ func _grab() -> void:
 	_grab_at = _screen(state.row + 1, state.col + reach.dx)
 	_grab_age = 0.0
 	state.move(reach.dx, result)
+	# The hand hits the hold: a beat of stillness on a clean grab.
+	if state.falls == falls and result in ["perfect", "good"]:
+		_hitstop = maxf(_hitstop, GRAB_STOP.x if result == "perfect" else GRAB_STOP.y)
 	if state.falls != falls:
 		move_flow = 0
 		state.flow_window = 0.0
@@ -541,9 +556,18 @@ func _after_action(before: Vector3i) -> void:
 	if before.z != state.pitch and state.status == ClimbState.Status.CLIMBING and _phase != Phase.NIGHT:
 		_new_pitch()
 	elif before.x != state.col or before.y != state.row:
-		_from = _shown
+		# Where every hand and foot is now, on the rock, before the body moves
+		# (_pinned_limbs keeps them there until each one moves).
+		_limb_start = _limbs_on_wall()
+		# A reach has already pulled the body up toward the hold: the move
+		# carries on from there instead of starting over.
+		_from = _shown + _lift_cells()
+		_lift = Vector2.ZERO
 		_move_t = 0.0
-		_move_dur = FALL_TIME if _fell else MOVE_TIME
+		_move_kind = "fall" if _fell else "move"
+		_move_dur = MOVE_TIME
+		if _fell:
+			_start_fall()
 		_reach = state.col - before.x if before.y < state.row else 0
 		_step += 1
 		_belay_frame = 2 if _fell else 1
@@ -555,6 +579,9 @@ func _after_action(before: Vector3i) -> void:
 			Sound.play("climb_move", -2.0, 0.08)
 			if state.style() == "slab" or state.style() == "dike":
 				_fx.dust(_torso() + Vector2(0, 22), _dust_color(), 3)
+	elif _fell:
+		# Caught where you are (a top rope): the weight still lands.
+		_catch(0.0)
 	_fell = false
 	if state.message != "" and _toast_text != state.message:
 		_toast(state.message)
@@ -565,6 +592,221 @@ func _after_action(before: Vector3i) -> void:
 var _fell := false
 
 
+# ---------------------------------------------------------------- moving the body
+#
+# A move has three beats. While the arrow is held, the hand travels to the
+# real hold and the body starts to stand up toward it (_lift). On the grab,
+# the body comes up the rest of the way, quick then settling (ease-out), while
+# the hands and feet stay where they are on the rock until each one moves:
+# the grabbing hand is already there, the trailing hand lets go and follows,
+# and the feet step up one after the other (_pinned_limbs). A fall drops
+# freely, the rope comes tight past the catch, and the climber bounces and
+# settles on it (_fall_at, _catch).
+
+## Seconds for a whole move (the body is up by about two-thirds of it; the
+## trailing hand and the second foot finish it).
+const MOVE_TIME := 0.22
+## Input is taken again once this much of a move has played; a press before
+## it waits (BUFFER_TIME at most) and goes then.
+const MOVE_LOCK := 0.5
+const BUFFER_TIME := 0.15
+## How far the body stands up toward the hold during a reach, at full reach
+## (screen px, before any sideways lean).
+const REACH_LIFT := 4.0
+const REACH_LEAN := 2.0
+## A fall drops under GRAVITY (screen px/s/s), between FALL_FREE seconds;
+## then the catch: the rope stretches past the stopping point (STRETCH px,
+## more for a longer fall, at most STRETCH_MAX) and the climber bounces up on
+## it, BOUNCE_FREQ rad/s, dying away at BOUNCE_DAMP per second, settled by
+## FALL_CATCH seconds.
+const GRAVITY := 900.0
+const FALL_FREE := Vector2(0.22, 0.6)
+const FALL_CATCH := 0.5
+const STRETCH := 4.0
+const STRETCH_PER_PX := 0.08
+const STRETCH_MAX := 10.0
+const BOUNCE_FREQ := 20.0
+const BOUNCE_DAMP := 7.0
+## Hit-stops (seconds): the catch (a long one for four rows or more), a
+## grab (perfect, good), the top-out.
+const CATCH_STOP := 0.07
+const CATCH_STOP_LONG := 0.1
+const GRAB_STOP := Vector2(0.05, 0.03)
+const TOPOUT_STOP := 0.1
+
+## "move" or "fall": what the body is doing while _move_t runs.
+var _move_kind := "move"
+## The body's stand toward the hold during a reach, in screen px (y up is -).
+var _lift := Vector2.ZERO
+## Where each hand and foot was on the wall when the move began.
+var _limb_start := {}
+## What was last drawn, to know where the limbs are (wall px; see _wall_off).
+var _drawn_torso := Vector2.ZERO
+var _drawn_pose := {}
+## A press that came during a move's lockout: {event, action, age}.
+var _buffered := {}
+## This fall: freefall seconds, rows of rope stretch, and whether the catch
+## has landed yet.
+var _fall_free := 0.3
+var _fall_stretch := 0.0
+var _caught := true
+
+
+func _ease_out(t: float) -> float:
+	var u := 1.0 - clampf(t, 0.0, 1.0)
+	return 1.0 - u * u * u
+
+
+func _smooth(t: float) -> float:
+	var u := clampf(t, 0.0, 1.0)
+	return u * u * (3.0 - 2.0 * u)
+
+
+## The body's spot (col, row) [param t] of the way through the move.
+func _move_at(t: float) -> Vector2:
+	var to := Vector2(state.col, state.row)
+	if _move_kind == "fall":
+		return _fall_at(t * _move_dur)
+	# Up most of the way in the first two-thirds: a pull, then the settle.
+	return _from.lerp(to, _ease_out(t / 0.7))
+
+
+## Screen px from the wall's own px (which don't scroll with the view).
+func _wall_off() -> Vector2:
+	return Vector2(0, _view_row * L.ROW_H)
+
+
+## The reach's lift, in rows and columns, for carrying it into the move.
+func _lift_cells() -> Vector2:
+	if _roof or state.style() == "chimney":
+		return Vector2.ZERO
+	return Vector2(_lift.x / L.COL_W, -_lift.y / L.ROW_H)
+
+
+## Eases the body up toward the hold while a hand reaches, and back down
+## when the reach is let go of without a move.
+func _ease_lift(delta: float) -> void:
+	var goal := Vector2.ZERO
+	if reaching and _move_t >= 1.0 and not _roof and state.style() != "chimney" and _phase == Phase.CLIMB:
+		var p := _ease_out(minf(reaching.progress() / maxf(reaching.center, 0.1), 1.0))
+		goal = Vector2(reaching.dx * REACH_LEAN, -REACH_LIFT) * p
+		# Hanging on past the hold: the arm starts to give.
+		if reaching.progress() > reaching.center + reaching.good:
+			goal.y += 1.0
+		_lift = goal
+		return
+	_lift = _lift.move_toward(goal, delta * 60.0)
+
+
+## Plays a direction pressed during a move's lockout, once the body is set:
+## a held arrow starts its reach, as if pressed now; a quick tap moves.
+func _replay_buffer(delta: float) -> void:
+	if _buffered.is_empty():
+		return
+	_buffered.age = float(_buffered.age) + delta
+	if float(_buffered.age) > BUFFER_TIME or _phase != Phase.CLIMB or state.status != ClimbState.Status.CLIMBING or reaching:
+		_buffered = {}
+		return
+	if _move_t < MOVE_LOCK:
+		return
+	var event: InputEvent = _buffered.event
+	var action: String = _buffered.action
+	_buffered = {}
+	if Settings.climb_moves == Settings.ClimbMoves.REACH and not Input.is_action_pressed(action):
+		# Let go already: in hold-to-reach a tap would only bring the hand
+		# back, so it's dropped rather than spent.
+		return
+	_climb_input(event)
+
+
+## Starts a fall's freefall from where the body was.
+func _start_fall() -> void:
+	var rows := absf(_from.y - state.row)
+	var px := rows * L.ROW_H
+	_fall_free = clampf(sqrt(2.0 * px / GRAVITY), FALL_FREE.x, FALL_FREE.y)
+	_fall_stretch = 0.0
+	if not route.boulder and not route.top_rope and not state.is_snow() and rows > 0.5:
+		_fall_stretch = minf(STRETCH + STRETCH_PER_PX * px, STRETCH_MAX) / L.ROW_H
+	_move_dur = _fall_free + FALL_CATCH
+	_caught = false
+	if rows >= 4.0:
+		Sound.play("climb2_whoosh", -6.0, 0.05)
+
+
+## The body's spot [param s] seconds into a fall: dropping ever faster, the
+## rope stretching past the catch, then bouncing up on it and settling.
+func _fall_at(s: float) -> Vector2:
+	var to := Vector2(state.col, state.row)
+	var low := to.y - _fall_stretch
+	if s < _fall_free:
+		var u := s / _fall_free
+		# Sideways it swings in under the gear as it drops.
+		return Vector2(lerpf(_from.x, to.x, _smooth(u)), lerpf(_from.y, low, u * u))
+	if not _caught:
+		_catch(absf(_from.y - to.y))
+	var c := s - _fall_free
+	return Vector2(to.x, to.y - _fall_stretch * exp(-BOUNCE_DAMP * c) * cos(BOUNCE_FREQ * c))
+
+
+## The rope comes tight (or the pad, or the ice axe, takes you): the weight
+## lands, with a beat of stillness, a jolt, a thud and the rope bouncing.
+func _catch(rows: float) -> void:
+	_caught = true
+	if rows > 0.5:
+		_hitstop = maxf(_hitstop, CATCH_STOP_LONG if rows >= 4.0 else CATCH_STOP)
+	_shake = maxf(_shake, minf(3.0 + rows, 7.0))
+	_twang = 1.0
+	_belay_frame = 2
+	_belay_frame_t = 0.4
+	Sound.play("climb2_catch", -3.0 if rows > 3.0 else -6.0, 0.05, 1.0 if rows > 3.0 else 1.15)
+	Rumble.play("fall")
+	_fx.dust(_harness(), _dust_color(), 4)
+
+
+## Where each hand and foot is on the wall now (wall px).
+func _limbs_on_wall() -> Dictionary:
+	var out := {}
+	if _drawn_pose.is_empty() or _drawn_pose.get("mode", "wall") == "chimney" or _roof:
+		return out
+	var lean := float(_drawn_pose.get("lean", 0))
+	for k in ["hr", "hl", "fr", "fl"]:
+		out[k] = _drawn_torso + (_drawn_pose.get(k, Vector2.ZERO) as Vector2) + _lean_shift(k, lean)
+	return out
+
+
+## How far the climber's painter (ClimberHD) moves a hand or foot sideways
+## for the body's lean, so a limb pinned on the rock can take it back off.
+func _lean_shift(k: String, lean: float) -> Vector2:
+	return Vector2(roundf(lean) * (0.4 if k.begins_with("h") else 0.3), 0)
+
+
+## The limbs of [param a] (the pose the move ends in) as they are [param t]
+## of the way through a move: each one held where it was on the rock until
+## it moves, so nothing slides. [param high] is the hand that grabbed.
+func _pinned_limbs(a: Dictionary, t: float, high: String) -> void:
+	if _limb_start.is_empty():
+		return
+	var torso_now := _torso() - _wall_off()
+	var torso_end := _torso_at(Vector2(state.col, state.row)) - _wall_off()
+	var low := "hl" if high == "hr" else "hr"
+	# The foot on the grabbing hand's side steps first.
+	var first := "fr" if high == "hr" else "fl"
+	var second := "fl" if first == "fr" else "fr"
+	var timing := {high: Vector2(0.0, 0.15), low: Vector2(0.35, 0.5), first: Vector2(0.25, 0.35), second: Vector2(0.5, 0.45)}
+	for k: String in timing:
+		if not _limb_start.has(k):
+			continue
+		var span: Vector2 = timing[k]
+		var u := _smooth((t - span.x) / span.y)
+		var start: Vector2 = _limb_start[k]
+		var end: Vector2 = torso_end + (a.get(k, Vector2.ZERO) as Vector2)
+		var p := start.lerp(end, u)
+		# A hand or foot in the air lifts off the rock a little as it goes.
+		if k != high:
+			p.y -= sin(u * PI) * (3.0 if k.begins_with("f") else 4.0)
+		a[k] = p - torso_now - _lean_shift(k, float(a.get("lean", 0)))
+
+
 func _new_pitch() -> void:
 	_paint_scenery()
 	_fade = 1.0
@@ -572,6 +814,9 @@ func _new_pitch() -> void:
 	_shown = _from
 	_view_row = 0.0
 	_move_t = 1.0
+	_move_kind = "move"
+	_lift = Vector2.ZERO
+	_buffered = {}
 	_banner_age = 0.0
 	_pitch_age = 0.0
 	_look = 0.0
@@ -726,13 +971,14 @@ func _events() -> void:
 					_speak("rest")
 			"fall":
 				flow = 0
+				# The hold goes: a scrape and a puff of dust where the hands
+				# were. The weight lands later, when the rope comes tight
+				# (_catch).
 				Sound.play("climb_fall", 0.0, 0.03)
-				Rumble.play("fall")
 				_fell = true
-				_shake = 6.0
-				_twang = 1.0
+				_shake = maxf(_shake, 1.5)
 				_speak("fall")
-				_fx.dust(_torso(), _dust_color(), 10)
+				_fx.dust(_torso() + Vector2(0, -18), _dust_color(), 8)
 			"crux":
 				_crux_result = e.result
 				_crux_result_age = 0.0
@@ -776,6 +1022,9 @@ func _events() -> void:
 			"topout":
 				Sound.play("climb_topout", 0.0, 0.0)
 				Rumble.play("top")
+				# The last pull onto the top: a beat held, then the view opens.
+				_hitstop = maxf(_hitstop, TOPOUT_STOP)
+				_shake = maxf(_shake, 2.0)
 				_fx.confetti(_torso() + Vector2(0, -20))
 				_pose_mode = "cheer"
 				if route.boulder:
@@ -1224,19 +1473,26 @@ func _progress() -> float:
 
 
 func _torso() -> Vector2:
-	var hold := _screen(_shown.y, _shown.x)
-	var t := hold + Vector2(0, 24 if _roof else 20)
-	if _shown.y < 0.5:
-		var stand := Vector2(hold.x, _ledge_y(0) - 26.0)
-		t = stand.lerp(t, clampf(_shown.y * 2.0, 0.0, 1.0))
-	elif _shown.y > state.top_row - 0.5:
-		var stand_top := Vector2(hold.x, _ledge_y(state.top_row) - 26.0)
-		t = t.lerp(stand_top, clampf((_shown.y - (state.top_row - 0.5)) * 2.0, 0.0, 1.0))
+	var t := _torso_at(_shown) + _lift
 	var swing := _swing()
 	if swing:
 		# Out on the rope from the pivot above, rising as you swing wide.
 		t += Vector2(sin(swing.angle), -(1.0 - cos(swing.angle))) * SWING_RADIUS
 	return t.round()
+
+
+## The torso for the body at [param at] (col, row), standing on a ledge at
+## either end of the pitch.
+func _torso_at(at: Vector2) -> Vector2:
+	var hold := _screen(at.y, at.x)
+	var t := hold + Vector2(0, 24 if _roof else 20)
+	if at.y < 0.5:
+		var stand := Vector2(hold.x, _ledge_y(0) - 26.0)
+		t = stand.lerp(t, clampf(at.y * 2.0, 0.0, 1.0))
+	elif at.y > state.top_row - 0.5:
+		var stand_top := Vector2(hold.x, _ledge_y(state.top_row) - 26.0)
+		t = t.lerp(stand_top, clampf((at.y - (state.top_row - 0.5)) * 2.0, 0.0, 1.0))
+	return t
 
 
 ## The swing being played, or null.
@@ -1641,10 +1897,18 @@ func _draw_rope() -> void:
 		for piece in state.protection:
 			points.append(_rope_point(piece))
 		points.append(_harness())
+	var falling := _move_kind == "fall" and _move_t < 1.0 and not _caught
 	for i in points.size() - 1:
 		var sag := 0.07 if i == 0 else 0.035
 		if route.top_rope:
 			sag = 0.0 if i == 0 else 0.01
+		elif i == points.size() - 2:
+			# The last span: slack loops in the air while you drop, snaps
+			# straight as it catches, and slackens again as it settles.
+			if falling:
+				sag = 0.14
+			elif _twang > 0.0:
+				sag *= 1.0 - _twang
 		_sag(points[i], points[i + 1], sag)
 	if not route.top_rope:
 		# The tail piled below the belayer.
@@ -1724,6 +1988,8 @@ func _draw_belayer() -> void:
 ## The climber, with their gear.
 func _draw_climber() -> void:
 	var pose := _pose()
+	_drawn_pose = pose
+	_drawn_torso = _torso() - _wall_off()
 	var flags := {"portaledge": route.nights > 0 and state.has_portaledge, "aiders": state.has_aiders and bool(state.spec.get("hard_aid", false)),
 		"snow": state.is_snow()}
 	var tex := ClimbSprites.climber(pose, _kit, flags)
@@ -1794,6 +2060,10 @@ func _pose() -> Dictionary:
 		if a.get("mode", "") == "chimney":
 			# Hop across the slot: the pose flips at the halfway point.
 			a = a if t > 0.5 else b
+		elif _move_kind == "move" and not _roof and not _limb_start.is_empty():
+			# Each hand and foot stays on the rock until it moves.
+			a["lean"] = float(a.get("lean", 0)) + roundf(_reach * sin(_ease_out(_move_t / 0.7) * PI) * 1.5)
+			_pinned_limbs(a, _move_t, "hr" if (step % 2) == 0 else "hl")
 		else:
 			a = ClimbSprites.blend_pose(b, a, t)
 			# The hand that's reaching goes up over the next hold first.
@@ -1814,8 +2084,18 @@ func _pose() -> Dictionary:
 		"stand":
 			a = ClimbSprites.stand_pose()
 		"fall":
-			a = ClimbSprites.fall_pose()
-			a["hr"] += Vector2(0, sin(_time * 30.0) * 2.0)
+			if _move_kind == "fall" and _caught and _move_t < 1.0 and not route.boulder:
+				# On the rope: jerked upright at the catch, legs swinging
+				# with the bounce.
+				a = ClimbSprites.hang_pose()
+				var s := (_move_t * _move_dur - _fall_free)
+				var swing := exp(-BOUNCE_DAMP * s) * sin(BOUNCE_FREQ * s)
+				a["fr"] += Vector2(roundf(swing * 3.0), roundf(-swing * 2.0))
+				a["fl"] += Vector2(roundf(swing * 3.0), roundf(-swing * 2.0))
+				a["tilt"] = roundf(2.0 - swing * 2.0)
+			else:
+				a = ClimbSprites.fall_pose()
+				a["hr"] += Vector2(0, sin(_time * 30.0) * 2.0)
 			if _move_t >= 1.0:
 				# Off a boulder you land on your feet on the pad.
 				_pose_mode = "wall" if route.boulder else "hang"
@@ -1871,8 +2151,10 @@ func _grip_pose(a: Dictionary, step: int) -> void:
 		below = here
 	var high := "gr" if step % 2 == 0 else "gl"
 	var low := "gl" if high == "gr" else "gr"
-	a[high] = "" if _move_t < 0.7 else str(here.get("shape", "jug"))
-	a[low] = str(below.get("shape", "jug"))
+	# The grabbing hand is on its hold from early in the move; the trailing
+	# one lets go of the hold below, and is open in the air until it lands.
+	a[high] = "" if _move_t < 0.25 else str(here.get("shape", "jug"))
+	a[low] = "" if _move_t > 0.35 and _move_t < 0.85 else str(below.get("shape", "jug"))
 	var foot := str(here.get("foot", "edge"))
 	a["ftr"] = foot
 	a["ftl"] = foot
@@ -1890,10 +2172,31 @@ func _grip_pose(a: Dictionary, step: int) -> void:
 		var hand_key := "hr" if grip_key == "gr" else "hl"
 		var side_x := 1.0 if hand_key == "hr" else -1.0
 		var p := clampf(reaching.progress(), 0.0, 1.2)
-		var goal := Vector2(side_x * 5.0 + reaching.dx * 9.0, -27.0)
-		a[hand_key] = (a[hand_key] as Vector2).lerp(goal, p * 0.85)
+		if _roof or a.get("mode", "") == "chimney":
+			var goal := Vector2(side_x * 5.0 + reaching.dx * 9.0, -27.0)
+			a[hand_key] = (a[hand_key] as Vector2).lerp(goal, p * 0.85)
+			a["lean"] = float(a.get("lean", 0)) + reaching.dx * p * 1.5
+		else:
+			# The hand goes for the real hold: where it will grip once the
+			# move is made. The arm is shorter than the gap, so it stretches
+			# out at full length toward it, and the body stands up to meet it
+			# (_lift); the grab snaps it on.
+			var end := ClimbSprites.style_pose(state.style(), 0 if hand_key == "hr" else 1)
+			var target := _torso_at(Vector2(state.col + reaching.dx, state.row + 1)) + (end[hand_key] as Vector2)
+			var torso_now := _torso()
+			var lean := float(a.get("lean", 0))
+			var goal := target - torso_now - _lean_shift(hand_key, lean)
+			var u := _ease_out(p / maxf(reaching.center, 0.1))
+			# Hanging on past the hold, the hand trembles over it.
+			var tremble := Vector2.ZERO
+			if p > reaching.center:
+				tremble = Vector2(roundf(sin(_time * TAU * 12.0)), 0)
+			a[hand_key] = (a[hand_key] as Vector2).lerp(goal, u) + tremble
+			# The rest stays on the rock while the body stands up.
+			for k in ["hr", "hl", "fr", "fl"]:
+				if k != hand_key:
+					a[k] = (a.get(k, Vector2.ZERO) as Vector2) - _lift
 		a[grip_key] = ""
-		a["lean"] = float(a.get("lean", 0)) + reaching.dx * p * 1.5
 	# A sloppy grab: the feet cut loose for a moment and swing back in.
 	if last_grab == "sloppy" and _move_t < 1.0:
 		var cut := sin(_move_t * PI) * 5.0
@@ -2134,8 +2437,9 @@ func _draw_hud(height: float) -> void:
 		ClimbHud.hints(_canvas, _hint(usable), toolbar_end + 6.0)
 	if _phase == Phase.CLIMB:
 		if move_flow >= 3 and state.status == ClimbState.Status.CLIMBING:
-			# The flow of clean moves, beside the climber.
-			UI.outlined(_canvas, _torso() + Vector2(14, -30), "flow x%d" % move_flow, UI.GOOD if move_flow >= FLOW_EASE else UI.CREAM, 10)
+			# The flow of clean moves, under the height (not by the climber,
+			# where the reach's and the grab's words are).
+			UI.outlined(_canvas, Vector2(12, 74), "flow x%d" % move_flow, UI.GOOD if move_flow >= FLOW_EASE else UI.CREAM, 10)
 		ClimbHud.toast(_canvas, _toast_text, _toast_age)
 		ClimbHud.pitch_banner(_canvas, state, _banner_age)
 	if _phase == Phase.CRUX or _crux_result_age < 1.4:

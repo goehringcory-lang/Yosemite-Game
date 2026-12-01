@@ -44,6 +44,7 @@ static func reset() -> void:
 	GearSale.start_new_game()
 	Lessons.start_new_game()
 	Crow.paper_day = ""
+	Warmth.warm_until = -1
 	Perks.resetting = false
 
 
