@@ -112,6 +112,9 @@ const NOTE_DELAY := 2.8
 func _on_region_changed(region: Node) -> void:
 	if Camp.note_read or region == null or region.get("region_id") != Cabin.ROOM_REGION:
 		return
+	# the opening walks you in after dark, and opens it in the morning
+	if get_tree().get_first_node_in_group("opening"):
+		return
 	Camp.note_read = true
 	# after the place name has come and gone across the screen
 	get_tree().create_timer(NOTE_DELAY).timeout.connect(_read_note)

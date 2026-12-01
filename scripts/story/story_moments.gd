@@ -76,6 +76,7 @@ var _playing: StoryVista
 func _ready() -> void:
 	name = "StoryMoments"
 	add_to_group("persist")
+	add_to_group("story_moments")
 	QuestLog.quest_completed.connect(_on_quest_completed)
 
 

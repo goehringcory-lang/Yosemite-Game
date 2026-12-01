@@ -15,6 +15,15 @@ extends CanvasLayer
 ## at their own speeds, as they do on the wall), the speck catches the light,
 ## and the witness's portrait and words type out on the band below. Confirm
 ## shows all the words, then closes; cancel closes at once.
+##
+## The story's bookends use it in other ways, by keys in the spec:
+## [code]lines[/code] (narrator captions typed one after another on the band,
+## with no witness: the opening's Tunnel View), [code]seconds[/code] (plays
+## that long and closes itself, ignoring the keys: the looking-glass's
+## montage), [code]big_title[/code] / [code]big_title_at[/code] (a large
+## title that fades in over the view), [code]rise[/code] (seconds to rise),
+## [code]quiet[/code] (no sting), and [code]picture_only[/code] (no bars or
+## words, under the end credits; [code]layer[/code] sets the canvas layer).
 
 signal finished
 
@@ -48,6 +57,14 @@ var _closing := false
 var _figure := Vector2(-100, -100)
 var _figure_layer := 1
 var _ready_to_draw := false
+## Narrator captions (spec.lines) and which one is typing.
+var _lines: PackedStringArray = []
+var _line := 0
+var _line_hold := 0.0
+var _big: Label
+## Waterfalls painted into the skyline (ClimbLandscape: x, y0, y1, layer),
+## drawn brighter on top when spec.bright_falls (snowmelt in spring).
+var _falls: Array = []
 
 
 ## [param moment] is one of StoryMoments.MOMENTS; [param words] is
@@ -58,7 +75,8 @@ func setup(moment: Dictionary, words: Dictionary) -> void:
 
 
 func _ready() -> void:
-	layer = 28
+	layer = int(spec.get("layer", 28))
+	_lines = PackedStringArray(spec.get("lines", []))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiScale.layer(self)
 	_canvas = Control.new()
@@ -77,6 +95,17 @@ func _ready() -> void:
 		mat.shader = GRAYSCALE
 		_picture.material = mat
 	_canvas.add_child(_picture)
+	if spec.get("picture_only", false):
+		_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_veil = ColorRect.new()
+		_veil.name = "Fade"
+		UiScale.fit(_veil)
+		_veil.color = Color.BLACK
+		_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_canvas.add_child(_veil)
+		_text = Label.new() # never shown; keeps is_revealed() simple
+		_paint()
+		return
 	var bars := Control.new()
 	bars.name = "Bars"
 	UiScale.fit(bars)
@@ -94,7 +123,8 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_veil)
 	_paint()
-	Sound.play("story_sting", -2.0, 0.0)
+	if not spec.get("quiet", false):
+		Sound.play("story_sting", -2.0, 0.0)
 
 
 ## The title on the band above, the witness's face, name and words below.
@@ -107,6 +137,19 @@ func _build_words() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_color_override("font_color", GOLD)
 	_canvas.add_child(_title)
+	if spec.has("big_title"):
+		_big = Label.new()
+		_big.name = "BigTitle"
+		_big.text = spec.big_title
+		_big.position = Vector2(0, TOP_BAR + 22)
+		_big.size = Vector2(SCREEN.x, 40)
+		_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_big.add_theme_font_size_override("font_size", 30)
+		_big.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
+		_big.add_theme_color_override("font_outline_color", INK)
+		_big.add_theme_constant_override("outline_size", 6)
+		_big.modulate.a = 0.0
+		_canvas.add_child(_big)
 	var band_top := SCREEN.y - BOTTOM_BAR
 	_portrait = TextureRect.new()
 	_portrait.name = "Portrait"
@@ -137,6 +180,16 @@ func _build_words() -> void:
 	# a wrapping label is sized once it's in the tree, or it grows to fit
 	_text.position = Vector2(left, band_top + 20)
 	_text.size = Vector2(width, BOTTOM_BAR - 24)
+	if not _lines.is_empty() or spec.has("seconds"):
+		# the narrator's own words, centred on the band, with no face or name
+		_who.visible = false
+		_portrait.texture = null
+		_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_text.position = Vector2(24, band_top + 12)
+		_text.size = Vector2(SCREEN.x - 48, BOTTOM_BAR - 18)
+		_text.text = _lines[0] if not _lines.is_empty() else sighting.get("text", "")
+		if spec.has("seconds"):
+			_text.visible_characters = -1
 
 
 ## Paints the sky and the skyline for the moment's hour, and finds where the
@@ -148,6 +201,7 @@ func _paint() -> void:
 	var land := ClimbLandscape.build({"view": spec.get("view", []), "ground": spec.get("ground", "valley_forest"),
 		"alpine": spec.get("alpine", false)}, pal, hash(spec.get("title", "")))
 	_layers.clear()
+	_falls = land.get("falls", []).duplicate() if spec.get("bright_falls", false) else []
 	for l: Dictionary in land.layers:
 		_layers.append({"tex": ImageTexture.create_from_image(l.image), "sink": l.sink, "pad": l.pad, "image": l.image})
 	var fig: Dictionary = spec.get("figure", {})
@@ -162,6 +216,22 @@ func _paint() -> void:
 				top = y
 				break
 		_figure = Vector2(x, lerpf(top, base, float(fig.get("down", 0.3))))
+	# a fall poured down a landmark's face (spec.falls: {"k", "at" across it
+	# 0..1, "drop" how far down its face}), where the painter left none
+	for want: Dictionary in spec.get("falls", []):
+		for peak: Dictionary in land.get("peaks", []):
+			if peak.k != want.k:
+				continue
+			var li := int(peak.layer)
+			var im: Image = _layers[li].image
+			var fx := clampi(int(lerpf(peak.x0, peak.x1, float(want.get("at", 0.5)))), 0, im.get_width() - 1)
+			var base: int = ClimbLandscape.LAYER_BASE[li] + 10 + ClimbLandscape.PAD
+			var top := base
+			for y in range(0, base):
+				if im.get_pixel(fx, y).a > 0.5:
+					top = y
+					break
+			_falls.append({"x": fx, "y0": top + 2, "y1": int(lerpf(top, base, float(want.get("drop", 0.6)))), "layer": li})
 	for l: Dictionary in _layers:
 		l.erase("image")
 	_ready_to_draw = true
@@ -171,7 +241,7 @@ func _paint() -> void:
 func rise() -> float:
 	var from: float = spec.get("rise_from", 0.45)
 	var to: float = spec.get("rise_to", 0.7)
-	var t := clampf(_time / RISE, 0.0, 1.0)
+	var t := clampf(_time / float(spec.get("rise", RISE)), 0.0, 1.0)
 	return lerpf(from, to, t * t * (3.0 - 2.0 * t))
 
 
@@ -182,21 +252,62 @@ func _process(delta: float) -> void:
 		if _fade >= 1.0:
 			finished.emit()
 			queue_free()
+	elif spec.has("seconds") or spec.get("picture_only", false):
+		_fade = maxf(_fade - delta / float(spec.get("fade", FADE)), 0.0)
+		if spec.has("seconds") and _time >= float(spec.seconds):
+			close()
 	else:
 		_fade = maxf(_fade - delta / FADE, 0.0)
 		if _fade <= 0.0:
 			var cps := Settings.chars_per_second()
 			_shown = _shown + delta * cps if cps > 0.0 else float(_text.text.length())
 			_text.visible_characters = mini(int(_shown), _text.text.length())
-		if _text.visible_characters >= _text.text.length() and _time > RISE + LINGER * 2.0:
+		if not _lines.is_empty():
+			_next_line(delta)
+		elif _text.visible_characters >= _text.text.length() and _time > RISE + LINGER * 2.0:
 			close()
+	if _big:
+		_big.modulate.a = clampf((_time - float(spec.get("big_title_at", 0.0))) / 2.5, 0.0, 1.0)
 	_veil.color.a = _fade
 	_picture.queue_redraw()
+
+
+## Narrator captions: once a line is all out it holds (a beat per few words),
+## then the next one types; after the last, the view lingers and closes.
+func _next_line(delta: float) -> void:
+	if not is_revealed():
+		return
+	_line_hold += delta
+	var hold := LINGER + _text.text.length() / 40.0
+	if _line_hold < hold:
+		return
+	if _line + 1 < _lines.size():
+		_line += 1
+		_line_hold = 0.0
+		_shown = 0.0
+		_text.text = _lines[_line]
+		_text.visible_characters = 0
+	elif _time > float(spec.get("rise", RISE)):
+		close()
 
 
 ## Starts the fade back to the world.
 func close() -> void:
 	_closing = true
+
+
+## What confirm does: shows all the words, then the next caption, then
+## closes. (The opening calls it, holding the keys itself: no_keys.)
+func advance() -> void:
+	if _closing:
+		return
+	if not is_revealed():
+		_shown = float(_text.text.length())
+		_text.visible_characters = -1
+	elif not _lines.is_empty() and _line + 1 < _lines.size():
+		_line_hold = INF # on to the next caption
+	else:
+		close()
 
 
 ## True once every word is showing.
@@ -205,15 +316,11 @@ func is_revealed() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if _closing:
+	if _closing or spec.has("seconds") or spec.get("picture_only", false) or spec.get("no_keys", false):
 		return
 	if MenuInput.confirm(event):
 		get_viewport().set_input_as_handled()
-		if not is_revealed():
-			_shown = float(_text.text.length())
-			_text.visible_characters = -1
-		else:
-			close()
+		advance()
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -231,6 +338,9 @@ func _draw_picture() -> void:
 	for i in _layers.size():
 		var l: Dictionary = _layers[i]
 		c.draw_texture(l.tex, Vector2(0, roundf(h * l.sink) - l.pad))
+		for f: Dictionary in _falls:
+			if int(f.layer) == i:
+				_draw_fall(c, f, roundf(h * l.sink) - l.pad)
 		if i == _figure_layer and _figure.x >= 0.0 and spec.get("figure_kind", "climber") != "wreck":
 			_draw_figure(c, _figure + Vector2(0, roundf(h * l.sink) - l.pad))
 	if spec.get("cloud_sea", false):
@@ -239,6 +349,24 @@ func _draw_picture() -> void:
 		# the wreck lies in the near grass, in front of everything
 		_draw_wreck(c, Vector2(spec.get("wreck_x", 300.0), SCREEN.y - BOTTOM_BAR - 14.0))
 	_draw_foreground(c)
+
+
+## A waterfall in full spring flow: a bright ribbon down the painted one,
+## shimmering, with a puff of mist at its foot.
+func _draw_fall(c: CanvasItem, f: Dictionary, shift: float) -> void:
+	var x := float(f.x)
+	var y0 := float(f.y0) + shift
+	var y1 := float(f.y1) + shift
+	var y := y0
+	while y < y1:
+		var t := (y - y0) / maxf(y1 - y0, 1.0)
+		var wobble := roundf(sin(y * 0.07) * 0.8)
+		var lit := 0.75 + 0.25 * sin(y * 0.5 - _time * 6.0)
+		c.draw_rect(Rect2(x + wobble, y, 2.0 + roundf(t * 2.0), 2), Color(0.93, 0.96, 1.0, 0.9 * lit))
+		y += 2.0
+	var puff := 0.6 + 0.4 * sin(_time * 1.3)
+	c.draw_circle(Vector2(x + 1, y1 + 2), 6.0 + puff * 2.0, Color(0.92, 0.95, 1.0, 0.25))
+	c.draw_circle(Vector2(x + 1, y1 + 1), 3.5, Color(0.95, 0.97, 1.0, 0.45))
 
 
 ## You, very small: a climber two pixels wide, catching the light, with a

@@ -101,7 +101,7 @@ func _ready() -> void:
 	_pause.slot_chosen.connect(_on_slot_chosen)
 	add_child(_pause)
 	_creator = CharacterCreator.new()
-	_creator.done.connect(_start)
+	_creator.done.connect(_start_new)
 	_creator.cancelled.connect(_on_creator_cancelled)
 	add_child(_creator)
 	_credits = Credits.new()
@@ -424,11 +424,21 @@ func _on_creator_cancelled() -> void:
 	_refresh()
 
 
-func _start() -> void:
+## Out of the character screen: a new game, which opens with the arrival
+## in the Valley (Opening).
+func _start_new() -> void:
+	_start(true)
+
+
+## new_game: a New Game from here, which the World greets with the opening.
+## Set only as the scene really changes, so a title screen freed mid-fade
+## (as tests do) leaves no opening waiting for the next World.
+func _start(new_game := false) -> void:
 	_starting = true
 	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, 0.5)
 	await tween.finished
+	Opening.from_title = new_game
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
