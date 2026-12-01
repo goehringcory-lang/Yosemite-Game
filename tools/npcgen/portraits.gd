@@ -4,8 +4,10 @@ extends SceneTree
 ## conversation box. Each one is saved under the name of the person's sprite
 ## sheet, so assets/sprites/npcs/wren_alvarez.png gets
 ## assets/sprites/portraits/wren_alvarez.png, and the player gets player.png.
-## Each file is a strip of four 40x40 faces, one per mood in MOODS order
-## (neutral, happy, sad, surprised); the conversation box picks one per line.
+## Each file is a strip of faces: every mood in MOODS order (neutral, happy,
+## sad, surprised, laugh, thinking, stern), then all of them blinking, then all
+## of them mid-word (PortraitPainter.FRAMES); the conversation box picks a
+## mood per line and moves between the three as the words type out.
 ## Also writes docs/cast_portraits.png (every neutral face side by side) and
 ## docs/portrait_moods.png (a few people in all four moods).
 ##
@@ -46,7 +48,9 @@ func _init() -> void:
 
 ## Every mood of one person, side by side.
 func _strip(look: Dictionary, id: String) -> Image:
-	return _painter.strip(look, id)
+	# on the game's palette, like every other sprite (and the player's own
+	# face, which PlayerLook snaps the same way)
+	return Palette32.snap(_painter.strip(look, id))
 
 
 func _save_moods(strips: Array) -> void:

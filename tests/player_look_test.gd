@@ -77,7 +77,11 @@ func test_painted_as_shipped() -> void:
 	var faces := Palette32.snap(PortraitPainter.new().strip(mine, "player"))
 	check(_differences(faces, _image(PlayerLook.DEFAULT_FACES)) == 0, "and so are the four faces of the portrait")
 	var wren := Palette32.character_sheet(FigurePainter.new().draw_sheet(Looks.LOOKS.wren_alvarez))
-	check(_differences(wren, _image("res://assets/sprites/npcs/wren_alvarez.png")) == 0, "one of the cast painted the same way matches too")
+	# (the cast's sheets have the breathing column added after, by
+	# tools/art32/breathe_column.py: the painted columns match)
+	var shipped := _image("res://assets/sprites/npcs/wren_alvarez.png")
+	shipped = shipped.get_region(Rect2i(0, 0, wren.get_width(), shipped.get_height()))
+	check(_differences(wren, shipped) == 0, "one of the cast painted the same way matches too")
 	check(Palette32.nearest(Color("5c8f3c")) == Color("5c8f3c") and Palette32.nearest(Color("5c8f3d")) == Color("5c8f3c"), "a color snaps to the palette's nearest")
 
 

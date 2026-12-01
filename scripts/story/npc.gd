@@ -788,7 +788,9 @@ func _physics_process(delta: float) -> void:
 		_target = _home
 		_wait = 0.0
 	if _wait > 0.0:
-		_wait -= delta
+		# they don't stroll off mid-chat, or while they're looking at you
+		if _chat_with == null and not _noticing:
+			_wait -= delta
 		if _wait <= 0.0:
 			_target = _home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.0) * radius
 			_stuck_time = 0.0

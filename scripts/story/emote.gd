@@ -83,6 +83,10 @@ static func for_line(text: String, mood: String) -> String:
 			return "surprised"
 		"sad":
 			return "sad"
+		"laugh":
+			return "glad"
+		"thinking":
+			return "thinking"
 		"happy":
 			var lower := text.to_lower()
 			if "love" in lower or "thank" in lower:

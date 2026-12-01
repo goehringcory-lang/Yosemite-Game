@@ -112,6 +112,28 @@ func test_portraits() -> void:
 	check(Portraits.mood_for("Oh! You found it?") == "surprised", "\"Oh!\" reads as surprised")
 	check(Portraits.mood_for("The trail goes up past the falls.") == "neutral", "a plain line stays neutral")
 	check(Portraits.mood_for("Never take the last one.") == "neutral", "advice isn't sad")
+	check(Portraits.mood_for("Ha! You actually did it.") == "laugh", "a \"Ha!\" reads as laughing")
+	check(Portraits.mood_for("Hmm. Let me think on that...") == "thinking", "a trailing-off line reads as thinking")
+	check(Portraits.mood_for("Fire! Get back from the trees!") == "surprised", "a warning cry doesn't smile")
+	# every mood, blinking and mid-word, on one strip
+	var side := 80
+	var full := side * Portraits.MOODS.size() * PortraitPainter.FRAMES.size()
+	check(Portraits.region(full, side, "neutral") == Rect2(0, 0, side, side), "the first face is the still neutral one")
+	check(Portraits.region(full, side, "stern", PortraitPainter.TALK).position.x == (Portraits.MOODS.find("stern") + 2 * Portraits.MOODS.size()) * side,
+			"mid-word faces come after the blinking ones")
+	check(Portraits.region(side * 4, side, "laugh", PortraitPainter.TALK).position.x == side * Portraits.MOODS.find("happy"),
+			"an older strip of four shows the nearest mood, still")
+	check(Portraits.region(side, side, "sad", PortraitPainter.BLINK).position.x == 0, "a single face is shown for everything")
+	var wren_talk := Portraits.for_speaker("Wren Alvarez", "happy", PortraitPainter.TALK) as AtlasTexture
+	check(wren_talk != null and wren_talk.region != (Portraits.for_speaker("Wren Alvarez", "happy") as AtlasTexture).region, "Wren has a face for talking")
+	var tenaya := Portraits.for_speaker("Tenaya", "stern") as AtlasTexture
+	check(tenaya != null and tenaya.region == (Portraits.for_speaker("Tenaya", "neutral") as AtlasTexture).region,
+			"the Native characters keep the faces their lines were reviewed with")
+	check(Portraits.backdrop("Wren Alvarez") != null and Portraits.backdrop("Wren Alvarez") == Portraits.backdrop("Wren Alvarez"), "a speaker has a backdrop (made once)")
+	check(DialogueBox.face_frame(true, 4, "a", false) == PortraitPainter.TALK and DialogueBox.face_frame(true, 4, " ", false) == PortraitPainter.STILL,
+			"the mouth opens on letters and shuts on spaces")
+	check(DialogueBox.face_frame(false, 0, "", true) == PortraitPainter.BLINK and DialogueBox.face_frame(false, 0, "", false) == PortraitPainter.STILL,
+			"and once it's all said, they blink now and then")
 	check(is_equal_approx(Portraits.voice_pitch("Galen Clark"), Portraits.voice_pitch("Galen Clark")), "a voice is the same every time")
 	check(Portraits.voice_pitch("Galen Clark") != Portraits.voice_pitch("Wren Alvarez"), "people sound different")
 	var lo := 10.0
