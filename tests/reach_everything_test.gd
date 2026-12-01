@@ -60,6 +60,16 @@ func _ready() -> void:
 			if not _can_use(thing.rect, walked):
 				missed.append("%s %s at %s" % [thing.kind, thing.name, thing.node.global_position.round()])
 		total += things.size()
+		# where the travelers stand (the High Sierra Camps' managers hand out
+		# the Guardian's Rounds pages there), from data/park/walks.json
+		var away: Array[String] = []
+		var spots: Dictionary = _walk_spots().get(region_id, {})
+		for key: String in spots:
+			var at := Vector2(spots[key][0], spots[key][1])
+			if not _can_use(Rect2(at - Vector2(8, 24), Vector2(16, 28)), walked):
+				away.append("%s at %s" % [key, at])
+		if not spots.is_empty():
+			check(away.is_empty(), "%s: every one of %d travelers' spots can be walked to%s" % [region_id, spots.size(), "" if away.is_empty() else " (not: " + "; ".join(away) + ")"])
 		await _check_plants(region, walked)
 		if OS.get_environment("REACH_DUMP") != "":
 			_dump(region, walked, things, OS.get_environment("REACH_DUMP").path_join(region_id + ".png"))
@@ -112,6 +122,14 @@ func _check_plants(region: Region, walked: Dictionary) -> void:
 				plants_missed += 1
 				if OS.get_environment("REACH_DUMP") != "": print("  out of reach: %s %s at %s" % [region.region_id, specimen.plant_id, specimen.global_position])
 	GameClock.season = season
+
+
+var _spots := {}
+func _walk_spots() -> Dictionary:
+	if _spots.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/park/walks.json"))
+		_spots = data.get("spots", {}) if data is Dictionary else {}
+	return _spots
 
 
 func _read_player() -> void:

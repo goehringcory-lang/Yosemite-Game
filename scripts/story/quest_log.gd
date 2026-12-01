@@ -382,6 +382,10 @@ func main_objective() -> Dictionary:
 				objective += " (The Tioga Road to the high country closes on Fall %d.)" % TIOGA_CLOSES_DAY
 			return {"quest": quest, "objective": objective}
 	# Between quests: point at the next person on the main line.
+	# One that's only given in another season (the Guardian's Rounds, in
+	# summer) gives way to the next that can be done now, and is named only
+	# if nothing else is left.
+	var later := {}
 	for quest: QuestData in QUESTS:
 		if not quest.main_line or is_completed(quest.id):
 			continue
@@ -407,6 +411,10 @@ func main_objective() -> Dictionary:
 			var next_giver := get_character(quest.giver)
 			return {"quest": quest, "objective": "Before %s will take you on, finish %s" % [
 				next_giver.display_name if next_giver else quest.giver, ", ".join(titles)]}
+		if unmet.is_empty() and not quest.is_offered_in(GameClock.season):
+			if later.is_empty():
+				later = {"quest": quest, "objective": "In %s, talk to %s" % [_seasons_text(quest), _who_and_where(quest.giver)]}
+			continue
 		if unmet.is_empty():
 			var objective := "Talk to %s" % _who_and_where(quest.giver)
 			# Muir waits up in Tuolumne, and the Tioga Road shuts for winter.
@@ -415,7 +423,16 @@ func main_objective() -> Dictionary:
 			elif quest.id == "muir_cathedral" and GameClock.season == GameClock.Season.FALL:
 				objective += ". Go soon: the Tioga Road closes for winter on Fall %d." % TIOGA_CLOSES_DAY
 			return {"quest": quest, "objective": objective}
-	return {}
+	return later
+
+
+## The seasons [param quest] is given in, as words ("summer", "spring or fall").
+static func _seasons_text(quest: QuestData) -> String:
+	var names := PackedStringArray()
+	for season in 4:
+		if quest.is_offered_in(season):
+			names.append(GameClock.SEASON_NAMES[season].to_lower())
+	return " or ".join(names)
 
 
 ## The day of fall the Tioga Road closes (Park.SEASONAL).
@@ -851,6 +868,11 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 		_add_lines(lines, speaker, AFTER_FINALE if is_completed(FINALE_QUEST) else AFTER_LAST_PAGE)
 	elif seasonal and not seasonal.out_of_season.is_empty():
 		_add_lines(lines, speaker, seasonal.out_of_season)
+		# and what can be done meanwhile (Clark's Rounds wait for summer,
+		# but the last page waits on people you can go and see now)
+		var meanwhile := waiting_hint(character_id)
+		if meanwhile != "":
+			_add_lines(lines, speaker, [meanwhile])
 	elif lines.is_empty() and character:
 		# News of the main line first, once; then their usual lines.
 		var beat := character.latest_beat(is_completed)
@@ -980,7 +1002,13 @@ func load_data(data: Dictionary) -> void:
 	active = {}
 	var saved: Dictionary = data.get("active", {})
 	for id in saved:
-		active[str(id)] = int(saved[id])
+		# A save from before a quest was rewritten can name a quest that's
+		# gone, or a step past its last one: drop the one, and put the other
+		# on its last step, so talking to anyone doesn't break.
+		var quest := get_quest(str(id))
+		if quest == null or quest.steps.is_empty():
+			continue
+		active[str(id)] = clampi(int(saved[id]), 0, quest.steps.size() - 1)
 	completed.assign(data.get("completed", []))
 	climbed.assign(data.get("climbed", []))
 	unlocks.assign(data.get("unlocks", []))
