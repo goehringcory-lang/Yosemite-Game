@@ -8,8 +8,9 @@ extends RefCounted
 ## same of Maria Lebrado's. "notes" are later hands in the margin, so a page
 ## can be annotated or contradicted as the player hears more people.
 ## "review" marks a page carrying Native people's words that hasn't been
-## through tribal review yet (STORY.md). Each story also carries a Register
-## note (HISTORY) saying what's documented and what's dramatized.
+## through tribal review yet (STORY.md). Each story also carries a source
+## note (HISTORY) for writers, saying what's documented and what's dramatized.
+## Players never see these notes: Cory asked that they not be shown.
 
 const PAGES: Array[Dictionary] = [
 	{"quest": "tenaya_ahwahnee", "front": true, "by": "Tenaya",
@@ -173,8 +174,9 @@ const PAGES: Array[Dictionary] = [
 ]
 
 
-## Register notes: what really happened, and what the game made up. STORY.md
-## asks that every story end with one. Keyed by the quest that writes the
+## Source notes: what really happened, and what the game made up. Kept for
+## writers and fact checks only; the game doesn't show them to players. STORY.md
+## asks that every story have one. Keyed by the quest that writes the
 ## page; the note goes on that quest's first page. Keep them plain and
 ## checkable: dates and events that are documented, then what's dramatized.
 ## Native people's notes go through tribal review with their pages. Living people aren't named (STORY.md, "Real people's rights").
@@ -247,8 +249,8 @@ const HISTORY := {
 
 ## The pages written so far, front pages first, each a Dictionary with "by",
 ## "text", "notes", "history", and "review". "notes" holds the margin notes
-## written so far, then the page's Register note ("Register note: ..."), the
-## same text as "history", so the journal shows it with the page.
+## written so far, which the journal shows with the page. "history" is the
+## page's source note, kept for tests and tools; it isn't shown.
 static func written() -> Array[Dictionary]:
 	var front: Array[Dictionary] = []
 	var rest: Array[Dictionary] = []
@@ -262,15 +264,13 @@ static func written() -> Array[Dictionary]:
 				notes.append(note.text)
 		var history: String = "" if noted.has(page.quest) else HISTORY.get(page.quest, "")
 		noted[page.quest] = true
-		if history != "":
-			notes.append("Register note: " + history)
 		var shown := {"by": page.by, "text": page.text, "notes": notes, "history": history, "review": page.get("review", false)}
 		(front if page.get("front", false) else rest).append(shown)
 	return front + rest
 
 
 ## What to tell the player when [param quest_id] is finished: which pages it
-## wrote in the Register, and the Register note. Narrator lines, or [].
+## wrote in the Register. Narrator lines, or [].
 static func on_completed(quest_id: String) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	var hands := PackedStringArray()
@@ -281,6 +281,4 @@ static func on_completed(quest_id: String) -> Array[Dictionary]:
 		return lines
 	lines.append({"speaker": "", "text": "New in the Register: %s." % (
 		"a page from %s" % hands[0] if hands.size() == 1 else "pages from %s" % " and ".join(hands))})
-	if HISTORY.has(quest_id):
-		lines.append({"speaker": "", "text": "Register note: " + HISTORY[quest_id]})
 	return lines

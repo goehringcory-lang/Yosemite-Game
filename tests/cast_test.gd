@@ -546,10 +546,10 @@ func _play_last_page() -> void:
 	QuestLog.completed.append("tenaya_ahwahnee") # skipped by this shortcut through the story
 	var pages := RegisterPages.written()
 	check(pages.size() > 10 and pages[0].by == "Tenaya", "the Register is full, Tenaya's page at the front")
-	check(pages.any(func(p: Dictionary) -> bool: return p.by == "Galen Clark" and p.notes.size() == 3 and p.notes[2].begins_with("Register note")),
-		"Clark's own page carries his corrections, then its Register note")
+	check(pages.any(func(p: Dictionary) -> bool: return p.by == "Galen Clark" and p.notes.size() == 2 and not p.notes[1].begins_with("Register note")),
+		"Clark's own page carries his corrections, and no source note")
 	check(pages.all(func(p: Dictionary) -> bool: return p.history != "" or p.by in ["Maria Lebrado (Totuya)", "Tabuce (Maggie Howard)"]),
-		"every page carries a Register note (the second blank page shares the first's)")
+		"every page has a source note (the second blank page shares the first's)")
 	var saved := QuestLog.save_data()
 	QuestLog.start_new_game()
 	QuestLog.load_data(saved)

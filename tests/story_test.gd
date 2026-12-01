@@ -270,7 +270,8 @@ func test_register_notes() -> void:
 			check("tribal review" in RegisterPages.HISTORY.get(page.quest, ""), "%s's Register note is flagged for tribal review" % page.by)
 	for quest_id: String in RegisterPages.HISTORY:
 		check(QuestLog.get_quest(quest_id) != null, "Register note %s belongs to a real quest" % quest_id)
-	# Finishing a quest writes its page, with the note, before the rewards.
+	# Finishing a quest writes its page before the rewards. The source note
+	# stays out of the dialogue and the journal (Cory asked that players not see it).
 	new_game()
 	QuestLog.completed.append_array(["clark_register", "shop_guidebook", "shop_outfit", "partner_apron"])
 	QuestLog.talk_to("dick_leonard")
@@ -279,14 +280,14 @@ func test_register_notes() -> void:
 	QuestLog.record_climb("swan_slab")
 	var lines := QuestLog.talk_to("dick_leonard")
 	var texts := lines.map(func(l: Dictionary) -> String: return l.text)
-	var note := texts.find("Register note: " + RegisterPages.HISTORY.leonard_belay)
-	check(texts.has("New in the Register: a page from Dick Leonard.") and note >= 0, "Leonard's page goes in the Register with its note")
-	check(note >= 0 and lines[-1].text.begins_with("Quest complete") and note < lines.size() - 1, "the note comes before the rewards")
+	var news := texts.find("New in the Register: a page from Dick Leonard.")
+	check(news >= 0 and lines[-1].text.begins_with("Quest complete") and news < lines.size() - 1, "Leonard's page goes in the Register before the rewards")
+	check(not texts.any(func(t: String) -> bool: return t.begins_with("Register note") or "Dramatized" in t), "no 'dramatized' note is read out")
 	var page: Dictionary = RegisterPages.written().filter(func(p: Dictionary) -> bool: return p.by == "Dick Leonard")[0]
-	check(page.history == RegisterPages.HISTORY.leonard_belay and page.notes[-1].begins_with("Register note: "), "the journal page carries the note too")
-	# A quest with two pages names both, and its note goes on the first only.
+	check(page.history == RegisterPages.HISTORY.leonard_belay and page.notes.is_empty(), "the journal page keeps the source note out of sight")
+	# A quest with two pages names both.
 	check(RegisterPages.on_completed("clark_last_page")[0].text.contains(" and "), "the last page names both blank pages")
-	check(RegisterPages.on_completed("degnan_bread").size() == 2 and RegisterPages.on_completed("shop_outfit").is_empty(),
+	check(RegisterPages.on_completed("degnan_bread").size() == 1 and RegisterPages.on_completed("shop_outfit").is_empty(),
 		"only Register stories get a page (the Mountain Shop isn't in the Register)")
 	new_game()
 

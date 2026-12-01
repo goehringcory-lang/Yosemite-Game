@@ -174,7 +174,7 @@ func _play_spring() -> void:
 	check(QuestLog.marker_for("george_anderson") == "?", "with all four set, Anderson wears a ?")
 	lines = QuestLog.talk_to("george_anderson")
 	check(QuestLog.is_completed("anderson_mist_steps") and said(lines, "New in the Register: a page from George Anderson"), "the steps go in the Register")
-	check(said(lines, "Civilian Conservation Corps"), "with a note on who really builds the trails")
+	check(not said(lines, "Civilian Conservation Corps"), "and the source note isn't read out")
 	step.free()
 
 
