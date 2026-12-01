@@ -97,6 +97,11 @@ func interact(player: Player) -> void:
 	if plant.get("protected", false):
 		text += "\n\n" + Herbarium.sketch_reason(plant)
 	hud.show_info(title % plant.name, "%s\n\nPress book: %d of %d." % [text, Herbarium.count(), Herbarium.total()])
+	# the first few, a card shows where they go (Lessons)
+	if Herbarium.count() > 3:
+		Lessons.learn("press")
+	else:
+		Lessons.begin("press")
 
 
 ## The name of the place this plant grows, for the specimen's label.

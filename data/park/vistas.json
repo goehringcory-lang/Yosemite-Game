@@ -446,7 +446,7 @@
 						"k": "mt_hoffmann",
 						"l": 0.0,
 						"s": 0.9,
-						"bearing": 345.0,
+						"bearing": 10.0,
 						"stat": "10,850 ft",
 						"mi": 9.0,
 						"text": "Near the geographic center of the park, its bare summit ridge to the north."
@@ -457,7 +457,7 @@
 						"k": "mt_watkins",
 						"l": 1.0,
 						"s": 1.0,
-						"bearing": 8.0,
+						"bearing": 18.0,
 						"stat": "8,500 ft",
 						"mi": 2.0,
 						"text": "Straight across Tenaya Canyon, its face falling to Mirror Lake."
@@ -583,12 +583,12 @@
 			"panorama": {
 				"title": "Lembert Dome",
 				"vantage": "lembert_dome",
-				"from": 80.0,
+				"from": 70.0,
 				"to": 280.0,
 				"ground": "tuolumne",
 				"density": [
 					[
-						80.0,
+						70.0,
 						6.0
 					],
 					[
@@ -617,7 +617,7 @@
 						"k": "mt_lyell",
 						"l": 0.0,
 						"s": 1.0,
-						"bearing": 100.0,
+						"bearing": 80.0,
 						"stat": "13,061 ft",
 						"mi": 7.0,
 						"text": "The big red-brown peak to the east, built of old metamorphic rock, not granite."
@@ -628,7 +628,7 @@
 						"k": "mt_maclure",
 						"l": 0.0,
 						"s": 0.9,
-						"bearing": 118.0,
+						"bearing": 92.0,
 						"stat": "12,773 ft",
 						"mi": 7.5,
 						"text": "Mount Dana's neighbor to the south, the same old dark rock."
@@ -650,7 +650,7 @@
 						"k": "cathedral_peak",
 						"l": 1.0,
 						"s": 1.0,
-						"bearing": 218.0,
+						"bearing": 234.0,
 						"stat": "10,911 ft",
 						"mi": 5.0,
 						"text": "The great spire to the southwest, the Cathedral Range's namesake. John Muir climbed it in 1869."
@@ -755,7 +755,7 @@
 						"k": "mt_lyell",
 						"l": 0.0,
 						"s": 0.8,
-						"bearing": 98.0,
+						"bearing": 82.0,
 						"stat": "13,061 ft",
 						"mi": 9.0,
 						"text": "The big peak on the eastern skyline, behind Lembert Dome."
@@ -777,7 +777,7 @@
 						"k": "cathedral_peak",
 						"l": 1.0,
 						"s": 1.0,
-						"bearing": 168.0,
+						"bearing": 197.0,
 						"stat": "10,911 ft",
 						"mi": 3.5,
 						"text": "The Cathedral Range's great spire, standing over the lakes at its foot."
@@ -1293,7 +1293,7 @@
 						"k": "mt_watkins",
 						"l": 2.0,
 						"s": 1.4,
-						"bearing": 280.0,
+						"bearing": 304.0,
 						"stat": "8,500 ft",
 						"mi": 1.6,
 						"text": "Right across Tenaya Canyon, near enough to see its trees: the broad pale peak over Mirror Lake, named for the photographer Carleton Watkins."

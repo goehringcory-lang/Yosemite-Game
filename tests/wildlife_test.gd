@@ -536,10 +536,13 @@ func test_journal(world: Node) -> void:
 	var owl: Dictionary = journal._slot_items.filter(func(item: Dictionary) -> bool: return item.name.begins_with("Great Gray Owl"))[0]
 	check(owl.description.begins_with("Look: ") and "Crane Flat" in owl.description, "a shadow says where to look")
 	journal.close()
-	journal.open(Journal.Tab.JOURNAL)
+	journal.open(Journal.Tab.WILDLIFE)
 	var lines: Array[String] = []
 	for node in journal._body.find_children("*", "Label", true, false):
 		lines.append((node as Label).text)
-	check(lines.has("Field log: 1 of %d animals" % FieldLog.total()) and lines.any(func(l: String) -> bool: return "Wildlife tab (N)" in l),
-		"the Journal keeps the field log's count and points to the Wildlife tab")
+	check(lines.has("Field log: 1 of %d animals" % FieldLog.total()), "the Wildlife tab's notes keep the field log's count")
+	journal.close()
+	journal.open(Journal.Tab.JOURNAL)
+	var row: Array = journal._overview.filter(func(r: Dictionary) -> bool: return r.name == "Animals logged")
+	check(not row.is_empty() and row[0].tab == Journal.Tab.WILDLIFE and row[0].have == 1, "the Journal's Overview counts the animals and opens the Wildlife tab")
 	journal.close()

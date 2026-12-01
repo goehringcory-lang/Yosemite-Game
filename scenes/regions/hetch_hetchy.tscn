@@ -4710,7 +4710,7 @@ area = Vector2(80, 36)
 
 [node name="HetchHetchyEntranceGlow" type="Sprite2D" parent="." unique_id=1513822686]
 z_index = 4
-position = Vector2(16, 624)
+position = Vector2(64, 712)
 texture = ExtResource("69_burxi")
 centered = false
 script = ExtResource("70_8joff")

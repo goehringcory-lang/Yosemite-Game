@@ -5134,14 +5134,6 @@ collision_mask = 0
 texture = ExtResource("23_hayyp")
 offset = Vector2(0, -24)
 
-[node name="PlantManzanita334" type="StaticBody2D" parent="Entities" unique_id=1791471810]
-position = Vector2(946.3134, 1375.1238)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/PlantManzanita334" unique_id=1352031657]
-texture = ExtResource("23_hayyp")
-offset = Vector2(0, -24)
-
 [node name="PlantManzanita335" type="StaticBody2D" parent="Entities" unique_id=2060015941]
 position = Vector2(3538.7946, 1466.3087)
 collision_mask = 0
