@@ -109,6 +109,15 @@ var _routine_date := -1
 ## The clock at the last routine check, to catch a jump (a night's sleep, a
 ## trip) and put them where the new hour has them.
 var _checked_minutes := -1
+## False until their first look at the clock, which puts them properly at
+## their stop: when they're made, the doors laid over the region after them
+## (and their doorsteps, see _off_doorsteps) aren't there yet.
+var _settled := false
+## What they bump into when not walking between stops. On the way (by the
+## walk grid's open ground) they pass through people rather than jam in a
+## crowd at a door, as travelers do.
+var _rest_mask := 0
+var _passing := false
 ## Looking at you while you stand near (see _notice_player).
 var _noticing := false
 var _notice_check := 0.0
@@ -142,6 +151,9 @@ const TRAVEL_SPEED := 56.0
 ## Minutes the clock can move between two looks before it counts as a jump
 ## (see _keep_up).
 const JUMP_MINUTES := 30
+## How far people keep from a doorstep when they stop by a building.
+const KEEP_OFF_DOOR := 44.0
+const DOORSTEP_DEPTH := 72.0
 ## A friend (this many hearts or more) waves when you walk up, once a day,
 ## from within GREET_REACH px.
 const GREET_HEARTS := 1
@@ -616,6 +628,10 @@ func _process(delta: float) -> void:
 		# home time: walk back to the first stop, then go in (see _arrive)
 		_heading_home = true
 		_go_to(_stops[0][1])
+	elif out and _out and _heading_home:
+		# the clock's gone back (a test, or a load) before they got home
+		_heading_home = false
+		_stop = -1
 	elif out and not _out:
 		# morning: out of the door at home
 		_heading_home = false
@@ -643,7 +659,13 @@ func _keep_up() -> void:
 		var kind := _day_kind
 		_pick_day()
 		jumped = jumped or kind != _day_kind
-	if not jumped or (character and character.visitor and not _out) or _heading_home or _on_screen():
+	var first := not _settled
+	_settled = true
+	if first and _stop >= 0 and _stop < _stops.size() and _stops[_stop][1] != spot and _route.is_empty():
+		jumped = true
+	elif not jumped or _on_screen():
+		return
+	if (character and character.visitor and not _out) or _heading_home:
 		return
 	_stop = stop_index(GameClock.minutes)
 	var at: Variant = _spot_position(_stops[_stop][1])
@@ -680,9 +702,9 @@ static func _date_key() -> int:
 ## What they're doing at the stop they're at (Routines.ACTIVITIES): "" when
 ## walking between stops or keeping no timetable.
 func activity() -> String:
-	if _stop < 0 or _stop >= _stops.size() or not _route.is_empty() or _heading_home:
+	if _stops.is_empty() or not _route.is_empty() or _heading_home:
 		return ""
-	var stop: Array = _stops[_stop]
+	var stop: Array = _stops[stop_index(GameClock.minutes)]
 	return str(stop[2]) if stop.size() > 2 else ""
 
 
@@ -724,8 +746,23 @@ func _spot_position(spot_name: String, snap := true) -> Variant:
 	if spot_name == spot:
 		nudge = offset
 	var at := marker.global_position + nudge
+	# never on a doorstep, in the way of the door
+	if spot_name != spot:
+		at = _off_doorsteps(region, at)
 	if snap:
 		at = WalkGrid.of(region).nearest_open(at)
+	return at
+
+
+## [param at], moved to one side if it's in front of a building's door
+## (BuildingDoor), so nobody stands in the way of it.
+static func _off_doorsteps(region: Region, at: Vector2) -> Vector2:
+	for door: Node2D in region.find_children("*", "BuildingDoor", true, false):
+		var step := door.global_position
+		var dx := at.x - step.x
+		if absf(dx) < KEEP_OFF_DOOR and at.y > step.y - 16.0 and at.y < step.y + DOORSTEP_DEPTH:
+			var side := signf(dx) if absf(dx) > 1.0 else 1.0
+			at.x = step.x + side * (KEEP_OFF_DOOR + absf(dx) * 0.5)
 	return at
 
 
@@ -849,6 +886,13 @@ func roam_radius() -> float:
 
 func _physics_process(delta: float) -> void:
 	_follow_region()
+	if not _route.is_empty() and not _passing:
+		_passing = true
+		_rest_mask = collision_mask
+		collision_mask = 0
+	elif _route.is_empty() and _passing:
+		_passing = false
+		collision_mask = _rest_mask
 	if _talking or not visible:
 		return
 	if not _route.is_empty():
