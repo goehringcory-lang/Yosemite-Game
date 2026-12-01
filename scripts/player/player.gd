@@ -42,6 +42,7 @@ var _glance := Vector2i.ZERO
 var _glance_left := 0.0
 var _stretched := false
 var _asleep := false
+var _squash_tween: Tween
 ## Seconds until the next shiver while out in the winter cold (Warmth).
 var _shiver_left := Warmth.SHIVER_EVERY * 0.5
 
@@ -164,9 +165,24 @@ func clear_pose() -> void:
 	_action_left = 0.0
 
 
+## A little squash and spring back from the feet, as something lands in
+## your pack: a nod that you got it.
+func squash() -> void:
+	if _asleep or sprite == null:
+		return
+	if _squash_tween and _squash_tween.is_valid():
+		_squash_tween.kill()
+	sprite.scale = Vector2(1.08, 0.92)
+	_squash_tween = create_tween()
+	_squash_tween.tween_property(sprite, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 ## Lies down to sleep (on your back, eyes shut), or gets up again.
 func lie_down(asleep := true) -> void:
 	_asleep = asleep
+	if _squash_tween and _squash_tween.is_valid():
+		_squash_tween.kill()
+	sprite.scale = Vector2.ONE
 	clear_pose()
 	sprite.rotation = -PI / 2.0 if asleep else 0.0
 	# lying down, your middle is where your feet were

@@ -178,6 +178,9 @@ func _lightning(delta: float) -> float:
 		_thunder_wait -= delta
 		if _thunder_wait < 0.0:
 			Sound.play_call("thunder")
+			# a low roll you feel as well as hear
+			Rumble.play("thunder")
+			LandmarkFraming.kick_view(self, 1.0, 0.6)
 	if _strike_t >= 0.0:
 		_strike_t += delta
 		if _strike_t >= STRIKE_SECONDS:

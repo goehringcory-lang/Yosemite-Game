@@ -51,6 +51,10 @@ func notify(key: String, icon: Texture2D, display_name: String, amount: int) -> 
 	add_child(entry.card)
 	_cards.append(entry)
 	_layout()
+	# a little pop as it slides into place (once it has its size)
+	var settle: Tween = (entry.card as Control).create_tween()
+	settle.tween_interval(0.1)
+	settle.tween_callback(_bump.bind(entry.card))
 
 
 ## True if a card was added or counted up within [param seconds].

@@ -51,8 +51,9 @@ static func horizontal(event: InputEvent) -> int:
 
 
 ## Opens [param panel] with a quick fade and grow and the page swish, so
-## menus don't just blink into place.
-static func pop_in(panel: Control) -> void:
+## menus don't just blink into place. [param sound] false leaves the swish
+## out, for a panel that comes with a sound of its own.
+static func pop_in(panel: Control, sound := true) -> void:
 	_stop(panel)
 	panel.visible = true
 	panel.pivot_offset = panel.size / 2.0
@@ -62,7 +63,8 @@ static func pop_in(panel: Control) -> void:
 	tween.tween_property(panel, "modulate:a", 1.0, 0.12)
 	tween.tween_property(panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	panel.set_meta("menu_tween", tween)
-	Sound.play("ui_open")
+	if sound:
+		Sound.play("ui_open")
 
 
 ## Closes [param panel] the way it opened, backwards: a quick fade and

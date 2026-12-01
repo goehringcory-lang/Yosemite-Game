@@ -387,4 +387,5 @@ func land(fish: Dictionary) -> String:
 	get_tree().call_group("hud", "show_message", text)
 	Sound.play("item_get" if first else "pickup", -2.0, 0.1)
 	Rumble.play("landed")
+	LandmarkFraming.kick_view(self, 2.0 if fish.get("trophy", false) else 1.0, 0.2)
 	return text
