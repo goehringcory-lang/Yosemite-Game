@@ -49,6 +49,12 @@ const DUSK_MUSIC := "music_dusk"
 const EVENING_FROM := 17
 const NIGHT_MUSIC := "music_night"
 const TITLE_MUSIC := "music_title"
+## The Guardian's theme (tools/audio/build_music.gd): the opening's quiet
+## setting, and the full one for the looking-glass and the credits.
+const ARRIVAL_MUSIC := "music_arrival"
+const GUARDIAN_MUSIC := "music_guardian"
+## Pieces built as seamless loops.
+const LOOPED := [TITLE_MUSIC, GUARDIAN_MUSIC]
 ## Seconds of quiet between one piece and the next, at random in this range.
 const MUSIC_REST := Vector2(30.0, 75.0)
 ## Seconds to wait before the first piece, and after a change of piece.
@@ -111,6 +117,7 @@ var _beds: Dictionary = {}
 var _mode := ""
 var _streams: Dictionary = {}
 var _music: AudioStreamPlayer
+var _score := ""
 ## The piece playing (or due next), and the seconds until it starts.
 var _music_id := ""
 var _music_wait := MUSIC_START
@@ -309,8 +316,30 @@ func _daylight() -> float:
 	return 1.0 - smoothstep(19.5, 21.0, hour)
 
 
+## Plays [param id] in place of whatever fits now, until score("") gives
+## the music back to the time of day: the story's scenes (Opening, the
+## looking-glass, the credits) set their own. [param wait] is the seconds of
+## quiet before it starts.
+func score(id: String, wait := 0.5) -> void:
+	if id == _score:
+		return
+	_score = id
+	if id != "":
+		_music_wait = wait
+		if _music.playing and _music_id != id:
+			_music.stop() # a scene cuts, it doesn't wait out a fade
+	_music_id = ""
+
+
+## The scene's piece (see score), or "".
+func scored() -> String:
+	return _score
+
+
 ## The piece that fits now, or "" for quiet.
 func music_choice() -> String:
+	if _score != "":
+		return _score
 	var mode := _mode
 	if mode == "world" and get_tree().get_first_node_in_group("climb_screen"):
 		return ""
@@ -333,6 +362,8 @@ func music_choice() -> String:
 
 
 func _music_level() -> float:
+	if _score != "":
+		return 1.0
 	var world := get_tree().get_first_node_in_group("world")
 	var region: Region = world.region if world else null
 	return MUSIC_INDOORS if region and region.indoors else 1.0
@@ -355,7 +386,7 @@ func _update_music(delta: float) -> void:
 	_music_wait -= delta
 	if _music_wait > 0.0:
 		return
-	_music.stream = loop_stream(want) if want == TITLE_MUSIC else _stream(want)
+	_music.stream = loop_stream(want) if want in LOOPED else _stream(want)
 	if _music.stream == null:
 		_music_wait = MUSIC_REST.y
 		return

@@ -9,6 +9,9 @@ const RUN_BOOST := 1.75
 var facing := Vector2i.DOWN
 ## Set to false during cutscenes, menus, and sleeping.
 var can_act := true
+## A direction to walk in while a scene has the player (can_act false): the
+## opening walks them up to Lamon's cabin with it. Zero leaves them standing.
+var steer := Vector2.ZERO
 
 ## Walking frames a second, and running ones (a run's strides come quicker).
 const WALK_FPS := 8.0
@@ -130,7 +133,9 @@ func _physics_process(_delta: float) -> void:
 	var input := Vector2.ZERO
 	if can_act:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var running := input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
+	elif steer != Vector2.ZERO:
+		input = steer.limit_length(1.0)
+	var running := can_act and input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
 	var speed_mult := 1.0 + Perks.bonus("muirs_stride") + Perks.bonus("park_walker")
 	velocity = input * SPEED * speed_mult * (RUN_BOOST if running else 1.0) * Rescues.speed_factor() * Warmth.speed_factor()
 	_shiver(_delta)

@@ -242,6 +242,9 @@ func _ready() -> void:
 		first_day.start_new_game()
 		if forage:
 			forage.respawn()
+		# arriving in the Valley the evening before day one (not in tests)
+		if Opening.should_play():
+			add_child.call_deferred(Opening.new())
 	else:
 		# The save put the player back where they were, off the fallback
 		# spawn. Saved in an area that has since gone (or been replaced),
@@ -731,6 +734,9 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 		message = "You fell asleep at %s. A ranger drove you home to your cabin." % fell_asleep_at
 	elif passed_out:
 		message = "You stayed out too late and passed out..."
+	if GuardianFeast.morning_after:
+		GuardianFeast.morning_after = false
+		message = GuardianFeast.MORNING_AFTER + " " + save_status
 	if message_extra != "":
 		message += "\n" + message_extra
 	var sky_note := Climate.forecast_note()
@@ -1710,6 +1716,28 @@ func _pump_preload() -> void:
 ## Makes sure the player isn't standing inside something solid (a spawn that
 ## landed in a tree, say): waits for physics, then looks outward in rings for
 ## the nearest free spot.
+## Puts the player on [param spawn_name] in region [param id] (here, or
+## another region with no trip or fade), with the view settled on them. The
+## opening moves them about under its own black with it.
+func place_player(id: String, spawn_name: String) -> void:
+	if region.region_id != id:
+		_enter_region(id, spawn_name)
+	else:
+		var spawn: Marker2D = region.get_spawn(spawn_name)
+		if spawn:
+			player.global_position = spawn.global_position
+		_arrived_at = player.global_position
+		_update_seam(true)
+		_fit_camera()
+		_settle_view()
+	await _unstick_player()
+
+
+## True while a door, trip or night's sleep is under way.
+func is_busy() -> bool:
+	return _busy
+
+
 func _unstick_player() -> void:
 	await get_tree().physics_frame
 	if not player.test_move(player.global_transform, Vector2.ZERO):
