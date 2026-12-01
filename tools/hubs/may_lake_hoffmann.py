@@ -39,6 +39,11 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "assets", "sprites", "may_lake", "backdrop")
 SCENE = os.path.join(ROOT, "scenes", "world", "may_lake_hoffmann.tscn")
 SHAPE = os.path.join(ROOT, "tools", "hubs", "may_lake_shape.json")
+GROUND = os.path.join(ROOT, "assets", "sprites", "ahwahnee", "ground_may_lake.png")
+# the reflection fades out over this many (16px-scale) pixels from the shore
+EDGE_FADE = 4
+# the far shore is smoothed over this many columns each side
+SHORE_SMOOTH = 10
 
 TOP_PX = 180  # region pixels the picture reaches above the map
 # Tenaya Lake's map lies above this one from column 99 (the seam): the sky
@@ -254,25 +259,75 @@ def _trees(rgb: np.ndarray, rock: np.ndarray, top: np.ndarray, foot: np.ndarray,
             rgb[y, x] = (0x3A, 0x2A, 0x24)
 
 
-def reflection(art: np.ndarray) -> Image.Image:
-    """Hoffmann upside down in the lake: the picture flipped about the far
-    shore, squashed (the lake is seen from above, not level), darker and
-    bluer, broken by ripple lines, and cut to the water."""
+def water_mask() -> np.ndarray:
+    """The lake as painted on May Lake's ground (the same test as
+    tools/perf/water_cells.py), at the art's 16px scale, kept to the water
+    the builder's lake tiles cover (not the pond in the meadow)."""
     shape = json.load(open(SHAPE))
     tile = shape["tile"] // 2
     w, h = shape["w"], shape["h"]
     lake = np.array([[c == "1" for c in row] for row in shape["lake"]], bool)
-    W, H = w * tile, h * tile
-    mask = lake.repeat(tile, 0).repeat(tile, 1)[:H, :W]
+    tiles = lake.repeat(tile, 0).repeat(tile, 1)[:h * tile, :w * tile]
+    # a tile's worth of slack round the tiles: the painted shore wanders
+    near = tiles.copy()
+    for _ in range(tile):
+        grown = near.copy()
+        grown[1:] |= near[:-1]
+        grown[:-1] |= near[1:]
+        grown[:, 1:] |= near[:, :-1]
+        grown[:, :-1] |= near[:, 1:]
+        near = grown
+    im = np.asarray(Image.open(GROUND).convert("RGBA"), dtype=np.float32) / 255.0
+    r, g, b, a = im[..., 0], im[..., 1], im[..., 2], im[..., 3]
+    w1 = np.clip((b - g) * 10.0, 0.0, 1.0) * (g >= r)
+    ratio = b / np.maximum(g, 0.001)
+    w2 = np.clip((ratio - 0.8) * 8.0, 0.0, 1.0) * (g >= r + 0.06) * (b >= r + 0.04)
+    wet = (a > 0.5) & (np.maximum(w1, w2) > 0.5)
+    H2, W2 = wet.shape[0] // 2, wet.shape[1] // 2
+    half = wet[:H2 * 2, :W2 * 2].reshape(H2, 2, W2, 2).all(axis=(1, 3))
+    H, W = min(H2, near.shape[0]), min(W2, near.shape[1])
+    return half[:H, :W] & near[:H, :W]
+
+
+def _inland(mask: np.ndarray, steps: int) -> np.ndarray:
+    """How many pixels (up to [param steps]) each water pixel lies from the shore."""
+    depth = np.zeros(mask.shape, np.int32)
+    cur = mask.copy()
+    for i in range(steps):
+        depth += cur
+        shrunk = cur.copy()
+        shrunk[1:] &= cur[:-1]
+        shrunk[:-1] &= cur[1:]
+        shrunk[:, 1:] &= cur[:, :-1]
+        shrunk[:, :-1] &= cur[:, 1:]
+        cur = shrunk
+    return depth
+
+
+def reflection(art: np.ndarray) -> Image.Image:
+    """Hoffmann upside down in the lake: the picture flipped about the far
+    shore, squashed (the lake is seen from above, not level), darker and
+    bluer, broken by ripple lines, and cut to the water as painted, its edge
+    fading out a few pixels from the shore (cut to the lake's tiles, it had
+    stepped, hard-edged blocks)."""
+    mask = water_mask()
+    H, W = mask.shape
+    edge = _inland(mask, EDGE_FADE)
     out = np.zeros((H, W, 4), np.uint8)
     src = art
-    top_art = TOP_PX // 2
-    # each water column's far shore: the first water row from the top
-    shore = np.full(W, -1)
+    # each water column's far shore: the first water row from the top,
+    # smoothed along the shore so the mirror doesn't jump column to column
+    raw = np.full(W, -1)
     for x in range(W):
         rows = np.nonzero(mask[:, x])[0]
         if rows.size:
-            shore[x] = rows[0]
+            raw[x] = rows[0]
+    shore = raw.copy()
+    for x in range(W):
+        if raw[x] < 0:
+            continue
+        near = raw[max(0, x - SHORE_SMOOTH):x + SHORE_SMOOTH + 1]
+        shore[x] = int(np.median(near[near >= 0]))
     # mirrored about the mountain's foot in each column
     base = np.zeros(W, int)
     for x in range(min(W, src.shape[1])):
@@ -283,12 +338,12 @@ def reflection(art: np.ndarray) -> Image.Image:
     for x in range(min(W, src.shape[1])):
         if shore[x] < 0:
             continue
-        for y in range(shore[x], H):
+        for y in range(raw[x], H):
             if not mask[y, x]:
                 continue
             # mirrored about the shore line: distance below the shore maps to
             # height above the mountain's foot
-            dist = (y - shore[x]) / squash
+            dist = max(0, y - shore[x]) / squash
             sy = int(base[x] - dist)
             # ripples: every few rows the image slips sideways
             sx = x + int(round(math.sin(y * 0.9) * (1 + dist / 200.0)))
@@ -297,7 +352,7 @@ def reflection(art: np.ndarray) -> Image.Image:
             c = src[sy, sx, :3].astype(np.float64)
             c = c * 0.62 + water * 0.38
             fade = max(0.0, 1.0 - dist / 520.0)
-            a = 150 * fade
+            a = 150 * fade * edge[y, x] / EDGE_FADE
             if (y + (x // 7)) % 5 == 0:
                 a *= 0.45  # a ripple line
             out[y, x, :3] = c.astype(np.uint8)

@@ -42,7 +42,9 @@ static func reset() -> void:
 	TrailTales.start_new_game()
 	Market.start_new_game()
 	GearSale.start_new_game()
+	Lessons.start_new_game()
 	Crow.paper_day = ""
+	Warmth.warm_until = -1
 	Perks.resetting = false
 
 

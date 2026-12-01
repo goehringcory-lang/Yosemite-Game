@@ -28,6 +28,18 @@ uniform vec3 bounce_tint : source_color = vec3(1.0, 0.92, 0.78);
 uniform float bounce_strength : hint_range(0.0, 0.5) = 0.0;
 // Overall master blend (0 = passthrough).
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
+// How far the light keeps to its strongest pools (RadianceGI: with AirGlow,
+// after dusk, in golden hour and in rooms at night). The glow used to be a
+// WorldEnvironment, which ran this pass in a linear float canvas where only
+// the strong light near a lamp or fire showed and the faint wide wash all
+// but vanished; the night was tuned that way. This keeps that look now that
+// the glow is a 2D pass: each pixel keeps a share of its added light that
+// grows with how much light it gets (fitted to pictures of the old night).
+// Only the lamps' and fires' light: the daytime shade and bounce stay.
+uniform float pools : hint_range(0.0, 1.0) = 0.0;
+uniform float pool_floor = 0.2;
+uniform float pool_full = 0.6;
+uniform float pool_share = 0.25;
 
 void fragment() {
 	vec3 c = texture(screen, SCREEN_UV).rgb;
@@ -55,7 +67,12 @@ void fragment() {
 		vec3 lit_surface = albedo * soft_rad * gi_strength;
 		// Subtle atmospheric scatter in the air around bright emitters.
 		vec3 air_scatter = soft_rad * gi_strength * 0.06;
-		out_col += lit_surface + air_scatter;
+		vec3 added = lit_surface + air_scatter;
+		if (pools > 0.0) {
+			float most = max(added.r, max(added.g, added.b));
+			added *= mix(1.0, pool_share * smoothstep(pool_floor, pool_full, most), pools);
+		}
+		out_col += added;
 	}
 
 	// 3. Subtle warm granite/golden-hour indirect bounce outdoors.

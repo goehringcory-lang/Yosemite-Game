@@ -77,8 +77,11 @@ func interact(player: Player) -> void:
 	var game: CablesMinigame = MINIGAME.new()
 	tree.root.add_child(game)
 	ScreenWipe.attach(game)
+	# the first time up, a card names the pull and the grip (Lessons)
+	Lessons.begin("cables")
 	game.start(crowd)
 	var made_it: bool = await game.finished
+	Lessons.stop("cables")
 	var outcome := game.outcome
 	var reached := game.board
 	game.queue_free()

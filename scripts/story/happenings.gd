@@ -653,14 +653,18 @@ func _finish(happening: Dictionary) -> String:
 
 func _on_day_started() -> void:
 	refresh()
-	if rumors().is_empty():
+	var heard := rumors()
+	if heard.is_empty():
 		return
 	# after the night's page and any festival note
 	var tree := get_tree()
 	if tree == null:
 		return
+	# Read the rumor now: the list can be empty again once the wait is over
+	# (another new day, a changed season), and indexing it then would crash.
+	var rumor: String = heard[0].rumor
 	await tree.create_timer(7.0).timeout
-	tree.call_group("hud", "show_message", "Heard around the park: %s" % rumors()[0].rumor)
+	tree.call_group("hud", "show_message", "Heard around the park: %s" % rumor)
 
 
 func save_data() -> Dictionary:

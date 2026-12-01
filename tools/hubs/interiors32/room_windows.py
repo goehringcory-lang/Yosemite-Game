@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes where every room's windows and their painted daylight are, for
+"""Writes where every room's windows and their painted daylight are, and its
+painted wall lamps (sconces, which RoomWindows lights after dark), for
 RoomWindows (scripts/world/room_windows.gd), into data/park/room_windows.json.
 
 The room pictures are painted with the noon light baked in: daylight through
@@ -39,7 +40,7 @@ _found: dict = {}
 def _record() -> None:
     """Wraps the painters' window and shaft calls so each one is noted in
     _found as it is painted."""
-    shaft, sash, tall, lancet = M.window_shaft, D.window, M.tall_window, D.lancet
+    shaft, sash, tall, lancet, lamp = M.window_shaft, D.window, M.tall_window, D.lancet, M.sconce
 
     def window_shaft(delta, x, w, y_floor, length, strength=0.9, slant=0.5):
         _found["shafts"].append({"x": int(x), "w": int(w), "y": int(y_floor), "len": int(length),
@@ -58,16 +59,23 @@ def _record() -> None:
         _found["panes"].append({"x": int(x), "y": int(y), "w": int(w), "h": int(h), "kind": "stained"})
         return lancet(cv, x, y, w, h, *args, **kw)
 
-    M.window_shaft, D.window, M.tall_window, D.lancet = window_shaft, window, tall_window, lancet_window
+    def sconce(cv, x, y, *args, **kw):
+        _found["lamps"].append({"x": int(x), "y": int(y) + 5, "kind": "sconce"})
+        return lamp(cv, x, y, *args, **kw)
+
+    M.window_shaft, D.window, M.tall_window, D.lancet, M.sconce = window_shaft, window, tall_window, lancet_window, sconce
 
 
 def _note(room_id: str, paint) -> dict | None:
     _found.clear()
-    _found.update({"panes": [], "shafts": []})
+    _found.update({"panes": [], "shafts": [], "lamps": []})
     paint()
-    if not _found["panes"] and not _found["shafts"]:
+    if not _found["panes"] and not _found["shafts"] and not _found["lamps"]:
         return None
-    return {"panes": list(_found["panes"]), "shafts": list(_found["shafts"])}
+    out = {"panes": list(_found["panes"]), "shafts": list(_found["shafts"])}
+    if _found["lamps"]:
+        out["lamps"] = list(_found["lamps"])
+    return out
 
 
 def main() -> None:
@@ -80,7 +88,7 @@ def main() -> None:
         found = _note(room_id, paint)
         if found:
             rooms[room_id] = found
-            print(room_id, len(found["panes"]), "windows,", len(found["shafts"]), "shafts")
+            print(room_id, len(found["panes"]), "windows,", len(found["shafts"]), "shafts,", len(found.get("lamps", [])), "wall lamps")
     with open(OUT, "w") as f:
         json.dump(rooms, f, indent=1, sort_keys=True)
         f.write("\n")

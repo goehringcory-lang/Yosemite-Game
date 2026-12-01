@@ -1580,7 +1580,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/VaultToilet" unique_id=45551878]
 texture = ExtResource("5_huu70")
-offset = Vector2(0, -46)
+offset = Vector2(0, -23)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/VaultToilet" unique_id=1518065195]
 position = Vector2(0, -10)
@@ -1676,7 +1676,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TrailheadSignpost" unique_id=1989132564]
 texture = ExtResource("10_hjkeb")
-offset = Vector2(0, -36)
+offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailheadSignpost" unique_id=686478597]
 position = Vector2(0, -4)
@@ -1787,7 +1787,7 @@ text = "The dining tent and the stone kitchen. Breakfast and a family-style dinn
 
 [node name="Sprite" type="Sprite2D" parent="Entities/DiningTentKitchen" unique_id=1104668078]
 texture = ExtResource("13_wg35a")
-offset = Vector2(0, -104)
+offset = Vector2(0, -52)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/DiningTentKitchen" unique_id=1297746639]
 position = Vector2(-152, -37.44)
@@ -1812,7 +1812,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/DinnerTriangle" unique_id=1065480312]
 texture = ExtResource("14_hhp5e")
-offset = Vector2(0, -34)
+offset = Vector2(0, -17)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/DinnerTriangle" unique_id=672787213]
 position = Vector2(0, -4)
@@ -1824,7 +1824,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/HitchRail" unique_id=185955514]
 texture = ExtResource("15_2gban")
-offset = Vector2(0, -22)
+offset = Vector2(0, -11)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/HitchRail" unique_id=71171080]
 position = Vector2(0, -6)
@@ -1836,7 +1836,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/HayBales" unique_id=1372231893]
 texture = ExtResource("16_3ct2y")
-offset = Vector2(0, -18)
+offset = Vector2(0, -9)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/HayBales" unique_id=763866270]
 position = Vector2(0, -8)
@@ -1848,7 +1848,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/StaffTent0" unique_id=1914115631]
 texture = ExtResource("17_jrit3")
-offset = Vector2(0, -46)
+offset = Vector2(0, -23)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/StaffTent0" unique_id=1761274954]
 position = Vector2(0, -12)
@@ -1860,7 +1860,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/StaffTent1" unique_id=1883049768]
 texture = ExtResource("18_b5lcu")
-offset = Vector2(0, -46)
+offset = Vector2(0, -23)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/StaffTent1" unique_id=706054205]
 position = Vector2(0, -12)
@@ -1872,7 +1872,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ShowerHouse" unique_id=970583412]
 texture = ExtResource("19_spjys")
-offset = Vector2(0, -50)
+offset = Vector2(0, -25)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ShowerHouse" unique_id=958166759]
 position = Vector2(0, -14)
@@ -1884,7 +1884,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FireRing" unique_id=980600666]
 texture = ExtResource("20_ce27s")
-offset = Vector2(0, -24)
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FireRing" unique_id=336334338]
 position = Vector2(0, -6)
@@ -1896,7 +1896,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampSign" unique_id=836754302]
 texture = ExtResource("21_8ypvm")
-offset = Vector2(0, -32)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampSign" unique_id=1135769538]
 position = Vector2(0, -4)
@@ -1908,7 +1908,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TrailJunction" unique_id=557069134]
 texture = ExtResource("10_hjkeb")
-offset = Vector2(0, -36)
+offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailJunction" unique_id=1190009772]
 position = Vector2(0, -4)
@@ -1920,7 +1920,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/WaterSign" unique_id=917419112]
 texture = ExtResource("22_2d2lu")
-offset = Vector2(0, -30)
+offset = Vector2(0, -15)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/WaterSign" unique_id=561073640]
 position = Vector2(0, -4)
@@ -1932,7 +1932,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent0" unique_id=2014726736]
 texture = ExtResource("23_nifyi")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent0" unique_id=642859798]
 position = Vector2(0, -14)
@@ -1944,7 +1944,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent1" unique_id=1480093867]
 texture = ExtResource("24_6yyir")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent1" unique_id=1266747185]
 position = Vector2(0, -14)
@@ -1956,7 +1956,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent2" unique_id=1980378473]
 texture = ExtResource("25_hqvkd")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent2" unique_id=1683256901]
 position = Vector2(0, -14)
@@ -1968,7 +1968,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent3" unique_id=420471483]
 texture = ExtResource("26_8giub")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent3" unique_id=1748001218]
 position = Vector2(0, -14)
@@ -1980,7 +1980,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent4" unique_id=211510069]
 texture = ExtResource("23_nifyi")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent4" unique_id=652163577]
 position = Vector2(0, -14)
@@ -1992,7 +1992,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent5" unique_id=359767383]
 texture = ExtResource("24_6yyir")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent5" unique_id=678216042]
 position = Vector2(0, -14)
@@ -2004,7 +2004,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent6" unique_id=728913018]
 texture = ExtResource("25_hqvkd")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent6" unique_id=364761143]
 position = Vector2(0, -14)
@@ -2016,7 +2016,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent7" unique_id=735601889]
 texture = ExtResource("26_8giub")
-offset = Vector2(0, -56)
+offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent7" unique_id=1395654688]
 position = Vector2(0, -14)
@@ -8051,7 +8051,7 @@ shape = SubResource("RectangleShape2D_8lxdq")
 
 [node name="DiningTentKitchenGlow" type="Sprite2D" parent="." unique_id=1241211015]
 z_index = 4
-position = Vector2(2042, 336)
+position = Vector2(2149, 440)
 texture = ExtResource("60_t8ulk")
 centered = false
 script = ExtResource("61_3xs2g")

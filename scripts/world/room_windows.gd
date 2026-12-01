@@ -14,6 +14,11 @@ extends Node2D
 ## writes from the room painters. World adds one to each indoor region that
 ## has windows (see [method attach]), just over the room's picture and under
 ## its furniture.
+##
+## The same data lists the wall lamps (sconces) painted into each room's
+## picture; each gets a NightLight here, so they light the wall and floor
+## round them as the room dims after dark (RoomLight), like the lamps and
+## stoves that stand in the room (LampLights).
 
 const DATA := "res://data/park/room_windows.json"
 const PANE_SHADER := preload("res://assets/shaders/room_pane.gdshader")
@@ -30,6 +35,8 @@ const GOLDEN_ADD := 0.26
 ## Moonlight on a clear night, at full moon.
 const MOON := Color(0.6, 0.7, 1.0)
 const MOON_ADD := 0.07
+## A painted wall lamp's light: how far it reaches, how bright, its colour.
+const WALL_LAMP := {"radius": 72.0, "strength": 0.8, "color": Color(1.0, 0.78, 0.5)}
 ## Bands each shaft is drawn in, so its fade follows the painter's curve.
 const BANDS := 12
 ## The light through the windows moves on in steps of this many hours
@@ -38,7 +45,8 @@ const HOUR_STEP := 0.02
 
 static var _data := {}
 
-## Where the windows are: {panes: [{x, y, w, h, kind}], shafts: [{x, w, y, len, strength, slant}]}.
+## Where the windows are: {panes: [{x, y, w, h, kind}], shafts: [{x, w, y, len, strength, slant}],
+## lamps: [{x, y, kind}]}.
 var spec: Dictionary
 ## Set to an hour (0-24) to hold the windows there (screenshots); -1 follows the clock.
 var hour_override := -1.0
@@ -109,7 +117,21 @@ func _build(texture: Texture2D) -> void:
 	_sun.material = add
 	_sun.draw.connect(_draw_beams)
 	add_child(_sun)
+	_add_lamps()
 	_update()
+
+
+## A NightLight on each painted wall lamp.
+func _add_lamps() -> void:
+	for i in spec.get("lamps", []).size():
+		var lamp: Dictionary = spec.lamps[i]
+		var light := NightLight.new()
+		light.name = "WallLamp%d" % i
+		light.radius = WALL_LAMP.radius
+		light.strength = WALL_LAMP.strength
+		light.position = Vector2(lamp.x, lamp.y)
+		add_child(light)
+		light.color = WALL_LAMP.color
 
 
 func _process(_delta: float) -> void:

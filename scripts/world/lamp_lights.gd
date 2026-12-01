@@ -24,6 +24,7 @@ const LIGHTS := {
 	"res://assets/sprites/interiors/props/stove.png": {"head": 50, "radius": 76.0, "strength": 0.9, "flicker": 0.3, "color": Color(1.0, 0.62, 0.32)},
 	"res://assets/sprites/curry/interiors/store_stove.png": {"head": 50, "radius": 76.0, "strength": 0.9, "flicker": 0.3, "color": Color(1.0, 0.62, 0.32)},
 	"res://assets/sprites/curry/interiors/shop_stove.png": {"head": 50, "radius": 76.0, "strength": 0.9, "flicker": 0.3, "color": Color(1.0, 0.62, 0.32)},
+	"res://assets/sprites/interiors/props/forge.png": {"head": 52, "radius": 120.0, "strength": 1.2, "flicker": 0.45, "color": Color(1.0, 0.56, 0.26)},
 	"res://assets/sprites/interiors/props/hearth.png": {"head": -30, "radius": 120.0, "strength": 1.1, "flicker": 0.4, "color": Color(1.0, 0.64, 0.34)},
 	"res://assets/sprites/interiors/props/hearth_small.png": {"head": -28, "radius": 110.0, "strength": 1.1, "flicker": 0.4, "color": Color(1.0, 0.64, 0.34)},
 	"res://assets/sprites/interiors/props/hearth_lodge.png": {"head": -32, "radius": 130.0, "strength": 1.15, "flicker": 0.4, "color": Color(1.0, 0.64, 0.34)},

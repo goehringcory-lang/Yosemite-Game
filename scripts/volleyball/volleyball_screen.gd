@@ -111,6 +111,8 @@ func _ready() -> void:
 	_paint()
 	new_game()
 	Sound.play("ui_open")
+	# the first games, a card names the serve and the touch (Lessons)
+	Lessons.begin("volleyball")
 
 
 ## Starts a game from 0-0.
@@ -201,6 +203,8 @@ func _input(event: InputEvent) -> void:
 			if _over_age > 0.6:
 				new_game()
 		else:
+			if rally.your_serve():
+				Lessons.did("volleyball", "serve")
 			rally.press()
 
 
@@ -209,6 +213,7 @@ func leave() -> void:
 	if _leaving:
 		return
 	_leaving = true
+	Lessons.stop("volleyball")
 	Sound.play("ui_back")
 	finished.emit(wins > 0, games)
 	queue_free()
@@ -235,6 +240,7 @@ func _on_touch(who: int, kind: String, quality: String) -> void:
 		_say("shank", who)
 		return
 	if who == 0:
+		Lessons.did("volleyball", "touch")
 		var words := {"perfect": "Perfect %s!", "good": "Good %s", "ok": "%s"}
 		var names := {"dig": "dig", "set": "set", "spike": "spike"}
 		var text := (words.get(quality, "%s") as String) % names.get(kind, kind)
@@ -386,9 +392,13 @@ func _draw_hud(ci: CanvasItem) -> void:
 	UI.ink(ci, Vector2(card.end.x - 8, card.position.y + 13), them, UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	UI.ink(ci, Vector2(card.position.x + card.size.x / 2.0, card.position.y + 25), "%d  -  %d" % rally.score, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	ci.draw_string(ThemeDB.fallback_font, Vector2(459, VolleyballRally.GROUND_Y + DROP - 19), "%d-%d" % rally.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1, 1, 1, 0.8))
-	var hint := "%s: serve" % _use_button() if rally.your_serve() else "Left/Right: move   %s: dig, set, spike   Esc: leave" % _use_button()
+	var hint := "[%s] Serve" % _use_button() if rally.your_serve() else "[%s] Move   [%s] Dig, set, spike   [%s] Leave" % [UI.button(ci, "Left/Right", "Stick"), _use_button(), UI.button(ci, "Esc", "B")]
 	if not rally.is_over():
-		UI.outlined(ci, Vector2(SCREEN.x / 2.0, SCREEN.y - 4), hint, UI.CREAM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER, 0.85)
+		# on a dark strip, to read against the sand
+		var w := UI.keys_width(hint, 8)
+		var at := Vector2(SCREEN.x / 2.0 - w / 2.0, SCREEN.y - 15).round()
+		ci.draw_rect(Rect2(at - Vector2(5, 2), Vector2(w + 10, 15)), Color(OUTLINE, 0.7))
+		ButtonHints.draw_hint(ci, UI.font(), 8, hint, at, UI.CREAM)
 	if _flash.age < 1.0 and _flash.text != "":
 		UI.outlined(ci, Vector2(rally.xs[0], VolleyballRally.GROUND_Y + DROP - 60 - _flash.age * 14.0), _flash.text, _flash.col, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if _speech.age < 2.2 and _speech.text != "":
@@ -405,7 +415,7 @@ func _draw_hud(ci: CanvasItem) -> void:
 		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 20), "YOU WIN!" if won else "THE CREW WIN", UI.GOLD if won else UI.CREAM, 12, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 36), "%d - %d" % rally.score, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 52), "Games tonight: %d won of %d" % [wins, games], UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 67), "%s: another   Esc: done" % _use_button(), UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 67), "%s: another   %s: done" % [_use_button(), UI.button(ci, "Esc", "B")], UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _use_button() -> String:

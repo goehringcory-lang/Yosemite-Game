@@ -345,10 +345,13 @@ func interact(player: Player) -> void:
 	var was_paused := GameClock.paused
 	GameClock.paused = true
 	get_tree().root.add_child(game)
+	# the first few casts, a card on the screen walks you through it
+	Lessons.begin("fishing")
 	game.start(fish, -1, fly)
 	_game = game
 	_fly_at = to_local(cast_point(player))
 	var caught: bool = await game.finished
+	Lessons.stop("fishing")
 	GameClock.paused = was_paused
 	var outcome := game.outcome
 	_game = null
