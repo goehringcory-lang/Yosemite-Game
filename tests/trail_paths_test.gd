@@ -26,6 +26,13 @@ const SKIP := ["lamon_homestead"]
 ## How far apart (pixels along the edge) two maps' trails may meet at a seam.
 const SEAM_SLACK := 20.0
 
+## The high country's areas, where every piece of road or trail long enough
+## to see (PIECE tiles), or leading to a way out, is on one network of
+## roads, trails, walks and bridges, and every parking lot touches a road.
+const HIGH := ["tenaya_lake", "may_lake", "tuolumne_meadows", "glen_aulin", "cathedral_lakes", "lyell_canyon", "donohue_pass", "vogelsang", "merced_lake", "sunrise_camp", "clouds_rest", "little_yosemite_valley", "white_wolf", "yosemite_creek", "ten_lakes", "tioga_pass", "gaylor_lakes", "mono_pass", "upper_long_meadow", "fletcher_creek", "echo_creek", "merced_river", "mcgee_lake", "grand_canyon_tuolumne", "pate_valley", "tenaya_canyon", "snow_creek", "mirror_lake"]
+const STRICT := [Terrain.ROAD, Terrain.PARKING, Terrain.BRIDGE, Terrain.TRAIL, Terrain.PAVED]
+const PIECE := 6
+
 var failures := 0
 var _regions := {}
 
@@ -183,6 +190,9 @@ func _check_area(region: Region) -> void:
 		if all_trail and not near and not _near_way(region, first % w, first / w, tile):
 			check(false, "%s: a scrap of %d trail tiles lies on its own at tile (%d, %d)" % [id, sizes[n], first % w, first / w])
 
+	if id in HIGH:
+		_check_pieces(id, kind, w, h, comp, sizes)
+
 	# 5. seams: the next map's trail meets this one's
 	for e in Seam.candidates(region):
 		if not is_trail_way(e.label, e.name) or e.target_region <= id:
@@ -205,6 +215,37 @@ func _check_area(region: Region) -> void:
 			continue
 		check(absf(mine - (theirs + off)) <= SEAM_SLACK, "%s -> %s (%s): the trails meet %d px apart along the edge" % [id, other.region_id, e.name, int(absf(mine - (theirs + off)))])
 
+
+## Pieces of way (not counting camp and built ground) that stand apart.
+func _check_pieces(id: String, kind: PackedInt32Array, w: int, h: int, _comp: PackedInt32Array, _sizes: Array) -> void:
+	var lab := PackedInt32Array()
+	lab.resize(w * h)
+	var sizes := [0]
+	for i in w * h:
+		if kind[i] not in STRICT or lab[i] != 0:
+			continue
+		var n := sizes.size()
+		var size := 0
+		var stack := [i]
+		lab[i] = n
+		while not stack.is_empty():
+			var j: int = stack.pop_back()
+			size += 1
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx: int = j % w + d.x
+				var ny: int = j / w + d.y
+				if nx < 0 or ny < 0 or nx >= w or ny >= h:
+					continue
+				var k := ny * w + nx
+				if kind[k] in STRICT and lab[k] == 0:
+					lab[k] = n
+					stack.append(k)
+		sizes.append(size)
+	var seen := 0
+	for n in range(1, sizes.size()):
+		if sizes[n] >= PIECE:
+			seen += 1
+	check(seen <= 1, "%s: %d separate pieces of road/trail of %d+ tiles (run tools/trails/connect_trails.py)" % [id, seen, PIECE])
 
 func _way(id: String, what: String, cells: Rect2i, comp: PackedInt32Array, w: int, h: int, networks: Dictionary) -> void:
 	var found := {}
