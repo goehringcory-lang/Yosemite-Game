@@ -9,6 +9,7 @@ extends Node
 ##     a road, walk or bridge) beside it;
 ##   - all those ways out are on one network of trails, roads and walks;
 ##   - no scrap of trail too small to follow lies on its own;
+##   - every parking lot touches a road (a driveway, even one tile, joins it);
 ##   - where a trail, road or walk runs to the edge at a seam, the next map's
 ##     way meets it there (and the other way round).
 ## tools/trails/connect_trails.py fixes all of these; run it after a rebuild.
@@ -33,6 +34,9 @@ const OPEN_NETWORKS := ["crane_flat"]
 const OPEN_SEAMS := ["echo_creek->merced_river"]
 ## How far apart (pixels along the edge) two maps' trails may meet at a seam.
 const SEAM_SLACK := 20.0
+## Areas whose parking lots still stand clear of any road (their threads
+## haven't run tools/trails/connect_trails.py yet); remove an area when fixed.
+const LOTS_PENDING := ["badger_pass", "four_mile_trailhead", "happy_isles", "may_lake", "tenaya_lake", "tioga_pass", "tunnel_view"]
 
 var failures := 0
 var _regions := {}
@@ -191,6 +195,10 @@ func _check_area(region: Region) -> void:
 		if all_trail and not near and not _near_way(region, first % w, first / w, tile):
 			check(false, "%s: a scrap of %d trail tiles lies on its own at tile (%d, %d)" % [id, sizes[n], first % w, first / w])
 
+	# 4b. every parking lot touches a road
+	if id not in LOTS_PENDING:
+		_check_lots(id, kind, w, h)
+
 	# 5. seams: every trail, road or walk that runs to the edge at a seam
 	# carries on into the next map, and the next map's carry on into this one
 	for e in Seam.candidates(region):
@@ -221,6 +229,35 @@ func _meets(run: Vector2, others: Array) -> bool:
 		if run.x - SEAM_SLACK <= o.y and o.x - SEAM_SLACK <= run.y:
 			return true
 	return false
+
+
+func _check_lots(id: String, kind: PackedInt32Array, w: int, h: int) -> void:
+	var seen := {}
+	for i in w * h:
+		if kind[i] != Terrain.PARKING or seen.has(i):
+			continue
+		var stack := [i]
+		seen[i] = true
+		var touches := false
+		var size := 0
+		while not stack.is_empty():
+			var j: int = stack.pop_back()
+			size += 1
+			var jx := j % w
+			var jy := j / w
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var nx := jx + dx
+					var ny := jy + dy
+					if nx < 0 or ny < 0 or nx >= w or ny >= h:
+						continue
+					var k := ny * w + nx
+					if kind[k] == Terrain.ROAD:
+						touches = true
+					elif kind[k] == Terrain.PARKING and not seen.has(k) and (dx == 0 or dy == 0):
+						seen[k] = true
+						stack.append(k)
+		check(touches or size < 4, "%s: a parking lot of %d tiles at tile (%d, %d) touches no road (run tools/trails/connect_trails.py)" % [id, size, i % w, i / w])
 
 
 func _way(id: String, what: String, cells: Rect2i, comp: PackedInt32Array, w: int, h: int, networks: Dictionary) -> void:
