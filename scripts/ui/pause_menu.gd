@@ -35,7 +35,7 @@ const SETTING_HELP := [
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
 	"The window's size, in whole steps of 960 x 540.",
 	"Which buttons hints name. Auto follows the last device you used.",
-	"The first day's card under the clock, naming the next thing to try.",
+	"The first day's card under the clock, and the short lesson card the first time you try fishing, skiing, a trade and the rest.",
 	"How much room climbing cruxes, casting, reeling, the cables, trail work and the slackline give you. Relaxed and Gentle slow them down and widen the green.",
 	"On a climbing crux that wants quick taps, hold the key instead.",
 	"Reach: hold an arrow to reach for a hold and let go to grab it. Tap twice: tap to reach, tap again to grab. Simple: an arrow moves straight onto the hold.",
