@@ -21,7 +21,7 @@ extends RefCounted
 ## beat, so the Journal remembers sightings the player walked past.
 const SIGHTINGS: Array[Dictionary] = [
 	{"quest": "clark_register", "who": "galen_clark",
-		"text": "Nobody has seen the Guardian in a long while. Their camp at Lamon's was standing empty when you pitched your tent in it."},
+		"text": "Nobody has seen the Guardian in a long while. Their camp at Lamon's was standing empty when you moved into Lamon's old cabin beside it."},
 	{"quest": "partner_apron", "who": "james_lamon",
 		"text": "Somebody climbed the Apron at sunrise, a speck on the granite above the orchard. Lamon's first thought was that the Guardian had come back."},
 	{"quest": "eichorn_apron", "who": "jennie_curry",

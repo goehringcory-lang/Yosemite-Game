@@ -482,7 +482,12 @@ func _update_prompt() -> void:
 
 
 ## A quest done: its chime, and warm motes rising round the player.
-func _on_quest_done(_quest: QuestData) -> void:
+func _on_quest_done(quest: QuestData) -> void:
+	# a card for each thing it brings your homestead, so it stands out from
+	# the food and gear
+	for thing: Dictionary in Camp.home_things():
+		if thing.quest == quest.id:
+			toasts.notify("home:" + str(thing.id), HomeIcon.texture(), "Homestead: %s" % thing.name, 1)
 	Sound.play("quest_done", 0.0, 0.0)
 	Rumble.play("quest")
 	if is_instance_valid(_player) and _player.is_inside_tree():

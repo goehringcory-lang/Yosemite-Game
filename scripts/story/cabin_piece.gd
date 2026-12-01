@@ -11,18 +11,24 @@ extends Node2D
 const NAME_PREFIX := "Cabin_"
 ## Where the outside things stand, from the middle of the cabin's front wall
 ## (Cabin.POS).
-const OUTSIDE_AT := {"porch_chair": Vector2(56, 8), "mailbox": Vector2(-122, 30)}
+const OUTSIDE_AT := {"porch_chair": Vector2(56, 8), "mailbox": Vector2(-122, 30), "porch_bench": Vector2(-62, 6),
+	"stone_steps": Vector2(0, 26), "boot_scraper": Vector2(26, 34), "homestead_sign": Vector2(-176, 52)}
 ## Solid footprint by piece (none for things on the wall).
 const FOOTPRINT := {
 	"rope_bed": Vector2(68, 34), "table": Vector2(64, 22), "bookshelf": Vector2(48, 10), "hearth": Vector2(60, 10),
 	"kitchen": Vector2(50, 10), "loft": Vector2(18, 8), "writing_desk": Vector2(40, 14), "register_stand": Vector2(16, 8),
 	"mailbox": Vector2(6, 6), "porch_chair": Vector2(16, 6),
+	"porch_bench": Vector2(40, 6), "homestead_sign": Vector2(6, 6), "zone_chart": Vector2(24, 8),
+	"specimen_drawer": Vector2(34, 10), "easel": Vector2(18, 8), "herbarium_case": Vector2(28, 10),
+	"coat_tree": Vector2(10, 8), "exhibit_card": Vector2(14, 6),
 }
 ## Pieces that hang in the lean-to kitchen (east of x = 480), so only show
 ## once it's built.
 const IN_KITCHEN := ["loop_map"]
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["valley_map", "prints", "loop_map", "pass_print", "trail_permit"]
+const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
+## Things that sit on furniture you already have, and the furniture.
+const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table"}
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -93,17 +99,43 @@ func _ready() -> void:
 		add_child(_light)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
+	if piece.id == "lamon_note":
+		var world := get_tree().get_first_node_in_group("world")
+		if world and world.has_signal("region_changed"):
+			world.region_changed.connect(_on_region_changed)
 	_refresh()
 
 
+## Seconds after you first step in before Lamon's note opens (the place
+## name shows first).
+const NOTE_DELAY := 2.8
+
+
+## The first time you step into the cabin, Lamon's note opens by itself.
+func _on_region_changed(region: Node) -> void:
+	if Camp.note_read or region == null or region.get("region_id") != Cabin.ROOM_REGION:
+		return
+	Camp.note_read = true
+	# after the place name has come and gone across the screen
+	get_tree().create_timer(NOTE_DELAY).timeout.connect(_read_note)
+
+
+func _read_note() -> void:
+	if not is_inside_tree():
+		return
+	get_tree().call_group("hud", "show_info", Camp.LAMON_NOTE_TITLE, Camp.LAMON_NOTE_TEXT)
+
+
 func is_shown() -> bool:
+	if piece.id == "lamon_note":
+		return true
 	# Mary's map hangs in the lean-to kitchen; given before the kitchen is
 	# built, it waits rolled up until there's a wall for it (there's no room
 	# left on the main room's, and it used to hang out in the dark past the
 	# east wall, where nobody could get to it).
 	if piece.id in IN_KITCHEN and not Camp.has("kitchen"):
 		return false
-	return Camp.has(piece.id)
+	return Camp.has(piece.id) and (not ON_TOP.has(piece.id) or Camp.has(ON_TOP[piece.id]))
 
 
 func _refresh() -> void:
@@ -118,6 +150,16 @@ func _refresh() -> void:
 
 
 func _process(delta: float) -> void:
+	if Camp.is_new(piece.id) and visible:
+		_twinkle += delta
+		if fmod(_twinkle, 0.25) < delta:
+			queue_redraw()
+		var scene := get_tree().get_first_node_in_group("world")
+		var player: Node2D = scene.get("player") if scene else null
+		if player and player.is_inside_tree() and is_inside_tree() and player.global_position.distance_to(global_position) < CampPiece.SEEN_REACH:
+			Camp.mark_seen(piece.id)
+			Sparkle.burst(get_parent(), global_position + Vector2(0, -_twinkle_height()), Sparkle.GLOW)
+			queue_redraw()
 	if _light == null or not visible:
 		return
 	# NightLight owns its visibility: turn it down instead
@@ -128,12 +170,45 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+var _twinkle := 0.0
+
+
+func _twinkle_height() -> float:
+	return 96.0 if piece.id in ON_WALL or piece.id == "brownie_shelf" else 46.0
+
+
+func _draw_twinkle() -> void:
+	if not Camp.is_new(piece.id):
+		return
+	var big := int(_twinkle * 4.0) % 2 == 0
+	var c := Vector2(0, -_twinkle_height() - 6.0)
+	var arm := 5.0 if big else 4.0
+	draw_rect(Rect2(c + Vector2(-1, -arm - 1), Vector2(3, arm * 2 + 3)), INK)
+	draw_rect(Rect2(c + Vector2(-arm - 1, -1), Vector2(arm * 2 + 3, 3)), INK)
+	draw_rect(Rect2(c + Vector2(0, -arm), Vector2(1, arm * 2 + 1)), FLAME_HI)
+	draw_rect(Rect2(c + Vector2(-arm, 0), Vector2(arm * 2 + 1, 1)), FLAME_HI)
+
+
 func get_prompt() -> String:
+	if piece.id == "lamon_note":
+		return "Read Lamon's note"
+	if piece.id == "table" and Camp.can_harvest("table"):
+		return "Take a loaf from the bread box"
 	return "Look at the %s" % str(piece.name).to_lower()
 
 
 func interact(_player: Player) -> void:
 	if not is_shown():
+		return
+	if piece.id == "lamon_note":
+		Camp.note_read = true
+		_read_note()
+		return
+	Camp.mark_seen(piece.id)
+	var picked := Camp.harvest(piece.id)
+	if picked != "":
+		Sound.play("pickup", 0.0, 0.08)
+		get_tree().call_group("hud", "show_message", "From the bread box: %s. Bridget Degnan's doing, somehow." % picked)
 		return
 	get_tree().call_group("hud", "show_info", piece.name, Camp.describe(piece.id))
 
@@ -159,6 +234,26 @@ func _draw() -> void:
 		"loop_map": _draw_loop_map()
 		"pass_print": _draw_pass_print()
 		"trail_permit": _draw_permit()
+		"lamon_note": _draw_lamon_note()
+		"porch_bench": _draw_porch_bench()
+		"stone_steps": _draw_stone_steps()
+		"boot_scraper": _draw_boot_scraper()
+		"homestead_sign": _draw_homestead_sign()
+		"quilt": _draw_quilt()
+		"brownie_shelf": _draw_brownie()
+		"field_notebooks": _draw_notebooks()
+		"zone_chart": _draw_zone_chart()
+		"specimen_drawer": _draw_specimen_drawer()
+		"easel": _draw_easel()
+		"exhibit_card": _draw_exhibit_card()
+		"curtains": _draw_curtains()
+		"herbarium_case": _draw_herbarium_case()
+		"rim_jar": _draw_rim_jar()
+		"erratic": _draw_erratic()
+		"hetch_sketch": _draw_hetch_sketch()
+		"letter_rack": _draw_letter_rack()
+		"coat_tree": _draw_coat_tree()
+	_draw_twinkle()
 
 
 func _shadow(width: float, height := 6.0) -> void:
@@ -454,3 +549,229 @@ func _draw_register() -> void:
 	for y in [-34.0, -32.0, -30.0]:
 		draw_rect(Rect2(-8, y, 6, 1), Color("8a8070"))
 		draw_rect(Rect2(3, y, 6, 1), Color("8a8070"))
+
+
+# ------------------------------------------------- the homestead's additions
+
+const GRANITE := CampPiece.GRANITE
+const GRANITE_HI := CampPiece.GRANITE_HI
+const GRANITE_SHADE := CampPiece.GRANITE_SHADE
+const GRANITE_DARK := CampPiece.GRANITE_DARK
+const CREAM := Color("ece2c4")
+const PARKS_BROWN := Color("6a4426")
+
+
+func _draw_porch_bench() -> void:
+	_shadow(42, 6)
+	_box(Rect2(-20, -14, 40, 4), WOOD_HI)
+	_box(Rect2(-20, -24, 40, 3), WOOD)
+	for x: float in [-18.0, 16.0]:
+		draw_rect(Rect2(x, -21, 2, 21), WOOD_DARK)
+
+
+func _draw_stone_steps() -> void:
+	for i in 3:
+		var s := Rect2(-17 + i * 2, -10 + i * 5, 34 - i * 4, 5)
+		draw_rect(s.grow(1), INK)
+		draw_rect(s, GRANITE if i % 2 == 0 else GRANITE_SHADE)
+		draw_rect(Rect2(s.position, Vector2(s.size.x, 1)), GRANITE_HI)
+		draw_rect(Rect2(s.position.x + 6 + i * 5, s.position.y + 2, 3, 1), GRANITE_DARK)
+
+
+func _draw_boot_scraper() -> void:
+	_box(Rect2(-7, -5, 14, 5), GRANITE_SHADE)
+	draw_rect(Rect2(-5, -10, 2, 6), IRON)
+	draw_rect(Rect2(3, -10, 2, 6), IRON)
+	draw_rect(Rect2(-5, -10, 10, 2), IRON_HI)
+
+
+func _draw_homestead_sign() -> void:
+	_shadow(14, 4)
+	draw_rect(Rect2(-2, -30, 4, 30).grow(1), INK)
+	draw_rect(Rect2(-2, -30, 4, 30), PARKS_BROWN)
+	# a routed board in the camps' brown and cream, pointing to the cabin
+	var board := PackedVector2Array([Vector2(-24, -42), Vector2(20, -42), Vector2(27, -36), Vector2(20, -30), Vector2(-24, -30)])
+	var rim := PackedVector2Array([Vector2(-25, -43), Vector2(21, -43), Vector2(29, -36), Vector2(21, -29), Vector2(-25, -29)])
+	draw_colored_polygon(rim, INK)
+	draw_colored_polygon(board, PARKS_BROWN)
+	draw_rect(Rect2(-21, -39, 36, 1), CREAM)
+	draw_rect(Rect2(-21, -36, 26, 1), CREAM)
+	draw_rect(Rect2(8, -36, 1, 1), CREAM)
+	draw_rect(Rect2(10, -36, 2, 1), Color(CREAM, 0.6))
+
+
+func _draw_quilt() -> void:
+	# patchwork over the blanket, a blue lake in the middle (bed at y - 2)
+	var r := Rect2(-10, -36, 42, 30)
+	draw_rect(r.grow(1), INK)
+	var patches := [Color("c8a050"), Color("e8dcc0"), Color("6a8a5a"), Color("b85a48"), Color("e8dcc0"), Color("8a6a9a")]
+	for row in 5:
+		for col in 7:
+			draw_rect(Rect2(r.position.x + col * 6, r.position.y + row * 6, 6, 6), patches[(row * 3 + col) % patches.size()])
+	draw_rect(Rect2(4, -27, 14, 10), Color("4a7ab0"))
+	draw_rect(Rect2(6, -26, 6, 1), Color("8ab4dc"))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), Color(1, 1, 1, 0.25))
+
+
+func _draw_brownie() -> void:
+	# on top of the bookshelf (its top is 2 px above this): the little box
+	# camera and the album leaned against it
+	_box(Rect2(-18, -94, 9, 8), Color("2a2a2a"))
+	draw_circle(Vector2(-13, -90), 2.0, Color("6a7a8a"))
+	draw_rect(Rect2(-17, -95, 3, 1), Color("4a4a4a"))
+	_box(Rect2(0, -97, 14, 11), Color("4a3a2a"))
+	draw_rect(Rect2(3, -94, 8, 5), CREAM)
+
+
+func _draw_notebooks() -> void:
+	# a stack on the left of the desk's slant top
+	for i in 3:
+		var y := -43.0 - i * 3.0
+		_box(Rect2(-20 + i, y, 9, 3), [Color("2a3a5a"), Color("5a3a2a"), Color("3a5a3a")][i])
+
+
+func _draw_zone_chart() -> void:
+	_shadow(26, 5)
+	# a folding stand, and the chart on it in bands, foothill to crest
+	draw_line(Vector2(-10, 0), Vector2(-4, -44), WOOD_DARK, 2.0)
+	draw_line(Vector2(10, 0), Vector2(4, -44), WOOD_DARK, 2.0)
+	var r := Rect2(-12, -48, 24, 32)
+	draw_rect(r.grow(1), INK)
+	var bands := [Color("e8e4dc"), Color("8c877c"), Color("4a6a3a"), Color("3a5a4a"), Color("6a8a3a"), Color("c8b070")]
+	for i in bands.size():
+		draw_rect(Rect2(r.position.x, r.position.y + i * 5.33, r.size.x, 6), bands[i])
+	draw_line(Vector2(-12, -16), Vector2(0, -46), Color(INK, 0.6), 1.0)
+	draw_line(Vector2(0, -46), Vector2(12, -16), Color(INK, 0.6), 1.0)
+	for at: Vector2 in [Vector2(-6, -26), Vector2(3, -36), Vector2(5, -22)]:
+		draw_rect(Rect2(at, Vector2(1, 1)), Color("c83a2a"))
+
+
+func _draw_specimen_drawer() -> void:
+	_shadow(38, 6)
+	var r := Rect2(-17, -40, 34, 38)
+	_box(r, Color("5a3a22"))
+	for row in 5:
+		for col in 2:
+			var d := Rect2(-15 + col * 16, -38 + row * 7, 14, 6)
+			draw_rect(d, Color("6a4a2e"))
+			draw_rect(Rect2(d.position.x + 5, d.position.y + 2, 4, 2), Color("c8a050"))
+	for x: float in [-15.0, 13.0]:
+		draw_rect(Rect2(x, -2, 2, 2), WOOD_DARK)
+
+
+func _draw_easel() -> void:
+	_shadow(20, 5)
+	draw_line(Vector2(-8, 0), Vector2(0, -46), WOOD, 2.0)
+	draw_line(Vector2(8, 0), Vector2(0, -46), WOOD, 2.0)
+	draw_line(Vector2(0, 0), Vector2(1, -40), WOOD_DARK, 1.0)
+	var r := Rect2(-10, -42, 20, 16)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, Color("e8dcc0"))
+	# a half-done study: the far wall in warm light, sky still blank
+	draw_rect(Rect2(-9, -34, 18, 7), Color("c8a070"))
+	draw_rect(Rect2(-9, -34, 10, 2), Color("f0c890"))
+	draw_rect(Rect2(-10, -26, 20, 2), WOOD_DARK)
+	# the paint box on the floor
+	_box(Rect2(4, -5, 10, 5), Color("7a4a2a"))
+
+
+func _draw_exhibit_card() -> void:
+	_shadow(16, 4)
+	draw_line(Vector2(-5, 0), Vector2(-2, -24), WOOD_DARK, 1.0)
+	draw_line(Vector2(5, 0), Vector2(2, -24), WOOD_DARK, 1.0)
+	var r := Rect2(-7, -26, 14, 18)
+	draw_rect(r.grow(2), INK)
+	draw_rect(r.grow(1), Color("2a2a2a"))
+	draw_rect(r, CREAM)
+	for i in 4:
+		draw_rect(Rect2(-5, -23 + i * 4, 10 - (i % 2) * 3, 1), Color("4a4a4a"))
+
+
+func _draw_curtains() -> void:
+	# gingham either side of the kitchen window (window: -80 to -34)
+	for x: float in [-21.0, 13.0]:
+		var r := Rect2(x, -82, 8, 44)
+		draw_rect(r.grow(1), INK)
+		draw_rect(r, Color("f4eee4"))
+		for gy in range(0, 44, 4):
+			for gx in range(0, 8, 4):
+				if (gx / 4 + gy / 4) % 2 == 0:
+					draw_rect(Rect2(x + gx, -82 + gy, 2, 2), Color("c83a3a"))
+	draw_line(Vector2(-22, -83), Vector2(22, -83), WOOD_DARK, 1.0)
+
+
+func _draw_herbarium_case() -> void:
+	_shadow(30, 6)
+	_box(Rect2(-14, -26, 28, 24), Color("6a7a6a"))
+	draw_rect(Rect2(-12, -24, 24, 2), Color("8a9a8a"))
+	# a pressed sheet on top, a plant on it
+	draw_rect(Rect2(-10, -31, 16, 6).grow(1), INK)
+	draw_rect(Rect2(-10, -31, 16, 6), PAPER)
+	draw_line(Vector2(-6, -26), Vector2(-2, -30), Color("4a7a3a"), 1.0)
+	draw_rect(Rect2(-2, -31, 2, 2), Color("c86aa0"))
+	draw_rect(Rect2(-2, -12, 4, 3), IRON_HI)
+
+
+func _draw_rim_jar() -> void:
+	# on the table, by the loaf (table top is 2 px above this)
+	draw_rect(Rect2(-1, -36, 7, 9).grow(1), INK)
+	draw_rect(Rect2(-1, -36, 7, 9), Color(0.75, 0.85, 0.85, 0.8))
+	draw_rect(Rect2(-1, -36, 2, 9), Color(1, 1, 1, 0.5))
+	draw_line(Vector2(1, -36), Vector2(-2, -44), Color("4a6a3a"), 1.0)
+	draw_line(Vector2(3, -36), Vector2(3, -46), Color("4a6a3a"), 1.0)
+	draw_line(Vector2(5, -36), Vector2(8, -43), Color("4a6a3a"), 1.0)
+	draw_rect(Rect2(-3, -45, 2, 2), Color("e8d050"))
+	draw_rect(Rect2(2, -48, 2, 2), Color("c84a6a"))
+	draw_rect(Rect2(7, -44, 2, 2), Color("e8e0f0"))
+
+
+func _draw_erratic() -> void:
+	_shadow(12, 4)
+	draw_circle(Vector2(0, -4), 5.0, INK)
+	draw_circle(Vector2(0, -4), 4.0, GRANITE_SHADE)
+	draw_circle(Vector2(-1, -5), 2.5, GRANITE_HI)
+
+
+func _draw_hetch_sketch() -> void:
+	var r := Rect2(-11, -80, 22, 18)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, PAPER)
+	# Kolana Rock, the valley floor, a fall on the right, in pencil
+	draw_colored_polygon(PackedVector2Array([Vector2(-10, -64), Vector2(-6, -76), Vector2(-2, -66), Vector2(-2, -64)]), Color("9a9a9a"))
+	draw_line(Vector2(-10, -66), Vector2(10, -66), Color("8a8a8a"), 1.0)
+	draw_line(Vector2(6, -78), Vector2(6, -67), Color("b0b0b0"), 1.0)
+	draw_rect(Rect2(-1, -62, 1, 4), IRON_HI)
+
+
+func _draw_letter_rack() -> void:
+	_shadow(12, 4)
+	draw_rect(Rect2(-1, -22, 2, 22), WOOD_DARK)
+	_box(Rect2(-7, -30, 14, 12), WOOD)
+	for i in 3:
+		draw_rect(Rect2(-6, -29 + i * 4, 12, 1), WOOD_DARK)
+	draw_rect(Rect2(-4, -31, 5, 3), PAPER)
+	draw_rect(Rect2(1, -27, 5, 3), Color("e8d8b0"))
+	draw_rect(Rect2(-3, -31, 1, 1), Color("c83a2a"))
+
+
+func _draw_coat_tree() -> void:
+	_shadow(16, 4)
+	draw_rect(Rect2(-1, -56, 3, 56).grow(1), INK)
+	draw_rect(Rect2(-1, -56, 3, 56), WOOD)
+	for x: float in [-6.0, 4.0]:
+		draw_rect(Rect2(x, -54, 3, 2), WOOD_DARK)
+	draw_rect(Rect2(-6, -2, 13, 2), WOOD_DARK)
+	# the ranger's slicker, yellow-brown rubber
+	draw_colored_polygon(PackedVector2Array([Vector2(-4, -52), Vector2(4, -52), Vector2(7, -24), Vector2(-7, -24)]), INK)
+	draw_colored_polygon(PackedVector2Array([Vector2(-3, -51), Vector2(3, -51), Vector2(6, -25), Vector2(-6, -25)]), Color("b8963a"))
+	draw_rect(Rect2(-3, -51, 2, 26), Color("d0b050"))
+
+
+func _draw_lamon_note() -> void:
+	# a sheet tacked to the log wall with one nail
+	var r := Rect2(-5, -76, 11, 14)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, PAPER)
+	for i in 4:
+		draw_rect(Rect2(-3, -73 + i * 3, 7 - (i % 2) * 2, 1), Color("6a6a7a"))
+	draw_rect(Rect2(0, -77, 1, 2), IRON)

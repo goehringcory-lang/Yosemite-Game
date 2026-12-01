@@ -1,5 +1,6 @@
 extends StaticBody2D
-## Your campsite tent. Interact with it to sleep and start the next day.
+## Something you sleep in at home (your cabin's bed, CabinBed, extends it).
+## Interact with it to sleep and start the next day.
 ##
 ## While the snow has shut the Tioga Road and the story is waiting on the
 ## high country (QuestLog.snowed_in), it also offers to sleep straight
@@ -12,9 +13,8 @@ signal rest_requested(nights: int)
 
 func interact(player: Player) -> void:
 	# the supper after the finale ends when you turn in
-	var feast := GuardianFeast.at(get_tree())
-	if feast:
-		await feast.finish()
+	if GuardianFeast.is_pending():
+		await GuardianFeast.end_supper(get_tree())
 		sleep_requested.emit()
 		return
 	var nights := Park.nights_until_open("tioga_road") if QuestLog.snowed_in() else 0

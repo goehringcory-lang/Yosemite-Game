@@ -3,7 +3,7 @@ extends Node2D
 ## After the looking-glass: everyone walks you home from the cave, and
 ## there's a supper round the fire at your camp (the Ahwahnee's chef brings
 ## the kitchen). You can talk to each of them once, and the sign goes up:
-## the Guardian's camp. When you're ready, sleep in your tent: the credits
+## the Guardian's camp. When you're ready, turn in at your cabin: the credits
 ## roll, and in the morning the Guardian's Year begins.
 ##
 ## It's waiting from the moment the finale is done until you've slept
@@ -22,7 +22,7 @@ const NAME := "GuardianFeast"
 ## Each guest's one line at the supper: [character id, line].
 const LINES := [
 	["galen_clark", "Sit down, Guardian. No, there. That's your fire. I'll take the stump."],
-	["james_lamon", "First night you pitched here I nearly told you whose spot it was. Glad I didn't. You'd have moved."],
+	["james_lamon", "First night you slept in my old cabin I nearly told you whose spot it was out front. Glad I didn't. You'd have moved."],
 	["jennie_curry", "There. The Guardian has a camp. David would have put a sign up the first day, and spelled it wrong."],
 	["ahwahnee_chef", "Bread, a roast, and a pudding in your own Dutch oven, if you've got one. Don't tell the hotel."],
 	["enid_michael", "Look at that bird bath. You'll have a junco in it at dawn, and a field guide's worth of company by summer."],
@@ -147,19 +147,24 @@ func _seat_guests() -> void:
 static func arrival_lines() -> Array[Dictionary]:
 	return GuardianMirror.narrate([
 		"Everyone walks you home: down the talus, across the meadow in the last light, to your camp under the oaks.",
-		"Somebody has lit your fire. The Ahwahnee's chef has brought the kitchen. There's a new sign by your tent, carved by a lot of people and not very well: THE GUARDIAN'S CAMP.",
+		"Somebody has lit your fire. The Ahwahnee's chef has brought the kitchen. There's a new sign by your cabin door, carved by a lot of people and not very well: THE GUARDIAN'S CAMP.",
 	])
 
 
-const HINT := "Talk to everyone round the fire. When you're ready, sleep in your tent."
+const HINT := "Talk to everyone round the fire. When you're ready, go to bed in your cabin."
 
 
 ## Ends the supper: the game's last words, the credits, and the guests go
-## home. The tent then puts you to bed as usual.
+## home. Your bed then puts you to bed as usual.
 func finish() -> void:
+	await end_supper(get_tree())
+
+
+## [method finish] from anywhere (your bed is indoors, away from the fire).
+static func end_supper(tree: SceneTree) -> void:
 	if not is_pending():
 		return
-	var world := get_tree().get_first_node_in_group("world")
+	var world := tree.get_first_node_in_group("world")
 	var player: Player = world.player if world else null
 	var headless := DisplayServer.get_name() == "headless"
 	if player and not headless:
@@ -170,7 +175,7 @@ func finish() -> void:
 	if not QuestLog.is_unlocked(FEAST_DONE):
 		QuestLog.unlocks.append(FEAST_DONE)
 	if not headless:
-		await EndCredits.roll(get_tree()).finished
+		await EndCredits.roll(tree).finished
 	QuestLog.changed.emit()
 	if player:
 		player.can_act = true

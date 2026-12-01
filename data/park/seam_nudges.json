@@ -12,7 +12,7 @@
 	},
 	"curry_village": {
 		"EastRoad": 32,
-		"WestRoad": -6
+		"WestRoad": -1
 	},
 	"el_capitan_meadow": {
 		"ToLeidigMeadow": -1
@@ -26,7 +26,7 @@
 		"ToUpperPines": 35
 	},
 	"housekeeping_camp": {
-		"ToCurry": 6,
+		"ToCurry": 1,
 		"ToVillage": -4
 	},
 	"leidig_meadow": {
