@@ -69,7 +69,17 @@ func _before_rounds() -> Array:
 func test_definitions() -> void:
 	var quest := QuestLog.get_quest(GuardianRounds.QUEST)
 	check(quest != null and quest.main_line and quest.giver == "galen_clark", "the rounds are Galen Clark's, on the main line")
-	check(quest != null and "muir_cathedral" in quest.requires and quest.offered_in == 2, "offered in summer, once you've been up to Tuolumne")
+	check(quest != null and "muir_cathedral" in quest.requires and quest.offered_in == 6, "offered in summer and fall (the camps open till Fall 10), once you've been up to Tuolumne")
+	var season := GameClock.season
+	var day := GameClock.day
+	GameClock.season = GameClock.Season.FALL
+	GameClock.day = 5
+	var early_fall := QuestLog.offered_now(quest)
+	GameClock.day = HighSierraCamps.FALL_DAYS_OPEN + 1
+	var late_fall := QuestLog.offered_now(quest)
+	GameClock.season = season
+	GameClock.day = day
+	check(quest != null and quest.camps_open and early_fall and not late_fall, "Clark hands them over in early fall too, but not once the crews have gone down")
 	check(GuardianRounds.QUEST in QuestLog.get_quest(QuestLog.FINALE_QUEST).requires, "the cave waits on the rounds")
 	check(GuardianRounds.QUEST in QuestLog.HIGH_COUNTRY_QUESTS, "the tent can sleep you through to the thaw for them")
 	var ids := HighSierraStory.camps().map(func(c: Dictionary) -> String: return c.id)

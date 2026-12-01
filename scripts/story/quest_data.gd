@@ -76,6 +76,11 @@ extends Resource
 ## Seasons the giver offers this quest in (none ticked = any season). Once
 ## it's started it can be finished in any season.
 @export_flags("Spring", "Summer", "Fall", "Winter") var offered_in := 0
+## Offered only while the High Sierra Camps are open (summer, and fall up to
+## HighSierraCamps.FALL_DAYS_OPEN), within [member offered_in]: the camp
+## stories run into early fall, but nobody hands you one after the crews
+## have gone down.
+@export var camps_open := false
 ## What the giver says while the quest is ready except for the season, so
 ## the player knows to come back ("Come and see me when the snow flies").
 @export var out_of_season: PackedStringArray

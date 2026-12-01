@@ -191,7 +191,7 @@ const RESIDENCY: Array[Dictionary] = [
 	{"name": "Seasonal", "need": 10},
 	{"name": "Local", "need": 22},
 	{"name": "Resident", "need": 38, "winter": true},
-	{"name": "Old-timer", "need": 58, "winter": true},
+	{"name": "Old-timer", "need": 66, "winter": true},
 ]
 
 ## What every main-line quest leaves on the keepsake shelf: name, a few
@@ -337,6 +337,15 @@ const CABIN: Array[Dictionary] = [
 	{"id": "coat_tree", "name": "Coat tree", "quest": "hodges_patrol_log", "from": "clare_hodges", "where": "inside", "pos": Vector2(128, 336),
 		"got": "a coat tree by your door, with a ranger's slicker on it",
 		"text": "A bentwood coat tree with an old ranger's rubber slicker on it, and room for your own things. Hodges says the patrol log is full of troopers who got rained on. She'd rather you didn't."},
+	{"id": "snowshoes", "name": "Snowshoes", "quest": "clark_under_arches", "from": "galen_clark", "where": "inside", "pos": Vector2(34, 198),
+		"got": "Galen Clark's old snowshoes, for winter walks to the Arches",
+		"text": "Ash frames laced with rawhide, leaned against the wall by the bookshelf. Galen Clark wore them between Wawona and the Valley in the deep winters, when nobody else came in. He says they know the way to the talus better than he does now."},
+	{"id": "rail_lantern", "name": "Brakeman's lantern", "quest": "bellamy_winter_train", "from": "arthur_bellamy", "where": "inside", "pos": Vector2(724, 206),
+		"got": "a brakeman's lantern off the Winter Express, by your window",
+		"text": "A red-globed railroad lantern from the Yosemite Valley Railroad, its bail worn bright. Arthur Bellamy says it rode the last car down to El Portal every winter night for twenty years, and it's earned a warm window."},
+	{"id": "mule_bell", "name": "Mule bell", "quest": "clark_guardian_rounds", "from": "galen_clark", "where": "inside", "pos": Vector2(344, 344),
+		"got": "a packer's mule bell on a post by your door, sent down with the last page",
+		"text": "A brass bell on a leather strap, hung from a post by the door. The camp crews sent it down the trail with the last of the pages, and Galen Clark passed it on. Ring it when you're home, the packers say, so the camp knows."},
 ]
 
 ## How many kinds of thing the camp chest holds, and how many more once the
