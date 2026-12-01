@@ -613,7 +613,7 @@ func _check_script_literals() -> void:
 	# Tests that try an unknown ID on purpose.
 	var on_purpose := {"tests/fishing_test.gd": ["rainbow_trout"], "tests/valley_life_test.gd": ["rainbow_trout"],
 		"tests/cooking_test.gd": ["meal.bad"], "tests/guardian_rounds_test.gd": ["rounds_page_"],
-		"tests/data_refs_test.gd": ["typo"]}
+		"tests/data_refs_test.gd": ["typo"], "tests/inventory_food_test.gd": ["not_a_thing"]}
 	var problems: Array[String] = []
 	for path in _gd_files("res://"):
 		var text := FileAccess.get_file_as_string(path)
