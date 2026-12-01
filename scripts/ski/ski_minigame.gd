@@ -184,10 +184,20 @@ func begin(id := "") -> void:
 	last_medal = 0
 	_set_phase(Phase.SKI)
 	Sound.play("step_snow_1", -2.0)
+	# the first runs, a card names the turns, the tuck and flow (Lessons)
+	Lessons.begin("skiing")
+	_turned = 0
+
+
+## Which ways you've turned this run, for the lesson (1 left, 2 right).
+var _turned := 0
 
 
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
+	# the card only over the run itself
+	if Lessons.current() == "skiing":
+		Lessons.wait(phase != Phase.SKI)
 	_phase_age = 0.0
 
 
@@ -226,6 +236,7 @@ func step(dt: float, steer: float, pull := 0.0) -> void:
 	if _phase != Phase.SKI:
 		return
 	state.step(dt, steer, pull)
+	_teach(steer, pull)
 	# the view leads a little in the direction you're going
 	var want := Vector2(lerpf(state.x, state.center(state.y), 0.35), state.y)
 	_cam.x = lerpf(_cam.x, want.x, minf(1.0, dt * 3.0))
@@ -270,6 +281,21 @@ func _on_event(e: Dictionary) -> void:
 			_say("too_fast")
 		"down":
 			_finish_run()
+
+
+## The skiing lesson's steps: a turn each way, a tuck or a check, and a
+## flow of three linked turns.
+func _teach(steer: float, pull: float) -> void:
+	if Lessons.current() != "skiing":
+		return
+	if absf(steer) > 0.5:
+		_turned |= 1 if steer < 0.0 else 2
+		if _turned == 3:
+			Lessons.did("skiing", "turn")
+	if absf(pull) > 0.5:
+		Lessons.did("skiing", "speed")
+	if state.flow >= 3:
+		Lessons.did("skiing", "flow")
 
 
 ## Down at the lodge: scores the run and opens the results card.
@@ -364,6 +390,7 @@ func _input(event: InputEvent) -> void:
 
 ## Closes the screen.
 func leave() -> void:
+	Lessons.stop("skiing")
 	set_process(false)
 	set_process_input(false)
 	Sound.play("ui_close")

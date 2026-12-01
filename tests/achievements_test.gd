@@ -225,9 +225,13 @@ func test_logbook_tab(world: Node) -> void:
 	check(page.contains("Achievements: %d of %d" % [Achievements.count(), Achievements.total()]), "the Logbook counts the achievements")
 	check(page.contains("Summits: %d of %d" % [Achievements.summit_count(), Achievements.SUMMITS.size()]) and page.contains("El Capitan, 7,573 ft"),
 		"...lists the summits with their heights")
-	check(page.contains("Firefall Slab") and page.contains("sent 2 times") and page.contains("No falls, fastest: 1 h 20 min"),
-		"...the climbs sent, with repeats and the best send")
-	check(page.contains("Fish caught: %d" % Achievements.fish_count()) and page.contains("biggest 15 in"), "...and the fish caught")
+	check(page.contains("Firefall Slab") and page.contains("Sent 2 times, no falls, fastest 1 h 20 min."),
+		"...the guidebook's ticks carry each send's record: repeats and the best send")
+	check(journal.chapter_name(journal.chapter()) == "Climbs", "the Logbook opens on its Climbs chapter")
+	journal.show_tab(Journal.Tab.WILDLIFE)
+	var fish: Array = journal._slot_items.filter(func(i: Dictionary) -> bool: return "Landed " in str(i.description))
+	check(not fish.is_empty() and fish.any(func(i: Dictionary) -> bool: return "the biggest 15 in" in i.description), "...and each fish's slot carries its catch record")
+	journal.show_tab(Journal.Tab.LOGBOOK)
 	check(journal._footer.text.contains("[L/Esc] Close"), "its footer names its key (%s)" % journal._footer.text)
 	journal.close()
 	await get_tree().process_frame
