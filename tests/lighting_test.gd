@@ -287,7 +287,11 @@ func test_lit_sprites() -> void:
 	await _frames(2)
 	check(not sun.enabled, "the sun's light is out at night")
 	var glow := world.get_node("AirGlow") as AirGlow
-	check(glow.environment.glow_enabled and glow.environment.glow_intensity > 0.5, "the lamps glow in the night air (%.2f)" % glow.environment.glow_intensity)
+	check(glow.intensity > 0.5 and glow.evening > 0.4, "the lamps glow in the night air (%.2f)" % glow.intensity)
+	var grade := (world.get_node("Atmosphere").get_child(0) as ColorRect).material as ShaderMaterial
+	check(grade.shader.resource_path.ends_with("atmosphere_glow.gdshader") and float(grade.get_shader_parameter("glow_intensity")) > 0.5,
+			"...laid in by the outdoor grade, in the 2D canvas")
+	check(world.get_viewport().find_children("*", "WorldEnvironment", true, false).is_empty(), "with no 3D pipeline under the 2D picture")
 	var halos := 0
 	for node in world.region.find_children("Halo", "Sprite2D", true, false):
 		if (node as Sprite2D).visible:
@@ -295,7 +299,8 @@ func test_lit_sprites() -> void:
 	check(halos == 0, "the real glow takes over from the halo sprites (%d still shown)" % halos)
 	set_date(SUMMER, 14, 12)
 	await _frames(2)
-	check(glow.environment == null, "nothing glows by day, and the 2D picture skips the 3D pipeline")
+	check(not glow.glowing() and grade.shader.resource_path.ends_with("atmosphere.gdshader"),
+			"nothing glows by day, and the grade skips the glow's blurred copies of the screen")
 
 
 ## Every region under the sky is lit like Curry Village.
@@ -350,7 +355,8 @@ func test_indoors() -> void:
 	# full glow and the direct PointLight2D is trimmed, so check the full glow.
 	check(stove != null and stove.gi_energy > 0.5, "the stove lights the room at night (%.2f)" % (stove.gi_energy if stove else 0.0))
 	check(lantern.energy < 0.05, "the lantern still stays out indoors at night")
-	check((world.get_node("AirGlow") as AirGlow).environment.glow_enabled, "the firelight glows indoors at night")
+	var room_glow := world.get_node("AirGlow") as AirGlow
+	check(room_glow.glowing() and room_glow.get_node("GlowRect").visible, "the firelight glows indoors at night, drawn by the glow's own layer")
 	await world.go_to_region("curry_village", "store_door")
 	await _frames(3)
 	check(not room.visible and RoomLight.level == 0.0, "back outside, the room's dimming is gone")
