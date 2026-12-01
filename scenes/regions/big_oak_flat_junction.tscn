@@ -1138,14 +1138,6 @@ collision_mask = 0
 texture = ExtResource("21_f28m3")
 offset = Vector2(0, -24)
 
-[node name="PlantLupine74" type="StaticBody2D" parent="Entities" unique_id=1800256100]
-position = Vector2(602.2391, 854.8029)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine74" unique_id=273373203]
-texture = ExtResource("21_f28m3")
-offset = Vector2(0, -24)
-
 [node name="PlantTallGrassA75" type="StaticBody2D" parent="Entities" unique_id=311380720]
 position = Vector2(693.0959, 862.1375)
 collision_mask = 0
@@ -1584,14 +1576,6 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantFernA129" unique_id=519524113]
 texture = ExtResource("25_5uflc")
-offset = Vector2(0, -26)
-
-[node name="PlantFernB130" type="StaticBody2D" parent="Entities" unique_id=598629248]
-position = Vector2(76.1206, 574.1464)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/PlantFernB130" unique_id=1249277261]
-texture = ExtResource("24_tm8kg")
 offset = Vector2(0, -26)
 
 [node name="PlantFernA131" type="StaticBody2D" parent="Entities" unique_id=485530721]
