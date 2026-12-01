@@ -1242,7 +1242,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_eaw8l")
 
 [node name="MaclureSign" type="StaticBody2D" parent="Entities" unique_id=67316456]
-position = Vector2(848, 3232)
+position = Vector2(848, 3360)
 collision_mask = 0
 script = ExtResource("8_7k25b")
 title = "Mount Maclure"

@@ -2071,7 +2071,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_bt4mk")
 
 [node name="MammothPeakSign" type="StaticBody2D" parent="Entities" unique_id=836426730]
-position = Vector2(2256, 1440)
+position = Vector2(2000, 1440)
 collision_mask = 0
 script = ExtResource("9_hbk74")
 title = "Mammoth Peak"

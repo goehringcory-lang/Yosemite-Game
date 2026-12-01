@@ -1215,6 +1215,7 @@ godot --headless --path . res://tests/story_test.tscn
 godot --headless --path . res://tests/world_story_test.tscn
 godot --headless --path . res://tests/cast_test.tscn
 godot --headless --path . res://tests/climb_access_test.tscn   # every climb can be walked to, at the foot of a wall
+godot --headless --path . res://tests/reach_everything_test.tscn   # everything you can press, and every press-book plant, can be walked to
 godot --headless --path . res://tests/climb_test.tscn   # every route, every piece of gear
 godot --headless --path . res://tests/climb_checks_test.tscn   # the King Swing, nailing a pin, hauling the bag, a layback
 xvfb-run -a godot --path . res://tests/climb_screen_test.tscn   # plays all 14 on the real screen (needs a window)

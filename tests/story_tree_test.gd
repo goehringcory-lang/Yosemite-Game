@@ -35,6 +35,7 @@ func _ready() -> void:
 	test_read_back()
 	test_gathering()
 	test_last_page()
+	test_rounds_out_of_season()
 
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -260,3 +261,30 @@ func test_last_page() -> void:
 		finish(["clark_guardian_rounds"])
 	var main := QuestLog.main_objective()
 	check(not main.is_empty() and main.objective.contains("Royal Arches"), "and so does the main story's step (%s)" % main.get("objective", ""))
+
+
+## The Rounds are only given in summer. The rest of the year the main story's
+## card names what can be done now (the last page's side stories), not
+## "talk to Galen Clark", and Clark says both: come back in summer, and who
+## to go and see meanwhile.
+func test_rounds_out_of_season() -> void:
+	new_game()
+	GameClock.season = GameClock.Season.FALL
+	finish_chain("muir_glacier")
+	finish_chain("muir_cathedral")
+	var main := QuestLog.main_objective()
+	check(not main.is_empty() and main.quest.id == "clark_last_page" and main.objective.contains("Tenaya"),
+		"out of summer the card points past the Rounds to the last page's people (%s)" % main.get("objective", ""))
+	# (Clark's other errands done, so he has only the Rounds to talk about)
+	for quest: QuestData in QuestLog.QUESTS:
+		if quest.giver == "galen_clark" and not quest.id in ["clark_guardian_rounds", "clark_last_page", "lost_guardian"]:
+			finish([quest.id])
+	var lines := QuestLog.talk_to("galen_clark")
+	check(said(lines, "summer") and said(lines, "Tenaya Creek"), "and Clark says when to come back and who to see meanwhile (%s)" % [lines.map(func(l): return l.text)])
+	finish_chain("clark_last_page")
+	main = QuestLog.main_objective()
+	check(not main.is_empty() and main.quest.id == "clark_guardian_rounds" and main.objective.begins_with("In summer, talk to Galen Clark"),
+		"with only the Rounds left, the card says to come in summer (%s)" % main.get("objective", ""))
+	GameClock.season = GameClock.Season.SUMMER
+	main = QuestLog.main_objective()
+	check(main.objective.begins_with("Talk to Galen Clark"), "and in summer, to go and see him (%s)" % main.objective)
