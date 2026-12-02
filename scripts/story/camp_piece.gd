@@ -40,7 +40,7 @@ const FOOTPRINT := {
 	"chest": Vector2(26, 10), "gear_rack": Vector2(36, 8), "wall_tent": Vector2(0, 0),
 	"keepsake_shelf": Vector2(44, 8), "print": Vector2(14, 6), "hammock": Vector2(70, 10),
 	"bird_bath": Vector2(22, 8), "woodpile": Vector2(40, 12), "bear_box": Vector2(30, 10),
-	"fish_board": Vector2(8, 6), "press_frames": Vector2(80, 6), "summit_cairn": Vector2(22, 8),
+	"fish_board": Vector2(8, 6), "press_frames": Vector2(80, 6), "summit_cairn": Vector2(22, 8), "curio_shelf": Vector2(30, 8),
 	"guardian_sign": Vector2(10, 6), "lantern": Vector2(6, 6),
 	"field_table": Vector2(34, 10), "string_lights": Vector2(0, 0),
 	"workbench": Vector2(38, 10), "hearth_kettle": Vector2(12, 6),
@@ -539,6 +539,7 @@ func _draw() -> void:
 		"press_frames": _draw_press_frames()
 		"keepsake_shelf": _draw_keepsake_shelf()
 		"summit_cairn": _draw_cairn()
+		"curio_shelf": _draw_curio_shelf()
 		"guardian_sign": _draw_sign()
 		"field_table": _draw_field_table()
 		"string_lights": _draw_string_lights()
@@ -939,6 +940,34 @@ func _keepsake(look: String, at: Vector2) -> void:
 		"tin":
 			draw_rect(Rect2(at + Vector2(0, -4), Vector2(6, 4)), Color("9aa0a0"))
 			draw_rect(Rect2(at + Vector2(0, -4), Vector2(6, 1)), Color("d0d8d8"))
+
+
+## The curio shelf: an apple crate on end, three shelves of what you've
+## found off the trails (Finds.keepsakes), each drawn from its own icon at
+## half size, four to a shelf; more than twelve sit on top and at its foot.
+func _draw_curio_shelf() -> void:
+	_shadow(36, 8)
+	var box := Rect2(-15, -34, 30, 34)
+	draw_rect(box.grow(1), INK)
+	draw_rect(box, WOOD)
+	draw_rect(Rect2(box.position, Vector2(box.size.x, 2)), WOOD_HI)
+	draw_rect(Rect2(-13, -32, 26, 31), WOOD_DARK)
+	for y in [-22.0, -11.0]:
+		draw_rect(Rect2(-14, y, 28, 2), WOOD_HI)
+	draw_rect(Rect2(-14, -1, 28, 1), WOOD)
+	var items := Finds.keepsakes()
+	for i in items.size():
+		var icon := Finds.icon_of(items[i])
+		if icon == null:
+			continue
+		var at: Vector2
+		if i < 12:
+			at = Vector2(-13 + (i % 4) * 6.5, -22.0 + floorf(i / 4.0) * 11.0 - 9.0)
+		elif i < 16:
+			at = Vector2(-13 + (i - 12) * 7.0, -34.0 - 8.0)
+		else:
+			at = Vector2(-26 + (i - 16) * 7.0 + (40.0 if i >= 18 else 0.0), -8.0)
+		draw_texture_rect(icon, Rect2(at, Vector2(8, 8)), false)
 
 
 func _draw_cairn() -> void:

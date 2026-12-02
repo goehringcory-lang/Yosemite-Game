@@ -44,7 +44,14 @@ func _check_list() -> void:
 		for key in ["title", "text"]:
 			check(str(find.get(key, "")) != "", "%s: has a %s" % [id, key])
 		var reward: Dictionary = find.get("reward", {})
-		check(not reward.is_empty(), "%s: gives something" % id)
+		var points: Dictionary = find.get("points", {})
+		check(not reward.is_empty() or Finds.is_keepsake(find) or not points.is_empty(), "%s: gives something, is a keepsake, or points somewhere" % id)
+		if not points.is_empty():
+			var other := Finds.get_find(str(points.get("find", "")))
+			check(not other.is_empty() and other.region != find.region and str(points.get("note", "")).length() > 40,
+				"%s: its note points to a find in another area (%s)" % [id, points.get("find", "")])
+		if Finds.is_keepsake(find) or not points.is_empty():
+			check(ResourceLoader.exists(Finds.ICONS % id), "%s: has its own icon (tools/discovery/keepsake_icons.py)" % id)
 		for reward_id: String in reward:
 			check(Gear.get_gear(reward_id) != null or ItemDB.get_item(reward_id) != null, "%s: its reward %s is an item or gear" % [id, reward_id])
 			check(int(reward[reward_id]) >= 1, "%s: gives at least one %s" % [id, reward_id])
@@ -75,6 +82,15 @@ func _check_list() -> void:
 	for find: Dictionary in Finds.all():
 		cobras += int(find.reward.get("king_cobra", 0))
 	check(cobras >= 1, "some King Cobra is hidden for climbers to find (%d cans)" % cobras)
+	# Detours pay in more than snacks: keepsakes for the curio shelf, and
+	# notes that point the way to another find.
+	check(Finds.keepsake_total() >= 15, "%d finds are keepsakes for the curio shelf (15 or more)" % Finds.keepsake_total())
+	var pointers := Finds.all().filter(func(f: Dictionary) -> bool: return f.has("points"))
+	check(pointers.size() >= 2, "%d finds are notes pointing to another (2 or more)" % pointers.size())
+	# The quiet corners have something too: Crow's Camp at the end of the
+	# Mirror Lake trail and the south-side woods were empty once.
+	for region_id in ["crows_camp", "southside_woods", "happy_isles", "housekeeping_camp", "union_point", "illilouette"]:
+		check(Finds.in_region(region_id).size() >= 2, "%s: holds two finds" % region_id)
 
 
 ## Every find can be walked up to from the area's arrival, and lies off the
@@ -102,6 +118,14 @@ func _check_spots() -> void:
 			check(int(off.get(cell, 99)) >= 1, "%s: lies off the road and trail tiles" % find.id)
 			var spot := region.entities.get_node_or_null("Find_" + str(find.id))
 			check(spot is FindSpot and spot.position == pos, "%s: is laid out in the area" % find.id)
+			# a line of cairns leads to it, off the trail, up to a little short
+			var cairns: Array = find.get("cairns", [])
+			check(not find.get("ducks", false) or not cairns.is_empty(), "%s: has its line of cairns (tools/discovery/cairn_lines.tscn)" % find.id)
+			check(cairns.is_empty() or str(find.get("rumor", "")) == "", "%s: has cairns or a rumor, not both" % find.id)
+			for at: Array in cairns:
+				var cairn_pos := Vector2(at[0], at[1])
+				check(WalkCheck.reaches(walked, cairn_pos) and cairn_pos.distance_to(pos) >= 64.0, "%s: its cairn at %s can be walked to, short of the find" % [find.id, cairn_pos])
+				check(region.entities.get_node_or_null("Cairn_%d_%d" % [int(cairn_pos.x), int(cairn_pos.y)]) is FindCairn, "%s: its cairn at %s stands there" % [find.id, cairn_pos])
 		remove_child(region)
 		region.free()
 
@@ -142,6 +166,25 @@ func _check_taking() -> void:
 	check(not is_instance_valid(spot) or spot.is_queued_for_deletion(), "the spot goes once its find is taken")
 	remove_child(region)
 	region.free()
+	# A keepsake goes on the curio shelf, not in your pack.
+	NewGame.reset()
+	check(not Camp.has("curio_shelf"), "no curio shelf at camp before a keepsake")
+	var items := Inventory.items.duplicate(true)
+	check(Finds.take("happy_isles_ranger_badge"), "taking the Junior Ranger badge works")
+	check(Finds.keepsakes().size() == 1 and Camp.has("curio_shelf"), "it starts the curio shelf at camp")
+	check(Camp.describe("curio_shelf").contains("Junior Ranger Badge"), "and the shelf names it")
+	check(Finds.reward_text(Finds.get_find("happy_isles_ranger_badge")).contains("curio shelf"), "its card says where it goes: %s" % Finds.reward_text(Finds.get_find("happy_isles_ranger_badge")))
+	check(Inventory.items == items, "and nothing lands in your pack")
+	# A note points the way, first among the rumors, until that find is found.
+	check(Finds.take("tenaya_map_scrap"), "taking the penciled map scrap works")
+	var heard := Finds.rumors()
+	check(not heard.is_empty() and heard[0].id == "crows_book_cover" and heard[0].get("noted", false), "its note tops the Logbook's rumors, though you've never been to Crow's Camp")
+	var notes := Finds.save_data()
+	Finds.start_new_game()
+	Finds.load_data(JSON.parse_string(JSON.stringify(notes)))
+	check(Finds.pointed.has("crows_book_cover"), "the note comes back from a save")
+	Finds.take("crows_book_cover")
+	check(Finds.rumors().all(func(f: Dictionary) -> bool: return f.id != "crows_book_cover"), "and goes once you find it")
 	for find: Dictionary in Finds.all():
 		Finds.take(find.id)
 	check(Finds.count() == Finds.total(), "every find can be taken")
