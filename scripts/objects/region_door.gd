@@ -52,6 +52,9 @@ func interact(_player: Player) -> void:
 		get_tree().call_group("hud", "show_message", "It's too late to start on the trail tonight.")
 		Sound.play("ui_back", -6.0)
 		return
+	# a gate swings on its hinge; a trail's own steps are the trip's (TripSounds)
+	if minutes == 0:
+		Sound.play("door", -8.0, 0.06, 0.8)
 	get_tree().call_group("world", "go_to_region", target_region, target_spawn, minutes, {"title": _trail_name(), "on_foot": true})
 
 
