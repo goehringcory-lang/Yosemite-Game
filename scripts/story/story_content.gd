@@ -48,6 +48,8 @@ static func attach(region: Region) -> void:
 			child.owner = null
 			region.entities.add_child(child)
 		overlay.free()
+	# Everyday visitors about the busy places that had nobody (Extras).
+	Extras.dress(region)
 	# A room's dressing, and the hearths, windows and pianos you can use
 	# (after the overlays, so a sign or a person set there keeps the prompt).
 	RoomFixtures.attach(region)

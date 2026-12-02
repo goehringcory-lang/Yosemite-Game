@@ -1,0 +1,49 @@
+{
+	"_about": "Everyday visitors who make busy places look busy (Extras, scripts/story/extras.gd). region -> list of {who (a visitor in data/characters/visitors), near (a marker), offset, doing (Routines activity, or \"\" to stroll), hours \"9:00-18:00\", seasons, roam, face}. Only places that had nobody about; wilderness stays quiet.",
+	"tunnel_view": [
+		{"who": "visitor_painter", "near": "overlook", "offset": [-76, 18], "doing": "work", "hours": "8:00-17:30", "face": "up"},
+		{"who": "visitor_photographer", "near": "overlook", "offset": [84, 22], "doing": "work", "hours": "6:30-19:30", "face": "up"},
+		{"who": "visitor_motorist", "near": "overlook", "offset": [6, 44], "doing": "", "hours": "10:00-17:00", "roam": 40}
+	],
+	"bridalveil_fall": [
+		{"who": "visitor_stage_lady", "near": "fall_base", "offset": [-26, 46], "doing": "", "hours": "9:30-17:00", "roam": 24, "face": "up"},
+		{"who": "visitor_stage_gent", "near": "fall_base", "offset": [-4, 50], "doing": "", "hours": "9:30-17:00", "roam": 24, "face": "up"}
+	],
+	"mariposa_grove": [
+		{"who": "visitor_tourist", "near": "grizzly_giant", "offset": [30, 34], "doing": "", "hours": "9:00-17:30", "roam": 30, "face": "up"},
+		{"who": "visitor_rail_passenger", "near": "grizzly_giant", "offset": [54, 38], "doing": "", "hours": "9:00-17:30", "roam": 20, "face": "up"},
+		{"who": "visitor_camper", "near": "welcome_plaza", "offset": [36, 20], "doing": "meal", "hours": "11:30-14:00"}
+	],
+	"tenaya_lake": [
+		{"who": "visitor_camper", "near": "east_beach", "offset": [-20, 10], "doing": "porch", "hours": "10:00-17:30", "seasons": ["summer", "fall"]},
+		{"who": "visitor_angler", "near": "outlet", "offset": [-30, 36], "doing": "", "hours": "6:00-10:30", "seasons": ["summer", "fall"], "roam": 20}
+	],
+	"taft_point": [
+		{"who": "visitor_photographer", "near": "overlook", "offset": [-36, 30], "doing": "work", "hours": "16:00-20:00", "seasons": ["summer", "fall"], "face": "up"},
+		{"who": "visitor_tourist", "near": "fissures", "offset": [-36, 40], "doing": "", "hours": "10:00-16:00", "seasons": ["summer", "fall"], "roam": 30}
+	],
+	"crane_flat": [
+		{"who": "visitor_motorist", "near": "store", "offset": [40, 30], "doing": "meal", "hours": "8:00-10:00"},
+		{"who": "visitor_camper", "near": "campground", "offset": [16, 20], "doing": "porch", "hours": "15:00-20:00", "seasons": ["summer", "fall"]}
+	],
+	"tuolumne_grove": [
+		{"who": "visitor_store_shopper", "near": "picnic", "offset": [20, 16], "doing": "meal", "hours": "11:30-14:00", "seasons": ["spring", "summer", "fall"]},
+		{"who": "visitor_tourist", "near": "dead_giant", "offset": [26, 40], "doing": "", "hours": "9:30-16:30", "roam": 30, "face": "up"}
+	],
+	"white_wolf": [
+		{"who": "visitor_camper", "near": "campground", "offset": [20, 18], "doing": "porch", "hours": "7:00-20:30", "seasons": ["summer", "fall"]},
+		{"who": "visitor_angler", "near": "middle_fork", "offset": [0, 20], "doing": "", "hours": "6:00-11:00", "seasons": ["summer", "fall"], "roam": 24}
+	],
+	"mirror_lake": [
+		{"who": "visitor_painter", "near": "lakeshore", "offset": [30, 20], "doing": "work", "hours": "7:00-11:30", "seasons": ["spring", "summer"], "face": "up"}
+	],
+	"cathedral_lakes": [
+		{"who": "visitor_backpacker", "near": "upper_lake", "offset": [-40, 36], "doing": "porch", "hours": "12:00-18:30", "seasons": ["summer"]}
+	],
+	"tioga_pass": [
+		{"who": "visitor_motorist", "near": "entrance_station", "offset": [-30, 34], "doing": "", "hours": "9:00-17:00", "seasons": ["summer", "fall"], "roam": 30}
+	],
+	"lyell_canyon": [
+		{"who": "visitor_backpacker", "near": "lyell_fork_camp", "offset": [20, 16], "doing": "meal", "hours": "6:30-9:00", "seasons": ["summer"]}
+	]
+}
