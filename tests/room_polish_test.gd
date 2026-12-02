@@ -5,7 +5,10 @@ extends Node
 ## standing anything where the finale's crowd stands (RoomFixtures,
 ## data/park/room_dressing.json); hearths and stoves warm you against the
 ## winter cold, windows show the hour, pianos play (RoomFixture); and your
-## cabin has its candle and its windows from the first night (CabinRoom).
+## cabin has its candle and its windows from the first night (CabinRoom);
+## and the dressing laid over the thinner rooms (tools/hubs/interiors32/
+## room_dressing.py) stands on the floor, clear of the furniture, the way in
+## from the door, the windows and the room's people, and lights its lamps.
 ## Run: godot --headless --path . res://tests/room_polish_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -39,6 +42,7 @@ func _ready() -> void:
 	test_warmth()
 	test_window_lines()
 	await test_cabin(world)
+	await test_dressing(world)
 
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -68,7 +72,7 @@ func test_wall_lamps(world: Node) -> void:
 	var lamplit := world.get_node_or_null("RoomLight") as RoomLight
 	check(lamplit != null and lamplit.night == lit, "RoomLight takes a lamplit room's darker night on arrival")
 	# the player's own headlamp never counts as the room's light
-	var bare := await go(world, "geology_hut")
+	var bare := await go(world, "bests_studio")
 	var own := 0
 	for light in bare.find_children("*", "PointLight2D", true, false):
 		if RoomLight._counts(light, bare):
@@ -215,3 +219,79 @@ func test_cabin(world: Node) -> void:
 				clear = false
 				print("  the candle is where the ", part.id, " goes")
 	check(clear, "the candle crate keeps clear of the gifts' places")
+
+
+## Every room dressed from the data file (but the cave, checked above): each
+## piece that stands on the floor is on the floor, not in another piece of
+## furniture, not in the way in from the door, not at a window you look out
+## of and not where one of the room's people stands; lanterns and lamps light.
+func test_dressing(world: Node) -> void:
+	GameClock.minutes = 13 * 60
+	var rooms := 0
+	for id: String in RoomFixtures.data():
+		if id == "guardian_cave":
+			continue
+		rooms += 1
+		var room := await go(world, id)
+		var spec: Dictionary = RoomFixtures.data()[id]
+		var names := {}
+		for p: Dictionary in spec.get("pieces", []):
+			names[str(p.name)] = true
+		var solid: Array[Rect2] = []
+		var spots: Array[Vector2] = []
+		for child in room.entities.get_children():
+			if child is CharacterBody2D and child != world.player:
+				spots.append((child as Node2D).position)
+			elif child is RoomFixture and (child as RoomFixture).kind == RoomFixture.Kind.WINDOW:
+				spots.append((child as Node2D).position)
+			elif child is StaticBody2D and not names.has(str(child.name)):
+				var r := _foot_of(child as Node2D)
+				if r.size != Vector2.ZERO:
+					solid.append(r)
+		var door := room.get_node_or_null("Markers/door") as Node2D
+		var blocker := room.get_node_or_null("Blocker") as TileMapLayer
+		var ok := true
+		var lit := true
+		for p: Dictionary in spec.get("pieces", []):
+			var node := room.entities.get_node_or_null(str(p.name)) as Node2D
+			if node == null:
+				ok = false
+				print("  ", id, " ", p.name, " was not laid")
+				continue
+			if p.has("light") and node.get_node_or_null("NightLight") == null:
+				lit = false
+			if (str(p.tex).find("/lamp") >= 0 or str(p.tex).find("table_lamp") >= 0 or str(p.tex).find("stove") >= 0) and node.find_children("*", "PointLight2D", true, false).is_empty():
+				lit = false
+				print("  ", id, " ", p.name, " gives no light")
+			var foot := _foot_of(node)
+			if foot.size == Vector2.ZERO:
+				continue
+			for r in solid:
+				if r.intersects(foot):
+					ok = false
+					print("  ", id, " ", p.name, " stands in other furniture at ", r)
+			for s in spots:
+				if foot.grow(14.0).has_point(s):
+					ok = false
+					print("  ", id, " ", p.name, " stands where someone stands or looks out at ", s)
+			if door and Rect2(door.position.x - 44.0, door.position.y - 120.0, 88.0, 160.0).intersects(foot):
+				ok = false
+				print("  ", id, " ", p.name, " is in the way in from the door")
+			if blocker:
+				for corner in [foot.position, foot.end, Vector2(foot.position.x, foot.end.y), Vector2(foot.end.x, foot.position.y)]:
+					var cell := blocker.local_to_map(blocker.to_local(room.to_global(corner)))
+					if blocker.get_cell_source_id(cell) != -1:
+						ok = false
+						print("  ", id, " ", p.name, " stands in the wall at ", corner)
+						break
+		check(ok, "%s's dressing stands clear of the way, the windows and its people" % id)
+		check(lit, "%s's lamps and lanterns light" % id)
+	check(rooms >= 12, "the thinner rooms are dressed (%d)" % rooms)
+
+
+func _foot_of(body: Node2D) -> Rect2:
+	var shape := body.get_node_or_null("Collision") as CollisionShape2D
+	if shape == null or not shape.shape is RectangleShape2D:
+		return Rect2()
+	var size := (shape.shape as RectangleShape2D).size
+	return Rect2(body.position + shape.position - size / 2.0, size)
