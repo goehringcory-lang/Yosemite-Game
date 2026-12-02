@@ -474,7 +474,7 @@ func _begin_layout() -> void:
 	_snowy = _snow() > SNOW_FLOOR
 	_floor = _floor_texture(_snowy)
 	# the branches hold snow as the trees on the maps do (SeasonalDressing)
-	var laden := SeasonalDressing.snow_on_branches(_snow()) >= SeasonalDressing.TREE_SNOW + 0.5 * SeasonalDressing.TREE_SNOW_SPREAD
+	var laden := SeasonalDressing.snow_on_branches(_snow()) >= SeasonalDressing.TREE_SNOW
 	# What the camera can see (it stops at the edges of rect), on the art's
 	# two-pixel grain like everything standing on the maps.
 	_area = Rect2((_rect.position / 2.0).floor() * 2.0, (_rect.size / 2.0).ceil() * 2.0 + Vector2(2, 2))
