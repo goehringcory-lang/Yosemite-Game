@@ -115,7 +115,7 @@ static func snow_now(hour := -1.0, region_id := "_here", hub_id := "") -> float:
 	if is_equal_approx(before, today):
 		return today
 	if hour < 0.0:
-		hour = GameClock.smooth_minutes() / 60.0
+		hour = Weather.clock_hour()
 	var t := smoothstep(6.5, 13.0, hour) if today > before else smoothstep(9.0, 16.0, hour)
 	return lerpf(before, today, t)
 
@@ -227,7 +227,7 @@ static func wetness(hour := -1.0) -> float:
 		# soaked from when the rain comes in until the day's end (the
 		# ground stays wet after the storm clears)
 		var arrives := Weather.storm_arrives()
-		var now := GameClock.smooth_minutes() / 60.0 if hour < 0.0 else hour
+		var now := Weather.clock_hour() if hour < 0.0 else hour
 		if arrives >= 0.0 and now < arrives + 1.5:
 			return soaked * smoothstep(arrives, arrives + 1.5, now)
 		return soaked

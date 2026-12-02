@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 		_wet_wait = 0.5
 		apply_wet()
 		var snow := _snow_here()
-		var hour_key := _date_key_int * 24 + int(Sun.hour_now())
+		var hour_key := _date_key_int * 24 + int(Weather.clock_hour())
 		if absf(snow - _snow) > 0.004 or hour_key != _hour_key:
 			# (only the ground's grade and snow move; see _dress)
 			_dress(snow)
@@ -238,7 +238,7 @@ func _snow_here() -> float:
 ## [param snow] on the ground and the roofs.
 func _dress(snow: float) -> void:
 	_snow = snow
-	var hour := Sun.hour_now()
+	var hour := Weather.clock_hour()
 	_hour_key = _date_key_int * 24 + int(hour)
 	var left := days_left(hour)
 	var region := get_parent() as Region
@@ -308,8 +308,10 @@ func _dress(snow: float) -> void:
 ## over the last week; 0 at the stroke of the new season).
 static func days_left(hour := -1.0) -> float:
 	if hour < 0.0:
-		hour = Sun.hour_now()
-	return GameClock.DAYS_PER_SEASON - GameClock.day + 1.0 - clampf(fposmod(hour, 24.0) / 24.0, 0.0, 1.0)
+		hour = Weather.clock_hour()
+	# the waking day runs 6:00 to 2:00 the next morning (26:00)
+	var gone := clampf((hour - GameClock.DAY_START_HOUR) / float(GameClock.PASS_OUT_HOUR - GameClock.DAY_START_HOUR), 0.0, 1.0)
+	return GameClock.DAYS_PER_SEASON - GameClock.day + 1.0 - gone
 
 
 ## The season a sprite numbered [param h] (0..1) wears: the next one once

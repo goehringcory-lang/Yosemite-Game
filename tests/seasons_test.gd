@@ -88,7 +88,7 @@ func test_seasons_turn_slowly() -> void:
 		if SeasonalDressing.season_for(i / 100.0) == FALL:
 			turned += 1
 	check(turned > 20 and turned < 80, "by summer day 25 some trees have turned (%d of 100)" % turned)
-	set_date(SUMMER, 28, 25, 50)
+	set_date(SUMMER, 28, 25, 59)
 	var late: Dictionary = SeasonalDressing.ground_look()
 	set_date(FALL, 1, 6)
 	var first: Dictionary = SeasonalDressing.ground_look()

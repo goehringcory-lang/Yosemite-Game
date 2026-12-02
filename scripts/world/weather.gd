@@ -135,13 +135,22 @@ static func clouds_now() -> float:
 	if float(w.rain) <= 0.0 and float(w.snow) <= 0.0:
 		return float(w.clouds)
 	_shape_for_today()
-	var h := GameClock.smooth_minutes() / 60.0
+	var h := Weather.clock_hour()
 	var cover := 1.0
 	if _arrive >= 0.0:
 		cover *= smoothstep(_arrive - 2.5, _arrive + 0.5, h)
 	if _clear >= 0.0:
 		cover *= 1.0 - smoothstep(_clear + 0.5, _clear + 3.5, h)
 	return lerpf(_fair_clouds, 1.0, cover)
+
+
+## The hour by the clock for storms and snow (6 to 26): smooth while time
+## runs, the clock's own minute while it is paused (so the same paused hour
+## always looks the same, whatever part of a tick had gone by).
+static func clock_hour() -> float:
+	if GameClock.paused:
+		return GameClock.minutes / 60.0
+	return GameClock.smooth_minutes() / 60.0
 
 
 ## How much of today's storm is falling now, 0..1 (1 on a day that isn't
@@ -160,7 +169,7 @@ static func storm_shape(hour := -1.0) -> float:
 		return 1.0
 	_shape_for_today()
 	if hour < 0.0:
-		hour = GameClock.smooth_minutes() / 60.0
+		hour = Weather.clock_hour()
 	var shape := 1.0
 	if _arrive >= 0.0:
 		shape *= smoothstep(_arrive, _arrive + 1.5, hour)
