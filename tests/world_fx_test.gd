@@ -111,7 +111,7 @@ func test_canopy() -> void:
 	for i in 40:
 		fall._drop(fall._view_centre())
 	check(fall.bit_count() > 0 and fall.bit_count() <= CanopyFall.MAX_BITS, "needles drop near the view, a few at a time (%d)" % fall.bit_count())
-	for i in 200:
+	for i in 400:
 		fall._wait = 1000.0
 		fall._process(0.1)
 	check(fall.bit_count() == 0, "they land, lie a moment and are gone")

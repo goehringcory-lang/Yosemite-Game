@@ -19,7 +19,7 @@ const GAP_GUST := 0.9
 ## Trees further than this from the view's centre don't drop (world px).
 const REACH := Vector2(500, 300)
 ## Fall speed (px/s), how far it rocks (px), how long a bit lies (s).
-const FALL := Vector2(9.0, 16.0)
+const FALL := Vector2(14.0, 24.0)
 const ROCK := 3.0
 const LIE := 1.4
 ## What drops: a needle, a leaf, a clump of snow.

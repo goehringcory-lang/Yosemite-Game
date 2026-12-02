@@ -179,12 +179,14 @@ func _ready() -> void:
 			_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		material = _add_mat
 		self_modulate = Color(1.6, 1.6, 1.6)
-	if smoky or effect == "sparks":
-		# Out of sight, nothing to simulate.
+	if smoky:
+		# Out of sight, nothing to simulate. (Not sparks: their crackle is a
+		# child and must keep playing as you walk away.)
 		var on_screen := VisibleOnScreenEnabler2D.new()
 		on_screen.rect = Rect2(-24, -80, 48, 88)
 		on_screen.enable_node_path = NodePath("..")
 		add_child(on_screen)
+	if smoky or effect == "sparks":
 		set_process(true)
 		_look = randf() * LOOK_EVERY
 		_check()
