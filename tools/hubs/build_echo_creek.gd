@@ -191,7 +191,7 @@ func _ec_build() -> void:
 	_ec_layout()
 	start_region("EchoCreek", "echo_creek", "Echo Creek", GEO)
 	_root.hub_id = "tuolumne_meadows"
-	_root.walk_minutes = 300
+	_root.walk_minutes = 145
 	# The creeks run south, down to the Merced; the river runs west.
 	_root.set_meta("water_flow", Vector2(0.0, 5.0))
 	paint_ground()

@@ -350,7 +350,7 @@ func _build_falls_trail() -> void:
 	start_region("YosemiteFallsTrail", "yosemite_falls_trail", "Yosemite Falls Trail", Vector2(-119.6000, 37.7470))
 	_root.hub_id = "yosemite_valley"
 	# 3.6 miles and 2,700 feet up.
-	_root.walk_minutes = 150
+	_root.walk_minutes = 95
 	paint_ground()
 	_save_ground_art("ground_yosemite_falls_trail", 2425)
 	var im := NorthRimArt.new().walls(mask, AW, AH, 2425)

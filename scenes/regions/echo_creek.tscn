@@ -2865,7 +2865,7 @@ region_id = "echo_creek"
 hub_id = "tuolumne_meadows"
 display_name = "Echo Creek"
 geo_anchor = Vector2(-119.44, 37.765)
-walk_minutes = 300
+walk_minutes = 145
 metadata/water_flow = Vector2(0, 5)
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=1690134404]

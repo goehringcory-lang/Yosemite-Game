@@ -2644,7 +2644,7 @@ region_id = "fletcher_creek"
 hub_id = "tuolumne_meadows"
 display_name = "Fletcher Creek"
 geo_anchor = Vector2(-119.372, 37.768)
-walk_minutes = 190
+walk_minutes = 128
 metadata/water_flow = Vector2(0, 5)
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=2036256077]

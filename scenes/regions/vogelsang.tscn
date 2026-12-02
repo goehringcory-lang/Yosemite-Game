@@ -1274,7 +1274,7 @@ region_id = "vogelsang"
 hub_id = "tuolumne_meadows"
 display_name = "Vogelsang"
 geo_anchor = Vector2(-119.3463, 37.7951)
-walk_minutes = 150
+walk_minutes = 108
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=82921608]
 z_index = -9
