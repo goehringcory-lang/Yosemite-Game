@@ -36,7 +36,7 @@ const OPEN_SEAMS := ["echo_creek->merced_river"]
 const SEAM_SLACK := 20.0
 ## Areas whose parking lots still stand clear of any road (their threads
 ## haven't run tools/trails/connect_trails.py yet); remove an area when fixed.
-const LOTS_PENDING := ["may_lake", "tenaya_lake", "tioga_pass"]
+const LOTS_PENDING := ["may_lake"]
 
 ## The high country's areas, where every piece of road or trail long enough
 ## to see (PIECE tiles), or leading to a way out, is on one network of

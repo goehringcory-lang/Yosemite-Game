@@ -403,9 +403,6 @@ class Area:
             if not done:
                 return
 
-
-    # ---------------------------------------------------- roads and lots
-
     def strict(self) -> np.ndarray:
         return np.isin(self.g, STRICT)
 
@@ -422,41 +419,6 @@ class Area:
         if n:
             self.log.append(f"{why}: {n} tiles")
         return n
-
-    def reach_lots(self) -> None:
-        """A parking lot touches its road: a lot that stops short of the road
-        it belongs to is grown out to it (two tiles wide, like a drive in)."""
-        for _ in range(12):
-            lab, n = self.components(self.g == PARKING)
-            road = np.isin(self.g, (ROAD, PAVED))
-            if not road.any():
-                return
-            done = False
-            for i in range(1, n + 1):
-                mine = lab == i
-                if (_dilate(mine, 1) & road).any():
-                    continue
-                if not (_dilate(mine, 8) & road).any():
-                    continue
-                ys, xs = np.nonzero(mine)
-                route = self.astar(list(zip(ys.tolist(), xs.tolist())), road, 14.0)
-                if route is None:
-                    continue
-                cells = [c for c in route if not mine[c] and not road[c]]
-                wide = set(cells)
-                # a second row beside the drive, on the side away from blocked ground
-                for y, x in cells:
-                    for dy, dx in ((0, 1), (1, 0)):
-                        c = (y + dy, x + dx)
-                        if len(cells) and 0 <= c[0] < self.h and 0 <= c[1] < self.w and self.can_be_trail(*c) \
-                                and self.g[c] not in WATER and not road[c]:
-                            wide.add(c)
-                            break
-                if self.lay_as(sorted(wide), PARKING, "lot grown out to its road"):
-                    done = True
-                    break
-            if not done:
-                return
 
     def join_pieces(self) -> None:
         """Every piece of road or trail long enough to see (PIECE tiles), or
@@ -508,7 +470,6 @@ class Area:
         self.join_ways()
         self.link_lots()
         self.fill_corners()
-        self.reach_lots()
         self.join_pieces()
         self.fill_corners()
 
