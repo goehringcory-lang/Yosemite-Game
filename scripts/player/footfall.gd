@@ -45,6 +45,9 @@ var _prints_region := ""
 var _puffed := false
 ## No footstep sounds (for other people's feet).
 var quiet := false
+## The walker says when each foot comes down ([method step]), so the steps
+## land with the feet in its walk cycle rather than every STEP_DISTANCE.
+var paced := false
 ## Faster than this (pixels a second), the feet kick up a spray.
 const RUN_SPEED := 220.0
 const RUN_SPEED_SQ := RUN_SPEED * RUN_SPEED
@@ -126,7 +129,7 @@ func _process(delta: float) -> void:
 	else:
 		_running = delta > 0.0 and moved / delta > RUN_SPEED
 	# A jump (a door, a spawn) is not a step.
-	if moved > 0.0 and moved < 16.0:
+	if moved > 0.0 and moved < 16.0 and not paced:
 		_walked += moved
 		if _walked >= STEP_DISTANCE:
 			_walked = 0.0
@@ -159,6 +162,15 @@ func _process(delta: float) -> void:
 	if _prints_dirty:
 		_prints_dirty = false
 		_print_layer.queue_redraw()
+
+
+## A foot coming down now, one side then the other (for a [member paced]
+## walker).
+func step() -> void:
+	if _parent_body == null:
+		return
+	_left = not _left
+	_step(_parent_body.global_position + Vector2(-4 if _left else 4, 0))
 
 
 func _step(at: Vector2) -> void:
