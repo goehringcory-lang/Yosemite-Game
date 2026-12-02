@@ -148,85 +148,85 @@ size = Vector2(28, 12)
 size = Vector2(28, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_67f0d"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6i2pv"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h7rwf"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mxqqu"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2yudd"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lsyif"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2obkt"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hb1yw"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kfhb1"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ftui2"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qs1u0"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_brdgl"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pnnuv"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qqcpn"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s74o0"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7jh35"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j4ltv"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qa857"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50m06"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1c1ph"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6k17a"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3ercr"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vlsfv"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kv3s5"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sr8a8"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7fv7b"]
 size = Vector2(60, 41.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b2c16"]
-size = Vector2(48, 21.6)
+size = Vector2(64, 28.8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w52g8"]
 size = Vector2(60, 41.6)
@@ -1395,10 +1395,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent1" unique_id=1357463302]
 texture = ExtResource("17_no5qt")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent1" unique_id=952553914]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_67f0d")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent1" unique_id=933120433]
@@ -1419,10 +1419,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent2" unique_id=190846515]
 texture = ExtResource("18_3rn38")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent2" unique_id=758179441]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_h7rwf")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent2" unique_id=1461080992]
@@ -1443,10 +1443,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent3" unique_id=87143487]
 texture = ExtResource("19_5gs4b")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent3" unique_id=1508802189]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_2yudd")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent3" unique_id=431335495]
@@ -1467,10 +1467,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent4" unique_id=80516600]
 texture = ExtResource("20_6wtsd")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent4" unique_id=1196397387]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_2obkt")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent4" unique_id=54728080]
@@ -1491,10 +1491,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent5" unique_id=1320187917]
 texture = ExtResource("17_no5qt")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent5" unique_id=1515746465]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_kfhb1")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent5" unique_id=1703745204]
@@ -1515,10 +1515,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent6" unique_id=1207403017]
 texture = ExtResource("18_3rn38")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent6" unique_id=2004161811]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_qs1u0")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent6" unique_id=996309759]
@@ -1539,10 +1539,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent7" unique_id=643845938]
 texture = ExtResource("19_5gs4b")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent7" unique_id=1236761044]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_pnnuv")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent7" unique_id=1349686586]
@@ -1563,10 +1563,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent8" unique_id=523385486]
 texture = ExtResource("20_6wtsd")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent8" unique_id=414918551]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_s74o0")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent8" unique_id=23476838]
@@ -1587,10 +1587,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent9" unique_id=554474585]
 texture = ExtResource("17_no5qt")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent9" unique_id=1617574159]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_j4ltv")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent9" unique_id=1174990927]
@@ -1611,10 +1611,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent10" unique_id=1484546067]
 texture = ExtResource("18_3rn38")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent10" unique_id=1141944372]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_50m06")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent10" unique_id=84115180]
@@ -1627,7 +1627,7 @@ position = Vector2(0, -20.8)
 shape = SubResource("RectangleShape2D_1c1ph")
 
 [node name="GuestTent11" type="StaticBody2D" parent="Entities" unique_id=92087748]
-position = Vector2(1840, 1088)
+position = Vector2(1828, 1088)
 collision_mask = 0
 script = ExtResource("5_d7sh5")
 title = "Tent 11"
@@ -1635,10 +1635,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent11" unique_id=1380408338]
 texture = ExtResource("19_5gs4b")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent11" unique_id=1795719328]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_6k17a")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent11" unique_id=728597873]
@@ -1651,7 +1651,7 @@ position = Vector2(0, -20.8)
 shape = SubResource("RectangleShape2D_3ercr")
 
 [node name="GuestTent12" type="StaticBody2D" parent="Entities" unique_id=471975523]
-position = Vector2(1888, 1216)
+position = Vector2(1874, 1216)
 collision_mask = 0
 script = ExtResource("5_d7sh5")
 title = "Tent 12"
@@ -1659,10 +1659,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent12" unique_id=302696196]
 texture = ExtResource("20_6wtsd")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent12" unique_id=885839204]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_vlsfv")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent12" unique_id=745132725]
@@ -1675,7 +1675,7 @@ position = Vector2(0, -20.8)
 shape = SubResource("RectangleShape2D_kv3s5")
 
 [node name="GuestTent13" type="StaticBody2D" parent="Entities" unique_id=556078444]
-position = Vector2(2672, 1184)
+position = Vector2(2684, 1184)
 collision_mask = 0
 script = ExtResource("5_d7sh5")
 title = "Tent 13"
@@ -1683,10 +1683,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent13" unique_id=1892963664]
 texture = ExtResource("17_no5qt")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent13" unique_id=738400889]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_sr8a8")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent13" unique_id=2093846158]
@@ -1707,10 +1707,10 @@ text = "A white canvas tent on a concrete slab: steel-frame beds with wool blank
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent14" unique_id=334991517]
 texture = ExtResource("18_3rn38")
-offset = Vector2(0, -30)
+offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent14" unique_id=1083553905]
-position = Vector2(0, -10.8)
+position = Vector2(0, -13.68)
 shape = SubResource("RectangleShape2D_b2c16")
 
 [node name="Hitbox" type="Area2D" parent="Entities/GuestTent14" unique_id=1317340337]
@@ -6039,98 +6039,98 @@ script = ExtResource("72_rv8jf")
 
 [node name="GuestTent1Glow" type="Sprite2D" parent="." unique_id=16680919]
 z_index = 4
-position = Vector2(2571.7652, 1060)
+position = Vector2(2561.7652, 1044)
 texture = ExtResource("76_25ayy")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent2Glow" type="Sprite2D" parent="." unique_id=1069823646]
 z_index = 4
-position = Vector2(2528.9812, 1124)
+position = Vector2(2518.9812, 1108)
 texture = ExtResource("77_wpnri")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent3Glow" type="Sprite2D" parent="." unique_id=1938431942]
 z_index = 4
-position = Vector2(2450.3732, 1156)
+position = Vector2(2440.3732, 1140)
 texture = ExtResource("78_73j1q")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent4Glow" type="Sprite2D" parent="." unique_id=594740308]
 z_index = 4
-position = Vector2(2345.2358, 1188)
+position = Vector2(2335.2358, 1172)
 texture = ExtResource("79_maw3s")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent5Glow" type="Sprite2D" parent="." unique_id=2118033515]
 z_index = 4
-position = Vector2(2226, 1188)
+position = Vector2(2216, 1172)
 texture = ExtResource("76_25ayy")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent6Glow" type="Sprite2D" parent="." unique_id=1545137472]
 z_index = 4
-position = Vector2(2106.7642, 1188)
+position = Vector2(2096.7642, 1172)
 texture = ExtResource("77_wpnri")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent7Glow" type="Sprite2D" parent="." unique_id=698810818]
 z_index = 4
-position = Vector2(2001.6267, 1156)
+position = Vector2(1991.6267, 1140)
 texture = ExtResource("78_73j1q")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent8Glow" type="Sprite2D" parent="." unique_id=2050574441]
 z_index = 4
-position = Vector2(1923.0188, 1124)
+position = Vector2(1913.0188, 1108)
 texture = ExtResource("79_maw3s")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent9Glow" type="Sprite2D" parent="." unique_id=927246720]
 z_index = 4
-position = Vector2(1880.2349, 1060)
+position = Vector2(1870.2349, 1044)
 texture = ExtResource("76_25ayy")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent10Glow" type="Sprite2D" parent="." unique_id=1925905170]
 z_index = 4
-position = Vector2(1794, 868)
+position = Vector2(1784, 852)
 texture = ExtResource("77_wpnri")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent11Glow" type="Sprite2D" parent="." unique_id=1403061001]
 z_index = 4
-position = Vector2(1810, 1028)
+position = Vector2(1788, 1012)
 texture = ExtResource("78_73j1q")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent12Glow" type="Sprite2D" parent="." unique_id=584612659]
 z_index = 4
-position = Vector2(1858, 1156)
+position = Vector2(1834, 1140)
 texture = ExtResource("79_maw3s")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent13Glow" type="Sprite2D" parent="." unique_id=676491896]
 z_index = 4
-position = Vector2(2642, 1124)
+position = Vector2(2644, 1108)
 texture = ExtResource("76_25ayy")
 centered = false
 script = ExtResource("72_rv8jf")
 
 [node name="GuestTent14Glow" type="Sprite2D" parent="." unique_id=509724027]
 z_index = 4
-position = Vector2(2658, 804)
+position = Vector2(2648, 788)
 texture = ExtResource("77_wpnri")
 centered = false
 script = ExtResource("72_rv8jf")

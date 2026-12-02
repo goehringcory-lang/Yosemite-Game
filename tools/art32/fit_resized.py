@@ -7,7 +7,9 @@ new size.
 For each named PNG, compares its size now with its size at git HEAD (or
 --base REV) and, in every scene under scenes/ that uses it, moves the
 Sprite2D's offset so the picture's foot stays on the same line (its bottom
-edge keeps its distance from the node), and widens the sibling
+edge keeps its distance from the node), moves a top-left anchored
+(`centered = false`) overlay such as a night glow so its bottom centre stays
+put, and widens the sibling
 CollisionShape2D's rectangle by the same factor as the picture's width (and
 its position.y by the height factor), so the footprint follows the picture.
 A collision shape shared by several nodes is changed once.
@@ -60,6 +62,15 @@ def fit(scene: str, rel: str, old: tuple[int, int], new: tuple[int, int]) -> Non
         if not b.startswith("\n[node") or not any(f'ExtResource("{x}")' in b for x in ids):
             continue
         m = re.search(r'parent="([^"]+)"', b)
+        if "\ncentered = false" in b:
+            # a top-left anchored overlay (a building's night glow): keep its
+            # bottom centre where it was
+            pos = re.search(r"\nposition = Vector2\(([-\d.]+), ([-\d.]+)\)", b)
+            if pos:
+                px = float(pos.group(1)) - (new[0] - old[0]) / 2.0
+                py = float(pos.group(2)) - (new[1] - old[1])
+                blocks[i] = b[:pos.start()] + f"\nposition = Vector2({_n(px)}, {_n(py)})" + b[pos.end():]
+            continue
         parents.add(m.group(1) if m else ".")
         off = re.search(r"\noffset = Vector2\(([-\d.]+), ([-\d.]+)\)", b)
         ox, oy = (float(off.group(1)), float(off.group(2))) if off else (0.0, 0.0)
@@ -94,7 +105,7 @@ def fit(scene: str, rel: str, old: tuple[int, int], new: tuple[int, int]) -> Non
 
 
 def _n(v: float) -> str:
-    r = round(v, 1)
+    r = round(v, 4)
     return str(int(r)) if r == int(r) else str(r)
 
 
