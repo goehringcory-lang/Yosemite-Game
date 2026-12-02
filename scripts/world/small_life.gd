@@ -25,17 +25,18 @@ extends Node2D
 
 const Terrain := preload("res://scripts/world/terrain.gd")
 
-## Grasshoppers: the ground they live in, how warm it must be, and how often
+## Grasshoppers: the ground they live in, how warm the air must be (the sunny
+## ground is warmer still: Tuolumne's summer afternoons are about 60), and how often
 ## one flushes ahead of you as you walk (a chance per second).
 const HOPPER_GROUND := [Terrain.MEADOW, Terrain.FOOTHILL, Terrain.ALPINE, Terrain.GRANITE, Terrain.SAND, Terrain.SUBALPINE, Terrain.SCRUB]
-const HOPPER_MIN_F := 62.0
+const HOPPER_MIN_F := 55.0
 const HOPPER_RATE := 1.8
 const MAX_HOPPERS := 4
 ## Their hindwings: clear-winged (meadow), speckle-winged (red-orange, early
 ## in the season), and the yellow-and-black band-wings of granite and gravel.
 const HOPPER_WINGS := {"meadow": Color("e8e2c8"), "red": Color("e0662c"), "yellow": Color("e8c23a")}
 ## Dragonflies: the warmth, the hours, the most at once.
-const DRAGON_MIN_F := 62.0
+const DRAGON_MIN_F := 58.0
 const DRAGON_HOURS := [10, 18]
 const MAX_DRAGONS := 3
 ## Water and wet ground a dragonfly works.
@@ -83,6 +84,8 @@ func _ready() -> void:
 	_glow_layer = Node2D.new()
 	_glow_layer.name = "Glowworms"
 	_glow_layer.material = _add_mat
+	# bright enough to show through the night's tint, as Weather's lights do
+	_glow_layer.modulate = Color(3.0, 3.0, 3.0)
 	_glow_layer.draw.connect(_draw_glows)
 	add_child(_glow_layer)
 
@@ -539,7 +542,8 @@ func _draw_glows() -> void:
 		var fade := clampf(float(g.age) / 2.0, 0.0, 1.0) * dark
 		var breathe := 0.8 + 0.2 * sin(float(g.age) * 0.7 + g.seed)
 		var p: Vector2 = g.pos
-		_glow_layer.draw_rect(Rect2(p, Vector2(1, 1)), Color(0.55, 1.0, 0.45, 0.9 * fade * breathe))
-		var halo := Color(0.25, 0.6, 0.2, 0.28 * fade * breathe)
-		_glow_layer.draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), halo)
-		_glow_layer.draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), halo)
+		_glow_layer.draw_rect(Rect2(p, Vector2(2, 1)), Color(0.55, 1.0, 0.45, 0.95 * fade * breathe))
+		var halo := Color(0.25, 0.6, 0.2, 0.3 * fade * breathe)
+		_glow_layer.draw_rect(Rect2(p + Vector2(-2, 0), Vector2(6, 1)), halo)
+		_glow_layer.draw_rect(Rect2(p + Vector2(0, -1), Vector2(2, 3)), halo)
+		_glow_layer.draw_rect(Rect2(p + Vector2(-1, -1), Vector2(4, 3)), Color(halo, halo.a * 0.4))

@@ -180,12 +180,27 @@ func _water() -> void:
 	await _go(_env("SHOT_REGION", "happy_isles"), _env("SHOT_SPAWN", "isles"), 13.0, GameClock.Season.SUMMER)
 	_film_from()
 	await _wait(7.0)
+	_debug()
 	GameClock.minutes = int(19.4 * 60)
 	GameClock.time_changed.emit(GameClock.hour, GameClock.minutes % 60)
 	await _wait(9.0)
+	_debug()
 
 
 func _night() -> void:
 	await _go(_env("SHOT_REGION", "yosemite_village"), _env("SHOT_SPAWN", "cooks_meadow"), 22.5, GameClock.Season.SUMMER)
+	# glowworms are rare: look about until a couple are found
+	var small := _node("SmallLife")
+	if small:
+		for i in 80:
+			small._try_glow(small._view())
 	_film_from()
 	await _wait(9.0)
+
+
+func _debug() -> void:
+	if OS.get_environment("SHOT_DEBUG") == "":
+		return
+	var small := _node("SmallLife")
+	if small:
+		print("small ", small.counts(), " dragons_out ", small.dragons_out(), " rising ", small.rising(world.region), " midges ", small.midges_out(), " wind ", Wind.strength_now(), " F ", Climate.temperature_f())
