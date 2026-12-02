@@ -6,8 +6,8 @@
 		{"who": "visitor_motorist", "near": "overlook", "offset": [6, 44], "doing": "", "hours": "10:00-17:00", "roam": 40}
 	],
 	"bridalveil_fall": [
-		{"who": "visitor_stage_lady", "near": "fall_base", "offset": [-26, 46], "doing": "", "hours": "9:30-17:00", "roam": 24, "face": "up"},
-		{"who": "visitor_stage_gent", "near": "fall_base", "offset": [-4, 50], "doing": "", "hours": "9:30-17:00", "roam": 24, "face": "up"}
+		{"who": "visitor_stage_lady", "near": "fall_base", "offset": [-50, 30], "doing": "", "hours": "9:30-17:00", "roam": 24, "face": "up"},
+		{"who": "visitor_stage_gent", "near": "fall_base", "offset": [10, 40], "doing": "", "hours": "9:30-17:00", "roam": 24, "face": "up"}
 	],
 	"mariposa_grove": [
 		{"who": "visitor_tourist", "near": "grizzly_giant", "offset": [30, 34], "doing": "", "hours": "9:00-17:30", "roam": 30, "face": "up"},

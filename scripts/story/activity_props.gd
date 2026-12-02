@@ -267,7 +267,7 @@ func _set_ground(prop: int) -> void:
 		if is_instance_valid(_ground):
 			_ground.queue_free()
 		_ground = Sprite2D.new()
-		_ground.name = "%sGear" % _npc.name
+		_ground.name = "Gear_%s" % _npc.name
 		_ground.texture = SHEET
 		_ground.region_enabled = true
 		_ground.region_rect = _cell(prop)
