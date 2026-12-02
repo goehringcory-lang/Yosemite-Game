@@ -42,6 +42,7 @@ func _ready() -> void:
 		push_error("Expected the %s renderer but %s is running" % [expected, running])
 		get_tree().quit(1)
 		return
+	ForageSpawner.fixed_seed = 20261201
 	LitSprites.enabled = OS.get_environment("SHOT_UNLIT") != "1"
 	# a wipe takes the same real time under both renderers, however slow
 	Transition.hold_long_frames = false
@@ -60,6 +61,15 @@ func _ready() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# No birds, squirrels, butterflies or deer: Critters and Wanderers seed
+	# themselves from the clock, so a butterfly over the Bridalveil Fall in
+	# one run and none in the next differed by more than the noise between two
+	# runs of one renderer. The forage is placed from a fixed seed instead.
+	if OS.get_environment("SHOT_CRITTERS") != "1":
+		for child in world.get_children():
+			if child is Critters or child is Wanderers:
+				child.process_mode = Node.PROCESS_MODE_DISABLED
+				child.visible = false
 	GameClock.season = int(_env("SHOT_SEASON", "1"))
 	if OS.get_environment("SHOT_DAY") != "":
 		GameClock.day = int(OS.get_environment("SHOT_DAY"))
@@ -100,8 +110,33 @@ func _ready() -> void:
 			for hour in hours:
 				GameClock.minutes = roundi(float(hour) * 60.0)
 				GameClock.paused = true
+				_restart_animations(world)
 				for i in 12:
 					await get_tree().process_frame
 				var image := get_viewport().get_texture().get_image()
 				image.save_png("%s/%s%s_%s.png" % [dir, prefix, place, hour.replace(".", "_")])
 	get_tree().quit()
+
+
+## Starts everything that animates from its own random numbers or its own
+## clock the same way, so two runs of the tour see it at the same point:
+## particles (waterfall spray) get a fixed seed and start over, animated
+## sprites (waterfalls, flags) go back to their first frame, and the global
+## random numbers start from a fixed seed. Frames run at a fixed 1/60 s, so
+## the 12 frames before a picture then give the same picture every run.
+func _restart_animations(root: Node) -> void:
+	seed(20261201)
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		pending.append_array(node.get_children())
+		if node is CPUParticles2D or node is GPUParticles2D:
+			node.use_fixed_seed = true
+			node.seed = 1
+			node.restart()
+		elif node is AnimatedSprite2D:
+			var was_playing: bool = node.is_playing()
+			node.frame = 0
+			node.frame_progress = 0.0
+			if was_playing:
+				node.play()

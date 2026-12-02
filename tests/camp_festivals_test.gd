@@ -46,6 +46,7 @@ func _ready() -> void:
 	test_cages()
 	await test_deliveries()
 	await test_megatron()
+	await test_cobble()
 	await test_prom()
 	await test_beach_and_space()
 	test_save()
@@ -196,12 +197,59 @@ func test_megatron() -> void:
 	check(Festivals.went_this_year("megatron") and Inventory.count(Festivals.BOX) == 0 and Inventory.count("megatron_ear") == 1,
 		"on the night, six boxes become his head: the boxes go, Megatron's Ear comes")
 	check(box.text().contains("You beautiful pack mule") and box.text().contains("Pack it in, pack it out"), "...handed over and the party, in one talk")
+	check(box.text().contains("Cobble from the trail crew steps up with a torch") and box.asked.is_empty() and not QuestLog.is_unlocked(Festivals.LIT_BY_YOU),
+		"without his torch, Cobble lights Megatron, the same as every year")
 	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager"), "once a year")
 	check(Festivals.has_camp_talk("hsc_glen_aulin_cook") and not Festivals.wants_boxes(), "the crew still has a word, but wants no more boxes")
 	check(Festivals.talk_points(10) == 10, "a camp festival doesn't double talk round the park")
 	GameClock.minutes = (festival.hours[1]) * 60
 	Festivals.attended.erase("megatron")
 	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager"), "after the night, no party")
+
+
+## Cobble at Glen Aulin: twelve cans of King Cobra and a bottle of whiskey
+## from the Village Store, and on Megatron night you light him.
+func test_cobble() -> void:
+	NewGame.reset()
+	var cobble := QuestLog.get_character("cobble")
+	var quest := QuestLog.get_quest("cobble_megatron_match")
+	check(cobble != null and cobble.staff and quest != null and quest.giver == "cobble" and quest.camps_open, "Cobble is staff at Glen Aulin, and gives Megatron's Match while the camps are open")
+	var store: ShopData = load("res://data/shops/village_store.tres")
+	check(store.offers.any(func(o: ShopOffer) -> bool: return o.id == "whiskey") and ItemDB.get_item("whiskey") != null,
+		"the Village Store sells a bottle of whiskey")
+	var curry: ShopData = load("res://data/shops/curry_store.tres")
+	check(curry.offers.any(func(o: ShopOffer) -> bool: return o.id == "king_cobra"), "...and the Camp Curry Store the King Cobra")
+	var have := quest.steps.map(func(st: Dictionary) -> String: return "%s x%d" % [st.get("item", ""), int(st.get("count", 1))])
+	check("king_cobra x12" in have and "whiskey x1" in have and quest.reward_unlocks.has(Festivals.LIGHTER), "he wants twelve cans and a bottle, for the torch")
+	# the quest, from Cobble
+	GameClock.year = 1
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 10
+	QuestLog.completed.append("partner_apron")
+	QuestLog.talk_to("cobble")
+	check(QuestLog.active.has(quest.id), "Cobble offers it in summer")
+	Inventory.add("king_cobra", 11)
+	Inventory.add("whiskey", 1)
+	QuestLog.talk_to("cobble")
+	check(QuestLog.active.has(quest.id) and Inventory.count("king_cobra") == 11, "eleven cans won't do")
+	Inventory.add("king_cobra", 1)
+	var lines := QuestLog.talk_to("cobble")
+	check(QuestLog.is_completed(quest.id) and Festivals.has_torch() and Inventory.count("whiskey") == 0 and Inventory.count("king_cobra") == 1,
+		"twelve and the bottle: the torch is yours (and one can back)")
+	check(lines.any(func(l: Dictionary) -> bool: return l.text.contains("you're the one with the torch")), "...he says so")
+	# Megatron night, with his head on, and the torch
+	var festival := _on("megatron")
+	QuestLog.unlocks.append(festival.ready)
+	var box := await _talk("hsc_glen_aulin_manager", 1)
+	check(box.asked.size() == 1 and box.asked[0][1].size() == 2 and box.text().contains("puts it in your hand"),
+		"on the night, Cobble hands you the torch, and you choose when")
+	check(box.text().contains("Forty people and one mule count down") and box.text().contains("Megatron goes up all at once")
+		and QuestLog.is_unlocked(Festivals.LIT_BY_YOU) and Festivals.went_this_year("megatron") and Inventory.count("megatron_ear") == 1,
+		"...you light him on the countdown, he burns, and the party's reward still comes")
+	check(not box.text().contains("Cobble from the trail crew steps up"), "...and Cobble doesn't light him himself")
+	check(CampFestivalSite.state_for("glen_aulin") == "megatron:burning:on", "he burns while the party's on")
+	GameClock.minutes = 22 * 60
+	check(CampFestivalSite.state_for("glen_aulin") == "megatron:embers", "...and after it he's a heap of embers")
 
 
 func test_prom() -> void:
@@ -268,9 +316,11 @@ func test_dressing() -> void:
 	check(CampFestivalSite.state_for("glen_aulin") == "megatron:headless", "on the day he waits for his head")
 	_on("megatron")
 	Festivals.attended["megatron"] = 1
-	check(CampFestivalSite.state_for("glen_aulin") == "megatron:done:on", "after you bring it, he's finished, and the party's on")
+	check(CampFestivalSite.state_for("glen_aulin") == "megatron:burning:on", "after you bring it and the party's had, he burns while it's on")
+	GameClock.minutes = 21 * 60 + 30
+	check(CampFestivalSite.state_for("glen_aulin") == "megatron:embers", "...then he's embers")
 	GameClock.day = 10
-	check(CampFestivalSite.state_for("glen_aulin") == "", "the next day he's gone out on the mules")
+	check(CampFestivalSite.state_for("glen_aulin") == "", "the next day his ash is gone out on the mules")
 	_on("sunrise_prom", 10)
 	check(CampFestivalSite.state_for("sunrise") == "sunrise_prom:day" and CampFestivalSite.state_for("vogelsang") == "", "the prom banner's up all day, only at Sunrise")
 	_on("space_camp")
@@ -292,12 +342,20 @@ func test_room() -> void:
 			var foot: Rect2 = CampFestivalField.FOOTPRINTS[festival.id]
 			check(not court.intersects(Rect2(region.to_local(at) + foot.position, foot.size)), "...clear of the volleyball court")
 		if festival.id == "space_camp" or festival.id == "megatron":
-			var state := "%s:day:on" % festival.id if festival.id != "megatron" else "megatron:done:on"
+			var state := "%s:day:on" % festival.id if festival.id != "megatron" else "megatron:burning:on"
 			var site := CampFestivalSite.new()
 			region.entities.add_child(site)
 			site.setup(region, region.to_local(at), state)
 			check(site.guests.size() == CampFestivalSite.LAYOUTS[festival.id].guests.size() and site.get_node_or_null("Megatron" if festival.id == "megatron" else "Rocket") != null,
 				"%s is dressed: the big piece and its guests" % festival.name)
+			if festival.id == "megatron":
+				check(site.burn != null and not site.burn.embers, "...Megatron on fire")
+				var embers := CampFestivalSite.new()
+				region.entities.add_child(embers)
+				embers.setup(region, region.to_local(at), "megatron:embers")
+				check(embers.burn != null and embers.burn.embers and embers.get_node_or_null("Megatron") == null and embers.guests.is_empty(),
+					"...and after the party, just his embers")
+				embers.free()
 			if festival.id == "space_camp":
 				check(site.get_node_or_null("Scope") == null, "...no scope on the tripod till you bring it")
 				site.free()

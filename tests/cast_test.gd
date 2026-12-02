@@ -146,6 +146,11 @@ func _obtainable_items() -> Dictionary:
 		for s: Dictionary in quest.steps:
 			for id in s.get("items", {}):
 				result[id] = true
+	# things the shops and stores sell (Cobble's whiskey, the King Cobra)
+	for path: String in TradeValues.SHOPS:
+		for offer: ShopOffer in (load(path) as ShopData).offers:
+			if offer.kind == "item":
+				result[offer.id] = true
 	# fish you keep, caught on a fly rod
 	for fish: Dictionary in Fishing.FISH:
 		if fish.keep != "":

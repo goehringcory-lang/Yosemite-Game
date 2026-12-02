@@ -69,3 +69,19 @@ To repaint every area without losing other tools' later edits to the
 pictures: paint the old grid with the old painter (base) and the new grid
 with the new one (new), and take the new picture only where it differs from
 the base (`out = where(new != base, new, committed)`).
+
+## Parking lots meet a road (2026-12-01, west side)
+
+A parking lot that touches no road, or a trailhead lot beside the road with a
+tile of ground between, read as a lot dropped on the map. `connect_trails.py`
+now runs `link_lots`: a lot with no road within a tile gets ROAD tiles out to
+the nearest road (a single tile; the painter keeps it as an apron), or PARKING
+tiles for a longer driveway (the painter only draws a road tile as asphalt
+where it touches a lot or a traced road), or trail to the nearest path if no
+road is near. `tests/trail_paths_test` fails on a lot touching no road;
+`LOTS_PENDING` lists the areas outside the west side that still need it
+(badger_pass, four_mile_trailhead, happy_isles, may_lake, tenaya_lake,
+tioga_pass, tunnel_view): run the tool on them and delete them from the list.
+The west side (Crane Flat, Wawona, White Wolf) was audited road by road: every
+exit and seam there already had a road or trail beside it, on one network, and
+the seams lined up; only these lots were loose.

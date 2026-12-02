@@ -255,7 +255,7 @@ func _ready() -> void:
 	# Staying up too late away from home: a ranger drives you home to your cabin.
 	var day := GameClock.day
 	GameClock.advance_minutes(GameClock.PASS_OUT_HOUR * 60)
-	await get_tree().create_timer(3.0).timeout
+	await _wait_until(func() -> bool: return world.region.region_id == Cabin.ROOM_REGION and not world._busy)
 	check(world.region.region_id == Cabin.ROOM_REGION and GameClock.day == day + 1, "passing out away from home wakes you in your cabin (%s, day %d from %d)" % [world.region.region_id, GameClock.day, day])
 	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
 	await get_tree().process_frame
@@ -627,7 +627,7 @@ func _check_getting_around(world: Node) -> void:
 	check(back != null and back.position.distance_to(world.region.get_spawn(road.target_spawn).position) < 128.0,
 		"the way back into the Ahwahnee is beside where its road comes out")
 	player.position = back.position
-	await get_tree().create_timer(2.5).timeout
+	await _wait_until(func() -> bool: return world.region.region_id == "the_ahwahnee" and not world._busy)
 	check(world.region.region_id == "the_ahwahnee" and not player.test_move(player.global_transform, Vector2.ZERO),
 		"walking back up the road leads into the Ahwahnee grounds")
 	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)

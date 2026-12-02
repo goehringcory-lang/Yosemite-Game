@@ -1042,6 +1042,42 @@ const SCENES := {
 			"saved": "From the wax bench. Something warm, for the track.",
 		},
 	},
+	"cobble": {
+		3: {
+			"lines": [
+				"You know how you set a stone step? You dig till you hit something that won't move. Then you dig some more.",
+				"Then you roll the rock in, a big one, three guys on rock bars, and you bury two-thirds of it. Nobody ever sees the part that holds.",
+				"Four hundred steps down that canyon are mine. Nobody walking them knows my name. I like it that way.",
+			],
+			"ask": "What's the best part of trail work?",
+			"options": ["The rock", "The crew", "Nobody knowing"],
+			"replies": [
+				"Granite doesn't lie. If it's set right, it's set for a hundred years.",
+				"Eight people, one camp, no showers, all summer. You end up family or you end up enemies. Usually family.",
+				"Ha! You get it. Best kind of work there is: the kind that just quietly holds.",
+			],
+			"end": "Here. Crew rations. Don't ask how old the jerky is.",
+			"gift": {"beef_jerky": 1, "trail_mix": 1},
+		},
+		5: {
+			"lines": [
+				"First Megatron was my second summer. Marta and me and a pile of boxes. He was six feet tall and fell over twice.",
+				"Every year he got bigger. Every year I lit him. And every year I thought, one day I'll hand this to somebody.",
+				"Turns out it was you. Don't make it weird. I'm just saying, I'm glad.",
+			],
+			"ask": "What do you think about when he goes up?",
+			"options": ["The whole summer", "Next year's bear", "Nothing at all"],
+			"replies": [
+				"Yeah. Every box in him came up on a mule this summer. It all goes up at once.",
+				"Always next year. He'll be twelve feet. Thirteen. Don't tell Marta.",
+				"That's the right answer. Just the fire, and the cascade, and everybody quiet for once.",
+			],
+			"end": "I'll keep a can cold in the creek for you. Crew's privilege.",
+			"gift": {"king_cobra": 1},
+			"saves": ["king_cobra", "beef_jerky", "trail_mix"],
+			"saved": "Pulled it out of the creek for you. Still cold.",
+		},
+	},
 	"joseph_grinnell": {
 		3: {
 			"lines": [

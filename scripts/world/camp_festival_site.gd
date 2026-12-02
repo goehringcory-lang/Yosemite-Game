@@ -3,9 +3,11 @@ extends Node2D
 ## How a High Sierra Camp is dressed for its festival (Festivals.CAMP_FESTIVALS),
 ## put out by CampFestivalField by the camp's dining tent:
 ## - Megatron (Glen Aulin): the cardboard-box bear goes up through the first
-##   days of fall with a stepladder against him, stands headless on the
-##   night until you bring his head, and on the night lanterns ring him and
-##   guests cheer. The day after, he's gone out on the mules.
+##   days of fall with a stepladder against him, and stands headless on the
+##   night until you bring his head. At the end of the party he's lit
+##   (by Cobble, or by you with Cobble's torch) and burns while lanterns ring
+##   him and guests cheer (MegatronBurn); after the party's hours he's a heap
+##   of embers. The day after, the ash has gone out on the mules.
 ## - Sunrise Prom: the bedsheet banner and paper stars all day; at night
 ##   strings of lights, couples slow-dancing in hiking boots, a guitar and a
 ##   washtub bass.
@@ -13,7 +15,8 @@ extends Node2D
 ##   dancing in the afternoon and lanterns at dusk.
 ## - Space Camp (Vogelsang): the cardboard rocket; at night guests looking up
 ##   by red headlamp light (red keeps your eyes dark-adapted).
-## No fire, no speakers: lanterns and solar string lights only.
+## No speakers, and lanterns and solar string lights only (Megatron is the
+## one fire).
 
 const PROPS := "res://assets/sprites/high_sierra/festival/"
 const COOLER_TEX := preload("res://assets/sprites/curry/cooler.png")
@@ -57,6 +60,8 @@ static var _glow: GradientTexture2D
 
 var festival_id := ""
 var state := ""
+## Megatron's fire, while he burns or as embers.
+var burn: MegatronBurn
 var guests: Array[Node2D] = []
 var _clock := 0.0
 var _lights: Array[PointLight2D] = []
@@ -69,7 +74,9 @@ func _init() -> void:
 
 ## What [param camp] looks like for its festival right now: "" for nothing,
 ## else "<festival id>:<part>", part one of building / headless / done (for
-## Megatron) or day, plus ":on" while the party is on.
+## Megatron, done once his head's come up from the Valley) or day, plus
+## ":on" while the party is on. Megatron once his party's been had (he's
+## lit at the end of it): burning while it's on, then embers.
 static func state_for(camp: String) -> String:
 	if not HighSierraCamps.is_open():
 		return ""
@@ -77,7 +84,9 @@ static func state_for(camp: String) -> String:
 	if camp == megatron.camp and GameClock.season == megatron.season and GameClock.day <= megatron.day:
 		if GameClock.day < megatron.day:
 			return "megatron:building"
-		var part := "done" if Festivals.went_this_year("megatron") else "headless"
+		if Festivals.went_this_year("megatron"):
+			return "megatron:burning:on" if Festivals.is_on() else "megatron:embers"
+		var part := "done" if Festivals.is_ready(megatron) else "headless"
 		return "megatron:%s%s" % [part, ":on" if Festivals.is_on() else ""]
 	var festival := Festivals.camp_today(camp)
 	if festival.is_empty():
@@ -95,8 +104,16 @@ func setup(region: Region, center_local: Vector2, for_state: String) -> void:
 	var layout: Dictionary = LAYOUTS.get(festival_id, {})
 	match festival_id:
 		"megatron":
-			var finished := for_state.contains(":done")
-			_prop("megatron.png" if finished else "megatron_half.png", Vector2.ZERO, Vector2(64, 12), "Megatron")
+			var finished := for_state.contains(":done") or for_state.contains(":burning")
+			if for_state.contains(":embers"):
+				burn = MegatronBurn.new(true)
+				add_child(burn)
+			else:
+				_prop("megatron.png" if finished else "megatron_half.png", Vector2.ZERO, Vector2(64, 12), "Megatron")
+			if for_state.contains(":burning"):
+				burn = MegatronBurn.new(false, get_node("Megatron/Sprite"))
+				burn.position = Vector2(0, 1)
+				add_child(burn)
 		"sunrise_prom":
 			_prop("prom_banner.png", Vector2(0, -8), Vector2(0, 0), "PromBanner")
 			add_child(_StringLights.new(Vector2(-62, -66), Vector2(-96, -26), Vector2(62, -66), Vector2(96, -26), on))

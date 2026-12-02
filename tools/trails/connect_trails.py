@@ -57,6 +57,8 @@ SOLID = (CLIFF, TALUS, SCREE, RIVER, LAKE, FALLS)
 WATER = (RIVER, LAKE, CREEK, FALLS)
 GAP = 3
 SCRAP = 3
+# How far (path cost) a parking lot's driveway may run to reach a road.
+LOT_REACH = 14.0
 # Areas whose trails are drawn by their own painter from their builder's
 # layout, which this keeps in step by changing the same tiles.
 WORDS = ("Trail", "trail", "Path", "path", "JMT", "Muir")
@@ -175,11 +177,11 @@ class Area:
                     heapq.heappush(heap, (nc, nb))
         return None
 
-    def lay(self, cells, why: str) -> int:
+    def lay(self, cells, why: str, kind: int = TRAIL) -> int:
         n = 0
         for y, x in cells:
             if self.g[y, x] not in PATH and self.can_be_trail(y, x):
-                self.g[y, x] = BRIDGE if self.g[y, x] == CREEK else TRAIL
+                self.g[y, x] = BRIDGE if self.g[y, x] == CREEK else kind
                 n += 1
         if n:
             self.log.append(f"{why}: {n} tiles")
@@ -350,8 +352,43 @@ class Area:
             if not self.lay([c for c in route if not p[c]], "joined to the network"):
                 return
 
-
-    # ---------------------------------------------------- roads and lots
+    def link_lots(self) -> None:
+        """A parking lot, or a lot's trailhead, that touches no road gets a
+        short driveway (a few tiles of ROAD, which the painter keeps as an
+        asphalt apron) out to the nearest road; a lot with no road near gets
+        trail to the nearest path instead."""
+        for _ in range(12):
+            lab, n = self.components(self.g == PARKING)
+            road = self.g == ROAD
+            done = False
+            for i in range(1, n + 1):
+                mine = lab == i
+                if (_dilate(mine, 1) & road).any():
+                    continue
+                ys, xs = np.nonzero(mine)
+                starts = list(zip(ys.tolist(), xs.tolist()))
+                route = self.astar(starts, road & ~mine, LOT_REACH) if road.any() else None
+                kind = ROAD
+                if route is None:
+                    p = self.path() & ~mine
+                    if (_dilate(mine, 1) & p).any():
+                        continue
+                    route = self.astar(starts, p, LOT_REACH)
+                    kind = TRAIL
+                if route is None:
+                    self.log.append(f"parking lot at ({xs.min()}, {ys.min()}): no road or path within reach")
+                    continue
+                new = [c for c in route if not self.path()[c]]
+                # The painter only draws a road tile as asphalt where it touches
+                # a lot or lies on a traced road, so a driveway of more than
+                # one tile is laid as parking (a strip of the lot).
+                if kind == ROAD and len(new) > 1:
+                    kind = PARKING
+                if self.lay(new, "driveway from a parking lot" if kind != TRAIL else "trail from a parking lot", kind):
+                    done = True
+                    break
+            if not done:
+                return
 
     def strict(self) -> np.ndarray:
         return np.isin(self.g, STRICT)
@@ -369,41 +406,6 @@ class Area:
         if n:
             self.log.append(f"{why}: {n} tiles")
         return n
-
-    def reach_lots(self) -> None:
-        """A parking lot touches its road: a lot that stops short of the road
-        it belongs to is grown out to it (two tiles wide, like a drive in)."""
-        for _ in range(12):
-            lab, n = self.components(self.g == PARKING)
-            road = np.isin(self.g, (ROAD, PAVED))
-            if not road.any():
-                return
-            done = False
-            for i in range(1, n + 1):
-                mine = lab == i
-                if (_dilate(mine, 1) & road).any():
-                    continue
-                if not (_dilate(mine, 8) & road).any():
-                    continue
-                ys, xs = np.nonzero(mine)
-                route = self.astar(list(zip(ys.tolist(), xs.tolist())), road, 14.0)
-                if route is None:
-                    continue
-                cells = [c for c in route if not mine[c] and not road[c]]
-                wide = set(cells)
-                # a second row beside the drive, on the side away from blocked ground
-                for y, x in cells:
-                    for dy, dx in ((0, 1), (1, 0)):
-                        c = (y + dy, x + dx)
-                        if len(cells) and 0 <= c[0] < self.h and 0 <= c[1] < self.w and self.can_be_trail(*c) \
-                                and self.g[c] not in WATER and not road[c]:
-                            wide.add(c)
-                            break
-                if self.lay_as(sorted(wide), PARKING, "lot grown out to its road"):
-                    done = True
-                    break
-            if not done:
-                return
 
     def join_pieces(self) -> None:
         """Every piece of road or trail long enough to see (PIECE tiles), or
@@ -453,8 +455,8 @@ class Area:
         self.drop_scraps(self.keep_mask())
         self.reach_ways()
         self.join_ways()
+        self.link_lots()
         self.fill_corners()
-        self.reach_lots()
         self.join_pieces()
         self.fill_corners()
 
