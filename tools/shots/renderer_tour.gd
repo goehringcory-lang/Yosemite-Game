@@ -121,14 +121,6 @@ func _ready() -> void:
 				# number instead: every run then catches the water at the same
 				# point of its waves.
 				shot_frame += LOAD_FRAMES if hour == hours[0] else HOUR_FRAMES
-				# The hour from the start of the wait, not just before the
-				# picture: what eases toward the hour (the snow on the ground
-				# through the day, the cloud cover, the sun's shadows) has
-				# then settled. Set only for the last 12 frames, the first
-				# picture in an area caught it part way from the last area's
-				# 22:00, by a different amount each run (Tuolumne at 10).
-				GameClock.minutes = roundi(float(hour) * 60.0)
-				GameClock.paused = true
 				if Engine.get_process_frames() > shot_frame:
 					push_warning("renderer tour: %s took past frame %d; its water may differ between runs" % [place, shot_frame])
 					shot_frame = Engine.get_process_frames()
