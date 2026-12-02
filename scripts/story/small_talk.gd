@@ -674,6 +674,11 @@ static func talk(character: CharacterData, speaker: String, places := PackedStri
 		Friendship.hear_news(id)
 		var text: String = own.news[news.kind] % news.what
 		return _everyday([{"speaker": speaker, "text": text.left(1).to_upper() + text.substr(1)}])
+	# word of something big you did, getting around the park (Echoes)
+	var echo := Echoes.fresh_for(character, places)
+	if not echo.is_empty():
+		Echoes.tell(id, echo)
+		return _everyday([{"speaker": speaker, "text": echo.text}])
 	var rare_open := character.rare_after_quest == "" or QuestLog.is_completed(character.rare_after_quest)
 	var usual := character.idle_lines_for(rare_open)
 	var told_last: bool = not character.rare_lines.is_empty() and Friendship.said.get(id, "") == character.rare_lines[-1]
@@ -683,6 +688,7 @@ static func talk(character: CharacterData, speaker: String, places := PackedStri
 		Friendship.said[id] = usual[-1]
 		return _everyday(lines)
 	var text := pick(character, places)
+	Echoes.note_said(id, text)
 	if text != "":
 		Friendship.said[id] = text
 		lines.append({"speaker": speaker, "text": text})
@@ -753,6 +759,10 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 	var rumor := CaveRumors.line_for(character.id)
 	if rumor != "":
 		out.append([rumor, CaveRumors.WEIGHT])
+	# something big you did, that they still remember (Echoes)
+	var remembered := Echoes.remembered_for(character)
+	if remembered != "":
+		out.append([remembered, Echoes.REMEMBERED_WEIGHT])
 	return out
 
 

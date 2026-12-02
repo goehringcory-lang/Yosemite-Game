@@ -178,6 +178,13 @@ func _expire() -> void:
 ## Reading the board: what it says, and the notes you take down. Returns
 ## the text the sign shows.
 func read() -> String:
+	var clippings := Echoes.clippings()
+	var text := _read_notes()
+	return text + ("\n\n" + clippings if clippings != "" else "")
+
+
+## The notes part of [method read].
+func _read_notes() -> String:
 	refresh()
 	if posted.is_empty():
 		if taken.size() >= MAX_OPEN:

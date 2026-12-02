@@ -57,6 +57,7 @@ var _panel: PanelContainer
 var _name_label: Label
 var _text_label: Label
 var _options_box: VBoxContainer
+var _options_gap: Control
 var _hint_label: Label
 ## Letters shown so far on this page (fractional while revealing).
 var _shown := 0.0
@@ -210,6 +211,12 @@ func _ready() -> void:
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_label.custom_minimum_size = Vector2(BOX_WIDTH - FRAME_SIDES, 0)
 	column.add_child(_text_label)
+	# a breath between a question and its first answer, so the chosen
+	# answer's bar doesn't touch the question
+	_options_gap = Control.new()
+	_options_gap.custom_minimum_size.y = 2
+	_options_gap.visible = false
+	column.add_child(_options_gap)
 	_more_above = _more_label()
 	column.add_child(_more_above)
 	_options_box = VBoxContainer.new()
@@ -247,6 +254,10 @@ func _ready() -> void:
 	_select_style.content_margin_left = 2.0
 	_select_style.expand_margin_top = 1.0
 	_select_style.expand_margin_bottom = 1.0
+	# the bar reaches past the line instead of padding it, so the chosen
+	# row is as tall as the others and the list doesn't shift as you move
+	_select_style.content_margin_top = 0.0
+	_select_style.content_margin_bottom = 0.0
 	_plain_style = StyleBoxEmpty.new()
 	_plain_style.content_margin_left = 2.0
 	_select_indent = _select_style.duplicate()
@@ -528,6 +539,7 @@ func _refresh_hint() -> void:
 
 
 func _refresh_options() -> void:
+	_options_gap.visible = not _options.is_empty()
 	for child in _options_box.get_children():
 		_options_box.remove_child(child)
 		child.queue_free()

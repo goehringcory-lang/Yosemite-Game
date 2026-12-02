@@ -126,6 +126,26 @@ func _init() -> void:
 	_save("piano_1", _chime([67, 71, 74, 72, 71, 67], 0.22, 1.4), RATE_FX, -9.0)
 	_save("piano_2", _chime([64, 67, 72, 71, 69, 67, 64], 0.2, 1.6), RATE_FX, -9.0)
 	_save("piano_3", _chime([60, 64, 67, 72, 67, 64, 60], 0.18, 1.6), RATE_FX, -9.0)
+	# How each area sounds (the deeper soundscape pass), from seeds of their
+	# own, so they change nothing above: a room's quiet, a camp's talk heard
+	# through the trees and the odd thing that happens in it, the thin air of
+	# the high country, a pack string going by, snow sliding off a branch,
+	# and water dripping in a cave. The beds are only texture; anything you
+	# could learn by ear (a laugh, a creak) is a one-shot Sound places.
+	_save("amb_room", _amb_room(210), RATE_BED, -16.0)
+	_save("camp", _camp(211), RATE_BED, -14.0)
+	_save("amb_high", _amb_high(212), RATE_BED, -11.0)
+	for i in 3:
+		_save("hoof_%d" % (i + 1), _hoof(213 + i), RATE_FX, -8.0)
+	for i in 2:
+		_save("camp_laugh_%d" % (i + 1), _camp_laugh(223 + i), RATE_FX, -16.0)
+		_save("camp_clink_%d" % (i + 1), _camp_clink(225 + i), RATE_FX, -18.0)
+		_save("creak_%d" % (i + 1), _creak(227 + i), RATE_FX, -20.0)
+		_save("snow_slump_%d" % (i + 1), _snow_slump(220 + i), RATE_FX, -13.0)
+		_save("drip_%d" % (i + 1), _drip(229 + i), RATE_FX, -16.0)
+	_save("camp_chop", _camp_chop(231), RATE_FX, -16.0)
+	_save("car_door", _car_door(232), RATE_FX, -18.0)
+	_save("pack_bell", _pack_bell(219), RATE_FX, -12.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -136,7 +156,7 @@ func _init() -> void:
 ## A sound that isn't a loop gets a short fade at its end, so it never stops
 ## on a click.
 func _save(sound_name: String, buf: PackedFloat32Array, rate: int, peak_db: float) -> void:
-	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "lake", "huff_party"]):
+	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "lake", "huff_party", "camp"]):
 		var tail := mini(int(0.008 * rate), buf.size())
 		for i in tail:
 			buf[buf.size() - 1 - i] *= float(i) / tail
@@ -1462,3 +1482,235 @@ func _huff_party(seed_value: int) -> PackedFloat32Array:
 			buf[i] = low * 1.15
 	)
 
+
+
+# ------------------------------------------------------------------ places
+
+## A room's own quiet: still, low air (brown noise) and a faint warm band
+## that drifts, nothing you could learn by ear. Creaks of the timbers come as
+## one-shots (creak), placed by Sound.
+func _amb_room(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(26.0, 2.5, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var n := buf.size()
+		var air := _noise(n, rate, 120.0, 25.0)
+		var swell := _wander(n, rate, 6.0, 0.55, 1.0)
+		for i in n:
+			buf[i] += air[i] * 0.5 * swell[i]
+		_add_band_noise(buf, rate, _wander(n, rate, 8.0, 250.0, 400.0), 3.0, _wander(n, rate, 5.0, 0.002, 0.008))
+		)
+
+
+## A camp's talk heard from a little way off: six people in twos and
+## threes (no words, only the rise and fall of voices, dulled by the trees)
+## over a faint wash. Voices come in phrases with gaps, the way talk does.
+## Played by SoundEmitter at each camp Place (attach_camps), louder at
+## breakfast and round the evening fires; the laughs, clinks and the axe are
+## one-shots (Sound._update_camp_life).
+func _camp(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(44.0, 3.0, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var seconds := float(buf.size()) / rate
+		var talkers := [[100.0, 0.9], [118.0, 0.8], [132.0, 0.7], [180.0, 0.7], [205.0, 0.6], [228.0, 0.55]]
+		for talker: Array in talkers:
+			var t := _rng.randf_range(0.0, 4.0)
+			while t < seconds - 0.5:
+				var phrase := _rng.randf_range(1.0, 3.0)
+				_add_babble(buf, rate, t, phrase, float(talker[0]) * _rng.randf_range(0.9, 1.1), 0.16 * float(talker[1]))
+				t += phrase + _rng.randf_range(1.0, 6.0)
+		var n := buf.size()
+		_add_band_noise(buf, rate, _wander(n, rate, 4.0, 400.0, 900.0), 1.2, _wander(n, rate, 3.0, 0.004, 0.012))
+		_distance(buf, rate, 1000.0)
+		)
+
+
+## A talker's phrase of [param dur] seconds at about [param f0] Hz: a buzzy
+## voice through two moving formants (vowels), cut into syllables at 3 to 5
+## a second, its pitch wandering and falling at the phrase's end as speech
+## does. [param formants] fixes the vowel (a laugh's open "ha").
+func _add_babble(buf: PackedFloat32Array, rate: int, at: float, dur: float, f0: float, amp: float, formants := [], syl := Vector2(0.2, 0.33)) -> void:
+	var start := int(at * rate)
+	var n := int(dur * rate)
+	var syllable := 0.0
+	var syl_len := _rng.randf_range(syl.x, syl.y)
+	var f1 := 500.0
+	var f2 := 1300.0
+	var want1 := f1
+	var want2 := f2
+	var phase := 0.0
+	var lo1 := 0.0
+	var bd1 := 0.0
+	var lo2 := 0.0
+	var bd2 := 0.0
+	var lift := _rng.randf_range(-0.12, 0.12)
+	var ease := _one_pole(30.0, rate)
+	for i in n:
+		if start + i >= buf.size():
+			break
+		var t := float(i) / n
+		syllable += 1.0 / rate
+		if syllable >= syl_len:
+			syllable = 0.0
+			syl_len = _rng.randf_range(syl.x, syl.y)
+			want1 = float(formants[0]) if not formants.is_empty() else _rng.randf_range(350.0, 750.0)
+			want2 = float(formants[1]) if not formants.is_empty() else _rng.randf_range(900.0, 1800.0)
+		f1 += ease * (want1 - f1)
+		f2 += ease * (want2 - f2)
+		var pitch := f0 * (1.0 + lift * sin(PI * minf(t * 1.6, 1.0)) - 0.12 * t * t)
+		phase = fmod(phase + pitch / rate, 1.0)
+		var src := (2.0 * phase - 1.0) * 0.6 + _rng.randf_range(-0.08, 0.08)
+		var g1 := 2.0 * sin(PI * f1 / rate)
+		var g2 := 2.0 * sin(PI * f2 / rate)
+		var h1 := src - lo1 - bd1 / 5.0
+		bd1 += g1 * h1
+		lo1 += g1 * bd1
+		var h2 := src - lo2 - bd2 / 5.0
+		bd2 += g2 * h2
+		lo2 += g2 * bd2
+		var s := syllable / syl_len
+		var env := sin(PI * s) * minf(t * 12.0, 1.0) * minf((1.0 - t) * 6.0, 1.0)
+		buf[start + i] += (bd1 * 0.6 + bd2 * 0.3) * env * amp
+
+
+## Someone laughing across the camp: five falling "ha"s, dulled by distance.
+func _camp_laugh(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(1.4, RATE_FX)
+	var f := _rng.randf_range(170.0, 250.0)
+	for h in 5:
+		_add_babble(buf, RATE_FX, h * 0.2, 0.15, f * (1.0 - h * 0.05), 0.5, [700.0, 1200.0], Vector2(0.15, 0.16))
+	_distance(buf, RATE_FX, 1200.0)
+	return buf
+
+
+## A pot lid or a tin cup set down, across the camp.
+func _camp_clink(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.5, RATE_FX)
+	var f := _rng.randf_range(1900.0, 2600.0)
+	_add_ping(buf, RATE_FX, 0.0, [[f, 1.0], [f * 1.47, 0.5], [f * 2.3, 0.2]], 0.03, 0.6)
+	if _rng.randf() < 0.7:
+		_add_ping(buf, RATE_FX, _rng.randf_range(0.08, 0.15), [[f * 1.1, 0.7], [f * 1.6, 0.3]], 0.025, 0.4)
+	_distance(buf, RATE_FX, 3500.0)
+	return buf
+
+
+## Kindling split on a block, three strokes.
+func _camp_chop(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(3.6, RATE_FX)
+	var at := 0.0
+	for k in 3:
+		_add_click(buf, RATE_FX, at, 0.01, 0.6, 1400.0)
+		_add_ping(buf, RATE_FX, at, [[_rng.randf_range(260.0, 330.0), 1.0], [720.0, 0.3]], 0.02, 0.5)
+		at += _rng.randf_range(1.0, 1.4)
+	_distance(buf, RATE_FX, 2000.0)
+	return buf
+
+
+## A car door shut in a far-off parking lot.
+func _car_door(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.4, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[90.0, 1.0], [216.0, 0.4], [350.0, 0.15]], 0.03, 0.9)
+	_add_click(buf, RATE_FX, 0.0, 0.006, 0.5, 1500.0)
+	_distance(buf, RATE_FX, 900.0)
+	return buf
+
+
+## A timber settling: a narrow band sliding up over a third of a second,
+## stuttering like a slow hinge.
+func _creak(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.45, RATE_FX)
+	var n := buf.size()
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(n)
+	gain.resize(n)
+	var lo := _rng.randf_range(280.0, 320.0)
+	var hi := _rng.randf_range(400.0, 440.0)
+	var stutter := _rng.randf_range(24.0, 34.0)
+	for i in n:
+		var t := float(i) / n
+		center[i] = lerpf(lo, hi, t)
+		gain[i] = sin(PI * t) * (0.5 + 0.5 * sin(TAU * stutter * float(i) / RATE_FX)) * 0.4
+	_add_band_noise(buf, RATE_FX, center, 12.0, gain)
+	return buf
+
+
+## A drop of water falling into a pool in a cave: a plink that rises.
+func _drip(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.5, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.002, 0.3, 3000.0)
+	_add_bubble(buf, RATE_FX, 0.001, _rng.randf_range(900.0, 1500.0), 0.03, 0.8)
+	# the cave answers: a quieter copy a little later
+	_add_bubble(buf, RATE_FX, 0.09, _rng.randf_range(900.0, 1500.0), 0.04, 0.2)
+	return buf
+
+
+## The high country's thin air: long, slow swells of wind that come over the
+## ridges from far off, a deep roar under them, and near-silence between,
+## with only a faint hush in the few trees. Over 7,000 feet it stands in for
+## most of the Valley's breeze (Sound bed_targets).
+func _amb_high(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(40.0, 4.0, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var n := buf.size()
+		var gust := _gusts(n, rate, 9.0, 0.05)
+		_add_breeze(buf, rate, gust, 0.28, 0.035, 420.0, 700.0)
+		# far off on the ridges: a low roar that swells a beat ahead of the gust here
+		var center := PackedFloat32Array()
+		var gain := PackedFloat32Array()
+		center.resize(n)
+		gain.resize(n)
+		var ahead := int(1.5 * rate)
+		for i in n:
+			var g := gust[(i + ahead) % n]
+			center[i] = 110.0 + 140.0 * g
+			gain[i] = 0.02 * (0.15 + g * g)
+		_add_band_noise(buf, rate, center, 2.0, gain)
+		)
+
+
+## A hoof on a dirt trail: a dull, hollow clop and a little grit.
+func _hoof(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.16, RATE_FX)
+	var f := _rng.randf_range(260.0, 340.0)
+	_add_ping(buf, RATE_FX, 0.0, [[f, 1.0], [f * 2.6, 0.35], [f * 0.5, 0.5]], 0.018, 0.7)
+	_add_click(buf, RATE_FX, 0.0, 0.006, 0.5, 2200.0)
+	_add_noise(buf, RATE_FX, 0.15, 1200.0, 200.0, int(0.01 * RATE_FX), int(0.06 * RATE_FX))
+	_envelope(buf, 0.002, RATE_FX)
+	return buf
+
+
+## The bell on a pack string's lead mule: a small, dull brass clank.
+func _pack_bell(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.9, RATE_FX)
+	var f := 820.0
+	_add_ping(buf, RATE_FX, 0.0, [[f, 1.0], [f * 2.21, 0.6], [f * 3.37, 0.3], [f * 4.9, 0.12]], 0.12, 0.5)
+	_add_ping(buf, RATE_FX, 0.11, [[f, 0.7], [f * 2.21, 0.4], [f * 3.37, 0.2]], 0.1, 0.3)
+	_add_click(buf, RATE_FX, 0.0, 0.004, 0.3, 3000.0)
+	return buf
+
+
+## Snow sliding off a loaded branch: a soft whump into the drift and a
+## powdery sift after it.
+func _snow_slump(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(1.1, RATE_FX)
+	_add_noise(buf, RATE_FX, 0.25, 1800.0, 300.0, 0, int(0.25 * RATE_FX))
+	var at := _rng.randf_range(0.18, 0.28)
+	_add_ping(buf, RATE_FX, at, [[_rng.randf_range(55.0, 70.0), 1.0]], 0.05, 0.8)
+	_add_noise(buf, RATE_FX, 0.6, 380.0, 40.0, int(at * RATE_FX), int((at + 0.12) * RATE_FX))
+	var tail := PackedFloat32Array()
+	tail.resize(buf.size())
+	_add_noise(tail, RATE_FX, 0.12, 2400.0, 700.0, int((at + 0.05) * RATE_FX))
+	for i in buf.size():
+		var t := float(i) / RATE_FX - at
+		buf[i] += tail[i] * (exp(-t / 0.25) if t > 0.0 else 0.0)
+	_distance(buf, RATE_FX, 2200.0)
+	return buf

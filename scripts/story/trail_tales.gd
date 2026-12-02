@@ -518,6 +518,10 @@ func tip_for(meeting_id: String, region_id: String) -> String:
 		var tale: Dictionary = waiting[rng.randi_range(0, waiting.size() - 1)]
 		var lead := lead_of(tale.id)
 		return str(tale.waiting) + (" Last thing they said was: \"%s\"" % lead if lead != "" else "")
+	# someone who's heard of you, by what you've done (Echoes)
+	var known := Echoes.stranger_line("trail:" + meeting_id, Echoes.TRAIL_CHANCE)
+	if known != "":
+		return known
 	# talk of the Guardian's cave, behind the Ahwahnee (CaveRumors)
 	if rng.randf() < CaveRumors.TRAIL_CHANCE:
 		var rumor := CaveRumors.trail_line(rng)

@@ -13,6 +13,13 @@ extends AudioStreamPlayer2D
 ## or, for a fall you can see, with that fall's own flow: SeasonalFalls sets
 ## this to its Seasons.FALLS kind, so a dry fall is silent.
 var flow_kind := ""
+## A camp's talk (attach_camps): its kind ("campground", "village",
+## "hsc") and area, which set how busy it is by the hour (Sound.camp_activity).
+var camp_kind := ""
+var camp_region := ""
+## Optional: a sound that only plays while this returns true (a High Sierra
+## Camp's fire, lit only in the evening).
+var gate := Callable()
 
 var _check := 0.0
 
@@ -131,6 +138,122 @@ static func attach_lakes(region: Region) -> void:
 		region.add_child(emitter)
 
 
+## Fires you can see crackle: every lit campfire, fire ring and fire pit,
+## and indoors every hearth, stove and forge, by its art's file name, unless
+## it already has a crackle of its own within FIRE_NEAR (AmbientFx sparks)
+## or it's a High Sierra Camp's evening fire (WaxBoxFire crackles that one
+## while it's lit). [reach, level, pitch] for each kind.
+const FIRE_KINDS := {
+	"campfire": [220.0, 0.5, 1.0], "fire_pit": [220.0, 0.5, 1.0], "fire_ring": [220.0, 0.5, 1.0],
+	"hearth": [300.0, 0.7, 0.9], "stove": [200.0, 0.4, 0.8], "forge": [260.0, 0.55, 0.75],
+}
+const FIRE_NEAR := 96.0
+
+
+static func attach_fires(region: Region) -> void:
+	if not region.find_children("Sound_fire_*", "", true, false).is_empty():
+		return
+	var placed: Array[Vector2] = []
+	for node in region.find_children("Sound_campfire", "", true, false):
+		placed.append(region.to_local((node as Node2D).global_position))
+	for item in _fire_sprites(region):
+		var sprite: Sprite2D = item[0]
+		var kind: String = item[1]
+		var at := region.to_local(sprite.global_position)
+		if placed.any(func(p: Vector2) -> bool: return p.distance_to(at) < FIRE_NEAR):
+			continue
+		placed.append(at)
+		var spec: Array = FIRE_KINDS[kind]
+		var emitter := make("campfire", float(spec[0]), float(spec[1]))
+		emitter.name = "Sound_fire_%d" % placed.size()
+		emitter.pitch_scale = float(spec[2])
+		emitter.position = at
+		region.add_child(emitter)
+
+
+## Fires in [param region] you could see but not hear, for the survey and
+## the test: each is a lit fire's sprite with no crackle within FIRE_NEAR.
+static func silent_fires(region: Region) -> Array[Sprite2D]:
+	var out: Array[Sprite2D] = []
+	var heard: Array[Vector2] = []
+	for node in region.find_children("Sound_*", "", true, false):
+		if node is SoundEmitter and (node as SoundEmitter).sound == "campfire":
+			heard.append((node as Node2D).global_position)
+	for item in _fire_sprites(region):
+		var sprite: Sprite2D = item[0]
+		if not heard.any(func(p: Vector2) -> bool: return p.distance_to(sprite.global_position) < FIRE_NEAR):
+			out.append(sprite)
+	return out
+
+
+## [sprite, kind] for every lit fire's art in [param region].
+static func _fire_sprites(region: Region) -> Array:
+	var out := []
+	var evening: Array = WaxBoxFire.FIRES.get(region.region_id, [])
+	for node in region.find_children("*", "Sprite2D", true, false):
+		var sprite := node as Sprite2D
+		if sprite.texture == null or not sprite.is_visible_in_tree():
+			continue
+		var file := sprite.texture.resource_path.get_file().get_basename()
+		if file.contains("cold") or file.contains("board") or file.contains("wood"):
+			continue
+		var holder := sprite.get_parent()
+		if holder and String(holder.name) in evening and not holder is Station:
+			continue
+		for kind: String in FIRE_KINDS:
+			if file == kind or file.begins_with(kind + "_") or file.ends_with("_" + kind):
+				out.append([sprite, kind])
+				break
+	return out
+
+
+## Camps you can hear before you see them: people talking round the tables
+## and fires, at each Place that is a campground, a village or a High Sierra
+## Camp, by its name. Heard out to CAMP_REACH, busiest at breakfast and
+## round the evening fires (Sound.camp_activity), and the odd laugh, clink,
+## axe or car door from it (Sound._update_camp_life).
+const CAMP_PLACES := {
+	"Camp 4": "campground", "Upper Pines": "campground", "Lower Pines": "campground",
+	"North Pines": "campground", "Housekeeping Camp": "campground",
+	"Tuolumne Meadows Campground": "campground", "White Wolf Campground": "campground",
+	"Crane Flat Campground": "campground", "Bridalveil Creek Campground": "campground",
+	"Sunrise Backpackers' Camp": "backpackers", "Merced Lake Backpackers Camp": "backpackers",
+	"Curry Village": "village", "Camp Curry Plaza": "village", "Yosemite Village": "village",
+	"Yosemite Valley Lodge": "village", "Wawona Hotel": "village", "Tuolumne Meadows Lodge": "village",
+	"Glen Aulin High Sierra Camp": "hsc", "May Lake High Sierra Camp": "hsc",
+	"Sunrise High Sierra Camp": "hsc", "Vogelsang High Sierra Camp": "hsc",
+	"Merced Lake High Sierra Camp": "hsc",
+}
+## Camps named on a map that only looks down on them from far off (Curry
+## Village from Glacier Point's rail): seen, not heard.
+const CAMP_SEEN_FROM := {"glacier_point": ["Curry Village"]}
+const CAMP_REACH := 900.0
+const CAMP_LEVEL := 0.6
+## Two camp Places closer than this share one voice (Curry Village and its
+## plaza).
+const CAMP_NEAR := 600.0
+
+
+static func attach_camps(region: Region) -> void:
+	if region.indoors or not region.find_children("Sound_talk_*", "", true, false).is_empty():
+		return
+	var placed: Array[Vector2] = []
+	for place in region.get_places():
+		var kind: String = CAMP_PLACES.get(place.display_name, "")
+		if kind == "" or place.display_name in CAMP_SEEN_FROM.get(region.region_id, []):
+			continue
+		var at := region.to_local(place.global_position)
+		if placed.any(func(p: Vector2) -> bool: return p.distance_to(at) < CAMP_NEAR):
+			continue
+		placed.append(at)
+		var emitter := make("camp", CAMP_REACH * (0.6 if kind == "backpackers" else 1.0), CAMP_LEVEL * (0.5 if kind == "backpackers" else 1.0))
+		emitter.name = "Sound_talk_%d" % placed.size()
+		emitter.camp_kind = kind
+		emitter.camp_region = region.region_id
+		emitter.position = at
+		region.add_child(emitter)
+
+
 ## Seconds to fade in when it starts (its place laid out, or you come back
 ## through a door), so a fire or a fall never starts at full roar.
 const FADE_IN := 0.6
@@ -144,7 +267,10 @@ var _target := 0.0
 func _ready() -> void:
 	bus = Sound.BUS_AMBIENCE
 	stream = Sound.loop_stream(sound)
-	attenuation = 1.6
+	# a camp's talk carries and fades slowly; a fire or a fall is close by
+	attenuation = 1.0 if camp_kind != "" else 1.6
+	if camp_kind != "":
+		add_to_group("camp_sound")
 	panning_strength = 0.6
 	_refresh_level()
 
@@ -182,6 +308,10 @@ func _refresh_level() -> void:
 		season = Seasons.waterfall_flow(flow_kind) if flow_kind != "" else Sound.waterfall_level()
 	elif sound == "lake":
 		season = lake_level()
+	elif camp_kind != "":
+		season = Sound.camp_activity(camp_kind, camp_region)
+	if gate.is_valid() and not gate.call():
+		season = 0.0
 	_target = level * season
 	_resume()
 

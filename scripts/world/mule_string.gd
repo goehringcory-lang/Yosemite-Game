@@ -106,6 +106,7 @@ func _physics_process(delta: float) -> void:
 		_trail.resize(keep)
 	if _moving:
 		_walk_time += delta
+		_clop(delta)
 	_place()
 
 
@@ -134,6 +135,30 @@ func _place() -> void:
 		ahead = at
 	if _ropes:
 		_ropes.queue_redraw()
+
+
+## Hooves on the trail while the string walks, one animal's step at a time
+## from somewhere along it, and the lead mule's bell now and then
+## (Sound.play_at: heard only near).
+const HOOF_EVERY := 0.17
+const BELL_EVERY := Vector2(1.2, 2.6)
+const HEAR := 380.0
+var _hoof_wait := 0.0
+var _bell_wait := 0.5
+
+
+func _clop(delta: float) -> void:
+	_hoof_wait -= delta
+	_bell_wait -= delta
+	var packer := get_parent() as Node2D
+	if _hoof_wait <= 0.0:
+		_hoof_wait = HOOF_EVERY * randf_range(0.8, 1.25)
+		var which := randi_range(-1, _mules.size() - 1)
+		var at := packer.global_position if which < 0 else _point_at(FIRST + SPACING * which)
+		Sound.play_at("hoof", at, -6.0 if which < 0 else -8.0, HEAR, 0.08)
+	if _bell_wait <= 0.0 and not _mules.is_empty():
+		_bell_wait = randf_range(BELL_EVERY.x, BELL_EVERY.y)
+		Sound.play_at("pack_bell", _point_at(FIRST), -4.0, HEAR * 1.3, 0.03)
 
 
 ## The frame: walking steps while moving, standing, resting at a stop.

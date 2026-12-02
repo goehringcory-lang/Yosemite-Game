@@ -38,7 +38,7 @@ const LINES := {
 	"bridget_degnan": [
 		"There's talk the Guardian's living rough in a cave somewhere in the Valley. Some say up in the rocks behind the Ahwahnee, eating the hotel's scraps. They'd only to knock here. I'd give them a whole loaf.",
 		"They say the gap behind the Ahwahnee is stacked shut with stones, neat as a baker's shelf. Somebody meant that. Somebody's keeping it for someone.",
-		"Frost on those stones behind the Ahwahnee in high summer, they say. Whatever's in there, it's nearly time. You'll come and tell me first, won't you?",
+		"Frost on those stones behind the Ahwahnee whatever the weather, they say. Whatever's in there, it's nearly time. You'll come and tell me first, won't you?",
 	],
 	"james_lamon": [
 		"Folks say the Guardian's holed up in a cave somewhere hereabouts. Could be. The Valley's all crannies, if you count the gaps under the fallen rock. Some say behind the Ahwahnee.",
@@ -61,7 +61,7 @@ const LINES := {
 		"",
 	],
 	"jo_tolliver": [
-		"Search and rescue has its own ghost story: the Guardian living in a cave somewhere in the park. Some put it in the talus behind the Ahwahnee. We've never been called out for them, so I figure they're fine.",
+		"Search and rescue has its own campfire story: the Guardian living in a cave somewhere in the park. Some put it in the talus behind the Ahwahnee. We've never been called out for them, so I figure they're fine.",
 		"Had a kid go pulling at those stacked stones behind the Ahwahnee. I told him what everybody says: it opens when the work's done. Don't ask me which work.",
 		"Frost on the stones, they say. I've got a feeling whoever goes into that cave is somebody I know.",
 	],

@@ -131,10 +131,15 @@ func trip_to(id: String, from_region := "", from_pos := Vector2.INF) -> Dictiona
 		if trip.is_empty():
 			return {}
 		var on_foot := true
+		var driven := false
 		for step: Dictionary in trip.steps:
 			if step.mode in ["road", "drive", "shuttle"]:
 				on_foot = false
+			if step.mode in ["road", "drive"]:
+				driven = true
 		trip.on_foot = on_foot
+		# no car, but a ride: the Valley shuttle all the way
+		trip.shuttle = not on_foot and not driven
 	trip.arrive = GameClock.get_time_string() if trip.minutes == 0 else _clock_after(trip.minutes)
 	trip.too_late = GameClock.is_too_late_for(trip.minutes)
 	return trip
@@ -154,7 +159,7 @@ func travel_to(id: String) -> bool:
 	if trip.too_late:
 		get_tree().call_group("hud", "show_message", "It's too late to set out for %s tonight." % point.name)
 		return false
-	var info := {"title": trip.via if trip.via != "" else point.name, "miles": trip.miles, "on_foot": trip.on_foot}
+	var info := {"title": trip.via if trip.via != "" else point.name, "miles": trip.miles, "on_foot": trip.on_foot, "shuttle": trip.get("shuttle", false)}
 	await world.go_to_region(point.region, point.spawn, trip.minutes, info)
 	return true
 

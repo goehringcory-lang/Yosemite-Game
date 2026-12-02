@@ -58,6 +58,10 @@ const TOPO_FADE := Vector2(3.5, 5.0)
 const HEIGHT_MARK_FT := 500
 ## The feet at which the wall feels fully exposed (wind up, valley quiet).
 const EXPOSED_FT := 1500.0
+## The view past the wall sinks with the square root of your height in feet,
+## all the way at this many: the first hundred feet drop the valley floor
+## fast, and the Nose's upper pitches look down on the whole Valley.
+const VIEW_FT := 3000.0
 ## After the top-out vista, any key brings the result card after this long;
 ## it comes up on its own after the longer one.
 const SUMMIT_SKIP := 1.8
@@ -1416,11 +1420,15 @@ func _paint_wall(seed_value: int) -> void:
 
 
 ## Tells the palette snap (and the wall's light) the granite ramp the wall is
-## painted in, so its tones pass the snap untouched.
+## painted in, so its tones pass the snap untouched, and the sky's bands with
+## them, so the sky keeps its real gradient.
 func _keep_ramp(ramp: PackedColorArray, doubled: Vector2i) -> void:
 	var keep := PackedVector3Array()
 	for col in ramp:
 		keep.append(Vector3(col.r, col.g, col.b))
+	if not _pal.is_empty():
+		for col in ClimbSky.band_colors(_pal):
+			keep.append(Vector3(col.r, col.g, col.b))
 	_snap.material.set_shader_parameter("keep", keep)
 	_snap.material.set_shader_parameter("keep_count", keep.size())
 	ClimbLight.set_ramp(_wall_view.material, ramp)
@@ -1470,6 +1478,15 @@ func _progress() -> float:
 	if state.pitch < total:
 		done += clampf(_shown.y / float(state.top_row), 0.0, 1.0)
 	return clampf(done / float(total), 0.0, 1.0)
+
+
+## How far the view past the wall has sunk, 0..1, from how high you really
+## are rather than how far up this route: 1,100 ft up the Nose looks a long
+## way down, 50 ft up anything doesn't.
+func _view_height() -> float:
+	if route.boulder:
+		return _progress() * 0.1
+	return sqrt(clampf(_progress() * route.total_height_ft() / VIEW_FT, 0.0, 1.0))
 
 
 func _torso() -> Vector2:
@@ -1698,7 +1715,7 @@ func _draw_back() -> void:
 	var front := _canvas
 	_canvas = _back
 	_canvas.draw_set_transform(_shake_offset())
-	_draw_sky(_progress())
+	_draw_sky(_view_height())
 	_canvas = front
 
 
@@ -1932,7 +1949,9 @@ func _sag(a: Vector2, b: Vector2, amount: float) -> void:
 	for i in n + 1:
 		var t := i / float(n)
 		pts.append((a.lerp(mid, t).lerp(mid.lerp(b, t), t) * 2.0).round() / 2.0)
-	_canvas.draw_polyline(pts, OUTLINE, 2.0)
+	# A full screen pixel of dark edge each side, so the red rope holds up
+	# against dusk-orange and lamplit rock instead of melting into it.
+	_canvas.draw_polyline(pts, OUTLINE, 2.5)
 	_canvas.draw_polyline(pts, ROPE, 1.5)
 	# A lit thread and the sheath's pattern.
 	var lit := PackedVector2Array()

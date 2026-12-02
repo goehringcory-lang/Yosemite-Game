@@ -99,6 +99,13 @@ static func _ramp(c: Dictionary) -> PackedColorArray:
 
 static func _light(c: Color, tint: Color, lum: float) -> Color:
 	var t := c.lerp(Color(c.r * tint.r, c.g * tint.g, c.b * tint.b), 0.75)
+	# By moonlight the eye loses colour: warm rock (the Nutcracker's gold,
+	# Astroman's orange) goes the same cool grey as the Apron instead of
+	# staying brown under a navy sky. Fades in after dusk, full by night.
+	var night := clampf((0.9 - lum) / 0.3, 0.0, 1.0)
+	if night > 0.0:
+		var v := t.r * 0.3 + t.g * 0.55 + t.b * 0.15
+		t = t.lerp(Color(v * 0.86, v * 0.93, v * 1.14), night * 0.6)
 	return Color(clampf(t.r * lum, 0, 1), clampf(t.g * lum, 0, 1), clampf(t.b * lum, 0, 1), 1.0)
 
 

@@ -129,6 +129,21 @@ const PIECES := {
 		"arp": [0, -1, 2, 4, -1, 3, -1, -1], "arp_voice": "bell", "lead": "",
 		"lead_octave": 12, "pad": 0.14, "bass": 0.35, "busy": 0.3,
 	},
+	# Pieces for a kind of place (Sound.AREA_MUSIC): the high country's
+	# mornings, wide and slow on bells and a held pad over thin, open fifths,
+	# and the evening at a camp, a guitar picked by the fire with a whistle.
+	"music_high": {
+		"seed": 89, "bpm": 58.0, "root": 52, "scale": LYDIAN,
+		"chords": [0, 1, 0, 4, 0, 1, 5, 4, 0, 1, 3, 1, 0, 4, 1, 0],
+		"arp": [0, -1, 4, -1, 5, -1, 4, -1], "arp_voice": "bell", "lead": "flute",
+		"lead_octave": 12, "pad": 0.18, "bass": 0.25, "busy": 0.3,
+	},
+	"music_camp": {
+		"seed": 97, "bpm": 80.0, "root": 52, "scale": MIXOLYDIAN,
+		"chords": [0, 3, 6, 0, 0, 3, 4, 4, 3, 6, 0, 5, 3, 6, 4, 0],
+		"arp": [0, 2, 4, 2, 3, 4, 2, 4], "arp_voice": "guitar", "lead": "whistle",
+		"lead_octave": 12, "pad": 0.05, "bass": 0.5, "busy": 0.45, "swing": 0.14,
+	},
 	"music_title": {
 		"seed": 67, "bpm": 72.0, "root": 48, "scale": LYDIAN,
 		"chords": [0, 1, 5, 4, 0, 1, 3, 4, 5, 3, 0, 4, 0, 1, 4, 0],

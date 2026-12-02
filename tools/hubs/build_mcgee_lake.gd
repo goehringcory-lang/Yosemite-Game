@@ -172,7 +172,7 @@ func _mg_build() -> void:
 	_mg_layout()
 	start_region("McGeeLake", "mcgee_lake", "McGee Lake", GEO)
 	_root.hub_id = "tuolumne_meadows"
-	_root.walk_minutes = 270
+	_root.walk_minutes = 137
 	# Cathedral Creek runs north-west, down to the Tuolumne.
 	_root.set_meta("water_flow", Vector2(-3.0, -4.0))
 	paint_ground()

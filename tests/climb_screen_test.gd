@@ -109,7 +109,11 @@ func test_light() -> void:
 	add_child(game)
 	await get_tree().process_frame
 	check(game._wall_view != null and game._wall_view.material is ShaderMaterial, "the wall has its own shader for the fine grain")
-	check(int(game._snap.material.get_shader_parameter("keep_count")) == ClimbRock.RAMP_STEPS, "the palette snap lets the granite ramp through")
+	check(int(game._snap.material.get_shader_parameter("keep_count")) == ClimbRock.RAMP_STEPS + ClimbSky.BANDS + 1, "the palette snap lets the granite ramp and the sky's bands through")
+	# The day sky keeps its blues: the top band is the sky's own colour, not
+	# the palette's purple.
+	var bands := ClimbSky.band_colors(ClimbSky.palette(12.0))
+	check(bands.size() == ClimbSky.BANDS + 1 and bands[0].b > bands[0].r + 0.3, "the midday sky's top band is blue")
 	check(int(game._wall_view.material.get_shader_parameter("ramp_count")) == ClimbRock.RAMP_STEPS, "the wall's shader knows the granite ramp")
 	# Every opaque stone pixel of the finished wall is on the ramp or left
 	# alone as lichen, chalk or gear: none lands between ramp tones.

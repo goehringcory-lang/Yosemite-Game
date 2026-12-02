@@ -76,7 +76,7 @@ func _build(log: DayLog) -> void:
 	_panel.add_child(_column)
 	var title := _label("%s, Year %d" % [GameClock.get_date_string(), GameClock.year], HEADING)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", MenuInput.TITLE_SIZE)
 	MenuInput.title_tab(title, true)
 	_column.add_child(title)
 	var sub := _label("The day's page", DIM)
@@ -121,6 +121,11 @@ func _build(log: DayLog) -> void:
 	_footer = ButtonHints.new()
 	_footer.add_theme_color_override("font_color", DIM)
 	_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# in from the frame's corner a little, not pressed into it
+	var inset := StyleBoxEmpty.new()
+	inset.content_margin_right = 3.0
+	inset.content_margin_top = 2.0
+	_footer.add_theme_stylebox_override("normal", inset)
 	_footer.modulate.a = 0.0
 	_column.add_child(_footer)
 	_panel.modulate.a = 0.0

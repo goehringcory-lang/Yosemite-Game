@@ -72,7 +72,7 @@ func test_painted_as_shipped() -> void:
 	var mine := PlayerLook.look()
 	for key: String in Looks.PLAYER:
 		check(str(mine.get(key)) == str(Looks.PLAYER[key]), "the first option of every part is the shipped look (%s)" % key)
-	var sheet := Palette32.character_sheet(FigurePainter.new().draw_sheet(mine))
+	var sheet := CharacterSheet.with_breath(Palette32.character_sheet(FigurePainter.new().draw_sheet(mine)))
 	check(_differences(sheet, _image(PlayerLook.DEFAULT_SHEET)) == 0, "the walking sheet painted in the game is the shipped one, pixel for pixel")
 	var faces := Palette32.snap(PortraitPainter.new().strip(mine, "player"))
 	check(_differences(faces, _image(PlayerLook.DEFAULT_FACES)) == 0, "and so are the four faces of the portrait")
@@ -82,6 +82,9 @@ func test_painted_as_shipped() -> void:
 	var shipped := _image("res://assets/sprites/npcs/wren_alvarez.png")
 	shipped = shipped.get_region(Rect2i(0, 0, wren.get_width(), shipped.get_height()))
 	check(_differences(wren, shipped) == 0, "one of the cast painted the same way matches too")
+	var breathing := CharacterSheet.with_breath(wren)
+	check(_differences(breathing, _image("res://assets/sprites/npcs/wren_alvarez.png")) == 0,
+			"and the game adds the breathing column the way the tool did")
 	check(Palette32.nearest(Color("5c8f3c")) == Color("5c8f3c") and Palette32.nearest(Color("5c8f3d")) == Color("5c8f3c"), "a color snaps to the palette's nearest")
 
 

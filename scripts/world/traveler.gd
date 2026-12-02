@@ -261,6 +261,11 @@ func line_now() -> String:
 	if raid != "":
 		_said = raid
 		return raid
+	# now and then, someone who knows you by what you've done (Echoes)
+	var known := Echoes.stranger_line("traveler:" + plan_id, Echoes.TRAVELER_CHANCE, character.id if character else "")
+	if known != "":
+		_said = known
+		return known
 	var lines: Array = Travelers.lines_for(plan_id, segment)
 	if lines.is_empty():
 		lines = Array(character.idle_lines) if character else []

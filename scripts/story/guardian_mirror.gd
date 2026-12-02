@@ -12,14 +12,14 @@ extends StaticBody2D
 const NPC_SCENE := preload("res://scenes/story/npc.tscn")
 ## What the player sees, before turning round.
 const LOOKING := [
-	"A tin box sits open on a ledge of rock, in the light that comes down a chimney in the roof. In it is the last sheet from the press. Its label reads: \"The Guardian of Yosemite.\"",
+	"A tin box sits open on a ledge of rock, in the light that comes down a chimney in the roof. In it is a sheet from the same stack as the bare one in your pack. Its label reads: \"The Guardian of Yosemite.\"",
 	"There's no plant on it, and no outline of one. Where the specimen should be the sheet is cut away, and behind it, hung on the rock, is a small looking-glass.",
 	"You lean in to read the collector's line. Your own face looks back at you, with pine needles in your hair and the press under your arm.",
 	"That is the specimen. The Lost Guardian of Yosemite is you.",
 	"Collected for the Guardian of Yosemite. Every label meant you.",
 	# (here the sightings are read back, branch by branch: read_back())
 	"Sand shifts behind you. You turn around.",
-	"They're all here. Everyone with a page in the Register is standing in the sand of the cave floor, as if they'd been walking up the talus behind you the whole way.",
+	"They're all here. Everyone you've met is standing in the sand of the cave floor, as if they'd been walking up the talus behind you the whole way.",
 ]
 ## Where in LOOKING the sightings are read back (before this line).
 const READ_BACK_AT := 5
@@ -61,7 +61,7 @@ const GATHERING := [
 	["jennie_curry", "I'll give that empty tent to somebody who needs one. The Guardian has a camp."],
 	["john_muir", "The mountains did notice. I'm nearly sure of it now."],
 	["wren_alvarez", "First tick to last. I knew on Firefall Slab."],
-	["ahwahnee_chef", "Somebody had better feed all these people. Come by the kitchen after, all of you."],
+	["ahwahnee_chef", "Somebody had better feed all these people. I've sent a pot down to your camp, Guardian."],
 	["greg", "Two clean stops, every time. I could tell from your first back cast."],
 	["jo_tolliver", "Everybody gets found. I told you. Even the Guardian."],
 	["mateo_reyes", "I brought a litter, just in case."],
@@ -74,7 +74,7 @@ const GATHERING := [
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],
 	["", "[Placeholder pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado and Carrie Bethel say here, and whether they are part of this scene.]"],
 	["galen_clark", "Every one of us kept this valley for a while, and every one of us was afraid there'd be nobody after. We were all looking for the Guardian, and the whole time you were the one doing the looking."],
-	["galen_clark", "You had to do all of it to find this out. The quests were never a test. They were the work, and the work is what a Guardian is."],
+	["galen_clark", "You had to do all of it to find this out. None of it was ever a test. It was the work, and the work is what a Guardian is. Who hung that glass, I can't tell you. Somebody who knew the job better than I did."],
 ]
 ## Where the crowd stands: four rows across the cave, with the way to the
 ## mirror left open down the middle.
@@ -217,7 +217,7 @@ func walk_home() -> void:
 ## The game's last words (at the end of the supper, before the credits).
 static func closing_lines() -> Array[Dictionary]:
 	return narrate([
-		"The fire burns down. One by one they say goodnight and go back to their own years, and the meadow is quiet, and the camp is yours.",
+		"The fire burns down. One by one they say goodnight and go home by their own trails, and the meadow is quiet, and the camp is yours.",
 		# (the numbers are on the credits now: EndCredits.stats)
 		"The end of Valley Days. The Valley is still open, and it has a Guardian.",
 	])

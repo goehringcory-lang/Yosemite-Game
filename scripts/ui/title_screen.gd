@@ -274,6 +274,9 @@ func _build_menu() -> void:
 	_select_style.content_margin_left = 2.0
 	_select_style.expand_margin_top = 1.0
 	_select_style.expand_margin_bottom = 1.0
+	# the bar reaches past the line instead of padding it (see MenuGlide)
+	_select_style.content_margin_top = 0.0
+	_select_style.content_margin_bottom = 0.0
 	_plain_style = StyleBoxEmpty.new()
 	_plain_style.content_margin_left = 2.0
 	_menu = PanelContainer.new()
@@ -481,7 +484,10 @@ func _refresh() -> void:
 		_labels[i].text = "   " + OPTION_NAMES[_options[i]]
 		MenuInput.mark(_labels[i], chosen)
 		_labels[i].add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
-		_labels[i].add_theme_stylebox_override("normal", _select_style if chosen else _plain_style)
+		_labels[i].add_theme_stylebox_override("normal", _plain_style)
+	# the bar glides to the chosen line, as on the pause menu
+	if _cursor >= 0 and _cursor < _labels.size():
+		MenuGlide.of(_labels[_cursor].get_parent() as Control, _select_style).go_to(_labels[_cursor])
 	_hint.text = ""
 	var tree := get_tree()
 	_footer.text = "[%s] Choose   [%s] Select" % [MenuInput.button(tree, "Up/Down", "D-pad"), MenuInput.button(tree, "E", "A")]
