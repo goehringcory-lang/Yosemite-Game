@@ -746,6 +746,12 @@
 			"region": "housekeeping_camp"
 		},
 		{
+			"hub": "yosemite_valley",
+			"key": "housekeeping_camp/LeConte Memorial Lodge",
+			"name": "LeConte Memorial Lodge",
+			"region": "housekeeping_camp"
+		},
+		{
 			"hub": "glacier_point",
 			"key": "illilouette/Illilouette Gorge",
 			"name": "Illilouette Gorge",

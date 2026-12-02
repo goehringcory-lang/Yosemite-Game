@@ -1542,6 +1542,13 @@
 					],
 					"label": "Curry Village"
 				},
+				"leconte_lodge": {
+					"at": [
+						1180,
+						728
+					],
+					"label": "LeConte Memorial Lodge"
+				},
 				"southside_woods": {
 					"at": [
 						0,
@@ -1559,6 +1566,7 @@
 			},
 			"exits": [
 				"curry_village",
+				"leconte_lodge",
 				"southside_woods",
 				"yosemite_village"
 			],
@@ -1654,6 +1662,28 @@
 				37.7356
 			],
 			"name": "Lamon Homestead"
+		},
+		{
+			"exit_points": {
+				"housekeeping_camp": {
+					"at": [
+						416,
+						472
+					],
+					"label": "Southside Drive"
+				}
+			},
+			"exits": [
+				"housekeeping_camp"
+			],
+			"hub": "yosemite_valley",
+			"id": "leconte_lodge",
+			"indoors": true,
+			"lonlat": [
+				-119.58,
+				37.742
+			],
+			"name": "LeConte Memorial Lodge"
 		},
 		{
 			"exit_points": {
