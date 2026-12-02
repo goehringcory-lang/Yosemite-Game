@@ -23,6 +23,9 @@ motifs rather than noise:
   with current streaks, sun glints and a broken foam line, wet dark banks,
   and sand bars with ripples and pebbles; Mirror Lake still and green.
 - Granite slabs peeling in sheets with cracks and lichen; talus as lit blocks.
+- No tile steps: grass, duff, sand and walkable rock are rounded off before
+  their borders are warped, grass thins out in tufts over the ground beyond
+  it, and lake and river shores wander a few pixels (see _shore_mask).
 - A shadow under every tree, building, rock, car and bench, cast down and to
   the right (the light is from the upper left), on the ground's own ramps.
 
@@ -200,6 +203,45 @@ class Painter:
         cut = 0.5 if wobble is None else 0.5 + wobble
         return b > cut, b
 
+    def _shore_mask(self, wet_tiles: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Where the water is, with natural shores: lakes and wide rivers are
+        rounded off over most of a tile (no flat runs along a tile row, no
+        45-degree terraces) and their banks wander a few art pixels in and out
+        on a warp; narrow creeks keep their width and only wobble a little.
+        The shore never strays more than about a third of a tile from the
+        tiles the player can't walk on, and stays put by bridges, falls and
+        the map's edges, where the next area's water carries on."""
+        H, W, T = self.H, self.W, self.T
+        g = self.grid
+        s = self.seed
+        up = F.upsample(wet_tiles.astype(np.float32), T)
+        # How wide the water is round each tile: a share of its 5x5 tiles.
+        P = np.pad(wet_tiles.astype(np.float32), 2)
+        wide_t = sum(P[dy:dy + self.th, dx:dx + self.tw] for dy in range(5) for dx in range(5)) / 25.0
+        wide = np.clip((F.blur(F.upsample(wide_t, T), 12) - 0.14) / 0.36, 0.0, 1.0)
+        b = F.blur(up, 10) * (1.0 - wide) + F.blur(up, 20) * wide
+        # Hold still beside bridges, falls and the edges of the map.
+        hold_t = np.isin(g, (BRIDGE, FALLS)).astype(np.float32)
+        still = F.blur(F.upsample(hold_t, T), 14) * 3.0
+        yy, xx = np.mgrid[0:H, 0:W]
+        edge = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)).astype(np.float32)
+        free = np.clip(1.0 - still, 0.0, 1.0) * np.clip((edge - 4.0) / 14.0, 0.0, 1.0)
+        amp = (0.4 + 0.6 * wide) * free
+        wx = ((F.fbm(H, W, 48, s + 40, 2) - 0.5) * 14.0 + (F.value_noise(H, W, 13, s + 41) - 0.5) * 5.0) * amp
+        wy = ((F.fbm(H, W, 48, s + 42, 2) - 0.5) * 14.0 + (F.value_noise(H, W, 13, s + 43) - 0.5) * 5.0) * amp
+        sx = np.clip(np.rint(xx + wx).astype(np.int32), 0, W - 1)
+        sy = np.clip(np.rint(yy + wy).astype(np.int32), 0, H - 1)
+        bw = b[sy, sx]
+        del sx, sy, wx, wy, xx, yy
+        # Rivers swell and narrow a little along their length.
+        cut = 0.5 + ((self.Nl - 0.5) * 0.36 + (self.Nm - 0.5) * 0.2) * (0.5 + 0.5 * free)
+        m = bw > cut
+        # Never pinched shut: the middle of every wet tile run stays water,
+        # and nothing far from the water turns wet.
+        core = F.box_blur(up, 4) > 0.999
+        m = (m | core) & (b > 0.06)
+        return m, bw
+
     def layout(self) -> None:
         H, W, T = self.H, self.W, self.T
         g = self.grid
@@ -219,28 +261,58 @@ class Painter:
         hard = np.isin(g, WATER_SET + PAVE_SET + (ROAD, TRAIL))
         natural = self._fill_nearest(~hard, g, 8)
         natural[natural < 0] = FOREST
-        # Natural ground: a warped tile lookup, so the borders between grass,
-        # duff and rock are ragged rather than tile steps.
-        wx = (F.fbm(H, W, 20, s + 6, 2) - 0.5) * 16 + (self.R - 0.5) * 2
-        wy = (F.fbm(H, W, 20, s + 7, 2) - 0.5) * 16
+        soft = (MEADOW, WET_MEADOW, SUBALPINE, FOREST, FIR, SAND, FOOTHILL, SCRUB)
+        loose = soft + (GRANITE,)
+        # Soft ground and walkable rock first lose their tile steps: each kind
+        # rounded off over a third of a tile and the strongest one kept, so a
+        # border the builders drew as a staircase runs as a slant. (Cliffs,
+        # talus and the rest keep their tiles.)
+        nat_px = F.upsample(natural, T)
+        lp = np.isin(nat_px, loose)
+        kinds = [k for k in loose if (natural == k).any()]
+        if len(kinds) > 1:
+            best = np.full((H, W), -1.0, np.float32)
+            pick = nat_px.copy()
+            for k in kinds:
+                f = F.blur(F.upsample((natural == k).astype(np.float32), T), 12)
+                win = f > best
+                pick[win] = k
+                best = np.maximum(best, f)
+                del f, win
+            nat_px = np.where(lp, pick, nat_px)
+            del best, pick
+        del lp
         yy, xx = np.mgrid[0:H, 0:W]
-        tx = np.clip(((xx + wx) // T).astype(np.int32), 0, self.tw - 1)
-        ty = np.clip(((yy + wy) // T).astype(np.int32), 0, self.th - 1)
-        K = natural[ty, tx]
-        del tx, ty, wx, wy
-        if self.high:
-            # Up high the meadow, the forest floor and the sand meet in long
-            # tongues and bays, not along the grid's straight runs: a second,
-            # wider warp, used only where both kinds are soft ground (the rock
-            # and cliffs keep the close warp, so what blocks stays put).
-            soft = (MEADOW, WET_MEADOW, SUBALPINE, FOREST, FIR, SAND)
-            wx = (F.fbm(H, W, 46, s + 8, 3) - 0.5) * 52
-            wy = (F.fbm(H, W, 46, s + 9, 3) - 0.5) * 52
-            tx = np.clip(((xx + wx) // T).astype(np.int32), 0, self.tw - 1)
-            ty = np.clip(((yy + wy) // T).astype(np.int32), 0, self.th - 1)
-            K2 = natural[ty, tx]
-            K = np.where(np.isin(K, soft) & np.isin(K2, soft), K2, K)
-            del tx, ty, wx, wy, K2
+
+        def look(wx, wy):
+            px = np.clip((xx + wx).astype(np.int32), 0, W - 1)
+            py = np.clip((yy + wy).astype(np.int32), 0, H - 1)
+            return nat_px[py, px]
+
+        # Natural ground: a warped lookup, so the borders between grass,
+        # duff and rock are ragged rather than ruled.
+        wx = (F.fbm(H, W, 20, s + 6, 2) - 0.5) * 16 + (F.value_noise(H, W, 6, s + 12) - 0.5) * 7 + (self.R - 0.5) * 2
+        wy = (F.fbm(H, W, 20, s + 7, 2) - 0.5) * 16 + (F.value_noise(H, W, 6, s + 13) - 0.5) * 7
+        K = look(wx, wy)
+        del wx, wy
+        # Rock and soft ground meet along a looser line than the close warp
+        # gives: long runs of a tile row or column read as a ruler edge.
+        wx = (F.fbm(H, W, 34, s + 10, 3) - 0.5) * 30
+        wy = (F.fbm(H, W, 34, s + 11, 3) - 0.5) * 30
+        K3 = look(wx, wy)
+        K = np.where(np.isin(K, loose) & np.isin(K3, loose), K3, K)
+        del wx, wy, K3
+        # The meadow, the forest floor and the sand meet in long tongues and
+        # bays, not along the grid's straight runs: a second, wider warp, used
+        # only where both kinds are soft ground (the rock and cliffs keep the
+        # closer warps, so what blocks stays put). Widest up high, where the
+        # borders are shaped by snowmelt.
+        reach = 60 if self.high else 64
+        wx = (F.fbm(H, W, 46, s + 8, 3) - 0.5) * reach
+        wy = (F.fbm(H, W, 46, s + 9, 3) - 0.5) * reach
+        K2 = look(wx, wy)
+        K = np.where(np.isin(K, soft) & np.isin(K2, soft), K2, K)
+        del wx, wy, K2, nat_px
 
         # Smoothed groups, lowest priority first.
         # Trails traced to one clean line each and painted at a steady width
@@ -255,7 +327,7 @@ class Painter:
         K = np.where(pave_m, F.upsample(np.maximum(pave_kind, 0), T), K)
         K = np.where(self._road_layout(), ROAD, K)
         wet_tiles = np.isin(g, WATER_SET)
-        wet_m, self.wet_b = self._smooth_mask(wet_tiles, 10, (self.Nl - 0.5) * 0.36 + (self.Nm - 0.5) * 0.2)
+        wet_m, self.wet_b = self._shore_mask(wet_tiles)
         wet_kind = self._fill_nearest(wet_tiles, g, 3)
         K = np.where(wet_m, F.upsample(np.maximum(wet_kind, 0), T), K)
         bridge_m, _ = self._smooth_mask(g == BRIDGE, 3)
@@ -779,6 +851,15 @@ class Painter:
         C["g_hi"] = RAMP[turf][6]
         C["g_lo"] = RAMP[turf][4]
         dots(2, 0.6, 171, fringe, blades)
+        # And thinning out over the ground beyond: tufts of the same grass a
+        # few art pixels out from the turf, rarer the further they stand, so
+        # meadow gives way to duff or sand over a band rather than a line.
+        bare = np.isin(M, (MAT["duff"], MAT["firduff"], MAT["needles"], MAT["sand"], MAT["soil"],
+                           MAT["litter"], MAT["straw"], MAT["camp"])) & ~over_m
+        reach = F.blur(grassy.astype(np.float32), 8)
+        band = bare & ~grassy & (reach > 0.02) & ~(wa | lk) & ~curb
+        dens = np.clip(reach * 2.4, 0.0, 0.75).astype(np.float32)
+        dots(3, dens, 173, band, blades + [S(["a.", ".b"], {"a": "g_hi", "b": "g_lo"})])
         strawy = (M == MAT["straw"]) & ~over_m
         sb = F.blur(strawy.astype(np.float32), 1)
         sfringe = ~strawy & ~grassy & (sb > 0.12) & ~(wa | lk) & ~curb
