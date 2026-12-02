@@ -28,9 +28,8 @@ const GAP := 4
 const SKIP := ["lamon_homestead"]
 ## Known gaps in areas other threads are working on (road/trail joining was
 ## extended to roads and every seam on 2026-12-01); remove each when fixed:
-## Crane Flat's Old Big Oak Flat Road is on its own piece of road, and Echo
-## Creek's trail at 3856 px runs into Merced River's cliff.
-const OPEN_NETWORKS := ["crane_flat"]
+## Echo Creek's trail at 3856 px runs into Merced River's cliff.
+const OPEN_NETWORKS := []
 const OPEN_SEAMS := ["echo_creek->merced_river"]
 ## How far apart (pixels along the edge) two maps' trails may meet at a seam.
 const SEAM_SLACK := 20.0
