@@ -1,7 +1,10 @@
 class_name AmbientFx
 extends CPUParticles2D
 ## Small living touches that need no art: chimney smoke, waterfall mist,
-## rising sparks, and fireflies over the meadow after dark. Drop one where it
+## rising sparks, and glowworms in the meadow grass after dark ("fireflies":
+## Yosemite has no flashing fireflies, but its glowworms, flightless
+## lampyrid females and larvae, glow a steady faint green on the ground in
+## late spring and summer). Drop one where it
 ## should be and pick an [member effect]. Particles are plain pixels, so they
 ## match the pixel art at any zoom.
 
@@ -60,20 +63,20 @@ func _ready() -> void:
 			fade.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
 			fade.colors = PackedColorArray([Color(1, 0.85, 0.3, 0.0), Color(1, 0.7, 0.25, 1.0), Color(0.9, 0.3, 0.1, 0.0)])
 		"fireflies":
-			amount = 16
-			lifetime = 7.0
+			# a few glowworms, each lying still in the grass, glowing steadily
+			# for a while and slowly going out
+			amount = 3
+			lifetime = 14.0
 			direction = Vector2(1, 0)
-			spread = 180.0
+			spread = 0.0
 			gravity = Vector2.ZERO
-			initial_velocity_min = 4.0
-			initial_velocity_max = 12.0
-			angular_velocity_min = -30.0
-			angular_velocity_max = 30.0
-			scale_amount_min = 2.0
-			scale_amount_max = 3.0
+			initial_velocity_min = 0.0
+			initial_velocity_max = 0.0
+			scale_amount_min = 1.0
+			scale_amount_max = 1.0
 			emitting = false
-			fade.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
-			fade.colors = PackedColorArray([Color(0.6, 0.8, 0.2, 0.0), Color(0.9, 1.0, 0.4, 0.9), Color(0.9, 1.0, 0.4, 0.9), Color(0.6, 0.8, 0.2, 0.0)])
+			fade.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
+			fade.colors = PackedColorArray([Color(0.4, 0.9, 0.35, 0.0), Color(0.55, 1.0, 0.45, 0.7), Color(0.55, 1.0, 0.45, 0.7), Color(0.4, 0.9, 0.35, 0.0)])
 		"drift":
 			amount = 26
 			lifetime = 7.0
@@ -112,7 +115,7 @@ func _ready() -> void:
 		add_child(SoundEmitter.make("waterfall", 720.0, 1.0))
 		set_process(false)
 	if effect == "fireflies":
-		# Fireflies glow: additive, so they show against the night tint.
+		# Glowworms glow: additive, so they show against the night tint.
 		if _add_mat == null:
 			_add_mat = CanvasItemMaterial.new()
 			_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -136,8 +139,9 @@ func _process(_delta: float) -> void:
 			_:
 				emitting = false
 	elif effect == "fireflies":
-		# Summer nights only: no fireflies in spring, fall or winter.
-		var want := GameClock.season == GameClock.Season.SUMMER and _darkness() > 0.35
+		# Warm nights of late spring and summer only.
+		var season := GameClock.season
+		var want := (season == GameClock.Season.SPRING or season == GameClock.Season.SUMMER) and _darkness() > 0.45
 		if emitting != want:
 			emitting = want
 	elif effect == "smoke":

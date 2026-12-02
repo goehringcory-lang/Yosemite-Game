@@ -2,7 +2,7 @@ class_name Weather
 extends Node2D
 ## What falls through the air outdoors: snow in winter, apple-blossom petals
 ## and the odd spring shower, drifting cottonwood fluff and warm light motes
-## in the summer afternoon sun, fireflies on summer nights, tumbling leaves and
+## in the summer afternoon sun, tumbling leaves and
 ## an autumn rain now and then.
 ##
 ## Each day's weather comes from the date (see [method today]), so it's the
@@ -233,9 +233,9 @@ func _populate(dark_flag: int, motes_flag: int) -> void:
 			if motes_flag == 1:
 				counts["mote"] = 0.65
 		GameClock.Season.SUMMER:
-			if dark_flag == 1:
-				counts["firefly"] = 1.0
-			else:
+			# No fireflies after dark: Yosemite has none that flash (its
+			# glowworms glow on the ground; see SmallLife).
+			if dark_flag != 1:
 				counts["fluff"] = 1.0
 				if motes_flag == 1:
 					counts["mote"] = 1.0

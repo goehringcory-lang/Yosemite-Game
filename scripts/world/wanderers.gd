@@ -40,6 +40,8 @@ var notice_message := ""
 var max_wander := 45.0
 ## How far outside the view one comes in.
 const EDGE := 48.0
+## Going off fast, one startles the little animals this near it (Critters.alarm).
+const SPOOK_RADIUS := 100.0
 
 var _animals: Array[Wanderer] = []
 var _walked := 0.0
@@ -315,6 +317,9 @@ func _leave(animal: Wanderer, player: Vector2, speed: float) -> void:
 		away = animal.target - animal.global_position
 	animal.heading = away.normalized() if away != Vector2.ZERO else Vector2.RIGHT
 	animal.facing = 1 if animal.heading.x >= 0.0 else -1
+	# going off in a hurry, it startles the little birds and squirrels near it
+	if speed > walk_speed and is_inside_tree():
+		get_tree().call_group("wildlife_alarm", "alarm", animal.global_position, SPOOK_RADIUS, "ground")
 
 
 ## A step along [param want], round anything in the way.

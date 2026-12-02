@@ -29,6 +29,18 @@ extends Node2D
 ## hour suits them: more birds early and late than at noon, lizards and
 ## butterflies once the day has warmed, pikas only while it's cool. And at
 ## dusk on a warm evening, bats.
+##
+## And they hear one another. A Steller's jay that sees you coming scolds
+## ("shack-shack-shack") before it goes, and the juncos and squirrels near it
+## take the hint; a Douglas squirrel chatters and flicks its tail at you from
+## its log. A bird you flush sends the little birds round it low into cover
+## in a ripple, and a deer bounding off does the same (alarm). When a hawk's
+## shadow slides over (SkyLife), everything on the ground freezes, then
+## dives for cover, and the ground squirrels sit bolt upright. Activity
+## follows the weather: a burst of feeding (robins out on the wet meadow)
+## right after a high-country storm passes, fewer birds in the heat of a hot
+## midday or in a strong wind, juncos in bigger flocks in winter, and
+## everyone under cover while an afternoon shower is falling.
 
 const Terrain := preload("res://scripts/world/terrain.gd")
 ## The Ground layer's tiles that are the park's terrain (the row is its kind).
@@ -57,6 +69,23 @@ const FLEE_DISTANCE := 60.0
 ## field log (FieldLog).
 const SPOT_DISTANCE := 110.0
 const SPOT_BUTTERFLY := 80.0
+## A bird you flush sends the little birds this near it into cover.
+const RIPPLE := 100.0
+## A Steller's jay scolds when you're this many of its spook distances off;
+## a Douglas squirrel chatters at this many of its own.
+const JAY_SCOLD := 2.4
+const CHICKAREE_SCOLD := 1.8
+const JAY_ALARM := 150.0
+## Birds that sound the alarm rather than heed it.
+const SENTINELS := ["stellers_jay"]
+## Hours after a high-country storm breaks when everything comes out to
+## feed (Climate.since_storm), and the extra birds about then.
+const AFTER_STORM := [0.2, 1.5]
+const AFTER_STORM_BIRDS := 2
+## Hotter than this, and fewer birds are about (they sit quiet in the shade).
+const HOT_F := 88.0
+## Wind stronger than this (Wind.strength_now) keeps some birds down.
+const WINDY := 1.25
 ## Birds keep this far from the player when they land.
 const SPAWN_CLEAR := 140.0
 const FLY_SPEED := 180.0
@@ -123,7 +152,7 @@ const SQUIRRELS := {
 	# sunny boulders down the canyon, each only where it really lives.
 	"american_pika": {"seasons": [0, 1, 2], "habit": "talus", "burrow": true, "call": "call_pika", "max_f": 78.0, "flee": 0.7,
 		"only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake", "ten_lakes", "cathedral_lakes"]},
-	"yellow_bellied_marmot": {"seasons": [0, 1, 2], "habit": "rock", "burrow": true, "bask": true, "call": "call_marmot", "min_f": 40.0,
+	"yellow_bellied_marmot": {"seasons": [0, 1, 2], "habit": "rock", "burrow": true, "bask": true, "call": "call_marmot", "min_f": 40.0, "max_f": 84.0,
 		"strict": true, "ground": [Terrain.MEADOW, Terrain.ALPINE, Terrain.GRANITE],
 		"only": ["tuolumne_meadows", "lyell_canyon", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass", "may_lake"]},
 	"beldings_ground_squirrel": {"seasons": [0, 1], "burrow": true, "strict": true, "ground": [Terrain.MEADOW, Terrain.WET_MEADOW, Terrain.ALPINE],
@@ -178,6 +207,7 @@ func _ready() -> void:
 	z_index = 4
 	_rng.randomize()
 	add_to_group("photo_subjects")
+	add_to_group("wildlife_alarm")
 	var world := _world()
 	if world and world.has_signal("seam_crossed"):
 		world.seam_crossed.connect(_on_seam_crossed)
@@ -270,7 +300,7 @@ func _outdoors_by_day() -> bool:
 	var region: Region = world.region if world and "region" in world else null
 	if region == null or region.indoors:
 		return false
-	if Weather.today().rain > 0.0:
+	if Weather.rain_now() > 0.0:
 		return false
 	var hour := GameClock.hour
 	return hour >= 6 and hour < 19
@@ -585,7 +615,20 @@ static func bird_cap() -> int:
 	var cap := MAX_BIRDS if hour < 10 or hour >= 16 else MAX_BIRDS - 2
 	if GameClock.season == GameClock.Season.WINTER:
 		cap -= 1
-	return cap
+	if after_storm():
+		cap += AFTER_STORM_BIRDS
+	elif hour >= 11 and hour < 16 and Climate.temperature_f() > HOT_F:
+		cap -= 1
+	if Wind.strength_now() > WINDY:
+		cap -= 1
+	return maxi(cap, 1)
+
+
+## True just after a high-country storm has passed, when the birds come out
+## to feed and the robins work the wet meadow.
+static func after_storm() -> bool:
+	var since := Climate.since_storm()
+	return since >= AFTER_STORM[0] and since <= AFTER_STORM[1] and Weather.rain_now() <= 0.0
 
 
 func _bat_time() -> bool:
@@ -610,7 +653,10 @@ func _try_spawn() -> void:
 			if season in BIRDS[kind].seasons and lives_in(BIRDS[kind], here) and out_now(BIRDS[kind]):
 				kinds.append(kind)
 		if not kinds.is_empty():
-			_spawn_bird(kinds[_rng.randi() % kinds.size()], view, player)
+			var pick: String = kinds[_rng.randi() % kinds.size()]
+			if "robin" in kinds and after_storm() and _rng.randf() < 0.5:
+				pick = "robin"
+			_spawn_bird(pick, view, player)
 	if _squirrels.size() < MAX_SQUIRRELS and _rng.randf() < 0.4:
 		var kinds := []
 		for kind: String in SQUIRRELS:
@@ -632,6 +678,8 @@ func _try_spawn() -> void:
 func _spawn_bird(kind: String, view: Rect2, player: Vector2) -> int:
 	var info: Dictionary = BIRDS[kind]
 	var flock_range: Array = info.get("flock", [1, 1])
+	if kind == "junco" and GameClock.season == GameClock.Season.WINTER:
+		flock_range = [3, 5] # winter flocks, working the bare ground under the trees
 	var flock := mini(_rng.randi_range(flock_range[0], flock_range[1]), bird_cap() - _birds.size())
 	var came := 0
 	match info.get("habit", ""):
@@ -756,7 +804,29 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 	var info: Dictionary = BIRDS[bird.kind]
 	var flee: float = flee_distance() * float(info.get("flee", 1.0))
 	var near: float = bird.pos.distance_to(player)
+	if bird.has("spook") and not bird.state in ["fly", "arrive"]:
+		# it heard the alarm: off it goes, low, into cover
+		bird.spook = float(bird.spook) - delta
+		if bird.spook <= 0.0:
+			var from: Vector2 = bird.spook_from
+			bird.erase("spook")
+			_take_off(bird, from, false, true)
+			return
 	match bird.state:
+		"freeze":
+			# still as a stone under a hawk, then a dash for cover
+			if near < flee * 0.7 or bird.time <= 0.0:
+				_take_off(bird, bird.get("spook_from", player), false, true)
+			return
+		"scold":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			bird.facing = 1 if player.x >= bird.pos.x else -1
+			if bird.time <= 0.0:
+				bird.state = "peck"
+				bird.time = _rng.randf_range(0.8, 1.6)
+			return
 		"arrive":
 			if near < flee:
 				_take_off(bird, player)
@@ -770,6 +840,9 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 				_take_off(bird, player)
 				return
 			bird.wary = maxf(float(bird.get("wary", 0.0)) - delta, 0.0)
+			if bird.kind in SENTINELS and near < flee * JAY_SCOLD and not bird.get("scolded", false):
+				_scold(bird, player)
+				return
 			if info.get("covey", false) and near < flee * 2.2 and bird.wary <= 0.0:
 				_covey_runs(bird, player)
 				return
@@ -889,7 +962,80 @@ func _covey_runs(bird: Dictionary, player: Vector2) -> void:
 			other.facing = 1 if dir.x >= 0.0 else -1
 
 
-func _take_off(bird: Dictionary, player: Vector2, loud := true) -> void:
+## A jay that's seen you raises its crest and scolds, and every little bird
+## and squirrel near it hears.
+func _scold(bird: Dictionary, player: Vector2) -> void:
+	bird.scolded = true
+	bird.state = "scold"
+	bird.time = _rng.randf_range(1.4, 2.0)
+	bird.facing = 1 if player.x >= bird.pos.x else -1
+	Sound.play("call_jay", -7.0, 0.06)
+	alarm(bird.pos, JAY_ALARM, "ground", bird)
+
+
+## The alarm goes round: something at [param at] (the player, a deer
+## bounding off, a jay scolding; [param kind] "ground") or a hawk's shadow
+## overhead ("air") stirs every bird and squirrel within [param radius].
+## On a ground alarm the little birds flush low into cover in a ripple,
+## nearest first, and the squirrels sit up (a tree squirrel near it runs);
+## under a hawk the birds freeze, then dive for cover, and the ground
+## squirrels sit bolt upright or bolt down their holes. Sentinels (the jays)
+## don't flush on a ground alarm: they're the ones sounding it. Returns how
+## many heard it.
+func alarm(at: Vector2, radius: float, kind := "ground", from: Dictionary = {}) -> int:
+	var heard := 0
+	for bird in _birds:
+		if is_same(bird, from) or bird.state in ["fly", "arrive", "dive", "freeze"] or bird.has("spook"):
+			continue
+		var d: float = bird.pos.distance_to(at)
+		if d > radius:
+			continue
+		if kind == "air":
+			heard += 1
+			match bird.state:
+				"cling", "drum":
+					bird.state = "cling" # pressed flat to the bark
+					bird.time = _rng.randf_range(2.0, 3.5)
+				"hover", "stoop":
+					bird.spook = 0.05
+					bird.spook_from = at
+				"bob":
+					bird.state = "dive"
+					bird.time = _rng.randf_range(2.0, 3.0)
+					bird.rings = 0.0
+				_:
+					bird.state = "freeze"
+					bird.time = _rng.randf_range(1.2, 2.6)
+					bird.spook_from = at
+					bird.pecked = 0.0
+			continue
+		if bird.kind in SENTINELS or bird.state in ["cling", "drum", "bob"]:
+			continue
+		heard += 1
+		bird.spook = _rng.randf_range(0.05, 0.25) + d / 380.0
+		bird.spook_from = at
+	for squirrel in _squirrels:
+		if is_same(squirrel, from) or squirrel.state in ["flee", "climb"] or squirrel.get("gone", false):
+			continue
+		var d: float = squirrel.pos.distance_to(at)
+		if d > radius:
+			continue
+		heard += 1
+		var info: Dictionary = SQUIRRELS[squirrel.kind]
+		if kind == "air" and info.get("burrow", false) and d < radius * 0.6:
+			_squirrel_flee(squirrel, at)
+		elif kind == "ground" and info.get("tree", false) and d < radius * 0.5:
+			_squirrel_flee(squirrel, at)
+		else:
+			# up on its haunches, looking
+			squirrel.state = "sit"
+			squirrel.alert = true
+			squirrel.time = _rng.randf_range(2.0, 3.5) if kind == "air" else _rng.randf_range(1.2, 2.2)
+			squirrel.facing = 1 if at.x >= squirrel.pos.x else -1
+	return heard
+
+
+func _take_off(bird: Dictionary, player: Vector2, loud := true, low := false) -> void:
 	# one that was hanging in the air or still coming down goes from there
 	if bird.state == "arrive":
 		var t: float = clampf(bird.time / maxf(float(bird.get("glide", 1.0)), 0.01), 0.0, 1.0)
@@ -901,8 +1047,9 @@ func _take_off(bird: Dictionary, player: Vector2, loud := true) -> void:
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT
 	# a dipper goes low and straight, up or down the stream; the rest go up
-	var up := 0.15 if BIRDS[bird.kind].get("habit", "") == "water" else 0.8
-	bird.vel = (away + Vector2(0, -up)).normalized() * FLY_SPEED * _rng.randf_range(0.8, 1.2)
+	var up := 0.15 if BIRDS[bird.kind].get("habit", "") == "water" or low else 0.8
+	bird.vel = (away + Vector2(0, -up)).normalized() * FLY_SPEED * _rng.randf_range(0.8, 1.2) * (0.85 if low else 1.0)
+	bird.low = low
 	bird.facing = 1 if bird.vel.x >= 0.0 else -1
 	# a covey goes up together
 	for other in _birds:
@@ -912,6 +1059,8 @@ func _take_off(bird: Dictionary, player: Vector2, loud := true) -> void:
 			other.facing = bird.facing
 	if loud:
 		Sound.play("flutter", -4.0, 0.15)
+		# and the little birds round it take the hint
+		alarm(bird.pos, RIPPLE, "ground", bird)
 
 
 # ------------------------------------------------------------- squirrels
@@ -946,6 +1095,16 @@ func _update_squirrel(squirrel: Dictionary, delta: float, player: Vector2, activ
 					squirrel.time = _rng.randf_range(1.5, 3.5)
 					return
 				var roll := _rng.randf()
+				if squirrel.kind == "douglas_squirrel" and near < flee * CHICKAREE_SCOLD and not squirrel.get("scolded", false):
+					# a chickaree's scolding chatter, tail flicking with it
+					squirrel.scolded = true
+					squirrel.state = "call"
+					squirrel.alert = true
+					squirrel.time = 1.4
+					squirrel.facing = 1 if player.x >= squirrel.pos.x else -1
+					Sound.play("rustle", -11.0, 0.1, 2.6)
+					alarm(squirrel.pos, RIPPLE, "ground", squirrel)
+					return
 				if info.get("habit", "") == "talus" and roll < 0.3:
 					# a pika's "eenk!", head thrown back
 					squirrel.state = "call"
@@ -1077,6 +1236,12 @@ func _draw_bird(bird: Dictionary) -> void:
 			shadow = 1.0
 		"cling":
 			frame = 4
+		"scold":
+			# crest up and bouncing on the spot, scolding
+			lift = -float(int(bird.flap * 8.0) % 2)
+			shadow = 1.0
+		"freeze":
+			shadow = 1.0
 		"drum":
 			frame = 5 if int(bird.flap * 16.0) % 2 == 0 else 4
 		"bob":
@@ -1134,6 +1299,8 @@ func _draw_rings(at: Vector2, age: float) -> void:
 func _draw_squirrel(squirrel: Dictionary) -> void:
 	var at: Vector2 = squirrel.pos
 	var frame := 1 if squirrel.alert else 0
+	if squirrel.state == "call" and squirrel.kind == "douglas_squirrel":
+		frame = int(squirrel.time * 10.0) % 2 # the tail flicking as it chatters
 	if not squirrel.state in ["sit", "call"]:
 		frame = 2 + int(squirrel.steps * 12.0) % 2
 	elif frame == 0 and SQUIRRELS[squirrel.kind].get("bask", false) and not squirrel.get("perched", false):
