@@ -24,6 +24,39 @@ const GLANCE_AFTER := 6.0
 const STRETCH_AFTER := 24.0
 ## Crouched this long to pick something up.
 const PICK_TIME := 0.45
+## Pixels walked for each frame of the walk, the run and the plod under
+## someone you carry: the cycle turns over with the ground you cover, not
+## the clock, so the feet stay planted whatever the pace (a stick tilted
+## part way, Muir's Stride, a cold slog, a wall you lean into).
+const WALK_STRIDE := SPEED / WALK_FPS
+const RUN_STRIDE := SPEED * RUN_BOOST / RUN_FPS
+const CARRY_STRIDE := SPEED * Rescues.CARRY_SPEED / CARRY_FPS
+## Slower than this (pixels a second) and you're standing, not walking:
+## pressing into a wall doesn't walk on the spot.
+const STILL_SPEED := 12.0
+## How far into the cycle a fresh start begins: a moment standing before
+## the first step, so a tap to turn round doesn't flash a stride.
+const FIRST_STEP := -0.45
+## A stick has to lean this much further toward a new side before you turn
+## to face it, so walking near a diagonal doesn't flicker between the two.
+const TURN_LEAN := 0.2
+## Letting go of a diagonal, the two keys rarely come up on the same tick:
+## the last one held this briefly doesn't turn you before you stop.
+const LET_GO_GRACE := 0.1
+## Settling into bed: a crouch this long, then down.
+const BED_CROUCH := 0.18
+## However slowly you go, the cycle turns over at least this many frames a
+## second, so a stick tilted a little way doesn't walk in slow motion.
+const MIN_CYCLE_FPS := 5.0
+## Held up (a wall, a fence) this long, you stop walking and stand.
+const STALL_TIME := 0.08
+## Pulling up, you settle onto your heels (the breathing frame) this long
+## before standing tall.
+const SETTLE_TIME := 0.08
+## How far (pixels) the whole figure leaves the ground on a running stride
+## (RUN_A, RUN_B), and the pixels drawn above the feet otherwise.
+const RUN_LIFT := 2.0
+const SPRITE_Y := -22.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var interaction_area: Area2D = $InteractionArea
@@ -45,6 +78,25 @@ var _glance := Vector2i.ZERO
 var _glance_left := 0.0
 var _stretched := false
 var _asleep := false
+## Getting into bed: seconds left crouched before lying down.
+var _bedding := 0.0
+## The facing a just-changed input asks for, held back for LET_GO_GRACE in
+## case it's only the end of a diagonal (see [method _turn]).
+var _turn_to := Vector2i.ZERO
+var _turn_wait := 0.0
+var _last_input := Vector2.ZERO
+## Seconds held up against something while trying to walk, seconds left
+## settling after a stop, and which foot leads off next time you set out.
+var _stalled := 0.0
+var _settle := 0.0
+var _lead_b := false
+## Whether the last stride was a run (to keep the legs in step when you
+## break into one or ease out of it), and seconds left saying your piece.
+var _was_running := false
+var _speaking := 0.0
+## The cycle frame the last footfall was on (-1: standing).
+var _last_step := -1
+var _feet: Footfall
 var _squash_tween: Tween
 ## Seconds until the next shiver while out in the winter cold (Warmth).
 var _shiver_left := Warmth.SHIVER_EVERY * 0.5
@@ -55,8 +107,13 @@ var _headlamp_light: PointLight2D
 
 func _ready() -> void:
 	add_to_group("persist")
+	# your own lines in a dialogue (DialogueBox calls on_line)
+	add_to_group("talkers")
 	apply_look()
-	add_child(Footfall.new())
+	_feet = Footfall.new()
+	# steps land with the feet in the walk cycle (see _footfall)
+	_feet.paced = true
+	add_child(_feet)
 	add_child(fishing)
 	camp_spot.name = "CampSpot"
 	add_child(camp_spot)
@@ -145,15 +202,54 @@ func _physics_process(_delta: float) -> void:
 		# walking off ends a crouch or a wave
 		clear_pose()
 
-	if input != Vector2.ZERO:
-		# By sign, not rounding: a stick tilted part way gives less than 0.5,
-		# which rounds to no facing at all.
-		if absf(input.x) > absf(input.y):
-			facing = Vector2i.RIGHT if input.x > 0.0 else Vector2i.LEFT
-		else:
-			facing = Vector2i.DOWN if input.y > 0.0 else Vector2i.UP
-		interaction_area.position = Vector2(facing) * 24.0
-	_animate(_delta, input != Vector2.ZERO, running)
+	_turn(input, _delta)
+	var pace := get_real_velocity().length() if input != Vector2.ZERO else 0.0
+	_animate(_delta, pace, running)
+
+
+## Faces the way [param input] leads. A stick near a diagonal keeps the side
+## you're facing until the other side clearly leads (TURN_LEAN), and the end
+## of a diagonal (one key let go a moment before the other) doesn't turn you
+## unless you keep walking that way (LET_GO_GRACE).
+func _turn(input: Vector2, delta: float) -> void:
+	var was := _last_input
+	_last_input = input
+	if input == Vector2.ZERO:
+		_turn_to = Vector2i.ZERO
+		_turn_wait = 0.0
+		return
+	var want := Player.facing_for(input, facing)
+	if want == facing:
+		_turn_to = Vector2i.ZERO
+		return
+	var was_diagonal := absf(was.x) > 0.3 and absf(was.y) > 0.3
+	var on_axis := absf(input.x) < 0.05 or absf(input.y) < 0.05
+	if _turn_to == Vector2i.ZERO and was_diagonal and on_axis:
+		_turn_to = want
+		_turn_wait = LET_GO_GRACE
+	if _turn_to != Vector2i.ZERO:
+		if _turn_to != want:
+			_turn_to = want
+		_turn_wait -= delta
+		if _turn_wait > 0.0:
+			return
+		_turn_to = Vector2i.ZERO
+	facing = want
+	interaction_area.position = Vector2(facing) * 24.0
+
+
+## The facing for [param input] when facing [param current]: the side the
+## input leads toward, by sign rather than rounding (a stick tilted part way
+## gives less than 0.5, which rounds to no facing at all), keeping
+## [param current] while it's within TURN_LEAN of leading.
+static func facing_for(input: Vector2, current: Vector2i) -> Vector2i:
+	var along := input.dot(Vector2(current))
+	var across := absf(input.dot(Vector2(current.y, current.x)))
+	if along > 0.0 and along + TURN_LEAN * input.length() >= across:
+		return current
+	if absf(input.x) > absf(input.y):
+		return Vector2i.RIGHT if input.x > 0.0 else Vector2i.LEFT
+	return Vector2i.DOWN if input.y > 0.0 else Vector2i.UP
 
 
 ## Holds [param name] ("crouch", "arms_up", "reach", "carry", "talk") for
@@ -183,15 +279,31 @@ func squash() -> void:
 
 
 ## Lies down to sleep (on your back, eyes shut), or gets up again.
+## Going down, you crouch for a moment first (BED_CROUCH) rather than
+## tipping straight over.
 func lie_down(asleep := true) -> void:
 	_asleep = asleep
 	if _squash_tween and _squash_tween.is_valid():
 		_squash_tween.kill()
 	sprite.scale = Vector2.ONE
 	clear_pose()
-	sprite.rotation = -PI / 2.0 if asleep else 0.0
+	_stride = 0.0
+	_bedding = BED_CROUCH if asleep else 0.0
+	if asleep:
+		sprite.rotation = 0.0
+		sprite.position = Vector2.ZERO
+		sprite.frame = CharacterSheet.frame(sprite.texture, facing, CharacterSheet.Col.CROUCH)
+	else:
+		_lie(false)
+
+
+## Down flat on your back, eyes shut, or up on your feet again.
+func _lie(flat: bool) -> void:
+	_bedding = 0.0
+	sprite.rotation = -PI / 2.0 if flat else 0.0
 	# lying down, your middle is where your feet were
-	sprite.position = Vector2(-22, -8) if asleep else Vector2.ZERO
+	sprite.position = Vector2(-22, -8) if flat else Vector2.ZERO
+	sprite.offset.y = SPRITE_Y
 	sprite.frame = CharacterSheet.frame(sprite.texture, Vector2i.DOWN, CharacterSheet.Col.BLINK)
 
 
@@ -208,8 +320,14 @@ func _shiver(delta: float) -> void:
 		Emote.pop(self, "cold")
 
 
-func _animate(delta: float, moving: bool, running: bool) -> void:
+## [param pace] is how fast you're really going (pixels a second; 0 with no
+## input), so the cycle turns over with the ground covered.
+func _animate(delta: float, pace: float, running: bool) -> void:
 	if _asleep:
+		if _bedding > 0.0:
+			_bedding -= delta
+			if _bedding <= 0.0:
+				_lie(true)
 		return
 	var sheet := sprite.texture
 	var carrying := Rescues.current_stage() == "carry"
@@ -219,27 +337,87 @@ func _animate(delta: float, moving: bool, running: bool) -> void:
 			action = ""
 	var col: int = CharacterSheet.Col.STAND
 	var look := facing
-	if moving:
+	if pace > STILL_SPEED:
+		_stalled = 0.0
+	elif _stride != 0.0 and _last_input != Vector2.ZERO:
+		# held up: keep the stride a moment, in case it's only a snag
+		_stalled += delta
+		if _stalled < STALL_TIME:
+			pace = STILL_SPEED + 0.01
+	if _speaking > 0.0:
+		_speaking = maxf(_speaking - delta, 0.0)
+	if pace > STILL_SPEED:
 		_idle = 0.0
 		_glance_left = 0.0
 		_stretched = false
-		var fps := CARRY_FPS if carrying else (RUN_FPS if running else WALK_FPS)
-		_stride += delta * fps
+		_settle = SETTLE_TIME
+		if _stride == 0.0:
+			# setting out: a moment standing, then off on the other foot
+			# from last time
+			_lead_b = not _lead_b
+			_stride = FIRST_STEP + (2.0 if _lead_b else 0.0)
+			_was_running = running
+		elif running != _was_running:
+			_was_running = running
+			if facing.x != 0:
+				# seen side on, the run's legs are painted in the other phase
+				# from the walk's: half a cycle on keeps the same leg forward
+				_stride += 2.0
+		var stride := CARRY_STRIDE if carrying else (RUN_STRIDE if running else WALK_STRIDE)
+		_stride += maxf(pace / stride, MIN_CYCLE_FPS) * delta
 		var cycle: Array = CharacterSheet.CARRY_WALK if carrying else (CharacterSheet.RUN if running else CharacterSheet.WALK)
-		col = cycle[int(_stride) % cycle.size()]
+		var at := floori(_stride)
+		if at < 0:
+			col = CharacterSheet.Col.CARRY if carrying else CharacterSheet.Col.STAND
+		else:
+			col = cycle[at % cycle.size()]
+		_footfall(at, cycle)
 	else:
 		_stride = 0.0
+		_stalled = 0.0
+		_last_step = -1
 		if can_act:
 			_idle += delta
 		if action != "":
+			_settle = 0.0
 			col = _pose_column(action)
 		elif carrying:
+			_settle = 0.0
 			col = CharacterSheet.Col.CARRY
+		elif _settle > 0.0:
+			# down onto your heels for a moment as you pull up
+			_settle = maxf(_settle - delta, 0.0)
+			col = CharacterSheet.Col.BREATHE
+		elif _speaking > 0.0:
+			col = CharacterSheet.Col.TALK if int(_speaking * NPC.TALK_FPS) % 2 == 0 else CharacterSheet.Col.STAND
 		else:
 			col = _idle_column(delta)
 			if _glance_left > 0.0:
 				look = _glance
+	# airborne on a running stride: the whole figure leaves the ground
+	var lift := RUN_LIFT if col == CharacterSheet.Col.RUN_A or col == CharacterSheet.Col.RUN_B else 0.0
+	sprite.offset.y = SPRITE_Y - lift
 	sprite.frame = CharacterSheet.frame(sheet, look, col)
+
+
+## A footfall (dust, a sound, a print in the snow: Footfall) as a foot comes
+## down in [param cycle], on frame [param at] of it.
+func _footfall(at: int, cycle: Array) -> void:
+	if at < 0 or at == _last_step:
+		return
+	_last_step = at
+	var col: int = cycle[at % cycle.size()]
+	if col in [CharacterSheet.Col.STEP_A, CharacterSheet.Col.STEP_B, CharacterSheet.Col.CARRY_A, CharacterSheet.Col.CARRY_B]:
+		if _feet:
+			_feet.step()
+
+
+## Your own line in a dialogue (DialogueBox calls every "talkers" one): your
+## mouth goes for as long as it takes to say.
+func on_line(speaker: String, text: String, _mood: String) -> void:
+	if speaker != "You":
+		return
+	_speaking = clampf(text.length() * NPC.TALK_PER_LETTER, NPC.TALK_MIN, NPC.TALK_MAX)
 
 
 func _pose_column(name: String) -> int:
@@ -262,19 +440,24 @@ func _pose_column(name: String) -> int:
 func _idle_column(delta: float) -> int:
 	if _glance_left > 0.0:
 		_glance_left -= delta
-	elif _idle > GLANCE_AFTER and fmod(_idle, GLANCE_AFTER) < delta:
+	elif can_act and _idle > GLANCE_AFTER and fmod(_idle, GLANCE_AFTER) < delta:
 		var turns: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]
 		turns.erase(facing)
 		_glance = turns[int(_idle / GLANCE_AFTER) % turns.size()]
 		_glance_left = 1.1
 	if _idle > STRETCH_AFTER and not _stretched:
 		_stretched = true
+		# not looking round as well (24 s is a glance's beat too)
+		_glance_left = 0.0
 		pose("arms_up", 1.0)
 		if GameClock.hour >= 21 or GameClock.hour < 6:
 			Emote.pop(self, "sleep") # a yawn, late at night
 		return CharacterSheet.Col.ARMS_UP
-	if CharacterSheet.blinking(Time.get_ticks_msec() / 1000.0, 7):
+	var now := Time.get_ticks_msec() / 1000.0
+	if CharacterSheet.blinking(now, 7):
 		return CharacterSheet.Col.BLINK
+	if CharacterSheet.breathing(now, 7):
+		return CharacterSheet.Col.BREATHE
 	return CharacterSheet.Col.STAND
 
 
@@ -304,6 +487,8 @@ func apply_look() -> void:
 	sprite.texture = PlayerLook.sheet()
 	sprite.hframes = CharacterSheet.columns(sprite.texture)
 	sprite.frame = mini(frame, sprite.hframes * sprite.vframes - 1)
+	if _asleep and _bedding <= 0.0:
+		_lie(true) # the new sheet's columns may not line up with the old
 
 
 func save_data() -> Dictionary:
