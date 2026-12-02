@@ -27,15 +27,15 @@ const GAP := 4
 ## The homestead's yard paths are part of its own picture, not the grid.
 const SKIP := ["lamon_homestead"]
 ## Known gaps in areas other threads are working on (road/trail joining was
-## extended to roads and every seam on 2026-12-01); remove each when fixed:
-## Echo Creek's trail at 3856 px runs into Merced River's cliff.
+## extended to roads and every seam on 2026-12-01); remove each when fixed
+## (none open now):
 const OPEN_NETWORKS := []
-const OPEN_SEAMS := ["echo_creek->merced_river"]
+const OPEN_SEAMS := []
 ## How far apart (pixels along the edge) two maps' trails may meet at a seam.
 const SEAM_SLACK := 20.0
 ## Areas whose parking lots still stand clear of any road (their threads
 ## haven't run tools/trails/connect_trails.py yet); remove an area when fixed.
-const LOTS_PENDING := ["may_lake"]
+const LOTS_PENDING := []
 
 ## The high country's areas, where every piece of road or trail long enough
 ## to see (PIECE tiles), or leading to a way out, is on one network of
@@ -241,6 +241,9 @@ func _meets(run: Vector2, others: Array) -> bool:
 
 
 func _check_lots(id: String, kind: PackedInt32Array, w: int, h: int) -> void:
+	# An area with no paved road (May Lake) has a dirt road drawn as trail:
+	# its lot touches that.
+	var road_kind := Terrain.ROAD if kind.has(Terrain.ROAD) else Terrain.TRAIL
 	var seen := {}
 	for i in w * h:
 		if kind[i] != Terrain.PARKING or seen.has(i):
@@ -261,7 +264,7 @@ func _check_lots(id: String, kind: PackedInt32Array, w: int, h: int) -> void:
 					if nx < 0 or ny < 0 or nx >= w or ny >= h:
 						continue
 					var k := ny * w + nx
-					if kind[k] == Terrain.ROAD:
+					if kind[k] == road_kind:
 						touches = true
 					elif kind[k] == Terrain.PARKING and not seen.has(k) and (dx == 0 or dy == 0):
 						seen[k] = true
