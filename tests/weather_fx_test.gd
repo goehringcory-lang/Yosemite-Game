@@ -122,7 +122,11 @@ func test_tracks() -> void:
 	await get_tree().process_frame
 	var at: Vector2 = world.player.global_position
 	await _walk(at, at + Vector2(80, 0))
-	check(tracks.print_count() == 0 and not tracks.visible, "no tracks without snow")
+	check(tracks.print_count() == 0, "no tracks without snow")
+	tracks.trample(at, 1.0)
+	check(tracks.trampled_count() >= 1, "a step on a meadow flattens the grass")
+	await get_tree().process_frame
+	check(tracks.visible, "and the flattened grass shows")
 	_set_day(GameClock.Season.WINTER, SNOW_DAY, 10)
 	await get_tree().process_frame
 	at = world.player.global_position

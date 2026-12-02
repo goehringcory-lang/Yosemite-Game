@@ -1,24 +1,48 @@
 class_name AmbientFx
 extends CPUParticles2D
-## Small living touches that need no art: chimney smoke, waterfall mist,
-## rising sparks, and fireflies over the meadow after dark. Drop one where it
-## should be and pick an [member effect]. Particles are plain pixels, so they
-## match the pixel art at any zoom.
+## Small living touches that need no art: chimney smoke, campfire smoke,
+## waterfall mist, rising sparks, and fireflies over the meadow after dark.
+## Drop one where it should be and pick an [member effect] (Hearths puts
+## smoke on every campfire and chimney by itself). Particles are plain
+## pixels, so they match the pixel art at any zoom. Emitters never move, so
+## particles live in the emitter's space: a seam shift carries the plume
+## with the world, and a plume is already up when you arrive (preprocess).
 
 ## "drift" is blossom petals in spring and falling leaves in fall, and nothing
-## the rest of the year.
-@export_enum("smoke", "mist", "sparks", "fireflies", "drift") var effect := "smoke"
+## the rest of the year. "smoke" is a chimney: it smokes in the cold months
+## and at either end of the day. "campfire" is a thin column off a fire that
+## is going, whatever the hour, until the rain puts it out.
+@export_enum("smoke", "mist", "sparks", "fireflies", "drift", "campfire") var effect := "smoke"
 ## Half the width and height of the area it spreads over, in pixels (world px).
 @export var area := Vector2(4, 2)
+## The share of days a chimney smokes (each building has its own days, so a
+## row of cabins isn't all lit at once).
+@export_range(0.0, 1.0) var chance := 1.0
+## A small stovepipe rather than a lodge chimney: fewer, fainter puffs.
+@export var thin := false
+## A High Sierra Camp's id: its chimneys only smoke while the camp is open.
+@export var camp := ""
+
+## How hard the rain has to come down to put out sparks and a campfire.
+const RAIN_OUT := 0.5
+## Seconds between looks at the wind, the hour and the rain.
+const LOOK_EVERY := 0.5
+## How far a plume leans downwind: gravity across, in pixels a second, in
+## still air and in a full gust on an ordinary day.
+const LEAN_STILL := 3.0
+const LEAN_GUST := 14.0
 
 var _tint: CanvasModulate
 var _last_season := -1
+var _look := 0.0
+## A lit fire (WaxBoxFire) this smoke belongs to: it smokes only while lit.
+var fire: Node
 static var _puff_tex: Texture2D
 static var _add_mat: CanvasItemMaterial
 
 
 func _ready() -> void:
-	local_coords = false
+	local_coords = true
 	emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	emission_rect_extents = area
 	var fade := Gradient.new()
@@ -35,6 +59,18 @@ func _ready() -> void:
 			scale_amount_max = 6.4
 			fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
 			fade.colors = PackedColorArray([Color(0.9, 0.9, 0.9, 0.0), Color(0.9, 0.9, 0.9, 0.5), Color(0.75, 0.75, 0.78, 0.0)])
+		"campfire":
+			# a thin grey column, rising slower and further than a chimney's
+			amount = 6
+			lifetime = 5.0
+			direction = Vector2(0.1, -1)
+			spread = 8.0
+			gravity = Vector2(LEAN_STILL, -1.5)
+			initial_velocity_min = 9.0
+			initial_velocity_max = 14.0
+			fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+			# woodsmoke grey-blue, dark enough to read against snow and granite
+			fade.colors = PackedColorArray([Color(0.62, 0.62, 0.66, 0.0), Color(0.62, 0.62, 0.66, 0.42), Color(0.68, 0.7, 0.76, 0.0)])
 		"mist":
 			amount = 18
 			lifetime = 2.6
@@ -89,8 +125,22 @@ func _ready() -> void:
 			emitting = false
 			fade.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
 			fade.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.0)])
+	if thin and effect == "smoke":
+		amount = 4
+		lifetime = 3.2
+		initial_velocity_min = 7.0
+		initial_velocity_max = 12.0
+		fade.colors = PackedColorArray([Color(0.74, 0.75, 0.8, 0.0), Color(0.74, 0.75, 0.8, 0.42), Color(0.78, 0.8, 0.84, 0.0)])
 	color_ramp = fade
-	if effect == "mist" or effect == "smoke":
+	lifetime_randomness = 0.3 if effect != "fireflies" else 0.0
+	# Already going when you arrive, not building from nothing.
+	preprocess = lifetime
+	var smoky := effect == "smoke" or effect == "campfire"
+	if smoky:
+		# Each plume its own way, a little, before the wind has its say.
+		var lean := _hash01(1) * 0.3 - 0.15
+		direction = Vector2(direction.x + lean, direction.y)
+	if effect == "mist" or smoky:
 		# Puffs (a 7x6 texture shown at 2x, so 2px cells) with a dithered edge, fading in steps, so
 		# they read as pixel art and don't blur into a soft blob.
 		texture = _puff()
@@ -104,22 +154,43 @@ func _ready() -> void:
 		scale_amount_min = 2.0
 		scale_amount_max = 2.0
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if smoky:
+			# Smoke spreads as it rises: puffs step up a size partway (one
+			# step, so they stay crisp pixel puffs rather than a smooth swell).
+			var grow := Curve.new()
+			grow.min_value = 0.0
+			grow.max_value = 2.0
+			grow.add_point(Vector2(0.0, 1.0), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+			grow.add_point(Vector2(0.45, 1.0), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+			grow.add_point(Vector2(0.46, 1.5), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+			grow.add_point(Vector2(1.0, 1.5), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+			scale_amount_curve = grow
 	# Fires crackle and waterfalls roar, heard from nearby.
 	if effect == "sparks":
 		add_child(SoundEmitter.make("campfire", 300.0, 0.8))
-		set_process(false)
 	elif effect == "mist":
 		add_child(SoundEmitter.make("waterfall", 720.0, 1.0))
 		set_process(false)
-	if effect == "fireflies":
-		# Fireflies glow: additive, so they show against the night tint.
+	if effect == "fireflies" or effect == "sparks":
+		# Fireflies and sparks glow: additive, so they show against the night
+		# tint instead of going muddy in it.
 		if _add_mat == null:
 			_add_mat = CanvasItemMaterial.new()
 			_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		material = _add_mat
+		self_modulate = Color(1.6, 1.6, 1.6)
+	if smoky or effect == "sparks":
+		# Out of sight, nothing to simulate.
+		var on_screen := VisibleOnScreenEnabler2D.new()
+		on_screen.rect = Rect2(-24, -80, 48, 88)
+		on_screen.enable_node_path = NodePath("..")
+		add_child(on_screen)
+		set_process(true)
+		_look = randf() * LOOK_EVERY
+		_check()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if effect == "drift":
 		var season := GameClock.season
 		if season == _last_season:
@@ -140,12 +211,48 @@ func _process(_delta: float) -> void:
 		var want := GameClock.season == GameClock.Season.SUMMER and _darkness() > 0.35
 		if emitting != want:
 			emitting = want
-	elif effect == "smoke":
-		# Chimneys smoke in the cold months and at either end of the day.
-		var hour := GameClock.hour
-		var want := GameClock.season >= GameClock.Season.FALL or hour < 9 or hour >= 17
-		if emitting != want:
-			emitting = want
+	else:
+		_look -= delta
+		if _look <= 0.0:
+			_look = LOOK_EVERY
+			_check()
+
+
+## Whether it should be going now, and which way the wind takes the smoke.
+func _check() -> void:
+	var want := true
+	var rained_out := Weather.rain_now() > RAIN_OUT
+	match effect:
+		"smoke":
+			# Chimneys smoke in the cold months and at either end of the day,
+			# on their own days, and at a camp only while the camp is open.
+			var hour := GameClock.hour
+			want = GameClock.season >= GameClock.Season.FALL or hour < 9 or hour >= 17
+			if want and chance < 1.0:
+				want = _hash01(GameClock.day * 4 + GameClock.season + GameClock.year * 131) < chance
+			if want and camp != "":
+				want = HighSierraCamps.is_open(camp)
+		"campfire":
+			want = not rained_out and (fire == null or fire.is_lit())
+		"sparks":
+			want = not rained_out and (fire == null or fire.is_lit())
+	if emitting != want:
+		emitting = want
+	if effect == "smoke" or effect == "campfire":
+		var gust := Wind.gust_at(global_position)
+		gravity.x = LEAN_STILL + LEAN_GUST * Wind.strength_now() * gust
+
+
+## A number from 0 to 1 that is always the same for this spot and [param salt].
+func _hash01(salt: int) -> float:
+	# where it stands in its place (its holder's spot too: many cabins share
+	# the same pipe offset), steady across seams
+	var spot := position
+	var holder := get_parent() as Node2D
+	if holder:
+		spot += holder.position
+	var at := Vector2i(spot.round())
+	return float(posmod(hash([at.x, at.y, salt]), 1000)) / 1000.0
 
 
 ## A 7x6 puff: a solid middle and a checkered rim.

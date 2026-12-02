@@ -2,45 +2,28 @@ class_name Footfall
 extends Node2D
 ## Little touches as the player moves: a puff of dust and a footstep sound at
 ## each step (kicked-up snow on snowy days, a splash when it rains, boards and
-## no dust indoors), and on cold mornings and all winter, a breath of fog in
-## front of their face. Pixel puffs in a small pool, drawn in world space so
-## they stay where they were made. Where snow lies on the ground
-## (Seasons.snow_cover), each step also leaves a boot print that stays for
-## the rest of the day, unless fresh snow fills it in. Running kicks up a
-## bigger spray, and pulling up from a run skids a puff out either side of
-## the feet. Player adds one as a child, and so does everyone walking
-## about (NPC), [member quiet]: their steps make no sound.
+## no dust indoors). Pixel puffs in a small pool, drawn in world space so
+## they stay where they were made, no two quite alike. Running kicks up a
+## bigger spray, pulling up from a run skids a spray out ahead of the feet,
+## and a landing ([method land]) throws a ring of dust. Player adds one as a
+## child, and so does everyone walking about (NPC), [member quiet]: their
+## steps make no sound. Breath in the cold is Breath's, and tracks in the
+## snow are Footprints' (both World's).
 
 ## Pixels walked between steps (the walk cycle's footfalls).
 const STEP_DISTANCE := 20.0
 const PUFF_LIFE := 0.45
-const BREATH_LIFE := 1.1
-const BREATH_EVERY := 2.4
 const MAX_PUFFS := 12
-## Boot prints kept at once (the oldest go first), the snow it takes to hold
-## them, and how long fresh snow takes to fill one in, in seconds.
-const MAX_PRINTS := 240
+## The snow on the ground it takes for steps to kick up powder.
 const PRINT_SNOW := 0.3
-const PRINT_FILL := 90.0
 
-## Each puff: [position, age, kind (0 dust, 1 breath, 2 a running kick),
-## color, direction].
+## Each puff: [position, age, kind (0 dust, 2 a running kick, 3 wading rings,
+## 4 a skid, 5 a landing), color, direction, seed (0..1, so no two puffs
+## are drawn quite alike)].
 var _puffs: Array = []
 var _walked := 0.0
 var _left := false
-var _breath_timer := 1.0
 var _last := Vector2.ZERO
-var _breath: Node2D
-## Each print: [position, region id, left foot, age in seconds].
-var _prints: Array = []
-var _prints_day := -1
-var _print_layer: Node2D
-## The prints changed (one made, filling in, gone, or the walker is in
-## another region), so their layer draws again. Up to MAX_PRINTS of them for
-## each walker, the player and everyone walking about, so they aren't drawn
-## again every frame while they lie still.
-var _prints_dirty := false
-var _prints_region := ""
 ## Puffs were drawn last frame, so the frame after the last one clears them.
 var _puffed := false
 ## No footstep sounds (for other people's feet).
@@ -74,19 +57,6 @@ func _ready() -> void:
 	# Step puffs lie on the ground, under people and props.
 	z_index = -5
 	z_as_relative = false
-	_breath = Node2D.new()
-	_breath.name = "Breath"
-	_breath.z_index = 5
-	_breath.z_as_relative = false
-	_breath.draw.connect(_draw_breath)
-	add_child(_breath)
-	# Prints sit flat in the snow, under the puffs.
-	_print_layer = Node2D.new()
-	_print_layer.name = "Prints"
-	_print_layer.z_index = -6
-	_print_layer.z_as_relative = false
-	_print_layer.draw.connect(_draw_prints)
-	add_child(_print_layer)
 	_parent_body = get_parent() as Node2D
 	_mover = _parent_body as CharacterBody2D
 	_last = _parent_body.global_position if _parent_body else Vector2.ZERO
@@ -115,9 +85,9 @@ func _process(delta: float) -> void:
 		# Stopping dead from a run, or turning hard back the way you came.
 		var going := mover.get_real_velocity()
 		if _pace > RUN_SPEED and speed_sq < 1.0:
-			_skid(feet)
+			_skid(feet, _heading)
 		elif _running and _heading != Vector2.ZERO and going.normalized().dot(_heading) < -0.5:
-			_skid(feet)
+			_skid(feet, _heading)
 		if _running:
 			_heading = going.normalized()
 		elif speed_sq < 1.0:
@@ -132,33 +102,20 @@ func _process(delta: float) -> void:
 			_walked = 0.0
 			_left = not _left
 			_step(feet + Vector2(-4 if _left else 4, 0))
-	_breath_timer -= delta
-	if _breath_timer <= 0.0:
-		_breath_timer = BREATH_EVERY + randf() * 0.6
-		if _cold():
-			var facing: Vector2i = body.get("facing") if "facing" in body else Vector2i.DOWN
-			var mouth := feet + Vector2(0, -32) + Vector2(facing) * Vector2(10, 4)
-			_add([mouth, 0.0, 1, Color(0.95, 0.97, 1.0, 0.55), Vector2(facing.x * 8.0, -6.0)])
 	var i := 0
 	while i < _puffs.size():
 		var puff: Array = _puffs[i]
 		puff[1] += delta
-		if puff[1] >= (BREATH_LIFE if puff[2] == 1 else PUFF_LIFE):
+		if puff[1] >= PUFF_LIFE * (1.6 if puff[2] == 5 else 1.0):
 			_puffs.remove_at(i)
 		else:
 			i += 1
-	_age_prints(delta)
 	var puffing := not _puffs.is_empty()
-	var want_visible := puffing or not _prints.is_empty()
-	if visible != want_visible:
-		visible = want_visible
+	if visible != puffing:
+		visible = puffing
 	if puffing or _puffed:
 		queue_redraw()
-		_breath.queue_redraw()
 	_puffed = puffing
-	if _prints_dirty:
-		_prints_dirty = false
-		_print_layer.queue_redraw()
 
 
 func _step(at: Vector2) -> void:
@@ -167,12 +124,6 @@ func _step(at: Vector2) -> void:
 		_step_sound(at, surface)
 	if _indoors():
 		return
-	if Seasons.snow_cover() >= PRINT_SNOW:
-		var region := _region()
-		_prints.append([at.floor(), region.region_id if region else "", _left, 0.0])
-		if _prints.size() > MAX_PRINTS:
-			_prints.pop_front()
-		_prints_dirty = true
 	var color := _ground_color(surface)
 	if color.a <= 0.0:
 		return # frozen ground, the road, boards: no dust
@@ -182,7 +133,14 @@ func _step(at: Vector2) -> void:
 	var kind := 2 if _running else 0
 	if surface == "step_splash":
 		kind = 3
-	_add([at, 0.0, kind, color, behind])
+	if surface == "step_grass":
+		# the grass lies flat a moment where the foot came down
+		var tracks := get_tree().get_first_node_in_group("footprints")
+		if tracks:
+			tracks.trample(at, -1.0 if _left else 1.0)
+		if not _running:
+			return # a walk through grass bends it; only a run throws flecks
+	_add([at, 0.0, kind, color, behind, randf()])
 
 
 ## What the feet kick up from [param surface] (a footstep id, see
@@ -201,9 +159,9 @@ func _ground_color(surface := "step_dirt") -> Color:
 			if Weather.today().snow > 0.0 or Seasons.snow_cover() >= PRINT_SNOW:
 				return Color(0.96, 0.98, 1.0, 0.6)
 			return Color(0.8, 0.88, 1.0, 0.5) if Weather.rain_now() > 0.0 else Color(0, 0, 0, 0)
-	var color := Color(0.8, 0.72, 0.56, 0.6)
+	var color := Color(0.8, 0.72, 0.56, 0.45)
 	if surface == "step_grass":
-		color = Color(0.56, 0.68, 0.38, 0.55)
+		color = Color(0.56, 0.68, 0.38, 0.45)
 	elif surface == "step_rock":
 		color = Color(0.86, 0.83, 0.78, 0.35)
 	elif surface == "step_gravel":
@@ -216,19 +174,31 @@ func _ground_color(surface := "step_dirt") -> Color:
 	elif GameClock.season == GameClock.Season.WINTER:
 		color.a = 0.0
 	elif GameClock.season == GameClock.Season.SPRING:
-		color.a = 0.4
+		color.a *= 0.7
 	return color
 
 
-## Pulling up from a run: the feet skid and throw a puff either side.
-func _skid(feet: Vector2) -> void:
+## Pulling up from a run: the feet skid and throw a spray on ahead, the way
+## they were going ([param heading]).
+func _skid(feet: Vector2, heading := Vector2.ZERO) -> void:
 	if _indoors():
 		return
 	var color := _ground_color(surface_at(feet))
 	if color.a <= 0.0:
 		return
-	_add([feet + Vector2(-5, 0), 0.0, 0, color, Vector2.ZERO])
-	_add([feet + Vector2(5, 0), 0.0, 0, color, Vector2.ZERO])
+	_add([feet, 0.0, 4, color, heading, randf()])
+
+
+## Coming down from a jump or a hop: a ring of dust round the feet,
+## [param strength] 0 (a hop) to 1 (a big drop).
+func land(strength := 0.5) -> void:
+	if _parent_body == null or _indoors():
+		return
+	var feet := _parent_body.global_position
+	var color := _ground_color(surface_at(feet))
+	if color.a <= 0.0:
+		return
+	_add([feet, 0.0, 5, color, Vector2(clampf(strength, 0.0, 1.0), 0), randf()])
 
 
 ## A footstep, by what's underfoot (surface): boards indoors and on bridges,
@@ -296,17 +266,6 @@ func _add(puff: Array) -> void:
 	visible = true
 
 
-func _cold() -> bool:
-	if _indoors():
-		return false
-	var hour := GameClock.hour
-	match GameClock.season:
-		GameClock.Season.WINTER:
-			return true
-		GameClock.Season.FALL, GameClock.Season.SPRING:
-			return hour < 9 or hour >= 21
-	return false
-
 
 func _indoors() -> bool:
 	var region := _region()
@@ -323,56 +282,15 @@ func _region() -> Region:
 	return _cached_region
 
 
-## Prints last the day; falling snow fills them in.
-func _age_prints(delta: float) -> void:
-	var today := (GameClock.year * 4 + GameClock.season) * 32 + GameClock.day
-	if today != _prints_day:
-		_prints_day = today
-		if not _prints.is_empty():
-			_prints.clear()
-			_prints_dirty = true
-	if _prints.is_empty():
-		return
-	var region := _region()
-	var here := region.region_id if region else ""
-	if here != _prints_region:
-		_prints_region = here
-		_prints_dirty = true
-	if Weather.today().snow <= 0.0:
-		return
-	_prints_dirty = true # fading as the snow fills them in
-	var i := 0
-	while i < _prints.size():
-		_prints[i][3] += delta
-		if _prints[i][3] >= PRINT_FILL:
-			_prints.remove_at(i)
-		else:
-			i += 1
-
-
-## Each boot print: a sole and a heel pressed into the snow, in shadow blue.
-func _draw_prints() -> void:
-	var region := _region()
-	var here := region.region_id if region else ""
-	for mark: Array in _prints:
-		if mark[1] != here:
-			continue
-		var p: Vector2 = mark[0]
-		var c := Color(0.62, 0.71, 0.86, 0.75 * (1.0 - mark[3] / PRINT_FILL))
-		var x := -2.0 if mark[2] else 0.0
-		_print_layer.draw_rect(Rect2(p + Vector2(x, -6), Vector2(4, 4)), c)
-		_print_layer.draw_rect(Rect2(p + Vector2(x, 0), Vector2(4, 2)), c)
-
-
 func _draw() -> void:
 	for puff: Array in _puffs:
-		if puff[2] == 1:
-			continue
-		var t: float = puff[1] / PUFF_LIFE
+		var kind: int = puff[2]
+		var t: float = puff[1] / (PUFF_LIFE * (1.6 if kind == 5 else 1.0))
 		var p: Vector2 = (puff[0] as Vector2).floor()
 		var c: Color = puff[3]
 		c.a *= 1.0 - t
-		if puff[2] == 3:
+		var seed_of: float = puff[5] if puff.size() > 5 else 0.5
+		if kind == 3:
 			# wading: a ring spreading on the water round the step, and a
 			# couple of drops flicked up
 			var r := floorf(2.0 + t * 6.0)
@@ -383,35 +301,43 @@ func _draw() -> void:
 				draw_rect(Rect2(p + Vector2(-3, -3 - up), Vector2(1, 1)), c)
 				draw_rect(Rect2(p + Vector2(3, -4 - up), Vector2(1, 1)), c)
 			continue
-		if puff[2] == 2:
+		if kind == 2:
 			# a running kick: a spray flung back off the toe, arcing down
 			var back: Vector2 = puff[4]
 			for i in 4:
-				var fly := back * (4.0 + i * 3.0) * (0.4 + t) + Vector2((i - 1.5) * 3.0, -8.0 * t * (1.0 - t) * (2.0 + i))
+				var jitter := floorf(fposmod(seed_of * 7.0 + i * 0.37, 1.0) * 3.0) - 1.0
+				var fly := back * (4.0 + i * 3.0) * (0.4 + t) + Vector2((i - 1.5) * 3.0 + jitter, -8.0 * t * (1.0 - t) * (2.0 + i))
 				draw_rect(Rect2((p + fly).floor(), Vector2(2, 2)), c)
 			continue
-		# Three motes spreading out from the heel and settling, drifting a
-		# little back the way the foot pushed off.
+		if kind == 4:
+			# a skid: a low spray thrown on ahead, fanning out and settling
+			var ahead: Vector2 = puff[4]
+			var side := Vector2(-ahead.y, ahead.x)
+			for i in 5:
+				var fan := float(i - 2) * (2.0 + t * 4.0)
+				var reach := (6.0 + 6.0 * fposmod(seed_of * 5.0 + i * 0.29, 1.0)) * (0.3 + t)
+				var hop := -floorf(5.0 * t * (1.0 - t) * (1.0 + (i % 2)))
+				draw_rect(Rect2((p + ahead * reach + side * fan + Vector2(0, hop)).floor(), Vector2(2, 2)), c)
+			continue
+		if kind == 5:
+			# a landing: a flat ring of dust thrown out round the feet
+			var strength: float = (puff[4] as Vector2).x
+			var count := 6 + int(strength * 4.0)
+			var r := floorf((3.0 + t * (6.0 + strength * 8.0)) * 0.5) * 2.0
+			for i in count:
+				var ang := TAU * (float(i) + seed_of) / count
+				var at := p + Vector2(cos(ang) * r, sin(ang) * r * 0.45 - floorf(t * 2.0) * 2.0)
+				draw_rect(Rect2(at.floor(), Vector2(2, 2)), c)
+			continue
+		# Two to four motes spreading out from the heel and settling,
+		# drifting a little back the way the foot pushed off; each step
+		# a little different.
 		p += ((puff[4] as Vector2) * floorf(t * 3.0)).floor()
+		var motes := 2 + int(seed_of * 3.0)
 		var spread := floorf(1.0 + t * 3.0) * 2.0
 		var lift := floorf(t * 2.0) * 2.0
-		draw_rect(Rect2(p + Vector2(-spread, -lift), Vector2(2, 2)), c)
-		draw_rect(Rect2(p + Vector2(spread, -lift), Vector2(2, 2)), c)
-		if t < 0.5:
-			draw_rect(Rect2(p + Vector2(0, -2 - lift), Vector2(2, 2)), c)
-
-
-func _draw_breath() -> void:
-	for puff: Array in _puffs:
-		if puff[2] != 1:
-			continue
-		var t: float = puff[1] / BREATH_LIFE
-		var p: Vector2 = ((puff[0] as Vector2) + (puff[4] as Vector2) * t).floor()
-		var c: Color = puff[3]
-		c.a *= 1.0 - t
-		# A little cloud that grows from one pixel to a soft plus.
-		_breath.draw_rect(Rect2(p, Vector2(2, 2)), c)
-		if t > 0.15:
-			_breath.draw_rect(Rect2(p + Vector2(-2, 0), Vector2(6, 2)), Color(c, c.a * 0.7))
-		if t > 0.4:
-			_breath.draw_rect(Rect2(p + Vector2(0, -2), Vector2(2, 6)), Color(c, c.a * 0.5))
+		for i in motes:
+			var r := fposmod(seed_of * 13.0 + i * 0.618, 1.0)
+			var dx := (spread + floorf(r * 2.0) * 2.0) * (1.0 if i % 2 == 0 else -1.0)
+			var dy := -lift - (2.0 if i >= 2 and t < 0.5 else 0.0) - floorf(r * 1.5)
+			draw_rect(Rect2((p + Vector2(dx, dy)).floor(), Vector2(2, 2)), c)

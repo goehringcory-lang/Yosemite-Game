@@ -1,0 +1,210 @@
+{
+ "res://assets/sprites/badger_pass/ostrander_hut.png": [
+  72,
+  8
+ ],
+ "res://assets/sprites/buildings/camp4_sar_cabin_0.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/buildings/camp4_sar_cabin_1.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/buildings/camp4_sar_cabin_2.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/buildings/valley_lodge.png": [
+  207,
+  16
+ ],
+ "res://assets/sprites/buildings/village_store.png": [
+  195,
+  20
+ ],
+ "res://assets/sprites/buildings/wahhoga_wilson_cabin.png": [
+  85,
+  0
+ ],
+ "res://assets/sprites/crane_flat/ranger_cabin.png": [
+  43,
+  16
+ ],
+ "res://assets/sprites/curry/cabin_a.png": [
+  68,
+  6
+ ],
+ "res://assets/sprites/curry/cabin_b.png": [
+  68,
+  6
+ ],
+ "res://assets/sprites/curry/mountain_shop.png": [
+  123,
+  14
+ ],
+ "res://assets/sprites/curry/pavilion.png": [
+  187,
+  16
+ ],
+ "res://assets/sprites/curry/store.png": [
+  119,
+  14
+ ],
+ "res://assets/sprites/curry/tent_cabin_1.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_13.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_17.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_21.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_25.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_29.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_33.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_37.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_41.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_45.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_5.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_61.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/curry/tent_cabin_9.png": [
+  63,
+  0
+ ],
+ "res://assets/sprites/el_portal/dev_house.png": [
+  150,
+  4
+ ],
+ "res://assets/sprites/may_lake/dining_kitchen.png": [
+  193,
+  12
+ ],
+ "res://assets/sprites/tioga/entrance_station.png": [
+  163,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_dining_hall.png": [
+  203,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_staff_tent_0.png": [
+  42,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_staff_tent_1.png": [
+  42,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_tent_cabin_0.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_tent_cabin_1.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_tent_cabin_2.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/tuolumne/glen_aulin_tent_cabin_3.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/tuolumne/lodge_tent.png": [
+  147,
+  0
+ ],
+ "res://assets/sprites/tuolumne/mccauley_cabin.png": [
+  111,
+  16
+ ],
+ "res://assets/sprites/tuolumne/parsons_lodge.png": [
+  159,
+  16
+ ],
+ "res://assets/sprites/tuolumne/store_tent.png": [
+  183,
+  0
+ ],
+ "res://assets/sprites/tuolumne/sunrise_tent_cabin_0.png": [
+  61,
+  0
+ ],
+ "res://assets/sprites/tuolumne/sunrise_tent_cabin_1.png": [
+  61,
+  0
+ ],
+ "res://assets/sprites/tuolumne/sunrise_tent_cabin_2.png": [
+  61,
+  0
+ ],
+ "res://assets/sprites/vogelsang/dining_tent.png": [
+  261,
+  0
+ ],
+ "res://assets/sprites/vogelsang/hsc_tent_0.png": [
+  65,
+  0
+ ],
+ "res://assets/sprites/vogelsang/hsc_tent_2.png": [
+  65,
+  0
+ ],
+ "res://assets/sprites/white_wolf/cabin.png": [
+  51,
+  16
+ ],
+ "res://assets/sprites/white_wolf/lodge.png": [
+  239,
+  16
+ ],
+ "res://assets/sprites/white_wolf/tent_cabin_0.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/white_wolf/tent_cabin_1.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/white_wolf/tent_cabin_2.png": [
+  48,
+  0
+ ],
+ "res://assets/sprites/white_wolf/tent_cabin_3.png": [
+  48,
+  0
+ ]
+}
