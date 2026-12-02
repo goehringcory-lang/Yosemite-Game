@@ -337,6 +337,14 @@ const LOOKS := {
 		"top": "b0603a", "top_style": "sweater", "top2": "8a4a2a", "bottom": "4a5a6e", "bottom_style": "pants",
 		"shoes": "4a3a2a", "carry": ["camera"],
 	},
+	# The volunteer host at the Sierra Club's LeConte Memorial Lodge (the
+	# Yosemite Conservation Heritage Center): invented, in the club's
+	# summer-volunteer look, a green vest, a name badge and a library book.
+	"visitor_sierra_club_host": {
+		"skin": SKIN_TAN, "hair": "b8b0a4", "hair_style": "bun", "glasses": true,
+		"top": "d8cfb8", "top_style": "vest", "top2": "3f5a3c", "bottom": "7a6a50", "bottom_style": "pants",
+		"shoes": "4a3a2a", "badge": "e8e4d8", "carry": ["book"],
+	},
 	# ------------------------------------------------ Travelers (invented, see Travelers)
 	# Everyday people who walk between the Valley's areas on a day of their
 	# own: a pair of big-wall climbers, a patrol ranger, a camp kid on an

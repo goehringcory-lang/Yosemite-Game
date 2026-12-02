@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/visitor_sierra_club_host.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "visitor_sierra_club_host"
+display_name = "Sierra Club Host"
+years = "today"
+affiliation = "Sierra Club volunteer"
+bio = "A summer volunteer who keeps the door, the library and the stories at the Sierra Club's LeConte Memorial Lodge, now the Yosemite Conservation Heritage Center. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Welcome in! The Sierra Club built this lodge in 1903. Mind the steps down to the fireplace: everybody finds them eventually.", "People ask if this was built for John Muir. He was the club's president then, but the lodge was built in memory of Joseph LeConte, one of the club's first directors.", "The club asked for a new name in 2016, because of what LeConte wrote about race. So now it's the Yosemite Conservation Heritage Center, and it tells about a lot more people.", "A young Ansel Adams looked after this lodge in the summers of the early 1920s. I like to think he swept this same floor.", "The library's open to anybody. Sit down, read something, get out of the afternoon heat.", "Look up at those roof beams. John White drew this place, and he gave the club the design for free.", "The lodge first stood over by Camp Curry. Mrs. Curry wanted the room, so in 1919 they took it apart stone by stone and built it again right here.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.247, 0.353, 0.235, 1)
+home = "LeConte Memorial Lodge"
+visitor = true

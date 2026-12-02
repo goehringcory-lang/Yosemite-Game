@@ -35,6 +35,7 @@ VIEWS = {
     "blacksmith_shop": "meadow", "wawona_jail": "meadow", "grove_museum": "forest",
     "parsons_lodge": "meadow", "mccauley_cabin": "meadow", "tuolumne_visitor_center": "meadow",
     "tuolumne_store": "meadow", "tuolumne_lodge": "meadow",
+    "leconte_lodge": "forest",
 }
 
 # Parlors hang curtains at their windows: the fabric's ramp.

@@ -356,16 +356,6 @@ texture = ExtResource("plant_fern_a")
 offset = Vector2(0, -26)
 flip_h = true
 
-[node name="PlantMilkweed63" type="Sprite2D" parent="."]
-position = Vector2(1165, 572)
-texture = ExtResource("plant_milkweed")
-offset = Vector2(0, -26)
-
-[node name="PlantMilkweed64" type="Sprite2D" parent="."]
-position = Vector2(1107, 578)
-texture = ExtResource("plant_milkweed")
-offset = Vector2(0, -26)
-
 [node name="PlantFernA65" type="Sprite2D" parent="."]
 position = Vector2(881, 590)
 texture = ExtResource("plant_fern_a")
@@ -409,11 +399,6 @@ position = Vector2(1421, 682)
 texture = ExtResource("plant_aster")
 offset = Vector2(0, -14)
 
-[node name="PlantAster73" type="Sprite2D" parent="."]
-position = Vector2(1277, 686)
-texture = ExtResource("plant_aster")
-offset = Vector2(0, -14)
-
 [node name="PlantFernB74" type="Sprite2D" parent="."]
 position = Vector2(78, 698)
 texture = ExtResource("plant_fern_b")
@@ -430,38 +415,10 @@ position = Vector2(1869, 698)
 texture = ExtResource("plant_snow_plant")
 offset = Vector2(0, -12)
 
-[node name="PlantMilkweed77" type="Sprite2D" parent="."]
-position = Vector2(1261, 699)
-texture = ExtResource("plant_milkweed")
-offset = Vector2(0, -26)
-
-[node name="PlantMilkweed78" type="Sprite2D" parent="."]
-position = Vector2(1301, 702)
-texture = ExtResource("plant_milkweed")
-offset = Vector2(0, -26)
-flip_h = true
-
-[node name="PlantDeerbrush79" type="Sprite2D" parent="."]
-position = Vector2(1151, 710)
-texture = ExtResource("plant_deerbrush")
-offset = Vector2(0, -32)
-flip_h = true
-
-[node name="PlantMilkweed80" type="Sprite2D" parent="."]
-position = Vector2(1221, 712)
-texture = ExtResource("plant_milkweed")
-offset = Vector2(0, -26)
-flip_h = true
-
 [node name="PlantSnowPlant81" type="Sprite2D" parent="."]
 position = Vector2(1874, 714)
 texture = ExtResource("plant_snow_plant")
 offset = Vector2(0, -12)
-
-[node name="PlantAster82" type="Sprite2D" parent="."]
-position = Vector2(1306, 715)
-texture = ExtResource("plant_aster")
-offset = Vector2(0, -14)
 
 [node name="PlantMilkweed83" type="Sprite2D" parent="."]
 position = Vector2(1327, 716)

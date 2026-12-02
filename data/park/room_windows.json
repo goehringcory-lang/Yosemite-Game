@@ -702,6 +702,42 @@
    }
   ]
  },
+ "leconte_lodge": {
+  "panes": [
+   {
+    "h": 72,
+    "kind": "sash",
+    "w": 60,
+    "x": 72,
+    "y": 32
+   },
+   {
+    "h": 72,
+    "kind": "sash",
+    "w": 60,
+    "x": 700,
+    "y": 32
+   }
+  ],
+  "shafts": [
+   {
+    "len": 100,
+    "slant": 0.2,
+    "strength": 0.9,
+    "w": 60,
+    "x": 72,
+    "y": 160
+   },
+   {
+    "len": 100,
+    "slant": -0.2,
+    "strength": 0.9,
+    "w": 60,
+    "x": 700,
+    "y": 160
+   }
+  ]
+ },
  "mccauley_cabin": {
   "panes": [
    {

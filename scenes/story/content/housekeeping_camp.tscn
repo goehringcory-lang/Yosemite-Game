@@ -1,6 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
+[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="lc_info"]
+[ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="lc_sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/leconte_lodge.png" id="lc_lodge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/leconte_lodge_glow.png" id="lc_glow"]
+[ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="lc_night"]
+
+[sub_resource type="RectangleShape2D" id="lc_lodge_body"]
+size = Vector2(176, 42)
+
+[sub_resource type="RectangleShape2D" id="lc_sign_body"]
+size = Vector2(24, 8)
+
+[sub_resource type="RectangleShape2D" id="lc_sign_hit"]
+size = Vector2(36, 28)
 
 [node name="HousekeepingCampStory" type="Node2D"]
 
@@ -9,3 +23,46 @@ position = Vector2(1180, 300)
 script = ExtResource("stash_script")
 stash_id = "housekeeping_store"
 store = "Housekeeping Camp Store"
+
+[node name="LeConteLodge" type="StaticBody2D" parent="."]
+position = Vector2(1180, 724)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LeConteLodge"]
+texture = ExtResource("lc_lodge")
+offset = Vector2(0, -68)
+
+[node name="Glow" type="Sprite2D" parent="LeConteLodge"]
+z_index = 4
+position = Vector2(-96, -158)
+texture = ExtResource("lc_glow")
+centered = false
+script = ExtResource("lc_night")
+
+[node name="Collision" type="CollisionShape2D" parent="LeConteLodge"]
+position = Vector2(0, -23)
+shape = SubResource("lc_lodge_body")
+
+[node name="LeConteSign" type="StaticBody2D" parent="."]
+position = Vector2(1268, 450)
+collision_mask = 0
+script = ExtResource("lc_info")
+title = "LeConte Memorial Lodge"
+text = "The Sierra Club built this granite lodge in 1903 and dedicated it in 1904, in memory of Joseph LeConte, the Berkeley geologist and one of the club's first directors, who died in the Valley in 1901. It stood beside Camp Curry until 1919, when it was taken down and rebuilt here to the same plans. Since 2016 it has been the Yosemite Conservation Heritage Center: the club asked for the new name because of LeConte's writings on race. Its library and exhibits are open from 10 to 4."
+
+[node name="Sprite" type="Sprite2D" parent="LeConteSign"]
+texture = ExtResource("lc_sign")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="LeConteSign"]
+position = Vector2(0, -4)
+shape = SubResource("lc_sign_body")
+
+[node name="Hitbox" type="Area2D" parent="LeConteSign"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="LeConteSign/Hitbox"]
+position = Vector2(0, -14)
+shape = SubResource("lc_sign_hit")

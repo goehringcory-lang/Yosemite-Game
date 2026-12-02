@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/building_door.gd" id="1_ycs7r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kqk2h"]
+size = Vector2(56, 44)
+
+[node name="HousekeepingCampDoors" type="Node2D" unique_id=1315541434]
+
+[node name="DoorToLeconteLodge" type="StaticBody2D" parent="." unique_id=189491627]
+position = Vector2(1180, 728)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_ycs7r")
+open_hour = 10
+close_hour = 16
+label = "LeConte Memorial Lodge"
+target_region = "leconte_lodge"
+target_spawn = "door"
+
+[node name="Hitbox" type="Area2D" parent="DoorToLeconteLodge" unique_id=871387694]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="DoorToLeconteLodge/Hitbox" unique_id=1278140900]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_kqk2h")
+
+[node name="leconte_lodge_door" type="Marker2D" parent="." unique_id=1759657781]
+position = Vector2(1180, 772)

@@ -11,7 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_a.png" id="9_csi5o"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_bracken.png" id="11_iies3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_seedling.png" id="12_ihpng"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_wildflowers_a.png" id="12_shmmu"]
 
 [node name="WildDressing" type="Node2D" unique_id=1140112146]
 y_sort_enabled = true
@@ -480,11 +479,6 @@ position = Vector2(295, 651)
 texture = ExtResource("9_csi5o")
 offset = Vector2(0, -30)
 
-[node name="PlantWildflowersA1" type="Sprite2D" parent="." unique_id=1113203709]
-position = Vector2(1177, 650)
-texture = ExtResource("12_shmmu")
-offset = Vector2(0, -16)
-
 [node name="PlantFernA6" type="Sprite2D" parent="." unique_id=1090395293]
 position = Vector2(1577, 666)
 texture = ExtResource("9_csi5o")
@@ -499,11 +493,6 @@ offset = Vector2(0, -28)
 position = Vector2(1110, 790)
 texture = ExtResource("11_iies3")
 offset = Vector2(0, -28)
-
-[node name="WildSeedling2" type="Sprite2D" parent="." unique_id=1868458333]
-position = Vector2(1203, 779)
-texture = ExtResource("12_ihpng")
-offset = Vector2(0, -11)
 
 [node name="PlantMushrooms2" type="Sprite2D" parent="." unique_id=1358062382]
 position = Vector2(1432, 781)
