@@ -61,7 +61,7 @@ func _ready() -> void:
 	_card.add_child(column)
 	var title := Label.new()
 	title.text = TITLE
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", MenuInput.TITLE_SIZE)
 	title.add_theme_color_override("font_color", MenuInput.HEADING)
 	MenuInput.title_tab(title)
 	column.add_child(title)

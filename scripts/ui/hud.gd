@@ -119,7 +119,11 @@ func _ready() -> void:
 	Gear.sent_to_camp.connect(_on_gear_sent_to_camp)
 	QuestLog.quest_completed.connect(_on_quest_done)
 	var panel := PanelContainer.new()
+	# the hint line wears the light card the first-day card and the tracker
+	# use: heavy brass is for the clock and menus, so the play screen stays calm
+	panel.add_theme_stylebox_override("panel", MenuInput.card_style(6.0, 6.0, 3.0, 3.0))
 	_status = ButtonHints.new()
+	_status.add_theme_color_override("font_color", MenuInput.DIM)
 	panel.add_child(_status)
 	status_bar.add_child(panel)
 	# The clock and the place name are wooden plaques; the hint line keeps the plain frame.

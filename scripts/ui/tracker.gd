@@ -61,7 +61,10 @@ func _process(delta: float) -> void:
 	var shown: bool = Settings.wayfinding and _world != null and _hud != null and not _hud.is_covered() \
 			and not MapFog.tracked.is_empty() and Wayfinding._outdoors(_world)
 	var prev := _alpha
-	_alpha = move_toward(_alpha, 1.0 if shown and not _sign.is_empty() else 0.0, delta * 4.0)
+	# a sign or find card open at the bottom of the screen: the pointer steps
+	# aside while you read, rather than sitting half under the card
+	var reading: bool = _hud != null and _hud.info_panel.visible
+	_alpha = move_toward(_alpha, 1.0 if shown and not reading and not _sign.is_empty() else 0.0, delta * 4.0)
 	_wait -= delta
 	if shown and _wait <= 0.0:
 		_wait = REFRESH

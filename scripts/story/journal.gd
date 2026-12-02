@@ -18,6 +18,12 @@ extends CanvasLayer
 
 enum Tab { JOURNAL, QUESTS, PRESS, WILDLIFE, LOGBOOK, BACKPACK }
 
+## Room kept between a chosen slot and the page's top or bottom edge, past
+## the soft fades there (8 px at the top, 18 px at the bottom).
+const SLOT_ROOM_ABOVE := 10.0
+const SLOT_ROOM_BELOW := 20.0
+## A page must run this many pixels past the window before it shows a scroll bar.
+const SCROLL_BAR_MIN := 12.0
 const TAB_NAMES := ["Journal", "Quests", "Press Book", "Wildlife", "Logbook", "Backpack"]
 ## The action that opens each tab, and the key it's on.
 const TAB_ACTIONS := ["journal", "quests", "press_book", "wildlife", "logbook", "backpack"]
@@ -71,7 +77,7 @@ const BAR_BACK := Color("2a1b14")
 const BAR_FILL := Color("d8a63b")
 const BAR_FULL := Color(0.827, 0.894, 0.541)
 ## Where the Overview's name and count columns start (the bar sits between).
-const OVERVIEW_NAME_WIDTH := 84
+const OVERVIEW_NAME_WIDTH := 70
 ## How far a ticked line's text (and the notes under it) sit in from the
 ## edge, clear of the checkbox, and how far down the box sits on its line.
 const INDENT := 12
@@ -634,7 +640,7 @@ func _refresh_hints() -> void:
 	var close_key := "Y/B" if _tab == Tab.JOURNAL else "B"
 	parts.append("[%s] Close" % MenuInput.button(tree, "%s/Esc" % TAB_KEYS[_tab], close_key))
 	if _tab == Tab.QUESTS and not followable().is_empty():
-		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Follow the next" if _following() != null else "Follow on map"])
+		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Follow next quest" if _following() != null else "Follow on map"])
 	_footer.text = "   ".join(parts)
 
 
@@ -642,6 +648,12 @@ func _refresh_hints() -> void:
 func _refresh_more() -> void:
 	var bar := _scroll.get_v_scroll_bar()
 	var hidden_below := bar.max_value - bar.page - _scroll.scroll_vertical
+	# a page only a few pixels too tall shows no scroll bar (a stray sliver
+	# of gold at the edge); it still scrolls, and the fades still tell
+	var long_page := bar.max_value - bar.page > SCROLL_BAR_MIN
+	var mode := ScrollContainer.SCROLL_MODE_AUTO if long_page else ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	if _scroll.vertical_scroll_mode != mode:
+		_scroll.vertical_scroll_mode = mode
 	_fade_below.visible = hidden_below > 1.0
 	_fade_above.visible = _scroll.scroll_vertical > 0
 	if hidden_below > 1.0:
@@ -792,6 +804,7 @@ func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	count.text = entry.count
 	# the count takes what's left of the column, and never pushes it wider
 	count.clip_text = true
+	count.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	count.custom_minimum_size.x = OVERVIEW_COLUMN - _row_style.content_margin_left - _row_style.content_margin_right - OVERVIEW_NAME_WIDTH - BAR_WIDTH - 10
 	count.add_theme_color_override("font_color", DONE if full else DIM)
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1624,13 +1637,25 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", 0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# the quest's name in gold; who gave it and whether it's on your map
+	# after it, quieter, so the name reads first
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 0)
 	var title := Label.new()
-	title.text = quest.title + ("  · from %s" % giver.display_name if giver else "")
+	title.text = quest.title
+	title.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
+	top.add_child(title)
+	var about := Label.new()
+	about.text = "  · from %s" % giver.display_name if giver else ""
 	var followed := _following()
 	if followed != null and followed.id == quest.id:
-		title.text += "  · on your map"
-	title.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
-	words.add_child(title)
+		about.text += "  · on your map"
+	about.add_theme_color_override("font_color", DIM)
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	about.clip_text = true
+	about.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	top.add_child(about)
+	words.add_child(top)
 	var step := Label.new()
 	step.text = objective
 	step.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2219,7 +2244,36 @@ func move_cursor(step: Vector2i) -> void:
 		if step.x < 0:
 			_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 	_refresh_cursor()
-	_scroll.ensure_control_visible.call_deferred(_slots[_cursor])
+	_show_slot.call_deferred(_slots[_cursor])
+
+
+## Scrolls just enough to show [param slot] clear of the page's edge fades,
+## with its section's heading when the slot is on that section's first row,
+## so a chosen slot never sits half under a fade with its heading sliced off.
+func _show_slot(slot: Control) -> void:
+	if not is_instance_valid(slot) or not slot.is_visible_in_tree():
+		return
+	var flow := slot.get_parent() as Control
+	if flow == null or flow.get_parent() != _body:
+		_scroll.ensure_control_visible(slot)
+		return
+	var top := flow.position.y + slot.position.y
+	var bottom := top + slot.size.y
+	if slot.position.y < 1.0:
+		# the first row: bring the heading (and its rule) along
+		var at := flow.get_index()
+		for back in range(1, 4):
+			var above := _body.get_child(at - back) if at - back >= 0 else null
+			if above is Label:
+				top = (above as Control).position.y
+				break
+	var view := _scroll.size.y
+	var target := _scroll.scroll_vertical
+	if top - SLOT_ROOM_ABOVE < target:
+		target = int(top - SLOT_ROOM_ABOVE)
+	elif bottom + SLOT_ROOM_BELOW > target + view:
+		target = int(ceilf(bottom + SLOT_ROOM_BELOW - view))
+	_scroll.scroll_vertical = maxi(0, target)
 
 
 ## Marks the slot under the cursor and describes it under the page.
