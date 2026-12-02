@@ -262,6 +262,9 @@ func _ready() -> void:
 		CharacterSheet.setup(_sprite, character.sprite_sheet)
 		_sprite.offset = Vector2(0, -22)
 		add_child(_sprite)
+		# what they have with them: a mug, a book, gear set down at work
+		if ActivityProps.enabled:
+			add_child(ActivityProps.new())
 	_update_frame(false)
 	queue_redraw()
 	# The crowd in the Guardian's cave came to see you, not to hand out errands.
@@ -693,7 +696,24 @@ func _keep_up() -> void:
 	_target = at
 	_route = PackedVector2Array()
 	velocity = Vector2.ZERO
+	_face_stop()
 	_update_frame(false)
+
+
+## Round a fire or at an evening program they face the middle of it, so a
+## ring of them reads as gathered, not standing about.
+func _face_stop() -> void:
+	if _stops.is_empty() or _heading_home or not ActivityProps.enabled:
+		return
+	var stop: Array = _stops[stop_index(GameClock.minutes)]
+	var spot_name: String = stop[1]
+	if not (spot_name.contains("fire") or spot_name == "amphitheater"):
+		return
+	var region := _find_region()
+	var marker: Marker2D = region.get_spawn(spot_name) if region else null
+	if marker and marker.global_position.distance_squared_to(global_position) > 4.0:
+		_face(marker.global_position - global_position)
+		_glance_back = Vector2i.ZERO
 
 
 ## True if you can see them now (then they walk, rather than appear).
@@ -810,6 +830,7 @@ func _go_to(spot_name: String) -> void:
 ## The end of a walk: at a stop they stroll about it; at home time they go in.
 func _arrive() -> void:
 	velocity = Vector2.ZERO
+	_face_stop()
 	_update_frame(false)
 	_wait = _rng.randf_range(1.0, 4.0)
 	if _heading_home:

@@ -1,0 +1,162 @@
+extends Node
+## Checks what people have with them as they go about their day
+## (ActivityProps): the right thing for who they are and what they're doing
+## (a mug or plate at a meal, a guitar by the fire for a musician, a camera
+## on its tripod for a photographer at work, a lantern walking after dark,
+## nothing in bed or for the Native characters), and then in the world that
+## the Camp 4 fire's ring faces the fire with something in hand, that gear
+## is set down beside someone at work, and that walkers after dark carry a
+## lit lantern.
+## Run: godot --headless --path . res://tests/activity_props_test.tscn
+## Exit code is the number of failed checks.
+
+const P := ActivityProps.Prop
+
+var failures := 0
+
+
+func check(cond: bool, what: String) -> void:
+	print(("PASS  " if cond else "FAIL  ") + what)
+	if not cond:
+		failures += 1
+
+
+func _ready() -> void:
+	SaveManager.save_path = "user://activity_props_test_save.json"
+	SaveManager.delete_save()
+	Settings.tips = false
+	GameClock.paused = true
+	test_pick()
+	test_extras()
+	await test_world()
+	SaveManager.delete_save()
+	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
+	get_tree().quit(failures)
+
+
+func test_pick() -> void:
+	var meal: Dictionary = ActivityProps.pick("ansel_adams", "meal", 12 * 60, false)
+	check(meal.held in [P.MUG, P.PLATE] and meal.ground == P.NONE, "a meal: a mug or a plate in hand")
+	check(ActivityProps.pick("ansel_adams", "meal", 7 * 60, false).held == P.MUG, "breakfast: a mug")
+	check(ActivityProps.pick("mateo_reyes", "fire", 20 * 60, false).held == P.GUITAR, "a musician brings a guitar to the fire")
+	check(ActivityProps.pick("dick_leonard", "fire", 20 * 60, false).held in [P.STICK, P.MUG], "by the fire: a stick or a mug")
+	check(ActivityProps.pick("ansel_adams", "work", 7 * 60, false).ground == P.CAMERA_TRIPOD, "a photographer at work: camera on its tripod")
+	check(ActivityProps.pick("thomas_hill", "", 10 * 60, false).ground == P.EASEL, "a painter at work: an easel")
+	check(ActivityProps.pick("dick_leonard", "work", 10 * 60, false).ground in [P.ROPE_TARP, P.RACK_TARP], "a climber at work: rope or rack on a tarp")
+	check(ActivityProps.pick("clare_hodges", "work", 10 * 60, false).held == P.CLIPBOARD, "a ranger at work: a clipboard")
+	check(ActivityProps.pick("enid_michael", "work", 10 * 60, false).held == P.NOTEBOOK, "a naturalist at work: a field notebook")
+	check(ActivityProps.pick("bridget_degnan", "work", 10 * 60, false).held == P.BREAD_TRAY, "a baker at work: a tray of loaves")
+	check(ActivityProps.pick("clare_hodges", "", 21 * 60 + 30, true).held == P.LANTERN, "walking after dark: a lantern")
+	check(ActivityProps.pick("clare_hodges", "", 14 * 60, true).held == P.NONE, "walking by day: nothing in hand")
+	var bed: Dictionary = ActivityProps.pick("ansel_adams", "bed", 23 * 60, false)
+	check(bed.held == P.NONE and bed.ground == P.NONE, "turned in: nothing")
+	for id: String in IdleHabits.REVIEWED:
+		for doing in ["work", "meal", "fire", "porch", ""]:
+			var got: Dictionary = ActivityProps.pick(id, doing, 21 * 60, doing == "")
+			check(got.held == P.NONE and got.ground == P.NONE, "%s (awaiting review) carries nothing new (%s)" % [id, doing])
+
+
+## The everyday visitors (Extras): real visitors, placed by markers that
+## exist, never two of the same person in one place, and only in places that
+## had nobody about (not the wilderness, which stays quiet).
+func test_extras() -> void:
+	var regions: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/park/regions.json"))["regions"]
+	var known := {}
+	for entry: Dictionary in regions:
+		known[entry.id] = entry
+	for region_id: String in Extras.data():
+		if region_id.begins_with("_"):
+			continue
+		check(known.has(region_id) and not known[region_id].get("indoors", false), "extras: %s is an outdoor area" % region_id)
+		var scene_path := "res://scenes/regions/%s.tscn" % region_id
+		var region: Region = (load(scene_path) as PackedScene).instantiate() if ResourceLoader.exists(scene_path) else null
+		var seen := []
+		for entry: Dictionary in Extras.for_region(region_id):
+			var who: String = entry.who
+			check(who.begins_with("visitor_") and ResourceLoader.exists(Extras.VISITOR_DIR % who), "extras: %s in %s is an everyday visitor" % [who, region_id])
+			check(not who in seen, "extras: only one %s in %s" % [who, region_id])
+			seen.append(who)
+			check(region != null and region.get_spawn(entry.near) != null, "extras: %s in %s stands by a marker there (%s)" % [who, region_id, entry.near])
+			var span := Extras.hours(entry.get("hours", "9:00-18:00"))
+			check(span.size() == 2 and span[0] < span[1], "extras: %s in %s keeps sensible hours" % [who, region_id])
+			check(entry.get("doing", "") == "" or Routines.ACTIVITIES.has(entry.doing), "extras: %s in %s does something known" % [who, region_id])
+		if region:
+			region.free()
+
+
+func _npc(region: Node, id: String) -> NPC:
+	for node in region.find_children("*", "NPC", true, false):
+		if (node as NPC).character and node.character.id == id:
+			return node
+	return null
+
+
+func _set_time(world: Node, minutes: int) -> void:
+	GameClock.paused = true
+	GameClock.minutes = minutes
+	GameClock.time_changed.emit(minutes / 60, minutes % 60)
+	for i in 30:
+		await get_tree().physics_frame
+		GameClock.minutes = minutes
+
+
+func test_world() -> void:
+	var world: Node = load("res://scenes/world/world.tscn").instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 12
+	await world.go_to_region("yosemite_village", "degnans_bakery")
+	# the fire: a ring facing it, something in hand
+	await _set_time(world, 19 * 60 + 50)
+	var fire: Marker2D = world.region.get_spawn("camp_4_fire")
+	world.player.global_position = fire.global_position + Vector2(0, 600)
+	await _set_time(world, 19 * 60 + 50)
+	var ring := 0
+	var facing := 0
+	var holding := 0
+	for node in world.region.find_children("*", "NPC", true, false):
+		var npc := node as NPC
+		if npc.activity() != "fire" or not npc.visible:
+			continue
+		ring += 1
+		var to_fire := (fire.global_position - npc.global_position).normalized()
+		if Vector2(npc.facing).dot(to_fire) > 0.3:
+			facing += 1
+		var props := npc.get_node_or_null("ActivityProps") as ActivityProps
+		if props and props.held_prop() != P.NONE:
+			holding += 1
+	check(ring >= 3, "people gather at the Camp 4 fire in the evening (%d)" % ring)
+	check(facing >= ring - 1, "the ring faces the fire (%d of %d)" % [facing, ring])
+	check(holding >= ring - 1, "by the fire they've something in hand (%d of %d)" % [holding, ring])
+	var mateo := _npc(world.region, "mateo_reyes")
+	check(mateo != null and mateo.get_node("ActivityProps").held_prop() == P.GUITAR, "Mateo plays the guitar at the fire")
+	# at work: gear set down beside them
+	await _set_time(world, 10 * 60)
+	await get_tree().create_timer(0.8).timeout
+	var leonard := _npc(world.region, "dick_leonard")
+	var gear := leonard.get_node("ActivityProps") as ActivityProps if leonard else null
+	check(gear != null and gear.ground_prop() in [P.ROPE_TARP, P.RACK_TARP], "Dick Leonard's gear is set down at Camp 4")
+	if gear and is_instance_valid(gear._ground):
+		check(gear._ground.global_position.distance_to(leonard._home) < 40.0, "set down beside his spot")
+		check(gear._ground.get_parent() == leonard.get_parent(), "drawn among the people (sorted with them)")
+	# after dark, walking home with a lantern
+	await _set_time(world, 21 * 60 + 25)
+	world.player.global_position = fire.global_position + Vector2(0, 2000)
+	await _set_time(world, 21 * 60 + 35)
+	var clare := _npc(world.region, "clare_hodges")
+	var seen_lantern := false
+	for i in 120:
+		await get_tree().physics_frame
+		GameClock.minutes = 21 * 60 + 35
+		if clare and clare.is_travelling() and clare.get_node("ActivityProps").held_prop() == P.LANTERN:
+			seen_lantern = true
+			break
+	check(seen_lantern, "Clare Hodges walks home with a lantern after dark")
+	if seen_lantern:
+		var light := clare.get_node("ActivityProps")._light as NightLight
+		check(light != null and light.visible, "the lantern is lit")
+	check(ActivityProps._lanterns_lit <= ActivityProps.MAX_LANTERNS, "no more than %d lanterns lit at once" % ActivityProps.MAX_LANTERNS)
+	world.queue_free()
+	await get_tree().process_frame
