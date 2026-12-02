@@ -187,6 +187,7 @@ func _process(delta: float) -> void:
 		var snow := _snow_here()
 		var hour_key := _date_key_int * 24 + int(Sun.hour_now())
 		if absf(snow - _snow) > 0.004 or hour_key != _hour_key:
+			# (only the ground's grade and snow move; see _dress)
 			_dress(snow)
 
 
@@ -241,13 +242,21 @@ func _dress(snow: float) -> void:
 	_hour_key = _date_key_int * 24 + int(hour)
 	var left := days_left(hour)
 	var region := get_parent() as Region
-	var branch_snow := snow_on_branches(snow, region.region_id if region else "_here", region.hub_id if region else "")
+	var region_id := region.region_id if region else "_here"
+	var hub_id := region.hub_id if region else ""
+	# The trees, plants and roofs change only from one day to the next
+	# (while you sleep), by the day's snow and the morning's season: one
+	# swapping its picture in front of you would be a snap of its own. The
+	# ground and the caps' snow ease through the day.
+	var day_snow := Seasons.snow_cover(-1, -1, -1, region_id, hub_id)
+	var day_left := days_left(float(GameClock.DAY_START_HOUR))
+	var branch_snow := snow_on_branches(day_snow, region_id, hub_id)
 	for i in _sprites.size():
 		var sprite := _sprites[i]
 		if not is_instance_valid(sprite):
 			continue
 		var h := _hashes[i]
-		var tex := pick(_names[i], season_for(h, left), snow, h, branch_snow)
+		var tex := pick(_names[i], season_for(h, day_left), day_snow, h, branch_snow)
 		sprite.visible = tex != null
 		if tex and sprite.texture != tex:
 			sprite.texture = tex
@@ -270,7 +279,7 @@ func _dress(snow: float) -> void:
 	for mat: ShaderMaterial in _lit_caps.values():
 		if mat:
 			mat.set_shader_parameter("snow", snow)
-	var state := 0 if snow <= 0.0 else (2 if snow >= ROOF_SNOW else 1)
+	var state := 0 if snow <= 0.0 else (2 if day_snow >= ROOF_SNOW else 1)
 	if state == _cap_state:
 		return
 	_cap_state = state
@@ -283,7 +292,7 @@ func _dress(snow: float) -> void:
 			if not is_instance_valid(sprite):
 				continue
 			LitSprites.detach_sprite(sprite)
-			_roof(sprite, snow >= ROOF_SNOW)
+			_roof(sprite, day_snow >= ROOF_SNOW)
 			sprite.material = _cap_for(sprite, snow)
 	else:
 		for sprite in _caps:
