@@ -29,7 +29,7 @@ const Terrain := preload("res://scripts/world/terrain.gd")
 ## one flushes ahead of you as you walk (a chance per second).
 const HOPPER_GROUND := [Terrain.MEADOW, Terrain.FOOTHILL, Terrain.ALPINE, Terrain.GRANITE, Terrain.SAND, Terrain.SUBALPINE, Terrain.SCRUB]
 const HOPPER_MIN_F := 62.0
-const HOPPER_RATE := 1.4
+const HOPPER_RATE := 1.8
 const MAX_HOPPERS := 4
 ## Their hindwings: clear-winged (meadow), speckle-winged (red-orange, early
 ## in the season), and the yellow-and-black band-wings of granite and gravel.
@@ -459,18 +459,22 @@ func _draw() -> void:
 
 func _draw_hopper(h: Dictionary) -> void:
 	var t := clampf(float(h.time) / float(h.flight), 0.0, 1.0)
-	var lift := sin(t * PI) * 12.0
+	var lift := sin(t * PI) * 16.0
 	var p: Vector2 = (h.pos as Vector2).round()
-	draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), Color(0, 0, 0, 0.18))
-	var body := Color("8a7a52")
+	draw_rect(Rect2(p + Vector2(-2, 0), Vector2(5, 1)), Color(0, 0, 0, 0.2))
+	var body := Color("7a6a44")
 	var q := p - Vector2(0, round(lift))
-	draw_rect(Rect2(q + Vector2(-1, 0), Vector2(3, 1)), body)
+	draw_rect(Rect2(q + Vector2(-2, 0), Vector2(5, 2)), body)
+	draw_rect(Rect2(q + Vector2(-2, 0), Vector2(5, 1)), body.lightened(0.25))
 	if t < 1.0:
 		# the hindwings open, flickering: the flash you see
 		var wing: Color = HOPPER_WINGS[h.wing]
 		var up := int(float(h.time) * 24.0) % 2 == 0
-		draw_rect(Rect2(q + Vector2(-2, -1 if up else 1), Vector2(2, 1)), wing)
-		draw_rect(Rect2(q + Vector2(1, -1 if up else 1), Vector2(2, 1)), wing)
+		var edge := wing.darkened(0.45)
+		for side: int in [-1, 1]:
+			var w := q + Vector2(-4 if side < 0 else 2, -2 if up else 1)
+			draw_rect(Rect2(w, Vector2(3, 2)), wing)
+			draw_rect(Rect2(w + Vector2(0 if side < 0 else 2, 0), Vector2(1, 2)), edge)
 
 
 func _draw_dragon(d: Dictionary) -> void:
@@ -483,21 +487,21 @@ func _draw_dragon(d: Dictionary) -> void:
 	var shine := Color(0.85, 0.92, 1.0, 0.55)
 	var flick := int(float(d.time) * 30.0) % 2 == 0
 	# its shadow on the water or the grass below
-	draw_rect(Rect2(p + Vector2(-2, 10), Vector2(5, 1)), Color(0, 0, 0, 0.14))
-	draw_rect(Rect2(p + Vector2(-2, 0), Vector2(5, 1)), body)
-	draw_rect(Rect2(p + Vector2(2, 0), Vector2(1, 1)), body.lightened(0.3)) # the eyes
+	draw_rect(Rect2(p + Vector2(-3, 10), Vector2(7, 1)), Color(0, 0, 0, 0.14))
+	draw_rect(Rect2(p + Vector2(-4, 0), Vector2(8, 1)), body)
+	draw_rect(Rect2(p + Vector2(2, -1), Vector2(2, 3)), body.lightened(0.35)) # the head and eyes
 	if d.state == "perch" and (d.pos as Vector2).distance_to(d.home + Vector2(0, -6)) < 1.0:
 		# perched, wings flat out to the sides
-		draw_rect(Rect2(p + Vector2(-1, -1), Vector2(1, 1)), shine)
-		draw_rect(Rect2(p + Vector2(1, -1), Vector2(1, 1)), shine)
-		draw_rect(Rect2(p + Vector2(-1, 1), Vector2(1, 1)), shine)
-		draw_rect(Rect2(p + Vector2(1, 1), Vector2(1, 1)), shine)
+		draw_rect(Rect2(p + Vector2(-3, -2), Vector2(3, 2)), shine)
+		draw_rect(Rect2(p + Vector2(0, -2), Vector2(3, 2)), shine)
+		draw_rect(Rect2(p + Vector2(-3, 1), Vector2(3, 2)), shine)
+		draw_rect(Rect2(p + Vector2(0, 1), Vector2(3, 2)), shine)
 		return
-	var y := -1 if flick else -2
-	draw_rect(Rect2(p + Vector2(-1, y), Vector2(1, 1)), shine)
-	draw_rect(Rect2(p + Vector2(1, y), Vector2(1, 1)), shine)
-	draw_rect(Rect2(p + Vector2(-1, 1 if flick else 2), Vector2(1, 1)), shine)
-	draw_rect(Rect2(p + Vector2(1, 1 if flick else 2), Vector2(1, 1)), shine)
+	var y := -2 if flick else -3
+	draw_rect(Rect2(p + Vector2(-3, y), Vector2(3, 2)), shine)
+	draw_rect(Rect2(p + Vector2(0, y), Vector2(3, 2)), shine)
+	draw_rect(Rect2(p + Vector2(-3, 1 if flick else 2), Vector2(3, 2)), shine)
+	draw_rect(Rect2(p + Vector2(0, 1 if flick else 2), Vector2(3, 2)), shine)
 
 
 ## Rings spreading from a rise, fading as they go; a jump first shows the

@@ -46,11 +46,11 @@ const KINDS := {
 ## swift's scythe), and its colors: wing, the light trailing edge seen from
 ## below (a vulture's silver flight feathers), and a mark on the body.
 const LOOKS := {
-	"common_raven": {"span": 15, "v": 0, "sweep": 0, "wing": Color("17161c"), "trail": Color("2a2a32"), "mark": Color("17161c"), "tail": 3},
-	"white_throated_swift": {"span": 9, "v": 0, "sweep": 3, "wing": Color("26252c"), "trail": Color("26252c"), "mark": Color("f0efe8"), "tail": 1},
-	"violet_green_swallow": {"span": 8, "v": 0, "sweep": 1, "wing": Color("2f4a40"), "trail": Color("2f4a40"), "mark": Color("f4f4ee"), "tail": 1},
-	"turkey_vulture": {"span": 19, "v": 3, "sweep": 0, "wing": Color("1e1a1a"), "trail": Color("9a9590"), "mark": Color("b8433a"), "tail": 2},
-	"red_tailed_hawk": {"span": 15, "v": 1, "sweep": 0, "wing": Color("6a4a32"), "trail": Color("e8dcc6"), "mark": Color("f0e6d4"), "tail": 2},
+	"common_raven": {"span": 27, "v": 0, "sweep": 1, "wing": Color("17161c"), "trail": Color("2a2a32"), "mark": Color("17161c"), "tail": 5},
+	"white_throated_swift": {"span": 13, "v": 0, "sweep": 4, "wing": Color("26252c"), "trail": Color("26252c"), "mark": Color("f0efe8"), "tail": 1},
+	"violet_green_swallow": {"span": 11, "v": 0, "sweep": 2, "wing": Color("2f4a40"), "trail": Color("2f4a40"), "mark": Color("f4f4ee"), "tail": 1},
+	"turkey_vulture": {"span": 35, "v": 4, "sweep": 0, "wing": Color("1e1a1a"), "trail": Color("9a9590"), "mark": Color("b8433a"), "tail": 3},
+	"red_tailed_hawk": {"span": 31, "v": 1, "sweep": 0, "wing": Color("6a4a32"), "trail": Color("e8dcc6"), "mark": Color("f0e6d4"), "tail": 3},
 }
 ## A hawk's shadow this close sends the little ones under cover.
 const HAWK_ALARM := 130.0
@@ -301,10 +301,10 @@ func _draw() -> void:
 func _draw_shadow(bird: Dictionary) -> void:
 	var look: Dictionary = LOOKS[bird.kind]
 	var fade := clampf(1.0 - float(bird.alt) / 220.0, 0.25, 0.9)
-	var w := maxi(int(look.span * 0.7), 3)
+	var w := maxi(int(look.span * 0.8), 4)
 	var p: Vector2 = bird.pos.round()
-	draw_rect(Rect2(p + Vector2(-w / 2.0, 0).round(), Vector2(w, 1)), Color(0, 0, 0, 0.22 * fade))
-	draw_rect(Rect2(p + Vector2(-1, -1), Vector2(2, 3)), Color(0, 0, 0, 0.18 * fade))
+	draw_rect(Rect2(p + Vector2(-w / 2.0, 0).round(), Vector2(w, 2)), Color(0, 0, 0, 0.2 * fade))
+	draw_rect(Rect2(p + Vector2(-2, -2), Vector2(4, 5)), Color(0, 0, 0, 0.16 * fade))
 
 
 ## The bird from below, a few pixels across: two wings out from a small
@@ -340,18 +340,28 @@ func _draw_bird(bird: Dictionary) -> void:
 			var t := float(i) / float(half)
 			var y := -float(look.v) * t - lift * t * t + float(look.sweep) * t * t + tilt * side * t
 			var at := p + Vector2(side * i, round(y))
-			draw_rect(Rect2(at, Vector2(1, 1)), look.wing)
-			if t < 0.75:
-				# the trailing edge, wider near the body
-				draw_rect(Rect2(at + Vector2(0, 1), Vector2(1, 1)), look.trail)
-	# the body and tail
-	draw_rect(Rect2(p + Vector2(-1, -1), Vector2(2, 3)), look.wing)
-	draw_rect(Rect2(p + Vector2(0 if bird.facing > 0 else -1, -1), Vector2(1, 1)), look.mark)
+			# the leading edge, two pixels deep but at the tip; the
+			# trailing edge (a vulture's silver flight feathers) under it
+			var deep := 1 if t >= 0.85 else (3 if t < 0.5 and look.span > 20 else 2)
+			draw_rect(Rect2(at, Vector2(1, deep)), look.wing)
+			if t > 0.15 and t < 0.8:
+				draw_rect(Rect2(at + Vector2(0, deep), Vector2(1, 1)), look.trail)
+		if bird.kind == "common_raven" or bird.kind == "turkey_vulture":
+			# fingered wingtips
+			var tip := p + Vector2(side * (half + 1), round(-float(look.v) - lift + float(look.sweep) + tilt * side))
+			draw_rect(Rect2(tip + Vector2(0, -1), Vector2(1, 1)), look.wing)
+	# the body, head and tail
+	draw_rect(Rect2(p + Vector2(-1, -1), Vector2(3, 4)), look.wing)
+	draw_rect(Rect2(p + Vector2(0, -2), Vector2(1, 1)), look.mark)
 	var tail: int = look.tail
-	draw_rect(Rect2(p + Vector2(-1 - (tail - 1) / 2, 2), Vector2(tail, 1)), look.wing)
+	draw_rect(Rect2(p + Vector2(-(tail - 1) / 2, 3), Vector2(tail, 2)), look.wing)
 	if bird.kind == "red_tailed_hawk":
-		draw_rect(Rect2(p + Vector2(-1, 2), Vector2(2, 1)), Color("b8562e"))
+		draw_rect(Rect2(p + Vector2(-1, 3), Vector2(3, 2)), Color("b8562e")) # the red tail
+		draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 2)), look.mark) # pale belly
+	elif bird.kind == "white_throated_swift":
+		draw_rect(Rect2(p + Vector2(0, 0), Vector2(1, 2)), look.mark) # white down the front
 	elif bird.kind == "violet_green_swallow":
-		# the white saddlebags either side of the rump
-		draw_rect(Rect2(p + Vector2(-2, 1), Vector2(1, 1)), look.mark)
-		draw_rect(Rect2(p + Vector2(1, 1), Vector2(1, 1)), look.mark)
+		# white below, and the white saddlebags either side of the rump
+		draw_rect(Rect2(p + Vector2(0, 0), Vector2(1, 2)), look.mark)
+		draw_rect(Rect2(p + Vector2(-2, 2), Vector2(1, 1)), look.mark)
+		draw_rect(Rect2(p + Vector2(2, 2), Vector2(1, 1)), look.mark)

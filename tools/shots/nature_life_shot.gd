@@ -9,8 +9,9 @@ extends Node
 ##            squirrels in El Capitan Meadow: they freeze, then dive for cover
 ##   sky      swifts, ravens and a vulture over El Capitan Meadow
 ##   hoppers  walking through Tuolumne Meadows on a late-summer afternoon
-##   water    dragonflies at noon, then trout rising and midges at dusk
-##   night    a summer night in the Ahwahnee meadow (fireflies before,
+##   water    dragonflies at noon, then trout rising and midges at dusk,
+##            on the Merced at Happy Isles
+##   night    a summer night in Cook's Meadow (fireflies before,
 ##            glowworms after)
 ## Uses no class this change adds by name, so it also runs on the old code
 ## for the "before" clip. Needs a window and the movie writer:
@@ -107,9 +108,12 @@ func _glide(by: Vector2, seconds: float) -> void:
 
 ## Walks the player along [param dir] for [param seconds], pressing the keys.
 func _walk(dir: String, seconds: float) -> void:
-	Input.action_press(dir)
+	var steer := {"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT, "move_up": Vector2.UP, "move_down": Vector2.DOWN}
+	world.player.can_act = false
+	world.player.steer = steer.get(dir, Vector2.RIGHT)
 	await _wait(seconds)
-	Input.action_release(dir)
+	world.player.steer = Vector2.ZERO
+	world.player.can_act = true
 
 
 func _alarm() -> void:
@@ -142,11 +146,11 @@ func _hawk() -> void:
 	var sky := _node("SkyLife")
 	if sky:
 		var hawk: Dictionary = sky.send("red_tailed_hawk", sky._view())[0]
-		hawk.pos = p + Vector2(-260, 60)
-		hawk.vel = Vector2(38, 0)
+		hawk.pos = p + Vector2(-200, 50)
+		hawk.vel = Vector2(40, 0)
 		hawk.facing = 1
-		hawk.turn = 0.15
-	await _wait(7.0)
+		hawk.turn = 0.3
+	await _wait(8.0)
 
 
 func _sky() -> void:
@@ -173,7 +177,7 @@ func _hoppers() -> void:
 
 
 func _water() -> void:
-	await _go(_env("SHOT_REGION", "tenaya_lake"), _env("SHOT_SPAWN", "arrival"), 13.0, GameClock.Season.SUMMER)
+	await _go(_env("SHOT_REGION", "happy_isles"), _env("SHOT_SPAWN", "isles"), 13.0, GameClock.Season.SUMMER)
 	_film_from()
 	await _wait(7.0)
 	GameClock.minutes = int(19.4 * 60)
@@ -182,6 +186,6 @@ func _water() -> void:
 
 
 func _night() -> void:
-	await _go(_env("SHOT_REGION", "the_ahwahnee"), _env("SHOT_SPAWN", "arrival"), 22.5, GameClock.Season.SUMMER)
+	await _go(_env("SHOT_REGION", "yosemite_village"), _env("SHOT_SPAWN", "cooks_meadow"), 22.5, GameClock.Season.SUMMER)
 	_film_from()
 	await _wait(9.0)
