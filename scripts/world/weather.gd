@@ -41,6 +41,12 @@ var _time := 0.0
 var _key := -1
 var _view := Rect2()
 var _tint: CanvasModulate
+## How much of the rain and snow made for the day is falling now (0..1),
+## eased toward Weather.rain_now()/snow_now() so a storm thins out as it
+## clears and thickens as it comes in: a flake shows while its own share
+## (its phase) is under this.
+var _rain_share := -1.0
+var _snow_share := -1.0
 var _fireflies: Node2D
 var _has_fireflies := false
 var _had_fireflies := false
@@ -52,6 +58,14 @@ static var _today_key := "":
 		if v == "":
 			_today_date = -1
 static var _today := {}
+## Today's storm hours (see storm_shape): when it comes in and clears (-1
+## not today), and the broken cloud it leaves.
+static var _shape_date := -1
+static var _arrive := -1.0
+static var _clear := -1.0
+static var _fair_clouds := 0.4
+## Storms at full strength all day (for tests that force the weather).
+static var shape_off := false
 ## today() up high or down the canyon: worked out from _today at _local_ft.
 static var _local := {}
 static var _local_ft := -1
@@ -101,10 +115,94 @@ static func shower() -> float:
 	return Climate.shower()
 
 
-## How hard it's raining where you are now: the day's rain and any passing
-## storm.
+## How hard it's raining where you are now: the day's rain, as far as
+## its storm has come in or cleared ([method storm_shape]), and any passing
+## shower.
 static func rain_now() -> float:
-	return maxf(float(today().rain), shower())
+	return maxf(float(today().rain) * storm_shape(), shower())
+
+
+## How hard it's snowing where you are now (see [method rain_now]).
+static func snow_now() -> float:
+	return float(today().snow) * storm_shape()
+
+
+## How much of the sky is covered now: a storm day's cloud builds ahead of
+## the rain or snow and breaks up after it clears ([method storm_shape]);
+## on other days it's the day's own.
+static func clouds_now() -> float:
+	var w := today()
+	if float(w.rain) <= 0.0 and float(w.snow) <= 0.0:
+		return float(w.clouds)
+	_shape_for_today()
+	var h := GameClock.smooth_minutes() / 60.0
+	var cover := 1.0
+	if _arrive >= 0.0:
+		cover *= smoothstep(_arrive - 2.5, _arrive + 0.5, h)
+	if _clear >= 0.0:
+		cover *= 1.0 - smoothstep(_clear + 0.5, _clear + 3.5, h)
+	return lerpf(_fair_clouds, 1.0, cover)
+
+
+## How much of today's storm is falling now, 0..1 (1 on a day that isn't
+## stormy, or while it is). Storms don't start and stop with the day: one
+## that follows a dry day moves in in the early morning (sometimes before
+## you wake), and one that is gone by tomorrow clears through the late
+## afternoon, so the evening after rain is clean and bright. Worked out from
+## the date (the park's weather on the days either side), so nothing is
+## saved. [member shape_off] keeps every storm at full strength (tests that
+## force a day's weather).
+static func storm_shape(hour := -1.0) -> float:
+	if shape_off:
+		return 1.0
+	var w := park_today()
+	if float(w.rain) <= 0.0 and float(w.snow) <= 0.0:
+		return 1.0
+	_shape_for_today()
+	if hour < 0.0:
+		hour = GameClock.smooth_minutes() / 60.0
+	var shape := 1.0
+	if _arrive >= 0.0:
+		shape *= smoothstep(_arrive, _arrive + 1.5, hour)
+	if _clear >= 0.0:
+		shape *= 1.0 - smoothstep(_clear, _clear + 2.0, hour)
+	return shape
+
+
+## The hour today's storm comes in (it is all in 1.5 hours later), or -1
+## when it was already here at dawn or today is dry.
+static func storm_arrives() -> float:
+	var w := park_today()
+	if shape_off or (float(w.rain) <= 0.0 and float(w.snow) <= 0.0):
+		return -1.0
+	_shape_for_today()
+	return _arrive
+
+
+## Works out today's storm hours for [method storm_shape]: -1 where the
+## storm doesn't come in (it was already here) or clear (it stays).
+static func _shape_for_today() -> void:
+	var date := (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
+	if date == _shape_date:
+		return
+	_shape_date = date
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("storm_shape:%d" % date)
+	var y := Seasons.yesterday()
+	var t := _tomorrow()
+	var before := on_day(y.x, y.y, y.z) if y.x >= 1 else {"rain": 0.0, "snow": 0.0}
+	var after := on_day(t.x, t.y, t.z)
+	_arrive = rng.randf_range(4.5, 9.5) if float(before.rain) <= 0.0 and float(before.snow) <= 0.0 else -1.0
+	_clear = rng.randf_range(14.5, 18.5) if float(after.rain) <= 0.0 and float(after.snow) <= 0.0 else -1.0
+	_fair_clouds = rng.randf_range(0.3, 0.55)
+
+
+static func _tomorrow() -> Vector3i:
+	if GameClock.day < GameClock.DAYS_PER_SEASON:
+		return Vector3i(GameClock.year, GameClock.season, GameClock.day + 1)
+	if GameClock.season < GameClock.Season.WINTER:
+		return Vector3i(GameClock.year, GameClock.season + 1, 1)
+	return Vector3i(GameClock.year + 1, GameClock.Season.SPRING, 1)
 
 
 ## The weather on any date, worked out the way [method today] does (the
@@ -171,13 +269,16 @@ func _process(delta: float) -> void:
 	var motes_flag := 1 if _motes_on() else 0
 	# the place (up high it snows when it rains below) and any passing storm
 	var shower_flag := roundi(shower() * 4.0)
+	# and whether the day's storm is in (petals and fluff come back after)
+	var storm_flag := 1 if storm_shape() >= 0.5 else 0
 	var key := hash([(GameClock.year * 4 + GameClock.season) * 64 + GameClock.day, dark_flag, motes_flag,
-		Climate.elevation(), shower_flag])
+		Climate.elevation(), shower_flag, storm_flag])
 	if key != _key:
 		_key = key
 		_populate(dark_flag, motes_flag)
 	_time += delta
 	_fade_kinds(delta)
+	_ease_shares(delta)
 	var wind := 8.0 + 10.0 * sin(_time * 0.13) + 4.0 * sin(_time * 0.41 + 1.0)
 	var area := _view.grow(MARGIN)
 	var ax := area.position.x
@@ -245,13 +346,15 @@ func _populate(dark_flag: int, motes_flag: int) -> void:
 				counts["mote"] = 0.75
 	if w.snow > 0.0:
 		counts["snow"] = w.snow
-	if w.snow > 0.0:
+	var storm_in := storm_shape() >= 0.5
+	if w.snow > 0.0 and storm_in:
 		counts.erase("petal")
 		counts.erase("fluff")
 	var rain := maxf(float(w.rain), shower())
 	if rain > 0.0:
 		counts["rain"] = rain
-		counts.erase("petal")
+		if storm_in or shower() > 0.0:
+			counts.erase("petal")
 	var day_key := (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
 	# Later in the same day (the light changed): keep what still belongs in
 	# the air, fade out what doesn't and fade in what's new.
@@ -295,6 +398,16 @@ func _populate(dark_flag: int, motes_flag: int) -> void:
 			_color.append(_color_for(kind_name, rng))
 			_fade.append(0.0 if same_day else 1.0)
 	_recheck_fireflies()
+
+
+## Eases how much of the day's rain and snow is falling toward now's.
+func _ease_shares(delta: float) -> void:
+	var w := today()
+	var most_rain := maxf(float(w.rain), shower())
+	var rain := rain_now() / most_rain if most_rain > 0.0 else 0.0
+	var snow := storm_shape()
+	_rain_share = rain if _rain_share < 0.0 else move_toward(_rain_share, rain, delta * 0.2)
+	_snow_share = snow if _snow_share < 0.0 else move_toward(_snow_share, snow, delta * 0.2)
 
 
 func _recheck_fireflies() -> void:
@@ -352,6 +465,12 @@ func _draw() -> void:
 		var c := _color[i]
 		c.a *= _fade[i]
 		var d := _depth[i]
+		if _kind[i] <= 1:
+			# only the storm's share that is falling now
+			var share := _snow_share if _kind[i] == 0 else _rain_share
+			c.a *= clampf((share * 1.1 - _phase[i] / TAU) * 12.0, 0.0, 1.0)
+			if c.a <= 0.0:
+				continue
 		match _kind[i]:
 			0:
 				if d > 0.94:
@@ -440,9 +559,9 @@ func _outdoors() -> bool:
 ## True on fair sunlit hours (spring, summer and fall), when warm light motes
 ## drift through the Valley air.
 func _motes_on() -> bool:
-	var w := today()
+	# (the evening after a storm has cleared counts: the air sparkles)
 	return GameClock.season != GameClock.Season.WINTER and _darkness() <= 0.35 \
-			and w.rain <= 0.0 and w.snow <= 0.0 and w.clouds < 0.7 \
+			and rain_now() <= 0.0 and snow_now() <= 0.01 and clouds_now() < 0.7 \
 			and GameClock.hour >= 8 and GameClock.hour < 19
 
 

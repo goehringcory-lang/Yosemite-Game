@@ -73,8 +73,7 @@ func _process(_delta: float) -> void:
 		var golden := Sun.golden()
 		var night := Sun.night()
 		var daylight := Sun.daylight()
-		var weather := Weather.today()
-		var clouds: float = float(weather.clouds)
+		var clouds: float = Weather.clouds_now()
 		# Subtle aerial perspective near the top of outdoor scenes: warm amber
 		# at golden hour, crisp alpine blue in the high country, deep indigo at night.
 		var day_sky := Color(0.68, 0.80, 0.96) if _high else Color(0.76, 0.84, 0.93)

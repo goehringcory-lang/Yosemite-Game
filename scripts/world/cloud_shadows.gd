@@ -66,8 +66,7 @@ func drift() -> Vector2:
 
 
 func _process(delta: float) -> void:
-	var weather := Weather.today()
-	var clouds: float = weather.clouds
+	var clouds: float = Weather.clouds_now()
 	var world := get_parent()
 	var strength := STRENGTH
 	# In the high country the afternoon cumulus build over the domes (see

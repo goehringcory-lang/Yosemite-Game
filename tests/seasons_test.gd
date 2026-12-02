@@ -7,6 +7,7 @@ extends Node
 ## Run: godot --headless --path . res://tests/seasons_test.tscn
 ## Exit code is the number of failed checks. Uses its own save file.
 
+const SeasonalDressing = preload("res://scripts/world/seasonal_dressing.gd")
 const SPRING := GameClock.Season.SPRING
 const SUMMER := GameClock.Season.SUMMER
 const FALL := GameClock.Season.FALL
@@ -36,6 +37,9 @@ func _ready() -> void:
 	test_snow_cover()
 	test_flow()
 	test_lake_ice()
+	test_looks_follow_snow()
+	test_seasons_turn_slowly()
+	test_storms_come_and_go()
 	world = load("res://scenes/world/world.tscn").instantiate()
 	get_tree().root.add_child(world)
 	await get_tree().process_frame
@@ -49,6 +53,70 @@ func _ready() -> void:
 	await test_running_river()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
+
+
+## The evergreens hold snow and the flowers lie under it by the snow on
+## the ground, not by the calendar.
+func test_looks_follow_snow() -> void:
+	var fir_snow: Texture2D = SeasonalDressing._look_for("tree_red_fir_a")[3]
+	var fir: Texture2D = load(SeasonalDressing.SPRITE_DIR + "tree_red_fir_a.png")
+	check(SeasonalDressing.kind_of("tree_red_fir_a") == SeasonalDressing.Kind.EVERGREEN and SeasonalDressing.kind_of("tree_black_oak_a") == SeasonalDressing.Kind.DECIDUOUS
+			and SeasonalDressing.kind_of("plant_lupine") == SeasonalDressing.Kind.FLOWER, "firs are evergreen, oaks turn, lupine is a flower")
+	check(SeasonalDressing.pick("tree_red_fir_a", SPRING, 1.0) == fir_snow, "a fir under deep spring snow holds snow")
+	check(SeasonalDressing.pick("tree_red_fir_a", WINTER, 0.0) == fir, "a fir in a winter with no snow yet stands green")
+	check(SeasonalDressing.pick("tree_red_fir_a", SUMMER, 0.0) == fir, "and in summer")
+	check(SeasonalDressing.pick("plant_lupine", SPRING, 1.0) == null and SeasonalDressing.pick("plant_lupine", SPRING, 0.0) != null,
+			"lupine waits under deep snow and blooms once it's gone")
+	check(SeasonalDressing.pick("tree_black_oak_a", SPRING, 1.0) == SeasonalDressing._look_for("tree_black_oak_a")[3], "an oak stays bare under late snow")
+	set_date(SUMMER, 10)
+	check(SeasonalDressing.snow_on_branches(0.3, "may_lake", "") == 0.0 and SeasonalDressing.snow_on_branches(1.0, "may_lake", "") > 0.9,
+			"old summer drifts don't load the trees, a deep snowpack still does")
+
+
+## A season comes in over its last week: a few trees turn early, the rest
+## follow, and the ground's grade eases with no step at the new season.
+func test_seasons_turn_slowly() -> void:
+	set_date(SUMMER, 14)
+	var turned := 0
+	for i in 100:
+		if SeasonalDressing.season_for(i / 100.0) == FALL:
+			turned += 1
+	check(turned == 0, "mid-summer nothing has turned")
+	set_date(SUMMER, 25)
+	turned = 0
+	for i in 100:
+		if SeasonalDressing.season_for(i / 100.0) == FALL:
+			turned += 1
+	check(turned > 20 and turned < 80, "by summer day 25 some trees have turned (%d of 100)" % turned)
+	set_date(SUMMER, 28, 25, 50)
+	var late: Dictionary = SeasonalDressing.ground_look()
+	set_date(FALL, 1, 6)
+	var first: Dictionary = SeasonalDressing.ground_look()
+	check(absf(float(late.amount) - float(first.amount)) < 0.03, "the ground's grade doesn't jump on the first of fall (%.2f, %.2f)" % [late.amount, first.amount])
+	set_date(SUMMER, 10)
+
+
+## A storm moves in the morning after a dry day and clears through the
+## afternoon before one; a stormy run of days rains through.
+func test_storms_come_and_go() -> void:
+	var found := false
+	for day in range(2, GameClock.DAYS_PER_SEASON):
+		var w := Weather.on_day(GameClock.year, SPRING, day)
+		var y := Weather.on_day(GameClock.year, SPRING, day - 1)
+		var t := Weather.on_day(GameClock.year, SPRING, day + 1)
+		if w.rain > 0.0 and y.rain <= 0.0 and t.rain <= 0.0:
+			found = true
+			set_date(SPRING, day, 12)
+			var noon := Weather.storm_shape()
+			var dawn := Weather.storm_shape(4.0)
+			var night := Weather.storm_shape(22.0)
+			check(noon > 0.99 and dawn == 0.0 and night == 0.0, "spring day %d: dry before dawn, raining at noon, clear by night" % day)
+			check(Weather.clouds_now() > 0.99, "and the sky is overcast while it rains")
+			set_date(SPRING, day, 23)
+			check(Weather.clouds_now() < 0.6 and Weather.rain_now() == 0.0, "and broken up after it clears")
+			break
+	check(found, "a lone rainy spring day to look at")
+	set_date(SUMMER, 10)
 
 
 func test_snow_cover() -> void:
@@ -102,7 +170,7 @@ func test_snow_in_the_village() -> void:
 	var region: Region = world.region
 	var ground := region.get_node("GroundArt") as CanvasItem
 	var snow: float = (ground.material as ShaderMaterial).get_shader_parameter("snow")
-	check(is_equal_approx(snow, Seasons.snow_cover()) and snow > 0.0, "the painted ground holds the winter's snow")
+	check(is_equal_approx(snow, Seasons.snow_now()) and snow > 0.0, "the painted ground holds the winter's snow")
 	var capped := _capped(region)
 	check(capped.size() > 10, "roofs, cars and rocks take a snow cap (%d)" % capped.size())
 	var names := capped.map(func(s: Sprite2D) -> String: return s.texture.resource_path.get_file())

@@ -190,7 +190,7 @@ func _process(_delta: float) -> void:
 		# light does, at 5 PM in winter and after 8 in summer
 		var pal := ClimbSky.palette(Sun.gradient_progress() * 24.0)
 		var storm := maxf(Storm.rain(), Storm.snow())
-		var overcast := clampf(maxf(weather.clouds - 0.4, 0.0) / 0.6 + storm, 0.0, 1.0)
+		var overcast := clampf(maxf(Weather.clouds_now() - 0.4, 0.0) / 0.6 + storm, 0.0, 1.0)
 		var sky_col: Color = (pal.mid as Color).lerp(pal.low, 0.35)
 		sky_col = sky_col.lerp(Color(0.62, 0.66, 0.7), overcast * 0.7)
 		_mat.set_shader_parameter("sky", Vector3(sky_col.r, sky_col.g, sky_col.b))
@@ -227,7 +227,7 @@ func _process(_delta: float) -> void:
 ## How much of the sky the clouds cover over [param region], as CloudShadows
 ## draws their shadows (the high country's afternoon build included).
 static func cloud_cover(weather: Dictionary, region: Region) -> float:
-	var clouds := float(weather.clouds)
+	var clouds := Weather.clouds_now()
 	if region and HighCountry.is_high(region.region_id) and clouds < 1.0:
 		clouds = lerpf(clouds, 0.72, HighCountry.cloud_build())
 	return clampf(clouds, 0.0, 0.75)
