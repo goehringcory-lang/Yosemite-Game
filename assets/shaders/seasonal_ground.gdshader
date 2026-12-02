@@ -56,6 +56,14 @@ uniform int seam_axis = 0;
 uniform vec2 seam_span = vec2(0.0);
 uniform vec2 seam_origin = vec2(0.0);
 uniform bool seam_flip = false;
+// The edges this map, drawn over the areas laid out round it (World's atlas
+// extras), lets them show through: per edge x its own edge and y the band's
+// inner side across it, z..w where along it the other map has ground (all in
+// texture pixels); edge_axis 0 for an east or west edge. Only this map thins
+// out (the other lies whole beneath), so corners where three meet stay whole.
+uniform int edge_count = 0;
+uniform vec4 edge_band[8];
+uniform int edge_axis[8];
 // Rain on the ground (Seasons.wetness, 0 dry to 1 soaked): paving, dirt and
 // sand darken and deepen in colour, puddles gather in blotches on the bare
 // ground (never on grass) holding a dull sky, and while it is still raining
@@ -149,6 +157,23 @@ bool seam_keeps(vec2 tpx) {
 	return (seam_flip ? 1.0 - t : t) < f;
 }
 
+// Does this map keep this pixel, thinning out over the edges in edge_band?
+bool edges_keep(vec2 tpx) {
+	for (int i = 0; i < edge_count; i++) {
+		vec4 e = edge_band[i];
+		float across = edge_axis[i] == 0 ? tpx.x : tpx.y;
+		float along = edge_axis[i] == 0 ? tpx.y : tpx.x;
+		if (along < e.z || along >= e.w) continue;
+		float f = (across - e.x) / (e.y - e.x);
+		if (f >= 1.0) continue;
+		if (f < 0.0) return false;
+		vec2 ap = floor(tpx * 0.5);
+		float t = clamp(vnoise(ap / 5.0) * 0.65 + hash(ap) * 0.35, 0.0, 0.999);
+		if (t >= f) return false;
+	}
+	return true;
+}
+
 void vertex() {
 	world_px = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	LIT_SUN_VERTEX
@@ -156,6 +181,9 @@ void vertex() {
 
 void fragment() {
 	if (seam_on && !seam_keeps(UV / TEXTURE_PIXEL_SIZE)) {
+		discard;
+	}
+	if (edge_count > 0 && !edges_keep(UV / TEXTURE_PIXEL_SIZE)) {
 		discard;
 	}
 	NORMAL_MAP = texture(normal_map, UV).rgb;
