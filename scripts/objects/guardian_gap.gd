@@ -43,6 +43,13 @@ const LOOKS := [
 	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Cold air breathes out of a crack at the top, smelling of wet stone. Somewhere in there is the tin box Clark never opened. Whoever built the wall meant it to wait until the work was done.",
 	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. There's frost on the stones whatever the season, and the cold air sighs out of the crack at the top. The work's nearly done. Clark would want to know first.",
 ]
+## In winter the gap gives itself away the other way round: the cave is
+## warmer than the snow (a real cave's air keeps near the year's average), so
+## the stones stand bare and the gap breathes mist. By stage (1 and 2).
+const WINTER_LOOKS := [
+	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Snow lies everywhere in the talus but here: round the stacked stones the ground is bare and wet, and the gap breathes a little mist into the cold. Somewhere in there is the tin box Clark never opened.",
+	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Snow lies everywhere in the talus but here. Round the stacked stones the ground is bare and wet, and the gap breathes a little mist into the cold. The work's nearly done. Clark would want to know first.",
+]
 ## Finding it the first time, while Clark has sent you looking.
 const FOUND_LOOK := "Behind the hotel, two great blocks of fallen granite lean together at the foot of the Royal Arches. Between them is the dark mouth of a cave, stacked shut with stones, neat as a wall. This must be what Clark meant."
 ## Trying to get in, once Clark has said what's said of it.
@@ -75,6 +82,8 @@ static func journal_line() -> String:
 		3:
 			return "Clark has set the stones aside and sent you into the gap in the talus under the Royal Arches, behind the Ahwahnee."
 		2:
+			if GameClock.season == GameClock.Season.WINTER:
+				return "The stacked-shut gap in the talus under the Royal Arches stands bare in the snow, breathing mist. Ask Clark."
 			return "The stacked-shut gap in the talus under the Royal Arches has frost around it now, in any season. Ask Clark."
 		1:
 			if QuestLog.is_unlocked(SEEN):
@@ -126,7 +135,10 @@ static func look_text() -> String:
 	var quest := QuestLog.get_quest(QuestLog.CAVE_QUEST)
 	if quest != null and QuestLog.current_step(quest).get("ability") == SEEN:
 		return FOUND_LOOK
-	return LOOKS[mini(stage(), LOOKS.size() - 1)]
+	var now := stage()
+	if GameClock.season == GameClock.Season.WINTER and (now == 1 or now == 2):
+		return WINTER_LOOKS[now - 1]
+	return LOOKS[mini(now, LOOKS.size() - 1)]
 
 
 func interact(player: Player) -> void:

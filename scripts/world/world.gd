@@ -836,6 +836,12 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 			leave.tween_property(ranger, "global_position", ranger.global_position + Vector2(140, 0), 1.6)
 			leave.parallel().tween_property(ranger, "modulate:a", 0.0, 1.6)
 			leave.tween_callback(ranger.queue_free)
+	# a night at a High Sierra Camp whose page you came for: it's waiting
+	# at breakfast (GuardianRounds.breakfast_talk)
+	var breakfast := GuardianRounds.breakfast_talk()
+	if not breakfast.is_empty():
+		await DialogueBox.say_to(player, breakfast)
+		saved = SaveManager.save_game()
 	player.pose("arms_up", 1.0) # a morning stretch
 	var save_status := "Your game was saved." if saved else "Couldn't save. Check that the game can write to its save folder."
 	var message := "Good morning! " + save_status
