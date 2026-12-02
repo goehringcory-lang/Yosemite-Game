@@ -2648,7 +2648,7 @@ hub_id = "tuolumne_meadows"
 display_name = "McGee Lake"
 geo_anchor = Vector2(-119.46, 37.86)
 indoors = false
-walk_minutes = 270
+walk_minutes = 137
 metadata/water_flow = Vector2(-3, -4)
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=2092022601]

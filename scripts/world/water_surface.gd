@@ -13,6 +13,7 @@ extends Node2D
 ## drawn (data/park/water_cells.json, made by tools/perf/water_cells.py), and
 ## nothing at all when no water is in view.
 
+const Terrain := preload("res://scripts/world/terrain.gd")
 const SHADER := preload("res://assets/shaders/water_surface.gdshader")
 const CELLS_PATH := "res://data/park/water_cells.json"
 
@@ -59,6 +60,17 @@ var _last_snow := -1.0
 var _last_river_runs := -1
 var _last_ice := -1.0
 var _last_ice_key := -1
+var _last_run_key := -1
+## Which way the region's streams run (WaterFlow.build), or null.
+var _flow: Variant = null
+
+## The surface drawing now, for [method ripple].
+static var _current: WaterSurface
+## Rings spreading on the water: [where (world px), age (s), strength].
+var _rings: Array = []
+const MAX_RINGS := 8
+var _wade_wait := 0.0
+var _rings_shown := 0
 
 
 func _ready() -> void:
@@ -75,6 +87,24 @@ func _ready() -> void:
 	_copy.copy_mode = BackBufferCopy.COPY_MODE_RECT
 	_copy.show_behind_parent = true
 	add_child(_copy)
+	_current = self
+
+
+func _exit_tree() -> void:
+	if _current == self:
+		_current = null
+
+
+## Starts a ring spreading on the water at [param at] (global position),
+## [param strength] 0..1 (a fly landing ~0.4, a fish thrown out 1). Nothing
+## if no water is drawn there; the shader only draws it on water.
+static func ripple(at: Vector2, strength := 0.5) -> void:
+	if _current == null or not is_instance_valid(_current):
+		return
+	var rings := _current._rings
+	if rings.size() >= MAX_RINGS:
+		rings.pop_front()
+	rings.append([at, 0.0, clampf(strength, 0.05, 1.0)])
 
 
 func _process(_delta: float) -> void:
@@ -94,10 +124,16 @@ func _process(_delta: float) -> void:
 		_last_season_amount = -1.0
 		_last_river_runs = -1
 		_last_ice_key = -1
+		_last_run_key = -1
+		_rings.clear()
+		_flow = null
 		if _ground:
 			_mat.set_shader_parameter("ground_tex", _ground.texture)
 			_mat.set_shader_parameter("ground_size", _ground.texture.get_size())
 			_water = water_rects(_ground.texture.resource_path)
+			_set_flow(region as Region)
+	# rings keep spreading (and going) while no water is in view
+	_update_rings(_delta)
 	if _ground == null or (region as Region).indoors:
 		visible = false
 		return
@@ -171,6 +207,10 @@ func _process(_delta: float) -> void:
 		if frozen != _last_ice:
 			_last_ice = frozen
 			_mat.set_shader_parameter("ice", frozen)
+	var run_key := hash([GameClock.season, GameClock.day])
+	if run_key != _last_run_key:
+		_last_run_key = run_key
+		_mat.set_shader_parameter("run_flow", Seasons.snowmelt(-1, -1))
 	var tint := _tint_color()
 	if tint != _last_tint:
 		_last_tint = tint
@@ -207,6 +247,7 @@ func _process(_delta: float) -> void:
 		_mat.set_shader_parameter("stars", clampf(night * 1.6 - 0.3, 0.0, 1.0) * (1.0 - overcast))
 		_mat.set_shader_parameter("moon", night * Sun.moon() * (1.0 - overcast))
 		_mat.set_shader_parameter("rain", Storm.rain())
+		_mat.set_shader_parameter("rises", rise_rate(GameClock.smooth_minutes() / 60.0, GameClock.season, Storm.rain()))
 		# Clouds mirrored in the open water: white by day, lit rose and gold
 		# from below at either end of it, and by the moon after dark. None
 		# under a full overcast (the water is already its grey).
@@ -222,6 +263,85 @@ func _process(_delta: float) -> void:
 		_clouds = world.get_node_or_null("CloudShadows") as CloudShadows
 	if _clouds:
 		_mat.set_shader_parameter("cloud_drift", _clouds.drift())
+
+
+## How often fish rise on open water (0..1) at [param hour]: an evening and
+## a morning hatch, a few through the day, hardly any in the dark or in
+## winter, and fewer in rain (its own rings fill the water).
+static func rise_rate(hour: float, season: int, rain: float) -> float:
+	var dawn := 1.0 - smoothstep(0.0, 1.8, absf(hour - 7.0))
+	var dusk := 1.0 - smoothstep(0.0, 1.8, absf(hour - 19.5))
+	var day := 0.25 if hour > 6.0 and hour < 21.0 else 0.04
+	var rate := maxf(day, maxf(dawn, dusk))
+	if season == 3:
+		rate *= 0.2
+	return rate * (1.0 - 0.6 * rain)
+
+
+## Reads which way the region's streams run (WaterFlow) and adds their
+## white water to the parts of the view drawn.
+func _set_flow(region: Region) -> void:
+	var runs_own: bool = region.has_meta("water_flow") or RiverFlow.RIVERS.has(region.region_id)
+	_flow = null if runs_own else WaterFlow.build(region)
+	_mat.set_shader_parameter("has_flow", _flow != null)
+	if _flow == null:
+		return
+	var tex: ImageTexture = _flow.tex
+	_mat.set_shader_parameter("flow_tex", tex)
+	_mat.set_shader_parameter("flow_size", Vector2(tex.get_size()) * WaterFlow.CELL)
+	if _water != null:
+		# the streams' white water, where the painted water's cells don't
+		# already cover it (drawn twice, it cost twice)
+		var all: Array[Rect2] = (_water as Array[Rect2]).duplicate()
+		all.append_array(WaterFlow.rects(_flow.cells, _water as Array[Rect2]))
+		_water = all
+
+
+## Ages the rings on the water, starts the ones where the player wades a
+## creek, and hands the live ones to the shader.
+func _update_rings(delta: float) -> void:
+	_wade(delta)
+	var i := 0
+	while i < _rings.size():
+		_rings[i][1] += delta
+		if _rings[i][1] > 0.8 + 0.8 * float(_rings[i][2]):
+			_rings.remove_at(i)
+		else:
+			i += 1
+	if _rings.is_empty() and _rings_shown == 0:
+		return
+	var arr := PackedVector4Array()
+	for r: Array in _rings:
+		var at: Vector2 = r[0]
+		arr.append(Vector4(at.x, at.y, r[1], r[2]))
+	while arr.size() < MAX_RINGS:
+		arr.append(Vector4.ZERO)
+	_mat.set_shader_parameter("ripples", arr)
+	_mat.set_shader_parameter("ripple_count", _rings.size())
+	_rings_shown = _rings.size()
+
+
+## Wading a creek: rings round the player's feet, quick while they walk
+## through it and slow while they stand in it.
+func _wade(delta: float) -> void:
+	_wade_wait -= delta
+	if _wade_wait > 0.0:
+		return
+	var world := get_parent()
+	var player: Node2D = world.player if world and "player" in world else null
+	var forage: ForageSpawner = world.forage if world and "forage" in world else null
+	if player == null or forage == null or forage.ground == null:
+		_wade_wait = 0.5
+		return
+	var ground := forage.ground
+	var cell := ground.local_to_map(ground.to_local(player.global_position))
+	var wading := ground.get_cell_source_id(cell) == ForageSpawner.SOURCE_TERRAIN and ground.get_cell_atlas_coords(cell).y == Terrain.CREEK
+	if not wading:
+		_wade_wait = 0.25
+		return
+	var moving := "velocity" in player and (player.velocity as Vector2).length() > 5.0
+	ripple(player.global_position + Vector2(0, -1), 0.35 if moving else 0.25)
+	_wade_wait = 0.35 if moving else 1.2
 
 
 ## How much of the sky the clouds cover over [param region], as CloudShadows

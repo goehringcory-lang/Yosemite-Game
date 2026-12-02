@@ -5,10 +5,24 @@ shader_type canvas_item;
 // animation and just carries less water. A dry fall leaves the dark streak
 // that years of water have stained down the granite.
 
+//
+// The water falls, too: bright streaks of it slide down the ribbon in each
+// column of art pixels, faster in a full fall, and the ribbon's edges fray
+// and flicker where it breaks into spray. Only arithmetic on top of the
+// drawing, so the falls cost what they did.
+
 // 1 is the full spring fall, 0 the thinnest trickle
 uniform float flow : hint_range(0.0, 1.0) = 1.0;
 uniform bool dry = false;
+// How fast the streaks fall at full flow, in art pixels a second.
+uniform float fall_speed = 34.0;
 const vec4 STAIN = vec4(0.16, 0.15, 0.15, 0.42);
+
+float hash2(vec2 p) {
+	p = fract(p * vec2(0.1031, 0.1030));
+	p += dot(p, p.yx + 33.33);
+	return fract((p.x + p.y) * p.x);
+}
 
 void fragment() {
 	// COLOR comes in as the texture times the sprite's modulate
@@ -33,5 +47,33 @@ void fragment() {
 		COLOR = vec4(0.0);
 	} else {
 		COLOR.a *= mix(0.6, 1.0, flow);
+		ivec2 size = textureSize(TEXTURE, 0);
+		// whole art pixels: the column, and the row from the top
+		float col = floor(UV.x * float(size.x) * 0.5);
+		float row = floor(UV.y * float(size.y) * 0.5);
+		float edge = off / max(max(half_width * mix(0.12, 1.0, flow), art), 0.0001);
+		// Streaks: each column carries a few comets of white water, a
+		// bright head and a paler tail, at its own speed and spacing.
+		float h = hash2(vec2(col, 3.0));
+		float speed = fall_speed * mix(0.55, 1.0, flow) * (0.8 + 0.4 * h);
+		float len = 7.0 + 7.0 * h;
+		float seg = (row - TIME * speed) / len + h * 13.0;
+		float cell = floor(seg);
+		float f = fract(seg);
+		float lit = step(hash2(vec2(col, cell)), 0.5);
+		float head = step(f, 0.3) * lit;
+		float tail = step(0.3, f) * step(f, 0.6) * lit;
+		// and gaps of shade between, where the water thins
+		float gap = (1.0 - lit) * step(hash2(vec2(col + 17.0, cell)), 0.7) * step(0.3, f);
+		vec3 c = COLOR.rgb;
+		c = mix(c, vec3(1.0), head * 0.6 + tail * 0.25);
+		c = mix(c, c * vec3(0.7, 0.77, 0.86), gap * 0.8 * (1.0 - 0.6 * edge));
+		COLOR.rgb = c;
+		// Frayed edges: the outer art pixels come and go eight times a
+		// second, as the ribbon breaks into spray.
+		float fray = smoothstep(0.72, 1.0, edge);
+		if (hash2(vec2(col * 7.0 + row, floor(TIME * 8.0) + row * 0.37)) < fray * 0.55) {
+			COLOR.a *= 0.25;
+		}
 	}
 }

@@ -136,7 +136,7 @@ size = Vector2(76, 30.24)
 size = Vector2(88, 50.24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dkex5"]
-size = Vector2(96, 16)
+size = Vector2(123.9, 20.6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mrffn"]
 size = Vector2(112, 48)
@@ -1208,10 +1208,10 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Stagecoach" unique_id=1521819302]
 texture = ExtResource("19_fin3r")
-offset = Vector2(0, -40)
+offset = Vector2(0, -52)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Stagecoach" unique_id=500937246]
-position = Vector2(0, -8)
+position = Vector2(0, -10.4)
 shape = SubResource("RectangleShape2D_dkex5")
 
 [node name="StagecoachInfo" type="StaticBody2D" parent="Entities" unique_id=1777658187]

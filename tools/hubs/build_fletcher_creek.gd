@@ -142,7 +142,7 @@ func _fc_build() -> void:
 	_fc_layout()
 	start_region("FletcherCreek", "fletcher_creek", "Fletcher Creek", GEO)
 	_root.hub_id = "tuolumne_meadows"
-	_root.walk_minutes = 190
+	_root.walk_minutes = 128
 	# The creeks run south, down to Merced Lake.
 	_root.set_meta("water_flow", Vector2(0.0, 5.0))
 	paint_ground()

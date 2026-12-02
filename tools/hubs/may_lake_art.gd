@@ -20,7 +20,10 @@ extends "res://tools/hubs/tuolumne_art.gd"
 ##   with a drooping leader and drooping branch tips.
 ##
 ## Written to assets/sprites/may_lake/ at the art's 16px scale;
-## tools/hubs/rebuild_may_lake.sh moves them onto the 32px grid.
+## tools/hubs/rebuild_may_lake.sh moves them onto the 32px grid. (Until
+## 2026-12 these were drawn at the final size and never doubled, so the camp
+## looked finer-pixelled and smaller than every other one; the buildings and
+## props are now drawn at 16px like Vogelsang's and Sunrise's.)
 
 const ML_OUT := "res://assets/sprites/may_lake/"
 ## Every picture this file writes (rebuild_may_lake.sh upgrades exactly these).
@@ -33,10 +36,14 @@ var canvas: Array[Color] = []
 var canvas_grey: Array[Color] = []
 
 
-func save_may_lake() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ML_OUT))
+func _init() -> void:
+	super._init()
 	canvas = _ramp(["5e5a50", "7e7a6c", "a29e8c", "c2bea8", "d8d4c0", "ebe8d8", "f8f6ec"])
 	canvas_grey = _ramp(["565450", "74726a", "969288", "b4b0a4", "ccc8bc", "e0ddd2", "efede4"])
+
+
+func save_may_lake() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ML_OUT))
 	for v in 4:
 		_ml_write(hsc_tent(v), "hsc_tent_%d" % v)
 	var dk := dining_kitchen()
@@ -130,51 +137,49 @@ func platform(im: Image, x: int, y: int, w: int, sd: int) -> void:
 ## A guest tent cabin: four cots inside, a wood stove. White canvas going
 ## grey with the seasons, on a plank platform among the boulders.
 ## [param v] varies the weathering, the door side and the little things
-## left on the porch.
+## left on the porch. Drawn at 16px like the other camps' tent cabins
+## (Vogelsang's, Sunrise's), so it comes out about the same size.
 func hsc_tent(v: int) -> Image:
-	var w := 64
-	var h := 56
+	var w := 44
+	var h := 42
 	var sd := 1938 + v * 17
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 3.0, 0.32)
+	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.4, 0.32)
 	var ramp: Array[Color] = canvas if v % 2 == 0 else canvas_grey
-	var deck := h - 8
-	var wall_top := deck - 19
+	var deck := h - 6
+	var wall_top := deck - 14
 	# canvas walls on the frame, the corner posts showing at the ends
-	canvas_wall(im, 3, wall_top, w - 6, deck - wall_top, sd, ramp, 12)
-	post(im, 3, wall_top, deck - wall_top, sd, 3)
-	post(im, w - 6, wall_top, deck - wall_top, sd + 1, 3)
+	canvas_wall(im, 2, wall_top, w - 4, deck - wall_top, sd, ramp, 8)
+	post(im, 2, wall_top, deck - wall_top, sd, 2)
+	post(im, w - 4, wall_top, deck - wall_top, sd + 1, 2)
 	# the roof, its fly reaching a little past the walls
-	canvas_roof(im, 1, 8, w - 2, wall_top - 1, sd + 2, ramp, 8, 14)
+	canvas_roof(im, 1, 6, w - 2, wall_top - 1, sd + 2, ramp, 5, 10)
 	# the door in its wood frame, and a screened window on the other side
-	var door_x := 19 if v % 2 == 0 else w - 20
-	K.rect(im, door_x - 7, deck - 16, 14, 16, timber[1])
-	plank_door(im, door_x, deck, 15, sd + 500, 11)
-	var win_x := w - 22 if v % 2 == 0 else 11
-	K.rect(im, win_x - 1, wall_top + 4, 12, 9, timber[3])
-	K.rect(im, win_x, wall_top + 5, 10, 7, Color("3a3e40"))
-	for k in 10:
-		for j in 7:
+	var door_x := 13 if v % 2 == 0 else w - 14
+	K.rect(im, door_x - 5, deck - 12, 10, 12, timber[1])
+	plank_door(im, door_x, deck, 11, sd + 500, 8)
+	var win_x := w - 15 if v % 2 == 0 else 7
+	K.rect(im, win_x - 1, wall_top + 3, 9, 7, timber[3])
+	K.rect(im, win_x, wall_top + 4, 7, 5, Color("3a3e40"))
+	for k in 7:
+		for j in 5:
 			if (k + j) % 3 == 0:
-				K.px(im, win_x + k, wall_top + 5 + j, Color("5a6064"))
+				K.px(im, win_x + k, wall_top + 4 + j, Color("5a6064"))
 	# a canvas flap rolled up over the window
-	K.hline(im, win_x - 1, wall_top + 2, 12, ramp[5])
-	K.hline(im, win_x - 1, wall_top + 3, 12, ramp[2])
+	K.hline(im, win_x - 1, wall_top + 1, 9, ramp[5])
+	K.hline(im, win_x - 1, wall_top + 2, 9, ramp[2])
 	platform(im, 0, deck, w, sd)
-	# two plank steps up to the door
-	K.rect(im, door_x - 6, deck + 3, 12, 2, timber[3])
-	K.hline(im, door_x - 6, deck + 3, 12, timber[5])
-	_stovepipe(im, w - 15 if v % 2 == 0 else 15, 0, 12)
+	_stovepipe(im, w - 10 if v % 2 == 0 else 10, 0, 9)
 	# what the guests leave out: a towel on the rail, boots by the step
 	if v == 1 or v == 2:
-		var tx := door_x + (10 if v % 2 == 0 else -15)
-		K.rect(im, tx, wall_top + 3, 5, 8, Color("3a6a8a") if v == 1 else Color("a84a3a"))
-		K.vline(im, tx, wall_top + 3, 8, Color("2a4a62") if v == 1 else Color("7a3428"))
+		var tx := door_x + (7 if v % 2 == 0 else -10)
+		K.rect(im, tx, wall_top + 2, 3, 6, Color("3a6a8a") if v == 1 else Color("a84a3a"))
+		K.vline(im, tx, wall_top + 2, 6, Color("2a4a62") if v == 1 else Color("7a3428"))
 	if v == 3 or v == 0:
-		K.rect(im, door_x + 8, deck - 4, 3, 4, Color("4a3424"))
-		K.rect(im, door_x + 12, deck - 4, 3, 4, Color("4a3424"))
+		K.rect(im, door_x + 6, deck - 3, 2, 3, Color("4a3424"))
+		K.rect(im, door_x + 9, deck - 3, 2, 3, Color("4a3424"))
 	# a boulder half behind one corner, as they stand in the rocks
-	boulder(im, 5 if v % 2 else w - 6, h - 6, 5.0, 4.0, sd + 9)
+	boulder(im, 4 if v % 2 else w - 5, h - 5, 3.5, 3.0, sd + 9)
 	K.outline(im, Color("2a2420"))
 	return im
 
@@ -182,29 +187,29 @@ func hsc_tent(v: int) -> Image:
 ## A staff tent behind the kitchen: the same canvas, smaller and plainer,
 ## with a clothesline.
 func staff_tent(v: int) -> Image:
-	var w := 50
-	var h := 46
+	var w := 34
+	var h := 38
 	var sd := 1950 + v * 7
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.2, 0.3)
+	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.0, 0.3)
 	var ramp: Array[Color] = canvas_grey if v == 0 else canvas
-	var deck := h - 7
-	var wall_top := deck - 15
-	canvas_wall(im, 2, wall_top, w - 4, deck - wall_top, sd, ramp, 11)
-	canvas_roof(im, 1, 7, w - 2, wall_top - 1, sd + 2, ramp, 7, 12)
+	var deck := h - 6
+	var wall_top := deck - 12
+	canvas_wall(im, 2, wall_top, w - 4, deck - wall_top, sd, ramp, 8)
+	canvas_roof(im, 1, 5, w - 2, wall_top - 1, sd + 2, ramp, 5, 9)
 	# a canvas door flap tied back
 	var dx := w / 2
-	K.rect(im, dx - 4, deck - 13, 8, 13, Color("2a2622"))
-	K.vline(im, dx - 5, deck - 13, 13, ramp[5])
-	K.vline(im, dx + 4, deck - 13, 13, ramp[2])
+	K.rect(im, dx - 3, deck - 10, 6, 10, Color("2a2622"))
+	K.vline(im, dx - 4, deck - 10, 10, ramp[5])
+	K.vline(im, dx + 3, deck - 10, 10, ramp[2])
 	platform(im, 0, deck, w, sd)
 	if v == 1:
-		_stovepipe(im, w - 12, 0, 11)
+		_stovepipe(im, w - 8, 0, 8)
 	else:
 		# a line of drying dish towels
 		K.hline(im, 2, wall_top - 2, w - 4, Color("4a3a2e"))
-		for tx in [6, 14, 32]:
-			K.rect(im, tx, wall_top - 1, 4, 5, Color("e8e4d8") if tx != 11 else Color("c85a4a"))
+		for tx in [4, 10, 22]:
+			K.rect(im, tx, wall_top - 1, 3, 4, Color("e8e4d8") if tx != 10 else Color("c85a4a"))
 	K.outline(im, Color("2a2420"))
 	return im
 
@@ -217,80 +222,79 @@ func staff_tent(v: int) -> Image:
 func dining_kitchen() -> Array:
 	windows.clear()
 	glass_snap = null
-	var w := 214
-	var h := 104
+	var w := 150
+	var h := 68
 	var sd := 1938
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 3.0, 0.3)
-	var tent_w := 142
-	var deck := h - 7
+	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.6, 0.3)
+	var tent_w := 100
+	var deck := h - 6
 	# --- the stone kitchen, behind and to the right
-	var kx := tent_w - 6
+	var kx := tent_w - 4
 	var kw := w - kx - 1
-	var k_top := 40
+	var k_top := 27
 	# its shake roof, low pitched
 	var shake := ["2a2622", "3e3832", "564e44", "6e6456", "887c6a", "a49882"]
 	var base_roof := roof
 	roof = _ramp(shake)
-	_vb_roof(im, kx - 2, 20, kw + 3, k_top - 20, sd + 200, 0.18)
+	_vb_roof(im, kx - 2, 13, kw + 3, k_top - 13, sd + 200, 0.18)
 	roof = base_roof
-	stone_wall(im, kx, k_top, kw, deck - k_top + 2, sd + 100, 0.55, 5, 3, true)
+	stone_wall(im, kx, k_top, kw, deck - k_top + 2, sd + 100, 0.55, 4, 2, true)
 	# a heavy timber lintel over the back door, and a small screened window
-	var bdx := kx + kw / 2 + 8
-	beam(im, bdx - 8, k_top + 12, 16, sd + 3, 3)
-	plank_door(im, bdx, deck + 2, 17, sd + 600, 11)
-	_vb_window(im, kx + 10, k_top + 9, 10, 9, true, sd + 31)
+	var bdx := kx + kw / 2 + 6
+	beam(im, bdx - 6, k_top + 8, 12, sd + 3, 2)
+	plank_door(im, bdx, deck + 2, 12, sd + 600, 8)
+	_vb_window(im, kx + 7, k_top + 6, 7, 6, true, sd + 31)
 	# the stone chimney, smoke-stained at the top
-	var cx := kx + kw - 16
-	stone_wall(im, cx - 6, 3, 12, 30, sd + 120, 0.45, 4, 2, false)
-	K.rect(im, cx - 7, 1, 14, 3, granite[5])
-	K.hline(im, cx - 4, 4, 8, Color("2a2420"))
+	var cx := kx + kw - 11
+	stone_wall(im, cx - 4, 2, 8, 20, sd + 120, 0.45, 3, 2, false)
+	K.rect(im, cx - 5, 1, 10, 2, granite[5])
+	K.hline(im, cx - 3, 3, 6, Color("2a2420"))
 	# a lean-to of firewood against the stone
 	for row in 3:
-		for k in 5:
-			var ex := kx + kw - 20 + k * 3
+		for k in 4:
+			var ex := kx + kw - 15 + k * 3
 			var ey := deck - 3 - row * 3
 			K.px(im, ex, ey, Color("c8a272"))
 			K.px(im, ex + 1, ey, Color("8a6440"))
 			K.px(im, ex, ey + 1, Color("6a4a2e"))
 	# --- the dining tent, in front and to the left
-	var t_wall_top := deck - 26
-	canvas_roof(im, 0, 16, tent_w, t_wall_top - 1, sd + 2, canvas, 9, 16)
-	canvas_wall(im, 2, t_wall_top + 1, tent_w - 4, deck - t_wall_top - 1, sd + 5, canvas, 16)
+	var t_wall_top := deck - 17
+	canvas_roof(im, 0, 10, tent_w, t_wall_top - 1, sd + 2, canvas, 6, 11)
+	canvas_wall(im, 2, t_wall_top + 1, tent_w - 4, deck - t_wall_top - 1, sd + 5, canvas, 11)
 	# the frame posts at each bay
-	for bx in range(2, tent_w - 2, 32):
-		post(im, bx, t_wall_top + 1, deck - t_wall_top - 1, sd + bx, 3)
+	for bx in range(2, tent_w - 2, 22):
+		post(im, bx, t_wall_top + 1, deck - t_wall_top - 1, sd + bx, 2)
 	# screened windows with their canvas flaps rolled up above them
-	for wx in [12, 36, 90, 114]:
-		K.rect(im, wx, t_wall_top + 6, 16, 10, Color("2e3234"))
-		for k in 16:
-			for j in 10:
+	for wx in [8, 25, 64, 81]:
+		K.rect(im, wx, t_wall_top + 4, 11, 7, Color("2e3234"))
+		for k in 11:
+			for j in 7:
 				if (k + j) % 3 == 0:
-					K.px(im, wx + k, t_wall_top + 6 + j, Color("4a5054"))
-		K.hline(im, wx - 1, t_wall_top + 3, 18, canvas[5])
-		K.hline(im, wx - 1, t_wall_top + 4, 18, canvas[3])
-		K.hline(im, wx - 1, t_wall_top + 5, 18, canvas[1])
-		for k in 16:
-			K.px(im, wx + k, t_wall_top + 16, Color("6a5a40"))
+					K.px(im, wx + k, t_wall_top + 4 + j, Color("4a5054"))
+		K.hline(im, wx - 1, t_wall_top + 1, 13, canvas[5])
+		K.hline(im, wx - 1, t_wall_top + 2, 13, canvas[3])
+		K.hline(im, wx - 1, t_wall_top + 3, 13, canvas[1])
+		K.hline(im, wx, t_wall_top + 11, 11, Color("6a5a40"))
 		# the warm light of dinner through the screens at dusk
-		_register(im, Rect2i(wx, t_wall_top + 6, 16, 10), 0.85)
+		_register(im, Rect2i(wx, t_wall_top + 4, 11, 7), 0.85)
 	# the door at the middle, a screen door on a plank deck with steps
 	var ddx := tent_w / 2
-	K.rect(im, ddx - 9, deck - 20, 18, 20, timber[1])
-	plank_door(im, ddx, deck, 19, sd + 500, 14)
-	for yy in range(deck - 17, deck - 3, 2):
-		K.hline(im, ddx - 5, yy, 10, Color("3a3430"))
+	K.rect(im, ddx - 6, deck - 13, 12, 13, timber[1])
+	plank_door(im, ddx, deck, 12, sd + 500, 9)
+	for yy in range(deck - 11, deck - 2, 2):
+		K.hline(im, ddx - 3, yy, 6, Color("3a3430"))
 	for xx in range(0, tent_w + 2):
 		K.px(im, xx, deck, timber[4] if (xx % 9) else timber[3])
 		K.px(im, xx, deck + 1, timber[2])
 		K.px(im, xx, deck + 2, timber[0])
-	K.rect(im, ddx - 9, deck + 3, 18, 3, timber[3])
-	K.hline(im, ddx - 9, deck + 3, 18, timber[5])
+	K.rect(im, ddx - 6, deck + 3, 12, 2, timber[3])
+	K.hline(im, ddx - 6, deck + 3, 12, timber[5])
 	# the lamps by the door, and the camp's board over it
-	K.lantern(im, ddx - 13, t_wall_top + 4)
-	K.lantern(im, ddx + 13, t_wall_top + 4)
-	sign_board(im, ddx, t_wall_top - 11, "MAY LAKE")
-	_stovepipe(im, 26, 6, 12)
+	K.lantern(im, ddx - 10, t_wall_top + 2)
+	K.lantern(im, ddx + 9, t_wall_top + 2)
+	sign_board(im, ddx, t_wall_top - 8, "MAY LAKE")
+	_stovepipe(im, 18, 4, 9)
 	K.outline(im, Color("2a2420"))
 	var glow := _glow_image(im, w, h)
 	return [im, glow]
@@ -299,25 +303,25 @@ func dining_kitchen() -> Array:
 ## The shower house: a small brown-stained board-and-batten building with a
 ## low shake roof, a vent, and two plank doors.
 func shower_house() -> Image:
-	var w := 64
-	var h := 50
+	var w := 44
+	var h := 36
 	var sd := 1960
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.4, 0.3)
-	var wall_top := 21
+	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.0, 0.3)
+	var wall_top := 15
 	var base_roof := roof
 	roof = _ramp(["2a2622", "3e3832", "564e44", "6e6456", "887c6a", "a49882"])
-	_vb_roof(im, 0, 5, w, wall_top - 5, sd + 2, 0.2)
+	_vb_roof(im, 0, 4, w, wall_top - 4, sd + 2, 0.2)
 	roof = base_roof
-	board_wall(im, 1, wall_top, w - 2, h - wall_top - 4, sd, 2)
-	stone_wall(im, 1, h - 5, w - 2, 3, sd + 9, 0.5, 3, 1, true)
-	plank_door(im, 17, h - 4, 18, sd + 500, 11)
-	plank_door(im, w - 18, h - 4, 18, sd + 501, 11)
+	board_wall(im, 1, wall_top, w - 2, h - wall_top - 3, sd, 2)
+	stone_wall(im, 1, h - 4, w - 2, 2, sd + 9, 0.5, 2, 1, true)
+	plank_door(im, 12, h - 3, 12, sd + 500, 8)
+	plank_door(im, w - 12, h - 3, 12, sd + 501, 8)
 	# small high vents under the eave
-	for vx in [29, 34]:
-		K.rect(im, vx, wall_top + 2, 3, 2, Color("2a2420"))
-	K.rect(im, w / 2 - 1, 0, 3, 5, iron[2])
-	K.hline(im, w / 2 - 2, 0, 5, iron[3])
+	for vx in [19, 23]:
+		K.rect(im, vx, wall_top + 2, 2, 2, Color("2a2420"))
+	K.rect(im, w / 2 - 1, 0, 2, 4, iron[2])
+	K.hline(im, w / 2 - 2, 0, 4, iron[3])
 	K.outline(im, Color("231a16"))
 	return im
 
@@ -325,24 +329,21 @@ func shower_house() -> Image:
 ## The vault toilet at the trailhead lot: a squat brown building of split-face
 ## block with a vent stack and a wooden screen in front of the door.
 func vault_toilet() -> Image:
-	var w := 40
-	var h := 46
+	var w := 26
+	var h := 32
 	var sd := 1972
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 2.0, 0.3)
-	var wall_top := 17
+	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 1.0, 1.8, 0.3)
+	var wall_top := 12
 	var base_roof := roof
 	roof = _ramp(["2a2622", "3a3430", "4e4640", "665c52", "807466", "9a8c7c"])
-	_vb_roof(im, 0, 4, w, wall_top - 4, sd + 2, 0.24)
+	_vb_roof(im, 0, 3, w, wall_top - 3, sd + 2, 0.24)
 	roof = base_roof
-	board_wall(im, 1, wall_top, w - 2, h - wall_top - 3, sd, 2, Color(0.35, 0.25, 0.18, 0.25))
-	plank_door(im, w / 2, h - 3, 18, sd + 500, 11)
+	board_wall(im, 1, wall_top, w - 2, h - wall_top - 2, sd, 2, Color(0.35, 0.25, 0.18, 0.25))
+	plank_door(im, w / 2, h - 2, 13, sd + 500, 8)
 	# the vent stack
-	K.rect(im, w - 9, 0, 3, 8, Color("2a2622"))
-	K.vline(im, w - 9, 0, 8, Color("4a443e"))
-	# a little sign of a person over the door
-	K.rect(im, w / 2 - 2, wall_top + 1, 4, 3, Color("e8dcc0"))
-	K.px(im, w / 2 - 1, wall_top + 2, Color("2a2420"))
+	K.rect(im, w - 7, 0, 2, 5, Color("2a2622"))
+	K.vline(im, w - 7, 0, 5, Color("4a443e"))
 	K.outline(im, Color("231a16"))
 	return im
 
@@ -352,24 +353,23 @@ func vault_toilet() -> Image:
 ## A log hitching rail where the packers tie the mules to unload, with a
 ## salt-worn post at each end and pack boxes stacked by it.
 func hitch_rail() -> Image:
-	var w := 60
-	var h := 22
+	var w := 56
+	var h := 18
 	var sd := 1990
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 2.0, 1.8, 0.3)
-	for px_ in [3, w / 2 - 1, w - 6]:
-		post(im, px_, 6, h - 8, sd + px_, 3)
+	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 2.0, 1.6, 0.3)
+	for px_ in [2, w / 2 - 1, w - 5]:
+		post(im, px_, 5, h - 7, sd + px_, 2)
 	for xx in range(1, w - 1):
 		var idx := 4 if xx % 11 else 3
-		K.px(im, xx, 6, timber[idx])
-		K.px(im, xx, 7, timber[3])
-		K.px(im, xx, 8, timber[1])
+		K.px(im, xx, 5, timber[idx])
+		K.px(im, xx, 6, timber[1])
 	# rope tie marks worn into the rail
-	for rx in [12, 20, 40, 48]:
-		K.px(im, rx, 7, Color("c8b48a"))
+	for rx in [11, 18, 37, 44]:
+		K.px(im, rx, 6, Color("c8b48a"))
 	# wooden pack boxes (panniers) stacked by the rail
-	for b: Array in [[8, 13], [16, 13], [12, 9]]:
-		K.crate(im, b[0], b[1], 8, 6, Color("8a6a46"))
+	for b: Array in [[6, 11], [13, 11], [9, 7]]:
+		K.crate(im, b[0], b[1], 7, 5, Color("8a6a46"))
 	K.outline(im, Color("231a16"))
 	return im
 
@@ -398,31 +398,31 @@ func hay_bales() -> Image:
 ## The campfire ring by the shore: a ring of granite blocks round the ashes,
 ## with split-log benches on either side.
 func fire_ring() -> Image:
-	var w := 56
-	var h := 24
+	var w := 30
+	var h := 16
 	var sd := 1995
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 4.0, w / 2.0 - 2.0, 3.0, 0.22)
+	K.shadow(im, w / 2.0, h - 3.0, w / 2.0 - 1.0, 2.2, 0.22)
 	# the benches: half logs on stumps
-	for bx in [2, w - 14]:
-		for xx in 12:
-			K.px(im, bx + xx, 12, timber[5])
-			K.px(im, bx + xx, 13, timber[3])
-			K.px(im, bx + xx, 14, timber[1])
-		K.rect(im, bx + 2, 15, 2, 3, timber[0])
-		K.rect(im, bx + 8, 15, 2, 3, timber[0])
+	for bx in [1, w - 9]:
+		for xx in 8:
+			K.px(im, bx + xx, 8, timber[5])
+			K.px(im, bx + xx, 9, timber[3])
+			K.px(im, bx + xx, 10, timber[1])
+		K.rect(im, bx + 1, 11, 1, 2, timber[0])
+		K.rect(im, bx + 6, 11, 1, 2, timber[0])
 	# the ring of stones and the ash and charcoal inside
 	var cx := w / 2.0
-	var cy := 14.0
-	K.ellipse(im, cx, cy, 8.0, 4.0, Color("3a3430"))
-	K.ellipse(im, cx, cy, 6.0, 2.8, Color("6a625a"))
-	for k in 5:
-		K.px(im, int(cx) - 3 + k * 2, int(cy) + (k % 2) - 1, Color("1e1a18"))
-	for i in 12:
-		var a := TAU * i / 12.0
-		var sx := cx + cos(a) * 9.0
-		var sy := cy + sin(a) * 4.5
-		boulder(im, sx, sy, 2.2, 1.6, sd + i)
+	var cy := 9.0
+	K.ellipse(im, cx, cy, 5.0, 2.6, Color("3a3430"))
+	K.ellipse(im, cx, cy, 3.6, 1.7, Color("6a625a"))
+	for k in 3:
+		K.px(im, int(cx) - 2 + k * 2, int(cy) + (k % 2) - 1, Color("1e1a18"))
+	for i in 10:
+		var a := TAU * i / 10.0
+		var sx := cx + cos(a) * 5.8
+		var sy := cy + sin(a) * 3.0
+		boulder(im, sx, sy, 1.5, 1.1, sd + i)
 	K.outline(im, Color("231a16"))
 	return im
 
@@ -492,20 +492,20 @@ func water_sign() -> Image:
 ## The iron triangle that calls the camp to dinner, hung from a post by the
 ## dining tent with its striker on a chain.
 func dinner_triangle() -> Image:
-	var w := 16
-	var h := 34
+	var w := 12
+	var h := 26
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.0, 3.0, 1.0, 0.3)
-	post(im, 3, 2, h - 3, 1938, 3)
-	K.hline(im, 3, 3, 10, timber[3])
-	K.hline(im, 3, 4, 10, timber[1])
+	K.shadow(im, w / 2.0, h - 2.0, 2.5, 1.0, 0.3)
+	post(im, 2, 2, h - 3, 1938, 2)
+	K.hline(im, 2, 3, 8, timber[3])
+	K.hline(im, 2, 4, 8, timber[1])
 	# the triangle
-	for k in 7:
-		K.px(im, 10 - k / 2, 7 + k, iron[3])
-		K.px(im, 10 + k / 2, 7 + k, iron[1])
-	K.hline(im, 7, 14, 7, iron[2])
-	K.vline(im, 10, 5, 2, iron[2])
-	K.vline(im, 13, 6, 6, iron[3])
+	for k in 5:
+		K.px(im, 7 - k / 2, 6 + k, iron[3])
+		K.px(im, 7 + k / 2, 6 + k, iron[1])
+	K.hline(im, 5, 10, 5, iron[2])
+	K.vline(im, 7, 5, 1, iron[2])
+	K.vline(im, 10, 5, 4, iron[3])
 	K.outline(im, Color("231a16"))
 	return im
 
