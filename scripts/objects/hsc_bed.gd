@@ -32,7 +32,11 @@ func interact(player: Player) -> void:
 		return
 	player.can_act = false
 	var box := DialogueBox.open(player)
-	var choice := await box.choose("A canvas tent cabin with a wood stove, a cot made up with clean sheets and wool blankets, and a candle lantern. Stay the night at %s? Dinner's in the dining tent, breakfast at seven." % _camp_name(), ["Stay the night", "Not yet"])
+	var ask := "A canvas tent cabin with a wood stove, a cot made up with clean sheets and wool blankets, and a candle lantern. Stay the night at %s? Dinner's in the dining tent, breakfast at seven." % _camp_name()
+	# come for the Guardian's Rounds page after the manager has turned in
+	if GuardianRounds.has_crew_talk("hsc_%s_manager" % camp_id) and not GuardianRounds.managers_up():
+		ask += " The manager's light is out, but the page will keep till breakfast."
+	var choice := await box.choose(ask, ["Stay the night", "Not yet"])
 	box.close()
 	player.can_act = true
 	if choice == 0:

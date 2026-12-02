@@ -162,6 +162,35 @@ static func where_now(character_id: String, region_id := "") -> Dictionary:
 	}
 
 
+## A few words for the quest card when [param character_id]'s day has taken
+## them off their own spot ("at the campfire just now", "turned in at the
+## campfire for the night"), or "" while they're at it, keep no routine,
+## keep one in more than one place, or the stop has no label to name. The
+## card's place (CharacterData.home) is where they are through the middle
+## of the day; this says where they are this hour.
+static func away_text(character_id: String) -> String:
+	var regions := regions_of(character_id)
+	if regions.size() != 1:
+		return ""
+	var region_id: String = regions[0]
+	var stops := stops_for(character_id, region_id)
+	var index := stop_at(stops, GameClock.minutes)
+	if index < 0:
+		return ""
+	var spot: String = stops[index][1]
+	# their own spot is the day's first stop (NPC.spot)
+	var own: Array = stops_of(character_id, region_id, "day")
+	if not own.is_empty() and spot == own[0][1]:
+		return ""
+	var labels: Dictionary = data().get(character_id, {}).get(region_id, {}).get("labels", {})
+	if not labels.has(spot):
+		return ""
+	var activity: String = stops[index][2] if stops[index].size() > 2 else ""
+	if activity == "bed":
+		return "turned in at %s for the night" % labels[spot]
+	return "at %s just now" % labels[spot]
+
+
 ## A bit of business for [param activity] (see BEATS), or [] for none.
 static func beats_for(activity: String, rng: RandomNumberGenerator) -> Array:
 	var options: Array = BEATS.get(activity, [])

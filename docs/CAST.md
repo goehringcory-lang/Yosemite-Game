@@ -12,7 +12,7 @@ This is the full cast of people the player meets, where they live in the park, a
 - The sheets are drawn in code by `tools/npcgen/npcgen.gd` from the looks in `tools/npcgen/looks.gd` (hair, hat, clothes, era props). The painting itself is `scripts/player/figure_painter.gd` (and `scripts/story/portrait_painter.gd` for portraits), which the game also runs for the player's own look (`PlayerLook`). The tool paints at 16px and `tools/art32` then makes the 32px sheets, so regenerate them with:
   ```bash
   tools/art32/regen.sh res://tools/npcgen/npcgen.gd
-  python3 tools/art32/breathe_column.py assets/sprites/npcs/*.png
+  python3 tools/art32/breathe_column.py assets/sprites/player.png assets/sprites/npcs/*.png
   godot --headless --path . --import
   ```
   You can replace any PNG with hand-drawn art in the same layout.
@@ -134,7 +134,7 @@ The main-line climbs climb the **Yosemite Decimal System** one grade at a time, 
 Gear arrives in the order the routes need it, and a quest can hand over gear as each of its steps is finished (a step's `gear` key). `tests/cast_test.tscn` plays the chain and checks every climb's gear is in hand when it comes up.
 
 ```
-★ 1  The Guidebook ........ Clark sends you to the Curry Village Mountain Shop.
+★ 1  The Guardian's Register  Clark sends you to the Curry Village Mountain Shop.
 ★ 1a A Guidebook of Your Own  Marty Kessler (Mountain Shop) ... fetch the box from Jennie Curry, trade 20 energy of food → guidebook
                               Without it no route will start: you have no tick list to log it in.
 ★ 1b Fitted Out ............ Marty Kessler .................... lost rental shoes + 40 energy of food → climbing shoes,

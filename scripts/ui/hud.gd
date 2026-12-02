@@ -11,6 +11,8 @@ const MESSAGE_GAP := 2.0
 ## Groups of the screens that hide the HUD while they're open.
 ## Seconds the place name stays up after you arrive.
 const LOCATION_SHOWN := 4.0
+## Longest wait (seconds) for a trip's black to lift before a region card shows.
+const ARRIVAL_WAIT := 3.0
 ## Seconds the hint line naming the book's keys stays up after you arrive
 ## somewhere or close a menu, before it fades to leave the view clear.
 const HINTS_SHOWN := 8.0
@@ -114,12 +116,18 @@ func _ready() -> void:
 	# the plate of the trail signpost you stand by
 	_screen.add_child(SignPlate.new())
 	_screen.move_child(toasts, fade.get_index()) # under the fade, so the black covers it
+	# the region card too: leaving on a trip while it shows, the black takes it
+	_screen.move_child(arrival_title, fade.get_index())
 	Inventory.added.connect(_on_item_added)
 	Gear.added.connect(_on_gear_added)
 	Gear.sent_to_camp.connect(_on_gear_sent_to_camp)
 	QuestLog.quest_completed.connect(_on_quest_done)
 	var panel := PanelContainer.new()
+	# the hint line wears the light card the first-day card and the tracker
+	# use: heavy brass is for the clock and menus, so the play screen stays calm
+	panel.add_theme_stylebox_override("panel", MenuInput.card_style(6.0, 6.0, 3.0, 3.0))
 	_status = ButtonHints.new()
+	_status.add_theme_color_override("font_color", MenuInput.DIM)
 	panel.add_child(_status)
 	status_bar.add_child(panel)
 	# The clock and the place name are wooden plaques; the hint line keeps the plain frame.
@@ -307,6 +315,12 @@ func _on_gear_sent_to_camp(id: String, amount: int) -> void:
 func show_arrival(title: String, subtitle: String) -> void:
 	if not Settings.arrival_titles or arrival_title == null:
 		return
+	# Arriving by a trip, the place is entered while the screen is still dark:
+	# the card waits for the black to lift, so none of it plays unseen.
+	var waited := 0.0
+	while fade.visible and fade.color.a > 0.05 and waited < ARRIVAL_WAIT and is_inside_tree():
+		await get_tree().create_timer(0.05).timeout
+		waited += 0.05
 	if location_panel.modulate.a > 0.0:
 		if _location_tween:
 			_location_tween.kill()

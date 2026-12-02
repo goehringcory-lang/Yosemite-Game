@@ -58,6 +58,9 @@ const LIMIT_EASE := 4
 ## How far short of a limit that is opening the camera's aim may be and
 ## still count as heading past it (see _fit_limits).
 const LIMIT_LAG := 48.0
+## Longest wait (seconds) for a first-visit title card to finish before the
+## line greeting you after a trip (see _greet_arrival).
+const ARRIVAL_LINE_WAIT := 4.0
 ## Seconds a seam's area takes to fade in or out when another takes its
 ## place walking along an edge.
 const SWAP_FADE := 0.4
@@ -378,7 +381,7 @@ func open_shuttle_map(stop_name: String) -> void:
 
 
 func _on_shuttle_requested(stop: Dictionary) -> void:
-	go_to_region(stop.region, stop.spawn, ShuttleStop.RIDE_MINUTES, {"title": "Valley shuttle"})
+	go_to_region(stop.region, stop.spawn, ShuttleStop.RIDE_MINUTES, {"title": "Valley shuttle", "shuttle": true})
 
 
 ## Called by a BuildingDoor the player is going through. A second door into
@@ -484,8 +487,7 @@ func _drive_road(exit: RegionExit, spawn: String, to_region := "") -> void:
 		hud.show_message("It's too late to set out on %s tonight." % exit.label)
 		return
 	var to := to_region if to_region != "" else exit.target_region
-	await go_to_region(to, spawn, exit.minutes, {"title": exit.label, "miles": exit.miles})
-	hud.show_message("You drove %s miles to %s (%s)." % [str(exit.miles), region.display_name, Park.format_minutes(exit.minutes)])
+	await go_to_region(to, spawn, exit.minutes, {"title": exit.label, "miles": exit.miles, "drive": true})
 
 
 ## True while you're up in the high country (HighCountry.REGIONS) and heading
@@ -531,15 +533,17 @@ func _drive_on(exit: RegionExit) -> void:
 ## (see _step_through); one that takes [param minutes] fades, and advances
 ## the clock (see _trip).
 ##
-## [param _trip_info] ({title, miles, on_foot, path}) is still taken from callers
-## but no longer shown: trips used to play on a map, which was taken out.
-func go_to_region(id: String, spawn_name := "arrival", minutes := 0, _trip_info := {}) -> void:
+## [param trip_info] ({title, on_foot, shuttle, drive}) says how a timed trip
+## went, for the sounds of setting off and arriving and the line that greets
+## you (see arrival_line). A trip without it (a climb's walk off, a story
+## moment) passes quietly. Miles are taken but never shown.
+func go_to_region(id: String, spawn_name := "arrival", minutes := 0, trip_info := {}) -> void:
 	if _busy:
 		return
 	if minutes == 0:
 		await _step_through(id, spawn_name)
 		return
-	await _trip(id, spawn_name, minutes)
+	await _trip(id, spawn_name, minutes, trip_info)
 
 
 func _clear_door_cover() -> void:
@@ -564,12 +568,14 @@ func _end_transition() -> void:
 ## A trip that takes [param minutes]: the screen fades to black, the new
 ## place is set up and laid out under it, the clock moves on once by the
 ## whole trip, and the black lifts off the new place. No map is shown.
-func _trip(id: String, spawn_name: String, minutes: int) -> void:
+func _trip(id: String, spawn_name: String, minutes: int, info := {}) -> void:
 	_busy = true
 	_clear_door_cover()
 	_set_paused(true)
+	var kind := trip_kind(info)
 	# start reading the new place off the disk now, while the screen fades
 	_want_loaded(id)
+	TripSounds.set_off(kind)
 	await hud.fade_to_black()
 	await _prepare_region(id)
 	if minutes > 0:
@@ -577,9 +583,67 @@ func _trip(id: String, spawn_name: String, minutes: int) -> void:
 	_enter_region(id, spawn_name, true)
 	await _settle_seams()
 	await _unstick_player()
+	TripSounds.arrive(kind)
 	await _reveal()
 	_set_paused(false)
 	_busy = false
+	if kind != "":
+		_greet_arrival(arrival_line(minutes, info, GameClock.get_time_string()))
+
+
+## How a trip went, from its [param info]: "drive", "shuttle", "foot", or ""
+## for a trip that says nothing of itself.
+static func trip_kind(info: Dictionary) -> String:
+	if info.is_empty():
+		return ""
+	if info.get("shuttle", false):
+		return "shuttle"
+	if info.get("on_foot", false):
+		return "foot"
+	return "drive"
+
+
+## The line that greets you after a trip: how you came and the time now, so
+## the hours that passed under the fade are told, not just jumped
+## ("A 35 min drive on Big Oak Flat Road. You got in at 3:40 PM."). Never
+## the miles.
+static func arrival_line(minutes: int, info: Dictionary, clock: String) -> String:
+	var length := Park.format_minutes(minutes)
+	var title := str(info.get("title", "")).strip_edges()
+	# one road or trail by name; a string of them ("Wawona Road and Glacier
+	# Point Road") is too long a line
+	if title.contains(" and ") or title.contains(","):
+		title = ""
+	var how := ""
+	match trip_kind(info):
+		"shuttle":
+			how = "%s on the %s" % [length, title if title != "" else "Valley shuttle"]
+		"foot":
+			if (title.contains("Trail") and not title.contains("Trailhead")) or title.contains("Cables"):
+				how = "%s on the %s" % [length, title.trim_prefix("the ").trim_prefix("The ")]
+			else:
+				how = "A %s walk" % length
+		"drive":
+			if title.contains("Road") or title.contains("Highway") or title.contains("Drive"):
+				how = "A %s drive on %s" % [length, title]
+			else:
+				how = "A %s drive" % length
+		_:
+			return ""
+	return "%s. You got %s at %s." % [how, "off" if trip_kind(info) == "shuttle" else "in", clock]
+
+
+## Shows [param line] once the new place is in view, after its first-visit
+## title card (which says where you are) has had its moment.
+func _greet_arrival(line: String) -> void:
+	if line == "":
+		return
+	var waited := 0.0
+	while hud.arrival_title != null and hud.arrival_title.is_showing() and waited < ARRIVAL_LINE_WAIT:
+		await get_tree().create_timer(0.1).timeout
+		waited += 0.1
+	if is_inside_tree() and not _busy:
+		hud.show_message(line)
 
 
 ## Under the cover, waits for the new place to draw evenly, then wipes the
@@ -679,8 +743,7 @@ func travel(leg: Dictionary) -> void:
 		return
 	# Some hubs greet drivers in a smaller area, like Yosemite Village.
 	var arrive_in: String = hub.arrival_region if hub.arrival_region != "" else leg.to
-	await _trip(arrive_in, leg.spawn, int(leg.minutes))
-	hud.show_message("You drove %s miles to %s (%s)." % [str(leg.miles), hub.display_name, Park.format_minutes(leg.minutes)])
+	await _trip(arrive_in, leg.spawn, int(leg.minutes), {"title": str(leg.get("via", "")), "miles": leg.miles, "drive": true})
 
 
 ## Ends the day. You wake up at home in your cabin, beside the bed, unless [param camp_spawn] names a
@@ -773,6 +836,12 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 			leave.tween_property(ranger, "global_position", ranger.global_position + Vector2(140, 0), 1.6)
 			leave.parallel().tween_property(ranger, "modulate:a", 0.0, 1.6)
 			leave.tween_callback(ranger.queue_free)
+	# a night at a High Sierra Camp whose page you came for: it's waiting
+	# at breakfast (GuardianRounds.breakfast_talk)
+	var breakfast := GuardianRounds.breakfast_talk()
+	if not breakfast.is_empty():
+		await DialogueBox.say_to(player, breakfast)
+		saved = SaveManager.save_game()
 	player.pose("arms_up", 1.0) # a morning stretch
 	var save_status := "Your game was saved." if saved else "Couldn't save. Check that the game can write to its save folder."
 	var message := "Good morning! " + save_status
@@ -992,6 +1061,8 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_waterfalls(made)
 			SoundEmitter.attach_rivers(made)
 			SoundEmitter.attach_lakes(made)
+			SoundEmitter.attach_fires(made)
+			SoundEmitter.attach_camps(made)
 			SunShadows.attach(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)

@@ -61,6 +61,17 @@ const PAGES := {
 ## The camps in loop order.
 const ORDER := ["glen_aulin", "may_lake", "sunrise", "merced_lake", "vogelsang"]
 
+## A manager's working day (CampCrews.DAYS.manager): first stop at 6:30,
+## turned in at 21:30. Outside it there's nobody up to ask for the page.
+const MANAGER_UP := 6 * 60 + 30
+const MANAGER_DOWN := 21 * 60 + 30
+
+## The camp whose manager owes you its page at breakfast: set when you take
+## a tent cabin there with the page still to fetch (HighSierraCamps.stay),
+## handed over when you wake (World.sleep). So arriving after the crew has
+## turned in costs you nothing but a night in camp.
+static var breakfast_camp := ""
+
 
 static func is_on() -> bool:
 	return QuestLog.active.has(QUEST)
@@ -104,7 +115,46 @@ static func progress_text() -> String:
 	var text := " (%d of 5; still to fetch: %s)" % [pages_count(), ", ".join(missing)]
 	if not camps_open():
 		text += ". The camps' crews have gone down for the winter and come back up on Summer 1"
+	elif not managers_up():
+		text += ". The managers turn in at 9:30 PM: take a tent cabin for the night, and you'll have the page at breakfast"
 	return text
+
+
+## True while the camp managers are up and about (6:30 AM to 9:30 PM).
+static func managers_up(minutes := -1) -> bool:
+	var m := GameClock.minutes if minutes < 0 else minutes
+	return m >= MANAGER_UP and m < MANAGER_DOWN
+
+
+## The manager of [param camp]'s name, as the camp's character file has it.
+static func manager_name(camp: String) -> String:
+	var path := "res://data/characters/staff/hsc_%s_manager.tres" % camp
+	if ResourceLoader.exists(path):
+		var character := load(path) as CharacterData
+		if character and character.display_name != "":
+			return character.display_name
+	return "The manager"
+
+
+## Called when you take a bed at [param camp]: if its page is still owed,
+## the manager will have it at breakfast.
+static func stayed_at(camp: String) -> void:
+	breakfast_camp = camp if has_crew_talk("hsc_%s_manager" % camp) else ""
+
+
+## The lines for breakfast after a night at a camp whose page you were owed
+## (the page handed over), or [] if none. Clears the promise either way.
+static func breakfast_talk() -> Array[Dictionary]:
+	var camp := breakfast_camp
+	breakfast_camp = ""
+	var lines: Array[Dictionary] = []
+	var id := "hsc_%s_manager" % camp
+	if camp == "" or not has_crew_talk(id):
+		return lines
+	var speaker := manager_name(camp)
+	lines.append({"speaker": "", "text": "At breakfast, %s sets a folded page down beside your coffee." % speaker})
+	lines.append_array(crew_talk(id, speaker))
+	return lines
 
 
 static func camp_name(camp: String) -> String:

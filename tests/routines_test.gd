@@ -35,6 +35,7 @@ func _ready() -> void:
 	for region_id: String in by_region:
 		await test_region(region_id, by_region[region_id])
 	await test_days()
+	test_quest_card()
 	SaveManager.delete_save()
 	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
 	get_tree().quit(failures)
@@ -236,3 +237,23 @@ func _until(done: Callable, seconds: float) -> void:
 	while left > 0.0 and not done.call():
 		await get_tree().physics_frame
 		left -= get_physics_process_delta_time()
+
+
+## The main story's card names where a person is this hour when their day
+## has taken them off their own spot (Routines.away_text), so a late talk
+## with Clark doesn't send you to an empty gate.
+func test_quest_card() -> void:
+	NewGame.reset()
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 9
+	GameClock.minutes = 11 * 60
+	check(Routines.away_text("galen_clark") == "", "at midday Clark is at his own spot: nothing to add")
+	GameClock.minutes = 18 * 60
+	var away := Routines.away_text("galen_clark")
+	check("campfire" in away and "just now" in away, "at 6 PM he's at the campfire (%s)" % away)
+	GameClock.minutes = 23 * 60
+	away = Routines.away_text("galen_clark")
+	check("turned in" in away, "late at night he's turned in (%s)" % away)
+	var objective: String = QuestLog.main_objective().get("objective", "")
+	check("Galen Clark" in objective and "turned in" in objective, "the main story's card says so (%s)" % objective)
+	check(Routines.away_text("nobody_at_all") == "", "no routine, nothing to add")
