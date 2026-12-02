@@ -290,13 +290,13 @@ flip_h = true
 
 [node name="WildCones4" type="Sprite2D" parent="GroundDetail" unique_id=1281783328]
 use_parent_material = true
-position = Vector2(78, 537)
+position = Vector2(78, 535)
 texture = ExtResource("4_4ttdb")
 flip_h = true
 
 [node name="WildPebbles6" type="Sprite2D" parent="GroundDetail" unique_id=379092575]
 use_parent_material = true
-position = Vector2(1913, 559)
+position = Vector2(1913, 556)
 texture = ExtResource("2_4ttdb")
 flip_h = true
 
@@ -307,7 +307,7 @@ texture = ExtResource("2_4ttdb")
 
 [node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=909069589]
 use_parent_material = true
-position = Vector2(1972, 591)
+position = Vector2(1972, 590)
 texture = ExtResource("4_urenj")
 
 [node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=209181030]

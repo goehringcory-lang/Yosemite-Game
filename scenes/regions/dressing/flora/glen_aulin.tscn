@@ -438,7 +438,7 @@ texture = ExtResource("plant_mules_ears")
 offset = Vector2(0, -18)
 
 [node name="PlantMonkeyflower66" type="Sprite2D" parent="."]
-position = Vector2(147, 426)
+position = Vector2(147, 427)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
@@ -733,7 +733,7 @@ texture = ExtResource("plant_greenleaf_manzanita_b")
 offset = Vector2(0, -18)
 
 [node name="PlantCornlily116" type="Sprite2D" parent="."]
-position = Vector2(113, 613)
+position = Vector2(113, 611)
 texture = ExtResource("plant_cornlily")
 offset = Vector2(0, -32)
 

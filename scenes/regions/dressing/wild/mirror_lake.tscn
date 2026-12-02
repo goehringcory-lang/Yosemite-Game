@@ -138,7 +138,7 @@ texture = ExtResource("2_bhdrp")
 
 [node name="WildTwigs7" type="Sprite2D" parent="GroundDetail" unique_id=1255862787]
 use_parent_material = true
-position = Vector2(2247, 923)
+position = Vector2(2247, 918)
 texture = ExtResource("3_omghx")
 flip_h = true
 

@@ -12548,7 +12548,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_f2svd")
 
 [node name="TreeLodgepoleD729" type="StaticBody2D" parent="Entities" unique_id=1451646529]
-position = Vector2(104.3866, 1916.2838)
+position = Vector2(104, 1915)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLodgepoleD729" unique_id=1549090429]
@@ -12800,7 +12800,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_nalea")
 
 [node name="TreeLodgepoleD751" type="StaticBody2D" parent="Entities" unique_id=1807843150]
-position = Vector2(68.929, 1976.7665)
+position = Vector2(69, 1971)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLodgepoleD751" unique_id=534272021]
@@ -12812,7 +12812,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_v8wpk")
 
 [node name="TreeLodgepoleC752" type="StaticBody2D" parent="Entities" unique_id=885533372]
-position = Vector2(134.666, 1949.689)
+position = Vector2(135, 1947)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLodgepoleC752" unique_id=1905355784]

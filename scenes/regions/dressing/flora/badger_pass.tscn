@@ -100,7 +100,7 @@ offset = Vector2(0, -24)
 flip_h = true
 
 [node name="PlantWillowLowB12" type="Sprite2D" parent="."]
-position = Vector2(2955, 88)
+position = Vector2(2969, 88)
 texture = ExtResource("plant_willow_low_b")
 offset = Vector2(0, -12)
 flip_h = true

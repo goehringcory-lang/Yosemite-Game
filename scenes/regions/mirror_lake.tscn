@@ -1011,7 +1011,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_60bs6")
 
 [node name="TreeBlackOakB44" type="StaticBody2D" parent="Entities" unique_id=685270555]
-position = Vector2(2266.514, 921.7649)
+position = Vector2(2267, 917)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeBlackOakB44" unique_id=692858942]
@@ -2715,7 +2715,7 @@ position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_2ai2p")
 
 [node name="RockGraniteC243" type="StaticBody2D" parent="Entities" unique_id=782435785]
-position = Vector2(2289.311, 927.9538)
+position = Vector2(2289, 924)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC243" unique_id=1212714748]
@@ -2739,7 +2739,7 @@ position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_c2pl2")
 
 [node name="RockGraniteB245" type="StaticBody2D" parent="Entities" unique_id=1926435571]
-position = Vector2(2163.1164, 890.8159)
+position = Vector2(2163, 886)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB245" unique_id=459704940]

@@ -2356,12 +2356,12 @@ offset = Vector2(0, -32)
 flip_h = true
 
 [node name="PlantMonkeyflower411" type="Sprite2D" parent="."]
-position = Vector2(5346, 1611)
+position = Vector2(5346, 1601)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
 [node name="PlantMonkeyflower412" type="Sprite2D" parent="."]
-position = Vector2(5304, 1614)
+position = Vector2(5304, 1608)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 flip_h = true
@@ -2406,7 +2406,7 @@ offset = Vector2(0, -24)
 flip_h = true
 
 [node name="PlantMonkeyflower420" type="Sprite2D" parent="."]
-position = Vector2(5306, 1628)
+position = Vector2(5306, 1621)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 

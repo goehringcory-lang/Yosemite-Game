@@ -174,7 +174,7 @@ flip_h = true
 
 [node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=655971186]
 use_parent_material = true
-position = Vector2(2005, 974)
+position = Vector2(2005, 976)
 texture = ExtResource("3_71oi0")
 
 [node name="WildPebbles5" type="Sprite2D" parent="GroundDetail" unique_id=390103029]

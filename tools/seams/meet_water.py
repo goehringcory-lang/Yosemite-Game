@@ -67,6 +67,13 @@ HAND = {"yosemite_village", "curry_village", "the_ahwahnee"}
 KEEP = {ms.ROAD, ms.PARKING, ms.BRIDGE, ms.PAVED}
 
 
+def water_mask(rgb: np.ndarray) -> np.ndarray:
+    """Painted water, the white of falls and cascades included."""
+    r, g, b = (rgb[..., i].astype(int) for i in range(3))
+    foam = (r > 170) & (g > 200) & (b > 195) & (b >= r + 8)
+    return wpa.water_mask(rgb) | foam
+
+
 def smooth(t):
     t = np.clip(t, 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -166,7 +173,7 @@ def runs(line: np.ndarray) -> list:
 def crossing(m: Map, side, lo: int, hi: int, depths) -> list:
     """The stretches of painted water crossing [param side]'s edge between
     [param lo] and [param hi] along it, [start, end) in m's along pixels."""
-    mask = view(wpa.water_mask(m.pic[..., :3]), side)
+    mask = view(water_mask(m.pic[..., :3]), side)
     lo, hi = max(lo, 0), min(hi, mask.shape[0])
     if hi <= lo:
         return []
@@ -335,7 +342,7 @@ def move_things(text: str, parents, m: Map) -> tuple:
     blocks = re.split(r"(?=\n\[node )", text)
     moved = 0
     for i, block in enumerate(blocks):
-        head = re.match(r'\n\[node name="[^"]+"[^\n]*?(?:parent="([^"]*)")?', block)
+        head = re.match(r'\n\[node name="[^"]+"[^\n]*?parent="([^"]*)"', block)
         if not head or head.group(1) not in parents:
             continue
         pos = POS.search(block)
@@ -369,6 +376,76 @@ def move_all(m: Map) -> int:
                 open(path, "w").write(text)
             n += k
     return n
+
+
+# --- water that stops at the edge --------------------------------------------
+
+WATER_KINDS = {ms.RIVER, ms.LAKE, ms.CREEK, ms.FALLS}
+# How far into the other map to look for the water this one runs into.
+REACH = 160
+BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0
+
+
+def extend(M: Map, side_m, N: Map, side_n, run: list, shift: int, plan_only: bool) -> str:
+    """Carries M's water [param run] (along px in M) on across the edge into
+    N, where N has no water there, until it meets N's own water a little
+    further in (a creek running down into the river). [param shift] takes
+    M's along to N's. Copies M's picture of the strip it overlaps, mirrored
+    past M's edge, with feathered sides. Returns what it did."""
+    mv = view(M.pic, side_m)
+    nv = view(N.pic, side_n)
+    n_water = view(water_mask(N.pic[..., :3]), side_n)
+    s0, s1 = run[0] - shift, run[1] - shift
+    if s0 < 0 or s1 > nv.shape[0]:
+        return "runs past the other map"
+    reach = None
+    for d in range(OVERLAP, REACH):
+        if n_water[s0:s1, d].mean() > 0.5:
+            reach = d
+            break
+    if reach is None:
+        return "no water within %d px in %s to meet" % (REACH, N.id)
+    if plan_only:
+        return "carried %d px into %s" % (reach, N.id)
+    pad = 6
+    end = reach + 6
+    for a in range(max(0, s0 - pad), min(nv.shape[0], s1 + pad)):
+        am = a + shift
+        if not 0 <= am < mv.shape[0]:
+            continue
+        side_w = min(1.0, (a - (s0 - pad) + 0.5) / pad, ((s1 + pad) - a - 0.5) / pad)
+        for dn in range(0, end):
+            dm = OVERLAP - 1 - dn if dn < OVERLAP else dn - OVERLAP
+            if dm >= mv.shape[1]:
+                continue
+            w = side_w * min(1.0, (end - dn) / 8.0)
+            if w <= BAYER[a % 4, dn % 4]:
+                continue
+            nv[a, dn] = mv[am, dm]
+    # the tiles: M's water kinds carried over, mirrored the same way
+    tw_n, th_n, tw_m, th_m = N.area.w, N.area.h, M.area.w, M.area.h
+    for name in ("Ground", "Blocker"):
+        if name not in N.layers or name not in M.layers:
+            continue
+        for ta in range(s0 // TILE, (s1 - 1) // TILE + 1):
+            for tc in range(0, (reach + TILE - 1) // TILE):
+                dn = tc * TILE + TILE // 2
+                dm = (OVERLAP - 1 - dn if dn < OVERLAP else dn - OVERLAP) // TILE
+                src = tuple(int(v) for v in to_xy(side_m, ta + shift // TILE, dm, tw_m, th_m))
+                dst = tuple(int(v) for v in to_xy(side_n, ta, tc, tw_n, th_n))
+                ground = M.layers["Ground"].get(src)
+                if ground is None or ground[0] != ms.TERRAIN_SOURCE or ground[2] not in WATER_KINDS:
+                    continue
+                if dst not in N.layers["Ground"]:
+                    continue
+                if name == "Ground":
+                    N.layers["Ground"][dst] = ground
+                elif src in M.layers["Blocker"]:
+                    N.layers["Blocker"][dst] = M.layers["Blocker"][src]
+                else:
+                    N.layers["Blocker"].pop(dst, None)
+    N.changed = True
+    return "carried %d px into %s" % (reach, N.id)
 
 
 # --- main --------------------------------------------------------------------
@@ -427,28 +504,62 @@ def main() -> None:
             if a_still and b_still:
                 print("%s <-> %s: water %s / %s, both kept" % (a, b, wa, wb))
                 continue
-            if a_still:
-                goal = wa
-            elif b_still:
-                goal = wb
-            else:
-                goal = [round((wa[0] + wb[0]) / 2), round((wa[1] + wb[1]) / 2)]
-            for m, side, own, s in ((A, side_a, wa, 0), (B, side_b, wb, int(shift))):
-                if (m is A and a_still) or (m is B and b_still):
-                    continue
+            sides = ((A, side_a, wa, 0, a_still), (B, side_b, wb, int(shift), b_still))
+
+            def plan(m, side, own, s, goal):
                 length = view(m.pic, side).shape[0]
-                bend = plan_bend(m, side, [own[0] - s, own[1] - s], [goal[0] - s, goal[1] - s], length)
-                if bend is None:
-                    continue
-                if "skip" in bend:
-                    print("%s <-> %s: %s's water at %s left: %s" % (a, b, m.id, own, bend["skip"]))
-                    continue
-                bends.append((m, side, bend))
+                return plan_bend(m, side, [own[0] - s, own[1] - s], [goal[0] - s, goal[1] - s], length)
+
+            # half way each, or all the way for the one that can bend when
+            # the other is kept or has a road in the way
+            movable = [x for x in sides if not x[4]]
+            middle = [round((wa[0] + wb[0]) / 2), round((wa[1] + wb[1]) / 2)]
+            made = []
+            if len(movable) == 2:
+                made = [(x, plan(x[0], x[1], x[2], x[3], middle)) for x in movable]
+                if any(bd and "skip" in bd for _, bd in made):
+                    made = []
+            if not made:
+                for x in movable:
+                    other = wb if x[0] is A else wa
+                    bd = plan(x[0], x[1], x[2], x[3], other)
+                    if bd and "skip" not in bd:
+                        made = [(x, bd)]
+                        break
+                    print("%s <-> %s: %s's water at %s left: %s" % (a, b, x[0].id, x[2], bd["skip"] if bd else "close enough"))
+            for x, bd in made:
+                if bd:
+                    bends.append((x[0], x[1], bd))
         print("%s <-> %s: water %s / %s%s" % (a, b, ra, rb, "" if not bends else "; bend " + ", ".join(
             "%s %s->%s (%d px, band %d)" % (m.id, bd["own"], bd["goal"], bd["shift"], bd["band"]) for m, _, bd in bends)))
         if not plan_only:
             for m, side, bend in bends:
                 apply_bend(m, side, bend)
+        # water on one side only, running into the other's water further in
+        paired_a = [p[0] for p in pair_runs(ra, rb)]
+        paired_b = [p[1] for p in pair_runs(ra, rb)]
+        for m, side, n, nside, runs_m, paired, s in ((A, side_a, B, side_b, ra, paired_a, int(shift)),
+                                                       (B, side_b, A, side_a, rb, paired_b, -int(shift))):
+            for r in runs_m:
+                if r in paired or "--extend" not in args:
+                    continue
+                own = [r[0] - (int(shift) if m is B else 0), r[1] - (int(shift) if m is B else 0)]
+                said = extend(m, side, n, nside, own, s, plan_only)
+                if said.startswith("carried") or "--taper" not in args or (m.id in HAND):
+                    print("  %s's water at %s: %s" % (m.id, own, said))
+                    continue
+                # nothing to meet: the water narrows to nothing at the edge
+                # instead of being cut off along it
+                middle = (own[0] + own[1]) // 2
+                length = view(m.pic, side).shape[0]
+                bd = plan_bend(m, side, own, [middle - 2, middle + 2], length)
+                if bd and "skip" not in bd:
+                    bd["band"] = max(bd["band"], 320)
+                    print("  %s's water at %s: narrows to nothing over %d px" % (m.id, own, bd["band"]))
+                    if not plan_only:
+                        apply_bend(m, side, bd)
+                else:
+                    print("  %s's water at %s: %s; can't narrow it: %s" % (m.id, own, said, bd["skip"] if bd else "-"))
     if plan_only:
         return
     touched = [m for m in maps.values() if m.changed]

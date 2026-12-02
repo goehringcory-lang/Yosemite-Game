@@ -96,7 +96,7 @@ flip_h = true
 
 [node name="WildTwigs2" type="Sprite2D" parent="GroundDetail" unique_id=766110225]
 use_parent_material = true
-position = Vector2(1964, 730)
+position = Vector2(1964, 729)
 texture = ExtResource("6_bxn3p")
 flip_h = true
 
@@ -224,7 +224,7 @@ offset = Vector2(0, -7)
 flip_h = true
 
 [node name="PlantFernA2" type="Sprite2D" parent="." unique_id=65907196]
-position = Vector2(1899, 812)
+position = Vector2(1899, 806)
 texture = ExtResource("8_qmvp6")
 offset = Vector2(0, -30)
 flip_h = true

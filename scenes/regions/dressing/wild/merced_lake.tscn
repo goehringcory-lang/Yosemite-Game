@@ -356,7 +356,7 @@ texture = ExtResource("6_bcwsg")
 
 [node name="WildNeedlesA21" type="Sprite2D" parent="GroundDetail" unique_id=94614474]
 use_parent_material = true
-position = Vector2(43, 1332)
+position = Vector2(43, 1320)
 texture = ExtResource("4_6ujw2")
 flip_h = true
 

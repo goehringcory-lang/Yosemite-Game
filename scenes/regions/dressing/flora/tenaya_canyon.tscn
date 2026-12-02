@@ -361,7 +361,7 @@ offset = Vector2(0, -32)
 flip_h = true
 
 [node name="TreeCottonwoodA49" type="StaticBody2D" parent="."]
-position = Vector2(91, 762)
+position = Vector2(91, 759)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA49"]
@@ -479,7 +479,7 @@ texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
 [node name="PlantSedge66" type="Sprite2D" parent="."]
-position = Vector2(70, 877)
+position = Vector2(70, 885)
 texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 flip_h = true
@@ -506,7 +506,7 @@ offset = Vector2(0, -10)
 flip_h = true
 
 [node name="PlantSedge71" type="Sprite2D" parent="."]
-position = Vector2(73, 892)
+position = Vector2(73, 898)
 texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
@@ -528,7 +528,7 @@ texture = ExtResource("plant_milkweed")
 offset = Vector2(0, -26)
 
 [node name="PlantGoldenrod75" type="Sprite2D" parent="."]
-position = Vector2(134, 927)
+position = Vector2(134, 928)
 texture = ExtResource("plant_goldenrod")
 offset = Vector2(0, -24)
 flip_h = true
