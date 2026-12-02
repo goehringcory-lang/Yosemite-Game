@@ -36,7 +36,7 @@ const OPEN_SEAMS := ["echo_creek->merced_river"]
 const SEAM_SLACK := 20.0
 ## Areas whose parking lots still stand clear of any road (their threads
 ## haven't run tools/trails/connect_trails.py yet); remove an area when fixed.
-const LOTS_PENDING := ["badger_pass", "four_mile_trailhead", "happy_isles", "may_lake", "tenaya_lake", "tioga_pass", "tunnel_view"]
+const LOTS_PENDING := ["may_lake", "tenaya_lake", "tioga_pass"]
 
 var failures := 0
 var _regions := {}
