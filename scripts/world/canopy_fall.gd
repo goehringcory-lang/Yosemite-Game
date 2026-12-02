@@ -135,6 +135,8 @@ func _drop(centre: Vector2) -> void:
 	var half: float = tree[2]
 	var count := 1 if kind == Kind.SNOW else _rng.randi_range(1, 2 if kind == Kind.LEAF else 3)
 	for n in count:
+		if _bits.size() >= MAX_BITS:
+			break
 		var from := Vector2(
 			foot.x + _rng.randf_range(-half, half) * 0.6,
 			lerpf(top.y, foot.y, _rng.randf_range(0.15, 0.45)))

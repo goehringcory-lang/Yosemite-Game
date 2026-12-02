@@ -85,4 +85,8 @@ func _ready() -> void:
 			player.velocity = Vector2.ZERO
 		player.global_position = pos
 		await get_tree().process_frame
+	if _env("SHOT_LIST", "") == "1":
+		for fx in world.region.find_children("*", "CPUParticles2D", true, false):
+			if fx is AmbientFx and fx.effect in ["campfire", "sparks"]:
+				print("END %s %s emitting=%s mode=%d vis=%s z=%d" % [fx.name, fx.effect, fx.emitting, fx.process_mode, fx.is_visible_in_tree(), fx.z_index])
 	get_tree().quit()

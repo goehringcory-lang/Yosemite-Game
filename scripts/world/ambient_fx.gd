@@ -30,7 +30,7 @@ const LOOK_EVERY := 0.5
 ## How far a plume leans downwind: gravity across, in pixels a second, in
 ## still air and in a full gust on an ordinary day.
 const LEAN_STILL := 3.0
-const LEAN_GUST := 14.0
+const LEAN_GUST := 10.0
 
 var _tint: CanvasModulate
 var _last_season := -1
@@ -70,7 +70,7 @@ func _ready() -> void:
 			initial_velocity_max = 14.0
 			fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
 			# woodsmoke grey-blue, dark enough to read against snow and granite
-			fade.colors = PackedColorArray([Color(0.62, 0.62, 0.66, 0.0), Color(0.62, 0.62, 0.66, 0.42), Color(0.68, 0.7, 0.76, 0.0)])
+			fade.colors = PackedColorArray([Color(0.56, 0.56, 0.6, 0.0), Color(0.56, 0.56, 0.6, 0.62), Color(0.64, 0.66, 0.72, 0.0)])
 		"mist":
 			amount = 18
 			lifetime = 2.6
@@ -84,7 +84,7 @@ func _ready() -> void:
 			fade.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 			fade.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(0.92, 0.97, 1.0, 0.32), Color(0.92, 0.97, 1.0, 0.0)])
 		"sparks":
-			amount = 7
+			amount = 9
 			lifetime = 1.3
 			direction = Vector2(0, -1)
 			spread = 25.0
@@ -130,7 +130,7 @@ func _ready() -> void:
 		lifetime = 3.2
 		initial_velocity_min = 7.0
 		initial_velocity_max = 12.0
-		fade.colors = PackedColorArray([Color(0.74, 0.75, 0.8, 0.0), Color(0.74, 0.75, 0.8, 0.42), Color(0.78, 0.8, 0.84, 0.0)])
+		fade.colors = PackedColorArray([Color(0.66, 0.67, 0.72, 0.0), Color(0.66, 0.67, 0.72, 0.55), Color(0.72, 0.74, 0.8, 0.0)])
 	color_ramp = fade
 	lifetime_randomness = 0.3 if effect != "fireflies" else 0.0
 	# Already going when you arrive, not building from nothing.
@@ -238,6 +238,11 @@ func _check() -> void:
 			want = not rained_out and (fire == null or fire.is_lit())
 	if emitting != want:
 		emitting = want
+	if effect == "campfire" or effect == "sparks":
+		# After dark the fire lights its own smoke and sparks: lift them
+		# back out of the night tint, as WaxBoxFire lifts its flames.
+		var lift := _darkness()
+		self_modulate = Color(1.0, 0.92, 0.84) * (1.0 + 0.7 * lift) if effect == "campfire" else Color(1.6, 1.6, 1.6) * (1.0 + 1.4 * lift)
 	if effect == "smoke" or effect == "campfire":
 		var gust := Wind.gust_at(global_position)
 		gravity.x = LEAN_STILL + LEAN_GUST * Wind.strength_now() * gust
