@@ -5,6 +5,30 @@ extends CharacterBody2D
 const SPEED := 160.0
 ## Holding the run button multiplies the walking speed by this.
 const RUN_BOOST := 1.75
+## How you get going and pull up: seconds from standing to full walking pace,
+## and from full pace to standing. Short enough to read as instant, long
+## enough that a step has weight rather than snapping on and off. Turning
+## back the way you came ramps twice as quick, so reversing never feels
+## slower than starting.
+const WALK_RAMP := 0.08
+const STOP_RAMP := 0.06
+## Seconds to break into a run, and to ease out of one.
+const RUN_IN := 0.15
+const RUN_OUT := 0.12
+## Walking straight into the corner of a wall, rock or doorway that only
+## clips the edge of your feet, you slide round it if it would let you by
+## within this many pixels to one side (a quarter tile), at this fraction of
+## your pace, instead of stopping dead against it.
+const NUDGE_REACH := 8.0
+const NUDGE_PACE := 0.6
+## A held way between two directions keeps the one you face until the other
+## is this much stronger: no flicker on a stick wobbling round a diagonal,
+## and holding two keys keeps the way you were already facing.
+const FACING_HOLD := 1.3
+## The walk cycle keeps pace with the ground you actually cover; pushing
+## against something, the feet still shuffle at this share of the usual
+## cadence.
+const PUSH_CADENCE := 0.4
 
 var facing := Vector2i.DOWN
 ## Set to false during cutscenes, menus, and sleeping.
@@ -46,6 +70,10 @@ var _glance_left := 0.0
 var _stretched := false
 var _asleep := false
 var _squash_tween: Tween
+## 0 walking, 1 running, and between while breaking into a run or out of one.
+var _run_blend := 0.0
+## How fast you actually went last tick (walls and corners included).
+var _real_speed := 0.0
 ## Seconds until the next shiver while out in the winter cold (Warmth).
 var _shiver_left := Warmth.SHIVER_EVERY * 0.5
 
@@ -130,30 +158,122 @@ static func prompt_for(target: Node) -> String:
 	return "Use"
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if can_act:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	elif steer != Vector2.ZERO:
 		input = steer.limit_length(1.0)
 	var running := can_act and input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
-	var speed_mult := 1.0 + Perks.bonus("muirs_stride") + Perks.bonus("park_walker")
-	velocity = input * SPEED * speed_mult * (RUN_BOOST if running else 1.0) * Rescues.speed_factor() * Warmth.speed_factor()
-	_shiver(_delta)
+	_run_blend = move_toward(_run_blend, 1.0 if running else 0.0, delta / (RUN_IN if running else RUN_OUT))
+	var speed := SPEED * (1.0 + Perks.bonus("muirs_stride") + Perks.bonus("park_walker")) \
+			* lerpf(1.0, RUN_BOOST, _run_blend) * Rescues.speed_factor() * Warmth.speed_factor()
+	if not can_act and steer == Vector2.ZERO:
+		# a scene has you (talking, a door, sleep): stand where you are
+		velocity = Vector2.ZERO
+	else:
+		velocity = _ramp(velocity, input * speed, speed, delta)
+	_shiver(delta)
+	var from := global_position
 	move_and_slide()
+	if input != Vector2.ZERO:
+		_round_corner(input, speed, delta)
+	_real_speed = global_position.distance_to(from) / delta if delta > 0.0 else 0.0
 	if input != Vector2.ZERO and _action_left != 0.0:
 		# walking off ends a crouch or a wave
 		clear_pose()
 
 	if input != Vector2.ZERO:
-		# By sign, not rounding: a stick tilted part way gives less than 0.5,
-		# which rounds to no facing at all.
-		if absf(input.x) > absf(input.y):
-			facing = Vector2i.RIGHT if input.x > 0.0 else Vector2i.LEFT
-		else:
-			facing = Vector2i.DOWN if input.y > 0.0 else Vector2i.UP
+		facing = facing_for(input, facing)
 		interaction_area.position = Vector2(facing) * 24.0
-	_animate(_delta, input != Vector2.ZERO, running)
+	# still stepping while you pull up (a few ticks), so you don't glide to
+	# a stop standing
+	_animate(delta, input != Vector2.ZERO or _real_speed > SPEED * 0.25, running, speed)
+
+
+## Eases [param current] toward [param target] one axis at a time, so a
+## quarter turn brings the new way in while the old one dies away (no wide
+## arcs), a reversal turns at twice the starting rate, and letting go pulls
+## up a touch quicker than starting. [param top] is full pace.
+static func _ramp(current: Vector2, target: Vector2, top: float, delta: float) -> Vector2:
+	var accel := top / WALK_RAMP
+	var stop := top / STOP_RAMP
+	var out := current
+	for axis in 2:
+		var c: float = current[axis]
+		var t: float = target[axis]
+		var rate := accel
+		if c != 0.0 and signf(t) != signf(c):
+			rate = accel * 2.0 if t != 0.0 else stop
+		elif absf(t) < absf(c):
+			rate = stop
+		out[axis] = move_toward(c, t, rate * delta)
+	return out
+
+
+## The way to face for a held [param input], given you face [param current]:
+## the stronger axis, but the way you already face holds until the other is
+## [constant FACING_HOLD] times stronger (two keys held together keep your
+## facing; a stick near a diagonal doesn't flicker).
+static func facing_for(input: Vector2, current: Vector2i) -> Vector2i:
+	var held := Vector2(current).dot(input)
+	if held > 0.0:
+		var other := absf(input.y) if current.x != 0 else absf(input.x)
+		if other <= held * FACING_HOLD:
+			return current
+	if absf(input.x) > absf(input.y):
+		return Vector2i.RIGHT if input.x > 0.0 else Vector2i.LEFT
+	return Vector2i.DOWN if input.y > 0.0 else Vector2i.UP
+
+
+## Walking straight at the corner of something that only catches the edge of
+## your feet: slides you round it, toward the side that lets you by within
+## [constant NUDGE_REACH] pixels. Only on a straight push (not a diagonal,
+## which already slides), only when one side alone is clear, and never round
+## people or animals (they move; you'd squeeze past them oddly).
+func _round_corner(input: Vector2, speed: float, delta: float) -> void:
+	var dir := Vector2.ZERO
+	if absf(input.x) >= absf(input.y) * 3.0:
+		dir = Vector2(signf(input.x), 0.0)
+	elif absf(input.y) >= absf(input.x) * 3.0:
+		dir = Vector2(0.0, signf(input.y))
+	else:
+		return
+	if not _blocked_by_scenery(dir):
+		return
+	var side := Vector2(-dir.y, dir.x)
+	var here := global_transform
+	var best := 0.0
+	var off := 1.0
+	while off <= NUDGE_REACH and best == 0.0:
+		var clear := []
+		for s in [-1.0, 1.0]:
+			var shift: Vector2 = side * s * off
+			if not test_move(here, shift) and not test_move(here.translated(shift), dir * 2.0):
+				clear.append(s)
+		if clear.size() == 1:
+			best = clear[0] * off
+		elif clear.size() == 2:
+			return # square on to a post: no side to choose
+		off += 1.0
+	if best == 0.0:
+		return
+	var step := minf(speed * NUDGE_PACE * delta, absf(best))
+	move_and_collide(side * signf(best) * step)
+
+
+## Whether the last slide stopped you on [param dir] against something that
+## stays put: a wall, a rock, a building, a tree (not a person or animal).
+func _blocked_by_scenery(dir: Vector2) -> bool:
+	var stopped := false
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_normal().dot(dir) > -0.7:
+			continue
+		if hit.get_collider() is CharacterBody2D:
+			return false
+		stopped = true
+	return stopped
 
 
 ## Holds [param name] ("crouch", "arms_up", "reach", "carry", "talk") for
@@ -208,7 +328,7 @@ func _shiver(delta: float) -> void:
 		Emote.pop(self, "cold")
 
 
-func _animate(delta: float, moving: bool, running: bool) -> void:
+func _animate(delta: float, moving: bool, running: bool, speed := SPEED) -> void:
 	if _asleep:
 		return
 	var sheet := sprite.texture
@@ -224,7 +344,11 @@ func _animate(delta: float, moving: bool, running: bool) -> void:
 		_glance_left = 0.0
 		_stretched = false
 		var fps := CARRY_FPS if carrying else (RUN_FPS if running else WALK_FPS)
-		_stride += delta * fps
+		# by the ground covered, so feet keep pace with it: a stride per
+		# so many pixels at full speed, and a shuffle when pushing against
+		# something (or just getting going)
+		var full := maxf(speed, 1.0)
+		_stride += delta * fps * clampf(_real_speed / full, PUSH_CADENCE, 1.25)
 		var cycle: Array = CharacterSheet.CARRY_WALK if carrying else (CharacterSheet.RUN if running else CharacterSheet.WALK)
 		col = cycle[int(_stride) % cycle.size()]
 	else:
