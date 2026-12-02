@@ -137,3 +137,24 @@ seasons each flower is out of bloom; `SeasonalDressing.HIDDEN` mirrors it.
   furniture are painted natively at 32px in the palette by
   `tools/hubs/ahwahnee32/`, and every other room, the Camp Curry Store, the
   Mountain Shop and the furniture they share by `tools/hubs/interiors32/`.
+
+## Scale next to a person
+
+The player is 32x48, about 8.5 world px to the foot, and every drawn thing
+is checked against that: a tent cabin at a High Sierra Camp is about 88x84
+(Curry's are 92x96), a staff tent about 68x76, a bus or a caboose is half
+again a person's height. Every hub folder must be listed in `build.py`'s
+`CATEGORIES`, or `upgrade.py --fresh` skips it and its art ships at the
+drawn size, fine-pixelled and off the palette (May Lake did until 2026-12).
+
+To redraw one prop without rerunning its whole builder:
+
+    godot --headless --path . -s res://tools/art32/redraw_prop.gd -- \
+        res://tools/hubs/wawona_art.gd stagecoach assets/sprites/wawona/stagecoach.png
+    python3 tools/art32/upgrade.py --fresh assets/sprites/wawona/stagecoach.png
+    python3 tools/art32/fit_resized.py assets/sprites/wawona/stagecoach.png
+
+`fit_resized.py` keeps each prop standing on its spot at the new size (the
+sprite's foot, its collision footprint and any night glow), then run
+`tools/normals/normals.py` and, for buildings, `tools/art32/snow_roofs.py`
+on the same files.

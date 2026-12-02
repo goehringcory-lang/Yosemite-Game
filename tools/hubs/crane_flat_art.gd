@@ -123,50 +123,83 @@ func lookout() -> Array:
 
 ## The helibase's helicopter at rest on its pad: a white ship with a red
 ## stripe, a tinted bubble, a long tail boom with its little rotor, and skids.
+## Its cabin stands about head high to a person beside it, the rotor mast
+## half again above (a Bell 206 is about 9.5 ft to the rotor head).
 func helicopter() -> Image:
-	var w := 76
-	var h := 30
+	var w := 120
+	var h := 50
 	var im := K.make(w, h)
-	K.shadow(im, 28, h - 2.5, 22.0, 2.4, 0.3)
+	K.shadow(im, 44, h - 3.0, 34.0, 3.0, 0.3)
 	var white := _ramp(["7a7e86", "9ea2a8", "c0c4c8", "dadcde", "eeeeec", "ffffff"])
-	# the body: a rounded cab, lit from the upper left
-	for y in range(9, 23):
-		for x in range(10, 44):
-			var dx := (x + 0.5 - 27.0) / 17.0
-			var dy := (y + 0.5 - 16.0) / 7.0
+	var red := Color("b8382a")
+	var red_dark := Color("8a2a20")
+	var metal := Color("4a4e54")
+	# the tail boom out to the right, under everything else
+	for x in range(62, 112):
+		var half := lerpf(4.0, 1.5, float(x - 62) / 50.0)
+		for y in range(int(23.0 - half), int(23.0 + half) + 1):
+			var col := white[4] if y < 22 else (white[3] if y < 24 else white[2])
+			K.px(im, x, y, col)
+	K.hline(im, 66, 24, 44, red)
+	# the fin and the tail rotor
+	for y in range(9, 26):
+		var x0 := 106 + int(float(25 - y) * 0.2)
+		K.hline(im, x0, y, 5, red if y > 11 else red_dark)
+	K.hline(im, 104, 26, 8, red_dark)
+	K.vline(im, 115, 8, 16, Color("3a3e44"))
+	K.rect(im, 114, 15, 3, 2, metal)
+	# the engine cowling and the mast on top of the cabin
+	for x in range(36, 62):
+		for y in range(12, 18):
+			var t := 0.9 - float(y - 12) / 6.0 * 0.3 - float(x - 36) / 26.0 * 0.2
+			K.px(im, x, y, white[clampi(roundi(t * 5.0), 0, 5)])
+	K.hline(im, 37, 12, 24, white[5])
+	K.rect(im, 54, 13, 4, 3, Color("3a3e44"))
+	K.rect(im, 44, 8, 4, 5, Color("3a3e44"))
+	K.hline(im, 44, 8, 4, Color("5a5e64"))
+	# the cabin: a rounded body lit from the upper left
+	for y in range(15, 41):
+		for x in range(14, 70):
+			var dx := (x + 0.5 - 42.0) / 28.0
+			var dy := (y + 0.5 - 28.0) / 12.5
 			if dx * dx + dy * dy > 1.0:
 				continue
-			var t := 0.85 - dy * 0.35 - dx * 0.2
+			var t := 0.88 - dy * 0.35 - dx * 0.18
 			K.px(im, x, y, white[clampi(roundi(t * 5.0), 0, 5)])
-	# the tail boom out to the right, and the tail rotor
-	for x in range(42, 70):
-		var half := lerpf(2.5, 1.0, float(x - 42) / 28.0)
-		for y in range(int(14.0 - half), int(14.0 + half) + 1):
-			K.px(im, x, y, white[4] if y < 14 else white[2])
-	K.rect(im, 67, 7, 3, 9, Color("b8382a"))
-	K.vline(im, 72, 6, 12, Color("3a3e44"))
-	# the red stripe, and the dark bubble at the front
-	K.hline(im, 12, 17, 31, Color("b8382a"))
-	K.hline(im, 12, 18, 31, Color("8a2a20"))
-	K.hline(im, 43, 15, 24, Color("b8382a"))
-	for y in range(10, 17):
-		for x in range(11, 22):
-			var dx := (x + 0.5 - 21.0) / 10.0
-			var dy := (y + 0.5 - 16.0) / 6.0
-			if dx * dx + dy * dy < 1.0:
-				K.px(im, x, y, Color("2a3a48").lerp(Color("6a8aa0"), clampf(0.6 - dy * 0.4, 0.0, 1.0)))
-	K.px(im, 15, 11, Color("c8dce8"))
-	K.px(im, 16, 12, Color("c8dce8"))
-	# the mast and the main rotor, its blades drooping fore and aft
-	K.rect(im, 26, 6, 3, 3, Color("3a3e44"))
-	K.hline(im, 0, 5, 56, Color("2a2e34"))
-	K.hline(im, 0, 6, 4, Color("2a2e34"))
-	K.hline(im, 52, 6, 4, Color("2a2e34"))
-	# the skids
-	K.hline(im, 12, h - 4, 30, Color("4a4e54"))
-	K.px(im, 11, h - 5, Color("4a4e54"))
-	K.vline(im, 18, 22, 4, Color("4a4e54"))
-	K.vline(im, 36, 22, 4, Color("4a4e54"))
+	# the red stripe along the belly and the dark bubble at the front
+	for x in range(15, 70):
+		K.px(im, x, 32, red)
+		K.px(im, x, 33, red)
+		K.px(im, x, 34, red_dark)
+	for y in range(16, 32):
+		for x in range(15, 40):
+			var dx := (x + 0.5 - 39.0) / 23.0
+			var dy := (y + 0.5 - 31.0) / 15.0
+			var ex := (x + 0.5 - 42.0) / 27.0
+			var ey := (y + 0.5 - 28.0) / 11.5
+			if dx * dx + dy * dy < 1.0 and ex * ex + ey * ey < 1.0:
+				K.px(im, x, y, Color("2a3a48").lerp(Color("6a8aa0"), clampf(0.7 - (y - 16) / 16.0 - (x - 15) / 40.0, 0.0, 1.0)))
+	for k in 4:
+		K.px(im, 22 + k, 19 + k, Color("c8dce8"))
+	# the cabin door, its window, and the step
+	K.rect(im, 44, 19, 12, 9, Color("2a3a48"))
+	K.hline(im, 44, 19, 12, Color("5a7a90"))
+	K.vline(im, 43, 18, 21, white[1])
+	K.vline(im, 57, 18, 21, white[1])
+	K.hline(im, 52, 31, 3, white[0])
+	# the main rotor, blades drooping fore and aft
+	K.hline(im, 0, 6, 94, Color("2a2e34"))
+	K.hline(im, 0, 7, 6, Color("2a2e34"))
+	K.hline(im, 88, 7, 6, Color("2a2e34"))
+	K.rect(im, 42, 4, 8, 3, Color("3a3e44"))
+	# the skids and their struts
+	K.hline(im, 18, h - 7, 50, metal)
+	K.hline(im, 18, h - 6, 50, Color("34383e"))
+	K.px(im, 17, h - 8, metal)
+	K.px(im, 16, h - 9, metal)
+	for sx in [28, 56]:
+		K.vline(im, sx, 38, h - 45, metal)
+		K.vline(im, sx + 1, 38, h - 45, Color("34383e"))
 	K.outline(im, Color("1e1a18"))
 	return im
 

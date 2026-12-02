@@ -110,7 +110,7 @@ size = Vector2(108, 69.12)
 size = Vector2(120, 89.12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lusb8"]
-size = Vector2(80, 12)
+size = Vector2(126.3, 18.9)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v55g8"]
 size = Vector2(8, 6)
@@ -1498,10 +1498,10 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Helicopter" unique_id=174638234]
 texture = ExtResource("13_yu5s2")
-offset = Vector2(0, -30)
+offset = Vector2(0, -50)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Helicopter" unique_id=459310520]
-position = Vector2(0, -6)
+position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_lusb8")
 
 [node name="Windsock" type="StaticBody2D" parent="Entities" unique_id=1573704134]

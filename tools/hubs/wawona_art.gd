@@ -252,47 +252,63 @@ func bridge_front() -> Image:
 
 ## A Concord stagecoach like the ones that ran from Wawona to the Valley:
 ## a maroon body slung on leather thoroughbraces, yellow wheels, the
-## driver's box up front and baggage on the roof.
+## driver's box up front and baggage on the roof. Its roof is about head
+## and shoulders above a person, its back wheels chest high.
 func stagecoach() -> Image:
-	var w := 62
-	var h := 40
+	var w := 80
+	var h := 52
 	var sd := 1875
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 4.0, 2.4, 0.3)
+	K.shadow(im, w / 2.0, h - 3.0, w / 2.0 - 6.0, 3.0, 0.3)
 	var body := _ramp(["2a0e10", "461618", "641e20", "822a2a", "9e3c36", "b8564a"])
+	var gold := Color("d8b04a")
+	# the thoroughbraces: leather straps the body hangs from
+	K.hline(im, 16, 34, 48, Color("3a2418"))
 	# the body, rounded at the bottom
-	for xx in range(14, 48):
-		for yy in range(10, 28):
-			var u := float(xx - 14) / 34.0
-			if yy > 24 and (u < 0.1 or u > 0.9):
+	for xx in range(18, 62):
+		for yy in range(12, 36):
+			var u := float(xx - 18) / 44.0
+			if yy > 31 and (u < 0.12 or u > 0.88):
 				continue
-			var t := 0.55 - u * 0.25 + (0.5 - float(yy - 10) / 18.0) * 0.2
-			K.px(im, 14 + int(u * 34.0), yy, body[clampi(roundi(t * 5.0), 0, 5)])
-	K.hline(im, 14, 10, 34, Color("d8b04a"))
-	K.hline(im, 15, 26, 32, Color("d8b04a"))
-	for wx in [20, 36]:
-		K.rect(im, wx, 13, 7, 6, Color("1a1412"))
-		K.hline(im, wx, 13, 7, Color("3a2a22"))
-	K.text(im, 21, 21, "U.S. MAIL", Color("e8c860"), body[0])
+			if yy > 33 and (u < 0.2 or u > 0.8):
+				continue
+			var t := 0.58 - u * 0.25 + (0.5 - float(yy - 12) / 24.0) * 0.22 + (K.hash2(xx, yy / 3, sd) - 0.5) * 0.06
+			K.px(im, xx, yy, body[clampi(roundi(t * 5.0), 0, 5)])
+	K.hline(im, 18, 12, 44, gold)
+	K.hline(im, 20, 31, 40, gold)
+	# the windows and the door between them
+	for wx in [23, 47]:
+		K.rect(im, wx, 15, 10, 8, Color("1a1412"))
+		K.hline(im, wx, 15, 10, Color("3a2a22"))
+		K.px(im, wx + 1, 16, Color("5a4a3e"))
+	K.vline(im, 36, 14, 17, body[0])
+	K.vline(im, 44, 14, 17, body[0])
+	K.text(im, 25, 25, "U.S. MAIL", Color("e8c860"), body[0])
 	# the driver's box and footboard, and baggage on the roof under a tarp
-	K.rect(im, 6, 8, 9, 3, Color("2a1e18"))
-	K.rect(im, 4, 14, 8, 2, Color("2a1e18"))
-	K.rect(im, 18, 5, 26, 5, Color("6a5a40"))
-	K.hline(im, 18, 5, 26, Color("8a7a58"))
-	K.rect(im, 46, 12, 7, 12, Color("3a2a20"))
+	K.rect(im, 6, 9, 13, 4, Color("2a1e18"))
+	K.hline(im, 6, 9, 13, Color("4a3a2c"))
+	K.rect(im, 4, 18, 11, 3, Color("2a1e18"))
+	K.vline(im, 14, 12, 7, Color("2a1e18"))
+	K.rect(im, 22, 5, 36, 7, Color("6a5a40"))
+	K.hline(im, 22, 5, 36, Color("8a7a58"))
+	K.hline(im, 22, 8, 36, Color("54462f"))
+	# the rear boot
+	K.rect(im, 61, 15, 9, 15, Color("3a2a20"))
+	K.vline(im, 61, 15, 15, Color("54402e"))
 	# wheels: big at the back, smaller in front, yellow spokes
-	for wh: Array in [[46, 30, 8.5], [16, 31, 6.5]]:
+	for wh: Array in [[60, 40, 11.0], [20, 42, 8.5]]:
 		var wx: float = wh[0]
 		var wy: float = wh[1]
 		var r: float = wh[2]
 		K.ring(im, wx, wy, r, r, Color("2a1e14"))
 		K.ring(im, wx, wy, r - 1.0, r - 1.0, Color("c8962a"))
-		for k in 8:
-			var a := k * TAU / 8.0
+		for k in 10:
+			var a := k * TAU / 10.0
 			FloraArt.line(im, wx, wy, wx + cos(a) * (r - 1.5), wy + sin(a) * (r - 1.5), Color("e0b448"))
-		K.rect(im, int(wx) - 1, int(wy) - 1, 2, 2, Color("3a2a1c"))
+		K.rect(im, int(wx) - 1, int(wy) - 1, 3, 3, Color("3a2a1c"))
 	# the pole out front
-	K.hline(im, 0, 30, 10, Color("4a3a28"))
+	K.hline(im, 0, 40, 13, Color("4a3a28"))
+	K.hline(im, 0, 41, 13, Color("33281c"))
 	K.outline(im, Color("1e1210"))
 	return im
 
@@ -339,29 +355,54 @@ func rail_fence(horizontal: bool) -> Image:
 	return im2
 
 
-## The Mariposa Grove shuttle: a green-and-cream bus at the plaza.
+## The Mariposa Grove shuttle: a green-and-cream transit bus at the plaza,
+## side on and facing right, about half again as tall as a person.
 func grove_shuttle() -> Image:
-	var w := 72
-	var h := 32
+	var w := 108
+	var h := 50
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 3.0, 2.4, 0.3)
+	K.shadow(im, w / 2.0, h - 3.0, w / 2.0 - 4.0, 3.0, 0.3)
 	var green := _ramp(["14281c", "1e3a28", "2a5034", "3a6844", "4e8056", "6a9a6c"])
+	var top := 6
+	var bottom := 42
 	for xx in range(3, w - 3):
-		for yy in range(4, h - 8):
-			var t := 0.6 - float(xx) / w * 0.2
+		for yy in range(top, bottom):
+			# rounded roof corners
+			if yy < top + 3 and (xx < 3 + (top + 3 - yy) or xx > w - 4 - (top + 3 - yy)):
+				continue
+			var t := 0.62 - float(xx) / w * 0.2 - float(yy - top) / (bottom - top) * 0.1
 			var col := green[clampi(roundi(t * 5.0), 0, 5)]
-			if yy > 14:
-				col = white[4] if xx < w - 10 else white[2]
+			if yy >= 27 and yy < 37:
+				col = white[clampi(roundi((0.85 - float(xx) / w * 0.25) * 5.0), 0, 5)]
 			K.px(im, xx, yy, col)
-	K.hline(im, 4, 4, w - 8, green[5])
-	for wx in range(8, w - 12, 9):
-		K.rect(im, wx, 7, 7, 6, sky[2])
-		K.px(im, wx + 1, 8, sky[4])
-	K.rect(im, w - 10, 6, 6, 14, Color("1e2a30"))
-	for wx in [14, w - 16]:
-		K.ellipse(im, wx, h - 7, 4.0, 4.0, Color("1e1e20"))
-		K.px(im, wx, h - 7, Color("8a8a8e"))
-	K.text(im, 12, 16, "GROVE SHUTTLE", green[1], Color(0, 0, 0, 0))
+	K.hline(im, 6, top, w - 12, green[5])
+	K.hline(im, 4, 26, w - 8, green[1])
+	K.hline(im, 4, 37, w - 8, green[1])
+	# the roof pod (air and batteries)
+	K.rect(im, 26, top - 3, 40, 3, green[3])
+	K.hline(im, 26, top - 3, 40, green[5])
+	# the side windows, a row of tinted panes
+	for wx in range(8, 80, 12):
+		K.rect(im, wx, 12, 10, 12, sky[1])
+		K.rect(im, wx, 12, 10, 4, sky[3])
+		K.px(im, wx + 1, 13, sky[4])
+		K.px(im, wx + 2, 13, sky[4])
+	# the front: a glass door and the tall windshield
+	K.rect(im, 84, 12, 11, 29, Color("1e2a30"))
+	K.vline(im, 89, 12, 29, green[2])
+	for dy in [13, 27]:
+		K.rect(im, 85, dy, 4, 12, sky[2])
+		K.rect(im, 90, dy, 4, 12, sky[2])
+	K.rect(im, 97, 10, 7, 20, sky[1])
+	K.vline(im, 98, 11, 8, sky[4])
+	K.rect(im, w - 5, 32, 2, 3, Color("f0e0a0"))
+	K.text(im, 12, 29, "GROVE SHUTTLE", green[1], Color(0, 0, 0, 0))
+	# wheels in their arches
+	for wx in [22, 80]:
+		K.ellipse(im, wx, bottom, 8.0, 7.0, Color("0e1612"))
+		K.ellipse(im, wx, bottom + 1, 6.0, 6.0, Color("1e1e20"))
+		K.ellipse(im, wx, bottom + 1, 2.5, 2.5, Color("8a8a8e"))
+		K.px(im, wx - 1, bottom, Color("b4b4b6"))
 	K.outline(im, Color("101814"))
 	return im
 
