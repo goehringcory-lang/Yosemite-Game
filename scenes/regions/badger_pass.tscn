@@ -1485,7 +1485,7 @@ collision_mask = 0
 [node name="Sprite" type="Sprite2D" parent="Entities/EagleLift" unique_id=786047061]
 texture = ExtResource("7_qbl6c")
 z_index = 6
-offset = Vector2(0, -228)
+offset = Vector2(0, -220)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/EagleLift" unique_id=199303550]
 position = Vector2(0, -8)
@@ -1498,7 +1498,7 @@ collision_mask = 0
 [node name="Sprite" type="Sprite2D" parent="Entities/BruinLift" unique_id=936517222]
 texture = ExtResource("7_qbl6c")
 z_index = 6
-offset = Vector2(0, -218)
+offset = Vector2(0, -210)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BruinLift" unique_id=1614307593]
 position = Vector2(0, -8)
@@ -1510,7 +1510,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EagleTerminal" unique_id=1222687421]
 texture = ExtResource("7_liftterm")
-offset = Vector2(0, -26)
+offset = Vector2(-12, -46)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/EagleTerminal" unique_id=1288731295]
 position = Vector2(0, -12)
@@ -1522,7 +1522,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EagleTower1" unique_id=577301730]
 texture = ExtResource("7_lifttower")
-offset = Vector2(0, -16)
+offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/EagleTower1" unique_id=853367969]
 position = Vector2(0, -4)
@@ -1534,7 +1534,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EagleTower2" unique_id=1455234909]
 texture = ExtResource("7_lifttower")
-offset = Vector2(0, -16)
+offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/EagleTower2" unique_id=295938138]
 position = Vector2(0, -4)
@@ -1546,7 +1546,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BruinTerminal" unique_id=306377259]
 texture = ExtResource("7_liftterm")
-offset = Vector2(0, -26)
+offset = Vector2(-12, -46)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BruinTerminal" unique_id=1176183529]
 position = Vector2(0, -12)
@@ -1558,7 +1558,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BruinTower1" unique_id=398157331]
 texture = ExtResource("7_lifttower")
-offset = Vector2(0, -16)
+offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BruinTower1" unique_id=1999057966]
 position = Vector2(0, -4)
@@ -1570,7 +1570,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BruinTower2" unique_id=415811631]
 texture = ExtResource("7_lifttower")
-offset = Vector2(0, -16)
+offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BruinTower2" unique_id=1326649951]
 position = Vector2(0, -4)
@@ -1582,7 +1582,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EagleTower3" unique_id=402698305]
 texture = ExtResource("7_lifttower")
-offset = Vector2(0, -16)
+offset = Vector2(0, -36)
 
 [node name="BruinTower3" type="StaticBody2D" parent="Entities" unique_id=1469535987]
 position = Vector2(1232, 1856)
@@ -1590,7 +1590,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BruinTower3" unique_id=996714680]
 texture = ExtResource("7_lifttower")
-offset = Vector2(0, -16)
+offset = Vector2(0, -36)
 
 [node name="ParkedCar1" type="StaticBody2D" parent="Entities" unique_id=559049635]
 position = Vector2(1280, 860)
