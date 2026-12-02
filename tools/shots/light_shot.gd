@@ -17,6 +17,9 @@ extends Node
 ##   SHOT_WIND     0 for still air (default: the wind blows)
 ##   SHOT_FLASH    0..1: also save each hour lit by a lightning stroke this
 ##                 bright, as <name>_<hour>_flash.png
+##   SHOT_CLIP     also save this many frames after each hour's shot, as
+##                 <name>_<hour>_clip_NNN.png, for a clip of things moving
+##                 (run with --fixed-fps 30 so each frame is a 30th of a second)
 ## Run: SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/light_shot.tscn
 
 
@@ -70,6 +73,9 @@ func _ready() -> void:
 			await get_tree().process_frame
 		var image := get_viewport().get_texture().get_image()
 		image.save_png("%s/%s_%s.png" % [dir, _env("SHOT_NAME", region_id), hour.replace(".", "_")])
+		for i in int(_env("SHOT_CLIP", "0")):
+			await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png("%s/%s_%s_clip_%03d.png" % [dir, _env("SHOT_NAME", region_id), hour.replace(".", "_"), i])
 		if OS.get_environment("SHOT_FLASH") != "":
 			var atmosphere: Node = world.get_node("Atmosphere")
 			atmosphere.set_process(false)

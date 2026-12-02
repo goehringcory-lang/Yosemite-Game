@@ -71,6 +71,23 @@ uniform float moon : hint_range(0.0, 1.0) = 0.0;
 // patches and dark clear ice between, cracked, with the lying snow (snow)
 // drifted over it. Frozen water shows no ripples, glints, foam or rain rings.
 uniform float ice : hint_range(0.0, 1.0) = 0.0;
+// Running water (scripts/world/water_flow.gd): one texel per 32 px ground
+// cell, RG the way downstream (0.5 + 0.5 * dir), B how fast (river 0.5,
+// creek 0.8, falls 1), A where it runs. Off where the ground draws its own
+// running river (river_runs) or nothing in the region runs.
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
+uniform bool has_flow = false;
+// The flow map's size in ground pixels (32 per texel).
+uniform vec2 flow_size = vec2(32.0);
+// The snowmelt (0 late summer's low water .. 1 the spring flood): how fast
+// the streams run and how white their rapids are.
+uniform float run_flow : hint_range(0.0, 1.0) = 0.5;
+// How often fish rise on the open water (0 never .. 1 an evening hatch).
+uniform float rises : hint_range(0.0, 1.0) = 0.0;
+// Rings spreading from something touching the water (WaterSurface.ripple):
+// xy where (world pixels), z how long ago (seconds), w how hard (0..1).
+uniform vec4 ripples[8];
+uniform int ripple_count = 0;
 
 varying vec2 world_pos;
 
@@ -103,6 +120,77 @@ float caustic_web(vec2 p, float t) {
 float waterness(vec3 c) {
 	float w = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
 	return max(w, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
+}
+
+// Painted white water: the pale mint, grey-blue and white of a stream's
+// rapids and foam (not grass, sand or granite, which are warmer or greener).
+bool is_foam(vec3 c) {
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	return lum > 0.5 && c.g >= c.r - 0.02 && c.b >= c.g * 0.78 && c.g - c.b < 0.16 && c.b >= c.r - 0.04;
+}
+
+// Whether [seen] on the screen is the painted white water [base] in some
+// light (the sun, shade, dusk): its colour without the brightness close,
+// and the brightness not far off. Cream falls, warm skin and snow's blue
+// drifts are further.
+bool foam_seen(vec3 seen, vec3 base) {
+	float ls = dot(seen, vec3(0.299, 0.587, 0.114));
+	float lb = dot(base, vec3(0.299, 0.587, 0.114));
+	float ratio = ls / max(lb, 0.03);
+	return ratio > 0.6 && ratio < 1.7 && distance(seen / max(ls, 0.03), base / max(lb, 0.03)) < 0.12;
+}
+
+// The flow map at [wp]: (dir, speed, running), dir unit or zero.
+vec4 flow_at(vec2 wp) {
+	if (!has_flow) return vec4(0.0);
+	vec2 uv = (wp - ground_origin) / flow_size;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
+	vec4 f = texture(flow_tex, uv);
+	vec2 d = f.rg * 2.0 - 1.0;
+	float len = length(d);
+	// where two ways meet the filtered direction cancels out: no way there
+	d = len > 0.25 ? d / len : vec2(0.0);
+	return vec4(d, f.b, smoothstep(0.35, 0.75, f.a) * smoothstep(0.25, 0.5, len));
+}
+
+// How fast the water runs, in art pixels a second.
+float run_speed(float kind) {
+	return mix(5.0, 20.0, smoothstep(0.5, 1.0, kind)) * mix(0.6, 1.5, run_flow);
+}
+
+// A pattern carried downstream without tearing: two copies, each slid along
+// for one stretch and then started again, faded across each other (so the
+// slide never piles up where the way bends). Returns the two offsets in
+// xy/zw and the first copy's weight in [w0].
+vec4 flow_slide(vec2 dir, float speed, float t, float stretch, out float w0) {
+	float p0 = fract(t / stretch);
+	float p1 = fract(t / stretch + 0.5);
+	w0 = 1.0 - abs(2.0 * p0 - 1.0);
+	return vec4(dir * speed * stretch * p0, dir * speed * stretch * p1);
+}
+
+// The current's lanes at [p] (art pixels, already slid), in the water's own
+// frame: long along the flow, narrow across it, on whole art pixels.
+float lanes(vec2 p, vec2 dir, float len) {
+	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + 0.5);
+	return vnoise(q / vec2(len, 3.0)) * 0.65 + vnoise(q / vec2(5.0, 1.6) + 23.0) * 0.35;
+}
+
+// White water boiling at [p] (art pixels, already slid).
+float boil(vec2 p, vec2 dir) {
+	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + 0.5);
+	return vnoise(q / vec2(4.5, 3.0)) * 0.6 + vnoise(q / vec2(2.2, 1.6) + 9.0) * 0.4;
+}
+
+// One ring spreading on the water: [to] from its middle (art pixels, y
+// already squashed for the slant), [age] in seconds, growing 5 art px a
+// second, gone after [life].
+float ring_at(vec2 to, float age, float life) {
+	if (age < 0.0 || age > life) return 0.0;
+	float r = length(to);
+	float ring = 1.0 - smoothstep(0.0, 1.0, abs(r - age * 5.0));
+	ring += 0.6 * (1.0 - smoothstep(0.0, 1.0, abs(r - age * 5.0 + 3.5))) * step(0.7, age);
+	return ring * (1.0 - age / life);
 }
 
 vec4 ground_at(vec2 wp) {
@@ -205,10 +293,18 @@ void fragment() {
 	vec2 inv_ground = 1.0 / ground_size;
 	vec2 guv = (wp - ground_origin) * inv_ground;
 	bool open = false;
+	bool white = false;
 	vec3 here = vec3(0.0);
+	vec4 flow = flow_at(wp);
+	float run = flow.a;
 	if (guv.x >= 0.0 && guv.y >= 0.0 && guv.x <= 1.0 && guv.y <= 1.0) {
 		vec4 g = texture(ground_tex, guv);
-		if (g.a > 0.5 && waterness(g.rgb) > 0.5) {
+		if (run > 0.5 && g.a > 0.5 && snow < 0.3 && waterness(g.rgb) <= 0.5 && is_foam(g.rgb)) {
+			// a stream's painted white water, if nothing stands on it (a
+			// waterfall's ribbon, its mist, snow or a pale shirt are not it)
+			here = untint(screen_at(wp));
+			white = foam_seen(here, graded(g.rgb)) || foam_seen(here, g.rgb);
+		} else if (g.a > 0.5 && waterness(g.rgb) > 0.5) {
 			here = untint(screen_at(wp));
 			// a running river (river_flow.gdshaderinc) redraws its painted water in
 			// other blues, so there any water still showing counts. Elsewhere
@@ -219,7 +315,32 @@ void fragment() {
 			open = distance(here, g.rgb) < 0.2 || (waterness(here) > 0.5 && (river_runs || same_hue(here, g.rgb)));
 		}
 	}
-	if (!open) {
+	if (white) {
+		// White water: the painted rapids churn, carried down the stream,
+		// a step brighter where they break and a step darker in the troughs
+		// between (the painting's own shapes kept).
+		float t = TIME;
+		float speed = run_speed(flow.z) * 1.3;
+		float w0;
+		vec4 off = flow_slide(flow.xy, speed, t, 1.6, w0);
+		float b = boil(ap - off.xy, flow.xy) * w0 + boil(ap - off.zw + 37.0, flow.xy) * (1.0 - w0);
+		// and it boils where it is, a little, on a quick beat
+		b += (hash2(floor(ap / 2.0) + floor(t * 7.0)) - 0.5) * 0.12;
+		float froth = mix(0.7, 1.0, run_flow);
+		vec3 c = here;
+		float hi = step(0.62, b) * froth;
+		float lo = step(b, 0.3) * (1.0 - 0.4 * hi);
+		c = mix(c, c + (vec3(1.0) - c) * 0.5, hi);
+		c = mix(c, c * vec3(0.8, 0.86, 0.92), lo * 0.8);
+		c += sun * step(0.985, hash2(ap + floor(t * 9.0))) * 0.3 * clear * daylight * froth;
+		for (int i = 0; i < 8; i++) {
+			if (i >= ripple_count) break;
+			vec4 rp = ripples[i];
+			float rr = ring_at((wp - rp.xy) * vec2(0.5, 0.85), rp.z, 0.8 + 0.8 * rp.w);
+			c = mix(c, vec3(1.0), rr * 0.5 * rp.w);
+		}
+		COLOR = vec4(c / (1.0 + sun_light), 1.0);
+	} else if (!open) {
 		COLOR = vec4(0.0);
 	} else {
 		float t = TIME;
@@ -230,18 +351,23 @@ void fragment() {
 		float wave = sin(ap.y * 0.74 + ap.x * 0.038 + 1.8 * bend - t * 1.8);
 		float cross_wave = sin(ap.x * 0.17 - ap.y * 0.23 + t * 0.81);
 		float crest = smoothstep(0.76, 0.99, wave) * smoothstep(0.32, 0.91, cross_wave);
+		// a stream's surface is the current's, not a lake's long swell
+		crest *= 1.0 - 0.75 * run;
 		// how far below the bank this is: walk up the painted water
 		float d = 0.0;
 		bool found = false;
 		float step_y = 2.0 * inv_ground.y;
 		vec2 walk_uv = guv;
+		// running water mirrors only what's close (it's broken up further out)
+		float walk = run > 0.5 ? 12.0 : reach;
 		for (int i = 1; i <= 40; i++) {
-			if (float(i) > reach) break;
+			if (float(i) > walk) break;
 			walk_uv.y -= step_y;
 			bool still_water = false;
 			if (walk_uv.y >= 0.0 && walk_uv.y <= 1.0) {
 				vec4 wg = texture(ground_tex, walk_uv);
-				still_water = wg.a > 0.5 && waterness(wg.rgb) > 0.5;
+				// a stream's white water is still the stream, not its bank
+				still_water = wg.a > 0.5 && (waterness(wg.rgb) > 0.5 || (run > 0.5 && is_foam(wg.rgb)));
 			}
 			if (!still_water) {
 				d = float(i);
@@ -264,7 +390,7 @@ void fragment() {
 			float edge = 1.0 - cloud_cover;
 			float cloud = floor(smoothstep(edge - 0.1, edge + 0.2, cn) * 3.0 + 0.5) / 3.0;
 			float open_k = found ? smoothstep(3.0, reach * 0.8, d) : 1.0;
-			c = mix(c, c * 0.35 + cloud_color * 0.72, cloud * cloud_amount * open_k * (1.0 - crest * 0.5));
+			c = mix(c, c * 0.35 + cloud_color * 0.72, cloud * cloud_amount * open_k * (1.0 - crest * 0.5) * (1.0 - 0.6 * run));
 		}
 		if (found) {
 			// the reflection: the bank's own pixels mirrored about the waterline,
@@ -274,7 +400,7 @@ void fragment() {
 			vec2 src = bank - vec2(-sway * 2.0, (d - 1.0) * 2.0);
 			vec3 r = untint(screen_at(src));
 			float fade = 1.0 - smoothstep(reach * 0.45, reach, d);
-			float a = strength * fade * mix(0.55, 1.0, clear) * (1.0 - crest * 0.65);
+			float a = strength * fade * mix(0.55, 1.0, clear) * (1.0 - crest * 0.65) * (1.0 - 0.4 * run);
 			// reflections are darker than what they mirror and take the water's colour
 			vec3 refl = mix(r * vec3(0.74, 0.8, 0.84), c, 0.16);
 			c = mix(c, refl, a * standing(src, r));
@@ -292,7 +418,30 @@ void fragment() {
 		// the lake's long wave fronts, its caustic web and its foam line laid
 		// over those read as a second, sideways set of ripples and pale
 		// rings on the stream, so there they are left out or turned down.
-		float lake = river_runs ? 0.0 : 1.0;
+		float lake = river_runs ? 0.0 : 1.0 - run;
+		// The current: long lanes of light and shade carried downstream,
+		// a step lighter or darker than the water, quick in a creek and
+		// slow in the river, with short white dashes where it riffles.
+		if (run > 0.01) {
+			float speed = run_speed(flow.z);
+			float w0;
+			vec4 off = flow_slide(flow.xy, speed, t, 2.4, w0);
+			// a creek's pale, shallow water shows its current harder
+			float fast = smoothstep(0.55, 1.0, flow.z);
+			// long and lazy in a river, short in a creek
+			float len = mix(18.0, 11.0, fast);
+			float l = lanes(ap - off.xy, flow.xy, len) * w0 + lanes(ap - off.zw + 51.0, flow.xy, len) * (1.0 - w0);
+			float lit = step(mix(0.7, 0.66, fast), l) * run;
+			float shade = step(l, mix(0.24, 0.27, fast)) * run;
+			vec3 light_c = mix(vec3(0.84, 0.94, 0.98), sun, 0.3 + glow * 0.4);
+			c = mix(c, c * vec3(0.78, 0.86, 0.92), shade * mix(0.35, 0.75, fast));
+			c = mix(c, c + (light_c - c) * mix(0.26, 0.6, fast), lit * mix(0.45, 1.0, daylight) * mix(0.6, 1.0, clear));
+			float riffle = fast * run;
+			if (riffle > 0.0) {
+				float r = lanes((ap - off.xy) * vec2(2.3, 1.0) + 7.0, flow.xy, 12.0) * w0 + lanes((ap - off.zw) * vec2(2.3, 1.0) + 19.0, flow.xy, 12.0) * (1.0 - w0);
+				c = mix(c, vec3(0.93, 0.97, 1.0), step(0.76 - 0.08 * run_flow, r) * riffle * 0.6);
+			}
+		}
 		c += sun * (sheen * 0.10 + smoothstep(0.8, 0.99, sheen) * (0.15 + glow * 0.19)) * clear * daylight * mix(0.35, 1.0, lake);
 		if (high_quality) {
 			// Sunlit underwater caustics dancing in the shallows near banks.
@@ -333,6 +482,32 @@ void fragment() {
 				c += vec3(0.78, 0.88, 0.98) * ring * (1.0 - age) * (0.3 + 0.25 * daylight);
 			}
 		}
+		// Fish rising: now and then a dimple and two rings on the open water,
+		// most at dawn and dusk; in a stream the rings drift away with it.
+		if (rises > 0.0) {
+			vec2 cell = floor(ap / 24.0);
+			float h = hash2(cell + 91.0);
+			float beat = t / 2.5 + h * 7.0;
+			float cyc = floor(beat);
+			float age = (beat - cyc) * 2.5;
+			if (hash2(cell + cyc * 2.13 + 5.0) < rises * 0.15) {
+				vec2 ctr = (cell + 0.2 + 0.6 * vec2(hash2(cell + cyc + 1.3), hash2(cell + cyc + 8.1))) * 24.0;
+				ctr += flow.xy * run_speed(flow.z) * age * run;
+				vec2 to = (ap - ctr) * vec2(1.0, 1.7);
+				float ring = ring_at(to, age, 1.4);
+				c += vec3(0.8, 0.9, 0.98) / max(tint, vec3(0.3)) * ring * (0.2 + 0.18 * daylight);
+				if (age < 0.3 && length(to) < 1.2) c = mix(c, vec3(0.94, 0.97, 1.0), 0.6);
+			}
+		}
+		// Rings from things touching the water: the fly landing, a fish
+		// coming out, feet wading through a creek.
+		for (int i = 0; i < 8; i++) {
+			if (i >= ripple_count) break;
+			vec4 rp = ripples[i];
+			vec2 ctr = rp.xy + flow.xy * run_speed(flow.z) * rp.z * run * 2.0;
+			float rr = ring_at((wp - ctr) * vec2(0.5, 0.85), rp.z, 0.8 + 0.8 * rp.w);
+			c += vec3(0.82, 0.92, 1.0) / max(tint, vec3(0.3)) * rr * (0.25 + 0.3 * rp.w);
+		}
 		// stars on still water after dark, each twinkling on its own beat
 		if (stars > 0.0) {
 			vec2 cell = floor(ap / 3.0);
@@ -347,7 +522,7 @@ void fragment() {
 		// Ice over the lake (not a running river): the water drawn above
 		// goes under it where it has frozen. Still, so nothing here moves
 		// with the clock but the sparkle of sun on frost.
-		if (ice > 0.0 && !river_runs) {
+		if (ice > 0.0 && !river_runs && run < 0.5) {
 			float shore = found ? 1.0 - smoothstep(0.0, reach, d) : 0.0;
 			float n = vnoise(ap / 13.0 + 4.0) * 0.55 + vnoise(ap / 4.5 + 19.0) * 0.3 + vnoise(ap / 1.8 + 8.0) * 0.15;
 			float score = n * 0.72 + shore * 0.28;

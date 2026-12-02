@@ -437,6 +437,8 @@ func interact(player: Player) -> void:
 		game.start(fish, -1, fly)
 	_game = game
 	_fly_at = to_local(hole.global_position if hole else cast_point(player))
+	# the fly touches down: a ring spreads where it lands
+	WaterSurface.ripple(to_global(_fly_at), 0.4)
 	var caught: bool = await game.finished
 	if not hole:
 		Lessons.stop("fishing")
@@ -448,6 +450,7 @@ func interact(player: Player) -> void:
 		player.pose("arms_up", 0.9) # holding it up
 		# out of the water in a spray of drops
 		Sparkle.burst(player.get_parent(), to_global(_fly_at), Sparkle.SPLASH)
+		WaterSurface.ripple(to_global(_fly_at), 1.0)
 	queue_redraw()
 	game.queue_free()
 	GameClock.advance_minutes(cast_minutes() + (ICE_EXTRA_MINUTES if hole else 0))
