@@ -119,11 +119,17 @@ func test_dusk_colours() -> void:
 		var c := gradient.sample(p)
 		check(c.g >= c.r - 0.01 and c.b > c.g, "dusk at %.2f is blue, not pink (%s)" % [p, c])
 		p += 0.01
-	# Lamps come on by the tint's brightness, so the dusk stops keep theirs.
-	var golden := gradient.sample(0.77)
-	var blue := gradient.sample(0.81)
-	check(absf((golden.r + golden.g + golden.b) / 3.0 - 0.693) < 0.01 and absf((blue.r + blue.g + blue.b) / 3.0 - 0.585) < 0.01,
-		"the evening tint is as bright as before, so lamps light at the same time")
+	# Golden light holds until sunset: half an hour before, the tint is
+	# still warm gold, not a grey dusk.
+	var gold := gradient.sample(Sun.GRADIENT_SUNSET - 0.012)
+	check(gold.r - gold.b > 0.4, "half an hour before sunset the light is still gold (%s)" % gold)
+	# Lamps wait for the sun: none burns an hour before sunset, all are
+	# up by blue hour.
+	var t := Sun.times()
+	GameClock.minutes = int((t.y - 1.0) * 60.0)
+	check(NightLight.sun_gate() < 0.01, "lamps stay off an hour before sunset")
+	GameClock.minutes = int((t.y + 0.4) * 60.0)
+	check(NightLight.sun_gate() > 0.99, "lamps may burn by blue hour")
 
 
 func test_mist() -> void:

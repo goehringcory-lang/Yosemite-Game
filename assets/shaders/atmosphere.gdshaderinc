@@ -57,10 +57,20 @@ float luma(vec3 c) {
 // skipping it changes nothing but the cost.
 void fragment() {
 	vec3 c = texture(screen, SCREEN_UV).rgb;
+	// How much of this pixel is lamp or fire glow in the air (High only):
+	// the night keeps its colour, as it does for the lamp-lit ground.
+	float glow_lit = 0.0;
 #ifdef AIR_GLOW
 	// the lamps' glow in the air comes first, as it did when it was the
-	// world's own (AirGlow): the grade then colours it with the night
-	c = air_glow_over(c, SCREEN_UV);
+	// world's own (AirGlow): the grade then colours it with the night. The
+	// cores it blooms from are nearly white, but what lights the night
+	// air is lamp and fire light, so the glow leans warm amber.
+	if (glow_intensity > 0.0) {
+		vec3 ag = clamp(air_glow(SCREEN_UV), vec3(0.0), vec3(1.0));
+		ag = mix(ag, vec3(luma(ag)) * vec3(1.22, 0.93, 0.6), 0.5);
+		glow_lit = clamp(luma(ag) * 4.0, 0.0, 1.0);
+		c = vec3(1.0) - (vec3(1.0) - c) * (vec3(1.0) - clamp(ag, vec3(0.0), vec3(1.0)));
+	}
 #endif
 	float lum = luma(c);
 	float tint_lum = max(luma(tint), 0.05);
@@ -102,7 +112,7 @@ void fragment() {
 		// Golden hour: the low sun turns pale things cream and gold, not salmon.
 		// The tint's orange stays in the midtones; the pale surfaces keep its
 		// brightness but take a gold light (luma about 1, so nothing dims).
-		g = mix(g, base * tint_lum * vec3(1.28, 1.07, 0.74), pale * warmth * 0.55);
+		g = mix(g, base * tint_lum * vec3(1.2, 1.06, 0.82), pale * warmth * 0.45);
 
 		// After sunset and before sunrise, the light is the blue of the sky:
 		// pale things go a dim cool blue rather than lilac or mauve.
@@ -130,7 +140,8 @@ void fragment() {
 	// shade (lit by the deep blue sky overhead, not the sun) leans blue.
 	if (high) {
 		float al = luma(g);
-		g = mix(g, mix(vec3(al), g, 1.1), alpine * day * (1.0 - gloom));
+		// (less in golden light, which richens the colour already)
+		g = mix(g, mix(vec3(al), g, 1.1), alpine * day * (1.0 - gloom) * (1.0 - 0.7 * warmth));
 		float shadow = 1.0 - smoothstep(0.1, 0.42, base_lum);
 		g = mix(g, g * vec3(0.88, 0.95, 1.14), alpine * shadow * day * 0.4 * (1.0 - lit));
 	}
@@ -140,10 +151,11 @@ void fragment() {
 	// a mauve dusk made magenta), and in the valley it is only a blush on the
 	// paving; up high the domes and snow catch it strongly.
 	if (alpenglow > 0.0) {
-		float rock = smoothstep(0.5, 0.72, base_lum) * (1.0 - smoothstep(0.1, 0.24, base_sat)) * (1.0 - lit);
+		// (meadow sand, a little warmer than granite, stays out of it)
+		float rock = smoothstep(0.5, 0.72, base_lum) * (1.0 - smoothstep(0.06, 0.16, base_sat)) * (1.0 - lit);
 		// the glowing rock is brighter than the shaded ground around it: the
 		// last sun is still on it when the floor has lost it
-		g = mix(g, base * max(tint_lum, 0.62) * alpen_color * 1.38, rock * alpenglow * (0.42 + alpine * 0.43));
+		g = mix(g, base * max(tint_lum, 0.62) * alpen_color * 1.38, rock * alpenglow * (0.25 + alpine * 0.2));
 	}
 
 	// Storm light: under the thunderheads the colour goes out of the meadow
@@ -173,8 +185,14 @@ void fragment() {
 	if (night > 0.0) {
 		float nl = luma(g);
 		vec3 moon = moon_color * mix(vec3(1.0), vec3(0.88, 0.95, 1.12), alpine);
-		vec3 moonlit = vec3(nl) * moon * (1.08 - alpine * 0.14) + vec3(0.012, 0.016, 0.03);
-		g = mix(g, moonlit, night * (0.55 + alpine * 0.15) * (1.0 - lit));
+		vec3 moonlit = vec3(nl) * moon * (1.0 - alpine * 0.1) + vec3(0.012, 0.016, 0.03);
+		// Nothing the moon lights can be brighter than white under the
+		// night tint, so anything over that is lamp or fire light (the faint
+		// edges of a lamp's pool too) and keeps its warmth.
+		float lamp = max(smoothstep(1.03, 1.45, lum / tint_lum), glow_lit);
+		g = mix(g, moonlit, night * (0.55 + alpine * 0.15) * (1.0 - lamp));
+		// and lamplight on the blue night reads neutral unless it leans amber
+		g *= mix(vec3(1.0), vec3(1.12, 1.0, 0.8), lamp * night);
 	}
 
 	// Haze: the air softens the colour and lifts the deepest blacks a little,
