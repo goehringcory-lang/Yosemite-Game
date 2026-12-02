@@ -988,7 +988,9 @@ static func _floor(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGe
 	var alpine := kind in ["tuolumne", "moraine"]
 	var night: bool = pal.get("lum", 1.0) < 0.8
 	# Colors, far (hazy) to near (rich).
-	var f_far := _lit(Color("2c5c37"), pal, 0.15, 0.26)
+	# The far forest is the lightest green, not a hazed one: in-between greens
+	# snap to the palette's greys and read as a band of pavement.
+	var f_far := _lit(Color("437f45"), pal, 0.15, 0.12)
 	var f_mid := _lit(Color("2c5c37"), pal, 0.12, 0.12)
 	var f_near := _lit(Color("1d3f2b"), pal, 0.1, 0.04)
 	var f_lit := _lit(Color("437f45"), pal, 0.22, 0.14)
@@ -1001,8 +1003,9 @@ static func _floor(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGe
 	var spark := _lit(Color("d6f1ee"), pal, 0.3, 0.08)
 	var sand := _lit(Color("d6bd88"), pal, 0.3, 0.12)
 	if alpine:
-		f_far = _lit(Color("2c5c37"), pal, 0.15, 0.4)
-		f_mid = _lit(Color("1d3f2b"), pal, 0.12, 0.2)
+		# Thinner, paler lodgepole country, still green through the snap.
+		f_far = _lit(Color("437f45"), pal, 0.15, 0.14)
+		f_mid = _lit(Color("2c5c37"), pal, 0.12, 0.12)
 		f_near = _lit(Color("1d3f2b"), pal, 0.1, 0.08)
 		f_lit = _lit(Color("437f45"), pal, 0.2, 0.14)
 		meadow = _lit(Color("aecb62"), pal, 0.3, 0.16)
