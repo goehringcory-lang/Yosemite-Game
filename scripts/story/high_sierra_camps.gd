@@ -170,6 +170,7 @@ func stay(id: String, wake_spawn := "") -> bool:
 	if world == null or not has_camp(id) or not is_open(id) or world.get("_busy"):
 		return false
 	QuestLog.mark_event("hsc_stay_" + id)
+	GuardianRounds.stayed_at(id)
 	camp_stayed.emit(id)
 	var spawn := wake_spawn if wake_spawn != "" else marker(id, "camp")
 	world.sleep(false, spawn)

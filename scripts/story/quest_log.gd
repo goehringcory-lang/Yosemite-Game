@@ -559,6 +559,11 @@ func _who_and_where(character_id: String) -> String:
 	if character == null:
 		return character_id
 	var home := character.home_now(is_completed)
+	# Their day can take them off that spot (Routines): say where they are
+	# this hour too, so the card never sends you to an empty gate.
+	var away := "" if character.at_early_home(is_completed) else Routines.away_text(character_id)
+	if home != "" and away != "":
+		return "%s (%s; %s)" % [character.display_name, home, away]
 	return "%s (%s)" % [character.display_name, home] if home != "" else character.display_name
 
 

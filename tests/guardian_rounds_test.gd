@@ -28,6 +28,7 @@ func _ready() -> void:
 	test_offered()
 	test_pages()
 	test_turn_in()
+	test_late_arrival()
 	test_save()
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -150,6 +151,31 @@ func test_turn_in() -> void:
 	check(GuardianSearch.sightings().any(func(s: Dictionary) -> bool: return "rounds" in s.text), "the case board has the rounds")
 	var beat := QuestLog.get_character("jennie_curry").latest_beat(func(q: String) -> bool: return q == GuardianRounds.QUEST)
 	check(not beat.is_empty() and "Guardian" in " ".join(beat.lines), "Jennie Curry has a letter from Mary about it")
+
+
+## Arriving after the manager has turned in (9:30 PM): the card says so,
+## and a night in a tent cabin brings the page at breakfast.
+func test_late_arrival() -> void:
+	new_game()
+	_ready_for_rounds()
+	GameClock.minutes = 22 * 60
+	check(not GuardianRounds.managers_up(), "the managers have turned in at 10 PM")
+	var card := QuestLog.objective_text(QuestLog.get_quest(GuardianRounds.QUEST))
+	check("breakfast" in card, "the card says the page will keep till breakfast (%s)" % card)
+	GameClock.minutes = 6 * 60
+	check(not GuardianRounds.managers_up(), "and aren't up yet at 6 AM")
+	GameClock.minutes = 10 * 60
+	check(GuardianRounds.managers_up() and not "breakfast" in QuestLog.objective_text(QuestLog.get_quest(GuardianRounds.QUEST)), "by day the card just counts")
+	GuardianRounds.stayed_at("sunrise")
+	var lines := GuardianRounds.breakfast_talk()
+	check(Inventory.count("rounds_page_sunrise") == 1 and "breakfast" in _texts(lines) and "Long Meadow" in _texts(lines), "a night at Sunrise brings its page at breakfast")
+	check(lines.size() > 1 and lines[1].speaker == GuardianRounds.manager_name("sunrise") and lines[1].speaker != "The manager", "from the manager, by name (%s)" % (lines[1].speaker if lines.size() > 1 else ""))
+	check(GuardianRounds.breakfast_talk().is_empty(), "only that once")
+	GuardianRounds.stayed_at("sunrise")
+	check(GuardianRounds.breakfast_talk().is_empty(), "a second night there brings nothing new")
+	GuardianRounds.stayed_at("glen_aulin")
+	QuestLog.active.erase(GuardianRounds.QUEST)
+	check(GuardianRounds.breakfast_talk().is_empty() and Inventory.count("rounds_page_glen_aulin") == 0, "nothing at breakfast once the rounds aren't on")
 
 
 func test_save() -> void:
