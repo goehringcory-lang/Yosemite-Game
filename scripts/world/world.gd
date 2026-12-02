@@ -197,6 +197,9 @@ func _ready() -> void:
 	day_log = DayLog.new()
 	add_child(day_log)
 	add_child(Critters.new())
+	# the birds overhead, and the insects, rising trout and glowworms
+	add_child(SkyLife.new())
+	add_child(SmallLife.new())
 	add_child(Bears.new())
 	add_child(Deer.new())
 	add_child(Bobcats.new())
