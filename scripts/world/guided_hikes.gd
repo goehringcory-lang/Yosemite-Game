@@ -356,7 +356,7 @@ const DAYS := [
 				"Almost home, everybody, anyway. Well done, all of you, anyway.",
 			],
 			"lines": [
-				"That's the whole loop, everybody, anyway. Forty-nine miles on your own two feet, anyway.",
+				"And that's the loop, everybody, anyway. Forty-nine miles on your own two feet, anyway.",
 				"Thank you for walking with me, anyway. I start again tomorrow with a new group, anyway.",
 			],
 			"hikers_going": [

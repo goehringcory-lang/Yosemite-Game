@@ -45,7 +45,7 @@ const LINES := {
 	],
 	&"flavour": [
 		"Swifts are out. Good sign.",
-		"Rock's still cool in the shade. Sending temps.",
+		"Rock's still cool in the shade. Good temps for it.",
 		"Ravens are eyeing our lunch again.",
 		"You're climbing smooth today.",
 		"Nice and steady. That's the way.",

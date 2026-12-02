@@ -40,7 +40,7 @@ const SCENES := {
 			"replies": [
 				"The Grove, then. They've stood for thousands of years. All they need from us is to be let be.",
 				"Good. The meadows fed people here long before the hotels came. Mind them, and they'll mind you.",
-				"Ha! That's the hardest one, and the one nobody writes into the job. You'd do well at it.",
+				"That's the hardest one, and the one nobody writes into the job. You'd do well at it.",
 			],
 			"end": "Here, take some of my tea for the road. It grows down by the creek.",
 			"gift": {"yerba_buena_tea": 2},
@@ -56,7 +56,7 @@ const SCENES := {
 			"replies": [
 				"A fine reason. But you'll find the best views are halfway up, when you stop to catch your breath.",
 				"Yes. You meet the Valley's whole history on its trails, if you stop and listen.",
-				"Then you've found the secret already. It took me a few months and a doctor's verdict to learn it.",
+				"Then you've found it already. It took me a few months and a doctor's verdict to learn it.",
 			],
 			"end": "You've been a true friend to an old man. I'll keep something by the gate for you now and then.",
 			"gift": {"roasted_morels": 1},
@@ -91,8 +91,8 @@ const SCENES := {
 			"options": ["In a heartbeat", "With enough apples", "I'd miss people"],
 			"replies": [
 				"Then you're as stubborn as me. Bring a good coat.",
-				"Ha! That's the right answer. Never winter without a full cellar.",
-				"That's honest. I missed them too. But a winter here teaches you to be glad of every face come spring.",
+				"Ha! Smart. Never winter without a full cellar.",
+				"That's fair. I missed them too. But a winter here teaches you to be glad of every face come spring.",
 			],
 			"end": "I'll set some apples aside for you from now on. Neighbors do that.",
 			"gift": {"bread_pudding": 1},
@@ -103,16 +103,16 @@ const SCENES := {
 	"bridget_degnan": {
 		3: {
 			"lines": [
-				"Do you know how all this started? John and I came with not much more than a stove.",
+				"John and I started all this with not much more than a stove.",
 				"I baked a few loaves in our own kitchen for the workmen, and the next morning there were twice as many at the door.",
 				"That's the whole secret of a bakery. Feed one person well, and they'll bring you the rest.",
 			],
 			"ask": "What's the best thing you ever ate?",
 			"options": ["Fresh bread, warm", "Something off a campfire", "Anything after a long climb"],
 			"replies": [
-				"Someone after my own heart. There's nothing finer, and anyone who says different hasn't had it hot.",
+				"Now you're talking. There's nothing finer, and anyone who says different hasn't had it hot.",
 				"Ah, smoke and a bit of ash. Some of the best meals I've had were cooked on a stick.",
-				"Ha! Hunger's the best cook there is. I just help it along.",
+				"Hunger's the best cook there is. I just help it along.",
 			],
 			"end": "Here, a bit of pudding from the apples Mr. Lamon sends down. Don't tell him mine's better than his.",
 			"gift": {"bread_pudding": 1},
@@ -146,7 +146,7 @@ const SCENES := {
 			"ask": "What makes a good climbing partner?",
 			"options": ["Someone who never falls", "Someone who catches you", "Someone who makes you laugh"],
 			"replies": [
-				"Ha! Nobody never falls. The ones who say so just haven't yet.",
+				"Everybody falls. The ones who say otherwise just haven't yet.",
 				"Exactly right. The summit's the reward. The partner's the reason you got there.",
 				"That too. A long day on rock goes better with a good laugh at the belay.",
 			],
@@ -184,7 +184,7 @@ const SCENES := {
 			"replies": [
 				"Then keep at it. A little every day is how you learn anything, piano or rock.",
 				"That's all right. You climb with rhythm anyway. I've seen it.",
-				"Ha! That counts. Music's music, however it gets to you.",
+				"That counts. Music's music, however it gets to you.",
 			],
 			"end": "Here, share my lunch. Ansel says I never pack enough. He's wrong: I pack exactly enough for two.",
 			"gift": {"chocolate_bar": 1},
@@ -219,7 +219,7 @@ const SCENES := {
 			"options": ["Always", "Sometimes", "I just go"],
 			"replies": [
 				"Splendid! We'll get along famously. Bring your lists, and I'll bring mine.",
-				"That's honest. Plan the big days, and let the small ones surprise you.",
+				"Sensible. Plan the big days, and let the small ones surprise you.",
 				"Then you'd better have friends who plan. Fortunately, you have one now.",
 			],
 			"end": "Take some cheese for the trail. It's on the list.",
@@ -234,7 +234,7 @@ const SCENES := {
 			"ask": "What's the most important thing to bring on a climb?",
 			"options": ["Enough water", "A good partner", "A way down"],
 			"replies": [
-				"Ha! Spoken like someone who's been thirsty on a wall. Quite right.",
+				"Spoken like someone who has been thirsty on a wall. Quite right.",
 				"That took me twenty years to learn, and you have it already.",
 				"The most overlooked thing on any list. A planner after my own heart.",
 			],
@@ -256,7 +256,7 @@ const SCENES := {
 			"replies": [
 				"A clean bed after a long day. You'd be amazed what people will forgive for that.",
 				"Now you sound like David. He'd have kept the kitchen open all night if I'd let him.",
-				"That's the real secret. The tents are only canvas. It's the people that make it a camp.",
+				"That's what makes it. The tents are only canvas. It's the people that make it a camp.",
 			],
 			"end": "Take some greens from the kitchen. They're good for you, so don't make a face.",
 			"gift": {"spring_greens": 1},
@@ -270,9 +270,9 @@ const SCENES := {
 			"ask": "What would you have done?",
 			"options": ["Kept the camp", "Sold it and rested", "Asked for help"],
 			"replies": [
-				"Of course you would. I could tell the first time you walked onto my porch.",
+				"Of course you would. It showed the first time you walked onto my porch.",
 				"And missed all this? No. Resting's for after.",
-				"Ha! The smart answer, and the one I learned last. I had good help, in the end.",
+				"The smart answer, and the one I learned last. I had good help, in the end.",
 			],
 			"end": "I'll keep a plate back for you from now on. Family always eats at Camp Curry.",
 			"gift": {"bread_pudding": 1},
@@ -285,21 +285,21 @@ const SCENES := {
 			"lines": [
 				"Want to hear how I got up the Dome? Everybody does, so I've got it polished.",
 				"I drilled a hole in the granite and drove in an iron eyebolt. Stood on it, drilled the next. A few feet at a time.",
-				"It took days. Folks down in the Valley thought I'd gone mad. Maybe I had, but I got to the top.",
+				"It took days. Folks down in the Valley called me daft. Maybe I was, but I got to the top.",
 			],
 			"ask": "Would you have tried it?",
 			"options": ["Absolutely", "With your iron, maybe", "Not a chance"],
 			"replies": [
 				"Ha! That's the spirit. A bit of mad in you, like me.",
 				"Smart. Never climb a mountain without good iron and a good blacksmith.",
-				"Honest, at least. Most folks say yes and then go white at the first bolt.",
+				"Truthful, at least. Most folks say yes and then go white at the first bolt.",
 			],
 			"end": "Here's something to chew on the trail. Iron for the belly.",
 			"gift": {"beef_jerky": 2},
 		},
 		5: {
 			"lines": [
-				"I'll tell you the part I don't tell the tourists. When I got to the top of the Dome, there was nobody to tell.",
+				"Here's what the tourists never ask. When I got to the top of the Dome, there was nobody to tell.",
 				"Just me and the wind and a long way down. I stood there and laughed like a fool.",
 				"Then I thought: I'll put a rope on it, so others can come up. That's the bit I'm proud of. Not the top. The rope.",
 			],
@@ -308,7 +308,7 @@ const SCENES := {
 			"replies": [
 				"It's a fine feeling, I'll not lie. But it only lasts the one afternoon.",
 				"Aye. The top was mine for a day. The rope's been everybody's ever since.",
-				"Best answer of all. I'd have liked some company up there.",
+				"Aye, together. I'd have liked some company up there.",
 			],
 			"end": "I'll keep some trail food at the forge for you from now on. A friend of the Dome's a friend of mine.",
 			"gift": {"pilot_bread": 3},
@@ -319,7 +319,7 @@ const SCENES := {
 	"clare_hodges": {
 		3: {
 			"lines": [
-				"Do you know how I got this job? It was 1918, and half the young men had gone to the war.",
+				"It was 1918 when I got this job, and half the young men had gone to the war.",
 				"I walked into the superintendent's office and asked for it. He looked at me a long while, then gave me a horse.",
 				"I've had a horse and a hat ever since, and a lot of people surprised to be taking directions from me.",
 			],
@@ -327,7 +327,7 @@ const SCENES := {
 			"options": ["In a heartbeat", "If I got the horse too", "It's not my style"],
 			"replies": [
 				"Good. The hat's the easy part. It's the listening that makes a ranger.",
-				"Ha! Fair enough. The horse is the best part of the job.",
+				"Fair enough. The horse is the best part of the job.",
 				"That's fine. You do the work anyway, hat or no hat.",
 			],
 			"end": "Here, some tea from the station garden. It's good on patrol.",
@@ -355,7 +355,7 @@ const SCENES := {
 	"ansel_adams": {
 		3: {
 			"lines": [
-				"Do you want to know a secret about the Monolith picture? I almost didn't get it.",
+				"I almost didn't get the Monolith picture.",
 				"I'd hauled the heavy camera up to the Diving Board and had two plates left. I spent one on the ordinary view.",
 				"For the last plate I put on a red filter, to darken the sky the way it felt to me. That was the one. I had to see it before I could take it.",
 			],
@@ -380,7 +380,7 @@ const SCENES := {
 			"replies": [
 				"Then help keep it that way. That's a bigger job than any photograph.",
 				"Yes. I've spent my life leaving people out of the frame, and they were the story all along.",
-				"The best answer. A place is remembered by the people who keep coming home to it.",
+				"Yes. A place is remembered by the people who keep coming home to it.",
 			],
 			"end": "I'll set something aside at the studio for you now and then. A thank-you, from one looker to another.",
 			"gift": {"dried_apricots": 2},
@@ -391,7 +391,7 @@ const SCENES := {
 	"james_mccauley": {
 		3: {
 			"lines": [
-				"Do you know what folks said when I started cutting the Four Mile Trail? That I'd never get a mule up it, let alone a lady in a long skirt.",
+				"You should have heard what folks said when I started cutting the Four Mile Trail. That I'd never get a mule up it, let alone a lady in a long skirt.",
 				"Well, I got both up it, and charged them a toll for the privilege.",
 				"The mules didn't think much of the toll. The ladies didn't either, but they paid it, for that view.",
 			],
@@ -490,7 +490,7 @@ const SCENES := {
 				"Gear matters. But the best rack in the world won't think for you.",
 				"Ha. Yes. Especially on a wall with Warren Harding.",
 			],
-			"end": "I'll leave something at the desk for you now and then. Wall food, for a friend.",
+			"end": "I'll leave something at the desk for you. Wall food, for a friend.",
 			"gift": {"trail_mix": 2},
 			"saves": ["dried_apricots", "trail_mix"],
 			"saved": "I left this at the desk for you. Wall food.",
@@ -508,7 +508,7 @@ const SCENES := {
 			"replies": [
 				"Good. A thing you make yourself, you trust.",
 				"Then come to the forge sometime and I will show you. It is hot, but it is honest.",
-				"Ha! Ja, me too, when I started. Breaking is the first lesson.",
+				"Me too, when I started. Breaking is the first lesson.",
 			],
 			"end": "Here, cheese. A blacksmith needs his strength.",
 			"gift": {"cheddar_wedge": 1},
@@ -524,12 +524,12 @@ const SCENES := {
 			"replies": [
 				"Ja! Never. I am the proof.",
 				"Maybe sometimes. But not for climbing, and not for friends.",
-				"Ha! Good answer. In fifty years, I will ask.",
+				"In fifty years, I will ask.",
 			],
 			"end": "From now on I keep something for you at the forge. A friend's share.",
 			"gift": {"miners_lettuce": 2},
 			"saves": ["cheddar_wedge", "miners_lettuce"],
-			"saved": "From the forge, for you. A friend's share, ja.",
+			"saved": "From the forge, for you. A friend's share.",
 		},
 	},
 	"warren_harding": {
@@ -537,14 +537,14 @@ const SCENES := {
 			"lines": [
 				"You want to hear about the Nose? Everybody does. Forty-seven days on the wall, spread out over a year and a half.",
 				"We'd fix ropes, go down, come back, push a little higher. The rangers hated it: traffic jams in the meadow every weekend.",
-				"The last night we drilled bolts up the final headwall in the dark, and topped out at dawn. I wasn't sure if I'd beaten El Cap or it had beaten me.",
+				"The last night we drilled bolts up the final headwall in the dark, and topped out at dawn.",
 			],
 			"ask": "Would you spend a year and a half on one climb?",
 			"options": ["If it was the right climb", "No, I'd go fast", "Only with good company"],
 			"replies": [
 				"Then you understand. Some walls you don't climb, you court.",
 				"Ha! That's what the young ones all say. Then they meet El Cap.",
-				"That's the real secret. You can stand anything with the right crew.",
+				"That's it exactly. You can stand anything with the right crew.",
 			],
 			"end": "Here, have some cider. To the Nose.",
 			"gift": {"manzanita_cider": 1},
@@ -560,7 +560,7 @@ const SCENES := {
 			"replies": [
 				"Brave's good. Brave and a bit foolish is better. More stories.",
 				"Kind. Huh. That's a better answer than mine. Don't tell anybody I said so.",
-				"Now that's the right answer. If it isn't fun, why are you on the wall?",
+				"Now you're talking. If it isn't fun, why are you on the wall?",
 			],
 			"end": "I'll keep a bottle back for you now and then. Cider, don't worry.",
 			"gift": {"chocolate_bar": 1},
@@ -579,7 +579,7 @@ const SCENES := {
 			"options": ["Nothing, just climb", "Come and see", "We're the climbers"],
 			"replies": [
 				"That's what we did, mostly. The climb said it for us.",
-				"Ha! A few of them did, through binoculars. They changed their tune.",
+				"A few of them did, through binoculars. They changed their tune.",
 				"Exactly that. Say it plain, and then go do it.",
 			],
 			"end": "Here, have some apricots. Wall food. You'll want it.",
@@ -596,9 +596,9 @@ const SCENES := {
 			"replies": [
 				"Good. Hang on to them.",
 				"Good. Call them when you get down. They worry.",
-				"Ha! That's a lot of people waiting in the meadow. You'd better not dawdle.",
+				"That's a lot of people waiting in the meadow. You'd better not dawdle.",
 			],
-			"end": "I'll keep some wall food for you now and then. Friends share their rations.",
+			"end": "I'll keep some wall food for you. Friends share their rations.",
 			"gift": {"chocolate_bar": 1},
 			"saves": ["dried_apricots", "chocolate_bar"],
 			"saved": "Saved you some of my rations. Count them twice.",
@@ -645,7 +645,7 @@ const SCENES := {
 			"lines": [
 				"Can I tell you something embarrassing? My first week here, I almost quit.",
 				"I didn't know anybody, Marty kept giving me the worst rental shoes to clean, and every climber I met had done ten routes I'd never heard of.",
-				"Then you showed up looking for a partner. Now I've got a friend and a belay partner. Best week ever, after that.",
+				"Then you showed up looking for a partner. Now I've got a friend and a belay partner. Best week I've had, after that.",
 			],
 			"ask": "Did you ever feel like that here?",
 			"options": ["Totally", "A little", "Never, I love it here"],
@@ -659,7 +659,7 @@ const SCENES := {
 		},
 		5: {
 			"lines": [
-				"So, I keep thinking about guiding for the climbing school. Like, actually doing it. Taking strangers up rock.",
+				"So, I keep thinking about guiding for the climbing school. Actually doing it. Taking strangers up rock.",
 				"I wouldn't even think about it if you hadn't kept dragging me up stuff. You make me braver.",
 				"If I ever do it, you're my first client. Free of charge. Forever.",
 			],
@@ -674,7 +674,7 @@ const SCENES := {
 			"replies": [
 				"You're just saying that. ...Say it again.",
 				"That's what I said! Marty said that too. Well, he said probably. Same thing.",
-				"Ha! Okay, rude. Correct, but rude.",
+				"Ha! Okay, okay. Correct, but mean.",
 			],
 			"end": "From now on, if I've got extra snacks, they're yours. That's the partner rule.",
 			"gift": {"chocolate_bar": 1},
@@ -685,7 +685,7 @@ const SCENES := {
 	"ahwahnee_chef": {
 		3: {
 			"lines": [
-				"Do you know why I left San Francisco? A man sent back my trout because it was too fresh.",
+				"I left San Francisco over a trout. A man sent it back because it was too fresh.",
 				"Too fresh! I put down my knife and walked out. A week later I was here, where the trout come out of the river in front of the hotel.",
 				"The guests here can send back whatever they like. The river always sends more.",
 			],
@@ -694,7 +694,7 @@ const SCENES := {
 			"replies": [
 				"Butter, a little salt, three minutes. Anything more is showing off.",
 				"Ah, the oldest kitchen of all. I approve.",
-				"Ha! That's Greg talking. The rainbows thank you.",
+				"Ah! That's Greg talking. The rainbows thank you.",
 			],
 			"end": "Take these. Morels from my secret place. If you follow me there, I'll deny it.",
 			"gift": {"roasted_morels": 1},
@@ -721,7 +721,7 @@ const SCENES := {
 	"mountain_shop": {
 		3: {
 			"lines": [
-				"Want to know a shop secret? Every piece of gear in here, somebody's going to trust their life to it.",
+				"Every piece of gear in here, somebody's going to trust their life to it.",
 				"So I check every rope that comes in, every carabiner, every sling. Twice.",
 				"People think I'm a clerk. I'm the last person who looks at your gear before the mountain does.",
 			],
@@ -730,7 +730,7 @@ const SCENES := {
 			"replies": [
 				"Good. You can come again.",
 				"Remember more. Please. I'd like to keep my customers.",
-				"Ha! Flattering, but no. Check your own gear.",
+				"Flattering, but no. Check your own gear.",
 			],
 			"end": "Here's some jerky. It's the one thing in the shop I don't check.",
 			"gift": {"beef_jerky": 2},
@@ -748,7 +748,7 @@ const SCENES := {
 				"Fair. I'll keep the coffee on anyway.",
 				"Exactly what I said, twenty years ago. Look at me now.",
 			],
-			"end": "From now on there'll be something behind the counter for you now and then. Don't tell the other customers.",
+			"end": "There'll be something behind the counter for you from now on. Don't tell the other customers.",
 			"gift": {"pilot_bread": 3},
 			"saves": ["beef_jerky", "pilot_bread"],
 			"saved": "Kept this behind the counter for you. Not for sale.",
@@ -782,7 +782,7 @@ const SCENES := {
 			"replies": [
 				"The story's better if it gets away. Trust me, I've had years of practice.",
 				"Good. Then it's down there for both of us.",
-				"Ha! Honest. Browns are for eating, after all. But not that one.",
+				"Ha! Browns are for eating, after all. But not that one.",
 			],
 			"end": "I'll keep a fish back for you now and then. Brown trout, for the pot. A guide's promise.",
 			"gift": {"brown_trout": 1},
@@ -820,7 +820,7 @@ const SCENES := {
 				"Good. When you're scared, your hands still know what to do.",
 				"Yeah. Someone out there is waiting to hear footsteps. That's why we go.",
 			],
-			"end": "From now on I'll leave something at the site for you now and then. Rations, for a teammate.",
+			"end": "From now on I'll leave something at the site for you from now on. Rations, for a teammate.",
 			"gift": {"chocolate_bar": 1},
 			"saves": ["chocolate_bar", "pilot_bread"],
 			"saved": "Left these at the site for you. A teammate's rations.",
@@ -829,16 +829,16 @@ const SCENES := {
 	"mateo_reyes": {
 		3: {
 			"lines": [
-				"Want to see the cache log? Every rope we've got has its own page: every rescue, every fall, every wash.",
+				"Here's the cache log. Every rope we've got has its own page: every rescue, every fall, every wash.",
 				"When a rope's caught enough falls, it retires. I write thank you on its last page before I cut it up for tie-offs.",
 				"Sounds silly. But that rope held somebody's life. It deserves a thank-you.",
 			],
 			"ask": "Do you name your gear?",
 			"options": ["Of course", "That's weird", "Only my rope"],
 			"replies": [
-				"Ha! I knew it. Mine's called Lupe. She's held eleven falls.",
+				"I knew it. Mine's called Lupe. She's held eleven falls.",
 				"Maybe. But it's the good kind of weird.",
-				"The rope's the one that matters most. Good choice.",
+				"The rope's the one that matters most.",
 			],
 			"end": "Here, some jerky from the cache. We always keep extra.",
 			"gift": {"beef_jerky": 2},
@@ -856,7 +856,7 @@ const SCENES := {
 				"Thanks. I really don't, do I?",
 				"...Okay. You're on. I'll bring the yellow shirts.",
 			],
-			"end": "From now on there'll be something in the cache for you now and then. Don't tell Jo, she counts everything.",
+			"end": "There'll be something in the cache for you from now on. Don't tell Jo, she counts everything.",
 			"gift": {"trail_mix": 2},
 			"saves": ["beef_jerky", "trail_mix"],
 			"saved": "Found this in the cache with your name on it. Weird, huh?",
@@ -865,7 +865,7 @@ const SCENES := {
 	"michael_kochakji": {
 		3: {
 			"lines": [
-				"Want to see something? This is the box that's been here longest. Mailed in June, to a hiker called Mosquito.",
+				"This is the box that's been here longest. Mailed in June, to a hiker called Mosquito.",
 				"Thirty days and it goes back. But Mosquito's mother put a letter in with the food, I can feel it through the cardboard.",
 				"So I keep it a little longer every year. Nobody's ever told me not to.",
 			],
@@ -874,7 +874,7 @@ const SCENES := {
 			"replies": [
 				"That's what I'll do, then. One more week. Every year, one more week.",
 				"You're right. Her mother should know it never got opened. That's news too.",
-				"Ha! Once was enough for you, was it? No. Maybe. I'll ask at the grill.",
+				"Once was enough for you, was it? No. Maybe. I'll ask at the grill.",
 			],
 			"end": "Here. Out of the hiker box. Somebody left far too much of this behind.",
 			"gift": {"trail_mix": 2},
@@ -908,9 +908,9 @@ const SCENES := {
 			"ask": "What do you look at first in a new place?",
 			"options": ["The light on the rock", "The water and mist", "The people standing there"],
 			"replies": [
-				"Ha! Then you're half a painter already. Granite is just a mirror for the sky.",
+				"Then you are half a painter already. Granite is just a mirror for the sky.",
 				"The hardest thing in the Sierra to get onto canvas. Every drop moves.",
-				"A landscape without someone to wonder at it is only half a picture. Well answered.",
+				"A landscape without someone to wonder at it is only half a picture.",
 			],
 			"end": "Here, take a cup of cider from the studio shelf. Good for cold fingers on a sketching morning.",
 			"gift": {"manzanita_cider": 1},
@@ -921,12 +921,12 @@ const SCENES := {
 				"I tell them the fall is never the same twice. Spring snowmelt, autumn smoke, winter ice: a man could spend forty years at one railing and still miss a morning.",
 				"When I am gone, the studio will be quiet. I am glad someone else is watching the light turn gold down the canyon.",
 			],
-			"ask": "Will you keep looking once the register is full?",
+			"ask": "Will you keep looking once the Register is full?",
 			"options": ["Every season", "Whenever the light turns", "I'll bring a camera"],
 			"replies": [
 				"Good. Spring, summer, fall, winter: the canyon pays you back for every one.",
-				"That is the whole secret of Wawona. Five minutes before sunset, drop whatever you're holding.",
-				"Ha! Tell young Adams his box is clever, but it still needs a little gold in the glaze.",
+				"That is how to see Wawona. Five minutes before sunset, drop whatever you are holding.",
+				"Tell young Adams his box is clever, but it still needs a little gold in the glaze.",
 			],
 			"end": "I'll keep something warm for you by the studio stove now and then. For a fellow watcher of the light.",
 			"gift": {"elderberry_sauce": 1},
@@ -945,8 +945,8 @@ const SCENES := {
 			"options": ["The path of the ice", "A thousand climbs", "Home"],
 			"replies": [
 				"Precisely! Look at the polished shoulder on Half Dome: the ice reached nearly that high.",
-				"Ha! Well, every crack you jam a hand into is a joint the granite chose millions of years ago.",
-				"A fine answer. Geology is only the very long story of how a home got built.",
+				"Well, every crack you jam a hand into is a joint the granite chose millions of years ago.",
+				"Home, yes. Geology is only the very long story of how a home got built.",
 			],
 			"end": "Here, cheese from my survey pack. You can't read a canyon on an empty stomach.",
 			"gift": {"cheddar_wedge": 1},
@@ -982,7 +982,7 @@ const SCENES := {
 			"replies": [
 				"Mrs. Degnan would agree with you! When the snow's deep, a sack of flour is worth more than gold.",
 				"Nothing beats watching somebody tear open a letter right there on the planks.",
-				"Ha! They step off looking up at the cliffs and nearly trip over their own rucksacks. Every single time.",
+				"They step off looking up at the cliffs and nearly trip over their own rucksacks. Every single time.",
 			],
 			"end": "Here, pilot bread from the express crate. Keeps forever, tastes best with company.",
 			"gift": {"pilot_bread": 3},
@@ -998,12 +998,12 @@ const SCENES := {
 			"replies": [
 				"Best show in the lower canyon, and half the park drives right past it.",
 				"Well, the kettle's always warm behind the counter whenever you've got five minutes.",
-				"Ha! An honest customer. Don't worry, I'll keep the good stuff on the bottom shelf for you.",
+				"An honest customer. Don't worry, I'll keep the good stuff on the bottom shelf for you.",
 			],
-			"end": "From now on I'll tuck an extra packet behind the freight ledger for you now and then. Station regular's perk.",
+			"end": "From now on I'll tuck an extra packet behind the freight ledger for you from now on. Station perk.",
 			"gift": {"chocolate_bar": 1},
 			"saves": ["pilot_bread", "chocolate_bar", "beef_jerky"],
-			"saved": "Tucked this behind the freight ledger for you. Station regular's share.",
+			"saved": "Tucked this behind the freight ledger for you. Station's share.",
 		},
 	},
 	"marit_solberg": {
@@ -1016,9 +1016,9 @@ const SCENES := {
 			"ask": "What would you do on a perfect snow day?",
 			"options": ["First chair up Eagle", "The track to Glacier Point", "Cocoa by the fire"],
 			"replies": [
-				"Ha! A downhiller. Fine. Corduroy at nine o'clock is a beautiful thing, I'll admit it.",
+				"A downhiller. Fine. Corduroy at nine o'clock is a beautiful thing, I'll admit it.",
 				"Twenty-one miles, there and back, and Half Dome across the gorge the whole time. My answer too.",
-				"Honest. Everybody says the track, and then I find them by the fire at noon.",
+				"Everybody says the track, and then I find them by the fire at noon.",
 			],
 			"end": "Here, some chocolate for your pocket. On the track it's worth more than money.",
 			"gift": {"chocolate_bar": 2},
@@ -1027,7 +1027,7 @@ const SCENES := {
 			"lines": [
 				"I teach a hundred people a winter to kick and glide. Most of them I never see again, and that's all right.",
 				"But some of them come back the next year, and the next, and one day they're out on the track ahead of me, and I can't catch them.",
-				"That's the best thing a teacher gets. You're going to be one of those. I can tell already.",
+				"That's the best thing a teacher gets. You're going to be one of those.",
 			],
 			"ask": "What keeps you up here every winter?",
 			"options": ["The quiet", "The students", "The snow itself"],
@@ -1070,7 +1070,7 @@ const SCENES := {
 			"replies": [
 				"Yeah. Every box in him came up on a mule this summer. It all goes up at once.",
 				"Always next year. He'll be twelve feet. Thirteen. Don't tell Marta.",
-				"That's the right answer. Just the fire, and the cascade, and everybody quiet for once.",
+				"Fair. Just the fire, and the cascade, and everybody quiet for once.",
 			],
 			"end": "I'll keep a can cold in the creek for you. Crew's privilege.",
 			"gift": {"king_cobra": 1},

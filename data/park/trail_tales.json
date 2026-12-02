@@ -222,7 +222,7 @@
 						"There you are. I've been camped under this glacier for days, waiting for clear light. Today's the day.",
 						"Hold the old print up next to the real thing for me, would you? Right there."
 					],
-					"watch": "The shutter clicks. In the old print the glacier fills the cirque, white down to the rocks below. Today it is a thin gray sheet high under the peak, with bare, polished granite where the ice used to be.",
+					"watch": "The shutter clicks. In the old print the glacier fills the cirque. Today it is a thin gray sheet high under the peak, with bare, polished granite where the ice used to be.",
 					"minutes": 30,
 					"thanks": "Most of the ice is gone. It has nearly stopped moving. That's what the pictures are for, so nobody can say it didn't happen. Here, keep a print of the pair.",
 					"lead": "I'll go home and put them side by side on the wall. Then I'll come back in ten years and do it again.",
@@ -440,7 +440,7 @@
 						"Dusty's mules got here ahead of you, and everyone said a hiker was carrying something for me. I've been waiting by the water every day.",
 						"Sit down. I want to read it here. She loved this spot."
 					],
-					"watch": "June reads it twice. It's from a young packer, asking Evie to the dance at Tuolumne Meadows at the end of the season. She laughs, then cries a little. \"That's Grandpa,\" she says. \"She said yes.\"",
+					"watch": "June reads it twice. It's from a young packer, asking Evie to the end-of-season dance at Tuolumne Meadows. She laughs, then cries a little. \"That's Grandpa,\" she says. \"She said yes.\"",
 					"minutes": 30,
 					"thanks": "This is her recipe for the camp biscuits, in her own hand. Nobody's ever been able to make them right. Maybe you can.",
 					"lead": "I'll read it to my mother. She'll never believe it came down the mountain after sixty years.",
@@ -553,7 +553,7 @@
 						"I was about to give up on you and go. But it's a long way to Whitney, and I wanted someone to see me over.",
 						"Walk with me to the top?"
 					],
-					"watch": "You walk up together over the snow and the rock. At the sign, Sparrow touches the post, looks back once at Yosemite, and starts down the far side into the Ansel Adams Wilderness. She doesn't limp much at all.",
+					"watch": "You walk up together over the snow. At the sign, Sparrow touches the post, looks back once at Yosemite, and starts down the far side into the Ansel Adams Wilderness. She doesn't limp much at all.",
 					"minutes": 40,
 					"thanks": "Here, my trail tag. Everybody I meet, I tell them where I'm going. You're the one who got me over the first hard pass.",
 					"lead": "South to Whitney. Tell everyone who said go home that Sparrow kept going.",
@@ -881,7 +881,7 @@
 			],
 			"lines": [
 				"I go off-trail mostly. Map, compass, and lots of time looking at the ground.",
-				"Out there, there's no one. You could walk a week and not meet a soul. That's the whole point of wilderness."
+				"Out there, there's no one. You could walk a week and not meet a soul."
 			],
 			"tips": true,
 			"rocks": true
