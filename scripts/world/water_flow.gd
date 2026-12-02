@@ -7,13 +7,14 @@ extends RefCounted
 ##
 ## Made when a region loads, from its Ground layer's terrain (Terrain.RIVER,
 ## CREEK and FALLS run; LAKE is still), so nothing is stored. Each running
-## cell runs away from its water's source: a waterfall in the same water, or
-## else its upstream end, by [constant DOWNSTREAM] for the region or the
-## park's lie (west along a river across the map, and down the map along one
-## that runs up and down it).
+## cell runs toward its water's mouth, the end furthest downstream: by
+## [constant DOWNSTREAM] for the region, else away from a waterfall at one
+## end of it, else the park's lie (west along a river across the map, and
+## down the map along one that runs up and down it).
 ##
 ## Texel: R, G the direction (0.5 + 0.5 * x, y), B how fast (river 0.5,
-## creek 0.8, falls 1), A 1 where it runs.
+## creek 0.8, falls 1), A 1 where it runs (0.8 in a bank's cells beside it,
+## which run but hold no white water).
 
 const Terrain := preload("res://scripts/world/terrain.gd")
 const CELL := 32
@@ -41,8 +42,8 @@ const DOWNSTREAM := {
 
 
 ## The flow map for [param region], or null if nothing in it runs (or it
-## has no terrain to tell). Returns {"tex": ImageTexture, "rects": Array of
-## Rect2 (ground pixels) holding running water}.
+## has no terrain to tell). Returns {"tex": ImageTexture, "cells": the
+## running cells (Vector2i keys), banks beside them included}.
 static func build(region: Region) -> Variant:
 	var ground := region.find_child("Ground", true, false) as TileMapLayer
 	if ground == null or ground.tile_set == null:
@@ -90,16 +91,18 @@ static func build(region: Region) -> Variant:
 	for n: Vector2i in edge:
 		var e: Array = edge[n]
 		var dir: Vector2 = (e[0] as Vector2).normalized() if (e[0] as Vector2).length() > 0.001 else Vector2.DOWN
-		img.set_pixel(n.x, n.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, float(e[1]) / int(e[2]), 1.0))
+		# alpha 0.8: running, but no white water (pale granite on a bank)
+		img.set_pixel(n.x, n.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, float(e[1]) / int(e[2]), 0.8))
 		running[n] = Terrain.RIVER
-	return {"tex": ImageTexture.create_from_image(img), "rects": rects(running)}
+	return {"tex": ImageTexture.create_from_image(img), "cells": running}
 
 
 ## Which way the water runs in each running cell (unit vectors). Each body
-## of running water is walked from its source, a waterfall if it has one, or
-## else its upstream end ([param lean] or the park's lie); the water runs the
-## way that walk goes, smoothed over the cells around, so it keeps one way
-## through bends and where streams join.
+## of running water is walked back from its mouth, its end furthest
+## downstream ([param lean], else away from a waterfall at one end of it,
+## else the park's lie); the water runs down that walk toward the mouth,
+## smoothed over the cells around, so it keeps one way through bends and
+## side streams run into the stream they join.
 static func directions(running: Dictionary, lean: Vector2) -> Dictionary:
 	var out := {}
 	var seen := {}
@@ -122,26 +125,38 @@ static func directions(running: Dictionary, lean: Vector2) -> Dictionary:
 				if running.has(c + d) and not seen.has(c + d):
 					seen[c + d] = true
 					body.append(c + d)
-		# where it starts
-		var sources: Array[Vector2i] = []
-		for c in body:
-			if running[c] == Terrain.FALLS:
-				sources.append(c)
-		if sources.is_empty():
-			var way := lean
-			if way == Vector2.ZERO:
+		# which way it leaves: the region's way, or away from a waterfall at
+		# one end of it, or the park's lie
+		var way := lean
+		if way == Vector2.ZERO:
+			var mid := Vector2.ZERO
+			var falls_mid := Vector2.ZERO
+			var falls := 0
+			for c in body:
+				mid += Vector2(c)
+				if running[c] == Terrain.FALLS:
+					falls_mid += Vector2(c)
+					falls += 1
+			mid /= body.size()
+			if falls > 0 and (mid - falls_mid / falls).length() >= 3.0:
+				way = (mid - falls_mid / falls).normalized()
+			else:
 				var span := hi - lo
 				way = Vector2.LEFT if span.x >= span.y else Vector2.DOWN
-			var best := INF
-			for c in body:
-				best = minf(best, Vector2(c).dot(way))
-			for c in body:
-				if Vector2(c).dot(way) < best + 0.5:
-					sources.append(c)
-		# how far each cell is from the source, along the water
+		# where it leaves (its mouth): the cells furthest that way
+		var best := -INF
+		for c in body:
+			best = maxf(best, Vector2(c).dot(way))
+		var mouth: Array[Vector2i] = []
+		for c in body:
+			if Vector2(c).dot(way) > best - 0.5:
+				mouth.append(c)
+		# how far each cell is from the mouth, along the water: every branch
+		# runs down that, so a side stream runs into the one it joins, and
+		# the water above a waterfall runs toward it
 		var dist := {}
 		var queue: Array[Vector2i] = []
-		for s in sources:
+		for s in mouth:
 			dist[s] = 0
 			queue.append(s)
 		i = 0
@@ -153,13 +168,13 @@ static func directions(running: Dictionary, lean: Vector2) -> Dictionary:
 				if running.has(n) and not dist.has(n):
 					dist[n] = dist[c] + 1
 					queue.append(n)
-		# downhill along that distance, smoothed
+		# down that distance toward the mouth, smoothed
 		var raw := {}
 		for c in body:
 			var g := Vector2.ZERO
 			for d in nb:
 				if dist.has(c + d):
-					g += Vector2(d) * float(dist[c + d] - dist[c])
+					g += Vector2(d) * float(dist[c] - dist[c + d])
 			raw[c] = g
 		for c in body:
 			var sum := Vector2.ZERO
@@ -172,8 +187,23 @@ static func directions(running: Dictionary, lean: Vector2) -> Dictionary:
 	return out
 
 
-## The running cells as rectangles in ground pixels: runs along each row.
-static func rects(running: Dictionary) -> Array[Rect2]:
+## The cells of [param running] (Vector2i keys) as rectangles in ground
+## pixels, runs along each row, leaving out those inside [param skip]'s
+## rectangles (ground pixels, on the same 32 px grid).
+static func rects(running: Dictionary, skip: Array[Rect2] = []) -> Array[Rect2]:
+	if not skip.is_empty():
+		var covered := {}
+		for r in skip:
+			for y in range(int(r.position.y) / CELL, int(r.end.y + CELL - 1) / CELL):
+				for x in range(int(r.position.x) / CELL, int(r.end.x + CELL - 1) / CELL):
+					covered[Vector2i(x, y)] = true
+		var left := {}
+		for cell: Vector2i in running:
+			if not covered.has(cell):
+				left[cell] = running[cell]
+		running = left
+	if running.is_empty():
+		return []
 	var rows := {}
 	for cell: Vector2i in running:
 		if not rows.has(cell.y):

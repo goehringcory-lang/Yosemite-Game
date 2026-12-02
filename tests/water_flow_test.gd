@@ -1,6 +1,7 @@
 extends Node
 ## Headless test of running water (WaterFlow, WaterSurface): a stream runs
-## away from its waterfall and keeps one way round a bend; a river across the
+## away from its waterfall and keeps one way round a bend, a side stream
+## runs into the river it joins, the water above a fall runs toward it; a river across the
 ## map runs west and one down the map runs down it; the Merced runs west
 ## below El Capitan, Bridalveil Creek runs away from the fall, a lake lies
 ## still and a river the ground already runs is left to it; fish rise most at dawn and dusk;
@@ -75,6 +76,21 @@ func _test_directions() -> void:
 	check((dirs[Vector2i(6, 0)] as Vector2).x > 0.9, "a region can say which way is downstream")
 	var rects := WaterFlow.rects(river)
 	check(rects.size() == 2 and rects[0].size == Vector2(12 * 32, 32), "running cells join into rows of ground pixels")
+	check(WaterFlow.rects(river, [Rect2(0, 0, 12 * 32, 32)]).size() == 1, "cells the painted water already covers are left out")
+	# a side stream coming down into a river across the map runs into it
+	var joined := river.duplicate()
+	for y in range(-8, 0):
+		joined[Vector2i(6, y)] = Terrain.CREEK
+	dirs = WaterFlow.directions(joined, Vector2.ZERO)
+	check((dirs[Vector2i(6, -6)] as Vector2).y > 0.7, "a side stream runs into the river it joins")
+	check((dirs[Vector2i(2, 1)] as Vector2).x < -0.7, "and the river still runs west below it")
+	# a fall partway down a long river: the water above runs toward it
+	var with_fall := {}
+	for x in 30:
+		with_fall[Vector2i(x, 0)] = Terrain.RIVER
+	with_fall[Vector2i(14, 0)] = Terrain.FALLS
+	dirs = WaterFlow.directions(with_fall, Vector2.ZERO)
+	check((dirs[Vector2i(22, 0)] as Vector2).x < -0.7 and (dirs[Vector2i(6, 0)] as Vector2).x < -0.7, "the water above a fall runs on toward it")
 
 
 func _test_rises() -> void:
@@ -116,7 +132,7 @@ func _test_regions() -> void:
 	if surface._flow:
 		# north from the fall, up the map, to the Merced
 		var f := _flow_at(Vector2(1104, 400))
-		check(f.a > 0.9 and f.g < 0.4, "Bridalveil Creek runs north to the Merced (%s)" % f)
+		check(f.a > 0.75 and f.g < 0.4, "Bridalveil Creek runs north to the Merced (%s)" % f)
 	await world.go_to_region("mirror_lake", "arrival")
 	for i in 3:
 		await get_tree().process_frame

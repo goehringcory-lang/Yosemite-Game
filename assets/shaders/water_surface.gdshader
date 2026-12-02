@@ -150,7 +150,24 @@ vec4 flow_at(vec2 wp) {
 	float len = length(d);
 	// where two ways meet the filtered direction cancels out: no way there
 	d = len > 0.25 ? d / len : vec2(0.0);
+	// to one of 16 ways: the current's pattern turns about the map's corner,
+	// so a way that wanders by a few degrees from texel to texel would
+	// shear it; this way a straight reach shares one frame and only a bend
+	// changes it
+	if (len > 0.25) {
+		float ang = round(atan(d.y, d.x) / 0.3926991) * 0.3926991;
+		d = vec2(cos(ang), sin(ang));
+	}
 	return vec4(d, f.b, smoothstep(0.35, 0.75, f.a) * smoothstep(0.25, 0.5, len));
+}
+
+// Whether [wp] lies in a stream's own cell (a river, creek or fall), not a
+// bank's beside it: only there is pale paint white water, not granite.
+bool stream_cell(vec2 wp) {
+	ivec2 size = textureSize(flow_tex, 0);
+	ivec2 cell = ivec2(floor((wp - ground_origin) / 32.0));
+	if (cell.x < 0 || cell.y < 0 || cell.x >= size.x || cell.y >= size.y) return false;
+	return texelFetch(flow_tex, cell, 0).a > 0.9;
 }
 
 // How fast the water runs, in art pixels a second.
@@ -299,7 +316,7 @@ void fragment() {
 	float run = flow.a;
 	if (guv.x >= 0.0 && guv.y >= 0.0 && guv.x <= 1.0 && guv.y <= 1.0) {
 		vec4 g = texture(ground_tex, guv);
-		if (run > 0.5 && g.a > 0.5 && snow < 0.3 && waterness(g.rgb) <= 0.5 && is_foam(g.rgb)) {
+		if (run > 0.5 && g.a > 0.5 && snow < 0.3 && waterness(g.rgb) <= 0.5 && stream_cell(wp) && is_foam(g.rgb)) {
 			// a stream's painted white water, if nothing stands on it (a
 			// waterfall's ribbon, its mist, snow or a pale shirt are not it)
 			here = untint(screen_at(wp));
@@ -336,7 +353,8 @@ void fragment() {
 		for (int i = 0; i < 8; i++) {
 			if (i >= ripple_count) break;
 			vec4 rp = ripples[i];
-			float rr = ring_at((wp - rp.xy) * vec2(0.5, 0.85), rp.z, 0.8 + 0.8 * rp.w);
+			vec2 ctr = rp.xy + flow.xy * run_speed(flow.z) * rp.z * run * 2.0;
+			float rr = ring_at((wp - ctr) * vec2(0.5, 0.85), rp.z, 0.8 + 0.8 * rp.w);
 			c = mix(c, vec3(1.0), rr * 0.5 * rp.w);
 		}
 		COLOR = vec4(c / (1.0 + sun_light), 1.0);
@@ -483,7 +501,7 @@ void fragment() {
 			}
 		}
 		// Fish rising: now and then a dimple and two rings on the open water,
-		// most at dawn and dusk; in a stream the rings drift away with it.
+		// most at dawn and dusk.
 		if (rises > 0.0) {
 			vec2 cell = floor(ap / 24.0);
 			float h = hash2(cell + 91.0);
@@ -492,7 +510,6 @@ void fragment() {
 			float age = (beat - cyc) * 2.5;
 			if (hash2(cell + cyc * 2.13 + 5.0) < rises * 0.15) {
 				vec2 ctr = (cell + 0.2 + 0.6 * vec2(hash2(cell + cyc + 1.3), hash2(cell + cyc + 8.1))) * 24.0;
-				ctr += flow.xy * run_speed(flow.z) * age * run;
 				vec2 to = (ap - ctr) * vec2(1.0, 1.7);
 				float ring = ring_at(to, age, 1.4);
 				c += vec3(0.8, 0.9, 0.98) / max(tint, vec3(0.3)) * ring * (0.2 + 0.18 * daylight);

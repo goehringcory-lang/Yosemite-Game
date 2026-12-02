@@ -132,6 +132,8 @@ func _process(_delta: float) -> void:
 			_mat.set_shader_parameter("ground_size", _ground.texture.get_size())
 			_water = water_rects(_ground.texture.resource_path)
 			_set_flow(region as Region)
+	# rings keep spreading (and going) while no water is in view
+	_update_rings(_delta)
 	if _ground == null or (region as Region).indoors:
 		visible = false
 		return
@@ -209,7 +211,6 @@ func _process(_delta: float) -> void:
 	if run_key != _last_run_key:
 		_last_run_key = run_key
 		_mat.set_shader_parameter("run_flow", Seasons.snowmelt(-1, -1))
-	_update_rings(_delta)
 	var tint := _tint_color()
 	if tint != _last_tint:
 		_last_tint = tint
@@ -289,8 +290,10 @@ func _set_flow(region: Region) -> void:
 	_mat.set_shader_parameter("flow_tex", tex)
 	_mat.set_shader_parameter("flow_size", Vector2(tex.get_size()) * WaterFlow.CELL)
 	if _water != null:
+		# the streams' white water, where the painted water's cells don't
+		# already cover it (drawn twice, it cost twice)
 		var all: Array[Rect2] = (_water as Array[Rect2]).duplicate()
-		all.append_array(_flow.rects)
+		all.append_array(WaterFlow.rects(_flow.cells, _water as Array[Rect2]))
 		_water = all
 
 
