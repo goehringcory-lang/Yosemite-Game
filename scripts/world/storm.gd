@@ -13,9 +13,10 @@ static func rain() -> float:
 	return clampf(Weather.rain_now(), 0.0, 1.0)
 
 
-## How hard snow is falling now (0..1).
+## How hard snow is falling now (0..1), as far as the day's storm has come
+## in or cleared (Weather.storm_shape).
 static func snow() -> float:
-	return clampf(float(Weather.today().snow), 0.0, 1.0)
+	return clampf(Weather.snow_now(), 0.0, 1.0)
 
 
 ## How much the storm takes the sun out of the light (0 a fair day, 1 the
@@ -44,7 +45,7 @@ static func murk() -> float:
 static func electric() -> bool:
 	if Climate.shower() >= 0.3:
 		return true
-	return GameClock.season != GameClock.Season.WINTER and float(Weather.today().rain) >= 0.85
+	return GameClock.season != GameClock.Season.WINTER and Weather.rain_now() >= 0.85
 
 
 ## Any rain at all reads as a rainy day; it deepens with how hard it falls.

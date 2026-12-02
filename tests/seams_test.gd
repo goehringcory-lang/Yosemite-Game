@@ -443,9 +443,11 @@ func _check_backdrop() -> void:
 	# darker the deeper in
 	check(woods._shade(0.0).get_luminance() > woods._shade(150.0).get_luminance() and woods._shade(150.0).get_luminance() > woods._shade(600.0).get_luminance(),
 			"the woods darken away from the maps")
-	# the year turns them: snow on the firs and a white floor in late winter
+	# the year turns them: snow on the firs while it lies (not by the
+	# calendar alone) and a white floor in late winter
 	var summer_fir := SeamBackdrop._picture("tree_white_fir", GameClock.Season.SUMMER)
-	check(summer_fir != SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER), "the woods' firs carry snow in winter")
+	check(summer_fir != SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER, true), "the woods' firs carry snow while it lies")
+	check(summer_fir == SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER, false), "and stand green in a winter with none yet")
 	var summer_floor := woods._floor
 	GameClock.season = GameClock.Season.WINTER
 	GameClock.day = 26
@@ -456,7 +458,7 @@ func _check_backdrop() -> void:
 			break
 		woods._process(0.0)
 	check(woods._floor != summer_floor and woods._snowy, "and the woods' floor whitens with it")
-	check(woods._under.any(func(item: Array) -> bool: return item[0] == SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER)), "with the winter firs standing on it")
+	check(woods._under.any(func(item: Array) -> bool: return item[0] == SeamBackdrop._picture("tree_white_fir", GameClock.Season.WINTER, true)), "with the snowy firs standing on it")
 	woods.cover(Rect2())
 	check(not woods.visible and not woods.is_processing(), "no seam, no woods")
 	GameClock.season = GameClock.Season.SUMMER

@@ -11,6 +11,10 @@ extends Node2D
 ## so nothing needs to know where the drifts are. It draws on the painted
 ## ground's layer, so trees, people and their shadows all draw over the
 ## tracks. Works the same on both renderers.
+##
+## Out of the snow, steps across a meadow ([method trample], from Footfall)
+## leave a faint trail of flattened grass, a shade darker, that springs back
+## in a few seconds.
 
 ## Snow cover below which nobody leaves tracks.
 const MIN_SNOW := 0.25
@@ -39,6 +43,14 @@ var _walkers := {}
 var _redraw_wait := 0.0
 var _region: Node
 var _on := false
+## Flattened grass: position, which foot, and when.
+const GRASS_LIFE := 6.0
+const GRASS_MAX := 96
+const GRASS_DENT := Color(0.8, 0.86, 0.72)
+var _gpos := PackedVector2Array()
+var _gside := PackedFloat32Array()
+var _gborn := PackedFloat32Array()
+var _gnext := 0
 ## Set over a seam, so the region_changed that follows keeps the tracks.
 var _crossed := false
 
@@ -59,6 +71,7 @@ func _ready() -> void:
 	mul.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mul
 	visible = false
+	add_to_group("footprints")
 	var world := get_parent()
 	if world and world.has_signal("region_changed"):
 		world.region_changed.connect(_on_region_changed.unbind(1))
@@ -81,10 +94,38 @@ func _on_seam_crossed(shift: Vector2) -> void:
 	_crossed = true
 	for i in _pos.size():
 		_pos[i] += shift
+	for i in _gpos.size():
+		_gpos[i] += shift
 	for id: int in _walkers:
 		var last: Array = _walkers[id]
 		last[0] += shift
 	queue_redraw()
+
+
+## A step across a meadow at [param at] ([param foot] -1 or +1): the grass
+## lies flat there a few seconds.
+func trample(at: Vector2, foot: float) -> void:
+	if _gpos.size() < GRASS_MAX:
+		_gpos.append(at)
+		_gside.append(foot)
+		_gborn.append(_time)
+	else:
+		_gpos[_gnext] = at
+		_gside[_gnext] = foot
+		_gborn[_gnext] = _time
+		_gnext = (_gnext + 1) % GRASS_MAX
+	if not visible:
+		visible = true
+		_redraw_wait = 0.0
+
+
+## How much grass lies flattened now (for tests).
+func trampled_count() -> int:
+	var n := 0
+	for born in _gborn:
+		if _time - born < GRASS_LIFE:
+			n += 1
+	return n
 
 
 ## How many prints are in the snow now (for tests).
@@ -97,6 +138,10 @@ func print_count() -> int:
 
 
 func clear() -> void:
+	_gpos.clear()
+	_gside.clear()
+	_gborn.clear()
+	_gnext = 0
 	_pos.clear()
 	_side.clear()
 	_upright.clear()
@@ -117,16 +162,24 @@ func _process(delta: float) -> void:
 		return
 	var region: Node = world.region
 	var on: bool = region != null and not region.indoors and Seasons.snow_cover() >= MIN_SNOW
-	if on != _on:
-		_on = on
-		visible = on
-		if not on:
-			clear()
-	if not on:
-		return
 	if region != _region:
 		_region = region
 		z_index = _ground_z(region)
+	var grass := not _gborn.is_empty() and _time - _gborn[(_gnext - 1 + _gborn.size()) % _gborn.size()] < GRASS_LIFE
+	if on != _on:
+		_on = on
+		if not on:
+			clear()
+	if visible != (on or grass):
+		visible = on or grass
+		queue_redraw()
+	if not on:
+		if grass:
+			_redraw_wait -= delta
+			if _redraw_wait <= 0.0:
+				_redraw_wait = 0.25
+				queue_redraw()
+		return
 	if _walkers.size() > 64:
 		for id: int in _walkers.keys():
 			if not is_instance_id_valid(id):
@@ -193,6 +246,17 @@ func _add(at: Vector2, foot: float, upright: bool) -> void:
 
 
 func _draw() -> void:
+	# flattened grass: a 2x1 dent a step, springing back in three steps
+	for i in _gpos.size():
+		var age := _time - _gborn[i]
+		if age >= GRASS_LIFE:
+			continue
+		var c := GRASS_DENT.lerp(Color.WHITE, floorf(age / GRASS_LIFE * 3.0) / 3.0)
+		var p := _gpos[i].floor()
+		draw_rect(Rect2(p + Vector2(-1 + _gside[i] * 2.0, -1), Vector2(3, 2)), c)
+		draw_rect(Rect2(p + Vector2(_gside[i] * 2.0, -3), Vector2(1, 2)), c)
+	if not _on:
+		return
 	var life := _life()
 	for i in _pos.size():
 		var age := _time - _born[i]

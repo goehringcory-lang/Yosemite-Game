@@ -54,7 +54,7 @@ const FESTIVALS := [
 	{"id": "wildflower_walk", "name": "The Wildflower Walk", "season": 0, "day": 12, "hours": [9, 13],
 		"host": "enid_michael",
 		"lines": [
-			"You came! Good. We walk slowly and we look closely. That's the whole of it.",
+			"You came! Good. We walk slowly and we look closely.",
 			"See the miner's lettuce, the leaf wrapped right around the stem? The forty-niners ate it against scurvy. Taste one.",
 			"And that's a shooting star, nodding over the wet ground. Every flower here had a name before mine, remember.",
 		],
@@ -624,7 +624,8 @@ func _light_megatron(box: DialogueBox, player: Node, lines: Array[Dictionary]) -
 		return
 	await box.say([
 		{"speaker": cobble, "text": "Hold the cocoa! Before he goes up. This year somebody else has the match.", "mood": "happy"},
-		{"speaker": "", "text": "Cobble pushes through the crowd with a torch: a lodgepole stick wrapped in an old wool sock and dipped in bacon grease from the kitchen. He lights it off a lantern and puts it in your hand. He stands on the sand by the pool, the crew has the river buckets lined up, and the granite round him is wetted down."},
+		{"speaker": "", "text": "Cobble pushes through the crowd with a torch: a lodgepole stick wrapped in an old wool sock and dipped in bacon grease from the kitchen. He lights it off a lantern and puts it in your hand."},
+		{"speaker": "", "text": "Megatron stands on the sand by the pool. The crew has the river buckets lined up, and the granite around him is wetted down."},
 		{"speaker": cobble, "text": "Twelve cans and a bottle. A deal's a deal. Feet first, so he goes up slow.", "mood": "happy"},
 	])
 	var pick := await box.choose("Megatron waits, eleven feet of cardboard and pie tins. The whole camp is watching you.",
@@ -642,7 +643,7 @@ func _light_megatron(box: DialogueBox, player: Node, lines: Array[Dictionary]) -
 		lines.append({"speaker": "", "text": "You don't wait for anybody. You touch the torch to his cardboard feet, and somebody yells \"HEY, the countdown!\" and then everybody laughs."})
 	lines.append({"speaker": "", "text": "The flame catches the packing tape first, then the boxes. It climbs his legs, his belly, the pie-tin eyes, and Megatron goes up all at once, a bear of fire against the dark of the canyon, sparks riding up over the White Cascade."})
 	lines.append({"speaker": cobble, "text": "Ha! Look at him go! Now the toast. One sip each, crew first, and you're crew.", "mood": "laugh"})
-	lines.append({"speaker": "", "text": "The whiskey goes round. Cobble raises the bottle to the fire and doesn't say anything, and nobody needs him to."})
+	lines.append({"speaker": "", "text": "The whiskey goes around. Cobble raises the bottle to the fire and doesn't say anything, and nobody needs him to."})
 
 
 ## Megatron catches: the party counts as had (so the camp's dressing puts

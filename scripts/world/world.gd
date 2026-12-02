@@ -197,6 +197,9 @@ func _ready() -> void:
 	day_log = DayLog.new()
 	add_child(day_log)
 	add_child(Critters.new())
+	# the birds overhead, and the insects, rising trout and glowworms
+	add_child(SkyLife.new())
+	add_child(SmallLife.new())
 	add_child(Bears.new())
 	add_child(Deer.new())
 	add_child(Bobcats.new())
@@ -218,6 +221,7 @@ func _ready() -> void:
 	add_child(Rustle.new())
 	add_child(Footprints.new())
 	add_child(Breath.new())
+	add_child(CanopyFall.new())
 	add_child(Wind.new())
 	add_child(StringLights.new())
 	player.add_child(Lantern.new())
@@ -1066,6 +1070,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SunShadows.attach(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)
+			Hearths.attach(made)
 			remove_child(made)
 		2:
 			# the lit material and wind sway, sprite by sprite (most of the

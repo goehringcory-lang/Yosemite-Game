@@ -46,7 +46,7 @@ const LINES := {
 		"Nearly there, I'd say. That gap's been breathing cold all season. Ask Clark. He's been up there more than he lets on.",
 	],
 	"dick_leonard": [
-		"Rumor at the Camp 4 fire: the Guardian lives in a cave in the talus behind the Ahwahnee and comes down at night for the hotel's leftovers. Nobody's ever seen it. Climbers will say anything after the second pot of coffee.",
+		"Rumor at the climbers' fire: the Guardian lives in a cave in the talus behind the Ahwahnee and comes down at night for the hotel's leftovers. Nobody's ever seen it. Climbers will say anything after the second pot of coffee.",
 		"A fellow scrambled up the talus behind the Ahwahnee looking for the Guardian's cave. Found a wall of stacked stones with a crack breathing cold air, and came straight back down. Said it felt like knocking on a stranger's door.",
 		"Word is the stones behind the Ahwahnee are frosting over, any season. It's like the top of a long route: the hard part's behind you, and you're not up yet.",
 	],

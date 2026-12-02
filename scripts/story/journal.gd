@@ -982,7 +982,7 @@ func _achievement_hint() -> String:
 			best_share = share
 			best = achievement
 	if best.is_empty():
-		return "Every one of them. Nobody knows the park like you."
+		return "You've earned every honor. Nobody knows the park like you."
 	return "%s: %s" % [best.name, best.how]
 
 
@@ -1040,7 +1040,7 @@ func _homestead() -> void:
 	_heading("Your homestead at Lamon's place: %s" % Camp.residency_name())
 	_line(Camp.residency_line())
 	if Camp.home_count() == 0:
-		_line("Everything people give you for your cabin, your camp and your gear tent counts. The longer you stay and the more you put into the place, the more it's home.", DIM)
+		_line("Everything people give you for your cabin, camp and gear tent counts. The longer you stay, the more it feels like home.", DIM)
 	var fresh := Camp.unseen_names()
 	if not fresh.is_empty():
 		_line("New, waiting for you to go and see: %s." % ", ".join(fresh), HEADING)
@@ -1059,6 +1059,8 @@ func _camp() -> void:
 	_home_list(Camp.PIECES)
 	if not Camp.has("summit_cairn") and Camp.PIECES.any(func(p: Dictionary) -> bool: return p.id == "summit_cairn"):
 		_sub("A stone for every summit you stand on.")
+	if not Camp.has("curio_shelf") and Camp.PIECES.any(func(p: Dictionary) -> bool: return p.id == "curio_shelf"):
+		_sub("Some of what lies off the trails is worth keeping, not trading: it would want a shelf.")
 	var keepsakes := Camp.keepsakes()
 	if not keepsakes.is_empty():
 		var names := PackedStringArray()
@@ -1094,7 +1096,7 @@ func _home_list(list: Array[Dictionary]) -> void:
 		if Camp.has(thing.id):
 			var who := Camp.giver_name(thing)
 			_check_line(true, "%s%s" % [thing.name, " · from %s" % who if who != "" else ""])
-		elif thing.id != "summit_cairn":
+		elif thing.quest != "": # (the summit cairn and curio shelf come from what you do)
 			waiting.append(thing)
 	if waiting.is_empty():
 		return
@@ -2043,7 +2045,8 @@ func _finds() -> void:
 	if Finds.count() == 0 and rumors.is_empty():
 		_line("Things turn up off the beaten path: stuck gear at the foot of a wall, something left behind in the trees. Wander, and look closely.", DIM)
 	for find: Dictionary in rumors:
-		_line(("Seen: " if Finds.is_cache(find) else "Heard: ") + str(find.rumor), DIM)
+		var how := "Noted: " if find.get("noted", false) else ("Seen: " if Finds.is_cache(find) else "Heard: ")
+		_line(how + str(find.rumor), DIM)
 
 
 ## The summits you've stood on, highest first, and how to reach the rest.

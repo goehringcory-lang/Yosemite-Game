@@ -50,7 +50,7 @@ const LOADING := [
 ]
 const ON_TRAIL := [
 	"Stay on the uphill side and stand still, if you would. Mules mind you better from up there.",
-	"Step off the trail on the uphill side and let us by. Thank you kindly.",
+	"Step off the trail on the uphill side and let us by. Thanks.",
 	"Supplies for %s. We'll be there before lunch if nobody sits down in the creek.",
 	"That's Tule up front, then Rosie, Biscuit, Juniper and Dot. Dot has opinions.",
 	"Heading for %s. The mules know this trail better than I do.",

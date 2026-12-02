@@ -269,7 +269,7 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 		_lay_out()
 
 
-## The woods turn with the year: the firs and cedars carry snow in winter,
+## The woods turn with the year: the firs and cedars carry snow while it lies,
 ## the ferns go gold in fall, and the floor whitens while snow lies (only
 ## the floor and shade change for that, not the trees). Woods being worked
 ## out a few rows a frame get their next rows.
@@ -323,10 +323,10 @@ func _heights() -> Array[int]:
 ## deep as its height brings), or where the player is when none are named.
 func _snow() -> float:
 	if _places.is_empty():
-		return Seasons.snow_cover()
+		return Seasons.snow_now()
 	var most := 0.0
 	for place: Array in _places:
-		most = maxf(most, Seasons.snow_cover(-1, -1, -1, place[0], place[1]))
+		most = maxf(most, Seasons.snow_now(-1.0, place[0], place[1]))
 	return most
 
 
@@ -473,6 +473,8 @@ func _begin_layout() -> void:
 	var season := clampi(GameClock.season, 0, 3)
 	_snowy = _snow() > SNOW_FLOOR
 	_floor = _floor_texture(_snowy)
+	# the branches hold snow as the trees on the maps do (SeasonalDressing)
+	var laden := SeasonalDressing.snow_on_branches(_snow()) >= SeasonalDressing.TREE_SNOW
 	# What the camera can see (it stops at the edges of rect), on the art's
 	# two-pixel grain like everything standing on the maps.
 	_area = Rect2((_rect.position / 2.0).floor() * 2.0, (_rect.size / 2.0).ceil() * 2.0 + Vector2(2, 2))
@@ -499,10 +501,10 @@ func _begin_layout() -> void:
 		var pair := woods_for(feet)
 		var trees: Array[Texture2D] = []
 		for tree_name: String in pair[0]:
-			trees.append(_picture(tree_name, season))
+			trees.append(_picture(tree_name, season, laden))
 		var brush: Array[Texture2D] = []
 		for plant: Array in pair[1]:
-			brush.append(_picture(plant[0], season))
+			brush.append(_picture(plant[0], season, laden))
 		woods.append(trees)
 		brushes.append(brush)
 		kinds.append(pair[1])
@@ -885,18 +887,19 @@ static func _snap(at: Vector2) -> Vector2:
 	return (at / 2.0).round() * 2.0
 
 
-## [param tex_name]'s picture for [param season] (the conifers' winter
-## drawings carry snow, the brush turns in fall).
-static func _picture(tex_name: String, season: int) -> Texture2D:
+## [param tex_name]'s picture for [param season] (the conifers' snowy
+## drawings while [param snowy] snow lies, in any season, as on the maps;
+## the brush turns in fall).
+static func _picture(tex_name: String, season: int, snowy := false) -> Texture2D:
 	if "/" in tex_name:
 		# the high country's krummholz under snow (tools/art32/snow_top.py)
 		var winter := "res://assets/sprites/%s/seasons/%s_winter.png" % [tex_name.get_base_dir(), tex_name.get_file()]
-		if season == 3 and ResourceLoader.exists(winter):
+		if snowy and ResourceLoader.exists(winter):
 			return load(winter)
 		return load("res://assets/sprites/" + tex_name + ".png")
-	var look: Array = SeasonalDressing._look_for(tex_name)
-	if not look.is_empty() and look[season] != null:
-		return look[season]
+	var tex := SeasonalDressing.pick(tex_name, season, 1.0 if snowy else 0.0)
+	if tex != null:
+		return tex
 	return load(SPRITE_DIR + tex_name + ".png")
 
 

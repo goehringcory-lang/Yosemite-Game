@@ -91,8 +91,8 @@ func test_trail_sense_and_park_walker(world: Node) -> void:
 	# Verify Park Walker stacks with Muir's Stride on player speed
 	var player: Player = world.player
 	Input.action_press("move_right")
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in 8: # up to pace (a few ticks)
+		await get_tree().physics_frame
 	var walker_speed := player.velocity.length()
 	Input.action_release("move_right")
 	await get_tree().physics_frame
@@ -101,8 +101,8 @@ func test_trail_sense_and_park_walker(world: Node) -> void:
 	Perks.note("mornings", 14)
 	check(Perks.has("muirs_stride"), "14 mornings earns Muir's Stride")
 	Input.action_press("move_right")
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in 8: # up to pace (a few ticks)
+		await get_tree().physics_frame
 	var stacked_speed := player.velocity.length()
 	Input.action_release("move_right")
 	await get_tree().physics_frame

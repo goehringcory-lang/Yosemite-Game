@@ -457,8 +457,7 @@ func _update_uniforms() -> void:
 	var daylight := Sun.daylight()
 	var golden := Sun.golden()
 	var night := Sun.night()
-	var weather := Weather.today()
-	var clear: float = 1.0 - float(weather.clouds) * 0.7
+	var clear: float = 1.0 - Weather.clouds_now() * 0.7
 
 	# Active tint on the world canvas (for albedo recovery in composite).
 	var world_tint := Color.WHITE
@@ -806,8 +805,7 @@ func _draw_scene() -> void:
 		var day := Sun.daylight()
 		if day > 0.05:
 			var golden := Sun.golden()
-			var weather := Weather.today()
-			var clear: float = 1.0 - float(weather.clouds) * 0.65
+			var clear: float = 1.0 - Weather.clouds_now() * 0.65
 			var win_col := Color(0.85, 0.92, 1.0).lerp(Color(1.0, 0.74, 0.42), golden)
 			var win_gain := day * clear * (0.9 + 0.5 * golden)
 			var hdr := Color(win_col.r * win_gain, win_col.g * win_gain, win_col.b * win_gain, 1.0)

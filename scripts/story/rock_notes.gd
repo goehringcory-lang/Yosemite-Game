@@ -145,6 +145,9 @@ func dress(region: Region) -> void:
 	for entry in in_region(region.region_id):
 		if not entry.has("pos"):
 			continue
+		# a few rock notes have a line of cairns off the trail, like finds
+		for at: Array in entry.get("cairns", []):
+			FindCairn.lay(region, Vector2(at[0], at[1]))
 		var spot := RockSpot.new()
 		spot.note_id = entry.id
 		spot.name = "Rock_" + entry.id

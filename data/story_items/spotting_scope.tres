@@ -7,5 +7,5 @@
 script = ExtResource("2_item")
 id = "spotting_scope"
 display_name = "Spotting Scope"
-description = "Search and Rescue's retired spotting scope, borrowed from the El Cap Meadow scope crowd with Mateo's blessing. Carry it up to Vogelsang for Space Camp, and back down to Mateo when the camps close."
+description = "Search and Rescue's retired spotting scope, borrowed from the El Capitan Meadow scope crowd with Mateo's blessing. Carry it up to Vogelsang for Space Camp, and back down to Mateo when the camps close."
 icon = ExtResource("1_icon")

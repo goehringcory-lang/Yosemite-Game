@@ -97,6 +97,13 @@
 			"pos": [
 				1536.0,
 				1384.0
+			],
+			"ducks": true,
+			"cairns": [
+				[
+					1536,
+					1304
+				]
 			]
 		},
 		{
@@ -391,6 +398,13 @@
 			"pos": [
 				2552.0,
 				1376.0
+			],
+			"ducks": true,
+			"cairns": [
+				[
+					2656,
+					1376
+				]
 			]
 		},
 		{
@@ -571,6 +585,21 @@
 			"pos": [
 				3224.0,
 				1256.0
+			],
+			"ducks": true,
+			"cairns": [
+				[
+					3296,
+					688
+				],
+				[
+					3280,
+					904
+				],
+				[
+					3232,
+					1056
+				]
 			]
 		},
 		{
@@ -922,6 +951,118 @@
 			"pos": [
 				4736,
 				1672
+			]
+		},
+		{
+			"id": "rock_el_cap_moraine",
+			"region": "el_capitan_meadow",
+			"kind": "moraine",
+			"title": "The El Capitan moraine",
+			"text": "A low ridge of mixed rubble and boulders crosses the Valley floor near El Capitan, half buried in trees. It's a moraine, dumped where the last big glacier in the Valley stopped and melted back. Behind it, meltwater pooled into a long, shallow lake.",
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				1680,
+				1056
+			]
+		},
+		{
+			"id": "rock_lake_yosemite",
+			"region": "leidig_meadow",
+			"kind": "lake_floor",
+			"title": "Lake Yosemite's floor",
+			"text": "Why is the Valley floor so flat? After the ice melted back, a long lake filled the Valley behind the El Capitan moraine. Rivers and rockfall slowly filled it with sand and silt, hundreds of feet deep, and the meadows grew on the old lake bottom. Dig almost anywhere here and you'd find lake sand.",
+			"spot": {
+				"near": "meadow"
+			},
+			"pos": [
+				1360,
+				648
+			]
+		},
+		{
+			"id": "rock_mirror_lake_filling",
+			"region": "mirror_lake",
+			"kind": "lake_floor",
+			"title": "Mirror Lake filling in",
+			"text": "Mirror Lake is a lake on its way to being a meadow. Each spring Tenaya Creek carries in more sand and gravel, and the shallow edges grow grass and willows. By late summer much of it is a sandy flat. In time it will look like every other meadow on the Valley floor, which were lakes once too.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				576,
+				928
+			]
+		},
+		{
+			"id": "rock_happy_isles_rockfall",
+			"region": "happy_isles",
+			"kind": "rockfall",
+			"title": "The 1996 Happy Isles rockfall",
+			"text": "In July 1996, two great slabs broke off the cliff above, near Glacier Point, and fell more than 1,600 feet. The blast of air they pushed ahead of them flattened about a thousand trees across Happy Isles. Look for the broken, sun-bleached trunks, all lying the same way, and the pale boulders among them.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				504,
+				504
+			]
+		},
+		{
+			"id": "rock_curry_rockfall",
+			"region": "curry_village",
+			"kind": "rockfall",
+			"title": "Rock off Glacier Point",
+			"text": "Pale boulders sit at the foot of the cliff behind the cabins. The face above, below Glacier Point, sheds sheets of granite every few years; in 2008 a rockfall here closed hundreds of cabins for good. The cliff isn't falling down so much as peeling, one thin shell at a time.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2168,
+				2336
+			]
+		},
+		{
+			"id": "rock_royal_arches",
+			"region": "the_ahwahnee",
+			"kind": "exfoliation",
+			"title": "The Royal Arches",
+			"text": "Those great curved bands across the cliff behind the hotel are the Royal Arches: sheets of granite, some hundreds of feet long, peeling away like the layers of an onion. Granite that formed deep underground expands a little once the rock above it wears away, and cracks into shells along its curves.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				584,
+				536
+			]
+		},
+		{
+			"id": "rock_bridalveil_hanging",
+			"region": "bridalveil_fall",
+			"kind": "hanging_valley",
+			"title": "Bridalveil's hanging valley",
+			"text": "Bridalveil Creek doesn't come down a canyon. It runs along gently on the rim, then leaps 620 feet off the cliff. The big glacier that carved the Valley cut down far deeper than the little side streams could, and left their valleys hanging high on the wall, so their creeks fall the rest of the way.",
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				920,
+				664
+			]
+		},
+		{
+			"id": "rock_yosemite_falls_hanging",
+			"region": "yosemite_village",
+			"kind": "hanging_valley",
+			"title": "Yosemite Creek's leap",
+			"text": "Yosemite Creek wanders across the high country for miles, then drops 2,425 feet in three steps: Upper Yosemite Fall, the cascades, and Lower Yosemite Fall. Its valley was left hanging when the glaciers deepened the main Valley below it, and the creek never caught up.",
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1184,
+				280
 			]
 		}
 	]

@@ -98,8 +98,7 @@ func rainbow_time() -> bool:
 	var hour := GameClock.minutes / 60.0
 	if hour < hours.x or hour > hours.y:
 		return false
-	var weather := Weather.today()
-	return weather.rain <= 0.0 and weather.snow <= 0.0 and weather.clouds < 0.6
+	return Weather.rain_now() <= 0.0 and Weather.snow_now() <= 0.0 and Weather.clouds_now() < 0.6
 
 
 func _bow_in_view() -> bool:

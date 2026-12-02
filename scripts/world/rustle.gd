@@ -26,6 +26,13 @@ var _plant_grid: Dictionary = {}
 var _region: Node
 var _sound_wait := 0.0
 var _last_feet := Vector2.INF
+## How often to look at everyone else's feet (seconds), and how far from the
+## player they still count (world pixels).
+const OTHERS_EVERY := 0.15
+const OTHERS_REACH := 420.0
+var _others_wait := 0.0
+## Walker id -> where their feet were last look.
+var _others := {}
 
 
 ## The plants in the current region (for tests).
@@ -47,24 +54,12 @@ func _process(delta: float) -> void:
 		if feet.distance_squared_to(_last_feet) > 1.0:
 			var moving_right := feet.x >= _last_feet.x if _last_feet != Vector2.INF else true
 			_last_feet = feet
-			var local_feet := (_region as Node2D).to_local(feet) if _region is Node2D else feet
-			var cx0 := floori((local_feet.x - REACH.x) / GRID_CELL)
-			var cx1 := floori((local_feet.x + REACH.x) / GRID_CELL)
-			var cy0 := floori((local_feet.y - REACH.y) / GRID_CELL)
-			var cy1 := floori((local_feet.y + REACH.y) / GRID_CELL)
-			var dir := 1.0 if moving_right else -1.0
-			for cy in range(cy0, cy1 + 1):
-				for cx in range(cx0, cx1 + 1):
-					var bucket: Variant = _plant_grid.get(Vector2i(cx, cy))
-					if bucket == null:
-						continue
-					for entry: Array in bucket:
-						var sprite: Sprite2D = entry[0]
-						if not is_instance_valid(sprite):
-							continue
-						var base: Vector2 = entry[1]
-						if absf(base.x - local_feet.x) <= REACH.x and absf(base.y - local_feet.y) <= REACH.y and not _swaying.has(sprite):
-							brush(sprite, dir)
+			_brush_near(feet, 1.0 if moving_right else -1.0, true)
+		# people and animals walking by brush the plants too (quietly)
+		_others_wait -= delta
+		if _others_wait <= 0.0:
+			_others_wait = OTHERS_EVERY
+			_brush_others(feet)
 	if not _swaying.is_empty():
 		for sprite: Sprite2D in _swaying.keys():
 			if not is_instance_valid(sprite):
@@ -80,10 +75,55 @@ func _process(delta: float) -> void:
 			sprite.skew = sway.dir * LEAN * sin(t * TAU * ROCKS / 2.0) * (1.0 - t) * (1.0 - t)
 
 
-## Sets [param sprite] swaying, leaning toward [param direction] (+1 right).
-func brush(sprite: Sprite2D, direction := 1.0) -> void:
+## Sways the plants within reach of [param feet] (world position) that
+## aren't swaying already, leaning toward [param dir].
+func _brush_near(feet: Vector2, dir: float, loud: bool) -> void:
+	var local_feet := (_region as Node2D).to_local(feet) if _region is Node2D else feet
+	var cx0 := floori((local_feet.x - REACH.x) / GRID_CELL)
+	var cx1 := floori((local_feet.x + REACH.x) / GRID_CELL)
+	var cy0 := floori((local_feet.y - REACH.y) / GRID_CELL)
+	var cy1 := floori((local_feet.y + REACH.y) / GRID_CELL)
+	for cy in range(cy0, cy1 + 1):
+		for cx in range(cx0, cx1 + 1):
+			var bucket: Variant = _plant_grid.get(Vector2i(cx, cy))
+			if bucket == null:
+				continue
+			for entry: Array in bucket:
+				var sprite: Sprite2D = entry[0]
+				if not is_instance_valid(sprite):
+					continue
+				var base: Vector2 = entry[1]
+				if absf(base.x - local_feet.x) <= REACH.x and absf(base.y - local_feet.y) <= REACH.y and not _swaying.has(sprite):
+					brush(sprite, dir, loud)
+
+
+## Everyone else walking about near the player (the Footprints group: the
+## people, deer and bears) brushes past plants as they go.
+func _brush_others(centre: Vector2) -> void:
+	var seen := {}
+	for walker: Node in get_tree().get_nodes_in_group(Footprints.GROUP):
+		var body := walker as Node2D
+		if body == null or not body.is_visible_in_tree():
+			continue
+		var at := body.global_position
+		if at.distance_squared_to(centre) > OTHERS_REACH * OTHERS_REACH:
+			continue
+		var id := body.get_instance_id()
+		seen[id] = true
+		var last: Vector2 = _others.get(id, at)
+		_others[id] = at
+		if at.distance_squared_to(last) > 1.0 and at.distance_squared_to(last) < 900.0:
+			_brush_near(at, 1.0 if at.x >= last.x else -1.0, false)
+	for id: int in _others.keys():
+		if not seen.has(id):
+			_others.erase(id)
+
+
+## Sets [param sprite] swaying, leaning toward [param direction] (+1 right),
+## with a rustle if [param loud].
+func brush(sprite: Sprite2D, direction := 1.0, loud := true) -> void:
 	_swaying[sprite] = {"time": SWAY_TIME, "dir": direction}
-	if _sound_wait <= 0.0:
+	if loud and _sound_wait <= 0.0:
 		_sound_wait = SOUND_GAP
 		Sound.play("rustle", -6.0, 0.15)
 
@@ -97,6 +137,7 @@ func _collect() -> void:
 	_plants.clear()
 	_plant_grid.clear()
 	_last_feet = Vector2.INF
+	_others.clear()
 	# Stand anything still swaying up straight, or it stays leaning where you
 	# left it (beside you across a seam, or when you come back).
 	for sprite in _swaying:
