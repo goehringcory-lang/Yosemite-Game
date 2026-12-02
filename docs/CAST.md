@@ -134,7 +134,7 @@ The main-line climbs climb the **Yosemite Decimal System** one grade at a time, 
 Gear arrives in the order the routes need it, and a quest can hand over gear as each of its steps is finished (a step's `gear` key). `tests/cast_test.tscn` plays the chain and checks every climb's gear is in hand when it comes up.
 
 ```
-★ 1  The Guidebook ........ Clark sends you to the Curry Village Mountain Shop.
+★ 1  The Guardian's Register  Clark sends you to the Curry Village Mountain Shop.
 ★ 1a A Guidebook of Your Own  Marty Kessler (Mountain Shop) ... fetch the box from Jennie Curry, trade 20 energy of food → guidebook
                               Without it no route will start: you have no tick list to log it in.
 ★ 1b Fitted Out ............ Marty Kessler .................... lost rental shoes + 40 energy of food → climbing shoes,

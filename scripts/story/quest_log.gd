@@ -904,7 +904,7 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 			_add_lines(lines, speaker, [meanwhile])
 	elif lines.is_empty() and character:
 		# News of the main line first, once; then their usual lines.
-		var beat := character.latest_beat(is_completed)
+		var beat := character.latest_beat(is_completed, heard_beats)
 		if not beat.is_empty() and not beat.key in heard_beats:
 			heard_beats.append(beat.key)
 			_add_lines(lines, speaker, beat.lines)

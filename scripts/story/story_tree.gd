@@ -167,7 +167,7 @@ const CAVE_STORY := {
 		"Mrs. Michael's old sheets, labeled \"Collected for the Guardian of Yosemite\", are still waiting for their plants.",
 		"The Guardian's press sheets are full, every one."],
 	"clark_guardian_rounds": [
-		"The Guardians used to walk the High Sierra Camps every summer. Nobody has, lately.",
+		"There's a walk in the high country Clark keeps asking the packers about.",
 		"You've walked the Guardian's rounds of the High Sierra Camps."],
 }
 
