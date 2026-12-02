@@ -13,6 +13,10 @@ extends Node2D
 
 ## Pixels walked between steps (the walk cycle's footfalls).
 const STEP_DISTANCE := 20.0
+## Someone else's step ([member quiet]): this much under the sound's level,
+## and heard only this many pixels off (Sound.play_at).
+const QUIET_STEP_DB := -15.0
+const QUIET_STEP_REACH := 220.0
 const PUFF_LIFE := 0.45
 const BREATH_LIFE := 1.1
 const BREATH_EVERY := 2.4
@@ -43,8 +47,11 @@ var _prints_dirty := false
 var _prints_region := ""
 ## Puffs were drawn last frame, so the frame after the last one clears them.
 var _puffed := false
-## No footstep sounds (for other people's feet).
+## Soft footsteps heard only near (for other people's feet).
 var quiet := false
+## The walker says when each foot comes down ([method step]), so the steps
+## land with the feet in its walk cycle rather than every STEP_DISTANCE.
+var paced := false
 ## Faster than this (pixels a second), the feet kick up a spray.
 const RUN_SPEED := 220.0
 const RUN_SPEED_SQ := RUN_SPEED * RUN_SPEED
@@ -126,7 +133,7 @@ func _process(delta: float) -> void:
 	else:
 		_running = delta > 0.0 and moved / delta > RUN_SPEED
 	# A jump (a door, a spawn) is not a step.
-	if moved > 0.0 and moved < 16.0:
+	if moved > 0.0 and moved < 16.0 and not paced:
 		_walked += moved
 		if _walked >= STEP_DISTANCE:
 			_walked = 0.0
@@ -161,10 +168,22 @@ func _process(delta: float) -> void:
 		_print_layer.queue_redraw()
 
 
+## A foot coming down now, one side then the other (for a [member paced]
+## walker).
+func step() -> void:
+	if _parent_body == null:
+		return
+	_left = not _left
+	_step(_parent_body.global_position + Vector2(-4 if _left else 4, 0))
+
+
 func _step(at: Vector2) -> void:
 	var surface := surface_at(at)
 	if not quiet:
 		_step_sound(at, surface)
+	else:
+		# other people's feet: soft, and only close by
+		Sound.play_at(surface, at, QUIET_STEP_DB, QUIET_STEP_REACH, 0.1)
 	if _indoors():
 		return
 	if Seasons.snow_cover() >= PRINT_SNOW:

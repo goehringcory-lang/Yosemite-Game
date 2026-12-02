@@ -196,7 +196,7 @@ func _place_union_trails() -> void:
 	# Down the lower switchbacks to the Valley. The trail shuts in winter
 	# from the bottom; from up here you can always walk down.
 	_trail_door("FourMileTrailDown", foot(8, 5), "Four Mile Trail, down the switchbacks to Sentinel Beach",
-		"four_mile_trailhead", "four_mile_trail", 45)
+		"four_mile_trailhead", "four_mile_trail", 75)
 
 
 func _place_union_markers() -> void:

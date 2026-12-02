@@ -531,7 +531,7 @@ region_id = "yosemite_falls_trail"
 hub_id = "yosemite_valley"
 display_name = "Yosemite Falls Trail"
 geo_anchor = Vector2(-119.6, 37.747)
-walk_minutes = 150
+walk_minutes = 95
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=505948626]
 z_index = -9

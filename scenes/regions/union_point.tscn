@@ -1057,7 +1057,7 @@ position = Vector2(272, 192)
 label = "Four Mile Trail, down the switchbacks to Sentinel Beach"
 target_region = "four_mile_trailhead"
 target_spawn = "four_mile_trail"
-minutes = 45
+minutes = 75
 
 [node name="GpRedFirB32" type="StaticBody2D" parent="Entities" unique_id=827912248]
 position = Vector2(1935.9199, 536.4886)

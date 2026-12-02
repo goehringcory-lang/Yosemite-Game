@@ -20,8 +20,11 @@ const OVERLAY_DIRS := [
 ]
 ## Minutes to walk across an area to the next over a seam, and through a
 ## door or gate that takes none of its own. A rough walk, so the price of a
-## trip counts the areas it crosses.
-const WALK_MINUTES := 6
+## trip counts the areas it crosses: about what running across one costs on
+## the clock (walking a Valley area takes 11 to 43 minutes, running it 7 to
+## 24; tools/pacing/walk_pace.py), so fast travel saves the player real time
+## rather than making the walk the dear way to go.
+const WALK_MINUTES := 12
 const DOOR_MINUTES := 1
 
 ## Properties read off the ways' nodes.

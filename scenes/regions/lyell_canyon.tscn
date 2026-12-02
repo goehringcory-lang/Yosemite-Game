@@ -1932,7 +1932,7 @@ region_id = "lyell_canyon"
 hub_id = "tuolumne_meadows"
 display_name = "Lyell Canyon"
 geo_anchor = Vector2(-119.295, 37.823)
-walk_minutes = 210
+walk_minutes = 137
 metadata/water_flow = Vector2(0, -6)
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=664007126]

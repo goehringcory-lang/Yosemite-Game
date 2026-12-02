@@ -252,7 +252,7 @@ func _lyell_canyon() -> void:
 	_canyon_layout()
 	start_region("LyellCanyon", "lyell_canyon", "Lyell Canyon", CANYON_GEO)
 	_root.hub_id = "tuolumne_meadows"
-	_root.walk_minutes = 210
+	_root.walk_minutes = 137
 	# the river's current runs north, downstream, through most of the canyon
 	_root.set_meta("water_flow", Vector2(0.0, -6.0))
 	paint_ground()

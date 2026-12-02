@@ -168,9 +168,27 @@ static func layout(hint: String, font: Font, font_size: int, width: float) -> Ar
 		_add_words(items, source.substr(at))
 		var line: Array = []
 		var used := 0.0
-		for item in items:
+		for n in items.size():
+			var item: Variant = items[n]
 			var w := _item_width(item, font, font_size)
-			if not line.is_empty() and used + w > width + 0.5:
+			# a button and the word after it ("[Esc] Close") stay on one line:
+			# the line breaks before the button, never between the two
+			var need := w
+			if item is Dictionary:
+				# the space after the button, then its word
+				var k := n + 1
+				while k < items.size() and items[k] is String:
+					need += _item_width(items[k], font, font_size)
+					if (items[k] as String).strip_edges() != "":
+						break
+					k += 1
+			var after_button := false
+			if item is String:
+				var back := n - 1
+				while back >= 0 and items[back] is String and (items[back] as String).strip_edges() == "":
+					back -= 1
+				after_button = back >= 0 and items[back] is Dictionary and back >= n - 2
+			if not line.is_empty() and not after_button and used + need > width + 0.5:
 				lines.append(line)
 				line = []
 				used = 0.0

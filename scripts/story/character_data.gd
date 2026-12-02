@@ -75,12 +75,35 @@ func idle_lines_for(rare_unlocked: bool, roll := randf()) -> PackedStringArray:
 ## The latest story beat whose quest [param is_done] reports finished, as
 ## {"key", "lines"}, or {} before the first. "key" names the beat, so the
 ## QuestLog can remember it was heard.
-func latest_beat(is_done: Callable) -> Dictionary:
+##
+## A beat can also be seasonal: "in" (season bit flags, as
+## QuestData.offered_in) and "until" (a quest id). It's said only in those
+## seasons, before "until" is done, and only once the person's latest
+## ordinary news has been told ([param heard], the keys heard so far): news
+## that keeps the story warm through a season it can't move in (Clark through
+## the winter the Tioga Road is shut), never news that hides the real news.
+func latest_beat(is_done: Callable, heard: Array = []) -> Dictionary:
+	var news := {}
 	for i in range(story_beats.size() - 1, -1, -1):
 		var beat: Dictionary = story_beats[i]
+		if beat.has("in"):
+			continue
 		if is_done.call(beat.after):
-			return {"key": "%s:%s" % [id, beat.after], "lines": PackedStringArray(beat.lines)}
-	return {}
+			news = {"key": "%s:%s" % [id, beat.after], "lines": PackedStringArray(beat.lines)}
+			break
+	if not news.is_empty() and not news.key in heard:
+		return news
+	var season_bit := 1 << GameClock.season
+	for i in range(story_beats.size() - 1, -1, -1):
+		var beat: Dictionary = story_beats[i]
+		if not beat.has("in") or int(beat["in"]) & season_bit == 0 or not is_done.call(beat.after):
+			continue
+		if beat.has("until") and is_done.call(beat.until):
+			continue
+		var key := "%s:%s:%d" % [id, beat.after, int(beat["in"])]
+		if not key in heard:
+			return {"key": key, "lines": PackedStringArray(beat.lines)}
+	return news
 
 
 ## True while they're still at [member early_home]. [param is_done] reports

@@ -21,6 +21,8 @@ const KEYS := [
 	{"h": 20.0, "top": "141c44", "mid": "3a3a70", "low": "a86a7a", "sun": "f8a878", "rock": "4e5274", "rim": "c08090", "tint": "a07ca0", "lum": 0.7},
 	{"h": 24.0, "top": "0b1028", "mid": "18203f", "low": "2a3258", "sun": "e8e8f0", "rock": "5a6488", "rim": "8a94c0", "tint": "7a86c0", "lum": 0.55},
 ]
+## How many flat bands the sky's gradient steps through, top to horizon.
+const BANDS := 12
 ## Ordered-dither threshold map, for soft steps between flat bands.
 const BAYER := [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -58,7 +60,7 @@ static func sky(pal: Dictionary, with_sun := true) -> Image:
 	# The pattern repeats every 4 pixels across, so paint one 4-wide strip
 	# and copy it along the sky.
 	var strip := Image.create_empty(4, SCREEN.y, false, Image.FORMAT_RGBA8)
-	var bands := 12
+	var bands := BANDS
 	for y in SCREEN.y:
 		var t := y / float(SCREEN.y - 1)
 		for x in 4:
@@ -80,6 +82,17 @@ static func sky(pal: Dictionary, with_sun := true) -> Image:
 		_glow(im, sun, 26, pal.sun)
 		_disc(im, sun, 6, pal.sun, (pal.sun as Color).darkened(0.08))
 	return im
+
+
+## The exact colors of the sky's bands for [param pal], top to horizon. The
+## climbing screen's palette snap lets these through untouched: the house
+## palette has too few blues, so a day sky snapped to one purple band and a
+## night sky to one flat slate.
+static func band_colors(pal: Dictionary) -> PackedColorArray:
+	var out := PackedColorArray()
+	for i in BANDS + 1:
+		out.append(_sky_at(pal, float(i) / BANDS))
+	return out
 
 
 ## How much of the night sky shows for [param pal]: none by day, the first

@@ -86,6 +86,10 @@ static func horizontal(event: InputEvent) -> int:
 	return 0
 
 
+## The size of a page's name in its brass tab (pause pages, the day's page,
+## Report a problem): a clear step above the 10 px text, not a shout.
+const TITLE_SIZE := 14
+
 ## The colors every menu shares: gold headings and dim secondary text.
 const HEADING := Color(1, 0.831, 0.541)
 const DIM := Color(0.961, 0.933, 0.878, 0.6)

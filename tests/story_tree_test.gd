@@ -38,6 +38,8 @@ func _ready() -> void:
 	test_gathering()
 	test_last_page()
 	test_rounds_out_of_season()
+	test_winter_keeps_the_story_warm()
+	test_mystery_holds()
 
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -199,8 +201,8 @@ func test_gap_and_arches() -> void:
 	Park.open_world = false
 	QuestLog.mark_event(GuardianGap.VISITED)
 	var lines := QuestLog.talk_to("galen_clark")
-	check(QuestLog.is_completed("clark_under_arches") and said(lines, "high camps"),
-		"and he says the cave waits on the book, the press and the high camps")
+	check(QuestLog.is_completed("clark_under_arches") and said(lines, "packers"),
+		"and he says the cave waits on the book, the press and one thing more he'll ask the packers about")
 
 
 ## The gap in the talus stays stacked shut, in the open world too, until
@@ -356,3 +358,58 @@ func test_rounds_out_of_season() -> void:
 	GameClock.season = GameClock.Season.SUMMER
 	main = QuestLog.main_objective()
 	check(main.objective.begins_with("Talk to Galen Clark"), "and in summer, to go and see him (%s)" % main.objective)
+
+
+## The Tioga Road shuts after the Nose, and the main story can't move till
+## summer: Clark keeps it warm with a packers' tale in winter and a nudge in
+## spring (seasonal story beats), and the gap stands bare in the snow.
+func test_winter_keeps_the_story_warm() -> void:
+	new_game()
+	finish_chain("harding_summit")
+	finish(["clark_cave", "clark_grove_sprigs"])
+	var clark := QuestLog.get_character("galen_clark")
+	var heard: Array = []
+	var news := clark.latest_beat(QuestLog.is_completed, heard)
+	check("El Capitan" in " ".join(news.get("lines", [])), "after the Nose, Clark's news is the Nose first")
+	heard.append(news.key)
+	GameClock.season = GameClock.Season.WINTER
+	var winter := clark.latest_beat(QuestLog.is_completed, heard)
+	check("packers" in " ".join(winter.get("lines", [])) and winter.key != news.key, "in winter he has a packers' tale to hold back (%s)" % winter.get("key", ""))
+	heard.append(winter.key)
+	check(clark.latest_beat(QuestLog.is_completed, heard).key in heard, "told once")
+	GameClock.season = GameClock.Season.SPRING
+	var spring := clark.latest_beat(QuestLog.is_completed, heard)
+	check("first of summer" in " ".join(spring.get("lines", [])) and not spring.key in heard, "in spring he says when the road opens")
+	GameClock.season = GameClock.Season.WINTER
+	check(clark.latest_beat(QuestLog.is_completed, []).key == news.key, "the seasonal beat never hides news not yet told")
+	finish(["muir_cathedral"])
+	check(clark.latest_beat(QuestLog.is_completed, heard + [spring.key]).key in heard + [spring.key], "and stops once you've been up to Tuolumne")
+	# the gap in the snow
+	new_game()
+	finish_chain("harding_summit")
+	finish(["clark_cave"])
+	GameClock.season = GameClock.Season.WINTER
+	finish(["clark_grove_sprigs"])
+	var look := GuardianGap.look_text()
+	check("Snow" in look and "mist" in look and look.length() < 320, "in winter the gap stands bare in the snow, breathing mist")
+	GameClock.season = GameClock.Season.SUMMER
+	check(not "Snow" in GuardianGap.look_text(), "and not in summer")
+
+
+## The answer stays the cave's: early lines never tell you it was you, and
+## nobody mentions the camps' rounds before Clark hears of them.
+func test_mystery_holds() -> void:
+	var early := ""
+	for beat: Dictionary in QuestLog.get_character("james_lamon").story_beats:
+		early += " ".join(beat.lines)
+	for step: Dictionary in QuestLog.get_quest("clark_asking_after").steps:
+		early += " ".join(step.get("done", []))
+	check(not "was you" in early and not "went up with" in early, "Lamon never says the speck was you")
+	for id: String in ["clark_under_arches", "clark_cave", "clark_asking_after"]:
+		var quest := QuestLog.get_quest(id)
+		var text := " ".join(quest.intro) + " ".join(quest.outro)
+		check(not "High Sierra Camps" in text and not "high camps" in text, "%s doesn't know of the rounds yet" % id)
+	for lines: Array in StoryTree.CAVE_STORY.values():
+		check(not "every summer" in " ".join(lines), "the Quests tab says most summers, never every summer")
+	var register := QuestLog.get_quest("clark_register")
+	check(register.title == "The Guardian's Register" and "nobody home" in register.intro[0], "Clark opens on the empty camp")

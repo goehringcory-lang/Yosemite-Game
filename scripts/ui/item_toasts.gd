@@ -89,12 +89,9 @@ func text_for(key: String) -> String:
 func _make_card(icon: Texture2D, entry: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The theme's frame, a little slimmer so the cards don't crowd the screen.
-	var style := card.get_theme_stylebox("panel").duplicate() as StyleBox
-	style.content_margin_top = 2.0
-	style.content_margin_bottom = 2.0
-	style.content_margin_right = 5.0
-	card.add_theme_stylebox_override("panel", style)
+	# The light card the HUD's other notes wear (not the menus' heavy brass),
+	# slim so a stack of them doesn't crowd the screen.
+	card.add_theme_stylebox_override("panel", MenuInput.card_style(5.0, 5.0, 2.0, 2.0))
 	card.custom_minimum_size.x = CARD_WIDTH
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)

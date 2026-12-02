@@ -247,7 +247,7 @@ static func _paint() -> void:
 	var mine := look()
 	if worn:
 		mine["pack"] = "backpacking"
-	_sheet = ImageTexture.create_from_image(Palette32.character_sheet(FigurePainter.new().draw_sheet(mine)))
+	_sheet = ImageTexture.create_from_image(CharacterSheet.with_breath(Palette32.character_sheet(FigurePainter.new().draw_sheet(mine))))
 	if not faces_stale:
 		return
 	if is_default():

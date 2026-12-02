@@ -29,6 +29,29 @@ const RUN := [Col.RUN_A, Col.STEP_A, Col.RUN_B, Col.STEP_B]
 const CARRY_WALK := [Col.CARRY_A, Col.CARRY, Col.CARRY_B, Col.CARRY]
 
 
+## Rows from here down (the legs and feet) stay put in the breathing column
+## (tools/art32/breathe_column.py's KNEES).
+const BREATH_KNEES := 37
+
+
+## [param sheet] (an image of the first Col.TALK + 1 columns) with the
+## breathing column added after them, the same way
+## tools/art32/breathe_column.py adds it to the shipped sheets: the standing
+## frame with everything above the knees one pixel lower. A sheet that
+## already has it, or isn't a full sheet, comes back as it is.
+static func with_breath(sheet: Image) -> Image:
+	if sheet.get_width() != FRAME.x * Col.BREATHE or sheet.get_height() != FRAME.y * 4:
+		return sheet
+	var out := Image.create_empty(sheet.get_width() + FRAME.x, sheet.get_height(), false, sheet.get_format())
+	out.blit_rect(sheet, Rect2i(Vector2i.ZERO, sheet.get_size()), Vector2i.ZERO)
+	var x := sheet.get_width()
+	for row in 4:
+		var y := row * FRAME.y
+		out.blit_rect(sheet, Rect2i(0, y, FRAME.x, BREATH_KNEES - 1), Vector2i(x, y + 1))
+		out.blit_rect(sheet, Rect2i(0, y + BREATH_KNEES, FRAME.x, FRAME.y - BREATH_KNEES), Vector2i(x, y + BREATH_KNEES))
+	return out
+
+
 ## Columns on [param sheet].
 static func columns(sheet: Texture2D) -> int:
 	return maxi(1, sheet.get_width() / FRAME.x) if sheet else 1

@@ -1107,17 +1107,18 @@ func _draw_area_frame() -> void:
 		_draw_frame(canvas, _area_rect.get_rect())
 	if not _view.is_empty():
 		# Tabs
-		_tab_chip(canvas, font, Rect2(6, 4, 26, 12), "Park", false)
-		_tab_chip(canvas, font, Rect2(34, 2, 36, 14), "Area", true)
-		# Title plaque
+		# both tabs one height, on one line; the open one is lit and underlined
+		_tab_chip(canvas, font, Rect2(6, 3, 30, 12), "Park", false)
+		_tab_chip(canvas, font, Rect2(38, 3, 32, 12), "Area", true)
+		# Title plaque: a whole sign with its own edge, clear of the screen's top
 		var title := Park.get_hub(_hub_here).display_name
 		var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var plaque := Rect2(floorf((SCREEN.x - width) / 2.0) - 8.0, 0, width + 16.0, 14)
+		var plaque := Rect2(floorf((SCREEN.x - width) / 2.0) - 8.0, 2, width + 16.0, 13)
 		canvas.draw_rect(plaque, WOOD_DARK)
-		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 0), plaque.size - Vector2(2, 1)), WOOD_MID)
-		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 0), Vector2(plaque.size.x - 2, 1)), WOOD_LIGHT)
-		canvas.draw_string_outline(font, Vector2(plaque.position.x + 8, 11), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, WOOD_DARK)
-		canvas.draw_string(font, Vector2(plaque.position.x + 8, 11), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f5eee0"))
+		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), plaque.size - Vector2(2, 2)), WOOD_MID)
+		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), Vector2(plaque.size.x - 2, 1)), WOOD_LIGHT)
+		canvas.draw_string_outline(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, WOOD_DARK)
+		canvas.draw_string(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f5eee0"))
 	# Footer strip: the panels' board and gold edge, slim enough for one line.
 	canvas.draw_style_box(_strip_box, Rect2(6, 246, 468, 22))
 
@@ -1127,6 +1128,8 @@ func _tab_chip(canvas: Control, font: Font, rect: Rect2, text: String, active: b
 	canvas.draw_rect(Rect2(rect.position + Vector2(1, 1), rect.size - Vector2(2, 1)), PARCHMENT if active else Color("6b4829"))
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	canvas.draw_string(font, rect.position + Vector2(floorf((rect.size.x - width) / 2.0), rect.size.y - 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN if active else Color("d6bd88"))
+	if active:
+		canvas.draw_rect(Rect2(rect.position + Vector2(1, rect.size.y - 1), Vector2(rect.size.x - 2, 1)), GOLD)
 
 
 ## A small flat sign: a 1 px dark outline, a lit top edge, a shaded bottom
@@ -1319,8 +1322,9 @@ func _build() -> void:
 	_area_footer.size.x = 454
 	_area_footer.add_theme_font_size_override("font_size", 8)
 	_area_hint = _label(_area_view, true)
-	_area_hint.position = Vector2(290, 4)
+	_area_hint.position = Vector2(284, 3)
 	_area_hint.size = Vector2(184, 12)
+	_area_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_area_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_area_hint.add_theme_font_size_override("font_size", 8)
 	_area_hint.add_theme_color_override("font_color", DIM)
