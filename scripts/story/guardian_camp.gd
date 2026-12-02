@@ -89,7 +89,7 @@ const PIECES: Array[Dictionary] = [
 	{"id": "keepsake_shelf", "name": "Keepsake shelf", "quest": "partner_apron", "from": "james_lamon", "pos": Vector2(440, 252),
 		"got": "",
 		"text": "A plank on two rounds of oak, by the fire. It holds the things people give you along the way."},
-	{"id": "curio_shelf", "name": "Curio shelf", "quest": "", "from": "", "pos": Vector2(780, 400),
+	{"id": "curio_shelf", "name": "Curio shelf", "quest": "", "from": "", "pos": Vector2(700, 362),
 		"got": "",
 		"text": "An apple crate stood on end, its slats for shelves. It holds what you've found off the trails: the things nobody gave you."},
 	{"id": "summit_cairn", "name": "Summit cairn", "quest": "", "from": "", "pos": Vector2(680, 432),

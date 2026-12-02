@@ -99,6 +99,8 @@ func _ready() -> void:
 	Gear.changed.connect(_refresh)
 	Herbarium.changed.connect(_refresh)
 	Achievements.changed.connect(_refresh)
+	if piece.id == "curio_shelf":
+		Finds.changed.connect(_refresh)
 	GameClock.time_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
 	_refresh()
 
@@ -118,6 +120,8 @@ func _refresh() -> void:
 		_body.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 		for child in _body.get_children():
 			(child as CollisionShape2D).set_deferred("disabled", not shown)
+	if piece.id == "curio_shelf":
+		_curio_sprites()
 	queue_redraw()
 
 
@@ -955,7 +959,22 @@ func _draw_curio_shelf() -> void:
 	for y in [-22.0, -11.0]:
 		draw_rect(Rect2(-14, y, 28, 2), WOOD_HI)
 	draw_rect(Rect2(-14, -1, 28, 1), WOOD)
+
+
+## The curio shelf's keepsakes, as little sprites standing on its shelves
+## (textures drawn straight onto a piece come out as white blocks under the
+## world's lighting, so they're Sprite2Ds like the finds on the ground).
+func _curio_sprites() -> void:
 	var items := Finds.keepsakes()
+	var holder := get_node_or_null("Curios") as Node2D
+	if holder == null:
+		holder = Node2D.new()
+		holder.name = "Curios"
+		add_child(holder)
+	if holder.get_child_count() == items.size():
+		return
+	for child in holder.get_children():
+		child.free()
 	for i in items.size():
 		var icon := Finds.icon_of(items[i])
 		if icon == null:
@@ -967,7 +986,12 @@ func _draw_curio_shelf() -> void:
 			at = Vector2(-13 + (i - 12) * 7.0, -34.0 - 8.0)
 		else:
 			at = Vector2(-26 + (i - 16) * 7.0 + (40.0 if i >= 18 else 0.0), -8.0)
-		draw_texture_rect(icon, Rect2(at, Vector2(8, 8)), false)
+		var sprite := Sprite2D.new()
+		sprite.texture = icon
+		sprite.centered = false
+		sprite.position = at
+		sprite.scale = Vector2.ONE * 8.0 / icon.get_width()
+		holder.add_child(sprite)
 
 
 func _draw_cairn() -> void:

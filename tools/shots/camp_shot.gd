@@ -5,6 +5,9 @@ extends Node
 ##   SHOT_STAGE  "start" (a new game), "middle" (through the Nose), or "end"
 ##               (every quest, summits and fish logged). Default "end".
 ##   SHOT_DIR    folder for the PNG (default user://)
+##   SHOT_CURIOS how many keepsake finds (Finds) to have found, for the
+##               curio shelf (default 0)
+##   SHOT_VIEW   "x,y,w,h" of the camp to shoot (default the whole camp)
 ## Run: xvfb-run godot --path . res://tools/shots/camp_shot.tscn
 
 const MIDDLE := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "lamon_orchard", "leonard_belay",
@@ -31,10 +34,16 @@ func _ready() -> void:
 		Achievements.summits = {"sentinel_rock": {"day": 1}, "el_capitan": {"day": 2}, "cathedral_peak": {"day": 3},
 			"half_dome": {"day": 4}, "higher_cathedral_spire": {"day": 5}}
 		Achievements.fish = {"brown_trout": {"count": 2, "biggest": 19, "trophies": 0}}
+	var curios := int(OS.get_environment("SHOT_CURIOS"))
+	for find: Dictionary in Finds.all():
+		if curios > 0 and Finds.is_keepsake(find):
+			Finds.found[find.id] = "1/0/1"
+			curios -= 1
 	Camp.changed.emit()
 	var region: Region = load("res://scenes/regions/lamon_homestead.tscn").instantiate()
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(680, 420)
+	var view := OS.get_environment("SHOT_VIEW").split(",", false)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
 	viewport.add_child(region)
@@ -42,6 +51,9 @@ func _ready() -> void:
 	var camera := Camera2D.new()
 	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	camera.position = Vector2(110, 150)
+	if view.size() == 4:
+		camera.position = Vector2(float(view[0]), float(view[1]))
+		viewport.size = Vector2i(int(view[2]), int(view[3]))
 	viewport.add_child(camera)
 	for i in 10:
 		await get_tree().process_frame
