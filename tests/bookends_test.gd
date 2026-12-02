@@ -158,7 +158,7 @@ func test_credits() -> void:
 	var lines := EndCredits.lines()
 	var guardian := lines.find(["guardian", "Sam"])
 	check(guardian > 0 and lines[guardian - 1] == ["heading", "The Guardian of Yosemite"], "the credits name you as the Guardian of Yosemite")
-	check(lines.has(["heading", "Your time in the valley"]) and EndCredits.stats()[0].ends_with("in the valley"), "and count your time in the valley")
+	check(lines.has(["heading", "Your time in the Valley"]) and EndCredits.stats()[0].ends_with("in the Valley"), "and count your time in the valley")
 	check(lines.back() == ["last", EndCredits.LAST_LINE], "and still end on the thank-you")
 	var views := EndCredits.views()
 	check(views.front().title == "Tunnel View" and views.back().title == "Tunnel View" and float(views.back().hour) < 8.0,

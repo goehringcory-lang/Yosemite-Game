@@ -46,7 +46,7 @@ const LOOKS := [
 ## Finding it the first time, while Clark has sent you looking.
 const FOUND_LOOK := "Behind the hotel, two great blocks of fallen granite lean together at the foot of the Royal Arches. Between them is the dark mouth of a cave, stacked shut with stones, neat as a wall. This must be what Clark meant."
 ## Trying to get in, once Clark has said what's said of it.
-const TRY_LOOK := "You get your fingers round the stones and pull. They're stacked so that each one holds the next, and not one of them gives."
+const TRY_LOOK := "You get your fingers around the stones and pull. They're stacked so that each one holds the next, and not one of them gives."
 ## The gap stacked shut (until Clark sends you in), and open.
 const SEALED_TEXTURE := preload("res://assets/sprites/cave/cave_mouth_sealed.png")
 const OPEN_TEXTURE := preload("res://assets/sprites/cave/cave_mouth.png")

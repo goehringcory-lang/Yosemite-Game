@@ -54,7 +54,7 @@ const LINES := {
 		"snow": "I'd like to see the Grove in this snow. The big trees wear it as if they've done it for three thousand winters, because they have.",
 		"morning": "Up early? Good. The best hours in the Valley are the ones before the stages come in.",
 		"evening": "Watch the light climb the walls in the evening. It goes up slow, like a tide going out.",
-		"friend": "You've become a regular face at this gate. In my notes I've written you down as reliable. That's my highest mark.",
+		"friend": "You've become a familiar face at this gate. In my notes I've written you down as reliable. That's my highest mark.",
 		"close": "I've kept a lot of notes in my years here. The ones about the people who stopped to talk are the ones I read again.",
 		"news": {
 			"climb": "Lamon tells me you were up %s. I've written it down, with your name beside it. The who matters.",
@@ -110,7 +110,7 @@ const LINES := {
 		"spring": "Spring rock's still cold in the mornings. Warm up on Swan Slab before you try anything steep.",
 		"summer": "In summer the granite gets hot enough to fry an egg on. Climb early, or climb in the shade.",
 		"fall": "Fall's the best climbing in the Valley: cool rock, long dry spells, and everybody's fit by now.",
-		"winter": "Winter's for mending ropes and reading the old Bulletins. And for planning next year, of course.",
+		"winter": "In winter I mend ropes and read the old Bulletins. And plan next year, of course.",
 		"rain": "Wet granite's slick as glass. Today's a day for knots and stories, not for leading.",
 		"snow": "Snow on the ledges. Back in Berkeley we'd practice belays on days like this. No climbing, just catching.",
 		"morning": "Morning! First thing I do every day is check my knots. Second thing is coffee.",
@@ -139,11 +139,11 @@ const LINES := {
 			"amphitheater": "Staying for the evening program? I like to sit at the back and listen to the crowd go quiet when the stars come out.",
 		},
 		"friend": "You climb with rhythm now. I can hear it in your feet on the rock.",
-		"close": "Some of my best days on rock were with friends I met right here. You're on that list now.",
+		"close": "Some of my best days on rock were with friends I met right here. You're one of them now.",
 		"news": {
 			"climb": "You climbed %s! Bestor owes me another dollar. I'm going to be a rich man.",
 		},
-		"loved": "Oh, perfect! That's exactly what I'd have packed.",
+		"loved": "Oh, perfect! That is just what my pack was missing.",
 	},
 	"bestor_robinson": {
 		"spring": "Spring is for planning. I've three routes drawn out already, with every piton they'll need.",
@@ -171,7 +171,7 @@ const LINES := {
 		"snow": "Snow on the tent roofs. Somebody has to knock it off before they sag, and somebody is usually me.",
 		"morning": "Good morning! Breakfast is on, and there's coffee for anybody who smiles.",
 		"places": {
-			"pavilion_door": "Lunch at the pavilion! Every day I count the soup bowls and the pie plates, and every day the pie wins.",
+			"pavilion_door": "Lunch at the Pavilion! Every day I count the soup bowls and the pie plates, and every day the pie wins.",
 			"amphitheater": "The evening program's starting. David used to call it out so loud they heard him at Glacier Point.",
 		},
 		"friend": "You're practically one of the family. You'd better start calling me Mother Curry, like everybody else.",
@@ -283,13 +283,13 @@ const LINES := {
 		"spring": "The dogwood's out along the river. I write it up in the Nature Notes every spring, and every spring it surprises me.",
 		"summer": "Summer's when the high meadows finally wake. The flowers up there get about six weeks to do a year's work.",
 		"fall": "Most people think the flowers are done by fall. Look closer: the seeds are the second show.",
-		"winter": "Winter's for writing up the year's notes: page after page of birds and blooms, and still not everything.",
+		"winter": "In winter I write up the year's notes: page after page of birds and blooms, and still not everything.",
 		"rain": "Rain! The ferns will be beside themselves tomorrow.",
 		"snow": "Under all that snow the seeds are waiting. They're better at winter than we are.",
 		"morning": "Up early! The birds are loudest in the first hour. I count every one I can hear.",
 		"evening": "Evening's when the moths come to the flowers. Half the pollinating in this park happens after supper.",
 		"places": {
-			"yosemite_village": "Every plant in this garden has a label. Visitors read the label, then look at the plant. I'd like it the other way round.",
+			"yosemite_village": "Every plant in this garden has a label. Visitors read the label, then look at the plant. I'd like it the other way around.",
 			"glacier_point": "From Sentinel Dome you can see it all at once: oaks on the Valley floor, pines on the rim, and the high country beyond.",
 		},
 		"friend": "You've started noticing the small flowers, the ones by the trail that nobody stops for. I can tell.",
@@ -303,7 +303,7 @@ const LINES := {
 				"How is the field table holding up? A cool cedar board keeps spring greens crisp twice as long.",
 			],
 		},
-		"loved": "Oh, you've been foraging carefully, I can tell. Thank you!",
+		"loved": "Oh, you've foraged carefully. Thank you!",
 	},
 	"royal_robbins": {
 		"spring": "Spring's when everybody's eager and nobody's fit. Climb something easy, and climb it well.",
@@ -322,17 +322,17 @@ const LINES := {
 		"loved": "Thank you. That's a thoughtful choice.",
 	},
 	"john_salathe": {
-		"spring": "Spring, the cracks run with water. Wait a week, ja? The rock will thank you.",
-		"summer": "Summer on the Sentinel is an oven. In '50 we had almost no water. Bring more than you think.",
+		"spring": "Spring, the cracks run with water. Wait a week. The rock will thank you.",
+		"summer": "Summer on the Sentinel is an oven. In '50 we had almost no water. I do not forget it.",
 		"fall": "Good season for steel. Cool air, and the forge burns clean.",
 		"winter": "In winter I forge. A hundred pitons for the spring, and I test every one.",
 		"rain": "Rain! A good day for the forge, not for the rock.",
-		"snow": "Snow on the walls. The steel doesn't mind the cold. The fingers mind.",
+		"snow": "Snow on the walls. The steel does not mind the cold. The fingers mind.",
 		"places": {
-			"degnans_bakery": "Every morning, Mrs. Degnan's bread. A man can live on good bread and good steel, ja.",
+			"degnans_bakery": "Every morning, Mrs. Degnan's bread. A man can live on good bread and good steel.",
 			"camp_4_fire": "The young ones tell big stories at the fire. I listen. Sometimes the stories are even true.",
 		},
-		"friend": "You drive a piton like you're listening to it. Good. Steel tells you when it's right.",
+		"friend": "You drive a piton as if you are listening to it. Good. Steel tells you when it is right.",
 		"close": "In Switzerland I was a blacksmith. Here I am a blacksmith who climbs. This is better, I think.",
 		"news": {
 			"climb": "%s! Ja, good. Did the steel hold? Of course it held.",
@@ -343,7 +343,7 @@ const LINES := {
 		"spring": "Spring. Time to look at El Cap and pretend I'm not already planning something foolish.",
 		"summer": "Too hot for the big walls. Summer's for lying in the meadow and staring up at them.",
 		"fall": "We finished the Nose in November: freezing cold, drilling bolts up the last headwall all night long.",
-		"winter": "Winter's for telling the El Cap story to anybody who'll pour the wine.",
+		"winter": "In winter I tell the El Cap story to anybody who'll pour the wine.",
 		"rain": "Rain? Good. Nobody's climbing anything I haven't climbed.",
 		"snow": "Snow on El Cap. Some fool will try it anyway. I'd lend them a rope.",
 		"morning": "Morning's overrated. The wall will still be there at noon.",
@@ -394,7 +394,7 @@ const LINES := {
 	"wren_alvarez": {
 		"after": {
 			"wren_reference": "I check the guide board every morning. The list isn't up. I know the list isn't up. I check anyway.",
-			"wren_first_client": "I keep replaying it. The clouds, the mantel, him yelling. I'd turn him round again. I think that's the bad part.",
+			"wren_first_client": "I keep replaying it. The clouds, the mantel, him yelling. I'd turn him around again. I think that's the bad part.",
 			"wren_long_way": ["Had two clients this morning on Swan Slab. One cried at the top. Good crying! I gave her your speech about trusting the rubber.", "Back by one? I'm a guide now. I'm back whenever the client's back. Which is never one."],
 		},
 		"spring": "Spring on the Apron! The slabs are dry, the dogwoods are out, and I'm late back from lunch again.",
@@ -411,8 +411,8 @@ const LINES := {
 		"friend": "When I came here I didn't know anybody. Now I know you. That's a pretty good start.",
 		"close": "If I ever climb El Cap, I want you on the other end of the rope. Just so you know.",
 		"news": {
-			"climb": "You sent %s?! I'm telling everyone I taught you. I'm going to keep doing that forever.",
-			"rescue": "Jo says you found %s! That's so cool. Way cooler than selling chalk bags.",
+			"climb": "You got up %s?! I'm telling everyone I taught you. I'm going to keep doing that forever.",
+			"rescue": "Jo says you found %s! Far out! Beats selling chalk bags.",
 			"fish": "Somebody said you landed %s! Is fishing just slab climbing for people who like water?",
 			"sighting": "You saw %s? Where? I've been here a whole season and the best I've seen is a really big squirrel.",
 		},
@@ -424,10 +424,10 @@ const LINES := {
 		"fall": "Fall is the best season for a cook: mushrooms, berries, and the last apples from the old orchard.",
 		"winter": "A fire in every hearth and soup in every bowl. Winter at the Ahwahnee is when I'm happiest.",
 		"rain": "Rain! The mushrooms will be up by the weekend.",
-		"snow": "Snow outside and ninety degrees in my kitchen. I'm the only man in the Valley who's warm.",
+		"snow": "Snow outside and ninety degrees in my kitchen. I am the only man in the Valley who is warm.",
 		"morning": "I've already walked the meadow, scolded the baker and burned my thumb. A normal morning.",
 		"evening": "Dinner service in an hour. The dining room is beautiful and the kitchen is chaos. That's the way it should be.",
-		"friend": "You eat well, and you notice what you eat. You'd make a decent cook.",
+		"friend": "You eat well, and you notice what you eat. Few people do.",
 		"close": "In San Francisco I cooked for people who wanted to be seen. Here I cook for people who've walked all day. It's better.",
 		"news": {
 			"climb": "%s, I hear! You must be starving. Climbers always are.",
@@ -467,7 +467,7 @@ const LINES := {
 			"river_bank": "Shh. See that ring on the water by the boulder? That's a trout eating. Watch for the next one.",
 			"pool_side": "I come by the pool to dry my waders. The lifeguard hates it. The waders love it.",
 		},
-		"friend": "You're getting a nice drift on your fly. I can tell from here.",
+		"friend": "You're getting a nice drift on your fly. I can see it from here.",
 		"close": "I've fished a lot of rivers. If I could only keep one, it'd be the Merced. Glad you're on it with me.",
 		"news": {
 			"climb": "%s, huh? You climbers. All that work to get up high, and the fish are all down low.",
@@ -477,7 +477,7 @@ const LINES := {
 	},
 	"jo_tolliver": {
 		"after": {
-			"wren_long_way": "Your friend Wren turned a party round on the Apron last week when the rain came in. Walked them all home. That's two parties I never had to go and get.",
+			"wren_long_way": "Your friend Wren turned a party around on the Apron last week when the rain came in. Walked them all home. That's two parties I never had to go and get.",
 		},
 		"spring": "Spring's when the snow bridges give way and people go through them. We'll be busy.",
 		"summer": "Summer's our busiest season: heat, crowds, and people who think a water bottle is optional.",
@@ -507,7 +507,7 @@ const LINES := {
 		"friend": "You're practically part of the site now. We've started saving you a seat by the stove.",
 		"close": "I came here to climb El Cap and stayed for the people. You're one of the reasons.",
 		"news": {
-			"climb": "Heard you sent %s. Next time, take a yellow shirt so we can find you if you need us.",
+			"climb": "Heard you got up %s. Next time, take a yellow shirt so we can find you if you need us.",
 			"rescue": "Jo told me about %s. I'll restock everything you used. Good work.",
 		},
 		"loved": "That's going straight in my pack. Thanks!",
@@ -521,10 +521,10 @@ const LINES := {
 		"snow": "Snow in the meadow. Any box still on that wall now, I'm sending home with a note.",
 		"morning": "Morning. Mail truck's due at ten. Till then it's just me, the coffee and the boxes.",
 		"evening": "Closing up. I count the boxes on the wall every night. I like to know who's still out there.",
-		"friend": "You're one of the regulars now. I don't even ask for your name at the window anymore.",
+		"friend": "You've stopped being a stranger at this window. I don't even ask for your name anymore.",
 		"close": "I hand people the food that gets them to Canada. But you're the one who walked it out to somebody. I won't forget that.",
 		"news": {
-			"climb": "Word at the grill is you sent %s. I'd put it on a postcard, if I were you.",
+			"climb": "Word at the grill is you climbed %s. I'd put it on a postcard, if I were you.",
 			"rescue": "Heard about %s. The hikers have been talking about it all day.",
 		},
 		"after": {
@@ -534,18 +534,18 @@ const LINES := {
 		"loved": "Oh, now that's a care package. Usually it's me handing them out!",
 	},
 	"thomas_hill": {
-		"spring": "Spring mist in the canyon catches the gold better than any varnish I've ever mixed. Don't blink or it's gone.",
-		"summer": "Summer noon is too bright for honest oil work. I clean my brushes till five o'clock, then the cliffs start speaking again.",
+		"spring": "Spring mist in the canyon catches the gold better than any varnish I have ever mixed. Don't blink or it's gone.",
+		"summer": "Summer noon is too bright for honest oil work. I rest my brushes until the light turns, then the cliffs start speaking again.",
 		"fall": "Autumn puts burnt sienna in every oak along the South Fork. Half my palette is already hanging on the trees.",
 		"winter": "Winter snow simplifies the whole Valley to slate, ivory, and one cold strip of blue. A painter's holiday.",
 		"rain": "Rain keeps the tourists on the hotel porch and gives me the studio to myself. Best sketching light of all.",
 		"snow": "Snow on the Wawona pines. If my fingers hold out, I'll get two studies done before dark.",
-		"morning": "Morning. Turpentine's open and the northern light through the studio window is just right.",
+		"morning": "Morning. The turpentine is open and the northern light through the studio window is just right.",
 		"evening": "Five minutes of rose on the high granite, and then the canyon goes indigo. Watch closely.",
-		"friend": "You've got a painter's patience. Most folks walk right past the best shadow of the day.",
-		"close": "I've painted this park for half a lifetime, and I'm still glad when you step through the studio door to tell me what the light is doing.",
+		"friend": "You have a painter's patience. Most people walk right past the best shadow of the day.",
+		"close": "I have painted this park for half a lifetime, and I am still glad when you step through the studio door to tell me what the light is doing.",
 		"news": {
-			"climb": "You climbed %s? I'd rather paint it from the meadow, thank you, far easier on the knees.",
+			"climb": "You climbed %s? I would rather paint it from the meadow, thank you, far easier on the knees.",
 			"sighting": "You spotted %s? Hold still and describe the color of the coat. I'll put one in the foreground.",
 		},
 		"loved": "Ah! Just the thing beside an easel. My thanks, friend.",
@@ -568,10 +568,10 @@ const LINES := {
 		"after": {
 			"matthes_highest_camp": "Ice in August at Vogelsang. I've written it in the margin of my cirque notes: confirmed by a walker.",
 		},
-		"loved": "Splendid! Proper survey provisions. Thank you kindly.",
+		"loved": "Splendid! Proper survey provisions. My thanks.",
 	},
 	"arthur_bellamy": {
-		"spring": "Spring's my favorite month in the gorge: redbud blooming pink along the river and the freight cars rolling in full.",
+		"spring": "Spring's my favorite season in the gorge: redbud blooming pink along the river and the freight cars rolling in full.",
 		"summer": "Summer brings two trains a day and a mountain of trunks. Keeps the handcart humming.",
 		"fall": "Fall freight is all apples going out and stove coal coming in. Everybody's stocking up before the pass shuts.",
 		"winter": "Winter canyon's cold, and the timber trestles groan under the snow, but the train still gets through to El Portal.",
@@ -590,13 +590,13 @@ const LINES := {
 	"marit_solberg": {
 		"spring": "Corn snow in March: frozen hard at nine, perfect at eleven, mashed potatoes by two. Ski it in the morning.",
 		"summer": "Summer up here is all wildflowers on the ski runs. I lead walks out to Dewey Point and pretend I'm not counting the days till snow.",
-		"fall": "Fall's for waxing every ski in the fleet and staring at the sky. The first storm usually comes in November. Usually.",
+		"fall": "In fall I wax every ski in the fleet and stare at the sky. The first storm usually comes in November. Usually.",
 		"winter": "Some winters the snow comes by Christmas. Some winters it doesn't come at all, and the lifts never open. This one's a good one so far.",
 		"rain": "Rain on snow. The worst weather there is for a skier. Klister weather. Go and sit by the lodge fire.",
 		"snow": "Fresh snow! The groomer goes out tonight, and in the morning the track to Glacier Point will be like corduroy.",
 		"morning": "Morning! Can you hear the snow squeak? Green wax. I'm already right.",
 		"evening": "Rentals are in, skis are racked. The Ostrander hut will have its stove lit by now, ten miles out there in the dark.",
-		"friend": "You stand on your skis like you mean it now. I can tell from across the lot.",
+		"friend": "You stand on your skis well now. I can see it from across the lot.",
 		"close": "Most people come up for the lifts and go home. You came back to the track. That's the difference between a visitor and a skier.",
 		"news": {
 			"climb": "Somebody on the sundeck said you climbed %s. Good legs. Bring them to my class.",
@@ -616,7 +616,7 @@ const LINES := {
 		"snow": "Snow up here in season? Pack up and head down, friend. Glen Aulin doesn't negotiate.",
 		"morning": "Morning. Coffee's cowboy style, grounds in the pot. Chew carefully.",
 		"evening": "Evening's the best part of crew. Feet in the pool, can in the creek, nobody asking for anything.",
-		"friend": "You're all right. You'd make a decent crew hand, if you could stand the mosquitoes.",
+		"friend": "You're all right. Crew could use you, if you could stand the mosquitoes.",
 		"close": "Fourteen summers I've had nobody to hand the torch to. Feels good to have somebody now.",
 		"news": {
 			"climb": "Somebody on the trail said you climbed %s. Rock's rock. Some of us carry it, some of us climb it.",
@@ -649,7 +649,7 @@ const LINES := {
 		"after": {
 			"grinnell_century": "Uphill is a short road when you're already at the top. Keep your notes honest.",
 		},
-		"loved": "Now that's field rations worth the name. Thank you kindly.",
+		"loved": "Field rations worth the name. Thank you.",
 	},
 }
 

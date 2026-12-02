@@ -71,7 +71,7 @@ const PAGES: Array[Dictionary] = [
 	{"quest": "johnson_astroman", "by": "Beverly Johnson",
 		"text": "If you can climb Astroman, you can live on a big wall.",
 		"notes": [
-			{"quest": "robbins_roof", "text": "Added after Separate Reality: Upside down over the river, on the new cams, and nothing left behind. That's the whole idea."},
+			{"quest": "robbins_roof", "text": "Added after Separate Reality: Upside down over the river, on the new cams, and nothing left behind."},
 			{"quest": "johnson_solo", "text": "Added later: Scared and ready aren't opposites."},
 		]},
 	{"quest": "harding_summit", "by": "Warren Harding",

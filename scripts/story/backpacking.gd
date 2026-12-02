@@ -66,7 +66,7 @@ const WARNINGS := {
 }
 ## What the ranger says about each problem, in the morning.
 const LESSONS := {
-	"food": "Your food wasn't all in a bear canister. A bear that gets one meal from a camp comes back for more, and a bear that keeps coming back ends up having to be put down. Everything with a smell goes in the canister, every night.",
+	"food": "Your food wasn't all in a bear canister. A bear that gets one meal from a camp comes back for more, and a bear that keeps coming back gets put down. Everything with a smell goes in the canister, every night.",
 	"water": "You slept right by the water. Camp at least a hundred feet back: the plants on a bank hold the bank together, and the animals need to come down to drink without walking through your kitchen.",
 	"trail": "You pitched on the trail. Camp a hundred feet off it, out of sight if you can, so the next people through get the wilderness and not your tent.",
 	"meadow": "You camped on the meadow. A tent and boots can kill the grass under them, and up here a meadow takes years to heal. Camp on durable ground: rock, sand, or the duff under the trees.",
@@ -254,7 +254,7 @@ static func ranger_morning(found: Array) -> Dictionary:
 			say.call(LESSONS[id])
 	var food := confiscate_food()
 	if food.is_empty():
-		say.call("You've no food on you, so there's none for me to take. Lucky.")
+		say.call("You don't have any food on you, so there's none to take. Lucky.")
 	else:
 		say.call("I'm taking your food. All of it: %s. It's coming out with me, and it won't teach a bear anything on the way." % Barter.describe(food))
 	var fine := fine_for(found.size())
@@ -263,7 +263,7 @@ static func ranger_morning(found: Array) -> Dictionary:
 	if can > 0:
 		paid = Barter.pay(can)
 	if paid.is_empty():
-		say.call("That's a fine as well, worth %d. You've nothing on you to pay it with, so I'll write it up as a warning this time. Only this time." % fine)
+		say.call("That's a fine too, worth %d. You've nothing on you to pay it with, so I'll write it up as a warning this time. Only this time." % fine)
 	elif can < fine:
 		say.call("And a fine, worth %d. I'll take %s, and write the rest up as a warning." % [fine, Barter.describe(paid)])
 	else:

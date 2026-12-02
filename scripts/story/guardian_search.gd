@@ -38,7 +38,7 @@ const SIGHTINGS: Array[Dictionary] = [
 		"text": "Muir told the sheepherders about a climber on the Lyell ice, out beside his stakes. Every one of them said: that'll be the Guardian."},
 	# The press book's walk turns up sightings too, and so does the last page.
 	{"quest": "enid_rim", "who": "jennie_curry",
-		"text": "A guest at Glacier Point watched someone kneel by a snow plant for an hour, drawing it, and never pick it. The old-timers called that the Guardian's way: draw what you won't take."},
+		"text": "A guest at Glacier Point watched someone kneel by a snow plant for an hour, drawing it, and never pick it. That was the Guardian's way, they said: draw what you won't take."},
 	{"quest": "muir_cassiope", "who": "ansel_adams",
 		"text": "Ansel Adams caught someone far out on the Tuolumne granite, on their knees in the white heather. Everyone up there says it was the Guardian. The face is no bigger than a grain on the negative."},
 	{"quest": "clark_last_page", "who": "wren_alvarez",

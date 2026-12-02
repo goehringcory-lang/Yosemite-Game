@@ -285,7 +285,7 @@ const CABIN: Array[Dictionary] = [
 	# Outside, from the porch out.
 	{"id": "stone_steps", "name": "Granite steps", "quest": "anderson_mist_steps", "from": "george_anderson", "where": "outside",
 		"got": "granite steps up to your cabin door, cut and set by George Anderson",
-		"text": "Three granite steps to the door, split from a boulder in the yard and set level on gravel, the way Anderson set them below Vernal Fall. Nobody will know your name from them either."},
+		"text": "Three granite steps to the door, split from a boulder in the yard and set level on gravel, the way Anderson set them below Vernal Fall."},
 	{"id": "porch_bench", "name": "Porch bench", "quest": "ansel_high_country", "from": "ansel_adams", "where": "outside",
 		"got": "a long bench for your porch, for company",
 		"text": "A plank bench along the porch wall, long enough for three. Ansel Adams says a cabin with one chair is a hermitage and a cabin with a bench is a camp."},

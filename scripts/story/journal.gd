@@ -969,7 +969,7 @@ func _achievement_hint() -> String:
 			best_share = share
 			best = achievement
 	if best.is_empty():
-		return "Every one of them. Nobody knows the park like you."
+		return "You've earned every honor. Nobody knows the park like you."
 	return "%s: %s" % [best.name, best.how]
 
 
@@ -1027,7 +1027,7 @@ func _homestead() -> void:
 	_heading("Your homestead at Lamon's place: %s" % Camp.residency_name())
 	_line(Camp.residency_line())
 	if Camp.home_count() == 0:
-		_line("Everything people give you for your cabin, your camp and your gear tent counts. The longer you stay and the more you put into the place, the more it's home.", DIM)
+		_line("Everything people give you for your cabin, camp and gear tent counts. The longer you stay, the more it feels like home.", DIM)
 	var fresh := Camp.unseen_names()
 	if not fresh.is_empty():
 		_line("New, waiting for you to go and see: %s." % ", ".join(fresh), HEADING)

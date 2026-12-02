@@ -246,7 +246,7 @@ const FINAL_ENTRIES: Array[Dictionary] = [
 		"reply": "Saying thanks is a fine way to end a book. Most of mine forgot to."},
 	{"choice": "List the climbs, route by route",
 		"entry": "Firefall Slab to the Lyell Glacier. Every pitch was somebody's gift: a rope, a rack, a meal, a story.",
-		"reply": "A tick list. Ha. Muir would call it a hymn."},
+		"reply": "A tick list. Muir would call it a hymn."},
 	{"choice": "Leave it blank",
 		"entry": "",
 		"reply": "Another blank page. Some things are better kept than written."},
@@ -270,7 +270,7 @@ const AFTER_LAST_PAGE := [
 ## What he says once the lost Guardian is found.
 const AFTER_FINALE := [
 	"Guardian. It suits you better than it ever suited me.",
-	"The Valley keeps going. So should you: there's work in every season, and someone in each one who could use your hands.",
+	"There's work in every season, and someone in each one who could use your hands.",
 ]
 ## The Guardian's Year ends with Clark's quest of that name.
 const GUARDIAN_YEAR_QUEST := "clark_guardian_year"

@@ -146,7 +146,7 @@ static func guardian_name() -> String:
 ## of what you started (what you never started is left out).
 static func stats() -> PackedStringArray:
 	var days := (GameClock.year - 1) * GameClock.DAYS_PER_SEASON * 4 + GameClock.season * GameClock.DAYS_PER_SEASON + GameClock.day
-	var out := PackedStringArray(["%d %s in the valley" % [days, "day" if days == 1 else "days"],
+	var out := PackedStringArray(["%d %s in the Valley" % [days, "day" if days == 1 else "days"],
 		"%d of %d routes on your tick list" % [Guidebook.ticked_count(), Guidebook.routes().size()],
 		"%d of %d plants in your press book" % [Herbarium.count(), Herbarium.total()]])
 	if FieldLog.count() > 0:
@@ -217,7 +217,7 @@ static func lines() -> Array:
 		for line: String in entry[1]:
 			out.append(["line", line])
 	out.append(["gap", ""])
-	out.append(["heading", "Your time in the valley"])
+	out.append(["heading", "Your time in the Valley"])
 	for line in stats():
 		out.append(["line", line])
 	out.append(["gap", ""])
