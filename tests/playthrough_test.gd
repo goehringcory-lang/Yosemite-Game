@@ -171,6 +171,7 @@ func _play() -> void:
 		_check_save_round_trip()
 		_next_season()
 		seasons += 1
+	_check_cave_quest_order()
 	print("Played %d seasons. Finished %d of %d quests:" % [seasons, QuestLog.completed.size(), QuestLog.QUESTS.size()])
 	print("  " + ", ".join(finished_order))
 	if not bought.is_empty():
@@ -303,6 +304,10 @@ func _do_step(quest: QuestData, step: Dictionary) -> bool:
 				QuestLog.mark_event("hsc_stay_" + camp_id)
 		"unlocked":
 			var ability: String = step.ability
+			if ability in [GuardianGap.SEEN, GuardianGap.TRIED]:
+				return _press_the_gap(quest, ability)
+			if ability == GuardianRounds.WALKED:
+				return _walk_the_rounds(quest)
 			if ability in WORLD_ABILITIES:
 				if ability == QuestLog.GUARDIAN_FOUND:
 					QuestLog.find_guardian()
@@ -343,6 +348,77 @@ func _do_step(quest: QuestData, step: Dictionary) -> bool:
 			check(false, "%s has a step type the bot knows: %s" % [quest.id, step.get("type", "")])
 			return false
 	return true
+
+
+## Walks up to the stacked-shut gap behind the Ahwahnee (the GuardianGap in
+## the_ahwahnee's story overlay) and presses interact, the way a player does,
+## so Something Behind the Ahwahnee moves on through the real gap rather
+## than a stand-in.
+var _gap: GuardianGap = null
+func _press_the_gap(quest: QuestData, ability: String) -> bool:
+	if _gap == null:
+		var overlay: Node = (load("res://scenes/story/content/the_ahwahnee.tscn") as PackedScene).instantiate()
+		for gap: GuardianGap in overlay.find_children("*", "GuardianGap", true, false):
+			_gap = gap
+		check(_gap != null, "the Ahwahnee's story overlay has the stacked-shut gap")
+		if _gap == null:
+			overlay.free()
+			return false
+		_gap.get_parent().remove_child(_gap)
+		_gap.owner = null
+		add_child(_gap)
+		overlay.free()
+	check(not _gap.is_unlocked(), "%s: the gap is still stacked shut" % quest.id)
+	check(_gap.get_prompt() != "", "%s: the gap offers something to press" % quest.id)
+	_gap.interact(null)
+	var got := QuestLog.is_unlocked(ability)
+	if not _flagged.has("gap:" + ability):
+		_flagged["gap:" + ability] = true
+		check(got, "%s: pressing the gap behind the Ahwahnee does %s" % [quest.id, ability])
+	return got
+
+
+## The Guardian's Rounds: talks to each High Sierra Camp's manager in turn
+## (GuardianRounds.crew_talk, what Traveler.interact runs), while the camps
+## are open, instead of standing in for the five pages.
+func _walk_the_rounds(quest: QuestData) -> bool:
+	if not GuardianRounds.camps_open():
+		return false
+	for camp: String in GuardianRounds.ORDER:
+		var manager := "hsc_%s_manager" % camp
+		if GuardianRounds.has_page(camp):
+			continue
+		check(CampCrews.plans().has(manager), "%s: %s's manager is out walking the camp to ask for the page" % [quest.id, camp])
+		var lines := GuardianRounds.crew_talk(manager, "Manager")
+		check(not lines.is_empty() and GuardianRounds.has_page(camp), "%s: %s's manager hands over the page" % [quest.id, camp])
+		check(Inventory.count(GuardianRounds.PAGES[camp].item) > 0, "%s: the %s page is in the pack" % [quest.id, camp])
+	check(QuestLog.is_unlocked(GuardianRounds.WALKED), "%s: all five pages in hand" % quest.id)
+	return QuestLog.is_unlocked(GuardianRounds.WALKED)
+
+
+## Something Behind the Ahwahnee has to be the next thing Clark asks for
+## after the first climb (before Dick Leonard's belay lesson), and a save from
+## before it was added has to come out right: one already past it counts it
+## done, one just past the Apron gets it from Clark.
+func _check_cave_quest_order() -> void:
+	var at := finished_order.find(QuestLog.CAVE_QUEST)
+	check(at > finished_order.find("partner_apron") and finished_order.find("partner_apron") >= 0, "the cave quest comes after the first climb")
+	var leonard := finished_order.find("leonard_belay")
+	check(at >= 0 and (leonard < 0 or at < leonard), "the cave quest finishes before Dick Leonard's lesson")
+	var keep: Dictionary = QuestLog.save_data().duplicate(true)
+	# an old save, past the Apron and on Leonard's lesson, no cave quest
+	var old := {"active": {"leonard_belay": 0}, "completed": ["clark_register", "partner_apron"], "unlocks": []}
+	QuestLog.load_data(old)
+	check(QuestLog.is_completed(QuestLog.CAVE_QUEST), "an old save past the Apron counts the cave quest done")
+	# an old save just after the Apron: Clark offers the cave quest
+	QuestLog.load_data({"active": {}, "completed": ["clark_register", "partner_apron"], "unlocks": []})
+	var offered := QuestLog.available_from("galen_clark")
+	check(offered != null and offered.id == QuestLog.CAVE_QUEST, "an old save just past the Apron gets the cave quest from Clark (got %s)" % (offered.id if offered else "nothing"))
+	# Wren sends you on to Dick Leonard too; until the cave quest is done he
+	# sends you back to Clark rather than only passing the time of day
+	var said := JSON.stringify(QuestLog.talk_to("dick_leonard"))
+	check(said.contains("Clark"), "Dick Leonard sends you to Clark before the cave quest: %s" % said)
+	QuestLog.load_data(keep)
 
 
 func _gives_ability(ability: String) -> String:
