@@ -73,8 +73,7 @@ func _process(_delta: float) -> void:
 	if active() and _tint != null and _tint.visible:
 		var lum := (_tint.color.r + _tint.color.g + _tint.color.b) / 3.0
 		dark = clampf((0.9 - lum) / 0.45, 0.0, 1.0)
-		var weather := Weather.today()
-		var clear: float = 1.0 - float(weather.clouds) * 0.75
+		var clear: float = 1.0 - Weather.clouds_now() * 0.75
 		golden_glow = Sun.golden() * clear * 0.42
 	elif active():
 		# a room at night: firelight and lamps glow, more gently

@@ -57,8 +57,7 @@ func _process(delta: float) -> void:
 		# thicken all at once as the player crosses
 		if share > 0.0:
 			mist = lerpf(mist, _mist_at(world.seam.neighbor.region_id), share)
-		var weather := Weather.today()
-		rays = Sun.golden() * (1.0 - smoothstep(0.6, 0.9, weather.clouds))
+		rays = Sun.golden() * (1.0 - smoothstep(0.6, 0.9, Weather.clouds_now()))
 	var veil := 0.0
 	if region and not region.indoors:
 		_murk = Storm.murk() if _murk < 0.0 else move_toward(_murk, Storm.murk(), delta * 0.25)
@@ -130,8 +129,7 @@ static var _mist_yday_rain := 0.0
 ## summer nights too (HighCountry.MIST_CHANCE).
 static func mist_now(high := false) -> float:
 	var season := clampi(GameClock.season, 0, 3)
-	var weather := Weather.today()
-	if weather.snow > 0.0:
+	if Weather.snow_now() > 0.0:
 		return 0.0
 	var key := (GameClock.year * 4 + season) * 64 + GameClock.day
 	if key != _mist_key:
@@ -149,7 +147,7 @@ static func mist_now(high := false) -> float:
 	if _mist_yday_rain > 0.0:
 		misty = true
 		thick = maxf(thick, 0.95)
-	if weather.rain > 0.0:
+	if Weather.rain_now() > 0.0:
 		misty = true
 		thick = maxf(thick, 0.55)
 	if not misty:

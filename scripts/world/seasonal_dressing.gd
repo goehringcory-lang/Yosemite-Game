@@ -36,6 +36,25 @@ const NO_CAP_PREFIX := ["tree_", "plant_", "garden_"]
 ## tools/art32/snow_roofs.py found is drawn from <dir>/seasons/<name>_snow.png.
 const ROOF_SNOW := 0.25
 
+## The evergreens hold snow (their winter drawing) once the snow on the
+## ground is this deep, each tree a little later than the last (up to
+## TREE_SNOW_SPREAD more), whatever the calendar says: spring up high
+## still stands under a winter's snow, and a Valley winter before the first
+## storm has bare green trees. Flowers are buried from FLOWER_SNOW (up to
+## FLOWER_SNOW_SPREAD more) and come up as it melts.
+const TREE_SNOW := 0.22
+const TREE_SNOW_SPREAD := 0.18
+const FLOWER_SNOW := 0.25
+const FLOWER_SNOW_SPREAD := 0.35
+## A season comes in over its last week: each tree and plant turns on a
+## day of its own in the last TURN_DAYS days of the season before (the
+## first oaks gold in late summer, the last on fall's first morning), and
+## the ground's grade eases across the same days.
+const TURN_DAYS := 7.0
+
+## How a sprite's drawings change (see [method kind_of]).
+enum Kind { OTHER, EVERGREEN, DECIDUOUS, FLOWER }
+
 ## Regions that don't get the shimmer on their water (Tuolumne's river runs by
 ## its own "water_flow" instead; see the shader).
 const STILL_WATER := ["tuolumne_meadows"]
@@ -88,6 +107,8 @@ const GROUND_LOOKS := [
 
 ## texture name -> [spring, summer, fall, winter] texture, or null to hide.
 static var _looks := {}
+## texture name -> Kind
+static var _kinds := {}
 
 var _season := -1
 var _date_key_int := -1
@@ -103,6 +124,15 @@ static var _roofs := {}
 ## (null where it has none: those share _cap_material).
 static var _lit_caps := {}
 var _names: Array[String] = []
+## Each dressed sprite's own number (0..1) from where it stands: when it
+## turns and how deep the snow must be to whiten or bury it.
+var _hashes := PackedFloat32Array()
+## The snow lying now (Seasons.snow_now) as last dressed, and the game hour
+## last dressed for, so the snow builds and the season turns as you watch.
+var _snow := -1.0
+var _hour_key := -1
+## 0 bare, 1 capped, 2 whole roofs: what the snow-holding sprites wear now.
+var _cap_state := -1
 var _grounds: Array[CanvasItem] = []
 var _wet := 0.0
 var _wet_wait := 0.0
@@ -120,6 +150,7 @@ func _ready() -> void:
 			if not _look_for(tex_name).is_empty():
 				_sprites.append(sprite)
 				_names.append(tex_name)
+				_hashes.append(spot_hash(sprite.global_position))
 				continue
 		if sprite.material == null and not sprite is SeasonalSprite and _holds_snow(path):
 			_caps.append(sprite)
@@ -153,6 +184,11 @@ func _process(delta: float) -> void:
 	if _wet_wait <= 0.0:
 		_wet_wait = 0.5
 		apply_wet()
+		var snow := _snow_here()
+		var hour_key := _date_key_int * 24 + int(Weather.clock_hour())
+		if absf(snow - _snow) > 0.004 or hour_key != _hour_key:
+			# (only the ground's grade and snow move; see _dress)
+			_dress(snow)
 
 
 ## Rain on the painted ground (see the shader): how wet it is, whether rain
@@ -182,19 +218,52 @@ static func _date_int() -> int:
 func apply() -> void:
 	_date_key_int = _date_int()
 	_season = clampi(GameClock.season, 0, 3)
+	_wet_wait = 0.0
+	_cap_state = -1
+	_dress(_snow_here())
+
+
+## This area's own snow now (up high it lies deeper and longer), so an
+## area laid beside you at a seam looks as it will when you walk into it.
+func _snow_here() -> float:
+	var region := get_parent() as Region
+	if region:
+		return Seasons.snow_now(-1.0, region.region_id, region.hub_id)
+	return Seasons.snow_now()
+
+
+## Puts each tree and plant in its look for the season (turning early in
+## the season's last week, see [constant TURN_DAYS]) and for the snow
+## lying now, grades the ground between this season and the next, and lays
+## [param snow] on the ground and the roofs.
+func _dress(snow: float) -> void:
+	_snow = snow
+	var hour := Weather.clock_hour()
+	_hour_key = _date_key_int * 24 + int(hour)
+	var left := days_left(hour)
+	var region := get_parent() as Region
+	var region_id := region.region_id if region else "_here"
+	var hub_id := region.hub_id if region else ""
+	# The trees, plants and roofs change only from one day to the next
+	# (while you sleep), by the day's snow and the morning's season: one
+	# swapping its picture in front of you would be a snap of its own. The
+	# ground and the caps' snow ease through the day.
+	var day_snow := Seasons.snow_cover(-1, -1, -1, region_id, hub_id)
+	var day_left := days_left(float(GameClock.DAY_START_HOUR))
+	var branch_snow := snow_on_branches(day_snow, region_id, hub_id)
 	for i in _sprites.size():
 		var sprite := _sprites[i]
 		if not is_instance_valid(sprite):
 			continue
-		var look: Array = _look_for(_names[i])
-		var tex: Texture2D = look[_season]
+		var h := _hashes[i]
+		var tex := pick(_names[i], season_for(h, day_left), day_snow, h, branch_snow)
 		sprite.visible = tex != null
 		if tex and sprite.texture != tex:
 			sprite.texture = tex
 			if sprite.has_meta("lit"):
 				LitSprites.attach_sprite(sprite)
 			Wind.attach_sprite(sprite)
-	var g: Dictionary = GROUND_LOOKS[_season]
+	var g := ground_look(left)
 	for ground in _grounds:
 		var mat := ground.material as ShaderMaterial
 		mat.set_shader_parameter("tint", g["tint"])
@@ -202,13 +271,7 @@ func apply() -> void:
 		mat.set_shader_parameter("desaturate", g["desat"])
 		mat.set_shader_parameter("frost", g["frost"])
 		mat.set_shader_parameter("flower_fill", g["fill"])
-	_wet_wait = 0.0
-	# this area's own snow (up high it lies deeper and longer), so an area
-	# laid beside you at a seam looks as it will when you walk into it
-	var region := get_parent() as Region
-	var snow := Seasons.snow_cover(-1, -1, -1, region.region_id, region.hub_id) if region else Seasons.snow_cover()
-	for ground in _grounds:
-		(ground.material as ShaderMaterial).set_shader_parameter("snow", snow)
+		mat.set_shader_parameter("snow", snow)
 	if _cap_material == null:
 		_cap_material = ShaderMaterial.new()
 		_cap_material.shader = SNOW_CAP_SHADER
@@ -216,6 +279,10 @@ func apply() -> void:
 	for mat: ShaderMaterial in _lit_caps.values():
 		if mat:
 			mat.set_shader_parameter("snow", snow)
+	var state := 0 if snow <= 0.0 else (2 if day_snow >= ROOF_SNOW else 1)
+	if state == _cap_state:
+		return
+	_cap_state = state
 	# No snow shader at all on a bare day: when snow melts off a cap, put the
 	# sprite back to being lit by real light (LitSprites), or to no shader.
 	# On initial setup with no snow, World._set_up_step attaches LitSprites
@@ -225,7 +292,7 @@ func apply() -> void:
 			if not is_instance_valid(sprite):
 				continue
 			LitSprites.detach_sprite(sprite)
-			_roof(sprite, snow >= ROOF_SNOW)
+			_roof(sprite, day_snow >= ROOF_SNOW)
 			sprite.material = _cap_for(sprite, snow)
 	else:
 		for sprite in _caps:
@@ -235,6 +302,121 @@ func apply() -> void:
 			if sprite.material == _cap_material or sprite.material in _lit_caps.values():
 				sprite.material = null
 				LitSprites.attach_sprite(sprite)
+
+
+## Days left in the season, counting the hours of today (TURN_DAYS..0
+## over the last week; 0 at the stroke of the new season).
+static func days_left(hour := -1.0) -> float:
+	if hour < 0.0:
+		hour = Weather.clock_hour()
+	# the waking day runs 6:00 to 2:00 the next morning (26:00)
+	var gone := clampf((hour - GameClock.DAY_START_HOUR) / float(GameClock.PASS_OUT_HOUR - GameClock.DAY_START_HOUR), 0.0, 1.0)
+	return GameClock.DAYS_PER_SEASON - GameClock.day + 1.0 - gone
+
+
+## The season a sprite numbered [param h] (0..1) wears: the next one once
+## the season has fewer than h * TURN_DAYS days left.
+static func season_for(h: float, left := -1.0) -> int:
+	var season := clampi(GameClock.season, 0, 3)
+	if left < 0.0:
+		left = days_left()
+	if left < h * TURN_DAYS:
+		return (season + 1) % 4
+	return season
+
+
+## The ground's grade, this season's easing into the next over its last
+## TURN_DAYS days.
+static func ground_look(left := -1.0) -> Dictionary:
+	var season := clampi(GameClock.season, 0, 3)
+	if left < 0.0:
+		left = days_left()
+	var a: Dictionary = GROUND_LOOKS[season]
+	var t := smoothstep(0.0, 1.0, 1.0 - left / TURN_DAYS)
+	if t <= 0.0:
+		return a
+	var b: Dictionary = GROUND_LOOKS[(season + 1) % 4]
+	return {
+		"tint": (a["tint"] as Color).lerp(b["tint"], t),
+		"amount": lerpf(a["amount"], b["amount"], t),
+		"desat": lerpf(a["desat"], b["desat"], t),
+		"frost": lerpf(a["frost"], b["frost"], t),
+		"fill": _fill_between(a["fill"], b["fill"], t),
+	}
+
+
+## How much snow the branches hold with [param snow] lying in
+## [param region_id]: all of it through the winter and on a day it snows
+## there, but the old drifts of spring and summer up high are long shaken
+## off the trees unless they are still deep.
+static func snow_on_branches(snow: float, region_id := "_here", hub_id := "") -> float:
+	if GameClock.season == GameClock.Season.WINTER:
+		return snow
+	var w: Dictionary = Weather.today() if region_id == "_here" else Weather.at(region_id, hub_id)
+	if float(w.snow) > 0.0:
+		return snow
+	return clampf((snow - 0.45) / 0.55, 0.0, 1.0)
+
+
+## The flower-dot fill between two seasons': the dots fill one by one (the
+## shader dithers on alpha), in the colour of whichever season fills them.
+static func _fill_between(a: Color, b: Color, t: float) -> Color:
+	if a.a <= 0.0:
+		a = Color(b, 0.0)
+	if b.a <= 0.0:
+		b = Color(a, 0.0)
+	return a.lerp(b, t)
+
+
+## A number 0..1 of its own for a sprite standing at [param at].
+static func spot_hash(at: Vector2) -> float:
+	return float(posmod(hash(Vector2i(at.round())), 1000)) / 1000.0
+
+
+## [param tex_name]'s picture for [param season] with [param snow] lying,
+## for a sprite numbered [param h] (0..1; see [method spot_hash]): the
+## evergreens hold snow when it lies deep enough, in any season, and stand
+## green when it doesn't; the leafless trees and dead grass stay so under a
+## spring's late snow; the flowers are buried. null: hidden.
+static func pick(tex_name: String, season: int, snow: float, h := 0.5, branch_snow := -1.0) -> Texture2D:
+	if branch_snow < 0.0:
+		branch_snow = snow
+	var look := _look_for(tex_name)
+	if look.is_empty():
+		return null
+	var tex: Texture2D = look[season]
+	match kind_of(tex_name):
+		Kind.EVERGREEN:
+			var snowed := branch_snow >= TREE_SNOW + h * TREE_SNOW_SPREAD
+			# (winter's own drawing is the snowy one: bare, it wears fall's)
+			tex = look[3] if snowed else look[mini(season, 2)]
+		Kind.DECIDUOUS:
+			if season == GameClock.Season.SPRING and snow >= FLOWER_SNOW + h * FLOWER_SNOW_SPREAD:
+				tex = look[3]
+		Kind.FLOWER:
+			if snow >= FLOWER_SNOW + h * FLOWER_SNOW_SPREAD:
+				tex = null
+	return tex
+
+
+## How [param tex_name]'s drawings change through the year: EVERGREEN only
+## gains snow in winter (conifers, manzanita), DECIDUOUS turns in fall and is
+## bare in winter, FLOWER is gone in winter.
+static func kind_of(tex_name: String) -> Kind:
+	if _kinds.has(tex_name):
+		return _kinds[tex_name]
+	var look := _look_for(tex_name)
+	var kind := Kind.OTHER
+	if not look.is_empty():
+		var base := load(SPRITE_DIR + tex_name + ".png") as Texture2D
+		if look[3] == null:
+			kind = Kind.FLOWER
+		elif look[3] != base and look[1] == base and look[2] == base:
+			kind = Kind.EVERGREEN
+		elif look[3] != base and look[2] != base:
+			kind = Kind.DECIDUOUS
+	_kinds[tex_name] = kind
+	return kind
 
 
 ## The snow cap material for [param sprite]: lit through its normal map as

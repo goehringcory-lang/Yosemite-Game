@@ -282,8 +282,7 @@ func _move_bake(by: Vector2) -> void:
 ## How dark the shadows are now: full in clear sunshine, faint under thin
 ## cloud, none when it's overcast or the sun is down (unless the moon's up).
 func _strength() -> float:
-	var weather := Weather.today()
-	var clear := 1.0 - smoothstep(0.55, 0.95, weather.clouds)
+	var clear := 1.0 - smoothstep(0.55, 0.95, Weather.clouds_now())
 	var sun := Sun.daylight()
 	if sun > 0.0:
 		var height := Sun.height()

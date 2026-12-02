@@ -109,8 +109,7 @@ func _process(delta: float) -> void:
 		return
 	_alpine()
 	_storm_light(delta)
-	var weather := Weather.today()
-	var clear: float = 1.0 - weather.clouds * 0.75
+	var clear: float = 1.0 - Weather.clouds_now() * 0.75
 	var night := Sun.night()
 	var gloom := 0.0
 	if _high:
@@ -157,7 +156,6 @@ static var _haze_roll := 0.7
 ## How hazy the valley air is now (0..1): a little each day by season, more
 ## in the afternoon, less after rain has washed the air clean.
 static func haze() -> float:
-	var weather := Weather.today()
 	var season := clampi(GameClock.season, 0, 3)
 	var key := (GameClock.year * 4 + season) * 64 + GameClock.day
 	if key != _haze_key:
@@ -166,7 +164,7 @@ static func haze() -> float:
 		rng.seed = hash("haze:%d:%d:%d" % [GameClock.year, season, GameClock.day])
 		_haze_roll = rng.randf_range(0.4, 1.0)
 	var afternoon := 0.5 + 0.5 * smoothstep(0.2, 0.75, Sun.arc())
-	var washed: float = 1.0 - maxf(weather.rain, weather.snow)
+	var washed: float = 1.0 - maxf(Weather.rain_now(), Weather.snow_now())
 	return SEASON_HAZE[season] * _haze_roll * afternoon * washed
 
 

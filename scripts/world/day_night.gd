@@ -28,11 +28,10 @@ func _process(_delta: float) -> void:
 	if gradient:
 		var c := gradient.sample(Sun.gradient_progress())
 		c *= SEASON_TINTS[clampi(GameClock.season, 0, 3)]
-		var weather := Weather.today()
-		var moonlit: float = Sun.night() * Sun.moon() * (1.0 - weather.clouds * 0.8)
+		var moonlit: float = Sun.night() * Sun.moon() * (1.0 - Weather.clouds_now() * 0.8)
 		if moonlit > 0.0:
 			c = c.lerp(MOONLIGHT, moonlit * 0.6)
-		var grey := maxf(weather.rain * 0.7, weather.snow * 0.5)
+		var grey := maxf(Weather.rain_now() * 0.7, Weather.snow_now() * 0.5)
 		if grey > 0.0:
 			c = c.lerp(c * OVERCAST, grey)
 		c.a = 1.0

@@ -99,6 +99,41 @@ static func snow_cover(year := -1, season := -1, day := -1, region_id := "_here"
 	return cover
 
 
+## The snow lying right now, for what you see: [method snow_cover] eased
+## through the waking day from yesterday's. On a day the snow deepens it
+## builds through the morning while it falls; on a day it shrinks it
+## settles and melts through the warm middle of the day. By evening it is
+## today's [method snow_cover], and the next morning starts from there.
+## Leave the hour (6 to 26, as GameClock counts it) out for now and the
+## place out for where you are (see [method snow_cover]).
+static func snow_now(hour := -1.0, region_id := "_here", hub_id := "") -> float:
+	var today := snow_cover(-1, -1, -1, region_id, hub_id)
+	var y := yesterday()
+	if y.x < 1:
+		return today
+	var before := snow_cover(y.x, y.y, y.z, region_id, hub_id)
+	if is_equal_approx(before, today):
+		return today
+	if hour < 0.0:
+		hour = Weather.clock_hour()
+	var t := smoothstep(6.5, 13.0, hour) if today > before else smoothstep(9.0, 16.0, hour)
+	return lerpf(before, today, t)
+
+
+## Yesterday's date as Vector3i(year, season, day) (year 0 before the first
+## day of the game).
+static func yesterday(year := -1, season := -1, day := -1) -> Vector3i:
+	if year < 0:
+		year = GameClock.year
+		season = GameClock.season
+		day = GameClock.day
+	if day > 1:
+		return Vector3i(year, season, day - 1)
+	if season > 0:
+		return Vector3i(year, season - 1, GameClock.DAYS_PER_SEASON)
+	return Vector3i(year - 1, GameClock.Season.WINTER, GameClock.DAYS_PER_SEASON)
+
+
 ## How much of a still lake is frozen over, 0 (open water) to 1 (locked
 ## ice from shore to shore). Only the mountains freeze (MOUNTAIN_FT up; the
 ## Valley's pools don't, and the Merced runs all winter): ice forms from
@@ -188,7 +223,14 @@ static func wetness(hour := -1.0) -> float:
 	if weather.snow > 0.0:
 		return 0.0
 	if weather.rain > 0.0:
-		return clampf(0.55 + weather.rain * 0.6, 0.0, 1.0)
+		var soaked := clampf(0.55 + weather.rain * 0.6, 0.0, 1.0)
+		# soaked from when the rain comes in until the day's end (the
+		# ground stays wet after the storm clears)
+		var arrives := Weather.storm_arrives()
+		var now := Weather.clock_hour() if hour < 0.0 else hour
+		if arrives >= 0.0 and now < arrives + 1.5:
+			return soaked * smoothstep(arrives, arrives + 1.5, now)
+		return soaked
 	var storm := _storm_wet(hour)
 	if storm > 0.0:
 		return storm

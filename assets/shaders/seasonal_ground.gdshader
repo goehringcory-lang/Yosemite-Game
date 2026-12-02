@@ -369,7 +369,9 @@ void fragment() {
 				+ flowery(texture(TEXTURE, UV + vec2(0.0, tq.y)).rgb) + flowery(texture(TEXTURE, UV - vec2(0.0, tq.y)).rgb);
 			flower *= step(around, 1.5);
 		}
-		if (flower > 0.5) {
+		// a season turning over fills the dots one by one (flower_fill.a
+		// eases from 0 to 1 over the last week)
+		if (flower > 0.5 && hash(px + vec2(17.0, 5.0)) < flower_fill.a) {
 			rgb = flower_fill.rgb * (0.9 + 0.2 * hash(px));
 		}
 	}
