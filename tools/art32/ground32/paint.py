@@ -317,20 +317,31 @@ class Painter:
         # Smoothed groups, lowest priority first.
         # Trails traced to one clean line each and painted at a steady width
         # (see trails.py), not the tiles rounded off one by one.
+        # A ford (see _find_fords): the trail runs up to it from each side,
+        # the creek runs on through it, and stepping stones cross it.
+        ford = self._find_fords()
         anchors = np.isin(g, (ROAD, PARKING, BRIDGE, PAVED, CAMP, BUILT))
         self.trails = TR.trace(g == TRAIL, anchors, T)
+        self.ford_lines = self._ford_lines()
+        for p0, p1 in self.ford_lines:
+            n = max(int(np.hypot(*(p1 - p0))), 2)
+            link = TR.Trail(p0[None, :] + (p1 - p0)[None, :] * np.linspace(0.0, 1.0, n)[:, None])
+            link.ends = ["join", "join"]
+            self.trails.append(link)
         trail_m, self.trail_x = TR.paint_mask(self.trails, g == TRAIL, T, (H, W), self.Nl)
         K = np.where(trail_m, TRAIL, K)
-        pave_tiles = np.isin(g, PAVE_SET)
+        pave_tiles = np.isin(g, PAVE_SET) & ~ford & ~self.deck_wet
         pave_m, self.pave_b = self._smooth_mask(pave_tiles, 6)
         pave_kind = self._fill_nearest(pave_tiles, g, 3)
         K = np.where(pave_m, F.upsample(np.maximum(pave_kind, 0), T), K)
         K = np.where(self._road_layout(), ROAD, K)
-        wet_tiles = np.isin(g, WATER_SET)
+        under = ford | self.deck_wet
+        wet_tiles = np.isin(g, WATER_SET) | under
         wet_m, self.wet_b = self._shore_mask(wet_tiles)
-        wet_kind = self._fill_nearest(wet_tiles, g, 3)
+        wet_kind = self._fill_nearest(wet_tiles & ~under, g, 3)
+        wet_kind = np.where(under & (wet_kind < 0), CREEK, wet_kind)
         K = np.where(wet_m, F.upsample(np.maximum(wet_kind, 0), T), K)
-        bridge_m, _ = self._smooth_mask(g == BRIDGE, 3)
+        bridge_m, _ = self._smooth_mask((g == BRIDGE) & ~ford & ~self.deck_wet, 3)
         K = np.where(bridge_m, BRIDGE, K)
         self.K = K
         # Depth inside the water: 0 at the shore, 1 in the middle of a wide channel.
@@ -867,6 +878,8 @@ class Painter:
         C["s_lo"] = RAMP["straw"][3]
         dots(2, 0.55, 172, sfringe, [S(["a", "b"], {"a": "s_hi", "b": "s_lo"}), S(["a"], {"a": "s_hi"})])
 
+        self._fords(tone, M, over, over_m, C)
+
         # ---- contact shadows
         shade = shadows.shade_field(self.d, H, W, ROOT, 0.5)
         tone -= shade
@@ -987,6 +1000,7 @@ class Painter:
         g = self.grid
         seen = np.zeros(g.shape, bool)
         out = []
+        self._span_tiles = {}
         for ty, tx in zip(*np.nonzero(g == BRIDGE)):
             if seen[ty, tx]:
                 continue
@@ -1004,6 +1018,7 @@ class Painter:
             ys = [c[0] for c in comp]
             xs = [c[1] for c in comp]
             y0, y1, x0, x1 = min(ys), max(ys) + 1, min(xs), max(xs) + 1
+            self._span_tiles[(y0, x0)] = comp
             # It spans the way the water isn't: water left and right means the
             # deck runs north-south.
             wl = np.isin(g[y0:y1, max(x0 - 1, 0)], WATER_SET).sum() + np.isin(g[y0:y1, min(x1, self.tw - 1)], WATER_SET).sum()
@@ -1017,15 +1032,202 @@ class Painter:
             out.append((y0, y1, x0, x1, vertical, bool(ends), beside_road))
         return out
 
+    def _bridge_sprites(self) -> list:
+        """The art-pixel rectangles (x0, y0, x1, y1) of the bridge sprites
+        standing in the area: the ground under them is left to them."""
+        if hasattr(self, "_bsprites"):
+            return self._bsprites
+        out = []
+        for sp in self.d["sprites"]:
+            if "bridge" not in sp["tex"].lower():
+                continue
+            try:
+                w, h = Image.open(os.path.join(ROOT, sp["tex"].replace("res://", ""))).size
+            except OSError:
+                continue
+            w *= abs(sp["sx"]) / max(sp.get("hf", 1), 1)
+            h *= abs(sp["sy"]) / max(sp.get("vf", 1), 1)
+            x = sp["x"] + sp["ox"] - (w / 2 if sp["centered"] else 0)
+            y = sp["y"] + sp["oy"] - (h / 2 if sp["centered"] else 0)
+            s = self.T / self.d["tile"]  # world pixels to art pixels
+            out.append((x * s, y * s, (x + w) * s, (y + h) * s))
+        self._bsprites = out
+        return out
+
+    def _under_sprite(self, y0, y1, x0, x1) -> bool:
+        T = self.T
+        for sx0, sy0, sx1, sy1 in self._bridge_sprites():
+            if sx0 < x1 * T and sx1 > x0 * T and sy0 < y1 * T and sy1 > y0 * T:
+                return True
+        return False
+
+    def _find_fords(self) -> np.ndarray:
+        """Bridge tiles that can't hold a straight plank deck: where a trail
+        meets a creek on a slant the builders stamp bridge tiles touching only
+        at their corners, or a tile or two without water along both sides,
+        and a deck per tile came out as loose planks lying about the bank.
+        These short crossings are made the high-country way instead: stepping
+        stones along the trail, the creek running on under them (see _fords).
+        A short straight bridge with water along both its sides keeps its
+        planks, with the creek run on under it too (deck_wet). Longer and wider
+        bridges, road bridges, their parapets, and the ground under a bridge
+        sprite keep what they had."""
+        g = self.grid
+        ford = np.zeros(g.shape, bool)
+        # small plank bridges over a creek, which the water runs on under
+        self.deck_wet = np.zeros(g.shape, bool)
+        wet = np.isin(g, WATER_SET)
+        br = g == BRIDGE
+        big = np.zeros(g.shape, bool)
+        for y0, y1, x0, x1, _v, _r, _b in self._bridge_spans():
+            if len(self._span_tiles[(y0, x0)]) > 2:
+                big[y0:y1, x0:x1] = True
+        for y0, y1, x0, x1, vertical, road, beside_road in self._bridge_spans():
+            if road or beside_road or self._under_sprite(y0, y1, x0, x1):
+                continue
+            tiles = self._span_tiles[(y0, x0)]
+            mine = set(tiles)
+            filled = len(tiles) == (y1 - y0) * (x1 - x0)
+            small = len(tiles) <= 2
+            # big bridges keep their decks, and so do the short pieces off
+            # their corners and a bridge at the map's edge (the next area's
+            # half carries on from it)
+            edge = y0 == 0 or x0 == 0 or y1 == self.th or x1 == self.tw
+            near_big = big[max(y0 - 1, 0):y1 + 1, max(x0 - 1, 0):x1 + 1].any()
+            if not small or edge or near_big:
+                continue
+            corner = any(
+                0 <= y + dy < self.th and 0 <= x + dx < self.tw and br[y + dy, x + dx] and (y + dy, x + dx) not in mine
+                for y, x in tiles for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+            if vertical:
+                sides = wet[y0:y1, max(x0 - 1, 0)].any() and wet[y0:y1, min(x1, self.tw - 1)].any()
+            else:
+                sides = wet[max(y0 - 1, 0), x0:x1].any() and wet[min(y1, self.th - 1), x0:x1].any()
+            if filled and sides and not corner:
+                for ty, tx in tiles:
+                    self.deck_wet[ty, tx] = True
+                continue
+            for ty, tx in tiles:
+                ford[ty, tx] = True
+        self.ford_t = ford
+        return ford
+
+    def _ford_lines(self) -> list:
+        """For each ford (ford tiles touching, corners too), the straight line
+        across it between the two trail ends that come down to it farthest
+        apart: the tread is painted along it on dry ground and stepping stones
+        on the water."""
+        T = self.T
+        g = self.grid
+        out = []
+        seen = np.zeros(g.shape, bool)
+        ends = []
+        for tr in self.trails:
+            if len(tr.pts):
+                ends += [tr.pts[0], tr.pts[-1]]
+        ends = np.array(ends) if ends else np.zeros((0, 2))
+        for ty, tx in zip(*np.nonzero(self.ford_t)):
+            if seen[ty, tx]:
+                continue
+            group, stack = [], [(ty, tx)]
+            seen[ty, tx] = True
+            while stack:
+                y, x = stack.pop()
+                group.append((y, x))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = y + dy, x + dx
+                        if 0 <= ny < self.th and 0 <= nx < self.tw and self.ford_t[ny, nx] and not seen[ny, nx]:
+                            seen[ny, nx] = True
+                            stack.append((ny, nx))
+            cen = np.array([[(x + 0.5) * T, (y + 0.5) * T] for y, x in group])
+            if len(ends):
+                dist = np.min(np.hypot(*(ends[:, None, :] - cen[None, :, :]).transpose(2, 0, 1)), axis=1)
+                near = ends[dist < T * 1.3]
+            else:
+                near = np.zeros((0, 2))
+            if len(near) < 2:
+                continue
+            dd = np.hypot(*(near[:, None, :] - near[None, :, :]).transpose(2, 0, 1))
+            i, j = np.unravel_index(np.argmax(dd), dd.shape)
+            p0, p1 = near[i], near[j]
+            L = float(np.hypot(*(p1 - p0)))
+            if L < 4.0:
+                continue
+            out.append((p0, p1))
+        return out
+
+    def _fords(self, tone, M, over, over_m, C) -> None:
+        """Stepping stones where a trail fords a creek: flat granite slabs a
+        stride apart along the tread, lit on top, a dark wet foot in the water
+        and a fleck of foam upstream. (And the shore's foam, laid on after the
+        decks, taken back off them.)"""
+        over_m[self.deck_px] = False
+        if not self.ford_t.any():
+            return
+        T = self.T
+        H, W = self.H, self.W
+        wa = np.isin(M, (MAT["water"], MAT["lake"]))
+        spots = []
+        # stones a stride apart on the water along each ford's line
+        for p0, p1 in self.ford_lines:
+            L = float(np.hypot(*(p1 - p0)))
+            u = (p1 - p0) / L
+            n = np.array([-u[1], u[0]])
+            k = 0
+            for t in np.arange(3.5, L - 2.0, 7.0):
+                q = p0 + u * t
+                if not wa[int(q[1]), int(q[0])]:
+                    continue
+                off = (1.2 if k % 2 else -1.2) * (0.6 + float(F.hash2(np.array(int(t)), np.array(k), self.seed + 191)))
+                spots.append(q + n * off)
+                k += 1
+        # and one on any ford tile the tread missed that shows water, where
+        # the player can still walk
+        for ty, tx in zip(*np.nonzero(self.ford_t)):
+            c = np.array([(tx + 0.5) * T, (ty + 0.5) * T])
+            if wa[int(c[1]), int(c[0])] and all(np.hypot(*(c - q)) > 7.0 for q in spots):
+                spots.append(c)
+        R = self.R
+        for j, (cx, cy) in enumerate(spots):
+            h = float(F.hash2(np.array(int(cx)), np.array(int(cy)), self.seed + 193))
+            rx, ry = 3.4 + 1.0 * h, 2.4 + 0.6 * (1.0 - h)
+            x0, x1 = int(cx - rx - 2), int(cx + rx + 3)
+            y0, y1 = int(cy - ry - 2), int(cy + ry + 3)
+            if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+                continue
+            yy, xx = np.mgrid[y0:y1, x0:x1]
+            dx = xx + 0.5 - cx
+            dy = yy + 0.5 - cy
+            stone = (dx / rx) ** 2 + (dy / ry) ** 2 <= 1.0
+            foot = ((dx - 0.8) / (rx + 0.6)) ** 2 + ((dy - 1.2) / (ry + 0.6)) ** 2 <= 1.0
+            ring = ((dx + 0.6) / (rx + 1.0)) ** 2 + ((dy + 0.6) / (ry + 1.0)) ** 2 <= 1.0
+            sub_t = tone[y0:y1, x0:x1]
+            sub_m = M[y0:y1, x0:x1]
+            sub_w = wa[y0:y1, x0:x1]
+            # the wet foot: water darkened just below and right of the stone
+            sub_t[foot & ~stone & sub_w] -= 2.0
+            # foam caught on the upstream side
+            fm = ring & ~stone & ~foot & sub_w & (R[y0:y1, x0:x1] > 0.35)
+            over[y0:y1, x0:x1][fm] = C["foam"]
+            over_m[y0:y1, x0:x1] |= fm
+            sub_m[stone] = MAT["granite"]
+            sub_t[stone] = 5.0
+            sub_t[stone & (dy < -ry * 0.3)] = 6.0
+            sub_t[stone & (dy > ry * 0.4)] = 3.0
+            sub_t[stone & (dx > rx * 0.55) & (dy > 0)] = 2.0
+            over_m[y0:y1, x0:x1][stone] = False
+
     def _bridges(self, tone, M, over, over_m) -> None:
         """Bridges with no sprite of their own: a plank footbridge with rails,
         or, where a road crosses, an asphalt deck between concrete parapets.
         Each casts a shadow on the water beside it."""
-        if any("bridge" in sp["tex"].lower() for sp in self.d["sprites"]):
-            return
         T = self.T
         H, W = self.H, self.W
+        self.deck_px = np.zeros((H, W), bool)
         for y0, y1, x0, x1, vertical, road, beside_road in self._bridge_spans():
+            if self.ford_t[y0, x0] or self._under_sprite(y0, y1, x0, x1):
+                continue
             if not road and beside_road:
                 # A parapet beside a road bridge: a granite wall, lit on top.
                 py0, py1, px0, px1 = y0 * T, y1 * T, x0 * T, x1 * T
@@ -1076,6 +1278,7 @@ class Painter:
             sh = np.isin(M[sy0:sy1, sx0:sx1], (MAT["water"], MAT["lake"]))
             tone[sy0:sy1, sx0:sx1][sh] -= 2.0
             over_m[py0:py1, px0:px1] = False
+            self.deck_px[py0:py1, px0:px1] = True
 
     # ------------------------------------------------------------ the Ahwahnee
 
