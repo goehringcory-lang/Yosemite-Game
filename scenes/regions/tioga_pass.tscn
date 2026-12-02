@@ -101,7 +101,7 @@ size = Vector2(56, 16)
 size = Vector2(56, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6a4ka"]
-size = Vector2(93.6, 26)
+size = Vector2(72, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aledd"]
 size = Vector2(48, 24)
@@ -3929,7 +3929,7 @@ texture = ExtResource("14_7puq2")
 offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/VaultToilet" unique_id=285814649]
-position = Vector2(0, -13.913)
+position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_6a4ka")
 
 [node name="Car96" type="StaticBody2D" parent="Entities" unique_id=1361181105]

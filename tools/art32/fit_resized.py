@@ -12,6 +12,8 @@ edge keeps its distance from the node), moves a top-left anchored
 put, and widens the sibling
 CollisionShape2D's rectangle by the same factor as the picture's width (and
 its position.y by the height factor), so the footprint follows the picture.
+Only a body's footprint (between half and all of the picture's width) is
+widened; a sign's post or a footprint wider than its picture stays put.
 A collision shape shared by several nodes is changed once.
 """
 from __future__ import annotations
@@ -96,7 +98,9 @@ def fit(scene: str, rel: str, old: tuple[int, int], new: tuple[int, int]) -> Non
         m = re.match(r'\n\[sub_resource type="RectangleShape2D" id="([^"]+)"\]', b)
         if m and m.group(1) in shapes:
             sz = re.search(r"size = Vector2\(([-\d.]+), ([-\d.]+)\)", b)
-            if sz:
+            # a post's or a rail's footprint (narrower than the picture, or
+            # wider than it) stays as it is: only a body's footprint grows
+            if sz and 0.5 * old[0] <= float(sz.group(1)) <= old[0]:
                 blocks[i] = b[:sz.start()] + f"size = Vector2({_n(float(sz.group(1)) * fx)}, {_n(float(sz.group(2)) * fx)})" + b[sz.end():]
     out = "".join(blocks)
     if out != text:

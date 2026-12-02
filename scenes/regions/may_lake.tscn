@@ -72,7 +72,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/hsc_bed.tscn" id="hsc_bed_ml"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jp224"]
-size = Vector2(93.6, 26)
+size = Vector2(72, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_54jiv"]
 size = Vector2(28, 12)
@@ -96,7 +96,7 @@ size = Vector2(48, 24)
 size = Vector2(48, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_adgrd"]
-size = Vector2(24, 16)
+size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jpttl"]
 size = Vector2(24, 8)
@@ -123,67 +123,67 @@ size = Vector2(24, 8)
 size = Vector2(36, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gi8oe"]
-size = Vector2(157.0093, 104.972)
+size = Vector2(112, 74.88)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h2i17"]
-size = Vector2(358.8785, 104.972)
+size = Vector2(256, 74.88)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nbyng"]
 size = Vector2(428, 94.88)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kcjtk"]
-size = Vector2(18, 12)
+size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0o3bv"]
-size = Vector2(209.0667, 22.4)
+size = Vector2(112, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o63u2"]
-size = Vector2(120, 32)
+size = Vector2(60, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f4r3b"]
-size = Vector2(125.12, 32.64)
+size = Vector2(92, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mtm1q"]
-size = Vector2(125.12, 32.64)
+size = Vector2(92, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gi50q"]
-size = Vector2(165, 38.5)
+size = Vector2(120, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wn06h"]
-size = Vector2(42.8571, 12.8571)
+size = Vector2(40, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v5xqx"]
-size = Vector2(240, 16)
+size = Vector2(120, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ux7ph"]
-size = Vector2(24, 16)
+size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wlno4"]
-size = Vector2(24, 16)
+size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_atspd"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p36i5"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_het6o"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q2kup"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tchn8"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_38pyl"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3qnag"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rgrl4"]
-size = Vector2(159.5, 38.5)
+size = Vector2(116, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nqd3a"]
 size = Vector2(24, 8)
@@ -1583,7 +1583,7 @@ texture = ExtResource("5_huu70")
 offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/VaultToilet" unique_id=1518065195]
-position = Vector2(0, -13.913)
+position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_jp224")
 
 [node name="FoodLocker0" type="StaticBody2D" parent="Entities" unique_id=1452108688]
@@ -1679,7 +1679,7 @@ texture = ExtResource("10_hjkeb")
 offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailheadSignpost" unique_id=686478597]
-position = Vector2(0, -8)
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_adgrd")
 
 [node name="MayLakeTrailheadSign" type="StaticBody2D" parent="Entities" unique_id=1851413351]
@@ -1790,11 +1790,11 @@ texture = ExtResource("13_wg35a")
 offset = Vector2(0, -68)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/DiningTentKitchen" unique_id=1297746639]
-position = Vector2(-213.0841, -48.96)
+position = Vector2(-152, -37.44)
 shape = SubResource("RectangleShape2D_gi8oe")
 
 [node name="Collision1" type="CollisionShape2D" parent="Entities/DiningTentKitchen" unique_id=1909833041]
-position = Vector2(112.1495, -48.96)
+position = Vector2(80, -37.44)
 shape = SubResource("RectangleShape2D_h2i17")
 
 [node name="Hitbox" type="Area2D" parent="Entities/DiningTentKitchen" unique_id=757547142]
@@ -1815,7 +1815,7 @@ texture = ExtResource("14_hhp5e")
 offset = Vector2(0, -26)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/DinnerTriangle" unique_id=672787213]
-position = Vector2(0, -6.1176)
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_kcjtk")
 
 [node name="HitchRail" type="StaticBody2D" parent="Entities" unique_id=1064318714]
@@ -1827,7 +1827,7 @@ texture = ExtResource("15_2gban")
 offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/HitchRail" unique_id=71171080]
-position = Vector2(0, -9.8182)
+position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_0o3bv")
 
 [node name="HayBales" type="StaticBody2D" parent="Entities" unique_id=108290848]
@@ -1839,7 +1839,7 @@ texture = ExtResource("16_3ct2y")
 offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/HayBales" unique_id=763866270]
-position = Vector2(0, -16)
+position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_o63u2")
 
 [node name="StaffTent0" type="StaticBody2D" parent="Entities" unique_id=312363735]
@@ -1851,7 +1851,7 @@ texture = ExtResource("17_jrit3")
 offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/StaffTent0" unique_id=1761274954]
-position = Vector2(0, -19.8261)
+position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_f4r3b")
 
 [node name="StaffTent1" type="StaticBody2D" parent="Entities" unique_id=1216806401]
@@ -1863,7 +1863,7 @@ texture = ExtResource("18_b5lcu")
 offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/StaffTent1" unique_id=706054205]
-position = Vector2(0, -19.8261)
+position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_mtm1q")
 
 [node name="ShowerHouse" type="StaticBody2D" parent="Entities" unique_id=494193291]
@@ -1875,7 +1875,7 @@ texture = ExtResource("19_spjys")
 offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ShowerHouse" unique_id=958166759]
-position = Vector2(0, -20.16)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_gi50q")
 
 [node name="FireRing" type="StaticBody2D" parent="Entities" unique_id=238988112]
@@ -1887,7 +1887,7 @@ texture = ExtResource("20_ce27s")
 offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FireRing" unique_id=336334338]
-position = Vector2(0, -8)
+position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_wn06h")
 
 [node name="CampSign" type="StaticBody2D" parent="Entities" unique_id=652544806]
@@ -1899,7 +1899,7 @@ texture = ExtResource("21_8ypvm")
 offset = Vector2(0, -32)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampSign" unique_id=1135769538]
-position = Vector2(0, -8)
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_v5xqx")
 
 [node name="TrailJunction" type="StaticBody2D" parent="Entities" unique_id=27073844]
@@ -1911,7 +1911,7 @@ texture = ExtResource("10_hjkeb")
 offset = Vector2(0, -36)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailJunction" unique_id=1190009772]
-position = Vector2(0, -8)
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_ux7ph")
 
 [node name="WaterSign" type="StaticBody2D" parent="Entities" unique_id=1548869967]
@@ -1923,7 +1923,7 @@ texture = ExtResource("22_2d2lu")
 offset = Vector2(0, -30)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/WaterSign" unique_id=561073640]
-position = Vector2(0, -8)
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_wlno4")
 
 [node name="GuestTent0" type="StaticBody2D" parent="Entities" unique_id=1021797999]
@@ -1935,7 +1935,7 @@ texture = ExtResource("23_nifyi")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent0" unique_id=642859798]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_atspd")
 
 [node name="GuestTent1" type="StaticBody2D" parent="Entities" unique_id=1237115424]
@@ -1947,7 +1947,7 @@ texture = ExtResource("24_6yyir")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent1" unique_id=1266747185]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_p36i5")
 
 [node name="GuestTent2" type="StaticBody2D" parent="Entities" unique_id=619945411]
@@ -1959,7 +1959,7 @@ texture = ExtResource("25_hqvkd")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent2" unique_id=1683256901]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_het6o")
 
 [node name="GuestTent3" type="StaticBody2D" parent="Entities" unique_id=2097621952]
@@ -1971,7 +1971,7 @@ texture = ExtResource("26_8giub")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent3" unique_id=1748001218]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_q2kup")
 
 [node name="GuestTent4" type="StaticBody2D" parent="Entities" unique_id=978656224]
@@ -1983,7 +1983,7 @@ texture = ExtResource("23_nifyi")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent4" unique_id=652163577]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_tchn8")
 
 [node name="GuestTent5" type="StaticBody2D" parent="Entities" unique_id=404862841]
@@ -1995,7 +1995,7 @@ texture = ExtResource("24_6yyir")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent5" unique_id=678216042]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_38pyl")
 
 [node name="GuestTent6" type="StaticBody2D" parent="Entities" unique_id=29216442]
@@ -2007,7 +2007,7 @@ texture = ExtResource("25_hqvkd")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent6" unique_id=364761143]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_3qnag")
 
 [node name="GuestTent7" type="StaticBody2D" parent="Entities" unique_id=166395463]
@@ -2019,7 +2019,7 @@ texture = ExtResource("26_8giub")
 offset = Vector2(0, -42)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GuestTent7" unique_id=1395654688]
-position = Vector2(0, -21)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_rgrl4")
 
 [node name="HoffmannSign" type="StaticBody2D" parent="Entities" unique_id=132261655]
