@@ -184,7 +184,7 @@ func _vogelsang() -> void:
 	_vg_layout()
 	start_region("Vogelsang", "vogelsang", "Vogelsang", GEO)
 	_root.hub_id = "tuolumne_meadows"
-	_root.walk_minutes = 150
+	_root.walk_minutes = 108
 	paint_ground()
 	_save_ground_art("ground_vogelsang", 1924)
 	_place_peaks()
