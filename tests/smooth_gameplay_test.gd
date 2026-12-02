@@ -85,6 +85,33 @@ func test_hud_uncover_and_say_to() -> void:
 	check(done[0] and not world.player.can_act, "say_to preserves player.can_act == false")
 	world.player.can_act = true
 
+	# Two say_to boxes overlapping, the first closing first (a box opened by
+	# something that isn't awaited while another is up): the player gets
+	# control back once both are closed, not frozen by the second.
+	var closed := [0]
+	var talk := func(text: String) -> void:
+		await DialogueBox.say_to(world.player, [{"speaker": "", "text": text}])
+		closed[0] += 1
+	talk.call("First.")
+	await get_tree().process_frame
+	var first := get_tree().get_first_node_in_group("dialogue_box") as DialogueBox
+	talk.call("Second.")
+	await get_tree().process_frame
+	var boxes := get_tree().get_nodes_in_group("dialogue_box").filter(func(b: Node) -> bool: return b != first)
+	if first:
+		first.press(true)
+	for i in 10:
+		await get_tree().process_frame
+	check(closed[0] == 1 and not world.player.can_act, "the player stays still while the second box is up")
+	if not boxes.is_empty():
+		(boxes[0] as DialogueBox).press(true)
+	for i in 10:
+		if closed[0] == 2:
+			break
+		await get_tree().process_frame
+	check(closed[0] == 2 and world.player.can_act, "the player can move again once overlapping boxes have both closed")
+	world.player.can_act = true
+
 	world.queue_free()
 	await get_tree().process_frame
 

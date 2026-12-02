@@ -674,18 +674,24 @@ func waiting_for_season(character_id: String) -> QuestData:
 
 ## What this person says about a quest of theirs that's waiting on a side
 ## story (QuestData.waiting_on), or "". Only once the main line has caught up,
-## so nobody nags about it early.
+## so nobody nags about it early; a main-line quest the player is on, or can
+## start now, can be named any time (Dick Leonard waits for you to see Clark
+## about the cave first, though Wren has already sent you to him).
 func waiting_hint(character_id: String) -> String:
 	for quest: QuestData in QUESTS:
 		if quest.giver != character_id or quest.waiting_on.is_empty() or active.has(quest.id) or is_completed(quest.id):
 			continue
 		var main_done := Array(quest.requires).all(func(id: String) -> bool:
 			return is_completed(id) or not get_quest(id).main_line)
-		if not main_done:
-			continue
 		for id: String in quest.waiting_on:
-			if not is_completed(id):
+			if is_completed(id):
+				continue
+			var waited := get_quest(id)
+			var under_way := waited != null and waited.main_line \
+					and (active.has(id) or Array(waited.requires).all(is_completed))
+			if main_done or under_way:
 				return quest.waiting_on[id]
+			break
 	return ""
 
 

@@ -120,16 +120,31 @@ func top() -> float:
 	return _panel.get_global_rect().position.y if _panel else 0.0
 
 
+## The say_to boxes open now, and whether the player could act before the
+## first of them opened. When boxes overlap (a box opened by something that
+## isn't awaited while another is up), only the last one to close hands
+## control back, and it hands back what the first one found, so the player is
+## never left frozen by boxes closing out of order. A box freed some other way
+## drops out of the list.
+static var _saying: Array = []
+static var _was_able := true
+
+
 ## Shows [param lines] with the player frozen, then closes the box.
 static func say_to(player: Player, lines: Array) -> void:
 	if lines.is_empty():
 		return
-	var was_able := player.can_act
+	_saying = _saying.filter(is_instance_valid)
+	if _saying.is_empty():
+		_was_able = player.can_act
 	player.can_act = false
 	var box := open(player)
+	_saying.append(box)
 	await box.say(lines)
 	box.close()
-	player.can_act = was_able
+	_saying = _saying.filter(func(other: Object) -> bool: return other != box and is_instance_valid(other))
+	if _saying.is_empty() and is_instance_valid(player):
+		player.can_act = _was_able
 
 
 func _ready() -> void:
