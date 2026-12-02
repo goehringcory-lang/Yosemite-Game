@@ -27,9 +27,9 @@ const GAP := 4
 ## The homestead's yard paths are part of its own picture, not the grid.
 const SKIP := ["lamon_homestead"]
 ## Known gaps in areas other threads are working on (road/trail joining was
-## extended to roads and every seam on 2026-12-01); remove each when fixed:
-## Crane Flat's Old Big Oak Flat Road is on its own piece of road.
-const OPEN_NETWORKS := ["crane_flat"]
+## extended to roads and every seam on 2026-12-01); remove each when fixed
+## (none open now):
+const OPEN_NETWORKS := []
 const OPEN_SEAMS := []
 ## How far apart (pixels along the edge) two maps' trails may meet at a seam.
 const SEAM_SLACK := 20.0
