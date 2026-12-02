@@ -35,7 +35,7 @@ func _ready() -> void:
 	var sign_door: RegionDoor = world.region.find_child("GateSign", true, false)
 	check(sign_door != null and sign_door.target_region == "curry_village", "the gate sign goes to Curry Village too")
 	world.use_exit(gate)
-	await get_tree().create_timer(2.5).timeout
+	await _wait_for_region(world, "curry_village")
 	check(world.region.region_id == "curry_village", "walking through the gate arrives in Curry Village")
 	check(world.player.position.distance_to(world.region.get_spawn("homestead").position) < 4.0, "you arrive at the orchard gate")
 	check(world.hud.location_label.text.contains("Curry Village"), "the location banner names it (%s)" % world.hud.location_label.text)
@@ -323,3 +323,13 @@ func _flood(open: Dictionary, start: Vector2i) -> Dictionary:
 				reached[c + d] = true
 				queue.append(c + d)
 	return reached
+
+
+## Waits until the world is in [param region_id] and finished moving there:
+## the wipe and the load take as long as the machine takes (a shared CI
+## runner can need several times the 2.5 s a desktop does), so a fixed wait
+## sometimes looked at the old area.
+func _wait_for_region(world: Node, region_id: String, seconds := 30.0) -> void:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while (world.region.region_id != region_id or world._busy) and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
