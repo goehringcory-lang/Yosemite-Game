@@ -52,7 +52,7 @@ func _ready() -> void:
 		_glow.height = 128
 	texture = _glow
 	texture_scale = radius / 64.0
-	color = Color(1.0, 0.82, 0.5)
+	color = Color(1.0, 0.76, 0.44)
 	shadow_enabled = false
 	# how high the lamp hangs over the ground, for sprites with normal maps
 	# (LitSprites): the sides of things facing it catch its light
@@ -62,6 +62,14 @@ func _ready() -> void:
 	_hours_level = 1.0 if _in_hours() else 0.0
 	if halo > 0.0:
 		_add_halo()
+
+
+## How far outdoor lamps may be lit by the sun's height (0..1). The warm
+## evening tint is dim by its mean while the sun is still up, so on the tint
+## alone lamps burned an hour before sunset: they wait for the last twenty
+## minutes or so of sun and are full a quarter hour after it sets.
+static func sun_gate() -> float:
+	return 1.0 - smoothstep(-3.0, 6.0, Sun.height())
 
 
 ## World's day and night tint (its DayNight child), or null outside the game.
@@ -84,6 +92,7 @@ func _process(delta: float) -> void:
 		var lum := (c.r + c.g + c.b) / 3.0
 		if lum < 0.9:
 			dark = clampf((0.9 - lum) / 0.45, 0.0, 1.0)
+		dark = minf(dark, sun_gate())
 	elif not outdoor_only:
 		dark = RoomLight.level
 	if lit_hours.x >= 0:
@@ -131,8 +140,10 @@ func _process(delta: float) -> void:
 		if _halo.visible != want_halo:
 			_halo.visible = want_halo
 		if want_halo:
-			# Drawn bright, since the night tint dims it with everything else.
-			_halo.modulate = Color(color.r * 2.2, color.g * 2.2, color.b * 2.2, minf(level * halo * 0.5, 1.0))
+			# Drawn bright, since the night tint dims it with everything else;
+			# its blue is lifted least, so under the blue night the halo is
+			# still lamplight (evenly lifted, it came out a cool white).
+			_halo.modulate = Color(color.r * 2.2, color.g * 1.9, color.b * 1.3, minf(level * halo * 0.5, 1.0))
 
 
 func _in_hours() -> bool:

@@ -19,7 +19,7 @@ const SHADER := preload("res://assets/shaders/atmosphere.gdshader")
 ## The same grade with AirGlow's glow laid in first (see set_glow).
 const GLOW_SHADER := preload("res://assets/shaders/atmosphere_glow.gdshader")
 
-const ALPEN_DUSK := Color(1.0, 0.62, 0.5)
+const ALPEN_DUSK := Color(1.0, 0.7, 0.52)
 const ALPEN_DAWN := Color(1.0, 0.76, 0.6)
 
 var _rect: ColorRect

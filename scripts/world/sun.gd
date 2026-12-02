@@ -171,13 +171,14 @@ static func golden(hour := -1.0) -> float:
 
 ## Alpenglow: the pink light on the granite and snow, strongest in the minutes
 ## after sunset (and faintly before sunrise), after the valley floor is
-## already in shadow.
+## already in shadow. Until the sun is down the low light is still gold, so
+## the glow only starts in the last quarter hour of sun.
 static func alpenglow(hour := -1.0) -> float:
 	if hour < 0.0:
 		hour = hour_now()
 	var t := times()
 	var h := fposmod(hour, 24.0)
-	var evening := smoothstep(t.y - 0.7, t.y - 0.1, h) * (1.0 - smoothstep(t.y + 0.25, t.y + 0.6, h))
+	var evening := smoothstep(t.y - 0.25, t.y + 0.08, h) * (1.0 - smoothstep(t.y + 0.35, t.y + 0.7, h))
 	var morning := smoothstep(t.x - 0.5, t.x - 0.15, h) * (1.0 - smoothstep(t.x + 0.1, t.x + 0.45, h))
 	return maxf(evening, morning * 0.6)
 
