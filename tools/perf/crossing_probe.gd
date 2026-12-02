@@ -39,6 +39,8 @@ const STALL_FRAMES := 6
 
 var _acc := Vector2.ZERO
 var _crossed := 0
+## How much of each laid-out area shows (its fade), by id, as of the last _laid.
+var _alpha := {}
 var _changed := 0
 var _csv: FileAccess = null
 ## How big a kick counts as a jump, and how far past a walking step a
@@ -155,7 +157,7 @@ func _clear_start(world: Node, goal: Vector2, want: Vector2) -> Vector2:
 	var player: CharacterBody2D = world.player
 	var back := want - goal
 	var side := Vector2(-back.y, back.x).normalized()
-	for frac in [1.0, 0.8, 0.6, 1.3, 0.45]:
+	for frac in [1.0, 0.8, 0.6, 1.3, 0.45, 0.3, 0.2]:
 		for lateral in [0.0, 24.0, -24.0, 48.0, -48.0, 80.0, -80.0]:
 			var spot: Vector2 = goal + back * frac + side * lateral
 			var aim: Vector2 = goal + side * lateral
@@ -166,7 +168,49 @@ func _clear_start(world: Node, goal: Vector2, want: Vector2) -> Vector2:
 	return Vector2.INF
 
 
-func _walk(world: Node, way: Dictionary) -> Dictionary:
+## A winding walk to [param goal] when no straight one is clear: searches
+## outwards from the goal over open ground (the player's own body) and
+## returns the points to steer through, from about [param length] px of
+## walking away in to the goal; empty if there is none.
+func _route_from(world: Node, goal: Vector2, length: float) -> Array[Vector2]:
+	var player: CharacterBody2D = world.player
+	var cell := 24.0
+	var key := func(v: Vector2) -> Vector2i: return Vector2i(roundi(v.x / cell), roundi(v.y / cell))
+	var root: Vector2i = key.call(goal)
+	var seen := {root: [goal, 0.0, root]}
+	var front: Array[Vector2] = [goal]
+	var best := goal
+	var best_gap := INF
+	var guard := 0
+	while not front.is_empty() and guard < 60000:
+		var at: Vector2 = front.pop_front()
+		guard += 1
+		var d: float = seen[key.call(at)][1] + 1.0
+		var walked := d * cell
+		if walked > length * 1.4:
+			break
+		if absf(walked - length) < best_gap:
+			best_gap = absf(walked - length)
+			best = at
+		for step: Vector2 in [Vector2(cell, 0), Vector2(-cell, 0), Vector2(0, cell), Vector2(0, -cell)]:
+			var next := at + step
+			var k: Vector2i = key.call(next)
+			if seen.has(k):
+				continue
+			if player.test_move(Transform2D(0.0, at), step):
+				continue
+			seen[k] = [next, d, key.call(at)]
+			front.append(next)
+	var route: Array[Vector2] = []
+	var k: Vector2i = key.call(best)
+	while k != root:
+		route.append(seen[k][0])
+		k = seen[k][2]
+	route.append(goal)
+	return route
+
+
+func _walk(world: Node, way: Dictionary, wind := false) -> Dictionary:
 	var result := {"kind": "none", "why": ""}
 	# a timed way before this one may still be fading in
 	for i in 600:
@@ -198,6 +242,14 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 		# a way inside the map (a trailhead, a gate): walk at it from below
 		start = exit.global_position + Vector2(0, START_IN * 0.6)
 	var spot := _clear_start(world, exit.global_position, start)
+	var route: Array[Vector2] = []
+	if spot == Vector2.INF and wind:
+		# no straight walk is clear: wind round what is in the way
+		route = _route_from(world, _free_spot(world, exit.global_position), START_IN * 0.7)
+		if route.size() > 1:
+			spot = route[0]
+		else:
+			route = []
 	if spot == Vector2.INF:
 		spot = _free_spot(world, start)
 	if spot == Vector2.INF:
@@ -235,11 +287,13 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 	var biggest_view := 0.0
 	var biggest_screen := 0.0
 	var biggest_player := 0.0
+	var winding := route.size() > 1
 	var steps_limit := Player.SPEED / 60.0 * step_slack
 	var view_steps: Array[float] = []
 	# the areas laid out (this one and the one past a seam): where each
 	# sits, in the walk's unbroken coordinates
 	var laid := _laid(world)
+	var last_alpha := _alpha.duplicate()
 	var view_size: Vector2 = camera.get_viewport_rect().size / camera.zoom
 	var popped: Array[String] = []
 	var last_limits := _limits(camera)
@@ -249,7 +303,11 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 	var frame := 0
 	while frame < MAX_FRAMES:
 		var dir := walk_dir
-		if not on_edge and arrived_frame < 0 and world.region.region_id == start_region:
+		while route.size() > 1 and world.player.global_position.distance_to(route[0]) < 20.0:
+			route.pop_front()
+		if route.size() > 1 and arrived_frame < 0 and world.region.region_id == start_region:
+			dir = (route[0] - world.player.global_position).normalized()
+		elif not on_edge and arrived_frame < 0 and world.region.region_id == start_region:
 			dir = (exit.global_position - world.player.global_position).normalized() if world.region.is_ancestor_of(exit) else walk_dir
 		# held up by something in the way (a signpost, a rock): step
 		# round it, as a player would
@@ -280,14 +338,15 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 		view_steps.append(view_step if not busy else -1.0)
 		var view_rect := Rect2(view - view_size / 2.0, view_size)
 		var now_laid := _laid(world)
+		var now_alpha := _alpha.duplicate()
 		if not busy:
 			for id in laid:
-				if not now_laid.has(id) and laid[id].intersects(view_rect.grow(-110.0)):
+				if not now_laid.has(id) and laid[id].intersects(view_rect.grow(-110.0)) and last_alpha.get(id, 1.0) > 0.1:
 					popped.append("%s vanished on screen (frame %d)" % [id, frame])
 				elif now_laid.has(id) and now_laid[id].position.distance_to(laid[id].position) > 0.5 and now_laid[id].intersects(view_rect):
 					popped.append("%s moved %.0f px on screen (frame %d)" % [id, now_laid[id].position.distance_to(laid[id].position), frame])
 			for id in now_laid:
-				if not laid.has(id) and now_laid[id].intersects(view_rect.grow(-110.0)):
+				if not laid.has(id) and now_laid[id].intersects(view_rect.grow(-110.0)) and _alpha.get(id, 1.0) > 0.1:
 					popped.append("%s appeared on screen (frame %d)" % [id, frame])
 			var limits := _limits(camera)
 			if limits != last_limits:
@@ -303,6 +362,7 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 						popped.append("view pushed by a limit that closed %.0f px (frame %d)" % [absf(to - was), frame])
 			last_limits = limits
 		laid = now_laid
+		last_alpha = now_alpha
 		if _env("CROSS_TRACE", "") != "" and arrived_frame < 0:
 			var tgt: String = way.to
 			print("TRACE f=%d edge_gap=%.0f view=%s ready=%s set_up=%s seam=%s loading=%s queue=%d" % [frame,
@@ -386,7 +446,8 @@ func _walk(world: Node, way: Dictionary) -> Dictionary:
 			problems.append("player jumped %.0f px" % biggest_player)
 		if biggest_screen > steps_limit:
 			problems.append("player on screen jumped %.0f px" % biggest_screen)
-	if on_edge and worst_stall >= STALL_FRAMES:
+	# (a winding walk waits at corners, along the edge: not a load wait)
+	if on_edge and worst_stall >= STALL_FRAMES and not winding:
 		problems.append("stood still %d frames at the edge" % worst_stall)
 	# after arriving: kept walking on?
 	var after_moved: float = (world.player.global_position + _acc).distance_to(pos_after_arrival(world, arrived_at))
@@ -418,10 +479,17 @@ func _laid(world: Node) -> Dictionary:
 	for r: Region in world.laid_neighbors():
 		if r.is_inside_tree():
 			regions.append(r)
+	# those fading out (one seam handing over to the next) are still there
+	var fading: Dictionary = world.fading_neighbors()
+	for r: Region in fading:
+		if not r in regions:
+			regions.append(r)
+	_alpha.clear()
 	for r in regions:
 		var rect: Rect2 = r.get_bounds()
 		rect.position += r.global_position + _acc
 		out[r.region_id] = rect
+		_alpha[r.region_id] = r.modulate.a
 	return out
 
 
@@ -457,6 +525,11 @@ func attach(world: Node) -> void:
 ## Walks [param way] (from [method ways_out]): {kind, problems, kick, ...}.
 func walk(world: Node, way: Dictionary) -> Dictionary:
 	var got := await _walk(world, way)
+	if got.kind == "never":
+		# held up by a wall on the straight way in: wind round it
+		var again := await _walk(world, way, true)
+		if again.kind != "never":
+			got = again
 	var problems: Array = got.get("problems", [got.why] if got.why != "" else [])
 	if got.kind == "never":
 		problems = [got.why]

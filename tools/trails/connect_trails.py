@@ -48,6 +48,11 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
  RIVER, LAKE, CREEK, FALLS, SAND, ROAD, PARKING, BRIDGE, TRAIL, PAVED, CAMP, SNOW, ALPINE,
  LAWN, BUILT) = range(26)
 PATH = (ROAD, PARKING, BRIDGE, TRAIL, PAVED, CAMP, BUILT)
+# What the painter draws as a way you follow (camp and built ground is a plaza
+# you cross, not a way): pieces of these have to join up on their own.
+STRICT = (ROAD, PARKING, BRIDGE, TRAIL, PAVED)
+# A piece of way this big (tiles) is long enough to show, so it's joined on.
+PIECE = 6
 SOLID = (CLIFF, TALUS, SCREE, RIVER, LAKE, FALLS)
 WATER = (RIVER, LAKE, CREEK, FALLS)
 GAP = 3
@@ -111,6 +116,9 @@ class Area:
             c = 8.0
         if self.feet[y, x]:
             c += 12.0
+        # a new way shouldn't hug the map's edge
+        if min(x, y, self.w - 1 - x, self.h - 1 - y) < 2:
+            c += 1.2
         # keep a tile off blocked ground where there's room
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             yy, xx = y + dy, x + dx
@@ -379,10 +387,73 @@ class Area:
                 # one tile is laid as parking (a strip of the lot).
                 if kind == ROAD and len(new) > 1:
                     kind = PARKING
+                if not new and kind != TRAIL:
+                    # the way to the road is a bit of trail: make it the driveway
+                    new = [c for c in route if self.g[c] == TRAIL]
+                    for c in new:
+                        self.g[c] = ROAD if len(new) == 1 else PARKING
+                    if new:
+                        self.log.append(f"driveway from a parking lot: {len(new)} trail tiles made road")
+                        done = True
+                        break
+                    continue
                 if self.lay(new, "driveway from a parking lot" if kind != TRAIL else "trail from a parking lot", kind):
                     done = True
                     break
             if not done:
+                return
+
+    def strict(self) -> np.ndarray:
+        return np.isin(self.g, STRICT)
+
+    def lay_as(self, cells, kind: int, why: str) -> int:
+        """Lay [param kind] on the cells (over camp and built ground too,
+        which a way crosses) that aren't already a way. A creek becomes a
+        footbridge."""
+        n = 0
+        for y, x in cells:
+            if self.g[y, x] in STRICT or self.blocked[y, x] or self.g[y, x] in SOLID:
+                continue
+            self.g[y, x] = BRIDGE if self.g[y, x] == CREEK and kind == TRAIL else kind
+            n += 1
+        if n:
+            self.log.append(f"{why}: {n} tiles")
+        return n
+
+    def join_pieces(self) -> None:
+        """Every piece of road or trail long enough to see (PIECE tiles), or
+        leading to a way out, is on the one network: a piece that stands
+        apart is joined to the nearest of the rest, over camp and built
+        ground and across a creek by footbridge."""
+        for _ in range(16):
+            lab, n = self.components(self.strict())
+            if n < 2:
+                return
+            sizes = np.bincount(lab.ravel(), minlength=n + 1)
+            sizes[0] = 0
+            with_way = set()
+            for way in self.ways():
+                with_way |= set(np.unique(lab[_dilate(way["cells"], 1)]).tolist()) - {0}
+            wanted = {i for i in range(1, n + 1) if sizes[i] >= PIECE or i in with_way}
+            if len(wanted) < 2:
+                return
+            # the network is the biggest piece; the rest join onto it
+            main = max(wanted, key=lambda k: sizes[k])
+            lone = sorted(wanted - {main}, key=lambda k: sizes[k])
+            progressed = False
+            for i in lone:
+                mine = lab == i
+                goal = self.strict() & ~mine
+                ys, xs = np.nonzero(mine)
+                route = self.astar(list(zip(ys.tolist(), xs.tolist())), goal, 45.0)
+                if route is None:
+                    self.log.append(f"piece of {sizes[i]} tiles at {ys[0]},{xs[0]}: no way to the rest")
+                    continue
+                kind = PARKING if (self.g[mine] == PARKING).all() else TRAIL
+                if self.lay_as([c for c in route if not self.strict()[c]], kind, f"piece of {sizes[i]} tiles joined on"):
+                    progressed = True
+                    break
+            if not progressed:
                 return
 
     def keep_mask(self) -> np.ndarray:
@@ -398,6 +469,8 @@ class Area:
         self.reach_ways()
         self.join_ways()
         self.link_lots()
+        self.fill_corners()
+        self.join_pieces()
         self.fill_corners()
 
 
@@ -469,6 +542,100 @@ def align_seams(areas: dict) -> None:
             b.close_gaps()
 
 
+LINE = (ROAD, PARKING, BRIDGE, TRAIL, PAVED)
+SEAM_SLACK = 20.0
+# Areas drawn as one picture of their own (the homestead's yard paths are not the grid).
+SKIP = ("lamon_homestead",)
+
+
+def _runs(a: Area, side, lo: float, hi: float) -> list[tuple[float, float]]:
+    """Runs of trail, road, walk or bridge tiles in the outer two tiles of
+    [param a] on [param side], between lo and hi along the edge (pixels):
+    (start, end) of each, joined across gaps of one tile."""
+    T = a.T
+    along = set()
+    for k in range(2):
+        for i in range(a.h if side[0] else a.w):
+            y, x = (i, a.w - 1 - k if side[0] > 0 else k) if side[0] else (a.h - 1 - k if side[1] > 0 else k, i)
+            c = (i + 0.5) * T
+            if lo <= c <= hi and a.g[y, x] in LINE:
+                along.add(c)
+    runs: list[list[float]] = []
+    for c in sorted(along):
+        if runs and c - runs[-1][1] <= 40:
+            runs[-1][1] = c
+        else:
+            runs.append([c, c])
+    return [(r[0], r[1]) for r in runs]
+
+
+def _overlap(p, q) -> bool:
+    return p[0] - SEAM_SLACK <= q[1] and q[0] - SEAM_SLACK <= p[1]
+
+
+def mate_seams(areas: dict) -> None:
+    """Every trail, road or walk that runs to the edge of a map at a seam
+    carries on over it: where one map has a way at the edge and the next has
+    none at that spot, the next map's way is laid from the edge on to its
+    nearest trail, road or walk."""
+    for aid in sorted(areas):
+        a = areas[aid]
+        if aid in SKIP:
+            continue
+        for e in a.d["exits"]:
+            seam = e.get("seam")
+            bid = e.get("target_region", "")
+            if not seam or bid not in areas or bid in SKIP or bid < aid:
+                continue
+            b = areas[bid]
+            side = tuple(seam["side"])
+            bside = (-side[0], -side[1])
+            axis = 1 if side[0] else 0
+            off = seam["offset"][axis]
+            lo, hi = seam["span"]
+            ra = _runs(a, side, lo, hi)
+            rb = [(x + off, y + off) for x, y in _runs(b, bside, lo - off, hi - off)]
+            for src, dst, runs_src, runs_dst, d_side, d_off in ((a, b, ra, rb, bside, off), (b, a, rb, ra, side, 0.0)):
+                for run in runs_src:
+                    if any(_overlap(run, q) for q in runs_dst):
+                        continue
+                    dst.carry_on(src.id, d_side, run[0] - d_off, run[1] - d_off, e.get("name", ""))
+
+
+def _carry_on(self: Area, other: str, side, lo: float, hi: float, name: str) -> None:
+    """Lay a way in the outer tiles of this area on [param side] from lo to hi
+    (pixels along the edge) and on to the nearest way."""
+    T = self.T
+    starts = []
+    cells = []
+    for i in range(self.h if side[0] else self.w):
+        c = (i + 0.5) * T
+        if not lo - T / 2 + 1 <= c <= hi + T / 2 - 1:
+            continue
+        for k in range(2):
+            y, x = (i, self.w - 1 - k if side[0] > 0 else k) if side[0] else (self.h - 1 - k if side[1] > 0 else k, i)
+            cells.append((y, x))
+            if k == 1 and self.can_be_trail(y, x):
+                starts.append((y, x))
+    if not starts:
+        self.log.append(f"seam with {other} ({name}): its way has no ground to carry on over")
+        return
+    n = self.lay(cells, f"seam with {other}: way carried on over the edge")
+    p = self.path()
+    own = np.zeros((self.h, self.w), bool)
+    for c in cells:
+        own[c] = True
+    goal = p & ~_dilate(own, 1)
+    route = self.astar(starts, goal, 120.0)
+    if route is None:
+        self.log.append(f"seam with {other} ({name}): no way on to the trails")
+        return
+    self.lay([c for c in route if not self.path()[c]], f"seam with {other}: way on to the trails")
+
+
+Area.carry_on = _carry_on
+
+
 def _dilate(m: np.ndarray, r: int) -> np.ndarray:
     out = m.copy()
     for _ in range(r):
@@ -519,6 +686,9 @@ def main() -> None:
         a.run()
         areas[rid] = a
     align_seams(areas)
+    mate_seams(areas)
+    for a in areas.values():
+        a.fill_corners()
     for rid, a in areas.items():
         if wanted and rid not in wanted:
             continue

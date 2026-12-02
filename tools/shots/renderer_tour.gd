@@ -29,6 +29,11 @@ const TOUR := [
 	"ahwahnee_great_lounge",
 ]
 
+## Frames allowed for going to an area and settling, and between two hours
+## of one area, before a picture (see the wait in _ready).
+const LOAD_FRAMES := 150
+const HOUR_FRAMES := 20
+
 
 func _env(key: String, fallback: String) -> String:
 	return OS.get_environment(key) if OS.get_environment(key) != "" else fallback
@@ -88,6 +93,7 @@ func _ready() -> void:
 	if not points.is_empty():
 		spawns = PackedStringArray(points.keys())
 	var prefix := OS.get_environment("SHOT_PREFIX")
+	var shot_frame := Engine.get_process_frames()
 	for region_id in regions:
 		for spawn in (spawns if not spawns.is_empty() else PackedStringArray(["arrival"])):
 			await world.go_to_region(region_id, "arrival" if points.has(spawn) else spawn)
@@ -108,6 +114,18 @@ func _ready() -> void:
 			world.hud.visible = false
 			var place := region_id if spawns.is_empty() else "%s_%s" % [region_id, spawn]
 			for hour in hours:
+				# Shaders animate from TIME (the water's waves and glints),
+				# which can't be reset, and it counts frames (1/60 s each with
+				# --fixed-fps). Loading an area takes a few frames more or
+				# less from run to run, so each picture waits for a set frame
+				# number instead: every run then catches the water at the same
+				# point of its waves.
+				shot_frame += LOAD_FRAMES if hour == hours[0] else HOUR_FRAMES
+				if Engine.get_process_frames() > shot_frame:
+					push_warning("renderer tour: %s took past frame %d; its water may differ between runs" % [place, shot_frame])
+					shot_frame = Engine.get_process_frames()
+				while Engine.get_process_frames() < shot_frame:
+					await get_tree().process_frame
 				GameClock.minutes = roundi(float(hour) * 60.0)
 				GameClock.paused = true
 				_restart_animations(world)
