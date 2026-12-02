@@ -184,11 +184,13 @@ func _process(delta: float) -> void:
 	if _wet_wait <= 0.0:
 		_wet_wait = 0.5
 		apply_wet()
-		var snow := _snow_here()
-		var hour_key := _date_key_int * 24 + int(Weather.clock_hour())
-		if absf(snow - _snow) > 0.004 or hour_key != _hour_key:
-			# (only the ground's grade and snow move; see _dress)
-			_dress(snow)
+	# every frame (cheap: the day's snow is cached), so a jump of the clock
+	# shows at once
+	var snow := _snow_here()
+	var hour_key := _date_key_int * 24 + int(Weather.clock_hour())
+	if absf(snow - _snow) > 0.004 or hour_key != _hour_key:
+		# (only the ground's grade and snow move; see _dress)
+		_dress(snow)
 
 
 ## Rain on the painted ground (see the shader): how wet it is, whether rain
