@@ -361,7 +361,7 @@ offset = Vector2(0, -32)
 flip_h = true
 
 [node name="TreeCottonwoodA49" type="StaticBody2D" parent="."]
-position = Vector2(91, 759)
+position = Vector2(91, 760)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TreeCottonwoodA49"]

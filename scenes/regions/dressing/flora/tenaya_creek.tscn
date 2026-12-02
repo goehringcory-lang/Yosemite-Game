@@ -467,7 +467,7 @@ texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
 [node name="TreeAlderA76" type="StaticBody2D" parent="."]
-position = Vector2(1971, 912)
+position = Vector2(1971, 918)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TreeAlderA76"]
@@ -552,7 +552,7 @@ texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
 [node name="PlantLupine89" type="Sprite2D" parent="."]
-position = Vector2(1865, 976)
+position = Vector2(1865, 977)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 flip_h = true

@@ -63,8 +63,9 @@ FARTHEST = 220
 CLOSE = 4
 # The Valley's hand-made areas: the others meet them.
 HAND = {"yosemite_village", "curry_village", "the_ahwahnee"}
-# Tile kinds that never bend (morph_seams' rows).
-KEEP = {ms.ROAD, ms.PARKING, ms.BRIDGE, ms.PAVED}
+# Tile kinds that never bend (morph_seams' rows): roads and trails cross
+# the edge where the seam's nudge lines them up.
+KEEP = {ms.ROAD, ms.PARKING, ms.BRIDGE, ms.PAVED, ms.TRAIL}
 
 
 def water_mask(rgb: np.ndarray) -> np.ndarray:
@@ -214,22 +215,35 @@ def plan_bend(m: Map, side, own, goal, length: int) -> dict | None:
     ramp = int(max(LEAST_RAMP, shift * RAMP))
     lo_room = min(own[0], goal[0])
     hi_room = max(own[1], goal[1])
-    # the ground that gives way must hold no road
+    # the ground that gives way must hold no road or trail: each side's
+    # ramp stops short of the nearest one (which stays where it is, and the
+    # ground between it and the water is squeezed or stretched instead)
     kinds = view_tiles(m, side)
-    for k in range(ramp, 0, -8):
-        a0 = max(0, lo_room - k)
-        a1 = min(length, hi_room + k)
-        if not road_in(kinds, a0, a1, band):
-            ramp = k
+    lo_k = max(0, lo_room - ramp)
+    for ta in range(lo_room // TILE - 1, lo_k // TILE - 1, -1):
+        if column_kept(kinds, ta, band):
+            lo_k = (ta + 1) * TILE
             break
-    else:
-        return {"skip": "a road is in the way"}
-    if ramp < shift * 1.2 + 16:
-        return {"skip": "a road is too close (room %d px for a %d px bend)" % (ramp, shift)}
-    # knots: where each spot along the edge was, and where it goes
-    knots_in = [lo_room - ramp, own[0], own[1], hi_room + ramp]
-    knots_out = [lo_room - ramp, goal[0], goal[1], hi_room + ramp]
+    hi_k = min(length, hi_room + ramp)
+    for ta in range(hi_room // TILE + 1, (hi_k - 1) // TILE + 1):
+        if column_kept(kinds, ta, band):
+            hi_k = ta * TILE
+            break
+    if road_in(kinds, lo_room, hi_room, band):
+        return {"skip": "a road or trail crosses where the water would go"}
+    if lo_room - lo_k < 8 or own[0] - lo_k < 6 or goal[0] - lo_k < 6:
+        return {"skip": "a road or trail is too close (%d px)" % (lo_room - lo_k)}
+    if hi_k - hi_room < 8 or hi_k - own[1] < 6 or hi_k - goal[1] < 6:
+        return {"skip": "a road or trail is too close (%d px)" % (hi_k - hi_room)}
+    knots_in = [lo_k, own[0], own[1], hi_k]
+    knots_out = [lo_k, goal[0], goal[1], hi_k]
     return {"band": band, "in": knots_in, "out": knots_out, "shift": shift, "own": own, "goal": goal}
+
+
+def column_kept(kinds: dict, ta: int, band: int) -> bool:
+    """Is there a road, bridge or trail in along tile [param ta] within the
+    band?"""
+    return any(kinds.get((ta, tc)) in KEEP for tc in range(0, band // TILE + 1))
 
 
 def view_tiles(m: Map, side) -> dict:

@@ -109,7 +109,7 @@ texture = ExtResource("6_vucgl")
 
 [node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=1778167639]
 use_parent_material = true
-position = Vector2(86, 725)
+position = Vector2(86, 727)
 texture = ExtResource("4_lrmw6")
 flip_h = true
 
@@ -158,17 +158,17 @@ texture = ExtResource("11_taia0")
 offset = Vector2(0, -7)
 
 [node name="PlantMushrooms2" type="Sprite2D" parent="." unique_id=1056794218]
-position = Vector2(206, 789)
+position = Vector2(206, 794)
 texture = ExtResource("7_o8uvu")
 offset = Vector2(0, -12)
 flip_h = true
 
 [node name="WildSeedling2" type="Sprite2D" parent="." unique_id=796930747]
-position = Vector2(1902, 911)
+position = Vector2(1902, 912)
 texture = ExtResource("8_04unc")
 offset = Vector2(0, -11)
 
 [node name="PlantFernB1" type="Sprite2D" parent="." unique_id=989196699]
-position = Vector2(114, 1047)
+position = Vector2(114, 1049)
 texture = ExtResource("10_gndyi")
 offset = Vector2(0, -30)

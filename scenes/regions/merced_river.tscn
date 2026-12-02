@@ -7585,7 +7585,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_gsbk0")
 
 [node name="TreePonderosaB444" type="StaticBody2D" parent="Entities" unique_id=1942993487]
-position = Vector2(5349, 1747)
+position = Vector2(5349, 1748)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaB444" unique_id=1139587501]

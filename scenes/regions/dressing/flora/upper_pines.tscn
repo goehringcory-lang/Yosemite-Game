@@ -405,7 +405,7 @@ texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
 [node name="TreeCottonwoodB59" type="StaticBody2D" parent="."]
-position = Vector2(1893, 518)
+position = Vector2(1893, 519)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TreeCottonwoodB59"]
@@ -450,7 +450,7 @@ texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
 [node name="PlantMonkeyflower65" type="Sprite2D" parent="."]
-position = Vector2(1964, 518)
+position = Vector2(1964, 519)
 texture = ExtResource("plant_monkeyflower")
 offset = Vector2(0, -12)
 
@@ -536,7 +536,7 @@ texture = ExtResource("plant_sedge")
 offset = Vector2(0, -10)
 
 [node name="PlantCowParsnip81" type="Sprite2D" parent="."]
-position = Vector2(1979, 531)
+position = Vector2(1979, 532)
 texture = ExtResource("plant_cow_parsnip")
 offset = Vector2(0, -32)
 
@@ -575,7 +575,7 @@ texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 
 [node name="PlantCowParsnip87" type="Sprite2D" parent="."]
-position = Vector2(1943, 538)
+position = Vector2(1943, 539)
 texture = ExtResource("plant_cow_parsnip")
 offset = Vector2(0, -32)
 

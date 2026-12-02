@@ -941,7 +941,7 @@ texture = ExtResource("1_d40sg")
 
 [node name="WildTwigs22" type="Sprite2D" parent="GroundDetail" unique_id=1211353939]
 use_parent_material = true
-position = Vector2(41, 3129)
+position = Vector2(41, 3150)
 texture = ExtResource("2_tiihh")
 flip_h = true
 
@@ -970,7 +970,7 @@ flip_h = true
 
 [node name="WildNeedlesB16" type="Sprite2D" parent="GroundDetail" unique_id=1607499486]
 use_parent_material = true
-position = Vector2(84, 3187)
+position = Vector2(84, 3193)
 texture = ExtResource("4_o88na")
 flip_h = true
 

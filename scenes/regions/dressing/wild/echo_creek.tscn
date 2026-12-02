@@ -2812,7 +2812,7 @@ texture = ExtResource("7_xrxxi")
 
 [node name="WildCones132" type="Sprite2D" parent="GroundDetail" unique_id=1596379218]
 use_parent_material = true
-position = Vector2(3093, 4900)
+position = Vector2(3093, 4901)
 texture = ExtResource("3_bamnn")
 
 [node name="WildNeedlesB50" type="Sprite2D" parent="GroundDetail" unique_id=997393596]

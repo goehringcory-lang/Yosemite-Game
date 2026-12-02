@@ -944,7 +944,7 @@ texture = ExtResource("19_ubhmo")
 offset = Vector2(0, -12)
 
 [node name="PlantWildflowersA49" type="StaticBody2D" parent="Entities" unique_id=639702700]
-position = Vector2(109, 697)
+position = Vector2(108.5207, 697.5421)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWildflowersA49" unique_id=578961648]
@@ -2088,7 +2088,7 @@ texture = ExtResource("30_u75c4")
 offset = Vector2(0, -16)
 
 [node name="PlantShrubA194" type="StaticBody2D" parent="Entities" unique_id=20757896]
-position = Vector2(138, 763)
+position = Vector2(138, 764)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubA194" unique_id=1105867160]

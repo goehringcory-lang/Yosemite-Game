@@ -1087,7 +1087,7 @@ texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
 [node name="TreeAlderA173" type="StaticBody2D" parent="."]
-position = Vector2(53, 1321)
+position = Vector2(53, 1329)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TreeAlderA173"]
