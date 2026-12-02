@@ -96,6 +96,8 @@ const FESTIVALS := [
 ## the crew that day, by role.
 ## "dance" (prom), "serve" (the Beach Party) and "stars" (Space Camp) add a
 ## choice before the reward.
+## "crowns" is a reward put straight on you (Wardrobe), and the prom's gown
+## goes on when the host sees you have it.
 const CAMP_FESTIVALS := [
 	{"id": "sunrise_prom", "name": "Sunrise Prom", "camp": "sunrise", "season": 1, "day": 14, "hours": [18, 21],
 		"host": "hsc_sunrise_manager",
@@ -119,7 +121,7 @@ const CAMP_FESTIVALS := [
 				"Leftover cake goes straight back in the bear box. Even on prom night."],
 			"housekeeper": ["Every prom needs a photo backdrop. Ours is a bedsheet painted like the Cathedral Range, in front of the actual Cathedral Range."],
 		},
-		"reward": {"tinfoil_crown": 1, "chocolate_bar": 2, "wildflower_honey_cake": 1}, "points": 100},
+		"reward": {"tinfoil_crown": 1, "chocolate_bar": 2, "wildflower_honey_cake": 1}, "crowns": "tinfoil_crown", "points": 100},
 	{"id": "beach_party", "name": "The Merced Lake Beach Party", "camp": "merced_lake", "season": 1, "day": 21, "hours": [16, 20],
 		"host": "hsc_merced_lake_manager",
 		"lines": [
@@ -375,6 +377,9 @@ func _give(festival: Dictionary) -> String:
 		Inventory.add(id, amount)
 		var item := ItemDB.get_item(id)
 		got.append(ItemDB.count_name(amount, item.display_name if item else id))
+	# the prom's tinfoil crown goes straight on your head
+	if festival.has("crowns") and Wardrobe.wear(festival.crowns):
+		got.append("and it's on your head")
 	# the camps' crews keep no hearts
 	if QuestLog.get_character(festival.host):
 		Friendship.add(festival.host, int(festival.points))
@@ -517,6 +522,7 @@ func camp_talk(box: DialogueBox, character_id: String, player: Node = null) -> b
 		if festival.id == "sunrise_prom" and role == "housekeeper" and Inventory.count(CORSAGE) == 0 \
 				and not went_this_year(festival.id):
 			Inventory.add(CORSAGE, 1)
+			Wardrobe.wear(CORSAGE)
 			lines.append({"speaker": speaker, "text": "And you need a corsage! Paper flowers and a bit of bandana. Hold out your wrist.", "mood": "happy"})
 			lines.append({"speaker": "", "text": "Received a Paper Corsage."})
 	if lines.is_empty():
@@ -558,6 +564,10 @@ func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node
 	if festival.has("sets") and not QuestLog.is_unlocked(festival.sets):
 		QuestLog.unlocks.append(festival.sets)
 		QuestLog.changed.emit()
+	if festival.has("ready_item") and Wardrobe.is_wearable(festival.ready_item) and not Wardrobe.is_worn(festival.ready_item):
+		# formal wear is required: into the gown, hiking boots and all
+		Wardrobe.wear(festival.ready_item)
+		lines.append({"speaker": "", "text": "You change into the %s." % ItemDB.get_item(festival.ready_item).display_name})
 	for text: String in festival.get("done_lines", []):
 		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
 	await box.say(lines)

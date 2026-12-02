@@ -241,6 +241,8 @@ func open(changing := false) -> void:
 		_before = PlayerLook.save_data()
 	else:
 		PlayerLook.reset()
+	# the look itself, without the clothes you wear over it (Wardrobe)
+	Wardrobe.hidden = true
 	_title.text = "Your look" if changing else "Who's arriving?"
 	_cursor = 0
 	_top = 0
@@ -255,6 +257,7 @@ func close() -> void:
 		return
 	_finish_name(false)
 	_open = false
+	Wardrobe.hidden = false
 	MenuInput.pop_out(_panel)
 
 

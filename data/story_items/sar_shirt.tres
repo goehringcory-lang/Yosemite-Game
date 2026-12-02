@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/sar_shirt.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "sar_shirt"
+display_name = "Yellow SAR Shirt"
+description = "Search and Rescue's yellow team shirt, from Mateo Reyes at the Camp 4 cache. Yellow, so a helicopter can find you in the trees. Put it on from your pack."
+icon = ExtResource("1_icon")

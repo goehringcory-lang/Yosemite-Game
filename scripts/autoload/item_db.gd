@@ -111,6 +111,8 @@ const ITEMS := [
 	preload("res://data/story_items/mule_shoe.tres"),
 	preload("res://data/story_items/enamel_cup.tres"),
 	preload("res://data/story_items/lost_sunglasses.tres"),
+	# Search and Rescue's yellow team shirt (Rescues.JOIN_QUEST), to wear
+	preload("res://data/story_items/sar_shirt.tres"),
 	# Village Store trail food (see data/shops/village_store.tres)
 	preload("res://data/food/trail_mix.tres"),
 	preload("res://data/food/dried_apples.tres"),

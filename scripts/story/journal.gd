@@ -387,6 +387,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _tab == Tab.QUESTS and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
 		follow_next()
 		get_viewport().set_input_as_handled()
+	elif _tab == Tab.BACKPACK and _chosen_wearable() != "" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+		wear_chosen()
+		get_viewport().set_input_as_handled()
 	elif _uses_slots():
 		var step := Vector2i(MenuInput.horizontal(event), MenuInput.vertical(event))
 		if step != Vector2i.ZERO:
@@ -639,6 +642,9 @@ func _refresh_hints() -> void:
 	parts.append("[%s] Next tab" % MenuInput.button(tree, "Tab", "LB/RB"))
 	var close_key := "Y/B" if _tab == Tab.JOURNAL else "B"
 	parts.append("[%s] Close" % MenuInput.button(tree, "%s/Esc" % TAB_KEYS[_tab], close_key))
+	var wearable := _chosen_wearable()
+	if wearable != "":
+		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Take off" if Wardrobe.is_worn(wearable) else "Wear"])
 	if _tab == Tab.QUESTS and not followable().is_empty():
 		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Follow next quest" if _following() != null else "Follow on map"])
 	_footer.text = "   ".join(parts)
@@ -2086,6 +2092,11 @@ static func _thousands(n: int) -> String:
 # ---------------------------------------------------------------- the Backpack tab
 
 func _backpack_page() -> void:
+	var clothes: Array[Dictionary] = []
+	for id: String in Wardrobe.owned():
+		clothes.append(_wearable(id))
+	if not clothes.is_empty():
+		_slot_section("Clothes (%s to wear)" % MenuInput.button(get_tree(), "E", "A"), clothes, "")
 	_slot_section("Gear bag (%d of %d filled)" % [Gear.bag_used(), Gear.bag_room()], gear_slots(false), "None yet.")
 	if Gear.any_cached():
 		_slot_section("On the gear rack at camp", gear_slots(true), "")
@@ -2113,6 +2124,38 @@ func _backpack_page() -> void:
 	if Granary.chuckahs_built > 0:
 		_heading("Chuckah")
 		_line("%d of %d acorns stored. They won't spoil." % [Granary.acorns, Granary.capacity])
+
+
+## A Clothes slot: something you can wear (Wardrobe), and whether it's on.
+func _wearable(id: String) -> Dictionary:
+	var slot_name: String = Wardrobe.SLOTS[Wardrobe.WEARABLES[id].slot]
+	var on := Wardrobe.is_worn(id)
+	return {"name": Wardrobe.display_name(id), "count": 1, "icon": Wardrobe.icon(id), "wear": id, "worn": on,
+		"facts": ("wearing it" if on else slot_name.to_lower()),
+		"description": Wardrobe.description(id)}
+
+
+## The wearable under the slot cursor on the Backpack, or "".
+func _chosen_wearable() -> String:
+	if _tab != Tab.BACKPACK or _cursor < 0 or _cursor >= _slot_items.size():
+		return ""
+	return str(_slot_items[_cursor].get("wear", ""))
+
+
+## Puts on the wearable under the cursor, or takes it off if it's on.
+func wear_chosen() -> void:
+	var id := _chosen_wearable()
+	if id == "":
+		return
+	var on := Wardrobe.toggle(id)
+	Sound.play("ui_select" if on else "ui_back")
+	var cursor := _cursor
+	var scroll := _scroll.scroll_vertical
+	_refresh()
+	_cursor = clampi(cursor, 0, maxi(0, _slots.size() - 1))
+	_refresh_cursor()
+	_refresh_hints()
+	_scroll.set_deferred("scroll_vertical", scroll)
 
 
 ## A Cookbook slot: a dish the pot has made, with the best you've cooked of it.
@@ -2188,6 +2231,18 @@ func _slot(item: Dictionary) -> PanelContainer:
 		name_label.add_theme_color_override("font_color", SLOT_EDGE)
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(name_label)
+	if item.get("worn", false):
+		# a small gold "on" in the top-left corner: you're wearing it
+		var on := Label.new()
+		on.text = "on"
+		on.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		on.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		on.add_theme_font_size_override("font_size", 8)
+		on.add_theme_color_override("font_color", DONE)
+		on.add_theme_color_override("font_outline_color", Color("2a1b14"))
+		on.add_theme_constant_override("outline_size", 4)
+		on.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(on)
 	if item.count > 1:
 		var count := Label.new()
 		count.text = str(item.count)
@@ -2295,6 +2350,8 @@ func _refresh_cursor() -> void:
 	if item.facts != "":
 		_detail_name.text += "   (%s)" % item.facts
 	_detail_text.text = item.description
+	if _tab == Tab.BACKPACK:
+		_refresh_hints() # Wear or Take off on clothes, nothing on the rest
 
 
 # ---------------------------------------------------------------- page pieces

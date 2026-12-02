@@ -6,7 +6,8 @@ extends RefCounted
 ## where they're standing ("places": a spot, a timetable stop or a region),
 ## and more as they get to know you (FRIEND_HEARTS, CLOSE_HEARTS), and for
 ## the side stories you've finished with them ("after": quest id -> lines,
-## the latest one done counting). Their usual lines (CharacterData.idle_lines)
+## the latest one done counting), and for what you're wearing ("wearing":
+## Wardrobe id -> line). Their usual lines (CharacterData.idle_lines)
 ## stay in the mix, and they never say the same line twice running. Lines that fit right now are weighted
 ## (WEIGHTS), so a wet day mostly gets talk about the rain.
 ##
@@ -36,7 +37,7 @@ const EVENING_FROM := 18
 const NIGHT_FROM := 22
 const SEASON_KEYS := ["spring", "summer", "fall", "winter"]
 ## How likely each kind of line is to be picked, against the others that fit.
-const WEIGHTS := {"snow": 4, "rain": 4, "places": 3, "morning": 2, "evening": 2, "season": 2, "friend": 2, "close": 2, "after": 3, "usual": 1}
+const WEIGHTS := {"snow": 4, "rain": 4, "places": 3, "morning": 2, "evening": 2, "season": 2, "friend": 2, "close": 2, "after": 3, "wearing": 4, "usual": 1}
 ## What news each person can pass on is in their "news": climb (a first
 ## ascent), rescue (who you found), fish (a first of its kind or a trophy) and
 ## sighting (Friendship.SIGHTINGS), each with a %s for the thing itself.
@@ -419,6 +420,10 @@ const LINES := {
 		"loved": "Oh my gosh, yes! That's my favorite! Thank you!",
 	},
 	"ahwahnee_chef": {
+		"wearing": {
+			"prom_dress": "My gown! Wear it with care, please. Pine pitch does not come out of silk, I have tried.",
+			"tinfoil_crown": "Royalty in my kitchen! Even so, in here the crown washes its own pots.",
+		},
 		"spring": "Morels come up in spring where the ground burned the year before. I pay well for a basket, and I ask no questions.",
 		"summer": "In summer the guests want everything cold: cold soup, cold trout, cold wine. I sweat over a hot stove to make it.",
 		"fall": "Fall is the best season for a cook: mushrooms, berries, and the last apples from the old orchard.",
@@ -436,6 +441,9 @@ const LINES := {
 		"loved": "Ah! Now this is an ingredient. Thank you, truly.",
 	},
 	"mountain_shop": {
+		"wearing": {
+			"puffy_jacket": "The puffy suits you. Mind the patch on the sleeve; a cam lobe did that, and I'm still not sorry.",
+		},
 		"after": {
 			"wren_first_client": "Wren's been re-soling shoes all week. Nobody re-soles that many shoes. She's hiding in here.",
 			"wren_long_way": "Wren's guiding again. I put her name on the board by the door, and she's taken it down twice because she's embarrassed. I keep putting it back.",
@@ -476,6 +484,9 @@ const LINES := {
 		"loved": "Oh, now that's a guide's tip! Thanks, partner.",
 	},
 	"jo_tolliver": {
+		"wearing": {
+			"sar_shirt": "There's the yellow shirt. You look like you belong at the site now. You do, by the way.",
+		},
 		"after": {
 			"wren_long_way": "Your friend Wren turned a party around on the Apron last week when the rain came in. Walked them all home. That's two parties I never had to go and get.",
 		},
@@ -496,6 +507,9 @@ const LINES := {
 		"loved": "Rescue rations! Ha. Thank you, really.",
 	},
 	"mateo_reyes": {
+		"wearing": {
+			"sar_shirt": "The shirt fits. Good. Now if a helicopter ever comes looking, it'll see you from a mile up.",
+		},
 		"spring": "Spring cleaning at the cache: every rope inspected and every litter strap checked.",
 		"summer": "In summer we go through first-aid kits faster than the store can stock them. Blisters, mostly.",
 		"fall": "Fall's when we retire the tired ropes. Every rope here has its own page in the log.",
@@ -749,6 +763,11 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 	if latest != "":
 		for text in _texts(after[latest]):
 			out.append([text, WEIGHTS.after])
+	# what they make of what you're wearing (Wardrobe)
+	var wearing: Dictionary = own.get("wearing", {})
+	for id: String in wearing:
+		if Wardrobe.is_worn(id):
+			out.append([wearing[id], WEIGHTS.wearing])
 	var at: Dictionary = own.get("places", {})
 	for place: String in places:
 		if at.has(place):
@@ -771,7 +790,7 @@ static func all_lines(character_id: String) -> PackedStringArray:
 	var own: Dictionary = LINES.get(character_id, {})
 	var out := PackedStringArray()
 	for key: String in own:
-		if key == "news" or key == "places":
+		if key == "news" or key == "places" or key == "wearing":
 			for sub: String in own[key]:
 				out.append(own[key][sub])
 		elif key == "after":
