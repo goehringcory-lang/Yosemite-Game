@@ -11,7 +11,7 @@ const HI := "f6d860"
 const MID := "e8b820"
 const DK := "b88a10"
 const DEEP := "8a6408"
-const INK := "2b2a30"
+const CROSS := "b3362b"
 
 var im: Image
 
@@ -50,7 +50,7 @@ func _outline() -> void:
 					break
 
 
-## The team shirt laid flat: short sleeves out, a ringed collar, a dark
+## The team shirt laid flat: short sleeves out, a ringed collar, a red
 ## cross on a white badge on the chest, and a fold down the shaded right side.
 func sar_shirt() -> Image:
 	im = Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
@@ -78,8 +78,8 @@ func sar_shirt() -> Image:
 	rect(11, 8, 6, 6, "f5eee0")
 	for c: Vector2i in [Vector2i(11, 8), Vector2i(16, 8), Vector2i(11, 13), Vector2i(16, 13)]:
 		px(c.x, c.y, MID)
-	rect(13, 9, 2, 4, INK)
-	rect(12, 10, 4, 2, INK)
+	rect(13, 9, 2, 4, CROSS)
+	rect(12, 10, 4, 2, CROSS)
 	# a fold down the middle and the hem's stitching
 	rect(17, 14, 1, 12, DK)
 	for x in range(10, 22, 2):
