@@ -10,6 +10,14 @@ road through bends and T junctions and smoothed, and each road is painted at
 one steady width (one or two tiles, whichever it mostly is) round that line.
 Road tiles the traced road doesn't cover are kept as plain asphalt aprons.
 
+Where a road runs off the map onto the next one (a seam), both maps must
+paint it crossing the edge at the same place, at the same width and square
+to the edge, or the lines jump and the asphalt steps where they meet. The
+grids can't promise that (seam offsets aren't whole tiles, and one map may
+draw a road one tile wide that the next draws two), so road_seams.json
+(written by road_seams.py) gives each map the crossing both agree on, and
+``anchor_end`` bends the last stretch of the traced line to it.
+
 Pure numpy; coordinates are in art pixels (x, y), ``T`` art pixels to a tile.
 """
 from __future__ import annotations
@@ -134,12 +142,17 @@ class Road:
     def __init__(self, pts: np.ndarray, width: int):
         self.pts = pts
         self.width = width
+        # the width at each end where it meets the next map's road (a road
+        # one lane wide here, two there, widens toward the seam: radii())
+        self.end_width = [width, width]
         self.ends = ["dead", "dead"]
         self.meet = [0.0, 0.0]
 
 
-def trace(carriage: np.ndarray, T: int) -> list[Road]:
-    """The roads in a tile mask of road (and road bridge) tiles."""
+def trace(carriage: np.ndarray, T: int, anchors: list | None = None) -> list[Road]:
+    """The roads in a tile mask of road (and road bridge) tiles. [param anchors]
+    are seam crossings ({"side": [sx, sy], "at": art px along the edge,
+    "width": tiles}) that roads running off the map are bent to meet."""
     th, tw = carriage.shape
     pad = 3 * Q
     m = F.upsample(carriage.astype(np.uint8), Q).astype(bool)
@@ -262,6 +275,7 @@ def trace(carriage: np.ndarray, T: int) -> list[Road]:
                 joined_at.setdefault(x, []).append((r, k))
             elif on_edge(p):
                 r.ends[k] = "edge"
+                anchor_end(r, k, anchors or [], W * T / Q, H * T / Q, T)
                 # carry the line on past the map's edge
                 d = r.pts[-1] - r.pts[-2] if k else r.pts[0] - r.pts[1]
                 d = d / max(np.hypot(*d), 1e-6)
@@ -273,6 +287,103 @@ def trace(carriage: np.ndarray, T: int) -> list[Road]:
         for rr, k in ends:
             rr.meet[k] = widest * T / 2.0
     return roads
+
+
+def _side_of(e: np.ndarray, W: float, H: float) -> tuple[int, int]:
+    """The map edge a point lies on (the nearest one)."""
+    d = {(-1, 0): e[0], (1, 0): W - e[0], (0, -1): e[1], (0, 1): H - e[1]}
+    return min(d, key=d.get)
+
+
+# The maps overlap by two tiles at a seam and the ground shader blends both
+# pictures across that band, so a road must already be straight, square to
+# the edge and on the agreed line for this far inside the edge (art px, in
+# tiles), not only at the edge itself.
+STRAIGHT = 3.5
+# The middle of the overlap band, in art px inside the edge (Seam.OVERLAP / 2
+# game px), where road_seams.py measures the crossing.
+MID = 16.0
+
+
+def anchor_end(r: Road, k: int, anchors: list, W: float, H: float, T: int) -> None:
+    """Bends end k of a road running off the map to the seam crossing agreed
+    with the next map (if one is near): it runs square to the edge on the
+    agreed line for the last STRAIGHT tiles, joined to the traced line by a
+    smooth curve, and the road takes the agreed width."""
+    pts = r.pts if k else r.pts[::-1]
+    e = pts[-1]
+    side = _side_of(e, W, H)
+    ax = 1 if side[0] != 0 else 0  # along-the-edge coordinate
+    best = None
+    for a in anchors:
+        if tuple(a["side"]) != side:
+            continue
+        shift = a["at"] - e[ax]
+        if abs(shift) <= 3.0 * T and (best is None or abs(shift) < abs(best[1])):
+            best = (a, shift)
+    if best is None:
+        return
+    a, shift = best
+    r.end_width[k] = max(r.width, int(a["width"]))
+    # The agreed line: through the crossing in the middle of the overlap band
+    # (MID art px inside the edge), heading the way both maps' roads head
+    # there (or square to the edge where they disagree).
+    out = np.array(a.get("dir", side), np.float32)
+    out = out / max(float(np.hypot(*out)), 1e-6)
+    edge = 0.0 if side[1 - ax] < 0 else (W if ax == 1 else H)
+    mid = np.zeros(2, np.float32)
+    mid[ax] = a["at"]
+    mid[1 - ax] = edge - side[1 - ax] * MID
+    end = mid + out * (MID / max(abs(float(out[1 - ax])), 0.2))
+    stub0 = end - out * STRAIGHT * T
+    # how far back the bend starts: long enough that the turn stays gentle
+    L = STRAIGHT * T + max(4.0 * T, 5.0 * abs(shift))
+    s = arc_length(pts)
+    i0 = max(int(np.searchsorted(s, s[-1] - L)), 1)
+    p0 = pts[i0]
+    t0 = pts[min(i0 + 2, len(pts) - 1)] - pts[max(i0 - 2, 0)]
+    t0 = t0 / max(float(np.hypot(*t0)), 1e-6)
+    chord = float(np.hypot(*(stub0 - p0)))
+    u = np.linspace(0.0, 1.0, max(int(chord), 2))[:, None]
+    h00 = 2 * u ** 3 - 3 * u ** 2 + 1
+    h10 = u ** 3 - 2 * u ** 2 + u
+    h01 = -2 * u ** 3 + 3 * u ** 2
+    h11 = u ** 3 - u ** 2
+    curve = h00 * p0 + h10 * (t0 * chord) + h01 * stub0 + h11 * (out * chord)
+    stub = stub0[None, :] + out[None, :] * np.arange(1.0, STRAIGHT * T + 0.5)[:, None]
+    pts = np.vstack([pts[:i0], curve, stub])
+    r.pts = pts if k else pts[::-1]
+
+
+# A road widening to meet a wider one at a seam does it over this many
+# tiles before the straight run square to the edge.
+TAPER = 12.0
+
+
+def radii(r: Road, T: int) -> np.ndarray:
+    """Half the asphalt's width at each point of a road: its own width, eased
+    out to the agreed width toward an end that meets a wider road at a seam
+    (full width over the last STRAIGHT tiles, the overlap band and more)."""
+    rad = np.full(len(r.pts), r.width * T / 2.0, np.float32)
+    s = arc_length(r.pts)
+    for k in (0, 1):
+        if r.end_width[k] <= r.width:
+            continue
+        d = (s[-1] - s) if k else s  # distance from this end
+        u = np.clip((STRAIGHT * T + TAPER * T - d) / (TAPER * T), 0.0, 1.0)
+        u = u * u * (3 - 2 * u)
+        rad = np.maximum(rad, r.width * T / 2.0 + (r.end_width[k] - r.width) * T / 2.0 * u)
+    return rad
+
+
+def stamp_road(shape, r: Road, T: int) -> np.ndarray:
+    """The asphalt of a road: disks along its line, as wide as radii() says."""
+    rad = radii(r, T)
+    out = np.zeros(shape, bool)
+    q = np.round(rad * 2.0) / 2.0  # stamp each half-pixel width once
+    for v in np.unique(q):
+        out |= stamp_disks(shape, r.pts[q == v], float(v))
+    return out
 
 
 def _dir(path, nodes, end) -> np.ndarray:

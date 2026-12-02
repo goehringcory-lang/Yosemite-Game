@@ -85,3 +85,39 @@ tioga_pass, tunnel_view): run the tool on them and delete them from the list.
 The west side (Crane Flat, Wawona, White Wolf) was audited road by road: every
 exit and seam there already had a road or trail beside it, on one network, and
 the seams lined up; only these lots were loose.
+
+## Roads across seams (2026-12-02)
+
+Cory's screenshot: Southside Drive from the Village into Housekeeping Camp
+stepped from one lane to two, and its lines jumped. Each map traces its own
+roads (`roads.py`), and the grids can't agree: seam offsets aren't whole
+tiles, the Village and Curry Village draw their roads one tile wide where
+every neighbour draws two, and Glacier Point drew its road arriving on a
+slant 70 px from Bridalveil Creek's. The maps also overlap by two tiles
+(`Seam.OVERLAP`) and the ground blends from one picture to the other across
+that band, so a road has to match over the whole band, not at one point.
+
+- `tools/art32/ground32/road_seams.py GROUND_DUMP TRAIL_DUMP` traces every
+  map's roads without anchors, pairs the ends that run off the edge at each
+  seam (measured in the middle of the band), and writes `road_seams.json`:
+  per map, the crossing halfway between the two, the wider width, and the
+  shared heading (or none, square to the edge, where the two disagree by
+  more than 20 degrees). `--check` prints every pair as painted now.
+- `paint.py` passes those to `roads.trace`; `anchor_end` bends the last
+  stretch of each road to the agreed line with a smooth curve and runs it
+  straight over the last 3.5 tiles. A road narrower than its neighbour keeps
+  its own width in the middle of its map and widens over 12 tiles toward the
+  seam (`roads.radii`), so nothing standing beside it ends up on asphalt.
+- Big gaps are fixed in the tiles, not the paint: Glacier Point's last rows
+  of road now come straight down to meet Bridalveil Creek's. Tenaya Creek's
+  road stops six tiles short of Mirror Lake and the last tiles are trail, so
+  the asphalt ends before the Mirror Lake path instead of at the seam.
+- `tests/road_seams_test.tscn` reads both pictures across every seam (in a
+  strip at three depths of the band) and fails when a yellow line is more
+  than 2 px from the other picture's or an asphalt edge more than 6 px.
+  It failed 17 seams before this fix.
+
+After rebuilding or repainting a map with a road on a seam, dump and run
+`road_seams.py` again (it only reads), then repaint both maps with the
+base/new recipe above. Tuolumne Meadows and Tenaya Lake keep their own
+painter; their road seams already matched and were not repainted.
