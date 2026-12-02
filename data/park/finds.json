@@ -262,8 +262,8 @@
 				"near": "woods"
 			},
 			"pos": [
-				1608.0,
-				704.0
+				1632,
+				704
 			]
 		},
 		{
@@ -617,8 +617,8 @@
 				"fall"
 			],
 			"pos": [
-				420.0,
-				1112.0
+				432,
+				1136
 			]
 		},
 		{
@@ -639,8 +639,8 @@
 				"fall"
 			],
 			"pos": [
-				1720,
-				864
+				1712,
+				888
 			]
 		},
 		{
@@ -812,8 +812,8 @@
 			"vista": "lembert_dome",
 			"cache": true,
 			"pos": [
-				3856.0,
-				2144.0
+				3848,
+				2168
 			]
 		},
 		{
@@ -1808,8 +1808,8 @@
 				"place": "Long Meadow"
 			},
 			"pos": [
-				2120,
-				3240
+				2112,
+				3264
 			]
 		},
 		{
@@ -1912,7 +1912,7 @@
 			},
 			"pos": [
 				2168,
-				2872
+				2920
 			]
 		},
 		{
@@ -1933,8 +1933,8 @@
 				"place": "McGee Lake"
 			},
 			"pos": [
-				1520,
-				920
+				1536,
+				944
 			]
 		},
 		{
@@ -1995,6 +1995,480 @@
 			"pos": [
 				1272,
 				1856
+			]
+		},
+		{
+			"id": "crows_book_cover",
+			"region": "crows_camp",
+			"title": "Missing Book Cover",
+			"text": "A paperback's cover, sun-faded and curled, wedged under a block in the talus below camp. It's the one missing from the book in Crow's bear box. The front has bleached to nothing, but on the back somebody has underlined a line in pen: \"Wilderness is not a luxury but a necessity of the human spirit.\"",
+			"keepsake": "book",
+			"reward": {},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				690,
+				800
+			]
+		},
+		{
+			"id": "crows_prayer_flag",
+			"region": "crows_camp",
+			"title": "Faded Prayer Flag",
+			"text": "One prayer flag, blown loose from the string over Crow's camp and caught in the rocks far down by the creek. The printing has gone pale blue. Prayer flags are hung so the wind can carry their wishes off; this one got about as far as the wind meant it to.",
+			"keepsake": "flag",
+			"reward": {},
+			"spot": {},
+			"pos": [
+				1072,
+				784
+			]
+		},
+		{
+			"id": "old_village_postcard",
+			"region": "southside_woods",
+			"title": "Old Village Postcard",
+			"text": "A postcard, a modern reprint, dropped in the cedar leaves: the Sentinel Hotel and the Old Village street, horses tied up outside the store, about 1900. This is where it all stood. The village moved across the river in the 1920s, and the woods came back.",
+			"rumor": "A history buff at the Village Store lost a postcard hunting for the Old Village site in the woods on the south side of the river. It showed the old hotel.",
+			"keepsake": "postcard",
+			"reward": {},
+			"spot": {
+				"place": "Old Village Site"
+			},
+			"pos": [
+				984,
+				440
+			]
+		},
+		{
+			"id": "southside_bird_list",
+			"region": "southside_woods",
+			"title": "Birding Checklist",
+			"text": "A Yosemite Valley bird checklist, folded in four and ticked in pencil all the way down. Beside Pileated Woodpecker somebody has written YES!! and drawn a little heart. Whoever lost it had a very good morning.",
+			"keepsake": "list",
+			"reward": {},
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				3064,
+				532
+			]
+		},
+		{
+			"id": "happy_isles_ranger_badge",
+			"region": "happy_isles",
+			"title": "Junior Ranger Badge",
+			"text": "A wooden Junior Ranger badge on a cord, dropped in the ferns by the river. On the back, in careful marker: I PROMISE TO PROTECT THE PARK. MAYA, AGE 7. You'll keep the promise for her.",
+			"rumor": "A family at Happy Isles is heartbroken: their littlest lost her Junior Ranger badge somewhere along the river past the nature center.",
+			"keepsake": "badge",
+			"reward": {},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1272,
+				696
+			]
+		},
+		{
+			"id": "housekeeping_iou",
+			"region": "housekeeping_camp",
+			"title": "Napkin IOU",
+			"text": "A paper napkin, folded small under a river cobble: \"I, Sam, owe Jess one (1) swim at Housekeeping Beach IN OCTOBER. Signed and witnessed.\" Two signatures and a drawing of a shivering stick figure. Somebody got out of a very cold swim.",
+			"keepsake": "page",
+			"reward": {},
+			"spot": {},
+			"pos": [
+				568,
+				584
+			]
+		},
+		{
+			"id": "ahwahnee_wedding_ribbon",
+			"region": "the_ahwahnee",
+			"title": "Wedding Ribbon",
+			"text": "A length of cream silk ribbon, still tied in a bow, snagged low in the grass. Somebody was married on the lawn under the Royal Arches this year; the ribbon came off a bouquet, and the wind took it the rest of the way.",
+			"rumor": "One of the Ahwahnee's gardeners says every wedding on the lawn leaves ribbons all over the grounds, and there's always one they never find.",
+			"keepsake": "ribbon",
+			"reward": {},
+			"seasons": [
+				"spring",
+				"summer",
+				"fall"
+			],
+			"spot": {},
+			"pos": [
+				912,
+				856
+			]
+		},
+		{
+			"id": "tenaya_map_scrap",
+			"region": "tenaya_creek",
+			"title": "Penciled Map Scrap",
+			"text": "A corner torn off a trail map, soft from folding. Somebody has penciled a dotted line past the end of the Mirror Lake trail, up Tenaya Creek into the boulders, and written beside it: \"Crow's. Bring tortillas. Book's lost its cover, it's out in the rocks below his camp.\"",
+			"reward": {},
+			"points": {
+				"find": "crows_book_cover",
+				"note": "A penciled map scrap says the cover of Crow's book is out in the boulders below his camp, past the end of the Mirror Lake trail."
+			},
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				328,
+				864
+			]
+		},
+		{
+			"id": "stoneman_raft_band",
+			"region": "ahwahnee_trail",
+			"title": "Raft Wristband",
+			"text": "A paper wristband, the kind the raft rental snaps on you, washed up in the willows by Stoneman Bridge. On summer afternoons rafts drift past here on the slow Merced, all the way down to Sentinel Beach. This rafter came home a wristband short.",
+			"keepsake": "band",
+			"reward": {},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1206,
+				940
+			]
+		},
+		{
+			"id": "el_portal_timetable",
+			"region": "el_portal",
+			"title": "Railroad Timetable",
+			"text": "A photocopied timetable of the old Yosemite Valley Railroad, blown off the market's notice board into the weeds by the river. Trains ran 78 miles up the Merced from Merced to El Portal, from 1907 until 1945; from here, visitors went on into the Valley by stage, and later by car. Somebody has penciled \"7:20 a.m.!\" in the margin.",
+			"rumor": "The El Portal Market's notice board lost a railroad timetable in the wind. It blew off toward the river.",
+			"keepsake": "page",
+			"reward": {},
+			"spot": {},
+			"pos": [
+				3288,
+				1024
+			]
+		},
+		{
+			"id": "union_firefall_postcard",
+			"region": "union_point",
+			"title": "Firefall Postcard",
+			"text": "A postcard of the Firefall, a long orange streak down the cliff under Glacier Point, stamped and never delivered: the address has run in the rain. \"We watched it from Camp Curry. Everybody went quiet. Wish you'd been here.\" It must have blown off the rim.",
+			"keepsake": "postcard",
+			"reward": {},
+			"ducks": true,
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				440,
+				832
+			],
+			"cairns": [
+				[
+					440,
+					728
+				]
+			]
+		},
+		{
+			"id": "illilouette_watercolor",
+			"region": "illilouette",
+			"title": "Watercolor of the Fall",
+			"text": "A small watercolor of Illilouette Fall on heavy paper, rain-spotted, tucked under a flat stone as if on purpose. In pencil on the back: \"For whoever wanders this far. C.\" The paint has caught the way the fall turns to lace halfway down.",
+			"keepsake": "painting",
+			"reward": {},
+			"ducks": true,
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				2008,
+				1248
+			],
+			"cairns": [
+				[
+					2000,
+					1048
+				]
+			]
+		},
+		{
+			"id": "mcgurk_owl_card",
+			"region": "bridalveil_creek",
+			"title": "Owl Survey Card",
+			"text": "A waterproof data card from an owl survey, dropped at the edge of McGurk Meadow: \"GGOW, 1 calling, 21:40, SE edge, deep hoots x8.\" Great gray owls, the biggest owls in North America and among the rarest in California, hunt these meadow edges at dusk.",
+			"rumor": "A wildlife researcher dropped a survey card at McGurk Meadow, out where the great gray owls hunt at dusk. Somewhere along the meadow's edge.",
+			"keepsake": "card",
+			"reward": {},
+			"seasons": [
+				"spring",
+				"summer"
+			],
+			"spot": {
+				"near": "meadow"
+			},
+			"pos": [
+				344,
+				1280
+			]
+		},
+		{
+			"id": "badger_lift_ticket",
+			"region": "badger_pass",
+			"title": "Old Lift Ticket",
+			"text": "A lift ticket on a wire wicket, melted out of last winter's snowbank: Badger Pass, one day, the Eagle chair. Badger Pass opened in 1935, one of the oldest ski areas in California. Whoever wore this had a long day on the hill.",
+			"keepsake": "ticket",
+			"reward": {},
+			"seasons": [
+				"spring",
+				"summer",
+				"fall"
+			],
+			"spot": {},
+			"pos": [
+				1160,
+				1088
+			]
+		},
+		{
+			"id": "dewey_snowshoe_patch",
+			"region": "dewey_point",
+			"title": "Snowshoe Patch",
+			"text": "A cloth patch, a snowshoe crossed with a pine bough, worked loose from somebody's pack. In winter, rangers lead snowshoe walks out to Dewey Point, across the snow from Badger Pass to the rim. The snow melted and left the patch where it fell.",
+			"keepsake": "patch",
+			"reward": {},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"ducks": true,
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				1376,
+				800
+			],
+			"cairns": [
+				[
+					1272,
+					832
+				]
+			]
+		},
+		{
+			"id": "ostrander_ski_basket",
+			"region": "ostrander_lake",
+			"title": "Ski Pole Basket",
+			"text": "The round leather basket off an old bamboo ski pole, under a red fir at the lake's edge. Skiers have come over the snow to the stone Ostrander Hut since 1941. One of them finished the trip with one pole doing the work of two.",
+			"keepsake": "basket",
+			"reward": {},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"ducks": true,
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				624,
+				584
+			],
+			"cairns": [
+				[
+					776,
+					1056
+				],
+				[
+					632,
+					1000
+				],
+				[
+					624,
+					808
+				]
+			]
+		},
+		{
+			"id": "sunrise_cook_card",
+			"region": "sunrise_camp",
+			"title": "Camp Cook's Card",
+			"text": "A grease-spotted index card, blown out of the Sunrise camp kitchen: \"Pancakes for 34. Double the batter if it's the hiking club.\" Underneath, in other handwriting: \"It's ALWAYS the hiking club.\"",
+			"rumor": "The cook at Sunrise lost a recipe card out the kitchen window. It blew off downhill, toward the meadow.",
+			"keepsake": "card",
+			"reward": {},
+			"spot": {
+				"near": "meadow"
+			},
+			"pos": [
+				1896,
+				1192
+			]
+		},
+		{
+			"id": "glen_aulin_dawn_fly",
+			"region": "glen_aulin",
+			"title": "Fly on the Spray Rock",
+			"text": "A Royal Wulff, white wings still bright, hooked into a crack in the rock by the cascade. Only in the low dawn light, before the spray dries off the granite, does it shine where you'd see it. Somebody made one cast too many into the wind.",
+			"reward": {
+				"royal_wulff": 1
+			},
+			"hours": [
+				5,
+				9
+			],
+			"spot": {
+				"near": "water"
+			},
+			"pos": [
+				1784,
+				1024
+			]
+		},
+		{
+			"id": "north_dome_lens_cap",
+			"region": "north_dome",
+			"title": "Lens Cap",
+			"text": "A camera's lens cap, dropped on the slab with the best look there is at Half Dome's face. People sit out here at sunset with cameras. This one went home with a bare lens and, most likely, a good picture.",
+			"keepsake": "cap",
+			"reward": {},
+			"ducks": true,
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1944,
+				856
+			],
+			"cairns": [
+				[
+					1944,
+					752
+				]
+			]
+		},
+		{
+			"id": "yosemite_point_note",
+			"region": "yosemite_point",
+			"title": "Note in a Film Can",
+			"text": "An old film can wedged behind a boulder, with a note rolled up inside: \"Dropped my nut tool somewhere out on the slabs at Eagle Peak, off the trail. Finders keepers. K.\"",
+			"reward": {},
+			"points": {
+				"find": "eagle_peak_nut_tool",
+				"note": "A note in a film can says a climber called K. dropped a nut tool out on the slabs at Eagle Peak, off the trail."
+			},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1592,
+				856
+			]
+		},
+		{
+			"id": "eagle_peak_nut_tool",
+			"region": "eagle_peak",
+			"title": "Bent Nut Tool",
+			"text": "A climber's nut tool, its hooked tip bent from prying at a nut that wouldn't come out. The handle is wrapped in tape with a K on it. It will never clean a crack again, but it will look very fine on a shelf.",
+			"keepsake": "tool",
+			"reward": {},
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				296,
+				1180
+			]
+		},
+		{
+			"id": "gaylor_pika_card",
+			"region": "gaylor_lakes",
+			"title": "Pika Survey Card",
+			"text": "A survey card from a pika study, pinned under a rock in the talus: \"Haypile, fresh. 2 calls. 10:15.\" Pikas live in these boulder fields, stacking grass into haypiles all summer for a winter spent awake under the snow. As the mountains warm, people watch them closely.",
+			"keepsake": "card",
+			"reward": {},
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"ducks": true,
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1144,
+				1000
+			],
+			"cairns": [
+				[
+					1584,
+					1064
+				],
+				[
+					1416,
+					1032
+				],
+				[
+					1216,
+					1016
+				]
+			]
+		},
+		{
+			"id": "mono_trail_bandana",
+			"region": "mono_pass",
+			"title": "Trail Crew Bandana",
+			"text": "A red bandana, stiff with dust, snagged on a whitebark pine. Stitched in one corner: TRAIL CREW. Crews spend whole summers up here, setting rock steps and water bars by hand, so the rest of us hardly notice the trail at all.",
+			"keepsake": "bandana",
+			"reward": {},
+			"ducks": true,
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				1848,
+				1336
+			],
+			"cairns": [
+				[
+					1848,
+					1440
+				]
+			]
+		},
+		{
+			"id": "tioga_hitch_sign",
+			"region": "tioga_pass",
+			"title": "Hitchhiker's Sign",
+			"text": "A square of cardboard, rained on and dried stiff, lying behind a boulder off the road: LEE VINING PLEASE! THRU-HIKER. SMELL IS TEMPORARY. They got their ride.",
+			"rumor": "Somebody at the Tuolumne store says a through-hiker's hitching sign is still lying around up by the pass, off the road.",
+			"keepsake": "sign",
+			"reward": {},
+			"spot": {},
+			"pos": [
+				3608,
+				1952
+			]
+		},
+		{
+			"id": "yosemite_creek_drawing",
+			"region": "yosemite_creek",
+			"title": "Kid's Drawing",
+			"text": "A crayon drawing in a sandwich bag, under a log by the creek: a black bear with a very big smile, a tent, and a sign that says KEEP FOOD IN BOX!!! Somebody listened at the campfire talk.",
+			"keepsake": "drawing",
+			"reward": {},
+			"spot": {},
+			"pos": [
+				1616,
+				648
 			]
 		}
 	]

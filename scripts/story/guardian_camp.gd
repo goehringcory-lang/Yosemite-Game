@@ -89,6 +89,9 @@ const PIECES: Array[Dictionary] = [
 	{"id": "keepsake_shelf", "name": "Keepsake shelf", "quest": "partner_apron", "from": "james_lamon", "pos": Vector2(440, 252),
 		"got": "",
 		"text": "A plank on two rounds of oak, by the fire. It holds the things people give you along the way."},
+	{"id": "curio_shelf", "name": "Curio shelf", "quest": "", "from": "", "pos": Vector2(700, 362),
+		"got": "",
+		"text": "An apple crate stood on end, its slats for shelves. It holds what you've found off the trails: the things nobody gave you."},
 	{"id": "summit_cairn", "name": "Summit cairn", "quest": "", "from": "", "pos": Vector2(680, 432),
 		"got": "",
 		"text": "A little cairn of stones by your camp, one for every summit you've stood on."},
@@ -455,6 +458,8 @@ func has(id: String) -> bool:
 		return false
 	if id == "summit_cairn":
 		return Achievements.summit_count() > 0
+	if id == "curio_shelf":
+		return not Finds.keepsakes().is_empty()
 	if id == "gear_tent":
 		return QuestLog.is_completed(piece.quest) or GearTent.is_pitched()
 	return QuestLog.is_completed(piece.quest)
@@ -641,6 +646,11 @@ func describe(id: String) -> String:
 				names.append(keepsake.name)
 			if not names.is_empty():
 				text += " On it: %s." % ", ".join(names)
+		"curio_shelf":
+			var names := PackedStringArray()
+			for find: Dictionary in Finds.keepsakes():
+				names.append(str(find.title))
+			text += " On it: %s." % ", ".join(names)
 		"summit_cairn":
 			var tops := PackedStringArray()
 			for summit: Dictionary in Achievements.SUMMITS:
