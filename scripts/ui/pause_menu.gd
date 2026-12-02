@@ -164,11 +164,12 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 3)
 	_panel.add_child(column)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 20)
+	_title.add_theme_font_size_override("font_size", MenuInput.TITLE_SIZE)
 	_title.add_theme_color_override("font_color", HEADING)
 	# a brass tab on the panel's top-left edge, the page's name sitting in it
 	MenuInput.title_tab(_title)
 	column.add_child(_title)
+	column.add_child(_spacer(2))
 	_select_style = _style("res://assets/ui/select.png", 3.0)
 	_select_style.content_margin_left = 2.0
 	_select_style.expand_margin_top = 1.0
@@ -989,7 +990,7 @@ func _refresh() -> void:
 		_card_date.text = PlayerLook.player_name + "\n" + _card_date.text
 	_card_stats.text = "\n".join(card_text())
 	for i in _setting_names.size():
-		_set_choice(_setting_names[i], SETTING_NAMES[i], i == _settings_cursor)
+		_set_choice(_setting_names[i], SETTING_NAMES[i], i == _settings_cursor, [_setting_names[i].get_parent() as Control])
 		_setting_values[i].text = _setting_value(i)
 		if _sliders.has(i):
 			_sliders[i].queue_redraw()
@@ -1016,7 +1017,13 @@ func _refresh() -> void:
 func _refresh_controls() -> void:
 	for i in _control_names.size():
 		var text: String = Settings.BINDINGS[i].name if i < Settings.BINDINGS.size() else [CONTROLS_RESET, CONTROLS_BACK][i - Settings.BINDINGS.size()]
-		_set_choice(_control_names[i], text, i == _controls_cursor)
+		var also: Array[Control] = []
+		if i < _control_keys.size():
+			# the bar runs over the row's key and pad columns too
+			var key := _control_keys[i]
+			also.append(key)
+			also.append(key.get_parent().get_child(key.get_index() + 1) as Control)
+		_set_choice(_control_names[i], text, i == _controls_cursor, also)
 	for i in _control_keys.size():
 		var id: String = Settings.BINDINGS[i].id
 		_control_keys[i].text = "..." if i == _listening else "[%s]" % Settings.key_label(Settings.key_for(id))
@@ -1059,7 +1066,7 @@ func _refresh_slots() -> void:
 			text += "   (this game)"
 		if _slot_confirm == n:
 			detail = "Press again to replace this game." if _slot_mode == SlotMode.SAVE else "Press again to start over here. The old game is replaced when you first sleep."
-		_set_choice(_slot_labels[i], text, i == _slot_cursor)
+		_set_choice(_slot_labels[i], text, i == _slot_cursor, [_slot_details[i] as Control])
 		_slot_details[i].text = "      " + detail
 	_set_choice(_slot_back, "Back", _slot_cursor >= SaveManager.SLOTS)
 	_slot_note.modulate = HEADING if _save_note != "" else Color.WHITE
@@ -1200,7 +1207,7 @@ func _footer_text() -> String:
 
 
 ## A menu line: an arrow, gold and a highlight bar when chosen, so it shows without the color too.
-func _set_choice(label: Label, text: String, chosen: bool) -> void:
+func _set_choice(label: Label, text: String, chosen: bool, also: Array[Control] = []) -> void:
 	label.text = "   " + text
 	MenuInput.mark(label, chosen)
 	label.add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
@@ -1209,7 +1216,7 @@ func _set_choice(label: Label, text: String, chosen: bool) -> void:
 	if chosen:
 		var page := _page_of(label)
 		if page:
-			MenuGlide.of(page, _select_style).go_to(label)
+			MenuGlide.of(page, _select_style).go_to(label, also)
 
 
 ## The page that holds [param line], or null.

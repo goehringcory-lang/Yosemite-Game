@@ -9,6 +9,9 @@ const TIME := 0.11
 
 var style: StyleBox
 var _target: Control
+## More of the chosen row the bar reaches over too (a setting's value, a
+## save slot's second line), so every menu's bar covers its whole row.
+var _also: Array[Control] = []
 var _rect := Rect2()
 var _tween: Tween
 ## True until the bar has a place on a shown page: it appears there without
@@ -32,8 +35,9 @@ static func of(page: Control, bar_style: StyleBox) -> MenuGlide:
 
 ## Moves the bar to [param line]: gliding if it was already on a line of this
 ## shown page, otherwise setting down on it.
-func go_to(line: Control) -> void:
+func go_to(line: Control, also: Array[Control] = []) -> void:
 	_target = line
+	_also = also
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	if _fresh or not is_visible_in_tree():
@@ -54,7 +58,11 @@ func _line_rect() -> Rect2:
 	var page := get_parent() as Control
 	if not is_instance_valid(_target) or page == null:
 		return _rect
-	return Rect2(_target.global_position - page.global_position, _target.size)
+	var rect := Rect2(_target.global_position - page.global_position, _target.size)
+	for part in _also:
+		if is_instance_valid(part) and part.is_visible_in_tree():
+			rect = rect.merge(Rect2(part.global_position - page.global_position, part.size))
+	return rect
 
 
 func _snap() -> void:
