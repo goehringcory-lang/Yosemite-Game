@@ -387,6 +387,16 @@ class Area:
                 # one tile is laid as parking (a strip of the lot).
                 if kind == ROAD and len(new) > 1:
                     kind = PARKING
+                if not new and kind != TRAIL:
+                    # the way to the road is a bit of trail: make it the driveway
+                    new = [c for c in route if self.g[c] == TRAIL]
+                    for c in new:
+                        self.g[c] = ROAD if len(new) == 1 else PARKING
+                    if new:
+                        self.log.append(f"driveway from a parking lot: {len(new)} trail tiles made road")
+                        done = True
+                        break
+                    continue
                 if self.lay(new, "driveway from a parking lot" if kind != TRAIL else "trail from a parking lot", kind):
                     done = True
                     break
