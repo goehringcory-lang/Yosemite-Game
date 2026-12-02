@@ -1055,6 +1055,8 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_waterfalls(made)
 			SoundEmitter.attach_rivers(made)
 			SoundEmitter.attach_lakes(made)
+			SoundEmitter.attach_fires(made)
+			SoundEmitter.attach_camps(made)
 			SunShadows.attach(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)

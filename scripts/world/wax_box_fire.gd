@@ -149,6 +149,14 @@ func _ready() -> void:
 	_light = _make_light("FireLight", hearth + Vector2(0, -6), 0.0 if has_light else 0.9, 130.0)
 	_ball_light = _make_light("FireballLight", hearth, 0.0, 120.0)
 	_ball_light.flicker = 0.15
+	# its crackle, heard only while the fire's going (a ring whose painted
+	# flames burn day and night crackles anyway, SoundEmitter.attach_fires)
+	if base_flame != Vector2.ZERO:
+		var crackle := SoundEmitter.make("campfire", 240.0, 0.6)
+		crackle.name = "Sound_campfire"
+		crackle.position = hearth
+		crackle.gate = is_lit
+		add_child(crackle)
 	# ahead of Merced Lake's cooking ring while the fire's going (its
 	# cooking is in this menu too)
 	_hitbox = Area2D.new()

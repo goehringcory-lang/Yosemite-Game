@@ -37,6 +37,22 @@ const DIR := "res://assets/audio/"
 const BUS_EFFECTS := &"Effects"
 const BUS_AMBIENCE := &"Ambience"
 const BUS_MUSIC := &"Music"
+## The outside world's beds and calls, sent into Ambience through a low-pass:
+## open outdoors, closing down indoors so the birds, the wind and the rain
+## are heard through the walls instead of cut off, and a little in deep snow,
+## which soaks up the bright edge of everything.
+const BUS_OUTDOORS := &"Outdoors"
+## Cutoff (Hz) and level of the outside, by the kind of room you're in
+## (room_kind): log walls, and a cave's rock.
+const ROOM_MUFFLE := {"cabin": [800.0, 0.35], "cave": [400.0, 0.12]}
+## The room's own quiet (amb_room) by kind.
+const ROOM_TONE := {"cabin": 0.3, "cave": 0.2}
+## Fully open: the beds are 22 kHz files, so above this the filter is off.
+const OPEN_HZ := 10000.0
+## Deep lying snow brings the outside down to this.
+const SNOW_HZ := 5500.0
+## Seconds for the cutoff to ease most of the way to a new one.
+const MUFFLE_FADE := 0.4
 ## The day's piece for each season (GameClock.Season order), and the night's.
 const SEASON_MUSIC := ["music_spring", "music_summer", "music_fall", "music_winter"]
 ## Each season's afternoon piece (from AFTERNOON_FROM), so a day isn't one tune.
@@ -61,6 +77,25 @@ const MUSIC_REST := Vector2(30.0, 75.0)
 const MUSIC_START := 2.5
 ## Seconds to fade a piece out when it no longer fits.
 const MUSIC_FADE := 2.5
+## Seconds a piece takes to come in, so none starts at full level.
+const MUSIC_FADE_IN := 1.2
+## Seconds to fade out when a story scene calls for its own piece.
+const SCORE_FADE := 0.4
+## A story sting or a reward chime (play) ducks the music this far
+## (dB), easing down over DUCK_ATTACK, holding for the sting's length and
+## coming back over DUCK_RELEASE.
+const DUCKS := ["story_sting", "quest_done", "item_get", "heart", "discover", "climb_topout", "slack_medal", "sleep"]
+const DUCK_DB := -8.0
+const DUCK_ATTACK := 0.15
+const DUCK_RELEASE := 1.2
+## A kind of place with a piece of its own, played in its place for one
+## time of day ("window", the piece music_choice picks): the high country's
+## mornings and a camp's evenings. Which plays is settled as a piece starts,
+## so walking out of the area doesn't cut it off mid-phrase.
+const AREA_MUSIC := {
+	"music_high": {"window": "season_morning", "zone": "subalpine"},
+	"music_camp": {"window": DUSK_MUSIC, "camp": true},
+}
 ## The music sits this far under its volume setting, so at the same
 ## setting as the ambience it leaves room for the birds, the water and your
 ## own footsteps (the pieces are mastered hot, peaking at -2 dB, about 15 dB
@@ -72,7 +107,8 @@ const MUSIC_INDOORS := 0.55
 const NIGHT_FROM := 20
 const NIGHT_UNTIL := 6
 ## Sounds that come in numbered takes (name_1, name_2, ...).
-const VARIANTS := {"step_dirt": 3, "step_snow": 3, "step_wood": 3, "step_wet": 3, "climb_move": 3,
+const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "snow_slump": 2, "drip": 2,
+	"step_dirt": 3, "step_snow": 3, "step_wood": 3, "step_wet": 3, "climb_move": 3,
 	"step_rock": 3, "step_grass": 3, "step_gravel": 3, "step_paved": 3, "step_splash": 3,
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
@@ -85,16 +121,28 @@ const CALL_SPREAD := Vector2(160.0, 520.0)
 ## Rain this hard brings thunder now and then.
 const THUNDER_RAIN := 0.75
 const CALL_VOICES := 3
-const BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain"]
-## Seconds for a bed to fade most of the way to its new level.
+## Voices for things in the world you hear only near them (play_at): other
+## people's footsteps, a pack string's hooves and bell. Busy, the newest
+## sound waits its turn (it's dropped).
+const NEAR_VOICES := 5
+const BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high", "amb_room"]
+## Beds of the world outside (on the Outdoors bus); the rest are the room's.
+const OUTDOOR_BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high"]
+## Seconds for a bed to fade most of the way to its new level, and slower
+## for the high country's air, so walking over a seam never pops it in.
 const BED_FADE := 1.5
+const BED_FADES := {"amb_high": 4.0}
+## The high country's thin air (amb_high) by zone, and never quieter than
+## HIGH_FLOOR where it plays at all: dead silence up there reads as a bug.
+const ZONE_HIGH := {"montane": 0.25, "subalpine": 0.7}
+const HIGH_FLOOR := 0.12
 ## The beds by how high you are (Climate.zone): how loud the birds by day
 ## and the crickets at night are against the Valley floor's, and how much
 ## the wind is up. Above the oaks the wind is always about, and up in the
 ## high country it's mostly wind.
 const ZONE_BIRDS := {"foothill": 1.0, "valley": 1.0, "montane": 0.85, "subalpine": 0.6}
 const ZONE_CRICKETS := {"foothill": 1.0, "valley": 1.0, "montane": 0.6, "subalpine": 0.3}
-const ZONE_WIND := {"foothill": 0.0, "valley": 0.0, "montane": 0.25, "subalpine": 0.4}
+const ZONE_WIND := {"foothill": 0.0, "valley": 0.0, "montane": 0.2, "subalpine": 0.15}
 ## Areas with canyon walls close by, where the canyon wren's falling song
 ## carries (it sings round the Valley's talus too, less often).
 ## Where pikas and marmots live in the high country, so their calls come
@@ -105,6 +153,19 @@ const PIKA_PLACES := ["tuolumne_meadows", "cathedral_lakes", "vogelsang", "donoh
 const TOAD_PLACES := ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "sunrise_camp", "vogelsang"]
 const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek"]
 const POOL_SIZE := 10
+## A camp's busyness by the hour (0-23), against its loudest: nobody up
+## before six, breakfast, quiet midday, the evening round the fires.
+const CAMP_HOURS := [0, 0, 0, 0, 0, 0, 0.3, 1, 1, 1, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45,
+	1, 1, 1, 1, 1, 0.5, 0.15]
+## Seconds between the odd sound from a camp you can hear (a laugh, a pot
+## lid, someone splitting kindling, a car door), and the least it must be
+## heard at to send one.
+const CAMP_LIFE_GAP := Vector2(12.0, 40.0)
+const CAMP_LIFE_HEARD := 0.08
+## Seconds between a room's creaks (or a cave's drips).
+const ROOM_GAP := {"cabin": Vector2(25.0, 80.0), "cave": Vector2(3.0, 9.0)}
+## Snow lying this deep in the trees slides off a branch now and then.
+const SNOW_SLUMP_COVER := 0.5
 ## Seconds a fire, fall or river you've just left (by a door, a trip or a
 ## night's sleep) takes to fade out, instead of stopping dead (let_go).
 const TAIL_FADE := 0.6
@@ -122,22 +183,45 @@ var _score := ""
 var _music_id := ""
 var _music_wait := MUSIC_START
 var _calls: Array[AudioStreamPlayer2D] = []
+var _near: Array[AudioStreamPlayer2D] = []
 var _next_call := 0
 var _call_wait := 2.0
 ## The last call played, so the same bird doesn't answer itself.
 var _last_call := ""
 ## Copies of the place sounds left behind, fading out: [player, fade per second].
 var _tails: Array = []
+var _outdoors_lp: AudioEffectLowPassFilter
+var _cutoff := OPEN_HZ
+## The music's duck: its level now (1 = none), and seconds left to hold it.
+var _duck := 1.0
+var _duck_hold := 0.0
+## The time of day's piece (music_choice) that the playing piece stands for:
+## the area's own piece stands for its window (AREA_MUSIC).
+var _music_window := ""
+## True while a piece fades out quickly for a story scene's piece.
+var _score_cut := false
+var _camp_wait := 8.0
+## The playing piece's own fade, before the duck.
+var _level := 0.0
+var _room_wait := 6.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for bus in [BUS_EFFECTS, BUS_AMBIENCE, BUS_MUSIC]:
+	for bus in [BUS_EFFECTS, BUS_AMBIENCE, BUS_MUSIC, BUS_OUTDOORS]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			var index := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(index, bus)
-			AudioServer.set_bus_send(index, &"Master")
+			AudioServer.set_bus_send(index, BUS_AMBIENCE if bus == BUS_OUTDOORS else &"Master")
+	var outdoors := AudioServer.get_bus_index(BUS_OUTDOORS)
+	if AudioServer.get_bus_effect_count(outdoors) == 0:
+		_outdoors_lp = AudioEffectLowPassFilter.new()
+		_outdoors_lp.cutoff_hz = OPEN_HZ
+		AudioServer.add_bus_effect(outdoors, _outdoors_lp)
+		AudioServer.set_bus_effect_enabled(outdoors, 0, false)
+	else:
+		_outdoors_lp = AudioServer.get_bus_effect(outdoors, 0) as AudioEffectLowPassFilter
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
 		player.bus = BUS_EFFECTS
@@ -145,14 +229,14 @@ func _ready() -> void:
 		_pool.append(player)
 	for bed: String in BEDS:
 		var player := AudioStreamPlayer.new()
-		player.bus = BUS_AMBIENCE
+		player.bus = BUS_OUTDOORS if bed in OUTDOOR_BEDS else BUS_AMBIENCE
 		player.stream = loop_stream(bed)
 		player.volume_linear = 0.0
 		add_child(player)
 		_beds[bed] = player
 	for i in CALL_VOICES:
 		var call := AudioStreamPlayer2D.new()
-		call.bus = BUS_AMBIENCE
+		call.bus = BUS_OUTDOORS
 		# Calls are heard from wherever they're placed: they pan, but they don't
 		# fade out the way a campfire does when you walk away.
 		call.max_distance = 4000.0
@@ -160,6 +244,13 @@ func _ready() -> void:
 		call.panning_strength = 0.8
 		add_child(call)
 		_calls.append(call)
+	for i in NEAR_VOICES:
+		var near := AudioStreamPlayer2D.new()
+		near.bus = BUS_OUTDOORS
+		near.attenuation = 1.4
+		near.panning_strength = 0.7
+		add_child(near)
+		_near.append(near)
 	_music = AudioStreamPlayer.new()
 	_music.bus = BUS_MUSIC
 	add_child(_music)
@@ -174,7 +265,7 @@ func _exit_tree() -> void:
 	for player: AudioStreamPlayer in _pool + _beds.values() + [_music]:
 		player.stop()
 		player.stream = null
-	for call in _calls:
+	for call in _calls + _near:
 		call.stop()
 		call.stream = null
 	for tail: Array in _tails:
@@ -227,6 +318,42 @@ func play(id: String, volume_db := 0.0, jitter := 0.05, pitch := 1.0) -> void:
 	player.volume_db = volume_db
 	player.pitch_scale = pitch * (1.0 + randf_range(-jitter, jitter))
 	player.play()
+	if id in DUCKS:
+		duck(stream.get_length())
+
+
+## Ducks the music under a sting for [param seconds] (DUCK_DB), easing back
+## after (DUCK_RELEASE).
+func duck(seconds: float) -> void:
+	_duck_hold = maxf(_duck_hold, seconds)
+
+
+## The music's duck now, 1 for none (for tests).
+func ducked() -> float:
+	return _duck
+
+
+## Plays [param id] at [param at] (global pixels) in the world, heard only
+## within [param reach] pixels of the middle of the view and fading with
+## distance: someone else's footsteps, a mule's hooves. Returns the player,
+## or null if it was too far to hear or every voice was busy.
+func play_at(id: String, at: Vector2, volume_db := 0.0, reach := 320.0, jitter := 0.06) -> AudioStreamPlayer2D:
+	if _listener_center().distance_to(at) > reach:
+		return null
+	var stream := _stream(_pick(id))
+	if stream == null:
+		return null
+	for near in _near:
+		if near.playing:
+			continue
+		near.stream = stream
+		near.global_position = at
+		near.max_distance = reach
+		near.volume_db = volume_db
+		near.pitch_scale = 1.0 + randf_range(-jitter, jitter)
+		near.play()
+		return near
+	return null
 
 
 ## The ambience to play: "world" (follows the world), "title", "climb", or ""
@@ -261,7 +388,9 @@ static func waterfall_level() -> float:
 
 ## How loud each bed should be now, by name (0 to 1).
 func bed_targets() -> Dictionary:
-	var targets := {"amb_day": 0.0, "amb_night": 0.0, "amb_wind": 0.0, "amb_rain": 0.0}
+	var targets := {}
+	for bed: String in BEDS:
+		targets[bed] = 0.0
 	var mode := _mode
 	# Up on the wall you hear the wind, whatever the region below.
 	if mode == "world" and get_tree().get_first_node_in_group("climb_screen"):
@@ -290,10 +419,6 @@ func _world_targets(targets: Dictionary) -> void:
 	var weather := Weather.today()
 	var rain := clampf(Weather.rain_now(), 0.0, 1.0)
 	var winter := GameClock.season == GameClock.Season.WINTER
-	if region and region.indoors:
-		# Indoors you only hear the rain on the roof.
-		targets.amb_rain = 0.25 * rain
-		return
 	var day := _daylight()
 	var zone := _zone(region)
 	var high := zone == "subalpine"
@@ -307,6 +432,40 @@ func _world_targets(targets: Dictionary) -> void:
 	targets.amb_night = (1.0 - day) * (0.0 if snowy else crickets) * (1.0 - 0.5 * rain)
 	targets.amb_wind = clampf(0.2 + ZONE_WIND.get(zone, 0.0) + (0.3 if winter else 0.0) + 0.3 * weather.snow + (0.15 if high else 0.0) * HighCountry.storm_gloom(), 0.0, 1.0)
 	targets.amb_rain = 0.8 * rain
+	var thin: float = ZONE_HIGH.get(zone, 0.0)
+	if thin > 0.0:
+		targets.amb_high = maxf(thin * (1.0 - 0.4 * rain), HIGH_FLOOR)
+	var room := room_kind(region)
+	if room != "":
+		# Indoors the outside goes on through the walls, quieter and dulled
+		# (the Outdoors bus's low-pass), the rain loudest of it on the roof.
+		var through: float = ROOM_MUFFLE[room][1]
+		for bed: String in OUTDOOR_BEDS:
+			targets[bed] *= through
+		targets.amb_rain = (0.6 if room == "cabin" else 0.25) * rain
+		targets.amb_room = ROOM_TONE[room]
+
+
+## The kind of room [param region] is, for how the outside is heard from it:
+## "cabin" (any building), "cave", or "" outdoors.
+static func room_kind(region: Region) -> String:
+	if region == null or not region.indoors:
+		return ""
+	return "cave" if region.region_id.contains("cave") else "cabin"
+
+
+## How busy a camp of [param kind] in [param region_id] is now, 0 to 1
+## (SoundEmitter.attach_camps): by the hour (CAMP_HOURS), quieter in winter
+## and in the rain, and a High Sierra Camp is empty while it's closed.
+static func camp_activity(kind: String, region_id := "") -> float:
+	var hour := GameClock.hour
+	var t := GameClock.minute / 60.0
+	var level := lerpf(float(CAMP_HOURS[hour % 24]), float(CAMP_HOURS[(hour + 1) % 24]), t)
+	if kind == "hsc" and not HighSierraCamps.is_open_on(GameClock.season, GameClock.day):
+		return 0.0
+	if GameClock.season == GameClock.Season.WINTER:
+		level *= 0.4
+	return level * (1.0 - 0.5 * clampf(Weather.rain_now(), 0.0, 1.0))
 
 
 ## How high the area [param region] is (Climate.zone): "valley" off the map.
@@ -334,9 +493,10 @@ func score(id: String, wait := 0.5) -> void:
 	_score = id
 	if id != "":
 		_music_wait = wait
-		if _music.playing and _music_id != id:
-			_music.stop() # a scene cuts, it doesn't wait out a fade
+		# a scene cuts, it doesn't wait out a fade: a quick one, never a click
+		_score_cut = _music.playing and _music_id != id
 	_music_id = ""
+	_music_window = ""
 
 
 ## The scene's piece (see score), or "".
@@ -379,27 +539,79 @@ func _music_level() -> float:
 
 func _update_music(delta: float) -> void:
 	var want := music_choice()
+	# under a sting the music dips, then comes back
+	if _duck_hold > 0.0:
+		_duck_hold -= delta
+		_duck = move_toward(_duck, db_to_linear(DUCK_DB), delta / DUCK_ATTACK)
+	else:
+		_duck = move_toward(_duck, 1.0, delta / DUCK_RELEASE)
 	if _music.playing:
-		var target := _music_level() if want == _music_id else 0.0
-		_music.volume_linear = move_toward(_music.volume_linear, target, delta / MUSIC_FADE)
-		if target <= 0.0 and _music.volume_linear <= 0.0:
+		var fits := want == _music_window
+		var target := _music_level() if fits else 0.0
+		# a piece comes in over MUSIC_FADE_IN, goes over MUSIC_FADE (or
+		# SCORE_FADE when a scene wants its own)
+		var rate := 1.0 / (MUSIC_FADE_IN if fits else (SCORE_FADE if _score_cut else MUSIC_FADE))
+		_level = move_toward(_level, target, delta * rate)
+		_music.volume_linear = _level * _duck
+		if target <= 0.0 and _level <= 0.0:
 			_music.stop()
-			_music_wait = MUSIC_START
+			_music_wait = _music_wait if _score_cut else MUSIC_START
+			_score_cut = false
 		return
-	if want != _music_id:
-		_music_id = want
+	if want != _music_window:
+		_music_window = want
 		_music_wait = minf(_music_wait, MUSIC_START)
 	if want == "":
 		return
 	_music_wait -= delta
 	if _music_wait > 0.0:
 		return
-	_music.stream = loop_stream(want) if want in LOOPED else _stream(want)
+	var piece := area_piece(want)
+	_music.stream = loop_stream(piece) if piece in LOOPED else _stream(piece)
 	if _music.stream == null:
 		_music_wait = MUSIC_REST.y
 		return
-	_music.volume_linear = _music_level()
+	_music_id = piece
+	_level = 0.0
+	_music.volume_linear = 0.0
 	_music.play()
+
+
+## The piece to play for the time of day's [param window] here: the area's
+## own (AREA_MUSIC) where it has one, else the window's.
+func area_piece(window: String) -> String:
+	if _score != "" or _mode != "world":
+		return window
+	var world := get_tree().get_first_node_in_group("world")
+	var region: Region = world.region if world else null
+	if region == null or region.indoors:
+		return window
+	for piece: String in AREA_MUSIC:
+		var spec: Dictionary = AREA_MUSIC[piece]
+		var slot: String = spec.window
+		if slot == "season_morning":
+			slot = SEASON_MUSIC[GameClock.season]
+		if slot != window:
+			continue
+		if spec.has("zone") and _zone(region) == spec.zone:
+			return piece
+		if spec.get("camp", false) and near_camp() > 0.0:
+			return piece
+	return window
+
+
+## How well you hear the nearest camp (attach_camps), 0 to 1 before its
+## hour's busyness: a camp's evening has its own piece within earshot.
+func near_camp() -> float:
+	var here := _listener_center()
+	var best := 0.0
+	for node in get_tree().get_nodes_in_group("camp_sound"):
+		var emitter := node as SoundEmitter
+		if emitter == null or not emitter.is_inside_tree():
+			continue
+		var near := clampf(1.0 - emitter.global_position.distance_to(here) / maxf(emitter.max_distance, 1.0), 0.0, 1.0)
+		best = maxf(best, pow(near, emitter.attenuation))
+	return best
 
 
 func _on_music_finished() -> void:
@@ -433,9 +645,9 @@ func call_choices() -> Dictionary:
 		"world":
 			var world := get_tree().get_first_node_in_group("world")
 			var region: Region = world.region if world else null
-			if region and region.indoors:
-				return {}
 			var zone := _zone(region)
+			if room_kind(region) == "cave":
+				return {}
 			var place := region.region_id if region else ""
 			if day > 0.5:
 				return _day_calls(zone, place, hour, season)
@@ -527,6 +739,8 @@ func _call_gap() -> float:
 		gap *= 1.8
 	if _mode == "title":
 		gap *= 1.5
+	if _mode == "world" and _indoors():
+		gap *= 2.0
 	return gap * (1.0 + 3.0 * clampf(Weather.rain_now(), 0.0, 1.0))
 
 
@@ -562,10 +776,12 @@ func _update_calls(delta: float) -> void:
 	_call_wait = _call_gap()
 	var id := ""
 	var rain: float = Weather.today().rain if _mode == "world" else 0.0
-	if rain >= THUNDER_RAIN and randf() < 0.35 and not _indoors():
+	if rain >= THUNDER_RAIN and randf() < 0.35:
 		id = "thunder"
 	elif _mode == "world" and _storm_near() and randf() < 0.45:
 		id = "thunder"
+	elif _mode == "world" and _snow_in_trees() and randf() < 0.25:
+		id = "snow_slump"
 	else:
 		id = _pick_call(call_choices())
 	if id == "":
@@ -668,17 +884,114 @@ func _indoors() -> bool:
 	return world != null and world.region != null and world.region.indoors
 
 
+## True where snow lies deep in the trees outside (not up on the bare
+## rock), so it slides off a branch now and then.
+func _snow_in_trees() -> bool:
+	if _indoors() or Seasons.snow_cover() < SNOW_SLUMP_COVER:
+		return false
+	var world := get_tree().get_first_node_in_group("world")
+	return _zone(world.region if world else null) in ["valley", "montane", "subalpine"]
+
+
+## How far the outside is dulled now (Hz): by the room you're in, or a
+## little by deep snow lying outdoors.
+func muffle_target() -> float:
+	if _mode != "world":
+		return OPEN_HZ
+	var world := get_tree().get_first_node_in_group("world")
+	var room := room_kind(world.region if world else null)
+	if room != "":
+		return ROOM_MUFFLE[room][0]
+	if get_tree().get_first_node_in_group("climb_screen"):
+		return OPEN_HZ
+	var snow := clampf((Seasons.snow_cover() - 0.3) / 0.6, 0.0, 1.0)
+	return exp(lerpf(log(OPEN_HZ), log(SNOW_HZ), snow))
+
+
+## The Outdoors bus's cutoff now (for tests).
+func muffle() -> float:
+	return _cutoff
+
+
+func _update_muffle(delta: float) -> void:
+	if _outdoors_lp == null:
+		return
+	var k := 1.0 - exp(-delta * 3.0 / MUFFLE_FADE)
+	_cutoff = exp(lerpf(log(_cutoff), log(muffle_target()), k))
+	var index := AudioServer.get_bus_index(BUS_OUTDOORS)
+	var open := _cutoff >= OPEN_HZ * 0.98
+	if index >= 0 and AudioServer.is_bus_effect_enabled(index, 0) == open:
+		AudioServer.set_bus_effect_enabled(index, 0, not open)
+	_outdoors_lp.cutoff_hz = _cutoff
+
+
+## The odd sound from a camp you can hear (attach_camps): a laugh, a pot
+## lid, kindling split, a car door from its lot, from the camp's side.
+func _update_camp_life(delta: float) -> void:
+	_camp_wait -= delta
+	if _camp_wait > 0.0:
+		return
+	_camp_wait = randf_range(CAMP_LIFE_GAP.x, CAMP_LIFE_GAP.y)
+	if _mode != "world" or get_tree().get_first_node_in_group("climb_screen"):
+		return
+	var here := _listener_center()
+	var best: SoundEmitter = null
+	var heard := 0.0
+	for node in get_tree().get_nodes_in_group("camp_sound"):
+		var emitter := node as SoundEmitter
+		if emitter == null or not emitter.is_inside_tree():
+			continue
+		var near := clampf(1.0 - emitter.global_position.distance_to(here) / maxf(emitter.max_distance, 1.0), 0.0, 1.0)
+		var gain := emitter.target_volume() * pow(near, emitter.attenuation)
+		if gain > heard:
+			heard = gain
+			best = emitter
+	if best == null or heard < CAMP_LIFE_HEARD:
+		return
+	var choices := {"camp_laugh": 3, "camp_clink": 4, "camp_chop": 2 if best.camp_kind != "village" else 0,
+		"car_door": 2 if best.camp_kind in ["campground", "village"] else 0}
+	var id := _pick_call(choices)
+	var call := _calls[_next_call]
+	_next_call = (_next_call + 1) % _calls.size()
+	var stream := _stream(_pick(id))
+	if stream == null:
+		return
+	call.stream = stream
+	call.global_position = best.global_position + Vector2(randf_range(-160.0, 160.0), randf_range(-60.0, 60.0))
+	call.volume_db = linear_to_db(clampf(heard / SoundEmitter.CAMP_LEVEL, 0.05, 1.0))
+	call.pitch_scale = 1.0 + randf_range(-0.05, 0.05)
+	call.play()
+
+
+## A room's timbers creak now and then; a cave drips.
+func _update_room(delta: float) -> void:
+	_room_wait -= delta
+	if _room_wait > 0.0:
+		return
+	var world := get_tree().get_first_node_in_group("world") if _mode == "world" else null
+	var room := room_kind(world.region if world else null)
+	if room == "":
+		_room_wait = 4.0
+		return
+	var gap: Vector2 = ROOM_GAP[room]
+	_room_wait = randf_range(gap.x, gap.y)
+	play("creak" if room == "cabin" else "drip", randf_range(-6.0, 0.0), 0.08)
+
+
 func _process(delta: float) -> void:
 	_update_music(delta)
 	_update_calls(delta)
+	_update_camp_life(delta)
+	_update_room(delta)
+	_update_muffle(delta)
 	_fade_tails(delta)
 	var targets := bed_targets()
-	var k := 1.0 - exp(-delta * 3.0 / BED_FADE)
 	for bed: String in BEDS:
 		var player: AudioStreamPlayer = _beds[bed]
 		if player.stream == null:
 			continue
 		var target: float = targets[bed]
+		var k := 1.0 - exp(-delta * 3.0 / float(BED_FADES.get(bed, BED_FADE)))
 		player.volume_linear = lerpf(player.volume_linear, target, k)
 		if player.volume_linear > 0.002 and not player.playing:
 			player.play(randf() * player.stream.get_length())
