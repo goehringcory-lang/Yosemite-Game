@@ -132,49 +132,56 @@ func track(length: int) -> Image:
 ## a cupola on the roof, end platforms with railings, and the road's
 ## initials along its side.
 func caboose() -> Image:
-	var w := 70
-	var h := 40
+	var w := 104
+	var h := 60
 	var sd := 1907
 	var im := K.make(w, h)
-	K.shadow(im, w / 2.0, h - 2.5, w / 2.0 - 4.0, 2.4, 0.3)
+	K.shadow(im, w / 2.0, h - 3.0, w / 2.0 - 6.0, 3.0, 0.3)
 	var body := _ramp(["2c1210", "481c16", "66281e", "843628", "a04a34", "bc6444"])
-	var y0 := 13
-	var y1 := h - 10
+	var y0 := 19
+	var y1 := h - 14
 	# the body: vertical car siding, lit on the left
-	for xx in range(8, w - 8):
+	for xx in range(12, w - 12):
 		for yy in range(y0, y1):
-			var t := 0.55 - float(xx - 8) / (w - 16) * 0.25 + (K.hash2(xx / 2, yy / 4, sd) - 0.5) * 0.1
+			var t := 0.55 - float(xx - 12) / (w - 24) * 0.25 + (K.hash2(xx / 2, yy / 4, sd) - 0.5) * 0.1
 			if xx % 3 == 0:
 				t -= 0.12
 			K.px(im, xx, yy, body[clampi(roundi(t * 5.0), 0, 5)])
+	K.hline(im, 12, y1 - 1, w - 24, body[0])
 	# the roof and the cupola
-	K.rect(im, 6, y0 - 2, w - 12, 2, Color("2a2420"))
-	K.hline(im, 6, y0 - 2, w - 12, Color("54483e"))
-	for xx in range(26, 44):
-		for yy in range(4, y0 - 2):
-			K.px(im, xx, yy, body[3] if xx < 35 else body[2])
-	K.rect(im, 24, 3, 22, 2, Color("2a2420"))
-	K.hline(im, 24, 3, 22, Color("54483e"))
-	for wx in [29, 37]:
-		_vb_window(im, wx, 6, 4, 3, false, sd + wx)
-	# windows and doors
-	for wx in [16, 50]:
-		_vb_window(im, wx, y0 + 4, 5, 6, false, sd + wx)
-	K.text(im, 25, y0 + 6, "Y.V.R.R.", Color("e8d8a8"), body[0])
+	K.rect(im, 9, y0 - 3, w - 18, 3, Color("2a2420"))
+	K.hline(im, 9, y0 - 3, w - 18, Color("54483e"))
+	for xx in range(38, 66):
+		for yy in range(6, y0 - 3):
+			K.px(im, xx, yy, body[3] if xx < 52 else body[2])
+	K.rect(im, 35, 4, 34, 3, Color("2a2420"))
+	K.hline(im, 35, 4, 34, Color("54483e"))
+	for wx in [43, 56]:
+		_vb_window(im, wx, 8, 6, 5, false, sd + wx)
+	# windows, and a door at each end
+	for wx in [26, 71]:
+		_vb_window(im, wx, y0 + 5, 7, 9, false, sd + wx)
+	for dx in [14, w - 21]:
+		K.rect(im, dx, y0 + 3, 7, y1 - y0 - 4, body[1])
+		K.vline(im, dx, y0 + 3, y1 - y0 - 4, body[0])
+		K.px(im, dx + 5, y0 + 14, Color("d8c070"))
+	K.text(im, 37, y0 + 10, "Y.V.R.R.", Color("e8d8a8"), body[0])
 	# end platforms with railings and ladders
 	for side in [0, 1]:
-		var px0 := 1 if side == 0 else w - 9
-		K.rect(im, px0, y1 - 1, 8, 2, Color("3a3430"))
-		for k in 3:
-			K.vline(im, px0 + 1 + k * 3, y0 + 2, y1 - y0 - 3, Color("2a2626"))
-		K.hline(im, px0, y0 + 2, 8, Color("5a524a"))
+		var px0 := 1 if side == 0 else w - 12
+		K.rect(im, px0, y1 - 1, 11, 3, Color("3a3430"))
+		for k in 4:
+			K.vline(im, px0 + 1 + k * 3, y0 + 3, y1 - y0 - 4, Color("2a2626"))
+		K.hline(im, px0, y0 + 3, 11, Color("5a524a"))
+		K.hline(im, px0, y0 + 10, 11, Color("4a443e"))
 	# the trucks and wheels on the rail
-	for tx in [16, 54]:
-		K.rect(im, tx - 8, y1, 16, 3, Color("1e1c1c"))
-		for wx in [tx - 5, tx + 5]:
-			K.ellipse(im, wx, y1 + 4, 3.2, 3.2, Color("2a2828"))
-			K.px(im, wx - 1, y1 + 3, Color("6a6460"))
-	K.hline(im, 0, h - 4, w, Color("8a867e"))
+	for tx in [26, 78]:
+		K.rect(im, tx - 12, y1 + 1, 24, 4, Color("1e1c1c"))
+		for wx in [tx - 7, tx + 7]:
+			K.ellipse(im, wx, y1 + 7, 4.6, 4.6, Color("2a2828"))
+			K.px(im, wx - 1, y1 + 5, Color("6a6460"))
+			K.px(im, wx, y1 + 7, Color("6a6460"))
+	K.hline(im, 0, h - 5, w, Color("8a867e"))
 	K.outline(im, Color("1e1414"))
 	return im
 
