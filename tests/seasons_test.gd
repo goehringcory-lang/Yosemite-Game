@@ -190,6 +190,8 @@ func _capped(region: Region) -> Array:
 
 
 func test_prints() -> void:
+	# Tracks in the snow are Footprints' (weather_fx_test); the feet kick up
+	# powder where it lies.
 	set_date(WINTER, 26)
 	var steps: Footfall
 	for child in world.player.get_children():
@@ -198,17 +200,10 @@ func test_prints() -> void:
 	check(steps != null, "the player has footfalls")
 	if steps == null:
 		return
-	steps._process(0.0)
-	steps._prints.clear()
-	steps._step(world.player.global_position)
-	steps._step(world.player.global_position + Vector2(8, 0))
-	check(steps._prints.size() == 2, "each step leaves a boot print in the snow")
-	set_date(WINTER, 27)
-	steps._process(0.0)
-	check(steps._prints.is_empty(), "the prints are gone the next day")
-	set_date(SUMMER, 10)
-	steps._step(world.player.global_position)
-	check(steps._prints.is_empty(), "and there are none in summer")
+	check(world.get_node_or_null("Footprints") != null, "World keeps the tracks in the snow")
+	if Seasons.snow_cover() >= Footfall.PRINT_SNOW:
+		check(steps._ground_color("step_dirt").b > 0.9, "steps in the snow kick up powder")
+
 
 
 func test_falls() -> void:

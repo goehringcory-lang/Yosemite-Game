@@ -221,6 +221,7 @@ func _ready() -> void:
 	add_child(Rustle.new())
 	add_child(Footprints.new())
 	add_child(Breath.new())
+	add_child(CanopyFall.new())
 	add_child(Wind.new())
 	add_child(StringLights.new())
 	player.add_child(Lantern.new())
@@ -1069,6 +1070,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SunShadows.attach(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)
+			Hearths.attach(made)
 			remove_child(made)
 		2:
 			# the lit material and wind sway, sprite by sprite (most of the

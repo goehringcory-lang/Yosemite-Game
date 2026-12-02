@@ -68,6 +68,19 @@ static func strength_now() -> float:
 	return 0.8 + 0.25 * weather.clouds + 0.45 * storm
 
 
+## The gust passing over [param world] now, 0 (the lull) to 1 (its crest):
+## wind_gust in assets/shaders/wind.gdshaderinc, for things drawn without a
+## shader (smoke, falling needles), so they lean as the band on the grass
+## and the trees reach them. The shader's TIME and this clock start
+## together and run near enough the same.
+static func gust_at(world: Vector2) -> float:
+	var t := fmod(Time.get_ticks_msec() / 1000.0, 3600.0)
+	var along := world.dot(Vector2(0.93, 0.37)) - t * 120.0
+	var a := sin(along * 0.0046) * 0.5 + 0.5
+	var b := sin(along * 0.0113 + world.y * 0.006 + 1.7) * 0.5 + 0.5
+	return smoothstep(0.5, 0.95, a * 0.7 + b * 0.3)
+
+
 ## How far the top of a sprite drawn from [param art] leans in a full gust,
 ## in texture pixels, or 0 if it isn't a thing that sways.
 static func lean_for(art: String) -> float:
