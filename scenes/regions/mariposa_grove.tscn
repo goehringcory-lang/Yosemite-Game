@@ -88,7 +88,7 @@ size = Vector2(404, 83.52)
 size = Vector2(416, 103.52)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pw81p"]
-size = Vector2(128, 20)
+size = Vector2(192, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5n6h5"]
 size = Vector2(48, 24)
@@ -127,7 +127,7 @@ size = Vector2(124, 31.68)
 size = Vector2(136, 51.68)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j4s5x"]
-size = Vector2(128, 20)
+size = Vector2(192, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gydar"]
 size = Vector2(12, 8)
@@ -2178,10 +2178,10 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GroveShuttle" unique_id=1695948904]
 texture = ExtResource("8_6r5c1")
-offset = Vector2(0, -32)
+offset = Vector2(0, -50)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GroveShuttle" unique_id=32096570]
-position = Vector2(0, -10)
+position = Vector2(0, -15.6)
 shape = SubResource("RectangleShape2D_pw81p")
 
 [node name="Travel_Mariposa_Grove_Welcome_Plaza" parent="Entities" unique_id=1585990593 instance=ExtResource("9_v7xfp")]
@@ -2338,10 +2338,10 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ArrivalShuttle" unique_id=731297628]
 texture = ExtResource("8_6r5c1")
-offset = Vector2(0, -32)
+offset = Vector2(0, -50)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ArrivalShuttle" unique_id=1188417982]
-position = Vector2(0, -10)
+position = Vector2(0, -15.6)
 shape = SubResource("RectangleShape2D_j4s5x")
 
 [node name="ArrivalTrailSign" type="StaticBody2D" parent="Entities" unique_id=236892968]

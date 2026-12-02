@@ -10,9 +10,11 @@ terminal are their own y-sorted sprites standing on the ground, so you walk
 under the rope and round the towers. The bottom terminal sits at the lodge
 end; the line runs uphill (south) off the map.
 
-Painted at the 16px art scale and doubled, like the rest of badger_pass/.
+Painted at the 16px art scale, then brought onto the 32px grid by the same
+pass as the rest of badger_pass/ (palette, Scale2x, outline):
 
     python3 tools/art32/badger_lifts.py
+    python3 tools/art32/upgrade.py --fresh assets/sprites/badger_pass/lift_*.png
 
 Writes assets/sprites/badger_pass/lift_rope.png, lift_tower.png and
 lift_terminal.png. The rope's length (ROPE_H) and the tower spacing match
@@ -32,8 +34,9 @@ TIMBER = ["2c1e16", "4a3424", "6a4c34", "8a6646", "a8845c"]
 ROOF = ["1c2a22", "2a4030", "3a5640", "4d6e50", "658a64"]
 SHADOW = (20, 24, 30, 90)
 
-ROPE_W, ROPE_H = 40, 270      # half-scale; 80 x 540 world px
-RISE = 14                     # how high the rope hangs over the ground, half px
+ROPE_W, ROPE_H = 40, 290      # half-scale; 80 x 580 world px
+RISE = 34                     # how high the rope hangs over the ground, half px
+                              # (68 world px: chairs clear a 48 px person's head)
 GAP = 6                       # each rope's distance from the line's center
 
 
@@ -60,7 +63,8 @@ def ellipse(im, cx, cy, rx, ry, c):
 
 
 def double(im):
-    return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+    """Left at 16px: upgrade.py --fresh doubles it (see the docstring)."""
+    return im
 
 
 def rope():
@@ -121,39 +125,56 @@ def tower():
 
 
 def terminal():
-    """The bottom terminal at the lodge end: the bullwheel over its drive
-    house (green roof, as the lodge's), the operator's window, and the
-    loading ramp of planks under the line's uphill side."""
-    w, h = 34, 30
+    """The bottom terminal at the lodge end: the bullwheel on its steel
+    frame at rope height, the lift operator's shack beside the line (green
+    roof, as the lodge's, a window onto the ramp and a door a person fits),
+    and the loading ramp of planks under the line's uphill side."""
+    w, h = 52, RISE + 16
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    cx = w // 2
+    cx = w // 2 + 6
     foot = h - 2
-    ellipse(im, cx + 1, foot, 14, 2.4, SHADOW)
-    # the loading ramp, planks across the line in front of the house
+    wheel = foot - RISE
+    ellipse(im, cx - 4, foot, 22, 2.6, SHADOW)
+    # the loading ramp, planks across the line in front of the frame
     rect(im, cx - 9, foot - 5, 19, 5, TIMBER[3])
     for y in range(foot - 5, foot):
         if y % 2 == 0:
             for x in range(cx - 9, cx + 10):
                 put(im, x, y, TIMBER[2])
     rect(im, cx - 9, foot - 1, 19, 1, TIMBER[1])
-    # the drive house
-    rect(im, cx - 7, 9, 14, 11, TIMBER[2])
-    for y in range(9, 20):
-        put(im, cx - 7, y, TIMBER[3])
-        put(im, cx + 6, y, TIMBER[1])
-    rect(im, cx - 4, 12, 5, 3, "9fc4d0")
-    put(im, cx - 4, 12, "d6eef2")
-    rect(im, cx + 2, 13, 3, 7, TIMBER[0])
-    # its roof
-    rect(im, cx - 9, 6, 18, 4, ROOF[2])
-    rect(im, cx - 9, 6, 18, 1, ROOF[4])
-    rect(im, cx - 9, 9, 18, 1, ROOF[0])
-    # the bullwheel on its frame, over the roof
-    rect(im, cx - 1, 2, 3, 5, STEEL[1])
-    ellipse(im, cx, 2, GAP + 1, 1.5, STEEL[2])
+    # the steel frame: two legs and a beam carrying the bullwheel
+    for lx in (cx - GAP - 2, cx + GAP + 1):
+        rect(im, lx, wheel + 1, 2, foot - 5 - wheel, STEEL[2])
+        for y in range(wheel + 1, foot - 4):
+            put(im, lx, y, STEEL[3])
+    rect(im, cx - GAP - 3, wheel + 2, 2 * GAP + 7, 2, STEEL[1])
+    for x in range(cx - GAP - 3, cx + GAP + 4):
+        put(im, x, wheel + 2, STEEL[3])
+    # the bullwheel, seen nearly edge on, and its drive housing
+    ellipse(im, cx, wheel, GAP + 1, 1.5, STEEL[2])
     for x in range(cx - GAP - 1, cx + GAP + 2):
-        put(im, x, 1, STEEL[3])
-        put(im, x, 3, STEEL[0])
+        put(im, x, wheel - 1, STEEL[3])
+        put(im, x, wheel + 1, STEEL[0])
+    rect(im, cx - 2, wheel - 4, 5, 3, STEEL[1])
+    rect(im, cx - 2, wheel - 4, 5, 1, STEEL[3])
+    # the operator's shack, left of the line
+    hx, hw, top = 2, 16, foot - 24
+    rect(im, hx, top + 4, hw, foot - 2 - top - 4, TIMBER[2])
+    for y in range(top + 4, foot - 2):
+        put(im, hx, y, TIMBER[3])
+        put(im, hx + hw - 1, y, TIMBER[1])
+        if y % 3 == 0:
+            for x in range(hx + 1, hx + hw - 1):
+                put(im, x, y, TIMBER[1])
+    rect(im, hx + 2, top + 8, 6, 4, "9fc4d0")
+    rect(im, hx + 2, top + 8, 6, 1, "d6eef2")
+    put(im, hx + 2, top + 9, "d6eef2")
+    rect(im, hx + 10, foot - 14, 4, 12, TIMBER[0])
+    put(im, hx + 12, foot - 8, "c8a050")
+    rect(im, hx - 1, top, hw + 2, 5, ROOF[2])
+    rect(im, hx - 1, top, hw + 2, 1, ROOF[4])
+    rect(im, hx - 1, top + 4, hw + 2, 1, ROOF[0])
+    rect(im, hx + 11, top - 3, 2, 3, STEEL[1])
     return double(im)
 
 

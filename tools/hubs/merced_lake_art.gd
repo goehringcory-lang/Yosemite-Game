@@ -12,8 +12,10 @@ extends "res://tools/hubs/tuolumne_art.gd"
 
 const ML_OUT := "res://assets/sprites/merced_lake/"
 ## The guest tents, cream canvas weathered toward the eaves.
-const TENT_SIZE := Vector2i(30, 30)
+const TENT_SIZE := Vector2i(40, 38)
 const GUEST_TENTS := 4
+## The guest tents' door, tall enough to read as a door beside a person.
+const GUEST_DOOR := 12
 ## Galvanized iron: cold blue-greys, a lit crest on each standing seam.
 const GALV := ["2e343a", "454d55", "5c656d", "737c83", "89929a", "a0a8ae"]
 ## White canvas, its shade going grey-blue rather than tan.
@@ -37,7 +39,7 @@ func save_all() -> void:
 	_ml_pair("ranger_station", building("", {"size": Vector2i(58, 42), "wall": "timber", "seed": 1925,
 		"roof": SHAKE, "windows": [12, 44], "chimney": 44, "dark": true}))
 	for i in GUEST_TENTS:
-		_ml_pair("guest_tent_%d" % i, guest_tent(1930 + i * 17))
+		_ml_pair("guest_tent_%d" % i, guest(i))
 	_ml_write(hitch_rail(), "hitch_rail")
 	_ml_write(cattle_gate(), "cattle_gate")
 	_ml_write(camp_bell(), "camp_bell")
@@ -83,12 +85,17 @@ func _galvanized(built: Array, w: int, h: int) -> Array:
 	return [im, built[1]]
 
 
+## Guest tent [param i] of GUEST_TENTS, at the camp's guest tent size.
+func guest(i: int) -> Array:
+	return guest_tent(1930 + i * 17, TENT_SIZE.x, TENT_SIZE.y, false, 1, GUEST_DOOR)
+
+
 ## A High Sierra Camp guest tent: white canvas on a wood frame, the roof
 ## seen from above and the front wall below the eave with a plank door and a
 ## rolled-up window flap, standing on its concrete slab at ground level.
 ## Merced Lake is the low, warm camp: its guest tents have no woodstoves
 ## (the crew tent off the kitchen gets one).
-func guest_tent(sd: int, w := TENT_SIZE.x, h := TENT_SIZE.y, stove := false, panes := 1) -> Array:
+func guest_tent(sd: int, w := TENT_SIZE.x, h := TENT_SIZE.y, stove := false, panes := 1, door_h := 9) -> Array:
 	windows.clear()
 	glass_snap = null
 	var im := K.make(w, h)
@@ -129,7 +136,7 @@ func guest_tent(sd: int, w := TENT_SIZE.x, h := TENT_SIZE.y, stove := false, pan
 	K.vline(im, w - 3, wall_top, h - 5 - wall_top, timber[1])
 	K.hline(im, 2, h - 6, w - 4, timber[2])
 	# a plank door, a little right of center, and the window flap rolled up
-	plank_door(im, w / 2 + 3, h - 5, 9, sd + 500, 7)
+	plank_door(im, w / 2 + 3, h - 5, door_h, sd + 500, 7 if door_h < 11 else 8)
 	# window flaps rolled up, spread along the wall away from the door
 	for p in panes:
 		var wx := 5 + p * (w - 14) / maxi(1, panes)
