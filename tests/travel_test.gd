@@ -702,11 +702,14 @@ func _settle(world: Node) -> void:
 ## How far the player gets in a few physics frames of holding [param action].
 func _distance_moved(player: Player, action: String, run: bool) -> float:
 	await get_tree().physics_frame
-	var from := player.position
 	Input.action_press(action)
 	if run:
 		Input.action_press("run")
-	for i in 3:
+	# up to pace first (walking and running both ease in; at this test's
+	# time scale a tick is a third of a second, so one does it), then measure
+	await get_tree().physics_frame
+	var from := player.position
+	for i in 2:
 		await get_tree().physics_frame
 	Input.action_release(action)
 	Input.action_release("run")

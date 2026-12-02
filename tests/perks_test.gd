@@ -99,8 +99,10 @@ func test_muirs_stride(world: Node) -> void:
 
 func _walk_speed(player: Player) -> float:
 	Input.action_press("move_right")
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	# past the tick or two it takes to get up to pace (at this test's time
+	# scale a tick is a third of a second)
+	for i in 3:
+		await get_tree().physics_frame
 	var speed := player.velocity.length()
 	Input.action_release("move_right")
 	await get_tree().physics_frame
