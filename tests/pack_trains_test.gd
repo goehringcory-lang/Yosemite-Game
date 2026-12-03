@@ -154,9 +154,9 @@ func test_crews() -> void:
 	check(CampCrews.offers_ladle("hsc_vogelsang_cook"), "while the next camp still will")
 	for role: String in CampCrews.ROLES:
 		check(CampCrews.LADLE_OFFER.has(role), "the %s has a way of asking" % role)
-	# May Lake is run by a couple, Brian and Jen Shoor, with lines of their own
+	# May Lake is run by a couple, Brian and Jenn Shoor, with lines of their own
 	check((load("res://data/characters/staff/hsc_may_lake_manager.tres") as CharacterData).display_name == "Brian Shoor", "Brian Shoor manages May Lake")
-	check((load("res://data/characters/staff/hsc_may_lake_cook.tres") as CharacterData).display_name == "Jen Shoor", "Jen Shoor cooks at May Lake")
+	check((load("res://data/characters/staff/hsc_may_lake_cook.tres") as CharacterData).display_name == "Jenn Shoor", "Jenn Shoor cooks at May Lake")
 	for id: String in CampCrews.CREW_LINES:
 		check(CampCrews.crew_of(id) != {} and ResourceLoader.exists("res://data/characters/staff/%s.tres" % id), "%s's own lines belong to real crew" % id)
 	PackTrains.measuring = false
