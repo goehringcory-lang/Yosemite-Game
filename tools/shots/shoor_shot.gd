@@ -1,6 +1,6 @@
 extends "res://tools/shots/travelers_shot.gd"
-## Screenshots of Brian and Jen Shoor, who run the May Lake High Sierra Camp
-## (CampCrews.CREW_LINES): Brian in the dining tent before dinner and Jen at
+## Screenshots of Brian and Jenn Shoor, who run the May Lake High Sierra Camp
+## (CampCrews.CREW_LINES): Brian in the dining tent before dinner and Jenn at
 ## the kitchen in the afternoon, each saying one of their own lines.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/shoor_shot.tscn

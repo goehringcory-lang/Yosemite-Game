@@ -116,13 +116,13 @@ const CAMP_LINES := {
 
 
 ## Words for one crew member, said alongside their role's and camp's. May
-## Lake is run by Brian Shoor (manager) and Jen Shoor (cook), a couple: a nod
-## to the real Brian and Jen Shoor, asked for by Cory. Keep their lines warm
+## Lake is run by Brian Shoor (manager) and Jenn Shoor (cook), a couple: a nod
+## to the real Brian and Jenn Shoor, asked for by Cory. Keep their lines warm
 ## and about camp life; don't invent personal facts about them.
 const CREW_LINES := {
-	"hsc_may_lake_manager": ["Jen runs the kitchen, I run the rest. Between you and me, Jen runs me too.",
-		"If you need anything, ask me. If you need anything good, ask Jen.",
-		"Running a camp with your partner? Jen and I recommend it. Most days."],
+	"hsc_may_lake_manager": ["Jenn runs the kitchen, I run the rest. Between you and me, Jenn runs me too.",
+		"If you need anything, ask me. If you need anything good, ask Jenn.",
+		"Running a camp with your partner? Jenn and I recommend it. Most days."],
 	"hsc_may_lake_cook": ["Brian rings the bell, I make the dinner. Guess which one of us gets the thank-yous.",
 		"Brian's out front with the guests, I'm back here with the griddle. It works.",
 		"Tell Brian the soup was good. Brian will take the credit."],
