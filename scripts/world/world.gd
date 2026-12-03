@@ -1070,6 +1070,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_fires(made)
 			SoundEmitter.attach_camps(made)
 			SunShadows.attach(made)
+			SeamBackdrop.fit_vista(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)
 			Hearths.attach(made)
@@ -2030,7 +2031,17 @@ func _fit_camera(ease := false, soon := false) -> void:
 			skies.append(SeamBackdrop.skies_of(r, rect))
 			places.append([r.region_id, r.hub_id])
 		var depths := all.map(func(r: Region) -> float: return SeamBackdrop.painting_depth(r))
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths))
+		# the overlooks' far views, which the woods come down over where
+		# the camera sees past their maps' edges
+		var drops := []
+		for i in all.size():
+			var art := SeamBackdrop.vista_sprite(all[i])
+			var drop := SeamBackdrop.drop_of(all[i])
+			if art == null or not drop.has_area():
+				continue
+			var shift := maps[i].position - all[i].get_bounds().position
+			drops.append([maps[i], Rect2(drop.position + shift, drop.size), art.texture, art.position + shift, art.texture.get_size() * art.scale])
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths), drops, depths)
 	else:
 		backdrop.cover(Rect2())
 
