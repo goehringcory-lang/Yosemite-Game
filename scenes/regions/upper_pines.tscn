@@ -1726,7 +1726,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_3w14y")
 
 [node name="TreeIncenseCedarA93" type="StaticBody2D" parent="Entities" unique_id=606975463]
-position = Vector2(36.5949, 280.1829)
+position = Vector2(37, 275)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeIncenseCedarA93" unique_id=2139252003]
@@ -2126,7 +2126,7 @@ texture = ExtResource("26_cyuxh")
 offset = Vector2(0, -26)
 
 [node name="PlantFernA127" type="StaticBody2D" parent="Entities" unique_id=134670740]
-position = Vector2(1911.7016, 287.8358)
+position = Vector2(1912, 289)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantFernA127" unique_id=2092023937]
@@ -2406,7 +2406,7 @@ texture = ExtResource("25_sfnui")
 offset = Vector2(0, -26)
 
 [node name="PlantFernA162" type="StaticBody2D" parent="Entities" unique_id=1318189488]
-position = Vector2(85.9583, 310.2605)
+position = Vector2(86, 302)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantFernA162" unique_id=78119104]
@@ -2838,7 +2838,7 @@ texture = ExtResource("28_ic2jp")
 offset = Vector2(0, -16)
 
 [node name="PlantShrubB216" type="StaticBody2D" parent="Entities" unique_id=1627465591]
-position = Vector2(112.2636, 283.0133)
+position = Vector2(112, 279)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantShrubB216" unique_id=1114991796]
@@ -3250,7 +3250,7 @@ position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_twgri")
 
 [node name="RockGraniteD262" type="StaticBody2D" parent="Entities" unique_id=1968534299]
-position = Vector2(2009.8846, 280.3905)
+position = Vector2(2010, 281)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteD262" unique_id=982162119]

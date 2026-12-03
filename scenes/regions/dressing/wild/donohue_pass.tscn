@@ -1082,7 +1082,7 @@ texture = ExtResource("9_r7d0q")
 offset = Vector2(0, -7)
 
 [node name="WildSedge2" type="Sprite2D" parent="." unique_id=1354180518]
-position = Vector2(1582, 150)
+position = Vector2(1584, 150)
 texture = ExtResource("9_r7d0q")
 offset = Vector2(0, -7)
 

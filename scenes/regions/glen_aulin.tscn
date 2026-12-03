@@ -6063,7 +6063,7 @@ texture = ExtResource("52_1egcn")
 offset = Vector2(0, -24)
 
 [node name="PlantLupine378" type="StaticBody2D" parent="Entities" unique_id=1171471635]
-position = Vector2(183.2029, 600.1387)
+position = Vector2(183, 599)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantLupine378" unique_id=1920899984]

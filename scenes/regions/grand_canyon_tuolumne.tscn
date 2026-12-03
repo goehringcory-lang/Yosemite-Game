@@ -6378,7 +6378,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_dgd0j")
 
 [node name="TreeSnag210" type="StaticBody2D" parent="Entities" unique_id=575640587]
-position = Vector2(4680.756, 2268.0136)
+position = Vector2(4681, 2270)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeSnag210" unique_id=585077975]
@@ -17338,7 +17338,7 @@ texture = ExtResource("32_78fs6")
 offset = Vector2(0, -24)
 
 [node name="PlantTallGrassA1134" type="StaticBody2D" parent="Entities" unique_id=1837233429]
-position = Vector2(4618.4882, 2264.798)
+position = Vector2(4618, 2265)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantTallGrassA1134" unique_id=1459448186]

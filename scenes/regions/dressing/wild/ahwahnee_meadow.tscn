@@ -164,11 +164,11 @@ offset = Vector2(0, -12)
 flip_h = true
 
 [node name="WildSeedling2" type="Sprite2D" parent="." unique_id=796930747]
-position = Vector2(1902, 914)
+position = Vector2(1902, 912)
 texture = ExtResource("8_04unc")
 offset = Vector2(0, -11)
 
 [node name="PlantFernB1" type="Sprite2D" parent="." unique_id=989196699]
-position = Vector2(114, 1071)
+position = Vector2(114, 1049)
 texture = ExtResource("10_gndyi")
 offset = Vector2(0, -30)

@@ -9228,7 +9228,7 @@ texture = ExtResource("29_uxyyn")
 offset = Vector2(0, -16)
 
 [node name="PlantWillowLowB606" type="StaticBody2D" parent="Entities" unique_id=1698590389]
-position = Vector2(2389.023, 5048.8632)
+position = Vector2(2388, 5049)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PlantWillowLowB606" unique_id=1889060898]
