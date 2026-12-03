@@ -1092,6 +1092,7 @@ func interact(player: Player) -> void:
 		await DialogueBox.say_to(player, [{"speaker": character.display_name, "text": line}])
 	else:
 		var lines := Festivals.talk_to(character.id)
+		lines.append_array(Calendar.talk_to(character.id, character.display_name))
 		lines.append_array(BoardRequests.deliver(character.id))
 		lines.append_array(Rescues.talk_to(character.id))
 		lines.append_array(QuestLog.talk_to(character.id, character.display_name, places()))

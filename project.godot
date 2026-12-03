@@ -61,6 +61,7 @@ Market="*res://scripts/shop/market.gd"
 GearSale="*res://scripts/shop/gear_sale.gd"
 Lessons="*res://scripts/story/lessons.gd"
 Echoes="*res://scripts/story/echoes.gd"
+Calendar="*res://scripts/story/calendar.gd"
 Sound="*res://scripts/autoload/sound.gd"
 
 [display]

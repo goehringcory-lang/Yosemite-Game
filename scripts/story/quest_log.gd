@@ -897,6 +897,7 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 		_add_lines(lines, speaker, AFTER_FINALE if is_completed(FINALE_QUEST) else AFTER_LAST_PAGE)
 	elif seasonal and not seasonal.out_of_season.is_empty():
 		_add_lines(lines, speaker, seasonal.out_of_season)
+		Calendar.waiting_quest(seasonal)
 		# and what can be done meanwhile (Clark's Rounds wait for summer,
 		# but the last page waits on people you can go and see now)
 		var meanwhile := waiting_hint(character_id)
