@@ -8,7 +8,7 @@ The reference for the final editing pass on Valley Days' written words. It has f
 
 - **Native characters:** `tenaya`, `maggie_howard` (Tabuce), `lucy_telles`, `maria_lebrado`, `carrie_bethel`. Their lines, bios, quests (`tenaya_ahwahnee`, `tabuce_acorns`, `tabuce_chuckah`, `lucy_basket`, `lebrado_villages`, `bethel_trade`) and Register pages are reviewed or awaiting tribal review. No changes at all, including typos and house style. If something looks wrong, list it for the next review instead.
 - **Chef Marchand's carved-oak lines** in `ahwahnee_chef_larder` are pending the same review (see CAST.md). Leave them.
-- **Real names stay as written:** Kauk, Chongo, Ranger Dick Ewart, Brian and Jen Shoor, Michael Kochakji, and every historical name. So do creator-chosen proper nouns such as Megatron, King Cobra, Huff, Space Camp and Sunrise Prom.
+- **Real names stay as written:** Kauk, Chongo, Ranger Dick Ewart, Brian and Jenn Shoor, Michael Kochakji, and every historical name. So do creator-chosen proper nouns such as Megatron, King Cobra, Huff, Space Camp and Sunrise Prom.
 - **Drug references** in the Crow and Huff scenes stay.
 - **Eras overlap on purpose.** Galen Clark quotes Jo Tolliver; Hill teases "young Adams." That is the game's premise, not an error. "Anachronism" in this guide means diction (an 1870s speaker using modern slang) or a visitor tagged to one decade describing things from another, never who knows whom.
 
@@ -109,7 +109,7 @@ Each entry: diction, sentence shape, contractions, deliberate tics, and what the
 - **Cobble** (trail crew): gruff, funny, crew plural ("we", "crew does that too"). Stone, rock bars, mosquitoes, Megatron. "Good on you", "Don't make it weird." Fragments. Never polished, never mystical.
 - **Ranger Dick Ewart**: every sentence ends ", anyway." No exceptions, including one-clause sentences. Otherwise plain trail-leader instructions. **The tic is deliberate. Keep every one.**
 - **Ranger Pruitt, Ranger Okafor, patrol and naturalist rangers:** one-sentence regulations with the reason attached. Polite, flat, contracted. No jokes except Pruitt's dry single line.
-- **High Sierra Camp crews:** managers are brisk hosts (times, bells, the string); cooks are dry and count eggs; helpers are young and joke about the work. Brian and Jen Shoor's lines about each other are theirs alone.
+- **High Sierra Camp crews:** managers are brisk hosts (times, bells, the string); cooks are dry and count eggs; helpers are young and joke about the work. Brian and Jenn Shoor's lines about each other are theirs alone.
 - **Packers (Hank Lyle, June Okada):** mule wisdom, short, deadpan. "Well. One."
 - **Dot Pemberton** (scope watcher): running commentary on parties, shouted place names ("the Great Roof!"), possessive about the scope. Capitals allowed once.
 - **Doris Pell, Fran and Walt Iverson, Kenji Mori** (loop hikers): one trait each: the tally, the organizer, the carrier, the straggler with a camera. Four to eight words a line.
