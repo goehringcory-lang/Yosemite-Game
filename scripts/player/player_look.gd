@@ -65,7 +65,8 @@ static var player_name := ""
 ## Counts every change, so whoever shows the look knows to fetch it again.
 static var version := 0
 
-static var _painted_for := -1
+static var _painted_for := ""
+static var _faces_for := ""
 static var _sheet: Texture2D
 static var _faces: Texture2D
 static var _face_cache: Dictionary = {}
@@ -93,7 +94,17 @@ static func chosen_name(id: String) -> String:
 	return "" if p.is_empty() else str(p.options[chosen(id)][0])
 
 
+## The value you show for part [param id]: what you're wearing over it
+## (Wardrobe), or else the option chosen.
 static func chosen_value(id: String) -> Variant:
+	var over := Wardrobe.look()
+	if over.has(id):
+		return over[id]
+	return base_value(id)
+
+
+## The option chosen for part [param id], under anything worn over it.
+static func base_value(id: String) -> Variant:
 	var p := part(id)
 	return null if p.is_empty() else p.options[chosen(id)][1]
 
@@ -123,15 +134,19 @@ static func display_name() -> String:
 	return player_name if player_name != "" else "You"
 
 
-## Back to the shipped look and no name.
+## Back to the shipped look, no name and nothing worn over it.
 static func reset() -> void:
 	choice.clear()
 	player_name = ""
+	Wardrobe.reset()
 	version += 1
 
 
-## True while every part is the shipped look's, so the shipped pictures do.
+## True while every part is the shipped look's and nothing is worn over it,
+## so the shipped pictures do.
 static func is_default() -> bool:
+	if Wardrobe.dressed():
+		return false
 	for p: Dictionary in PARTS:
 		if chosen(p.id) != 0:
 			return false
@@ -175,6 +190,8 @@ static func look() -> Dictionary:
 	var top := Color(str(out.top))
 	if out.top_style != "shirt":
 		out["top2"] = (top.lightened(0.45) if top.get_luminance() < 0.3 else top.darkened(0.4)).to_html(false)
+	# what you're wearing, over all of that (its own band, trim and the rest)
+	out.merge(Wardrobe.look(), true)
 	return out
 
 
@@ -191,7 +208,7 @@ static func climb_colors() -> Dictionary:
 	var kind := "none"
 	if hat in ["wide", "campaign", "fedora"]:
 		kind = "brim"
-	elif hat in ["cap", "beanie"]:
+	elif hat in ["cap", "beanie", "crown", "helmet"]:
 		kind = "dome"
 	return {
 		"skin": skin,
@@ -208,7 +225,7 @@ static func climb_colors() -> Dictionary:
 ## the small figures drawn in code; [param shipped] while that part is the
 ## shipped look's, so those figures stay as they were drawn.
 static func tint(id: String, shipped: String) -> Color:
-	if chosen(id) == 0:
+	if chosen(id) == 0 and not Wardrobe.look().has(id):
 		return Color(shipped)
 	return Palette32.nearest(Color(str(chosen_value(id))))
 
@@ -231,13 +248,16 @@ static func belayer_look(base: Dictionary) -> Dictionary:
 
 
 static func _paint() -> void:
-	# wearing the big backpacking pack (Backpacking) is a different sheet
+	# wearing the big backpacking pack (Backpacking) is a different sheet,
+	# and the character screen shows you without your clothes over the look
 	var worn := Backpacking.worn()
-	var key := version * 2 + int(worn)
+	var faces_key := "%d:%s" % [version, Wardrobe.look()]
+	var key := "%s:%d" % [faces_key, int(worn)]
 	if _painted_for == key:
 		return
-	var faces_stale := _painted_for < 0 or _painted_for / 2 != version
+	var faces_stale := _painted_for == "" or _faces_for != faces_key
 	_painted_for = key
+	_faces_for = faces_key
 	if faces_stale:
 		_face_cache.clear()
 	if is_default() and not worn:
@@ -279,15 +299,17 @@ static func face(mood := "neutral", frame := 0) -> Texture2D:
 static func save_data() -> Dictionary:
 	var parts := {}
 	for p: Dictionary in PARTS:
-		# by value, so a save still reads right if options are added or moved
-		parts[p.id] = chosen_value(p.id)
-	return {"name": player_name, "look": parts}
+		# by value, so a save still reads right if options are added or moved;
+		# the look you chose, not what you're wearing over it
+		parts[p.id] = base_value(p.id)
+	return {"name": player_name, "look": parts, "worn": Wardrobe.save_data()}
 
 
 static func load_data(data: Dictionary) -> void:
 	choice.clear()
 	player_name = ""
 	set_player_name(str(data.get("name", "")))
+	Wardrobe.load_data(data.get("worn", {}))
 	var parts: Dictionary = data.get("look", {}) if typeof(data.get("look")) == TYPE_DICTIONARY else {}
 	for p: Dictionary in PARTS:
 		if not parts.has(p.id):

@@ -557,7 +557,18 @@ func _face(look: Dictionary, facing: int, skin: Color, skin_shade: Color, pose :
 		px(7, 10, open_mouth if pose == "talk" else mouth)
 		if pose == "talk":
 			px(8, 10, mouth)
-	if look.get("glasses", false):
+	if look.has("shades"):
+		# dark glacier glasses over the eyes, a glint on the left lens
+		var d := col(look.shades)
+		if is_side(facing):
+			rect(5, 7, 2, 2, d)
+			px(5, 7, lighter(d, 0.3))
+		else:
+			rect(5, 7, 2, 2, d)
+			rect(9, 7, 2, 2, d)
+			rect(7, 7, 2, 1, d)
+			px(5, 7, lighter(d, 0.3))
+	elif look.get("glasses", false):
 		var g := Color("c8c8c8")
 		if is_side(facing):
 			rect(5, 6, 3, 1, g)
@@ -791,6 +802,14 @@ func _hat(look: Dictionary, facing: int) -> void:
 			_crown(5, 1, 6, 3, c)
 			rect(4, 4, 8, 1, c)
 			px(6, 2, lighter(c, 0.3))
+		"crown":
+			# a tinfoil crown: a band and its points, crinkled bright
+			rect(5, 3, 6, 1, c)
+			px(5, 3, lighter(c, 0.3))
+			px(10, 3, band)
+			for x in ([5, 7, 10] if not side else [5, 8, 10]):
+				px(x, 2, c)
+			px(7 if not side else 8, 1, lighter(c, 0.35))
 	if not back and hat in ["wide", "campaign", "fedora", "bowler", "top", "cowboy"]:
 		# The brim's shadow falls across the forehead.
 		rect(5, 5, 6, 1, tone(skin_c, -0.3))
@@ -865,6 +884,12 @@ func _torso_details(look: Dictionary, facing: int) -> void:
 			for y in range(12, 18):
 				if y % 2 == 0:
 					rect(4 if not side else 5, y, 8 if not side else 6, 1, alt)
+		"puffy":
+			# a down jacket: stitched baffles across, a high lit collar
+			for y in [14, 16]:
+				rect(4 if not side else 5, y, 8 if not side else 6, 1, alt)
+			if not back:
+				rect(6 if not side else 5, 12, 4 if not side else 3, 1, lighter(top, 0.25))
 	if look.has("collar") and not back:
 		if side:
 			rect(5, 12, 2, 1, look.collar)
@@ -884,7 +909,21 @@ func _torso_details(look: Dictionary, facing: int) -> void:
 			px(5, 12, a)
 			px(10, 12, a)
 	if look.get("badge", false) and not back and not side:
-		px(9, 13, "e8c040")
+		px(9, 13, look.badge if look.badge is String else "e8c040")
+	if look.has("patch") and not back:
+		# a cloth patch sewn on the chest, its stitched edge a shade darker
+		if side:
+			rect(9, 13, 1, 2, look.patch)
+		else:
+			rect(9, 13, 2, 2, look.patch)
+			px(10, 14, darker(look.patch, 0.3))
+	if look.has("corsage") and not back:
+		# paper flowers pinned at the chest, a sprig of green and a red band
+		var at_x := 9 if side else 5
+		px(at_x, 13, look.corsage)
+		px(at_x, 14, "b3362b")
+		if not side:
+			px(at_x + 1, 13, "6a8a4a")
 	if look.has("bandana") and not back:
 		if side:
 			rect(5, 11, 3, 1, look.bandana)

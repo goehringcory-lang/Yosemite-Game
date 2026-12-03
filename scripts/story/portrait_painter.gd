@@ -197,7 +197,7 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 		_hat(hat, col(look.get("hat_color", "5a4a3a")), col(look.get("hat_band", darker(look.get("hat_color", "5a4a3a"), 0.4))), hair)
 	_cast_shadows(skin)
 	if look.get("glasses", false):
-		_glasses()
+		_glasses(col(look.shades) if look.has("shades") else Color(0, 0, 0, 0))
 	_mouth(mood, skin, frame)
 	_rim_light()
 	# a rim as heavy as one dot (two pixels), like every sprite in the game
@@ -277,6 +277,21 @@ func _torso(look: Dictionary) -> void:
 			rect(15, 29, 10, 2, top2)
 			for x in range(6, 34, 2):
 				px(x, 39, darker(top, 0.25))
+		"puffy":
+			# a down jacket: a high collar zipped to the chin, stitched
+			# baffles puffed between, a zip down the middle
+			for y in range(32, S, 3):
+				for x in range(5, 35):
+					if at(x, y).a > 0.5:
+						px(x, y, top2)
+			for y in range(31, S, 3):
+				for x in range(5, 35):
+					if at(x, y).a > 0.5 and at(x, y) != top2:
+						px(x, y, lighter(at(x, y), 0.12))
+			rect(14, 27, 12, 3, top)
+			rect(14, 27, 12, 1, lighter(top, 0.2))
+			rect(23, 28, 3, 2, darker(top, 0.18))
+			rect(19, 28, 1, 12, darker(top2, 0.25))
 		_:
 			# a shirt collar
 			var collar := col(look.get("collar", lighter(top, 0.25)))
@@ -292,6 +307,21 @@ func _torso(look: Dictionary) -> void:
 		var gold := col(look.badge) if look.badge is String else Color("e0c060")
 		rect(10, 33, 2, 2, gold)
 		px(10, 33, GLINT)
+	if look.has("patch"):
+		# a round cloth patch on the chest, a stitched rim and a light middle
+		var cloth := col(look.patch)
+		shaded(27.5, 35.5, 2.6, 2.6, cloth)
+		px(27, 35, lighter(cloth, 0.35))
+	if look.has("corsage"):
+		# paper flowers on a red band, a sprig of green
+		var paper := col(look.corsage)
+		rect(9, 36, 5, 1, Color("b3362b"))
+		shaded(10.5, 33.5, 1.8, 1.8, paper)
+		shaded(13, 34.5, 1.6, 1.6, lighter(paper, 0.05))
+		px(10, 33, Color("d47a9b"))
+		px(13, 34, Color("d8a63b"))
+		px(8, 35, Color("6a8a4a"))
+		px(14, 36, Color("6a8a4a"))
 
 
 func _neck(skin: Color) -> void:
@@ -692,10 +722,28 @@ func _hat(kind: String, c: Color, band: Color, _hair: Color) -> void:
 		"helmet":
 			shaded(20, 11, 10.5, 7.5, c, -100, 14)
 			rect(10, 14, 20, 1, darker(c, 0.3))
+		"crown":
+			# tinfoil: a crinkled band with five points, a little lopsided
+			rect(11, 9, 18, 4, c)
+			rect(11, 12, 18, 1, band)
+			for i in 5:
+				var cx := 12 + i * 4
+				var top := 3 + (1 if i == 3 else 0)
+				for y in range(top, 9):
+					var half := (y - top) / 3
+					rect(cx - half, y, 1 + half * 2, 1, c if cx < 24 else darker(c, 0.15))
+				px(cx, top, lighter(c, 0.4))
+			for x in range(12, 28, 3):
+				px(x, 10, lighter(c, 0.3))
+				px(x + 1, 11, darker(c, 0.2))
 
 
-func _glasses() -> void:
+## Round wire glasses; dark lenses for sunglasses ([param lens] clear for none).
+func _glasses(lens := Color(0, 0, 0, 0)) -> void:
 	for x0 in [14, 21]:
+		if lens.a > 0.0:
+			rect(x0 + 1, 18, 3, 2, lens)
+			px(x0 + 1, 18, lighter(lens, 0.35))
 		rect(x0, 17, 5, 1, OUTLINE)
 		rect(x0, 20, 5, 1, OUTLINE)
 		px(x0, 18, OUTLINE)
