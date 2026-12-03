@@ -5,7 +5,7 @@ Your home is the Lamon Homestead (`lamon_homestead` region): James Lamon's old l
 ## What it does
 
 - **Camp pieces** (`Camp.PIECES`): yard things given by a quest (apple-box chest, camp stool, gear rack, ranger's lantern, apple tree, kitchen garden, and so on). Each stands in the yard from the day its quest is done and says who gave it.
-- **Keepsakes** (`Camp.KEEPSAKES`): every main-line quest leaves one small thing on the plank shelf by the fire.
+- **Keepsakes** (`Camp.KEEPSAKES`): every main-line quest leaves one small thing on the plank shelf by the cabin hearth.
 - **Cabin things** (`Camp.CABIN`): roof, rope bed, table, hearth, glass windows, kitchen, loft, porch. Each has `where` = `outside`, `inside` or `both`.
 - **Gear tent** (`Camp.GEAR_TENT`): the tent at the cabin that holds your climbing rack, plus about a dozen fittings. See `gear_tent.gd`; sized cams, nuts and rope are part of the gear data (`data/gear/`).
 - **Residency** (`Camp.RESIDENCY`): Passing through, Camper (3 things), Seasonal (10), Local (22), Resident (38 and a winter), Old-timer (66 and a winter). `Camp.residency_news()` announces a step once, appended to the quest reward text.

@@ -70,7 +70,11 @@ func test_definitions() -> void:
 		var giver := QuestLog.get_character(piece.from) if piece.from != "" else null
 		check(piece.from == "" or (giver != null and not giver.needs_tribal_review), "%s comes from someone who can give it (%s)" % [piece.id, piece.from])
 		check(piece.text != "", "%s has something to read" % piece.id)
-		check(Rect2(0, 0, 1280, 960).has_point(piece.pos), "%s stands on the homestead map" % piece.id)
+		if piece.has("room"):
+			check(not piece.has("pos") and (CabinRoom.MAIN.has_point(piece.room) or (piece.get("wall", false) and piece.room.y == CabinRoom.MAIN.position.y + 4)),
+				"%s stands in the cabin's main room (%s)" % [piece.id, piece.room])
+		else:
+			check(Rect2(0, 0, 1280, 960).has_point(piece.pos), "%s stands on the homestead map" % piece.id)
 	for keepsake: Dictionary in Camp.KEEPSAKES:
 		var quest := QuestLog.get_quest(keepsake.quest)
 		check(quest != null and quest.main_line, "the %s comes from the main line (%s)" % [keepsake.name, keepsake.quest])
