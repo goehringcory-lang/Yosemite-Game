@@ -168,7 +168,12 @@ func _landmarks(region: Region, at: Vector2) -> Array[Dictionary]:
 		var meters := away.length()
 		if meters < LANDMARK_NEAR or meters > LANDMARK_FAR:
 			continue
-		found.append({"key": landmark.name, "text": landmark.name, "unknown": false, "dir": away.normalized(), "far": meters})
+		# the way it lies in this area's own picture (Tenaya Lake is drawn
+		# with south at the top)
+		var dir := away.normalized()
+		if GeoPins.has_pins(region.region_id) and GeoPins.north_is_down(region.region_id):
+			dir.y = -dir.y
+		found.append({"key": landmark.name, "text": landmark.name, "unknown": false, "dir": dir, "far": meters})
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.far < b.far)
 	return found.slice(0, MOST_LANDMARKS)
 
@@ -242,8 +247,11 @@ static func _region_name(id: String) -> String:
 
 ## About where [param at] (pixels in [param region]) is on the Earth: the
 ## region's geo anchor at the middle of its map, and METERS_PER_PIXEL out
-## from there. Generated maps know exactly.
+## from there. Generated maps know exactly, and so do areas with real spots
+## pinned (GeoPins), which may be drawn turned around.
 static func lonlat_of(region: Region, at: Vector2) -> Vector2:
+	if GeoPins.has_pins(region.region_id):
+		return GeoPins.lonlat_of(region.region_id, at)
 	if region.map:
 		return region.to_lonlat(at)
 	var from_middle := (at - region.get_bounds().get_center()) * METERS_PER_PIXEL

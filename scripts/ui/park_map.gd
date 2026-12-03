@@ -204,7 +204,7 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_travel = travel
 	_shuttle_from = from_stop
 	_hub_here = region.hub_id
-	_here = region.to_lonlat(player_position)
+	_here = Wayfinding.lonlat_of(region, player_position)
 	var place := region.place_at(player_position)
 	_here_name = place.display_name if place else region.display_name
 	_targets = QuestTarget.all()
