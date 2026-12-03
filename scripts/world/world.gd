@@ -127,6 +127,8 @@ var seam: Seam
 ## The other areas laid out around this one besides the seam's, where both
 ## are placed in the ValleyAtlas: by region id (see _update_extras).
 var _extras: Dictionary = {}
+## The regions whose grounds thin out over their edges now (_thin_edges).
+var _edged: Array[Region] = []
 ## Seam areas fading in or out as one seam gives way to another along an
 ## edge (Tuolumne's two trails over its east edge): region -> Tween. The
 ## view looks over the edge at both, so one swapped for the other in a
@@ -1998,6 +2000,7 @@ func _camera() -> Camera2D:
 ## [param soon]: see _lay_seam.
 func _fit_camera(ease := false, soon := false) -> void:
 	var laid := laid_neighbors()
+	_thin_edges(laid)
 	var bounds := region.get_bounds()
 	for r in laid:
 		bounds = bounds.merge(_bounds_here(r))
@@ -2033,6 +2036,100 @@ func _fit_camera(ease := false, soon := false) -> void:
 
 
 ## [param r]'s map bounds in the current region's coordinates (r laid out).
+## Lets the areas laid out round this one show through each other's painted
+## ground over the strips their maps overlap (a dither thinning out toward
+## the edge, as a seam's blend does), so no edge between two of them is a
+## hard cut. Each map thins out over the maps drawn beneath it (the region
+## the player is in is on top), which lie whole, so where three meet nothing
+## is left uncovered. The seam's own edge blends both ways already
+## (Seam.open). Maps no longer laid out lose their edges.
+func _thin_edges(laid: Array[Region]) -> void:
+	var all: Array[Region] = []
+	if region and not region.indoors:
+		all.append(region)
+		all.append_array(laid)
+	for r: Region in _edged:
+		if is_instance_valid(r) and not r in all:
+			_set_edges(r, [])
+	_edged.clear()
+	for r: Region in all:
+		var mine := _bounds_here(r)
+		var edges: Array = []
+		for o: Region in all:
+			if o == r or o.get_parent() != r.get_parent() or o.get_index() > r.get_index():
+				continue
+			if seam and ((r == region and o == seam.neighbor) or (o == region and r == seam.neighbor)):
+				continue
+			var edge := _edge_toward(mine, _bounds_here(o))
+			if not edge.is_empty():
+				# in r's own coordinates
+				var shift := mine.position - r.get_bounds().position
+				var axis: int = edge[0]
+				edges.append([axis, edge[1] - shift[axis], edge[2] - shift[axis], edge[3] - shift[1 - axis], edge[4] - shift[1 - axis]])
+		_set_edges(r, edges)
+		if not edges.is_empty():
+			_edged.append(r)
+
+
+## The strip of [param mine] that [param other] overlaps along a shared
+## edge: [axis (0 for an east or west edge), edge, inner side, along from,
+## along to], or [] if they don't lie side by side.
+static func _edge_toward(mine: Rect2, other: Rect2) -> Array:
+	var side := Seam.side_beside(mine, other)
+	if side == Vector2i.ZERO:
+		return []
+	var axis := 0 if side.x != 0 else 1
+	var along := 1 - axis
+	var edge: float
+	var depth: float
+	match side:
+		Vector2i.LEFT:
+			edge = mine.position.x
+			depth = other.end.x - edge
+		Vector2i.RIGHT:
+			edge = mine.end.x
+			depth = edge - other.position.x
+		Vector2i.UP:
+			edge = mine.position.y
+			depth = other.end.y - edge
+		_:
+			edge = mine.end.y
+			depth = edge - other.position.y
+	if depth < 8.0:
+		return []
+	var inward := 1.0 if side == Vector2i.LEFT or side == Vector2i.UP else -1.0
+	var lo := maxf(mine.position[along], other.position[along])
+	var hi := minf(mine.end[along], other.end[along])
+	return [axis, edge, edge + inward * minf(depth, Seam.OVERLAP), lo, hi]
+
+
+## Sets [param r]'s painted grounds to thin out over [param edges]
+## ([axis, edge, inner, along from, along to] in r's coordinates).
+func _set_edges(r: Region, edges: Array) -> void:
+	if edges.is_empty() and not r.has_meta("thin_edges"):
+		return
+	for ground in Seam._grounds(r):
+		var mat := ground.material as ShaderMaterial
+		var bands: Array[Vector4] = []
+		var axes: Array[int] = []
+		for e: Array in edges.slice(0, 8):
+			var axis: int = e[0]
+			var a: Vector2 = ground.to_local(r.to_global(Vector2(e[1], e[3]) if axis == 0 else Vector2(e[3], e[1])))
+			var b: Vector2 = ground.to_local(r.to_global(Vector2(e[2], e[4]) if axis == 0 else Vector2(e[4], e[2])))
+			bands.append(Vector4(a.x, b.x, a.y, b.y) if axis == 0 else Vector4(a.y, b.y, a.x, b.x))
+			axes.append(axis)
+		while bands.size() < 8:
+			bands.append(Vector4.ZERO)
+			axes.append(0)
+		mat.set_shader_parameter("edge_band", bands)
+		mat.set_shader_parameter("edge_axis", axes)
+		mat.set_shader_parameter("edge_count", mini(edges.size(), 8))
+	if edges.is_empty():
+		r.remove_meta("thin_edges")
+	else:
+		r.set_meta("thin_edges", edges.size())
+
+
 func _bounds_here(r: Region) -> Rect2:
 	var rect := r.get_bounds()
 	rect.position += r.position - region.position

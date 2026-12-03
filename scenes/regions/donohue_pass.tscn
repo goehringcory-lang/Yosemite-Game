@@ -1716,7 +1716,7 @@ position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_ntjjn")
 
 [node name="TreeLodgepoleB45" type="StaticBody2D" parent="Entities" unique_id=996351909]
-position = Vector2(1574.8799, 90.1646)
+position = Vector2(1580, 90)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeLodgepoleB45" unique_id=1276597066]
