@@ -1,0 +1,531 @@
+{
+ "_note": "Where each road crosses a seam onto the next map, agreed by both maps (game px along the edge, in the map's own frame). Written by road_seams.py; paint.py bends roads to meet them.",
+ "regions": {
+  "ahwahnee_meadow": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 474.0,
+    "width": 2,
+    "to": "the_ahwahnee",
+    "dir": [
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 508.0,
+    "width": 2,
+    "to": "yosemite_village",
+    "dir": [
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "badger_pass": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 2595.0,
+    "width": 2,
+    "to": "bridalveil_creek",
+    "dir": [
+     0.1068,
+     -0.9943
+    ]
+   }
+  ],
+  "big_oak_flat_junction": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 700.0,
+    "width": 2,
+    "to": "el_capitan_meadow",
+    "dir": [
+     1.0,
+     0.0
+    ]
+   }
+  ],
+  "bridalveil_creek": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 675.0,
+    "width": 2,
+    "to": "badger_pass",
+    "dir": [
+     -0.1068,
+     0.9943
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1235.0,
+    "width": 2,
+    "to": "glacier_point"
+   }
+  ],
+  "bridalveil_fall": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 92.0,
+    "width": 2,
+    "to": "el_capitan_meadow",
+    "dir": [
+     -0.0004,
+     -1.0
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1820.0,
+    "width": 2,
+    "to": "el_capitan_meadow",
+    "dir": [
+     -0.0276,
+     -0.9996
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 124.0,
+    "width": 2,
+    "to": "four_mile_trailhead",
+    "dir": [
+     0.9999,
+     -0.0129
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1244.0,
+    "width": 2,
+    "to": "tunnel_view",
+    "dir": [
+     -1.0,
+     0.0002
+    ]
+   }
+  ],
+  "curry_village": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 878.0,
+    "width": 2,
+    "to": "housekeeping_camp",
+    "dir": [
+     -1.0,
+     0.0
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 878.0,
+    "width": 2,
+    "to": "upper_pines",
+    "dir": [
+     0.9996,
+     -0.0299
+    ]
+   }
+  ],
+  "el_capitan_meadow": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 700.0,
+    "width": 2,
+    "to": "big_oak_flat_junction",
+    "dir": [
+     -1.0,
+     -0.0
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 604.0,
+    "width": 2,
+    "to": "bridalveil_fall",
+    "dir": [
+     0.0004,
+     1.0
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 2332.0,
+    "width": 2,
+    "to": "bridalveil_fall",
+    "dir": [
+     0.0276,
+     0.9996
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 700.0,
+    "width": 2,
+    "to": "leidig_meadow",
+    "dir": [
+     1.0,
+     0.0
+    ]
+   }
+  ],
+  "four_mile_trailhead": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 221.0,
+    "width": 2,
+    "to": "bridalveil_fall",
+    "dir": [
+     -0.9999,
+     0.0129
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 60.0,
+    "width": 2,
+    "to": "yosemite_village",
+    "dir": [
+     1.0,
+     0.0
+    ]
+   }
+  ],
+  "glacier_point": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1235.0,
+    "width": 2,
+    "to": "bridalveil_creek"
+   }
+  ],
+  "happy_isles": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1211.0,
+    "width": 2,
+    "to": "tenaya_creek",
+    "dir": [
+     0.9996,
+     -0.0299
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1246.0,
+    "width": 2,
+    "to": "upper_pines",
+    "dir": [
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "housekeeping_camp": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 378.0,
+    "width": 2,
+    "to": "curry_village",
+    "dir": [
+     1.0,
+     -0.0
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 124.0,
+    "width": 2,
+    "to": "yosemite_village",
+    "dir": [
+     -1.0,
+     -0.0005
+    ]
+   }
+  ],
+  "leidig_meadow": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 477.0,
+    "width": 2,
+    "to": "el_capitan_meadow",
+    "dir": [
+     -1.0,
+     -0.0
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 444.0,
+    "width": 2,
+    "to": "yosemite_village",
+    "dir": [
+     1.0,
+     0.0
+    ]
+   }
+  ],
+  "tenaya_creek": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 705.0,
+    "width": 2,
+    "to": "happy_isles",
+    "dir": [
+     -0.9996,
+     0.0299
+    ]
+   }
+  ],
+  "tenaya_lake": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1212.0,
+    "width": 2,
+    "to": "tuolumne_meadows",
+    "dir": [
+     1.0,
+     0.0
+    ]
+   }
+  ],
+  "the_ahwahnee": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1870.0,
+    "width": 2,
+    "to": "ahwahnee_meadow",
+    "dir": [
+     -1.0,
+     -0.0
+    ]
+   }
+  ],
+  "tioga_pass": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 2268.0,
+    "width": 2,
+    "to": "tuolumne_meadows",
+    "dir": [
+     -1.0,
+     0.0
+    ]
+   }
+  ],
+  "tunnel_view": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1052.0,
+    "width": 2,
+    "to": "bridalveil_fall",
+    "dir": [
+     1.0,
+     -0.0002
+    ]
+   }
+  ],
+  "tuolumne_meadows": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1500.0,
+    "width": 2,
+    "to": "tenaya_lake",
+    "dir": [
+     -1.0,
+     -0.0
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1468.0,
+    "width": 2,
+    "to": "tioga_pass",
+    "dir": [
+     1.0,
+     -0.0
+    ]
+   }
+  ],
+  "upper_pines": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 862.0,
+    "width": 2,
+    "to": "curry_village",
+    "dir": [
+     -0.9996,
+     0.0299
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 859.0,
+    "width": 2,
+    "to": "happy_isles",
+    "dir": [
+     1.0,
+     -0.0
+    ]
+   }
+  ],
+  "yosemite_village": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1229.0,
+    "width": 2,
+    "to": "ahwahnee_meadow",
+    "dir": [
+     1.0,
+     -0.0
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1932.0,
+    "width": 2,
+    "to": "four_mile_trailhead",
+    "dir": [
+     -1.0,
+     -0.0
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1933.0,
+    "width": 2,
+    "to": "housekeeping_camp",
+    "dir": [
+     1.0,
+     0.0005
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1228.0,
+    "width": 2,
+    "to": "leidig_meadow",
+    "dir": [
+     -1.0,
+     -0.0
+    ]
+   }
+  ]
+ }
+}
