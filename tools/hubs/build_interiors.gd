@@ -32,6 +32,7 @@ const SIGN := "res://assets/sprites/info_sign.png"
 const REGION_LABELS := {
 	"yosemite_village": "Yosemite Village", "curry_village": "Curry Village", "the_ahwahnee": "The Ahwahnee grounds",
 	"glacier_point": "Glacier Point", "el_portal": "El Portal", "wawona": "Wawona", "mariposa_grove": "Mariposa Grove", "tuolumne_meadows": "Tuolumne Meadows",
+	"housekeeping_camp": "Southside Drive",
 }
 
 var _art: InteriorsArt
@@ -234,11 +235,24 @@ func _outside(spec: Dictionary, seen := {}) -> Dictionary:
 	var region: Region = load("res://scenes/regions/%s.tscn" % o.region).instantiate()
 	var out := {"hub": region.hub_id, "geo": region.geo_anchor}
 	var map := region.get_node_or_null("Map")
-	var building := region.find_child(o.node, true, false) as Node2D
+	var building := _find_building(region, o.region, o.node)
 	if map and building:
 		out.geo = map.call("position_to_lonlat", building.position)
 	region.free()
 	return out
+
+
+## Where a building stands: in its region's scene, or else in the region's
+## story overlay (scenes/story/content/<region>.tscn), for a building laid
+## over a built map, like the LeConte Memorial Lodge at Housekeeping Camp.
+## The overlay is added under [param region], so it is freed with it.
+func _find_building(region: Region, region_id: String, node_name: String) -> Node2D:
+	var building := region.find_child(node_name, true, false) as Node2D
+	if building == null and ResourceLoader.exists(StoryContent.path_for(region_id)):
+		var overlay: Node = load(StoryContent.path_for(region_id)).instantiate()
+		region.add_child(overlay)
+		building = overlay.find_child(node_name, true, false) as Node2D
+	return building
 
 
 # ---------------------------------------------------------------- doors outside
@@ -263,7 +277,7 @@ func _build_doors(specs: Array) -> void:
 			var o: Dictionary = spec.outside
 			var nodes: Array = o.get("nodes", [o.node])
 			for i in nodes.size():
-				var building := region.find_child(nodes[i], true, false) as Node2D
+				var building := _find_building(region, region_id, nodes[i])
 				assert(building != null, "%s has no %s" % [region_id, nodes[i]])
 				var at: Vector2 = building.position + o.get("offset", Vector2.ZERO)
 				var d := _door_node("DoorTo" + _node_name(spec.id) + ("" if i == 0 else str(i + 1)), o.get("label", spec.name), spec.id, "door",
@@ -311,6 +325,7 @@ func rooms() -> Array:
 	out.append_array(_el_portal_rooms())
 	out.append_array(_wawona_rooms())
 	out.append_array(_tuolumne_rooms())
+	out.append_array(_southside_rooms())
 	# a room with a building around it opens onto the region outside
 	for spec: Dictionary in out:
 		if not spec.has("doors"):
@@ -919,6 +934,43 @@ func _wawona_rooms() -> Array:
 				["panel", 314, 160, "The Grizzly Giant", "The Grizzly Giant is around 3,000 years old, one of the oldest living trees in the grove. It was already huge when the Valley's people first named it.", {"color": "3a2a1e", "picture": "painting"}],
 				["bench", 192, 160, {"w": 48}],
 				["book_table", 300, 204, {}], ["plush_bin", 80, 204, {}],
+			]},
+	]
+
+
+## The Sierra Club's LeConte Memorial Lodge across Southside Drive from
+## Housekeeping Camp (since 2016 the Yosemite Conservation Heritage Center),
+## from the 1985 landmark nomination: one granite meeting room under hammer
+## beams and scissor trusses, stepping down to a nook before the big
+## fireplace on the back wall, benches and bookshelves either side of it,
+## a library and a children's corner. The lodge stands in the region's
+## story overlay, not its built scene.
+func _southside_rooms() -> Array:
+	return [
+		{"id": "leconte_lodge", "name": "LeConte Memorial Lodge", "size": Vector2i(26, 15), "rows": 5, "seed": 1903,
+			"outside": {"region": "housekeeping_camp", "node": "LeConteLodge", "hours": Vector2i(10, 16), "offset": Vector2(0, 4), "out": 44.0},
+			"floor": ["stone", "a39c90"], "wall": ["granite", "8a8278"], "beams": true, "light": 0.9,
+			"deco": [["window", 36, 16, 30, 36, 50, 10], ["window", 350, 16, 30, 36, 50, -10], ["frame", 100, 14, 44, 32, "photo"], ["frame", 272, 14, 44, 32, "photo"]],
+			"rugs": [[148, 112, 120, 44, "2f4a34", "e8d8a8", "6a3a20"]],
+			"props": [
+				["read", "hearth", 208, 102, {"w": 64, "h": 66, "look": "lodge"}, "The fireplace",
+					"John White, a Berkeley architect, gave the club his design. Hammer beams on stone piers carry the steep roof, and the meeting room steps down to a nook in front of this fireplace, with benches and bookshelves either side."],
+				["bench", 140, 150, {"w": 48, "back": true}], ["bench", 276, 150, {"w": 48, "back": true}],
+				["bookcase", 40, 104, {"w": 34}],
+				["read", "bookcase", 92, 104, {"w": 34}, "The library",
+					"A library of conservation and natural history, open to anyone who comes in. The club has kept books for visitors here since the lodge opened."],
+				["bookcase", 324, 104, {"w": 34}], ["bookcase", 376, 104, {"w": 34, "look": "curios"}],
+				["panel", 56, 196, "The Sierra Club",
+					"Founded in San Francisco in 1892, with John Muir as its first president; he led it until he died in 1914. The club built this lodge in 1903 as its home in the Valley: a reading room, a library, and the Valley's first public information center.", {"color": "3a2a1e"}],
+				["panel", 124, 196, "Joseph LeConte",
+					"A Berkeley geologist who walked the Sierra with his students and was one of the club's first directors. He died in the Valley in 1901, on the eve of the club's first High Trip, and his friends built this lodge in his memory.", {"color": "3a2a1e", "picture": "painting"}],
+				["panel", 292, 196, "A new name",
+					"In 2016 the Sierra Club asked the Park Service to rename the lodge because of LeConte's writings on race. It is now the Yosemite Conservation Heritage Center, and its exhibits tell of many of the club's people.", {"color": "3a2a1e"}],
+				["panel", 360, 196, "Moved in 1919",
+					"The lodge first stood beside Camp Curry. Jennie Curry wanted the room to grow her camp, so in 1919 the roof came off, the stones came down, and the lodge was built again here to John White's plans.", {"color": "3a2a1e", "picture": "painting"}],
+				["read", "case", 348, 150, {"w": 40, "contents": "photos", "wood": "5a3e28"}, "A young caretaker",
+					"Ansel Adams joined the Sierra Club in 1919 and kept this lodge as its summer custodian from 1920 to 1923, years before his photographs of the Sierra made him famous."],
+				["book_table", 60, 150, {}], ["plush_bin", 92, 150, {}],
 			]},
 	]
 

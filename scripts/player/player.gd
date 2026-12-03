@@ -82,6 +82,8 @@ var fishing := Fishing.new()
 var camp_spot := CampSpot.new()
 ## Whether the walking sheet shows the backpacking pack.
 var _pack_shown := false
+## The look the walking sheet shows (PlayerLook.version and what's worn).
+var _look_shown := ""
 ## A pose held over whatever you'd otherwise be doing (see [method pose]),
 ## and the seconds left on it (negative: until [method clear_pose]).
 var action := ""
@@ -149,6 +151,26 @@ func _ready() -> void:
 	Gear.changed.connect(_refresh_headlamp)
 	_refresh_headlamp()
 	Gear.changed.connect(_refresh_pack)
+	# something you were wearing handed back, traded or lost comes off
+	Inventory.changed.connect(_settle_clothes.bind("item"))
+	Gear.changed.connect(_settle_clothes.bind("gear"))
+	Finds.changed.connect(_settle_clothes.bind("keepsake"))
+
+
+func _settle_clothes(from: String) -> void:
+	Wardrobe.settle(from)
+	_refresh_clothes()
+
+
+## Repaints the walking sheet when what you wear changes (the Backpack's
+## Wear, or something coming off by itself).
+func _refresh_clothes() -> void:
+	if _look_key() != _look_shown:
+		apply_look()
+
+
+func _look_key() -> String:
+	return "%d:%d" % [PlayerLook.version, int(Wardrobe.hidden)]
 
 
 ## Puts the backpacking pack on your sheet, or takes it off, when it goes
@@ -208,6 +230,7 @@ static func prompt_for(target: Node) -> String:
 
 
 func _physics_process(delta: float) -> void:
+	_refresh_clothes()
 	var input := Vector2.ZERO
 	if can_act:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -585,6 +608,7 @@ func _interact() -> void:
 ## it changes.
 func apply_look() -> void:
 	_pack_shown = Backpacking.worn()
+	_look_shown = _look_key()
 	var frame := sprite.frame
 	sprite.texture = PlayerLook.sheet()
 	sprite.hframes = CharacterSheet.columns(sprite.texture)

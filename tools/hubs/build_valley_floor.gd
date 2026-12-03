@@ -904,6 +904,13 @@ func _housekeeping_camp() -> void:
 
 	# Room for Valley shuttle stop 12.
 	clear_trees(18, 13, 22, 15)
+	# The LeConte Memorial Lodge (the Sierra Club's 1903 granite lodge, now
+	# the Yosemite Conservation Heritage Center) stands across the road
+	# from the camp, under Glacier Point: the lodge, its sign and its host
+	# are in the story overlay (scenes/story/content/housekeeping_camp.tscn),
+	# so keep the woods off it and walk a path round its east side.
+	clear_trees(33, 17, 41, 26)
+	_path([Vector2(40.5, 13), Vector2(40.5, 23.5), Vector2(38.5, 24.3), Vector2(37, 24)], 1, Terrain.TRAIL)
 
 	start_region("HousekeepingCamp", "housekeeping_camp", "Housekeeping Camp", Vector2(-119.5800, 37.7420))
 	paint_ground()
@@ -928,6 +935,7 @@ func _housekeeping_camp() -> void:
 	marker("beach", 34, 1)
 	place("Housekeeping Camp", 30, 6, 14)
 	place("Housekeeping Beach", 34, 1, 6)
+	place("LeConte Memorial Lodge", 37, 21, 5)
 	region_exit("ToVillage", tile_pos(-0.5, 3.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_east")
 	region_exit("ToCurry", tile_pos(63.5, 11.5), Vector2(12, 48), "Curry Village", "curry_village", "west_road")
 	# West through the woods under the wall (Southside Woods, below the Village).

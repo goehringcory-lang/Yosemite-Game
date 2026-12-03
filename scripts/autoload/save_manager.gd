@@ -214,6 +214,9 @@ func load_game() -> bool:
 			_pending.erase(node.name)
 	Perks.resetting = false
 	Perks.check(false)
+	# a volunteer from before the team shirt was a thing you carry gets it now
+	if QuestLog.is_completed(Rescues.JOIN_QUEST) and Inventory.count("sar_shirt") == 0:
+		Inventory.items["sar_shirt"] = 1
 	return true
 
 
