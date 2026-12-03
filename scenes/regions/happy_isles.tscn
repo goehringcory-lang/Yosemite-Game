@@ -446,7 +446,7 @@ needs_hub = "glacier_point"
 locked_text = "The Mist Trail climbs past Vernal and Nevada Falls, and the Panorama Trail runs on along the rim to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens."
 
 [node name="HappyIslesSign" type="StaticBody2D" parent="Entities" unique_id=1401535473]
-position = Vector2(784, 1184)
+position = Vector2(784, 1172)
 collision_mask = 0
 script = ExtResource("6_8x0cw")
 title = "Happy Isles"
@@ -518,7 +518,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_b8oeh")
 
 [node name="ShuttleHappyIsles" parent="Entities" unique_id=1333494725 instance=ExtResource("8_rrtki")]
-position = Vector2(400, 1216)
+position = Vector2(400, 1196)
 stop_name = "Happy Isles"
 
 [node name="TreeBlackOakA5" type="StaticBody2D" parent="Entities" unique_id=643939980]

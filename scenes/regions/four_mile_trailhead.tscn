@@ -499,7 +499,7 @@ position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_0mf8m")
 
 [node name="PicnicTable53" type="StaticBody2D" parent="Entities" unique_id=1378137101]
-position = Vector2(1648, 96)
+position = Vector2(1644, 52)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PicnicTable53" unique_id=1296435975]

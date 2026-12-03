@@ -192,11 +192,6 @@ position = Vector2(1897, 331)
 texture = ExtResource("plant_deerbrush")
 offset = Vector2(0, -32)
 
-[node name="PlantDeerbrush32" type="Sprite2D" parent="."]
-position = Vector2(1781, 347)
-texture = ExtResource("plant_deerbrush")
-offset = Vector2(0, -32)
-
 [node name="PlantDeerbrush33" type="Sprite2D" parent="."]
 position = Vector2(170, 366)
 texture = ExtResource("plant_deerbrush")

@@ -1074,18 +1074,6 @@ position = Vector2(214, 1177)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 
-[node name="PlantDeerbrush163" type="Sprite2D" parent="."]
-position = Vector2(1964, 1183)
-texture = ExtResource("plant_deerbrush")
-offset = Vector2(0, -32)
-flip_h = true
-
-[node name="PlantDeerbrush164" type="Sprite2D" parent="."]
-position = Vector2(2180, 1183)
-texture = ExtResource("plant_deerbrush")
-offset = Vector2(0, -32)
-flip_h = true
-
 [node name="PlantLupine165" type="Sprite2D" parent="."]
 position = Vector2(496, 1197)
 texture = ExtResource("plant_lupine")
@@ -1093,11 +1081,6 @@ offset = Vector2(0, -24)
 
 [node name="PlantLupine166" type="Sprite2D" parent="."]
 position = Vector2(532, 1198)
-texture = ExtResource("plant_lupine")
-offset = Vector2(0, -24)
-
-[node name="PlantLupine167" type="Sprite2D" parent="."]
-position = Vector2(482, 1214)
 texture = ExtResource("plant_lupine")
 offset = Vector2(0, -24)
 

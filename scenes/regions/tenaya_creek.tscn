@@ -591,7 +591,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_a6548")
 
 [node name="NorthPinesSign" type="StaticBody2D" parent="Entities" unique_id=1568302016]
-position = Vector2(400, 672)
+position = Vector2(412, 656)
 collision_mask = 0
 script = ExtResource("11_fb2c4")
 title = "North Pines"
@@ -615,7 +615,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_kjoec")
 
 [node name="TenayaCreekSign" type="StaticBody2D" parent="Entities" unique_id=745256012]
-position = Vector2(848, 672)
+position = Vector2(856, 656)
 collision_mask = 0
 script = ExtResource("11_fb2c4")
 title = "Tenaya Creek"

@@ -55,7 +55,7 @@ size = Vector2(300, 124)
 title = "Leidig Hole"
 
 [node name="WahhogaSign" type="StaticBody2D" parent="."]
-position = Vector2(1300, 414)
+position = Vector2(1300, 394)
 collision_mask = 0
 script = ExtResource("wah_info")
 title = "Wahhoga"
@@ -151,7 +151,7 @@ position = Vector2(0, -20)
 shape = SubResource("wah_hit_5")
 
 [node name="WahhogaCedar" type="StaticBody2D" parent="."]
-position = Vector2(1514, 414)
+position = Vector2(1514, 394)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="WahhogaCedar"]
@@ -163,7 +163,7 @@ position = Vector2(0, -5)
 shape = SubResource("wah_trunk")
 
 [node name="WahhogaFir" type="StaticBody2D" parent="."]
-position = Vector2(1672, 416)
+position = Vector2(1680, 404)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="WahhogaFir"]

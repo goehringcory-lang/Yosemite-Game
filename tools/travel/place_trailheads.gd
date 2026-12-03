@@ -3,13 +3,16 @@ extends Node
 ## pos (in its region), spawn (where a trip there lands you) and lonlat (for
 ## the map). A point at a kiosk ("node") lands you at the spot nearest the
 ## kiosk; a point with a "spawn" gets its sign put down beside that spot, on
-## open ground clear of it.
+## open ground clear of it, off any road and out of any volleyball court.
 ## Run: godot --headless --path . res://tools/travel/place_trailheads.tscn
 
 const DATA := "res://data/park/trailheads.json"
-## Where a sign may go, from its spot: beside it first, then above, below.
+## Where a sign may go, from its spot: beside it first, then above, below,
+## then farther out.
 const OFFSETS := [Vector2(40, -8), Vector2(-40, -8), Vector2(48, 16), Vector2(-48, 16),
-		Vector2(0, -48), Vector2(0, 48), Vector2(64, -32), Vector2(-64, -32), Vector2(72, 24), Vector2(-72, 24)]
+		Vector2(0, -48), Vector2(0, 48), Vector2(64, -32), Vector2(-64, -32), Vector2(72, 24), Vector2(-72, 24),
+		# farther out, for a spot in the middle of a volleyball court
+		Vector2(40, 64), Vector2(-40, 64), Vector2(40, 88), Vector2(-40, 88), Vector2(152, 0), Vector2(-152, 0)]
 
 
 func _ready() -> void:
@@ -18,6 +21,8 @@ func _ready() -> void:
 	for point: Dictionary in data.points:
 		var region: Region = (load("res://scenes/regions/%s.tscn" % point.region) as PackedScene).instantiate()
 		add_child(region)
+		# the overlays too, so a sign keeps out of a volleyball court
+		StoryContent.attach(region)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var pos := Vector2.ZERO
@@ -42,9 +47,13 @@ func _ready() -> void:
 				region.free()
 				continue
 			var grid := WalkGrid.of(region)
+			var g := RoadClear.ground_of(region)
 			pos = spot.position + OFFSETS[0]
 			for offset: Vector2 in OFFSETS:
 				var at: Vector2 = spot.position + offset
+				# not on a road or in a play area (tests/road_clear.gd)
+				if RoadClear.blocks(region, g, at, 12):
+					continue
 				if grid.is_open(region.to_global(at)) and grid.is_open(region.to_global(at + Vector2(0, 16))) \
 						and grid.is_open(region.to_global(at + Vector2(0, -16))):
 					pos = at
