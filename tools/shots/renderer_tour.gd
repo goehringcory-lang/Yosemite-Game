@@ -66,6 +66,12 @@ func _ready() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# The cloud shadows start from a random place (CloudShadows._ready
+	# calls randf()), and how many random numbers were drawn before it
+	# differs with the renderer: Tuolumne's shadows lay 960 px apart
+	# under Forward+ and Compatibility (PR #368). Both start from one place.
+	for cs in world.find_children("*", "CloudShadows", true, false):
+		cs.set("_drift", Vector2(2000, 2000))
 	# No birds, squirrels, butterflies or deer: Critters and Wanderers seed
 	# themselves from the clock, so a butterfly over the Bridalveil Fall in
 	# one run and none in the next differed by more than the noise between two
