@@ -12,7 +12,7 @@ shader = ExtResource("5_unlit")
 [node name="TuolumneSkyline" type="Node2D"]
 y_sort_enabled = true
 
-[node name="HighSierraBackdrop" type="Sprite2D" parent="."]
+[node name="HighSierraBackdrop" type="Sprite2D" parent="." groups=["hung_painting"]]
 z_index = -9
 position = Vector2(0, -344)
 texture = ExtResource("2_sky")

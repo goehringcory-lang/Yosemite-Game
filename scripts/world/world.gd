@@ -1680,6 +1680,10 @@ func _cross_seam() -> void:
 	seam._blended_b = null
 	back._linked = seam._linked
 	seam._linked = []
+	back._walls = seam._walls
+	seam._walls = []
+	back._hung = seam._hung
+	seam._hung = []
 	var shift := -seam.offset
 	var camera := _camera()
 	# Where the view was, for _hand_camera_over to carry on from this frame.
