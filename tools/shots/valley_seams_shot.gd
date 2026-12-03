@@ -4,7 +4,8 @@ extends Node
 ## inside each edge: for checking that the Valley joins up as one map.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/valley_seams_shot.tscn
-## SHOT_ONLY=curry_village,housekeeping_camp limits it to those areas;
+## SHOT_ONLY=curry_village,housekeeping_camp limits it to those areas (any
+## area with seams, not only the Valley's, e.g. badger_pass);
 ## SHOT_ALONG=-600,0,600 also stands that far along the edge from each exit.
 
 const AREAS := ["big_oak_flat_junction", "tunnel_view", "bridalveil_fall", "el_capitan_meadow", "leidig_meadow",
@@ -35,9 +36,8 @@ func _ready() -> void:
 	var along: Array[float] = [0.0]
 	if OS.get_environment("SHOT_ALONG") != "":
 		along.assign(Array(OS.get_environment("SHOT_ALONG").split(",", false)).map(func(v: String) -> float: return float(v)))
-	for id: String in AREAS:
-		if not only.is_empty() and not id in only:
-			continue
+	var areas: Array = AREAS if only.is_empty() else Array(only)
+	for id: String in areas:
 		if not ResourceLoader.exists("res://scenes/regions/%s.tscn" % id):
 			continue
 		GameClock.season = GameClock.Season.SUMMER

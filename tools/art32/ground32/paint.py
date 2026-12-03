@@ -68,6 +68,11 @@ WATER_SET = (RIVER, LAKE, CREEK, FALLS)
 PAVE_SET = (PARKING, PAVED, BUILT, BRIDGE)
 
 SKIP = {"tuolumne_meadows", "tenaya_lake"}
+
+# Seam crossings each map's roads are bent to meet (see roads.anchor_end):
+# {region: [{"side": [sx, sy], "at": game px along the edge, "width": tiles}]}.
+_SEAMS_PATH = os.path.join(HERE, "road_seams.json")
+ROAD_SEAMS = json.load(open(_SEAMS_PATH)).get("regions", {}) if os.path.exists(_SEAMS_PATH) else {}
 # The share of the trail's half width that is its worn rim.
 EDGE_SHARE = TR.EDGE / TR.HALF
 
@@ -183,6 +188,8 @@ class Painter:
         # The high country (any subalpine or alpine ground): lodgepole needles
         # on granite sand, short cool turf, borders shaped by snowmelt.
         self.high = bool(np.isin(self.grid, (SUBALPINE, ALPINE)).any())
+        # where roads cross the seams to the next maps (road_seams.py), in art px
+        self.road_anchors = [dict(a, at=a["at"] / 2.0) for a in ROAD_SEAMS.get(self.id, [])]
 
     # ------------------------------------------------------------ layout
 
@@ -378,12 +385,12 @@ class Painter:
         # Traced twice: the second time without the driveways and pull-outs
         # the first found, which pull the line off the road's middle.
         for _ in range(2):
-            self.roads = RD.trace(carriage, T)
+            self.roads = RD.trace(carriage, T, self.road_anchors)
             for r in self.roads:
                 RD.reach_lots(r, lot_px, T)
             clean = np.zeros((H, W), bool)
             for r in self.roads:
-                clean |= RD.stamp_disks((H, W), r.pts, r.width * T / 2.0)
+                clean |= RD.stamp_road((H, W), r, T)
             # Road tiles the traced road (mostly) misses are a driveway or
             # pull-out when they touch a lot or a walk; otherwise they're only
             # the corners of a stair-stepped road, and grow over.
@@ -941,7 +948,7 @@ class Painter:
         for r in self.roads:
             for k in (0, 1):
                 if r.ends[k] == "dead":
-                    fog &= ~RD.stamp_disks((H, W), r.pts[[-1 if k else 0]], r.width * T / 2.0 + 4)
+                    fog &= ~RD.stamp_disks((H, W), r.pts[[-1 if k else 0]], r.end_width[k] * T / 2.0 + 4)
         fog &= (self.Ns > 0.25) & (self.R > 0.12)
         over[fog] = np.where((self.R[fog] > 0.4)[:, None], C["white"], C["white_dk"])
         over_m |= fog
