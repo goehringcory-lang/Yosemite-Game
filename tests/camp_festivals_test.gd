@@ -208,7 +208,7 @@ func test_megatron() -> void:
 
 
 ## Cobble at Glen Aulin: twelve cans of King Cobra and a bottle of whiskey
-## from the Village Store, and on Megatron night you light him.
+## from the Camp Curry Store, and on Megatron night you light him.
 func test_cobble() -> void:
 	NewGame.reset()
 	var cobble := QuestLog.get_character("cobble")
@@ -219,6 +219,7 @@ func test_cobble() -> void:
 		"the Village Store sells a bottle of whiskey")
 	var curry: ShopData = load("res://data/shops/curry_store.tres")
 	check(curry.offers.any(func(o: ShopOffer) -> bool: return o.id == "king_cobra"), "...and the Camp Curry Store the King Cobra")
+	check(Vendor.offers_open(curry).any(func(o: ShopOffer) -> bool: return o.id == "whiskey"), "...and the whiskey too, so it's all one stop")
 	var have := quest.steps.map(func(st: Dictionary) -> String: return "%s x%d" % [st.get("item", ""), int(st.get("count", 1))])
 	check("king_cobra x12" in have and "whiskey x1" in have and quest.reward_unlocks.has(Festivals.LIGHTER), "he wants twelve cans and a bottle, for the torch")
 	# the quest, from Cobble
