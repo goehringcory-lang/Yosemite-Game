@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/nic_fiore.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "nic_fiore"
+display_name = "Nic Fiore"
+years = "c. 1920–2009"
+affiliation = "Yosemite Ski School, Badger Pass"
+bio = "Came from Montreal to Badger Pass in 1947, at 27, to teach skiing, and stayed more than fifty years, some 45 of them directing the Yosemite ski school. He and the school taught about 137,500 people to ski, more than anyone else in California. From 1966 he also ran the High Sierra Camps in summer, walking from camp to camp."
+legacy = "Taught skiing at Badger Pass from 1947 to 2004, and in the 1950s and 1960s ran dry-land ski schools on high school football fields that brought thousands of Californians to the snow."
+legacy_year = 1947
+idle_lines = PackedStringArray("Bonjour! You came to ski, or to watch? Both are fine. Watching is how it starts.", "Knees soft, hands in front, look where you want to go. That is the whole lesson. The rest is falling down and getting up.", "The night I came, in 1947, I walked to the dormitory through three feet of snow. I thought: this is my kind of place.", "The beginner hill is the most important hill on the mountain. Every expert started on one. Most of them forget.", "In the fifties we taught skiing on football fields, down in the towns. No snow at all. Boots, a mat, and a lot of hope.")
+rare_lines = PackedStringArray("They tell me the school taught a hundred and thirty-seven thousand people. I don't count. I remember the faces. Now some of them bring me their grandchildren.", "I never earned more than an instructor's wage. But every winter I'm paid in money the bank won't take: somebody's first turn.")
+rare_after_quest = "fiore_beginners"
+story_beats = [{"after": "clark_last_page", "lines": ["The Register is finished? Bon. Then you know what every ski instructor knows.", "Everybody in that book was a beginner once. Even the Guardian. Especially the Guardian."]}]
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.722, 0.227, 0.165, 1)
+home = "Badger Pass, at the ski school by the Eagle chair"
+sources = "California Outdoors Hall of Fame biography (cohof.org, 2009); Yosemite Winter Club obituary, 'Nic Fiore, Ski Instructor Extraordinaire, Remembered' (SkiTrax, June 18, 2009); Los Angeles Times obituary (June 2009), as quoted online. Documented: a Montreal native; Canadian army ski instructor from 1940; taught in the Laurentians; arrived at Badger Pass in 1947 at 27 to teach under ski school director Luggi Foeger, and asked him 'where do the beginners ski?' on seeing the Valley walls; directed the Yosemite ski school about 45 years, ski ambassador from 2001, retired 2004; wrote So You Want to Ski (1965); ran dry-land ski schools in the 1950s and 1960s; represented the US at the French national ski instructors' school in 1967; directed the High Sierra Camps from 1966, walking 5 to 25 miles a day between them; executive director of PSIA Western Division; the Yosemite Winter Club's Nic Fiore Award; California Tourism and California Outdoors Halls of Fame. Known for a French Canadian accent, a friendly grin, and being the smoothest skier on the hill into his 80s. Died in Fresno in June 2009 at 88 or 89 (sources differ); birth year inferred. To verify: birth date. He died in 2009, so confirm his portrayal with his family, following STORY.md's rule on living and recently deceased people. Dramatized: his lesson to the player and his words in the game."

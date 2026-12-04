@@ -157,6 +157,9 @@ const QUESTS: Array[QuestData] = [
 	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
 	# for the Eagle chair (SkiArea).
 	preload("res://data/quests/solberg_kick_and_glide.tres"),
+	# Then Nic Fiore, who ran the Yosemite ski school from 1947, sends you
+	# down the green run: "where do the beginners ski?"
+	preload("res://data/quests/fiore_beginners.tres"),
 	# A prank between camp crews (SignRaid), after the camp mail.
 	preload("res://data/quests/kochakji_sign_raid.tres"),
 	# The camps' festivals (Festivals.CAMP_FESTIVALS): each needs something
@@ -195,6 +198,7 @@ const CHARACTERS: Array[CharacterData] = [
 	preload("res://data/characters/thomas_hill.tres"),
 	preload("res://data/characters/francois_matthes.tres"),
 	preload("res://data/characters/joseph_grinnell.tres"),
+	preload("res://data/characters/nic_fiore.tres"),
 ]
 
 ## Invented staff (CharacterData.staff): the Mountain Shop's two, the

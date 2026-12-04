@@ -420,6 +420,13 @@ const LOOKS := {
 		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
 		"socks": "c8402a", "shoes": "2a2420",
 	},
+	# Nic Fiore, who ran the Yosemite ski school at Badger Pass from 1947: a
+	# navy ski-school parka, a red wool cap, stretch pants and a ski pole.
+	"nic_fiore": {
+		"skin": SKIN_LIGHT, "hair": "2a2018", "hair_style": "short", "hat": "beanie", "hat_color": "b83a2a",
+		"top": "23567a", "top_style": "jacket", "top2": "f0ead8", "bottom": "2a2a34",
+		"shoes": "2a2420", "carry": ["stick"],
+	},
 	# Cobble, Glen Aulin's keeper of the Megatron match: a trail-crew lifer
 	# with a blond mane and a blond beard to match, in a faded red flannel.
 	"cobble": {

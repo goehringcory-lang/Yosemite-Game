@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/info_sign.tscn" id="3_sign"]
 [ext_resource type="Script" path="res://scripts/objects/ski_lift.gd" id="4_lift"]
 [ext_resource type="PackedScene" path="res://scenes/story/pickup.tscn" id="5_pickup"]
+[ext_resource type="Resource" path="res://data/characters/nic_fiore.tres" id="6_fiore"]
 
 [node name="BadgerPassStory" type="Node2D"]
 
@@ -13,6 +14,12 @@ character = ExtResource("2_marit")
 spot = "lodge"
 offset = Vector2(320, -28)
 wander_radius = 24
+
+[node name="NicFiore" parent="." instance=ExtResource("1_npc")]
+character = ExtResource("6_fiore")
+spot = "slopes"
+offset = Vector2(96, -24)
+wander_radius = 20
 
 [node name="NordicCenterSign" parent="." instance=ExtResource("3_sign")]
 position = Vector2(1952, 1232)
