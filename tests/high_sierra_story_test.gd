@@ -4,8 +4,9 @@ extends Node
 ## Jennie Curry's "Six Days Without a Pack" round all five. Covers the mail
 ## sack handed over at Glen Aulin, the dawn at Sunrise, the patrol log signed
 ## at Merced Lake, the loop (and the unbroken loop), Mary's map for the
-## cabin, the Logbook's list, saving, and the stand-in for HighSierraCamps
-## (a morning that starts in a camp's region is a night there).
+## cabin, the Logbook's list, saving, and a morning that starts in a camp's
+## region being a night there (a tent beside the camp counts, not only its
+## beds).
 ## Run: godot --headless --path . res://tests/high_sierra_story_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -187,9 +188,8 @@ func test_save() -> void:
 
 
 func test_morning_in_camp() -> void:
-	if HighSierraStory.registry() != null:
-		print("SKIP  HighSierraCamps is in the game; its beds mark the nights")
-		return
+	# a morning in a camp's area is a night there, in its beds or not (your
+	# own tent pitched beside it)
 	new_game()
 	var world_script := GDScript.new()
 	world_script.source_code = "extends Node\nvar region: Node\n"
@@ -202,6 +202,9 @@ func test_morning_in_camp() -> void:
 	world.region = glen
 	HighSierraStory.world_override = world
 	await get_tree().create_timer(0.7).timeout
+	if HighSierraStory.registry() != null:
+		# HighSierraCamps marks arrivals from the real World, not the stand-in
+		HighSierraCamps.visit("glen_aulin")
 	check(HighSierraStory.has_visited("glen_aulin") and not HighSierraStory.has_stayed("glen_aulin"), "standing in Glen Aulin is a visit")
 	GameClock.start_new_day()
 	check(HighSierraStory.has_stayed("glen_aulin"), "a morning that starts in Glen Aulin is a night there")

@@ -81,6 +81,11 @@ extends Resource
 ## stories run into early fall, but nobody hands you one after the crews
 ## have gone down.
 @export var camps_open := false
+## With [member camps_open], the one camp (a HighSierraCamps id) the story
+## needs open, for an errand that wants a night or a crew there: the camps
+## open one by one through early summer, so "any camp open" could send you
+## to one still shut. "" for any camp.
+@export var camp := ""
 ## What the giver says while the quest is ready except for the season, so
 ## the player knows to come back ("Come and see me when the snow flies").
 @export var out_of_season: PackedStringArray
