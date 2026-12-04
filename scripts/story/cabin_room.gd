@@ -38,9 +38,21 @@ const LOG_DARK := Cabin.LOG_DARK
 const LOG_END := Cabin.LOG_END
 const CHINK := Cabin.CHINK
 const GAP := Cabin.GAP
-const FLOOR := Color("8a6440")
-const FLOOR_HI := Color("a07650")
-const FLOOR_DARK := Color("5e4228")
+const FLOOR := Color("ad7642")
+const FLOOR_HI := Color("cf9656")
+const FLOOR_DARK := Color("4a2812")
+## The boards' own tones, honey fir weathered unevenly, picked board by board.
+const BOARDS := [Color("ad7642"), Color("a06a3a"), Color("b8804a"), Color("9a6234")]
+## A back-wall log from its sunlit top to its shaded underside.
+const LOG_RAMP := [Color("d6995a"), Color("b47440"), Color("975c31"), Color("7a4524"), Color("5a3018")]
+## The log ends at the room's corners: bark, sapwood and the rings.
+const END_BARK := Color("4a2812")
+const END_WOOD := Color("e0b070")
+const END_RING := Color("b8844a")
+## The walls' tops seen from above.
+const TOP_INK := Color("1e0e06")
+const TOP_BODY := Color("53301a")
+const TOP_LIT := Color("8a5230")
 
 var _doorway: StaticBody2D
 var _bed: StaticBody2D
@@ -199,24 +211,49 @@ func _draw() -> void:
 
 func _draw_back_wall(r: Rect2) -> void:
 	var chinked := Camp.has("shake_roof")
-	draw_rect(r, LOG)
 	var logs := 8
 	var h := r.size.y / logs
 	for i in logs:
 		var y := r.position.y + i * h
-		draw_rect(Rect2(r.position.x, y + 1, r.size.x, 2), LOG_HI)
-		draw_rect(Rect2(r.position.x, y + h * 0.6, r.size.x, h * 0.4 - 2), Color(0, 0, 0, 0.12))
+		# a round log: lit along its top, falling into shade underneath
+		var bands := [1.0, 2.0, 3.0, 3.0, 1.0]
+		var by := y
+		for k in LOG_RAMP.size():
+			var bh: float = bands[k] * (h - 2.0) / 10.0
+			draw_rect(Rect2(r.position.x, by, r.size.x, bh + 0.5), LOG_RAMP[k])
+			by += bh
+		# a gap under it, or white chinking once the roof is fixed
 		draw_rect(Rect2(r.position.x, y + h - 2, r.size.x, 2), CHINK if chinked else GAP)
-		# the grain
+		if chinked:
+			draw_rect(Rect2(r.position.x, y + h - 1, r.size.x, 1), CHINK.darkened(0.2))
+		# the grain: long dark streaks and a pale check here and there
 		for x in range(int(r.position.x) + (i * 37) % 50, int(r.end.x), 53):
-			draw_rect(Rect2(x, y + 5, 14, 1), LOG_DARK)
+			draw_rect(Rect2(x, y + 4, 16, 1), LOG_RAMP[3])
+			draw_rect(Rect2(x + 22, y + 6, 9, 1), LOG_RAMP[4])
+			draw_rect(Rect2(x + 8, y + 2, 6, 1), LOG_RAMP[0].lightened(0.1))
+		# a knot now and then
+		for x in range(int(r.position.x) + 30 + (i * 61) % 90, int(r.end.x) - 10, 131):
+			draw_rect(Rect2(x, y + 4, 4, 3), LOG_RAMP[4])
+			draw_rect(Rect2(x + 1, y + 5, 2, 1), LOG_RAMP[1])
 		if not chinked and i % 2 == 1:
 			# daylight through the gaps
 			for x in range(int(r.position.x) + 20 + i * 13, int(r.end.x) - 20, 97):
-				draw_rect(Rect2(x, y + h - 2, 10, 1), Color("f0e0b0"))
+				draw_rect(Rect2(x, y + h - 2, 10, 1), Color("ffe8a8"))
+		# the log ends where the walls cross, at both corners
+		for ex: float in [r.position.x, r.end.x - h]:
+			_draw_log_end(Vector2(ex + h / 2.0, y + (h - 2.0) / 2.0), (h - 2.0) / 2.0)
 	# the wall's foot: a dark sill log
-	draw_rect(Rect2(r.position.x, r.end.y - 6, r.size.x, 6), LOG_DARK)
-	draw_rect(Rect2(r.position.x, r.end.y - 6, r.size.x, 1), LOG)
+	draw_rect(Rect2(r.position.x, r.end.y - 6, r.size.x, 6), LOG_RAMP[4])
+	draw_rect(Rect2(r.position.x, r.end.y - 6, r.size.x, 1), LOG_RAMP[2])
+	draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), TOP_INK)
+
+
+## A sawn log end: bark round the outside, pale sapwood and two growth rings.
+func _draw_log_end(c: Vector2, radius: float) -> void:
+	draw_circle(c, radius + 0.5, END_BARK)
+	draw_circle(c, radius - 1.0, END_WOOD)
+	draw_arc(c, radius * 0.6, 0.0, TAU, 12, END_RING, 1.0)
+	draw_rect(Rect2(c - Vector2(0.5, 0.5), Vector2(1, 1)), END_RING)
 
 
 func _draw_floor(r: Rect2) -> void:
@@ -224,37 +261,50 @@ func _draw_floor(r: Rect2) -> void:
 	var row := 0
 	var y := r.position.y
 	while y < r.end.y:
-		draw_rect(Rect2(r.position.x, y, r.size.x, 1), FLOOR_DARK)
-		draw_rect(Rect2(r.position.x, y + 1, r.size.x, 1), FLOOR_HI)
 		var x := r.position.x + float((row * 71) % 96)
 		var start := r.position.x
 		var board := 0
 		while start < r.end.x:
 			var end := minf(x, r.end.x)
-			# each board a shade of its own, and a knot now and then
 			var n := fposmod(sin(row * 12.9898 + board * 78.233) * 43758.5453, 1.0)
-			draw_rect(Rect2(start, y + 2, end - start, 14), Color(1, 0.95, 0.85, 0.05) if n > 0.6 else Color(0, 0, 0, 0.06 * n))
-			if n > 0.82 and end - start > 30.0:
+			var tone: Color = BOARDS[int(n * 997.0) % BOARDS.size()]
+			draw_rect(Rect2(start, y, end - start, 16), tone)
+			# each board rounded by the light: a lit upper edge, a shaded lower
+			draw_rect(Rect2(start, y + 1, end - start, 1), tone.lightened(0.16))
+			draw_rect(Rect2(start, y + 14, end - start, 1), tone.darkened(0.16))
+			# grain lines along the board
+			var gx := start + 6.0 + n * 20.0
+			while gx < end - 14.0:
+				draw_rect(Rect2(gx, y + 5 + int(gx) % 3 * 3, 12 + int(n * 9.0), 1), tone.darkened(0.1))
+				gx += 34.0
+			if n > 0.78 and end - start > 30.0:
 				var kx := start + (end - start) * n * 0.7
-				draw_rect(Rect2(kx, y + 7, 4, 2), FLOOR_DARK)
-				draw_rect(Rect2(kx + 1, y + 6, 2, 1), FLOOR_DARK.lightened(0.15))
-			draw_rect(Rect2(end - 4, y + 4, 1, 1), Color("3a2a1e"))
-			draw_rect(Rect2(end - 4, y + 12, 1, 1), Color("3a2a1e"))
+				draw_rect(Rect2(kx, y + 6, 5, 3), FLOOR_DARK.lightened(0.1))
+				draw_rect(Rect2(kx + 1, y + 7, 2, 1), tone.lightened(0.1))
+			# nail heads at the board's ends
+			draw_rect(Rect2(end - 4, y + 4, 1, 1), FLOOR_DARK)
+			draw_rect(Rect2(end - 4, y + 11, 1, 1), FLOOR_DARK)
 			if x < r.end.x:
 				draw_rect(Rect2(x, y, 1, 16), FLOOR_DARK)
+				draw_rect(Rect2(x + 1, y, 1, 16), tone.lightened(0.1))
 			start = x
 			x += 96.0
 			board += 1
+		# the seam between rows
+		draw_rect(Rect2(r.position.x, y, r.size.x, 1), FLOOR_DARK)
 		y += 16.0
 		row += 1
 	# shade under the back wall
-	draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 8), Color(0, 0, 0, 0.18))
+	draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 4), Color(0.1, 0.04, 0.01, 0.3))
+	draw_rect(Rect2(r.position.x, r.position.y + 4, r.size.x, 6), Color(0.1, 0.04, 0.01, 0.14))
 
 
 func _draw_wall_top(r: Rect2) -> void:
-	draw_rect(r, Color("2e2018"))
-	draw_rect(r.grow(-3), LOG_DARK)
-	draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, 2)), LOG)
+	draw_rect(r, TOP_INK)
+	draw_rect(r.grow(-2), TOP_BODY)
+	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, 2)), TOP_LIT)
+	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(2, r.size.y - 4)), TOP_LIT.darkened(0.15))
+	draw_rect(Rect2(r.position.x + 2, r.end.y - 4, r.size.x - 4, 2), TOP_BODY.darkened(0.3))
 
 
 ## The sky outside at this hour.
@@ -319,11 +369,28 @@ func _draw_leaks() -> void:
 		draw_rect(Rect2(leaf + Vector2(1, 1), Vector2(2, 2)), Color("8a5a22"))
 
 
+## A braided rag rug before the hearth: rings of red, mustard, teal and
+## cream wound round an oval, each ring stitched with darker flecks.
 func _draw_rug(at: Vector2) -> void:
-	var colors := [Color("6a3a2a"), Color("c89a52"), Color("3a5a4a"), Color("b8402e")]
-	for i in 4:
-		draw_set_transform(at, 0.0, Vector2(1.0, 0.45))
-		draw_circle(Vector2.ZERO, 54.0 - i * 11.0, colors[i])
+	var rings := [Color("2a160a"), Color("b8402e"), Color("e0a83a"), Color("2f6a5e"),
+		Color("e8d4a8"), Color("b8402e"), Color("7a3a2a"), Color("e0a83a"), Color("2f6a5e")]
+	var squash := 0.45
+	# a soft shadow under the edge
+	draw_set_transform(at + Vector2(2, 3), 0.0, Vector2(1.0, squash))
+	draw_circle(Vector2.ZERO, 58.0, Color(0.1, 0.04, 0.01, 0.25))
+	for i in rings.size():
+		var radius := 58.0 - i * 6.0
+		draw_set_transform(at, 0.0, Vector2(1.0, squash))
+		draw_circle(Vector2.ZERO, radius, rings[i])
+		if i > 0:
+			# the braid: flecks round the ring
+			var count := int(radius * 0.7)
+			var fleck: Color = (rings[i] as Color).darkened(0.25)
+			for k in count:
+				var a := TAU * (float(k) + 0.5 * (i % 2)) / float(count)
+				var p := Vector2(cos(a), sin(a)) * (radius - 3.0)
+				draw_set_transform(at, 0.0, Vector2.ONE)
+				draw_rect(Rect2(Vector2(p.x, p.y * squash).round() - Vector2(1, 0), Vector2(2, 1)), fleck)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

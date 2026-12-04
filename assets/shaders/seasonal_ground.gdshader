@@ -89,7 +89,7 @@ float paved(vec3 c) {
 
 // A trail's tread: the painted ground's trail colours (the "trail" ramp in
 // tools/art32/ground32/ramps.py, used for nothing else but road shoulders).
-const vec3 TRAIL_RAMP[8] = vec3[8](vec3(92.0, 70.0, 50.0), vec3(114.0, 90.0, 64.0), vec3(136.0, 112.0, 79.0), vec3(158.0, 134.0, 96.0), vec3(178.0, 155.0, 113.0), vec3(196.0, 174.0, 132.0), vec3(212.0, 192.0, 152.0), vec3(224.0, 207.0, 170.0));
+const vec3 TRAIL_RAMP[8] = vec3[8](vec3(91.0, 63.0, 47.0), vec3(118.0, 84.0, 60.0), vec3(143.0, 108.0, 71.0), vec3(166.0, 134.0, 86.0), vec3(189.0, 157.0, 105.0), vec3(210.0, 178.0, 128.0), vec3(228.0, 198.0, 153.0), vec3(241.0, 215.0, 177.0));
 bool trail_tread(vec3 c) {
 	vec3 q = floor(c * 255.0 + 0.5);
 	for (int i = 0; i < 8; i++) {
@@ -139,9 +139,95 @@ float vnoise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// how deep the snow drifts lie at an art pixel (see the snow in fragment)
+float drift(vec2 px) {
+	return vnoise(px / 14.0) * 0.68 + vnoise(px / 5.0) * 0.32;
+}
+
 float waterness(vec3 c) {
 	float w = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
 	return max(w, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
+}
+
+// Painted lakes, ponds and creeks, drawn the way hand-made pixel water is
+// (rivers that run, the "flow" regions above, draw their own). The water is
+// painted as a fine checker of two close colours with soft ramps toward the
+// shore, which reads grey and fuzzy; here, per art pixel:
+// - the checker is averaged out (a 1-2-1 weighting each way takes it out
+//   exactly), the colour made richer, and its brightness laid out in a few
+//   clean steps, so the depth shows in crisp bands from the shore out;
+// - under a bank above the water, its lip throws a dark line and a half-
+//   dark one (the edge that stands the bank up out of the water);
+// - by the other shores, a pale band of shallows and a rim of white water
+//   lapping at the edge, breaking in and out along it.
+// The neighbour areas' grounds draw this too, from their own paint, so the
+// water matches across an area's edge; and the map's own edge is never
+// taken for a shore.
+uniform bool water_art = true;
+const float WA_STEPS = 13.0;
+const float WA_RICH = 1.8;
+const float WA_LIFT = 1.08;
+
+bool wa_land(sampler2D tex, vec2 ap, vec2 tp) {
+	vec2 uv = (ap * 2.0 + 1.0) * tp;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return false;
+	vec4 g = texture(tex, uv);
+	return g.a > 0.5 && waterness(g.rgb) < 0.5;
+}
+
+vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
+	vec2 ap = floor(uv / tp * 0.5);
+	vec3 sum = here * 4.0;
+	float n = 4.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			if (x == 0 && y == 0) continue;
+			vec2 q = (ap + vec2(float(x), float(y))) * 2.0 + 1.0;
+			vec2 quv = q * tp;
+			if (quv.x < 0.0 || quv.y < 0.0 || quv.x > 1.0 || quv.y > 1.0) continue;
+			vec4 g = texture(tex, quv);
+			if (g.a < 0.5 || waterness(g.rgb) < 0.5) continue;
+			float k = (x == 0 || y == 0) ? 2.0 : 1.0;
+			sum += g.rgb * k;
+			n += k;
+		}
+	}
+	vec3 g = sum / n;
+	float l = dot(g, vec3(0.299, 0.587, 0.114));
+	// grey teals gain the most; water already painted vivid only a little
+	float mx = max(g.r, max(g.g, g.b));
+	float sat = (mx - min(g.r, min(g.g, g.b))) / max(mx, 0.001);
+	vec3 c = clamp(mix(vec3(l), g, mix(WA_RICH, 1.2, smoothstep(0.55, 0.8, sat))), 0.0, 1.0);
+	c *= (floor(l * WA_STEPS + 0.5) / WA_STEPS) / max(l, 0.02) * WA_LIFT;
+	// a bank right above: its lip's shadow
+	if (wa_land(tex, ap - vec2(0.0, 1.0), tp)) {
+		return c * vec3(0.56, 0.62, 0.7);
+	}
+	if (wa_land(tex, ap - vec2(0.0, 2.0), tp)) {
+		return c * vec3(0.8, 0.84, 0.88);
+	}
+	// the other shores: how far to land, every way
+	float sd = 4.0;
+	vec2 dirs[8] = vec2[](vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0), vec2(1.0, 1.0), vec2(-1.0, 1.0), vec2(1.0, -1.0), vec2(-1.0, -1.0));
+	for (int r = 1; r <= 3; r++) {
+		for (int i = 0; i < 8; i++) {
+			vec2 d = i < 4 ? dirs[i] * float(r) : dirs[i] * max(float(r) - 1.0, 1.0);
+			if (wa_land(tex, ap + d, tp)) {
+				sd = float(r);
+				break;
+			}
+		}
+		if (sd < 4.0) break;
+	}
+	if (sd < 3.5) {
+		vec3 shallow = c + (vec3(0.62, 0.9, 0.86) - c) * 0.3;
+		c = mix(c, shallow, sd < 2.5 ? 1.0 : 0.5);
+		if (sd < 1.5) {
+			float lap = sin(ap.x * 0.31 + ap.y * 0.23 + t * 1.6 + 2.0 * sin(ap.x * 0.07 - t * 0.4));
+			c = mix(c, vec3(0.9, 0.97, 0.98), lap > 0.25 ? 0.8 : 0.3);
+		}
+	}
+	return c;
 }
 
 // Does this map keep this pixel of a seam's band (see the uniforms)?
@@ -232,6 +318,8 @@ void fragment() {
 		} else {
 			c.rgb = river_bank(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
 		}
+	} else if (water_art && waterness(c.rgb) > 0.5) {
+		c.rgb = water_art_color(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
 	}
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	float grass = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
@@ -291,7 +379,9 @@ void fragment() {
 			vec3 b = texture(TEXTURE, UV + vec2(0.0, tp.y)).rgb;
 			asphalt = step(dot(a, vec3(0.299, 0.587, 0.114)), 0.38) * step(dot(b, vec3(0.299, 0.587, 0.114)), 0.38) * step(distance(a, b), 0.08);
 		}
-		float lie = snow * mix(1.0, 0.8, grass) * (1.0 - water) * (1.0 - 0.85 * asphalt);
+		// (the same on grass and bare ground: weighed per pixel, the tufts
+		// of a meadow freckled every drift's edge)
+		float lie = snow * (1.0 - water) * (1.0 - 0.85 * asphalt);
 		if (trail_tread(c.rgb)) {
 			// A trail through the snow is a trodden track: packed snow in a
 			// blue-grey trough, the tread showing through where it's worn
@@ -312,15 +402,20 @@ void fragment() {
 			snowed = dust > 0.5;
 			lie = 0.0;
 		}
-		float d = vnoise(px / 14.0) * 0.62 + vnoise(px / 4.0) * 0.28 + hash(px) * 0.1;
+		// Drifts as clean shapes in whole art pixels (no per-pixel grain), so
+		// they read like the rest of the ground's chunky edges.
+		float d = drift(px);
 		// about a fifth of the ground at 0.2, half at 0.5, nearly all at 1
-		float edge = d - (0.78 - 0.62 * lie);
+		float level = 0.78 - 0.62 * lie;
+		float edge = d - level;
 		if (lie > 0.0 && edge > 0.0) {
-			// a blue shadow along each drift's edge, softer hollows in deep
+			// a drift's lower lip in shade (the light comes from above), a
+			// blue rim round the rest of its edge, softer hollows in deep
 			// snow, and the odd glint
-			vec3 s = edge < 0.05 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.45);
+			bool lip = drift(px + vec2(0.0, 1.0)) <= level;
+			vec3 s = lip ? SNOW_SHADE * 0.88 : (edge < 0.04 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.45));
 			if (hash(px + 17.0) > 0.992) s = vec3(1.0);
-			rgb = s * (0.92 + lum * 0.1);
+			rgb = s * (0.96 + lum * 0.04);
 			snowed = true;
 		}
 	}

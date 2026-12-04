@@ -19,6 +19,9 @@ extends RefCounted
 ##   great gray owl:  0 sitting, 1 face turned, 2 wings up, 3 wings down, 4 plunging
 ##   bobcat:          0 step, 1 passing, 2 other step, 3 stalking, 4 looking at
 ##                    you, 5 pouncing, 6 sitting
+##   gray fox, bighorn, porcupine: 0 step, 1 passing, 2 other step, 3 head
+##                    down, 4 looking at you, 5 sitting (fox), springing up a
+##                    ledge (bighorn) or quills up (porcupine)
 ##   heard birds, and the fish with no backpack icon: a single picture
 ##                    each, for the Wildlife journal
 
@@ -68,6 +71,22 @@ const ROWS := [
 	"junco",
 	"robin",
 	"quail",
+	# More of the park's animals: six birds (bird frames; the pileated also
+	# 4 and 5 on a trunk, the kingfisher 4 peering down at the water), then
+	# the gray fox (0 step, 1 passing, 2 other step, 3 nose down, 4 looking
+	# at you, 5 sitting), the bighorn ram (0 step, 1 passing, 2 other step,
+	# 3 grazing, 4 looking at you, 5 springing up a ledge) and the porcupine
+	# (0 step, 1 between, 2 other step, 3 nibbling, 4 looking at you, 5 quills
+	# up).
+	"western_tanager",
+	"northern_flicker",
+	"pileated_woodpecker",
+	"belted_kingfisher",
+	"spotted_towhee",
+	"sooty_grouse",
+	"gray_fox",
+	"bighorn_sheep",
+	"porcupine",
 ]
 
 

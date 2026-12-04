@@ -135,8 +135,9 @@ static func _night_out(rng: RandomNumberGenerator) -> String:
 const SUMMIT_VIEW := {
 	"title": "The top of Half Dome", "hour": 11.0, "rise_from": 0.55, "rise_to": 0.85,
 	"view": [{"k": "el_capitan", "x": 250, "s": 0.55, "l": 0}, {"k": "glacier_point", "x": 95, "s": 1.25, "l": 1},
-		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "sierra_crest", "x": 240, "s": 0.7, "l": 0}],
+		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "high_sierra", "x": 240, "s": 0.7, "l": 0}],
 	"ground": "valley_forest",
+	"painted": {"view": "story_summit", "center": "el_capitan", "rise": [-9.0, -2.0]},
 }
 const SUMMIT_WORDS := {"who": "Half Dome, 8,842 feet",
 	"text": "Flat as a ballroom and big as a farm, and the whole Valley laid out under the lip: Glacier Point across the gulf, North Dome below you, and El Capitan far off at the end of it all, 4,800 feet down."}
@@ -146,6 +147,7 @@ const DIVING_BOARD_VIEW := {
 	"view": [{"k": "half_dome", "x": 250, "s": 1.0, "l": 1}, {"k": "clouds_rest", "x": 420, "s": 0.8, "l": 0},
 		{"k": "mt_watkins", "x": 80, "s": 0.8, "l": 0}],
 	"ground": "half_dome_forest",
+	"painted": {"view": "story_diving_board", "center": "half_dome", "pan": -5.0, "zoom": 1.0, "rise": [-24.0, -13.0]},
 }
 
 
@@ -154,8 +156,9 @@ const DIVING_BOARD_VIEW := {
 const CLOUD_SEA_VIEW := {
 	"title": "Above the clouds", "hour": 6.8, "rise_from": 0.55, "rise_to": 0.8,
 	"view": [{"k": "el_capitan", "x": 250, "s": 0.55, "l": 0}, {"k": "glacier_point", "x": 95, "s": 1.25, "l": 1},
-		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "sierra_crest", "x": 240, "s": 0.7, "l": 0}],
+		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "high_sierra", "x": 240, "s": 0.7, "l": 0}],
 	"ground": "valley_forest", "cloud_sea": true, "sun_behind": true, "glory_x": 250, "foreground": "summit_lip",
+	"painted": {"view": "story_summit", "center": "el_capitan", "rise": [-9.0, -2.0], "sea": -6.0},
 }
 const CLOUD_SEA_WORDS := {"who": "Half Dome at sunrise",
 	"text": "The Valley is gone. A sea of cloud fills it wall to wall, with Glacier Point and North Dome standing out of it like islands, and out on the cloud below the lip lies your own shadow, with a ring of rainbow light around its head."}

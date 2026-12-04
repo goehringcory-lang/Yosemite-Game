@@ -20,6 +20,7 @@ const W := 40
 const H := 28
 const CUB := Vector2i(24, 18)
 const OUT := "res://assets/sprites/bears.png"
+const Polish := preload("res://tools/npcgen/sprite_polish.gd")
 const OUTLINE := Color("1e1612")
 const EYE := Color("0c0a08")
 const NOSE := Color("1a1410")
@@ -47,6 +48,7 @@ func _init() -> void:
 		for frame in [4, 5]:
 			_bear(COATS[row], frame, Vector2i(W * 4 + CUB.x * 2 + (frame - 4) * W, row * H))
 		_cub(COATS[row], 2, Vector2i(W * 6 + CUB.x * 2, row * H + H - CUB.y))
+	Polish.polish(im, [OUTLINE], [EYE, NOSE])
 	im.save_png(OUT)
 	var preview := Image.create_empty(im.get_width(), im.get_height(), false, Image.FORMAT_RGBA8)
 	preview.fill(Color("5a9a3e"))

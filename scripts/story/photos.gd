@@ -70,7 +70,7 @@ const LIGHTS := {
 	"indoors": {"name": "indoors", "good": false},
 }
 ## Animals few people ever get on film.
-const SHY := ["black_bear", "bobcat", "great_gray_owl", "peregrine_falcon"]
+const SHY := ["black_bear", "bobcat", "great_gray_owl", "peregrine_falcon", "bighorn_sheep", "gray_fox", "porcupine"]
 ## How long the first and the last light last, in hours.
 const GOLDEN_HOURS := 1.25
 

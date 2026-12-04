@@ -296,7 +296,34 @@ def paint_spec(spec: dict) -> Canvas:
             warm += 0.7 * radial(H, W, args[0], args[1] + 6, 36, 30)
     cv.tone(dl)
     firelight(cv, np.clip(warm, 0, 1))
+    cozy(cv, spec, wh)
     return cv
+
+
+# The cool greys a warm room trades for the tan ramp, in ordered dither.
+_CREAM = {"G2": "T1", "G3": "T2", "G4": "T3", "G5": "T3", "W4": "T3", "W5": "T3"}
+
+
+def cozy(cv: Canvas, spec: dict, wh: int) -> None:
+    """Warms a room toward lamp-lit wood and cream: a share of the cold
+    greys in the walls (and in a stone floor) dithers over to the tan ramp,
+    so white siding reads as old cream paint and granite as sun-warmed stone
+    instead of a grey that drains the room. Painted walls take the most;
+    granite and fieldstone keep most of their grey."""
+    kind = spec["wall"][0]
+    wall_share = 0.18 if kind in ("granite", "stone") else 0.42
+    floor_share = 0.16 if spec["floor"][0] == "stone" else 0.0
+    yy, xx = np.mgrid[0:cv.h, 0:cv.w]
+    share = np.where(yy < wh + 8, wall_share, floor_share).astype(np.float32)
+    # the side and front walls are wall too
+    side = 32
+    share[:, :side] = wall_share
+    share[:, cv.w - side:] = wall_share
+    share[cv.h - side:, :] = wall_share
+    pick = BAYER[yy & 3, xx & 3] < share
+    for a, b in _CREAM.items():
+        m = pick & np.all(cv.a[..., :3] == np.array(C[a], np.uint8), axis=-1)
+        cv.a[..., :3][m] = C[b]
 
 
 # Granite and pale colors under fire or lamp light, warmed to the amber ramp.

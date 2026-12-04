@@ -60,10 +60,42 @@ natively by `tools/art32/ground32/` and their parked cars by
 uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
 with in-between steps, so a meadow or a river reads as one calm surface.
 
+### The ground's finish (`ground32/finish.py`, `richen.py`)
+
+The ground is held to the bar of a hand-placed pixel-art ground: rich,
+readable colour and crisp edges between kinds, not a noisy wash.
+
+- **Colour.** `richen.py` made every ground ramp richer once (December
+  2026): more colour in the turf and the warm dirt of trails, camps and sand,
+  shadows turning cool (greens toward blue-green, browns toward red-brown,
+  granite toward slate) and lights turning warm, with a little more spread.
+  Each new colour is eased back until `seasonal_ground.gdshader` still sorts
+  it as before (grass, water, flower dot), so seasons, wind and snow treat it
+  the same; the shader's `TRAIL_RAMP` follows the trail ramp. Water, lakes,
+  asphalt, concrete and bridge planks keep their colours.
+- **Edges.** `finish.py` runs at the end of `paint.py`: an art pixel of dark
+  lip along the bottom of turf where it meets bare ground, a lit top edge, a
+  shadow cast two art pixels onto the dirt below (light from the upper
+  left), a soft outline on the other sides, slabs of granite and hornfels
+  rimmed light above and dark below, and a worn lip just inside a trail
+  through bare ground. Lone blades and pebbles don't make edges (the kinds
+  are smoothed first) and blades over an edge stay on top of it.
+- **Calm.** Inside each kind of turf or bare ground the one-step wobbles of
+  tone become broad patches of one tone, the tufts gather in clumps with
+  plain sward between, and about half the pebbles on bare ground are swept
+  off in patches, so the motifs read on a quiet ground.
+
+Grounds painted before it are brought up to date in place, without the
+dump (`python3 tools/art32/ground32/finish.py [PNG ...]`, then `normals.py`
+on them): old ramp colours become the same step of the new ramp and the
+finish runs once; a ground with no old colours is left alone, so running it
+twice changes nothing. Tuolumne Meadows and Tenaya Lake keep their own
+ground (`tools/hubs/tuolumne_ground.gd`).
+
 ## The real park
 
 The trees are painted natively at 32px as their real species by
-`tools/art32/trees32/`. The cliff walls, Glacier Point's vista, the title's
+`tools/art32/trees32/`, with a storybook finish on top (six-colour hue-shifted ramps, a shadow crease under each overhanging clump, lit rims, a darker outline: `kit.FINISH`; older plant drawings get it from `finish_legacy.py`). The cliff walls, Glacier Point's vista, the title's
 Tunnel View, Tuolumne's domes and Cathedral Peak, and the landmarks on the
 climbing screen and through the binoculars are rendered from the USGS's 3DEP
 lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
@@ -108,6 +140,40 @@ Sierra juniper, whitebark, bigleaf maple, black cottonwood and aspen;
 `plants32.py` for 38 shrubs and wildflowers). `plants32.hidden()` lists the
 seasons each flower is out of bloom; `SeasonalDressing.HIDDEN` mirrors it.
 
+## Props (`tools/art32/props32/`)
+
+The everyday things in the world are painted natively on the art grid
+(half size, then Scale2x like everything else) by
+`python3 tools/art32/props32/paint.py [group ...] [--out DIR]`, in the look
+the rest of the 32px art aims for: a dark warm outline, three or four steps
+of each material lit from the upper left, a lit top edge and a shaded foot,
+and broad chunky shapes instead of speckle. Every picture keeps its size, so
+nothing moves, blocks or glows anywhere new.
+
+- `rocks`: the Valley's granite, mossy and river rocks and El Portal's
+  river boulders, repainted inside their own silhouettes (`rocks.py`): broad
+  tilted planes over a dome, tones by share of the rock so each gets the same
+  spread, a lit top-left rim, a crack or two, moss caps on the upward faces,
+  river rocks wet at the waterline with their water and foam kept.
+- `fences`: Curry Village's and Wawona's post-and-rail runs (they tile: one
+  post per picture, the rails cross its edges).
+- `tables`: Camp 4's picnic table, and its cook and gear-rack versions with
+  what sat on the old top set on the new one.
+- `camp`: bear boxes (brown steel lockers with a latch bar on a concrete
+  pad) and the cold steel fire ring in its ring of stones.
+- `signs`: the Park Service notice board (green cap, cork, pinned notices).
+- `goods`, `logs`, `benches`: crates, the barrel, fallen logs, stumps and
+  Glen Aulin's split-log bench.
+
+Silhouettes and overlays are read from git at `canvas.SOURCE_REV`, so the
+painter gives the same pictures however often it runs. Text signs, hitch
+rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
+
+![Lamon's homestead rocks and logs: before and after](props32_rocks.png)
+![Camp 4: before and after](props32_camp4.png)
+![Tuolumne Meadows campground: before and after](props32_campground.png)
+![The Village's fences: before and after](props32_fences.png)
+
 ## Known limits
 
 - The climbing screen's painters still work on the 480x270 grid. Their pictures
@@ -117,11 +183,10 @@ seasons each flower is out of bloom; `SeasonalDressing.HIDDEN` mirrors it.
   weathering crystals, glints) and wet rock painted at full resolution, with
   the rope, rain and small effects drawn on screen pixels. The sky and the
   night scene are still drawn at the old density.
-- People's sheets have more columns than their 16px originals (a column per
-  pose, see `CharacterSheet`), so `build.py characters` alone would cut them
-  back to three: redraw them with `tools/npcgen/npcgen.gd`, then
-  `upgrade.py --fresh` on the sheets and `keep_old_columns.py` to keep the
-  standing and walking frames exactly as they were.
+- People (player.png, npcs/*.png) no longer go through these passes:
+  `tools/npcgen/npcgen.gd` writes them finished at 32px through
+  `PersonPass` (scripts/player/person_pass.gd), which knows which part of
+  the figure each pixel is. See docs/CAST.md.
 - The pixel-art generators under `tools/` (npcgen, hubs, mapgen, plants, ui)
   still draw at the old 16px scale. Their output goes through `build.py`'s
   passes, not straight into the game.
@@ -155,6 +220,26 @@ To redraw one prop without rerunning its whole builder:
     python3 tools/art32/fit_resized.py assets/sprites/wawona/stagecoach.png
 
 `fit_resized.py` keeps each prop standing on its spot at the new size (the
-sprite's foot, its collision footprint and any night glow), then run
-`tools/normals/normals.py` and, for buildings, `tools/art32/snow_roofs.py`
-on the same files.
+sprite's foot, its collision footprint and any night glow); for buildings run
+`tools/art32/facades32.py`, then `tools/normals/normals.py` and, for
+buildings, `tools/art32/snow_roofs.py` on the same files.
+
+## The building finish (`tools/art32/facades32.py`)
+
+Every building with a roof (the ones `snow_roofs.py` caps, but for ruins and
+the props that share their folders) gets a last pass at 32px: dither and
+loose specks flattened into clean planes, the roof repainted as clear shingle
+courses lit from the upper left (each course's lip a step darker, its butt a
+step lighter, a lit ridge, a lit fascia over a dark drip line), moss and
+lichen specks swept off, a cool shadow under the eave, and a two-pixel dark
+outline. Slate and granite roofs keep their drawn courses (their stone
+chimneys are the same greys) and canvas keeps its drape. Art painted off the
+palette (the dev house) is left alone.
+
+    python3 tools/art32/facades32.py --all          # finish new or redrawn buildings
+    python3 tools/art32/facades32.py FILE...
+    python3 tools/art32/facades32.py --preview OUT.png FILE...
+
+`facades32.json` records each finished picture's checksum, so it is safe to
+run again: only pictures redrawn since are finished. After a building is
+redrawn, run it before `snow_roofs.py` and `normals.py` on the same files.

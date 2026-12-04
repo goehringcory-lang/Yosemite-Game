@@ -78,7 +78,7 @@ def main(dump_dir):
     # the slab leaves no straight outline
     near = blur(slab.astype(np.float32), 12)
     stone = stone | ((near > 0.02) & ~slab & (rng.random((h, w)) < np.minimum(1.0, near * 2.0))
-                     & np.isin(code, [0x999590, 0xaea99f, 0xc1b090, 0xac9a7c, 0x838180, 0xc3bdb0]))
+                     & np.isin(code, [0x9c9892, 0xb3aea4, 0xc9b38c, 0xb29b77, 0x818386, 0xcbc3b7]))
     out = np.where(stone[..., None], np.clip(src * dark, 0, 255), rgb).astype(np.uint8)
     im[..., :3] = out
     Image.fromarray(im, "RGBA").save(path)

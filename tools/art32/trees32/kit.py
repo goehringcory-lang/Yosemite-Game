@@ -46,6 +46,10 @@ class Art:
         self.Y, self.X = np.mgrid[0:h, 0:w].astype(np.float32)
         # per-material dither strength (fraction of a ramp step)
         self.dither = {n: 0.32 for n in self.names}
+        # which shape painted each pixel (one number per put(), counting up
+        # as the painter works back to front), for the finish's creases
+        self.layer = np.full((h, w), -1, np.int32)
+        self._shapes = 0
 
     def m(self, name: str) -> int:
         return self.names.index(name)
@@ -56,6 +60,8 @@ class Art:
         if not mask.any():
             return
         self.mat[mask] = self.m(mat)
+        self._shapes += 1
+        self.layer[mask] = self._shapes
         if isinstance(val, np.ndarray):
             self.val[mask] = val[mask]
         else:
@@ -170,17 +176,25 @@ class Art:
     def render(self, outline: bool = True, outline_mats: dict[str, str] | None = None) -> np.ndarray:
         """Turns shades into colours: each material's ramp, with an ordered
         dither seam between steps, and an outline one pixel outside the shape
-        in the darkest colour of the material it borders."""
+        in the darkest colour of the material it borders. With FINISH on
+        (the default) the storybook finish is laid on first: see finish()."""
         h, w = self.h, self.w
+        ramps = self.ramps
+        val = self.val
+        dither = self.dither
+        if FINISH:
+            ramps = [restyle(r, 1.0 if leafy(n) else 0.45) for n, r in zip(self.names, self.ramps)]
+            val = self.finish()
+            dither = {n: d * FINISH_DITHER for n, d in self.dither.items()}
         out = np.zeros((h, w, 4), np.uint8)
         bay = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w] - 0.47
         for i, name in enumerate(self.names):
             m = self.mat == i
             if not m.any():
                 continue
-            ramp = self.ramps[i]
+            ramp = ramps[i]
             n = len(ramp)
-            v = np.clip(self.val, 0.0, 1.0) * (n - 1) + bay * self.dither[name]
+            v = np.clip(val, 0.0, 1.0) * (n - 1) + bay * dither[name]
             idx = np.clip(np.floor(v + 0.5), 0, n - 1).astype(int)
             out[m, :3] = ramp[idx[m]]
             out[m, 3] = 255
@@ -199,9 +213,113 @@ class Art:
                 if not e.any():
                     continue
                 target = outline_mats.get(name, name) if outline_mats else name
-                out[e, :3] = self.ramps[self.m(target)][0]
+                ink = ramps[self.m(target)][0]
+                if FINISH:
+                    ink = outline_ink(ink)
+                out[e, :3] = ink
                 out[e, 3] = 255
         return out
+
+    def finish(self) -> np.ndarray:
+        """The storybook finish, on the shades (the colours come after):
+
+        - more contrast between the lit and the shaded side of the crown;
+        - a crease: where a shape painted later (in front) overhangs one
+          behind it, the pixel just below its lower edge falls into its
+          shadow, so every clump of needles or leaves reads on its own;
+        - a rim: the pixels of a shape that face the light (open air or a
+          shape behind above them or to their left) step up toward full sun.
+        Returns the new shades; self.val is left as painted."""
+        v = np.clip(0.5 + (self.val - 0.5) * FINISH_CONTRAST, 0.0, 1.0)
+        opaque = self.mat >= 0
+        lay = np.where(opaque, self.layer, -2)
+        leaf_ids = [i for i, n in enumerate(self.names) if leafy(n)]
+        leaf = np.isin(self.mat, leaf_ids)
+
+        def shifted(a: np.ndarray, dy: int, dx: int, fill) -> np.ndarray:
+            out = np.full_like(a, fill)
+            ys = slice(max(dy, 0), self.h + min(dy, 0))
+            yd = slice(max(-dy, 0), self.h + min(-dy, 0))
+            xs = slice(max(dx, 0), self.w + min(dx, 0))
+            xd = slice(max(-dx, 0), self.w + min(-dx, 0))
+            out[ys, xs] = a[yd, xd]
+            return out
+
+        up = shifted(lay, 1, 0, -2)
+        upleft = shifted(lay, 1, 1, -2)
+        left = shifted(lay, 0, 1, -2)
+        # crease: the shape above (or above-left) is in front of this one
+        leaf_up = shifted(leaf, 1, 0, False)
+        front = ((up > lay) & leaf_up) | ((upleft > lay) & shifted(leaf, 1, 1, False) & (up >= 0))
+        crease = leaf & front
+        v = np.where(crease, np.minimum(v * 0.45, 0.16), v)
+        # rim: open to the light above or to the left, on the lit side
+        open_up = (up < lay)
+        open_left = (left < lay)
+        rim = opaque & ~crease & (open_up | (open_left & (upleft < lay))) & (v > 0.38)
+        v = np.where(rim, np.minimum(v + FINISH_RIM, 1.0), v)
+        return v.astype(np.float32)
+
+
+# The storybook finish (Art.render): saturated, hue-shifted ramps in fewer,
+# bigger steps; cleaner bands; creases under every clump; lit rims; a dark,
+# tinted outline. FINISH = False paints the trees as they were before it.
+FINISH = True
+FINISH_STEPS = 6          # a long ramp is cut down to this many colours
+FINISH_DITHER = 0.4       # of the painter's dither
+FINISH_CONTRAST = 1.18
+FINISH_RIM = 0.2
+WARM_HUE = 52 / 360       # sunlit steps lean toward yellow
+COOL_HUE = 205 / 360      # shaded steps lean toward blue
+
+
+# materials that are wood, snow or ground, not foliage or flowers: no creases,
+# and a gentler recolour (bark keeps its own colour)
+WOODY = {"bark", "fissure", "limb", "deadlimb", "twig", "stem", "cone", "snow", "soil", "root", "cut", "char",
+         "patch", "snag", "trunk", "wood", "rock", "dead", "scar"}
+
+
+def leafy(name: str) -> bool:
+    return not any(k in WOODY for k in name.split("_"))
+
+
+def _toward(h: float, target: float, amount: float) -> float:
+    d = (target - h + 0.5) % 1.0 - 0.5
+    return (h + d * amount) % 1.0
+
+
+def restyle(ramp: np.ndarray, k: float = 1.0) -> np.ndarray:
+    """A ramp dark to light, recoloured the way a pixel artist would ramp
+    it: the shade cooler and bluer, the light warmer and yellower, more
+    saturated through the middle, the top step brighter, and a long ramp
+    cut to FINISH_STEPS colours so the light falls in a few clear bands."""
+    import colorsys
+    n = len(ramp)
+    if n > FINISH_STEPS + 1:
+        pick = np.round(np.linspace(0, n - 1, FINISH_STEPS)).astype(int)
+        ramp = ramp[pick]
+        n = len(ramp)
+    out = np.zeros_like(ramp)
+    for i, c in enumerate(ramp):
+        t = i / max(1, n - 1)
+        hh, ss, vv = colorsys.rgb_to_hsv(*(c / 255.0))
+        if ss > 0.08:
+            if t < 0.5:
+                hh = _toward(hh, COOL_HUE, (0.5 - t) * 2 * 0.16 * k)
+            else:
+                hh = _toward(hh, WARM_HUE, (t - 0.5) * 2 * 0.14 * k)
+            ss = min(1.0, ss * (1.0 + k * (0.12 + 0.22 * math.sin(math.pi * t))))
+        vv = min(1.0, vv * (1.0 + k * (-0.1 + 0.2 * t ** 1.5)))
+        out[i] = np.round(np.array(colorsys.hsv_to_rgb(hh, ss, vv)) * 255)
+    return out
+
+
+def outline_ink(c: np.ndarray) -> np.ndarray:
+    """The outline: the material's darkest colour, darker still and a little
+    more saturated, so the silhouette reads against any ground."""
+    import colorsys
+    hh, ss, vv = colorsys.rgb_to_hsv(*(c / 255.0))
+    return np.round(np.array(colorsys.hsv_to_rgb(hh, min(1.0, ss * 1.15), vv * 0.62)) * 255).astype(np.uint8)
 
 
 def scale2x(a: np.ndarray) -> np.ndarray:

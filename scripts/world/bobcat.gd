@@ -13,6 +13,11 @@ const POUNCE := 5
 const POUNCE_TIME := 0.35
 
 
+
+func _init() -> void:
+	super()
+	eye_color = Color(0.8, 1.0, 0.45) # green-gold
+
 func _draw() -> void:
 	draw_shadow(22.0)
 	var frame: int = WALK[int(steps * 7.0) % WALK.size()]
@@ -26,4 +31,4 @@ func _draw() -> void:
 			if timer < POUNCE_TIME:
 				frame = POUNCE
 				lift = sin(clampf(timer / POUNCE_TIME, 0.0, 1.0) * PI) * 6.0
-	WildlifeSheet.draw(self, "bobcat", frame, Vector2(0, -lift), facing)
+	draw_sheet_frame("bobcat", frame, lift)

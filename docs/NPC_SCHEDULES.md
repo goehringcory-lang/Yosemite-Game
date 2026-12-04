@@ -38,7 +38,7 @@ How the park's people stand, walk, talk and get to know you. This page covers wh
 
 **Add everyday talk:** edit `SmallTalk` for that person. Keep lines short and in character. Loves for gifts must be giftable food or forage, not story items.
 
-**Add a new person's art:** run `tools/npcgen` (`npcgen.gd`), then `git checkout -- assets/sprites docs/cast_lineup.png` to drop the rewrites of other sheets at 16 px, `python3 tools/art32/upgrade.py --fresh <new sheets>`, portraits via `tools/npcgen/portraits.gd` (restore the rest), normals `python3 tools/normals/normals.py <files>`, then `godot --headless --path . --import`. If you rerun npcgen, rerun the breathing column step too (`tools/art32/breathe_column.py`).
+**Add a new person's art:** run `godot --headless --path . -s res://tools/npcgen/npcgen.gd -- <id>` (it writes just that finished sheet), portraits via `tools/npcgen/portraits.gd` (restore the rest), normals `python3 tools/normals/normals.py <files>`, then `godot --headless --path . --import`. npcgen adds the breathing column itself.
 
 **Native characters (Tenaya, Maggie Howard, Lucy Telles, Maria Lebrado, Carrie Bethel):** no new dialogue, small talk, heart scenes, gestures or habits until tribes have reviewed them. They keep to blinking, breathing and looking round. Guard lists: `SmallTalk.AWAITING_REVIEW`, `IdleHabits.REVIEWED`, `Portraits.REVIEWED`.
 

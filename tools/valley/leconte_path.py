@@ -13,7 +13,7 @@ import numpy as np, sys
 from PIL import Image
 p='assets/sprites/ahwahnee/ground_housekeeping_camp.png'
 im=np.array(Image.open(p).convert('RGBA'))
-ramp=["5c4632","725a40","88704f","9e8660","b29b71","c4ae84","d4c098","e0cfaa"]
+ramp=["5b3f2f","76543c","8f6c47","a68656","bd9d69","d2b280","e4c699","f1d7b1"]
 ramp=[tuple(int(h[i:i+2],16) for i in (0,2,4)) for h in ramp]
 pts=np.array([(1304,416),(1309,500),(1314,600),(1307,690),(1306,738),(1288,762),(1250,772),(1210,766),(1182,744)],float)
 ys,xs=np.mgrid[300:800,1150:1340]

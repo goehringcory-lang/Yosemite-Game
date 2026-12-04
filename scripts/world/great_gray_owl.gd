@@ -19,6 +19,11 @@ var _state_was := ""
 var _in_state := 0.0
 
 
+
+func _init() -> void:
+	super()
+	eye_color = Color(0, 0, 0, 0) # an owl has no mirror behind its eyes
+
 func _process(delta: float) -> void:
 	if state != _state_was:
 		_state_was = state

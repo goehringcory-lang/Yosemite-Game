@@ -87,6 +87,87 @@ requires = {
 }
 max_owned = 1
 
+[sub_resource type="Resource" id="Resource_w_green_slippers"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "green_slippers"
+price = 40
+requires = {
+"rope": 1
+}
+max_owned = 1
+
+[sub_resource type="Resource" id="Resource_w_blue_lace_ups"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "blue_lace_ups"
+price = 55
+requires = {
+"climbing_shoes": 1
+}
+max_owned = 1
+
+[sub_resource type="Resource" id="Resource_w_purple_velcros"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "purple_velcros"
+price = 70
+requires = {
+"cam": 4
+}
+max_owned = 1
+
+[sub_resource type="Resource" id="Resource_w_alpine_harness"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "alpine_harness"
+price = 50
+requires = {
+"harness": 1
+}
+max_owned = 1
+
+[sub_resource type="Resource" id="Resource_w_climbing_helmet"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "climbing_helmet"
+price = 36
+requires = {
+"rope": 1
+}
+max_owned = 1
+
+[sub_resource type="Resource" id="Resource_w_rain_shell"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "rain_shell"
+price = 44
+requires = {
+"rope": 1
+}
+max_owned = 1
+
+[sub_resource type="Resource" id="Resource_w_wool_beanie"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "wool_beanie"
+price = 22
+requires = {
+"rope": 1
+}
+max_owned = 1
+seasons = 12
+
+[sub_resource type="Resource" id="Resource_w_sport_harness"]
+script = ExtResource("1_7sdry")
+kind = "item"
+id = "sport_harness"
+price = 42
+requires = {
+"rope": 1
+}
+max_owned = 1
+
 [resource]
 script = ExtResource("2_1mfbe")
 keeper = "Marty Kessler"
@@ -94,7 +175,7 @@ tastes = "outfitter"
 talk_target = "mountain_shop"
 greeting = "Welcome to the Mountain Shop. We outfit half the climbers in the Valley. Rope, cams, draws... we take food and goods in trade, same as everyone up here. Food that keeps goes furthest."
 nothing_yet = "That's all I can trade you today. Once you've got a rope of your own, come back and I'll round out your rack."
-offers = Array[ExtResource("1_7sdry")]([SubResource("Resource_3eq6e"), SubResource("Resource_4xbnm"), SubResource("Resource_vjimg"), SubResource("Resource_hxv0q"), SubResource("Resource_wddds"), SubResource("Resource_nutmid"), SubResource("Resource_nutsml"), SubResource("Resource_cam05"), SubResource("Resource_rope70")])
+offers = Array[ExtResource("1_7sdry")]([SubResource("Resource_3eq6e"), SubResource("Resource_4xbnm"), SubResource("Resource_vjimg"), SubResource("Resource_hxv0q"), SubResource("Resource_wddds"), SubResource("Resource_nutmid"), SubResource("Resource_nutsml"), SubResource("Resource_cam05"), SubResource("Resource_rope70"), SubResource("Resource_w_green_slippers"), SubResource("Resource_w_blue_lace_ups"), SubResource("Resource_w_purple_velcros"), SubResource("Resource_w_alpine_harness"), SubResource("Resource_w_climbing_helmet"), SubResource("Resource_w_rain_shell"), SubResource("Resource_w_wool_beanie"), SubResource("Resource_w_sport_harness")])
 buys_gear = PackedStringArray("cam", "quickdraw", "belay_device", "climbing_shoes", "chalk_bag", "harness", "rope", "aiders", "ascenders", "haul_bag", "portaledge", "ice_axe", "crampons", "approach_shoes")
 buy_rate = 0.5
 pays_with = PackedStringArray("cheddar_wedge", "chocolate_bar", "dried_apples")

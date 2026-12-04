@@ -72,13 +72,13 @@ func test_painted_as_shipped() -> void:
 	var mine := PlayerLook.look()
 	for key: String in Looks.PLAYER:
 		check(str(mine.get(key)) == str(Looks.PLAYER[key]), "the first option of every part is the shipped look (%s)" % key)
-	var sheet := CharacterSheet.with_breath(Palette32.character_sheet(FigurePainter.new().draw_sheet(mine)))
+	var sheet := CharacterSheet.with_breath(FigurePainter.paint(mine))
 	check(_differences(sheet, _image(PlayerLook.DEFAULT_SHEET)) == 0, "the walking sheet painted in the game is the shipped one, pixel for pixel")
 	var faces := Palette32.snap(PortraitPainter.new().strip(mine, "player"))
 	check(_differences(faces, _image(PlayerLook.DEFAULT_FACES)) == 0, "and so are the four faces of the portrait")
-	var wren := Palette32.character_sheet(FigurePainter.new().draw_sheet(Looks.LOOKS.wren_alvarez))
-	# (the cast's sheets have the breathing column added after, by
-	# tools/art32/breathe_column.py: the painted columns match)
+	var wren := FigurePainter.paint(Looks.LOOKS.wren_alvarez)
+	# (the cast's sheets have the breathing column added after: the painted
+	# columns match)
 	var shipped := _image("res://assets/sprites/npcs/wren_alvarez.png")
 	shipped = shipped.get_region(Rect2i(0, 0, wren.get_width(), shipped.get_height()))
 	check(_differences(wren, shipped) == 0, "one of the cast painted the same way matches too")
@@ -91,7 +91,6 @@ func test_painted_as_shipped() -> void:
 ## Every option of every part gives a walking sheet and a portrait unlike the
 ## others (hair is compared bareheaded: a brimmed hat hides a bun).
 func test_options() -> void:
-	var painter := FigurePainter.new()
 	var portraits := PortraitPainter.new()
 	for part: Dictionary in PlayerLook.PARTS:
 		PlayerLook.reset()
@@ -103,7 +102,7 @@ func test_options() -> void:
 				# a brimmed hat hides a bun, so hair is told apart bareheaded
 				PlayerLook.set_choice("hat", PlayerLook.part("hat").options.size() - 1)
 			PlayerLook.set_choice(part.id, i)
-			sheets.append(Palette32.character_sheet(painter.draw_sheet(PlayerLook.look())))
+			sheets.append(FigurePainter.paint(PlayerLook.look()))
 			faces.append(Palette32.snap(portraits.paint(PlayerLook.look(), "player")))
 		var same := PackedStringArray()
 		for i in part.options.size():

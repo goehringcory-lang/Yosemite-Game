@@ -79,6 +79,10 @@ func _ready() -> void:
 	check(Inventory.count("miners_lettuce") < 6, "the forage was used up")
 	for offer2: ShopOffer in clerk.shop.offers:
 		var item := ItemDB.get_item(offer2.id)
+		if Wardrobe.is_wearable(offer2.id):
+			# the store sells sun hats and caps too (Wardrobe)
+			check(item != null and item.icon != null, "%s is something to wear, with an icon" % offer2.id)
+			continue
 		check(item != null and item.icon != null and FoodDB.energy(offer2.id) > 0, "%s is a real food with an icon" % offer2.id)
 		check(offer2.price > FoodDB.energy(offer2.id), "%s costs more energy than it gives" % offer2.id)
 

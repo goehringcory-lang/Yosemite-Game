@@ -35,6 +35,7 @@ const W := 48
 const H := 44
 const HORSE_H := 60
 const OUT := "res://assets/sprites/pack_string.png"
+const Polish := preload("res://tools/npcgen/sprite_polish.gd")
 const OUTLINE := Color("1e1612")
 const EYE := Color("0c0a08")
 const NOSE := Color("1a1412")
@@ -74,6 +75,7 @@ func _init() -> void:
 		_mule(MULES[row].merged({"load": "none"}, true), 4, Vector2i(row * W, MULES.size() * H))
 	for frame in 5:
 		_horse(frame, Vector2i(frame * W, H * (MULES.size() + 1)))
+	Polish.polish(im, [OUTLINE], [EYE, NOSE])
 	im.save_png(OUT)
 	var preview := Image.create_empty(im.get_width(), im.get_height(), false, Image.FORMAT_RGBA8)
 	preview.fill(Color("8a9a5e"))

@@ -145,6 +145,13 @@ const LOOKS := {
 		"top": "6a4a7a", "top_style": "blouse", "top2": "d8d0c0", "bottom_style": "dress", "carry": ["basket"],
 	},
 
+	# Chongo, the Camp 4 boulderer (a visitor, invented with a nod to the real
+	# one): his old hand-made three-column sheet, now as a look, so he has
+	# every pose: wild sandy hair, a dark tee, brown pants, his physics book.
+	"chongo": {
+		"skin": SKIN_FAIR, "hair": "a88456", "hair_style": "wild",
+		"top": "343446", "top_style": "shirt", "bottom": "5a4430", "shoes": "3a2a20", "carry": ["book"],
+	},
 	# ------------------------------------------------ Visitors (not quest givers)
 	# Everyday people from each era who walk the trails and roads. They are
 	# the only people in the game who aren't historical figures, so they never
