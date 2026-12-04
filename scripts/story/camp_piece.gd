@@ -106,13 +106,13 @@ func _ready() -> void:
 		add_child(light)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
-	GameClock.day_started.connect(func(_d: int, _s: int, _y: int) -> void: queue_redraw())
+	GameClock.day_started.connect(queue_redraw.unbind(3))
 	Gear.changed.connect(_refresh)
 	Herbarium.changed.connect(_refresh)
 	Achievements.changed.connect(_refresh)
 	if piece.id == "curio_shelf":
 		Finds.changed.connect(_refresh)
-	GameClock.time_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
+	GameClock.time_changed.connect(queue_redraw.unbind(2))
 	_refresh()
 
 

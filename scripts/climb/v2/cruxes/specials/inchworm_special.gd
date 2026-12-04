@@ -168,6 +168,8 @@ func apply(option: Dictionary) -> Dictionary:
 				y = maxf(from - T.WORM_SLIP_M, float(state.bottom))
 				if half == "lower":
 					y = minf(y, float(state.upper) - 0.4)
+				else:
+					y = maxf(y, float(state.lower) + 0.4)
 				c[0] = float(c[0]) + 0.04
 				say = "The %s won't lock there. You slide back." % str(l.name)
 			if half == "upper":

@@ -291,8 +291,10 @@ func _build_menu() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
 	_menu.add_child(column)
+	if SaveManager.latest_slot() > 0:
+		_options.append(Option.CONTINUE)
 	if SaveManager.any_save():
-		_options.append_array([Option.CONTINUE, Option.LOAD])
+		_options.append(Option.LOAD)
 	_options.append_array([Option.NEW_GAME, Option.SETTINGS, Option.CREDITS, Option.QUIT])
 	for option in _options:
 		var label := Label.new()

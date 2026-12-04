@@ -19,10 +19,31 @@ extends RefCounted
 static func purse(data: ShopData = null) -> int:
 	var total := 0.0
 	var extra := {}
-	var have := goods()
-	for id: String in _sorted(have):
-		for unit in int(have[id]):
-			total += _unit_worth(data, id, unit, extra)
+	var taken := {}
+	var left := goods()
+	while true:
+		var best := ""
+		var best_worth := 0.0
+		var best_rank := []
+		for id: String in _sorted(left):
+			if int(left[id]) <= 0:
+				continue
+			var unit := int(taken.get(id, 0))
+			var worth := _unit_worth(data, id, unit, extra, false)
+			if worth <= 0.0:
+				continue
+			var rank := _rank(data, id, unit, worth)
+			if best == "" or _before(rank, best_rank):
+				best = id
+				best_worth = worth
+				best_rank = rank
+		if best == "":
+			break
+		taken[best] = int(taken.get(best, 0)) + 1
+		left[best] = int(left[best]) - 1
+		var sort := TradeValues.sort_of(best)
+		extra[sort] = float(extra.get(sort, 0.0)) + 1.0
+		total += best_worth
 	return TradeValues.shown(total) + Market.tab(Market.key_of(data))
 
 

@@ -381,6 +381,8 @@ static func fits_day(happening: Dictionary, year: int, season: int, day: int) ->
 	var hub: String = happening.get("hub", "")
 	if hub != "" and hub != "yosemite_valley" and not Park.is_hub_unlocked(hub):
 		return false
+	if hub == "tuolumne_meadows" and not Park.is_open_on("tioga_road", season, day):
+		return false
 	var weather := Weather.on_day(year, season, day)
 	var wet: bool = weather.rain > 0.0 or weather.snow > 0.0
 	match happening.get("weather", ""):
@@ -652,6 +654,8 @@ func _finish(happening: Dictionary) -> String:
 
 
 func _on_day_started() -> void:
+	if GameClock.skipping:
+		return
 	refresh()
 	var heard := rumors()
 	if heard.is_empty():
@@ -663,7 +667,10 @@ func _on_day_started() -> void:
 	# Read the rumor now: the list can be empty again once the wait is over
 	# (another new day, a changed season), and indexing it then would crash.
 	var rumor: String = heard[0].rumor
+	var start_day := Friendship.today()
 	await tree.create_timer(7.0).timeout
+	if Friendship.today() != start_day:
+		return
 	tree.call_group("hud", "show_message", "Heard around the park: %s" % rumor)
 
 

@@ -153,7 +153,7 @@ static func crew_busy(hour_in_range: Callable = GameClock.hour_in_range) -> bool
 ## Whether the sign on its posts at Vogelsang can come off now (the quest is
 ## on and it's still home).
 func can_lift() -> bool:
-	return is_active() and state == State.HOME and not QuestLog.is_unlocked(HUNG)
+	return is_active() and state == State.HOME and not QuestLog.is_unlocked(HUNG) and HighSierraCamps.is_open(FROM_CAMP)
 
 
 ## You try to take the sign: it comes off if the crew's busy. Returns the
@@ -176,7 +176,7 @@ func try_lift() -> String:
 
 ## At Glen Aulin with the sign, near the dining tent: up it goes.
 func try_hang(near_dining_tent: bool) -> bool:
-	if state != State.CARRIED or Inventory.count(ITEM) == 0 or not near_dining_tent:
+	if state != State.CARRIED or Inventory.count(ITEM) == 0 or not near_dining_tent or not HighSierraCamps.is_open(TO_CAMP):
 		return false
 	Inventory.remove(ITEM, Inventory.count(ITEM))
 	state = State.HUNG
@@ -192,7 +192,7 @@ func try_hang(near_dining_tent: bool) -> bool:
 func _on_day_started() -> void:
 	if state == State.HUNG and Friendship.today() - hung_day >= HOME_AFTER:
 		go_home()
-	elif state == State.HUNG and not HighSierraCamps.is_open():
+	elif state == State.HUNG and not HighSierraCamps.is_open(TO_CAMP):
 		go_home()
 
 

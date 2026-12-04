@@ -38,7 +38,8 @@ func _draw() -> void:
 		_ground(w)
 	for z in w.zones:
 		if z.kind in [&"ledge", &"bivy"]:
-			_grass(z.rect.position.x, z.rect.end.x, z.rect.end.y, hash(z.id))
+			var y := z.rect.end.y if z.rect.size.y <= 0.4 else z.rect.position.y + (0.3 if z.id == "belay_ledge" else 0.2)
+			_grass(z.rect.position.x, z.rect.end.x, y, hash(z.id))
 	_ticks(w)
 	for p in w.fixed:
 		_fixed(p)

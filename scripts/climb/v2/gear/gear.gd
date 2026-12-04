@@ -684,8 +684,13 @@ class PlacePhase extends ClimbPhase:
 						if cracks[k].id == crack_id:
 							i = k
 					crack_id = cracks[(i + 1) % cracks.size()].id
-					at = s.wall.crack(crack_id).nearest(at).pos
+					var next_at: Vector2 = s.wall.crack(crack_id).nearest(at).pos
+					if not g.in_reach(next_at):
+						next_at = s.wall.crack(crack_id).nearest(g.shoulder()).pos
+					at = next_at
 					reading = {}
+					director.return_hand()
+					director.use_hand(&"gear", at)
 				return true
 			&"commit":
 				_commit()

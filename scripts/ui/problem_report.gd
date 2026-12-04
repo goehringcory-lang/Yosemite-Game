@@ -45,7 +45,7 @@ var _shade: ColorRect
 
 
 func _ready() -> void:
-	layer = 45
+	layer = 85
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("problem_report")
 	UiScale.layer(self)
@@ -104,7 +104,7 @@ func open() -> void:
 	_path = ""
 	# the picture is of the game, not of the menu you came through
 	var pause := get_tree().get_first_node_in_group("pause_menu") as PauseMenu
-	_pause_panel = pause._panel if pause and pause.is_open() else null
+	_pause_panel = pause._panel if pause and pause.is_open() and pause._panel.visible else null
 	if _pause_panel:
 		_pause_panel.visible = false
 		await RenderingServer.frame_post_draw

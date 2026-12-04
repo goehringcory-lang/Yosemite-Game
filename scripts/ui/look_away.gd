@@ -22,7 +22,7 @@ var _back := true
 
 
 func _ready() -> void:
-	layer = 40
+	layer = 80
 	add_to_group("look_away")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiScale.layer(self)

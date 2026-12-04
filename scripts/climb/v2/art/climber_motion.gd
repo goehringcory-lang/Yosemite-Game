@@ -431,18 +431,19 @@ func step(delta: float) -> void:
 	if target:
 		twist = move_toward(twist, float(target.facing) * 0.85, delta * 3.0)
 	# Deadpoint sag, the hip nudge toward an aimed shift, the look.
-	_sag_v += (-_sag * 160.0 - _sag_v * 2.0 * sqrt(160.0)) * delta
-	_sag += _sag_v * delta
+	var sdt := minf(delta, 0.05)
+	_sag_v += (-_sag * 160.0 - _sag_v * 2.0 * sqrt(160.0)) * sdt
+	_sag += _sag_v * sdt
 	lean = lean.lerp(lean_goal, clampf(delta * 8.0, 0.0, 1.0))
-	_look_v += ((look_goal - look) * 60.0 - _look_v * 2.0 * sqrt(60.0)) * delta
-	look += _look_v * delta
+	_look_v += ((look_goal - look) * 60.0 - _look_v * 2.0 * sqrt(60.0)) * sdt
+	look += _look_v * sdt
 	# Swinging gear: a damped pendulum pushed by the hips' acceleration.
 	var v := (hip - _last_hip) / maxf(delta, 0.001)
 	var acc := (v - _last_hip_v) / maxf(delta, 0.001)
 	_last_hip = hip
 	_last_hip_v = v
-	_swing_v += (-_swing * 90.0 - _swing_v * 3.0 - acc.limit_length(40.0) * 0.012) * delta
-	_swing += _swing_v * delta
+	_swing_v += (-_swing * 90.0 - _swing_v * 3.0 - acc.limit_length(40.0) * 0.012) * sdt
+	_swing += _swing_v * sdt
 	_swing = _swing.limit_length(0.06)
 	exertion = maxf(exertion - delta * 0.12, 0.0)
 	var puff := clampf(maxf(maxf(pump, 1.0 - gas), exertion), 0.0, 1.0)

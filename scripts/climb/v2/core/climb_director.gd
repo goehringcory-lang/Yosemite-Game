@@ -160,13 +160,16 @@ func commit(move: V2Move) -> bool:
 	if done or move == null or not move.valid or session.phase != &"climb":
 		return false
 	var s := session.sys
+	var fell: bool = bool(s.falls.call("falls_now", move, false)) if s.falls.has_method("after_move") else s.falls.falls_now(move)
 	spend(move.cost)
-	s.body.commit(move)
-	s.cruxes.committed(move)
 	session.result.moves += 1
-	if s.falls.falls_now(move):
+	if fell:
 		take_fall()
 		return true
+	s.body.commit(move)
+	s.cruxes.committed(move)
+	if s.falls.has_method("after_move"):
+		s.falls.call("after_move", move)
 	if s.body.at_top():
 		_top_out()
 		return true

@@ -149,7 +149,7 @@ func refresh() -> void:
 	var choices: Array[Dictionary] = []
 	for note: Dictionary in NOTES:
 		if GameClock.season in note.seasons and not taken.has(note.id) and int(Friendship.points.get(note.giver, 0)) > 0 \
-				and (not note.has("hub") or Park.is_hub_unlocked(note.hub)):
+				and (not note.has("hub") or (Park.is_hub_unlocked(note.hub) and (note.hub != "tuolumne_meadows" or Park.is_open("tioga_road")))):
 			choices.append(note)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("board:%d" % today)

@@ -392,8 +392,13 @@ func unpack(id: String, amount := 1) -> int:
 	if _is_generic(id):
 		return _spread(id, amount, false)
 	var n := mini(amount, carried(id))
-	if id == "haul_bag" and n > 0 and bag_used() > BAG_ROOM:
+	var base_room := BAG_ROOM + int(Perks.bonus("clean_pack"))
+	if id == "haul_bag" and n > 0 and carried("haul_bag") - n <= 0 and bag_used() > base_room:
 		return 0
+	if id == BACKPACK and n > 0 and carried(BACKPACK) - n <= 0 and carried(CANISTER) > 0:
+		var canister_bulk := int(BULK.get(CANISTER, 0)) * carried(CANISTER)
+		if bag_used() - n * bulk(BACKPACK) + canister_bulk > bag_room():
+			return 0
 	if n <= 0:
 		return 0
 	cached[id] = cached_count(id) + n
@@ -467,7 +472,7 @@ func pack_for(required: Dictionary, fill := true) -> bool:
 	var need := 0
 	for id: String in required:
 		need += int(required[id]) * bulk(id)
-	if need > BAG_ROOM or required.has("haul_bag"):
+	if need > BAG_ROOM + int(Perks.bonus("clean_pack")) or required.has("haul_bag"):
 		pack("haul_bag", 1)
 	for id: String in PACK_ORDER + required.keys():
 		if required.has(id):

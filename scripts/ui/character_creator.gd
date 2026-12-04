@@ -169,6 +169,10 @@ func _build_list() -> Control:
 				field.content_margin_bottom = 0.0
 				_name_edit.add_theme_stylebox_override(state, field)
 			_name_edit.text_submitted.connect(func(_text: String) -> void: _finish_name(true))
+			_name_edit.gui_input.connect(func(event: InputEvent) -> void:
+				if _editing and event.is_action_pressed("ui_cancel"):
+					_name_edit.accept_event()
+					_finish_name(false))
 			# clicking away keeps what was typed, as Enter does
 			_name_edit.focus_exited.connect(func() -> void: _finish_name(true))
 			line.add_child(_name_edit)

@@ -580,7 +580,7 @@ static func key_text(keyboard: String) -> String:
 	if keys.is_empty():
 		return keyboard
 	if _key_pattern == null:
-		_key_pattern = RegEx.create_from_string("(?<![A-Za-z])(WASD|Space|Shift|[EGMJQBPFZRTV])(?![A-Za-z])")
+		_key_pattern = RegEx.create_from_string("(?<![A-Za-z])(WASD|Space|Shift|[EGMJQBPFNLZRTV])(?![A-Za-z])")
 	var out := ""
 	var at := 0
 	for found in _key_pattern.search_all(keyboard):
@@ -592,7 +592,8 @@ static func key_text(keyboard: String) -> String:
 
 const _HINT_IDS := {
 	"Space": "use", "Shift": "run", "E": "interact", "G": "gift", "M": "map",
-	"J": "journal", "Q": "quests", "B": "backpack", "P": "press", "F": "camera",
+	"J": "journal", "Q": "quests", "B": "backpack", "P": "press", "N": "wildlife",
+	"L": "logbook", "F": "camera",
 	"Z": "climb_swap", "R": "climb_rope", "T": "climb_rack", "V": "climb_rest",
 }
 

@@ -147,7 +147,7 @@ const VIEWS := {
 	"olmsted_point": {
 		"title": "Olmsted Point", "elevation": "8,400 ft", "vantage": "olmsted_point",
 		"hint": "Pan along the skyline: down Tenaya Canyon to the south, around to Tenaya Lake and the high country east. Hold a peak in the crosshairs to name it.",
-		"from": 170.0, "to": 440.0, "ground": "valley_forest",
+		"from": 170.0, "to": 440.0, "wrap": 160.0, "ground": "valley_forest",
 		"density": [[170, 8], [178, 12], [192, 12], [200, 14], [224, 14], [232, 6], [246, 2.5], [316, 2.5], [324, 9], [338, 9],
 			[346, 2.5], [404, 2.5], [412, 10], [436, 10], [440, 8]],
 		"backdrop": [{"k": "sierra_crest", "b": 420.0, "s": 0.9, "l": 0}, {"k": "sierra_crest", "b": 186.0, "s": 0.7, "l": 0}],
@@ -211,7 +211,7 @@ const VIEWS := {
 	"columbia_rock": {
 		"title": "Columbia Rock", "elevation": "5,031 ft", "vantage": "taft_point",
 		"hint": "Pan up the Valley from the railing a mile up the Yosemite Falls Trail: the Royal Arches and Half Dome east, Glacier Point and Sentinel Rock across, Cathedral Rocks west. Hold a landmark to name it.",
-		"from": 70.0, "to": 230.0, "ground": "valley_forest",
+		"from": 70.0, "to": 230.0, "wrap": 0.0, "ground": "valley_forest",
 		"density": [[70, 8], [90, 12], [120, 14], [150, 12], [180, 12], [210, 12], [230, 8]],
 		"backdrop": [{"k": "north_rim", "b": 140.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 96.0, "s": 0.8, "l": 0}],
 		"targets": [
@@ -230,7 +230,7 @@ const VIEWS := {
 	"yosemite_point": {
 		"title": "Yosemite Point", "elevation": "6,936 ft", "vantage": "taft_point",
 		"hint": "Pan across from the railing east of the falls: North Dome and Clouds Rest east, Half Dome up-canyon, Glacier Point and Sentinel Rock across the Valley. Hold a landmark to name it.",
-		"from": 60.0, "to": 200.0, "ground": "valley_forest",
+		"from": 60.0, "to": 200.0, "wrap": 0.0, "ground": "valley_forest",
 		"density": [[60, 8], [80, 12], [110, 14], [140, 12], [170, 12], [200, 8]],
 		"backdrop": [{"k": "north_rim", "b": 165.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 100.0, "s": 0.9, "l": 0}],
 		"targets": [
@@ -251,7 +251,7 @@ const VIEWS := {
 	"eagle_peak": {
 		"title": "Eagle Peak", "elevation": "7,779 ft", "vantage": "taft_point",
 		"hint": "Pan from the top of the Three Brothers: Clouds Rest and Half Dome far up the Valley, Glacier Point and Sentinel Rock across, Cathedral Rocks and Bridalveil Fall south, El Capitan close by to the west. Hold a landmark to name it.",
-		"from": 70.0, "to": 230.0, "ground": "valley_forest",
+		"from": 70.0, "to": 230.0, "wrap": 0.0, "ground": "valley_forest",
 		"density": [[70, 8], [95, 12], [130, 14], [170, 12], [200, 12], [230, 8]],
 		"backdrop": [{"k": "north_rim", "b": 150.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 100.0, "s": 0.9, "l": 0}],
 		"targets": [
@@ -274,14 +274,14 @@ const VIEWS := {
 	"el_capitan_summit": {
 		"title": "El Capitan", "elevation": "7,569 ft", "vantage": "taft_point",
 		"hint": "Pan from the top of El Capitan: Half Dome far up the Valley, Glacier Point and Sentinel Rock across, Cathedral Rocks and Bridalveil Fall straight below. Hold a landmark to name it.",
-		"from": 70.0, "to": 220.0, "ground": "valley_forest",
+		"from": 70.0, "to": 220.0, "wrap": 0.0, "ground": "valley_forest",
 		"density": [[70, 8], [95, 12], [130, 14], [170, 12], [200, 12], [220, 8]],
 		"backdrop": [{"k": "north_rim", "b": 130.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 90.0, "s": 0.9, "l": 0}],
 		"targets": [
-			{"id": "clouds_rest", "name": "Clouds Rest", "k": "clouds_rest", "l": 0, "s": 1.1, "bearing": 83, "stat": "9,926 ft", "mi": 9.0,
-				"text": "The long ridge far up the Valley, standing behind Half Dome."},
 			{"id": "half_dome", "name": "Half Dome", "k": "half_dome", "l": 0, "s": 0.85, "bearing": 82, "stat": "8,842 ft", "mi": 5.7,
 				"text": "At the far head of the Valley, seven miles of it laid out between you."},
+			{"id": "clouds_rest", "name": "Clouds Rest", "k": "clouds_rest", "l": 0, "s": 1.1, "bearing": 83, "stat": "9,926 ft", "mi": 9.0,
+				"text": "The long ridge far up the Valley, standing behind Half Dome."},
 			{"id": "glacier_point", "name": "Glacier Point", "k": "glacier_point", "l": 1, "s": 0.9, "bearing": 94, "stat": "7,214 ft", "mi": 3.5,
 				"text": "The overlook on the south rim, up the Valley."},
 			{"id": "sentinel_rock", "name": "Sentinel Rock", "k": "sentinel_rock", "l": 1, "s": 1.0, "bearing": 103, "stat": "7,038 ft", "mi": 3.0,
@@ -295,7 +295,7 @@ const VIEWS := {
 	"north_dome": {
 		"title": "North Dome", "elevation": "7,542 ft", "vantage": "",
 		"hint": "Pan from the top of North Dome: Mount Watkins and Clouds Rest east, Half Dome face-on across Tenaya Canyon, Liberty Cap and Mount Starr King behind, Glacier Point down the Valley. Hold a landmark to name it.",
-		"from": 60.0, "to": 220.0, "ground": "valley_forest",
+		"from": 60.0, "to": 220.0, "wrap": 0.0, "ground": "valley_forest",
 		"density": [[60, 8], [90, 12], [120, 6], [150, 6], [180, 12], [220, 8]],
 		"backdrop": [{"k": "sierra_crest", "b": 120.0, "s": 1.0, "l": 0}, {"k": "north_rim", "b": 200.0, "s": 0.9, "l": 0}],
 		"targets": [
@@ -416,7 +416,6 @@ func setup(view: String, bearing := 65.0) -> void:
 
 func _ready() -> void:
 	layer = 28
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiScale.layer(self)
 	# (a VistaView hands over a panorama of its own)
 	if spec.is_empty():
@@ -1283,7 +1282,7 @@ func _draw_plaque(c: CanvasItem, font: Font) -> void:
 			var bx := 32 + name_w + slide
 			c.draw_rect(Rect2(bx, y + 6, 22, 11), Color(GOLD, 0.9 * blink))
 			_label(c, font, "NEW", Vector2(bx + 3, y + 15), 8, Color(INK, blink))
-		var stats := "%s   %s mi   %s %d°" % [t.stat, _miles(t.mi), compass_point(t.bearing), int(t.bearing)]
+		var stats := "%s   %s mi   %s %d°" % [t.stat, _miles(t.mi), compass_point(t.bearing), int(roundf(fposmod(float(t.bearing), 360.0))) % 360]
 		var sw := font.get_string_size(stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		_label(c, font, stats, Vector2(454 - sw, y + 15), 8, Color(PAPER, 0.75 * a))
 		c.draw_multiline_string(font, Vector2(26 + slide, y + 28), text_for(focus), HORIZONTAL_ALIGNMENT_LEFT, 428, 8, 2, Color(PAPER, a))

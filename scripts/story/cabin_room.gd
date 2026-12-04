@@ -137,7 +137,7 @@ func _ready() -> void:
 	add_child(_doorway)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
-	GameClock.time_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
+	GameClock.time_changed.connect(queue_redraw.unbind(2))
 	_refresh()
 
 

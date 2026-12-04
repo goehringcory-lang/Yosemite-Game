@@ -118,9 +118,12 @@ func _ready() -> void:
 	_footer.add_theme_color_override("font_color", DIM)
 	column.add_child(_footer)
 	_build_look()
-	Photos.changed.connect(func() -> void:
-		if _open:
-			_refresh())
+	Photos.changed.connect(_on_photos_changed)
+
+
+func _on_photos_changed() -> void:
+	if _open:
+		_refresh()
 
 
 func _build_styles() -> void:
@@ -506,8 +509,12 @@ func _refresh_sheet() -> void:
 
 func _on_thumb_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var was_asking := _asking
+		_asking = false
 		_cursor = index
 		_refresh_cursor()
+		if was_asking:
+			_refresh_hints()
 
 
 ## Marks the print under the cursor and writes out its back.

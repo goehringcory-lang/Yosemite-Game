@@ -487,8 +487,9 @@ func _step(delta: float) -> void:
 		_caught_seen = motion.caught_at
 		_rope_k = 0.0
 		_rope_v = -3.0
-	_rope_v += ((1.0 - _rope_k) * 300.0 - _rope_v * 6.0) * delta
-	_rope_k += _rope_v * delta
+	var sdt := minf(delta, 0.05)
+	_rope_v += ((1.0 - _rope_k) * 300.0 - _rope_v * 6.0) * sdt
+	_rope_k += _rope_v * sdt
 	queue_redraw()
 
 

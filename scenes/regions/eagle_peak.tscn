@@ -1192,7 +1192,7 @@ position = Vector2(2128, 1536)
 collision_mask = 0
 script = ExtResource("5_n6yww")
 view = "eagle_peak"
-facing = 1.5707963267948966
+facing = 135.0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EaglePeakViewer" unique_id=1478693844]
 texture = ExtResource("6_ywotw")
@@ -1216,7 +1216,7 @@ position = Vector2(528, 1504)
 collision_mask = 0
 script = ExtResource("5_n6yww")
 view = "el_capitan_summit"
-facing = 1.5707963267948966
+facing = 140.0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ElCapitanViewer" unique_id=1824037196]
 texture = ExtResource("6_ywotw")

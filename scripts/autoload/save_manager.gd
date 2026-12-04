@@ -202,6 +202,8 @@ func load_game() -> bool:
 	if version > SAVE_VERSION:
 		push_warning("Save file version %d is newer than supported version %d." % [version, SAVE_VERSION])
 	GameClock.load_data(data.get("clock", {}))
+	Calendar._quiet = true
+	Larder._loading = true
 	Inventory.load_data(data.get("inventory", {}))
 	# a game saved before you could choose a look loads as the look it had
 	PlayerLook.load_data(data.get("player", {}) if typeof(data.get("player")) == TYPE_DICTIONARY else {})
@@ -213,9 +215,12 @@ func load_game() -> bool:
 			node.load_data(nodes[node.name])
 			_pending.erase(node.name)
 	Perks.resetting = false
+	Calendar._quiet = false
+	Larder._loading = false
+	Larder.reconcile_after_load()
 	Perks.check(false)
 	# a volunteer from before the team shirt was a thing you carry gets it now
-	if QuestLog.is_completed(Rescues.JOIN_QUEST) and Inventory.count("sar_shirt") == 0:
+	if QuestLog.is_completed(Rescues.JOIN_QUEST) and Inventory.count("sar_shirt") == 0 and Camp.chest_count("sar_shirt") == 0:
 		Inventory.items["sar_shirt"] = 1
 	return true
 

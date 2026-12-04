@@ -59,11 +59,14 @@ func spoiling_summary() -> String:
 ## already lost those units, so reconciling after the first removal would
 ## refill the next kind's list with fresh ones (and then drop its oldest).
 var _spoiling := false
+## True while SaveManager.load_game() is restoring autoloads: wait until
+## Perks, Cooking, Lessons and Larder have all loaded before reconciling.
+var _loading := false
 
 
 ## Brings the batches back in line with the Inventory's counts.
-func _reconcile() -> void:
-	if _spoiling:
+func _reconcile(quiet := false) -> void:
+	if _spoiling or _loading:
 		return
 	for id: String in batches.keys():
 		if not Inventory.items.has(id):
@@ -74,15 +77,21 @@ func _reconcile() -> void:
 			continue
 		var list: Array = batches.get(id, [])
 		var have := Inventory.count(id)
-		if list.size() < have and life <= TEACH_LIFE:
+		if not quiet and list.size() < have and life <= TEACH_LIFE:
 			teach_spoiling() # something that won't keep has come into the pack
 		while list.size() < have:
 			list.append(life) # fresh items are the newest, so they go last
-		if list.size() > have:
+		if not quiet and list.size() > have:
 			Lessons.did("spoil", "use") # eaten, cooked, traded or given away first
 		while list.size() > have:
 			list.pop_front() # the oldest get used first
 		batches[id] = list
+
+
+## Reconciles batches after SaveManager finishes loading all autoloads, so
+## Perks (lamons_cellar) are in place and loading never pops the spoil tip.
+func reconcile_after_load() -> void:
+	_reconcile(true)
 
 
 ## Foods that keep this many days or fewer start the first-time spoiling tip.

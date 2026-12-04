@@ -46,7 +46,11 @@ var _check := 0.0
 
 func _ready() -> void:
 	# Megatron lit: put the fire on him now, not at the next look
-	Festivals.changed.connect(func() -> void: _check = 0.0)
+	Festivals.changed.connect(_on_festivals_changed)
+
+
+func _on_festivals_changed() -> void:
+	_check = 0.0
 
 
 func _world() -> Node:

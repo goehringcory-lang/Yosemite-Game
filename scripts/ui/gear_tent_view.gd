@@ -89,7 +89,6 @@ static func open(player: Player) -> GearTentView:
 func _ready() -> void:
 	layer = 40
 	UiScale.layer(self)
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("gear_tent") # the HUD steps back while it's up
 	_opened_frame = Engine.get_process_frames()
 	_canvas = Control.new()
@@ -180,7 +179,7 @@ static func collected() -> Vector2i:
 
 # ------------------------------------------------------------------ input
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if Engine.get_process_frames() - _opened_frame < 2 or event is InputEventMouseMotion:
 		return
 	get_viewport().set_input_as_handled()

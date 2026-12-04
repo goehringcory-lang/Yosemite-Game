@@ -7,7 +7,7 @@
 script = ExtResource("1_offer")
 kind = "item"
 id = "degnan_loaf"
-price = 22
+price = 34
 requires_quest = "bellamy_first_bloom"
 
 [sub_resource type="Resource" id="Resource_apple"]
@@ -21,7 +21,7 @@ requires_quest = "bellamy_first_bloom"
 script = ExtResource("1_offer")
 kind = "item"
 id = "king_cobra"
-price = 18
+price = 24
 once_a_day = true
 requires_quest = "bellamy_first_bloom"
 
@@ -38,14 +38,14 @@ requires_quest = "bellamy_first_bloom"
 script = ExtResource("1_offer")
 kind = "item"
 id = "bread_pudding"
-price = 28
+price = 40
 requires_quest = "bellamy_winter_train"
 
 [sub_resource type="Resource" id="Resource_cake"]
 script = ExtResource("1_offer")
 kind = "item"
 id = "acorn_cake"
-price = 24
+price = 60
 requires_quest = "bellamy_winter_train"
 
 [sub_resource type="Resource" id="Resource_cam"]

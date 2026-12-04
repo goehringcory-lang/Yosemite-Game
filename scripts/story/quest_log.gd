@@ -897,10 +897,7 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 
 	# A quest that's ready but for the season: say when to come back.
 	var seasonal: QuestData = waiting_for_season(character_id) if lines.is_empty() else null
-	# After the last page, Clark talks about the book you wrote, not the job.
-	if lines.is_empty() and character_id == "galen_clark" and final_entry >= 0:
-		_add_lines(lines, speaker, AFTER_FINALE if is_completed(FINALE_QUEST) else AFTER_LAST_PAGE)
-	elif seasonal and not seasonal.out_of_season.is_empty():
+	if seasonal and not seasonal.out_of_season.is_empty():
 		_add_lines(lines, speaker, seasonal.out_of_season)
 		Calendar.waiting_quest(seasonal)
 		# and what can be done meanwhile (Clark's Rounds wait for summer,
@@ -908,6 +905,9 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 		var meanwhile := waiting_hint(character_id)
 		if meanwhile != "":
 			_add_lines(lines, speaker, [meanwhile])
+	# After the last page, Clark talks about the book you wrote, not the job.
+	elif lines.is_empty() and character_id == "galen_clark" and final_entry >= 0:
+		_add_lines(lines, speaker, AFTER_FINALE if is_completed(FINALE_QUEST) else AFTER_LAST_PAGE)
 	elif lines.is_empty() and character:
 		# News of the main line first, once; then their usual lines.
 		var beat := character.latest_beat(is_completed, heard_beats)

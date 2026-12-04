@@ -1232,7 +1232,7 @@ position = Vector2(2576, 1760)
 collision_mask = 0
 script = ExtResource("6_tj8ex")
 view = "north_dome"
-facing = 1.5707963267948966
+facing = 143.0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthDomeViewer" unique_id=174315309]
 texture = ExtResource("7_yupwb")

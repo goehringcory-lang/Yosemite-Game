@@ -82,6 +82,11 @@ func is_too_late_for(trip_minutes: int) -> bool:
 	return minutes + trip_minutes > (PASS_OUT_HOUR - cutoff) * 60
 
 
+## True while advancing through skipped intermediate nights (multi-night climbs
+## or sleeping through winter): day-started timers and morning toasts stay quiet.
+var skipping := false
+
+
 ## Moves the clock on after a climb that took [param elapsed] minutes and spent
 ## [param nights] nights on the wall. Each night is a new day (the calendar
 ## moves on and the Larder spoils food) rather than a pass-out at the curfew.
@@ -91,7 +96,9 @@ func advance_through_nights(elapsed: int, nights: int) -> bool:
 	var end := minutes + elapsed - nights * 24 * 60
 	on_the_wall = true
 	for i in nights:
+		skipping = i < nights - 1
 		start_new_day()
+	skipping = false
 	on_the_wall = false
 	advance_minutes(maxi(end - minutes, 0))
 	return end >= PASS_OUT_HOUR * 60

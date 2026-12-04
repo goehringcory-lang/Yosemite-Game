@@ -133,7 +133,7 @@ func price_action(kind: StringName, data := {}) -> V2Cost:
 			gas = float(data["gas"])
 		if data.has("minutes"):
 			minutes = int(data["minutes"])
-	if kind in T.TAXED and session.phase != &"belay":
+	if kind in T.TAXED and not _at_belay():
 		# The hold the hanging hand is on (gear passes it), else both hands' holds.
 		var h := session.wall.hold(str(data.get("hand_hold", ""))) if session.wall and data.has("hand_hold") else null
 		if session.pose.tags.has("hang"):
@@ -485,8 +485,17 @@ func _scale() -> float:
 	return 1.0
 
 
-func _where() -> StringName:
+func _at_belay() -> bool:
 	if session.phase == &"belay":
+		return true
+	if session.phase == &"special":
+		var sp: Variant = session.notes.get(&"cruxes", {}).get("special", {})
+		return sp is Dictionary and str(sp.get("kind", "")) == "haul"
+	return false
+
+
+func _where() -> StringName:
+	if _at_belay():
 		return &"belay"
 	return session.sys.body.rest_kind() if session.sys.body else &""
 

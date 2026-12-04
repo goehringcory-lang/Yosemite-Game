@@ -162,6 +162,13 @@ func rest_kind() -> StringName:
 				return &"kneebar"
 	if feet_on == 0:
 		return &""
+	for foot: StringName in [&"lf", &"rf"]:
+		var l: V2Limb = pose.limb(foot)
+		var fh := session.wall.hold(l.id) if l.kind == &"hold" else null
+		if fh and fh.kind == &"stance":
+			return &"stance"
+	if not session.wall.zones_at(pose.hip, &"rest").is_empty():
+		return &"stance"
 	if pose.tags.has("stem"):
 		return &"stem"
 	var best: StringName = &""
@@ -174,20 +181,13 @@ func rest_kind() -> StringName:
 			continue
 		if h.kind == &"stance":
 			return &"stance"
-		if (h.kind == &"jug" or h.kind == &"horn") and h.size >= 0.8:
-			best = &"jug"
-		elif h.kind == &"jam" and best == &"" and _jam_quality(h, pose.hip) >= 0.85:
+		if h.kind == &"horn" and h.size >= 0.8:
+			best = &"horn"
+		elif h.kind == &"jam" and best != &"horn" and _jam_quality(h, pose.hip) >= 0.85:
 			best = &"jam"
-	if best != &"":
-		return best
-	for foot: StringName in [&"lf", &"rf"]:
-		var l: V2Limb = pose.limb(foot)
-		var fh := session.wall.hold(l.id) if l.kind == &"hold" else null
-		if fh and fh.kind == &"stance":
-			return &"stance"
-	if not session.wall.zones_at(pose.hip, &"rest").is_empty():
-		return &"stance"
-	return &""
+		elif h.kind == &"jug" and best == &"" and h.size >= 0.8:
+			best = &"jug"
+	return best
 
 
 ## The hand to let go with for a clip or a placement: the one whose release

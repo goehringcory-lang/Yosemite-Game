@@ -191,7 +191,7 @@ func clippable() -> Array[V2Piece]:
 	var fresh: Array[V2Piece] = []
 	var fixes: Array[V2Piece] = []
 	for p in session.all_pieces():
-		if p.popped:
+		if p.popped or p.kind == &"anchor":
 			continue
 		if p.clipped:
 			if p.back_clipped and (p.pos - Vector2(0, p.sling_m)).distance_to(tie) <= T.REACH_M + 0.001:
@@ -258,7 +258,7 @@ func start_clip(piece_id: String) -> bool:
 	if is_top_rope():
 		return false
 	var p := session.piece(piece_id)
-	if p == null or p.popped or session.rope.pulling_for != "":
+	if p == null or p.popped or p.kind == &"anchor" or session.rope.pulling_for != "":
 		return false
 	var fixing := p.clipped
 	if fixing and not p.back_clipped:

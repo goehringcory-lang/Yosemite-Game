@@ -147,7 +147,7 @@ func get_item(id: String) -> ItemData:
 ## Words that don't take an "s": "3 Trail Mix", "2 Pilot Bread".
 const MASS_NOUNS := ["Mix", "Jerky", "Tea", "Mush", "Flour", "Meal", "Cider", "Sauce", "Lettuce", "Yampah", "Buena", "Toyon", "Pilot Bread", "Mint", "Fruit", "Clover", "Trout", "Wassail"]
 ## Names with their own plural.
-const PLURALS := {"Degnan's Bread": "loaves of Degnan's Bread"}
+const PLURALS := {"Degnan's Bread": "loaves of Degnan's Bread", "Harness": "Harnesses"}
 
 
 ## "1 Cam", "2 Cams", "3 Wild Strawberries", "2 Trail Mix": a count and a

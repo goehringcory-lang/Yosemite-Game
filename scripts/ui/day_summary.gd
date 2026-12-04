@@ -48,7 +48,6 @@ func _ready() -> void:
 	layer = 60
 	UiScale.layer(self)
 	add_to_group("day_summary") # the HUD steps back while it's up
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	_opened_frame = Engine.get_process_frames()
 	Sound.play("ui_open")
 

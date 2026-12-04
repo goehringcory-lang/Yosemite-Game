@@ -43,6 +43,8 @@ static func today() -> int:
 ## How many of [param id] you always keep: the most any route asks for.
 func keep_floor(id: String) -> int:
 	if _floor.is_empty():
+		for gear: String in Gear.STARTING_GEAR:
+			_floor[gear] = maxi(int(_floor.get(gear, 0)), int(Gear.STARTING_GEAR[gear]))
 		for route in Guidebook.routes():
 			for gear: String in route.required_gear:
 				_floor[gear] = maxi(int(_floor.get(gear, 0)), int(route.required_gear[gear]))

@@ -743,7 +743,7 @@ func choose_slot(n: int) -> void:
 				SaveManager.slot = previous_slot
 				_refresh()
 		SlotMode.LOAD:
-			if not used:
+			if not used or SaveManager.slot_info(n).get("broken", false):
 				Sound.play("ui_back")
 				return
 			Sound.play("ui_select")
@@ -768,16 +768,22 @@ func _controls_input(event: InputEvent) -> void:
 	var step := MenuInput.vertical(event)
 	var side := MenuInput.horizontal(event)
 	var keys := Settings.BINDINGS.size()
-	if side != 0 and _controls_cursor < keys:
-		# Left/Right cross between the two columns of keys
-		var other := _controls_cursor + side * CONTROLS_PER_COLUMN
-		if other >= 0 and other < keys:
-			_controls_cursor = other
-		elif side > 0:
-			_controls_cursor = keys - 1
-		Sound.play("ui_move")
-		_controls_message = ""
-		_refresh()
+	if side != 0:
+		var was := _controls_cursor
+		if _controls_cursor < keys:
+			# Left/Right cross between the two columns of keys
+			var other := _controls_cursor + side * CONTROLS_PER_COLUMN
+			if other >= 0 and other < keys:
+				_controls_cursor = other
+			elif side > 0:
+				_controls_cursor = keys - 1
+		else:
+			# Reset keys and Back sit side by side
+			_controls_cursor = keys + 1 if _controls_cursor == keys else keys
+		if _controls_cursor != was:
+			Sound.play("ui_move")
+			_controls_message = ""
+			_refresh()
 	elif step != 0:
 		_controls_cursor = wrapi(_controls_cursor + step, 0, rows)
 		_controls_message = ""

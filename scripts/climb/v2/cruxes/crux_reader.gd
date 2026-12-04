@@ -260,14 +260,21 @@ static func misses(move: V2Move, list: Array, shift: Vector2) -> Array:
 				var x := int(d.get("x", 0))
 				var y := int(d.get("y", 0))
 				if x != 0 and shift.x * x < th:
-					miss = true
-					line = "Square to it, and you barn-door. Lean your hips %s." % ("right" if x > 0 else "left")
-				elif y < 0 and shift.y > -th:
-					miss = true
-					line = "Hips too high. Sink low under it."
+					var mx := d.duplicate()
+					mx["y"] = 0
+					mx["line"] = "Square to it, and you barn-door. Lean your hips %s." % ("right" if x > 0 else "left")
+					out.append(mx)
+				if y < 0 and shift.y > -th:
+					var my := d.duplicate()
+					my["x"] = 0
+					my["line"] = "Hips too high. Sink low under it."
+					out.append(my)
 				elif y > 0 and shift.y < th:
-					miss = true
-					line = "Stand up on it: hips up over your feet."
+					var my := d.duplicate()
+					my["x"] = 0
+					my["line"] = "Stand up on it: hips up over your feet."
+					out.append(my)
+				continue
 			"foot":
 				miss = feet_on(move.to) < int(d.n)
 				line = "A foot skated off the smear. That move wants %s." % ("a foothold" if int(d.n) == 1 else "both feet on")

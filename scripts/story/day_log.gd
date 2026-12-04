@@ -29,23 +29,66 @@ var shots: PackedStringArray = []
 func _ready() -> void:
 	name = "DayLog"
 	add_to_group("persist")
-	Inventory.added.connect(func(id: String, amount: int) -> void: items[id] = int(items.get(id, 0)) + amount)
-	Gear.added.connect(func(id: String, amount: int) -> void: gear[id] = int(gear.get(id, 0)) + amount)
+	Inventory.added.connect(_on_item_added)
+	Gear.added.connect(_on_gear_added)
 	QuestLog.ticked.connect(_on_ticked)
-	QuestLog.quest_completed.connect(func(quest: QuestData) -> void: quests.append(quest.title))
-	Perks.unlocked.connect(func(perk: Dictionary) -> void: perks.append(str(perk.get("name", ""))))
-	Recipes.learned.connect(func(recipe: RecipeData) -> void: recipes.append(recipe.display_name))
+	QuestLog.quest_completed.connect(_on_quest_completed)
+	Perks.unlocked.connect(_on_perk_unlocked)
+	Recipes.learned.connect(_on_recipe_learned)
 	# dishes off the fire: a recipe cooked there, or whatever went in the pot
-	Recipes.made.connect(func(recipe: RecipeData) -> void:
-		if recipe.station == "campfire":
-			dishes += 1)
-	Cooking.cooked.connect(func(_meal: String) -> void: dishes += 1)
+	Recipes.made.connect(_on_recipe_made)
+	Cooking.cooked.connect(_on_cooked)
 	Friendship.heart_gained.connect(_on_heart)
-	Rescues.rescued.connect(func(call: Dictionary) -> void: rescues.append("%s (%s)" % [call.title, call.who]))
-	FieldLog.logged.connect(func(id: String) -> void: animals.append(str(FieldLog.get_animal(id).get("name", id))))
-	Photos.taken.connect(func(_photo: Dictionary) -> void: photos += 1)
-	Photos.list_ticked.connect(func(entry: Dictionary) -> void: shots.append(str(entry.get("name", ""))))
+	Rescues.rescued.connect(_on_rescued)
+	FieldLog.logged.connect(_on_animal_logged)
+	Photos.taken.connect(_on_photo_taken)
+	Photos.list_ticked.connect(_on_shot_ticked)
 	GameClock.day_started.connect(_on_day_started.unbind(3))
+
+
+func _on_item_added(id: String, amount: int) -> void:
+	items[id] = int(items.get(id, 0)) + amount
+
+
+func _on_gear_added(id: String, amount: int) -> void:
+	gear[id] = int(gear.get(id, 0)) + amount
+
+
+func _on_quest_completed(quest: QuestData) -> void:
+	quests.append(quest.title)
+
+
+func _on_perk_unlocked(perk: Dictionary) -> void:
+	perks.append(str(perk.get("name", "")))
+
+
+func _on_recipe_learned(recipe: RecipeData) -> void:
+	recipes.append(recipe.display_name)
+
+
+func _on_recipe_made(recipe: RecipeData) -> void:
+	if recipe.station == "campfire":
+		dishes += 1
+
+
+func _on_cooked(_meal: String) -> void:
+	dishes += 1
+
+
+func _on_rescued(call: Dictionary) -> void:
+	rescues.append("%s (%s)" % [call.title, call.who])
+
+
+func _on_animal_logged(id: String) -> void:
+	animals.append(str(FieldLog.get_animal(id).get("name", id)))
+
+
+func _on_photo_taken(_photo: Dictionary) -> void:
+	photos += 1
+
+
+func _on_shot_ticked(entry: Dictionary) -> void:
+	shots.append(str(entry.get("name", "")))
 
 
 func _on_ticked(route_id: String) -> void:
