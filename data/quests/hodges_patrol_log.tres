@@ -10,6 +10,7 @@ giver = "clare_hodges"
 requires = PackedStringArray("partner_apron")
 offered_in = 6
 camps_open = true
+camp = "merced_lake"
 out_of_season = PackedStringArray("The trail to Merced Lake is snowed under. The patrol log can wait for summer, and so can you.")
 intro = PackedStringArray("Merced Lake is the lowest of the High Sierra Camps, and the oldest. There's been a camp there since 1916, and the troopers who rode patrol before there were rangers camped by that lake too.", "There's a patrol log that lives at the lake. Every ranger who passes signs it and writes down the trail, the snow, the bears. It came down to me for mending, and now it needs to go home.", "Take it up for me, would you? Stay a night at the camp, and the crew will sign it at supper, the way they do every summer. Then leave it on its shelf.", "From Tuolumne it's over the pass by Vogelsang, or down past Sunrise. From the Valley it's up the Merced past Little Yosemite, thirteen miles. Long, any way you go. Pack food.")
 start_items = {"hsc_patrol_log": 1}

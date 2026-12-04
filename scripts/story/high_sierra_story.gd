@@ -15,7 +15,12 @@ extends Node
 ##   LOOP_UNBROKEN   all five on one trip, never more than a night between
 ##                   camps: a gold star on the map in the Logbook
 ## Until HighSierraCamps exists it stands in for it, from FALLBACK: walking
-## into a camp's region is a visit, and a morning that starts there is a stay.
+## into a camp's region is a visit.
+##
+## A night at a camp is a camp bed (HighSierraCamps.stay), or any morning
+## that starts in the camp's area: your own tent pitched by the camp with the
+## backpacking pack (World.camp_out) counts too, so a camp that isn't open
+## yet, or a full night out beside it, still does what the quest asked.
 
 signal changed
 
@@ -70,6 +75,9 @@ var world_override: Node
 
 var _registry: Node
 var _poll := 0.0
+## The camp whose bed you went to sleep in tonight (HighSierraCamps.stay
+## already counted the night), so the morning there doesn't count it twice.
+var _bed_camp := ""
 
 
 func _ready() -> void:
@@ -82,6 +90,7 @@ func start_new_game() -> void:
 	stay_days = {}
 	trip = []
 	_trip_last_day = -100
+	_bed_camp = ""
 	changed.emit()
 
 
@@ -96,8 +105,8 @@ func _hook_registry() -> void:
 	var camps := registry()
 	if camps == null:
 		return
-	if camps.has_signal("camp_stayed") and not camps.camp_stayed.is_connected(_on_stayed):
-		camps.camp_stayed.connect(_on_stayed)
+	if camps.has_signal("camp_stayed") and not camps.camp_stayed.is_connected(_on_bed_night):
+		camps.camp_stayed.connect(_on_bed_night)
 	if camps.has_signal("camp_visited") and not camps.camp_visited.is_connected(_on_visited):
 		camps.camp_visited.connect(_on_visited)
 
@@ -160,10 +169,17 @@ func _on_visited(id: String) -> void:
 	changed.emit()
 
 
-## Slept a night at camp [param id] and woke there.
-func _on_stayed(id: String) -> void:
+## Went to bed in one of camp [param id]'s tent cabins (HighSierraCamps).
+func _on_bed_night(id: String) -> void:
+	_bed_camp = id
+	_on_stayed(id)
+
+
+## Slept a night at camp [param id] and woke there. [param night] is the day
+## the night began (Friendship.today()); -1 for today.
+func _on_stayed(id: String, night := -1) -> void:
 	QuestLog.mark_event("hsc_stay_" + id)
-	var today := Friendship.today()
+	var today := night if night >= 0 else Friendship.today()
 	stay_days[id] = today
 	if today - _trip_last_day > 1:
 		trip = []
@@ -178,18 +194,19 @@ func _on_stayed(id: String) -> void:
 	changed.emit()
 
 
-## A new morning: if it starts in a camp (no camp bed calls HighSierraCamps
-## yet), that was a night there.
+## A new morning: if it starts in a camp's area, that was a night there,
+## in a camp bed (already counted when you went to bed) or in your own tent
+## pitched beside the camp.
 func _on_day_started() -> void:
 	_hook_registry()
-	if registry() != null:
-		return
+	var bed := _bed_camp
+	_bed_camp = ""
 	var world := _world()
 	if world == null or world.region == null:
 		return
 	var id := camp_in(world.region.region_id)
-	if id != "":
-		_on_stayed(id)
+	if id != "" and id != bed:
+		_on_stayed(id, Friendship.today() - 1)
 
 
 func _process(delta: float) -> void:
@@ -237,7 +254,10 @@ func _sign_log() -> bool:
 	if Inventory.count(PATROL_LOG) == 0 or not QuestLog.active.has(LOG_QUEST):
 		return false
 	Inventory.remove(PATROL_LOG, Inventory.count(PATROL_LOG))
-	QuestLog.mark_event(LOG_SIGNED, "At supper the Merced Lake crew signs the patrol log, and you sign under them. It goes back on its shelf in the dining tent, beside the lantern.")
+	if HighSierraCamps.is_open(LOG_CAMP):
+		QuestLog.mark_event(LOG_SIGNED, "At supper the Merced Lake crew signs the patrol log, and you sign under them. It goes back on its shelf in the dining tent, beside the lantern.")
+	else:
+		QuestLog.mark_event(LOG_SIGNED, "There's no supper bell at Merced Lake tonight, so you sign the patrol log yourself by headlamp and leave it on its shelf in the camp's store shed, where the crew will find it.")
 	return true
 
 
