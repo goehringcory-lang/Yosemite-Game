@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fiore_beginners"
+title = "Where Do the Beginners Ski?"
+giver = "nic_fiore"
+requires = PackedStringArray("solberg_kick_and_glide")
+offered_in = 8
+out_of_season = PackedStringArray("No snow on the hill yet? Then there is no lesson. Come back in winter, when the Eagle chair is running. I'll be right here. I'm always right here.")
+intro = PackedStringArray("Ah, a new face, with skis on the shoulder! Marit's work, I think. She makes good skiers, but she makes them on the flat.", "Let me tell you a story. The morning after I came, in 1947, Luggi Foeger, the director, takes me to see Yosemite. Those walls, straight up, three thousand feet.", "And I say to him, \"But Luggi, where do the beginners ski?\" He laughed for a week. Then he brought me up here.", "Because this is the answer: a gentle hill, and somebody patient beside you. So. Ride the Eagle chair and come down the green run, all the way to the lodge.")
+steps = [{"type": "unlocked", "ability": "skied_green", "objective": "Ride the Eagle chair and ski the green run down to the lodge", "reminder": "The Eagle chair runs nine to four, in winter. At the top take the green run: wide and gentle, all the way down to the lodge. Fall as much as you like.", "done": ["You came down! I watched from here. Your knees were stiff like broom handles on the first turn, and soft by the last. That's skiing.", "Every expert on this mountain came down that green run once, exactly the same way."]}]
+outro = PackedStringArray("I wrote a little book once, in 1965: So You Want to Ski. Everything in it, you just did. Knees soft, look down the hill, smile when you fall.", "Here, something for the chairlift. It's cold up there, and chocolate is the best ski wax for people.", "Come back any winter. I never earned more than an instructor's wage, and still I was the richest man at Badger Pass. You'll see why.")
+reward_items = {"chocolate_bar": 2}

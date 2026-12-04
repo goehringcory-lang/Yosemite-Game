@@ -1042,6 +1042,42 @@ const SCENES := {
 			"saved": "From the wax bench. Something warm, for the track.",
 		},
 	},
+	"nic_fiore": {
+		3: {
+			"lines": [
+				"In 1940 I taught skiing to soldiers, for the Canadian army. They were afraid of the hill. I was afraid of the sergeant.",
+				"After the war I taught in the Laurentians, and then a letter came: Badger Pass, in California. I took the train all the way across.",
+				"I came for one season. That was more than fifty years ago, if anybody's counting. Nobody is counting.",
+			],
+			"ask": "What scares you most on skis?",
+			"options": ["Going too fast", "Falling down", "The chairlift"],
+			"replies": [
+				"Good! A little fear is a good brake. Turn more, and the hill gets slower. That's the secret.",
+				"Everybody falls. I fall. The trick is to get up laughing, so everybody thinks you meant it.",
+				"The chair! Ha. Sit back, skis up, and look at the view. It's the only part of skiing where you can rest.",
+			],
+			"end": "Here, for your pocket. A chocolate on the chairlift fixes almost everything.",
+			"gift": {"chocolate_bar": 2},
+		},
+		5: {
+			"lines": [
+				"You know, I never earned more than an instructor's wage. People ask me why I stayed.",
+				"I'll tell you. A little girl, her first day, she comes down the hill crying, and by four o'clock she won't go home.",
+				"Twenty years later she brings me her own daughter. And the daughter cries, and by four o'clock she won't go home. That's why.",
+			],
+			"ask": "What would you teach, if you could teach anything?",
+			"options": ["Skiing", "Climbing", "How to be patient"],
+			"replies": [
+				"Then you will be a good ski teacher. You only need two things: patience, and cold feet you don't complain about.",
+				"Same thing, I think. Somebody is scared, and you stand beside them until they aren't. Then they go up without you.",
+				"Ah! That's the only lesson. Everything else is just which hill.",
+			],
+			"end": "I'll keep a chocolate for you in the ski school hut, now and then. Teacher's privilege.",
+			"gift": {"chocolate_bar": 2, "dried_apples": 1},
+			"saves": ["chocolate_bar", "dried_apples", "trail_mix"],
+			"saved": "From the ski school hut. For the chairlift.",
+		},
+	},
 	"cobble": {
 		3: {
 			"lines": [

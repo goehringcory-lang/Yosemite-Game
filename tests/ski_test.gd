@@ -4,11 +4,13 @@ extends Node
 ## Eagle chair's season, hours and skis check (SkiArea, SkiLift), the rules of
 ## a run (SkiState: steering, turns and flow, tumbles, the slow zone, a medal
 ## at the bottom) and the ski screen (SkiMinigame) from the ride up to the
-## results card.
+## results card. Then Nic Fiore's lesson ("Where Do the Beginners Ski?"),
+## which a run down the green finishes.
 ## Run: godot --headless --path . res://tests/ski_test.tscn
 ## Exit code is the number of failed checks.
 
 const DT := 1.0 / 60.0
+const FIORE_QUEST := "fiore_beginners"
 
 var failures := 0
 
@@ -24,6 +26,7 @@ func _ready() -> void:
 	SaveManager.delete_save()
 	test_definitions()
 	test_quest()
+	test_fiore()
 	test_season()
 	test_runs()
 	test_tumbles_and_slow_zone()
@@ -86,6 +89,34 @@ func test_quest() -> void:
 	QuestLog.talk_to("marit_solberg")
 	check(QuestLog.is_completed(SkiArea.QUEST), "helping with the class finishes it")
 	check(Gear.count(SkiArea.SKIS) == 1 and SkiArea.has_skis(), "and Marit hands over the skis")
+
+
+## Nic Fiore, the real Badger Pass ski school director (1947 on): in the
+## Register's cast, by the Eagle chair, and his lesson asks for the green run.
+func test_fiore() -> void:
+	var nic := QuestLog.get_character("nic_fiore")
+	check(nic != null and nic in QuestLog.CHARACTERS and not nic.staff and not nic.sources.is_empty() and nic.legacy_year == 1947,
+		"Nic Fiore is a historical person in the Register's cast, with sources")
+	check(HeartScenes.SCENES.has("nic_fiore") and SmallTalk.all_lines("nic_fiore").size() >= 10, "Nic has everyday talk and heart scenes")
+	check(RegisterPages.HISTORY.has(FIORE_QUEST) and not RegisterPages.on_completed(FIORE_QUEST).is_empty(), "his lesson writes a Register page, with a source note")
+	var overlay: Node = load("res://scenes/story/content/badger_pass.tscn").instantiate()
+	var npc := overlay.get_node_or_null("NicFiore") as NPC
+	check(npc != null and npc.character == nic and npc.spot == "slopes", "Nic stands on the slopes at Badger Pass")
+	overlay.free()
+	# Kick and Glide is done (test_quest): in summer Nic waits for snow
+	GameClock.season = GameClock.Season.SUMMER
+	check(QuestLog.available_from("nic_fiore") == null, "no lesson without snow")
+	GameClock.season = GameClock.Season.WINTER
+	check(QuestLog.available_from("nic_fiore") == QuestLog.get_quest(FIORE_QUEST), "in winter, once you have skis, Nic offers his lesson")
+	var lines := QuestLog.talk_to("nic_fiore")
+	check(lines.any(func(l: Dictionary) -> bool: return "where do the beginners ski" in l.text.to_lower()), "he tells you what he asked in 1947")
+	check(QuestLog.active.get(FIORE_QUEST) == 0, "and the lesson starts")
+	QuestLog.talk_to("nic_fiore")
+	check(QuestLog.active.get(FIORE_QUEST) == 0, "nothing to show him before a run")
+	var chocolate := Inventory.count("chocolate_bar")
+	QuestLog.mark_event(SkiMinigame.SKIED + "green")
+	QuestLog.talk_to("nic_fiore")
+	check(QuestLog.is_completed(FIORE_QUEST) and Inventory.count("chocolate_bar") > chocolate, "a run down the green finishes it")
 
 
 func test_season() -> void:
@@ -240,6 +271,7 @@ func test_screen() -> void:
 		if game._phase != SkiMinigame.Phase.SKI:
 			break
 	check(game._phase == SkiMinigame.Phase.RESULT and game.runs == 1, "down at the lodge: the results card")
+	check(QuestLog.is_unlocked(SkiMinigame.SKIED + "green"), "and the green run counts for Nic Fiore's lesson")
 	check(Perks.stat("ski_medal_green") >= 1 and Perks.stat("ski_best_green") == game.state.score, "the medal and best score are kept")
 	check(game.minutes() == SkiMinigame.MINUTES_PER_LAP, "a lap takes twenty minutes")
 	check(game.another_chair(), "at ten in the morning there's time for another chair")

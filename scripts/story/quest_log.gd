@@ -157,6 +157,9 @@ const QUESTS: Array[QuestData] = [
 	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
 	# for the Eagle chair (SkiArea).
 	preload("res://data/quests/solberg_kick_and_glide.tres"),
+	# Then Nic Fiore, who ran the Yosemite ski school from 1947, sends you
+	# down the green run: "where do the beginners ski?"
+	preload("res://data/quests/fiore_beginners.tres"),
 	# A prank between camp crews (SignRaid), after the camp mail.
 	preload("res://data/quests/kochakji_sign_raid.tres"),
 	# The camps' festivals (Festivals.CAMP_FESTIVALS): each needs something
@@ -195,6 +198,7 @@ const CHARACTERS: Array[CharacterData] = [
 	preload("res://data/characters/thomas_hill.tres"),
 	preload("res://data/characters/francois_matthes.tres"),
 	preload("res://data/characters/joseph_grinnell.tres"),
+	preload("res://data/characters/nic_fiore.tres"),
 ]
 
 ## Invented staff (CharacterData.staff): the Mountain Shop's two, the
@@ -897,6 +901,7 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 		_add_lines(lines, speaker, AFTER_FINALE if is_completed(FINALE_QUEST) else AFTER_LAST_PAGE)
 	elif seasonal and not seasonal.out_of_season.is_empty():
 		_add_lines(lines, speaker, seasonal.out_of_season)
+		Calendar.waiting_quest(seasonal)
 		# and what can be done meanwhile (Clark's Rounds wait for summer,
 		# but the last page waits on people you can go and see now)
 		var meanwhile := waiting_hint(character_id)

@@ -9,6 +9,7 @@
 	"miles": 7.2,
 	"trail": "Up Rafferty Creek from Tuolumne Meadows Lodge, over Tuolumne Pass",
 	"order": 5,
+	"opens": [1, 14],
 	"blurb": "The highest of the five camps, on an open granite slope beside Fletcher Lake under the gray wall of Fletcher Peak. It began at Boothe Lake in 1924 and has stood on Fletcher Creek since 1940.",
 	"markers": {
 		"camp": "camp",

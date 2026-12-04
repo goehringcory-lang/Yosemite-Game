@@ -217,6 +217,8 @@ func _ready() -> void:
 	add_child(HuffPartyField.new())
 	# the High Sierra Camps dressed for their summer festivals
 	add_child(CampFestivalField.new())
+	# ...and, early in summer, the crew putting a camp up before it opens
+	add_child(CampSetupCrew.new())
 	# people walking between the Valley's areas on days of their own
 	add_child(Travelers.new())
 	seam_crossed.connect(Sound.shift_calls)
@@ -514,7 +516,7 @@ func _drive_on(exit: RegionExit) -> void:
 		# the Yosemite Creek bridge, both under Tuolumne's hub): no leg
 		# between hubs to hold, so the road's own seasonal closure does.
 		if exit.closure != "" and not Park.is_open(exit.closure) and not snow_lets_you_out(exit.drive_to):
-			hud.show_message(Park.SEASONAL[exit.closure].why)
+			hud.show_message(Calendar.closure_text(exit.closure))
 			return
 		_drive_road(exit, exit.stop_spawn, exit.stop_region)
 		return
@@ -1032,6 +1034,7 @@ func _arrive() -> void:
 		Chongo.visit(region)
 	RoomWindows.attach(region)
 	region_changed.emit(region)
+	Calendar.entered_region(region.region_id)
 	_update_location()
 	_preload_neighbors()
 	_budget_textures()
@@ -1070,6 +1073,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_fires(made)
 			SoundEmitter.attach_camps(made)
 			SunShadows.attach(made)
+			SeamBackdrop.fit_vista(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)
 			Hearths.attach(made)
@@ -1679,6 +1683,10 @@ func _cross_seam() -> void:
 	seam._blended_b = null
 	back._linked = seam._linked
 	seam._linked = []
+	back._walls = seam._walls
+	seam._walls = []
+	back._hung = seam._hung
+	seam._hung = []
 	var shift := -seam.offset
 	var camera := _camera()
 	# Where the view was, for _hand_camera_over to carry on from this frame.
@@ -2030,7 +2038,17 @@ func _fit_camera(ease := false, soon := false) -> void:
 			skies.append(SeamBackdrop.skies_of(r, rect))
 			places.append([r.region_id, r.hub_id])
 		var depths := all.map(func(r: Region) -> float: return SeamBackdrop.painting_depth(r))
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths))
+		# the overlooks' far views, which the woods come down over where
+		# the camera sees past their maps' edges
+		var drops := []
+		for i in all.size():
+			var art := SeamBackdrop.vista_sprite(all[i])
+			var drop := SeamBackdrop.drop_of(all[i])
+			if art == null or not drop.has_area():
+				continue
+			var shift := maps[i].position - all[i].get_bounds().position
+			drops.append([maps[i], Rect2(drop.position + shift, drop.size), art.texture, art.position + shift, art.texture.get_size() * art.scale])
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths), drops, depths)
 	else:
 		backdrop.cover(Rect2())
 

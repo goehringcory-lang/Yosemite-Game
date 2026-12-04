@@ -420,6 +420,13 @@ const LOOKS := {
 		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
 		"socks": "c8402a", "shoes": "2a2420",
 	},
+	# Nic Fiore, who ran the Yosemite ski school at Badger Pass from 1947: a
+	# navy ski-school parka, a red wool cap, stretch pants and a ski pole.
+	"nic_fiore": {
+		"skin": SKIN_LIGHT, "hair": "2a2018", "hair_style": "short", "hat": "beanie", "hat_color": "b83a2a",
+		"top": "23567a", "top_style": "jacket", "top2": "f0ead8", "bottom": "2a2a34",
+		"shoes": "2a2420", "carry": ["stick"],
+	},
 	# Cobble, Glen Aulin's keeper of the Megatron match: a trail-crew lifer
 	# with a blond mane and a blond beard to match, in a faded red flannel.
 	"cobble": {
@@ -434,7 +441,7 @@ const LOOKS := {
 	"hsc_glen_aulin_cook": {"skin": SKIN_LIGHT, "hair": "1a1410", "hair_style": "short", "top": "c8503a", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "3a5a8a", "carry": ["loaf"]},
 	"hsc_glen_aulin_housekeeper": {"skin": SKIN_TAN, "hair": "3a2418", "hair_style": "long", "top": "b85a4a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
 	"hsc_may_lake_manager": {"skin": SKIN_LIGHT, "hair": "b8a888", "hair_style": "bald", "top": "5a6a8a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
-	"hsc_may_lake_cook": {"skin": SKIN_BROWN, "hair": "1a1410", "hair_style": "bun", "top": "4a8a5a", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "2a2a2a", "carry": ["loaf"]},
+	"hsc_may_lake_cook": {"skin": SKIN_FAIR, "hair": "1a1410", "hair_style": "bun", "top": "4a8a5a", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "2a2a2a", "carry": ["loaf"]},
 	"hsc_may_lake_housekeeper": {"skin": SKIN_FAIR, "hair": "c89a5a", "hair_style": "short", "top": "4a8a7a", "top_style": "shirt", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "bandana": "4a6a9a", "carry": ["basket"]},
 	"hsc_sunrise_manager": {"skin": SKIN_BROWN, "hair": "1a1410", "hair_style": "braid", "top": "8a4a6a", "top_style": "plaid", "bottom": "5a5040", "belt": "3a2a1a", "shoes": "4a3222", "top2": "5a4a3a", "carry": ["notebook"]},
 	"hsc_sunrise_cook": {"skin": SKIN_FAIR, "hair": "8a8a8a", "hair_style": "short", "top": "d8a040", "top_style": "shirt", "bottom": "4a4a4a", "belt": "3a2a1a", "shoes": "4a3222", "apron": "f0ece0", "hat": "cap", "hat_color": "8a3a2a", "carry": ["loaf"]},

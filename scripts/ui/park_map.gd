@@ -204,7 +204,9 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_travel = travel
 	_shuttle_from = from_stop
 	_hub_here = region.hub_id
-	_here = region.to_lonlat(player_position)
+	# an area drawn out of true has its real spots pinned (GeoPins); the
+	# rest stand at their area's geo anchor on this map, as they always have
+	_here = GeoPins.lonlat_of(region.region_id, player_position) if GeoPins.has_pins(region.region_id) else region.to_lonlat(player_position)
 	var place := region.place_at(player_position)
 	_here_name = place.display_name if place else region.display_name
 	_targets = QuestTarget.all()

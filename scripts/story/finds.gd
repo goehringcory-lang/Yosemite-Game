@@ -18,7 +18,7 @@ extends Node
 ##
 ## Not every find is something to eat or trade. A "keepsake" find (the key
 ## names how its icon is drawn, assets/sprites/finds/<id>.png) goes on the
-## curio shelf at your camp (Camp's curio_shelf) instead of in your pack. A
+## curio shelf in your cabin (Camp's curio_shelf) instead of in your pack. A
 ## "points" find is a scrap of paper ({find, note}): reading it puts its note
 ## at the top of the Logbook's rumors until that other find is found. And
 ## "cairns" are little stacked stones (FindCairn) leading off the trail toward
@@ -122,7 +122,7 @@ func take(id: String) -> bool:
 	return true
 
 
-## Is [param find] a keepsake for the curio shelf at camp?
+## Is [param find] a keepsake for the curio shelf in your cabin?
 static func is_keepsake(find: Dictionary) -> bool:
 	return str(find.get("keepsake", "")) != ""
 
@@ -149,7 +149,7 @@ func keepsake_total() -> int:
 static func reward_text(find: Dictionary) -> String:
 	var parts := PackedStringArray()
 	if is_keepsake(find):
-		parts.append("%s, for the curio shelf at camp" % str(find.get("title", "it")).to_lower())
+		parts.append("%s, for the curio shelf in your cabin" % str(find.get("title", "it")).to_lower())
 	if not (find.get("points", {}) as Dictionary).is_empty():
 		parts.append("the note (Logbook, Hidden finds)")
 	for reward_id: String in find.get("reward", {}):

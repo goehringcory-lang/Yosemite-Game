@@ -399,7 +399,7 @@ func interact(player: Player) -> void:
 	var how := mode(player)
 	if how == MODE_TEST:
 		var world := get_tree().get_first_node_in_group("world")
-		get_tree().call_group("hud", "show_message", ice_test_message(LakeIce.cover(world.region)))
+		get_tree().call_group("hud", "show_message", Calendar.ice_text(ice_test_message(LakeIce.cover(world.region))))
 		Sound.play("ui_back", -6.0, 0.05)
 		return
 	if how == MODE_ICE and IceHole.near(get_tree(), _hole_spot(player)) == null:

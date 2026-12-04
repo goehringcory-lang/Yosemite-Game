@@ -468,9 +468,14 @@ func test_festival_day() -> void:
 	GameClock.day = walk.day + 1
 	check(Festivals.today().is_empty() and Festivals.talk_points(10) == 10, "...and not the day after")
 	check(Festivals.days_until(walk) == 4 * GameClock.DAYS_PER_SEASON - 1, "next year's walk is nearly a year off")
+	check(not Calendar.is_known("festival:fourth_of_july") and not _has_line(_journal_lines(), "The Fourth at Camp Curry, 5 PM"),
+		"the Fourth isn't on your calendar till you've heard of it")
+	var told := Calendar.talk_to("jennie_curry", "Jennie Curry")
+	check(told.size() == 1 and told[0].text.begins_with("The Fourth at Camp Curry is on Summer 4") and Calendar.talk_to("jennie_curry", "Jennie Curry").is_empty(),
+		"Jennie mentions the Fourth when it's within a few weeks, once")
 	var lines_j := _journal_lines()
-	check("Valley calendar" in lines_j and _has_line(lines_j, "The Fourth at Camp Curry · In "), "the Journal's calendar counts down to the next festivals")
-	check(_has_line(lines_j, "Hosted by Jennie Curry"), "...and says who hosts")
+	check(_has_line(lines_j, "4 · The Fourth at Camp Curry, 5 PM to 10 PM") and _has_line(lines_j, "Next: "), "the Journal's calendar has it, and counts down to what's next: %s" % str(lines_j.filter(func(l: String) -> bool: return l.begins_with("Next") or l.contains("Fourth"))))
+	check(_has_line(lines_j, "Hosted by Jennie Curry"), "...and says who hosts, and who told you")
 	SaveManager.save_game()
 	Festivals.start_new_game()
 	SaveManager.load_game()

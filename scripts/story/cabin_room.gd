@@ -59,6 +59,11 @@ static func furnish(region: Node) -> void:
 		if part.where != "outside" and part.has("pos"):
 			region.entities.add_child(CabinPiece.make(part, part.pos))
 	region.entities.add_child(CabinPiece.make(Camp.LAMON_NOTE, Camp.LAMON_NOTE.pos))
+	# the camp things that belong indoors: pictures, the shelves of
+	# keepsakes, the fish board, the framed press sheets
+	for piece: Dictionary in Camp.PIECES:
+		if piece.has("room"):
+			region.entities.add_child(CampPiece.make(piece, piece.room))
 	region.entities.add_child(_make_candle())
 	for x: float in WINDOWS:
 		var look := RoomFixture.make(RoomFixture.Kind.WINDOW, Vector2(x, 124), Vector2(40, 28))

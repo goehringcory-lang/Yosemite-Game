@@ -21,6 +21,9 @@
 		"ToLeidigMeadow": -1,
 		"ToPohonoBridge": 3
 	},
+	"fletcher_creek": {
+		"ToMercedLake": -31
+	},
 	"four_mile_trailhead": {
 		"ToBridalveil": 1,
 		"ToVillage": 0
@@ -36,6 +39,9 @@
 	"leidig_meadow": {
 		"ToElCapitan": 1,
 		"ToVillage": -32
+	},
+	"merced_lake": {
+		"FletcherCreekTrail": 31
 	},
 	"mirror_lake": {
 		"ToTenayaCreek": -13

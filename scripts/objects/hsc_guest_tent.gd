@@ -21,7 +21,7 @@ func _registry() -> Node:
 func _is_open() -> bool:
 	var reg := _registry()
 	if reg and reg.has_method("is_open"):
-		return reg.is_open()
+		return reg.is_open(camp_id)
 	return GameClock.season == GameClock.Season.SUMMER
 
 
@@ -31,6 +31,10 @@ func get_prompt() -> String:
 
 func interact(player: Player) -> void:
 	if not _is_open():
+		var reg := _registry()
+		if reg and reg.has_method("phase") and reg.phase(camp_id) == reg.SETTING_UP:
+			DialogueBox.say_to(player, [{"speaker": "", "text": CampSetupCrew.tent_text(camp_id)}])
+			return
 		DialogueBox.say_to(player, [{"speaker": "", "text": closed_text if closed_text != "" else text}])
 		return
 	player.can_act = false

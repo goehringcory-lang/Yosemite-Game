@@ -595,7 +595,7 @@ func is_here() -> bool:
 		return false
 	if away_on_step != "" and _on_step(away_on_step):
 		return false
-	if only_while_camps_open and not HighSierraCamps.is_open():
+	if only_while_camps_open and not HighSierraCamps.is_open(_camp_here()):
 		return false
 	if stays == 0:
 		return true
@@ -868,6 +868,12 @@ func _set_out(out: bool) -> void:
 		tween.tween_callback(func() -> void: visible = _out)
 
 
+## The High Sierra Camp this person stands in, or "" (only_while_camps_open).
+func _camp_here() -> String:
+	var region := _find_region()
+	return HighSierraCamps.camp_in(region.region_id) if region else ""
+
+
 func _find_region() -> Region:
 	var node := get_parent()
 	while node and not node is Region:
@@ -1092,6 +1098,7 @@ func interact(player: Player) -> void:
 		await DialogueBox.say_to(player, [{"speaker": character.display_name, "text": line}])
 	else:
 		var lines := Festivals.talk_to(character.id)
+		lines.append_array(Calendar.talk_to(character.id, character.display_name))
 		lines.append_array(BoardRequests.deliver(character.id))
 		lines.append_array(Rescues.talk_to(character.id))
 		lines.append_array(QuestLog.talk_to(character.id, character.display_name, places()))

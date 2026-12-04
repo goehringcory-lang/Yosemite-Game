@@ -1878,8 +1878,8 @@
 			"id": "may_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.4936,
-				37.8472
+				-119.4928,
+				37.84019
 			],
 			"name": "May Lake"
 		},
@@ -2472,8 +2472,8 @@
 			"id": "tenaya_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.456,
-				37.8325
+				-119.46159,
+				37.82766
 			],
 			"name": "Tenaya Lake"
 		},

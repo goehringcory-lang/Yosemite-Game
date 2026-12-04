@@ -387,6 +387,8 @@ static func distance_text(meters: float) -> String:
 ## The pixel in [param region] for a longitude/latitude: the inverse of
 ## Wayfinding.lonlat_of.
 static func local_of(region: Region, lonlat: Vector2) -> Vector2:
+	if GeoPins.has_pins(region.region_id):
+		return GeoPins.local_of(region.region_id, lonlat)
 	if region.map:
 		return region.map.lonlat_to_position(lonlat)
 	var anchor := region.geo_anchor

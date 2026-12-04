@@ -39,6 +39,13 @@ uniform vec2 other_parallax;
 uniform vec2 seam_point;
 uniform vec2 seam_normal;
 uniform float blend_width = 320.0;
+// The box the drop's marker covers, in this region's pixels (set from
+// data/park/vista_drops.json by SeamBackdrop.fit_vista; zero = unknown).
+// The painting is held so it covers all of the drop on screen, never its
+// last row or column smeared on (seen from beside an overlook, or from the
+// next map over).
+uniform vec2 drop_min = vec2(0.0);
+uniform vec2 drop_max = vec2(0.0);
 
 varying vec2 world;
 // Where this region's origin is in the world (the sprite stands on it).
@@ -64,6 +71,14 @@ void fragment() {
 			vec2 theirs = other_offset + (cam - other_anchor) * other_parallax;
 			float d = dot(cam + screen_size * 0.5 - seam_point, seam_normal);
 			pan = mix(pan, theirs, smoothstep(-blend_width, blend_width, d));
+		}
+		if (drop_max.x > drop_min.x) {
+			// the part of the drop on screen, which the painting must cover:
+			// its bottom and right ends no further than the painting's, its
+			// top and left no nearer (those win: the sky over the rim)
+			vec2 first = max(drop_min - cam, vec2(0.0));
+			vec2 last = min(drop_max - cam, screen_size);
+			pan = max(min(pan, size - last), -first);
 		}
 		vec2 p = clamp(screen + pan, vec2(0.5), size - 0.5);
 		vec3 col = texture(painting, p / size).rgb;

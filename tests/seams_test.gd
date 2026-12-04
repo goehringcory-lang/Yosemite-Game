@@ -122,6 +122,8 @@ func _ready() -> void:
 	_check_vistas()
 	_check_mountain_woods()
 	_check_joints()
+	_check_overlook_curtain()
+	_check_rims()
 	Engine.time_scale = 4.0
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
@@ -376,6 +378,67 @@ func _check_joints() -> void:
 	check(SeamBackdrop.joints_of([west, Rect2(4000, 0, 100, 100)] as Array[Rect2], depths).is_empty(), "nor between maps not side by side")
 	for r: Region in [tunnel, el_cap, meadow]:
 		r.free()
+
+
+## Tunnel View's far view seen from beside it (Bridalveil, to its east and
+## 192 px higher, as in the atlas): the camera sees past its top, so the woods
+## come down over the drop there instead of the painting hanging cut off
+## along a ruled line, the further the more it sees; the painting is told
+## where its drop ends, so it never smears its last rows on.
+func _check_overlook_curtain() -> void:
+	var tunnel: Region = (load("res://scenes/regions/tunnel_view.tscn") as PackedScene).instantiate()
+	var drop := SeamBackdrop.drop_of(tunnel)
+	check(drop.has_area() and drop.position.y <= 0.0 and drop.end.y > 500.0 and drop.end.y < 700.0,
+			"Tunnel View's far view is the top of its map (%s)" % drop)
+	SeamBackdrop.fit_vista(tunnel)
+	var mat := Seam.vista_material(tunnel)
+	check(mat.get_shader_parameter("drop_max") == drop.end, "and its painting knows where the drop ends")
+	var art := SeamBackdrop.vista_sprite(tunnel)
+	var map := Rect2(0, 0, 2048, 1408)
+	var east := Rect2(2048 - Seam.OVERLAP, -192, 2048, 1536)
+	var woods := SeamBackdrop.new()
+	add_child(woods)
+	var maps: Array[Rect2] = [map, east]
+	woods.cover(map.merge(east), maps, [], [], false, [], [[map, drop, art.texture, art.position, art.texture.get_size()]], [drop.end.y, 0.0])
+	check(woods._curtains.size() == 1, "woods wait to come down over the drop (%d)" % woods._curtains.size())
+	if woods._curtains.size() == 1:
+		var curtain: Array = woods._curtains[0]
+		check(curtain[2] == [1.0, 0.0, 0.0, 0.0], "from its top, the only edge facing the woods (%s)" % [curtain[2]])
+		check((curtain[0] as Node2D).material.get_shader_parameter("thin").y == Seam.OVERLAP,
+				"thinning out over Bridalveil's ground at its east edge")
+		check((curtain[4] as Array).size() > 10, "with trees standing on it (%d)" % (curtain[4] as Array).size())
+	check(woods._rims.is_empty(), "and no rim along a far view's top")
+	# seen only from inside the map, no curtain
+	woods.cover(map, [map] as Array[Rect2], [], [], false, [], [[map, drop, art.texture, art.position, art.texture.get_size()]], [drop.end.y])
+	check(woods._curtains.is_empty(), "none when the camera never sees past the map")
+	woods.queue_free()
+	tunnel.free()
+
+
+## A cliff painting's top that the woods face (the camera sees above it from
+## a higher map beside it) gets a ragged rim of forest floor, not a ruled
+## line: deeper and shallower by turns.
+func _check_rims() -> void:
+	var low := Rect2(0, 200, 2048, 1152)
+	var high := Rect2(-1984, 0, 2048, 1152)
+	var woods := SeamBackdrop.new()
+	add_child(woods)
+	var maps: Array[Rect2] = [low, high]
+	woods.cover(low.merge(high), maps, [], [], false, [], [], [300.0, 300.0])
+	var low_rims := woods._rims.filter(func(rim: Array) -> bool: return float(rim[1]) == low.position.y)
+	check(low_rims.size() == 1, "a rim along the lower painting's top (%d)" % low_rims.size())
+	if low_rims.size() == 1:
+		var depths: PackedFloat32Array = low_rims[0][2]
+		var lo := 1000.0
+		var hi := 0.0
+		for d in depths:
+			lo = minf(lo, d)
+			hi = maxf(hi, d)
+		check(lo >= SeamBackdrop.RIM_MIN and hi <= SeamBackdrop.RIM_MAX and hi - lo >= 10.0,
+				"ragged, %d to %d px deep" % [lo, hi])
+		check(float(low_rims[0][0]) <= 64.0 and float(low_rims[0][0]) + depths.size() * SeamBackdrop.RIM_COLUMN >= 2040.0,
+				"along all of it that faces the woods")
+	woods.queue_free()
 
 
 func _check_backdrop() -> void:

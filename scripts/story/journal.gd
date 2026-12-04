@@ -700,8 +700,10 @@ func _journal_page() -> void:
 	_on_the_trail()
 	_trail_stories()
 	_happenings_seen()
-	_calendar()
 	_rescue_log()
+	# what's on when, as far as you've heard (Calendar)
+	_begin_chapter("Calendar")
+	_calendar()
 
 
 # ---------------------------------------------------------------- the Overview
@@ -731,6 +733,14 @@ func _overview_page() -> void:
 	_line(_overview_footnote(), DIM)
 
 
+## What's next on the calendar, or how dates get on it.
+func _calendar_hint() -> String:
+	var next := Calendar.next_up()
+	if next.is_empty():
+		return "Read the bulletin boards for the park's seasons. People mention what's coming up, and the calendar keeps it."
+	return "Next: %s, %s (%s)." % [Calendar.headline(next.entry), _days_text(next.days), Calendar.when_short(next.entry)]
+
+
 ## A line under the Overview: how settled you are and how long you've been here.
 func _overview_footnote() -> String:
 	return "Today: %s. Lamon's place: %s." % [GameClock.get_date_string(), Camp.residency_name()]
@@ -758,6 +768,8 @@ func _overview_entries() -> Array[Dictionary]:
 	rows.append(_entry("Summits", Achievements.summit_count(), Achievements.SUMMITS.size(), "", _summit_hint(), Tab.LOGBOOK, "Climbs"))
 	rows.append(_entry("Vistas", Vistas.count(), Vistas.total(), "", _vista_hint(), Tab.LOGBOOK, "Views"))
 	rows.append(_entry("Landmarks", Landmarks.known_count(), 0, "%d seen" % Landmarks.known_count(), _landmark_hint(), Tab.LOGBOOK, "Places"))
+	var dates := Calendar.known_entries().size()
+	rows.append(_entry("Calendar", dates, 0, "%d date%s" % [dates, "" if dates == 1 else "s"], _calendar_hint(), Tab.JOURNAL, "Calendar"))
 	if Photos.has_camera():
 		rows.append(_entry("Photographs", Photos.listed_count(), Photos.SHOT_LIST.size(), "", "%d %s in the album. Raise the camera and open it to look through them." % [Photos.album.size(), "print" if Photos.album.size() == 1 else "prints"], Tab.LOGBOOK, "Views"))
 	rows.append(_entry("Achievements", Achievements.count(), Achievements.total(), "", _achievement_hint(), Tab.LOGBOOK, "Honors"))
@@ -1225,32 +1237,132 @@ static func _area_name(region_id: String) -> String:
 	return region_id.capitalize().replace("Of ", "of ")
 
 
-## The festivals (Festivals), soonest first.
+## The calendar (Calendar): what's next, then each season from this one
+## round the year, as a month grid with the dates you've heard of listed
+## under it. Nothing you haven't heard of shows.
 func _calendar() -> void:
-	_heading("Valley calendar")
-	_calendar_lines(Festivals.FESTIVALS.duplicate())
-	var camps: Array = Festivals.all().filter(func(f: Dictionary) -> bool: return f.has("camp"))
-	if not camps.is_empty():
-		_heading("High Sierra Camps calendar")
-		_calendar_lines(camps)
+	var next := Calendar.next_up()
+	if Calendar.known_entries().is_empty():
+		_line("Nothing pencilled in yet. Bulletin boards post the park's seasons, hosts mention their festivals, and people tell you when to come back.", DIM)
+	elif not next.is_empty():
+		_line("Next: %s, %s." % [Calendar.headline(next.entry), _days_text(next.days)], HEADING)
+	for k in 4:
+		var season := (GameClock.season + k) % 4
+		var year := GameClock.year + (1 if season < GameClock.season else 0)
+		_heading("%s, Year %d%s" % [GameClock.SEASON_NAMES[season], year, " (now)" if k == 0 else ""])
+		_body.add_child(_calendar_grid(season, k == 0))
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 2
+		_body.add_child(gap)
+		for item: Dictionary in _calendar_items(season):
+			var past: bool = k == 0 and item.until < GameClock.day
+			_swatch_line(item.text, item.color, DIM if past else Color.WHITE)
+			if item.sub != "":
+				_sub(item.sub)
 
 
-func _calendar_lines(festivals: Array) -> void:
-	festivals.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Festivals.days_until(a) < Festivals.days_until(b))
-	for festival: Dictionary in festivals:
-		var days := Festivals.days_until(festival)
-		var soon := "Today!" if days == 0 else ("Tomorrow" if days == 1 else "In %d days" % days)
-		var host := Festivals.host_of(festival)
-		_check_line(Festivals.went_this_year(festival.id), "%s · %s" % [festival.name, soon],
-			HEADING if days == 0 else Color.WHITE)
-		_sub("%s. Hosted by %s." % [Festivals.when_text(festival), host.display_name if host else festival.host])
-		if festival.id == "megatron" and Festivals.wants_boxes():
-			_sub("Haul %d flattened boxes up from the Valley's recycling cages (%d so far)." % [Festivals.boxes_wanted(), Inventory.count(Festivals.BOX)])
-		elif not Festivals.is_ready(festival) and festival.has("quest"):
-			var quest := QuestLog.get_quest(festival.quest)
-			if quest and not QuestLog.is_completed(quest.id):
-				var giver := QuestLog.get_character(quest.giver)
-				_sub("Needs \"%s\" first, from %s." % [quest.title, giver.display_name if giver else quest.giver])
+static func _days_text(days: int) -> String:
+	return "today" if days == 0 else ("tomorrow" if days == 1 else "in %d days" % days)
+
+
+## [param season]'s grid, with the known dates marked.
+func _calendar_grid(season: int, now: bool) -> CalendarGrid:
+	var grid := CalendarGrid.new()
+	var known := Calendar.known_entries()
+	for day in range(1, GameClock.DAYS_PER_SEASON + 1):
+		var marks: Array = []
+		var bars: Array = []
+		var tint := Color(0, 0, 0, 0)
+		for entry: Dictionary in known:
+			if entry.kind == Calendar.QUEST or entry.get("nightly", false) or not Calendar.covers(entry, season, day):
+				continue
+			if entry.kind == Calendar.SPAN and not Calendar.shows_in(entry, season):
+				continue
+			if entry.kind == Calendar.DAY:
+				marks.append(entry.color)
+			elif entry.kind == Calendar.SKY:
+				tint = Color(entry.color, 0.22)
+			else:
+				bars.append(entry.color)
+		bars.sort_custom(func(a: Color, b: Color) -> bool: return Calendar.SPAN_COLORS.values().find(a) < Calendar.SPAN_COLORS.values().find(b))
+		grid.days.append({"marks": marks, "bars": bars, "tint": tint})
+	grid.today = GameClock.day if now else 0
+	grid.past_before = GameClock.day if now else 0
+	return grid
+
+
+## The lines under [param season]'s grid, in day order: {text, sub, color,
+## until (the last day it's on, for dimming the ones gone by)}.
+func _calendar_items(season: int) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	var last := GameClock.DAYS_PER_SEASON
+	var season_name: String = GameClock.SEASON_NAMES[season]
+	for entry: Dictionary in Calendar.known_entries():
+		var heard := Calendar.heard(entry.id)
+		match entry.kind:
+			Calendar.DAY:
+				if entry.season != season:
+					continue
+				var where: String = entry.where
+				var sub := ("Hosted by %s, at %s." % [entry.host, where] if entry.host != "" and where != "" else (("At %s." % where) if where != "" else ""))
+				items.append({"at": entry.day, "until": entry.day, "color": entry.color,
+					"text": "%d · %s%s" % [entry.day, entry.name, ", " + entry.hours if entry.hours != "" else ""], "sub": sub if heard == "from " + entry.host else _with_heard(sub, heard)})
+			Calendar.SKY:
+				if entry.season != season:
+					continue
+				if entry.get("nightly", false):
+					items.append({"at": 0, "until": last, "color": entry.color,
+						"text": "Every night, %s · %s" % [entry.hours, entry.name], "sub": _with_heard(entry.note, heard)})
+				else:
+					items.append({"at": entry.from[1], "until": entry.to[1], "color": entry.color,
+						"text": "%d to %d · %s, %s" % [entry.from[1], entry.to[1], entry.name, entry.hours], "sub": _with_heard(entry.note, heard)})
+			Calendar.SPAN:
+				var hours: String = ", %s" % entry.hours if entry.has("hours") else ""
+				var opens: bool = entry.from[0] == season
+				var closes: bool = entry.to[0] == season
+				if opens and closes and entry.from[1] == 1 and entry.to[1] == last:
+					items.append({"at": 0, "until": last, "color": entry.color,
+						"text": "All %s · %s%s" % [season_name.to_lower(), entry.name, hours], "sub": _with_heard(entry.note, heard)})
+					continue
+				if opens:
+					items.append({"at": entry.from[1], "until": entry.to[1] if closes else last, "color": entry.color,
+						"text": "%d · %s %s%s (till %s %d)" % [entry.from[1], entry.name, Calendar._opens_word(entry.verb, entry.name.ends_with("s")), hours,
+							GameClock.SEASON_NAMES[entry.to[0]], entry.to[1]], "sub": _with_heard(entry.note, heard)})
+				if closes:
+					items.append({"at": entry.to[1], "until": entry.to[1], "color": entry.color,
+						"text": "%d · Last day: %s" % [entry.to[1], entry.name], "sub": ""})
+				if not opens and not closes and Calendar.covers(entry, season, 1) and Calendar.shows_in(entry, season):
+					items.append({"at": 0, "until": last, "color": entry.color,
+						"text": "All %s · %s%s" % [season_name.to_lower(), entry.name, hours], "sub": ""})
+			Calendar.QUEST:
+				if not season in entry.seasons:
+					continue
+				items.append({"at": last + 1, "until": last, "color": entry.color,
+					"text": "%s has something for you in %s" % [QuestLog._who_and_where(entry.quest_giver) if entry.has("quest_giver") else entry.name, season_name.to_lower()],
+					"sub": ""})
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at < b.at)
+	return items
+
+
+static func _with_heard(text: String, heard: String) -> String:
+	if heard == "":
+		return text
+	var told := "%s%s." % [heard.substr(0, 1).to_upper(), heard.substr(1)]
+	return "%s %s" % [text, told] if text != "" else told
+
+
+## A line with a small swatch of [param swatch] in front of it, the colour
+## its mark has on the grid.
+func _swatch_line(text: String, swatch: Color, color := Color.WHITE) -> void:
+	_line(text, color, INDENT)
+	var label := _body.get_child(_body.get_child_count() - 1) as Label
+	var box := ColorRect.new()
+	box.name = "Badge"
+	box.color = swatch
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.size = Vector2(6, 6)
+	box.position = Vector2(2, CHECK_TOP + 2)
+	label.add_child(box)
 
 
 ## How the photograph album (Photos) is coming along, once you have the

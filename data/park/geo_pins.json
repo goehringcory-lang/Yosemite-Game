@@ -1,0 +1,25 @@
+{
+	"_note": "Real spots in hand-laid areas drawn out of true (GeoPins, scripts/world/geo_pins.gd): pixel position in the region and real [longitude, latitude]. At least three per region; more pin it closer.",
+	"regions": {
+		"tenaya_lake": [
+			{"name": "Tenaya Lake", "at": [2064, 624], "lonlat": [-119.4550, 37.8300]},
+			{"name": "Olmsted Point parking", "at": [656, 1024], "lonlat": [-119.4850, 37.8112]},
+			{"name": "Olmsted Point overlook", "at": [432, 240], "lonlat": [-119.4862, 37.8088]},
+			{"name": "May Lake Road junction", "at": [176, 1168], "lonlat": [-119.4935, 37.8102]},
+			{"name": "May Lake Road, going north", "at": [192, 1472], "lonlat": [-119.4935, 37.8135]},
+			{"name": "Sunrise Lakes Trailhead", "at": [1104, 1072], "lonlat": [-119.4686, 37.8262]},
+			{"name": "Tenaya Creek outlet", "at": [1072, 688], "lonlat": [-119.4668, 37.8247]},
+			{"name": "East Beach", "at": [2832, 784], "lonlat": [-119.4436, 37.8378]},
+			{"name": "Tioga Road east", "at": [3200, 1216], "lonlat": [-119.4385, 37.8430]},
+			{"name": "Polly Dome", "at": [1616, 1456], "lonlat": [-119.4560, 37.8420]},
+			{"name": "Tenaya Canyon rim", "at": [400, 48], "lonlat": [-119.4880, 37.8060]}
+		],
+		"may_lake": [
+			{"name": "May Lake", "at": [1104, 688], "lonlat": [-119.4925, 37.8443]},
+			{"name": "May Lake High Sierra Camp", "at": [2256, 656], "lonlat": [-119.4893, 37.8440]},
+			{"name": "May Lake Trailhead", "at": [3152, 1808], "lonlat": [-119.4912, 37.8326]},
+			{"name": "Mount Hoffmann use trail", "at": [0, 864], "lonlat": [-119.5000, 37.8455]},
+			{"name": "Glen Aulin trail", "at": [2784, 0], "lonlat": [-119.4865, 37.8500]}
+		]
+	}
+}

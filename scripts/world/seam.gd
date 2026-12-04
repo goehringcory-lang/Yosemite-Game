@@ -43,10 +43,20 @@ var _blended_b: Region
 ## The two overlooks' far-view materials linked across this seam (see
 ## link_vistas), unlinked when it closes.
 var _linked: Array[ShaderMaterial] = []
+## The cliff wall paintings thinned out over the seam's band while it is
+## open: [Sprite2D, its own material, whether it was lit] (see _blend_walls).
+var _walls: Array = []
+## The far paintings hung past a map's edge (backdrop_unlit.gdshader) kept off
+## the other map while the seam is open: [Sprite2D, its own material].
+var _hung: Array = []
 
 ## The two maps overlap by this many pixels at a seam, and their painted
 ## grounds blend across the overlap (see seasonal_ground.gdshader).
 const OVERLAP := 64.0
+## A cliff wall painting thins out over the band like the ground under it.
+## The group the far paintings hung past a map's edge are in (see _hide_hung).
+const HUNG_GROUP := "hung_painting"
+const WALL_SHADER := preload("res://assets/shaders/seam_wall.gdshader")
 
 ## Each map is ringed by blocker cells just past its edge. Across a seam
 ## they are taken out all along the stretch of edge the two maps share (see
@@ -311,6 +321,8 @@ func open(region: Region) -> void:
 	mine.position -= offset
 	_blend(neighbor, point - offset - Vector2(side) * _overlap(), -side, mine, point - offset)
 	var shift := _along(offset)
+	_hide_hung(region, _past(neighbor_bounds(), side))
+	_hide_hung(neighbor, _past(mine, -side))
 	_open_rim(region, point, side, neighbor_bounds(), span)
 	_open_rim(neighbor, point - offset - Vector2(side) * _overlap(), -side, mine, span - Vector2(shift, shift))
 	link_vistas(region)
@@ -324,6 +336,19 @@ func close() -> void:
 				(ground.material as ShaderMaterial).set_shader_parameter("seam_on", false)
 	_blended_a = null
 	_blended_b = null
+	for wall in _walls:
+		var sprite := wall[0] as Sprite2D
+		if is_instance_valid(sprite):
+			sprite.material = wall[1]
+			if wall[2]:
+				sprite.set_meta("lit", true)
+			elif wall[1] == null:
+				LitSprites.attach_sprite(sprite)
+	_walls.clear()
+	for hung in _hung:
+		if is_instance_valid(hung[0]):
+			(hung[0] as Sprite2D).material = hung[1]
+	_hung.clear()
 	for mat in _linked:
 		mat.set_shader_parameter("linked", 0.0)
 	_linked.clear()
@@ -360,6 +385,96 @@ func _blend(r: Region, at: Vector2, edge: Vector2i, other: Rect2, origin: Vector
 		mat.set_shader_parameter("seam_span", Vector2(lo.y, hi.y) if axis == 0 else Vector2(lo.x, hi.x))
 		mat.set_shader_parameter("seam_origin", to_tex.call(origin))
 		mat.set_shader_parameter("seam_flip", edge == Vector2i.RIGHT or edge == Vector2i.DOWN)
+	_blend_walls(r, at, inner, other, origin, axis, edge)
+
+
+## [param other] stretched endlessly along the edge on [param edge]: all
+## that lies past that edge, from as deep as [param other] reaches back.
+static func _past(other: Rect2, edge: Vector2i) -> Rect2:
+	const FAR := 100000.0
+	if edge.x != 0:
+		return Rect2(other.position.x, -FAR, other.size.x, 2.0 * FAR)
+	return Rect2(-FAR, other.position.y, 2.0 * FAR, other.size.y)
+
+
+## Far paintings hung past [param r]'s map edge (May Lake's Mount Hoffmann,
+## Tuolumne's skyline: Sprite2Ds drawn with backdrop_unlit.gdshader, in the
+## group HUNG_GROUP) that
+## reach over [param other] (past the edge the next map lies on, in r's
+## coordinates) are kept off it while the seam is open, thinning out toward
+## the edge, rather than hanging over the next map's ground as a slab of sky
+## (or beside it over the woods). Put back in close().
+func _hide_hung(r: Region, other: Rect2) -> void:
+	if not r.is_inside_tree():
+		return
+	# tagged in their scenes, so this need not look through every prop
+	for node in r.get_tree().get_nodes_in_group(HUNG_GROUP):
+		var sprite := node as Sprite2D
+		if sprite == null or not r.is_ancestor_of(sprite):
+			continue
+		var own := sprite.material as ShaderMaterial
+		if sprite.texture == null or own == null or own.shader == null or not own.shader.resource_path.ends_with("backdrop_unlit.gdshader"):
+			continue
+		var to_r := r.get_global_transform().affine_inverse() * sprite.get_global_transform()
+		var rect := to_r * Rect2(Vector2.ZERO if not sprite.centered else -sprite.texture.get_size() / 2.0, sprite.texture.get_size())
+		if not rect.intersects(other):
+			continue
+		var to_sprite := to_r.affine_inverse()
+		var a: Vector2 = to_sprite * other.position
+		var b: Vector2 = to_sprite * other.end
+		if sprite.centered:
+			a += sprite.texture.get_size() / 2.0
+			b += sprite.texture.get_size() / 2.0
+		var mat := own.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("hide", Vector4(minf(a.x, b.x), minf(a.y, b.y), maxf(a.x, b.x), maxf(a.y, b.y)))
+		mat.set_shader_parameter("hide_soft", OVERLAP)
+		sprite.material = mat
+		_hung.append([sprite, own])
+
+
+## The cliff wall paintings of [param r] (Sprite2Ds named "...Wall", drawn
+## over the top of its map) that reach into the seam's band thin out over it
+## by the same dither as r's ground (see seam_wall.gdshader), so where the
+## ground gives way to the next map's the wall does too, instead of its top
+## lying over the next area along a ruled line (Merced Lake's wall at the
+## foot of the Fletcher Creek trail). Put back as they were in close().
+func _blend_walls(r: Region, at: Vector2, inner: Vector2, other: Rect2, origin: Vector2, axis: int, edge: Vector2i) -> void:
+	var band := Rect2(at, Vector2.ZERO).expand(inner)
+	for child in r.get_children():
+		var wall := child as Sprite2D
+		if wall == null or wall.texture == null or wall.centered or not String(wall.name).ends_with("Wall"):
+			continue
+		var rect := Rect2(wall.position, wall.texture.get_size() * wall.scale)
+		# the band's whole length along the edge, to test against the wall
+		var reach := band
+		if axis == 0:
+			reach = Rect2(Vector2(band.position.x, rect.position.y), Vector2(maxf(band.size.x, 1.0), rect.size.y))
+		else:
+			reach = Rect2(Vector2(rect.position.x, band.position.y), Vector2(rect.size.x, maxf(band.size.y, 1.0)))
+		if not rect.intersects(reach):
+			continue
+		var own: Material = wall.material
+		var lit := wall.has_meta("lit")
+		var mat := ShaderMaterial.new()
+		mat.shader = WALL_SHADER
+		if own is ShaderMaterial:
+			var normal = (own as ShaderMaterial).get_shader_parameter("normal_map")
+			if normal:
+				mat.set_shader_parameter("normal_map", normal)
+		var to_tex := func(p: Vector2) -> Vector2: return wall.to_local(r.to_global(p))
+		var a: Vector2 = to_tex.call(at)
+		var b: Vector2 = to_tex.call(inner)
+		var lo: Vector2 = to_tex.call(other.position)
+		var hi: Vector2 = to_tex.call(other.end)
+		mat.set_shader_parameter("seam_axis", axis)
+		mat.set_shader_parameter("seam_band", Vector2(a.x, b.x) if axis == 0 else Vector2(a.y, b.y))
+		mat.set_shader_parameter("seam_span", Vector2(lo.y, hi.y) if axis == 0 else Vector2(lo.x, hi.x))
+		mat.set_shader_parameter("seam_origin", to_tex.call(origin))
+		mat.set_shader_parameter("seam_flip", edge == Vector2i.RIGHT or edge == Vector2i.DOWN)
+		# off the lit list while it wears this, so LitSprites leaves it be
+		wall.remove_meta("lit")
+		wall.material = mat
+		_walls.append([wall, own, lit])
 
 
 ## Where both maps have an overlook showing the same far painting

@@ -7,8 +7,9 @@ extends RefCounted
 ## before dawn, everyone serving breakfast and dinner in the dining tent,
 ## the housekeeper making up the tent cabins in the morning and helping
 ## unload the mule string at the corral before lunch, the manager seeing to
-## the string, the guests and the orders. They're there only while the camps
-## are open (summer and the first days of fall).
+## the string, the guests and the orders. They're there only while their camp
+## is open (from its opening day in summer to the first days of fall; the
+## setup crew, CampSetupCrew, puts it up first).
 ##
 ## Their characters are data/characters/staff/hsc_<camp>_<role>.tres:
 ## invented people, not historical figures.
@@ -116,13 +117,13 @@ const CAMP_LINES := {
 
 
 ## Words for one crew member, said alongside their role's and camp's. May
-## Lake is run by Brian Shoor (manager) and Jen Shoor (cook), a couple: a nod
-## to the real Brian and Jen Shoor, asked for by Cory. Keep their lines warm
+## Lake is run by Brian Shoor (manager) and Jenn Shoor (cook), a couple: a nod
+## to the real Brian and Jenn Shoor, asked for by Cory. Keep their lines warm
 ## and about camp life; don't invent personal facts about them.
 const CREW_LINES := {
-	"hsc_may_lake_manager": ["Jen runs the kitchen, I run the rest. Between you and me, Jen runs me too.",
-		"If you need anything, ask me. If you need anything good, ask Jen.",
-		"Running a camp with your partner? Jen and I recommend it. Most days."],
+	"hsc_may_lake_manager": ["Jenn runs the kitchen, I run the rest. Between you and me, Jenn runs me too.",
+		"If you need anything, ask me. If you need anything good, ask Jenn.",
+		"Running a camp with your partner? Jenn and I recommend it. Most days."],
 	"hsc_may_lake_cook": ["Brian rings the bell, I make the dinner. Guess which one of us gets the thank-yous.",
 		"Brian's out front with the guests, I'm back here with the griddle. It works.",
 		"Tell Brian the soup was good. Brian will take the credit."],
@@ -233,7 +234,7 @@ static func plans() -> Dictionary:
 				continue
 			out[id] = {
 				"character": path,
-				"camps_open": true,
+				"camps_open": camp,
 				"rest": -1,
 				"home_at": day.home_at,
 				"stops": stops,

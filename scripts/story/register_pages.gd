@@ -171,6 +171,8 @@ const PAGES: Array[Dictionary] = [
 		"text": "Fall: hazelnuts in the shady woods, Mirror Lake dried back to sand and willow grass, and a valley getting ready for winter."},
 	{"quest": "ansel_winter_horsetail", "by": "Ansel Adams",
 		"text": "Winter: Bracebridge Hall lit at the Ahwahnee, and a late-February sunset turning Horsetail Fall to molten orange on El Capitan's east shoulder."},
+	{"quest": "fiore_beginners", "by": "Nic Fiore",
+		"text": "1947: came from Montreal to teach skiing at Badger Pass, saw the Valley walls, and asked where the beginners ski. Here, on a gentle hill, with somebody patient beside you."},
 ]
 
 
@@ -243,6 +245,7 @@ const HISTORY := {
 	"hill_painters_light": "Documented: Thomas Hill (1829–1908) built his Wawona studio in 1886 and painted Yosemite for decades, returning again and again to Bridalveil Fall and the view down the canyon. Dramatized: his errand for spring mist, and the golden warmth filter for your camera.",
 	"hill_last_canvas": "Documented: Hill kept painting at Wawona into his final years and left hundreds of Yosemite oils and field studies; his studio still stands in the Pioneer Yosemite History Center. Dramatized: the oil study he gives you for camp.",
 	"matthes_reading_ice": "Documented: François Matthes (1874–1948) mapped Yosemite Valley for the U.S. Geological Survey in 1905–1906 and published Geologic History of the Yosemite Valley (Professional Paper 160) in 1930, showing that both rivers and glaciers carved the valley. Dramatized: his hut at Glacier Point and sending you to sketch the valley walls.",
+	"fiore_beginners": "Documented: Nic Fiore (about 1920 to 2009), from Montreal, taught skiing for the Canadian army from 1940 and then in the Laurentians, and came to Badger Pass in 1947, at 27, to teach under ski school director Luggi Foeger. By his own story, on first seeing the Valley's walls he asked Foeger where the beginners ski. He directed the Yosemite ski school for about 45 years, was its ambassador from 2001 and retired in 2004; he and the school taught some 137,500 people to ski. He wrote So You Want to Ski (1965), ran dry-land ski schools in the 1950s and 1960s, and from 1966 also directed the High Sierra Camps in summer. Sources: California Outdoors Hall of Fame; Yosemite Winter Club obituary (SkiTrax, June 2009); Los Angeles Times obituary (June 2009). Dramatized: Foeger's laughing, the lesson on the green run, and Fiore's words here. He died in 2009, so his portrayal should be confirmed with his family.",
 	"matthes_glacial_erratic": "Documented: Matthes traced glacial erratics perched high on Yosemite's granite domes and ridges to prove how deep the Pleistocene ice had stood. Dramatized: his rock-reading lessons and your granite-reader skill.",
 }
 

@@ -324,6 +324,7 @@ func _on_day_started() -> void:
 	var festival := today()
 	if festival.is_empty():
 		return
+	Calendar.learn("festival:" + festival.id, "from the morning's news", true)
 	# after the night's page, so the morning note isn't lost under it
 	await get_tree().create_timer(4.0).timeout
 	get_tree().call_group("hud", "show_message", "Today: %s, %s." % [festival.name, hours_text(festival)])
@@ -435,7 +436,7 @@ static func is_ready(festival: Dictionary) -> bool:
 ## manager right now (its quest on, the camps open, the things in your
 ## pack), or {}.
 func delivery_at(camp: String) -> Dictionary:
-	if not HighSierraCamps.is_open():
+	if not HighSierraCamps.is_open(camp):
 		return {}
 	for festival: Dictionary in CAMP_FESTIVALS:
 		if festival.camp != camp or not festival.has("deliver") or QuestLog.is_unlocked(festival.ready):

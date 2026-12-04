@@ -130,6 +130,25 @@ var _places: Array = []
 ## against each other read as a torn picture; woods between them read as a
 ## wooded gully.
 var _joints: Array[Rect2] = []
+## Overlooks' far views (vista.gdshader drops) laid out here: [map, drop
+## (the marker's box), mask texture, its top-left, its drawn size] each,
+## in the same frame as the maps. Seen from beside the overlook, past the
+## map's edge, the painting would hang there cut off along a ruled line with
+## the woods above it; instead the woods come down over the drop as far as
+## the camera sees past that edge (see _curtain_reach).
+var _drops: Array = []
+## The curtains over them: [layer, rect it may cover, open sides (top,
+## right, bottom, left as 1.0/0.0), drop index] each, and what stands on
+## each, back to front.
+var _curtains: Array = []
+## The ragged rims along the tops of cliff paintings that face the woods:
+## [x from, map top, depths (one per RIM_COLUMN)] each. A painting's top is
+## a straight cut; the forest floor laid a ragged few pixels over it, with
+## the odd tree standing on it, makes it read as a wooded rim.
+var _rims: Array = []
+## How deep each map's cliff painting reaches (painting_depth), in the
+## maps' order; 0.0 for none.
+var _painted: Array = []
 ## What stands in the woods, back to front: [texture, top-left, tint] each.
 ## Under the maps, and over them.
 var _under: Array = []
@@ -242,14 +261,14 @@ func _notification(what: int) -> void:
 ## the woods still out of view) works new trees out a few rows a frame
 ## (layout_budget_usec) instead of all at once, which stalled a frame for up
 ## to 100 ms in Yosemite Village.
-func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false, joints: Array[Rect2] = []) -> void:
+func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false, joints: Array[Rect2] = [], drops: Array = [], painted: Array = []) -> void:
 	if not rect.has_area():
 		visible = false
 		set_process(false)
 		return
 	visible = true
 	set_process(true)
-	if rect == _rect and maps == _maps and skies == _skies and places == _places and joints == _joints \
+	if rect == _rect and maps == _maps and skies == _skies and places == _places and joints == _joints and drops == _drops and painted == _painted \
 			and (not _job.is_empty() or _look_key() == _look):
 		# wanted now (arriving, the view settling): the rows still to come
 		# are laid at once, so the woods aren't seen filling in
@@ -261,6 +280,8 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 	_maps = maps
 	_skies = skies
 	_joints = joints
+	_drops = drops
+	_painted = painted
 	_places = places
 	layouts += 1
 	if soon:
@@ -274,6 +295,7 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 ## the floor and shade change for that, not the trees). Woods being worked
 ## out a few rows a frame get their next rows.
 func _process(_delta: float) -> void:
+	_curtain_reach()
 	if not _job.is_empty():
 		var late := Time.get_ticks_msec() - int(_job.started) > LAYOUT_LATEST_MS
 		if _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
@@ -290,6 +312,8 @@ func _process(_delta: float) -> void:
 		_behind.queue_redraw()
 		_shadow.queue_redraw()
 		_band.queue_redraw()
+		for curtain: Array in _curtains:
+			(curtain[0] as Node2D).queue_redraw()
 		return
 	layouts += 1
 	_begin_layout()
@@ -384,8 +408,64 @@ static func painting_depth(region: Region) -> float:
 		var art := child as Sprite2D
 		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
 			continue
-		deepest = maxf(deepest, art.position.y + _drawn_height(art.texture) * art.scale.y)
+		var box: Array = _vista_data().get("drops", {}).get(art.texture.resource_path, [])
+		# an overlook's drop reaches as far as its far view does
+		var height := float(box[3]) if box.size() == 4 and _is_vista(art) else _drawn_height(art.texture)
+		deepest = maxf(deepest, art.position.y + height * art.scale.y)
 	return deepest
+
+
+static func _is_vista(art: Sprite2D) -> bool:
+	var mat := art.material as ShaderMaterial
+	return mat != null and mat.shader != null and mat.shader.resource_path.ends_with("vista.gdshader")
+
+
+## data/park/vista_drops.json (tools/seams/vista_drops.tscn).
+static func _vista_data() -> Dictionary:
+	if _drop_data == null:
+		_drop_data = {}
+		if FileAccess.file_exists(DROPS_PATH):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(DROPS_PATH))
+			if parsed is Dictionary:
+				_drop_data = parsed
+	return _drop_data
+
+
+## [param region]'s overlook drop: the sprite showing the far view, or null.
+static func vista_sprite(region: Region) -> Sprite2D:
+	for child in region.get_children():
+		var art := child as Sprite2D
+		if art and art.texture and not art.centered and _is_vista(art):
+			return art
+	return null
+
+
+## The box [param region]'s far view covers, in its own pixels, or an empty
+## Rect2 if it has none (or its drop isn't in vista_drops.json).
+static func drop_of(region: Region) -> Rect2:
+	var art := vista_sprite(region)
+	if art == null:
+		return Rect2()
+	var box: Array = _vista_data().get("drops", {}).get(art.texture.resource_path, [])
+	if box.size() < 4:
+		return Rect2()
+	var lo := art.position + Vector2(float(box[0]), float(box[1])) * art.scale
+	var hi := art.position + Vector2(float(box[2]), float(box[3])) * art.scale
+	return Rect2(lo, hi - lo)
+
+
+## Tells [param region]'s far view where its drop ends (vista.gdshader's
+## drop_min/drop_max, in the sprite's pixels), so seen from beside the
+## overlook the painting stops at the drop's edge instead of smearing its
+## last rows on.
+static func fit_vista(region: Region) -> void:
+	var art := vista_sprite(region)
+	var drop := drop_of(region)
+	if art == null or not drop.has_area() or not art.material is ShaderMaterial:
+		return
+	var mat := art.material as ShaderMaterial
+	mat.set_shader_parameter("drop_min", drop.position - art.position)
+	mat.set_shader_parameter("drop_max", drop.end - art.position)
 
 
 ## How far down [param tex] has anything drawn: a vista below an overlook is
@@ -395,6 +475,10 @@ static var _drawn_heights := {}
 static func _drawn_height(tex: Texture2D) -> float:
 	var key: Variant = tex.resource_path if tex.resource_path != "" else tex.get_instance_id()
 	if _drawn_heights.has(key):
+		return _drawn_heights[key]
+	var known: Dictionary = _vista_data().get("drawn", {})
+	if known.has(tex.resource_path):
+		_drawn_heights[key] = float(known[tex.resource_path])
 		return _drawn_heights[key]
 	var height := float(tex.get_height())
 	var img := tex.get_image()
@@ -415,6 +499,21 @@ static func _drawn_height(tex: Texture2D) -> float:
 ## a JOINT-wide column on each painted side, from that map's top down to its
 ## painting's foot.
 const JOINT := 112.0
+## The rims: columns this wide, each RIM_MIN..RIM_MAX deep (on the 2 px grain).
+const RIM_COLUMN := 8.0
+const RIM_MIN := 10.0
+const RIM_MAX := 30.0
+## A joint's sides and foot are ragged by up to this much.
+const JOINT_RAG := 12.0
+const JOINT_FOOT_RAG := 26.0
+## The curtain over an overlook's drop: the woods reach this many pixels in
+## from the map's edge for each pixel the camera sees past it, dithered over
+## the last CURTAIN_SOFT.
+const CURTAIN_K := 4.0
+const CURTAIN_SOFT := 48.0
+const CURTAIN_SHADER := preload("res://assets/shaders/drop_curtain.gdshader")
+const DROPS_PATH := "res://data/park/vista_drops.json"
+static var _drop_data = null
 static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in maps.size():
@@ -463,6 +562,10 @@ func _begin_layout() -> void:
 	_on_bands.clear()
 	_chunk(_band, [], _band_chunks)
 	_band.queue_redraw()
+	_rims.clear()
+	for curtain: Array in _curtains:
+		(curtain[0] as Node2D).queue_free()
+	_curtains.clear()
 	_look = _look_key()
 	queue_redraw()
 	_behind.queue_redraw()
@@ -493,6 +596,8 @@ func _begin_layout() -> void:
 	for joint in _joints:
 		if joint.has_area() and not _bands.has(joint):
 			_bands.append(joint)
+	_lay_rims()
+	_lay_curtains()
 	# the trees and brush of the woods nearest each map, by its height
 	var woods: Array = []
 	var brushes: Array = []
@@ -519,8 +624,10 @@ func _begin_layout() -> void:
 	# lies under a map: only the cells off them are looked at.
 	var first := Vector2i(floori(_area.position.x / SPACING) - 1, floori(_area.position.y / SPACING))
 	var last := Vector2i(floori(_area.end.x / SPACING) + 1, floori((_area.end.y + TALLEST) / SPACING))
+	var on_joints := []
+	_dress_joints(woods, brushes, kinds, on_joints)
 	_job = {"started": Time.get_ticks_msec(), "woods": woods, "brushes": brushes, "kinds": kinds, "under": [], "over": over,
-			"on_bands": [], "first": first, "last": last, "row": first.y, "below": _below_view(first.x, last.x + 1)}
+			"on_bands": on_joints, "first": first, "last": last, "row": first.y, "below": _below_view(first.x, last.x + 1)}
 
 
 ## Works the grid rows of [param job] out until all are done (true) or the
@@ -547,7 +654,11 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 				var cell := Vector2i(col, row)
 				var noise := _hash(cell)
 				var foot := _snap((Vector2(cell) + Vector2(0.2 + 0.6 * fmod(noise * 7.0, 1.0), 0.2 + 0.6 * fmod(noise * 13.0, 1.0))) * SPACING)
-				if _hash(cell + Vector2i(91, 7)) >= CLEARINGS and _in_woods(foot):
+				var curtain := _on_curtain(foot)
+				var banded := _on_band(foot)
+				# no clearings where the woods lie over a painting: a bare
+				# patch there shows the flat floor's edges
+				if (banded or _hash(cell + Vector2i(91, 7)) >= CLEARINGS) and _in_woods(foot):
 					var trees: Array[Texture2D] = woods[mini(_nearest(foot), woods.size() - 1)]
 					var tree: Texture2D = trees[int(noise * trees.size()) % trees.size()]
 					var size := tree.get_size()
@@ -555,8 +666,8 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 					if at.y >= _rect.end.y:
 						# too short to reach up into the view from there
 						continue
-					var item := [foot.y, tree, at, _shade(_gap(foot))]
-					var layer := 3 if _on_band(foot) else _standing(foot, Rect2(at, size))
+					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _gap_beside(foot, _drops[_curtains[curtain][3]][0]))]
+					var layer := 4 if curtain >= 0 else 3 if banded else _standing(foot, Rect2(at, size))
 					# one standing past the view is never drawn over a map:
 					# the camera can't look past that edge, and with no seam
 					# open nothing stands there
@@ -566,15 +677,17 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 						1: under.append(item)
 						2: over.append(item)
 						3: on_bands.append(item)
+						4: (_curtains[curtain][4] as Array).append(item)
 				var pick := _hash(cell + Vector2i(13, 57))
-				if pick < UNDERSTORY:
+				if pick < (UNDERSTORY + 0.25 if banded else UNDERSTORY):
 					var m := mini(_nearest(foot), brushes.size() - 1)
 					var brush: Array[Texture2D] = brushes[m]
 					var kind := int(pick / UNDERSTORY * brush.size()) % brush.size()
+					var plant_curtain := _on_curtain(_snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING))
 					var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
 					var plant: Texture2D = brush[kind]
 					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
-						(on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2])), _shade(_gap(root))])
+						(_curtains[plant_curtain][4] if plant_curtain >= 0 else on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2])), _shade(_gap(root))])
 		if Time.get_ticks_usec() >= until:
 			break
 	return job.row > last.y
@@ -589,6 +702,12 @@ func _finish_layout(job: Dictionary) -> void:
 	_chunk(_over, _fringe, _fringe_chunks)
 	_on_bands = _back_to_front(job.on_bands)
 	_chunk(_band, _on_bands, _band_chunks)
+	for curtain: Array in _curtains:
+		var chunks: Array[Node2D] = []
+		_chunk(curtain[0], _back_to_front(curtain[4]), chunks)
+		for part in chunks:
+			part.use_parent_material = true
+			part.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
 
 
 ## Hands [param items] to child canvas items of CHUNK each, in order, under
@@ -631,6 +750,14 @@ func _open_cells(from: int, row: int, count: int) -> Array[Vector2i]:
 		for band in _bands:
 			if band.position.y == map.position.y and top < band.end.y:
 				covered = _without(covered, Vector2i(floori(band.position.x / SPACING), ceili(band.end.x / SPACING)))
+		for rim: Array in _rims:
+			if float(rim[1]) == map.position.y and top < map.position.y + RIM_MAX:
+				var x0: float = rim[0]
+				covered = _without(covered, Vector2i(floori(x0 / SPACING), ceili((x0 + (rim[2] as PackedFloat32Array).size() * RIM_COLUMN) / SPACING)))
+		for curtain: Array in _curtains:
+			var c: Rect2 = curtain[1]
+			if top < c.end.y and top + SPACING > c.position.y:
+				covered = _without(covered, Vector2i(floori(c.position.x / SPACING), ceili(c.end.x / SPACING)))
 		for gone in covered:
 			runs = _without(runs, gone)
 	return runs
@@ -818,7 +945,7 @@ func _strip(map: Rect2, side: Vector2i, along: float, length: float, near: float
 ## True if a tree may stand at [param foot]: off every map, or on the
 ## painted sky along one's top.
 func _in_woods(foot: Vector2) -> bool:
-	if _on_band(foot):
+	if _on_band(foot) or _on_curtain(foot) >= 0:
 		return true
 	for map in _maps:
 		if map.has_point(foot):
@@ -843,6 +970,19 @@ func _nearest(foot: Vector2) -> int:
 func _gap(foot: Vector2) -> float:
 	var nearest := INF
 	for map in _maps:
+		var off := Vector2(maxf(maxf(map.position.x - foot.x, foot.x - map.end.x), 0.0), maxf(maxf(map.position.y - foot.y, foot.y - map.end.y), 0.0))
+		nearest = minf(nearest, off.length())
+	return nearest
+
+
+## How far [param foot] is from the nearest map other than [param own]
+## (standing on an overlook's drop, the woods there darken away from the
+## maps beside it as the woods past them do).
+func _gap_beside(foot: Vector2, own: Rect2) -> float:
+	var nearest := INF
+	for map in _maps:
+		if map == own:
+			continue
 		var off := Vector2(maxf(maxf(map.position.x - foot.x, foot.x - map.end.x), 0.0), maxf(maxf(map.position.y - foot.y, foot.y - map.end.y), 0.0))
 		nearest = minf(nearest, off.length())
 	return nearest
@@ -935,12 +1075,248 @@ func _on_band(foot: Vector2) -> bool:
 	for band in _bands:
 		if band.has_point(foot):
 			return true
+	for rim: Array in _rims:
+		var depths: PackedFloat32Array = rim[2]
+		var c := floori((foot.x - float(rim[0])) / RIM_COLUMN)
+		if c >= 0 and c < depths.size() and foot.y >= float(rim[1]) and foot.y < float(rim[1]) + depths[c]:
+			return true
 	return false
 
 
 func _draw_bands() -> void:
 	for band in _bands:
-		_band.draw_texture_rect(_floor, band, true)
+		if _joints.has(band):
+			_draw_joint(band)
+		else:
+			_band.draw_texture_rect(_floor, band, true)
+	for rim: Array in _rims:
+		var depths: PackedFloat32Array = rim[2]
+		var c := 0
+		while c < depths.size():
+			var run := 1
+			while c + run < depths.size() and depths[c + run] == depths[c]:
+				run += 1
+			_band.draw_texture_rect(_floor, Rect2(float(rim[0]) + c * RIM_COLUMN, float(rim[1]), run * RIM_COLUMN, depths[c]), true)
+			c += run
+
+
+## A joint's column of woods with ragged sides and foot (on the 2 px
+## grain), so it reads as a wooded gully between two cliffs, not a slab.
+## The side lying on a map's edge (where the other map's own column, or its
+## ground, carries on) stays straight.
+func _draw_joint(joint: Rect2) -> void:
+	var straight_left := false
+	var straight_right := false
+	for map in _maps:
+		if absf(map.position.x - joint.position.x) < 1.0 or absf(map.end.x - joint.position.x) < 1.0:
+			straight_left = true
+		if absf(map.end.x - joint.end.x) < 1.0 or absf(map.position.x - joint.end.x) < 1.0:
+			straight_right = true
+	var key := roundi(joint.position.x / 7.0)
+	var body_end := joint.end.y - JOINT_FOOT_RAG
+	var y := joint.position.y
+	while y < body_end:
+		var step := minf(8.0, body_end - y)
+		var row := floori(y / 8.0)
+		var left := 0.0 if straight_left else 2.0 * floorf(_hash(Vector2i(row, key)) * (JOINT_RAG / 2.0 + 1.0))
+		var right := 0.0 if straight_right else 2.0 * floorf(_hash(Vector2i(row, key + 3)) * (JOINT_RAG / 2.0 + 1.0))
+		_band.draw_texture_rect(_floor, Rect2(joint.position.x + left, y, joint.size.x - left - right, step), true)
+		y += step
+	# the foot, column by column
+	var x := joint.position.x + (0.0 if straight_left else JOINT_RAG)
+	var x_end := joint.end.x - (0.0 if straight_right else JOINT_RAG)
+	while x < x_end:
+		var w := minf(4.0, x_end - x)
+		var deep := 2.0 * floorf(_hash(Vector2i(floori(x / 4.0), key + 11)) * (JOINT_FOOT_RAG / 2.0 + 1.0))
+		if deep > 0.0:
+			_band.draw_texture_rect(_floor, Rect2(x, body_end, w, deep), true)
+		x += w
+
+
+## The woods over a joint stand closer than the grid's (a column a few
+## trees wide would otherwise show more bare floor than trees): a tree
+## every JOINT_TREES pixels or so, jittered, and brush along its ragged
+## sides and foot. [foot y, texture, top-left, tint] each, into [param out].
+const JOINT_TREES := Vector2(30.0, 36.0)
+func _dress_joints(woods: Array, brushes: Array, kinds: Array, out: Array) -> void:
+	for joint in _joints:
+		var m := mini(_nearest(joint.get_center()), woods.size() - 1)
+		var trees: Array[Texture2D] = woods[m]
+		var brush: Array[Texture2D] = brushes[mini(m, brushes.size() - 1)]
+		var kind_of: Array = kinds[mini(m, kinds.size() - 1)]
+		var key := roundi(joint.position.x / 5.0) + roundi(joint.position.y / 3.0) * 7
+		var y := joint.position.y + JOINT_TREES.y
+		var row := 0
+		while y < joint.end.y - 8.0:
+			var x := joint.position.x + (JOINT_TREES.x * 0.5 if row % 2 == 1 else 0.0) + 10.0
+			var col := 0
+			while x < joint.end.x - 6.0:
+				var n := _hash(Vector2i(col, row) + Vector2i(key, 313))
+				var foot := _snap(Vector2(x + (n - 0.5) * 14.0, y + (fmod(n * 7.0, 1.0) - 0.5) * 16.0))
+				if n > 0.12 and _in_woods(foot):
+					var tree: Texture2D = trees[int(fmod(n * 13.0, 1.0) * trees.size()) % trees.size()]
+					var size := tree.get_size()
+					out.append([foot.y, tree, foot - Vector2(size.x * 0.5, size.y - 8.0), _shade(_gap(foot) + 24.0)])
+				elif brush.size() > 0:
+					var k := int(fmod(n * 29.0, 1.0) * brush.size()) % brush.size()
+					var plant: Texture2D = brush[k]
+					out.append([foot.y, plant, foot - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kind_of[k][2])), BRUSH_LIGHT])
+				x += JOINT_TREES.x
+				col += 1
+			y += JOINT_TREES.y
+			row += 1
+		# brush along the foot, where the woods end on the painting
+		var bx := joint.position.x + 6.0
+		while bx < joint.end.x - 4.0 and brush.size() > 0:
+			var n := _hash(Vector2i(floori(bx / 18.0), key + 71))
+			var k := int(n * brush.size()) % brush.size()
+			var plant: Texture2D = brush[k]
+			var root := _snap(Vector2(bx, joint.end.y - JOINT_FOOT_RAG * 0.5 + (n - 0.5) * 10.0))
+			out.append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kind_of[k][2])), BRUSH_LIGHT])
+			bx += 16.0 + 8.0 * n
+
+
+## Lays the ragged rims along the tops of the cliff paintings that face the
+## woods (not an overlook's drop: the curtain covers that).
+func _lay_rims() -> void:
+	for i in mini(_maps.size(), _painted.size()):
+		if float(_painted[i]) <= 0.0 or _drop_on(i) >= 0:
+			continue
+		var map := _maps[i]
+		for stretch: Vector2 in _facing_woods(map, Vector2i.UP):
+			var from := floorf(stretch.x / RIM_COLUMN) * RIM_COLUMN
+			var depths := PackedFloat32Array()
+			var x := from
+			while x < stretch.y:
+				var n := _hash(Vector2i(floori(x / RIM_COLUMN), roundi(map.position.y) + 4111))
+				var m := _hash(Vector2i(floori(x / (RIM_COLUMN * 3.0)), roundi(map.position.y) + 977))
+				depths.append(RIM_MIN + 2.0 * floorf((0.55 * n + 0.45 * m) * ((RIM_MAX - RIM_MIN) / 2.0 + 1.0)))
+				x += RIM_COLUMN
+			if not depths.is_empty():
+				_rims.append([from, map.position.y, depths])
+
+
+## Which of the drops lies on map [param i], or -1.
+func _drop_on(i: int) -> int:
+	for d in _drops.size():
+		if (_drops[d][0] as Rect2) == _maps[i]:
+			return d
+	return -1
+
+
+## Lays a curtain of woods over each overlook drop that has an open edge (one
+## facing the woods, which the camera can see past): as deep in from that
+## edge as the woods may ever reach, given how far past it the view goes.
+func _lay_curtains() -> void:
+	var sides_of: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	for d in _drops.size():
+		var map: Rect2 = _drops[d][0]
+		var box: Rect2 = _drops[d][1]
+		var open := [0.0, 0.0, 0.0, 0.0]
+		var thin := Vector4.ZERO
+		var rect := Rect2()
+		for k in 4:
+			var side := sides_of[k]
+			var touches := false
+			var past := 0.0
+			match side:
+				Vector2i.UP:
+					touches = box.position.y <= map.position.y + 8.0
+					past = map.position.y - _rect.position.y
+				Vector2i.RIGHT:
+					touches = box.end.x >= map.end.x - 8.0
+					past = _rect.end.x - map.end.x
+				Vector2i.DOWN:
+					touches = box.end.y >= map.end.y - 8.0
+					past = _rect.end.y - map.end.y
+				Vector2i.LEFT:
+					touches = box.position.x <= map.position.x + 8.0
+					past = map.position.x - _rect.position.x
+			if not touches:
+				continue
+			var lo := box.position.x if side.y != 0 else box.position.y
+			var hi := box.end.x if side.y != 0 else box.end.y
+			var faces := false
+			for stretch: Vector2 in _facing_woods(map, side):
+				if stretch.y > lo and stretch.x < hi:
+					faces = true
+			if not faces:
+				# another map lies over this edge: the woods thin out
+				# across the overlap, as the two grounds do
+				thin[k] = Seam.OVERLAP
+				continue
+			if past <= 0.0:
+				continue
+			open[k] = 1.0
+			var depth := CURTAIN_K * past + CURTAIN_SOFT
+			var strip: Rect2
+			match side:
+				Vector2i.UP: strip = Rect2(box.position.x, box.position.y, box.size.x, minf(depth, box.size.y))
+				Vector2i.DOWN: strip = Rect2(box.position.x, maxf(box.end.y - depth, box.position.y), box.size.x, minf(depth, box.size.y))
+				Vector2i.LEFT: strip = Rect2(box.position.x, box.position.y, minf(depth, box.size.x), box.size.y)
+				_: strip = Rect2(maxf(box.end.x - depth, box.position.x), box.position.y, minf(depth, box.size.x), box.size.y)
+			rect = strip if not rect.has_area() else rect.merge(strip)
+		if not rect.has_area():
+			continue
+		var layer := Node2D.new()
+		layer.name = "Curtain%d" % d
+		layer.z_index = BAND_Z
+		layer.z_as_relative = false
+		layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		var mat := ShaderMaterial.new()
+		mat.shader = CURTAIN_SHADER
+		var mask: Texture2D = _drops[d][2]
+		mat.set_shader_parameter("mask", mask)
+		mat.set_shader_parameter("mask_at", _drops[d][3])
+		mat.set_shader_parameter("mask_size", _drops[d][4])
+		mat.set_shader_parameter("map_rect", Vector4(map.position.x, map.position.y, map.size.x, map.size.y))
+		mat.set_shader_parameter("soft", CURTAIN_SOFT)
+		mat.set_shader_parameter("thin", thin)
+		layer.material = mat
+		var floor_rect := rect
+		layer.draw.connect(func() -> void: layer.draw_texture_rect(_floor, floor_rect, true))
+		add_child(layer)
+		_curtains.append([layer, rect, open, d, []])
+	_curtain_reach()
+
+
+## Which curtain [param foot] stands on (its trees go there), or -1. Not too
+## near the drop's inner edges, where the rim is: a tree standing there
+## would show only its crown, over the far view.
+func _on_curtain(foot: Vector2) -> int:
+	for c in _curtains.size():
+		var rect: Rect2 = _curtains[c][1]
+		var map: Rect2 = _drops[_curtains[c][3]][0]
+		var keep := rect
+		if keep.position.x > map.position.x + 1.0:
+			keep = keep.grow_side(SIDE_LEFT, -40.0)
+		if keep.end.x < map.end.x - 1.0:
+			keep = keep.grow_side(SIDE_RIGHT, -40.0)
+		if keep.position.y > map.position.y + 1.0:
+			keep = keep.grow_side(SIDE_TOP, -40.0)
+		if keep.end.y < map.end.y - 1.0:
+			keep = keep.grow_side(SIDE_BOTTOM, -56.0)
+		if keep.has_point(foot):
+			return c
+	return -1
+
+
+## How far in each curtain's woods reach now: CURTAIN_K times how far the
+## view sees past each of its open edges.
+func _curtain_reach() -> void:
+	if _curtains.is_empty() or not is_inside_tree():
+		return
+	var viewport := get_viewport()
+	var view := global_transform.affine_inverse() * (viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect())
+	for curtain: Array in _curtains:
+		var map: Rect2 = _drops[curtain[3]][0]
+		var open: Array = curtain[2]
+		var reach := Vector4(
+				float(open[0]) * CURTAIN_K * maxf(0.0, map.position.y - view.position.y),
+				float(open[1]) * CURTAIN_K * maxf(0.0, view.end.x - map.end.x),
+				float(open[2]) * CURTAIN_K * maxf(0.0, view.end.y - map.end.y),
+				float(open[3]) * CURTAIN_K * maxf(0.0, map.position.x - view.position.x))
+		((curtain[0] as Node2D).material as ShaderMaterial).set_shader_parameter("reach", reach)
 
 
 func _draw_floor() -> void:
