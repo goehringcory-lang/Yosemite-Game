@@ -554,8 +554,17 @@ func _play_last_page() -> void:
 	check(after_epilogue >= 0 and lines.slice(after_epilogue + 1).all(func(l: Dictionary) -> bool: return l.text.begins_with("Still waiting: ")),
 		"the Register is finished, and the lost Guardian is still to find, with what the cave waits on (%s)" % lines.back().text)
 	check(QuestLog.write_final_entry(0).is_empty() and QuestLog.final_entry == 1, "the last page is written once")
+	# The Guardian's Rounds still wait for summer, and Clark says so before
+	# anything about the book (a quest you can still do comes first).
+	var rounds := QuestLog.waiting_for_season("galen_clark")
+	var waiting := QuestLog.talk_to("galen_clark")
+	check(rounds != null and waiting.size() >= 1 and waiting[0].text == rounds.out_of_season[0],
+		"after the last page, Clark still says when the Rounds can start")
+	# with nothing left waiting on him, he talks about the book
+	QuestLog.completed.append(rounds.id)
 	var after := QuestLog.talk_to("galen_clark")
 	check(after.size() == 2 and after[0].text == QuestLog.AFTER_LAST_PAGE[0], "Clark talks about the finished book")
+	QuestLog.completed.erase(rounds.id)
 	QuestLog.completed.append("tenaya_ahwahnee") # skipped by this shortcut through the story
 	var pages := RegisterPages.written()
 	check(pages.size() > 10 and pages[0].by == "Tenaya", "the Register is full, Tenaya's page at the front")
