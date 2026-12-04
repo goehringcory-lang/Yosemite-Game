@@ -375,7 +375,7 @@ script = ExtResource("4_n3x83")
 y_sort_enabled = true
 
 [node name="JunctionSign" type="StaticBody2D" parent="Entities" unique_id=1695505012]
-position = Vector2(1520, 736)
+position = Vector2(1456, 748)
 collision_mask = 0
 script = ExtResource("5_7py8n")
 title = "Big Oak Flat Road Junction"

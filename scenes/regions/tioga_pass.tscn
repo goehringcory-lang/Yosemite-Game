@@ -4089,7 +4089,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_fwqp5")
 
 [node name="RoadWall72" type="StaticBody2D" parent="Entities" unique_id=995739402]
-position = Vector2(2320, 1836.8)
+position = Vector2(2308, 1808.8)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RoadWall72" unique_id=1392338973]
@@ -4101,7 +4101,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_ajbi8")
 
 [node name="RoadWall88" type="StaticBody2D" parent="Entities" unique_id=1375984258]
-position = Vector2(2832, 1606.4)
+position = Vector2(2816, 1590.4)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RoadWall88" unique_id=819120380]

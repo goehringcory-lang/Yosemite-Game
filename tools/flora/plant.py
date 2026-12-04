@@ -285,7 +285,8 @@ class Area:
         c, d = int((x + half) // 8) + 1, int(y // 8) + 1
         if a < 0 or b < 0 or c > self.cw or d > self.ch or self.taken[b:d, a:c].any():
             return False
-        if self.g.kind(x - half, y) in NO_GO or self.g.kind(x + half, y) in NO_GO or self.g.kind(x, y - 8) in NO_GO:
+        if self.g.kind(x - half, y) in NO_GO or self.g.kind(x + half, y) in NO_GO or self.g.kind(x, y - 8) in NO_GO \
+                or self.g.kind(x, y + 6) in NO_GO:  # the road painter draws a few px past its tiles
             return False
         if tree:
             # a trunk: two tiles clear of anywhere people walk

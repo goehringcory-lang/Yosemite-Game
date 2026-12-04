@@ -35,7 +35,7 @@ A **region** is one map the player can be in: a mapgen hub, a hand-built area, a
 2. For the Valley floor, follow with `tools/hubs/finish_valley_floor.sh AREA...` (rivers meeting at seams, native ground, fishing holes).
 3. Add the region's exits, with spawn markers on the facing edges, and check them with `tests/stream_test`.
 4. Put people, climbs, stations in the story overlay, not the generated scene. Keep markers before NPCs.
-5. Trees and plants: `tools/flora/retree.py` and `plant.py` place species by life zone from `data/park/flora_zones.json`; `tools/flora/clear_spots.py` keeps things you use from being hidden behind plants (`hidden_spots_test`).
+5. Trees and plants: `tools/flora/retree.py` and `plant.py` place species by life zone from `data/park/flora_zones.json`; `tools/flora/clear_spots.py` keeps things you use from being hidden behind plants (`hidden_spots_test`); `tools/roads/road_clear.tscn` + `road_clear.py` move signs, lamps, benches and the like off the painted asphalt and out of volleyball courts, and take up plants standing on a road (`road_clear_test`).
 6. Run `tools/map/list_regions.tscn`, then the checks below.
 7. If the area has a landmark, vista, find, rock note or challenge, add it to the matching JSON in `data/park/`; IDs in these files are saved, never rename one.
 8. Register backcountry areas in the per-region checklist described in [TRAIL_NETWORK.md](TRAIL_NETWORK.md) and in `HighSierraCamps` if it is a camp.
@@ -51,7 +51,7 @@ A **region** is one map the player can be in: a mapgen hub, a hand-built area, a
 
 ## Tests that guard it
 
-`travel_test` (every hub loads with walkable spawn), `exit_access_test` (every region's arrival spot reaches every exit), `reach_everything_test` and `press_everything_test` (everything you can press can be walked to and pressed), `hidden_spots_test`, `geography_test`, `interiors_test`, `ground_art_test`, `flora_zones_test`, `living_test`, `trailheads_test`, `seams_test`, `stream_test`, `north_rim_test`, `white_wolf_test`, `lyell_canyon_test`, `clouds_rest_test` and the other per-area tests (each guards one build), plus `trail_network_test`.
+`travel_test` (every hub loads with walkable spawn), `exit_access_test` (every region's arrival spot reaches every exit), `reach_everything_test` and `press_everything_test` (everything you can press can be walked to and pressed), `hidden_spots_test`, `road_clear_test` (nothing standing on a road or in a court), `geography_test`, `interiors_test`, `ground_art_test`, `flora_zones_test`, `living_test`, `trailheads_test`, `seams_test`, `stream_test`, `north_rim_test`, `white_wolf_test`, `lyell_canyon_test`, `clouds_rest_test` and the other per-area tests (each guards one build), plus `trail_network_test`.
 
 ## Related
 

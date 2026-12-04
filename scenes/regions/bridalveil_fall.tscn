@@ -607,7 +607,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_xrn1d")
 
 [node name="FernSpringSign" type="StaticBody2D" parent="Entities" unique_id=1605341919]
-position = Vector2(176, 384)
+position = Vector2(216, 348)
 collision_mask = 0
 script = ExtResource("5_jjbwp")
 title = "Fern Spring"
@@ -631,7 +631,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_rhm8m")
 
 [node name="ElCapViewSign" type="StaticBody2D" parent="Entities" unique_id=1799849289]
-position = Vector2(1424, 416)
+position = Vector2(1456, 440)
 collision_mask = 0
 script = ExtResource("5_jjbwp")
 title = "El Capitan"
@@ -667,7 +667,7 @@ position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_47cwy")
 
 [node name="CathedralBeachTable1" type="StaticBody2D" parent="Entities" unique_id=1103347979]
-position = Vector2(2000, 160)
+position = Vector2(2000, 172)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralBeachTable1" unique_id=1320149574]
@@ -691,7 +691,7 @@ position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_q6aos")
 
 [node name="CathedralBeachBearBox" type="StaticBody2D" parent="Entities" unique_id=76080575]
-position = Vector2(1840, 192)
+position = Vector2(1840, 208)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralBeachBearBox" unique_id=1147572843]
