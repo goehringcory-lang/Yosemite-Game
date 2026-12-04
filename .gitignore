@@ -17,3 +17,7 @@ __pycache__/
 
 # Vista painter's downloads (USGS lidar, terrain tiles, land cover)
 /tools/vistas/cache/
+
+# Vista bakes are WebP; PNGs here are leftovers of an older bake format
+/assets/vistas/**/*.png
+/assets/vistas/**/*.png.import
