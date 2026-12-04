@@ -52,10 +52,9 @@ func _ready() -> void:
 		add_child(EyeShine.new())
 
 
-## A shadow on the ground under it, [param w] wide.
+## A soft oval shadow on the ground under it, [param w] wide.
 func draw_shadow(w: float) -> void:
-	draw_rect(Rect2(Vector2(-w / 2.0, -3), Vector2(w, 3)), Color(0, 0, 0, 0.18))
-	draw_rect(Rect2(Vector2(-w / 2.0 + 3, -1), Vector2(w - 6, 2)), Color(0, 0, 0, 0.12))
+	GroundShadow.oval(self, Vector2.ZERO, w)
 
 
 ## Draws [param src] from [param sheet] with its feet on its position (or

@@ -42,7 +42,8 @@ func _draw() -> void:
 		draw_frame(SHEET, Rect2(_fawn_x(fawn), coat * FRAME.y, FAWN_FRAME.x, FAWN_FRAME.y))
 		return
 	var frame: int = WALK[step]
-	var lift := 0.0
+	# the body rises a pixel as the legs pass under it
+	var lift := 1.0 if frame == 5 else 0.0
 	if state == "forage":
 		frame = 6 if flick else 2
 	elif state == "watch":
