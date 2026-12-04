@@ -18,7 +18,9 @@ env:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # The suite now takes 50-60 minutes on main (171 tests plus the two
+    # windowed runs), so 60 cut the last step off; 80 leaves room.
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
 

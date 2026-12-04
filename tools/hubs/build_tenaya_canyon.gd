@@ -111,7 +111,9 @@ func _tenaya_canyon() -> void:
 	_bridge(37, 19, 23, 2)
 	_bridge(36, 24, 28, 2)
 	# Past the bridges, a last stretch of gravel bank to the end of the trail,
-	# and past the cairn a faint path on into the boulders: Crow's Camp.
+	# and past the cairn only the creek bank on into the boulders: Crow's Camp
+	# is a secret, so no trail and no "path" in the exit's label (that would
+	# draw a trail, a fingerpost and a "?" to it; see Wayfinding.SECRET).
 	_path([Vector2(39, 20), Vector2(42, 18.5)], 1, Terrain.SAND, 0.2)
 	_path([Vector2(42, 18.5), Vector2(44, CROW_ROW), Vector2(CW, CROW_ROW)], 2, Terrain.SAND, 0.2)
 	# The Snow Creek Trail: up from the junction to the foot of the wall.
@@ -140,7 +142,7 @@ func _tenaya_canyon() -> void:
 	_trail_door("SnowCreekTrail", foot(22, foot_y), "Snow Creek Trail, up the switchbacks to the rim",
 		SSCENE, "switchbacks", 60)
 	sign_prop("Cairn", B + "crow_cairn.png", foot(43, CROW_ROW - 1), Vector2(12, 5), "Another cairn",
-		"The same five flat stones, at the very end of the trail. Past them a faint path goes on up the creek, into the boulders.")
+		"The same five flat stones, at the very end of the trail. Beyond them there's no trail at all, only the creek going on up into the boulders.")
 	_dress_canyon()
 	marker("arrival", 6, NORTH_ROW)
 	marker("west", 2, NORTH_ROW)
@@ -157,7 +159,7 @@ func _tenaya_canyon() -> void:
 	place("Half Dome", 22, CH - 1, 0)
 	region_exit("ToMirrorLake", tile_pos(-0.5, NORTH_ROW), Vector2(12, 48), "Mirror Lake", "mirror_lake", "tenaya_canyon")
 	region_exit("ToMirrorLakeSouth", tile_pos(-0.5, SOUTH_ROW), Vector2(12, 48), "Mirror Lake, the south side", "mirror_lake", "tenaya_canyon_south")
-	region_exit("ToCrowsCamp", tile_pos(CW - 0.5, CROW_ROW + 0.5), Vector2(12, 48), "A faint path up Tenaya Creek", "crows_camp", "west")
+	region_exit("ToCrowsCamp", tile_pos(CW - 0.5, CROW_ROW + 0.5), Vector2(12, 48), "Up Tenaya Creek, into the boulders", "crows_camp", "west")
 	_finish(CSCENE, 2.0)
 
 

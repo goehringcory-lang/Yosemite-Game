@@ -54,12 +54,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_b.png" id="flora_tree_sugar_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x272_0.png" id="61_em2ez"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x272_1.png" id="62_f01ot"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x272_2.png" id="63_qghop"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x272_3.png" id="64_q0x50"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x272_4.png" id="65_b366q"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x272_5.png" id="66_8sh0i"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uawcy"]
 size = Vector2(32, 8)
@@ -1170,31 +1164,6 @@ animations = [{
 "speed": 10.0
 }]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_heeri"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("61_em2ez")
-}, {
-"duration": 1.0,
-"texture": ExtResource("62_f01ot")
-}, {
-"duration": 1.0,
-"texture": ExtResource("63_qghop")
-}, {
-"duration": 1.0,
-"texture": ExtResource("64_q0x50")
-}, {
-"duration": 1.0,
-"texture": ExtResource("65_b366q")
-}, {
-"duration": 1.0,
-"texture": ExtResource("66_8sh0i")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 10.0
-}]
 
 [node name="YosemitePoint" type="Node2D" unique_id=86047413]
 y_sort_enabled = true
@@ -6500,15 +6469,8 @@ centered = false
 
 [node name="YosemiteCreekFall" type="AnimatedSprite2D" parent="." unique_id=731252642]
 z_index = -7
-position = Vector2(1844, 1440)
+position = Vector2(1790, 1426)
 sprite_frames = SubResource("SpriteFrames_nb2p6")
-autoplay = "default"
-centered = false
-
-[node name="UpperYosemiteFallTop" type="AnimatedSprite2D" parent="." unique_id=364261036]
-z_index = -7
-position = Vector2(1806, 1536)
-sprite_frames = SubResource("SpriteFrames_heeri")
 autoplay = "default"
 centered = false
 

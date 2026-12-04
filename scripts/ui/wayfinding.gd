@@ -36,6 +36,9 @@ const MOST_UNKNOWN := 2
 ## An undiscovered place gets a "?" when it's off screen but this close, in
 ## pixels; an unwalked area off the edge, when its seam is this close.
 const UNKNOWN_NEAR := 1600.0
+## Secret areas: no "?" ever points the way to them or to a place in them.
+## Crow's Camp is found by following the creek on past the last cairn.
+const SECRET := ["crows_camp"]
 ## Roughly how many meters one pixel of a hand-made Valley area covers,
 ## measured from the distance between neighboring areas' geo anchors.
 const METERS_PER_PIXEL := 0.46
@@ -186,7 +189,7 @@ func _unknowns(world: Node, region: Region, at: Vector2, view: Rect2) -> Array[D
 	var seen_targets := {}
 	for exit in Seam.candidates(region) if not region.has_meta("seam_exits") else region.get_meta("seam_exits"):
 		var target: String = exit.target_region
-		if seen_targets.has(target):
+		if seen_targets.has(target) or target in SECRET:
 			continue
 		seen_targets[target] = true
 		var key := Discoveries.key_for(target, _region_name(target))
@@ -206,7 +209,7 @@ func _unknowns(world: Node, region: Region, at: Vector2, view: Rect2) -> Array[D
 	for pair: Array in places:
 		var r: Region = pair[0]
 		var place: Place = pair[1]
-		if place.radius <= 0.0 or place.display_name == r.display_name:
+		if place.radius <= 0.0 or place.display_name == r.display_name or r.region_id in SECRET:
 			continue
 		var key := Discoveries.key_for(r.region_id, place.display_name)
 		if Discoveries.is_found(key) or not _listed(key):

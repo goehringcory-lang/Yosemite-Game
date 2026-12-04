@@ -83,6 +83,10 @@ func _ready() -> void:
 			# the store sells sun hats and caps too (Wardrobe)
 			check(item != null and item.icon != null, "%s is something to wear, with an icon" % offer2.id)
 			continue
+		if offer2.id == "whiskey":
+			# ...and the bottle of whiskey for Cobble's toast (not food)
+			check(item != null and item.icon != null, "whiskey is on the shelf, with an icon")
+			continue
 		check(item != null and item.icon != null and FoodDB.energy(offer2.id) > 0, "%s is a real food with an icon" % offer2.id)
 		check(offer2.price > FoodDB.energy(offer2.id), "%s costs more energy than it gives" % offer2.id)
 

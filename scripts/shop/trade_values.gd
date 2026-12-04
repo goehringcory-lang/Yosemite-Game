@@ -32,7 +32,7 @@ const MEAL_SHARE := 0.8
 const ACORN_CHAIN := {"black_oak_acorn": 3, "acorn_flour": 8, "leached_acorn_meal": 15}
 ## Items with a value of their own, whatever else they are.
 const SET_VALUES := {"king_cobra": 20, "litter": 0,
-	# a bottle of whiskey off the Village Store shelf (Cobble's toast)
+	# a bottle of whiskey off the Curry and Village Store shelves (Cobble's toast)
 	"whiskey": 30,
 	# Curios found off the trail (hidden finds): odd old things people
 	# collect. Climbers want the piton and the headlamp.
