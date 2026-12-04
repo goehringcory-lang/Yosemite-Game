@@ -7,10 +7,14 @@ West to east, left to right as the map runs: Mount Hoffmann far off at the
 west end, a low ridge of granite domes behind the meadow, the jagged teeth
 of Ragged Peak, White Mountain, the broad granite block of Mount Conness,
 and at the east end the rust-red metamorphic summits of Mount Dana and
-Mount Gibbs over Tioga Pass. Three layers, farthest first, each hazier and
-bluer the farther it is: the high peaks with their snowfields, a forested
-middle ridge with granite outcrops, and the near forest's crowns along the
-bottom (most of which hide behind the map's own trees).
+Mount Gibbs over Tioga Pass. Four layers, farthest first, each hazier and
+bluer the farther it is: the high peaks with their snowfields, fading into
+a pale haze at their feet; a far blue ridge; a forested middle ridge with
+granite outcrops, lit along its crest; and the near forest's crowns along
+the bottom (most of which hide behind the map's own trees). Colours shift
+hue with the light like the rest of the 32px art: granite cream in the sun
+and violet-blue in shade, snow blue in shade, forest from deep teal to a
+sunlit yellow-green.
 
 Two pictures: summer (snow left in the high gullies) and winter (spring and
 winter: deep snow on everything above the trees). Painted at the art's
@@ -36,15 +40,27 @@ SKY_TOP = (0x4A, 0x80, 0xA5)  # the seam backdrop's sky (scripts/world/seam_back
 SKY_LOW = (0x9C, 0xBF, 0xD6)
 
 # the far peaks: granite, and Dana and Gibbs's red metamorphic rock
-GRANITE = {"lit": [(0xC9, 0xD0, 0xD8), (0xB4, 0xBE, 0xCA)], "shade": [(0x8E, 0x9C, 0xB0), (0x7A, 0x89, 0xA0)]}
-RED = {"lit": [(0xB8, 0x95, 0x86), (0xA4, 0x82, 0x78)], "shade": [(0x82, 0x70, 0x76), (0x6E, 0x60, 0x6A)]}
-SNOW = {"lit": (0xF2, 0xF6, 0xFA), "shade": (0xC2, 0xD0, 0xE2), "edge": (0xA6, 0xB6, 0xCC)}
-RIM = (0x6A, 0x7A, 0x92)
-# the middle ridge, bluer for the distance
-MID = {"forest": [(0x3A, 0x55, 0x58), (0x45, 0x62, 0x62), (0x52, 0x70, 0x6A)],
-       "rock": [(0x9A, 0xA8, 0xB4), (0x7E, 0x8E, 0x9E)], "snow": (0xD8, 0xE2, 0xEC)}
-# the near crowns, the scene's lodgepole greens a little hazed
-NEAR = [(0x18, 0x30, 0x24), (0x22, 0x40, 0x2C), (0x30, 0x52, 0x36), (0x3E, 0x62, 0x3E)]
+GRANITE = {"lit": [(0xE4, 0xDF, 0xD6), (0xD0, 0xCC, 0xC6)], "shade": [(0x90, 0x94, 0xBA), (0x7A, 0x7E, 0xA8)]}
+RED = {"lit": [(0xCC, 0x96, 0x7E), (0xB4, 0x80, 0x6E)], "shade": [(0x88, 0x6C, 0x88), (0x72, 0x5C, 0x78)]}
+SNOW = {"lit": (0xFA, 0xF8, 0xF2), "shade": (0xBC, 0xC8, 0xEA), "edge": (0x9C, 0xAA, 0xD6)}
+RIM = (0xF4, 0xEE, 0xE2)  # the sunlit edge along every crest
+# the haze the far peaks fade into at their feet (the sky near the horizon)
+HAZE = (0xB2, 0xCC, 0xE0)
+# a far ridge between the peaks and the forest, blue with distance
+FAR = {"body": (0x7C, 0x9C, 0xBA), "lit": (0x94, 0xB2, 0xC8), "snow": (0xD4, 0xE0, 0xF0)}
+# the middle ridge, bluer for the distance, lit along its crest
+MID = {"forest": [(0x2C, 0x56, 0x5C), (0x38, 0x66, 0x64), (0x4C, 0x7C, 0x6C)], "tip": (0x6C, 0x96, 0x72),
+       "rock": [(0xB8, 0xBA, 0xD0), (0x90, 0x94, 0xB4)], "snow": (0xDA, 0xE4, 0xF2)}
+# the near crowns, the scene's lodgepole greens: deep teal shade to sunlit tips
+NEAR = [(0x10, 0x2C, 0x2A), (0x18, 0x40, 0x30), (0x2A, 0x5C, 0x36), (0x4E, 0x80, 0x3E), (0x7C, 0xA2, 0x48)]
+
+
+def _haze(col, f: float, x: int, y: int):
+    """col faded toward the horizon haze by f (0..1), in three dithered steps."""
+    d = ((x & 1) * 2 + (y & 1)) / 4.0 - 0.375
+    step = min(3, max(0, int(f * 3 + 0.5 + d * 0.5)))
+    k = step / 3.0 * 0.6
+    return tuple(int(round(col[i] + (HAZE[i] - col[i]) * k)) for i in range(3))
 
 # [centre x, height above the foot, half-width, roundness, jag, rock]
 # heights in art rows above row H (the bottom); roundness is the power of
@@ -151,9 +167,19 @@ def paint(winter: bool) -> Image.Image:
                     col = SNOW["lit" if lit else "shade"]
                     if not winter and depth > reach - 2:
                         col = SNOW["edge"]
-            rgb[y, x] = col
+            # the lower the rock, the more air in front of it
+            rgb[y, x] = _haze(col, min(1.0, max(0.0, (y - (H - 112)) / 50.0)), x, y)
         if 0 <= top < H:
             rgb[top, x] = SNOW["lit"] if (winter and owner[x] >= 0) else RIM
+    # a far ridge in front of the peaks' feet: one hazy blue, lit on its crest
+    for x in range(W):
+        ftop = 70 + (_noise(x / 55.0, 41) - 0.5) * 14 + (_noise(x / 13.0, 42) - 0.5) * 4
+        top = H - int(ftop)
+        for y in range(max(0, top), H):
+            c = FAR["lit"] if y - top < 1 else FAR["body"]
+            if winter and y - top < 2:
+                c = FAR["snow"]
+            rgb[y, x] = c
     # the middle ridge: lower, forested, granite outcrops, hazed
     for x in range(W):
         mtop = 60 + (_noise(x / 70.0, 21) - 0.5) * 28 + (_noise(x / 17.0, 22) - 0.5) * 8
@@ -168,7 +194,9 @@ def paint(winter: bool) -> Image.Image:
                 if winter and depth < 4:
                     c = MID["snow"]
             else:
-                c = MID["forest"][2 if depth < 2 and _hash(x, 24) > 0.5 else (1 if _hash(x // 2, y // 2, 25) > 0.5 else 0)]
+                c = MID["forest"][2 if depth < 3 and _hash(x, 24) > 0.35 else (1 if _hash(x // 2, y // 2, 25) > 0.5 else 0)]
+                if depth < 1:
+                    c = MID["tip"]
                 # winter: snow lying on the crest and in the clearings
                 if winter and (depth < 2 or _hash(x, y // 2, 26) > 0.86):
                     c = MID["snow"]
@@ -179,7 +207,7 @@ def paint(winter: bool) -> Image.Image:
             if x % 3 == 1:
                 for k in range(tip):
                     if 0 <= top - 1 - k < H:
-                        rgb[top - 1 - k, x] = MID["forest"][0]
+                        rgb[top - 1 - k, x] = MID["tip"] if k == tip - 1 else MID["forest"][1]
     # the near forest: crowns along the bottom
     for x in range(W):
         ntop = 30 + (_noise(x / 25.0, 31) - 0.5) * 14
@@ -190,6 +218,8 @@ def paint(winter: bool) -> Image.Image:
         top -= max(0, tip - off * 2)
         for y in range(max(0, top), H):
             k = 3 if (y - top < 2 and x % 5 <= 2) else (2 if x % 5 <= 1 else (1 if _hash(x, y // 3, 33) > 0.4 else 0))
+            if y - top < 1 and x % 5 <= 1:
+                k = 4
             rgb[y, x] = NEAR[k]
     a = np.dstack([rgb, al])
     return Image.fromarray(a.repeat(2, 0).repeat(2, 1), "RGBA")
