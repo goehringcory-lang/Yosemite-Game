@@ -60,6 +60,38 @@ natively by `tools/art32/ground32/` and their parked cars by
 uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
 with in-between steps, so a meadow or a river reads as one calm surface.
 
+### The ground's finish (`ground32/finish.py`, `richen.py`)
+
+The ground is held to the bar of a hand-placed pixel-art ground: rich,
+readable colour and crisp edges between kinds, not a noisy wash.
+
+- **Colour.** `richen.py` made every ground ramp richer once (December
+  2026): more colour in the turf and the warm dirt of trails, camps and sand,
+  shadows turning cool (greens toward blue-green, browns toward red-brown,
+  granite toward slate) and lights turning warm, with a little more spread.
+  Each new colour is eased back until `seasonal_ground.gdshader` still sorts
+  it as before (grass, water, flower dot), so seasons, wind and snow treat it
+  the same; the shader's `TRAIL_RAMP` follows the trail ramp. Water, lakes,
+  asphalt, concrete and bridge planks keep their colours.
+- **Edges.** `finish.py` runs at the end of `paint.py`: an art pixel of dark
+  lip along the bottom of turf where it meets bare ground, a lit top edge, a
+  shadow cast two art pixels onto the dirt below (light from the upper
+  left), a soft outline on the other sides, slabs of granite and hornfels
+  rimmed light above and dark below, and a worn lip just inside a trail
+  through bare ground. Lone blades and pebbles don't make edges (the kinds
+  are smoothed first) and blades over an edge stay on top of it.
+- **Calm.** Inside each kind of turf or bare ground the one-step wobbles of
+  tone become broad patches of one tone, the tufts gather in clumps with
+  plain sward between, and about half the pebbles on bare ground are swept
+  off in patches, so the motifs read on a quiet ground.
+
+Grounds painted before it are brought up to date in place, without the
+dump (`python3 tools/art32/ground32/finish.py [PNG ...]`, then `normals.py`
+on them): old ramp colours become the same step of the new ramp and the
+finish runs once; a ground with no old colours is left alone, so running it
+twice changes nothing. Tuolumne Meadows and Tenaya Lake keep their own
+ground (`tools/hubs/tuolumne_ground.gd`).
+
 ## The real park
 
 The trees are painted natively at 32px as their real species by

@@ -28,6 +28,10 @@ motifs rather than noise:
   it, and lake and river shores wander a few pixels (see _shore_mask).
 - A shadow under every tree, building, rock, car and bench, cast down and to
   the right (the light is from the upper left), on the ground's own ramps.
+- A finish over it all (finish.py): an art pixel of dark lip under turf where
+  it meets bare ground, a lit top edge, a shadow cast onto the dirt below,
+  slabs rimmed light above and dark below, a worn lip along trails, and the
+  small wobbles of tone flattened so tufts gather in clumps on quiet ground.
 
 Tuolumne Meadows and Tenaya Lake keep their own ground; own_roads.py paints
 their roads the way this paints everyone else's.
@@ -54,6 +58,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 
 import field as F  # noqa: E402
+import finish as FIN  # noqa: E402
 import granite  # noqa: E402
 import roads as RD  # noqa: E402
 import shadows  # noqa: E402
@@ -907,7 +912,9 @@ class Painter:
             o = o * (1.0 - 0.16 * k) + np.array([18, 22, 40], np.float32) * 0.06 * k
             out[over_m] = np.clip(o, 0, 255).astype(np.uint8)
         rgba = np.concatenate([out, np.full((H, W, 1), 255, np.uint8)], axis=2)
-        big = scale2x(rgba)
+        # the finish: dark lips, lit rims and cast shadows where turf, bare
+        # ground and rock meet, and calmer tone inside each (finish.py)
+        big = FIN.finish(scale2x(rgba))
         print(f"  {self.id}: painted {W * 2}x{H * 2} in {time.time() - t0:.1f}s")
         return big
 
