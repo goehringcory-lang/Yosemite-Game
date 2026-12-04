@@ -532,7 +532,13 @@ func test_more_animals(world: Node) -> void:
 	_as_region(world, "el_portal", func() -> void:
 		check(foxes.chance() == 0.0, "...but not at noon"))
 	_as_region(world, "tioga_pass", func() -> void:
-		check(bighorns.chance() > 0.0, "bighorn may be seen above the trees at Tioga Pass on a summer day")
+		check(bighorns.chance() == 0.0, "no bighorn down in the lodgepoles at Tioga Pass"))
+	_as_region(world, "tuolumne_meadows", func() -> void:
+		check(bighorns.chance() == 0.0, "...nor in Tuolumne Meadows"))
+	for high in Bighorns.RANGE:
+		check(Climate.elevation(high) >= Bighorns.MIN_FT, "%s is above %d ft" % [high, Bighorns.MIN_FT])
+	_as_region(world, "gaylor_lakes", func() -> void:
+		check(bighorns.chance() > 0.0, "bighorn may be seen above the trees at the Gaylor Lakes on a summer day")
 		GameClock.season = GameClock.Season.WINTER
 		check(bighorns.chance() == 0.0, "...gone down the east side for the winter")
 		GameClock.season = GameClock.Season.SUMMER)

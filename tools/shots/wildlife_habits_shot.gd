@@ -10,7 +10,7 @@ extends Node
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/wildlife_habits_shot.tscn
 ## SHOT_ONLY=valley,river,high,coyote,bats,more_birds,bighorn,eyeshine picks
 ## some of them (more_birds: the tanager, flicker, pileated, kingfisher,
-## towhee and grouse; bighorn: rams at Tioga Pass; eyeshine: a gray fox, a
+## towhee and grouse; bighorn: rams at the Gaylor Lakes; eyeshine: a gray fox, a
 ## deer, a bobcat and a porcupine after dark in your headlamp).
 
 var world: Node
@@ -159,7 +159,7 @@ func _more_birds() -> void:
 
 
 func _bighorn() -> void:
-	var at := await _go("tioga_pass", "arrival", 10.0, GameClock.Season.SUMMER)
+	var at := await _go("gaylor_lakes", "arrival", 10.0, GameClock.Season.SUMMER)
 	var bighorns: Bighorns = world.find_children("*", "Bighorns", true, false)[0]
 	var walking := bighorns.add_group(at + Vector2(-220, -60), at + Vector2(600, -60), 0, 2, false)
 	walking.steps = 0.3
@@ -171,7 +171,7 @@ func _bighorn() -> void:
 	looking.facing = -1
 	for animal in bighorns.animals():
 		animal.queue_redraw()
-	await _snap("bighorn_tioga")
+	await _snap("bighorn_gaylor")
 
 
 ## After dark with your headlamp on: eyes in the black.

@@ -1,6 +1,7 @@
 class_name Bighorns
 extends Wanderers
-## Seldom, and only on the open ground above the trees by the eastern passes,
+## Seldom, and only high: on the open ground above the trees at the Gaylor
+## Lakes and Mono Pass, over 10,000 feet,
 ## Sierra Nevada bighorn (see Wanderers): a ram, or a little band of rams,
 ## comes picking its way along the slope, stops to graze the sedges and
 ## cushion plants, and goes on. They're calm but wary: come near and the
@@ -8,12 +9,15 @@ extends Wanderers
 ## rocks; run at them and they're gone.
 ##
 ## They're federally endangered, a few hundred along the whole crest. In
-## the park, the herd near Mount Gibbs and Mount Dana is seen from Tioga and
-## Mono Pass in summer and fall; in winter they go down the east side, off
-## the map.
+## the park, the herd near Mount Gibbs and Mount Dana is seen on the crest
+## above Tioga and Mono Pass in summer and fall; in winter they go down the
+## east side, off the map. The Tioga Pass area itself starts down in the
+## lodgepoles by the Lodge, so they never come down to it.
 
 const SEASON_CHANCE := [0.0, 1.0, 1.0, 0.0]
-const RANGE := ["tioga_pass", "mono_pass", "gaylor_lakes"]
+const RANGE := ["mono_pass", "gaylor_lakes"]
+## Never below this, whatever the area.
+const MIN_FT := 10000
 const NOTICE_MESSAGE := "Bighorn! The ram stares down at you, his horns curling past his ears. Then they file off up the rocks."
 
 
@@ -45,6 +49,8 @@ func _new_animal() -> Wanderer:
 func _place_odds(odds: float, _at_dusk: bool) -> float:
 	var region := _region()
 	if region == null or not region.region_id in RANGE:
+		return 0.0
+	if Climate.elevation(region.region_id) < MIN_FT:
 		return 0.0
 	return odds
 
