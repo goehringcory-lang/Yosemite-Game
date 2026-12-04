@@ -9,6 +9,7 @@
 	"miles": 34.2,
 	"trail": "Down Fletcher Creek from Vogelsang, or up the Merced River from Little Yosemite Valley.",
 	"order": 4,
+	"opens": [1, 12],
 	"blurb": "The lowest, warmest and biggest of the camps: white tents in the shade of big Jeffrey pines at the head of Merced Lake, where the river pours in over a short cascade. First pitched in 1916; every pound of food still comes in on a mule.",
 	"mule_overnight": true,
 	"markers": {

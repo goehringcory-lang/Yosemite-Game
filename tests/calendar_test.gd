@@ -50,7 +50,14 @@ func test_entries() -> void:
 	var prom := Calendar.get_entry("festival:sunrise_prom")
 	check(not prom.is_empty() and prom.season == GameClock.Season.SUMMER and prom.day == 14 and prom.where.contains("Sunrise"), "Sunrise Prom is Summer 14 at Sunrise")
 	var camps := Calendar.get_entry("hsc_season")
-	check(camps.from == [GameClock.Season.SUMMER, 1] and camps.to == [GameClock.Season.FALL, HighSierraCamps.FALL_DAYS_OPEN], "the camps' season matches HighSierraCamps")
+	check(camps.from == HighSierraCamps.first_opening() and camps.from == [GameClock.Season.SUMMER, 6] and camps.to == [GameClock.Season.FALL, HighSierraCamps.FALL_DAYS_OPEN], "the camps' season runs from the first camp's opening (Summer 6), as HighSierraCamps has it")
+	var setup := Calendar.get_entry("hsc_setup")
+	check(setup.from == [GameClock.Season.SUMMER, 4] and setup.to == [GameClock.Season.SUMMER, 13], "the setup crew is out from Summer 4 till the day before Vogelsang opens: %s" % str(setup))
+	var opens := PackedStringArray()
+	for camp: String in HighSierraCamps.all():
+		var entry := Calendar.get_entry("hsc_open:" + camp)
+		opens.append("%s %d" % [entry.name, entry.day])
+	check(", ".join(opens) == "Glen Aulin camp opens 6, May Lake camp opens 8, Sunrise camp opens 10, Merced Lake camp opens 12, Vogelsang camp opens 14", "each camp's opening day is on it, one by one round the loop: %s" % ", ".join(opens))
 	check(Calendar.get_entry("road:tioga_road").to == Park.SEASONAL.tioga_road.close, "the Tioga Road's dates come from Park.SEASONAL")
 	var ice := Calendar.ice_span()
 	check(ice.size() == 2 and ice[0][0] >= GameClock.Season.FALL and ice[1][0] <= GameClock.Season.SUMMER, "ice fishing runs from late in the year round into the next: %s" % str(ice))
@@ -73,6 +80,7 @@ func test_board() -> void:
 	check(not Calendar.is_known("hsc_season") and not Calendar.is_known("festival:sunrise_prom"), "...nor the camps' doings, which Tuolumne posts")
 	Calendar.read_board("TuolumneBoard")
 	check(Calendar.is_known("hsc_season") and Calendar.is_known("ice_season") and not Calendar.is_known("festival:sunrise_prom"), "Tuolumne's board posts the camps' season and the ice, not the camps' parties")
+	check(Calendar.is_known("hsc_setup") and Calendar.is_known("hsc_open:vogelsang"), "...and with the camps' season come the setup crew's days and each camp's opening")
 	check(Calendar.read_board("SomeOtherBoard") == "", "a board that posts nothing adds nothing")
 
 
@@ -132,6 +140,13 @@ func test_reminders() -> void:
 	words = Calendar.reminders()
 	check(words.has("Tomorrow is the last day for the High Sierra Camps."), "...and so does the day before")
 	check(words.size() <= 2, "never more than two lines")
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 7
+	Calendar.learn("hsc_season", "test", true)
+	words = Calendar.reminders()
+	check(words.has("Tomorrow: May Lake camp opens, at May Lake High Sierra Camp."), "the day before a camp opens gets a word: %s" % str(words))
+	GameClock.day = 8
+	check(Calendar.reminders().has("May Lake camp opens today."), "...and its opening day")
 	GameClock.season = GameClock.Season.WINTER
 	GameClock.day = 17
 	check(Calendar.reminders().has("Tonight: Horsetail Fall glows, 5:20 PM."), "the first evening of Horsetail Fall")
@@ -159,13 +174,14 @@ func test_journal() -> void:
 	check(grids.size() == 4 and text.contains("Summer, Year 1 (now)") and text.contains("Spring, Year 2"), "a grid for each season, this one first, round to next spring")
 	check(text.contains("Next: The Fourth at Camp Curry, in 2 days."), "it says what's next")
 	check(text.contains("4 · The Fourth at Camp Curry, 5 PM to 10 PM") and text.contains("14 · Sunrise Prom, 6 PM to 9 PM"), "summer's festivals you've heard of are listed")
-	check(text.contains("1 · The High Sierra Camps open (till Fall 10)") and text.contains("10 · Last day: The High Sierra Camps"), "the camps' opening and last day")
+	check(text.contains("6 · The High Sierra Camps open (till Fall 10)") and text.contains("10 · Last day: The High Sierra Camps"), "the camps' opening and last day")
+	check(text.contains("4 · High Sierra Camp setup begins (till Summer 13)") and text.contains("8 · May Lake camp opens") and text.contains("14 · Vogelsang camp opens"), "the setup crew's days and each camp's opening")
 	check(text.contains("All winter · Skiing at Badger Pass, 9 AM to 4 PM"), "skiing all winter")
 	check(text.contains("17 to 28 · Horsetail Fall glows, 5:20 PM"), "Horsetail Fall's evenings")
 	check(not text.contains("Merced Lake Beach Party") or Calendar.is_known("festival:beach_party"), "only what you've heard of")
 	check(not text.contains("Megatron") and not text.contains("Bracebridge"), "nothing you haven't heard of shows")
 	var summer: CalendarGrid = grids[0]
-	check(summer.today == 2 and summer.days[13].marks.size() == 1 and summer.days[3].marks.size() == 1 and summer.days[20].marks.size() == 1, "the summer grid marks the Fourth, the prom and the beach party, and rings today")
+	check(summer.today == 2 and summer.days[13].marks.size() == 2 and summer.days[3].marks.size() == 1 and summer.days[20].marks.size() == 1, "the summer grid marks the Fourth, the prom and the beach party, and rings today")
 	check(summer.days[0].bars.size() >= 2, "...and the camps and the Tioga Road open")
 	var winter: CalendarGrid = grids[2]
 	check(winter.today == 0 and winter.days[18].tint.a > 0.0 and winter.days[5].tint.a == 0.0, "the winter grid tints Horsetail's days")

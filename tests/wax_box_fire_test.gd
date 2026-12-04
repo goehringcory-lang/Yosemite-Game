@@ -24,7 +24,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	GameClock.paused = true
 	GameClock.season = GameClock.Season.SUMMER
-	GameClock.day = 5
+	GameClock.day = 16
 	test_timing()
 	for region_id: String in ["glen_aulin", "may_lake", "sunrise_camp", "merced_lake"]:
 		await test_camp(region_id)

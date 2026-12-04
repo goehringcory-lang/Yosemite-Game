@@ -9,6 +9,7 @@
 	"miles": 5.3,
 	"trail": "From Soda Springs by the Glen Aulin Trail (the PCT), over the Tuolumne above Tuolumne Falls, down the south bank past White Cascade, and back over the river below the pool.",
 	"order": 1,
+	"opens": [1, 6],
 	"blurb": "Eight canvas tent cabins on the north shore of the pool under White Cascade, where Conness Creek joins the Tuolumne. The dining tent is joined to a little stone kitchen and store, the river roars all night, and the PCT runs past the door up Cold Canyon.",
 	"markers": {
 		"camp": "hsc_glen_aulin",

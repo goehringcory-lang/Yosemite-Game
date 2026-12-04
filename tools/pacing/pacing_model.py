@@ -31,8 +31,18 @@ ACORNS_A_DAY = [0, 0, 14, 6]
 def tioga_open(s, d):
     return s == 1 or (s == 2 and d <= 23)
 
-def hsc_open(s, d):
-    return s == 1 or (s == 2 and d <= 10)
+# Each camp opens on its own summer day (data/park/high_sierra_camps "opens",
+# after the setup crew's been round); all close Fall 10.
+HSC_OPENS = {"glen_aulin": 6, "may_lake": 8, "sunrise": 10, "merced_lake": 12, "vogelsang": 14}
+
+
+def hsc_open(s, d, camp=None):
+    first = HSC_OPENS[camp] if camp else min(HSC_OPENS.values())
+    return (s == 1 and d >= first) or (s == 2 and d <= 10)
+
+
+def hsc_all_open(s, d):
+    return hsc_open(s, d, "vogelsang")
 
 EVENTS = {
     # ability: (hours, days spent, can happen today?)
@@ -51,18 +61,18 @@ EVENTS = {
     "talus_gap_visited": (1.0, 0, lambda s, d: True),
     "guardian_found": (4.0, 0, lambda s, d: True),
     "saw_hetchy_dusk": (5.0, 0, lambda s, d: s != 3),
-    "hsc_mail_delivered": (8.0, 1, hsc_open),
-    "hsc_stay_may_lake": (8.0, 1, hsc_open),
-    "hsc_dawn_sunrise": (8.0, 1, hsc_open),
-    "hsc_merced_log_signed": (8.0, 1, hsc_open),
-    "hsc_stay_vogelsang": (8.0, 1, hsc_open),
-    "hsc_loop": (8.0, 4, hsc_open),
-    "hsc_sign_hung": (8.0, 1, hsc_open),
+    "hsc_mail_delivered": (8.0, 1, lambda s, d: hsc_open(s, d, "glen_aulin")),
+    "hsc_stay_may_lake": (8.0, 1, lambda s, d: hsc_open(s, d, "may_lake")),
+    "hsc_dawn_sunrise": (8.0, 1, lambda s, d: hsc_open(s, d, "sunrise")),
+    "hsc_merced_log_signed": (8.0, 1, lambda s, d: hsc_open(s, d, "merced_lake")),
+    "hsc_stay_vogelsang": (8.0, 1, lambda s, d: hsc_open(s, d, "vogelsang")),
+    "hsc_loop": (8.0, 4, hsc_all_open),
+    "hsc_sign_hung": (8.0, 1, lambda s, d: hsc_open(s, d, "vogelsang")),
     "hsc_prom_danced": (6.0, 1, lambda s, d: s == 1 and d == 14),
     "hsc_ball_delivered": (6.0, 1, lambda s, d: s == 1 and d == 21),
     "hsc_scope_delivered": (6.0, 1, lambda s, d: s == 1 and d == 27),
     "hsc_megatron_cardboard": (6.0, 1, lambda s, d: s == 2 and d == 9),
-    "guardian_rounds_walked": (8.0, 4, hsc_open),
+    "guardian_rounds_walked": (8.0, 4, hsc_all_open),
     "jmt_through_hike": (8.0, 5, tioga_open),
 }
 # Steps out in the high country need the Tioga Road open.

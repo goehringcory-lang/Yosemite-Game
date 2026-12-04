@@ -15,6 +15,8 @@ const ANCHORS := {
 	"sunrise_prom": ["dining_tent", Vector2(0, 96)],
 	"beach_party": ["dining_tent", Vector2(0, 96)],
 	"space_camp": ["dining_tent", Vector2(96, 80)],
+	# the setup crew at work (CampSetupCrew), in front of the dining tent
+	"setup": ["dining_tent", Vector2(0, 96)],
 }
 ## The open ground each needs round its middle (left, top, right, bottom),
 ## so nobody dances through a tent cabin. The big pieces stand at the top.
@@ -23,6 +25,7 @@ const FOOTPRINTS := {
 	"sunrise_prom": Rect2(-104, -24, 208, 104),
 	"beach_party": Rect2(-84, -24, 168, 96),
 	"space_camp": Rect2(-64, -24, 128, 96),
+	"setup": Rect2(-100, -24, 200, 96),
 }
 ## How far from the anchor to look for that much open ground, and in what
 ## steps.

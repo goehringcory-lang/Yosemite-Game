@@ -35,6 +35,7 @@ const QUEST_COLOR := Color("c9a7e8")
 ## In the order their bars stack on the grid (only MAX_BARS fit a day).
 const SPAN_COLORS := {
 	"hsc_season": Color("e0a050"),
+	"hsc_setup": Color("a0703c"),
 	"ski_season": Color("eef6f7"),
 	"ice_season": Color("9ad8ea"),
 	"road:tioga_road": Color("7fb2d6"),
@@ -121,6 +122,11 @@ func learn(id: String, how := "", quiet := false) -> bool:
 	if known.has(id) or get_entry(id).is_empty():
 		return false
 	known[id] = how
+	# the camps' season comes with its setup and each camp's opening day
+	if id == "hsc_season":
+		for other: String in camp_ids():
+			if not known.has(other) and not get_entry(other).is_empty():
+				known[other] = how
 	if not quiet and not _quiet:
 		var entry := get_entry(id)
 		_hud("Added to your calendar: %s (%s)." % [entry.name, when_short(entry)])
@@ -176,9 +182,21 @@ func entries() -> Array[Dictionary]:
 			"note": _road_note(key), "color": SPAN_COLORS.get("road:" + key, Color.WHITE)})
 	if not HighSierraCamps.all().is_empty():
 		out.append({"id": "hsc_season", "kind": SPAN, "name": "The High Sierra Camps",
-			"from": [GameClock.Season.SUMMER, 1], "to": [GameClock.Season.FALL, HighSierraCamps.FALL_DAYS_OPEN],
-			"verb": "open", "note": "Five tent camps a day's walk apart, out of Tuolumne. Snow permitting: some summers they barely open.",
+			"from": HighSierraCamps.first_opening(), "to": HighSierraCamps.closes(),
+			"verb": "open", "note": "Five tent camps a day's walk apart, out of Tuolumne, opening one by one as the setup crew gets round. Snow permitting: some summers they barely open.",
 			"color": SPAN_COLORS.hsc_season})
+		var setup := setup_span()
+		if not setup.is_empty():
+			out.append({"id": "hsc_setup", "kind": SPAN, "name": "High Sierra Camp setup",
+				"from": setup[0], "to": setup[1], "verb": "on",
+				"note": "Once the Tioga Road's through, the brown-shirted Teamsters walk the loop from Tuolumne and put the camps up, %d days at each. Hike out and you'll find them at it (and, after work, at a cookout)." % HighSierraCamps.SETUP_DAYS,
+				"color": SPAN_COLORS.hsc_setup})
+		for camp: String in HighSierraCamps.all():
+			var info := HighSierraCamps.info(camp)
+			var at := HighSierraCamps.opens(camp)
+			out.append({"id": "hsc_open:" + camp, "kind": DAY, "name": "%s camp opens" % str(info.get("short", camp.capitalize())),
+				"season": at[0], "day": at[1], "hours": "", "where": str(info.get("name", "")), "host": "",
+				"color": SPAN_COLORS.hsc_season})
 	out.append({"id": "ski_season", "kind": SPAN, "name": "Skiing at Badger Pass",
 		"from": [GameClock.Season.WINTER, 1], "to": [GameClock.Season.WINTER, GameClock.DAYS_PER_SEASON],
 		"verb": "on", "hours": "%s to %s" % [Festivals._hour_text(SkiArea.OPENS), Festivals._hour_text(SkiArea.CLOSES)],
@@ -256,6 +274,32 @@ func _road_note(key: String) -> String:
 		"four_mile_trail":
 			return "Up to Glacier Point from the Valley, closed for snow and ice in winter."
 	return ""
+
+
+## The days the setup crew is out putting the camps up ([first, last] as
+## [season, day]): from the first camp's setup to the day before the last
+## one opens. [] with no camps.
+func setup_span() -> Array:
+	var first := []
+	var last := []
+	for camp: String in HighSierraCamps.all():
+		var starts := HighSierraCamps.setup_starts(camp)
+		var opens := HighSierraCamps.opens(camp)
+		var done := _day_before(opens[0], opens[1])
+		if first.is_empty() or ordinal(starts[0], starts[1]) < ordinal(first[0], first[1]):
+			first = starts
+		if last.is_empty() or ordinal(done[0], done[1]) > ordinal(last[0], last[1]):
+			last = done
+	return [] if first.is_empty() else [first, last]
+
+
+## The calendar ids for the camps' season, setup and each camp's opening day
+## (heard of together).
+static func camp_ids() -> Array:
+	var ids := ["hsc_season", "hsc_setup"]
+	for camp: String in HighSierraCamps.all():
+		ids.append("hsc_open:" + camp)
+	return ids
 
 
 ## The days the high lakes hold you up ([first, last] as [season, day],
@@ -504,9 +548,11 @@ func reminders() -> PackedStringArray:
 	for entry: Dictionary in known_entries():
 		match entry.kind:
 			DAY:
-				# Festivals says today's festival itself
-				if entry.season == tomorrow[0] and entry.day == tomorrow[1]:
-					out.append("Tomorrow: %s, %s%s." % [entry.name, entry.hours, ", at %s" % entry.where if entry.where != "" else ""])
+				# Festivals says today's festival itself (a camp opening, this does)
+				if str(entry.id).begins_with("hsc_open:") and entry.season == today_s and entry.day == today_d:
+					later.append("%s today." % entry.name)
+				elif entry.season == tomorrow[0] and entry.day == tomorrow[1]:
+					out.append("Tomorrow: %s%s%s." % [entry.name, ", " + entry.hours if entry.hours != "" else "", ", at %s" % entry.where if entry.where != "" else ""])
 			SPAN, SKY:
 				if not entry.has("from"):
 					continue

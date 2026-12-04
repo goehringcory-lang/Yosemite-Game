@@ -26,10 +26,18 @@ extends Node
 ##                 and "store" are optional
 ##   blurb         a sentence or two about the place, for signs and the journal
 ##
-## A camp is open (staffed, the mules running, beds made) through the summer
-## and the first days of fall; out of season the cabins are struck and the
-## crew gone, as in the real park, where the camps run about July to mid
-## September.
+##   opens         [season, day] it opens for guests: [1, 6] is Summer 6
+##                 (Summer 1, with the road, if it has none)
+##
+## A camp is open (staffed, the mules running, beds made) from its opening
+## day to the first days of fall; out of season the cabins are struck and
+## the crew gone, as in the real park, where the camps run about July to
+## mid September. They don't all open with the Tioga Road: once the road's
+## through, the setup crew (CampSetupCrew), Teamsters in brown shirts, walks
+## out from Tuolumne and puts the camps up one after another round the loop,
+## SETUP_DAYS at each, so the last opens near midsummer. Hike out early in
+## summer and you find them at it (setting_up), and partying a little after
+## the day's work.
 ##
 ## Being at a camp and sleeping there set quest abilities (QuestLog.unlocks,
 ## so they're saved with the quests): "hsc_visit_<id>" the first time you
@@ -49,6 +57,14 @@ const LOOP := ["glen_aulin", "may_lake", "sunrise", "merced_lake", "vogelsang"]
 const NEEDED_MARKERS := ["camp", "dining_tent", "kitchen", "corral"]
 ## Open through summer and this many days into fall.
 const FALL_DAYS_OPEN := 10
+## A camp with no "opens" opens with the road.
+const DEFAULT_OPENS := [1, 1]
+## The setup crew is at a camp this many days before it opens.
+const SETUP_DAYS := 2
+## What a camp is doing on a day (phase_on).
+const CLOSED := "closed"
+const SETTING_UP := "setting_up"
+const OPEN := "open"
 
 var _camps: Dictionary = {}
 var _by_region: Dictionary = {}
@@ -128,13 +144,98 @@ func is_built(id: String) -> bool:
 	return region != "" and ResourceLoader.exists("res://scenes/regions/%s.tscn" % region)
 
 
-## True while the camps are open: summer, and the first days of fall.
-static func is_open_on(season: int, day: int) -> bool:
-	return season == GameClock.Season.SUMMER or (season == GameClock.Season.FALL and day <= FALL_DAYS_OPEN)
+## The [season, day] camp [param id] opens for guests (its file's "opens").
+func opens(id: String) -> Array:
+	var at = info(id).get("opens", DEFAULT_OPENS)
+	return [int(at[0]), int(at[1])] if at is Array and at.size() == 2 else DEFAULT_OPENS.duplicate()
 
 
-func is_open(_id := "") -> bool:
-	return is_open_on(GameClock.season, GameClock.day)
+## The [season, day] the setup crew gets to camp [param id] (SETUP_DAYS
+## before it opens).
+func setup_starts(id: String) -> Array:
+	var at := opens(id)
+	return _day_of_year(_ordinal(at[0], at[1]) - SETUP_DAYS)
+
+
+## The last day of the camps' season, [season, day].
+static func closes() -> Array:
+	return [GameClock.Season.FALL, FALL_DAYS_OPEN]
+
+
+## What camp [param id] is doing on [param season], [param day]: OPEN
+## (from its opening day to closes()), SETTING_UP (the SETUP_DAYS before,
+## with the crew there), else CLOSED.
+func phase_on(id: String, season: int, day: int) -> String:
+	var at := _ordinal(season, day)
+	var shut: Array = closes()
+	var open_at: Array = opens(id)
+	if at >= _ordinal(open_at[0], open_at[1]) and at <= _ordinal(shut[0], shut[1]):
+		return OPEN
+	if at >= _ordinal(open_at[0], open_at[1]) - SETUP_DAYS and at < _ordinal(open_at[0], open_at[1]):
+		return SETTING_UP
+	return CLOSED
+
+
+func phase(id: String) -> String:
+	return phase_on(id, GameClock.season, GameClock.day)
+
+
+## The camp the setup crew is putting up on [param season], [param day], or "".
+func setting_up_on(season: int, day: int) -> String:
+	for id in all():
+		if phase_on(id, season, day) == SETTING_UP:
+			return id
+	return ""
+
+
+## True if camp [param id] is open on [param season], [param day]. With no
+## id, if any camp is ("all": if every one is).
+func is_open_on(season: int, day: int, id := "") -> bool:
+	if id == "all":
+		return not _camps.is_empty() and all().all(func(c: String) -> bool: return phase_on(c, season, day) == OPEN)
+	if id != "" and _camps.has(id):
+		return phase_on(id, season, day) == OPEN
+	if _camps.is_empty():
+		return _open_in_window(season, day, DEFAULT_OPENS)
+	for c in all():
+		if phase_on(c, season, day) == OPEN:
+			return true
+	return false
+
+
+## True if camp [param id] is open today (no id: any camp; "all": every one).
+func is_open(id := "") -> bool:
+	return is_open_on(GameClock.season, GameClock.day, id)
+
+
+## The first camp to open each year, [season, day] (the camps' season starts).
+func first_opening() -> Array:
+	var best: Array = []
+	for id in all():
+		var at := opens(id)
+		if best.is_empty() or _ordinal(at[0], at[1]) < _ordinal(best[0], best[1]):
+			best = at
+	return best if not best.is_empty() else DEFAULT_OPENS.duplicate()
+
+
+## "Summer 6".
+static func opening_text(at: Array) -> String:
+	return "%s %d" % [GameClock.SEASON_NAMES[at[0]], at[1]]
+
+
+static func _open_in_window(season: int, day: int, from: Array) -> bool:
+	var at := _ordinal(season, day)
+	var shut: Array = closes()
+	return at >= _ordinal(from[0], from[1]) and at <= _ordinal(shut[0], shut[1])
+
+
+static func _ordinal(season: int, day: int) -> int:
+	return season * GameClock.DAYS_PER_SEASON + day - 1
+
+
+static func _day_of_year(ordinal: int) -> Array:
+	var o := posmod(ordinal, 4 * GameClock.DAYS_PER_SEASON)
+	return [o / GameClock.DAYS_PER_SEASON, o % GameClock.DAYS_PER_SEASON + 1]
 
 
 func has_visited(id: String) -> bool:

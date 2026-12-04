@@ -175,7 +175,7 @@ func test_days() -> void:
 	# each day: no gaps, every stop reached before they go in
 	var late := []
 	for n in days.size():
-		var day := Travelers.day_of(GuidedHikes.LEADER, GameClock.Season.SUMMER, false, 1, n)
+		var day := Travelers.day_of(GuidedHikes.LEADER, GameClock.Season.SUMMER, false, 14, n)
 		var stops := day.filter(func(s: Dictionary) -> bool: return s.kind == "stop")
 		var gaps := false
 		for i in range(1, day.size()):
@@ -185,17 +185,17 @@ func test_days() -> void:
 			late.append(n + 1)
 	check(late.is_empty(), "each day runs on with no gaps, into camp before evening (late: %s)" % [late])
 	# the hikers walk a minute or more behind Dick
-	var lead_day := Travelers.day_of(GuidedHikes.LEADER, GameClock.Season.SUMMER, false, 1, 1)
+	var lead_day := Travelers.day_of(GuidedHikes.LEADER, GameClock.Season.SUMMER, false, 14, 1)
 	var behind := true
 	for k in GuidedHikes.HIKERS.size():
-		var day := Travelers.day_of(GuidedHikes.HIKERS[k], GameClock.Season.SUMMER, false, 1, 1)
+		var day := Travelers.day_of(GuidedHikes.HIKERS[k], GameClock.Season.SUMMER, false, 14, 1)
 		var first_walk: Array = day.filter(func(s: Dictionary) -> bool: return s.kind == "walk")
 		var lead_walk: Array = lead_day.filter(func(s: Dictionary) -> bool: return s.kind == "walk")
 		if first_walk.is_empty() or first_walk[0].from < lead_walk[0].from + GuidedHikes.GAP * (k + 1) - 0.01:
 			behind = false
 	check(behind, "the hikers set off behind Dick, one after another")
 	# only while the camps are open
-	check(not Travelers.day_of(GuidedHikes.HIKERS[0], GameClock.Season.SUMMER, true, 5).is_empty(),
+	check(not Travelers.day_of(GuidedHikes.HIKERS[0], GameClock.Season.SUMMER, true, 15).is_empty(),
 			"the group walks in the rain too")
 	var fall := Travelers.day_of(GuidedHikes.LEADER, GameClock.Season.FALL, false, HighSierraCamps.FALL_DAYS_OPEN + 1)
 	check(fall.size() == 1 and fall[0].get("rest", false) and fall[0].region == "tuolumne_meadows",

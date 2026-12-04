@@ -143,7 +143,7 @@ func test_court_in_camp() -> void:
 	region.free()
 	# the pickup game: after supper, while the camps are open
 	GameClock.season = GameClock.Season.SUMMER
-	GameClock.day = 5
+	GameClock.day = 16
 	GameClock.minutes = 20 * 60
 	check(VolleyballCourt.game_on(), "the crew play at 8 PM in summer")
 	GameClock.minutes = 15 * 60

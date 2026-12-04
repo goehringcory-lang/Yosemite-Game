@@ -78,7 +78,7 @@ func _init() -> void:
 ## ":on" while the party is on. Megatron once his party's been had (he's
 ## lit at the end of it): burning while it's on, then embers.
 static func state_for(camp: String) -> String:
-	if not HighSierraCamps.is_open():
+	if not HighSierraCamps.is_open(camp):
 		return ""
 	var megatron := Festivals.get_festival("megatron")
 	if camp == megatron.camp and GameClock.season == megatron.season and GameClock.day <= megatron.day:

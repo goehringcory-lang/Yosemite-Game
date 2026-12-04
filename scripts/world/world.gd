@@ -217,6 +217,8 @@ func _ready() -> void:
 	add_child(HuffPartyField.new())
 	# the High Sierra Camps dressed for their summer festivals
 	add_child(CampFestivalField.new())
+	# ...and, early in summer, the crew putting a camp up before it opens
+	add_child(CampSetupCrew.new())
 	# people walking between the Valley's areas on days of their own
 	add_child(Travelers.new())
 	seam_crossed.connect(Sound.shift_calls)

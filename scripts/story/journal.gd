@@ -1306,7 +1306,7 @@ func _calendar_items(season: int) -> Array[Dictionary]:
 				var where: String = entry.where
 				var sub := ("Hosted by %s, at %s." % [entry.host, where] if entry.host != "" and where != "" else (("At %s." % where) if where != "" else ""))
 				items.append({"at": entry.day, "until": entry.day, "color": entry.color,
-					"text": "%d · %s, %s" % [entry.day, entry.name, entry.hours], "sub": sub if heard == "from " + entry.host else _with_heard(sub, heard)})
+					"text": "%d · %s%s" % [entry.day, entry.name, ", " + entry.hours if entry.hours != "" else ""], "sub": sub if heard == "from " + entry.host else _with_heard(sub, heard)})
 			Calendar.SKY:
 				if entry.season != season:
 					continue

@@ -595,7 +595,7 @@ func is_here() -> bool:
 		return false
 	if away_on_step != "" and _on_step(away_on_step):
 		return false
-	if only_while_camps_open and not HighSierraCamps.is_open():
+	if only_while_camps_open and not HighSierraCamps.is_open(_camp_here()):
 		return false
 	if stays == 0:
 		return true
@@ -866,6 +866,12 @@ func _set_out(out: bool) -> void:
 	tween.tween_property(self, "modulate:a", 1.0 if out else 0.0, 0.8)
 	if not out:
 		tween.tween_callback(func() -> void: visible = _out)
+
+
+## The High Sierra Camp this person stands in, or "" (only_while_camps_open).
+func _camp_here() -> String:
+	var region := _find_region()
+	return HighSierraCamps.camp_in(region.region_id) if region else ""
 
 
 func _find_region() -> Region:

@@ -55,6 +55,29 @@ func test_real_files() -> void:
 			return (n is HscBed or n is HscGuestTent or n is HscTentCabin) and str(n.get("camp_id")) == id)
 		check(not beds.is_empty(), "%s has a bed to stay the night in (%d)" % [id, beds.size()])
 		region.free()
+	# the camps open one by one after the road, as the setup crew gets round
+	var order := PackedStringArray()
+	var last := 0
+	var in_order := true
+	for id in HighSierraCamps.LOOP:
+		var at := HighSierraCamps.opens(id)
+		in_order = in_order and at[0] == GameClock.Season.SUMMER and at[1] > last
+		last = at[1]
+		order.append("%s %d" % [id, at[1]])
+	check(in_order, "the camps open on their own summer days, round the loop: %s" % ", ".join(order))
+	check(HighSierraCamps.opens("glen_aulin")[1] > 1 and HighSierraCamps.opens("vogelsang")[1] <= GameClock.DAYS_PER_SEASON / 2, "the first a few days after the Tioga Road, the last by midsummer")
+	check(not HighSierraCamps.is_open_on(GameClock.Season.SUMMER, 1), "no camp's open the day the road opens")
+	check(HighSierraCamps.phase_on("glen_aulin", GameClock.Season.SUMMER, 4) == HighSierraCamps.SETTING_UP
+		and HighSierraCamps.phase_on("glen_aulin", GameClock.Season.SUMMER, 6) == HighSierraCamps.OPEN
+		and HighSierraCamps.phase_on("vogelsang", GameClock.Season.SUMMER, 6) == HighSierraCamps.CLOSED, "Summer 4 Glen Aulin's being set up; by Summer 6 it's open and Vogelsang still shut")
+	check(HighSierraCamps.is_open_on(GameClock.Season.SUMMER, 6) and not HighSierraCamps.is_open_on(GameClock.Season.SUMMER, 6, "all"), "Summer 6: a camp is open, not all of them")
+	check(HighSierraCamps.is_open_on(GameClock.Season.SUMMER, 14, "all") and HighSierraCamps.is_open_on(GameClock.Season.FALL, 10, "vogelsang"), "all five by Summer 14, till Fall 10")
+	var crew_days := 0
+	for day in range(1, GameClock.DAYS_PER_SEASON + 1):
+		var setting := HighSierraCamps.setting_up_on(GameClock.Season.SUMMER, day)
+		if setting != "":
+			crew_days += 1
+	check(crew_days == HighSierraCamps.SETUP_DAYS * HighSierraCamps.LOOP.size(), "the crew sets up one camp at a time, %d days each (%d days)" % [HighSierraCamps.SETUP_DAYS, crew_days])
 
 
 func _write_fixture() -> void:

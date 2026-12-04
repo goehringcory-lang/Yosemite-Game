@@ -23,7 +23,10 @@ func interact(player: Player) -> void:
 	var camps := get_node_or_null("/root/HighSierraCamps")
 	var open := true
 	if camps and camps.has_method("is_open"):
-		open = camps.is_open()
+		open = camps.is_open(camp_id)
+	if not open and camps and camps.phase(camp_id) == camps.SETTING_UP:
+		DialogueBox.say_to(player, [{"speaker": "", "text": CampSetupCrew.tent_text(camp_id)}])
+		return
 	if not open:
 		DialogueBox.say_to(player, [{"speaker": "", "text": "Tent %d is laced shut, its cots stacked and the stove cold. The %s camp only opens in the short summer, when the snow is gone and the mules can get through." % [number, camp_name]}])
 		return
