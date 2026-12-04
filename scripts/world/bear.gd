@@ -18,6 +18,11 @@ const ROOT_EVERY := 1.3
 const ROOT_TIME := 0.45
 
 
+
+func _init() -> void:
+	super()
+	eye_color = Color(1.0, 0.72, 0.4) # amber
+
 func _draw() -> void:
 	var step := int(steps * 8.0) % WALK.size()
 	draw_shadow(14.0 if young else 26.0)

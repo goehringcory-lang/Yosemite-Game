@@ -22,6 +22,11 @@ const FLICK_EVERY := 1.7
 const FLICK_TIME := 0.35
 
 
+
+func _init() -> void:
+	super()
+	eye_color = Color(0.88, 1.0, 0.8) # a pale green-white
+
 func bounding() -> bool:
 	return speed > BOUND_SPEED and (state == "leave" or state == "wander")
 

@@ -54,7 +54,7 @@ const ZONE := {
 	"blue_elderberry": "foothill", "superb_mariposa_lily": "foothill", "miners_lettuce": "foothill",
 	"california_blackberry": "foothill", "deergrass": "foothill", "california_rose": "foothill", "quail": "foothill",
 	"butterfly_1": "foothill", "sacramento_sucker": "foothill", "canyon_wren": "foothill",
-	"western_fence_lizard": "foothill",
+	"western_fence_lizard": "foothill", "spotted_towhee": "foothill", "gray_fox": "foothill",
 	# transition
 	"black_oak": "transition", "incense_cedar": "transition", "ponderosa_pine": "transition",
 	"canyon_live_oak": "transition", "western_azalea": "transition", "showy_milkweed": "transition",
@@ -82,7 +82,8 @@ const ZONE := {
 	"black_bear": "transition", "bobcat": "transition", "mule_deer": "transition", "robin": "transition",
 	"great_horned_owl": "transition", "junco": "transition", "coyote": "transition", "sierran_treefrog": "transition",
 	"common_raven": "transition", "white_throated_swift": "transition", "white_headed_woodpecker": "transition",
-	"american_dipper": "transition", "mountain_quail": "transition",
+	"american_dipper": "transition", "mountain_quail": "transition", "western_tanager": "transition",
+	"northern_flicker": "transition", "pileated_woodpecker": "transition", "belted_kingfisher": "transition",
 	# canadian
 	"jeffrey_pine": "canadian", "red_fir": "canadian", "pinemat_manzanita": "canadian", "snow_plant": "canadian",
 	"huckleberry_oak": "canadian", "bush_chinquapin": "canadian", "mountain_whitethorn": "canadian",
@@ -93,7 +94,7 @@ const ZONE := {
 	"leichtlins_mariposa": "canadian", "western_white_pine": "canadian", "sulphur_buckwheat": "canadian",
 	"sierra_juniper": "canadian", "pussypaws": "canadian", "lodgepole_pine": "canadian", "great_gray_owl": "canadian",
 	"douglas_squirrel": "canadian", "mountain_chickadee": "canadian", "golden_mantled_ground_squirrel": "canadian",
-	"lodgepole_chipmunk": "canadian",
+	"lodgepole_chipmunk": "canadian", "sooty_grouse": "canadian", "porcupine": "canadian",
 	# hudsonian
 	"mountain_hemlock": "hudsonian", "whitebark_pine": "hudsonian", "white_heather": "hudsonian",
 	"red_heather": "hudsonian", "alpine_shooting_star": "hudsonian", "lemmons_paintbrush": "hudsonian",
@@ -107,7 +108,7 @@ const ZONE := {
 	"sky_pilot": "alpine", "alpine_gold": "alpine", "covilles_columbine": "alpine", "rock_fringe": "alpine",
 	"alpine_paintbrush": "alpine", "alpine_willow": "alpine", "cushion_phlox": "alpine", "mountain_sorrel": "alpine",
 	"davidsons_penstemon": "alpine", "roseroot": "alpine", "alpine_lewisia": "alpine", "american_pika": "alpine",
-	"alpine_chipmunk": "alpine", "gray_crowned_rosy_finch": "alpine",
+	"alpine_chipmunk": "alpine", "gray_crowned_rosy_finch": "alpine", "bighorn_sheep": "alpine",
 }
 
 

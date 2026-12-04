@@ -11,11 +11,14 @@ extends RefCounted
 ## Only on High graphics (the Forward+ renderer): Low stays as painted.
 
 const SHADER := preload("res://assets/shaders/lit_sprite.gdshader")
+const DRAWN_SHADER := preload("res://assets/shaders/lit_drawn.gdshader")
 const SPRITE_DIR := "res://assets/sprites/"
 const NORMAL_DIR := "res://assets/normals/"
 ## The light layer only lit sprites are on, so the sun (SunLight) shapes them
 ## and leaves everything without a normal map alone.
 const LIT_LAYER := 1 << 9
+## How much relief the animals drawn frame by frame get (drawn_material).
+const DRAWN_RELIEF := 0.3
 
 ## Art path -> its ShaderMaterial, shared by every sprite drawn from it.
 static var _materials := {}
@@ -105,6 +108,31 @@ static func material_for(art: String) -> ShaderMaterial:
 		# trees and plants sway in the wind through this same material
 		mat.set_shader_parameter("sway", Wind.lean_for(art))
 	_materials[art] = mat
+	return mat
+
+
+## The lit material for a node that draws frames of [param art] (a sheet
+## with a normal map) in its own _draw(): Critters, the Wanderers, Falcons
+## (see lit_drawn.gdshader). Null on Low graphics, or if the art has no
+## normal map.
+static func drawn_material(art: String) -> ShaderMaterial:
+	if not active():
+		return null
+	var key := "drawn:" + art
+	if _materials.has(key):
+		return _materials[key]
+	var mat: ShaderMaterial = null
+	var normal := normal_for(art)
+	var sheet := load(art) as Texture2D if ResourceLoader.exists(art) else null
+	if normal and sheet:
+		mat = ShaderMaterial.new()
+		mat.shader = DRAWN_SHADER
+		mat.set_shader_parameter("normal_map", normal)
+		mat.set_shader_parameter("sheet_size", sheet.get_size())
+		# a small animal is nearly all rounded edge, so full relief shades it
+		# half black: a touch of it is enough to model a body in the sun
+		mat.set_shader_parameter("relief", DRAWN_RELIEF)
+	_materials[key] = mat
 	return mat
 
 
