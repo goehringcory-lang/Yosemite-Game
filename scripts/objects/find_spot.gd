@@ -27,6 +27,10 @@ func _ready() -> void:
 	_sprite.offset = Vector2(0, -12) if _sprite.texture and _sprite.texture.get_width() > 16 else Vector2(0, -6)
 	# Half hidden: darker, and leaning, as if dropped.
 	_sprite.modulate = Color(0.78, 0.78, 0.8)
+	var shiny := bool(find.get("shiny", false))
+	if shiny:
+		# a shiny find catches the light instead
+		_sprite.modulate = Color.WHITE
 	_sprite.rotation = deg_to_rad(-14.0 if hash(find_id) % 2 == 0 else 12.0)
 	add_child(_sprite)
 	_hitbox = Area2D.new()
@@ -45,6 +49,7 @@ func _ready() -> void:
 	if not Settings.low():
 		_twinkle = FindTwinkle.new()
 		_twinkle.position = Vector2(4, -9)
+		_twinkle.shiny = shiny
 		add_child(_twinkle)
 	_refresh()
 

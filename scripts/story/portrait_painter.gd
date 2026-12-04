@@ -719,6 +719,39 @@ func _hat(kind: String, c: Color, band: Color, _hair: Color) -> void:
 			rect(11, 12, 18, 2, c)
 			rect(11, 13, 18, 1, darker(c, 0.2))
 			rect(28, 13, 2, 4, darker(c, 0.1))
+		"toboggan":
+			# a knit toboggan: ribbed cuff, and a fat pom-pom on top
+			shaded(20, 10.5, 9.8, 7.5, c, -100, 14)
+			for x in range(11, 30):
+				px(x, 13, darker(c, 0.2) if x % 2 else c)
+				px(x, 14, darker(c, 0.3) if x % 2 else darker(c, 0.1))
+			shaded(20, 2.5, 3.4, 3, band)
+		"trapper":
+			# wool crown with a fleece edge, and fleece ear flaps hanging
+			# down over the ears
+			shaded(20, 10.5, 9.8, 7.5, c, -100, 12)
+			rect(10, 11, 20, 2, band)
+			rect(11, 11, 18, 1, lighter(band, 0.15))
+			rect(8, 12, 4, 10, band)
+			rect(28, 12, 4, 10, darker(band, 0.15))
+			px(8, 21, darker(band, 0.2))
+			px(31, 21, darker(band, 0.3))
+		"tassel":
+			# a soft cap with a band, and its tassel falling to one side
+			shaded(20, 11, 9.6, 6, c, -100, 13)
+			rect(11, 12, 18, 1, band)
+			for i in 5:
+				px(22 + i, 5 + i, band)
+			rect(26, 10, 3, 3, band)
+			px(26, 10, lighter(band, 0.25))
+		"bucket":
+			# a short crown and a soft brim turned down all round
+			shaded(20, 8.5, 8, 5, c, -100, 12)
+			rect(12, 10, 16, 1, band)
+			rect(9, 11, 22, 1, c)
+			rect(8, 12, 24, 1, darker(c, 0.1))
+			rect(8, 13, 3, 1, darker(c, 0.2))
+			rect(29, 13, 3, 1, darker(c, 0.3))
 		"helmet":
 			shaded(20, 11, 10.5, 7.5, c, -100, 14)
 			rect(10, 14, 20, 1, darker(c, 0.3))

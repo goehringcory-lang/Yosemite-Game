@@ -2219,7 +2219,8 @@ func _backpack_page() -> void:
 		meals.append(_carried(id))
 	_slot_section("Food (%d energy)" % FoodDB.carried_energy(), meals, "Nothing ready to eat. Forage, or cook at a campfire.")
 
-	var others := Inventory.items.keys().filter(func(id: String) -> bool: return ItemDB.get_item(id) != null and not foods.has(id))
+	# clothes are listed under Clothes, above
+	var others := Inventory.items.keys().filter(func(id: String) -> bool: return ItemDB.get_item(id) != null and not foods.has(id) and not Wardrobe.is_wearable(id))
 	others.sort_custom(func(a: String, b: String) -> bool: return ItemDB.get_item(a).display_name < ItemDB.get_item(b).display_name)
 	var rest: Array[Dictionary] = []
 	for id: String in others:
@@ -2242,9 +2243,14 @@ func _backpack_page() -> void:
 func _wearable(id: String) -> Dictionary:
 	var slot_name: String = Wardrobe.SLOTS[Wardrobe.WEARABLES[id].slot]
 	var on := Wardrobe.is_worn(id)
+	var facts := "wearing it" if on else slot_name.to_lower()
+	if Wardrobe.is_shiny(id):
+		facts = "shiny, one of a kind · " + facts
+	var text := Wardrobe.description(id)
+	if Wardrobe.perk_text(id) != "":
+		text += "\n" + Wardrobe.perk_text(id)
 	return {"name": Wardrobe.display_name(id), "count": 1, "icon": Wardrobe.icon(id), "wear": id, "worn": on,
-		"facts": ("wearing it" if on else slot_name.to_lower()),
-		"description": Wardrobe.description(id)}
+		"facts": facts, "description": text}
 
 
 ## The wearable under the slot cursor on the Backpack, or "".
