@@ -613,7 +613,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_x8axs")
 
 [node name="HousekeepingSign" type="StaticBody2D" parent="Entities" unique_id=1723548636]
-position = Vector2(848, 384)
+position = Vector2(848, 332)
 collision_mask = 0
 script = ExtResource("18_xai4u")
 title = "Housekeeping Camp"

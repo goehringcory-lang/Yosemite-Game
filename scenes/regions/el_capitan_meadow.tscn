@@ -389,7 +389,7 @@ script = ExtResource("4_oxtfd")
 y_sort_enabled = true
 
 [node name="ElCapitanSign" type="StaticBody2D" parent="Entities" unique_id=1081683711]
-position = Vector2(1168, 700)
+position = Vector2(1168, 712)
 collision_mask = 0
 script = ExtResource("5_bffvk")
 title = "El Capitan"
