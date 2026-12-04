@@ -9,7 +9,29 @@ shader_type canvas_item;
 // the lift comes back out here.
 global uniform vec3 sun_light;
 
+// Where the next area's map lies over the part of the painting hung past
+// this map's edge while a seam between them is open (see Seam.open): the
+// painting is not drawn over that map's ground, thinning out over [hide_soft]
+// pixels in from the rect's edges. x, y, end x, end y in the sprite's pixels;
+// none while hide_soft is 0.
+uniform vec4 hide = vec4(0.0);
+uniform float hide_soft = 0.0;
+
+float bayer4(vec2 p) {
+	ivec2 i = ivec2(mod(p, 4.0));
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0;
+}
+
 void fragment() {
+	if (hide_soft > 0.0) {
+		vec2 q = floor(UV / TEXTURE_PIXEL_SIZE / 2.0) * 2.0 + 1.0;
+		vec4 e = vec4(q.x - hide.x, q.y - hide.y, hide.z - q.x, hide.w - q.y);
+		float inside = min(min(e.x, e.y), min(e.z, e.w));
+		if (inside > 0.0 && bayer4(floor(q / 2.0)) < clamp(inside / hide_soft, 0.0, 1.0)) {
+			discard;
+		}
+	}
 	COLOR.rgb /= 1.0 + sun_light;
 }
 
