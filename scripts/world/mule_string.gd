@@ -189,8 +189,23 @@ func _point_at(distance: float) -> Vector2:
 	return last - dir * left
 
 
+## The way the packer faces when nothing has caught their eye: not a look
+## at you as you come near (NPC._notice_player), a glance round or a chat.
+## Following those swung the whole string from one side of the horse to the
+## other, back and forth, while you stood near.
 func _facing_dir() -> Vector2:
-	var facing: Vector2i = get_parent().get("facing") if get_parent() else Vector2i.RIGHT
+	var packer := get_parent()
+	if packer == null:
+		return Vector2.RIGHT
+	var facing: Vector2i = packer.get("facing")
+	var rest: Variant = packer.get("_rest_facing")
+	var glance: Variant = packer.get("_glance_back")
+	var looking: bool = packer.get("_noticing") == true or packer.get("_talking") == true \
+		or packer.get("_chat_with") != null
+	if looking and rest is Vector2i and rest != Vector2i.ZERO:
+		facing = rest
+	elif glance is Vector2i and glance != Vector2i.ZERO:
+		facing = glance
 	return Vector2.LEFT if facing == Vector2i.LEFT else Vector2.RIGHT
 
 
