@@ -33,6 +33,8 @@ const DIVING_BOARD := "diving_board_light"
 ## On top in the early morning for John Muir, over the cloud in the Valley.
 const CLOUD_SEA := "muir_cloud_sea"
 const MUIR_QUEST := "muir_south_dome"
+## Hodges's quest for a first night out with the canister.
+const FIRST_NIGHT_QUEST := "hodges_first_night"
 ## How many things to eat the canister holds (a real one holds a few days'
 ## food for one person). It's packed with the best food first; the rest of
 ## what you carry spends the night in your pack. Answering SAR_PACK_RESCUES
@@ -85,6 +87,14 @@ static func mark(ability: String) -> bool:
 ## the morning. What fits in the canister is safe (and the night counts for
 ## Ranger Hodges); anything left in your pack, a bear eats about half of.
 static func night_out(rng: RandomNumberGenerator = null) -> String:
+	var text := _night_out(rng)
+	# Hodges's first night asks for the canister: say why it didn't count
+	if not has_canister() and QuestLog.active.has(FIRST_NIGHT_QUEST) and not QuestLog.is_unlocked(NIGHT_OUT):
+		text += " Ranger Hodges's night out wants your food in her bear canister, and it isn't in your gear bag (is it on the rack at camp?). Bring it next time and the night will count."
+	return text
+
+
+static func _night_out(rng: RandomNumberGenerator) -> String:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
