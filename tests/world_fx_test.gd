@@ -61,7 +61,7 @@ func test_tables() -> void:
 
 
 func test_hearths() -> void:
-	_set_day(GameClock.Season.SUMMER, 5, 21)
+	_set_day(GameClock.Season.SUMMER, 16, 21)
 	await world.go_to_region("glen_aulin", "arrival")
 	for i in 3:
 		await get_tree().process_frame
