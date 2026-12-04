@@ -5,6 +5,7 @@ extends Node
 ## Run: godot --headless --path . res://tests/eggs_test.tscn
 ## Exit code is the number of failed checks. Uses its own save file.
 
+const Terrain = preload("res://scripts/world/terrain.gd")
 const SUMMER := GameClock.Season.SUMMER
 const SPRING := GameClock.Season.SPRING
 
@@ -301,10 +302,19 @@ func test_crows_camp() -> void:
 	cairn = world.region.find_child("Cairn", true, false) as InfoSign
 	check(cairn != null and "cairn" in cairn.title.to_lower(), "another stands at the end of the trail up Tenaya Canyon")
 	var way: RegionExit = world.region.find_child("ToCrowsCamp", true, false)
-	check(way != null and way.target_region == "crows_camp", "past it, a path leads up Tenaya Creek to Crow's Camp")
+	check(way != null and way.target_region == "crows_camp", "past it, the creek leads on up to Crow's Camp")
+	# a secret: nothing marks the way past the cairn
+	check(way != null and not Fingerposts.signed(world.region, way), "no signpost points up the creek to Crow's Camp")
+	check("crows_camp" in Wayfinding.SECRET, "no ? points the way to Crow's Camp")
 	world._enter_region("crows_camp", "west")
 	await get_tree().process_frame
-	check(world.region.region_id == "crows_camp", "the path comes out in Crow's Camp")
+	check(world.region.region_id == "crows_camp", "the creek comes out in Crow's Camp")
+	var ground: TileMapLayer = world.region.get_ground()
+	var trail := 0
+	for cell in ground.get_used_cells():
+		if ground.get_cell_atlas_coords(cell).y == Terrain.TRAIL or ground.get_cell_atlas_coords(cell).y == Terrain.BRIDGE:
+			trail += 1
+	check(trail == 0, "no worn trail or footbridge leads up through the boulders (%d tiles)" % trail)
 	var crow := world.region.find_child("Crow", true, false) as Crow
 	check(crow != null and crow.character.id == "crow" and crow.character.visitor, "Crow camps there, a visitor, not in the Register")
 	var box := world.region.entities.get_node_or_null("BearBox") as InfoSign
