@@ -1,10 +1,11 @@
 extends Node
-## Paints every vista's and every viewer's whole panorama (sky, skyline,
-## floor and foreground, as VistaView lays them) into one wide PNG each, with
-## no window: the quick way to look at the art.
-##   godot --headless --path . res://tools/shots/vista_sheet.tscn -- /tmp/sheets [id ...]
+## Saves every painted view's whole panorama (assets/vistas/<id>, shown by
+## VistaPicture) as one wide PNG each, lit for an hour and a season: the
+## quick way to look at the art. Needs a window (not --headless).
+##   xvfb-run -a godot --path . res://tools/shots/vista_sheet.tscn -- /tmp/sheets [id ...]
 ##   SHEET_HOUR=18.6 SHEET_SEASON=2 ...   (the hour; 0 spring .. 3 winter)
-##   SHEET_TILT=0.6 ...                   (looking down, as the viewers can)
+##   SHEET_CLOUDS=0.8 SHEET_RAIN=1 ...    (the weather)
+##   SHEET_SKY=12 ...                     (degrees of sky to show above the picture)
 
 
 func _ready() -> void:
@@ -12,39 +13,41 @@ func _ready() -> void:
 	var dir: String = args[0] if args.size() > 0 else "user://"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var only := args.slice(1)
-	var hour := float(OS.get_environment("SHEET_HOUR")) if OS.get_environment("SHEET_HOUR") != "" else 15.5
-	var season := int(OS.get_environment("SHEET_SEASON")) if OS.get_environment("SHEET_SEASON") != "" else 1
-	var views := {}
-	for id: String in BinocularView.VIEWS:
-		views[id] = BinocularView.VIEWS[id]
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/park/vistas.json"))
-	var list: Array = data.vistas if data is Dictionary else data
-	for v: Dictionary in list:
-		if v.has("panorama"):
-			views[str(v.id)] = v.panorama
-	for id: String in views:
-		if not only.is_empty() and id not in only:
+	var hour := _env("SHEET_HOUR", 15.5)
+	var season := int(_env("SHEET_SEASON", 1.0))
+	var weather := {"clouds": _env("SHEET_CLOUDS", 0.3), "rain": _env("SHEET_RAIN", 0.0), "snow": _env("SHEET_SNOW", 0.0)}
+	var ids: Array = []
+	for name in DirAccess.get_directories_at(VistaPicture.DIR):
+		if only.is_empty() or name in only:
+			ids.append(name)
+	ids.sort()
+	for id: String in ids:
+		if not VistaPicture.has_view(id):
 			continue
-		var view: Dictionary = views[id]
-		var t0 := Time.get_ticks_msec()
-		var pal := VistaArt.enrich(ClimbSky.palette(hour), season)
-		var scale := BinocularView.make_scale(view)
-		var painted := BinocularView.paint(view, pal, hour, scale)
-		var ms := Time.get_ticks_msec() - t0
-		var tilt := float(OS.get_environment("SHEET_TILT")) if OS.get_environment("SHEET_TILT") != "" else float(view.get("tilt", 0.12))
-		var w := ceili(scale[-1])
-		var out := Image.create_empty(w, 230, false, Image.FORMAT_RGBA8)
-		var top := 30
-		var sky: Image = painted.sky
-		out.blit_rect(sky, Rect2i(0, 0, w, sky.get_height()), Vector2i(0, roundi(BinocularView.SKY_TOP - tilt * BinocularView.SKY_TILT) - top))
-		var layers: Array = painted.land.layers
-		for l in layers.size():
-			var im: Image = layers[l].image
-			var y := roundi(-ClimbLandscape.PAD + BinocularView.LAYER_DROP[l] - tilt * BinocularView.LAYER_TILT[l])
-			out.blend_rect(im, Rect2i(0, 0, w, im.get_height()), Vector2i(0, y - top))
-		var rim: Image = painted.rim
-		out.blend_rect(rim, Rect2i(0, 0, w, rim.get_height()), Vector2i(0, roundi(BinocularView.RIM_Y - tilt * BinocularView.RIM_TILT) - VistaArt.HEAD - top))
-		out.resize(w * 2, 460, Image.INTERPOLATE_NEAREST)
-		out.save_png("%s/%s.png" % [dir, id])
-		print("%s: %d px wide, painted in %d ms" % [id, w, ms])
+		var m := VistaPicture.facts(id)
+		var sky := int(_env("SHEET_SKY", 0.0) * float(m.vpx))
+		var size := Vector2i(int(m.size[0]), int(m.size[1]) + sky)
+		var viewport := SubViewport.new()
+		viewport.size = size
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(viewport)
+		var pic := VistaPicture.new()
+		pic.size = Vector2(size)
+		viewport.add_child(pic)
+		pic.show_view(id)
+		pic.set_light(hour, season, weather)
+		pic.set_camera(Vector2(0, sky), VistaPicture.TEXELS)
+		pic.freeze(40.0)
+		for i in 3:
+			await get_tree().process_frame
+		var path := "%s/%s.png" % [dir, id]
+		viewport.get_texture().get_image().save_png(path)
+		print("sheet ", path, " ", size)
+		viewport.queue_free()
+		await get_tree().process_frame
 	get_tree().quit()
+
+
+func _env(name: String, fallback: float) -> float:
+	var v := OS.get_environment(name)
+	return float(v) if v != "" else fallback

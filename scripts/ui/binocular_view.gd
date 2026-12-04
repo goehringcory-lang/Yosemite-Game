@@ -59,6 +59,9 @@ const SKY_TOP := -80.0
 const SKY_TILT := 50.0
 const SKY_H := 330
 const IRIS := 0.35
+## A view painted from the real terrain (VistaPicture) moves this many pixels
+## for a whole unit of tilt.
+const BAKE_TILT := 110.0
 
 const INK := Color("2a1b14")
 const GOLD := Color("e8c068")
@@ -409,6 +412,13 @@ var _flash := 0.0
 var _new_mark := 0.0
 var _plaque_in := 0.0
 var _dragging := false
+## The view painted from the real terrain, when there is one for this
+## viewpoint (assets/vistas/<id>, VistaPicture): its facts, and the picture.
+## Without one the panorama is painted here, as before.
+var _bake: Dictionary = {}
+var _pic: VistaPicture
+var _tilt_min := TILT_MIN
+var _tilt_max := TILT_MAX
 
 ## The last panorama painted, kept so stepping up again is instant.
 static var _cache_key := ""
@@ -429,6 +439,9 @@ func _ready() -> void:
 	# (a VistaView hands over a panorama of its own)
 	if spec.is_empty():
 		spec = VIEWS.get(view_id, VIEWS.glacier_point)
+	_bake = VistaPicture.facts(view_id)
+	if not _bake.is_empty():
+		spec = baked_spec(spec, _bake)
 	_targets.clear()
 	for t: Dictionary in spec.targets:
 		_targets.append(t)
@@ -441,6 +454,13 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_canvas)
 	# back to front: the view, the lenses (which read the view), the readouts
+	if not _bake.is_empty():
+		_pic = VistaPicture.new()
+		_pic.name = "Vista"
+		UiScale.fit(_pic)
+		_pic.show_view(view_id)
+		_pic.visible = false
+		_canvas.add_child(_pic)
 	_picture = Control.new()
 	_picture.name = "Picture"
 	UiScale.fit(_picture)
@@ -470,6 +490,11 @@ func _ready() -> void:
 	_weather = Weather.today()
 	_pal = ClimbSky.palette(_hour)
 	Sound.play("ui_open", -4.0, 0.0)
+	if _pic:
+		_pic.set_light(_hour, GameClock.season, _weather)
+		# (after a VistaView has finished setting itself up)
+		_finish_painting.call_deferred()
+		return
 	_start_painting()
 
 
@@ -478,6 +503,25 @@ func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+
+
+## [param view] as its painted picture has it: the panorama runs evenly from
+## the picture's left edge to its right, and every target stands at its true
+## bearing and distance from where the view was really taken.
+static func baked_spec(view: Dictionary, bake: Dictionary) -> Dictionary:
+	var out := view.duplicate(true)
+	var d := VistaPicture.density_of(bake)
+	out["from"] = float(bake.az0)
+	out["to"] = float(bake.az1)
+	out["wrap"] = float(bake.az1) - 360.0
+	out["density"] = [[float(bake.az0), d], [float(bake.az1), d]]
+	var anchors: Dictionary = bake.get("anchors", {})
+	for t: Dictionary in out.targets:
+		var a: Array = anchors.get(t.id, [])
+		if a.size() >= 4:
+			t["bearing"] = fposmod(float(a[3]), 360.0)
+			t["mi"] = snappedf(float(a[2]) / 1609.34, 0.1)
+	return out
 
 
 # ------------------------------------------------------------------ bearings
@@ -626,6 +670,16 @@ static func paint_sky(pal: Dictionary, width: int, hour: float, x_of: Callable, 
 ## Turns the painted images into textures, and works out where each target
 ## sits in the panorama.
 func _finish_painting() -> void:
+	if _pic:
+		_anchors.clear()
+		for t: Dictionary in _targets:
+			var a := VistaPicture.anchor_of(_bake, t.id)
+			_anchors.append(a if a != Vector2.INF else Vector2(x_at(t.bearing), VistaPicture.horizon_of(_bake)))
+		_pic.visible = true
+		_fit_tilt()
+		_ready_to_draw = true
+		Sound.play("climb_clip", -6.0, 0.02, 0.8)
+		return
 	_cache_key = _cache_id()
 	_cache = _painted
 	var land: Dictionary = _painted.land
@@ -689,6 +743,8 @@ static func _column_top(im: Image, x: int, from_y: int) -> int:
 
 ## The layer target [param i] is painted in (3 for the floor).
 func layer_of(i: int) -> int:
+	if _pic:
+		return 1
 	var t := _targets[i]
 	if t.has("floor") or t.has("floor_river"):
 		return 3
@@ -703,6 +759,8 @@ func layer_of(i: int) -> int:
 
 ## Where layer [param l]'s picture sits in the panorama at the current tilt.
 func layer_y(l: int) -> float:
+	if _pic:
+		return CAM_Y - VistaPicture.horizon_of(_bake) - tilt * BAKE_TILT
 	return -ClimbLandscape.PAD + LAYER_DROP[l] - tilt * LAYER_TILT[l]
 
 
@@ -717,6 +775,8 @@ func is_visible_target(i: int, margin := 6.0) -> bool:
 	var s := anchor_on_screen(i)
 	if not in_lens(s, margin):
 		return false
+	if _pic:
+		return true
 	var a := _anchors[i]
 	var pano_y := a.y + layer_y(layer_of(i))
 	if pano_y > rim_y() + 14.0:
@@ -769,8 +829,8 @@ func _process(delta: float) -> void:
 		_open = minf(_open + delta / IRIS, 1.0)
 		_steer(delta)
 	_focus_pull = maxf(_focus_pull - delta * 1.6, 0.0)
-	zoom = move_toward(zoom, ZOOMS[zoom_index], delta * 5.0)
-	var zoom_blur := absf(zoom - ZOOMS[zoom_index]) * 1.4
+	zoom = move_toward(zoom, _zoom_goal(), delta * 5.0)
+	var zoom_blur := absf(zoom - _zoom_goal()) * 1.4
 	var eased := 1.0 - pow(1.0 - _open, 3.0)
 	_mat.set_shader_parameter("iris", eased)
 	_mat.set_shader_parameter("blur", clampf(maxf(_focus_pull, zoom_blur) + absf(_vel.x) / 900.0, 0.0, 1.2))
@@ -796,9 +856,60 @@ func _steer(delta: float) -> void:
 
 
 func _clamp_view() -> void:
-	var half := (LENS_RIGHT.x + LENS_RADIUS - CENTER.x) / zoom
-	pan_x = clampf(pan_x, half, float(_width) - half)
-	tilt = clampf(tilt, TILT_MIN, TILT_MAX)
+	var half := _half_view() / zoom
+	pan_x = clampf(pan_x, half, maxf(float(_width) - half, half))
+	if _pic:
+		_fit_tilt()
+	tilt = clampf(tilt, _tilt_min, _tilt_max)
+
+
+## How far either side of the crosshair the view shows, in screen pixels.
+func _half_view() -> float:
+	return LENS_RIGHT.x + LENS_RADIUS - CENTER.x
+
+
+## The lowest the view shows, in screen pixels.
+func _view_bottom() -> float:
+	return CENTER.y + LENS_RADIUS
+
+
+## How far a painted view can tip: down until its foot reaches the bottom of
+## the glass, up until the level line is well down it.
+func _fit_tilt() -> void:
+	var size := VistaPicture.size_of(_bake)
+	var below := size.y - VistaPicture.horizon_of(_bake)
+	_tilt_max = (below - (_view_bottom() - CENTER.y) / zoom) / BAKE_TILT
+	_tilt_min = minf(-0.55 / zoom, _tilt_max)
+	# ... and up as far as the highest landmark (a wall close by stands high)
+	for a in _anchors:
+		_tilt_min = minf(_tilt_min, (a.y - VistaPicture.horizon_of(_bake)) / BAKE_TILT)
+	# a picture whose land runs off its top (a wall right beside you) can't
+	# be tipped past that edge: there's no more of the wall to show
+	if _bake.get("top_land", false):
+		var edge := ((CENTER.y - _view_top()) / zoom - VistaPicture.horizon_of(_bake)) / BAKE_TILT
+		_tilt_min = minf(maxf(_tilt_min, edge), _tilt_max)
+
+
+## The highest the view shows, in screen pixels.
+func _view_top() -> float:
+	return CENTER.y - LENS_RADIUS
+
+
+## The magnification the view is easing toward.
+func _zoom_goal() -> float:
+	return ZOOMS[zoom_index]
+
+
+## Points the viewer straight at target [param i].
+func aim_at(i: int) -> void:
+	var t := _targets[i]
+	if _pic:
+		pan_x = _anchors[i].x
+		tilt = (_anchors[i].y - VistaPicture.horizon_of(_bake)) / BAKE_TILT
+	else:
+		pan_x = x_at(t.bearing)
+		tilt = 0.75 if t.has("floor") or t.has("floor_river") else 0.0
+	_clamp_view()
 
 
 ## Finds what's in the crosshairs and, held there, names it.
@@ -807,9 +918,16 @@ func _update_focus(delta: float) -> void:
 	var best_d := REACH
 	for i in _targets.size():
 		var s := anchor_on_screen(i)
-		if not is_visible_target(i) or absf(s.y - CENTER.y) > 90.0:
+		if not is_visible_target(i, 0.0 if _pic else 6.0) or absf(s.y - CENTER.y) > 90.0:
 			continue
 		var d := absf(s.x - CENTER.x) + absf(s.y - CENTER.y) * 0.15
+		if _pic:
+			# in a painted view the landmarks stand at their true heights too
+			# (one below the lowest the glass tips counts when it's straight under)
+			var dy := s.y - CENTER.y
+			if dy > 0.0 and tilt >= _tilt_max - 0.001:
+				dy = 0.0
+			d = Vector2(s.x - CENTER.x, dy).length()
 		if d < best_d:
 			best_d = d
 			best = i
@@ -867,7 +985,9 @@ func _set_zoom(index: int) -> void:
 	zoom_index = index
 	Sound.play("climb_clip", -9.0, 0.03, 1.25 if index > 0 else 1.0)
 	# Zooming in on something levels the view on it.
-	if index > 0 and focus >= 0:
+	if index > 0 and focus >= 0 and _pic:
+		aim_at(focus)
+	elif index > 0 and focus >= 0:
 		var a := _anchors[focus]
 		var l := layer_of(focus)
 		var want: float = (a.y - ClimbLandscape.PAD + LAYER_DROP[l] - CAM_Y + 10.0) / LAYER_TILT[l]
@@ -894,7 +1014,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		var motion := (event as InputEventMouseMotion).relative / UiScale.FACTOR
 		pan_x -= motion.x / zoom
-		tilt += motion.y / (LAYER_TILT[1] * zoom)
+		tilt += motion.y / ((BAKE_TILT if _pic else LAYER_TILT[1]) * zoom)
 		get_viewport().set_input_as_handled()
 	elif MenuInput.confirm(event):
 		get_viewport().set_input_as_handled()
@@ -908,11 +1028,21 @@ func _input(event: InputEvent) -> void:
 ## falls shimmering, birds, the weather, then the floor.
 func _draw_picture() -> void:
 	var c := _picture
-	c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
+	if _pic == null or not _ready_to_draw:
+		c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
 	if not _ready_to_draw:
 		return
 	var origin := (CENTER - Vector2(pan_x, CAM_Y) * zoom).round()
 	c.draw_set_transform(origin, 0.0, Vector2(zoom, zoom))
+	if _pic:
+		# the painted view is its own picture underneath: just what flies and falls
+		_pic.set_camera(origin + Vector2(0.0, roundf(layer_y(0) * zoom)), zoom)
+		_draw_birds(c)
+		c.draw_set_transform(Vector2.ZERO)
+		var wet: float = maxf(_weather.get("rain", 0.0), _weather.get("snow", 0.0))
+		if wet > 0.0:
+			_draw_precipitation(c, wet)
+		return
 	c.draw_texture(_sky, Vector2(0, roundf(SKY_TOP - tilt * SKY_TILT)))
 	var night: bool = _pal.night
 	var tint := Color(1, 1, 1, 0.92) if not night else Color(0.45, 0.48, 0.6, 0.55)
@@ -1147,10 +1277,11 @@ func _draw_dials(c: CanvasItem, font: Font) -> void:
 	var gx := lx + 2.0
 	var gy := 108.0
 	c.draw_rect(Rect2(gx, gy, 3, 44), Color(DIM, 0.4))
-	var mark := gy + (tilt - TILT_MIN) / (TILT_MAX - TILT_MIN) * 41.0
+	var mark := gy + (tilt - _tilt_min) / maxf(_tilt_max - _tilt_min, 0.001) * 41.0
 	c.draw_rect(Rect2(gx - 2, roundf(mark), 7, 3), GOLD)
-	c.draw_rect(Rect2(gx + 5, gy + (0.0 - TILT_MIN) / (TILT_MAX - TILT_MIN) * 41.0 + 1, 3, 1), Color(PAPER, 0.6))
-	_label(c, font, "rim" if tilt < 0.45 else "floor", Vector2(gx + 11, roundf(mark) + 5), 8, Color(PAPER, 0.7))
+	if _tilt_min < 0.0 and _tilt_max > 0.0:
+		c.draw_rect(Rect2(gx + 5, gy + (0.0 - _tilt_min) / (_tilt_max - _tilt_min) * 41.0 + 1, 3, 1), Color(PAPER, 0.6))
+	_label(c, font, "rim" if tilt < lerpf(_tilt_min, _tilt_max, 0.7) else "floor", Vector2(gx + 11, roundf(mark) + 5), 8, Color(PAPER, 0.7))
 	# controls
 	var tree := get_tree()
 	var hints := [

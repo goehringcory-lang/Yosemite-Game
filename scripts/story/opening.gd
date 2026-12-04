@@ -45,6 +45,7 @@ const TUNNEL_VIEW := {
 	# Bridalveil pours off the hanging valley beside Cathedral Rocks
 	"bright_falls": true, "falls": [{"k": "cathedral_rocks", "at": 0.3, "drop": 0.7}],
 	"rise_from": 0.3, "rise_to": 0.62, "rise": 22.0,
+	"painted": {"view": "vista_tunnel_view", "center": "half_dome", "rise": [-3.0, 3.0], "pan": 4.0},
 	"big_title": "Valley Days", "big_title_at": 13.0, "quiet": true, "no_keys": true,
 	"lines": [
 		"The road comes out of the rock, and there it all is.",

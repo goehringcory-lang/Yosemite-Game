@@ -30,6 +30,12 @@ const LENS_FULL := 340.0
 ## of the title band.
 const TOP_CLEAR := 62.0
 const BAND := Color(0.08, 0.06, 0.05, 0.82)
+## A view painted from the real terrain is shown this much bigger than its
+## pixels: about 53 degrees across the screen, as the eye takes in a view.
+const PAINTED_ZOOM := 1.5
+
+## How close this painted view is drawn (PAINTED_ZOOM, or 1 for a tall one).
+var _painted_zoom := PAINTED_ZOOM
 
 var vista: Dictionary = {}
 ## True once the sweep is done.
@@ -68,11 +74,17 @@ func _ready() -> void:
 	_mat.set_shader_parameter("left_center", CENTER)
 	_mat.set_shader_parameter("right_center", CENTER)
 	_mat.set_shader_parameter("radius", LENS_FULL)
+	if _pic:
+		zoom = PAINTED_ZOOM
 	var half := CENTER.x / zoom
 	_from_x = half
 	_to_x = maxf(float(_width) - half, half)
 	pan_x = _from_x
 	tilt = float(spec.get("tilt", 0.12))
+	if _pic:
+		# as far down as the picture goes, then up until the tops are clear
+		_fit_tilt()
+		tilt = _tilt_max
 	_sweep_time = clampf(SWEEP * (_to_x - _from_x) / 900.0, 4.0, SWEEP)
 
 
@@ -80,14 +92,58 @@ func _ready() -> void:
 ## clear of the band at the top.
 func _finish_painting() -> void:
 	super._finish_painting()
+	if _pic and not _anchors.is_empty():
+		_frame_painting()
 	for step in 40:
 		var top := INF
 		for i in _targets.size():
 			if layer_of(i) < 3:
 				top = minf(top, anchor_on_screen(i).y)
-		if top >= TOP_CLEAR or tilt <= TILT_MIN:
+		if top >= TOP_CLEAR or tilt <= _tilt_min:
 			break
-		tilt = maxf(tilt - 0.02, TILT_MIN)
+		tilt = maxf(tilt - 0.02, _tilt_min)
+
+
+## Frames a painted view on its landmarks: close in when they fit, the
+## whole height of them in the middle of the open picture.
+func _frame_painting() -> void:
+	var lo := INF
+	var hi := -INF
+	for a in _anchors:
+		lo = minf(lo, a.y)
+		hi = maxf(hi, a.y)
+	var open_top := TOP_CLEAR - 14.0
+	var open := _view_bottom() - open_top
+	_painted_zoom = PAINTED_ZOOM if (hi - lo) * PAINTED_ZOOM <= open * 0.62 else 1.0
+	if _bake.get("top_land", false):
+		_painted_zoom = maxf(_painted_zoom, open / VistaPicture.size_of(_bake).y)
+	zoom = _painted_zoom
+	var half := CENTER.x / zoom
+	_from_x = half
+	_to_x = maxf(float(_width) - half, half)
+	pan_x = _from_x
+	_sweep_time = clampf(SWEEP * (_to_x - _from_x) / 900.0, 4.0, SWEEP)
+	_fit_tilt()
+	# the middle of the landmarks at the middle of the open picture
+	var mid := (lo + hi) * 0.5 - VistaPicture.horizon_of(_bake)
+	var want := (mid + (CENTER.y - (open_top + open * 0.5)) / zoom) / BAKE_TILT
+	tilt = clampf(want, _tilt_min, _tilt_max)
+
+
+func _half_view() -> float:
+	return CENTER.x
+
+
+func _view_bottom() -> float:
+	return PLAQUE_Y + 16.0
+
+
+func _view_top() -> float:
+	return TOP_CLEAR - 26.0
+
+
+func _zoom_goal() -> float:
+	return _painted_zoom if _pic else super._zoom_goal()
 
 
 ## Anywhere on screen counts as "in the lens" here.
