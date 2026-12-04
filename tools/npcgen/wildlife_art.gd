@@ -18,6 +18,7 @@ const W := 40
 const H := 32
 const FOOT := 30
 const OUT := "res://assets/sprites/wildlife.png"
+const Polish := preload("res://tools/npcgen/sprite_polish.gd")
 const OUTLINE := Color("1e1612")
 const EYE := Color("0c0a08")
 const NOSE := Color("2a1a18")
@@ -152,6 +153,7 @@ func _init() -> void:
 		_porcupine(frame, _cell("porcupine", frame))
 	_fish(_cell("rainbow_trout", 0), {"back": "5e6e44", "side": "b8bca0", "stripe": "d8788a", "belly": "e6e8e2", "spots": true})
 	_fish(_cell("sacramento_sucker", 0), {"back": "5a5038", "side": "8a7c58", "belly": "d8d0b0", "sucker": true})
+	Polish.polish(im, [OUTLINE], [EYE, NOSE, GLINT])
 	im.save_png(OUT)
 	var preview := Image.create_empty(im.get_width(), im.get_height(), false, Image.FORMAT_RGBA8)
 	preview.fill(Color("5a9a3e"))
