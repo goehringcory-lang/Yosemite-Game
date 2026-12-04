@@ -1,0 +1,1 @@
+{"title": "Wawona Point", "az0": 317, "az1": 420, "hpx": 12.0, "vpx": 18.0, "top": 13.333333333333336, "bottom": -26.5, "knee": -14.0, "squeeze": 0.5, "size": [1236, 605], "horizon_row": 240.0, "eye": {"lon": -119.60062, "lat": 37.51914, "elevation_m": 2067}, "anchors": {"wawona_dome": [360.5, 223.0, 4280, 346.9, 0]}, "top_land": false}

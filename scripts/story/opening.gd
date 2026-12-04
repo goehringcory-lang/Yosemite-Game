@@ -39,12 +39,13 @@ const ON_BLACK := [
 ## Tunnel View at the end of the day: the sun is behind you, so the whole
 ## valley is lit. Spring, so Bridalveil is loud with snowmelt.
 const TUNNEL_VIEW := {
-	"title": "Tunnel View", "hour": 18.4, "sun_behind": true, "ground": "valley_forest",
+	"title": "Tunnel View", "hour": 18.4, "sun_behind": true, "ground": "valley_forest", "season": 0, "vantage": "tunnel_view",
 	"view": [{"k": "half_dome", "x": 262, "s": 0.85, "l": 0}, {"k": "el_capitan", "x": 95, "s": 1.3, "l": 2},
 		{"k": "cathedral_rocks", "x": 430, "s": 1.15, "l": 2}],
 	# Bridalveil pours off the hanging valley beside Cathedral Rocks
 	"bright_falls": true, "falls": [{"k": "cathedral_rocks", "at": 0.3, "drop": 0.7}],
 	"rise_from": 0.3, "rise_to": 0.62, "rise": 22.0,
+	"painted": {"view": "vista_tunnel_view", "center": "half_dome", "rise": [-3.0, 3.0], "pan": 4.0},
 	"big_title": "Valley Days", "big_title_at": 13.0, "quiet": true, "no_keys": true,
 	"lines": [
 		"The road comes out of the rock, and there it all is.",

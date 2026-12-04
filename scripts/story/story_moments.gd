@@ -29,22 +29,26 @@ const MOMENTS := {
 		"view": [{"k": "glacier_point", "x": 250, "s": 1.5, "l": 1}, {"k": "half_dome", "x": 430, "s": 0.9, "l": 0},
 			{"k": "sierra_crest", "x": 240, "s": 1.0, "l": 2}],
 		"ground": "valley_forest", "figure": {"x": 292, "down": 0.5, "l": 1}, "foreground": "orchard",
+		"painted": {"view": "story_orchard", "center": "apron", "rise": [-4.0, 4.0], "figure": "apron"},
 	},
 	"eichorn_apron": {
 		"title": "Up the Apron to the rim", "from": "at Camp Curry", "hour": 10.5,
 		"view": [{"k": "glacier_point", "x": 240, "s": 1.7, "l": 1}, {"k": "half_dome", "x": 440, "s": 0.8, "l": 0}],
 		"ground": "curry", "figure": {"x": 250, "down": 0.08, "l": 1}, "foreground": "tents",
+		"painted": {"view": "story_curry", "center": "glacier_point", "rise": [-14.0, -4.0], "figure": "glacier_point", "figure_dy": 6.0},
 	},
 	"robbins_clean": {
 		"title": "Nutcracker, without a scratch", "from": "at the bakery", "hour": 15.5,
 		"view": [{"k": "three_brothers", "x": 250, "s": 1.4, "l": 1}, {"k": "el_capitan", "x": 70, "s": 0.8, "l": 0},
 			{"k": "yosemite_falls", "x": 430, "s": 0.8, "l": 0}],
 		"ground": "valley_forest", "figure": {"x": 272, "down": 0.45, "l": 1}, "foreground": "pines",
+		"painted": {"view": "story_village", "center": "lower_brother", "rise": [-2.0, 5.0], "figure": "lower_brother"},
 	},
 	"salathe_steel": {
 		"title": "The wreck at El Portal", "from": "on her rounds", "hour": 17.0, "mood": "neutral",
 		"view": [{"k": "cathedral_rocks", "x": 120, "s": 0.8, "l": 0}, {"k": "mt_broderick", "x": 380, "s": 1.2, "l": 1}],
-		"ground": "valley_forest", "figure_kind": "wreck", "wreck_x": 300.0,
+		"ground": "meadow", "figure_kind": "wreck", "wreck_x": 300.0,
+		"painted": {"view": "story_el_portal", "rise": [3.0, 7.0]},
 		"rise_from": 0.2, "rise_to": 0.35,
 	},
 	"johnson_astroman": {
@@ -52,17 +56,20 @@ const MOMENTS := {
 		"view": [{"k": "washington_column", "x": 240, "s": 1.9, "l": 1}, {"k": "half_dome", "x": 420, "s": 1.1, "l": 0},
 			{"k": "north_dome", "x": 90, "s": 1.0, "l": 0}],
 		"ground": "valley_forest", "figure": {"x": 232, "down": 0.3, "l": 1},
+		"painted": {"view": "story_ahwahnee", "center": "column_face", "rise": [-3.0, 4.0], "figure": "column_face"},
 	},
 	"harding_summit": {
 		"title": "A headlamp on the Nose", "from": "at the Mountain Shop", "hour": 22.5,
 		"view": [{"k": "el_capitan", "x": 240, "s": 1.7, "l": 1}, {"k": "cathedral_rocks", "x": 440, "s": 0.8, "l": 0}],
 		"ground": "el_cap_meadow", "figure": {"x": 240, "down": 0.35, "l": 1}, "figure_kind": "headlamp", "foreground": "pines",
+		"painted": {"view": "story_el_cap_meadow", "center": "nose", "rise": [-6.0, 4.0], "figure": "nose"},
 	},
 	"muir_glacier": {
 		"title": "A climber on the Lyell ice", "from": "with the sheepherders", "hour": 9.0, "alpine": true,
 		"view": [{"k": "mt_lyell", "x": 250, "s": 1.9, "l": 1}, {"k": "mt_maclure", "x": 420, "s": 1.0, "l": 0},
 			{"k": "sierra_crest", "x": 240, "s": 1.0, "l": 2}],
 		"ground": "moraine", "figure": {"x": 262, "down": 0.55, "l": 1}, "figure_kind": "stakes",
+		"painted": {"view": "story_lyell", "center": "lyell_glacier", "rise": [-3.0, 3.0], "figure": "lyell_glacier"},
 	},
 }
 

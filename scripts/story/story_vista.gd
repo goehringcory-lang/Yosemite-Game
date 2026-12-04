@@ -29,6 +29,10 @@ signal finished
 
 const SCREEN := Vector2(480, 270)
 const TOP_BAR := 24.0
+## The sky picture (VistaArt.sky) is taller than the screen, its horizon at
+## the skyline's feet: where its top sits, and its height.
+const SKY_TOP := -80
+const SKY_H := 330
 const BOTTOM_BAR := 66.0
 const FADE := 0.6
 ## How long the view takes to rise, and how long it holds after the words.
@@ -65,6 +69,13 @@ var _big: Label
 ## Waterfalls painted into the skyline (ClimbLandscape: x, y0, y1, layer),
 ## drawn brighter on top when spec.bright_falls (snowmelt in spring).
 var _falls: Array = []
+## The view painted from the real terrain (VistaPicture), when the spec has
+## one: [code]painted[/code] is {"view": a folder of assets/vistas, "center":
+## the landmark (one of the view's anchors) the camera holds, "rise": [from,
+## to] degrees above that landmark the middle of the screen looks as the
+## view rises, "pan": degrees to the right of it, "zoom", "figure": the
+## anchor the speck stands at, "sea": degrees above level of the cloud sea's top}.
+var _pic: VistaPicture
 
 
 ## [param moment] is one of StoryMoments.MOMENTS; [param words] is
@@ -196,10 +207,32 @@ func _build_words() -> void:
 ## speck stands: [code]figure[/code] is {"x", "down"}, a column of the
 ## landmark layer and how far down its face (0 the skyline, 1 its foot).
 func _paint() -> void:
-	var pal := ClimbSky.palette(float(spec.get("hour", 12.0)))
-	_sky = ImageTexture.create_from_image(ClimbSky.sky(pal, not spec.get("sun_behind", false)))
+	var painted: Dictionary = spec.get("painted", {})
+	if not painted.is_empty() and VistaPicture.has_view(str(painted.view)):
+		_pic = VistaPicture.new()
+		_pic.name = "Vista"
+		UiScale.fit(_pic)
+		_pic.show_view(str(painted.view))
+		_pic.set_light(float(spec.get("hour", 12.0)), int(spec.get("season", VistaArt.SUMMER)), {"clouds": float(spec.get("cover", 0.25))})
+		_pic.set_photograph(spec.get("photograph", false))
+		_canvas.add_child(_pic)
+		_canvas.move_child(_pic, 0)
+		_ready_to_draw = true
+		return
+	# (the vistas' painters, VistaArt: the banded sky with its clouds, the
+	# forested ridges, the haze, the Valley floor)
+	var hour := float(spec.get("hour", 12.0))
+	var pal := VistaArt.enrich(ClimbSky.palette(hour), int(spec.get("season", VistaArt.SUMMER)))
+	var seed_value := hash(spec.get("title", ""))
+	var day_t := clampf((hour - 5.5) / 15.0, 0.0, 1.0)
+	var sun := Vector2i(int(lerpf(440, 330, day_t)), int(150 - sin(day_t * PI) * 120) - SKY_TOP)
+	if spec.get("sun_behind", false):
+		# the sun's at your back: its warmth on the horizon, no disc
+		sun = Vector2i(240, 900)
+	_sky = ImageTexture.create_from_image(VistaArt.sky(pal, SCREEN.x, SKY_H, sun, Vector2i(410, 46 - SKY_TOP),
+		float(spec.get("cover", 0.25)), seed_value, 0))
 	var land := ClimbLandscape.build({"view": spec.get("view", []), "ground": spec.get("ground", "valley_forest"),
-		"alpine": spec.get("alpine", false)}, pal, hash(spec.get("title", "")))
+		"alpine": spec.get("alpine", false), "rich": true, "vantage": spec.get("vantage", "")}, pal, seed_value)
 	_layers.clear()
 	_falls = land.get("falls", []).duplicate() if spec.get("bright_falls", false) else []
 	for l: Dictionary in land.layers:
@@ -333,7 +366,10 @@ func _draw_picture() -> void:
 	if not _ready_to_draw:
 		c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
 		return
-	c.draw_texture(_sky, Vector2.ZERO)
+	if _pic:
+		_draw_painted(c)
+		return
+	c.draw_texture(_sky, Vector2(0, SKY_TOP))
 	var h := rise()
 	for i in _layers.size():
 		var l: Dictionary = _layers[i]
@@ -348,6 +384,40 @@ func _draw_picture() -> void:
 	if spec.get("figure_kind", "") == "wreck":
 		# the wreck lies in the near grass, in front of everything
 		_draw_wreck(c, Vector2(spec.get("wreck_x", 300.0), SCREEN.y - BOTTOM_BAR - 14.0))
+	_draw_foreground(c)
+
+
+## The real view: the camera holds its landmark and rises, the speck stands
+## where it really was, and the witness's foreground stays in front.
+func _draw_painted(c: CanvasItem) -> void:
+	var p: Dictionary = spec.painted
+	var m := _pic.meta
+	var z := float(p.get("zoom", 1.5))
+	var bare: bool = spec.get("picture_only", false)
+	var top := 0.0 if bare else TOP_BAR
+	var bottom := SCREEN.y if bare else SCREEN.y - BOTTOM_BAR
+	var hold := VistaPicture.anchor_of(m, str(p.get("center", "")))
+	if hold == Vector2.INF:
+		hold = Vector2(VistaPicture.size_of(m).x * 0.5, VistaPicture.horizon_of(m))
+	var span: Array = p.get("rise", [-3.0, 2.0])
+	var t := clampf(_time / float(spec.get("rise", RISE)), 0.0, 1.0)
+	t = t * t * (3.0 - 2.0 * t)
+	var up := VistaPicture.up_of(m, hold.y) + lerpf(float(span[0]), float(span[1]), t)
+	var look := Vector2(hold.x + float(p.get("pan", 0.0)) * VistaPicture.density_of(m), VistaPicture.y_of(m, up))
+	var origin := Vector2(SCREEN.x * 0.5, (top + bottom) * 0.5) - look * z
+	var size := VistaPicture.size_of(m) * z
+	origin.x = clampf(origin.x, minf(SCREEN.x - size.x, 0.0), 0.0)
+	origin.y = maxf(origin.y, bottom - size.y)
+	origin = origin.round()
+	_pic.set_camera(origin, z)
+	var at := VistaPicture.anchor_of(m, str(p.get("figure", "")))
+	if at != Vector2.INF and spec.get("figure_kind", "climber") != "wreck":
+		_draw_figure(c, origin + (at + Vector2(float(p.get("figure_dx", 0.0)), float(p.get("figure_dy", 0.0)))) * z)
+	if spec.get("cloud_sea", false):
+		var deck := origin.y + VistaPicture.y_of(m, float(p.get("sea", -7.0))) * z
+		_draw_cloud_sea(c, deck - (ClimbLandscape.LAYER_BASE[1] + ClimbLandscape.PAD - 52.0))
+	if spec.get("figure_kind", "") == "wreck":
+		_draw_wreck(c, Vector2(spec.get("wreck_x", 300.0), bottom - 14.0))
 	_draw_foreground(c)
 
 
@@ -405,7 +475,7 @@ func _draw_figure(c: CanvasItem, at: Vector2) -> void:
 ## back). [param shift] is where the middle layer is drawn.
 func _draw_cloud_sea(c: CanvasItem, shift: float) -> void:
 	var top := ClimbLandscape.LAYER_BASE[1] + ClimbLandscape.PAD - 52.0 + shift
-	var bottom := SCREEN.y - BOTTOM_BAR
+	var bottom := SCREEN.y if spec.get("picture_only", false) else SCREEN.y - BOTTOM_BAR
 	var lit := Color("fff4e6")
 	var body := Color("e6dce8")
 	var shade := Color("b8b0cc")
@@ -459,7 +529,7 @@ func _draw_wreck(c: CanvasItem, p: Vector2) -> void:
 ## What the witness was standing among: Lamon's apple trees, Camp Curry's
 ## tent cabins, a print's white border...
 func _draw_foreground(c: CanvasItem) -> void:
-	var bottom := SCREEN.y - BOTTOM_BAR
+	var bottom := SCREEN.y if spec.get("picture_only", false) else SCREEN.y - BOTTOM_BAR
 	var dark := Color("14100e")
 	match spec.get("foreground", ""):
 		"orchard":

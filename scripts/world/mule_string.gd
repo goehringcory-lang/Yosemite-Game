@@ -66,7 +66,23 @@ func _sprite(size: Vector2i, y: int) -> Sprite2D:
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(0, y, size.x, size.y)
 	sprite.offset = Vector2(0, -size.y / 2.0 + 2.0)
+	# shaded by the sun like the world round it (an unlit sprite comes out
+	# too bright on High graphics)
+	LitSprites.attach_sprite(sprite)
+	# a soft shadow on the trail under it
+	var shadow := Node2D.new()
+	shadow.name = "Shadow"
+	shadow.show_behind_parent = true
+	var w := 30.0 if size.y < HORSE_SIZE.y else 34.0
+	shadow.draw.connect(func() -> void: GroundShadow.oval(shadow, Vector2(0, 1), w))
+	sprite.add_child(shadow)
 	return sprite
+
+
+## Its body rises a pixel as the legs pass under it (frame 2), so the
+## string walks with a little bob instead of sliding.
+func _bob(sprite: Sprite2D, frame: int) -> void:
+	sprite.offset.y = -sprite.region_rect.size.y / 2.0 + 2.0 - (1.0 if frame == 2 else 0.0)
 
 
 ## Fills the trail behind the packer along [param points] (their region's
@@ -122,6 +138,7 @@ func _place() -> void:
 		_horse.position = Vector2.ZERO
 		_horse.flip_h = heading.x < 0.0
 		_horse.region_rect.position.x = frame * HORSE_SIZE.x
+		_bob(_horse, frame)
 	for i in _mules.size():
 		var at := _point_at(FIRST + SPACING * i)
 		var mule := _mules[i]
@@ -132,6 +149,7 @@ func _place() -> void:
 		# each one a little off the others' step
 		var f: int = frame if frame >= 3 else WALK_FRAMES[(int(_walk_time / FRAME_TIME) + i) % WALK_FRAMES.size()]
 		mule.region_rect.position.x = f * MULE_SIZE.x
+		_bob(mule, f)
 		ahead = at
 	if _ropes:
 		_ropes.queue_redraw()
@@ -189,8 +207,23 @@ func _point_at(distance: float) -> Vector2:
 	return last - dir * left
 
 
+## The way the packer faces when nothing has caught their eye: not a look
+## at you as you come near (NPC._notice_player), a glance round or a chat.
+## Following those swung the whole string from one side of the horse to the
+## other, back and forth, while you stood near.
 func _facing_dir() -> Vector2:
-	var facing: Vector2i = get_parent().get("facing") if get_parent() else Vector2i.RIGHT
+	var packer := get_parent()
+	if packer == null:
+		return Vector2.RIGHT
+	var facing: Vector2i = packer.get("facing")
+	var rest: Variant = packer.get("_rest_facing")
+	var glance: Variant = packer.get("_glance_back")
+	var looking: bool = packer.get("_noticing") == true or packer.get("_talking") == true \
+		or packer.get("_chat_with") != null
+	if looking and rest is Vector2i and rest != Vector2i.ZERO:
+		facing = rest
+	elif glance is Vector2i and glance != Vector2i.ZERO:
+		facing = glance
 	return Vector2.LEFT if facing == Vector2i.LEFT else Vector2.RIGHT
 
 

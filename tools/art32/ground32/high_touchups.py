@@ -4,7 +4,7 @@
   - illilouette: the red-fir duff that covers the area was too dark (the
     painter's firduff ramp, "mud at night" on screen). Every pixel of that
     ramp moves one step lighter. Guarded: it only runs while the ramp's
-    6a5840 is still the commonest colour in the picture, so a second run
+    6f5c3e is still the commonest colour in the picture, so a second run
     does nothing.
   - tenaya_lake: its meadow patches (and the green of their edges) were
     Valley-floor grass greens at 8,150 ft. They become the alpine/dry-turf
@@ -21,11 +21,11 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-FIRDUFF = ["1f1a16", "2b231c", "392e24", "483a2c", "584835", "6a5840", "7d6a50", "927f63"]
+FIRDUFF = ["1d1714", "2b201a", "3b2c22", "4b3a29", "5c4a32", "6f5c3e", "847051", "9b8768"]
 TENAYA = {  # Valley grass greens -> alpine ramp
-    "2c5c37": "3f5831", "437f45": "5b723c", "5c8f3c": "6c7f44", "84b04a": "808c4f", "aecb62": "969a5d",
+    "2c5c37": "355b2e", "437f45": "5d762f", "5c8f3c": "748334", "84b04a": "8e8f42", "aecb62": "9ea161",
 }
-CURED = {"5b723c": "6d6e40", "6c7f44": "7d7a4a", "808c4f": "8e8756"}  # for the sun-cured pockets
+CURED = {"5d762f": "707138", "748334": "7e8045", "8e8f42": "8f8e56"}  # for the sun-cured pockets
 
 
 def rgb_of(h):

@@ -43,6 +43,7 @@ func _ready() -> void:
 	test_window_lines()
 	await test_cabin(world)
 	await test_dressing(world)
+	await test_shadows(world)
 
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -295,3 +296,24 @@ func _foot_of(body: Node2D) -> Rect2:
 		return Rect2()
 	var size := (shape.shape as RectangleShape2D).size
 	return Rect2(body.position + shape.position - size / 2.0, size)
+
+
+## Indoors every standing piece of furniture gets a contact shadow on the
+## floor (RoomShadows), and the lantern stood on a table and the wall
+## pictures don't. Outdoors there's none: the sun casts those.
+func test_shadows(world: Node) -> void:
+	var degnans := await go(world, "degnans")
+	var shadows := degnans.get_node_or_null("RoomShadows") as RoomShadows
+	check(shadows != null, "a room gets furniture shadows")
+	if shadows == null:
+		return
+	var spots := shadows.spots()
+	check(spots.size() >= 10, "Degnan's tables, chairs and counters each get one (%d)" % spots.size())
+	var counter := degnans.entities.get_node_or_null("Counter1") as Node2D
+	var under := false
+	for s: Vector3 in spots:
+		if counter and absf(s.y - counter.position.y) <= 6.0 and absf(s.x - counter.position.x) < 20.0:
+			under = true
+	check(under, "the counter's shadow lies at its foot")
+	var cabin := await go(world, "lamon_homestead")
+	check(cabin.get_node_or_null("RoomShadows") == null, "outdoors has no room shadows")

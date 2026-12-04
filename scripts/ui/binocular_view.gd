@@ -55,11 +55,13 @@ const LAYER_TILT := [70.0, 95.0, 125.0, 200.0]
 ## down: where it sits level, and how fast it rises.
 const RIM_Y := 262.0
 const RIM_TILT := 104.0
-const RIM_H := 170
 const SKY_TOP := -80.0
 const SKY_TILT := 50.0
 const SKY_H := 330
 const IRIS := 0.35
+## A view painted from the real terrain (VistaPicture) moves this many pixels
+## for a whole unit of tilt.
+const BAKE_TILT := 110.0
 
 const INK := Color("2a1b14")
 const GOLD := Color("e8c068")
@@ -81,15 +83,20 @@ const FAINT := Color(0.937, 0.894, 0.784, 0.32)
 ## fall), "mi" how far off, in miles. "text_fall" and "text_winter", when
 ## there, replace "text" in that season. "village" is where Curry Village
 ## stands in ClimbLandscape's floor picture, so it can be slid under its
-## bearing.
+## bearing. "fore" is what stands in front of you (VistaArt.rim), "ridges"
+## what the country between the landmarks is ("granite" or "forest", one
+## for all three depths or one each), "floor_marks" things on the floor at
+## their bearings ({"k": "lake" | "tarn" | "meadow" | "hotel" | "dome", "b",
+## "d" px below the floor's far edge, "w", "h"}), and "tilt" how far down
+## a vista's sweep (VistaView) looks.
 const VIEWS := {
 	"glacier_point": {
 		"title": "Glacier Point", "elevation": "7,214 ft", "vantage": "glacier_point",
-		"from": 242.0, "to": 506.0, "ground": "curry", "village": 335,
+		"from": 242.0, "to": 506.0, "ground": "curry", "village": 335, "fore": "rail",
 		"density": [[242, 7], [258, 8], [264, 15], [282, 15], [288, 3.5], [320, 3.5], [325, 10], [340, 10], [346, 4], [358, 4],
 			[366, 11], [378, 13], [392, 12], [398, 8], [406, 10], [418, 14], [428, 14], [432, 11], [440, 15], [450, 12],
 			[456, 13], [468, 12], [476, 10], [490, 8], [506, 8]],
-		"backdrop": [{"k": "north_rim", "b": 302.0, "s": 1.1, "l": 1}, {"k": "sierra_crest", "b": 92.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 113.0, "s": 0.8, "l": 0}],
+		"backdrop": [{"k": "north_rim", "b": 302.0, "s": 1.1, "l": 1}, {"k": "high_sierra", "b": 92.0, "s": 1.0, "l": 0}, {"k": "high_sierra", "b": 113.0, "s": 0.8, "l": 0}],
 		"targets": [
 			{"id": "sentinel_rock", "name": "Sentinel Rock", "k": "sentinel_rock", "l": 2, "s": 0.95, "bearing": 266, "stat": "7,038 ft", "mi": 1.5,
 				"text": "A granite obelisk on the Valley's south wall, 3,000 feet above the floor. In spring Sentinel Fall drops down the cliff beside it."},
@@ -147,10 +154,11 @@ const VIEWS := {
 	"olmsted_point": {
 		"title": "Olmsted Point", "elevation": "8,400 ft", "vantage": "olmsted_point",
 		"hint": "Pan along the skyline: down Tenaya Canyon to the south, around to Tenaya Lake and the high country east. Hold a peak in the crosshairs to name it.",
-		"from": 170.0, "to": 440.0, "wrap": 160.0, "ground": "valley_forest",
+		"from": 170.0, "to": 440.0, "wrap": 160.0, "ground": "granite", "fore": "slab", "alpine": true, "ridges": ["granite", "granite", "forest"],
+		"floor_marks": [{"k": "lake", "b": 62.0, "d": 44, "w": 84, "h": 8}],
 		"density": [[170, 8], [178, 12], [192, 12], [200, 14], [224, 14], [232, 6], [246, 2.5], [316, 2.5], [324, 9], [338, 9],
 			[346, 2.5], [404, 2.5], [412, 10], [436, 10], [440, 8]],
-		"backdrop": [{"k": "sierra_crest", "b": 420.0, "s": 0.9, "l": 0}, {"k": "sierra_crest", "b": 186.0, "s": 0.7, "l": 0}],
+		"backdrop": [{"k": "high_sierra", "b": 420.0, "s": 0.9, "l": 0}, {"k": "high_sierra", "b": 186.0, "s": 0.7, "l": 0}],
 		"targets": [
 			{"id": "clouds_rest", "name": "Clouds Rest", "k": "clouds_rest", "l": 1, "s": 1.45, "bearing": 185, "stat": "9,926 ft", "mi": 3.0,
 				"text": "From here you see its whole north side: one sweep of bare granite falling more than 4,000 feet into Tenaya Canyon. The trail to its summit starts at Tenaya Lake."},
@@ -167,7 +175,8 @@ const VIEWS := {
 	"taft_point": {
 		"title": "Taft Point", "elevation": "7,503 ft", "vantage": "taft_point",
 		"hint": "Pan across the Valley from the lip of The Fissures: Bridalveil and Cathedral Rocks west, El Capitan straight across, and Yosemite Falls east. Hold a landmark to name it.",
-		"from": 265.0, "to": 435.0, "ground": "valley_forest",
+		"from": 265.0, "to": 435.0, "ground": "valley_forest", "fore": "rail",
+		"floor_marks": [{"k": "meadow", "b": 330.0, "d": 84, "w": 110, "h": 12}],
 		"density": [[265, 8], [278, 12], [300, 12], [322, 14], [344, 14], [360, 10], [385, 12], [418, 12], [435, 8]],
 		"backdrop": [{"k": "north_rim", "b": 344.0, "s": 1.0, "l": 0}, {"k": "north_rim", "b": 374.0, "s": 0.9, "l": 0}],
 		"targets": [
@@ -211,9 +220,9 @@ const VIEWS := {
 	"columbia_rock": {
 		"title": "Columbia Rock", "elevation": "5,031 ft", "vantage": "taft_point",
 		"hint": "Pan up the Valley from the railing a mile up the Yosemite Falls Trail: the Royal Arches and Half Dome east, Glacier Point and Sentinel Rock across, Cathedral Rocks west. Hold a landmark to name it.",
-		"from": 70.0, "to": 230.0, "wrap": 0.0, "ground": "valley_forest",
+		"from": 70.0, "to": 230.0, "wrap": 0.0, "ground": "valley_forest", "fore": "rail",
 		"density": [[70, 8], [90, 12], [120, 14], [150, 12], [180, 12], [210, 12], [230, 8]],
-		"backdrop": [{"k": "north_rim", "b": 140.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 96.0, "s": 0.8, "l": 0}],
+		"backdrop": [{"k": "north_rim", "b": 140.0, "s": 1.0, "l": 0}, {"k": "high_sierra", "b": 96.0, "s": 0.8, "l": 0}],
 		"targets": [
 			{"id": "royal_arches", "name": "Royal Arches", "k": "royal_arches", "l": 2, "s": 0.9, "bearing": 80, "stat": "1,500 ft arches", "mi": 1.9,
 				"text": "Up the Valley on this same north wall, the great curved sheets of granite above the Ahwahnee."},
@@ -230,9 +239,9 @@ const VIEWS := {
 	"yosemite_point": {
 		"title": "Yosemite Point", "elevation": "6,936 ft", "vantage": "taft_point",
 		"hint": "Pan across from the railing east of the falls: North Dome and Clouds Rest east, Half Dome up-canyon, Glacier Point and Sentinel Rock across the Valley. Hold a landmark to name it.",
-		"from": 60.0, "to": 200.0, "wrap": 0.0, "ground": "valley_forest",
+		"from": 60.0, "to": 200.0, "wrap": 0.0, "ground": "valley_forest", "fore": "rail",
 		"density": [[60, 8], [80, 12], [110, 14], [140, 12], [170, 12], [200, 8]],
-		"backdrop": [{"k": "north_rim", "b": 165.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 100.0, "s": 0.9, "l": 0}],
+		"backdrop": [{"k": "north_rim", "b": 165.0, "s": 1.0, "l": 0}, {"k": "high_sierra", "b": 100.0, "s": 0.9, "l": 0}],
 		"targets": [
 			{"id": "north_dome", "name": "North Dome", "k": "north_dome", "l": 1, "s": 1.0, "bearing": 77, "stat": "7,542 ft", "mi": 2.0,
 				"text": "East along this rim, the round dome over the Royal Arches. The trail goes on to its top."},
@@ -253,7 +262,7 @@ const VIEWS := {
 		"hint": "Pan from the top of the Three Brothers: Clouds Rest and Half Dome far up the Valley, Glacier Point and Sentinel Rock across, Cathedral Rocks and Bridalveil Fall south, El Capitan close by to the west. Hold a landmark to name it.",
 		"from": 70.0, "to": 230.0, "wrap": 0.0, "ground": "valley_forest",
 		"density": [[70, 8], [95, 12], [130, 14], [170, 12], [200, 12], [230, 8]],
-		"backdrop": [{"k": "north_rim", "b": 150.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 100.0, "s": 0.9, "l": 0}],
+		"backdrop": [{"k": "north_rim", "b": 150.0, "s": 1.0, "l": 0}, {"k": "high_sierra", "b": 100.0, "s": 0.9, "l": 0}],
 		"targets": [
 			{"id": "clouds_rest", "name": "Clouds Rest", "k": "clouds_rest", "l": 0, "s": 1.2, "bearing": 81, "stat": "9,926 ft", "mi": 7.3,
 				"text": "Far up the Valley, the high ridge standing behind Half Dome."},
@@ -274,9 +283,9 @@ const VIEWS := {
 	"el_capitan_summit": {
 		"title": "El Capitan", "elevation": "7,569 ft", "vantage": "taft_point",
 		"hint": "Pan from the top of El Capitan: Half Dome far up the Valley, Glacier Point and Sentinel Rock across, Cathedral Rocks and Bridalveil Fall straight below. Hold a landmark to name it.",
-		"from": 70.0, "to": 220.0, "wrap": 0.0, "ground": "valley_forest",
+		"from": 70.0, "to": 220.0, "wrap": 0.0, "ground": "valley_forest", "fore": "slab",
 		"density": [[70, 8], [95, 12], [130, 14], [170, 12], [200, 12], [220, 8]],
-		"backdrop": [{"k": "north_rim", "b": 130.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 90.0, "s": 0.9, "l": 0}],
+		"backdrop": [{"k": "north_rim", "b": 130.0, "s": 1.0, "l": 0}, {"k": "high_sierra", "b": 90.0, "s": 0.9, "l": 0}],
 		"targets": [
 			{"id": "half_dome", "name": "Half Dome", "k": "half_dome", "l": 0, "s": 0.85, "bearing": 82, "stat": "8,842 ft", "mi": 5.7,
 				"text": "At the far head of the Valley, seven miles of it laid out between you."},
@@ -295,9 +304,10 @@ const VIEWS := {
 	"north_dome": {
 		"title": "North Dome", "elevation": "7,542 ft", "vantage": "",
 		"hint": "Pan from the top of North Dome: Mount Watkins and Clouds Rest east, Half Dome face-on across Tenaya Canyon, Liberty Cap and Mount Starr King behind, Glacier Point down the Valley. Hold a landmark to name it.",
-		"from": 60.0, "to": 220.0, "wrap": 0.0, "ground": "valley_forest",
+		"from": 60.0, "to": 220.0, "wrap": 0.0, "ground": "valley_forest", "fore": "slab",
+		"floor_marks": [{"k": "tarn", "b": 122.0, "d": 92, "w": 14, "h": 3}],
 		"density": [[60, 8], [90, 12], [120, 6], [150, 6], [180, 12], [220, 8]],
-		"backdrop": [{"k": "sierra_crest", "b": 120.0, "s": 1.0, "l": 0}, {"k": "north_rim", "b": 200.0, "s": 0.9, "l": 0}],
+		"backdrop": [{"k": "high_sierra", "b": 120.0, "s": 1.0, "l": 0}, {"k": "north_rim", "b": 200.0, "s": 0.9, "l": 0}],
 		"targets": [
 			{"id": "mt_watkins", "name": "Mount Watkins", "k": "mt_watkins", "l": 1, "s": 1.1, "bearing": 74, "stat": "8,500 ft", "mi": 2.1,
 				"text": "Across Tenaya Canyon to the east, its south face dropping toward Mirror Lake."},
@@ -316,9 +326,10 @@ const VIEWS := {
 	"cathedral_pass": {
 		"title": "Cathedral Pass Overlook", "elevation": "9,700 ft", "vantage": "cathedral_pass",
 		"hint": "Pan around the High Sierra crest: Mount Hoffmann northwest, Cathedral Peak and Echo Peaks north, Mount Lyell east, and Clouds Rest south. Hold a peak to name it.",
-		"from": 300.0, "to": 548.0, "ground": "valley_forest",
+		"from": 300.0, "to": 548.0, "ground": "granite", "fore": "alpine", "alpine": true, "ridges": ["granite", "granite", "forest"],
+		"floor_marks": [{"k": "lake", "b": 350.0, "d": 52, "w": 56, "h": 7}, {"k": "lake", "b": 22.0, "d": 34, "w": 30, "h": 4}],
 		"density": [[300, 7], [318, 11], [358, 9], [372, 13], [408, 12], [445, 7], [475, 11], [512, 11], [536, 12], [548, 7]],
-		"backdrop": [{"k": "sierra_crest", "b": 442.0, "s": 1.0, "l": 0}, {"k": "sierra_crest", "b": 524.0, "s": 0.85, "l": 0}],
+		"backdrop": [{"k": "high_sierra", "b": 442.0, "s": 1.0, "l": 0}, {"k": "high_sierra", "b": 524.0, "s": 0.85, "l": 0}],
 		"targets": [
 			{"id": "mt_hoffmann", "name": "Mount Hoffmann", "k": "mt_hoffmann", "l": 1, "s": 1.1, "bearing": 318, "stat": "10,850 ft", "mi": 5.4,
 				"text": "The geographic heart of Yosemite. From its summit ridge on a clear morning you can see both Half Dome and the Cathedral Range."},
@@ -337,17 +348,17 @@ const VIEWS := {
 	"hetch_hetchy": {
 		"title": "O'Shaughnessy Dam", "elevation": "3,800 ft", "vantage": "hetch_hetchy",
 		"hint": "Pan east up the flooded granite canyon of Hetch Hetchy: Tueeulala and Wapama Falls on the north wall, Hetch Hetchy Dome ahead, and Kolana Rock across the water.",
-		"from": 395.0, "to": 505.0, "ground": "valley_forest",
+		"from": 395.0, "to": 505.0, "ground": "reservoir", "fore": "dam", "tilt": 0.3, "ridges": "granite",
 		"density": [[395, 10], [412, 14], [428, 14], [444, 14], [464, 12], [486, 14], [505, 10]],
-		"backdrop": [{"k": "north_rim", "b": 420.0, "s": 0.9, "l": 0}, {"k": "sierra_crest", "b": 455.0, "s": 0.9, "l": 0}],
+		"backdrop": [{"k": "high_sierra", "b": 455.0, "s": 0.8, "l": 0}],
 		"targets": [
-			{"id": "tueeulala_fall", "name": "Tueeulala Fall", "k": "vernal_fall", "l": 2, "s": 1.0, "bearing": 52, "stat": "880 ft drop", "mi": 1.3, "ay": 0.25,
+			{"id": "tueeulala_fall", "name": "Tueeulala Fall", "k": "tueeulala_fall", "l": 2, "s": 1.0, "bearing": 52, "stat": "880 ft drop", "mi": 1.3, "ay": 0.25,
 				"text": "A slender spring cascade drifting down the dark north cliff like smoke. By August its stream dries up, leaving only water streaks on the granite."},
 			{"id": "wapama_falls", "name": "Wapama Falls", "k": "wapama_falls", "l": 2, "s": 1.15, "bearing": 68, "stat": "1,080 ft drop", "mi": 2.1, "ay": 0.25,
 				"text": "Falls Creek plunges more than a thousand feet down stepped granite ledges and crashes under the footbridges straight into the reservoir."},
 			{"id": "hetch_hetchy_dome", "name": "Hetch Hetchy Dome", "k": "hetch_hetchy_dome", "l": 1, "s": 1.1, "bearing": 84, "stat": "6,197 ft", "mi": 3.0,
 				"text": "A high granite dome crowning the north rim above Wapama Falls, sculpted by the same Tuolumne glaciers that carved the Grand Canyon of the Tuolumne."},
-			{"id": "rancheria_mountain", "name": "Rancheria Mountain", "k": "sierra_crest", "l": 0, "s": 0.9, "bearing": 104, "stat": "8,864 ft", "mi": 6.4,
+			{"id": "rancheria_mountain", "name": "Rancheria Mountain", "k": "high_sierra", "l": 0, "s": 0.9, "bearing": 104, "stat": "8,864 ft", "mi": 6.4,
 				"text": "A long forested ridge rising into Yosemite's quiet northern backcountry, where trails climb past Rancheria Falls toward Tiltill Valley and Lake Vernon."},
 			{"id": "kolana_rock", "name": "Kolana Rock", "k": "kolana_rock", "l": 2, "s": 1.2, "bearing": 126, "stat": "5,772 ft", "mi": 1.9,
 				"text": "A bold 1,900-foot granite monolith rising directly above the south shore, Hetch Hetchy's counterpart to Sentinel Rock and Cathedral Rocks."},
@@ -401,6 +412,13 @@ var _flash := 0.0
 var _new_mark := 0.0
 var _plaque_in := 0.0
 var _dragging := false
+## The view painted from the real terrain, when there is one for this
+## viewpoint (assets/vistas/<id>, VistaPicture): its facts, and the picture.
+## Without one the panorama is painted here, as before.
+var _bake: Dictionary = {}
+var _pic: VistaPicture
+var _tilt_min := TILT_MIN
+var _tilt_max := TILT_MAX
 
 ## The last panorama painted, kept so stepping up again is instant.
 static var _cache_key := ""
@@ -420,6 +438,9 @@ func _ready() -> void:
 	# (a VistaView hands over a panorama of its own)
 	if spec.is_empty():
 		spec = VIEWS.get(view_id, VIEWS.glacier_point)
+	_bake = VistaPicture.facts(view_id)
+	if not _bake.is_empty():
+		spec = baked_spec(spec, _bake)
 	_targets.clear()
 	for t: Dictionary in spec.targets:
 		_targets.append(t)
@@ -432,6 +453,13 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_canvas)
 	# back to front: the view, the lenses (which read the view), the readouts
+	if not _bake.is_empty():
+		_pic = VistaPicture.new()
+		_pic.name = "Vista"
+		UiScale.fit(_pic)
+		_pic.show_view(view_id)
+		_pic.visible = false
+		_canvas.add_child(_pic)
 	_picture = Control.new()
 	_picture.name = "Picture"
 	UiScale.fit(_picture)
@@ -461,6 +489,11 @@ func _ready() -> void:
 	_weather = Weather.today()
 	_pal = ClimbSky.palette(_hour)
 	Sound.play("ui_open", -4.0, 0.0)
+	if _pic:
+		_pic.set_light(_hour, GameClock.season, _weather)
+		# (after a VistaView has finished setting itself up)
+		_finish_painting.call_deferred()
+		return
 	_start_painting()
 
 
@@ -469,6 +502,25 @@ func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+
+
+## [param view] as its painted picture has it: the panorama runs evenly from
+## the picture's left edge to its right, and every target stands at its true
+## bearing and distance from where the view was really taken.
+static func baked_spec(view: Dictionary, bake: Dictionary) -> Dictionary:
+	var out := view.duplicate(true)
+	var d := VistaPicture.density_of(bake)
+	out["from"] = float(bake.az0)
+	out["to"] = float(bake.az1)
+	out["wrap"] = float(bake.az1) - 360.0
+	out["density"] = [[float(bake.az0), d], [float(bake.az1), d]]
+	var anchors: Dictionary = bake.get("anchors", {})
+	for t: Dictionary in out.targets:
+		var a: Array = anchors.get(t.id, [])
+		if a.size() >= 4:
+			t["bearing"] = fposmod(float(a[3]), 360.0)
+			t["mi"] = snappedf(float(a[2]) / 1609.34, 0.1)
+	return out
 
 
 # ------------------------------------------------------------------ bearings
@@ -552,18 +604,21 @@ func _start_painting() -> void:
 		_painted = _cache
 		_finish_painting()
 		return
-	var pal := _pal.duplicate(true)
+	var pal := VistaArt.enrich(_pal, GameClock.season)
 	var view: Dictionary = spec
 	var hour := _hour
 	var scale := _scale
+	var cover: float = _weather.get("clouds", 0.3)
 	_task = WorkerThreadPool.add_task(func() -> void:
-		_painted = BinocularView.paint(view, pal, hour, scale))
+		_painted = BinocularView.paint(view, pal, hour, scale, cover))
 
 
 ## Paints the panorama for [param view] under [param pal]: the sky, the three
 ## skyline layers and the floor, where each landmark's summit landed, and the
 ## falls to shimmer. Images only, so it can run on a worker thread.
-static func paint(view: Dictionary, pal: Dictionary, hour: float, scale: PackedFloat32Array) -> Dictionary:
+static func paint(view: Dictionary, pal: Dictionary, hour: float, scale: PackedFloat32Array, cover := 0.3) -> Dictionary:
+	if not pal.get("rich", false):
+		pal = VistaArt.enrich(pal)
 	var width := ceili(scale[-1])
 	var specs: Array = []
 	for b: Dictionary in view.get("backdrop", []):
@@ -577,117 +632,53 @@ static func paint(view: Dictionary, pal: Dictionary, hour: float, scale: PackedF
 		# Stand the landmark so its summit (or its anchor) is at its bearing.
 		var s: float = t.get("s", 1.0)
 		var w := int(ClimbLandscape.LANDMARKS[t.k].w * s)
-		var across: float = t.get("ax", ClimbLandscape.anchor_across(t.k, view.get("vantage", "")))
+		var across: float = t.get("ax", ClimbLandscape.anchor_across(t.k, view.get("vantage", ""), true))
 		var cx := scale_x(scale, view, t.bearing) - (across - 0.5) * w
 		specs.append({"k": t.k, "x": roundi(cx), "s": s, "l": t.get("l", 1)})
-	var land := ClimbLandscape.build({"view": specs, "ground": view.get("ground", "valley_forest"),
-		"floor_x": floor_x, "vantage": view.get("vantage", "")}, pal, hash(view.title), width)
+	# things on the floor at their bearings (a lake, a meadow, a hotel)
+	var marks: Array = []
+	for m: Dictionary in view.get("floor_marks", []):
+		var mark := m.duplicate()
+		mark["x"] = roundi(scale_x(scale, view, m.b))
+		marks.append(mark)
+	var avoid := PackedFloat32Array()
+	for t: Dictionary in view.targets:
+		avoid.append(scale_x(scale, view, t.bearing))
+	var profile := {"view": specs, "ground": view.get("ground", "valley_forest"), "floor_x": floor_x,
+		"vantage": view.get("vantage", ""), "rich": true, "alpine": view.get("alpine", false), "floor_marks": marks}
+	if view.has("ridges"):
+		profile["ridges"] = view.ridges
+	var land := ClimbLandscape.build(profile, pal, hash(view.title), width)
 	var sky_x := func(b: float) -> float: return scale_x(scale, view, b)
-	return {"land": land, "sky": paint_sky(pal, width, hour, sky_x), "rim": paint_rim(pal, width)}
+	return {"land": land, "sky": paint_sky(pal, width, hour, sky_x, cover, hash(view.title)),
+		"rim": VistaArt.rim(pal, width, view.get("fore", "pines"), hash(view.title) + 7, avoid)}
 
 
-## The granite lip you're standing on, seen as you lean over the railing:
-## a ragged edge with manzanita clinging to it, and the face falling away
-## below, lit at the top and going into shadow.
-static func paint_rim(pal: Dictionary, width: int) -> Image:
-	var im := Image.create_empty(width, RIM_H, false, Image.FORMAT_RGBA8)
-	var c := ClimbLandscape._body(pal, 2)
-	var ramp: Array[Color] = c.ramp
-	var tops := PackedInt32Array()
-	tops.resize(width)
-	for x in width:
-		tops[x] = 12 + int(P.smooth_noise(x / 31.0, 0.0, 41) * 16.0 + P.smooth_noise(x / 7.0, 3.0, 9) * 5.0)
-	for x in width:
-		var top := tops[x]
-		var d := tops[maxi(x - 2, 0)] - tops[mini(x + 2, width - 1)]
-		var t0 := 0.9 + (P.noise(x / 3, 0, 19) - 0.5) * 0.9 - clampf(d * 0.15, -0.6, 0.6)
-		ClimbLandscape._band_col(im, x, top, RIM_H, t0, t0 + 3.2, ramp)
-		im.set_pixel(x, top, ramp[0] if d >= 0 else ramp[1])
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7214
-	# joints and water streaks down the face
-	for i in width / 18:
-		var x := rng.randi_range(0, width - 1)
-		var y := tops[x] + rng.randi_range(4, 30)
-		var col: Color = ramp[4] if i % 3 else ramp[3]
-		while y < RIM_H:
-			ClimbLandscape._px(im, x, y, col)
-			y += 1
-			if rng.randf() < 0.12:
-				x = clampi(x + rng.randi_range(-1, 1), 0, width - 1)
-	# manzanita and a few small firs on the lip
-	for i in width / 26:
-		var x := rng.randi_range(4, width - 5)
-		var y := tops[x] + 1
-		if rng.randf() < 0.75:
-			ClimbLandscape._ell(im, x, y, rng.randi_range(3, 6), 2, c.tree_dk)
-			ClimbLandscape._ell(im, x - 1, y - 1, 2, 1, c.tree)
-			ClimbLandscape._px(im, x - 2, y - 2, c.tree_lit)
-		else:
-			ClimbLandscape._conifer(im, x, y - 9, 9, c, true)
-	return im
-
-
-## The sky across the whole panorama: ClimbSky's banded colors, stars at
-## night, and the sun or moon where it really stands at [param hour] (it
-## rises in the east, at the right, and sets down the Valley to the west).
-static func paint_sky(pal: Dictionary, width: int, hour: float, x_of: Callable) -> Image:
-	var im := Image.create_empty(width, SKY_H, false, Image.FORMAT_RGBA8)
-	var strip := Image.create_empty(4, SKY_H, false, Image.FORMAT_RGBA8)
-	var bands := 14
-	for y in SKY_H:
-		var t := y / float(SKY_H - 1)
-		for x in 4:
-			var q: float = t * bands + (ClimbSky.BAYER[y % 4][x] / 16.0 - 0.5) * 0.9
-			strip.set_pixel(x, y, ClimbSky._sky_at(pal, clampf(floorf(q) / bands, 0.0, 1.0)))
-	for x in range(0, width, 4):
-		im.blit_rect(strip, Rect2i(0, 0, 4, SKY_H), Vector2i(x, 0))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7214
-	if pal.night:
-		for i in width / 9:
-			var p := Vector2i(rng.randi_range(0, width - 1), rng.randi_range(0, 210))
-			var a := rng.randf_range(0.35, 1.0)
-			im.set_pixelv(p, Color(1, 1, 0.95, a))
-			if a > 0.93 and p.x > 0 and p.y > 0:
-				# a few bright ones get a little cross
-				for o: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-					var q := (p + o).clamp(Vector2i.ZERO, Vector2i(width - 1, SKY_H - 1))
-					im.set_pixelv(q, im.get_pixelv(q).lerp(Color(1, 1, 0.95), 0.45))
-		var night_t := fposmod(hour - 20.5, 24.0) / 9.0
-		var mx := int(x_of.call(100.0 + night_t * 170.0))
-		var my := int(250 - sin(clampf(night_t, 0.0, 1.0) * PI) * 210)
-		_disc(im, Vector2i(mx, my), 6, Color("d6f1ee"), Color("bdb8ae"))
-	else:
-		var day_t := clampf((hour - 5.5) / 15.0, 0.0, 1.0)
-		var sx := int(x_of.call(75.0 + day_t * 210.0))
-		var sy := int(262 - sin(day_t * PI) * 300)
-		_glow(im, Vector2i(sx, sy), 30, pal.sun)
-		_disc(im, Vector2i(sx, sy), 6, pal.sun, (pal.sun as Color).darkened(0.08))
-	return im
-
-
-static func _disc(im: Image, c: Vector2i, r: int, col: Color, shade: Color) -> void:
-	for y in range(-r, r + 1):
-		for x in range(-r, r + 1):
-			var p := c + Vector2i(x, y)
-			if x * x + y * y <= r * r and p.x >= 0 and p.y >= 0 and p.x < im.get_width() and p.y < im.get_height():
-				im.set_pixelv(p, shade if x + y > r / 2 else col)
-
-
-static func _glow(im: Image, c: Vector2i, r: int, col: Color) -> void:
-	for y in range(-r, r + 1):
-		for x in range(-r, r + 1):
-			var p := c + Vector2i(x, y)
-			var d := sqrt(x * x + y * y) / r
-			if d < 1.0 and p.x >= 0 and p.y >= 0 and p.x < im.get_width() and p.y < im.get_height():
-				if ClimbSky.BAYER[p.y % 4][p.x % 4] / 16.0 < (1.0 - d) * 0.77:
-					im.set_pixelv(p, im.get_pixelv(p).lerp(col, 0.35))
+## The sky across the whole panorama (VistaArt.sky): deep bands down to a
+## warm horizon, clouds standing along it, and the sun or moon where it
+## really stands at [param hour] (it rises in the east and sets down the
+## Valley to the west), with the Milky Way in the south at night.
+static func paint_sky(pal: Dictionary, width: int, hour: float, x_of: Callable, cover := 0.3, seed_value := 7214) -> Image:
+	var night_t := fposmod(hour - 20.5, 24.0) / 9.0
+	var moon := Vector2i(int(x_of.call(100.0 + night_t * 170.0)), int(250 - sin(clampf(night_t, 0.0, 1.0) * PI) * 210))
+	var day_t := clampf((hour - 5.5) / 15.0, 0.0, 1.0)
+	var sun := Vector2i(int(x_of.call(75.0 + day_t * 210.0)), int(262 - sin(day_t * PI) * 300))
+	return VistaArt.sky(pal, width, SKY_H, sun, moon, cover, seed_value, int(x_of.call(180.0)) - 380)
 
 
 ## Turns the painted images into textures, and works out where each target
 ## sits in the panorama.
 func _finish_painting() -> void:
+	if _pic:
+		_anchors.clear()
+		for t: Dictionary in _targets:
+			var a := VistaPicture.anchor_of(_bake, t.id)
+			_anchors.append(a if a != Vector2.INF else Vector2(x_at(t.bearing), VistaPicture.horizon_of(_bake)))
+		_pic.visible = true
+		_fit_tilt()
+		_ready_to_draw = true
+		Sound.play("climb_clip", -6.0, 0.02, 0.8)
+		return
 	_cache_key = _cache_id()
 	_cache = _painted
 	var land: Dictionary = _painted.land
@@ -711,11 +702,12 @@ func _finish_painting() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(_cache_key)
 	var cover: float = _weather.get("clouds", 0.3)
-	var count := int(4 + cover * 16)
+	var count := int(2 + cover * 12) * maxi(_width / 1200, 1)
+	var cloud_pal := VistaArt.enrich(_pal)
 	for i in count:
-		var img := ClimbSky.cloud(_pal, 300 + i)
+		var img := VistaArt.cloud(cloud_pal, 300 + i)
 		_clouds.append({"tex": ImageTexture.create_from_image(img), "x": rng.randf_range(0.0, float(_width)),
-			"y": rng.randf_range(-40.0, 70.0 + cover * 50.0), "speed": rng.randf_range(1.0, 3.0)})
+			"y": rng.randf_range(-30.0, 60.0 + cover * 50.0), "speed": rng.randf_range(1.0, 3.0)})
 	_ready_to_draw = true
 	Sound.play("climb_clip", -6.0, 0.02, 0.8)
 
@@ -728,8 +720,7 @@ func _anchor_for(t: Dictionary, peaks: Dictionary, images: Array[Image]) -> Vect
 		return Vector2(x, t.floor)
 	if t.has("floor_river"):
 		# On the river, which the floor painter lays along this curve.
-		var top := 130 + ClimbLandscape.PAD
-		return Vector2(x, top + 74 + int(sin(int(x) * 0.03 + 1.0) * 9.0 + sin(int(x) * 0.011) * 14.0) + 1)
+		return Vector2(x, VistaArt.valley_river(int(x)) + 1)
 	var key: String = t.get("k", t.get("on", ""))
 	var peak: Dictionary = peaks.get(key, {})
 	var l := layer_of(_targets.find(t))
@@ -751,6 +742,8 @@ static func _column_top(im: Image, x: int, from_y: int) -> int:
 
 ## The layer target [param i] is painted in (3 for the floor).
 func layer_of(i: int) -> int:
+	if _pic:
+		return 1
 	var t := _targets[i]
 	if t.has("floor") or t.has("floor_river"):
 		return 3
@@ -765,6 +758,8 @@ func layer_of(i: int) -> int:
 
 ## Where layer [param l]'s picture sits in the panorama at the current tilt.
 func layer_y(l: int) -> float:
+	if _pic:
+		return CAM_Y - VistaPicture.horizon_of(_bake) - tilt * BAKE_TILT
 	return -ClimbLandscape.PAD + LAYER_DROP[l] - tilt * LAYER_TILT[l]
 
 
@@ -779,6 +774,8 @@ func is_visible_target(i: int, margin := 6.0) -> bool:
 	var s := anchor_on_screen(i)
 	if not in_lens(s, margin):
 		return false
+	if _pic:
+		return true
 	var a := _anchors[i]
 	var pano_y := a.y + layer_y(layer_of(i))
 	if pano_y > rim_y() + 14.0:
@@ -831,8 +828,8 @@ func _process(delta: float) -> void:
 		_open = minf(_open + delta / IRIS, 1.0)
 		_steer(delta)
 	_focus_pull = maxf(_focus_pull - delta * 1.6, 0.0)
-	zoom = move_toward(zoom, ZOOMS[zoom_index], delta * 5.0)
-	var zoom_blur := absf(zoom - ZOOMS[zoom_index]) * 1.4
+	zoom = move_toward(zoom, _zoom_goal(), delta * 5.0)
+	var zoom_blur := absf(zoom - _zoom_goal()) * 1.4
 	var eased := 1.0 - pow(1.0 - _open, 3.0)
 	_mat.set_shader_parameter("iris", eased)
 	_mat.set_shader_parameter("blur", clampf(maxf(_focus_pull, zoom_blur) + absf(_vel.x) / 900.0, 0.0, 1.2))
@@ -858,9 +855,60 @@ func _steer(delta: float) -> void:
 
 
 func _clamp_view() -> void:
-	var half := (LENS_RIGHT.x + LENS_RADIUS - CENTER.x) / zoom
-	pan_x = clampf(pan_x, half, float(_width) - half)
-	tilt = clampf(tilt, TILT_MIN, TILT_MAX)
+	var half := _half_view() / zoom
+	pan_x = clampf(pan_x, half, maxf(float(_width) - half, half))
+	if _pic:
+		_fit_tilt()
+	tilt = clampf(tilt, _tilt_min, _tilt_max)
+
+
+## How far either side of the crosshair the view shows, in screen pixels.
+func _half_view() -> float:
+	return LENS_RIGHT.x + LENS_RADIUS - CENTER.x
+
+
+## The lowest the view shows, in screen pixels.
+func _view_bottom() -> float:
+	return CENTER.y + LENS_RADIUS
+
+
+## How far a painted view can tip: down until its foot reaches the bottom of
+## the glass, up until the level line is well down it.
+func _fit_tilt() -> void:
+	var size := VistaPicture.size_of(_bake)
+	var below := size.y - VistaPicture.horizon_of(_bake)
+	_tilt_max = (below - (_view_bottom() - CENTER.y) / zoom) / BAKE_TILT
+	_tilt_min = minf(-0.55 / zoom, _tilt_max)
+	# ... and up as far as the highest landmark (a wall close by stands high)
+	for a in _anchors:
+		_tilt_min = minf(_tilt_min, (a.y - VistaPicture.horizon_of(_bake)) / BAKE_TILT)
+	# a picture whose land runs off its top (a wall right beside you) can't
+	# be tipped past that edge: there's no more of the wall to show
+	if _bake.get("top_land", false):
+		var edge := ((CENTER.y - _view_top()) / zoom - VistaPicture.horizon_of(_bake)) / BAKE_TILT
+		_tilt_min = minf(maxf(_tilt_min, edge), _tilt_max)
+
+
+## The highest the view shows, in screen pixels.
+func _view_top() -> float:
+	return CENTER.y - LENS_RADIUS
+
+
+## The magnification the view is easing toward.
+func _zoom_goal() -> float:
+	return ZOOMS[zoom_index]
+
+
+## Points the viewer straight at target [param i].
+func aim_at(i: int) -> void:
+	var t := _targets[i]
+	if _pic:
+		pan_x = _anchors[i].x
+		tilt = (_anchors[i].y - VistaPicture.horizon_of(_bake)) / BAKE_TILT
+	else:
+		pan_x = x_at(t.bearing)
+		tilt = 0.75 if t.has("floor") or t.has("floor_river") else 0.0
+	_clamp_view()
 
 
 ## Finds what's in the crosshairs and, held there, names it.
@@ -869,9 +917,16 @@ func _update_focus(delta: float) -> void:
 	var best_d := REACH
 	for i in _targets.size():
 		var s := anchor_on_screen(i)
-		if not is_visible_target(i) or absf(s.y - CENTER.y) > 90.0:
+		if not is_visible_target(i, 0.0 if _pic else 6.0) or absf(s.y - CENTER.y) > 90.0:
 			continue
 		var d := absf(s.x - CENTER.x) + absf(s.y - CENTER.y) * 0.15
+		if _pic:
+			# in a painted view the landmarks stand at their true heights too
+			# (one below the lowest the glass tips counts when it's straight under)
+			var dy := s.y - CENTER.y
+			if dy > 0.0 and tilt >= _tilt_max - 0.001:
+				dy = 0.0
+			d = Vector2(s.x - CENTER.x, dy).length()
 		if d < best_d:
 			best_d = d
 			best = i
@@ -929,7 +984,9 @@ func _set_zoom(index: int) -> void:
 	zoom_index = index
 	Sound.play("climb_clip", -9.0, 0.03, 1.25 if index > 0 else 1.0)
 	# Zooming in on something levels the view on it.
-	if index > 0 and focus >= 0:
+	if index > 0 and focus >= 0 and _pic:
+		aim_at(focus)
+	elif index > 0 and focus >= 0:
 		var a := _anchors[focus]
 		var l := layer_of(focus)
 		var want: float = (a.y - ClimbLandscape.PAD + LAYER_DROP[l] - CAM_Y + 10.0) / LAYER_TILT[l]
@@ -956,7 +1013,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		var motion := (event as InputEventMouseMotion).relative / UiScale.FACTOR
 		pan_x -= motion.x / zoom
-		tilt += motion.y / (LAYER_TILT[1] * zoom)
+		tilt += motion.y / ((BAKE_TILT if _pic else LAYER_TILT[1]) * zoom)
 		get_viewport().set_input_as_handled()
 	elif MenuInput.confirm(event):
 		get_viewport().set_input_as_handled()
@@ -970,11 +1027,21 @@ func _input(event: InputEvent) -> void:
 ## falls shimmering, birds, the weather, then the floor.
 func _draw_picture() -> void:
 	var c := _picture
-	c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
+	if _pic == null or not _ready_to_draw:
+		c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
 	if not _ready_to_draw:
 		return
 	var origin := (CENTER - Vector2(pan_x, CAM_Y) * zoom).round()
 	c.draw_set_transform(origin, 0.0, Vector2(zoom, zoom))
+	if _pic:
+		# the painted view is its own picture underneath: just what flies and falls
+		_pic.set_camera(origin + Vector2(0.0, roundf(layer_y(0) * zoom)), zoom)
+		_draw_birds(c)
+		c.draw_set_transform(Vector2.ZERO)
+		var wet: float = maxf(_weather.get("rain", 0.0), _weather.get("snow", 0.0))
+		if wet > 0.0:
+			_draw_precipitation(c, wet)
+		return
 	c.draw_texture(_sky, Vector2(0, roundf(SKY_TOP - tilt * SKY_TILT)))
 	var night: bool = _pal.night
 	var tint := Color(1, 1, 1, 0.92) if not night else Color(0.45, 0.48, 0.6, 0.55)
@@ -994,7 +1061,7 @@ func _draw_picture() -> void:
 			# Cloud down on the peaks: the far ones all but gone.
 			var a: float = storm * (0.7 if l == 0 else 0.35)
 			c.draw_rect(Rect2(0, y, float(_width), _layers[l].get_height()), Color(haze, a))
-	c.draw_texture(_rim, Vector2(0, roundf(rim_y())))
+	c.draw_texture(_rim, Vector2(0, roundf(rim_y()) - VistaArt.HEAD))
 	c.draw_set_transform(Vector2.ZERO)
 	if storm > 0.0:
 		_draw_precipitation(c, storm)
@@ -1209,10 +1276,11 @@ func _draw_dials(c: CanvasItem, font: Font) -> void:
 	var gx := lx + 2.0
 	var gy := 108.0
 	c.draw_rect(Rect2(gx, gy, 3, 44), Color(DIM, 0.4))
-	var mark := gy + (tilt - TILT_MIN) / (TILT_MAX - TILT_MIN) * 41.0
+	var mark := gy + (tilt - _tilt_min) / maxf(_tilt_max - _tilt_min, 0.001) * 41.0
 	c.draw_rect(Rect2(gx - 2, roundf(mark), 7, 3), GOLD)
-	c.draw_rect(Rect2(gx + 5, gy + (0.0 - TILT_MIN) / (TILT_MAX - TILT_MIN) * 41.0 + 1, 3, 1), Color(PAPER, 0.6))
-	_label(c, font, "rim" if tilt < 0.45 else "floor", Vector2(gx + 11, roundf(mark) + 5), 8, Color(PAPER, 0.7))
+	if _tilt_min < 0.0 and _tilt_max > 0.0:
+		c.draw_rect(Rect2(gx + 5, gy + (0.0 - _tilt_min) / (_tilt_max - _tilt_min) * 41.0 + 1, 3, 1), Color(PAPER, 0.6))
+	_label(c, font, "rim" if tilt < lerpf(_tilt_min, _tilt_max, 0.7) else "floor", Vector2(gx + 11, roundf(mark) + 5), 8, Color(PAPER, 0.7))
 	# controls
 	var tree := get_tree()
 	var hints := [

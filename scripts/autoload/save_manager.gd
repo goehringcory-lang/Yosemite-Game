@@ -222,6 +222,8 @@ func load_game() -> bool:
 	# a volunteer from before the team shirt was a thing you carry gets it now
 	if QuestLog.is_completed(Rescues.JOIN_QUEST) and Inventory.count("sar_shirt") == 0 and Camp.chest_count("sar_shirt") == 0:
 		Inventory.items["sar_shirt"] = 1
+	# and the clothes a finished quest hands out now, from before it did
+	Wardrobe.grant_missing()
 	return true
 
 

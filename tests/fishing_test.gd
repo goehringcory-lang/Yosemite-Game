@@ -258,8 +258,11 @@ func test_greg_data() -> void:
 	check(Friendship.LOVES.has(GREG) and GuardianMirror.GATHERING.any(func(e: Array) -> bool: return e[0] == GREG), "he has favorite gifts and a line in the cave")
 	check(ItemDB.get_item("greg_fly_box") != null, "his fly box is an item")
 	var shop: ShopData = load("res://data/shops/greg_flies.tres")
-	check(shop.offers.size() == 3 and shop.offers.all(func(o: ShopOffer) -> bool: return Fishing.FLIES.any(func(f: Dictionary) -> bool: return f.id == o.id)), "he trades the flies")
-	check(shop.offers.filter(func(o: ShopOffer) -> bool: return not o.trade.is_empty()).size() == 2, "two of them for fish")
+	# (and his spare bucket hat, to wear: Wardrobe)
+	var flies := shop.offers.filter(func(o: ShopOffer) -> bool: return not Wardrobe.is_wearable(o.id))
+	check(shop.offers.any(func(o: ShopOffer) -> bool: return o.id == "bucket_hat" and o.trade.has("brown_trout")), "he swaps his bucket hat for trout")
+	check(flies.size() == 3 and flies.all(func(o: ShopOffer) -> bool: return Fishing.FLIES.any(func(f: Dictionary) -> bool: return f.id == o.id)), "he trades the flies")
+	check(flies.filter(func(o: ShopOffer) -> bool: return not o.trade.is_empty()).size() == 2, "two of them for fish")
 
 
 func test_greg_quest() -> void:
@@ -309,7 +312,8 @@ func test_greg_trades() -> void:
 	check(open.size() == 1 and open[0].id == "royal_wulff" and open[0].trade.has("brook_trout"), "last, his Royal Wulff, for brook trout from Tuolumne")
 	Inventory.add("brook_trout", 2)
 	Vendor.trade_for(open[0])
-	check(Gear.count("royal_wulff") == 1 and Vendor.offers_open(shop).is_empty(), "then he's traded you every fly he has")
+	var left := Vendor.offers_open(shop).map(func(o: ShopOffer) -> String: return o.id)
+	check(Gear.count("royal_wulff") == 1 and left == ["bucket_hat"], "then he's traded you every fly he has, and he'll part with his bucket hat %s" % [left])
 	check(Fishing.tied_fly().get("id", "") == "royal_wulff", "and the Royal Wulff is tied on")
 
 

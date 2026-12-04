@@ -133,6 +133,12 @@ var _by_id: Dictionary = {}
 func _ready() -> void:
 	for item: ItemData in ITEMS:
 		_by_id[item.id] = item
+	# clothes described in the Wardrobe (hats, climbing shoes, harnesses...);
+	# loaded here rather than named, so this autoload doesn't pull the
+	# Wardrobe's own references in while the game is still starting
+	for item: ItemData in load("res://scripts/player/wardrobe.gd").make_items():
+		if not _by_id.has(item.id):
+			_by_id[item.id] = item
 
 
 ## Returns null if [param id] isn't a registered item. Meals cooked in the

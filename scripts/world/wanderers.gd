@@ -272,7 +272,8 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 		_follow(animal, delta)
 		animal.queue_redraw()
 		return
-	if near < spot_distance and _view().has_point(pos) and active():
+	# binoculars (Wardrobe.spot_reach) log it from farther off
+	if near < spot_distance * Wardrobe.spot_reach() and _view().has_point(pos) and active():
 		FieldLog.spot(animal_id)
 	# you're close: it looks up at you once, then goes; at a run, it bolts
 	if running and near < bolt_distance and animal.speed < bolt_speed:

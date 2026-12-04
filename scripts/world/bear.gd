@@ -18,6 +18,11 @@ const ROOT_EVERY := 1.3
 const ROOT_TIME := 0.45
 
 
+
+func _init() -> void:
+	super()
+	eye_color = Color(1.0, 0.72, 0.4) # amber
+
 func _draw() -> void:
 	var step := int(steps * 8.0) % WALK.size()
 	draw_shadow(14.0 if young else 26.0)
@@ -32,7 +37,8 @@ func _draw() -> void:
 		frame = 5 if fmod(age, ROOT_EVERY) < ROOT_TIME else 2
 	elif state == "watch":
 		frame = 3
-	draw_frame(SHEET, Rect2(_bear_x(frame), coat * FRAME.y, FRAME.x, FRAME.y))
+	# the body rises a pixel as the legs pass under it
+	draw_frame(SHEET, Rect2(_bear_x(frame), coat * FRAME.y, FRAME.x, FRAME.y), 1.0 if frame == 4 else 0.0)
 
 
 ## Where bear frame [param frame] starts on the sheet (4 and 5 come after

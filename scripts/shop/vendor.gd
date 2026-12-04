@@ -103,6 +103,8 @@ static func offers_open(data: ShopData) -> Array[ShopOffer]:
 			continue
 		if not Gear.has_all(offer.requires):
 			continue
+		if not offer.in_season(GameClock.season):
+			continue
 		if offer.max_owned > 0 and _owned(offer) >= offer.max_owned:
 			continue
 		if GearSale.taken_today(data, offer):

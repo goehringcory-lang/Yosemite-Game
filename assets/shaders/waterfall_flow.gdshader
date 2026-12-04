@@ -66,8 +66,34 @@ void fragment() {
 		// and gaps of shade between, where the water thins
 		float gap = (1.0 - lit) * step(hash2(vec2(col + 17.0, cell)), 0.7) * step(0.3, f);
 		vec3 c = COLOR.rgb;
+		// The painting's pale cream and mint, laid out on a richer, cooler
+		// ramp of falling water (white, ice, aqua, blue, deep blue), and the
+		// ribbon drawn in strands: some columns of art pixels a step darker,
+		// so the water reads as ropes of it falling side by side.
+		vec2 px = vec2(art, 0.0);
+		float al = texture(TEXTURE, UV - px).a;
+		float ar = texture(TEXTURE, UV + px).a;
+		float al2 = texture(TEXTURE, UV - px * 2.0).a;
+		float ar2 = texture(TEXTURE, UV + px * 2.0).a;
+		// a drop or two of spray off the ribbon (not three art pixels of
+		// water in a row) keeps its own pale paint
+		bool spray = !(al > 0.1 && al2 > 0.1) && !(ar > 0.1 && ar2 > 0.1) && !(al > 0.1 && ar > 0.1);
+		if (!spray && c.r - c.b < 0.12 && c.g >= c.r - 0.05) {
+			float l = dot(c, vec3(0.299, 0.587, 0.114));
+			l -= step(hash2(vec2(col, 41.0)), 0.3) * 0.06;
+			c = l > 0.925 ? vec3(0.88, 0.96, 1.0) : (l > 0.85 ? vec3(0.64, 0.85, 0.95) : (l > 0.7 ? vec3(0.43, 0.71, 0.88) : (l > 0.53 ? vec3(0.26, 0.54, 0.76) : vec3(0.15, 0.35, 0.55))));
+		}
 		c = mix(c, vec3(1.0), head * 0.6 + tail * 0.25);
 		c = mix(c, c * vec3(0.7, 0.77, 0.86), gap * 0.8 * (1.0 - 0.6 * edge));
+		// a crisp deep-blue line down each side of the ribbon, its outline:
+		// an art pixel with open air on one side and water on the other (a
+		// lone drop of spray is left as it is)
+		bool rim_l = al < 0.1 && ar > 0.1 && ar2 > 0.1;
+		bool rim_r = ar < 0.1 && al > 0.1 && al2 > 0.1;
+		bool cut = off + art > max(half_width * mix(0.12, 1.0, flow), art) && flow < 0.95;
+		if ((rim_l || rim_r || cut) && half_width > art * 2.0) {
+			c = mix(c, vec3(0.12, 0.27, 0.44), 0.8);
+		}
 		COLOR.rgb = c;
 		// Frayed edges: the outer art pixels come and go eight times a
 		// second, as the ribbon breaks into spray.

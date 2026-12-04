@@ -197,6 +197,7 @@ func setup(p_route: RouteData, seed := -1) -> void:
 	_seed = seed
 	_kit = Gear.carried_all()
 	state = ClimbState.new(route, Gear.carried("cam"), seed, _kit)
+	state.smearing = Wardrobe.perk("smear")
 	state.interactive = true
 	# Your real rack, size by size, and any booty still stuck on this route.
 	state.set_rack(ClimbRack.from_gear())

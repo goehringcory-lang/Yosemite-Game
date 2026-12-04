@@ -20,6 +20,7 @@ const W := 40
 const H := 40
 const FAWN_W := 24
 const OUT := "res://assets/sprites/deer.png"
+const Polish := preload("res://tools/npcgen/sprite_polish.gd")
 const OUTLINE := Color("1e1612")
 const EYE := Color("0c0a08")
 const NOSE := Color("141010")
@@ -47,6 +48,7 @@ func _init() -> void:
 		for frame in [5, 6, 7]:
 			_deer(LOOKS[row], frame, Vector2i(W * 5 + FAWN_W * 2 + (frame - 5) * W, row * H))
 		_fawn(2, Vector2i(W * 8 + FAWN_W * 2, row * H))
+	Polish.polish(im, [OUTLINE], [EYE, NOSE])
 	im.save_png(OUT)
 	var preview := Image.create_empty(im.get_width(), im.get_height(), false, Image.FORMAT_RGBA8)
 	preview.fill(Color("5a9a3e"))

@@ -17,38 +17,43 @@ const INSET := 6
 ## The nine-slice margin the theme keeps unstretched.
 const STRETCH_MARGIN := 8
 
-const OUTLINE := "150d07"
-const OUTLINE_LIT := "2e1d0f"
-const BEVEL_LIT := "e2b372"
-const BEVEL_MID := "b5814a"
-const BEVEL_SHADE := "774a28"
-const BODY_LIT := "a36e3e"
-const BODY_MID := "815331"
-const BODY_SHADE := "57381f"
-const LIP_LIT := "634125"
-const LIP_SHADE := "36210f"
-const BRASS_HI := "fae49e"
-const BRASS_LIT := "ecca80"
-const BRASS_MID := "d4a852"
-const BRASS_SHADE := "966e31"
-const INSET_SHADE := "120b07"
-const INSET_LIGHT := "4d3624"
+const OUTLINE := "1e0f06"
+const OUTLINE_LIT := "3a1d0b"
+const BEVEL_LIT := "f8c77e"
+const BEVEL_MID := "dc9550"
+const BEVEL_SHADE := "9a5626"
+const BODY_LIT := "c97f3e"
+const BODY_MID := "a8632d"
+const BODY_SHADE := "723c1a"
+const LIP_LIT := "5e2f13"
+const LIP_SHADE := "3a1a09"
+const BRASS_HI := "fff2b8"
+const BRASS_LIT := "fad47c"
+const BRASS_MID := "e3a943"
+const BRASS_SHADE := "a86f26"
+const INSET_SHADE := "1c0f07"
+const INSET_LIGHT := "6a4329"
 const SHADOW := Color(0.04, 0.02, 0.01)
+## The panel's paper: warm walnut, dark enough for the cream text, warm enough
+## that a box reads as wood rather than a hole in the screen. MenuInput's
+## edge fades use PAPER, so keep the two the same.
+const PAPER_TOP := "452a19"
+const PAPER := "382215"
 const STUD := {"o": "241509", "h": "fff0ba", "b": "ddb45c", "s": "8a662b"}
-const PLANK_A := "4c311a"
-const PLANK_B := "402816"
-const PLANK_TOP := "624024"
-const PLANK_SEAM := "23150b"
+const PLANK_A := "6a3d1d"
+const PLANK_B := "5a3318"
+const PLANK_TOP := "8a5428"
+const PLANK_SEAM := "2a1408"
 
 
 func _ready() -> void:
 	var panel := _blank()
-	_frame(panel, Color("2e1f14"), Color("231a14"), false)
+	_frame(panel, Color(PAPER_TOP), Color(PAPER), false)
 	_shadow(panel)
 	_save(panel, "panel")
 	# the same panel with a lighter interior, for banners over busy ground
 	var banner := _blank()
-	_frame(banner, Color("463120"), Color("37281b"), false)
+	_frame(banner, Color("553420"), Color("472b1a"), false)
 	_shadow(banner)
 	_save(banner, "panel_banner")
 	# the clock and place-name plaques: wooden planks inside the same frame
@@ -202,7 +207,7 @@ func _tag(im: Image) -> void:
 		for x in 12:
 			if (x == 0 or x == 11) and y == 0:
 				continue # chamfer top corners slightly
-			var color := Color("5b3821")
+			var color := Color("7a4520")
 			if x == 0 or x == 11:
 				color = Color(OUTLINE)
 			elif y == 0:
@@ -210,13 +215,13 @@ func _tag(im: Image) -> void:
 			elif y == 11:
 				color = Color(BRASS_MID)
 			elif y == 1:
-				color = Color("865a34")
+				color = Color("b06c32")
 			elif x == 1:
-				color = Color("764d2c")
+				color = Color("9a5c2a")
 			elif x == 10:
-				color = Color("432917")
+				color = Color("552c12")
 			elif y == 10:
-				color = Color("462b19")
+				color = Color("5a3016")
 			im.set_pixel(x, y, color)
 
 
@@ -226,13 +231,13 @@ func _tab_idle(im: Image) -> void:
 		for x in 12:
 			if (x == 0 or x == 11) and y == 0:
 				continue
-			var color := Color("332116")
+			var color := Color("3e2414")
 			if x == 0 or x == 11:
 				color = Color(OUTLINE)
 			elif y == 0:
-				color = Color("7a5837")
+				color = Color("8e5a30")
 			elif y == 1:
-				color = Color("48301f")
+				color = Color("553219")
 			elif y == 11:
 				color = Color("1b110b")
 			elif x == 10:
@@ -331,21 +336,21 @@ func _card(im: Image) -> void:
 			var r := mini(cx, cy)
 			if cx + cy == 0:
 				continue
-			var color := Color("1a120d")
+			var color := Color("29170c")
 			match r:
 				0:
-					color = Color("130c08")
+					color = Color("1a0d05")
 				1:
 					if cx == 1 and cy == 1:
-						color = Color("b68c48") # tiny brass corner pin
+						color = Color("f0c068") # tiny brass corner pin
 					elif x == 1 or y == 1:
-						color = Color("4a3322")
+						color = Color("1f1008")
 					else:
-						color = Color("6b4d32")
+						color = Color("7a4a26")
 				2:
-					color = Color("140d09") if (x == 2 or y == 2) else Color("2b1e15")
+					color = Color("21120a") if (x == 2 or y == 2) else Color("3a2314")
 				_:
-					color = Color("1b130e")
+					color = Color("2a180d")
 			im.set_pixel(x, y, color)
 
 
@@ -362,14 +367,14 @@ func _prompt_pill(im: Image) -> void:
 			if cx + cy <= 1:
 				continue
 			var lit := (x + y) < last
-			var color := Color(0.13, 0.085, 0.06, 0.9)
+			var color := Color(0.2, 0.12, 0.07, 0.92)
 			match r:
 				0:
 					color = Color("1a1009")
 				1:
-					color = Color("c99d58" if lit else "6d4c2a")
+					color = Color("f0b868" if lit else "8a4f22")
 				2:
-					color = Color("3a2618" if lit else "1a110b")
+					color = Color("5a341a" if lit else "2a160a")
 			im.set_pixel(x, y, color)
 
 

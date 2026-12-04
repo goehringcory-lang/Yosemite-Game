@@ -50,10 +50,41 @@ kind = "item"
 id = "king_cobra"
 price = 24
 
+[sub_resource type="Resource" id="Resource_w_tassel_cap"]
+script = ExtResource("1_xlpgx")
+kind = "item"
+id = "tassel_cap"
+price = 20
+max_owned = 1
+seasons = 3
+
+[sub_resource type="Resource" id="Resource_w_summer_bandana"]
+script = ExtResource("1_xlpgx")
+kind = "item"
+id = "summer_bandana"
+price = 16
+max_owned = 1
+seasons = 3
+
+[sub_resource type="Resource" id="Resource_w_straw_sun_hat"]
+script = ExtResource("1_xlpgx")
+kind = "item"
+id = "straw_sun_hat"
+price = 24
+max_owned = 1
+seasons = 3
+
+[sub_resource type="Resource" id="Resource_w_curry_cap"]
+script = ExtResource("1_xlpgx")
+kind = "item"
+id = "curry_cap"
+price = 18
+max_owned = 1
+
 [resource]
 script = ExtResource("2_2q41s")
 keeper = "Camp Curry Store clerk"
 tastes = "store"
 greeting = "Morning! Fresh forage on the counter and I'll put food that keeps in your pack. Everything here travels well."
 nothing_yet = "We're all out. Deliveries come up the road tomorrow."
-offers = Array[ExtResource("1_xlpgx")]([SubResource("Resource_1cihp"), SubResource("Resource_iunkh"), SubResource("Resource_2mwp8"), SubResource("Resource_32eci"), SubResource("Resource_7ahe6"), SubResource("Resource_v12q2"), SubResource("Resource_d2sps"), SubResource("Resource_kc0br")])
+offers = Array[ExtResource("1_xlpgx")]([SubResource("Resource_1cihp"), SubResource("Resource_iunkh"), SubResource("Resource_2mwp8"), SubResource("Resource_32eci"), SubResource("Resource_7ahe6"), SubResource("Resource_v12q2"), SubResource("Resource_d2sps"), SubResource("Resource_kc0br"), SubResource("Resource_w_tassel_cap"), SubResource("Resource_w_summer_bandana"), SubResource("Resource_w_straw_sun_hat"), SubResource("Resource_w_curry_cap")])

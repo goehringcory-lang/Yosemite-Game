@@ -190,6 +190,10 @@ func test_high_country_grade() -> void:
 	await world.go_to_region("wawona", "")
 	await _frames(2)
 	check(atmosphere.visible and float(mat.get_shader_parameter("alpine")) == 0.0, "Wawona keeps the valley air")
+	# sunlit colour: full in summer, softer in winter's pale light
+	var vivid: Array = atmosphere.get_script().get_script_constant_map()["SEASON_VIVID"]
+	check(float(mat.get_shader_parameter("vivid")) == vivid[SUMMER], "summer daylight gets its full sunlit colour")
+	check(vivid[3] < vivid[SUMMER], "winter's colour is softer than summer's")
 
 
 func test_shadows() -> void:

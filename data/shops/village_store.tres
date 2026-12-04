@@ -21,10 +21,33 @@ kind = "item"
 id = "whiskey"
 price = 48
 
+[sub_resource type="Resource" id="Resource_w_pom_toboggan"]
+script = ExtResource("1_ks2gc")
+kind = "item"
+id = "pom_toboggan"
+price = 24
+max_owned = 1
+seasons = 12
+
+[sub_resource type="Resource" id="Resource_w_wool_scarf"]
+script = ExtResource("1_ks2gc")
+kind = "item"
+id = "wool_scarf"
+price = 26
+max_owned = 1
+seasons = 12
+
+[sub_resource type="Resource" id="Resource_w_flannel_shirt"]
+script = ExtResource("1_ks2gc")
+kind = "item"
+id = "flannel_shirt"
+price = 34
+max_owned = 1
+
 [resource]
 script = ExtResource("2_8jobk")
 keeper = "Village Store clerk"
 tastes = "store"
 greeting = "Welcome to the Village Store. We'll swap you trail food that keeps for your fresh forage."
 nothing_yet = "We're sold out today."
-offers = Array[ExtResource("1_ks2gc")]([SubResource("Resource_u0nlw"), SubResource("Resource_kqhn6"), SubResource("Resource_wh1sk")])
+offers = Array[ExtResource("1_ks2gc")]([SubResource("Resource_u0nlw"), SubResource("Resource_kqhn6"), SubResource("Resource_wh1sk"), SubResource("Resource_w_pom_toboggan"), SubResource("Resource_w_wool_scarf"), SubResource("Resource_w_flannel_shirt")])

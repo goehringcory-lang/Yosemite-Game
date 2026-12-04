@@ -108,6 +108,9 @@ const FRAME := Vector2(24, 22)
 ##   "flock"   how many come together, least and most
 ##   "flee"    its spook distance, as a share of FLEE_DISTANCE
 ##   "covey"   true if it runs from you before it flies
+##   "weight"  how likely it is to be the one that comes, beside the other
+##             kinds about (1 if left out): the scarce ones are less
+##   "high_winter" false if it leaves the high country in winter
 const BIRDS := {
 	"stellers_jay": {"row": -1, "seasons": [0, 1, 2, 3], "flee": 0.65},
 	"junco": {"row": -1, "seasons": [0, 1, 2, 3], "flock": [2, 3]},
@@ -128,6 +131,38 @@ const BIRDS := {
 		"only": ["upper_pines", "curry_village", "yosemite_village", "wawona", "mariposa_grove", "crane_flat"]},
 	"mountain_quail": {"row": -1, "seasons": [0, 1, 2], "gait": "run", "flock": [2, 3], "covey": true, "flee": 1.15, "ground": [Terrain.SCRUB, Terrain.FIR],
 		"only": ["tunnel_view", "four_mile_trailhead", "snow_creek", "glacier_point", "illilouette", "yosemite_creek", "wawona"]},
+	# More of the park's birds. A western tanager is here only from spring to
+	# early fall (it winters in Mexico), in the conifers up to the fir belt.
+	"western_tanager": {"row": -1, "seasons": [0, 1, 2], "ground": [Terrain.FOREST, Terrain.FIR, Terrain.CAMP],
+		"only": ["yosemite_village", "upper_pines", "curry_village", "housekeeping_camp", "leidig_meadow", "el_capitan_meadow", "ahwahnee_meadow",
+			"happy_isles", "mirror_lake", "southside_woods", "little_yosemite_valley", "wawona", "mariposa_grove", "crane_flat", "tuolumne_grove",
+			"merced_grove", "glacier_point", "badger_pass", "bridalveil_creek", "white_wolf", "hetch_hetchy"]},
+	# A flicker feeds on the ground, licking up ants, from the Valley's
+	# meadows to the lodgepoles; it leaves the snowbound high country.
+	"northern_flicker": {"row": -1, "seasons": [0, 1, 2, 3], "ground": [Terrain.MEADOW, Terrain.LAWN, Terrain.FOREST, Terrain.SUBALPINE, Terrain.FOOTHILL],
+		"high_winter": false},
+	# Pileateds need big old trees and snags, so they're scarce: the Valley's
+	# old forest, Wawona and the sequoia groves.
+	"pileated_woodpecker": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "trunk", "weight": 0.35, "flee": 1.2,
+		"trees": ["TreePonderosa", "TreeSugarPine", "TreeIncenseCedar", "TreeWhiteFir", "TreeSequoia", "TreeSnag", "TreeBlackOak"],
+		"only": ["yosemite_village", "upper_pines", "curry_village", "housekeeping_camp", "happy_isles", "southside_woods", "mirror_lake", "wawona",
+			"mariposa_grove", "tuolumne_grove", "merced_grove", "crane_flat"]},
+	# A kingfisher watches the slow river from a perch and plunges for fish,
+	# down where the water doesn't freeze.
+	"belted_kingfisher": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "water", "weight": 0.6,
+		"only": ["happy_isles", "leidig_meadow", "el_capitan_meadow", "ahwahnee_meadow", "upper_pines", "yosemite_village", "curry_village",
+			"el_portal", "wawona", "pate_valley"]},
+	# A towhee scratches in the dry leaves under the brush, down low.
+	"spotted_towhee": {"row": -1, "seasons": [0, 1, 2, 3], "ground": [Terrain.SCRUB, Terrain.FOOTHILL, Terrain.FOREST],
+		"only": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "four_mile_trailhead", "yosemite_falls_trail", "wawona", "bridalveil_fall",
+			"el_capitan_meadow", "union_point", "snow_creek"]},
+	# A sooty grouse walks the floor of the fir and lodgepole forest and
+	# sits tight until you're almost on it. (In winter it goes up into the
+	# conifers and lives on their needles, out of sight.)
+	"sooty_grouse": {"row": -1, "seasons": [0, 1, 2], "gait": "run", "covey": true, "flee": 0.55, "weight": 0.5, "ground": [Terrain.FIR, Terrain.SUBALPINE, Terrain.FOREST],
+		"only": ["crane_flat", "white_wolf", "glacier_point", "badger_pass", "bridalveil_creek", "taft_point", "dewey_point", "ostrander_lake",
+			"yosemite_creek", "yosemite_point", "eagle_peak", "north_dome", "may_lake", "tenaya_lake", "mcgee_lake", "illilouette", "merced_river",
+			"tuolumne_grove", "mariposa_grove"]},
 }
 ## The rows of birds that used to be on SHEET, above the butterflies.
 const SHEET_BIRD_ROWS := 4
@@ -206,6 +241,12 @@ var _had_any := false
 func _ready() -> void:
 	z_index = 4
 	_rng.randomize()
+	# shaded by the sun like the scenery round them, not lifted half again
+	# as bright (lit_drawn.gdshader)
+	var lit := LitSprites.drawn_material(WildlifeSheet.PATH)
+	if lit:
+		material = lit
+		light_mask |= LitSprites.LIT_LAYER
 	add_to_group("photo_subjects")
 	add_to_group("wildlife_alarm")
 	var world := _world()
@@ -265,6 +306,19 @@ func add_squirrel(kind: String, at: Vector2) -> Dictionary:
 ## How many of each are about (for tests).
 func counts() -> Dictionary:
 	return {"birds": _birds.size(), "butterflies": _flies.size(), "squirrels": _squirrels.size(), "bats": _bats.size()}
+
+
+## One of [param kinds] (of BIRDS), the scarce ones ("weight") less often.
+func _weighted(kinds: Array) -> String:
+	var total := 0.0
+	for kind: String in kinds:
+		total += float(BIRDS[kind].get("weight", 1.0))
+	var roll := _rng.randf() * total
+	for kind: String in kinds:
+		roll -= float(BIRDS[kind].get("weight", 1.0))
+		if roll < 0.0:
+			return kind
+	return kinds[kinds.size() - 1]
 
 
 ## True if a bird or squirrel of [param info] (an entry of BIRDS or
@@ -434,11 +488,11 @@ static func squirrel_flee() -> float:
 
 
 static func spot_distance() -> float:
-	return SPOT_DISTANCE * (1.3 if Perks.has("quiet_step") else 1.0)
+	return SPOT_DISTANCE * (1.3 if Perks.has("quiet_step") else 1.0) * Wardrobe.spot_reach()
 
 
 static func spot_butterfly() -> float:
-	return SPOT_BUTTERFLY * (1.3 if Perks.has("quiet_step") else 1.0)
+	return SPOT_BUTTERFLY * (1.3 if Perks.has("quiet_step") else 1.0) * Wardrobe.spot_reach()
 
 
 ## Logs the birds and butterflies close enough to get a good look at.
@@ -604,6 +658,8 @@ func _edge_spot(view: Rect2, player: Vector2, kinds: Array) -> Vector2:
 ## True if it's the hour and the weather for [param info] (an entry of
 ## BIRDS or SQUIRRELS): not too cold for a lizard, not too warm for a pika.
 static func out_now(info: Dictionary) -> bool:
+	if not info.get("high_winter", true) and GameClock.season == GameClock.Season.WINTER and Climate.is_high():
+		return false
 	var f := Climate.temperature_f()
 	return f >= float(info.get("min_f", -100.0)) and f <= float(info.get("max_f", 200.0))
 
@@ -653,7 +709,7 @@ func _try_spawn() -> void:
 			if season in BIRDS[kind].seasons and lives_in(BIRDS[kind], here) and out_now(BIRDS[kind]):
 				kinds.append(kind)
 		if not kinds.is_empty():
-			var pick: String = kinds[_rng.randi() % kinds.size()]
+			var pick := _weighted(kinds)
 			if "robin" in kinds and after_storm() and _rng.randf() < 0.5:
 				pick = "robin"
 			_spawn_bird(pick, view, player)

@@ -22,6 +22,11 @@ const FLICK_EVERY := 1.7
 const FLICK_TIME := 0.35
 
 
+
+func _init() -> void:
+	super()
+	eye_color = Color(0.88, 1.0, 0.8) # a pale green-white
+
 func bounding() -> bool:
 	return speed > BOUND_SPEED and (state == "leave" or state == "wander")
 
@@ -37,7 +42,8 @@ func _draw() -> void:
 		draw_frame(SHEET, Rect2(_fawn_x(fawn), coat * FRAME.y, FAWN_FRAME.x, FAWN_FRAME.y))
 		return
 	var frame: int = WALK[step]
-	var lift := 0.0
+	# the body rises a pixel as the legs pass under it
+	var lift := 1.0 if frame == 5 else 0.0
 	if state == "forage":
 		frame = 6 if flick else 2
 	elif state == "watch":

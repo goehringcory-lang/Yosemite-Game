@@ -54,7 +54,12 @@ static var HAIR: Color = DEFAULT_COLORS.hair
 static var HAT_KIND: String = DEFAULT_COLORS.hat_kind
 ## The PlayerLook.version the colors above were taken from.
 static var _worn := -1
-const HARNESS := Color("d8a63b")
+## The harness and climbing shoes: gold and red, unless you wear others
+## (Wardrobe "harness" and "climb_shoe"), taken up by _wear.
+const DEFAULT_HARNESS := Color("d8a63b")
+const DEFAULT_SHOE := Color("b3362b")
+static var HARNESS: Color = DEFAULT_HARNESS
+static var SHOE: Color = DEFAULT_SHOE
 ## A cam's size color, in rack order (CamSizes): #0.75 green, #1 red, #2 yellow, #3 blue.
 const CAM_COLORS := [Color("4f9a3a"), Color("c8382e"), Color("dcaa2c"), Color("2f6cc0")]
 const STEEL := Color("bdb8ae")
@@ -233,9 +238,15 @@ static func _wear() -> void:
 	_worn = PlayerLook.version
 	var colors := DEFAULT_COLORS.duplicate()
 	colors.merge(PlayerLook.climb_colors(), true)
+	var worn := Wardrobe.look()
+	var harness := Palette32.nearest(Color(str(worn.harness))) if worn.has("harness") else DEFAULT_HARNESS
+	var shoe := Palette32.nearest(Color(str(worn.climb_shoe))) if worn.has("climb_shoe") else DEFAULT_SHOE
 	if colors.skin == SKIN and colors.skin_shade == SKIN_SHADE and colors.hat == HAT and colors.shirt == SHIRT \
-			and colors.pants == PANTS and colors.hair == HAIR and colors.hat_kind == HAT_KIND:
+			and colors.pants == PANTS and colors.hair == HAIR and colors.hat_kind == HAT_KIND \
+			and harness == HARNESS and shoe == SHOE:
 		return
+	HARNESS = harness
+	SHOE = shoe
 	SKIN = colors.skin
 	SKIN_LIT = colors.skin
 	SKIN_SHADE = colors.skin_shade
@@ -438,8 +449,8 @@ static func _paint_chimney(pose: Dictionary, kit: Dictionary, flags: Dictionary)
 	var im := P.make(SIZE.x, SIZE.y)
 	var o := ORIGIN
 	var shoes_red := int(kit.get("climbing_shoes", 0)) > 0
-	var shoe_col := Color("b3362b") if shoes_red else Color("92693d")
-	var shoe_dark := Color("b3362b") if shoes_red else Color("6b4829")
+	var shoe_col := SHOE if shoes_red else Color("92693d")
+	var shoe_dark := SHOE.darkened(0.25) if shoes_red else Color("6b4829")
 	var harness_on: bool = int(kit.get("harness", 0)) > 0 or flags.get("always_harness", false)
 	var fr: Vector2 = pose.get("fr", Vector2(18, 10))
 	var fl: Vector2 = pose.get("fl", Vector2(18, 18))
