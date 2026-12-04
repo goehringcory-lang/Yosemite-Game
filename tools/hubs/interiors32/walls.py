@@ -365,7 +365,8 @@ def checker(cv: Canvas, x0: int, y0: int, w: int, h: int, a: str, b: str, seed: 
             cv.vline(x, y, size, down(a, 2) if a != "N" else "G3")
     n = noise(h, w, 14, seed)
     n2 = noise(h, w, 3, seed + 1)
-    cv.tone(np.where(n < 0.18, -0.45, 0.0) + np.where(n > 0.86, 0.3, 0.0) + np.where(n2 > 0.9, -0.5, 0.0), x=x0, y=y0)
+    # worn soft rather than stained: broad pale wear and only the odd scuff
+    cv.tone(np.where(n < 0.12, -0.3, 0.0) + np.where(n > 0.86, 0.3, 0.0) + np.where(n2 > 0.96, -0.35, 0.0), x=x0, y=y0)
     if dots:
         for ty in range(0, h + 1, size):
             for tx in range(0, w + 1, size):

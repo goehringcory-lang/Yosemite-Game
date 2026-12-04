@@ -1073,6 +1073,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			SoundEmitter.attach_fires(made)
 			SoundEmitter.attach_camps(made)
 			SunShadows.attach(made)
+			RoomShadows.attach(made)
 			SeamBackdrop.fit_vista(made)
 			LampLights.attach(made)
 			WaxBoxFire.attach(made)

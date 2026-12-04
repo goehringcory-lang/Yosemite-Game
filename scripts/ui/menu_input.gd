@@ -416,7 +416,7 @@ static func badge(label: Control, texture: Texture2D, right := false, flip := fa
 ## scroll bar clear.
 static func edge_fade(holder: Control, top: bool, right_gap := 0.0) -> TextureRect:
 	var gradient := Gradient.new()
-	var paper := Color("231a14")
+	var paper := Color("382215")
 	gradient.set_color(0, Color(paper, 1.0 if top else 0.0))
 	gradient.set_color(1, Color(paper, 0.0 if top else 1.0))
 	gradient.add_point(0.35 if top else 0.65, Color(paper, 1.0))
