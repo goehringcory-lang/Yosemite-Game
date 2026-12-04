@@ -129,6 +129,12 @@ func _ready() -> void:
 				GameClock.minutes = roundi(float(hour) * 60.0)
 				GameClock.paused = true
 				_restart_animations(world)
+				# The cloud shadows drift from a random start (CloudShadows
+				# calls randf()), and jump with the world over each seam: by
+				# Tuolumne they lay apart under Forward+ and Compatibility
+				# (PR #368). Every picture puts them in one place.
+				for cs in world.find_children("*", "CloudShadows", true, false):
+					cs.set("_drift", Vector2(2000, 2000))
 				for i in 12:
 					await get_tree().process_frame
 				var image := get_viewport().get_texture().get_image()
