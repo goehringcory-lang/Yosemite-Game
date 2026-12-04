@@ -74,9 +74,7 @@ func test_view() -> void:
 	# Every landmark can be found: point at it and it's in the crosshairs.
 	for i in view._targets.size():
 		var t: Dictionary = view._targets[i]
-		view.pan_x = view.x_at(t.bearing)
-		view.tilt = 0.75 if t.has("floor") or t.has("floor_river") else 0.0
-		view._clamp_view()
+		view.aim_at(i)
 		view._update_focus(0.0)
 		check(view.focus == i, "%s can be found in the crosshairs (got %s)" % [t.name, view._targets[view.focus].name if view.focus >= 0 else "nothing"])
 	# A name takes a steady hand, then sticks.
@@ -85,8 +83,7 @@ func test_view() -> void:
 	for i in view._targets.size():
 		if view._targets[i].id == "half_dome":
 			hd = i
-	view.pan_x = view.x_at(65.0)
-	view.tilt = 0.0
+	view.aim_at(hd)
 	view.focus = -1
 	view._vel = Vector2.ZERO
 	view._update_focus(0.1)

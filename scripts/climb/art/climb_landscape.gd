@@ -26,6 +26,8 @@ const LAYER_BASE := [176, 198, 220]
 const LAYER_HAZE := [0.4, 0.24, 0.09]
 ## Warm granite, lit to deep shade: cream, tan, body, blue shade, deep.
 const GRANITE := ["f6e2b0", "dcb886", "b09478", "7f7ea0", "524f78"]
+## The red metamorphic rock of the crest east of Tuolumne (Dana, Gibbs).
+const RED_ROCK := ["f0c8a4", "cf9272", "a86c5a", "74587a", "4c4468"]
 ## How much of the sky's tint each tone takes.
 const GRANITE_TINT := [0.32, 0.22, 0.12, 0.08, 0.06]
 ## How much taller than true a landmark with a real skyline is drawn (as
@@ -76,13 +78,36 @@ const LANDMARKS := {
 	"kolana_rock": {"w": 144, "h": 118, "trees": true, "lr": 1.6, "flute": 0.4},
 	"wapama_falls": {"w": 130, "h": 124, "trees": true, "fall": true, "lr": 1.4, "t0": 1.0},
 	"hetch_hetchy_dome": {"w": 148, "h": 92, "trees": true, "lr": 1.5, "flute": 0.35},
+	# Seen from the vistas (Vistas, VistaView).
+	"lembert_dome": {"w": 160, "h": 72, "trees": true, "lr": 1.3, "flute": 0.25},
+	"fairview_dome": {"w": 92, "h": 88, "trees": true, "lr": 1.4, "flute": 0.3},
+	"pothole_dome": {"w": 120, "h": 30, "trees": true, "lr": 1.2, "flute": 0.2},
+	"sentinel_dome": {"w": 120, "h": 44, "trees": true, "lr": 1.3, "flute": 0.25},
+	"wawona_dome": {"w": 130, "h": 64, "trees": true, "lr": 1.3, "flute": 0.3},
+	"leaning_tower": {"w": 70, "h": 110, "trees": true, "lr": 1.7, "flute": 0.4},
+	"mt_dana": {"w": 190, "h": 104, "trees": false, "snow": true, "rock": "red", "lr": 1.7, "flute": 0.5},
+	"mt_gibbs": {"w": 180, "h": 86, "trees": false, "snow": true, "rock": "red", "lr": 1.6, "flute": 0.4},
+	"mammoth_peak": {"w": 140, "h": 84, "trees": false, "snow": true, "lr": 1.7, "flute": 0.6},
+	"mt_conness": {"w": 150, "h": 96, "trees": false, "snow": true, "glacier": true, "lr": 1.8, "flute": 0.7},
+	"high_sierra": {"w": 480, "h": 62, "trees": false, "snow": true, "lr": 1.6, "flute": 0.4},
+	"tueeulala_fall": {"w": 110, "h": 110, "trees": true, "fall": true, "lr": 1.4, "t0": 1.0},
 }
 
 
 ## The real skyline of [param kind] as seen from [param vantage] (or from
 ## the routes' side, when there's none from there), or {} for one drawn by
 ## _profile().
-static func shape_of(kind: String, vantage := "") -> Dictionary:
+static func shape_of(kind: String, vantage := "", rich := false) -> Dictionary:
+	# (The vistas and viewers draw Half Dome by hand, the way everyone knows
+	# it, and turn it to face the right way: see turned().)
+	if rich and kind == "half_dome":
+		return {}
+	# Sentinel Dome stands a mile back from Glacier Point, and sees the same
+	# skylines.
+	if vantage == "sentinel_dome":
+		vantage = "glacier_point"
+	if vantage != "" and SAME_AS.has(kind + "@" + vantage):
+		return Shapes.SHAPES[SAME_AS[kind + "@" + vantage]]
 	if vantage != "" and Shapes.SHAPES.has(kind + "@" + vantage):
 		return Shapes.SHAPES[kind + "@" + vantage]
 	if vantage != "" and MIRRORED.has(kind + "@" + vantage):
@@ -94,7 +119,11 @@ static func shape_of(kind: String, vantage := "") -> Dictionary:
 ## from, drawn as that skyline flipped left to right: Half Dome from Olmsted
 ## Point is Half Dome from Glacier Point turned round, the rounded back on
 ## the left and the sheer face in profile on the right.
-const MIRRORED := {"half_dome@olmsted_point": "half_dome@glacier_point"}
+const MIRRORED := {"half_dome@olmsted_point": "half_dome@glacier_point", "half_dome@clouds_rest": "half_dome@glacier_point"}
+## And from the same side: Tunnel View looks up the Valley at Half Dome's
+## sheer face on the left and its round back on the right, as Glacier Point
+## does.
+const SAME_AS := {"half_dome@tunnel_view": "half_dome@glacier_point"}
 
 
 ## [param shape] flipped left to right: its faces that took the light from
@@ -143,10 +172,38 @@ static func span_of(shape: Dictionary, key: String, at_least: float) -> Array:
 	return best
 
 
+## True when a rich view from [param vantage] sees [param kind] the other
+## way round from how _profile() draws it. Half Dome is drawn with its sheer
+## northwest face on the right, which is how Olmsted Point and Clouds Rest
+## (north-east of it) see it; from the Valley, its rims and the west the
+## face is on the left.
+static func turned(kind: String, vantage: String) -> bool:
+	return kind == "half_dome" and vantage not in ["olmsted_point", "clouds_rest"]
+
+
+## Paints a landmark turned left to right (see turned()).
+static func _paint_turned(im: Image, kind: String, info: Dictionary, cx: int, s: float, l: int, into: int, pal: Dictionary, rng: RandomNumberGenerator, peak: Dictionary, shape: Dictionary) -> Array[Dictionary]:
+	var w := int(info.w * s)
+	var pad := 8
+	var tmp := P.make(w + pad * 2, im.get_height())
+	var found := _paint_landmark(tmp, kind, info, pad + w / 2, s, l, into, pal, rng, peak, shape)
+	tmp.flip_x()
+	var ox := cx - w / 2 - pad
+	var last := tmp.get_width() - 1
+	im.blend_rect(tmp, Rect2i(0, 0, tmp.get_width(), tmp.get_height()), Vector2i(ox, 0))
+	peak.merge({"x": ox + last - int(peak.x), "x0": ox + last - int(peak.x1), "x1": ox + last - int(peak.x0)}, true)
+	for f: Dictionary in found:
+		f.x = ox + last - int(f.x)
+	return found
+
+
 ## Where across [param kind] (0 left .. 1 right) the eye goes to it: a
-## waterfall's fall, the Royal Arches' arches, or its summit.
-static func anchor_across(kind: String, vantage := "") -> float:
-	var shape := shape_of(kind, vantage)
+## waterfall's fall, the Royal Arches' arches, or its summit. [param rich]
+## as the vistas and viewers paint it.
+static func anchor_across(kind: String, vantage := "", rich := false) -> float:
+	if rich and turned(kind, vantage):
+		return 1.0 - anchor_across(kind, "olmsted_point", true)
+	var shape := shape_of(kind, vantage, rich)
 	if not shape.is_empty():
 		var a_fall := kind.ends_with("_fall") or kind.ends_with("_falls") or kind == "bridalveil"
 		if a_fall and not (shape.falls as Array).is_empty():
@@ -183,16 +240,26 @@ static func build(profile: Dictionary, pal: Dictionary, seed_value: int, width :
 	for l in 3:
 		images.append(P.make(width, SCREEN.y + 150 + PAD))
 	# A faint generic ridge in each layer so the horizon is never empty.
+	# (A "rich" profile, the vistas' and the viewers', is finished by VistaArt:
+	# forested ridges where the country is forest, haze toward each layer's
+	# foot, and a floor that is really something.)
+	var rich: bool = profile.get("rich", false)
+	var alpine: bool = profile.get("alpine", profile.get("weather", "") == "alpine")
+	var ridges: Variant = profile.get("ridges", "granite" if alpine or not rich else ["granite", "forest", "forest"])
 	for l in 3:
-		_ridge(images[l], l, pal, rng, profile.get("alpine", profile.get("weather", "") == "alpine"))
+		var style: String = ridges[l] if ridges is Array else str(ridges)
+		if rich and style == "forest":
+			VistaArt.forest_ridge(images[l], l, pal, rng)
+		elif style != "none":
+			_ridge(images[l], l, pal, rng, alpine)
 	# The far Sierra crest goes in first and rides the farthest layer, so
 	# nearer landmarks stand in front of it.
 	var specs: Array[Dictionary] = []
 	for spec: Dictionary in profile.get("view", []):
-		if spec.k == "sierra_crest":
+		if spec.k in ["sierra_crest", "high_sierra"]:
 			specs.append(spec)
 	for spec: Dictionary in profile.get("view", []):
-		if spec.k != "sierra_crest":
+		if spec.k not in ["sierra_crest", "high_sierra"]:
 			specs.append(spec)
 	for spec: Dictionary in specs:
 		var kind: String = spec.k
@@ -200,19 +267,31 @@ static func build(profile: Dictionary, pal: Dictionary, seed_value: int, width :
 		var info: Dictionary = LANDMARKS.get(kind, {})
 		if info.is_empty():
 			continue
-		var into := 0 if kind == "sierra_crest" else l
+		var into := 0 if kind in ["sierra_crest", "high_sierra"] else l
 		var peak := {"k": kind, "layer": into}
-		var shape := shape_of(kind, profile.get("vantage", ""))
-		var found := _paint_landmark(images[into], kind, info, int(spec.x), float(spec.get("s", 1.0)), l, into, pal, rng, peak, shape)
+		var shape := shape_of(kind, profile.get("vantage", ""), rich)
+		var found: Array[Dictionary]
+		if rich and turned(kind, profile.get("vantage", "")):
+			found = _paint_turned(images[into], kind, info, int(spec.x), float(spec.get("s", 1.0)), l, into, pal, rng, peak, shape)
+		else:
+			found = _paint_landmark(images[into], kind, info, int(spec.x), float(spec.get("s", 1.0)), l, into, pal, rng, peak, shape)
 		peaks.append(peak)
 		for f: Dictionary in found:
 			f["layer"] = into
 			falls.append(f)
 	for l in 3:
+		if rich:
+			if (ridges[l] if ridges is Array else str(ridges)) == "forest":
+				VistaArt.forest_apron(images[l], l, pal, rng)
+			VistaArt.haze_layer(images[l], l, pal)
 		layers.append({"image": images[l], "sink": sinks[l], "pad": PAD})
 	# The valley floor, far below.
 	var ground := P.make(width, SCREEN.y + 200 + PAD)
-	_floor(ground, profile.get("ground", "valley_forest"), pal, rng, int(profile.get("floor_x", 0)))
+	var ground_kind: String = profile.get("ground", "valley_forest")
+	if rich and ground_kind != "moraine":
+		VistaArt.floor(ground, ground_kind, pal, rng, int(profile.get("floor_x", 0)), profile.get("floor_marks", []), peaks)
+	else:
+		_floor(ground, ground_kind, pal, rng, int(profile.get("floor_x", 0)))
 	layers.append({"image": ground, "sink": 150.0, "pad": PAD})
 	return {"layers": layers, "falls": falls, "peaks": peaks}
 
@@ -236,12 +315,12 @@ static func _haze(pal: Dictionary) -> Color:
 
 
 ## The haze color a layer fades toward, and the rock tones at that depth.
-static func _body(pal: Dictionary, l: int) -> Dictionary:
+static func _body(pal: Dictionary, l: int, rock: Array = GRANITE) -> Dictionary:
 	var haze: Color = _haze(pal)
 	var fade: float = LAYER_HAZE[l]
 	var ramp: Array[Color] = []
 	for k in 5:
-		var col := _lit(Color(GRANITE[k]), pal, GRANITE_TINT[k], fade)
+		var col := _lit(Color(rock[k]), pal, GRANITE_TINT[k], fade)
 		# Alpenglow on the sunlit faces, less on the distant ones.
 		var glow: float = pal.get("glow", 0.0)
 		if glow > 0.0 and k < 3:
@@ -265,6 +344,7 @@ static func _body(pal: Dictionary, l: int) -> Dictionary:
 		"water_edge": _lit(Color("9fd8d9"), pal, 0.1, fade * 0.5),
 		"haze": haze,
 		"fade": fade,
+		"rich": pal.get("rich", false),
 	}
 
 
@@ -423,14 +503,25 @@ static func _streaks(im: Image, x0: int, tops: PackedInt32Array, base: int, c: D
 ## A waterfall ribbon. Returns its shimmer entry.
 static func _fall(im: Image, x: int, y0: int, y1: int, c: Dictionary, drift: float, wide: int, mist: bool) -> Dictionary:
 	var span := maxi(y1 - y0, 1)
+	var rich: bool = c.get("rich", false)
 	for y in range(y0, y1):
 		var xx := x + int(drift * (y - y0) / span) + int(sin(y * 0.07) * 0.8)
 		var wd := wide if y - y0 > span / 5 else 1
+		if rich:
+			# (the vistas' falls: wet, dark rock either side, so the white reads)
+			_rect(im, xx - 2, y, wd + 4, 1, c.shade if y % 5 else c.deep)
+			_rect(im, xx, y, wd, 1, Color.WHITE.lerp(c.water, 0.35))
+			_px(im, xx + wd, y, c.water_edge)
+			continue
 		_rect(im, xx, y, wd, 1, c.water)
 		_px(im, xx + wd, y, c.water_edge if y % 4 < 3 else c.haze)
 		if wd > 1 and y % 3 == 0:
 			_px(im, xx - 1, y, c.water_edge)
-	if mist:
+	if mist and rich:
+		var mx2 := x + int(drift)
+		for k in 4:
+			_rect(im, mx2 - 3 - k * 2, y1 - 3 + k, 7 + k * 4 + wide, 1, (c.haze as Color).lerp(Color.WHITE, 0.7 - k * 0.15))
+	elif mist:
 		var mx := x + int(drift)
 		_rect(im, mx - 2, y1, 5, 1, c.water)
 		_rect(im, mx - 4, y1 + 1, 9, 1, c.water_edge)
@@ -487,8 +578,11 @@ static func _ridge(im: Image, l: int, pal: Dictionary, rng: RandomNumberGenerato
 ## [param peak] is filled with where the summit landed: {"x", "y", "x0", "x1"}.
 static func _paint_landmark(im: Image, kind: String, info: Dictionary, cx: int, s: float, l: int, into: int, pal: Dictionary, rng: RandomNumberGenerator, peak := {}, shape := {}) -> Array[Dictionary]:
 	var c := _body(pal, maxi(into, 0))
-	if kind == "sierra_crest":
+	if kind in ["sierra_crest", "high_sierra"]:
 		c = _body(pal, 0)
+	if info.get("rock", "") == "red":
+		c = _body(pal, maxi(into, 0), RED_ROCK)
+	var rich: bool = pal.get("rich", false)
 	var w := int(info.w * s)
 	var h := int(info.h * s)
 	if not shape.is_empty():
@@ -511,9 +605,16 @@ static func _paint_landmark(im: Image, kind: String, info: Dictionary, cx: int, 
 	var tree_h := 3 + int(s * 1.6) + (1 if l == 2 else 0)
 	var treeline := _treeline(tops, base, h, 0.14 if kind != "glacier_point" else 0.3)
 	_mass(im, kind, x0, w, h, tops, base, c, info, rng, shape)
+	if rich and not info.get("trees", false):
+		VistaArt.alpine_faces(im, x0, w, tops, base, c)
 	_details(im, kind, x0, w, h, tops, base, c, info, rng, shape)
+	if rich:
+		VistaArt.rock_details(im, kind, info, x0, w, h, tops, base, c, rng)
 	if info.get("snow", false):
-		_snow(im, x0, w, tops, base, c, info.get("glacier", false), rng)
+		# (the vistas' snow follows the season: patches in summer, deep in winter)
+		_snow(im, x0, w, tops, base, c, info.get("glacier", false), rng, VistaArt.snow_amount(pal) if rich else 1.0)
+	elif rich and int(pal.get("season", 1)) == VistaArt.WINTER:
+		_snow(im, x0, w, tops, base, c, false, rng, 0.5)
 	if info.get("trees", false):
 		_forest(im, x0, tops, treeline, base, c, tree_h, rng)
 	_after_trees(im, kind, x0, w, h, tops, base, c, info, rng, falls, shape)
@@ -737,6 +838,22 @@ static func _after_trees(im: Image, kind: String, x0: int, w: int, h: int, tops:
 			var lip5 := tops[clampi(fx5 - x0, 0, w - 1)]
 			_rect(im, fx5 - 6, lip5 - 1, 9, 1, c.water_edge)
 			falls.append(_fall(im, fx5 - 1, lip5, base - int(h * 0.06), c, 0.0, 3, true))
+		"wapama_falls":
+			# Falls Creek, down three steps to the reservoir: a free leap, a
+			# long slide across the ledges, and a last wide fan.
+			var fx7 := x0 + int(w * 0.5)
+			var ft7 := tops[clampi(fx7 - x0, 0, w - 1)] + 1
+			var step1 := ft7 + int(h * 0.3)
+			var step2 := ft7 + int(h * 0.55)
+			falls.append(_fall(im, fx7, ft7, step1, c, 2.0, 2, true))
+			falls.append(_fall(im, fx7 + 4, step1 + 2, step2, c, 5.0, 3, true))
+			falls.append(_fall(im, fx7 + 10, step2 + 2, base - int(h * 0.04), c, 3.0, 4, true))
+		"tueeulala_fall":
+			# A thin veil that drifts off the rim and slides down the slabs.
+			var fx8 := x0 + int(w * 0.5)
+			var ft8 := tops[clampi(fx8 - x0, 0, w - 1)] + 1
+			falls.append(_fall(im, fx8, ft8, ft8 + int(h * 0.5), c, 3.0, 1, false))
+			falls.append(_fall(im, fx8 + 3, ft8 + int(h * 0.5), base - int(h * 0.1), c, 6.0, 2, true))
 		"illilouette_fall":
 			# Down the back of its cleft, half hidden by the gorge's walls.
 			var fx6 := x0 + int(w * (0.5 if at < 0.0 else at))
@@ -927,6 +1044,50 @@ static func _profile(kind: String, u: float, i: int, rng: RandomNumberGenerator)
 			# High broad granite dome above the upper canyon.
 			var dome := pow(maxf(1.0 - absf(u) * 0.95, 0.0), 0.72)
 			return maxf(dome * (0.93 + 0.07 * sin(u * 10.0)), 0.0)
+		"lembert_dome":
+			# A roche moutonnee: the ice rode up its long east back and plucked
+			# the west end steep.
+			if u < -0.9:
+				return 0.0
+			var rise := smoothstep(-0.9, -0.42, u)
+			var back := pow(maxf(1.0 - maxf(u + 0.3, 0.0) / 1.3, 0.0), 0.75)
+			return clampf(pow(rise, 0.6) * back, 0.0, 1.0) * (0.96 + 0.04 * sin(u * 12.0))
+		"fairview_dome":
+			# The biggest dome in Tuolumne: a tall bullet, steepest on the north.
+			var fd := pow(maxf(1.0 - pow(absf(u - 0.05), 2.0 if u > 0.05 else 2.6), 0.0), 0.62)
+			return fd
+		"pothole_dome", "sentinel_dome":
+			return pow(maxf(1.0 - u * u, 0.0), 0.7) * (0.92 + 0.08 * sin(u * 5.0 + 0.6))
+		"wawona_dome":
+			var wd := pow(maxf(1.0 - pow(absf(u + 0.1), 1.9), 0.0), 0.75)
+			return maxf(wd, 0.34 * clampf(1.0 - absf(u) * 0.8, 0.0, 1.0)) * (0.95 + 0.05 * sin(u * 9.0))
+		"leaning_tower":
+			# A slab that overhangs to the west, its top cut off flat.
+			if u < -0.8 or u > 0.72:
+				return 0.0
+			return clampf(0.82 + 0.18 * smoothstep(-0.8, 0.3, u), 0.0, 1.0) * smoothstep(-0.82, -0.7, u) * (0.98 + 0.02 * sin(u * 13.0))
+		"mt_dana":
+			# A great red pyramid, its north side cut by the Dana Glacier's cirque.
+			var da := pow(maxf(1.0 - absf(u - 0.05) * 1.02, 0.0), 1.05)
+			var plateau := 0.4 * clampf(1.0 - absf(u + 0.55) * 2.0, 0.0, 1.0)
+			return maxf(da, plateau) * (0.97 + 0.03 * sin(u * 21.0)) + 0.03 * _teeth(i, 13.0, 9) * (1.0 - absf(u))
+		"mt_gibbs":
+			# Broad and round-shouldered, a red whaleback beside Dana.
+			return pow(maxf(1.0 - pow(absf(u), 1.5), 0.0), 0.9) * (0.95 + 0.05 * sin(u * 8.0 + 1.0))
+		"mammoth_peak":
+			var mp := pow(maxf(1.0 - absf(u + 0.1) * 1.1, 0.0), 1.1)
+			return maxf(mp, (0.34 + 0.14 * _teeth(i, 10.0, 7)) * clampf(1.0 - absf(u - 0.3) * 1.2, 0.0, 1.0))
+		"mt_conness":
+			# A sharp summit over a long serrated west ridge.
+			var co := pow(maxf(1.0 - absf(u - 0.3) * 1.5, 0.0), 1.3)
+			return maxf(co, (0.42 + 0.2 * _teeth(i, 9.0, 3)) * clampf(1.0 - absf(u + 0.1) * 0.9, 0.0, 1.0))
+		"high_sierra":
+			# The crest as a range, not a comb: broad massifs, a few sharp summits.
+			var hs := 0.3 + 0.2 * sin(u * 5.0 + 0.7) + 0.12 * sin(u * 11.0 + 1.0) + 0.3 * _teeth(i, 38.0, 2) + 0.12 * _teeth(i, 15.0, 5)
+			return clampf(hs, 0.08, 1.0)
+		"tueeulala_fall":
+			var tr := smoothstep(-1.0, -0.7, u) * (1.0 - smoothstep(0.7, 1.0, u))
+			return maxf(tr * (0.9 + 0.1 * sin(u * 6.0 + 1.0)) - 0.05 * (1.0 - smoothstep(0.0, 0.12, absf(u))), 0.0)
 		"sierra_crest":
 			var t := 0.42 + 0.22 * sin(u * 7.0) + 0.12 * sin(u * 17.0 + 1.0) + 0.2 * _teeth(i, 17.0, 2)
 			return clampf(t, 0.05, 1.0)
@@ -936,7 +1097,7 @@ static func _profile(kind: String, u: float, i: int, rng: RandomNumberGenerator)
 ## Snow lying on the high ground: thick on lit slopes near the crest, thinner
 ## and bluer on the shaded side, running down the gullies, with glacier ice
 ## on the north faces.
-static func _snow(im: Image, x0: int, w: int, tops: PackedInt32Array, base: int, c: Dictionary, glacier: bool, rng: RandomNumberGenerator) -> void:
+static func _snow(im: Image, x0: int, w: int, tops: PackedInt32Array, base: int, c: Dictionary, glacier: bool, rng: RandomNumberGenerator, amount := 1.0) -> void:
 	for i in w:
 		var x := x0 + i
 		if x < 0 or x >= im.get_width() or tops[i] >= base:
@@ -945,14 +1106,16 @@ static func _snow(im: Image, x0: int, w: int, tops: PackedInt32Array, base: int,
 		var d := 0
 		if i > 2 and i < w - 3:
 			d = tops[i - 2] - tops[i + 2]
-		var cap := int(depth * (0.11 if not glacier else 0.09) * (0.5 + 1.0 * P.noise(i / 3, 2, 31)))
+		var cap := int(depth * (0.11 if not glacier else 0.09) * (0.5 + 1.0 * P.noise(i / 3, 2, 31)) * amount)
+		if amount < 0.8 and P.noise(i / 4, 9, 37) > amount + 0.15:
+			cap = 0
 		if d > 1:
 			cap = int(cap * 1.3)
 		elif d < -1:
 			cap = int(cap * 0.6)
 		var gully := P.noise(i, 7, 33) > 0.9
 		if gully:
-			cap = int(depth * 0.3)
+			cap = int(depth * 0.3 * minf(amount + 0.3, 1.2))
 		if cap < 1:
 			continue
 		var f := float(i) / maxf(w - 1, 1)
