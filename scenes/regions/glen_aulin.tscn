@@ -68,8 +68,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/white_cascade_1.png" id="70_g5ayp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/white_cascade_2.png" id="71_42sib"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/white_cascade_3.png" id="72_jembo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge.png" id="73_r60sw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_creek_bridge.png" id="74_u6o7q"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_dining_hall_glow.png" id="75_enb00"]
 [ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="76_j3rgy"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_a.png" id="flora_tree_hemlock_a"]
@@ -85,6 +83,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_c.png" id="flora_tree_red_fir_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_a.png" id="flora_tree_western_white_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge_72x88.png" id="86_laik3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_creek_bridge_72x48.png" id="87_oeqp1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_61035"]
 size = Vector2(212, 41.76)
@@ -7266,15 +7266,13 @@ area = Vector2(80, 32)
 [node name="Footbridge" type="Sprite2D" parent="." unique_id=1679385632]
 z_index = -7
 position = Vector2(604, 564)
-scale = Vector2(1, 0.55)
-texture = ExtResource("73_r60sw")
+texture = ExtResource("86_laik3")
 centered = false
 
 [node name="GlenAulinCreekBridge" type="Sprite2D" parent="." unique_id=406828434]
 z_index = -7
 position = Vector2(780, 348)
-scale = Vector2(0.45, 1)
-texture = ExtResource("74_u6o7q")
+texture = ExtResource("87_oeqp1")
 centered = false
 
 [node name="DiningHallGlow" type="Sprite2D" parent="." unique_id=300813154]

@@ -66,8 +66,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/parsons_lodge_glow.png" id="65_iscmi"]
 [ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="66_ohd0s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/mccauley_cabin_glow.png" id="67_a1now"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge.png" id="68_fg0el"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/road_bridge.png" id="69_l2hjf"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/visitor_center_glow.png" id="70_s700b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/store_tent_glow.png" id="71_wwqyv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/lodge_tent_glow.png" id="72_y7oyt"]
@@ -75,6 +73,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_juniper_b.png" id="flora_tree_juniper_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_a.png" id="flora_tree_western_white_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge_72x248.png" id="76_yzjl1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/road_bridge_92x216.png" id="77_x0ffq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3t3ks"]
 size = Vector2(24, 8)
@@ -14040,15 +14040,13 @@ script = ExtResource("66_ohd0s")
 [node name="Footbridge" type="Sprite2D" parent="." unique_id=2053526404]
 z_index = -7
 position = Vector2(2012, 820)
-scale = Vector2(1, 1.55)
-texture = ExtResource("68_fg0el")
+texture = ExtResource("76_yzjl1")
 centered = false
 
 [node name="RoadBridge" type="Sprite2D" parent="." unique_id=1471778011]
 z_index = -7
 position = Vector2(3634, 756)
-scale = Vector2(1, 1.35)
-texture = ExtResource("69_l2hjf")
+texture = ExtResource("77_x0ffq")
 centered = false
 
 [node name="VisitorCenterGlow" type="Sprite2D" parent="." unique_id=1540386522]

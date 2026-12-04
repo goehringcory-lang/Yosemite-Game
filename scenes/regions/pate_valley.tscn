@@ -49,13 +49,14 @@
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="48_tw0fg"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="49_5jt5u"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/pate_valley_wall.png" id="50_x2852"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge.png" id="51_uyob8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_a.png" id="flora_tree_sugar_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_b.png" id="flora_tree_sugar_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge_72x88.png" id="57_liexj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge_72x120.png" id="58_fdbl7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_26yal"]
 size = Vector2(24, 8)
@@ -3076,13 +3077,11 @@ centered = false
 [node name="PateValleyBridge1" type="Sprite2D" parent="." unique_id=1194531532]
 z_index = -7
 position = Vector2(1116, 724)
-scale = Vector2(1, 0.55)
-texture = ExtResource("51_uyob8")
+texture = ExtResource("57_liexj")
 centered = false
 
 [node name="PateValleyBridge2" type="Sprite2D" parent="." unique_id=1740750279]
 z_index = -7
 position = Vector2(1116, 916)
-scale = Vector2(1, 0.75)
-texture = ExtResource("51_uyob8")
+texture = ExtResource("58_fdbl7")
 centered = false

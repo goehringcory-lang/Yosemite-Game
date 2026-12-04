@@ -36,13 +36,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/lyell/snow_patch_0.png" id="34_sj838"]
 [ext_resource type="Texture2D" path="res://assets/sprites/lyell/snow_patch_1.png" id="35_ai10h"]
 [ext_resource type="Texture2D" path="res://assets/sprites/lyell/snow_patch_2.png" id="36_buvfv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/lyell/footbridge_ew.png" id="37_rjuyo"]
 [ext_resource type="Script" path="res://scripts/world/ambient_fx.gd" id="38_7p5ss"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_a.png" id="flora_tree_hemlock_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_b.png" id="flora_tree_hemlock_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_c.png" id="flora_tree_hemlock_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lyell/footbridge_ew_64x48.png" id="44_xlun7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1t6fm"]
 size = Vector2(24, 8)
@@ -5559,8 +5559,7 @@ texture = ExtResource("35_ai10h")
 [node name="FootbridgeEw" type="Sprite2D" parent="." unique_id=1734792482]
 z_index = -7
 position = Vector2(1680, 1016)
-scale = Vector2(0.4, 1)
-texture = ExtResource("37_rjuyo")
+texture = ExtResource("44_xlun7")
 centered = false
 
 [node name="LyellCascadeSpray" type="CPUParticles2D" parent="." unique_id=2001676155]

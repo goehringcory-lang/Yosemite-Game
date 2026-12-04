@@ -354,6 +354,24 @@ func _still() -> void:
 	shake = Vector2.ZERO
 
 
+## How many screen pixels one world pixel covers in [param viewport] under a
+## camera [param zoom]: the window's stretch on High (2 at 1920x1080, 2.67 on
+## a 1440p screen filled), just the zoom on Low, where the game is drawn at
+## 960x540 and scaled up afterwards. Never under 1 (a window smaller than the
+## game, or a headless run's tiny one): no finer than the art's own pixels.
+## ZERO when there's no picture to measure.
+static func screen_scale(viewport: Viewport, zoom := Vector2.ONE) -> Vector2:
+	if viewport == null:
+		return Vector2.ZERO
+	var s := zoom
+	var window := viewport as Window
+	if window == null or window.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT:
+		s *= viewport.get_screen_transform().get_scale()
+	if s.x <= 0.0 or s.y <= 0.0:
+		return Vector2.ZERO
+	return s.max(Vector2.ONE)
+
+
 ## Sets [param camera]'s offset to [param want], nudged by under a screen
 ## pixel so the view's top-left corner lands on a whole screen pixel. The
 ## view glides in screen pixels (half an art pixel on a 1920x1080 screen),
@@ -365,15 +383,9 @@ static func set_offset_on_pixel(camera: Camera2D, want: Vector2) -> void:
 	# it, see where the view is, then nudge (setting it again is only added).
 	camera.offset = want
 	var viewport := camera.get_viewport()
-	var s := camera.zoom
-	var window := viewport as Window
-	if window == null or window.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT:
-		s *= viewport.get_screen_transform().get_scale()
-	if s.x <= 0.0 or s.y <= 0.0:
+	var s := screen_scale(viewport, camera.zoom)
+	if s == Vector2.ZERO:
 		return
-	# a window smaller than the game (or a headless run's tiny one): no finer
-	# than the art's own pixels
-	s = s.max(Vector2.ONE)
 	var half := viewport.get_visible_rect().size / camera.zoom / 2.0
 	var corner := camera.get_screen_center_position() - half
 	camera.offset = want + ((corner * s).round() / s - corner)

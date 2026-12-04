@@ -216,6 +216,7 @@ func _process(delta: float) -> void:
 	for animal in _animals:
 		if is_instance_valid(animal) and animal.is_inside_tree():
 			_update(animal, delta, player, running)
+			SmoothMotion.draw_on_screen_pixel(animal)
 	_retire()
 
 

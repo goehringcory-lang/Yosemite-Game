@@ -22,8 +22,7 @@ func setup(for_happening: Dictionary, look: CharacterData) -> void:
 		_sprite = Sprite2D.new()
 		CharacterSheet.setup(_sprite, look.sprite_sheet)
 		_sprite.offset = Vector2(0, -22)
-		var size := float(happening.get("scale", 1.0))
-		_sprite.scale = Vector2(size, size)
+		PixelScale.shrink(_sprite, float(happening.get("scale", 1.0)))
 		add_child(_sprite)
 		LitSprites.attach_sprite(_sprite)
 	# witnesses look the way the moment is, up the wall or out over the view

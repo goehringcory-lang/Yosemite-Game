@@ -149,7 +149,8 @@ func _update_rider() -> void:
 	_rider.frame = CharacterSheet.frame(visitor.sprite_sheet, Vector2i.UP, CharacterSheet.Col.CARRY)
 	_rider.offset = Vector2(0, -22)
 	_rider.position = Vector2(0, -22)
-	_rider.scale = Vector2(0.75, 0.75)
+	# drawn three-quarters size, with art of that size (whole art pixels)
+	PixelScale.shrink(_rider, 0.75)
 	_rider.z_index = 1
 	player.add_child(_rider)
 

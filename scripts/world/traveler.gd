@@ -48,7 +48,7 @@ func _ready() -> void:
 	collision_layer = 0
 	if _sprite:
 		# a child is drawn smaller, feet on the ground
-		_sprite.scale = Vector2.ONE * float(Travelers.plans().get(plan_id, {}).get("scale", 1.0))
+		PixelScale.shrink(_sprite, float(Travelers.plans().get(plan_id, {}).get("scale", 1.0)))
 		LitSprites.attach_sprite(_sprite)
 	# a packer, mounted, with the mule string behind (PackTrains)
 	var string := int(Travelers.plans().get(plan_id, {}).get("string", 0))

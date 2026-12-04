@@ -72,6 +72,18 @@
 [ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="70_8joff"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_48x288_0.png" id="73_j600b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_48x288_1.png" id="74_wqxf5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_48x288_2.png" id="75_fxecm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_48x288_3.png" id="76_lwqoq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_48x288_4.png" id="77_de92w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_48x288_5.png" id="78_8xb4l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_0.png" id="79_6dkaq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_1.png" id="80_lbu20"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_2.png" id="81_weq3r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_3.png" id="82_tvg3b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_4.png" id="83_bio27"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_5.png" id="84_074f9"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g8n04"]
 size = Vector2(8, 28)
@@ -827,26 +839,26 @@ shader_parameter/falls = PackedVector4Array(396, 330, 318, 420, 398, 392, 344, 4
 shader_parameter/fall_widths = PackedVector2Array(3, 10, 2, 7, 0, 0, 0, 0, 0, 0, 0, 0)
 shader_parameter/fall_count = 2
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_8tlq0"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_sxolx"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("55_80irn")
+"texture": ExtResource("73_j600b")
 }, {
 "duration": 1.0,
-"texture": ExtResource("56_v1gfk")
+"texture": ExtResource("74_wqxf5")
 }, {
 "duration": 1.0,
-"texture": ExtResource("57_jlojb")
+"texture": ExtResource("75_fxecm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("58_y0tis")
+"texture": ExtResource("76_lwqoq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("59_tnuy1")
+"texture": ExtResource("77_de92w")
 }, {
 "duration": 1.0,
-"texture": ExtResource("60_teox1")
+"texture": ExtResource("78_8xb4l")
 }],
 "loop": 1,
 "name": &"default",
@@ -873,26 +885,26 @@ animations = [{
 "speed": 4.0
 }]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_vrxdp"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_yzd5d"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("55_80irn")
+"texture": ExtResource("79_6dkaq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("56_v1gfk")
+"texture": ExtResource("80_lbu20")
 }, {
 "duration": 1.0,
-"texture": ExtResource("57_jlojb")
+"texture": ExtResource("81_weq3r")
 }, {
 "duration": 1.0,
-"texture": ExtResource("58_y0tis")
+"texture": ExtResource("82_tvg3b")
 }, {
 "duration": 1.0,
-"texture": ExtResource("59_tnuy1")
+"texture": ExtResource("83_bio27")
 }, {
 "duration": 1.0,
-"texture": ExtResource("60_teox1")
+"texture": ExtResource("84_074f9")
 }],
 "loop": 1,
 "name": &"default",
@@ -4718,8 +4730,7 @@ script = ExtResource("70_8joff")
 [node name="TueeulalaFall" type="AnimatedSprite2D" parent="." unique_id=2100122941]
 z_index = -7
 position = Vector2(1432, 0)
-scale = Vector2(0.5, 1)
-sprite_frames = SubResource("SpriteFrames_8tlq0")
+sprite_frames = SubResource("SpriteFrames_sxolx")
 autoplay = "default"
 centered = false
 
@@ -4733,8 +4744,7 @@ centered = false
 [node name="RancheriaFall" type="AnimatedSprite2D" parent="." unique_id=1864567097]
 z_index = -7
 position = Vector2(4270.4, 0)
-scale = Vector2(0.7, 1)
-sprite_frames = SubResource("SpriteFrames_vrxdp")
+sprite_frames = SubResource("SpriteFrames_yzd5d")
 autoplay = "default"
 centered = false
 

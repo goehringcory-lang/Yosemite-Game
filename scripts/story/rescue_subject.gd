@@ -18,8 +18,7 @@ func setup(rescue_call: Dictionary, look: CharacterData) -> void:
 		_sprite = Sprite2D.new()
 		CharacterSheet.setup(_sprite, look.sprite_sheet)
 		_sprite.offset = Vector2(0, -22)
-		var size := float(call.get("scale", 1.0))
-		_sprite.scale = Vector2(size, size)
+		PixelScale.shrink(_sprite, float(call.get("scale", 1.0)))
 		add_child(_sprite)
 	var hitbox := Area2D.new()
 	hitbox.name = "Hitbox"
