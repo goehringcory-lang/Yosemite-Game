@@ -252,10 +252,6 @@ func _face_stop() -> void:
 	if stop.has("face"):
 		facing = FACES.get(stop.face, facing)
 		_update_frame(false)
-		# a packer's string lines up the way they stand there
-		var string := get_node_or_null("MuleString") as MuleString
-		if string and (facing == Vector2i.LEFT or facing == Vector2i.RIGHT):
-			string.line_up(Vector2.LEFT if facing == Vector2i.LEFT else Vector2.RIGHT)
 
 
 ## What they say: where they're off to, or what they're doing here.
