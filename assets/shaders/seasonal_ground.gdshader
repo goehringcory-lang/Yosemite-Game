@@ -89,7 +89,7 @@ float paved(vec3 c) {
 
 // A trail's tread: the painted ground's trail colours (the "trail" ramp in
 // tools/art32/ground32/ramps.py, used for nothing else but road shoulders).
-const vec3 TRAIL_RAMP[8] = vec3[8](vec3(92.0, 70.0, 50.0), vec3(114.0, 90.0, 64.0), vec3(136.0, 112.0, 79.0), vec3(158.0, 134.0, 96.0), vec3(178.0, 155.0, 113.0), vec3(196.0, 174.0, 132.0), vec3(212.0, 192.0, 152.0), vec3(224.0, 207.0, 170.0));
+const vec3 TRAIL_RAMP[8] = vec3[8](vec3(91.0, 63.0, 47.0), vec3(118.0, 84.0, 60.0), vec3(143.0, 108.0, 71.0), vec3(166.0, 134.0, 86.0), vec3(189.0, 157.0, 105.0), vec3(210.0, 178.0, 128.0), vec3(228.0, 198.0, 153.0), vec3(241.0, 215.0, 177.0));
 bool trail_tread(vec3 c) {
 	vec3 q = floor(c * 255.0 + 0.5);
 	for (int i = 0; i < 8; i++) {
@@ -137,6 +137,11 @@ float vnoise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// how deep the snow drifts lie at an art pixel (see the snow in fragment)
+float drift(vec2 px) {
+	return vnoise(px / 14.0) * 0.68 + vnoise(px / 5.0) * 0.32;
 }
 
 float waterness(vec3 c) {
@@ -374,7 +379,9 @@ void fragment() {
 			vec3 b = texture(TEXTURE, UV + vec2(0.0, tp.y)).rgb;
 			asphalt = step(dot(a, vec3(0.299, 0.587, 0.114)), 0.38) * step(dot(b, vec3(0.299, 0.587, 0.114)), 0.38) * step(distance(a, b), 0.08);
 		}
-		float lie = snow * mix(1.0, 0.8, grass) * (1.0 - water) * (1.0 - 0.85 * asphalt);
+		// (the same on grass and bare ground: weighed per pixel, the tufts
+		// of a meadow freckled every drift's edge)
+		float lie = snow * (1.0 - water) * (1.0 - 0.85 * asphalt);
 		if (trail_tread(c.rgb)) {
 			// A trail through the snow is a trodden track: packed snow in a
 			// blue-grey trough, the tread showing through where it's worn
@@ -395,15 +402,20 @@ void fragment() {
 			snowed = dust > 0.5;
 			lie = 0.0;
 		}
-		float d = vnoise(px / 14.0) * 0.62 + vnoise(px / 4.0) * 0.28 + hash(px) * 0.1;
+		// Drifts as clean shapes in whole art pixels (no per-pixel grain), so
+		// they read like the rest of the ground's chunky edges.
+		float d = drift(px);
 		// about a fifth of the ground at 0.2, half at 0.5, nearly all at 1
-		float edge = d - (0.78 - 0.62 * lie);
+		float level = 0.78 - 0.62 * lie;
+		float edge = d - level;
 		if (lie > 0.0 && edge > 0.0) {
-			// a blue shadow along each drift's edge, softer hollows in deep
+			// a drift's lower lip in shade (the light comes from above), a
+			// blue rim round the rest of its edge, softer hollows in deep
 			// snow, and the odd glint
-			vec3 s = edge < 0.05 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.45);
+			bool lip = drift(px + vec2(0.0, 1.0)) <= level;
+			vec3 s = lip ? SNOW_SHADE * 0.88 : (edge < 0.04 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.45));
 			if (hash(px + 17.0) > 0.992) s = vec3(1.0);
-			rgb = s * (0.92 + lum * 0.1);
+			rgb = s * (0.96 + lum * 0.04);
 			snowed = true;
 		}
 	}

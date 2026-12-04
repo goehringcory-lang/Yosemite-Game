@@ -23,12 +23,12 @@ import sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ramps import RAMPS  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MEADOW = 1
-SWAP = {
-    "325a30": "3e5230", "3f6b33": "4e6034", "4d7c36": "61703a", "5e8d3b": "788443",
-    "729e43": "8f964c", "88ae4f": "a6a759", "a2c160": "bfba68",
-}
+SWAP = dict(zip(RAMPS["grass"][2:9], RAMPS["dryslope"]))
 # each area and the first tile row of its runs (Summit Meadow, by the road,
 # is a wet meadow and stays green)
 AREAS = {"badger_pass": 30}
