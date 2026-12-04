@@ -469,11 +469,11 @@ func _build_yosemite_point() -> void:
 	paint_ground()
 	_save_ground_art("ground_yosemite_point", 6936)
 	_drop_art("yosemite_point_drop", 112, 52.0, 6936, A_TO_B - 1, A_TO_B + AW + 1)
-	# Yosemite Creek over the lip, and on down the face to the falls trail.
-	_animation("YosemiteCreekFall", "yosemite_creek_fall", 10.0, Vector2(CREEK_X * T + T - 6.0, 45 * T), -7, NR)
-	var lower := _animation("UpperYosemiteFallTop", "upper_yosemite_fall", 10.0,
-		Vector2((A_TO_B + FALL_X) * T + T / 2.0 - 17.0, 48 * T), -7, NR)
-	lower.scale = Vector2(1.0, ((BH - 48) * T + 8.0) / 760.0)
+	# Yosemite Creek over the lip and on down the face, past the bottom of
+	# the map: as wide as the creek where it meets the edge, its top laid over
+	# the end of the creek so the water runs into it (NorthRimArt.pour).
+	_animation("YosemiteCreekFall", "yosemite_creek_fall", 10.0,
+		Vector2(CREEK_X * T - 17.0, 45 * T - NorthRimArt.POUR_LIP), -7, NR)
 	_backdrop("lost_arrow", Vector2(87 * T, 47 * T + 6), -7, NR)
 
 	_south_rail(50, 41, 55, 45, "OverlookRail")
