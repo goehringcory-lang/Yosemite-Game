@@ -19,6 +19,9 @@ extends CanvasLayer
 ## Emitted when the player leaves. [param runs] is how many runs they skied.
 signal finished(runs: int)
 
+## Prefix of the QuestLog event a finished run marks: "skied_green" and so on.
+const SKIED := "skied_"
+
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const HUD := preload("res://scripts/slackline/slackline_hud.gd")
 
@@ -306,6 +309,8 @@ func _finish_run() -> void:
 	new_best = Perks.record("ski_best_" + run_id, state.score)
 	Perks.record("ski_medal_" + run_id, last_medal)
 	Perks.note("ski_runs")
+	# Nic Fiore's lesson (fiore_beginners) asks for the green run, top to lodge.
+	QuestLog.mark_event(SKIED + run_id)
 	Sound.play("climb_topout")
 	Rumble.play("top")
 	_fx.confetti(_skier_screen() + Vector2(0, -20), 40)

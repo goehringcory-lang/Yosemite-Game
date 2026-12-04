@@ -19,6 +19,7 @@ const WORLD_ABILITIES := {
 	"guardian_rounds_walked": "a page from each High Sierra Camp's manager (GuardianRounds)",
 	"first_rescue": "carrying the lost boy back to Jo (Rescues)",
 	"slackline_gold": "a gold medal on a Camp 4 slackline",
+	"skied_green": "skiing the green run at Badger Pass (SkiMinigame)",
 	"night_out": "a night at the backcountry camp (Backcountry)",
 	"lnt_camp": "a night camped anywhere with the backpacking pack, leaving no trace (Backpacking)",
 	"half_dome_cables": "climbing the Half Dome cables (Backcountry)",

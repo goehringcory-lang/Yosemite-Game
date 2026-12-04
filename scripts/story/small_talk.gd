@@ -621,6 +621,26 @@ const LINES := {
 		},
 		"loved": "For me? Takk! That's the Norwegian. It means thank you, and also, you're my favorite now.",
 	},
+	"nic_fiore": {
+		"spring": "Spring skiing! Corn snow, sunshine, and everybody on the sundeck in shirtsleeves. In April I teach in sunglasses and a smile.",
+		"summer": "Summers I run the High Sierra Camps. Five camps, and I walk between them, two or three in a day. Today is my day off, so I come and look at my hill.",
+		"fall": "Fall, I look at the sky every morning like a farmer. When will it snow? Nobody knows. I ask anyway.",
+		"winter": "Winter! The best season. Look at them all, on the beginner hill, falling over and laughing. Allez, allez!",
+		"rain": "Rain on the ski hill. Even I can't make this sound good. Come inside, the cocoa is hot.",
+		"snow": "Fresh snow! Tomorrow the whole school will be out, and I'll be the happiest man in California.",
+		"morning": "Bonjour! First chair is at nine. I like to be on the hill before the students, so I can say good morning to it.",
+		"evening": "Last chair has gone up. Now I stand here and count them coming down. Everybody home? Bon.",
+		"friend": "You ski like you mean it now. Knees soft. I can see it from the lodge.",
+		"close": "Fifty winters, and I still learn something from every student. From you I learned that a beginner can go anywhere.",
+		"news": {
+			"climb": "Somebody on the sundeck says you climbed %s! Up a wall like that, and you still came to the beginner hill. Magnifique.",
+			"rescue": "I heard about %s. On the mountain we look after each other. You did that. Merci.",
+		},
+		"after": {
+			"fiore_beginners": "Green run again today? Or the blue? Don't be shy. The blue is only the green, a little bit braver.",
+		},
+		"loved": "For me? Merci! You are going to make an old ski teacher fat, and very happy.",
+	},
 	"cobble": {
 		"spring": "Spring, I'm down at the crew camp sharpening rock bars. Snow's still ten feet deep up here. The trail waits.",
 		"summer": "Summer's for stone. We're setting steps below the camp this year, down toward the Waterwheel. Come carry a rock.",
