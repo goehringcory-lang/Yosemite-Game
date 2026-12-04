@@ -29,6 +29,9 @@ uniform float vignette : hint_range(0.0, 1.0) = 0.22;
 // grey rock from a grey dusk.
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float golden : hint_range(0.0, 1.0) = 0.0;
+// How clear and bright the daylight colour is (the sunlit-colour step below;
+// 0 leaves the old, dustier grade). Atmosphere sets it per season.
+uniform float vivid : hint_range(0.0, 1.0) = 1.0;
 // How much the shade cools under a low, warm sun (0 leaves the old wash).
 uniform float low_sun : hint_range(0.0, 1.0) = 0.6;
 uniform float alpenglow : hint_range(0.0, 1.0) = 0.0;
@@ -117,6 +120,41 @@ void fragment() {
 		// After sunset and before sunrise, the light is the blue of the sky:
 		// pale things go a dim cool blue rather than lilac or mauve.
 		g = mix(g, base * tint_lum * vec3(0.9, 1.02, 1.24), pale * dusk * 0.7);
+	}
+
+	// Sunlit colour: in good daylight the valley's colours are clear and
+	// bright, not dusty. Quiet colours (olive grass, faded wood, dull roofs)
+	// gain the most; colours already loud, and near-greys (granite, paving,
+	// snow, white paint), are left nearly as they are, so the rock stays
+	// rock. Greens freshen toward the yellow-green of sunlit leaves, the
+	// midtones lift a little, and the shade keeps its own colour rather than
+	// going grey. Off at night, in storm light, and fading with the light at
+	// dawn and dusk, and softer in warm morning and evening light, which
+	// keeps its own cast (golden hour richens the colour on its own).
+	if (vivid > 0.0) {
+		float va = vivid * day * smoothstep(0.55, 0.85, tint_lum) * (1.0 - storm) * (1.0 - gloom * 0.8) * (1.0 - 0.5 * golden) * (1.0 - 0.5 * warmth);
+		if (va > 0.0) {
+			float hi = max(g.r, max(g.g, g.b));
+			float sat = hi - min(g.r, min(g.g, g.b));
+			float vl = luma(g);
+			float k = smoothstep(0.025, 0.1, sat) * (1.0 - smoothstep(0.3, 0.65, sat));
+			// pale and nearly colourless (paving, granite, sand in the sun,
+			// snow) stays as it was: the grade's warm light already colours it
+			k *= 1.0 - smoothstep(0.48, 0.62, vl) * (1.0 - smoothstep(0.2, 0.34, sat));
+			vec3 vg = mix(vec3(vl), g, 1.0 + 0.7 * k);
+			// green things: fresher and a touch brighter, toward spring leaves
+			float leafy = smoothstep(0.015, 0.09, g.g - max(g.r, g.b) * 0.92) * k;
+			vg *= mix(vec3(1.0), vec3(1.03, 1.09, 0.88), leafy);
+			// warm earth (paths, bark, wood, roofs): a little more glow
+			float earthy = smoothstep(0.03, 0.12, g.r - g.b) * smoothstep(0.12, 0.2, sat) * (1.0 - smoothstep(0.42, 0.58, vl)) * (1.0 - leafy) * k;
+			vg *= mix(vec3(1.0), vec3(1.05, 1.01, 0.93), earthy);
+			// shade: deeper, cooler colour instead of grey
+			float dk = 1.0 - smoothstep(0.08, 0.34, vl);
+			vg = mix(vg, mix(vec3(luma(vg)), vg, 1.25) * vec3(0.96, 0.99, 1.08), dk * 0.5);
+			// sunny midtones, lifted without washing the highlights
+			vg += vg * (vec3(1.0) - vg) * 0.16;
+			g = mix(g, clamp(vg, vec3(0.0), vec3(1.0)), va);
+		}
 	}
 
 	// Golden hour: warmer and a little richer.
