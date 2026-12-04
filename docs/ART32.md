@@ -155,6 +155,26 @@ To redraw one prop without rerunning its whole builder:
     python3 tools/art32/fit_resized.py assets/sprites/wawona/stagecoach.png
 
 `fit_resized.py` keeps each prop standing on its spot at the new size (the
-sprite's foot, its collision footprint and any night glow), then run
-`tools/normals/normals.py` and, for buildings, `tools/art32/snow_roofs.py`
-on the same files.
+sprite's foot, its collision footprint and any night glow); for buildings run
+`tools/art32/facades32.py`, then `tools/normals/normals.py` and, for
+buildings, `tools/art32/snow_roofs.py` on the same files.
+
+## The building finish (`tools/art32/facades32.py`)
+
+Every building with a roof (the ones `snow_roofs.py` caps, but for ruins and
+the props that share their folders) gets a last pass at 32px: dither and
+loose specks flattened into clean planes, the roof repainted as clear shingle
+courses lit from the upper left (each course's lip a step darker, its butt a
+step lighter, a lit ridge, a lit fascia over a dark drip line), moss and
+lichen specks swept off, a cool shadow under the eave, and a two-pixel dark
+outline. Slate and granite roofs keep their drawn courses (their stone
+chimneys are the same greys) and canvas keeps its drape. Art painted off the
+palette (the dev house) is left alone.
+
+    python3 tools/art32/facades32.py --all          # finish new or redrawn buildings
+    python3 tools/art32/facades32.py FILE...
+    python3 tools/art32/facades32.py --preview OUT.png FILE...
+
+`facades32.json` records each finished picture's checksum, so it is safe to
+run again: only pictures redrawn since are finished. After a building is
+redrawn, run it before `snow_roofs.py` and `normals.py` on the same files.
