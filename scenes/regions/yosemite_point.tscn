@@ -40,12 +40,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_3.png" id="39_i5vgv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_4.png" id="40_5giu5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_5.png" id="41_gcfir"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_0.png" id="42_te0bx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_1.png" id="43_fogda"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_2.png" id="44_noiim"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_3.png" id="45_1sr6r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_4.png" id="46_204ql"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_5.png" id="47_lisv6"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/lost_arrow.png" id="48_ekk6p"]
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="49_wwdoor"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_a.png" id="flora_tree_incense_cedar_a"]
@@ -1170,31 +1164,6 @@ animations = [{
 "speed": 10.0
 }]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_85uhk"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("42_te0bx")
-}, {
-"duration": 1.0,
-"texture": ExtResource("43_fogda")
-}, {
-"duration": 1.0,
-"texture": ExtResource("44_noiim")
-}, {
-"duration": 1.0,
-"texture": ExtResource("45_1sr6r")
-}, {
-"duration": 1.0,
-"texture": ExtResource("46_204ql")
-}, {
-"duration": 1.0,
-"texture": ExtResource("47_lisv6")
-}],
-"loop": 1,
-"name": &"default",
-"speed": 10.0
-}]
 
 [node name="YosemitePoint" type="Node2D" unique_id=86047413]
 y_sort_enabled = true
@@ -6500,16 +6469,8 @@ centered = false
 
 [node name="YosemiteCreekFall" type="AnimatedSprite2D" parent="." unique_id=731252642]
 z_index = -7
-position = Vector2(1844, 1440)
+position = Vector2(1790, 1426)
 sprite_frames = SubResource("SpriteFrames_nb2p6")
-autoplay = "default"
-centered = false
-
-[node name="UpperYosemiteFallTop" type="AnimatedSprite2D" parent="." unique_id=364261036]
-z_index = -7
-position = Vector2(1806, 1536)
-scale = Vector2(1, 0.17894737)
-sprite_frames = SubResource("SpriteFrames_85uhk")
 autoplay = "default"
 centered = false
 

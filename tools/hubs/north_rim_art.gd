@@ -30,7 +30,7 @@ func save_all() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(NR_OUT))
 	for i in 6:
 		_nr_write(fall(14, 30, 760, i, 2701), "upper_yosemite_fall_%d" % i)
-		_nr_write(fall(6, 9, 60, i, 77), "yosemite_creek_fall_%d" % i)
+		_nr_write(pour(i), "yosemite_creek_fall_%d" % i)
 		_nr_write(mist(i), "upper_yosemite_mist_%d" % i)
 	_nr_write(lost_arrow(), "lost_arrow")
 	_nr_write(indian_arch(), "indian_rock_arch")
@@ -201,6 +201,75 @@ func fall(top_w: int, foot_w: int, tall: int, frame: int, seed_value: int) -> Im
 			if edge > 0.8 and not _on(a, x + frame, y):
 				continue
 			col.a = 0.92 if edge < 0.8 else 0.7
+			im.set_pixel(x, y, col)
+	return im
+
+
+## Sizes of Yosemite Creek going over the lip (16px scale): as wide as the
+## creek where it meets the edge, the slick tongue of water before the lip,
+## and the whole face below it down past the bottom of the map.
+const POUR_TOP := 44
+const POUR_FOOT := 34
+const POUR_LIP := 7
+const POUR_TALL := 184
+
+
+## One frame of Yosemite Creek pouring over the lip at the top of the falls:
+## a slick tongue of water that overlaps the end of the creek on the ground
+## (so the creek runs into it, not into a bank), the white break at the lip,
+## then the free fall down the face, frayed and thinning into the haze.
+func pour(frame: int) -> Image:
+	var wmax := maxi(POUR_TOP, POUR_FOOT) + 4
+	var im := K.make(wmax, POUR_TALL)
+	var cx := wmax / 2.0
+	for y in POUR_TALL:
+		var half: float
+		var sway := 0.0
+		if y < POUR_LIP:
+			half = POUR_TOP / 2.0
+		else:
+			var t := (y - POUR_LIP) / float(POUR_TALL - POUR_LIP - 1)
+			half = lerpf(POUR_TOP, POUR_FOOT, pow(t, 0.6)) / 2.0
+			sway = sin(t * 5.0 + 2.0) * t * 1.5
+		for x in wmax:
+			var dx := x + 0.5 - cx - sway
+			var edge := absf(dx) / half
+			var col: Color
+			var a := 1.0
+			if y < POUR_LIP:
+				# The tongue: smooth, quick water, ruffled in lanes that
+				# slide toward the lip, its top fading into the creek.
+				if edge > 1.0:
+					continue
+				var s := K.hash2(x, (y - frame * 2) / 3, 911)
+				col = WATER[1] if s > 0.3 else WATER[0]
+				if edge > 0.85:
+					col = WATER[0]
+				a = clampf((y + 1) / 4.0, 0.0, 1.0)
+				if not _on(a, x + frame, y):
+					continue
+				col.a = 0.9
+			else:
+				if edge > 1.15:
+					continue
+				var s := K.hash2(x, (y - frame * 6) / 5, 2701)
+				col = WATER[2]
+				if s > 0.7:
+					col = WATER[3]
+				elif s < 0.18:
+					col = WATER[1]
+				# The break at the lip, all white.
+				if y < POUR_LIP + 3:
+					col = WATER[3] if s > 0.35 else WATER[2]
+				if edge > 0.8:
+					col = WATER[1] if s > 0.5 else WATER[0]
+				a = 1.0 if edge < 0.8 else clampf((1.15 - edge) / 0.35, 0.0, 1.0)
+				# Thinning into the haze toward the bottom.
+				var low := (y - POUR_TALL * 0.78) / (POUR_TALL * 0.22)
+				a *= 1.0 - clampf(low, 0.0, 1.0) * 0.6
+				if (edge > 0.8 or low > 0.0) and not _on(a, x + frame, y):
+					continue
+				col.a = 0.92 if edge < 0.8 else 0.7
 			im.set_pixel(x, y, col)
 	return im
 
