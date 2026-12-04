@@ -44,7 +44,7 @@ func interact(_player: Player) -> void:
 	var world := get_tree().get_first_node_in_group("world")
 	var leaving: bool = world != null and world.has_method("snow_lets_you_out") and world.call("snow_lets_you_out", target_region)
 	if closure != "" and not Park.is_open(closure) and not leaving:
-		get_tree().call_group("hud", "show_message", Park.SEASONAL[closure].why)
+		get_tree().call_group("hud", "show_message", Calendar.closure_text(closure))
 		Sound.play("ui_back", -6.0)
 		return
 	# Like driving, you must arrive by 1 AM.

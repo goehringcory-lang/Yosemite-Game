@@ -514,7 +514,7 @@ func _drive_on(exit: RegionExit) -> void:
 		# the Yosemite Creek bridge, both under Tuolumne's hub): no leg
 		# between hubs to hold, so the road's own seasonal closure does.
 		if exit.closure != "" and not Park.is_open(exit.closure) and not snow_lets_you_out(exit.drive_to):
-			hud.show_message(Park.SEASONAL[exit.closure].why)
+			hud.show_message(Calendar.closure_text(exit.closure))
 			return
 		_drive_road(exit, exit.stop_spawn, exit.stop_region)
 		return
@@ -1032,6 +1032,7 @@ func _arrive() -> void:
 		Chongo.visit(region)
 	RoomWindows.attach(region)
 	region_changed.emit(region)
+	Calendar.entered_region(region.region_id)
 	_update_location()
 	_preload_neighbors()
 	_budget_textures()

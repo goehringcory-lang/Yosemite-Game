@@ -84,20 +84,21 @@ func _shown_text() -> String:
 func test_chapters() -> void:
 	journal.open()
 	await _frames(2)
-	check(journal.tab() == Journal.Tab.JOURNAL and journal.chapter_count() == 4 and journal.chapter() == 0,
-		"J opens the Journal on its Overview, the first of four chapters")
-	check(journal._chapter_strip.visible and journal._chapter_labels.size() == 4 and journal.chapter_name(1) == "Home", "the chapter strip names them")
+	check(journal.tab() == Journal.Tab.JOURNAL and journal.chapter_count() == 5 and journal.chapter() == 0,
+		"J opens the Journal on its Overview, the first of five chapters")
+	check(journal._chapter_strip.visible and journal._chapter_labels.size() == 5 and journal.chapter_name(1) == "Home", "the chapter strip names them")
 	await _action("ui_right")
-	check(journal.chapter() == 1 and _shown_text().contains("Your homestead") and not _shown_text().contains("Valley calendar"),
+	check(journal.chapter() == 1 and _shown_text().contains("Your homestead") and not _shown_text().contains("Year 1 (now)"),
 		"Right turns to Home, which shows only the homestead")
 	await _action("ui_right")
 	await _action("ui_right")
 	await _action("ui_right")
-	check(journal.chapter() == 3, "the chapters stop at the last one, not round to the first")
+	await _action("ui_right")
+	check(journal.chapter() == 4 and journal.chapter_name(4) == "Calendar", "the chapters stop at the last one, the Calendar, not round to the first")
 	await _trigger(JOY_AXIS_TRIGGER_LEFT)
-	check(journal.chapter() == 2 and journal.chapter_name(2) == "Guardian", "LT turns back a chapter")
+	check(journal.chapter() == 3 and journal.chapter_name(3) == "People", "LT turns back a chapter")
 	await _trigger(JOY_AXIS_TRIGGER_RIGHT)
-	check(journal.chapter() == 3, "RT turns on")
+	check(journal.chapter() == 4, "RT turns on")
 	await _action("logbook")
 	check(journal.tab() == Journal.Tab.LOGBOOK and journal.chapter() == 0 and journal.chapter_name(0) == "Climbs", "the Logbook starts at Climbs")
 	await _action("logbook")
