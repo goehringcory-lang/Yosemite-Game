@@ -41,6 +41,9 @@ id = "bucket_hat"
 trade = {
 "brown_trout": 2
 }
+requires = {
+"royal_wulff": 1
+}
 max_owned = 1
 
 [resource]

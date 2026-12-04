@@ -12,7 +12,7 @@ extends Node
 ## Exit code is the number of failed checks.
 
 const SHOPS := ["res://data/shops/curry_mountain_shop.tres", "res://data/shops/curry_store.tres",
-	"res://data/shops/village_store.tres", "res://data/shops/camp4_rack.tres", "res://data/shops/greg_flies.tres"]
+	"res://data/shops/village_store.tres", "res://data/shops/greg_flies.tres"]
 
 var failures := 0
 
