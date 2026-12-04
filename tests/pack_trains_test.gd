@@ -205,3 +205,29 @@ func test_world(world: Node) -> void:
 	packer.global_position = start
 	var line := packer.line_now()
 	check(line in PackTrains.RESTING or line in packer.character.idle_lines, "with no camps yet, the packer has the day off (%s)" % line)
+	await _test_player_near(world, packer, string)
+
+
+## Standing about, the packer turns to look at you as you come near (NPC's
+## _notice_player). The string stays put: the mules don't swing from one
+## side of the horse to the other as you walk round them.
+func _test_player_near(world: Node, packer: Traveler, string: MuleString) -> void:
+	var player: Node2D = world.player
+	var here := packer.global_position
+	for i in 10:
+		await get_tree().physics_frame
+	var side := signf(string._mules[0].global_position.x - here.x)
+	var horse_flip := string._horse.flip_h
+	var swings := 0
+	var flips := 0
+	for at: Vector2 in [Vector2(40, 0), Vector2(-40, 0), Vector2(0, 40), Vector2(40, -10), Vector2(-40, 10)]:
+		player.global_position = here + at
+		for i in 12:
+			await get_tree().physics_frame
+			if signf(string._mules[0].global_position.x - here.x) != side:
+				swings += 1
+			if string._horse.flip_h != horse_flip:
+				flips += 1
+	check(swings == 0, "the mules stay on their side as you walk round the packer (%d ticks swung)" % swings)
+	check(flips == 0, "and the horse keeps facing the same way (%d ticks flipped)" % flips)
+	player.global_position = here + Vector2(0, 300)

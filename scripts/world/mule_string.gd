@@ -39,6 +39,12 @@ var _mules: Array[Sprite2D] = []
 var _walk_time := 0.0
 var _moving := false
 var _ropes: Node2D
+## The way the string lines up when it hasn't walked far enough to lie along
+## its own steps: the way it last walked, or the way the packer faced when
+## put down. Not where the packer happens to be looking: they turn to look
+## at you as you come near (NPC._notice_player), and following that swung
+## the whole string from one side of the horse to the other.
+var _line := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -96,7 +102,12 @@ func _physics_process(delta: float) -> void:
 	if not _trail.is_empty() and _trail[0].distance_to(here) > JUMP:
 		# put somewhere new (come into an area, or set right by the clock)
 		_trail.clear()
+		_line = Vector2.ZERO
+	if _line == Vector2.ZERO:
+		_line = _packer_dir()
 	_moving = not _trail.is_empty() and _trail[0].distance_to(here) > 0.1
+	if _moving and absf(here.x - _trail[0].x) > 0.1:
+		_line = Vector2.RIGHT if here.x > _trail[0].x else Vector2.LEFT
 	if _trail.is_empty() or _trail[0].distance_to(here) >= STEP:
 		_trail.insert(0, here)
 	elif _trail[0].distance_to(here) > 0.0:
@@ -189,8 +200,28 @@ func _point_at(distance: float) -> Vector2:
 	return last - dir * left
 
 
+## Lines the string up [param direction] (left or right) where it hasn't
+## walked: a packer told which way to stand at a stop (Traveler._face_stop).
+func line_up(direction: Vector2) -> void:
+	_line = direction
+
+
 func _facing_dir() -> Vector2:
-	var facing: Vector2i = get_parent().get("facing") if get_parent() else Vector2i.RIGHT
+	return _line if _line != Vector2.ZERO else _packer_dir()
+
+
+## The way the packer faces, leaving out a look round at you or a chat
+## (they turn back to [code]_rest_facing[/code] after).
+func _packer_dir() -> Vector2:
+	var packer := get_parent()
+	if packer == null:
+		return Vector2.RIGHT
+	var facing: Vector2i = packer.get("facing")
+	var rest: Variant = packer.get("_rest_facing")
+	var looking: bool = packer.get("_noticing") == true or packer.get("_talking") == true \
+		or packer.get("_chat_with") != null
+	if looking and rest is Vector2i and rest != Vector2i.ZERO:
+		facing = rest
 	return Vector2.LEFT if facing == Vector2i.LEFT else Vector2.RIGHT
 
 
