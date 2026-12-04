@@ -424,6 +424,11 @@ func _move_cursor(dir: Vector2) -> void:
 
 
 func _point_near(at: Vector2) -> int:
+	if _sign_at.size() == _points.size() and _area_canvas:
+		var font := _area_canvas.get_theme_default_font()
+		for i in _points.size():
+			if Rect2(_sign_at[i], _sign_size(font, _points[i])).grow(2.0).has_point(at):
+				return i
 	var best := -1
 	var best_d := 14.0
 	for i in _points.size():
@@ -1313,6 +1318,7 @@ func _build() -> void:
 	_area_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	_area_view.add_child(_area_rect)
 	_area_canvas = Control.new()
+	_area_canvas.clip_contents = true
 	_area_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_area_canvas.draw.connect(_draw_area)
 	_area_view.add_child(_area_canvas)
@@ -1609,7 +1615,7 @@ func _look_input(event: InputEvent) -> void:
 		if not Rect2(Vector2.ZERO, _park_canvas.size).has_point(local):
 			return
 		var before := _hover
-		_cursor_at = local / float(_zoom) + _pan
+		_cursor_at = (local / float(_zoom) + _pan).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
 		_hover_nearest()
 		if not _hover.is_empty() and _same_marker(before, _hover):
 			_track_hover()

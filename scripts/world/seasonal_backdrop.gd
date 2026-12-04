@@ -22,7 +22,7 @@ var _world: Node
 
 func _ready() -> void:
 	_dress()
-	GameClock.day_started.connect(func(_d: int, _s: int, _y: int) -> void: _dress())
+	GameClock.day_started.connect(_dress.unbind(3))
 	set_process(not gives_way_to.is_empty())
 
 

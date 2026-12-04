@@ -805,11 +805,14 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 				fell_asleep_at = "backcountry:" + fell_asleep_at
 		wake_spawn = CabinRoom.BED_SPOT
 		_enter_region(Cabin.ROOM_REGION, CabinRoom.BED_SPOT)
+	if extra_nights > 0:
+		# sleeping through the winter: every day still turns over (food spoils,
+		# the seasons change), you just don't see them
+		GameClock.skipping = true
+		for i in extra_nights:
+			GameClock.start_new_day()
+		GameClock.skipping = false
 	GameClock.start_new_day()
-	# sleeping through the winter: every day still turns over (food spoils,
-	# the seasons change), you just don't see them
-	for i in extra_nights:
-		GameClock.start_new_day()
 	if extra_nights > 0:
 		message_extra = "You slept through to %s %d. The Tioga Road is open." % [GameClock.SEASON_NAMES[GameClock.season], GameClock.day]
 	if forage:

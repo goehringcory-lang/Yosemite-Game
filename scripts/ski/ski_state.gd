@@ -67,6 +67,8 @@ const FINISH_POINTS := 200
 const CLEAN_POINTS := 150
 ## Seconds on the ground after a tumble.
 const TUMBLE_TIME := 1.4
+## Brief grace window after standing up so adjacent trees don't immediately re-tumble you.
+const GRACE_TIME := 1.0
 ## The ski school's slow zone: under this speed (m/s) is slow enough.
 const SLOW_ZONE_SPEED := 6.0
 ## Deep snow off the side of the run: how fast it bogs you down.
@@ -113,6 +115,7 @@ var _in_slow_zone := false
 var _slow_warned := false
 var _events: Array[Dictionary] = []
 var _track_wait := 0.0
+var _grace := 0.0
 
 
 ## A run down [param run_id] ("green", "blue" or "black"). A [param seed] of
@@ -205,8 +208,11 @@ func step(dt: float, steer: float, pull := 0.0) -> void:
 		speed = move_toward(speed, 0.0, dt * 20.0)
 		if down_for <= 0.0:
 			status = Status.SKIING
+			_grace = GRACE_TIME
 			_events.append({"kind": "up"})
 		return
+	if _grace > 0.0:
+		_grace = maxf(_grace - dt, 0.0)
 	tucked = pull > 0.5
 	plowing = pull < -0.5
 	steer = clampf(steer, -1.0, 1.0)
@@ -300,10 +306,11 @@ func _hit_things() -> void:
 					score += AIR_POINTS
 					_events.append({"kind": "air", "points": AIR_POINTS})
 			"tree", "tower", "skier", "kid":
-				if Vector2(t.x - x, dy).length() < float(t.r) + BODY:
+				if _grace <= 0.0 and Vector2(t.x - x, dy).length() < float(t.r) + BODY:
 					_tumble(str(t.kind))
-					# you end up beside it, not in it
-					x += signf(x - t.x if x != t.x else 1.0) * (float(t.r) + BODY + 0.3)
+					# you end up beside it, not in it, and never pushed into the edge trees
+					var edge := half_width(y) + 2.0
+					x = clampf(x + signf(x - t.x if x != t.x else 1.0) * (float(t.r) + BODY + 0.3), center(y) - edge, center(y) + edge)
 					return
 	if _in_slow_zone and not was_in_zone:
 		_slow_warned = false

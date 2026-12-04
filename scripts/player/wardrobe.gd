@@ -354,7 +354,9 @@ static func grant_missing() -> Array[String]:
 		if quest == null:
 			continue
 		for id: String in quest.reward_items:
-			if is_wearable(id) and str(WEARABLES[id].from) == "item" and Inventory.count(id) == 0:
+			# (one put away in the camp chest is still yours)
+			if is_wearable(id) and str(WEARABLES[id].from) == "item" and Inventory.count(id) == 0 \
+					and Camp.chest_count(id) == 0:
 				Inventory.items[id] = 1
 				given.append(id)
 	return given

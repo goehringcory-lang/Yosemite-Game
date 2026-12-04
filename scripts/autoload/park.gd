@@ -118,13 +118,17 @@ func unlock_hub(id: String) -> void:
 
 ## Is this seasonal road or trail open on the current game date?
 func is_open(closure: String) -> bool:
+	return is_open_on(closure, GameClock.season, GameClock.day)
+
+
+func is_open_on(closure: String, season: int, day: int) -> bool:
 	var rule: Dictionary = SEASONAL.get(closure, {})
 	if open_world and not rule.get("open_world", false):
 		return true
 	if rule.is_empty():
 		return true
-	var today := _date_index(GameClock.season, GameClock.day)
-	return today >= _date_index(rule.open[0], rule.open[1]) and today <= _date_index(rule.close[0], rule.close[1])
+	var on := _date_index(season, day)
+	return on >= _date_index(rule.open[0], rule.open[1]) and on <= _date_index(rule.close[0], rule.close[1])
 
 
 ## Every way to leave [param hub_id], seen from that hub. Each entry has:

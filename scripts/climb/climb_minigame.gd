@@ -395,7 +395,7 @@ func _input(event: InputEvent) -> void:
 				queue_free()
 
 
-func _climb_input(event: InputEvent) -> void:
+func _climb_input(event: InputEvent, buffered_dx := 99) -> void:
 	# Climbing on stops the look up the line (the view eases back).
 	_scout_t = -1.0
 	if state.status != ClimbState.Status.CLIMBING or _move_t < MOVE_LOCK:
@@ -406,16 +406,17 @@ func _climb_input(event: InputEvent) -> void:
 			# isn't lost, it goes as soon as the body is set (_replay_buffer).
 			for pair in [["move_up", 0], ["move_left", -1], ["move_right", 1]]:
 				if MenuInput.pressed(event, pair[0]):
-					_buffered = {"event": event, "action": pair[0], "age": 0.0}
+					_buffered = {"event": event, "action": pair[0], "dx": pair[1], "age": 0.0}
 		return
 	var before := Vector3i(state.col, state.row, state.pitch)
-	var dx := 99
-	if MenuInput.pressed(event, "move_up"):
-		dx = 0
-	elif MenuInput.pressed(event, "move_left"):
-		dx = -1
-	elif MenuInput.pressed(event, "move_right"):
-		dx = 1
+	var dx := buffered_dx
+	if dx == 99:
+		if MenuInput.pressed(event, "move_up"):
+			dx = 0
+		elif MenuInput.pressed(event, "move_left"):
+			dx = -1
+		elif MenuInput.pressed(event, "move_right"):
+			dx = 1
 	var assist := Input.is_action_pressed("assist")
 	# Tap twice: the second tap of any arrow grabs.
 	if reaching:
@@ -716,12 +717,13 @@ func _replay_buffer(delta: float) -> void:
 		return
 	var event: InputEvent = _buffered.event
 	var action: String = _buffered.action
+	var dx := int(_buffered.get("dx", 99))
 	_buffered = {}
 	if Settings.climb_moves == Settings.ClimbMoves.REACH and not Input.is_action_pressed(action):
 		# Let go already: in hold-to-reach a tap would only bring the hand
 		# back, so it's dropped rather than spent.
 		return
-	_climb_input(event)
+	_climb_input(event, dx)
 
 
 ## Starts a fall's freefall from where the body was.

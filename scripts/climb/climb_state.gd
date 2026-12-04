@@ -490,7 +490,7 @@ func grip_seconds() -> float:
 
 
 func runout() -> int:
-	return row - protection_row
+	return maxi(row - protection_row, 0)
 
 
 func hold_at(r: int, c: int) -> Dictionary:
@@ -853,9 +853,8 @@ func aid_step(dx: int) -> bool:
 ## your aiders.
 func _aid(dx: int, mins: int, pin := false) -> void:
 	cams_left -= 1
-	if not pin:
-		var target := hold_at(row + 1, col + dx)
-		_take_from_rack(best_piece(int(target.width)) if target.get("crack", false) and target.has("width") else _most_plentiful())
+	var target := hold_at(row + 1, col + dx)
+	_take_from_rack(best_piece(int(target.width)) if target.get("crack", false) and target.has("width") else _most_plentiful())
 	var cell := Vector2i(col + dx, row + 1)
 	protection_row = row + 1
 	placed_cams.append(cell)
@@ -1666,8 +1665,9 @@ func _fall() -> void:
 	if distance >= DANGEROUS_RUNOUT:
 		retreat(rip_line + "You fell %d moves past your last protection. Shaken, you lower off and walk back down." % (distance * 2))
 		return
-	# A leader falls twice as far as they were above their protection.
-	row = maxi(protection_row - distance, 0)
+	if row > protection_row:
+		# A leader falls twice as far as they were above their protection.
+		row = maxi(protection_row - distance, 0)
 	# Back on the ledge you're lowered to the belay; otherwise you grab the nearest hold.
 	col = COLUMNS / 2 if row == 0 else _nearest_hold_column(row, col)
 	stamina = catch_stamina

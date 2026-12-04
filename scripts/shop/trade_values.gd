@@ -76,7 +76,8 @@ const LAST_DAY_FACTOR := 0.5
 ## Every shop, for what the stores stock (STORE_BUYBACK) and the tests.
 const SHOPS := ["res://data/shops/curry_store.tres", "res://data/shops/village_store.tres",
 	"res://data/shops/curry_mountain_shop.tres", "res://data/shops/camp4_rack.tres",
-	"res://data/shops/camp4_bigwall.tres", "res://data/shops/greg_flies.tres"]
+	"res://data/shops/camp4_bigwall.tres", "res://data/shops/greg_flies.tres",
+	"res://data/shops/el_portal_freight.tres"]
 
 static var _shelf_prices: Dictionary = {}
 
@@ -130,6 +131,8 @@ static func sort_of(id: String) -> String:
 	var item := ItemDB.get_item(id)
 	if item and item.forage_per_day > 0:
 		return "fresh" if int(FoodDB.FOODS.get(id, {}).get("shelf_life", 0)) <= 4 else "wild"
+	if Recipes.RECIPES.any(func(r: RecipeData) -> bool: return r.output_id == id):
+		return "cooked"
 	if id in GIFT_FOODS or _shelf_prices_all().has(id):
 		return "store"
 	return "cooked" # the campfire dishes in data/food

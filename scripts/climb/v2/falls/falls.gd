@@ -169,7 +169,7 @@ func top_cause(move: V2Move) -> String:
 ## it passes a threshold drawn after each fall, so a 20% move can't fail
 ## three times running and can't be passed fifteen times free. Solid moves
 ## calm the meter. When you stay on, the partner may say something.
-func falls_now(move: V2Move) -> bool:
+func falls_now(move: V2Move, say := true) -> bool:
 	var n := _n()
 	var fell := false
 	if move.risk >= 1.0:
@@ -184,8 +184,13 @@ func falls_now(move: V2Move) -> bool:
 		n.threshold = _draw_threshold()
 		n.cause = top_cause(move)
 		return true
-	_after_move(move)
+	if say:
+		_after_move(move)
 	return false
+
+
+func after_move(move: V2Move) -> void:
+	_after_move(move)
 
 
 func _draw_threshold() -> float:
@@ -338,7 +343,7 @@ func _land(fall: V2Fall) -> void:
 	for z in session.wall.zones:
 		if z.kind != &"ledge":
 			continue
-		var top := z.rect.end.y
+		var top := _ledge_top(z)
 		if fall.from_pos.x >= z.rect.position.x and fall.from_pos.x <= z.rect.end.x and top < fall.from_pos.y - 0.3 and top > y and top > ledge_top:
 			ledge_top = top
 	if ledge_top > -INF:
@@ -363,6 +368,12 @@ func _land(fall: V2Fall) -> void:
 			x = fall.from_pos.x
 		fall.drop_m = maxf(0.0, fall.from_pos.y - y)
 	fall.settle_pos = Vector2(x, y)
+
+
+static func _ledge_top(z: V2Zone) -> float:
+	if z.rect.size.y <= 0.4:
+		return z.rect.end.y
+	return z.rect.position.y + (0.3 if z.id == "belay_ledge" else 0.2)
 
 
 func _fall_line(fall: V2Fall) -> String:
@@ -465,8 +476,10 @@ func geo_danger() -> StringName:
 	var geo := session.sys.rope.fall_geometry(from)
 	var low := from.y - geo.length_m
 	for z in session.wall.zones:
-		if z.kind == &"ledge" and from.x >= z.rect.position.x and from.x <= z.rect.end.x and z.rect.end.y < from.y - 0.3 and z.rect.end.y > low:
-			return &"ledge"
+		if z.kind == &"ledge" and from.x >= z.rect.position.x and from.x <= z.rect.end.x:
+			var top := _ledge_top(z)
+			if top < from.y - 0.3 and top > low:
+				return &"ledge"
 	if session.pitch == 0 and from.y > 2.5 and low < session.wall.start.y + T.FLOOR_M:
 		return &"deck"
 	if geo.length_m >= T.RUNOUT_M:

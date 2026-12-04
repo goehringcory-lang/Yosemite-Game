@@ -77,6 +77,11 @@ func _ready() -> void:
 	reload()
 
 
+func start_new_game() -> void:
+	_in_camp = ""
+	_world = null
+
+
 ## Reads the camp files again (tests and tools that write one).
 func reload() -> void:
 	_camps.clear()

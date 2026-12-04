@@ -608,7 +608,7 @@ func _style_chapter_label(label: Label, chosen: bool) -> void:
 ## True on the tabs laid out as slots with a cursor (the Backpack, the
 ## Press Book and Wildlife); the others are pages that scroll.
 func _uses_slots() -> bool:
-	return _tab == Tab.BACKPACK or _tab == Tab.PRESS or _tab == Tab.WILDLIFE
+	return (_tab == Tab.BACKPACK or _tab == Tab.PRESS or _tab == Tab.WILDLIFE) and (chapter_count() == 0 or _slot_chapter.has(_chapter))
 
 
 ## True on the Journal's Overview, whose rows take a cursor.
@@ -624,7 +624,7 @@ func _refresh_hints() -> void:
 	var gamepad := MenuInput.button(tree, "k", "g") == "g"
 	for i in _tab_labels.size():
 		var label := _tab_labels[i]
-		label.text = TAB_NAMES[i] if gamepad else "[%s] %s" % [TAB_KEYS[i], TAB_NAMES[i]]
+		label.text = TAB_NAMES[i] if gamepad else "[%s] %s" % [Settings.key_text(TAB_KEYS[i]), TAB_NAMES[i]]
 		label.add_theme_color_override("font_color", HEADING if i == _tab else DIM)
 		label.add_theme_stylebox_override("normal", _tab_style if i == _tab else _tab_idle_style)
 	var parts := PackedStringArray()
@@ -1326,7 +1326,7 @@ func _calendar_items(season: int) -> Array[Dictionary]:
 					continue
 				if opens:
 					items.append({"at": entry.from[1], "until": entry.to[1] if closes else last, "color": entry.color,
-						"text": "%d · %s %s%s (till %s %d)" % [entry.from[1], entry.name, Calendar._opens_word(entry.verb, entry.name.ends_with("s")), hours,
+						"text": "%d · %s %s%s (till %s %d)" % [entry.from[1], entry.name, Calendar._opens_word(entry.verb, Calendar._is_plural(entry)), hours,
 							GameClock.SEASON_NAMES[entry.to[0]], entry.to[1]], "sub": _with_heard(entry.note, heard)})
 				if closes:
 					items.append({"at": entry.to[1], "until": entry.to[1], "color": entry.color,
@@ -2408,6 +2408,9 @@ func move_cursor(step: Vector2i) -> void:
 				nearest = distance
 				target = i
 	if target == _cursor:
+		if step.x > 0 and chapter_count() > 0 and _chapter + 1 < chapter_count():
+			turn_chapter(1)
+			return
 		if step.y < 0:
 			_scroll.scroll_vertical = 0 # back up to the first heading
 		elif step.y > 0:

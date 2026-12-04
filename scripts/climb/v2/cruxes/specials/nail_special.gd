@@ -203,7 +203,8 @@ func apply(option: Dictionary) -> Dictionary:
 			pin.tested = true
 			if not _holds(pin):
 				# Popped in the test: back in your hand, no harm done.
-				state.iron[str(pin.id)].count = int(state.iron[str(pin.id)].count) + 1
+				if state.iron.has(str(pin.id)):
+					state.iron[str(pin.id)].count = int(state.iron[str(pin.id)].count) + 1
 				state.pin = {}
 				state.stage = "pick"
 				return {"cost": cost(T.TEST_COST), "say": "It rips out as you bounce. Good thing you tested.", "step": {"stage": "test", "held": false}}
@@ -212,7 +213,8 @@ func apply(option: Dictionary) -> Dictionary:
 			return _step_up()
 		"pull":
 			var pin: Dictionary = state.pin
-			state.iron[str(pin.id)].count = int(state.iron[str(pin.id)].count) + 1
+			if state.iron.has(str(pin.id)):
+				state.iron[str(pin.id)].count = int(state.iron[str(pin.id)].count) + 1
 			state.pin = {}
 			state.stage = "pick"
 			return {"cost": [0.005, 0.0, 1], "say": "You knock it out.", "step": {"stage": "pull"}}

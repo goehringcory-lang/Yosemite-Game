@@ -416,6 +416,7 @@ func _show_result() -> void:
 		QuestLog.changed.emit()
 	if not QuestLog.is_unlocked(LEGEND) and SlacklineState.LINES.all(func(l: Dictionary) -> bool: return medal_for(l.id) >= 3):
 		QuestLog.unlocks.append(LEGEND)
+		QuestLog.changed.emit()
 	var rows: Array = []
 	rows.append(["Distance (%d%%)" % state.percent(), int(state.distance_points)])
 	if state.tricks_landed > 0:

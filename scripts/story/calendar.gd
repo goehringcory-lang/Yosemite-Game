@@ -138,15 +138,16 @@ func learn(id: String, how := "", quiet := false) -> bool:
 ## Returns how many were new.
 func learn_all(ids: Array, how: String) -> int:
 	var fresh := 0
+	var first_new := ""
 	for id: String in ids:
 		if learn(id, how, true):
+			if first_new == "":
+				first_new = id
 			fresh += 1
 	if fresh == 1:
-		for id: String in ids:
-			if known.get(id) == how:
-				var entry := get_entry(id)
-				_hud("Added to your calendar: %s (%s)." % [entry.name, when_short(entry)])
-				break
+		var entry := get_entry(first_new)
+		if not entry.is_empty():
+			_hud("Added to your calendar: %s (%s)." % [entry.name, when_short(entry)])
 	elif fresh > 1:
 		_hud("%d dates added to your calendar (Journal)." % fresh)
 	return fresh
@@ -412,8 +413,13 @@ func next_up() -> Dictionary:
 ## [param entry] as a headline: "Sunrise Prom", "Four Mile Trail opens".
 static func headline(entry: Dictionary) -> String:
 	if entry.kind == SPAN:
-		return "%s %s" % [entry.name, _opens_word(entry.get("verb", "on"), entry.name.ends_with("s"))]
+		return "%s %s" % [entry.name, _opens_word(entry.get("verb", "on"), _is_plural(entry))]
 	return entry.name
+
+
+static func _is_plural(entry: Dictionary) -> bool:
+	var n := str(entry.name)
+	return n.ends_with("s") and not n.ends_with("ss")
 
 
 static func _end_hour(entry: Dictionary) -> int:
@@ -462,8 +468,9 @@ func talk_to(character_id: String, speaker: String) -> Array[Dictionary]:
 		var days := days_until(festival.season, festival.day)
 		if days == 0 or days > HOST_TELLS_DAYS:
 			continue
-		lines.append({"speaker": speaker, "text": "%s is on %s. %s" % [festival.name,
-			"tomorrow" if days == 1 else Festivals.when_text(festival), "Come by!" if days < 7 else "Mark your calendar."]})
+		var when := "tomorrow" if days == 1 else "on %s" % Festivals.when_text(festival)
+		lines.append({"speaker": speaker, "text": "%s is %s. %s" % [festival.name,
+			when, "Come by!" if days < 7 else "Mark your calendar."]})
 		learn(id, "from %s" % speaker)
 	return lines
 
@@ -527,6 +534,11 @@ func _sync() -> void:
 			if quest.camps_open and (QuestLog.active.has(quest.id) or QuestLog.is_completed(quest.id)):
 				learn("hsc_season", "on a camp errand")
 				break
+	if known.has("hsc_season"):
+		var how: String = known["hsc_season"]
+		for other: String in camp_ids():
+			if not known.has(other) and not get_entry(other).is_empty():
+				known[other] = how
 
 
 ## Badger Pass tells you its season when you get there.
@@ -562,11 +574,11 @@ func reminders() -> PackedStringArray:
 					if starts:
 						later.append("Tonight: %s, %s." % [_lower_first(entry.name), entry.hours])
 				elif entry.to[0] == today_s and entry.to[1] == today_d:
-					out.append("Last day: %s %s %s through tonight." % [entry.name, "are" if entry.name.ends_with("s") else "is", verb])
+					out.append("Last day: %s %s %s through tonight." % [entry.name, "are" if _is_plural(entry) else "is", verb])
 				elif entry.to[0] == tomorrow[0] and entry.to[1] == tomorrow[1]:
 					later.append("Tomorrow is the last day for %s." % _lower_first(entry.name))
 				elif starts:
-					later.append("%s %s today." % [entry.name, _opens_word(verb, entry.name.ends_with("s"))])
+					later.append("%s %s today." % [entry.name, _opens_word(verb, _is_plural(entry))])
 	out.append_array(later)
 	return out.slice(0, 2)
 
@@ -585,11 +597,16 @@ static func _lower_first(text: String) -> String:
 
 
 func _on_day_started() -> void:
+	if GameClock.skipping:
+		return
 	var words := reminders()
 	if words.is_empty():
 		return
+	var start_day := Friendship.today()
 	# after the night's page and any festival's note
 	await get_tree().create_timer(8.0 if not Festivals.today().is_empty() else 4.5).timeout
+	if Friendship.today() != start_day:
+		return
 	_hud(" ".join(words))
 
 

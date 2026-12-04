@@ -35,6 +35,7 @@ static func reset() -> void:
 	Achievements.start_new_game()
 	Camp.start_new_game()
 	HighSierraStory.start_new_game()
+	HighSierraCamps.start_new_game()
 	SignRaid.start_new_game()
 	ThroughHike.start_new_game()
 	Photos.start_new_game()
@@ -47,6 +48,12 @@ static func reset() -> void:
 	Calendar.start_new_game()
 	Crow.paper_day = ""
 	Warmth.warm_until = -1
+	HuffParty.paper_day = ""
+	HuffParty.beer_day = ""
+	VolleyballCourt._rewarded_day = -1
+	GuardianRounds.breakfast_camp = ""
+	GuardianFeast.morning_after = false
+	Festivals.lit_ticks = -1
 	Perks.resetting = false
 
 

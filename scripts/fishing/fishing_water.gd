@@ -57,8 +57,12 @@ func _ready() -> void:
 		for i in count:
 			var at := Vector2(_rng.randf_range(0.08, 0.92) * size.x, _rng.randf_range(0.2, 0.85) * size.y)
 			_rocks.append([at, _rng.randf_range(6.0, 13.0)])
+		var dir := flow.normalized() if flow != Vector2.ZERO else Vector2.RIGHT
+		var along := absf(dir.x) >= absf(dir.y)
+		var span := size.x if along else size.y
+		var cross := size.y if along else size.x
 		for i in int(size.x * size.y / 260.0):
-			_streaks.append([_rng.randf() * size.x, _rng.randf_range(4.0, 16.0), _rng.randf_range(40.0, 90.0), _rng.randf_range(0.05, 0.95) * size.y])
+			_streaks.append([_rng.randf() * span, _rng.randf_range(4.0, 16.0), _rng.randf_range(40.0, 90.0), _rng.randf_range(0.05, 0.95) * cross])
 		# white caps: standing waves that stay put and flicker
 		for i in int(size.x * size.y / 700.0):
 			_caps.append([Vector2(_rng.randf() * size.x, _rng.randf_range(0.1, 0.9) * size.y), _rng.randf() * TAU])

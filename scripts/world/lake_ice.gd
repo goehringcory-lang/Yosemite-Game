@@ -28,11 +28,11 @@ var _timer := 0.0
 func _ready() -> void:
 	name = "LakeIce"
 	_world = get_parent()
-	GameClock.day_started.connect(func(_d: int, _s: int, _y: int) -> void: refresh())
+	GameClock.day_started.connect(refresh.unbind(3))
 	if _world.has_signal("region_changed"):
-		_world.region_changed.connect(func(_r: Region) -> void: refresh())
+		_world.region_changed.connect(refresh.unbind(1))
 	if _world.has_signal("seam_crossed"):
-		_world.seam_crossed.connect(func(_shift: Vector2) -> void: refresh())
+		_world.seam_crossed.connect(refresh.unbind(1))
 
 
 func _physics_process(delta: float) -> void:

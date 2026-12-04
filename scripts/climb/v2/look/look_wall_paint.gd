@@ -247,7 +247,7 @@ static func _crack(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteAr
 static func _zone(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, z: V2Zone, rng: RandomNumberGenerator) -> void:
 	match z.kind:
 		&"ledge", &"bivy":
-			var y := z.rect.end.y
+			var y := z.rect.end.y if z.rect.size.y <= 0.4 else z.rect.position.y + (0.3 if z.id == "belay_ledge" else 0.2)
 			_ledge(h_data, w, h, rect, z.rect.position.x, z.rect.end.x, y, 0.26)
 		&"wet":
 			var half_ppm := PPM * 0.5

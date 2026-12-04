@@ -80,6 +80,9 @@ func handle(verb: StringName, pressed: bool) -> bool:
 			do_option(chosen())
 			return true
 		&"rest":
+			if special and special.kind in [&"chimney", &"offwidth"]:
+				if str(special.state.get("stage", "")) != "shuffle" or float(special.state.get("last_q", 0.0)) < 0.5:
+					return false
 			var kind := &"belay" if belay else (&"hang" if special.kind in [&"swing", &"nail"] else &"stance")
 			return director.can_rest(kind) and director.rest(kind)
 		&"eat":

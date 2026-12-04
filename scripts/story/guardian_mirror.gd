@@ -77,10 +77,10 @@ const GATHERING := [
 	["galen_clark", "Every one of us kept this valley for a while, and every one of us was afraid there'd be nobody after. We were all looking for the Guardian, and the whole time you were the one doing the looking."],
 	["galen_clark", "You had to do all of it to find this out. None of it was ever a test. It was the work, and the work is what a Guardian is. Who hung that glass, I can't tell you. Somebody who knew the job better than I did."],
 ]
-## Where the crowd stands: four rows across the cave, with the way to the
+## Where the crowd stands: five rows across the cave, with the way to the
 ## mirror left open down the middle.
 const COLUMNS := [120, 200, 280, 360, 600, 680, 760, 840]
-const ROWS := [300, 356, 412, 468]
+const ROWS := [288, 336, 384, 432, 480]
 ## Seconds between one row of the crowd coming in and the next.
 const ROW_DELAY := 0.55
 

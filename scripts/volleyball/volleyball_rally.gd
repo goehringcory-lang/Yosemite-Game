@@ -260,7 +260,7 @@ func _serve(team: int) -> void:
 func _send_over(team: int, to: float, flight: float, quality: String) -> void:
 	incoming = quality
 	var aim := Vector2(to, CONTACT_Y)
-	var t := flight / _pace()
+	var t := flight
 	for _i in 8:
 		var v := _launch(ball, aim, t)
 		var tn := (NET_X - ball.x) / v.x if absf(v.x) > 0.01 else -1.0
@@ -314,8 +314,8 @@ func _walk(delta: float) -> void:
 func _fly(delta: float) -> void:
 	var dt := delta * _pace()
 	var was := ball
+	ball += vel * dt + Vector2(0.0, 0.5 * GRAVITY * dt * dt)
 	vel.y += GRAVITY * dt
-	ball += vel * dt
 	# the net: a ball crossing below its top drops back on the hitter's side
 	if not _net_hit and (was.x - NET_X) * (ball.x - NET_X) < 0.0 and ball.y > NET_TOP:
 		_net_hit = true
@@ -377,9 +377,9 @@ func _touch(i: int, quality: String) -> void:
 			ball.y = minf(ball.y, CONTACT_Y)
 			_goal[mate] = to
 			if mate == 0:
-				vel = _launch(ball, Vector2(clampf(xs[0] + (to - xs[0]) * 0.35, LEFT_X, NET_X - 16), CONTACT_Y), 1.15 / _pace())
+				vel = _launch(ball, Vector2(clampf(xs[0] + (to - xs[0]) * 0.35, LEFT_X, NET_X - 16), CONTACT_Y), 1.15)
 			else:
-				vel = _launch(ball, Vector2(to, CONTACT_Y), 1.05 / _pace())
+				vel = _launch(ball, Vector2(to, CONTACT_Y), 1.05)
 			next_player = mate
 			next_kind = "set"
 		"set":
@@ -393,7 +393,7 @@ func _touch(i: int, quality: String) -> void:
 				spot = clampf(xs[0], NET_X - 70.0, NET_X - 16.0)
 			_goal[hitter] = spot
 			ball.y = minf(ball.y, CONTACT_Y)
-			var peak := SET_PEAK_Y - (6.0 if quality == "perfect" else 0.0)
+			var peak := SET_PEAK_Y - (6.0 if quality == "perfect" else 3.0)
 			var rise := ball.y - peak
 			var up := sqrt(2.0 * GRAVITY * maxf(rise, 4.0))
 			var t_up := up / GRAVITY
@@ -412,7 +412,7 @@ func _touch(i: int, quality: String) -> void:
 func _attack(team: int, quality: String) -> void:
 	ball.y = minf(ball.y, SET_PEAK_Y + 14.0)
 	if team == 1 and _rng.randf() < CREW_NET:
-		vel = _launch(ball, Vector2(NET_X - 2.0, NET_TOP + 24.0), 0.45 / _pace())
+		vel = _launch(ball, Vector2(NET_X - 2.0, NET_TOP + 24.0), 0.45)
 		next_player = -1
 		incoming = "free"
 		return

@@ -848,16 +848,19 @@ func _ids_in_saves() -> Dictionary:
 	for n in range(1, SaveManager.SLOTS + 1):
 		if not SaveManager.slot_used(n):
 			continue
-		var json := JSON.new()
-		var data = json.data if json.parse(FileAccess.get_file_as_string(SaveManager.slot_path(n))) == OK else null
-		if typeof(data) != TYPE_DICTIONARY or typeof(data.get("nodes")) != TYPE_DICTIONARY:
-			continue
-		var mine = data.nodes.get(str(name), {})
-		if typeof(mine) != TYPE_DICTIONARY:
-			continue
-		for photo in mine.get("album", []):
-			if photo is Dictionary:
-				ids[str(photo.get("id", ""))] = true
+		for path: String in [SaveManager.slot_path(n), SaveManager.backup_path(n)]:
+			if not FileAccess.file_exists(path):
+				continue
+			var json := JSON.new()
+			var data = json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
+			if typeof(data) != TYPE_DICTIONARY or typeof(data.get("nodes")) != TYPE_DICTIONARY:
+				continue
+			var mine = data.nodes.get(str(name), {})
+			if typeof(mine) != TYPE_DICTIONARY:
+				continue
+			for photo in mine.get("album", []):
+				if photo is Dictionary:
+					ids[str(photo.get("id", ""))] = true
 	return ids
 
 

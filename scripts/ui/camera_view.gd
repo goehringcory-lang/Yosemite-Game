@@ -260,7 +260,7 @@ func _can_raise() -> bool:
 
 func _is_film(event: InputEvent) -> bool:
 	if event is InputEventKey:
-		return event.pressed and not event.echo and event.physical_keycode == KEY_T
+		return event.is_action_pressed("climb_rack")
 	return event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X
 
 
@@ -274,7 +274,7 @@ func _is_album(event: InputEvent) -> bool:
 ## the camera button, which puts it away.)
 func _lens_turn(event: InputEvent) -> int:
 	if event is InputEventKey:
-		return 1 if event.pressed and not event.echo and event.physical_keycode == KEY_R else 0
+		return 1 if event.is_action_pressed("climb_rope") else 0
 	if event.is_action_pressed("tab_previous"):
 		return 1
 	return -1 if event.is_action_pressed("tab_next") else 0

@@ -398,8 +398,12 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	var pitch_text := route.pitch_text()
 	if UI.text_width(pitch_text, 10) > fact_w:
 		var parts := pitch_text.split(", ", true, 1)
-		facts.append([parts[0] + ",", UI.INK])
-		facts.append([parts[1], UI.INK])
+		if parts.size() >= 2:
+			facts.append([parts[0] + ",", UI.INK])
+			facts.append([parts[1], UI.INK])
+		else:
+			for line: String in UI.wrap_lines(pitch_text, fact_w, 10):
+				facts.append([line, UI.INK])
 	else:
 		facts.append([pitch_text, UI.INK])
 	facts.append(["%s ft" % str(route.total_height_ft()), UI.INK])

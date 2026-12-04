@@ -168,6 +168,7 @@ func _ready() -> void:
 		_by_id[perk.id] = perk
 	QuestLog.changed.connect(check)
 	Recipes.made.connect(check.unbind(1))
+	Cooking.cooked.connect(check.unbind(1))
 	GameClock.day_started.connect(_on_day_started.unbind(3))
 	Discoveries.changed.connect(check)
 	FieldLog.changed.connect(check)
@@ -248,6 +249,8 @@ func progress(perk: Dictionary) -> Array[int]:
 		"cooked":
 			for id: String in Recipes.times_made:
 				have += int(Recipes.times_made[id])
+			for dish: String in Cooking.discovered:
+				have += int(Cooking.discovered[dish].get("made", 0))
 		"acorn_meals":
 			have = int(Recipes.times_made.get("acorn_mush", 0)) + int(Recipes.times_made.get("acorn_cake", 0))
 		"ticks":

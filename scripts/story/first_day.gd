@@ -97,13 +97,20 @@ func _ready() -> void:
 	add_to_group("persist")
 	add_to_group("first_day")
 	GameClock.day_started.connect(_on_day_started.unbind(3))
-	Cooking.cooked.connect(func(_meal: String) -> void: mark("cook"))
+	Cooking.cooked.connect(_on_cooked)
 	# a recipe cooked at the fire is supper too, not only the pot
-	Recipes.made.connect(func(recipe: RecipeData) -> void:
-		if recipe.station == "campfire":
-			mark("cook"))
+	Recipes.made.connect(_on_recipe_made)
 	MapFog.tracked_changed.connect(_on_tracked_changed)
 	_build.call_deferred()
+
+
+func _on_cooked(_meal: String) -> void:
+	mark("cook")
+
+
+func _on_recipe_made(recipe: RecipeData) -> void:
+	if recipe.station == "campfire":
+		mark("cook")
 
 
 ## A new game: every lesson to learn.

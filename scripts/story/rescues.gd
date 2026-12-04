@@ -273,7 +273,7 @@ func eligible() -> Array[Dictionary]:
 	for call: Dictionary in CALLS:
 		if call.id == FIRST_CALL or call.id == last or not GameClock.season in call.seasons:
 			continue
-		if call.has("hub") and not Park.is_hub_unlocked(call.hub):
+		if call.has("hub") and (not Park.is_hub_unlocked(call.hub) or (call.hub == "tuolumne_meadows" and not Park.is_open("tioga_road"))):
 			continue
 		if call.has("route") and (wet or not QuestLog.has_climbed(call.route)):
 			continue

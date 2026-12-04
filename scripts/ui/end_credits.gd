@@ -71,7 +71,6 @@ func _ready() -> void:
 	layer = 40
 	UiScale.layer(self)
 	add_to_group("end_credits")
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	_was_paused = GameClock.paused
 	GameClock.paused = true
 	_was_ambience = Sound.ambience()

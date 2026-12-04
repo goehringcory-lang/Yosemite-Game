@@ -92,8 +92,12 @@ func _ready() -> void:
 	add_child(_light)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
-	GameClock.time_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
+	GameClock.time_changed.connect(_on_time_changed)
 	_refresh()
+
+
+func _on_time_changed(_h: int, _m: int) -> void:
+	queue_redraw()
 
 
 func _add_shape(rect: Rect2) -> CollisionShape2D:
@@ -114,7 +118,21 @@ func _refresh() -> void:
 	queue_redraw()
 
 
+const SHELL_UPGRADES := ["roof_patch", "window_box", "porch", "shake_roof"]
+
+
 func _process(delta: float) -> void:
+	var has_new := false
+	for id: String in SHELL_UPGRADES:
+		if Camp.is_new(id):
+			has_new = true
+			break
+	if has_new:
+		var scene := get_tree().get_first_node_in_group("world")
+		var player: Node2D = scene.get("player") if scene else null
+		if player and player.is_inside_tree() and player.global_position.distance_to(global_position) < CampPiece.SEEN_REACH + 80.0:
+			for id: String in SHELL_UPGRADES:
+				Camp.mark_seen(id)
 	if not Camp.has("hearth") and not Camp.has("kitchen"):
 		return
 	_smoke_t += delta
