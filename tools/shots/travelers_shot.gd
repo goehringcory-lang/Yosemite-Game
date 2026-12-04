@@ -39,7 +39,8 @@ func _walker(world: Node, id: String) -> Traveler:
 ## put where it has them.
 func _go(world: Node, id: String, spawn: String, minutes: float) -> void:
 	GameClock.season = GameClock.Season.SUMMER
-	GameClock.day = 3
+	# at a High Sierra Camp, a day every camp's open (the last opens Summer 14)
+	GameClock.day = 16 if HighSierraCamps.camp_in(id) != "" else 3
 	GameClock.minutes = floori(minutes)
 	await world.go_to_region(id, spawn)
 	GameClock.paused = true

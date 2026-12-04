@@ -10,6 +10,7 @@
 	"miles": 24.2,
 	"trail": "From the Cathedral Lakes trailhead in Tuolumne Meadows, up the John Muir Trail over Cathedral Pass and down Long Meadow; or by the Sunrise Lakes from Tenaya Lake.",
 	"order": 3,
+	"opens": [1, 10],
 	"blurb": "The last High Sierra Camp built, opened July 15, 1961, by Mary Curry Tresidder: nine canvas tent cabins and a stone cookhouse with its dining tent on a granite bench above the south end of Long Meadow, looking across to the Clark Range where the sun comes up.",
 	"markers": {
 		"camp": "camp",

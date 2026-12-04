@@ -7,8 +7,9 @@ extends RefCounted
 ## before dawn, everyone serving breakfast and dinner in the dining tent,
 ## the housekeeper making up the tent cabins in the morning and helping
 ## unload the mule string at the corral before lunch, the manager seeing to
-## the string, the guests and the orders. They're there only while the camps
-## are open (summer and the first days of fall).
+## the string, the guests and the orders. They're there only while their camp
+## is open (from its opening day in summer to the first days of fall; the
+## setup crew, CampSetupCrew, puts it up first).
 ##
 ## Their characters are data/characters/staff/hsc_<camp>_<role>.tres:
 ## invented people, not historical figures.
@@ -233,7 +234,7 @@ static func plans() -> Dictionary:
 				continue
 			out[id] = {
 				"character": path,
-				"camps_open": true,
+				"camps_open": camp,
 				"rest": -1,
 				"home_at": day.home_at,
 				"stops": stops,

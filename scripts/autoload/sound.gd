@@ -461,7 +461,7 @@ static func camp_activity(kind: String, region_id := "") -> float:
 	var hour := GameClock.hour
 	var t := GameClock.minute / 60.0
 	var level := lerpf(float(CAMP_HOURS[hour % 24]), float(CAMP_HOURS[(hour + 1) % 24]), t)
-	if kind == "hsc" and not HighSierraCamps.is_open_on(GameClock.season, GameClock.day):
+	if kind == "hsc" and not HighSierraCamps.is_open_on(GameClock.season, GameClock.day, HighSierraCamps.camp_in(region_id)):
 		return 0.0
 	if GameClock.season == GameClock.Season.WINTER:
 		level *= 0.4

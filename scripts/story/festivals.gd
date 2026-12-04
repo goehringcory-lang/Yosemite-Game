@@ -436,7 +436,7 @@ static func is_ready(festival: Dictionary) -> bool:
 ## manager right now (its quest on, the camps open, the things in your
 ## pack), or {}.
 func delivery_at(camp: String) -> Dictionary:
-	if not HighSierraCamps.is_open():
+	if not HighSierraCamps.is_open(camp):
 		return {}
 	for festival: Dictionary in CAMP_FESTIVALS:
 		if festival.camp != camp or not festival.has("deliver") or QuestLog.is_unlocked(festival.ready):

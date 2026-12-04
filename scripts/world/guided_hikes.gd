@@ -386,7 +386,7 @@ static func plans() -> Dictionary:
 	var out := {}
 	out[LEADER] = {
 		"character": LEADER_CHARACTER,
-		"camps_open": true,
+		"camps_open": "all",
 		"rest": 0,
 		"rest_seasons": [GameClock.Season.SUMMER, GameClock.Season.FALL],
 		"rest_lines": REST_LINES,
@@ -395,7 +395,7 @@ static func plans() -> Dictionary:
 	}
 	for i in HIKERS.size():
 		out[HIKERS[i]] = {
-			"camps_open": true,
+			"camps_open": "all",
 			"rest": -1,
 			"home_at": "21:0%d" % (i + 1),
 			"rotation": _days(i),

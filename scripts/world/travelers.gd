@@ -270,7 +270,8 @@ func _ready() -> void:
 ## round the camps' loop (GuidedHikes). A plan may also have "character" (the
 ## path of its CharacterData, if it isn't a visitor), "rotation" (in place of
 ## "stops": a list of stop lists, one a day in turn), "camps_open" (only on
-## days the High Sierra Camps are open) and "string" (how many pack mules
+## days the High Sierra Camps are open: true for any, a camp's id for that
+## one, "all" for every one) and "string" (how many pack mules
 ## follow them, see MuleString), and "rest_seasons" (the seasons they keep
 ## to their "rest" stop on days they don't travel; in others they're away).
 static func plans() -> Dictionary:
@@ -430,7 +431,10 @@ static func point_along(points: PackedVector2Array, distance: float) -> Array:
 static func travels_on(plan: Dictionary, season: int, wet: bool, day := 1) -> bool:
 	if plan.has("seasons") and not season in plan.seasons:
 		return false
-	if plan.get("camps_open", false) and not HighSierraCamps.is_open_on(season, day):
+	var camps = plan.get("camps_open", false)
+	if camps is String and not HighSierraCamps.is_open_on(season, day, camps):
+		return false
+	if camps is bool and camps and not HighSierraCamps.is_open_on(season, day):
 		return false
 	return not (plan.get("dry", false) and wet)
 

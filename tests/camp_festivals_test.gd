@@ -156,7 +156,7 @@ func test_deliveries() -> void:
 	NewGame.reset()
 	GameClock.year = 1
 	GameClock.season = GameClock.Season.SUMMER
-	GameClock.day = 6
+	GameClock.day = 16
 	GameClock.minutes = 12 * 60
 	check(not Festivals.has_camp_talk("hsc_merced_lake_manager"), "nothing to hand over yet")
 	_start("greg_beach_ball")

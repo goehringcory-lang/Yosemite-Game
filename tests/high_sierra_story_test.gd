@@ -49,7 +49,8 @@ func _ready() -> void:
 func new_game(season := GameClock.Season.SUMMER) -> void:
 	NewGame.reset()
 	GameClock.season = season
-	GameClock.day = 3
+	# every camp's open (they open one by one, the last on Summer 14)
+	GameClock.day = 16
 	GameClock.minutes = 10 * 60
 	QuestLog.completed.append("harding_summit")
 	QuestLog.completed.append("partner_apron")
@@ -162,13 +163,13 @@ func test_loop() -> void:
 
 func test_unbroken() -> void:
 	new_game()
-	GameClock.day = 2
+	GameClock.day = 15
 	for id in CAMPS:
 		GameClock.day += 1
 		HighSierraStory._on_stayed(id)
 	check(HighSierraStory.walked_unbroken(), "five nights in a row is the loop in one go")
 	new_game()
-	GameClock.day = 2
+	GameClock.day = 15
 	for i in CAMPS.size():
 		GameClock.day += 3 if i == 3 else 1
 		HighSierraStory._on_stayed(CAMPS[i])

@@ -19,13 +19,16 @@ func _camp_name() -> String:
 
 
 func get_prompt() -> String:
-	if not HighSierraCamps.is_open():
+	if not HighSierraCamps.is_open(camp_id):
 		return "Look at the tent cabin"
 	return "Sleep: %s tent cabin" % _camp_name()
 
 
 func interact(player: Player) -> void:
-	if not HighSierraCamps.is_open():
+	if HighSierraCamps.phase(camp_id) == HighSierraCamps.SETTING_UP:
+		DialogueBox.say_to(player, [{"speaker": "", "text": CampSetupCrew.tent_text(camp_id)}])
+		return
+	if not HighSierraCamps.is_open(camp_id):
 		var text := closed_text if closed_text != "" else \
 				"The canvas is off the frame and the cots are stacked and tied under a tarp. %s is closed for the season; the crew packed out with the last mule string." % _camp_name()
 		DialogueBox.say_to(player, [{"speaker": "", "text": text}])

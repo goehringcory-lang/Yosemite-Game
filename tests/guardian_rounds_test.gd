@@ -38,7 +38,8 @@ func _ready() -> void:
 func new_game(season := GameClock.Season.SUMMER) -> void:
 	NewGame.reset()
 	GameClock.season = season
-	GameClock.day = 3
+	# every camp's open (they open one by one, the last on Summer 14)
+	GameClock.day = 16
 	GameClock.minutes = 10 * 60
 
 
@@ -135,7 +136,7 @@ func test_pages() -> void:
 	GameClock.day = 15
 	check("winter" in QuestLog.objective_text(QuestLog.get_quest(GuardianRounds.QUEST)), "late in fall, the card says the crews have gone down")
 	GameClock.season = GameClock.Season.SUMMER
-	GameClock.day = 3
+	GameClock.day = 16
 	lines = GuardianRounds.crew_talk("hsc_vogelsang_manager", "Manager")
 	check(QuestLog.is_unlocked(GuardianRounds.WALKED) and "all five" in _texts(lines), "the fifth page finishes the rounds")
 	check(GuardianRounds.next_region() == "", "and the flag goes home to Clark")

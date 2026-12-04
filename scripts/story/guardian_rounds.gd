@@ -113,8 +113,17 @@ static func progress_text() -> String:
 		if not has_page(camp):
 			missing.append(camp_name(camp))
 	var text := " (%d of 5; still to fetch: %s)" % [pages_count(), ", ".join(missing)]
-	if not camps_open():
-		text += ". The camps' crews have gone down for the winter and come back up on Summer 1"
+	var waiting := PackedStringArray()
+	for camp: String in ORDER:
+		if not has_page(camp) and HighSierraCamps.phase(camp) == HighSierraCamps.SETTING_UP:
+			waiting.append("%s opens %s" % [camp_name(camp), HighSierraCamps.opening_text(HighSierraCamps.opens(camp))])
+	var first := HighSierraCamps.opening_text(HighSierraCamps.first_opening())
+	if not camps_open() and waiting.is_empty() and GameClock.season == GameClock.Season.SUMMER:
+		text += ". The setup crew hasn't got the camps up yet; the first opens on %s" % first
+	elif not camps_open() and waiting.is_empty():
+		text += ". The camps' crews have gone down for the winter; the first camp opens again on %s, once the setup crew's been round" % first
+	elif not waiting.is_empty():
+		text += ". The setup crew is still putting camps up: %s" % ", ".join(waiting)
 	elif not managers_up():
 		text += ". The managers turn in at 9:30 PM: take a tent cabin for the night, and you'll have the page at breakfast"
 	return text
