@@ -421,7 +421,7 @@ func _refresh() -> void:
 				value = PlayerLook.chosen_name(here.id)
 				if here.id in COLOR_PARTS:
 					_swatches[i].visible = true
-					_swatches[i].color = Palette32.nearest(Color(str(PlayerLook.chosen_value(here.id))))
+					_swatches[i].color = PersonPass.nearest(Color(str(PlayerLook.chosen_value(here.id))))
 			Row.SURPRISE:
 				text = "Surprise me"
 			Row.START:

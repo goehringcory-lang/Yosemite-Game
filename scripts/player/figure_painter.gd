@@ -36,6 +36,12 @@ const COLUMNS := [
 const WORN := ["rope", "chalk_bag"]
 
 enum Facing { DOWN, UP, LEFT, RIGHT }
+## Which part of the figure a pixel belongs to, kept beside the picture in
+## [member parts] so the 32px pass (PersonPass) can draw a line where an arm
+## crosses the body, a shadow under a hat brim, and finer eyes.
+## LEG_FAR is the leg behind (side views) or on the right (front and back),
+## so the two legs read apart. Add new parts at the end.
+enum Part { NONE, BACK, LEGS, TORSO, ARMS, HEAD, HAIR, FACE, BEARD, HAT, HELD, LEG_FAR }
 
 var im: Image
 ## Top-left of the frame being drawn.
@@ -49,6 +55,18 @@ var dx := 0
 ## True while drawing a right-facing frame: geometry is mirrored, shading is not.
 var mirror := false
 var skin_c := Color("e0ac7e")
+## True when the 32px pass (PersonPass, see paint()) will light and outline
+## the figure itself: draw_sheet then leaves out the 16px edge shading and
+## outline, so the finished sprite gets crisp one-pixel ones instead.
+var bare := false
+## The part each pixel of [member im] was painted as (Part, in the red
+## channel), when not null. draw_sheet fills it while [member bare].
+var parts: Image
+## The part rect() and px() are painting now.
+var part := Part.NONE
+## Side views: how far the near hand has swung this frame (-1 forward, 1
+## back), so what it carries swings with it.
+var arm_swing := 0
 
 
 # ---------------------------------------------------------------- helpers
@@ -69,6 +87,8 @@ func rect(x: int, y: int, w: int, h: int, c) -> void:
 	var r := Rect2i(ox + xx, oy + dy + y, w, h).intersection(Rect2i(ox, oy, FW, FH))
 	if r.size.x > 0 and r.size.y > 0:
 		im.fill_rect(r, col(c))
+		if parts:
+			parts.fill_rect(r, Color8(part, 0, 0))
 
 
 func px(x: int, y: int, c) -> void:
@@ -77,6 +97,8 @@ func px(x: int, y: int, c) -> void:
 	var yy := y + dy
 	if xx >= 0 and yy >= 0 and xx < FW and yy < FH:
 		im.set_pixel(ox + xx, oy + yy, col(c))
+		if parts:
+			parts.set_pixel(ox + xx, oy + yy, Color8(part, 0, 0))
 
 
 func darker(c, amount := 0.25) -> Color:
@@ -183,15 +205,27 @@ func ground_shadow() -> void:
 
 # ---------------------------------------------------------------- sheet
 
+## [param look]'s finished 32x48 walking sheet, as the game shows it:
+## painted bare at 16px, then lit, lined and outlined by PersonPass. (Add the
+## breathing column with CharacterSheet.with_breath.)
+static func paint(look: Dictionary) -> Image:
+	var painter := new()
+	painter.bare = true
+	var sheet := painter.draw_sheet(look)
+	return PersonPass.sheet(sheet, painter.parts)
+
+
 func draw_sheet(look: Dictionary) -> Image:
 	im = Image.create_empty(FW * COLUMNS.size(), FH * 4, false, Image.FORMAT_RGBA8)
+	parts = Image.create_empty(im.get_width(), im.get_height(), false, Image.FORMAT_R8) if bare else null
 	for column in COLUMNS.size():
 		for facing in [Facing.DOWN, Facing.UP, Facing.LEFT, Facing.RIGHT]:
 			ox = column * FW
 			oy = facing * FH
 			draw_figure(look, facing, COLUMNS[column][1], COLUMNS[column][0])
-			shade_frame()
-			outline_frame()
+			if not bare:
+				shade_frame()
+				outline_frame()
 			ground_shadow()
 	return im
 
@@ -234,8 +268,10 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	# ---- back items and long hair, behind the body
 	dy = bob
 	dx = lean
+	part = Part.BACK
 	if facing != Facing.UP:
 		_back_items(look, facing, true)
+	part = Part.HAIR
 	if look.get("hair_style", "short") in ["long", "braid"] and not back:
 		if side:
 			rect(8, 7, 3, 7 if look.hair_style == "long" else 5, hair)
@@ -247,6 +283,7 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	# ---- legs and skirt (dy 0: the feet do not bob)
 	dy = 0
 	dx = 0
+	part = Part.LEGS
 	var skirt := bottom_style in ["dress", "skirt", "coat_long"]
 	if pose == "crouch":
 		_crouch_legs(look, facing, bottom, shoes)
@@ -259,9 +296,11 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 			rect(5, 21, 5, 1, shoes)
 		else:
 			var fwd := 1 if step == 1 else -1
+			part = Part.LEG_FAR
 			rect(7 - fwd, 17, 2, 4, back_leg)
-			rect(7 + fwd, 17, 2, 4, bottom)
 			rect(6 - fwd, 21, 3, 1, shoes)
+			part = Part.LEGS
+			rect(7 + fwd, 17, 2, 4, bottom)
 			rect(6 + fwd, 21, 3, 1, shoes)
 	else:
 		var lift_l := 1 if step == 1 else 0
@@ -286,6 +325,7 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 			rect(8, 17, 3, 4 - lift_r, chaps)
 			rect(5, 17, 1, 4 - lift_l, tone(chaps, 0.15))
 			rect(10, 17, 1, 4 - lift_r, tone(chaps, -0.3))
+		_far_leg()
 	if skirt and pose == "crouch":
 		# Gathered over the knees.
 		var skirt_col := top if bottom_style == "dress" else bottom
@@ -309,6 +349,7 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	# ---- torso: lit left, base, shaded right, darker belt at the bottom
 	dy = bob
 	dx = lean
+	part = Part.TORSO
 	if side:
 		rect(5, 12, 6, 6, top)
 	else:
@@ -320,12 +361,16 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	_torso_details(look, facing)
 
 	# ---- arms: darker sleeve, skin hands
+	part = Part.ARMS
 	var sleeve := tone(top, -0.2) if not look.has("sleeve") else col(look.sleeve)
 	if pose in ["run", "crouch", "arms_up", "reach", "carry"]:
 		_pose_arms(look, facing, step, pose, sleeve, skin)
 	elif side:
-		rect(7, 12 + swing_l, 2, 5, sleeve)
-		rect(7, 17 + swing_l, 2, 1, skin)
+		# the near arm swings against the near leg: forward on step A
+		arm_swing = 0 if step == 0 else (-1 if step == 1 else 1)
+		rect(7, 12, 2, 2, sleeve)
+		rect(7 + arm_swing, 14, 2, 3, sleeve)
+		rect(7 + arm_swing, 17, 2, 1, skin)
 	else:
 		rect(3, 12 + swing_l, 1, 5, tone(sleeve, 0.1))
 		rect(12, 12 + swing_r, 1, 5, tone(sleeve, -0.3))
@@ -334,8 +379,8 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	if look.has("tattoos") and pose in ["walk", "blink", "talk"]:
 		var ink := col(look.tattoos)
 		if side:
-			px(7, 13 + swing_l, ink)
-			px(8, 15 + swing_l, ink)
+			px(7, 13, ink)
+			px(8 + arm_swing, 15, ink)
 		else:
 			px(3, 13 + swing_l, ink)
 			px(3, 15 + swing_l, ink)
@@ -343,6 +388,7 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 			px(12, 16 + swing_r, ink)
 
 	# ---- head: a big round face, 10 px tall with the hair
+	part = Part.HEAD
 	var skin_lit := tone(skin, 0.12)
 	var skin_shade := tone(skin, -0.22)
 	var style: String = look.get("hair_style", "short")
@@ -373,23 +419,43 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 		rect(10, 5, 1, 6, skin_shade)
 		rect(5, 11, 6, 1, skin)
 		px(10, 11, skin_shade)
+	part = Part.HAIR
 	_hair(look, facing)
+	part = Part.FACE
 	if not back:
 		_face(look, facing, skin, skin_shade, pose)
+	part = Part.BEARD
 	_beard(look, facing)
+	part = Part.HAT
 	_hat(look, facing)
 
 	# ---- back items seen from behind, and anything carried
 	dy = bob
+	part = Part.BACK
 	if back:
 		_back_items(look, facing, false)
+	part = Part.HELD
 	_carry(accessories, facing, swing_r, swing_l, skin)
+	part = Part.ARMS
 	if pose == "arms_up":
 		# Hands up beside the hat brim, in front of everything.
 		_pose_arms(look, facing, step, "hands_up", sleeve, skin)
 	dy = 0
 	dx = 0
 	mirror = false
+	part = Part.NONE
+	arm_swing = 0
+
+
+## Front and back views: marks the right leg (frame x 8 and on, the leg
+## rows) as the far one, so PersonPass draws a line between the legs.
+func _far_leg() -> void:
+	if parts == null:
+		return
+	for y in range(17, 22):
+		for x in range(8, 12):
+			if parts.get_pixel(ox + x, oy + y).r8 == Part.LEGS:
+				parts.set_pixel(ox + x, oy + y, Color8(Part.LEG_FAR, 0, 0))
 
 
 ## Running legs: a long stride with the trailing foot kicked up off the
@@ -399,8 +465,10 @@ func _run_legs(look: Dictionary, facing: int, step: int, bottom: Color, shoes: C
 		var fwd := -2 if step == 1 else 2
 		var back_leg := tone(bottom, -0.4)
 		# the trailing leg bends, its foot up behind
+		part = Part.LEG_FAR
 		rect(7 - fwd, 17, 2, 3, back_leg)
 		rect(6 - fwd, 20, 3, 1, shoes)
+		part = Part.LEGS
 		rect(7 + fwd, 17, 2, 4, bottom)
 		rect(6 + fwd, 21, 3, 1, shoes)
 		return
@@ -417,6 +485,7 @@ func _run_legs(look: Dictionary, facing: int, step: int, bottom: Color, shoes: C
 		var socks = look.get("socks", "8a8a7a")
 		rect(5, 19 - lift_l, 3, 2, socks)
 		rect(8, 19 - lift_r, 3, 2, socks)
+	_far_leg()
 
 
 ## Crouching to the ground: knees bent out in front (or to either side, seen
@@ -535,7 +604,7 @@ func _pose_arms(_look: Dictionary, facing: int, step: int, pose: String, sleeve:
 ## Eyes closed on a "blink" frame, the mouth open on a "talk" frame.
 func _face(look: Dictionary, facing: int, skin: Color, skin_shade: Color, pose := "walk") -> void:
 	var eye := col(look.get("eyes", "2a1f1a"))
-	var blush := skin.lerp(BLUSH, 0.45)
+	var blush := skin.lerp(BLUSH, 0.3)
 	var mouth := skin.lerp(MOUTH, 0.6)
 	var shut := pose == "blink"
 	var lid := tone(skin, -0.45)
@@ -1072,8 +1141,8 @@ func _carry(items: Array, facing: int, swing_r: int, swing_l: int, skin) -> void
 	var side := is_side(facing)
 	var back := facing == Facing.UP
 	# Hand positions for this frame.
-	var hx := 12 if facing == Facing.DOWN else (3 if back else 7)
-	var hy := 17 + (swing_r if facing == Facing.DOWN else swing_l)
+	var hx := 12 if facing == Facing.DOWN else (3 if back else 7 + arm_swing)
+	var hy := 17 + (swing_r if facing == Facing.DOWN else (swing_l if back else 0))
 	for item: String in items:
 		match item:
 			"rope":

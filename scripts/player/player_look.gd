@@ -3,8 +3,8 @@ extends RefCounted
 ## Who you are: the name and look you chose when the game began (the
 ## character screen, scripts/ui/character_creator.gd). The look is a choice
 ## for each of PARTS; from it the game paints your walking sheet and your
-## portrait the way the cast's were painted (FigurePainter, PortraitPainter,
-## then the 32px pass in Palette32), and the climbing screen takes its
+## portrait the way the cast's were painted (FigurePainter and its 32px pass
+## PersonPass; PortraitPainter, then Palette32), and the climbing screen takes its
 ## colors. Saved with each game (SaveManager); a game saved before this
 ## loads as the look everyone had then, which is also where the screen
 ## starts, and that look uses the shipped pictures as they are.
@@ -267,7 +267,7 @@ static func _paint() -> void:
 	var mine := look()
 	if worn:
 		mine["pack"] = "backpacking"
-	_sheet = ImageTexture.create_from_image(CharacterSheet.with_breath(Palette32.character_sheet(FigurePainter.new().draw_sheet(mine))))
+	_sheet = ImageTexture.create_from_image(CharacterSheet.with_breath(FigurePainter.paint(mine)))
 	if not faces_stale:
 		return
 	if is_default():

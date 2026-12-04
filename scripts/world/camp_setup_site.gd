@@ -161,7 +161,7 @@ static func character_for(i: int, at_camp: String, part: String) -> CharacterDat
 static func sheet(i: int) -> Texture2D:
 	if not _sheets.has(i):
 		var look: Dictionary = CampSetupCrew.HANDS[i].look
-		_sheets[i] = ImageTexture.create_from_image(CharacterSheet.with_breath(Palette32.character_sheet(FigurePainter.new().draw_sheet(look))))
+		_sheets[i] = ImageTexture.create_from_image(CharacterSheet.with_breath(FigurePainter.paint(look)))
 	return _sheets[i]
 
 

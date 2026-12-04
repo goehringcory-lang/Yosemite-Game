@@ -8,13 +8,16 @@ This is the full cast of people the player meets, where they live in the park, a
 
 ## Art
 
-- Every person has a 48×96 walking sheet in `assets/sprites/npcs/<id>.png`, laid out like the player's: 16×24 frames, with columns stand / step A / step B and rows down / up / left / right.
-- The sheets are drawn in code by `tools/npcgen/npcgen.gd` from the looks in `tools/npcgen/looks.gd` (hair, hat, clothes, era props). The painting itself is `scripts/player/figure_painter.gd` (and `scripts/story/portrait_painter.gd` for portraits), which the game also runs for the player's own look (`PlayerLook`). The tool paints at 16px and `tools/art32` then makes the 32px sheets, so regenerate them with:
+- Every person has a 448×192 walking sheet in `assets/sprites/npcs/<id>.png`, laid out like the player's: 32×48 frames, rows down / up / left / right, a column per pose (`CharacterSheet.Col`: stand, step A, step B, blink, run, crouch, arms up, reach, carry, talk, breathe).
+- The sheets are drawn in code by `tools/npcgen/npcgen.gd` from the looks in `tools/npcgen/looks.gd` (hair, hat, clothes, era props). The painting itself is `scripts/player/figure_painter.gd` (and `scripts/story/portrait_painter.gd` for portraits), which the game also runs for the player's own look (`PlayerLook`). The painter draws each frame at 16px; `FigurePainter.paint(look)` then hands it, with a map of which part each pixel is (legs, body, arms, head, hair, face, hat...), to `PersonPass` (`scripts/player/person_pass.gd`), which doubles it and finishes it at 32px: a people palette with richer ramps than the landscape one, a dark ink outline one pixel wide, a thin line where an arm crosses the body or one leg the other, a lit rim from the upper left and a shadow under a hat brim, and eyes with a one-pixel glint. npcgen writes the finished sheets (breathing column included), so no `tools/art32` step is needed:
   ```bash
-  tools/art32/regen.sh res://tools/npcgen/npcgen.gd
-  python3 tools/art32/breathe_column.py assets/sprites/player.png assets/sprites/npcs/*.png
+  godot --headless --path . -s res://tools/npcgen/npcgen.gd            # everyone
+  godot --headless --path . -s res://tools/npcgen/npcgen.gd -- <id>    # one look
+  git checkout assets/sprites/story_items.png   # npcgen redraws it at 16px (full run only)
+  python3 tools/normals/normals.py <changed sheets>
   godot --headless --path . --import
   ```
+  `tools/shots/people_shot.tscn` photographs a crowd of the cast with the player, for before/after comparisons.
   You can replace any PNG with hand-drawn art in the same layout.
 - Looks follow each person's era and period photographs. Native people are drawn in the everyday clothes they wore in photos from their time, **never regalia**. Their looks have been through tribal review, like their dialogue.
 - Story item icons are in `assets/sprites/story_items.png`, drawn by the same tool. The sequoia cone and the flour sack are hand-drawn in `assets/sprites/side_quest_items.png`.

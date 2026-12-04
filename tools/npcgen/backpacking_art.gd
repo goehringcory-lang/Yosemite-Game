@@ -3,7 +3,7 @@ extends SceneTree
 ## pack's gear icon (assets/sprites/gear/backpacking_pack.png, 64x64, drawn
 ## on a 32x32 grid and doubled like the other gear), and Ranger Pruitt, the
 ## wilderness ranger, painted the way the player's own look is in the game
-## (FigurePainter and PortraitPainter, then the 32px pass in Palette32):
+## (FigurePainter.paint, and PortraitPainter then Palette32):
 ## assets/sprites/npcs/wilderness_ranger.png and the portrait strip
 ## assets/sprites/portraits/wilderness_ranger.png.
 ## Run: godot --headless --path . -s res://tools/npcgen/backpacking_art.gd
@@ -36,7 +36,7 @@ func _init() -> void:
 	icon.resize(64, 64, Image.INTERPOLATE_NEAREST)
 	icon.save_png(ProjectSettings.globalize_path("res://assets/sprites/gear/backpacking_pack.png"))
 	print("drew backpacking_pack")
-	var sheet := Palette32.character_sheet(FigurePainter.new().draw_sheet(RANGER))
+	var sheet := CharacterSheet.with_breath(FigurePainter.paint(RANGER))
 	sheet.save_png(ProjectSettings.globalize_path("res://assets/sprites/npcs/wilderness_ranger.png"))
 	print("drew wilderness_ranger sheet")
 	var faces := Palette32.snap(PortraitPainter.new().strip(RANGER, "wilderness_ranger"))
