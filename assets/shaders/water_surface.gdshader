@@ -422,8 +422,10 @@ void fragment() {
 			// reflections are darker than what they mirror and take the water's colour
 			vec3 refl = mix(r * vec3(0.74, 0.8, 0.84), c, 0.16);
 			c = mix(c, refl, a * standing(src, r));
-			// a pale line of light where the water meets the bank
-			if (d < 1.5) {
+			// a pale line of light where the water meets the bank (a
+			// running river; elsewhere the ground draws the bank's dark lip,
+			// seasonal_ground.gdshader's water_art_color)
+			if (d < 1.5 && river_runs) {
 				c = mix(c, vec3(0.85, 0.95, 0.95), 0.25 * clear * a);
 			}
 		}
@@ -461,6 +463,30 @@ void fragment() {
 			}
 		}
 		c += sun * (sheen * 0.10 + smoothstep(0.8, 0.99, sheen) * (0.15 + glow * 0.19)) * clear * daylight * mix(0.35, 1.0, lake);
+		// Sparkles: here and there on open water a glint of sun swells from a
+		// pixel to a little white star and fades again, each on its own beat
+		// (crisp, a few whole pixels, as drawn sparkles are).
+		if (lake > 0.0 && daylight > 0.05) {
+			vec2 cell = floor(ap / vec2(17.0, 11.0));
+			float h = hash2(cell + 63.0);
+			float beat = t * (0.45 + 0.35 * h) + h * 9.0;
+			float cyc = floor(beat);
+			float ph = beat - cyc;
+			if (hash2(cell + cyc * 1.71) < 0.32 && ph < 0.5) {
+				vec2 spot = cell * vec2(17.0, 11.0) + floor(vec2(2.0 + hash2(cell + cyc + 4.1) * 13.0, 2.0 + hash2(cell + cyc + 8.3) * 7.0));
+				vec2 o = abs(ap - spot);
+				// 0 a dot, 1 a dash, 2 a star at the peak
+				float size = floor((1.0 - abs(ph * 4.0 - 1.0)) * 2.99);
+				float on = 0.0;
+				if (o.y == 0.0 && o.x <= size) on = o.x == 0.0 ? 1.0 : 0.65;
+				if (size >= 2.0 && o.x == 0.0 && o.y == 1.0) on = 0.65;
+				bool clear_of_bank = !found || d > 4.0;
+				if (on > 0.0 && clear_of_bank) {
+					vec3 glint = mix(vec3(1.0), sun, 0.25 + glow * 0.5);
+					c = mix(c, glint, on * clear * daylight * lake);
+				}
+			}
+		}
 		if (high_quality) {
 			// Sunlit underwater caustics dancing in the shallows near banks.
 			float shallow = found ? (1.0 - smoothstep(2.0, 18.0, d)) : 0.18;
