@@ -13,7 +13,11 @@ extends CanvasLayer
 const SKIP: Array[String] = []
 ## How hazy the air gets in each season, at its haziest (afternoon), before
 ## the day's own roll: summer heat, and the smoke of fall's fires.
-const SEASON_HAZE := [0.12, 0.35, 0.5, 0.04]
+const SEASON_HAZE := [0.1, 0.28, 0.38, 0.04]
+## How clear and bright the daylight colour is in each season (the grade's
+## sunlit-colour step): full in the green and gold seasons, softer in
+## winter, whose low sun and snow light are paler.
+const SEASON_VIVID := [1.0, 1.0, 1.0, 0.7]
 
 const SHADER := preload("res://assets/shaders/atmosphere.gdshader")
 ## The same grade with AirGlow's glow laid in first (see set_glow).
@@ -29,6 +33,7 @@ var _high := false
 var _last_gloom := -1.0
 var _last_tint := Color(-1, -1, -1, -1)
 var _last_golden := -1.0
+var _last_vivid := -1.0
 var _last_alpen := -1.0
 var _last_night := -1.0
 var _last_moon := Color(-1, -1, -1, -1)
@@ -125,6 +130,10 @@ func _process(delta: float) -> void:
 	if absf(golden - _last_golden) > 0.0005:
 		_last_golden = golden
 		_mat.set_shader_parameter("golden", golden)
+	var vivid: float = SEASON_VIVID[clampi(GameClock.season, 0, 3)]
+	if vivid != _last_vivid:
+		_last_vivid = vivid
+		_mat.set_shader_parameter("vivid", vivid)
 	var alpen := Sun.alpenglow() * clear
 	if absf(alpen - _last_alpen) > 0.0005:
 		_last_alpen = alpen
