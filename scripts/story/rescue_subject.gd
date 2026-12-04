@@ -9,6 +9,8 @@ const WAVE_TIME := 0.6
 
 var call: Dictionary = {}
 var _sprite: Sprite2D
+## The full-size sheet, for working out frames (the drawn one may be shrunk).
+var _sheet: Texture2D
 var _wave := 0.0
 
 
@@ -16,6 +18,7 @@ func setup(rescue_call: Dictionary, look: CharacterData) -> void:
 	call = rescue_call
 	if look and look.sprite_sheet:
 		_sprite = Sprite2D.new()
+		_sheet = look.sprite_sheet
 		CharacterSheet.setup(_sprite, look.sprite_sheet)
 		_sprite.offset = Vector2(0, -22)
 		PixelScale.shrink(_sprite, float(call.get("scale", 1.0)))
@@ -55,7 +58,7 @@ func _process(delta: float) -> void:
 		col = CharacterSheet.Col.ARMS_UP if int(_wave / (WAVE_TIME / 4.0)) % 2 == 0 else CharacterSheet.Col.STAND
 	elif CharacterSheet.blinking(Time.get_ticks_msec() / 1000.0, 3):
 		col = CharacterSheet.Col.BLINK
-	_sprite.frame = CharacterSheet.frame(_sprite.texture, Vector2i.DOWN, col)
+	_sprite.frame = CharacterSheet.frame(_sheet, Vector2i.DOWN, col)
 
 
 func _draw() -> void:

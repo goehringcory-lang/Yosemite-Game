@@ -10,6 +10,8 @@ const MARK_EDGE := Color(0.24, 0.17, 0.1)
 
 var happening: Dictionary = {}
 var _sprite: Sprite2D
+## The full-size sheet, for working out frames (the drawn one may be shrunk).
+var _sheet: Texture2D
 var _clock := 0.0
 var _busy := false
 var facing := Vector2i.DOWN
@@ -20,6 +22,7 @@ func setup(for_happening: Dictionary, look: CharacterData) -> void:
 	name = "Happening_" + str(happening.id)
 	if look and look.sprite_sheet:
 		_sprite = Sprite2D.new()
+		_sheet = look.sprite_sheet
 		CharacterSheet.setup(_sprite, look.sprite_sheet)
 		_sprite.offset = Vector2(0, -22)
 		PixelScale.shrink(_sprite, float(happening.get("scale", 1.0)))
@@ -68,7 +71,7 @@ func _process(delta: float) -> void:
 		var col: int = CharacterSheet.Col.TALK if _busy and int(_clock * 7.0) % 2 == 0 else CharacterSheet.Col.STAND
 		if not _busy and CharacterSheet.blinking(_clock, hash(name)):
 			col = CharacterSheet.Col.BLINK
-		_sprite.frame = CharacterSheet.frame(_sprite.texture, facing, col)
+		_sprite.frame = CharacterSheet.frame(_sheet, facing, col)
 	queue_redraw()
 
 
