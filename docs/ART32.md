@@ -108,6 +108,40 @@ Sierra juniper, whitebark, bigleaf maple, black cottonwood and aspen;
 `plants32.py` for 38 shrubs and wildflowers). `plants32.hidden()` lists the
 seasons each flower is out of bloom; `SeasonalDressing.HIDDEN` mirrors it.
 
+## Props (`tools/art32/props32/`)
+
+The everyday things in the world are painted natively on the art grid
+(half size, then Scale2x like everything else) by
+`python3 tools/art32/props32/paint.py [group ...] [--out DIR]`, in the look
+the rest of the 32px art aims for: a dark warm outline, three or four steps
+of each material lit from the upper left, a lit top edge and a shaded foot,
+and broad chunky shapes instead of speckle. Every picture keeps its size, so
+nothing moves, blocks or glows anywhere new.
+
+- `rocks`: the Valley's granite, mossy and river rocks and El Portal's
+  river boulders, repainted inside their own silhouettes (`rocks.py`): broad
+  tilted planes over a dome, tones by share of the rock so each gets the same
+  spread, a lit top-left rim, a crack or two, moss caps on the upward faces,
+  river rocks wet at the waterline with their water and foam kept.
+- `fences`: Curry Village's and Wawona's post-and-rail runs (they tile: one
+  post per picture, the rails cross its edges).
+- `tables`: Camp 4's picnic table, and its cook and gear-rack versions with
+  what sat on the old top set on the new one.
+- `camp`: bear boxes (brown steel lockers with a latch bar on a concrete
+  pad) and the cold steel fire ring in its ring of stones.
+- `signs`: the Park Service notice board (green cap, cork, pinned notices).
+- `goods`, `logs`, `benches`: crates, the barrel, fallen logs, stumps and
+  Glen Aulin's split-log bench.
+
+Silhouettes and overlays are read from git at `canvas.SOURCE_REV`, so the
+painter gives the same pictures however often it runs. Text signs, hitch
+rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
+
+![Lamon's homestead rocks and logs: before and after](props32_rocks.png)
+![Camp 4: before and after](props32_camp4.png)
+![Tuolumne Meadows campground: before and after](props32_campground.png)
+![The Village's fences: before and after](props32_fences.png)
+
 ## Known limits
 
 - The climbing screen's painters still work on the 480x270 grid. Their pictures
