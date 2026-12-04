@@ -95,6 +95,8 @@ func test_outside(world: Node) -> void:
 	finish(["leonard_belay", "clark_big_trees"])
 	await get_tree().process_frame
 	check(chair != null and chair.visible, "Galen Clark's chair turns up after the Big Trees")
+	for id in ["print", "hill_study", "keepsake_shelf", "curio_shelf", "fish_board", "press_frames"]:
+		check(world.region.entities.get_node_or_null(CampPiece.node_name(id)) == null, "the %s lives in the cabin, not the yard" % id)
 
 
 func test_inside(world: Node) -> void:
@@ -133,6 +135,14 @@ func test_inside(world: Node) -> void:
 	var stove: CabinPiece = region.entities.get_node_or_null(CabinPiece.NAME_PREFIX + "kitchen")
 	check(stove != null and stove.visible and CabinRoom.KITCHEN.has_point(stove.position), "with her cookstove in it")
 	check(Camp.describe("kitchen").contains("From Bridget Degnan"), "looking at it says who it's from")
+	# the camp things that belong indoors hang and stand in here, not in the yard
+	var print_piece: CampPiece = region.entities.get_node_or_null(CampPiece.node_name("print"))
+	check(print_piece != null and not print_piece.visible, "no Half Dome print in the cabin before Ansel gives it")
+	finish(["ansel_monolith", "greg_first_rod"])
+	await get_tree().physics_frame
+	check(print_piece != null and print_piece.visible and print_piece.position == Camp.get_piece("print").room, "Ansel's Half Dome print stands in the cabin")
+	var board: CampPiece = region.entities.get_node_or_null(CampPiece.node_name("fish_board"))
+	check(board != null and board.visible and board.on_wall() and board.get_node_or_null("Body") == null, "the fish board hangs on the cabin wall, nothing to bump into")
 
 
 func test_sleep(world: Node) -> void:

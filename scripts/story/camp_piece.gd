@@ -22,12 +22,20 @@ var _body: StaticBody2D
 var _busy := false
 
 
-static func make(for_piece: Dictionary) -> CampPiece:
+## [param at] places it somewhere other than its "pos" (things that live in
+## the cabin pass their "room" spot).
+static func make(for_piece: Dictionary, at := Vector2.INF) -> CampPiece:
 	var node := CampPiece.new()
 	node.piece = for_piece
 	node.name = node_name(for_piece.id)
-	node.position = for_piece.pos
+	node.position = for_piece.pos if at == Vector2.INF else at
 	return node
+
+
+## True for things hung on the cabin's back wall (their feet are the foot of
+## the wall; you look at them from the floor below).
+func on_wall() -> bool:
+	return piece.get("wall", false)
 
 
 static func node_name(id: String) -> String:
@@ -51,6 +59,8 @@ const FOOTPRINT := {
 	"tent_trunk": Vector2(22, 8), "rescue_litter": Vector2(30, 8), "sar_peg": Vector2(6, 6),
 	"ice_pegs": Vector2(26, 6), "drying_line": Vector2(0, 0),
 }
+## How wide the things hung on the cabin wall are.
+const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
 ## Pixels from a new thing you walk within for it to count as seen.
 const SEEN_REACH := 72.0
 ## How high over each thing its "new" twinkle hangs.
@@ -59,7 +69,7 @@ const TWINKLE_HEIGHT := {"apple_tree": 70.0, "redbud": 54.0, "food_pole": 62.0, 
 
 func _ready() -> void:
 	z_index = 0
-	var foot: Vector2 = FOOTPRINT.get(piece.id, Vector2.ZERO)
+	var foot: Vector2 = Vector2.ZERO if on_wall() else FOOTPRINT.get(piece.id, Vector2.ZERO)
 	if foot.x > 0.0:
 		_body = StaticBody2D.new()
 		_body.name = "Body"
@@ -79,9 +89,10 @@ func _ready() -> void:
 		_hitbox.monitoring = false
 		var shape := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(maxf(foot.x + 16.0, 32.0), 36)
+		rect.size = Vector2(maxf(foot.x + 16.0, 32.0), 36) if not on_wall() else Vector2(maxf(WALL_WIDTH.get(piece.id, 24.0) + 8.0, 32.0), 36)
 		shape.shape = rect
-		shape.position = Vector2(0, -14)
+		# a wall thing is looked at from the floor in front of it
+		shape.position = Vector2(0, 10) if on_wall() else Vector2(0, -14)
 		_hitbox.add_child(shape)
 		add_child(_hitbox)
 	if piece.id == "lantern" or piece.id == "string_lights":
@@ -143,7 +154,7 @@ func _process(delta: float) -> void:
 
 
 func _twinkle_height() -> float:
-	return TWINKLE_HEIGHT.get(piece.id, 30.0)
+	return 60.0 if on_wall() else TWINKLE_HEIGHT.get(piece.id, 30.0)
 
 
 ## A little four-point star over a thing you haven't gone to see yet.
@@ -851,39 +862,64 @@ func _draw_bear_box() -> void:
 
 
 func _draw_fish_board() -> void:
-	_shadow(10, 4)
-	_post(0, -16, 3.0)
-	draw_rect(Rect2(-14, -30, 28, 14).grow(1), INK)
-	draw_rect(Rect2(-14, -30, 28, 14), WOOD_HI)
-	draw_rect(Rect2(-14, -18, 28, 2), WOOD)
+	# on a post in the yard, or hung from a nail on the cabin wall
+	var top := -30.0
+	if on_wall():
+		top = -44.0
+		draw_line(Vector2(-9, top), Vector2(0, top - 5), Color("c8b080"), 1.0)
+		draw_line(Vector2(9, top), Vector2(0, top - 5), Color("c8b080"), 1.0)
+		draw_rect(Rect2(0, top - 6, 1, 2), IRON)
+		draw_rect(Rect2(-14, top + 15, 29, 2), Color(0, 0, 0, 0.22))
+	else:
+		_shadow(10, 4)
+		_post(0, -16, 3.0)
+	draw_rect(Rect2(-14, top, 28, 14).grow(1), INK)
+	draw_rect(Rect2(-14, top, 28, 14), WOOD_HI)
+	draw_rect(Rect2(-14, top + 12, 28, 2), WOOD)
 	var best := Camp.biggest_fish()
 	if best.is_empty():
 		return
 	# a chalk outline: longer for a longer fish
 	var length := clampf(float(best.inches) / 24.0, 0.4, 1.0) * 22.0
-	var mid := Vector2(-1, -23)
-	draw_arc(mid, length / 2.0, PI * 0.15, PI * 0.85, 10, PAPER, 1.0)
-	draw_arc(mid + Vector2(0, -4), length / 2.0, PI * 1.15, PI * 1.85, 10, PAPER, 1.0)
-	draw_line(mid + Vector2(length / 2.0, -2), mid + Vector2(length / 2.0 + 4, -5), PAPER, 1.0)
-	draw_line(mid + Vector2(length / 2.0, -2), mid + Vector2(length / 2.0 + 4, 1), PAPER, 1.0)
-	draw_rect(Rect2(mid + Vector2(-length / 2.0 + 3, -3), Vector2(1, 1)), PAPER)
+	var mid := Vector2(-3, top + 7)
+	var rx := length / 2.0
+	var body := PackedVector2Array()
+	for i in 17:
+		var t := TAU * i / 16.0
+		body.append(mid + Vector2(cos(t) * rx, sin(t) * 3.0))
+	draw_polyline(body, PAPER, 1.0)
+	# the tail, and an eye
+	var tail := mid + Vector2(rx, 0)
+	draw_polyline(PackedVector2Array([tail, tail + Vector2(4, -3), tail + Vector2(4, 3), tail]), PAPER, 1.0)
+	draw_rect(Rect2(mid + Vector2(-rx + 3, -1), Vector2(1, 1)), PAPER)
 
 
 func _draw_press_frames() -> void:
-	_shadow(84, 6)
-	_post(-40, -30)
-	_post(40, -30)
-	draw_line(Vector2(-40, -28), Vector2(40, -28), Color("d8d0b8"), 1.0)
+	# a line between two posts in the yard, or a row of frames on the
+	# cabin wall
+	var dy := 0.0
+	if on_wall():
+		dy = -20.0
+	else:
+		_shadow(84, 6)
+		_post(-40, -30)
+		_post(40, -30)
+		draw_line(Vector2(-40, -28), Vector2(40, -28), Color("d8d0b8"), 1.0)
 	var frames := clampi(Herbarium.count() / 5, 1, 6)
 	var greens := [Color("4f7a34"), Color("6aa04a"), Color("8a6a3a"), Color("a84a8a"), Color("3a6a4a"), Color("c8a83a")]
 	for i in frames:
 		var x := -32.0 + i * 11.0
-		draw_rect(Rect2(x, -27, 9, 12).grow(1), INK)
-		draw_rect(Rect2(x, -27, 9, 12), PAPER)
-		draw_line(Vector2(x + 4, -17), Vector2(x + 4, -24), greens[i], 1.0)
-		draw_rect(Rect2(x + 2, -24, 2, 2), greens[i])
-		draw_rect(Rect2(x + 5, -22, 2, 2), greens[(i + 3) % greens.size()])
-		draw_rect(Rect2(x + 3, -28, 2, 1), WOOD_DARK)
+		if on_wall():
+			# two rows of three, the bottom row filled first
+			x = -15.0 + (i % 3) * 11.0
+			dy = -20.0 - floorf(i / 3.0) * 15.0
+			draw_rect(Rect2(x - 1, -14 + dy, 11, 2), Color(0, 0, 0, 0.22))
+		draw_rect(Rect2(x, -27 + dy, 9, 12).grow(1), INK)
+		draw_rect(Rect2(x, -27 + dy, 9, 12), PAPER)
+		draw_line(Vector2(x + 4, -17 + dy), Vector2(x + 4, -24 + dy), greens[i], 1.0)
+		draw_rect(Rect2(x + 2, -24 + dy, 2, 2), greens[i])
+		draw_rect(Rect2(x + 5, -22 + dy, 2, 2), greens[(i + 3) % greens.size()])
+		draw_rect(Rect2(x + 3, -28 + dy, 2, 1), WOOD_DARK if not on_wall() else IRON)
 
 
 func _draw_keepsake_shelf() -> void:

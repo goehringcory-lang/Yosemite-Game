@@ -9,7 +9,7 @@ extends Node
 ##   lantern, Salathé's pot crane. Each stands at the homestead from the day
 ##   you finish its quest, drawn by CampPiece, and says who gave it.
 ## - Keepsakes (KEEPSAKES). Every main-line quest leaves one small thing on
-##   the plank shelf by the fire: Wren's tick card, Salathé's piton, a
+##   the plank shelf by the cabin hearth: Wren's tick card, Salathé's piton, a
 ##   pebble off the Lyell ice.
 ## - Things that follow what you did: the gear rack shows your rack, the
 ##   summit cairn gets a stone for every summit (Achievements.summits), the
@@ -35,8 +35,11 @@ const REGION := "lamon_homestead"
 
 ## Every camp thing: id, name, the quest that brings it ("" = see [member
 ## has]), who gives it (a character id), where it stands at the homestead
-## (feet), what the reward line calls it ("got"), and what you read when you
-## look at it ("text").
+## (feet, "pos") or, for things that belong indoors (pictures, shelves of
+## keepsakes, the fish board), where it stands in your cabin instead ("room",
+## guardian_cabin's feet; "wall" for things hung on the back wall), what the
+## reward line calls it ("got"), and what you read when you look at it
+## ("text").
 const PIECES: Array[Dictionary] = [
 	{"id": "chest", "name": "Apple-box chest", "quest": "lamon_orchard", "from": "james_lamon", "pos": Vector2(374, 266),
 		"got": "an apple-box chest for your camp, to keep things in",
@@ -53,10 +56,10 @@ const PIECES: Array[Dictionary] = [
 	{"id": "wall_tent", "name": "Canvas tent", "quest": "curry_starter", "from": "jennie_curry", "pos": Vector2(304, 256),
 		"got": "the canvas tent Camp Curry kept for the Guardian, pitched in their old spot by your cabin",
 		"text": "Camp Curry's kind of tent: white canvas walls on a plank floor, a cot, and room to stand up. Jennie Curry has kept it for the Guardian every summer since 1899. Till they're back, it's for your guests."},
-	{"id": "print", "name": "Half Dome print", "quest": "ansel_monolith", "from": "ansel_adams", "pos": Vector2(500, 266),
-		"got": "a print of Half Dome from Ansel Adams, for your camp",
-		"text": "Monolith, the Face of Half Dome, from 1927, on a little easel by your shelf. In the margin, in pencil: \"For the camp under the oaks.\""},
-	{"id": "hill_study", "name": "Thomas Hill oil study", "quest": "hill_last_canvas", "from": "thomas_hill", "pos": Vector2(536, 266),
+	{"id": "print", "name": "Half Dome print", "quest": "ansel_monolith", "from": "ansel_adams", "room": Vector2(150, 172),
+		"got": "a print of Half Dome from Ansel Adams, for your cabin",
+		"text": "Monolith, the Face of Half Dome, from 1927, on a little easel by your keepsake shelf, in the cabin. In the margin, in pencil: \"For the camp under the oaks.\""},
+	{"id": "hill_study", "name": "Thomas Hill oil study", "quest": "hill_last_canvas", "from": "thomas_hill", "room": Vector2(382, 170),
 		"got": "a framed oil study of Bridalveil and El Capitan from Thomas Hill (+25% friendship from gifts)",
 		"text": "A warm miniature oil study painted by Thomas Hill at Wawona: clearing storm clouds and gold light down Bridalveil's spray. Gifts you share across the park earn 25% more friendship."},
 	{"id": "hammock", "name": "Webbing hammock", "quest": "wren_apron", "from": "wren_alvarez", "pos": Vector2(560, 334),
@@ -80,18 +83,18 @@ const PIECES: Array[Dictionary] = [
 	{"id": "bear_box", "name": "Bear box", "quest": "hodges_bear_season", "from": "clare_hodges", "pos": Vector2(250, 330),
 		"got": "a steel bear box for your camp (your chest holds %d more kinds of thing)",
 		"text": "A steel food locker with a two-handed latch. Your food stays at camp in here, and the bears walk on by."},
-	{"id": "fish_board", "name": "Fish board", "quest": "greg_first_rod", "from": "greg", "pos": Vector2(660, 362),
-		"got": "a board to mount your best fish on",
-		"text": "A plank on a post with a chalk outline on it. Greg says you trace your best fish, then let it go."},
-	{"id": "press_frames", "name": "Framed sheets", "quest": "enid_full_press", "from": "enid_michael", "pos": Vector2(560, 480),
-		"got": "frames for your best press-book sheets, on a line by your cabin",
-		"text": "Your best sheets from the press, framed under glass and hung on a line between two posts to air."},
-	{"id": "keepsake_shelf", "name": "Keepsake shelf", "quest": "partner_apron", "from": "james_lamon", "pos": Vector2(440, 252),
+	{"id": "fish_board", "name": "Fish board", "quest": "greg_first_rod", "from": "greg", "room": Vector2(165, 100), "wall": true,
+		"got": "a board on your cabin wall to trace your best fish on",
+		"text": "A plank on the cabin wall with a chalk outline on it. Greg says you trace your best fish, then let it go."},
+	{"id": "press_frames", "name": "Framed sheets", "quest": "enid_full_press", "from": "enid_michael", "room": Vector2(422, 100), "wall": true,
+		"got": "frames for your best press-book sheets, hung on your cabin wall",
+		"text": "Your best sheets from the press, framed under glass and hung in two rows on the cabin wall by the loft ladder."},
+	{"id": "keepsake_shelf", "name": "Keepsake shelf", "quest": "partner_apron", "from": "james_lamon", "room": Vector2(192, 172),
 		"got": "",
-		"text": "A plank on two rounds of oak, by the fire. It holds the things people give you along the way."},
-	{"id": "curio_shelf", "name": "Curio shelf", "quest": "", "from": "", "pos": Vector2(700, 362),
+		"text": "A plank on two rounds of oak, by the hearth in your cabin. It holds the things people give you along the way."},
+	{"id": "curio_shelf", "name": "Curio shelf", "quest": "", "from": "", "room": Vector2(72, 172),
 		"got": "",
-		"text": "An apple crate stood on end, its slats for shelves. It holds what you've found off the trails: the things nobody gave you."},
+		"text": "An apple crate stood on end in the corner of your cabin, its slats for shelves. It holds what you've found off the trails: the things nobody gave you."},
 	{"id": "summit_cairn", "name": "Summit cairn", "quest": "", "from": "", "pos": Vector2(680, 432),
 		"got": "",
 		"text": "A little cairn of stones by your camp, one for every summit you've stood on."},
@@ -430,7 +433,7 @@ func _on_quest_completed(quest: QuestData) -> void:
 
 ## True for things you can walk up to at the homestead (and so go and see).
 func _drawn(thing: Dictionary) -> bool:
-	return thing.has("pos") or thing.has("at") or thing.get("where", "") == "outside" or thing.id in ["gear_tent", "tent_floor"]
+	return thing.has("pos") or thing.has("room") or thing.has("at") or thing.get("where", "") == "outside" or thing.id in ["gear_tent", "tent_floor"]
 
 
 func get_piece(id: String) -> Dictionary:
@@ -816,6 +819,8 @@ func dress(region: Node) -> void:
 	Cabin.build(region)
 	GearTent.build(region)
 	for piece: Dictionary in PIECES:
+		if piece.has("room"):
+			continue # CabinRoom.furnish hangs it up indoors
 		if piece.id in YARD_CLEAR:
 			clear_under(region, Rect2(piece.pos + YARD_CLEAR[piece.id].position, YARD_CLEAR[piece.id].size))
 		region.entities.add_child(CampPiece.make(piece))

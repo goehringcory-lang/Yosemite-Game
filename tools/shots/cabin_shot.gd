@@ -27,6 +27,14 @@ func _ready() -> void:
 	elif stage == "end":
 		for quest: QuestData in QuestLog.QUESTS:
 			QuestLog.completed.append(quest.id)
+		# and the things that fill the shelves and the wall: finds for the
+		# curio shelf, a fish for the board, a full press book
+		for find: Dictionary in Finds.all():
+			if Finds.is_keepsake(find):
+				Finds.found[find.id] = true
+		Achievements.fish["brown_trout"] = {"count": 1, "biggest": 18, "trophies": 0, "first_day": 1, "where": ""}
+		for plant: Dictionary in Herbarium.PLANTS:
+			Herbarium.pressed[plant.id] = true
 	Camp.changed.emit()
 	await _shoot("lamon_homestead", Vector2(Cabin.POS.x - 340, Cabin.POS.y - 230), "%s/cabin_%s_outside.png" % [dir, stage])
 	await _shoot(Cabin.ROOM_REGION, Vector2(-96, -40), "%s/cabin_%s_inside.png" % [dir, stage])
