@@ -181,6 +181,13 @@ func _refresh_pack() -> void:
 		apply_look()
 
 
+## How strongly your headlamp is shining now, 0 (off, or daylight) to 1.
+func headlamp_level() -> float:
+	if _headlamp_light == null or not _headlamp_light.visible:
+		return 0.0
+	return clampf(float(_headlamp_light.get("gi_energy")) / (0.85 * 1.25), 0.0, 1.0)
+
+
 func _refresh_headlamp() -> void:
 	if _headlamp_light:
 		_headlamp_light.visible = Gear.count("headlamp") > 0

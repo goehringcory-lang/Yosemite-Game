@@ -17,6 +17,11 @@ const POUNCE_HEIGHT := 9.0
 
 
 ## True while it's in the air over a vole.
+
+func _init() -> void:
+	super()
+	eye_color = Color(0.95, 0.95, 0.55) # yellow-green
+
 func pouncing() -> bool:
 	return state == "forage" and timer < POUNCE_TIME
 
@@ -33,4 +38,4 @@ func _draw() -> void:
 			if pouncing():
 				frame = POUNCE
 				lift = sin(clampf(timer / POUNCE_TIME, 0.0, 1.0) * PI) * POUNCE_HEIGHT
-	WildlifeSheet.draw(self, "coyote", frame, Vector2(0, -lift), facing)
+	draw_sheet_frame("coyote", frame, lift)

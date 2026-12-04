@@ -29,10 +29,27 @@ var age := 0.0
 var steps := 0.0
 ## Set once it has seen you, so it only stops to look the once.
 var noticed := false
+## The colour its eyes throw back a headlamp's beam after dark (EyeShine):
+## the mirror behind the retina most night hunters and grazers have. Clear
+## (alpha 0) for none.
+var eye_color := Color(0.9, 1.0, 0.75)
+## What it drew last (for EyeShine to find its eyes): the sheet, the cell,
+## where it was drawn from, where the cell's top left corner was before it
+## was mirrored, and which way it faced.
+var shown_sheet: Texture2D
+var shown_src := Rect2()
+var shown_origin := Vector2.ZERO
+var shown_corner := Vector2.ZERO
+var shown_dir := 1
 
 
 func _init() -> void:
 	add_to_group(Footprints.GROUP)
+
+
+func _ready() -> void:
+	if eye_color.a > 0.0:
+		add_child(EyeShine.new())
 
 
 ## A shadow on the ground under it, [param w] wide.
@@ -47,3 +64,34 @@ func draw_frame(sheet: Texture2D, src: Rect2, lift := 0.0) -> void:
 	draw_set_transform(Vector2(0, -lift).round(), 0.0, Vector2(facing, 1))
 	draw_texture_rect_region(sheet, Rect2(-src.size.x / 2.0, -src.size.y + 1, src.size.x, src.size.y), src)
 	draw_set_transform(Vector2.ZERO)
+	_remember(sheet, src, Vector2(0, -lift).round(), Vector2(-src.size.x / 2.0, -src.size.y + 1), facing)
+
+
+## Draws frame [param frame] of [param id] off WildlifeSheet with its feet
+## on its position ([param lift] above it, [param dx] to the side), facing
+## the way it faces, or away when [param turned].
+func draw_sheet_frame(id: String, frame: int, lift := 0.0, dx := 0.0, turned := false) -> void:
+	var dir := -facing if turned else facing
+	var at := Vector2(dx, -lift).round()
+	WildlifeSheet.draw(self, id, frame, at, dir)
+	_remember(WildlifeSheet.sheet(), WildlifeSheet.region(id, frame), at,
+		Vector2(-WildlifeSheet.CELL.x / 2.0, -WildlifeSheet.CELL.y + WildlifeSheet.FEET + 1.0), dir)
+
+
+func _remember(sheet: Texture2D, src: Rect2, origin: Vector2, corner: Vector2, dir: int) -> void:
+	if sheet != shown_sheet and not has_meta("lit"):
+		# shaded by the sun like the scenery round it (lit_drawn.gdshader)
+		set_meta("lit", true)
+		var lit := LitSprites.drawn_material(sheet.resource_path)
+		if lit:
+			material = lit
+			light_mask |= LitSprites.LIT_LAYER
+	if shown_src != src or shown_origin != origin or shown_dir != dir:
+		shown_sheet = sheet
+		shown_src = src
+		shown_origin = origin
+		shown_corner = corner
+		shown_dir = dir
+		var shine := get_node_or_null("EyeShine")
+		if shine:
+			shine.queue_redraw()

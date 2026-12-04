@@ -33,6 +33,8 @@ func _ready() -> void:
 	await test_owls(world)
 	await test_bobcats(world)
 	await test_coyotes(world)
+	await test_more_animals(world)
+	await test_eyeshine(world)
 	test_seasons_and_heights()
 	await test_habits(world)
 	await test_climb_falcon()
@@ -483,6 +485,101 @@ func test_bobcats(world: Node) -> void:
 	bobcats._last_region = null
 	bobcats._process(0.016)
 	bobcats._cooldown = 0.0
+	await get_tree().process_frame
+
+
+## The six birds and three mammals of the second wildlife pass: each lives
+## only where it really does, in its seasons and hours, and is drawn, logged
+## and placed in its life zone.
+func test_more_animals(world: Node) -> void:
+	for id in ["western_tanager", "northern_flicker", "pileated_woodpecker", "belted_kingfisher", "spotted_towhee", "sooty_grouse",
+			"gray_fox", "bighorn_sheep", "porcupine"]:
+		check(WildlifeSheet.has(id) and FieldLog.get_animal(id).how == "seen", "%s is painted and logged by seeing one" % id)
+		check(Naturalist.ZONE.has(id), "%s has its life zone" % id)
+	# the birds, where and when
+	check(Critters.lives_in(Critters.BIRDS.belted_kingfisher, "happy_isles") and not Critters.lives_in(Critters.BIRDS.belted_kingfisher, "vogelsang"),
+		"a kingfisher works the Merced, not the alpine tarns")
+	check(Critters.lives_in(Critters.BIRDS.spotted_towhee, "el_portal") and not Critters.lives_in(Critters.BIRDS.spotted_towhee, "tuolumne_meadows"),
+		"a towhee scratches in the foothill brush, not the high country")
+	check(Critters.lives_in(Critters.BIRDS.sooty_grouse, "crane_flat") and not Critters.lives_in(Critters.BIRDS.sooty_grouse, "el_portal"),
+		"a sooty grouse walks the fir forest, not the foothills")
+	check(not GameClock.Season.WINTER in Critters.BIRDS.western_tanager.seasons, "the tanagers have gone south for the winter")
+	check(float(Critters.BIRDS.pileated_woodpecker.get("weight", 1.0)) < 1.0, "a pileated is scarcer than the common birds")
+	GameClock.season = GameClock.Season.WINTER
+	var real_place := Climate.place
+	Climate.place = "tuolumne_meadows"
+	check(not Critters.out_now(Critters.BIRDS.northern_flicker), "the flickers leave the snowbound high country in winter")
+	Climate.place = "yosemite_village"
+	check(Critters.out_now(Critters.BIRDS.northern_flicker), "...but stay in the Valley")
+	Climate.place = real_place
+	GameClock.season = GameClock.Season.SUMMER
+	# the mammals
+	var foxes: GrayFoxes = world.find_children("*", "GrayFoxes", true, false)[0]
+	var bighorns: Bighorns = world.find_children("*", "Bighorns", true, false)[0]
+	var porcupines: Porcupines = world.find_children("*", "Porcupines", true, false)[0]
+	_fair_weather()
+	GameClock.minutes = 21 * 60
+	_as_region(world, "el_portal", func() -> void:
+		check(foxes.chance() > 0.0, "a gray fox may trot through El Portal after dark")
+		check(bighorns.chance() == 0.0, "...where no bighorn ever goes"))
+	_as_region(world, "tuolumne_meadows", func() -> void:
+		check(foxes.chance() == 0.0, "no gray fox up in the high country")
+		check(porcupines.chance() > 0.0, "a porcupine may waddle through the lodgepoles at night"))
+	GameClock.minutes = 2 * 60
+	_as_region(world, "el_portal", func() -> void:
+		check(foxes.chance() > 0.0, "the fox is about past midnight too"))
+	GameClock.minutes = 12 * 60
+	_as_region(world, "el_portal", func() -> void:
+		check(foxes.chance() == 0.0, "...but not at noon"))
+	_as_region(world, "tioga_pass", func() -> void:
+		check(bighorns.chance() == 0.0, "no bighorn down in the lodgepoles at Tioga Pass"))
+	_as_region(world, "tuolumne_meadows", func() -> void:
+		check(bighorns.chance() == 0.0, "...nor in Tuolumne Meadows"))
+	for high in Bighorns.RANGE:
+		check(Climate.elevation(high) >= Bighorns.MIN_FT, "%s is above %d ft" % [high, Bighorns.MIN_FT])
+	_as_region(world, "gaylor_lakes", func() -> void:
+		check(bighorns.chance() > 0.0, "bighorn may be seen above the trees at the Gaylor Lakes on a summer day")
+		GameClock.season = GameClock.Season.WINTER
+		check(bighorns.chance() == 0.0, "...gone down the east side for the winter")
+		GameClock.season = GameClock.Season.SUMMER)
+	var player: Player = world.player
+	FieldLog.seen.erase("bighorn_sheep")
+	var at := player.global_position + Vector2(bighorns.notice_distance + 40.0, 0)
+	var ram := bighorns.add_group(at, at + Vector2(600, 0), 0, 2, false)
+	check(ram is Bighorn and bighorns.animals().size() == 3, "a little band of rams")
+	bighorns._process(0.016)
+	check(FieldLog.has("bighorn_sheep"), "in sight, they're logged")
+	bighorns._clear()
+	var porky := porcupines.add_group(player.global_position + Vector2(porcupines.notice_distance - 10.0, 0), player.global_position + Vector2(600, 0))
+	porcupines._process(0.016)
+	check(porky.state == "watch", "close up, a porcupine stops and turns its quills on you")
+	porcupines._clear()
+	await get_tree().process_frame
+
+
+## After dark, a headlamp catches the eyes of the wanderers looking your way.
+func test_eyeshine(world: Node) -> void:
+	var player: Player = world.player
+	var foxes: GrayFoxes = world.find_children("*", "GrayFoxes", true, false)[0]
+	var fox := foxes.add_group(player.global_position + Vector2(120, 0), player.global_position + Vector2(600, 0))
+	fox.state = "watch"
+	fox.facing = -1
+	fox.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var shine: EyeShine = fox.get_node_or_null("EyeShine")
+	check(shine != null, "a fox has eyeshine")
+	check(fox.shown_sheet != null and EyeShine.eyes_in(fox.shown_sheet, fox.shown_src).size() == 2, "its eyes are found on the frame it drew: both, face on")
+	var walking := EyeShine.eyes_in(WildlifeSheet.sheet(), WildlifeSheet.region("gray_fox", 0))
+	check(walking.size() == 1, "side on, one eye")
+	var owl := GreatGrayOwl.new()
+	check(owl.eye_color.a == 0.0, "an owl has no eyeshine")
+	owl.free()
+	if shine:
+		var real_level := player.headlamp_level()
+		check(real_level == 0.0 or GameClock.hour >= 18 or GameClock.hour < 6, "the headlamp only shines after dark")
+		check(shine.strength() == 0.0 or real_level > 0.0, "no headlamp, no eyeshine")
+	foxes._clear()
 	await get_tree().process_frame
 
 
