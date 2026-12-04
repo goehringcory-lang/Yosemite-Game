@@ -125,7 +125,7 @@ static func night_out(rng: RandomNumberGenerator = null) -> String:
 const SUMMIT_VIEW := {
 	"title": "The top of Half Dome", "hour": 11.0, "rise_from": 0.55, "rise_to": 0.85,
 	"view": [{"k": "el_capitan", "x": 250, "s": 0.55, "l": 0}, {"k": "glacier_point", "x": 95, "s": 1.25, "l": 1},
-		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "sierra_crest", "x": 240, "s": 0.7, "l": 0}],
+		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "high_sierra", "x": 240, "s": 0.7, "l": 0}],
 	"ground": "valley_forest",
 }
 const SUMMIT_WORDS := {"who": "Half Dome, 8,842 feet",
@@ -144,7 +144,7 @@ const DIVING_BOARD_VIEW := {
 const CLOUD_SEA_VIEW := {
 	"title": "Above the clouds", "hour": 6.8, "rise_from": 0.55, "rise_to": 0.8,
 	"view": [{"k": "el_capitan", "x": 250, "s": 0.55, "l": 0}, {"k": "glacier_point", "x": 95, "s": 1.25, "l": 1},
-		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "sierra_crest", "x": 240, "s": 0.7, "l": 0}],
+		{"k": "north_dome", "x": 405, "s": 1.15, "l": 1}, {"k": "high_sierra", "x": 240, "s": 0.7, "l": 0}],
 	"ground": "valley_forest", "cloud_sea": true, "sun_behind": true, "glory_x": 250, "foreground": "summit_lip",
 }
 const CLOUD_SEA_WORDS := {"who": "Half Dome at sunrise",

@@ -44,7 +44,7 @@ const MOMENTS := {
 	"salathe_steel": {
 		"title": "The wreck at El Portal", "from": "on her rounds", "hour": 17.0, "mood": "neutral",
 		"view": [{"k": "cathedral_rocks", "x": 120, "s": 0.8, "l": 0}, {"k": "mt_broderick", "x": 380, "s": 1.2, "l": 1}],
-		"ground": "valley_forest", "figure_kind": "wreck", "wreck_x": 300.0,
+		"ground": "meadow", "figure_kind": "wreck", "wreck_x": 300.0,
 		"rise_from": 0.2, "rise_to": 0.35,
 	},
 	"johnson_astroman": {

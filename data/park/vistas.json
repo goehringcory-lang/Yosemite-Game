@@ -35,7 +35,7 @@
 				"vantage": "tunnel_view",
 				"from": 45.0,
 				"to": 140.0,
-				"ground": "el_cap_meadow",
+				"ground": "valley_forest",
 				"density": [
 					[
 						45.0,
@@ -48,10 +48,16 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 82.0,
 						"s": 0.7,
 						"l": 0.0
+					},
+					{
+						"k": "leaning_tower",
+						"b": 131.0,
+						"s": 1.0,
+						"l": 2.0
 					}
 				],
 				"targets": [
@@ -60,7 +66,7 @@
 						"name": "El Capitan",
 						"k": "el_capitan",
 						"l": 2.0,
-						"s": 1.15,
+						"s": 1.2,
 						"bearing": 62.0,
 						"stat": "7,573 ft",
 						"mi": 1.9,
@@ -71,7 +77,7 @@
 						"name": "Clouds Rest",
 						"k": "clouds_rest",
 						"l": 0.0,
-						"s": 0.75,
+						"s": 0.85,
 						"bearing": 80.0,
 						"stat": "9,926 ft",
 						"mi": 11.0,
@@ -82,7 +88,7 @@
 						"name": "Half Dome",
 						"k": "half_dome",
 						"l": 0.0,
-						"s": 0.55,
+						"s": 0.75,
 						"bearing": 86.0,
 						"stat": "8,842 ft",
 						"mi": 9.8,
@@ -114,8 +120,8 @@
 						"id": "bridalveil_fall",
 						"name": "Bridalveil Fall",
 						"k": "bridalveil",
-						"l": 2.0,
-						"s": 1.0,
+						"l": 1.0,
+						"s": 1.45,
 						"bearing": 121.0,
 						"ay": 0.25,
 						"stat": "620 ft drop",
@@ -124,7 +130,25 @@
 					}
 				],
 				"wrap": 0.0,
-				"elevation": "4,400 ft"
+				"elevation": "4,400 ft",
+				"fore": "wall",
+				"tilt": 0.16,
+				"floor_marks": [
+					{
+						"k": "meadow",
+						"b": 74.0,
+						"d": 56,
+						"w": 70,
+						"h": 7
+					},
+					{
+						"k": "meadow",
+						"b": 104.0,
+						"d": 100,
+						"w": 90,
+						"h": 12
+					}
+				]
 			},
 			"quiz_target": "half_dome",
 			"spot": {
@@ -238,7 +262,7 @@
 						"l": 0.0
 					},
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 440.0,
 						"s": 0.9,
 						"l": 0.0
@@ -324,7 +348,8 @@
 						"text": "A steep bald dome standing alone to the southeast, named for Thomas Starr King."
 					}
 				],
-				"elevation": "8,122 ft"
+				"elevation": "8,122 ft",
+				"fore": "sentinel"
 			},
 			"quiz_target": "mt_starr_king",
 			"spot": {
@@ -422,7 +447,7 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 420.0,
 						"s": 1.0,
 						"l": 0.0
@@ -507,7 +532,17 @@
 						"text": "Below to the south, the smooth dome standing over Nevada Fall."
 					}
 				],
-				"elevation": "8,842 ft"
+				"elevation": "8,842 ft",
+				"fore": "slab",
+				"floor_marks": [
+					{
+						"k": "tarn",
+						"b": 318.0,
+						"d": 96,
+						"w": 14,
+						"h": 3
+					}
+				]
 			},
 			"quiz_target": "cathedral_peak",
 			"spot": {
@@ -598,14 +633,26 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
-						"b": 110.0,
-						"s": 1.0,
+						"k": "high_sierra",
+						"b": 140.0,
+						"s": 0.9,
 						"l": 0.0
 					},
 					{
-						"k": "sierra_crest",
-						"b": 200.0,
+						"k": "mammoth_peak",
+						"b": 112.0,
+						"s": 0.9,
+						"l": 0.0
+					},
+					{
+						"k": "cockscomb",
+						"b": 188.0,
+						"s": 0.8,
+						"l": 0.0
+					},
+					{
+						"k": "echo_peaks",
+						"b": 219.0,
 						"s": 0.8,
 						"l": 0.0
 					}
@@ -614,7 +661,7 @@
 					{
 						"id": "mt_dana",
 						"name": "Mount Dana",
-						"k": "mt_lyell",
+						"k": "mt_dana",
 						"l": 0.0,
 						"s": 1.0,
 						"bearing": 80.0,
@@ -625,7 +672,7 @@
 					{
 						"id": "mt_gibbs",
 						"name": "Mount Gibbs",
-						"k": "mt_maclure",
+						"k": "mt_gibbs",
 						"l": 0.0,
 						"s": 0.9,
 						"bearing": 92.0,
@@ -638,7 +685,7 @@
 						"name": "Unicorn Peak",
 						"k": "unicorn_peak",
 						"l": 1.0,
-						"s": 1.0,
+						"s": 0.9,
 						"bearing": 205.0,
 						"stat": "",
 						"mi": 4.5,
@@ -649,7 +696,7 @@
 						"name": "Cathedral Peak",
 						"k": "cathedral_peak",
 						"l": 1.0,
-						"s": 1.0,
+						"s": 0.9,
 						"bearing": 234.0,
 						"stat": "10,911 ft",
 						"mi": 5.0,
@@ -658,9 +705,9 @@
 					{
 						"id": "fairview_dome",
 						"name": "Fairview Dome",
-						"k": "basket_dome",
+						"k": "fairview_dome",
 						"l": 1.0,
-						"s": 0.8,
+						"s": 1.0,
 						"bearing": 252.0,
 						"stat": "9,731 ft",
 						"mi": 5.5,
@@ -669,9 +716,9 @@
 					{
 						"id": "pothole_dome",
 						"name": "Pothole Dome",
-						"k": "basket_dome",
+						"k": "pothole_dome",
 						"l": 2.0,
-						"s": 0.5,
+						"s": 0.9,
 						"bearing": 264.0,
 						"stat": "",
 						"mi": 2.5,
@@ -679,7 +726,15 @@
 					}
 				],
 				"wrap": 0.0,
-				"elevation": "9,450 ft"
+				"elevation": "9,450 ft",
+				"fore": "slab",
+				"tilt": 0.34,
+				"alpine": true,
+				"ridges": [
+					"granite",
+					"forest",
+					"forest"
+				]
 			},
 			"quiz_target": "unicorn_peak",
 			"spot": {
@@ -731,9 +786,33 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
-						"b": 110.0,
-						"s": 0.9,
+						"k": "mt_gibbs",
+						"b": 95.0,
+						"s": 0.8,
+						"l": 0.0
+					},
+					{
+						"k": "mammoth_peak",
+						"b": 116.0,
+						"s": 0.8,
+						"l": 0.0
+					},
+					{
+						"k": "high_sierra",
+						"b": 134.0,
+						"s": 0.8,
+						"l": 0.0
+					},
+					{
+						"k": "cockscomb",
+						"b": 170.0,
+						"s": 0.8,
+						"l": 0.0
+					},
+					{
+						"k": "echo_peaks",
+						"b": 184.0,
+						"s": 0.8,
 						"l": 0.0
 					}
 				],
@@ -741,9 +820,9 @@
 					{
 						"id": "lembert_dome",
 						"name": "Lembert Dome",
-						"k": "north_dome",
+						"k": "lembert_dome",
 						"l": 1.0,
-						"s": 0.8,
+						"s": 1.0,
 						"bearing": 86.0,
 						"stat": "9,450 ft",
 						"mi": 2.5,
@@ -752,9 +831,9 @@
 					{
 						"id": "mt_dana",
 						"name": "Mount Dana",
-						"k": "mt_lyell",
+						"k": "mt_dana",
 						"l": 0.0,
-						"s": 0.8,
+						"s": 0.9,
 						"bearing": 82.0,
 						"stat": "13,061 ft",
 						"mi": 9.0,
@@ -776,7 +855,7 @@
 						"name": "Cathedral Peak",
 						"k": "cathedral_peak",
 						"l": 1.0,
-						"s": 1.0,
+						"s": 0.9,
 						"bearing": 197.0,
 						"stat": "10,911 ft",
 						"mi": 3.5,
@@ -784,7 +863,15 @@
 					}
 				],
 				"wrap": 0.0,
-				"elevation": "Tuolumne Meadows"
+				"elevation": "Tuolumne Meadows",
+				"fore": "slab",
+				"tilt": 0.34,
+				"alpine": true,
+				"ridges": [
+					"granite",
+					"forest",
+					"forest"
+				]
 			},
 			"quiz_target": "lembert_dome",
 			"spot": {
@@ -825,7 +912,7 @@
 				"vantage": "crane_flat",
 				"from": 60.0,
 				"to": 160.0,
-				"ground": "valley_forest",
+				"ground": "ridges",
 				"density": [
 					[
 						60.0,
@@ -838,15 +925,15 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 95.0,
-						"s": 1.0,
+						"s": 0.6,
 						"l": 0.0
 					},
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 135.0,
-						"s": 0.9,
+						"s": 0.6,
 						"l": 0.0
 					}
 				],
@@ -875,7 +962,9 @@
 					}
 				],
 				"wrap": 0.0,
-				"elevation": "Fire lookout"
+				"elevation": "Fire lookout",
+				"fore": "catwalk",
+				"ridges": "forest"
 			},
 			"quiz_target": "mt_clark",
 			"spot": {
@@ -946,7 +1035,7 @@
 				"vantage": "wawona_point",
 				"from": 320.0,
 				"to": 420.0,
-				"ground": "el_cap_meadow",
+				"ground": "wawona",
 				"density": [
 					[
 						320.0,
@@ -959,15 +1048,9 @@
 				],
 				"backdrop": [
 					{
-						"k": "north_rim",
-						"b": 350.0,
-						"s": 0.9,
-						"l": 0.0
-					},
-					{
-						"k": "sierra_crest",
-						"b": 400.0,
-						"s": 0.8,
+						"k": "high_sierra",
+						"b": 408.0,
+						"s": 0.7,
 						"l": 0.0
 					}
 				],
@@ -975,7 +1058,7 @@
 					{
 						"id": "wawona_dome",
 						"name": "Wawona Dome",
-						"k": "basket_dome",
+						"k": "wawona_dome",
 						"l": 1.0,
 						"s": 1.1,
 						"bearing": 382.0,
@@ -984,7 +1067,24 @@
 						"text": "The granite dome over the Wawona basin, across the meadow from the big trees."
 					}
 				],
-				"elevation": "Mariposa Grove"
+				"elevation": "Mariposa Grove",
+				"fore": "pines",
+				"ridges": "forest",
+				"tilt": 0.3,
+				"floor_marks": [
+					{
+						"k": "meadow",
+						"b": 336.0,
+						"d": 74,
+						"w": 86,
+						"h": 11
+					},
+					{
+						"k": "hotel",
+						"b": 350.0,
+						"d": 58
+					}
+				]
 			},
 			"quiz_target": "wawona_dome",
 			"spot": {
@@ -1050,7 +1150,7 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 100.0,
 						"s": 0.8,
 						"l": 0.0
@@ -1114,7 +1214,17 @@
 					}
 				],
 				"wrap": 0.0,
-				"elevation": "6,700 ft"
+				"elevation": "6,700 ft",
+				"fore": "slab",
+				"floor_marks": [
+					{
+						"k": "tarn",
+						"b": 214.0,
+						"d": 90,
+						"w": 14,
+						"h": 3
+					}
+				]
 			},
 			"quiz_target": "half_dome",
 			"spot": {
@@ -1167,7 +1277,7 @@
 				"from": 95.0,
 				"to": 405.0,
 				"wrap": 90.0,
-				"ground": "valley_forest",
+				"ground": "granite",
 				"density": [
 					[
 						95.0,
@@ -1196,13 +1306,13 @@
 				],
 				"backdrop": [
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 110.0,
 						"s": 1.0,
 						"l": 0.0
 					},
 					{
-						"k": "sierra_crest",
+						"k": "high_sierra",
 						"b": 395.0,
 						"s": 0.7,
 						"l": 0.0
@@ -1330,6 +1440,22 @@
 						"stat": "10,911 ft",
 						"mi": 7.2,
 						"text": "The spire on the skyline to the northeast, above Cathedral Lakes and the John Muir Trail."
+					}
+				],
+				"fore": "alpine",
+				"alpine": true,
+				"ridges": [
+					"granite",
+					"granite",
+					"forest"
+				],
+				"floor_marks": [
+					{
+						"k": "lake",
+						"b": 22.0,
+						"d": 44,
+						"w": 64,
+						"h": 7
 					}
 				]
 			},

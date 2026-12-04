@@ -29,6 +29,10 @@ signal finished
 
 const SCREEN := Vector2(480, 270)
 const TOP_BAR := 24.0
+## The sky picture (VistaArt.sky) is taller than the screen, its horizon at
+## the skyline's feet: where its top sits, and its height.
+const SKY_TOP := -80
+const SKY_H := 330
 const BOTTOM_BAR := 66.0
 const FADE := 0.6
 ## How long the view takes to rise, and how long it holds after the words.
@@ -196,10 +200,20 @@ func _build_words() -> void:
 ## speck stands: [code]figure[/code] is {"x", "down"}, a column of the
 ## landmark layer and how far down its face (0 the skyline, 1 its foot).
 func _paint() -> void:
-	var pal := ClimbSky.palette(float(spec.get("hour", 12.0)))
-	_sky = ImageTexture.create_from_image(ClimbSky.sky(pal, not spec.get("sun_behind", false)))
+	# (the vistas' painters, VistaArt: the banded sky with its clouds, the
+	# forested ridges, the haze, the Valley floor)
+	var hour := float(spec.get("hour", 12.0))
+	var pal := VistaArt.enrich(ClimbSky.palette(hour), int(spec.get("season", VistaArt.SUMMER)))
+	var seed_value := hash(spec.get("title", ""))
+	var day_t := clampf((hour - 5.5) / 15.0, 0.0, 1.0)
+	var sun := Vector2i(int(lerpf(440, 330, day_t)), int(150 - sin(day_t * PI) * 120) - SKY_TOP)
+	if spec.get("sun_behind", false):
+		# the sun's at your back: its warmth on the horizon, no disc
+		sun = Vector2i(240, 900)
+	_sky = ImageTexture.create_from_image(VistaArt.sky(pal, SCREEN.x, SKY_H, sun, Vector2i(410, 46 - SKY_TOP),
+		float(spec.get("cover", 0.25)), seed_value, 0))
 	var land := ClimbLandscape.build({"view": spec.get("view", []), "ground": spec.get("ground", "valley_forest"),
-		"alpine": spec.get("alpine", false)}, pal, hash(spec.get("title", "")))
+		"alpine": spec.get("alpine", false), "rich": true, "vantage": spec.get("vantage", "")}, pal, seed_value)
 	_layers.clear()
 	_falls = land.get("falls", []).duplicate() if spec.get("bright_falls", false) else []
 	for l: Dictionary in land.layers:
@@ -333,7 +347,7 @@ func _draw_picture() -> void:
 	if not _ready_to_draw:
 		c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
 		return
-	c.draw_texture(_sky, Vector2.ZERO)
+	c.draw_texture(_sky, Vector2(0, SKY_TOP))
 	var h := rise()
 	for i in _layers.size():
 		var l: Dictionary = _layers[i]

@@ -26,7 +26,10 @@ const SWEEP := 9.0
 ## How near the middle (UI px) a landmark comes to be named on the sweep.
 const NAME_REACH := 18.0
 const LENS_FULL := 340.0
-const BAND := Color(0.08, 0.06, 0.05, 0.7)
+## How far down the screen (UI px) the tallest landmark's top is kept, clear
+## of the title band.
+const TOP_CLEAR := 62.0
+const BAND := Color(0.08, 0.06, 0.05, 0.82)
 
 var vista: Dictionary = {}
 ## True once the sweep is done.
@@ -69,8 +72,22 @@ func _ready() -> void:
 	_from_x = half
 	_to_x = maxf(float(_width) - half, half)
 	pan_x = _from_x
-	tilt = 0.12
+	tilt = float(spec.get("tilt", 0.12))
 	_sweep_time = clampf(SWEEP * (_to_x - _from_x) / 900.0, 4.0, SWEEP)
+
+
+## Once the picture's painted: tip the view up until the tallest landmark is
+## clear of the band at the top.
+func _finish_painting() -> void:
+	super._finish_painting()
+	for step in 40:
+		var top := INF
+		for i in _targets.size():
+			if layer_of(i) < 3:
+				top = minf(top, anchor_on_screen(i).y)
+		if top >= TOP_CLEAR or tilt <= TILT_MIN:
+			break
+		tilt = maxf(tilt - 0.02, TILT_MIN)
 
 
 ## Anywhere on screen counts as "in the lens" here.
