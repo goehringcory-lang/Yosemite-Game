@@ -47,6 +47,12 @@ var _had_any := false
 func _ready() -> void:
 	z_index = 30
 	_rng.randomize()
+	# shaded by the sun like the scenery round them, not lifted half again
+	# as bright (lit_drawn.gdshader)
+	var lit := LitSprites.drawn_material(WildlifeSheet.PATH)
+	if lit:
+		material = lit
+		light_mask |= LitSprites.LIT_LAYER
 	add_to_group("photo_subjects")
 	var world := _world()
 	if world and world.has_signal("seam_crossed"):

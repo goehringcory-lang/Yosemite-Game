@@ -8,7 +8,10 @@ extends Node
 ## and _spawn_squirrel), so a shot only shows what really turns up there.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/wildlife_habits_shot.tscn
-## SHOT_ONLY=valley,river,high,coyote,bats picks some of them.
+## SHOT_ONLY=valley,river,high,coyote,bats,more_birds,bighorn,eyeshine picks
+## some of them (more_birds: the tanager, flicker, pileated, kingfisher,
+## towhee and grouse; bighorn: rams at Tioga Pass; eyeshine: a gray fox, a
+## deer, a bobcat and a porcupine after dark in your headlamp).
 
 var world: Node
 var dir := ""
@@ -24,7 +27,8 @@ func _ready() -> void:
 	dir = OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
 	Weather.today()
 	var only := OS.get_environment("SHOT_ONLY")
-	var shots := {"valley": _valley, "river": _river, "high": _high, "coyote": _coyote, "bats": _bats}
+	var shots := {"valley": _valley, "river": _river, "high": _high, "coyote": _coyote, "bats": _bats,
+		"more_birds": _more_birds, "bighorn": _bighorn, "eyeshine": _eyeshine}
 	for key: String in shots:
 		if only == "" or key in only.split(","):
 			await (shots[key] as Callable).call()
@@ -142,7 +146,88 @@ func _bats() -> void:
 	await _snap("habits_bats")
 
 
+func _more_birds() -> void:
+	await _go("upper_pines", "arrival", 8.0, GameClock.Season.SUMMER)
+	await _send({"pileated_woodpecker": 1, "western_tanager": 2, "northern_flicker": 2, "belted_kingfisher": 1})
+	await _snap("more_birds_valley")
+	await _go("el_portal", "arrival", 9.0, GameClock.Season.SPRING)
+	await _send({"spotted_towhee": 2, "belted_kingfisher": 1, "northern_flicker": 1})
+	await _snap("more_birds_el_portal")
+	await _go("crane_flat", "arrival", 8.0, GameClock.Season.SUMMER)
+	await _send({"sooty_grouse": 2, "western_tanager": 1, "northern_flicker": 1})
+	await _snap("more_birds_crane_flat")
+
+
+func _bighorn() -> void:
+	var at := await _go("tioga_pass", "arrival", 10.0, GameClock.Season.SUMMER)
+	var bighorns: Bighorns = world.find_children("*", "Bighorns", true, false)[0]
+	var walking := bighorns.add_group(at + Vector2(-220, -60), at + Vector2(600, -60), 0, 2, false)
+	walking.steps = 0.3
+	var grazing := bighorns.add_group(at + Vector2(140, 50), at + Vector2(600, 50))
+	grazing.state = "forage"
+	grazing.timer = 3.0
+	var looking := bighorns.add_group(at + Vector2(60, -120), at + Vector2(600, -120))
+	looking.state = "watch"
+	looking.facing = -1
+	for animal in bighorns.animals():
+		animal.queue_redraw()
+	await _snap("bighorn_tioga")
+
+
+## After dark with your headlamp on: eyes in the black.
+func _eyeshine() -> void:
+	if Gear.count("headlamp") == 0:
+		Gear.add("headlamp")
+	var at := await _go("el_portal", "arrival", 21.5, GameClock.Season.SUMMER)
+	var foxes: GrayFoxes = world.find_children("*", "GrayFoxes", true, false)[0]
+	var fox := foxes.add_group(at + Vector2(150, -40), at + Vector2(-600, -40))
+	fox.state = "watch"
+	fox.facing = -1
+	var trot := foxes.add_group(at + Vector2(-170, 70), at + Vector2(600, 70))
+	trot.steps = 0.2
+	var deer: Deer = world.find_children("*", "Deer", true, false)[0]
+	var doe := deer.add_group(at + Vector2(-120, -110), at + Vector2(600, -110), 0, 1, true)
+	doe.state = "watch"
+	doe.facing = 1
+	var bobcats: Bobcats = world.find_children("*", "Bobcats", true, false)[0]
+	var cat := bobcats.add_group(at + Vector2(250, 60), at + Vector2(-600, 60))
+	cat.steps = 0.1
+	for wanderers: Wanderers in [foxes, deer, bobcats]:
+		for animal in wanderers.animals():
+			animal.queue_redraw()
+	for i in 40:
+		await get_tree().process_frame
+	await _snap("eyeshine_el_portal")
+	at = await _go("crane_flat", "arrival", 20.8, GameClock.Season.SUMMER)
+	var porcupines: Porcupines = world.find_children("*", "Porcupines", true, false)[0]
+	var porky := porcupines.add_group(at + Vector2(90, 30), at + Vector2(600, 30))
+	porky.state = "watch"
+	porky.timer = 2.0
+	porky.facing = -1
+	var walker := porcupines.add_group(at + Vector2(-150, -50), at + Vector2(600, -50))
+	walker.steps = 0.3
+	for animal in porcupines.animals():
+		animal.queue_redraw()
+	for i in 40:
+		await get_tree().process_frame
+	await _snap("eyeshine_crane_flat")
+
+
 func _snap(shot_name: String) -> void:
 	for i in 8:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, shot_name])
+	if OS.get_environment("SHOT_COMPARE") == "":
+		return
+	# the same moment with the animals unlit, as they were drawn before
+	# lit_drawn.gdshader: <name>_unlit.png
+	var kept := {}
+	var drawers: Array = world.find_children("*", "Critters", true, false) + world.find_children("*", "Wanderer", true, false)
+	for node: CanvasItem in drawers:
+		kept[node] = node.material
+		node.material = null
+	for i in 4:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("%s/%s_unlit.png" % [dir, shot_name])
+	for node: CanvasItem in kept:
+		node.material = kept[node]

@@ -76,6 +76,33 @@ const BIRDS := {
 	# curls forward like a comma.
 	"quail": {"body": "7a6850", "head": "6a3c28", "breast": "7c8696", "wing": "7a6248", "tail": "5e6470", "beak": "1c1a1a", "size": [6.6, 5.2],
 		"face": "1c1a1a", "face_edge": "f2eee4", "topknot": "1c1a1a", "flank": "d8c48c", "scaled": "5a4630", "streaks": "f0ece0", "tail_len": 0.55, "tail_rise": -2.0, "hood": true},
+	# More of the park's birds, each true to its field marks.
+	# A western tanager (a male in spring): a flame-red face over a yellow
+	# body, a black back, wings and tail, and two pale wing bars.
+	"western_tanager": {"body": "f0cc3a", "head": "e2502e", "breast": "f4d64a", "wing": "1e1c22", "tail": "1e1c22", "beak": "c8b070", "size": [5.8, 4.0],
+		"mantle": "1e1c22", "wing_bars": "f4e88a", "face_blend": "f0cc3a", "tail_len": 0.9, "tail_rise": 1.5},
+	# A red-shafted northern flicker: a brown back barred black, a gray face
+	# with a red mustache (the male's), a black crescent bib on a buff breast
+	# spotted black, and salmon-red under the wings and tail in flight.
+	"northern_flicker": {"body": "9a7a5e", "head": "a8a29a", "breast": "e8d8c2", "wing": "8a6c52", "tail": "2a2420", "beak": "3a3434", "size": [7.0, 4.4],
+		"crown": "8a6a4e", "malar": "c83a30", "bib": "1e1a1a", "spots": "2a2420", "back_bars": "2a2420", "underwing": "e8785a", "long_beak": true, "tail_rise": 2.0},
+	# A pileated woodpecker, crow-sized: black, with a tall red crest, a white
+	# stripe from the bill down the neck, and white under the wings in flight.
+	"pileated_woodpecker": {"body": "1a1a20", "head": "1a1a20", "breast": "1e1e24", "wing": "16161c", "tail": "16161c", "beak": "5a5a5e", "size": [8.4, 5.0],
+		"crest": true, "crest_color": "d42a26", "neck_stripe": "f2f0ea", "malar": "d42a26", "underwing": "f2f0ea", "long_beak": true, "cling": true, "tail_rise": 2.5},
+	# A belted kingfisher: blue-gray and shaggy-crested, a huge dagger of a
+	# bill, a white collar, and a blue-gray band across a white breast.
+	"belted_kingfisher": {"body": "4e7090", "head": "48688a", "breast": "f2f0ea", "wing": "3e5e80", "tail": "3e5e80", "beak": "1e1e24", "size": [6.6, 4.6],
+		"crest": true, "collar": "f2f0ea", "band": "4e7090", "long_beak": true, "big_head": true, "tail_len": 0.7, "tail_rise": 2.0, "legs": 1, "bob": true},
+	# A spotted towhee: a black hood and back spotted white, rusty flanks, a
+	# white belly, a long black tail with white corners, and a red eye.
+	"spotted_towhee": {"body": "1e1c22", "head": "1e1c22", "breast": "f2eee4", "wing": "1e1c22", "tail": "1e1c22", "tail_edge": "f2eee4", "beak": "1e1c22", "size": [6.0, 4.2],
+		"hood": true, "flank": "c0662e", "breast_size": 0.5, "wing_spots": "f2eee4", "eye": "c8282a", "tail_len": 1.2, "tail_rise": 2.5},
+	# A sooty grouse (a cock): big and dusky gray, mottled brown on the wings,
+	# a black tail with a pale gray band at the tip, and a yellow-orange comb
+	# over the eye.
+	"sooty_grouse": {"body": "5c5e66", "head": "54565e", "breast": "6a6c74", "wing": "6a5a48", "tail": "26262c", "tail_edge": "a8a8ac", "beak": "2a2a2a", "size": [9.0, 6.4],
+		"comb": "f0a030", "mottle": "8a7458", "tail_len": 0.6, "tail_rise": 0.0},
 }
 ## Birds you only hear, a single picture each (standing; the swift flying).
 const HEARD_BIRDS := {
@@ -119,6 +146,10 @@ func _init() -> void:
 	_frog(_cell("sierran_treefrog", 0), {"skin": "6aa848", "belly": "d8d8b0", "mask": "1e1a16"})
 	_frog(_cell("yosemite_toad", 0), {"skin": "7a7a4a", "belly": "d0c8a0", "blotch": "2a2a1e", "toad": true})
 	_horned_owl(_cell("great_horned_owl", 0))
+	for frame in 6:
+		_fox(frame, _cell("gray_fox", frame))
+		_bighorn(frame, _cell("bighorn_sheep", frame))
+		_porcupine(frame, _cell("porcupine", frame))
 	_fish(_cell("rainbow_trout", 0), {"back": "5e6e44", "side": "b8bca0", "stripe": "d8788a", "belly": "e6e8e2", "spots": true})
 	_fish(_cell("sacramento_sucker", 0), {"back": "5a5038", "side": "8a7c58", "belly": "d8d0b0", "sucker": true})
 	im.save_png(OUT)
@@ -332,6 +363,8 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 	var body_y := FOOT - legs - ry + 0.5 if not flying else FOOT - 5.0 - ry
 	var cx := 19.0
 	var hr := clampf(rx * 0.56, 2.8, 3.9)
+	if look.get("big_head", false):
+		hr = 4.2 # a kingfisher's: too big for the bird
 	# the tail, behind
 	var tl: float = look.get("tail_len", 1.0)
 	var rise: float = look.get("tail_rise", 4.0) + (2.0 if bob else 0.0)
@@ -356,9 +389,15 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 	if look.has("mantle"):
 		blob(o, cx + rx * 0.2, body_y - ry * 0.45, rx * 0.6, ry * 0.6, Color(look.mantle))
 	if look.get("crest", false):
-		# a jay's crest: tall, pointed, raked back
-		poly(o, PackedVector2Array([head + Vector2(-2.5, -1), head + Vector2(-5.5, -8.5), head + Vector2(-3.5, -7.5), head + Vector2(1.5, -2.5)]), Color(look.head))
+		# a jay's crest: tall, pointed, raked back (a kingfisher's ragged, a
+		# pileated's a red flame)
+		var crest_color := Color(look.get("crest_color", look.head))
+		poly(o, PackedVector2Array([head + Vector2(-2.5, -1), head + Vector2(-5.5, -8.5), head + Vector2(-3.5, -7.5), head + Vector2(1.5, -2.5)]), crest_color)
+		if look.get("big_head", false):
+			poly(o, PackedVector2Array([head + Vector2(-3.5, -1), head + Vector2(-7.0, -5.5), head + Vector2(-2.0, -3.5)]), crest_color)
 	blob(o, head.x, head.y, hr, hr * 0.94, Color(look.head))
+	if look.has("crest_color"):
+		blob(o, head.x - 0.6, head.y - 1.8, hr * 0.8, hr * 0.5, Color(look.crest_color))
 	if look.has("face"):
 		blob(o, head.x + 1.2, head.y + 0.8, hr * 0.62, hr * 0.55, Color(look.face))
 	if look.has("cap"):
@@ -370,6 +409,10 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 		px(o, int(head.x) + 2, int(head.y) + 3, Color(look.throat))
 	if look.has("throat_patch"):
 		blob(o, head.x + 1.0, head.y + 2.2, 2.0, 1.6, Color(look.throat_patch))
+	if look.has("collar"):
+		# a white collar right round the neck, under the big head
+		blob(o, head.x - 0.5, head.y + hr * 0.9, hr * 0.8, 1.4, Color(look.collar))
+
 	# the wing: folded on the side, or beating
 	var wing := Color(look.wing)
 	match frame:
@@ -383,7 +426,10 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 			if look.has("patch"):
 				blob(o, cx - 0.5, body_y - 7, 1.2, 1.2, Color(look.patch))
 		3:
-			poly(o, PackedVector2Array([Vector2(cx - 4, body_y), Vector2(cx - 3, body_y + 8), Vector2(cx + 2, body_y + 7), Vector2(cx + 2, body_y)]), wing.darkened(0.1))
+			# the downstroke shows the underwing: a flicker's flash of salmon,
+			# a pileated's of white
+			var under := Color(look.underwing) if look.has("underwing") else wing.darkened(0.1)
+			poly(o, PackedVector2Array([Vector2(cx - 4, body_y), Vector2(cx - 3, body_y + 8), Vector2(cx + 2, body_y + 7), Vector2(cx + 2, body_y)]), under)
 			if look.has("patch"):
 				blob(o, cx - 0.5, body_y + 4, 1.2, 1.2, Color(look.patch))
 	if look.has("plume"):
@@ -431,18 +477,61 @@ func _bird(look: Dictionary, frame: int, o: Vector2i) -> void:
 	if look.has("brow"):
 		px(o, int(head.x) + 1, int(head.y) - 3, Color(look.brow))
 		px(o, int(head.x) + 2, int(head.y) - 2, Color(look.brow))
-	px(o, int(head.x) + 1, int(head.y) - 1, EYE)
+	if look.has("back_bars") and not flying:
+		# fine black bars across a flicker's brown back and wings
+		for i in 4:
+			var bx := int(cx - rx * 0.6) + i * 3
+			px(o, bx, int(body_y - ry * 0.55), Color(look.back_bars))
+			px(o, bx + 1, int(body_y - ry * 0.2), Color(look.back_bars))
+	if look.has("spots") and not flying:
+		# black spots down the buff breast
+		for p: Vector2i in [Vector2i(2, 1), Vector2i(4, 2), Vector2i(1, 3), Vector2i(3, 4), Vector2i(5, 0)]:
+			px(o, int(cx) + p.x, int(body_y) + p.y, Color(look.spots))
+	if look.has("bib") and not flying and frame != 1:
+		# a crescent of black across the top of the breast
+		for i in 4:
+			px(o, int(head.x) - 2 + i, int(head.y + hr) + (1 if i in [0, 3] else 2), Color(look.bib))
+	if look.has("mottle") and not flying:
+		# a grouse's brown-mottled wing coverts and flanks
+		for p: Vector2i in [Vector2i(-6, -1), Vector2i(-4, 0), Vector2i(-2, -2), Vector2i(0, 0), Vector2i(-5, 2), Vector2i(-1, 2), Vector2i(2, 3), Vector2i(-3, 3)]:
+			px(o, int(cx) + p.x, int(body_y) + p.y, Color(look.mottle))
+		for i in 3:
+			px(o, int(cx - 2) + i * 3, int(body_y + ry * 0.6), Color("eeeae0"))
+	if look.has("wing_spots") and not flying:
+		# a towhee's white spots on the black back and wing
+		for p: Vector2i in [Vector2i(-4, -2), Vector2i(-2, -1), Vector2i(-5, 0), Vector2i(-1, 1), Vector2i(-3, 1)]:
+			px(o, int(cx) + p.x, int(body_y) + p.y, Color(look.wing_spots))
+	if look.has("band") and not flying:
+		# a kingfisher's blue-gray band across the white breast
+		for i in 4:
+			px(o, int(cx + rx * 0.55) + i - 1, int(body_y - ry * 0.3) + (1 if i == 0 else 0), Color(look.band))
+	if look.has("neck_stripe"):
+		# white from the bill down the side of the neck
+		for i in 4:
+			px(o, int(head.x) - 1 + (1 if i == 0 else 0) - i / 3, int(head.y) + 1 + i, Color(look.neck_stripe))
+	if look.has("malar"):
+		# the mustache, from the base of the bill back under the eye
+		px(o, int(head.x) + 2, int(head.y) + 1, Color(look.malar))
+		px(o, int(head.x) + 1, int(head.y) + 1, Color(look.malar))
+	px(o, int(head.x) + 1, int(head.y) - 1, Color(look.eye) if look.has("eye") else EYE)
+	if look.has("comb"):
+		# a grouse's bare comb over the eye
+		px(o, int(head.x), int(head.y) - 2, Color(look.comb))
+		px(o, int(head.x) + 1, int(head.y) - 2, Color(look.comb))
+		px(o, int(head.x) + 2, int(head.y) - 2, Color(look.comb))
 	if look.has("face") and not look.has("cap"):
 		px(o, int(head.x) + 1, int(head.y) - 1, Color("5a3a2a")) # an eye in a black face
 	if look.get("eye_ring", false):
 		px(o, int(head.x) + 1, int(head.y) - 2, GLINT)
 		px(o, int(head.x) + 1, int(head.y), GLINT)
-	if bob:
+	if bob and not look.get("big_head", false):
 		px(o, int(head.x) + 1, int(head.y) - 1, GLINT) # the dipper's white eyelid
 	if look.has("cap"):
 		px(o, int(head.x) + 1, int(head.y) - 1, Color("f4f0d8")) # a woodpecker's pale eye
 		px(o, int(head.x) + 2, int(head.y) - 1, EYE)
 	var beak_len := 4 if look.get("long_beak", false) else (2 if hr < 3.2 else 3)
+	if look.get("big_head", false):
+		beak_len = 6
 	var bx0 := int(head.x + hr)
 	for i in beak_len:
 		px(o, bx0 + i, int(head.y) + (i / 2 if frame == 1 else 0), Color(look.beak))
@@ -479,6 +568,10 @@ func _cling(look: Dictionary, drumming: bool, o: Vector2i) -> void:
 		blob(o, head.x - 0.6, head.y - 2.2, 2.6, 1.5, Color(look.cap))
 	if look.has("crown"):
 		blob(o, head.x - 1.8, head.y - 1.6, 2.0, 1.4, Color(look.crown))
+	if look.has("crest_color"):
+		# a pileated's red crest, raked back off the crown
+		poly(o, PackedVector2Array([head + Vector2(-1.5, -1.0), head + Vector2(-5.0, -5.5), head + Vector2(-2.0, -5.0), head + Vector2(2.0, -2.5)]), Color(look.crest_color))
+		blob(o, head.x - 0.4, head.y - 1.8, 2.8, 1.6, Color(look.crest_color))
 	if look.has("patch"):
 		px(o, int(cx) - 2, int(cy) + 2, Color(look.patch))
 		px(o, int(cx) - 2, int(cy) + 3, Color(look.patch))
@@ -489,6 +582,12 @@ func _cling(look: Dictionary, drumming: bool, o: Vector2i) -> void:
 		px(o, int(head.x) + 2, int(head.y) - 1, EYE)
 	for i in 3:
 		px(o, int(head.x) + 4 + i, int(head.y), Color(look.beak))
+	if look.has("neck_stripe"):
+		for i in 4:
+			px(o, int(head.x) + 1 - i / 2, int(head.y) + 1 + i, Color(look.neck_stripe))
+	if look.has("malar"):
+		px(o, int(head.x) + 2, int(head.y) + 1, Color(look.malar))
+		px(o, int(head.x) + 3, int(head.y) + 1, Color(look.malar))
 	# the feet, gripping the bark
 	px(o, int(cx + rx) + 1, int(cy) + 1, Color("3a3030"))
 	px(o, int(cx + rx) + 1, int(cy) + 4, Color("3a3030"))
@@ -743,16 +842,18 @@ func _bobcat(frame: int, o: Vector2i) -> void:
 	var front := true
 	match frame:
 		0, 1, 2:
-			var stride: int = [2, 0, -2][frame]
-			leg(o, 10 - stride, 20, FOOT, 2, legs.darkened(0.2))
-			leg(o, 25 + stride, 20, FOOT, 2, legs.darkened(0.2))
-			_bob_tail(o, Vector2(8, 17))
+			# a padding walk: the legs swing in diagonal pairs (they used to
+			# stand straight in every frame, so the cat slid along)
+			var stride: int = [3, 0, -3][frame]
+			_stout_leg(o, Vector2(10, 21), Vector2(10 - stride, FOOT), legs.darkened(0.2), legs.darkened(0.45))
+			_stout_leg(o, Vector2(24, 21), Vector2(24 + stride, FOOT), legs.darkened(0.2), legs.darkened(0.45))
+			_bob_tail(o, Vector2(8, 17 + (1 if frame == 1 else 0)))
 			blob(o, 12.0, 19.5, 4.6, 4.4, coat)
-			blob(o, 19.0, 20.0, 8.0, 3.8, coat)
+			blob(o, 19.0, 20.0 + (0.5 if frame == 1 else 0.0), 8.0, 3.8, coat)
 			blob(o, 25.5, 19.5, 4.0, 4.6, coat)
 			blob(o, 19.0, 23.0, 6.0, 1.4, belly)
-			leg(o, 12 + stride, 21, FOOT, 2, legs)
-			leg(o, 26 - stride, 21, FOOT, 2, legs)
+			_stout_leg(o, Vector2(12, 22), Vector2(12 + stride, FOOT), legs, legs.darkened(0.3))
+			_stout_leg(o, Vector2(26, 22), Vector2(26 - stride, FOOT), legs, legs.darkened(0.3))
 			head = Vector2(31.0, 15.0 + (1.0 if frame == 1 else 0.0))
 		3:
 			# low to the ground, shoulders up, head out, every step slow
@@ -1096,3 +1197,274 @@ func _fish(o: Vector2i, look: Dictionary) -> void:
 	if look.get("sucker", false):
 		px(o, 31, int(cy) + 2, Color("c8a888"))
 		px(o, 30, int(cy) + 3, Color("c8a888"))
+
+
+# ------------------------------------------------------------- gray fox, bighorn, porcupine
+
+## A gray fox: small and short-legged next to a coyote, grizzled silver-gray
+## on the back, rusty orange down the neck, the sides and the legs, a white
+## throat and cheeks, a black streak from the eye to the muzzle, and a long
+## bushy tail with a black stripe along its top and a black tip. 0 and 2
+## trotting, 1 the legs passing, 3 nose down in the leaf litter, 4 looking
+## at you, 5 sitting.
+func _fox(frame: int, o: Vector2i) -> void:
+	var coat := Color("8e9094")
+	var rust := Color("b8703a")
+	var pale := Color("f0ece4")
+	var dark := Color("2a2626")
+	var tail_look := {"tail": "8a8a8e", "fringe": "b0703e"}
+	var head := Vector2(29.0, 15.0)
+	var nose := Vector2(5.5, 1.5)
+	var front := false
+	match frame:
+		0, 1, 2, 3, 4:
+			var stride: int = [3, 0, -3, 0, 0][frame]
+			tail(o, Vector2(10, 19), Vector2(5, 20), Vector2(1, 22), 2.3, tail_look)
+			# the black stripe down the top of the tail and its black tip
+			line(o, Vector2(9, 17), Vector2(3, 19), dark)
+			blob(o, 1.5, 22.0, 1.6, 1.6, dark)
+			_slim_leg(o, Vector2(12, 22), Vector2(12 + stride, FOOT), rust.darkened(0.3))
+			_slim_leg(o, Vector2(23, 22), Vector2(23 - stride, FOOT), rust.darkened(0.3))
+			blob(o, 13.0, 20.0, 4.0, 3.6, coat)
+			blob(o, 18.0, 20.0, 6.6, 3.0, coat)
+			blob(o, 23.0, 19.6, 4.0, 3.8, coat)
+			blob(o, 18.0, 22.2, 6.2, 1.2, rust)
+			blob(o, 19.0, 23.0, 4.0, 0.9, pale)
+			_slim_leg(o, Vector2(14, 23), Vector2(14 - stride, FOOT), rust.darkened(0.1))
+			_slim_leg(o, Vector2(25, 23), Vector2(25 + stride, FOOT), rust.darkened(0.1))
+			if frame == 3:
+				head = Vector2(30.0, 22.0)
+				nose = Vector2(4.0, 4.5)
+			elif frame == 4:
+				head = Vector2(28.0, 14.0)
+				front = true
+			elif frame == 1:
+				head.y += 1.0
+			for i in 3:
+				var t := i / 2.0
+				blob(o, lerpf(24.5, head.x - 1.5, t), lerpf(18.0, head.y + 1.0, t), 2.6, 2.6, rust if i > 0 else coat)
+		5:
+			tail(o, Vector2(14, 28), Vector2(9, 29), Vector2(4, 28), 2.2, tail_look)
+			line(o, Vector2(13, 27), Vector2(6, 27), dark)
+			blob(o, 3.5, 28.0, 1.6, 1.4, dark)
+			blob(o, 17.0, 25.5, 5.0, 4.4, coat)
+			blob(o, 20.5, 20.0, 3.8, 5.6, coat)
+			blob(o, 22.0, 21.0, 1.8, 4.2, pale)
+			blob(o, 19.0, 26.0, 3.0, 2.6, rust)
+			leg(o, 21, 23, FOOT, 2, rust.darkened(0.1))
+			leg(o, 23, 23, FOOT, 2, rust)
+			head = Vector2(23.0, 12.5)
+	# grizzle: the black-and-white banded guard hairs along the back
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 91 + frame
+	for i in 26:
+		var p := Vector2(rng.randf_range(9, 27), rng.randf_range(14, 22))
+		var c := im.get_pixel(o.x + int(p.x), o.y + int(p.y))
+		if c.is_equal_approx(coat.lightened(0.18)) or c.is_equal_approx(coat.lightened(0.07)) or c.is_equal_approx(coat):
+			px(o, int(p.x), int(p.y), dark if i % 2 else coat.lightened(0.3))
+	if front:
+		poly(o, PackedVector2Array([head + Vector2(-4.0, -1), head + Vector2(-4.0, -6), head + Vector2(-1.0, -3)]), coat.darkened(0.1))
+		poly(o, PackedVector2Array([head + Vector2(4.0, -1), head + Vector2(4.0, -6), head + Vector2(1.0, -3)]), coat)
+		blob(o, head.x, head.y, 3.6, 3.0, coat)
+		blob(o, head.x - 2.6, head.y + 1.8, 1.4, 1.4, pale)
+		blob(o, head.x + 2.6, head.y + 1.8, 1.4, 1.4, pale)
+		blob(o, head.x, head.y + 2.4, 1.6, 1.8, pale)
+	else:
+		var tip := head + nose
+		var across := Vector2(-nose.y, nose.x).normalized()
+		var up := -across if across.y > 0.0 else across
+		poly(o, PackedVector2Array([head - nose.normalized() * 2.0 + up * 1.0, head - nose.normalized() * 1.5 + up * 6.0, head + up * 2.0]), coat.darkened(0.15))
+		poly(o, PackedVector2Array([head - nose.normalized() * 0.5 + up * 1.5, head + nose.normalized() * 0.5 + up * 6.5, head + nose.normalized() * 2.0 + up * 2.0]), coat)
+		blob(o, head.x, head.y, 3.2, 2.8, coat)
+		poly(o, PackedVector2Array([head + across * 1.8 + nose * 0.2, tip + across * 0.8, tip - across * 0.7, head - across * 1.6 + nose * 0.2]), coat.lightened(0.05))
+		# the white cheek and throat
+		blob(o, head.x + nose.x * 0.3, head.y + 2.0, 2.0, 1.2, pale)
+	outline(o)
+	if front:
+		px(o, int(head.x) - 2, int(head.y) - 1, EYE)
+		px(o, int(head.x) + 1, int(head.y) - 1, EYE)
+		px(o, int(head.x) - 2, int(head.y), dark)
+		px(o, int(head.x) + 2, int(head.y), dark)
+		px(o, int(head.x) - 1, int(head.y) + 3, NOSE)
+		px(o, int(head.x), int(head.y) + 3, NOSE)
+	else:
+		var tip := head + nose
+		var eye := Vector2(head.x + nose.normalized().x * 1.5, head.y + nose.normalized().y * 1.5 - 1.0)
+		px(o, int(eye.x), int(eye.y), EYE)
+		# the black streak from the eye down the muzzle
+		line(o, eye + Vector2(1, 1), eye.lerp(tip, 0.6) + Vector2(0, 1), dark)
+		px(o, int(tip.x), int(tip.y), NOSE)
+
+
+## A Sierra Nevada bighorn ram: stocky and brown-gray, a big white rump
+## patch, a white muzzle and belly, the backs of the legs white, and heavy
+## horns curling back, down and round past the eye. 0 and 2 walking, 1 the
+## legs passing, 3 grazing, head down, 4 looking at you, 5 springing up the
+## rocks.
+func _bighorn(frame: int, o: Vector2i) -> void:
+	var coat := Color("6e5c48")
+	var pale := Color("ece6da")
+	var horn := Color("cfc09a")
+	var hoof := Color("2a2420")
+	var head := Vector2(30.0, 10.0)
+	var down := false
+	var front := false
+	match frame:
+		0, 1, 2, 3, 4:
+			var stride: int = [2, 0, -2, 0, 0][frame]
+			# the far legs, the body, then the near legs
+			_stout_leg(o, Vector2(9, 19), Vector2(9 + stride, FOOT), coat.darkened(0.3), hoof)
+			_stout_leg(o, Vector2(24, 19), Vector2(24 - stride, FOOT), coat.darkened(0.3), hoof)
+			blob(o, 11.0, 16.0, 5.0, 5.0, coat)
+			blob(o, 17.5, 16.5, 8.0, 4.6, coat)
+			blob(o, 24.0, 15.5, 5.0, 5.4, coat)
+			blob(o, 17.5, 20.0, 6.4, 1.5, pale) # the white belly
+			blob(o, 7.5, 15.0, 2.4, 3.6, pale) # the rump patch
+			blob(o, 6.5, 13.0, 1.2, 1.4, coat.darkened(0.35)) # the short dark tail
+			_stout_leg(o, Vector2(11, 20), Vector2(11 - stride, FOOT), coat.darkened(0.1), hoof)
+			_stout_leg(o, Vector2(26, 20), Vector2(26 + stride, FOOT), coat.darkened(0.1), hoof)
+			if frame == 3:
+				head = Vector2(32.0, 21.0)
+				down = true
+			elif frame == 4:
+				head = Vector2(28.0, 9.0)
+				front = true
+			elif frame == 1:
+				head.y += 1.0
+			# a thick neck
+			for i in 3:
+				var t := i / 2.0
+				blob(o, lerpf(25.5, head.x - 1.0, t), lerpf(13.0, head.y + 1.5, t), 3.4, 3.4, coat)
+		5:
+			# springing up a ledge: hind legs pushing off, forelegs tucked
+			_stout_leg(o, Vector2(9, 18), Vector2(5, FOOT - 1), coat.darkened(0.3), hoof)
+			blob(o, 12.0, 15.0, 5.0, 4.8, coat)
+			blob(o, 18.5, 13.5, 8.0, 4.4, coat)
+			blob(o, 25.0, 11.0, 5.0, 5.0, coat)
+			blob(o, 18.5, 17.0, 6.0, 1.4, pale)
+			blob(o, 8.5, 14.0, 2.4, 3.4, pale)
+			_stout_leg(o, Vector2(11, 18), Vector2(6, FOOT), coat.darkened(0.1), hoof)
+			_stout_leg(o, Vector2(26, 14), Vector2(31, 18), coat.darkened(0.1), hoof)
+			_stout_leg(o, Vector2(24, 14), Vector2(29, 19), coat.darkened(0.3), hoof)
+			head = Vector2(31.0, 6.0)
+			for i in 2:
+				blob(o, lerpf(27.0, head.x - 1.0, i), lerpf(9.0, head.y + 1.5, i), 3.2, 3.2, coat)
+	# the face: a blocky head and a pale muzzle, then the horns over it
+	if front:
+		blob(o, head.x, head.y, 3.2, 3.6, coat)
+		blob(o, head.x, head.y + 2.6, 2.0, 1.8, pale)
+		# the horns, out from the crown and curling down past each ear
+		for side in [-1.0, 1.0]:
+			var center := head + Vector2(side * 3.6, -0.5)
+			for i in 8:
+				var a: float = -PI / 2.0 + side * i * 0.5
+				var p := center + Vector2(cos(a), sin(a)) * (3.0 - i * 0.1)
+				blob(o, p.x, p.y, 1.8 - i * 0.12, 1.8 - i * 0.12, horn if i < 6 else horn.darkened(0.15))
+	else:
+		var muzzle := Vector2(4.0, 1.0) if not down else Vector2(2.5, 3.5)
+		blob(o, head.x + 1.0, head.y, 3.0, 2.7, coat)
+		blob(o, head.x + 1.0 + muzzle.x, head.y + muzzle.y, 2.2, 1.9, pale)
+		# the horn: from the crown back, down behind the jaw and forward
+		# round under the eye, heavy at the base and tapering
+		for i in 10:
+			var p := _horn_point(head, down, i)
+			blob(o, p.x, p.y, 1.7 - i * 0.09, 1.7 - i * 0.09, horn if i < 7 else horn.darkened(0.12))
+		# the ear, inside the curl
+		var ear := _horn_point(head, down, 0).lerp(_horn_point(head, down, 5), 0.5)
+		blob(o, ear.x, ear.y, 1.0, 1.0, coat.darkened(0.1))
+	outline(o)
+	if front:
+		px(o, int(head.x) - 2, int(head.y) - 1, EYE)
+		px(o, int(head.x) + 1, int(head.y) - 1, EYE)
+		px(o, int(head.x) - 1, int(head.y) + 3, NOSE)
+		px(o, int(head.x), int(head.y) + 3, NOSE)
+	else:
+		px(o, int(head.x) + 2, int(head.y) - 1, EYE)
+		var muzzle := Vector2(4.0, 1.0) if not down else Vector2(2.5, 3.5)
+		px(o, int(head.x + muzzle.x) + 2, int(head.y + muzzle.y), NOSE)
+		# rings on the horn
+		for i in [2, 4, 6]:
+			var p := _horn_point(head, down, i)
+			px(o, int(p.x), int(p.y), horn.darkened(0.35))
+			px(o, int(p.x) + 1, int(p.y), horn.darkened(0.35))
+
+
+## A point [param i] (0 at the base, 9 at the tip) along a ram's horn, curling
+## from the crown back, down behind the jaw and forward under the eye.
+func _horn_point(head: Vector2, down: bool, i: int) -> Vector2:
+	var center := head + (Vector2(-1.0, 0.5) if not down else Vector2(-0.5, 0.0))
+	var a := -PI * 0.35 - i * 0.55
+	var r := 4.6 - i * 0.12
+	return center + Vector2(cos(a), sin(a)) * r
+
+
+## A sturdy leg from [param top] to [param foot], three pixels wide at the
+## top and two at the hoof, with a dark hoof.
+func _stout_leg(o: Vector2i, top: Vector2, foot: Vector2, color: Color, hoof: Color) -> void:
+	var n := int(maxf(absf(foot.y - top.y), absf(foot.x - top.x)))
+	for i in n + 1:
+		var t := float(i) / maxi(n, 1)
+		var p := top.lerp(foot, t)
+		px(o, int(p.x), int(p.y), color.lightened(0.08))
+		px(o, int(p.x) + 1, int(p.y), color)
+		if t < 0.45:
+			px(o, int(p.x) + 2, int(p.y), color.darkened(0.08))
+	px(o, int(foot.x), int(foot.y), hoof)
+	px(o, int(foot.x) + 1, int(foot.y), hoof)
+
+
+## A porcupine: a dark brown-black mound on short legs, a coat of long
+## quills tipped pale yellow, a small blunt face and a thick spiked tail.
+## 0 and 2 waddling, 1 between, 3 nibbling, head down, 4 looking at you,
+## 5 quills up, back turned, tail lashing.
+func _porcupine(frame: int, o: Vector2i) -> void:
+	var fur := Color("3a3028")
+	var quill := Color("d8c890")
+	var face := Color("4a3c30")
+	var cy := 22.0
+	var head := Vector2(29.0, 24.0)
+	var bristle := frame == 5
+	var sway: int = [1, 0, -1, 0, 0, 0][frame]
+	if frame == 3:
+		head = Vector2(30.0, 27.0)
+	elif frame == 4:
+		head = Vector2(28.0, 22.0)
+	# the legs, short and bowed, the body, the tail
+	leg(o, 13 + sway, int(cy) + 3, FOOT, 2, fur.darkened(0.3))
+	leg(o, 24 - sway, int(cy) + 3, FOOT, 2, fur.darkened(0.3))
+	poly(o, PackedVector2Array([Vector2(9, cy + 2), Vector2(3, cy + 5 - (4 if bristle else 0)), Vector2(4, cy + 7 - (4 if bristle else 0)), Vector2(10, cy + 5)]), fur)
+	var hump := 9.5 if bristle else 7.5
+	blob(o, 18.0, cy, 10.0, hump, fur)
+	blob(o, 18.5, cy + 4.0, 7.5, 2.4, fur.lightened(0.06))
+	leg(o, 15 - sway, int(cy) + 4, FOOT, 2, fur.darkened(0.15))
+	leg(o, 26 + sway, int(cy) + 4, FOOT, 2, fur.darkened(0.15))
+	# the head
+	blob(o, head.x, head.y, 3.4, 3.0, face)
+	blob(o, head.x + 2.2, head.y + 0.6, 1.8, 1.6, face.lightened(0.1))
+	outline(o)
+	# the quills: pale-tipped spikes standing out over the back, longer and
+	# straight up when it's alarmed
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23 + frame
+	var count := 22 if bristle else 16
+	for i in count:
+		var a := lerpf(PI * 1.05, PI * 1.92, float(i) / (count - 1)) + rng.randf_range(-0.06, 0.06)
+		var root := Vector2(18.0 + cos(a) * 8.0, cy + sin(a) * (hump - 1.5))
+		var length := rng.randf_range(3.0, 4.5) * (1.4 if bristle else 1.0)
+		var dir := Vector2(cos(a), sin(a)).rotated(-0.35 if not bristle else 0.0)
+		var tip := root + dir * length
+		line(o, root, tip, fur.lightened(0.15))
+		px(o, int(tip.x), int(tip.y), quill)
+	for i in 10:
+		var p := Vector2(rng.randf_range(10, 26), rng.randf_range(cy - hump + 2, cy + 2))
+		if im.get_pixel(o.x + int(p.x), o.y + int(p.y)).a > 0.5:
+			px(o, int(p.x), int(p.y), quill.darkened(0.2))
+	if frame == 4:
+		px(o, int(head.x) - 1, int(head.y) - 1, EYE)
+		px(o, int(head.x) + 2, int(head.y) - 1, EYE)
+		px(o, int(head.x) + 1, int(head.y) + 1, NOSE)
+	else:
+		px(o, int(head.x) + 1, int(head.y) - 1, EYE)
+		px(o, int(head.x) + 4, int(head.y) + 1, NOSE)
+	if frame == 3:
+		px(o, int(head.x) + 5, int(head.y) + 2, Color("6a8a3a")) # a green shoot
