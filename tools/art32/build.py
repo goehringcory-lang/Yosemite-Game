@@ -32,9 +32,9 @@ BASE_REV = "293679d"
 
 # category -> path globs (relative to the project), in upgrade order.
 CATEGORIES: dict[str, list[str]] = {
+    # People (player.png, npcs/*.png) are no longer made here: tools/npcgen
+    # writes them finished, through PersonPass (scripts/player/person_pass.gd).
     "characters": [
-        "assets/sprites/player.png",
-        "assets/sprites/npcs/*.png",
         "assets/sprites/critters.png",
     ],
     "terrain": [

@@ -1,26 +1,30 @@
 extends SceneTree
-## Draws the placeholder pixel art for every person in the game: one 208×96
+## Draws the pixel art for every person in the game: one finished 448x192
 ## sheet per character, in the same layout as assets/sprites/player.png
-## (16×24 frames; rows down / up / left / right, and a column per pose in
-## COLUMNS: stand, the two walking steps, a blink, two running strides,
-## crouching, arms up, reaching out, carrying someone on your back (standing
-## and two steps) and talking). The first three columns are the original
-## stand / step A / step B, so a sheet cut down to them still works. Also draws the player sheet (assets/sprites/player.png), the icons
-## for story items (assets/sprites/story_items.png) and a preview lineup of the
-## whole cast (docs/cast_lineup.png).
+## (32x48 frames; rows down / up / left / right, and a column per pose in
+## FigurePainter.COLUMNS: stand, the two walking steps, a blink, two running
+## strides, crouching, arms up, reaching out, carrying someone on your back
+## (standing and two steps) and talking, then the breathing column). Each is
+## painted at 16px by FigurePainter and finished by PersonPass (see
+## FigurePainter.paint), so the sheets need no tools/art32 pass. Also draws
+## the player sheet (assets/sprites/player.png), the 16px icons for story
+## items (assets/sprites/story_items.png: run tools/art32/upgrade.py on it)
+## and a preview lineup of the whole cast (docs/cast_lineup.png).
 ##
 ##   godot --headless --path . -s res://tools/npcgen/npcgen.gd
+##   godot --headless --path . -s res://tools/npcgen/npcgen.gd -- hsc_may_lake_cook player
+##                                           # just these looks (and the player)
 ##   godot --headless --path . --import      # so Godot picks up new PNGs
 ##
 ## Each look is a Dictionary in tools/npcgen/looks.gd. Replace any PNG with
 ## hand-drawn art in the same layout at any time; the game only reads the PNG.
 ##
-## Style: a big head (hair included ~10 px), 2 px eyes with a light glint, a
-## blush and 1 px nose and mouth. Front views get explicit 3-tone clothes and
-## skin; every view is then lit from the upper left in screen space, so right
-## views are drawn mirrored but shaded the same way. The outline is a dark
-## shade of the touching colour, lighter on top and left. On step frames the
-## upper body rises 1 px, and a soft oval shadow sits under the feet.
+## Style: a big head (hair included ~10 px at 16px), eyes with a glint, a
+## blush and a nose and mouth. Front views get explicit 3-tone clothes and
+## skin; PersonPass then lights every view from the upper left at 32px, lines
+## the parts that overlap (arms over the body, hair against the face) and
+## rims the figure in a dark ink of its own colors. On step frames the upper
+## body rises, the feet stay on the ground.
 
 const Looks = preload("res://tools/npcgen/looks.gd")
 const FW := FigurePainter.FW
@@ -33,16 +37,23 @@ const LINEUP_PNG := "res://docs/cast_lineup.png"
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
-	var painter := ItemPainter.new()
 	var sheets: Array[Image] = []
+	var only := OS.get_cmdline_user_args()
 	for id: String in Looks.LOOKS:
-		var sheet := painter.draw_sheet(Looks.LOOKS[id])
+		if not only.is_empty() and id not in only:
+			continue
+		var sheet := CharacterSheet.with_breath(FigurePainter.paint(Looks.LOOKS[id]))
 		sheet.save_png(ProjectSettings.globalize_path(OUT_DIR + id + ".png"))
 		sheets.append(sheet)
 		print("drew ", id)
-	painter.draw_sheet(Looks.PLAYER).save_png(ProjectSettings.globalize_path(PLAYER_PNG))
-	painter.draw_items().save_png(ProjectSettings.globalize_path(ITEMS_PNG))
-	draw_lineup(sheets).save_png(ProjectSettings.globalize_path(LINEUP_PNG))
+	if not only.is_empty() and "player" not in only:
+		print("done: %d characters" % sheets.size())
+		quit()
+		return
+	CharacterSheet.with_breath(FigurePainter.paint(Looks.PLAYER)).save_png(ProjectSettings.globalize_path(PLAYER_PNG))
+	if only.is_empty():
+		ItemPainter.new().draw_items().save_png(ProjectSettings.globalize_path(ITEMS_PNG))
+		draw_lineup(sheets).save_png(ProjectSettings.globalize_path(LINEUP_PNG))
 	print("done: %d characters" % sheets.size())
 	quit()
 
@@ -153,16 +164,18 @@ class ItemPainter extends FigurePainter:
 
 # ---------------------------------------------------------------- preview
 
-## Every character facing down, standing, at 4× on a light background.
+## Every character facing down, standing, at 2x on a light background.
 func draw_lineup(sheets: Array[Image]) -> Image:
-	const S := 4
-	const PER_ROW := 8
+	const S := 2
+	const PER_ROW := 12
+	const W := FW * 2
+	const H := FH * 2
 	var rows := ceili(sheets.size() / float(PER_ROW))
-	var out := Image.create_empty(PER_ROW * (FW + 4) * S, rows * (FH + 4) * S, false, Image.FORMAT_RGBA8)
+	var out := Image.create_empty(PER_ROW * (W + 8) * S, rows * (H + 8) * S, false, Image.FORMAT_RGBA8)
 	out.fill(Color("e8e0cc"))
 	for i in sheets.size():
-		var frame := sheets[i].get_region(Rect2i(0, 0, FW, FH))
-		frame.resize(FW * S, FH * S, Image.INTERPOLATE_NEAREST)
-		var at := Vector2i((i % PER_ROW) * (FW + 4) * S + 2 * S, (i / PER_ROW) * (FH + 4) * S + 2 * S)
+		var frame := sheets[i].get_region(Rect2i(0, 0, W, H))
+		frame.resize(W * S, H * S, Image.INTERPOLATE_NEAREST)
+		var at := Vector2i((i % PER_ROW) * (W + 8) * S + 4 * S, (i / PER_ROW) * (H + 8) * S + 4 * S)
 		out.blend_rect(frame, Rect2i(Vector2i.ZERO, frame.get_size()), at)
 	return out
