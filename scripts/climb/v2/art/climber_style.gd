@@ -70,7 +70,8 @@ static func make() -> ClimberStyle:
 	s.glasses = bool(PlayerLook.chosen_value("glasses"))
 	s.hat_kind = str(PlayerLook.chosen_value("hat"))
 	# what you can wear (Wardrobe) but not choose, drawn as the nearest kind
-	s.hat_kind = {"crown": "beanie", "helmet": "beanie"}.get(s.hat_kind, s.hat_kind)
+	s.hat_kind = {"crown": "beanie", "helmet": "beanie", "toboggan": "beanie", "trapper": "beanie",
+		"tassel": "beanie", "bucket": "wide", "scarf": "beanie"}.get(s.hat_kind, s.hat_kind)
 	s.hat = ramp(d.hat if shipped else _pick("hat_color"))
 	s.top_style = str(PlayerLook.chosen_value("top_style"))
 	s.top_style = {"puffy": "jacket", "blouse": "shirt"}.get(s.top_style, s.top_style)
@@ -83,9 +84,10 @@ static func make() -> ClimberStyle:
 	s.bottom_style = str(PlayerLook.chosen_value("bottom_style"))
 	s.bottom_style = {"dress": "skirt"}.get(s.bottom_style, s.bottom_style)
 	s.pants = ramp(d.pants if shipped else _pick("bottom"))
-	s.shoe = ramp(Color("b3362b"))
+	var worn := Wardrobe.look()
+	s.shoe = ramp(Palette32.nearest(Color(str(worn.get("climb_shoe", "b3362b")))))
 	s.rubber = ramp(Color("2b2a30"))
-	s.harness = ramp(ClimbSprites.HARNESS)
+	s.harness = ramp(Palette32.nearest(Color(str(worn.harness))) if worn.has("harness") else ClimbSprites.DEFAULT_HARNESS)
 	s.chalk_bag = ramp(Color("6f5aa6"))
 	s.steel = ramp(ClimbSprites.STEEL)
 	s.tape = ramp(Color("f5eee0"))

@@ -206,9 +206,9 @@ static func climb_colors() -> Dictionary:
 	if str(chosen_value("hair_style")) == "bald":
 		hair = skin
 	var kind := "none"
-	if hat in ["wide", "campaign", "fedora"]:
+	if hat in ["wide", "campaign", "fedora", "bucket"]:
 		kind = "brim"
-	elif hat in ["cap", "beanie", "crown", "helmet"]:
+	elif hat in ["cap", "beanie", "crown", "helmet", "toboggan", "trapper", "tassel", "scarf"]:
 		kind = "dome"
 	return {
 		"skin": skin,

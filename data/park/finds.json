@@ -2470,6 +2470,45 @@
 				1616,
 				648
 			]
+		},
+		{
+			"id": "snow_creek_golden_slippers",
+			"region": "snow_creek",
+			"title": "Golden Slippers",
+			"text": "Tucked in a crack on a boulder above Snow Creek, wrapped in an old chalk bag: a pair of climbing slippers that shine like granite at sunset. Nobody sells shoes like these. Something about them makes a slab feel like a staircase. Put them on from the Backpack (Clothes).",
+			"rumor": "An old climber at Camp 4 swears there's a pair of golden slippers stashed on a boulder up Snow Creek, above Mirror Lake. Nobody he's told has found them.",
+			"reward": {
+				"golden_slippers": 1
+			},
+			"shiny": true,
+			"spot": {
+				"near": "rock"
+			},
+			"pos": [
+				992,
+				976
+			]
+		},
+		{
+			"id": "donohue_golden_tassel_cap",
+			"region": "donohue_pass",
+			"title": "Golden Tassel Cap",
+			"text": "Snagged on a stunted whitebark pine below Donohue Pass, fluttering: a cap of gold thread with a tassel like a flame. It weighs nothing at all. With it on, the trail seems to tilt downhill. Put it on from the Backpack (Clothes).",
+			"reward": {
+				"golden_tassel_cap": 1
+			},
+			"shiny": true,
+			"seasons": [
+				"summer",
+				"fall"
+			],
+			"spot": {
+				"near": "woods"
+			},
+			"pos": [
+				2664,
+				1272
+			]
 		}
 	]
 }

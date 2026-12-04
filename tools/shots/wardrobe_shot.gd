@@ -16,6 +16,19 @@ const OUTFITS := [
 	["Trail", ["sar_shirt", "lost_sunglasses", "mono_trail_bandana"]],
 	["Badge, patch", ["happy_isles_ranger_badge"]],
 	["Patch", ["space_camp_patch"]],
+	["Winter", ["pom_toboggan", "wool_scarf", "flannel_shirt"]],
+	["Nordic", ["nordic_toboggan", "rain_shell"]],
+	["Trapper", ["trapper_hat", "puffy_jacket"]],
+	["Summer", ["tassel_cap", "binoculars"]],
+	["Bandana", ["summer_bandana", "green_slippers"]],
+	["Sun hat", ["straw_sun_hat", "sport_harness"]],
+	["Wall", ["climbing_helmet", "big_wall_harness", "purple_velcros"]],
+	["Swami", ["lightning_headband", "swami_belt", "blue_lace_ups"]],
+	["Alpine", ["wool_beanie", "glacier_glasses", "alpine_harness"]],
+	["Angler", ["bucket_hat"]],
+	["Caps", ["curry_cap"]],
+	["JMT", ["jmt_sun_cap", "high_trip_hat"]],
+	["Shiny", ["golden_tassel_cap", "golden_slippers"]],
 ]
 const ZOOM := 4
 const CELL := Vector2i(32 * 3 + 80 + 24, 96)

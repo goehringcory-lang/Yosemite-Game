@@ -488,11 +488,11 @@ static func squirrel_flee() -> float:
 
 
 static func spot_distance() -> float:
-	return SPOT_DISTANCE * (1.3 if Perks.has("quiet_step") else 1.0)
+	return SPOT_DISTANCE * (1.3 if Perks.has("quiet_step") else 1.0) * Wardrobe.spot_reach()
 
 
 static func spot_butterfly() -> float:
-	return SPOT_BUTTERFLY * (1.3 if Perks.has("quiet_step") else 1.0)
+	return SPOT_BUTTERFLY * (1.3 if Perks.has("quiet_step") else 1.0) * Wardrobe.spot_reach()
 
 
 ## Logs the birds and butterflies close enough to get a good look at.

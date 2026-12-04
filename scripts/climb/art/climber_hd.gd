@@ -309,8 +309,13 @@ static func _at(v: Vector2) -> Vector2:
 
 static func _shoe_colors(climbing: bool) -> Dictionary:
 	if climbing:
-		return {"R": Color("b3362b"), "L": Color("d9574a"), "D": Color("7c2420"), "b": Color("2b2a30"),
-			"B": Color("5a5860"), "w": Color("f7a64a")}
+		var shoe := ClimbSprites.SHOE
+		if shoe == ClimbSprites.DEFAULT_SHOE:
+			return {"R": Color("b3362b"), "L": Color("d9574a"), "D": Color("7c2420"), "b": Color("2b2a30"),
+				"B": Color("5a5860"), "w": Color("f7a64a")}
+		# the climbing shoes you wear (Wardrobe), lit and shaded the same way
+		return {"R": shoe, "L": shoe.lightened(0.22), "D": shoe.darkened(0.4), "b": Color("2b2a30"),
+			"B": Color("5a5860"), "w": shoe.lightened(0.45)}
 	return {"R": Color("92693d"), "L": Color("b08752"), "D": Color("6b4829"), "b": Color("47301f"),
 		"B": Color("6b4829"), "w": Color("d8a63b")}
 

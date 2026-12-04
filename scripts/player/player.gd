@@ -246,7 +246,7 @@ func _physics_process(delta: float) -> void:
 	var running := can_act and input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
 	_run_blend = move_toward(_run_blend, 1.0 if running else 0.0, delta / (RUN_IN if running else RUN_OUT))
 	var speed := SPEED * (1.0 + Perks.bonus("muirs_stride") + Perks.bonus("park_walker")) \
-			* lerpf(1.0, RUN_BOOST, _run_blend) * Rescues.speed_factor() * Warmth.speed_factor()
+			* lerpf(1.0, RUN_BOOST, _run_blend) * Rescues.speed_factor() * Warmth.speed_factor() * Wardrobe.speed_factor()
 	if not can_act and steer == Vector2.ZERO:
 		# a scene has you (talking, a door, sleep): stand where you are
 		velocity = Vector2.ZERO

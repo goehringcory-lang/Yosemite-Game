@@ -802,6 +802,40 @@ func _hat(look: Dictionary, facing: int) -> void:
 			_crown(5, 1, 6, 3, c)
 			rect(4, 4, 8, 1, c)
 			px(6, 2, lighter(c, 0.3))
+		"toboggan":
+			# a knit toboggan: a ribbed cuff, and a pom-pom on top
+			_crown(5, 2, 6, 2, c)
+			rect(5, 4, 6, 1, tone(c, -0.3))
+			rect(7, 0, 2, 2, band)
+			px(7, 0, tone(band, 0.15))
+			px(8, 1, tone(band, -0.2))
+		"trapper":
+			# wool crown with a fleece edge, and fleece ear flaps hanging
+			# down past the ears
+			_crown(5, 1, 6, 2, c)
+			rect(5, 3, 6, 1, band)
+			if back:
+				rect(4, 4, 8, 3, band)
+			elif side:
+				rect(8, 4, 2, 4, band)
+				px(9, 7, tone(band, -0.2))
+			else:
+				rect(4, 3, 1, 5, band)
+				rect(11, 3, 1, 5, tone(band, -0.2))
+		"tassel":
+			# a soft cap with a band, its tassel hanging off the top
+			_crown(5, 2, 6, 3, c)
+			rect(5, 4, 6, 1, band)
+			px(8 if not side else 9, 1, c)
+			px(10 if not side else 11, 1, band)
+			px(11 if not side else 12, 2, band)
+		"bucket":
+			# a bucket hat: a short crown and a brim sloping down all round
+			_crown(5, 2, 6, 2, c)
+			rect(5, 3, 6, 1, band)
+			rect(4, 4, 8, 1, tone(c, -0.1))
+			px(3, 5, tone(c, 0.1))
+			px(12, 5, tone(c, -0.3))
 		"crown":
 			# a tinfoil crown: a band and its points, crinkled bright
 			rect(5, 3, 6, 1, c)
@@ -810,7 +844,7 @@ func _hat(look: Dictionary, facing: int) -> void:
 			for x in ([5, 7, 10] if not side else [5, 8, 10]):
 				px(x, 2, c)
 			px(7 if not side else 8, 1, lighter(c, 0.35))
-	if not back and hat in ["wide", "campaign", "fedora", "bowler", "top", "cowboy"]:
+	if not back and hat in ["wide", "campaign", "fedora", "bowler", "top", "cowboy", "bucket"]:
 		# The brim's shadow falls across the forehead.
 		rect(5, 5, 6, 1, tone(skin_c, -0.3))
 
@@ -931,6 +965,35 @@ func _torso_details(look: Dictionary, facing: int) -> void:
 			rect(6, 11, 4, 1, look.bandana)
 			px(7, 12, look.bandana)
 			px(8, 12, look.bandana)
+	if look.has("harness"):
+		# a climbing harness: the waist belt with a steel buckle, and the
+		# tops of the leg loops
+		var h := col(look.harness)
+		if side:
+			rect(5, 17, 6, 1, h)
+			px(7, 17, "bdb8ae")
+		else:
+			rect(4, 17, 8, 1, h)
+			px(4, 17, tone(h, 0.2))
+			px(11, 17, tone(h, -0.3))
+			if not back:
+				px(7, 17, "bdb8ae")
+				px(8, 17, "93918f")
+			px(5, 18, tone(h, -0.15))
+			px(10, 18, tone(h, -0.3))
+	if look.has("binoculars") and not back:
+		# binoculars on their strap, at the chest
+		var b := col(look.binoculars)
+		if side:
+			px(7, 12, tone(b, 0.3))
+			rect(8, 14, 2, 2, b)
+			px(8, 14, tone(b, 0.35))
+		else:
+			px(6, 12, tone(b, 0.3))
+			px(9, 12, tone(b, 0.3))
+			rect(6, 14, 4, 2, b)
+			px(6, 14, "d8a63b")
+			px(9, 14, "d8a63b")
 
 
 ## Packs, rope coils, and haul bags: drawn behind the body, or over it when

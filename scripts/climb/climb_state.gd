@@ -303,6 +303,8 @@ var has_crampons := false
 ## through a cold bivy and an afternoon of slush, like a Warming meal does.
 ## It does nothing for a storm's wet and wind.
 var has_puffy := false
+## You wear the Golden Slippers (Wardrobe perk "smear"): friction moves cost 1 less.
+var smearing := false
 ## Moves left that get the chalk bonus.
 var chalk_moves := 0
 var chalked_this_pitch := false
@@ -390,6 +392,7 @@ func _init(p_route: RouteData, cams: int, seed := -1, kit := {}) -> void:
 	has_axe = int(kit.get("ice_axe", 0)) > 0
 	has_crampons = int(kit.get("crampons", 0)) > 0
 	has_puffy = int(kit.get("puffy_jacket", 0)) > 0
+	smearing = bool(kit.get("smear", false))
 	if seed >= 0:
 		_rng.seed = seed
 	else:
@@ -625,6 +628,9 @@ func move_cost(r: int, c: int) -> int:
 		cost -= 1
 	if style() == "slab":
 		cost -= int(Perks.bonus("slackliners_feet"))
+	# the Golden Slippers (Wardrobe "smear"): sticky on slab and knobs
+	if smearing and style() in FRICTION_STYLES and not is_snow():
+		cost -= 1
 	return maxi(cost, 1)
 
 

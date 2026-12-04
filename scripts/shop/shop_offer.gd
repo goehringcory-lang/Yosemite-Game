@@ -25,3 +25,11 @@ extends Resource
 @export var once_a_day := false
 ## Quest id that must be completed before this offer appears ("" = always).
 @export var requires_quest := ""
+## Seasons this is on the shelf (none ticked = all year): the winter hats in
+## fall and winter, the sun hats in spring and summer.
+@export_flags("Spring", "Summer", "Fall", "Winter") var seasons := 0
+
+
+## Is it on the shelf in [param season] (GameClock.Season)?
+func in_season(season: int) -> bool:
+	return seasons == 0 or seasons & (1 << season) != 0
