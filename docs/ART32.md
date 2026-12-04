@@ -63,7 +63,7 @@ with in-between steps, so a meadow or a river reads as one calm surface.
 ## The real park
 
 The trees are painted natively at 32px as their real species by
-`tools/art32/trees32/`. The cliff walls, Glacier Point's vista, the title's
+`tools/art32/trees32/`, with a storybook finish on top (six-colour hue-shifted ramps, a shadow crease under each overhanging clump, lit rims, a darker outline: `kit.FINISH`; older plant drawings get it from `finish_legacy.py`). The cliff walls, Glacier Point's vista, the title's
 Tunnel View, Tuolumne's domes and Cathedral Peak, and the landmarks on the
 climbing screen and through the binoculars are rendered from the USGS's 3DEP
 lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
