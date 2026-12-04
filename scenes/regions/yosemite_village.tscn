@@ -8227,7 +8227,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_xn3v2")
 
 [node name="Lamp78_37" type="StaticBody2D" parent="Entities" unique_id=1548348335]
-position = Vector2(2512, 1216)
+position = Vector2(2520, 1200)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Lamp78_37" unique_id=1817749443]
@@ -8239,7 +8239,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_knik6")
 
 [node name="Lamp93_37" type="StaticBody2D" parent="Entities" unique_id=1417472277]
-position = Vector2(2992, 1216)
+position = Vector2(2992, 1196)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Lamp93_37" unique_id=269413715]
@@ -8311,7 +8311,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_8vldv")
 
 [node name="Lamp99_37" type="StaticBody2D" parent="Entities" unique_id=708582709]
-position = Vector2(3184, 1216)
+position = Vector2(3184, 1204)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Lamp99_37" unique_id=159396459]
@@ -8371,7 +8371,7 @@ position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_s23c4")
 
 [node name="GardenBench678" type="StaticBody2D" parent="Entities" unique_id=329251950]
-position = Vector2(2768, 1220)
+position = Vector2(2768, 1200)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GardenBench678" unique_id=793249626]

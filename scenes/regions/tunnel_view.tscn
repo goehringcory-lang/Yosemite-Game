@@ -706,7 +706,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_0humj")
 
 [node name="WawonaTunnelSign" type="StaticBody2D" parent="Entities" unique_id=652048026]
-position = Vector2(336, 1152)
+position = Vector2(316, 1104)
 collision_mask = 0
 script = ExtResource("6_78k3k")
 title = "Wawona Tunnel"

@@ -441,9 +441,10 @@ func main_objective() -> Dictionary:
 
 
 ## Whether [param quest]'s giver would hand it over today: its seasons, and
-## for a camp story (QuestData.camps_open), the camps open.
+## for a camp story (QuestData.camps_open), the camps open (its own camp,
+## when it names one: QuestData.camp).
 func offered_now(quest: QuestData) -> bool:
-	return quest.is_offered_in(GameClock.season) and (not quest.camps_open or HighSierraCamps.is_open())
+	return quest.is_offered_in(GameClock.season) and (not quest.camps_open or HighSierraCamps.is_open(quest.camp))
 
 
 ## The seasons [param quest] is given in, as words ("summer", "spring or fall").

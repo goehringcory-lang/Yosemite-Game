@@ -1270,7 +1270,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_mktky")
 
 [node name="LowerPinesSign" type="StaticBody2D" parent="Entities" unique_id=799351613]
-position = Vector2(464, 832)
+position = Vector2(464, 820)
 collision_mask = 0
 script = ExtResource("12_e30je")
 title = "Lower Pines"
@@ -3554,7 +3554,7 @@ position = Vector2(640, 992)
 stop_name = "Upper Pines Campground"
 
 [node name="ShuttleLowerPines" parent="Entities" unique_id=1262698610 instance=ExtResource("41_a1if0")]
-position = Vector2(1040, 832)
+position = Vector2(1040, 812)
 stop_name = "Lower Pines Campground"
 
 [node name="Forage_upper_pines" type="Node2D" parent="Entities" unique_id=1363002720 node_paths=PackedStringArray("ground", "flora", "oak_canopy")]
