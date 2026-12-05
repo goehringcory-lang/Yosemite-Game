@@ -81,7 +81,11 @@ func _ready() -> void:
 	check(world.region.get_spawn("apron_top") != null, "Glacier Point has the Apron climb's top spot")
 
 	# The Ledge Trail: down to Curry Village from beside the hotel site, and
-	# back up, which is open now that Glacier Point is.
+	# back up, which is open now that Glacier Point is. The rest of this test
+	# walks a timed day (arrivals, people about, the clock running on once
+	# you're up), so start it at a set hour, not wherever the drives above
+	# (NPS times) happen to leave the clock.
+	GameClock.minutes = 7 * 60 + 10
 	var ledge_down: RegionDoor = world.region.find_child("LedgeTrail", true, false)
 	var ledge_top: Node2D = world.region.get_spawn("ledge_trail_top")
 	check(ledge_down != null and ledge_top != null and ledge_top.position.distance_to(ledge_down.position) < 96.0, "the Ledge Trail tops out beside its own spot")
