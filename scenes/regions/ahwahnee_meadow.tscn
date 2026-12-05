@@ -3060,10 +3060,10 @@ display_name = "Ahwahnee Meadow"
 radius = 576
 show_on_map = true
 
-[node name="RoyalArches" type="Marker2D" parent="Places" unique_id=1649413244]
-position = Vector2(1104, 80)
+[node name="ChurchBowl" type="Marker2D" parent="Places" unique_id=1649413244]
+position = Vector2(368, 80)
 script = ExtResource("46_u5dpn")
-display_name = "Royal Arches"
+display_name = "Church Bowl"
 radius = 0
 show_on_map = true
 

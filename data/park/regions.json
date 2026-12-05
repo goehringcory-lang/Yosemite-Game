@@ -447,7 +447,7 @@
 			"exit_points": {
 				"tuolumne_meadows": {
 					"at": [
-						976,
+						1616,
 						16
 					],
 					"label": "John Muir Trail, down to Tuolumne Meadows"
@@ -1425,29 +1425,29 @@
 			"exit_points": {
 				"illilouette": {
 					"at": [
-						1808,
-						448
+						1616,
+						1408
 					],
 					"label": "Mist Trail, up past Vernal and Nevada Falls"
 				},
 				"little_yosemite_valley": {
 					"at": [
-						1360,
-						464
+						1712,
+						1408
 					],
 					"label": "Mist Trail, up past Vernal and Nevada Falls to Little Yosemite Valley"
 				},
 				"tenaya_creek": {
 					"at": [
-						2304,
-						1248
+						1824,
+						0
 					],
-					"label": "Tenaya Creek, to Mirror Lake"
+					"label": "North to Tenaya Creek and Mirror Lake"
 				},
 				"upper_pines": {
 					"at": [
 						0,
-						1248
+						896
 					],
 					"label": "Upper Pines and Curry Village"
 				}
@@ -2397,29 +2397,37 @@
 			"exit_points": {
 				"happy_isles": {
 					"at": [
-						0,
-						736
+						3808,
+						1152
 					],
-					"label": "Happy Isles"
+					"label": "South to Happy Isles"
 				},
 				"mirror_lake": {
 					"at": [
-						2048,
-						704
+						4288,
+						288
 					],
 					"label": "Mirror Lake"
+				},
+				"upper_pines": {
+					"at": [
+						1056,
+						1152
+					],
+					"label": "Clark's Bridge, to Lower Pines"
 				}
 			},
 			"exits": [
 				"happy_isles",
-				"mirror_lake"
+				"mirror_lake",
+				"upper_pines"
 			],
 			"hub": "yosemite_valley",
 			"id": "tenaya_creek",
 			"indoors": false,
 			"lonlat": [
-				-119.558,
-				37.74
+				-119.56,
+				37.742
 			],
 			"name": "Tenaya Creek"
 		},
@@ -2864,11 +2872,19 @@
 						896
 					],
 					"label": "Happy Isles"
+				},
+				"tenaya_creek": {
+					"at": [
+						1056,
+						0
+					],
+					"label": "Clark's Bridge, to North Pines and the stables"
 				}
 			},
 			"exits": [
 				"curry_village",
-				"happy_isles"
+				"happy_isles",
+				"tenaya_creek"
 			],
 			"hub": "yosemite_valley",
 			"id": "upper_pines",
@@ -3577,7 +3593,7 @@
 				},
 				"welcome_center": {
 					"at": [
-						1808,
+						2064,
 						704
 					],
 					"label": "Valley Welcome Center"
@@ -3605,7 +3621,7 @@
 				},
 				"yosemite_museum": {
 					"at": [
-						2064,
+						1808,
 						704
 					],
 					"label": "Yosemite Museum"

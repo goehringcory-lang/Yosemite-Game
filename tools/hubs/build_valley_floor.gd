@@ -18,7 +18,9 @@ extends AhwahneeStyle
 ##                                            |
 ##                                     Housekeeping Camp - Curry Village
 ##                                                              |
-##                                Upper Pines - Happy Isles - Tenaya Creek - Mirror Lake
+##                     Tenaya Creek (North Pines) ------------------ Mirror Lake
+##                         |  (Clark's Bridge)          |
+##                                Upper Pines - Happy Isles
 ##                                                  |                              :
 ##             (Mist Trail, John Muir Trail) Little Yosemite Valley    (a cairn) Crow's Camp
 ##                                                  |
@@ -218,7 +220,7 @@ func _long_road(exit_name: String, at_pos: Vector2, size: Vector2, label: String
 ## (once you've climbed the Apron, like the Ledge Trail) and shuts in winter
 ## with [param closure], a key of Park.SEASONAL.
 func _trail_door(node_name: String, at_pos: Vector2, label: String, target_region: String, target_spawn: String, minutes: int,
-		closure := "", locked_text := "") -> void:
+		closure := "", locked_text := "", needs_hub := "") -> void:
 	var door := instance_scene("res://scenes/objects/region_door.tscn", at_pos, node_name)
 	door.set("label", label)
 	door.set("target_region", target_region)
@@ -226,7 +228,7 @@ func _trail_door(node_name: String, at_pos: Vector2, label: String, target_regio
 	door.set("minutes", minutes)
 	door.set("closure", closure)
 	if locked_text != "":
-		door.set("needs_hub", target_region)
+		door.set("needs_hub", needs_hub if needs_hub != "" else target_region)
 		door.set("locked_text", locked_text)
 
 
@@ -446,7 +448,7 @@ func _leidig_meadow() -> void:
 	marker("west", 2, 14.5)
 	marker("meadow", 30, 22)
 	marker("river_bank", 46, 28)
-	place("Leidig Meadow", 30, 22, 16)
+	place("Leidig Meadow", 45, 22.5, 16)
 	place("Three Brothers", 30, 2, 0)
 	place("El Capitan Picnic Area", 7, 20, 5)
 	place("Wahhoga", 49.5, 10.5, 5)
@@ -525,7 +527,7 @@ func _four_mile_trailhead() -> void:
 	_info_sign("FourMileSign", foot(28, 8), "Four Mile Trail",
 		"Up to Glacier Point in switchbacks along the wall, past Union Point: 4.8 miles and 3,200 feet of climbing. The toll trail built in 1872 was four miles, and the name stuck.")
 	_info_sign("SentinelRockSign", foot(44, 7), "Sentinel Rock",
-		"A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathé route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress.")
+		"A granite obelisk 3,000 feet above the Valley, up the south wall to the east, above the Chapel. Climbers reach its north face from here, up the Four Mile Trail: the Steck-Salathé route, a classic of 1950, climbs the Narrows and the Flying Buttress.")
 	_info_sign("SentinelFallSign", foot(16, 8), "Sentinel Fall",
 		"Sentinel Creek drops nearly 2,000 feet in steps beside Sentinel Rock, then runs north across the flat to the Merced. It runs in spring and is gone by midsummer.")
 	# (named as they were when the beach was in this map's own river bend)
@@ -544,8 +546,7 @@ func _four_mile_trailhead() -> void:
 	marker("beach", 48, 1)
 	marker("sentinel_creek", 15, 12)
 	place("Four Mile Trailhead", 30, 9, 8)
-	place("Sentinel Beach", 48, 1, 7)
-	place("Sentinel Rock", 46, 33, 0)
+	place("Sentinel Beach", 9, 1.5, 7)
 	place("Sentinel Creek", 15, 14, 5)
 	region_exit("ToVillage", tile_pos(63.5, 1.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_west")
 	region_exit("ToBridalveil", tile_pos(-0.5, 6.5), Vector2(12, 48), "Bridalveil Fall", "bridalveil_fall", "east")
@@ -873,7 +874,8 @@ func _ahwahnee_meadow() -> void:
 	marker("river_bank", 34, 28.5)
 	marker("oaks", 18, 24)
 	place("Ahwahnee Meadow", 34, 22, 18)
-	place("Royal Arches", 34, 2, 0)
+	# Church Bowl, the wall behind the clinic; the Royal Arches start above the hotel.
+	place("Church Bowl", 11.5, 2.5, 0)
 	region_exit("ToVillage", tile_pos(-0.5, 15.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "east_road")
 	region_exit("ToAhwahnee", tile_pos(63.5, 15.5), Vector2(12, 48), "The Ahwahnee", "the_ahwahnee", "west_road")
 	_finish("ahwahnee_meadow", 2.0)
@@ -964,6 +966,11 @@ func _upper_pines() -> void:
 	_path([Vector2(-1, 27), Vector2(20, 26), Vector2(44, 27), Vector2(65, 26)], 2, Terrain.ROAD)
 	var river := [Vector2(-1, 12), Vector2(30, 12), Vector2(65, 12)]
 	_water(river, 4)
+	# Tenaya Creek comes in from North Pines (Tenaya Creek, the map above)
+	# and meets the Merced here, west of Clark's Bridge.
+	_water([Vector2(7, -1), Vector2(7, 6), Vector2(8, 11)], 2, Terrain.CREEK, 0.3)
+	# From Clark's Bridge north into North Pines.
+	_path([Vector2(32.5, 10), Vector2(32.5, -1)], 2, Terrain.TRAIL, 0.2)
 	var sites := [[10, 42], [18, 43], [26, 41], [34, 43], [42, 42], [50, 43], [14, 35], [24, 34], [36, 35], [46, 34], [54, 36]]
 	for s: Array in LOWER_PINES_SITES + sites:
 		fill(s[0] - 2, s[1] - 2, s[0] + 3, s[1] + 1, Terrain.CAMP)
@@ -1006,103 +1013,181 @@ func _upper_pines() -> void:
 	place("Upper Pines", 30, 37, 16)
 	region_exit("ToCurry", tile_pos(-0.5, 27.5), Vector2(12, 48), "Curry Village", "curry_village", "east_road")
 	region_exit("ToHappyIsles", tile_pos(63.5, 27.5), Vector2(12, 48), "Happy Isles", "happy_isles", "west")
+	marker("north", 32.5, 2)
+	region_exit("ToTenayaCreek", tile_pos(32.5, -0.5), Vector2(48, 12), "Clark's Bridge, to North Pines and the stables", "tenaya_creek", "clarks_bridge")
 	_finish("upper_pines", 2.0)
 
 
 # ================================================================ Happy Isles
 
-## Where the Merced comes out of its canyon and splits round two small
-## islands, crossed by footbridges; the John Muir Trail and the Mist Trail
-## start here, and Half Dome's Snake Dike is far up the wall above.
+## The south-east corner of the Valley, where the Merced comes north out of
+## its canyon between the Glacier Point side (south-west) and the foot of
+## Grizzly Peak and Half Dome (east), splits round the two small islands,
+## and turns west past the Pines. On the west bank: the shuttle stop and the
+## Nature Center; the road crosses the river just below the isles to the
+## trailhead, where the Mist Trail and the John Muir Trail set off south up
+## the canyon, and the loop road runs north along the east bank toward
+## Tenaya Creek and Mirror Lake. The map is open to the north (Tenaya Creek
+## is the map above in the ValleyAtlas) and to the west (Upper Pines).
 func _happy_isles() -> void:
-	_begin(72, 44, 1915)
-	_wall(8.0, 2.0, 3)
-	var main := [Vector2(73, 22), Vector2(56, 22), Vector2(40, 24), Vector2(24, 23), Vector2(-1, 25)]
+	_begin(72, 48, 1915)
+	# The Glacier Point side along the bottom, broken where the river and the
+	# trail come up the canyon.
+	for x in w:
+		if x >= 35 and x <= 54:
+			continue
+		var top := h - 1 - int(6.0 + noise.get_noise_1d(x * 3.0 + 300.0) * 2.0)
+		fill(x, top, x, h - 1, Terrain.CLIFF)
+		fill(x, top - 2 - int(absf(noise.get_noise_1d(x * 5.0 + 340.0)) * 2.0), x, top - 1, Terrain.TALUS)
+	# The foot of Grizzly Peak and Half Dome along the east edge.
+	for y in h:
+		var left := w - int(5.0 + noise.get_noise_1d(y * 3.0 + 500.0) * 1.5)
+		fill(left, y, w - 1, y, Terrain.CLIFF)
+		fill(left - 2 - int(absf(noise.get_noise_1d(y * 5.0 + 540.0)) * 2.0), y, left - 1, y, Terrain.TALUS)
+	# The Merced: north out of the canyon, round the isles, west past the Pines.
+	var main := [Vector2(46, 48), Vector2(45, 43), Vector2(42, 36), Vector2(40, 29), Vector2(40, 22), Vector2(40, 16)]
 	_water(main, 3)
-	var side := [Vector2(56, 24), Vector2(50, 30), Vector2(38, 31), Vector2(26, 29), Vector2(22, 25)]
+	var lower := [Vector2(40, 16), Vector2(37, 13), Vector2(28, 12), Vector2(-1, 12)]
+	_water(lower, 4)
+	var side := [Vector2(45, 40), Vector2(50, 33), Vector2(49, 25), Vector2(42, 21)]
 	_water(side, 2)
-	# The isles themselves stay forest; the footbridges cross both channels.
-	_bridge(44, 22, 33, 2)
-	_bridge(30, 21, 32, 2)
-	_path([Vector2(-1, 38), Vector2(20, 38), Vector2(44, 37), Vector2(73, 38)], 2, Terrain.ROAD)
-	_path([Vector2(31, 37), Vector2(31, 33)], 1, Terrain.TRAIL)
-	_path([Vector2(45, 37), Vector2(45, 34)], 1, Terrain.TRAIL)
-	# North of the river: the trailhead, and the trail along the wall.
-	_path([Vector2(31, 20), Vector2(36, 15), Vector2(54, 14), Vector2(60, _foot_of_wall(60))], 1, Terrain.TRAIL, 0.5)
-	_path([Vector2(45, 20), Vector2(46, 15)], 1, Terrain.TRAIL)
-	fill(8, 34, 16, 36, Terrain.PARKING)
+	# Footbridges from the west bank onto the isles, and on to the east bank.
+	_footbridge_ew(37, 44, 26)
+	_footbridge_ew(38, 45, 33)
+	_footbridge_ew(46, 53, 29)
+	# The road from Upper Pines, past the shuttle stop, over the Happy Isles
+	# bridge below the isles, and north along the east bank (the loop road).
+	var water := kind.duplicate()
+	_path([Vector2(-1, 27), Vector2(18, 27), Vector2(28, 26), Vector2(33, 21), Vector2(34, 18), Vector2(48, 18)], 2, Terrain.ROAD)
+	_path([Vector2(48, 18), Vector2(54, 15), Vector2(56, 10), Vector2(56, -1)], 2, Terrain.ROAD)
+	for i in w * h:
+		if kind[i] == Terrain.ROAD and water[i] in [Terrain.RIVER, Terrain.CREEK]:
+			kind[i] = Terrain.BRIDGE
+	# The trailhead at the east end of the bridge, and the trail south up the
+	# east bank into the canyon.
+	_path([Vector2(48, 20), Vector2(53, 24), Vector2(54, 32), Vector2(52, 40), Vector2(51, 47)], 1, Terrain.TRAIL, 0.3)
+	# Paths from the stop to the Nature Center and the footbridges.
+	_path([Vector2(28, 28), Vector2(30, 31), Vector2(36, 31)], 1, Terrain.TRAIL, 0.3)
+	_path([Vector2(31, 26), Vector2(36, 26)], 1, Terrain.TRAIL, 0.3)
 	_mark_open()
 
 	start_region("HappyIsles", "happy_isles", "Happy Isles", Vector2(-119.5585, 37.7325))
 	paint_ground()
 	_save_ground_art("ground_happy_isles", 1915)
-	_place_wall("happy_isles", 108)
-	_trail_door("MistTrail", foot(56, 13), "Mist Trail, up past Vernal and Nevada Falls", "illilouette", "nevada_fall_top", 150,
-		"mist_trail", "The Mist Trail climbs past Vernal and Nevada Falls, and the Panorama Trail runs on along the rim to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens.")
-	_info_sign("HappyIslesSign", foot(24, 36), "Happy Isles",
-		"The John Muir Trail starts here and runs about 211 miles to the summit of Mount Whitney.")
-	_info_sign("MistTrailSign", foot(52, 13), "Mist Trail",
+	var mist_foot := foot(50, 43)
+	_trail_door("MistTrail", mist_foot, "Mist Trail, up past Vernal and Nevada Falls", "illilouette", "nevada_fall_top", 150,
+		"mist_trail", "The Mist Trail climbs past Vernal and Nevada Falls, and the Panorama Trail runs on along the rim to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens.", "glacier_point")
+	_info_sign("HappyIslesSign", foot(47, 20), "Happy Isles",
+		"The John Muir Trail starts here and runs about 211 miles to the summit of Mount Whitney. The Mist Trail shares its first mile and a half, up the canyon to the south.")
+	_info_sign("MistTrailSign", foot(54, 27), "Mist Trail",
 		"Up the Merced past Vernal Fall, 600 granite steps wet with spray, and on to the top of Nevada Fall. From there the Panorama Trail runs along the rim to Glacier Point.")
-	_info_sign("RockfallSign", foot(38, 16), "The 1996 rockfall",
-		"In July 1996 a slab of granite the size of a building broke off the wall above and hit the ground here at over 250 miles an hour. Its air blast flattened a thousand trees.")
-	shuttle("ShuttleHappyIsles", "Happy Isles", foot(12, 37))
+	_info_sign("NatureCenterSign", foot(30, 32), "Happy Isles Art and Nature Center",
+		"A little stone building by the river, with exhibits on the Valley's animals, plants and rocks, and art classes in summer.")
+	_info_sign("RockfallSign", foot(24, 36), "The 1996 rockfall",
+		"In July 1996 a slab of granite the size of a building broke off the wall above, on the Glacier Point side, and hit the ground at over 250 miles an hour. Its air blast flattened a thousand trees around the Nature Center.")
+	shuttle("ShuttleHappyIsles", "Happy Isles", foot(24, 25))
 	_dress(20, 70)
 	_river_rocks(main, 10)
-	marker("arrival", 20, 37)
-	marker("shuttle", 12, 38)
-	marker("west", 2, 38.5)
-	marker("east", 69, 38.5)
-	marker("panorama", 54, 14)
-	marker("isles", 38, 27)
-	marker("snake_dike", 60, _foot_of_wall(60))
-	place("Happy Isles", 36, 27, 16)
-	place("Half Dome", 50, 3, 0)
-	region_exit("ToUpperPines", tile_pos(-0.5, 38.5), Vector2(12, 48), "Upper Pines and Curry Village", "upper_pines", "east")
-	region_exit("ToTenayaCreek", tile_pos(71.5, 38.5), Vector2(12, 48), "Tenaya Creek, to Mirror Lake", "tenaya_creek", "west")
+	marker("arrival", 20, 27)
+	marker("shuttle", 24, 26)
+	marker("west", 2, 27.5)
+	marker("north", 56.5, 2)
+	marker("panorama", 51, 41)
+	marker("isles", 44, 30)
+	var snake_x := w - 1
+	while snake_x > 0 and at(snake_x, 30) in [Terrain.CLIFF, Terrain.TALUS]:
+		snake_x -= 1
+	marker("snake_dike", snake_x, 30)
+	place("Happy Isles", 44, 28, 14)
+	place("Half Dome", 69, 8, 0)
+	region_exit("ToUpperPines", tile_pos(-0.5, 27.5), Vector2(12, 48), "Upper Pines and Curry Village", "upper_pines", "east")
+	region_exit("ToTenayaCreek", tile_pos(56.5, -0.5), Vector2(48, 12), "North to Tenaya Creek and Mirror Lake", "tenaya_creek", "south")
 	_finish("happy_isles", 2.0)
+
+
+## A footbridge across water running north-south: bridge tiles along rows
+## [param y] and y+1 from column [param x0] to [param x1], over the water and
+## its gravel bars.
+func _footbridge_ew(x0: int, x1: int, y: int) -> void:
+	for x in range(x0, x1 + 1):
+		for dy in 2:
+			if at(x, y + dy) in [Terrain.RIVER, Terrain.CREEK, Terrain.SAND]:
+				put(x, y + dy, Terrain.BRIDGE)
 
 
 # ================================================================ Tenaya Creek
 
-## The road and trail up Tenaya Creek from Happy Isles to Mirror Lake,
-## through the oaks and boulders under the Half Dome side of the canyon.
-## North Pines' sites, north of the road in the Tenaya Creek scene.
-const NORTH_PINES_SITES := [[20, 17], [28, 16], [36, 17], [44, 16]]
+## North of the Merced at the east end of the Valley, under the Royal Arches'
+## east end and Washington Column: North Pines in the wedge between the
+## Merced and Tenaya Creek, the stables north-east of Clark's Bridge, and the
+## loop road from Happy Isles (the map below in the ValleyAtlas, at its
+## east end) to the Mirror Lake junction, where the road to Mirror Lake
+## crosses Tenaya Creek and runs on north-east under the wall. Tenaya Creek
+## comes down from Mirror Lake (east), runs west along the north side of the
+## stables and North Pines, and turns south into the Merced at North Pines'
+## west tip (in Upper Pines, the map below at the west end).
+## North Pines' sites, between the creek and the Merced.
+const NORTH_PINES_SITES := [[15, 22], [22, 21], [28, 22], [15, 29], [22, 30], [28, 29]]
 
 
 func _tenaya_creek() -> void:
-	_begin(64, 36, 1851 + 3)
+	_begin(134, 36, 1851 + 3)
 	_wall(5.0, 2.0, 3)
-	var creek := [Vector2(-1, 30), Vector2(16, 29), Vector2(32, 31), Vector2(48, 29), Vector2(65, 30)]
+	var creek := [Vector2(135, 11), Vector2(126, 11.5), Vector2(118, 13), Vector2(100, 15), Vector2(80, 16), Vector2(60, 15),
+		Vector2(42, 14), Vector2(24, 15), Vector2(12, 19), Vector2(8, 27), Vector2(7, 37)]
 	_water(creek, 2, Terrain.CREEK, 0.4)
-	_path([Vector2(-1, 22), Vector2(22, 21), Vector2(42, 22), Vector2(65, 21)], 2, Terrain.ROAD)
-	_ellipse(30.0, 26.0, 8.0, 2.5, Terrain.MEADOW, 0.3)
-	# North Pines: campsites between the road and the wall, along the creek.
+	_ellipse(78.0, 21.0, 10.0, 2.5, Terrain.MEADOW, 0.3)
+	# North Pines: campsites between the creek and the river.
 	for s: Array in NORTH_PINES_SITES:
 		fill(s[0] - 2, s[1] - 2, s[0] + 3, s[1] + 1, Terrain.CAMP)
-	_path([Vector2(32, 20), Vector2(32, 13)], 1, Terrain.TRAIL, 0.3)
+	# The stables' yard, north-east of Clark's Bridge.
+	_ellipse(46.0, 21.0, 7.0, 2.5, Terrain.CAMP, 0.2)
+	var water := kind.duplicate()
+	# The loop road: up from Happy Isles to the Mirror Lake junction, west to
+	# the stables; and from the junction over Tenaya Bridge toward Mirror Lake.
+	_path([Vector2(118, 37), Vector2(118, 25), Vector2(100, 25), Vector2(70, 25), Vector2(52, 24), Vector2(40, 24)], 2, Terrain.ROAD)
+	_path([Vector2(118, 25), Vector2(118, 9)], 2, Terrain.ROAD)
+	for i in w * h:
+		if kind[i] == Terrain.ROAD and water[i] in [Terrain.RIVER, Terrain.CREEK]:
+			kind[i] = Terrain.BRIDGE
+	# On to Mirror Lake as a trail (the paved road ends for cars here).
+	_path([Vector2(119, 9), Vector2(124, 8.5), Vector2(135, 8.5)], 2, Terrain.TRAIL)
+	# From Clark's Bridge north to the stables, and the campground loop.
+	_path([Vector2(32.5, 37), Vector2(32.5, 28), Vector2(36, 25), Vector2(40, 24)], 2, Terrain.TRAIL, 0.2)
+	_path([Vector2(31, 26), Vector2(12, 26), Vector2(12, 24)], 1, Terrain.TRAIL, 0.3)
 	_mark_open()
 
-	start_region("TenayaCreek", "tenaya_creek", "Tenaya Creek", Vector2(-119.5580, 37.7400))
+	start_region("TenayaCreek", "tenaya_creek", "Tenaya Creek", Vector2(-119.5600, 37.7420))
 	paint_ground()
 	_save_ground_art("ground_tenaya_creek", 1854)
 	_place_wall("tenaya", 109)
 	_campsites("NorthPines", NORTH_PINES_SITES)
-	_info_sign("NorthPinesSign", foot(12, 20), "North Pines",
-		"A campground in the pines on the north side of the Merced, where Tenaya Creek comes down toward the river. The trail to Mirror Lake starts just up the road.")
-	_info_sign("TenayaCreekSign", foot(26, 20), "Tenaya Creek",
-		"Tenaya Creek comes down Tenaya Canyon from Tenaya Lake, named for the Ahwahneechee leader Tenaya. It runs between Half Dome and Washington Column.")
+	decor("StablesBarn", B + "stables_barn.png", foot(44, 20), Vector2(100, 12))
+	decor("StablesCorralBack", B + "stables_corral_back.png", foot(52, 21), Vector2(64, 8))
+	decor("StablesCorralFront", B + "stables_corral_front.png", foot(52, 23), Vector2(64, 6))
+	_info_sign("StablesSign", foot(40, 22), "The Valley stables",
+		"The park's mules and horses live here, the pack strings that carry supplies to the High Sierra Camps and the trail crews' camps all summer.")
+	_info_sign("NorthPinesSign", foot(31, 24), "North Pines",
+		"A campground in the pines between the Merced and Tenaya Creek, which meet at its west end. Clark's Bridge crosses the river to Lower Pines.")
+	_info_sign("TenayaCreekSign", foot(84, 19), "Tenaya Creek",
+		"Tenaya Creek comes down Tenaya Canyon from Tenaya Lake, named for the Ahwahneechee leader Tenaya, through Mirror Lake and into the Merced at North Pines. It runs between Half Dome and Washington Column.")
+	_info_sign("MirrorLakeJunctionSign", foot(116, 24), "Mirror Lake junction",
+		"North over Tenaya Bridge: the road to Mirror Lake, a mile up the canyon. South: Happy Isles and the Mist Trail. West: the stables and North Pines.")
+	shuttle("ShuttleNorthPines", "North Pines and the stables", foot(38, 22))
 	_dress(30, 80)
-	_scatter_decor("rock_granite", [Terrain.FOREST], 14, Rect2i(0, 6, 64, 30), 1)
-	marker("arrival", 30, 22)
-	marker("west", 2, 22.5)
-	marker("east", 61, 21.5)
-	marker("creek", 30, 27)
-	place("Tenaya Creek", 30, 25, 14)
-	marker("north_pines", 32, 17)
-	place("North Pines", 32, 15, 10)
-	region_exit("ToHappyIsles", tile_pos(-0.5, 22.5), Vector2(12, 48), "Happy Isles", "happy_isles", "east")
-	region_exit("ToMirrorLake", tile_pos(63.5, 21.5), Vector2(12, 48), "Mirror Lake", "mirror_lake", "west")
+	_scatter_decor("rock_granite", [Terrain.FOREST], 20, Rect2i(0, 6, 134, 30), 1)
+	marker("arrival", 100, 25)
+	marker("shuttle", 38, 23)
+	marker("east", 131, 8.5)
+	marker("south", 118.5, 34)
+	marker("clarks_bridge", 32.5, 34)
+	marker("creek", 84, 17)
+	place("Tenaya Creek", 84, 17, 14)
+	marker("north_pines", 21, 26)
+	place("North Pines", 21, 26, 10)
+	region_exit("ToHappyIsles", tile_pos(118.5, 35.5), Vector2(48, 12), "South to Happy Isles", "happy_isles", "north")
+	region_exit("ToUpperPines", tile_pos(32.5, 35.5), Vector2(48, 12), "Clark's Bridge, to Lower Pines", "upper_pines", "north")
+	region_exit("ToMirrorLake", tile_pos(133.5, 8.5), Vector2(12, 48), "Mirror Lake", "mirror_lake", "west")
 	_finish("tenaya_creek", 2.0)
 
 
@@ -1398,6 +1483,8 @@ func _southside_woods() -> void:
 	marker("loop_trail", 76, foot_row.call(76) + 0.5)
 	place("Southside Woods", 70, 14, 30)
 	place("Old Village Site", 40, 9, 9)
+	# Sentinel Rock stands on the south wall above the Chapel.
+	place("Sentinel Rock", 76.5, 28, 0)
 	# Walking ways out along the whole edges shared with the neighbours
 	# (seams): up to the Village's road, west to Four Mile, east to
 	# Housekeeping.

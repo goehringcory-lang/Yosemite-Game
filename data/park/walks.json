@@ -205,7 +205,7 @@
 		"happy_isles": {
 			"tenaya_creek": [
 				"ToTenayaCreek",
-				"west"
+				"south"
 			],
 			"upper_pines": [
 				"ToUpperPines",
@@ -359,11 +359,15 @@
 		"tenaya_creek": {
 			"happy_isles": [
 				"ToHappyIsles",
-				"east"
+				"north"
 			],
 			"mirror_lake": [
 				"ToMirrorLake",
 				"west"
+			],
+			"upper_pines": [
+				"ToUpperPines",
+				"north"
 			]
 		},
 		"tenaya_lake": {
@@ -454,6 +458,10 @@
 			"happy_isles": [
 				"ToHappyIsles",
 				"west"
+			],
+			"tenaya_creek": [
+				"ToTenayaCreek",
+				"clarks_bridge"
 			]
 		},
 		"vogelsang": {
@@ -1166,20 +1174,6 @@
 				436,
 				1192,
 				432
-			]
-		},
-		"happy_isles": {
-			"east|exit:ToUpperPines": [
-				2224,
-				1248,
-				12,
-				1252
-			],
-			"west|exit:ToTenayaCreek": [
-				80,
-				1248,
-				2292,
-				1252
 			]
 		},
 		"housekeeping_camp": {
@@ -2117,17 +2111,25 @@
 			]
 		},
 		"tenaya_creek": {
-			"east|exit:ToHappyIsles": [
-				1968,
-				704,
-				12,
-				740
+			"clarks_bridge|exit:ToMirrorLake": [
+				1056,
+				1104,
+				3036,
+				860,
+				3428,
+				644,
+				4276,
+				292
 			],
-			"west|exit:ToMirrorLake": [
-				80,
-				736,
-				2036,
-				708
+			"east|exit:ToUpperPines": [
+				4208,
+				288,
+				1300,
+				1036,
+				1244,
+				1068,
+				1060,
+				1148
 			]
 		},
 		"tenaya_lake": {
@@ -2861,25 +2863,19 @@
 			]
 		},
 		"upper_pines": {
-			"campground|exit:ToHappyIsles": [
+			"campground|exit:ToTenayaCreek": [
 				976,
 				1200,
-				1212,
-				1052,
-				1292,
-				1036,
-				1756,
-				1028,
-				2036,
-				900
+				1020,
+				740,
+				1060,
+				20
 			],
-			"east|campground": [
-				1968,
-				896,
-				1196,
-				1140,
-				1028,
-				1180,
+			"north|campground": [
+				1056,
+				80,
+				996,
+				1172,
 				980,
 				1204,
 				976,

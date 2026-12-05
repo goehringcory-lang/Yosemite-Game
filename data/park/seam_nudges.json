@@ -28,10 +28,6 @@
 		"ToBridalveil": 1,
 		"ToVillage": 0
 	},
-	"happy_isles": {
-		"ToTenayaCreek": -6,
-		"ToUpperPines": 35
-	},
 	"housekeeping_camp": {
 		"ToCurry": 1,
 		"ToVillage": -4
@@ -43,13 +39,6 @@
 	"merced_lake": {
 		"FletcherCreekTrail": 31
 	},
-	"mirror_lake": {
-		"ToTenayaCreek": -13
-	},
-	"tenaya_creek": {
-		"ToHappyIsles": 6,
-		"ToMirrorLake": 13
-	},
 	"the_ahwahnee": {
 		"NorthsideDriveWest": 36
 	},
@@ -57,8 +46,7 @@
 		"ToBridalveil": -2
 	},
 	"upper_pines": {
-		"ToCurry": -32,
-		"ToHappyIsles": -35
+		"ToCurry": -32
 	},
 	"yosemite_village": {
 		"NorthsideEast": 1,
