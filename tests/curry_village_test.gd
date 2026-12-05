@@ -200,24 +200,12 @@ func _check_region(region: Region) -> void:
 		if not near:
 			exits.append(exit.name)
 	check(exits.is_empty(), "every door and road exit can be reached %s" % exits)
-	# The Ledge Trail up to Glacier Point is there from the start, but it opens
-	# only once the Apron is climbed, so it never skips that climb.
-	var ledge: RegionDoor = region.find_child("LedgeTrail", true, false)
-	check(ledge != null and ledge.target_region == "glacier_point" and ledge.target_spawn == "ledge_trail_top" and ledge.minutes > 0,
-		"the Ledge Trail leads up to Glacier Point")
-	if ledge != null:
-		var near := false
-		var cell := Vector2i(ledge.position / 32.0)
-		for dy in range(-2, 3):
-			for dx in range(-2, 3):
-				near = near or reached.has(cell + Vector2i(dx, dy))
-		check(near and ledge.position.distance_to(region.get_spawn("ledge_trailhead").position) < 96.0, "its trailhead can be walked to")
-		check(not Park.is_hub_unlocked("glacier_point") and not ledge.is_unlocked() and ledge.get_prompt().begins_with("Look at"),
-			"it's closed before the Apron is climbed")
-		check(ledge.locked_text.contains("1872") and ledge.locked_text.contains("Apron"), "and its sign says why")
-		Park.unlock_hub("glacier_point")
-		check(ledge.is_unlocked() and ledge.get_prompt().begins_with("Go to"), "climbing the Apron opens it")
-		Park.unlocked_hubs.erase("glacier_point")
+	# The Ledge Trail up to Glacier Point has been closed since the 1960s:
+	# its foot has a sign that says so, and no door climbs the gully.
+	check(region.find_child("LedgeTrail", true, false) == null, "no way up the closed Ledge Trail")
+	var ledge: Node2D = region.find_child("LedgeTrailSign", true, false)
+	check(ledge != null and str(ledge.get("text")).contains("closed") and ledge.position.distance_to(region.get_spawn("ledge_trailhead").position) < 96.0,
+		"its old trailhead has a sign saying it's closed")
 	var signs := PackedStringArray()
 	for info: InfoSign in region.find_children("*", "InfoSign", true, false):
 		var cell := Vector2i(info.position / 32.0)

@@ -475,6 +475,8 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	if view.has("sky"):
 		ci.draw_texture_rect_region(view.sky, card, Rect2(0, 0, 480, 270))
 		for layer: Dictionary in view.get("layers", []):
+			if layer.get("foreground", false):
+				continue
 			ci.draw_texture_rect_region(layer.tex, card, Rect2(0, layer.pad, 480, 270))
 	else:
 		ci.draw_rect(card, Color("3a86a8"))

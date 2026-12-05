@@ -20,7 +20,7 @@ extends AhwahneeStyle
 ## The layout is not to scale: it squeezes the 1.5 km from Camp 4 to the
 ## Village into one walkable map, keeping the real order of things west to
 ## east and north (the Valley wall) to south (the Merced). The Village itself
-## follows the real one: the Welcome Center, Museum, Best's Studio (now the
+## follows the real one: the Museum, Welcome Center, Best's Studio (now the
 ## Ansel Adams Gallery), Wilderness Center and Post Office along the north side
 ## of the pedestrian mall, the Indian Village behind the Museum, the cemetery
 ## across from it, Degnan's and the Village Store round a plaza at the east
@@ -396,9 +396,9 @@ func _instance(path: String, at: Vector2, node_name: String) -> Node2D:
 
 func _place_buildings() -> void:
 	# The north side of the mall, west to east.
-	_building("WelcomeCenter", "welcome_center", 56, 22, "Yosemite Valley Welcome Center",
+	_building("WelcomeCenter", "welcome_center", 64, 22, "Yosemite Valley Welcome Center",
 		"Maps, trail conditions, road closures, and Junior Ranger booklets. The Lower Yosemite Fall trail and the Cook's Meadow boardwalk both start close by.")
-	_building("YosemiteMuseum", "museum", 64, 22, "Yosemite Museum",
+	_building("YosemiteMuseum", "museum", 56, 22, "Yosemite Museum",
 		"The museum opened in 1926 and shows the Valley's art and cultural history. Its ground floor is laid up from Valley granite. The Indian Village stands behind it.")
 	_building("BestsStudio", "bests_studio", 72, 22, "Best's Studio",
 		"Harry Best opened a painting studio in the Valley in 1902. His daughter Virginia married Ansel Adams, and the studio became The Ansel Adams Gallery.")
@@ -416,7 +416,7 @@ func _place_buildings() -> void:
 		"The lodge stands near the foot of Yosemite Falls, across Northside Drive from the Lower Yosemite Fall trail and a short walk from Camp 4.")
 	_building("YosemiteChapel", "chapel", 76, 59, "Yosemite Chapel",
 		"Yosemite Chapel was built in 1879 near the old village, and moved here, across the river from Cook's Meadow, in 1901. It is the oldest building in Yosemite Valley still in use.")
-	# Flags at the Welcome Center and the Post Office.
+	# Flags at the two ends of the mall (by the Museum and the Post Office).
 	var CS_ := "res://assets/sprites/curry/"
 	animate(decor("WelcomeFlagpole", CS_ + "flagpole.png", foot(52, 21), Vector2(6, 4)), 3, 2.5)
 	animate(decor("PostOfficeFlagpole", CS_ + "flagpole.png", foot(90, 21), Vector2(6, 4)), 3, 2.5)
@@ -682,9 +682,9 @@ func _place_markers_and_places() -> void:
 	_marker("village_store", 90, 34)
 	_marker("degnans_bakery", 73, 33)
 	_marker("bests_studio", 72, 23)
-	_marker("yosemite_museum", 64, 23)
+	_marker("yosemite_museum", 56, 23)
 	_marker("ranger_station", 79, 23)
-	_marker("welcome_center", 56, 23)
+	_marker("welcome_center", 64, 23)
 	_marker("post_office", 86, 23)
 	_marker("cemetery", 58, 30)
 	_marker("chapel", 76, 60)

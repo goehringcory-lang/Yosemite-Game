@@ -376,15 +376,15 @@
 				},
 				"illilouette": {
 					"at": [
-						2128,
-						1344
+						2256,
+						736
 					],
 					"label": "Mono Meadow Trail, down to Illilouette Creek"
 				},
 				"ostrander_lake": {
 					"at": [
-						1360,
-						224
+						1648,
+						1728
 					],
 					"label": "Ostrander Lake Trail, 6.2 miles to the stone ski hut"
 				}
@@ -400,29 +400,37 @@
 			"id": "bridalveil_creek",
 			"indoors": false,
 			"lonlat": [
-				-119.623,
-				37.663
+				-119.6057,
+				37.6774
 			],
 			"name": "Bridalveil Creek"
 		},
 		{
 			"exit_points": {
+				"el_capitan_meadow": {
+					"at": [
+						1824,
+						0
+					],
+					"label": "El Capitan Bridge, to Northside Drive"
+				},
 				"four_mile_trailhead": {
 					"at": [
 						2048,
-						704
+						128
 					],
 					"label": "Southside Drive east"
 				},
 				"tunnel_view": {
 					"at": [
 						0,
-						704
+						1248
 					],
 					"label": "Wawona Road, up to Tunnel View"
 				}
 			},
 			"exits": [
+				"el_capitan_meadow",
 				"four_mile_trailhead",
 				"tunnel_view"
 			],
@@ -439,7 +447,7 @@
 			"exit_points": {
 				"tuolumne_meadows": {
 					"at": [
-						976,
+						1616,
 						16
 					],
 					"label": "John Muir Trail, down to Tuolumne Meadows"
@@ -694,56 +702,56 @@
 				"curry_mountain_shop": {
 					"at": [
 						2128,
-						1144
+						1208
 					],
 					"label": "Mountain Shop"
 				},
 				"curry_pavilion": {
 					"at": [
 						1488,
-						1120
+						1184
 					],
 					"label": "Pavilion"
 				},
 				"curry_registration": {
 					"at": [
 						1104,
-						1120
+						1184
 					],
 					"label": "Registration Office"
 				},
 				"curry_store": {
 					"at": [
 						1808,
-						1144
+						1208
 					],
 					"label": "Camp Curry Store"
-				},
-				"glacier_point": {
-					"at": [
-						1904,
-						352
-					],
-					"label": "Ledge Trail, up to Glacier Point"
 				},
 				"housekeeping_camp": {
 					"at": [
 						16,
-						1648
+						880
 					],
 					"label": "Southside Drive west"
 				},
 				"lamon_homestead": {
 					"at": [
 						3184,
-						1232
+						1856
 					],
 					"label": "Lamon Homestead"
+				},
+				"the_ahwahnee": {
+					"at": [
+						1600,
+						16
+					],
+					"label": "The Ahwahnee"
 				},
 				"upper_pines": {
 					"at": [
 						3184,
-						1648
+						880
 					],
 					"label": "Southside Drive east"
 				}
@@ -753,9 +761,9 @@
 				"curry_pavilion",
 				"curry_registration",
 				"curry_store",
-				"glacier_point",
 				"housekeeping_camp",
 				"lamon_homestead",
+				"the_ahwahnee",
 				"upper_pines"
 			],
 			"hub": "yosemite_valley",
@@ -1174,13 +1182,6 @@
 					],
 					"label": "Glacier Point Road, south to Bridalveil Creek"
 				},
-				"curry_village": {
-					"at": [
-						2352,
-						864
-					],
-					"label": "Ledge Trail, down to Curry Village"
-				},
 				"geology_hut": {
 					"at": [
 						2256,
@@ -1219,7 +1220,6 @@
 			},
 			"exits": [
 				"bridalveil_creek",
-				"curry_village",
 				"geology_hut",
 				"glacier_snack_stand",
 				"illilouette",
@@ -1425,29 +1425,29 @@
 			"exit_points": {
 				"illilouette": {
 					"at": [
-						1808,
-						448
+						1616,
+						1408
 					],
 					"label": "Mist Trail, up past Vernal and Nevada Falls"
 				},
 				"little_yosemite_valley": {
 					"at": [
-						1360,
-						464
+						1712,
+						1408
 					],
 					"label": "Mist Trail, up past Vernal and Nevada Falls to Little Yosemite Valley"
 				},
 				"tenaya_creek": {
 					"at": [
-						2304,
-						1248
+						1824,
+						0
 					],
-					"label": "Tenaya Creek, to Mirror Lake"
+					"label": "North to Tenaya Creek and Mirror Lake"
 				},
 				"upper_pines": {
 					"at": [
 						0,
-						1248
+						896
 					],
 					"label": "Upper Pines and Curry Village"
 				}
@@ -1629,10 +1629,10 @@
 			"exit_points": {
 				"ahwahnee_trail": {
 					"at": [
-						320,
-						12
+						368,
+						104
 					],
-					"label": "The Ahwahnee"
+					"label": "Ahwahnee Trail, across Stoneman Meadow to the hotel"
 				},
 				"curry_village": {
 					"at": [
@@ -1719,22 +1719,22 @@
 			"exit_points": {
 				"clouds_rest": {
 					"at": [
-						1856,
-						416
+						968,
+						336
 					],
 					"label": "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
 				},
 				"echo_creek": {
 					"at": [
-						1680,
-						480
+						1112,
+						400
 					],
 					"label": "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valley"
 				},
 				"half_dome": {
 					"at": [
-						1840,
-						352
+						896,
+						368
 					],
 					"label": "Half Dome Trail, up through the forest to Sub Dome"
 				},
@@ -1761,8 +1761,8 @@
 				},
 				"sunrise_camp": {
 					"at": [
-						1696,
-						400
+						1016,
+						368
 					],
 					"label": "John Muir Trail, up Sunrise Creek to Sunrise High Sierra Camp"
 				}
@@ -2116,8 +2116,8 @@
 			"id": "ostrander_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.5506,
-				37.6283
+				-119.55051,
+				37.6275
 			],
 			"name": "Ostrander Lake"
 		},
@@ -2177,7 +2177,7 @@
 			"exit_points": {
 				"north_dome": {
 					"at": [
-						176,
+						136,
 						608
 					],
 					"label": "Pack trail west, toward Indian Rock and North Dome"
@@ -2397,29 +2397,37 @@
 			"exit_points": {
 				"happy_isles": {
 					"at": [
-						0,
-						736
+						3808,
+						1152
 					],
-					"label": "Happy Isles"
+					"label": "South to Happy Isles"
 				},
 				"mirror_lake": {
 					"at": [
-						2048,
-						704
+						4288,
+						288
 					],
 					"label": "Mirror Lake"
+				},
+				"upper_pines": {
+					"at": [
+						1056,
+						1152
+					],
+					"label": "Clark's Bridge, to Lower Pines"
 				}
 			},
 			"exits": [
 				"happy_isles",
-				"mirror_lake"
+				"mirror_lake",
+				"upper_pines"
 			],
 			"hub": "yosemite_valley",
 			"id": "tenaya_creek",
 			"indoors": false,
 			"lonlat": [
-				-119.558,
-				37.74
+				-119.56,
+				37.742
 			],
 			"name": "Tenaya Creek"
 		},
@@ -2495,6 +2503,13 @@
 				},
 				"ahwahnee_trail": {
 					"at": [
+						2896,
+						1840
+					],
+					"label": "Ahwahnee Trail, along the meadows to Stoneman Bridge"
+				},
+				"curry_village": {
+					"at": [
 						1600,
 						2048
 					],
@@ -2512,6 +2527,7 @@
 				"ahwahnee_lobby",
 				"ahwahnee_meadow",
 				"ahwahnee_trail",
+				"curry_village",
 				"guardian_cave"
 			],
 			"hub": "yosemite_valley",
@@ -2856,11 +2872,19 @@
 						896
 					],
 					"label": "Happy Isles"
+				},
+				"tenaya_creek": {
+					"at": [
+						1056,
+						0
+					],
+					"label": "Clark's Bridge, to North Pines and the stables"
 				}
 			},
 			"exits": [
 				"curry_village",
-				"happy_isles"
+				"happy_isles",
+				"tenaya_creek"
 			],
 			"hub": "yosemite_valley",
 			"id": "upper_pines",
@@ -3445,7 +3469,7 @@
 				},
 				"yosemite_creek": {
 					"at": [
-						1648,
+						1664,
 						128
 					],
 					"label": "Yosemite Creek Trail, north up the creek to the Tioga Road"
@@ -3569,7 +3593,7 @@
 				},
 				"welcome_center": {
 					"at": [
-						1808,
+						2064,
 						704
 					],
 					"label": "Valley Welcome Center"
@@ -3597,7 +3621,7 @@
 				},
 				"yosemite_museum": {
 					"at": [
-						2064,
+						1808,
 						704
 					],
 					"label": "Yosemite Museum"

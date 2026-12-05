@@ -33,7 +33,7 @@ size = Vector2(56, 44)
 [node name="YosemiteVillageDoors" type="Node2D" unique_id=1072233131]
 
 [node name="DoorToWelcomeCenter" type="StaticBody2D" parent="." unique_id=1424650180]
-position = Vector2(1808, 704)
+position = Vector2(2064, 704)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_rux3f")
@@ -53,10 +53,10 @@ position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_0epv0")
 
 [node name="welcome_center_door" type="Marker2D" parent="." unique_id=1939913770]
-position = Vector2(1808, 744)
+position = Vector2(2064, 744)
 
 [node name="DoorToYosemiteMuseum" type="StaticBody2D" parent="." unique_id=898435946]
-position = Vector2(2064, 704)
+position = Vector2(1808, 704)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_rux3f")
@@ -76,7 +76,7 @@ position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_w40q4")
 
 [node name="yosemite_museum_door" type="Marker2D" parent="." unique_id=1327276329]
-position = Vector2(2064, 744)
+position = Vector2(1808, 744)
 
 [node name="DoorToBestsStudio" type="StaticBody2D" parent="." unique_id=1966520734]
 position = Vector2(2320, 704)

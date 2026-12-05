@@ -61,7 +61,6 @@
 		"res://assets/sprites/valley/el_portal_wall.png": 260,
 		"res://assets/sprites/valley/glen_aulin_wall.png": 312,
 		"res://assets/sprites/valley/grand_canyon_tuolumne_wall.png": 408,
-		"res://assets/sprites/valley/happy_isles_wall.png": 310,
 		"res://assets/sprites/valley/hetch_hetchy_below.png": 1792,
 		"res://assets/sprites/valley/hetch_hetchy_wall.png": 696,
 		"res://assets/sprites/valley/little_yosemite_wall.png": 344,
@@ -73,7 +72,7 @@
 		"res://assets/sprites/valley/royal_arches_wall.png": 254,
 		"res://assets/sprites/valley/taft_point_wall.png": 628,
 		"res://assets/sprites/valley/tenaya_lake_wall.png": 344,
-		"res://assets/sprites/valley/tenaya_wall.png": 216,
+		"res://assets/sprites/valley/tenaya_wall.png": 280,
 		"res://assets/sprites/valley/three_brothers_wall.png": 250,
 		"res://assets/sprites/valley/tunnel_view_below.png": 646
 	},
