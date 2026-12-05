@@ -12,7 +12,7 @@ wake_spot = "sunrise_trailhead"
 place_name = "Tenaya Lake"
 
 [node name="TenayaLakeBasin" type="Node2D" parent="."]
-position = Vector2(1228, 998)
+position = Vector2(1228, 858)
 script = ExtResource("3_fw")
 kind = "hole"
 size = Vector2(300, 140)

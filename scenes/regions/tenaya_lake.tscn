@@ -4524,7 +4524,7 @@ position = Vector2(2832, 400)
 position = Vector2(80, 320)
 
 [node name="east" type="Marker2D" parent="Markers" unique_id=1440285013]
-position = Vector2(3120, 256)
+position = Vector2(3120, 264)
 
 [node name="olmsted_point" type="Marker2D" parent="Markers" unique_id=1934313590]
 position = Vector2(496, 464)
@@ -4623,7 +4623,7 @@ target_spawn = "tenaya_road"
 shape = SubResource("RectangleShape2D_kwlk5")
 
 [node name="TiogaRoadEast" type="Area2D" parent="Exits" unique_id=1694318844]
-position = Vector2(3200, 256)
+position = Vector2(3200, 264)
 script = ExtResource("41_2ql6i")
 label = "Tioga Road, to Tuolumne Meadows"
 target_region = "tuolumne_meadows"

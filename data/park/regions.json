@@ -2441,15 +2441,15 @@
 				},
 				"snow_creek": {
 					"at": [
-						336,
-						240
+						400,
+						480
 					],
 					"label": "Snow Creek Trail, south past Mount Watkins to the rim of Tenaya Canyon"
 				},
 				"tuolumne_meadows": {
 					"at": [
 						3200,
-						256
+						264
 					],
 					"label": "Tioga Road, to Tuolumne Meadows"
 				},

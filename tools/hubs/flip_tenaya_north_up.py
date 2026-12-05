@@ -113,6 +113,7 @@ def flip_area() -> None:
 	flip_scene(scene, {"Entities": flip_foot, "Markers": flip_y, "Places": flip_y, "Exits": flip_y})
 	drop_wall(scene)
 	park_cars(scene)
+	east_on_road(scene)
 	flip_png(ROOT / "assets/sprites/ahwahnee/ground_tenaya_lake.png")
 	# its normal map: drawn again from the flipped ground, as the rebuilds do
 	import subprocess
@@ -128,10 +129,24 @@ def park_cars(path: Path) -> None:
 	path.write_text(text)
 
 
+def east_on_road(path: Path) -> None:
+	"""Mirroring puts the Tioga Road east exit 4 px above the road's middle
+	instead of 4 px below it, where Tuolumne's west exit sits, so the painted
+	road jogged 8 px at the seam (road_seams_test). Set the exit and the east
+	spawn to y 264, 4 px below the road at 260."""
+	text = path.read_text()
+	for name, parent in (("TiogaRoadEast", "Exits"), ("east", "Markers")):
+		text = re.sub(r'(\[node name="%s" type="[A-Za-z0-9]+" parent="%s"[^\]]*\]\nposition = Vector2\([-\d.]+, )([-\d.]+)\)' % (name, parent),
+			lambda g: g.group(1) + "264)", text)
+	path.write_text(text)
+
+
 def main() -> None:
 	"""Once: the area, then everything kept outside it. (By hand after: the
 	Snow Creek Trail door, which stood just south of the road, mirrored onto
-	its north side; it was put back south, beside the Olmsted lot.)"""
+	its north side; it was put back south, beside the Olmsted lot. And the
+	Tenaya Lake Basin fishing hole, placed by its top-left corner: set to
+	y 858 so its 140 px oval covers the same water.)"""
 	flip_area()
 	flip_scene(ROOT / "scenes/regions/dressing/flora/tenaya_lake.tscn", {".": flip_foot})
 	# story overlays: their root's children
