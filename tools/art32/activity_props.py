@@ -186,6 +186,32 @@ PROPS = [
         ".ob....ob....bo.",
         ".oo....oo.....oo",
     ]),
+    ("camp_pot", "ground", [
+        "...oooooooooo...",
+        "...owlllllllo...",
+        "..oommmmmmmmoo..",
+        "...olmmmmmmmo...",
+        "...olmmmmmmmo...",
+        "....oommmmoo....",
+        ".oo..oyaayo..oo.",
+        "oggoayyaayyaoggo",
+        "oggggoaaaaogggo.",
+        ".oooooooooooooo.",
+    ]),
+    ("chop_block", "ground", [
+        ".....oooo.......",
+        ".....oBBo.......",
+        ".....oBbo.......",
+        ".....oBbo.......",
+        "...oooooooooo...",
+        "..oBBBBBBBBBBo..",
+        "..obBBdBBBBBbo..",
+        "..oobbbbbbbbbo..",
+        "...obdbbbdbbo...",
+        "...obdbbbdbbo...",
+        ".B.obdbbbdbbo.B.",
+        "...oooooooooo...",
+    ]),
 ]
 
 

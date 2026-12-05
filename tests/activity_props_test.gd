@@ -46,6 +46,14 @@ func test_pick() -> void:
 	check(ActivityProps.pick("clare_hodges", "work", 10 * 60, false).held == P.CLIPBOARD, "a ranger at work: a clipboard")
 	check(ActivityProps.pick("enid_michael", "work", 10 * 60, false).held == P.NOTEBOOK, "a naturalist at work: a field notebook")
 	check(ActivityProps.pick("bridget_degnan", "work", 10 * 60, false).held == P.BREAD_TRAY, "a baker at work: a tray of loaves")
+	check(ActivityProps.pick("hsc_may_lake_cook", "work", 10 * 60, false).ground == P.CAMP_POT, "a camp cook at work: a pot on the coals")
+	check(ActivityProps.pick("james_lamon", "work", 10 * 60, false).ground == P.CHOP_BLOCK, "a woodcutter at work: a chopping block")
+	check(IdleHabits.needs_gear(IdleHabits.CHOP) and IdleHabits.needs_gear(IdleHabits.STIR) and not IdleHabits.needs_gear(IdleHabits.COIL),
+			"chopping and stirring are done at the gear")
+	for id: String in IdleHabits.REVIEWED:
+		for habit: Array in IdleHabits.habits_for(id):
+			for beat: Array in habit:
+				check(int(beat[0]) < CharacterSheet.Col.SIT, "%s (awaiting review) does nothing new" % id)
 	check(ActivityProps.pick("clare_hodges", "", 21 * 60 + 30, true).held == P.LANTERN, "walking after dark: a lantern")
 	check(ActivityProps.pick("clare_hodges", "", 14 * 60, true).held == P.NONE, "walking by day: nothing in hand")
 	var bed: Dictionary = ActivityProps.pick("ansel_adams", "bed", 23 * 60, false)
@@ -132,6 +140,22 @@ func test_world() -> void:
 	check(holding >= ring - 1, "by the fire they've something in hand (%d of %d)" % [holding, ring])
 	var mateo := _npc(world.region, "mateo_reyes")
 	check(mateo != null and mateo.get_node("ActivityProps").held_prop() == P.GUITAR, "Mateo plays the guitar at the fire")
+	# sat down round it, on the ground
+	await get_tree().create_timer(0.8).timeout
+	var seated := 0
+	for node in world.region.find_children("*", "NPC", true, false):
+		var npc := node as NPC
+		if npc.activity() == "fire" and npc.visible and npc._seated:
+			seated += 1
+			var col := npc._sprite.frame % npc._sprite.hframes
+			check(col in [CharacterSheet.Col.SIT, CharacterSheet.Col.SIT_BLINK, CharacterSheet.Col.CROUCH] or npc._pose_left > 0.0,
+					"%s sits by the fire" % npc.character.id)
+	check(seated >= ring - 1, "the ring sits down round the fire (%d of %d)" % [seated, ring])
+	if mateo:
+		mateo._talking = true
+		mateo._idle_life(0.016)
+		check(not mateo._seated, "talked to, they get up")
+		mateo._talking = false
 	# at work: gear set down beside them
 	await _set_time(world, 10 * 60)
 	await get_tree().create_timer(0.8).timeout

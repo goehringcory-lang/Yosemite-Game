@@ -8,7 +8,7 @@ This is the full cast of people the player meets, where they live in the park, a
 
 ## Art
 
-- Every person has a 448×192 walking sheet in `assets/sprites/npcs/<id>.png`, laid out like the player's: 32×48 frames, rows down / up / left / right, a column per pose (`CharacterSheet.Col`: stand, step A, step B, blink, run, crouch, arms up, reach, carry, talk, breathe).
+- Every person has an 864×192 walking sheet in `assets/sprites/npcs/<id>.png`, laid out like the player's: 32×48 frames, rows down / up / left / right, a column per pose (`CharacterSheet.Col`: stand, step A, step B, blink, run, crouch, arms up, reach, carry, talk, breathe, then the acted poses: sit, sit blink, wave A/B, chop up/down, stir A/B, coil A/B, haul and two haul steps).
 - The sheets are drawn in code by `tools/npcgen/npcgen.gd` from the looks in `tools/npcgen/looks.gd` (hair, hat, clothes, era props). The painting itself is `scripts/player/figure_painter.gd` (and `scripts/story/portrait_painter.gd` for portraits), which the game also runs for the player's own look (`PlayerLook`). The painter draws each frame at 16px; `FigurePainter.paint(look)` then hands it, with a map of which part each pixel is (legs, body, arms, head, hair, face, hat...), to `PersonPass` (`scripts/player/person_pass.gd`), which doubles it and finishes it at 32px: a people palette with richer ramps than the landscape one, a dark ink outline one pixel wide, a thin line where an arm crosses the body or one leg the other, a lit rim from the upper left and a shadow under a hat brim, and eyes with a one-pixel glint. npcgen writes the finished sheets (breathing column included), so no `tools/art32` step is needed:
   ```bash
   godot --headless --path . -s res://tools/npcgen/npcgen.gd            # everyone

@@ -100,6 +100,26 @@ miles.
 Planned next, in order: Evelyn Lake (Vogelsang to
 Lyell Canyon) and Young Lakes.
 
+## Compass checks
+
+`tests/backcountry_geography_test.gd` checks the High Sierra areas against
+real coordinates (USGS topo, NPS maps, trail logs such as tahoetowhitney.com's
+mile-by-mile notes): each camp area's `geo_anchor` within 1.6 miles of the
+real camp, every way out pointing within 60 degrees of the real neighbour
+(or of where the real trail leaves, for long sections), and named features
+inside each map the right way from each other. The December 2026 pass moved
+Moraine Dome to the north wall of the Merced at Little Yosemite Valley's
+head (it was drawn south of the river), put Mount Hoffmann's label due west
+of May Lake, and fixed sign text that pointed the wrong way (Cathedral
+Pass, the Cathedral Fork, Sugarloaf Dome). It also redrew three trail
+layouts to match the real ones: at Cathedral Lakes the JMT comes in from the
+north and passes the upper lake, half a mile south-east of the lower one, on
+its way to Cathedral Pass; at Sunrise the Merced Lake trail leaves the JMT up
+Long Meadow, north of camp, and heads east over the ridge; and on the Merced
+River the trail crosses to the south bank on a footbridge above Bunnell
+Cascade, follows the blasted ledge on the south wall past the gorge, and
+crosses back on a second footbridge below Echo Valley.
+
 ## Known simplifications
 
 - **Tenaya Lake is drawn looking south** (the road along the bottom, the lake

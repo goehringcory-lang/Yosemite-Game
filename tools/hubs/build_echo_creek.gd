@@ -208,7 +208,7 @@ func _ec_signs() -> void:
 	_info_sign("EchoRidgeSign", foot(26, 8), "Over the ridge",
 		"The high point of the trail, about 9,700 feet, in mountain hemlock and western white pine. Behind you, Columbia Finger and Tresidder Peak over Long Meadow; ahead, down through the trees, Echo Creek.")
 	_info_sign("CathedralForkSign", foot(37, 40), "The Cathedral Fork",
-		"This fork of Echo Creek runs down from under Cathedral Peak, through lodgepole flats and little meadows. The main fork comes down the far side of Matthes Crest, out of Echo Lake.")
+		"This fork of Echo Creek runs down from the slopes south of Cathedral Pass, through lodgepole flats and little meadows. The main fork comes down the far side of Matthes Crest, out of Echo Lake.")
 	_info_sign("ConfluenceSign", foot(54, 92), "Echo Creek",
 		"The two forks join here and slide over granite in cascades and pools. Below, the creek drops away into a gorge; the trail keeps to the benches east of it.")
 	sign_prop("HighTrailSign", EC + "high_trail_sign.png", foot(HIGH_FORK.x + 2, HIGH_FORK.y - 2), Vector2(8, 4), "Trail junction",
@@ -218,7 +218,7 @@ func _ec_signs() -> void:
 	_info_sign("EchoValleyBurnSign", foot(44, 138), "Echo Valley",
 		"About 7,000 feet, where Echo Creek's branches wander into the Merced. The Meadow Fire burned through here in 2014: snags stand over young lodgepole, aspen, ferns and willow. Wet underfoot in early summer.")
 	_info_sign("BunnellSign", foot(16, 143), "Down the Merced",
-		"West, the river enters its gorge past Bunnell Point, the bald prow across the river, and Sugarloaf Dome above you, on its way down to Little Yosemite Valley.")
+		"West, the river enters its gorge past Bunnell Point, the bald prow across the river, on its way down past Bunnell Cascade and Sugarloaf Dome to Little Yosemite Valley.")
 	_info_sign("ClarkSign", foot(72, 140), "The Clark Range",
 		"Across the canyon to the south: Mount Clark's spire, then Gray Peak and Red Peak along the crest. The Merced's headwaters are under them.")
 	_ambient("ConfluenceSpray", "mist", foot(62, 92), Vector2(10, 6))
