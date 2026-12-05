@@ -59,9 +59,10 @@ const SHOW_LOW := 48.0
 ## sliver along the edge that reads as a smudge, not a tree).
 const SHOW_LEAST_TREES := 48.0
 const SHOW_LEAST_LOW := 16.0
-## Fades (in or out) take this long, in seconds: a quick turn, never held
+## Fades in and out take this long, in seconds: a quick turn, never held
 ## half-way.
-const FADE_TIME := 0.15
+const FADE_IN := 0.2
+const FADE_OUT := 0.28
 ## A near thing whose picture comes within this many pixels of the player,
 ## someone, something you can use or a giant sequoia fades out.
 const CLEAR := 24.0
@@ -163,7 +164,7 @@ func _process(delta: float) -> void:
 		_hide_all()
 		_fades.clear()
 		return
-	_check_look()
+	_check_look(region)
 	var viewport := get_viewport()
 	var size := viewport.get_visible_rect().size / camera.zoom
 	var half := size / 2.0
@@ -178,7 +179,6 @@ func _process(delta: float) -> void:
 	var corner := center - half
 	var still := center - shake
 	var sink := -framing.tilt if framing else 0.0
-	var step := delta / FADE_TIME
 	var used := 0
 	var seen := {}
 	var regions := _regions(world, region)
@@ -218,7 +218,7 @@ func _process(delta: float) -> void:
 			var least := SHOW_LEAST_TREES if a.kind == Kind.TREES else SHOW_LEAST_LOW
 			var clear := up >= least and up <= show_max and not _blocks(sprite, player, corner, size, regions)
 			var target := 1.0 if clear else 0.0
-			fade = target if (fade < 0.0 or jumped) else move_toward(fade, target, step)
+			fade = target if (fade < 0.0 or jumped) else move_toward(fade, target, delta / (FADE_IN if target > fade else FADE_OUT))
 			_fades[key] = fade
 			seen[key] = true
 			sprite.modulate = Color(tint, fade * _layer)
@@ -392,18 +392,22 @@ static func lay_out(r: Region) -> Array:
 
 
 ## A clump of five to seven firs in two loose rows, the back row standing a
-## little higher, their tips what shows: a near stand, not one tree.
+## little higher, their tips what shows: a near stand, not one tree. Their
+## heights are uneven, one standing well above the rest.
 static func _trees(id: String, cell: Vector2i, names: Array) -> Array:
 	var parts := []
 	var n := 5 + int(_hash3(id, cell, 5) * 3.0)
+	var apex := int(_hash3(id, cell, 6) * n) % n
 	var x := 0.0
 	for i in n:
 		var pick := _hash3(id, cell, 10 + i)
 		var art: String = names[int(pick * names.size()) % names.size()]
 		var back := i % 2 == 1
-		var y := -roundf(_hash3(id, cell, 20 + i) * 6.0) * 2.0 - (28.0 if back else 0.0)
+		var y := -roundf(_hash3(id, cell, 20 + i) * 14.0) * 2.0 - (24.0 if back else 0.0)
+		if i == apex:
+			y -= 44.0
 		parts.append([art, Vector2(x, y), _hash3(id, cell, 30 + i) < 0.5])
-		x += 20.0 + roundf(_hash3(id, cell, 40 + i) * 6.0) * 2.0
+		x += 18.0 + roundf(_hash3(id, cell, 40 + i) * 7.0) * 2.0
 	return parts
 
 
@@ -456,12 +460,15 @@ static func _hash3(id: String, cell: Vector2i, salt: int) -> float:
 
 ## The pictures follow the season and the snow on the branches, as the woods
 ## past the maps do.
-func _check_look() -> void:
-	var snowy: bool = SeasonalDressing.snow_on_branches(Seasons.snow_now()) >= SeasonalDressing.TREE_SNOW
+func _check_look(region: Region) -> void:
+	var snow := Seasons.snow_now(-1.0, region.region_id, region.hub_id)
+	var branches: float = SeasonalDressing.snow_on_branches(snow, region.region_id, region.hub_id)
+	var snowy: bool = branches >= SeasonalDressing.TREE_SNOW
 	var key := GameClock.season * 2 + (1 if snowy else 0)
 	if key != _look_key:
 		_look_key = key
 		_pictures.clear()
+	_material.set_shader_parameter("snow_cap", branches)
 
 
 ## [param a]'s clump as one picture, its foot along the bottom edge, put
