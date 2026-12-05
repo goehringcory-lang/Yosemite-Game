@@ -1304,52 +1304,96 @@
 			"camp@loop_hiker_doris|exit:MayLakeRoad": [
 				2176,
 				760,
-				2692,
-				452,
-				3212,
-				124,
-				3364,
-				20
+				2268,
+				828,
+				2332,
+				988,
+				2356,
+				996,
+				2396,
+				1116,
+				3092,
+				1964,
+				3292,
+				2156,
+				3332,
+				2236
 			],
 			"camp@loop_hiker_fran|exit:MayLakeRoad": [
 				2120,
 				748,
-				2684,
-				460,
-				3212,
-				124,
-				3364,
-				20
+				2244,
+				804,
+				2324,
+				956,
+				2324,
+				980,
+				2364,
+				1004,
+				2396,
+				1116,
+				3092,
+				1964,
+				3292,
+				2156,
+				3332,
+				2236
 			],
 			"camp@loop_hiker_kenji|exit:MayLakeRoad": [
 				2202,
 				746,
-				2692,
-				452,
-				3212,
-				124,
-				3364,
-				20
+				2324,
+				940,
+				2324,
+				980,
+				2364,
+				1004,
+				2396,
+				1116,
+				3092,
+				1964,
+				3292,
+				2156,
+				3332,
+				2236
 			],
 			"camp@loop_hiker_walt|exit:MayLakeRoad": [
 				2148,
 				760,
-				2684,
-				460,
-				3212,
-				124,
-				3364,
-				20
+				2244,
+				804,
+				2324,
+				956,
+				2324,
+				980,
+				2364,
+				1004,
+				2396,
+				1116,
+				3092,
+				1964,
+				3292,
+				2156,
+				3332,
+				2236
 			],
 			"camp@ranger_dick_ewart|exit:MayLakeRoad": [
 				2160,
 				712,
-				2684,
-				460,
-				3212,
-				124,
-				3364,
-				20
+				2324,
+				916,
+				2324,
+				980,
+				2364,
+				1004,
+				2396,
+				1116,
+				3092,
+				1964,
+				3292,
+				2156,
+				3332,
+				2236
 			],
 			"corral@hsc_may_lake_cook|kitchen@hsc_may_lake_cook": [
 				2584,
@@ -1378,22 +1422,30 @@
 			"corral@tuolumne_packer_lead|exit:MayLakeRoad": [
 				2608,
 				496,
-				2684,
-				460,
-				3212,
-				124,
-				3364,
-				20
+				2780,
+				748,
+				3100,
+				1676,
+				3132,
+				1716,
+				3180,
+				1924,
+				3332,
+				2236
 			],
 			"corral@tuolumne_packer|exit:MayLakeRoad": [
 				2608,
 				496,
-				2684,
-				460,
-				3212,
-				124,
-				3364,
-				20
+				2780,
+				748,
+				3100,
+				1676,
+				3132,
+				1716,
+				3180,
+				1924,
+				3332,
+				2236
 			],
 			"dining_tent@hsc_may_lake_housekeeper|camp@hsc_may_lake_housekeeper": [
 				2136,
@@ -1482,24 +1534,32 @@
 				536
 			],
 			"tenaya_road|corral@tuolumne_packer": [
-				3360,
-				96,
-				3132,
-				284,
-				3012,
-				292,
+				3328,
+				2144,
+				3148,
+				1868,
+				3116,
+				1604,
+				2964,
+				1284,
+				2772,
+				732,
 				2612,
 				500,
 				2608,
 				496
 			],
 			"tenaya_road|corral@tuolumne_packer_lead": [
-				3360,
-				96,
-				3132,
-				284,
-				3012,
-				292,
+				3328,
+				2144,
+				3148,
+				1868,
+				3116,
+				1604,
+				2964,
+				1284,
+				2772,
+				732,
 				2612,
 				500,
 				2608,
@@ -2135,101 +2195,119 @@
 		"tenaya_lake": {
 			"east|exit:MayLakeRoad": [
 				3120,
-				1216,
-				540,
-				1308,
+				264,
+				524,
+				172,
 				196,
-				1468
+				20
 			],
 			"may_lake_road|exit:TiogaRoadEast": [
 				192,
-				1408,
-				964,
-				1260,
-				1636,
-				1236,
+				128,
+				844,
+				180,
 				3188,
-				1220
+				268
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_doris": [
 				192,
-				1408,
+				128,
+				420,
+				316,
+				1108,
+				372,
 				1180,
-				1140,
-				1176,
-				1136
+				428
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_fran": [
 				192,
-				1408,
-				1108,
-				1156,
-				1116,
-				1124
+				128,
+				420,
+				316,
+				996,
+				388,
+				1044,
+				420,
+				1124,
+				420,
+				1120,
+				420
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_kenji": [
 				192,
-				1408,
+				128,
+				420,
+				316,
+				1108,
+				372,
 				1204,
-				1124,
+				420,
 				1202,
-				1122
+				418
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_walt": [
 				192,
-				1408,
+				128,
+				420,
+				316,
+				996,
+				388,
+				1044,
+				420,
 				1148,
-				1140,
-				1148,
-				1136
+				428
 			],
 			"may_lake_road|sunrise_trailhead@ranger_dick_ewart": [
 				192,
-				1408,
-				1052,
-				1108,
+				128,
+				1028,
+				324,
+				1156,
+				388,
 				1164,
-				1092,
+				388,
 				1160,
-				1088
+				384
 			],
 			"sunrise_trailhead@loop_hiker_doris|exit:SunriseLakesTrail": [
-				1176,
-				1136,
-				1148,
-				1108,
+				1180,
+				428,
+				1156,
+				340,
 				1140,
-				1108
+				340
 			],
 			"sunrise_trailhead@loop_hiker_fran|exit:SunriseLakesTrail": [
+				1120,
+				420,
 				1116,
-				1124,
-				1116,
-				1108,
+				340,
 				1140,
-				1108
+				340
 			],
 			"sunrise_trailhead@loop_hiker_kenji|exit:SunriseLakesTrail": [
 				1202,
-				1122,
+				418,
+				1148,
+				340,
 				1140,
-				1108
+				340
 			],
 			"sunrise_trailhead@loop_hiker_walt|exit:SunriseLakesTrail": [
 				1148,
-				1136,
+				428,
 				1156,
+				340,
 				1140,
-				1156,
-				1108,
-				1140,
-				1108
+				340
 			],
 			"sunrise_trailhead@ranger_dick_ewart|exit:SunriseLakesTrail": [
 				1160,
-				1088,
+				384,
+				1156,
+				340,
 				1140,
-				1108
+				340
 			]
 		},
 		"the_ahwahnee": {
@@ -3926,24 +4004,24 @@
 		},
 		"tenaya_lake": {
 			"sunrise_trailhead@loop_hiker_doris": [
-				1176,
-				1136
+				1180,
+				428
 			],
 			"sunrise_trailhead@loop_hiker_fran": [
-				1116,
-				1124
+				1120,
+				420
 			],
 			"sunrise_trailhead@loop_hiker_kenji": [
 				1202,
-				1122
+				418
 			],
 			"sunrise_trailhead@loop_hiker_walt": [
 				1148,
-				1136
+				428
 			],
 			"sunrise_trailhead@ranger_dick_ewart": [
 				1160,
-				1088
+				384
 			]
 		},
 		"the_ahwahnee": {

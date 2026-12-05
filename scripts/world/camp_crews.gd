@@ -105,7 +105,7 @@ const CAMP_STOPS := {
 const CAMP_LINES := {
 	"glen_aulin": ["Listen to White Cascade. That's the camp's music, all night long.",
 		"The river comes right past camp. Down at the pool you'll see brook trout holding in the current."],
-	"may_lake": ["Mount Hoffmann's right behind us. On a clear day the top looks out over the middle of the park.",
+	"may_lake": ["Mount Hoffmann's right across the lake. On a clear day the top looks out over the middle of the park.",
 		"We're the closest camp to a road, and folks still say it feels a long way from anywhere."],
 	"sunrise": ["Long Meadow down there. Get up early and you'll see why they named it Sunrise.",
 		"We're the youngest camp. Mary Curry Tresidder opened it in 1961."],

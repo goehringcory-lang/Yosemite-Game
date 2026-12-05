@@ -422,6 +422,21 @@
    "stop": "Lower Pines Campground"
   },
   {
+   "id": "north_pines",
+   "name": "North Pines",
+   "tier": "place",
+   "anchor": [
+    361,
+    93
+   ],
+   "label": [
+    392,
+    79
+   ],
+   "blurb": "A campground between Tenaya Creek and the Merced, with the stables next door and the Mirror Lake road heading north.",
+   "stop": "North Pines and the stables"
+  },
+  {
    "id": "tunnel_view",
    "name": "Tunnel View",
    "tier": "place",

@@ -3033,7 +3033,7 @@ show_on_map = true
 [node name="ToTenayaCreek" type="Area2D" parent="Exits" unique_id=1747790701]
 position = Vector2(0, 1216)
 script = ExtResource("42_gj3nf")
-label = "Tenaya Creek, to Happy Isles"
+label = "Tenaya Creek, to North Pines and the stables"
 target_region = "tenaya_creek"
 target_spawn = "east"
 

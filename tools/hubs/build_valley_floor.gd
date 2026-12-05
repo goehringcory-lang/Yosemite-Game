@@ -1236,7 +1236,7 @@ func _mirror_lake() -> void:
 	marker("cairn", 68, 25.5)
 	place("Mirror Lake", 38, 25, 14)
 	place("Half Dome", 50, 3, 0)
-	region_exit("ToTenayaCreek", tile_pos(-0.5, 37.5), Vector2(12, 48), "Tenaya Creek, to Happy Isles", "tenaya_creek", "east")
+	region_exit("ToTenayaCreek", tile_pos(-0.5, 37.5), Vector2(12, 48), "Tenaya Creek, to North Pines and the stables", "tenaya_creek", "east")
 	# The loop goes on up Tenaya Canyon (build_tenaya_canyon.gd), both
 	# sides of it straight off the east edge; Crow's Camp is reached from
 	# there now (the strips of trail to the edge are laid above).

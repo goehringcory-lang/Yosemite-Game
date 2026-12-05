@@ -33,6 +33,7 @@ func _ready() -> void:
 	SaveManager.save_path = "user://travelers_test_save.json"
 	SaveManager.delete_save()
 	test_data()
+	test_routes_current()
 	test_days()
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
@@ -87,6 +88,52 @@ func test_data() -> void:
 	check(Travelers.region_path("yosemite_village", "el_capitan_meadow") == PackedStringArray(["yosemite_village", "leidig_meadow", "el_capitan_meadow"]),
 			"from the Village to El Capitan Meadow is by Northside Drive, through Leidig Meadow")
 
+
+## Every measured walk still starts and ends where its spots and exits are
+## on today's maps. When an area is rebuilt or flipped (Tenaya Lake north-up,
+## May Lake Road from the south, PR #399), walks.json has to be measured
+## again, or people walk off toward a road that isn't there any more.
+func test_routes_current() -> void:
+	var routes: Dictionary = Travelers.walks().get("routes", {})
+	# each stand off a spawn ("spot@who"), and how far off it
+	var offsets := {}
+	for id: String in Travelers.plans():
+		for stops: Array in Travelers.stop_lists(Travelers.plans()[id]):
+			for stop: Dictionary in stops:
+				offsets[Travelers.point_of(id, stop)] = stop.get("offset", [0, 0])
+	var stale := []
+	for region_id: String in routes:
+		var path := "res://scenes/regions/%s.tscn" % region_id
+		if not ResourceLoader.exists(path):
+			stale.append("%s (no such area)" % region_id)
+			continue
+		var holder := SubViewport.new()
+		holder.world_2d = World2D.new()
+		add_child(holder)
+		var region: Region = (load(path) as PackedScene).instantiate()
+		holder.add_child(region)
+		StoryContent.attach(region)
+		for key: String in routes[region_id]:
+			var way: Array = routes[region_id][key]
+			var ends := key.split("|")
+			for k in 2:
+				var at := _end_of(region, offsets, ends[k])
+				var drawn := Vector2(way[0], way[1]) if k == 0 else Vector2(way[way.size() - 2], way[way.size() - 1])
+				if at == Vector2.INF or at.distance_to(drawn) > 160.0:
+					stale.append("%s %s (%s)" % [region_id, ends[k], "gone" if at == Vector2.INF else "%d px off" % at.distance_to(drawn)])
+		holder.free()
+	check(stale.is_empty(), "every walk starts and ends at its spot on today's map (run tools/travelers/measure_walks.tscn) %s" % [stale.slice(0, 8)])
+
+
+## Where a walk's end ("exit:<name>", a spawn, or "spot@who", a stand off
+## a spawn) is in [param region]'s own pixels; INF if it isn't there.
+func _end_of(region: Region, offsets: Dictionary, point: String) -> Vector2:
+	if point.begins_with("exit:"):
+		var exit := region.find_child(point.trim_prefix("exit:"), true, false) as Node2D
+		return region.to_local(exit.global_position) if exit else Vector2.INF
+	var marker := region.get_spawn(point.get_slice("@", 0))
+	var offset: Array = offsets.get(point, [0, 0])
+	return region.to_local(marker.global_position) + Vector2(offset[0], offset[1]) if marker else Vector2.INF
 
 ## Each day: in time order with no gaps, across the areas between stops,
 ## every stop reached before they go in; a rest day in the rain; staying in

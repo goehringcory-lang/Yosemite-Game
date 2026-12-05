@@ -116,6 +116,8 @@ var _checked_minutes := -1
 ## their stop: when they're made, the doors laid over the region after them
 ## (and their doorsteps, see _off_doorsteps) aren't there yet.
 var _settled := false
+## The region's doorsteps, looked up on the first stroll (see roam_radius).
+var _stroll_steps := PackedVector2Array()
 var _last_jump := 0
 ## What they bump into when not walking between stops. On the way (by the
 ## walk grid's open ground) they pass through people, and you through them,
@@ -908,10 +910,27 @@ func _spot_position(spot_name: String, snap := true) -> Variant:
 
 
 ## [param at], moved to one side if it's in front of a building's door
-## (BuildingDoor), so nobody stands in the way of it.
+## (BuildingDoor, or a RegionDoor such as the Village's story doors), so
+## nobody stands in the way of it.
 static func _off_doorsteps(region: Region, at: Vector2) -> Vector2:
+	return _off_steps(_doorsteps_of(region), at)
+
+
+## Where the doors of [param region] are, in global pixels: a building's
+## door, or a story door laid over the map (the Village's Museum and Welcome
+## Center), whose step you come out onto.
+static func _doorsteps_of(region: Region) -> PackedVector2Array:
+	var steps := PackedVector2Array()
 	for door: Node2D in region.find_children("*", "BuildingDoor", true, false):
-		var step := door.global_position
+		steps.append(door.global_position)
+	for door: Node2D in region.find_children("*", "RegionDoor", true, false):
+		steps.append(door.global_position)
+	return steps
+
+
+## [param at], moved to one side of any of [param steps] it's in front of.
+static func _off_steps(steps: PackedVector2Array, at: Vector2) -> Vector2:
+	for step in steps:
 		var dx := at.x - step.x
 		if absf(dx) < KEEP_OFF_DOOR and at.y > step.y - 16.0 and at.y < step.y + DOORSTEP_DEPTH:
 			var side := signf(dx) if absf(dx) > 1.0 else 1.0
@@ -1103,6 +1122,10 @@ func _physics_process(delta: float) -> void:
 			_wait -= delta
 		if _wait <= 0.0:
 			_target = _home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.0) * radius
+			# a stroll never ends on a doorstep, where you'd come out into them
+			if _stroll_steps.is_empty() and _find_region():
+				_stroll_steps = _doorsteps_of(_find_region())
+			_target = _off_steps(_stroll_steps, _target)
 			_stuck_time = 0.0
 		return
 	var to_target := _target - global_position

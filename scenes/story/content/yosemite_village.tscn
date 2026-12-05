@@ -150,7 +150,7 @@ offset = Vector2(48, 40)
 [node name="LucyTelles" parent="." instance=ExtResource("1_r")]
 character = ExtResource("12_r")
 spot = "yosemite_museum"
-offset = Vector2(0, 48)
+offset = Vector2(-56, 52)
 
 [node name="EnidMichaelGarden" parent="." instance=ExtResource("1_r")]
 character = ExtResource("16_r")
