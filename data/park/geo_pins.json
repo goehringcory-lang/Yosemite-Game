@@ -1,5 +1,5 @@
 {
-	"_note": "Real spots in hand-laid areas drawn out of true (GeoPins, scripts/world/geo_pins.gd): pixel position in the region and real [longitude, latitude]. At least three per region; more pin it closer.",
+	"_note": "Real spots in hand-laid areas drawn out of true (GeoPins, scripts/world/geo_pins.gd): pixel position in the region and real [longitude, latitude]. At least three per region; more pin it closer. Real spots from GNIS (via TopoQuest), Wikipedia and NPS pages, checked for the 2026-12-05 geography pass; distant peaks painted on an area's edge are never pins.",
 	"regions": {
 		"bridalveil_creek": [
 			{"name": "Glacier Point Road, toward Badger Pass", "at": [656, 1776], "lonlat": [-119.6400, 37.6640]},
@@ -35,6 +35,59 @@
 			{"name": "May Lake Trailhead", "at": [3152, 1808], "lonlat": [-119.4912, 37.8326]},
 			{"name": "Mount Hoffmann use trail", "at": [0, 864], "lonlat": [-119.5000, 37.8455]},
 			{"name": "Glen Aulin trail", "at": [2784, 0], "lonlat": [-119.4865, 37.8500]}
+		],
+		"tioga_pass": [
+			{"name": "Tioga Pass", "at": [3440, 144], "lonlat": [-119.2579, 37.9110]},
+			{"name": "Dana Meadows", "at": [3568, 1040], "lonlat": [-119.2538, 37.8940]},
+			{"name": "Mono Pass Trailhead", "at": [3248, 1424], "lonlat": [-119.2625, 37.8908]},
+			{"name": "Tioga Road west, toward Tuolumne Meadows", "at": [16, 2272], "lonlat": [-119.3350, 37.8740]}
+		],
+		"mcgee_lake": [
+			{"name": "McGee Lake", "at": [1872, 624], "lonlat": [-119.4303, 37.9023]},
+			{"name": "Polly Dome Lakes", "at": [2544, 3408], "lonlat": [-119.4513, 37.8635]},
+			{"name": "Trail down to Glen Aulin", "at": [2384, 0], "lonlat": [-119.4215, 37.9085]},
+			{"name": "Trail up to May Lake", "at": [1872, 5120], "lonlat": [-119.4865, 37.8495]}
+		],
+		"grand_canyon_tuolumne": [
+			{"name": "California Falls", "at": [3760, 1776], "lonlat": [-119.4402, 37.9160]},
+			{"name": "Le Conte Falls", "at": [2960, 1360], "lonlat": [-119.4517, 37.9232]},
+			{"name": "Waterwheel Falls", "at": [2000, 960], "lonlat": [-119.4588, 37.9269]},
+			{"name": "Return Creek", "at": [1360, 400], "lonlat": [-119.4660, 37.9319]},
+			{"name": "Cathedral Creek", "at": [432, 1072], "lonlat": [-119.5013, 37.9316]}
+		],
+		"white_wolf": [
+			{"name": "White Wolf", "at": [1040, 1104], "lonlat": [-119.6502, 37.8694]},
+			{"name": "Lukens Lake", "at": [3472, 976], "lonlat": [-119.6161, 37.8599]},
+			{"name": "Harden Lake", "at": [592, 336], "lonlat": [-119.6758, 37.8958]},
+			{"name": "Tioga Road west, toward Crane Flat", "at": [0, 2048], "lonlat": [-119.6680, 37.8620]},
+			{"name": "Tioga Road east, toward Yosemite Creek", "at": [4480, 2048], "lonlat": [-119.6130, 37.8510]}
+		],
+		"mariposa_grove": [
+			{"name": "South Entrance", "at": [336, 3088], "lonlat": [-119.6332, 37.5069]},
+			{"name": "Mariposa Grove Welcome Plaza", "at": [624, 2640], "lonlat": [-119.6305, 37.5063]},
+			{"name": "Grizzly Giant", "at": [3248, 2224], "lonlat": [-119.6018, 37.5035]},
+			{"name": "Mariposa Grove Cabin", "at": [3248, 912], "lonlat": [-119.5983, 37.5139]},
+			{"name": "Wawona Point", "at": [2576, 208], "lonlat": [-119.6006, 37.5186]}
+		],
+		"fletcher_creek": [
+			{"name": "Emeric Lake", "at": [624, 1296], "lonlat": [-119.3850, 37.7773]},
+			{"name": "Babcock Lake", "at": [720, 2256], "lonlat": [-119.3965, 37.7571]},
+			{"name": "Lewis Creek Junction", "at": [1968, 3888], "lonlat": [-119.3925, 37.7440]}
+		],
+		"upper_long_meadow": [
+			{"name": "Cathedral Pass", "at": [1488, 208], "lonlat": [-119.4149, 37.8346]},
+			{"name": "Long Meadow", "at": [1808, 3216], "lonlat": [-119.4293, 37.8121]},
+			{"name": "Echo Lake", "at": [2448, 1456], "lonlat": [-119.4086, 37.8174]}
+		],
+		"mono_pass": [
+			{"name": "Mono Pass", "at": [2704, 1520], "lonlat": [-119.2135, 37.8552]},
+			{"name": "Spillway Lake", "at": [464, 1616], "lonlat": [-119.2324, 37.8413]},
+			{"name": "Golden Crown cabins", "at": [2544, 1936], "lonlat": [-119.2150, 37.8520]}
+		],
+		"eagle_peak": [
+			{"name": "Eagle Peak", "at": [2128, 1520], "lonlat": [-119.6148, 37.7461]},
+			{"name": "Eagle Peak Meadows", "at": [2896, 592], "lonlat": [-119.6096, 37.7585]},
+			{"name": "Three Brothers", "at": [2256, 1744], "lonlat": [-119.6141, 37.7419]}
 		]
 	}
 }

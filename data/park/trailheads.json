@@ -19,8 +19,8 @@
 		{"id":"mcgurk_meadow","kind":"trailhead","lonlat":[-119.62656,37.66993],"name":"McGurk Meadow Trailhead","pos":[760.0,1352.0],"region":"bridalveil_creek","spawn":"mcgurk_meadow"},
 		{"id":"dewey_point","kind":"trailhead","lonlat":[-119.65453,37.70197],"name":"Dewey Point","pos":[2808.0,776.0],"region":"dewey_point","spawn":"arrival"},
 		{"id":"wawona_store","kind":"parking","lonlat":[-119.65867,37.5407],"name":"Wawona Store","node":"Travel_Wawona_Store","pos":[1440.0,608.0],"region":"wawona","spawn":"arrival"},
-		{"id":"mariposa_grove","kind":"parking","lonlat":[-119.61784,37.51506],"name":"Mariposa Grove Welcome Plaza","node":"Travel_Mariposa_Grove_Welcome_Plaza","pos":[416.0,2592.0],"region":"mariposa_grove","spawn":"arrival"},
-		{"id":"mariposa_grove_arrival","kind":"trailhead","lonlat":[-119.60987,37.51397],"name":"Mariposa Grove Arrival Area","pos":[1944.0,2856.0],"region":"mariposa_grove","spawn":"arrival_area"},
+		{"id":"mariposa_grove","kind":"parking","lonlat":[-119.63206,37.50757],"name":"Mariposa Grove Welcome Plaza","node":"Travel_Mariposa_Grove_Welcome_Plaza","pos":[416.0,2592.0],"region":"mariposa_grove","spawn":"arrival"},
+		{"id":"mariposa_grove_arrival","kind":"trailhead","lonlat":[-119.61745,37.50292],"name":"Mariposa Grove Arrival Area","pos":[1944.0,2856.0],"region":"mariposa_grove","spawn":"arrival_area"},
 		{"id":"el_portal","kind":"parking","lonlat":[-119.78689,37.67496],"name":"El Portal Market","node":"Travel_El_Portal_Market","pos":[1488.0,800.0],"region":"el_portal","spawn":"arrival"},
 		{"id":"crane_flat","kind":"trailhead","lonlat":[-119.7944,37.75449],"name":"Crane Flat","pos":[2744.0,808.0],"region":"crane_flat","spawn":"meadow"},
 		{"id":"tuolumne_grove","kind":"trailhead","lonlat":[-119.79832,37.75555],"name":"Tuolumne Grove Trailhead","pos":[1992.0,552.0],"region":"crane_flat","spawn":"tuolumne_grove_trailhead"},
@@ -38,9 +38,9 @@
 		{"id":"may_lake","kind":"campground","lonlat":[-119.48919,37.84422],"name":"May Lake High Sierra Camp","pos":[2264.0,632.0],"region":"may_lake","spawn":"camp"},
 		{"id":"merced_lake","kind":"campground","lonlat":[-119.40879,37.73747],"name":"Merced Lake High Sierra Camp","pos":[2408.0,1040.0],"region":"merced_lake","spawn":"camp"},
 		{"id":"vogelsang","kind":"campground","lonlat":[-119.34684,37.7956],"name":"Vogelsang High Sierra Camp","pos":[1496.0,1864.0],"region":"vogelsang","spawn":"camp"},
-		{"id":"white_wolf","kind":"parking","lonlat":[-119.65272,37.86938],"name":"White Wolf Lodge","node":"Travel_White_Wolf","pos":[1168.0,1472.0],"region":"white_wolf","spawn":"arrival"},
-		{"id":"white_wolf_campground","kind":"campground","lonlat":[-119.64882,37.87239],"name":"White Wolf Campground","pos":[1912.0,744.0],"region":"white_wolf","spawn":"campground"},
-		{"id":"lukens_lake_trailhead","kind":"trailhead","lonlat":[-119.63877,37.86749],"name":"Lukens Lake Trailhead","pos":[3832.0,1928.0],"region":"white_wolf","spawn":"lukens_trailhead"},
+		{"id":"white_wolf","kind":"parking","lonlat":[-119.64901,37.86417],"name":"White Wolf Lodge","node":"Travel_White_Wolf","pos":[1168.0,1472.0],"region":"white_wolf","spawn":"arrival"},
+		{"id":"white_wolf_campground","kind":"campground","lonlat":[-119.64439,37.87521],"name":"White Wolf Campground","pos":[1912.0,744.0],"region":"white_wolf","spawn":"campground"},
+		{"id":"lukens_lake_trailhead","kind":"trailhead","lonlat":[-119.61774,37.85153],"name":"Lukens Lake Trailhead","pos":[3832.0,1928.0],"region":"white_wolf","spawn":"lukens_trailhead"},
 		{"id":"ten_lakes_trailhead","kind":"trailhead","lonlat":[-119.57357,37.85041],"name":"Ten Lakes Trailhead (Yosemite Creek)","node":"Travel_Ten_Lakes_Trailhead","pos":[1616.0,1024.0],"region":"yosemite_creek","spawn":"arrival"},
 		{"id":"ten_lakes","kind":"campground","lonlat":[-119.52815,37.89947],"name":"Ten Lakes","pos":[2272.0,1248.0],"region":"ten_lakes","spawn":"camp"}
 	]

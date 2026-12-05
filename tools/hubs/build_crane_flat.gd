@@ -39,7 +39,7 @@ const CF := "res://assets/sprites/crane_flat/"
 const EP := "res://assets/sprites/el_portal/"
 const WWS := "res://assets/sprites/wawona/"
 const GEO_CRANE_FLAT := Vector2(-119.7987, 37.7536)
-const GEO_TUOLUMNE_GROVE := Vector2(-119.8072, 37.7591)
+const GEO_TUOLUMNE_GROVE := Vector2(-119.808, 37.7678)
 const GEO_MERCED_GROVE := Vector2(-119.8378, 37.7474)
 
 ## The Tioga Road's drive out of the east edge: to Tuolumne Meadows, with its

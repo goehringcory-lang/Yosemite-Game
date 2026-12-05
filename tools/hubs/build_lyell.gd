@@ -74,7 +74,7 @@ const CANYON_PEAKS := {
 
 # ---------------------------------------------------------------- the pass
 
-const PASS_GEO := Vector2(-119.2620, 37.7560)
+const PASS_GEO := Vector2(-119.2561, 37.7626)
 const PW := 110
 const PH := 112
 const PASS_ENTRY_X := 40

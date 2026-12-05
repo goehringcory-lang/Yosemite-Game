@@ -769,7 +769,7 @@ script = ExtResource("1_1ciuu")
 region_id = "tuolumne_grove"
 hub_id = "yosemite_valley"
 display_name = "Tuolumne Grove"
-geo_anchor = Vector2(-119.8072, 37.7591)
+geo_anchor = Vector2(-119.808, 37.7678)
 
 [node name="GroundArt" type="Sprite2D" parent="." unique_id=175880756]
 z_index = -9

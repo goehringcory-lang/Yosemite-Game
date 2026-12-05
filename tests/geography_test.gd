@@ -10,6 +10,11 @@ extends Node
 ## east of Crane Flat and the Glacier Point Road beyond Badger Pass, but not
 ## Big Oak Flat Road or the road up to the ski area); and every walk, trail
 ## and road between two areas has a way back.
+## Since the 2026-12-05 park-map pass also: drives between the west end of
+## the Valley and the Wawona Road go over Pohono Bridge, not round by the
+## Village; hub drives keep the NPS Wawona time; areas pinned to real spots
+## (data/park/geo_pins.json) put those spots where GNIS has them, and the
+## park map's area pins and fast-travel points agree with the pins.
 ## Run: godot --headless --path . res://tests/geography_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -29,6 +34,29 @@ const NPS_FROM_VALLEY := {
 	"wawona": [45, 27.0],
 	"mariposa_grove": [75, 37.0],
 }
+
+## Drives that don't touch the Village: [from, to, most miles, most minutes].
+## Measured on the real roads (Pohono Bridge, Wawona Road, Big Oak Flat Road).
+const WEST_END_DRIVES := [
+	["tunnel_view", "el_portal", 13.0, 30],
+	["badger_pass", "el_portal", 26.0, 55],
+	["hetch_hetchy", "wawona", 60.0, 115],
+	["hetch_hetchy", "glacier_point", 61.0, 125],
+	["big_oak_flat_junction", "wawona", 25.0, 45],
+]
+
+## Real spots (GNIS via TopoQuest, Wikipedia) the park map must put within
+## [param SPOT_REACH] meters: [region, pin name, lon, lat].
+const REAL_SPOTS := [
+	["tioga_pass", "Tioga Pass", -119.2579, 37.9110],
+	["mcgee_lake", "McGee Lake", -119.4303, 37.9023],
+	["grand_canyon_tuolumne", "Waterwheel Falls", -119.4588, 37.9269],
+	["white_wolf", "White Wolf", -119.6502, 37.8694],
+	["mariposa_grove", "Grizzly Giant", -119.6018, 37.5035],
+	["mono_pass", "Mono Pass", -119.2135, 37.8552],
+	["eagle_peak", "Eagle Peak", -119.6148, 37.7461],
+]
+const SPOT_REACH := 150.0
 
 var failures := 0
 
@@ -51,6 +79,8 @@ func _ready() -> void:
 	_check_from_road_stops()
 	_check_closures()
 	_check_ways_back()
+	_check_west_end()
+	await _check_pins()
 	get_tree().quit(failures)
 
 
@@ -149,3 +179,65 @@ func _legs(region_id: String, hub_id: String) -> Dictionary:
 	for leg in Park.legs_from_region(region_id, hub_id):
 		out[leg.to] = leg
 	return out
+
+
+func _check_west_end() -> void:
+	var hub := Park.get_hub("wawona")
+	check(hub != null and Park.best_leg("yosemite_valley", "wawona").get("minutes", -1) == 45,
+			"the Valley to Wawona drive takes the NPS 45 minutes")
+	for drive: Array in WEST_END_DRIVES:
+		var trip := TravelNet.route(drive[0], drive[1])
+		var miles := float(trip.get("miles", 999.0))
+		var minutes := int(trip.get("minutes", 999))
+		check(not trip.is_empty() and miles <= drive[2] and minutes <= drive[3],
+				"%s to %s skips the Village: %.1f mi, %d min (at most %.0f mi, %d min) by %s" % [drive[0], drive[1], miles, minutes, drive[2], drive[3], trip.get("via", "")])
+
+
+## Pinned areas: the named real spots sit where they really are, every pin
+## reads back to its own pixel, the park map labels an area at the spot it's
+## named for, and the fast-travel points in a pinned area carry the lonlat
+## the pins give them (rerun tools/travel/place_trailheads.tscn after moving
+## pins).
+func _check_pins() -> void:
+	for spot: Array in REAL_SPOTS:
+		var pins: Array = _pins_of(spot[0])
+		var found := pins.filter(func(p: Dictionary) -> bool: return p.name == spot[1])
+		var real := Vector2(spot[2], spot[3])
+		var off := INF if found.is_empty() else Wayfinding.meters_between(real, GeoPins.lonlat_of(spot[0], Vector2(found[0].at[0], found[0].at[1]))).length()
+		check(off <= SPOT_REACH, "%s is drawn where it really is in %s (%.0f m off)" % [spot[1], spot[0], off])
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/park/geo_pins.json"))
+	var listed := {}
+	for r: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/park/regions.json")).regions:
+		listed[r.id] = r
+	var drift: PackedStringArray = []
+	var label_off: PackedStringArray = []
+	for id: String in data.regions:
+		for pin: Dictionary in data.regions[id]:
+			var at := Vector2(pin.at[0], pin.at[1])
+			var back := GeoPins.local_of(id, GeoPins.lonlat_of(id, at))
+			if back.distance_to(at) > 2.0:
+				drift.append("%s/%s" % [id, pin.name])
+		var region: Region = load("res://scenes/regions/%s.tscn" % id).instantiate()
+		var named := GeoPins.named_spot(id, region.display_name)
+		var want := named if named != Vector2.INF else Vector2.INF
+		region.free()
+		if want != Vector2.INF and listed.has(id):
+			var at_map := Vector2(listed[id].lonlat[0], listed[id].lonlat[1])
+			if Wayfinding.meters_between(want, at_map).length() > 50.0:
+				label_off.append(id)
+	check(drift.is_empty(), "every pinned spot reads back to its own pixel%s" % (": not " + ", ".join(drift) if not drift.is_empty() else ""))
+	check(label_off.is_empty(), "the park map labels each area at the spot it's named for%s" % (": not " + ", ".join(label_off) if not label_off.is_empty() else ""))
+	var stale: PackedStringArray = []
+	for point: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/park/trailheads.json")).points:
+		if not data.regions.has(point.region):
+			continue
+		var at := GeoPins.lonlat_of(point.region, Vector2(point.pos[0], point.pos[1]))
+		if Wayfinding.meters_between(at, Vector2(point.lonlat[0], point.lonlat[1])).length() > 25.0:
+			stale.append(point.id)
+	check(stale.is_empty(), "fast-travel points in pinned areas sit where the pins put them%s" % (": rerun place_trailheads for " + ", ".join(stale) if not stale.is_empty() else ""))
+	await get_tree().process_frame
+
+
+func _pins_of(region_id: String) -> Array:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/park/geo_pins.json"))
+	return data.regions.get(region_id, [])
