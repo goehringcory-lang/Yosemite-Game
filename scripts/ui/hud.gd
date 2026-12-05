@@ -64,6 +64,23 @@ const PICKUP_STEP := 0.06
 const PICKUP_STEPS := 6
 var _pickup_chain := 0
 var _pickup_at := -100000
+## Items that come with no picture in the world fly in from whoever handed
+## them over (see _arc_in): at most ARC_MAX in one go (one on Low), each
+## ARC_STAGGER behind the last, a find's own pop counting as one.
+const ARC_WINDOW_MS := 400
+const ARC_MAX := 3
+const ARC_STAGGER := 0.07
+var _arc_at := -100000
+var _arc_count := 0
+## The food purse when last shown, so a change can bump it.
+var _purse_shown := -1
+var _purse_apple: TextureRect
+var _purse_tween: Tween
+## The use prompt's dip when you press to use what it names (whole pixels).
+var _prompt_dip := 0.0
+var _dip_tween: Tween
+## "Quest complete" stamped across the top, once the talk is over.
+var quest_stamp: QuestStamp
 @onready var info_panel: PanelContainer = %InfoPanel
 @onready var info_title: Label = %InfoTitle
 @onready var info_text: Label = %InfoText
@@ -118,6 +135,10 @@ func _ready() -> void:
 	_screen.move_child(toasts, fade.get_index()) # under the fade, so the black covers it
 	# the region card too: leaving on a trip while it shows, the black takes it
 	_screen.move_child(arrival_title, fade.get_index())
+	quest_stamp = QuestStamp.new()
+	quest_stamp.arrival = arrival_title
+	_screen.add_child(quest_stamp)
+	_screen.move_child(quest_stamp, fade.get_index())
 	Inventory.added.connect(_on_item_added)
 	Gear.added.connect(_on_gear_added)
 	Gear.sent_to_camp.connect(_on_gear_sent_to_camp)
@@ -182,6 +203,7 @@ func _ready() -> void:
 	apple.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	apple.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	purse.add_child(apple)
+	_purse_apple = apple
 	food_label = Label.new()
 	food_label.add_theme_color_override("font_color", Color(1, 0.85, 0.56))
 	food_label.tooltip_text = "Food energy you carry (what you trade with)"
@@ -239,6 +261,42 @@ func _on_item_added(id: String, amount: int) -> void:
 	if item:
 		toasts.notify(id, item.icon, item.display_name, amount)
 		Sound.play("pickup", 0.0, 0.0, pickup_pitch())
+		_arc_in(item.icon)
+
+
+## Something came into the pack with no picture of its own in the world (a
+## gift, a quest's reward, a buy, out of the chest): its icon pops out of
+## whoever you're facing, or just over your head, and flies into you as a
+## find does. A find already flying in (PickupPop.spawn) needs no second one.
+func _arc_in(icon: Texture2D) -> void:
+	if icon == null:
+		return
+	# a find sends its own pop just before or just after adding the item
+	await get_tree().process_frame
+	if not is_instance_valid(_player) or not _player.is_inside_tree() or fade.color.a > 0.05:
+		return
+	var now := Time.get_ticks_msec()
+	if now - PickupPop.last_spawn_ms < ARC_WINDOW_MS:
+		return
+	if now - _arc_at > ARC_WINDOW_MS:
+		_arc_at = now
+		_arc_count = 0
+	if _arc_count >= (1 if Settings.low() else ARC_MAX):
+		return
+	PickupPop.spawn_icon(icon, arc_origin(_player), _player, ARC_STAGGER * _arc_count)
+	_arc_count += 1
+
+
+## Where a handed-over thing comes from: the head of the person you face
+## (or the thing: a chest, a rack, a stall), else a little over your own head.
+static func arc_origin(player: Player) -> Vector2:
+	var target := player.get_target() as Node2D
+	if target and target.is_inside_tree():
+		var at := target.global_position
+		var off := at.distance_to(player.global_position)
+		if off > 6.0 and off < 72.0:
+			return at + Vector2(0, -24 if target is NPC or target.is_in_group("talkers") else -8)
+	return player.global_position + Vector2(0, -48)
 
 
 ## Pickups in quick succession (a bush of berries, a handful of pine nuts)
@@ -300,6 +358,7 @@ func _on_gear_added(id: String, amount: int) -> void:
 		# a "cam" arrives as its size (Gear.add), so it shows that size's icon
 		toasts.notify("gear:" + id, gear.icon, gear.display_name, amount)
 		Sound.play("item_get", 0.0, 0.0)
+		_arc_in(gear.icon)
 
 
 ## New gear that didn't fit in the bag: say where it went.
@@ -450,6 +509,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Hides the HUD while the journal, pause menu, map or a conversation is open.
 func _update_cover() -> void:
 	var covered := not get_tree().get_nodes_in_group("dialogue_box").is_empty()
+
 	var menu := false
 	for group: String in COVERING_GROUPS:
 		var screen := get_tree().get_first_node_in_group(group)
@@ -465,6 +525,10 @@ func _update_cover() -> void:
 	toasts.visible = not menu and not shooting and (not covered or toasts.has_fresh())
 	_dim.color.a = move_toward(_dim.color.a, 0.42 if menu else 0.0, get_process_delta_time() * 3.0)
 	covered = covered or menu or shooting
+	# the quest stamp also waits out the black between places, a hidden HUD
+	# and a player busy with something (a scene, a minigame's own screen)
+	quest_stamp.set_covered(covered or fade.color.a > 0.05 or not visible or not _screen.visible \
+			or not is_instance_valid(_player) or not _player.is_inside_tree() or not _player.can_act)
 	if covered == _covered:
 		return
 	_covered = covered
@@ -543,7 +607,7 @@ func _update_prompt() -> void:
 	if target is CanvasItem:
 		screen.y = minf(screen.y, UiScale.from_view((target as CanvasItem).get_global_transform_with_canvas().origin).y)
 	var size := prompt_panel.get_combined_minimum_size()
-	prompt_panel.position = (screen + Vector2(-size.x / 2.0, -40)).clamp(Vector2(2, 2), UiScale.SCREEN - size - Vector2(2, 2)).round()
+	prompt_panel.position = (screen + Vector2(-size.x / 2.0, -40)).clamp(Vector2(2, 2), UiScale.SCREEN - size - Vector2(2, 2)).round() + Vector2(0, _prompt_dip)
 
 
 ## A quest done: its chime, and warm motes rising round the player.
@@ -557,6 +621,8 @@ func _on_quest_done(quest: QuestData) -> void:
 	Rumble.play("quest")
 	if is_instance_valid(_player) and _player.is_inside_tree():
 		Sparkle.burst(_player.get_parent(), _player.global_position + Vector2(0, -16), Sparkle.GLOW)
+	# the stamp waits for the talk (and any region card) to clear
+	quest_stamp.queue_stamp(quest.title)
 
 
 ## Covers the screen with the pixel-diamond wipe (see pixel_wipe.gdshader).
@@ -590,7 +656,45 @@ func _fade_to(alpha: float, seconds: float) -> void:
 
 
 func _refresh_food() -> void:
-	food_label.text = "%d energy" % Barter.food_purse()
+	var purse := Barter.food_purse()
+	food_label.text = "%d energy" % purse
+	if _purse_shown >= 0 and purse != _purse_shown:
+		_bump_purse(purse > _purse_shown)
+	_purse_shown = purse
+
+
+## The purse answers a change: the apple hops a pixel and the number warms
+## to gold when it grows (you ate less than you found, a sale), or dims a
+## moment when it shrinks (eating, paying).
+func _bump_purse(gain: bool) -> void:
+	if _purse_tween and _purse_tween.is_valid():
+		_purse_tween.kill()
+		# the last hop's lay-down went with it: lay the apple down now, so
+		# a run of changes (a bush of berries) never climbs it
+		var laid := _purse_apple.get_parent() as Container if _purse_apple else null
+		if laid:
+			laid.queue_sort()
+			laid.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	food_label.modulate = Color(1.35, 1.25, 0.9) if gain else Color(0.7, 0.66, 0.62)
+	_purse_tween = food_label.create_tween()
+	_purse_tween.tween_property(food_label, "modulate", Color.WHITE, 0.25)
+	if _purse_apple and gain:
+		# a pixel up, and the row lays it back down a moment later
+		_purse_apple.position.y -= 1.0
+		var row := _purse_apple.get_parent() as Container
+		_purse_tween.parallel().tween_callback(func() -> void:
+			if is_instance_valid(row):
+				row.queue_sort()).set_delay(0.12)
+
+
+## The prompt dips a pixel as you use what it names, so the press lands.
+func dip_prompt() -> void:
+	if _dip_tween and _dip_tween.is_valid():
+		_dip_tween.kill()
+	_prompt_dip = 1.0
+	_dip_tween = create_tween()
+	_dip_tween.tween_interval(0.08)
+	_dip_tween.tween_callback(func() -> void: _prompt_dip = 0.0)
 
 
 func _refresh_clock() -> void:
