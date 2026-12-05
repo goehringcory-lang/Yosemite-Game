@@ -722,8 +722,8 @@
 			"id": "sentinel_dome_cache",
 			"region": "four_mile_trailhead",
 			"title": "Sentinel Tidy-Up",
-			"text": "At the foot of Sentinel Rock, a nut and an old piton are tucked together behind a boulder, where somebody cleaned a crack and set the leftovers aside. The nut is bright. The piton has been here a good while longer.",
-			"rumor": "From Sentinel Dome, a glint showed at the foot of Sentinel Rock, down in the trees west of the Four Mile Trail.",
+			"text": "Under the wall on the way to Sentinel Rock, a nut and an old piton are tucked together behind a boulder, where somebody cleaned a crack and set the leftovers aside. The nut is bright. The piton has been here a good while longer.",
+			"rumor": "From Sentinel Dome, a glint showed at the foot of Sentinel Rock, down in the trees east of the Four Mile Trail.",
 			"reward": {
 				"nut_mid": 1.0,
 				"rusty_piton": 1.0

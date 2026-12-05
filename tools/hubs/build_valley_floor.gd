@@ -446,7 +446,7 @@ func _leidig_meadow() -> void:
 	marker("west", 2, 14.5)
 	marker("meadow", 30, 22)
 	marker("river_bank", 46, 28)
-	place("Leidig Meadow", 30, 22, 16)
+	place("Leidig Meadow", 45, 22.5, 16)
 	place("Three Brothers", 30, 2, 0)
 	place("El Capitan Picnic Area", 7, 20, 5)
 	place("Wahhoga", 49.5, 10.5, 5)
@@ -525,7 +525,7 @@ func _four_mile_trailhead() -> void:
 	_info_sign("FourMileSign", foot(28, 8), "Four Mile Trail",
 		"Up to Glacier Point in switchbacks along the wall, past Union Point: 4.8 miles and 3,200 feet of climbing. The toll trail built in 1872 was four miles, and the name stuck.")
 	_info_sign("SentinelRockSign", foot(44, 7), "Sentinel Rock",
-		"A granite obelisk 3,000 feet above the Valley, right above you to the south. The Steck-Salathé route climbs its north face, a classic of 1950, up the Narrows and the Flying Buttress.")
+		"A granite obelisk 3,000 feet above the Valley, up the south wall to the east, above the Chapel. Climbers reach its north face from here, up the Four Mile Trail: the Steck-Salathé route, a classic of 1950, climbs the Narrows and the Flying Buttress.")
 	_info_sign("SentinelFallSign", foot(16, 8), "Sentinel Fall",
 		"Sentinel Creek drops nearly 2,000 feet in steps beside Sentinel Rock, then runs north across the flat to the Merced. It runs in spring and is gone by midsummer.")
 	# (named as they were when the beach was in this map's own river bend)
@@ -544,8 +544,7 @@ func _four_mile_trailhead() -> void:
 	marker("beach", 48, 1)
 	marker("sentinel_creek", 15, 12)
 	place("Four Mile Trailhead", 30, 9, 8)
-	place("Sentinel Beach", 48, 1, 7)
-	place("Sentinel Rock", 46, 33, 0)
+	place("Sentinel Beach", 9, 1.5, 7)
 	place("Sentinel Creek", 15, 14, 5)
 	region_exit("ToVillage", tile_pos(63.5, 1.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "southside_west")
 	region_exit("ToBridalveil", tile_pos(-0.5, 6.5), Vector2(12, 48), "Bridalveil Fall", "bridalveil_fall", "east")
@@ -873,7 +872,8 @@ func _ahwahnee_meadow() -> void:
 	marker("river_bank", 34, 28.5)
 	marker("oaks", 18, 24)
 	place("Ahwahnee Meadow", 34, 22, 18)
-	place("Royal Arches", 34, 2, 0)
+	# Church Bowl, the wall behind the clinic; the Royal Arches start above the hotel.
+	place("Church Bowl", 11.5, 2.5, 0)
 	region_exit("ToVillage", tile_pos(-0.5, 15.5), Vector2(12, 48), "Yosemite Village", "yosemite_village", "east_road")
 	region_exit("ToAhwahnee", tile_pos(63.5, 15.5), Vector2(12, 48), "The Ahwahnee", "the_ahwahnee", "west_road")
 	_finish("ahwahnee_meadow", 2.0)
@@ -1398,6 +1398,8 @@ func _southside_woods() -> void:
 	marker("loop_trail", 76, foot_row.call(76) + 0.5)
 	place("Southside Woods", 70, 14, 30)
 	place("Old Village Site", 40, 9, 9)
+	# Sentinel Rock stands on the south wall above the Chapel.
+	place("Sentinel Rock", 76.5, 28, 0)
 	# Walking ways out along the whole edges shared with the neighbours
 	# (seams): up to the Village's road, west to Four Mile, east to
 	# Housekeeping.
