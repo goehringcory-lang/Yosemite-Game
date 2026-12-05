@@ -165,19 +165,21 @@ func _load_places() -> void:
 
 ## A small folded park map, for the discovery card.
 static func icon() -> Texture2D:
+	# drawn to the icon set's rules (tools/icons/icon_set.py): palette
+	# colours, a 2a1b14 rim, inside a 14 px box with a clear 1 px margin
 	var im := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	var ink := Color("3a2a1c")
-	var paper := [Color("e8d8b0"), Color("d4c08e"), Color("e8d8b0")]
+	var ink := Color("2a1b14")
+	var paper := [Color("e4ddcc"), Color("d6bd88"), Color("e4ddcc")]
 	for panel in 3:
-		for y in range(2 + (panel % 2), 14 + (panel % 2)):
-			for x in range(1 + panel * 5, 6 + panel * 5):
+		for y in range(2 + (panel % 2), 13 + (panel % 2)):
+			for x in range(2 + panel * 4, 6 + panel * 4):
 				im.set_pixel(x, y, paper[panel])
 	# a trail across the panels, and a red pin
-	for x in range(2, 15):
+	for x in range(2, 14):
 		var y := 9 - int(round(sin(x * 0.7) * 2.0))
-		im.set_pixel(x, y, Color("6e8a52"))
-	for p in [Vector2i(10, 4), Vector2i(9, 5), Vector2i(10, 5), Vector2i(11, 5), Vector2i(10, 6), Vector2i(10, 7)]:
-		im.set_pixelv(p, Color("b8402e"))
+		im.set_pixel(x, y, Color("5c8f3c"))
+	for p in [Vector2i(9, 4), Vector2i(8, 5), Vector2i(9, 5), Vector2i(10, 5), Vector2i(9, 6), Vector2i(9, 7)]:
+		im.set_pixelv(p, Color("b3362b"))
 	# outline
 	for y in 16:
 		for x in 16:

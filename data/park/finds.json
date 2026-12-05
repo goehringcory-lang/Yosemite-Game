@@ -369,10 +369,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				1624.0,
-				680.0
-			]
+			"pos": [840, 600]
 		},
 		{
 			"id": "four_mile_apples",
@@ -576,10 +573,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				1760.0,
-				864.0
-			]
+			"pos": [472, 472]
 		},
 		{
 			"id": "upper_pines_tin",
@@ -722,8 +716,8 @@
 			"id": "sentinel_dome_cache",
 			"region": "four_mile_trailhead",
 			"title": "Sentinel Tidy-Up",
-			"text": "At the foot of Sentinel Rock, a nut and an old piton are tucked together behind a boulder, where somebody cleaned a crack and set the leftovers aside. The nut is bright. The piton has been here a good while longer.",
-			"rumor": "From Sentinel Dome, a glint showed at the foot of Sentinel Rock, down in the trees west of the Four Mile Trail.",
+			"text": "Under the wall on the way to Sentinel Rock, a nut and an old piton are tucked together behind a boulder, where somebody cleaned a crack and set the leftovers aside. The nut is bright. The piton has been here a good while longer.",
+			"rumor": "From Sentinel Dome, a glint showed at the foot of Sentinel Rock, down in the trees east of the Four Mile Trail.",
 			"reward": {
 				"nut_mid": 1.0,
 				"rusty_piton": 1.0
@@ -1014,8 +1008,8 @@
 				"near": "woods"
 			},
 			"pos": [
-				592.0,
-				1488.0
+				560.0,
+				1104.0
 			]
 		},
 		{
@@ -2067,10 +2061,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				1272,
-				696
-			]
+			"pos": [1424, 408]
 		},
 		{
 			"id": "housekeeping_iou",
@@ -2117,10 +2108,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				328,
-				864
-			]
+			"pos": [1088, 544]
 		},
 		{
 			"id": "stoneman_raft_band",
@@ -2215,8 +2203,8 @@
 				"near": "meadow"
 			},
 			"pos": [
-				344,
-				1280
+				672,
+				1008
 			]
 		},
 		{

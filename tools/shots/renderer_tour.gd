@@ -97,6 +97,9 @@ func _ready() -> void:
 	for region_id in regions:
 		for spawn in (spawns if not spawns.is_empty() else PackedStringArray(["arrival"])):
 			await world.go_to_region(region_id, "arrival" if points.has(spawn) else spawn)
+			# the trip runs the clock: stop it again, on a whole tick (see below)
+			GameClock.paused = true
+			GameClock._elapsed = 0.0
 			if points.has(spawn):
 				var at: Vector2 = points[spawn][0]
 				world.player.global_position = (world.region as Node2D).to_global(at) if points[spawn][1] else at
@@ -128,6 +131,12 @@ func _ready() -> void:
 					await get_tree().process_frame
 				GameClock.minutes = roundi(float(hour) * 60.0)
 				GameClock.paused = true
+				# The part of a tick gone by (GameClock._elapsed) is left from
+				# whenever the clock last ran (the trip there): smooth_minutes()
+				# adds it, and the sun, the high-country cloud build and people
+				# walking to time read that. It differed from run to run, so
+				# Tuolumne's cloud shadows and a walker moved between renderers.
+				GameClock._elapsed = 0.0
 				_restart_animations(world)
 				# The cloud shadows drift from a random start (CloudShadows
 				# calls randf()), and jump with the world over each seam: by

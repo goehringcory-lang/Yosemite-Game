@@ -1,0 +1,3618 @@
+[
+ {
+  "key": "wild_strawberry",
+  "cat": "item",
+  "name": "Wild Strawberry",
+  "src": "assets/sprites/items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:wild_strawberry"
+  ]
+ },
+ {
+  "key": "miners_lettuce",
+  "cat": "item",
+  "name": "Miner's Lettuce",
+  "src": "assets/sprites/items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:miners_lettuce"
+  ]
+ },
+ {
+  "key": "sierra_onion",
+  "cat": "item",
+  "name": "Sierra Onion",
+  "src": "assets/sprites/items.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sierra_onion"
+  ]
+ },
+ {
+  "key": "yampah",
+  "cat": "item",
+  "name": "Yampah",
+  "src": "assets/sprites/items.png",
+  "region": [
+   96,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:yampah"
+  ]
+ },
+ {
+  "key": "black_oak_acorn",
+  "cat": "item",
+  "name": "Black Oak Acorn",
+  "src": "assets/sprites/items.png",
+  "region": [
+   128,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:black_oak_acorn"
+  ]
+ },
+ {
+  "key": "manzanita_berries",
+  "cat": "item",
+  "name": "Manzanita Berries",
+  "src": "assets/sprites/items.png",
+  "region": [
+   160,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:manzanita_berries"
+  ]
+ },
+ {
+  "key": "morel_mushroom",
+  "cat": "item",
+  "name": "Morel Mushroom",
+  "src": "assets/sprites/items.png",
+  "region": [
+   192,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:morel_mushroom"
+  ]
+ },
+ {
+  "key": "blue_elderberries",
+  "cat": "item",
+  "name": "Blue Elderberries",
+  "src": "assets/sprites/items.png",
+  "region": [
+   224,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:blue_elderberries"
+  ]
+ },
+ {
+  "key": "yerba_buena",
+  "cat": "item",
+  "name": "Wild Mint",
+  "src": "assets/sprites/items.png",
+  "region": [
+   256,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:yerba_buena"
+  ]
+ },
+ {
+  "key": "toyon_berries",
+  "cat": "item",
+  "name": "Toyon Berries",
+  "src": "assets/sprites/items.png",
+  "region": [
+   288,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:toyon_berries"
+  ]
+ },
+ {
+  "key": "california_blackberry",
+  "cat": "item",
+  "name": "California Blackberry",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:california_blackberry"
+  ]
+ },
+ {
+  "key": "whitebark_raspberry",
+  "cat": "item",
+  "name": "Whitebark Raspberry",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:whitebark_raspberry"
+  ]
+ },
+ {
+  "key": "thimbleberry",
+  "cat": "item",
+  "name": "Thimbleberry",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:thimbleberry"
+  ]
+ },
+ {
+  "key": "sierra_gooseberry",
+  "cat": "item",
+  "name": "Sierra Gooseberry",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   96,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sierra_gooseberry"
+  ]
+ },
+ {
+  "key": "sierra_bilberry",
+  "cat": "item",
+  "name": "Sierra Bilberry",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   128,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sierra_bilberry"
+  ]
+ },
+ {
+  "key": "wood_rose_hips",
+  "cat": "item",
+  "name": "Wood Rose Hips",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   160,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:wood_rose_hips"
+  ]
+ },
+ {
+  "key": "chanterelle",
+  "cat": "item",
+  "name": "Chanterelle",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   192,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:chanterelle"
+  ]
+ },
+ {
+  "key": "king_bolete",
+  "cat": "item",
+  "name": "King Bolete",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   224,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:king_bolete",
+   "find:big_oak_boletes"
+  ]
+ },
+ {
+  "key": "coyote_mint",
+  "cat": "item",
+  "name": "Coyote Mint",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   256,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:coyote_mint"
+  ]
+ },
+ {
+  "key": "hazelnut",
+  "cat": "item",
+  "name": "Hazelnut",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   288,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hazelnut"
+  ]
+ },
+ {
+  "key": "whitebark_pine_nuts",
+  "cat": "item",
+  "name": "Whitebark Pine Nut",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   320,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:whitebark_pine_nuts"
+  ]
+ },
+ {
+  "key": "hedgehog_mushroom",
+  "cat": "item",
+  "name": "Hedgehog Mushroom",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   352,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hedgehog_mushroom"
+  ]
+ },
+ {
+  "key": "cattail_root",
+  "cat": "item",
+  "name": "Cattail Root",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   384,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:cattail_root"
+  ]
+ },
+ {
+  "key": "blue_dicks_corm",
+  "cat": "item",
+  "name": "Blue Dicks Corm",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   416,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:blue_dicks_corm"
+  ]
+ },
+ {
+  "key": "cow_clover",
+  "cat": "item",
+  "name": "Cow Clover",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   448,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:cow_clover"
+  ]
+ },
+ {
+  "key": "sierra_plum",
+  "cat": "item",
+  "name": "Sierra Plum",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   480,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sierra_plum"
+  ]
+ },
+ {
+  "key": "chokecherry",
+  "cat": "item",
+  "name": "Chokecherry",
+  "src": "assets/sprites/wild_items.png",
+  "region": [
+   512,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:chokecherry"
+  ]
+ },
+ {
+  "key": "brown_trout",
+  "cat": "item",
+  "name": "Brown Trout",
+  "src": "assets/sprites/valley_life_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:brown_trout"
+  ]
+ },
+ {
+  "key": "brook_trout",
+  "cat": "item",
+  "name": "Brook Trout",
+  "src": "assets/sprites/valley_life_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:brook_trout"
+  ]
+ },
+ {
+  "key": "litter",
+  "cat": "item",
+  "name": "Litter",
+  "src": "assets/sprites/valley_life_items.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:litter"
+  ]
+ },
+ {
+  "key": "acorn_flour",
+  "cat": "item",
+  "name": "Acorn Flour",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:acorn_flour"
+  ],
+  "stand": true
+ },
+ {
+  "key": "leached_acorn_meal",
+  "cat": "item",
+  "name": "Leached Acorn Meal",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:leached_acorn_meal"
+  ]
+ },
+ {
+  "key": "acorn_mush",
+  "cat": "item",
+  "name": "Acorn Mush",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:acorn_mush"
+  ]
+ },
+ {
+  "key": "acorn_cake",
+  "cat": "item",
+  "name": "Acorn Cake",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   96,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:acorn_cake"
+  ]
+ },
+ {
+  "key": "elderberry_sauce",
+  "cat": "item",
+  "name": "Elderberry Sauce",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   128,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:elderberry_sauce"
+  ]
+ },
+ {
+  "key": "manzanita_cider",
+  "cat": "item",
+  "name": "Manzanita Cider",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   160,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:manzanita_cider"
+  ],
+  "stand": true
+ },
+ {
+  "key": "roasted_morels",
+  "cat": "item",
+  "name": "Roasted Morels",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   192,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:roasted_morels"
+  ]
+ },
+ {
+  "key": "toasted_toyon",
+  "cat": "item",
+  "name": "Toasted Toyon",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   224,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:toasted_toyon"
+  ]
+ },
+ {
+  "key": "yerba_buena_tea",
+  "cat": "item",
+  "name": "Wild Mint Tea",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   256,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:yerba_buena_tea"
+  ],
+  "stand": true
+ },
+ {
+  "key": "spring_greens",
+  "cat": "item",
+  "name": "Spring Greens",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   288,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:spring_greens"
+  ]
+ },
+ {
+  "key": "bread_pudding",
+  "cat": "item",
+  "name": "Apple Bread Pudding",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   320,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:bread_pudding"
+  ]
+ },
+ {
+  "key": "dry_crusts",
+  "cat": "item",
+  "name": "Dry Crusts",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   352,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:dry_crusts"
+  ]
+ },
+ {
+  "key": "wildflower_honey_cake",
+  "cat": "item",
+  "name": "Wildflower Honey Cake",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   384,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:wildflower_honey_cake"
+  ]
+ },
+ {
+  "key": "curry_cobbler",
+  "cat": "item",
+  "name": "Camp Curry Berry Cobbler",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   416,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:curry_cobbler"
+  ]
+ },
+ {
+  "key": "autumn_hand_pie",
+  "cat": "item",
+  "name": "Chanterelle Hand Pie",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   448,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:autumn_hand_pie"
+  ]
+ },
+ {
+  "key": "bracebridge_wassail",
+  "cat": "item",
+  "name": "Bracebridge Spiced Wassail",
+  "src": "assets/sprites/food_items.png",
+  "region": [
+   480,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:bracebridge_wassail"
+  ],
+  "stand": true
+ },
+ {
+  "key": "lamon_apple",
+  "cat": "item",
+  "name": "Lamon Apple",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:lamon_apple"
+  ]
+ },
+ {
+  "key": "degnan_loaf",
+  "cat": "item",
+  "name": "Degnan's Bread",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:degnan_loaf"
+  ]
+ },
+ {
+  "key": "pine_nuts",
+  "cat": "item",
+  "name": "Pine Nuts",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:pine_nuts"
+  ]
+ },
+ {
+  "key": "model_a_axle",
+  "cat": "item",
+  "name": "Model A Axle",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   96,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:model_a_axle"
+  ]
+ },
+ {
+  "key": "anderson_eyebolt",
+  "cat": "item",
+  "name": "Anderson's Eyebolt",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   128,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:anderson_eyebolt"
+  ]
+ },
+ {
+  "key": "sourdough_starter",
+  "cat": "item",
+  "name": "Sourdough Starter",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   160,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sourdough_starter"
+  ],
+  "stand": true
+ },
+ {
+  "key": "sequoia_cone",
+  "cat": "item",
+  "name": "Giant Sequoia Cone",
+  "src": "assets/sprites/side_quest_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sequoia_cone"
+  ]
+ },
+ {
+  "key": "flour_sack",
+  "cat": "item",
+  "name": "Sack of Flour",
+  "src": "assets/sprites/side_quest_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:flour_sack"
+  ],
+  "stand": true
+ },
+ {
+  "key": "rental_shoes",
+  "cat": "item",
+  "name": "Rental Climbing Shoes",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   192,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rental_shoes"
+  ]
+ },
+ {
+  "key": "torn_puffy",
+  "cat": "item",
+  "name": "Torn Down Puffy",
+  "src": "assets/sprites/gear/torn_puffy.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:torn_puffy"
+  ]
+ },
+ {
+  "key": "chongo_book",
+  "cat": "item",
+  "name": "Chongo's Physics Book",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   224,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:chongo_book"
+  ]
+ },
+ {
+  "key": "travel_slackline",
+  "cat": "item",
+  "name": "Wren's Slackline",
+  "src": "assets/sprites/story_items.png",
+  "region": [
+   256,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:travel_slackline"
+  ]
+ },
+ {
+  "key": "greg_fly_box",
+  "cat": "item",
+  "name": "Greg's Fly Box",
+  "src": "assets/sprites/fishing_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:greg_fly_box",
+   "find:hetch_kolana_fly_tin"
+  ]
+ },
+ {
+  "key": "wilderness_permit",
+  "cat": "item",
+  "name": "Wilderness Permit",
+  "src": "assets/sprites/backcountry_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:wilderness_permit"
+  ]
+ },
+ {
+  "key": "resupply_box",
+  "cat": "item",
+  "name": "Resupply Box",
+  "src": "assets/sprites/gear/resupply_box.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:resupply_box"
+  ]
+ },
+ {
+  "key": "hiker_postcard",
+  "cat": "item",
+  "name": "Switchback's Postcard",
+  "src": "assets/sprites/gear/hiker_postcard.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hiker_postcard"
+  ]
+ },
+ {
+  "key": "snow_thermometer",
+  "cat": "item",
+  "name": "Snow Thermometer",
+  "src": "assets/sprites/gear/snow_thermometer.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:snow_thermometer"
+  ]
+ },
+ {
+  "key": "hsc_mail_sack",
+  "cat": "item",
+  "name": "Glen Aulin Mail Sack",
+  "src": "assets/sprites/gear/hsc_mail_sack.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hsc_mail_sack"
+  ]
+ },
+ {
+  "key": "ansel_plate_box",
+  "cat": "item",
+  "name": "Ansel's Plate Box",
+  "src": "assets/sprites/gear/ansel_plate_box.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ansel_plate_box"
+  ]
+ },
+ {
+  "key": "hsc_patrol_log",
+  "cat": "item",
+  "name": "Merced Lake Patrol Log",
+  "src": "assets/sprites/gear/hsc_patrol_log.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hsc_patrol_log"
+  ]
+ },
+ {
+  "key": "hsc_vogelsang_sign",
+  "cat": "item",
+  "name": "Vogelsang Camp Sign",
+  "src": "assets/sprites/gear/hsc_vogelsang_sign.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hsc_vogelsang_sign"
+  ]
+ },
+ {
+  "key": "rounds_page_glen_aulin",
+  "cat": "item",
+  "name": "Glen Aulin Page",
+  "src": "assets/sprites/gear/rounds_page_glen_aulin.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rounds_page_glen_aulin"
+  ]
+ },
+ {
+  "key": "rounds_page_may_lake",
+  "cat": "item",
+  "name": "May Lake Page",
+  "src": "assets/sprites/gear/rounds_page_may_lake.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rounds_page_may_lake"
+  ]
+ },
+ {
+  "key": "rounds_page_sunrise",
+  "cat": "item",
+  "name": "Sunrise Page",
+  "src": "assets/sprites/gear/rounds_page_sunrise.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rounds_page_sunrise"
+  ]
+ },
+ {
+  "key": "rounds_page_merced_lake",
+  "cat": "item",
+  "name": "Merced Lake Page",
+  "src": "assets/sprites/gear/rounds_page_merced_lake.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rounds_page_merced_lake"
+  ]
+ },
+ {
+  "key": "rounds_page_vogelsang",
+  "cat": "item",
+  "name": "Vogelsang Page",
+  "src": "assets/sprites/gear/rounds_page_vogelsang.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rounds_page_vogelsang"
+  ]
+ },
+ {
+  "key": "flattened_box",
+  "cat": "item",
+  "name": "Flattened Box",
+  "src": "assets/sprites/gear/flattened_box.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:flattened_box"
+  ]
+ },
+ {
+  "key": "paper_corsage",
+  "cat": "item",
+  "name": "Paper Corsage",
+  "src": "assets/sprites/gear/paper_corsage.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:paper_corsage",
+   "clothes:paper_corsage"
+  ]
+ },
+ {
+  "key": "tinfoil_crown",
+  "cat": "item",
+  "name": "Tinfoil Crown",
+  "src": "assets/sprites/gear/tinfoil_crown.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:tinfoil_crown",
+   "clothes:tinfoil_crown"
+  ]
+ },
+ {
+  "key": "megatron_ear",
+  "cat": "item",
+  "name": "Megatron's Ear",
+  "src": "assets/sprites/gear/megatron_ear.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:megatron_ear"
+  ]
+ },
+ {
+  "key": "golden_spatula",
+  "cat": "item",
+  "name": "Golden Spatula",
+  "src": "assets/sprites/gear/golden_spatula.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:golden_spatula"
+  ]
+ },
+ {
+  "key": "space_camp_patch",
+  "cat": "item",
+  "name": "Space Camp Patch",
+  "src": "assets/sprites/gear/space_camp_patch.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:space_camp_patch",
+   "clothes:space_camp_patch"
+  ]
+ },
+ {
+  "key": "prom_dress",
+  "cat": "item",
+  "name": "Bracebridge Gown",
+  "src": "assets/sprites/gear/prom_dress.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:prom_dress",
+   "clothes:prom_dress"
+  ]
+ },
+ {
+  "key": "spotting_scope",
+  "cat": "item",
+  "name": "Spotting Scope",
+  "src": "assets/sprites/gear/spotting_scope.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:spotting_scope"
+  ]
+ },
+ {
+  "key": "beach_volleyball",
+  "cat": "item",
+  "name": "River Volleyball",
+  "src": "assets/sprites/gear/beach_volleyball.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:beach_volleyball"
+  ]
+ },
+ {
+  "key": "franks_tin_cup",
+  "cat": "item",
+  "name": "Frank's Tin Cup",
+  "src": "assets/sprites/gear/franks_tin_cup.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:franks_tin_cup"
+  ],
+  "stand": true
+ },
+ {
+  "key": "repeat_photograph",
+  "cat": "item",
+  "name": "Lyell Glacier, Then and Now",
+  "src": "assets/sprites/gear/repeat_photograph.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:repeat_photograph"
+  ]
+ },
+ {
+  "key": "trail_crew_patch",
+  "cat": "item",
+  "name": "Trail Crew Patch",
+  "src": "assets/sprites/gear/trail_crew_patch.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:trail_crew_patch",
+   "clothes:trail_crew_patch"
+  ]
+ },
+ {
+  "key": "faded_letter",
+  "cat": "item",
+  "name": "Faded Letter",
+  "src": "assets/sprites/gear/faded_letter.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:faded_letter"
+  ]
+ },
+ {
+  "key": "evies_recipe_card",
+  "cat": "item",
+  "name": "Evie's Biscuit Recipe",
+  "src": "assets/sprites/gear/evies_recipe_card.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:evies_recipe_card"
+  ]
+ },
+ {
+  "key": "sparrows_trail_tag",
+  "cat": "item",
+  "name": "Sparrow's Trail Tag",
+  "src": "assets/sprites/gear/sparrows_trail_tag.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sparrows_trail_tag"
+  ]
+ },
+ {
+  "key": "rusty_piton",
+  "cat": "item",
+  "name": "Rusty Piton",
+  "src": "assets/sprites/gear/rusty_piton.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rusty_piton",
+   "find:bridalveil_piton",
+   "find:royal_arches_piton",
+   "find:taft_crocker_piton",
+   "find:hetch_survey_benchmark",
+   "find:hetch_dam_raise_rivet",
+   "find:tenaya_canyon_piton",
+   "find:yf_trail_piton"
+  ]
+ },
+ {
+  "key": "railroad_spike",
+  "cat": "item",
+  "name": "Railroad Spike",
+  "src": "assets/sprites/gear/railroad_spike.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:railroad_spike",
+   "find:el_portal_spike",
+   "find:hetch_railroad_spike",
+   "find:union_point_toll_spike",
+   "find:tioga_spike",
+   "find:yosemite_creek_spike",
+   "find:tuolumne_grove_spike"
+  ]
+ },
+ {
+  "key": "ski_wax_tin",
+  "cat": "item",
+  "name": "Tin of Ski Wax",
+  "src": "assets/sprites/gear/ski_wax_tin.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ski_wax_tin",
+   "find:crane_flat_wax",
+   "find:badger_wax",
+   "find:ostrander_wax"
+  ],
+  "stand": true
+ },
+ {
+  "key": "glass_insulator",
+  "cat": "item",
+  "name": "Glass Insulator",
+  "src": "assets/sprites/gear/glass_insulator.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:glass_insulator",
+   "find:wawona_insulator",
+   "find:hetch_dam_insulator",
+   "find:mcgurk_insulator"
+  ],
+  "stand": true
+ },
+ {
+  "key": "lost_headlamp",
+  "cat": "item",
+  "name": "Lost Headlamp",
+  "src": "assets/sprites/gear/lost_headlamp.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:lost_headlamp",
+   "gear:headlamp",
+   "find:mirror_lake_headlamp",
+   "find:illilouette_panorama_headlamp",
+   "find:gct_headlamp",
+   "find:mcgee_headlamp",
+   "find:bunnell_headlamp"
+  ]
+ },
+ {
+  "key": "mule_shoe",
+  "cat": "item",
+  "name": "Mule Shoe",
+  "src": "assets/sprites/gear/mule_shoe.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:mule_shoe",
+   "find:lyell_mule_shoe",
+   "find:may_lake_shoe",
+   "find:ulm_mule_shoe"
+  ]
+ },
+ {
+  "key": "enamel_cup",
+  "cat": "item",
+  "name": "Enamel Cup",
+  "src": "assets/sprites/gear/enamel_cup.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:enamel_cup",
+   "find:vogelsang_cup",
+   "find:pate_crew_cup",
+   "find:lyv_cup",
+   "find:mariposa_insulator",
+   "find:fletcher_emeric_cup",
+   "find:echo_burn_cup"
+  ],
+  "stand": true
+ },
+ {
+  "key": "lost_sunglasses",
+  "cat": "item",
+  "name": "Lost Sunglasses",
+  "src": "assets/sprites/gear/lost_sunglasses.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:lost_sunglasses",
+   "clothes:lost_sunglasses",
+   "find:donohue_sunglasses",
+   "find:sunrise_glasses",
+   "find:clouds_rest_glasses",
+   "find:ulm_echo_sunglasses"
+  ]
+ },
+ {
+  "key": "sar_shirt",
+  "cat": "item",
+  "name": "Yellow SAR Shirt",
+  "src": "assets/sprites/gear/sar_shirt.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sar_shirt",
+   "clothes:sar_shirt"
+  ]
+ },
+ {
+  "key": "trail_mix",
+  "cat": "item",
+  "name": "Trail Mix",
+  "src": "assets/sprites/store_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:trail_mix",
+   "find:lyv_stuff_sack",
+   "find:tuolumne_grove_snack_pouch",
+   "find:happy_isles_trail_mix",
+   "find:gaylor_trail_mix",
+   "find:white_wolf_insulator",
+   "find:half_dome_gloves",
+   "find:raisin_lake_trail_mix"
+  ],
+  "stand": true
+ },
+ {
+  "key": "dried_apples",
+  "cat": "item",
+  "name": "Dried Apples",
+  "src": "assets/sprites/store_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:dried_apples",
+   "find:merced_grove_lunch",
+   "find:four_mile_apples",
+   "find:ten_lakes_apples",
+   "find:merced_grove_apples",
+   "find:lamon_apples"
+  ]
+ },
+ {
+  "key": "whiskey",
+  "cat": "item",
+  "name": "Bottle of Whiskey",
+  "src": "assets/sprites/gear/whiskey.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:whiskey"
+  ],
+  "stand": true
+ },
+ {
+  "key": "pilot_bread",
+  "cat": "item",
+  "name": "Pilot Bread",
+  "src": "assets/sprites/curry/store_foods.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:pilot_bread",
+   "find:cathedral_jmt_rations",
+   "find:floor_gravel_bar_lunch",
+   "find:merced_lake_pilot"
+  ]
+ },
+ {
+  "key": "cheddar_wedge",
+  "cat": "item",
+  "name": "Cheddar Wedge",
+  "src": "assets/sprites/curry/store_foods.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:cheddar_wedge",
+   "find:curry_cooler_bag",
+   "find:may_lake_cheese",
+   "find:white_wolf_cheese",
+   "find:dewey_cheese"
+  ]
+ },
+ {
+  "key": "dried_apricots",
+  "cat": "item",
+  "name": "Dried Apricots",
+  "src": "assets/sprites/curry/store_foods.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:dried_apricots",
+   "find:tunnel_view_snacks",
+   "find:taft_fissures_stash",
+   "find:floor_housekeeping_beach_bag",
+   "find:gct_apricots",
+   "find:eagle_peak_apricots"
+  ]
+ },
+ {
+  "key": "beef_jerky",
+  "cat": "item",
+  "name": "Beef Jerky",
+  "src": "assets/sprites/curry/store_foods.png",
+  "region": [
+   96,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:beef_jerky",
+   "find:sentinel_jerky",
+   "find:hetch_wapama_stash",
+   "find:lyell_jerky",
+   "find:snow_creek_jerky",
+   "find:crane_flat_jerky"
+  ]
+ },
+ {
+  "key": "chocolate_bar",
+  "cat": "item",
+  "name": "Chocolate Bar",
+  "src": "assets/sprites/curry/store_foods.png",
+  "region": [
+   128,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:chocolate_bar",
+   "find:camp4_boulder_stash",
+   "find:upper_pines_tin",
+   "find:vogelsang_pass_choc",
+   "find:clouds_rest_choc",
+   "find:yosemite_point_choc"
+  ]
+ },
+ {
+  "key": "king_cobra",
+  "cat": "item",
+  "name": "King Cobra",
+  "src": "assets/sprites/curry/store_foods.png",
+  "region": [
+   160,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:king_cobra",
+   "find:camp4_buried_cobra",
+   "find:dog_lake_cobra",
+   "find:floor_shallows_cobra",
+   "find:crane_flat_lookout_cache",
+   "find:mono_cobra",
+   "find:merced_lake_cobra"
+  ],
+  "stand": true
+ },
+ {
+  "key": "green_slippers",
+  "cat": "item",
+  "name": "Green Slippers",
+  "src": "assets/sprites/wardrobe/green_slippers.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:green_slippers",
+   "clothes:green_slippers"
+  ]
+ },
+ {
+  "key": "blue_lace_ups",
+  "cat": "item",
+  "name": "Blue Lace-Up Edgers",
+  "src": "assets/sprites/wardrobe/blue_lace_ups.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:blue_lace_ups",
+   "clothes:blue_lace_ups"
+  ]
+ },
+ {
+  "key": "purple_velcros",
+  "cat": "item",
+  "name": "Purple Downturns",
+  "src": "assets/sprites/wardrobe/purple_velcros.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:purple_velcros",
+   "clothes:purple_velcros"
+  ]
+ },
+ {
+  "key": "golden_slippers",
+  "cat": "item",
+  "name": "Golden Slippers",
+  "src": "assets/sprites/wardrobe/golden_slippers.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:golden_slippers",
+   "clothes:golden_slippers",
+   "find:snow_creek_golden_slippers"
+  ]
+ },
+ {
+  "key": "alpine_harness",
+  "cat": "item",
+  "name": "Alpine Harness",
+  "src": "assets/sprites/wardrobe/alpine_harness.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:alpine_harness",
+   "clothes:alpine_harness"
+  ]
+ },
+ {
+  "key": "sport_harness",
+  "cat": "item",
+  "name": "Rose Sport Harness",
+  "src": "assets/sprites/wardrobe/sport_harness.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sport_harness",
+   "clothes:sport_harness"
+  ]
+ },
+ {
+  "key": "big_wall_harness",
+  "cat": "item",
+  "name": "Big-Wall Harness",
+  "src": "assets/sprites/wardrobe/big_wall_harness.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:big_wall_harness",
+   "clothes:big_wall_harness"
+  ]
+ },
+ {
+  "key": "swami_belt",
+  "cat": "item",
+  "name": "Swami Belt",
+  "src": "assets/sprites/wardrobe/swami_belt.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:swami_belt",
+   "clothes:swami_belt"
+  ]
+ },
+ {
+  "key": "wool_beanie",
+  "cat": "item",
+  "name": "Wool Beanie",
+  "src": "assets/sprites/wardrobe/wool_beanie.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:wool_beanie",
+   "clothes:wool_beanie"
+  ]
+ },
+ {
+  "key": "pom_toboggan",
+  "cat": "item",
+  "name": "Pom-Pom Toboggan",
+  "src": "assets/sprites/wardrobe/pom_toboggan.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:pom_toboggan",
+   "clothes:pom_toboggan"
+  ]
+ },
+ {
+  "key": "nordic_toboggan",
+  "cat": "item",
+  "name": "Nordic Toboggan",
+  "src": "assets/sprites/wardrobe/nordic_toboggan.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:nordic_toboggan",
+   "clothes:nordic_toboggan"
+  ]
+ },
+ {
+  "key": "trapper_hat",
+  "cat": "item",
+  "name": "Trapper Hat",
+  "src": "assets/sprites/wardrobe/trapper_hat.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:trapper_hat",
+   "clothes:trapper_hat"
+  ]
+ },
+ {
+  "key": "tassel_cap",
+  "cat": "item",
+  "name": "Tassel Cap",
+  "src": "assets/sprites/wardrobe/tassel_cap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:tassel_cap",
+   "clothes:tassel_cap"
+  ]
+ },
+ {
+  "key": "summer_bandana",
+  "cat": "item",
+  "name": "Summer Bandana",
+  "src": "assets/sprites/wardrobe/summer_bandana.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:summer_bandana",
+   "clothes:summer_bandana"
+  ]
+ },
+ {
+  "key": "straw_sun_hat",
+  "cat": "item",
+  "name": "Straw Sun Hat",
+  "src": "assets/sprites/wardrobe/straw_sun_hat.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:straw_sun_hat",
+   "clothes:straw_sun_hat"
+  ]
+ },
+ {
+  "key": "curry_cap",
+  "cat": "item",
+  "name": "Camp Curry Cap",
+  "src": "assets/sprites/wardrobe/curry_cap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:curry_cap",
+   "clothes:curry_cap"
+  ]
+ },
+ {
+  "key": "climbing_helmet",
+  "cat": "item",
+  "name": "Climbing Helmet",
+  "src": "assets/sprites/wardrobe/climbing_helmet.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:climbing_helmet",
+   "clothes:climbing_helmet"
+  ]
+ },
+ {
+  "key": "lightning_headband",
+  "cat": "item",
+  "name": "Lightning Headband",
+  "src": "assets/sprites/wardrobe/lightning_headband.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:lightning_headband",
+   "clothes:lightning_headband"
+  ]
+ },
+ {
+  "key": "high_trip_hat",
+  "cat": "item",
+  "name": "High Trip Felt Hat",
+  "src": "assets/sprites/wardrobe/high_trip_hat.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:high_trip_hat",
+   "clothes:high_trip_hat"
+  ]
+ },
+ {
+  "key": "jmt_sun_cap",
+  "cat": "item",
+  "name": "JMT Sun Cap",
+  "src": "assets/sprites/wardrobe/jmt_sun_cap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:jmt_sun_cap",
+   "clothes:jmt_sun_cap"
+  ]
+ },
+ {
+  "key": "bucket_hat",
+  "cat": "item",
+  "name": "Angler's Bucket Hat",
+  "src": "assets/sprites/wardrobe/bucket_hat.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:bucket_hat",
+   "clothes:bucket_hat"
+  ]
+ },
+ {
+  "key": "golden_tassel_cap",
+  "cat": "item",
+  "name": "Golden Tassel Cap",
+  "src": "assets/sprites/wardrobe/golden_tassel_cap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:golden_tassel_cap",
+   "clothes:golden_tassel_cap",
+   "find:donohue_golden_tassel_cap"
+  ]
+ },
+ {
+  "key": "glacier_glasses",
+  "cat": "item",
+  "name": "Glacier Glasses",
+  "src": "assets/sprites/wardrobe/glacier_glasses.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:glacier_glasses",
+   "clothes:glacier_glasses"
+  ]
+ },
+ {
+  "key": "binoculars",
+  "cat": "item",
+  "name": "Binoculars",
+  "src": "assets/sprites/wardrobe/binoculars.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:binoculars",
+   "clothes:binoculars"
+  ]
+ },
+ {
+  "key": "wool_scarf",
+  "cat": "item",
+  "name": "Wool Scarf",
+  "src": "assets/sprites/wardrobe/wool_scarf.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:wool_scarf",
+   "clothes:wool_scarf"
+  ]
+ },
+ {
+  "key": "flannel_shirt",
+  "cat": "item",
+  "name": "Flannel Shirt",
+  "src": "assets/sprites/wardrobe/flannel_shirt.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:flannel_shirt",
+   "clothes:flannel_shirt"
+  ]
+ },
+ {
+  "key": "rain_shell",
+  "cat": "item",
+  "name": "Rain Shell",
+  "src": "assets/sprites/wardrobe/rain_shell.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:rain_shell",
+   "clothes:rain_shell"
+  ]
+ },
+ {
+  "key": "approach_shoes",
+  "cat": "gear",
+  "name": "Approach Shoes",
+  "src": "assets/sprites/gear/approach_shoes.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:approach_shoes"
+  ]
+ },
+ {
+  "key": "climbing_shoes",
+  "cat": "gear",
+  "name": "Climbing Shoes",
+  "src": "assets/sprites/gear/climbing_shoes.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:climbing_shoes"
+  ]
+ },
+ {
+  "key": "chalk_bag",
+  "cat": "gear",
+  "name": "Chalk Bag",
+  "src": "assets/sprites/gear/chalk_bag.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:chalk_bag"
+  ],
+  "stand": true
+ },
+ {
+  "key": "rope",
+  "cat": "gear",
+  "name": "Rope",
+  "src": "assets/sprites/gear/rope.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:rope"
+  ]
+ },
+ {
+  "key": "rope_70",
+  "cat": "gear",
+  "name": "70 m rope",
+  "src": "assets/sprites/gear/rope_70.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:rope_70"
+  ]
+ },
+ {
+  "key": "harness",
+  "cat": "gear",
+  "name": "Harness",
+  "src": "assets/sprites/gear/harness.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:harness"
+  ]
+ },
+ {
+  "key": "cam",
+  "cat": "gear",
+  "name": "Cam",
+  "src": "assets/sprites/gear/cam.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam",
+   "gear:cam_1",
+   "gear:cam_size_1",
+   "find:el_cap_booty_cam",
+   "find:lembert_booty_cam",
+   "find:oshaughnessy_dam_cache"
+  ]
+ },
+ {
+  "key": "cam_03",
+  "cat": "gear",
+  "name": "Cam #0.3",
+  "src": "assets/sprites/gear/cam_03.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_03"
+  ]
+ },
+ {
+  "key": "cam_04",
+  "cat": "gear",
+  "name": "Cam #0.4",
+  "src": "assets/sprites/gear/cam_04.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_04"
+  ]
+ },
+ {
+  "key": "cam_05",
+  "cat": "gear",
+  "name": "Cam #0.5",
+  "src": "assets/sprites/gear/cam_05.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_05"
+  ]
+ },
+ {
+  "key": "cam_075",
+  "cat": "gear",
+  "name": "Cam #0.75",
+  "src": "assets/sprites/gear/cam_075.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_075",
+   "gear:cam_size_0"
+  ]
+ },
+ {
+  "key": "cam_2",
+  "cat": "gear",
+  "name": "Cam #2",
+  "src": "assets/sprites/gear/cam_2.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_2",
+   "gear:cam_size_2"
+  ]
+ },
+ {
+  "key": "cam_3",
+  "cat": "gear",
+  "name": "Cam #3",
+  "src": "assets/sprites/gear/cam_3.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_3",
+   "gear:cam_size_3"
+  ]
+ },
+ {
+  "key": "cam_4",
+  "cat": "gear",
+  "name": "Cam #4",
+  "src": "assets/sprites/gear/cam_4.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:cam_4"
+  ]
+ },
+ {
+  "key": "nut_small",
+  "cat": "gear",
+  "name": "Small nuts",
+  "src": "assets/sprites/gear/nut_small.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:nut_small",
+   "find:tunnel_view_cache",
+   "find:olmsted_point_cache",
+   "find:wawona_point_cache",
+   "find:snow_creek_rim_cache",
+   "find:north_dome_nut"
+  ]
+ },
+ {
+  "key": "nut_mid",
+  "cat": "gear",
+  "name": "Mid nuts",
+  "src": "assets/sprites/gear/nut_mid.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:nut_mid",
+   "find:sentinel_dome_cache",
+   "find:pothole_dome_cache",
+   "find:clouds_rest_cache"
+  ]
+ },
+ {
+  "key": "nut_big",
+  "cat": "gear",
+  "name": "Big nuts",
+  "src": "assets/sprites/gear/nut_big.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:nut_big",
+   "find:taft_point_cache",
+   "find:half_dome_cache"
+  ]
+ },
+ {
+  "key": "quickdraw",
+  "cat": "gear",
+  "name": "Quickdraw",
+  "src": "assets/sprites/gear/quickdraw.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:quickdraw",
+   "find:slabs_bail_biner",
+   "find:tenaya_quickdraw",
+   "find:glacier_point_cache",
+   "find:lembert_dome_cache"
+  ]
+ },
+ {
+  "key": "belay_device",
+  "cat": "gear",
+  "name": "Belay & Rappel Device",
+  "src": "assets/sprites/gear/belay_device.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:belay_device"
+  ]
+ },
+ {
+  "key": "aiders",
+  "cat": "gear",
+  "name": "Aiders",
+  "src": "assets/sprites/gear/aiders.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:aiders"
+  ]
+ },
+ {
+  "key": "ascenders",
+  "cat": "gear",
+  "name": "Ascenders",
+  "src": "assets/sprites/gear/ascenders.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:ascenders"
+  ]
+ },
+ {
+  "key": "haul_bag",
+  "cat": "gear",
+  "name": "Haul Bag",
+  "src": "assets/sprites/gear/haul_bag.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:haul_bag"
+  ],
+  "stand": true
+ },
+ {
+  "key": "portaledge",
+  "cat": "gear",
+  "name": "Portaledge",
+  "src": "assets/sprites/gear/portaledge.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:portaledge"
+  ]
+ },
+ {
+  "key": "ice_axe",
+  "cat": "gear",
+  "name": "Ice Axe",
+  "src": "assets/sprites/gear/ice_axe.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:ice_axe"
+  ]
+ },
+ {
+  "key": "crampons",
+  "cat": "gear",
+  "name": "Crampons",
+  "src": "assets/sprites/gear/crampons.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:crampons"
+  ]
+ },
+ {
+  "key": "fly_rod",
+  "cat": "gear",
+  "name": "Fly Rod",
+  "src": "assets/sprites/gear/fly_rod.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:fly_rod"
+  ]
+ },
+ {
+  "key": "elk_hair_caddis",
+  "cat": "gear",
+  "name": "Elk Hair Caddis",
+  "src": "assets/sprites/gear/elk_hair_caddis.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:elk_hair_caddis",
+   "find:cathedral_caddis_fly",
+   "find:floor_devils_elbow_fly",
+   "find:pate_fly",
+   "find:fletcher_babcock_fly"
+  ]
+ },
+ {
+  "key": "parachute_adams",
+  "cat": "gear",
+  "name": "Parachute Adams",
+  "src": "assets/sprites/gear/parachute_adams.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:parachute_adams",
+   "find:leidig_fly_box",
+   "find:ahwahnee_meadow_fly",
+   "find:lost_valley_fly"
+  ]
+ },
+ {
+  "key": "woolly_bugger",
+  "cat": "gear",
+  "name": "Woolly Bugger",
+  "src": "assets/sprites/gear/woolly_bugger.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:woolly_bugger",
+   "find:stoneman_streamer",
+   "find:ten_lakes_fly"
+  ]
+ },
+ {
+  "key": "royal_wulff",
+  "cat": "gear",
+  "name": "Royal Wulff",
+  "src": "assets/sprites/gear/royal_wulff.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:royal_wulff",
+   "find:tenaya_creek_fly",
+   "find:glen_aulin_fly",
+   "find:echo_confluence_fly",
+   "find:glen_aulin_dawn_fly"
+  ]
+ },
+ {
+  "key": "bear_canister",
+  "cat": "gear",
+  "name": "Bear Canister",
+  "src": "assets/sprites/gear/bear_canister.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:bear_canister"
+  ],
+  "stand": true
+ },
+ {
+  "key": "backpacking_pack",
+  "cat": "gear",
+  "name": "Backpacking Pack",
+  "src": "assets/sprites/gear/backpacking_pack.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:backpacking_pack"
+  ],
+  "stand": true
+ },
+ {
+  "key": "puffy_jacket",
+  "cat": "gear",
+  "name": "Patagonia Down Puffy",
+  "src": "assets/sprites/gear/puffy_jacket.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:puffy_jacket",
+   "clothes:puffy_jacket"
+  ]
+ },
+ {
+  "key": "skis",
+  "cat": "gear",
+  "name": "Telemark Skis",
+  "src": "assets/sprites/gear/skis.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:skis"
+  ]
+ },
+ {
+  "key": "camera",
+  "cat": "gear",
+  "name": "Box Brownie",
+  "src": "assets/sprites/gear/camera.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:camera"
+  ]
+ },
+ {
+  "key": "camera_lenses",
+  "cat": "gear",
+  "name": "Ansel's Lenses",
+  "src": "assets/sprites/gear/camera_lenses.png",
+  "region": [],
+  "size": [
+   64,
+   64
+  ],
+  "uses": [
+   "gear:camera_lenses"
+  ]
+ },
+ {
+  "key": "mono_trail_bandana",
+  "cat": "clothes",
+  "name": "Trail Crew Bandana",
+  "src": "assets/sprites/finds/mono_trail_bandana.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "clothes:mono_trail_bandana",
+   "find:mono_trail_bandana"
+  ]
+ },
+ {
+  "key": "happy_isles_ranger_badge",
+  "cat": "clothes",
+  "name": "Junior Ranger Badge",
+  "src": "assets/sprites/finds/happy_isles_ranger_badge.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "clothes:happy_isles_ranger_badge",
+   "find:happy_isles_ranger_badge"
+  ]
+ },
+ {
+  "key": "dewey_snowshoe_patch",
+  "cat": "clothes",
+  "name": "Snowshoe Patch",
+  "src": "assets/sprites/finds/dewey_snowshoe_patch.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "clothes:dewey_snowshoe_patch",
+   "find:dewey_snowshoe_patch"
+  ]
+ },
+ {
+  "key": "crows_book_cover",
+  "cat": "find",
+  "name": "crows_book_cover",
+  "src": "assets/sprites/finds/crows_book_cover.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:crows_book_cover"
+  ]
+ },
+ {
+  "key": "crows_prayer_flag",
+  "cat": "find",
+  "name": "crows_prayer_flag",
+  "src": "assets/sprites/finds/crows_prayer_flag.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:crows_prayer_flag"
+  ]
+ },
+ {
+  "key": "old_village_postcard",
+  "cat": "find",
+  "name": "old_village_postcard",
+  "src": "assets/sprites/finds/old_village_postcard.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:old_village_postcard"
+  ]
+ },
+ {
+  "key": "southside_bird_list",
+  "cat": "find",
+  "name": "southside_bird_list",
+  "src": "assets/sprites/finds/southside_bird_list.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:southside_bird_list"
+  ]
+ },
+ {
+  "key": "housekeeping_iou",
+  "cat": "find",
+  "name": "housekeeping_iou",
+  "src": "assets/sprites/finds/housekeeping_iou.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:housekeeping_iou"
+  ]
+ },
+ {
+  "key": "ahwahnee_wedding_ribbon",
+  "cat": "find",
+  "name": "ahwahnee_wedding_ribbon",
+  "src": "assets/sprites/finds/ahwahnee_wedding_ribbon.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:ahwahnee_wedding_ribbon"
+  ]
+ },
+ {
+  "key": "tenaya_map_scrap",
+  "cat": "find",
+  "name": "tenaya_map_scrap",
+  "src": "assets/sprites/finds/tenaya_map_scrap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:tenaya_map_scrap"
+  ]
+ },
+ {
+  "key": "stoneman_raft_band",
+  "cat": "find",
+  "name": "stoneman_raft_band",
+  "src": "assets/sprites/finds/stoneman_raft_band.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:stoneman_raft_band"
+  ]
+ },
+ {
+  "key": "el_portal_timetable",
+  "cat": "find",
+  "name": "el_portal_timetable",
+  "src": "assets/sprites/finds/el_portal_timetable.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:el_portal_timetable"
+  ]
+ },
+ {
+  "key": "union_firefall_postcard",
+  "cat": "find",
+  "name": "union_firefall_postcard",
+  "src": "assets/sprites/finds/union_firefall_postcard.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:union_firefall_postcard"
+  ]
+ },
+ {
+  "key": "illilouette_watercolor",
+  "cat": "find",
+  "name": "illilouette_watercolor",
+  "src": "assets/sprites/finds/illilouette_watercolor.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:illilouette_watercolor"
+  ]
+ },
+ {
+  "key": "mcgurk_owl_card",
+  "cat": "find",
+  "name": "mcgurk_owl_card",
+  "src": "assets/sprites/finds/mcgurk_owl_card.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:mcgurk_owl_card"
+  ]
+ },
+ {
+  "key": "badger_lift_ticket",
+  "cat": "find",
+  "name": "badger_lift_ticket",
+  "src": "assets/sprites/finds/badger_lift_ticket.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:badger_lift_ticket"
+  ]
+ },
+ {
+  "key": "ostrander_ski_basket",
+  "cat": "find",
+  "name": "ostrander_ski_basket",
+  "src": "assets/sprites/finds/ostrander_ski_basket.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:ostrander_ski_basket"
+  ]
+ },
+ {
+  "key": "sunrise_cook_card",
+  "cat": "find",
+  "name": "sunrise_cook_card",
+  "src": "assets/sprites/finds/sunrise_cook_card.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:sunrise_cook_card"
+  ]
+ },
+ {
+  "key": "north_dome_lens_cap",
+  "cat": "find",
+  "name": "north_dome_lens_cap",
+  "src": "assets/sprites/finds/north_dome_lens_cap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:north_dome_lens_cap"
+  ]
+ },
+ {
+  "key": "yosemite_point_note",
+  "cat": "find",
+  "name": "yosemite_point_note",
+  "src": "assets/sprites/finds/yosemite_point_note.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:yosemite_point_note"
+  ]
+ },
+ {
+  "key": "eagle_peak_nut_tool",
+  "cat": "find",
+  "name": "eagle_peak_nut_tool",
+  "src": "assets/sprites/finds/eagle_peak_nut_tool.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:eagle_peak_nut_tool"
+  ]
+ },
+ {
+  "key": "gaylor_pika_card",
+  "cat": "find",
+  "name": "gaylor_pika_card",
+  "src": "assets/sprites/finds/gaylor_pika_card.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:gaylor_pika_card"
+  ]
+ },
+ {
+  "key": "tioga_hitch_sign",
+  "cat": "find",
+  "name": "tioga_hitch_sign",
+  "src": "assets/sprites/finds/tioga_hitch_sign.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:tioga_hitch_sign"
+  ]
+ },
+ {
+  "key": "yosemite_creek_drawing",
+  "cat": "find",
+  "name": "yosemite_creek_drawing",
+  "src": "assets/sprites/finds/yosemite_creek_drawing.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:yosemite_creek_drawing"
+  ]
+ },
+ {
+  "key": "simmered_berries",
+  "cat": "dish",
+  "name": "simmered_berries",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   0,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:simmered_berries"
+  ]
+ },
+ {
+  "key": "berry_medley",
+  "cat": "dish",
+  "name": "berry_medley",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   32,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:berry_medley"
+  ]
+ },
+ {
+  "key": "baked_fruit",
+  "cat": "dish",
+  "name": "baked_fruit",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   64,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:baked_fruit"
+  ]
+ },
+ {
+  "key": "wilted_greens",
+  "cat": "dish",
+  "name": "wilted_greens",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   96,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:wilted_greens"
+  ]
+ },
+ {
+  "key": "root_hash",
+  "cat": "dish",
+  "name": "root_hash",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   128,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:root_hash"
+  ]
+ },
+ {
+  "key": "mushroom_skewer",
+  "cat": "dish",
+  "name": "mushroom_skewer",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   160,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:mushroom_skewer"
+  ]
+ },
+ {
+  "key": "mushroom_saute",
+  "cat": "dish",
+  "name": "mushroom_saute",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   192,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:mushroom_saute"
+  ]
+ },
+ {
+  "key": "herb_tea",
+  "cat": "dish",
+  "name": "herb_tea",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   224,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:herb_tea"
+  ]
+ },
+ {
+  "key": "berry_acorn_cakes",
+  "cat": "dish",
+  "name": "berry_acorn_cakes",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   256,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:berry_acorn_cakes"
+  ]
+ },
+ {
+  "key": "berry_cobbler",
+  "cat": "dish",
+  "name": "berry_cobbler",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   288,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:berry_cobbler"
+  ]
+ },
+ {
+  "key": "mountain_flatbread",
+  "cat": "dish",
+  "name": "mountain_flatbread",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   320,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:mountain_flatbread"
+  ]
+ },
+ {
+  "key": "camp_stew",
+  "cat": "dish",
+  "name": "camp_stew",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   352,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:camp_stew"
+  ]
+ },
+ {
+  "key": "nut_berry_bars",
+  "cat": "dish",
+  "name": "nut_berry_bars",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   384,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:nut_berry_bars"
+  ]
+ },
+ {
+  "key": "roasted_pine_nuts",
+  "cat": "dish",
+  "name": "roasted_pine_nuts",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   416,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:roasted_pine_nuts"
+  ]
+ },
+ {
+  "key": "chocolate_berries",
+  "cat": "dish",
+  "name": "chocolate_berries",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   448,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:chocolate_berries"
+  ]
+ },
+ {
+  "key": "foragers_hash",
+  "cat": "dish",
+  "name": "foragers_hash",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   480,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:foragers_hash"
+  ]
+ },
+ {
+  "key": "bitter_mush",
+  "cat": "dish",
+  "name": "bitter_mush",
+  "src": "assets/sprites/meal_items.png",
+  "region": [
+   512,
+   0,
+   32,
+   32
+  ],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "dish:bitter_mush"
+  ]
+ },
+ {
+  "key": "discovery",
+  "cat": "glyph",
+  "name": "Discovered card",
+  "src": "",
+  "region": [],
+  "size": [
+   16,
+   16
+  ],
+  "uses": [
+   "glyph:discovery"
+  ]
+ },
+ {
+  "key": "home",
+  "cat": "glyph",
+  "name": "Homestead card",
+  "src": "",
+  "region": [],
+  "size": [
+   16,
+   16
+  ],
+  "uses": [
+   "glyph:home"
+  ]
+ },
+ {
+  "key": "heart_full",
+  "cat": "glyph",
+  "name": "Heart",
+  "src": "",
+  "region": [],
+  "size": [
+   9,
+   8
+  ],
+  "uses": [
+   "glyph:heart_full"
+  ]
+ },
+ {
+  "key": "heart_empty",
+  "cat": "glyph",
+  "name": "Heart (empty)",
+  "src": "",
+  "region": [],
+  "size": [
+   9,
+   8
+  ],
+  "uses": [
+   "glyph:heart_empty"
+  ]
+ },
+ {
+  "key": "cursor",
+  "cat": "glyph",
+  "name": "Menu arrow",
+  "src": "",
+  "region": [],
+  "size": [
+   5,
+   8
+  ],
+  "uses": [
+   "glyph:cursor"
+  ]
+ },
+ {
+  "key": "check_on",
+  "cat": "glyph",
+  "name": "Checkbox ticked",
+  "src": "",
+  "region": [],
+  "size": [
+   8,
+   8
+  ],
+  "uses": [
+   "glyph:check_on"
+  ]
+ },
+ {
+  "key": "check_off",
+  "cat": "glyph",
+  "name": "Checkbox",
+  "src": "",
+  "region": [],
+  "size": [
+   8,
+   8
+  ],
+  "uses": [
+   "glyph:check_off"
+  ]
+ }
+]

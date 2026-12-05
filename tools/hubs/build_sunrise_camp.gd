@@ -30,6 +30,13 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## Run tools/hubs/rebuild_sunrise.sh to build, migrate onto the 32px grid,
 ## paint native 32px ground, dress wild clutter, and generate normal maps
 ## and water cells.
+##
+## Hand-edited since (geography check, PR #395): the Merced Lake trail now
+## leaves the John Muir Trail up Long Meadow north of camp (by the corral
+## trail) and heads east, then down past the corral to the bridge over the
+## meadow's creek and out the east edge; the old trail east along the
+## south end of camp is gone, and MercedLakeJunctionSign stands at the fork.
+## A rebuild would bring the old route back.
 
 const SunriseArt = preload("res://tools/hubs/sunrise_art.gd")
 const TM := "res://assets/sprites/tuolumne/"

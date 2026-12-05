@@ -2945,7 +2945,7 @@ position = Vector2(1488, 912)
 [node name="Places" type="Node2D" parent="." unique_id=148834604]
 
 [node name="LeidigMeadow" type="Marker2D" parent="Places" unique_id=197749257]
-position = Vector2(976, 720)
+position = Vector2(1440, 720)
 script = ExtResource("48_ybnxi")
 display_name = "Leidig Meadow"
 radius = 512
@@ -2966,7 +2966,7 @@ radius = 160
 show_on_map = true
 
 [node name="DevilsElbow" type="Marker2D" parent="Places" unique_id=1424107815]
-position = Vector2(420, 1104)
+position = Vector2(192, 1104)
 script = ExtResource("48_ybnxi")
 display_name = "Devil's Elbow"
 radius = 128

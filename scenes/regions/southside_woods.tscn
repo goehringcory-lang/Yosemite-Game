@@ -4485,6 +4485,13 @@ display_name = "Old Village Site"
 radius = 288
 show_on_map = true
 
+[node name="SentinelRock" type="Marker2D" parent="Places" unique_id=2117993627]
+position = Vector2(2448, 896)
+script = ExtResource("41_sr3h8")
+display_name = "Sentinel Rock"
+radius = 0
+show_on_map = true
+
 [node name="Exits" type="Node2D" parent="." unique_id=1587747208]
 
 [node name="ToVillage" type="Area2D" parent="Exits" unique_id=872125659]
