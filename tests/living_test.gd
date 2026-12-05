@@ -188,7 +188,7 @@ func test_emotes(world: Node) -> void:
 			child.free()
 	degnan._idle_life(0.016)
 	check(degnan.get_node_or_null("Emote") == null, "only once a day")
-	check(degnan._sprite.frame % CharacterSheet.columns(sheet) == CharacterSheet.Col.ARMS_UP, "waving with an arm up")
+	check(degnan._sprite.frame % CharacterSheet.columns(sheet) in [CharacterSheet.Col.WAVE_A, CharacterSheet.Col.WAVE_B], "waving a hand")
 	Friendship.points.erase("bridget_degnan")
 	world.player.global_position = world.region.get_spawn("degnans_bakery").global_position
 	await test_alive(world, degnan)
@@ -198,7 +198,7 @@ func test_emotes(world: Node) -> void:
 ## chat with whoever stands beside them.
 func test_alive(world: Node, degnan: NPC) -> void:
 	var sheet := degnan._sprite.texture
-	check(CharacterSheet.columns(sheet) == CharacterSheet.Col.BREATHE + 1, "people's sheets have the breathing column")
+	check(CharacterSheet.columns(sheet) == CharacterSheet.COLUMNS, "people's sheets have the breathing column and the acted poses")
 	for child in degnan.get_children():
 		if child is Emote:
 			child.free()

@@ -14,15 +14,22 @@ extends "res://tools/hubs/build_wilderness.gd"
 ## ledge blasted across the granite of the north wall, high over the
 ## river, before dropping to the upper flats and the slides below Echo
 ## Valley, out on the east edge (a seam: Echo Creek's map lies beside this
-## one, its west edge on this one's east). Moraine Dome stands over the
-## south side of the river at the west end; the north wall steps up toward
-## Clouds Rest.
+## one, its west edge on this one's east). Moraine Dome stands on the north
+## wall at the west end (37.743 N, 119.490 W, north of the river at the head
+## of Little Yosemite Valley); the north wall steps up toward Clouds Rest.
 ##
 ## Off the trail: Lost Valley's sandy beach, the slabs beside Bunnell
 ## Cascade, a view straight down into the gorge from the ledge, a tarn on a
 ## granite bench up the north wall, and the river's upper slides.
 ##
 ## Run tools/hubs/rebuild_wilderness.sh merced_river.
+##
+## Hand-edited since (geography check, PR #395): the real trail crosses to
+## the south bank on a footbridge just above Bunnell Cascade, follows a
+## ledge blasted across the south wall over the gorge, and crosses back on
+## a second footbridge below Echo Valley (tiles 84,59-62 and 126,54-57). The
+## TRAIL list below still draws the old north-wall route, so a rebuild would
+## undo that: redraw the trail from the scene, or edit TRAIL first.
 
 const RiverArt = preload("res://tools/hubs/merced_river_art.gd")
 const MR := "res://assets/sprites/merced_river/"
@@ -36,7 +43,7 @@ const H := 84
 const WEST_Y := 40
 const EAST_Y := 44
 const PEAKS := {
-	"moraine_dome": Vector2(30, 83),
+	"moraine_dome": Vector2(19, 10.5),
 	"canyon_wall": Vector2(102, 16),
 }
 const TRAIL := [Vector2(-1, WEST_Y), Vector2(10, 40), Vector2(22, 44), Vector2(34, 48), Vector2(44, 50),
@@ -71,8 +78,8 @@ func _mr_layout() -> void:
 	rng.seed = 1971
 	noise.seed = 1971
 	noise.frequency = 0.08
-	# The walls: the north wall toward Clouds Rest, the south wall under
-	# Moraine Dome and Bunnell Point, open where the trail and river go out.
+	# The walls: the north wall under Moraine Dome and toward Clouds Rest,
+	# the south wall under Bunnell Point, open where the trail and river go out.
 	_edge_wall("north", 0, w, 4.0, 2.0)
 	_edge_wall("south", 0, w, 4.0, 2.0)
 	_edge_wall("west", 0, WEST_Y - 5, 3.0, 1.5)
@@ -147,7 +154,7 @@ func _mr_build() -> void:
 
 func _mr_signs() -> void:
 	_info_sign("LostValleySign", foot(48, 49), "Lost Valley",
-		"A little flat of sand and grass in the canyon, under big Jeffrey pines and white fir: Little Yosemite Valley's smaller cousin, carved by the same glacier. Across the river, Moraine Dome.")
+		"A little flat of sand and grass in the canyon, under big Jeffrey pines and white fir: Little Yosemite Valley's smaller cousin, carved by the same glacier. Back down the canyon on this side of the river, Moraine Dome.")
 	sign_prop("BunnellSign", MR + "lost_valley_sign.png", foot(65, 52), Vector2(8, 4), "Merced River Trail",
 		"Steel signs by Bunnell Cascade: east, up the canyon to Echo Valley and Merced Lake; west, down to Little Yosemite Valley and on to Happy Isles.")
 	_info_sign("BunnellCascadeSign", foot(68, 56), "Bunnell Cascade",
@@ -187,7 +194,7 @@ func _mr_markers() -> void:
 	place("Bunnell Cascade", CASCADE.x, CASCADE.y, 6)
 	place("Merced Gorge", 100, 58, 14)
 	_wild_spot("lost_valley_beach", "Lost Valley Beach", 35, 59, 4)
-	_wild_spot("cascade_slabs", "Bunnell Cascade Slabs", 76, 58, 4)
+	_wild_spot("cascade_slabs", "Bunnell Cascade Slabs", 74, 63, 4)
 	_wild_spot("gorge_view", "Over the Gorge", 104, 44, 4)
 	_wild_spot("bench_tarn", "North Wall Tarn", BENCH.x + 5.0, BENCH.y - 1.0, 5)
 	_wild_spot("upper_slides", "The Upper Slides", 151, 51, 5)

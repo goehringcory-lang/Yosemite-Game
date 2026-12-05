@@ -39,6 +39,8 @@ func _ready() -> void:
 	await test_run_in_step()
 	await test_footfalls()
 	await test_idle()
+	await test_sit()
+	await test_turn_through()
 	await test_talk()
 	await test_bed()
 	_release_all()
@@ -228,6 +230,52 @@ func test_idle() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	check(player.action == "arms_up" and player._glance_left == 0.0, "the long stretch isn't also a look round")
+
+
+## Left standing long after the stretch, you sit down on the ground (a
+## crouch on the way); any move gets you straight up.
+func test_sit() -> void:
+	await _reset()
+	player.action = ""
+	player._action_left = 0.0
+	player._stretched = true
+	player._idle = Player.SIT_AFTER + 0.01
+	var cols := {}
+	for i in 60:
+		await get_tree().physics_frame
+		cols[_col()] = true
+	check(cols.has(CharacterSheet.Col.CROUCH), "sitting down, you crouch on the way")
+	check(player._sitting and _col() in [CharacterSheet.Col.SIT, CharacterSheet.Col.SIT_BLINK], "and then sit on the ground")
+	Input.action_press("move_right")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("move_right")
+	check(not player._sitting, "a move gets you straight up")
+	await _reset()
+	player._stretched = true
+	player._idle = Player.SIT_AFTER + 0.01
+	player.can_act = false
+	for i in 10:
+		await get_tree().physics_frame
+	check(not player._sitting, "not while a scene has you")
+	player.can_act = true
+
+
+## Turning right round passes through the view between for a moment.
+func test_turn_through() -> void:
+	await _reset()
+	_ghost()
+	player.facing = Vector2i.LEFT
+	player._shown_facing = Vector2i.LEFT
+	Input.action_press("move_right")
+	var rows := []
+	for i in 12:
+		await get_tree().physics_frame
+		rows.append(_row())
+	Input.action_release("move_right")
+	check(rows.has(CharacterSheet.ROWS[Vector2i.DOWN]) and rows.back() == CharacterSheet.ROWS[Vector2i.RIGHT],
+			"turning from left to right faces you for a moment on the way (%s)" % [rows])
+	check(Player.TURN_THROUGH < 0.1, "only a moment")
 
 
 func test_talk() -> void:

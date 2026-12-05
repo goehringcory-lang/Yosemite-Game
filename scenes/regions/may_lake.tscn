@@ -8003,7 +8003,7 @@ radius = 224
 show_on_map = true
 
 [node name="MountHoffmann" type="Marker2D" parent="Places" unique_id=96190191]
-position = Vector2(976, 48)
+position = Vector2(144, 656)
 script = ExtResource("58_buess")
 display_name = "Mount Hoffmann"
 radius = 0
