@@ -77,11 +77,11 @@ func test_painted_as_shipped() -> void:
 	var faces := Palette32.snap(PortraitPainter.new().strip(mine, "player"))
 	check(_differences(faces, _image(PlayerLook.DEFAULT_FACES)) == 0, "and so are the four faces of the portrait")
 	var wren := FigurePainter.paint(Looks.LOOKS.wren_alvarez)
-	# (the cast's sheets have the breathing column added after: the painted
-	# columns match)
+	# (the cast's sheets have the breathing column added in among them: the
+	# painted columns before it match)
 	var shipped := _image("res://assets/sprites/npcs/wren_alvarez.png")
-	shipped = shipped.get_region(Rect2i(0, 0, wren.get_width(), shipped.get_height()))
-	check(_differences(wren, shipped) == 0, "one of the cast painted the same way matches too")
+	var before_breath := Rect2i(0, 0, CharacterSheet.FRAME.x * CharacterSheet.Col.BREATHE, shipped.get_height())
+	check(_differences(wren.get_region(before_breath), shipped.get_region(before_breath)) == 0, "one of the cast painted the same way matches too")
 	var breathing := CharacterSheet.with_breath(wren)
 	check(_differences(breathing, _image("res://assets/sprites/npcs/wren_alvarez.png")) == 0,
 			"and the game adds the breathing column the way the tool did")

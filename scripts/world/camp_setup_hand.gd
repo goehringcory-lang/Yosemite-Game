@@ -1,8 +1,8 @@
 class_name CampSetupHand
 extends NPC
 ## One of the setup crew putting a High Sierra Camp up (CampSetupSite): stays
-## at their spot doing one thing over and over, swinging a hammer, carrying
-## canvas, lifting crates or checking the clipboard by day, and at the
+## at their spot doing one thing over and over, swinging a hammer, hauling
+## a box, lifting crates or checking the clipboard by day, and at the
 ## cookout after work cooking, playing the guitar, dancing or cheering.
 ## Talk to them for a word (the foreman says when the camp opens).
 
@@ -39,20 +39,28 @@ func _physics_process(delta: float) -> void:
 	var sway := 0.0
 	match pose:
 		"hammer":
-			# three blows, a breather
-			var beat := int(t * 3.0) % 8
-			col = CharacterSheet.Col.ARMS_UP if beat < 6 and beat % 2 == 0 else CharacterSheet.Col.REACH
+			# three blows (the hammer held up a moment, brought down, a hold
+			# on the stake), then a breather
+			var beat := int(t * 4.0) % 12
+			col = CharacterSheet.Col.STAND
+			if beat < 9:
+				col = CharacterSheet.Col.CHOP_UP if beat % 3 == 0 else CharacterSheet.Col.CHOP_DOWN
+			if beat < 9 and beat % 3 == 1:
+				lift = -1.0
 		"carry":
-			col = [CharacterSheet.Col.CARRY_A, CharacterSheet.Col.CARRY, CharacterSheet.Col.CARRY_B, CharacterSheet.Col.CARRY][int(t * 3.0) % 4]
+			col = CharacterSheet.HAUL_WALK[int(t * 3.0) % 4]
 			sway = sin(t * PI * 1.5) * 2.0
 		"lift":
-			col = CharacterSheet.Col.CROUCH if int(t * 0.8) % 2 == 0 else CharacterSheet.Col.CARRY
+			col = CharacterSheet.Col.CROUCH if int(t * 0.8) % 2 == 0 else CharacterSheet.Col.HAUL
 		"clipboard":
 			col = CharacterSheet.Col.BLINK if CharacterSheet.blinking(t, hash(name)) else CharacterSheet.Col.STAND
 			if int(t * 0.4) % 3 == 2:
 				col = CharacterSheet.Col.TALK if int(t * 4.0) % 2 == 0 else CharacterSheet.Col.STAND
 		"cook":
-			col = CharacterSheet.Col.REACH if int(t * 1.2) % 2 == 0 else CharacterSheet.Col.STAND
+			# round the pot, and a look into it now and then
+			col = CharacterSheet.Col.STIR_A if int(t * 3.3) % 2 == 0 else CharacterSheet.Col.STIR_B
+			if int(t * 0.25) % 3 == 2:
+				col = CharacterSheet.Col.STAND
 		"play":
 			col = CharacterSheet.Col.TALK if int(t * 4.0) % 2 == 0 else CharacterSheet.Col.STAND
 			lift = absf(sin(t * PI * 2.0)) * 1.0
