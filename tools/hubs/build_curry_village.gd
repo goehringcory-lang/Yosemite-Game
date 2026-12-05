@@ -566,17 +566,11 @@ func _place_life() -> void:
 		"A stone deck, cold water, and a lot of kids on a hot afternoon. In winter the pool is drained and the deck becomes an ice rink.")
 	sign_prop("ApronSign", CS + "trail_post_apron.png", foot(76, _cf(9.5)), Vector2(8, 4), "Glacier Point Apron",
 		"A sweep of smooth granite slabs rises from behind the cabins toward Glacier Point, 3,200 feet above. The trail at the top corner climbs the talus to its foot.")
-	# The Ledge Trail (1872), straight up the gully beside the Apron to Glacier
-	# Point, at the head of the path west of the closed cabins. Rockfall closed
-	# it for decades; here it opens once you've climbed the Apron, so it never
-	# skips the climb that opens Glacier Point.
-	var ledge := instance_scene("res://scenes/objects/region_door.tscn", foot(59, _cf(10)), "LedgeTrail")
-	ledge.set("label", "Ledge Trail, up to Glacier Point")
-	ledge.set("target_region", "glacier_point")
-	ledge.set("target_spawn", "ledge_trail_top")
-	ledge.set("minutes", 180)
-	ledge.set("needs_hub", "glacier_point")
-	ledge.set("locked_text", "The old Ledge Trail, built in 1872, climbs the gully beside the Apron straight up to Glacier Point, 3,200 feet above. Rockfall closed it for decades, and it's steep and loose. Climb the Glacier Point Apron first, and you'll know the rock well enough to try it.")
+	# The Ledge Trail (1872) climbed straight up the gully beside the Apron to
+	# Glacier Point, from the head of the path west of the closed cabins. It
+	# has been closed since the 1960s, so only a sign marks its foot.
+	sign_prop("LedgeTrailSign", "res://assets/sprites/info_sign.png", foot(59, _cf(10)), Vector2(12, 4), "The Ledge Trail (closed)",
+		"Above the trees, a gully climbs beside the Apron straight to Glacier Point, 3,200 feet up. The Ledge Trail ran up it from 1872, the quickest way to the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. The way up is the Four Mile Trail from Sentinel Beach, or the Mist and Panorama trails from Happy Isles.")
 	sign_prop("StonemanSign", "res://assets/sprites/info_sign.png", foot(46, 23), Vector2(12, 4), "Stoneman Meadow",
 		"In spring the meadow floods, and Half Dome shows up upside down in the pools. Stay on the trail: the grass here is easy to trample.")
 	sign_prop("MercedSign", "res://assets/sprites/info_sign.png", foot(20, 18), Vector2(12, 4), "The Merced River",

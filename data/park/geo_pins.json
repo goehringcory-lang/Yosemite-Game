@@ -1,6 +1,21 @@
 {
 	"_note": "Real spots in hand-laid areas drawn out of true (GeoPins, scripts/world/geo_pins.gd): pixel position in the region and real [longitude, latitude]. At least three per region; more pin it closer.",
 	"regions": {
+		"bridalveil_creek": [
+			{"name": "Glacier Point Road, toward Badger Pass", "at": [656, 1776], "lonlat": [-119.6400, 37.6640]},
+			{"name": "McGurk Meadow Trailhead", "at": [720, 1360], "lonlat": [-119.6280, 37.6700]},
+			{"name": "McGurk Meadow", "at": [400, 880], "lonlat": [-119.6318, 37.6799]},
+			{"name": "Bridalveil Creek Campground", "at": [1040, 1584], "lonlat": [-119.6225, 37.6630]},
+			{"name": "Ostrander Lake Trailhead", "at": [1456, 1232], "lonlat": [-119.6000, 37.6700]},
+			{"name": "Mono Meadow Trailhead", "at": [1904, 976], "lonlat": [-119.5850, 37.6690]},
+			{"name": "Glacier Point Road, north toward Sentinel Dome", "at": [1200, 16], "lonlat": [-119.5880, 37.6970]}
+		],
+		"ostrander_lake": [
+			{"name": "Ostrander Lake", "at": [1168, 976], "lonlat": [-119.5506, 37.6283]},
+			{"name": "Ostrander Ski Hut", "at": [976, 1200], "lonlat": [-119.5495, 37.6293]},
+			{"name": "Horse Ridge", "at": [1168, 208], "lonlat": [-119.5506, 37.6248]},
+			{"name": "Ostrander Lake Trail, toward Glacier Point Road", "at": [1296, 1536], "lonlat": [-119.5513, 37.6308]}
+		],
 		"tenaya_lake": [
 			{"name": "Tenaya Lake", "at": [2064, 624], "lonlat": [-119.4550, 37.8300]},
 			{"name": "Olmsted Point parking", "at": [656, 1024], "lonlat": [-119.4850, 37.8112]},

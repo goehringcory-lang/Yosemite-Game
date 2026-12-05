@@ -80,30 +80,11 @@ func _ready() -> void:
 	check(world.region.region_id == "glacier_point", "drove to Glacier Point")
 	check(world.region.get_spawn("apron_top") != null, "Glacier Point has the Apron climb's top spot")
 
-	# The Ledge Trail: down to Curry Village from beside the hotel site, and
-	# back up, which is open now that Glacier Point is.
-	var ledge_down: RegionDoor = world.region.find_child("LedgeTrail", true, false)
-	var ledge_top: Node2D = world.region.get_spawn("ledge_trail_top")
-	check(ledge_down != null and ledge_top != null and ledge_top.position.distance_to(ledge_down.position) < 96.0, "the Ledge Trail tops out beside its own spot")
-	check(ledge_down != null and await _can_use(world.player, ledge_down), "and its trailhead can be walked up to")
-	ledge_down.interact(world.player)
-	await get_tree().create_timer(2.5).timeout
-	while world._busy:
-		await get_tree().process_frame
-	check(world.region.region_id == "curry_village" and world.player.position == world.region.get_spawn("ledge_trailhead").position,
-		"the Ledge Trail comes down behind Curry Village")
-	var ledge_up: RegionDoor = world.region.find_child("LedgeTrail", true, false)
-	check(ledge_up != null and ledge_up.is_unlocked() and await _can_use(world.player, ledge_up), "and its foot can be walked up to")
-	var set_out := GameClock.minutes
-	ledge_up.interact(world.player)
-	# the clock runs on once you're up, so look as soon as you get there
-	for i in 600:
-		await get_tree().process_frame
-		if not world._busy and world.region.region_id == "glacier_point":
-			break
-	check(world.region.region_id == "glacier_point" and world.player.position == world.region.get_spawn("ledge_trail_top").position,
-		"the Ledge Trail climbs back to Glacier Point")
-	check(GameClock.minutes - set_out == ledge_up.minutes, "the climb up takes its time (%d min)" % (GameClock.minutes - set_out))
+	# The Ledge Trail has been closed since the 1960s: Glacier Point keeps a
+	# sign at its top that says so, and no door leads down the gully.
+	check(world.region.find_child("LedgeTrail", true, false) == null, "no way down the closed Ledge Trail")
+	var ledge_sign: Node = world.region.find_child("LedgeTrailSign", true, false)
+	check(ledge_sign != null and str(ledge_sign.get("text")).contains("closed"), "a sign at its top says it's closed")
 
 	# Topping out the Apron before the road opens: the map points to the trail down.
 	GameClock.season = GameClock.Season.SPRING
@@ -125,7 +106,9 @@ func _ready() -> void:
 	await get_tree().create_timer(2.5).timeout
 	while world._busy:
 		await get_tree().process_frame
-	check(world.region.region_id == "el_capitan_meadow" and world.player.position == world.region.get_spawn("the_nose").position,
+	# (within a pixel or two: a player left standing a moment can be nudged
+	# off the exact spot by the physics settling)
+	check(world.region.region_id == "el_capitan_meadow" and world.player.position.distance_to(world.region.get_spawn("the_nose").position) < 2.0,
 		"go_to_region lands on a named spot")
 
 	# Tuolumne needs both an unlock and an open Tioga Road.
@@ -671,8 +654,8 @@ func _check_valley_links() -> void:
 				return e.get("target_region") == id and e.position.distance_to(spot.position) < 200.0)
 			if back.is_empty() and not ONE_WAY_ROADS.has("%s -> %s/%s" % [id, exit.target_region, exit.target_spawn]):
 				broken.append("%s -> %s/%s (no way back)" % [id, exit.target_region, exit.target_spawn])
-	# Every trail up to Glacier Point (the Ledge Trail, the Four Mile Trail
-	# up to Union Point, the Mist Trail) waits for the Apron climb that opens
+	# Every trail up to Glacier Point (the Four Mile Trail up to Union
+	# Point, the Mist Trail) waits for the Apron climb that opens
 	# the rim, and the hiking trails shut for snow in winter as the road does.
 	var trails_up := PackedStringArray()
 	var unguarded := PackedStringArray()
@@ -683,9 +666,9 @@ func _check_valley_links() -> void:
 			trails_up.append(door.name)
 			if door.needs_hub != "glacier_point" or door.locked_text == "":
 				unguarded.append("%s/%s (no lock)" % [id, door.name])
-			elif door.name != "LedgeTrail" and not Park.SEASONAL.has(door.closure):
+			elif not Park.SEASONAL.has(door.closure):
 				unguarded.append("%s/%s (no winter closure)" % [id, door.name])
-	check(trails_up.size() >= 3 and unguarded.is_empty(), "the trails up to Glacier Point (%s) open with the rim (%s)"
+	check(trails_up.size() >= 2 and unguarded.is_empty(), "the trails up to Glacier Point (%s) open with the rim (%s)"
 		% [", ".join(trails_up), ", ".join(unguarded)])
 	for region: Region in scenes.values():
 		region.free()
