@@ -16,6 +16,11 @@ extends SceneTree
 const THRESHOLD := 24
 
 
+## The grid a failing picture's differences are told on (columns, rows).
+const GRID_W := 8
+const GRID_H := 4
+
+
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 3:
@@ -58,6 +63,13 @@ func _init() -> void:
 		var diff := Image.create(w, h, false, Image.FORMAT_RGB8)
 		var differing := 0
 		var total := 0.0
+		# where they differ, on a GRID_W x GRID_H grid, and the mean colour
+		# of each picture there: told in the log, for when the pictures
+		# can't be fetched
+		var cells := PackedInt32Array()
+		cells.resize(GRID_W * GRID_H)
+		var sum_a := Vector3.ZERO
+		var sum_b := Vector3.ZERO
 		for y in h:
 			for x in w:
 				var i := (y * w + x) * 3
@@ -66,6 +78,9 @@ func _init() -> void:
 				var grey := (da[i] + da[i + 1] + da[i + 2]) / 765.0 * 0.35
 				if d > THRESHOLD:
 					differing += 1
+					cells[(y * GRID_H / h) * GRID_W + x * GRID_W / w] += 1
+					sum_a += Vector3(da[i], da[i + 1], da[i + 2])
+					sum_b += Vector3(db[i], db[i + 1], db[i + 2])
 					diff.set_pixel(x, y, Color(1, 0.1, 0.1))
 				else:
 					diff.set_pixel(x, y, Color(grey, grey, grey))
@@ -74,9 +89,23 @@ func _init() -> void:
 		if not ok:
 			failed += 1
 		print("%s  %-40s %6.2f%% of pixels differ (%.2f%% between two runs), mean %.2f" % ["ok  " if ok else "DIFF", file, share * 100.0, noise * 100.0, total / float(w * h)])
+		if not ok:
+			_where(cells, w * h / (GRID_W * GRID_H), sum_a / differing, sum_b / differing)
 		diff.save_png(out_dir.path_join(file.get_basename() + "_diff.png"))
 	print("%d of %d pictures match" % [names.size() - failed, names.size()])
 	quit(1 if failed > 0 or names.is_empty() else 0)
+
+
+## Prints where two pictures differ: a row of percentages per grid row
+## (share of each cell's pixels that differ), then the mean colour of the
+## differing pixels in each picture (before, after).
+func _where(cells: PackedInt32Array, per_cell: int, mean_a: Vector3, mean_b: Vector3) -> void:
+	for row in GRID_H:
+		var line := "      "
+		for col in GRID_W:
+			line += "%4d" % roundi(100.0 * cells[row * GRID_W + col] / per_cell)
+		print(line)
+	print("      differing pixels average rgb(%d, %d, %d) before, rgb(%d, %d, %d) after" % [mean_a.x, mean_a.y, mean_a.z, mean_b.x, mean_b.y, mean_b.z])
 
 
 ## RGB, one sample per game pixel: enough to compare, and quick.
