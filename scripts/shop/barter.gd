@@ -137,22 +137,26 @@ static func can_afford_food(energy: int) -> bool:
 
 
 ## Takes food worth at least [param energy] energy from the pack, the food
-## that will spoil soonest first. Returns what was taken (item id -> count),
-## or {} if the player can't.
+## that will spoil soonest first, and food a quest or a board note is waiting
+## on (reserved()) only when the rest won't cover it. Returns what was taken
+## (item id -> count), or {} if the player can't.
 static func pay_food(energy: int) -> Dictionary:
 	if not can_afford_food(energy):
 		return {}
 	var foods := FoodDB.edible_in_inventory()
 	foods.sort_custom(func(a: String, b: String) -> bool: return _keeps(a) < _keeps(b))
+	var keep := reserved()
 	var taken := {}
 	var owed := energy
-	for id in foods:
-		while owed > 0 and Inventory.count(id) > 0:
-			Inventory.remove(id)
-			taken[id] = int(taken.get(id, 0)) + 1
-			owed -= FoodDB.energy(id)
-		if owed <= 0:
-			break
+	for spare_only: bool in [true, false]:
+		for id in foods:
+			var least := int(keep.get(id, 0)) if spare_only else 0
+			while owed > 0 and Inventory.count(id) > least:
+				Inventory.remove(id)
+				taken[id] = int(taken.get(id, 0)) + 1
+				owed -= FoodDB.energy(id)
+			if owed <= 0:
+				return taken
 	return taken
 
 

@@ -142,6 +142,18 @@ static func today() -> int:
 	return (GameClock.year - 1) * 4 * GameClock.DAYS_PER_SEASON + GameClock.season * GameClock.DAYS_PER_SEASON + GameClock.day
 
 
+## Once-a-day things that aren't a talk (the volleyball crew's thanks, the
+## HUFF party's can for the road) keep their day beside the talks, under a
+## [param key] of their own, so it is saved with the game: kept in a static,
+## loading the evening's save gave them all over again.
+func done_today(key: String) -> bool:
+	return int(talked.get(key, -1)) == today()
+
+
+func mark_today(key: String) -> void:
+	talked[key] = today()
+
+
 func hearts(character_id: String) -> int:
 	return mini(int(points.get(character_id, 0)) / POINTS_PER_HEART, MAX_HEARTS)
 

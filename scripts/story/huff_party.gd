@@ -75,8 +75,10 @@ const CREW_PATHS: Array[String] = [
 ## The day ("year-season-day") you last took LSD at a HUFF party (once a day,
 ## like Crow).
 static var paper_day := ""
-## The day you last got a spare cold King Cobra tossed in your pack for the road.
-static var beer_day := ""
+## Friendship.done_today's key for the day you last got a spare cold King
+## Cobra tossed in your pack for the road (saved, so loading the night's save
+## doesn't get you another).
+const BEER_KEY := "huff_beer"
 
 
 static func today_key() -> String:

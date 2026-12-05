@@ -160,9 +160,9 @@ func _beer(player: Player) -> void:
 	Emote.pop(self, "glad")
 	Emote.pop(player, "glad")
 	TripEffect.buzz(self)
-	var first_tonight := HuffParty.beer_day != HuffParty.today_key()
+	var first_tonight := not Friendship.done_today(HuffParty.BEER_KEY)
 	if first_tonight:
-		HuffParty.beer_day = HuffParty.today_key()
+		Friendship.mark_today(HuffParty.BEER_KEY)
 		Inventory.add("king_cobra", 1)
 		Sound.play("item_get")
 	await get_tree().create_timer(0.8).timeout
