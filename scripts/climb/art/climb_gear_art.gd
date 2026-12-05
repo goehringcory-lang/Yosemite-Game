@@ -141,4 +141,4 @@ static func crack_tick(ci: CanvasItem, p: Vector2, width: int, label := false) -
 	ci.draw_rect(Rect2(p + Vector2(-1, -h / 2.0 - 1), Vector2(4, h + 2)), OUTLINE)
 	ci.draw_rect(Rect2(p + Vector2(0, -h / 2.0), Vector2(2, h)), c)
 	if label:
-		UI.outlined(ci, p + Vector2(-4, 4), "%s %s" % [ClimbRack.width_name(width), ClimbRack.width_size(width)], UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		UI.tag(ci, p + Vector2(-6, 4), "%s %s" % [ClimbRack.width_name(width), ClimbRack.width_size(width)], UI.CREAM, 10, HORIZONTAL_ALIGNMENT_RIGHT)

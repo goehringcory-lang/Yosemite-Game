@@ -160,6 +160,15 @@ func bed() -> StaticBody2D:
 
 func _refresh() -> void:
 	var kitchen := Camp.has("kitchen")
+	# Until the kitchen opens, the camera frames just the main room (World
+	# reads "view_bounds"): the shut kitchen is only darkness, and the room
+	# sat off to the left with a third of the screen black beside it.
+	var region := get_parent().get_parent() if get_parent() else null
+	if region is Region:
+		if kitchen:
+			region.remove_meta("view_bounds")
+		else:
+			region.set_meta("view_bounds", Rect2(0, 0, DOORWAY.end.x, 384))
 	for child in _doorway.get_children():
 		(child as CollisionShape2D).set_deferred("disabled", kitchen)
 	queue_redraw()

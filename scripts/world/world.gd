@@ -2176,8 +2176,21 @@ func _bounds_here(r: Region) -> Rect2:
 func _fit_limits(ease := false) -> void:
 	var camera := _camera()
 	var bounds := region.get_bounds()
+	# a room can frame less than its whole floor (the cabin before its
+	# kitchen opens: CabinRoom)
+	if region.indoors and region.has_meta("view_bounds"):
+		bounds = region.get_meta("view_bounds")
 	var lo := bounds.position
 	var hi := bounds.end
+	# A room smaller than the screen sits in the middle of it, not pinned
+	# to the top left with the black all down one side.
+	if region.indoors:
+		var screen := get_viewport().get_visible_rect().size / camera.zoom
+		for axis in 2:
+			var spare := screen[axis] - (hi[axis] - lo[axis])
+			if spare > 0.0:
+				lo[axis] -= spare / 2.0
+				hi[axis] += spare / 2.0
 	var outer_lo := lo
 	var outer_hi := hi
 	if seam:

@@ -325,7 +325,7 @@ static func reach(ci: CanvasItem, r: ClimbReach, at: Vector2, time: float, last:
 		var name: String = REACH_NAMES.get(r.technique, r.technique)
 		if r.sequence == "bump":
 			name += " (same hand)"
-		UI.outlined(ci, at + Vector2(0, -26), name, tint, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.tag(ci, at + Vector2(0, -26), name, tint, 10, HORIZONTAL_ALIGNMENT_CENTER)
 	if last != "" and grab_age < 0.7:
 		var word: String = {"perfect": "Precise", "good": "", "sloppy": "Sloppy"}.get(last, "")
 		if word != "":
