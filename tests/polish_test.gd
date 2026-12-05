@@ -53,6 +53,7 @@ func _ready() -> void:
 	await test_nearest_target(world)
 	await test_game_feel(world)
 	await test_action_feel(world)
+	await test_reward_feel(world)
 	SaveManager.delete_save()
 	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
 	get_tree().quit(failures)
@@ -793,3 +794,111 @@ func test_action_feel(world: Node) -> void:
 	await get_tree().process_frame
 	hud.hide_info()
 	check(not hud.info_panel.visible and hud.info_panel.scale == Vector2.ONE, "and shuts at once, at its own size")
+
+
+## The rewards pass: things handed over fly in from the giver, a quest done
+## stamps across the top once the talk is over, the purse answers a change,
+## a menu press bounces and lands back, the feet push off into a run and
+## splash going into water, and Use squashes a small thing (never a person).
+func test_reward_feel(world: Node) -> void:
+	var hud: HUD = world.hud
+	var player: Player = world.player
+	var pops := func() -> int:
+		return player.get_parent().get_children().filter(func(n: Node) -> bool: return n is PickupPop).size()
+	await get_tree().create_timer(0.6).timeout
+	var before: int = pops.call()
+	PickupPop.last_spawn_ms = -100000
+	hud._arc_at = -100000
+	var icon := ItemDB.get_item("lamon_apple").icon
+	for i in 5:
+		hud._arc_in(icon)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var most := 1 if Settings.low() else HUD.ARC_MAX
+	check(pops.call() - before == most, "a handful handed over flies in as at most %d pictures (%d)" % [most, pops.call() - before])
+	await get_tree().create_timer(0.7).timeout
+	check(pops.call() == before, "and they land in the pack and are gone")
+	PickupPop.last_spawn_ms = Time.get_ticks_msec()
+	hud._arc_at = -100000
+	hud._arc_in(icon)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(pops.call() == before, "a find already flying in gets no second picture")
+	check(HUD.arc_origin(player).y < player.global_position.y, "with no one to hand it over, it comes from over your head")
+
+	var stamp := hud.quest_stamp
+	var black := hud.fade.color.a
+	hud.fade.color.a = 1.0
+	stamp.queue_stamp("A Test Quest")
+	for i in 30:
+		await get_tree().process_frame
+	check(not stamp.visible and stamp.is_busy(), "the quest stamp waits while the screen is covered")
+	hud.fade.color.a = black
+	player.can_act = true
+	await get_tree().create_timer(QuestStamp.AFTER_COVER + 0.3).timeout
+	check(stamp.visible and stamp.scale.is_equal_approx(Vector2.ONE), "then lands and settles at its own size")
+	check(stamp.position == stamp.position.round() and stamp.position.y < 60.0, "on whole pixels, above the region card's line")
+	await get_tree().create_timer(QuestStamp.HOLD + QuestStamp.FADE_OUT + 0.5).timeout
+	check(not stamp.visible and not stamp.is_busy(), "and fades away")
+
+	hud._purse_shown = Barter.food_purse() + 5
+	hud._refresh_food()
+	check(hud.food_label.modulate != Color.WHITE, "the purse dims a moment when it shrinks")
+	await get_tree().create_timer(0.4).timeout
+	check(hud.food_label.modulate.is_equal_approx(Color.WHITE), "and settles")
+
+	var box := VBoxContainer.new()
+	hud.add_child(box)
+	var a := Label.new()
+	a.text = "First"
+	var b := Label.new()
+	b.text = "Second"
+	box.add_child(a)
+	box.add_child(b)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var rest := b.position
+	MenuInput.press(b)
+	check(b.position.y == rest.y + 1.0, "a pressed line goes down a pixel")
+	await get_tree().create_timer(0.08).timeout
+	check(b.position.y == rest.y - 1.0, "springs a pixel past")
+	await get_tree().create_timer(0.15).timeout
+	await get_tree().process_frame
+	check(b.position == rest, "and lands back where it sat")
+	box.queue_free()
+
+	var feet: Footfall = null
+	for child in player.get_children():
+		if child is Footfall:
+			feet = child
+	feet._puffs.clear()
+	feet._push_off(Vector2(100, 100), Vector2.RIGHT)
+	if feet._ground_color("step_dirt").a > 0.0 and not feet._indoors():
+		check(feet._puffs.size() == 1 and feet._puffs[0][2] == 6, "breaking into a run, the heels push off a spray")
+	feet._puffs.clear()
+
+	var thing := Node2D.new()
+	var picture := Sprite2D.new()
+	picture.centered = false
+	picture.offset = Vector2(-8, -16) # standing on its spot
+	var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	picture.texture = ImageTexture.create_from_image(image)
+	thing.add_child(picture)
+	player.get_parent().add_child(thing)
+	check(UseNudge.sprite_of(thing) == picture, "a small thing you use can squash")
+	UseNudge.pressed(player, thing)
+	check(picture.scale.y < 1.0, "Use squashes it")
+	await get_tree().create_timer(UseNudge.TIME + 0.1).timeout
+	check(picture.scale == Vector2.ONE, "and it springs back to its own size")
+	check(hud._prompt_dip == 0.0, "and the prompt's dip is over")
+	var big := Image.create_empty(96, 96, false, Image.FORMAT_RGBA8)
+	picture.texture = ImageTexture.create_from_image(big)
+	check(UseNudge.sprite_of(thing) == null, "a building-sized picture doesn't squash")
+	picture.texture = ImageTexture.create_from_image(image)
+	picture.centered = true
+	picture.offset = Vector2.ZERO
+	check(UseNudge.sprite_of(thing) == null, "nor one centred on its spot (it would lift off the ground)")
+	thing.queue_free()
+	var someone := get_tree().get_first_node_in_group("talkers")
+	if someone:
+		check(UseNudge.sprite_of(someone) == null, "nor does a person")

@@ -22,8 +22,8 @@ const MAX_PUFFS := 12
 const PRINT_SNOW := 0.3
 
 ## Each puff: [position, age, kind (0 dust, 2 a running kick, 3 wading rings,
-## 4 a skid, 5 a landing), color, direction, seed (0..1, so no two puffs
-## are drawn quite alike)].
+## 4 a skid, 5 a landing, 6 pushing off into a run, 7 wading in), color,
+## direction, seed (0..1, so no two puffs are drawn quite alike)].
 var _puffs: Array = []
 var _walked := 0.0
 var _left := false
@@ -39,6 +39,14 @@ var paced := false
 const RUN_SPEED := 220.0
 const RUN_SPEED_SQ := RUN_SPEED * RUN_SPEED
 var _running := false
+## Running last frame, to see the feet push off into a run.
+var _was_running := false
+## Seconds since the feet last ran: a run that only dipped under the pace a
+## moment (a corner, a slope of the stick) doesn't push off again.
+var _walked_for := 1.0
+const PUSH_OFF_AFTER := 0.3
+## What the last step came down on, to see the feet go into water.
+var _last_surface := ""
 ## The body's speed when last looked at, to see it pull up from a run.
 var _pace := 0.0
 ## Which way the body was running, to see it turn hard back.
@@ -100,9 +108,16 @@ func _process(delta: float) -> void:
 		elif speed_sq < 1.0:
 			_heading = Vector2.ZERO
 		_pace = sqrt(speed_sq) if _running else 0.0
+		if _running and not _was_running and not quiet and _walked_for >= PUSH_OFF_AFTER:
+			_push_off(feet, going.normalized())
+		_walked_for = 0.0 if _running else _walked_for + delta
+		_was_running = _running
 	else:
 		_running = delta > 0.0 and moved / delta > RUN_SPEED
-	# A jump (a door, a spawn) is not a step.
+	# A jump (a door, a spawn) is not a step, and the next step there is no
+	# wading in.
+	if moved >= 16.0:
+		_last_surface = ""
 	if moved > 0.0 and moved < 16.0 and not paced:
 		_walked += moved
 		if _walked >= STEP_DISTANCE:
@@ -143,6 +158,8 @@ func _step(at: Vector2) -> void:
 		Sound.play_at(surface, at, QUIET_STEP_DB, QUIET_STEP_REACH, 0.1)
 	if _indoors():
 		return
+	var wading_in := surface == "step_splash" and _last_surface != "" and _last_surface != "step_splash" and not quiet
+	_last_surface = surface
 	var color := _ground_color(surface)
 	if color.a <= 0.0:
 		return # frozen ground, the road, boards: no dust
@@ -151,7 +168,10 @@ func _step(at: Vector2) -> void:
 		behind = -Vector2(_parent_body.get("facing"))
 	var kind := 2 if _running else 0
 	if surface == "step_splash":
-		kind = 3
+		# the first step in throws up a splash; after that, rings
+		kind = 7 if wading_in else 3
+		if wading_in and _parent_body:
+			Sparkle.burst(_parent_body.get_parent(), at + Vector2(0, -2), Sparkle.SPLASH)
 	if surface == "step_grass":
 		# the grass lies flat a moment where the foot came down
 		var tracks := get_tree().get_first_node_in_group("footprints")
@@ -206,6 +226,20 @@ func _skid(feet: Vector2, heading := Vector2.ZERO) -> void:
 	if color.a <= 0.0:
 		return
 	_add([feet, 0.0, 4, color, heading, randf()])
+
+
+## Breaking into a run: the heels push off and kick a little spray back
+## the way you came ([param heading] is where you're going).
+func _push_off(feet: Vector2, heading: Vector2) -> void:
+	if _indoors() or heading == Vector2.ZERO:
+		return
+	var surface := surface_at(feet)
+	if surface == "step_splash":
+		return # the wading rings say enough
+	var color := _ground_color(surface)
+	if color.a <= 0.0:
+		return
+	_add([feet, 0.0, 6, color, -heading, randf()])
 
 
 ## Coming down from a jump or a hop: a ring of dust round the feet,
@@ -309,6 +343,28 @@ func _draw() -> void:
 		var c: Color = puff[3]
 		c.a *= 1.0 - t
 		var seed_of: float = puff[5] if puff.size() > 5 else 0.5
+		if kind == 7:
+			# wading in: a wide ring, and drops thrown up and falling back
+			var wide := floorf(3.0 + t * 8.0)
+			draw_rect(Rect2(p + Vector2(-wide, 0), Vector2(wide * 2.0, 1)), c)
+			draw_rect(Rect2(p + Vector2(-wide + 2.0, -2), Vector2(wide * 2.0 - 4.0, 1)), Color(c, c.a * 0.6))
+			var drops := 3 if Settings.low() else 5
+			for i in drops:
+				var side := (float(i) - float(drops - 1) / 2.0) * 3.0
+				var up := floorf((14.0 + 4.0 * fposmod(seed_of * 3.0 + i * 0.41, 1.0)) * t - 26.0 * t * t)
+				draw_rect(Rect2((p + Vector2(side * (1.0 + t), -2.0 - up)).floor(), Vector2(1, 2) if i % 2 == 0 else Vector2(1, 1)), c)
+			continue
+		if kind == 6:
+			# pushing off: three or four motes flung back off the heels, low
+			var back6: Vector2 = puff[4]
+			var count6 := 2 if Settings.low() else 3 + int(seed_of * 2.0)
+			var side6 := Vector2(-back6.y, back6.x)
+			for i in count6:
+				var reach6 := (6.0 + 2.0 * float(i % 2)) * minf(1.0, t * 2.0)
+				var fan6 := float(i - count6 / 2) * 2.0
+				var hop6 := -floorf(4.0 * t * (1.0 - t) * 2.0)
+				draw_rect(Rect2((p + back6 * reach6 + side6 * fan6 + Vector2(0, hop6)).floor(), Vector2(2, 2)), c)
+			continue
 		if kind == 3:
 			# wading: a ring spreading on the water round the step, and a
 			# couple of drops flicked up

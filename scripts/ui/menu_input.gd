@@ -353,6 +353,7 @@ static func press(line: Control) -> void:
 	var tween := line.create_tween()
 	tween.tween_property(line, "modulate", Color.WHITE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	line.set_meta("press_tween", tween)
+	_bounce(line)
 	var arrow := line.find_child("Cursor", true, false) as TextureRect
 	if arrow and arrow.visible:
 		_stop_bob(arrow)
@@ -363,6 +364,33 @@ static func press(line: Control) -> void:
 			arrow.offset_left = roundf(x)
 			arrow.offset_right = roundf(x) + 5.0, 3.0, 1.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		poke.tween_callback(_bob.bind(arrow))
+
+
+## The chosen line goes down a pixel like a key, then springs a pixel up
+## past where it sat and settles: whole pixels, so the text stays crisp.
+## A line in a container is laid back down by it at the end, so a list that
+## changed under the press still lands right.
+static func _bounce(line: Control) -> void:
+	if line.has_meta("press_hop"):
+		var hopping: Tween = line.get_meta("press_hop")
+		if hopping and hopping.is_valid():
+			hopping.kill()
+	var base: Vector2 = line.get_meta("press_base", line.position)
+	line.set_meta("press_base", base)
+	line.position = base + Vector2(0, 1)
+	var hop := line.create_tween()
+	hop.tween_interval(0.05)
+	hop.tween_callback(func() -> void: line.position = base + Vector2(0, -1))
+	hop.tween_interval(0.06)
+	hop.tween_callback(func() -> void:
+		line.remove_meta("press_base")
+		line.remove_meta("press_hop")
+		var box := line.get_parent() as Container
+		if box:
+			box.queue_sort()
+		else:
+			line.position = base)
+	line.set_meta("press_hop", hop)
 
 
 static var _boxes: Dictionary = {}

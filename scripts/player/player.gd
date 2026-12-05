@@ -608,6 +608,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _interact() -> void:
 	var target := get_target()
 	if target:
+		UseNudge.pressed(self, target)
 		target.interact(self)
 
 
