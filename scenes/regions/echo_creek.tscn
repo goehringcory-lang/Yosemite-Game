@@ -2957,7 +2957,7 @@ position = Vector2(1200, 1312)
 collision_mask = 0
 script = ExtResource("9_i1bbd")
 title = "The Cathedral Fork"
-text = "This fork of Echo Creek runs down from under Cathedral Peak, through lodgepole flats and little meadows. The main fork comes down the far side of Matthes Crest, out of Echo Lake."
+text = "This fork of Echo Creek runs down from the slopes south of Cathedral Pass, through lodgepole flats and little meadows. The main fork comes down the far side of Matthes Crest, out of Echo Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralForkSign" unique_id=204733958]
 texture = ExtResource("10_sdper")
@@ -3077,7 +3077,7 @@ position = Vector2(528, 4608)
 collision_mask = 0
 script = ExtResource("9_i1bbd")
 title = "Down the Merced"
-text = "West, the river enters its gorge past Bunnell Point, the bald prow across the river, and Sugarloaf Dome above you, on its way down to Little Yosemite Valley."
+text = "West, the river enters its gorge past Bunnell Point, the bald prow across the river, on its way down past Bunnell Cascade and Sugarloaf Dome to Little Yosemite Valley."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BunnellSign" unique_id=69778718]
 texture = ExtResource("10_sdper")

@@ -1553,7 +1553,7 @@ position = Vector2(1872, 1632)
 collision_mask = 0
 script = ExtResource("7_1g7m2")
 title = "Cathedral Pass Overlook"
-text = "9,700 feet on the divide between the Tuolumne and Merced drainages. North stands Cathedral Peak; south drop the Sunrise Lakes and Tenaya Canyon toward Half Dome."
+text = "9,700 feet on the divide between the Tuolumne and Merced drainages. North stands Cathedral Peak; south, Long Meadow falls away toward Sunrise and the Merced, the Clark Range beyond; west, past Tresidder Peak, Tenaya Canyon runs down toward Half Dome."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralPassSign" unique_id=1551900312]
 texture = ExtResource("8_smtpr")

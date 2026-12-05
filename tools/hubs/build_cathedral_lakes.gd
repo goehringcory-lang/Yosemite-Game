@@ -99,7 +99,7 @@ func _place_cathedral_features() -> void:
 	_info_sign("MedlicottMeadowSign", foot(55, 30), "Medlicott Meadow",
 		"A fragile alpine sedge meadow linking the two lakes. Keep to the trail and granite benches here: at 9,500 feet the growing season lasts barely two months.")
 	_info_sign("CathedralPassSign", foot(58, 50), "Cathedral Pass Overlook",
-		"9,700 feet on the divide between the Tuolumne and Merced drainages. North stands Cathedral Peak; south drop the Sunrise Lakes and Tenaya Canyon toward Half Dome.")
+		"9,700 feet on the divide between the Tuolumne and Merced drainages. North stands Cathedral Peak; south, Long Meadow falls away toward Sunrise and the Merced, the Clark Range beyond; west, past Tresidder Peak, Tenaya Canyon runs down toward Half Dome.")
 
 	# Glacial erratics & granite boulders around the basins.
 	for b: Array in [[16, 23], [38, 22], [20, 38], [67, 20], [92, 22], [88, 35], [48, 49], [60, 49]]:
