@@ -403,7 +403,10 @@ func next_up() -> Dictionary:
 		if start.is_empty():
 			continue
 		var days := days_until(start[0], start[1])
-		if days == 0 and entry.has("day") and GameClock.hour >= _end_hour(entry):
+		# (by the minutes, which run on past midnight: by the hour, which
+		# starts again at 0, a festival over at ten was "next, today" at half
+		# past twelve)
+		if days == 0 and entry.has("day") and GameClock.minutes >= _end_hour(entry) * 60:
 			continue
 		if best.is_empty() or days < best.days:
 			best = {"entry": entry, "days": days}

@@ -62,7 +62,7 @@ func interact(player: Player) -> void:
 ## quest wants them) and returns what to say.
 func take() -> String:
 	if kind == "trunk":
-		if QuestLog.active.has(GOWN_QUEST) and Inventory.count(GOWN) == 0 and not QuestLog.is_unlocked("hsc_prom_danced"):
+		if QuestLog.active.has(GOWN_QUEST) and Inventory.count(GOWN) + Camp.chest_count(GOWN) == 0 and not QuestLog.is_unlocked("hsc_prom_danced"):
 			Inventory.add(GOWN, 1)
 			return "Under the jester's motley and a lord's velvet cape, folded in tissue: a sea-green gown. Borrowed a Bracebridge Gown for Sunrise Prom."
 		return "The Ahwahnee's Bracebridge Dinner costume trunk: velvet capes, a jester's motley, a crown with most of its paste jewels. It smells of cedar and Christmas."

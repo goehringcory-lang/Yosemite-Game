@@ -67,7 +67,7 @@ const CONTROLS_NOTE := "Menus also take the arrows, Enter, and Esc. Climbing: E 
 ## The same note when playing on a gamepad, whose buttons stay as they are.
 const CONTROLS_NOTE_PAD := "These are the keyboard's keys; a gamepad's buttons stay put. B goes back, Start closes the menu."
 const LISTEN_TEXT := "Press a key for %s.  Esc keeps the old one."
-const RESERVED_TEXT := "Esc, Enter, Tab, and the arrows stay with the menus."
+const RESERVED_TEXT := "Esc, Enter, Tab and the arrows stay with the menus, and C and X stay second keys for Use and Talk."
 ## A line that plays at the chosen text speed while Text speed is selected.
 const SPEED_SAMPLE := "Sample: The granite glows gold at dusk."
 const HEADING := MenuInput.HEADING

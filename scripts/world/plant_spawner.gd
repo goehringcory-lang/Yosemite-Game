@@ -13,6 +13,17 @@ const SPECIMEN := preload("res://scenes/objects/plant_specimen.tscn")
 ## Tiles from the named spot to look for ground, widened until enough is found.
 const NEAR_TILES := [10, 18, 30]
 const PLACE_TRIES := 40
+## Where a plant stands in an area whose map has none of its own kind of
+## ground, nearest kind first. The press book says it grows there, so it
+## must: Badger Pass and Bridalveil Creek are red fir forest all through
+## (their lodgepoles had nowhere to stand), Ostrander Lake is all subalpine
+## (its red firs and white pines hadn't), and the Merced gorge and Echo Creek
+## have no brush for their huckleberry oak and whitethorn.
+const STAND_INS := {
+	ItemData.Habitat.HIGH_COUNTRY: [ItemData.Habitat.FOREST, ItemData.Habitat.MEADOW],
+	ItemData.Habitat.FOREST: [ItemData.Habitat.HIGH_COUNTRY, ItemData.Habitat.MEADOW],
+	ItemData.Habitat.CHAPARRAL: [ItemData.Habitat.HIGH_COUNTRY, ItemData.Habitat.FOREST, ItemData.Habitat.MEADOW],
+}
 
 var region: Region
 var forage: ForageSpawner
@@ -65,6 +76,10 @@ func grow() -> void:
 		if not grows.has(region.region_id) or not Herbarium.in_season(plant, grown_season):
 			continue
 		var cells: Array = habitats.get(plant.habitat, [])
+		for stand_in: int in STAND_INS.get(plant.habitat, []):
+			if not cells.is_empty():
+				break
+			cells = habitats.get(stand_in, [])
 		if cells.is_empty():
 			push_warning("%s: no %s ground for %s" % [region.region_id, ItemData.Habitat.keys()[plant.habitat], plant.id])
 			continue

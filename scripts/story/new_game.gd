@@ -49,11 +49,12 @@ static func reset() -> void:
 	Crow.paper_day = ""
 	Warmth.warm_until = -1
 	HuffParty.paper_day = ""
-	HuffParty.beer_day = ""
-	VolleyballCourt._rewarded_day = -1
 	GuardianRounds.breakfast_camp = ""
 	GuardianFeast.morning_after = false
 	Festivals.lit_ticks = -1
+	# the boxes burned on tonight's fires (another game's same date would find
+	# them already burned)
+	WaxBoxFire.tossed.clear()
 	Perks.resetting = false
 
 

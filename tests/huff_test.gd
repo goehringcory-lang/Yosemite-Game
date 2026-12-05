@@ -186,7 +186,7 @@ func test_party_site_and_substances() -> void:
 	var player: Player = world.player
 	QuestLog.heard_beats.erase(HuffParty.MET)
 	HuffParty.paper_day = ""
-	HuffParty.beer_day = ""
+	Friendship.talked.erase(HuffParty.BEER_KEY)
 	Inventory.remove("king_cobra", Inventory.count("king_cobra"))
 
 	# 1) Beer: option 0 -> confirm 0 -> buzz effect (layer 48) + 1 cold King Cobra once per night.

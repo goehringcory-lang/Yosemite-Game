@@ -105,11 +105,14 @@ func open() -> void:
 	# the picture is of the game, not of the menu you came through
 	var pause := get_tree().get_first_node_in_group("pause_menu") as PauseMenu
 	_pause_panel = pause._panel if pause and pause.is_open() and pause._panel.visible else null
+	_was_paused = get_tree().paused
 	if _pause_panel:
 		_pause_panel.visible = false
 		await RenderingServer.frame_post_draw
+		# (closed again within that frame: it stays closed)
+		if not _open:
+			return
 	_shot = _screenshot()
-	_was_paused = get_tree().paused
 	get_tree().paused = true
 	Rumble.stop()
 	_note.text = ""

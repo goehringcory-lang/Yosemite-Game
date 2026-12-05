@@ -349,6 +349,15 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- input
 
+## True when [param event] lets go of [param action]. A stick at rest sends
+## motion events under its deadzone, and each of those reads as a release of
+## every action on that axis, so a wobble in the left stick grabbed early or
+## let a dyno go while the d-pad or a button was still held: the action has to
+## be up as well.
+func _let_go(event: InputEvent, action: String) -> bool:
+	return event.is_action_released(action) and not Input.is_action_pressed(action)
+
+
 func _input(event: InputEvent) -> void:
 	var is_press := false
 	# A stick past its deadzone sends a press with every motion event, so a
@@ -358,14 +367,14 @@ func _input(event: InputEvent) -> void:
 			is_press = true
 	# Letting go of the arrow is the grab when reaching for a hold.
 	if reaching and _phase == Phase.CLIMB and Settings.climb_moves == Settings.ClimbMoves.REACH \
-			and not event.is_echo() and event.is_action_released(_reach_action):
+			and not event.is_echo() and _let_go(event, _reach_action):
 		get_viewport().set_input_as_handled()
 		_grab()
 		return
 	# Letting go is the move on a dyno, so its release gets through too.
 	if _phase == Phase.CRUX and _crux.get("holding", false) and not event.is_echo():
 		for a in ["move_up", "use_tool", "interact"]:
-			if event.is_action_released(a):
+			if _let_go(event, a):
 				_crux_input(event)
 				return
 	if not is_press or event.is_echo():
@@ -1244,7 +1253,7 @@ func _crux_input(event: InputEvent) -> void:
 			if not _crux.holding:
 				if keys.any(func(k: String) -> bool: return MenuInput.pressed(event, k)):
 					_crux.holding = true
-			elif keys.any(func(k: String) -> bool: return event.is_action_released(k)):
+			elif keys.any(func(k: String) -> bool: return _let_go(event, k)):
 				var off := absf(float(_crux.charge) - float(_crux.center))
 				var half: float = _crux.window / 2.0
 				_fx.dust(_torso() + Vector2(4, -16), _dust_color(), 4)

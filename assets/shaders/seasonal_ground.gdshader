@@ -377,11 +377,18 @@ void fragment() {
 			vec2 tp = TEXTURE_PIXEL_SIZE * 4.0;
 			vec3 a = texture(TEXTURE, UV - vec2(0.0, tp.y)).rgb;
 			vec3 b = texture(TEXTURE, UV + vec2(0.0, tp.y)).rgb;
-			asphalt = step(dot(a, vec3(0.299, 0.587, 0.114)), 0.38) * step(dot(b, vec3(0.299, 0.587, 0.114)), 0.38) * step(distance(a, b), 0.08);
+			// (paving both sides, not just something dark: dark turf and
+			// duff passed for a road line wherever they were even, and the
+			// snow on them broke up into static)
+			asphalt = paved(a) * paved(b) * step(distance(a, b), 0.08);
 		}
+		// A ploughed road is bare while the snow is thin (the late patches of
+		// a high-country summer used to lie on the Tioga Road and its
+		// bridges); drifts creep back onto it only once the snow is deep.
+		float ploughed = asphalt * mix(1.0, 0.85, smoothstep(0.55, 0.9, snow));
 		// (the same on grass and bare ground: weighed per pixel, the tufts
 		// of a meadow freckled every drift's edge)
-		float lie = snow * (1.0 - water) * (1.0 - 0.85 * asphalt);
+		float lie = snow * (1.0 - water) * (1.0 - ploughed);
 		if (trail_tread(c.rgb)) {
 			// A trail through the snow is a trodden track: packed snow in a
 			// blue-grey trough, the tread showing through where it's worn

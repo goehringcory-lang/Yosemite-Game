@@ -231,8 +231,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
+		# (the peaks count as seen, but it is close() that says the sweep is
+		# over, once the view is closing: said first, the peak-finder's
+		# question came up over a view on its way out)
 		if not done_sweeping and _ready_to_draw:
-			_finish_sweep()
+			for i in _targets.size():
+				Park.spotted_peaks[_targets[i].id] = true
 		close()
 	elif MenuInput.confirm(event) or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed):
 		get_viewport().set_input_as_handled()

@@ -159,8 +159,10 @@ const BINDINGS := [
 	{"id": "climb_rack", "name": "Open rack", "actions": ["climb_rack"], "key": KEY_T, "pad": "Back"},
 	{"id": "climb_rest", "name": "Shake out", "actions": ["climb_rest"], "key": KEY_V, "pad": "Y"},
 ]
-## Keys the menus need, so they can't be given to anything else.
-const RESERVED_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+## Keys the menus need, so they can't be given to anything else, and the
+## second keys Use and Talk always keep (C and X: given to something else,
+## one press did both things).
+const RESERVED_KEYS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_C, KEY_X]
 ## The player's changed keys: binding id -> physical keycode. Keys left out
 ## are as in BINDINGS.
 static var keys: Dictionary = {}
