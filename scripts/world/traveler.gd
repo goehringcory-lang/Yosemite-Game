@@ -239,6 +239,17 @@ func _blocked(delta: float) -> bool:
 	return _held < BLOCK_WAIT
 
 
+## Standing at a stop of their day (not on the way, nor held up on it).
+func at_post() -> bool:
+	return not segment.is_empty() and segment.get("kind", "") == "stop"
+
+
+## Where they stand at the stop they're at (their gear goes beside it).
+func gear_base() -> Vector2:
+	var region := _find_region()
+	return region.to_global(_stand) if region else global_position
+
+
 func _place(local: Vector2) -> void:
 	var region := _find_region()
 	global_position = region.to_global(local) if region else local
