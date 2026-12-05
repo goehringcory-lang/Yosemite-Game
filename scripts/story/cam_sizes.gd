@@ -32,6 +32,6 @@ static func counts(cams: int) -> Array[int]:
 	return out
 
 
-## The 64x64 icon for size [param size_index].
+## The 32x32 icon for size [param size_index] (drawn by tools/icons/icon_set.py).
 static func icon(size_index: int) -> Texture2D:
 	return load(SIZES[size_of(size_index)].icon)

@@ -2790,11 +2790,6 @@ texture = ExtResource("10_tnxu6")
 offset = Vector2(0, -7)
 flip_h = true
 
-[node name="WildSeedling17" type="Sprite2D" parent="." unique_id=619730833]
-position = Vector2(3765, 2131)
-texture = ExtResource("9_2kyf5")
-offset = Vector2(0, -11)
-
 [node name="WildSedge27" type="Sprite2D" parent="." unique_id=699562216]
 position = Vector2(3057, 2165)
 texture = ExtResource("10_tnxu6")

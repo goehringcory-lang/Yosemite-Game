@@ -7,8 +7,9 @@ extends RefCounted
 ##   IdleHabits.beats_for("dick_leonard", rng)   # [[col, seconds], ...] or []
 ##
 ## A beat is a short run of sheet columns (CharacterSheet.Col) and how long
-## each shows. Only poses already on every sheet are used, so nothing new is
-## drawn for anyone. The Native characters do none of these: their looks and
+## each shows. Some need their gear set out beside them (ActivityProps): a
+## woodcutter splits rounds at a chopping block, a camp cook stirs the pot
+## on the coals (see GEAR_BEATS); the person turns to it first. The Native characters do none of these: their looks and
 ## manner went through tribal review, so they keep to blinking, breathing and
 ## looking round (see SmallTalk.AWAITING_REVIEW).
 
@@ -26,6 +27,20 @@ const LOOK_CLOSER := [[C.CROUCH, 1.6]]
 const SHIFT_LOAD := [[C.CARRY, 1.2]]
 ## Pointing something out up the trail.
 const POINT := [[C.REACH, 1.0]]
+## Coiling a rope: a loop laid over the hand, the other hand pulling the
+## next one through.
+const COIL := [[C.COIL_A, 0.4], [C.COIL_B, 0.35], [C.COIL_A, 0.4], [C.COIL_B, 0.35], [C.COIL_A, 0.4],
+	[C.COIL_B, 0.35], [C.COIL_A, 0.6]]
+## Splitting rounds: the axe held up a moment, the stroke, a hold on the
+## bite, then a breather; three strokes, none quite like the last.
+const CHOP := [[C.CHOP_UP, 0.38], [C.CHOP_DOWN, 0.34], [C.STAND, 0.75], [C.CHOP_UP, 0.32],
+	[C.CHOP_DOWN, 0.3], [C.STAND, 1.1], [C.CHOP_UP, 0.45], [C.CHOP_DOWN, 0.4]]
+## Stirring the pot round, and a pause to look at it.
+const STIR := [[C.STIR_A, 0.3], [C.STIR_B, 0.3], [C.STIR_A, 0.3], [C.STIR_B, 0.3], [C.STIR_A, 0.3],
+	[C.STIR_B, 0.3], [C.STAND, 0.6], [C.STIR_A, 0.3], [C.STIR_B, 0.3], [C.STIR_A, 0.3], [C.STIR_B, 0.3]]
+## A hand up to a friend: three swings and a hold.
+const WAVE := [[C.WAVE_A, 0.14], [C.WAVE_B, 0.14], [C.WAVE_A, 0.14], [C.WAVE_B, 0.14], [C.WAVE_A, 0.14],
+	[C.WAVE_B, 0.14], [C.WAVE_A, 0.25]]
 
 const CLIMBERS := ["dick_leonard", "jules_eichorn", "bestor_robinson", "royal_robbins", "john_salathe",
 	"warren_harding", "beverly_johnson", "george_anderson", "wren_alvarez", "chongo", "crow",
@@ -37,6 +52,16 @@ const COOKS := ["bridget_degnan", "jennie_curry", "ahwahnee_chef", "visitor_bake
 const RANGERS := ["clare_hodges", "ranger_dick_ewart", "wilderness_ranger", "visitor_ranger",
 	"traveler_ranger", "hetchy_ranger"]
 
+## People who split firewood at a chopping block while at work.
+const WOODCUTTERS := ["james_lamon", "visitor_ccc_worker", "visitor_camper"]
+## Cooks who stir a pot over the coals while at work (the rest carry
+## their trays).
+const POT_COOKS := ["ahwahnee_chef", "visitor_pavilion_cook"]
+## People who carry a box to work: walking to a stop where they work, they
+## have one hugged to the chest (CharacterSheet.HAUL_WALK).
+const HAULERS := ["visitor_postmaster", "visitor_ccc_worker", "visitor_housekeeper", "tuolumne_packer",
+	"tuolumne_packer_lead", "curry_store_clerk", "curry_shop_clerk", "village_store_clerk"]
+
 ## The Native characters, who keep to what was reviewed.
 const REVIEWED := ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]
 
@@ -45,8 +70,12 @@ const REVIEWED := ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "c
 static func habits_for(id: String) -> Array:
 	if id == "" or id in REVIEWED:
 		return []
+	if id in WOODCUTTERS:
+		return [CHOP, CHOP, STRETCH]
+	if is_pot_cook(id):
+		return [STIR, STIR, STRETCH]
 	if id in CLIMBERS:
-		return [CHALK, CHALK, STRETCH]
+		return [CHALK, COIL, CHALK, STRETCH]
 	if id in PICTURE_MAKERS:
 		return [FRAME_VIEW, FRAME_VIEW, STRETCH]
 	if id in NATURALISTS:
@@ -56,6 +85,25 @@ static func habits_for(id: String) -> Array:
 	if id in RANGERS or id.contains("ranger"):
 		return [POINT, POINT, STRETCH]
 	return [STRETCH]
+
+
+## True if [param id] cooks over a pot at their post.
+static func is_pot_cook(id: String) -> bool:
+	return id in POT_COOKS or (id.ends_with("_cook") and id.begins_with("hsc_"))
+
+
+## True if [param id] carries a box walking to work.
+static func is_hauler(id: String) -> bool:
+	return id in HAULERS or id.ends_with("_housekeeper")
+
+
+## True if [param beats] are worked at gear set out beside them (a chopping
+## block, a pot): played only while it's out, turned toward it.
+static func needs_gear(beats: Array) -> bool:
+	for beat: Array in beats:
+		if int(beat[0]) in [C.CHOP_DOWN, C.STIR_A]:
+			return true
+	return false
 
 
 ## One beat for [param id], picked with [param rng], or [] if they have none.

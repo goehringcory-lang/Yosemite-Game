@@ -32,6 +32,7 @@ func _ready() -> void:
 	await test_fresh_start()
 	await test_slots()
 	await test_intro()
+	await test_way_in()
 	await test_end_credits()
 	test_reset_all()
 	SaveManager.delete_save()
@@ -211,6 +212,12 @@ func test_intro() -> void:
 	sky._process((TitleSky.SCREEN.x + 100.0) / TitleSky.RAVEN_SPEED)
 	check(not sky.ravens_flying(), "and are gone once across")
 	check(TitleSky._cloud_shape(30, 1).size() > 4, "the clouds have a shape")
+	check(title._view != null and title._view.view_id == TitleScreen.VIEW and not sky.clouds,
+		"behind it is the painted Tunnel View, whose own clouds stand in for the drawn ones")
+	check(is_equal_approx(title._pan, 1.0), "and the view has come to rest at the end of its pan")
+	var logo := title._logo.get_node("Logo") as TextureRect
+	check(logo.texture.resource_path == TitleScreen.LOGO and logo.scale == Vector2.ONE and logo.position == logo.position.round()
+		and logo.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "the logo is the drawn one, one pixel to a pixel, on whole pixels")
 	title.queue_free()
 	await get_tree().process_frame
 
@@ -244,6 +251,42 @@ func test_end_credits() -> void:
 	await get_tree().create_timer(EndCredits.FADE_OUT + 0.3).timeout
 	check(ended[0] and not GameClock.paused and Sound.ambience() == "world", "and the game comes back as it was")
 	check(get_tree().get_nodes_in_group("end_credits").is_empty(), "and the roll is gone")
+
+
+## The way into a saved game: the title fades, the loading card covers the
+## screen with the pixel wipe and loads the world in the background; a title
+## freed before the world is ready leaves no change of scene behind.
+func test_way_in() -> void:
+	FileAccess.open(SaveManager.slot_path(2), FileAccess.WRITE).store_string(JSON.stringify({
+		"clock": {"day": 12, "season": 2, "year": 1, "minutes": 16 * 60 + 30}, "summary": {"place": "Cook's Meadow", "saved_at": 5000}}))
+	var info := SaveManager.slot_info(2)
+	check(info.get("season") == 2 and info.get("day") == 12 and is_equal_approx(float(info.get("hour")), 16.5),
+		"a slot tells its season, day and hour, to light pictures by (%s)" % info)
+	check(TitleScreen.last_season() == 2, "the title is lit in the season of the last game saved")
+	check(TitleScreen.continue_line() == "Fall 12  ·  Cook's Meadow", "Continue says where it carries on (%s)" % TitleScreen.continue_line())
+	var title := await _open_title()
+	title.finish_intro()
+	check(title._save_line != null and title._save_line.text == TitleScreen.continue_line(), "and shows it under Continue")
+	var scene := get_tree().current_scene
+	title.select(TitleScreen.Option.CONTINUE)
+	var card: LoadingCard = null
+	for i in 200:
+		await get_tree().process_frame
+		card = get_tree().get_first_node_in_group("loading_card") as LoadingCard
+		if card:
+			break
+	check(card != null and title._logo.modulate.a < 0.1, "Continue fades the title and puts up the loading card")
+	if card:
+		var shader := (card._cover.material as ShaderMaterial).shader
+		check(shader.resource_path.ends_with("pixel_wipe.gdshader") and card.layer > 40, "which covers everything with the pixel wipe")
+		check(card._postcard != null and card._postcard.view_id != "", "with a postcard of a painted view")
+	title.queue_free()
+	for i in 1200:
+		await get_tree().process_frame
+		if not is_instance_valid(card):
+			break
+	check(not is_instance_valid(card) and get_tree().current_scene == scene, "a title freed mid-way leaves the scene as it was, and the card goes")
+	SaveManager.delete_slot(2)
 
 
 ## Quit to title puts everything back to a new game's start.

@@ -13,20 +13,31 @@ const FACINGS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vec
 
 ## The columns, in tools/npcgen/npcgen.gd's COLUMNS order. BREATHE (standing
 ## with the head and shoulders a pixel lower, the feet where they were) is
-## added after the rest by tools/art32/breathe_column.py.
-enum Col { STAND, STEP_A, STEP_B, BLINK, RUN_A, RUN_B, CROUCH, ARMS_UP, REACH, CARRY, CARRY_A, CARRY_B, TALK, BREATHE }
+## added after them (with_breath), and the acted poses (FigurePainter.ACTED)
+## after that: sitting on the ground (and blinking there), a wave, an axe
+## raised and struck, stirring a pot, coiling a rope, and a box hugged to the
+## chest standing and on two steps.
+enum Col { STAND, STEP_A, STEP_B, BLINK, RUN_A, RUN_B, CROUCH, ARMS_UP, REACH, CARRY, CARRY_A, CARRY_B, TALK, BREATHE,
+	SIT, SIT_BLINK, WAVE_A, WAVE_B, CHOP_UP, CHOP_DOWN, STIR_A, STIR_B, COIL_A, COIL_B, HAUL, HAUL_A, HAUL_B }
+## Every column a full sheet has.
+const COLUMNS := Col.HAUL_B + 1
 ## What to show instead on a sheet with only the first three columns.
 const FALLBACK := {
 	Col.BLINK: Col.STAND, Col.RUN_A: Col.STEP_A, Col.RUN_B: Col.STEP_B,
 	Col.CROUCH: Col.STAND, Col.ARMS_UP: Col.STAND, Col.REACH: Col.STAND,
 	Col.CARRY: Col.STAND, Col.CARRY_A: Col.STEP_A, Col.CARRY_B: Col.STEP_B,
 	Col.TALK: Col.STAND, Col.BREATHE: Col.STAND,
+	Col.SIT: Col.CROUCH, Col.SIT_BLINK: Col.SIT, Col.WAVE_A: Col.ARMS_UP, Col.WAVE_B: Col.WAVE_A,
+	Col.CHOP_UP: Col.ARMS_UP, Col.CHOP_DOWN: Col.REACH, Col.STIR_A: Col.REACH, Col.STIR_B: Col.STIR_A,
+	Col.COIL_A: Col.REACH, Col.COIL_B: Col.COIL_A, Col.HAUL: Col.CARRY, Col.HAUL_A: Col.CARRY_A,
+	Col.HAUL_B: Col.CARRY_B,
 }
 
 ## The walk: a step, standing tall between, the other step, standing again.
 const WALK := [Col.STEP_A, Col.STAND, Col.STEP_B, Col.STAND]
 const RUN := [Col.RUN_A, Col.STEP_A, Col.RUN_B, Col.STEP_B]
 const CARRY_WALK := [Col.CARRY_A, Col.CARRY, Col.CARRY_B, Col.CARRY]
+const HAUL_WALK := [Col.HAUL_A, Col.HAUL, Col.HAUL_B, Col.HAUL]
 
 
 ## Rows from here down (the legs and feet) stay put in the breathing column
@@ -39,12 +50,17 @@ const BREATH_KNEES := 37
 ## tools/art32/breathe_column.py adds it to the shipped sheets: the standing
 ## frame with everything above the knees one pixel lower. A sheet that
 ## already has it, or isn't a full sheet, comes back as it is.
+## Painted acted poses (FigurePainter.ACTED) move one column on, after it.
 static func with_breath(sheet: Image) -> Image:
-	if sheet.get_width() != FRAME.x * Col.BREATHE or sheet.get_height() != FRAME.y * 4:
+	var cols := sheet.get_width() / FRAME.x
+	if (cols != Col.BREATHE and cols != COLUMNS - 1) or sheet.get_width() % FRAME.x != 0 \
+			or sheet.get_height() != FRAME.y * 4:
 		return sheet
 	var out := Image.create_empty(sheet.get_width() + FRAME.x, sheet.get_height(), false, sheet.get_format())
-	out.blit_rect(sheet, Rect2i(Vector2i.ZERO, sheet.get_size()), Vector2i.ZERO)
-	var x := sheet.get_width()
+	var x := FRAME.x * Col.BREATHE
+	out.blit_rect(sheet, Rect2i(0, 0, x, sheet.get_height()), Vector2i.ZERO)
+	if cols > Col.BREATHE:
+		out.blit_rect(sheet, Rect2i(x, 0, sheet.get_width() - x, sheet.get_height()), Vector2i(x + FRAME.x, 0))
 	for row in 4:
 		var y := row * FRAME.y
 		out.blit_rect(sheet, Rect2i(0, y, FRAME.x, BREATH_KNEES - 1), Vector2i(x, y + 1))
@@ -64,9 +80,20 @@ static func has_poses(sheet: Texture2D) -> bool:
 
 ## The column to show for [param col] on [param sheet].
 static func column(sheet: Texture2D, col: int) -> int:
-	if col < columns(sheet):
-		return col
-	return FALLBACK.get(col, Col.STAND)
+	return column_of(columns(sheet), col)
+
+
+## The column to show for [param col] on a sheet of [param count] columns:
+## [param col], or what stands in for it (FALLBACK, as many steps as it takes).
+static func column_of(count: int, col: int) -> int:
+	while col >= count and col != Col.STAND:
+		col = FALLBACK.get(col, Col.STAND)
+	return col
+
+
+## True if [param sheet] has the acted poses (sitting, waving, chopping...).
+static func has_acted(sheet: Texture2D) -> bool:
+	return columns(sheet) >= COLUMNS
 
 
 ## The frame index (for a Sprite2D set up by [method setup]) of [param col]
