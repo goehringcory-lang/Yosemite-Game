@@ -58,7 +58,7 @@ The loops, in short:
 | Little Yosemite Valley | Illilouette (top of Nevada Fall) | 20 min | JMT, 1 mi |
 | Illilouette (top of Nevada Fall) | Happy Isles | 120 / 150 min | Mist Trail, 3 mi |
 | Illilouette | Glacier Point | seam | Panorama Trail |
-| Happy Isles - Tenaya Creek - Mirror Lake - Tenaya Canyon | | seams | Valley floor |
+| Upper Pines / Happy Isles - Tenaya Creek (north, past North Pines) - Mirror Lake - Tenaya Canyon | | seams | Valley floor |
 | Tenaya Canyon | Crow's Camp | seam | off trail up Tenaya Creek |
 | Tenaya Canyon | Snow Creek | 60 / 45 min | Snow Creek switchbacks, 2.6 mi |
 | Snow Creek | North Dome | 75 min | east of Indian Rock |

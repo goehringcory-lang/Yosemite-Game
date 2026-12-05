@@ -220,7 +220,7 @@ func _long_road(exit_name: String, at_pos: Vector2, size: Vector2, label: String
 ## (once you've climbed the Apron, like the Ledge Trail) and shuts in winter
 ## with [param closure], a key of Park.SEASONAL.
 func _trail_door(node_name: String, at_pos: Vector2, label: String, target_region: String, target_spawn: String, minutes: int,
-		closure := "", locked_text := "") -> void:
+		closure := "", locked_text := "", needs_hub := "") -> void:
 	var door := instance_scene("res://scenes/objects/region_door.tscn", at_pos, node_name)
 	door.set("label", label)
 	door.set("target_region", target_region)
@@ -228,7 +228,7 @@ func _trail_door(node_name: String, at_pos: Vector2, label: String, target_regio
 	door.set("minutes", minutes)
 	door.set("closure", closure)
 	if locked_text != "":
-		door.set("needs_hub", target_region)
+		door.set("needs_hub", needs_hub if needs_hub != "" else target_region)
 		door.set("locked_text", locked_text)
 
 
@@ -1076,7 +1076,7 @@ func _happy_isles() -> void:
 	_save_ground_art("ground_happy_isles", 1915)
 	var mist_foot := foot(50, 43)
 	_trail_door("MistTrail", mist_foot, "Mist Trail, up past Vernal and Nevada Falls", "illilouette", "nevada_fall_top", 150,
-		"mist_trail", "The Mist Trail climbs past Vernal and Nevada Falls, and the Panorama Trail runs on along the rim to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens.")
+		"mist_trail", "The Mist Trail climbs past Vernal and Nevada Falls, and the Panorama Trail runs on along the rim to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens.", "glacier_point")
 	_info_sign("HappyIslesSign", foot(47, 20), "Happy Isles",
 		"The John Muir Trail starts here and runs about 211 miles to the summit of Mount Whitney. The Mist Trail shares its first mile and a half, up the canyon to the south.")
 	_info_sign("MistTrailSign", foot(54, 27), "Mist Trail",

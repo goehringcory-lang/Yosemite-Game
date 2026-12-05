@@ -1044,7 +1044,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_dakly")
 
 [node name="ShuttleNorthPines" parent="Entities" unique_id=1333494725 instance=ExtResource("17_xc4hr")]
-position = Vector2(1232, 736)
+position = Vector2(1216, 720)
 stop_name = "North Pines and the stables"
 
 [node name="TreePonderosaA26" type="StaticBody2D" parent="Entities" unique_id=1016534903]

@@ -551,7 +551,7 @@ target_region = "illilouette"
 target_spawn = "nevada_fall_top"
 minutes = 150
 closure = "mist_trail"
-needs_hub = "illilouette"
+needs_hub = "glacier_point"
 locked_text = "The Mist Trail climbs past Vernal and Nevada Falls, and the Panorama Trail runs on along the rim to Glacier Point. The rim is still ahead of you: climb the Glacier Point Apron first, and the way up opens."
 
 [node name="HappyIslesSign" type="StaticBody2D" parent="Entities" unique_id=554205322]
@@ -651,7 +651,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_b8oeh")
 
 [node name="ShuttleHappyIsles" parent="Entities" unique_id=1333494725 instance=ExtResource("8_xcfbo")]
-position = Vector2(784, 832)
+position = Vector2(792, 832)
 stop_name = "Happy Isles"
 
 [node name="TreeIncenseCedarA6" type="StaticBody2D" parent="Entities" unique_id=1005422765]
