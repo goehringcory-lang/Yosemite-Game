@@ -4,9 +4,11 @@ extends Node
 ## from the Valley: the May Lake Road turns off north of the highway, west of
 ## Olmsted Point; the Sunrise Lakes Trailhead is at the lake's west end,
 ## south of the road; then the lake and East Beach. Tenaya Lake is drawn
-## with the lake (south) at the top, so the map must turn its spots around:
-## the "you are here" pin follows you, the trailhead markers sit where the
-## real ones are, and the edge signs point the way things lie in the picture.
+## north-up (since 2026-12-05; it was drawn looking south before): the road
+## along the north shore near the top, the lake below it, and May Lake Road
+## leaving the top edge for May Lake, which it enters from the south. The
+## "you are here" pin follows you, the trailhead markers sit where the real
+## ones are, and the edge signs point the way things lie in the picture.
 ## Run: godot --headless --path . res://tests/tioga_map_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -60,15 +62,25 @@ func _check_order(tenaya: Region, may: Region) -> void:
 	var road_west := _at(tenaya, tenaya.get_spawn("west").position)
 	check(road_west.x < junction.x and junction.x < olmsted.x and olmsted.x < sunrise.x and sunrise.x < lake.x and lake.x < beach.x,
 			"heading east: May Lake Road, Olmsted Point, Sunrise Lakes Trailhead, Tenaya Lake, East Beach")
-	var road_at_sunrise := _at(tenaya, Vector2(tenaya.get_spawn("sunrise_trailhead").position.x, 1184))
+	var road_at_sunrise := _at(tenaya, Vector2(tenaya.get_spawn("sunrise_trailhead").position.x, 288))
 	check(sunrise.y < road_at_sunrise.y + 0.0005, "the Sunrise Lakes Trailhead is on the south side of the road")
-	var road_at_lake := _at(tenaya, Vector2(tenaya.get_node("Places/TenayaLake").position.x, 1200))
+	var road_at_lake := _at(tenaya, Vector2(tenaya.get_node("Places/TenayaLake").position.x, 272))
 	check(lake.y < road_at_lake.y, "the lake lies south of the road")
 	var may_trailhead := _at(may, may.get_spawn("trailhead").position)
 	var may_lake := _at(may, may.get_node("Places/MayLake").position)
 	check(may_trailhead.y > road_west.y + 0.015, "the May Lake trailhead is well north of the Tioga Road")
 	check(may_lake.y > may_trailhead.y + 0.008, "May Lake is north of its trailhead")
 	check(may_trailhead.x < olmsted.x, "the May Lake turnoff and trailhead are west of Olmsted Point, before Tenaya Lake")
+	check(not GeoPins.north_is_down("tenaya_lake"), "Tenaya Lake is drawn north-up")
+	# the drawn map: the road above the lake, May Lake Road off the top edge,
+	# and into May Lake's bottom edge below its trailhead
+	check(tenaya.get_spawn("west").position.y < tenaya.get_node("Places/TenayaLake").position.y,
+			"in the picture the Tioga Road runs above (north of) Tenaya Lake")
+	check(tenaya.get_node("Exits/MayLakeRoad").position.y <= 0.0, "May Lake Road leaves the top (north) edge of Tenaya Lake")
+	var may_exit: Vector2 = may.get_node("Exits/MayLakeRoad").position
+	check(may_exit.y >= may.get_bounds().end.y - 1.0, "May Lake Road comes into May Lake at its bottom (south) edge")
+	check(may_exit.y > may.get_spawn("trailhead").position.y and may.get_spawn("trailhead").position.y > may.get_node("Places/MayLake").position.y,
+			"the road reaches the trailhead from the south, and the lake is north of it")
 
 
 func _check_both_ways(tenaya: Region) -> void:
@@ -81,7 +93,7 @@ func _check_both_ways(tenaya: Region) -> void:
 func _check_signs(tenaya: Region, may: Region) -> void:
 	var at := tenaya.get_spawn("olmsted_point").position
 	var sign := _sign(Wayfinding.new()._landmarks(tenaya, at), "Clouds Rest")
-	check(not sign.is_empty() and (sign.dir as Vector2).y < -0.5, "at Olmsted Point the Clouds Rest sign points up, past the canyon rim")
+	check(not sign.is_empty() and (sign.dir as Vector2).y > 0.5, "at Olmsted Point the Clouds Rest sign points down, south past the canyon rim")
 	sign = _sign(Wayfinding.new()._landmarks(may, may.get_spawn("trailhead").position), "Clouds Rest")
 	check(not sign.is_empty() and (sign.dir as Vector2).y > 0.5, "at the May Lake trailhead the Clouds Rest sign points down, south")
 

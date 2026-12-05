@@ -126,7 +126,7 @@ const CALLS: Array[Dictionary] = [
 		"gift": {"beef_jerky": 1}},
 	{"id": "tenaya_lake_hypothermia", "title": "Chilled by Tenaya Lake", "who": "Maren Lind", "look": "visitor_backpacker",
 		"stages": ["search", "feed", "report"], "feed": 12, "seasons": [1, 2], "hub": "tuolumne_meadows",
-		"region": "tenaya_lake", "start": "east_beach", "near": "east_beach", "offset": Vector2(-320, 120),
+		"region": "tenaya_lake", "start": "east_beach", "near": "east_beach", "offset": Vector2(-320, -120),
 		"place": "Tenaya Lake East Beach",
 		"radio": "Hiker swam out at Tenaya Lake after an afternoon squall and wandered into the lodgepoles shivering. Follow her tracks west from East Beach with hot food.",
 		"found": ["That water looked so blue. It is basically liquid snow.", "My hands wouldn't open my pack. Thank you."],

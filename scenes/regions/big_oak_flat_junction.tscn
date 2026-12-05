@@ -2734,7 +2734,7 @@ radius = 320
 show_on_map = true
 
 [node name="MercedRiverCanyon" type="Marker2D" parent="Places" unique_id=1496126033]
-position = Vector2(976, 112)
+position = Vector2(976, 1008)
 script = ExtResource("44_8hsqp")
 display_name = "Merced River Canyon"
 radius = 0

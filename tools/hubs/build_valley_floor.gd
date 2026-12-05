@@ -393,7 +393,7 @@ func _big_oak_flat_junction() -> void:
 	marker("west", 2, 23.5)
 	marker("north", 42.5, 2)
 	place("Big Oak Flat Road Junction", 40, 22, 10)
-	place("Merced River Canyon", 30, 3, 0)
+	place("Merced River Canyon", 30, 31, 0)
 	region_exit("ToElCapitan", tile_pos(63.5, 21.5), Vector2(12, 48), "Northside Drive, back into the Valley", "el_capitan_meadow", "west")
 	_long_road("BigOakFlatRoad", tile_pos(42.5, -0.5), Vector2(48, 12), "Big Oak Flat Road", "crane_flat", "south", 20, 9.2)
 	_drive_on("ElPortalRoad", tile_pos(-0.5, 23.5), Vector2(12, 48), "El Portal Road", "el_portal", 15, 8.0)

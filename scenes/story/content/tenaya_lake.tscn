@@ -7,19 +7,19 @@
 [node name="TenayaLakeStory" type="Node2D"]
 
 [node name="TenayaCamp" parent="." instance=ExtResource("2_camp")]
-position = Vector2(1184, 1024)
+position = Vector2(1184, 448)
 wake_spot = "sunrise_trailhead"
 place_name = "Tenaya Lake"
 
 [node name="TenayaLakeBasin" type="Node2D" parent="."]
-position = Vector2(1228, 474)
+position = Vector2(1228, 998)
 script = ExtResource("3_fw")
 kind = "hole"
 size = Vector2(300, 140)
 title = "Tenaya Lake Basin"
 
 [node name="SunriseLakesTrail" parent="." instance=ExtResource("1_door")]
-position = Vector2(1136, 1120)
+position = Vector2(1136, 352)
 label = "Sunrise Trail, south up the switchbacks toward Clouds Rest and the Sunrise Lakes"
 target_region = "clouds_rest"
 target_spawn = "north"

@@ -226,7 +226,7 @@ func _ready() -> void:
 	await world.go_to_region("tenaya_lake", "may_lake_road")
 	for i in 30:
 		await get_tree().process_frame
-	await _walk_across(world, "move_down", "may_lake")
+	await _walk_across(world, "move_up", "may_lake")
 	# The north rim: up out of the falls gully onto the rim, and along it
 	# west toward Eagle Peak and east toward North Dome.
 	for walk: Array in [["yosemite_falls_trail", "north", "move_up", "yosemite_point"],

@@ -1864,8 +1864,8 @@
 				},
 				"tenaya_lake": {
 					"at": [
-						3360,
-						0
+						3328,
+						2240
 					],
 					"label": "May Lake Road, to the Tioga Road"
 				}
@@ -2428,35 +2428,35 @@
 				"clouds_rest": {
 					"at": [
 						1136,
-						1120
+						352
 					],
 					"label": "Sunrise Trail, south up the switchbacks toward Clouds Rest and the Sunrise Lakes"
 				},
 				"may_lake": {
 					"at": [
 						192,
-						1472
+						0
 					],
 					"label": "May Lake Road, to May Lake"
 				},
 				"snow_creek": {
 					"at": [
 						336,
-						1232
+						240
 					],
 					"label": "Snow Creek Trail, south past Mount Watkins to the rim of Tenaya Canyon"
 				},
 				"tuolumne_meadows": {
 					"at": [
 						3200,
-						1216
+						256
 					],
 					"label": "Tioga Road, to Tuolumne Meadows"
 				},
 				"yosemite_creek": {
 					"at": [
 						0,
-						1152
+						320
 					],
 					"label": "Tioga Road"
 				}
