@@ -570,7 +570,7 @@ func _place_life() -> void:
 	# Glacier Point, from the head of the path west of the closed cabins. It
 	# has been closed since the 1960s, so only a sign marks its foot.
 	sign_prop("LedgeTrailSign", "res://assets/sprites/info_sign.png", foot(59, _cf(10)), Vector2(12, 4), "The Ledge Trail (closed)",
-		"Above the trees, a gully climbs beside the Apron straight to Glacier Point, 3,200 feet up. The Ledge Trail ran up it from 1872, the quickest way to the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. The way up is the Four Mile Trail from Sentinel Beach, or the Mist and Panorama trails from Happy Isles.")
+		"Above the trees, a gully climbs beside the Apron straight to Glacier Point, 3,200 feet up. The Ledge Trail ran up it from 1872, the quickest way to the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. The way up is the Four Mile Trail from its trailhead by Sentinel Beach, or the Mist and Panorama trails from Happy Isles.")
 	sign_prop("StonemanSign", "res://assets/sprites/info_sign.png", foot(46, 23), Vector2(12, 4), "Stoneman Meadow",
 		"In spring the meadow floods, and Half Dome shows up upside down in the pools. Stay on the trail: the grass here is easy to trample.")
 	sign_prop("MercedSign", "res://assets/sprites/info_sign.png", foot(20, 18), Vector2(12, 4), "The Merced River",

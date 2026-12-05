@@ -78,6 +78,7 @@ func _over_tioga(leg: Dictionary) -> bool:
 func _check_doors_and_reach() -> void:
 	var links := {}
 	var shut := PackedStringArray()
+	var unlisted := PackedStringArray()
 	var ids := PackedStringArray()
 	for file in DirAccess.get_files_at("res://scenes/regions/"):
 		if file.ends_with(".tscn"):
@@ -104,12 +105,17 @@ func _check_doors_and_reach() -> void:
 			if root.find_children("*", "ShuttleStop", true, false).size() > 0:
 				for stop: Dictionary in ShuttleStop.STOPS:
 					to[stop.region] = true
+			# A stop missing from the loop can be boarded but never ridden to.
+			for stop in root.find_children("*", "ShuttleStop", true, false):
+				if not ShuttleStop.STOPS.any(func(s: Dictionary) -> bool: return s.name == stop.stop_name and s.region == id):
+					unlisted.append("%s/%s" % [id, stop.stop_name])
 			# Any outdoor region of a hub can open the travel map.
 			if root is Region and root.hub_id != "":
 				for leg in Park.legs_from(root.hub_id):
 					to[_arrival(leg.to)] = true
 			root.free()
 	check(shut.is_empty(), "every door and trail opens (shut: %s)" % ", ".join(shut))
+	check(unlisted.is_empty(), "every shuttle stop is on the loop (not: %s)" % ", ".join(unlisted))
 
 	var seen := {Park.HOME_REGION: true}
 	var queue: Array = [Park.HOME_REGION]

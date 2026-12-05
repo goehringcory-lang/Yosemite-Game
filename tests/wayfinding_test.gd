@@ -30,7 +30,11 @@ func _settle() -> void:
 		await get_tree().process_frame
 	# A bird spotted or a place found puts words on the HUD, and the signs
 	# step back for it: wait for it to fade, as a player would.
-	for i in 1200:
+	# Cards and messages fade on the clock, not by frames: on a fast machine
+	# 1200 frames went by before a found-place card had faded (a CI flake on
+	# PR #398), so wait by real time.
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 30000:
 		if _world == null or not Wayfinding._hud_talking(_world.hud):
 			break
 		await get_tree().process_frame
@@ -43,7 +47,8 @@ func _settle() -> void:
 ## which frame it clears on depends on the machine.
 func _settle_signs(signs: Wayfinding) -> void:
 	await _settle()
-	for i in 1600:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 30000:
 		if signs._alpha > 0.9 and not signs._signs.is_empty():
 			break
 		await get_tree().process_frame

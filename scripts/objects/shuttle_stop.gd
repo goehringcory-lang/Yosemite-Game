@@ -24,6 +24,7 @@ const STOPS := [
 	{"name": "Upper Pines Campground", "region": "upper_pines", "spawn": "shuttle"}, # 15
 	{"name": "Happy Isles", "region": "happy_isles", "spawn": "shuttle"}, # 16
 	{"name": "Mirror Lake Trailhead", "region": "mirror_lake", "spawn": "shuttle"}, # 17
+	{"name": "North Pines and the stables", "region": "tenaya_creek", "spawn": "shuttle"},
 	{"name": "Lower Pines Campground", "region": "upper_pines", "spawn": "shuttle_lower_pines"}, # 18
 ]
 const RIDE_MINUTES := 15

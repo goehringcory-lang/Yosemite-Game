@@ -3687,7 +3687,7 @@ position = Vector2(1904, 2272)
 collision_mask = 0
 script = ExtResource("5_5eddy")
 title = "The Ledge Trail (closed)"
-text = "Above the trees, a gully climbs beside the Apron straight to Glacier Point, 3,200 feet up. The Ledge Trail ran up it from 1872, the quickest way to the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. The way up is the Four Mile Trail from Sentinel Beach, or the Mist and Panorama trails from Happy Isles."
+text = "Above the trees, a gully climbs beside the Apron straight to Glacier Point, 3,200 feet up. The Ledge Trail ran up it from 1872, the quickest way to the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. The way up is the Four Mile Trail from its trailhead by Sentinel Beach, or the Mist and Panorama trails from Happy Isles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LedgeTrailSign" unique_id=811370432]
 texture = ExtResource("101_430hv")

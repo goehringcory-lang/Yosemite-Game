@@ -35,6 +35,7 @@ module.exports = {
     { id: 'el_capitan_picnic_area', name: 'El Capitan Picnic Area', tier: 'place', anchor: [170, 157], label: [176, 120], stop: 'El Capitan Picnic Area', blurb: 'Tables under the pines by the Merced, with El Capitan filling the sky to the west.' },
     { id: 'cathedral_beach', name: 'Cathedral Beach', tier: 'place', anchor: [168, 175], label: [150, 204], stop: 'Cathedral Beach', blurb: 'A picnic area and sandy beach on the Merced below Cathedral Rocks.' },
     { id: 'lower_pines', name: 'Lower Pines', tier: 'place', anchor: [345, 101], label: [390, 96], stop: 'Lower Pines Campground', blurb: 'The campground between the road and the Merced, just below Upper Pines. North Pines is across Clark\'s Bridge.' },
+    { id: 'north_pines', name: 'North Pines', tier: 'place', anchor: [361, 93], label: [392, 79], stop: 'North Pines and the stables', blurb: 'A campground between Tenaya Creek and the Merced, with the stables next door and the Mirror Lake road heading north.' },
     { id: 'tunnel_view', name: 'Tunnel View', tier: 'place', osm: 'Tunnel View', label: [28, 200], blurb: 'El Capitan on the left, Bridalveil Fall on the right, Half Dome beyond.' },
   ],
   // Map kiosks (see the "travel" list in tools/mapgen/hub_content.gd).

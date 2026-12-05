@@ -51,10 +51,10 @@ const WEEDS := {
 ## region, position (feet, on open ground), and what it looks like ("kind").
 ## Weeds also say which plant they are.
 const SPOTS := [
-	{"id": "mist_step_1", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1664, 536), "kind": "step"},
-	{"id": "mist_step_2", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1696, 510), "kind": "step"},
-	{"id": "mist_step_3", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1728, 486), "kind": "step"},
-	{"id": "mist_step_4", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1752, 420), "kind": "step"},
+	{"id": "mist_step_1", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1700, 1000), "kind": "step"},
+	{"id": "mist_step_2", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1696, 1080), "kind": "step"},
+	{"id": "mist_step_3", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1690, 1160), "kind": "step"},
+	{"id": "mist_step_4", "task": "mist_steps", "region": "happy_isles", "pos": Vector2(1680, 1240), "kind": "step"},
 	{"id": "meadow_weed_1", "task": "meadow_weeds", "region": "yosemite_village", "pos": Vector2(1840, 1232), "kind": "weed", "plant": "himalayan_blackberry"},
 	{"id": "meadow_weed_2", "task": "meadow_weeds", "region": "yosemite_village", "pos": Vector2(1968, 1264), "kind": "weed", "plant": "bull_thistle"},
 	{"id": "meadow_weed_3", "task": "meadow_weeds", "region": "yosemite_village", "pos": Vector2(2096, 1248), "kind": "weed", "plant": "velvet_grass"},

@@ -109,6 +109,15 @@ func _check_data() -> void:
 		if spot.kind == "weed":
 			var weed: Dictionary = Stewardship.WEEDS.get(spot.get("plant", ""), {})
 			check(not weed.is_empty() and not Herbarium.get_plant(weed.get("native", "")).is_empty(), "%s's weed has a native look-alike in the press book" % spot.id)
+	# The Mist Trail steps lie at the foot of the trail, just past its sign,
+	# as the quest says: when Happy Isles was rebuilt (PR #402) the sign moved
+	# and the steps were left 500 px away by the Tenaya Bridge road.
+	var isles: Region = (load("res://scenes/regions/happy_isles.tscn") as PackedScene).instantiate()
+	var mist_sign := isles.find_child("MistTrailSign", true, false) as Node2D
+	for spot: Dictionary in Stewardship.spots_for("mist_steps"):
+		check(mist_sign != null and spot.pos.distance_to(mist_sign.position) < 400.0,
+			"%s is just past the Mist Trail sign (%d px)" % [spot.id, spot.pos.distance_to(mist_sign.position) if mist_sign else -1])
+	isles.free()
 	for region_id: String in Stewardship.SIGN_NOTES:
 		for sign_name: String in Stewardship.SIGN_NOTES[region_id]:
 			check(QuestLog.get_quest(Stewardship.SIGN_NOTES[region_id][sign_name][0]) != null, "%s's note waits on a real quest" % sign_name)
