@@ -96,6 +96,19 @@ var _pal: Dictionary
 var _sky_tex: Texture2D
 var _clouds: Array[Texture2D] = []
 var _layers: Array[Dictionary] = []
+## The far landscape's commonest colours (ClimbLandscape.main_colors), and the
+## wall ramp last handed to the snap, so the two can be sent together.
+var _vista_keep := PackedColorArray()
+var _kept_ramp := PackedColorArray()
+var _kept_size := Vector2i.ONE
+var _kept_washes: Array[Color] = []
+## How many colours palette_snap's keep list holds, and how many of them the
+## far landscape may take.
+const KEEP_MAX := 128
+## How many ramp steps the wall's fine relief may move a pixel (lit_luma's
+## "micro").
+const WALL_MICRO := 0.85
+const VISTA_KEEP := 92
 var _falls: Array[Dictionary] = []
 var _wall_tex: Texture2D
 var _wall_edge := PackedInt32Array()
@@ -269,6 +282,10 @@ func skip_intro() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	# A storm coming in (or the glare going) changes the wash the snap sees
+	# the kept colours through.
+	if _kept_size != Vector2i.ONE and _washes() != _kept_washes:
+		_keep_ramp(_kept_ramp, _kept_size)
 	_card_age += delta
 	_toast_age += delta
 	_banner_age += delta
@@ -1374,23 +1391,39 @@ func _paint_scenery() -> void:
 	var scaled_clouds: Array = []
 	var pal := _pal.duplicate(true)
 	var land_profile := profile.duplicate(true)
+	var feet := 0.0 if route.boulder else float(state.pitch) / maxf(route.pitches.size(), 1) * route.total_height_ft()
 	var land_task := WorkerThreadPool.add_task(func() -> void:
-		var built := ClimbLandscape.build(land_profile, pal, seed_value)
+		var built := ClimbLandscape.build(land_profile, pal, seed_value, ClimbLandscape.SCREEN.x, true, feet)
 		land.merge(built)
 		for layer: Dictionary in built.layers:
 			var im: Image = layer.image
-			scaled_layers.append({"image": ClimbHiRes.scale2x(im, {}, false), "size": im.get_size(), "sink": layer.sink, "pad": layer.pad})
+			var entry := layer.duplicate()
+			entry.erase("image")
+			entry["image"] = ClimbHiRes.scale2x(im, {}, false)
+			entry["size"] = im.get_size()
+			scaled_layers.append(entry)
+		var shown: Array = []
+		for layer: Dictionary in built.layers:
+			shown.append(layer.image)
 		for i in 4:
 			var cim := ClimbSky.cloud(pal, seed_value + i)
-			scaled_clouds.append({"image": ClimbHiRes.scale2x(cim, {}, false), "size": cim.get_size()}))
+			shown.append(cim)
+			scaled_clouds.append({"image": ClimbHiRes.scale2x(cim, {}, false), "size": cim.get_size()})
+		land["keep"] = ClimbLandscape.main_colors(shown, VISTA_KEEP))
 	_sky_tex = ImageTexture.create_from_image(ClimbSky.sky(_pal))
 	_paint_wall(seed_value)
 	WorkerThreadPool.wait_for_task_completion(land_task)
+	_vista_keep = land.keep
+	_keep_ramp(_kept_ramp, _kept_size)
 	_layers.clear()
 	for entry: Dictionary in scaled_layers:
 		var tex := ImageTexture.create_from_image(entry.image)
 		tex.set_size_override(entry.size)
-		_layers.append({"tex": tex, "sink": entry.sink, "pad": entry.pad})
+		var layer: Dictionary = entry.duplicate()
+		layer.erase("image")
+		layer.erase("size")
+		layer["tex"] = tex
+		_layers.append(layer)
 	_falls = land.falls
 	_clouds.clear()
 	for entry: Dictionary in scaled_clouds:
@@ -1426,15 +1459,32 @@ func _paint_wall(seed_value: int) -> void:
 ## painted in, so its tones pass the snap untouched, and the sky's bands with
 ## them, so the sky keeps its real gradient.
 func _keep_ramp(ramp: PackedColorArray, doubled: Vector2i) -> void:
+	_kept_ramp = ramp
+	_kept_size = doubled
 	var keep := PackedVector3Array()
 	for col in ramp:
 		keep.append(Vector3(col.r, col.g, col.b))
 	if not _pal.is_empty():
 		for col in ClimbSky.band_colors(_pal):
 			keep.append(Vector3(col.r, col.g, col.b))
+	# And the far landscape's main tones, as many as the snap has room for.
+	for col in _vista_keep:
+		if keep.size() >= KEEP_MAX:
+			break
+		keep.append(Vector3(col.r, col.g, col.b))
+	# The snap sees them through the night's (or a storm's) wash.
+	var washes := _washes()
+	_kept_washes = washes
+	if not washes.is_empty():
+		for i in keep.size():
+			var w := _washed(Color(keep[i].x, keep[i].y, keep[i].z), washes)
+			keep[i] = Vector3(w.r, w.g, w.b)
 	_snap.material.set_shader_parameter("keep", keep)
 	_snap.material.set_shader_parameter("keep_count", keep.size())
 	ClimbLight.set_ramp(_wall_view.material, ramp)
+	# The stone's fine relief a little calmer than the shader's default, so
+	# the big forms and the line read first and noon isn't a noisy carpet.
+	_wall_view.material.set_shader_parameter("micro", WALL_MICRO)
 	_wall_view.material.set_shader_parameter("micro_scale", Vector2(doubled))
 
 
@@ -1599,7 +1649,7 @@ func _draw_clouds(height: float) -> void:
 func _draw_layers(height: float) -> void:
 	for i in _layers.size():
 		var layer: Dictionary = _layers[i]
-		_canvas.draw_texture(layer.tex, Vector2(0, roundf(height * layer.sink) - layer.pad))
+		_canvas.draw_texture_rect(layer.tex, ClimbLandscape.layer_rect(layer, layer.tex.get_size(), height), false)
 	# Waterfalls shimmer.
 	for f: Dictionary in _falls:
 		var layer: Dictionary = _layers[f.layer]
@@ -1807,7 +1857,9 @@ func _draw_summit() -> void:
 	# The country sinks a last little way as the view opens.
 	var lift := 1.0 + 0.35 * (1.0 - ease)
 	for layer: Dictionary in _layers:
-		_canvas.draw_texture(layer.tex, Vector2(0, roundf(lift * layer.sink) - layer.pad), tint)
+		if layer.get("foreground", false):
+			continue
+		_canvas.draw_texture_rect(layer.tex, ClimbLandscape.layer_rect(layer, layer.tex.get_size(), lift), false, tint)
 	# The rim you stand on, lit along its edge.
 	var rock: Color = _pal.get("rock", Color("8a8780"))
 	var lit: Color = _pal.get("lit", Color("e4ddcc"))
@@ -1921,7 +1973,7 @@ func _draw_rope() -> void:
 		points.append(_harness())
 	var falling := _move_kind == "fall" and _move_t < 1.0 and not _caught
 	for i in points.size() - 1:
-		var sag := 0.07 if i == 0 else 0.035
+		var sag := 0.07 if i == 0 else 0.06
 		if route.top_rope:
 			sag = 0.0 if i == 0 else 0.01
 		elif i == points.size() - 2:
@@ -2016,6 +2068,9 @@ func _draw_climber() -> void:
 	_drawn_torso = _torso() - _wall_off()
 	var flags := {"portaledge": route.nights > 0 and state.has_portaledge, "aiders": state.has_aiders and bool(state.spec.get("hard_aid", false)),
 		"snow": state.is_snow()}
+	var sun := _sun_on_you()
+	if pose.get("mode", "") != "chimney":
+		flags.merge({"rim": sun.rim, "rim_side": sun.side, "rim_amount": sun.amount, "rim_night": sun.get("night", false)})
 	var tex := ClimbSprites.climber(pose, _kit, flags)
 	var o := ClimbSprites.ORIGIN
 	var torso := _torso()
@@ -2029,10 +2084,11 @@ func _draw_climber() -> void:
 	if pose.get("mode", "") == "chimney":
 		torso.x = roundf(L.CHIMNEY_X + int(pose.side) * 6.0)
 	var pos := torso - o + Vector2(_wind_sway(), 0)
-	if not _roof and not swing and pose.get("mode", "") != "chimney" and _shown.y > 0.45:
-		# A soft shadow on the rock down and right of you (the light is upper
-		# left) seats you on the face rather than floating over it.
-		_canvas.draw_texture(tex, ((pos + Vector2(1.5, 1.5)) * 2.0).round() / 2.0, Color(0.06, 0.05, 0.1, 0.28))
+	if not _roof and not swing and pose.get("mode", "") != "chimney" and _shown.y > 0.45 and sun.shadow_a > 0.0:
+		# Your shadow on the rock, thrown away from the sun: long and to one
+		# side early and late, short and straight down at midday. It seats
+		# you on the face rather than floating over it.
+		_canvas.draw_texture(tex, ((pos + sun.shadow) * 2.0).round() / 2.0, Color(0.06, 0.05, 0.1, sun.shadow_a))
 	# Half a menu pixel is one screen pixel: the climber sways that finely.
 	_canvas.draw_texture(tex, (pos * 2.0).round() / 2.0)
 	# The haul bag swings below on a big wall.
@@ -2049,6 +2105,31 @@ func _draw_climber() -> void:
 	if _pal.night and _light == null:
 		for i in 6:
 			_canvas.draw_circle(torso + Vector2(0, -14), 52.0 - i * 8.0, Color(1, 0.831, 0.541, 0.045))
+
+
+## How the light falls on you at this hour: the rim colour on the side it
+## comes from (ClimberHD.rim_light), and where your shadow lies on the rock
+## and how dark. The sun crosses from the east (screen right, the way
+## ClimbLight lights the wall) to the west.
+func _sun_on_you() -> Dictionary:
+	var hour := fposmod(_hour(), 24.0)
+	if _pal.is_empty() or _pal.night:
+		return {"rim": "9fc4ff", "side": 0, "amount": 0.6, "shadow": Vector2.ZERO, "shadow_a": 0.0, "night": true}
+	var day := Sun.daylight(hour) * (0.3 if state.is_stormy() else 1.0)
+	if day < 0.3:
+		# Dusk and first light: a soft rose rim from the sky, no shadow.
+		return {"rim": "e89890", "side": 0, "amount": 0.6, "shadow": Vector2.ZERO, "shadow_a": 0.0}
+	var toward := Sun.direction(hour)
+	var gold := Sun.golden(hour)
+	var side := 1 if toward.x > 0.3 else (-1 if toward.x < -0.3 else 0)
+	var rim := "ffe9b0"
+	var amount := 0.7
+	if gold > 0.3:
+		rim = "ffc070"
+		amount = 0.85
+	# 3 px out at midday to 10 px early and late, always a little below.
+	var shadow := Vector2(-toward.x * (3.0 + 7.0 * gold), 2.0 + 1.0 * gold)
+	return {"rim": rim, "side": side, "amount": amount, "shadow": shadow, "shadow_a": 0.42 * day}
 
 
 ## The step the pose is drawn for: even with the right hand high, odd with
@@ -2428,15 +2509,31 @@ func _weather(delta: float) -> void:
 
 
 func _draw_atmosphere() -> void:
-	if state.is_stormy():
-		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0.082, 0.078, 0.11, 0.36 if state.is_alpine_storm() else 0.24))
-	elif state.is_hot():
-		# The midday glare off a sunny face.
-		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(1.0, 0.86, 0.55, 0.07))
+	for wash: Color in _washes():
+		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), wash)
 	if _lightning > 0.0:
 		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(1, 1, 1, 0.5 * _lightning))
-	if _pal.night:
-		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0.082, 0.078, 0.11, 0.18))
+
+
+## The washes laid over the whole scene, in order: a storm's gloom or the
+## midday glare, and the dark of night.
+func _washes() -> Array[Color]:
+	var out: Array[Color] = []
+	if state.is_stormy():
+		out.append(Color(0.082, 0.078, 0.11, 0.36 if state.is_alpine_storm() else 0.24))
+	elif state.is_hot():
+		# The midday glare off a sunny face.
+		out.append(Color(1.0, 0.86, 0.55, 0.07))
+	if not _pal.is_empty() and _pal.night:
+		out.append(Color(0.082, 0.078, 0.11, 0.18))
+	return out
+
+
+## [param col] as it shows under the washes: what the palette snap sees.
+func _washed(col: Color, washes: Array[Color]) -> Color:
+	for wash in washes:
+		col = Color(lerpf(col.r, wash.r, wash.a), lerpf(col.g, wash.g, wash.a), lerpf(col.b, wash.b, wash.a))
+	return col
 
 
 func _draw_hud(height: float) -> void:

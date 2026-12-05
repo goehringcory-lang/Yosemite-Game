@@ -228,14 +228,18 @@ static func anchor_across(kind: String, vantage := "", rich := false) -> float:
 ## and "peaks": where each landmark's summit was painted {"k", "x", "y",
 ## "x0", "x1", "layer"}. [param width] paints a panorama wider than the screen.
 ## The profile's "vantage" (say "glacier_point") picks the landmarks' skylines
-## as seen from there.
-static func build(profile: Dictionary, pal: Dictionary, seed_value: int, width := SCREEN.x) -> Dictionary:
+## as seen from there. [param climb] builds it for the climbing screen, where
+## the country falls away as you climb (CLIMB_SINKS) and the pines you start
+## among are a layer of their own ("foreground") that drops out of sight;
+## [param feet] (how high this pitch starts) thins the floor's treetops to
+## a fine stipple, a long way down.
+static func build(profile: Dictionary, pal: Dictionary, seed_value: int, width := SCREEN.x, climb := false, feet := 0.0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var layers: Array[Dictionary] = []
 	var falls: Array[Dictionary] = []
 	var peaks: Array[Dictionary] = []
-	var sinks := [8.0, 18.0, 34.0]
+	var sinks: Array = CLIMB_SINKS if climb else [8.0, 18.0, 34.0]
 	var images: Array[Image] = []
 	for l in 3:
 		images.append(P.make(width, SCREEN.y + 150 + PAD))
@@ -291,9 +295,151 @@ static func build(profile: Dictionary, pal: Dictionary, seed_value: int, width :
 	if rich and ground_kind != "moraine":
 		VistaArt.floor(ground, ground_kind, pal, rng, int(profile.get("floor_x", 0)), profile.get("floor_marks", []), peaks)
 	else:
-		_floor(ground, ground_kind, pal, rng, int(profile.get("floor_x", 0)))
-	layers.append({"image": ground, "sink": 150.0, "pad": PAD})
+		_floor(ground, ground_kind, pal, rng, int(profile.get("floor_x", 0)), clampf(1.0 - (feet - 200.0) / 1000.0, 0.0, 1.0) if climb else 1.0, climb)
+	# On the climbing screen the floor's far edge keeps to the foot of the
+	# near ridge, and opens out below it as you rise.
+	var floor_layer := {"image": ground, "sink": CLIMB_FLOOR_SINK if climb else 150.0, "pad": PAD}
+	if climb:
+		floor_layer["edge"] = FLOOR_TOP + PAD
+	layers.append(floor_layer)
+	if climb:
+		var near := P.make(width, SCREEN.y + int(CLIMB_TREES_SINK) + PAD)
+		_eye_level_trees(near, ground_kind, pal, rng)
+		layers.append({"image": near, "sink": CLIMB_TREES_SINK, "pad": PAD, "foreground": true})
 	return {"layers": layers, "falls": falls, "peaks": peaks}
+
+
+## The [param most] commonest colours in [param images], most used first.
+## The climbing screen's palette snap lets these through untouched, so the
+## valley keeps its real dawn, dusk and night tints rather than snapping to
+## the house palette's few greys.
+static func main_colors(images: Array, most: int) -> PackedColorArray:
+	var counts := {}
+	for im: Image in images:
+		var data := im.get_data()
+		# Every other pixel of every other row is plenty to rank them.
+		var w := im.get_width()
+		for y in range(0, im.get_height(), 3):
+			var row := y * w * 4
+			for x in range(0, w, 3):
+				var i := row + x * 4
+				if data[i + 3] < 200:
+					continue
+				var key := data[i] << 16 | data[i + 1] << 8 | data[i + 2]
+				counts[key] = counts.get(key, 0) + 1
+	var keys := counts.keys()
+	keys.sort_custom(func(a: int, b: int) -> bool: return counts[a] > counts[b])
+	var out := PackedColorArray()
+	for key: int in keys.slice(0, most):
+		out.append(Color8(key >> 16 & 255, key >> 8 & 255, key & 255))
+	return out
+
+
+## On the climbing screen: how far (px) each ridge layer, far to near, sinks
+## over the whole view height (ClimbMinigame.VIEW_FT). The horizon stays at
+## eye level, so the far skyline barely moves while the near walls' feet drop
+## well below you.
+const CLIMB_SINKS := [14.0, 32.0, 58.0]
+## The floor sinks with the near ridge so their seam holds.
+const CLIMB_FLOOR_SINK := 58.0
+## Where the floor's far edge is painted (above PAD) in its picture.
+const FLOOR_TOP := 130
+## How much taller the floor is drawn at the top of the view: the higher you
+## are the more steeply you look down on it, so it opens out below its far
+## edge (which stays put against the near ridge).
+const FLOOR_SPREAD := 0.35
+
+
+## Where to draw a climbing-screen layer of logical [param size] (its picture
+## with PAD) at view [param height] 0..1: the floor ("edge") spreads out below
+## its far edge as you rise; the rest slide down by their sink.
+static func layer_rect(layer: Dictionary, size: Vector2, height: float) -> Rect2:
+	var y := roundf(height * float(layer.sink)) - float(layer.pad)
+	if not layer.has("edge"):
+		return Rect2(Vector2(0, y), size)
+	var scale := 1.0 + FLOOR_SPREAD * height
+	var edge_y := y + float(layer.edge)
+	return Rect2(Vector2(0, roundf(edge_y - float(layer.edge) * scale)), Vector2(size.x, roundf(size.y * scale)))
+## The pines at the foot of the wall: at eye level when you start, gone below
+## the edge of the screen a few hundred feet up.
+const CLIMB_TREES_SINK := 300.0
+
+
+## The trees around the foot of the climb, seen from among them: a rank of
+## tall conifers (or, on a moraine, boulders) whose tips stand up into the
+## valley view, shaded on the side away from the sun.
+static func _eye_level_trees(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGenerator) -> void:
+	var w := im.get_width()
+	var h := im.get_height()
+	var dk := _lit(Color("12291d"), pal, 0.06, 0.0)
+	var body := _lit(Color("1d3f2b"), pal, 0.08, 0.0)
+	var mid := _lit(Color("2c5c37"), pal, 0.12, 0.0)
+	var lit := _lit(Color("437f45"), pal, 0.22, 0.0)
+	var hour: float = pal.get("hour", 12.0)
+	var sun_left := hour >= 12.5
+	var ground := 196 + PAD
+	if kind == "moraine":
+		var rock := _body(pal, 2)
+		for x in w:
+			var y := ground - 6 + int(sin(x * 0.05) * 4.0 + P.noise(x / 6, 3, 9) * 6.0)
+			im.fill_rect(Rect2i(x, y, 1, h - y), rock.shade)
+			_px(im, x, y, rock.lit)
+		for i in 26:
+			var bx := rng.randi_range(0, w)
+			var by := ground + rng.randi_range(-12, 10)
+			var r := rng.randi_range(5, 13)
+			_ell(im, bx, by, r, r * 2 / 3, rock.deep)
+			_ell(im, bx - 1, by - 1, r - 1, r * 2 / 3 - 1, rock.body)
+			_ell(im, bx - r / 3, by - r / 3, r / 2, maxi(r / 3, 1), rock.lit)
+		return
+	var hi := _lit(Color("84b04a"), pal, 0.25, 0.0)
+	# Below the trees' feet, more boughs: a slab would show as the ranks
+	# sink.
+	im.fill_rect(Rect2i(0, ground + 30, w, h - ground - 30), dk)
+	# Back rank short and lighter, then the main rank, then a few big dark
+	# trees right in front, at three sizes and spaced unevenly.
+	var ranks := [
+		{"tall": Vector2i(26, 44), "lift": 0, "body": mid, "lit": lit, "w": 0.24, "gap": 1.3},
+		{"tall": Vector2i(46, 80), "lift": 0, "body": body, "lit": mid, "w": 0.2, "gap": 1.15},
+		{"tall": Vector2i(60, 90), "lift": -34, "body": dk, "lit": body, "w": 0.22, "gap": 2.6},
+	]
+	for rank: Dictionary in ranks:
+		var x := -rng.randi_range(0, 12)
+		while x < w + 20:
+			var size: float = [0.7, 1.0, 1.3][rng.randi_range(0, 2)]
+			var tall := int(rng.randi_range(rank.tall.x, rank.tall.y) * size)
+			var tip := ground - tall + rng.randi_range(-4, 6) - int(rank.lift)
+			var half_w: float = tall * float(rank.w)
+			_pine(im, x, tip, mini(ground + 40, h), half_w, rank.body, rank.lit, dk, hi, sun_left)
+			x += int(half_w * float(rank.gap) * rng.randf_range(0.6, 1.4)) + rng.randi_range(1, 6)
+
+
+## One tall conifer: tiers of drooping boughs widening downward, each tier
+## lit along its sunny edge and shaded under its tips.
+static func _pine(im: Image, cx: int, tip: int, foot: int, half_w: float, body: Color, lit: Color, dark: Color, hi: Color, sun_left: bool) -> void:
+	var n := foot - tip
+	var tier_h := maxi(int(n / 7.0), 4)
+	for r in n:
+		var t := float(r) / float(n)
+		# Within a tier a bough droops out to its tip, then the next tier
+		# starts tucked in under it.
+		var k := float(r % tier_h) / float(tier_h)
+		var half := int(half_w * (0.1 + 0.9 * t) * (0.55 + 0.45 * k))
+		var y := tip + r
+		im.fill_rect(Rect2i(cx - half, y, half * 2 + 1, 1), body)
+		if half < 1:
+			continue
+		var tip_x := cx - half if sun_left else cx + half
+		var far_x := cx + half if sun_left else cx - half
+		var lit_w := maxi(int(half * 0.45), 1)
+		if k > 0.25 and k < 0.9:
+			im.fill_rect(Rect2i(tip_x if sun_left else tip_x - lit_w + 1, y, lit_w, 1), lit)
+			if k > 0.5 and k < 0.75:
+				_px(im, tip_x, y, hi)
+		if k >= 0.85:
+			# The shadow under a bough's tip.
+			im.fill_rect(Rect2i(cx - half, y, half * 2 + 1, 1), dark)
+		_px(im, far_x, y, dark)
 
 
 # ------------------------------------------------------------------ colors
@@ -1144,10 +1290,13 @@ static func _snow(im: Image, x0: int, w: int, tops: PackedInt32Array, base: int,
 ## river glints, roads, buildings. Painted as seen from a long way up: small
 ## and hazy at the far edge, bigger and richer toward the bottom.
 ## [param ox] slides the village and its meadows along a wide panorama.
-static func _floor(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGenerator, ox := 0) -> void:
+## [param detail] 1 paints the treetops as seen from nearby, 0 as a fine
+## stipple from far above; [param band] puts a dark band of conifers along
+## the far edge, at the foot of the cliffs across the valley.
+static func _floor(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGenerator, ox := 0, detail := 1.0, band := false) -> void:
 	var w := im.get_width()
 	var h := im.get_height()
-	var top := 130 + PAD
+	var top := FLOOR_TOP + PAD
 	var alpine := kind in ["tuolumne", "moraine"]
 	var night: bool = pal.get("lum", 1.0) < 0.8
 	# Colors, far (hazy) to near (rich).
@@ -1225,12 +1374,14 @@ static func _floor(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGe
 			if k % 9 == 0 and not alpine:
 				_px(im, gx, gy - 1, _lit(Color("f1cf6a") if k % 2 == 0 else Color("f5eee0"), pal, 0.2, 0.1))
 	# Canopy: round treetops, small and hazy far, big and dark near.
-	var count := 500 + w * (h - top) / 180
+	var count := int((500 + w * (h - top) / 180) * (1.6 - 0.6 * detail))
 	for i in count:
 		var x := rng.randi_range(0, w - 2)
 		var y := rng.randi_range(edges[x] + 3, h - 2)
-		var depth := clampf(float(y - top) / 170.0, 0.0, 1.0)
-		var r := 2 + int(depth * 2.5) + rng.randi_range(0, 1)
+		# (Depth in three steps, so the floor keeps to a few colours the
+		# climbing screen's snap can let through.)
+		var depth := roundf(clampf(float(y - top) / 170.0, 0.0, 1.0) * 2.0) / 2.0
+		var r := 1 + int((1.0 + depth * 2.5) * detail) + rng.randi_range(0, 1)
 		var body: Color = f_mid.lerp(f_near, depth) if rng.randf() < 0.7 else f_near.lerp(f_dk, depth * 0.5)
 		_rect(im, x + 1, y, r - 1, r - 1, body)
 		_rect(im, x, y + 1, r + 1, maxi(r - 2, 1), body)
@@ -1238,6 +1389,16 @@ static func _floor(im: Image, kind: String, pal: Dictionary, rng: RandomNumberGe
 		if r > 3:
 			_px(im, x + 2, y, f_lit)
 		_rect(im, x + 1, y + r - 1, r - 1, 1, f_dk.lerp(body, 0.4))
+	if band:
+		# The dark conifers at the foot of the far cliffs.
+		var trees := {"tree": f_near, "tree_dk": f_dk, "tree_lit": f_mid}
+		for x in w:
+			im.fill_rect(Rect2i(x, edges[x], 1, 4 + int(P.noise(x / 3, 7, 2) * 3.0)), f_near)
+		var x := rng.randi_range(0, 3)
+		while x < w:
+			var th := rng.randi_range(6, 11)
+			_conifer(im, x, edges[x] - th + 4, th, trees, true)
+			x += rng.randi_range(2, 5)
 	# Tree trunks' shadows and clearings near meadows are implied by canopy
 	# gaps; now the river.
 	var river_y := top + 74
