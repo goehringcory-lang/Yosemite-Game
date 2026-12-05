@@ -5,7 +5,7 @@
 # scene onto the 32px grid (tools/art32/migrate_built.py), puts back the
 # shared flora it redrew on the way (load_flora draws every tree; the game's
 # trees were repainted since by tools/art32/trees32), paints the lake bed and
-# its normal map, notes where its water is (tools/perf/water_cells.py), and
+# its normal map, turns it north-up (flip_tenaya_north_up.py), notes where its water is (tools/perf/water_cells.py), and
 # re-imports.
 #
 #   tools/hubs/rebuild_tenaya_lake.sh
@@ -30,6 +30,9 @@ for f in "${fresh[@]}"; do
 done
 "$PYTHON" tools/art32/ground32/tenaya_water.py
 "$PYTHON" tools/normals/normals.py "${mine[@]}"
+# The builder still lays the area out looking south (lake above the road):
+# turn it north-up, drop Tenaya Peak's wall, dress the slope below the lake.
+"$PYTHON" tools/hubs/flip_tenaya_north_up.py --rebuild
 # Note where its water is, and leave every other ground's entry as it was.
 cp data/park/water_cells.json "$stamp.cells"
 "$PYTHON" tools/perf/water_cells.py

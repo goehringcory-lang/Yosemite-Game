@@ -63,9 +63,6 @@ const EXIT_SLACK := 60.0
 
 ## Ways out still to be put right in another change; reported, not failed.
 const PENDING := {
-	# Tenaya Lake's map is mirrored north-south; the Tioga Road geography
-	# check turns it north-up and brings May Lake Road in from the south-east.
-	"may_lake>tenaya_lake": "Tenaya Lake is being turned north-up",
 }
 
 ## Features inside a map: [area, from node, to node, real bearing, slack].

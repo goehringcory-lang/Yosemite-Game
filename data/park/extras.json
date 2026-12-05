@@ -15,8 +15,8 @@
 		{"who": "visitor_camper", "near": "welcome_plaza", "offset": [36, 20], "doing": "meal", "hours": "11:30-14:00"}
 	],
 	"tenaya_lake": [
-		{"who": "visitor_camper", "near": "east_beach", "offset": [-20, 10], "doing": "porch", "hours": "10:00-17:30", "seasons": ["summer", "fall"]},
-		{"who": "visitor_angler", "near": "outlet", "offset": [-30, 36], "doing": "", "hours": "6:00-10:30", "seasons": ["summer", "fall"], "roam": 20}
+		{"who": "visitor_camper", "near": "east_beach", "offset": [-20, -10], "doing": "porch", "hours": "10:00-17:30", "seasons": ["summer", "fall"]},
+		{"who": "visitor_angler", "near": "outlet", "offset": [-14, -28], "doing": "", "hours": "6:00-10:30", "seasons": ["summer", "fall"], "roam": 20}
 	],
 	"taft_point": [
 		{"who": "visitor_photographer", "near": "overlook", "offset": [-36, 30], "doing": "work", "hours": "16:00-20:00", "seasons": ["summer", "fall"], "face": "up"},

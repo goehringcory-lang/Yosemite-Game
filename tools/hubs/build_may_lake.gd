@@ -3,12 +3,13 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## Road above Olmsted Point, under the pale granite of Mount Hoffmann, the
 ## mountain at the middle of the park.
 ##
-## Up is roughly north-west. The old Tioga Road (the May Lake Road, a narrow
-## strip of broken pavement now) comes in off the top edge at the right, where
-## this map lies beside the Tenaya Lake map's bottom edge at its west end (a
-## seam: scripts/world/seam.gd), runs down the right side past the meadow of
-## Snow Flat, and ends at the trailhead lot at the bottom right, with its
-## little lily pond, vault toilet and food lockers. The trail, 1.2 miles and
+## Up is north. The old Tioga Road (the May Lake Road, a narrow strip of
+## broken pavement now) comes up from the south, off the bottom edge at the
+## right, where this map lies above the Tenaya Lake map's top edge at its west
+## end (a seam: scripts/world/seam.gd), past Snow Flat, and ends at the
+## trailhead lot at the bottom right, with its little lily pond, vault toilet
+## and food lockers. (Until 2026-12-05 it came in off the top edge and ran
+## down the right side: tools/hubs/may_lake_road_south.py moved it.) The trail, 1.2 miles and
 ## about 500 feet up, climbs left through lodgepoles and red fir and then
 ## over open granite slabs and erratics, Clouds Rest and Half Dome behind
 ## you, to the lake's south-east corner. Right along the east shore is the
@@ -34,10 +35,10 @@ const BED := "res://scenes/objects/hsc_bed.tscn"
 const W := 110
 const H := 70
 const LAKE_C := Vector2(34.0, 21.0)
-## Where the May Lake Road leaves the top edge, beside Tenaya Lake's map
-## (its exit MayLakeRoad sits at column 5.5 of that map's bottom row).
-const ROAD_X := 104
-const ROAD := [Vector2(ROAD_X, -1), Vector2(ROAD_X, 10), Vector2(102, 22), Vector2(103, 36), Vector2(101, 46), Vector2(99, 54)]
+## Where the May Lake Road leaves the bottom edge, beside Tenaya Lake's map
+## (its exit MayLakeRoad sits at column 5.5 of that map's top row).
+const ROAD_X := 103
+const ROAD := [Vector2(ROAD_X, 56), Vector2(ROAD_X, H + 1)]
 const TRAIL := [Vector2(92, 57), Vector2(87, 55), Vector2(82, 51), Vector2(78, 47), Vector2(73, 45), Vector2(75, 42),
 	Vector2(70, 40), Vector2(72, 37), Vector2(67, 35), Vector2(63, 32), Vector2(61, 30)]
 ## The guest tent cabins: [x, foot row, picture].
@@ -74,7 +75,7 @@ func _may_layout() -> void:
 	for slab: Array in [[34, 23, 30, 13], [68, 20, 12, 13], [72, 40, 11, 7], [52, 44, 16, 6], [26, 46, 18, 7],
 			[86, 14, 7, 6], [10, 58, 10, 6], [44, 60, 12, 5], [88, 36, 5, 4]]:
 		_ellipse(slab[0], slab[1], slab[2], slab[3], Terrain.GRANITE, 0.3, [Terrain.SUBALPINE])
-	# Snow Flat: a meadow beside the road, wet where the snow lies late.
+	# A meadow east of the camp, wet where the snow lies late.
 	_ellipse(97.0, 24.0, 7.0, 5.0, Terrain.MEADOW, 0.3, [Terrain.SUBALPINE, Terrain.GRANITE])
 	_ellipse(96.0, 25.0, 4.5, 3.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
 	# The lily pond by the trailhead lot, ringed in sedge.
@@ -112,7 +113,7 @@ func _may_layout() -> void:
 	_ellipse(81.0, 15.0, 4.5, 2.5, Terrain.CAMP, 0.2, [Terrain.SUBALPINE, Terrain.GRANITE, Terrain.TRAIL])
 	_ellipse(44.0, 37.0, 5.0, 2.5, Terrain.CAMP, 0.2, [Terrain.SUBALPINE, Terrain.GRANITE, Terrain.TRAIL])
 	_mark_open()
-	clear_trees(ROAD_X - 3, 0, ROAD_X + 4, 6) # the road in from the seam
+	clear_trees(ROAD_X - 3, 58, ROAD_X + 4, H) # the road in from the seam
 	clear_trees(90, 50, 108, 61) # the lot
 	clear_trees(58, 6, 86, 33) # the camp
 	clear_trees(39, 33, 50, 40) # the backpackers' camp
@@ -168,9 +169,9 @@ func _place_trailhead() -> void:
 	decor("TrailheadSignpost", ML + "trail_sign.png", foot(90.5, 56), Vector2(6, 4))
 	_info_sign("MayLakeTrailheadSign", foot(91, 58), "May Lake Trailhead",
 		"8,850 feet, at the end of a stretch of the old Tioga Road. The trail climbs 1.2 miles and about 500 feet, through lodgepoles and red fir and then over open granite, to May Lake and its High Sierra Camp under Mount Hoffmann. Store all food in the lockers.")
-	_info_sign("SnowFlatSign", foot(92, 27), "Snow Flat",
+	_info_sign("SnowFlatSign", foot(105, 62.5), "Snow Flat",
 		"A meadow on the old road where the snow lies deep and late. Snow surveyors have measured it here every spring for the water that will run down to the Valley and the cities below.")
-	_info_sign("OldTiogaRoadSign", foot(101, 9), "The old Tioga Road",
+	_info_sign("OldTiogaRoadSign", foot(101.5, 61), "The old Tioga Road",
 		"The road you are walking is the old Tioga Road, a mining road of 1883 that the park paved and used until the new road went in along the slabs below in 1961. Its broken pavement still leads to May Lake.")
 	_info_sign("PondSign", foot(79, 64), "A trailhead pond",
 		"A shallow pond in a hollow of the granite, ringed with sedge, its pads of yellow pond lily floating by midsummer.")
@@ -255,9 +256,9 @@ func _place_lake_features() -> void:
 
 
 func _place_exits_may() -> void:
-	# Up the old road to the Tioga Road at Tenaya Lake's west end (a seam:
-	# that map's bottom edge lies along this map's top edge there).
-	region_exit("MayLakeRoad", tile_pos(ROAD_X + 0.5, -0.5), Vector2(64, 16), "May Lake Road, to the Tioga Road", "tenaya_lake", "may_lake_road")
+	# Down the old road to the Tioga Road at Tenaya Lake's west end (a seam:
+	# that map's top edge lies along this map's bottom edge there).
+	region_exit("MayLakeRoad", tile_pos(ROAD_X + 0.5, H - 0.5), Vector2(64, 16), "May Lake Road, to the Tioga Road", "tenaya_lake", "may_lake_road")
 	# On north past the camp to Raisin Lake, McGee Lake and Glen Aulin, the
 	# next High Sierra Camp on the loop (a seam: the McGee Lake wilderness
 	# section, build_mcgee_lake.gd, whose map lies beside this one's top edge).
@@ -268,10 +269,10 @@ func _place_exits_may() -> void:
 
 
 func _place_markers_may() -> void:
-	marker("arrival", ROAD_X + 0.5, 2.5)
-	marker("tenaya_road", ROAD_X + 0.5, 2.5)
+	marker("arrival", ROAD_X + 0.5, H - 3.5)
+	marker("tenaya_road", ROAD_X + 0.5, H - 3.5)
 	marker("trailhead", 96, 56)
-	marker("snow_flat", 99, 24)
+	marker("snow_flat", 100, 64.5)
 	marker("pond", 86, 59)
 	marker("camp", 69, 19.5)
 	marker("dining_tent", 67.5, 17.8)
@@ -286,7 +287,7 @@ func _place_markers_may() -> void:
 	place("May Lake High Sierra Camp", 70, 20, 12)
 	place("May Lake", 34, 21, 22)
 	place("May Lake Trailhead", 98, 56, 8)
-	place("Snow Flat", 97, 24, 7)
+	place("Snow Flat", 99.5, 64, 7)
 	for label: Array in [["Mount Hoffmann", 4, 20], ["Clouds Rest", 50, 68]]:
 		var p := Marker2D.new()
 		p.set_script(load("res://scripts/world/place.gd"))

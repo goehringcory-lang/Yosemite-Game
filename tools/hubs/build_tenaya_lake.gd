@@ -11,9 +11,13 @@ extends "res://tools/hubs/build_tuolumne.gd"
 ## Put story NPCs in scenes/story/content/tenaya_lake.tscn, not in the
 ## region scene, so a rebuild keeps them.
 ##
-## The real layout, squeezed so it can be walked. As in the Valley scenes,
-## the far side is at the top ("behind") whichever way it really lies: the
-## Tioga Road runs along the bottom, west to east. At the west end, Olmsted
+## The real layout, squeezed so it can be walked. This lays it out as the
+## Valley scenes are, with the far side at the top ("behind"): the Tioga Road
+## along the bottom, west to east. That puts the lake north of the road,
+## which it isn't, so rebuild_tenaya_lake.sh then turns the finished area
+## north-up (tools/hubs/flip_tenaya_north_up.py --rebuild): the road along the
+## north shore at the top, May Lake Road off the top edge, the lake below,
+## and Tenaya Peak's slopes running off the bottom (its wall is dropped). At the west end, Olmsted
 ## Point: a bare granite dome strewn with the boulders the glacier dropped,
 ## its rim falling away into Tenaya Canyon, with Clouds Rest and the back of
 ## Half Dome beyond (look through the viewer: BinocularView "olmsted_point").
@@ -110,6 +114,10 @@ func _tenaya_lake() -> void:
 	# (the drives, the map, Fishing.FISH's brook trout).
 	start_region("TenayaLake", "tenaya_lake", "Tenaya Lake", GEO_TENAYA)
 	_root.hub_id = "tuolumne_meadows"
+	# Olmsted Point to the edge of Tuolumne Meadows is some 8 miles of road:
+	# walking it end to end costs clock time (WorldStream's corridor clock),
+	# as much as day_pace_test lets a map this long spin the clock.
+	_root.walk_minutes = 100
 	paint_ground()
 	_save_ground_art("ground_tenaya_lake", 1851)
 	_place_wall("tenaya_lake", 1851)
@@ -185,7 +193,7 @@ func _place_markers_tenaya() -> void:
 	marker("west", 2, 35.5)
 	marker("east", 97, 37.5)
 	marker("olmsted_point", 15, 31)
-	marker("may_lake_road", 5.5, 43.5)
+	marker("may_lake_road", 5.5, 41.5)
 	marker("overlook", 13, 7)
 	marker("east_beach", 88, 25)
 	marker("sunrise_trailhead", 34, 33)

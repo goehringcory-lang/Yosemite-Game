@@ -166,7 +166,7 @@ const DAYS := [
 				"He's in good form this morning. Nine before breakfast was over.",
 				"I'll take a picture of the lake before we go. It won't look like this again.",
 			]},
-		{"at": "8:00", "region": "tenaya_lake", "spot": "sunrise_trailhead", "offset": [56, 16],
+		{"at": "8:00", "region": "tenaya_lake", "spot": "sunrise_trailhead", "offset": [56, -16],
 			"via": ["may_lake", "tenaya_lake"],
 			"going": [
 				"Down to the old Tioga Road and on to Tenaya Lake, anyway. The trail picks up on the far side of the highway, anyway.",
