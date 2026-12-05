@@ -651,7 +651,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_b8oeh")
 
 [node name="ShuttleHappyIsles" parent="Entities" unique_id=1333494725 instance=ExtResource("8_xcfbo")]
-position = Vector2(792, 832)
+position = Vector2(784, 820)
 stop_name = "Happy Isles"
 
 [node name="TreeIncenseCedarA6" type="StaticBody2D" parent="Entities" unique_id=1005422765]
@@ -3503,7 +3503,7 @@ position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_5tfk7")
 
 [node name="RockRiverC292" type="StaticBody2D" parent="Entities" unique_id=1007493078]
-position = Vector2(1282.6858, 596.58)
+position = Vector2(1234.69, 644.58)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockRiverC292" unique_id=1175878172]

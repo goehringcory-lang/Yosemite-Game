@@ -12,7 +12,7 @@
 [node name="GeorgeAnderson" parent="." instance=ExtResource("1_r")]
 character = ExtResource("2_r")
 spot = "arrival"
-offset = Vector2(-76, 0)
+offset = Vector2(-92, -36)
 
 
 [node name="SnakeDike" parent="." instance=ExtResource("3_r")]

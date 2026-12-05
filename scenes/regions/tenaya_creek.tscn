@@ -936,7 +936,7 @@ position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_flswm")
 
 [node name="StablesCorralFront" type="StaticBody2D" parent="Entities" unique_id=127961808]
-position = Vector2(1680, 768)
+position = Vector2(1680, 756)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/StablesCorralFront" unique_id=791572201]
@@ -1020,7 +1020,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_qww7f")
 
 [node name="MirrorLakeJunctionSign" type="StaticBody2D" parent="Entities" unique_id=971502148]
-position = Vector2(3728, 800)
+position = Vector2(3728, 788)
 collision_mask = 0
 script = ExtResource("15_tc3ql")
 title = "Mirror Lake junction"
