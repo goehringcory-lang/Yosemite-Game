@@ -53,7 +53,7 @@ func _ready() -> void:
 	check(legs.el_portal.open and legs.wawona.open, "roads to El Portal and Wawona are open in spring")
 	check(not legs.glacier_point.open and legs.glacier_point.locked, "Glacier Point is locked until the Apron climb")
 	check(not legs.tuolumne_meadows.open, "Tuolumne Meadows is out of reach in early spring")
-	check(legs.tuolumne_meadows.minutes == 90 and legs.wawona.minutes == 60, "drive times match the park's estimates")
+	check(legs.tuolumne_meadows.minutes == 90 and legs.wawona.minutes == 45, "drive times match the park's estimates (NPS: Wawona 45 min)")
 
 	# A kiosk opens the travel map; closing it gives control back.
 	world.open_travel_map("wawona")
@@ -65,7 +65,7 @@ func _ready() -> void:
 	var before := GameClock.minutes
 	await world.travel(legs.wawona)
 	check(world.region.region_id == "wawona", "drove to Wawona")
-	check(GameClock.minutes - before == 60, "the drive took an hour (%d min)" % (GameClock.minutes - before))
+	check(GameClock.minutes - before == 45, "the drive took 45 minutes (%d min)" % (GameClock.minutes - before))
 	check(world.player.position == world.region.get_spawn("arrival").position, "arrived at Wawona's arrival point")
 
 	# Unlocking Glacier Point isn't enough while its road is snowed in.

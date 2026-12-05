@@ -48,7 +48,7 @@ const TM := "res://assets/sprites/tuolumne/"
 
 # ---------------------------------------------------------------- tioga_pass
 
-const GEO_TIOGA := Vector2(-119.2950, 37.8930)
+const GEO_TIOGA := Vector2(-119.2950, 37.8930) # the area's middle; data/park/geo_pins.json pins its real spots
 const TP_W := 140
 const TP_H := 90
 ## The row the Tioga Road leaves the west edge, beside Tuolumne Meadows'

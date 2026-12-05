@@ -1007,8 +1007,8 @@
 			"closures": [],
 			"id": "yosemite_valley-wawona",
 			"miles": 26.3,
-			"minutes_ab": 60,
-			"minutes_ba": 60,
+			"minutes_ab": 45,
+			"minutes_ba": 45,
 			"mode": "drive",
 			"path": [
 				[
@@ -3648,8 +3648,8 @@
 			"closures": [],
 			"id": "el_portal-wawona",
 			"miles": 31.6,
-			"minutes_ab": 70,
-			"minutes_ba": 70,
+			"minutes_ab": 55,
+			"minutes_ba": 55,
 			"mode": "drive",
 			"path": [
 				[
@@ -4369,8 +4369,8 @@
 			],
 			"id": "el_portal-tuolumne_meadows",
 			"miles": 56.8,
-			"minutes_ab": 90,
-			"minutes_ba": 90,
+			"minutes_ab": 95,
+			"minutes_ba": 95,
 			"mode": "drive",
 			"path": [
 				[
@@ -5674,8 +5674,8 @@
 			],
 			"id": "glacier_point-wawona",
 			"miles": 28.1,
-			"minutes_ab": 60,
-			"minutes_ba": 60,
+			"minutes_ab": 55,
+			"minutes_ba": 55,
 			"mode": "drive",
 			"path": [
 				[

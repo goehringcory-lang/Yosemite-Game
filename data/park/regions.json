@@ -844,8 +844,8 @@
 			"id": "donohue_pass",
 			"indoors": false,
 			"lonlat": [
-				-119.262,
-				37.756
+				-119.2561,
+				37.7626
 			],
 			"name": "Donohue Pass"
 		},
@@ -866,8 +866,8 @@
 			"id": "eagle_peak",
 			"indoors": false,
 			"lonlat": [
-				-119.6211,
-				37.7517
+				-119.6148,
+				37.7461
 			],
 			"name": "Eagle Peak"
 		},
@@ -1070,8 +1070,8 @@
 			"id": "fletcher_creek",
 			"indoors": false,
 			"lonlat": [
-				-119.372,
-				37.768
+				-119.37944,
+				37.77102
 			],
 			"name": "Fletcher Creek"
 		},
@@ -1320,8 +1320,8 @@
 			"id": "grand_canyon_tuolumne",
 			"indoors": false,
 			"lonlat": [
-				-119.482,
-				37.934
+				-119.46375,
+				37.92365
 			],
 			"name": "Grand Canyon of the Tuolumne"
 		},
@@ -1342,8 +1342,8 @@
 			"id": "grove_museum",
 			"indoors": true,
 			"lonlat": [
-				-119.6555,
-				37.5366
+				-119.5983,
+				37.5139
 			],
 			"name": "Mariposa Grove Museum"
 		},
@@ -1848,8 +1848,8 @@
 			"id": "mariposa_grove",
 			"indoors": false,
 			"lonlat": [
-				-119.6075,
-				37.5185
+				-119.60882,
+				37.50917
 			],
 			"name": "Mariposa Grove"
 		},
@@ -1878,8 +1878,8 @@
 			"id": "may_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.4928,
-				37.84019
+				-119.4925,
+				37.8443
 			],
 			"name": "May Lake"
 		},
@@ -1930,8 +1930,8 @@
 			"id": "mcgee_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.46,
-				37.86
+				-119.4303,
+				37.9023
 			],
 			"name": "McGee Lake"
 		},
@@ -2064,8 +2064,8 @@
 			"id": "mono_pass",
 			"indoors": false,
 			"lonlat": [
-				-119.232,
-				37.858
+				-119.2135,
+				37.8552
 			],
 			"name": "Mono Pass"
 		},
@@ -2472,8 +2472,8 @@
 			"id": "tenaya_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.46159,
-				37.82766
+				-119.455,
+				37.83
 			],
 			"name": "Tenaya Lake"
 		},
@@ -2556,8 +2556,8 @@
 			"id": "tioga_pass",
 			"indoors": false,
 			"lonlat": [
-				-119.295,
-				37.893
+				-119.2579,
+				37.911
 			],
 			"name": "Tioga Pass"
 		},
@@ -2608,8 +2608,8 @@
 			"id": "tuolumne_grove",
 			"indoors": false,
 			"lonlat": [
-				-119.8072,
-				37.7591
+				-119.808,
+				37.7678
 			],
 			"name": "Tuolumne Grove"
 		},
@@ -2836,8 +2836,8 @@
 			"id": "upper_long_meadow",
 			"indoors": false,
 			"lonlat": [
-				-119.425,
-				37.821
+				-119.4259,
+				37.82224
 			],
 			"name": "Upper Long Meadow"
 		},
@@ -3280,8 +3280,8 @@
 			"id": "white_wolf",
 			"indoors": false,
 			"lonlat": [
-				-119.6471,
-				37.8707
+				-119.6502,
+				37.8694
 			],
 			"name": "White Wolf"
 		},

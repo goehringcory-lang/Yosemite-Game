@@ -1079,7 +1079,7 @@ script = ExtResource("1_ohgqb")
 region_id = "donohue_pass"
 hub_id = "tuolumne_meadows"
 display_name = "Donohue Pass"
-geo_anchor = Vector2(-119.262, 37.756)
+geo_anchor = Vector2(-119.2561, 37.7626)
 walk_minutes = 90
 metadata/water_flow = Vector2(0, -8)
 

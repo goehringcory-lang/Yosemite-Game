@@ -176,7 +176,7 @@ const PROFILES := {
 	},
 	"nutcracker": {
 		"food": 60,
-		"place": "Manure Pile Buttress, near El Capitan",
+		"place": "Manure Pile Buttress, west of Camp 4",
 		"rock": "golden",
 		"ground": "valley_forest",
 		"finish": "tree_ledge",

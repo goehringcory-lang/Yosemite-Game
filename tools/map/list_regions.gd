@@ -33,6 +33,11 @@ static func collect(host: Node) -> Array:
 		StoryContent.attach(region)
 		await host.get_tree().process_frame
 		var lonlat := Wayfinding.lonlat_of(region, region.get_bounds().get_center())
+		# An area pinned at the real spot it's named for (Tioga Pass, White
+		# Wolf, McGee Lake) is labelled there, not at its middle.
+		var named := GeoPins.named_spot(id, region.display_name)
+		if named != Vector2.INF:
+			lonlat = named
 		var points := {}
 		for node in region.find_children("*", "RegionExit", true, false):
 			var exit := node as RegionExit

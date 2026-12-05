@@ -25,6 +25,12 @@ const BOUNDARY := Color("3a4a30")
 const SPEEDS := {"Tioga Road": 42.0, "Tioga Pass Road": 42.0, "Big Oak Flat Road": 35.0,
 	"El Portal Road": 35.0, "Wawona Road": 28.0, "Glacier Point Road": 30.0}
 const DEFAULT_SPEED := 25.0
+## Hub-to-hub drive minutes that follow the NPS "More Driving Times" table
+## (nps.gov/yose/planyourvisit/driving.htm) or sums of its stretches
+## (data/park/roads.json) instead of the road speeds above, which round the
+## Wawona Road trips up to an hour. Both orders of each pair.
+const NPS_MINUTES := {"yosemite_valley-wawona": 45, "el_portal-wawona": 55, "glacier_point-wawona": 55,
+	"el_portal-tuolumne_meadows": 95}
 ## Roads inside Yosemite Valley, left out of the "via" text.
 const LOCAL_ROADS := ["Northside Drive", "Southside Drive"]
 ## Road names that close seasonally (see Park.SEASONAL).
@@ -375,6 +381,7 @@ func _route(from: HubData, to: HubData, target: int, previous: Dictionary, coord
 			path.append([snappedf(p.x, 0.00001), snappedf(p.y, 0.00001)])
 			last = p
 	var rounded := maxi(10, roundi(minutes / 10.0) * 10)
+	rounded = NPS_MINUTES.get("%s-%s" % [from.id, to.id], NPS_MINUTES.get("%s-%s" % [to.id, from.id], rounded))
 	return {
 		"id": "%s-%s" % [from.id, to.id],
 		"a": from.id,

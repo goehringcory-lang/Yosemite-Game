@@ -27,6 +27,16 @@ static func has_pins(region_id: String) -> bool:
 	return _pins.has(region_id)
 
 
+## The real spot of the pin called [param name] in [param region_id] (the
+## place an area is named for), or Vector2.INF.
+static func named_spot(region_id: String, name: String) -> Vector2:
+	_load()
+	for pin: Dictionary in _pins.get(region_id, []):
+		if str(pin.get("name", "")) == name:
+			return pin.lonlat
+	return Vector2.INF
+
+
 ## Longitude/latitude of [param at] (pixels) in [param region_id].
 static func lonlat_of(region_id: String, at: Vector2) -> Vector2:
 	var fit: Dictionary = _fit(region_id)

@@ -48,7 +48,7 @@ script = ExtResource("1_b81g3")
 region_id = "grove_museum"
 hub_id = "wawona"
 display_name = "Mariposa Grove Museum"
-geo_anchor = Vector2(-119.6555, 37.5366)
+geo_anchor = Vector2(-119.5983, 37.5139)
 indoors = true
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=2095360889]
