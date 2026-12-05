@@ -1,7 +1,7 @@
 class_name ClimbSky
 extends RefCounted
 ## The sky behind the climbing screen: colors that follow the game clock
-## (purple and pink at dawn, blue at midday, orange at dusk, stars at night),
+## (blue going to peach at dawn, blue at midday, orange at dusk, stars at night),
 ## a sun or moon, clouds, and a tint the other painters use to light the rock.
 ## Everything is drawn once into Images, not every frame.
 
@@ -10,8 +10,10 @@ const SCREEN := Vector2i(480, 270)
 ## Hour -> sky colors (top, middle, horizon), sun, and how the granite is lit.
 const KEYS := [
 	{"h": 0.0, "top": "0b1028", "mid": "18203f", "low": "2a3258", "sun": "e8e8f0", "rock": "5a6488", "rim": "8a94c0", "tint": "7a86c0", "lum": 0.55},
-	{"h": 5.0, "top": "141a3a", "mid": "2c2c58", "low": "4a3a6a", "sun": "f0e0f0", "rock": "6a6490", "rim": "a090c0", "tint": "8a98d0", "lum": 0.62},
-	{"h": 6.5, "top": "4a3c80", "mid": "a07cba", "low": "f6c8cc", "sun": "fff0d8", "rock": "8a74a8", "rim": "f0c0d8", "tint": "b4b8e4", "lum": 0.88},
+	{"h": 5.0, "top": "18204a", "mid": "343a6e", "low": "7a5a7e", "sun": "f0e0f0", "rock": "6a6a90", "rim": "b098b8", "tint": "8a98d0", "lum": 0.66},
+	# Sunrise: a clear blue overhead going to peach at the horizon, not a
+	# purple night (Fable, 2026-12-05).
+	{"h": 6.5, "top": "5a6fa8", "mid": "c4aec0", "low": "f2b98a", "sun": "fff0d8", "rock": "8a84a0", "rim": "f4c8a8", "tint": "d0c4dc", "lum": 0.98},
 	{"h": 8.0, "top": "4a78c4", "mid": "8ab8e0", "low": "e4dcec", "sun": "fffbe8", "rock": "8c8a96", "rim": "ece0d4", "tint": "e8e4f0", "lum": 1.0},
 	{"h": 9.0, "top": "3e7cc8", "mid": "86bce6", "low": "d6ecf4", "sun": "fffbe8", "rock": "8c8a86", "rim": "e8dcc0", "tint": "fff4e0", "lum": 1.05},
 	{"h": 16.0, "top": "3a74c0", "mid": "80b4e0", "low": "e0ecf0", "sun": "fff6d8", "rock": "8a8682", "rim": "f0dcb8", "tint": "fff0d4", "lum": 1.05},
@@ -47,7 +49,7 @@ static func palette(hour: float) -> Dictionary:
 			var dusk := clampf(1.0 - absf(hour - 18.9) / 1.5, 0.0, 1.0)
 			var dawn := clampf(1.0 - absf(hour - 6.4) / 1.1, 0.0, 1.0)
 			out["glow"] = maxf(dusk, dawn * 0.7)
-			out["glow_col"] = Color("d9772a") if dusk >= dawn else Color("6f5aa6")
+			out["glow_col"] = Color("d9772a") if dusk >= dawn else Color("e89a7a")
 			return out
 	return palette(12.0)
 

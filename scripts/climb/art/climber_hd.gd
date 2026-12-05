@@ -240,7 +240,54 @@ static func paint(pose: Dictionary, kit: Dictionary, flags: Dictionary) -> Image
 	var hc := torso + Vector2(lean * 0.25, -25 + tilt * 0.6)
 	im.blend_rect(head, Rect2i(Vector2i.ZERO, head.get_size()), Vector2i(roundi(hc.x) - HEAD_C.x, roundi(hc.y) - HEAD_C.y))
 	_outline(im)
+	if flags.has("rim"):
+		rim_light(im, int(flags.get("rim_side", 0)), Color(str(flags.rim)), float(flags.get("rim_amount", 0.55)), flags.get("rim_night", false))
 	return im
+
+
+## Light by the hour on the climber: the pixels just inside the outline on
+## the side the light comes from ([param side] -1 left, 1 right, 0 straight
+## above) take [param col] (a warm rim at golden hour, cool moonlight at
+## night), and the far side turns a touch into shade. The outline stays.
+static func rim_light(im: Image, side: int, col: Color, amount: float, night := false) -> void:
+	var w := im.get_width()
+	var h := im.get_height()
+	var src := im.get_data()
+	var out := src.duplicate()
+	# Solid = opaque and not the dark outline.
+	var solid := PackedByteArray()
+	solid.resize(w * h)
+	for i in w * h:
+		var o := i * 4
+		solid[i] = 1 if src[o + 3] > 127 and (src[o] * 3 + src[o + 1] * 6 + src[o + 2]) > 300 else 0
+	var cr := col.r * 255.0
+	var cg := col.g * 255.0
+	var cb := col.b * 255.0
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			if solid[i] == 0:
+				continue
+			# Two screen pixels in from the edge the light comes from.
+			var up := y > 1 and solid[i - w] == 1 and solid[i - 2 * w] == 1
+			var toward := side == 0 or (x + 2 * side >= 0 and x + 2 * side < w and solid[i + side] == 1 and solid[i + 2 * side] == 1)
+			var o := i * 4
+			if night:
+				# Moonlight: everything cooler and dimmer, so the figure
+				# doesn't glow against the dark rock.
+				for ch in 3:
+					out[o + ch] = int(src[o + ch] * lerpf(1.0, [0.557, 0.608, 0.784][ch], 0.45))
+			if not up or not toward:
+				var v := (src[o] * 0.3 + src[o + 1] * 0.59 + src[o + 2] * 0.11) / 255.0
+				var k := 0.6 + v
+				out[o] = int(lerpf(out[o], minf(cr * k, 255.0), amount))
+				out[o + 1] = int(lerpf(out[o + 1], minf(cg * k, 255.0), amount))
+				out[o + 2] = int(lerpf(out[o + 2], minf(cb * k, 255.0), amount))
+			elif side != 0 and (x - side < 0 or x - side >= w or solid[i - side] == 0):
+				out[o] = int(out[o] * 0.8)
+				out[o + 1] = int(out[o + 1] * 0.8)
+				out[o + 2] = int(out[o + 2] * 0.8)
+	im.set_data(w, h, false, Image.FORMAT_RGBA8, out)
 
 
 ## The torso with its harness and gear, painted once for each kit and look

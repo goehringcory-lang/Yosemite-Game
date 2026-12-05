@@ -4,8 +4,9 @@ shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform float dither : hint_range(0.0, 0.2) = 0.03;
 uniform float pixel_size = 2.0;
-// colours that are already final (the wall's granite ramp, the sky's bands), and how many
-uniform vec3 keep[48];
+// colours that are already final (the wall's granite ramp, the sky's bands,
+// the far landscape's main tones), and how many
+uniform vec3 keep[128];
 uniform int keep_count = 0;
 
 const vec3 PAL[42] = vec3[](

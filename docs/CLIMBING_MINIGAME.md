@@ -165,3 +165,11 @@ With `base = 2 + grade` (grade is the pitch's 1-5 difficulty), a jug costs `base
 ## Not done yet
 
 Rappel and descent scenes (the profiles record each descent), save-in-the-middle, and tribal review of anything on these routes that touches Native places (none of the current text does).
+
+## Showpiece look pass (2026-12-05)
+
+- **The valley falls away.** On the climbing screen `ClimbLandscape.build(..., climb = true, feet)` sinks the ridges 14/32/58 px over the view height, keeps the floor's far edge on the near ridge's foot and draws the floor up to 35% taller high up (`layer_rect`), adds a band of dark conifers at the far cliffs' foot, thins the floor's treetops to a stipple above ~1,200 ft, and adds a "foreground" layer of tall pines at eye level that sinks out of sight a few hundred feet up (the route card and summit skip it).
+- **The vista keeps its colours.** `palette_snap` now keeps up to 128 colours: the wall ramp, the sky bands and the landscape's commonest tones (`ClimbLandscape.main_colors`), passed through the night/storm/glare washes (`ClimbMinigame._washes`) so they still match.
+- **Rock:** belay ledges are broken shelves that wander and stop short of the edge; the wall's right edge is a stepped arete, lit by the morning sun and shaded after noon; the fine grain is calmer (`WALL_MICRO`).
+- **Light on the climber:** `ClimberHD.rim_light` puts a rim on the sun's side (cream by day, warm at golden hour, moon-blue at night, with a moonlit cast); the cast shadow is thrown away from the sun (`_sun_on_you`). Dawn (6:00) is blue to peach, not a starry night.
+- Tool: `tools/shots/climb_vista.tscn` saves the vista at several heights and hours (VISTA_ROUTES/HOURS/FEET).

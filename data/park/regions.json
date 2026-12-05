@@ -376,15 +376,15 @@
 				},
 				"illilouette": {
 					"at": [
-						2128,
-						1344
+						2256,
+						736
 					],
 					"label": "Mono Meadow Trail, down to Illilouette Creek"
 				},
 				"ostrander_lake": {
 					"at": [
-						1360,
-						224
+						1648,
+						1728
 					],
 					"label": "Ostrander Lake Trail, 6.2 miles to the stone ski hut"
 				}
@@ -400,8 +400,8 @@
 			"id": "bridalveil_creek",
 			"indoors": false,
 			"lonlat": [
-				-119.623,
-				37.663
+				-119.6057,
+				37.6774
 			],
 			"name": "Bridalveil Creek"
 		},
@@ -447,7 +447,7 @@
 			"exit_points": {
 				"tuolumne_meadows": {
 					"at": [
-						976,
+						1616,
 						16
 					],
 					"label": "John Muir Trail, down to Tuolumne Meadows"
@@ -727,13 +727,6 @@
 					],
 					"label": "Camp Curry Store"
 				},
-				"glacier_point": {
-					"at": [
-						1904,
-						2272
-					],
-					"label": "Ledge Trail, up to Glacier Point"
-				},
 				"housekeeping_camp": {
 					"at": [
 						16,
@@ -768,7 +761,6 @@
 				"curry_pavilion",
 				"curry_registration",
 				"curry_store",
-				"glacier_point",
 				"housekeeping_camp",
 				"lamon_homestead",
 				"the_ahwahnee",
@@ -1190,13 +1182,6 @@
 					],
 					"label": "Glacier Point Road, south to Bridalveil Creek"
 				},
-				"curry_village": {
-					"at": [
-						2352,
-						864
-					],
-					"label": "Ledge Trail, down to Curry Village"
-				},
 				"geology_hut": {
 					"at": [
 						2256,
@@ -1235,7 +1220,6 @@
 			},
 			"exits": [
 				"bridalveil_creek",
-				"curry_village",
 				"geology_hut",
 				"glacier_snack_stand",
 				"illilouette",
@@ -1735,22 +1719,22 @@
 			"exit_points": {
 				"clouds_rest": {
 					"at": [
-						1864,
-						424
+						968,
+						336
 					],
 					"label": "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
 				},
 				"echo_creek": {
 					"at": [
-						1680,
-						480
+						1112,
+						400
 					],
 					"label": "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valley"
 				},
 				"half_dome": {
 					"at": [
-						1840,
-						352
+						896,
+						368
 					],
 					"label": "Half Dome Trail, up through the forest to Sub Dome"
 				},
@@ -1777,8 +1761,8 @@
 				},
 				"sunrise_camp": {
 					"at": [
-						1696,
-						400
+						1016,
+						368
 					],
 					"label": "John Muir Trail, up Sunrise Creek to Sunrise High Sierra Camp"
 				}
@@ -2132,8 +2116,8 @@
 			"id": "ostrander_lake",
 			"indoors": false,
 			"lonlat": [
-				-119.5506,
-				37.6283
+				-119.55051,
+				37.6275
 			],
 			"name": "Ostrander Lake"
 		},
