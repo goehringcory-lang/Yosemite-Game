@@ -10,9 +10,9 @@ static func texture() -> Texture2D:
 	if _texture:
 		return _texture
 	var ink := Color("2a1b14")
-	var log := Color("8a5f3a")
-	var log_hi := Color("b0804e")
-	var roof := Color("9a6a3e")
+	var log := Color("92693d")
+	var log_hi := Color("b0925f")
+	var roof := Color("7e531c")
 	var gold := Color("f1cf6a")
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	# walls
@@ -27,7 +27,7 @@ static func texture() -> Texture2D:
 		if i > 0 and i < 4:
 			image.fill_rect(Rect2i(2 + i, 8 - i, 12 - i * 2, 1), roof)
 	# the star
-	image.fill_rect(Rect2i(12, 0, 1, 5), gold)
-	image.fill_rect(Rect2i(10, 2, 5, 1), gold)
+	image.fill_rect(Rect2i(12, 1, 1, 3), gold)
+	image.fill_rect(Rect2i(11, 2, 3, 1), gold)
 	_texture = ImageTexture.create_from_image(image)
 	return _texture

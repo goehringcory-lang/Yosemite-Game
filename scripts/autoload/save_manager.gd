@@ -122,6 +122,10 @@ func slot_info(n: int) -> Dictionary:
 		"place": str(summary.get("place", "")),
 		"name": str(summary.get("name", "")),
 		"saved_at": int(summary.get("saved_at", 0)),
+		# the raw clock, for pictures lit as the game was left (LoadingCard)
+		"season": season,
+		"day": day,
+		"hour": minutes / 60.0,
 	}
 
 

@@ -133,7 +133,7 @@ func test_shot_list() -> void:
 		check(frame.x <= 960 - 8 and frame.y <= 540 - 8, "the %s lens's frame fits on the screen" % lens)
 	for film: String in Photos.FILMS:
 		check(Photos.FILM_NAMES.has(film), "%s film has a name" % film)
-	check(Gear.get_gear(Photos.GEAR) != null and Gear.get_gear(Photos.GEAR).icon != null and Gear.get_gear(Photos.GEAR).icon.get_size() == Vector2(64, 64),
+	check(Gear.get_gear(Photos.GEAR) != null and Gear.get_gear(Photos.GEAR).icon != null and Gear.get_gear(Photos.GEAR).icon.get_size() == Vector2(32, 32),
 		"the camera is gear with a picture")
 	check(Gear.get_gear(Photos.LENSES_GEAR) != null and Gear.get_gear(Photos.LENSES_GEAR).icon != null, "the lenses are gear with a picture")
 	check(InputMap.has_action("camera") and not Settings.binding("camera").is_empty(), "the camera has a key, and it's on the Controls page")

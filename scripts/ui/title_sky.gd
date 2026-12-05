@@ -43,6 +43,8 @@ const FIRST_RAVENS := 2.5
 const RAVEN_GAP := 16.0
 const RAVEN_SPEED := 26.0
 
+## Whether to draw the clouds (off over a painted view with clouds of its own).
+var clouds := true
 var _time := 0.0
 ## Each cloud's shape as rows of [x offset, width] spans, built once.
 var _shapes: Array = []
@@ -115,7 +117,7 @@ static func _cloud_shape(width: int, seed_value: int) -> Array:
 
 
 func _draw() -> void:
-	for i in CLOUDS.size():
+	for i in (CLOUDS.size() if clouds else 0):
 		var cloud: Array = CLOUDS[i]
 		var span: float = SCREEN.x + cloud[2] + 20.0
 		var x := roundf(fposmod(cloud[0] + _time * cloud[3], span) - cloud[2] - 10.0)

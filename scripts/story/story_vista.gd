@@ -65,7 +65,7 @@ var _ready_to_draw := false
 var _lines: PackedStringArray = []
 var _line := 0
 var _line_hold := 0.0
-var _big: Label
+var _big: Control
 ## Waterfalls painted into the skyline (ClimbLandscape: x, y0, y1, layer),
 ## drawn brighter on top when spec.bright_falls (snowmelt in spring).
 var _falls: Array = []
@@ -148,18 +148,30 @@ func _build_words() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_color_override("font_color", GOLD)
 	_canvas.add_child(_title)
-	if spec.has("big_title"):
-		_big = Label.new()
-		_big.name = "BigTitle"
-		_big.text = spec.big_title
-		_big.position = Vector2(0, TOP_BAR + 22)
-		_big.size = Vector2(SCREEN.x, 40)
-		_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_big.add_theme_font_size_override("font_size", 30)
-		_big.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
-		_big.add_theme_color_override("font_outline_color", INK)
-		_big.add_theme_constant_override("outline_size", 6)
+	if spec.has("big_title") and spec.big_title == ProjectSettings.get_setting("application/config/name") \
+			and ResourceLoader.exists(TitleScreen.LOGO):
+		# the game's own name: the drawn logo, as on the title screen
+		var logo := TextureRect.new()
+		logo.name = "BigTitle"
+		logo.texture = load(TitleScreen.LOGO)
+		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		logo.position = Vector2(roundf((SCREEN.x - logo.texture.get_size().x) / 2.0), TOP_BAR + 10)
+		_big = logo
 		_big.modulate.a = 0.0
+	elif spec.has("big_title"):
+		var big := Label.new()
+		big.name = "BigTitle"
+		big.text = spec.big_title
+		big.position = Vector2(0, TOP_BAR + 22)
+		big.size = Vector2(SCREEN.x, 40)
+		big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		big.add_theme_font_size_override("font_size", 30)
+		big.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
+		big.add_theme_color_override("font_outline_color", INK)
+		big.add_theme_constant_override("outline_size", 6)
+		_big = big
+		_big.modulate.a = 0.0
+	if _big:
 		_canvas.add_child(_big)
 	var band_top := SCREEN.y - BOTTOM_BAR
 	_portrait = TextureRect.new()
