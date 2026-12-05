@@ -301,8 +301,15 @@ func _check_spawns_are_free(world: Node) -> void:
 		for i in 3:
 			await get_tree().physics_frame
 		var marker: Marker2D = world.region.get_spawn(target[1])
-		if marker == null or world.player.test_move(Transform2D(0.0, marker.global_position), Vector2.ZERO):
-			stuck.append(key)
+		if marker == null:
+			stuck.append(key + " (no such spot)")
+		elif world.player.test_move(Transform2D(0.0, marker.global_position), Vector2.ZERO):
+			# name what's in the way, so a failure says where to look
+			var saved: Vector2 = world.player.global_position
+			world.player.global_position = marker.global_position
+			var hit: KinematicCollision2D = world.player.move_and_collide(Vector2(0, 0.01), true)
+			world.player.global_position = saved
+			stuck.append("%s (in %s at %s)" % [key, hit.get_collider().name if hit else "?", str(GameClock.minutes)])
 	check(targets.size() > 20, "checked %d arrival spots" % targets.size())
 	check(stuck.is_empty(), "no arrival spot is inside a tree or wall (%s)" % ", ".join(stuck))
 	world._enter_region(Park.HOME_REGION, Park.HOME_SPAWN)
