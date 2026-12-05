@@ -74,6 +74,9 @@ const FEATURES := [
 	# the camp is on its north bank.
 	["glen_aulin", "Places/TuolumneFalls", "Places/WhiteCascade", 305.0, 45.0],
 	["glen_aulin", "Places/WhiteCascade", "Places/GlenAulinHighSierraCamp", 0.0, 45.0],
+	# Cathedral Lakes: the upper lake sits south-east of the lower one, up
+	# the JMT toward Cathedral Pass.
+	["cathedral_lakes", "Places/LowerCathedralLake", "Places/UpperCathedralLake", 145.0, 40.0],
 	# McGee Lake: the trail runs south-west to Raisin Lake; Polly Dome Lakes
 	# are east of the Murphy Creek junction, Tuolumne Peak west of the trail.
 	["mcgee_lake", "Places/McGeeLake", "Places/RaisinLake", 215.0, 45.0],
