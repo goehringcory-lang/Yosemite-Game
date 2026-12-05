@@ -291,6 +291,7 @@ func _ready() -> void:
 		_fit_camera()
 		_settle_view()
 		_unstick_player()
+		stream.reanchor()
 	Achievements.settle()
 	player.apply_look() # the look saved with the game just loaded, if any
 	hud.bind_player(player)

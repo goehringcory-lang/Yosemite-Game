@@ -145,6 +145,14 @@ func _on_region_changed(r: Region) -> void:
 	_paid = 0.0
 
 
+## Starts the walk again from where the player stands now. A loaded game
+## puts them back where they were after the area was entered: measured from
+## the spot they were first set down on, every load of a save made far along
+## a corridor moved the clock on by that much of the walk.
+func reanchor() -> void:
+	_on_region_changed(world.region)
+
+
 func _physics_process(_delta: float) -> void:
 	if _corridor == null or world.region != _corridor or GameClock.paused:
 		return

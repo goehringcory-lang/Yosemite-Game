@@ -63,7 +63,11 @@ func refresh() -> void:
 	for happening: Dictionary in Happenings.here_now(_region.region_id):
 		want[happening.id] = happening
 	for id: String in figures.keys():
-		if not want.has(id) or not is_instance_valid(figures[id]):
+		# never someone you're talking to: staying to watch passes the time,
+		# their hours can end in the middle of it, and taking them away then
+		# left the talk open for good (the next look takes them)
+		var figure = figures[id]
+		if not is_instance_valid(figure) or (not want.has(id) and not figure._busy):
 			_drop(figures, id)
 	for id: String in things.keys():
 		if not want.has(id) or Happenings.has_found(id) or not is_instance_valid(things[id]):

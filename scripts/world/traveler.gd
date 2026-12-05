@@ -290,6 +290,9 @@ func line_now() -> String:
 
 
 func interact(player: Player) -> void:
+	# (fading out for the day: a talk begun now was cut off when they went)
+	if _leaving:
+		return
 	_talking = true
 	_last_emote = ""
 	velocity = Vector2.ZERO
