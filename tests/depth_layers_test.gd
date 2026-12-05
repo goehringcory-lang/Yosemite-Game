@@ -39,7 +39,10 @@ func _ready() -> void:
 
 func test_layout(world: Node) -> void:
 	await world.go_to_region("mariposa_grove", "arrival")
+	var t0 := Time.get_ticks_usec()
 	var a := DepthLayers.lay_out(world.region)
+	var took := (Time.get_ticks_usec() - t0) / 1000.0
+	check(took < 30.0, "laying out Mariposa Grove's near clumps is quick (%.1f ms)" % took)
 	var b := DepthLayers.lay_out(world.region)
 	check(a.size() > 20, "Mariposa Grove's woods have near clumps (%d)" % a.size())
 	check(str(a) == str(b), "laid out the same every time")
@@ -47,6 +50,13 @@ func test_layout(world: Node) -> void:
 	for c in a:
 		kinds[c.kind] = true
 	check(kinds.has(DepthLayers.Kind.TREES), "some are firs")
+	var depth := world.get_node("DepthLayers") as DepthLayers
+	var slowest := 0.0
+	for c in a.slice(0, 12):
+		var t1 := Time.get_ticks_usec()
+		depth._picture(c)
+		slowest = maxf(slowest, (Time.get_ticks_usec() - t1) / 1000.0)
+	check(slowest < 15.0, "putting a clump's picture together is quick (slowest %.1f ms)" % slowest)
 	await world.go_to_region("tuolumne_meadows", "arrival")
 	check(DepthLayers.lay_out(world.region).size() > 10, "Tuolumne has some too")
 	await world.go_to_region("guardian_cabin", "arrival")
