@@ -7,6 +7,8 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_unlit"]
 shader = ExtResource("5_unlit")
+shader_parameter/lag = 0.12
+shader_parameter/anchor = 1536.0
 
 [node name="SunriseSkyline" type="Node2D"]
 y_sort_enabled = true

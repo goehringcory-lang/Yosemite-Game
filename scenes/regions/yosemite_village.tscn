@@ -1429,7 +1429,7 @@ script = ExtResource("4_58pbq")
 y_sort_enabled = true
 
 [node name="WelcomeCenter" type="StaticBody2D" parent="Entities" unique_id=1288546399]
-position = Vector2(1808, 704)
+position = Vector2(2064, 704)
 collision_mask = 0
 script = ExtResource("5_u8m40")
 title = "Yosemite Valley Welcome Center"
@@ -1453,7 +1453,7 @@ position = Vector2(0, -35.08)
 shape = SubResource("RectangleShape2D_vtj1a")
 
 [node name="YosemiteMuseum" type="StaticBody2D" parent="Entities" unique_id=1907354742]
-position = Vector2(2064, 704)
+position = Vector2(1808, 704)
 collision_mask = 0
 script = ExtResource("5_u8m40")
 title = "Yosemite Museum"
@@ -9058,13 +9058,13 @@ position = Vector2(2352, 1072)
 position = Vector2(2320, 752)
 
 [node name="yosemite_museum" type="Marker2D" parent="Markers" unique_id=1906707747]
-position = Vector2(2064, 752)
+position = Vector2(1808, 752)
 
 [node name="ranger_station" type="Marker2D" parent="Markers" unique_id=1383476784]
 position = Vector2(2544, 752)
 
 [node name="welcome_center" type="Marker2D" parent="Markers" unique_id=883635303]
-position = Vector2(1808, 752)
+position = Vector2(2064, 752)
 
 [node name="post_office" type="Marker2D" parent="Markers" unique_id=1542345753]
 position = Vector2(2768, 752)
@@ -9263,14 +9263,14 @@ area = Vector2(56, 12)
 
 [node name="WelcomeCenterGlow" type="Sprite2D" parent="." unique_id=1867766006]
 z_index = 4
-position = Vector2(1712, 572)
+position = Vector2(1968, 572)
 texture = ExtResource("135_1rmpi")
 centered = false
 script = ExtResource("136_ofqms")
 
 [node name="MuseumGlow" type="Sprite2D" parent="." unique_id=858053171]
 z_index = 4
-position = Vector2(1980, 572)
+position = Vector2(1724, 572)
 texture = ExtResource("137_gaiya")
 centered = false
 script = ExtResource("136_ofqms")

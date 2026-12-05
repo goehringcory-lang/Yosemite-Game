@@ -17,6 +17,27 @@ global uniform vec3 sun_light;
 uniform vec4 hide = vec4(0.0);
 uniform float hide_soft = 0.0;
 
+// The far mountains hang back as you walk: the painting slides along with
+// the view by [lag] of the camera's movement across (a sliver: they are
+// miles off), measured from [anchor], the spot (in the sprite's pixels)
+// where the camera's middle shows the painting where it hangs. With the
+// anchor at the map's middle and the painting as wide as the map, the
+// view never reaches past its ends. 0 hangs it still (Mount Hoffmann, whose
+// reflection in May Lake must stay under it). In half pixels, so it moves
+// on the screen's own grid.
+uniform float lag = 0.0;
+uniform float anchor = 0.0;
+// The game's screen in art pixels.
+uniform vec2 screen_size = vec2(960.0, 540.0);
+
+varying vec2 local;
+varying vec4 tint;
+
+void vertex() {
+	local = VERTEX;
+	tint = COLOR;
+}
+
 float bayer4(vec2 p) {
 	ivec2 i = ivec2(mod(p, 4.0));
 	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
@@ -31,6 +52,15 @@ void fragment() {
 		if (inside > 0.0 && bayer4(floor(q / 2.0)) < clamp(inside / hide_soft, 0.0, 1.0)) {
 			discard;
 		}
+	}
+	if (lag > 0.0) {
+		float cam = local.x - (SCREEN_UV.x - 0.5) * screen_size.x;
+		float shift = round((cam - anchor) * lag * 2.0) / 2.0;
+		vec2 uv = UV - vec2(shift * TEXTURE_PIXEL_SIZE.x, 0.0);
+		if (uv.x < 0.0 || uv.x > 1.0) {
+			discard;
+		}
+		COLOR = texture(TEXTURE, uv) * tint;
 	}
 	COLOR.rgb /= 1.0 + sun_light;
 }

@@ -183,12 +183,6 @@ WALLS: dict[str, Wall] = {
         "assets/sprites/valley/upper_pines_wall.png",
         [Look((37.7318, -119.5650, 1024.0), azimuth=180.0, scale=1.6, facing="south", squash=1.7)],
         base_z=1220.0, seed=109),
-    # Happy Isles: Half Dome over the shoulders at the mouth of the Merced's canyon
-    "happy_isles": Wall(
-        "assets/sprites/valley/happy_isles_wall.png",
-        [Look(HALF_DOME + (1616.0,), toward=WASHINGTON_COLUMN + (1100.0,), eye_at=(37.7400, -119.5705), eye=30.0,
-              depth=9000.0, fit_span=1400.0, res=3.0)],
-        base_z=1225.0, seed=110),
     # Tenaya Creek: Washington Column and the wall north of the creek
     "tenaya_creek": Wall(
         "assets/sprites/valley/tenaya_wall.png",

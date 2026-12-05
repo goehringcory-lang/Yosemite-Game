@@ -242,6 +242,7 @@ func _ready() -> void:
 	add_child(RoomLight.new())
 	add_child(GraphicsWatch.new())
 	add_child(framing)
+	add_child(DepthLayers.new())
 	add_child(backdrop)
 	# The camera eases to its limits, so when a seam opens the view over the
 	# edge (or closes it) it pans there instead of jumping.

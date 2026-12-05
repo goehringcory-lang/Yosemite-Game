@@ -70,6 +70,7 @@ static func colors(rock_key: String, pal: Dictionary) -> Dictionary:
 	out["chalk"] = _light(Color("f5eee0"), tint, minf(lum + 0.1, 1.1))
 	out["tint"] = tint
 	out["lum"] = lum
+	out["hour"] = float(pal.get("hour", 12.0))
 	out["ramp"] = _ramp(out)
 	return out
 
@@ -521,18 +522,41 @@ static func _ragged_edge(im: Image, c: Dictionary, rng: RandomNumberGenerator, s
 	edge.resize(h)
 	var y := 0
 	var ex := w - 12
+	# An arete, not torn paper: longer runs of straight edge, each stepped a
+	# few pixels in or out from the last.
 	while y < h:
-		var run := rng.randi_range(5, 18)
-		ex = clampi(ex + rng.randi_range(-5, 5), w - 26, w - 3)
+		var run := rng.randi_range(24, 90)
+		var step := rng.randi_range(1, 3) * (1 if rng.randf() < 0.5 else -1)
+		ex = clampi(ex + step, w - 26, w - 3)
 		for k in run:
 			if y + k < h:
-				edge[y + k] = ex + (1 if k % 6 == 0 else 0)
+				edge[y + k] = ex
 		y += run
+	# The morning sun comes from the east, the right (as ClimbLight lights
+	# the wall), and catches the arete in a bright rim; after noon it's the
+	# far side of the corner, so the edge turns into shade instead of being
+	# outlined.
+	var hour: float = c.get("hour", 12.0)
+	var lit_rim: bool = Sun.direction(hour).x > 0.2 and Sun.daylight(hour) > 0.3
 	for yy in h:
 		var e := edge[yy]
 		im.fill_rect(Rect2i(e, yy, w - e, 1), Color(0.082, 0.078, 0.11, 0))
-		im.fill_rect(Rect2i(maxi(e - 4, 0), yy, 3, 1), tone(c, 3.6))
-		im.set_pixel(maxi(e - 1, 0), yy, c.seam.darkened(0.3))
+		# A step's underside is a shadow; its top a lit sill.
+		var stepped_out := yy > 0 and edge[yy - 1] < e
+		var stepped_in := yy > 0 and edge[yy - 1] > e
+		# Always a 2 px turn just inside the edge, a step darker than the
+		# face, so the wall stands off a pale far cliff at noon.
+		im.fill_rect(Rect2i(maxi(e - 4, 0), yy, 2, 1), tone(c, 1.6))
+		if lit_rim:
+			im.fill_rect(Rect2i(maxi(e - 2, 0), yy, 1, 1), tone(c, 3.4))
+			im.set_pixel(maxi(e - 1, 0), yy, tone(c, 4.4))
+		else:
+			im.fill_rect(Rect2i(maxi(e - 2, 0), yy, 1, 1), tone(c, 1.2))
+			im.set_pixel(maxi(e - 1, 0), yy, tone(c, 0.9))
+		if stepped_out:
+			im.fill_rect(Rect2i(edge[yy - 1] - 2, yy, e - edge[yy - 1] + 2, 1), tone(c, 3.0 if lit_rim else 1.4))
+		elif stepped_in:
+			im.fill_rect(Rect2i(maxi(e - 3, 0), yy, 3, 1), tone(c, 0.6))
 	return edge
 
 
@@ -1085,7 +1109,10 @@ static func _crack_line(im: Image, c: Dictionary, a: Vector2, b: Vector2) -> voi
 
 
 ## A belay ledge: a rough shelf with a lit, uneven top, a chipped front, a dark
-## underside, rubble and a tuft or two. At the top it carries the anchor.
+## underside, rubble and a tuft or two, and its shadow on the wall below. It
+## is a real ledge, not a rule across the wall: a main shelf under the belay
+## and the line, broken off short of the wall's edge, and a stub or two of
+## the same break further along. At the top it carries the anchor.
 static func _ledge(im: Image, c: Dictionary, rng: RandomNumberGenerator, y: int, e: int, is_top: bool, style: String) -> void:
 	var top_col := tone(c, 3.6)
 	var face := tone(c, 2.1)
@@ -1094,23 +1121,22 @@ static func _ledge(im: Image, c: Dictionary, rng: RandomNumberGenerator, y: int,
 		top_col = tone(c, 4.5)
 		face = tone(c, 3.2)
 		low = tone(c, 2.2)
-	for x in range(0, e):
-		var jy := int(P.smooth_noise(x * 0.09, 1.0, 6) * 3.0)
-		var thick := 5 + int(P.smooth_noise(x * 0.06, 4.0, 7) * 4.0)
-		P.px(im, x, y + jy - 1, c.seam)
-		P.px(im, x, y + jy, top_col)
-		P.px(im, x, y + jy + 1, top_col.darkened(0.08))
-		P.rect(im, x, y + jy + 2, 1, thick - 2, face)
-		P.px(im, x, y + jy + 2, tone(c, 3.0))
-		P.px(im, x, y + jy + thick, low)
-		P.px(im, x, y + jy + thick + 1, c.deep)
-		P.px(im, x, y + jy + thick + 2, Color(0.082, 0.078, 0.11, 0.3))
-		if P.noise(x, 3, 9) < 0.06:
-			P.px(im, x, y + jy + 3, c.seam)
-	# The ledge's shadow on the wall below it, deeper where the ledge is.
-	ClimbGranite.shadow_below(im, 0, e, y + 7, 11.0, y)
+	# The main shelf runs under the belayer, the anchor and the whole line;
+	# the stubs keep the break going toward the edges.
+	var right := mini(e - 12, int(L.GRID_X + 5 * L.COL_W) + 8 + rng.randi_range(0, 40))
+	var spans: Array[Vector2i] = [Vector2i(int(L.GRID_X) - 30 - rng.randi_range(0, 70), right)]
+	var stub_r := spans[0].x - rng.randi_range(6, 20)
+	var stub_l := maxi(stub_r - rng.randi_range(12, 50), 2)
+	if stub_r - stub_l >= 12 and rng.randf() < 0.75:
+		spans.append(Vector2i(stub_l, stub_r))
+	var far_l := right + rng.randi_range(10, 18)
+	var far_r := mini(far_l + rng.randi_range(14, 34), e - 10)
+	if far_r - far_l >= 12:
+		spans.append(Vector2i(far_l, far_r))
+	for span: Vector2i in spans:
+		_ledge_span(im, c, span.x, span.y, y, top_col, face, low)
 	for i in 5:
-		var x := rng.randi_range(4, maxi(e - 10, 6))
+		var x := rng.randi_range(spans[0].x + 4, maxi(spans[0].y - 10, spans[0].x + 6))
 		P.rect(im, x, y - 2, rng.randi_range(2, 3), 2, tone(c, 2.6))
 		P.px(im, x, y - 2, tone(c, 3.6))
 	if is_top:
@@ -1120,6 +1146,40 @@ static func _ledge(im: Image, c: Dictionary, rng: RandomNumberGenerator, y: int,
 			P.rect(im, bx, y - 3, 3, 3, Color("bdb8ae"))
 			P.px(im, bx, y - 3, Color("f5eee0"))
 			P.px(im, bx + 1, y - 1, Color("47464d"))
+
+
+## One piece of ledge from [param x0] to [param x1]: it thins and its lip
+## rolls down toward both ends, where it breaks off into the face.
+static func _ledge_span(im: Image, c: Dictionary, x0: int, x1: int, y: int, top_col: Color, face: Color, low: Color) -> void:
+	var w := float(maxi(x1 - x0, 1))
+	for x in range(maxi(x0, 0), mini(x1, im.get_width())):
+		var end_t := minf(float(x - x0), float(x1 - x)) / minf(14.0, w * 0.5)
+		var taper := clampf(end_t, 0.0, 1.0)
+		taper = taper * taper * (3.0 - 2.0 * taper)
+		# The shelf wanders up and down along its length, and is deeper in
+		# some places than others, as a real break in the rock is.
+		# ...and steps a few pixels up or down every so often.
+		# (Not where the belayer stands or you top out.)
+		var stepped := int(P.noise(x / 90, 5, y) * 7.0) - 3
+		if x > int(L.GRID_X) - 40 and x < int(L.GRID_X + 5 * L.COL_W):
+			stepped = 0
+		var jy := int(P.smooth_noise(x * 0.09, 1.0, 6) * 3.0 + P.smooth_noise(x * 0.022, float(y % 17), 3) * 4.0 - 2.0) + stepped + int((1.0 - taper) * 3.0)
+		var thick := maxi(int((4 + int(P.smooth_noise(x * 0.05, 4.0, 7) * 6.0)) * (0.35 + 0.65 * taper)), 2)
+		P.px(im, x, y + jy - 1, c.seam)
+		P.px(im, x, y + jy, top_col)
+		P.px(im, x, y + jy + 1, top_col.darkened(0.08))
+		P.rect(im, x, y + jy + 2, 1, maxi(thick - 2, 0), face)
+		P.px(im, x, y + jy + 2, tone(c, 3.0))
+		P.px(im, x, y + jy + thick, low)
+		P.px(im, x, y + jy + thick + 1, c.deep)
+		if P.noise(x, 3, 9) < 0.06:
+			P.px(im, x, y + jy + 3, c.seam)
+	# The break's ends: a dark notch where the shelf meets the face.
+	for x in [x0, x1 - 1]:
+		if x >= 0 and x < im.get_width():
+			P.rect(im, x, y + 1, 1, 4, c.seam)
+	# Its shadow on the wall below, deeper where the ledge is.
+	ClimbGranite.shadow_below(im, x0 + 2, x1 - 2, y + 7, 10.0, y + x0)
 
 
 static func _hold(im: Image, c: Dictionary, rng: RandomNumberGenerator, p: Vector2i, hold: Dictionary, base: int, style: String) -> void:

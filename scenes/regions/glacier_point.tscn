@@ -30,7 +30,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_4.png" id="28_ky2ds"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_5.png" id="29_rdtjj"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_11.png" id="30_x3k02"]
-[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="31_ebuve"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/trail_post.png" id="32_rw7kg"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/sentinel_jeffrey.png" id="33_f0afn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/gp_jeffrey_a.png" id="34_vbqy8"]
@@ -3038,12 +3037,29 @@ shape = SubResource("RectangleShape2D_ommyi")
 position = Vector2(1392, 2112)
 label = "Sentinel Dome Trailhead"
 
-[node name="LedgeTrail" parent="Entities" unique_id=1398216798 instance=ExtResource("31_ebuve")]
+[node name="LedgeTrailSign" type="StaticBody2D" parent="Entities" unique_id=1398216798]
 position = Vector2(2352, 864)
-label = "Ledge Trail, down to Curry Village"
-target_region = "curry_village"
-target_spawn = "ledge_trailhead"
-minutes = 120
+collision_mask = 0
+script = ExtResource("8_1wt5o")
+title = "The Ledge Trail (closed)"
+text = "The old Ledge Trail, built in 1872, dropped straight down the gully beside the Glacier Point Apron to Curry Village: 3,200 feet in about a mile and a half, the quickest way off the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. Take the Four Mile Trail down, or the Panorama Trail past the falls."
+
+[node name="Sprite" type="Sprite2D" parent="Entities/LedgeTrailSign" unique_id=684080084]
+texture = ExtResource("9_c8gah")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="Entities/LedgeTrailSign" unique_id=1635679464]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_vrlkt")
+
+[node name="Hitbox" type="Area2D" parent="Entities/LedgeTrailSign" unique_id=917028252]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/LedgeTrailSign/Hitbox" unique_id=1447605561]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_tw5gq")
 
 [node name="FourMileSign" type="StaticBody2D" parent="Entities" unique_id=1223428329]
 position = Vector2(1264, 1152)
@@ -3098,7 +3114,7 @@ position = Vector2(368, 704)
 collision_mask = 0
 script = ExtResource("8_1wt5o")
 title = "Sentinel Creek"
-text = "The creek runs off the rim just north of here as Sentinel Fall, which drops nearly 2,000 feet in steps in spring and is gone by midsummer."
+text = "Sentinel Creek gathers its snowmelt in the forest around Sentinel Dome and runs north for the rim, where it leaps as Sentinel Fall beside Sentinel Rock: nearly 2,000 feet in steps in spring, gone by midsummer."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SentinelCreekSign" unique_id=2001321176]
 texture = ExtResource("9_c8gah")
