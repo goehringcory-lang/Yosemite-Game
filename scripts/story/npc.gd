@@ -130,6 +130,15 @@ var _rest_facing := Vector2i.ZERO
 var _nod := 0.0
 ## Bits of business (IdleHabits) still to play: [[col, seconds], ...].
 var _beats: Array = []
+## Sitting on the ground (by a fire, on a porch, over a meal: see
+## _wants_seat), and the moment spent getting down or up (CROUCH shows).
+var _seated := false
+var _sit_shift := 0.0
+var _seat_check := 0.0
+## Carrying a box on the way to work (IdleHabits.HAULERS).
+var _hauling := false
+## A stroke of the axe landing: the figure dips a pixel for a moment.
+var _impact := 0.0
 var _glances := 0
 ## A chat with someone standing beside them (see _chat).
 var _chat_with: NPC
@@ -205,6 +214,12 @@ const TALK_PER_LETTER := 0.04
 const TALK_MIN := 0.6
 const TALK_MAX := 2.6
 const TALK_FPS := 7.0
+## What they sit down for, and how long getting down (or up) takes.
+const SEATS := ["fire", "porch", "meal"]
+const SIT_SHIFT := 0.16
+## Snow lying deeper than this keeps them standing round the fire.
+const SIT_SNOW := 0.3
+const IMPACT_TIME := 0.08
 
 
 func _notification(what: int) -> void:
@@ -321,12 +336,21 @@ func _idle_life(delta: float) -> void:
 		_nod = maxf(_nod - delta, 0.0)
 		if _nod == 0.0 and _sprite:
 			_sprite.position.y = 0.0
+	if _impact > 0.0:
+		_impact = maxf(_impact - delta, 0.0)
+		if _impact == 0.0 and _sprite:
+			_sprite.position.y = 0.0
+	_sit_shift = maxf(_sit_shift - delta, 0.0)
 	_chat_rest = maxf(_chat_rest - delta, 0.0)
 	if _sprite == null or not visible:
 		return
 	var standing := velocity == Vector2.ZERO and _route.is_empty()
 	if standing:
 		_walking = false
+	_seat_check -= delta
+	if _seat_check <= 0.0 or (_seated and (not standing or _talking)):
+		_seat_check = 0.5
+		_set_seated(_wants_seat(standing))
 	_show_frame()
 	if _talking:
 		return
@@ -355,10 +379,20 @@ func _idle_life(delta: float) -> void:
 			_glance_back = Vector2i.ZERO
 			_glance = _rng.randf_range(GLANCE_MIN, GLANCE_MAX)
 			_glances += 1
-			if _glances % GLANCES_PER_HABIT == 0 and not _dozing and _pose_left == 0.0 and character:
+			var gear := _gear()
+			var every := 1 if gear != null else GLANCES_PER_HABIT
+			if _glances % every == 0 and not _dozing and not _seated and _pose_left == 0.0 and character:
 				_beats = Routines.beats_for(activity(), _rng)
 				if _beats.is_empty():
 					_beats = IdleHabits.beats_for(character.id, _rng)
+				if IdleHabits.needs_gear(_beats):
+					if gear == null:
+						_beats = [IdleHabits.STRETCH[0].duplicate()]
+					else:
+						# turned to the block or the pot while they work it
+						_glance_back = facing
+						_face(gear.global_position - global_position)
+						_glance = _beats_time() + 0.4
 				_next_beat()
 		else:
 			_glance_back = facing
@@ -381,7 +415,74 @@ func _next_beat() -> void:
 	var beat: Array = _beats.pop_front()
 	_pose_col = int(beat[0])
 	_pose_left = float(beat[1])
+	if _pose_col == CharacterSheet.Col.CHOP_DOWN:
+		# the stroke lands: a dip, chips off the block and its knock
+		_impact = IMPACT_TIME
+		if _sprite:
+			_sprite.position.y = 1.0
+		var props := get_node_or_null("ActivityProps") as ActivityProps
+		if props:
+			props.chop()
 	_show_frame()
+
+
+## True while they keep their post (always, for people who stand about a
+## spot; Travelers only at a stop of their day).
+func at_post() -> bool:
+	return true
+
+
+## Where their gear (ActivityProps) goes beside: their spot.
+func gear_base() -> Vector2:
+	return _home
+
+
+## Seconds the business still to play takes.
+func _beats_time() -> float:
+	var total := _pose_left
+	for beat: Array in _beats:
+		total += float(beat[1])
+	return total
+
+
+## The gear set out at their post (a chopping block, a pot) if it's out now.
+func _gear() -> Node2D:
+	var props := get_node_or_null("ActivityProps") as ActivityProps
+	if props == null:
+		return null
+	var prop := props.ground_prop()
+	if prop != ActivityProps.Prop.CAMP_POT and prop != ActivityProps.Prop.CHOP_BLOCK:
+		return null
+	return props.ground_sprite()
+
+
+## True if they'd sit down on the ground now: standing about at a fire, on a
+## porch or over a meal (SEATS), not talking with you, not in snow by a
+## fire, with the pose on their sheet. The reviewed Native characters keep
+## to what was reviewed: they stand.
+func _wants_seat(standing: bool) -> bool:
+	if not standing or _talking or character == null or _sprite == null:
+		return false
+	if character.id in IdleHabits.REVIEWED or not CharacterSheet.has_acted(_sprite.texture):
+		return false
+	var doing := activity()
+	if doing not in SEATS:
+		return false
+	if doing != "porch" and _region_of != null and not _region_of.indoors \
+			and Seasons.snow_now(-1.0, _region_of.region_id) > SIT_SNOW:
+		return false
+	return true
+
+
+## Sits down (or gets up), crouching on the way for a moment.
+func _set_seated(seated: bool) -> void:
+	if seated == _seated:
+		return
+	_seated = seated
+	# getting up to talk to you is quick: no crouch then
+	_sit_shift = SIT_SHIFT if seated or not _talking else 0.0
+	_beats.clear()
+	_pose_left = 0.0
 
 
 ## You, if you're about and free to wander (not in a conversation or a
@@ -571,8 +672,13 @@ func _greet_friend() -> bool:
 	_glance_back = Vector2i.ZERO
 	_face(player.global_position - global_position)
 	_update_frame(false)
-	_pose_col = CharacterSheet.Col.ARMS_UP
-	_pose_left = WAVE_TIME
+	if character.id not in IdleHabits.REVIEWED and CharacterSheet.has_acted(_sprite.texture):
+		# a hand up, waved
+		_beats = IdleHabits.WAVE.duplicate(true)
+		_next_beat()
+	else:
+		_pose_col = CharacterSheet.Col.ARMS_UP
+		_pose_left = WAVE_TIME
 	_noticing = true
 	_noticed_at = _clock
 	_end_chat()
@@ -825,11 +931,33 @@ func _go_to(spot_name: String) -> void:
 		_route = PackedVector2Array([at])
 	_stuck_time = 0.0
 	_wait = 0.0
+	_hauling = _hauls_to(spot_name)
+
+
+## True if they carry a box on the way to [param spot_name]: a hauler
+## (IdleHabits.HAULERS) going about their work in the working day (not to a
+## meal, a fire or a porch).
+func _hauls_to(spot_name: String) -> bool:
+	if character == null or _sprite == null or not CharacterSheet.has_acted(_sprite.texture):
+		return false
+	if not IdleHabits.is_hauler(character.id) or _heading_home:
+		return false
+	if GameClock.minutes < 7 * 60 or GameClock.minutes >= 18 * 60:
+		return false
+	for stop: Array in _stops:
+		if stop[1] == spot_name:
+			return stop.size() < 3 or str(stop[2]) in ["work", ""]
+	return false
 
 
 ## The end of a walk: at a stop they stroll about it; at home time they go in.
 func _arrive() -> void:
 	velocity = Vector2.ZERO
+	if _hauling:
+		# the box set down
+		_hauling = false
+		_pose_col = CharacterSheet.Col.CROUCH
+		_pose_left = 0.35
 	_face_stop()
 	_update_frame(false)
 	_wait = _rng.randf_range(1.0, 4.0)
@@ -925,6 +1053,9 @@ func roam_radius() -> float:
 		return 0.0
 	var doing := activity()
 	if doing != "" and not Routines.ACTIVITIES.get(doing, {}).get("stroll", true):
+		return 0.0
+	if _gear() != null:
+		# working at the block or the pot: they stay by it
 		return 0.0
 	if character == null or character.visitor:
 		return wander_radius
@@ -1044,11 +1175,17 @@ func _show_frame() -> void:
 		return
 	var col: int = CharacterSheet.Col.STAND
 	if _walking:
-		col = CharacterSheet.WALK[int(_walk_time / (FRAME_TIME / 2.0)) % CharacterSheet.WALK.size()]
+		var cycle: Array = CharacterSheet.HAUL_WALK if _hauling else CharacterSheet.WALK
+		col = cycle[int(_walk_time / (FRAME_TIME / 2.0)) % cycle.size()]
 	elif _pose_left > 0.0:
 		col = _pose_col
 	elif _speaking > 0.0:
 		col = CharacterSheet.Col.TALK if int(_speaking * TALK_FPS) % 2 == 0 else CharacterSheet.Col.STAND
+	elif _sit_shift > 0.0:
+		col = CharacterSheet.Col.CROUCH
+	elif _seated:
+		var eyes_shut := _dozing or _nod > 0.0 or CharacterSheet.blinking(_clock, _name_hash)
+		col = CharacterSheet.Col.SIT_BLINK if eyes_shut else CharacterSheet.Col.SIT
 	elif _dozing or _nod > 0.0 or CharacterSheet.blinking(_clock, _name_hash):
 		col = CharacterSheet.Col.BLINK
 	elif CharacterSheet.breathing(_clock, _name_hash):
@@ -1058,7 +1195,7 @@ func _show_frame() -> void:
 	_last_col = col
 	_last_facing = facing
 	var cols := _sprite.hframes
-	var c := col if col < cols else int(CharacterSheet.FALLBACK.get(col, CharacterSheet.Col.STAND))
+	var c := CharacterSheet.column_of(cols, col)
 	var row := 0 if facing == Vector2i.DOWN else (1 if facing == Vector2i.UP else (2 if facing == Vector2i.LEFT else 3))
 	var next_frame := row * cols + c
 	if _sprite.frame != next_frame:

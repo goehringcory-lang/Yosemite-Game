@@ -1,61 +1,99 @@
 class_name TitleScreen
 extends Control
-## The first screen: the game's name over a painted view of the Valley, and
-## Continue and Load game (when there is a save), New Game (by way of the
-## character screen, CharacterCreator), Settings, Credits and Quit. Up/Down choose, E (A) or Enter selects. Continue carries
-## on the game saved most recently; Load game and New Game open the pause
-## menu's Saves page on its own, to pick one of the save slots; Settings opens
-## its Settings page (with Controls inside); Credits opens the credits.
+## The first screen: the game's name over Tunnel View at the end of the day,
+## and Continue and Load game (when there is a save), New Game (by way of the
+## character screen, CharacterCreator), Settings, Credits and Quit. Up/Down
+## choose, E (A) or Enter selects. Continue carries on the game saved most
+## recently; Load game and New Game open the pause menu's Saves page on its
+## own, to pick one of the save slots; Settings opens its Settings page (with
+## Controls inside); Credits opens the credits.
 ##
-## Behind it all is a pixel painting of the Valley (assets/ui/title_background.png):
-## El Capitan, Half Dome far off, Bridalveil Fall, which shimmers. Small
-## clouds drift over it and now and then a pair of ravens glides across
-## (TitleSky). On opening, the picture fades up, the logo drops in, and the
-## menu fades in under it; any key finishes that at once.
+## Behind it all is the view from Tunnel View painted from the real terrain
+## (VistaPicture, assets/vistas/vista_tunnel_view), lit for golden hour in
+## the season of the last game saved: its clouds drift, Bridalveil runs, the
+## light breathes a little, and now and then a pair of ravens glides across
+## (TitleSky). The first time it opens, the pixel wipe opens on El Capitan,
+## the view pans slowly across to the valley's notch and stops; the drawn
+## logo (assets/ui/logo.png, tools/ui/make_logo.py) lands, then the menu
+## fades in over the dark slope on the right, with no box, on a dithered
+## shade. Any key finishes that at once. Coming back from a game, it opens
+## at rest. Starting a game fades the logo and menu, and the way in is a
+## LoadingCard (the wipe, a postcard of the park, the hiker walking while
+## the world loads).
 
 const WORLD_SCENE := "res://scenes/world/world.tscn"
 const SCENE := "res://scenes/ui/title_screen.tscn"
 const SCREEN := Vector2(480, 270)
+## The old painting, shown only if the painted view is missing.
 const BACKGROUND := "res://assets/ui/title_background.png"
-## Where Bridalveil Fall is in the background, for the shimmer: the middle of
-## the water at its lip and where it meets the mist, and its half width there.
-const FALL_TOP := Vector2(381.5, 147)
-const FALL_BOTTOM := Vector2(371.5, 186)
-const FALL_HALF_WIDTH := Vector2(1, 1)
+const VIEW := "vista_tunnel_view"
+const LOGO := "res://assets/ui/logo.png"
+## Golden hour, and how far the light breathes either side of it (hours)
+## over BREATHE_TIME seconds. Never a whole day: midday is flat.
+const HOUR := 18.6
+const BREATHE := 0.25
+const BREATHE_TIME := 48.0
+## The view's camera (the panorama's top left, in screen pixels) where the
+## opening pan starts, on El Capitan, and where it comes to rest, with the
+## notch of the valley and Bridalveil left of centre and the dark forested
+## slope under the menu on the right.
+const PAN_FROM := Vector2(0, -30)
+const PAN_TO := Vector2(-72, -12)
+const PAN_TIME := 7.5
 
 enum Option { CONTINUE, NEW_GAME, SETTINGS, CREDITS, QUIT, LOAD }
 const OPTION_NAMES := ["Continue", "New game", "Settings", "Credits", "Quit", "Load game"]
 const HEADING := Color(1, 0.831, 0.541)
 const DIM := Color(0.961, 0.933, 0.878, 0.6)
-const MENU_POS := Vector2(176, 128)
-const MENU_WIDTH := 128.0
+const INK := Color("2b1b2a")
+const SHADE := Color(0.067, 0.059, 0.09)
+const PLUM := Color("1a1220")
+## Continue's save line: warm cream, on a plate of its own.
+const SAVE_LINE := Color("d8c8a8")
+## The menu's top left, over the dark slope on the right.
+const MENU_POS := Vector2(362, 150)
+const MENU_WIDTH := 96.0
+## Where the logo sits, in the sky above El Capitan.
+const LOGO_POS := Vector2(26, 16)
 ## The veil over the painting while a page is open on the title, and how long
 ## the menu takes to step back under it and come forward again.
-const VEIL := Color(0.055, 0.035, 0.03, 0.55)
+const VEIL := Color(0.055, 0.035, 0.03, 0.65)
 const COVER_TIME := 0.14
 const UNCOVER_TIME := 0.22
 ## How far the menu sinks as it steps back (it rises back into place).
 const COVER_DROP := 6.0
+
+## Whether the long opening has played this run: coming back to the title
+## from a game opens it at rest.
+static var opened_before := false
 
 var _options: Array[int] = []
 var _labels: Array[Label] = []
 var _cursor := 0
 var _starting := false
 var _time := 0.0
-var _shimmer: Control
-var _menu: PanelContainer
+var _view: VistaPicture
+var _sky: TitleSky
+var _pan := 1.0
+var _season := 0
+var _menu: VBoxContainer
+var _save_line: Label
+var _scrim: ColorRect
 var _hint: Label
 var _footer: Label
-var _footer_band: PanelContainer
+var _footer_band: Control
+var _version: Label
 var _fade: ColorRect
-var _select_style: StyleBoxTexture
+var _select_style: StyleBox
 var _plain_style: StyleBoxEmpty
 var _pause: PauseMenu
 var _credits: Credits
 ## "Who's arriving?", between picking New Game and the game starting.
 var _creator: CharacterCreator
-## The logo and tagline, which drop in when the screen opens.
+## The logo, which lands when the screen opens.
 var _logo: Control
+var _logo_glint: ShaderMaterial
+var _glint_from := 0.0
 var _intro: Tween
 ## Whether the clock was stopped before the title came up (see _enter_tree).
 var _clock_was_paused := false
@@ -65,6 +103,9 @@ var _clock_was_paused := false
 var _veil: ColorRect
 var _covered := false
 var _cover_tween: Tween
+## The light's hour now (it slides to dusk as a new game begins).
+var _hour := HOUR
+var _dusk := 0.0
 
 
 ## The clock waits while the title is up, and goes back as it was when the
@@ -84,6 +125,7 @@ func _ready() -> void:
 	add_to_group("title_screen")
 	size = SCREEN
 	scale = Vector2(UiScale.FACTOR, UiScale.FACTOR)
+	clip_contents = true
 	Settings.ensure_loaded()
 	Settings.apply(get_window())
 	_build_background()
@@ -95,7 +137,6 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_veil)
 	_build_menu()
-	_play_intro()
 	_pause = PauseMenu.new()
 	_pause.closed.connect(_refresh)
 	_pause.slot_chosen.connect(_on_slot_chosen)
@@ -107,69 +148,127 @@ func _ready() -> void:
 	_credits = Credits.new()
 	_credits.closed.connect(_refresh)
 	add_child(_credits)
+	# the pixel wipe the whole game changes scene with, opening on the view
 	_fade = ColorRect.new()
-	_fade.color = Color.BLACK
+	_fade.color = Color(HUD.WIPE_COLOR, 1.0)
 	_fade.size = SCREEN
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wipe := ShaderMaterial.new()
+	wipe.shader = preload("res://assets/shaders/pixel_wipe.gdshader")
+	wipe.set_shader_parameter("rect_size", SCREEN)
+	_fade.material = wipe
 	add_child(_fade)
-	_intro.tween_property(_fade, "color:a", 0.0, 0.6)
+	_play_intro()
 	Sound.set_ambience("title")
 	_refresh()
 
 
+## The season of the game saved last (spring when there is none), so the
+## valley on the title is the one waiting for you.
+static func last_season() -> int:
+	var slot := SaveManager.latest_slot()
+	if slot <= 0:
+		return 0
+	return int(SaveManager.slot_info(slot).get("season", 0))
+
+
 func _build_background() -> void:
-	var background := TextureRect.new()
-	background.texture = load(BACKGROUND)
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE # the painting is 32px-grade (960x540)
-	background.stretch_mode = TextureRect.STRETCH_SCALE
-	background.size = SCREEN
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	add_child(TitleSky.new())
-	# Drawn on its own node so it stays above the background.
-	_shimmer = Control.new()
-	_shimmer.size = SCREEN
-	_shimmer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shimmer.draw.connect(_draw_shimmer)
-	add_child(_shimmer)
+	_season = last_season()
+	if VistaPicture.has_view(VIEW):
+		_view = VistaPicture.new()
+		_view.size = SCREEN
+		add_child(_view)
+		_view.show_view(VIEW)
+		_light()
+	else:
+		var background := TextureRect.new()
+		background.texture = load(BACKGROUND)
+		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE # the painting is 32px-grade (960x540)
+		background.stretch_mode = TextureRect.STRETCH_SCALE
+		background.size = SCREEN
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(background)
+	_sky = TitleSky.new()
+	_sky.clouds = _view == null # the painted view has clouds of its own
+	add_child(_sky)
 
 
-## The logo: the name in carved gold letters, a deep dark extrusion under
-## them, a lighter gold on the top half of each letter like a sign catching
-## the sun, and a small pixel divider above the tagline.
-const LOGO_TOP := 22.0
-const LOGO_SIZE := 38
-const GOLD_LIGHT := Color("ffd48a")
-const GOLD_DEEP := Color("d8a63b")
-const LOGO_INK := Color("2a1b14")
-const LOGO_EXTRUDE := Color("6b4829")
+## The view's camera at [param t] of the way along the pan (0..1), snapped to
+## the screen's own pixels so the painting never shimmers as it moves.
+func _set_pan(t: float) -> void:
+	_pan = t
+	if _view == null:
+		return
+	var step := 1.0 / float(UiScale.FACTOR)
+	var at := PAN_FROM.lerp(PAN_TO, t)
+	_view.set_camera((at / step).round() * step, 1.0)
 
 
-## Fades the menu up after the logo has dropped into place.
-const INTRO_LOGO_DELAY := 0.35
-const INTRO_LOGO_TIME := 0.8
-const INTRO_MENU_DELAY := 0.9
-const INTRO_MENU_TIME := 0.5
+func _light() -> void:
+	if _view:
+		_view.set_light(_hour, _season, {"clouds": 0.35})
+
+
+## The logo: drawn lettering (not a font), at one art pixel per pixel.
+func _build_title() -> void:
+	_logo = Control.new()
+	_logo.size = SCREEN
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_logo)
+	var art := TextureRect.new()
+	art.name = "Logo"
+	art.texture = load(LOGO)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.position = LOGO_POS
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_logo_glint = ShaderMaterial.new()
+	_logo_glint.shader = preload("res://assets/shaders/logo_glint.gdshader")
+	_logo_glint.set_shader_parameter("logo_size", art.texture.get_size())
+	_logo_glint.set_shader_parameter("clock", -100.0)
+	art.material = _logo_glint
+	_logo.add_child(art)
+
+
+## The opening, the first time: the wipe opens on El Capitan, the view pans
+## to the valley and rests, the logo lands, the menu fades in last. Coming
+## back to the title later it's only the wipe and a quick fade.
+const INTRO_WIPE_TIME := 0.9
+const INTRO_LOGO_DELAY := 2.4
+const INTRO_LOGO_TIME := 0.9
+const INTRO_MENU_DELAY := 3.6
+const INTRO_MENU_TIME := 0.6
 const INTRO_ROW_TIME := 0.2
-const INTRO_ROW_STEP := 0.05
+const INTRO_ROW_STEP := 0.06
+## How far the logo drops into place, in pixels.
+const LOGO_DROP := 6.0
 
 
 func _play_intro() -> void:
+	var long := not opened_before
+	opened_before = true
+	var pace := 1.0 if long else 0.35
 	_logo.modulate.a = 0.0
-	_logo.position.y = -14.0
-	_menu.modulate.a = 0.0
-	_footer_band.modulate.a = 0.0
+	_logo.position.y = -LOGO_DROP
+	for node: CanvasItem in [_menu, _footer_band, _scrim, _version]:
+		node.modulate.a = 0.0
 	_intro = create_tween().set_parallel(true)
-	_intro.tween_property(_logo, "modulate:a", 1.0, INTRO_LOGO_TIME * 0.6).set_delay(INTRO_LOGO_DELAY)
-	_intro.tween_property(_logo, "position:y", 0.0, INTRO_LOGO_TIME).set_delay(INTRO_LOGO_DELAY) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	for node: CanvasItem in [_menu, _footer_band]:
-		_intro.tween_property(node, "modulate:a", 1.0, INTRO_MENU_TIME).set_delay(INTRO_MENU_DELAY)
-	# the lines come in one after another as the frame fades up
+	_intro.tween_property(_fade, "color:a", 0.0, INTRO_WIPE_TIME * (1.0 if long else 0.6))
+	if long:
+		_set_pan(0.0)
+		_intro.tween_method(_set_pan, 0.0, 1.0, PAN_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		_set_pan(1.0)
+	_intro.tween_property(_logo, "modulate:a", 1.0, INTRO_LOGO_TIME * 0.6).set_delay(INTRO_LOGO_DELAY * pace)
+	_intro.tween_method(func(y: float) -> void: _logo.position.y = roundf(y), -LOGO_DROP, 0.0, INTRO_LOGO_TIME) \
+		.set_delay(INTRO_LOGO_DELAY * pace).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for node: CanvasItem in [_menu, _footer_band, _scrim, _version]:
+		_intro.tween_property(node, "modulate:a", 1.0, INTRO_MENU_TIME).set_delay(INTRO_MENU_DELAY * pace)
+	# the lines come in one after another
 	for i in _labels.size():
 		_labels[i].modulate.a = 0.0
 		_intro.tween_property(_labels[i], "modulate:a", 1.0, INTRO_ROW_TIME) \
-			.set_delay(INTRO_MENU_DELAY + 0.1 + i * INTRO_ROW_STEP)
+			.set_delay(INTRO_MENU_DELAY * pace + 0.1 + i * INTRO_ROW_STEP)
+	_glint_from = (INTRO_LOGO_DELAY * pace + INTRO_LOGO_TIME + 0.6)
 
 
 ## True while the logo and menu are still coming in.
@@ -182,124 +281,84 @@ func finish_intro() -> void:
 	if not intro_playing():
 		return
 	_intro.kill()
+	_set_pan(1.0)
 	_logo.modulate.a = 1.0
 	_logo.position.y = 0.0
-	_menu.modulate.a = 1.0
-	_footer_band.modulate.a = 1.0
+	for node: CanvasItem in [_menu, _footer_band, _scrim, _version]:
+		node.modulate.a = 1.0
 	for label in _labels:
 		label.modulate.a = 1.0
 	_fade.color.a = 0.0
+	_glint_from = minf(_glint_from, _time + 0.6)
 
 
-func _logo_label(text: String, color: Color, outline: int, at: Vector2) -> Label:
+func _menu_label(text: String, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", LOGO_SIZE)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", LOGO_INK)
-	label.add_theme_constant_override("outline_size", outline)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = at
-	label.size = Vector2(SCREEN.x, 50)
+	label.add_theme_color_override("font_outline_color", INK)
+	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_color_override("font_shadow_color", Color(SHADE, 0.85))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 1)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
 
 
-func _build_title() -> void:
-	_logo = Control.new()
-	_logo.size = SCREEN
-	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_logo)
-	var name: String = ProjectSettings.get_setting("application/config/name")
-	# the extrusion: the letters stacked downward in dark wood
-	for dy in [4, 3, 2]:
-		_logo.add_child(_logo_label(name, LOGO_EXTRUDE, 8, Vector2(0, LOGO_TOP + dy)))
-	_logo.add_child(_logo_label(name, GOLD_DEEP, 6, Vector2(0, LOGO_TOP)))
-	# the lit top half of each letter, clipped to the upper part of the line
-	var lit := Control.new()
-	lit.clip_contents = true
-	lit.position = Vector2(0, LOGO_TOP)
-	lit.size = Vector2(SCREEN.x, 27)
-	lit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lit.add_child(_logo_label(name, GOLD_LIGHT, 0, Vector2.ZERO))
-	_logo.add_child(lit)
-	# a divider: two gold rules either side of a small diamond
-	var divider := Control.new()
-	divider.position = Vector2(SCREEN.x / 2.0 - 60, LOGO_TOP + 56)
-	divider.size = Vector2(120, 5)
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	divider.draw.connect(func() -> void:
-		for side in [Rect2(0, 2, 52, 1), Rect2(68, 2, 52, 1)]:
-			divider.draw_rect(side.grow(1), LOGO_INK)
-			divider.draw_rect(side, GOLD_DEEP)
-		var d := PackedVector2Array([Vector2(60, -1), Vector2(64, 3), Vector2(60, 7), Vector2(56, 3)])
-		divider.draw_colored_polygon(d, LOGO_INK)
-		divider.draw_colored_polygon(PackedVector2Array([Vector2(60, 0), Vector2(63, 3), Vector2(60, 6), Vector2(57, 3)]), GOLD_LIGHT))
-	_logo.add_child(divider)
-	var tagline := Label.new()
-	tagline.text = ProjectSettings.get_setting("application/config/description")
-	_on_band(tagline, LOGO_TOP + 63, _logo)
-
-
-## Sets [param label] on a carved dark band with brass trim across the picture
-## at [param y], so its letters stay crisp over the painting without a heavy outline.
-func _on_band(label: Label, y: float, parent: Node = self) -> PanelContainer:
-	var band := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.14, 0.09, 0.065, 0.72)
-	style.border_color = Color(0.76, 0.58, 0.3, 0.75)
-	style.border_width_top = 1
-	style.border_width_bottom = 1
-	style.content_margin_left = 10.0
-	style.content_margin_right = 10.0
-	style.content_margin_top = 1.0
-	style.content_margin_bottom = 1.0
-	style.anti_aliasing = false
-	band.add_theme_stylebox_override("panel", style)
-	label.add_theme_color_override("font_outline_color", Color(0.165, 0.106, 0.078))
-	label.add_theme_constant_override("outline_size", 2)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	band.add_child(label)
-	band.position.y = y
-	# centred whenever it knows its width
-	var centre := func() -> void: band.position.x = roundf((SCREEN.x - band.size.x) / 2.0)
-	band.resized.connect(centre)
-	parent.add_child(band)
-	centre.call_deferred()
-	return band
-
-
 func _build_menu() -> void:
-	_select_style = MenuInput.nine_slice("res://assets/ui/select.png", 3.0)
-	_select_style.content_margin_left = 2.0
-	_select_style.expand_margin_top = 1.0
-	_select_style.expand_margin_bottom = 1.0
-	# the bar reaches past the line instead of padding it (see MenuGlide)
-	_select_style.content_margin_top = 0.0
-	_select_style.content_margin_bottom = 0.0
+	# a soft plum shade under the menu, so the words read without a box
+	_scrim = ColorRect.new()
+	_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scrim.position = Vector2(MENU_POS.x - 32, MENU_POS.y - 14)
+	_scrim.size = SCREEN - _scrim.position
+	var shade := ShaderMaterial.new()
+	shade.shader = preload("res://assets/shaders/menu_shade.gdshader")
+	shade.set_shader_parameter("rect_size", _scrim.size)
+	shade.set_shader_parameter("tint", Color(PLUM, 0.55))
+	shade.set_shader_parameter("reach", Vector2(70, 12))
+	_scrim.material = shade
+	add_child(_scrim)
+	# the chosen line: a thin dark plate with a gold edge on its left
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(PLUM, 0.7)
+	plate.border_color = Color(1, 0.78, 0.42)
+	plate.border_width_left = 1
+	plate.anti_aliasing = false
+	plate.content_margin_left = 2.0
+	plate.expand_margin_top = 1.0
+	plate.expand_margin_left = 2.0
+	plate.expand_margin_right = 2.0
+	_select_style = plate
 	_plain_style = StyleBoxEmpty.new()
 	_plain_style.content_margin_left = 2.0
-	_menu = PanelContainer.new()
+	_menu = VBoxContainer.new()
 	_menu.position = MENU_POS
 	_menu.custom_minimum_size.x = MENU_WIDTH
-	# a little more room under the last line, clear of the frame
-	var frame := _menu.get_theme_stylebox("panel").duplicate() as StyleBox
-	frame.content_margin_bottom = 7.0
-	frame.content_margin_top = 5.0
-	_menu.add_theme_stylebox_override("panel", frame)
+	_menu.add_theme_constant_override("separation", 1)
 	add_child(_menu)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 2)
-	_menu.add_child(column)
 	if SaveManager.latest_slot() > 0:
 		_options.append(Option.CONTINUE)
 	if SaveManager.any_save():
 		_options.append(Option.LOAD)
 	_options.append_array([Option.NEW_GAME, Option.SETTINGS, Option.CREDITS, Option.QUIT])
 	for option in _options:
-		var label := Label.new()
-		column.add_child(label)
+		var label := _menu_label("", Color.WHITE)
+		_menu.add_child(label)
 		_labels.append(label)
+		if option == Option.CONTINUE:
+			# where Continue goes: the day and the place of the last save
+			_save_line = _menu_label(continue_line(), SAVE_LINE)
+			_save_line.add_theme_font_size_override("font_size", 8)
+			_save_line.add_theme_constant_override("outline_size", 1)
+			var under := StyleBoxFlat.new()
+			under.bg_color = Color(PLUM, 0.6)
+			under.anti_aliasing = false
+			under.content_margin_left = 12.0
+			under.content_margin_right = 3.0
+			_save_line.add_theme_stylebox_override("normal", under)
+			_save_line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			_save_line.visible = _save_line.text != ""
+			_menu.add_child(_save_line)
 	_hint = Label.new()
 	_hint.add_theme_color_override("font_color", HEADING)
 	_hint.add_theme_color_override("font_outline_color", Color(0.165, 0.106, 0.078))
@@ -309,9 +368,40 @@ func _build_menu() -> void:
 	_hint.position = Vector2(40, 228)
 	_hint.size = Vector2(SCREEN.x - 80, 16)
 	add_child(_hint)
+	# the controls, small, bottom right; the version, small, bottom left
+	_footer_band = Control.new()
+	_footer_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer_band.size = SCREEN
+	add_child(_footer_band)
 	_footer = ButtonHints.new()
-	_footer.add_theme_color_override("font_color", Color(0.961, 0.933, 0.878, 0.8))
-	_footer_band = _on_band(_footer, SCREEN.y - 17)
+	_footer.add_theme_color_override("font_color", Color(0.961, 0.933, 0.878, 0.7))
+	_footer.add_theme_color_override("font_outline_color", INK)
+	_footer.add_theme_constant_override("outline_size", 2)
+	_footer.position = Vector2(6, SCREEN.y - 16)
+	_footer.size = Vector2(200, 12)
+	_footer_band.add_child(_footer)
+	_version = _menu_label(version_text(), Color(0.961, 0.933, 0.878, 0.45))
+	_version.add_theme_font_size_override("font_size", 8)
+	_version.add_theme_constant_override("outline_size", 1)
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_version.size = Vector2(60, 10)
+	_version.position = Vector2(SCREEN.x - 66, SCREEN.y - 13)
+	add_child(_version)
+
+
+## "Summer 4 · Curry Village": where Continue carries on.
+static func continue_line() -> String:
+	var info := SaveManager.slot_info(maxi(SaveManager.latest_slot(), 1))
+	if info.is_empty() or info.get("broken", false):
+		return ""
+	var date := str(info.get("date", "")).get_slice(" (", 0)
+	var place := str(info.get("place", ""))
+	return date if place == "" else "%s  ·  %s" % [date, place]
+
+
+static func version_text() -> String:
+	var v := str(ProjectSettings.get_setting("application/config/version", ""))
+	return "v" + v if v != "" else ""
 
 
 ## The options on the menu now, in order (Continue only with a save).
@@ -325,22 +415,14 @@ func cursor_option() -> int:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_shimmer.queue_redraw()
-
-
-## Bridalveil shimmers, as on the climbing screen: three streams of bright
-## flecks running down the water.
-func _draw_shimmer() -> void:
-	for y in range(int(FALL_TOP.y), int(FALL_BOTTOM.y), 3):
-		var t := inverse_lerp(FALL_TOP.y, FALL_BOTTOM.y, y)
-		var mid := lerpf(FALL_TOP.x, FALL_BOTTOM.x, t)
-		var half := lerpf(FALL_HALF_WIDTH.x, FALL_HALF_WIDTH.y, t)
-		for stream in 3:
-			var phase := _time * 7.0 + y * 0.21 + stream * 1.1
-			if fmod(phase, 3.0) >= 1.0:
-				continue
-			var x := mid + (stream - 1) * half * 0.7 + sin(_time * 3.0 + y * 0.3 + stream) * 1.2
-			_shimmer.draw_rect(Rect2(Vector2(roundf(x), y), Vector2(1, 2)), Color(0.961, 0.933, 0.878, 0.8))
+	# the light breathes a little around golden hour (or slides to dusk as
+	# a new game begins)
+	var hour := HOUR + sin(_time / BREATHE_TIME * TAU) * BREATHE + _dusk
+	if absf(hour - _hour) > 0.01:
+		_hour = hour
+		_light()
+	if _logo_glint:
+		_logo_glint.set_shader_parameter("clock", _time - _glint_from)
 
 
 ## Hints on the title (and the pages over it) follow the device in hand.
@@ -436,15 +518,24 @@ func _start_new() -> void:
 
 
 ## new_game: a New Game from here, which the World greets with the opening.
-## Set only as the scene really changes, so a title screen freed mid-fade
-## (as tests do) leaves no opening waiting for the next World.
+## The logo and menu fade, and the LoadingCard takes it from there (it sets
+## Opening.from_title only as the scene really changes, so a title screen
+## freed mid-way, as tests do, leaves no opening waiting for the next World).
+## A new game's view slides on toward dusk first, as the opening begins at
+## the end of the day.
 func _start(new_game := false) -> void:
+	if _starting:
+		return
 	_starting = true
-	var tween := create_tween()
-	tween.tween_property(_fade, "color:a", 1.0, 0.5)
-	await tween.finished
-	Opening.from_title = new_game
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	finish_intro()
+	var out := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	for node: CanvasItem in [_logo, _menu, _footer_band, _scrim, _version, _hint]:
+		out.tween_property(node, "modulate:a", 0.0, 0.35)
+	if new_game:
+		out.tween_property(self, "_dusk", 0.7, 1.4)
+	await out.finished
+	var info := {} if new_game else SaveManager.slot_info(maxi(SaveManager.slot, 1))
+	LoadingCard.go(self, WORLD_SCENE, info, new_game)
 
 
 ## True while a page (Settings, Saves, credits, the character screen) is
@@ -463,7 +554,7 @@ func _set_covered(covered: bool) -> void:
 	finish_intro()
 	if _cover_tween and _cover_tween.is_valid():
 		_cover_tween.kill()
-	var parts: Array[CanvasItem] = [_menu, _hint, _footer_band]
+	var parts: Array[CanvasItem] = [_menu, _hint, _footer_band, _logo, _scrim, _version]
 	var time := COVER_TIME if covered else UNCOVER_TIME
 	_cover_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_cover_tween.tween_property(_veil, "modulate:a", 1.0 if covered else 0.0, time)
@@ -471,7 +562,7 @@ func _set_covered(covered: bool) -> void:
 		if not covered:
 			part.visible = true
 		_cover_tween.tween_property(part, "modulate:a", 0.0 if covered else 1.0, time)
-	_cover_tween.tween_property(_menu, "position:y", MENU_POS.y + (COVER_DROP if covered else 0.0), time) \
+	_cover_tween.tween_method(func(y: float) -> void: _menu.position.y = roundf(y), _menu.position.y, MENU_POS.y + (COVER_DROP if covered else 0.0), time) \
 		.set_ease(Tween.EASE_IN if covered else Tween.EASE_OUT)
 	if covered:
 		_cover_tween.chain().tween_callback(func() -> void:

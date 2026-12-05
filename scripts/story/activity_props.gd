@@ -21,7 +21,7 @@ const SHEET: Texture2D = preload("res://assets/sprites/people/activity_props.png
 const CELL := 32
 
 ## In the order of tools/art32/activity_props.py's PROPS.
-enum Prop { NONE = -1, MUG, BOOK, CLIPBOARD, PLATE, NOTEBOOK, BREAD_TRAY, LANTERN, GUITAR, STICK, ROPE_TARP, RACK_TARP, CAMERA_TRIPOD, EASEL }
+enum Prop { NONE = -1, MUG, BOOK, CLIPBOARD, PLATE, NOTEBOOK, BREAD_TRAY, LANTERN, GUITAR, STICK, ROPE_TARP, RACK_TARP, CAMERA_TRIPOD, EASEL, CAMP_POT, CHOP_BLOCK }
 
 ## Invented people who bring a guitar to the fire or the porch.
 const MUSICIANS := ["mateo_reyes", "wren_alvarez", "visitor_dirtbag"]
@@ -45,6 +45,10 @@ const LANTERN_AT := Vector2(8, -9)
 ## How far to the side gear is set down, and how long it takes to set it out
 ## or pack it up (a fade, not a pop).
 const GEAR_SIDE := 18.0
+## Gear worked at arm's length (the pot, the chopping block) sits closer.
+const WORK_SIDE := 15.0
+## Wood chips flying off a stroke of the axe: how long they're in the air.
+const CHIPS_TIME := 0.4
 const GEAR_FADE := 0.5
 ## Most lanterns lit at once, for the work the lights take.
 const MAX_LANTERNS := 6
@@ -76,6 +80,7 @@ var _note := 0.0
 var _listened := 0.0
 var _flourished := -1000.0
 var _rng := RandomNumberGenerator.new()
+var _chips := 0.0
 
 
 ## What [param id] has with them doing [param activity] at [param minutes]
@@ -127,6 +132,10 @@ static func _work(id: String, seed: int) -> Dictionary:
 		out.ground = Prop.ROPE_TARP
 	elif id in IdleHabits.CLIMBERS:
 		out.ground = Prop.ROPE_TARP if seed % 2 == 0 else Prop.RACK_TARP
+	elif id in IdleHabits.WOODCUTTERS:
+		out.ground = Prop.CHOP_BLOCK
+	elif IdleHabits.is_pot_cook(id):
+		out.ground = Prop.CAMP_POT
 	elif id in PAINTERS:
 		out.ground = Prop.EASEL
 	elif id in IdleHabits.PICTURE_MAKERS:
@@ -138,6 +147,17 @@ static func _work(id: String, seed: int) -> Dictionary:
 	elif id in IdleHabits.RANGERS or id.contains("ranger") or id == "jo_tolliver":
 		out.held = Prop.CLIPBOARD
 	return out
+
+
+## Which side of them their gear is set down: 1 right, -1 left.
+static func gear_side_of(npc_name: String) -> float:
+	return 1.0 if absi(hash(npc_name)) % 2 == 0 else -1.0
+
+
+## Where [param prop] is set down beside someone whose post is [param home].
+static func gear_spot(npc_name: String, home: Vector2, prop: int) -> Vector2:
+	var reach := WORK_SIDE if prop == Prop.CAMP_POT or prop == Prop.CHOP_BLOCK else GEAR_SIDE
+	return home + Vector2(reach * gear_side_of(npc_name), 2.0)
 
 
 ## True if [param prop] is set on the ground rather than held.
@@ -188,7 +208,8 @@ func _process(delta: float) -> void:
 	_place_held()
 	if _held_prop == Prop.GUITAR and _held.visible:
 		_play(delta)
-	if _steam:
+	if _steam or _chips > 0.0 or (_ground_prop == Prop.CAMP_POT and _ground_want):
+		_chips = maxf(_chips - delta, 0.0)
 		queue_redraw()
 
 
@@ -213,6 +234,9 @@ func _refresh() -> void:
 		want = {"held": Prop.NONE, "ground": want.ground if not _npc._dozing else Prop.NONE}
 	if want.held == Prop.LANTERN and _indoors():
 		want.held = Prop.NONE
+	if (want.ground == Prop.CAMP_POT or want.ground == Prop.CHOP_BLOCK) and (_indoors() or not _npc.at_post()):
+		# no coals or wood chips on a kitchen floor, nor out on the trail
+		want.ground = Prop.NONE
 	_held_prop = want.held
 	if _held_prop != Prop.NONE:
 		_held.region_rect = _cell(_held_prop)
@@ -236,8 +260,11 @@ func _indoors() -> bool:
 func _place_held() -> void:
 	var show := _held_prop != Prop.NONE and _npc.visible
 	var col := _npc._pose_col if _npc._pose_left > 0.0 else CharacterSheet.Col.STAND
-	if col == CharacterSheet.Col.ARMS_UP or col == CharacterSheet.Col.REACH:
+	if col == CharacterSheet.Col.ARMS_UP or col == CharacterSheet.Col.REACH or col >= CharacterSheet.Col.WAVE_A:
 		show = show and _held_prop == Prop.LANTERN
+	if _npc._hauling and _npc._walking:
+		# both arms round the box
+		show = false
 	var facing: Vector2i = _npc.facing
 	if _held_prop == Prop.LANTERN:
 		var side := -1.0 if facing == Vector2i.LEFT or facing == Vector2i.UP else 1.0
@@ -251,8 +278,11 @@ func _place_held() -> void:
 		_held.z_index = 1
 	else:
 		show = false
-	if col == CharacterSheet.Col.CROUCH:
+	if col == CharacterSheet.Col.CROUCH or _npc._sit_shift > 0.0:
 		_held.position.y += 5.0
+	elif _npc._seated and _held_prop != Prop.LANTERN:
+		# in the lap, on the knees
+		_held.position.y += 3.0
 	_held.flip_h = facing == Vector2i.LEFT
 	if _held.visible != show:
 		_held.visible = show
@@ -274,18 +304,17 @@ func _set_ground(prop: int) -> void:
 		_ground.offset = Vector2(0, -CELL / 2.0)
 		_ground.modulate.a = 0.0
 		_ground_prop = prop
-		var side := 1.0 if absi(hash(_npc.name)) % 2 == 0 else -1.0
 		var holder := _npc.get_parent()
 		if holder == null:
 			return
 		holder.add_child(_ground)
-		_ground.global_position = _npc._home + Vector2(GEAR_SIDE * side, 2.0)
+		_ground.global_position = gear_spot(_npc.name, _npc.gear_base(), prop)
 		_ground_want = false
 	if not is_instance_valid(_ground):
 		return
 	if want and _ground_want:
 		# they may have moved their post (a new stop): carry it along
-		var spot := _npc._home + Vector2(GEAR_SIDE * (1.0 if absi(hash(_npc.name)) % 2 == 0 else -1.0), 2.0)
+		var spot := gear_spot(_npc.name, _npc.gear_base(), _ground_prop)
 		if _ground.global_position.distance_squared_to(spot) > 64.0 and _ground.modulate.a < 0.05:
 			_ground.global_position = spot
 	if want != _ground_want:
@@ -335,12 +364,51 @@ func _play(delta: float) -> void:
 		Emote.ambient(_npc, "sparkle")
 
 
-## Steam off a hot mug or plate on a cool morning or evening: a few pale
-## pixels rising and fading.
+## The gear set out beside them now (a Sprite2D in their parent), or null.
+func ground_sprite() -> Sprite2D:
+	return _ground if is_instance_valid(_ground) and _ground_want else null
+
+
+## A stroke of the axe landing: chips fly off the block and it knocks.
+func chop() -> void:
+	var block := ground_sprite()
+	if block == null or _ground_prop != Prop.CHOP_BLOCK:
+		return
+	_chips = CHIPS_TIME
+	Sound.play_at("axe_chop", block.global_position, -6.0, 260.0)
+	queue_redraw()
+
+
+## Steam off a hot mug or plate on a cool morning or evening (or the pot on
+## the coals): a few pale pixels rising and fading. Chips off the block.
 func _draw() -> void:
+	_draw_chips()
+	if _ground_prop == Prop.CAMP_POT and ground_sprite() != null:
+		var pot := to_local(_ground.global_position) + Vector2(0, -14)
+		for i in 3:
+			var t := fposmod(_clock * 0.6 + i / 3.0, 1.0)
+			var at := pot + Vector2(roundf(sin(t * 5.0 + i * 2.0) * 1.5) - 2.0 + i * 2.0, -roundf(t * 9.0))
+			draw_rect(Rect2(at, Vector2.ONE), Color(0.96, 0.93, 0.88, 0.6 * (1.0 - t)))
 	if not _steam or not _held.visible:
 		return
+	_draw_steam()
+
+
+func _draw_steam() -> void:
 	for i in 3:
 		var t := fposmod(_clock * 0.7 + i / 3.0, 1.0)
 		var at := _held.position + Vector2(roundf(sin(t * 6.0 + i) * 1.5) - 1.0 + i, -4.0 - roundf(t * 7.0))
 		draw_rect(Rect2(at, Vector2.ONE), Color(0.96, 0.93, 0.88, 0.7 * (1.0 - t)))
+
+
+## Four chips of pale wood thrown up off the block and falling.
+func _draw_chips() -> void:
+	if _chips <= 0.0 or ground_sprite() == null:
+		return
+	var t := 1.0 - _chips / CHIPS_TIME
+	var at := to_local(_ground.global_position) + Vector2(0, -10)
+	for i in 4:
+		var dir := -1.0 if i % 2 == 0 else 1.0
+		var x := dir * (2.0 + i) * t * 4.0
+		var y := -10.0 * t * (1.0 + i * 0.3) + 18.0 * t * t
+		draw_rect(Rect2(at + Vector2(roundf(x), roundf(y)), Vector2.ONE), Color("d8b070") if i < 2 else Color("92693d"))

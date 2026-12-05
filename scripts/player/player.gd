@@ -38,6 +38,15 @@ const CARRY_FPS := 5.5
 ## while longer stretch your arms up.
 const GLANCE_AFTER := 6.0
 const STRETCH_AFTER := 24.0
+## Left standing this long after the stretch (STRETCH_AFTER) on dry ground,
+## you sit down (any move gets you straight up again); getting down takes SIT_SHIFT, a crouch on the way.
+const SIT_AFTER := 20.0
+const SIT_SHIFT := 0.16
+## Ground you won't sit on (Footfall's step sounds).
+const NO_SIT_GROUND := ["step_snow", "step_splash", "step_wet"]
+## Turning right round (left to right, up to down) passes through the view
+## between for this long, so the figure turns rather than flips.
+const TURN_THROUGH := 0.07
 ## Crouched this long to pick something up.
 const PICK_TIME := 0.45
 ## Pixels walked for each frame of the walk, the run and the plod under
@@ -95,6 +104,12 @@ var _idle := 0.0
 var _glance := Vector2i.ZERO
 var _glance_left := 0.0
 var _stretched := false
+var _sitting := false
+var _sit_shift := 0.0
+## The way the figure was last drawn facing, and a turn right round in hand.
+var _shown_facing := Vector2i.DOWN
+var _turn_through := 0.0
+var _turn_mid := Vector2i.DOWN
 var _asleep := false
 ## Getting into bed: seconds left crouched before lying down.
 var _bedding := 0.0
@@ -391,6 +406,7 @@ func pose(name: String, seconds := -1.0) -> void:
 	action = name
 	_action_left = seconds
 	_idle = 0.0
+	_sitting = false
 
 
 func clear_pose() -> void:
@@ -415,6 +431,7 @@ func squash() -> void:
 ## tipping straight over.
 func lie_down(asleep := true) -> void:
 	_asleep = asleep
+	_sitting = false
 	if _squash_tween and _squash_tween.is_valid():
 		_squash_tween.kill()
 	sprite.scale = Vector2.ONE
@@ -482,6 +499,7 @@ func _animate(delta: float, pace: float, running: bool) -> void:
 		_idle = 0.0
 		_glance_left = 0.0
 		_stretched = false
+		_sitting = false
 		_settle = SETTLE_TIME
 		if _stride == 0.0:
 			# setting out: a moment standing, then off on the other foot
@@ -526,6 +544,7 @@ func _animate(delta: float, pace: float, running: bool) -> void:
 			col = _idle_column(delta)
 			if _glance_left > 0.0:
 				look = _glance
+	look = _turning(look, delta)
 	# airborne on a running stride: the whole figure leaves the ground
 	var lift := RUN_LIFT if col == CharacterSheet.Col.RUN_A or col == CharacterSheet.Col.RUN_B else 0.0
 	sprite.offset.y = SPRITE_Y - lift
@@ -567,9 +586,49 @@ func _pose_column(name: String) -> int:
 	return CharacterSheet.Col.STAND
 
 
+## The way to draw the figure facing: [param look], or on a turn right
+## round, the view between for a moment (TURN_THROUGH): side on between up
+## and down (the side you're heading), facing you between left and right.
+func _turning(look: Vector2i, delta: float) -> Vector2i:
+	if facing != _shown_facing:
+		if facing == -_shown_facing:
+			_turn_through = TURN_THROUGH
+			if facing.x != 0:
+				_turn_mid = Vector2i.DOWN
+			else:
+				_turn_mid = Vector2i.LEFT if _last_input.x < 0.0 else Vector2i.RIGHT
+		else:
+			_turn_through = 0.0
+		_shown_facing = facing
+	if _turn_through > 0.0:
+		_turn_through = maxf(_turn_through - delta, 0.0)
+		if look == facing:
+			return _turn_mid
+	return look
+
+
+## True if you'd sit down where you stand: dry ground, outdoors or in, not
+## carrying anyone or out in the rain.
+func _can_sit() -> bool:
+	if not can_act or Rescues.current_stage() == "carry" or not CharacterSheet.has_acted(sprite.texture):
+		return false
+	if _feet and _feet.surface_at(global_position) in NO_SIT_GROUND:
+		return false
+	return true
+
+
 ## Standing about: a blink every few seconds, a look round once you've
-## stood a while, and one long stretch.
+## stood a while, one long stretch, and then sitting down a while.
 func _idle_column(delta: float) -> int:
+	if _sitting:
+		if _sit_shift > 0.0:
+			_sit_shift = maxf(_sit_shift - delta, 0.0)
+			return CharacterSheet.Col.CROUCH
+	elif _idle > SIT_AFTER and _stretched and _can_sit():
+		_sitting = true
+		_sit_shift = SIT_SHIFT
+		_glance_left = 0.0
+		return CharacterSheet.Col.CROUCH
 	if _glance_left > 0.0:
 		_glance_left -= delta
 	elif can_act and _idle > GLANCE_AFTER and fmod(_idle, GLANCE_AFTER) < delta:
@@ -586,6 +645,8 @@ func _idle_column(delta: float) -> int:
 			Emote.pop(self, "sleep") # a yawn, late at night
 		return CharacterSheet.Col.ARMS_UP
 	var now := Time.get_ticks_msec() / 1000.0
+	if _sitting:
+		return CharacterSheet.Col.SIT_BLINK if CharacterSheet.blinking(now, 7) else CharacterSheet.Col.SIT
 	if CharacterSheet.blinking(now, 7):
 		return CharacterSheet.Col.BLINK
 	if CharacterSheet.breathing(now, 7):

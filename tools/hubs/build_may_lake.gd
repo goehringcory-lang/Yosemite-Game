@@ -287,7 +287,7 @@ func _place_markers_may() -> void:
 	place("May Lake", 34, 21, 22)
 	place("May Lake Trailhead", 98, 56, 8)
 	place("Snow Flat", 97, 24, 7)
-	for label: Array in [["Mount Hoffmann", 30, 1], ["Clouds Rest", 50, 68]]:
+	for label: Array in [["Mount Hoffmann", 4, 20], ["Clouds Rest", 50, 68]]:
 		var p := Marker2D.new()
 		p.set_script(load("res://scripts/world/place.gd"))
 		p.name = (label[0] as String).replace(" ", "")
