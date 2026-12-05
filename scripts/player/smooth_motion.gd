@@ -90,13 +90,46 @@ func _process(_delta: float) -> void:
 		# moved off the tick: no glide from where it was
 		_prev = _parent.position
 		_cur = _parent.position
-	var drawn := _prev.lerp(_cur, Engine.get_physics_interpolation_fraction())
+	var drawn := _on_screen_pixel(_prev.lerp(_cur, Engine.get_physics_interpolation_fraction()))
 	var local := Transform2D(_parent.rotation, _parent.scale, _parent.skew, drawn)
 	RenderingServer.canvas_item_set_transform(_parent.get_canvas_item(), local)
 	if _camera:
 		_camera.position = drawn - _parent.position
 	if not _lights.is_empty():
 		_glide_lights(_parent.transform.affine_inverse().basis_xform(drawn - _parent.position))
+
+
+## [param at] (a place in [param node]'s parent's frame) moved by under a
+## screen pixel so it lands on a whole one, as the view's corner does
+## (LandmarkFraming.set_offset_on_pixel). Every art pixel of the walker then
+## covers whole screen pixels instead of straddling two, which made sprites
+## shimmer a column wider or narrower as they glided. The glide still moves
+## in screen pixels (half an art pixel at 1920x1080), so it stays smooth. On
+## Low the engine already snaps to the art's own pixels.
+static func on_screen_pixel(node: Node2D, at: Vector2) -> Vector2:
+	var viewport := node.get_viewport()
+	var camera := viewport.get_camera_2d() if viewport else null
+	var s := LandmarkFraming.screen_scale(viewport, camera.zoom if camera else Vector2.ONE)
+	if s == Vector2.ZERO:
+		return at
+	var up := node.get_parent() as CanvasItem
+	var to_world := up.get_global_transform() if up else Transform2D.IDENTITY
+	var world := to_world * at
+	return to_world.affine_inverse() * ((world * s).round() / s)
+
+
+## Draws [param node] (something moved in _process, like a wandering deer) on
+## the screen pixel nearest where it is, without moving it: only its drawing
+## shifts, by under a pixel, until it next moves.
+static func draw_on_screen_pixel(node: Node2D) -> void:
+	var drawn := on_screen_pixel(node, node.position)
+	if drawn != node.position:
+		RenderingServer.canvas_item_set_transform(node.get_canvas_item(),
+				Transform2D(node.rotation, node.scale, node.skew, drawn))
+
+
+func _on_screen_pixel(at: Vector2) -> Vector2:
+	return on_screen_pixel(_parent, at)
 
 
 ## Moves each light by [param off] (the glide, in the parent's own frame) so

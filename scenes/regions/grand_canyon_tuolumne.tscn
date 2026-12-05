@@ -64,11 +64,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne_canyon/water/waterwheel_plume_2.png" id="62_8avlt"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne_canyon/water/waterwheel_plume_3.png" id="63_j3tl2"]
 [ext_resource type="Script" path="res://scripts/world/waterwheel_plume.gd" id="64_4tf0m"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_0.png" id="65_gdssn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_1.png" id="66_8af4s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_2.png" id="67_25qb6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_3.png" id="68_ek336"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_creek_bridge.png" id="69_gmn7k"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_a.png" id="flora_tree_jeffrey_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_b.png" id="flora_tree_jeffrey_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_c.png" id="flora_tree_jeffrey_c"]
@@ -81,6 +76,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_b.png" id="flora_tree_sugar_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_202x42_0.png" id="82_y20j7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_202x42_1.png" id="83_ubdjw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_202x42_2.png" id="84_1wy9z"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_202x42_3.png" id="85_w63oy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_creek_bridge_72x48.png" id="86_7f8vo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dtm3f"]
 size = Vector2(24, 8)
@@ -3740,20 +3740,20 @@ animations = [{
 "speed": 10.0
 }]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_jebj2"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_krj6q"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("65_gdssn")
+"texture": ExtResource("82_y20j7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("66_8af4s")
+"texture": ExtResource("83_ubdjw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("67_25qb6")
+"texture": ExtResource("84_1wy9z")
 }, {
 "duration": 1.0,
-"texture": ExtResource("68_ek336")
+"texture": ExtResource("85_w63oy")
 }],
 "loop": 1,
 "name": &"default",
@@ -18596,8 +18596,7 @@ script = ExtResource("64_4tf0m")
 z_index = -5
 position = Vector2(428.8, 1056)
 rotation = -1.5707964
-scale = Vector2(0.9, 0.35)
-sprite_frames = SubResource("SpriteFrames_jebj2")
+sprite_frames = SubResource("SpriteFrames_krj6q")
 autoplay = "default"
 
 [node name="CathedralCreekSpray" type="CPUParticles2D" parent="." unique_id=1602463269]
@@ -18610,6 +18609,5 @@ area = Vector2(32, 12)
 [node name="ReturnCreekBridge" type="Sprite2D" parent="." unique_id=1218145573]
 z_index = -7
 position = Vector2(1292, 476)
-scale = Vector2(0.45, 1)
-texture = ExtResource("69_gmn7k")
+texture = ExtResource("86_7f8vo")
 centered = false

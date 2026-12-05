@@ -44,12 +44,6 @@
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="42_0mxnb"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="43_rsbmv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/falls_trail_walls.png" id="44_pjr5g"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_0.png" id="45_mwt8g"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_1.png" id="46_o60gc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_2.png" id="47_vwfi4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_3.png" id="48_rga46"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_4.png" id="49_350rk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_5.png" id="50_q1m3o"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_mist_0.png" id="51_afmme"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_mist_1.png" id="52_8ylvc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_mist_2.png" id="53_ttd0c"]
@@ -60,6 +54,12 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_0.png" id="61_3bokz"]
+[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_1.png" id="62_jmpg8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_2.png" id="63_s6uw6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_3.png" id="64_9u47c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_4.png" id="65_5lbwx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_5.png" id="66_56hxi"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7jwvj"]
 size = Vector2(32, 8)
@@ -472,26 +472,26 @@ size = Vector2(42, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jhorv"]
 size = Vector2(96, 24)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_0os04"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_4vvlp"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("45_mwt8g")
+"texture": ExtResource("61_3bokz")
 }, {
 "duration": 1.0,
-"texture": ExtResource("46_o60gc")
+"texture": ExtResource("62_jmpg8")
 }, {
 "duration": 1.0,
-"texture": ExtResource("47_vwfi4")
+"texture": ExtResource("63_s6uw6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("48_rga46")
+"texture": ExtResource("64_9u47c")
 }, {
 "duration": 1.0,
-"texture": ExtResource("49_350rk")
+"texture": ExtResource("65_5lbwx")
 }, {
 "duration": 1.0,
-"texture": ExtResource("50_q1m3o")
+"texture": ExtResource("66_56hxi")
 }],
 "loop": 1,
 "name": &"default",
@@ -2974,8 +2974,7 @@ centered = false
 [node name="UpperYosemiteFall" type="AnimatedSprite2D" parent="." unique_id=1572419370]
 z_index = -7
 position = Vector2(1358, -12)
-scale = Vector2(1, 1.0710527)
-sprite_frames = SubResource("SpriteFrames_0os04")
+sprite_frames = SubResource("SpriteFrames_4vvlp")
 autoplay = "default"
 centered = false
 
