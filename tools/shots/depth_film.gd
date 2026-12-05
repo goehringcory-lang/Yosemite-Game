@@ -29,6 +29,8 @@ func _ready() -> void:
 	Transition.hold_long_frames = false
 	Wind.enabled = false
 	DepthLayers.enabled = _env("SHOT_DEPTH", "1") != "0"
+	if _env("SHOT_TINT", "") != "":
+		DepthLayers.tint = Color(_env("SHOT_TINT", ""))
 	SaveManager.save_path = "user://depth_film_save.json"
 	SaveManager.delete_save()
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
@@ -45,6 +47,12 @@ func _ready() -> void:
 		world.player.global_position = (world.region as Node2D).to_global(Vector2(float(xy[0]), float(xy[1])))
 		world._settle_view()
 	world.hud.visible = false
+	if not DepthLayers.enabled:
+		# the "before": the far skylines hang still too
+		for sprite in get_tree().get_nodes_in_group("hung_painting"):
+			var m := (sprite as CanvasItem).material as ShaderMaterial
+			if m:
+				m.set_shader_parameter("lag", 0.0)
 	GameClock.minutes = roundi(float(_env("SHOT_HOUR", "12")) * 60.0)
 	GameClock.paused = true
 	for i in 30:
@@ -58,8 +66,10 @@ func _ready() -> void:
 		var pts: Array[Vector2] = []
 		for p in _env("SHOT_PATH", "").split(">"):
 			var xy := p.split(",")
-			pts.append((world.region as Node2D).to_global(Vector2(float(xy[0]), float(xy[1]))))
-		world.player.global_position = pts[0]
+			pts.append(Vector2(float(xy[0]), float(xy[1])))
+		# in the first area's own pixels: a seam crossing shifts the world
+		var home := world.region as Node2D
+		world.player.global_position = home.to_global(pts[0])
 		world._settle_view()
 		var speed := float(_env("SHOT_SPEED", "90"))
 		var f := 0
@@ -67,7 +77,7 @@ func _ready() -> void:
 			var from: Vector2 = pts[i - 1]
 			var frames := int(from.distance_to(pts[i]) / speed * 30.0)
 			for k in frames:
-				world.player.global_position = from.lerp(pts[i], float(k + 1) / frames)
+				world.player.global_position = home.to_global(from.lerp(pts[i], float(k + 1) / frames))
 				await get_tree().physics_frame
 				await get_tree().process_frame
 				if dir != "" and f % every == 0:
@@ -75,7 +85,9 @@ func _ready() -> void:
 					n += 1
 				if OS.get_environment("SHOT_LOG") != "":
 					var dl := world.get_node_or_null("DepthLayers") as DepthLayers
-					print("FRAME %d %d" % [f, dl.showing() if dl else 0])
+					print("FRAME %d %d %s" % [f, dl.showing() if dl else 0, str(dl.drawn()) if dl and f % 60 == 0 else ""])
+					if f % 30 == 0:
+						print("AT ", world.region.region_id, " ", home.to_local(world.player.global_position), " tilt ", world.framing.tilt, " cam ", world.player.get_node("Camera").get_screen_center_position())
 				f += 1
 	for step in _env("SHOT_DIRS", "move_right:90" if _env("SHOT_PATH", "") == "" else "wait:1").split(",", false):
 		var kv := step.split(":")

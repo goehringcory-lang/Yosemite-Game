@@ -21,7 +21,7 @@ uniform vec3 tone_mid : source_color = vec3(0.2, 0.3, 0.27);
 uniform vec3 tone_light : source_color = vec3(0.3, 0.41, 0.35);
 uniform vec3 tone_snow : source_color = vec3(0.55, 0.62, 0.72);
 // How much of the art's own colour is kept, and how dark it is drawn.
-uniform float keep = 0.4;
+uniform float keep = 0.3;
 uniform vec3 art_shade = vec3(0.5, 0.57, 0.6);
 // The rim's light: this share of the art's own lit colour.
 uniform float rim = 0.6;

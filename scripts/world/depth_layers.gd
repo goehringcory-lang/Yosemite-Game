@@ -53,8 +53,12 @@ const CLUMP_THICK := 0.5
 const POOL := 4
 ## How much of a near thing shows above the bottom edge before it fades: a
 ## fir clump's tips, and a fern bank or tufts of sedge.
-const SHOW_TREES := 88.0
-const SHOW_LOW := 44.0
+const SHOW_TREES := 128.0
+const SHOW_LOW := 48.0
+## ...and shows only once this much of it has risen into view (less is a
+## sliver along the edge that reads as a smudge, not a tree).
+const SHOW_LEAST_TREES := 48.0
+const SHOW_LEAST_LOW := 16.0
 ## Fades (in or out) take this long, in seconds: a quick turn, never held
 ## half-way.
 const FADE_TIME := 0.15
@@ -88,6 +92,8 @@ const SCRUB: Array[String] = ["plant_manzanita", "plant_shrub_a", "plant_shrub_b
 
 ## Off in tests and the "before" of a film (tools/shots/depth_film.gd).
 static var enabled := true
+## Tints the near things (a film can show where they are).
+static var tint := Color.WHITE
 
 ## Per area (region instance id): {"clumps": [{at (region pixels, the foot),
 ## kind, parts [[art, offset, flip]], key}], "heroes": [Rect2 region pixels]}.
@@ -209,12 +215,13 @@ func _process(delta: float) -> void:
 			sprite.position = corner + ((half + d) * s).round() / s
 			sprite.set_meta("key", key)
 			sprite.visible = true
-			var clear := up <= show_max and not _blocks(sprite, player, corner, size, regions)
+			var least := SHOW_LEAST_TREES if a.kind == Kind.TREES else SHOW_LEAST_LOW
+			var clear := up >= least and up <= show_max and not _blocks(sprite, player, corner, size, regions)
 			var target := 1.0 if clear else 0.0
 			fade = target if (fade < 0.0 or jumped) else move_toward(fade, target, step)
 			_fades[key] = fade
 			seen[key] = true
-			sprite.modulate.a = fade * _layer
+			sprite.modulate = Color(tint, fade * _layer)
 	for i in range(used, POOL):
 		_sprites[i].visible = false
 	for key in _fades.keys():
@@ -384,18 +391,19 @@ static func lay_out(r: Region) -> Array:
 	return out
 
 
-## A clump of three or four firs (their tips are what show), standing in a
-## loose row a little in front of one another.
+## A clump of five to seven firs in two loose rows, the back row standing a
+## little higher, their tips what shows: a near stand, not one tree.
 static func _trees(id: String, cell: Vector2i, names: Array) -> Array:
 	var parts := []
-	var n := 3 + int(_hash3(id, cell, 5) * 2.0)
+	var n := 5 + int(_hash3(id, cell, 5) * 3.0)
 	var x := 0.0
 	for i in n:
 		var pick := _hash3(id, cell, 10 + i)
 		var art: String = names[int(pick * names.size()) % names.size()]
-		var y := -roundf(_hash3(id, cell, 20 + i) * 8.0) * 2.0
+		var back := i % 2 == 1
+		var y := -roundf(_hash3(id, cell, 20 + i) * 6.0) * 2.0 - (28.0 if back else 0.0)
 		parts.append([art, Vector2(x, y), _hash3(id, cell, 30 + i) < 0.5])
-		x += 26.0 + roundf(_hash3(id, cell, 40 + i) * 8.0) * 2.0
+		x += 20.0 + roundf(_hash3(id, cell, 40 + i) * 6.0) * 2.0
 	return parts
 
 
