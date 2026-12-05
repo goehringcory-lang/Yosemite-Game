@@ -23,6 +23,13 @@ extends "res://tools/hubs/build_wilderness.gd"
 ## granite bench up the north wall, and the river's upper slides.
 ##
 ## Run tools/hubs/rebuild_wilderness.sh merced_river.
+##
+## Hand-edited since (geography check, PR #395): the real trail crosses to
+## the south bank on a footbridge just above Bunnell Cascade, follows a
+## ledge blasted across the south wall over the gorge, and crosses back on
+## a second footbridge below Echo Valley (tiles 84,59-62 and 126,54-57). The
+## TRAIL list below still draws the old north-wall route, so a rebuild would
+## undo that: redraw the trail from the scene, or edit TRAIL first.
 
 const RiverArt = preload("res://tools/hubs/merced_river_art.gd")
 const MR := "res://assets/sprites/merced_river/"
@@ -187,7 +194,7 @@ func _mr_markers() -> void:
 	place("Bunnell Cascade", CASCADE.x, CASCADE.y, 6)
 	place("Merced Gorge", 100, 58, 14)
 	_wild_spot("lost_valley_beach", "Lost Valley Beach", 35, 59, 4)
-	_wild_spot("cascade_slabs", "Bunnell Cascade Slabs", 76, 58, 4)
+	_wild_spot("cascade_slabs", "Bunnell Cascade Slabs", 74, 63, 4)
 	_wild_spot("gorge_view", "Over the Gorge", 104, 44, 4)
 	_wild_spot("bench_tarn", "North Wall Tarn", BENCH.x + 5.0, BENCH.y - 1.0, 5)
 	_wild_spot("upper_slides", "The Upper Slides", 151, 51, 5)

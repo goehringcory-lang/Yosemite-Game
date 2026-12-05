@@ -6,6 +6,12 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## Run tools/hubs/rebuild_exploration_regions.sh to build, migrate onto the
 ## 32px grid, paint native 32px ground, dress wild clutter, and generate
 ## normal maps and water cells.
+##
+## Hand-edited since (geography check, PR #395): the John Muir Trail comes
+## in from the north edge (JMTNorth at x 1616, the wall gap moved to match),
+## and the upper lake now lies south-east of the lower one, the trail
+## passing its west shore to Cathedral Pass; the north-east spurs are gone.
+## A rebuild would bring the old layout back.
 
 const GEO := Vector2(-119.4190, 37.8400)
 const W := 108

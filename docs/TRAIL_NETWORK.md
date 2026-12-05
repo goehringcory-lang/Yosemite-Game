@@ -111,20 +111,16 @@ inside each map the right way from each other. The December 2026 pass moved
 Moraine Dome to the north wall of the Merced at Little Yosemite Valley's
 head (it was drawn south of the river), put Mount Hoffmann's label due west
 of May Lake, and fixed sign text that pointed the wrong way (Cathedral
-Pass, the Cathedral Fork, Sugarloaf Dome).
+Pass, the Cathedral Fork, Sugarloaf Dome). It also redrew three trail
+layouts to match the real ones: at Cathedral Lakes the JMT comes in from the
+north and passes the upper lake, half a mile south-east of the lower one, on
+its way to Cathedral Pass; at Sunrise the Merced Lake trail leaves the JMT up
+Long Meadow, north of camp, and heads east over the ridge; and on the Merced
+River the trail crosses to the south bank on a footbridge above Bunnell
+Cascade, follows the blasted ledge on the south wall past the gorge, and
+crosses back on a second footbridge below Echo Valley.
 
 ## Known simplifications
-
-- **Cathedral Lakes:** the upper lake is drawn east of the lower one at the
-  same height; the real upper lake is half a mile south-south-east, and the
-  JMT reaches the basin from the north-north-east past the upper lake, with
-  the lower lake on a spur. The north exit leaves north-west.
-- **Sunrise:** the Merced Lake trail leaves from the camp's south end; the
-  real junction is in Long Meadow about 0.8 mile north of the camp.
-- **Merced River:** the trail stays on the north bank. The real trail
-  crosses to the south bank on two bridges under Bunnell Point, climbs the
-  blasted switchbacks on the south wall, and crosses back by a footbridge
-  before Echo Valley.
 
 - **Tenaya Lake is drawn looking south** (the road along the bottom, the lake
   and Tenaya Peak beyond, Polly Dome off the bottom edge), but May Lake is
