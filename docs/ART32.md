@@ -243,3 +243,12 @@ palette (the dev house) is left alone.
 `facades32.json` records each finished picture's checksum, so it is safe to
 run again: only pictures redrawn since are finished. After a building is
 redrawn, run it before `snow_roofs.py` and `normals.py` on the same files.
+
+## Icons: one set (2026-12-05)
+
+Every backpack, shop, journal and toast icon follows one set of rules
+(`tools/icons/README.md`): a 16 px master doubled with Scale2x, one closed
+`2a1b14` rim, light from the upper left, the drawing inside the middle 28x28
+of the 32 px slot, palette colours only. Gear icons that were 64 px are now
+32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
+`tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.

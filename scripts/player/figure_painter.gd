@@ -32,6 +32,24 @@ const COLUMNS := [
 	["crouch", 0], ["arms_up", 0], ["reach", 0], ["carry", 0], ["carry", 1], ["carry", 2],
 	["talk", 0],
 ]
+## Acted poses, painted after COLUMNS (CharacterSheet.with_breath puts the
+## breathing column between the two): sitting on the ground (and its blink),
+## a wave (two frames), an axe raised and struck, stirring a pot (two),
+## coiling a rope (two), and a box hugged to the chest (standing and two steps).
+const ACTED := [
+	["sit", 0], ["sit_blink", 0], ["wave_a", 0], ["wave_b", 0], ["chop_up", 0], ["chop_down", 0],
+	["stir_a", 0], ["stir_b", 0], ["coil_a", 0], ["coil_b", 0], ["haul", 0], ["haul", 1], ["haul", 2],
+]
+## Poses with both hands busy (only what's worn stays on).
+const BUSY := ["crouch", "arms_up", "reach", "carry", "sit", "sit_blink", "wave_a", "wave_b",
+	"chop_up", "chop_down", "stir_a", "stir_b", "coil_a", "coil_b", "haul"]
+## Poses whose arms aren't a walk's swing (see _pose_arms).
+const ARMED := ["run", "crouch", "arms_up", "reach", "carry", "sit", "sit_blink", "wave_a", "wave_b",
+	"chop_up", "chop_down", "stir_a", "stir_b", "coil_a", "coil_b", "haul"]
+const AXE_HANDLE := "7a5a3a"
+const AXE_HEAD := "9a9aa2"
+const ROPE := "d8c070"
+const BOX := "b8905a"
 ## What stays on in poses that use both hands: worn things, not held ones.
 const WORN := ["rope", "chalk_bag"]
 
@@ -67,6 +85,8 @@ var part := Part.NONE
 ## Side views: how far the near hand has swung this frame (-1 forward, 1
 ## back), so what it carries swings with it.
 var arm_swing := 0
+## What a chop swings: a hammer for someone who carries one, else an axe.
+var strike_hammer := false
 
 
 # ---------------------------------------------------------------- helpers
@@ -216,13 +236,14 @@ static func paint(look: Dictionary) -> Image:
 
 
 func draw_sheet(look: Dictionary) -> Image:
-	im = Image.create_empty(FW * COLUMNS.size(), FH * 4, false, Image.FORMAT_RGBA8)
+	var all: Array = COLUMNS + ACTED
+	im = Image.create_empty(FW * all.size(), FH * 4, false, Image.FORMAT_RGBA8)
 	parts = Image.create_empty(im.get_width(), im.get_height(), false, Image.FORMAT_R8) if bare else null
-	for column in COLUMNS.size():
+	for column in all.size():
 		for facing in [Facing.DOWN, Facing.UP, Facing.LEFT, Facing.RIGHT]:
 			ox = column * FW
 			oy = facing * FH
-			draw_figure(look, facing, COLUMNS[column][1], COLUMNS[column][0])
+			draw_figure(look, facing, all[column][1], all[column][0])
 			if not bare:
 				shade_frame()
 				outline_frame()
@@ -245,9 +266,14 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	var shoes := col(look.get("shoes", SHOE))
 	var hair := col(look.get("hair", "4a3020"))
 	var accessories: Array = look.get("carry", [])
-	if pose in ["crouch", "arms_up", "reach", "carry"]:
+	strike_hammer = "hammer" in accessories
+	if pose in BUSY:
 		# Both hands are busy: only what's worn stays on.
 		accessories = accessories.filter(func(item: String) -> bool: return item in WORN)
+	if pose in ["haul", "sit", "sit_blink", "coil_a", "coil_b"]:
+		# a rope worn across the chest would cross the box, the knees or the
+		# coil in hand
+		accessories.erase("rope")
 	# Arm swing: on step A the left arm leads, on step B the right.
 	var swing_l := 1 if step == 1 else 0
 	var swing_r := 1 if step == 2 else 0
@@ -264,6 +290,23 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 		"carry":
 			bob = 1 if step == 0 else 0
 			lean = -1 if side else 0
+		"sit", "sit_blink":
+			# down on the ground: everything above the hips 4 px lower
+			bob = 4
+		"chop_up":
+			# the axe back over the head
+			bob = 0
+		"chop_down":
+			# bent into the stroke
+			bob = 2
+			lean = -1 if side else 0
+		"stir_a", "stir_b":
+			bob = 1
+			lean = -1 if side else 0
+		"haul":
+			# leaning back under the weight, steps too short to bob
+			lean = 1 if side else 0
+			bob = 0
 
 	# ---- back items and long hair, behind the body
 	dy = bob
@@ -287,6 +330,8 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	var skirt := bottom_style in ["dress", "skirt", "coat_long"]
 	if pose == "crouch":
 		_crouch_legs(look, facing, bottom, shoes)
+	elif pose in ["sit", "sit_blink"]:
+		_seat(look, facing, bottom)
 	elif pose == "run":
 		_run_legs(look, facing, step, bottom, shoes)
 	elif side:
@@ -326,7 +371,7 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 			rect(5, 17, 1, 4 - lift_l, tone(chaps, 0.15))
 			rect(10, 17, 1, 4 - lift_r, tone(chaps, -0.3))
 		_far_leg()
-	if skirt and pose == "crouch":
+	if skirt and pose in ["crouch", "sit", "sit_blink"]:
 		# Gathered over the knees.
 		var skirt_col := top if bottom_style == "dress" else bottom
 		rect(3, 18, 10 if not side else 8, 3, skirt_col)
@@ -363,7 +408,9 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	# ---- arms: darker sleeve, skin hands
 	part = Part.ARMS
 	var sleeve := tone(top, -0.2) if not look.has("sleeve") else col(look.sleeve)
-	if pose in ["run", "crouch", "arms_up", "reach", "carry"]:
+	if pose in ["sit", "sit_blink"]:
+		_sit_legs(look, facing, bottom, shoes, skirt)
+	if pose in ARMED:
 		_pose_arms(look, facing, step, pose, sleeve, skin)
 	elif side:
 		# the near arm swings against the near leg: forward on step A
@@ -440,6 +487,10 @@ func draw_figure(look: Dictionary, facing: int, step: int, pose := "walk") -> vo
 	if pose == "arms_up":
 		# Hands up beside the hat brim, in front of everything.
 		_pose_arms(look, facing, step, "hands_up", sleeve, skin)
+	elif pose in ["wave_a", "wave_b", "chop_up", "chop_down"]:
+		# A hand or a tool up past the head (or the axe's head to the
+		# ground), in front of everything.
+		_pose_over(facing, pose, sleeve, skin)
 	dy = 0
 	dx = 0
 	mirror = false
@@ -509,6 +560,145 @@ func _crouch_legs(look: Dictionary, facing: int, bottom: Color, shoes: Color) ->
 		var socks = look.get("socks", "8a8a7a")
 		rect(4, 20, 3, 1, socks)
 		rect(9, 20, 3, 1, socks)
+
+
+## Sitting on the ground, what's under them (drawn behind the body): the
+## seat of their trousers spread on the ground, seen side on or from behind.
+func _seat(look: Dictionary, facing: int, bottom: Color) -> void:
+	if facing == Facing.DOWN:
+		return
+	var seat := bottom
+	if look.get("bottom_style", "pants") == "dress":
+		seat = col(look.get("top", "6b7d4a"))
+	if is_side(facing):
+		rect(5, 21, 7, 1, tone(seat, -0.25))
+	else:
+		rect(3, 20, 10, 2, tone(seat, -0.2))
+
+
+## Sitting on the ground, the legs (drawn over the lowered body): knees drawn
+## up, feet flat. Side on, the near knee up in front with the far foot
+## beside it; from the front, both knees up before the chest, shins down to
+## the feet; from behind, the feet show either side.
+func _sit_legs(look: Dictionary, facing: int, bottom: Color, shoes: Color, skirt: bool) -> void:
+	var keep_dy := dy
+	var keep_dx := dx
+	dy = 0
+	dx = 0
+	part = Part.LEGS
+	var skirt_col := bottom
+	if skirt:
+		skirt_col = col(look.get("top", "6b7d4a")) if look.get("bottom_style", "") == "dress" else bottom
+	if is_side(facing):
+		part = Part.LEG_FAR
+		rect(4, 21, 2, 1, tone(shoes, -0.3))
+		part = Part.LEGS
+		var leg := skirt_col if skirt else bottom
+		# thigh up from the hip to a knee above it, shin down to the foot
+		rect(5, 18, 5, 3, leg)
+		rect(4, 17, 3, 2, leg)
+		rect(3, 15, 3, 2, tone(leg, 0.15))
+		rect(3, 17, 2, 4, tone(leg, -0.1))
+		rect(2, 21, 4, 1, shoes)
+	elif facing == Facing.DOWN:
+		var lit := tone(skirt_col if skirt else bottom, 0.18)
+		var base := skirt_col if skirt else bottom
+		var dark := tone(base, -0.3)
+		if skirt:
+			# the hem over the knees, a fold between
+			rect(3, 16, 10, 5, base)
+			rect(3, 16, 10, 1, lit)
+			rect(7, 17, 2, 4, dark)
+		else:
+			# knees up before the chest, shins down to the feet
+			rect(3, 16, 4, 2, lit)
+			rect(4, 18, 3, 3, base)
+			part = Part.LEG_FAR
+			rect(9, 16, 4, 2, tone(base, 0.05))
+			rect(9, 18, 3, 3, dark)
+			part = Part.LEGS
+		rect(3, 21, 4, 1, shoes)
+		rect(9, 21, 4, 1, shoes)
+		rect(6, 21, 1, 1, tone(shoes, -0.3))
+		rect(12, 21, 1, 1, tone(shoes, -0.3))
+	else:
+		rect(1, 21, 2, 1, shoes)
+		rect(13, 21, 2, 1, tone(shoes, -0.3))
+	dy = keep_dy
+	dx = keep_dx
+	part = Part.ARMS
+
+
+## The hand or tool that goes up past the head (or down to the ground), drawn
+## after the head: a wave, the axe swung back overhead, the axe's head
+## striking the block.
+func _pose_over(facing: int, pose: String, sleeve: Color, skin: Color) -> void:
+	var side := is_side(facing)
+	var shade := tone(sleeve, -0.3)
+	var keep_mirror := mirror
+	match pose:
+		"wave_a", "wave_b":
+			var out := 1 if pose == "wave_b" else 0
+			part = Part.ARMS
+			if side:
+				# the near arm up in front, clear of the face, the hand open
+				rect(4, 10, 2, 2, sleeve)
+				rect(3 - out, 7, 2, 3, sleeve)
+				rect(2 - out, 5, 2, 2, skin)
+			else:
+				# seen from behind, it's the other arm on the screen
+				if facing == Facing.UP:
+					mirror = true
+				rect(12, 6, 1, 6, shade)
+				rect(13, 3 + out, 1, 3 - out, shade)
+				if out:
+					rect(14, 3, 1, 1, shade)
+				rect(13 + out, 1 + out, 1, 2, skin)
+		"chop_up":
+			if side:
+				# arms up and back, the axe behind the head
+				part = Part.ARMS
+				rect(8, 6, 2, 6, sleeve)
+				rect(9, 6, 1, 6, shade)
+				part = Part.HELD
+				px(10, 4, AXE_HANDLE)
+				px(11, 3, AXE_HANDLE)
+				px(12, 2, AXE_HANDLE)
+				if strike_hammer:
+					rect(12, 0, 2, 2, "5a5a62")
+				else:
+					rect(12, 1, 3, 2, AXE_HEAD)
+					px(14, 1, tone(Color(AXE_HEAD), 0.3))
+				part = Part.ARMS
+				rect(8, 4, 2, 2, skin)
+			else:
+				# the handle back over the head, the head off to one side
+				part = Part.HELD
+				rect(8, 2, 3, 1, AXE_HANDLE)
+				if strike_hammer:
+					rect(11, 1, 2, 2, "5a5a62")
+				else:
+					rect(11, 1, 3, 2, AXE_HEAD)
+				part = Part.ARMS
+				rect(3, 6, 1, 6, tone(sleeve, 0.1))
+				rect(12, 6, 1, 6, shade)
+				rect(4, 4, 1, 2, sleeve)
+				rect(11, 4, 1, 2, shade)
+				rect(5, 3, 2, 1, sleeve)
+				rect(9, 3, 2, 1, shade)
+				rect(7, 3, 2, 1, skin)
+		"chop_down":
+			part = Part.HELD
+			if side:
+				# down at arm's length, the blade in the block
+				px(3, 18, AXE_HANDLE)
+				rect(2, 19, 2, 1 if strike_hammer else 2, "5a5a62" if strike_hammer else AXE_HEAD)
+			elif facing == Facing.DOWN:
+				# the handle down past the knees, the head at the ground
+				rect(7, 17, 1, 3, AXE_HANDLE)
+				rect(6, 20, 3, 1, AXE_HEAD)
+	mirror = keep_mirror
+	part = Part.ARMS
 
 
 ## The arms for the poses that aren't a walk: pumping in a run, reaching to
@@ -582,6 +772,155 @@ func _pose_arms(_look: Dictionary, facing: int, step: int, pose: String, sleeve:
 			else:
 				rect(3, 11, 1, 3, lit)
 				rect(12, 11, 1, 3, shade)
+		"sit", "sit_blink":
+			if side:
+				# an arm round the knee
+				rect(6, 12, 2, 2, sleeve)
+				rect(4, 12, 2, 1, sleeve)
+				px(3, 11, skin)
+			elif facing == Facing.DOWN:
+				# arms round the knees, hands clasped over them
+				rect(2, 12, 1, 3, lit)
+				rect(13, 12, 1, 3, shade)
+				rect(3, 14, 2, 1, lit)
+				rect(11, 14, 2, 1, shade)
+				rect(7, 13, 2, 1, skin)
+				px(5, 14, skin)
+				px(10, 14, skin_dark)
+			else:
+				# elbows out round the knees in front
+				rect(2, 12, 1, 3, lit)
+				rect(13, 12, 1, 3, shade)
+		"wave_a", "wave_b":
+			# the other arm down (the waving one comes after the head)
+			if side:
+				rect(6, 12, 2, 2, sleeve)
+			elif facing == Facing.DOWN:
+				rect(3, 12, 1, 5, lit)
+				px(3, 17, skin)
+			else:
+				rect(12, 12, 1, 5, shade)
+				px(12, 17, skin_dark)
+		"chop_up":
+			if side:
+				rect(8, 12, 2, 1, sleeve)
+		"chop_down":
+			if side:
+				# both arms straight down and forward to the handle
+				rect(6, 12, 2, 2, sleeve)
+				rect(4, 14, 2, 2, sleeve)
+				rect(2, 16, 2, 1, sleeve)
+				part = Part.HELD
+				px(2, 17, AXE_HANDLE)
+				part = Part.ARMS
+				px(3, 17, skin)
+			elif facing == Facing.DOWN:
+				rect(4, 13, 1, 3, lit)
+				rect(11, 13, 1, 3, shade)
+				rect(5, 16, 2, 1, lit)
+				rect(9, 16, 2, 1, shade)
+				rect(7, 16, 2, 1, skin)
+			else:
+				rect(3, 12, 1, 3, lit)
+				rect(12, 12, 1, 3, shade)
+		"stir_a", "stir_b":
+			var turn := 1 if pose == "stir_b" else 0
+			if side:
+				# the near hand low in front, the spoon swept round the pot
+				rect(6, 12, 2, 2, sleeve)
+				rect(4 + turn, 14, 2 + turn, 2, sleeve)
+				part = Part.HELD
+				rect(2 + turn * 3, 17, 1, 3, AXE_HANDLE)
+				px(1 + turn * 3, 20, AXE_HANDLE)
+				part = Part.ARMS
+				px(2 + turn * 3, 16, skin)
+			elif facing == Facing.DOWN:
+				rect(3, 12, 1, 3, lit)
+				rect(12, 12, 1, 3, shade)
+				rect(4, 15 - turn, 2, 1, lit)
+				rect(10, 15, 2, 1, shade)
+				part = Part.HELD
+				rect(5 + turn * 5, 16 - turn, 1, 4, AXE_HANDLE)
+				part = Part.ARMS
+				px(5 + turn * 5, 15 - turn, skin)
+				px(10 - turn * 5, 15, skin_dark)
+			else:
+				rect(3, 12, 1, 3, lit)
+				rect(12, 12, 1, 3, shade)
+		"coil_a", "coil_b":
+			var lay := pose == "coil_b"
+			if side:
+				# coils hung over the near hand, the far hand pulling rope through
+				rect(6, 12, 2, 2, sleeve)
+				rect(4, 13, 2, 1, sleeve)
+				part = Part.HELD
+				rect(2, 13, 1, 5, ROPE)
+				rect(5, 13, 1, 5, tone(Color(ROPE), -0.2))
+				rect(3, 18, 2, 1, ROPE)
+				rect(3, 13, 2, 1, tone(Color(ROPE), 0.2))
+				part = Part.ARMS
+				px(3, 12, skin)
+				if lay:
+					# the far hand up, laying the next loop over
+					rect(7, 12, 1, 2, shade)
+					px(6, 11, skin_dark)
+					part = Part.HELD
+					rect(3, 19, 2, 1, tone(Color(ROPE), -0.1))
+					part = Part.ARMS
+				else:
+					rect(9, 13, 1, 3, shade)
+					px(10, 16, skin_dark)
+			elif facing == Facing.DOWN:
+				rect(3, 12, 1, 2, lit)
+				px(4, 13, skin)
+				part = Part.HELD
+				rect(3, 14, 1, 5, ROPE)
+				rect(6, 14, 1, 5, tone(Color(ROPE), -0.2))
+				rect(4, 19, 2, 1, ROPE)
+				rect(4, 14, 2, 1, tone(Color(ROPE), 0.2))
+				part = Part.ARMS
+				if lay:
+					rect(9, 14, 2, 1, shade)
+					rect(12, 12, 1, 2, shade)
+					px(8, 14, skin_dark)
+				else:
+					rect(12, 12, 1, 4, shade)
+					px(13, 16, skin_dark)
+			else:
+				rect(3, 12, 1, 3, lit)
+				rect(12, 12, 1, 4, shade)
+		"haul":
+			if side:
+				# a box hugged to the chest, the arm under it
+				part = Part.HELD
+				rect(1, 12, 4, 5, BOX)
+				rect(1, 12, 4, 1, tone(Color(BOX), 0.25))
+				rect(4, 13, 1, 4, tone(Color(BOX), -0.3))
+				rect(1, 14, 4, 1, tone(Color(BOX), 0.35))
+				part = Part.ARMS
+				rect(6, 12, 2, 2, sleeve)
+				rect(5, 14, 2, 2, sleeve)
+				px(4, 16, skin)
+			elif facing == Facing.DOWN:
+				rect(3, 12, 1, 3, lit)
+				rect(12, 12, 1, 3, shade)
+				part = Part.HELD
+				rect(4, 13, 8, 5, BOX)
+				rect(4, 13, 8, 1, tone(Color(BOX), 0.25))
+				rect(4, 13, 1, 5, tone(Color(BOX), 0.1))
+				rect(11, 13, 1, 5, tone(Color(BOX), -0.3))
+				rect(7, 13, 2, 5, tone(Color(BOX), 0.35))
+				part = Part.ARMS
+				px(3, 15, skin)
+				px(12, 15, skin_dark)
+			else:
+				# elbows out either side, the box hidden in front
+				rect(3, 12, 1, 3, lit)
+				rect(12, 12, 1, 3, shade)
+				part = Part.HELD
+				rect(2, 13, 1, 2, BOX)
+				rect(13, 13, 1, 2, tone(Color(BOX), -0.3))
+				part = Part.ARMS
 		"carry":
 			if side:
 				# bent back to hold the legs of whoever rides on you
@@ -606,7 +945,7 @@ func _face(look: Dictionary, facing: int, skin: Color, skin_shade: Color, pose :
 	var eye := col(look.get("eyes", "2a1f1a"))
 	var blush := skin.lerp(BLUSH, 0.3)
 	var mouth := skin.lerp(MOUTH, 0.6)
-	var shut := pose == "blink"
+	var shut := pose == "blink" or pose == "sit_blink"
 	var lid := tone(skin, -0.45)
 	var open_mouth := mouth.darkened(0.45)
 	if is_side(facing):
@@ -1005,10 +1344,12 @@ func _torso_details(look: Dictionary, facing: int) -> void:
 			rect(4, 17, 8, 1, look.belt)
 	if look.has("apron") and not back:
 		var a = look.apron
+		# (no lower than the hem when the body's lowered, sitting or bent)
+		var hang := 8 - maxi(dy, 0)
 		if side:
-			rect(4, 13, 2, 8, a)
+			rect(4, 13, 2, hang, a)
 		else:
-			rect(5, 13, 6, 8, a)
+			rect(5, 13, 6, hang, a)
 			px(5, 12, a)
 			px(10, 12, a)
 	if look.get("badge", false) and not back and not side:

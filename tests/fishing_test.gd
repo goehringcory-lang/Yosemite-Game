@@ -173,7 +173,7 @@ func test_flies() -> void:
 	check(Fishing.tied_fly().is_empty(), "with only the rod, the plain fly is tied on")
 	for fly: Dictionary in Fishing.FLIES:
 		var gear := Gear.get_gear(fly.id)
-		check(gear != null and gear.icon != null and gear.icon.get_size() == Vector2(64, 64) and gear.description != "", "%s is gear with a picture" % fly.id)
+		check(gear != null and gear.icon != null and gear.icon.get_size() == Vector2(32, 32) and gear.description != "", "%s is gear with a picture" % fly.id)
 	Gear.add("elk_hair_caddis")
 	Gear.add("woolly_bugger")
 	var tied := Fishing.tied_fly()

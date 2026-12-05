@@ -3,7 +3,9 @@ extends "res://tools/hubs/lyell_art.gd"
 ## from Sunrise High Sierra Camp down Echo Creek to Echo Valley:
 ##  - the south end of Matthes Crest, the serrated fin between the Cathedral
 ##    Fork and the main fork of Echo Creek;
-##  - Sugarloaf Dome, north of the Merced below Echo Valley;
+##  - an unnamed granite dome on the north wall of the Merced below Echo
+##    Valley (the sprite keeps its old sugarloaf_dome name; the real Sugarloaf
+##    Dome is two miles further down, over Little Yosemite Valley's head);
 ##  - Bunnell Point, the bald granite prow on the south side of the Merced;
 ##  - the Clark Range across the canyon to the south: Mount Clark's spire,
 ##    Gray Peak and Red Peak;
@@ -52,7 +54,7 @@ func matthes_south() -> Image:
 	return _massif(size.x, size.y, 1951, towers, 0.3, 8, 30)
 
 
-## Sugarloaf Dome: a smooth, rounded loaf of granite above the river.
+## A smooth, rounded loaf of granite above the river (sugarloaf_dome.png).
 func sugarloaf_dome() -> Image:
 	var size: Vector3i = EC_PEAKS.sugarloaf_dome
 	var towers := [

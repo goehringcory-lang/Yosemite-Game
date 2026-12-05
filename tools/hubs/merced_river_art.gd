@@ -2,8 +2,8 @@ extends "res://tools/hubs/lyell_art.gd"
 ## Merced River pixel art, in the Tuolumne look, for the Merced River trail
 ## from Little Yosemite Valley up past Lost Valley and Bunnell Cascade to
 ## Echo Valley:
-##  - Moraine Dome, the rounded dome on the south side of the river above
-##    Little Yosemite Valley;
+##  - Moraine Dome, the rounded dome on the north side of the river at the
+##    head of Little Yosemite Valley;
 ##  - the canyon's north wall, the granite buttresses running down from
 ##    Clouds Rest's south side.
 ## Written to assets/sprites/merced_river/ at 16px scale;

@@ -682,13 +682,16 @@ func _on_look_closed() -> void:
 func quit_to_title() -> void:
 	_open = false
 	_panel.visible = false
+	# the pixel wipe every change of scene uses; the title opens out of it
 	var fade := ColorRect.new()
-	fade.color = Color(0, 0, 0, 0)
+	fade.color = Color(HUD.WIPE_COLOR, 0.0)
 	fade.size = UiScale.SCREEN
+	var wipe := ShaderMaterial.new()
+	wipe.shader = preload("res://assets/shaders/pixel_wipe.gdshader")
+	wipe.set_shader_parameter("rect_size", UiScale.SCREEN)
+	fade.material = wipe
 	add_child(fade)
-	var tween := create_tween()
-	tween.tween_property(fade, "color:a", 1.0, 0.4)
-	await tween.finished
+	await Transition.run(self, Transition.COVER_TIME, func(t: float) -> void: fade.color.a = t)
 	SaveManager.clear_pending()
 	SaveManager._fresh = false # Continue loads the save on disk again
 	NewGame.reset_all()

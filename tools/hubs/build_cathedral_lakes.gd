@@ -6,6 +6,12 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## Run tools/hubs/rebuild_exploration_regions.sh to build, migrate onto the
 ## 32px grid, paint native 32px ground, dress wild clutter, and generate
 ## normal maps and water cells.
+##
+## Hand-edited since (geography check, PR #395): the John Muir Trail comes
+## in from the north edge (JMTNorth at x 1616, the wall gap moved to match),
+## and the upper lake now lies south-east of the lower one, the trail
+## passing its west shore to Cathedral Pass; the north-east spurs are gone.
+## A rebuild would bring the old layout back.
 
 const GEO := Vector2(-119.4190, 37.8400)
 const W := 108
@@ -99,7 +105,7 @@ func _place_cathedral_features() -> void:
 	_info_sign("MedlicottMeadowSign", foot(55, 30), "Medlicott Meadow",
 		"A fragile alpine sedge meadow linking the two lakes. Keep to the trail and granite benches here: at 9,500 feet the growing season lasts barely two months.")
 	_info_sign("CathedralPassSign", foot(58, 50), "Cathedral Pass Overlook",
-		"9,700 feet on the divide between the Tuolumne and Merced drainages. North stands Cathedral Peak; south drop the Sunrise Lakes and Tenaya Canyon toward Half Dome.")
+		"9,700 feet on the divide between the Tuolumne and Merced drainages. North stands Cathedral Peak; south, Long Meadow falls away toward Sunrise and the Merced, the Clark Range beyond; west, past Tresidder Peak, Tenaya Canyon runs down toward Half Dome.")
 
 	# Glacial erratics & granite boulders around the basins.
 	for b: Array in [[16, 23], [38, 22], [20, 38], [67, 20], [92, 22], [88, 35], [48, 49], [60, 49]]:

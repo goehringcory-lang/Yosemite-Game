@@ -5,6 +5,8 @@ extends SceneTree
 ## license. Each sound has a fixed seed, so a rebuild gives the same files.
 ##
 ##   godot --headless --path . -s res://tools/audio/build_sounds.gd
+##   godot --headless --path . -s res://tools/audio/build_sounds.gd -- axe_chop
+##                                        # only these sounds
 ##   godot --headless --path . --import
 ##
 ## Loops are built a little long and their tail is crossfaded into their head,
@@ -17,6 +19,8 @@ const RATE_BED := 22050
 const RATE_FX := 32000
 
 var _rng := RandomNumberGenerator.new()
+## Sounds to write (all when empty), from the command line after "--".
+var _only := OS.get_cmdline_user_args()
 
 
 func _init() -> void:
@@ -144,6 +148,7 @@ func _init() -> void:
 		_save("snow_slump_%d" % (i + 1), _snow_slump(220 + i), RATE_FX, -13.0)
 		_save("drip_%d" % (i + 1), _drip(229 + i), RATE_FX, -16.0)
 	_save("camp_chop", _camp_chop(231), RATE_FX, -16.0)
+	_save("axe_chop", _axe_chop(232), RATE_FX, -10.0)
 	_save("car_door", _car_door(232), RATE_FX, -18.0)
 	_save("pack_bell", _pack_bell(219), RATE_FX, -12.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
@@ -156,6 +161,8 @@ func _init() -> void:
 ## A sound that isn't a loop gets a short fade at its end, so it never stops
 ## on a click.
 func _save(sound_name: String, buf: PackedFloat32Array, rate: int, peak_db: float) -> void:
+	if not _only.is_empty() and sound_name not in _only:
+		return
 	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "lake", "huff_party", "camp"]):
 		var tail := mini(int(0.008 * rate), buf.size())
 		for i in tail:
@@ -1605,6 +1612,18 @@ func _camp_chop(seed_value: int) -> PackedFloat32Array:
 		_add_ping(buf, RATE_FX, at, [[_rng.randf_range(260.0, 330.0), 1.0], [720.0, 0.3]], 0.02, 0.5)
 		at += _rng.randf_range(1.0, 1.4)
 	_distance(buf, RATE_FX, 2000.0)
+	return buf
+
+
+## One stroke of an axe into a round close by (NPC woodcutters): a sharp
+## bite and the knock of the round, with a little split crackle after.
+func _axe_chop(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.5, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.008, 0.8, 1800.0)
+	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(180.0, 220.0), 1.0], [470.0, 0.35], [910.0, 0.12]], 0.015, 0.25)
+	_add_click(buf, RATE_FX, 0.07, 0.004, 0.25, 2600.0)
+	_distance(buf, RATE_FX, 6000.0)
 	return buf
 
 
