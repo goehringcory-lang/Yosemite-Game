@@ -109,7 +109,27 @@ func test_light() -> void:
 	add_child(game)
 	await get_tree().process_frame
 	check(game._wall_view != null and game._wall_view.material is ShaderMaterial, "the wall has its own shader for the fine grain")
-	check(int(game._snap.material.get_shader_parameter("keep_count")) == ClimbRock.RAMP_STEPS + ClimbSky.BANDS + 1, "the palette snap lets the granite ramp and the sky's bands through")
+	var kept := int(game._snap.material.get_shader_parameter("keep_count"))
+	check(kept > ClimbRock.RAMP_STEPS + ClimbSky.BANDS + 1 + 20 and kept <= ClimbMinigame.KEEP_MAX, "the palette snap lets the granite ramp, the sky's bands and the valley's main tones through (%d)" % kept)
+	# The valley falls away as you climb: the pines you start among sink out
+	# of sight, the floor opens out below its far edge, which keeps to the
+	# foot of the near ridge.
+	var trees: Dictionary = game._layers.back()
+	check(trees.get("foreground", false), "the pines at the foot of the wall are their own layer")
+	var size: Vector2 = trees.tex.get_size()
+	check(ClimbLandscape.layer_rect(trees, size, 1.0).position.y > 150.0, "high up, the pines are out of sight below")
+	var ground: Dictionary = game._layers[game._layers.size() - 2]
+	var low := ClimbLandscape.layer_rect(ground, ground.tex.get_size(), 0.0)
+	var high := ClimbLandscape.layer_rect(ground, ground.tex.get_size(), 1.0)
+	check(high.size.y > low.size.y, "high up, the floor is seen more from above")
+	var edge_low: float = low.position.y + float(ground.edge) * low.size.y / ground.tex.get_size().y
+	var edge_high: float = high.position.y + float(ground.edge) * high.size.y / ground.tex.get_size().y
+	check(is_equal_approx(edge_high - edge_low, ClimbLandscape.CLIMB_FLOOR_SINK), "the floor's far edge sinks with the near ridge")
+	# Light by the hour: a warm rim from the east in the morning, your
+	# shadow thrown west; none of either at night.
+	var sun := game._sun_on_you()
+	check(sun.has("rim") and sun.has("shadow"), "the light on you is worked out")
+	check(ClimbSky.stars(ClimbSky.palette(6.0)) < 0.1, "six in the morning is dawn, not a starry night")
 	# The day sky keeps its blues: the top band is the sky's own colour, not
 	# the palette's purple.
 	var bands := ClimbSky.band_colors(ClimbSky.palette(12.0))
