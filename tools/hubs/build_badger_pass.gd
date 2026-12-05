@@ -73,6 +73,9 @@ func _badger_layout() -> void:
 	fill(44, 31, 62, 37, Terrain.BUILT)
 	# The old cross-country track east from the lodge to the road's gate.
 	_path([Vector2(62, 33), Vector2(70, 28), Vector2(74, 20), Vector2(72, 15)], 1, Terrain.TRAIL, 0.25)
+	# The track clips the lot's corner on its way: the lot stays whole there
+	# (it left one tile of asphalt cut off on the far side of the track).
+	fill(LOT.position.x, LOT.position.y, LOT.end.x - 1, LOT.end.y - 1, Terrain.PARKING)
 	_mark_open()
 	clear_trees(36, 22, 70, 46) # the lot, the lodge and the base area
 	clear_trees(78, 14, 95, 26) # Summit Meadow

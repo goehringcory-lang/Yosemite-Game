@@ -79,6 +79,7 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `high_sierra/`, `ui/`, `fonts/`, `wildlife/` | Camp art, UI art, fonts, a habitat census. |
 | `perf/` | `bench.tscn`, `region_memory`, `arrival_probe`, `crossing_probe`, `seam_walk`, `transition_profile`, `fade_profile`: measure load times, frame times, arrival and crossing smoothness. |
 | `sweep/` | `region_sweep.tscn`: visits every region in each season by day and night so script errors show up in the log. |
+| `audit/` | `monkey.tscn`: starts a new game and plays it with random input (walk, use, menus, tools), hopping to a random area, season and hour every few hundred frames, so script errors that only a player would stumble on show up in the log. `MONKEY_SEED`, `MONKEY_FRAMES` (default 20000), `MONKEY_REGIONS`. |
 | `shots/` | About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
 
 ## Recipes

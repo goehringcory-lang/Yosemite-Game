@@ -73,6 +73,10 @@ WATER_SET = (RIVER, LAKE, CREEK, FALLS)
 PAVE_SET = (PARKING, PAVED, BUILT, BRIDGE)
 
 SKIP = {"tuolumne_meadows", "tenaya_lake"}
+# Road and lot lines used to lose single pixels at random, which read as
+# static along every road. mend_lines.py sets this to paint a ground the old
+# way once more, so it can tell which pixels the change touched.
+SPECKLED_LINES = False
 
 # Seam crossings each map's roads are bent to meet (see roads.anchor_end):
 # {region: [{"side": [sx, sy], "at": game px along the edge, "width": tiles}]}.
@@ -175,6 +179,37 @@ GLINT = [S(["f"], {"f": "foam_hi"}), S(["ff"], {"f": "foam_hi"})]
 STREAK_H = [S(["11"], TONE), S(["111"], TONE), S(["1"], TONE), S(["dd"], TONE)]
 STREAK_V = [S(["1", "1"], TONE), S(["1", "1", "1"], TONE), S(["d", "d"], TONE)]
 APPLE = S(["r"], {"r": "lichen_o"})
+
+
+# A fog line is rubbed away where the wear noise is under this.
+WORN_OFF = 0.2
+
+
+def _without_scraps(mask: np.ndarray, least: int) -> np.ndarray:
+    """[param mask] without its pieces (joined at sides or corners) of fewer
+    than [param least] pixels: the crumbs left at the ends of a worn stretch."""
+    out = mask.copy()
+    seen = np.zeros(mask.shape, bool)
+    h, w = mask.shape
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0] = True
+        piece = [(y0, x0)]
+        i = 0
+        while i < len(piece):
+            y, x = piece[i]
+            i += 1
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w and mask[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        piece.append((yy, xx))
+        if len(piece) < least:
+            for y, x in piece:
+                out[y, x] = False
+    return out
 
 
 class Painter:
@@ -943,7 +978,9 @@ class Painter:
                 xs, ys = q[:, 0], q[:, 1]
                 ok = (ys >= 0) & (ys < H) & (xs >= 0) & (xs < W)
                 xs, ys = xs[ok], ys[ok]
-                ok = (Kr[ys, xs] | deck[ys, xs]) & (self.R[ys, xs] > 0.04)
+                ok = Kr[ys, xs] | deck[ys, xs]
+                if SPECKLED_LINES:
+                    ok &= self.R[ys, xs] > 0.04
                 over[ys[ok], xs[ok]] = yel
                 over_m[ys[ok], xs[ok]] = True
         # Fog lines: a worn white line just inside each edge of the traced road.
@@ -956,8 +993,19 @@ class Painter:
             for k in (0, 1):
                 if r.ends[k] == "dead":
                     fog &= ~RD.stamp_disks((H, W), r.pts[[-1 if k else 0]], r.end_width[k] * T / 2.0 + 4)
-        fog &= (self.Ns > 0.25) & (self.R > 0.12)
-        over[fog] = np.where((self.R[fog] > 0.4)[:, None], C["white"], C["white_dk"])
+        if SPECKLED_LINES:
+            fog &= (self.Ns > 0.25) & (self.R > 0.12)
+            over[fog] = np.where((self.R[fog] > 0.4)[:, None], C["white"], C["white_dk"])
+            over_m |= fog
+            return
+        # Worn in whole stretches: the paint is rubbed off over a few tiles
+        # here and there and fades out towards each bare stretch, rather than
+        # missing a pixel every few (which read as static along the road).
+        wear = F.value_noise(H, W, 26, self.seed + 61)
+        fog &= wear > WORN_OFF
+        fog = _without_scraps(fog, 4)
+        faded = (wear < WORN_OFF + 0.09) | (self.Ns < 0.1)
+        over[fog] = np.where(faded[fog][:, None], C["white_dk"], C["white"])
         over_m |= fog
 
     def _parking_lines(self, over, over_m, tone) -> None:
@@ -992,9 +1040,16 @@ class Painter:
             for lx in lines:
                 xi = int(round(lx))
                 for yy in range(max(y_top, 0), min(y_bot, H)):
-                    if 0 <= xi < W and lot[yy, xi] and self.R[yy, xi] > 0.1:
-                        over[yy, xi] = C["white"] if self.R[yy, xi] > 0.3 else C["white_dk"]
-                        over_m[yy, xi] = True
+                    if not (0 <= xi < W and lot[yy, xi]):
+                        continue
+                    if SPECKLED_LINES:
+                        if self.R[yy, xi] > 0.1:
+                            over[yy, xi] = C["white"] if self.R[yy, xi] > 0.3 else C["white_dk"]
+                            over_m[yy, xi] = True
+                        continue
+                    # A whole line, scuffed in short runs rather than dotted.
+                    over[yy, xi] = C["white_dk"] if self.Ns[yy, xi] < 0.22 else C["white"]
+                    over_m[yy, xi] = True
                 # Every stall gets a stain, parked in or not.
                 cx, cy = int(lx + pitch / 2.0), int(foot - 8)
                 if 0 <= cx < W and lot[min(cy, H - 1), min(cx, W - 1)] and F.hash2(np.array([cx]), np.array([cy]), 9)[0] < 0.55:

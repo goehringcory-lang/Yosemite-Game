@@ -54,6 +54,9 @@ static func reset() -> void:
 	GuardianRounds.breakfast_camp = ""
 	GuardianFeast.morning_after = false
 	Festivals.lit_ticks = -1
+	# the boxes burned on tonight's fires (another game's same date would find
+	# them already burned)
+	WaxBoxFire.tossed.clear()
 	Perks.resetting = false
 
 
