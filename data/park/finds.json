@@ -369,10 +369,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				1624.0,
-				680.0
-			]
+			"pos": [840, 600]
 		},
 		{
 			"id": "four_mile_apples",
@@ -576,10 +573,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				1760.0,
-				864.0
-			]
+			"pos": [472, 472]
 		},
 		{
 			"id": "upper_pines_tin",
@@ -2067,10 +2061,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				1272,
-				696
-			]
+			"pos": [1424, 408]
 		},
 		{
 			"id": "housekeeping_iou",
@@ -2117,10 +2108,7 @@
 			"spot": {
 				"near": "water"
 			},
-			"pos": [
-				328,
-				864
-			]
+			"pos": [1088, 544]
 		},
 		{
 			"id": "stoneman_raft_band",

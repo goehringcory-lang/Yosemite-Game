@@ -16,11 +16,11 @@ offset = Vector2(-76, 0)
 
 
 [node name="SnakeDike" parent="." instance=ExtResource("3_r")]
-position = Vector2(1936, 368)
+position = Vector2(2096, 960)
 route = ExtResource("4_r")
 
 [node name="LittleYosemiteTrail" parent="." instance=ExtResource("5_r")]
-position = Vector2(1360, 464)
+position = Vector2(1712, 1408)
 label = "Mist Trail, up past Vernal and Nevada Falls to Little Yosemite Valley"
 target_region = "little_yosemite_valley"
 target_spawn = "jmt"
@@ -28,12 +28,12 @@ minutes = 180
 closure = "mist_trail"
 
 [node name="jmt" type="Marker2D" parent="."]
-position = Vector2(1360, 512)
+position = Vector2(1712, 1328)
 
 [node name="HappyIslesRapids" type="Node2D" parent="."]
-position = Vector2(64, 772)
+position = Vector2(1376, 1120)
 script = ExtResource("fw_script")
 kind = "rapids"
-size = Vector2(560, 56)
+size = Vector2(128, 288)
 title = "Happy Isles Rapids"
-flow = Vector2(-1, 0)
+flow = Vector2(0, -1)

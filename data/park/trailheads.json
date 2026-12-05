@@ -4,7 +4,7 @@
 		{"id":"home","kind":"home","lonlat":[-119.56915,37.73636],"name":"Your cabin (Lamon Homestead)","pos":[344.0,296.0],"region":"lamon_homestead","spawn":"home"},
 		{"id":"village_parking","kind":"parking","lonlat":[-119.58086,37.74621],"name":"Yosemite Village Parking","node":"Travel_YosemiteVillageParking","pos":[3152.0,1336.0],"region":"yosemite_village","spawn":"arrival"},
 		{"id":"curry_parking","kind":"parking","lonlat":[-119.57806,37.73764],"name":"Curry Village Parking","node":"Travel_CurryVillageParking","pos":[592.0,1504.0],"region":"curry_village","spawn":"pool_side"},
-		{"id":"happy_isles","kind":"trailhead","lonlat":[-119.55788,37.7318],"name":"Happy Isles Trailhead (Mist Trail, John Muir Trail)","pos":[1272.0,872.0],"region":"happy_isles","spawn":"isles"},
+		{"id":"happy_isles","kind":"trailhead","lonlat":[-119.55788,37.7318],"name":"Happy Isles Trailhead (Mist Trail, John Muir Trail)","pos":[1552.0,672.0],"region":"happy_isles","spawn":"isles"},
 		{"id":"mirror_lake","kind":"trailhead","lonlat":[-119.55206,37.74398],"name":"Mirror Lake Trailhead","pos":[376.0,1192.0],"region":"mirror_lake","spawn":"arrival"},
 		{"id":"upper_pines","kind":"campground","lonlat":[-119.56504,37.73325],"name":"Upper Pines Campground","pos":[1016.0,1192.0],"region":"upper_pines","spawn":"campground"},
 		{"id":"four_mile","kind":"trailhead","lonlat":[-119.60303,37.73416],"name":"Four Mile Trailhead","pos":[1016.0,296.0],"region":"four_mile_trailhead","spawn":"trailhead"},
