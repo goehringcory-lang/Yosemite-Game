@@ -1,8 +1,8 @@
 extends Node
-## Saves screenshots of the title screen: its opening (logo dropping in),
+## Saves screenshots of the title screen: its opening (the wipe, the pan, the logo landing),
 ## the menu (with Continue) with ravens crossing, the New Game question, its
 ## Settings page, both pages of the credits, the pause menu's Quit to title
-## question, and the end credits rolling.
+## question, the loading card into a saved game, and the end credits rolling.
 ## Needs a window (not --headless). Environment:
 ##   SHOT_DIR    folder for the PNGs (default user://)
 ##   SHOT_SCALE  integer upscale (default 2)
@@ -21,13 +21,19 @@ func _snap(dir: String, scale: int, shot_name: String) -> void:
 func _ready() -> void:
 	# A save on disk, so the menu offers Continue.
 	SaveManager.save_path = "user://title_shot_save.json"
-	FileAccess.open(SaveManager.save_path, FileAccess.WRITE).store_string("{}")
+	var save := {"clock": {"day": 12, "season": 1, "year": 1, "minutes": 16 * 60 + 40},
+		"summary": {"place": "Cook's Meadow", "saved_at": 1000}}
+	FileAccess.open(SaveManager.save_path, FileAccess.WRITE).store_string(JSON.stringify(save))
 	var dir := OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
 	var scale := int(OS.get_environment("SHOT_SCALE")) if OS.get_environment("SHOT_SCALE") != "" else 2
 	var title: TitleScreen = load("res://scenes/ui/title_screen.tscn").instantiate()
 	add_child(title)
+	Transition.hold_long_frames = false
 	await get_tree().create_timer(0.55).timeout
 	await _snap(dir, scale, "title_opening")
+	# part way through the pan, the logo landed, the menu not yet in
+	await get_tree().create_timer(TitleScreen.INTRO_LOGO_DELAY + TitleScreen.INTRO_LOGO_TIME - 0.55).timeout
+	await _snap(dir, scale, "title_pan")
 	title.finish_intro()
 	var sky: TitleSky = title.find_children("*", "TitleSky", true, false)[0]
 	sky.send_ravens(30.0)
@@ -65,6 +71,13 @@ func _ready() -> void:
 	title._pause._refresh()
 	await _snap(dir, scale, "pause_quit_title")
 	title._pause.close()
+	# the loading card on the way into a saved game
+	var card := LoadingCard.still(get_tree(), SaveManager.slot_info(SaveManager.latest_slot()))
+	await _snap(dir, scale, "loading_card")
+	card.queue_free()
+	card = LoadingCard.still(get_tree(), {}, true)
+	await _snap(dir, scale, "loading_card_new_game")
+	card.queue_free()
 	var roll := EndCredits.roll(get_tree())
 	await get_tree().create_timer(EndCredits.FADE_IN * 1.6).timeout
 	roll._scroll = 330.0
