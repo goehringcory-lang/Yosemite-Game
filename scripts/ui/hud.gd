@@ -448,6 +448,9 @@ func show_info(title: String, text: String, sound := true) -> void:
 	info_text.text = text
 	var opening := not info_panel.visible
 	info_panel.visible = true
+	# centred again (a long note before may have moved it left of the clock)
+	info_panel.offset_left = -150.0
+	info_panel.offset_right = 150.0
 	info_panel.set_deferred("size", Vector2.ZERO) # shrink to fit
 	if opening:
 		# after the shrink, so it grows from the panel's real middle
@@ -462,6 +465,20 @@ func _pop_info(sound: bool) -> void:
 	MenuInput.pop_in(info_panel, false)
 	if sound:
 		Sound.play("ui_open", -8.0, 0.05)
+
+
+## A long read (Lamon's note) grows up past the clock: the clock and the
+## card under it drew over its right edge. It moves left until it clears
+## them, as far as the screen's left edge allows.
+func _keep_info_clear() -> void:
+	var box := info_panel.get_rect()
+	var clock := clock_panel.get_rect()
+	if box.position.y > clock.end.y + 80.0:
+		return
+	var want := minf(box.position.x, clock.position.x - 6.0 - box.size.x)
+	want = maxf(want, 4.0)
+	if absf(want - box.position.x) >= 1.0:
+		info_panel.position.x = roundf(want)
 
 
 ## Puts the sign's text away at once (the game goes on as soon as it's
@@ -484,6 +501,8 @@ func _process(_delta: float) -> void:
 		toasts.top_margin = banner.end.y + 2.0
 	if info_panel.visible and _player and _player.global_position.distance_to(_info_anchor) > INFO_CLOSE_DISTANCE:
 		hide_info()
+	if info_panel.visible:
+		_keep_info_clear()
 	_update_cover()
 	_update_message_position()
 	_update_prompt()

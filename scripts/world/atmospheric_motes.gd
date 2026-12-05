@@ -10,6 +10,9 @@ const FIELD := Vector2(1040.0, 620.0)
 
 var _time := 0.0
 var _indoors := false
+## Indoors, the room's own rectangle: a speck drifting outside it lit the
+## black around a small room like stars.
+var _room := Rect2()
 var _seeds: PackedVector4Array = PackedVector4Array()
 
 
@@ -37,6 +40,10 @@ func _ready() -> void:
 
 func _on_region_changed(region: Region) -> void:
 	_indoors = region != null and region.indoors
+	_room = Rect2()
+	if _indoors:
+		_room = region.get_meta("view_bounds") if region.has_meta("view_bounds") else region.get_bounds()
+		_room.position += region.global_position
 
 
 func _process(delta: float) -> void:
@@ -91,6 +98,8 @@ func _draw() -> void:
 		var wx := fposmod(s.x + _time * wind_x * spd - origin.x, FIELD.x) + origin.x
 		var wy := fposmod(s.y + sin(_time * 0.7 * spd + ph) * 14.0 - _time * 4.5 * spd - origin.y, FIELD.y) + origin.y
 		var pulse := 0.35 + 0.65 * (0.5 + 0.5 * sin(_time * (1.1 + spd) + ph * 2.0))
+		if _indoors and _room.has_area() and not _room.grow(-4.0).has_point(Vector2(wx, wy)):
+			continue
 		var a := alpha_scale * pulse
 		var sz := 2.0 if spd > 1.05 else 1.5
 		# Soft outer glow + crisp center speck.

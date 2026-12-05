@@ -2401,7 +2401,7 @@ func _draw_reachable() -> void:
 		if r == state.top_row:
 			_canvas.draw_arc(p, 7.0, 0, TAU, 16, Color(UI.GOOD, pulse), 1.0)
 			if dx == 0 or state.hold_at(r, state.col).is_empty():
-				UI.text(_canvas, p + Vector2(-12, -10), "ledge", UI.GOOD)
+				UI.tag(_canvas, p + Vector2(-12, -10), "ledge", UI.GOOD)
 			continue
 		var color := _cost_color(cost)
 		if hold.get("rest", false):
@@ -2431,17 +2431,17 @@ func _draw_reachable() -> void:
 		# right. Under a roof the three rings sit almost on top of each other,
 		# so their labels stack in a list beside them instead.
 		if _roof:
-			UI.outlined(_canvas, p + Vector2(9, -7 + (dx + 1) * 10), label, ink, 10)
+			UI.tag(_canvas, p + Vector2(10, -7 + (dx + 1) * 12), label, ink, 10)
 		else:
 			match dx:
 				-1:
-					UI.outlined(_canvas, p + Vector2(-9, -1), label, ink, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+					UI.tag(_canvas, p + Vector2(-10, -1), label, ink, 10, HORIZONTAL_ALIGNMENT_RIGHT)
 				0:
-					UI.outlined(_canvas, p + Vector2(0, -11), label, ink, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+					UI.tag(_canvas, p + Vector2(0, -12), label, ink, 10, HORIZONTAL_ALIGNMENT_CENTER)
 				_:
-					UI.outlined(_canvas, p + Vector2(9, -1), label, ink, 10)
+					UI.tag(_canvas, p + Vector2(10, -1), label, ink, 10)
 		if state.stamina - cost <= 0 and not hold.get("crux", false):
-			UI.outlined(_canvas, p + Vector2(0, 17), "fall!", UI.WARN, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+			UI.tag(_canvas, p + Vector2(0, 19), "fall!", UI.WARN, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## A small arrow inside a hold's ring, pointing the way that move goes:

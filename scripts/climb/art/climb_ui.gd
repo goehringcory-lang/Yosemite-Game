@@ -82,6 +82,22 @@ static func outlined(ci: CanvasItem, pos: Vector2, s: String, color := CREAM, si
 	ci.draw_string(font(), p, s, left, width, size, Color(color, color.a * alpha))
 
 
+## A label on a small dark chip, for words that sit on the wall itself (a
+## hold's cost and kind, the reach's name): bare outlined words over the
+## rock read as debug text beside the framed boards everywhere else.
+static func tag(ci: CanvasItem, pos: Vector2, s: String, color := CREAM, size := 10, align := HORIZONTAL_ALIGNMENT_LEFT, alpha := 1.0) -> void:
+	var p := _aligned(pos, s, size, align).round()
+	var w := ceilf(text_width(s, size))
+	var ascent := ceilf(font().get_ascent(size))
+	var descent := ceilf(font().get_descent(size))
+	var r := Rect2(p + Vector2(-3, -ascent - 1), Vector2(w + 6, ascent + descent + 2))
+	ci.draw_rect(Rect2(r.position + Vector2(1, 1), r.size), _fade(Color(0.05, 0.04, 0.07, 0.35), alpha))
+	ci.draw_rect(r, _fade(Color(0.16, 0.11, 0.09, 0.86), alpha))
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), _fade(Color(GILT, 0.55), alpha))
+	ci.draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), _fade(Color(0.05, 0.04, 0.07, 0.6), alpha))
+	ci.draw_string(font(), p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, _fade(color, alpha))
+
+
 ## Ink on parchment: no shadow. [param alpha] fades it.
 static func ink(ci: CanvasItem, pos: Vector2, s: String, color := INK, size := 10, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT, alpha := 1.0) -> void:
 	ci.draw_string(font(), _aligned(pos, s, size, align).round(), s, HORIZONTAL_ALIGNMENT_LEFT, width, size, _fade(color, alpha))

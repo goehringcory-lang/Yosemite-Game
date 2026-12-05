@@ -229,6 +229,14 @@ void fragment() {
 		// edges of a lamp's pool too) and keeps its warmth.
 		float lamp = max(smoothstep(1.03, 1.45, lum / tint_lum), glow_lit);
 		g = mix(g, moonlit, night * (0.55 + alpine * 0.15) * (1.0 - lamp));
+		// Lamp and fire light is amber, so what it lights takes its colour:
+		// green grass in a lamp's pool kept its full daytime green, and with
+		// the amber lean below it went acid lime. Strong colours under the
+		// lamp turn toward the lamp's own gold (a lit face or plank, already
+		// warm and soft, hardly moves).
+		float lamp_sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
+		float greenish = smoothstep(0.0, 0.12, g.g - max(g.r, g.b) * 0.9);
+		g = mix(g, vec3(luma(g)) * vec3(1.3, 1.02, 0.62), lamp * night * smoothstep(0.12, 0.45, lamp_sat) * mix(0.3, 0.75, greenish));
 		// and lamplight on the blue night reads neutral unless it leans amber
 		g *= mix(vec3(1.0), vec3(1.12, 1.0, 0.8), lamp * night);
 	}
