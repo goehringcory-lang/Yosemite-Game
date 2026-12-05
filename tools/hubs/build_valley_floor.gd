@@ -1146,12 +1146,12 @@ func _tenaya_creek() -> void:
 	# The loop road: up from Happy Isles to the Mirror Lake junction, west to
 	# the stables; and from the junction over Tenaya Bridge toward Mirror Lake.
 	_path([Vector2(118, 37), Vector2(118, 25), Vector2(100, 25), Vector2(70, 25), Vector2(52, 24), Vector2(40, 24)], 2, Terrain.ROAD)
-	_path([Vector2(118, 25), Vector2(119, 14), Vector2(122, 10), Vector2(126, 9)], 2, Terrain.ROAD)
+	_path([Vector2(118, 25), Vector2(118, 9)], 2, Terrain.ROAD)
 	for i in w * h:
 		if kind[i] == Terrain.ROAD and water[i] in [Terrain.RIVER, Terrain.CREEK]:
 			kind[i] = Terrain.BRIDGE
 	# On to Mirror Lake as a trail (the paved road ends for cars here).
-	_path([Vector2(126, 9), Vector2(135, 8.5)], 2, Terrain.TRAIL)
+	_path([Vector2(119, 9), Vector2(124, 8.5), Vector2(135, 8.5)], 2, Terrain.TRAIL)
 	# From Clark's Bridge north to the stables, and the campground loop.
 	_path([Vector2(32.5, 37), Vector2(32.5, 28), Vector2(36, 25), Vector2(40, 24)], 2, Terrain.TRAIL, 0.2)
 	_path([Vector2(31, 26), Vector2(12, 26), Vector2(12, 24)], 1, Terrain.TRAIL, 0.3)

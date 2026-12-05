@@ -14,846 +14,692 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/camp_boots.png" id="12_kebuk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/camp_clothesline.png" id="13_x4ovq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/camp_lantern.png" id="14_gu65k"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_b.png" id="15_5gkmy"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_mushrooms.png" id="15_f8ki1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/wild_seedling.png" id="16_82y6k"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_fern_a.png" id="16_ci14k"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/plant_bracken.png" id="19_f8ki1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ci14k"]
+size = Vector2(14, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gw8t6"]
+size = Vector2(16, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4ttdb"]
+size = Vector2(22, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f8ki1"]
+size = Vector2(28, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_urenj"]
-size = Vector2(14, 8)
+size = Vector2(16, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bj26j"]
 size = Vector2(16, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_m7lpg"]
-size = Vector2(22, 8)
+size = Vector2(56, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kxsmd"]
-size = Vector2(28, 10)
+size = Vector2(16, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rgel5"]
-size = Vector2(16, 6)
+size = Vector2(8, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rpfxt"]
-size = Vector2(16, 8)
+size = Vector2(56, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kr4ei"]
-size = Vector2(56, 6)
+size = Vector2(30, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gp51l"]
-size = Vector2(16, 8)
+size = Vector2(8, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kebuk"]
-size = Vector2(8, 6)
+size = Vector2(14, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_x4ovq"]
-size = Vector2(56, 6)
+size = Vector2(30, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gu65k"]
-size = Vector2(30, 10)
+size = Vector2(16, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gkmy"]
-size = Vector2(8, 6)
+size = Vector2(14, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_82y6k"]
-size = Vector2(14, 8)
+size = Vector2(22, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dtlbf"]
-size = Vector2(30, 10)
+size = Vector2(16, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8rb0d"]
-size = Vector2(16, 8)
+size = Vector2(28, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7eq35"]
-size = Vector2(14, 8)
+size = Vector2(22, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yyytn"]
-size = Vector2(22, 8)
+size = Vector2(16, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jr21g"]
-size = Vector2(16, 8)
+size = Vector2(28, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_47na3"]
-size = Vector2(28, 10)
+size = Vector2(16, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b8hi8"]
-size = Vector2(22, 8)
+size = Vector2(16, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_445cq"]
-size = Vector2(16, 6)
+size = Vector2(56, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t1j8r"]
-size = Vector2(28, 10)
+size = Vector2(16, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_74hat"]
-size = Vector2(16, 8)
+size = Vector2(8, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_skfu0"]
-size = Vector2(16, 6)
+size = Vector2(56, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qx14e"]
-size = Vector2(56, 6)
+size = Vector2(30, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jkcyn"]
-size = Vector2(16, 8)
+size = Vector2(8, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ncode"]
-size = Vector2(8, 6)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ykigo"]
-size = Vector2(56, 6)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_i3gbt"]
-size = Vector2(30, 10)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_v6887"]
-size = Vector2(8, 6)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_yq3r6"]
 size = Vector2(14, 8)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_erdrd"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ykigo"]
 size = Vector2(30, 10)
 
-[node name="WildDressing" type="Node2D" unique_id=1038788709]
+[node name="WildDressing" type="Node2D" unique_id=736463414]
 y_sort_enabled = true
 
-[node name="GroundDetail" type="Node2D" parent="." unique_id=1828706004]
+[node name="GroundDetail" type="Node2D" parent="." unique_id=1659241076]
 z_index = -8
 
-[node name="WildTwigs1" type="Sprite2D" parent="GroundDetail" unique_id=487254766]
+[node name="WildTwigs1" type="Sprite2D" parent="GroundDetail" unique_id=697237757]
 use_parent_material = true
-position = Vector2(405, 54)
+position = Vector2(533, 54)
 texture = ExtResource("1_gw8t6")
 flip_h = true
 
-[node name="WildNeedlesB1" type="Sprite2D" parent="GroundDetail" unique_id=710784017]
+[node name="WildNeedlesB1" type="Sprite2D" parent="GroundDetail" unique_id=315128694]
 use_parent_material = true
-position = Vector2(1040, 53)
+position = Vector2(1296, 53)
 texture = ExtResource("5_bj26j")
 
-[node name="WildLeaves1" type="Sprite2D" parent="GroundDetail" unique_id=1890322629]
+[node name="WildNeedlesA1" type="Sprite2D" parent="GroundDetail" unique_id=1177993735]
 use_parent_material = true
-position = Vector2(1496, 56)
-texture = ExtResource("3_f8ki1")
-flip_h = true
+position = Vector2(1607, 75)
+texture = ExtResource("4_urenj")
 
-[node name="WildCones1" type="Sprite2D" parent="GroundDetail" unique_id=1687248069]
+[node name="WildPebbles1" type="Sprite2D" parent="GroundDetail" unique_id=2070268458]
 use_parent_material = true
-position = Vector2(1681, 54)
-texture = ExtResource("4_4ttdb")
-
-[node name="WildTwigs2" type="Sprite2D" parent="GroundDetail" unique_id=1360437214]
-use_parent_material = true
-position = Vector2(490, 78)
-texture = ExtResource("1_gw8t6")
-
-[node name="WildPebbles1" type="Sprite2D" parent="GroundDetail" unique_id=1589812499]
-use_parent_material = true
-position = Vector2(683, 78)
+position = Vector2(1386, 110)
 texture = ExtResource("2_4ttdb")
 flip_h = true
 
-[node name="WildTwigs3" type="Sprite2D" parent="GroundDetail" unique_id=1318779298]
+[node name="WildNeedlesA2" type="Sprite2D" parent="GroundDetail" unique_id=1362745412]
 use_parent_material = true
-position = Vector2(84, 115)
-texture = ExtResource("1_gw8t6")
+position = Vector2(1526, 116)
+texture = ExtResource("4_urenj")
+
+[node name="WildLeaves1" type="Sprite2D" parent="GroundDetail" unique_id=1659377367]
+use_parent_material = true
+position = Vector2(1972, 140)
+texture = ExtResource("3_f8ki1")
 flip_h = true
 
-[node name="WildLeaves2" type="Sprite2D" parent="GroundDetail" unique_id=877896258]
+[node name="WildCones1" type="Sprite2D" parent="GroundDetail" unique_id=1142091864]
 use_parent_material = true
-position = Vector2(234, 140)
-texture = ExtResource("3_f8ki1")
-
-[node name="WildTwigs4" type="Sprite2D" parent="GroundDetail" unique_id=1913944433]
-use_parent_material = true
-position = Vector2(952, 150)
-texture = ExtResource("1_gw8t6")
-
-[node name="WildCones2" type="Sprite2D" parent="GroundDetail" unique_id=1532498272]
-use_parent_material = true
-position = Vector2(1878, 149)
+position = Vector2(118, 213)
 texture = ExtResource("4_4ttdb")
 
-[node name="WildTwigs5" type="Sprite2D" parent="GroundDetail" unique_id=1779453639]
+[node name="WildTwigs2" type="Sprite2D" parent="GroundDetail" unique_id=169206130]
 use_parent_material = true
-position = Vector2(431, 183)
+position = Vector2(1551, 215)
 texture = ExtResource("1_gw8t6")
 flip_h = true
 
-[node name="WildNeedlesB2" type="Sprite2D" parent="GroundDetail" unique_id=161685697]
+[node name="WildNeedlesB2" type="Sprite2D" parent="GroundDetail" unique_id=1229037152]
 use_parent_material = true
-position = Vector2(523, 187)
+position = Vector2(1643, 219)
 texture = ExtResource("5_bj26j")
 
-[node name="WildLeaves3" type="Sprite2D" parent="GroundDetail" unique_id=1447463320]
+[node name="WildLeaves2" type="Sprite2D" parent="GroundDetail" unique_id=1940260856]
 use_parent_material = true
-position = Vector2(726, 185)
+position = Vector2(855, 269)
 texture = ExtResource("3_f8ki1")
 flip_h = true
 
-[node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=1110666469]
+[node name="WildNeedlesA3" type="Sprite2D" parent="GroundDetail" unique_id=429742721]
 use_parent_material = true
-position = Vector2(1390, 179)
-texture = ExtResource("1_gw8t6")
-flip_h = true
-
-[node name="WildLeaves4" type="Sprite2D" parent="GroundDetail" unique_id=16785201]
-use_parent_material = true
-position = Vector2(887, 205)
-texture = ExtResource("3_f8ki1")
-flip_h = true
-
-[node name="WildNeedlesA1" type="Sprite2D" parent="GroundDetail" unique_id=817528187]
-use_parent_material = true
-position = Vector2(1650, 203)
+position = Vector2(1714, 267)
 texture = ExtResource("4_urenj")
 flip_h = true
 
-[node name="WildTwigs7" type="Sprite2D" parent="GroundDetail" unique_id=626824880]
+[node name="WildTwigs3" type="Sprite2D" parent="GroundDetail" unique_id=1679187875]
 use_parent_material = true
-position = Vector2(80, 240)
+position = Vector2(368, 304)
 texture = ExtResource("1_gw8t6")
 
-[node name="WildTwigs8" type="Sprite2D" parent="GroundDetail" unique_id=727559446]
+[node name="WildTwigs4" type="Sprite2D" parent="GroundDetail" unique_id=1942609469]
 use_parent_material = true
-position = Vector2(1004, 245)
+position = Vector2(1388, 309)
 texture = ExtResource("1_gw8t6")
 flip_h = true
 
-[node name="WildNeedlesA2" type="Sprite2D" parent="GroundDetail" unique_id=105169081]
+[node name="WildNeedlesA4" type="Sprite2D" parent="GroundDetail" unique_id=86973139]
 use_parent_material = true
-position = Vector2(1386, 247)
+position = Vector2(1770, 311)
 texture = ExtResource("4_urenj")
 flip_h = true
 
-[node name="WildCones3" type="Sprite2D" parent="GroundDetail" unique_id=589740909]
+[node name="WildCones2" type="Sprite2D" parent="GroundDetail" unique_id=1939873970]
 use_parent_material = true
-position = Vector2(1678, 239)
+position = Vector2(1966, 335)
 texture = ExtResource("4_4ttdb")
 
-[node name="WildPebbles2" type="Sprite2D" parent="GroundDetail" unique_id=2100113731]
+[node name="WildPebbles2" type="Sprite2D" parent="GroundDetail" unique_id=235995787]
 use_parent_material = true
-position = Vector2(407, 278)
+position = Vector2(1879, 566)
 texture = ExtResource("2_4ttdb")
 
-[node name="WildPebbles3" type="Sprite2D" parent="GroundDetail" unique_id=2060921131]
+[node name="WildPebbles3" type="Sprite2D" parent="GroundDetail" unique_id=1778477540]
 use_parent_material = true
-position = Vector2(566, 267)
+position = Vector2(54, 587)
 texture = ExtResource("2_4ttdb")
 
-[node name="WildTwigs9" type="Sprite2D" parent="GroundDetail" unique_id=1095789083]
+[node name="WildTwigs5" type="Sprite2D" parent="GroundDetail" unique_id=59174827]
 use_parent_material = true
-position = Vector2(778, 269)
+position = Vector2(266, 589)
 texture = ExtResource("1_gw8t6")
 
-[node name="WildPebbles4" type="Sprite2D" parent="GroundDetail" unique_id=218802224]
+[node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=1345789039]
 use_parent_material = true
-position = Vector2(1133, 273)
-texture = ExtResource("2_4ttdb")
-flip_h = true
-
-[node name="WildTwigs10" type="Sprite2D" parent="GroundDetail" unique_id=1092470499]
-use_parent_material = true
-position = Vector2(1177, 284)
-texture = ExtResource("1_gw8t6")
-
-[node name="WildPebbles5" type="Sprite2D" parent="GroundDetail" unique_id=123739387]
-use_parent_material = true
-position = Vector2(1241, 279)
-texture = ExtResource("2_4ttdb")
-flip_h = true
-
-[node name="WildNeedlesA3" type="Sprite2D" parent="GroundDetail" unique_id=2089422923]
-use_parent_material = true
-position = Vector2(403, 312)
+position = Vector2(82, 632)
 texture = ExtResource("4_urenj")
-flip_h = true
 
-[node name="WildTwigs11" type="Sprite2D" parent="GroundDetail" unique_id=393029300]
+[node name="WildCones3" type="Sprite2D" parent="GroundDetail" unique_id=1376546823]
 use_parent_material = true
-position = Vector2(551, 300)
-texture = ExtResource("1_gw8t6")
-
-[node name="WildNeedlesA4" type="Sprite2D" parent="GroundDetail" unique_id=830768535]
-use_parent_material = true
-position = Vector2(1127, 309)
-texture = ExtResource("4_urenj")
-flip_h = true
-
-[node name="WildTwigs12" type="Sprite2D" parent="GroundDetail" unique_id=996882567]
-use_parent_material = true
-position = Vector2(1683, 314)
-texture = ExtResource("1_gw8t6")
-flip_h = true
-
-[node name="WildCones4" type="Sprite2D" parent="GroundDetail" unique_id=1281783328]
-use_parent_material = true
-position = Vector2(78, 535)
+position = Vector2(1996, 655)
 texture = ExtResource("4_4ttdb")
 flip_h = true
 
-[node name="WildPebbles6" type="Sprite2D" parent="GroundDetail" unique_id=379092575]
+[node name="WildLeaves3" type="Sprite2D" parent="GroundDetail" unique_id=1468459110]
 use_parent_material = true
-position = Vector2(1913, 557)
-texture = ExtResource("2_4ttdb")
-flip_h = true
-
-[node name="WildPebbles7" type="Sprite2D" parent="GroundDetail" unique_id=1642134605]
-use_parent_material = true
-position = Vector2(206, 595)
-texture = ExtResource("2_4ttdb")
-
-[node name="WildNeedlesA5" type="Sprite2D" parent="GroundDetail" unique_id=909069589]
-use_parent_material = true
-position = Vector2(1972, 590)
-texture = ExtResource("4_urenj")
-
-[node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=209181030]
-use_parent_material = true
-position = Vector2(1768, 665)
-texture = ExtResource("5_bj26j")
-flip_h = true
-
-[node name="WildNeedlesB4" type="Sprite2D" parent="GroundDetail" unique_id=2062122456]
-use_parent_material = true
-position = Vector2(104, 722)
-texture = ExtResource("5_bj26j")
-flip_h = true
-
-[node name="WildNeedlesB5" type="Sprite2D" parent="GroundDetail" unique_id=391356162]
-use_parent_material = true
-position = Vector2(137, 728)
-texture = ExtResource("5_bj26j")
-
-[node name="WildPebbles8" type="Sprite2D" parent="GroundDetail" unique_id=17352668]
-use_parent_material = true
-position = Vector2(1359, 944)
-texture = ExtResource("2_4ttdb")
-
-[node name="WildPebbles9" type="Sprite2D" parent="GroundDetail" unique_id=1636370425]
-use_parent_material = true
-position = Vector2(1584, 941)
-texture = ExtResource("2_4ttdb")
-
-[node name="WildNeedlesB6" type="Sprite2D" parent="GroundDetail" unique_id=144123221]
-use_parent_material = true
-position = Vector2(940, 987)
-texture = ExtResource("5_bj26j")
-
-[node name="WildNeedlesB7" type="Sprite2D" parent="GroundDetail" unique_id=1055024718]
-use_parent_material = true
-position = Vector2(1234, 975)
-texture = ExtResource("5_bj26j")
-flip_h = true
-
-[node name="WildTwigs13" type="Sprite2D" parent="GroundDetail" unique_id=1245358636]
-use_parent_material = true
-position = Vector2(1457, 973)
-texture = ExtResource("1_gw8t6")
-flip_h = true
-
-[node name="WildTwigs14" type="Sprite2D" parent="GroundDetail" unique_id=381104208]
-use_parent_material = true
-position = Vector2(141, 1007)
-texture = ExtResource("1_gw8t6")
-
-[node name="WildPebbles10" type="Sprite2D" parent="GroundDetail" unique_id=602641855]
-use_parent_material = true
-position = Vector2(532, 1009)
-texture = ExtResource("2_4ttdb")
-
-[node name="WildTwigs15" type="Sprite2D" parent="GroundDetail" unique_id=1496628820]
-use_parent_material = true
-position = Vector2(1104, 1040)
-texture = ExtResource("1_gw8t6")
-flip_h = true
-
-[node name="WildPebbles11" type="Sprite2D" parent="GroundDetail" unique_id=1500356363]
-use_parent_material = true
-position = Vector2(1290, 1038)
-texture = ExtResource("2_4ttdb")
-flip_h = true
-
-[node name="WildTwigs16" type="Sprite2D" parent="GroundDetail" unique_id=1139560815]
-use_parent_material = true
-position = Vector2(1652, 1042)
-texture = ExtResource("1_gw8t6")
-flip_h = true
-
-[node name="WildTwigs17" type="Sprite2D" parent="GroundDetail" unique_id=692705742]
-use_parent_material = true
-position = Vector2(1011, 1103)
-texture = ExtResource("1_gw8t6")
-
-[node name="WildPebbles12" type="Sprite2D" parent="GroundDetail" unique_id=1664137418]
-use_parent_material = true
-position = Vector2(139, 1145)
-texture = ExtResource("2_4ttdb")
-
-[node name="WildLeaves5" type="Sprite2D" parent="GroundDetail" unique_id=936005088]
-use_parent_material = true
-position = Vector2(334, 1164)
+position = Vector2(812, 953)
 texture = ExtResource("3_f8ki1")
-flip_h = true
 
-[node name="WildNeedlesA6" type="Sprite2D" parent="GroundDetail" unique_id=1275171272]
+[node name="WildPebbles4" type="Sprite2D" parent="GroundDetail" unique_id=181407604]
 use_parent_material = true
-position = Vector2(1391, 1171)
-texture = ExtResource("4_urenj")
+position = Vector2(1361, 972)
+texture = ExtResource("2_4ttdb")
+
+[node name="WildNeedlesB3" type="Sprite2D" parent="GroundDetail" unique_id=1180922232]
+use_parent_material = true
+position = Vector2(1451, 985)
+texture = ExtResource("5_bj26j")
 flip_h = true
 
-[node name="CampJug1" type="StaticBody2D" parent="." unique_id=859032860]
+[node name="WildLeaves4" type="Sprite2D" parent="GroundDetail" unique_id=1633150827]
+use_parent_material = true
+position = Vector2(1270, 1005)
+texture = ExtResource("3_f8ki1")
+
+[node name="WildPebbles5" type="Sprite2D" parent="GroundDetail" unique_id=2003454081]
+use_parent_material = true
+position = Vector2(527, 1040)
+texture = ExtResource("2_4ttdb")
+
+[node name="WildTwigs6" type="Sprite2D" parent="GroundDetail" unique_id=1080092612]
+use_parent_material = true
+position = Vector2(1143, 1079)
+texture = ExtResource("1_gw8t6")
+flip_h = true
+
+[node name="WildNeedlesB4" type="Sprite2D" parent="GroundDetail" unique_id=596601335]
+use_parent_material = true
+position = Vector2(1365, 1116)
+texture = ExtResource("5_bj26j")
+
+[node name="WildLeaves5" type="Sprite2D" parent="GroundDetail" unique_id=1178774871]
+use_parent_material = true
+position = Vector2(47, 1211)
+texture = ExtResource("3_f8ki1")
+
+[node name="CampJug1" type="StaticBody2D" parent="." unique_id=1409379831]
 position = Vector2(348, 1404)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampJug1" unique_id=649044279]
+[node name="Sprite" type="Sprite2D" parent="CampJug1" unique_id=1096388506]
 texture = ExtResource("7_kxsmd")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampJug1" unique_id=1187358499]
+[node name="Collision" type="CollisionShape2D" parent="CampJug1" unique_id=317830209]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_urenj")
+shape = SubResource("RectangleShape2D_ci14k")
 
-[node name="CampChair1" type="StaticBody2D" parent="." unique_id=36501483]
+[node name="CampChair1" type="StaticBody2D" parent="." unique_id=1771762598]
 position = Vector2(604, 1436)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair1" unique_id=865557598]
+[node name="Sprite" type="Sprite2D" parent="CampChair1" unique_id=1831848629]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair1" unique_id=2018836117]
+[node name="Collision" type="CollisionShape2D" parent="CampChair1" unique_id=1613083121]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_bj26j")
+shape = SubResource("RectangleShape2D_gw8t6")
 
-[node name="CampStove1" type="StaticBody2D" parent="." unique_id=500117335]
+[node name="CampStove1" type="StaticBody2D" parent="." unique_id=1031002116]
 position = Vector2(860, 1372)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampStove1" unique_id=2108761152]
+[node name="Sprite" type="Sprite2D" parent="CampStove1" unique_id=1519263121]
 texture = ExtResource("10_kr4ei")
 offset = Vector2(0, -9)
 
-[node name="Collision" type="CollisionShape2D" parent="CampStove1" unique_id=278009373]
+[node name="Collision" type="CollisionShape2D" parent="CampStove1" unique_id=425508573]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_m7lpg")
+shape = SubResource("RectangleShape2D_4ttdb")
 
-[node name="CampCooler1" type="StaticBody2D" parent="." unique_id=1551463267]
+[node name="CampCooler1" type="StaticBody2D" parent="." unique_id=1713684261]
 position = Vector2(1116, 1436)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampCooler1" unique_id=488077014]
+[node name="Sprite" type="Sprite2D" parent="CampCooler1" unique_id=158495197]
 texture = ExtResource("11_gp51l")
 offset = Vector2(0, -10)
 
-[node name="Collision" type="CollisionShape2D" parent="CampCooler1" unique_id=333043052]
+[node name="Collision" type="CollisionShape2D" parent="CampCooler1" unique_id=340797390]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_kxsmd")
+shape = SubResource("RectangleShape2D_f8ki1")
 
-[node name="CampBoots1" type="StaticBody2D" parent="." unique_id=1965435182]
+[node name="CampBoots1" type="StaticBody2D" parent="." unique_id=979346791]
 position = Vector2(1372, 1404)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampBoots1" unique_id=1485614978]
+[node name="Sprite" type="Sprite2D" parent="CampBoots1" unique_id=947478075]
 texture = ExtResource("12_kebuk")
 offset = Vector2(0, -6)
 
-[node name="Collision" type="CollisionShape2D" parent="CampBoots1" unique_id=976546344]
+[node name="Collision" type="CollisionShape2D" parent="CampBoots1" unique_id=69288520]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_rgel5")
+shape = SubResource("RectangleShape2D_urenj")
 
-[node name="CampChair2" type="StaticBody2D" parent="." unique_id=443959041]
+[node name="CampChair2" type="StaticBody2D" parent="." unique_id=583294277]
 position = Vector2(1628, 1436)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair2" unique_id=1765393505]
+[node name="Sprite" type="Sprite2D" parent="CampChair2" unique_id=1211680767]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair2" unique_id=759623895]
+[node name="Collision" type="CollisionShape2D" parent="CampChair2" unique_id=1060744872]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_rpfxt")
+shape = SubResource("RectangleShape2D_bj26j")
 
-[node name="CampClothesline1" type="StaticBody2D" parent="." unique_id=1178804483]
+[node name="CampClothesline1" type="StaticBody2D" parent="." unique_id=9215555]
 position = Vector2(494, 1150)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampClothesline1" unique_id=2105661897]
+[node name="Sprite" type="Sprite2D" parent="CampClothesline1" unique_id=803145217]
 texture = ExtResource("13_x4ovq")
 offset = Vector2(0, -16)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampClothesline1" unique_id=843365156]
+[node name="Collision" type="CollisionShape2D" parent="CampClothesline1" unique_id=438522889]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_kr4ei")
+shape = SubResource("RectangleShape2D_m7lpg")
 
-[node name="CampChair3" type="StaticBody2D" parent="." unique_id=1243959390]
+[node name="CampChair3" type="StaticBody2D" parent="." unique_id=25302821]
 position = Vector2(582, 1178)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair3" unique_id=595007744]
+[node name="Sprite" type="Sprite2D" parent="CampChair3" unique_id=599903105]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair3" unique_id=485982927]
+[node name="Collision" type="CollisionShape2D" parent="CampChair3" unique_id=2115344630]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_gp51l")
+shape = SubResource("RectangleShape2D_kxsmd")
 
-[node name="CampLantern1" type="StaticBody2D" parent="." unique_id=208163835]
+[node name="CampLantern1" type="StaticBody2D" parent="." unique_id=231026221]
 position = Vector2(796, 1148)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampLantern1" unique_id=1793010264]
+[node name="Sprite" type="Sprite2D" parent="CampLantern1" unique_id=1073500813]
 texture = ExtResource("14_gu65k")
 offset = Vector2(0, -16)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampLantern1" unique_id=1487773137]
+[node name="Collision" type="CollisionShape2D" parent="CampLantern1" unique_id=985740973]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_kebuk")
+shape = SubResource("RectangleShape2D_rgel5")
 
-[node name="CampClothesline2" type="StaticBody2D" parent="." unique_id=638325600]
+[node name="CampClothesline2" type="StaticBody2D" parent="." unique_id=793414194]
 position = Vector2(888, 1116)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampClothesline2" unique_id=375390837]
+[node name="Sprite" type="Sprite2D" parent="CampClothesline2" unique_id=24062116]
 texture = ExtResource("13_x4ovq")
 offset = Vector2(0, -16)
 
-[node name="Collision" type="CollisionShape2D" parent="CampClothesline2" unique_id=1728425584]
+[node name="Collision" type="CollisionShape2D" parent="CampClothesline2" unique_id=1231258794]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_x4ovq")
+shape = SubResource("RectangleShape2D_rpfxt")
 
-[node name="Firewood1" type="StaticBody2D" parent="." unique_id=642989154]
+[node name="Firewood1" type="StaticBody2D" parent="." unique_id=535599674]
 position = Vector2(1180, 1180)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="Firewood1" unique_id=929259933]
+[node name="Sprite" type="Sprite2D" parent="Firewood1" unique_id=1834933426]
 texture = ExtResource("8_rgel5")
 offset = Vector2(0, -13)
 
-[node name="Collision" type="CollisionShape2D" parent="Firewood1" unique_id=1164345923]
+[node name="Collision" type="CollisionShape2D" parent="Firewood1" unique_id=1496495145]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_gu65k")
+shape = SubResource("RectangleShape2D_kr4ei")
 
-[node name="CampLantern2" type="StaticBody2D" parent="." unique_id=742060997]
+[node name="CampLantern2" type="StaticBody2D" parent="." unique_id=1088605460]
 position = Vector2(1286, 1178)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampLantern2" unique_id=266016191]
+[node name="Sprite" type="Sprite2D" parent="CampLantern2" unique_id=1344773681]
 texture = ExtResource("14_gu65k")
 offset = Vector2(0, -16)
 
-[node name="Collision" type="CollisionShape2D" parent="CampLantern2" unique_id=122319491]
+[node name="Collision" type="CollisionShape2D" parent="CampLantern2" unique_id=748900509]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_5gkmy")
+shape = SubResource("RectangleShape2D_gp51l")
 
-[node name="CampJug2" type="StaticBody2D" parent="." unique_id=552912449]
+[node name="CampJug2" type="StaticBody2D" parent="." unique_id=2078242341]
 position = Vector2(1500, 1148)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampJug2" unique_id=1908004991]
+[node name="Sprite" type="Sprite2D" parent="CampJug2" unique_id=992513576]
 texture = ExtResource("7_kxsmd")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampJug2" unique_id=1454066339]
+[node name="Collision" type="CollisionShape2D" parent="CampJug2" unique_id=1375159911]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_82y6k")
+shape = SubResource("RectangleShape2D_kebuk")
 
-[node name="Firewood2" type="StaticBody2D" parent="." unique_id=492425172]
+[node name="Firewood2" type="StaticBody2D" parent="." unique_id=1226069946]
 position = Vector2(1606, 1146)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="Firewood2" unique_id=1325417224]
+[node name="Sprite" type="Sprite2D" parent="Firewood2" unique_id=199059926]
 texture = ExtResource("8_rgel5")
 offset = Vector2(0, -13)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="Firewood2" unique_id=1782189468]
+[node name="Collision" type="CollisionShape2D" parent="Firewood2" unique_id=1895485096]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_dtlbf")
+shape = SubResource("RectangleShape2D_x4ovq")
 
-[node name="CampChair4" type="StaticBody2D" parent="." unique_id=1075562849]
+[node name="CampChair4" type="StaticBody2D" parent="." unique_id=1886196700]
 position = Vector2(1756, 1212)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair4" unique_id=1200031464]
+[node name="Sprite" type="Sprite2D" parent="CampChair4" unique_id=46119979]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair4" unique_id=884177075]
+[node name="Collision" type="CollisionShape2D" parent="CampChair4" unique_id=123571395]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_8rb0d")
+shape = SubResource("RectangleShape2D_gu65k")
 
-[node name="CampJug3" type="StaticBody2D" parent="." unique_id=993963217]
+[node name="CampJug3" type="StaticBody2D" parent="." unique_id=297157490]
 position = Vector2(1862, 1210)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampJug3" unique_id=1604654614]
+[node name="Sprite" type="Sprite2D" parent="CampJug3" unique_id=1688854592]
 texture = ExtResource("7_kxsmd")
 offset = Vector2(0, -10)
 
-[node name="Collision" type="CollisionShape2D" parent="CampJug3" unique_id=117772271]
+[node name="Collision" type="CollisionShape2D" parent="CampJug3" unique_id=1899831636]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_7eq35")
+shape = SubResource("RectangleShape2D_5gkmy")
 
-[node name="CampStove2" type="StaticBody2D" parent="." unique_id=1563507147]
+[node name="CampStove2" type="StaticBody2D" parent="." unique_id=1779966365]
 position = Vector2(284, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampStove2" unique_id=1442644439]
+[node name="Sprite" type="Sprite2D" parent="CampStove2" unique_id=256418827]
 texture = ExtResource("10_kr4ei")
 offset = Vector2(0, -9)
 
-[node name="Collision" type="CollisionShape2D" parent="CampStove2" unique_id=117737871]
+[node name="Collision" type="CollisionShape2D" parent="CampStove2" unique_id=645399693]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_yyytn")
+shape = SubResource("RectangleShape2D_82y6k")
 
-[node name="CampChair5" type="StaticBody2D" parent="." unique_id=1795282246]
+[node name="CampChair5" type="StaticBody2D" parent="." unique_id=407646360]
 position = Vector2(390, 762)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair5" unique_id=629676412]
+[node name="Sprite" type="Sprite2D" parent="CampChair5" unique_id=1772656272]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair5" unique_id=1989400290]
+[node name="Collision" type="CollisionShape2D" parent="CampChair5" unique_id=2083151157]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_jr21g")
+shape = SubResource("RectangleShape2D_dtlbf")
 
-[node name="CampCooler2" type="StaticBody2D" parent="." unique_id=1346372134]
+[node name="CampCooler2" type="StaticBody2D" parent="." unique_id=2023453159]
 position = Vector2(508, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampCooler2" unique_id=41965069]
+[node name="Sprite" type="Sprite2D" parent="CampCooler2" unique_id=548769816]
 texture = ExtResource("11_gp51l")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampCooler2" unique_id=1130183739]
+[node name="Collision" type="CollisionShape2D" parent="CampCooler2" unique_id=1480431445]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_47na3")
+shape = SubResource("RectangleShape2D_8rb0d")
 
-[node name="CampStove3" type="StaticBody2D" parent="." unique_id=376054785]
+[node name="CampStove3" type="StaticBody2D" parent="." unique_id=68997541]
 position = Vector2(600, 732)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampStove3" unique_id=1760320305]
+[node name="Sprite" type="Sprite2D" parent="CampStove3" unique_id=841892704]
 texture = ExtResource("10_kr4ei")
 offset = Vector2(0, -9)
 
-[node name="Collision" type="CollisionShape2D" parent="CampStove3" unique_id=1083655945]
+[node name="Collision" type="CollisionShape2D" parent="CampStove3" unique_id=1636007562]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_b8hi8")
+shape = SubResource("RectangleShape2D_7eq35")
 
-[node name="CampBoots2" type="StaticBody2D" parent="." unique_id=176128160]
+[node name="CampBoots2" type="StaticBody2D" parent="." unique_id=1126991495]
 position = Vector2(700, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampBoots2" unique_id=398200882]
+[node name="Sprite" type="Sprite2D" parent="CampBoots2" unique_id=270479934]
 texture = ExtResource("12_kebuk")
 offset = Vector2(0, -6)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampBoots2" unique_id=1284990104]
+[node name="Collision" type="CollisionShape2D" parent="CampBoots2" unique_id=1664105828]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_445cq")
+shape = SubResource("RectangleShape2D_yyytn")
 
-[node name="CampCooler3" type="StaticBody2D" parent="." unique_id=850197130]
+[node name="CampCooler3" type="StaticBody2D" parent="." unique_id=1476120491]
 position = Vector2(792, 732)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampCooler3" unique_id=1020024578]
+[node name="Sprite" type="Sprite2D" parent="CampCooler3" unique_id=86532653]
 texture = ExtResource("11_gp51l")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampCooler3" unique_id=2040478519]
+[node name="Collision" type="CollisionShape2D" parent="CampCooler3" unique_id=2126779960]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_t1j8r")
+shape = SubResource("RectangleShape2D_jr21g")
 
-[node name="CampChair6" type="StaticBody2D" parent="." unique_id=1164780864]
+[node name="CampChair6" type="StaticBody2D" parent="." unique_id=1988853411]
 position = Vector2(892, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair6" unique_id=1027462466]
+[node name="Sprite" type="Sprite2D" parent="CampChair6" unique_id=792460447]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair6" unique_id=1837734602]
+[node name="Collision" type="CollisionShape2D" parent="CampChair6" unique_id=659277314]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_74hat")
+shape = SubResource("RectangleShape2D_47na3")
 
-[node name="CampBoots3" type="StaticBody2D" parent="." unique_id=73898537]
+[node name="CampBoots3" type="StaticBody2D" parent="." unique_id=890440843]
 position = Vector2(998, 762)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampBoots3" unique_id=123773689]
+[node name="Sprite" type="Sprite2D" parent="CampBoots3" unique_id=1964636640]
 texture = ExtResource("12_kebuk")
 offset = Vector2(0, -6)
 
-[node name="Collision" type="CollisionShape2D" parent="CampBoots3" unique_id=1234793878]
+[node name="Collision" type="CollisionShape2D" parent="CampBoots3" unique_id=1713894513]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_skfu0")
+shape = SubResource("RectangleShape2D_b8hi8")
 
-[node name="CampClothesline3" type="StaticBody2D" parent="." unique_id=1927913380]
+[node name="CampClothesline3" type="StaticBody2D" parent="." unique_id=1143062841]
 position = Vector2(1262, 734)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampClothesline3" unique_id=131679790]
+[node name="Sprite" type="Sprite2D" parent="CampClothesline3" unique_id=97435988]
 texture = ExtResource("13_x4ovq")
 offset = Vector2(0, -16)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampClothesline3" unique_id=1938120070]
+[node name="Collision" type="CollisionShape2D" parent="CampClothesline3" unique_id=1161817397]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_qx14e")
+shape = SubResource("RectangleShape2D_445cq")
 
-[node name="CampChair7" type="StaticBody2D" parent="." unique_id=1386234612]
+[node name="CampChair7" type="StaticBody2D" parent="." unique_id=354815544]
 position = Vector2(1336, 732)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampChair7" unique_id=1240976446]
+[node name="Sprite" type="Sprite2D" parent="CampChair7" unique_id=1325177976]
 texture = ExtResource("9_rpfxt")
 offset = Vector2(0, -12)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampChair7" unique_id=1355331780]
+[node name="Collision" type="CollisionShape2D" parent="CampChair7" unique_id=207534798]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_jkcyn")
+shape = SubResource("RectangleShape2D_t1j8r")
 
-[node name="CampLantern3" type="StaticBody2D" parent="." unique_id=209532418]
+[node name="CampLantern3" type="StaticBody2D" parent="." unique_id=805512165]
 position = Vector2(1436, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampLantern3" unique_id=244738448]
+[node name="Sprite" type="Sprite2D" parent="CampLantern3" unique_id=637663966]
 texture = ExtResource("14_gu65k")
 offset = Vector2(0, -16)
 
-[node name="Collision" type="CollisionShape2D" parent="CampLantern3" unique_id=299585184]
+[node name="Collision" type="CollisionShape2D" parent="CampLantern3" unique_id=1834713068]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_ncode")
+shape = SubResource("RectangleShape2D_74hat")
 
-[node name="CampClothesline4" type="StaticBody2D" parent="." unique_id=1652890459]
+[node name="CampClothesline4" type="StaticBody2D" parent="." unique_id=923559603]
 position = Vector2(1528, 732)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampClothesline4" unique_id=1456813278]
+[node name="Sprite" type="Sprite2D" parent="CampClothesline4" unique_id=1333439847]
 texture = ExtResource("13_x4ovq")
 offset = Vector2(0, -16)
 
-[node name="Collision" type="CollisionShape2D" parent="CampClothesline4" unique_id=1304288519]
+[node name="Collision" type="CollisionShape2D" parent="CampClothesline4" unique_id=115851838]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_ykigo")
+shape = SubResource("RectangleShape2D_skfu0")
 
-[node name="Firewood3" type="StaticBody2D" parent="." unique_id=14816357]
+[node name="Firewood3" type="StaticBody2D" parent="." unique_id=1050568373]
 position = Vector2(1628, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="Firewood3" unique_id=248593968]
+[node name="Sprite" type="Sprite2D" parent="Firewood3" unique_id=1104469803]
 texture = ExtResource("8_rgel5")
 offset = Vector2(0, -13)
 
-[node name="Collision" type="CollisionShape2D" parent="Firewood3" unique_id=1920992245]
+[node name="Collision" type="CollisionShape2D" parent="Firewood3" unique_id=1126731774]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_i3gbt")
+shape = SubResource("RectangleShape2D_qx14e")
 
-[node name="CampLantern4" type="StaticBody2D" parent="." unique_id=83971358]
+[node name="CampLantern4" type="StaticBody2D" parent="." unique_id=1670093517]
 position = Vector2(1734, 762)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampLantern4" unique_id=1606784508]
+[node name="Sprite" type="Sprite2D" parent="CampLantern4" unique_id=657757513]
 texture = ExtResource("14_gu65k")
 offset = Vector2(0, -16)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampLantern4" unique_id=1607818717]
+[node name="Collision" type="CollisionShape2D" parent="CampLantern4" unique_id=1708651788]
 position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_v6887")
+shape = SubResource("RectangleShape2D_jkcyn")
 
-[node name="CampJug4" type="StaticBody2D" parent="." unique_id=406881068]
+[node name="CampJug4" type="StaticBody2D" parent="." unique_id=318771565]
 position = Vector2(1852, 764)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="CampJug4" unique_id=1027910645]
+[node name="Sprite" type="Sprite2D" parent="CampJug4" unique_id=229422742]
 texture = ExtResource("7_kxsmd")
 offset = Vector2(0, -10)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="CampJug4" unique_id=1440676164]
+[node name="Collision" type="CollisionShape2D" parent="CampJug4" unique_id=1412058518]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_yq3r6")
+shape = SubResource("RectangleShape2D_ncode")
 
-[node name="Firewood4" type="StaticBody2D" parent="." unique_id=1860468919]
+[node name="Firewood4" type="StaticBody2D" parent="." unique_id=1671837123]
 position = Vector2(1958, 762)
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="Firewood4" unique_id=418982083]
+[node name="Sprite" type="Sprite2D" parent="Firewood4" unique_id=1041425091]
 texture = ExtResource("8_rgel5")
 offset = Vector2(0, -13)
 flip_h = true
 
-[node name="Collision" type="CollisionShape2D" parent="Firewood4" unique_id=2051611945]
+[node name="Collision" type="CollisionShape2D" parent="Firewood4" unique_id=1017617306]
 position = Vector2(0, -5)
-shape = SubResource("RectangleShape2D_erdrd")
+shape = SubResource("RectangleShape2D_ykigo")
 
-[node name="PlantMushrooms1" type="Sprite2D" parent="." unique_id=905842563]
-position = Vector2(969, 57)
+[node name="PlantMushrooms1" type="Sprite2D" parent="." unique_id=1249159329]
+position = Vector2(1225, 57)
 texture = ExtResource("15_f8ki1")
 offset = Vector2(0, -12)
 
-[node name="PlantFernA1" type="Sprite2D" parent="." unique_id=1969019981]
-position = Vector2(247, 80)
+[node name="PlantFernA1" type="Sprite2D" parent="." unique_id=1901040358]
+position = Vector2(663, 80)
 texture = ExtResource("16_ci14k")
 offset = Vector2(0, -30)
 
-[node name="PlantFernA2" type="Sprite2D" parent="." unique_id=1363521628]
-position = Vector2(360, 74)
+[node name="PlantFernA2" type="Sprite2D" parent="." unique_id=111080071]
+position = Vector2(776, 74)
 texture = ExtResource("16_ci14k")
 offset = Vector2(0, -30)
 
-[node name="PlantBracken1" type="Sprite2D" parent="." unique_id=65042182]
-position = Vector2(621, 121)
-texture = ExtResource("19_f8ki1")
-offset = Vector2(0, -28)
-
-[node name="WildSeedling1" type="Sprite2D" parent="." unique_id=2079035198]
-position = Vector2(301, 181)
+[node name="WildSeedling1" type="Sprite2D" parent="." unique_id=79971062]
+position = Vector2(1421, 213)
 texture = ExtResource("16_82y6k")
 offset = Vector2(0, -11)
 flip_h = true
 
-[node name="PlantFernA3" type="Sprite2D" parent="." unique_id=470042611]
-position = Vector2(1586, 183)
+[node name="PlantFernA3" type="Sprite2D" parent="." unique_id=174488693]
+position = Vector2(1812, 595)
 texture = ExtResource("16_ci14k")
 offset = Vector2(0, -30)
 
-[node name="PlantFernB1" type="Sprite2D" parent="." unique_id=1850410351]
-position = Vector2(1065, 219)
-texture = ExtResource("15_5gkmy")
-offset = Vector2(0, -30)
-
-[node name="WildSeedling2" type="Sprite2D" parent="." unique_id=908957924]
-position = Vector2(650, 307)
+[node name="WildSeedling2" type="Sprite2D" parent="." unique_id=1168714433]
+position = Vector2(1555, 1021)
 texture = ExtResource("16_82y6k")
 offset = Vector2(0, -11)
 flip_h = true
-
-[node name="PlantMushrooms2" type="Sprite2D" parent="." unique_id=1085497057]
-position = Vector2(1495, 300)
-texture = ExtResource("15_f8ki1")
-offset = Vector2(0, -12)
-
-[node name="PlantBracken2" type="Sprite2D" parent="." unique_id=1070904929]
-position = Vector2(537, 972)
-texture = ExtResource("19_f8ki1")
-offset = Vector2(0, -28)
-
