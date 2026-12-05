@@ -5,7 +5,7 @@
 [node name="LittleYosemiteValleyStory" type="Node2D"]
 
 [node name="SunriseTrailUp" parent="." instance=ExtResource("1_door")]
-position = Vector2(1864, 424)
+position = Vector2(960, 336)
 label = "Clouds Rest Trail, up the John Muir Trail and the south face of Clouds Rest"
 target_region = "clouds_rest"
 target_spawn = "south"
@@ -13,7 +13,7 @@ minutes = 150
 closure = "tioga_road"
 
 [node name="JMTSunriseCreek" parent="." instance=ExtResource("1_door")]
-position = Vector2(1696, 400)
+position = Vector2(1024, 360)
 label = "John Muir Trail, up Sunrise Creek to Sunrise High Sierra Camp"
 target_region = "sunrise_camp"
 target_spawn = "jmt_south"

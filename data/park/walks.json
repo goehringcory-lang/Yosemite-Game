@@ -4240,13 +4240,6 @@
 				45
 			]
 		},
-		"curry_village": {
-			"glacier_point": [
-				"LedgeTrail",
-				"ledge_trail_top",
-				180
-			]
-		},
 		"dewey_point": {
 			"taft_point": [
 				"PohonoTrailEast",
@@ -4285,13 +4278,6 @@
 				"TrailToTiogaPass",
 				"gaylor_trailhead",
 				30
-			]
-		},
-		"glacier_point": {
-			"curry_village": [
-				"LedgeTrail",
-				"ledge_trailhead",
-				120
 			]
 		},
 		"grand_canyon_tuolumne": {

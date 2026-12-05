@@ -362,15 +362,16 @@ func _place_rim_trails() -> void:
 	# The Panorama Trail walks on south into Illilouette Gorge (build_illilouette.gd).
 	region_exit("PanoramaTrailSouth", tile_pos(88, H - 0.5), Vector2(48, 12), "Panorama Trail, down past Illilouette Fall",
 		"illilouette", "north")
-	# The Ledge Trail tops out by the Mountain House footings (Curry Village's
-	# end opens once you've climbed the Apron).
-	_trail_door("LedgeTrail", foot(73, 26), "Ledge Trail, down to Curry Village", "curry_village", "ledge_trailhead", 120)
+	# The Ledge Trail topped out by the Mountain House footings. It has been
+	# closed since the 1960s, so only a sign marks it (no door down).
+	_info_sign("LedgeTrailSign", foot(73, 26), "The Ledge Trail (closed)",
+		"The old Ledge Trail, built in 1872, dropped straight down the gully beside the Glacier Point Apron to Curry Village: 3,200 feet in about a mile and a half, the quickest way off the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. Take the Four Mile Trail down, or the Panorama Trail past the falls.")
 	_info_sign("FourMileSign", foot(39, 35), "Four Mile Trail",
 		"Down to the Valley floor along the rim and then in switchbacks, past Union Point. It's 4.8 miles now; the toll trail built in 1872 was four.")
 	_info_sign("PanoramaSign", foot(63, 33), "Panorama Trail",
 		"Along the rim of Illilouette Gorge, past Illilouette Fall, to the top of Nevada Fall, then down the Mist Trail beside Vernal Fall to Happy Isles. A long day: 8.5 miles.")
 	_info_sign("SentinelCreekSign", foot(11, 21), "Sentinel Creek",
-		"The creek runs off the rim just north of here as Sentinel Fall, which drops nearly 2,000 feet in steps in spring and is gone by midsummer.")
+		"Sentinel Creek gathers its snowmelt in the forest around Sentinel Dome and runs north for the rim, where it leaps as Sentinel Fall beside Sentinel Rock: nearly 2,000 feet in steps in spring, gone by midsummer.")
 	_info_sign("PohonoSign", foot(4, 52), "Pohono Trail",
 		"West along the rim to Taft Point and its fissures, deep cracks in the granite that you can look straight down into, and on to Dewey and Inspiration Points.")
 	decor("TrailPost", G + "trail_post.png", foot(38, 39), Vector2(4, 3))

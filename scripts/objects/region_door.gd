@@ -14,8 +14,8 @@ extends StaticBody2D
 ## A quest id: the way is only open once that quest is under way or done
 ## (the gap in the talus, which Clark sends you to at the very end).
 @export var needs_quest := ""
-## A hub id: the way is only open once that hub is unlocked (the Ledge Trail
-## to Glacier Point opens when you've climbed the Apron).
+## A hub id: the way is only open once that hub is unlocked (the trails up
+## to Glacier Point open when you've climbed the Apron).
 @export var needs_hub := ""
 ## Shown instead of going in while the way is locked.
 @export_multiline var locked_text := ""
