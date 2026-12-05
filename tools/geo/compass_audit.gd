@@ -1,9 +1,10 @@
 extends Node
 ## Prints, for each area named in COMPASS_IDS (env, comma list) or all outdoor
 ## areas, every exit and door: where it sits on the map (screen bearing from
-## the map's middle, north = up) against the real bearing from this area to
+## the map's middle, read through the area's geography: north-up, or its
+## GeoPins) against the real bearing from this area to
 ## the place it leads (the target spawn's real spot). Flags a gap over 60
-## degrees. A map drawn looking south reads 180 off on every exit.
+## degrees.
 ##
 ##   COMPASS_IDS=glacier_point,taft_point godot --headless --path . res://tools/geo/compass_audit.tscn
 
@@ -46,11 +47,13 @@ func _ready() -> void:
 			if mark:
 				there = Wayfinding.lonlat_of(target, mark.position)
 			var at: Vector2 = node.global_position
-			var screen := _bearing(at - mid)
+			# where the map draws the exit, as a real bearing (north-up unless
+			# the area is pinned with GeoPins)
+			var screen := _bearing(Wayfinding.meters_between(here, Wayfinding.lonlat_of(region, at)))
 			var real := _bearing(Wayfinding.meters_between(here, there))
 			var gap := absf(wrapf(screen - real, -180.0, 180.0))
 			var meters := Wayfinding.meters_between(here, there).length()
-			print("   %s %-28s -> %-22s screen %4d  real %4d  gap %3d  %5.1f km  [%s]" % [
+			print("   %s %-28s -> %-22s drawn %4d  real %4d  gap %3d  %5.1f km  [%s]" % [
 				"!!" if gap > LIMIT else "  ", node.name, to + "/" + spawn,
 				int(screen), int(real), int(gap), meters / 1000.0, node.label])
 	get_tree().quit()

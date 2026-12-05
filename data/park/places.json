@@ -92,6 +92,12 @@
 			"region": "bridalveil_creek"
 		},
 		{
+			"hub": "glacier_point",
+			"key": "bridalveil_creek/Mono Meadow",
+			"name": "Mono Meadow",
+			"region": "bridalveil_creek"
+		},
+		{
 			"hub": "yosemite_valley",
 			"key": "bridalveil_fall/Bridalveil Fall",
 			"name": "Bridalveil Fall",

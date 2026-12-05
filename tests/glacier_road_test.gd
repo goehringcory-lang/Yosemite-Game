@@ -9,7 +9,7 @@ extends Node
 ## Road walks on from Bridalveil Creek to Badger Pass and down to the Wawona
 ## Road; the McGurk Meadow trail walks on from Bridalveil Creek to the rim;
 ## the Pohono Trail runs Tunnel View -> Dewey Point -> Taft Point; the
-## Ostrander Lake trail leaves the road across from the campground. Then a
+## Ostrander Lake trail leaves the road east of the campground. Then a
 ## walk over the McGurk seam carries on into Dewey Point with no fade.
 ## Run: godot --headless --path . res://tests/glacier_road_test.tscn
 ## Exit code is the number of failed checks.

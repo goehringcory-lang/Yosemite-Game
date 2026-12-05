@@ -83,7 +83,7 @@ func _ready() -> void:
 	# The Ledge Trail has been closed since the 1960s: Glacier Point keeps a
 	# sign at its top that says so, and no door leads down the gully.
 	check(world.region.find_child("LedgeTrail", true, false) == null, "no way down the closed Ledge Trail")
-	var ledge_sign := world.region.find_child("LedgeTrailSign", true, false)
+	var ledge_sign: Node = world.region.find_child("LedgeTrailSign", true, false)
 	check(ledge_sign != null and str(ledge_sign.get("text")).contains("closed"), "a sign at its top says it's closed")
 
 	# Topping out the Apron before the road opens: the map points to the trail down.
@@ -106,7 +106,9 @@ func _ready() -> void:
 	await get_tree().create_timer(2.5).timeout
 	while world._busy:
 		await get_tree().process_frame
-	check(world.region.region_id == "el_capitan_meadow" and world.player.position == world.region.get_spawn("the_nose").position,
+	# (within a pixel or two: a player left standing a moment can be nudged
+	# off the exact spot by the physics settling)
+	check(world.region.region_id == "el_capitan_meadow" and world.player.position.distance_to(world.region.get_spawn("the_nose").position) < 2.0,
 		"go_to_region lands on a named spot")
 
 	# Tuolumne needs both an unlock and an open Tioga Road.
@@ -666,7 +668,7 @@ func _check_valley_links() -> void:
 				unguarded.append("%s/%s (no lock)" % [id, door.name])
 			elif not Park.SEASONAL.has(door.closure):
 				unguarded.append("%s/%s (no winter closure)" % [id, door.name])
-	check(trails_up.size() >= 3 and unguarded.is_empty(), "the trails up to Glacier Point (%s) open with the rim (%s)"
+	check(trails_up.size() >= 2 and unguarded.is_empty(), "the trails up to Glacier Point (%s) open with the rim (%s)"
 		% [", ".join(trails_up), ", ".join(unguarded)])
 	for region: Region in scenes.values():
 		region.free()

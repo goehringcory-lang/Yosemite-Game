@@ -22,8 +22,8 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## - Further east on the south side, the Ostrander Lake trail, heading south
 ##   (build_ostrander_lake.gd).
 ## - Further east again, where the road bends north, the Mono Meadow
-##   trailhead, with the trail down past the meadow and east to Illilouette
-##   Creek.
+##   trailhead, with the trail down past the meadow and on north-east to
+##   Illilouette Creek.
 
 const GEO := Vector2(-119.6230, 37.6630)
 const W := 72
@@ -56,9 +56,9 @@ func _bridalveil_layout() -> void:
 	# McGurk Meadow: a wet subalpine meadow north of the road.
 	_ellipse(12.0, 27.0, 10.0, 6.0, Terrain.MEADOW, 0.25, [Terrain.FIR])
 	_ellipse(12.0, 27.0, 6.0, 3.0, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
-	# Mono Meadow, small and wet, below the trailhead south-east of the road.
-	_ellipse(65.0, 40.0, 5.0, 3.0, Terrain.MEADOW, 0.25, [Terrain.FIR])
-	_ellipse(65.0, 40.0, 2.5, 1.5, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
+	# Mono Meadow, small and wet, down the trail north-east of the trailhead.
+	_ellipse(66.0, 24.0, 5.0, 3.0, Terrain.MEADOW, 0.25, [Terrain.FIR])
+	_ellipse(66.0, 24.0, 2.5, 1.5, Terrain.WET_MEADOW, 0.3, [Terrain.MEADOW])
 	# Bridalveil Creek, shallow and walkable, flowing north-west.
 	_water(CREEK, 1, Terrain.CREEK, 0.25)
 	var creek_before := kind.duplicate()
@@ -79,15 +79,15 @@ func _bridalveil_layout() -> void:
 	# Ostrander Lake trail: south off the road, up toward Horse Ridge.
 	_path([Vector2(45, 38), Vector2(47, 43), Vector2(49, 48), Vector2(51, 53)], 1, Terrain.TRAIL, 0.25)
 	# Mono Meadow trailhead lot beside the road, and the trail down past the
-	# meadow and east toward Illilouette Creek.
+	# meadow and on north-east toward Illilouette Creek.
 	fill(60, 29, 63, 32, Terrain.PARKING)
-	_path([Vector2(63, 31), Vector2(64, 35), Vector2(66, 39), Vector2(70, 38), Vector2(W - 1, 38)], 1, Terrain.TRAIL, 0.3)
+	_path([Vector2(63, 30), Vector2(64, 27), Vector2(66, 25), Vector2(69, 22), Vector2(W - 1, 22)], 1, Terrain.TRAIL, 0.3)
 	_mark_open()
 	clear_trees(2, 20, 24, 39) # McGurk Meadow, its cabin and trail
 	clear_trees(0, MCGURK_ROW - 2, 5, MCGURK_ROW + 2) # the McGurk trail at the edge
 	clear_trees(24, 42, 40, 55) # the campground
 	clear_trees(48, 50, 54, 55) # the Ostrander Lake trail door
-	clear_trees(58, 27, 71, 43) # trailhead lot and Mono Meadow
+	clear_trees(58, 19, 71, 33) # trailhead lot and Mono Meadow
 
 
 func _bridalveil_creek() -> void:
@@ -117,7 +117,7 @@ func _place_features_bridalveil() -> void:
 		"A forest campground of red fir and lodgepole pine at 7,200 feet, open in summer. Store your food in the bear boxes, always.")
 	_info_sign("MonoMeadowSign", foot(64, 28), "Mono Meadow Trailhead",
 		"The trail runs east through the forest to Mono Meadow, then drops into the canyon of Illilouette Creek. Sierra Miwok and Mono Paiute travelers used routes like this one across the high country.")
-	_info_sign("GlacierRoadSign", foot(33, 4), "Glacier Point Road",
+	_info_sign("GlacierRoadSign", foot(33.75, 4), "Glacier Point Road",
 		"The road climbs about sixteen miles from Chinquapin past Badger Pass to Glacier Point, and the snow closes it each winter.")
 	# Campsites: a tent, a table and a bear box each, and cold fire rings.
 	_campsites("BridalveilCamp", CAMP_SITES)
@@ -143,7 +143,7 @@ func _place_exits_bridalveil() -> void:
 	_trail_door("OstranderLakeTrail", foot(51, 53), "Ostrander Lake Trail, 6.2 miles to the stone ski hut",
 		"ostrander_lake", "trail", 120)
 	# East down to Illilouette Creek.
-	_trail_door("MonoMeadowTrail", foot(70, 38), "Mono Meadow Trail, down to Illilouette Creek",
+	_trail_door("MonoMeadowTrail", foot(70, 22), "Mono Meadow Trail, down to Illilouette Creek",
 		"illilouette", "bridge", 60)
 
 
@@ -156,11 +156,11 @@ func _place_markers_bridalveil() -> void:
 	marker("west", 2, MCGURK_ROW)
 	marker("ostrander_trailhead", 50, 51)
 	marker("campground", 32, 48)
-	marker("mono_meadow", 68, 38)
+	marker("mono_meadow", 68, 22)
 	place("McGurk Meadow", 12, 27, 10)
 	place("Bridalveil Creek Campground", 32, 49, 8)
 	place("Mono Meadow Trailhead", 62, 31, 6)
-	place("Mono Meadow", 65, 40, 5)
+	place("Mono Meadow", 66, 24, 5)
 
 
 func _dress_bridalveil() -> void:
