@@ -50,7 +50,6 @@ static func reset() -> void:
 	Warmth.warm_until = -1
 	HuffParty.paper_day = ""
 	HuffParty.beer_day = ""
-	VolleyballCourt._rewarded_day = -1
 	GuardianRounds.breakfast_camp = ""
 	GuardianFeast.morning_after = false
 	Festivals.lit_ticks = -1

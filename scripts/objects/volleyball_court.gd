@@ -43,8 +43,11 @@ const TITLE := "Volleyball court"
 const ABOUT := "Granite sand raked smooth between rope lines, and a net patched with baling twine between two peeled lodgepole posts. The ball lives in a milk crate by the crew tent: it's a little soft, because nobody packed in a pump."
 const WHEN := "The crew play pickup after supper, from about a quarter to seven until dark, every day the camp is open."
 
+## Where Friendship.talked keeps the day the crew last paid out for a game
+## (it is saved, so loading the evening's save doesn't pay out again).
+const PLAYED_KEY := "volleyball_crew"
+
 static var _textures := {}
-static var _rewarded_day := -1
 
 var _playing := false
 
@@ -159,8 +162,8 @@ func play(player: Node, crew_ids: Array = CREW) -> void:
 
 func _reward(crew_ids: Array, won: bool) -> void:
 	var today := Friendship.today()
-	if _rewarded_day != today:
-		_rewarded_day = today
+	if int(Friendship.talked.get(PLAYED_KEY, -1)) != today:
+		Friendship.talked[PLAYED_KEY] = today
 		for id: String in crew_ids:
 			Friendship.add(id, PLAY_POINTS + (WIN_POINTS if won else 0))
 	if won and not QuestLog.is_unlocked(WON):
