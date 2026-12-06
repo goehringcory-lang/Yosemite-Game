@@ -70,6 +70,7 @@ func _every_area() -> void:
 	var walled: Array[String] = []
 	var outside: Array[String] = []
 	var crowded: Array[String] = []
+	var doubled: Array[String] = []
 	var no_way: Array[String] = []
 	var posts_total := 0
 	var areas := 0
@@ -103,6 +104,16 @@ func _every_area() -> void:
 			for other in posts:
 				if other != post and not other.borrowed and not post.borrowed and other.position.distance_to(post.position) < Fingerposts.MERGE:
 					crowded.append("%s/%s" % [id, post.name])
+		# one trail sign at a spot: the signs baked into the area and the posts
+		# that draw their own stand apart
+		var standing: Array[Node2D] = []
+		for node: Node in region.find_children("*", "", true, false):
+			if TrailSignArt.is_trail_sign(node) or (node is Fingerpost and not (node as Fingerpost).borrowed):
+				standing.append(node as Node2D)
+		for i in standing.size():
+			for j in range(i + 1, standing.size()):
+				if standing[i].global_position.distance_to(standing[j].global_position) < 100.0:
+					doubled.append("%s/%s+%s" % [id, standing[i].name, standing[j].name])
 		for way: Node in Fingerposts.ways(region):
 			var arm := Fingerposts.arm_of(region, way)
 			if not arm.is_empty() and not signed.has(arm.to):
@@ -127,6 +138,7 @@ func _every_area() -> void:
 	check(walled.is_empty(), "no signpost stands in a wall or the water %s" % [walled.slice(0, 8)])
 	check(outside.is_empty(), "every signpost is inside its area %s" % [outside.slice(0, 8)])
 	check(crowded.is_empty(), "signposts close together are one post %s" % [crowded.slice(0, 8)])
+	check(doubled.is_empty(), "no two trail signs stand side by side %s" % [doubled.slice(0, 8)])
 	check(no_way.is_empty(), "the first step of every way out is something in the area to point at %s" % [no_way.slice(0, 8)])
 
 

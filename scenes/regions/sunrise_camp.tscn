@@ -68,6 +68,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://duxkxwh8bp8yy" path="res://assets/sprites/trail_signs/sunrise_camp__SunriseLakesSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://b7bn78mjfhqd3" path="res://assets/sprites/trail_signs/sunrise_camp__JMTJunctionSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://cjdo67v742rug" path="res://assets/sprites/trail_signs/sunrise_camp__MercedLakeJunctionSign.png" id="ts3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jmt_north"]
 size = Vector2(128, 32)
@@ -1779,8 +1782,8 @@ title = "Sunrise Lakes Trail"
 text = "West over the shoulder of Sunrise Mountain to the three Sunrise Lakes and the junction below Clouds Rest, then down the switchbacks to Tenaya Lake: about seven and a half miles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SunriseLakesSign" unique_id=1796523382]
-texture = ExtResource("32_j0xab")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/SunriseLakesSign" unique_id=916370683]
 position = Vector2(0, -4)
@@ -1803,8 +1806,8 @@ title = "John Muir Trail"
 text = "North: Cathedral Pass, Cathedral Lakes, Tuolumne Meadows. South: Sunrise Creek, Little Yosemite Valley, Happy Isles. For Echo Creek and Merced Lake, go north up the meadow to the Merced Lake trail."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/JMTJunctionSign" unique_id=839379715]
-texture = ExtResource("32_j0xab")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/JMTJunctionSign" unique_id=2063828130]
 position = Vector2(0, -4)
@@ -1827,8 +1830,8 @@ title = "Merced Lake Trail"
 text = "East over the ridge and down the Cathedral Fork of Echo Creek to Echo Valley and Merced Lake High Sierra Camp, about nine miles. The John Muir Trail runs on south past Sunrise High Sierra Camp, north to Cathedral Pass."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MercedLakeJunctionSign" unique_id=822956319]
-texture = ExtResource("32_j0xab")
-offset = Vector2(0, -16)
+texture = ExtResource("ts3")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/MercedLakeJunctionSign" unique_id=145178641]
 position = Vector2(0, -4)

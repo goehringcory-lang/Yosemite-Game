@@ -49,6 +49,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://4l4w33p4fk62" path="res://assets/sprites/trail_signs/clouds_rest__SunriseJunctionSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://bxxea76gup08o" path="res://assets/sprites/trail_signs/clouds_rest__CloudsRestJunctionSign.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wuvus"]
 size = Vector2(50, 18)
@@ -1436,8 +1438,8 @@ title = "Trail Junction"
 text = "North: Tenaya Lake, 2.5 miles, down the switchbacks. East: the Sunrise Lakes and Sunrise High Sierra Camp. South: the Forsyth Trail, toward Clouds Rest, 4.5 miles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SunriseJunctionSign" unique_id=1286617289]
-texture = ExtResource("12_n6ab7")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/SunriseJunctionSign" unique_id=1615008160]
 position = Vector2(0, -4)
@@ -1484,8 +1486,8 @@ title = "Clouds Rest Trail"
 text = "West: Clouds Rest, 2 miles and a thousand feet up. East: the Forsyth Trail, down into Sunrise Creek to the John Muir Trail."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CloudsRestJunctionSign" unique_id=1569820683]
-texture = ExtResource("12_n6ab7")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CloudsRestJunctionSign" unique_id=445831754]
 position = Vector2(0, -4)

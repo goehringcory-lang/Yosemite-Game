@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/long_meadow/echo_peaks.png" id="7_hkhbc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/long_meadow/matthes_crest.png" id="8_2skk5"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="9_ufd2l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/long_meadow/pass_sign.png" id="10_tnihi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="11_u2yl4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="12_cuxvr"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="13_sny5b"]
@@ -54,6 +53,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://dsa5ur12cq57f" path="res://assets/sprites/trail_signs/upper_long_meadow__PassSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dj7sq"]
 size = Vector2(16, 8)
@@ -2089,8 +2089,8 @@ title = "Cathedral Pass"
 text = "About 9,700 feet, on the divide between the Tuolumne and the Merced. North, back over the pass, Cathedral Lakes and Tuolumne Meadows; south, the John Muir Trail down Long Meadow to Sunrise High Sierra Camp. Everything you can see from here is wilderness."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PassSign" unique_id=38074329]
-texture = ExtResource("10_tnihi")
-offset = Vector2(0, -44)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/PassSign" unique_id=2057467212]
 position = Vector2(0, -4)

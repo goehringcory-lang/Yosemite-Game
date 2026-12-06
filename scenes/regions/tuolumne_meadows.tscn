@@ -75,6 +75,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge_72x248.png" id="76_yzjl1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/road_bridge_92x216.png" id="77_x0ffq"]
+[ext_resource type="Texture2D" uid="uid://dhrq367omtt33" path="res://assets/sprites/trail_signs/tuolumne_meadows__CathedralTrailSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://d0nvkgm4h87dl" path="res://assets/sprites/trail_signs/tuolumne_meadows__LyellTrailSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://lavq8465dijt" path="res://assets/sprites/trail_signs/tuolumne_meadows__RaffertyCreekTrailSign.png" id="ts3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3t3ks"]
 size = Vector2(24, 8)
@@ -2899,8 +2902,8 @@ title = "Cathedral Lakes Trailhead"
 text = "Up through the lodgepoles to the Cathedral Lakes, under Cathedral Peak: 3.5 miles. This stretch is the John Muir Trail, and it goes on over Cathedral Pass and down Long Meadow to Sunrise High Sierra Camp."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CathedralTrailSign" unique_id=1508959136]
-texture = ExtResource("10_p5dqo")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -20.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CathedralTrailSign" unique_id=770960374]
 position = Vector2(0, -4)
@@ -3923,8 +3926,8 @@ title = "Lyell Canyon Trail"
 text = "The John Muir Trail heads up Lyell Canyon to Donohue Pass. Mount Lyell, the park's highest peak, holds its shrinking glacier at the head of the canyon."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LyellTrailSign" unique_id=10690161]
-texture = ExtResource("10_p5dqo")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LyellTrailSign" unique_id=26710179]
 position = Vector2(0, -4)
@@ -3948,8 +3951,8 @@ title = "Rafferty Creek Trail"
 text = "South up Rafferty Creek and over Tuolumne Pass to Vogelsang High Sierra Camp. From there the trail drops down Fletcher Creek to Merced Lake High Sierra Camp."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RaffertyCreekTrailSign" unique_id=255555737]
-texture = ExtResource("10_p5dqo")
-offset = Vector2(0, -16)
+texture = ExtResource("ts3")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RaffertyCreekTrailSign" unique_id=1863673106]
 position = Vector2(0, -4)

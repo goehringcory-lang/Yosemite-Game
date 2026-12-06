@@ -46,6 +46,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_b.png" id="flora_tree_sugar_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://b5qteakxc4avs" path="res://assets/sprites/trail_signs/snow_creek__SnowCreekJunctionTopSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2h6jm"]
 size = Vector2(24, 8)
@@ -778,8 +779,8 @@ title = "Snow Creek junction"
 text = "West: the old pack trail along the rim toward Indian Rock and North Dome. East, over the footbridge: north up Snow Creek to the Tioga Road, five miles and 1,700 feet more. South: down the switchbacks to Mirror Lake, 2,600 feet below."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SnowCreekJunctionTopSign" unique_id=2024571720]
-texture = ExtResource("6_f0iwd")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/SnowCreekJunctionTopSign" unique_id=938863617]
 position = Vector2(0, -4)

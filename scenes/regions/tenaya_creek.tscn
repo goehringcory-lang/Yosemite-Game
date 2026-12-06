@@ -64,6 +64,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_live_oak_a.png" id="flora_tree_live_oak_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://ct08h8lo2yi1x" path="res://assets/sprites/trail_signs/tenaya_creek__MirrorLakeJunctionSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xh5e1"]
 size = Vector2(56, 16)
@@ -1027,8 +1028,8 @@ title = "Mirror Lake junction"
 text = "North over Tenaya Bridge: the road to Mirror Lake, a mile up the canyon. South: Happy Isles and the Mist Trail. West: the stables and North Pines."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MirrorLakeJunctionSign" unique_id=1952431132]
-texture = ExtResource("16_c83ni")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/MirrorLakeJunctionSign" unique_id=132621417]
 position = Vector2(0, -4)

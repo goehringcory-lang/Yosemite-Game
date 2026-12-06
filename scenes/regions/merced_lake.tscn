@@ -21,7 +21,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/merced_lake/guest_tent_3.png" id="19_5gs4b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/merced_lake/guest_tent_0.png" id="20_6wtsd"]
 [ext_resource type="PackedScene" path="res://scenes/objects/hsc_bed.tscn" id="21_0vwad"]
-[ext_resource type="Texture2D" path="res://assets/sprites/merced_lake/trail_sign.png" id="22_3wuc7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/merced_lake/barn.png" id="23_lb0ss"]
 [ext_resource type="Texture2D" path="res://assets/sprites/merced_lake/hitch_rail.png" id="24_ww37q"]
 [ext_resource type="Texture2D" path="res://assets/sprites/merced_lake/pole_fence.png" id="25_oegph"]
@@ -89,6 +88,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://caqtb6w8801qx" path="res://assets/sprites/trail_signs/merced_lake__MercedLakeCampSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://csxvs464ig3oo" path="res://assets/sprites/trail_signs/merced_lake__RangerJunctionSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://b2ca7fent8c7v" path="res://assets/sprites/trail_signs/merced_lake__WestJunctionSign.png" id="ts3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fletcher_north"]
 size = Vector2(128, 32)
@@ -1735,8 +1737,8 @@ title = "Merced Lake High Sierra Camp"
 text = "Elevation 7,150 feet. The lowest and biggest of the five High Sierra Camps: a cavalry patrol camp from 1905, first pitched for guests in 1916, rebuilt for 59 in 1928. Thirteen miles from Yosemite Valley and nearly fifteen from Tuolumne Meadows; every pound of food comes in on a mule."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MercedLakeCampSign" unique_id=2094370800]
-texture = ExtResource("22_3wuc7")
-offset = Vector2(0, -30)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/MercedLakeCampSign" unique_id=1973201238]
 position = Vector2(0, -4)
@@ -1915,8 +1917,8 @@ title = "Trail junction"
 text = "North: Babcock Lake 3.7, Emeric Lake 5.8, Bernice Lake 6.8, Vogelsang High Sierra Camp 7.6, Tuolumne Meadows 14.7. East: Washburn Lake 3. West: Merced Lake High Sierra Camp .8."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RangerJunctionSign" unique_id=1371070100]
-texture = ExtResource("22_3wuc7")
-offset = Vector2(0, -30)
+texture = ExtResource("ts2")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RangerJunctionSign" unique_id=1257060794]
 position = Vector2(0, -4)
@@ -1971,8 +1973,8 @@ title = "Trail junction"
 text = "West: down the Merced past Echo Valley and Bunnell Cascade: Nevada Fall 10.4, Yosemite Valley 13.9. The Echo Creek Trail forks north two miles down, to Sunrise High Sierra Camp, about 10 miles from here."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/WestJunctionSign" unique_id=995081029]
-texture = ExtResource("22_3wuc7")
-offset = Vector2(0, -30)
+texture = ExtResource("ts3")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/WestJunctionSign" unique_id=373165333]
 position = Vector2(0, -4)

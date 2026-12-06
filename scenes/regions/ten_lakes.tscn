@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="4_odvsq"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="5_cxnl2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="6_omhm7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/white_wolf/sign_pass.png" id="7_7uwbd"]
 [ext_resource type="PackedScene" path="res://scenes/objects/backcountry_camp.tscn" id="8_cyb4v"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="9_3svsj"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="10_ork6f"]
@@ -48,6 +47,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://coddv6pqa7ndo" path="res://assets/sprites/trail_signs/ten_lakes__PassJunction.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_n6iby"]
 size = Vector2(24, 8)
@@ -1527,8 +1527,8 @@ position = Vector2(784, 1024)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PassJunction" unique_id=858722572]
-texture = ExtResource("7_7uwbd")
-offset = Vector2(0, -26)
+texture = ExtResource("ts1")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/PassJunction" unique_id=1204593003]
 position = Vector2(0, -4)

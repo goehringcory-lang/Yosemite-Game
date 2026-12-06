@@ -49,6 +49,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
+[ext_resource type="Texture2D" uid="uid://b5vd10r2l8e3i" path="res://assets/sprites/trail_signs/big_oak_flat_junction__JunctionSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pxg05"]
 size = Vector2(24, 8)
@@ -382,8 +383,8 @@ title = "Big Oak Flat Road Junction"
 text = "Straight on, El Portal Road (Highway 140) follows the Merced down its canyon to El Portal. Turn right for Big Oak Flat Road (Highway 120): up the canyon wall to Crane Flat, where the Tioga Road leaves for Tuolumne Meadows."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/JunctionSign" unique_id=1534104831]
-texture = ExtResource("6_urt8n")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/JunctionSign" unique_id=2033575148]
 position = Vector2(0, -4)

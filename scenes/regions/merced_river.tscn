@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/merced_river/canyon_wall.png" id="6_fvwj1"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="7_fxmf5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="8_lfi57"]
-[ext_resource type="Texture2D" path="res://assets/sprites/merced_river/lost_valley_sign.png" id="9_5yqpn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="10_7rivs"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_b.png" id="11_ixm8h"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="12_wqnr7"]
@@ -53,6 +52,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_c.png" id="flora_tree_red_fir_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://lmj1ts715gvu" path="res://assets/sprites/trail_signs/merced_river__BunnellSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_moraine"]
 size = Vector2(540, 60)
@@ -2289,8 +2289,8 @@ title = "Merced River Trail"
 text = "Steel signs by Bunnell Cascade: east, up the canyon to Echo Valley and Merced Lake; west, down to Little Yosemite Valley and on to Happy Isles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BunnellSign" unique_id=1900173917]
-texture = ExtResource("9_5yqpn")
-offset = Vector2(0, -44)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BunnellSign" unique_id=864933589]
 position = Vector2(0, -4)

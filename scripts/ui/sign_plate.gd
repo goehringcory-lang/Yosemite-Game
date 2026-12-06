@@ -1,7 +1,7 @@
 class_name SignPlate
 extends Control
-## The plate of the trail signpost you're standing by (Fingerpost): a small
-## board over the post listing each way, with an arrow, where it goes and how
+## The plate of the trail sign you're standing by (Fingerpost): a small
+## rust-steel card over the sign listing each way, with an arrow, where it goes and how
 ## far. Nothing to press: it shows while you're near and fades as you walk
 ## on. The way your tracked trip takes next (Tracker.next_region) is gold.
 ##
@@ -13,11 +13,12 @@ const REACH := 64.0
 const REFRESH := 0.2
 const FONT_SIZE := 8
 const ROW := 10
-const CARD := Color(0.165, 0.106, 0.078, 0.88)
-const RIM := Color(0.1, 0.06, 0.04, 0.9)
-const EDGE := Color("b0925f")
-const TEXT := Color("f5eee0")
-const DIM := Color(0.96, 0.91, 0.8, 0.7)
+## The rust steel of the park's trail signs (TrailSignArt).
+const CARD := Color(0.373, 0.188, 0.122, 0.94)
+const RIM := Color(0.18, 0.09, 0.06, 0.95)
+const EDGE := Color("9a5a33")
+const TEXT := Color("eadfc4")
+const DIM := Color(0.92, 0.87, 0.77, 0.7)
 const GOLD := Color("f1cf6a")
 const CLOSED := Color("e08a7a")
 
@@ -82,6 +83,9 @@ func _nearest() -> Fingerpost:
 		var post := node as Fingerpost
 		if post == null or not post.is_visible_in_tree() or post.arms.is_empty():
 			continue
+		# a post across the seam lists this one's ways too: show that one
+		if post.borrowed and post.lender is Fingerpost and is_instance_valid(post.lender):
+			continue
 		var d := post.global_position.distance_to(at)
 		if d < best_d:
 			best_d = d
@@ -128,7 +132,8 @@ func _draw() -> void:
 	var view_size := get_viewport_rect().size / camera.zoom
 	var view := Rect2(camera.get_screen_center_position() - view_size / 2.0, view_size)
 	var post_ui := (_shown.global_position - view.position) / view.size * UiScale.SCREEN
-	var box := Rect2(post_ui + Vector2(-size.x / 2.0, -size.y - 22.0), size)
+	var lift := float(_shown.sign_height()) * UiScale.SCREEN.y / view.size.y + 6.0
+	var box := Rect2(post_ui + Vector2(-size.x / 2.0, -size.y - lift), size)
 	box.position = box.position.clamp(Vector2(4, 24), UiScale.SCREEN - size - Vector2(4, 30)).round()
 	rect = box.grow(3.0)
 	var a := _alpha

@@ -49,6 +49,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_maple_b.png" id="flora_tree_maple_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
+[ext_resource type="Texture2D" uid="uid://bkhk1k0iifd4o" path="res://assets/sprites/trail_signs/tenaya_canyon__SnowCreekJunctionSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7nr5f"]
 size = Vector2(24, 8)
@@ -400,8 +401,8 @@ title = "Snow Creek Trail"
 text = "The Snow Creek Trail leaves the loop here and climbs the north wall in more than a hundred switchbacks: 2,600 feet in under two miles, to the rim beside Snow Creek. There's no water on the way up."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SnowCreekJunctionSign" unique_id=107721925]
-texture = ExtResource("6_mwyo5")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/SnowCreekJunctionSign" unique_id=786511794]
 position = Vector2(0, -4)

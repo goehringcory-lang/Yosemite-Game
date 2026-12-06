@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/viewer.png" id="7_yfm23"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="8_ivvsu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="9_ba5vn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/glacier/trail_post.png" id="10_5vvpd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_b.png" id="11_xiiy1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="12_j7d54"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="13_ehsye"]
@@ -54,6 +53,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_b.png" id="flora_tree_sugar_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://f5k4o8788kvk" path="res://assets/sprites/trail_signs/yosemite_point__JunctionSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://dla4epq608fp6" path="res://assets/sprites/trail_signs/yosemite_point__TrailPostEagle.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uawcy"]
 size = Vector2(32, 8)
@@ -141,9 +142,6 @@ size = Vector2(24, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g5ia1"]
 size = Vector2(36, 28)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2pwmg"]
-size = Vector2(8, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u324b"]
 size = Vector2(8, 6)
@@ -1542,8 +1540,8 @@ title = "Trail junction"
 text = "East: the overlook, the footbridge, Yosemite Point and on to North Dome. North and west: up Yosemite Creek, and the Eagle Peak trail through the meadows to Eagle Peak and El Capitan. South: back down the switchbacks to Camp 4."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/JunctionSign" unique_id=1764994399]
-texture = ExtResource("9_ba5vn")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/JunctionSign" unique_id=188387395]
 position = Vector2(0, -4)
@@ -1558,25 +1556,13 @@ monitoring = false
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_g5ia1")
 
-[node name="TrailPostJunction" type="StaticBody2D" parent="Entities" unique_id=1399740345]
-position = Vector2(1104, 1248)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TrailPostJunction" unique_id=1915205875]
-texture = ExtResource("10_5vvpd")
-offset = Vector2(0, -26)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TrailPostJunction" unique_id=479227129]
-position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_2pwmg")
-
 [node name="TrailPostEagle" type="StaticBody2D" parent="Entities" unique_id=1876309405]
 position = Vector2(1360, 736)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TrailPostEagle" unique_id=2015441654]
-texture = ExtResource("10_5vvpd")
-offset = Vector2(0, -26)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailPostEagle" unique_id=1882402171]
 position = Vector2(0, -3)

@@ -6,9 +6,7 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="4_4vjmr"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fletcher_creek/fletcher_dome.png" id="5_1s6ch"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="6_fqmcn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/fletcher_creek/emeric_sign.png" id="7_anno8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="8_vif16"]
-[ext_resource type="Texture2D" path="res://assets/sprites/fletcher_creek/lewis_sign.png" id="9_mh18e"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="10_w0q6q"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="11_r1gyl"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_b.png" id="12_ad6q5"]
@@ -53,6 +51,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://bah4s2fvmq7o6" path="res://assets/sprites/trail_signs/fletcher_creek__EmericJunctionSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://de0brp1epnc2o" path="res://assets/sprites/trail_signs/fletcher_creek__LewisJunctionSign.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j1a8s"]
 size = Vector2(16, 8)
@@ -2691,8 +2691,8 @@ title = "Trail junction"
 text = "Steel signs where the spur to Emeric Lake leaves Fletcher Creek: east, back up the meadows to Vogelsang; west, a mile to Emeric Lake; south, down the creek to Merced Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/EmericJunctionSign" unique_id=754478932]
-texture = ExtResource("7_anno8")
-offset = Vector2(0, -44)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/EmericJunctionSign" unique_id=839673149]
 position = Vector2(0, -4)
@@ -2787,8 +2787,8 @@ title = "Trail junction"
 text = "Where the Fletcher Creek and Lewis Creek trails meet. North, up Fletcher Creek to Vogelsang; east, up Lewis Creek and over Vogelsang Pass; south, a mile down to Merced Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LewisJunctionSign" unique_id=130382326]
-texture = ExtResource("9_mh18e")
-offset = Vector2(0, -44)
+texture = ExtResource("ts2")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LewisJunctionSign" unique_id=1182090939]
 position = Vector2(0, -4)

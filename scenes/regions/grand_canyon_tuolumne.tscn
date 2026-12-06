@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="4_cwj63"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="5_dc30e"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="6_oqsnq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne_canyon/glen_sign.png" id="7_7nndq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_b.png" id="8_5d84f"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="9_0f4cw"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="10_8h7ar"]
@@ -81,6 +80,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_202x42_2.png" id="84_1wy9z"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/tuolumne_falls_202x42_3.png" id="85_w63oy"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_creek_bridge_72x48.png" id="86_7f8vo"]
+[ext_resource type="Texture2D" uid="uid://7lyjly3ad5uw" path="res://assets/sprites/trail_signs/grand_canyon_tuolumne__GlenJunctionSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dtm3f"]
 size = Vector2(24, 8)
@@ -3949,8 +3949,8 @@ title = "Trail sign"
 text = "Rust-brown steel, the letters cut through. East: Glen Aulin, and Tuolumne Meadows 5.3. West, down the canyon: California Falls 1.2, LeConte Falls 2.2, Waterwheel Falls 3.3, Pate Valley 14."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GlenJunctionSign" unique_id=2050335744]
-texture = ExtResource("7_7nndq")
-offset = Vector2(0, -34)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GlenJunctionSign" unique_id=122392047]
 position = Vector2(0, -4)
