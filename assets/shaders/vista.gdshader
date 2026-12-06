@@ -23,6 +23,8 @@ uniform vec2 screen_size = vec2(960.0, 540.0);
 uniform vec2 anchor;
 uniform vec2 offset;
 uniform vec2 parallax = vec2(0.0, 0.2);
+// How far the painting's near-white granite is pulled down (0 none, 1 full).
+uniform float tame = 1.0;
 // Where the painting shows (the view's haze, merced 235679).
 uniform vec3 marker : source_color = vec3(0.137, 0.337, 0.475);
 // Up to six falls in painting pixels: top xy, bottom xy; and the half width
@@ -82,6 +84,12 @@ void fragment() {
 		}
 		vec2 p = clamp(screen + pan, vec2(0.5), size - 0.5);
 		vec3 col = texture(painting, p / size).rgb;
+		// The paintings' sunlit granite is near white; the world's sun lifts
+		// it again and it burns out. Pull the brightest rock down, cooler in
+		// the shade side, so it keeps its form (the forest and sky are left).
+		float lum = dot(col, vec3(0.299, 0.587, 0.114));
+		float rock = smoothstep(0.62, 0.9, lum) * (1.0 - smoothstep(0.02, 0.12, col.g - max(col.r, col.b)));
+		col = mix(col, col * vec3(0.66, 0.67, 0.74), rock * tame);
 		// the painting is drawn two screen pixels to its pixel
 		vec2 q = floor(p / 2.0) * 2.0 + 1.0;
 		for (int i = 0; i < fall_count; i++) {
