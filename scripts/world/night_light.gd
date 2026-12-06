@@ -103,6 +103,8 @@ func _process(delta: float) -> void:
 		gi_energy = 0.0
 		energy = 0.0
 		visible = false
+		if _halo:
+			_halo.visible = false
 		_last_level = 0.0
 		return
 	var level := strength * dark * _hours_level
@@ -134,7 +136,9 @@ func _process(delta: float) -> void:
 			texture_scale = want_scale
 	if visible != want_visible:
 		visible = want_visible
-	if _halo and want_visible:
+	if _halo and not want_visible:
+		_halo.visible = false
+	elif _halo:
 		# On High graphics the real glow (AirGlow) does this instead.
 		var want_halo := halo_on == 1
 		if _halo.visible != want_halo:
@@ -173,4 +177,6 @@ func _add_halo() -> void:
 	_halo.z_index = 18
 	_halo.z_as_relative = false
 	_halo.material = _add_mat
+	# shown once the lamp is lit (_process), never before
+	_halo.visible = false
 	add_child(_halo)
