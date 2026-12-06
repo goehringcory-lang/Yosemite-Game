@@ -371,5 +371,6 @@ def checker(cv: Canvas, x0: int, y0: int, w: int, h: int, a: str, b: str, seed: 
         for ty in range(0, h + 1, size):
             for tx in range(0, w + 1, size):
                 cx, cy = x0 + tx, y0 + ty
-                cv.rect(cx - 2, cy - 2, 5, 5, dots[0])
+                # small studs at the tile corners, not big red squares
+                cv.rect(cx - 1, cy - 1, 3, 3, dots[0])
                 cv.px(cx - 1, cy - 1, dots[1])
