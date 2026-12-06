@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="sign_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="sign_tex"]
 [ext_resource type="Resource" path="res://data/characters/joseph_grinnell.tres" id="grinnell_r"]
+[ext_resource type="Texture2D" uid="uid://dap8x3patiubl" path="res://assets/sprites/trail_signs/story_content_tuolumne_meadows__GlenAulinTrailSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://b3nilmlxj623h" path="res://assets/sprites/trail_signs/story_content_tuolumne_meadows__JMTCathedralSign.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_board_col"]
 size = Vector2(72, 12)
@@ -90,8 +92,8 @@ title = "Glen Aulin Trail"
 text = "North over the granite beside the Tuolumne River: Tuolumne Falls, White Cascade and Glen Aulin High Sierra Camp, about 5 miles. Most of it is easy walking on glacier-polished slabs."
 
 [node name="Sprite" type="Sprite2D" parent="GlenAulinTrailSign"]
-texture = ExtResource("sign_tex")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="GlenAulinTrailSign"]
 position = Vector2(0, -4)
@@ -114,8 +116,8 @@ title = "John Muir Trail"
 text = "South: Cathedral Lakes, just over the rise under Cathedral Peak. North: back down through the lodgepoles to the Tioga Road and Tuolumne Meadows."
 
 [node name="Sprite" type="Sprite2D" parent="JMTCathedralSign"]
-texture = ExtResource("sign_tex")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="JMTCathedralSign"]
 position = Vector2(0, -4)

@@ -166,12 +166,17 @@ func travel_to(id: String) -> bool:
 
 ## The trip planner at the point [param from_id]: pick a found point and go.
 ## [param with_map] adds the park map (the kiosks' old drive between hubs).
-func plan_trip(player: Player, from_id: String, with_map := false) -> void:
+## [param read_sign] adds "Read the sign" for a trailhead riding on a sign.
+func plan_trip(player: Player, from_id: String, with_map := false, read_sign: InfoSign = null) -> void:
 	register(from_id)
 	player.can_act = false
 	var options: Array = []
 	var details: Array = []
 	var targets: Array = []
+	if read_sign:
+		options.append("Read the sign")
+		details.append({"title": read_sign.title, "rows": [], "note": ""})
+		targets.append("read")
 	if with_map:
 		options.append("Park map")
 		details.append({"title": "Park map", "rows": [], "note": "Drive to another part of the park, or look the roads over."})
@@ -216,6 +221,9 @@ func plan_trip(player: Player, from_id: String, with_map := false) -> void:
 		return
 	if targets[picked] == "map":
 		get_tree().call_group("world", "open_travel_map", "")
+		return
+	if targets[picked] == "read":
+		get_tree().call_group("hud", "show_info", read_sign.title, read_sign.current_text())
 		return
 	await travel_to(targets[picked])
 

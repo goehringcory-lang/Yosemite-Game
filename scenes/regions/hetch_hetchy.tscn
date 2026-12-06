@@ -84,6 +84,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_3.png" id="82_tvg3b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_4.png" id="83_bio27"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_fall_67x288_5.png" id="84_074f9"]
+[ext_resource type="Texture2D" uid="uid://u02v00uh7hk1" path="res://assets/sprites/trail_signs/hetch_hetchy__RancheriaSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g8n04"]
 size = Vector2(8, 28)
@@ -1495,8 +1496,8 @@ title = "Rancheria Falls Trailhead"
 text = "Beyond here the trail climbs past Tiltill Valley and Rancheria Falls into Yosemite's quiet northern backcountry, toward Lake Vernon, Laurel Lake, and the Grand Canyon of the Tuolumne."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RancheriaSign" unique_id=40267154]
-texture = ExtResource("15_h3xdt")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -24)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/RancheriaSign" unique_id=1731224685]
 position = Vector2(0, -4)

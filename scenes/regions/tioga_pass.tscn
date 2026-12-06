@@ -16,10 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/may_lake/vault_toilet.png" id="14_7puq2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_3.png" id="15_kfkno"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_7.png" id="16_ngdi7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tioga/sign_gaylor.png" id="17_gkc2v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tioga/sign_dana.png" id="18_jgj4a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tioga/road_wall.png" id="19_etxyx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tioga/sign_mono.png" id="20_ibe6w"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_5.png" id="21_iigye"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="22_rfg8y"]
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="23_p1dxb"]
@@ -66,6 +63,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://cowxw44sywjo7" path="res://assets/sprites/trail_signs/tioga_pass__GaylorTrailPost.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://chnirmv7jmbs0" path="res://assets/sprites/trail_signs/tioga_pass__GaylorTrailheadSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://b8pbx8gundkx6" path="res://assets/sprites/trail_signs/tioga_pass__DanaTrailPost.png" id="ts3"]
+[ext_resource type="Texture2D" uid="uid://cy0mgc4l0e12l" path="res://assets/sprites/trail_signs/tioga_pass__MonoPassTrailheadSign.png" id="ts4"]
+[ext_resource type="Texture2D" uid="uid://nrhgnmnmtyfj" path="res://assets/sprites/trail_signs/tioga_pass__MonoTrailPost.png" id="ts5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_d7gbf"]
 size = Vector2(180, 51.84)
@@ -3961,8 +3963,8 @@ position = Vector2(2976, 416)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GaylorTrailPost" unique_id=1032447284]
-texture = ExtResource("17_gkc2v")
-offset = Vector2(0, -35)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GaylorTrailPost" unique_id=1596567057]
 position = Vector2(0, -4)
@@ -3976,8 +3978,8 @@ title = "Gaylor Lakes Trailhead"
 text = "A short, steep trail: 600 feet up in the first half mile to a saddle under Gaylor Peak, then down to Middle Gaylor Lake and on to Upper Gaylor Lake and the stone cabin of the Great Sierra Mine. Two miles one way, all above 10,000 feet: go slowly, and turn back if a storm builds."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GaylorTrailheadSign" unique_id=1132021477]
-texture = ExtResource("12_u0alu")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -20.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GaylorTrailheadSign" unique_id=2127471353]
 position = Vector2(0, -4)
@@ -3997,8 +3999,8 @@ position = Vector2(3616, 288)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/DanaTrailPost" unique_id=1463659180]
-texture = ExtResource("18_jgj4a")
-offset = Vector2(0, -28)
+texture = ExtResource("ts3")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/DanaTrailPost" unique_id=853297220]
 position = Vector2(0, -4)
@@ -4240,8 +4242,8 @@ title = "Mono Pass Trailhead"
 text = "The trail fords the Dana Fork and climbs southeast up Parker Pass Creek, past old miners' cabins, to Mono Pass on the park's east boundary: about four miles and 1,000 feet. Spillway Lake and Parker Pass branch off on the way."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MonoPassTrailheadSign" unique_id=1068101063]
-texture = ExtResource("12_u0alu")
-offset = Vector2(0, -16)
+texture = ExtResource("ts4")
+offset = Vector2(0, -24)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/MonoPassTrailheadSign" unique_id=1229969262]
 position = Vector2(0, -4)
@@ -4261,8 +4263,8 @@ position = Vector2(3392, 1408)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MonoTrailPost" unique_id=1152050786]
-texture = ExtResource("20_ibe6w")
-offset = Vector2(0, -28)
+texture = ExtResource("ts5")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/MonoTrailPost" unique_id=1257524715]
 position = Vector2(0, -4)

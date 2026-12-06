@@ -22,7 +22,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/pack_boxes.png" id="20_ewdt4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/woodpile.png" id="21_66rj5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/restroom.png" id="22_m43kd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/junction_steel.png" id="23_1csjm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/camp_sign.png" id="24_t5ilh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="25_a351q"]
 [ext_resource type="Texture2D" path="res://assets/sprites/vogelsang/bear_box.png" id="26_nb1mn"]
@@ -66,6 +65,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark.png" id="flora_tree_whitebark"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://3ojvvrp3wa3p" path="res://assets/sprites/trail_signs/vogelsang__JunctionSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fletcher_west"]
 size = Vector2(32, 128)
@@ -1864,8 +1864,8 @@ title = "Trail junction"
 text = "Steel signs at the camp: north over Tuolumne Pass and down Rafferty Creek to Tuolumne Meadows, 7.2 miles; southwest down Fletcher Creek past Emeric Lake to Merced Lake, 7.6 miles; south up to Vogelsang Pass, and on down Lewis Creek; east to Evelyn Lake and Ireland Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/JunctionSign" unique_id=1341232843]
-texture = ExtResource("23_1csjm")
-offset = Vector2(0, -44)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/JunctionSign" unique_id=736271717]
 position = Vector2(0, -4)

@@ -8,9 +8,12 @@ class_name Fingerposts
 ## seam; an area is only done once.
 
 const VALLEY := "yosemite_valley"
-## A sign already this near a way (a trailhead signpost, a kiosk, an
-## interpretive sign) carries its plate instead of a new post.
+## A sign already this near a way (a kiosk, an interpretive sign) carries
+## its plate instead of a new post.
 const NEAR_SIGN := 72.0
+## A trail or trailhead sign this near a way, or near where its post would
+## stand, carries its plate instead: one sign at a spot, never two.
+const NEAR_TRAIL_SIGN := 128.0
 ## Ways whose posts would stand this near each other share one.
 const MERGE := 140.0
 ## How far in from an edge way the post stands, and the sideways steps tried
@@ -29,17 +32,16 @@ static func place(region: Region) -> void:
 		return
 	region.set_meta("fingerposts", true)
 	var posts: Array[Fingerpost] = []
+	var lenders := {}
 	for way: Node in ways(region):
 		var center := center_of(way)
 		var arm := arm_of(region, way)
 		if arm.is_empty():
 			continue
-		var spot := Vector2.INF
-		var lend: Node2D = _sign_near(region, center)
+		var spot := _spot(region, way, center)
+		var lend: Node2D = _sign_near(region, center, spot)
 		if lend:
 			spot = region.to_local(lend.global_position)
-		else:
-			spot = _spot(region, way, center)
 		var post: Fingerpost = null
 		for other: Fingerpost in posts:
 			if other.position.distance_to(spot) < MERGE or (lend and other.borrowed and other.position.distance_to(spot) < 1.0):
@@ -51,16 +53,38 @@ static func place(region: Region) -> void:
 			post.position = spot
 			post.borrowed = lend != null
 			posts.append(post)
+			if lend:
+				lenders[post] = lend
 		arm.dir = (center - post.position).normalized() if center != post.position else Vector2.UP
-		var same := false
-		for other: Dictionary in post.arms:
-			if other.to == arm.to:
-				same = true
-		if not same:
-			post.arms.append(arm)
+		_add_arm(post, arm)
 	for post in posts:
 		post.arms.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.dir.angle() < b.dir.angle())
 		region.entities.add_child(post)
+		var lender: Node2D = lenders.get(post)
+		if lender == null or not is_instance_valid(lender):
+			continue
+		post.lender = lender
+		if lender is Fingerpost:
+			# the post across the seam: its sign lists this area's ways too
+			var across := lender as Fingerpost
+			for arm: Dictionary in post.arms:
+				_add_arm(across, arm)
+			across.arms.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.dir.angle() < b.dir.angle())
+			across.queue_redraw()
+		elif lender is TrailheadSign:
+			(lender as TrailheadSign).set_arms(post.arms)
+		var sprite := lender.get_node_or_null("Sprite") as Sprite2D
+		if sprite and sprite.texture:
+			post.lend_height = sprite.texture.get_height()
+		elif lender is Fingerpost:
+			post.lend_height = (lender as Fingerpost).sign_height()
+
+
+static func _add_arm(post: Fingerpost, arm: Dictionary) -> void:
+	for other: Dictionary in post.arms:
+		if other.to == arm.to:
+			return
+	post.arms.append(arm)
 
 
 ## The area's ways out that a post should sign.
@@ -159,10 +183,31 @@ static func place_name(region_id: String) -> String:
 	return name
 
 
-## A sign already standing near [param at] (area pixels), or null.
-static func _sign_near(region: Region, at: Vector2) -> Node2D:
+## A sign already standing near the way at [param at] or the post's
+## [param spot] (area pixels), or null: a trail or trailhead sign first, in
+## this area or across the seam (a post the next area put down), then a kiosk
+## or an interpretive sign right by the way.
+static func _sign_near(region: Region, at: Vector2, spot: Vector2) -> Node2D:
+	var best: Node2D = null
+	var best_d := NEAR_TRAIL_SIGN
+	var near: Array[Node] = region.find_children("*", "", true, false).filter(func(n: Node) -> bool: return TrailSignArt.is_trail_sign(n))
+	if region.is_inside_tree():
+		for node in region.get_tree().get_nodes_in_group("trail_signs"):
+			if not region.is_ancestor_of(node) and TrailSignArt.is_trail_sign(node):
+				near.append(node)
+		for node in region.get_tree().get_nodes_in_group("fingerposts"):
+			if not region.is_ancestor_of(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
+				near.append(node)
+	for node: Node in near:
+		var local := region.to_local((node as Node2D).global_position)
+		var d := minf(local.distance_to(at), local.distance_to(spot))
+		if d < best_d:
+			best_d = d
+			best = node as Node2D
+	if best:
+		return best
 	for node: Node in region.find_children("*", "", true, false):
-		if node is InfoSign or node is TrailheadSign or node is TravelPoint:
+		if node is InfoSign or node is TravelPoint:
 			var local := region.to_local((node as Node2D).global_position)
 			if local.distance_to(at) < NEAR_SIGN:
 				return node as Node2D

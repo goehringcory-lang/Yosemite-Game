@@ -46,6 +46,7 @@
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="44_2rxse"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
+[ext_resource type="Texture2D" uid="uid://bcnqglrg6swak" path="res://assets/sprites/trail_signs/four_mile_trailhead__FourMileSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w3cgw"]
 size = Vector2(24, 8)
@@ -422,8 +423,8 @@ title = "Four Mile Trail"
 text = "Up to Glacier Point in switchbacks along the wall, past Union Point: 4.8 miles and 3,200 feet of climbing. The toll trail built in 1872 was four miles, and the name stuck."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FourMileSign" unique_id=1925533404]
-texture = ExtResource("7_j53u5")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -20.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FourMileSign" unique_id=173279109]
 position = Vector2(0, -4)

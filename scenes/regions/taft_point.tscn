@@ -52,6 +52,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://bgllw7cktvhtq" path="res://assets/sprites/trail_signs/taft_point__PohonoRimSign.png" id="ts1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rime"]
 size = Vector2(24, 96)
@@ -1471,8 +1472,8 @@ title = "Pohono Trail"
 text = "Runs thirteen miles along the south rim of Yosemite Valley, from Glacier Point past Sentinel Dome, Taft Point, Dewey Point and Crocker Point all the way down to Tunnel View."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PohonoRimSign" unique_id=284652174]
-texture = ExtResource("9_gcsxx")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/PohonoRimSign" unique_id=522430517]
 position = Vector2(0, -4)

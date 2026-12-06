@@ -116,6 +116,17 @@ func _check_in_world() -> void:
 	await _frames(30)
 	check(Trailheads.is_known("upper_pines"), "found by walking up to it")
 	check(sign != null and "Upper Pines" in sign.get_prompt(), "the sign offers to plan a trip (%s)" % (sign.get_prompt() if sign else ""))
+	check(sign != null and not sign.riding() and sign.get_node_or_null("Sprite") != null, "with no sign beside it, the trailhead puts up its own steel sign")
+
+	# Where a trail sign already stands, the trailhead rides on it: one sign.
+	await world.go_to_region("dewey_point", "arrival")
+	await _frames(20)
+	var dewey := world.region.entities.get_node_or_null("Trailhead_dewey_point") as TrailheadSign
+	var post := world.region.entities.get_node_or_null("TrailPostMcGurk") as Node2D
+	check(dewey != null and dewey.riding() and dewey.ridden_sign() == post, "at Dewey Point the trailhead rides on the trail sign there")
+	check(dewey != null and post != null and dewey.position == post.position and dewey.get_node_or_null("Sprite") == null, "...standing on it, with no second sign")
+	await world.go_to_region("upper_pines", "arrival")
+	await _frames(10)
 
 	# A kiosk's point is found at the kiosk.
 	var kiosk_point := Trailheads.point_at_node("curry_village", "Travel_CurryVillageParking")

@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/viewer.png" id="6_ywotw"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="7_i45xu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="8_4noek"]
-[ext_resource type="Texture2D" path="res://assets/sprites/glacier/trail_post.png" id="9_mmkys"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="10_hn6th"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="11_strbg"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="12_frgsx"]
@@ -45,6 +44,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_c.png" id="flora_tree_red_fir_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_a.png" id="flora_tree_western_white_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
+[ext_resource type="Texture2D" uid="uid://cds7lag31yi32" path="res://assets/sprites/trail_signs/eagle_peak__OnWestSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://d2s1arklf2rnb" path="res://assets/sprites/trail_signs/eagle_peak__TrailPostSpur.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2uhcy"]
 size = Vector2(12, 8)
@@ -1315,8 +1316,8 @@ title = "El Capitan Trail"
 text = "On west, eight miles through the forest past Ribbon Creek to Tamarack Flat and the Big Oak Flat Road. Not maintained this far in winter."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/OnWestSign" unique_id=1137723819]
-texture = ExtResource("8_4noek")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/OnWestSign" unique_id=1788921437]
 position = Vector2(0, -4)
@@ -1336,8 +1337,8 @@ position = Vector2(2256, 704)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TrailPostSpur" unique_id=1407430932]
-texture = ExtResource("9_mmkys")
-offset = Vector2(0, -26)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailPostSpur" unique_id=2002494493]
 position = Vector2(0, -3)

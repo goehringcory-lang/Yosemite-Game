@@ -15,9 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_6.png" id="13_iwnh0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_2.png" id="14_lmxxo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="15_swq8c"]
-[ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/trail_sign_plaza.png" id="16_m51r8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/arrival_restrooms.png" id="17_jni7m"]
-[ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/trail_sign_arrival.png" id="18_82ac5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_fallen_monarch.png" id="19_tb08h"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sequoia_giant_a.png" id="20_a0qli"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sequoia_giant_c.png" id="21_2gbh0"]
@@ -30,7 +28,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/tree_telescope.png" id="28_5nwwl"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/tree_fallen_wawona_tunnel.png" id="29_u38l2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sequoia_giant_b.png" id="30_qdhj8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/trail_sign_point.png" id="31_k1tbg"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="32_3x2v5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="33_jrukp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="34_ee0go"]
@@ -74,6 +71,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/mariposa_grove/grove_cabin_glow.png" id="72_ijb31"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" uid="uid://dmambww460rm3" path="res://assets/sprites/trail_signs/mariposa_grove__Sign_Washburn_Trail.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://ch87d0kpq2xa6" path="res://assets/sprites/trail_signs/mariposa_grove__ArrivalTrailSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://ccx42sbklr8gy" path="res://assets/sprites/trail_signs/mariposa_grove__PointTrailSign.png" id="ts3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vbxld"]
 size = Vector2(92, 31.68)
@@ -110,9 +110,6 @@ size = Vector2(24, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o67tn"]
 size = Vector2(36, 28)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_8f7kn"]
-size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rvxnf"]
 size = Vector2(24, 8)
@@ -2272,18 +2269,6 @@ monitoring = false
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_o67tn")
 
-[node name="WashburnTrailSign" type="StaticBody2D" parent="Entities" unique_id=1803869788]
-position = Vector2(880, 2448)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/WashburnTrailSign" unique_id=703258331]
-texture = ExtResource("16_m51r8")
-offset = Vector2(0, -36)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/WashburnTrailSign" unique_id=1179884321]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_8f7kn")
-
 [node name="Sign_Washburn_Trail" type="StaticBody2D" parent="Entities" unique_id=253842010]
 position = Vector2(912, 2432)
 collision_mask = 0
@@ -2292,8 +2277,8 @@ title = "Washburn Trail"
 text = "Two miles and about 500 feet up to the grove's Arrival Area. In July 2022 the Washburn Fire started beside this trail and burned nearly 5,000 acres; the black pines are its mark. The sequoias, thick-barked and cleared around by years of prescribed burns, came through."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/Sign_Washburn_Trail" unique_id=1790391831]
-texture = ExtResource("15_swq8c")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/Sign_Washburn_Trail" unique_id=1578350117]
 position = Vector2(0, -4)
@@ -2349,8 +2334,8 @@ position = Vector2(2016, 2992)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ArrivalTrailSign" unique_id=517054797]
-texture = ExtResource("18_82ac5")
-offset = Vector2(0, -36)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ArrivalTrailSign" unique_id=2049061266]
 position = Vector2(0, -4)
@@ -2885,8 +2870,8 @@ position = Vector2(2784, 368)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PointTrailSign" unique_id=1175890832]
-texture = ExtResource("31_k1tbg")
-offset = Vector2(0, -36)
+texture = ExtResource("ts3")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/PointTrailSign" unique_id=149900101]
 position = Vector2(0, -4)

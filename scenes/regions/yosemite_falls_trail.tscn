@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/viewer.png" id="7_p30va"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="8_yqysv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="9_uqjay"]
-[ext_resource type="Texture2D" path="res://assets/sprites/glacier/trail_post.png" id="10_0a07w"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="11_xdluv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="12_on2hk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="13_bjg8x"]
@@ -60,6 +59,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_3.png" id="64_9u47c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_4.png" id="65_5lbwx"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/upper_yosemite_fall_68x1628_5.png" id="66_56hxi"]
+[ext_resource type="Texture2D" uid="uid://bn11473rraitt" path="res://assets/sprites/trail_signs/yosemite_falls_trail__FallsTrailSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://bxs8i6b12avww" path="res://assets/sprites/trail_signs/yosemite_falls_trail__TrailPostTop.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7jwvj"]
 size = Vector2(32, 8)
@@ -725,8 +726,8 @@ title = "Yosemite Falls Trail"
 text = "Built 1873 to 1877 by John Conway, who charged a toll to ride to the top. 3.6 miles and 2,700 feet to the rim at the top of the falls, one of the oldest trails in the park. Carry water: there is none until the creek at the top."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FallsTrailSign" unique_id=1662087637]
-texture = ExtResource("9_uqjay")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -20.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FallsTrailSign" unique_id=1025495303]
 position = Vector2(0, -4)
@@ -794,8 +795,8 @@ position = Vector2(720, 192)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TrailPostTop" unique_id=1460297443]
-texture = ExtResource("10_0a07w")
-offset = Vector2(0, -26)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TrailPostTop" unique_id=793178876]
 position = Vector2(0, -3)

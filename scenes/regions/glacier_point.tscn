@@ -30,7 +30,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_4.png" id="28_ky2ds"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_5.png" id="29_rdtjj"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_11.png" id="30_x3k02"]
-[ext_resource type="Texture2D" path="res://assets/sprites/glacier/trail_post.png" id="32_rw7kg"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/sentinel_jeffrey.png" id="33_f0afn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/gp_jeffrey_a.png" id="34_vbqy8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir.png" id="35_cdgih"]
@@ -70,6 +69,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_b.png" id="flora_tree_red_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_c.png" id="flora_tree_red_fir_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_sugar_pine_b.png" id="flora_tree_sugar_pine_b"]
+[ext_resource type="Texture2D" uid="uid://fu5vj887r1i2" path="res://assets/sprites/trail_signs/glacier_point__LedgeTrailSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://cbsvxci66bvo" path="res://assets/sprites/trail_signs/glacier_point__FourMileSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://5rqnyavnpx05" path="res://assets/sprites/trail_signs/glacier_point__PanoramaSign.png" id="ts3"]
+[ext_resource type="Texture2D" uid="uid://ct2wpyyhmxmfu" path="res://assets/sprites/trail_signs/glacier_point__PohonoSign.png" id="ts4"]
+[ext_resource type="Texture2D" uid="uid://dbg1tw70bj3m4" path="res://assets/sprites/trail_signs/glacier_point__SentinelTrailheadSign.png" id="ts5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rimw"]
 size = Vector2(24, 96)
@@ -502,9 +506,6 @@ size = Vector2(24, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_m7l8v"]
 size = Vector2(36, 28)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xyk2l"]
-size = Vector2(8, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f36iv"]
 size = Vector2(120, 12)
@@ -3045,8 +3046,8 @@ title = "The Ledge Trail (closed)"
 text = "The old Ledge Trail, built in 1872, dropped straight down the gully beside the Glacier Point Apron to Curry Village: 3,200 feet in about a mile and a half, the quickest way off the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. Take the Four Mile Trail down, or the Panorama Trail past the falls."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LedgeTrailSign" unique_id=684080084]
-texture = ExtResource("9_c8gah")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LedgeTrailSign" unique_id=1635679464]
 position = Vector2(0, -4)
@@ -3069,8 +3070,8 @@ title = "Four Mile Trail"
 text = "Down to the Valley floor along the rim and then in switchbacks, past Union Point. It's 4.8 miles now; the toll trail built in 1872 was four."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FourMileSign" unique_id=1401987031]
-texture = ExtResource("9_c8gah")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FourMileSign" unique_id=1216260800]
 position = Vector2(0, -4)
@@ -3093,8 +3094,8 @@ title = "Panorama Trail"
 text = "Along the rim of Illilouette Gorge, past Illilouette Fall, to the top of Nevada Fall, then down the Mist Trail beside Vernal Fall to Happy Isles. A long day: 8.5 miles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PanoramaSign" unique_id=743101700]
-texture = ExtResource("9_c8gah")
-offset = Vector2(0, -16)
+texture = ExtResource("ts3")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/PanoramaSign" unique_id=1563357727]
 position = Vector2(0, -4)
@@ -3141,8 +3142,8 @@ title = "Pohono Trail"
 text = "West along the rim to Taft Point and its fissures, deep cracks in the granite that you can look straight down into, and on to Dewey and Inspiration Points."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/PohonoSign" unique_id=1725765537]
-texture = ExtResource("9_c8gah")
-offset = Vector2(0, -16)
+texture = ExtResource("ts4")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/PohonoSign" unique_id=100084520]
 position = Vector2(0, -4)
@@ -3156,18 +3157,6 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Entities/PohonoSign/Hitbox" unique_id=700933614]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_m7l8v")
-
-[node name="TrailPost" type="StaticBody2D" parent="Entities" unique_id=547481563]
-position = Vector2(1232, 1280)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TrailPost" unique_id=383776369]
-texture = ExtResource("32_rw7kg")
-offset = Vector2(0, -26)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TrailPost" unique_id=417433383]
-position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_xyk2l")
 
 [node name="SentinelJeffrey" type="StaticBody2D" parent="Entities" unique_id=1563899402]
 position = Vector2(592, 1536)
@@ -3230,8 +3219,8 @@ title = "Sentinel Dome Trailhead"
 text = "Sentinel Dome, 1.1 miles. Taft Point, 1.1 miles the other way."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SentinelTrailheadSign" unique_id=1947322362]
-texture = ExtResource("9_c8gah")
-offset = Vector2(0, -16)
+texture = ExtResource("ts5")
+offset = Vector2(0, -20.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/SentinelTrailheadSign" unique_id=1419703626]
 position = Vector2(0, -4)

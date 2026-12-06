@@ -6,8 +6,6 @@
 [ext_resource type="Script" path="res://scripts/world/seasonal_canopy.gd" id="4_cq73r"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="5_kdx38"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="6_liym7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/white_wolf/sign_ten_lakes.png" id="7_grnrm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/white_wolf/sign_yosemite_creek.png" id="8_bqy0r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/bear_box.png" id="9_nnbwa"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_5.png" id="10_gtuq0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/car_9.png" id="11_dp54b"]
@@ -48,6 +46,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_c.png" id="flora_tree_red_fir_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_a.png" id="flora_tree_western_white_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
+[ext_resource type="Texture2D" uid="uid://lxq8h5jte82o" path="res://assets/sprites/trail_signs/yosemite_creek__TenLakesTrailheadSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://51d73w6xlxhq" path="res://assets/sprites/trail_signs/yosemite_creek__FallsPost.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wls75"]
 size = Vector2(24, 8)
@@ -60,9 +60,6 @@ size = Vector2(24, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lfa16"]
 size = Vector2(36, 28)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_g6ijf"]
-size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3muqp"]
 size = Vector2(12, 8)
@@ -969,8 +966,8 @@ title = "Ten Lakes Trailhead"
 text = "7,500 feet, where the Tioga Road crosses Yosemite Creek. North: Half Moon Meadow, then switchbacks to Ten Lakes Pass (9,668 feet) and down into the Ten Lakes basin, 6.4 miles and 2,200 feet up to the first lake. A wilderness permit is needed to camp."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TenLakesTrailheadSign" unique_id=2097616638]
-texture = ExtResource("6_liym7")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -24)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TenLakesTrailheadSign" unique_id=1139145680]
 position = Vector2(0, -4)
@@ -1009,25 +1006,13 @@ monitoring = false
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_lfa16")
 
-[node name="TenLakesPost" type="StaticBody2D" parent="Entities" unique_id=185728234]
-position = Vector2(1344, 864)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TenLakesPost" unique_id=806982140]
-texture = ExtResource("7_grnrm")
-offset = Vector2(0, -26)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TenLakesPost" unique_id=911150335]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_g6ijf")
-
 [node name="FallsPost" type="StaticBody2D" parent="Entities" unique_id=642343315]
 position = Vector2(1248, 1152)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FallsPost" unique_id=2118592602]
-texture = ExtResource("8_bqy0r")
-offset = Vector2(0, -18)
+texture = ExtResource("ts2")
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FallsPost" unique_id=672303793]
 position = Vector2(0, -4)

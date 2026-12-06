@@ -1,13 +1,14 @@
 class_name Fingerpost
 extends Node2D
-## A trail-junction signpost beside an area's ways out: a post with one arm
-## board for each trail or road that leaves near it, pointing the way. Walk
-## up to it and the sign's plate shows on screen (SignPlate): each way's
-## name, where it goes, and how far.
+## A trail-junction sign beside an area's ways out: the park's one rust-steel
+## trail sign (TrailSignArt), a line for each trail or road that leaves near
+## it, with an arrow the way it goes. Walk up to it and the sign's plate shows
+## on screen (SignPlate): each way's name, where it goes, and how far.
 ##
 ## Fingerposts.place puts them down when an area loads; nothing is saved. A
-## post beside a sign that's already there (a trailhead signpost, a kiosk, an
-## interpretive sign) draws nothing of its own and lends that sign its plate.
+## post beside a sign that's already there (a trail or trailhead sign, a
+## kiosk, an interpretive sign) draws nothing of its own and lends that sign
+## its plate, so one sign stands at each spot.
 
 ## Arms, nearest first: {dir (Vector2, unit), to (region id), name, trail,
 ## miles, closed, drive}.
@@ -15,17 +16,13 @@ var arms: Array[Dictionary] = []
 ## True when the post stands in for a sign already here and draws nothing.
 var borrowed := false
 
-const OUTLINE := Color("2a1b14")
-const BOARD := Color("b0925f")
-const BOARD_LIGHT := Color("d6bd88")
-const BOARD_SHADE := Color("92693d")
-const POST := Color("6b4829")
-const POST_LIGHT := Color("92693d")
-const LINE := Color("47301f")
-const SHADOW := Color(0.08, 0.05, 0.03, 0.35)
-## How tall the post stands, and how far apart its boards are, in pixels.
-const HEIGHT := 30
-const STEP := 7
+## The sign it stands in for, when [member borrowed] (may be gone).
+var lender: Node2D
+## How tall (pixels) the sign it stands in for is, when [member borrowed].
+var lend_height := 32
+
+## The most ways the sign in the world lists; the plate on screen has all.
+const SHOWN := 3
 
 
 func _ready() -> void:
@@ -33,47 +30,26 @@ func _ready() -> void:
 	z_as_relative = true
 
 
+## The words on the sign (see TrailSignArt): an arrow, the place and miles.
+func sign_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	for arm: Dictionary in arms.slice(0, SHOWN):
+		out.append(TrailSignArt.line(str(arm.name), float(arm.miles), arm.dir))
+	return out
+
+
 func _draw() -> void:
-	if borrowed:
+	if borrowed or arms.is_empty():
 		return
-	draw_set_transform(Vector2.ZERO)
-	# shadow, post
-	draw_rect(Rect2(-5, -1, 11, 2), SHADOW)
-	draw_rect(Rect2(-2, -HEIGHT, 4, HEIGHT), OUTLINE)
-	draw_rect(Rect2(-1, -HEIGHT + 1, 2, HEIGHT - 1), POST)
-	draw_rect(Rect2(-1, -HEIGHT + 1, 1, HEIGHT - 1), POST_LIGHT)
-	var shown := mini(arms.size(), 3)
-	for i in shown:
-		var arm: Dictionary = arms[i]
-		var dir: Vector2 = arm.dir
-		var y := -HEIGHT + 3 + i * STEP
-		var right := dir.x >= 0.0 if absf(dir.x) > 0.2 else (i % 2 == 0)
-		_board(Vector2(0, y), right, absf(dir.y) > 0.8 and dir.y < 0.0)
-	# a cap on top
-	draw_rect(Rect2(-3, -HEIGHT - 2, 6, 3), OUTLINE)
-	draw_rect(Rect2(-2, -HEIGHT - 1, 4, 1), POST_LIGHT)
+	var tex := TrailSignArt.texture(sign_lines())
+	draw_texture(tex, Vector2(-floorf(tex.get_width() / 2.0), -tex.get_height()))
 
 
-## One arm board, 15 x 5, its point toward [param right] (or up, for a way
-## straight ahead into the distance).
-func _board(at: Vector2, right: bool, up: bool) -> void:
-	var w := 15.0
-	var x0 := at.x - 3.0 if right else at.x - w + 3.0
-	var rect := Rect2(x0, at.y, w, 5)
-	draw_rect(rect.grow(1.0), OUTLINE)
-	draw_rect(rect, BOARD)
-	draw_rect(Rect2(rect.position, Vector2(w, 1)), BOARD_LIGHT)
-	draw_rect(Rect2(rect.position + Vector2(0, 4), Vector2(w, 1)), BOARD_SHADE)
-	# the pointed end
-	var tip_x := rect.end.x if right else rect.position.x
-	var s := 1.0 if right else -1.0
-	draw_colored_polygon(PackedVector2Array([Vector2(tip_x, at.y - 1), Vector2(tip_x + s * 4, at.y + 2.5), Vector2(tip_x, at.y + 6)]), OUTLINE)
-	draw_colored_polygon(PackedVector2Array([Vector2(tip_x, at.y), Vector2(tip_x + s * 3, at.y + 2.5), Vector2(tip_x, at.y + 5)]), BOARD)
-	# carved letters
-	for k in 3:
-		draw_rect(Rect2(x0 + 3 + k * 4, at.y + 2, 3, 1), LINE)
-	if up:
-		draw_rect(Rect2(at.x - 1, at.y - 3, 2, 2), LINE)
+## How tall the sign in the world stands, in pixels.
+func sign_height() -> int:
+	if borrowed:
+		return lend_height
+	return TrailSignArt.texture(sign_lines()).get_height() if not arms.is_empty() else 0
 
 
 ## The post's plate title: the first arm's place, or "Trail junction".

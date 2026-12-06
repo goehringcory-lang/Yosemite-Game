@@ -89,7 +89,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/cabin_a.png" id="87_f6uea"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/rope_fence.png" id="88_5gu1p"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/trail_post_closed.png" id="89_j6i25"]
-[ext_resource type="Texture2D" path="res://assets/sprites/curry/trail_post_cabins.png" id="90_f10um"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/stump.png" id="91_k0b43"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/clothesline.png" id="92_ettye"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/woodpile.png" id="93_5bqkt"]
@@ -101,8 +100,6 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/travel_point.tscn" id="99_tt2tc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/entrance_sign.png" id="100_becgb"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="101_430hv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/curry/trail_post_apron.png" id="102_mhfa2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/curry/trail_post_home.png" id="104_6j2st"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_apple_old.png" id="105_q8l1a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/fence_v.png" id="106_pffy8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_dogwood_bloom_a.png" id="107_gtjpu"]
@@ -162,6 +159,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_live_oak_b.png" id="flora_tree_live_oak_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_maple_b.png" id="flora_tree_maple_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
+[ext_resource type="Texture2D" uid="uid://dcqgptwc7fnvs" path="res://assets/sprites/trail_signs/curry_village__CabinRowsSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://dayy87rdcgq3p" path="res://assets/sprites/trail_signs/curry_village__ApronSign.png" id="ts2"]
+[ext_resource type="Texture2D" uid="uid://caqrys6io1c2a" path="res://assets/sprites/trail_signs/curry_village__GateSign.png" id="ts3"]
+[ext_resource type="Texture2D" uid="uid://bqc0tywf3y52h" path="res://assets/sprites/trail_signs/curry_village__LedgeTrailSign.png" id="ts4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_252no"]
 size = Vector2(164, 46.08)
@@ -3081,8 +3082,8 @@ title = "Tent cabin rows"
 text = "Row after row of canvas tent cabins, each with a wood platform and a bed frame inside. In summer every one is booked. Curry Village started with seven tents in 1899."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CabinRowsSign" unique_id=787754677]
-texture = ExtResource("90_f10um")
-offset = Vector2(0, -36)
+texture = ExtResource("ts1")
+offset = Vector2(0, -12)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CabinRowsSign" unique_id=1255656367]
 position = Vector2(0, -4)
@@ -3666,8 +3667,8 @@ title = "Glacier Point Apron"
 text = "A sweep of smooth granite slabs rises from behind the cabins toward Glacier Point, 3,200 feet above. The trail at the top corner climbs the talus to its foot."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ApronSign" unique_id=1677961316]
-texture = ExtResource("102_mhfa2")
-offset = Vector2(0, -36)
+texture = ExtResource("ts2")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ApronSign" unique_id=1587019798]
 position = Vector2(0, -4)
@@ -3690,8 +3691,8 @@ title = "The Ledge Trail (closed)"
 text = "Above the trees, a gully climbs beside the Apron straight to Glacier Point, 3,200 feet up. The Ledge Trail ran up it from 1872, the quickest way to the rim and the most dangerous. After hikers died in its loose rock it was closed in the 1960s, and it is still closed. The way up is the Four Mile Trail from its trailhead by Sentinel Beach, or the Mist and Panorama trails from Happy Isles."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LedgeTrailSign" unique_id=811370432]
-texture = ExtResource("101_430hv")
-offset = Vector2(0, -16)
+texture = ExtResource("ts4")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LedgeTrailSign" unique_id=829184199]
 position = Vector2(0, -4)
@@ -3762,8 +3763,8 @@ title = "Lamon Homestead"
 text = "James Lamon's cabin and apple orchard stood near here in the 1860s. The gate ahead leads to your camp."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GateSign" unique_id=631078767]
-texture = ExtResource("104_6j2st")
-offset = Vector2(0, -36)
+texture = ExtResource("ts3")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/GateSign" unique_id=1451954821]
 position = Vector2(0, -4)

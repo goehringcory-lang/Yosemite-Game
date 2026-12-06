@@ -11,8 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tioga/log_cabin_1.png" id="9_m8vh8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tioga/tailings.png" id="10_qg3yk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="11_u5pl6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tioga/sign_spillway.png" id="12_80y5h"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tioga/sign_parker.png" id="13_cdoud"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="14_u33o6"]
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="15_fmye3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark.png" id="16_xdpey"]
@@ -49,6 +47,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_hemlock_a.png" id="flora_tree_hemlock_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_b.png" id="flora_tree_whitebark_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_whitebark_c.png" id="flora_tree_whitebark_c"]
+[ext_resource type="Texture2D" uid="uid://evvyw8ecsxtn" path="res://assets/sprites/trail_signs/mono_pass__SpillwayJunctionSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://c41qbidhpx1d1" path="res://assets/sprites/trail_signs/mono_pass__ParkerJunctionSign.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8hnnb"]
 size = Vector2(108, 20)
@@ -82,12 +82,6 @@ size = Vector2(24, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1bf8r"]
 size = Vector2(36, 28)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_o8e1b"]
-size = Vector2(12, 8)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5efk4"]
-size = Vector2(12, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_22va1"]
 size = Vector2(24, 8)
@@ -900,30 +894,6 @@ monitoring = false
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_1bf8r")
 
-[node name="SpillwayPost" type="StaticBody2D" parent="Entities" unique_id=2038432081]
-position = Vector2(1216, 1296)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/SpillwayPost" unique_id=1302196556]
-texture = ExtResource("12_80y5h")
-offset = Vector2(0, -35)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/SpillwayPost" unique_id=2083793918]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_o8e1b")
-
-[node name="ParkerPost" type="StaticBody2D" parent="Entities" unique_id=2040255496]
-position = Vector2(1472, 1584)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/ParkerPost" unique_id=1797317314]
-texture = ExtResource("13_cdoud")
-offset = Vector2(0, -35)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/ParkerPost" unique_id=475327859]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_5efk4")
-
 [node name="SpillwayJunctionSign" type="StaticBody2D" parent="Entities" unique_id=1642376069]
 position = Vector2(1248, 1360)
 collision_mask = 0
@@ -932,8 +902,8 @@ title = "Spillway Lake junction"
 text = "The spur west follows the creek up to Spillway Lake, under the gray wall of the Kuna Crest."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/SpillwayJunctionSign" unique_id=1460614405]
-texture = ExtResource("11_u5pl6")
-offset = Vector2(0, -16)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/SpillwayJunctionSign" unique_id=2006000669]
 position = Vector2(0, -4)
@@ -980,8 +950,8 @@ title = "Parker Pass junction"
 text = "South: Parker Pass (about 11,100 feet) and the Ansel Adams Wilderness beyond. East: Mono Pass, a mile on."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/ParkerJunctionSign" unique_id=676951744]
-texture = ExtResource("11_u5pl6")
-offset = Vector2(0, -16)
+texture = ExtResource("ts2")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ParkerJunctionSign" unique_id=1784071703]
 position = Vector2(0, -4)

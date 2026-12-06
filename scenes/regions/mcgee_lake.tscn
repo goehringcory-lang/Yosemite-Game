@@ -10,8 +10,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/mcgee_lake/polly_dome.png" id="8_wm5xk"]
 [ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="9_xc7rh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/info_sign.png" id="10_lbwsm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/mcgee_lake/murphy_sign.png" id="11_6m50n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/mcgee_lake/ten_lakes_sign.png" id="12_8153m"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_c.png" id="13_2gxdp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="14_siby2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="15_chlln"]
@@ -56,6 +54,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_red_fir_c.png" id="flora_tree_red_fir_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_a.png" id="flora_tree_western_white_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
+[ext_resource type="Texture2D" uid="uid://c3cxaaq02653m" path="res://assets/sprites/trail_signs/mcgee_lake__MurphySign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://ctknqavd6hd47" path="res://assets/sprites/trail_signs/mcgee_lake__TenLakesSign.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jifkj"]
 size = Vector2(24, 8)
@@ -2791,8 +2791,8 @@ title = "Trail junction"
 text = "Steel signs where the Murphy Creek trail leaves: east past Polly Dome Lakes and down Murphy Creek to Tenaya Lake; north, down to Glen Aulin; south, up to May Lake and the Ten Lakes trail."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/MurphySign" unique_id=1483810743]
-texture = ExtResource("11_6m50n")
-offset = Vector2(0, -44)
+texture = ExtResource("ts1")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/MurphySign" unique_id=1453672881]
 position = Vector2(0, -4)
@@ -2815,8 +2815,8 @@ title = "Trail junction"
 text = "Steel signs where the trail west to Ten Lakes leaves, around under Tuolumne Peak: south, up through the red fir to May Lake; north, down to Glen Aulin and Tenaya Lake."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TenLakesSign" unique_id=1033051415]
-texture = ExtResource("12_8153m")
-offset = Vector2(0, -44)
+texture = ExtResource("ts2")
+offset = Vector2(0, -22.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TenLakesSign" unique_id=1415916639]
 position = Vector2(0, -4)

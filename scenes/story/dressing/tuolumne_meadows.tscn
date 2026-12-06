@@ -12,8 +12,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/firewood_rack.png" id="firewood_rack"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/gas_pump.png" id="gas_pump"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/woodpile.png" id="woodpile"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/junction_sign.png" id="junction_sign"]
-
 [sub_resource type="RectangleShape2D" id="sap_shape"]
 size = Vector2(10, 6)
 
@@ -52,12 +50,6 @@ size = Vector2(72, 10)
 
 [sub_resource type="RectangleShape2D" id="LodgeWoodpile_reach"]
 size = Vector2(80, 28)
-
-[sub_resource type="RectangleShape2D" id="LyellJunctionSign_shape"]
-size = Vector2(12, 8)
-
-[sub_resource type="RectangleShape2D" id="LyellJunctionSign_reach"]
-size = Vector2(20, 28)
 
 [node name="TuolumneMeadowsDressing" type="Node2D"]
 
@@ -1236,30 +1228,6 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="LodgeWoodpile/Hitbox"]
 position = Vector2(0, -12)
 shape = SubResource("LodgeWoodpile_reach")
-
-[node name="LyellJunctionSign" type="StaticBody2D" parent="."]
-position = Vector2(4060, 2044)
-collision_mask = 0
-script = ExtResource("info")
-title = "Trail junction"
-text = "South up Lyell Canyon, the John Muir Trail and the Pacific Crest Trail share the same path for miles. Hikers walking from Mexico to Canada pass the lodge here, often stopping at the store for their resupply box."
-
-[node name="Sprite" type="Sprite2D" parent="LyellJunctionSign"]
-texture = ExtResource("junction_sign")
-offset = Vector2(0, -36)
-
-[node name="Collision" type="CollisionShape2D" parent="LyellJunctionSign"]
-position = Vector2(0, -4)
-shape = SubResource("LyellJunctionSign_shape")
-
-[node name="Hitbox" type="Area2D" parent="LyellJunctionSign"]
-collision_layer = 4
-collision_mask = 0
-monitoring = false
-
-[node name="Shape" type="CollisionShape2D" parent="LyellJunctionSign/Hitbox"]
-position = Vector2(0, -12)
-shape = SubResource("LyellJunctionSign_reach")
 
 [node name="LodgeLampWest" type="StaticBody2D" parent="."]
 position = Vector2(4088, 1780)

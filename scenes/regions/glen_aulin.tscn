@@ -33,8 +33,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_b.png" id="31_p1i8j"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_a.png" id="32_d8ii4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_toilet.png" id="33_p8d1k"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_junction_sign.png" id="34_bdcn7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_mcgee_sign.png" id="35_6n286"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_d.png" id="36_3lycg"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_a.png" id="37_4hsmm"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/rock_granite_b.png" id="38_b01br"]
@@ -85,6 +83,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/footbridge_72x88.png" id="86_laik3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/glen_aulin_creek_bridge_72x48.png" id="87_oeqp1"]
+[ext_resource type="Texture2D" uid="uid://bhjewrm3lwjx" path="res://assets/sprites/trail_signs/glen_aulin__JunctionSign.png" id="ts1"]
+[ext_resource type="Texture2D" uid="uid://juiyvugljhj7" path="res://assets/sprites/trail_signs/glen_aulin__McGeeSign.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_61035"]
 size = Vector2(212, 41.76)
@@ -2104,8 +2104,8 @@ title = "Trail Junction"
 text = "Rust-brown steel, the letters cut through. East over the footbridge: Glen Aulin High Sierra Camp. South over the river: Tuolumne Meadows, 5.3 miles. West: Waterwheel Falls, 3.3 miles, down the Grand Canyon of the Tuolumne. North: the Pacific Crest Trail, up Cold Canyon to Virginia Canyon."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/JunctionSign" unique_id=2005021069]
-texture = ExtResource("34_bdcn7")
-offset = Vector2(0, -34)
+texture = ExtResource("ts1")
+offset = Vector2(0, -19)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/JunctionSign" unique_id=1574309970]
 position = Vector2(0, -4)
@@ -2128,8 +2128,8 @@ title = "Trail Junction"
 text = "Rust-brown steel, the letters cut through. Southwest: McGee Lake, and May Lake, 8.6 miles on, by the trail over the granite: the next High Sierra Camp on the loop."
 
 [node name="Sprite" type="Sprite2D" parent="Entities/McGeeSign" unique_id=686640578]
-texture = ExtResource("35_6n286")
-offset = Vector2(0, -26)
+texture = ExtResource("ts2")
+offset = Vector2(0, -15.5)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/McGeeSign" unique_id=1628167314]
 position = Vector2(0, -4)
