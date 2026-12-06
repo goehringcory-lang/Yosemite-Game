@@ -40,10 +40,20 @@ const MAP_POS := Vector2(6, 7)
 const WINDOW := Vector2(316, 256)
 const INFO_RECT := Rect2(332, 7, 142, 256)
 const AREA_BOX := Rect2(6, 18, 468, 222)
+## The picture of a shuttle stop's area (assets/map/stops, baked at twice
+## this by tools/map/bake_stop_views.tscn, drawn at this on the 480x270 map).
+const STOP_VIEW_SIZE := Vector2i(128, 72)
 const FONT_SIZE := 8
 ## Signs may slide this far (pixels) from their spot to clear a neighbor.
-const NUDGE_X := [0, 4, -4, 8, -8, 12, -12, 16, -16, 24, -24]
-const NUDGE_Y := [0, 3, -3, 6, -6, 9, -9, 12, -12, 15, -15, 18, -18]
+const NUDGE_X := [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20, 24, -24, 32, -32, 40, -40, 48, -48]
+const NUDGE_Y := [0, 3, -3, 6, -6, 9, -9, 12, -12, 15, -15, 18, -18, 22, -22, 26, -26]
+## A sign moved further than this from its place gets a thin line back to it.
+const LEADER_GAP := 4.0
+## Where the picture of the chosen stop's area sits on the Valley map: the
+## top-left corner, over the cliffs west of Yosemite Falls, where no stop is.
+const STOP_VIEW_AT := Vector2(5, 5)
+const STOP_VIEWS := "res://assets/map/stops"
+
 const SCREEN := Vector2(480, 270)
 
 const INK := Color("2a1b14")
@@ -122,6 +132,10 @@ var _sign_at: Array[Vector2] = []
 ## hub's view data and relief image (by path), and its sign layout (by hub).
 var _view_cache: Dictionary = {}
 var _sign_cache: Dictionary = {}
+## Each stop's picture (by point id) and where on it the shuttle lets you off
+## (stops.json, 0..1 across and down), loaded once.
+var _stop_views: Dictionary = {}
+var _stop_spots: Dictionary = {}
 var _cursor := -1
 ## Name of the shuttle stop the player is riding from, while choosing where to go.
 var _shuttle_from := ""
@@ -271,6 +285,9 @@ func _process(delta: float) -> void:
 		_pin_phase = phase
 		_park_marker.queue_redraw()
 		_area_marker.queue_redraw()
+		# the story's flags wave under the signs, on the area picture itself
+		if _tab == Tab.AREA and not _view.is_empty() and (not _targets.is_empty() or not Camp.unseen.is_empty()):
+			_area_canvas.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -568,6 +585,15 @@ func _refresh_area_text() -> void:
 	else:
 		lines = "You are at %s." % _here_name
 	_area_footer.text = lines
+	# the strip holds one line: drop the blurb's later sentences, then the
+	# blurb, until the name and the ride fit
+	if not selected.is_empty() and _area_footer.get_line_count() > 1:
+		var blurb: String = selected.get("blurb", "")
+		var cut := blurb.find(". ")
+		if cut > 0:
+			_area_footer.text = lines.replace(blurb, blurb.substr(0, cut + 1))
+		if _area_footer.get_line_count() > 1:
+			_area_footer.text = lines.replace(" " + blurb, "")
 	if _shuttle_from != "":
 		_area_hint.text = "[%s] Stop   [%s] Ride   [%s] Stay" % [_button("Arrows"), _button("E"), _button("Esc")]
 	else:
@@ -754,11 +780,73 @@ func _draw_area_illustrated() -> void:
 		_draw_kiosk(canvas, _v2(kiosk.anchor) * s)
 	for climb: Dictionary in _view.climbs:
 		_draw_climb(canvas, _v2(climb.anchor) * s, _route_ready(climb.route))
+	# the story's flags go under the signs, so a flag never hides a name
+	for target: Dictionary in _targets:
+		if target.hub != _hub_here:
+			continue
+		var anchor := _target_anchor(target)
+		if anchor != Vector2.INF:
+			_draw_quest_flag(canvas, anchor * s, target.what)
+	if not Camp.unseen.is_empty():
+		for point: Dictionary in _points:
+			if point.id == Camp.REGION:
+				_draw_home_flag(canvas, _v2(point.anchor) * s)
+	for i in _points.size():
+		_draw_leader(canvas, font, i)
 	for i in _points.size():
 		if i != _cursor:
 			_draw_point(canvas, font, i, false, choosing and not _points[i].has("stop"))
 	if _cursor >= 0:
+		# the chosen stop's marker gets the same gold ring as in its picture
+		var at := (_v2(_points[_cursor].anchor) * s).floor()
+		canvas.draw_arc(at, 6.0, 0.0, TAU, 20, INK, 2.0)
+		canvas.draw_arc(at, 6.0, 0.0, TAU, 20, GOLD, 1.0)
 		_draw_point(canvas, font, _cursor, true, false)
+
+
+## A thin line from a sign that had to move off its place back to the place.
+func _draw_leader(canvas: Control, font: Font, index: int) -> void:
+	if index >= _sign_at.size():
+		return
+	var point: Dictionary = _points[index]
+	var rect := Rect2(_sign_at[index], _sign_size(font, point))
+	var at := (_v2(point.anchor) * float(_area_scale)).floor() + Vector2(0.5, 0.5)
+	var from := Vector2(clampf(at.x, rect.position.x, rect.end.x), clampf(at.y, rect.position.y, rect.end.y))
+	if from.distance_to(at) <= LEADER_GAP:
+		return
+	# cream on a dark edge, so it reads over the forest
+	canvas.draw_line(from, at, INK, 3.0)
+	canvas.draw_line(from, at, CREAM, 1.0)
+
+
+## The picture of the chosen stop's area, as the game draws it, with a pin
+## where the shuttle lets you off: so you can see where you're going.
+func _draw_stop_view(canvas: Control, font: Font) -> void:
+	if _cursor < 0 or _cursor >= _points.size():
+		return
+	var point: Dictionary = _points[_cursor]
+	var texture := _stop_view(point)
+	if texture == null:
+		return
+	var area := Rect2(STOP_VIEW_AT, Vector2(STOP_VIEW_SIZE))
+	var outer := _stop_view_rect()
+	canvas.draw_rect(Rect2(outer.position + Vector2(1, 2), outer.size + Vector2(1, 0)), Color(INK, 0.55))
+	canvas.draw_rect(outer, INK)
+	canvas.draw_rect(outer.grow(-1), WOOD_MID)
+	canvas.draw_rect(Rect2(outer.position + Vector2(1, 1), Vector2(outer.size.x - 2, 1)), WOOD_LIGHT)
+	canvas.draw_rect(area.grow(1), INK)
+	canvas.draw_texture_rect(texture, area, false)
+	# the stop's own bus sign where the shuttle lets you off, in a gold ring
+	# (the red pin is only ever you)
+	var spot := area.position + (area.size * _stop_spot(point)).floor()
+	canvas.draw_arc(spot, 6.0 + float(_pin_phase % 2), 0.0, TAU, 20, INK, 2.0)
+	canvas.draw_arc(spot, 6.0 + float(_pin_phase % 2), 0.0, TAU, 20, GOLD, 1.0)
+	_draw_stop(canvas, spot, 1.0)
+	var here: bool = _shuttle_from != "" and point.get("stop", "") == _shuttle_from
+	var caption := ("You are at %s" if here else "%s stop") % point.name
+	if font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > area.size.x - 2.0:
+		caption = point.name
+	canvas.draw_string(font, Vector2(area.position.x + 1, area.end.y + 10.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GOLD)
 
 
 ## Is this sign's place known: a peak or fall (seen from anywhere), your
@@ -814,6 +902,7 @@ func _place_signs() -> void:
 	var font := _area_canvas.get_theme_default_font()
 	var bounds := Rect2(Vector2.ZERO, _area_rect.size)
 	var markers := _marker_rects()
+	var preview := _stop_view_rect()
 	var placed: Array[Rect2] = []
 	for point: Dictionary in _points:
 		var size := _sign_size(font, point)
@@ -825,9 +914,14 @@ func _place_signs() -> void:
 				var rect := Rect2(home + Vector2(dx, dy), size)
 				var cost := absf(dx) * 0.5 + absf(dy) * 0.5
 				if not bounds.encloses(rect):
-					cost += 1000.0
+					cost += 100000.0
+				# signs never touch each other or the stop picture: a sign
+				# that would is pushed on, however far it has to go
 				for other: Rect2 in placed:
-					cost += _overlap(rect.grow(2), other) * 4.0
+					if rect.grow(2).intersects(other):
+						cost += 10000.0 + _overlap(rect.grow(2), other) * 4.0
+				if rect.grow(1).intersects(preview):
+					cost += 10000.0
 				for marker: Rect2 in markers:
 					cost += _overlap(rect.grow(1), marker) * 8.0
 				if cost < best_cost:
@@ -1042,17 +1136,8 @@ func _target_anchor(target: Dictionary) -> Vector2:
 ## flag where the story's next step is in this part of the park.
 func _draw_area_marker() -> void:
 	if not _view.is_empty():
-		for target: Dictionary in _targets:
-			if target.hub != _hub_here:
-				continue
-			var anchor := _target_anchor(target)
-			if anchor != Vector2.INF:
-				_draw_quest_flag(_area_marker, anchor * float(_area_scale), target.what)
-		if not Camp.unseen.is_empty():
-			for point: Dictionary in _points:
-				if point.id == Camp.REGION:
-					_draw_home_flag(_area_marker, _v2(point.anchor) * float(_area_scale))
 		_draw_pin(_area_marker, _view_point(_here) * float(_area_scale))
+		_draw_stop_view(_area_marker, _area_marker.get_theme_default_font())
 		return
 	var hub := Park.get_hub(_hub_here)
 	if _area_rect.texture == null or hub == null:
@@ -1200,7 +1285,7 @@ func _load_view() -> void:
 	if _view_cache.has(path):
 		_view = _view_cache[path].view
 		_relief = _view_cache[path].relief
-		_points = _view.get("points", [])
+		_points = _view_cache[path].points
 		return
 	if not FileAccess.file_exists(path):
 		return
@@ -1209,10 +1294,48 @@ func _load_view() -> void:
 		push_warning("Could not read %s" % path)
 		return
 	_view = data
-	_points = _view.get("points", [])
+	_points = _travel_points(_view.get("points", []))
 	var relief: Texture2D = load(str(_view.relief)) if ResourceLoader.exists(str(_view.relief)) else null
 	_relief = relief.get_image() if relief else null
-	_view_cache[path] = {"view": _view, "relief": _relief}
+	_view_cache[path] = {"view": _view, "relief": _relief, "points": _points}
+
+
+## Only the places you can travel to on this map: the shuttle's stops. The
+## peaks and falls are painted on the picture already, and a sign for a
+## place the shuttle doesn't go only crowds the ones it does.
+static func _travel_points(points: Array) -> Array:
+	return points.filter(func(point: Dictionary) -> bool: return point.has("stop"))
+
+
+## The picture of the area around a stop (baked by tools/map/bake_stop_views),
+## or null if it has none.
+func _stop_view(point: Dictionary) -> Texture2D:
+	var id: String = point.get("id", "")
+	if not _stop_views.has(id):
+		var path := "%s/%s.png" % [STOP_VIEWS, id]
+		_stop_views[id] = load(path) if ResourceLoader.exists(path) else null
+	return _stop_views[id]
+
+
+## Where on the stop's picture the shuttle lets you off (0..1 across and
+## down), the middle if it isn't known.
+func _stop_spot(point: Dictionary) -> Vector2:
+	if _stop_spots.is_empty():
+		var path := STOP_VIEWS + "/stops.json"
+		if FileAccess.file_exists(path):
+			var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if typeof(data) == TYPE_DICTIONARY:
+				_stop_spots = data
+		if _stop_spots.is_empty():
+			_stop_spots = {"": [0.5, 0.5]}
+	var spot: Array = _stop_spots.get(point.get("id", ""), [0.5, 0.5])
+	return Vector2(clampf(float(spot[0]), 0.0, 1.0), clampf(float(spot[1]), 0.0, 1.0))
+
+
+## The rect the stop picture fills on the area canvas, frame and caption
+## included, so the signs keep off it.
+func _stop_view_rect() -> Rect2:
+	return Rect2(STOP_VIEW_AT - Vector2(3, 3), Vector2(STOP_VIEW_SIZE) + Vector2(6, 17))
 
 
 # ---------------------------------------------------------------- layout
