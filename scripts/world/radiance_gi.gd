@@ -820,7 +820,8 @@ func _draw_scene() -> void:
 				if cull.intersects(sill):
 					_scene_painter.draw_rect(sill, hdr)
 
-	# 4. NightLight emitters (campfires, streetlamps, lanterns, hearths, headlamp).
+	# 4. NightLight emitters (campfires, streetlamps, lanterns, hearths) and the
+	# headlamp's beam and spill (HeadlampBeam).
 	var player := _player if is_instance_valid(_player) else null
 	for light in _lights:
 		if not is_instance_valid(light) or not light.is_visible_in_tree():
@@ -838,5 +839,8 @@ func _draw_scene() -> void:
 		var r := clampf(reach * 0.095, 5.5, 16.0)
 		var gain := e * (0.45 if carried else 1.85)
 		var at := pos + Vector2(0.0, 10.0) if carried else pos
+		if light.has_method("gi_spot"):
+			# the headlamp: its bounce where the beam lands, not round you
+			at = light.gi_spot()
 		var hdr := Color(light.color.r * gain, light.color.g * gain, light.color.b * gain, 1.0)
 		_scene_painter.draw_circle(at, r, hdr)

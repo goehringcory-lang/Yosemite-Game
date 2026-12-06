@@ -151,6 +151,9 @@ func _init() -> void:
 	_save("axe_chop", _axe_chop(232), RATE_FX, -10.0)
 	_save("car_door", _car_door(232), RATE_FX, -18.0)
 	_save("pack_bell", _pack_bell(219), RATE_FX, -12.0)
+	# Your headlamp's button (PlayerHeadlamp): a small plastic switch pressed
+	# and let go, on as dark falls and off at dawn.
+	_save("headlamp_click", _headlamp_click(233), RATE_FX, -11.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -1624,6 +1627,19 @@ func _axe_chop(seed_value: int) -> PackedFloat32Array:
 	_add_ping(buf, RATE_FX, 0.0, [[_rng.randf_range(180.0, 220.0), 1.0], [470.0, 0.35], [910.0, 0.12]], 0.015, 0.25)
 	_add_click(buf, RATE_FX, 0.07, 0.004, 0.25, 2600.0)
 	_distance(buf, RATE_FX, 6000.0)
+	return buf
+
+
+## A headlamp's rubber-capped switch close by: the press and the snap
+## back a breath later, each a tiny dry tick with a short plastic ring.
+func _headlamp_click(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.16, RATE_FX)
+	var f := _rng.randf_range(3100.0, 3400.0)
+	_add_click(buf, RATE_FX, 0.0, 0.0025, 0.9, 7000.0)
+	_add_ping(buf, RATE_FX, 0.0, [[f, 1.0], [f * 1.63, 0.4], [f * 0.5, 0.25]], 0.004, 0.35)
+	_add_click(buf, RATE_FX, 0.045, 0.002, 0.55, 5200.0)
+	_add_ping(buf, RATE_FX, 0.045, [[f * 0.86, 1.0], [f * 1.4, 0.3]], 0.003, 0.22)
 	return buf
 
 

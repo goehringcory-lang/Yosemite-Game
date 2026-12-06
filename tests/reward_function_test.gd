@@ -197,8 +197,8 @@ func test_night_trail_and_headlamp(world: Node) -> void:
 	check(Gear.count("headlamp") == 0, "player starts without Trail Headlamp")
 
 	var player: Player = world.player
-	var lamp: Node2D = player.get_node_or_null("HeadlampLight")
-	check(lamp != null and not lamp.visible, "player has HeadlampLight, hidden without headlamp")
+	var lamp: PlayerHeadlamp = player.headlamp
+	check(lamp != null and not lamp.owned(), "player has a headlamp slot, empty without the Trail Headlamp")
 
 	# Travel cutoff before headlamp: 12:15 AM + 60 min = 1:15 AM (past 1 AM cutoff)
 	GameClock.minutes = 24 * 60 + 15
@@ -213,7 +213,7 @@ func test_night_trail_and_headlamp(world: Node) -> void:
 	Happenings.changed.emit()
 	check(Perks.has("night_trail"), "5 happenings earns Night Trail")
 	check(Gear.count("headlamp") == 1, "Night Trail grants the wearable Trail Headlamp")
-	check(lamp != null and lamp.visible, "HeadlampLight activates once Trail Headlamp is owned")
+	check(lamp != null and lamp.owned(), "the player's headlamp works once Trail Headlamp is owned")
 	check(not GameClock.is_too_late_for(60), "Trail Headlamp lets you depart an hour later (12:15 AM + 60 min allowed)")
 
 

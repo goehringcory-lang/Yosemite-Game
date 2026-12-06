@@ -139,7 +139,11 @@ var _real_speed := 0.0
 var _shiver_left := Warmth.SHIVER_EVERY * 0.5
 
 
-var _headlamp_light: PointLight2D
+## Your Trail Headlamp, put on as night falls (PlayerHeadlamp).
+var headlamp: PlayerHeadlamp
+## Seconds left standing still for something you're doing with your hands
+## (the headlamp going on): walking input waits till it's done.
+var hold_still := 0.0
 
 
 func _ready() -> void:
@@ -155,16 +159,8 @@ func _ready() -> void:
 	camp_spot.name = "CampSpot"
 	add_child(camp_spot)
 	add_child(SmoothMotion.new())
-	_headlamp_light = PointLight2D.new()
-	_headlamp_light.name = "HeadlampLight"
-	_headlamp_light.set_script(load("res://scripts/world/night_light.gd"))
-	_headlamp_light.position = Vector2(0, -18)
-	_headlamp_light.set("radius", 140.0)
-	_headlamp_light.set("strength", 0.85)
-	_headlamp_light.set("flicker", 0.02)
-	add_child(_headlamp_light)
-	Gear.changed.connect(_refresh_headlamp)
-	_refresh_headlamp()
+	headlamp = PlayerHeadlamp.new(self)
+	add_child(headlamp)
 	Gear.changed.connect(_refresh_pack)
 	# something you were wearing handed back, traded or lost comes off
 	Inventory.changed.connect(_settle_clothes.bind("item"))
@@ -198,14 +194,12 @@ func _refresh_pack() -> void:
 
 ## How strongly your headlamp is shining now, 0 (off, or daylight) to 1.
 func headlamp_level() -> float:
-	if _headlamp_light == null or not _headlamp_light.visible:
-		return 0.0
-	return clampf(float(_headlamp_light.get("gi_energy")) / (0.85 * 1.25), 0.0, 1.0)
+	return headlamp.level if headlamp else 0.0
 
 
-func _refresh_headlamp() -> void:
-	if _headlamp_light:
-		_headlamp_light.visible = Gear.count("headlamp") > 0
+## Which way your headlamp's beam points (a unit vector on screen).
+func headlamp_dir() -> Vector2:
+	return headlamp.direction() if headlamp else Vector2(facing)
 
 
 ## The interactable in front of the player, or null. One with a higher
@@ -254,7 +248,9 @@ static func prompt_for(target: Node) -> String:
 func _physics_process(delta: float) -> void:
 	_refresh_clothes()
 	var input := Vector2.ZERO
-	if can_act:
+	if hold_still > 0.0:
+		hold_still = maxf(hold_still - delta, 0.0)
+	elif can_act:
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	elif steer != Vector2.ZERO:
 		input = steer.limit_length(1.0)
@@ -696,6 +692,9 @@ func load_data(data: Dictionary) -> void:
 	if not CharacterSheet.ROWS.has(facing):
 		facing = Vector2i.DOWN # a save from when a part-tilted stick could leave no facing
 	interaction_area.position = Vector2(facing) * 24.0
+	if headlamp and headlamp.is_inside_tree():
+		# loaded at night, you've already got it on
+		headlamp.snap.call_deferred()
 
 
 func _draw() -> void:
