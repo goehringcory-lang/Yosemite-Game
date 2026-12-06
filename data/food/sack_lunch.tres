@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/sack_lunch.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "sack_lunch"
+display_name = "Sack Lunch"
+description = "A High Sierra Camp sack lunch in a paper bag with your name on it in marker: a sandwich, an apple, trail mix and a cookie. Made at dawn by a crew that never went to bed."
+icon = ExtResource("1_icon")

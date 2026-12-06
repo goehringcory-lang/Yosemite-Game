@@ -220,4 +220,20 @@ MASTERS = {
         "sss......sss",
     ]),
     "travel_slackline": coil,
+    # a High Sierra Camp sack lunch: a brown paper bag, its top rolled
+    # over, the guest's name in marker
+    "sack_lunch": spec({"t": "tan3", "u": "tan2", "v": "tan1", "w": "tan0", "i": "granite1"}, [
+        "............",
+        "....t.tt.u..",
+        "...tuuuuuvv.",
+        "...vvwvvwvw.",
+        "..tttttttuv.",
+        "..tuuuuuuuv.",
+        "..tuiiiiuuv.",
+        "..tuuuuuuuv.",
+        "..tuuiiiuuv.",
+        "..tuuuuuuuv.",
+        "..tuuuuuuuv.",
+        "..vvvvvvvvw.",
+    ]),
 }

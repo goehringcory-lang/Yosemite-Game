@@ -17,6 +17,16 @@ const ANCHORS := {
 	"space_camp": ["dining_tent", Vector2(96, 80)],
 	# the setup crew at work (CampSetupCrew), in front of the dining tent
 	"setup": ["dining_tent", Vector2(0, 96)],
+	# the crews' traditions (CrewTraditionsField): the Fletcher Creek Classic
+	# on the sandy flat across the trail from camp, under the north wall
+	# (the yard is the volleyball court's, the lakeshore and the meadow
+	# are too green to run on), the sack-lunch table on the cookhouse's
+	# side of the yard away from the court, the closing string at the
+	# corral, someone walking home by the dining tent
+	"classic": ["dining_tent", Vector2(-220, -420)],
+	"sandwiches": ["kitchen", Vector2(-190, 40)],
+	"pack_out": ["corral", Vector2(40, 40)],
+	"crew_walk": ["dining_tent", Vector2(-64, 52)],
 }
 ## The open ground each needs round its middle (left, top, right, bottom),
 ## so nobody dances through a tent cabin. The big pieces stand at the top.
@@ -26,6 +36,10 @@ const FOOTPRINTS := {
 	"beach_party": Rect2(-84, -24, 168, 96),
 	"space_camp": Rect2(-64, -24, 128, 96),
 	"setup": Rect2(-100, -24, 200, 96),
+	"classic": Rect2(-92, -4, 184, 76),
+	"sandwiches": Rect2(-36, -40, 72, 56),
+	"pack_out": Rect2(-128, -24, 256, 84),
+	"crew_walk": Rect2(-12, -8, 24, 16),
 }
 ## How far from the anchor to look for that much open ground, and in what
 ## steps.
@@ -35,6 +49,15 @@ const KEEP_CLEAR := {"volleyball_court": Vector2(256, 128)}
 ## ...and the same by place, in the region's own pixels, for when the marker
 ## is in a dressing overlay get_spawn doesn't look in.
 const KEEP_CLEAR_AT := {"merced_lake": Rect2(2126, 946, 260, 132)}
+## The crews' pieces that also want sky over them: no tree's crown or
+## cabin's roof drawn across the field, the table or the string (a trunk
+## only blocks its foot, so open walking ground can still sit under a
+## lodgepole), and a little
+## more room round kept-clear ground, so talking to the cook doesn't pick
+## the volleyball court instead.
+const OPEN_SKY := ["classic", "sandwiches", "pack_out"]
+const CROWN := Vector2(30, 120)
+const CLEAR_MARGIN := 40.0
 const SEARCH := 360.0
 const SEARCH_STEP := 16.0
 const CHECK_EVERY := 0.5
@@ -112,6 +135,23 @@ static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
 		var r: Rect2 = KEEP_CLEAR_AT[region.region_id]
 		clear.append(Rect2(region.to_global(r.position), r.size))
 	var ground := region.find_child("Ground", true, false) as TileMapLayer
+	var crowns: Array[Vector2] = []
+	if festival_id in OPEN_SKY:
+		clear.assign(clear.map(func(r: Rect2) -> Rect2: return r.grow(CLEAR_MARGIN)))
+		# trees' crowns, roofs, signs: anything standing drawn up from its
+		# foot, the story overlays' too
+		for body in region.find_children("*", "StaticBody2D", true, false):
+			crowns.append((body as Node2D).global_position)
+	var best := _search(grid, ground, want, foot, clear, crowns)
+	if best == Vector2.INF and not crowns.is_empty():
+		# nowhere under open sky: open ground will do
+		best = _search(grid, ground, want, foot, clear, [])
+	return best if best != Vector2.INF else grid.nearest_open(want)
+
+
+## The open spot nearest [param want] with room for [param foot], off the
+## [param clear] ground and with no crown from [param crowns] over it, or INF.
+static func _search(grid: WalkGrid, ground: TileMapLayer, want: Vector2, foot: Rect2, clear: Array[Rect2], crowns: Array[Vector2]) -> Vector2:
 	var best := Vector2.INF
 	var best_d := INF
 	var steps := int(SEARCH / SEARCH_STEP)
@@ -121,12 +161,27 @@ static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
 			var d := at.distance_squared_to(want)
 			if d >= best_d or d > SEARCH * SEARCH:
 				continue
-			if clear.any(func(r: Rect2) -> bool: return r.intersects(Rect2(at + foot.position, foot.size))):
+			var area := Rect2(at + foot.position, foot.size)
+			if clear.any(func(r: Rect2) -> bool: return r.intersects(area)):
+				continue
+			if not crowns.is_empty() and _under_crown(crowns, area):
 				continue
 			if _room(grid, at, foot, ground):
 				best = at
 				best_d = d
-	return best if best != Vector2.INF else grid.nearest_open(want)
+	return best
+
+
+## True if a tree or building standing at one of [param crowns] (its feet)
+## draws its crown or roof over [param area]: a trunk within CROWN.x of it
+## side to side, at
+## or up to CROWN.y below its top.
+static func _under_crown(crowns: Array[Vector2], area: Rect2) -> bool:
+	for at in crowns:
+		if at.x > area.position.x - CROWN.x and at.x < area.end.x + CROWN.x \
+				and at.y > area.position.y and at.y < area.end.y + CROWN.y:
+			return true
+	return false
 
 
 ## True if every spot of [param foot] round [param at] is open ground (and,
