@@ -157,6 +157,18 @@ void fragment() {
 		}
 	}
 
+	// Blue hour: the minutes after sunset and before sunrise are dim but not
+	// dull. The sky's blue light keeps the colour in the grass and trees
+	// (they were going olive-grey), a little richer and lifted, with the
+	// darks leaning cool.
+	if (dusk > 0.0) {
+		float dl = luma(g);
+		float bh = dusk * (1.0 - lit) * smoothstep(0.3, 0.55, tint_lum);
+		vec3 rich = mix(vec3(dl), g, 1.28);
+		rich = rich * vec3(0.96, 1.0, 1.08) * 1.06;
+		g = mix(g, clamp(rich, vec3(0.0), vec3(1.0)), bh * 0.7);
+	}
+
 	// Golden hour: warmer and a little richer.
 	if (golden > 0.0) {
 		float gl = luma(g);
@@ -223,7 +235,11 @@ void fragment() {
 	if (night > 0.0) {
 		float nl = luma(g);
 		vec3 moon = moon_color * mix(vec3(1.0), vec3(0.88, 0.95, 1.12), alpine);
-		vec3 moonlit = vec3(nl) * moon * (1.0 - alpine * 0.1) + vec3(0.012, 0.016, 0.03);
+		// Moonlight has contrast: the mids lift so shapes read, the lightest
+		// things go silver, and the deepest shade stays blue-black.
+		float nm = pow(clamp(nl, 0.0, 1.0), 0.8) * 1.16;
+		vec3 silver = mix(vec3(1.0), vec3(1.06, 1.03, 0.97), smoothstep(0.25, 0.6, nm));
+		vec3 moonlit = vec3(nm) * moon * silver * (1.0 - alpine * 0.1) + vec3(0.012, 0.016, 0.03);
 		// Nothing the moon lights can be brighter than white under the
 		// night tint, so anything over that is lamp or fire light (the faint
 		// edges of a lamp's pool too) and keeps its warmth.
