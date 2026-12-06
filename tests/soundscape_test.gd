@@ -168,6 +168,11 @@ func test_camps() -> void:
 	world._settle_view()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# a bird call fired in the frames before can hold the call voice the
+	# camp's laugh goes to next (three voices, taken in turn), and a call
+	# replacing a playing one adds nothing to the count: start with all quiet
+	for call: AudioStreamPlayer2D in Sound._calls:
+		call.stop()
 	Sound._camp_wait = 0.0
 	var before := _calls_playing()
 	Sound._update_camp_life(0.1)
