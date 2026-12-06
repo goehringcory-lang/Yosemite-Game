@@ -30,7 +30,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(map.visible and map._tab == ParkMap.Tab.AREA, "M opens the illustrated Valley map first")
 	check(not map._view.is_empty() and map._relief != null, "the map's view data and relief loaded")
-	check(map._points.size() >= 20, "the map has %d labeled places" % map._points.size())
+	check(map._points.size() == ShuttleStop.STOPS.size(), "the map lists the %d shuttle stops (%d)" % [ShuttleStop.STOPS.size(), map._points.size()])
 	await _shot("area_lamon")
 
 	_check_labels(map)
@@ -52,7 +52,7 @@ func _ready() -> void:
 	_press("map")
 	check(map.visible and map._tab == ParkMap.Tab.AREA, "M opens the Valley map in the Village too")
 	var near: Dictionary = map._points[map._cursor]
-	check(near.id in ["yosemite_village", "camp_4", "cooks_meadow", "lower_yosemite_fall", "ahwahnee"], "in the Village the cursor starts at %s" % near.id)
+	check(near.id in ["yosemite_village", "camp_4", "lower_yosemite_fall", "ahwahnee", "housekeeping_camp"], "in the Village the cursor starts at %s" % near.id)
 	_press("map")
 	await world.go_to_region(Park.HOME_REGION, Park.HOME_SPAWN)
 	_press("map")
@@ -71,7 +71,17 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(map.visible and map._shuttle_from == "Curry Village" and map._points[map._cursor].get("stop", "") == "Curry Village",
 		"the shuttle map starts on the stop you are at")
+	check(map._area_footer.get_line_count() == 1, "the footer fits its one line: %s" % map._area_footer.text)
 	await _shot("area_shuttle")
+	for i in map._points.size():
+		if map._points[i].get("stop", "") == "Camp 4":
+			map._cursor = i
+	map._refresh()
+	check(map._area_footer.get_line_count() == 1 and map._area_footer.text.contains("Ride here"), "the footer still offers the ride: %s" % map._area_footer.text)
+	await _shot("area_shuttle_camp4")
+	for i in map._points.size():
+		if map._points[i].get("stop", "") == "Curry Village":
+			map._cursor = i
 	map._ride()
 	check(map.visible, "riding to the stop you are at does nothing")
 	for i in map._points.size():
@@ -98,24 +108,38 @@ func _ready() -> void:
 	get_tree().quit(failures)
 
 
-## Every sign sits inside the picture and none overlap.
+## Every sign sits inside the picture, where it is drawn, and none overlap
+## each other or the picture of the chosen stop. Only the shuttle's stops,
+## the places you can travel to on this map, get a sign, and each has a
+## picture of its area.
 func _check_labels(map: ParkMap) -> void:
 	var font := map._area_canvas.get_theme_default_font()
+	check(map._sign_at.size() == map._points.size(), "every place has a sign spot (%d of %d)" % [map._sign_at.size(), map._points.size()])
 	var rects: Array[Rect2] = []
 	var bad := PackedStringArray()
-	for point: Dictionary in map._points:
-		var icon := 7.0 if point.tier in ["landmark", "fall"] else (8.0 if point.tier == "home" else 0.0)
-		var width := ceilf(font.get_string_size(point.name, HORIZONTAL_ALIGNMENT_LEFT, -1, ParkMap.FONT_SIZE).x) + 7.0 + icon
-		var rect := Rect2(map._label_pos(point) - Vector2(width, 12.0) / 2.0, Vector2(width, 12.0))
+	var preview := map._stop_view_rect()
+	for i in map._points.size():
+		var point: Dictionary = map._points[i]
+		var rect := Rect2(map._sign_at[i], map._sign_size(font, point))
 		if not Rect2(Vector2.ZERO, map._area_rect.size).encloses(rect):
 			bad.append("%s is off the picture" % point.name)
-		for i in rects.size():
-			if rects[i].grow(1).intersects(rect):
-				bad.append("%s overlaps a neighbor" % point.name)
+		if rect.intersects(preview):
+			bad.append("%s is under the stop picture" % point.name)
+		for j in rects.size():
+			if rects[j].grow(1).intersects(rect):
+				bad.append("%s overlaps %s" % [point.name, map._points[j].name])
 		rects.append(rect)
 		if OS.get_environment("MAP_DEBUG") != "":
 			print("  %s  x %d..%d  y %d..%d" % [point.name, rect.position.x, rect.end.x, rect.position.y, rect.end.y])
 	check(bad.is_empty(), "all signs fit and none overlap %s" % ", ".join(bad))
+	var not_stops := map._points.filter(func(point: Dictionary) -> bool: return not point.has("stop"))
+	check(not_stops.is_empty(), "only places you can ride to are listed (%s)" % ", ".join(not_stops.map(func(p: Dictionary) -> String: return p.name)))
+	var no_view := PackedStringArray()
+	for point: Dictionary in map._points:
+		var texture := map._stop_view(point)
+		if texture == null or Vector2i(texture.get_size()) != ParkMap.STOP_VIEW_SIZE * 2:
+			no_view.append(point.name)
+	check(no_view.is_empty(), "every stop has a picture of its area %s" % ", ".join(no_view))
 
 
 ## The player's real position lands on the same spot the picture was drawn for.
