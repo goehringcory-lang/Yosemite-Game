@@ -16,6 +16,9 @@ extends Node2D
 const RANGE := 300.0
 ## Over this last stretch of RANGE the shine fades out.
 const FADE := 90.0
+## Closer than this (pixels) the spill round your feet catches their eyes
+## whichever way the beam points.
+const NEAR_GLINT := 48.0
 ## The painters' eye colour (EYE in tools/npcgen), matched loosely.
 const EYE_MAX := Color(0.07, 0.06, 0.05)
 ## How bright it draws; the night tint (DayNight) multiplies it down.
@@ -80,13 +83,21 @@ func strength() -> float:
 	var far := gap.length()
 	if far > RANGE:
 		return 0.0
+	# the beam has to be pointing their way (a soft cone; close by, the
+	# spill round your feet still catches them)
+	var aim := 1.0
+	if far > NEAR_GLINT and player.has_method("headlamp_dir"):
+		var dot: float = player.headlamp_dir().dot(-gap / far)
+		aim = clampf((dot - 0.2) / 0.3, 0.0, 1.0)
+		if aim <= 0.0:
+			return 0.0
 	var eyes := eyes_in(animal.shown_sheet, animal.shown_src)
 	if eyes.is_empty():
 		return 0.0
 	var toward := 1 if gap.x >= 0.0 else -1
 	if eyes.size() < 2 and toward != animal.shown_dir and absf(gap.x) > 12.0:
 		return 0.0
-	return lamp * clampf((RANGE - far) / FADE, 0.0, 1.0)
+	return lamp * aim * clampf((RANGE - far) / FADE, 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
