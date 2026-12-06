@@ -52,6 +52,8 @@ const FOODS := {
 	"yerba_buena_tea": {"energy": 8, "shelf_life": 1},
 	"spring_greens": {"energy": 36, "shelf_life": 1},
 	"bread_pudding": {"energy": 30, "shelf_life": 6},
+	# a High Sierra Camp sack lunch (CrewTraditions): eat it on the trail
+	"sack_lunch": {"energy": 38, "shelf_life": 2},
 	"dry_crusts": {"energy": 9, "shelf_life": 30},
 	"wildflower_honey_cake": {"energy": 40, "shelf_life": 8},
 	"curry_cobbler": {"energy": 42, "shelf_life": 7},

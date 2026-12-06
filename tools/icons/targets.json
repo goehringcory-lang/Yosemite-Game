@@ -783,6 +783,20 @@
   ]
  },
  {
+  "key": "sack_lunch",
+  "cat": "item",
+  "name": "Sack Lunch",
+  "src": "assets/sprites/gear/sack_lunch.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sack_lunch"
+  ]
+ },
+ {
   "key": "dry_crusts",
   "cat": "item",
   "name": "Dry Crusts",

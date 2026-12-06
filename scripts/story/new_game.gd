@@ -37,6 +37,7 @@ static func reset() -> void:
 	HighSierraStory.start_new_game()
 	HighSierraCamps.start_new_game()
 	SignRaid.start_new_game()
+	CrewTraditions.start_new_game()
 	ThroughHike.start_new_game()
 	Photos.start_new_game()
 	Happenings.start_new_game()

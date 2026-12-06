@@ -222,6 +222,8 @@ func _ready() -> void:
 	add_child(CampFestivalField.new())
 	# ...and, early in summer, the crew putting a camp up before it opens
 	add_child(CampSetupCrew.new())
+	# ...and the crews' own traditions round those parties (CrewTraditions)
+	add_child(CrewTraditionsField.new())
 	# people walking between the Valley's areas on days of their own
 	add_child(Travelers.new())
 	seam_crossed.connect(Sound.shift_calls)
@@ -815,6 +817,12 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 			GameClock.start_new_day()
 		GameClock.skipping = false
 	GameClock.start_new_day()
+	# up all night at a High Sierra Camp's after-party: the morning comes
+	# early (CrewTraditions)
+	var crew_morning := CrewTraditions.take_morning()
+	if not crew_morning.is_empty():
+		GameClock.minutes = int(crew_morning.start)
+		GameClock.time_changed.emit(GameClock.hour, GameClock.minute)
 	if extra_nights > 0:
 		message_extra = "You slept through to %s %d. The Tioga Road is open." % [GameClock.SEASON_NAMES[GameClock.season], GameClock.day]
 	if forage:
@@ -869,6 +877,8 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 		message = "You fell asleep at %s. A ranger drove you home to your cabin." % fell_asleep_at
 	elif passed_out:
 		message = "You stayed out too late and passed out..."
+	if not crew_morning.is_empty():
+		message = "%s %s" % [crew_morning.text, save_status]
 	if GuardianFeast.morning_after:
 		GuardianFeast.morning_after = false
 		message = GuardianFeast.MORNING_AFTER + " " + save_status
