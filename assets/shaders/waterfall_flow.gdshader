@@ -44,7 +44,17 @@ void fragment() {
 	if (dry) {
 		COLOR = right >= left && off <= max(half_width * 0.18, art) ? STAIN : vec4(0.0);
 	} else if (right < left || off > max(half_width * mix(0.12, 1.0, flow), art)) {
+		// A pale halo of spray one or two art pixels off the ribbon's edge,
+		// flickering, so the fall reads as throwing mist into the air.
+		float reach = max(half_width * mix(0.12, 1.0, flow), art);
+		float outside = (off - reach) / art;
 		COLOR = vec4(0.0);
+		if (right >= left && half_width > art * 2.0 && outside < 2.5) {
+			float hcol = floor(UV.x * float(textureSize(TEXTURE, 0).x) * 0.5);
+			float hrow = floor(UV.y * float(textureSize(TEXTURE, 0).y) * 0.5);
+			float on = step(hash2(vec2(hcol * 3.1 + hrow, floor(TIME * 5.0) + hrow * 0.61)), 0.34 - outside * 0.1);
+			COLOR = vec4(0.86, 0.95, 1.0, on * 0.42 * mix(0.3, 1.0, flow));
+		}
 	} else {
 		COLOR.a *= mix(0.6, 1.0, flow);
 		ivec2 size = textureSize(TEXTURE, 0);
@@ -94,6 +104,13 @@ void fragment() {
 		if ((rim_l || rim_r || cut) && half_width > art * 2.0) {
 			c = mix(c, vec3(0.12, 0.27, 0.44), 0.8);
 		}
+		// Volume: the sun side of the ribbon (left) a step brighter, the far
+		// side cooler and darker, and slow bands of shade drifting down it.
+		float side = (UV.x - mid) / max(half_width, art);
+		c = mix(c, vec3(1.0), clamp(-side, 0.0, 1.0) * 0.16);
+		c = mix(c, c * vec3(0.8, 0.88, 1.0), clamp(side, 0.0, 1.0) * 0.28);
+		float band = 0.5 + 0.5 * sin(row * 0.11 - TIME * speed * 0.05 + h * 6.0);
+		c = mix(c, c * vec3(0.86, 0.92, 1.0), step(0.78, band) * 0.35);
 		COLOR.rgb = c;
 		// Frayed edges: the outer art pixels come and go eight times a
 		// second, as the ribbon breaks into spray.
