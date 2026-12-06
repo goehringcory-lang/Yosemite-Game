@@ -1778,7 +1778,29 @@ func _draw_back() -> void:
 	_canvas = _back
 	_canvas.draw_set_transform(_shake_offset())
 	_draw_sky(_view_height())
+	_draw_wall_shadow()
 	_canvas = front
+
+
+## The wall stands in front of the view: a soft dithered shade on the sky and
+## far valley right beside its edge so it doesn't look pasted on. Fades with
+## the sun's side (the lit arete throws less) and stays within a few steps of
+## the picture's own colours so the palette snap keeps it clean.
+func _draw_wall_shadow() -> void:
+	if _roof or _wall_edge.is_empty() or _wall_tex == null:
+		return
+	var top := int(_img_y())
+	var strength := 0.28 if (_pal.is_empty() or not _pal.night) else 0.22
+	var tint := Color(0.082, 0.078, 0.11)
+	for y in range(maxi(top, 0), mini(top + _wall_edge.size(), int(SCREEN.y))):
+		var e := _wall_edge[y - top]
+		for k in 7:
+			var x := e + k
+			if x >= SCREEN.x:
+				break
+			var a := strength * (1.0 - k / 7.0)
+			if ClimbSky.BAYER[y % 4][x % 4] / 16.0 < a * 2.0:
+				_canvas.draw_rect(Rect2(x, y, 1, 1), Color(tint, 0.5))
 
 
 ## The wall's picture, on its own canvas item with its own shader (and, on
