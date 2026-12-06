@@ -103,9 +103,16 @@ void fragment() {
 	// gives hard light; the S-curve and the warm/cool split go a little
 	// further than in the soft light of morning and evening.
 	float mid = smoothstep(0.85, 0.97, tint_lum) * day;
-	vec3 g = mix(c, c * c * (3.0 - 2.0 * c), 0.18 + 0.1 * mid);
+	// Bright skin (peach: red over green over blue, mid saturation) is kept
+	// out of the contrast curve and the warm split, which pushed lit faces to
+	// pale yellow at midday.
+	float skin_sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+	float skin_ratio = (c.g - c.b) / max(c.r - c.b, 0.001);
+	float skin = smoothstep(0.45, 0.62, luma(c)) * smoothstep(0.12, 0.2, skin_sat) * (1.0 - smoothstep(0.42, 0.55, skin_sat))
+		* step(c.g, c.r) * step(c.b, c.g) * smoothstep(0.3, 0.42, skin_ratio) * (1.0 - smoothstep(0.62, 0.78, skin_ratio));
+	vec3 g = mix(c, c * c * (3.0 - 2.0 * c), (0.18 + 0.1 * mid) * (1.0 - 0.7 * skin));
 	vec3 tone = mix(cool, warm, smoothstep(0.15, 0.75, lum));
-	g = mix(g, g * tone * 1.04, 0.32 + 0.08 * mid);
+	g = mix(g, g * tone * 1.04, (0.32 + 0.08 * mid) * (1.0 - 0.8 * skin));
 
 	// Pale, nearly colourless things (paving, sand, granite, white paint) take
 	// a coloured light most plainly, so they show what the light is like.
@@ -141,6 +148,7 @@ void fragment() {
 			// pale and nearly colourless (paving, granite, sand in the sun,
 			// snow) stays as it was: the grade's warm light already colours it
 			k *= 1.0 - smoothstep(0.48, 0.62, vl) * (1.0 - smoothstep(0.2, 0.34, sat));
+			k *= 1.0 - 0.8 * skin;
 			vec3 vg = mix(vec3(vl), g, 1.0 + 0.7 * k);
 			// green things: fresher and a touch brighter, toward spring leaves
 			float leafy = smoothstep(0.015, 0.09, g.g - max(g.r, g.b) * 0.92) * k;
@@ -163,7 +171,7 @@ void fragment() {
 	// darks leaning cool.
 	if (dusk > 0.0) {
 		float dl = luma(g);
-		float bh = dusk * (1.0 - lit) * smoothstep(0.3, 0.55, tint_lum);
+		float bh = dusk * (1.0 - warmth) * (1.0 - lit) * smoothstep(0.3, 0.55, tint_lum);
 		vec3 rich = mix(vec3(dl), g, 1.28);
 		rich = rich * vec3(0.96, 1.0, 1.08) * 1.06;
 		g = mix(g, clamp(rich, vec3(0.0), vec3(1.0)), bh * 0.7);
