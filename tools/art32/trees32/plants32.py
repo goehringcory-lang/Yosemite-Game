@@ -313,7 +313,7 @@ def herb(W: int, H: int, seed: int, *, stems: int = 4, height=(0.6, 0.95), fan: 
          leaf: str = "herb_leaf", leaves: str = "pair", leaf_len: float = 3.0, head: str = "ball", flower: str = "f_yellow",
          size: float = 1.6, center: str = "", basal: int = 0, basal_len: float = 6.0, heads_per: int = 1, bloom: bool = True,
          hang: bool = False, extra: dict | None = None, leaf_from: float = 0.15, leaf_to: float = 0.8,
-         basal_w: float = 1.2) -> Art:
+         basal_w: float = 1.2, spread: float = 0.3, tuft: int = 0) -> Art:
     mats = {"stem": stem, "leaf": leaf, "flower": flower}
     if center:
         mats["center"] = center
@@ -321,7 +321,9 @@ def herb(W: int, H: int, seed: int, *, stems: int = 4, height=(0.6, 0.95), fan: 
     art = Art(W, H, B.ramps(**mats), seed)
     rng = np.random.default_rng(seed)
     by, cx = H - 2.0, W / 2.0
-    # the leaves at the foot, fanned out
+    # the leaves at the foot, fanned out; tuft = extra low leaves so a clump of
+    # stems sits in a leafy cushion instead of standing on bare ground
+    basal = max(basal, tuft)
     for i in range(basal):
         a = (i + 0.5) / basal * math.pi - math.pi / 2 + rng.normal() * 0.12
         ln = basal_len * rng.uniform(0.8, 1.1)
@@ -333,7 +335,7 @@ def herb(W: int, H: int, seed: int, *, stems: int = 4, height=(0.6, 0.95), fan: 
     for i in order:
         a = ((i + 0.5) / stems - 0.5) * 2 * fan + rng.normal() * 0.08
         ln = rng.uniform(*height) * (H - 5 - size)
-        x0 = cx + ((i + 0.5) / stems - 0.5) * W * 0.3 + rng.normal() * 0.8
+        x0 = cx + ((i + 0.5) / stems - 0.5) * W * spread + rng.normal() * 0.8
         x1, y1 = x0 + math.sin(a) * ln, by - math.cos(a) * ln
         xm, ym = x0 + math.sin(a * 0.4) * ln * 0.5, by - ln * 0.5
         m, info = art.polyline([(x0, by), (xm, ym), (x1, y1)], 0.55, 0.45)
@@ -413,7 +415,7 @@ def shooting_star(W, H, variant, season):
     by the dozen in wet meadows as they come out from under the snow."""
     if season in ("fall", "winter"):
         return None
-    return herb(W, H, 5211, stems=4, height=(0.6, 0.95), fan=0.3, leaves="none", basal=5, basal_len=5,
+    return herb(W, H, 5211, stems=7, height=(0.5, 0.95), fan=0.4, spread=0.6, tuft=6, leaves="none", basal=5, basal_len=5,
                 head="ball", flower="f_pink", size=1.4, center="f_dark", hang=True)
 
 
@@ -424,9 +426,9 @@ def milkweed(W, H, variant, season):
     if season in ("winter", "spring"):
         return None
     if season == "fall":
-        return herb(W, H, 5311, stems=3, height=(0.7, 0.95), fan=0.2, leaf="herb_dry", leaves="pair", leaf_len=4.5,
+        return herb(W, H, 5311, stems=5, height=(0.6, 0.95), fan=0.3, spread=0.5, tuft=5, leaf="herb_dry", leaves="pair", leaf_len=4.5,
                     head="ball", flower="fluff", size=2.0, center="pod", stem="stem_red")
-    return herb(W, H, 5311, stems=3, height=(0.7, 0.95), fan=0.2, leaf="herb_grey", leaves="pair", leaf_len=3.6, head="umbel",
+    return herb(W, H, 5311, stems=5, height=(0.6, 0.95), fan=0.3, spread=0.5, tuft=5, leaf="herb_grey", leaves="pair", leaf_len=3.6, head="umbel",
                 flower="f_pink", size=2.4)
 
 
@@ -436,9 +438,9 @@ def cow_parsnip(W, H, variant, season):
     if season == "winter":
         return None
     if season == "fall":
-        return herb(W, H, 5411, stems=3, height=(0.7, 0.98), fan=0.25, stem="twig", leaf="herb_dry", leaves="alt", leaf_len=5.0,
+        return herb(W, H, 5411, stems=4, height=(0.65, 0.98), fan=0.3, spread=0.5, stem="twig", leaf="herb_dry", leaves="alt", leaf_len=5.0,
                     head="umbel", flower="herb_dry", size=3.0, basal=4, basal_len=8, basal_w=2.0)
-    return herb(W, H, 5411, stems=3, height=(0.7, 0.98), fan=0.25, leaves="alt", leaf_len=5.5, head="umbel", flower="f_white",
+    return herb(W, H, 5411, stems=4, height=(0.65, 0.98), fan=0.3, spread=0.5, leaves="alt", leaf_len=5.5, head="umbel", flower="f_white",
                 size=3.4, basal=5, basal_len=9, basal_w=2.4, bloom=season == "summer")
 
 
@@ -447,7 +449,7 @@ def goldenrod(W, H, variant, season):
     the frost."""
     if season in ("winter", "spring"):
         return None
-    return herb(W, H, 5511, stems=5, height=(0.65, 0.95), fan=0.3, leaves="blade", leaf_len=3.0, head="plume", flower="f_yellow",
+    return herb(W, H, 5511, stems=8, height=(0.55, 0.95), fan=0.35, spread=0.5, tuft=5, leaves="blade", leaf_len=3.0, head="plume", flower="f_yellow",
                 size=2.2)
 
 
@@ -476,7 +478,7 @@ def leopard_lily(W, H, variant, season):
     nodding from stems taller than a child."""
     if season != "summer":
         return None
-    return herb(W, H, 5811, stems=3, height=(0.75, 0.98), fan=0.18, leaves="pair", leaf_len=3.6, head="ball", flower="f_orange",
+    return herb(W, H, 5811, stems=4, height=(0.7, 0.98), fan=0.2, spread=0.4, tuft=5, leaves="pair", leaf_len=3.6, head="ball", flower="f_orange",
                 size=2.1, center="f_dark", hang=True, heads_per=2)
 
 
@@ -486,9 +488,9 @@ def fireweed(W, H, variant, season):
     if season in ("winter", "spring"):
         return None
     if season == "fall":
-        return herb(W, H, 5911, stems=4, height=(0.7, 0.98), fan=0.2, leaf="f_red", stem="stem_red", leaves="blade",
+        return herb(W, H, 5911, stems=7, height=(0.55, 0.98), fan=0.25, spread=0.5, tuft=5, leaf="f_red", stem="stem_red", leaves="blade",
                     leaf_len=3.2, head="spike", flower="fluff", size=1.5)
-    return herb(W, H, 5911, stems=4, height=(0.7, 0.98), fan=0.2, stem="stem_red", leaves="blade", leaf_len=3.2, head="spike",
+    return herb(W, H, 5911, stems=7, height=(0.55, 0.98), fan=0.25, spread=0.5, tuft=5, stem="stem_red", leaves="blade", leaf_len=3.2, head="spike",
                 flower="f_magenta", size=1.7, center="f_pink")
 
 
@@ -497,7 +499,7 @@ def elephant_heads(W, H, variant, season):
     all, in the wettest of the high meadows."""
     if season != "summer":
         return None
-    return herb(W, H, 6011, stems=3, height=(0.6, 0.95), fan=0.22, leaves="none", basal=5, basal_len=4,
+    return herb(W, H, 6011, stems=6, height=(0.5, 0.95), fan=0.3, spread=0.6, leaves="none", basal=7, basal_len=4,
                 head="spike", flower="f_pink", size=1.2, center="f_magenta")
 
 
@@ -515,7 +517,7 @@ def columbine(W, H, variant, season):
     water, worked by hummingbirds."""
     if season in ("fall", "winter"):
         return None
-    return herb(W, H, 6211, stems=4, height=(0.6, 0.95), fan=0.4, leaves="none", basal=7, basal_len=6, basal_w=1.8,
+    return herb(W, H, 6211, stems=6, height=(0.5, 0.95), fan=0.45, spread=0.55, leaves="none", basal=8, basal_len=6, basal_w=1.8,
                 head="ball", flower="f_red", size=1.6, center="f_yellow", hang=True)
 
 
