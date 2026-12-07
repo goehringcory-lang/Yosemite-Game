@@ -12,7 +12,7 @@ shader_type canvas_item;
 uniform vec2 drift = vec2(0.0);
 // 0 clear sky .. 1 overcast
 uniform float coverage : hint_range(0.0, 1.0) = 0.4;
-uniform float scale = 300.0;
+uniform float scale = 210.0;
 
 // world pixels of the first cell's corner (even numbers)
 uniform vec2 origin = vec2(0.0);
@@ -47,7 +47,9 @@ void fragment() {
 	// stretched along the wind, like real cumulus shadows
 	p.y *= 1.4;
 	float n = vnoise(p) * 0.62 + vnoise(p * 2.3 + 7.1) * 0.28 + vnoise(p * 5.1 + 3.7) * 0.1;
-	float edge = 1.0 - coverage;
+	// The noise sits around 0.5, so the edge is set to shade about half of
+	// the ground at half cover, and leave sunlit gaps between the clouds.
+	float edge = 0.66 - 0.24 * coverage;
 	float d = smoothstep(edge - 0.14, edge + 0.18, n);
 	// four flat steps of shade, from a faint rim to the core, with hard pixel
 	// edges (dithering would put a checkerboard over people and signs)
