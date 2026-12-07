@@ -1,0 +1,1468 @@
+{
+ "_about": "What stands behind the slackline in each outdoor area (SlacklineScenery). Written by tools/slackline/make_scenery.py.",
+ "terrains": {
+  "camp4": {
+   "trees": {
+    "ponderosa": 5,
+    "oak": 2,
+    "cedar": 2
+   },
+   "ground": "duff",
+   "water": "none",
+   "open": 0.0,
+   "camp": true
+  },
+  "valley_forest": {
+   "trees": {
+    "ponderosa": 4,
+    "cedar": 3,
+    "oak": 2,
+    "fir": 1
+   },
+   "ground": "duff",
+   "water": "none",
+   "open": 0.1
+  },
+  "valley_meadow": {
+   "trees": {
+    "ponderosa": 3,
+    "oak": 3,
+    "cedar": 1
+   },
+   "ground": "meadow",
+   "water": "none",
+   "open": 0.8,
+   "life": [
+    "deer"
+   ]
+  },
+  "riverbank": {
+   "trees": {
+    "cottonwood": 4,
+    "ponderosa": 3,
+    "cedar": 2,
+    "oak": 1
+   },
+   "ground": "gravel",
+   "water": "river",
+   "open": 0.4,
+   "life": [
+    "dragonfly"
+   ]
+  },
+  "foothill": {
+   "trees": {
+    "oak": 5,
+    "graypine": 3,
+    "ponderosa": 1
+   },
+   "ground": "dry",
+   "water": "none",
+   "open": 0.7,
+   "life": [
+    "deer"
+   ]
+  },
+  "montane_fir": {
+   "trees": {
+    "fir": 5,
+    "jeffrey": 3,
+    "lodgepole": 2
+   },
+   "ground": "duff",
+   "water": "none",
+   "open": 0.1
+  },
+  "sequoia": {
+   "trees": {
+    "sequoia": 5,
+    "fir": 3,
+    "cedar": 1
+   },
+   "ground": "fern",
+   "water": "none",
+   "open": 0.0
+  },
+  "lodgepole_meadow": {
+   "trees": {
+    "lodgepole": 6,
+    "fir": 1
+   },
+   "ground": "meadow",
+   "water": "none",
+   "open": 0.9,
+   "life": [
+    "butterfly",
+    "deer"
+   ]
+  },
+  "subalpine": {
+   "trees": {
+    "whitebark": 4,
+    "hemlock": 3,
+    "lodgepole": 2
+   },
+   "ground": "granite",
+   "water": "none",
+   "open": 0.7,
+   "life": [
+    "marmot",
+    "butterfly"
+   ]
+  },
+  "granite_rim": {
+   "trees": {
+    "jeffrey": 4,
+    "juniper": 2,
+    "whitebark": 1
+   },
+   "ground": "granite",
+   "water": "none",
+   "open": 0.95,
+   "life": [
+    "marmot"
+   ]
+  },
+  "lake": {
+   "trees": {
+    "lodgepole": 4,
+    "hemlock": 2,
+    "whitebark": 1
+   },
+   "ground": "gravel",
+   "water": "lake",
+   "open": 0.85,
+   "life": [
+    "dragonfly",
+    "ducks"
+   ]
+  },
+  "canyon": {
+   "trees": {
+    "oak": 3,
+    "graypine": 2,
+    "ponderosa": 2,
+    "cedar": 1
+   },
+   "ground": "gravel",
+   "water": "river",
+   "open": 0.2,
+   "life": [
+    "dragonfly"
+   ]
+  },
+  "aspen": {
+   "trees": {
+    "aspen": 5,
+    "lodgepole": 3,
+    "whitebark": 1
+   },
+   "ground": "meadow",
+   "water": "none",
+   "open": 0.6,
+   "life": [
+    "butterfly"
+   ]
+  }
+ },
+ "hubs": {
+  "yosemite_valley": "valley_forest",
+  "glacier_point": "montane_fir",
+  "tuolumne_meadows": "lodgepole_meadow",
+  "wawona": "foothill",
+  "el_portal": "foothill"
+ },
+ "regions": {
+  "yosemite_village": {
+   "terrain": "camp4",
+   "view": [
+    {
+     "k": "sierra_crest",
+     "s": 1.0,
+     "l": 2,
+     "x": 70
+    },
+    {
+     "k": "cathedral_rocks",
+     "s": 1.0,
+     "l": 1,
+     "x": 180
+    },
+    {
+     "k": "sentinel_rock",
+     "s": 1.05,
+     "l": 1,
+     "x": 300
+    },
+    {
+     "k": "glacier_point",
+     "s": 1.3,
+     "l": 0,
+     "x": 410
+    }
+   ]
+  },
+  "ahwahnee_meadow": {
+   "terrain": "valley_meadow",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.85,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "washington_column",
+     "s": 0.9,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "royal_arches",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "ahwahnee_trail": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "washington_column",
+     "s": 0.9,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "royal_arches",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "the_ahwahnee": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.85,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "washington_column",
+     "s": 0.9,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "royal_arches",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "curry_village": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "north_dome",
+     "s": 0.9,
+     "l": 0,
+     "x": 70
+    },
+    {
+     "k": "royal_arches",
+     "s": 1.0,
+     "l": 1,
+     "x": 180
+    },
+    {
+     "k": "washington_column",
+     "s": 0.9,
+     "l": 1,
+     "x": 300
+    },
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 410
+    }
+   ]
+  },
+  "housekeeping_camp": {
+   "terrain": "riverbank",
+   "view": [
+    {
+     "k": "north_rim",
+     "s": 1.0,
+     "l": 2,
+     "x": 90
+    },
+    {
+     "k": "yosemite_falls",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "royal_arches",
+     "s": 0.9,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "upper_pines": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.9,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "mt_broderick",
+     "s": 0.9,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "washington_column",
+     "s": 0.9,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "happy_isles": {
+   "terrain": "riverbank",
+   "view": [
+    {
+     "k": "liberty_cap",
+     "s": 0.9,
+     "l": 1,
+     "x": 70
+    },
+    {
+     "k": "mt_broderick",
+     "s": 1.0,
+     "l": 1,
+     "x": 180
+    },
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 300
+    },
+    {
+     "k": "nevada_fall",
+     "s": 0.8,
+     "l": 1,
+     "x": 410
+    }
+   ]
+  },
+  "mirror_lake": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_watkins",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "half_dome",
+     "s": 1.1,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "basket_dome",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "el_capitan_meadow": {
+   "terrain": "valley_meadow",
+   "view": [
+    {
+     "k": "cathedral_rocks",
+     "s": 0.9,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "el_capitan",
+     "s": 1.0,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "three_brothers",
+     "s": 0.9,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "bridalveil_fall": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "el_capitan",
+     "s": 0.9,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "bridalveil",
+     "s": 1.1,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "cathedral_rocks",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "tunnel_view": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "el_capitan",
+     "s": 1.0,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "bridalveil",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "leidig_meadow": {
+   "terrain": "valley_meadow",
+   "view": [
+    {
+     "k": "three_brothers",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "el_capitan",
+     "s": 0.9,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "cathedral_rocks",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "lamon_homestead": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 150
+    },
+    {
+     "k": "mt_broderick",
+     "s": 0.9,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "southside_woods": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "three_brothers",
+     "s": 0.9,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "yosemite_falls",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "north_rim",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "merced_river": {
+   "terrain": "riverbank",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "washington_column",
+     "s": 0.9,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "royal_arches",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "tenaya_canyon": {
+   "terrain": "canyon",
+   "view": [
+    {
+     "k": "clouds_rest",
+     "s": 0.9,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "half_dome",
+     "s": 0.9,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "mt_watkins",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "tenaya_creek": {
+   "terrain": "riverbank",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.9,
+     "l": 0,
+     "x": 150
+    },
+    {
+     "k": "mt_watkins",
+     "s": 1.0,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "snow_creek": {
+   "terrain": "canyon",
+   "view": [
+    {
+     "k": "clouds_rest",
+     "s": 0.9,
+     "l": 0,
+     "x": 150
+    },
+    {
+     "k": "mt_watkins",
+     "s": 1.0,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "crows_camp": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "north_rim",
+     "s": 1.0,
+     "l": 2,
+     "x": 150
+    },
+    {
+     "k": "yosemite_falls",
+     "s": 1.0,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "four_mile_trailhead": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "sentinel_rock",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "glacier_point",
+     "s": 1.2,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "cathedral_rocks",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "yosemite_falls_trail": {
+   "terrain": "valley_forest",
+   "view": [
+    {
+     "k": "sentinel_rock",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "glacier_point",
+     "s": 1.2,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "cathedral_rocks",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "eagle_peak": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "el_capitan",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "three_brothers",
+     "s": 0.9,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "half_dome",
+     "s": 0.6,
+     "l": 0,
+     "x": 390
+    }
+   ]
+  },
+  "north_dome": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 1.0,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "clouds_rest",
+     "s": 0.8,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "basket_dome",
+     "s": 0.8,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "yosemite_point": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.9,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "north_dome",
+     "s": 0.8,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "clouds_rest",
+     "s": 0.7,
+     "l": 0,
+     "x": 390
+    }
+   ]
+  },
+  "half_dome": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "clouds_rest",
+     "s": 1.0,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "sierra_crest",
+     "s": 1.0,
+     "l": 2,
+     "x": 240
+    },
+    {
+     "k": "mt_broderick",
+     "s": 0.7,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "hetch_hetchy": {
+   "terrain": "canyon",
+   "view": [
+    {
+     "k": "kolana_rock",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "wapama_falls",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "hetch_hetchy_dome",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "crane_flat": {
+   "terrain": "montane_fir",
+   "view": [
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 240
+    }
+   ]
+  },
+  "tuolumne_grove": {
+   "terrain": "sequoia",
+   "view": []
+  },
+  "merced_grove": {
+   "terrain": "sequoia",
+   "view": []
+  },
+  "big_oak_flat_junction": {
+   "terrain": "montane_fir",
+   "view": []
+  },
+  "el_portal": {
+   "terrain": "foothill",
+   "view": []
+  },
+  "glacier_point": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 1.2,
+     "l": 0,
+     "x": 70
+    },
+    {
+     "k": "yosemite_falls",
+     "s": 0.9,
+     "l": 1,
+     "x": 180
+    },
+    {
+     "k": "clouds_rest",
+     "s": 0.8,
+     "l": 0,
+     "x": 300
+    },
+    {
+     "k": "nevada_fall",
+     "s": 0.7,
+     "l": 1,
+     "x": 410
+    }
+   ]
+  },
+  "union_point": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.9,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "yosemite_falls",
+     "s": 0.8,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "north_rim",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "taft_point": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "cathedral_rocks",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "el_capitan",
+     "s": 1.1,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "north_rim",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "dewey_point": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "el_capitan",
+     "s": 0.9,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "half_dome",
+     "s": 0.7,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "clouds_rest",
+     "s": 0.7,
+     "l": 0,
+     "x": 390
+    }
+   ]
+  },
+  "illilouette": {
+   "terrain": "montane_fir",
+   "view": [
+    {
+     "k": "illilouette_fall",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "half_dome",
+     "s": 0.8,
+     "l": 0,
+     "x": 240
+    },
+    {
+     "k": "mt_starr_king",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "ostrander_lake": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_starr_king",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "badger_pass": {
+   "terrain": "montane_fir",
+   "view": [
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 240
+    }
+   ]
+  },
+  "bridalveil_creek": {
+   "terrain": "montane_fir",
+   "view": [
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 240
+    }
+   ]
+  },
+  "wawona": {
+   "terrain": "foothill",
+   "view": [
+    {
+     "k": "wawona_dome",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    }
+   ]
+  },
+  "mariposa_grove": {
+   "terrain": "sequoia",
+   "view": []
+  },
+  "tuolumne_meadows": {
+   "terrain": "lodgepole_meadow",
+   "view": [
+    {
+     "k": "lembert_dome",
+     "s": 1.0,
+     "l": 1,
+     "x": 70
+    },
+    {
+     "k": "unicorn_peak",
+     "s": 0.9,
+     "l": 1,
+     "x": 180
+    },
+    {
+     "k": "cathedral_peak",
+     "s": 0.9,
+     "l": 1,
+     "x": 300
+    },
+    {
+     "k": "mt_dana",
+     "s": 1.0,
+     "l": 0,
+     "x": 410
+    }
+   ]
+  },
+  "upper_long_meadow": {
+   "terrain": "lodgepole_meadow",
+   "view": [
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 150
+    },
+    {
+     "k": "pothole_dome",
+     "s": 1.0,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "cathedral_lakes": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "echo_peaks",
+     "s": 1.0,
+     "l": 1,
+     "x": 70
+    },
+    {
+     "k": "cathedral_peak",
+     "s": 1.2,
+     "l": 0,
+     "x": 180
+    },
+    {
+     "k": "matthes_crest",
+     "s": 1.0,
+     "l": 1,
+     "x": 300
+    },
+    {
+     "k": "unicorn_peak",
+     "s": 0.9,
+     "l": 1,
+     "x": 410
+    }
+   ]
+  },
+  "clouds_rest": {
+   "terrain": "granite_rim",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 1.1,
+     "l": 0,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "donohue_pass": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "mt_lyell",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "donohue_pass",
+     "s": 1.0,
+     "l": 2,
+     "x": 240
+    },
+    {
+     "k": "mt_maclure",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "echo_creek": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "echo_peaks",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "matthes_crest",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "cockscomb",
+     "s": 1.0,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "fletcher_creek": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "mt_florence",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "gaylor_lakes": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_dana",
+     "s": 1.1,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "mt_gibbs",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "mammoth_peak",
+     "s": 0.9,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "glen_aulin": {
+   "terrain": "canyon",
+   "view": [
+    {
+     "k": "mt_conness",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "grand_canyon_tuolumne": {
+   "terrain": "canyon",
+   "view": [
+    {
+     "k": "mt_hoffmann",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "lyell_canyon": {
+   "terrain": "lodgepole_meadow",
+   "view": [
+    {
+     "k": "mt_lyell",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "mt_maclure",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "donohue_pass",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "may_lake": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_hoffmann",
+     "s": 1.1,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "tenaya_peak",
+     "s": 1.0,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "mcgee_lake": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_florence",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "merced_lake": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_clark",
+     "s": 1.1,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "mt_florence",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "mono_pass": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "mt_dana",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "mt_gibbs",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "mammoth_peak",
+     "s": 0.9,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "pate_valley": {
+   "terrain": "canyon",
+   "view": [
+    {
+     "k": "kolana_rock",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "sunrise_camp": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "echo_peaks",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "cathedral_peak",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "mt_florence",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "ten_lakes": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "mt_hoffmann",
+     "s": 1.0,
+     "l": 1,
+     "x": 150
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 350
+    }
+   ]
+  },
+  "tenaya_lake": {
+   "terrain": "lake",
+   "view": [
+    {
+     "k": "tenaya_peak",
+     "s": 1.1,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "mt_clark",
+     "s": 0.9,
+     "l": 2,
+     "x": 240
+    },
+    {
+     "k": "cathedral_peak",
+     "s": 0.8,
+     "l": 1,
+     "x": 390
+    }
+   ]
+  },
+  "tioga_pass": {
+   "terrain": "aspen",
+   "view": [
+    {
+     "k": "mt_dana",
+     "s": 1.2,
+     "l": 0,
+     "x": 150
+    },
+    {
+     "k": "mt_gibbs",
+     "s": 1.0,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "vogelsang": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "mt_florence",
+     "s": 1.0,
+     "l": 1,
+     "x": 90
+    },
+    {
+     "k": "mt_maclure",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "mt_lyell",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
+  "white_wolf": {
+   "terrain": "montane_fir",
+   "view": [
+    {
+     "k": "mt_hoffmann",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    }
+   ]
+  },
+  "little_yosemite_valley": {
+   "terrain": "riverbank",
+   "view": [
+    {
+     "k": "half_dome",
+     "s": 0.85,
+     "l": 0,
+     "x": 150
+    },
+    {
+     "k": "mt_broderick",
+     "s": 0.9,
+     "l": 1,
+     "x": 350
+    }
+   ]
+  },
+  "yosemite_creek": {
+   "terrain": "riverbank",
+   "view": [
+    {
+     "k": "mt_hoffmann",
+     "s": 1.0,
+     "l": 2,
+     "x": 240
+    }
+   ]
+  }
+ }
+}

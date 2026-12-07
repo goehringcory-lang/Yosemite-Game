@@ -25,6 +25,8 @@ signal finished(walked: bool)
 
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const HUD := preload("res://scripts/slackline/slackline_hud.gd")
+const SCENERY := preload("res://scripts/slackline/slackline_scenery.gd")
+const LIFE := preload("res://scripts/slackline/slackline_life.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
 
 enum Phase { SELECT, READY, WALK, FALL, RESULT }
@@ -112,6 +114,12 @@ var _fx := ClimbFx.new()
 var _rng := RandomNumberGenerator.new()
 var _pal: Dictionary
 var _back_tex: Texture2D
+## The painted setting (SlacklineScenery.build) and where it is.
+var _scene := {}
+## What moves in it (SlacklineLife).
+var _life: SlacklineLife
+var region_id := ""
+var hub_id := ""
 var _clouds: Array[Texture2D] = []
 var _trees := {}
 var _stump_tex: Texture2D
@@ -125,9 +133,11 @@ var _kit := {}
 ## Call before adding the node to the tree. A [param seed] of 0 or more makes
 ## the lines buck the same way every time (for tests). [param travel_line]
 ## walks your own rigged line instead of the Camp 4 ones.
-func setup(seed := -1, travel_line := {}) -> void:
+func setup(seed := -1, travel_line := {}, region := "", hub := "") -> void:
 	_seed = seed
 	travel = travel_line
+	region_id = region if region != "" else String(travel_line.get("region", ""))
+	hub_id = hub if hub != "" else String(travel_line.get("hub", ""))
 
 
 func _ready() -> void:
@@ -174,14 +184,22 @@ func is_travel() -> bool:
 ## Paints the backdrop, trees and stump for the hour.
 func _paint() -> void:
 	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
-	_back_tex = ImageTexture.create_from_image(ART.backdrop(_pal, 4, not is_travel()))
+	var snow := Seasons.snow_cover(-1, -1, -1, region_id if region_id != "" else "_here", hub_id)
+	var prof := SCENERY.profile_for(region_id, hub_id)
+	_scene = SCENERY.build(_pal, prof, 4, not is_travel(), snow)
+	_life = LIFE.new()
+	if is_travel():
+		_life.trunks.assign([float(travel.span.x), float(travel.span.y)])
+	_life.setup(prof, _scene, _pal, _seed, is_travel(), GameClock.season, snow)
 	_clouds.clear()
 	for i in 3:
 		_clouds.append(ImageTexture.create_from_image(ClimbSky.cloud(_pal, 40 + i)))
+	var kinds: Array = travel.get("trees", [])
 	for young in [false, true]:
 		for side in 2:
-			var t := ART.tree(_pal, young, 9 + side * 31 + (5 if young else 0))
-			_trees["%s%d" % [young, side]] = {"tex": ImageTexture.create_from_image(t.image), "foot": t.foot}
+			var kind: String = String(kinds[side]) if kinds.size() > side else ""
+			var t := SCENERY.tree(_pal, kind, young, 9 + side * 31 + (5 if young else 0), GameClock.season, snow)
+			_trees["%s%d" % [young, side]] = {"tex": ImageTexture.create_from_image(t.image), "foot": t.foot, "half": t.half}
 	_stump_tex = ImageTexture.create_from_image(ART.stump(_pal, false))
 	_stump_taken_tex = ImageTexture.create_from_image(ART.stump(_pal, true))
 
@@ -376,6 +394,7 @@ func _on_event(e: Dictionary) -> void:
 			Rumble.play("fall", 0.7)
 			for c in _crowd:
 				c.gasp = 1.0
+			_life.react("gasp")
 			_say("fell_late" if state.progress > 0.7 else "fell_early")
 		"walked":
 			_finish_walk()
@@ -550,6 +569,7 @@ func _popup(text: String, color: Color, at: Vector2, big: bool) -> void:
 
 ## The crowd cheers for [param seconds] (nobody's there on your own line).
 func _cheer(seconds: float) -> void:
+	_life.react("cheer")
 	if is_travel():
 		return
 	for c in _crowd:
@@ -571,6 +591,7 @@ func _say(kind: String, arg := "") -> void:
 
 ## Leaves drifting down, more in a gust; sparks off the fire.
 func _ambient(delta: float) -> void:
+	_life.update(delta)
 	_leaf_wait -= delta
 	var gust := _phase == Phase.WALK and state.gusting()
 	if _leaf_wait <= 0.0:
@@ -593,8 +614,12 @@ func _line() -> Dictionary:
 
 
 func _anchors(l: Dictionary) -> Array[Vector2]:
-	var inset := 5.0 if _young(l) else 10.0
-	return [Vector2(float(l.span.x) + inset, l.line_y), Vector2(float(l.span.y) - inset, l.line_y)]
+	var young := _young(l)
+	var left: Dictionary = _trees.get("%s0" % young, {})
+	var right: Dictionary = _trees.get("%s1" % young, {})
+	var inset_l := float(left.get("half", 5.0 if young else 10.0))
+	var inset_r := float(right.get("half", 5.0 if young else 10.0))
+	return [Vector2(float(l.span.x) + inset_l, l.line_y), Vector2(float(l.span.y) - inset_r, l.line_y)]
 
 
 ## Where the walker stands, in screen pixels (their feet on the line).
@@ -607,8 +632,10 @@ func feet() -> Vector2:
 func _draw_screen() -> void:
 	var ci := _canvas
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
-	ci.draw_texture(_back_tex, Vector2.ZERO)
+	ci.draw_texture(_scene.sky, Vector2.ZERO)
 	_draw_clouds(ci)
+	_draw_layers(ci)
+	_life.draw_back(ci, _slide() * SCENERY.PARALLAX.mid * SCENERY.MARGIN)
 	if not is_travel():
 		_draw_fire(ci)
 		_draw_crowd(ci)
@@ -624,6 +651,7 @@ func _draw_screen() -> void:
 		_draw_fallen(ci)
 	else:
 		_draw_walker(ci)
+	_draw_front(ci)
 	_fx.draw(ci)
 	_draw_wind(ci)
 	_draw_night(ci)
@@ -643,6 +671,29 @@ func _draw_screen() -> void:
 			_draw_walk_hud(ci)
 			var keys := "[%s] %s    [%s] %s" % [_button("E", "A"), "Walk again" if state.status == SlacklineState.Status.WALKED else "Try again", _button("Esc", "B"), "Leave" if is_travel() else "Lines"]
 			HUD.result_card(ci, _result, _phase_age, keys)
+
+
+## How far along the walk, -1 (first tree) to 1 (far tree): the layers slide
+## against each other by it.
+func _slide() -> float:
+	if state == null or _phase == Phase.SELECT:
+		return 0.0
+	return clampf(state.progress * 2.0 - 1.0, -1.0, 1.0)
+
+
+## The skyline, woods and ground, each sliding a little against the others.
+func _draw_layers(ci: CanvasItem) -> void:
+	var s := _slide()
+	for layer: Dictionary in _scene.layers:
+		var x := roundf(-SCENERY.MARGIN + s * float(layer.par) * SCENERY.MARGIN) if float(layer.par) != 0.0 or (layer.tex as Texture2D).get_width() > 480 else 0.0
+		ci.draw_texture(layer.tex, Vector2(x, 0))
+
+
+## The grass and ferns close to you, over the walker.
+func _draw_front(ci: CanvasItem) -> void:
+	var f: Dictionary = _scene.front
+	ci.draw_texture(f.tex, Vector2(roundf(-SCENERY.MARGIN + _slide() * float(f.par) * SCENERY.MARGIN), 0))
+	_life.draw_front(ci, _slide() * float(f.par) * SCENERY.MARGIN)
 
 
 func _draw_walk_hud(ci: CanvasItem) -> void:

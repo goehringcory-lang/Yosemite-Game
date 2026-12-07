@@ -152,7 +152,12 @@ func take_down() -> void:
 func line() -> Dictionary:
 	if rigged.size() < 2:
 		return {}
-	return SlacklineState.travel_line(meters_between(rigged[0], rigged[1]), _region.display_name)
+	var l := SlacklineState.travel_line(meters_between(rigged[0], rigged[1]), _region.display_name)
+	# where it is and which trees hold it: the screen paints that setting
+	l["region"] = _region.region_id
+	l["hub"] = _region.hub_id
+	l["trees"] = [kind_of(rigged[0]), kind_of(rigged[1])]
+	return l
 
 
 ## The webbing on the map, tied round both trunks on their pads. It sits at
