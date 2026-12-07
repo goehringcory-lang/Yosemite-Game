@@ -112,7 +112,8 @@ const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "sno
 	"step_rock": 3, "step_grass": 3, "step_gravel": 3, "step_paved": 3, "step_splash": 3,
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
-	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2}
+	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2,
+	"slack_creak": 3, "slack_step": 3, "slack_breath": 2}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).

@@ -27,6 +27,11 @@ const CUES := {
 	"heart": [0.3, 0.0, 0.15],
 	"flare": [0.3, 0.6, 0.35],
 	"thunder": [0.15, 0.35, 0.5],
+	# the slackline: a shiver while you tip, a catch, a landing, a trick stuck
+	"wobble": [0.3, 0.1, 0.1],
+	"save": [0.35, 0.55, 0.2],
+	"land": [0.4, 0.7, 0.25],
+	"stuck": [0.25, 0.3, 0.1],
 }
 
 ## The gamepad in use, or -1 while the keyboard or mouse is.

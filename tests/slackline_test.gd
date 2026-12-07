@@ -28,8 +28,10 @@ func _ready() -> void:
 	QuestLog.start_new_game()
 	Perks.start_new_game()
 	test_rules()
+	test_gait()
 	test_warnings()
 	test_flow_and_tricks()
+	test_static_tricks()
 	test_medals()
 	await test_screen()
 	test_perk()
@@ -54,6 +56,94 @@ static func run(state: SlacklineState, pilot: Callable, tricks := false) -> int:
 		if state.status != SlacklineState.Status.WALKING:
 			break
 	return state.status
+
+
+## Feet: planted, hip-centred, one swinging, in step with the walk.
+func test_gait() -> void:
+	var g := SlackGait.new(20.0, 22.0)
+	check(is_equal_approx(g.step_time(), 22.0 * SlackGait.STRIDE / 20.0), "a step takes the time the body needs for one stride")
+	# over one steady step the hip covers exactly one stride
+	var covered := 0.0
+	var dt := 1.0 / 240.0
+	var t := 0.0
+	while t < g.step_time() - dt * 0.5:
+		covered += g.drive(dt, 0.0, true) * dt / 22.0 * 20.0
+		t += dt
+	check(absf(covered - SlackGait.STRIDE) < 0.02, "a step carries the body one stride (%.3f m)" % covered)
+	g = SlackGait.new(20.0, 22.0)
+	check(absf(float(g.foot(0).along) + float(g.foot(1).along)) < 0.001, "at rest the hip is centred between the feet")
+	check(is_equal_approx(float(g.foot(0).load) + float(g.foot(1).load), 1.0), "all your weight is on the feet")
+	var apart_min := 9.0
+	var apart_max := 0.0
+	var lifted := false
+	var always_loaded := true
+	var skating := 0.0
+	var prev_world := {}
+	var body := 0.0
+	var planted: Array[int] = []
+	for i in 600:
+		var m := g.drive(1.0 / 60.0, 0.0, true)
+		body += m / 60.0 / 22.0 * 20.0
+		for e in g.take_events():
+			if e.kind == "plant":
+				planted.append(int(e.foot))
+		var a: float = g.foot(0).along
+		var b: float = g.foot(1).along
+		apart_min = minf(apart_min, absf(a - b))
+		apart_max = maxf(apart_max, absf(a - b))
+		lifted = lifted or float(g.foot(0).lift) > 0.9
+		always_loaded = always_loaded and absf(float(g.foot(0).load) + float(g.foot(1).load) - 1.0) < 0.001
+		# a foot that carries weight and isn't swinging stays put in the world
+		for f in 2:
+			var ft: Dictionary = g.foot(f)
+			if g.swing == f:
+				prev_world.erase(f)
+			elif float(ft.lift) == 0.0:
+				var world: float = body + float(ft.along)
+				if prev_world.has(f) and prev_world[f].swing == g.swing:
+					skating = maxf(skating, absf(world - float(prev_world[f].world)))
+				prev_world[f] = {"world": world, "swing": g.swing}
+	check(apart_max <= SlackGait.STRIDE * 2.01 and apart_min < 0.1, "the feet pass each other along the line (%.2f..%.2f m apart)" % [apart_min, apart_max])
+	check(lifted and always_loaded, "each foot lifts clear, and the weight always adds up")
+	check(skating < 0.01, "a planted foot doesn't skate on the webbing (%.3f m)" % skating)
+	check(planted.size() >= 8 and planted[0] != planted[1], "feet plant in turn (%d plants)" % planted.size())
+	# balance sets the pace; a stall freezes the step
+	var calm := SlackGait.new()
+	var wobbly := SlackGait.new()
+	for i in 120:
+		calm.drive(1.0 / 60.0, 0.0, true)
+		wobbly.drive(1.0 / 60.0, 0.5, true)
+	check(wobbly.step_pace < calm.step_pace * 0.8, "leaning toward the edge slows you (%.2f vs %.2f)" % [wobbly.step_pace, calm.step_pace])
+	var held := SlackGait.new()
+	held.p = 0.5
+	held.drive(0.1, 0.7, false)
+	check(held.mode == SlackGait.Mode.HOVER and is_equal_approx(held.p, 0.5), "a stall mid-step hovers the foot over the line")
+	held.p = 0.95
+	held.drive(0.1, 0.7, false)
+	check(held.mode == SlackGait.Mode.SETTLE, "and between steps you just settle")
+	# the state drives it: wobbling makes you timid, and you can step back
+	var s := SlacklineState.new(5, "camp4")
+	for i in 240:
+		s.step(DT, balance(s))
+	check(s.gait.steps >= 4 and s.progress > 0.05, "a walk takes steps (%d)" % s.gait.steps)
+	var at := s.progress
+	var pts := s.score
+	for i in 120:
+		s.step(DT, balance(s), true)
+	check(s.progress < at and s.backing, "holding back walks you backwards")
+	var back_pts := s.score
+	var edge := s.progress
+	for i in 600:
+		s.step(DT, balance(s))
+		if s.progress > at or s.status != SlacklineState.Status.WALKING:
+			break
+	check(s.score - back_pts < 90 or s.progress < at + 0.01, "ground you've already covered scores nothing twice")
+	check(back_pts >= pts - 1, "stepping back doesn't cost points")
+	check(edge >= 0.0, "you can't go back past the tree")
+	var tree := SlacklineState.new(6, "short")
+	for i in 600:
+		tree.step(DT, balance(tree), true)
+	check(tree.progress == 0.0 and tree.status == SlacklineState.Status.WALKING, "at the first tree there's no going back")
 
 
 func test_rules() -> void:
@@ -179,6 +269,120 @@ func test_flow_and_tricks() -> void:
 		run(r, balance, true)
 		most = maxi(most, r.tricks_landed)
 	check(most > 2 and most <= int(1.0 / SlacklineState.TRICK_SPACING) + 1, "a line holds a handful of tricks, not endless ones (%d)" % most)
+
+
+## One trick on a fresh state, attempted by [param pilot] from a calm start.
+## Returns true if it landed.
+static func try_trick(id: String, line_id: String, seed: int, pilot: Callable) -> bool:
+	var s := SlacklineState.new(seed, line_id)
+	s.progress = 0.3
+	s.lean = 0.0
+	s.lean_speed = 0.0
+	s.steady_time = 0.0
+	for i in SlacklineState.TRICKS.size():
+		if SlacklineState.TRICKS[s.next_trick % SlacklineState.TRICKS.size()].id == id:
+			break
+		s.next_trick += 1
+	if not s.start_trick():
+		return false
+	for i in int(6.0 / DT):
+		s.step(DT, pilot.call(s))
+		if s.trick.is_empty() or s.status != SlacklineState.Status.WALKING:
+			break
+	return s.tricks_landed == 1
+
+
+func test_static_tricks() -> void:
+	# the dynamic tricks (bounces, jumps, surf) have their own test and keys
+	var tricks := SlacklineState.TRICKS.filter(func(t: Dictionary) -> bool: return str(t.get("kind", "static")) != "dynamic")
+	var ids := tricks.map(func(t: Dictionary) -> String: return t.id)
+	check(ids.size() >= 9 and ids.size() == ids.duplicate().filter(func(i: String) -> bool: return ids.count(i) == 1).size(), "nine or more tricks, none repeated (%d)" % ids.size())
+	for want in ["drop_knee", "sit", "one_foot", "foot_plant", "kneel_free", "buddha", "exposure", "lie_down"]:
+		check(want in ids, "the trick list has %s" % want)
+	var all_ok := true
+	for t: Dictionary in tricks:
+		if str(t.get("kind", "")) != "static" or not t.has("pose") or float(t.time) <= 0.0 or int(t.points) <= 0:
+			all_ok = false
+	check(all_ok, "every trick says what kind it is and which pose it wears")
+	# a steady pilot lands every trick on the short line... except the ones that need height
+	for t: Dictionary in tricks:
+		var line := "camp4" if int(t.get("min_meters", 0)) > 10 else "short"
+		var wins := 0
+		for seed in 10:
+			if try_trick(t.id, line, seed, balance):
+				wins += 1
+		check(wins >= 7, "%s lands for a steady hand (%d/10)" % [t.name, wins])
+	# harder tricks ask more: a half-hearted pilot (weaker pushes) loses the hard ones first
+	var lazy := func(s: SlacklineState) -> float: return balance(s) * 0.3
+	var easy := 0
+	var hard := 0
+	for seed in 20:
+		if try_trick("drop_knee", "camp4", seed, lazy):
+			easy += 1
+		if try_trick("lie_down", "camp4", seed, lazy):
+			hard += 1
+	check(easy > hard, "a drop knee is easier to hold than lying down (%d vs %d of 20)" % [easy, hard])
+	var by_points := tricks.duplicate()
+	by_points.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.points) < int(b.points))
+	check(by_points[0].id == "drop_knee" and by_points[-1].id == "lie_down", "the drop knee pays least and lying down most")
+	# some tricks want a high line
+	var lo := SlacklineState.new(1, "short")
+	lo.progress = 0.3
+	for i in tricks.size():
+		check(lo.next_trick_info().get("min_meters", 0) <= 10, "the short line never picks a trick that needs height (%s)" % lo.next_trick_info().id)
+		lo.pick_trick(1)
+	var hi := SlacklineState.new(1, "long")
+	var seen := {}
+	for i in tricks.size():
+		seen[hi.next_trick_info().id] = true
+		hi.pick_trick(1)
+	check(seen.size() == tricks.size(), "the long line offers every trick (%d)" % seen.size())
+	# up and down choose the trick, in both directions, and start_trick does the chosen one
+	var pick := SlacklineState.new(2, "camp4")
+	var first := str(pick.next_trick_info().id)
+	var second := str(pick.pick_trick(1).id)
+	check(second != first and str(pick.pick_trick(-1).id) == first, "picking steps forward and back through the tricks")
+	pick.pick_trick(-1)
+	var last_id := str(pick.next_trick_info().id)
+	check(last_id == str(tricks[-1].id), "picking backward from the first wraps to the last")
+	pick.progress = 0.3
+	check(pick.start_trick() and str(pick.trick.id) == last_id, "E does the trick you picked")
+	# the same trick twice running pays less
+	var rep := SlacklineState.new(3, "camp4")
+	rep.progress = 0.3
+	rep.steady_time = 0.0
+	rep.start_trick()
+	while not rep.trick.is_empty():
+		rep.step(DT, balance(rep))
+	var first_pay := rep.trick_points
+	rep._trick_rest = 0.0
+	rep._trick_from = 0.0
+	rep.next_trick = 0
+	rep.progress = 0.4
+	rep.take_events()
+	var flow_now := rep.flow()
+	rep.start_trick()
+	while not rep.trick.is_empty():
+		rep.step(DT, balance(rep))
+	var again := rep.trick_points - first_pay
+	var paid := rep.take_events().filter(func(e: Dictionary) -> bool: return e.kind == "trick")
+	check(rep.tricks_landed == 2 and not paid.is_empty() and paid[-1].repeat and again <= int(150 * SlacklineState.REPEAT_PAYS) * maxi(flow_now, rep.flow()),
+		"landing the same trick again pays less (%d then %d)" % [first_pay, again])
+	# every pose is something to draw, and starts and ends standing
+	for t: Dictionary in tricks:
+		var id := str(t.id)
+		var mid := SlackTrickPoses.pose(id, 0.5)
+		var start := SlackTrickPoses.pose(id, 0.0)
+		var end := SlackTrickPoses.pose(id, 1.0)
+		check(not mid.is_empty() and not SlackTrickPoses.held(id, 0.5, 0.0).is_empty(), "%s has a pose" % id)
+		check(is_equal_approx(float(start.drop), 0.0) and is_equal_approx(float(end.drop), 0.0) and SlackTrickPoses.envelope(0.0) == 0.0 and SlackTrickPoses.envelope(1.0) == 0.0 and SlackTrickPoses.envelope(0.5) == 1.0,
+			"%s eases in from standing and out again" % id)
+	var sit := SlackTrickPoses.pose("buddha", 0.5)
+	check(float(sit.drop) > 18.0, "a Buddha sit rests on the line, well below standing")
+	check(float(SlackTrickPoses.pose("lie_down", 0.7).roll) > 1.2, "lying down rolls the body flat")
+	check(float(SlackTrickPoses.pose("lie_down", 0.0).roll) == 0.0, "and starts upright")
+	var turned := SlackTrickPoses.pose("turnaround", 0.8)
+	check(float(turned.yaw) < -0.5, "a turnaround ends facing the other way")
 
 
 func test_medals() -> void:

@@ -6,7 +6,8 @@ extends Node
 ## (not --headless). Environment:
 ##   SHOT_HOURS   comma-separated game hours to shoot at (default 12)
 ##   SHOT_ONLY    comma-separated moments to shoot (default all): select,
-##                ready, walk, tip, trick, fall, result, gust, travel
+##                ready, walk, tip, trick, fall, result, gust, travel, ripple
+##   SHOT_WEATHER clear, overcast, rain or snow (default: today's own)
 ##   SHOT_DIR     folder for the PNGs (default user://)
 ## Run: SHOT_HOURS=12,19,23 godot --path . res://tools/shots/slackline_shot.tscn
 
@@ -24,6 +25,15 @@ func _ready() -> void:
 	Perks.start_new_game()
 	Gear.owned = {"climbing_shoes": 1, "chalk_bag": 1}
 	GameClock.paused = true
+	match _env("SHOT_WEATHER", ""):
+		"clear":
+			SlacklineLight.override = {"clouds": 0.05}
+		"overcast":
+			SlacklineLight.override = {"clouds": 0.9}
+		"rain":
+			SlacklineLight.override = {"rain": 0.8, "clouds": 1.0}
+		"snow":
+			SlacklineLight.override = {"snow": 0.8, "clouds": 1.0}
 	var only := _env("SHOT_ONLY", "select,ready,walk,tip,trick,fall,result,gust,travel").split(",")
 	for hour in _env("SHOT_HOURS", "12").split(","):
 		GameClock.minutes = int(hour) * 60
@@ -82,8 +92,25 @@ func _shoot(moment: String, hour: String) -> void:
 				game._on_event({"kind": "fell", "side": 1})
 				game._fall_t = 0.55
 			game.set_process(false)
+			game._world.queue_redraw()
 			game._canvas.queue_redraw()
 			await _frames(4)
+		"ripple":
+			# a hard landing: the line is knocked down, then ripples and settles
+			game.begin("camp4")
+			game.go()
+			_walk_to(game, 0.42)
+			game.set_process(false)
+			game._rig.pluck(0.42, 1.8)
+			var seen := 0.0
+			for t in [0.08, 0.3, 0.6, 1.0]:
+				while seen < t:
+					game._rig_update(DT)
+					seen += DT
+				game._world.queue_redraw()
+				game._canvas.queue_redraw()
+				await _frames(3)
+				_save(_env("SHOT_DIR", "user://"), "slackline_ripple%d_%s" % [int(t * 100), hour])
 		"result":
 			game.begin("camp4")
 			game.go()
@@ -95,6 +122,7 @@ func _shoot(moment: String, hour: String) -> void:
 			_walk_to(game, 0.6, true)
 			game._popups.clear()
 			game.set_process(false)
+			game._world.queue_redraw()
 			game._canvas.queue_redraw()
 			await _frames(4)
 		"gust":
@@ -107,9 +135,10 @@ func _shoot(moment: String, hour: String) -> void:
 				game._ambient(DT)
 				game._fx.update(DT)
 			game.set_process(false)
+			game._world.queue_redraw()
 			game._canvas.queue_redraw()
 			await _frames(4)
-	_save(_env("SHOT_DIR", "user://"), "slackline_%s_%s" % [moment, hour])
+	_save(_env("SHOT_DIR", "user://"), "slackline_%s_%s%s" % [moment, hour, "" if _env("SHOT_WEATHER", "") == "" else "_" + _env("SHOT_WEATHER", "")])
 	game.queue_free()
 	QuestLog.start_new_game()
 	Perks.start_new_game()
@@ -134,6 +163,9 @@ func _walk_to(game: SlacklineMinigame, to: float, tricks := false) -> void:
 			break
 	game._shown_score = s.score
 	game._ghost = s.lean
+	# let the webbing settle into the V under the walker (the shot never ticks)
+	for i in 90:
+		game._rig_update(DT)
 
 
 func _frames(n: int) -> void:
