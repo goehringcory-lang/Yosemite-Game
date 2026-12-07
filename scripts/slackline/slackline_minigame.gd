@@ -26,6 +26,7 @@ signal finished(walked: bool)
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const HUD := preload("res://scripts/slackline/slackline_hud.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
+const FEEL := preload("res://scripts/slackline/slackline_feel.gd")
 
 enum Phase { SELECT, READY, WALK, FALL, RESULT }
 
@@ -88,7 +89,11 @@ var prize_now := false
 ## empty at Camp 4.
 var travel: Dictionary = {}
 
+## The backdrop, trees, line and people (so the camera can move them) and the
+## HUD over it (which stays put).
+var _world: Control
 var _canvas: Control
+var _feel: SlacklineFeel
 var _phase := Phase.SELECT
 var _seed := -1
 var _time := 0.0
@@ -159,6 +164,12 @@ func _ready() -> void:
 	layer = 20
 	UiScale.layer(self)
 	add_to_group("climb_screen") # Sound treats it like the climbing screen
+	_world = Control.new()
+	UiScale.fit(_world)
+	_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_world.draw.connect(_draw_world)
+	add_child(_world)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -188,6 +199,9 @@ func _ready() -> void:
 	line_id = SlacklineState.LINES[_chosen].id
 	state = SlacklineState.new(_seed, line_id)
 	Sound.play("ui_open")
+	_feel = FEEL.new()
+	add_child(_feel)
+	_feel.start(self)
 	if is_travel():
 		begin(SlacklineState.TRAVEL)
 
@@ -274,6 +288,7 @@ func begin(id := "") -> bool:
 	_set_phase(Phase.READY)
 	Sound.play("ui_select")
 	Sound.play("slack_twang", -6.0, 0.05, 1.2)
+	_feel.on_begin()
 	if attempts == 1 or _rng.randf() < 0.4:
 		_say("start")
 	# the first visits, a card names the lean and the trick (Lessons)
@@ -316,6 +331,8 @@ func _process(delta: float) -> void:
 		c.cheer = maxf(0.0, c.cheer - delta)
 		c.gasp = maxf(0.0, c.gasp - delta)
 	_ambient(delta)
+	_feel.update(delta)
+	_feel.apply(_world)
 	match _phase:
 		Phase.READY:
 			if _phase_age >= READY_TIME:
@@ -331,6 +348,7 @@ func _process(delta: float) -> void:
 			_tally()
 	_edges_clock(delta)
 	_shown_score = move_toward(_shown_score, float(state.score), maxf(400.0, absf(state.score - _shown_score) * 6.0) * delta)
+	_world.queue_redraw()
 	_canvas.queue_redraw()
 
 
@@ -365,7 +383,7 @@ func _walk(delta: float) -> void:
 	var target := EDGE_SLOWMO if absf(state.lean) > SlacklineState.EDGE else 1.0
 	_slowmo = move_toward(_slowmo, target, delta * 4.0)
 	# the Timing assist (Settings) slows the whole walk, sway and all
-	var dt := delta * _slowmo * Settings.pace()
+	var dt := delta * _slowmo * Settings.pace() * _feel.time_scale()
 	var before := state.progress
 	state.step(dt, _push, Input.is_action_pressed("move_down"))
 	_balance.step(dt, state.lean, _push)
@@ -380,7 +398,7 @@ func _walk(delta: float) -> void:
 	for g in state.gait.take_events():
 		if g.kind == "plant":
 			_bounce = 1.0
-			Sound.play("step_wood", -17.0, 0.12, 0.85 + 0.3 * minf(state.gait.step_pace, 1.0))
+			_feel.on_step()
 	_bounce = maxf(0.0, _bounce - delta * 5.0)
 	_quiver = maxf(0.0, _quiver - delta * 2.0)
 	for e in state.take_events():
@@ -391,6 +409,7 @@ func _walk(delta: float) -> void:
 ## crowd.
 func _on_event(e: Dictionary) -> void:
 	var at := feet() + Vector2(0, -52)
+	_feel.on_event(e)
 	match str(e.kind):
 		"buck":
 			_quiver = 1.0
@@ -410,7 +429,7 @@ func _on_event(e: Dictionary) -> void:
 				c.gasp = 0.6
 		"close_call":
 			_catch_age = 0.0
-			_popup("Close call! +%d" % SlacklineState.CLOSE_CALL_POINTS, UI.WARN, at, false)
+			_popup("Close call! +%d" % SlacklineState.CLOSE_CALL_POINTS, UI.WARN, _feel.to_screen(at), false)
 			_score_pulse = 1.0
 			Sound.play("climb_crux", -6.0, 0.02, 0.9)
 			_cheer(0.9)
@@ -424,15 +443,15 @@ func _on_event(e: Dictionary) -> void:
 			_streak += 1
 			_streak_age = 0.0
 			_trick_log[str(e.name)] = int(_trick_log.get(str(e.name), 0)) + 1
-			_popup("%s!" % e.name + (" x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else ""), UI.GOLD, at, true)
-			_popup("+%d" % e.points, UI.CREAM, at + Vector2(0, 14), false)
+			_popup("%s!" % e.name + (" x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else ""), UI.GOLD, _feel.to_screen(at), true)
+			_popup("+%d" % e.points, UI.CREAM, _feel.to_screen(at + Vector2(0, 14)), false)
 			_score_pulse = 1.0
 			_fx.chalk(feet() + Vector2(0, -20), 10)
 			Sound.play("climb_crux", -3.0)
 			_cheer(1.2)
 			_say("trick", e.name)
 		"trick_fail":
-			_popup("Bailed the %s" % str(e.name).to_lower(), UI.INK_SOFT, at, false)
+			_popup("Bailed the %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)
 			_streak = 0
 		"milestone":
 			if int(e.quarter) == 2:
@@ -472,10 +491,10 @@ func _on_event(e: Dictionary) -> void:
 				Sound.play("slack_twang", -10.0, 0.08)
 				Rumble.play("buck", 0.3 + impact * 0.3)
 		"big_air":
-			_popup("Big air! +%d" % int(e.points), UI.GOLD, at, false)
+			_popup("Big air! +%d" % int(e.points), UI.GOLD, _feel.to_screen(at), false)
 			_score_pulse = 1.0
 		"too_low":
-			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, at, false)
+			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)
 
 
 ## The far tree: the line's walked. Scores it, and the first time on the
@@ -744,8 +763,10 @@ func feet() -> Vector2:
 	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip + _weight * 3.0)
 
 
-func _draw_screen() -> void:
-	var ci := _canvas
+## The painted scene: backdrop, trees, line, walker, crowd and weather. It is
+## the Control the camera (SlacklineFeel) moves.
+func _draw_world() -> void:
+	var ci := _world
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
 	ci.draw_texture(_back_tex, Vector2.ZERO)
 	_draw_clouds(ci)
@@ -769,6 +790,11 @@ func _draw_screen() -> void:
 	_draw_night(ci)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_speech(ci)
+
+
+## The overlays: callouts, the meter and plates, and the cards.
+func _draw_screen() -> void:
+	var ci := _canvas
 	if _phase != Phase.SELECT:
 		HUD.popups(ci, _popups)
 	match _phase:
