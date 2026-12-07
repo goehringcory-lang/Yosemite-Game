@@ -29,6 +29,12 @@ var tint := Color.WHITE
 
 var _bake: SubViewport
 var _canvas: _Canvas
+## A solid white copy of the figure's shape (for rim light and tints), made
+## on the GPU from the bake the first time someone asks for it.
+var _sil: SubViewport
+var _sil_rect: TextureRect
+
+const SIL_SHADER := "shader_type canvas_item;\nvoid fragment() { COLOR = vec4(1.0, 1.0, 1.0, texture(TEXTURE, UV).a); }"
 
 
 class _Canvas extends Node2D:
@@ -66,6 +72,9 @@ func set_density(d: int) -> void:
 	if _bake == null:
 		return
 	_bake.size = Vector2i(BOX * density)
+	if _sil != null:
+		_sil.size = _bake.size
+		_sil_rect.size = Vector2(_bake.size)
 	painter.k = float(density)
 	painter.origin = FEET * density
 	_canvas.queue_redraw()
@@ -94,3 +103,33 @@ func draw_at(ci: CanvasItem, at: Vector2, modulate_with := Color.WHITE) -> void:
 		return
 	var snapped := (at * density).round() / density
 	ci.draw_texture_rect(tex, Rect2(snapped - FEET, BOX), false, modulate_with * tint)
+
+
+## The rect [method draw_at] fills for feet at [param at].
+func rect_at(at: Vector2) -> Rect2:
+	var snapped := (at * density).round() / density
+	return Rect2(snapped - FEET, BOX)
+
+
+## The figure's shape in flat white, the same size as [method texture]; null
+## before the figure is in the tree.
+func silhouette() -> Texture2D:
+	if _bake == null:
+		return null
+	if _sil == null:
+		_sil = SubViewport.new()
+		_sil.transparent_bg = true
+		_sil.disable_3d = true
+		_sil.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_sil.size = _bake.size
+		_sil_rect = TextureRect.new()
+		_sil_rect.texture = _bake.get_texture()
+		_sil_rect.size = Vector2(_bake.size)
+		var sh := Shader.new()
+		sh.code = SIL_SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		_sil_rect.material = mat
+		_sil.add_child(_sil_rect)
+		add_child(_sil)
+	return _sil.get_texture()

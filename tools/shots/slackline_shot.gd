@@ -7,6 +7,7 @@ extends Node
 ##   SHOT_HOURS   comma-separated game hours to shoot at (default 12)
 ##   SHOT_ONLY    comma-separated moments to shoot (default all): select,
 ##                ready, walk, tip, trick, fall, result, gust, travel
+##   SHOT_WEATHER clear, overcast, rain or snow (default: today's own)
 ##   SHOT_DIR     folder for the PNGs (default user://)
 ## Run: SHOT_HOURS=12,19,23 godot --path . res://tools/shots/slackline_shot.tscn
 
@@ -24,6 +25,15 @@ func _ready() -> void:
 	Perks.start_new_game()
 	Gear.owned = {"climbing_shoes": 1, "chalk_bag": 1}
 	GameClock.paused = true
+	match _env("SHOT_WEATHER", ""):
+		"clear":
+			SlacklineLight.override = {"clouds": 0.05}
+		"overcast":
+			SlacklineLight.override = {"clouds": 0.9}
+		"rain":
+			SlacklineLight.override = {"rain": 0.8, "clouds": 1.0}
+		"snow":
+			SlacklineLight.override = {"snow": 0.8, "clouds": 1.0}
 	var only := _env("SHOT_ONLY", "select,ready,walk,tip,trick,fall,result,gust,travel").split(",")
 	for hour in _env("SHOT_HOURS", "12").split(","):
 		GameClock.minutes = int(hour) * 60
@@ -109,7 +119,7 @@ func _shoot(moment: String, hour: String) -> void:
 			game.set_process(false)
 			game._canvas.queue_redraw()
 			await _frames(4)
-	_save(_env("SHOT_DIR", "user://"), "slackline_%s_%s" % [moment, hour])
+	_save(_env("SHOT_DIR", "user://"), "slackline_%s_%s%s" % [moment, hour, "" if _env("SHOT_WEATHER", "") == "" else "_" + _env("SHOT_WEATHER", "")])
 	game.queue_free()
 	QuestLog.start_new_game()
 	Perks.start_new_game()
