@@ -74,7 +74,7 @@ func test_painted_as_shipped() -> void:
 		check(str(mine.get(key)) == str(Looks.PLAYER[key]), "the first option of every part is the shipped look (%s)" % key)
 	var sheet := CharacterSheet.with_breath(FigurePainter.paint(mine))
 	check(_differences(sheet, _image(PlayerLook.DEFAULT_SHEET)) == 0, "the walking sheet painted in the game is the shipped one, pixel for pixel")
-	var faces := Palette32.snap(PortraitPainter.new().strip(mine, "player"))
+	var faces := PersonPass.snap(PortraitPainter.new().strip(mine, "player"))
 	check(_differences(faces, _image(PlayerLook.DEFAULT_FACES)) == 0, "and so are the four faces of the portrait")
 	var wren := FigurePainter.paint(Looks.LOOKS.wren_alvarez)
 	# (the cast's sheets have the breathing column added in among them: the
@@ -103,7 +103,7 @@ func test_options() -> void:
 				PlayerLook.set_choice("hat", PlayerLook.part("hat").options.size() - 1)
 			PlayerLook.set_choice(part.id, i)
 			sheets.append(FigurePainter.paint(PlayerLook.look()))
-			faces.append(Palette32.snap(portraits.paint(PlayerLook.look(), "player")))
+			faces.append(PersonPass.snap(portraits.paint(PlayerLook.look(), "player")))
 		var same := PackedStringArray()
 		for i in part.options.size():
 			for j in range(i + 1, part.options.size()):
