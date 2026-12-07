@@ -154,6 +154,20 @@ func _init() -> void:
 	# Your headlamp's button (PlayerHeadlamp): a small plastic switch pressed
 	# and let go, on as dark falls and off at dawn.
 	_save("headlamp_click", _headlamp_click(233), RATE_FX, -11.0)
+	# The slackline's own feel (SlacklineFeel): webbing creaking under load, a
+	# hum that builds with the tension, footfalls on the line, breath, the
+	# ratchet, a landing, and pines. From seeds of their own (700+).
+	_save("slack_hum", _slack_hum(700), RATE_BED, -12.0)
+	_save("slack_pines", _slack_pines(701), RATE_BED, -13.0)
+	_save("slack_ratchet", _slack_ratchet(702), RATE_FX, -9.0)
+	_save("slack_thud", _slack_thud(703), RATE_FX, -6.0)
+	_save("slack_save", _slack_save(704), RATE_FX, -9.0)
+	_save("slack_stick", _slack_stick(705), RATE_FX, -9.0)
+	for i in 3:
+		_save("slack_creak_%d" % (i + 1), _slack_creak(710 + i), RATE_FX, -14.0)
+		_save("slack_step_%d" % (i + 1), _slack_step(715 + i), RATE_FX, -12.0)
+	for i in 2:
+		_save("slack_breath_%d" % (i + 1), _slack_breath(720 + i), RATE_FX, -17.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -1748,4 +1762,135 @@ func _snow_slump(seed_value: int) -> PackedFloat32Array:
 		var t := float(i) / RATE_FX - at
 		buf[i] += tail[i] * (exp(-t / 0.25) if t > 0.0 else 0.0)
 	_distance(buf, RATE_FX, 2200.0)
+	return buf
+
+
+# ------------------------------------------------------------------ slackline feel
+
+## Webbing stretching and settling under a body: a stick-slip squeal (a tone
+## that jitters as the strap grabs and lets go) over a soft rub of noise.
+func _slack_creak(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var dur := _rng.randf_range(0.38, 0.55)
+	var buf := _buf(dur, RATE_FX)
+	var f0 := _rng.randf_range(150.0, 230.0)
+	var phase := 0.0
+	var jitter := 0.0
+	for i in buf.size():
+		var t := float(i) / buf.size()
+		if i % 220 == 0:
+			jitter = _rng.randf_range(-0.12, 0.12)
+		var freq := lerpf(f0, f0 * 1.35, t) * (1.0 + jitter)
+		phase += TAU * freq / RATE_FX
+		var env := sin(PI * t) * (0.6 + 0.4 * sin(t * 37.0))
+		var saw := fmod(phase / TAU, 1.0) * 2.0 - 1.0
+		buf[i] += (saw * 0.5 + sin(phase * 3.0) * 0.25) * env * 0.35
+	_add_noise(buf, RATE_FX, 0.04, 1400.0, 200.0)
+	_envelope(buf, 0.03, RATE_FX)
+	return buf
+
+
+## The webbing humming under load: a low drone with a slow flutter, seamless.
+## The screen raises its volume and pitch with the lean.
+func _slack_hum(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(4.0, 0.5, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		for i in buf.size():
+			var t := float(i) / rate
+			var flutter := 1.0 + 0.04 * sin(TAU * 5.0 * t)
+			buf[i] += (sin(TAU * 98.0 * t) * 0.5 + sin(TAU * 196.0 * flutter * t) * 0.3 + sin(TAU * 294.0 * t) * 0.12) * (0.8 + 0.2 * sin(TAU * 0.5 * t))
+		_add_noise(buf, rate, 0.015, 500.0, 60.0)
+		)
+
+
+## Wind high in the pines over the clearing: slow swells with a needly hiss.
+func _slack_pines(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(24.0, 2.5, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var gust := _gusts(buf.size(), rate, 4.0, 0.2)
+		_add_breeze(buf, rate, gust, 0.5, 0.09, 900.0, 1300.0)
+		_add_leaves(buf, rate, gust, 0.3, 0.02)
+		)
+
+
+## A foot set down on webbing: a dull pat and the strap taking the weight.
+func _slack_step(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.3, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[96.0 * _rng.randf_range(0.92, 1.1), 1.0], [192.0, 0.4]], 0.05, 0.9)
+	_add_click(buf, RATE_FX, 0.0, 0.01, 0.35, 900.0)
+	_add_ping(buf, RATE_FX, 0.01, [[232.0, 0.5], [350.0, 0.2]], 0.06, 0.18)
+	return buf
+
+
+## A breath in through the nose and a long breath out.
+func _slack_breath(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(1.1, RATE_FX)
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(buf.size())
+	gain.resize(buf.size())
+	for i in buf.size():
+		var t := float(i) / buf.size()
+		var inhale := sin(PI * clampf(t / 0.35, 0.0, 1.0)) if t < 0.35 else 0.0
+		var exhale := sin(PI * clampf((t - 0.4) / 0.6, 0.0, 1.0)) if t >= 0.4 else 0.0
+		center[i] = 1300.0 if t < 0.35 else 800.0
+		gain[i] = inhale * 0.18 + exhale * 0.3
+	_add_band_noise(buf, RATE_FX, center, 0.8, gain)
+	return buf
+
+
+## The ratchet cranking the webbing tight: clicks that slow as the tension
+## rises, with the steel ringing a little.
+func _slack_ratchet(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.9, RATE_FX)
+	var at := 0.02
+	var gap := 0.07
+	for k in 8:
+		_add_click(buf, RATE_FX, at, 0.006, 0.9, 5200.0)
+		_add_ping(buf, RATE_FX, at, [[1900.0, 0.5], [3100.0, 0.25]], 0.008, 0.35)
+		at += gap
+		gap *= 1.16
+	_add_ping(buf, RATE_FX, at, [[110.0, 1.0], [220.0, 0.4]], 0.08, 0.7)
+	return buf
+
+
+## Landing in the dirt off the line: a body thump, a scuff of dust, and the
+## webbing swinging back.
+func _slack_thud(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.6, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[58.0, 1.0], [96.0, 0.5]], 0.07, 1.0)
+	_add_noise(buf, RATE_FX, 0.2, 700.0, 80.0, 0, int(0.18 * RATE_FX))
+	_add_click(buf, RATE_FX, 0.0, 0.015, 0.6, 1200.0)
+	_add_ping(buf, RATE_FX, 0.12, [[73.0, 0.6], [146.0, 0.3]], 0.1, 0.5)
+	return buf
+
+
+## Catching yourself at the edge: a sharp breath in, the webbing groaning back.
+func _slack_save(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.55, RATE_FX)
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(buf.size())
+	gain.resize(buf.size())
+	for i in buf.size():
+		var t := float(i) / buf.size()
+		center[i] = lerpf(1800.0, 700.0, t)
+		gain[i] = sin(PI * minf(t * 1.8, 1.0)) * 0.3 * (1.0 - t)
+	_add_band_noise(buf, RATE_FX, center, 0.9, gain)
+	_add_tone(buf, RATE_FX, 0.04, 0.4, 190.0, 125.0, 0.22, 0.6)
+	return buf
+
+
+## A trick stuck: a firm pat on the line and a bright little ring.
+func _slack_stick(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.5, RATE_FX)
+	_add_ping(buf, RATE_FX, 0.0, [[104.0, 1.0], [208.0, 0.4]], 0.06, 0.8)
+	_add_click(buf, RATE_FX, 0.0, 0.008, 0.4, 1600.0)
+	_add_ping(buf, RATE_FX, 0.03, [[880.0, 0.5], [1320.0, 0.3], [1760.0, 0.15]], 0.12, 0.35)
 	return buf
