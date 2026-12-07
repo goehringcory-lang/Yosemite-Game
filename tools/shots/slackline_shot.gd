@@ -6,7 +6,7 @@ extends Node
 ## (not --headless). Environment:
 ##   SHOT_HOURS   comma-separated game hours to shoot at (default 12)
 ##   SHOT_ONLY    comma-separated moments to shoot (default all): select,
-##                ready, walk, trick, fall, result, gust, travel
+##                ready, walk, tip, trick, fall, result, gust, travel
 ##   SHOT_WEATHER clear, overcast, rain or snow (default: today's own)
 ##   SHOT_DIR     folder for the PNGs (default user://)
 ## Run: SHOT_HOURS=12,19,23 godot --path . res://tools/shots/slackline_shot.tscn
@@ -34,7 +34,7 @@ func _ready() -> void:
 			SlacklineLight.override = {"rain": 0.8, "clouds": 1.0}
 		"snow":
 			SlacklineLight.override = {"snow": 0.8, "clouds": 1.0}
-	var only := _env("SHOT_ONLY", "select,ready,walk,trick,fall,result,gust,travel").split(",")
+	var only := _env("SHOT_ONLY", "select,ready,walk,tip,trick,fall,result,gust,travel").split(",")
 	for hour in _env("SHOT_HOURS", "12").split(","):
 		GameClock.minutes = int(hour) * 60
 		for moment in only:
@@ -60,7 +60,7 @@ func _shoot(moment: String, hour: String) -> void:
 		"ready":
 			game.begin("camp4")
 			await _frames(30)
-		"walk", "trick", "fall":
+		"walk", "tip", "trick", "fall":
 			game.begin("camp4")
 			game.go()
 			_walk_to(game, 0.42)
@@ -69,6 +69,13 @@ func _shoot(moment: String, hour: String) -> void:
 				game.state._next_buck = SlacklineState.BUCK_WARN * 0.4
 				game.state._buck_side = 1.0
 				game.state.lean = 0.3
+				game._push = -1.0
+			elif moment == "tip":
+				# nearly off: the body cue, the edge tint and the red gauge
+				game.state._next_buck = 5.0
+				game.state.lean = 0.92
+				game.state.lean_speed = 0.0
+				game._ghost = 0.7
 				game._push = -1.0
 			elif moment == "trick":
 				game.state.lean = 0.0
