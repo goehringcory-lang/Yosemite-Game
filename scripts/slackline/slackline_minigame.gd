@@ -479,7 +479,7 @@ func _tally() -> void:
 func _input(event: InputEvent) -> void:
 	var go_key := MenuInput.confirm(event)
 	var back := event.is_action_pressed("ui_cancel")
-	var vertical := MenuInput.vertical(event) if _phase == Phase.SELECT else 0
+	var vertical := MenuInput.vertical(event) if _phase == Phase.SELECT or _phase == Phase.WALK else 0
 	if (not go_key and not back and vertical == 0) or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
@@ -502,7 +502,12 @@ func _input(event: InputEvent) -> void:
 			elif go_key:
 				go()
 		Phase.WALK:
-			if back:
+			if vertical != 0:
+				# up and down choose the trick; E does it
+				if state.trick.is_empty() and state.status == SlacklineState.Status.WALKING:
+					state.pick_trick(vertical)
+					Sound.play("ui_move", -8.0)
+			elif back:
 				# stepping off on purpose: down you hop
 				state.status = SlacklineState.Status.FELL
 				state.fell_to = -1 if state.lean < 0.0 else 1
@@ -783,11 +788,9 @@ func _pose() -> Dictionary:
 	var pose := {"hr": Vector2(16, roundf(-7 - arm)), "hl": Vector2(-16, roundf(-7 + arm)),
 		"fr": Vector2(2, 22 - step), "fl": Vector2(-2, 21 + step), "lean": 0}
 	if not state.trick.is_empty():
-		match str(state.trick.id):
-			"drop_knee":
-				pose = {"hr": Vector2(15, -12), "hl": Vector2(-15, -4), "fr": Vector2(6, 13), "fl": Vector2(-7, 14), "lean": 0}
-			"sit":
-				pose = {"hr": Vector2(9, 8), "hl": Vector2(-9, 8), "fr": Vector2(12, 6), "fl": Vector2(-12, 6), "lean": 0}
+		var held := SlackTrickPoses.legacy(str(state.trick.id), _trick_t())
+		if not held.is_empty():
+			pose = held.pose
 	return pose
 
 
@@ -795,15 +798,12 @@ func _pose() -> Dictionary:
 func _crouch() -> float:
 	if state.trick.is_empty():
 		return 0.0
-	var t := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-	var depth := 0.0
-	match str(state.trick.id):
-		"drop_knee":
-			depth = 8.0
-		"sit":
-			depth = 15.0
-	# down quickly, hold, back up at the end
-	return depth * minf(minf(t * 5.0, 1.0), minf((1.0 - t) * 5.0, 1.0))
+	return float(SlackTrickPoses.legacy(str(state.trick.id), _trick_t()).get("crouch", 0.0))
+
+
+## How far through its time the trick in progress is, 0..1.
+func _trick_t() -> float:
+	return clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
 
 
 func _draw_walker(ci: CanvasItem) -> void:
@@ -815,18 +815,24 @@ func _draw_walker(ci: CanvasItem) -> void:
 		at.y += (1.0 - up) * 10.0
 		pose = ClimbSprites.blend_pose(ClimbSprites.stand_pose(), pose, up)
 	var crouch := _crouch()
-	if crouch > 0.0:
-		pose = ClimbSprites.blend_pose(_pose_standing(), pose, crouch / maxf(crouch, 8.0))
 	var flip := 1.0
-	if not state.trick.is_empty() and state.trick.id == "turnaround":
-		flip = cos(clampf(state.trick_age / float(state.trick.time), 0.0, 1.0) * TAU)
+	var roll := 0.0
+	if not state.trick.is_empty():
+		var held := SlackTrickPoses.legacy(str(state.trick.id), _trick_t())
+		flip = float(held.get("flip", 1.0))
+		roll = float(held.get("angle", 0.0))
 		if absf(flip) < 0.15:
 			flip = 0.15 * signf(flip if flip != 0.0 else 1.0)
 	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y))
 	var tex := ClimbSprites.climber(pose, _kit)
-	var angle := 0.0 if state.status == SlacklineState.Status.WALKED else state.lean * 0.6
-	ci.draw_set_transform(at.round() + Vector2(0, 0) + _shake_offset(), angle, Vector2(flip, 1.0))
-	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + crouch))
+	var angle := 0.0 if state.status == SlacklineState.Status.WALKED else state.lean * 0.6 + roll
+	if absf(roll) > 0.01:
+		# lying back: the body turns about the hips, which rest on the line
+		ci.draw_set_transform((at + Vector2(0, -22.0 + crouch)).round() + _shake_offset(), angle, Vector2(flip, 1.0))
+		ci.draw_texture(tex, -ClimbSprites.ORIGIN)
+	else:
+		ci.draw_set_transform(at.round() + _shake_offset(), angle, Vector2(flip, 1.0))
+		ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + crouch))
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
 	_headlamp(ci, at + Vector2(sin(angle) * 36.0, -36.0 + crouch))
 
