@@ -28,6 +28,7 @@ const HUD := preload("res://scripts/slackline/slackline_hud.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
 const FEEL := preload("res://scripts/slackline/slackline_feel.gd")
 const LIGHT := preload("res://scripts/slackline/slackline_light.gd")
+const RIG := preload("res://scripts/slackline/slackline_rig.gd")
 
 enum Phase { SELECT, READY, WALK, FALL, RESULT }
 
@@ -103,6 +104,9 @@ var _chosen := 1
 var _push := 0.0
 var _ghost := 0.0
 var _bounce := 0.0
+## How the webbing hangs and moves, and the hardware and trees it is strung to.
+var _rig := RIG.new()
+var _last_quiver := 0.0
 var _quiver := 0.0
 var _shake := 0.0
 var _fall_t := 0.0
@@ -200,6 +204,7 @@ func _ready() -> void:
 	_chosen = _first_choice()
 	line_id = SlacklineState.LINES[_chosen].id
 	state = SlacklineState.new(_seed, line_id)
+	_rig_update(0.0)
 	Sound.play("ui_open")
 	_feel = FEEL.new()
 	add_child(_feel)
@@ -271,6 +276,8 @@ func begin(id := "") -> bool:
 	state = SlacklineState.new(_seed + attempts if _seed >= 0 else -1, line_id, travel if id == SlacklineState.TRAVEL else {})
 	_bounce = 0.0
 	_quiver = 0.0
+	_last_quiver = 0.0
+	_rig.snap()
 	_fall_t = 0.0
 	_fall_age = 0.0
 	_stepped_off = false
@@ -289,6 +296,7 @@ func begin(id := "") -> bool:
 	_trick_log = {}
 	_best_before = best_for(line_id)
 	_set_phase(Phase.READY)
+	_rig_update(0.0)
 	Sound.play("ui_select")
 	Sound.play("slack_twang", -6.0, 0.05, 1.2)
 	_feel.on_begin()
@@ -351,6 +359,7 @@ func _process(delta: float) -> void:
 		Phase.RESULT:
 			_tally()
 	_edges_clock(delta)
+	_rig_update(delta)
 	_shown_score = move_toward(_shown_score, float(state.score), maxf(400.0, absf(state.score - _shown_score) * 6.0) * delta)
 	_world.queue_redraw()
 	_canvas.queue_redraw()
@@ -402,6 +411,7 @@ func _walk(delta: float) -> void:
 	for g in state.gait.take_events():
 		if g.kind == "plant":
 			_bounce = 1.0
+			_rig.pluck(state.progress, 0.18, 0.1)
 			_feel.on_step()
 	_bounce = maxf(0.0, _bounce - delta * 5.0)
 	_quiver = maxf(0.0, _quiver - delta * 2.0)
@@ -757,14 +767,40 @@ func _line() -> Dictionary:
 
 func _anchors(l: Dictionary) -> Array[Vector2]:
 	var inset := 5.0 if _young(l) else 10.0
-	return [Vector2(float(l.span.x) + inset, l.line_y), Vector2(float(l.span.y) - inset, l.line_y)]
+	return [Vector2(float(l.span.x) + inset + _rig.anchor_dx(0), l.line_y), Vector2(float(l.span.y) - inset - _rig.anchor_dx(1), l.line_y)]
 
 
 ## Where the walker stands, in screen pixels (their feet on the line).
 func feet() -> Vector2:
 	var a := _anchors(state.line)
 	var x := lerpf(a[0].x, a[1].x, state.progress)
-	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip + _weight * 3.0)
+	return Vector2(x, float(state.line.line_y) + _rig.dip_at(state.progress) - 1.0)
+
+
+## How far below the anchors the walker's feet press the line (px), before
+## the webbing's own ripples move it.
+func _foot_dip() -> float:
+	return float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip + _weight * 3.0
+
+
+## True while somebody stands on the line (or just finished it).
+func _on_line() -> bool:
+	return _phase in [Phase.READY, Phase.WALK] or (_phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED)
+
+
+## Moves the webbing: it holds its shape, and ripples run along it from the
+## walker's steps, a buck or a landing, and settle.
+func _rig_update(delta: float) -> void:
+	var l := _line()
+	var on_line := _on_line()
+	# a quiver that has just been set is a knock on the line at the walker
+	if _quiver > _last_quiver + 0.05:
+		_rig.pluck(state.progress, 1.0)
+		_rig.sway(0.6)
+	_last_quiver = _quiver
+	_rig.anchor_h = float(ART.GROUND_Y) - float(l.line_y)
+	var wind := 1.0 if _phase == Phase.WALK and state.gusting() else 0.0
+	_rig.update(delta, float(l.sag), state.progress, _foot_dip() + 1.0 if on_line else 0.0, on_line, wind, state.sag() if on_line else 0.0)
 
 
 ## The painted scene: backdrop, trees, line, walker, crowd and weather. It is
@@ -777,13 +813,15 @@ func _draw_world() -> void:
 	_light.sky(ci, _time)
 	var l := _line()
 	_light_ground(ci, l)
+	var anchors := _anchors(l)
+	_rig.draw_shadow(ci, anchors[0], anchors[1], ART.GROUND_Y, _pal)
 	if not is_travel():
 		_draw_fire(ci)
 		_draw_crowd(ci)
 	_draw_trees(ci, l)
 	if l.id != "long" and l.id != SlacklineState.TRAVEL:
 		ci.draw_texture(_stump_tex if not walked else _stump_taken_tex, Vector2(ART.STUMP_X - 16, ART.GROUND_Y - 36))
-	var on_line := _phase in [Phase.READY, Phase.WALK] or (_phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED)
+	var on_line := _on_line()
 	_draw_webbing(ci, l, on_line)
 	if _phase == Phase.SELECT:
 		pass
@@ -929,68 +967,26 @@ func _draw_trees(ci: CanvasItem, l: Dictionary) -> void:
 	for side in 2:
 		var t: Dictionary = _trees["%s%d" % [young, side]]
 		var x: float = l.span.x if side == 0 else l.span.y
-		_light.sway_tree(ci, t.tex, Vector2(x, ART.GROUND_Y) - t.foot, _time, 2.2 if young else 3.4)
+		_rig.draw_tree(ci, t.tex, t.foot, Vector2(x, ART.GROUND_Y), side)
 
 
-## The webbing: two runs to the walker's feet (a slackline sags in a V under
-## a person), or a gentle curve when nobody's on it. A buck sends a ripple
-## down the line ahead of it, and the line quivers after.
-func _draw_webbing(ci: CanvasItem, l: Dictionary, on_line: bool) -> void:
+## The webbing and the hardware at each tree (SlacklineRig): the line hangs in
+## a V under the walker's feet, or a gentle curve when nobody's on it, and a
+## buck sends a ripple down it ahead of the shove.
+func _draw_webbing(ci: CanvasItem, l: Dictionary, _on_line_now: bool) -> void:
 	var a := _anchors(l)
-	var points := PackedVector2Array()
-	var steps := 48
-	var mid := feet() + Vector2(0, 1) if on_line else Vector2.ZERO
-	var w := state.warning() if _phase == Phase.WALK else {}
-	for i in steps + 1:
-		var u := float(i) / steps
-		var p := a[0].lerp(a[1], u)
-		if on_line:
-			var k := clampf(state.progress, 0.001, 0.999)
-			var dip := mid.y - a[0].y
-			p.y += dip * (u / k if u <= k else (1.0 - u) / (1.0 - k))
-		else:
-			var rest := float(l.sag) * 0.35
-			var fell := (_phase == Phase.FALL or _phase == Phase.RESULT) and state.status == SlacklineState.Status.FELL
-			if fell:
-				# the dip you left in it springs back, overshoots and rings down
-				var tri := u / _leave_k if u <= _leave_k else (1.0 - u) / (1.0 - _leave_k)
-				var back := SlacklineEdges.snap(_fall_age)
-				p.y += rest * sin(u * PI) * (1.0 - clampf(back, 0.0, 1.0)) + _leave_dip * tri * back
-				p.y += sin(_time * 28.0) * 2.0 * _quiver * sin(u * PI)
-			else:
-				p.y += rest * sin(u * PI)
-				if _phase == Phase.SELECT:
-					p.y += sin(_time * 2.0 + u * 6.0) * 0.6 * sin(u * PI)
-		p.y += _light.line_wind(u, _time)
-		# quiver after a buck: a standing wave that dies away
-		if on_line and _quiver > 0.0:
-			p.y += sin(u * PI * 6.0 + _time * 40.0) * 1.2 * _quiver * sin(u * PI)
-		# a ripple running toward the walker before a buck lands
-		if not w.is_empty() and w.kind == "buck":
-			var from := 0.0 if state.progress > 0.5 else 1.0
-			var at := lerpf(from, state.progress, float(w.t))
-			var d := (u - at) * 30.0
-			p.y -= 2.5 * exp(-d * d)
-		points.append(p)
-	ci.draw_polyline(points, OUTLINE, 4.0)
-	ci.draw_polyline(points, WEB, 2.0)
-	var lit := PackedVector2Array()
-	for p in points:
-		lit.append(p + Vector2(0, -0.5))
-	ci.draw_polyline(lit, WEB_LIT, 1.0)
-	# tree pro and the slings round each trunk, and the ratchet
 	var trunk := 5.0 if _young(l) else 10.0
-	for i in 2:
-		var tx: float = l.span.x if i == 0 else l.span.y
-		ci.draw_rect(Rect2(tx - trunk - 1, a[i].y - 4, trunk * 2 + 2, 7), OUTLINE)
-		ci.draw_rect(Rect2(tx - trunk, a[i].y - 3, trunk * 2, 5), PAD)
-		ci.draw_rect(Rect2(tx - trunk, a[i].y - 3, trunk * 2, 1), PAD.lightened(0.25))
-		ci.draw_rect(Rect2(tx - trunk, a[i].y - 1, trunk * 2, 2), WEB_DARK)
-	var r := points[int(12.0 / (a[1].x - a[0].x) * steps)]
-	ci.draw_rect(Rect2(r.x - 5, r.y - 4, 10, 7), OUTLINE)
-	ci.draw_rect(Rect2(r.x - 4, r.y - 3, 8, 5), STEEL)
-	ci.draw_rect(Rect2(r.x - 4, r.y - 3, 8, 1), Color("f5eee0"))
-	ci.draw_rect(Rect2(r.x + 2, r.y - 6, 2, 4), Color("b3362b"))
+	var small := _young(l)
+	var bump := {}
+	var w := state.warning() if _phase == Phase.WALK else {}
+	if not w.is_empty() and w.kind == "buck":
+		var from := 0.0 if state.progress > 0.5 else 1.0
+		bump = {"u": lerpf(from, state.progress, float(w.t)), "amp": 2.5}
+	var tx0: float = float(l.span.x) + _rig.anchor_dx(0)
+	var tx1: float = float(l.span.y) - _rig.anchor_dx(1)
+	var x_from := _rig.draw_anchor(ci, 0, tx0, trunk, a[0], _pal, small)
+	var x_to := _rig.draw_anchor(ci, 1, tx1, trunk, a[1], _pal, small)
+	_rig.draw_web(ci, a[0], a[1], x_from, x_to, _pal, bump)
 
 
 ## The pose for this moment on the line (a SlackPose): the balancing body, with
