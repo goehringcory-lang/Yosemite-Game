@@ -12,6 +12,7 @@ extends Node
 ## summer. Only the drawing changes; the scenes are never rebuilt.
 
 const FLOW_SHADER := preload("res://assets/shaders/waterfall_flow.gdshader")
+const MIST_SHADER := preload("res://assets/shaders/fall_mist.gdshader")
 
 ## Which Seasons.FALLS kind each region's fall is. Anything not listed is
 ## "yosemite".
@@ -74,6 +75,9 @@ func _ready() -> void:
 			sprite.material = mat
 			_falls.append(sprite)
 		elif art.contains("_mist_"):
+			var mist_mat := ShaderMaterial.new()
+			mist_mat.shader = MIST_SHADER
+			sprite.material = mist_mat
 			_mists.append(sprite)
 			_mist_alpha.append(sprite.modulate.a)
 	for node in region.find_children("*", "CPUParticles2D", true, false):
