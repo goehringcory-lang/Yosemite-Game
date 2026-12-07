@@ -45,7 +45,7 @@ const GOLD_QUEST := "wren_slackline"
 ## Game minutes each walk takes, warm-up and all.
 const MINUTES_PER_WALK := 10
 ## Seconds from stepping onto the line to walking.
-const READY_TIME := 1.5
+const READY_TIME := SlacklineEdges.MOUNT_TIME
 ## Time runs this much slower while you're right at the edge, so a quick
 ## hand can still save it.
 const EDGE_SLOWMO := 0.55
@@ -100,6 +100,21 @@ var _bounce := 0.0
 var _quiver := 0.0
 var _shake := 0.0
 var _fall_t := 0.0
+## The edges of balance (SlacklineEdges): seconds since you came off, how, and
+## what has already been felt (the landing); seconds since a close call; the
+## webbing's dip where you left it.
+var _fall_age := 0.0
+var _fall_ctx := {}
+var _stepped_off := false
+var _landed := false
+var _catch_age := 99.0
+var _slapped := false
+var _leave_dip := 0.0
+var _leave_k := 0.5
+## How much of your weight is on the line while you step up (0..1).
+var _weight := 0.0
+## Seconds the results card waits before it comes up (see [method _card_age]).
+var _card_hold := 0.0
 var _shown_score := 0.0
 var _score_pulse := 0.0
 var _slowmo := 1.0
@@ -240,6 +255,12 @@ func begin(id := "") -> bool:
 	_bounce = 0.0
 	_quiver = 0.0
 	_fall_t = 0.0
+	_fall_age = 0.0
+	_stepped_off = false
+	_landed = false
+	_slapped = false
+	_catch_age = 99.0
+	_leave_dip = 0.0
 	_shown_score = 0.0
 	_ghost = state.lean
 	_popups.clear()
@@ -304,12 +325,38 @@ func _process(delta: float) -> void:
 		Phase.FALL:
 			_fall_t = minf(1.0, _fall_t + delta * 2.4)
 			_quiver = maxf(0.0, _quiver - delta * 1.5)
-			if _phase_age > 1.3:
+			if _phase_age > SlacklineEdges.FALL_CARD_DELAY:
 				_show_result()
 		Phase.RESULT:
 			_tally()
+	_edges_clock(delta)
 	_shown_score = move_toward(_shown_score, float(state.score), maxf(400.0, absf(state.score - _shown_score) * 6.0) * delta)
 	_canvas.queue_redraw()
+
+
+## Times the edge moments: the person's recovery after coming off (it goes on
+## under the results card), the landing thud, a close call's flourish, and
+## the slap on the far tree.
+func _edges_clock(delta: float) -> void:
+	_catch_age += delta
+	_weight = SlacklineEdges.mount(_phase_age).weight if _phase == Phase.READY else 0.0
+	var fell := _phase == Phase.FALL or (_phase == Phase.RESULT and state.status == SlacklineState.Status.FELL)
+	if fell:
+		_fall_age += delta
+		var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
+		if not _landed and _fall_age >= float(f.land):
+			_landed = true
+			var at := Vector2(feet().x + float(f.offset.x), ART.GROUND_Y + 6.0)
+			_fx.dust(at, Color(0.839, 0.741, 0.533, 0.9), 6 if not _stepped_off else 3)
+			Sound.play("step_wood", -4.0 if not _stepped_off else -10.0, 0.1, 0.8)
+			if not _stepped_off:
+				_shake = maxf(_shake, 0.35)
+	elif _phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED and not _slapped:
+		if _phase_age >= SlacklineEdges.SLAP_TIME:
+			_slapped = true
+			Sound.play("step_wood", -4.0, 0.05, 0.7)
+			_shake = maxf(_shake, 0.3)
+			_fx.dust(feet() + Vector2(8, -28), Color(0.62, 0.45, 0.28, 0.9), 5)
 
 
 func _walk(delta: float) -> void:
@@ -362,6 +409,7 @@ func _on_event(e: Dictionary) -> void:
 			for c in _crowd:
 				c.gasp = 0.6
 		"close_call":
+			_catch_age = 0.0
 			_popup("Close call! +%d" % SlacklineState.CLOSE_CALL_POINTS, UI.WARN, at, false)
 			_score_pulse = 1.0
 			Sound.play("climb_crux", -6.0, 0.02, 0.9)
@@ -393,6 +441,13 @@ func _on_event(e: Dictionary) -> void:
 				_cheer(0.8)
 			Sound.play("ui_move", -6.0)
 		"fell":
+			_leave_dip = feet().y - float(state.line.line_y)
+			_leave_k = clampf(state.progress, 0.001, 0.999)
+			_fall_ctx = {"side": state.fell_to if state.fell_to != 0 else 1, "stepped": _stepped_off,
+				"speed": clampf(absf(state.lean_speed) / 2.0, 0.0, 1.0),
+				"height": maxf(ART.GROUND_Y + 6.0 - feet().y, 14.0)}
+			_fall_age = 0.0
+			_landed = false
 			_set_phase(Phase.FALL)
 			_fall_t = 0.0
 			_quiver = 1.0
@@ -500,18 +555,26 @@ func _show_result() -> void:
 	}
 	_tallied = 0
 	_stamped = false
+	# after a crossing the card waits while you slap the tree and turn round
+	_card_hold = SlacklineEdges.FINISH_CARD_DELAY if crossed else 0.0
 	_set_phase(Phase.RESULT)
+
+
+## Seconds the results card has been up (negative while it waits for the
+## finish at the far tree).
+func _card_age() -> float:
+	return _phase_age - _card_hold
 
 
 ## The results card's sounds: a tick as each row counts up, then the medal
 ## landing (with confetti for gold).
 func _tally() -> void:
 	var rows: int = _result.rows.size()
-	var shown := clampi(int(floor((_phase_age - 0.35) / 0.28)) + 1, 0, rows)
+	var shown := clampi(int(floor((_card_age() - 0.35) / 0.28)) + 1, 0, rows)
 	if shown > _tallied:
 		_tallied = shown
 		Sound.play("ui_move", -8.0, 0.0, 1.0 + 0.08 * shown)
-	if not _stamped and _phase_age >= HUD.tally_time(rows):
+	if not _stamped and _card_age() >= HUD.tally_time(rows):
 		_stamped = true
 		if last_medal > 0:
 			Sound.play("slack_medal")
@@ -560,6 +623,7 @@ func _input(event: InputEvent) -> void:
 					Sound.play("ui_move", -8.0)
 			elif back:
 				# stepping off on purpose: down you hop
+				_stepped_off = true
 				state.status = SlacklineState.Status.FELL
 				state.fell_to = -1 if state.lean < 0.0 else 1
 				_on_event({"kind": "fell", "side": state.fell_to})
@@ -570,8 +634,9 @@ func _input(event: InputEvent) -> void:
 			elif go_key and state.start_trick():
 				Sound.play("ui_select", -6.0)
 		Phase.RESULT:
-			if _phase_age < HUD.tally_time(_result.rows.size()):
-				_phase_age = HUD.tally_time(_result.rows.size()) # skip the count-up
+			if _card_age() < HUD.tally_time(_result.rows.size()):
+				# skip the finish and the count-up
+				_phase_age = _card_hold + HUD.tally_time(_result.rows.size())
 				return
 			if go_key:
 				_result = {}
@@ -676,7 +741,7 @@ func _anchors(l: Dictionary) -> Array[Vector2]:
 func feet() -> Vector2:
 	var a := _anchors(state.line)
 	var x := lerpf(a[0].x, a[1].x, state.progress)
-	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip)
+	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip + _weight * 3.0)
 
 
 func _draw_screen() -> void:
@@ -717,7 +782,8 @@ func _draw_screen() -> void:
 		Phase.RESULT:
 			_draw_walk_hud(ci)
 			var keys := "[%s] %s    [%s] %s" % [_button("E", "A"), "Walk again" if state.status == SlacklineState.Status.WALKED else "Try again", _button("Esc", "B"), "Leave" if is_travel() else "Lines"]
-			HUD.result_card(ci, _result, _phase_age, keys)
+			if _card_age() >= 0.0:
+				HUD.result_card(ci, _result, _card_age(), keys)
 
 
 func _draw_walk_hud(ci: CanvasItem) -> void:
@@ -852,11 +918,17 @@ func _draw_webbing(ci: CanvasItem, l: Dictionary, on_line: bool) -> void:
 			p.y += dip * (u / k if u <= k else (1.0 - u) / (1.0 - k))
 		else:
 			var rest := float(l.sag) * 0.35
-			p.y += rest * sin(u * PI)
-			if _phase == Phase.FALL or _phase == Phase.RESULT:
-				p.y += sin(_time * 28.0) * 5.0 * _quiver * sin(u * PI)
-			elif _phase == Phase.SELECT:
-				p.y += sin(_time * 2.0 + u * 6.0) * 0.6 * sin(u * PI)
+			var fell := (_phase == Phase.FALL or _phase == Phase.RESULT) and state.status == SlacklineState.Status.FELL
+			if fell:
+				# the dip you left in it springs back, overshoots and rings down
+				var tri := u / _leave_k if u <= _leave_k else (1.0 - u) / (1.0 - _leave_k)
+				var back := SlacklineEdges.snap(_fall_age)
+				p.y += rest * sin(u * PI) * (1.0 - clampf(back, 0.0, 1.0)) + _leave_dip * tri * back
+				p.y += sin(_time * 28.0) * 2.0 * _quiver * sin(u * PI)
+			else:
+				p.y += rest * sin(u * PI)
+				if _phase == Phase.SELECT:
+					p.y += sin(_time * 2.0 + u * 6.0) * 0.6 * sin(u * PI)
 		# quiver after a buck: a standing wave that dies away
 		if on_line and _quiver > 0.0:
 			p.y += sin(u * PI * 6.0 + _time * 40.0) * 1.2 * _quiver * sin(u * PI)
@@ -936,18 +1008,34 @@ func _foot_at(ph: float, half: float) -> Vector2:
 
 func _draw_walker(ci: CanvasItem) -> void:
 	var at := feet()
-	var pose := _pose()
-	if _phase == Phase.READY:
-		# stepping up from the tree onto the line
-		var up := clampf(_phase_age / 0.5, 0.0, 1.0)
-		at.y += (1.0 - up) * 10.0
-		pose = SlackPose.blend(SlackPose.make({"drop": 6.0, "yaw": pose.yaw}), pose, up)
-	var lift := state.bounce.lift()
-	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y))
-	at.y -= lift
+	var pose: Dictionary
+	var offset := Vector2.ZERO
+	var angle := 0.0
+	if state.status == SlacklineState.Status.WALKED:
+		# the far tree: a slap on the bark, a breather, then arms up
+		var fin := SlacklineEdges.finish(_phase_age)
+		pose = fin.pose
+		offset = fin.offset
+	elif _phase == Phase.READY:
+		# stepping up from the ground beside the tree and finding your feet
+		var m := SlacklineEdges.mount(_phase_age)
+		pose = m.pose
+		offset = m.offset
+	else:
+		pose = _pose()
+		var reach := SlacklineEdges.reach_layer(state.progress)
+		pose = SlacklineEdges.overlay(pose, reach.pose, reach.w)
+		var save := SlacklineEdges.save_layer(state.lean, state.lean_speed, _time)
+		pose = SlacklineEdges.overlay(pose, save.pose, save.w)
+		var flourish := SlacklineEdges.catch_layer(_catch_age)
+		pose = SlacklineEdges.overlay(pose, flourish.pose, flourish.w)
+	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y - offset.y))
+	at.y -= state.bounce.lift()
 	_figure.show_pose(pose)
-	_figure.draw_at(ci, at.round() + _shake_offset())
-	var head := at + Vector2(float(pose.sway) * 0.5, -(SlackRig.STAND_H + SlackRig.TORSO + 4.0) + float(pose.drop))
+	ci.draw_set_transform((at + offset).round() + _shake_offset(), angle, Vector2.ONE)
+	_figure.draw_at(ci, Vector2.ZERO)
+	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
+	var head := at + offset + Vector2(float(pose.sway) * 0.5, -(SlackRig.STAND_H + SlackRig.TORSO + 4.0) + float(pose.drop))
 	_headlamp(ci, head)
 
 
@@ -998,21 +1086,13 @@ func _draw_night(ci: CanvasItem) -> void:
 ## Off the line: a quick tip to one side, then dusting off in the dirt.
 func _draw_fallen(ci: CanvasItem) -> void:
 	var start := feet()
-	var side := float(state.fell_to if state.fell_to != 0 else 1)
-	var t := _fall_t
 	var ground := ART.GROUND_Y + 6.0
-	var at := Vector2(start.x + side * 14.0 * t, lerpf(start.y, ground, t * t))
-	var angle := lerpf(state.lean * 0.6, side * 1.2, minf(1.0, t * 1.4))
-	var pose := SlackPose.make({"lean": 0.0, "yaw": 0.0, "arm_l": 2.4, "arm_r": 2.4, "fore_l": 0.5, "fore_r": 0.5, "flex": 1.0,
-		"foot_l": Vector2(-3, -2), "foot_r": Vector2(3, -2), "drop": 2.0})
-	if t >= 1.0:
-		angle = side * 0.12
-		pose = SlackPose.make({"yaw": 0.0})
-		if _phase_age < 0.9:
-			_fx.dust(at + Vector2(0, -1), Color(0.839, 0.741, 0.533, 0.9), 2)
+	var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
+	var at := start + Vector2(f.offset)
+	at.y = minf(at.y, ground)
 	_shadow(ci, at.x, ground - at.y)
-	_figure.show_pose(pose)
-	ci.draw_set_transform(at.round() + _shake_offset(), angle, Vector2.ONE)
+	_figure.show_pose(f.pose)
+	ci.draw_set_transform(at.round() + _shake_offset(), float(f.angle), Vector2.ONE)
 	_figure.draw_at(ci, Vector2.ZERO)
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
 
