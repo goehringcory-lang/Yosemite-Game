@@ -125,6 +125,13 @@ var _kit := {}
 var _figure := SlackFigure.new()
 var _balance := SlackBalance.new()
 
+## HUD bookkeeping for the walk: tricks landed in a row without bailing, how
+## many of each, the line's best score from before this walk.
+var _streak := 0
+var _streak_age := 9.0
+var _trick_log := {}
+var _best_before := 0
+
 
 ## Call before adding the node to the tree. A [param seed] of 0 or more makes
 ## the lines buck the same way every time (for tests). [param travel_line]
@@ -240,6 +247,10 @@ func begin(id := "") -> bool:
 	new_best = false
 	last_medal = 0
 	prize_now = false
+	_streak = 0
+	_streak_age = 9.0
+	_trick_log = {}
+	_best_before = best_for(line_id)
 	_set_phase(Phase.READY)
 	Sound.play("ui_select")
 	Sound.play("slack_twang", -6.0, 0.05, 1.2)
@@ -276,6 +287,7 @@ func _process(delta: float) -> void:
 	_fx.update(delta)
 	_shake = maxf(0.0, _shake - delta * 6.0)
 	_score_pulse = maxf(0.0, _score_pulse - delta * 3.0)
+	_streak_age += delta
 	_speech.age += delta
 	for p in _popups:
 		p.age += delta
@@ -346,6 +358,7 @@ func _on_event(e: Dictionary) -> void:
 			if _rng.randf() < 0.6:
 				_say("gust")
 		"wobble":
+			_streak = 0
 			for c in _crowd:
 				c.gasp = 0.6
 		"close_call":
@@ -360,7 +373,11 @@ func _on_event(e: Dictionary) -> void:
 			Sound.play("ui_select", -8.0, 0.0, 1.0 + 0.15 * e.flow)
 		"trick":
 			Lessons.did("slackline", "trick")
-			_popup("%s! +%d" % [e.name, e.points], UI.GOLD, at, true)
+			_streak += 1
+			_streak_age = 0.0
+			_trick_log[str(e.name)] = int(_trick_log.get(str(e.name), 0)) + 1
+			_popup("%s!" % e.name, UI.GOLD, at, true)
+			_popup("+%d" % e.points, UI.CREAM, at + Vector2(0, 14), false)
 			_score_pulse = 1.0
 			_fx.chalk(feet() + Vector2(0, -20), 10)
 			Sound.play("climb_crux", -3.0)
@@ -368,6 +385,7 @@ func _on_event(e: Dictionary) -> void:
 			_say("trick", e.name)
 		"trick_fail":
 			_popup("Bailed the %s" % str(e.name).to_lower(), UI.INK_SOFT, at, false)
+			_streak = 0
 		"milestone":
 			if int(e.quarter) == 2:
 				_popup("Halfway!", UI.CREAM, Vector2(SCREEN.x / 2.0, 70), true)
@@ -425,12 +443,13 @@ func _show_result() -> void:
 		QuestLog.unlocks.append(LEGEND)
 		QuestLog.changed.emit()
 	var rows: Array = []
-	rows.append(["Distance (%d%%)" % state.percent(), int(state.distance_points)])
+	rows.append(["Distance (%d of %d m)" % [int(roundf(state.progress * float(state.line.meters))), state.line.meters], int(state.distance_points)])
 	if state.tricks_landed > 0:
 		rows.append(["Tricks x%d" % state.tricks_landed, state.trick_points])
 	if state.close_calls > 0:
 		rows.append(["Close calls x%d" % state.close_calls, state.close_calls * SlacklineState.CLOSE_CALL_POINTS])
 	rows.append(["Best flow", "x%d" % state.best_flow])
+	rows.append(["Time on the line", "%d:%02d" % [int(state.time) / 60, int(state.time) % 60]])
 	if crossed:
 		rows.append(["Reached the far tree", state.finish_points])
 	var note := ""
@@ -458,7 +477,8 @@ func _show_result() -> void:
 	_result = {
 		"title": "You walked the line!" if crossed else "Off the line",
 		"line": "%s · %d m" % [state.line.name, state.line.meters],
-		"rows": rows, "total": state.score, "medal": last_medal, "new_best": new_best,
+		"rows": rows, "total": state.score, "medal": last_medal, "new_best": new_best, "best_before": _best_before,
+		"detail": _trick_summary(),
 		"prize": prize, "prize_text": "King Cobra x%d" % PRIZE_COUNT, "note": note,
 	}
 	_tallied = 0
@@ -658,13 +678,38 @@ func _draw_screen() -> void:
 
 
 func _draw_walk_hud(ci: CanvasItem) -> void:
+	if _phase == Phase.WALK:
+		HUD.edge_tint(ci, state.lean)
+		HUD.body_cue(ci, feet(), state.lean, _time)
 	HUD.meter(ci, state, _ghost, _time, _shake * 0.6 if Settings.screen_shake else 0.0)
-	HUD.plate(ci, state.line, state)
-	HUD.score_box(ci, state, int(_shown_score), _score_pulse)
+	HUD.plate(ci, state.line, state, medal_for(line_id) if not is_travel() else 0)
+	HUD.score_box(ci, state, int(_shown_score), _score_pulse, _best_before)
+	HUD.streak(ci, _streak, _streak_age)
+	HUD.assist_tag(ci)
 	if _phase == Phase.WALK:
 		if attempts <= 1 and _phase_age < 6.0:
-			HUD.hint(ci, "[%s] Lean back against the tip    [%s] Step off" % [_button("Left/Right", "Stick"), _button("Esc", "B")], 58, clampf(6.0 - _phase_age, 0.0, 1.0))
+			HUD.hint(ci, "[%s] Lean against the tip    [%s] Step off" % [_lean_keys(), _button("Esc", "B")], 52, clampf(6.0 - _phase_age, 0.0, 1.0))
 		HUD.trick_prompt(ci, state, _button("E", "A"), _time)
+
+
+## The keys that lean you, as they're bound now (the arrows always work, but
+## the hint names what the player set).
+func _lean_keys() -> String:
+	var keyboard := "%s/%s" % [Settings.key_label(Settings.key_for("left")), Settings.key_label(Settings.key_for("right"))]
+	return _button(keyboard, "Stick")
+
+
+## "Drop knee x3 · Sit down x2": what you landed, for the results card.
+func _trick_summary() -> String:
+	var parts: PackedStringArray = []
+	for t: Dictionary in SlacklineState.TRICKS:
+		var n := int(_trick_log.get(str(t.name), 0))
+		if n > 0:
+			parts.append("%s x%d" % [t.name, n])
+	for name in _trick_log:
+		if not SlacklineState.TRICKS.any(func(t: Dictionary) -> bool: return t.name == name):
+			parts.append("%s x%d" % [name, _trick_log[name]])
+	return " · ".join(parts)
 
 
 func _select_rows() -> Array[Dictionary]:
