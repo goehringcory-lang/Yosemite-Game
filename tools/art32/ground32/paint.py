@@ -756,18 +756,26 @@ class Painter:
             hh, ww = y1 - y0, x1 - x0
             grit = 3.0 + (self.Ns[y0:y1, x0:x1] > 0.55) + (self.R[y0:y1, x0:x1] > 0.9) - (self.R[y0:y1, x0:x1] < 0.08)
             t = grit.copy()
-            for cell, seed, keep in ((13, 120, 0.62), (7, 124, 0.45)):
+            for cell, seed, keep in ((22, 126, 0.40), (13, 120, 0.58), (7, 124, 0.45), (4, 128, 0.30)):
                 bid, d1, gap, bdx, bdy = F.voronoi(hh, ww, cell, s + seed)
                 on = F.hash2(bid, bid * 7, s + seed + 1) < keep
-                size = 0.32 + F.hash2(bid, bid * 3, s + seed + 2) * 0.16
-                inside = on & (np.maximum(np.abs(bdx), np.abs(bdy)) * 0.55 + d1 * 0.45 < cell * size)
-                base = 5.0 + np.floor(F.hash2(bid, bid * 5, s + seed + 3) * 2.0)
+                size = 0.30 + F.hash2(bid, bid * 3, s + seed + 2) * 0.20
+                # angular: blocks are squarer where the hash says so
+                sq = F.hash2(bid, bid * 11, s + seed + 5)
+                reach = np.where(sq > 0.5, np.maximum(np.abs(bdx), np.abs(bdy)) * 0.8 + d1 * 0.2,
+                                 np.maximum(np.abs(bdx), np.abs(bdy)) * 0.5 + d1 * 0.5)
+                inside = on & (reach < cell * size)
+                # each block has its own tone: some pale, some stained dark
+                own = np.floor(F.hash2(bid, bid * 5, s + seed + 3) * 3.0) - 1.0
+                base = 5.5 + own * 0.8
                 lit = (-bdx - bdy) / cell
-                bt = base + (lit > 0.12) * 1.5 - (lit < -0.22) * 1.5
+                bt = base + (lit > 0.12) * 1.5 - (lit < -0.22) * 1.0
+                # lit top face of a block catches the sun
+                bt = bt + ((-bdy / cell) > 0.12) * 0.5
                 # the shadow each block throws down and to the right
                 shadow = np.zeros_like(inside)
                 shadow[2:, 2:] = inside[:-2, :-2]
-                t = np.where(shadow & ~inside, np.minimum(t, 1.5), t)
+                t = np.where(shadow & ~inside, np.minimum(t, 2.0), t)
                 t = np.where(inside, bt, t)
             tone[y0:y1, x0:x1][sub] = t[sub]
             dots(6, 0.22, 123, tal, LICHEN)
