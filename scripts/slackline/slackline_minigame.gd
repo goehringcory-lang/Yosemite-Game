@@ -121,8 +121,6 @@ var _stepped_off := false
 var _landed := false
 var _catch_age := 99.0
 var _slapped := false
-var _leave_dip := 0.0
-var _leave_k := 0.5
 ## How much of your weight is on the line while you step up (0..1).
 var _weight := 0.0
 ## Seconds the results card waits before it comes up (see [method _card_age]).
@@ -158,6 +156,9 @@ var _kit := {}
 ## balance motion that moves it.
 var _figure := SlackFigure.new()
 var _balance := SlackBalance.new()
+## Seconds Down has been held on the line; past DOWN_HOLD you walk back.
+var _down_held := 0.0
+const DOWN_HOLD := 0.3
 ## HUD bookkeeping for the walk: tricks landed in a row without bailing, how
 ## many of each, the line's best score from before this walk.
 var _streak := 0
@@ -299,10 +300,10 @@ func begin(id := "") -> bool:
 	_fall_t = 0.0
 	_fall_age = 0.0
 	_stepped_off = false
+	_down_held = 0.0
 	_landed = false
 	_slapped = false
 	_catch_age = 99.0
-	_leave_dip = 0.0
 	_shown_score = 0.0
 	_ghost = state.lean
 	_popups.clear()
@@ -416,7 +417,17 @@ func _walk(delta: float) -> void:
 	# the Timing assist (Settings) slows the whole walk, sway and all
 	var dt := delta * _slowmo * Settings.pace() * _feel.time_scale()
 	var before := state.progress
-	state.step(dt, _push, Input.is_action_pressed("move_down"))
+	# Down shares two jobs: tapped, it picks the next trick (like Up); held, you
+	# walk backwards (SlackGait), so a pick waits to see which it is
+	var down := Input.is_action_pressed("move_down") or Input.is_action_pressed("ui_down")
+	if down:
+		_down_held += delta
+	elif _down_held > 0.0:
+		if _down_held < DOWN_HOLD and not state.bounce.active and state.trick.is_empty() and state.status == SlacklineState.Status.WALKING:
+			state.pick_trick(1)
+			Sound.play("ui_move", -8.0)
+		_down_held = 0.0
+	state.step(dt, _push, _down_held >= DOWN_HOLD and not state.bounce.active)
 	_balance.step(dt, state.lean, _push)
 	if Lessons.current() == "slackline":
 		var tip := absf(state.lean)
@@ -492,8 +503,6 @@ func _on_event(e: Dictionary) -> void:
 				_cheer(0.8)
 			Sound.play("ui_move", -6.0)
 		"fell":
-			_leave_dip = feet().y - float(state.line.line_y)
-			_leave_k = clampf(state.progress, 0.001, 0.999)
 			_fall_ctx = {"side": state.fell_to if state.fell_to != 0 else 1, "stepped": _stepped_off,
 				"speed": clampf(absf(state.lean_speed) / 2.0, 0.0, 1.0),
 				"height": maxf(ART.GROUND_Y + 6.0 - feet().y, 14.0)}
@@ -668,6 +677,8 @@ func _input(event: InputEvent) -> void:
 		Phase.WALK:
 			if vertical != 0 and state.bounce.active:
 				pass # up and down are the air tricks' stick while you bounce
+			elif vertical > 0:
+				pass # Down: a tap picks the next trick, a hold walks you back (_walk)
 			elif vertical != 0:
 				# up and down choose the trick; E does it
 				if state.trick.is_empty() and state.status == SlacklineState.Status.WALKING:
@@ -1062,28 +1073,28 @@ func _pose() -> Dictionary:
 	return pose
 
 
-## Feet along the line: a step every 0.55 m, one foot swinging through while
-## the other carries you, so the person walks instead of shuffling.
+## Feet along the line, from the walk's own footwork (SlackGait): one foot
+## swings through low and reaches toe-first for the webbing while the other
+## carries you, a foot hovers when you stall, and the hips dip a little as
+## the weight rolls over. Figure px per metre of stride is kept small so a
+## step reads heel-to-toe on the line.
+const GAIT_PX_PER_M := 14.0
+const GAIT_LIFT_PX := 3.5
+
 func _with_steps(pose: Dictionary) -> Dictionary:
-	var l := state.line
-	var px_per_m := (float(l.span.y) - float(l.span.x)) / maxf(float(l.meters), 1.0)
-	var half := clampf(0.55 * px_per_m * 0.5, 2.0, 6.0)
-	var steps: float = state.progress * float(l.meters) / 0.55
-	var ph := fposmod(steps, 2.0)
-	var f0 := _foot_at(ph, half)
-	var f1 := _foot_at(fposmod(ph + 1.0, 2.0), half)
+	var g := state.gait
 	pose = pose.duplicate()
-	pose.foot_l = f0
-	pose.foot_r = f1
-	pose.drop = float(pose.drop) + 0.6 + 0.5 * absf(sin(ph * PI))
+	var feet_px: Array[Vector2] = []
+	for i in 2:
+		var f := g.foot(i)
+		var x := clampf(float(f.along) * GAIT_PX_PER_M, -8.0, 8.0)
+		feet_px.append(Vector2(x, -float(f.lift) * GAIT_LIFT_PX))
+	pose.foot_l = feet_px[0]
+	pose.foot_r = feet_px[1]
+	# weight sinks onto the stance leg mid-swing and rolls up at the plant
+	var swing_lift := float(g.foot(g.swing).lift)
+	pose.drop = float(pose.drop) + 0.4 + 0.7 * swing_lift
 	return pose
-
-
-func _foot_at(ph: float, half: float) -> Vector2:
-	if ph < 1.0:
-		# swinging forward, lifted
-		return Vector2(lerpf(-half, half, ph), -sin(ph * PI) * 3.0)
-	return Vector2(lerpf(half, -half, ph - 1.0), 0.0)
 
 
 func _draw_walker(ci: CanvasItem) -> void:
@@ -1161,7 +1172,7 @@ func _draw_night(ci: CanvasItem) -> void:
 ## What the light puts on the dirt: the trees' and the walker's shadows and
 ## the sun dappling through the canopy.
 func _light_ground(ci: CanvasItem, l: Dictionary) -> void:
-	var trunk := 5.0 if _young(l) else 10.0
+	var trunk := float(_trees.get("%s0" % _young(l), {}).get("half", 5.0 if _young(l) else 10.0))
 	var tall := 150.0 if _young(l) else 330.0
 	var trees := [{"x": l.span.x, "half": trunk, "height": tall}, {"x": l.span.y, "half": trunk, "height": tall}]
 	var walker := Vector2.ZERO

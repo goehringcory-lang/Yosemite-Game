@@ -73,13 +73,17 @@ func test_screen() -> void:
 		screen._process(DT)
 	check(screen._phase == SlacklineMinigame.Phase.WALK, "the step-up leads into the walk")
 	# thrown off: the card waits while you fall and land
+	screen.state.progress = 0.5
+	for i in 30:
+		screen._process(DT)
 	screen.state.lean = 0.99
 	screen.state.lean_speed = 2.0
 	screen._process(DT)
 	check(screen._phase == SlacklineMinigame.Phase.FALL and not screen._fall_ctx.stepped, "thrown off the line")
-	check(screen._leave_dip > 0.0, "the line remembers the dip you left in it")
+	var left_dip := screen._rig.dip_at(0.5)
 	for i in 60:
 		screen._process(DT)
+	check(left_dip > screen._rig.dip_at(0.5) + 1.0, "the line remembers the dip you left in it, then springs back")
 	check(screen._landed, "feet on the dirt within a second")
 	for i in 60:
 		screen._process(DT)

@@ -160,10 +160,16 @@ func update(delta: float, rest_sag: float, progress: float, foot_dip: float, on_
 		ripple += absf(v[i]) * 0.02
 	_energy = lerpf(_energy, ripple, minf(1.0, delta * 10.0))
 	var goal := 0.3 + 0.9 * load_amount + 0.3 * _energy
+	# stepped in the same small slices as the webbing: one big frame (a slow
+	# machine, a hitch) would otherwise make this stiff spring blow up and
+	# throw the anchors off the screen
+	for step in steps:
+		for side in 2:
+			var acc: float = 140.0 * (goal - _lean[side]) - 11.0 * _lean_v[side]
+			_lean_v[side] += acc * dt
+			_lean[side] += _lean_v[side] * dt
 	for side in 2:
-		var acc: float = 140.0 * (goal - _lean[side]) - 11.0 * _lean_v[side]
-		_lean_v[side] += acc * delta
-		_lean[side] += _lean_v[side] * delta
+		_lean[side] = clampf(_lean[side], -6.0, 8.0)
 
 
 ## The dip of the webbing at [param u] right now (px below the anchors).
