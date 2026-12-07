@@ -124,6 +124,8 @@ static func attach_sprite(sprite: Sprite2D) -> bool:
 	if sprite == null or sprite.texture == null:
 		return false
 	var lean := lean_for(sprite.texture.resource_path) if _whole(sprite) else 0.0
+	if lean > 0.0:
+		vary_tint(sprite)
 	if sprite.has_meta("lit"):
 		return lean > 0.0
 	if sprite.material != null and not sprite.has_meta("sway"):
@@ -136,6 +138,25 @@ static func attach_sprite(sprite: Sprite2D) -> bool:
 	sprite.material = _material(lean)
 	sprite.set_meta("sway", true)
 	return true
+
+
+## Gives a tree or plant its own slight tint, set by where it stands, so a
+## stand of one species is not a row of copies: a little darker or lighter,
+## a little warmer or cooler. Stays the same every visit and every season,
+## and leaves a sprite someone already tinted alone. Skipped when
+## [member vary_tints] is off (tests that compare pixels).
+static var vary_tints := true
+
+
+static func vary_tint(sprite: Sprite2D) -> void:
+	if not vary_tints or sprite.has_meta("tint") or sprite.modulate != Color.WHITE:
+		return
+	sprite.set_meta("tint", true)
+	var p := Vector2i(sprite.position.round())
+	var h := float(posmod(hash(Vector2i(p.x / 8, p.y / 8)), 2001)) / 1000.0 - 1.0
+	var v := float(posmod(hash(Vector2i(p.y / 8, p.x / 8 + 977)), 2001)) / 1000.0 - 1.0
+	var base := 0.93 + 0.07 * v
+	sprite.modulate = Color(base * (1.0 + 0.05 * h), base, base * (1.0 - 0.08 * h))
 
 
 ## True if the sprite draws its whole texture (the shader takes the bottom
