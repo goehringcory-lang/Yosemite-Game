@@ -17,7 +17,7 @@ const SHADER := preload("res://assets/shaders/cloud_shadows.gdshader")
 const SHOW_SHADER := preload("res://assets/shaders/cloud_shadows_show.gdshader")
 ## How fast the clouds drift, in world pixels a second.
 const WIND := Vector2(-8.0, -3.0)
-const STRENGTH := 0.16
+const STRENGTH := 0.38
 
 var _drift := Vector2.ZERO
 var _view := Rect2()
