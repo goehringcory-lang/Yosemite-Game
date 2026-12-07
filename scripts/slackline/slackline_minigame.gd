@@ -320,7 +320,7 @@ func _walk(delta: float) -> void:
 	# the Timing assist (Settings) slows the whole walk, sway and all
 	var dt := delta * _slowmo * Settings.pace()
 	var before := state.progress
-	state.step(dt, _push)
+	state.step(dt, _push, Input.is_action_pressed("move_down"))
 	_balance.step(dt, state.lean, _push)
 	if Lessons.current() == "slackline":
 		var tip := absf(state.lean)
@@ -329,10 +329,11 @@ func _walk(delta: float) -> void:
 		elif _was_tipping and tip < SlacklineState.CENTER or state.progress > 0.35:
 			Lessons.did("slackline", "lean")
 	_ghost = lerpf(_ghost, state.lean, minf(1.0, delta * 6.0))
-	# the line bounces a little with each step
-	if int(state.progress * 40.0) != int(before * 40.0):
-		_bounce = 1.0
-		Sound.play("step_wood", -16.0, 0.1)
+	# the line gives a little under each foot as it takes your weight
+	for g in state.gait.take_events():
+		if g.kind == "plant":
+			_bounce = 1.0
+			Sound.play("step_wood", -17.0, 0.12, 0.85 + 0.3 * minf(state.gait.step_pace, 1.0))
 	_bounce = maxf(0.0, _bounce - delta * 5.0)
 	_quiver = maxf(0.0, _quiver - delta * 2.0)
 	for e in state.take_events():

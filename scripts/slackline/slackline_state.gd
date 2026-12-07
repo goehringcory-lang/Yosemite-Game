@@ -186,6 +186,14 @@ var _was_edge := false
 var _was_wobbling := false
 var _milestone := 0
 var _rng := RandomNumberGenerator.new()
+## The furthest you've got along the line: only new ground scores, so
+## stepping back and forth earns nothing.
+var _best := 0.0
+
+## The feet: how each step goes, and how brisk (see [SlackGait]).
+var gait: SlackGait
+## True while the player is walking backwards (see [method step]).
+var backing := false
 
 
 ## [param line_id] picks one of LINES (the Camp 4 line if it's unknown), or
@@ -193,6 +201,7 @@ var _rng := RandomNumberGenerator.new()
 ## [param seed] of 0 or more makes the line buck the same way every time.
 func _init(seed := -1, line_id := "camp4", custom := {}) -> void:
 	line = custom if not custom.is_empty() else line_by_id(line_id)
+	gait = SlackGait.new(float(line.meters), float(line.walk_time))
 	if seed >= 0:
 		_rng.seed = seed
 	else:
@@ -331,12 +340,14 @@ func start_trick() -> bool:
 
 
 ## Moves time on by [param delta] seconds. [param push] is the player's input:
-## -1 holding left, 1 holding right, 0 neither (or both).
-func step(delta: float, push: float) -> void:
+## -1 holding left, 1 holding right, 0 neither (or both). With [param back]
+## you walk backwards, slowly, and earn nothing for ground you've covered.
+func step(delta: float, push: float, back := false) -> void:
 	if status != Status.WALKING:
 		return
 	time += delta
 	var in_trick := not trick.is_empty()
+	backing = false
 	if progress > CALM_START:
 		_next_buck -= delta
 		if _next_buck <= 0.0:
@@ -375,21 +386,33 @@ func step(delta: float, push: float) -> void:
 		return
 	_score_balance(delta)
 	if dynamic:
+		gait.drive(delta, lean, false)
 		_update_dynamic(delta)
 	elif in_trick:
+		gait.drive(delta, lean, false)
 		_update_trick(delta)
 	else:
 		_trick_rest -= delta
 		if bounce.active or bounce.facing < 0:
-			pass # bouncing in place, or facing back down the line: no walking
+			gait.drive(delta, lean, false) # bouncing in place, or facing back down the line: no walking
 		elif absf(lean) < STEADY_LEAN:
+			var going_back := back and progress > 0.0
+			backing = going_back
+			var pace := gait.drive(delta, lean, true, going_back)
 			var before := progress
-			progress = minf(1.0, progress + delta / float(line.walk_time))
-			distance_points += (progress - before) * DISTANCE_POINTS * flow()
+			if going_back:
+				progress = maxf(0.0, progress - delta / float(line.walk_time) * pace)
+			else:
+				progress = minf(1.0, progress + delta / float(line.walk_time) * pace)
+			if progress > _best:
+				distance_points += (progress - maxf(before, _best)) * DISTANCE_POINTS * flow()
+				_best = progress
 			var quarter := int(progress * 4.0)
 			if quarter > _milestone and quarter < 4:
 				_milestone = quarter
 				_event({"kind": "milestone", "quarter": quarter})
+		else:
+			gait.drive(delta, lean, false)
 	score = int(distance_points) + trick_points + close_calls * CLOSE_CALL_POINTS + finish_points
 	if progress >= 1.0:
 		status = Status.WALKED
@@ -405,6 +428,7 @@ func _score_balance(delta: float) -> void:
 	if a >= STEADY_LEAN:
 		if not _was_wobbling:
 			wobbles += 1
+			gait.startled()
 			_event({"kind": "wobble"})
 		_was_wobbling = true
 		steady_time = 0.0
