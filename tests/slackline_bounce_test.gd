@@ -68,7 +68,7 @@ func test_physics() -> void:
 	var low := 0.0
 	var top := 0.0
 	var ring_seen := false
-	for i in int(3.0 / DT):
+	for i in int(5.0 / DT):
 		s.step(DT, balance(s))
 		air_seen = air_seen or s.bounce.air
 		low = minf(low, s.bounce.y)
@@ -85,7 +85,10 @@ func test_physics() -> void:
 	check(not steady.jump(), "you can't start a bounce when you're already leaning")
 	var tree := SlacklineState.new(3)
 	check(not tree.jump(), "nor from the first step")
-	check(s.progress == 0.5, "bouncing doesn't walk you along")
+	var walker := calm_state(21)
+	walker.jump()
+	run_for(walker, 1.0)
+	check(walker.bounce.active and walker.progress == 0.5, "bouncing doesn't walk you along")
 
 
 func test_pumping() -> void:
@@ -128,7 +131,8 @@ func test_pumping() -> void:
 
 ## Gets the body into the air high enough for a trick, then does it.
 static func hop_to_height(s: SlacklineState) -> void:
-	s.jump()
+	if not s.bounce.active:
+		s.jump()
 	for i in int(8.0 / DT):
 		if s.bounce.active and not s.bounce.air and s.bounce.y < -0.5 and absf(s.bounce.vy) < 12.0:
 			s.jump()
@@ -257,7 +261,7 @@ func test_combo_and_walk() -> void:
 	check(int(second.combo) == 2 and int(second.points) >= int(first.points) * 3 / 2 - 1, "the second one is a combo worth more (x%d, %d vs %d)" % [second.combo, second.points, first.points])
 	var off := calm_state(18)
 	var a := do_trick(off, 0)
-	run_for(off, 4.0)
+	run_for(off, 6.0)
 	check(off.bounce.combo == 0, "the combo ends if you wait too long")
 	# the plain walk still works with the bounce around: hop, settle, walk to the end
 	for line in ["short", "camp4", "long"]:

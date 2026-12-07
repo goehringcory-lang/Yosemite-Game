@@ -28,13 +28,13 @@ const G := 225.0
 const K := 130.0
 const DAMP := 1.0
 ## Velocity added by a perfectly timed pump, and the fastest the body can leave.
-const PUMP := 32.0
+const PUMP := 55.0
 const MAX_V := 82.0
 ## The free webbing rings at the same pitch and dies away quicker.
 const RING_C := 2.4
 ## Air time (seconds) a trick needs before it is worth starting.
 const MIN_AIR := {"jump_turn": 0.30, "butt_bounce": 0.24, "chest_bounce": 0.26}
-const COMBO_WINDOW := 3.0
+const COMBO_WINDOW := 4.5
 const SURF_TIME := 2.4
 const SURF_W := TAU / 0.9
 ## Sideways px of the line at the top of a surf, and how hard it shoves the lean.
@@ -266,13 +266,15 @@ func _land() -> void:
 	var peak := height
 	y = -ld
 	air = false
+	# the webbing was moving too: share momentum, and lose some to the impact
+	vy = (vy + 0.3 * -ldv) / 1.3 * 0.93
 	ld = -y
 	ldv = -vy
 	load = clampf(impact / 80.0, 0.0, 1.0)
 	var done := ""
 	if mounting:
 		mounting = false
-		done = "mount"
+		done = "jump_mount"
 	match tuck:
 		"jump_turn":
 			facing = -facing

@@ -311,7 +311,7 @@ func step(delta: float, push: float) -> void:
 	var accel := tip * lean - DAMP * lean_speed + arms * clampf(push, -1.0, 1.0) + wind + surf
 	lean_speed += accel * delta
 	lean += lean_speed * delta
-	if bounce.active or bounce.surfing():
+	if bounce.active or bounce.surfing() or bounce.combo_t > 0.0:
 		bounce.step(delta, 1.0 - 0.3 * sag() * float(line.sag) / 26.0)
 		_handle_bounce()
 	if absf(lean) >= 1.0:
