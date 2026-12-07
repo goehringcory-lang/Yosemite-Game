@@ -195,7 +195,7 @@ func _lit(c: Color, pal: Dictionary) -> Color:
 ## standing at ground point [param ground], leaning in toward the line by the
 ## pull on it: more the higher up, none at the roots. [param side] is 0 for the
 ## left tree, 1 for the right.
-func draw_tree(ci: CanvasItem, tex: Texture2D, foot: Vector2, ground: Vector2, side: int) -> void:
+func draw_tree(ci: CanvasItem, tex: Texture2D, foot: Vector2, ground: Vector2, side: int, wind := 0.0) -> void:
 	var dir := 1.0 if side == 0 else -1.0
 	var w := tex.get_width()
 	var h := tex.get_height()
@@ -209,6 +209,9 @@ func draw_tree(ci: CanvasItem, tex: Texture2D, foot: Vector2, ground: Vector2, s
 		var shift := 0.0
 		if above > 0.0 and anchor_h > 1.0:
 			shift = dir * clampf(pull * pow(above / anchor_h, 1.5), 0.0, 7.0)
+		# the wind bends the crown, most at the top
+		var u := 1.0 - float(row) / float(h)
+		shift += wind * u * u
 		ci.draw_texture_rect_region(tex, Rect2(left + roundf(shift), top + row, w, rh), Rect2(0, row, w, rh))
 		row += rh
 

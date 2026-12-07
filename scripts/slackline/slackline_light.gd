@@ -359,6 +359,16 @@ func sway_tree(ci: CanvasItem, tex: Texture2D, pos: Vector2, time: float, tall: 
 		ci.draw_texture_rect_region(tex, Rect2(pos.x + off, pos.y + y, tex.get_width(), sh), Rect2(0, y, tex.get_width(), sh))
 
 
+## How far the wind pushes a crown [param tall] px tall at its top (px),
+## for painters that bend a tree themselves (SlacklineRig.draw_tree).
+func tree_sway(time: float, x: float, tall: float) -> float:
+	var w := wind()
+	var amp := w * tall
+	if amp < 0.15:
+		return 0.0
+	return amp * (0.55 + 0.45 * sin(time * 0.9 + x * 0.02)) + sin(time * (1.8 + w) + x) * amp * 0.25
+
+
 ## How far the wind lifts and drops the webbing at [param u] along the line.
 func line_wind(u: float, time: float) -> float:
 	var w := wind()
