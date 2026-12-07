@@ -50,11 +50,11 @@ static func held(id: String, t: float, time: float) -> Dictionary:
 				"arm_l": 2.9, "arm_r": 2.9, "fore_l": 1.1, "fore_r": 1.1, "flex": 0.45, "head": 0.0}
 		"kneel_free":
 			return {"drop": 14.0, "foot_l": Vector2(-5, -3), "foot_r": Vector2(5, -3), "knee_l": 0.9, "knee_r": 0.9,
-				"hand_l": Vector2(5, -22), "hand_r": Vector2(-5, -22), "arm_l": 0.5, "arm_r": 0.5,
+				"hand_l": Vector2(5, -13), "hand_r": Vector2(-5, -13), "arm_l": 0.5, "arm_r": 0.5,
 				"fore_l": 2.4, "fore_r": 2.4, "flex": 0.5}
 		"buddha":
 			return {"drop": 18.4, "foot_l": Vector2(7, -3), "foot_r": Vector2(-7, -3),
-				"knee_l": 1.0, "knee_r": 1.0, "hand_l": Vector2(3, -9), "hand_r": Vector2(-3, -9),
+				"knee_l": 1.0, "knee_r": 1.0, "hand_l": Vector2(3, -4), "hand_r": Vector2(-3, -4),
 				"arm_l": 0.45, "arm_r": 0.45, "fore_l": 1.5, "fore_r": 1.5, "torso": 0.04, "head": 0.03}
 		"turnaround":
 			# a pivot: face-on to the line's far end, through the back, to the front again
