@@ -92,6 +92,7 @@ func _shoot(moment: String, hour: String) -> void:
 				game._on_event({"kind": "fell", "side": 1})
 				game._fall_t = 0.55
 			game.set_process(false)
+			game._world.queue_redraw()
 			game._canvas.queue_redraw()
 			await _frames(4)
 		"ripple":
@@ -106,6 +107,7 @@ func _shoot(moment: String, hour: String) -> void:
 				while seen < t:
 					game._rig_update(DT)
 					seen += DT
+				game._world.queue_redraw()
 				game._canvas.queue_redraw()
 				await _frames(3)
 				_save(_env("SHOT_DIR", "user://"), "slackline_ripple%d_%s" % [int(t * 100), hour])
@@ -120,6 +122,7 @@ func _shoot(moment: String, hour: String) -> void:
 			_walk_to(game, 0.6, true)
 			game._popups.clear()
 			game.set_process(false)
+			game._world.queue_redraw()
 			game._canvas.queue_redraw()
 			await _frames(4)
 		"gust":
@@ -132,6 +135,7 @@ func _shoot(moment: String, hour: String) -> void:
 				game._ambient(DT)
 				game._fx.update(DT)
 			game.set_process(false)
+			game._world.queue_redraw()
 			game._canvas.queue_redraw()
 			await _frames(4)
 	_save(_env("SHOT_DIR", "user://"), "slackline_%s_%s%s" % [moment, hour, "" if _env("SHOT_WEATHER", "") == "" else "_" + _env("SHOT_WEATHER", "")])
