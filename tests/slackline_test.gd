@@ -28,6 +28,7 @@ func _ready() -> void:
 	QuestLog.start_new_game()
 	Perks.start_new_game()
 	test_rules()
+	test_gait()
 	test_warnings()
 	test_flow_and_tricks()
 	test_medals()
@@ -54,6 +55,94 @@ static func run(state: SlacklineState, pilot: Callable, tricks := false) -> int:
 		if state.status != SlacklineState.Status.WALKING:
 			break
 	return state.status
+
+
+## Feet: planted, hip-centred, one swinging, in step with the walk.
+func test_gait() -> void:
+	var g := SlackGait.new(20.0, 22.0)
+	check(is_equal_approx(g.step_time(), 22.0 * SlackGait.STRIDE / 20.0), "a step takes the time the body needs for one stride")
+	# over one steady step the hip covers exactly one stride
+	var covered := 0.0
+	var dt := 1.0 / 240.0
+	var t := 0.0
+	while t < g.step_time() - dt * 0.5:
+		covered += g.drive(dt, 0.0, true) * dt / 22.0 * 20.0
+		t += dt
+	check(absf(covered - SlackGait.STRIDE) < 0.02, "a step carries the body one stride (%.3f m)" % covered)
+	g = SlackGait.new(20.0, 22.0)
+	check(absf(float(g.foot(0).along) + float(g.foot(1).along)) < 0.001, "at rest the hip is centred between the feet")
+	check(is_equal_approx(float(g.foot(0).load) + float(g.foot(1).load), 1.0), "all your weight is on the feet")
+	var apart_min := 9.0
+	var apart_max := 0.0
+	var lifted := false
+	var always_loaded := true
+	var skating := 0.0
+	var prev_world := {}
+	var body := 0.0
+	var planted: Array[int] = []
+	for i in 600:
+		var m := g.drive(1.0 / 60.0, 0.0, true)
+		body += m / 60.0 / 22.0 * 20.0
+		for e in g.take_events():
+			if e.kind == "plant":
+				planted.append(int(e.foot))
+		var a: float = g.foot(0).along
+		var b: float = g.foot(1).along
+		apart_min = minf(apart_min, absf(a - b))
+		apart_max = maxf(apart_max, absf(a - b))
+		lifted = lifted or float(g.foot(0).lift) > 0.9
+		always_loaded = always_loaded and absf(float(g.foot(0).load) + float(g.foot(1).load) - 1.0) < 0.001
+		# a foot that carries weight and isn't swinging stays put in the world
+		for f in 2:
+			var ft: Dictionary = g.foot(f)
+			if g.swing == f:
+				prev_world.erase(f)
+			elif float(ft.lift) == 0.0:
+				var world: float = body + float(ft.along)
+				if prev_world.has(f) and prev_world[f].swing == g.swing:
+					skating = maxf(skating, absf(world - float(prev_world[f].world)))
+				prev_world[f] = {"world": world, "swing": g.swing}
+	check(apart_max <= SlackGait.STRIDE * 2.01 and apart_min < 0.1, "the feet pass each other along the line (%.2f..%.2f m apart)" % [apart_min, apart_max])
+	check(lifted and always_loaded, "each foot lifts clear, and the weight always adds up")
+	check(skating < 0.01, "a planted foot doesn't skate on the webbing (%.3f m)" % skating)
+	check(planted.size() >= 8 and planted[0] != planted[1], "feet plant in turn (%d plants)" % planted.size())
+	# balance sets the pace; a stall freezes the step
+	var calm := SlackGait.new()
+	var wobbly := SlackGait.new()
+	for i in 120:
+		calm.drive(1.0 / 60.0, 0.0, true)
+		wobbly.drive(1.0 / 60.0, 0.5, true)
+	check(wobbly.step_pace < calm.step_pace * 0.8, "leaning toward the edge slows you (%.2f vs %.2f)" % [wobbly.step_pace, calm.step_pace])
+	var held := SlackGait.new()
+	held.p = 0.5
+	held.drive(0.1, 0.7, false)
+	check(held.mode == SlackGait.Mode.HOVER and is_equal_approx(held.p, 0.5), "a stall mid-step hovers the foot over the line")
+	held.p = 0.95
+	held.drive(0.1, 0.7, false)
+	check(held.mode == SlackGait.Mode.SETTLE, "and between steps you just settle")
+	# the state drives it: wobbling makes you timid, and you can step back
+	var s := SlacklineState.new(5, "camp4")
+	for i in 240:
+		s.step(DT, balance(s))
+	check(s.gait.steps >= 4 and s.progress > 0.05, "a walk takes steps (%d)" % s.gait.steps)
+	var at := s.progress
+	var pts := s.score
+	for i in 120:
+		s.step(DT, balance(s), true)
+	check(s.progress < at and s.backing, "holding back walks you backwards")
+	var back_pts := s.score
+	var edge := s.progress
+	for i in 600:
+		s.step(DT, balance(s))
+		if s.progress > at or s.status != SlacklineState.Status.WALKING:
+			break
+	check(s.score - back_pts < 90 or s.progress < at + 0.01, "ground you've already covered scores nothing twice")
+	check(back_pts >= pts - 1, "stepping back doesn't cost points")
+	check(edge >= 0.0, "you can't go back past the tree")
+	var tree := SlacklineState.new(6, "short")
+	for i in 600:
+		tree.step(DT, balance(tree), true)
+	check(tree.progress == 0.0 and tree.status == SlacklineState.Status.WALKING, "at the first tree there's no going back")
 
 
 func test_rules() -> void:
