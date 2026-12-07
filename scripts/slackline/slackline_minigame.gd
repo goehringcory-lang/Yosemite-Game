@@ -708,6 +708,21 @@ func _draw_walk_hud(ci: CanvasItem) -> void:
 		if attempts <= 1 and _phase_age < 6.0:
 			HUD.hint(ci, "[%s] Lean back against the tip    [%s] Step off" % [_button("Left/Right", "Stick"), _button("Esc", "B")], 58, clampf(6.0 - _phase_age, 0.0, 1.0))
 		HUD.trick_prompt(ci, state, _button("E", "A"), _time)
+		_draw_bounce_hint(ci)
+
+
+## What the jump key does: a nudge to bounce, then the air tricks while you do.
+func _draw_bounce_hint(ci: CanvasItem) -> void:
+	var b := state.bounce
+	var jump := _button("Space", "X")
+	var e := _button("E", "A")
+	if b.active:
+		if b.air:
+			HUD.hint(ci, "[%s] Jump 180    [Down+%s] Butt bounce    [Up+%s] Chest bounce" % [e, e, e], SCREEN.y - 48, 1.0)
+		else:
+			HUD.hint(ci, "[%s] Pump at the bottom    [%s] Surf" % [jump, e], SCREEN.y - 48, 1.0)
+	elif state.tricks_landed == 0 and state.progress > 0.1 and state.progress < 0.9 and state.can_trick():
+		HUD.hint(ci, "[%s] Bounce" % jump, SCREEN.y - 48, 0.7)
 
 
 func _select_rows() -> Array[Dictionary]:

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/shots/slack_dynamic_sheet.gd" id="1_sheet"]
+
+[node name="SlackDynamicSheet" type="Control"]
+script = ExtResource("1_sheet")
