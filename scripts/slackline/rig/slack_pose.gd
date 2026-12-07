@@ -19,10 +19,14 @@ extends RefCounted
 ##               use the opposite sign to lean to keep the head over the line.
 ##   shoulders   extra tilt of the shoulder line (+ = right shoulder lower).
 ##   yaw         body turn: 0 face-on, 1 side-on facing right, -1 side-on
-##               facing left. Between is the three-quarter look.
+##               facing left. Between is the three-quarter look. The walk
+##               uses about +-0.75 (the way you are going): the line runs
+##               left-right, so feet go one ahead of the other along x.
 ##   back        true to show the back (walking away).
 ##   arm_l/arm_r shoulder angle out from hanging down: 0 down, PI/2 straight
-##               out, PI straight up. Left/right are the SCREEN's sides.
+##               out, PI straight up. Left/right are the PERSON's own sides.
+##               Face-on (yaw 0) the person's left is the screen's right; at
+##               yaw 1 (facing right) the right limbs are the near ones.
 ##   fore_l/fore_r  elbow bend, 0 straight .. 2.6 folded.
 ##   hand_l/hand_r  optional Vector2 hand target in figure space; when set it
 ##               replaces arm/fore for that arm (the elbow is solved).
