@@ -242,6 +242,7 @@ func _ready() -> void:
 	add_child(HD2DPost.new())
 	add_child(AtmosphericMotes.new())
 	add_child(RoomLight.new())
+	add_child(RoomVignette.new())
 	add_child(GraphicsWatch.new())
 	add_child(framing)
 	add_child(DepthLayers.new())
