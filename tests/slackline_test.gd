@@ -204,7 +204,8 @@ static func try_trick(id: String, line_id: String, seed: int, pilot: Callable) -
 
 
 func test_static_tricks() -> void:
-	var tricks := SlacklineState.TRICKS
+	# the dynamic tricks (bounces, jumps, surf) have their own test and keys
+	var tricks := SlacklineState.TRICKS.filter(func(t: Dictionary) -> bool: return str(t.get("kind", "static")) != "dynamic")
 	var ids := tricks.map(func(t: Dictionary) -> String: return t.id)
 	check(ids.size() >= 9 and ids.size() == ids.duplicate().filter(func(i: String) -> bool: return ids.count(i) == 1).size(), "nine or more tricks, none repeated (%d)" % ids.size())
 	for want in ["drop_knee", "sit", "one_foot", "foot_plant", "kneel_free", "buddha", "exposure", "lie_down"]:
