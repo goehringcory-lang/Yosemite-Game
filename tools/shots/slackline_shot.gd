@@ -6,7 +6,7 @@ extends Node
 ## (not --headless). Environment:
 ##   SHOT_HOURS   comma-separated game hours to shoot at (default 12)
 ##   SHOT_ONLY    comma-separated moments to shoot (default all): select,
-##                ready, walk, trick, fall, result, gust, travel
+##                ready, walk, trick, fall, result, gust, travel, ripple
 ##   SHOT_DIR     folder for the PNGs (default user://)
 ## Run: SHOT_HOURS=12,19,23 godot --path . res://tools/shots/slackline_shot.tscn
 
@@ -77,6 +77,21 @@ func _shoot(moment: String, hour: String) -> void:
 			game.set_process(false)
 			game._canvas.queue_redraw()
 			await _frames(4)
+		"ripple":
+			# a hard landing: the line is knocked down, then ripples and settles
+			game.begin("camp4")
+			game.go()
+			_walk_to(game, 0.42)
+			game.set_process(false)
+			game._rig.pluck(0.42, 1.8)
+			var seen := 0.0
+			for t in [0.08, 0.3, 0.6, 1.0]:
+				while seen < t:
+					game._rig_update(DT)
+					seen += DT
+				game._canvas.queue_redraw()
+				await _frames(3)
+				_save(_env("SHOT_DIR", "user://"), "slackline_ripple%d_%s" % [int(t * 100), hour])
 		"result":
 			game.begin("camp4")
 			game.go()
@@ -127,6 +142,9 @@ func _walk_to(game: SlacklineMinigame, to: float, tricks := false) -> void:
 			break
 	game._shown_score = s.score
 	game._ghost = s.lean
+	# let the webbing settle into the V under the walker (the shot never ticks)
+	for i in 90:
+		game._rig_update(DT)
 
 
 func _frames(n: int) -> void:
