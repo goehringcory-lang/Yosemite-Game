@@ -128,6 +128,23 @@ static func index_of(c: Color) -> int:
 	return best
 
 
+## A portrait strip (PortraitPainter) with every color moved onto the
+## people palette: the same rich skin, hair and cloth ramps the walking
+## sprites use, so a face in the conversation box matches the person in the
+## world (the landscape palette turned light skin khaki).
+static func snap(image: Image) -> Image:
+	_build()
+	var out := Image.create_empty(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+	for y in image.get_height():
+		for x in image.get_width():
+			var c := image.get_pixel(x, y)
+			if c.a8 < 128:
+				continue
+			var p := _colors[index_of(c)]
+			out.set_pixel(x, y, Color(p.r, p.g, p.b, 1.0))
+	return out
+
+
 ## The people-palette color nearest [param c].
 static func nearest(c: Color) -> Color:
 	return _colors[index_of(c)]

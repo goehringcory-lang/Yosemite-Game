@@ -50,7 +50,7 @@ func _init() -> void:
 func _strip(look: Dictionary, id: String) -> Image:
 	# on the game's palette, like every other sprite (and the player's own
 	# face, which PlayerLook snaps the same way)
-	return Palette32.snap(_painter.strip(look, id))
+	return PersonPass.snap(_painter.strip(look, id))
 
 
 func _save_moods(strips: Array) -> void:

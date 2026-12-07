@@ -273,7 +273,7 @@ static func _paint() -> void:
 	if is_default():
 		_faces = load(DEFAULT_FACES)
 	else:
-		_faces = ImageTexture.create_from_image(Palette32.snap(PortraitPainter.new().strip(mine, "player")))
+		_faces = ImageTexture.create_from_image(PersonPass.snap(PortraitPainter.new().strip(mine, "player")))
 
 
 ## Your walking sheet (32x48 frames; see CharacterSheet), with the
