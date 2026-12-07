@@ -6,15 +6,14 @@ extends RefCounted
 ## pops in or out of a position.
 ##
 ## Two forms of the same pose:
-##  - [method pose]: a SlackPose-style dictionary (keys of the slackliner body
-##    rig: drop, yaw, arm_l/arm_r, hand_l/hand_r, foot_l/foot_r, knee_l/knee_r,
-##    head, gaze, flex, plus "roll" for lying; sitting is drop 18.4, which puts
-##    the pelvis on the line) for the rig to draw.
-##  - [method legacy]: the same moment in the old climber-sprite terms (hands,
-##    feet, a crouch in pixels, a body angle and a turn), which the screen
-##    draws with until the rig takes over.
-## Both read the trick's own clock, so [param t] is trick_age / trick.time and
-## [param time] is the screen's running clock for the little tremors.
+## Poses are SlackPose dictionaries (the slackliner body rig's keys: drop,
+## yaw, arm_l/arm_r, hand_l/hand_r, foot_l/foot_r, knee_l/knee_r, head, gaze,
+## flex, and "roll" for lying; sitting is drop 18.4, which puts the pelvis on
+## the line). [method held] is the trick's full pose at a moment, for the
+## screen to blend over the balancing body with [method envelope];
+## [method pose] is that already blended from standing.
+## [param t] is trick_age / trick.time and [param time] is the screen's
+## running clock for the little tremors.
 
 const IN := 0.18
 const OUT := 0.82
@@ -30,14 +29,6 @@ static func envelope(t: float) -> float:
 ## 0 .. 1 across [param from]..[param to] of the trick's clock (for a turn).
 static func span(t: float, from: float, to: float) -> float:
 	return smoothstep(from, to, t)
-
-
-## The standing rest the tricks blend from (the rig's own stand pose).
-static func _stand() -> Dictionary:
-	return {"drop": 0.0, "sway": 0.0, "lean": 0.0, "torso": 0.0, "shoulders": 0.0, "yaw": 0.0, "back": false,
-		"arm_l": 0.22, "arm_r": 0.22, "fore_l": 0.25, "fore_r": 0.25,
-		"foot_l": Vector2(-1.6, 0.0), "foot_r": Vector2(1.6, 0.0), "knee_l": 0.0, "knee_r": 0.0,
-		"head": 0.0, "gaze": Vector2.ZERO, "flex": 0.0, "roll": 0.0}
 
 
 ## The held pose of a trick (before the envelope), or empty for an unknown id.
@@ -94,7 +85,7 @@ static func pose(id: String, t: float, lean := 0.0, time := 0.0) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var e := envelope(t)
-	var out := _stand()
+	var out := SlackPose.stand()
 	for k in h:
 		var a = out.get(k)
 		var b = h[k]
@@ -109,54 +100,3 @@ static func pose(id: String, t: float, lean := 0.0, time := 0.0) -> Dictionary:
 			out[k] = lerp(a, b, e)
 	out["lean"] = lean * 0.5 * e
 	return out
-
-
-# ----------------------------------------------------------------- old climber
-
-const _STAND_HANDS := [Vector2(16, -7), Vector2(-16, -7)]
-const _STAND_FEET := [Vector2(2, 22), Vector2(-2, 22)]
-
-
-## The old-sprite form: {"pose": climber pose, "crouch": px, "angle": radians
-## added to the body's tilt, "flip": -1..1 turn about the vertical, "tilt": head
-## drop} at [param t] of the trick. Blended in and out of standing.
-static func legacy(id: String, t: float) -> Dictionary:
-	var target := _legacy_held(id, t)
-	if target.is_empty():
-		return {}
-	var e := envelope(t)
-	var stand := {"hr": _STAND_HANDS[0], "hl": _STAND_HANDS[1], "fr": _STAND_FEET[0], "fl": _STAND_FEET[1], "lean": 0}
-	var p: Dictionary = target.pose
-	var out := {"pose": ClimbSprites.blend_pose(stand, p, e), "crouch": float(target.crouch) * e,
-		"angle": float(target.get("angle", 0.0)) * e, "flip": float(target.get("flip", 1.0))}
-	if target.has("tilt"):
-		out.pose["tilt"] = float(target.tilt) * e
-	return out
-
-
-static func _legacy_held(id: String, t: float) -> Dictionary:
-	match id:
-		"drop_knee":
-			return {"pose": {"hr": Vector2(15, -12), "hl": Vector2(-15, -4), "fr": Vector2(6, 13), "fl": Vector2(-7, 14), "lean": 0}, "crouch": 8.0}
-		"sit":
-			return {"pose": {"hr": Vector2(9, 8), "hl": Vector2(-9, 8), "fr": Vector2(12, 6), "fl": Vector2(-12, 6), "lean": 0}, "crouch": 15.0}
-		"one_foot":
-			return {"pose": {"hr": Vector2(21, -10), "hl": Vector2(-21, -10), "fr": Vector2(9, 12), "fl": Vector2(-2, 22), "lean": 0}, "crouch": 0.0}
-		"foot_plant":
-			return {"pose": {"hr": Vector2(4, -22), "hl": Vector2(-4, -22), "fr": Vector2(-3, 11), "fl": Vector2(-2, 22), "lean": 0}, "crouch": 0.0}
-		"kneel_free":
-			return {"pose": {"hr": Vector2(-4, -3), "hl": Vector2(4, -3), "fr": Vector2(6, 14), "fl": Vector2(-6, 14), "lean": 0}, "crouch": 12.0}
-		"buddha":
-			return {"pose": {"hr": Vector2(4, 6), "hl": Vector2(-4, 6), "fr": Vector2(7, 9), "fl": Vector2(-7, 9), "lean": 0}, "crouch": 17.0}
-		"turnaround":
-			return {"pose": {"hr": Vector2(16, -7), "hl": Vector2(-16, -7), "fr": Vector2(2, 22), "fl": Vector2(-2, 22), "lean": 0}, "crouch": 0.0,
-				"flip": cos(clampf(t, 0.0, 1.0) * TAU)}
-		"exposure":
-			var turn := span(t, 0.2, 0.62)
-			return {"pose": {"hr": Vector2(19, -4), "hl": Vector2(-19, -4), "fr": Vector2(3, 21), "fl": Vector2(-3, 21), "lean": 0}, "crouch": 3.0,
-				"flip": cos(turn * PI), "tilt": 3.0 * span(t, 0.6, 0.78)}
-		"lie_down":
-			var back := span(t, 0.3, 0.55)
-			return {"pose": {"hr": Vector2(7, -16), "hl": Vector2(-7, -16), "fr": Vector2(10, 4), "fl": Vector2(-8, 10), "lean": 0}, "crouch": 18.0,
-				"angle": 1.5 * back}
-	return {}

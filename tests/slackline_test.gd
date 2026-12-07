@@ -281,11 +281,11 @@ func test_static_tricks() -> void:
 	# every pose is something to draw, and starts and ends standing
 	for t: Dictionary in tricks:
 		var id := str(t.id)
-		var mid := SlackTrickPoses.legacy(id, 0.5)
-		var start := SlackTrickPoses.legacy(id, 0.0)
-		var end := SlackTrickPoses.legacy(id, 1.0)
-		check(not mid.is_empty() and not SlackTrickPoses.pose(id, 0.5).is_empty(), "%s has a pose" % id)
-		check(float(start.crouch) == 0.0 and float(end.crouch) == 0.0 and (mid.pose.fr as Vector2).distance_to(start.pose.fr) + float(mid.crouch) > 1.0 or id == "turnaround",
+		var mid := SlackTrickPoses.pose(id, 0.5)
+		var start := SlackTrickPoses.pose(id, 0.0)
+		var end := SlackTrickPoses.pose(id, 1.0)
+		check(not mid.is_empty() and not SlackTrickPoses.held(id, 0.5, 0.0).is_empty(), "%s has a pose" % id)
+		check(is_equal_approx(float(start.drop), 0.0) and is_equal_approx(float(end.drop), 0.0) and SlackTrickPoses.envelope(0.0) == 0.0 and SlackTrickPoses.envelope(1.0) == 0.0 and SlackTrickPoses.envelope(0.5) == 1.0,
 			"%s eases in from standing and out again" % id)
 	var sit := SlackTrickPoses.pose("buddha", 0.5)
 	check(float(sit.drop) > 18.0, "a Buddha sit rests on the line, well below standing")
