@@ -13,8 +13,7 @@ extends RefCounted
 ## body rig's Dictionary (see SlackPose): drop, sway, lean, torso, yaw,
 ## arm_l/arm_r, fore_l/fore_r, foot_l/foot_r, head, gaze, flex, and optional
 ## hand_l/hand_r targets, in figure space (pixels, origin at the feet, +y
-## down). Poses are plain Dictionaries here so this file stands alone; any key
-## left out is the standing value.
+## down); any key left out is the standing value (the same as SlackPose's).
 ## [method to_climb_pose] turns one into the old climber's pose, so the screen
 ## can draw it until the body rig's own drawing replaces that.
 
@@ -351,39 +350,3 @@ static func snap(age: float) -> float:
 	if age < 0.0:
 		return 1.0
 	return exp(-age * 4.2) * cos(age * 24.0)
-
-
-# ---------------------------------------------------------------- drawing it
-
-## The old climber's pose (hr/hl/fr/fl/lean/tilt, relative to a sprite whose
-## feet are at y 22), for [param pose]. Also returns what the sprite needs
-## that those keys can't say: "shift" (Vector2, move the sprite by this) and
-## "squash".
-static func to_climb_pose(pose: Dictionary) -> Dictionary:
-	var drop := float(pose.get("drop", 0.0))
-	var arm_l := float(pose.get("arm_l", 0.22))
-	var arm_r := float(pose.get("arm_r", 0.22))
-	var out := {
-		"hr": _hand(pose.get("hand_r"), arm_r, float(pose.get("fore_r", 0.25)), 1.0, drop),
-		"hl": _hand(pose.get("hand_l"), arm_l, float(pose.get("fore_l", 0.25)), -1.0, drop),
-		"fr": Vector2(0, 22.0 - drop) + _foot(pose.get("foot_r", Vector2(1.6, 0.0))),
-		"fl": Vector2(0, 22.0 - drop) + _foot(pose.get("foot_l", Vector2(-1.6, 0.0))),
-		"lean": 0,
-	}
-	out["fr"].x = clampf(out["fr"].x, -14.0, 14.0)
-	out["fl"].x = clampf(out["fl"].x, -14.0, 14.0)
-	out["tilt"] = clampf(float(pose.get("torso", 0.0)) * 5.0, -2.0, 2.0)
-	return {"pose": out, "shift": Vector2(float(pose.get("sway", 0.0)), drop)}
-
-
-static func _foot(v: Variant) -> Vector2:
-	return Vector2(v.x, v.y) if v is Vector2 else Vector2.ZERO
-
-
-## A hand in the old pose's space: the target if there is one, else out from
-## the shoulder at the arm's angle.
-static func _hand(target: Variant, arm: float, fore: float, side: float, drop: float) -> Vector2:
-	if target is Vector2:
-		return Vector2(target.x, target.y + 22.0 - drop)
-	var length := 12.0 * (1.0 - 0.3 * clampf(fore / 2.6, 0.0, 1.0))
-	return Vector2(side * (4.0 + length * sin(arm) + 3.0 * arm / PI), -7.0 + length * cos(arm))
