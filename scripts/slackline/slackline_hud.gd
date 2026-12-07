@@ -20,53 +20,123 @@ const MEDAL_NAMES := ["", "Bronze", "Silver", "Gold"]
 
 # ---------------------------------------------------------------- walking
 
-## The balance meter, top center: green in the middle, orange where you stop
-## to steady yourself, red at the edges. [param ghost] is where the needle
-## was a moment ago (it trails behind). Chevrons flash on the side a buck or
+## A light dark-glass chip for the walking overlays: no wood, so the trees
+## and the line show through. [param alpha] fades the whole chip.
+static func chip(ci: CanvasItem, r: Rect2, alpha := 0.62) -> void:
+	r = Rect2(r.position.round(), r.size.round())
+	UI.glass(ci, r, alpha)
+	# a gold hairline on top and a notch of it at each end, like the game's
+	# brass, so the chip still belongs with the other panels
+	ci.draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(r.size.x, 1)), Color(UI.GOLD, 0.35 * alpha / 0.62))
+	for x in [r.position.x, r.end.x - 1.0]:
+		ci.draw_rect(Rect2(x, r.position.y, 1, 4), Color(UI.GOLD, 0.8))
+
+
+## Where a lean sits: 0 steady, 1 stopping to steady yourself, 2 nearly off.
+static func zone(lean: float) -> int:
+	var a := absf(lean)
+	if a >= SlacklineState.EDGE:
+		return 2
+	return 1 if a >= SlacklineState.STEADY_LEAN else 0
+
+
+## The colour that goes with a lean, the same on the gauge and on the body.
+static func zone_color(lean: float) -> Color:
+	return [UI.GOOD_DARK, UI.WARN, Color("e0493a")][zone(lean)]
+
+
+## The balance gauge, top center. It is slim and see-through while you're
+## steady and brightens as you tip, because the body (see [method body_cue])
+## carries the message; the gauge is the support. Green in the middle, orange
+## where you stop to steady yourself, red at the edges. [param ghost] is
+## where the needle was a moment ago. Chevrons flash on the side a buck or
 ## gust is coming from.
 static func meter(ci: CanvasItem, state: SlacklineState, ghost: float, time: float, shake: float) -> void:
-	var r := Rect2(140, 6, 200, 30)
+	var w := state.warning()
+	var att := clampf(0.45 + absf(state.lean) / SlacklineState.STEADY_LEAN * 0.55, 0.45, 1.0)
+	if not w.is_empty() or not state.trick.is_empty():
+		att = 1.0
+	var r := Rect2(150, 8, 180, 22)
 	r.position += Vector2(sin(time * 61.0), cos(time * 47.0)) * shake
-	UI.panel(ci, r)
-	var bar := Rect2(r.position.x + 12, r.position.y + 10, r.size.x - 24, 9)
-	ci.draw_rect(bar.grow(1), OUTLINE)
-	ci.draw_rect(bar, RED)
-	var warn_w := bar.size.x * (1.0 - 0.1)
-	ci.draw_rect(Rect2(bar.get_center().x - warn_w / 2.0, bar.position.y, warn_w, bar.size.y), UI.WARN)
+	chip(ci, r, 0.5 * att)
+	var bar := Rect2(r.position.x + 8, r.position.y + 9, r.size.x - 16, 5)
+	var mid := bar.get_center().x
+	var a := 0.4 + 0.6 * att
+	ci.draw_rect(bar.grow(1), Color(OUTLINE, 0.6 * a))
+	ci.draw_rect(bar, Color(RED, a))
+	var warn_w := bar.size.x * 0.9
+	ci.draw_rect(Rect2(mid - warn_w / 2.0, bar.position.y, warn_w, bar.size.y), Color(UI.WARN, a))
 	var safe := bar.size.x * SlacklineState.STEADY_LEAN
-	ci.draw_rect(Rect2(bar.get_center().x - safe / 2.0, bar.position.y, safe, bar.size.y), UI.GOOD)
+	ci.draw_rect(Rect2(mid - safe / 2.0, bar.position.y, safe, bar.size.y), Color(UI.GOOD, a))
 	var calm := bar.size.x * SlacklineState.CENTER
-	ci.draw_rect(Rect2(bar.get_center().x - calm / 2.0, bar.position.y, calm, bar.size.y), UI.GOOD.lightened(0.22))
-	ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 2)), Color(1, 1, 1, 0.18))
-	ci.draw_rect(Rect2(bar.get_center().x, bar.position.y - 1, 1, bar.size.y + 2), Color(0.082, 0.078, 0.11, 0.35))
-	# the needle and its ghost
+	ci.draw_rect(Rect2(mid - calm / 2.0, bar.position.y, calm, bar.size.y), Color(UI.GOOD.lightened(0.22), a))
+	ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1)), Color(1, 1, 1, 0.2 * a))
+	# the needle: a pointer with a tail line, coloured by the zone you're in
 	var gx := bar.position.x + bar.size.x * (ghost + 1.0) / 2.0
-	ci.draw_rect(Rect2(gx - 1, bar.position.y, 2, bar.size.y), Color(0.961, 0.933, 0.878, 0.35))
-	var nx := bar.position.x + bar.size.x * (state.lean + 1.0) / 2.0
-	ci.draw_rect(Rect2(nx - 2, bar.position.y - 4, 5, bar.size.y + 8), OUTLINE)
-	ci.draw_rect(Rect2(nx - 1, bar.position.y - 3, 3, bar.size.y + 6), UI.CREAM)
-	ci.draw_rect(Rect2(nx - 1, bar.position.y - 3, 3, 1), Color.WHITE)
-	# the trick clock fills a strip under the bar
+	ci.draw_rect(Rect2(gx, bar.position.y - 1, 1, bar.size.y + 2), Color(UI.CREAM, 0.3 * a))
+	var nx := roundf(bar.position.x + bar.size.x * (state.lean + 1.0) / 2.0)
+	var col := UI.CREAM if zone(state.lean) == 0 else zone_color(state.lean).lightened(0.35)
+	ci.draw_rect(Rect2(nx - 1, bar.position.y - 2, 3, bar.size.y + 4), OUTLINE)
+	ci.draw_rect(Rect2(nx, bar.position.y - 1, 1, bar.size.y + 2), col)
+	for i in 3:
+		ci.draw_rect(Rect2(nx - 2 + i, bar.position.y - 5 + i, 5 - i * 2, 1), OUTLINE if i == 2 else col)
+	# the trick clock fills a hairline under the gauge
 	if not state.trick.is_empty():
 		var f := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-		ci.draw_rect(Rect2(bar.position.x, bar.end.y + 3, bar.size.x, 2), UI.PAPER_DARK)
-		ci.draw_rect(Rect2(bar.position.x, bar.end.y + 3, bar.size.x * f, 2), UI.GOLD)
-	var w := state.warning()
+		ci.draw_rect(Rect2(bar.position.x, r.end.y - 3, bar.size.x * f, 1), UI.GOLD)
 	if not w.is_empty():
 		var side: int = w.side
 		var gust: bool = w.kind == "gust"
 		var blink: bool = fmod(time, 0.16) < 0.1 or float(w.t) >= 1.0
-		var col := Color("9fd8d9") if gust else UI.WARN
+		var wcol := Color("9fd8d9") if gust else UI.WARN
 		if blink:
-			# arrows under the meter's end, pointing the way you're about to
-			# be shoved (lean the other way to meet it)
+			# arrows under the gauge's end, pointing the way you're about to be
+			# shoved (lean the other way to meet it)
 			var x := r.end.x - 26.0 if side > 0 else r.position.x + 26.0
 			for k in 3:
-				_chevron(ci, Vector2(x + side * (k * 6.0 + float(w.t) * 4.0) - side * 6.0, r.end.y + 9), side, col)
+				_chevron(ci, Vector2(x + side * (k * 6.0 + float(w.t) * 4.0) - side * 6.0, r.end.y + 8), side, wcol)
 		if gust:
-			UI.outlined(ci, Vector2(r.get_center().x, r.end.y + 14), "Gust!", Color("d6f1ee"), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+			UI.outlined(ci, Vector2(r.get_center().x, r.end.y + 20), "Gust!", Color("d6f1ee"), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	elif absf(state.lean) >= SlacklineState.STEADY_LEAN and fmod(time, 0.5) < 0.3:
-		UI.outlined(ci, Vector2(r.get_center().x, r.end.y + 14), "Steady...", UI.WARN, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.outlined(ci, Vector2(r.get_center().x, r.end.y + 12), "Steady...", UI.WARN, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## What the body says about your balance, drawn over the walker at [param feet]:
+## a glow on the webbing under their feet, green to red as they tip, and when
+## you're past steady a pair of chevrons over their head pointing the way to
+## push (against the tip). [param time] only drives a slow pulse, and it is
+## still when screen shake is off.
+static func body_cue(ci: CanvasItem, feet: Vector2, lean: float, time: float) -> void:
+	var col := zone_color(lean)
+	var z := zone(lean)
+	var pulse := 0.5 + 0.5 * sin(time * 9.0) if Settings.screen_shake and z > 0 else 1.0
+	var a := clampf(0.15 + absf(lean) * 0.7, 0.0, 0.85) * (0.7 + 0.3 * pulse)
+	var half := 9.0 + absf(lean) * 7.0
+	ci.draw_rect(Rect2(feet.x - half, feet.y + 1, half * 2.0, 1), Color(col, a))
+	ci.draw_rect(Rect2(feet.x - half * 0.6, feet.y + 2, half * 1.2, 1), Color(col, a * 0.5))
+	if z == 0:
+		return
+	# push this way: opposite the tip
+	var dir := -1 if lean > 0.0 else 1
+	var base := feet + Vector2(dir * 16, -32)
+	var cue := col.lightened(0.2)
+	for k in 2:
+		var fade := (1.0 - k * 0.45) * (0.8 + 0.2 * pulse)
+		_chevron(ci, base + Vector2(dir * k * 7, 0), dir, Color(cue, fade))
+
+
+## A soft tint creeping in from the screen's edges as you near falling, red
+## on the side you're tipping toward. Static (it doesn't flicker).
+static func edge_tint(ci: CanvasItem, lean: float) -> void:
+	var t := clampf((absf(lean) - SlacklineState.STEADY_LEAN) / (SlacklineState.EDGE + 0.1 - SlacklineState.STEADY_LEAN), 0.0, 1.0)
+	if t <= 0.0:
+		return
+	for side in [-1, 1]:
+		var strength := t * (1.0 if side == (1 if lean > 0.0 else -1) else 0.45)
+		for i in 7:
+			var w := 3.0 + i * 5.0
+			var x := 0.0 if side < 0 else SCREEN.x - w
+			ci.draw_rect(Rect2(x, 0, w, SCREEN.y), Color(0.7, 0.12, 0.1, strength * 0.05))
 
 
 ## A pixel chevron pointing [param dir] (1 right, -1 left), centered on [param at].
@@ -79,64 +149,124 @@ static func _chevron(ci: CanvasItem, at: Vector2, dir: int, col: Color) -> void:
 		ci.draw_rect(Rect2(at.x + dx, at.y - 5 + i * 2, 2, 2), col)
 
 
-## The line's plate, top left: its name and a strip showing how far along
-## you are, with a tick at each quarter.
-static func plate(ci: CanvasItem, line: Dictionary, state: SlacklineState) -> void:
-	var r := Rect2(6, 6, 124, 30)
-	UI.panel(ci, r)
-	UI.ink(ci, r.position + Vector2(8, 14), line.name, UI.INK, 10)
-	var track := Rect2(r.position.x + 8, r.position.y + 19, r.size.x - 16, 4)
-	ci.draw_rect(track.grow(1), OUTLINE)
-	ci.draw_rect(track, UI.PAPER_DARK)
+## The line's plate, top left: its name and best medal, the metres you've
+## walked, and a strip showing how far along you are with a tick at each quarter.
+static func plate(ci: CanvasItem, line: Dictionary, state: SlacklineState, best_medal := 0) -> void:
+	var r := Rect2(6, 8, 130, 24)
+	chip(ci, r)
+	var x := r.position.x + 8
+	if best_medal > 0:
+		medal(ci, Vector2(x + 3, r.position.y + 10), best_medal)
+		x += 11
+	UI.outlined(ci, Vector2(x, r.position.y + 12), line.name, UI.CREAM, 10)
+	var meters := int(roundf(state.progress * float(line.meters)))
+	UI.outlined(ci, Vector2(r.end.x - 8, r.position.y + 12), "%d/%d m" % [meters, line.meters], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	var track := Rect2(r.position.x + 8, r.end.y - 7, r.size.x - 16, 2)
+	ci.draw_rect(track, Color(0, 0, 0, 0.45))
 	ci.draw_rect(Rect2(track.position, Vector2(track.size.x * state.progress, track.size.y)), UI.GOLD)
 	for q in range(1, 4):
-		ci.draw_rect(Rect2(track.position.x + track.size.x * q / 4.0, track.position.y - 1, 1, track.size.y + 2), UI.CREAM if state.progress * 4.0 >= q else UI.INK_SOFT)
-	var mx := track.position.x + track.size.x * state.progress
-	ci.draw_rect(Rect2(mx - 2, track.position.y - 2, 4, track.size.y + 4), OUTLINE)
-	ci.draw_rect(Rect2(mx - 1, track.position.y - 1, 2, track.size.y + 2), UI.CREAM)
-	UI.ink(ci, Vector2(r.end.x - 8, r.position.y + 14), "%d%%" % state.percent(), UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		ci.draw_rect(Rect2(track.position.x + track.size.x * q / 4.0, track.position.y - 1, 1, 4), UI.CREAM if state.progress * 4.0 >= q else Color(UI.CREAM, 0.3))
+	var mx := roundf(track.position.x + track.size.x * state.progress)
+	ci.draw_rect(Rect2(mx - 1, track.position.y - 2, 3, 6), OUTLINE)
+	ci.draw_rect(Rect2(mx, track.position.y - 1, 1, 4), UI.CREAM)
 
 
-## The score, top right, counting up to the real one, and the flow
-## multiplier with a strip filling toward the next step.
-static func score_box(ci: CanvasItem, state: SlacklineState, shown: int, pulse: float) -> void:
-	var r := Rect2(SCREEN.x - 130, 6, 124, 30)
-	UI.panel(ci, r)
-	UI.ink(ci, r.position + Vector2(8, 13), "Score", UI.INK_SOFT, 10)
-	UI.ink(ci, r.position + Vector2(8, 25), "%d" % shown, UI.CREAM.lerp(UI.GOLD, pulse), 12)
+## The score, top right, counting up to the real one, your best on this line
+## under it, and the flow multiplier as three pips. [param best] is your best
+## score on the line from before this walk (0 if none): the score turns gold
+## when you pass it.
+static func score_box(ci: CanvasItem, state: SlacklineState, shown: int, pulse: float, best := 0) -> void:
+	var r := Rect2(SCREEN.x - 136, 8, 130, 24)
+	chip(ci, r)
+	var beating := best > 0 and shown > best
+	var col := UI.CREAM.lerp(UI.GOLD, maxf(pulse, 1.0 if beating else 0.0))
+	UI.outlined(ci, r.position + Vector2(8, 12), "%d" % shown, col, 12)
+	var sub := "New best!" if beating else ("Best %d" % best if best > 0 else "")
+	if sub != "":
+		UI.outlined(ci, r.position + Vector2(8, 22), sub, UI.GOLD if beating else UI.INK_SOFT, 10)
 	var f := state.flow()
-	var badge := Rect2(r.end.x - 40, r.position.y + 5, 32, 20)
-	var col: Color = [UI.INK_SOFT, UI.GOOD, UI.GOLD][f - 1]
-	var grow := pulse * 2.0
-	ci.draw_rect(badge.grow(1 + grow), OUTLINE)
-	ci.draw_rect(badge.grow(grow), UI.PAPER_DARK)
-	UI.ink(ci, Vector2(badge.get_center().x, badge.position.y + 12), "x%d" % f, col, 12, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	# toward the next step of flow
+	var fcol: Color = [UI.INK_SOFT, UI.GOOD_DARK, UI.GOLD][f - 1]
+	var grow := pulse * 1.5
+	UI.outlined(ci, Vector2(r.end.x - 8, r.position.y + 12 - grow), "x%d" % f, fcol, 12, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	# flow pips: one per step earned, the next one filling
 	var steps: Array = SlacklineState.FLOW_STEPS
 	var frac := 1.0
 	if f <= steps.size():
 		var lo: float = 0.0 if f == 1 else steps[f - 2]
 		frac = clampf((state.steady_time - lo) / (float(steps[f - 1]) - lo), 0.0, 1.0)
-	ci.draw_rect(Rect2(badge.position.x + 2, badge.end.y - 3, (badge.size.x - 4) * frac, 1), col)
+	for i in 3:
+		var px := r.end.x - 8 - 3 * 7 + i * 7
+		var py := r.end.y - 6
+		ci.draw_rect(Rect2(px, py, 6, 2), Color(0, 0, 0, 0.45))
+		if i < f:
+			ci.draw_rect(Rect2(px, py, 6, 2), fcol if i == f - 1 and f > 0 else Color(fcol, 0.9))
+		elif i == f:
+			ci.draw_rect(Rect2(px, py, 6.0 * frac, 2), Color(fcol, 0.7))
 
 
-## The trick you can do next, bottom center: lit when you're steady enough
-## to start it, dim when you're not.
+## The streak of tricks landed without bailing, under the score.
+static func streak(ci: CanvasItem, count: int, age: float) -> void:
+	if count < 2:
+		return
+	var label := "Trick streak x%d" % count
+	var w := UI.text_width(label, 10) + 14
+	var r := Rect2(SCREEN.x - 6 - w, 36, w, 14)
+	chip(ci, r, 0.5)
+	UI.outlined(ci, r.position + Vector2(7, 11), label, UI.GOLD.lerp(UI.CREAM, clampf(1.0 - age * 3.0, 0.0, 1.0) * 0.6), 10)
+
+
+## The trick you can do next, bottom center. Lit when you're steady enough to
+## start it; otherwise it says what's missing. While you're doing one it
+## fills as the trick lands. [param key] is the name of the trick button.
 static func trick_prompt(ci: CanvasItem, state: SlacklineState, key: String, time: float) -> void:
 	var t := state.next_trick_info()
 	var ready := state.can_trick()
 	var doing := not state.trick.is_empty()
-	var label := "[%s] Trick: %s" % [key, t.name]
+	var label := "[%s] %s" % [key, t.name]
 	if doing:
-		label = state.trick.name + "..."
-	var w := UI.keys_width(label, 10) + 18
-	var r := Rect2((SCREEN.x - w) / 2.0, SCREEN.y - 26, w, 18)
-	var a := 1.0 if ready or doing else 0.55
-	UI.panel(ci, r, UI.PAPER, true, a)
-	var col := UI.GOLD if doing else (UI.INK if ready else UI.INK_SOFT)
+		label = str(state.trick.name)
+	elif not ready:
+		label = "%s: %s" % [t.name, _trick_wait(state)]
+	var after: Dictionary = SlacklineState.TRICKS[(state.next_trick + 1) % SlacklineState.TRICKS.size()]
+	var tail := "" if doing or not ready else "then %s" % after.name
+	var hint := str(t.get("hint", ""))
+	if hint != "" and ready and not doing:
+		tail = hint
+	var w := maxf(UI.keys_width(label, 10) + (UI.text_width(tail, 10) + 14 if tail != "" else 0.0), 90.0) + 18
+	var r := Rect2((SCREEN.x - w) / 2.0, SCREEN.y - 24, w, 16)
+	var a := 1.0 if ready or doing else 0.85
+	chip(ci, r, 0.66 * a)
+	if doing:
+		var f := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
+		ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 3, (r.size.x - 2) * f, 2), UI.GOLD)
+	var col := UI.GOLD if doing else (UI.CREAM if ready else UI.INK_SOFT)
 	if ready and fmod(time, 1.0) < 0.12:
-		col = UI.CREAM
-	UI.keys(ci, Vector2(r.position.x + 9, r.position.y + 13), label, col, 10, HORIZONTAL_ALIGNMENT_LEFT, a)
+		col = Color.WHITE
+	UI.keys(ci, Vector2(r.position.x + 9, r.position.y + 12), label, col, 10, HORIZONTAL_ALIGNMENT_LEFT, a)
+	if tail != "":
+		UI.text(ci, Vector2(r.end.x - 9, r.position.y + 12), tail, Color(UI.INK_SOFT, 0.85), 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## Why the next trick can't start yet.
+static func _trick_wait(state: SlacklineState) -> String:
+	if absf(state.lean) >= SlacklineState.CENTER:
+		return "steady first"
+	if state.progress <= SlacklineState.CALM_START:
+		return "find your feet"
+	if state.progress >= 0.97:
+		return "nearly there"
+	if state._trick_rest > 0.0:
+		return "catch your breath"
+	return "a few steps on"
+
+
+## A small tag under the gauge naming a Timing assist that's on, so a slowed
+## line doesn't look like a bug.
+static func assist_tag(ci: CanvasItem) -> void:
+	if Settings.timing == 0:
+		return
+	var label := "Pace: %s" % Settings.TIMING_NAMES[Settings.timing]
+	UI.outlined(ci, Vector2(SCREEN.x / 2.0, 46), label, Color(UI.INK_SOFT, 0.7), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER, 0.7)
 
 
 ## A key hint along the bottom (the first walk shows how to lean).
@@ -144,9 +274,9 @@ static func hint(ci: CanvasItem, text: String, y: float, alpha: float) -> void:
 	if alpha <= 0.0:
 		return
 	var w := UI.keys_width(text, 10) + 16
-	var r := Rect2((SCREEN.x - w) / 2.0, y, w, 18)
-	UI.panel(ci, r, UI.PAPER, true, alpha)
-	UI.keys(ci, Vector2(r.position.x + 8, r.position.y + 13), text, UI.INK, 10, HORIZONTAL_ALIGNMENT_LEFT, alpha)
+	var r := Rect2((SCREEN.x - w) / 2.0, y, w, 16)
+	chip(ci, r, 0.62 * alpha)
+	UI.keys(ci, Vector2(r.position.x + 8, r.position.y + 12), text, UI.CREAM, 10, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 
 
 ## Callouts that pop up and float away: {"text", "color", "age", "at", "big"}.
@@ -274,7 +404,8 @@ static func result_card(ci: CanvasItem, info: Dictionary, age: float, keys: Stri
 	var w := 300.0
 	var rows: Array = info.rows
 	var note := UI.wrap_lines(info.note, w - 32, 10)
-	var h := 64.0 + rows.size() * 13.0 + 22.0 + note.size() * 12.0 + (34.0 if info.prize else 0.0) + 14.0
+	var detail := UI.wrap_lines(str(info.get("detail", "")), w - 32, 10) if str(info.get("detail", "")) != "" else PackedStringArray()
+	var h := 64.0 + rows.size() * 13.0 + 22.0 + detail.size() * 12.0 + note.size() * 12.0 + (34.0 if info.prize else 0.0) + 14.0
 	var slide := 1.0 - pow(1.0 - minf(age * 3.5, 1.0), 3.0)
 	var r := Rect2((SCREEN.x - w) / 2.0, lerpf(SCREEN.y + 10, (SCREEN.y - h) / 2.0, slide), w, h)
 	UI.panel(ci, r)
@@ -301,9 +432,18 @@ static func result_card(ci: CanvasItem, info: Dictionary, age: float, keys: Stri
 	if age >= t:
 		UI.ink(ci, Vector2(x, y + 8), "Score", UI.GOLD, 12)
 		UI.ink(ci, Vector2(r.end.x - 120, y + 8), "%d" % info.total, UI.GOLD, 12, 104.0, HORIZONTAL_ALIGNMENT_RIGHT)
-		if info.new_best and fmod(age, 0.8) < 0.6:
-			UI.ink(ci, Vector2(x + 46, y + 8), "New best!", UI.GOOD_DARK, 10)
+		var before := int(info.get("best_before", 0))
+		if info.new_best:
+			if fmod(age, 0.8) < 0.6:
+				UI.ink(ci, Vector2(x + 46, y + 8), "New best!", UI.GOOD_DARK, 10)
+			if before > 0:
+				UI.ink(ci, Vector2(r.end.x - 16, y + 8), "was %d" % before, UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		elif before > 0:
+			UI.ink(ci, Vector2(r.end.x - 16, y + 8), "Best %d (%d short)" % [before, before - int(info.total)], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += 22.0
+	for i in detail.size():
+		UI.ink(ci, Vector2(x, y - 2 + i * 12), detail[i], UI.GOLD, 10)
+	y += detail.size() * 12.0
 	for i in note.size():
 		UI.ink(ci, Vector2(x, y + i * 12), note[i], UI.INK_SOFT, 10)
 	y += note.size() * 12.0
