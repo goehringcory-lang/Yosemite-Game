@@ -14,8 +14,6 @@ extends RefCounted
 ## arm_l/arm_r, fore_l/fore_r, foot_l/foot_r, head, gaze, flex, and optional
 ## hand_l/hand_r targets, in figure space (pixels, origin at the feet, +y
 ## down); any key left out is the standing value (the same as SlackPose's).
-## [method to_climb_pose] turns one into the old climber's pose, so the screen
-## can draw it until the body rig's own drawing replaces that.
 
 ## How high the ground-level step-up starts below the line, in pixels.
 const STEP_UP := 10.0
@@ -197,6 +195,9 @@ static func reach_layer(progress: float) -> Dictionary:
 ## wave. [param age] is seconds since you arrived. Returns {"pose", "offset",
 ## "angle", "slap" (when your hand hits the bark)}.
 const SLAP_TIME := 0.34
+## Seconds the results card waits after a crossing, so the slap, the turn
+## and the arms going up are seen.
+const FINISH_CARD_DELAY := 2.0
 
 
 static func finish(age: float) -> Dictionary:
@@ -248,7 +249,7 @@ static func fall(age: float, ctx: Dictionary) -> Dictionary:
 	var u := clampf((age - prep) / air, 0.0, 1.0)
 	var out_x := (9.0 if stepped else 12.0 + 14.0 * k)
 	var x := s * (3.0 * ramp(age, 0.0, prep) + out_x * u)
-	var y := h * u * u - (3.0 if stepped else 6.0) * 4.0 * u * (1.0 - u) * (1.0 if age > prep else 0.0)
+	var y := h * u * u - (2.0 if stepped else 3.0) * 4.0 * u * (1.0 - u) * (1.0 if age > prep else 0.0)
 	var angle := 0.0
 	var pose: Dictionary
 	var phase := "prep"

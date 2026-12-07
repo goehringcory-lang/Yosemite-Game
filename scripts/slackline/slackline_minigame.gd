@@ -113,6 +113,8 @@ var _leave_dip := 0.0
 var _leave_k := 0.5
 ## How much of your weight is on the line while you step up (0..1).
 var _weight := 0.0
+## Seconds the results card waits before it comes up (see [method _card_age]).
+var _card_hold := 0.0
 var _shown_score := 0.0
 var _score_pulse := 0.0
 var _slowmo := 1.0
@@ -516,18 +518,26 @@ func _show_result() -> void:
 	}
 	_tallied = 0
 	_stamped = false
+	# after a crossing the card waits while you slap the tree and turn round
+	_card_hold = SlacklineEdges.FINISH_CARD_DELAY if crossed else 0.0
 	_set_phase(Phase.RESULT)
+
+
+## Seconds the results card has been up (negative while it waits for the
+## finish at the far tree).
+func _card_age() -> float:
+	return _phase_age - _card_hold
 
 
 ## The results card's sounds: a tick as each row counts up, then the medal
 ## landing (with confetti for gold).
 func _tally() -> void:
 	var rows: int = _result.rows.size()
-	var shown := clampi(int(floor((_phase_age - 0.35) / 0.28)) + 1, 0, rows)
+	var shown := clampi(int(floor((_card_age() - 0.35) / 0.28)) + 1, 0, rows)
 	if shown > _tallied:
 		_tallied = shown
 		Sound.play("ui_move", -8.0, 0.0, 1.0 + 0.08 * shown)
-	if not _stamped and _phase_age >= HUD.tally_time(rows):
+	if not _stamped and _card_age() >= HUD.tally_time(rows):
 		_stamped = true
 		if last_medal > 0:
 			Sound.play("slack_medal")
@@ -571,8 +581,9 @@ func _input(event: InputEvent) -> void:
 			elif go_key and state.start_trick():
 				Sound.play("ui_select", -6.0)
 		Phase.RESULT:
-			if _phase_age < HUD.tally_time(_result.rows.size()):
-				_phase_age = HUD.tally_time(_result.rows.size()) # skip the count-up
+			if _card_age() < HUD.tally_time(_result.rows.size()):
+				# skip the finish and the count-up
+				_phase_age = _card_hold + HUD.tally_time(_result.rows.size())
 				return
 			if go_key:
 				_result = {}
@@ -703,7 +714,8 @@ func _draw_screen() -> void:
 		Phase.RESULT:
 			_draw_walk_hud(ci)
 			var keys := "[%s] %s    [%s] %s" % [_button("E", "A"), "Walk again" if state.status == SlacklineState.Status.WALKED else "Try again", _button("Esc", "B"), "Leave" if is_travel() else "Lines"]
-			HUD.result_card(ci, _result, _phase_age, keys)
+			if _card_age() >= 0.0:
+				HUD.result_card(ci, _result, _card_age(), keys)
 
 
 func _draw_walk_hud(ci: CanvasItem) -> void:
@@ -902,13 +914,11 @@ func _draw_walker(ci: CanvasItem) -> void:
 		var fin := SlacklineEdges.finish(_phase_age)
 		pose = fin.pose
 		offset = fin.offset
-		angle = fin.angle
 	elif _phase == Phase.READY:
 		# stepping up from the ground beside the tree and finding your feet
 		var m := SlacklineEdges.mount(_phase_age)
 		pose = m.pose
 		offset = m.offset
-		angle = m.angle
 	else:
 		pose = _pose()
 		var reach := SlacklineEdges.reach_layer(state.progress)
