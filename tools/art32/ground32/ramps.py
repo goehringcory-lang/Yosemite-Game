@@ -8,7 +8,7 @@ as the palette does. A ground pixel is always one of these colors.
 
 RAMPS: dict[str, list[str]] = {
     # Valley meadow turf in June: sedge and grass, warm in the light.
-    "grass": ["093626", "08472f", "155b32", "286e2f", "408028", "5d921f", "7ea31a", "9fb229", "bac752", "d0de78"],
+    "grass": ["0e3226", "0f4230", "1c5535", "2f6736", "437832", "5d8a2e", "7b9b2d", "99ab3d", "b3c062", "cad785"],
     # High-country turf at 8,000-10,000 feet: short sedge and grass, cooler
     # and greyer than the Valley's June meadow, going gold in the light.
     "alpine": ["1b3023", "1b3f2b", "274c2d", "355b2e", "47682e", "5d762f", "748334", "8e8f42", "9ea161", "b1b374"],
@@ -17,7 +17,7 @@ RAMPS: dict[str, list[str]] = {
     # Wet meadow: bluer, denser sedge.
     "sedge": ["113325", "114431", "175638", "296838", "417936", "5c8a37", "79993f", "98a84f"],
     # Ponderosa and incense cedar needle duff.
-    "duff": ["291c19", "3c2a21", "523929", "684a30", "7c5c38", "8e6e44", "a18353", "b59768"],
+    "duff": ["271d1a", "392b24", "4e3a2e", "634b37", "765d41", "886f4e", "9b845e", "af9873"],
     # Lodgepole and whitebark needle litter: thin and grey-brown, lying on
     # the granite sand rather than hiding it.
     "needles": ["29211e", "3a2f28", "4c3f33", "5f4f3f", "70624c", "83745c", "97866e", "ab9a81"],
@@ -43,7 +43,7 @@ RAMPS: dict[str, list[str]] = {
     # River sand and gravel bars.
     "sand": ["6c5748", "806852", "9a8062", "b29b77", "c9b38c", "dec8a6", "efdcc1", "fcedd7"],
     # Trampled campground dirt.
-    "camp": ["493226", "60422f", "765437", "8b6b42", "9f8153", "b49669", "c5ab82"],
+    "camp": ["44332b", "5a4436", "6f5640", "846c4e", "988260", "ad9776", "bfac8d"],
     # Water, deep pool to sunlit shallows.
     # The Merced runs clear over granite: emerald pools, teal runs.
     "water": ["14394a", "184654", "1d535d", "236166", "2b706f", "377f78", "478e81", "5a9c8a", "70aa93", "88b89d", "a3c8aa"],
