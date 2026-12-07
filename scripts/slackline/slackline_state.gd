@@ -80,6 +80,21 @@ const TRICKS: Array[Dictionary] = [
 	{"id": "drop_knee", "name": "Drop knee", "time": 1.3, "points": 150},
 	{"id": "turnaround", "name": "Turnaround", "time": 1.1, "points": 200},
 	{"id": "sit", "name": "Sit down", "time": 1.6, "points": 250},
+	# Dynamic tricks (see SlackBounce): the bounce is pumped with slack_jump, a
+	# trick is E in the air (nothing held jump 180, Down butt bounce, Up chest
+	# bounce) or E on the line (surf). "time" is only a guide; the body's flight
+	# sets the real length. Keys as for the static ones, plus "kind", "tip" (line
+	# tip multiplier), "push" (arm push), "steady" (lean limit), "pose", "hint".
+	{"id": "jump_turn", "name": "Jump 180", "kind": "dynamic", "time": 0.6, "points": 300, "tip": 1.0, "push": 0.4,
+		"steady": 0.6, "pose": "jump_turn", "hint": "E in the air"},
+	{"id": "butt_bounce", "name": "Butt bounce", "kind": "dynamic", "time": 1.4, "points": 350, "tip": 1.1, "push": 0.5,
+		"steady": 0.6, "pose": "butt_bounce", "hint": "Down + E in the air"},
+	{"id": "chest_bounce", "name": "Chest bounce", "kind": "dynamic", "time": 1.4, "points": 400, "tip": 1.2, "push": 0.45,
+		"steady": 0.58, "pose": "chest_bounce", "hint": "Up + E in the air"},
+	{"id": "surf", "name": "Surf", "kind": "dynamic", "time": 2.4, "points": 250, "tip": 1.0, "push": 1.0,
+		"steady": 0.6, "pose": "surf", "hint": "E on the line, then push against the sway"},
+	{"id": "jump_mount", "name": "Jump mount", "kind": "dynamic", "time": 0.7, "points": 200, "tip": 1.0, "push": 0.5,
+		"steady": 0.6, "pose": "jump_mount", "hint": "Space before the walk"},
 ]
 const TRICK_PUSH := 0.7
 const TRICK_TIP := 1.15
@@ -87,6 +102,11 @@ const TRICK_TIP := 1.15
 ## along the line you must walk first (so tricks can't be strung forever).
 const TRICK_REST := 0.8
 const TRICK_SPACING := 0.14
+## Bounce: how hard a landing shoves the lean (at 70 px/s), the most points plain
+## hops earn in a walk, and the height (px) of a big-air hop.
+const LAND_KICK := 0.42
+const BOUNCE_POINTS_MAX := 400
+const BIG_AIR := 11.0
 
 var line: Dictionary
 var status := Status.WALKING
@@ -117,6 +137,10 @@ var trick: Dictionary = {}
 var trick_age := 0.0
 var next_trick := 0
 var _trick_from := 0.0
+## The body on the webbing: bouncing, air tricks, surfing (SlackBounce).
+var bounce := SlackBounce.new()
+## Points from plain hops, capped so hopping alone can't farm a score.
+var bounce_points := 0
 
 ## Events since the screen last asked (see [method take_events]): each is
 ## {"kind": "buck"|"gust"|"wobble"|"close_call"|"flow"|"trick"|"trick_fail"|
@@ -215,11 +239,34 @@ func gusting() -> bool:
 ## The next trick in the line's order, and whether it can start now (steady,
 ## not mid-trick, rested since the last one).
 func next_trick_info() -> Dictionary:
-	return TRICKS[next_trick % TRICKS.size()]
+	var statics := static_tricks()
+	return statics[next_trick % statics.size()]
+
+
+## The tricks you do standing still on the line, in the order they come round
+## (the dynamic ones are done from the bounce instead).
+static func static_tricks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for t: Dictionary in TRICKS:
+		if str(t.get("kind", "static")) != "dynamic":
+			out.append(t)
+	return out
+
+
+static func trick_by_id(id: String) -> Dictionary:
+	for t: Dictionary in TRICKS:
+		if t.id == id:
+			return t
+	return {}
+
+
+## A param of the trick in progress (see TRICKS), or [param fallback].
+func trick_param(key: String, fallback: Variant) -> Variant:
+	return trick.get(key, fallback)
 
 
 func can_trick() -> bool:
-	return status == Status.WALKING and trick.is_empty() and _trick_rest <= 0.0 \
+	return status == Status.WALKING and trick.is_empty() and _trick_rest <= 0.0 and not bounce.active \
 		and absf(lean) < CENTER and progress > CALM_START and progress < 0.97 \
 		and progress >= _trick_from
 
@@ -251,12 +298,22 @@ func step(delta: float, push: float) -> void:
 			_update_gust(delta)
 	# a constant small shiver, more in the middle
 	lean_speed += _rng.randf_range(-1.0, 1.0) * 0.6 * delta * (0.5 + sag())
-	var tip: float = line.tip * (TRICK_TIP if in_trick else 1.0)
-	var arms := PUSH * (TRICK_PUSH if in_trick else 1.0)
+	var dynamic := in_trick and str(trick.get("kind", "static")) == "dynamic"
+	var tip: float = line.tip * (float(trick.get("tip", TRICK_TIP)) if in_trick else 1.0)
+	var arms := PUSH * (float(trick.get("push", TRICK_PUSH)) if in_trick else 1.0)
 	var wind := GUST_FORCE * _gust_side if _gust_left > 0.0 else 0.0
-	var accel := tip * lean - DAMP * lean_speed + arms * clampf(push, -1.0, 1.0) + wind
+	if bounce.active:
+		# the line is livelier the harder you bounce; in the air arms do little
+		tip *= 1.0 + 0.012 * absf(bounce.y)
+		if not in_trick:
+			arms *= 0.4 if bounce.air else 0.85
+	var surf := bounce.surf_force()
+	var accel := tip * lean - DAMP * lean_speed + arms * clampf(push, -1.0, 1.0) + wind + surf
 	lean_speed += accel * delta
 	lean += lean_speed * delta
+	if bounce.active or bounce.surfing():
+		bounce.step(delta, 1.0 - 0.3 * sag() * float(line.sag) / 26.0)
+		_handle_bounce()
 	if absf(lean) >= 1.0:
 		lean = signf(lean)
 		fell_to = int(signf(lean))
@@ -264,14 +321,19 @@ func step(delta: float, push: float) -> void:
 		if in_trick:
 			_event({"kind": "trick_fail", "name": trick.name})
 			trick = {}
+			bounce.abort_trick()
 		_event({"kind": "fell", "side": fell_to})
 		return
 	_score_balance(delta)
-	if in_trick:
+	if dynamic:
+		_update_dynamic(delta)
+	elif in_trick:
 		_update_trick(delta)
 	else:
 		_trick_rest -= delta
-		if absf(lean) < STEADY_LEAN:
+		if bounce.active or bounce.facing < 0:
+			pass # bouncing in place, or facing back down the line: no walking
+		elif absf(lean) < STEADY_LEAN:
 			var before := progress
 			progress = minf(1.0, progress + delta / float(line.walk_time))
 			distance_points += (progress - before) * DISTANCE_POINTS * flow()
@@ -326,6 +388,124 @@ func _update_trick(delta: float) -> void:
 		_event({"kind": "trick", "name": trick.name, "points": points})
 		trick = {}
 		next_trick += 1
+		_trick_rest = TRICK_REST
+
+
+## Press of the jump key: starts a bounce (steady, off the first and last
+## steps), or pumps one. Returns true if the press did something.
+func jump() -> bool:
+	if status != Status.WALKING:
+		return false
+	if bounce.active:
+		return bounce.pump(1.0 + 0.25 * sag()) > 0.0
+	if not trick.is_empty() or absf(lean) >= CENTER or progress <= CALM_START or progress >= 0.97:
+		return false
+	bounce.start()
+	_handle_bounce()
+	return true
+
+
+## The jump mount: hop onto the line from the tree instead of stepping on.
+## Only before the first step. Worth points if you stay on.
+func jump_mount() -> bool:
+	if status != Status.WALKING or progress > 0.0 or bounce.active or time > 0.0:
+		return false
+	bounce.mount()
+	trick = _dynamic_entry("jump_mount")
+	trick_age = 0.0
+	lean_speed += _rng.randf_range(-0.2, 0.2)
+	_handle_bounce()
+	return true
+
+
+## E while bouncing. [param vertical] is the stick: -1 up, 1 down, 0 neither.
+## In the air that picks the trick (0 jump 180, down butt bounce, up chest
+## bounce); on the line it starts a surf. Returns true if a trick started.
+func dynamic_trick(vertical: int) -> bool:
+	if status != Status.WALKING or not trick.is_empty() or not bounce.active:
+		return false
+	var id := "surf"
+	if bounce.air:
+		id = "butt_bounce" if vertical > 0 else ("chest_bounce" if vertical < 0 else "jump_turn")
+		if absf(lean) >= float(trick_by_id(id).get("steady", STEADY_LEAN)):
+			return false
+		if not bounce.air_trick(id):
+			_handle_bounce()
+			return false
+		trick = _dynamic_entry(id, bounce.tuck_dur + (1.1 if id != "jump_turn" else 0.0))
+	else:
+		if absf(lean) >= STEADY_LEAN or not bounce.start_surf():
+			return false
+		trick = _dynamic_entry(id)
+	trick_age = 0.0
+	return true
+
+
+func _dynamic_entry(id: String, time := -1.0) -> Dictionary:
+	var t := trick_by_id(id).duplicate()
+	if time > 0.0:
+		t["time"] = time
+	return t
+
+
+## Sorts out what the body did since last step: landings shove the lean,
+## finished tricks score, hops earn a little.
+func _handle_bounce() -> void:
+	for e in bounce.take_events():
+		match str(e.kind):
+			"bounce_start":
+				_event({"kind": "bounce_start", "mount": e.get("mount", false)})
+			"takeoff":
+				_event({"kind": "takeoff", "vy": e.vy})
+			"land":
+				var impact := float(e.impact)
+				var weight := 1.0
+				if bool(e.seat):
+					weight = 1.25 if bounce.tuck == "butt_bounce" else 1.6
+				var side := signf(lean) if _rng.randf() < 0.6 and lean != 0.0 else (1.0 if _rng.randf() < 0.5 else -1.0)
+				lean_speed += side * LAND_KICK * clampf(impact / 70.0, 0.0, 1.4) * weight
+				_event({"kind": "land", "impact": impact, "height": e.height, "seat": e.seat})
+				if float(e.height) >= 5.0 and bounce_points < BOUNCE_POINTS_MAX and not bool(e.seat):
+					var gain := mini(BOUNCE_POINTS_MAX - bounce_points, 12 * flow())
+					bounce_points += gain
+					trick_points += gain
+				if float(e.height) >= BIG_AIR and not bool(e.seat):
+					trick_points += 60
+					_event({"kind": "big_air", "height": e.height, "points": 60})
+			"too_low":
+				_event({"kind": "too_low", "name": trick_by_id(str(e.id)).get("name", "")})
+			"settled":
+				_event({"kind": "settled"})
+			"trick_done":
+				_dynamic_done(str(e.id))
+
+
+func _dynamic_done(id: String) -> void:
+	var def := trick_by_id(id)
+	if def.is_empty():
+		return
+	if id == "jump_mount" and absf(lean) >= STEADY_LEAN:
+		trick = {}
+		return # slipped on the landing: no points
+	var mult := bounce.bump_combo()
+	var points := int(round(float(def.points) * float(flow()) * mult))
+	trick_points += points
+	tricks_landed += 1
+	_event({"kind": "trick", "name": def.name, "points": points, "dynamic": true, "combo": bounce.combo})
+	trick = {}
+	_trick_rest = TRICK_REST * 0.5
+
+
+## A dynamic trick in progress: it ends when the body says so (landed, surf
+## done); here only the lean can ruin it.
+func _update_dynamic(delta: float) -> void:
+	trick_age += delta
+	if trick.is_empty():
+		return
+	if absf(lean) >= float(trick.get("steady", STEADY_LEAN)):
+		_event({"kind": "trick_fail", "name": trick.name})
+		trick = {}
+		bounce.abort_trick()
 		_trick_rest = TRICK_REST
 
 

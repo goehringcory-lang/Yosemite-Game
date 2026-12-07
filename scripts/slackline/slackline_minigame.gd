@@ -360,7 +360,7 @@ func _on_event(e: Dictionary) -> void:
 			Sound.play("ui_select", -8.0, 0.0, 1.0 + 0.15 * e.flow)
 		"trick":
 			Lessons.did("slackline", "trick")
-			_popup("%s! +%d" % [e.name, e.points], UI.GOLD, at, true)
+			_popup("%s! +%d" % [e.name, e.points] + (" x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else ""), UI.GOLD, at, true)
 			_score_pulse = 1.0
 			_fx.chalk(feet() + Vector2(0, -20), 10)
 			Sound.play("climb_crux", -3.0)
@@ -386,6 +386,23 @@ func _on_event(e: Dictionary) -> void:
 			_say("fell_late" if state.progress > 0.7 else "fell_early")
 		"walked":
 			_finish_walk()
+		"bounce_start", "takeoff":
+			_bounce = 1.0
+		"land":
+			var impact := clampf(float(e.impact) / 80.0, 0.0, 1.0)
+			_bounce = 1.0
+			_quiver = maxf(_quiver, impact * 0.7)
+			_balance.kick(0.3 + impact * 0.8)
+			_fx.dust(feet() + Vector2(0, 1), Color(0.839, 0.741, 0.533, 0.6), 2 + int(impact * 3.0))
+			Sound.play("step_wood", -12.0 + impact * 8.0, 0.1, 0.8 + impact * 0.2)
+			if impact > 0.6:
+				Sound.play("slack_twang", -10.0, 0.08)
+				Rumble.play("buck", 0.3 + impact * 0.3)
+		"big_air":
+			_popup("Big air! +%d" % int(e.points), UI.GOLD, at, false)
+			_score_pulse = 1.0
+		"too_low":
+			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, at, false)
 
 
 ## The far tree: the line's walked. Scores it, and the first time on the
@@ -487,7 +504,12 @@ func _input(event: InputEvent) -> void:
 	var go_key := MenuInput.confirm(event)
 	var back := event.is_action_pressed("ui_cancel")
 	var vertical := MenuInput.vertical(event) if _phase == Phase.SELECT else 0
-	if (not go_key and not back and vertical == 0) or event.is_echo():
+	var jump_key := event.is_action_pressed("slack_jump") and (_phase == Phase.READY or _phase == Phase.WALK)
+	if (not go_key and not back and vertical == 0 and not jump_key) or event.is_echo():
+		return
+	if jump_key:
+		get_viewport().set_input_as_handled()
+		_jump()
 		return
 	get_viewport().set_input_as_handled()
 	match _phase:
@@ -514,6 +536,10 @@ func _input(event: InputEvent) -> void:
 				state.status = SlacklineState.Status.FELL
 				state.fell_to = -1 if state.lean < 0.0 else 1
 				_on_event({"kind": "fell", "side": state.fell_to})
+			elif go_key and state.bounce.active:
+				var stick := int(signf(Input.get_action_strength("move_down") - Input.get_action_strength("move_up")))
+				if state.dynamic_trick(stick):
+					Sound.play("ui_select", -6.0)
 			elif go_key and state.start_trick():
 				Sound.play("ui_select", -6.0)
 		Phase.RESULT:
@@ -527,6 +553,21 @@ func _input(event: InputEvent) -> void:
 				leave()
 			else:
 				_to_select()
+
+
+## The jump key: before the walk, a jump mount; on the line, start or pump a
+## bounce.
+func _jump() -> void:
+	if _phase == Phase.READY:
+		go()
+		if state.jump_mount():
+			Sound.play("step_wood", -10.0, 0.1)
+		return
+	if state.jump():
+		var q := state.bounce.pump_quality
+		if state.bounce.air or q <= 0.0:
+			return
+		Sound.play("ui_select", -14.0, 0.0, 0.9 + 0.3 * q)
 
 
 func _to_select() -> void:
@@ -608,7 +649,7 @@ func _anchors(l: Dictionary) -> Array[Vector2]:
 func feet() -> Vector2:
 	var a := _anchors(state.line)
 	var x := lerpf(a[0].x, a[1].x, state.progress)
-	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag())
+	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip)
 
 
 func _draw_screen() -> void:
@@ -789,6 +830,8 @@ func _pose() -> Dictionary:
 			"head": 0.0, "lean": 0.0, "torso": 0.0, "sway": 0.0, "drop": 0.0, "flex": 0.0}), t)
 	var pose := _balance.pose()
 	pose = _with_steps(pose)
+	if state.bounce.active or state.bounce.surfing():
+		return SlackDynamicPoses.apply(pose, state.bounce, _time)
 	if not state.trick.is_empty():
 		var t := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
 		var into := minf(minf(t * 5.0, 1.0), minf((1.0 - t) * 5.0, 1.0))
@@ -840,7 +883,9 @@ func _draw_walker(ci: CanvasItem) -> void:
 		var up := clampf(_phase_age / 0.5, 0.0, 1.0)
 		at.y += (1.0 - up) * 10.0
 		pose = SlackPose.blend(SlackPose.make({"drop": 6.0, "yaw": pose.yaw}), pose, up)
+	var lift := state.bounce.lift()
 	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y))
+	at.y -= lift
 	_figure.show_pose(pose)
 	_figure.draw_at(ci, at.round() + _shake_offset())
 	var head := at + Vector2(float(pose.sway) * 0.5, -(SlackRig.STAND_H + SlackRig.TORSO + 4.0) + float(pose.drop))
