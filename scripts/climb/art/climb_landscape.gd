@@ -792,9 +792,9 @@ static func _mass(im: Image, kind: String, x0: int, w: int, h: int, tops: Packed
 		var hfrac := float(base - top) / maxf(h, 1)
 		var t0 := t_start + f * lr - clampf(d * 0.10, -1.0, 1.0)
 		if not shape.is_empty():
-			t0 = t_start + (0.62 - sample(shape, "tone", f)) * 3.0 - clampf(d * 0.06, -0.6, 0.6)
+			t0 = t_start + (0.62 - sample(shape, "tone", f)) * 4.4 - clampf(d * 0.06, -0.6, 0.6)
 		# Fluting: columns that catch the light or sink into shadow.
-		t0 += (P.noise(i / 3, 0, seed_value) - 0.5) * flute * 0.8 + (P.noise(i, 1, seed_value) - 0.5) * flute * 0.3
+		t0 += (P.noise(i / 3, 0, seed_value) - 0.5) * flute * 1.5 + (P.noise(i, 1, seed_value) - 0.5) * flute * 0.5
 		if shape.is_empty():
 			t0 += _extra_tone(kind, f, hfrac)
 		var dk := 1.15 if hfrac > 0.3 else 0.8
