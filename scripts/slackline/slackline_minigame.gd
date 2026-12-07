@@ -45,7 +45,7 @@ const GOLD_QUEST := "wren_slackline"
 ## Game minutes each walk takes, warm-up and all.
 const MINUTES_PER_WALK := 10
 ## Seconds from stepping onto the line to walking.
-const READY_TIME := 1.5
+const READY_TIME := SlacklineEdges.MOUNT_TIME
 ## Time runs this much slower while you're right at the edge, so a quick
 ## hand can still save it.
 const EDGE_SLOWMO := 0.55
@@ -100,6 +100,19 @@ var _bounce := 0.0
 var _quiver := 0.0
 var _shake := 0.0
 var _fall_t := 0.0
+## The edges of balance (SlacklineEdges): seconds since you came off, how, and
+## what has already been felt (the landing); seconds since a close call; the
+## webbing's dip where you left it.
+var _fall_age := 0.0
+var _fall_ctx := {}
+var _stepped_off := false
+var _landed := false
+var _catch_age := 99.0
+var _slapped := false
+var _leave_dip := 0.0
+var _leave_k := 0.5
+## How much of your weight is on the line while you step up (0..1).
+var _weight := 0.0
 var _shown_score := 0.0
 var _score_pulse := 0.0
 var _slowmo := 1.0
@@ -229,6 +242,12 @@ func begin(id := "") -> bool:
 	_bounce = 0.0
 	_quiver = 0.0
 	_fall_t = 0.0
+	_fall_age = 0.0
+	_stepped_off = false
+	_landed = false
+	_slapped = false
+	_catch_age = 99.0
+	_leave_dip = 0.0
 	_shown_score = 0.0
 	_ghost = state.lean
 	_popups.clear()
@@ -288,12 +307,38 @@ func _process(delta: float) -> void:
 		Phase.FALL:
 			_fall_t = minf(1.0, _fall_t + delta * 2.4)
 			_quiver = maxf(0.0, _quiver - delta * 1.5)
-			if _phase_age > 1.3:
+			if _phase_age > SlacklineEdges.FALL_CARD_DELAY:
 				_show_result()
 		Phase.RESULT:
 			_tally()
+	_edges_clock(delta)
 	_shown_score = move_toward(_shown_score, float(state.score), maxf(400.0, absf(state.score - _shown_score) * 6.0) * delta)
 	_canvas.queue_redraw()
+
+
+## Times the edge moments: the person's recovery after coming off (it goes on
+## under the results card), the landing thud, a close call's flourish, and
+## the slap on the far tree.
+func _edges_clock(delta: float) -> void:
+	_catch_age += delta
+	_weight = SlacklineEdges.mount(_phase_age).weight if _phase == Phase.READY else 0.0
+	var fell := _phase == Phase.FALL or (_phase == Phase.RESULT and state.status == SlacklineState.Status.FELL)
+	if fell:
+		_fall_age += delta
+		var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
+		if not _landed and _fall_age >= float(f.land):
+			_landed = true
+			var at := Vector2(feet().x + float(f.offset.x), ART.GROUND_Y + 6.0)
+			_fx.dust(at, Color(0.839, 0.741, 0.533, 0.9), 6 if not _stepped_off else 3)
+			Sound.play("step_wood", -4.0 if not _stepped_off else -10.0, 0.1, 0.8)
+			if not _stepped_off:
+				_shake = maxf(_shake, 0.35)
+	elif _phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED and not _slapped:
+		if _phase_age >= SlacklineEdges.SLAP_TIME:
+			_slapped = true
+			Sound.play("step_wood", -4.0, 0.05, 0.7)
+			_shake = maxf(_shake, 0.3)
+			_fx.dust(feet() + Vector2(8, -28), Color(0.62, 0.45, 0.28, 0.9), 5)
 
 
 func _walk(delta: float) -> void:
@@ -342,6 +387,7 @@ func _on_event(e: Dictionary) -> void:
 			for c in _crowd:
 				c.gasp = 0.6
 		"close_call":
+			_catch_age = 0.0
 			_popup("Close call! +%d" % SlacklineState.CLOSE_CALL_POINTS, UI.WARN, at, false)
 			_score_pulse = 1.0
 			Sound.play("climb_crux", -6.0, 0.02, 0.9)
@@ -368,6 +414,13 @@ func _on_event(e: Dictionary) -> void:
 				_cheer(0.8)
 			Sound.play("ui_move", -6.0)
 		"fell":
+			_leave_dip = feet().y - float(state.line.line_y)
+			_leave_k = clampf(state.progress, 0.001, 0.999)
+			_fall_ctx = {"side": state.fell_to if state.fell_to != 0 else 1, "stepped": _stepped_off,
+				"speed": clampf(absf(state.lean_speed) / 2.0, 0.0, 1.0),
+				"height": maxf(ART.GROUND_Y + 6.0 - feet().y, 14.0)}
+			_fall_age = 0.0
+			_landed = false
 			_set_phase(Phase.FALL)
 			_fall_t = 0.0
 			_quiver = 1.0
@@ -504,6 +557,7 @@ func _input(event: InputEvent) -> void:
 		Phase.WALK:
 			if back:
 				# stepping off on purpose: down you hop
+				_stepped_off = true
 				state.status = SlacklineState.Status.FELL
 				state.fell_to = -1 if state.lean < 0.0 else 1
 				_on_event({"kind": "fell", "side": state.fell_to})
@@ -601,7 +655,7 @@ func _anchors(l: Dictionary) -> Array[Vector2]:
 func feet() -> Vector2:
 	var a := _anchors(state.line)
 	var x := lerpf(a[0].x, a[1].x, state.progress)
-	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag())
+	return Vector2(x, float(state.line.line_y) + float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + _weight * 3.0)
 
 
 func _draw_screen() -> void:
@@ -737,11 +791,17 @@ func _draw_webbing(ci: CanvasItem, l: Dictionary, on_line: bool) -> void:
 			p.y += dip * (u / k if u <= k else (1.0 - u) / (1.0 - k))
 		else:
 			var rest := float(l.sag) * 0.35
-			p.y += rest * sin(u * PI)
-			if _phase == Phase.FALL or _phase == Phase.RESULT:
-				p.y += sin(_time * 28.0) * 5.0 * _quiver * sin(u * PI)
-			elif _phase == Phase.SELECT:
-				p.y += sin(_time * 2.0 + u * 6.0) * 0.6 * sin(u * PI)
+			var fell := (_phase == Phase.FALL or _phase == Phase.RESULT) and state.status == SlacklineState.Status.FELL
+			if fell:
+				# the dip you left in it springs back, overshoots and rings down
+				var tri := u / _leave_k if u <= _leave_k else (1.0 - u) / (1.0 - _leave_k)
+				var back := SlacklineEdges.snap(_fall_age)
+				p.y += rest * sin(u * PI) * (1.0 - clampf(back, 0.0, 1.0)) + _leave_dip * tri * back
+				p.y += sin(_time * 28.0) * 2.0 * _quiver * sin(u * PI)
+			else:
+				p.y += rest * sin(u * PI)
+				if _phase == Phase.SELECT:
+					p.y += sin(_time * 2.0 + u * 6.0) * 0.6 * sin(u * PI)
 		# quiver after a buck: a standing wave that dies away
 		if on_line and _quiver > 0.0:
 			p.y += sin(u * PI * 6.0 + _time * 40.0) * 1.2 * _quiver * sin(u * PI)
@@ -773,24 +833,6 @@ func _draw_webbing(ci: CanvasItem, l: Dictionary, on_line: bool) -> void:
 	ci.draw_rect(Rect2(r.x + 2, r.y - 6, 2, 4), Color("b3362b"))
 
 
-## The pose for this moment on the line: arms out for balance, the pushing
-## arm dropped and the other raised, or a trick, or arms up at the end.
-func _pose() -> Dictionary:
-	if state.status == SlacklineState.Status.WALKED:
-		return ClimbSprites.cheer_pose()
-	var arm := clampf(_push, -1.0, 1.0) * 7.0 + sin(_time * 9.0) * 2.5 * absf(state.lean)
-	var step := int(state.progress * 40.0) % 2
-	var pose := {"hr": Vector2(16, roundf(-7 - arm)), "hl": Vector2(-16, roundf(-7 + arm)),
-		"fr": Vector2(2, 22 - step), "fl": Vector2(-2, 21 + step), "lean": 0}
-	if not state.trick.is_empty():
-		match str(state.trick.id):
-			"drop_knee":
-				pose = {"hr": Vector2(15, -12), "hl": Vector2(-15, -4), "fr": Vector2(6, 13), "fl": Vector2(-7, 14), "lean": 0}
-			"sit":
-				pose = {"hr": Vector2(9, 8), "hl": Vector2(-9, 8), "fr": Vector2(12, 6), "fl": Vector2(-12, 6), "lean": 0}
-	return pose
-
-
 ## How far a trick drops the body below standing, in pixels.
 func _crouch() -> float:
 	if state.trick.is_empty():
@@ -808,31 +850,76 @@ func _crouch() -> float:
 
 func _draw_walker(ci: CanvasItem) -> void:
 	var at := feet()
-	var pose := _pose()
-	if _phase == Phase.READY:
-		# stepping up from the tree onto the line
-		var up := clampf(_phase_age / 0.5, 0.0, 1.0)
-		at.y += (1.0 - up) * 10.0
-		pose = ClimbSprites.blend_pose(ClimbSprites.stand_pose(), pose, up)
-	var crouch := _crouch()
-	if crouch > 0.0:
-		pose = ClimbSprites.blend_pose(_pose_standing(), pose, crouch / maxf(crouch, 8.0))
+	var pose: Dictionary
+	var offset := Vector2.ZERO
+	var angle := 0.0
 	var flip := 1.0
-	if not state.trick.is_empty() and state.trick.id == "turnaround":
+	if state.status == SlacklineState.Status.WALKED:
+		# the far tree: a slap on the bark, a breather, then arms up
+		var fin := SlacklineEdges.finish(_phase_age)
+		pose = fin.pose
+		offset = fin.offset
+		angle = fin.angle
+	elif _phase == Phase.READY:
+		# stepping up from the ground beside the tree and finding your feet
+		var m := SlacklineEdges.mount(_phase_age)
+		pose = m.pose
+		offset = m.offset
+		angle = m.angle
+	else:
+		pose = _base_pose()
+		var reach := SlacklineEdges.reach_layer(state.progress)
+		if float(reach.w) > 0.0:
+			pose = SlacklineEdges.overlay(pose, reach.pose, reach.w)
+		var save := SlacklineEdges.save_layer(state.lean, state.lean_speed, _time)
+		if float(save.w) > 0.0:
+			pose = SlacklineEdges.overlay(pose, save.pose, save.w)
+		var catch_layer := SlacklineEdges.catch_layer(_catch_age)
+		if float(catch_layer.w) > 0.0:
+			pose = SlacklineEdges.overlay(pose, catch_layer.pose, catch_layer.w)
+		angle = state.lean * 0.6 + float(pose.get("lean", 0.0))
+	if not state.trick.is_empty() and state.trick.id == "turnaround" and state.status != SlacklineState.Status.WALKED:
 		flip = cos(clampf(state.trick_age / float(state.trick.time), 0.0, 1.0) * TAU)
 		if absf(flip) < 0.15:
 			flip = 0.15 * signf(flip if flip != 0.0 else 1.0)
-	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y))
-	var tex := ClimbSprites.climber(pose, _kit)
-	var angle := 0.0 if state.status == SlacklineState.Status.WALKED else state.lean * 0.6
-	ci.draw_set_transform(at.round() + Vector2(0, 0) + _shake_offset(), angle, Vector2(flip, 1.0))
-	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + crouch))
+	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y - offset.y))
+	_draw_person(ci, at + offset, pose, angle, flip)
+	_headlamp(ci, at + offset + Vector2(sin(angle) * 36.0, -36.0 + float(pose.get("drop", 0.0))))
+
+
+## The person at [param at] (feet on the line) in [param pose] (see
+## SlacklineEdges), tipped by [param angle].
+func _draw_person(ci: CanvasItem, at: Vector2, pose: Dictionary, angle: float, flip := 1.0) -> void:
+	var conv := SlacklineEdges.to_climb_pose(pose)
+	var shift: Vector2 = conv.shift
+	var tex := ClimbSprites.climber(conv.pose, _kit)
+	ci.draw_set_transform((at + Vector2(shift.x, 0.0)).round() + _shake_offset(), angle, Vector2(flip, 1.0))
+	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + shift.y))
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
-	_headlamp(ci, at + Vector2(sin(angle) * 36.0, -36.0 + crouch))
 
 
-func _pose_standing() -> Dictionary:
-	return {"hr": Vector2(16, -7), "hl": Vector2(-16, -7), "fr": Vector2(2, 22), "fl": Vector2(-2, 22), "lean": 0}
+## The walking pose of this moment as a SlacklineEdges pose: arms out for
+## balance with the pushing arm dropped and the other raised, a step with the
+## feet, and the tricks' stances.
+func _base_pose() -> Dictionary:
+	var arm := clampf(_push, -1.0, 1.0) * 0.55 + sin(_time * 9.0) * 0.2 * absf(state.lean)
+	var step := float(int(state.progress * 40.0) % 2)
+	var pose := SlacklineEdges.make({"yaw": 0.75, "arm_r": 1.57 + arm, "arm_l": 1.57 - arm, "fore_l": 0.2, "fore_r": 0.2,
+		"foot_r": Vector2(2.0, -step), "foot_l": Vector2(-2.0, step - 1.0), "drop": _crouch(),
+		"gaze": Vector2(1.0, -0.15), "flex": clampf(absf(state.lean) * 1.2, 0.0, 1.0)})
+	if not state.trick.is_empty():
+		match str(state.trick.id):
+			"drop_knee":
+				pose["arm_r"] = 1.9
+				pose["arm_l"] = 1.25
+				pose["foot_r"] = Vector2(6.0, -1.0)
+				pose["foot_l"] = Vector2(-7.0, -1.0)
+			"sit":
+				pose["arm_r"] = 0.4
+				pose["arm_l"] = 0.4
+				pose["foot_r"] = Vector2(12.0, -1.0)
+				pose["foot_l"] = Vector2(-12.0, -1.0)
+	return pose
 
 
 func _shake_offset() -> Vector2:
@@ -882,22 +969,12 @@ func _draw_night(ci: CanvasItem) -> void:
 ## Off the line: a quick tip to one side, then dusting off in the dirt.
 func _draw_fallen(ci: CanvasItem) -> void:
 	var start := feet()
-	var side := float(state.fell_to if state.fell_to != 0 else 1)
-	var t := _fall_t
 	var ground := ART.GROUND_Y + 6.0
-	var at := Vector2(start.x + side * 14.0 * t, lerpf(start.y, ground, t * t))
-	var angle := lerpf(state.lean * 0.6, side * 1.2, minf(1.0, t * 1.4))
-	var pose := ClimbSprites.fall_pose()
-	if t >= 1.0:
-		angle = side * 0.12
-		pose = ClimbSprites.stand_pose()
-		if _phase_age < 0.9:
-			_fx.dust(at + Vector2(0, -1), Color(0.839, 0.741, 0.533, 0.9), 2)
+	var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
+	var at := start + Vector2(f.offset)
+	at.y = minf(at.y, ground)
 	_shadow(ci, at.x, ground - at.y)
-	var tex := ClimbSprites.climber(pose, _kit)
-	ci.draw_set_transform(at.round() + _shake_offset(), angle, Vector2.ONE)
-	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22))
-	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
+	_draw_person(ci, at, f.pose, float(f.angle))
 
 
 func _draw_speech(ci: CanvasItem) -> void:
