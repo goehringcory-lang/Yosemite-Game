@@ -12,10 +12,10 @@ extends Node2D
 ## you through the snow instead of dragging it along. Hidden indoors.
 
 ## How many of each, at full strength.
-const COUNTS := {"snow": 190, "rain": 150, "petal": 30, "leaf": 30, "fluff": 12, "firefly": 12, "mote": 24}
+const COUNTS := {"snow": 480, "rain": 300, "petal": 30, "leaf": 30, "fluff": 12, "firefly": 12, "mote": 24}
 ## Most flakes on screen at once, whatever the weather. Keeps the draw cost
 ## flat and the view clear enough to see the player.
-const MAX_FLAKES := 260
+const MAX_FLAKES := 520
 ## Extra room round the view, so flakes don't pop in at the edges.
 const MARGIN := 24.0
 
@@ -456,7 +456,7 @@ func _color_for(kind_name: String, rng: RandomNumberGenerator) -> Color:
 		"snow":
 			return Color(1.0, 1.0, 1.0, rng.randf_range(0.85, 1.0))
 		"rain":
-			return Color(0.8, 0.88, 1.0, rng.randf_range(0.4, 0.72))
+			return Color(0.82, 0.9, 1.0, rng.randf_range(0.5, 0.85))
 		"petal":
 			return [Color(0.99, 0.86, 0.9), Color(1.0, 0.95, 0.96), Color(0.96, 0.74, 0.82)][rng.randi() % 3]
 		"leaf":
@@ -482,24 +482,37 @@ func _draw() -> void:
 				continue
 		match _kind[i]:
 			0:
-				if d > 0.94:
-					# The nearest flakes: a soft plus.
-					draw_rect(Rect2(p + Vector2(-2, 0), Vector2(6, 2)), c)
-					draw_rect(Rect2(p + Vector2(0, -2), Vector2(2, 6)), c)
+				if d > 0.95:
+					# The nearest flakes: big and soft, drawn faintly so they
+					# read as out of focus.
+					var soft := Color(c, c.a * 0.7)
+					# a faint blue-grey shadow, so it shows against snow
+					draw_rect(Rect2(p + Vector2(2, 4), Vector2(4, 4)), Color(0.45, 0.55, 0.7, c.a * 0.22))
+					draw_rect(Rect2(p + Vector2(-2, 0), Vector2(8, 4)), soft)
+					draw_rect(Rect2(p + Vector2(0, -2), Vector2(4, 8)), soft)
+					draw_rect(Rect2(p + Vector2(0, 0), Vector2(4, 4)), c)
 				elif d > 0.6:
-					draw_rect(Rect2(p, Vector2(4, 4)), c)
+					# a round flake: a 4x4 with its corners off, on a faint
+					# blue-grey shadow so it shows against snow
+					draw_rect(Rect2(p + Vector2(2, 2), Vector2(4, 4)), Color(0.45, 0.55, 0.7, c.a * 0.3))
+					draw_rect(Rect2(p + Vector2(2, 0), Vector2(2, 4)), c)
+					draw_rect(Rect2(p + Vector2(0, 2), Vector2(6, 2)), c)
+					draw_rect(Rect2(p + Vector2(2, 4), Vector2(2, 2)), Color(c, c.a * 0.6))
 				else:
-					draw_rect(Rect2(p, Vector2(2, 2)), c)
+					# far flakes: small and a little dimmer, for depth
+					draw_rect(Rect2(p, Vector2(2, 2)), Color(c, c.a * 0.75))
 			1:
 				# A slanted streak, longer and brighter the nearer the drop,
-				# fading up its tail; the nearest splash where they land.
-				var length := 2 + int(d * 3.0)
+				# with a bright head and a tail fading up the slant. The slant
+				# follows the wind's push (see _process).
+				var length := 3 + int(d * 6.0)
+				var slant := 1.0 if d < 0.5 else 2.0
 				for k in length:
-					draw_rect(Rect2(p + Vector2(-2.0 * k, -4.0 * k), Vector2(2, 4)), Color(c, c.a * (1.0 - float(k) / float(length + 1))))
-				if d > 0.8 and fposmod(_time * 4.5 + _phase[i] * 3.0, 1.0) < 0.16:
-					var sp := Color(0.86, 0.93, 1.0, c.a * 0.85)
-					draw_rect(Rect2(p + Vector2(-2, 4), Vector2(2, 2)), sp)
-					draw_rect(Rect2(p + Vector2(2, 4), Vector2(2, 2)), sp)
+					var tail := 1.0 - float(k) / float(length + 1)
+					var col := Color(c, c.a * tail)
+					if k == 0:
+						col = Color(0.95, 0.98, 1.0, minf(1.0, c.a * 1.25))
+					draw_rect(Rect2(p + Vector2(-slant * k, -4.0 * k), Vector2(2, 4)), col)
 			2:
 				# Petals turn over: sunlit edge + blush shadow, then edge-on.
 				if fmod(_time * 2.0 + _phase[i], TAU) < PI:
@@ -528,6 +541,43 @@ func _draw() -> void:
 				# A fleck of sunlight: a pixel that catches the light now and then.
 				var shine := clampf(0.5 + 0.5 * sin(_time * 1.1 + _phase[i] * 4.0), 0.0, 1.0)
 				draw_rect(Rect2(p, Vector2(2, 2)), Color(c, c.a * shine))
+
+	_draw_splashes()
+
+
+## Rain bursting on the ground: small rings that open and fade, at spots fixed
+## in the world (so they stay put as you walk), a new spot each cycle.
+func _draw_splashes() -> void:
+	if _rain_share <= 0.02:
+		return
+	var area := _view.grow(MARGIN)
+	var n := int(70.0 * _rain_share)
+	if Settings.low():
+		n /= 2
+	for j in n:
+		var t := _time * 2.6 + float(j) * 0.37
+		var cycle := floorf(t)
+		var life := t - cycle
+		if life > 0.55:
+			continue
+		var fx := fposmod(sin(float(j) * 12.9898 + cycle * 78.233) * 43758.5453, 1.0)
+		var fy := fposmod(sin(float(j) * 39.346 + cycle * 11.135) * 24634.6345, 1.0)
+		var wx := floorf(fx * 1024.0) * 2.0
+		var wy := floorf(fy * 1024.0) * 2.0
+		var p := Vector2(area.position.x + fposmod(wx - area.position.x, area.size.x),
+				area.position.y + fposmod(wy - area.position.y, area.size.y))
+		var a := (1.0 - life / 0.55) * 0.6 * minf(1.0, _rain_share * 1.5)
+		var col := Color(0.88, 0.94, 1.0, a)
+		if life < 0.18:
+			draw_rect(Rect2(p + Vector2(-1, 0), Vector2(2, 2)), col)
+		elif life < 0.36:
+			draw_rect(Rect2(p + Vector2(-4, 0), Vector2(2, 2)), col)
+			draw_rect(Rect2(p + Vector2(2, 0), Vector2(2, 2)), col)
+			draw_rect(Rect2(p + Vector2(-1, -2), Vector2(2, 2)), col)
+		else:
+			draw_rect(Rect2(p + Vector2(-6, 0), Vector2(2, 2)), Color(col, col.a * 0.7))
+			draw_rect(Rect2(p + Vector2(4, 0), Vector2(2, 2)), Color(col, col.a * 0.7))
+			draw_rect(Rect2(p + Vector2(-3, -2), Vector2(6, 2)), Color(col, col.a * 0.6))
 
 
 func _draw_fireflies() -> void:

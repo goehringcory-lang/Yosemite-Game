@@ -39,7 +39,7 @@ func _init() -> void:
 	var sheet := CharacterSheet.with_breath(FigurePainter.paint(RANGER))
 	sheet.save_png(ProjectSettings.globalize_path("res://assets/sprites/npcs/wilderness_ranger.png"))
 	print("drew wilderness_ranger sheet")
-	var faces := Palette32.snap(PortraitPainter.new().strip(RANGER, "wilderness_ranger"))
+	var faces := PersonPass.snap(PortraitPainter.new().strip(RANGER, "wilderness_ranger"))
 	faces.save_png(ProjectSettings.globalize_path("res://assets/sprites/portraits/wilderness_ranger.png"))
 	print("drew wilderness_ranger portrait")
 	quit()

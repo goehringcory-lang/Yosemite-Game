@@ -108,12 +108,25 @@ def tower():
     cx = w // 2
     foot = h - 3
     ellipse(im, cx + 1, foot + 1, 5, 1.6, SHADOW)
-    # the post, lit on its left
-    rect(im, cx - 1, 3, 3, foot - 2, STEEL[2])
+    # a tapered steel tube, lit on its left, with a painted safety band, a
+    # collar of bolts under the crossarm and a concrete footing
     for y in range(3, foot + 1):
-        put(im, cx - 1, y, STEEL[3])
-        put(im, cx + 1, y, STEEL[1])
-    rect(im, cx - 2, foot - 1, 5, 2, STEEL[1])
+        sp = (y - 3) * 2 // (foot - 3)
+        lx, rx = cx - 1 - sp, cx + 1 + sp
+        for x in range(lx, rx + 1):
+            put(im, x, y, STEEL[2])
+        put(im, lx, y, STEEL[3])
+        put(im, lx + 1, y, STEEL[3])
+        put(im, rx, y, STEEL[1])
+    for y in (9, 10):
+        sp = (y - 3) * 2 // (foot - 3)
+        for x in range(cx - 1 - sp, cx + 2 + sp):
+            put(im, x, y, "d9772a" if y == 9 else "a8481c")
+    for x in range(cx - 3, cx + 4):
+        put(im, x, 4, STEEL[4] if x % 2 == 0 else STEEL[1])
+    rect(im, cx - 4, foot - 1, 9, 2, STEEL[4])
+    rect(im, cx - 4, foot, 9, 1, STEEL[3])
+    put(im, cx + 4, foot, STEEL[1])
     # the crossarm and the sheave trains
     rect(im, cx - GAP - 3, 2, 2 * GAP + 7, 2, STEEL[2])
     for x in range(cx - GAP - 3, cx + GAP + 4):
