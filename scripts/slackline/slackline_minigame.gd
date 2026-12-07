@@ -503,7 +503,7 @@ func _tally() -> void:
 func _input(event: InputEvent) -> void:
 	var go_key := MenuInput.confirm(event)
 	var back := event.is_action_pressed("ui_cancel")
-	var vertical := MenuInput.vertical(event) if _phase == Phase.SELECT else 0
+	var vertical := MenuInput.vertical(event) if _phase == Phase.SELECT or _phase == Phase.WALK else 0
 	var jump_key := event.is_action_pressed("slack_jump") and (_phase == Phase.READY or _phase == Phase.WALK)
 	if (not go_key and not back and vertical == 0 and not jump_key) or event.is_echo():
 		return
@@ -531,7 +531,14 @@ func _input(event: InputEvent) -> void:
 			elif go_key:
 				go()
 		Phase.WALK:
-			if back:
+			if vertical != 0 and state.bounce.active:
+				pass # up and down are the air tricks' stick while you bounce
+			elif vertical != 0:
+				# up and down choose the trick; E does it
+				if state.trick.is_empty() and state.status == SlacklineState.Status.WALKING:
+					state.pick_trick(vertical)
+					Sound.play("ui_move", -8.0)
+			elif back:
 				# stepping off on purpose: down you hop
 				state.status = SlacklineState.Status.FELL
 				state.fell_to = -1 if state.lean < 0.0 else 1
@@ -833,21 +840,13 @@ func _pose() -> Dictionary:
 	if state.bounce.active or state.bounce.surfing():
 		return SlackDynamicPoses.apply(pose, state.bounce, _time)
 	if not state.trick.is_empty():
+		# the trick's own pose, eased in from the balancing body and out again
 		var t := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-		var into := minf(minf(t * 5.0, 1.0), minf((1.0 - t) * 5.0, 1.0))
-		var trick: Dictionary
-		match str(state.trick.id):
-			"drop_knee":
-				trick = {"drop": 8.0, "arm_l": 1.3, "arm_r": 1.9, "fore_l": 0.7, "fore_r": 0.5, "knee_l": 0.4, "knee_r": 0.4,
-					"foot_l": Vector2(-4.5, 0), "foot_r": Vector2(3.5, 0), "torso": pose.torso}
-			"sit":
-				trick = {"drop": 15.0, "arm_l": 0.9, "arm_r": 0.9, "fore_l": 1.0, "fore_r": 1.0, "knee_l": 0.8, "knee_r": 0.8,
-					"foot_l": Vector2(-5, 0), "foot_r": Vector2(5, 0)}
-			"turnaround":
-				trick = {"yaw": pose.yaw * cos(t * PI), "drop": 3.0, "arm_l": 1.6, "arm_r": 1.6}
-			_:
-				trick = {}
-		pose = SlackPose.blend(pose, SlackPose.make(trick), into)
+		var held := SlackTrickPoses.held(str(state.trick.id), t, _time)
+		if not held.is_empty():
+			if not held.has("torso"):
+				held["torso"] = pose.torso
+			pose = SlackPose.blend(pose, SlackPose.make(held), SlackTrickPoses.envelope(t))
 	return pose
 
 

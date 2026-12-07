@@ -77,9 +77,33 @@ const FLOW_STEPS := [2.0, 5.0]
 ## stop walking, your arms are busy (less push) and the line is livelier; hold
 ## it steady to the end and it lands.
 const TRICKS: Array[Dictionary] = [
-	{"id": "drop_knee", "name": "Drop knee", "time": 1.3, "points": 150},
-	{"id": "turnaround", "name": "Turnaround", "time": 1.1, "points": 200},
-	{"id": "sit", "name": "Sit down", "time": 1.6, "points": 250},
+	{"id": "drop_knee", "name": "Drop knee", "time": 1.3, "points": 150, "kind": "static",
+		"tip": 1.1, "push": 0.75, "steady": 0.55, "pose": "drop_knee",
+		"blurb": "One knee down on the webbing, arms out."},
+	{"id": "turnaround", "name": "Turnaround", "time": 1.1, "points": 200, "kind": "static",
+		"tip": 1.15, "push": 0.7, "steady": 0.55, "pose": "turnaround",
+		"blurb": "A pivot on the balls of both feet, all the way around."},
+	{"id": "sit", "name": "Sit down", "time": 1.6, "points": 250, "kind": "static",
+		"tip": 1.1, "push": 0.7, "steady": 0.6, "pose": "sit",
+		"blurb": "Down onto the webbing, legs hanging either side."},
+	{"id": "one_foot", "name": "Flamingo", "time": 1.8, "points": 300, "kind": "static",
+		"tip": 1.35, "push": 0.85, "steady": 0.5, "pose": "one_foot",
+		"blurb": "One foot up off the line and held, arms wide."},
+	{"id": "foot_plant", "name": "Tree pose", "time": 1.9, "points": 350, "kind": "static",
+		"tip": 1.3, "push": 0.55, "steady": 0.5, "pose": "foot_plant",
+		"blurb": "Sole of one foot planted on the inside of the other knee, hands together."},
+	{"id": "kneel_free", "name": "Hands-free kneel", "time": 2.0, "points": 450, "kind": "static",
+		"tip": 1.3, "push": 0.4, "steady": 0.5, "pose": "kneel_free",
+		"blurb": "Both knees down on the line, arms folded: nothing to balance with but your hips."},
+	{"id": "buddha", "name": "Buddha sit", "time": 2.2, "points": 500, "kind": "static",
+		"tip": 1.3, "push": 0.45, "steady": 0.5, "pose": "buddha",
+		"blurb": "Cross-legged on the webbing, hands in your lap."},
+	{"id": "exposure", "name": "Exposure turn", "time": 1.9, "points": 550, "kind": "static",
+		"tip": 1.3, "push": 0.6, "steady": 0.5, "pose": "exposure", "min_meters": 20,
+		"blurb": "A slow turn on a high line, looking straight down past your feet."},
+	{"id": "lie_down", "name": "Lie down", "time": 2.4, "points": 700, "kind": "static",
+		"tip": 1.5, "push": 0.3, "steady": 0.45, "pose": "lie_down", "min_meters": 20,
+		"blurb": "All the way back, flat along the line, looking at the sky."},
 	# Dynamic tricks (see SlackBounce): the bounce is pumped with slack_jump, a
 	# trick is E in the air (nothing held jump 180, Down butt bounce, Up chest
 	# bounce) or E on the line (surf). "time" is only a guide; the body's flight
@@ -96,6 +120,8 @@ const TRICKS: Array[Dictionary] = [
 	{"id": "jump_mount", "name": "Jump mount", "kind": "dynamic", "time": 0.7, "points": 200, "tip": 1.0, "push": 0.5,
 		"steady": 0.6, "pose": "jump_mount", "hint": "Space before the walk"},
 ]
+## Landing the same trick twice running pays this much of its points.
+const REPEAT_PAYS := 0.6
 const TRICK_PUSH := 0.7
 const TRICK_TIP := 1.15
 ## Seconds after one trick before the next can start, and how much further
@@ -136,6 +162,8 @@ var wobbles := 0
 var trick: Dictionary = {}
 var trick_age := 0.0
 var next_trick := 0
+## The id of the last trick you landed (the same one twice running pays less).
+var last_trick := ""
 var _trick_from := 0.0
 ## The body on the webbing: bouncing, air tricks, surfing (SlackBounce).
 var bounce := SlackBounce.new()
@@ -239,18 +267,43 @@ func gusting() -> bool:
 ## The next trick in the line's order, and whether it can start now (steady,
 ## not mid-trick, rested since the last one).
 func next_trick_info() -> Dictionary:
-	var statics := static_tricks()
-	return statics[next_trick % statics.size()]
+	return TRICKS[_usable(next_trick)]
 
 
-## The tricks you do standing still on the line, in the order they come round
-## (the dynamic ones are done from the bounce instead).
-static func static_tricks() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for t: Dictionary in TRICKS:
-		if str(t.get("kind", "static")) != "dynamic":
-			out.append(t)
-	return out
+## A number the trick in progress asks for ([param key] of its entry, such as
+## "tip", "push" or "steady"), or [param fallback] if it doesn't say.
+func trick_param(key: String, fallback: float) -> float:
+	return float(trick.get(key, fallback))
+
+
+## True if the trick is open to pick on this line (some want a high one;
+## dynamic tricks are done from a bounce, not picked).
+func trick_open(t: Dictionary) -> bool:
+	if str(t.get("kind", "static")) == "dynamic":
+		return false # bounces and jumps have their own keys, not the pick list
+	return int(line.meters) >= int(t.get("min_meters", 0))
+
+
+## The index of the first trick at or after [param from] that's open on this
+## line (wrapping round).
+func _usable(from: int) -> int:
+	for i in TRICKS.size():
+		var at := (from + i) % TRICKS.size()
+		if trick_open(TRICKS[at]):
+			return at
+	return 0
+
+
+## Steps the trick you'll do next through the ones open on this line:
+## [param dir] 1 for the next, -1 for the one before. Returns the new pick.
+func pick_trick(dir: int) -> Dictionary:
+	var at := _usable(next_trick)
+	for i in TRICKS.size():
+		at = posmod(at + dir, TRICKS.size())
+		if trick_open(TRICKS[at]):
+			break
+	next_trick = at
+	return TRICKS[at]
 
 
 static func trick_by_id(id: String) -> Dictionary:
@@ -258,11 +311,6 @@ static func trick_by_id(id: String) -> Dictionary:
 		if t.id == id:
 			return t
 	return {}
-
-
-## A param of the trick in progress (see TRICKS), or [param fallback].
-func trick_param(key: String, fallback: Variant) -> Variant:
-	return trick.get(key, fallback)
 
 
 func can_trick() -> bool:
@@ -275,7 +323,8 @@ func can_trick() -> bool:
 func start_trick() -> bool:
 	if not can_trick():
 		return false
-	trick = next_trick_info()
+	next_trick = _usable(next_trick)
+	trick = TRICKS[next_trick]
 	trick_age = 0.0
 	_trick_from = progress + TRICK_SPACING
 	return true
@@ -299,8 +348,8 @@ func step(delta: float, push: float) -> void:
 	# a constant small shiver, more in the middle
 	lean_speed += _rng.randf_range(-1.0, 1.0) * 0.6 * delta * (0.5 + sag())
 	var dynamic := in_trick and str(trick.get("kind", "static")) == "dynamic"
-	var tip: float = line.tip * (float(trick.get("tip", TRICK_TIP)) if in_trick else 1.0)
-	var arms := PUSH * (float(trick.get("push", TRICK_PUSH)) if in_trick else 1.0)
+	var tip: float = line.tip * (trick_param("tip", TRICK_TIP) if in_trick else 1.0)
+	var arms := PUSH * (trick_param("push", TRICK_PUSH) if in_trick else 1.0)
 	var wind := GUST_FORCE * _gust_side if _gust_left > 0.0 else 0.0
 	if bounce.active:
 		# the line is livelier the harder you bounce; in the air arms do little
@@ -319,7 +368,7 @@ func step(delta: float, push: float) -> void:
 		fell_to = int(signf(lean))
 		status = Status.FELL
 		if in_trick:
-			_event({"kind": "trick_fail", "name": trick.name})
+			_event({"kind": "trick_fail", "name": trick.name, "id": trick.id})
 			trick = {}
 			bounce.abort_trick()
 		_event({"kind": "fell", "side": fell_to})
@@ -376,16 +425,18 @@ func _score_balance(delta: float) -> void:
 
 func _update_trick(delta: float) -> void:
 	trick_age += delta
-	if absf(lean) >= STEADY_LEAN:
-		_event({"kind": "trick_fail", "name": trick.name})
+	if absf(lean) >= trick_param("steady", STEADY_LEAN):
+		_event({"kind": "trick_fail", "name": trick.name, "id": trick.id})
 		trick = {}
 		_trick_rest = TRICK_REST
 		return
 	if trick_age >= float(trick.time):
-		var points := int(trick.points) * flow()
+		var last_trick_repeat := str(trick.id) == last_trick
+		var points := int(float(trick.points) * (REPEAT_PAYS if last_trick_repeat else 1.0)) * flow()
+		last_trick = str(trick.id)
 		trick_points += points
 		tricks_landed += 1
-		_event({"kind": "trick", "name": trick.name, "points": points})
+		_event({"kind": "trick", "name": trick.name, "points": points, "id": trick.id, "repeat": last_trick_repeat})
 		trick = {}
 		next_trick += 1
 		_trick_rest = TRICK_REST
