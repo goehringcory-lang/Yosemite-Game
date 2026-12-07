@@ -120,6 +120,10 @@ var _crowd: Array[Dictionary] = []
 var _speech := {"text": "", "who": 0, "age": 99.0}
 var _leaf_wait := 0.0
 var _kit := {}
+## The person: a posed, painted skeleton (scripts/slackline/rig), and the
+## balance motion that moves it.
+var _figure := SlackFigure.new()
+var _balance := SlackBalance.new()
 
 
 ## Call before adding the node to the tree. A [param seed] of 0 or more makes
@@ -155,6 +159,7 @@ func _ready() -> void:
 		QuestLog.unlocks.append(GOLD)
 		QuestLog.changed.emit()
 	_kit = {"climbing_shoes": Gear.carried("climbing_shoes"), "chalk_bag": Gear.carried("chalk_bag")}
+	add_child(_figure)
 	_paint()
 	for i in ART.CROWD.size():
 		_crowd.append({"cheer": 0.0, "gasp": 0.0})
@@ -305,6 +310,7 @@ func _walk(delta: float) -> void:
 	var dt := delta * _slowmo * Settings.pace()
 	var before := state.progress
 	state.step(dt, _push)
+	_balance.step(dt, state.lean, _push)
 	if Lessons.current() == "slackline":
 		var tip := absf(state.lean)
 		if tip >= SlacklineState.STEADY_LEAN:
@@ -329,6 +335,7 @@ func _on_event(e: Dictionary) -> void:
 	match str(e.kind):
 		"buck":
 			_quiver = 1.0
+			_balance.kick(0.5 + float(e.kick) * 0.6)
 			_shake = maxf(_shake, 0.6 + float(e.kick) * 0.4)
 			Sound.play("slack_twang", -4.0 + float(e.kick) * 3.0, 0.08)
 			Rumble.play("buck", 0.6 + float(e.kick) * 0.4)
@@ -773,37 +780,56 @@ func _draw_webbing(ci: CanvasItem, l: Dictionary, on_line: bool) -> void:
 	ci.draw_rect(Rect2(r.x + 2, r.y - 6, 2, 4), Color("b3362b"))
 
 
-## The pose for this moment on the line: arms out for balance, the pushing
-## arm dropped and the other raised, or a trick, or arms up at the end.
+## The pose for this moment on the line (a SlackPose): the balancing body, with
+## a trick's pose laid over it, arms up at the end.
 func _pose() -> Dictionary:
 	if state.status == SlacklineState.Status.WALKED:
-		return ClimbSprites.cheer_pose()
-	var arm := clampf(_push, -1.0, 1.0) * 7.0 + sin(_time * 9.0) * 2.5 * absf(state.lean)
-	var step := int(state.progress * 40.0) % 2
-	var pose := {"hr": Vector2(16, roundf(-7 - arm)), "hl": Vector2(-16, roundf(-7 + arm)),
-		"fr": Vector2(2, 22 - step), "fl": Vector2(-2, 21 + step), "lean": 0}
+		var t := clampf(_phase_age / 0.5, 0.0, 1.0)
+		return SlackPose.blend(_balance.pose(), SlackPose.make({"yaw": 0.0, "arm_l": 2.8, "arm_r": 2.8, "fore_l": 0.3, "fore_r": 0.3,
+			"head": 0.0, "lean": 0.0, "torso": 0.0, "sway": 0.0, "drop": 0.0, "flex": 0.0}), t)
+	var pose := _balance.pose()
+	pose = _with_steps(pose)
 	if not state.trick.is_empty():
+		var t := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
+		var into := minf(minf(t * 5.0, 1.0), minf((1.0 - t) * 5.0, 1.0))
+		var trick: Dictionary
 		match str(state.trick.id):
 			"drop_knee":
-				pose = {"hr": Vector2(15, -12), "hl": Vector2(-15, -4), "fr": Vector2(6, 13), "fl": Vector2(-7, 14), "lean": 0}
+				trick = {"drop": 8.0, "arm_l": 1.3, "arm_r": 1.9, "fore_l": 0.7, "fore_r": 0.5, "knee_l": 0.4, "knee_r": 0.4,
+					"foot_l": Vector2(-4.5, 0), "foot_r": Vector2(3.5, 0), "torso": pose.torso}
 			"sit":
-				pose = {"hr": Vector2(9, 8), "hl": Vector2(-9, 8), "fr": Vector2(12, 6), "fl": Vector2(-12, 6), "lean": 0}
+				trick = {"drop": 15.0, "arm_l": 0.9, "arm_r": 0.9, "fore_l": 1.0, "fore_r": 1.0, "knee_l": 0.8, "knee_r": 0.8,
+					"foot_l": Vector2(-5, 0), "foot_r": Vector2(5, 0)}
+			"turnaround":
+				trick = {"yaw": pose.yaw * cos(t * PI), "drop": 3.0, "arm_l": 1.6, "arm_r": 1.6}
+			_:
+				trick = {}
+		pose = SlackPose.blend(pose, SlackPose.make(trick), into)
 	return pose
 
 
-## How far a trick drops the body below standing, in pixels.
-func _crouch() -> float:
-	if state.trick.is_empty():
-		return 0.0
-	var t := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-	var depth := 0.0
-	match str(state.trick.id):
-		"drop_knee":
-			depth = 8.0
-		"sit":
-			depth = 15.0
-	# down quickly, hold, back up at the end
-	return depth * minf(minf(t * 5.0, 1.0), minf((1.0 - t) * 5.0, 1.0))
+## Feet along the line: a step every 0.55 m, one foot swinging through while
+## the other carries you, so the person walks instead of shuffling.
+func _with_steps(pose: Dictionary) -> Dictionary:
+	var l := state.line
+	var px_per_m := (float(l.span.y) - float(l.span.x)) / maxf(float(l.meters), 1.0)
+	var half := clampf(0.55 * px_per_m * 0.5, 2.0, 6.0)
+	var steps: float = state.progress * float(l.meters) / 0.55
+	var ph := fposmod(steps, 2.0)
+	var f0 := _foot_at(ph, half)
+	var f1 := _foot_at(fposmod(ph + 1.0, 2.0), half)
+	pose = pose.duplicate()
+	pose.foot_l = f0
+	pose.foot_r = f1
+	pose.drop = float(pose.drop) + 0.6 + 0.5 * absf(sin(ph * PI))
+	return pose
+
+
+func _foot_at(ph: float, half: float) -> Vector2:
+	if ph < 1.0:
+		# swinging forward, lifted
+		return Vector2(lerpf(-half, half, ph), -sin(ph * PI) * 3.0)
+	return Vector2(lerpf(half, -half, ph - 1.0), 0.0)
 
 
 func _draw_walker(ci: CanvasItem) -> void:
@@ -813,26 +839,12 @@ func _draw_walker(ci: CanvasItem) -> void:
 		# stepping up from the tree onto the line
 		var up := clampf(_phase_age / 0.5, 0.0, 1.0)
 		at.y += (1.0 - up) * 10.0
-		pose = ClimbSprites.blend_pose(ClimbSprites.stand_pose(), pose, up)
-	var crouch := _crouch()
-	if crouch > 0.0:
-		pose = ClimbSprites.blend_pose(_pose_standing(), pose, crouch / maxf(crouch, 8.0))
-	var flip := 1.0
-	if not state.trick.is_empty() and state.trick.id == "turnaround":
-		flip = cos(clampf(state.trick_age / float(state.trick.time), 0.0, 1.0) * TAU)
-		if absf(flip) < 0.15:
-			flip = 0.15 * signf(flip if flip != 0.0 else 1.0)
+		pose = SlackPose.blend(SlackPose.make({"drop": 6.0, "yaw": pose.yaw}), pose, up)
 	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y))
-	var tex := ClimbSprites.climber(pose, _kit)
-	var angle := 0.0 if state.status == SlacklineState.Status.WALKED else state.lean * 0.6
-	ci.draw_set_transform(at.round() + Vector2(0, 0) + _shake_offset(), angle, Vector2(flip, 1.0))
-	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + crouch))
-	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
-	_headlamp(ci, at + Vector2(sin(angle) * 36.0, -36.0 + crouch))
-
-
-func _pose_standing() -> Dictionary:
-	return {"hr": Vector2(16, -7), "hl": Vector2(-16, -7), "fr": Vector2(2, 22), "fl": Vector2(-2, 22), "lean": 0}
+	_figure.show_pose(pose)
+	_figure.draw_at(ci, at.round() + _shake_offset())
+	var head := at + Vector2(float(pose.sway) * 0.5, -(SlackRig.STAND_H + SlackRig.TORSO + 4.0) + float(pose.drop))
+	_headlamp(ci, head)
 
 
 func _shake_offset() -> Vector2:
@@ -887,16 +899,17 @@ func _draw_fallen(ci: CanvasItem) -> void:
 	var ground := ART.GROUND_Y + 6.0
 	var at := Vector2(start.x + side * 14.0 * t, lerpf(start.y, ground, t * t))
 	var angle := lerpf(state.lean * 0.6, side * 1.2, minf(1.0, t * 1.4))
-	var pose := ClimbSprites.fall_pose()
+	var pose := SlackPose.make({"lean": 0.0, "yaw": 0.0, "arm_l": 2.4, "arm_r": 2.4, "fore_l": 0.5, "fore_r": 0.5, "flex": 1.0,
+		"foot_l": Vector2(-3, -2), "foot_r": Vector2(3, -2), "drop": 2.0})
 	if t >= 1.0:
 		angle = side * 0.12
-		pose = ClimbSprites.stand_pose()
+		pose = SlackPose.make({"yaw": 0.0})
 		if _phase_age < 0.9:
 			_fx.dust(at + Vector2(0, -1), Color(0.839, 0.741, 0.533, 0.9), 2)
 	_shadow(ci, at.x, ground - at.y)
-	var tex := ClimbSprites.climber(pose, _kit)
+	_figure.show_pose(pose)
 	ci.draw_set_transform(at.round() + _shake_offset(), angle, Vector2.ONE)
-	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22))
+	_figure.draw_at(ci, Vector2.ZERO)
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
 
 

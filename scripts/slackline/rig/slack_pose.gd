@@ -11,8 +11,12 @@ extends RefCounted
 ## DOWN. A standing person is about 40 px tall.
 ##
 ## KEYS (angles in radians)
-##   drop        px the pelvis sinks below standing (0..14). The knees bend
-##               for it by themselves; a trick's crouch is just drop.
+##   drop        px the pelvis sinks below standing (0..24; 18.4 puts it on the
+##               line, for sitting). The knees bend for it by themselves; a
+##               trick's crouch is just drop. Folded legs: aim foot targets
+##               in front (and knee_*), they may cross the body.
+##   roll        the whole body turns about the point on the line under the
+##               pelvis (lying down, sunbathing), radians, applied last.
 ##   sway        px the pelvis shifts sideways over the feet (+ = right).
 ##   lean        the whole body tips about the feet (+ = to screen right).
 ##   torso       the spine leans from the pelvis (+ right), on top of lean;
@@ -42,13 +46,13 @@ extends RefCounted
 ## The result of [method SlackRig.solve] is the skeleton; [method
 ## SlackFigure.draw] paints it.
 
-const KEYS := ["drop", "sway", "lean", "torso", "shoulders", "yaw", "back", "arm_l", "arm_r",
+const KEYS := ["drop", "roll", "sway", "lean", "torso", "shoulders", "yaw", "back", "arm_l", "arm_r",
 	"fore_l", "fore_r", "hand_l", "hand_r", "foot_l", "foot_r", "knee_l", "knee_r", "head", "gaze", "flex"]
 
 
 ## Relaxed standing: arms hanging a little out, feet together on the line.
 static func stand() -> Dictionary:
-	return {"drop": 0.0, "sway": 0.0, "lean": 0.0, "torso": 0.0, "shoulders": 0.0, "yaw": 0.0, "back": false,
+	return {"drop": 0.0, "roll": 0.0, "sway": 0.0, "lean": 0.0, "torso": 0.0, "shoulders": 0.0, "yaw": 0.0, "back": false,
 		"arm_l": 0.22, "arm_r": 0.22, "fore_l": 0.25, "fore_r": 0.25,
 		"foot_l": Vector2(-1.6, 0.0), "foot_r": Vector2(1.6, 0.0), "knee_l": 0.0, "knee_r": 0.0,
 		"head": 0.0, "gaze": Vector2.ZERO, "flex": 0.0}
