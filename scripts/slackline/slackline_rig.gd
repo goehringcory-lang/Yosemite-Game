@@ -112,7 +112,7 @@ func _shape(rest_sag: float, progress: float, foot_dip: float, on_line: bool) ->
 		else:
 			_target[i] = rest_sag * 0.35 * 4.0 * u * (1.0 - u)
 	# Round off the point of the V: webbing doesn't kink, it curves round the feet.
-	for pass_i in 3:
+	for pass_i in 1:
 		var prev := _target[0]
 		for i in range(1, N - 1):
 			var cur := _target[i]
