@@ -26,6 +26,7 @@ signal finished(walked: bool)
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const HUD := preload("res://scripts/slackline/slackline_hud.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
+const LIGHT := preload("res://scripts/slackline/slackline_light.gd")
 
 enum Phase { SELECT, READY, WALK, FALL, RESULT }
 
@@ -111,6 +112,7 @@ var _stamped := false
 var _fx := ClimbFx.new()
 var _rng := RandomNumberGenerator.new()
 var _pal: Dictionary
+var _light: SlacklineLight
 var _back_tex: Texture2D
 var _clouds: Array[Texture2D] = []
 var _trees := {}
@@ -174,6 +176,7 @@ func is_travel() -> bool:
 ## Paints the backdrop, trees and stump for the hour.
 func _paint() -> void:
 	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
+	_light = LIGHT.new(_pal)
 	_back_tex = ImageTexture.create_from_image(ART.backdrop(_pal, 4, not is_travel()))
 	_clouds.clear()
 	for i in 3:
@@ -278,6 +281,7 @@ func _process(delta: float) -> void:
 	for c in _crowd:
 		c.cheer = maxf(0.0, c.cheer - delta)
 		c.gasp = maxf(0.0, c.gasp - delta)
+	_light.update(delta, _phase == Phase.WALK and state.gusting())
 	_ambient(delta)
 	match _phase:
 		Phase.READY:
@@ -609,10 +613,12 @@ func _draw_screen() -> void:
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
 	ci.draw_texture(_back_tex, Vector2.ZERO)
 	_draw_clouds(ci)
+	_light.sky(ci, _time)
+	var l := _line()
+	_light_ground(ci, l)
 	if not is_travel():
 		_draw_fire(ci)
 		_draw_crowd(ci)
-	var l := _line()
 	_draw_trees(ci, l)
 	if l.id != "long" and l.id != SlacklineState.TRAVEL:
 		ci.draw_texture(_stump_tex if not walked else _stump_taken_tex, Vector2(ART.STUMP_X - 16, ART.GROUND_Y - 36))
@@ -716,7 +722,7 @@ func _draw_trees(ci: CanvasItem, l: Dictionary) -> void:
 	for side in 2:
 		var t: Dictionary = _trees["%s%d" % [young, side]]
 		var x: float = l.span.x if side == 0 else l.span.y
-		ci.draw_texture(t.tex, Vector2(x, ART.GROUND_Y) - t.foot)
+		_light.sway_tree(ci, t.tex, Vector2(x, ART.GROUND_Y) - t.foot, _time, 2.2 if young else 3.4)
 
 
 ## The webbing: two runs to the walker's feet (a slackline sags in a V under
@@ -742,6 +748,7 @@ func _draw_webbing(ci: CanvasItem, l: Dictionary, on_line: bool) -> void:
 				p.y += sin(_time * 28.0) * 5.0 * _quiver * sin(u * PI)
 			elif _phase == Phase.SELECT:
 				p.y += sin(_time * 2.0 + u * 6.0) * 0.6 * sin(u * PI)
+		p.y += _light.line_wind(u, _time)
 		# quiver after a buck: a standing wave that dies away
 		if on_line and _quiver > 0.0:
 			p.y += sin(u * PI * 6.0 + _time * 40.0) * 1.2 * _quiver * sin(u * PI)
@@ -826,9 +833,12 @@ func _draw_walker(ci: CanvasItem) -> void:
 	var tex := ClimbSprites.climber(pose, _kit)
 	var angle := 0.0 if state.status == SlacklineState.Status.WALKED else state.lean * 0.6
 	ci.draw_set_transform(at.round() + Vector2(0, 0) + _shake_offset(), angle, Vector2(flip, 1.0))
-	ci.draw_texture(tex, Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + crouch))
+	var corner := Vector2(-ClimbSprites.ORIGIN.x, -ClimbSprites.ORIGIN.y - 22 + crouch)
+	_light.rim_under(ci, tex, corner)
+	ci.draw_texture(tex, corner)
+	_light.tint_over(ci, tex, corner, _time, at.x)
 	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
-	_headlamp(ci, at + Vector2(sin(angle) * 36.0, -36.0 + crouch))
+	_headlamp(ci, at + Vector2(sin(angle) * 36.0, -36.0 + crouch), flip)
 
 
 func _pose_standing() -> Dictionary:
@@ -848,16 +858,9 @@ func _shadow(ci: CanvasItem, x: float, height: float) -> void:
 	ci.draw_rect(Rect2(x - w / 4.0, ART.GROUND_Y + 3, w / 2.0, 2), Color(0.082, 0.078, 0.11, 0.2))
 
 
-## After dark, a headlamp: a bright dot and a pool of light on the line ahead.
-func _headlamp(ci: CanvasItem, head: Vector2) -> void:
-	var n := ClimbProps.night_amount(_pal)
-	if n < 0.4:
-		return
-	var ahead := Vector2(head.x + 46, float(state.line.line_y) + 6)
-	var beam := PackedVector2Array([head, ahead + Vector2(-14, 0), ahead + Vector2(18, 4)])
-	ci.draw_colored_polygon(beam, Color(1, 0.96, 0.75, 0.1 * n))
-	ci.draw_circle(ahead + Vector2(2, 1), 9, Color(1, 0.96, 0.75, 0.08 * n))
-	ci.draw_rect(Rect2(head + Vector2(-1, -1), Vector2(3, 2)), Color("fff4c0"))
+## After dark, a headlamp that lights the line ahead (see SlacklineLight).
+func _headlamp(ci: CanvasItem, head: Vector2, facing := 1.0) -> void:
+	_light.headlamp(ci, head, float(state.line.line_y), signf(facing), _time)
 
 
 ## Streaks of wind across the screen while a gust blows.
@@ -872,11 +875,24 @@ func _draw_wind(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(x, y, 16 + (i % 3) * 6, 1), Color(0.961, 0.933, 0.878, 0.45))
 
 
-## The night darkens the moving parts a little to sit with the painted scene.
+## The weather in front of everything, then the colour of the hour over it.
 func _draw_night(ci: CanvasItem) -> void:
-	var n := ClimbProps.night_amount(_pal)
-	if n > 0.05:
-		ci.draw_rect(Rect2(Vector2(-4, -4), SCREEN + Vector2(8, 8)), Color(0.04, 0.05, 0.14, 0.18 * n))
+	_light.weather(ci, _time, ART.GROUND_Y)
+	_light.grade(ci)
+
+
+## What the light puts on the dirt: the trees' and the walker's shadows and
+## the sun dappling through the canopy.
+func _light_ground(ci: CanvasItem, l: Dictionary) -> void:
+	var trunk := 5.0 if _young(l) else 10.0
+	var tall := 150.0 if _young(l) else 330.0
+	var trees := [{"x": l.span.x, "half": trunk, "height": tall}, {"x": l.span.y, "half": trunk, "height": tall}]
+	var walker := Vector2.ZERO
+	var stand := 1.0
+	if _phase in [Phase.READY, Phase.WALK] or (_phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED):
+		walker = feet()
+		stand = 1.0 - _crouch() / 40.0
+	_light.ground(ci, _time, float(ART.GROUND_Y), trees, _anchors(l), walker, stand)
 
 
 ## Off the line: a quick tip to one side, then dusting off in the dirt.
