@@ -1114,9 +1114,11 @@ static func _crack_line(im: Image, c: Dictionary, a: Vector2, b: Vector2) -> voi
 ## and the line, broken off short of the wall's edge, and a stub or two of
 ## the same break further along. At the top it carries the anchor.
 static func _ledge(im: Image, c: Dictionary, rng: RandomNumberGenerator, y: int, e: int, is_top: bool, style: String) -> void:
-	var top_col := tone(c, 3.6)
-	var face := tone(c, 2.1)
-	var low := tone(c, 1.3)
+	# A shelf of the same stone: its top a step lighter than the face, its
+	# front a step darker (not a pale beam standing off the wall).
+	var top_col := tone(c, 3.0)
+	var face := tone(c, 1.55)
+	var low := tone(c, 1.0)
 	if style == "snow" or style == "ice":
 		top_col = tone(c, 4.5)
 		face = tone(c, 3.2)
@@ -1169,7 +1171,10 @@ static func _ledge_span(im: Image, c: Dictionary, x0: int, x1: int, y: int, top_
 		P.px(im, x, y + jy, top_col)
 		P.px(im, x, y + jy + 1, top_col.darkened(0.08))
 		P.rect(im, x, y + jy + 2, 1, maxi(thick - 2, 0), face)
-		P.px(im, x, y + jy + 2, tone(c, 3.0))
+		P.px(im, x, y + jy + 2, tone(c, 2.4))
+		# grit and dirt lying on the shelf
+		if P.noise(x, 8, 4) < 0.18:
+			P.px(im, x, y + jy - 1, tone(c, 1.9))
 		P.px(im, x, y + jy + thick, low)
 		P.px(im, x, y + jy + thick + 1, c.deep)
 		if P.noise(x, 3, 9) < 0.06:
@@ -1179,7 +1184,7 @@ static func _ledge_span(im: Image, c: Dictionary, x0: int, x1: int, y: int, top_
 		if x >= 0 and x < im.get_width():
 			P.rect(im, x, y + 1, 1, 4, c.seam)
 	# Its shadow on the wall below, deeper where the ledge is.
-	ClimbGranite.shadow_below(im, x0 + 2, x1 - 2, y + 7, 10.0, y + x0)
+	ClimbGranite.shadow_below(im, x0 + 2, x1 - 2, y + 7, 15.0, y + x0)
 
 
 static func _hold(im: Image, c: Dictionary, rng: RandomNumberGenerator, p: Vector2i, hold: Dictionary, base: int, style: String) -> void:

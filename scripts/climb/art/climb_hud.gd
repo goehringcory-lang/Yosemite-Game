@@ -50,6 +50,9 @@ static func topo_bar(ci: CanvasItem, state: ClimbState, progress: float) -> void
 
 
 static func stamina(ci: CanvasItem, state: ClimbState, flash: float, shake: float) -> void:
+	# One plate under both gauges and their labels, so they sit on something
+	# instead of floating over the view.
+	UI.panel(ci, Rect2(SCREEN.x - 52, SCREEN.y - 116, 44, 110))
 	var frac := clampf(state.stamina / float(ClimbState.MAX_STAMINA), 0.0, 1.0)
 	# short enough that the number under it clears the bottom of the screen
 	var r := Rect2(SCREEN.x - 26 + roundf(shake), SCREEN.y - 100, 12, 76)
