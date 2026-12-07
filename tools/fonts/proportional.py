@@ -33,6 +33,10 @@ RANGES = [(0x21, 0x7E), (0xA1, 0x17F), (0x2010, 0x203A)]
 TABULAR = set(range(0x30, 0x3A))
 # Colons and semicolons get a whole dot each side, so "11:00" stays apart.
 ROOMY = {0x3A: 62, 0x3B: 62}
+# Single-stem letters (I, i, l, !, |) get three-quarters of a dot each side, so
+# a pair like "ll" keeps a clear gap instead of reading as one fat bar.
+for _c in "Iil!|":
+    ROOMY[ord(_c)] = 47
 NAME = "DotGothic16 Prop"
 
 
