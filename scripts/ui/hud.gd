@@ -79,6 +79,8 @@ var _purse_tween: Tween
 ## The use prompt's dip when you press to use what it names (whole pixels).
 var _prompt_dip := 0.0
 var _dip_tween: Tween
+## The compass across the top of the screen (see Compass).
+var compass: Compass
 ## "Quest complete" stamped across the top, once the talk is over.
 var quest_stamp: QuestStamp
 @onready var info_panel: PanelContainer = %InfoPanel
@@ -124,12 +126,19 @@ func _ready() -> void:
 	toasts = ItemToasts.new()
 	_screen.add_child(toasts)
 	# signs at the screen's edge toward landmarks and undiscovered places
-	_screen.add_child(Wayfinding.new())
+	var signs := Wayfinding.new()
+	_screen.add_child(signs)
 	# a region's name across the screen on a first arrival
 	arrival_title = ArrivalTitle.new()
 	_screen.add_child(arrival_title)
 	# a pointer toward what you track on the park map
-	_screen.add_child(Tracker.new())
+	var tracker := Tracker.new()
+	_screen.add_child(tracker)
+	# the compass across the top, with the tracked pin and what's near
+	compass = Compass.new()
+	compass.tracker = tracker
+	compass.signs = signs
+	_screen.add_child(compass)
 	# the plate of the trail signpost you stand by
 	_screen.add_child(SignPlate.new())
 	_screen.move_child(toasts, fade.get_index()) # under the fade, so the black covers it

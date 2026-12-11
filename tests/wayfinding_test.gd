@@ -62,6 +62,8 @@ func _ready() -> void:
 	SaveManager.delete_save()
 	Settings.tips = false
 	Settings.wayfinding = true
+	# the edge signs: with the Compass on they give way to it (compass_test)
+	Settings.compass = false
 	Engine.time_scale = 4.0
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
@@ -122,5 +124,6 @@ func _ready() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_save()
+	Settings.compass = true
 	print("%d failure(s)" % failures)
 	get_tree().quit(failures)

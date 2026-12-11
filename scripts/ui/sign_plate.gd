@@ -134,7 +134,7 @@ func _draw() -> void:
 	var post_ui := (_shown.global_position - view.position) / view.size * UiScale.SCREEN
 	var lift := float(_shown.sign_height()) * UiScale.SCREEN.y / view.size.y + 6.0
 	var box := Rect2(post_ui + Vector2(-size.x / 2.0, -size.y - lift), size)
-	box.position = box.position.clamp(Vector2(4, 24), UiScale.SCREEN - size - Vector2(4, 30)).round()
+	box.position = box.position.clamp(Vector2(4, 34), UiScale.SCREEN - size - Vector2(4, 30)).round()
 	rect = box.grow(3.0)
 	var a := _alpha
 	draw_rect(Rect2(box.position + Vector2(1, 1), box.size), Color(0.05, 0.03, 0.02, 0.35 * a))
