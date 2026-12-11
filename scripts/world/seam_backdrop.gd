@@ -207,24 +207,31 @@ static var _floors := {}
 
 func _ready() -> void:
 	name = "SeamBackdrop"
+	var woods_material := ShaderMaterial.new()
+	woods_material.shader = WOODS_SHADER
+	material = woods_material
 	z_index = Z
 	z_as_relative = false
 	# the floor is one small picture, tiled (only its layer repeats: a
 	# tree's picture must never wrap round at its edges)
+	_behind.use_parent_material = true
 	_behind.name = "Floor"
 	_behind.show_behind_parent = true
 	_behind.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_behind.draw.connect(_draw_floor)
 	add_child(_behind)
+	_over.use_parent_material = true
 	_over.name = "Fringe"
 	_over.z_index = FRINGE_Z
 	_over.z_as_relative = false
 	add_child(_over)
+	_shadow.use_parent_material = true
 	_shadow.name = "Shade"
 	_shadow.z_index = SHADE_Z
 	_shadow.z_as_relative = false
 	_shadow.draw.connect(_draw_shade)
 	add_child(_shadow)
+	_band.use_parent_material = true
 	_band.name = "SkyBand"
 	_band.z_index = BAND_Z
 	_band.z_as_relative = false
@@ -512,6 +519,8 @@ const JOINT_FOOT_RAG := 26.0
 const CURTAIN_K := 4.0
 const CURTAIN_SOFT := 48.0
 const CURTAIN_SHADER := preload("res://assets/shaders/drop_curtain.gdshader")
+## Takes the sun's lift off the woods, as the lit sprites on the maps do.
+const WOODS_SHADER := preload("res://assets/shaders/unlit_woods.gdshader")
 const DROPS_PATH := "res://data/park/vista_drops.json"
 static var _drop_data = null
 static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
@@ -721,6 +730,7 @@ func _chunk(layer: Node2D, items: Array, chunks: Array[Node2D]) -> void:
 	chunks.clear()
 	for from in range(0, items.size(), CHUNK):
 		var part := _Chunk.new()
+		part.use_parent_material = true
 		part.items = items.slice(from, from + CHUNK)
 		layer.add_child(part)
 		chunks.append(part)
