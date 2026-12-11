@@ -80,10 +80,13 @@ func _terrain_at(region: Region, p: Vector2) -> int:
 	return ground.get_cell_atlas_coords(cell).y
 
 
-## Every way out is a long walk: no roads, no seams.
+## Every way out is a long walk: no roads. The Sunrise Lakes Trail walks on
+## east over a seam into the Sunrise Lakes section; the rest are trail doors.
 func test_trails(region: Region) -> void:
 	for exit in region.get_node("Exits").get_children():
-		check(false, "no walk-off-the-edge exit (%s)" % exit.name)
+		check(exit.name == "SunriseLakesTrail" and exit.target_region == "sunrise_lakes" and exit.target_spawn == "west",
+			"the only walk-off-the-edge exit is the Sunrise Lakes Trail east into the Sunrise Lakes (%s)" % exit.name)
+	check(region.get_node_or_null("Exits/SunriseLakesTrail") != null, "the Sunrise Lakes Trail walks on east past the lakes")
 	var doors := {}
 	for child in region.entities.get_children():
 		if child is RegionDoor:
@@ -92,7 +95,6 @@ func test_trails(region: Region) -> void:
 			check(child.closure == "tioga_road", "%s is snowed shut with the Tioga Road" % child.name)
 	var want := {
 		"SunriseTrailNorth": ["tenaya_lake", "sunrise_trailhead"],
-		"SunriseLakesTrail": ["sunrise_camp", "sunrise_lakes_trail"],
 		"ForsythTrail": ["sunrise_camp", "jmt_south"],
 		"CloudsRestTrailSouth": ["little_yosemite_valley", "half_dome_trail"],
 	}
@@ -105,7 +107,7 @@ func test_trails(region: Region) -> void:
 ## The neighbors' trails lead here, to spots it has.
 func test_neighbors() -> void:
 	var here: Region = load(REGION).instantiate()
-	for pair: Array in [["tenaya_lake", "SunriseLakesTrail"], ["sunrise_camp", "SunriseLakesTrail"], ["sunrise_camp", "ForsythTrail"], ["little_yosemite_valley", "SunriseTrailUp"]]:
+	for pair: Array in [["tenaya_lake", "SunriseLakesTrail"], ["sunrise_camp", "ForsythTrail"], ["little_yosemite_valley", "SunriseTrailUp"]]:
 		var door := _find_door(pair[0], pair[1])
 		check(door != null and door.target_region == "clouds_rest", "%s's %s leads to Clouds Rest" % pair)
 		if door:

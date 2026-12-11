@@ -507,7 +507,14 @@
 				"sunrise_camp": {
 					"at": [
 						3168,
-						141
+						1728
+					],
+					"label": "Forsyth Trail, down into Sunrise Creek and up the John Muir Trail to Sunrise High Sierra Camp"
+				},
+				"sunrise_lakes": {
+					"at": [
+						3200,
+						112
 					],
 					"label": "Sunrise Lakes Trail, east past the three Sunrise Lakes to Sunrise High Sierra Camp"
 				},
@@ -522,6 +529,7 @@
 			"exits": [
 				"little_yosemite_valley",
 				"sunrise_camp",
+				"sunrise_lakes",
 				"tenaya_lake"
 			],
 			"hub": "tuolumne_meadows",
@@ -2253,10 +2261,10 @@
 			"exit_points": {
 				"clouds_rest": {
 					"at": [
-						48,
-						1792
+						1091,
+						2010
 					],
-					"label": "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
+					"label": "Forsyth Trail, west off the John Muir Trail through the red firs to the Clouds Rest junction"
 				},
 				"echo_creek": {
 					"at": [
@@ -2272,6 +2280,13 @@
 					],
 					"label": "John Muir Trail, down Sunrise Creek to Little Yosemite Valley"
 				},
+				"sunrise_lakes": {
+					"at": [
+						0,
+						1776
+					],
+					"label": "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
+				},
 				"upper_long_meadow": {
 					"at": [
 						1488,
@@ -2284,6 +2299,7 @@
 				"clouds_rest",
 				"echo_creek",
 				"little_yosemite_valley",
+				"sunrise_lakes",
 				"upper_long_meadow"
 			],
 			"hub": "tuolumne_meadows",
@@ -2294,6 +2310,36 @@
 				37.7952
 			],
 			"name": "Sunrise High Sierra Camp"
+		},
+		{
+			"exit_points": {
+				"clouds_rest": {
+					"at": [
+						0,
+						2000
+					],
+					"label": "Sunrise Lakes Trail, down to the Clouds Rest junction and Tenaya Lake"
+				},
+				"sunrise_camp": {
+					"at": [
+						4480,
+						1872
+					],
+					"label": "Sunrise Lakes Trail, over the ridge to Sunrise High Sierra Camp"
+				}
+			},
+			"exits": [
+				"clouds_rest",
+				"sunrise_camp"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "sunrise_lakes",
+			"indoors": false,
+			"lonlat": [
+				-119.46,
+				37.799
+			],
+			"name": "Sunrise Lakes"
 		},
 		{
 			"exit_points": {

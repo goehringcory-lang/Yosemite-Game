@@ -44,7 +44,10 @@ const SEAMS := {
 	"cathedral_lakes": ["JMTNorth", "JMTSouth"],
 	# The John Muir Trail on over Cathedral Pass and down Long Meadow to Sunrise.
 	"upper_long_meadow": ["ToCathedralLakes", "ToSunriseCamp"],
-	"sunrise_camp": ["JMTNorth", "MercedLakeTrail"],
+	"sunrise_camp": ["JMTNorth", "MercedLakeTrail", "SunriseLakesTrail"],
+	# West from Sunrise past the three Sunrise Lakes to the Clouds Rest junction.
+	"sunrise_lakes": ["ToCloudsRest", "ToSunriseCamp"],
+	"clouds_rest": ["SunriseLakesTrail"],
 	# East from Sunrise over the ridge, down Echo Creek and up the Merced.
 	"echo_creek": ["ToSunriseCamp", "ToMercedLake", "MercedRiverTrail"],
 	# Up the Merced from Little Yosemite Valley past Bunnell Cascade.

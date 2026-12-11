@@ -21,7 +21,7 @@ extends Node
 const AREAS := [
 	"tuolumne_meadows", "glen_aulin", "mcgee_lake", "may_lake",
 	"grand_canyon_tuolumne", "pate_valley", "cathedral_lakes", "upper_long_meadow",
-	"sunrise_camp", "echo_creek", "merced_lake", "merced_river", "fletcher_creek",
+	"sunrise_lakes", "sunrise_camp", "echo_creek", "merced_lake", "merced_river", "fletcher_creek",
 	"vogelsang", "lyell_canyon", "donohue_pass", "clouds_rest",
 	"little_yosemite_valley", "half_dome", "illilouette", "tenaya_canyon",
 	"crows_camp", "mirror_lake", "snow_creek", "tenaya_lake", "white_wolf",

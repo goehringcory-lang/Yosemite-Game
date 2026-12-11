@@ -30,6 +30,7 @@ const LEGS := [
 	["may_lake", "camp", "exit:MayLakeRoad"],
 	["tenaya_lake", "may_lake_road", "exit:SunriseLakesTrail"],
 	["clouds_rest", "north", "exit:SunriseLakesTrail"],
+	["sunrise_lakes", "west", "exit:ToSunriseCamp"],
 	["sunrise_camp", "sunrise_lakes_trail", "camp"],
 	["sunrise_camp", "camp", "exit:MercedLakeTrail"],
 	["echo_creek", "west", "exit:ToMercedLake"],

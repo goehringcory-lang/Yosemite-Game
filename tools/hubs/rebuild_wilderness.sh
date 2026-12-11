@@ -19,6 +19,7 @@ declare -A SECTION_REGIONS=(
 	[echo_creek]="echo_creek"
 	[mcgee_lake]="mcgee_lake"
 	[merced_river]="merced_river"
+	[sunrise_lakes]="sunrise_lakes"
 )
 if [ $# -eq 0 ]; then
 	echo "usage: $0 <section>... (${!SECTION_REGIONS[*]})" >&2

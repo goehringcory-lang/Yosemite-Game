@@ -60,6 +60,12 @@
 				"north"
 			]
 		},
+		"clouds_rest": {
+			"sunrise_lakes": [
+				"SunriseLakesTrail",
+				"west"
+			]
+		},
 		"crane_flat": {
 			"merced_grove": [
 				"CoultervilleRoad",
@@ -335,9 +341,23 @@
 				"MercedLakeTrail",
 				"west"
 			],
+			"sunrise_lakes": [
+				"SunriseLakesTrail",
+				"east"
+			],
 			"upper_long_meadow": [
 				"JMTNorth",
 				"south"
+			]
+		},
+		"sunrise_lakes": {
+			"clouds_rest": [
+				"ToCloudsRest",
+				"sunrise_lakes_trail"
+			],
+			"sunrise_camp": [
+				"ToSunriseCamp",
+				"sunrise_lakes_trail"
 			]
 		},
 		"taft_point": {
@@ -559,79 +579,35 @@
 			]
 		},
 		"clouds_rest": {
-			"junction@loop_hiker_doris|exit:SunriseLakesTrail": [
+			"junction@loop_hiker_doris|exit:ForsythTrail": [
 				2440,
 				1400,
-				2724,
-				1092,
-				2724,
-				1036,
-				3012,
-				500,
-				3116,
-				388,
-				3148,
-				132,
 				3172,
-				132
+				1716
 			],
-			"junction@loop_hiker_fran|exit:SunriseLakesTrail": [
+			"junction@loop_hiker_fran|exit:ForsythTrail": [
 				2384,
 				1388,
-				2916,
-				740,
-				2948,
-				620,
-				3116,
-				388,
-				3148,
-				132,
 				3172,
-				132
+				1716
 			],
-			"junction@loop_hiker_kenji|exit:SunriseLakesTrail": [
+			"junction@loop_hiker_kenji|exit:ForsythTrail": [
 				2466,
 				1386,
-				2724,
-				1092,
-				2724,
-				1036,
-				3012,
-				500,
-				3116,
-				388,
-				3148,
-				132,
 				3172,
-				132
+				1716
 			],
-			"junction@loop_hiker_walt|exit:SunriseLakesTrail": [
+			"junction@loop_hiker_walt|exit:ForsythTrail": [
 				2412,
 				1400,
-				2916,
-				740,
-				2948,
-				620,
-				3116,
-				388,
-				3148,
-				132,
 				3172,
-				132
+				1716
 			],
-			"junction@ranger_dick_ewart|exit:SunriseLakesTrail": [
+			"junction@ranger_dick_ewart|exit:ForsythTrail": [
 				2424,
 				1352,
-				2916,
-				740,
-				2948,
-				620,
-				3116,
-				388,
-				3148,
-				132,
 				3172,
-				132
+				1716
 			],
 			"north|junction@loop_hiker_doris": [
 				2448,
@@ -2067,6 +2043,54 @@
 				2336,
 				1192
 			],
+			"jmt_south|camp@loop_hiker_doris": [
+				1245,
+				1917,
+				1228,
+				1724,
+				1124,
+				1508,
+				1120,
+				1504
+			],
+			"jmt_south|camp@loop_hiker_fran": [
+				1245,
+				1917,
+				1228,
+				1724,
+				1116,
+				1476,
+				1068,
+				1476
+			],
+			"jmt_south|camp@loop_hiker_kenji": [
+				1245,
+				1917,
+				1228,
+				1724,
+				1148,
+				1492,
+				1146,
+				1490
+			],
+			"jmt_south|camp@loop_hiker_walt": [
+				1245,
+				1917,
+				1228,
+				1724,
+				1092,
+				1524
+			],
+			"jmt_south|camp@ranger_dick_ewart": [
+				1245,
+				1917,
+				1228,
+				1724,
+				1108,
+				1460,
+				1104,
+				1456
+			],
 			"kitchen_door@hsc_sunrise_cook|corral@hsc_sunrise_cook": [
 				1052,
 				1076,
@@ -2106,68 +2130,6 @@
 				1172,
 				2384,
 				1168
-			],
-			"sunrise_lakes_trail|camp@loop_hiker_doris": [
-				160,
-				1808,
-				828,
-				1644,
-				988,
-				1564,
-				1124,
-				1516,
-				1124,
-				1508,
-				1120,
-				1504
-			],
-			"sunrise_lakes_trail|camp@loop_hiker_fran": [
-				160,
-				1808,
-				980,
-				1508,
-				1020,
-				1476,
-				1068,
-				1476
-			],
-			"sunrise_lakes_trail|camp@loop_hiker_kenji": [
-				160,
-				1808,
-				676,
-				1644,
-				820,
-				1644,
-				1076,
-				1524,
-				1116,
-				1524,
-				1148,
-				1492,
-				1146,
-				1490
-			],
-			"sunrise_lakes_trail|camp@loop_hiker_walt": [
-				160,
-				1808,
-				836,
-				1644,
-				988,
-				1564,
-				1092,
-				1524
-			],
-			"sunrise_lakes_trail|camp@ranger_dick_ewart": [
-				160,
-				1808,
-				980,
-				1508,
-				1020,
-				1476,
-				1108,
-				1460,
-				1104,
-				1456
 			]
 		},
 		"tenaya_creek": {
@@ -2214,38 +2176,48 @@
 				128,
 				420,
 				316,
-				1108,
-				372,
+				1116,
+				460,
 				1180,
-				428
+				492,
+				1176,
+				488
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_fran": [
 				192,
 				128,
 				420,
 				316,
-				996,
-				388,
-				1044,
-				420,
+				1076,
+				452,
 				1124,
-				420,
+				476,
 				1120,
-				420
+				476
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_kenji": [
 				192,
 				128,
 				420,
 				316,
-				1108,
-				372,
 				1204,
-				420,
+				476,
 				1202,
-				418
+				474
 			],
 			"may_lake_road|sunrise_trailhead@loop_hiker_walt": [
+				192,
+				128,
+				420,
+				316,
+				1068,
+				452,
+				1148,
+				492,
+				1148,
+				488
+			],
+			"may_lake_road|sunrise_trailhead@ranger_dick_ewart": [
 				192,
 				128,
 				420,
@@ -2254,24 +2226,14 @@
 				388,
 				1044,
 				420,
-				1148,
+				1164,
 				428
 			],
-			"may_lake_road|sunrise_trailhead@ranger_dick_ewart": [
-				192,
-				128,
-				1028,
-				324,
-				1156,
-				388,
-				1164,
-				388,
-				1160,
-				384
-			],
 			"sunrise_trailhead@loop_hiker_doris|exit:SunriseLakesTrail": [
-				1180,
-				428,
+				1176,
+				488,
+				1140,
+				460,
 				1156,
 				340,
 				1140,
@@ -2279,7 +2241,7 @@
 			],
 			"sunrise_trailhead@loop_hiker_fran|exit:SunriseLakesTrail": [
 				1120,
-				420,
+				476,
 				1116,
 				340,
 				1140,
@@ -2287,7 +2249,11 @@
 			],
 			"sunrise_trailhead@loop_hiker_kenji|exit:SunriseLakesTrail": [
 				1202,
-				418,
+				474,
+				1228,
+				468,
+				1228,
+				428,
 				1148,
 				340,
 				1140,
@@ -2295,15 +2261,19 @@
 			],
 			"sunrise_trailhead@loop_hiker_walt|exit:SunriseLakesTrail": [
 				1148,
-				428,
+				488,
+				1140,
+				444,
 				1156,
+				348,
+				1148,
 				340,
 				1140,
 				340
 			],
 			"sunrise_trailhead@ranger_dick_ewart|exit:SunriseLakesTrail": [
-				1160,
-				384,
+				1164,
+				428,
 				1156,
 				340,
 				1140,
@@ -3302,10 +3272,10 @@
 			"merced_lake_trail|camp@loop_hiker_doris": [
 				112,
 				2960,
-				1204,
-				2068,
-				1292,
-				2068,
+				828,
+				2228,
+				1212,
+				2028,
 				1396,
 				1972,
 				1392,
@@ -3314,28 +3284,26 @@
 			"merced_lake_trail|camp@loop_hiker_fran": [
 				112,
 				2960,
-				1052,
-				2188,
-				1212,
-				2028,
+				876,
+				2180,
 				1340,
 				1972
 			],
 			"merced_lake_trail|camp@loop_hiker_kenji": [
 				112,
 				2960,
-				1204,
-				2068,
-				1292,
-				2068,
+				1228,
+				2116,
+				1276,
+				2116,
 				1420,
 				1972
 			],
 			"merced_lake_trail|camp@loop_hiker_walt": [
 				112,
 				2960,
-				1052,
-				2188,
+				852,
+				2204,
 				1212,
 				2028,
 				1364,
@@ -3346,10 +3314,12 @@
 			"merced_lake_trail|camp@ranger_dick_ewart": [
 				112,
 				2960,
-				1052,
-				2188,
-				1268,
-				1932,
+				972,
+				2084,
+				1060,
+				2068,
+				1220,
+				1996,
 				1268,
 				1900,
 				1380,
@@ -4002,24 +3972,24 @@
 		},
 		"tenaya_lake": {
 			"sunrise_trailhead@loop_hiker_doris": [
-				1180,
-				428
+				1176,
+				488
 			],
 			"sunrise_trailhead@loop_hiker_fran": [
 				1120,
-				420
+				476
 			],
 			"sunrise_trailhead@loop_hiker_kenji": [
 				1202,
-				418
+				474
 			],
 			"sunrise_trailhead@loop_hiker_walt": [
 				1148,
-				428
+				488
 			],
 			"sunrise_trailhead@ranger_dick_ewart": [
-				1160,
-				384
+				1164,
+				428
 			]
 		},
 		"the_ahwahnee": {
@@ -4290,9 +4260,9 @@
 				120
 			],
 			"sunrise_camp": [
-				"SunriseLakesTrail",
-				"sunrise_lakes_trail",
-				100
+				"ForsythTrail",
+				"jmt_south",
+				150
 			],
 			"tenaya_lake": [
 				"SunriseTrailNorth",
@@ -4500,9 +4470,9 @@
 		},
 		"sunrise_camp": {
 			"clouds_rest": [
-				"SunriseLakesTrail",
-				"sunrise_lakes_trail",
-				100
+				"ForsythTrail",
+				"forsyth_trail",
+				150
 			],
 			"little_yosemite_valley": [
 				"JMTSouth",
