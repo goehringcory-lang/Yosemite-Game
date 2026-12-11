@@ -1,5 +1,5 @@
 {
-	"_note": "Written by tools/seams/vista_drops.tscn: drops = the far view's marker box per overlook drop texture [x0, y0, x1, y1] (texture px); drawn = how far down each map-top cliff painting has anything drawn (px).",
+	"_note": "Written by tools/seams/vista_drops.tscn: drops = the far view's marker box per overlook drop texture [x0, y0, x1, y1] (texture px); drawn = how far down each map-top cliff painting has anything drawn (px); tops = where one clear at the top starts (px).",
 	"drawn": {
 		"res://assets/sprites/ahwahnee/royal_arches_wall.png": 444,
 		"res://assets/sprites/buildings/village_wall.png": 264,
@@ -71,7 +71,6 @@
 		"res://assets/sprites/valley/pate_valley_wall.png": 344,
 		"res://assets/sprites/valley/royal_arches_wall.png": 254,
 		"res://assets/sprites/valley/taft_point_wall.png": 628,
-		"res://assets/sprites/valley/tenaya_lake_wall.png": 344,
 		"res://assets/sprites/valley/tenaya_wall.png": 280,
 		"res://assets/sprites/valley/three_brothers_wall.png": 250,
 		"res://assets/sprites/valley/tunnel_view_below.png": 646
@@ -119,5 +118,11 @@
 			2048,
 			632
 		]
+	},
+	"tops": {
+		"res://assets/sprites/north_rim/eagle_peak_drop.png": 1376,
+		"res://assets/sprites/north_rim/north_dome_drop.png": 1406,
+		"res://assets/sprites/north_rim/yosemite_point_drop.png": 1372,
+		"res://assets/sprites/valley/hetch_hetchy_below.png": 956
 	}
 }

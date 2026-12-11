@@ -2068,7 +2068,7 @@ func _fit_camera(ease := false, soon := false) -> void:
 				continue
 			var shift := maps[i].position - all[i].get_bounds().position
 			drops.append([maps[i], Rect2(drop.position + shift, drop.size), art.texture, art.position + shift, art.texture.get_size() * art.scale])
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths), drops, depths)
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths, all.map(func(r: Region) -> float: return SeamBackdrop.painting_top(r))), drops, depths)
 	else:
 		backdrop.cover(Rect2())
 

@@ -422,6 +422,20 @@ static func painting_depth(region: Region) -> float:
 	return deepest
 
 
+## Where [param region]'s cliff paintings start, in its own pixels: 0.0
+## for a "...Wall" along its top, further down for a picture drawn over the
+## whole map but clear above its foot (a rim's drop, such as Eagle Peak's).
+static func painting_top(region: Region) -> float:
+	var top := INF
+	for child in region.get_children():
+		var art := child as Sprite2D
+		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
+			continue
+		var clear := float(_vista_data().get("tops", {}).get(art.texture.resource_path, 0))
+		top = minf(top, art.position.y + clear * art.scale.y)
+	return 0.0 if top == INF else maxf(top, 0.0)
+
+
 static func _is_vista(art: Sprite2D) -> bool:
 	var mat := art.material as ShaderMaterial
 	return mat != null and mat.shader != null and mat.shader.resource_path.ends_with("vista.gdshader")
@@ -503,8 +517,9 @@ static func _drawn_height(tex: Texture2D) -> float:
 ## as given to cover) where two lie side by side, overlapping by
 ## Seam.OVERLAP, and at least one has a cliff painting along its top
 ## ([param depths]: painting_depth of each, in the same order, 0.0 if none):
-## a JOINT-wide column on each painted side, from that map's top down to its
-## painting's foot.
+## a JOINT-wide column on each painted side, from that map's top (or where
+## its painting starts, [param tops]: painting_top of each, if given) down
+## to its painting's foot.
 const JOINT := 112.0
 ## The rims: columns this wide, each RIM_MIN..RIM_MAX deep (on the 2 px grain).
 const RIM_COLUMN := 8.0
@@ -523,7 +538,7 @@ const CURTAIN_SHADER := preload("res://assets/shaders/drop_curtain.gdshader")
 const WOODS_SHADER := preload("res://assets/shaders/unlit_woods.gdshader")
 const DROPS_PATH := "res://data/park/vista_drops.json"
 static var _drop_data = null
-static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
+static func joints_of(maps: Array[Rect2], depths: Array, tops: Array = []) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in maps.size():
 		for j in maps.size():
@@ -542,7 +557,11 @@ static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
 				var map := maps[k]
 				var from := maxf(x - JOINT, map.position.x)
 				var to := minf(x + JOINT, map.end.x)
-				if depth > 0.0 and to > from:
+				# a rim's drop (a painting clear above, down a map's foot)
+				# looks down a sheer face: woods hung on it would stand on
+				# the cliff, so the pictures meet as they are
+				var top := float(tops[k]) if k < tops.size() else 0.0
+				if depth > 0.0 and top <= 0.0 and to > from:
 					out.append(Rect2(from, map.position.y, to - from, depth))
 	return out
 
@@ -675,7 +694,7 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 					if at.y >= _rect.end.y:
 						# too short to reach up into the view from there
 						continue
-					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _gap_beside(foot, _drops[_curtains[curtain][3]][0]))]
+					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _curtain_gap(foot, curtain))]
 					var layer := 4 if curtain >= 0 else 3 if banded else _standing(foot, Rect2(at, size))
 					# one standing past the view is never drawn over a map:
 					# the camera can't look past that edge, and with no seam
@@ -1309,6 +1328,26 @@ func _on_curtain(foot: Vector2) -> int:
 		if keep.has_point(foot):
 			return c
 	return -1
+
+
+## How deep in the woods a tree on curtain [param c] stands: as far in from
+## the curtain's nearest open edge as a tree past that edge stands out from
+## it (so the woods are lit alike on both sides of the map's edge, not
+## bright outside and dark over the drop along a ruled line), or the gap to
+## another map if that is less.
+func _curtain_gap(foot: Vector2, c: int) -> float:
+	var map: Rect2 = _drops[_curtains[c][3]][0]
+	var open: Array = _curtains[c][2]
+	var edge := INF
+	if float(open[0]) > 0.0:
+		edge = minf(edge, foot.y - map.position.y)
+	if float(open[1]) > 0.0:
+		edge = minf(edge, map.end.x - foot.x)
+	if float(open[2]) > 0.0:
+		edge = minf(edge, map.end.y - foot.y)
+	if float(open[3]) > 0.0:
+		edge = minf(edge, foot.x - map.position.x)
+	return minf(maxf(edge, 0.0), _gap_beside(foot, map))
 
 
 ## How far in each curtain's woods reach now: CURTAIN_K times how far the

@@ -376,6 +376,16 @@ func _check_joints() -> void:
 				"each by the join (%s)" % joint)
 	check(SeamBackdrop.joints_of([west, east] as Array[Rect2], [0.0, 0.0]).is_empty(), "and none where neither has a painting")
 	check(SeamBackdrop.joints_of([west, Rect2(4000, 0, 100, 100)] as Array[Rect2], depths).is_empty(), "nor between maps not side by side")
+	# a rim's drop along a map's foot (Eagle Peak's, clear above the cliff)
+	# gets no column: woods hung down a sheer face stood over the rim's
+	# walkable ground and the cliff alike
+	var eagle: Region = (load("res://scenes/regions/eagle_peak.tscn") as PackedScene).instantiate()
+	check(SeamBackdrop.painting_top(eagle) > 1000.0, "Eagle Peak's drop starts well down the map (%d)" % SeamBackdrop.painting_top(eagle))
+	check(SeamBackdrop.painting_top(tunnel) == 0.0, "Tunnel View's painting starts at its top")
+	var rims := SeamBackdrop.joints_of([west, east] as Array[Rect2], [SeamBackdrop.painting_depth(eagle), SeamBackdrop.painting_depth(eagle)],
+			[SeamBackdrop.painting_top(eagle), SeamBackdrop.painting_top(eagle)])
+	check(rims.is_empty(), "no woods column between two rims' drops (%d)" % rims.size())
+	eagle.free()
 	for r: Region in [tunnel, el_cap, meadow]:
 		r.free()
 
