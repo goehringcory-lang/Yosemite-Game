@@ -14,3 +14,14 @@ closure = "tioga_road"
 
 [node name="snow_creek_trailhead" type="Marker2D" parent="."]
 position = Vector2(464, 480)
+
+[node name="MurphyCreekTrail" parent="." instance=ExtResource("1_door")]
+position = Vector2(2240, 192)
+label = "Murphy Creek Trail, north past the Polly Dome Lakes to the Glen Aulin trail, 3 miles"
+target_region = "mcgee_lake"
+target_spawn = "murphy_creek_trail"
+minutes = 70
+closure = "tioga_road"
+
+[node name="murphy_creek_trailhead" type="Marker2D" parent="."]
+position = Vector2(2240, 232)

@@ -14213,7 +14213,7 @@ show_on_map = true
 [node name="TiogaRoadWest" type="Area2D" parent="Exits" unique_id=275177063]
 position = Vector2(0, 2048)
 script = ExtResource("57_ef1p4")
-label = "Tioga Road"
+label = "Tioga Road, west to Crane Flat"
 drive_to = "yosemite_valley"
 stop_region = "crane_flat"
 stop_spawn = "east"
@@ -14226,7 +14226,7 @@ shape = SubResource("RectangleShape2D_12a04")
 [node name="TiogaRoadEast" type="Area2D" parent="Exits" unique_id=861029921]
 position = Vector2(4480, 2048)
 script = ExtResource("57_ef1p4")
-label = "Tioga Road"
+label = "Tioga Road, east to Yosemite Creek"
 drive_to = "tuolumne_meadows"
 stop_region = "yosemite_creek"
 stop_spawn = "west"

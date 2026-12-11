@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="1_door"]
+
+[node name="McGeeLakeDoors" type="Node2D"]
+
+[node name="MurphyCreekTrail" parent="." instance=ExtResource("1_door")]
+position = Vector2(3152, 3024)
+label = "Murphy Creek Trail, east past the Polly Dome Lakes and down to Tenaya Lake, 3 miles"
+target_region = "tenaya_lake"
+target_spawn = "murphy_creek_trailhead"
+minutes = 70
+closure = "tioga_road"
+
+[node name="murphy_creek_trail" type="Marker2D" parent="."]
+position = Vector2(3088, 3024)
+
+[node name="TenLakesTrail" parent="." instance=ExtResource("1_door")]
+position = Vector2(48, 2832)
+label = "Trail west around under Tuolumne Peak to Ten Lakes, 9 miles"
+target_region = "ten_lakes"
+target_spawn = "mcgee_lake_trail"
+minutes = 200
+closure = "tioga_road"
+
+[node name="ten_lakes_trail" type="Marker2D" parent="."]
+position = Vector2(112, 2832)

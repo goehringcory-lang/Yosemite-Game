@@ -4603,7 +4603,7 @@ show_on_map = true
 [node name="TiogaRoadWest" type="Area2D" parent="Exits" unique_id=49755974]
 position = Vector2(0, 320)
 script = ExtResource("41_2ql6i")
-label = "Tioga Road"
+label = "Tioga Road, west to Yosemite Creek"
 drive_to = "yosemite_valley"
 stop_region = "yosemite_creek"
 stop_spawn = "east"

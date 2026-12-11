@@ -40,6 +40,8 @@ const LINKS := [
 	["yosemite_creek", "yosemite_point", 7.0], # Yosemite Creek Trail
 	["yosemite_creek", "tenaya_lake", 0], # Tioga Road
 	["may_lake", "tenaya_lake", 0], # May Lake Road (the old Tioga Road)
+	["ten_lakes", "mcgee_lake", 9.0], # east round under Tuolumne Peak to the Glen Aulin trail
+	["tenaya_lake", "mcgee_lake", 3.0], # Murphy Creek Trail by the Polly Dome Lakes
 	["tenaya_lake", "clouds_rest", 2.5], # Sunrise trailhead to the junction
 	["tenaya_lake", "snow_creek", 5.0], # Snow Creek Trail
 	["clouds_rest", "sunrise_camp", 2.7], # Sunrise Lakes Trail

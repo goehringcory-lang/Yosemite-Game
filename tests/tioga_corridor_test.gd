@@ -28,9 +28,9 @@ const SIDES := {
 	"hetch_hetchy": {"HetchHetchyRoadOut": "w"}, # the road comes in past Mather from the west
 	"white_wolf": {"TiogaRoadWest": "sw", "TiogaRoadEast": "se", "PateValleyTrail": "n", "TenLakesTrail": "ne"},
 	"yosemite_creek": {"TiogaRoadWest": "w", "TiogaRoadEast": "e", "TenLakesTrail": "n", "YosemiteCreekTrail": "s"},
-	"ten_lakes": {"WhiteWolfTrail": "sw", "YosemiteCreekTrail": "sw"},
+	"ten_lakes": {"WhiteWolfTrail": "sw", "YosemiteCreekTrail": "sw", "McGeeLakeTrail": "e"},
 	"may_lake": {"MayLakeRoad": "s", "GlenAulinTrail": "n"},
-	"tenaya_lake": {"TiogaRoadWest": "w", "TiogaRoadEast": "e", "MayLakeRoad": "n"},
+	"tenaya_lake": {"TiogaRoadWest": "w", "TiogaRoadEast": "e", "MayLakeRoad": "n", "MurphyCreekTrail": "n"},
 	"tuolumne_meadows": {"TiogaRoadWest": "w", "TiogaRoadEast": "e", "GlenAulinTrail": "n", "JMTSouth": "s",
 		"RaffertyCreekTrail": "s", "LyellCanyonTrail": "e"},
 	"tioga_pass": {"TiogaRoadWest": "w", "GaylorLakesTrail": "n", "MonoPassTrail": "se"},

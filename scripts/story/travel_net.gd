@@ -84,6 +84,12 @@ static func clear() -> void:
 	_root_scripts = {}
 
 
+## An area's own Region.walk_minutes (a long road or trail walked end to
+## end), or 0 for an ordinary area.
+static func walk_minutes_of(id: String) -> int:
+	return int(graph().get(id, {}).get("walk_minutes", 0))
+
+
 static func has_region(id: String) -> bool:
 	return graph().has(id)
 
