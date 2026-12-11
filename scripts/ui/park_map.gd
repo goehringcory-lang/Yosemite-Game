@@ -92,7 +92,7 @@ const WOOD_BEVEL := Color("92693d")
 const WOOD_SHADE := Color("6b4829")
 
 ## The gamepad's name for each keyboard control the map's hints mention.
-const GAMEPAD_BUTTONS := {"Arrows": "D-pad", "E": "A", "Esc": "B", "M": "Back", "Tab": "LB/RB", "Space": "X", "Shift": "Y"}
+const GAMEPAD_BUTTONS := {"Arrows": "D-pad", "E": "A", "Esc": "B", "M": "Back", "Tab": "LB/RB", "Space": "X", "Shift": "Y", "L": "RS"}
 ## The look-around cursor's speed over the park map, in map pixels a second,
 ## at first and once held a moment.
 const CURSOR_SPEED := 50.0
@@ -192,6 +192,11 @@ var _park_layers: Control
 var _fog_rect: TextureRect
 var _fog_version := -1
 var _base_image: Image
+## The places you know (MapMarkers.collect), read on opening; their badges
+## gathered for the zoom (MapMarkers.gather); and the legend/filters panel.
+var _places: Array[Dictionary] = []
+var _groups: Array[Dictionary] = []
+var _legend: MapLegend
 
 
 func _ready() -> void:
@@ -224,6 +229,8 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	var place := region.place_at(player_position)
 	_here_name = place.display_name if place else region.display_name
 	_targets = QuestTarget.all()
+	_places = MapMarkers.collect()
+	_legend.close()
 	_trails = _trail_lines()
 	_legs.clear()
 	# from a stop along a road (Badger Pass, Hetch Hetchy), priced from here
@@ -296,6 +303,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if _picking and _tab == Tab.PARK and not event.is_action_pressed("map"):
 		_pick_input(event)
+	elif _legend.visible and not event.is_action_pressed("map"):
+		if not _legend.handle(event):
+			_legend.close()
+			_refresh()
+	elif _tab == Tab.PARK and _looking() and (event.is_action_pressed("logbook") or MapLegend._is_pad_legend(event)):
+		_open_legend()
 	elif event.is_action_pressed("map") or MenuInput.back(event):
 		close()
 	elif _tab == Tab.PARK and _looking() and event is InputEventMouseButton \
@@ -670,6 +683,8 @@ func _draw_park() -> void:
 		canvas.draw_rect(Rect2(p - Vector2(r + 1, r + 1), Vector2(r * 2 + 3, r * 2 + 3)), INK)
 		canvas.draw_rect(Rect2(p - Vector2(r, r), Vector2(r * 2 + 1, r * 2 + 1)), GOLD if selected else fill)
 		markers.append(Rect2(p - Vector2(r + 1, r + 1), Vector2(r * 2 + 3, r * 2 + 3)))
+	if _looking():
+		markers.append_array(_place_rects())
 	var taken: Array[Rect2] = []
 	for hub in ParkAtlas.HUBS:
 		var p := _map_point(Vector2(hub.longitude, hub.latitude))
@@ -680,6 +695,8 @@ func _draw_park() -> void:
 		var is_selected: bool = hub.id == _selected
 		_plaque(canvas, at + Vector2(-3, -8), Vector2(ceilf(width) + 6.0, 11.0), GOLD if is_selected else PARCHMENT, SIGN_GOLD_SHADE if is_selected else PARCHMENT_SHADE, SIGN_GOLD_LIGHT if is_selected else PARCHMENT_LIGHT, 1.0)
 		canvas.draw_string(font, at, hub.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN)
+	if _looking():
+		_draw_places(canvas, font)
 
 
 ## Baseline of a hub's name: its preferred side of the marker, or the nearest
@@ -690,7 +707,7 @@ func _park_label_at(p: Vector2, size: Vector2, side: Vector2, route: PackedVecto
 	var best_cost := INF
 	var tries := 0
 	for sx: float in [side.x, -side.x]:
-		for sy: float in [side.y, -side.y, 0.0, 1.0, -1.0]:
+		for sy: float in [side.y, -side.y, 0.0, 1.0, -1.0, 2.0, -2.0]:
 			var at := p + Vector2(5 if sx > 0 else -5 - size.x, 3 + sy * 6)
 			var rect := Rect2(at - Vector2(0, size.y - 1), size + Vector2(0, 2))
 			var cost := tries * 0.5
@@ -1408,6 +1425,11 @@ func _build() -> void:
 	# The panel is a fixed size; the longest hub's text has to fit it whole.
 	panel.clip_contents = true
 	_info_panel = panel
+	_legend = MapLegend.new(_note_box)
+	_legend.position = INFO_RECT.position
+	_legend.size = INFO_RECT.size
+	_park_view.add_child(_legend)
+	_legend.changed.connect(_on_filters_changed)
 	_name_label = _label(box)
 	_name_label.add_theme_font_size_override("font_size", 14)
 	_name_label.add_theme_color_override("font_color", GOLD)
@@ -1582,7 +1604,7 @@ func _hover_nearest() -> void:
 	var best: Dictionary = {}
 	var best_d := HOVER_REACH
 	for marker: Dictionary in _markers:
-		var d := _map_point(marker.lonlat).distance_to(at)
+		var d := _marker_point(marker).distance_to(at)
 		# the player's own stamps and the story win a tie
 		if d < best_d - (0.5 if marker.kind in ["stamp", "quest"] else 0.0):
 			best_d = d
@@ -1601,23 +1623,19 @@ func _build_markers() -> void:
 	_markers.clear()
 	for hub in ParkAtlas.HUBS:
 		_markers.append({"kind": "hub", "id": hub.id, "label": hub.display_name, "lonlat": Vector2(hub.longitude, hub.latitude), "region": hub.id})
-	for id: String in MapFog.visited:
+	for id: String in MapFog.visited if MapMarkers.is_shown("area") else {}:
 		if Park.get_hub(id) != null:
 			continue
 		var entry: Dictionary = MapFog.visited[id]
 		_markers.append({"kind": "area", "id": id, "label": str(entry.name), "lonlat": MapFog._v2(entry.lonlat), "region": id, "hub": str(entry.hub)})
-	for i in MapFog.stamps.size():
+	for i in MapFog.stamps.size() if MapMarkers.is_shown("stamp") else 0:
 		var stamp: Dictionary = MapFog.stamps[i]
 		_markers.append({"kind": "stamp", "id": "%d" % i, "index": i, "stamp": stamp.kind, "label": MapFog.STAMP_NAMES.get(stamp.kind, "Stamp"), "lonlat": MapFog._v2(stamp.lonlat), "region": ""})
 	for target: Dictionary in _targets:
 		var at := _quest_lonlat(target)
 		if at != Vector2.INF:
 			_markers.append({"kind": "quest", "id": target.quest.id, "label": target.quest.title, "lonlat": at, "region": target.region, "what": target.what})
-	for trailhead: Dictionary in _trailheads():
-		_markers.append(trailhead)
-	var home := _home_lonlat()
-	if home != Vector2.INF:
-		_markers.append({"kind": "home", "id": Camp.REGION, "label": "New at your homestead", "lonlat": home, "region": Camp.REGION})
+	_markers.append_array(_place_markers())
 
 
 ## The trails between the areas you've walked, as the map's dotted lines:
@@ -1716,22 +1734,6 @@ func _dotted(canvas: Control, a: Vector2, b: Vector2, color: Color, width: float
 		t = end + gap
 
 
-## Trailheads you've found, from the Trailheads autoload when the game has
-## one (they're how you travel on foot between them).
-func _trailheads() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var source := get_node_or_null("/root/Trailheads")
-	if source == null or not source.has_method("all"):
-		return out
-	for entry in source.all():
-		if not entry is Dictionary or not entry.has("lonlat"):
-			continue
-		if source.has_method("is_known") and not source.is_known(entry.get("id", "")):
-			continue
-		out.append({"kind": "trailhead", "id": str(entry.get("id", "")), "label": str(entry.get("name", "Trailhead")), "lonlat": MapFog._v2(entry.lonlat), "region": str(entry.get("region", ""))})
-	return out
-
-
 func _look_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var local := _park_canvas.get_local_mouse_position()
@@ -1740,7 +1742,9 @@ func _look_input(event: InputEvent) -> void:
 		var before := _hover
 		_cursor_at = (local / float(_zoom) + _pan).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
 		_hover_nearest()
-		if not _hover.is_empty() and _same_marker(before, _hover):
+		if _hover.get("kind", "") == "cluster" and _same_marker(before, _hover):
+			_zoom_into(_hover)
+		elif not _hover.is_empty() and _same_marker(before, _hover):
 			_track_hover()
 		_refresh()
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -1757,7 +1761,9 @@ func _look_input(event: InputEvent) -> void:
 		else:
 			_start_pick()
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		if _hover.is_empty():
+		if _hover.get("kind", "") == "cluster":
+			_zoom_into(_hover)
+		elif _hover.is_empty():
 			_start_pick()
 		else:
 			_track_hover()
@@ -1813,7 +1819,9 @@ func _refresh_look_info() -> void:
 	var space_text := "Remove" if kind == "stamp" else "Stamp"
 	var zoom_text := "Whole park" if _zoom >= ZOOM_MAX else "Zoom in"
 	# two to a line, to fit the narrow note
-	_hint_label.text = "[%s] Move   [%s] %s\n[%s] %s   [%s] %s\n[%s] Close   [%s] Area" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("M"), _button("Tab")]
+	if kind == "cluster":
+		e_text = "Zoom in"
+	_hint_label.text = "[%s] Move   [%s] %s\n[%s] %s   [%s] %s\n[%s] Close   [%s] Area\n[%s] Legend and filters" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("M"), _button("Tab"), _button("L")]
 	if _picking:
 		var stamp: String = MapFog.STAMPS[_pick]
 		_name_label.text = "Put down a stamp"
@@ -1846,13 +1854,14 @@ func _refresh_look_info() -> void:
 			var where := MapFog.region_name(str(_hover.region))
 			_desc_label.text = "Head for %s." % where if where != "" else "Head this way."
 		"home":
-			_name_label.text = _hover.label
+			_name_label.text = "New at your homestead" if not Camp.unseen.is_empty() else _hover.label
 			_sub_label.text = Camp.residency_line()
-			_desc_label.text = "Waiting at Lamon's place: %s. Go and have a look." % ", ".join(Camp.unseen_names()).to_lower()
-		"trailhead":
-			_name_label.text = _hover.label
-			_sub_label.text = "A trailhead you've found."
-			_desc_label.text = "Walk up to its sign to set out from here."
+			if Camp.unseen.is_empty():
+				_desc_label.text = "Lamon's old place, and yours now. Any trailhead sign can take you home."
+			else:
+				_desc_label.text = "Waiting at Lamon's place: %s. Go and have a look." % ", ".join(Camp.unseen_names()).to_lower()
+		"trailhead", "parking", "camp", "shuttle", "climb", "vista", "shop", "giver", "cluster":
+			_place_info(kind)
 		_:
 			_name_label.text = "Yosemite"
 			_sub_label.text = "%d%% of the park explored." % roundi(MapFog.seen_fraction() * 100.0)
@@ -1882,7 +1891,8 @@ func _following_text() -> String:
 	return "Following %s: %s next,%s." % [label, exit.label, time] if time != "" else "Following %s: %s next." % [label, exit.label]
 
 
-## Areas you've walked, stamps and trailheads, under the hubs' markers.
+## Areas you've walked and stamps, under the hubs' markers (the places'
+## badges go over the hubs' names, in _draw_places).
 func _draw_open_world(canvas: Control) -> void:
 	if _zoom >= TRAIL_ZOOM:
 		_draw_trails(canvas)
@@ -1893,8 +1903,6 @@ func _draw_open_world(canvas: Control) -> void:
 			"area":
 				canvas.draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), INK)
 				canvas.draw_rect(Rect2(p, Vector2(1, 1)), AREA_DOT)
-			"trailhead":
-				_draw_trailhead(canvas, p)
 	for marker: Dictionary in _markers:
 		if marker.kind == "stamp":
 			_draw_stamp(canvas, _map_point(marker.lonlat), marker.stamp, 1.0)
@@ -1902,9 +1910,9 @@ func _draw_open_world(canvas: Control) -> void:
 
 ## The name of what's under the cursor, on a gold plaque above it.
 func _draw_hover_label(canvas: Control) -> void:
-	if _hover.get("kind", "") in ["area", "stamp", "trailhead", "quest", "home"]:
+	if _hover.get("kind", "") != "hub" and not _hover.is_empty():
 		var font := canvas.get_theme_default_font()
-		var p := _map_point(_hover.lonlat)
+		var p: Vector2 = _marker_point(_hover) + Vector2(0, -2 if MapMarkers.icon_of(str(_hover.kind)) >= 0 or _hover.kind == "cluster" else 0)
 		var text := str(_hover.label)
 		var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 		var at := (p + Vector2(-width / 2.0, -9.0)).floor()
@@ -1950,15 +1958,6 @@ func _draw_stamp(canvas: Control, at: Vector2, kind: String, alpha: float) -> vo
 			canvas.draw_rect(Rect2(c + Vector2(0, -3), Vector2(1, 2)), Color(CREAM, alpha))
 
 
-## A trailhead you've found: a little brown signpost.
-func _draw_trailhead(canvas: Control, at: Vector2) -> void:
-	var c := at.floor()
-	canvas.draw_rect(Rect2(c + Vector2(-3, -4), Vector2(7, 4)), INK)
-	canvas.draw_rect(Rect2(c + Vector2(-2, -3), Vector2(5, 2)), WOOD_LIGHT)
-	canvas.draw_rect(Rect2(c + Vector2(-1, 0), Vector2(3, 3)), INK)
-	canvas.draw_rect(Rect2(c + Vector2(0, 0), Vector2(1, 2)), WOOD_MID)
-
-
 ## A cream ring that pulses round whatever is being tracked.
 func _draw_tracked_ring(canvas: Control) -> void:
 	if MapFog.tracked.is_empty():
@@ -2001,3 +2000,157 @@ func _draw_picker(canvas: Control) -> void:
 		if i == _pick:
 			canvas.draw_rect(Rect2(c - Vector2(6, 6), Vector2(13, 13)), SIGN_GOLD, false, 1.0)
 		_draw_stamp(canvas, c, MapFog.STAMPS[i], 1.0)
+
+
+# ---------------------------------------------------------------- places, legend, filters
+
+## How far (screen px) a badge may move aside from its spot at each zoom.
+const PLACE_SPREAD := [0.0, 0.0, 8.0, 12.0, 20.0]
+
+
+## The places' markers for the cursor, as they're laid out at this zoom
+## (MapMarkers.gather): each place on its own, maybe moved a little aside
+## ("fan"), or one "cluster" for places with no room of their own.
+func _place_markers() -> Array[Dictionary]:
+	var shown: Array[Dictionary] = []
+	for place: Dictionary in _places:
+		place.erase("fan")
+		if MapMarkers.is_shown(place.kind) and _zoom >= MapMarkers.zoom_of(place.kind):
+			shown.append(place)
+	# off the hubs' markers and your pin, where there's room
+	var keep_clear: Array[Vector2] = [_map_point(_here) + Vector2(0, -6)]
+	for hub in ParkAtlas.HUBS:
+		keep_clear.append(_map_point(Vector2(hub.longitude, hub.latitude)))
+	_groups = MapMarkers.gather(shown, func(m: Dictionary) -> Vector2: return _map_point(m.lonlat), PLACE_SPREAD[clampi(_zoom, 0, PLACE_SPREAD.size() - 1)], keep_clear)
+	var out: Array[Dictionary] = []
+	for group: Dictionary in _groups:
+		var members: Array = group.members
+		if members.size() == 1:
+			out.append(members[0])
+			continue
+		var first: Dictionary = members[0]
+		out.append({"kind": "cluster", "id": _cluster_id(members), "label": "%d places" % members.size(),
+				"lonlat": first.lonlat, "fan": first.get("fan", Vector2.ZERO), "region": "", "members": members})
+	return out
+
+
+## Where a marker is drawn on the canvas: its spot, or moved aside from it.
+func _marker_point(marker: Dictionary) -> Vector2:
+	return _map_point(marker.lonlat) + marker.get("fan", Vector2.ZERO)
+
+
+## The places' badges, over the hubs' names: one each, moved aside with a
+## short line back to its spot where its spot is taken, or a gathered badge
+## with a count where there's no room.
+func _draw_places(canvas: Control, font: Font) -> void:
+	for group: Dictionary in _groups:
+		var members: Array = group.members
+		var first: Dictionary = members[0]
+		var spot := _map_point(first.lonlat)
+		var at: Vector2 = spot + first.get("fan", Vector2.ZERO)
+		if at != spot:
+			canvas.draw_line(spot + Vector2(0.5, 0.5), at + Vector2(0.5, 0.5), Color(INK, 0.85), 1.0)
+			canvas.draw_rect(Rect2(spot - Vector2(1, 1), Vector2(3, 3)), INK)
+			canvas.draw_rect(Rect2(spot, Vector2(1, 1)), CREAM)
+	for group: Dictionary in _groups:
+		var members: Array = group.members
+		var first: Dictionary = members[0]
+		var at: Vector2 = _map_point(first.lonlat) + first.get("fan", Vector2.ZERO)
+		if members.size() == 1:
+			MapMarkers.draw_badge(canvas, at, first.kind, bool(first.get("done", false)), _same_marker(first, _hover))
+		else:
+			var hovered: bool = _hover.get("kind", "") == "cluster" and str(_hover.get("id", "")) == _cluster_id(members)
+			MapMarkers.draw_group(canvas, font, at, members, hovered)
+
+
+## Where the places' badges are on the canvas, for the hubs' names to keep off.
+func _place_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for group: Dictionary in _groups:
+		var first: Dictionary = group.members[0]
+		var at: Vector2 = _map_point(first.lonlat) + first.get("fan", Vector2.ZERO)
+		out.append(Rect2(at - Vector2(6, 6), Vector2(12, 12)))
+	return out
+
+
+func _cluster_id(members: Array) -> String:
+	var ids := PackedStringArray()
+	for member: Dictionary in members:
+		ids.append("%s:%s" % [member.kind, member.id])
+	return ",".join(ids)
+
+
+## [E] on a gathered badge zooms in on it, so its places come apart.
+func _zoom_into(cluster: Dictionary) -> void:
+	_cursor_at = ParkAtlas.geo_to_map(cluster.lonlat, PARK_MAP.get_size())
+	Sound.play("ui_select", -6.0)
+	_set_zoom(mini(_zoom + 1, ZOOM_MAX))
+
+
+## The legend and filters, over the note ([L], or the right stick).
+func _open_legend() -> void:
+	var counts := {"stamp": MapFog.stamps.size(), "area": 0}
+	for id: String in MapFog.visited:
+		if Park.get_hub(id) == null:
+			counts.area += 1
+	for place: Dictionary in _places:
+		counts[place.kind] = int(counts.get(place.kind, 0)) + 1
+	for entry: Dictionary in MapMarkers.KINDS:
+		if not counts.has(entry.kind):
+			counts[entry.kind] = 0
+	Sound.play("ui_open", -6.0)
+	_legend.open(counts, "[%s] Show or hide   [%s] Back" % [_button("E"), _button("L")])
+
+
+func _on_filters_changed() -> void:
+	_hover_nearest()
+	_refresh()
+
+
+## The note for a place under the cursor (MapMarkers' kinds).
+func _place_info(kind: String) -> void:
+	_name_label.text = _hover.label
+	var done := bool(_hover.get("done", false))
+	var where := MapFog.region_name(str(_hover.get("region", "")))
+	match kind:
+		"trailhead":
+			_sub_label.text = "A trailhead you've found."
+			_desc_label.text = "Walk up to its sign to set out from here, or to any other trailhead you've found."
+		"parking":
+			_sub_label.text = "A car park you've found."
+			_desc_label.text = "Drive here from any trailhead sign or road out of an area."
+		"camp":
+			_sub_label.text = "A camp. You've stayed the night." if done else "A camp."
+			_desc_label.text = "Somewhere to sleep out under the stars, in %s." % where if where != "" else "Somewhere to sleep out under the stars."
+		"shuttle":
+			_sub_label.text = "Valley shuttle stop."
+			_desc_label.text = "Wait at its sign and ride to any other stop on the Valley's loop."
+		"climb":
+			var route := load("res://data/routes/%s.tres" % _hover.id) as RouteData if ResourceLoader.exists("res://data/routes/%s.tres" % _hover.id) else null
+			var grade := route.grade if route else ""
+			_sub_label.text = ("Climb, %s. " % grade if grade != "" else "Climb. ") + ("You've sent it." if done else "Not sent yet.")
+			_desc_label.text = "Its start is in %s." % where if where != "" else "A route's start."
+		"vista":
+			_sub_label.text = "A vista. You've surveyed it." if done else "A vista."
+			_desc_label.text = "Look round from the top: what you see fills in on your map." if not done else "Everything you saw from here is on your map."
+		"shop":
+			_sub_label.text = "A shop."
+			_desc_label.text = "Buy, sell and swap here%s." % (", in %s" % where if where != "" else "")
+		"giver":
+			_sub_label.text = "Has a new quest for you."
+			_desc_label.text = "\"%s\"%s." % [str(_hover.get("quest", "")), " in %s" % where if where != "" else ""]
+		"cluster":
+			var members: Array = _hover.members
+			_name_label.text = "%d places here" % members.size()
+			var kinds := PackedStringArray()
+			var names := PackedStringArray()
+			for member: Dictionary in members:
+				var name := MapMarkers.kind_name(member.kind).to_lower()
+				if not kinds.has(name):
+					kinds.append(name)
+				if names.size() < 5:
+					names.append(str(member.label))
+			var kinds_text := ", ".join(kinds)
+			_sub_label.text = kinds_text.left(1).to_upper() + kinds_text.substr(1) + "."
+			_desc_label.text = ", ".join(names) + ("..." if members.size() > 5 else ".")
+

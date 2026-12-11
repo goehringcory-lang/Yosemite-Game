@@ -139,7 +139,7 @@ func _ready() -> void:
 	check(Rect2(Vector2(16, 16), ParkMap.WINDOW - Vector2(32, 32)).has_point(map._map_point(map._here)), "it opens with you well inside the window (%s)" % map._map_point(map._here))
 	check(map._fog_rect.texture != null, "the fog is drawn on it")
 	map._hover_nearest()
-	check(map._hover.get("kind", "") in ["area", "hub", "trailhead"], "the cursor starts on where you are (%s)" % map._hover.get("label", ""))
+	check(not map._hover.is_empty(), "the cursor starts on where you are (%s)" % map._hover.get("label", ""))
 	map._cursor_at = Vector2(20, 230)
 	map._hover_nearest()
 	check(map._hover.is_empty(), "out on bare map the cursor is on nothing")
