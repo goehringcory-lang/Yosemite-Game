@@ -52,9 +52,9 @@ const AFTER_PARTIES := {
 		"lines": [
 			"Once the guests are tucked in, the crew moves the party down to the sand, lanterns turned low and voices lower. The Vogelsang crew is still here, sunburned from the Classic.",
 			"Mags from Vogelsang tells the story of the year a mule ate the volleyball net. Then Tobi tells it again, worse. Cass keeps the enamel mugs going round.",
-			"At some point the lake goes from black to grey. \"Oh no,\" says Cass. \"Lunches.\"",
+			"At some point the lake goes from black to gray. \"Oh no,\" says Cass. \"Lunches.\"",
 		],
-		"morning": "You never really went to bed. It's half past four, the lake is grey, and you are still wearing a grass skirt. Cass is in the kitchen, waving you in: the sack lunches have to be on the table before the breakfast bell."},
+		"morning": "You never really went to bed. It's half past four, the lake is gray, and you are still wearing a grass skirt. Cass is in the kitchen, waving you in: the sack lunches have to be on the table before the breakfast bell."},
 	"space_camp": {"start": 2 * 60 + 15, "wake": "dining_tent", "visitors": ["lupe"],
 		"lines": [
 			"Space Camp graduates; the guests turn in under the darkest sky in the park. The crew lies on their backs on the warm granite behind the kitchen, naming stars wrong on purpose.",
@@ -64,7 +64,7 @@ const AFTER_PARTIES := {
 		"morning": "You never really went to bed. It's a quarter past two, and Lupe's at the dining tent in running shoes, a headlamp on, writing her route in the camp log. Breakfast is at half past seven at Merced Lake, nine miles down Fletcher Creek."},
 	"megatron": {"start": 5 * 60 + 30, "wake": "corral", "visitors": ["hollis"],
 		"lines": [
-			"Megatron's down to embers. The guests drift off to the tent cabins, and the crew pulls the benches round the coals for one last night of the season.",
+			"Megatron's down to embers. The guests drift off to the tent cabins, and the crew pulls the benches around the coals for one last night of the season.",
 			"Hollis walked over from May Lake for it. Everybody says what they'll miss. Nobody says it's the last night, because tomorrow they close the camp.",
 			"The White Cascade goes on all night like it always does. Somebody's head is on your shoulder. Somebody's head is on theirs.",
 		],
@@ -127,10 +127,10 @@ const PEOPLE := {
 const WALKS := {
 	"cross_country": {"festival": "sunrise_prom", "guide": "pip", "from": "sunrise", "to": "merced_lake",
 		"hours": [6 * 60, 10 * 60], "by": -1,
-		"napkin": "Pip's napkin, in pen: a ridge, a meadow, two creeks meeting, slabs, the lake. \"Off the trail where it tops the ridge. Rock all the way down, round the meadow, not through it. Follow the fork to where it meets Echo Creek. Then the slabs above the river to the lake. No ducks! Leave it how you found it.\"",
+		"napkin": "Pip's napkin, in pen: a ridge, a meadow, two creeks meeting, slabs, the lake. \"Off the trail where it tops the ridge. Rock all the way down, around the meadow, not through it. Follow the fork to where it meets Echo Creek. Then the slabs above the river to the lake. No ducks! Leave it how you found it.\"",
 		"points": [
 			["echo_creek", "wild_ridge_view", "The ridge lookout: the napkin's first X. \"Leave the trail here. Stay on the rock.\""],
-			["echo_creek", "wild_fork_meadow", "The Cathedral Fork's meadow. \"Round the edge, not through it. Wet feet, wet meadow, nobody wins.\""],
+			["echo_creek", "wild_fork_meadow", "The Cathedral Fork's meadow. \"Around the edge, not through it. Wet feet, wet meadow, nobody wins.\""],
 			["echo_creek", "wild_confluence_pools", "Where the Cathedral Fork meets Echo Creek. \"Good place for lunch. Not yet, though.\""],
 			["echo_creek", "wild_merced_slides", "The Merced's slides, polished granite with the river sheeting over. \"Nearly home. Lake's just up the canyon.\""],
 		],

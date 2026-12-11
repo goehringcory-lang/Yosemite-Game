@@ -48,7 +48,7 @@ const SETTING_HELP := [
 	"Low uses a simpler renderer for older computers. A change takes effect when you next start the game.",
 	"Trees and plants sway and gusts cross the grass. Off keeps them still.",
 	"The view gives a small shake at a few big moments: thunder, a wax box flaring, a big fish landed. Off keeps it still.",
-	"The view looks ahead as you walk, opens out at the big lookouts, frames who you talk to and pauses at the first sight of a view. Off keeps it centred on you.",
+	"The view looks ahead as you walk, opens out at the big lookouts, frames who you talk to and pauses at the first sight of a view. Off keeps it centered on you.",
 	"Little signs at the screen's edge point to Half Dome, El Capitan and the other landmarks, a ? to places you haven't found, and a pin to whatever you track on the park map.",
 	"Show a region's name across the screen the first time you arrive.",
 	"How loud the whole game is.",

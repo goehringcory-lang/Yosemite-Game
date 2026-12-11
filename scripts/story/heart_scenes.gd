@@ -436,7 +436,7 @@ const SCENES := {
 			"replies": [
 				"A fine choice. Just remember the bees saw them first.",
 				"A forager! Know it before you pick it, and never take the last one.",
-				"Everyone's favorite. Next time, look at the little things growing round their feet, too.",
+				"Everyone's favorite. Next time, look at the little things growing around their feet, too.",
 			],
 			"end": "Here, miner's lettuce from the garden. I grow it so nobody's tempted to pick the wild patch bare.",
 			"gift": {"miners_lettuce": 2},

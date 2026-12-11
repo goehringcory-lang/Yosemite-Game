@@ -35,6 +35,7 @@ func _ready() -> void:
 	test_data()
 	test_routes_current()
 	test_days()
+	test_keeps_time()
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	await get_tree().process_frame
@@ -171,6 +172,32 @@ func test_days() -> void:
 	check(not Travelers.day_of("traveler_ranger", GameClock.Season.WINTER, true).is_empty(), "the ranger walks the rounds in the snow too")
 	var walk: Dictionary = Travelers.day_of(LEAD, GameClock.Season.SUMMER, false)[1]
 	check(is_equal_approx(Travelers.progress(walk, (walk.from + walk.to) / 2.0), 0.5), "half way through a walk's time is half way along it")
+
+
+## Nobody is held up by their own walk: for every plan, in every season, wet
+## or dry, early or late in a season, each stop is reached no more than
+## LATE minutes after its plan says to set off for the next, and the last one
+## before they go in. (tools/travelers/schedule_audit.tscn lists the culprits.)
+func test_keeps_time() -> void:
+	var late := []
+	for id: String in Travelers.plans():
+		var plan: Dictionary = Travelers.plans()[id]
+		var home_at := float(Travelers._clock(plan.home_at))
+		for n in Travelers.stop_lists(plan).size():
+			var stops: Array = Travelers.stops_on(plan, n)
+			for season in [GameClock.Season.SPRING, GameClock.Season.SUMMER, GameClock.Season.FALL]:
+				for wet in [false, true]:
+					for date in [1, 12, 20]:
+						if not Travelers.travels_on(plan, season, wet, date):
+							continue
+						for segment: Dictionary in Travelers.day_of(id, season, wet, date, n):
+							if segment.kind != "stop" or segment.get("rest", false):
+								continue
+							var i: int = segment.stop
+							var due := float(Travelers._clock(stops[i + 1].at)) + 15.0 if i + 1 < stops.size() else home_at
+							if segment.from > due and not "%s day %d" % [id, n + 1] in late:
+								late.append("%s day %d" % [id, n + 1])
+	check(late.is_empty(), "every walk is done by the time they set off again, and before they go in %s" % [late.slice(0, 6)])
 
 
 func test_world(world: Node) -> void:

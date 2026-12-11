@@ -388,7 +388,7 @@ const LINES := {
 			"sighting": "You saw %s! Wonderful. Every creature up here is a word in the mountains' book.",
 		},
 		"after": {
-			"curry_six_days": "You walked round the high camps with the mules carrying your supper? I'd have taken bread and tea in a sack. But you went, and you looked. That's the main thing.",
+			"curry_six_days": "You walked around the high camps with the mules carrying your supper? I'd have taken bread and tea in a sack. But you went, and you looked. That's the main thing.",
 		},
 		"loved": "Ah, mountaineer's fare! You've been listening. Thank you.",
 	},
