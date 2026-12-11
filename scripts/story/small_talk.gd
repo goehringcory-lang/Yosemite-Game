@@ -753,6 +753,7 @@ static func pick(character: CharacterData, places := PackedStringArray(), roll :
 ## hearts, and their usual lines.
 static func choices(character: CharacterData, places := PackedStringArray()) -> Array:
 	var own: Dictionary = {} if character.id in AWAITING_REVIEW else LINES.get(character.id, {})
+	var more: Dictionary = {} if character.id in AWAITING_REVIEW else SmallTalkMore.LINES.get(character.id, {})
 	var out := []
 	var keys := [SEASON_KEYS[GameClock.season]]
 	var weather := Weather.today()
@@ -772,7 +773,7 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 		keys.append("close")
 	for key: String in keys:
 		var weight: int = WEIGHTS.get("season" if key in SEASON_KEYS else key, 1)
-		for text in _texts(own.get(key)):
+		for text in _texts(own.get(key)) + _texts(more.get(key)):
 			out.append([text, weight])
 	# what they say once a side story of theirs is done: the latest one's lines
 	var after: Dictionary = own.get("after", {})
@@ -794,6 +795,9 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 			out.append([at[place], WEIGHTS.places])
 	for text: String in character.idle_lines:
 		out.append([text, WEIGHTS.usual])
+	if not character.id in AWAITING_REVIEW:
+		for text in SmallTalkMore.ANY.get(character.id, []):
+			out.append([text, WEIGHTS.usual])
 	# talk of the Guardian's cave, growing with the story (CaveRumors)
 	var rumor := CaveRumors.line_for(character.id)
 	if rumor != "":
@@ -809,6 +813,9 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 static func all_lines(character_id: String) -> PackedStringArray:
 	var own: Dictionary = LINES.get(character_id, {})
 	var out := PackedStringArray()
+	for key: String in SmallTalkMore.LINES.get(character_id, {}):
+		out.append_array(_texts(SmallTalkMore.LINES[character_id][key]))
+	out.append_array(_texts(SmallTalkMore.ANY.get(character_id, [])))
 	for key: String in own:
 		if key == "news" or key == "places" or key == "wearing":
 			for sub: String in own[key]:
