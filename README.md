@@ -1342,6 +1342,7 @@ godot --headless --path . res://tests/puffy_test.tscn   # Marty's down jacket qu
 godot --headless --path . res://tests/postman_test.tscn # Michael Kochakji's General Delivery quest and the lost PCT hiker
 godot --headless --path . res://tests/high_sierra_story_test.tscn # the High Sierra Camps stories, the loop and Mary's map
 godot --headless --path . res://tests/quest_completion_test.tscn # quests finish the way a player does them: camp beds, a tent beside a camp, camp errands only once their camp is open
+godot --headless --path . res://tests/quest_order_test.tscn # every quest finishes from each starting season, talking to people in reverse/shuffled/one-story-at-a-time order, on four days of each season (reuses playthrough_test's bot); checks quest-step people conditions and that every "have" item has a source
 godot --headless --path . res://tests/guardian_rounds_test.tscn  # the Guardian's Rounds: a page from each camp for the cave
 godot --headless --path . res://tests/wax_box_fire_test.tscn # wax boxes on the camps' fires: night only, three a night, the flare and fireball
 godot --headless --path . res://tests/sign_raid_test.tscn # the Sign Raid: Vogelsang's sign lifted, carried and hung at Glen Aulin

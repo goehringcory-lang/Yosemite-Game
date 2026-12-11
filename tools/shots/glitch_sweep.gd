@@ -78,6 +78,9 @@ func _ready() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# the Half Dome summit view plays once on arrival and would stay over every
+	# area photographed after it
+	Backcountry.mark(Backcountry.SUMMIT)
 	var dir := _env("SHOT_DIR", "user://")
 	var ids: PackedStringArray = OS.get_environment("SHOT_REGIONS").split(",", false)
 	if ids.is_empty():
