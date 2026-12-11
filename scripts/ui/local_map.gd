@@ -475,9 +475,8 @@ func _layout() -> void:
 	# is kept first
 	var pin := to_picture(here)
 	_labels.append(Rect2(pin - Vector2(5, 14), Vector2(10, 16)))
-	# the compass and the scale bar keep their corners
-	_labels.append(Rect2(Vector2(_canvas.size.x - 26, 0), Vector2(26, 30)))
-	_labels.append(Rect2(Vector2(0, _canvas.size.y - 20), Vector2(120, 20)))
+	# the north arrow and the scale bar keep their corner
+	_labels.append(Rect2(Vector2(0, _canvas.size.y - 34), Vector2(120, 34)))
 	for marker: Dictionary in markers:
 		_labels.append(Rect2(marker.at - Vector2(4, 4), Vector2(9, 9)))
 	var order: Array = range(markers.size())
@@ -597,6 +596,8 @@ func _draw_arrow(at: Vector2, side: Vector2, gold: bool, _selected: bool) -> voi
 		c.draw_rect(Rect2(o + Vector2(1, 1), Vector2(5, 7)), fill)
 		c.draw_rect(Rect2(o + Vector2(2, 2), Vector2(3, 6)), ParkMap.WOOD_MID)
 		return
+	# drawn whole inside the picture, its tip at the edge
+	at = at.clamp(Vector2(8, 8), _canvas.size - Vector2(9, 9))
 	var tip := at + side * 5.0
 	var across := Vector2(-side.y, side.x)
 	var back := at - side * 2.0
@@ -646,42 +647,34 @@ func _draw_name(font: Font, marker: Dictionary, spot: Vector2, selected: bool) -
 	_canvas.draw_string(font, Vector2(x, spot.y + 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
 
 
-## A small compass in the picture's top right: which way is north here.
-## Most areas are drawn north-up; a few were drawn looking south (GeoPins).
+## A north arrow over the scale bar, as on the park map. Most areas are
+## drawn north-up; a few were drawn looking south (GeoPins), and there it
+## points down.
 func _draw_compass(font: Font) -> void:
 	var c := _canvas
-	var center := Vector2(_canvas.size.x - 13, 14)
 	var down := GeoPins.has_pins(region.region_id) and GeoPins.north_is_down(region.region_id)
-	var north := Vector2.DOWN if down else Vector2.UP
-	c.draw_circle(center + Vector2(1, 1), 9.0, Color(ParkMap.INK, 0.5))
-	c.draw_circle(center, 9.0, ParkMap.INK)
-	c.draw_circle(center, 8.0, ParkMap.PARCHMENT)
-	c.draw_arc(center, 6.5, 0.0, TAU, 16, ParkMap.PARCHMENT_SHADE.darkened(0.15), 1.0)
-	var across := Vector2(-north.y, north.x)
-	c.draw_colored_polygon(PackedVector2Array([center + north * 6.0, center + across * 2.5, center - across * 2.5]), ParkMap.HERE_RED)
-	c.draw_colored_polygon(PackedVector2Array([center - north * 6.0, center + across * 2.5, center - across * 2.5]), ParkMap.BROWN)
-	var n_at := center + north * 15.0 + Vector2(-2.5, 3.5)
-	c.draw_string_outline(font, n_at, "N", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 2, ParkMap.INK)
-	c.draw_string(font, n_at, "N", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ParkMap.CREAM)
+	var n := Vector2(10, _canvas.size.y - 26)
+	var f := -1.0 if down else 1.0
+	c.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -5 * f), n + Vector2(3, 3 * f), n + Vector2(0, 1 * f), n + Vector2(-3, 3 * f)]), ParkMap.INK)
+	c.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -4 * f), n + Vector2(2, 2 * f), n + Vector2(0, 1 * f)]), ParkMap.CREAM)
+	host._outlined(c, font, n + Vector2(5, 3), "N")
 
 
-## A scale bar in the bottom left: a round distance and its length.
+## A scale bar in the bottom left, as on the park map: a round distance,
+## cream and gray halves on a dark rule.
 func _draw_scale(font: Font) -> void:
 	var meters_per_px := _shown.size.x * Wayfinding.METERS_PER_PIXEL / maxf(_canvas.size.x, 1.0)
 	var meters := 100.0
 	for m: float in [50.0, 100.0, 200.0, 250.0, 500.0, 1000.0]:
-		if m / meters_per_px <= 70.0:
+		if m / meters_per_px <= 60.0:
 			meters = m
 	var length := roundf(meters / meters_per_px)
-	var at := Vector2(6, _canvas.size.y - 7)
-	var text := "%d m" % int(meters) if meters < 1000.0 else "1 km"
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	host._plaque(_canvas, at - Vector2(3, 10), Vector2(length + w + 12, 14), ParkMap.PARCHMENT, ParkMap.PARCHMENT_SHADE, ParkMap.PARCHMENT_LIGHT, 0.9)
-	_canvas.draw_rect(Rect2(at + Vector2(0, -3), Vector2(length, 3)), ParkMap.INK)
-	_canvas.draw_rect(Rect2(at + Vector2(1, -2), Vector2(length / 2.0 - 1, 1)), ParkMap.CREAM)
-	_canvas.draw_rect(Rect2(at + Vector2(0, -5), Vector2(1, 5)), ParkMap.INK)
-	_canvas.draw_rect(Rect2(at + Vector2(length - 1, -5), Vector2(1, 5)), ParkMap.INK)
-	_canvas.draw_string(font, at + Vector2(length + 4, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ParkMap.BROWN)
+	var at := Vector2(7, _canvas.size.y - 12)
+	var c := _canvas
+	c.draw_rect(Rect2(at - Vector2(1, 1), Vector2(length + 2, 5)), ParkMap.INK)
+	c.draw_rect(Rect2(at, Vector2(floorf(length / 2.0), 3)), ParkMap.CREAM)
+	c.draw_rect(Rect2(at + Vector2(floorf(length / 2.0), 0), Vector2(length - floorf(length / 2.0), 3)), Color("93918f"))
+	host._outlined(c, font, at + Vector2(length + 5, 4), "%d m" % int(meters) if meters < 1000.0 else "1 km")
 
 
 ## The moving things: the story's flags and you.
