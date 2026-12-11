@@ -33,7 +33,10 @@ jobs:
       # The climbing screen test needs a window; xvfb gives it one.
       - name: Install xvfb
         run: |
-          sudo apt-get update
+          # An unrelated source on the runner image (packages.microsoft.com)
+          # sometimes answers 403, which failed the whole job at exit 100;
+          # the install below still fails if the Ubuntu index is really bad.
+          sudo apt-get update || sudo apt-get update || true
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
 
       - name: Cache Godot
