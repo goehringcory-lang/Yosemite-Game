@@ -8,7 +8,7 @@
 			"name": "A purple #0.5",
 			"text": "Walked deep into the Grack, where somebody's tug only sank it further. A few taps with the nut tool and the lobes let go."},
 		{"id": "cathedral_grey", "route": "cathedral_peak", "pitch": 2, "row": 4, "gear": "cam_04", "width": 1,
-			"name": "A grey #0.4",
+			"name": "A gray #0.4",
 			"text": "Jammed behind a knob at the back of the chimney, a little sun-faded. Someone's bail piece from an afternoon storm."},
 		{"id": "spire_small_nut", "route": "higher_cathedral_spire", "pitch": 1, "row": 5, "gear": "nut_small", "width": 0,
 			"name": "A tiny brass nut",

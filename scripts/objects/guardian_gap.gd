@@ -47,8 +47,8 @@ const LOOKS := [
 ## warmer than the snow (a real cave's air keeps near the year's average), so
 ## the stones stand bare and the gap breathes mist. By stage (1 and 2).
 const WINTER_LOOKS := [
-	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Snow lies everywhere in the talus but here: round the stacked stones the ground is bare and wet, and the gap breathes a little mist into the cold. Somewhere in there is the tin box Clark never opened.",
-	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Snow lies everywhere in the talus but here. Round the stacked stones the ground is bare and wet, and the gap breathes a little mist into the cold. The work's nearly done. Clark would want to know first.",
+	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Snow lies everywhere in the talus but here: around the stacked stones the ground is bare and wet, and the gap breathes a little mist into the cold. Somewhere in there is the tin box Clark never opened.",
+	"Somebody has stacked the gap shut with talus, stone on stone, neat as a wall. Snow lies everywhere in the talus but here. Around the stacked stones the ground is bare and wet, and the gap breathes a little mist into the cold. The work's nearly done. Clark would want to know first.",
 ]
 ## Finding it the first time, while Clark has sent you looking.
 const FOUND_LOOK := "Behind the hotel, two great blocks of fallen granite lean together at the foot of the Royal Arches. Between them is the dark mouth of a cave, stacked shut with stones, neat as a wall. This must be what Clark meant."
