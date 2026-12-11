@@ -15,7 +15,7 @@ The loops, in short:
 - **John Muir Trail:** Happy Isles → Little Yosemite Valley → Sunrise → Cathedral Lakes → Tuolumne Meadows → Lyell Canyon → Donohue Pass.
 - **Tuolumne River:** Glen Aulin → Grand Canyon of the Tuolumne → Pate Valley → White Wolf.
 - **Tioga Road and its trails:** White Wolf ↔ Ten Lakes ↔ Yosemite Creek → Yosemite Point (top of the falls); Tenaya Lake → Snow Creek → Mirror Lake; Tenaya Lake → Clouds Rest → Little Yosemite Valley.
-- **North Rim:** Camp 4 → Yosemite Falls Trail → Yosemite Point, with Eagle Peak west and North Dome east, and North Dome → Snow Creek.
+- **North Rim:** Camp 4 → Yosemite Falls Trail → Yosemite Point, with Eagle Peak west and North Dome east, and North Dome → Snow Creek. North Dome and Eagle Peak also reach the Tioga Road: the Porcupine Creek Trail north from North Dome, and the El Capitan Trail west from Eagle Peak to Tamarack Flat, which come out on the road at Yosemite Creek and Crane Flat.
 
 ## Links
 
@@ -64,6 +64,8 @@ The loops, in short:
 | Snow Creek | North Dome | 75 min | east of Indian Rock |
 | North Dome, Eagle Peak, Yosemite Falls Trail | Yosemite Point | seams | North Rim trails |
 | Yosemite Falls Trail | Camp 4 | door | Yosemite Falls Trail |
+| North Dome | Yosemite Creek (Tioga Road) | 150 / 130 min | Porcupine Creek Trail, 5.2 mi from the trailhead |
+| Eagle Peak | Crane Flat (Tioga Road) | 240 / 270 min | El Capitan Trail past El Capitan to Tamarack Flat, 8 mi, then the road |
 
 ## Wilderness sections
 
@@ -130,7 +132,10 @@ crosses back on a second footbridge below Echo Valley.
 - **Seams cost no extra clock**, so the 5.5 mi to Glen Aulin and the 3.5 mi
   to Cathedral Lakes pass in a few minutes. A corridor area (tools/hubs/
   build_corridor.gd) with `Region.walk_minutes` would fix that.
-- **Not in the game yet** (no area where they start): Porcupine Creek trailhead
-  to North Dome, Ten Lakes over Tuolumne Peak to May Lake, Tenaya Lake by
-  Murphy Creek to Glen Aulin, Vogelsang Pass and Lewis Creek to Merced Lake,
-  Young Lakes, Eagle Peak to El Capitan and Tamarack Flat.
+- **Not in the game yet** (no area where they start): Ten Lakes over Tuolumne
+  Peak to May Lake, Tenaya Lake by Murphy Creek to Glen Aulin, Vogelsang Pass
+  and Lewis Creek to Merced Lake, Young Lakes.
+- **Porcupine Flat and Tamarack Flat have no area of their own.** The
+  Porcupine Creek Trail comes out on the Tioga Road at the east end of
+  Yosemite Creek, and the El Capitan Trail at the east end of Crane Flat;
+  the doors' minutes include the road walk.

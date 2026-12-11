@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="1_door"]
+
+[node name="YosemiteCreekTrails" type="Node2D"]
+
+[node name="PorcupineCreekTrail" parent="." instance=ExtResource("1_door")]
+position = Vector2(2240, 976)
+label = "Porcupine Creek Trail, east along the road to Porcupine Flat and south to North Dome"
+target_region = "north_dome"
+target_spawn = "porcupine_trail"
+minutes = 130
+
+[node name="porcupine_trail" type="Marker2D" parent="."]
+position = Vector2(2176, 976)

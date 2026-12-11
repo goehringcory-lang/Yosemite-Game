@@ -72,6 +72,7 @@ const LINKS := [
 	["north_dome", "yosemite_point", 0],
 	["yosemite_point", "eagle_peak", 0],
 	["yosemite_point", "yosemite_falls_trail", 0],
+	["north_dome", "yosemite_creek", 5.2], # Porcupine Creek Trail from the Tioga Road (NPS: 10.4 mi round trip)
 ]
 
 ## Wilderness sections (tools/hubs/build_wilderness.gd): areas walked end to
