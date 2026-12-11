@@ -4,7 +4,7 @@
 //   hatching, its edge toasted dark like a burnt hole in the paper;
 // - sketched: the land drawn in pen and sepia wash: darker land heavier,
 //   lines where the land changes, hatching in the shade;
-// - walked: clear, the map's own colour, dithered into the sketch at its edge.
+// - walked: clear, the map's own color, dithered into the sketch at its edge.
 // What changed since the map was last open inks in: old_state is the map as
 // it was, order_map says when each changed pixel turns (0..1, nearest you
 // first), and a warm ink front runs ahead of it while progress goes 0 -> 1.
@@ -82,7 +82,7 @@ vec4 fog(bool old, ivec2 c, vec2 uv) {
 		// is, inked lines where it changes (ridges, rivers, roads), and
 		// hatching in the shade
 		float t = smoothstep(0.0, 1.0, clamp((lum - 0.2) / 0.6, 0.0, 1.0));
-		// a hint of the land's own colour, like a hand-tinted print
+		// a hint of the land's own color, like a hand-tinted print
 		vec3 col = mix(mix(SKETCH_DARK, SKETCH_LIGHT, t), land, 0.18);
 		float edge = 0.0;
 		for (int k = 0; k < 4; k++) {

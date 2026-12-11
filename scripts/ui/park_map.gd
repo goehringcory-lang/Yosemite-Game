@@ -1872,7 +1872,7 @@ func _refresh_look_info() -> void:
 			_name_label.text = "Yosemite"
 			var count := MapFog.tally()
 			_sub_label.text = "%d of %d areas explored. %d%% of the park mapped." % [count.x, count.y, roundi(MapFog.seen_fraction() * 100.0)]
-			_desc_label.text = "The map fills in as you go: country you've seen is sketched in ink, ground you've walked in colour. Trail signs name the places ahead; a high lookout shows the country all around."
+			_desc_label.text = "The map fills in as you go: country you've seen is sketched in ink, ground you've walked in color. Trail signs name the places ahead; a high lookout shows the country all around."
 			_acts_label.text = "Stamps: %d of %d." % [MapFog.stamps.size(), MapFog.MAX_STAMPS]
 			_route_label.text = ""
 	if _route_label.text == "" and not tracked:

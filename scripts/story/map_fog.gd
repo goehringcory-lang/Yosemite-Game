@@ -8,10 +8,10 @@ extends Node
 ## the way an explorer's map does. Country you've only seen (an area you've
 ## walked into, the road past a car window, the view from a lookout) is
 ## SKETCHED: drawn in brown ink. Ground you've walked (WALK_RADIUS around
-## you) is WALKED: inked in full colour. Each new area sketches its whole
+## you) is WALKED: inked in full color. Each new area sketches its whole
 ## outline (regions.json "corners"), a drive or a long trail sketches a thin
 ## ribbon along the road, and a high lookout or a vista (survey) sketches the
-## country all around it and colours the ground near, the way a tower does
+## country all around it and colors the ground near, the way a tower does
 ## in an open-world game. The first time you reach an outdoor area its name
 ## comes up across the screen (HUD.show_arrival), with how many of that
 ## part of the park's areas you've walked (tally).
@@ -58,11 +58,11 @@ const MAX_STAMPS := 24
 ## The stamps you can put on the map, in the picker's order.
 const STAMPS := ["star", "tent", "fish", "flower", "climb"]
 const STAMP_NAMES := {"star": "Star", "tent": "Campsite", "fish": "Fishing spot", "flower": "Wildflowers", "climb": "Climb"}
-## What a map pixel is: never seen, walked (full colour), or only sketched.
+## What a map pixel is: never seen, walked (full color), or only sketched.
 const UNSEEN := 0
 const WALKED := 1
 const SKETCHED := 2
-## A lookout colours the ground this much of the way out (the rest it sketches).
+## A lookout colors the ground this much of the way out (the rest it sketches).
 const SURVEY_WALKED := 0.3
 ## How far past its own outline (map pixels) an area's sketch spreads.
 const AREA_MARGIN := 0.75
@@ -139,7 +139,7 @@ func is_seen_at(lonlat: Vector2) -> bool:
 	return is_seen(Vector2i(to_cell(lonlat).floor()))
 
 
-## Is this longitude/latitude on ground you've walked (full colour)?
+## Is this longitude/latitude on ground you've walked (full color)?
 func is_walked_at(lonlat: Vector2) -> bool:
 	return cell_state(Vector2i(to_cell(lonlat).floor())) == WALKED
 
@@ -197,7 +197,7 @@ static func meters_per_cell() -> Vector2:
 
 
 ## Clears the map within [param radius_m] meters of [param lonlat]
-## (longitude, latitude), WALKED (full colour) or only SKETCHED. Returns how
+## (longitude, latitude), WALKED (full color) or only SKETCHED. Returns how
 ## many map pixels it filled in.
 func reveal(lonlat: Vector2, radius_m: float, state := WALKED) -> int:
 	var fresh := _clear_circle(lonlat, radius_m, state)
@@ -213,7 +213,7 @@ func sketch(lonlat: Vector2, radius_m: float) -> int:
 
 
 ## A lookout or a vista at [param lonlat] called [param title]: sketches
-## the country [param radius_m] around and colours the nearer part, and
+## the country [param radius_m] around and colors the nearer part, and
 ## says so (surveyed). Returns the map pixels filled in.
 func survey(lonlat: Vector2, radius_m: float, title := "") -> int:
 	var fresh := _clear_circle(lonlat, radius_m, SKETCHED)
@@ -336,7 +336,7 @@ func _clear_circle(lonlat: Vector2, radius_m: float, state := WALKED) -> int:
 ## - never seen: plain parchment with a faint print of the land and light
 ##   hatching, its edge toasted dark like a burnt hole in the paper;
 ## - sketched: the land drawn in brown ink, shaded by how dark it is;
-## - walked: clear, the map's full colour, dithered into the sketch at its
+## - walked: clear, the map's full color, dithered into the sketch at its
 ##   edge.
 func fog_image(base: Image, state := PackedByteArray()) -> Image:
 	var w := SIZE.x
@@ -393,7 +393,7 @@ func fog_image(base: Image, state := PackedByteArray()) -> Image:
 				elif t < 0.35 and (x + y) % 3 == 0:
 					col = col.lerp(pen, 0.35)
 				if to_walked[idx] == 1:
-					# where the walked colour begins: half and half, dithered
+					# where the walked color begins: half and half, dithered
 					if ((x + y) & 1) == 0:
 						out[oi + 3] = 0
 						continue
@@ -554,7 +554,7 @@ func seed_from_discoveries() -> void:
 ## A save from before the December 2026 geography rebuilds: areas were moved
 ## (Tenaya Lake turned north-up, Tioga Road and the high camps redrawn), so
 ## the areas it had walked are put where they are now, their outlines
-## sketched and their middles coloured; areas that are gone are let go.
+## sketched and their middles colored; areas that are gone are let go.
 func _migrate() -> void:
 	if _regions.is_empty():
 		return

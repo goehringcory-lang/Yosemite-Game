@@ -3,7 +3,7 @@ extends TextureRect
 ## The park map's fog, laid over the map picture inside ParkMap's zoomed
 ## layers, one map pixel each. The look is drawn by map_fog.gdshader from
 ## MapFog's map state: parchment where you've never been, brown ink where
-## you've only seen the country, full colour where you've walked.
+## you've only seen the country, full color where you've walked.
 ##
 ## What's new since the map was last open inks in when it opens (play_reveal):
 ## spreading out from where you stand, with a warm ink front, and a page

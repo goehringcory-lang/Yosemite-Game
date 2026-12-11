@@ -1,8 +1,8 @@
 extends Node
 ## Checks how the park map fills in as you explore (MapFog, MapFogLayer):
 ## country you've only seen is sketched and ground you've walked is in
-## colour; a new area sketches its whole outline; a lookout sketches the
-## country around and colours the near part; what's new inks in the next
+## color; a new area sketches its whole outline; a lookout sketches the
+## country around and colors the near part; what's new inks in the next
 ## time the park map opens; trail signs put places on the map by name, never
 ## a secret one; each part of the park keeps a tally of its areas; and a
 ## save from before the December geography rebuilds is moved onto the park
@@ -54,8 +54,8 @@ func _ready() -> void:
 	check(MapFog.sketch(village, 2000.0) > 0 and MapFog.cell_state(_cell(village)) == MapFog.SKETCHED, "country seen from afar is sketched")
 	check(MapFog.is_seen_at(village) and not MapFog.is_walked_at(village), "sketched counts as seen, not walked")
 	MapFog.reveal(village, 600.0)
-	check(MapFog.is_walked_at(village), "walking there colours it in")
-	check(MapFog.sketch(village, 600.0) == 0 and MapFog.is_walked_at(village), "and seeing it again never takes the colour away")
+	check(MapFog.is_walked_at(village), "walking there colors it in")
+	check(MapFog.sketch(village, 600.0) == 0 and MapFog.is_walked_at(village), "and seeing it again never takes the color away")
 	check(MapFog.walked_fraction() < MapFog.seen_fraction(), "walked is a part of what's seen")
 
 	# --- arriving: the whole area's outline is sketched
@@ -79,7 +79,7 @@ func _ready() -> void:
 	MapFog.survey(glacier, 6500.0, "Glacier Point")
 	var half_dome := Vector2(-119.5332, 37.7459)
 	check(MapFog.is_seen_at(half_dome) and not MapFog.is_walked_at(half_dome), "a lookout sketches the country it looks over (Half Dome)")
-	check(MapFog.is_walked_at(glacier), "and colours the ground near it")
+	check(MapFog.is_walked_at(glacier), "and colors the ground near it")
 	check(lookouts.size() == 1 and lookouts[0].title == "Glacier Point", "and says the map's been updated")
 	check(MapFog.survey(glacier, 6500.0, "Glacier Point") == 0 and lookouts.size() == 1, "a second look adds nothing and says nothing")
 
