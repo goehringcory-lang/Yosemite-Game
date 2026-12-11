@@ -2,7 +2,7 @@ class_name LocalMap
 extends Control
 ## The map's "Here" tab: the area you're standing in, seen from above. The
 ## picture is the game itself, baked on a clear summer noon by
-## tools/map/bake_local_maps (assets/map/local/<area>.png), so it shows the
+## tools/map/bake_local_maps (assets/map/local/<area>.webp), so it shows the
 ## real layout: paths, buildings, water and woods where they are.
 ##
 ## On top go the things you'd want from a local map in an open-world game:
@@ -44,7 +44,6 @@ var _picture: TextureRect
 var _canvas: Control
 var _pins: Control
 var _footer: Label
-var _hint: Label
 var _labels: Array[Rect2] = []
 ## [marker index, label top left] for each name drawn.
 var _names: Array = []
@@ -68,7 +67,7 @@ static func has_map(region_id: String) -> bool:
 
 
 static func _path(region_id: String) -> String:
-	return "%s/%s.png" % [DIR, region_id]
+	return "%s/%s.webp" % [DIR, region_id]
 
 
 ## The part of the area (its own pixels) the baked picture shows.
@@ -109,20 +108,12 @@ func _init(map: ParkMap) -> void:
 	_pins.draw.connect(_draw_pins)
 	_canvas.add_child(_pins)
 	_footer = ButtonHints.new()
-	_footer.position = Vector2(10, 245)
+	_footer.position = Vector2(10, 242)
 	_footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer.custom_minimum_size.x = 454
 	_footer.size.x = 454
 	_footer.add_theme_font_size_override("font_size", 8)
 	add_child(_footer)
-	_hint = ButtonHints.new()
-	_hint.position = Vector2(284, 3)
-	_hint.size = Vector2(184, 12)
-	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint.add_theme_font_size_override("font_size", 8)
-	_hint.add_theme_color_override("font_color", MenuInput.DIM)
-	add_child(_hint)
 
 
 ## Shows [param at_region] with the player at [param player_local] (the
@@ -455,21 +446,23 @@ func _refresh_text() -> void:
 		var cut := note.find(". ")
 		if cut > 0:
 			_footer.text = text.replace(note, note.substr(0, cut + 1))
-	_hint.text = "[%s] Look   [%s] %s   [%s] Close" % [host._button("Arrows"), host._button("Tab"), host.next_tab_name(), host._button("M")]
+
+
+
+## The footer's prompts on this tab.
+func hint_text() -> String:
+	return "[%s] Look   [%s] %s   [%s] Close" % [host._button("Arrows"), host._button("Tab"), host.next_tab_name(), host._button("M")]
 
 
 # ---------------------------------------------------------------- drawing
 
-## Planks, frame, the row of tabs and the area's name plaque, the footer.
+## The menus' board, the carved frame around the picture and the caption
+## strip, as on the Area tab; ParkMap's bands go over the top.
 func _draw_frame() -> void:
-	host._draw_planks(self)
+	draw_rect(Rect2(Vector2.ZERO, ParkMap.SCREEN), ParkMap.BOARD)
 	if _picture.texture:
-		host._draw_frame(self, _picture.get_rect())
-	var font := get_theme_default_font()
-	host.draw_tab_row(self, font)
-	if region:
-		host.draw_title_plaque(self, font, region.display_name)
-	draw_style_box(host._strip_box, Rect2(6, 246, 468, 22))
+		host.draw_picture_frame(self, _picture.get_rect())
+	draw_style_box(host._strip_box, ParkMap.CAPTION)
 
 
 ## Places the names (once per change, not per frame): the pin, the compass,

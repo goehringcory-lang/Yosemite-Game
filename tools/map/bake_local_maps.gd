@@ -4,7 +4,7 @@ extends Node
 ## "Here" tab shows the real layout of the place you're standing in (paths,
 ## buildings, water, woods) with its exits, trailheads and people marked on
 ## top by LocalMap.
-## Writes assets/map/local/<region id>.png (at most twice LocalMap.BOX, the
+## Writes assets/map/local/<region id>.webp (at most twice LocalMap.BOX, the
 ## area's own shape) and assets/map/local/local.json: the part of the area
 ## each picture shows, in the area's own pixels ({id: [x, y, w, h]}), so the
 ## map can put markers on it. Rerun for an area after it changes; the map
@@ -43,7 +43,14 @@ func _ready() -> void:
 		var shown := await _bake(world, id)
 		if shown.size != Vector2.ZERO:
 			index[id] = [shown.position.x, shown.position.y, shown.size.x, shown.size.y]
-	var file := FileAccess.open(ProjectSettings.globalize_path(index_path), FileAccess.WRITE)
+			# written as it goes, so a long bake stopped partway keeps what it did
+			_write_index(index_path, index)
+	SaveManager.delete_save()
+	get_tree().quit()
+
+
+func _write_index(path: String, index: Dictionary) -> void:
+	var file := FileAccess.open(ProjectSettings.globalize_path(path), FileAccess.WRITE)
 	var keys := index.keys()
 	keys.sort()
 	var sorted := {}
@@ -51,12 +58,15 @@ func _ready() -> void:
 		sorted[key] = index[key]
 	file.store_string(JSON.stringify(sorted, "\t") + "\n")
 	file.close()
-	SaveManager.delete_save()
-	get_tree().quit()
 
 
 ## Bakes one area; returns the part of it the picture shows (empty if none).
 func _bake(world: Node, id: String) -> Rect2:
+	# late summer: the high country's snow has gone by then
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 24
+	GameClock.minutes = 12 * 60
+	GameClock.paused = true
 	await world.go_to_region(id, "arrival")
 	var region: Region = world.region
 	if region == null or region.region_id != id:
@@ -64,9 +74,8 @@ func _bake(world: Node, id: String) -> Rect2:
 		return Rect2()
 	world.hud.visible = false
 	GameClock.season = GameClock.Season.SUMMER
-	GameClock.day = 10
+	GameClock.day = 24
 	GameClock.minutes = 12 * 60
-	GameClock.paused = true
 	Weather.park_today()
 	Weather._today = {"snow": 0.0, "rain": 0.0, "clouds": 0.0}
 	GameClock.time_changed.emit(GameClock.hour, GameClock.minute)
@@ -81,7 +90,7 @@ func _bake(world: Node, id: String) -> Rect2:
 	camera.position_smoothing_enabled = false
 	camera.make_current()
 	world.player.visible = false
-	for i in 90:
+	for i in 70:
 		camera.global_position = region.to_global(bounds.get_center())
 		await get_tree().process_frame
 	var image := get_viewport().get_texture().get_image()
@@ -95,8 +104,9 @@ func _bake(world: Node, id: String) -> Rect2:
 	var fit := minf(LocalMap.BOX.x * 2.0 / image.get_width(), LocalMap.BOX.y * 2.0 / image.get_height())
 	var out := Vector2i((Vector2(image.get_size()) * fit).round())
 	image.resize(out.x, out.y, Image.INTERPOLATE_LANCZOS)
-	var path := "%s/%s.png" % [OUT, id]
-	image.save_png(ProjectSettings.globalize_path(path))
+	# lossy WebP: a dozen-odd times smaller than PNG for a picture like this
+	var path := "%s/%s.webp" % [OUT, id]
+	image.save_webp(ProjectSettings.globalize_path(path), true, 0.88)
 	world.player.visible = true
 	camera.queue_free()
 	world._camera().make_current()
