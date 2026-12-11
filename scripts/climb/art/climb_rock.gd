@@ -157,8 +157,69 @@ static func paint(state: ClimbState, rock_key: String, pal: Dictionary, seed_val
 	_paint_holds(im, c, rng, state, style, edge)
 	_mark_crisp(im, before)
 	if style not in ["chimney", "snow", "ice"] and edge.size() == h:
-		_finish(im, edge)
+		_finish(im, edge, c.get("hour", 12.0))
+	result["outline"] = edge
+	if style != "chimney" and edge.size() == h:
+		result["outline"] = _side_face(im, c, rng, edge)
 	return result
+
+
+## How far in from the picture's right side the front arete keeps (x: at
+## most, y: at least): the room past it is the turned face (_side_face).
+const EDGE_IN := Vector2i(40, 16)
+
+
+## The far side of the arete. Past the front edge the rock turns away from
+## you into a narrow side face, lit by the morning sun from the east (the
+## right, as ClimbLight has it) and in shade after noon, fluted and jointed,
+## with a ragged outline of its own. So the wall meets the far view in two
+## steps of depth instead of one straight cut. Returns that outer outline:
+## the last opaque column + 1 of each row.
+static func _side_face(im: Image, c: Dictionary, rng: RandomNumberGenerator, edge: PackedInt32Array) -> PackedInt32Array:
+	var w := im.get_width()
+	var h := im.get_height()
+	var out := PackedInt32Array()
+	out.resize(h)
+	var hour: float = c.get("hour", 12.0)
+	var lit: bool = Sun.direction(hour).x > 0.2 and Sun.daylight(hour) > 0.3
+	var y := 0
+	var width := rng.randi_range(5, 11)
+	while y < h:
+		var run := rng.randi_range(10, 44)
+		width = clampi(width + rng.randi_range(-4, 4), 3, 15)
+		var drift := rng.randi_range(-1, 1)
+		var every := rng.randi_range(5, 9)
+		var flute := rng.randi_range(0, 5)
+		var period := rng.randi_range(3, 6)
+		var joint := rng.randf() < 0.4
+		for k in run:
+			var yy := y + k
+			if yy >= h:
+				break
+			var e := edge[yy]
+			var o := mini(e + clampi(width + drift * (k / every), 2, 17), w)
+			out[yy] = o
+			var span := maxf(o - e, 1.0)
+			for x in range(e, o):
+				var f := (x - e) / span
+				# Lit: bright where it faces the sun, a touch less toward the
+				# far corner. Shade: dark at the arete, paler (hazier) as it
+				# goes away from you.
+				var t := lerpf(3.4, 2.9, f) if lit else lerpf(0.65, 1.35, f)
+				if (x - e + flute) % period == 0:
+					t -= 0.5
+				elif (x - e + flute) % period == 1:
+					t += 0.2
+				if joint and k == 0:
+					t = 0.4 if not lit else 2.0 # a joint where the run starts
+				elif joint and k == 1:
+					t += 0.4
+				im.set_pixel(x, yy, tone(c, t))
+			# Its own outer edge: a dark line in shade, a pale one in sun.
+			if o - 1 > e:
+				im.set_pixel(o - 1, yy, tone(c, 2.6 if lit else 0.5))
+		y += run
+	return out
 
 
 const BANDS := 8
@@ -217,11 +278,12 @@ static func _big_forms(im: Image, c: Dictionary, rng: RandomNumberGenerator, sta
 ## Last pass over the finished wall: a gentle contrast curve with warm lights
 ## and cool shadows, the face turning away into shade toward the corner on the
 ## right, and a soft fall-off at the left screen edge.
-static func _finish(im: Image, edge: PackedInt32Array) -> void:
+static func _finish(im: Image, edge: PackedInt32Array, hour := 12.0) -> void:
 	var w := im.get_width()
 	var h := im.get_height()
 	var pixels := im.get_data().to_int32_array()
 	var band_rows := ceili(h / float(BANDS))
+	var sun_right: bool = Sun.direction(hour).x > 0.2 and Sun.daylight(hour) > 0.3
 	var parts := []
 	parts.resize(BANDS)
 	var task := WorkerThreadPool.add_group_task(func(b: int) -> void:
@@ -251,7 +313,9 @@ static func _finish(im: Image, edge: PackedInt32Array) -> void:
 					continue
 				var shade := 0.93
 				if x > turn_start:
-					shade -= minf(float(x - turn_start) / 18.0, 1.0) * 0.14
+					# Toward the corner the face turns: into the morning sun
+					# (a little brighter), or away from the afternoon one.
+					shade += minf(float(x - turn_start) / 18.0, 1.0) * (0.07 if sun_right else -0.14)
 				if x < 16:
 					shade -= (16.0 - x) / 16.0 * 0.1
 				rows[idx] = _finish_rgb(px, shade) | (px & 0xff000000)
@@ -521,16 +585,25 @@ static func _ragged_edge(im: Image, c: Dictionary, rng: RandomNumberGenerator, s
 	var edge := PackedInt32Array()
 	edge.resize(h)
 	var y := 0
-	var ex := w - 12
-	# An arete, not torn paper: longer runs of straight edge, each stepped a
-	# few pixels in or out from the last.
+	var ex := w - EDGE_IN.y - 6
+	# An arete, not torn paper: runs of straight edge stepped in or out from
+	# the last, now and then a big jut or notch, and some runs leaning a
+	# little, so the silhouette reads as rock rather than a ruled line. It
+	# keeps EDGE_IN clear of the right side for the turned face beyond
+	# (_side_face).
 	while y < h:
-		var run := rng.randi_range(24, 90)
-		var step := rng.randi_range(1, 3) * (1 if rng.randf() < 0.5 else -1)
-		ex = clampi(ex + step, w - 26, w - 3)
+		var run := rng.randi_range(16, 70)
+		var big := rng.randf() < 0.18
+		var step := (rng.randi_range(6, 10) if big else rng.randi_range(1, 4)) * (1 if rng.randf() < 0.5 else -1)
+		ex = clampi(ex + step, w - EDGE_IN.x, w - EDGE_IN.y)
+		var drift := 0
+		if rng.randf() < 0.35:
+			drift = 1 if rng.randf() < 0.5 else -1
+		var every := rng.randi_range(4, 8)
 		for k in run:
 			if y + k < h:
-				edge[y + k] = ex
+				edge[y + k] = clampi(ex + drift * (k / every), w - EDGE_IN.x - 2, w - EDGE_IN.y + 2)
+		ex = edge[mini(y + run, h) - 1]
 		y += run
 	# The morning sun comes from the east, the right (as ClimbLight lights
 	# the wall), and catches the arete in a bright rim; after noon it's the
