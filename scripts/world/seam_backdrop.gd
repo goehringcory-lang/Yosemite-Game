@@ -395,7 +395,7 @@ static func skies_of(region: Region, bounds: Rect2) -> Array[Rect2]:
 		var wall := child as Sprite2D
 		if wall == null or wall.texture == null or wall.centered or not String(wall.name).ends_with("Wall") or wall.position.y > 0.5:
 			continue
-		for span: Array in _wall_skies.get(wall.texture.resource_path, []):
+		for span: Array in _wall_skies.get(art_path(wall.texture), []):
 			var x0: float = maxf(wall.position.x + float(span[0]) * wall.scale.x + shift.x, bounds.position.x)
 			var x1: float = minf(wall.position.x + float(span[1]) * wall.scale.x + shift.x, bounds.end.x)
 			var depth: float = (float(span[2]) * wall.scale.y + wall.position.y + shift.y) - bounds.position.y
@@ -415,7 +415,7 @@ static func painting_depth(region: Region) -> float:
 		var art := child as Sprite2D
 		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
 			continue
-		var box: Array = _vista_data().get("drops", {}).get(art.texture.resource_path, [])
+		var box: Array = _vista_data().get("drops", {}).get(art_path(art.texture), [])
 		# an overlook's drop reaches as far as its far view does
 		var height := float(box[3]) if box.size() == 4 and _is_vista(art) else _drawn_height(art.texture)
 		deepest = maxf(deepest, art.position.y + height * art.scale.y)
@@ -431,9 +431,19 @@ static func painting_top(region: Region) -> float:
 		var art := child as Sprite2D
 		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
 			continue
-		var clear := float(_vista_data().get("tops", {}).get(art.texture.resource_path, 0))
+		var clear := float(_vista_data().get("tops", {}).get(art_path(art.texture), 0))
 		top = minf(top, art.position.y + clear * art.scale.y)
 	return 0.0 if top == INF else maxf(top, 0.0)
+
+
+## The picture [param tex] is the season's drawing of: a wall's snowy
+## drawing (<dir>/seasons/<name>_snow.png, see SeasonalDressing) has the
+## same sky, outline and size, so it is looked up as the summer one.
+static func art_path(tex: Texture2D) -> String:
+	var path := tex.resource_path
+	if path.get_base_dir().ends_with("/seasons") and path.ends_with("_snow.png"):
+		return "%s/%s.png" % [path.get_base_dir().get_base_dir(), path.get_file().trim_suffix("_snow.png")]
+	return path
 
 
 static func _is_vista(art: Sprite2D) -> bool:
@@ -467,7 +477,7 @@ static func drop_of(region: Region) -> Rect2:
 	var art := vista_sprite(region)
 	if art == null:
 		return Rect2()
-	var box: Array = _vista_data().get("drops", {}).get(art.texture.resource_path, [])
+	var box: Array = _vista_data().get("drops", {}).get(art_path(art.texture), [])
 	if box.size() < 4:
 		return Rect2()
 	var lo := art.position + Vector2(float(box[0]), float(box[1])) * art.scale
@@ -494,12 +504,13 @@ static func fit_vista(region: Region) -> void:
 ## third of the way down), so the woods over a join stop where it does.
 static var _drawn_heights := {}
 static func _drawn_height(tex: Texture2D) -> float:
-	var key: Variant = tex.resource_path if tex.resource_path != "" else tex.get_instance_id()
+	var path := art_path(tex)
+	var key: Variant = path if path != "" else tex.get_instance_id()
 	if _drawn_heights.has(key):
 		return _drawn_heights[key]
 	var known: Dictionary = _vista_data().get("drawn", {})
-	if known.has(tex.resource_path):
-		_drawn_heights[key] = float(known[tex.resource_path])
+	if known.has(path):
+		_drawn_heights[key] = float(known[path])
 		return _drawn_heights[key]
 	var height := float(tex.get_height())
 	var img := tex.get_image()

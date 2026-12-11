@@ -115,6 +115,11 @@ var _date_key_int := -1
 var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
+## The cliff wall paintings ("...Wall" along the map's top) that have a
+## snowy drawing (tools/art32/walls32/wall_snow.py): swapped in with the
+## roofs' snow, so the trees at the cliffs' feet aren't summer green over
+## a snowy map.
+var _walls: Array[Sprite2D] = []
 static var _cap_material: ShaderMaterial
 ## Each capped sprite's own picture, for when the snow on its roof melts.
 var _bare: Dictionary = {}
@@ -152,6 +157,10 @@ func _ready() -> void:
 				_names.append(tex_name)
 				_hashes.append(spot_hash(sprite.global_position))
 				continue
+		if sprite.get_parent() == region and String(sprite.name).ends_with("Wall") and path.ends_with("_wall.png") \
+				and ResourceLoader.exists("%s/seasons/%s_snow.png" % [path.get_base_dir(), path.get_file().get_basename()]):
+			_walls.append(sprite)
+			continue
 		if sprite.material == null and not sprite is SeasonalSprite and _holds_snow(path):
 			_caps.append(sprite)
 	for ground_name in ["GroundArt", "GroundPainting"]:
@@ -282,6 +291,9 @@ func _dress(snow: float) -> void:
 		if mat:
 			mat.set_shader_parameter("snow", snow)
 	var state := 0 if snow <= 0.0 else (2 if day_snow >= ROOF_SNOW else 1)
+	for wall in _walls:
+		if is_instance_valid(wall):
+			_roof(wall, day_snow >= ROOF_SNOW)
 	if state == _cap_state:
 		return
 	_cap_state = state
