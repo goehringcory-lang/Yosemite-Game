@@ -238,6 +238,13 @@ func _build_card() -> Control:
 	var frame := PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", MenuInput.portrait_frame(3.0))
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# the same warm wash every portrait sits on (Portraits.backdrop)
+	var wash := TextureRect.new()
+	wash.texture = Portraits.backdrop("", 48)
+	wash.custom_minimum_size = Vector2(48, 48)
+	wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.add_child(wash)
 	var face := TextureRect.new()
 	_card_face = face
 	face.texture = Portraits.for_speaker("You")

@@ -73,7 +73,10 @@ var _falls: Array = []
 ## one: [code]painted[/code] is {"view": a folder of assets/vistas, "center":
 ## the landmark (one of the view's anchors) the camera holds, "rise": [from,
 ## to] degrees above that landmark the middle of the screen looks as the
-## view rises, "pan": degrees to the right of it, "zoom", "figure": the
+## view rises, "pan": degrees to the right of it, "zoom" (a whole number: 1,
+## the default, draws a painted texel as big as one of the world's pixels; 2
+## as big as one of the menus' pixels; never between, so no texel is drawn
+## a pixel wider than its neighbor), "figure": the
 ## anchor the speck stands at, "sea": degrees above level of the cloud sea's top}.
 var _pic: VistaPicture
 
@@ -404,7 +407,7 @@ func _draw_picture() -> void:
 func _draw_painted(c: CanvasItem) -> void:
 	var p: Dictionary = spec.painted
 	var m := _pic.meta
-	var z := float(p.get("zoom", 1.5))
+	var z := maxf(1.0, roundf(float(p.get("zoom", 1.0))))
 	var bare: bool = spec.get("picture_only", false)
 	var top := 0.0 if bare else TOP_BAR
 	var bottom := SCREEN.y if bare else SCREEN.y - BOTTOM_BAR

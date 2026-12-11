@@ -1803,8 +1803,17 @@ func _face(speaker: String, side: int) -> Control:
 	var frame := PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", MenuInput.portrait_frame(2.0 if side <= 24 else 3.0))
 	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var face := Portraits.for_speaker(speaker)
+	if face != null:
+		# the same warm wash every portrait sits on (Portraits.backdrop)
+		var wash := TextureRect.new()
+		wash.texture = Portraits.backdrop("", side)
+		wash.custom_minimum_size = Vector2(side, side)
+		wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		wash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		frame.add_child(wash)
 	var picture := TextureRect.new()
-	picture.texture = Portraits.for_speaker(speaker)
+	picture.texture = face
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

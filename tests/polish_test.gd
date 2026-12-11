@@ -80,6 +80,17 @@ func test_toasts(world: Node) -> void:
 	for id in ["miners_lettuce", "sierra_onion", "yampah", "black_oak_acorn", "acorn_cake", "trail_mix"]:
 		Inventory.add(id)
 	check(toasts.count() <= ItemToasts.MAX_CARDS, "no more than %d cards at once" % ItemToasts.MAX_CARDS)
+	# sliding in and popping, a card never hangs off the screen's left edge
+	var left := INF
+	var whole := true
+	for i in 12:
+		toasts._process(1.0 / 60.0)
+		for entry in toasts._cards:
+			var card: Control = entry.card
+			left = minf(left, card.position.x - card.pivot_offset.x * (card.scale.x - 1.0))
+			whole = whole and card.position == card.position.round()
+	check(left >= 0.0, "toasts stay inside the screen's left edge (%.1f)" % left)
+	check(whole, "and sit on whole pixels, so their edges stay crisp")
 	var pause := get_tree().get_first_node_in_group("pause_menu")
 	pause.open()
 	world.hud._update_cover()
@@ -132,6 +143,7 @@ func test_portraits() -> void:
 	check(tenaya != null and tenaya.region == (Portraits.for_speaker("Tenaya", "neutral") as AtlasTexture).region,
 			"the Native characters keep the faces their lines were reviewed with")
 	check(Portraits.backdrop("Wren Alvarez") != null and Portraits.backdrop("Wren Alvarez") == Portraits.backdrop("Wren Alvarez"), "a speaker has a backdrop (made once)")
+	check(Portraits.backdrop("Wren Alvarez") == Portraits.backdrop("Marty Kessler") and Portraits.backdrop("Marty Kessler") == Portraits.backdrop("Village Store clerk"), "every portrait sits on the same backdrop")
 	check(DialogueBox.face_frame(true, 4, "a", false) == PortraitPainter.TALK and DialogueBox.face_frame(true, 4, " ", false) == PortraitPainter.STILL,
 			"the mouth opens on letters and shuts on spaces")
 	check(DialogueBox.face_frame(false, 0, "", true) == PortraitPainter.BLINK and DialogueBox.face_frame(false, 0, "", false) == PortraitPainter.STILL,
