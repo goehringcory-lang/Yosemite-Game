@@ -203,7 +203,18 @@ func _process(_delta: float) -> void:
 	if ice_key != _last_ice_key:
 		_last_ice_key = ice_key
 		var reg := region as Region
-		var frozen := 0.0 if runs == 1 else Seasons.ice_cover(-1, -1, reg.region_id, reg.hub_id)
+		# (a lake lying still in a running river's region freezes: still_zone)
+		var still: Array[Rect2] = []
+		if reg:
+			still = RiverFlow.still_zones(reg.region_id)
+		_mat.set_shader_parameter("still_count", still.size() if runs == 1 else 0)
+		if runs == 1 and not still.is_empty():
+			var rects := PackedVector4Array()
+			for r: Rect2 in still:
+				rects.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+			rects.resize(4)
+			_mat.set_shader_parameter("still_zone", rects)
+		var frozen := 0.0 if runs == 1 and still.is_empty() else Seasons.ice_cover(-1, -1, reg.region_id, reg.hub_id)
 		if frozen != _last_ice:
 			_last_ice = frozen
 			_mat.set_shader_parameter("ice", frozen)

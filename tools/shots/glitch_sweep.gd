@@ -15,7 +15,8 @@ extends Node
 ##   SHOT_SPOTS     how many spots per area, arrival first (default 3)
 ##   SHOT_MORE_SEASONS  seasons for the spots after the arrival (default:
 ##                  SHOT_SEASONS), to keep a long sweep shorter
-##   SHOT_WEATHER   "clear" (default) or leave the day's own weather ("day")
+##   SHOT_WEATHER   "clear" (default), the day's own weather ("day"), or a
+##                  storm at full strength all day: "rain" or "snow"
 ## File names: <region>_<spot>_s<season>_<time>.png
 ## Run: SHOT_DIR=/tmp/sweep/high xvfb-run -a -s "-screen 0 960x540x24" godot --resolution 960x540 --fixed-fps 60 --path . --rendering-method forward_plus res://tools/shots/glitch_sweep.tscn
 
@@ -94,20 +95,43 @@ func _ready() -> void:
 	var more_seasons: PackedStringArray = _env("SHOT_MORE_SEASONS", ",".join(seasons)).split(",", false)
 	var count := int(_env("SHOT_SPOTS", "3"))
 	var day := int(_env("SHOT_DAY", "20"))
-	var clear := _env("SHOT_WEATHER", "clear") == "clear"
+	var weather := _env("SHOT_WEATHER", "clear")
+	var forced := {
+		"clear": {"snow": 0.0, "rain": 0.0, "clouds": 0.2},
+		"rain": {"snow": 0.0, "rain": 0.8, "clouds": 1.0},
+		"snow": {"snow": 0.8, "rain": 0.0, "clouds": 1.0},
+	}
+	Weather.shape_off = weather != "clear" and forced.has(weather)
 	for id in ids:
 		var t0 := Time.get_ticks_msec()
-		await world.go_to_region(id, "arrival")
-		world.hud.visible = false
-		for spot in _spots(world.region, count):
-			world.player.global_position = spot[1]
-			world._camera().reset_smoothing()
-			for season in (seasons if spot[0] == "arrival" else more_seasons):
-				GameClock.season = int(season)
-				GameClock.day = day
-				if clear:
-					Weather.park_today()
-					Weather._today = {"snow": 0.0, "rain": 0.0, "clouds": 0.2}
+		var all_seasons := seasons.duplicate()
+		for season in more_seasons:
+			if not season in all_seasons:
+				all_seasons.append(season)
+		for season in all_seasons:
+			# the season is set before the area loads, so what an area puts out
+			# when you arrive (finds to pick up, people, animals) is the
+			# season's own, as after a night's sleep
+			GameClock.season = int(season)
+			GameClock.day = day
+			if forced.has(weather):
+				Weather.park_today()
+				Weather._today = forced[weather].duplicate()
+			await world.go_to_region(id, "arrival")
+			world.hud.visible = false
+			# the storm's grey light and the rain in the air ease in over some
+			# seconds, as a shower rolls in: take them whole for the picture
+			for node_name in ["Atmosphere", "ValleyAir"]:
+				var node := world.get_node_or_null(node_name)
+				if node and "_storm" in node:
+					node._storm = -1.0
+				if node and "_murk" in node:
+					node._murk = -1.0
+			for spot in _spots(world.region, count):
+				if not season in (seasons if spot[0] == "arrival" else more_seasons):
+					continue
+				world.player.global_position = spot[1]
+				world._camera().reset_smoothing()
 				for time in times:
 					GameClock.minutes = roundi(_hour(time) * 60.0)
 					GameClock.paused = true

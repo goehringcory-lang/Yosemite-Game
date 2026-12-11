@@ -2089,10 +2089,28 @@ func _thin_edges(laid: Array[Region]) -> void:
 	for r: Region in _edged:
 		if is_instance_valid(r) and not r in all:
 			_set_edges(r, [])
+			r.remove_meta("snow_edges")
 	_edged.clear()
 	for r: Region in all:
 		var mine := _bounds_here(r)
 		var edges: Array = []
+		# Each map's lying snow eases toward its neighbours' over the ground
+		# near their shared edges (SeasonalDressing), both sides meeting
+		# halfway: an area up high laid beside a lower one would otherwise
+		# end its snow on a straight line down the edge.
+		var snow_edges: Array = []
+		for o: Region in all:
+			if o == r or o.get_parent() != r.get_parent():
+				continue
+			var e := _edge_toward(mine, _bounds_here(o))
+			if not e.is_empty():
+				var d := mine.position - r.get_bounds().position
+				var ax: int = e[0]
+				snow_edges.append([ax, e[1] - d[ax], e[2] - d[ax], e[3] - d[1 - ax], e[4] - d[1 - ax], o])
+		if snow_edges.is_empty():
+			r.remove_meta("snow_edges")
+		else:
+			r.set_meta("snow_edges", snow_edges)
 		for o: Region in all:
 			if o == r or o.get_parent() != r.get_parent() or o.get_index() > r.get_index():
 				continue
@@ -2105,7 +2123,7 @@ func _thin_edges(laid: Array[Region]) -> void:
 				var axis: int = edge[0]
 				edges.append([axis, edge[1] - shift[axis], edge[2] - shift[axis], edge[3] - shift[1 - axis], edge[4] - shift[1 - axis]])
 		_set_edges(r, edges)
-		if not edges.is_empty():
+		if not edges.is_empty() or not snow_edges.is_empty():
 			_edged.append(r)
 
 
