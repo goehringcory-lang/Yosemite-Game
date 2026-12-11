@@ -106,7 +106,10 @@ func survey(id: String) -> Dictionary:
 func _reveal_map(vista: Dictionary) -> void:
 	var fog := get_node_or_null("/root/MapFog")
 	var lonlat: Array = vista.get("lonlat", [])
-	if fog and fog.has_method("reveal") and lonlat.size() == 2:
+	if fog and fog.has_method("survey") and lonlat.size() == 2:
+		# sketches the country in view, colours the near part (MapFog.survey)
+		fog.survey(Vector2(float(lonlat[0]), float(lonlat[1])), float(vista.get("radius_m", 5000.0)), str(vista.get("title", "")))
+	elif fog and fog.has_method("reveal") and lonlat.size() == 2:
 		fog.reveal(Vector2(float(lonlat[0]), float(lonlat[1])), float(vista.get("radius_m", 5000.0)))
 
 

@@ -64,6 +64,10 @@ func _process(delta: float) -> void:
 	# a sign or find card open at the bottom of the screen: the pointer steps
 	# aside while you read, rather than sitting half under the card
 	var reading: bool = _hud != null and _hud.info_panel.visible
+	# a new area's name across the screen: the pointer card, which sits in
+	# the same band, steps aside until it's gone
+	if _hud != null and _hud.get("arrival_title") != null and _hud.arrival_title.is_showing():
+		reading = true
 	_alpha = move_toward(_alpha, 1.0 if shown and not reading and not _sign.is_empty() else 0.0, delta * 4.0)
 	_wait -= delta
 	if shown and _wait <= 0.0:

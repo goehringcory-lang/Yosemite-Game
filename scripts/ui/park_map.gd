@@ -110,6 +110,9 @@ const AREA_DOT := Color("e4ddcc")
 ## The trails between walked areas, and how close the map must be to show them.
 const TRAIL_INK := Color(0.29, 0.19, 0.12, 0.75)
 const TRAIL_ZOOM := 2
+## Places known only by name (MapFog.heard_of): their ring and lettering.
+const HEARD_INK := Color("5e3f22")
+const HEARD_FONT := 7
 
 var _tab := Tab.PARK
 var _travel := false
@@ -189,9 +192,7 @@ var _parchment: ColorRect
 ## _trail_lines, worked out when the map opens.
 var _trails: Array = []
 var _park_layers: Control
-var _fog_rect: TextureRect
-var _fog_version := -1
-var _base_image: Image
+var _fog_rect: MapFogLayer
 
 
 func _ready() -> void:
@@ -245,7 +246,6 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_pan = Vector2.ZERO
 	_cursor_at = ParkAtlas.geo_to_map(_here, PARK_MAP.get_size())
 	MapFog.refresh_tracked()
-	_refresh_fog()
 	# Looking around opens the illustrated hub map first; a kiosk opens the park map to travel.
 	# Out past the edge of the picture (up at Crane Flat, say), it opens on the park map.
 	_tab = Tab.AREA if not _view.is_empty() and not travel and _on_view(_here) else Tab.PARK
@@ -506,6 +506,9 @@ func _refresh() -> void:
 	var hub := Park.get_hub(_selected)
 	_name_label.text = hub.display_name
 	_sub_label.text = "%s. %s%s" % [hub.get_elevation_text(), hub.tagline, "" if hub.tagline.ends_with(".") else "."]
+	var count := MapFog.tally(hub.id)
+	if count.y > 0:
+		_sub_label.text += "\nExplored: %d of %d areas." % [count.x, count.y]
 	_desc_label.text = hub.description
 	_acts_label.text = "\n".join(Array(hub.activities).map(func(a: String) -> String: return "• " + a))
 	_route_label.text = _route_text(hub)
@@ -516,6 +519,7 @@ func _refresh() -> void:
 	else:
 		_hint_label.text = "Travel from a map kiosk or a road out of the area.\n[%s] Choose   [%s] Close   %s" % [_button("Arrows"), _button("M"), tab_hint]
 	_area_title.text = "" if not _view.is_empty() else "%s area map" % Park.get_hub(_hub_here).display_name
+	_refresh_fog()
 	if _looking():
 		_refresh_look_info()
 	_fit_info()
@@ -1384,10 +1388,9 @@ func _build() -> void:
 	map.size = PARK_MAP.get_size()
 	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_layers.add_child(map)
-	_fog_rect = TextureRect.new()
-	_fog_rect.size = PARK_MAP.get_size()
-	_fog_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fog_rect = MapFogLayer.new()
 	_park_layers.add_child(_fog_rect)
+	_fog_rect.set_base(PARK_MAP)
 	_park_canvas = Control.new()
 	_park_canvas.position = MAP_POS
 	_park_canvas.size = WINDOW
@@ -1502,14 +1505,10 @@ func _looking() -> bool:
 	return not _travel and _shuttle_from == ""
 
 
-## Redraws the fog picture if more of the park was seen since last time.
+## Brings the fog up to date (MapFogLayer); on the park map, what's new since
+## it was last open inks in, out from where you stand.
 func _refresh_fog() -> void:
-	if _fog_version == MapFog.version and _fog_rect.texture != null:
-		return
-	if _base_image == null:
-		_base_image = PARK_MAP.get_image()
-	_fog_version = MapFog.version
-	_fog_rect.texture = ImageTexture.create_from_image(MapFog.fog_image(_base_image))
+	_fog_rect.refresh(ParkAtlas.geo_to_map(_here, PARK_MAP.get_size()), _tab == Tab.PARK)
 
 
 ## Moves the cursor while a direction is held, faster after a moment; once
@@ -1605,7 +1604,13 @@ func _build_markers() -> void:
 		if Park.get_hub(id) != null:
 			continue
 		var entry: Dictionary = MapFog.visited[id]
-		_markers.append({"kind": "area", "id": id, "label": str(entry.name), "lonlat": MapFog._v2(entry.lonlat), "region": id, "hub": str(entry.hub)})
+		_markers.append({"kind": "area", "id": id, "label": str(entry.name), "lonlat": MapFog.region_lonlat(id), "region": id, "hub": str(entry.hub)})
+	# places named on a trail sign you've read, not yet walked (MapFog.hear_of)
+	for id: String in MapFog.heard_of:
+		if Park.get_hub(id) != null or MapFog.visited.has(id):
+			continue
+		var data := MapFog.region_data(id)
+		_markers.append({"kind": "heard", "id": id, "label": str(data.get("name", id)), "lonlat": MapFog.region_lonlat(id), "region": id, "hub": str(data.get("hub", ""))})
 	for i in MapFog.stamps.size():
 		var stamp: Dictionary = MapFog.stamps[i]
 		_markers.append({"kind": "stamp", "id": "%d" % i, "index": i, "stamp": stamp.kind, "label": MapFog.STAMP_NAMES.get(stamp.kind, "Stamp"), "lonlat": MapFog._v2(stamp.lonlat), "region": ""})
@@ -1766,9 +1771,14 @@ func _look_input(event: InputEvent) -> void:
 
 ## Follows what's under the cursor, or stops following it.
 func _track_hover() -> void:
-	var target := {"kind": _hover.kind, "id": str(_hover.id), "label": str(_hover.label), "lonlat": _hover.lonlat, "region": str(_hover.get("region", ""))}
+	var target := {"kind": _track_kind(_hover.kind), "id": str(_hover.id), "label": str(_hover.label), "lonlat": _hover.lonlat, "region": str(_hover.get("region", ""))}
 	var now := MapFog.track(target)
 	Sound.play("ui_select" if now else "ui_back", -4.0)
+
+
+## A place known only by name is followed like any area.
+static func _track_kind(kind: String) -> String:
+	return "area" if kind == "heard" else kind
 
 
 func _start_pick() -> void:
@@ -1806,7 +1816,7 @@ func _refresh_look_info() -> void:
 	if _tab == Tab.PARK and _hover.is_empty() and _markers.is_empty():
 		_hover_nearest()
 	var kind: String = _hover.get("kind", "")
-	var tracked := not _hover.is_empty() and MapFog.is_tracked({"kind": kind, "id": str(_hover.get("id", "")), "lonlat": _hover.get("lonlat", Vector2.ZERO)})
+	var tracked := not _hover.is_empty() and MapFog.is_tracked({"kind": _track_kind(kind), "id": str(_hover.get("id", "")), "lonlat": _hover.get("lonlat", Vector2.ZERO)})
 	var e_text := "Stamp"
 	if kind != "":
 		e_text = "Stop tracking" if tracked else "Track"
@@ -1836,6 +1846,11 @@ func _refresh_look_info() -> void:
 			_name_label.text = _hover.label
 			_sub_label.text = "Part of %s." % hub.display_name if hub else "An area you've walked."
 			_desc_label.text = "You are here." if _region and _region.region_id == _hover.id else "You've walked here. Track it and a pointer shows the way."
+		"heard":
+			var hub := Park.get_hub(str(_hover.get("hub", "")))
+			_name_label.text = _hover.label
+			_sub_label.text = "Named on a trail sign%s." % (", in %s" % hub.display_name if hub else "")
+			_desc_label.text = "You haven't been yet. Track it and a pointer shows the way."
 		"stamp":
 			_name_label.text = _hover.label
 			_sub_label.text = "Your stamp."
@@ -1855,8 +1870,9 @@ func _refresh_look_info() -> void:
 			_desc_label.text = "Walk up to its sign to set out from here."
 		_:
 			_name_label.text = "Yosemite"
-			_sub_label.text = "%d%% of the park explored." % roundi(MapFog.seen_fraction() * 100.0)
-			_desc_label.text = "The map fills in as you go. Walk, drive and climb; from a high lookout you can see the country all around."
+			var count := MapFog.tally()
+			_sub_label.text = "%d of %d areas explored. %d%% of the park mapped." % [count.x, count.y, roundi(MapFog.seen_fraction() * 100.0)]
+			_desc_label.text = "The map fills in as you go: country you've seen is sketched in ink, ground you've walked in colour. Trail signs name the places ahead; a high lookout shows the country all around."
 			_acts_label.text = "Stamps: %d of %d." % [MapFog.stamps.size(), MapFog.MAX_STAMPS]
 			_route_label.text = ""
 	if _route_label.text == "" and not tracked:
@@ -1895,14 +1911,49 @@ func _draw_open_world(canvas: Control) -> void:
 				canvas.draw_rect(Rect2(p, Vector2(1, 1)), AREA_DOT)
 			"trailhead":
 				_draw_trailhead(canvas, p)
+	_draw_heard(canvas)
 	for marker: Dictionary in _markers:
 		if marker.kind == "stamp":
 			_draw_stamp(canvas, _map_point(marker.lonlat), marker.stamp, 1.0)
 
 
+## Places known only by name, from trail signs: a small hollow ring in
+## brown ink, and close in, the name lettered beside it in the same ink, the
+## way a surveyor pencils in a place not yet visited. Names that would land
+## on one another are left to the cursor.
+func _draw_heard(canvas: Control) -> void:
+	var font := canvas.get_theme_default_font()
+	var taken: Array[Rect2] = []
+	var ink := Color(HEARD_INK, 0.9)
+	for marker: Dictionary in _markers:
+		if marker.kind != "heard":
+			continue
+		var p := _map_point(marker.lonlat).floor()
+		canvas.draw_arc(p + Vector2(0.5, 0.5), 2.5, 0.0, TAU, 10, Color(PARCHMENT_LIGHT, 0.8), 2.0)
+		canvas.draw_arc(p + Vector2(0.5, 0.5), 2.5, 0.0, TAU, 10, ink, 1.0)
+		if _zoom < TRAIL_ZOOM or _same_marker(marker, _hover):
+			continue
+		var text := str(marker.label)
+		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEARD_FONT).x
+		var at := p + Vector2(5, 3)
+		var rect := Rect2(at - Vector2(0, HEARD_FONT), Vector2(width, HEARD_FONT + 2))
+		if not Rect2(Vector2.ZERO, canvas.size).encloses(rect):
+			at = p + Vector2(-5 - width, 3)
+			rect.position.x = at.x
+		var clash := false
+		for other in taken:
+			if other.intersects(rect.grow(1)):
+				clash = true
+		if clash:
+			continue
+		taken.append(rect)
+		canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEARD_FONT, 2, Color(PARCHMENT_LIGHT, 0.7))
+		canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEARD_FONT, ink)
+
+
 ## The name of what's under the cursor, on a gold plaque above it.
 func _draw_hover_label(canvas: Control) -> void:
-	if _hover.get("kind", "") in ["area", "stamp", "trailhead", "quest", "home"]:
+	if _hover.get("kind", "") in ["area", "heard", "stamp", "trailhead", "quest", "home"]:
 		var font := canvas.get_theme_default_font()
 		var p := _map_point(_hover.lonlat)
 		var text := str(_hover.label)
