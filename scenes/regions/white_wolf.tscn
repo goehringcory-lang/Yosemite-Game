@@ -3772,6 +3772,7 @@ label = "Trail to Ten Lakes, 9.5 miles"
 target_region = "ten_lakes"
 target_spawn = "white_wolf_trail"
 minutes = 190
+closure = "tioga_road"
 
 [node name="PateValleyTrail" parent="Entities" unique_id=1720558841 instance=ExtResource("32_fdjww")]
 position = Vector2(320, 96)

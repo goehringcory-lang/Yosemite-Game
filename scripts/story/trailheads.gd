@@ -145,6 +145,24 @@ func trip_to(id: String, from_region := "", from_pos := Vector2.INF) -> Dictiona
 	return trip
 
 
+## Why there's no open way to the point [param id] now: the seasonal
+## closure that shuts it (the Tioga Road for the high country), or a plain
+## line if none does.
+func closed_reason(id: String) -> String:
+	var point := get_point(id)
+	var shut: PackedStringArray = []
+	for closure: String in Park.SEASONAL:
+		if not Park.is_open(closure):
+			shut.append(closure)
+	if shut.has("tioga_road"):
+		if HighCountry.is_high(str(point.get("region", ""))):
+			return str(Park.SEASONAL.tioga_road.why)
+		shut.erase("tioga_road")
+	if not shut.is_empty():
+		return str(Park.SEASONAL[shut[0]].why)
+	return "There's no open way to %s right now." % point.get("name", "there")
+
+
 ## Goes to the point [param id], fading there, with the clock moving on by
 ## the trip (see trip_to). Returns false if it can't be done now.
 func travel_to(id: String) -> bool:
@@ -154,7 +172,7 @@ func travel_to(id: String) -> bool:
 		return false
 	var trip := trip_to(id)
 	if trip.is_empty():
-		get_tree().call_group("hud", "show_message", "There's no open way to %s right now." % point.name)
+		get_tree().call_group("hud", "show_message", closed_reason(id))
 		return false
 	if trip.too_late:
 		get_tree().call_group("hud", "show_message", "It's too late to set out for %s tonight." % point.name)
@@ -182,11 +200,15 @@ func plan_trip(player: Player, from_id: String, with_map := false, read_sign: In
 		details.append({"title": "Park map", "rows": [], "note": "Drive to another part of the park, or look the roads over."})
 		targets.append("map")
 	var choices: Array[Dictionary] = []
+	var closed: Array[Dictionary] = []
 	for point in _points:
 		if point.id == from_id or not is_known(point.id):
 			continue
 		var trip := trip_to(point.id)
 		if trip.is_empty():
+			# shut for the season: still listed, last, saying why, as a
+			# road sign would, rather than gone from the list
+			closed.append(point)
 			continue
 		choices.append({"point": point, "trip": trip})
 	choices.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -206,6 +228,15 @@ func plan_trip(player: Player, from_id: String, with_map := false, read_sign: In
 			"note": "Too late to set out tonight." if trip.too_late else "",
 		})
 		targets.append(choice.point.id)
+	for point in closed:
+		options.append(str(point.name))
+		details.append({
+			"title": point.name,
+			"rows": [[null, "Closed", true]],
+			"facts": "",
+			"note": closed_reason(point.id),
+		})
+		targets.append("closed:" + str(point.id))
 	options.append("Stay here")
 	details.append({})
 	targets.append("")
@@ -221,6 +252,9 @@ func plan_trip(player: Player, from_id: String, with_map := false, read_sign: In
 		return
 	if targets[picked] == "map":
 		get_tree().call_group("world", "open_travel_map", "")
+		return
+	if str(targets[picked]).begins_with("closed:"):
+		get_tree().call_group("hud", "show_message", closed_reason(str(targets[picked]).trim_prefix("closed:")))
 		return
 	if targets[picked] == "read":
 		get_tree().call_group("hud", "show_info", read_sign.title, read_sign.current_text())

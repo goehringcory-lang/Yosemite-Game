@@ -511,7 +511,7 @@ func _drive_road(exit: RegionExit, spawn: String, to_region := "") -> void:
 ## Tioga Road keeps people out, never in, so the way down stays open to
 ## someone caught up there by the first storm of winter, but not the way on.
 func snow_lets_you_out(to: String) -> bool:
-	return region != null and HighCountry.is_high(region.region_id) and not HighCountry.is_high(to)
+	return region != null and HighCountry.snow_lets_out(region.region_id, to)
 
 
 ## A road that carries straight on to another hub, without the map: the

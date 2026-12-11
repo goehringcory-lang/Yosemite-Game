@@ -40,7 +40,7 @@ How the player finds their way, and how the world rewards exploring. The pieces:
 
 - **New place, landmark or vista:** add it to the matching JSON in `data/park/` (ids are saved; never rename). A landmark needs a real longitude/latitude and the areas it towers over (no edge sign there). Vistas need a spot in an area and the landmarks you can see from it (`Vistas.survey`).
 - **New edge sign target:** add to `Wayfinding`'s landmark table; `high` ones are signed only outside the Valley.
-- **New exit or door:** `TravelNet` picks it up automatically from the scene; run `tools/map/list_regions.tscn`, then `trailheads_test` and `geography_test`. Closed ways are applied when a route is asked for, not when the graph is read.
+- **New exit or door:** `TravelNet` picks it up automatically from the scene; run `tools/map/list_regions.tscn`, then `trailheads_test`, `travel_network_test` and `geography_test`. A seasonal closure on a way out of the high country goes by `HighCountry.snow_lets_out` (it shuts the way in, not the way down). Closed ways are applied when a route is asked for, not when the graph is read.
 - **New trailhead:** add it to `trailheads.json` with a node in its region (`node`) or a `spawn` to place a sign beside, then check `trailheads_test`.
 - **Tracking something new:** build the target dictionary the way `MapFog.track` expects and let `Tracker` do the rest; do not make a second pin.
 

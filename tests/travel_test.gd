@@ -281,6 +281,13 @@ func _check_spawns_are_free(world: Node) -> void:
 			targets["%s/%s" % [region_id, leg.spawn]] = [region_id, leg.spawn]
 	for stop: Dictionary in ShuttleStop.STOPS:
 		targets["%s/%s" % [stop.region, stop.spawn]] = [stop.region, stop.spawn]
+	# fast travel: the trailheads, and the road table's stops
+	for point in Trailheads.all():
+		targets["%s/%s" % [point.region, point.spawn]] = [point.region, point.spawn]
+	for road: Dictionary in Park.roads:
+		for end in [["a", "spawn_a"], ["b", "spawn_b"]]:
+			if TravelNet.has_region(str(road[end[0]])):
+				targets["%s/%s" % [road[end[0]], road[end[1]]]] = [str(road[end[0]]), str(road[end[1]])]
 	for route in Guidebook.routes():
 		if route.destination() != "":
 			targets["%s/%s" % [route.destination(), route.destination_spawn]] = [route.destination(), route.destination_spawn]
@@ -293,6 +300,10 @@ func _check_spawns_are_free(world: Node) -> void:
 			if (node is RegionDoor or node is RegionExit) and node.target_region != "":
 				var spawn: String = node.target_spawn if node.target_spawn != "" else "arrival"
 				targets["%s/%s" % [node.target_region, spawn]] = [node.target_region, spawn]
+			# a road that drives on to a stop along it (White Wolf to Crane Flat)
+			if node is RegionExit and node.stop_region != "":
+				var stop: String = node.stop_spawn if node.stop_spawn != "" else "arrival"
+				targets["%s/%s" % [node.stop_region, stop]] = [node.stop_region, stop]
 		scene.free()
 	var stuck := PackedStringArray()
 	for key: String in targets:
