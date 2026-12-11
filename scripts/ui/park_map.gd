@@ -604,7 +604,7 @@ func _route_text(hub: HubData) -> String:
 	var next := ""
 	for target: Dictionary in _targets:
 		if target.hub == hub.id:
-			next += "%s next: %s. " % ["Story" if target.what == "main" else "Press book", target.quest.title]
+			next += "%s next: %s. " % [{"main": "Story", "press": "Press book"}.get(target.what, "Following"), target.quest.title]
 	return next + _road_text(hub)
 
 
@@ -1102,12 +1102,12 @@ func _quest_lonlat(target: Dictionary) -> Vector2:
 
 
 ## A flag on a pole for the story's next step: gold with a "!" for the main
-## story, green for the press book's.
+## story, green for the press book's, sky blue for a side story you follow.
 func _draw_quest_flag(canvas: Control, at: Vector2, what: String) -> void:
 	var base := at.floor()
 	var wave: float = [0.0, 1.0, 0.0, -1.0][_pin_phase]
 	var top := base + Vector2(0, -16)
-	var fill := SIGN_GOLD if what == "main" else Color("8fc46a")
+	var fill := SIGN_GOLD if what == "main" else Color("8fc46a") if what == "press" else Color("8fb9dc")
 	canvas.draw_rect(Rect2(base + Vector2(-2, -1), Vector2(5, 2)), Color(INK, 0.5))
 	canvas.draw_rect(Rect2(top + Vector2(-1, 0), Vector2(3, 17)), INK)
 	canvas.draw_rect(Rect2(top, Vector2(1, 16)), Color("e4ddcc"))
@@ -1842,7 +1842,7 @@ func _refresh_look_info() -> void:
 			_desc_label.text = "A place you marked to come back to."
 		"quest":
 			_name_label.text = _hover.label
-			_sub_label.text = "The story's next step." if _hover.what == "main" else "The press book's next step."
+			_sub_label.text = {"main": "The story's next step.", "press": "The press book's next step."}.get(_hover.what, "The quest you're following.")
 			var where := MapFog.region_name(str(_hover.region))
 			_desc_label.text = "Head for %s." % where if where != "" else "Head this way."
 		"home":

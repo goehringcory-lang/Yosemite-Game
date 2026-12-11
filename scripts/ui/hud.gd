@@ -132,6 +132,8 @@ func _ready() -> void:
 	_screen.add_child(Tracker.new())
 	# the plate of the trail signpost you stand by
 	_screen.add_child(SignPlate.new())
+	# the followed quest and its next step, under the clock
+	_screen.add_child(ObjectiveLine.new())
 	_screen.move_child(toasts, fade.get_index()) # under the fade, so the black covers it
 	# the region card too: leaving on a trip while it shows, the black takes it
 	_screen.move_child(arrival_title, fade.get_index())

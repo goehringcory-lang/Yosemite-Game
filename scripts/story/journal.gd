@@ -1512,7 +1512,10 @@ func followable() -> Array[Dictionary]:
 	var seen := {}
 	var quests: Array[QuestData] = []
 	for target: Dictionary in QuestTarget.all():
-		quests.append(target.quest)
+		# the followed side story keeps its own place in the list below,
+		# or [E] would bounce between two of them
+		if target.what != "side":
+			quests.append(target.quest)
 	for quest: QuestData in QuestLog.QUESTS:
 		if QuestLog.active.has(quest.id):
 			quests.append(quest)

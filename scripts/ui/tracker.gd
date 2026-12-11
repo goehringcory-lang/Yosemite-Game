@@ -29,6 +29,8 @@ const RIM := Color(0.1, 0.06, 0.04, 0.9)
 ## A hiker's pace on a trail, minutes to the kilometer (about 2 mph, with
 ## the climbs).
 const WALK_MINUTES_PER_KM := 25.0
+## Minutes a trip pays to start driving (see _quickest).
+const DRIVE_START := 30.0
 ## How long (ms) a worked-out route is kept.
 const ROUTE_KEEP_MS := 4000
 
@@ -221,7 +223,8 @@ static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dic
 ## and a walk over a seam into the next area takes the straight distance
 ## between the two areas' middles at a hiker's pace (TravelNet prices those
 ## all alike, which is fine for fast travel's fares but sends a pointer the
-## long way round). {minutes, steps: [TravelNet ways]} or {}. Remembered a
+## long way round), and starting to drive costs DRIVE_START on top.
+## {minutes, steps: [TravelNet ways]} or {}. Remembered a
 ## few seconds, since the sign asks several times a second.
 static func route(from: String, to: String) -> Dictionary:
 	if from == "" or to == "" or from == to:
@@ -253,8 +256,14 @@ static func _quickest(from: String, to: String) -> Dictionary:
 		if here == "" or here == to:
 			break
 		done[here] = true
+		var driving := came.has(here) and str(came[here].mode) == "drive"
 		for way: Dictionary in TravelNet.ways_from(here):
 			var cost: float = low + step_minutes(way)
+			# getting to the car, out of the lot and parked again at the far
+			# end: a drive up to the rim to walk back down shouldn't beat the
+			# trail from the Valley floor (Mist Trail to Half Dome)
+			if str(way.mode) == "drive" and not driving:
+				cost += DRIVE_START
 			if not best.has(way.to) or cost < best[way.to]:
 				best[way.to] = cost
 				came[way.to] = way
@@ -409,7 +418,22 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 	var step := QuestLog.current_step(quest)
 	if step.is_empty() or QuestLog.is_step_done(step):
 		return _quest_spot(region, quest_id)
+	# a step that names its spot (a node in its "place")
+	if str(step.get("spot", "")) != "" and region.region_id == str(step.get("place", "")):
+		var node := _named(region, str(step.spot))
+		if node:
+			return region.to_local(node.global_position)
 	match str(step.get("type", "")):
+		"work":
+			# the next job of the run not yet done
+			var work := Stewardship.next_work_step(quest)
+			var at := Vector2.INF
+			if not work.is_empty():
+				for spot: Dictionary in Stewardship.spots_for(str(work.task), region.region_id):
+					if not Stewardship.is_done(spot.id) and at == Vector2.INF:
+						at = spot.pos
+			if at != Vector2.INF:
+				return at
 		"have":
 			var item := str(step.get("item", ""))
 			for pickup: Node in _things(region, "StoryPickup"):
@@ -430,6 +454,20 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 				if data and data.id == route:
 					return region.to_local((start as Node2D).global_position)
 	return _quest_spot(region, quest_id)
+
+
+## The node called [param node_name] anywhere in [param region], looked up
+## once and kept (story overlays land a moment after the area).
+static func _named(region: Region, node_name: String) -> Node2D:
+	var cache: Dictionary = region.get_meta("tracker_named") if region.has_meta("tracker_named") else {}
+	var node: Node = cache.get(node_name)
+	if not is_instance_valid(node):
+		node = region.find_child(node_name, true, false)
+		if node == null:
+			return null
+		cache[node_name] = node
+		region.set_meta("tracker_named", cache)
+	return node as Node2D
 
 
 ## The region's nodes of [param type], looked up every couple of seconds
