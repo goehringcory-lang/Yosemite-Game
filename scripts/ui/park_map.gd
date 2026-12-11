@@ -21,8 +21,14 @@ extends CanvasLayer
 signal travel_requested(leg: Dictionary)
 signal shuttle_requested(stop: Dictionary)
 signal closed
+## A trip planned from a trailhead (open_trips) ended: a point's id to go
+## there, "map" for the drive between hubs, "read" for the sign's words, or
+## "" for staying put.
+signal trip_picked(choice: String)
 
-enum Tab { PARK, AREA }
+## PARK: the whole park. AREA: the hub's own map (the illustrated Valley).
+## LOCAL: the area you're standing in, from above (LocalMap, "Here").
+enum Tab { PARK, AREA, LOCAL }
 
 const PARK_MAP: Texture2D = preload("res://assets/map/park_map.png")
 ## Hubs are cycled through in this order, roughly west to east.
@@ -117,6 +123,12 @@ var _region: Region
 var _hub_here := ""
 var _here := Vector2.ZERO # longitude/latitude of the player
 var _here_name := ""
+## The "Here" tab (LocalMap), and where the player stands in the area.
+var _local: LocalMap
+var _has_local := false
+## Planning a trip from a trailhead on the map (open_trips), or null.
+var _trip: TripPicker = null
+var _trip_result := ""
 var _selected := ""
 var _legs: Dictionary = {} # destination hub id -> leg
 
@@ -213,6 +225,87 @@ func open_shuttle(region: Region, player_position: Vector2, from_stop: String) -
 	_show(region, player_position, false, "", from_stop)
 
 
+## Shows the park map to plan a trip from the found point [param from_id] to
+## any other found one (TripPicker). [param with_map] offers the drive
+## between hubs on [Tab]; [param can_read] the sign's words on [Space].
+## Ends with trip_picked.
+func open_trips(region: Region, player_position: Vector2, from_id: String, with_map: bool, can_read: bool) -> void:
+	_trip = TripPicker.new(self, from_id, with_map, can_read)
+	_trip_result = ""
+	_show(region, player_position, false, "", "")
+	_tab = Tab.PARK
+	_trip_focus()
+	_set_zoom(ZOOM_OPEN)
+	_trip_focus()
+	_refresh()
+
+
+## Slides the view to keep the picked post in it.
+func _trip_focus() -> void:
+	var choice := _trip.picked()
+	var at := _here if choice.is_empty() else _trip.lonlat_of(choice)
+	_cursor_at = ParkAtlas.geo_to_map(at, PARK_MAP.get_size())
+	_follow_cursor()
+
+
+func _trip_input(event: InputEvent) -> void:
+	var dir := Vector2.ZERO
+	if MenuInput.pressed(event, "move_left"):
+		dir = Vector2.LEFT
+	elif MenuInput.pressed(event, "move_right"):
+		dir = Vector2.RIGHT
+	elif MenuInput.pressed(event, "move_up"):
+		dir = Vector2.UP
+	elif MenuInput.pressed(event, "move_down"):
+		dir = Vector2.DOWN
+	if dir != Vector2.ZERO:
+		if _trip.step(dir):
+			Sound.play("ui_move", -6.0)
+			_trip_focus()
+			_refresh()
+	elif event.is_action_pressed("tab_next") or event.is_action_pressed("tab_previous"):
+		_trip.cycle(-1 if event.is_action_pressed("tab_previous") else 1)
+		Sound.play("ui_move", -6.0)
+		_trip_focus()
+		_refresh()
+	elif event.is_action_pressed("ui_focus_next"):
+		if _trip.with_map:
+			_end_trip("map")
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_set_zoom(_zoom + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1))
+		_trip_focus()
+	elif event.is_action_pressed("assist"):
+		_set_zoom(_zoom + 1 if _zoom < ZOOM_MAX else 1)
+		_trip_focus()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var clicked := _trip.post_near(_park_canvas.get_local_mouse_position())
+		if clicked >= 0 and clicked == _trip.pick:
+			_trip_go()
+		elif clicked >= 0:
+			_trip.pick = clicked
+			Sound.play("ui_move", -6.0)
+			_refresh()
+	elif event.is_action_pressed("use_tool"):
+		if _trip.can_read:
+			_end_trip("read")
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		_trip_go()
+
+
+func _trip_go() -> void:
+	var choice := _trip.picked()
+	if choice.is_empty() or bool(choice.trip.get("too_late", false)):
+		Sound.play("ui_back", -6.0)
+		return
+	Sound.play("ui_select")
+	_end_trip(str(choice.point.id))
+
+
+func _end_trip(result: String) -> void:
+	_trip_result = result
+	close()
+
+
 func _show(region: Region, player_position: Vector2, travel: bool, preselect: String, from_stop: String) -> void:
 	_region = region
 	_travel = travel
@@ -246,9 +339,16 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_cursor_at = ParkAtlas.geo_to_map(_here, PARK_MAP.get_size())
 	MapFog.refresh_tracked()
 	_refresh_fog()
+	_has_local = _local.setup(region, region.to_local(player_position)) if from_stop == "" else false
 	# Looking around opens the illustrated hub map first; a kiosk opens the park map to travel.
-	# Out past the edge of the picture (up at Crane Flat, say), it opens on the park map.
-	_tab = Tab.AREA if not _view.is_empty() and not travel and _on_view(_here) else Tab.PARK
+	# Out past the edge of the picture (up at Crane Flat, say), it opens on the
+	# area you're in, seen from above, or the park map where there's none.
+	if not _view.is_empty() and (not travel or from_stop != "") and _on_view(_here):
+		_tab = Tab.AREA
+	elif _has_local and not travel:
+		_tab = Tab.LOCAL
+	else:
+		_tab = Tab.PARK
 	_start_cursor()
 	if _looking():
 		_set_zoom(ZOOM_OPEN)
@@ -271,6 +371,9 @@ func close() -> void:
 	_picking = false
 	_shuttle_from = ""
 	closed.emit()
+	if _trip != null:
+		_trip = null
+		trip_picked.emit(_trip_result)
 
 
 func _process(delta: float) -> void:
@@ -285,6 +388,8 @@ func _process(delta: float) -> void:
 		_pin_phase = phase
 		_park_marker.queue_redraw()
 		_area_marker.queue_redraw()
+		if _tab == Tab.LOCAL:
+			_local.animate()
 		# the story's flags wave under the signs, on the area picture itself
 		if _tab == Tab.AREA and not _view.is_empty() and (not _targets.is_empty() or not Camp.unseen.is_empty()):
 			_area_canvas.queue_redraw()
@@ -294,7 +399,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	get_viewport().set_input_as_handled()
-	if _picking and _tab == Tab.PARK and not event.is_action_pressed("map"):
+	if _trip != null and not (event.is_action_pressed("map") or MenuInput.back(event)):
+		_trip_input(event)
+	elif _picking and _tab == Tab.PARK and not event.is_action_pressed("map"):
 		_pick_input(event)
 	elif event.is_action_pressed("map") or MenuInput.back(event):
 		close()
@@ -303,9 +410,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		# The wheel is also tab_next/tab_previous; looking round the map it zooms.
 		_look_input(event)
 	elif event.is_action_pressed("ui_focus_next") or event.is_action_pressed("tab_next") or event.is_action_pressed("tab_previous"):
-		_tab = Tab.AREA if _tab == Tab.PARK else Tab.PARK
-		Sound.play("ui_move", -4.0)
-		_refresh()
+		var tabs := _tabs()
+		if tabs.size() > 1:
+			var step := -1 if event.is_action_pressed("tab_previous") else 1
+			_tab = tabs[wrapi(tabs.find(_tab) + step, 0, tabs.size())]
+			Sound.play("ui_move", -4.0)
+			_refresh()
+	elif _tab == Tab.LOCAL:
+		_local.handle(event)
 	elif _tab != Tab.PARK:
 		_area_input(event)
 	elif _looking():
@@ -503,6 +615,9 @@ func _v2(pair: Array) -> Vector2:
 func _refresh() -> void:
 	_park_view.visible = _tab == Tab.PARK
 	_area_view.visible = _tab == Tab.AREA
+	_local.visible = _tab == Tab.LOCAL
+	if _tab == Tab.LOCAL:
+		_local.refresh()
 	var hub := Park.get_hub(_selected)
 	_name_label.text = hub.display_name
 	_sub_label.text = "%s. %s%s" % [hub.get_elevation_text(), hub.tagline, "" if hub.tagline.ends_with(".") else "."]
@@ -510,7 +625,7 @@ func _refresh() -> void:
 	_acts_label.text = "\n".join(Array(hub.activities).map(func(a: String) -> String: return "• " + a))
 	_route_label.text = _route_text(hub)
 	_route_label.modulate = GOLD if _legs.has(_selected) and _legs[_selected].open else (TEXT if _selected == _hub_here else CLOSED)
-	var tab_hint := "[%s] Area" % _button("Tab")
+	var tab_hint := "[%s] %s" % [_button("Tab"), next_tab_name()] if _tabs().size() > 1 else ""
 	if _travel:
 		_hint_label.text = "[%s] Choose   [%s] Travel   [%s] Close   %s" % [_button("Arrows"), _button("E"), _button("Esc"), tab_hint]
 	else:
@@ -518,10 +633,12 @@ func _refresh() -> void:
 	_area_title.text = "" if not _view.is_empty() else "%s area map" % Park.get_hub(_hub_here).display_name
 	if _looking():
 		_refresh_look_info()
+	if _trip != null:
+		_refresh_trip_info()
 	_fit_info()
 	# still too long: the map's flag shows the story's next step, so the note
 	# can drop it and keep the road
-	if _info_panel.get_combined_minimum_size().y > INFO_RECT.size.y and not (_looking() and _hover.get("kind", "hub") != "hub"):
+	if _trip == null and _info_panel.get_combined_minimum_size().y > INFO_RECT.size.y and not (_looking() and _hover.get("kind", "hub") != "hub"):
 		_route_label.text = _road_text(hub)
 	_refresh_area_text()
 	_park_frame.queue_redraw()
@@ -530,6 +647,25 @@ func _refresh() -> void:
 	_area_frame.queue_redraw()
 	_area_canvas.queue_redraw()
 	_area_marker.queue_redraw()
+
+
+## The note beside the map while planning a trip: the picked place, how
+## long it takes and by which way, when you'd get in.
+func _refresh_trip_info() -> void:
+	var choice := _trip.picked()
+	_name_label.text = _trip.title()
+	_sub_label.text = _trip.subtitle()
+	_desc_label.text = _trip.details()
+	_acts_label.text = ""
+	var too_late := not choice.is_empty() and bool(choice.trip.get("too_late", false))
+	_route_label.text = "Too late to set out tonight." if too_late else _trip.count_text()
+	_route_label.modulate = CLOSED if too_late else SUBHEAD
+	var keys := "[%s] Choose   [%s] Go   [%s] Zoom" % [_button("Arrows"), _button("E"), _button("Shift")]
+	if _trip.with_map:
+		keys += "   [%s] Drive" % _button("Tab")
+	if _trip.can_read:
+		keys += "   [%s] Read" % _button("Space")
+	_hint_label.text = keys + "   [%s] Stay" % _button("Esc")
 
 
 ## The name of a keyboard control on the current device, like the HUD's prompts.
@@ -565,7 +701,7 @@ func _on_device_changed() -> void:
 
 func _refresh_area_text() -> void:
 	if _view.is_empty():
-		_area_footer.text = "You are at %s.   [%s] Park map   [%s] Close" % [_here_name, _button("Tab"), _button("M")]
+		_area_footer.text = "You are at %s.   [%s] %s   [%s] Close" % [_here_name, _button("Tab"), next_tab_name(), _button("M")]
 		_area_hint.text = ""
 		return
 	var selected: Dictionary = _points[_cursor] if _cursor >= 0 else {}
@@ -597,7 +733,7 @@ func _refresh_area_text() -> void:
 	if _shuttle_from != "":
 		_area_hint.text = "[%s] Stop   [%s] Ride   [%s] Stay" % [_button("Arrows"), _button("E"), _button("Esc")]
 	else:
-		_area_hint.text = "[%s] Look   [%s] Park map   [%s] Close" % [_button("Arrows"), _button("Tab"), _button("M")]
+		_area_hint.text = "[%s] Look   [%s] %s   [%s] Close" % [_button("Arrows"), _button("Tab"), next_tab_name(), _button("M")]
 
 
 func _route_text(hub: HubData) -> String:
@@ -1062,6 +1198,8 @@ func _draw_park_marker() -> void:
 		_draw_cursor(_park_marker)
 		if _tab == Tab.PARK and not _picking:
 			_draw_hover_label(_park_marker)
+	if _trip != null:
+		_trip.draw(_park_marker)
 	# you are always on top
 	_draw_pin(_park_marker, _map_point(_here))
 	if _looking() and _picking:
@@ -1197,22 +1335,63 @@ func _draw_area_frame() -> void:
 	_draw_planks(canvas)
 	if _area_rect.texture != null:
 		_draw_frame(canvas, _area_rect.get_rect())
-	if not _view.is_empty():
-		# Tabs
-		# both tabs one height, on one line; the open one is lit and underlined
-		_tab_chip(canvas, font, Rect2(6, 3, 30, 12), "Park", false)
-		_tab_chip(canvas, font, Rect2(38, 3, 32, 12), "Area", true)
-		# Title plaque: a whole sign with its own edge, clear of the screen's top
-		var title := Park.get_hub(_hub_here).display_name
-		var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var plaque := Rect2(floorf((SCREEN.x - width) / 2.0) - 8.0, 2, width + 16.0, 13)
-		canvas.draw_rect(plaque, WOOD_DARK)
-		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), plaque.size - Vector2(2, 2)), WOOD_MID)
-		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), Vector2(plaque.size.x - 2, 1)), WOOD_LIGHT)
-		canvas.draw_string_outline(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, WOOD_DARK)
-		canvas.draw_string(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f5eee0"))
+	if not _view.is_empty() or _has_local:
+		draw_tab_row(canvas, font)
+		draw_title_plaque(canvas, font, Park.get_hub(_hub_here).display_name)
 	# Footer strip: the panels' board and gold edge, slim enough for one line.
 	canvas.draw_style_box(_strip_box, Rect2(6, 246, 468, 22))
+
+
+## The tabs this map has here, left to right from the area you're in out to
+## the whole park, so [Tab] always steps out a level (and wraps back in):
+## Here, the hub's own map (the illustrated Valley, or an older hub picture
+## where an area has no picture of its own), and Park.
+func _tabs() -> Array[Tab]:
+	var tabs: Array[Tab] = []
+	if _has_local:
+		tabs.append(Tab.LOCAL)
+	if not _view.is_empty() or (_area_rect.texture != null and not _has_local):
+		tabs.append(Tab.AREA)
+	tabs.append(Tab.PARK)
+	return tabs
+
+
+func _tab_name(tab: Tab) -> String:
+	match tab:
+		Tab.AREA:
+			return Park.get_hub(_hub_here).display_name.get_slice(" ", 1) if _hub_here == "yosemite_valley" else "Area"
+		Tab.LOCAL:
+			return "Here"
+	return "Park"
+
+
+## The tab that [Tab] goes to next, by name ("Here", "Park").
+func next_tab_name() -> String:
+	var tabs := _tabs()
+	var i := tabs.find(_tab)
+	return _tab_name(tabs[wrapi(i + 1, 0, tabs.size())]) if tabs.size() > 1 else ""
+
+
+## The row of tab chips in the top left, the open one lit and underlined.
+func draw_tab_row(canvas: Control, font: Font) -> void:
+	var x := 6.0
+	for tab in _tabs():
+		var text := _tab_name(tab)
+		var w := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + 12.0
+		_tab_chip(canvas, font, Rect2(x, 3, maxf(w, 30.0), 12), text, tab == _tab)
+		x += maxf(w, 30.0) + 2.0
+
+
+## The title plaque over a map: a whole sign with its own edge, clear of the
+## screen's top.
+func draw_title_plaque(canvas: Control, font: Font, title: String) -> void:
+	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var plaque := Rect2(floorf((SCREEN.x - width) / 2.0) - 8.0, 2, width + 16.0, 13)
+	canvas.draw_rect(plaque, WOOD_DARK)
+	canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), plaque.size - Vector2(2, 2)), WOOD_MID)
+	canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), Vector2(plaque.size.x - 2, 1)), WOOD_LIGHT)
+	canvas.draw_string_outline(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, WOOD_DARK)
+	canvas.draw_string(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f5eee0"))
 
 
 func _tab_chip(canvas: Control, font: Font, rect: Rect2, text: String, active: bool) -> void:
@@ -1461,6 +1640,17 @@ func _build() -> void:
 	_area_hint.add_theme_color_override("font_color", DIM)
 	_area_hint.visible = true
 
+	_local = LocalMap.new(self)
+	_local.visible = false
+	_local.changed.connect(_on_local_changed)
+	root.add_child(_local)
+
+
+## Something was followed from the Here tab: the park map's markers and the
+## info follow suit.
+func _on_local_changed() -> void:
+	_park_marker.queue_redraw()
+
 
 ## Labels in the info panel wrap to its width; others stay on one line.
 func _label(parent: Control, hints := false) -> Label:
@@ -1499,7 +1689,7 @@ func _make_note_box() -> StyleBox:
 ## Looking around (not choosing a trip or a shuttle stop): the cursor, the
 ## stamps and tracking are on.
 func _looking() -> bool:
-	return not _travel and _shuttle_from == ""
+	return not _travel and _shuttle_from == "" and _trip == null
 
 
 ## Redraws the fog picture if more of the park was seen since last time.
