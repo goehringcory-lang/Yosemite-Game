@@ -177,7 +177,7 @@ static func foreman_lines(camp: String) -> PackedStringArray:
 	out.append("Setup crew. We're putting %s together: it opens to guests on %s, if the water lines hold." % [short_name(camp), opens])
 	var next := next_camp(camp)
 	if next != "":
-		out.append("Then we hump it over to %s. It opens %s. One camp at a time, all the way round the loop." % [
+		out.append("Then we hump it over to %s. It opens %s. One camp at a time, all the way around the loop." % [
 			short_name(next), HighSierraCamps.opening_text(HighSierraCamps.opens(next))])
 	else:
 		out.append(fill(LAST_CAMP_LINE, camp))
