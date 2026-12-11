@@ -711,10 +711,38 @@ func current_step(quest: QuestData) -> Dictionary:
 	return quest.steps[active[quest.id]]
 
 
+## The items a "have" step takes: its "item", then any it also takes in its
+## place ("or"), as Beverly Johnson takes the whitebark pine nuts you can
+## gather in Tuolumne as well as the pinyon nuts traded over the crest.
+static func have_items(step: Dictionary) -> Array[String]:
+	var ids: Array[String] = [str(step.get("item", ""))]
+	for id in step.get("or", []):
+		ids.append(str(id))
+	return ids
+
+
+## How many of what a "have" step asks for you're carrying.
+static func have_count(step: Dictionary) -> int:
+	var total := 0
+	for id in have_items(step):
+		total += Inventory.count(id)
+	return total
+
+
+## Takes what a "have" step asks for out of the pack: its own item first.
+static func take_have(step: Dictionary) -> void:
+	var left := int(step.get("count", 1))
+	for id in have_items(step):
+		var amount := mini(left, Inventory.count(id))
+		if amount > 0:
+			Inventory.remove(id, amount)
+			left -= amount
+
+
 func is_step_done(step: Dictionary) -> bool:
 	match step.get("type", ""):
 		"have":
-			return Inventory.count(step.item) >= int(step.get("count", 1))
+			return have_count(step) >= int(step.get("count", 1))
 		"have_food":
 			return FoodDB.carried_energy() >= int(step.energy)
 		"pay":
@@ -853,7 +881,7 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 			if step.get("type") == "talk" or not is_step_done(step):
 				break
 			if step.get("type") == "have" and step.get("consume", false):
-				Inventory.remove(step.item, int(step.get("count", 1)))
+				take_have(step)
 			if step.get("type") == "pay":
 				var paid := Barter.pay(int(step.energy), _buyer(step)) if step.has("shop") else Barter.pay_food(int(step.energy))
 				lines.append({"speaker": "", "text": "You hand over %s." % Barter.describe(paid)})

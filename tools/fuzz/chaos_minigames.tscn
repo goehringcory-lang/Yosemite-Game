@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/fuzz/chaos_minigames.gd" id="1"]
+
+[node name="ChaosMinigames" type="Node"]
+script = ExtResource("1")

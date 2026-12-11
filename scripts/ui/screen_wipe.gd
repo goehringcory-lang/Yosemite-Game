@@ -29,6 +29,8 @@ static func attach(screen: Node) -> void:
 	if screen == null or not screen.is_inside_tree():
 		return
 	var tree := screen.get_tree()
+	# Start pauses it under the Paused card (LookAway)
+	screen.add_to_group(LookAway.GAME_SCREEN)
 	reveal(tree)
 	screen.tree_exiting.connect(func() -> void: reveal(tree), CONNECT_ONE_SHOT)
 

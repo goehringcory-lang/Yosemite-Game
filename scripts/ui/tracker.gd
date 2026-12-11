@@ -411,9 +411,9 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 		return _quest_spot(region, quest_id)
 	match str(step.get("type", "")):
 		"have":
-			var item := str(step.get("item", ""))
+			var items := QuestLog.have_items(step)
 			for pickup: Node in _things(region, "StoryPickup"):
-				if is_instance_valid(pickup) and str(pickup.get("item_id")) == item and (pickup as CanvasItem).is_visible_in_tree():
+				if is_instance_valid(pickup) and str(pickup.get("item_id")) in items and (pickup as CanvasItem).is_visible_in_tree():
 					return region.to_local((pickup as Node2D).global_position)
 		"unlocked":
 			# the stacked-shut cave behind the Ahwahnee
