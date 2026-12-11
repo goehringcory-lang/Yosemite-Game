@@ -210,7 +210,7 @@ const DAYS := [
 				"He even says it to the marmots.",
 				"Somebody take my picture with that sign so I can prove I was here.",
 			]},
-		{"at": "11:00", "region": "sunrise_camp", "spot": "camp", "offset": [-80, 64],
+		{"at": "11:30", "region": "sunrise_camp", "spot": "camp", "offset": [-80, 64],
 			"via": ["clouds_rest", "sunrise_camp"],
 			"going": [
 				"Past the Sunrise Lakes to camp, anyway. Lunch at the second lake, anyway.",
