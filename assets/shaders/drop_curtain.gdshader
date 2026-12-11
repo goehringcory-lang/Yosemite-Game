@@ -37,6 +37,9 @@ float bayer4(vec2 p) {
 	return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0;
 }
 
+// the sun's lift on the canvas, taken off as the woods around it have it (unlit_woods.gdshader)
+global uniform vec3 sun_light;
+
 void fragment() {
 	// on the art's two-pixel grain
 	vec2 q = floor(local / 2.0) * 2.0 + 1.0;
@@ -60,4 +63,5 @@ void fragment() {
 	if (bayer4(floor(q / 2.0)) >= show) {
 		discard;
 	}
+	COLOR.rgb /= (1.0 + sun_light);
 }
