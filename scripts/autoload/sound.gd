@@ -608,7 +608,7 @@ func near_camp() -> float:
 	var best := 0.0
 	for node in get_tree().get_nodes_in_group("camp_sound"):
 		var emitter := node as SoundEmitter
-		if emitter == null or not emitter.is_inside_tree():
+		if emitter == null or not emitter.is_inside_tree() or Region.staged(emitter):
 			continue
 		var near := clampf(1.0 - emitter.global_position.distance_to(here) / maxf(emitter.max_distance, 1.0), 0.0, 1.0)
 		best = maxf(best, pow(near, emitter.attenuation))
@@ -940,7 +940,7 @@ func _update_camp_life(delta: float) -> void:
 	var heard := 0.0
 	for node in get_tree().get_nodes_in_group("camp_sound"):
 		var emitter := node as SoundEmitter
-		if emitter == null or not emitter.is_inside_tree():
+		if emitter == null or not emitter.is_inside_tree() or Region.staged(emitter):
 			continue
 		var near := clampf(1.0 - emitter.global_position.distance_to(here) / maxf(emitter.max_distance, 1.0), 0.0, 1.0)
 		var gain := emitter.target_volume() * pow(near, emitter.attenuation)

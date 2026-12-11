@@ -577,7 +577,7 @@ func _look_for_chat(delta: float) -> void:
 		return
 	for node in get_tree().get_nodes_in_group("talkers"):
 		var other := node as NPC
-		if other == null or other == self or not other.can_chat():
+		if other == null or other == self or not other.can_chat() or Region.staged(other):
 			continue
 		if other.global_position.distance_squared_to(global_position) > CHAT_REACH * CHAT_REACH:
 			continue

@@ -81,7 +81,7 @@ func _nearest() -> Fingerpost:
 	var best_d := REACH
 	for node in get_tree().get_nodes_in_group("fingerposts"):
 		var post := node as Fingerpost
-		if post == null or not post.is_visible_in_tree() or post.arms.is_empty():
+		if post == null or not post.is_visible_in_tree() or post.arms.is_empty() or Region.staged(post):
 			continue
 		# a post across the seam lists this one's ways too: show that one
 		if post.borrowed and post.lender is Fingerpost and is_instance_valid(post.lender):

@@ -59,6 +59,8 @@ var _rng := RandomNumberGenerator.new()
 var _generation := 0
 ## Habitat -> cells, from _find_habitats(); empty until the first spawn.
 var _habitats := {}
+## A warm() under way.
+var _warming := false
 
 
 func _ready() -> void:
@@ -199,65 +201,240 @@ func is_unblocked(cell: Vector2i) -> bool:
 ## Habitat -> Array of open cells. A cell can belong to several habitats.
 ## The map doesn't change during play, so this is worked out once per spawner
 ## (it reads every tile of a hub, which takes a noticeable moment) and kept.
+## [method warm] works it out ahead of time, a slice a frame.
 func _find_habitats() -> Dictionary:
 	if _habitats.is_empty():
-		_habitats = _keep_reachable(_scan_habitats())
+		var scan := HabitatScan.new(self)
+		scan.step(-1)
+		_habitats = scan.result
 	return _habitats
 
 
-## [param habitats] with only the cells the player can walk to from one of
-## the region's spawns. A far riverbank with no bridge (El Portal's south
-## shore) or ground walled in by cliffs still has habitat, but forage and
-## press-book plants there would glint where nobody can reach them.
-func _keep_reachable(habitats: Dictionary) -> Dictionary:
-	var reachable := reachable_cells()
-	if reachable.is_empty():
-		return habitats
-	var out := {}
-	for habitat: int in habitats:
-		out[habitat] = (habitats[habitat] as Array).filter(func(cell: Vector2i) -> bool: return reachable.has(cell))
-	return out
+## Works the habitats out ahead of the first spawn, a slice of
+## [param budget_usec] a frame, so walking into the region over a seam
+## doesn't stall a frame on it (25-60 ms in a big hub). World starts it as
+## the region is laid out beside the one you're in. Safe to call again; a
+## spawn that wants them before it's done works them out at once.
+func warm(budget_usec := 2500) -> void:
+	if not _habitats.is_empty() or _warming or not is_inside_tree():
+		return
+	_warming = true
+	var scan := HabitatScan.new(self)
+	while not scan.step(Time.get_ticks_usec() + budget_usec):
+		await get_tree().process_frame
+		# worked out meanwhile, or the region went (the next lay starts over)
+		if not _habitats.is_empty() or not is_inside_tree():
+			_warming = false
+			return
+	_habitats = scan.result
+	_warming = false
+
+
+## The habitat scan (see _find_habitats) as a job that can stop part way and
+## pick up again: [method step] does what it can before a deadline.
+class HabitatScan:
+	var spawner: ForageSpawner
+	## Habitat -> cells the player can reach, once done.
+	var result := {}
+	var _phase := 0
+	var _i := 0
+	var _found := {}
+	# the scan of the ground and flora tiles
+	var _under_oak := {}
+	var _near_water := {}
+	var _near_manzanita := {}
+	var _near_starter_water := {}
+	var _near_starter_manzanita := {}
+	var _cells: Array[Vector2i] = []
+	var _sources := PackedInt32Array()
+	var _types := PackedInt32Array()
+	var _flora_cells := {}
+	# the walk out from the spawns (see ForageSpawner.reachable_cells)
+	var _queue: Array[Vector2i] = []
+	var _seen := {}
+
+	func _init(owner_spawner: ForageSpawner) -> void:
+		spawner = owner_spawner
+
+	## Works on until done (true) or [param deadline] (ticks usec; -1 for
+	## none) passes (false).
+	func step(deadline: int) -> bool:
+		while _phase < 6:
+			if deadline >= 0 and Time.get_ticks_usec() >= deadline:
+				return false
+			match _phase:
+				0:
+					_start()
+					_phase = 1
+				1:
+					_phase += 1 if _read_ground(deadline) else 0
+				2:
+					_read_flora()
+					_phase = 3
+					_i = 0
+				3:
+					_phase += 1 if _sort_cells(deadline) else 0
+				4:
+					_start_walk()
+					_phase = 5
+				5:
+					if _walk(deadline):
+						_finish()
+						_phase = 6
+		return true
+
+	func _over(deadline: int, count: int) -> bool:
+		return deadline >= 0 and count & 255 == 0 and Time.get_ticks_usec() >= deadline
+
+	func _start() -> void:
+		var oak_cells := {}
+		for oak: Node2D in spawner.get_tree().get_nodes_in_group("black_oak"):
+			if spawner.is_ancestor_of(oak) or spawner.get_parent().is_ancestor_of(oak):
+				oak_cells[spawner.world_to_cell(oak.global_position)] = true
+		if spawner.oak_canopy:
+			for cell in spawner.oak_canopy.get_used_cells():
+				oak_cells[cell] = true
+		# Cells within reach of an oak, of water, and of manzanita, marked once
+		# from each source cell instead of searched around every ground cell.
+		for oak_cell: Vector2i in oak_cells:
+			for dy in range(0, OAK_REACH + 1):
+				for dx in range(-OAK_REACH, OAK_REACH + 1):
+					_under_oak[oak_cell + Vector2i(dx, dy)] = true
+		# Read each ground tile once; the second pass reuses these.
+		_cells = spawner.ground.get_used_cells()
+		_sources.resize(_cells.size())
+		_types.resize(_cells.size())
+		_i = 0
+
+	func _read_ground(deadline: int) -> bool:
+		var ground := spawner.ground
+		while _i < _cells.size():
+			if _over(deadline, _i):
+				return false
+			var cell := _cells[_i]
+			var coords := ground.get_cell_atlas_coords(cell)
+			var source := ground.get_cell_source_id(cell)
+			_sources[_i] = source
+			_types[_i] = coords.y
+			if source == SOURCE_TERRAIN and coords.y in WATER_TERRAIN:
+				ForageSpawner._mark_around(_near_water, cell)
+			# Like _touches_tile(), these match the atlas coords from any source.
+			if coords == WATER_TILE:
+				ForageSpawner._mark_around(_near_starter_water, cell)
+			elif coords == MANZANITA_TILE:
+				ForageSpawner._mark_around(_near_starter_manzanita, cell)
+			_i += 1
+		return true
+
+	func _read_flora() -> void:
+		var flora := spawner.flora
+		if flora:
+			var manzanita := Terrain.frame_coords(Terrain.Flora.MANZANITA)
+			for cell in flora.get_used_cells():
+				_flora_cells[cell] = true
+				if flora.get_cell_source_id(cell) == SOURCE_FLORA and flora.get_cell_atlas_coords(cell) == manzanita:
+					ForageSpawner._mark_around(_near_manzanita, cell)
+
+	func _sort_cells(deadline: int) -> bool:
+		var ground := spawner.ground
+		while _i < _cells.size():
+			if _over(deadline, _i):
+				return false
+			var i := _i
+			_i += 1
+			var cell := _cells[i]
+			var source := _sources[i]
+			if source == SOURCE_TERRAIN:
+				var type := _types[i]
+				if type not in NATURAL_TERRAIN or _flora_cells.has(cell):
+					continue
+				if type in MEADOW_TERRAIN:
+					spawner._add(_found, ItemData.Habitat.MEADOW, cell)
+				if type == Terrain.SCRUB or _near_manzanita.has(cell):
+					spawner._add(_found, ItemData.Habitat.CHAPARRAL, cell)
+				if _near_water.has(cell):
+					spawner._add(_found, ItemData.Habitat.RIVERSIDE, cell)
+				if type in FOREST_TERRAIN:
+					spawner._add(_found, ItemData.Habitat.FOREST, cell)
+				if type in HIGH_TERRAIN:
+					spawner._add(_found, ItemData.Habitat.HIGH_COUNTRY, cell)
+			elif source == SOURCE_STARTER:
+				var data := ground.get_cell_tile_data(cell)
+				if data == null or not data.get_custom_data("open_ground"):
+					continue
+				spawner._add(_found, ItemData.Habitat.MEADOW, cell)
+				if _near_starter_manzanita.has(cell):
+					spawner._add(_found, ItemData.Habitat.CHAPARRAL, cell)
+				if _near_starter_water.has(cell):
+					spawner._add(_found, ItemData.Habitat.RIVERSIDE, cell)
+			else:
+				continue
+			if _under_oak.has(cell):
+				spawner._add(_found, ItemData.Habitat.OAK_WOODLAND, cell)
+		return true
+
+	func _start_walk() -> void:
+		var region := spawner._region()
+		if region == null:
+			return
+		var ground := spawner.ground
+		for parent_path in ["Markers", "Map/Spawns", "Spawns"]:
+			var parent := region.get_node_or_null(parent_path)
+			if parent == null:
+				continue
+			for spawn in parent.get_children():
+				if not spawn is Node2D:
+					continue
+				var cell := spawner.world_to_cell((spawn as Node2D).global_position)
+				# a spawn can sit on a doorstep or a road's edge: start from the
+				# nearest open cell beside it
+				for start: Vector2i in [cell, cell + Vector2i.DOWN, cell + Vector2i.UP, cell + Vector2i.LEFT, cell + Vector2i.RIGHT]:
+					if not _seen.has(start) and ground.get_cell_source_id(start) != -1 and spawner._is_unblocked(start):
+						_seen[start] = true
+						_queue.append(start)
+						break
+
+	func _walk(deadline: int) -> bool:
+		var ground := spawner.ground
+		var count := 0
+		while not _queue.is_empty():
+			count += 1
+			if _over(deadline, count):
+				return false
+			var at: Vector2i = _queue.pop_back()
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var next := at + step
+				if _seen.has(next) or ground.get_cell_source_id(next) == -1:
+					continue
+				_seen[next] = true
+				if spawner._is_unblocked(next):
+					_queue.append(next)
+				else:
+					_seen[next] = false
+		return true
+
+	## [member result]: the habitats, with only the cells the player can
+	## walk to from one of the region's spawns. A far riverbank with no
+	## bridge (El Portal's south shore) or ground walled in by cliffs still
+	## has habitat, but forage and press-book plants there would glint where
+	## nobody can reach them. (No spawns to start from: all of them.)
+	func _finish() -> void:
+		if _seen.is_empty():
+			result = _found
+			return
+		for habitat: int in _found:
+			result[habitat] = (_found[habitat] as Array).filter(func(cell: Vector2i) -> bool: return _seen.get(cell, false))
 
 
 ## The ground cells the player can walk to from the region's spawns (open
 ## cells joined side by side), or {} if the region has no spawns to start from.
 func reachable_cells() -> Dictionary:
-	var region := _region()
-	if region == null:
-		return {}
-	var queue: Array[Vector2i] = []
-	var seen := {}
-	for parent_path in ["Markers", "Map/Spawns", "Spawns"]:
-		var parent := region.get_node_or_null(parent_path)
-		if parent == null:
-			continue
-		for spawn in parent.get_children():
-			if not spawn is Node2D:
-				continue
-			var cell := world_to_cell((spawn as Node2D).global_position)
-			# a spawn can sit on a doorstep or a road's edge: start from the
-			# nearest open cell beside it
-			for start: Vector2i in [cell, cell + Vector2i.DOWN, cell + Vector2i.UP, cell + Vector2i.LEFT, cell + Vector2i.RIGHT]:
-				if not seen.has(start) and ground.get_cell_source_id(start) != -1 and _is_unblocked(start):
-					seen[start] = true
-					queue.append(start)
-					break
-	if queue.is_empty():
-		return {}
-	while not queue.is_empty():
-		var at: Vector2i = queue.pop_back()
-		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var next := at + step
-			if seen.has(next) or ground.get_cell_source_id(next) == -1:
-				continue
-			seen[next] = true
-			if _is_unblocked(next):
-				queue.append(next)
-			else:
-				seen[next] = false
+	var scan := HabitatScan.new(self)
+	scan._start_walk()
+	scan._walk(-1)
 	var out := {}
-	for cell: Vector2i in seen:
-		if seen[cell]:
+	for cell: Vector2i in scan._seen:
+		if scan._seen[cell]:
 			out[cell] = true
 	return out
 
@@ -267,86 +444,6 @@ func _region() -> Region:
 	while node != null and not node is Region:
 		node = node.get_parent()
 	return node as Region
-
-
-func _scan_habitats() -> Dictionary:
-	var oak_cells := {}
-	for oak: Node2D in get_tree().get_nodes_in_group("black_oak"):
-		if is_ancestor_of(oak) or get_parent().is_ancestor_of(oak):
-			oak_cells[world_to_cell(oak.global_position)] = true
-	if oak_canopy:
-		for cell in oak_canopy.get_used_cells():
-			oak_cells[cell] = true
-	# Cells within reach of an oak, of water, and of manzanita, marked once
-	# from each source cell instead of searched around every ground cell.
-	var under_oak := {}
-	for oak_cell: Vector2i in oak_cells:
-		for dy in range(0, OAK_REACH + 1):
-			for dx in range(-OAK_REACH, OAK_REACH + 1):
-				under_oak[oak_cell + Vector2i(dx, dy)] = true
-	var near_water := {}
-	var near_manzanita := {}
-	var near_starter_water := {}
-	var near_starter_manzanita := {}
-	# Read each ground tile once; the second pass below reuses these.
-	var cells := ground.get_used_cells()
-	var sources := PackedInt32Array()
-	sources.resize(cells.size())
-	var types := PackedInt32Array()
-	types.resize(cells.size())
-	for i in cells.size():
-		var cell := cells[i]
-		var coords := ground.get_cell_atlas_coords(cell)
-		var source := ground.get_cell_source_id(cell)
-		sources[i] = source
-		types[i] = coords.y
-		if source == SOURCE_TERRAIN and coords.y in WATER_TERRAIN:
-			_mark_around(near_water, cell)
-		# Like _touches_tile(), these match the atlas coords from any source.
-		if coords == WATER_TILE:
-			_mark_around(near_starter_water, cell)
-		elif coords == MANZANITA_TILE:
-			_mark_around(near_starter_manzanita, cell)
-	var flora_cells := {}
-	if flora:
-		var manzanita := Terrain.frame_coords(Terrain.Flora.MANZANITA)
-		for cell in flora.get_used_cells():
-			flora_cells[cell] = true
-			if flora.get_cell_source_id(cell) == SOURCE_FLORA and flora.get_cell_atlas_coords(cell) == manzanita:
-				_mark_around(near_manzanita, cell)
-
-	var result := {}
-	for i in cells.size():
-		var cell := cells[i]
-		var source := sources[i]
-		if source == SOURCE_TERRAIN:
-			var type := types[i]
-			if type not in NATURAL_TERRAIN or flora_cells.has(cell):
-				continue
-			if type in MEADOW_TERRAIN:
-				_add(result, ItemData.Habitat.MEADOW, cell)
-			if type == Terrain.SCRUB or near_manzanita.has(cell):
-				_add(result, ItemData.Habitat.CHAPARRAL, cell)
-			if near_water.has(cell):
-				_add(result, ItemData.Habitat.RIVERSIDE, cell)
-			if type in FOREST_TERRAIN:
-				_add(result, ItemData.Habitat.FOREST, cell)
-			if type in HIGH_TERRAIN:
-				_add(result, ItemData.Habitat.HIGH_COUNTRY, cell)
-		elif source == SOURCE_STARTER:
-			var data := ground.get_cell_tile_data(cell)
-			if data == null or not data.get_custom_data("open_ground"):
-				continue
-			_add(result, ItemData.Habitat.MEADOW, cell)
-			if near_starter_manzanita.has(cell):
-				_add(result, ItemData.Habitat.CHAPARRAL, cell)
-			if near_starter_water.has(cell):
-				_add(result, ItemData.Habitat.RIVERSIDE, cell)
-		else:
-			continue
-		if under_oak.has(cell):
-			_add(result, ItemData.Habitat.OAK_WOODLAND, cell)
-	return result
 
 
 ## Marks [param cell] and its eight neighbours in [param cells].
