@@ -120,6 +120,22 @@ River the trail crosses to the south bank on a footbridge above Bunnell
 Cascade, follows the blasted ledge on the south wall past the gorge, and
 crosses back on a second footbridge below Echo Valley.
 
+## Walking the links
+
+`tests/backcountry_links_test.gd` walks every way between the backcountry
+areas on the ground, both ways, with the player's own body: each exit and
+trail post leads to a spot that's there and on open ground, every other way
+out of the area can be walked to from where you arrive, you arrive beside
+the way back, an edge exit with no clock time lines up as a seam, and each
+area's trails join all its ways out by trail with nothing (a rock, a tent, a
+sign) standing across them. The December 11 pass moved a parked car off the
+Sunrise trailhead's arrival spot at Tenaya Lake, a guest tent off the trail
+through May Lake camp, a tent cabin off the Fletcher Creek trail at
+Vogelsang, and rocks and signs off the trails at Sunrise, Lyell Canyon,
+Clouds Rest, Little Yosemite Valley, Pate Valley and the Grand Canyon of
+the Tuolumne. Set `LINKS_DUMP=<dir>` for a picture of an area whose trails
+come apart.
+
 ## Known simplifications
 
 - **Tenaya Lake is drawn looking south** (the road along the bottom, the lake

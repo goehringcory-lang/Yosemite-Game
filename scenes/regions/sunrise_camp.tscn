@@ -1535,7 +1535,7 @@ position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_sdv2i")
 
 [node name="RockGraniteC42" type="StaticBody2D" parent="Entities" unique_id=323125313]
-position = Vector2(1020.8, 1587.2)
+position = Vector2(988.8, 1555.2)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC42" unique_id=745762237]

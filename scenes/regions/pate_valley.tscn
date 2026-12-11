@@ -530,7 +530,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_2xqjk")
 
 [node name="RattlesnakeSign" type="StaticBody2D" parent="Entities" unique_id=8189165]
-position = Vector2(1016, 1075.2)
+position = Vector2(1048, 1075.2)
 collision_mask = 0
 script = ExtResource("5_frt71")
 title = "Watch where you step"
@@ -638,7 +638,7 @@ position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_0dyi1")
 
 [node name="CrewBearBox" type="StaticBody2D" parent="Entities" unique_id=1981649084]
-position = Vector2(854.4, 1216)
+position = Vector2(830.4, 1240)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CrewBearBox" unique_id=1513686509]
