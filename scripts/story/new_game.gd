@@ -56,6 +56,7 @@ static func reset() -> void:
 	# the boxes burned on tonight's fires (another game's same date would find
 	# them already burned)
 	WaxBoxFire.tossed.clear()
+	GreaseBomb.dropped.clear()
 	Perks.resetting = false
 
 

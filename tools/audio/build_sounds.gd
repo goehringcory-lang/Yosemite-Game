@@ -125,6 +125,11 @@ func _init() -> void:
 	# as it catches, then the deep whoomp of the fireball.
 	_save("fire_roar", _fire_roar(197), RATE_BED, -7.0)
 	_save("fire_whoomp", _fire_whoomp(198), RATE_FX, -3.0)
+	# A grease bomb on the same fires (GreaseBomb), from seeds of their own,
+	# so they change nothing above: the fat hissing and spitting on the
+	# coals, then the deep boom and long rushing roar as it goes up.
+	_save("grease_sizzle", _grease_sizzle(740), RATE_FX, -6.0)
+	_save("grease_whoosh", _grease_whoosh(741), RATE_FX, -1.5)
 	# Three little tunes picked out on a lobby piano (RoomFixture). Chimes,
 	# with no seed, so they change nothing above.
 	_save("piano_1", _chime([67, 71, 74, 72, 71, 67], 0.22, 1.4), RATE_FX, -9.0)
@@ -694,6 +699,80 @@ func _fire_whoomp(seed_value: int) -> PackedFloat32Array:
 		_add_click(buf, RATE_FX, t, _rng.randf_range(0.003, 0.012), _rng.randf_range(0.15, 0.5) * tail, _rng.randf_range(2000.0, 5000.0))
 		t += _rng.randf_range(0.02, 0.12)
 	_envelope(buf, 0.004, RATE_FX)
+	return buf
+
+
+## Hot fat hitting the coals: a bright hiss that swells in a blink, and
+## spitting pops all through it.
+func _grease_sizzle(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var rate := RATE_FX
+	var buf := _buf(1.1, rate)
+	var n := buf.size()
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(n)
+	gain.resize(n)
+	var wobble := _wander(n, rate, 0.06, 0.6, 1.0)
+	for i in n:
+		var t := float(i) / rate
+		center[i] = 4200.0 + 1800.0 * wobble[i]
+		gain[i] = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.55, 1.1, t)) * wobble[i] * 0.5
+	_add_band_noise(buf, rate, center, 0.7, gain)
+	_add_noise(buf, rate, 0.12, 9000.0, 2500.0, 0, int(0.8 * rate))
+	var t := 0.01
+	while t < 1.0:
+		var busy := 1.0 - smoothstep(0.6, 1.0, t)
+		_add_click(buf, rate, t, _rng.randf_range(0.001, 0.005), _rng.randf_range(0.3, 0.9) * busy, _rng.randf_range(3000.0, 8000.0))
+		t += _rng.randf_range(0.004, 0.03)
+	return buf
+
+
+## The grease going up: a deep boom you feel, a rush of air as the pillar
+## shoots up, a rolling roar under the fireball, and the fire crackling on
+## long after.
+func _grease_whoosh(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var rate := RATE_FX
+	var buf := _buf(5.5, rate)
+	var n := buf.size()
+	# the boom
+	_add_ping(buf, rate, 0.0, [[46.0, 1.0], [92.0, 0.35], [71.0, 0.25]], 0.45, 1.1)
+	_add_tone(buf, rate, 0.0, 1.1, 85.0, 28.0, 0.7, 0.35)
+	_add_noise(buf, rate, 0.8, 700.0, 40.0, 0, int(0.35 * rate))
+	# the rush, its pitch climbing as the pillar does, then falling away
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(n)
+	gain.resize(n)
+	var roll := _wander(n, rate, 0.35, 0.65, 1.0)
+	for i in n:
+		var t := float(i) / rate
+		var up := smoothstep(0.0, 0.07, t)
+		center[i] = 260.0 + 900.0 * smoothstep(0.0, 0.5, t) * (1.0 - smoothstep(0.5, 2.4, t)) + 120.0 * roll[i]
+		gain[i] = up * (1.0 - smoothstep(0.3, 3.4, t)) * roll[i] * 0.9
+	_add_band_noise(buf, rate, center, 0.6, gain)
+	# the low roar under the fireball
+	var low := PackedFloat32Array()
+	var low_gain := PackedFloat32Array()
+	low.resize(n)
+	low_gain.resize(n)
+	var churn := _wander(n, rate, 0.22, 0.5, 1.0)
+	for i in n:
+		var t := float(i) / rate
+		low[i] = 110.0 + 90.0 * churn[i]
+		low_gain[i] = smoothstep(0.05, 0.4, t) * (1.0 - smoothstep(1.4, 4.6, t)) * churn[i] * 1.1
+	_add_band_noise(buf, rate, low, 0.9, low_gain)
+	# crackles, thick at first and thinning out
+	var t := 0.05
+	while t < 5.4:
+		var tail := 1.0 - t / 5.5
+		_add_click(buf, rate, t, _rng.randf_range(0.002, 0.014), _rng.randf_range(0.2, 0.7) * tail, _rng.randf_range(1800.0, 6000.0))
+		t += _rng.randf_range(0.01, 0.05) / maxf(tail, 0.25)
+	# a few big pops as pockets of fat go
+	for k in 5:
+		_add_click(buf, rate, _rng.randf_range(0.6, 3.0), 0.02, _rng.randf_range(0.6, 1.0), 3000.0)
+	_envelope(buf, 0.003, rate)
 	return buf
 
 
