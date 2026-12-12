@@ -14,6 +14,7 @@ const DEFAULT_MARKER := Color(0.137, 0.337, 0.475)
 func _ready() -> void:
 	var drops := {}
 	var drawn := {}
+	var tops := {}
 	for file in DirAccess.get_files_at("res://scenes/regions/"):
 		if not file.ends_with(".tscn"):
 			continue
@@ -28,6 +29,9 @@ func _ready() -> void:
 				continue
 			var used := img.get_used_rect()
 			drawn[path] = used.end.y if used.has_area() else img.get_height()
+			# a painting along a map's foot (a rim's drop) is clear above it
+			if used.has_area() and used.position.y > 0:
+				tops[path] = used.position.y
 			var mat := art.material as ShaderMaterial
 			if mat == null or mat.shader == null or not mat.shader.resource_path.ends_with("vista.gdshader"):
 				continue
@@ -46,6 +50,6 @@ func _ready() -> void:
 				print("%s: %s marker %s" % [file, path, drops[path]])
 		r.free()
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"_note": "Written by tools/seams/vista_drops.tscn: drops = the far view's marker box per overlook drop texture [x0, y0, x1, y1] (texture px); drawn = how far down each map-top cliff painting has anything drawn (px).", "drops": drops, "drawn": drawn}, "\t", true) + "\n")
+	f.store_string(JSON.stringify({"_note": "Written by tools/seams/vista_drops.tscn: drops = the far view's marker box per overlook drop texture [x0, y0, x1, y1] (texture px); drawn = how far down each map-top cliff painting has anything drawn (px); tops = where one clear at the top starts (px).", "drops": drops, "drawn": drawn, "tops": tops}, "\t", true) + "\n")
 	f.close()
 	get_tree().quit()

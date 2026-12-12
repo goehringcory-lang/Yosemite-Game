@@ -27,8 +27,14 @@ Only for a wall with nothing but woods past its top. Tuolumne Meadows' map
 lies over the top of Cathedral Lakes' wall, so a sky there shows as a blue
 band under Tuolumne's ground with its trees standing in it: Cathedral Peak
 and the Echo Peaks (CATHEDRAL and ECHO below, drawn as horns) wait for
-another way to show them. The other stand-in walls have steps in their foot
-that this slide turns into blocks, and are left as they are.
+another way to show them, and Merced Lake's wall the same (Fletcher Creek
+lies over its top). The other stand-in walls had steps in their foot that
+this slide turned into blocks; since they were smoothed (redraw_wall.gd
+smooth) Hetch Hetchy (with Hetch Hetchy Dome between Tueeulala and Wapama
+Falls), the Grand Canyon of the Tuolumne, Glen Aulin, Pate Valley and
+Ostrander Lake (Horse Ridge) have their rims too. After carving, a new
+colour on a landmark is snapped to the nearest colour the wall already had
+(the wall was regraded by rich_rock.py and wall_tone.py since).
 
 Afterwards run tools/seams/wall_skies.py, which tells the edge woods how far
 down the new sky runs.
@@ -47,7 +53,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -79,6 +85,10 @@ POLLY = [(-820, 0), (-620, .22), (-400, .52), (-170, .84), (30, 1.0), (210, .93)
 PYWIACK = [(-230, 0), (-185, .36), (-125, .72), (-55, .94), (0, 1.0), (62, .92), (132, .64), (190, .3), (230, 0)]
 HALF_DOME_BACK = [(-540, 0), (-470, .36), (-385, .68), (-250, .9), (-80, 1.0), (80, .97), (220, .84), (320, .66),
                   (385, .56), (440, .53), (500, .4), (560, .15), (600, 0)]
+# Hetch Hetchy Dome over the north shore, west of Wapama Falls: a broad
+# granite crown with a steep face toward the reservoir
+HETCH_HETCHY_DOME = [(-520, 0), (-400, .3), (-260, .66), (-120, .9), (0, 1.0), (110, .95), (210, .8), (300, .5),
+                     (380, .22), (440, 0)]
 MORAINE = [(-340, 0), (-250, .4), (-130, .82), (0, 1.0), (140, .86), (260, .46), (340, 0)]
 
 WALLS: dict[str, dict] = {
@@ -86,6 +96,14 @@ WALLS: dict[str, dict] = {
                     "masses": [(1560, 54, "dome", POLLY, 1.0), (2790, 40, "dome", PYWIACK, 0.9)]},
     "little_yosemite_valley": {"file": "little_yosemite_wall.png", "rim": 72,
                                "masses": [(720, 66, "dome", HALF_DOME_BACK, 0.9), (1640, 30, "dome", MORAINE, 1.0)]},
+    # the stand-in walls smoothed since (tools/art32/walls32/redraw_wall.gd
+    # smooth): their feet no longer step, so the slide keeps them whole
+    "hetch_hetchy": {"file": "hetch_hetchy_wall.png", "rim": 50,
+                     "masses": [(1900, 44, "dome", HETCH_HETCHY_DOME, 1.0)]},
+    "grand_canyon_tuolumne": {"file": "grand_canyon_tuolumne_wall.png", "rim": 46, "masses": []},
+    "pate_valley": {"file": "pate_valley_wall.png", "rim": 40, "masses": []},
+    "ostrander_lake": {"file": "ostrander_lake_wall.png", "rim": 40, "masses": []},
+    "glen_aulin": {"file": "glen_aulin_wall.png", "rim": 36, "masses": []},
 }
 
 
@@ -276,6 +294,34 @@ def carve(name: str, cfg: dict, seed: int) -> Image.Image | None:
     return Image.fromarray(big, "RGBA")
 
 
+def snap_to_wall(im: Image.Image, wall: np.ndarray) -> Image.Image:
+    """Moves every colour the carving brought in (landmark granite, trees
+    from the house ramps) to the nearest one the wall already has, sky and
+    haze aside: the walls were regraded (rich_rock.py, wall_tone.py) after
+    the ramps were written, so the ramps' own greys stand out on them."""
+    out = np.array(im.convert("RGBA"))
+    keep = {tuple(c) for c in np.concatenate([SKY, HAZE])}
+    pal = np.unique(wall[wall[..., 3] > 0][:, :3], axis=0).astype(float)
+    known = {tuple(c) for c in pal.astype(int)}
+
+    def lab(c: np.ndarray) -> np.ndarray:
+        c = np.asarray(c, float)
+        return np.stack([0.3 * c[..., 0] + 0.59 * c[..., 1] + 0.11 * c[..., 2],
+                         (c[..., 0] - c[..., 1]) * 0.5, (c[..., 2] - c[..., 1]) * 0.5], -1)
+
+    pl = lab(pal)
+    flat = out.reshape(-1, 4)
+    cols = np.unique(flat[flat[:, 3] > 0][:, :3], axis=0)
+    for c in cols:
+        t = tuple(int(v) for v in c)
+        if t in known or t in keep:
+            continue
+        d = ((pl - lab(c)) ** 2 * np.array([2.0, 1.0, 1.0])).sum(axis=1)
+        hit = (flat[:, :3] == c).all(axis=1) & (flat[:, 3] > 0)
+        flat[hit, :3] = pal[d.argmin()].astype(np.uint8)
+    return Image.fromarray(flat.reshape(out.shape), "RGBA")
+
+
 def main() -> None:
     args = sys.argv[1:]
     out_dir = None
@@ -291,8 +337,14 @@ def main() -> None:
         im = carve(name, cfg, seed)
         if im is None:
             continue
+        src = Image.open(os.path.join(DIR, cfg["file"]))
+        src.load()
+        im = snap_to_wall(im, np.array(src.convert("RGBA")))
+        info = PngImagePlugin.PngInfo()
+        for k, v in src.text.items():
+            info.add_text(k, v)
         path = os.path.join(out_dir or DIR, cfg["file"])
-        im.save(path)
+        im.save(path, pnginfo=info)
         print("carved", os.path.relpath(path, ROOT) if not out_dir else path)
 
 

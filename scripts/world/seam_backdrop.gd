@@ -395,7 +395,7 @@ static func skies_of(region: Region, bounds: Rect2) -> Array[Rect2]:
 		var wall := child as Sprite2D
 		if wall == null or wall.texture == null or wall.centered or not String(wall.name).ends_with("Wall") or wall.position.y > 0.5:
 			continue
-		for span: Array in _wall_skies.get(wall.texture.resource_path, []):
+		for span: Array in _wall_skies.get(art_path(wall.texture), []):
 			var x0: float = maxf(wall.position.x + float(span[0]) * wall.scale.x + shift.x, bounds.position.x)
 			var x1: float = minf(wall.position.x + float(span[1]) * wall.scale.x + shift.x, bounds.end.x)
 			var depth: float = (float(span[2]) * wall.scale.y + wall.position.y + shift.y) - bounds.position.y
@@ -415,11 +415,35 @@ static func painting_depth(region: Region) -> float:
 		var art := child as Sprite2D
 		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
 			continue
-		var box: Array = _vista_data().get("drops", {}).get(art.texture.resource_path, [])
+		var box: Array = _vista_data().get("drops", {}).get(art_path(art.texture), [])
 		# an overlook's drop reaches as far as its far view does
 		var height := float(box[3]) if box.size() == 4 and _is_vista(art) else _drawn_height(art.texture)
 		deepest = maxf(deepest, art.position.y + height * art.scale.y)
 	return deepest
+
+
+## Where [param region]'s cliff paintings start, in its own pixels: 0.0
+## for a "...Wall" along its top, further down for a picture drawn over the
+## whole map but clear above its foot (a rim's drop, such as Eagle Peak's).
+static func painting_top(region: Region) -> float:
+	var top := INF
+	for child in region.get_children():
+		var art := child as Sprite2D
+		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
+			continue
+		var clear := float(_vista_data().get("tops", {}).get(art_path(art.texture), 0))
+		top = minf(top, art.position.y + clear * art.scale.y)
+	return 0.0 if top == INF else maxf(top, 0.0)
+
+
+## The picture [param tex] is the season's drawing of: a wall's snowy
+## drawing (<dir>/seasons/<name>_snow.png, see SeasonalDressing) has the
+## same sky, outline and size, so it is looked up as the summer one.
+static func art_path(tex: Texture2D) -> String:
+	var path := tex.resource_path
+	if path.get_base_dir().ends_with("/seasons") and path.ends_with("_snow.png"):
+		return "%s/%s.png" % [path.get_base_dir().get_base_dir(), path.get_file().trim_suffix("_snow.png")]
+	return path
 
 
 static func _is_vista(art: Sprite2D) -> bool:
@@ -453,7 +477,7 @@ static func drop_of(region: Region) -> Rect2:
 	var art := vista_sprite(region)
 	if art == null:
 		return Rect2()
-	var box: Array = _vista_data().get("drops", {}).get(art.texture.resource_path, [])
+	var box: Array = _vista_data().get("drops", {}).get(art_path(art.texture), [])
 	if box.size() < 4:
 		return Rect2()
 	var lo := art.position + Vector2(float(box[0]), float(box[1])) * art.scale
@@ -480,12 +504,13 @@ static func fit_vista(region: Region) -> void:
 ## third of the way down), so the woods over a join stop where it does.
 static var _drawn_heights := {}
 static func _drawn_height(tex: Texture2D) -> float:
-	var key: Variant = tex.resource_path if tex.resource_path != "" else tex.get_instance_id()
+	var path := art_path(tex)
+	var key: Variant = path if path != "" else tex.get_instance_id()
 	if _drawn_heights.has(key):
 		return _drawn_heights[key]
 	var known: Dictionary = _vista_data().get("drawn", {})
-	if known.has(tex.resource_path):
-		_drawn_heights[key] = float(known[tex.resource_path])
+	if known.has(path):
+		_drawn_heights[key] = float(known[path])
 		return _drawn_heights[key]
 	var height := float(tex.get_height())
 	var img := tex.get_image()
@@ -503,8 +528,9 @@ static func _drawn_height(tex: Texture2D) -> float:
 ## as given to cover) where two lie side by side, overlapping by
 ## Seam.OVERLAP, and at least one has a cliff painting along its top
 ## ([param depths]: painting_depth of each, in the same order, 0.0 if none):
-## a JOINT-wide column on each painted side, from that map's top down to its
-## painting's foot.
+## a JOINT-wide column on each painted side, from that map's top (or where
+## its painting starts, [param tops]: painting_top of each, if given) down
+## to its painting's foot.
 const JOINT := 112.0
 ## The rims: columns this wide, each RIM_MIN..RIM_MAX deep (on the 2 px grain).
 const RIM_COLUMN := 8.0
@@ -523,7 +549,7 @@ const CURTAIN_SHADER := preload("res://assets/shaders/drop_curtain.gdshader")
 const WOODS_SHADER := preload("res://assets/shaders/unlit_woods.gdshader")
 const DROPS_PATH := "res://data/park/vista_drops.json"
 static var _drop_data = null
-static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
+static func joints_of(maps: Array[Rect2], depths: Array, tops: Array = []) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in maps.size():
 		for j in maps.size():
@@ -542,7 +568,11 @@ static func joints_of(maps: Array[Rect2], depths: Array) -> Array[Rect2]:
 				var map := maps[k]
 				var from := maxf(x - JOINT, map.position.x)
 				var to := minf(x + JOINT, map.end.x)
-				if depth > 0.0 and to > from:
+				# a rim's drop (a painting clear above, down a map's foot)
+				# looks down a sheer face: woods hung on it would stand on
+				# the cliff, so the pictures meet as they are
+				var top := float(tops[k]) if k < tops.size() else 0.0
+				if depth > 0.0 and top <= 0.0 and to > from:
 					out.append(Rect2(from, map.position.y, to - from, depth))
 	return out
 
@@ -675,7 +705,7 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 					if at.y >= _rect.end.y:
 						# too short to reach up into the view from there
 						continue
-					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _gap_beside(foot, _drops[_curtains[curtain][3]][0]))]
+					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _curtain_gap(foot, curtain))]
 					var layer := 4 if curtain >= 0 else 3 if banded else _standing(foot, Rect2(at, size))
 					# one standing past the view is never drawn over a map:
 					# the camera can't look past that edge, and with no seam
@@ -1309,6 +1339,26 @@ func _on_curtain(foot: Vector2) -> int:
 		if keep.has_point(foot):
 			return c
 	return -1
+
+
+## How deep in the woods a tree on curtain [param c] stands: as far in from
+## the curtain's nearest open edge as a tree past that edge stands out from
+## it (so the woods are lit alike on both sides of the map's edge, not
+## bright outside and dark over the drop along a ruled line), or the gap to
+## another map if that is less.
+func _curtain_gap(foot: Vector2, c: int) -> float:
+	var map: Rect2 = _drops[_curtains[c][3]][0]
+	var open: Array = _curtains[c][2]
+	var edge := INF
+	if float(open[0]) > 0.0:
+		edge = minf(edge, foot.y - map.position.y)
+	if float(open[1]) > 0.0:
+		edge = minf(edge, map.end.x - foot.x)
+	if float(open[2]) > 0.0:
+		edge = minf(edge, map.end.y - foot.y)
+	if float(open[3]) > 0.0:
+		edge = minf(edge, foot.x - map.position.x)
+	return minf(maxf(edge, 0.0), _gap_beside(foot, map))
 
 
 ## How far in each curtain's woods reach now: CURTAIN_K times how far the
