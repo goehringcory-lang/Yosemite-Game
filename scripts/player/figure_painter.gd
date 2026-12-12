@@ -1206,6 +1206,28 @@ func _hat(look: Dictionary, facing: int) -> void:
 				px(11, 6, c)
 			else:
 				rect(5, 5, 6, 1, c)
+		"headphones":
+			# over-ear headphones: a band arched over the hair, a padded cup
+			# on each ear, a little blue light on each cup (a DJ's)
+			var dot := col(look.get("hat_dot", "63b3c6"))
+			if side:
+				rect(7, 1, 3, 1, band)
+				rect(9, 2, 1, 3, band)
+				rect(8, 5, 3, 3, c)
+				px(8, 5, tone(c, 0.3))
+				px(9, 6, dot)
+			else:
+				rect(5, 1, 6, 1, band)
+				px(4, 2, band)
+				px(11, 2, tone(band, -0.2))
+				rect(3, 3, 1, 2, band)
+				rect(12, 3, 1, 2, tone(band, -0.2))
+				rect(3, 5, 2, 3, c)
+				rect(11, 5, 2, 3, tone(c, -0.3))
+				px(3, 5, tone(c, 0.3))
+				if not back:
+					px(3, 6, dot)
+					px(12, 6, dot)
 		"helmet":
 			_crown(5, 1, 6, 3, c)
 			rect(4, 4, 8, 1, c)

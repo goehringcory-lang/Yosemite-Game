@@ -7,7 +7,8 @@ extends Node2D
 ## set down beside them: a climber's rope coiled on a tarp or the rack laid
 ## out, a photographer's camera on its tripod, a painter's easel. A ranger
 ## carries a clipboard, a naturalist a field notebook, a cook a tray of
-## loaves (art: tools/art32/activity_props.py).
+## loaves (art: tools/art32/activity_props.py). A DJ stands behind his
+## decks, their lights pulsing to the beat, nodding along.
 ##
 ##   ActivityProps.pick("ansel_adams", "work", 7 * 60, false)
 ##       # {"held": Prop.NONE, "ground": Prop.CAMERA_TRIPOD}
@@ -21,12 +22,22 @@ const SHEET: Texture2D = preload("res://assets/sprites/people/activity_props.png
 const CELL := 32
 
 ## In the order of tools/art32/activity_props.py's PROPS.
-enum Prop { NONE = -1, MUG, BOOK, CLIPBOARD, PLATE, NOTEBOOK, BREAD_TRAY, LANTERN, GUITAR, STICK, ROPE_TARP, RACK_TARP, CAMERA_TRIPOD, EASEL, CAMP_POT, CHOP_BLOCK }
+enum Prop { NONE = -1, MUG, BOOK, CLIPBOARD, PLATE, NOTEBOOK, BREAD_TRAY, LANTERN, GUITAR, STICK, ROPE_TARP, RACK_TARP, CAMERA_TRIPOD, EASEL, CAMP_POT, CHOP_BLOCK, DJ_DECKS }
 
 ## Invented people who bring a guitar to the fire or the porch.
 const MUSICIANS := ["mateo_reyes", "wren_alvarez", "visitor_dirtbag"]
 ## Picture makers who paint rather than photograph.
 const PAINTERS := ["thomas_hill", "visitor_painter"]
+## Invented people who play records outside after dark: their decks stand on a
+## table in front of them (Zach Jones, outside Vogelsang).
+const DJS := ["visitor_zach_jones"]
+## The decks' table stands this far in front of the DJ's feet.
+const DECKS_AHEAD := 9.0
+## The beat a DJ nods to (seconds a beat: about 118 to the minute), how far
+## he reaches to the decks now and then, and his lights.
+const BEAT := 0.51
+const DECKS_REACH_EVERY := Vector2(2.5, 5.0)
+const DECKS_LIGHT := Color(0.32, 0.62, 1.0)
 ## People who keep the rescue cache coiled.
 const ROPE_KEEPERS := ["mateo_reyes"]
 
@@ -84,6 +95,8 @@ var _listened := 0.0
 var _flourished := -1000.0
 var _rng := RandomNumberGenerator.new()
 var _chips := 0.0
+var _decks_light: NightLight
+var _reach := 0.0
 
 
 ## What [param id] has with them doing [param activity] at [param minutes]
@@ -122,7 +135,7 @@ static func pick(id: String, activity: String, minutes: int, walking: bool) -> D
 				out.held = Prop.LANTERN
 		"work", "":
 			out = _work(id, seed)
-			if dark and out.held == Prop.NONE and activity == "work":
+			if dark and out.held == Prop.NONE and out.ground != Prop.DJ_DECKS and activity == "work":
 				out.held = Prop.LANTERN
 	return out
 
@@ -131,7 +144,9 @@ static func pick(id: String, activity: String, minutes: int, walking: bool) -> D
 ## something in hand for the rest.
 static func _work(id: String, seed: int) -> Dictionary:
 	var out := {"held": Prop.NONE, "ground": Prop.NONE}
-	if id in ROPE_KEEPERS:
+	if id in DJS:
+		out.ground = Prop.DJ_DECKS
+	elif id in ROPE_KEEPERS:
 		out.ground = Prop.ROPE_TARP
 	elif id in IdleHabits.CLIMBERS:
 		out.ground = Prop.ROPE_TARP if seed % 2 == 0 else Prop.RACK_TARP
@@ -157,8 +172,11 @@ static func gear_side_of(npc_name: String) -> float:
 	return 1.0 if absi(hash(npc_name)) % 2 == 0 else -1.0
 
 
-## Where [param prop] is set down beside someone whose post is [param home].
+## Where [param prop] is set down beside someone whose post is [param home]
+## (a DJ's decks: in front of him).
 static func gear_spot(npc_name: String, home: Vector2, prop: int) -> Vector2:
+	if prop == Prop.DJ_DECKS:
+		return home + Vector2(0.0, DECKS_AHEAD)
 	var reach := WORK_SIDE if prop == Prop.CAMP_POT or prop == Prop.CHOP_BLOCK else GEAR_SIDE
 	return home + Vector2(reach * gear_side_of(npc_name), 2.0)
 
@@ -211,6 +229,8 @@ func _process(delta: float) -> void:
 	_place_held()
 	if _held_prop == Prop.GUITAR and _held.visible:
 		_play(delta)
+	if _ground_prop == Prop.DJ_DECKS:
+		_spin(delta)
 	if _steam or _chips > 0.0 or (_ground_prop == Prop.CAMP_POT and _ground_want):
 		_chips = maxf(_chips - delta, 0.0)
 		queue_redraw()
@@ -377,6 +397,52 @@ func _play(delta: float) -> void:
 	if _listened >= LISTEN_TIME and _clock - _flourished > FLOURISH_AGAIN:
 		_flourished = _clock
 		Emote.ambient(_npc, "sparkle")
+
+
+## Behind the decks after dark: the lights pulse to the beat, he nods along
+## (down a pixel on each beat), reaches to the decks now and then, and a note
+## floats up; stop close by to listen and he throws you a flourish.
+func _spin(delta: float) -> void:
+	var decks := ground_sprite()
+	var on := decks != null and _npc.visible and _npc.at_post()
+	_set_decks_light(on, decks)
+	var sprite: Node2D = _npc._sprite
+	var busy: bool = _npc._talking or _npc._noticing or _npc._walking or _npc._dozing
+	if not on or busy:
+		if sprite and _npc._nod == 0.0 and _npc._impact == 0.0:
+			sprite.position.y = 0.0
+		return
+	var beat := fposmod(_clock, BEAT) / BEAT
+	if _decks_light:
+		_decks_light.strength = 0.3 + 0.15 * (1.0 - beat)
+	if sprite and _npc._nod == 0.0 and _npc._impact == 0.0:
+		sprite.position.y = 1.0 if beat < 0.3 else 0.0
+	_reach -= delta
+	if _reach <= 0.0:
+		_reach = _rng.randf_range(DECKS_REACH_EVERY.x, DECKS_REACH_EVERY.y)
+		if _npc._pose_left == 0.0 and _npc.facing == Vector2i.DOWN:
+			_npc._pose_col = CharacterSheet.Col.REACH
+			_npc._pose_left = BEAT
+	_play(delta)
+
+
+## The decks' own glow, blue off the mixer's lights (a NightLight, so only
+## after dark and outdoors).
+func _set_decks_light(on: bool, decks: Sprite2D) -> void:
+	if on and _decks_light == null:
+		_decks_light = NightLight.new()
+		_decks_light.strength = 0.45
+		_decks_light.radius = 72.0
+		_decks_light.halo = 0.5
+		_decks_light.outdoor_only = true
+		add_child(_decks_light)
+		_decks_light.color = DECKS_LIGHT
+	if _decks_light:
+		if on:
+			_decks_light.global_position = decks.global_position + Vector2(0, -18)
+		else:
+			# (a NightLight shows itself after dark: dark it by its strength)
+			_decks_light.strength = 0.0
 
 
 ## The gear set out beside them now (a Sprite2D in their parent), or null.

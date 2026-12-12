@@ -33,6 +33,10 @@ const SHOTS := [
 	["mariposa_plaza", "mariposa_grove", "welcome_plaza", 12, 0, Vector2(0, 60)],
 	["white_wolf_river", "white_wolf", "middle_fork", 8, 0, Vector2(0, 60)],
 	["tenaya_outlet", "tenaya_lake", "outlet", 8, 0, Vector2(0, 60)],
+	# Zach Jones at his decks outside Vogelsang after dark (summer day 20:
+	# the camp's open), and the same place at ten past ten, packed up
+	["vogelsang_dj", "vogelsang", "camp", 21, 15, Vector2(40, -20), 20],
+	["vogelsang_after_ten", "vogelsang", "camp", 22, 10, Vector2(40, -20), 20],
 ]
 
 
@@ -59,7 +63,7 @@ func _ready() -> void:
 		if only != "" and not shot[0] in only.split(","):
 			continue
 		GameClock.season = GameClock.Season.SUMMER
-		GameClock.day = 12
+		GameClock.day = shot[6] if shot.size() > 6 else 12
 		if world.region == null or world.region.name != shot[1]:
 			await world.go_to_region(shot[1])
 		GameClock.paused = true

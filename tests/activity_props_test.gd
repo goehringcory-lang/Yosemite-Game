@@ -6,7 +6,8 @@ extends Node
 ## nothing in bed or for the Native characters), and then in the world that
 ## the Camp 4 fire's ring faces the fire with something in hand, that gear
 ## is set down beside someone at work, and that walkers after dark carry a
-## lit lantern.
+## lit lantern. Zach Jones sets out his decks outside Vogelsang after dark,
+## until ten, while the camp's open.
 ## Run: godot --headless --path . res://tests/activity_props_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	GameClock.paused = true
 	test_pick()
 	test_extras()
+	test_dj()
 	await test_world()
 	SaveManager.delete_save()
 	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
@@ -90,6 +92,57 @@ func test_extras() -> void:
 			check(entry.get("doing", "") == "" or Routines.ACTIVITIES.has(entry.doing), "extras: %s in %s does something known" % [who, region_id])
 		if region:
 			region.free()
+
+
+## Zach Jones at his decks outside Vogelsang: the decks set out in front of
+## him (no lantern: they glow), out only after dark, packed up at ten, and
+## only while the camp's open.
+func test_dj() -> void:
+	var at_work: Dictionary = ActivityProps.pick("visitor_zach_jones", "work", 21 * 60, false)
+	check(at_work.ground == P.DJ_DECKS and at_work.held == P.NONE, "Zach: decks set out, nothing in hand after dark")
+	check(ActivityProps.is_ground(P.DJ_DECKS), "the decks stand on the ground")
+	var home := Vector2(100, 100)
+	check(ActivityProps.gear_spot("Extra_visitor_zach_jones_camp", home, P.DJ_DECKS) == home + Vector2(0, ActivityProps.DECKS_AHEAD), "the decks stand in front of him")
+	var entries := Extras.for_region("vogelsang").filter(func(e: Dictionary) -> bool: return e.who == "visitor_zach_jones")
+	check(entries.size() == 1, "Zach keeps his evenings at Vogelsang")
+	if entries.is_empty():
+		return
+	var entry: Dictionary = entries[0]
+	var zach := Extra.new()
+	zach.after_dark = entry.get("after_dark", false)
+	zach.camp = entry.get("camp", "")
+	var span := Extras.hours(entry.hours)
+	zach.out_from = span[0]
+	zach.out_until = span[1]
+	zach.seasons = entry.seasons.map(func(s: String) -> int: return Extras.SEASONS[s])
+	var season := GameClock.season
+	var day := GameClock.day
+	var minutes := GameClock.minutes
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 20
+	check(HighSierraCamps.is_open("vogelsang"), "Vogelsang's open on summer day 20")
+	var out_at := func(h: int, m: int) -> bool:
+		GameClock.minutes = h * 60 + m
+		return zach.keeps_hours()
+	check(not out_at.call(12, 0), "Zach isn't out at noon")
+	check(not out_at.call(20, 0), "nor at 8 PM in summer, while it's still light")
+	check(out_at.call(21, 15), "he's at his decks at 9:15 PM, after dark")
+	check(out_at.call(21, 55), "still playing at 9:55 PM")
+	check(not out_at.call(22, 0), "packed up by 10 PM")
+	check(not out_at.call(23, 30), "and gone for the night")
+	GameClock.season = GameClock.Season.FALL
+	GameClock.day = 3
+	check(out_at.call(20, 0), "in early fall it's dark sooner: out by 8 PM")
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 2
+	check(not HighSierraCamps.is_open("vogelsang") and not out_at.call(21, 15), "not before the camp opens for the summer")
+	GameClock.season = GameClock.Season.WINTER
+	GameClock.day = 10
+	check(not out_at.call(19, 0), "not in winter")
+	zach.free()
+	GameClock.season = season
+	GameClock.day = day
+	GameClock.minutes = minutes
 
 
 func _npc(region: Node, id: String) -> NPC:

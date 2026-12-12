@@ -187,6 +187,13 @@ const LOOKS := {
 		"top": "4a6a8a", "top_style": "shirt", "bottom": "8a6a4a", "pack": "frame_pack", "pack_color": "c8a030",
 		"carry": ["stick"],
 	},
+	# Zach Jones, who DJs outside Vogelsang High Sierra Camp after dark (till
+	# ten): headphones on, a warm jacket for 10,300 ft, white sneakers.
+	"visitor_zach_jones": {
+		"skin": SKIN_FAIR, "hair": "5a3a22", "hat": "headphones",
+		"hat_color": "26262c", "hat_band": "3a3a46",
+		"top": "3a4a6a", "top_style": "jacket", "top2": "2a3448", "bottom": "3a3a42", "shoes": "e8e4dc",
+	},
 	"visitor_dirtbag": {
 		"skin": SKIN_FAIR, "hair": "a8783a", "hair_style": "long", "hat": "headband", "hat_color": "c83a3a",
 		"top": "e0d8c0", "top_style": "stripes", "top2": "4a6a9a", "bottom": "e8e0c8", "carry": ["rope", "chalk_bag"],

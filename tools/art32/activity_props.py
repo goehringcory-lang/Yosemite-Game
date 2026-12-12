@@ -1,7 +1,8 @@
 """Small things people hold or set down while they go about their day
 (ActivityProps): a tin mug, a book, a clipboard, a plate, a field notebook,
 a tray of loaves, a lantern, a guitar, a roasting stick, a rope coiled on a
-tarp, a rack laid out on a tarp, a camera on its tripod and an easel.
+tarp, a rack laid out on a tarp, a camera on its tripod, an easel, a camp
+pot on the coals, a chopping block, and a DJ's decks on a draped table.
 
     python3 tools/art32/activity_props.py
 
@@ -36,7 +37,94 @@ INK = {
     "r": "b3362b",  # red: rope, book cloth
     "p": "6f5aa6",  # lupine: a cam's sling
     "G": "437f45",  # pine green: notebook, meadow
+    "k": "2b2a30",  # darkest granite: vinyl
+    "N": "15141c",  # night: cloth folds
+    "c": "63b3c6",  # glacier blue: a DJ's lights
+    "C": "9fd8d9",  # pale glacier blue
+    "P": "d47a9b",  # shooting star pink: a record label
 }
+
+
+def dj_decks() -> list[str]:
+    """Two turntables and a mixer on a folding table draped in dark cloth
+    (Zach Jones's, outside Vogelsang): records with a red and a pink label,
+    the tone arms, the mixer's blue lights, "ZJ" on the cloth."""
+    w, h = 30, 24
+    g = [["." for _ in range(w)] for _ in range(h)]
+
+    def put(x: int, y: int, ch: str) -> None:
+        if 0 <= x < w and 0 <= y < h:
+            g[y][x] = ch
+
+    # the table top, seen from a little above: deck bodies on it
+    for y in range(0, 8):
+        for x in range(1, 29):
+            put(x, y, "g" if y < 6 else "m")
+    for x in range(2, 28):
+        put(x, 0, "o")
+    for y in range(1, 8):
+        put(0 if y > 0 else 1, y, "o")
+        put(29, y, "o")
+    put(1, 0, "o")
+    put(28, 0, "o")
+    # two platters, a record on each
+    for cx, label in ((7, "r"), (22, "P")):
+        for y in range(1, 7):
+            for x in range(cx - 5, cx + 6):
+                dx = (x - cx) / 5.4
+                dy = (y - 3.5) / 2.9
+                if dx * dx + dy * dy <= 1.0:
+                    put(x, y, "k")
+        put(cx - 3, 2, "m")
+        put(cx - 2, 2, "m")
+        put(cx, 3, label)
+        put(cx + 1, 3, label)
+        put(cx, 4, label)
+        put(cx + 1, 4, label)
+        # the tone arm, resting on the record
+        put(cx + 5, 1, "l")
+        put(cx + 5, 2, "l")
+        put(cx + 4, 3, "l")
+        put(cx + 3, 4, "w")
+    # the mixer between them: lights and two faders
+    for y in range(1, 7):
+        for x in range(13, 17):
+            put(x, y, "n")
+    put(13, 1, "c")
+    put(14, 1, "C")
+    put(15, 1, "c")
+    put(16, 1, "P")
+    put(14, 3, "w")
+    put(16, 4, "w")
+    put(13, 5, "c")
+    put(16, 5, "C")
+    # the front lip of the table catches the light
+    for x in range(1, 29):
+        put(x, 7, "l")
+    # the cloth hanging to the ground, with folds
+    for y in range(8, 22):
+        put(1, y, "o")
+        put(28, y, "o")
+        for x in range(2, 28):
+            put(x, y, "N" if x in (5, 24) and y > 9 else "n")
+    for x in range(1, 29):
+        put(x, 21, "o")
+    # "ZJ" on the cloth
+    z = ["www", "..w", ".w.", "w..", "www"]
+    j = ["www", "..w", "..w", "w.w", ".w."]
+    for i, row in enumerate(z):
+        for k, ch in enumerate(row):
+            if ch == "w":
+                put(10 + k, 12 + i, "C")
+    for i, row in enumerate(j):
+        for k, ch in enumerate(row):
+            if ch == "w":
+                put(16 + k, 12 + i, "C")
+    # the table's legs under the cloth
+    for y in (22, 23):
+        for x in (3, 26):
+            put(x, y, "o")
+    return ["".join(r) for r in g]
 
 # name, "held" or "ground", rows
 PROPS = [
@@ -212,6 +300,7 @@ PROPS = [
         ".B.obdbbbdbbo.B.",
         "...oooooooooo...",
     ]),
+    ("dj_decks", "ground", dj_decks()),
 ]
 
 
