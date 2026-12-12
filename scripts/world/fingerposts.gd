@@ -166,7 +166,8 @@ static func arm_of(region: Region, way: Node) -> Dictionary:
 				miles = float(step.miles)
 				break
 	var closure := str(way.get("closure")) if way.get("closure") != null else ""
-	var closed := closure != "" and not Park.is_open(closure)
+	# a way the snow has shut still lets you out of the high country
+	var closed := closure != "" and not Park.is_open(closure) and not HighCountry.snow_lets_out(region.region_id, to)
 	if way is RegionDoor and not (way as RegionDoor).is_unlocked():
 		closed = true
 	return {"to": to, "name": name, "trail": trail, "miles": miles, "closed": closed, "drive": drive, "dir": Vector2.UP}

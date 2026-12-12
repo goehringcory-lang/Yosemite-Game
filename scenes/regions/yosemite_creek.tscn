@@ -1160,6 +1160,7 @@ label = "Trail to Ten Lakes, 6.4 miles"
 target_region = "ten_lakes"
 target_spawn = "yosemite_creek_trail"
 minutes = 130
+closure = "tioga_road"
 
 [node name="YosemiteCreekTrail" parent="Entities" unique_id=1720558843 instance=ExtResource("17_btjyr")]
 position = Vector2(1136, 1264)

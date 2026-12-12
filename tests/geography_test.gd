@@ -148,7 +148,9 @@ func _check_closures() -> void:
 	Park.unlocked_hubs = {"glacier_point": true, "tuolumne_meadows": true}
 	GameClock.season = GameClock.Season.WINTER
 	var winter := TravelNet.route("white_wolf", "tenaya_lake")
-	check(not winter.steps.any(func(step: Dictionary) -> bool: return step.mode == "drive") if not winter.is_empty() else true,
+	# (the snow lets you drive down and out west, never on east: no drive
+	# ends in the high country)
+	check(not winter.steps.any(func(step: Dictionary) -> bool: return step.mode == "drive" and HighCountry.is_high(step.to)) if not winter.is_empty() else true,
 			"in winter the Tioga Road is shut east of White Wolf (only a long hike: %s)" % winter.get("via", "none"))
 	check(not TravelNet.route("yosemite_village", "crane_flat").is_empty(), "but Big Oak Flat Road up to Crane Flat stays open")
 	var badger := TravelNet.route("yosemite_village", "badger_pass")

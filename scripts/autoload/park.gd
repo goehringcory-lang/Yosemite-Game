@@ -144,8 +144,11 @@ func legs_from(hub_id: String) -> Array[Dictionary]:
 		var destination: String = route.b if forward else route.a
 		var locked := not is_hub_unlocked(destination)
 		var reason := get_hub(destination).locked_hint if locked else ""
+		# the snow that shuts a road keeps people out, never in: from
+		# Tuolumne the drive down stays open (HighCountry.snow_lets_out)
+		var leaving := HighCountry.snow_lets_out(_arrival_of(hub_id), _arrival_of(destination))
 		for closure: String in route.closures:
-			if reason == "" and not is_open(closure):
+			if reason == "" and not is_open(closure) and not leaving:
 				reason = SEASONAL[closure].why
 		var path: Array[Vector2] = []
 		for point: Array in route.path:
@@ -252,7 +255,7 @@ func _road_steps(node: String) -> Array[Dictionary]:
 		if not forward and road.b != node:
 			continue
 		var to: String = road.b if forward else road.a
-		if str(road.get("closure", "")) != "" and not is_open(road.closure):
+		if str(road.get("closure", "")) != "" and not is_open(road.closure) and not HighCountry.snow_lets_out(node, to):
 			continue
 		var hub := _hub_of(to)
 		if hub != "" and not is_hub_unlocked(hub):
@@ -278,6 +281,12 @@ func _route_by_id(id: String) -> Dictionary:
 		if route.id == id:
 			return route
 	return {}
+
+
+## Where [param hub_id]'s drives arrive (its arrival region, or itself).
+func _arrival_of(hub_id: String) -> String:
+	var hub := get_hub(hub_id)
+	return hub.arrival_region if hub != null and hub.arrival_region != "" else hub_id
 
 
 ## Is [param region_id] where some hub's drives arrive?

@@ -83,18 +83,21 @@ func test_trails(world: Node) -> void:
 	check(world.region.region_id == "ten_lakes" and GameClock.minutes - before >= 190, "walking it reaches the Ten Lakes basin (%d min)" % (GameClock.minutes - before))
 	var down := _door(world, "YosemiteCreekTrail")
 	check(down != null and down.target_region == "yosemite_creek" and down.closure == "tioga_road", "the trail down to the Tioga Road at Yosemite Creek")
+	# Caught up here by the first snow, the way down still goes (the snow
+	# keeps people out, never in: HighCountry.snow_lets_out)...
 	GameClock.season = GameClock.Season.WINTER
-	down.interact(world.player)
-	await get_tree().process_frame
-	check(world.region.region_id == "ten_lakes", "and it won't take you down to a snowed-in road in winter")
-	GameClock.season = GameClock.Season.SUMMER
 	GameClock.minutes = 8 * 60
 	down.interact(world.player)
 	await _wait_region(world, "yosemite_creek")
-	check(world.region.region_id == "yosemite_creek", "in summer it comes down to the Ten Lakes trailhead")
+	check(world.region.region_id == "yosemite_creek", "it comes down to the Ten Lakes trailhead, even once the snow has shut the road")
 	var up := _door(world, "TenLakesTrail")
-	check(up != null and up.target_region == "ten_lakes" and up.target_spawn == "yosemite_creek_trail" and up.minutes == 130,
-		"the trailhead's trail climbs to Ten Lakes (130 min)")
+	check(up != null and up.target_region == "ten_lakes" and up.target_spawn == "yosemite_creek_trail" and up.minutes == 130 and up.closure == "tioga_road",
+		"the trailhead's trail climbs to Ten Lakes (130 min, shut with the road)")
+	# ...but the way up into the backcountry doesn't
+	up.interact(world.player)
+	await get_tree().process_frame
+	check(world.region.region_id == "yosemite_creek", "and in winter it won't take you up into the snow")
+	GameClock.season = GameClock.Season.SUMMER
 	var falls := _door(world, "YosemiteCreekTrail")
 	check(falls != null and falls.target_region == "yosemite_point" and falls.target_spawn == "yosemite_creek_trail" and falls.minutes == 200,
 		"the Yosemite Creek trail leaves south for the top of the falls (200 min)")
