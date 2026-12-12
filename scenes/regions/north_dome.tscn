@@ -1323,6 +1323,14 @@ monitoring = false
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_c70vf")
 
+[node name="PorcupineCreekTrail" parent="Entities" unique_id=1333613701 instance=ExtResource("15_tdgnj")]
+position = Vector2(2320, 72)
+label = "Porcupine Creek Trail, north to the Tioga Road at Porcupine Flat"
+target_region = "yosemite_creek"
+target_spawn = "porcupine_trail"
+minutes = 150
+closure = "tioga_road"
+
 [node name="PorcupineSign" type="StaticBody2D" parent="Entities" unique_id=1333613638]
 position = Vector2(2448, 128)
 collision_mask = 0
@@ -6576,6 +6584,9 @@ position = Vector2(80, 976)
 
 [node name="snow_creek_trail" type="Marker2D" parent="Markers" unique_id=1895319774]
 position = Vector2(3536, 688)
+
+[node name="porcupine_trail" type="Marker2D" parent="Markers" unique_id=1333613702]
+position = Vector2(2288, 128)
 
 [node name="north_dome" type="Marker2D" parent="Markers" unique_id=587848913]
 position = Vector2(2576, 1616)

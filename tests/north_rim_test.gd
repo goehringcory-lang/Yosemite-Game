@@ -95,6 +95,21 @@ func _check_scenes() -> void:
 		var target := (load("res://scenes/regions/%s.tscn" % pair[2]) as PackedScene).instantiate() as Region
 		check(target.get_spawn(pair[3]) != null, "%s has the %s spawn" % [pair[2], pair[3]])
 		target.free()
+	# The trails the rim's signs point to on the Tioga Road, both ways: the
+	# Porcupine Creek Trail from North Dome and the El Capitan Trail from
+	# Eagle Peak (their Tioga Road ends are laid over those areas' scenes).
+	for pair: Array in [["north_dome", "PorcupineCreekTrail", "yosemite_creek", "porcupine_trail"],
+			["yosemite_creek", "PorcupineCreekTrail", "north_dome", "porcupine_trail"],
+			["eagle_peak", "ElCapitanTrail", "crane_flat", "el_capitan_trail"],
+			["crane_flat", "ElCapitanTrail", "eagle_peak", "el_capitan_trail"]]:
+		var from := _with_story(pair[0])
+		var door := from.find_child(pair[1], true, false) as RegionDoor
+		check(door != null and door.target_region == pair[2] and door.target_spawn == pair[3] and door.minutes > 0,
+			"%s's %s leads to %s" % pair.slice(0, 3))
+		from.queue_free()
+		var to := _with_story(pair[2])
+		check(to.get_spawn(pair[3]) != null, "%s has the %s spawn" % [pair[2], pair[3]])
+		to.queue_free()
 	check("yosemite_point" in Discoveries.VIEWPOINTS and "eagle_peak" in Discoveries.VIEWPOINTS,
 		"Yosemite Point and Eagle Peak look over the whole Valley")
 
@@ -141,3 +156,13 @@ func _wait_region(world: Node, expected: String) -> void:
 		await get_tree().process_frame
 		if not world._busy and world.region and world.region.region_id == expected:
 			break
+
+
+## Region [param id] with its story overlays laid over it, as the world sets
+## it up (some trail doors and their spots live in the overlays).
+func _with_story(id: String) -> Region:
+	var region := (load("res://scenes/regions/%s.tscn" % id) as PackedScene).instantiate() as Region
+	add_child(region)
+	StoryContent.attach(region)
+	remove_child(region)
+	return region

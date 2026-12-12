@@ -45,6 +45,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_a.png" id="flora_tree_western_white_pine_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_western_white_pine_b.png" id="flora_tree_western_white_pine_b"]
 [ext_resource type="Texture2D" uid="uid://cds7lag31yi32" path="res://assets/sprites/trail_signs/eagle_peak__OnWestSign.png" id="ts1"]
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="rd_elcap"]
 [ext_resource type="Texture2D" uid="uid://d2s1arklf2rnb" path="res://assets/sprites/trail_signs/eagle_peak__TrailPostSpur.png" id="ts2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2uhcy"]
@@ -1307,6 +1308,14 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Entities/MeadowsSign/Hitbox" unique_id=1022036831]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_6rgc6")
+
+[node name="ElCapitanTrail" parent="Entities" unique_id=1460217731 instance=ExtResource("rd_elcap")]
+position = Vector2(200, 976)
+label = "El Capitan Trail, west past El Capitan to Tamarack Flat and the Tioga Road"
+target_region = "crane_flat"
+target_spawn = "el_capitan_trail"
+minutes = 240
+closure = "tioga_road"
 
 [node name="OnWestSign" type="StaticBody2D" parent="Entities" unique_id=1049965212]
 position = Vector2(240, 928)
@@ -6347,6 +6356,9 @@ position = Vector2(2832, 592)
 
 [node name="spur" type="Marker2D" parent="Markers" unique_id=1608038771]
 position = Vector2(2192, 784)
+
+[node name="el_capitan_trail" type="Marker2D" parent="Markers" unique_id=1460217732]
+position = Vector2(272, 1008)
 
 [node name="Places" type="Node2D" parent="." unique_id=1950658526]
 
