@@ -49,6 +49,14 @@ uniform float snowy : hint_range(0.0, 1.0) = 0.0;
 // Lightning: for a moment everything not already lit by a lamp is thrown
 // into cold white light.
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
+// A big fire going up (GreaseBomb): for a few seconds everything round it is
+// lit warm by it, the brighter the nearer, and the night air over it glows.
+// [fire_pos] is where its heart is on screen (UV), [fire_reach] how far its
+// light carries (a share of the screen's height).
+uniform float fire_light : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 fire_pos = vec2(0.5);
+uniform float fire_reach = 0.8;
+uniform vec3 fire_color : source_color = vec3(1.0, 0.62, 0.3);
 
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -92,7 +100,7 @@ void fragment() {
 	float base_lum = 0.0;
 	float base_sat = 0.0;
 	float lit = 0.0;
-	if (pale_light || low || high || alpenglow > 0.0 || gloom > 0.0 || night > 0.0 || storm > 0.0 || flash > 0.0) {
+	if (pale_light || low || high || alpenglow > 0.0 || gloom > 0.0 || night > 0.0 || storm > 0.0 || flash > 0.0 || fire_light > 0.0) {
 		base = c / max(tint, vec3(0.05));
 		base_lum = luma(base);
 		base_sat = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b));
@@ -277,6 +285,22 @@ void fragment() {
 	if (flash > 0.0) {
 		vec3 struck = mix(vec3(luma(base)), base, 0.45) * vec3(0.86, 0.92, 1.0) * 0.9 + vec3(0.03, 0.035, 0.05);
 		g = mix(g, max(g, struck), flash * (1.0 - lit));
+	}
+
+	// A fireball's light: what's near it takes its own colour back, warm, as
+	// in a lamp's pool (cliffs, trees, tents and faces alike), falling off
+	// with distance; and the smoke and night air round it glow orange.
+	if (fire_light > 0.0) {
+		vec2 fd = (SCREEN_UV - fire_pos) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0) / max(fire_reach, 0.001);
+		float fr2 = dot(fd, fd);
+		float fall = fire_light / (1.0 + fr2 * 7.0) * (1.0 - smoothstep(0.55, 1.0, sqrt(fr2)));
+		vec3 by_fire = base * fire_color * 1.3;
+		g = mix(g, max(g, by_fire), clamp(fall, 0.0, 1.0) * (1.0 - lit));
+		g += fire_color * fire_light * 0.14 * exp(-fr2 * 8.0);
+		// the flames and the fireball keep the colours they're drawn in
+		// (the night's silver turned its cooling reds pink)
+		float fiery = smoothstep(0.12, 0.3, c.r - c.b) * smoothstep(0.25, 0.45, c.r);
+		g = mix(g, c * vec3(1.04, 0.98, 0.9), fiery * smoothstep(0.0, 0.15, fire_light) * exp(-fr2 * 2.5));
 	}
 
 	vec2 d = (SCREEN_UV - 0.5) * vec2(1.0, 0.78);
