@@ -8,7 +8,9 @@ extends Control
 ## nearby you haven't found (see Discoveries). They make the separate areas
 ## read as one valley you can head across, and give a reason to walk on.
 ##
-## The HUD adds one. Settings.wayfinding turns them off. They hide under
+## The HUD adds one. Settings.wayfinding turns them off, and with the
+## Compass on they stay away and show on its strip instead (Compass reads
+## _landmarks and _unknowns). They hide under
 ## menus and conversations, like the rest of the HUD.
 
 ## Landmark -> real longitude/latitude (x/y), roughly the summit or the
@@ -79,7 +81,8 @@ func _process(delta: float) -> void:
 		_world = get_tree().get_first_node_in_group("world")
 	var hud := _hud
 	var world := _world
-	var shown: bool = Settings.wayfinding and world != null and hud != null and not hud.is_covered() \
+	# with the Compass on, its strip carries these marks instead
+	var shown: bool = Settings.wayfinding and not Compass.active() and world != null and hud != null and not hud.is_covered() \
 			and _outdoors(world) and not _hud_talking(hud)
 	var prev_alpha := _alpha
 	_alpha = move_toward(_alpha, 1.0 if shown else 0.0, delta * 3.0)

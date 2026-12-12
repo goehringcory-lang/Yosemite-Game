@@ -107,6 +107,10 @@ static var camera_moves := true
 ## Small signs at the screen's edge point toward the great landmarks and
 ## the parts of the Valley you haven't found yet (see Wayfinding).
 static var wayfinding := true
+## A small compass across the top of the screen outdoors, with the tracked
+## pin, nearby signposts, places and landmarks on it (see Compass). Needs
+## wayfinding; while it shows, the signs at the screen's edge stay away.
+static var compass := true
 ## A region's name crosses the screen the first time you arrive (see ArrivalTitle).
 static var arrival_titles := true
 ## Volume of everything, of one-shot sounds (steps, climbing, menus), and of
@@ -253,6 +257,7 @@ static func load_settings() -> void:
 	screen_shake = bool(config.get_value("display", "screen_shake", screen_shake))
 	camera_moves = bool(config.get_value("display", "camera_moves", camera_moves))
 	wayfinding = bool(config.get_value("display", "wayfinding", wayfinding))
+	compass = bool(config.get_value("display", "compass", compass))
 	arrival_titles = bool(config.get_value("display", "arrival_titles", arrival_titles))
 	master_volume = clampi(int(config.get_value("audio", "master", master_volume)), 0, MAX_VOLUME)
 	effects_volume = clampi(int(config.get_value("audio", "effects", effects_volume)), 0, MAX_VOLUME)
@@ -299,6 +304,7 @@ static func save() -> Error:
 	config.set_value("display", "screen_shake", screen_shake)
 	config.set_value("display", "camera_moves", camera_moves)
 	config.set_value("display", "wayfinding", wayfinding)
+	config.set_value("display", "compass", compass)
 	config.set_value("display", "arrival_titles", arrival_titles)
 	config.set_value("audio", "master", master_volume)
 	config.set_value("audio", "effects", effects_volume)
@@ -392,6 +398,7 @@ static func reset_defaults() -> void:
 	screen_shake = true
 	camera_moves = true
 	wayfinding = true
+	compass = true
 	arrival_titles = true
 	master_volume = 8
 	effects_volume = MAX_VOLUME

@@ -12,7 +12,9 @@ extends Control
 ## laid edge to edge. Reaching a tracked area or hub stops tracking it.
 ##
 ## The HUD adds one. It follows the Signposts setting (Settings.wayfinding)
-## and hides under menus and conversations like the rest of the HUD.
+## and hides under menus and conversations like the rest of the HUD. With
+## the Compass on, the compass names the target and points the way, and this
+## draws only the pin over the spot once it's in view.
 
 ## Seconds between working out where the sign goes.
 const REFRESH := 0.15
@@ -86,6 +88,12 @@ func _process(delta: float) -> void:
 			dirty = true
 	if dirty:
 		queue_redraw()
+
+
+## The sign as last worked out: {text, via, world (where it points, global),
+## goal, on_screen, ...}, or {}. The Compass reads it for its gold pin.
+func current() -> Dictionary:
+	return _sign
 
 
 ## Where the sign goes now, for the player in [param world]: a Dictionary
@@ -469,6 +477,12 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var at: Vector2 = (_sign.at as Vector2).round()
 	var on_screen: bool = _sign.on_screen
+	if Compass.active():
+		# the compass at the top names it and points the way; here only the
+		# pin bobbing over the spot when it's in view
+		if on_screen:
+			_draw_world_pin(at + Vector2(0, [0.0, -1.0, -2.0, -1.0][_phase]), _alpha)
+		return
 	var dir: Vector2 = _sign.dir
 	var text: String = _sign.text
 	var via: String = _sign.via
@@ -498,12 +512,7 @@ func _draw() -> void:
 	draw_string(font, box.position + Vector2(12, 17), via, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color(DIM, DIM.a * a))
 	if on_screen:
 		# a pin bobbing over the spot itself
-		var tip := at + Vector2(0, bob)
-		draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 1), tip + Vector2(-4, -6), tip + Vector2(4, -6)]), Color(RIM, a))
-		draw_circle(tip + Vector2(0, -7), 4.0, Color(RIM, a))
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-3, -6), tip + Vector2(3, -6)]), Color(GOLD, a))
-		draw_circle(tip + Vector2(0, -7), 3.0, Color(GOLD, a))
-		draw_rect(Rect2(tip + Vector2(-1, -9), Vector2(1, 1)), Color(INK, a))
+		_draw_world_pin(at + Vector2(0, bob), a)
 	else:
 		var side := Vector2(-dir.y, dir.x)
 		var tip := at + dir * 4.0
@@ -535,6 +544,15 @@ func _keep_clear() -> Array[Rect2]:
 		if is_instance_valid(control) and control.is_visible_in_tree() and control.modulate.a > 0.05 and control.get_global_rect().size.x < UiScale.SCREEN.x * 0.6:
 			clear.append(control.get_global_rect().grow(2.0))
 	return clear
+
+
+## The gold pin over a spot in view, its tip at [param tip].
+func _draw_world_pin(tip: Vector2, a: float) -> void:
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 1), tip + Vector2(-4, -6), tip + Vector2(4, -6)]), Color(RIM, a))
+	draw_circle(tip + Vector2(0, -7), 4.0, Color(RIM, a))
+	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-3, -6), tip + Vector2(3, -6)]), Color(GOLD, a))
+	draw_circle(tip + Vector2(0, -7), 3.0, Color(GOLD, a))
+	draw_rect(Rect2(tip + Vector2(-1, -9), Vector2(1, 1)), Color(INK, a))
 
 
 func _draw_pin_icon(at: Vector2, alpha: float) -> void:
