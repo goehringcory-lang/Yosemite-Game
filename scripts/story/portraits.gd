@@ -51,11 +51,11 @@ const EXTRA := {
 static var _names: Dictionary = {}
 static var _cache: Dictionary = {}
 static var _sheets: Dictionary = {}
-## Display name -> the color they're known by (CharacterData.color).
-static var _colors: Dictionary = {}
 ## Display names of people who keep FIRST_MOODS.
 static var _reviewed: Dictionary = {}
 static var _backdrops: Dictionary = {}
+## The color under every portrait's wash (see backdrop).
+const BACKDROP := Color("8a7a5a")
 
 
 ## The speaker's face in [param mood] (one of MOODS), or null. [param frame]
@@ -104,12 +104,13 @@ static func region(width: int, height: int, mood: String, frame := 0) -> Rect2:
 	return Rect2(index * side, 0, side, side)
 
 
-## A soft backdrop for the speaker's portrait, in a muted wash of the color
-## they're known by: lighter at the top, a dithered step between bands and
-## darker corners, so the face stands out against it.
-static func backdrop(speaker: String, size := 80) -> Texture2D:
-	_ensure_index()
-	var base: Color = _colors.get(speaker, Color("8a7a5a")) if speaker != "You" else Color("6a8a9a")
+## The backdrop behind every portrait: one warm wash, the same for everyone
+## (so the box reads as one piece of furniture from talk to talk), lighter at
+## the top, a dithered step between bands and darker corners, so the face
+## stands out against it. [param speaker] is kept for callers; it no longer
+## changes the color.
+static func backdrop(_speaker: String = "", size := 80) -> Texture2D:
+	var base := BACKDROP
 	var key := "%s:%d" % [base.to_html(), size]
 	if _backdrops.has(key):
 		return _backdrops[key]
@@ -206,6 +207,5 @@ static func _index(dir_path: String) -> void:
 		var data := load(dir_path + file) as CharacterData
 		if data and data.sprite_sheet and data.display_name != "":
 			_names[data.display_name] = data.sprite_sheet.resource_path.get_file().get_basename()
-			_colors[data.display_name] = data.color
 			if data.needs_tribal_review or data.id in REVIEWED:
 				_reviewed[data.display_name] = true
