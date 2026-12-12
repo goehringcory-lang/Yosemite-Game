@@ -1315,6 +1315,7 @@ godot --headless --path . res://tests/cast_test.tscn
 godot --headless --path . res://tests/data_refs_test.tscn   # every ID in the data files, scenes and scripts (quests, items, gear, shops, regions, finds, tales) points at something that exists
 godot --headless --path . res://tests/climb_access_test.tscn   # every climb can be walked to, at the foot of a wall
 godot --headless --path . res://tests/reach_everything_test.tscn   # everything you can press, and every press-book plant, can be walked to
+godot --headless --path . res://tests/walk_everywhere_test.tscn   # walks all of every area and room in the real world: no arrival spot inside something solid, no area split in two, every way out leads somewhere, and from home you can get everywhere and back in every season (tools/audit/walk_everywhere.gd: WALK_SEASON, WALK_HOUR, WALK_STORY, WALK_FAT, WALK_DUMP for other dates and pictures)
 godot --headless --path . res://tests/climb_test.tscn   # every route, every piece of gear
 godot --headless --path . res://tests/climb_checks_test.tscn   # the King Swing, nailing a pin, hauling the bag, a layback
 xvfb-run -a godot --path . res://tests/climb_screen_test.tscn   # plays all 14 on the real screen (needs a window)

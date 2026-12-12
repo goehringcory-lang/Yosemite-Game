@@ -24,7 +24,8 @@ TEST_TIMEOUT="${TEST_TIMEOUT:-300}"
 # transitions_test walks every exit in the park, so it grows with each new
 # area (289 s with 60-odd regions); it gets twice the time. So does the
 # climbing screen test: it draws on a software renderer, and on CI it took
-# anywhere from 184 s to 293 s, too close to the 300 s limit.
+# anywhere from 184 s to 293 s, too close to the 300 s limit. And
+# walk_everywhere_test, which walks all of every area and room (174 s alone).
 LONG_TEST_TIMEOUT="${LONG_TEST_TIMEOUT:-600}"
 
 # Parallel and sharded runs (both optional; the defaults behave as before):
@@ -44,7 +45,7 @@ run() {
 	shift
 	local start=$SECONDS
 	local limit="$TEST_TIMEOUT"
-	if [ "$name" = "transitions_test" ] || [ "$name" = "climb_screen_test" ]; then
+	if [ "$name" = "transitions_test" ] || [ "$name" = "climb_screen_test" ] || [ "$name" = "walk_everywhere_test" ]; then
 		limit="$LONG_TEST_TIMEOUT"
 	fi
 	local data="/tmp/yosemite_data/$name"

@@ -6363,7 +6363,7 @@ position = Vector2(80, 528)
 position = Vector2(3440, 976)
 
 [node name="yosemite_creek_trail" type="Marker2D" parent="Markers" unique_id=1668852458]
-position = Vector2(1616, 176)
+position = Vector2(1640, 176)
 
 [node name="overlook" type="Marker2D" parent="Markers" unique_id=1810149309]
 position = Vector2(1712, 1360)
