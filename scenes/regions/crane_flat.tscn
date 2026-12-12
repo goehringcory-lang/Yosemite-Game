@@ -8273,7 +8273,7 @@ shape = SubResource("RectangleShape2D_036ed")
 [node name="TiogaRoad" type="Area2D" parent="Exits" unique_id=553792509]
 position = Vector2(3840, 352)
 script = ExtResource("61_wwkjh")
-label = "Tioga Road"
+label = "Tioga Road, east to White Wolf"
 drive_to = "tuolumne_meadows"
 stop_region = "white_wolf"
 stop_spawn = "west"

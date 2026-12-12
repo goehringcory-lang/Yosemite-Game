@@ -14,7 +14,7 @@ The loops, in short:
 - **High Sierra Camp loop:** Tuolumne Meadows → Glen Aulin → May Lake → (May Lake Road, over the Tioga Road at Tenaya Lake's Sunrise trailhead, up past the Clouds Rest turnoff and the Sunrise Lakes) → Sunrise → Merced Lake → Vogelsang → Tuolumne Meadows, about 49 miles, walkable either way, every stretch walked on except the Sunrise Trail switchbacks between Tenaya Lake and Clouds Rest (a 70-minute trail post). `tests/guided_hikes_test.gd` walks every area's stretch on its trail ground, and Ranger Dick Ewart's guided group (`GuidedHikes`) hikes it in six days.
 - **John Muir Trail:** Happy Isles → Little Yosemite Valley → Sunrise → Cathedral Lakes → Tuolumne Meadows → Lyell Canyon → Donohue Pass.
 - **Tuolumne River:** Glen Aulin → Grand Canyon of the Tuolumne → Pate Valley → White Wolf.
-- **Tioga Road and its trails:** White Wolf ↔ Ten Lakes ↔ Yosemite Creek → Yosemite Point (top of the falls); Tenaya Lake → Snow Creek → Mirror Lake; Tenaya Lake → Clouds Rest → Little Yosemite Valley.
+- **Tioga Road and its trails:** White Wolf ↔ Ten Lakes ↔ Yosemite Creek → Yosemite Point (top of the falls); Ten Lakes → McGee Lake (round under Tuolumne Peak to the May Lake and Glen Aulin trail); Tenaya Lake → McGee Lake by Murphy Creek; Tenaya Lake → Snow Creek → Mirror Lake; Tenaya Lake → Clouds Rest → Little Yosemite Valley.
 - **North Rim:** Camp 4 → Yosemite Falls Trail → Yosemite Point, with Eagle Peak west and North Dome east, and North Dome → Snow Creek. North Dome and Eagle Peak also reach the Tioga Road: the Porcupine Creek Trail north from North Dome, and the El Capitan Trail west from Eagle Peak to Tamarack Flat, which come out on the road at Yosemite Creek and Crane Flat.
 
 ## Links
@@ -34,7 +34,9 @@ The loops, in short:
 | White Wolf | Ten Lakes | 190 min | by Lukens Lake to the Ten Lakes Trail |
 | Yosemite Creek (Tioga Rd) | Ten Lakes | 130 min | Ten Lakes Trail, 6.4 mi |
 | Yosemite Creek (Tioga Rd) | Yosemite Point | 200 min | Yosemite Creek Trail to the top of the falls |
-| White Wolf, Yosemite Creek, Tenaya Lake | each other | Tioga Road drive | Tioga Road |
+| Ten Lakes | McGee Lake | 200 min | east round under Tuolumne Peak to its junction with the May Lake and Glen Aulin trail, ~9 mi |
+| Tenaya Lake | McGee Lake | 70 min | Murphy Creek Trail from the north shore past the Polly Dome Lakes to its junction, ~3 mi (6.8 mi on to Glen Aulin) |
+| White Wolf, Yosemite Creek, Tenaya Lake | each other | Tioga Road drive (each road exit says which way and the next stop: "Tioga Road, east to Yosemite Creek") | Tioga Road |
 | Tenaya Lake | Tuolumne Meadows | seam | Tioga Road |
 | Tenaya Lake | May Lake HSC | seam | May Lake Road (old Tioga Road) + 1.2 mi trail |
 | Tenaya Lake | Clouds Rest | 70 / 60 min | Sunrise trailhead to the Sunrise Lakes / Clouds Rest junction, 2.5 mi |
@@ -98,7 +100,7 @@ miles.
 | Upper Long Meadow (`upper_long_meadow`) | Cathedral Lakes and Sunrise HSC | JMT from Cathedral Pass down Long Meadow, 3.4 mi, 100 min | Tresidder tarns, Columbia Finger's shoulder, Echo Lake in its basin (camp, fishing), Echo Creek, the view of Matthes Crest |
 | Fletcher Creek (`fletcher_creek`) | Vogelsang HSC and Merced Lake HSC | Fletcher Creek Trail, 5.5 mi, 128 min; Emeric Lake spur; Lewis Creek trail (a trail post over Vogelsang Pass) | Babcock Lake (a fading path), a tarn on the east bench, the dome's shoulder over the slides, Lewis Creek's meadow |
 | Echo Creek (`echo_creek`) | Sunrise HSC and Merced Lake HSC | Merced Lake Trail over the ridge and down the Cathedral Fork and Echo Creek to Echo Valley, then up the Merced, 8.5 mi, 145 min; trail posts west down the Merced and by the high trail to Little Yosemite Valley | a granite lookout under the ridge, a meadow across the Cathedral Fork, the confluence pools, tarns on a granite bench, the high trail's view over Echo Valley to Bunnell Point and the Clark Range, the Merced's slides below the lake |
-| McGee Lake (`mcgee_lake`) | Glen Aulin HSC and May Lake HSC | up out of the Tuolumne's canyon, along McGee Lake's north shore, across Cathedral Creek and up through lodgepole and red fir past the Murphy Creek and Ten Lakes junctions and Raisin Lake to May Lake, 8.6 mi, 137 min; the Murphy Creek (to Tenaya Lake) and Ten Lakes trails go on beyond the map | the slabs of McGee's dome, Cathedral Creek's pools, Polly Dome Lakes, tarns on a bench under Tuolumne Peak, Raisin Lake, a granite knob over Tenaya Lake |
+| McGee Lake (`mcgee_lake`) | Glen Aulin HSC and May Lake HSC | up out of the Tuolumne's canyon, along McGee Lake's north shore, across Cathedral Creek and up through lodgepole and red fir past the Murphy Creek and Ten Lakes junctions and Raisin Lake to May Lake, 8.6 mi, 137 min; trail posts at the map's east and west edges take the Murphy Creek Trail down to Tenaya Lake (70 min) and the Ten Lakes trail west to Ten Lakes (200 min) | the slabs of McGee's dome, Cathedral Creek's pools, Polly Dome Lakes, tarns on a bench under Tuolumne Peak, Raisin Lake, a granite knob over Tenaya Lake |
 | Sunrise Lakes (`sunrise_lakes`) | the Clouds Rest junction and Sunrise HSC | Sunrise Lakes Trail up to a flat saddle, along a ridge of white boulders, past the first lake's west shore, down past the second and up to the third, then up a ravine and over to Sunrise, 2.7 mi, 100 min | the second lake's cascading inlet, a tarn under Sunrise Mountain, the saddle's rim over Tenaya Canyon, the erratics on the ridge, the third lake's grassy flats (camp, fishing at all three lakes) |
 | Merced River (`merced_river`) | Little Yosemite Valley and Echo Creek | Merced River Trail up the north bank through fir and Jeffrey pine to Lost Valley and Bunnell Cascade, then onto the blasted ledge over the gorge and up the flats to Echo Valley, 5.9 mi, 170 min; a 20-minute trail post down the last stretch to Little Yosemite Valley's camp | Lost Valley's beach, the slabs by Bunnell Cascade, a look down into the gorge from the ledge, a tarn on a bench up the north wall, the river's upper slides |
 
@@ -151,9 +153,8 @@ come apart.
 - **Seams cost no extra clock**, so the 5.5 mi to Glen Aulin and the 3.5 mi
   to Cathedral Lakes pass in a few minutes. A corridor area (tools/hubs/
   build_corridor.gd) with `Region.walk_minutes` would fix that.
-- **Not in the game yet** (no area where they start): Ten Lakes over Tuolumne
-  Peak to May Lake, Tenaya Lake by Murphy Creek to Glen Aulin, Vogelsang Pass
-  and Lewis Creek to Merced Lake, Young Lakes.
+- **Not in the game yet** (no area where they start): Vogelsang Pass and
+  Lewis Creek to Merced Lake, Young Lakes.
 - **Porcupine Flat and Tamarack Flat have no area of their own.** The
   Porcupine Creek Trail comes out on the Tioga Road at the east end of
   Yosemite Creek, and the El Capitan Trail at the east end of Crane Flat;

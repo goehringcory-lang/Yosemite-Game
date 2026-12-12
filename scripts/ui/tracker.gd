@@ -280,7 +280,14 @@ static func _quickest(from: String, to: String) -> Dictionary:
 ## A hiker's minutes for one TravelNet way (see route).
 static func step_minutes(way: Dictionary) -> float:
 	match str(way.mode):
-		"trail", "road", "drive", "shuttle":
+		"trail":
+			# A trail that comes in partway along a long area (a wilderness
+			# section, like Murphy Creek joining the McGee Lake trail
+			# halfway) still leaves its walk on to an edge: half of it, on
+			# average. Without it, a route in by a side trail and out over
+			# the next seam looked quicker than the trail straight there.
+			return float(way.minutes) + TravelNet.walk_minutes_of(str(way.to)) * 0.5
+		"road", "drive", "shuttle":
 			return float(way.minutes)
 		"door":
 			return float(way.minutes)

@@ -2634,12 +2634,6 @@ size = Vector2(128, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_462i5"]
 size = Vector2(128, 32)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_rudk5"]
-size = Vector2(32, 128)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vh05k"]
-size = Vector2(32, 128)
-
 [node name="McGeeLake" type="Node2D" unique_id=1213271618]
 y_sort_enabled = true
 script = ExtResource("1_hrvnt")
@@ -13806,24 +13800,6 @@ target_spawn = "glen_aulin_trail"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToMayLake" unique_id=1319233101]
 shape = SubResource("RectangleShape2D_462i5")
-
-[node name="MurphyCreekTrail" type="Area2D" parent="Exits" unique_id=972948034]
-position = Vector2(3184, 3056)
-script = ExtResource("42_y1j4m")
-label = "Murphy Creek Trail, to Tenaya Lake"
-message = "The trail goes on past Polly Dome Lakes and down Murphy Creek, about three miles, to the Tioga Road at Tenaya Lake."
-
-[node name="Shape" type="CollisionShape2D" parent="Exits/MurphyCreekTrail" unique_id=1244242454]
-shape = SubResource("RectangleShape2D_rudk5")
-
-[node name="TenLakesTrail" type="Area2D" parent="Exits" unique_id=129228487]
-position = Vector2(16, 2832)
-script = ExtResource("42_y1j4m")
-label = "Trail to Ten Lakes"
-message = "The trail goes on west around under Tuolumne Peak and over to the Ten Lakes basin, about nine miles."
-
-[node name="Shape" type="CollisionShape2D" parent="Exits/TenLakesTrail" unique_id=781434325]
-shape = SubResource("RectangleShape2D_vh05k")
 
 [node name="CreekFordSpray" type="CPUParticles2D" parent="." unique_id=357616081]
 z_index = 6
