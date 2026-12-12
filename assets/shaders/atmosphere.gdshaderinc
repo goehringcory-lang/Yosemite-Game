@@ -29,8 +29,9 @@ uniform float vignette : hint_range(0.0, 1.0) = 0.22;
 // grey rock from a grey dusk.
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float golden : hint_range(0.0, 1.0) = 0.0;
-// How clear and bright the daylight colour is (the sunlit-colour step below;
-// 0 leaves the old, dustier grade). Atmosphere sets it per season.
+// Strength of the daylight palette, set per season. The focus follows the
+// player in viewport coordinates, including when the camera tilts up a wall.
+uniform vec2 player_uv = vec2(0.5);
 uniform float vivid : hint_range(0.0, 1.0) = 1.0;
 // How much the shade cools under a low, warm sun (0 leaves the old wash).
 uniform float low_sun : hint_range(0.0, 1.0) = 0.6;
@@ -99,9 +100,7 @@ void fragment() {
 		lit = smoothstep(1.15, 1.7, lum / tint_lum);
 	}
 
-	// Full daylight (the tint near white, no night): crisper, as the high sun
-	// gives hard light; the S-curve and the warm/cool split go a little
-	// further than in the soft light of morning and evening.
+	// Ease the contrast curve in full daylight to keep detail in the shade.
 	float mid = smoothstep(0.85, 0.97, tint_lum) * day;
 	// Bright skin (peach: red over green over blue, mid saturation) is kept
 	// out of the contrast curve and the warm split, which pushed lit faces to
@@ -110,7 +109,7 @@ void fragment() {
 	float skin_ratio = (c.g - c.b) / max(c.r - c.b, 0.001);
 	float skin = smoothstep(0.45, 0.62, luma(c)) * smoothstep(0.12, 0.2, skin_sat) * (1.0 - smoothstep(0.42, 0.55, skin_sat))
 		* step(c.g, c.r) * step(c.b, c.g) * smoothstep(0.3, 0.42, skin_ratio) * (1.0 - smoothstep(0.62, 0.78, skin_ratio));
-	vec3 g = mix(c, c * c * (3.0 - 2.0 * c), (0.18 + 0.1 * mid) * (1.0 - 0.7 * skin));
+	vec3 g = mix(c, c * c * (3.0 - 2.0 * c), (0.18 - 0.05 * mid) * (1.0 - 0.7 * skin));
 	vec3 tone = mix(cool, warm, smoothstep(0.15, 0.75, lum));
 	g = mix(g, g * tone * 1.04, (0.32 + 0.08 * mid) * (1.0 - 0.8 * skin));
 
@@ -129,40 +128,35 @@ void fragment() {
 		g = mix(g, base * tint_lum * vec3(0.9, 1.02, 1.24), pale * dusk * 0.7);
 	}
 
-	// Sunlit colour: in good daylight the valley's colours are clear and
-	// bright, not dusty. Quiet colours (olive grass, faded wood, dull roofs)
-	// gain the most; colours already loud, and near-greys (granite, paving,
-	// snow, white paint), are left nearly as they are, so the rock stays
-	// rock. Greens freshen toward the yellow-green of sunlit leaves, the
-	// midtones lift a little, and the shade keeps its own colour rather than
-	// going grey. Off at night, in storm light, and fading with the light at
-	// dawn and dusk, and softer in warm morning and evening light, which
-	// keeps its own cast (golden hour richens the colour on its own).
-	if (vivid > 0.0) {
-		float va = vivid * day * smoothstep(0.55, 0.85, tint_lum) * (1.0 - storm) * (1.0 - gloom * 0.8) * (1.0 - 0.5 * golden) * (1.0 - 0.5 * warmth);
-		if (va > 0.0) {
-			float hi = max(g.r, max(g.g, g.b));
-			float sat = hi - min(g.r, min(g.g, g.b));
-			float vl = luma(g);
-			float k = smoothstep(0.025, 0.1, sat) * (1.0 - smoothstep(0.3, 0.65, sat));
-			// pale and nearly colourless (paving, granite, sand in the sun,
-			// snow) stays as it was: the grade's warm light already colours it
-			k *= 1.0 - smoothstep(0.48, 0.62, vl) * (1.0 - smoothstep(0.2, 0.34, sat));
-			k *= 1.0 - 0.8 * skin;
-			vec3 vg = mix(vec3(vl), g, 1.0 + 0.7 * k);
-			// green things: fresher and a touch brighter, toward spring leaves
-			float leafy = smoothstep(0.015, 0.09, g.g - max(g.r, g.b) * 0.92) * k;
-			vg *= mix(vec3(1.0), vec3(1.03, 1.09, 0.88), leafy);
-			// warm earth (paths, bark, wood, roofs): a little more glow
-			float earthy = smoothstep(0.03, 0.12, g.r - g.b) * smoothstep(0.12, 0.2, sat) * (1.0 - smoothstep(0.42, 0.58, vl)) * (1.0 - leafy) * k;
-			vg *= mix(vec3(1.0), vec3(1.05, 1.01, 0.93), earthy);
-			// shade: deeper, cooler colour instead of grey
-			float dk = 1.0 - smoothstep(0.08, 0.34, vl);
-			vg = mix(vg, mix(vec3(luma(vg)), vg, 1.25) * vec3(0.96, 0.99, 1.08), dk * 0.5);
-			// sunny midtones, lifted without washing the highlights
-			vg += vg * (vec3(1.0) - vg) * 0.16;
-			g = mix(g, clamp(vg, vec3(0.0), vec3(1.0)), va);
-		}
+	// Group the sunlit colours into broad values. The grade works on a
+	// single sample so the pixel edges and the lettering on signs stay sharp.
+	float sunlight = vivid * day * smoothstep(0.52, 0.88, tint_lum)
+		* (1.0 - storm) * (1.0 - gloom) * (1.0 - 0.65 * warmth);
+	if (sunlight > 0.0) {
+		// Keep the player's surroundings in focus, even at the edge of a map.
+		vec2 delta = (SCREEN_UV - player_uv) * vec2(1.78, 1.0);
+		float focus = 1.0 - smoothstep(0.04, 0.38, length(delta));
+		float far_air = (1.0 - smoothstep(0.0, 0.46, SCREEN_UV.y)) * (1.0 - focus);
+		float value = luma(g);
+		float shade = 1.0 - smoothstep(0.16, 0.52, value);
+		// Quiet the yellows in green foliage, leaving the turquoise Merced
+		// and the gold of autumn outside the green ramp.
+		float leaf = smoothstep(0.01, 0.14, g.g - max(g.r, g.b));
+		vec3 paint = mix(vec3(value), g, 1.12 + 0.06 * focus - 0.17 * leaf);
+		paint *= mix(vec3(1.0), vec3(0.96, 1.01, 1.10), leaf);
+
+		// Cool skylight in the shade, warm reflected light on the ochre
+		// tread of paths. Lift midtones near the player without a white halo.
+		float earth = smoothstep(0.06, 0.2, g.r - g.b) * smoothstep(0.02, 0.1, g.g - g.b)
+			* (1.0 - smoothstep(0.12, 0.27, g.r - g.g));
+		paint = mix(paint, vec3(0.10, 0.19, 0.30), shade * 0.18);
+		paint += paint * (1.0 - paint) * vec3(1.0, 0.88, 0.59)
+			* (0.06 + 0.18 * earth + 0.24 * focus);
+		// Roll off bright stone, roofs and painted metal. Distant silhouettes
+		// lose contrast to blue air, less so in the clear high country.
+		paint -= max(paint - vec3(0.68), vec3(0.0)) * (0.36 - 0.16 * focus);
+		paint = mix(paint, vec3(0.61, 0.75, 0.88) * tint, far_air * (0.16 - 0.05 * alpine));
+		g = mix(g, paint, sunlight * (1.0 - 0.65 * skin));
 	}
 
 	// Blue hour: the minutes after sunset and before sunrise are dim but not

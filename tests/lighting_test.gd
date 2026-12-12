@@ -208,6 +208,11 @@ func test_shadows() -> void:
 	check(shadows._casters.size() > 200, "trees, rocks, plants and signs cast shadows (%d)" % shadows._casters.size())
 	check(world.player.get_node("Sprite") in shadows._casters, "the player casts a shadow")
 	check(shadows.visible and shadows._lean.x < -0.5, "morning shadows fall long to the west")
+	# Here the camera looks up at El Capitan, leaving the player low in the frame.
+	var grade := (world.get_node("Atmosphere").get_child(0) as ColorRect).material as ShaderMaterial
+	var focus: Vector2 = grade.get_shader_parameter("player_uv")
+	var feet: Vector2 = world.player.get_global_transform_with_canvas().origin / get_viewport().get_visible_rect().size
+	check(focus.distance_to(feet) < 0.08, "daylight focus stays with the player as the view tilts")
 	set_date(SUMMER, 14, 12)
 	await _frames(2)
 	check(shadows._lean.length() < 0.5 and shadows._lean.y < 0.0, "midday shadows are short and fall north")

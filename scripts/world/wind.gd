@@ -40,6 +40,8 @@ static var enabled := true
 static var _materials := {}
 ## Art path -> its lean, worked out once.
 static var _leans := {}
+## The subset of those textures with a canopy, for SunShadows.
+static var _canopies := {}
 
 var _strength := -1.0
 
@@ -92,14 +94,23 @@ static func lean_for(art: String) -> float:
 		if not _has_any(file, STIFF):
 			if _has_any(file, PLANTS):
 				lean = PLANT_LEAN
-			elif _has_any(file, GIANTS) and _has_any(file, TREES):
-				lean = GIANT_LEAN
 			elif _has_any(file, TREES):
-				var tex := load(art) as Texture2D
-				var height := tex.get_height() if tex else 128
-				lean = clampf(height * TREE_LEAN, TREE_LEAN_RANGE.x, TREE_LEAN_RANGE.y)
+				_canopies[art] = true
+				if _has_any(file, GIANTS):
+					lean = GIANT_LEAN
+				else:
+					var tex := load(art) as Texture2D
+					var height := tex.get_height() if tex else 128
+					lean = clampf(height * TREE_LEAN, TREE_LEAN_RANGE.x, TREE_LEAN_RANGE.y)
 	_leans[art] = lean
 	return lean
+
+
+## Use the same species as the wind for the gaps in a tree's shadow.
+static func has_canopy(art: String) -> bool:
+	if not _leans.has(art):
+		lean_for(art)
+	return _canopies.has(art)
 
 
 static func _has_any(file: String, words: Array) -> bool:
