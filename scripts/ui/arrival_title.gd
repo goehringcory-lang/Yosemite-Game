@@ -10,6 +10,7 @@ const TOP := 58.0
 const MAX_WIDTH := 440.0
 const TITLE_SIZES := [16, 14, 12, 10]
 const SUBTITLE_SIZE := 8
+const NOTE_SIZE := 7
 const CREAM := Color("f5eee0")
 const SUB := Color("e4ddcc")
 const DARK := Color("2a1b14")
@@ -20,6 +21,7 @@ const FADE_OUT := 0.6
 
 var _title := ""
 var _subtitle := ""
+var _note := ""
 var _title_size := 16
 var _rule := 0.0 # 0..1 how far the gold rule has grown
 var _tween: Tween
@@ -45,11 +47,14 @@ func set_covered(covered: bool) -> void:
 	self_modulate.a = 0.0 if covered else 1.0
 
 
-func show_title(title: String, subtitle: String) -> void:
+## [param note] is a small gold line under the subtitle ("Area 3 of 9 in
+## Tuolumne Meadows").
+func show_title(title: String, subtitle: String, note := "") -> void:
 	if _tween:
 		_tween.kill()
 	_title = title
 	_subtitle = subtitle
+	_note = note
 	var font := get_theme_default_font()
 	_title_size = TITLE_SIZES[-1]
 	for s: int in TITLE_SIZES:
@@ -96,6 +101,8 @@ func _draw() -> void:
 	# over snow and sunlit granite as well as over shade
 	var title_w := font.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, _title_size).x
 	var band_h := font.get_height(_title_size) + (font.get_height(SUBTITLE_SIZE) + 6.0 if _subtitle != "" else 2.0) + 10.0
+	if _note != "":
+		band_h += font.get_height(NOTE_SIZE) + 2.0
 	var band_w := minf(title_w + 64.0, UiScale.SCREEN.x)
 	for step in 3:
 		var inset := float(step) * 10.0
@@ -108,5 +115,9 @@ func _draw() -> void:
 	if half >= 1.0:
 		draw_rect(Rect2(cx - half - 1.0, rule_y - 1.0, half * 2.0 + 2.0, 3.0), DARK)
 		draw_rect(Rect2(cx - half, rule_y, half * 2.0, 1.0), GOLD)
+	var y := rule_y + 4.0
 	if _subtitle != "":
-		_draw_centered(font, _subtitle, rule_y + 4.0, SUBTITLE_SIZE, SUB)
+		_draw_centered(font, _subtitle, y, SUBTITLE_SIZE, SUB)
+		y += font.get_height(SUBTITLE_SIZE) + 2.0
+	if _note != "":
+		_draw_centered(font, _note, y, NOTE_SIZE, Color(GOLD, 0.95))

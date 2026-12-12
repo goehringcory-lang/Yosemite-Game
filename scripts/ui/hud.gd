@@ -382,7 +382,9 @@ func _on_gear_sent_to_camp(id: String, amount: int) -> void:
 
 ## Shows a region's name big across the screen (BotW-style), unless the
 ## Region titles setting is off. The small location banner steps aside.
-func show_arrival(title: String, subtitle: String) -> void:
+## [param note] is a third, smaller line: how much of that part of the park
+## you've explored (MapFog.tally_line).
+func show_arrival(title: String, subtitle: String, note := "") -> void:
 	if not Settings.arrival_titles or arrival_title == null:
 		return
 	# Arriving by a trip, the place is entered while the screen is still dark:
@@ -395,7 +397,7 @@ func show_arrival(title: String, subtitle: String) -> void:
 		if _location_tween:
 			_location_tween.kill()
 		location_panel.modulate.a = 0.0
-	arrival_title.show_title(title, subtitle)
+	arrival_title.show_title(title, subtitle, note)
 
 
 ## The location banner at the top of the screen.

@@ -55,6 +55,8 @@ func _process(delta: float) -> void:
 		_wait = REFRESH
 		_post = _nearest()
 		if _post:
+			if _post != _shown:
+				_read(_post)
 			_shown = _post
 	var want: bool = _post != null and Settings.wayfinding and _hud != null and not _hud.is_covered()
 	var before := _alpha
@@ -64,6 +66,21 @@ func _process(delta: float) -> void:
 		rect = Rect2()
 	if before != _alpha or (_shown and _alpha > 0.0):
 		queue_redraw()
+
+
+## Reading a post puts the places it names on the park map (MapFog.hear_of),
+## and says so once for the new ones.
+func _read(post: Fingerpost) -> void:
+	var ids: Array = []
+	for arm: Dictionary in post.arms:
+		ids.append(str(arm.get("to", "")))
+	var fresh := MapFog.hear_of(ids)
+	if fresh.is_empty() or _hud == null:
+		return
+	var names: Array = fresh.map(func(id: String) -> String: return MapFog.region_name(id))
+	if names.size() > 3:
+		names = names.slice(0, 2) + ["%d more" % (names.size() - 2)]
+	_hud.show_message("Added to your map: %s." % ", ".join(names))
 
 
 ## The post the player stands by, or null; puts down the posts first.
