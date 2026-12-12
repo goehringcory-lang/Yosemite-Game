@@ -1,8 +1,14 @@
 extends Node
-## Photographs every indoor region at SHOT_HOURS (default 12,21).
+## Photographs every indoor region at SHOT_HOURS (default 12,21), or only
+## SHOT_ROOMS, in SHOT_SEASON (0 spring .. 3 winter; default the new game's).
+## Files: <room>_<hour>.png, or <room>_s<season>_<hour>.png with a season.
 func _ready() -> void:
 	SaveManager.save_path = "user://indoor_tour_save.json"
 	SaveManager.delete_save()
+	var season := OS.get_environment("SHOT_SEASON")
+	if season != "":
+		GameClock.season = int(season)
+		GameClock.day = 20
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	await get_tree().process_frame
@@ -25,6 +31,7 @@ func _ready() -> void:
 			world.hud.visible = false
 			for i in 20:
 				await get_tree().process_frame
-			get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dir, id, h])
+			var tag := id if season == "" else "%s_s%s" % [id, season]
+			get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dir, tag, h])
 		print("shot ", id)
 	get_tree().quit()

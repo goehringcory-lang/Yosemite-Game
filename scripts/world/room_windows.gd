@@ -182,13 +182,16 @@ func _update() -> void:
 	# a second.
 	var hour := hour_override if hour_override >= 0.0 else snappedf(Sun.hour_now(), HOUR_STEP)
 	var weather := Weather.today()
-	var key := "%.3f %s" % [hour, weather]
+	# the snow lying outside, by the day (it settles through the day too)
+	var snow := snappedf(Seasons.snow_now(), 0.02)
+	var key := "%.3f %s %.2f" % [hour, weather, snow]
 	if key == _key:
 		return
 	_key = key
 	_state = light_at(hour, weather)
 	for sprite in _panes:
 		var mat := sprite.material as ShaderMaterial
+		mat.set_shader_parameter("snow", snow)
 		mat.set_shader_parameter("sky_top", _state.sky_top)
 		mat.set_shader_parameter("sky_mid", _state.sky_mid)
 		mat.set_shader_parameter("sky_low", _state.sky_low)
