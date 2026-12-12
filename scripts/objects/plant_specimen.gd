@@ -93,10 +93,12 @@ func interact(player: Player) -> void:
 	PickupPop.spawn(sprite, player)
 	Sound.play("discover", -2.0, 0.0)
 	var title := "Sketched: %s" if plant.get("protected", false) else "Pressed: %s"
-	var text := "%s · %s\n\n%s" % [plant.latin, Herbarium.rarity_name(plant), plant.note]
+	var text := "%s · %s" % [plant.latin, Herbarium.rarity_name(plant)]
 	if plant.get("protected", false):
 		text += "\n\n" + Herbarium.sketch_reason(plant)
-	hud.show_info(title % plant.name, "%s\n\nPress book: %d of %d." % [text, Herbarium.count(), Herbarium.total()])
+	# the new sheet, big, for a moment; the card under it keeps the count
+	hud.show_info(title % plant.name, "%s\n\nPress book: %d of %d." % [text, Herbarium.count(), Herbarium.total()], false)
+	PressingSheet.open_for(get_tree(), plant_id, [], true)
 	# the first few, a card shows where they go (Lessons)
 	if Herbarium.count() > 3:
 		Lessons.learn("press")

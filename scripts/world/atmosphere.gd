@@ -42,6 +42,7 @@ var _last_alpine := -1.0
 var _last_storm := -1.0
 var _last_snowy := -1.0
 var _last_flash := -1.0
+var _last_fire := -1.0
 var _last_glow := -1.0
 var _last_glow_threshold := -1.0
 ## The storm light now, eased toward Storm.dark() so a shower rolls in.
@@ -175,6 +176,23 @@ static func haze() -> float:
 	var afternoon := 0.5 + 0.5 * smoothstep(0.2, 0.75, Sun.arc())
 	var washed: float = 1.0 - maxf(Weather.rain_now(), Weather.snow_now())
 	return SEASON_HAZE[season] * _haze_roll * afternoon * washed
+
+
+## Lights the picture from a big fire for a moment (GreaseBomb): [param level]
+## 0..1, its heart at [param at] and its reach [param reach], in the
+## viewport's pixels, in [param color]. 0 puts it out.
+func set_fire_light(level: float, at: Vector2, reach: float, color: Color) -> void:
+	if level <= 0.0:
+		if _last_fire != 0.0:
+			_last_fire = 0.0
+			_mat.set_shader_parameter("fire_light", 0.0)
+		return
+	var size := get_viewport().get_visible_rect().size
+	_last_fire = level
+	_mat.set_shader_parameter("fire_light", level)
+	_mat.set_shader_parameter("fire_pos", at / size)
+	_mat.set_shader_parameter("fire_reach", reach / size.y)
+	_mat.set_shader_parameter("fire_color", color)
 
 
 ## The grey of a rain or snow day, and its lightning.

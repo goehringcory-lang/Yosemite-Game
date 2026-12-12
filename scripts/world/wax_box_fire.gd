@@ -19,13 +19,16 @@ extends Node2D
 ## burning low a while (SETTLE s). The third box of a night sends up a second
 ## puff after the first.
 
-## Region -> its camp's lit fire rings (nodes under Entities).
+## Region -> its camp's lit fire rings (nodes under Entities). The crew's
+## own fire out past the tents (CREW_RING, placed by CampLife) gets one too.
 const FIRES := {
 	"glen_aulin": ["BeachFireRing"],
 	"may_lake": ["FireRing"],
 	"sunrise_camp": ["CampFire"],
 	"merced_lake": ["CampfireRing"],
 }
+## The crew's evening fire a way out from camp, where it has one.
+const CREW_RING := "CrewFireRing"
 ## The fire is going from this hour until LIT_UNTIL (past midnight).
 const LIT_FROM := 20
 const LIT_UNTIL := 1
@@ -91,6 +94,10 @@ var _comp := Color.WHITE
 var _player: Player
 ## Ahead of the ring's own menu (Station) while the fire's going.
 var interact_priority := 1
+## The flames' size on top of a wax box's flare (a grease bomb going up).
+var flame_boost := Vector2.ONE
+## The cook's can of grease for this fire (GreaseBomb).
+var grease: GreaseBomb
 
 
 ## Puts a WaxBoxFire on each camp fire ring in [param region] (see FIRES).
@@ -102,7 +109,10 @@ static func attach(region: Node) -> Array[WaxBoxFire]:
 	var entities: Node = region.get_node_or_null("Entities")
 	if entities == null:
 		return out
-	for ring_name: String in FIRES[id]:
+	var rings: Array = FIRES[id].duplicate()
+	if entities.get_node_or_null(CREW_RING) != null:
+		rings.append(CREW_RING)
+	for ring_name: String in rings:
 		var ring := entities.get_node_or_null(ring_name) as Node2D
 		if ring == null or ring.get_node_or_null("WaxBoxFire") != null:
 			continue
@@ -111,6 +121,7 @@ static func attach(region: Node) -> Array[WaxBoxFire]:
 		fire.region_id = id
 		fire._fit(ring)
 		ring.add_child(fire)
+		GreaseBomb.attach_to(fire)
 		out.append(fire)
 	return out
 
@@ -172,6 +183,7 @@ func _ready() -> void:
 	_hitbox.add_child(shape)
 	add_child(_hitbox)
 	_refresh(true)
+	grease = get_node_or_null("GreaseBomb") as GreaseBomb
 
 
 func _make_light(light_name: String, at: Vector2, strength: float, radius: float) -> NightLight:
@@ -213,7 +225,7 @@ func refusal() -> String:
 		return "The fire's out. The crew lights it after supper."
 	if Weather.rain_now() > RAIN_STOP:
 		return "Not in this rain. The empty wax boxes are stacked under a tarp till it clears."
-	if _t >= 0.0:
+	if _t >= 0.0 or (grease and grease.is_going()):
 		return "Let this one burn down first."
 	if boxes_left() <= 0:
 		return "That's the last of tonight's empties. The cook will have more after tomorrow's supper."
@@ -235,7 +247,7 @@ func get_prompt() -> String:
 
 
 func interact(player: Player) -> void:
-	if is_flaring():
+	if is_flaring() or (grease and grease.is_going()):
 		return
 	var station := get_parent() as Station
 	var options: Array = ["Toss a wax box on the fire"]
@@ -253,11 +265,17 @@ func interact(player: Player) -> void:
 		prompt = "The cook passes you an empty wax box from tonight's supper. \"The mules hauled it nine miles. Seems only right to send it off properly.\""
 	else:
 		prompt = "The fire's settled. %s by the woodpile." % ("One empty wax box left" if boxes_left() == 1 else "%d empty wax boxes left" % boxes_left())
+	if grease and grease.can_throw():
+		# the night's big one first, while the can's still full
+		options.insert(0, "Throw the grease bomb")
+		prompt = grease.offer_line()
 	var choice := await box.choose(prompt, options)
 	var picked: String = options[choice] if choice >= 0 and choice < options.size() else "Leave"
 	box.close()
 	player.can_act = true
-	if picked == "Cook something":
+	if picked == "Throw the grease bomb":
+		grease.throw(player)
+	elif picked == "Cook something":
 		station.interact(player)
 	elif picked == "Toss a wax box on the fire":
 		toss(player)
@@ -349,7 +367,7 @@ func _refresh(first := false) -> void:
 	if lit == _lit and not first:
 		return
 	_lit = lit
-	visible = lit or _t >= 0.0
+	visible = lit or _t >= 0.0 or (grease != null and grease.is_going())
 	if _hitbox:
 		_hitbox.monitorable = lit
 
@@ -479,7 +497,7 @@ func _stepped(t: float) -> float:
 func _draw() -> void:
 	if not _lit and _t < 0.0:
 		return
-	var size := flame_scale(_t)
+	var size := flame_scale(_t) * flame_boost
 	var clock := _stepped(_clock)
 	if base_flame.x > 0.0:
 		# embers under the flames
