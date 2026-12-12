@@ -33,12 +33,33 @@ const LABEL_SIDE := {
 	"yosemite_valley": Vector2(-1, -1), "glacier_point": Vector2(1, 1), "el_portal": Vector2(1, 1),
 	"wawona": Vector2(1, 0), "tuolumne_meadows": Vector2(-1, -1),
 }
-const MAP_POS := Vector2(6, 7)
-## The window the park map shows through: wider than the picture, so zoomed
-## in it fills most of the screen; zoomed right out the picture sits in the
-## middle of it on bare parchment.
-const WINDOW := Vector2(316, 256)
-const INFO_RECT := Rect2(332, 7, 142, 256)
+## The park map fills the whole screen, edge to edge, the way an open-world
+## game's map does: the header (tabs, title) and footer (prompts) bands and
+## the info card float over it. MAP_POS and WINDOW are the part of the
+## screen left clear of them, where the cursor stays and the map centers;
+## the picture (and the brochure print around it) runs on under the rest.
+const MAP_POS := Vector2(0, 16)
+const WINDOW := Vector2(334, 240)
+const INFO_RECT := Rect2(338, 21, 138, 231)
+## The bands across the top and bottom of the screen.
+const HEADER := Rect2(0, 0, 480, 16)
+const FOOTER := Rect2(0, 256, 480, 14)
+## The park in colour at each zoom (1x..4x screen pixels per park map
+## pixel), and the brochure print the map starts as, which runs PRINT_PAD
+## map pixels on past the park map's edges (tools/map/park_art.py).
+const TERRAIN: Array[Texture2D] = [
+	preload("res://assets/map/park/terrain_1x.png"), preload("res://assets/map/park/terrain_2x.png"),
+	preload("res://assets/map/park/terrain_3x.png"), preload("res://assets/map/park/terrain_4x.png"),
+]
+const PRINT: Array[Texture2D] = [
+	preload("res://assets/map/park/print_1x.png"), preload("res://assets/map/park/print_2x.png"),
+	preload("res://assets/map/park/print_3x.png"), preload("res://assets/map/park/print_4x.png"),
+]
+const PRINT_PAD := Vector2(216, 24)
+const FOG_SHADER := preload("res://scripts/ui/park_map_fog.gdshader")
+## Seconds the map takes to fade in, and how far (UI pixels) the card slides.
+const OPEN_TIME := 0.16
+const CARD_SLIDE := 10.0
 const AREA_BOX := Rect2(6, 18, 468, 222)
 ## The picture of a shuttle stop's area (assets/map/stops, baked at twice
 ## this by tools/map/bake_stop_views.tscn, drawn at this on the 480x270 map).
@@ -86,6 +107,15 @@ const HERE_RED := Color("b3362b")
 const PARCHMENT_LIGHT := Color("f5eee0")
 const SIGN_GOLD_LIGHT := Color("f1cf6a")
 const SLATE_LIGHT := Color("235679")
+## The bands' and the area map's board, and the brass rule along them (the
+## menus' panel edge).
+const BAND := Color(0.082, 0.063, 0.055, 0.93)
+const BOARD := Color("1b1412")
+const BRASS := Color("b0925f")
+## The caption strip under the area map, one line.
+const CAPTION := Rect2(4, 241, 472, 14)
+## Miles across one park map pixel (east-west, at the park's middle).
+const MILES_PER_PIXEL := 0.75 * 69.17 * 0.7903 / 200.0
 ## Width of the wooden frame around a picture, in pixels.
 const FRAME_WIDTH := 4.0
 const WOOD_BEVEL := Color("92693d")
@@ -150,7 +180,12 @@ var _targets: Array[Dictionary] = []
 var _note_box: StyleBox
 ## The slim strip under the area map: the panels' dark board and gold edge,
 ## without the wood frame, which is too deep for it.
-var _strip_box: StyleBoxFlat
+var _strip_box: StyleBox
+## The menus' frame kit: the brass title tag, the recessed card, and the
+## carved frame portraits wear.
+var _title_box: StyleBox
+var _chip_box: StyleBox
+var _frame_box: StyleBox
 
 var _park_view: Control
 var _park_canvas: Control
@@ -189,6 +224,14 @@ var _parchment: ColorRect
 ## _trail_lines, worked out when the map opens.
 var _trails: Array = []
 var _park_layers: Control
+var _print_rect: TextureRect
+var _terrain_rect: TextureRect
+## The zoom whose pictures are showing.
+var _art_zoom := 0
+var _root: Control
+## The header and footer bands, the tabs and title, and the scale bar.
+var _chrome: Control
+var _open_tween: Tween
 var _fog_rect: TextureRect
 var _fog_version := -1
 var _base_image: Image
@@ -257,7 +300,20 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_refresh()
 	if not visible:
 		Sound.play("ui_open", -2.0)
+		_animate_open()
 	visible = true
+
+
+## The map fades up and its card slides in from the right, quickly, so it
+## doesn't blink on; input isn't held for it.
+func _animate_open() -> void:
+	if _open_tween and _open_tween.is_valid():
+		_open_tween.kill()
+	_root.modulate.a = 0.0
+	_info_panel.position.x = INFO_RECT.position.x + CARD_SLIDE
+	_open_tween = create_tween().set_parallel()
+	_open_tween.tween_property(_root, "modulate:a", 1.0, OPEN_TIME).set_ease(Tween.EASE_OUT)
+	_open_tween.tween_property(_info_panel, "position:x", INFO_RECT.position.x, OPEN_TIME + 0.04).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func is_open() -> bool:
@@ -510,11 +566,13 @@ func _refresh() -> void:
 	_acts_label.text = "\n".join(Array(hub.activities).map(func(a: String) -> String: return "• " + a))
 	_route_label.text = _route_text(hub)
 	_route_label.modulate = GOLD if _legs.has(_selected) and _legs[_selected].open else (TEXT if _selected == _hub_here else CLOSED)
+	_hint_label.visible = _tab == Tab.PARK
+	_area_hint.visible = _tab == Tab.AREA
 	var tab_hint := "[%s] Area" % _button("Tab")
 	if _travel:
 		_hint_label.text = "[%s] Choose   [%s] Travel   [%s] Close   %s" % [_button("Arrows"), _button("E"), _button("Esc"), tab_hint]
 	else:
-		_hint_label.text = "Travel from a map kiosk or a road out of the area.\n[%s] Choose   [%s] Close   %s" % [_button("Arrows"), _button("M"), tab_hint]
+		_hint_label.text = "[%s] Choose   %s   [%s] Close" % [_button("Arrows"), tab_hint, _button("M")]
 	_area_title.text = "" if not _view.is_empty() else "%s area map" % Park.get_hub(_hub_here).display_name
 	if _looking():
 		_refresh_look_info()
@@ -525,6 +583,7 @@ func _refresh() -> void:
 		_route_label.text = _road_text(hub)
 	_refresh_area_text()
 	_park_frame.queue_redraw()
+	_chrome.queue_redraw()
 	_park_canvas.queue_redraw()
 	_park_marker.queue_redraw()
 	_area_frame.queue_redraw()
@@ -565,8 +624,8 @@ func _on_device_changed() -> void:
 
 func _refresh_area_text() -> void:
 	if _view.is_empty():
-		_area_footer.text = "You are at %s.   [%s] Park map   [%s] Close" % [_here_name, _button("Tab"), _button("M")]
-		_area_hint.text = ""
+		_area_footer.text = "You are at %s." % _here_name
+		_area_hint.text = "[%s] Park map   [%s] Close" % [_button("Tab"), _button("M")]
 		return
 	var selected: Dictionary = _points[_cursor] if _cursor >= 0 else {}
 	var lines := ""
@@ -676,10 +735,13 @@ func _draw_park() -> void:
 		var width := font.get_string_size(hub.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 		var at := _park_label_at(p, Vector2(width, FONT_SIZE), LABEL_SIDE.get(hub.id, Vector2(1, 0)), points, markers, taken)
 		taken.append(Rect2(at - Vector2(0, FONT_SIZE - 1), Vector2(width, FONT_SIZE + 2)))
-		# The name sits on a parchment plaque, gold when it is the selected hub.
-		var is_selected: bool = hub.id == _selected
-		_plaque(canvas, at + Vector2(-3, -8), Vector2(ceilf(width) + 6.0, 11.0), GOLD if is_selected else PARCHMENT, SIGN_GOLD_SHADE if is_selected else PARCHMENT_SHADE, SIGN_GOLD_LIGHT if is_selected else PARCHMENT_LIGHT, 1.0)
-		canvas.draw_string(font, at, hub.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN)
+		# A map's place names: cream lettering with a dark edge, straight on
+		# the land; the selected hub's on a gold plaque.
+		if hub.id == _selected:
+			_plaque(canvas, at + Vector2(-3, -8), Vector2(ceilf(width) + 6.0, 11.0), GOLD, SIGN_GOLD_SHADE, SIGN_GOLD_LIGHT, 1.0)
+			canvas.draw_string(font, at, hub.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN)
+		else:
+			_outlined(canvas, font, at, hub.display_name)
 
 
 ## Baseline of a hub's name: its preferred side of the marker, or the nearest
@@ -830,11 +892,10 @@ func _draw_stop_view(canvas: Control, font: Font) -> void:
 		return
 	var area := Rect2(STOP_VIEW_AT, Vector2(STOP_VIEW_SIZE))
 	var outer := _stop_view_rect()
+	# the menus' recessed card, the picture on a brass rule
 	canvas.draw_rect(Rect2(outer.position + Vector2(1, 2), outer.size + Vector2(1, 0)), Color(INK, 0.55))
-	canvas.draw_rect(outer, INK)
-	canvas.draw_rect(outer.grow(-1), WOOD_MID)
-	canvas.draw_rect(Rect2(outer.position + Vector2(1, 1), Vector2(outer.size.x - 2, 1)), WOOD_LIGHT)
-	canvas.draw_rect(area.grow(1), INK)
+	canvas.draw_style_box(_strip_box, outer)
+	canvas.draw_rect(area.grow(1), BRASS)
 	canvas.draw_texture_rect(texture, area, false)
 	# the stop's own bus sign where the shuttle lets you off, in a gold ring
 	# (the red pin is only ever you)
@@ -1145,40 +1206,10 @@ func _draw_area_marker() -> void:
 	_draw_pin(_area_marker, _area_point(hub, _here))
 
 
-## The plank backdrop behind both maps.
-func _draw_planks(canvas: Control) -> void:
-	canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), WOOD_PLANK)
-	for y in range(0, int(SCREEN.y), 15):
-		canvas.draw_rect(Rect2(0, y + 14, SCREEN.x, 1), WOOD_PLANK_LINE)
-
-
-## A wooden frame pinned around [param picture]: a lit top-left bevel, a shaded
-## bottom-right, a dark lip where it meets the picture, brass studs at the
-## corners, and a soft shadow cast down and to the right.
-func _draw_frame(canvas: Control, picture: Rect2) -> void:
-	var outer := picture.grow(FRAME_WIDTH)
-	var inner := outer.grow(-1)
-	canvas.draw_rect(Rect2(outer.position + Vector2(2, 3), outer.size), Color(0.082, 0.078, 0.11, 0.16))
-	canvas.draw_rect(Rect2(outer.position + Vector2(1, 2), outer.size), Color(0.082, 0.078, 0.11, 0.3))
-	canvas.draw_rect(outer, WOOD_DARK)
-	canvas.draw_rect(inner, WOOD_MID)
-	canvas.draw_rect(Rect2(outer.position, Vector2(outer.size.x, 1)), WOOD_LIGHT)
-	canvas.draw_rect(Rect2(outer.position, Vector2(1, outer.size.y)), WOOD_LIGHT)
-	canvas.draw_rect(Rect2(inner.position, Vector2(inner.size.x, 1)), WOOD_BEVEL)
-	canvas.draw_rect(Rect2(inner.position, Vector2(1, inner.size.y)), WOOD_BEVEL)
-	canvas.draw_rect(Rect2(inner.position + Vector2(0, inner.size.y - 1), Vector2(inner.size.x, 1)), WOOD_SHADE)
-	canvas.draw_rect(Rect2(inner.position + Vector2(inner.size.x - 1, 0), Vector2(1, inner.size.y)), WOOD_SHADE)
-	canvas.draw_rect(picture.grow(1), WOOD_DARK)
-	var corners := [outer.position, outer.position + Vector2(outer.size.x - 3, 0), outer.position + Vector2(0, outer.size.y - 3), outer.end - Vector2(3, 3)]
-	for corner: Vector2 in corners:
-		canvas.draw_rect(Rect2(corner, Vector2(3, 3)), WOOD_DARK)
-		canvas.draw_rect(Rect2(corner + Vector2(1, 1), Vector2(1, 1)), SIGN_GOLD)
-
-
-## The park map's frame and plank backdrop; the picture sits at MAP_POS.
+## The park map runs edge to edge under the bands and the card, so nothing
+## is drawn behind it; kept as the park view's backmost layer.
 func _draw_park_frame() -> void:
-	_draw_planks(_park_frame)
-	_draw_frame(_park_frame, Rect2(MAP_POS, WINDOW))
+	pass
 
 
 func _route_ready(route_id: String) -> bool:
@@ -1189,39 +1220,134 @@ func _route_ready(route_id: String) -> bool:
 	return route != null and Gear.has_all(route.required_gear)
 
 
-## Planks behind the area map, the wood frame around its picture, the title
-## plaque (illustrated maps only), and the footer panel for the note.
+## Behind the area map: the menus' dark board, the carved frame every
+## portrait in the game wears around the picture (a slim brass rule where
+## the picture fills its box), and the caption strip under it.
 func _draw_area_frame() -> void:
 	var canvas := _area_frame
-	var font := canvas.get_theme_default_font()
-	_draw_planks(canvas)
+	canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), BOARD)
 	if _area_rect.texture != null:
-		_draw_frame(canvas, _area_rect.get_rect())
-	if not _view.is_empty():
-		# Tabs
-		# both tabs one height, on one line; the open one is lit and underlined
-		_tab_chip(canvas, font, Rect2(6, 3, 30, 12), "Park", false)
-		_tab_chip(canvas, font, Rect2(38, 3, 32, 12), "Area", true)
-		# Title plaque: a whole sign with its own edge, clear of the screen's top
-		var title := Park.get_hub(_hub_here).display_name
-		var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var plaque := Rect2(floorf((SCREEN.x - width) / 2.0) - 8.0, 2, width + 16.0, 13)
-		canvas.draw_rect(plaque, WOOD_DARK)
-		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), plaque.size - Vector2(2, 2)), WOOD_MID)
-		canvas.draw_rect(Rect2(plaque.position + Vector2(1, 1), Vector2(plaque.size.x - 2, 1)), WOOD_LIGHT)
-		canvas.draw_string_outline(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, WOOD_DARK)
-		canvas.draw_string(font, Vector2(plaque.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("f5eee0"))
-	# Footer strip: the panels' board and gold edge, slim enough for one line.
-	canvas.draw_style_box(_strip_box, Rect2(6, 246, 468, 22))
+		var picture := _area_rect.get_rect()
+		var room := minf(picture.position.x - AREA_BOX.position.x, picture.position.y - AREA_BOX.position.y)
+		if room >= 5.0:
+			canvas.draw_rect(Rect2(picture.position + Vector2(2, 4), picture.size + Vector2(4, 2)), Color(INK, 0.45))
+			canvas.draw_style_box(_frame_box, picture.grow(5.0))
+		else:
+			canvas.draw_rect(Rect2(picture.position + Vector2(1, 2), picture.size + Vector2(1, 1)), Color(INK, 0.5))
+			canvas.draw_rect(picture.grow(2.0), INK)
+			canvas.draw_rect(picture.grow(1.0), BRASS)
+	# the caption strip: the menus' recessed card, one line
+	canvas.draw_style_box(_strip_box, CAPTION)
 
 
+## The bands over both maps: the header (Park and Area tabs, the title, how
+## much is explored) and the footer the prompts sit on, the edge shading on
+## the park map, and its scale bar and north arrow.
+func _draw_chrome() -> void:
+	var canvas := _chrome
+	var font := canvas.get_theme_default_font()
+	if _tab == Tab.PARK:
+		_draw_map_edges(canvas)
+		_draw_scale_bar(canvas, font)
+	# header
+	canvas.draw_rect(HEADER, BAND)
+	canvas.draw_rect(Rect2(HEADER.position.x, HEADER.end.y, HEADER.size.x, 1), BRASS)
+	canvas.draw_rect(Rect2(HEADER.position.x, HEADER.end.y + 1, HEADER.size.x, 1), Color(INK, 0.5))
+	var x := 4.0
+	for tab: int in [Tab.PARK, Tab.AREA]:
+		var text := "Park" if tab == Tab.PARK else "Area"
+		var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + 12.0
+		_tab_chip(canvas, font, Rect2(x, 2, width, 13), text, _tab == tab)
+		x += width + 2.0
+	canvas.draw_string(font, Vector2(x + 3, 11), _button("Tab"), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM)
+	var title := _header_title()
+	var title_w := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x)
+	var tag := Rect2(floorf((SCREEN.x - title_w) / 2.0) - 8.0, 1, title_w + 16.0, 15)
+	canvas.draw_style_box(_title_box, tag)
+	canvas.draw_string_outline(font, Vector2(tag.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, INK)
+	canvas.draw_string(font, Vector2(tag.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, MenuInput.HEADING)
+	var status := _header_status()
+	if status != "":
+		var status_w := font.get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		canvas.draw_string(font, Vector2(SCREEN.x - 6.0 - status_w, 11), status, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SUBHEAD)
+	# footer: the prompts' band
+	canvas.draw_rect(Rect2(FOOTER.position.x, FOOTER.position.y - 2, FOOTER.size.x, 1), Color(INK, 0.5))
+	canvas.draw_rect(Rect2(FOOTER.position.x, FOOTER.position.y - 1, FOOTER.size.x, 1), BRASS)
+	canvas.draw_rect(FOOTER, BAND)
+
+
+## The header's title: the park, or the area whose map is open.
+func _header_title() -> String:
+	if _tab == Tab.AREA:
+		var hub := Park.get_hub(_hub_here)
+		return hub.display_name if hub else "Area"
+	return "Yosemite National Park"
+
+
+## The header's right-hand note: what the map is for just now.
+func _header_status() -> String:
+	if _shuttle_from != "":
+		return "Valley shuttle, free"
+	if _travel:
+		return "Choose where to go"
+	if _tab == Tab.PARK:
+		return "%d%% explored" % roundi(MapFog.seen_fraction() * 100.0)
+	return ""
+
+
+## The park map darkens a little toward the screen's edges and under the
+## bands, and the info card casts a shadow on it, so the map reads as a
+## sheet under glass and the card and bands sit on top of it.
+func _draw_map_edges(canvas: Control) -> void:
+	for i in 6:
+		var a := 0.07 * float(6 - i) / 6.0
+		var shade := Color(INK, a)
+		canvas.draw_rect(Rect2(i, HEADER.end.y, 1, FOOTER.position.y - HEADER.end.y), shade)
+		canvas.draw_rect(Rect2(SCREEN.x - 1 - i, HEADER.end.y, 1, FOOTER.position.y - HEADER.end.y), shade)
+		canvas.draw_rect(Rect2(0, HEADER.end.y + 2 + i, SCREEN.x, 1), shade)
+		canvas.draw_rect(Rect2(0, FOOTER.position.y - 3 - i, SCREEN.x, 1), shade)
+	var card := INFO_RECT
+	canvas.draw_rect(Rect2(card.position.x - 2, card.position.y + 2, 2, card.size.y), Color(INK, 0.25))
+	canvas.draw_rect(Rect2(card.position.x - 1, card.end.y, card.size.x, 2), Color(INK, 0.25))
+
+
+## A scale bar in miles and a north arrow, bottom left of the park map,
+## sized for the zoom: the length is a round number of miles.
+func _draw_scale_bar(canvas: Control, font: Font) -> void:
+	var px_per_mile := float(_zoom) / MILES_PER_PIXEL
+	var miles := 1.0
+	for step: float in [1.0, 2.0, 5.0, 10.0]:
+		if step * px_per_mile <= 44.0:
+			miles = step
+	var length := roundf(miles * px_per_mile)
+	var at := Vector2(10, FOOTER.position.y - 11)
+	# north arrow
+	var n := at + Vector2(3, -14)
+	canvas.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -5), n + Vector2(3, 3), n + Vector2(0, 1), n + Vector2(-3, 3)]), INK)
+	canvas.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -4), n + Vector2(2, 2), n + Vector2(0, 1)]), CREAM)
+	_outlined(canvas, font, n + Vector2(5, 3), "N")
+	# the bar: dark under, alternating cream and ink halves
+	canvas.draw_rect(Rect2(at - Vector2(1, 1), Vector2(length + 2, 5)), INK)
+	canvas.draw_rect(Rect2(at, Vector2(floorf(length / 2.0), 3)), CREAM)
+	canvas.draw_rect(Rect2(at + Vector2(floorf(length / 2.0), 0), Vector2(length - floorf(length / 2.0), 3)), Color("93918f"))
+	_outlined(canvas, font, at + Vector2(length + 5, 4), "%d mi" % int(miles))
+
+
+## Small cream text with a dark edge, to sit on any part of the map.
+func _outlined(canvas: Control, font: Font, at: Vector2, text: String) -> void:
+	canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 2, Color(INK, 0.9))
+	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM)
+
+
+## A header tab: the open one on the brass tag the menus' titles wear, the
+## other on the dark recessed card.
 func _tab_chip(canvas: Control, font: Font, rect: Rect2, text: String, active: bool) -> void:
-	canvas.draw_rect(rect, WOOD_DARK)
-	canvas.draw_rect(Rect2(rect.position + Vector2(1, 1), rect.size - Vector2(2, 1)), PARCHMENT if active else Color("6b4829"))
+	canvas.draw_style_box(_title_box if active else _chip_box, rect)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	canvas.draw_string(font, rect.position + Vector2(floorf((rect.size.x - width) / 2.0), rect.size.y - 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN if active else Color("d6bd88"))
+	var at := rect.position + Vector2(floorf((rect.size.x - width) / 2.0), rect.size.y - 3)
 	if active:
-		canvas.draw_rect(Rect2(rect.position + Vector2(1, rect.size.y - 1), Vector2(rect.size.x - 2, 1)), GOLD)
+		canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 2, INK)
+	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, MenuInput.HEADING if active else DIM)
 
 
 ## A small flat sign: a 1 px dark outline, a lit top edge, a shaded bottom
@@ -1266,7 +1392,7 @@ func _load_area_map() -> void:
 	_area_rect.size = shown
 	_area_canvas.position = _area_rect.position
 	_area_canvas.size = shown
-	_area_footer.position = Vector2(10, 247)
+	_area_footer.position = Vector2(10, 242)
 	# Where the signs go depends only on the hub's picture and data, so the
 	# search runs once per hub.
 	if _sign_cache.has(_hub_here):
@@ -1345,6 +1471,7 @@ func _build() -> void:
 	UiScale.fit(root)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	_root = root
 	var bg := ColorRect.new()
 	bg.color = Color(0.082, 0.078, 0.11, 0.94)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1356,22 +1483,20 @@ func _build() -> void:
 	_park_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_park_view)
 	_note_box = _make_note_box()
-	_strip_box = StyleBoxFlat.new()
-	_strip_box.bg_color = Color("47301f")
-	_strip_box.border_color = Color("b0925f")
-	_strip_box.set_border_width_all(1)
-	_strip_box.shadow_color = Color(0.082, 0.078, 0.11, 0.4)
-	_strip_box.shadow_size = 2
+	_strip_box = MenuInput.card_style()
+	_title_box = MenuInput.nine_slice("res://assets/ui/tag.png", 4.0)
+	_chip_box = MenuInput.card_style()
+	_frame_box = MenuInput.portrait_frame()
 	_park_frame = _overlay(_park_view, _draw_park_frame)
-	# The picture and its fog sit in a clipped window, scaled for the zoom.
+	# The picture and its fog fill the screen, scaled for the zoom; each zoom
+	# has its own picture, drawn a texel to a screen pixel (_show_zoom_art).
 	_park_clip = Control.new()
-	_park_clip.position = MAP_POS
-	_park_clip.size = WINDOW
+	_park_clip.size = SCREEN
 	_park_clip.clip_contents = true
 	_park_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_view.add_child(_park_clip)
 	_parchment = ColorRect.new()
-	_parchment.size = WINDOW
+	_parchment.size = SCREEN
 	_parchment.color = PARCHMENT
 	_parchment.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_clip.add_child(_parchment)
@@ -1379,14 +1504,22 @@ func _build() -> void:
 	_park_layers.size = PARK_MAP.get_size()
 	_park_layers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_clip.add_child(_park_layers)
-	var map := TextureRect.new()
-	map.texture = PARK_MAP
-	map.size = PARK_MAP.get_size()
-	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_park_layers.add_child(map)
+	_print_rect = TextureRect.new()
+	_print_rect.position = -PRINT_PAD
+	_print_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_park_layers.add_child(_print_rect)
+	_terrain_rect = TextureRect.new()
+	_terrain_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_park_layers.add_child(_terrain_rect)
 	_fog_rect = TextureRect.new()
 	_fog_rect.size = PARK_MAP.get_size()
 	_fog_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fog := ShaderMaterial.new()
+	fog.shader = FOG_SHADER
+	var map_size := Vector2(PARK_MAP.get_size())
+	fog.set_shader_parameter("print_scale", map_size / (map_size + PRINT_PAD * 2.0))
+	fog.set_shader_parameter("print_offset", PRINT_PAD / (map_size + PRINT_PAD * 2.0))
+	_fog_rect.material = fog
 	_park_layers.add_child(_fog_rect)
 	_park_canvas = Control.new()
 	_park_canvas.position = MAP_POS
@@ -1423,19 +1556,15 @@ func _build() -> void:
 	box.add_child(spacer)
 	_route_label = _label(box)
 	_route_label.add_theme_font_size_override("font_size", 8)
-	_hint_label = _label(box, true)
-	# dim words, but keycaps at full strength, like the menus' footers
-	_hint_label.add_theme_color_override("font_color", DIM)
-	_hint_label.add_theme_font_size_override("font_size", 8)
 
 	_area_view = Control.new()
 	_area_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_area_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_area_view)
 	_area_frame = _overlay(_area_view, _draw_area_frame)
+	# the header band carries the title now
 	_area_title = _label(_area_view)
-	_area_title.position = Vector2(8, 3)
-	_area_title.add_theme_color_override("font_color", GOLD)
+	_area_title.visible = false
 	_area_rect = TextureRect.new()
 	_area_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_area_rect.stretch_mode = TextureRect.STRETCH_SCALE
@@ -1447,19 +1576,30 @@ func _build() -> void:
 	_area_view.add_child(_area_canvas)
 	_area_marker = _overlay(_area_canvas, _draw_area_marker)
 	_area_footer = _label(_area_view, true)
-	_area_footer.position = Vector2(10, 245)
+	_area_footer.position = Vector2(10, 242)
 	_area_footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_area_footer.custom_minimum_size.x = 454
 	_area_footer.size.x = 454
 	_area_footer.add_theme_font_size_override("font_size", 8)
-	_area_hint = _label(_area_view, true)
-	_area_hint.position = Vector2(284, 3)
-	_area_hint.size = Vector2(184, 12)
-	_area_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_area_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_area_hint.add_theme_font_size_override("font_size", 8)
-	_area_hint.add_theme_color_override("font_color", DIM)
-	_area_hint.visible = true
+	# Over both maps: the header and footer bands, the scale bar, and the
+	# prompts in the footer (dim words, keycaps at full strength, like the
+	# menus' footers), one line each.
+	_chrome = _overlay(root, _draw_chrome)
+	_hint_label = _footer_label(root)
+	_area_hint = _footer_label(root)
+
+
+## A line of prompts in the footer band, right-aligned.
+func _footer_label(parent: Control) -> Label:
+	var label: Label = ButtonHints.new()
+	label.position = Vector2(FOOTER.position.x + 6, FOOTER.position.y + 1)
+	label.size = Vector2(FOOTER.size.x - 12, FOOTER.size.y - 2)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", DIM)
+	parent.add_child(label)
+	return label
 
 
 ## Labels in the info panel wrap to its width; others stay on one line.
@@ -1547,7 +1687,7 @@ func _follow_cursor() -> void:
 	pan.x = clampf(pan.x, _cursor_at.x - window.x + margin.x, _cursor_at.x - margin.x)
 	pan.y = clampf(pan.y, _cursor_at.y - window.y + margin.y, _cursor_at.y - margin.y)
 	_pan = _clamp_pan(pan)
-	_park_layers.position = -_pan * float(_zoom)
+	_place_layers()
 
 
 ## [param pan] kept on the picture (or centered, on an axis the window
@@ -1563,13 +1703,37 @@ func _clamp_pan(pan: Vector2) -> Vector2:
 	return pan.floor()
 
 
+## The picture under the window: the park map's pixel [member _pan] at the
+## window's top-left corner (MAP_POS on the screen).
+func _place_layers() -> void:
+	_park_layers.position = MAP_POS - _pan * float(_zoom)
+
+
+## Puts up the pictures drawn for this zoom: a texel to a screen pixel, so
+## each zoom is crisp pixel art, not a smaller picture blown up.
+func _show_zoom_art() -> void:
+	if _art_zoom == _zoom:
+		return
+	_art_zoom = _zoom
+	var i := clampi(_zoom, 1, TERRAIN.size()) - 1
+	var art_scale := Vector2.ONE / float(i + 1)
+	_terrain_rect.texture = TERRAIN[i]
+	_terrain_rect.size = TERRAIN[i].get_size()
+	_terrain_rect.scale = art_scale
+	_print_rect.texture = PRINT[i]
+	_print_rect.size = PRINT[i].get_size()
+	_print_rect.scale = art_scale
+	(_fog_rect.material as ShaderMaterial).set_shader_parameter("print_tex", PRINT[i])
+
+
 func _set_zoom(zoom: int) -> void:
 	_zoom = clampi(zoom, 1, ZOOM_MAX)
 	_park_layers.scale = Vector2(_zoom, _zoom)
+	_show_zoom_art()
 	# centered on the cursor
 	var window := WINDOW / float(_zoom)
 	_pan = _clamp_pan(_cursor_at - window / 2.0)
-	_park_layers.position = -_pan * float(_zoom)
+	_place_layers()
 	if _looking():
 		_hover_nearest()
 	_refresh()
@@ -1812,8 +1976,8 @@ func _refresh_look_info() -> void:
 		e_text = "Stop tracking" if tracked else "Track"
 	var space_text := "Remove" if kind == "stamp" else "Stamp"
 	var zoom_text := "Whole park" if _zoom >= ZOOM_MAX else "Zoom in"
-	# two to a line, to fit the narrow note
-	_hint_label.text = "[%s] Move   [%s] %s\n[%s] %s   [%s] %s\n[%s] Close   [%s] Area" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("M"), _button("Tab")]
+	# one line along the footer, the way the menus' footers read
+	_hint_label.text = "[%s] Move   [%s] %s   [%s] %s   [%s] %s   [%s] Area   [%s] Close" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("Tab"), _button("M")]
 	if _picking:
 		var stamp: String = MapFog.STAMPS[_pick]
 		_name_label.text = "Put down a stamp"
