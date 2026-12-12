@@ -169,6 +169,26 @@ func travel_to(id: String) -> bool:
 ## [param read_sign] adds "Read the sign" for a trailhead riding on a sign.
 func plan_trip(player: Player, from_id: String, with_map := false, read_sign: InfoSign = null) -> void:
 	register(from_id)
+	# on the park map, like fast travel in an open world: the found places
+	# are posts on it, and the way to the picked one is drawn
+	var world := _find_world()
+	if world and world.has_method("open_trip_map") and not world.get("_busy"):
+		var choice: String = await world.open_trip_map(from_id, with_map, read_sign != null)
+		match choice:
+			"":
+				return
+			"map":
+				get_tree().call_group("world", "open_travel_map", "")
+			"read":
+				get_tree().call_group("hud", "show_info", read_sign.title, read_sign.current_text())
+			_:
+				await travel_to(choice)
+		return
+	_plan_trip_list(player, from_id, with_map, read_sign)
+
+
+## The trip planner as a list (where there's no world map to plan on).
+func _plan_trip_list(player: Player, from_id: String, with_map := false, read_sign: InfoSign = null) -> void:
 	player.can_act = false
 	var options: Array = []
 	var details: Array = []

@@ -389,6 +389,16 @@ func open_travel_map(preselect := "") -> void:
 	park_map.open(region, player.global_position, true, preselect)
 
 
+## Opens the park map to plan a trip from the found point [param from_id]
+## (Trailheads). Returns what was picked: a point's id, "map", "read" or "".
+func open_trip_map(from_id: String, with_map := false, can_read := false) -> String:
+	if _busy:
+		return ""
+	_set_paused(true)
+	park_map.open_trips(region, player.global_position, from_id, with_map, can_read)
+	return await park_map.trip_picked
+
+
 ## Opens the Valley map to choose a shuttle stop. [param stop_name] is the
 ## stop the player is standing at.
 func open_shuttle_map(stop_name: String) -> void:

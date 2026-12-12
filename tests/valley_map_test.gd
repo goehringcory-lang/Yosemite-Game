@@ -42,7 +42,10 @@ func _ready() -> void:
 	_press("ui_focus_next")
 	check(map._tab == ParkMap.Tab.PARK, "Tab switches to the park map")
 	_press("ui_focus_next")
-	check(map._tab == ParkMap.Tab.AREA, "Tab switches back")
+	check(map._tab == ParkMap.Tab.LOCAL, "Tab again shows the area you're in, from above")
+	check(map._local.markers.size() > 0, "with its ways out and places marked (%d)" % map._local.markers.size())
+	_press("ui_focus_next")
+	check(map._tab == ParkMap.Tab.AREA, "and once more back to the Valley map")
 	_press("map")
 	check(not map.visible and world.player.can_act, "M closes the map and resumes the game")
 
