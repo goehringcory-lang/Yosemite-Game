@@ -112,6 +112,11 @@ const VISTA_KEEP := 92
 var _falls: Array[Dictionary] = []
 var _wall_tex: Texture2D
 var _wall_edge := PackedInt32Array()
+## The wall's outer outline against the view: past the front arete, the
+## turned side face (ClimbRock._side_face).
+var _wall_outline := PackedInt32Array()
+## The band of haze where the far walls' feet meet the valley floor.
+var _haze_tex: ImageTexture
 var _wall_gap := Rect2i()
 var _wall_pitch := -1
 var _fx := ClimbFx.new()
@@ -1420,6 +1425,7 @@ func _paint_scenery() -> void:
 			scaled_clouds.append({"image": ClimbHiRes.scale2x(cim, {}, false), "size": cim.get_size()})
 		land["keep"] = ClimbLandscape.main_colors(shown, VISTA_KEEP))
 	_sky_tex = ImageTexture.create_from_image(ClimbSky.sky(_pal))
+	_haze_tex = ImageTexture.create_from_image(ClimbLandscape.climb_haze(_pal, ClimbLandscape.SCREEN.x))
 	_paint_wall(seed_value)
 	WorkerThreadPool.wait_for_task_completion(land_task)
 	_vista_keep = land.keep
@@ -1454,11 +1460,12 @@ func _paint_wall(seed_value: int) -> void:
 	var wall := ClimbRock.paint(state, rock, _pal, seed_value + state.pitch * 97)
 	var im: Image = wall.image
 	_wall_edge = wall.edge
+	_wall_outline = wall.get("outline", wall.edge)
 	_wall_gap = wall.gap
 	if state.pitch == 0:
-		ClimbScenes.paint_base(im, profile.get("ground", ""), state, _pal, _wall_edge, seed_value)
+		ClimbScenes.paint_base(im, profile.get("ground", ""), state, _pal, _wall_outline, seed_value)
 	if state.pitch == route.pitches.size() - 1:
-		ClimbScenes.paint_finish(im, profile.get("finish", ""), state, _pal, _wall_edge, seed_value)
+		ClimbScenes.paint_finish(im, profile.get("finish", ""), state, _pal, _wall_outline, seed_value)
 	_wall_tex = ClimbHiRes.wall_texture(im, rock, _wetness(), seed_value + state.pitch * 97, wall.ramp)
 	_keep_ramp(wall.ramp, im.get_size() * 2)
 	_wall_pitch = state.pitch
@@ -1658,7 +1665,13 @@ func _draw_clouds(height: float) -> void:
 func _draw_layers(height: float) -> void:
 	for i in _layers.size():
 		var layer: Dictionary = _layers[i]
-		_canvas.draw_texture_rect(layer.tex, ClimbLandscape.layer_rect(layer, layer.tex.get_size(), height), false)
+		var rect := ClimbLandscape.layer_rect(layer, layer.tex.get_size(), height)
+		_canvas.draw_texture_rect(layer.tex, rect, false)
+		# Air between you and the far walls: a band of haze over their feet
+		# and the far edge of the floor, riding that edge as it sinks.
+		if layer.has("edge") and _haze_tex != null:
+			var edge_y: float = rect.position.y + float(layer.edge) * rect.size.y / layer.tex.get_size().y
+			_canvas.draw_texture(_haze_tex, Vector2(0, roundf(edge_y) - ClimbLandscape.HAZE_ABOVE))
 	# Waterfalls shimmer.
 	for f: Dictionary in _falls:
 		var layer: Dictionary = _layers[f.layer]
@@ -1787,18 +1800,18 @@ func _draw_back() -> void:
 ## the sun's side (the lit arete throws less) and stays within a few steps of
 ## the picture's own colours so the palette snap keeps it clean.
 func _draw_wall_shadow() -> void:
-	if _roof or _wall_edge.is_empty() or _wall_tex == null:
+	if _roof or _wall_outline.is_empty() or _wall_tex == null:
 		return
 	var top := int(_img_y())
-	var strength := 0.28 if (_pal.is_empty() or not _pal.night) else 0.22
+	var strength := 0.22 if (_pal.is_empty() or not _pal.night) else 0.18
 	var tint := Color(0.082, 0.078, 0.11)
-	for y in range(maxi(top, 0), mini(top + _wall_edge.size(), int(SCREEN.y))):
-		var e := _wall_edge[y - top]
-		for k in 7:
+	for y in range(maxi(top, 0), mini(top + _wall_outline.size(), int(SCREEN.y))):
+		var e := _wall_outline[y - top]
+		for k in 4:
 			var x := e + k
 			if x >= SCREEN.x:
 				break
-			var a := strength * (1.0 - k / 7.0)
+			var a := strength * (1.0 - k / 4.0)
 			if ClimbSky.BAYER[y % 4][x % 4] / 16.0 < a * 2.0:
 				_canvas.draw_rect(Rect2(x, y, 1, 1), Color(tint, 0.5))
 
