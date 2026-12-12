@@ -43,11 +43,51 @@ var _bounds_valid := false
 
 
 func _ready() -> void:
-	if not indoors:
-		_add_wild_dressing()
-		_add_flora()
-		add_child(SeasonalDressing.new())
-		add_child(SeasonalFalls.new())
+	# World sets a region up a piece a frame (see World._set_up_step): it
+	# adds these itself, one by one, through dress()
+	if has_meta("dress_later"):
+		return
+	for part in DRESSING_PARTS:
+		dress(part)
+
+
+## The viewport World sets a region up in, a piece a frame (see
+## World._staging_viewport), is in this group.
+const STAGING_GROUP := "region_staging"
+
+
+## Is [param node] in a region still being set up, out of sight in World's
+## staging viewport? Things that look about the whole tree for people,
+## signs or views leave those out: the region isn't anywhere yet.
+static func staged(node: Node) -> bool:
+	if not node.is_inside_tree():
+		return false
+	var viewport := node.get_viewport()
+	return viewport != null and viewport.is_in_group(STAGING_GROUP)
+
+
+## The pieces a region adds to itself as it's first set up, in order (see
+## [method dress]).
+const DRESSING_PARTS := ["wild", "flora", "seasons", "falls"]
+
+
+## Adds one piece of an outdoor region's own dressing: its ground clutter
+## ("wild"), understory ("flora"), or the nodes that turn it and its
+## falls with the seasons ("seasons", "falls"). Region does it all at once when it's ready, unless
+## it has the "dress_later" meta, set by whoever sets it up a piece at a
+## time, in [constant DRESSING_PARTS] order.
+func dress(part: String) -> void:
+	if indoors:
+		return
+	match part:
+		"wild":
+			_add_wild_dressing()
+		"flora":
+			_add_flora()
+		"seasons":
+			add_child(SeasonalDressing.new())
+		"falls":
+			add_child(SeasonalFalls.new())
 
 
 ## The ground clutter laid out by tools/hubs/dress_wilds.gd (needles, cones,

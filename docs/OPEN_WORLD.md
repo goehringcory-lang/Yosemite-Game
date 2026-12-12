@@ -44,7 +44,7 @@ Valley Days is one park you walk through, not a set of levels. This page is the 
 - Multi-neighbour seams were measured and dropped (no benefit; shaders have one seam uniform set per ground). One neighbour at a time.
 - Don't edit `valley_atlas.json` while a test suite runs: tests read it, and a missing scene breaks them.
 - Rebuilding Valley areas rewrites shared files. `finish_valley_floor.sh` morph steps can bend unrelated areas (Ahwahnee Meadow, Crow's Camp, Mirror Lake) and `measure_seams` rewrites all of `seam_nudges`: revert what you did not mean to change. Commit before running a rebuild (a checkout-all step reverts uncommitted work). Run the full test suite and Godot one at a time: both together has OOM-killed the container.
-- Frame hitches on crossing seams are tested (`seam_hitch_test`, `tools/perf/seam_walk.tscn`).
+- Frame hitches on crossing seams are tested (`seam_hitch_test`, `staged_setup_test`, `tools/perf/seam_walk.tscn`). An area is set up for its first visit a piece a frame in World's staging viewport (`World._set_up_step`); anything new that looks about the whole tree for people, signs or views should skip `Region.staged(node)`.
 
 ## Tests that guard it
 

@@ -193,10 +193,10 @@ static func _sign_near(region: Region, at: Vector2, spot: Vector2) -> Node2D:
 	var near: Array[Node] = region.find_children("*", "", true, false).filter(func(n: Node) -> bool: return TrailSignArt.is_trail_sign(n))
 	if region.is_inside_tree():
 		for node in region.get_tree().get_nodes_in_group("trail_signs"):
-			if not region.is_ancestor_of(node) and TrailSignArt.is_trail_sign(node):
+			if not region.is_ancestor_of(node) and not Region.staged(node) and TrailSignArt.is_trail_sign(node):
 				near.append(node)
 		for node in region.get_tree().get_nodes_in_group("fingerposts"):
-			if not region.is_ancestor_of(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
+			if not region.is_ancestor_of(node) and not Region.staged(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
 				near.append(node)
 	for node: Node in near:
 		var local := region.to_local((node as Node2D).global_position)

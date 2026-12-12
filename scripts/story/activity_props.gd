@@ -52,6 +52,9 @@ const CHIPS_TIME := 0.4
 const GEAR_FADE := 0.5
 ## Most lanterns lit at once, for the work the lights take.
 const MAX_LANTERNS := 6
+## A lantern in an area laid beside yours, farther than this from you, gives
+## its light back, so the few lit ones are the ones you can see.
+const LANTERN_REACH := 720.0
 ## Seconds between looks at what to show.
 const CHECK := 0.3
 ## A musician by the fire plays a note now and then; standing still close by
@@ -241,7 +244,7 @@ func _refresh() -> void:
 	if _held_prop != Prop.NONE:
 		_held.region_rect = _cell(_held_prop)
 	_set_ground(want.ground)
-	_set_lit(_held_prop == Prop.LANTERN and _npc.is_visible_in_tree())
+	_set_lit(_held_prop == Prop.LANTERN and _npc.is_visible_in_tree() and _near_you())
 	var warm := GameClock.minutes < STEAM_BEFORE or GameClock.minutes >= STEAM_AFTER
 	var steaming := (_held_prop == Prop.MUG or _held_prop == Prop.PLATE) and warm
 	if steaming != _steam:
@@ -321,6 +324,18 @@ func _set_ground(prop: int) -> void:
 		_ground_want = want
 		var tween := _ground.create_tween()
 		tween.tween_property(_ground, "modulate:a", 1.0 if want else 0.0, GEAR_FADE)
+
+
+## In the area you're in, or close enough to you in the one laid beside it,
+## to be worth one of the few lantern lights.
+func _near_you() -> bool:
+	if not is_instance_valid(_npc._world):
+		_npc._world = get_tree().get_first_node_in_group("world")
+	var world := _npc._world
+	if world == null or not "region" in world or world.region == null or world.region.is_ancestor_of(_npc):
+		return true
+	var player: Node2D = world.player if "player" in world else null
+	return player != null and player.global_position.distance_squared_to(_npc.global_position) < LANTERN_REACH * LANTERN_REACH
 
 
 ## A lantern's warm pool of light (a NightLight, so it comes up only after

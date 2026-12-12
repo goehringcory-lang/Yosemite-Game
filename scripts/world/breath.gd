@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 		if world.player and world.player.is_visible_in_tree():
 			_tick(world.player, delta, centre)
 		for walker: Node in get_tree().get_nodes_in_group(Footprints.GROUP):
-			if walker is NPC and (walker as Node2D).is_visible_in_tree():
+			if walker is NPC and (walker as Node2D).is_visible_in_tree() and not Region.staged(walker):
 				_tick(walker, delta, centre)
 	if _puffs.is_empty():
 		return

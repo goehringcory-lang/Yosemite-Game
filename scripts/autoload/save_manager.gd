@@ -288,6 +288,12 @@ func _summary() -> Dictionary:
 
 func _persist_nodes() -> Array[Node]:
 	var result: Array[Node] = get_tree().get_nodes_in_group("persist")
+	# a region part way through its first set-up, in the tree before its
+	# saved state is given back: what's in it would save over that
+	for provider in get_tree().get_nodes_in_group("persist_provider"):
+		if provider.has_method("unsaved_roots"):
+			for root: Node in provider.unsaved_roots():
+				result = result.filter(func(node: Node) -> bool: return node != root and not root.is_ancestor_of(node))
 	for provider in get_tree().get_nodes_in_group("persist_provider"):
 		result.append_array(provider.get_offstage_persist_nodes())
 	return result

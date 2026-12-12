@@ -47,6 +47,17 @@ const EV_CROSSED := 2
 const EV_CHANGED := 4
 var _process_start := 0
 var _physics_start := 0
+## Where a frame's time went outside the scripts: from the end of the last
+## frame's processing to this one's first physics tick (deleting, deferred
+## calls, drawing), and from its last physics tick to its processing.
+var _end_proc := 0
+var _phys_end := 0
+var _phys_first := 0
+var _tail_us := 0
+## When the deferred calls queued before the frame's processing ended were
+## done, and how many nodes there were then.
+var _deferred_at := 0
+var _nodes_end := 0
 var _script_us := 0.0
 var _physics_us := 0.0
 var _pre_draw := 0
@@ -77,9 +88,10 @@ func _add_probes(inside: Node = null) -> void:
 		if inside.has_meta("probed"):
 			return
 		inside.set_meta("probed", true)
-		after.append_array(inside.get_children())
-		if inside is Region and (inside as Region).entities:
-			after.append_array((inside as Region).entities.get_children())
+		for child in inside.get_children():
+			after.append(child)
+			# one level further down (Entities' people, a region's helpers)
+			after.append_array(child.get_children())
 	else:
 		for child in get_tree().root.get_children():
 			if child != self:
@@ -122,16 +134,29 @@ class _End extends Node:
 		process_physics_priority = 1 << 30
 	func _process(_delta: float) -> void:
 		profile._script_us = Time.get_ticks_usec() - profile._process_start
+		profile._end_proc = Time.get_ticks_usec()
+		profile._deferred_at = 0
+		profile._nodes_end = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		profile._stamp_deferred.call_deferred()
 	func _physics_process(_delta: float) -> void:
 		profile._physics_us += Time.get_ticks_usec() - profile._physics_start
+		profile._phys_end = Time.get_ticks_usec()
+
+
+func _stamp_deferred() -> void:
+	_deferred_at = Time.get_ticks_usec()
 
 
 func _physics_process(_delta: float) -> void:
 	_physics_start = Time.get_ticks_usec()
+	if _phys_first == 0:
+		_phys_first = _physics_start
+		_tail_us = _physics_start - _end_proc
 
 
 func _ready() -> void:
 	process_priority = -(1 << 30)
+	# first each physics tick, to time the tail of the frame before
 	process_physics_priority = -(1 << 30)
 	var end := _End.new()
 	end.profile = self
@@ -152,6 +177,7 @@ func _ready() -> void:
 	if _env("PERF_SEGMENTS", "") != "":
 		_add_probes()
 		_world.region_changed.connect(func(r: Region) -> void: _add_probes(r))
+		_world.stream.region_streamed_in.connect(func(r: Region) -> void: _add_probes.call_deferred(r))
 	_world.stream.region_streamed_in.connect(func(_r: Region) -> void: _events |= EV_LAID)
 	_world.seam_crossed.connect(func(_s: Vector2) -> void: _events |= EV_CROSSED)
 	_world.region_changed.connect(func(_r: Region) -> void: _events |= EV_CHANGED)
@@ -191,10 +217,14 @@ func _process(_delta: float) -> void:
 					_script_us / 1000.0, _physics_us / 1000.0, _draw_us / 1000.0, _events])
 			if not _probes.is_empty():
 				print("     ", _segments())
+			print("     outside scripts: last frame's tail %.1f (deferred calls before ours %.1f; nodes %d -> %d), physics to process %.1f" % [_tail_us / 1000.0,
+					(_deferred_at - _end_proc) / 1000.0, _nodes_end, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+					(_process_start - _phys_end) / 1000.0 if _phys_end > _phys_first else 0.0])
 	_events = 0
 	if not _probes.is_empty():
 		_stamps.fill(0)
 	_physics_us = 0.0
+	_phys_first = 0
 	_last = now
 
 

@@ -179,8 +179,14 @@ func test_world() -> void:
 			break
 	check(seen_lantern, "Clare Hodges walks home with a lantern after dark")
 	if seen_lantern:
+		# 2000 px off the player stood in the area laid beside Camp 4, whose
+		# lanterns came first; come within sight of her and hers is lit
+		world.player.global_position = clare.global_position + Vector2(0, 240)
+		for i in 60:
+			await get_tree().physics_frame
+			GameClock.minutes = 21 * 60 + 35
 		var light := clare.get_node("ActivityProps")._light as NightLight
-		check(light != null and light.visible, "the lantern is lit")
+		check(clare.get_node("ActivityProps").held_prop() == P.LANTERN and light != null and light.visible, "the lantern is lit")
 	check(ActivityProps._lanterns_lit <= ActivityProps.MAX_LANTERNS, "no more than %d lanterns lit at once" % ActivityProps.MAX_LANTERNS)
 	world.queue_free()
 	await get_tree().process_frame

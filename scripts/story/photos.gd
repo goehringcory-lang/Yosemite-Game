@@ -393,7 +393,7 @@ func observe(rect: Rect2, stand: Vector2) -> Dictionary:
 		if rect.has_point(subject.at):
 			subjects.append(subject)
 	for node in get_tree().get_nodes_in_group("photo_subjects"):
-		if not node.has_method("photo_subjects") or (node is CanvasItem and not node.is_visible_in_tree()):
+		if not node.has_method("photo_subjects") or (node is CanvasItem and not node.is_visible_in_tree()) or Region.staged(node):
 			continue
 		for subject: Dictionary in node.photo_subjects():
 			if rect.has_point(subject.at):

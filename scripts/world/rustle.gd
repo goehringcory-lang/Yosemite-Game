@@ -103,7 +103,7 @@ func _brush_others(centre: Vector2) -> void:
 	var seen := {}
 	for walker: Node in get_tree().get_nodes_in_group(Footprints.GROUP):
 		var body := walker as Node2D
-		if body == null or not body.is_visible_in_tree():
+		if body == null or not body.is_visible_in_tree() or Region.staged(body):
 			continue
 		var at := body.global_position
 		if at.distance_squared_to(centre) > OTHERS_REACH * OTHERS_REACH:

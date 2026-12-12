@@ -187,7 +187,7 @@ func _process(delta: float) -> void:
 	if world.player:
 		_step(world.player, world.player.global_position)
 	for walker: Node in get_tree().get_nodes_in_group(GROUP):
-		if walker is Node2D and (walker as Node2D).is_visible_in_tree():
+		if walker is Node2D and (walker as Node2D).is_visible_in_tree() and not Region.staged(walker):
 			_step(walker, (walker as Node2D).global_position)
 	_redraw_wait -= delta
 	if _redraw_wait <= 0.0:
