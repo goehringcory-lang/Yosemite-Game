@@ -24,7 +24,7 @@ const AREAS := ["big_oak_flat_junction", "crane_flat", "tuolumne_grove", "merced
 	"hetch_hetchy", "white_wolf", "yosemite_creek", "ten_lakes", "tenaya_lake", "may_lake",
 	"tuolumne_meadows", "tioga_pass"]
 ## Neighbours whose ways into these areas are checked too.
-const NEIGHBOURS := ["el_capitan_meadow", "el_portal", "pate_valley", "yosemite_point",
+const NEIGHBOURS := ["el_capitan_meadow", "el_portal", "pate_valley", "yosemite_point", "eagle_peak",
 	"north_dome", "mcgee_lake", "glen_aulin", "clouds_rest", "snow_creek", "cathedral_lakes",
 	"vogelsang", "lyell_canyon", "gaylor_lakes", "mono_pass"]
 ## How far the way back may land from the way you left by, in pixels.
