@@ -37,6 +37,7 @@ func _ready() -> void:
 	await test_options_fit(world)
 	test_places()
 	test_choices()
+	test_more_talk()
 	test_no_repeats()
 	test_news()
 	test_loved()
@@ -163,6 +164,58 @@ func test_options_fit(world: Node) -> void:
 	box.close()
 	await get_tree().process_frame
 	check(wide.is_empty(), "every scene's choices fit the dialogue box (%s)" % [wide])
+
+
+## The thin cast's extra lines (SmallTalkMore): they belong to someone who isn't
+## a Native character, fit a page, repeat nothing, make the usual two lines
+## into a dozen or more, and Ranger Dick Ewart ends every sentence "anyway".
+func test_more_talk() -> void:
+	var bad := []
+	var thin := []
+	for id: String in SmallTalkMore.LINES:
+		var character := _find_character(id)
+		if character == null or id in SmallTalk.AWAITING_REVIEW or SmallTalk.LINES.has(id):
+			bad.append("%s: not theirs to add" % id)
+			continue
+		var seen := {}
+		for key: String in SmallTalkMore.LINES[id]:
+			if not key in ["spring", "summer", "fall", "winter", "rain", "snow", "morning", "evening"]:
+				bad.append("%s.%s" % [id, key])
+		for text in SmallTalk.all_lines(id):
+			if DialogueBox.pages(text).size() > 1 or text.strip_edges() != text or "%" in text or "\u2014" in text or "\u2013" in text:
+				bad.append("%s: %s" % [id, text.left(30)])
+			if seen.has(text) or text in character.idle_lines:
+				bad.append("%s repeats: %s" % [id, text.left(30)])
+			seen[text] = true
+			if id == "ranger_dick_ewart":
+				for sentence in text.split(". "):
+					if not sentence.rstrip(".").ends_with(", anyway"):
+						bad.append("anyway: %s" % sentence.left(30))
+		if seen.size() + character.idle_lines.size() < 10:
+			thin.append(id)
+	check(bad.is_empty(), "the thin cast's extra lines are theirs, fit a page and don't repeat (%s)" % [bad])
+	check(thin.is_empty() and SmallTalkMore.LINES.size() >= 30, "%d thin characters now have ten lines or more (still thin: %s)" % [SmallTalkMore.LINES.size(), thin])
+	# they really come up: all of one person's lines turn up over many rolls
+	var cook := _find_character("hsc_glen_aulin_cook")
+	Friendship.said.erase("hsc_glen_aulin_cook")
+	var heard := {}
+	for i in 200:
+		heard[SmallTalk.pick(cook, PackedStringArray(), randf())] = true
+	check(heard.size() >= 3, "The Glen Aulin cook has more to say than one line (%d different of %d)" % [heard.size(), SmallTalk.choices(cook).size()])
+
+
+## Anyone under data/characters (the visitors, hikers and crews aren't in QuestLog).
+func _find_character(id: String, dir := "res://data/characters") -> CharacterData:
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(".tres"):
+			var character := load(dir + "/" + file) as CharacterData
+			if character != null and character.id == id:
+				return character
+	for sub in DirAccess.get_directories_at(dir):
+		var found := _find_character(id, dir + "/" + sub)
+		if found != null:
+			return found
+	return null
 
 
 ## A place line is for somewhere they really stand: their spot, a timetable

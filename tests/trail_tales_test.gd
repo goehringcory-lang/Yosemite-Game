@@ -339,6 +339,11 @@ func test_tale(world: Node, id: String) -> void:
 		check(figure.entry.camped == (i > 0), "%s: %s" % [name, "camped, tent pitched" if i > 0 else "met by chance"])
 		check(TrailTales.is_late(id) == late, "%s: %s" % [name, "you're late, and they say so" if late else "on time"])
 		player.global_position = figure.global_position + Vector2(0, 24)
+		# The camera glides after a teleport; someone who stays till you've
+		# gone is let go once they're out of view, so under load (a slow
+		# frame) the view lagged and the figure was freed mid-check. A
+		# walking player's view is always on them: settle it.
+		world._settle_view()
 		match ch.kind:
 			"talk":
 				await _talk(figure, player)
@@ -364,6 +369,7 @@ func test_tale(world: Node, id: String) -> void:
 				await _talk(thing, player)
 				check(TrailTales.has_found(id) and _thing(world, id) == null, "%s: you pick it up" % name)
 				player.global_position = figure.global_position + Vector2(0, 24)
+				world._settle_view()
 				await _talk(figure, player)
 			"ask":
 				var wrong: String = str(ch.options[1]).left(10)

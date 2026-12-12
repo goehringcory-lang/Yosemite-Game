@@ -16,18 +16,27 @@ env:
   GODOT_VERSION: "4.7"
 
 jobs:
-  test:
+  # The suite is split over 4 runners (tests/run_all.sh SHARD=n/4 deals the
+  # tests out by weight from tests/test_weights.txt), so a run takes about a
+  # quarter of the 40-60 minutes the single job needed.
+  shard:
+    name: shard ${{ matrix.shard }}/4
     runs-on: ubuntu-24.04
-    # The suite now takes 50-60 minutes on main (171 tests plus the two
-    # windowed runs), so 60 cut the last step off; 80 leaves room.
-    timeout-minutes: 80
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
 
       # The climbing screen test needs a window; xvfb gives it one.
       - name: Install xvfb
         run: |
-          sudo apt-get update
+          # An unrelated source on the runner image (packages.microsoft.com)
+          # sometimes answers 403, which failed the whole job at exit 100;
+          # the install below still fails if the Ubuntu index is really bad.
+          sudo apt-get update || sudo apt-get update || true
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
 
       - name: Cache Godot
@@ -49,11 +58,25 @@ jobs:
         run: ~/godot/godot --headless --path . --import
 
       - name: Run tests
-        run: GODOT=~/godot/godot tests/run_all.sh
+        run: GODOT=~/godot/godot SHARD=${{ matrix.shard }}/4 tests/run_all.sh
 
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-logs
+          name: test-logs-${{ matrix.shard }}
           path: /tmp/yosemite_*.log
+
+  # One check that stands for the four shards (keeps the old check name, so a
+  # branch rule that waits on "test" still works).
+  test:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: All shards passed
+        run: |
+          if [ "${{ needs.shard.result }}" != "success" ]; then
+            echo "A test shard failed or was cancelled: ${{ needs.shard.result }}"
+            exit 1
+          fi
