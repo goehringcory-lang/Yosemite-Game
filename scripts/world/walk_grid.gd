@@ -47,7 +47,7 @@ static func finer(region: Region, cell: int, foot: Vector2) -> WalkGrid:
 
 func _build(region: Region) -> void:
 	_begin(region)
-	_build_rows(region, 0, _astar.region.size.y)
+	_build_rows(region, 0, _astar.region.size.y, _actor_rids(region))
 
 
 ## Starts the grid for [param region]: every cell open, nothing tested yet.
@@ -69,15 +69,16 @@ const BAND := 4
 
 
 ## Tests rows [param from_row] up to [param to_row] (from_row a multiple of
-## BAND) for what stands on them, in [param region]'s place in the world now.
-func _build_rows(region: Region, from_row: int, to_row: int) -> void:
+## BAND) for what stands on them, in [param region]'s place in the world now,
+## seeing through the people and player in [param actors] (_actor_rids).
+func _build_rows(region: Region, from_row: int, to_row: int, actors: Array[RID]) -> void:
 	var to_world := region.get_global_transform() if region.is_inside_tree() else Transform2D.IDENTITY
 	var cells := _astar.region.size
 	var space := region.get_world_2d().direct_space_state
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.collision_mask = 1
 	query.collide_with_areas = false
-	query.exclude = _actor_rids(region)
+	query.exclude = actors
 	var base := _astar.offset + Vector2(0, -6)
 	var leaf_box := RectangleShape2D.new()
 	leaf_box.size = _foot
@@ -133,10 +134,12 @@ static func warm(region: Region, budget_usec := 2500) -> void:
 	grid._begin(region)
 	var rows := grid._astar.region.size.y
 	var row := 0
+	# (people who come by meanwhile are seen through anyway: _cell_blocked)
+	var actors := _actor_rids(region)
 	while row < rows:
 		var until := Time.get_ticks_usec() + budget_usec
 		while row < rows and Time.get_ticks_usec() < until:
-			grid._build_rows(region, row, row + BAND)
+			grid._build_rows(region, row, row + BAND, actors)
 			row += BAND
 		if row < rows:
 			await region.get_tree().process_frame
