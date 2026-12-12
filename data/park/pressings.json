@@ -1,0 +1,586 @@
+{
+ "black_oak": {
+  "family": "Beech family, Fagaceae",
+  "detail": "Each lobe ends in a fine bristle; the acorn's cap is deep and scaly."
+ },
+ "incense_cedar": {
+  "family": "Cypress family, Cupressaceae",
+  "detail": "Scale leaves in flat, jointed sprays, each joint longer than wide."
+ },
+ "ponderosa_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Three needles to a bundle, bound in a papery sheath."
+ },
+ "canyon_live_oak": {
+  "family": "Beech family, Fagaceae",
+  "detail": "Golden felt on the underside of a young leaf."
+ },
+ "greenleaf_manzanita": {
+  "family": "Heath family, Ericaceae",
+  "detail": "Little urn flowers, mouth down, five tiny lobes rolled back."
+ },
+ "western_azalea": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A yellow blotch on the top lobe, and five long stamens curving out."
+ },
+ "showy_milkweed": {
+  "family": "Dogbane family, Apocynaceae",
+  "detail": "Five petals swept back, five hoods held up: the 'crown'."
+ },
+ "broadleaf_lupine": {
+  "family": "Pea family, Fabaceae",
+  "detail": "A pea flower: the banner up behind, wings around the hidden keel."
+ },
+ "bracken_fern": {
+  "family": "Bracken family, Dennstaedtiaceae",
+  "detail": "A fiddlehead, the new frond still coiled."
+ },
+ "pacific_dogwood": {
+  "family": "Dogwood family, Cornaceae",
+  "detail": "The real flowers: a button of tiny four-petaled florets."
+ },
+ "white_alder": {
+  "family": "Birch family, Betulaceae",
+  "detail": "A woody seed cone, the size of a fingertip."
+ },
+ "black_cottonwood": {
+  "family": "Willow family, Salicaceae",
+  "detail": "A resin-sticky bud. It smells of balsam."
+ },
+ "shining_willow": {
+  "family": "Willow family, Salicaceae",
+  "detail": "Glands at the top of the leaf stalk, a mark of this willow."
+ },
+ "scouring_rush": {
+  "family": "Horsetail family, Equisetaceae",
+  "detail": "Ridged, gritty stem; each joint ringed black and ash-white."
+ },
+ "white_fir": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Flat needles, blue-gray on both sides, with pale lines of pores."
+ },
+ "douglas_fir": {
+  "family": "Pine family, Pinaceae",
+  "detail": "The three-pointed bract poking from under each cone scale."
+ },
+ "bigleaf_maple": {
+  "family": "Soapberry family, Sapindaceae",
+  "detail": "Paired winged seeds, joined at the nut like a propeller."
+ },
+ "california_bay": {
+  "family": "Laurel family, Lauraceae",
+  "detail": "A smooth, pointed leaf with a strong oil you can smell."
+ },
+ "thimbleberry": {
+  "family": "Rose family, Rosaceae",
+  "detail": "The berry slips off whole and hollow, like a thimble."
+ },
+ "wood_rose": {
+  "family": "Rose family, Rosaceae",
+  "detail": "The hip drops its sepals and goes 'bald' at the tip."
+ },
+ "deer_brush": {
+  "family": "Buckthorn family, Rhamnaceae",
+  "detail": "Each tiny flower has five hooded petals on long claws."
+ },
+ "mugwort": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "Woolly white hairs on the underside of the leaf."
+ },
+ "common_yarrow": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "Each 'flower' is a head of five rays round a few disk florets."
+ },
+ "western_buttercup": {
+  "family": "Buttercup family, Ranunculaceae",
+  "detail": "A layer of cells under the petal's skin makes it shine."
+ },
+ "blue_eyed_grass": {
+  "family": "Iris family, Iridaceae",
+  "detail": "Six tepals, each tipped with a tiny point, round a yellow eye."
+ },
+ "california_goldenrod": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "Tiny heads in rows along one side of each arching branch."
+ },
+ "spreading_dogbane": {
+  "family": "Dogbane family, Apocynaceae",
+  "detail": "Pink lines inside the bell guide insects in. The sap is milky."
+ },
+ "sticky_cinquefoil": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Five rounded petals; stalks with sticky, gland-tipped hairs."
+ },
+ "evening_primrose": {
+  "family": "Evening primrose family, Onagraceae",
+  "detail": "Four petals and a cross-shaped stigma in the middle."
+ },
+ "sneezeweed": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "A domed brown disk, the yellow rays hanging down like a skirt."
+ },
+ "california_rose": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Five notched petals and a ring of many stamens."
+ },
+ "broadleaf_cattail": {
+  "family": "Cattail family, Typhaceae",
+  "detail": "The brown 'sausage' is packed with seeds on silky down."
+ },
+ "seep_monkeyflower": {
+  "family": "Lopseed family, Phrymaceae",
+  "detail": "A two-lipped mouth, the throat freckled red."
+ },
+ "crimson_columbine": {
+  "family": "Buttercup family, Ranunculaceae",
+  "detail": "Five red spurs, nectar at each knobbed tip, for hummingbirds."
+ },
+ "maidenhair_fern": {
+  "family": "Maidenhair fern family, Pteridaceae",
+  "detail": "Spores hide under the rolled-over edge of each leaflet."
+ },
+ "indian_rhubarb": {
+  "family": "Saxifrage family, Saxifragaceae",
+  "detail": "Small pink stars on a bare stalk, before the leaves."
+ },
+ "chokecherry": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Glossy dark cherries hanging in a long cluster."
+ },
+ "leopard_lily": {
+  "family": "Lily family, Liliaceae",
+  "detail": "Tepals swept back into a Turk's cap, spotted maroon."
+ },
+ "stream_orchid": {
+  "family": "Orchid family, Orchidaceae",
+  "detail": "A hinged lip with a 'face'; it nods when a hoverfly lands."
+ },
+ "hazelnut": {
+  "family": "Birch family, Betulaceae",
+  "detail": "The nut sits in a husk drawn out into a bristly beak."
+ },
+ "poison_oak": {
+  "family": "Cashew family, Anacardiaceae",
+  "detail": "Leaves of three, the middle one on the longest stalk."
+ },
+ "oregon_grape": {
+  "family": "Barberry family, Berberidaceae",
+  "detail": "Spine-toothed leaflets, glossy like holly."
+ },
+ "deergrass": {
+  "family": "Grass family, Poaceae",
+  "detail": "Straight flower stalks, the basket weaver's foundation coil."
+ },
+ "wild_ginger": {
+  "family": "Birthwort family, Aristolochiaceae",
+  "detail": "Heart-shaped leaves veined in silver."
+ },
+ "california_fuchsia": {
+  "family": "Evening primrose family, Onagraceae",
+  "detail": "A long scarlet tube, the stamens reaching out past it."
+ },
+ "mountain_lady_slipper": {
+  "family": "Orchid family, Orchidaceae",
+  "detail": "The white pouch is a lip; twisted brown petals frame it."
+ },
+ "western_redbud": {
+  "family": "Pea family, Fabaceae",
+  "detail": "A magenta pea flower straight off the bare wood."
+ },
+ "california_poppy": {
+  "family": "Poppy family, Papaveraceae",
+  "detail": "Four satin petals, darker at the base, on a pink rim."
+ },
+ "california_buckeye": {
+  "family": "Soapberry family, Sapindaceae",
+  "detail": "A big glossy seed with a pale scar. It's poisonous."
+ },
+ "gray_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Each cone scale ends in a heavy hooked claw."
+ },
+ "interior_live_oak": {
+  "family": "Beech family, Fagaceae",
+  "detail": "A slim acorn in a thin cap. It ripens in its second year."
+ },
+ "blue_oak": {
+  "family": "Beech family, Fagaceae",
+  "detail": "A shallow-lobed, wavy leaf with a blue-gray cast."
+ },
+ "whiteleaf_manzanita": {
+  "family": "Heath family, Ericaceae",
+  "detail": "Sticky glandular hairs on the twigs."
+ },
+ "toyon": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Bright red pomes, ripe at Christmas."
+ },
+ "chamise": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Needle leaves in bundles along the stem."
+ },
+ "yerba_santa": {
+  "family": "Borage family, Boraginaceae",
+  "detail": "Varnished, toothed leaf, felted underneath."
+ },
+ "bush_monkeyflower": {
+  "family": "Lopseed family, Phrymaceae",
+  "detail": "A two-lipped trumpet; the stigma snaps shut when touched."
+ },
+ "blue_elderberry": {
+  "family": "Muskroot family, Viburnaceae",
+  "detail": "Blue berries under a white waxy bloom."
+ },
+ "wild_grape": {
+  "family": "Grape family, Vitaceae",
+  "detail": "A tendril, coiled to grip whatever it finds."
+ },
+ "spicebush": {
+  "family": "Sweetshrub family, Calycanthaceae",
+  "detail": "Many strap-shaped tepals, maroon, smelling of old wine."
+ },
+ "elegant_clarkia": {
+  "family": "Evening primrose family, Onagraceae",
+  "detail": "Four petals, each a diamond on a thin claw."
+ },
+ "blue_dicks": {
+  "family": "Brodiaea family, Asparagaceae",
+  "detail": "A six-lobed funnel, many crowded in one head."
+ },
+ "harvest_brodiaea": {
+  "family": "Brodiaea family, Asparagaceae",
+  "detail": "Deep violet tepals round a pale center."
+ },
+ "chinese_houses": {
+  "family": "Plantain family, Plantaginaceae",
+  "detail": "Two-lipped: white upper lip, violet lower, like a pea."
+ },
+ "fiesta_flower": {
+  "family": "Borage family, Boraginaceae",
+  "detail": "A lavender saucer with a white star in the middle."
+ },
+ "soap_plant": {
+  "family": "Agave family, Asparagaceae",
+  "detail": "Six white tepals, each with a green stripe down the back."
+ },
+ "coffee_fern": {
+  "family": "Maidenhair fern family, Pteridaceae",
+  "detail": "A leathery pinnule, its edge rolled under over the spores."
+ },
+ "pacific_madrone": {
+  "family": "Heath family, Ericaceae",
+  "detail": "Red bark peeling in curls from green new bark."
+ },
+ "superb_mariposa_lily": {
+  "family": "Lily family, Liliaceae",
+  "detail": "A dark eyespot over a yellow band, on each of three petals."
+ },
+ "congdons_lewisia": {
+  "family": "Miner's lettuce family, Montiaceae",
+  "detail": "White petals pinstriped with magenta veins."
+ },
+ "yosemite_onion": {
+  "family": "Onion family, Amaryllidaceae",
+  "detail": "Six pointed tepals with a dark midvein."
+ },
+ "giant_sequoia": {
+  "family": "Cypress family, Cupressaceae",
+  "detail": "A seed like an oat flake, and a cone scale like a shield."
+ },
+ "sugar_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Five needles to a bundle."
+ },
+ "mountain_misery": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Fern-fine leaves beaded with sticky glands."
+ },
+ "common_camas": {
+  "family": "Asparagus family, Asparagaceae",
+  "detail": "Six blue tepals and gold anthers."
+ },
+ "sierra_plum": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Five white petals and a crowd of stamens."
+ },
+ "pacific_starflower": {
+  "family": "Primrose family, Primulaceae",
+  "detail": "A pink star, often of seven points."
+ },
+ "washington_lily": {
+  "family": "Lily family, Liliaceae",
+  "detail": "A white trumpet freckled purple, blushing as it ages."
+ },
+ "spotted_coralroot": {
+  "family": "Orchid family, Orchidaceae",
+  "detail": "A white lip spotted crimson."
+ },
+ "sugar_stick": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A white stalk striped red, with no green at all."
+ },
+ "yosemite_ivesia": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Leaflets so small and crowded the leaf looks like a tail."
+ },
+ "bolanders_clover": {
+  "family": "Pea family, Fabaceae",
+  "detail": "The older flowers hang down from the pale head."
+ },
+ "jeffrey_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "The cone scale's prickle turns in: 'gentle Jeffrey'."
+ },
+ "red_fir": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Needles curve up from the twig like a hockey stick."
+ },
+ "pinemat_manzanita": {
+  "family": "Heath family, Ericaceae",
+  "detail": "White urn flowers on a manzanita that lies flat."
+ },
+ "snow_plant": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A scarlet bell; no green, no chlorophyll anywhere."
+ },
+ "huckleberry_oak": {
+  "family": "Beech family, Fagaceae",
+  "detail": "A small acorn in a shallow, scaly cap."
+ },
+ "bush_chinquapin": {
+  "family": "Beech family, Fagaceae",
+  "detail": "Nuts in a burr as spiny as a sea urchin."
+ },
+ "mountain_whitethorn": {
+  "family": "Buckthorn family, Rhamnaceae",
+  "detail": "Twigs ending in sharp gray thorns."
+ },
+ "sulphur_buckwheat": {
+  "family": "Buckwheat family, Polygonaceae",
+  "detail": "Many tiny six-tepaled flowers in a ball."
+ },
+ "scarlet_gilia": {
+  "family": "Phlox family, Polemoniaceae",
+  "detail": "A red star of five pointed lobes, flecked white."
+ },
+ "tobacco_brush": {
+  "family": "Buckthorn family, Rhamnaceae",
+  "detail": "Three veins from the base, under a varnished shine."
+ },
+ "mountain_pride": {
+  "family": "Plantain family, Plantaginaceae",
+  "detail": "The anthers are woolly: a penstemon's beard."
+ },
+ "ocean_spray": {
+  "family": "Rose family, Rosaceae",
+  "detail": "Tiny five-petaled flowers by the hundred."
+ },
+ "western_white_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Bark broken into small squares like a checkerboard."
+ },
+ "sierra_currant": {
+  "family": "Currant family, Grossulariaceae",
+  "detail": "A rosy bell with five spreading lobes."
+ },
+ "sierra_gooseberry": {
+  "family": "Currant family, Grossulariaceae",
+  "detail": "A purple berry covered in prickles."
+ },
+ "pinedrops": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A cream urn, hanging from a sticky red stalk."
+ },
+ "yosemite_bog_orchid": {
+  "family": "Orchid family, Orchidaceae",
+  "detail": "A tiny yellow-green orchid with a short spur."
+ },
+ "lodgepole_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Two needles to a bundle, often twisted."
+ },
+ "sierra_juniper": {
+  "family": "Cypress family, Cupressaceae",
+  "detail": "A 'berry' that is really a fleshy cone, blue under bloom."
+ },
+ "white_heather": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A white bell on a red stalk."
+ },
+ "alpine_shooting_star": {
+  "family": "Primrose family, Primulaceae",
+  "detail": "Petals swept back from a dark beak of stamens."
+ },
+ "lemmons_paintbrush": {
+  "family": "Broomrape family, Orobanchaceae",
+  "detail": "The color is in the bracts; the flower is a green beak."
+ },
+ "red_heather": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A rose-pink saucer with ten stamens."
+ },
+ "pussypaws": {
+  "family": "Miner's lettuce family, Montiaceae",
+  "detail": "Papery sepals packed into a soft pink pad."
+ },
+ "mule_ears": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "The leaf is felted with fine white wool."
+ },
+ "corn_lily": {
+  "family": "False hellebore family, Melanthiaceae",
+  "detail": "Leaves pleated along parallel veins."
+ },
+ "shorthair_sedge": {
+  "family": "Sedge family, Cyperaceae",
+  "detail": "Sedges have edges: the stem is three-sided."
+ },
+ "fireweed": {
+  "family": "Evening primrose family, Onagraceae",
+  "detail": "Four petals, the sepals showing dark between them."
+ },
+ "lemmons_willow": {
+  "family": "Willow family, Salicaceae",
+  "detail": "A catkin of pollen flowers, food for the first bees."
+ },
+ "mountain_hemlock": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Short needles all round the twig, like a bottlebrush."
+ },
+ "quaking_aspen": {
+  "family": "Willow family, Salicaceae",
+  "detail": "The leaf stalk is flat, so the leaf flutters."
+ },
+ "labrador_tea": {
+  "family": "Heath family, Ericaceae",
+  "detail": "Leaf edges rolled under, rusty wool beneath."
+ },
+ "alpine_laurel": {
+  "family": "Heath family, Ericaceae",
+  "detail": "Ten stamens bent back into pockets, ready to spring."
+ },
+ "elephants_head": {
+  "family": "Broomrape family, Orobanchaceae",
+  "detail": "Every flower: a head, two ears, and an upturned trunk."
+ },
+ "lewis_monkeyflower": {
+  "family": "Lopseed family, Phrymaceae",
+  "detail": "Yellow-haired ridges lead into the throat."
+ },
+ "dwarf_bilberry": {
+  "family": "Heath family, Ericaceae",
+  "detail": "A blue berry crowned with the old calyx."
+ },
+ "leichtlins_mariposa": {
+  "family": "Lily family, Liliaceae",
+  "detail": "A black spot over a yellow band on each white petal."
+ },
+ "whitebark_pine": {
+  "family": "Pine family, Pinaceae",
+  "detail": "Big wingless seeds, the nutcracker's winter food."
+ },
+ "sierra_gentian": {
+  "family": "Gentian family, Gentianaceae",
+  "detail": "Four blue petals fringed at the edges."
+ },
+ "explorers_gentian": {
+  "family": "Gentian family, Gentianaceae",
+  "detail": "A blue bell, speckled inside."
+ },
+ "white_bog_orchid": {
+  "family": "Orchid family, Orchidaceae",
+  "detail": "A white orchid with a slender spur behind."
+ },
+ "sierra_primrose": {
+  "family": "Primrose family, Primulaceae",
+  "detail": "Five notched magenta petals round a yellow eye."
+ },
+ "miners_lettuce": {
+  "family": "Miner's lettuce family, Montiaceae",
+  "detail": "Two leaves joined into one disk the stem runs through."
+ },
+ "mountain_strawberry": {
+  "family": "Rose family, Rosaceae",
+  "detail": "The seeds sit on the outside of the berry."
+ },
+ "sierra_onion": {
+  "family": "Onion family, Amaryllidaceae",
+  "detail": "Pale pink tepals with a dark crescent at the base."
+ },
+ "yampah": {
+  "family": "Carrot family, Apiaceae",
+  "detail": "An umbel of umbels, each tiny flower five-petaled."
+ },
+ "yerba_buena": {
+  "family": "Mint family, Lamiaceae",
+  "detail": "A square stem, flowers in rings at the leaf joints."
+ },
+ "coyote_mint": {
+  "family": "Mint family, Lamiaceae",
+  "detail": "A pompom of tubes over a cup of papery bracts."
+ },
+ "california_blackberry": {
+  "family": "Rose family, Rosaceae",
+  "detail": "A berry of many small drupelets, held on its core."
+ },
+ "whitebark_raspberry": {
+  "family": "Rose family, Rosaceae",
+  "detail": "It pulls off its core like a cap."
+ },
+ "cow_clover": {
+  "family": "Pea family, Fabaceae",
+  "detail": "Each head is dozens of small pea flowers."
+ },
+ "sky_pilot": {
+  "family": "Phlox family, Polemoniaceae",
+  "detail": "Blue petals round a white throat and golden anthers."
+ },
+ "alpine_gold": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "A big yellow head with many narrow rays."
+ },
+ "covilles_columbine": {
+  "family": "Buttercup family, Ranunculaceae",
+  "detail": "Long straight spurs, for the hawkmoth's tongue."
+ },
+ "rock_fringe": {
+  "family": "Evening primrose family, Onagraceae",
+  "detail": "Heart-shaped petals and a four-lobed stigma."
+ },
+ "alpine_paintbrush": {
+  "family": "Broomrape family, Orobanchaceae",
+  "detail": "Dusty bracts hiding a small purple-tipped flower."
+ },
+ "alpine_willow": {
+  "family": "Willow family, Salicaceae",
+  "detail": "A catkin standing taller than the whole willow."
+ },
+ "cushion_phlox": {
+  "family": "Phlox family, Polemoniaceae",
+  "detail": "A white star on a long slender tube."
+ },
+ "mountain_sorrel": {
+  "family": "Buckwheat family, Polygonaceae",
+  "detail": "Kidney-shaped leaves, tart as lemon."
+ },
+ "davidsons_penstemon": {
+  "family": "Plantain family, Plantaginaceae",
+  "detail": "Woolly anthers inside a fat lavender trumpet."
+ },
+ "roseroot": {
+  "family": "Stonecrop family, Crassulaceae",
+  "detail": "Tiny four-parted flowers, dark red, in a crowded head."
+ },
+ "alpine_lewisia": {
+  "family": "Miner's lettuce family, Montiaceae",
+  "detail": "Six to nine pink-veined petals, flat on the gravel."
+ },
+ "tundra_aster": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "Lavender rays round a golden disk."
+ },
+ "alpine_goldenrod": {
+  "family": "Sunflower family, Asteraceae",
+  "detail": "Fewer, larger heads than the Valley's goldenrod."
+ }
+}
