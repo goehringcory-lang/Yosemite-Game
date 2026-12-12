@@ -5,7 +5,9 @@ extends RefCounted
 ## Grizzly Giant, a camper reading by Tenaya Lake (data/park/extras.json).
 ## Each keeps hours and seasons, goes in when it rains, and does one thing
 ## while out (Extra). The wilderness stays quiet: only roadside places,
-## groves, campgrounds and a couple of lakes the trail crowds reach.
+## groves, campgrounds and a couple of lakes the trail crowds reach. One
+## more keeps a camp's evenings: Zach Jones at his decks outside Vogelsang
+## after dark, until ten ("after_dark", "camp": only while the camp's open).
 ##
 ## StoryContent.attach calls [method dress] when a region is first set up.
 
@@ -65,5 +67,7 @@ static func dress(region: Region) -> void:
 		extra.out_until = span[1]
 		if entry.has("seasons"):
 			extra.seasons = entry.seasons.map(func(s: String) -> int: return SEASONS[s])
+		extra.after_dark = bool(entry.get("after_dark", false))
+		extra.camp = str(entry.get("camp", ""))
 		extra.facing = FACES.get(entry.get("face", "down"), Vector2i.DOWN)
 		region.entities.add_child(extra)

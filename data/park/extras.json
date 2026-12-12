@@ -1,5 +1,5 @@
 {
-	"_about": "Everyday visitors who make busy places look busy (Extras, scripts/story/extras.gd). region -> list of {who (a visitor in data/characters/visitors), near (a marker), offset, doing (Routines activity, or \"\" to stroll), hours \"9:00-18:00\", seasons, roam, face}. Only places that had nobody about; wilderness stays quiet.",
+	"_about": "Everyday visitors who make busy places look busy (Extras, scripts/story/extras.gd). region -> list of {who (a visitor in data/characters/visitors), near (a marker), offset, doing (Routines activity, or \"\" to stroll), hours \"9:00-18:00\", seasons, roam, face, after_dark (out only once the sun's well down), camp (only while that High Sierra Camp is open)}. Only places that had nobody about; wilderness stays quiet.",
 	"tunnel_view": [
 		{"who": "visitor_painter", "near": "overlook", "offset": [-76, 18], "doing": "work", "hours": "8:00-17:30", "face": "up"},
 		{"who": "visitor_photographer", "near": "overlook", "offset": [84, 22], "doing": "work", "hours": "6:30-19:30", "face": "up"},
@@ -42,6 +42,9 @@
 	],
 	"tioga_pass": [
 		{"who": "visitor_motorist", "near": "entrance_station", "offset": [-30, 34], "doing": "", "hours": "9:00-17:00", "seasons": ["summer", "fall"], "roam": 30}
+	],
+	"vogelsang": [
+		{"who": "visitor_zach_jones", "near": "camp", "offset": [-60, 96], "doing": "work", "hours": "18:00-22:00", "after_dark": true, "camp": "vogelsang", "seasons": ["summer", "fall"]}
 	],
 	"lyell_canyon": [
 		{"who": "visitor_backpacker", "near": "lyell_fork_camp", "offset": [20, 16], "doing": "meal", "hours": "6:30-9:00", "seasons": ["summer"]}

@@ -190,7 +190,7 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 		_bandana(col(look.bandana))
 	_head(skin)
 	_face(look, skin, mood, frame)
-	_hair_front(hair, style, hat != "" and hat not in ["headband", "scarf", "bonnet"])
+	_hair_front(hair, style, hat != "" and hat not in ["headband", "scarf", "bonnet", "headphones"])
 	if look.get("beard", "none") != "none":
 		_beard(look.beard, col(look.get("beard_color", hair)))
 	if hat != "":
@@ -752,6 +752,21 @@ func _hat(kind: String, c: Color, band: Color, _hair: Color) -> void:
 			rect(8, 12, 24, 1, darker(c, 0.1))
 			rect(8, 13, 3, 1, darker(c, 0.2))
 			rect(29, 13, 3, 1, darker(c, 0.3))
+		"headphones":
+			# over-ear headphones: a band arched over the hair, a padded cup
+			# over each ear with a light on it
+			for x in range(10, 31):
+				var dx := (x - 20) / 10.5
+				var y := int(round(13.0 - 10.5 * sqrt(maxf(0.0, 1.0 - dx * dx))))
+				px(x, y, band)
+				px(x, y + 1, darker(band, 0.25))
+			rect(6, 13, 5, 9, c)
+			rect(29, 13, 5, 9, darker(c, 0.25))
+			rect(6, 13, 5, 1, lighter(c, 0.25))
+			rect(10, 14, 1, 7, darker(c, 0.4))
+			rect(29, 14, 1, 7, darker(c, 0.5))
+			px(8, 17, Color("63b3c6"))
+			px(31, 17, Color("3a86a8"))
 		"helmet":
 			shaded(20, 11, 10.5, 7.5, c, -100, 14)
 			rect(10, 14, 20, 1, darker(c, 0.3))

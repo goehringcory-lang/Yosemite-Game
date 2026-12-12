@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/visitor_zach_jones.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "visitor_zach_jones"
+display_name = "Zach Jones"
+years = "today"
+affiliation = "DJ at Vogelsang"
+bio = "Hauls a pair of turntables up Rafferty Creek and plays records outside Vogelsang High Sierra Camp after dark, to nobody but his own headphones and the stars. Packs it all away at ten, when the camp goes quiet."
+idle_lines = PackedStringArray("Highest dance floor in the Sierra. Ten thousand three hundred feet. Mind the marmots.", "No speakers up here, wilderness rules. It's all in the headphones. Watch my head and you'll catch the beat.", "Packed these decks up Rafferty Creek on my back. Worth every switchback.", "Ten o'clock it all goes in the case. Quiet hours are quiet hours up here.", "Fletcher Peak's the best crowd I've ever had. Never leaves early.", "Want a listen? Lean in. This next one's for the night sky.")
+sprite_sheet = ExtResource("2_sprite")
+home = "Vogelsang High Sierra Camp"
+visitor = true
