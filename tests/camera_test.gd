@@ -57,9 +57,15 @@ func test_spring() -> void:
 
 ## Walks the player [param way] for [param seconds], running if
 ## [param run]; returns the lead each frame.
+## The frame time each lead returned by _walk was moved with, and the last one seen.
+var walk_dts: Array[float] = []
+var last_dt := 1.0 / 60.0
+
+
 func _walk(world: Node, way: String, seconds: float, run := false) -> Array[Vector2]:
 	var framing: LandmarkFraming = world.framing
 	var leads: Array[Vector2] = []
+	walk_dts.clear()
 	Input.action_press(way)
 	if run:
 		Input.action_press("run")
@@ -67,6 +73,10 @@ func _walk(world: Node, way: String, seconds: float, run := false) -> Array[Vect
 	while t < seconds:
 		await get_tree().process_frame
 		t += get_process_delta_time()
+		# process_frame fires before the nodes run, so the lead read here was
+		# set by the frame before, with that frame's delta (kept below).
+		walk_dts.append(last_dt)
+		last_dt = get_process_delta_time()
 		leads.append(framing.lead)
 	Input.action_release(way)
 	Input.action_release("run")
@@ -111,11 +121,15 @@ func test_lead(world: Node) -> void:
 	# turning round at a run: the view swings over smoothly, no lurch
 	var back := await _walk(world, "move_left", 1.5, true)
 	var worst := 0.0
-	var steps: Array[float] = []
+	# The spring moves by speed * delta, so on a busy machine (long, uneven
+	# frames) the raw step sizes wobble with the frame times. Measure the speed
+	# in px per 60 Hz frame and how much it changes over a 60 Hz frame.
+	var speeds: Array[float] = []
 	for i in range(1, back.size()):
-		steps.append(back[i].x - back[i - 1].x)
-	for i in range(1, steps.size()):
-		worst = maxf(worst, absf(steps[i] - steps[i - 1]))
+		speeds.append((back[i].x - back[i - 1].x) / maxf(walk_dts[i], 0.0001) / 60.0)
+	for i in range(1, speeds.size()):
+		var change := absf(speeds[i] - speeds[i - 1]) / maxf(walk_dts[i + 1] * 60.0, 0.0001)
+		worst = maxf(worst, change)
 	check(back[-1].x < -20.0, "turned round, it leads the other way (%.1f px)" % back[-1].x)
 	check(worst < 2.0, "and the swing eases, never jerks (step changes by %.2f px at most)" % worst)
 	await _wait(2.0)
