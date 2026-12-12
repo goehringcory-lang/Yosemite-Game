@@ -33,6 +33,7 @@ var _high := false
 var _last_gloom := -1.0
 var _last_tint := Color(-1, -1, -1, -1)
 var _last_golden := -1.0
+var _last_player_uv := Vector2(-1, -1)
 var _last_vivid := -1.0
 var _last_alpen := -1.0
 var _last_night := -1.0
@@ -131,6 +132,14 @@ func _process(delta: float) -> void:
 	if absf(golden - _last_golden) > 0.0005:
 		_last_golden = golden
 		_mat.set_shader_parameter("golden", golden)
+	# The camera leads the player on the trail and looks up at landmarks.
+	# Anchor the pool of warm light to the player through both moves.
+	if night < 1.0:
+		var player: Node2D = get_parent().player
+		var uv := (player.get_global_transform_with_canvas() * Vector2(0, -20)) / get_viewport().get_visible_rect().size
+		if uv != _last_player_uv:
+			_last_player_uv = uv
+			_mat.set_shader_parameter("player_uv", uv)
 	var vivid: float = SEASON_VIVID[clampi(GameClock.season, 0, 3)]
 	if vivid != _last_vivid:
 		_last_vivid = vivid

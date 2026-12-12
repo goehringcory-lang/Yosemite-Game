@@ -23,13 +23,13 @@ extends Node2D
 
 ## How much the slopes facing the sun brighten (and those facing away dim),
 ## as a share of the painted colour, in full clear sun.
-const STRENGTH := 0.5
+const STRENGTH := 0.32
 const NOON := Color(1.0, 0.98, 0.92)
 const GOLDEN := Color(1.0, 0.78, 0.5)
 ## Indoors the light comes through the windows: softer, a little cool, and
-## always from the back wall, at this share of the sun's strength.
+## always from the back wall, with its own strength.
 const WINDOW := Color(0.95, 0.97, 1.0)
-const WINDOW_SHARE := 0.6
+const WINDOW_STRENGTH := 0.3
 const WINDOW_HEIGHT := 0.4
 
 ## How high the sun stands, 0 (on the horizon) to 1 (overhead).
@@ -68,7 +68,7 @@ func _process(_delta: float) -> void:
 		rotation = 0.0
 		height = WINDOW_HEIGHT
 		color = WINDOW
-		energy = STRENGTH * WINDOW_SHARE * level
+		energy = WINDOW_STRENGTH * level
 		_publish(WINDOW)
 		return
 	# travelling from the sun toward the ground; at rotation 0 a directional

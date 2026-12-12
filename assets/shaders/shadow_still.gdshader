@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // The still shadows' baked picture (scripts/world/sun_shadows.gd), laid on the
-// ground: white where a shadow lies, drawn in the shadow's colour, as strong
+// ground: alpha for coverage, green for trees. Drawn in the shade colour, as strong
 // as the sprite's alpha (the hour's shadow strength).
 //
 // On High graphics (high_quality = true): softens shadow edges with a 9-tap
@@ -8,11 +8,12 @@ shader_type canvas_item;
 // light variation inside deep canopy shade.
 
 global uniform float wind_strength;
+global uniform vec3 sun_light;
 uniform vec3 shade : source_color = vec3(0.1, 0.11, 0.22);
 uniform bool high_quality = false;
 // Penumbra filter radius in baked texture pixels (grows at low sun).
 uniform float penumbra = 1.6;
-// World-space origin of the baked texture, for seamless wind-dappled shade.
+// Region-local origin of the baked texture, stable across seam crossings.
 uniform vec2 bake_origin = vec2(0.0);
 uniform vec2 bake_size = vec2(1.0);
 
@@ -50,12 +51,19 @@ void fragment() {
 		if (a <= 0.001) {
 			COLOR = vec4(shade, 0.0);
 		} else {
-			// Subtle wind-dappled canopy light variation inside deep shadows.
-			vec2 wp = bake_origin + UV * bake_size;
-			float dapple = vnoise(wp * 0.055 + vec2(TIME * (0.25 + wind_strength * 0.25), TIME * 0.12));
-			float dapple_mod = mix(0.90, 1.06, dapple);
-			float out_a = clamp(a * dapple_mod, 0.0, 1.0) * COLOR.a;
-			COLOR = vec4(shade, out_a);
+			// Local to the region so crossing a seam carries the sunlight
+			// along with the trees. A breeze stirs the gaps in the canopy.
+			vec3 shadow = shade;
+			if (COLOR.g > 0.0 && sun_light.r > 0.0) {
+				vec2 wp = bake_origin + UV * bake_size;
+				vec2 sway = vec2(sin(TIME * 1.1), cos(TIME * 0.7)) * wind_strength * 0.09;
+				float leaves = vnoise(wp * 0.047 + sway) * 0.7 + vnoise(wp * 0.13 - sway) * 0.3;
+				float gap = smoothstep(0.48, 0.77, leaves);
+				float sun = smoothstep(0.0, 0.30, sun_light.r);
+				a *= mix(1.0, 1.30 - 0.97 * gap, sun);
+				shadow += vec3(0.0, 0.05, 0.12) * sun;
+			}
+			COLOR = vec4(shadow, a * COLOR.a);
 		}
 	}
 }

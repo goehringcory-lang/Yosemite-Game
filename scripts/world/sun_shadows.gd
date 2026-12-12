@@ -253,7 +253,7 @@ func _rebake() -> void:
 	_bake.canvas_transform = Transform2D(0.0, Vector2(k, k), 0.0, -_painted_view.position * k)
 	_still_sprite.global_transform = Transform2D(0.0, Vector2(1.0 / k, 1.0 / k), 0.0, _painted_view.position)
 	var world_size := Vector2(_bake.size) / k
-	_still_mat.set_shader_parameter("bake_origin", _painted_view.position)
+	_still_mat.set_shader_parameter("bake_origin", _painted_view.position - region.global_position)
 	_still_mat.set_shader_parameter("bake_size", world_size)
 	_mover_mat.set_shader_parameter("still_origin", _painted_view.position)
 	_mover_mat.set_shader_parameter("still_size", world_size)
@@ -275,7 +275,7 @@ func _move_bake(by: Vector2) -> void:
 	_painted_at = global_position
 	_bake.canvas_transform = Transform2D(0.0, _bake.canvas_transform.get_scale(), 0.0, _bake.canvas_transform.origin - by * _bake.canvas_transform.get_scale())
 	_still_sprite.global_transform = Transform2D(0.0, _still_sprite.global_transform.get_scale(), 0.0, _painted_view.position)
-	_still_mat.set_shader_parameter("bake_origin", _painted_view.position)
+	_still_mat.set_shader_parameter("bake_origin", _painted_view.position - region.global_position)
 	_mover_mat.set_shader_parameter("still_origin", _painted_view.position)
 
 
@@ -495,8 +495,8 @@ func _paint() -> void:
 	_paint_casters(_painter.get_global_transform().affine_inverse(), _painter, _movers, _view, SHADE)
 
 
-## The still casters' shadows, over the view and a margin round it, in white
-## into the bake (whose canvas transform takes world pixels to its own).
+## Still shadow coverage goes into the bake's alpha. The green channel
+## marks tree crowns for filtered sunlight, leaving roofs and cars solid.
 func _paint_still() -> void:
 	if _still_grid.is_empty():
 		_paint_casters(Transform2D.IDENTITY, _still_painter, _still, _painted_view, Color.WHITE)
@@ -568,10 +568,13 @@ func _paint_casters(to_local: Transform2D, painter: Node2D, casters: Array[Canva
 		if flip:
 			lay = lay * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * mid, 0))
 		painter.draw_set_transform_matrix(xform * lay if identity_local else to_local * xform * lay)
+		var ink := color
+		if painter == _still_painter:
+			ink = Color.GREEN if Wind.has_canopy(tex.resource_path) else Color.RED
 		if caster is Sprite2D:
-			painter.draw_texture_rect_region(tex, rect, src, color)
+			painter.draw_texture_rect_region(tex, rect, src, ink)
 		else:
-			painter.draw_texture_rect(tex, rect, false, color)
+			painter.draw_texture_rect(tex, rect, false, ink)
 	painter.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

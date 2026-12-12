@@ -43,6 +43,9 @@ func _ready() -> void:
 
 
 func test_leans() -> void:
+	check(Wind.has_canopy(AHW + "tree_ponderosa_a.png") and Wind.has_canopy(AHW + "tree_grizzly_giant.png"), "pines and giant sequoias filter sunlight")
+	for art: String in ["tree_snag.png", "plant_fern_a.png", "rock_granite_a.png"]:
+		check(not Wind.has_canopy(AHW + art), "%s casts a solid shadow" % art)
 	var pine := Wind.lean_for(AHW + "tree_ponderosa_a.png")
 	var oak := Wind.lean_for(AHW + "tree_black_oak_a.png")
 	check(pine > oak and oak >= Wind.TREE_LEAN_RANGE.x and pine <= Wind.TREE_LEAN_RANGE.y, "a tall pine leans farther than an oak, both within the range")
