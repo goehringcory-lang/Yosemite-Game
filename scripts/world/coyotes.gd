@@ -15,7 +15,7 @@ extends Wanderers
 const SEASON_CHANCE := [0.9, 0.8, 1.0, 1.5]
 ## Open country they hunt, where one is three times as likely.
 const MEADOWS := ["el_capitan_meadow", "leidig_meadow", "ahwahnee_meadow", "the_ahwahnee", "curry_village", "wawona", "crane_flat",
-	"big_oak_flat_junction", "tuolumne_meadows", "lyell_canyon", "upper_long_meadow", "sunrise_camp", "gaylor_lakes", "mono_pass",
+	"big_oak_flat_junction", "tuolumne_meadows", "lyell_canyon", "upper_long_meadow", "sunrise_lakes", "sunrise_camp", "gaylor_lakes", "mono_pass",
 	"tioga_pass", "bridalveil_creek", "badger_pass", "white_wolf", "el_portal", "hetch_hetchy", "mirror_lake", "little_yosemite_valley"]
 ## In the middle of the day (but not in winter) the odds are this much of
 ## the rest.

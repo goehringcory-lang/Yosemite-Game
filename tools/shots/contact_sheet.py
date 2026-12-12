@@ -60,7 +60,9 @@ def main() -> None:
         if a.only and area not in a.only:
             continue
         keys = sorted(rows, key=lambda k: (k[0] != "arrival", k[0], k[1]))
-        cols = [t for t in TIMES if any(t in rows[k] for k in keys)]
+        found = {t for k in keys for t in rows[k]}
+        # named times first, then hours (SHOT_TIMES=12) in clock order
+        cols = [t for t in TIMES if t in found] + sorted(found - set(TIMES), key=float)
         w = h = 0
         for k in keys:
             for t in cols:

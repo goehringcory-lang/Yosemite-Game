@@ -14,8 +14,10 @@ const MAX_CARDS := 3
 const CARD_WIDTH := 124.0
 const CARD_HEIGHT := 20.0
 const GAP := 2.0
-## Pixels the card slides in from the left.
-const SLIDE := 24.0
+## Pixels the card slides in from the left: from the screen's edge to its
+## place (a longer slide drew it cut off by the edge while it faded up).
+const LEFT := 4.0
+const SLIDE := LEFT
 const NAME_COLOR := Color(1, 0.831, 0.541)
 ## The widest a card's text gets; a longer name is cut short with "…".
 const MAX_TEXT_WIDTH := 220.0
@@ -126,9 +128,10 @@ func _set_text(entry: Dictionary, display_name: String) -> void:
 	label.text = name_text + tail
 
 
-## A quick pop when a card's count goes up.
+## A quick pop when a card's count goes up. It swells from its left end, so
+## it never pushes past the screen's edge.
 func _bump(card: Control) -> void:
-	card.pivot_offset = card.size / 2.0
+	card.pivot_offset = Vector2(0.0, card.size.y / 2.0)
 	var tween := card.create_tween()
 	tween.tween_property(card, "scale", Vector2(1.12, 1.12), 0.06)
 	tween.tween_property(card, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -163,7 +166,7 @@ func _layout() -> void:
 		card.set_meta("target_y", y)
 		if not card.has_meta("placed"):
 			card.set_meta("placed", true)
-			card.position = Vector2(4.0 - SLIDE, y)
+			card.position = Vector2(LEFT - SLIDE, y)
 
 
 ## Eases each card toward its slot, sliding new ones in from the left.
@@ -171,6 +174,10 @@ func _slide(delta: float) -> void:
 	var k := 1.0 - exp(-delta * 14.0)
 	for entry in _cards:
 		var card: Control = entry.card
-		var target := Vector2(4.0, card.get_meta("target_y", card.position.y))
-		card.position = card.position.lerp(target, k)
+		var target := Vector2(LEFT, card.get_meta("target_y", card.position.y))
+		# eased in full, drawn on whole pixels so the card's edges stay crisp
+		var at: Vector2 = card.get_meta("at", card.position)
+		at = at.lerp(target, k)
+		card.set_meta("at", at)
+		card.position = at.round()
 		card.size = card.get_combined_minimum_size()

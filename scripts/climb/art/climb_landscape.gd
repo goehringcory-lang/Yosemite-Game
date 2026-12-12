@@ -360,6 +360,38 @@ static func layer_rect(layer: Dictionary, size: Vector2, height: float) -> Rect2
 	var scale := 1.0 + FLOOR_SPREAD * height
 	var edge_y := y + float(layer.edge)
 	return Rect2(Vector2(0, roundf(edge_y - float(layer.edge) * scale)), Vector2(size.x, roundf(size.y * scale)))
+## The climbing screen's haze band: rows above and below the floor's far edge.
+const HAZE_ABOVE := 22
+const HAZE_BELOW := 10
+
+
+## The haze where the far walls' feet meet the valley floor on the climbing
+## screen, [param width] wide: the sky's two lowest bands, dithered thickest
+## just above the floor's far edge (row HAZE_ABOVE) and thinning up the walls
+## and down over the far woods. Sky band colours pass the palette snap, so it
+## stays clean. Fainter at night.
+static func climb_haze(pal: Dictionary, width: int) -> Image:
+	var h := HAZE_ABOVE + HAZE_BELOW
+	var im := P.make(width, h)
+	var bands := ClimbSky.band_colors(pal)
+	var low: Color = bands[bands.size() - 1]
+	var near: Color = bands[bands.size() - 2]
+	var most := 0.14 if pal.get("night", false) else 0.34
+	var peak := HAZE_ABOVE - 4
+	for y in h:
+		var d: float
+		if y < peak:
+			d = pow(float(y) / peak, 2.0)
+		else:
+			d = 1.0 - float(y - peak) / (h - peak)
+		d *= most
+		var col := low if y > peak - 6 else near
+		for x in width:
+			if ClimbSky.BAYER[y % 4][x % 4] / 16.0 < d:
+				im.set_pixel(x, y, col)
+	return im
+
+
 ## The pines at the foot of the wall: at eye level when you start, gone below
 ## the edge of the screen a few hundred feet up.
 const CLIMB_TREES_SINK := 300.0

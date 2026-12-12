@@ -8,7 +8,8 @@ extends Node
 ## along each edge, INSET (default 200) how far in from the edge.
 ## SPOTS="id:x,y;id:x,y" photographs just those spots in those areas.
 ## AT="x,y;x,y" photographs just those spots (TOUR names one area), HOUR
-## sets the time of day (default 12).
+## sets the time of day (default 12), SEASON (0..3, default 1) and DAY
+## (default 3) the date.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/tour xvfb-run -a godot --path . res://tools/shots/scenery_tour.tscn
 
@@ -90,7 +91,7 @@ func _ready() -> void:
 		ids = _ids()
 	for id in ids:
 		GameClock.season = int(_env("SEASON", "1"))
-		GameClock.day = 3
+		GameClock.day = int(_env("DAY", "3"))
 		GameClock.minutes = hour * 60
 		await world.go_to_region(id, "arrival")
 		if world.region == null or world.region.region_id != id:

@@ -1345,6 +1345,29 @@
     }
    ]
   },
+  "sunrise_lakes": {
+   "terrain": "subalpine",
+   "view": [
+    {
+     "k": "clouds_rest",
+     "s": 0.8,
+     "l": 0,
+     "x": 90
+    },
+    {
+     "k": "echo_peaks",
+     "s": 1.0,
+     "l": 1,
+     "x": 240
+    },
+    {
+     "k": "high_sierra",
+     "s": 1.0,
+     "l": 2,
+     "x": 390
+    }
+   ]
+  },
   "ten_lakes": {
    "terrain": "lake",
    "view": [

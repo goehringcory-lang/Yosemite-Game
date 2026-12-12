@@ -55,6 +55,8 @@ func _process(delta: float) -> void:
 		_wait = REFRESH
 		_post = _nearest()
 		if _post:
+			if _post != _shown:
+				_read(_post)
 			_shown = _post
 	var want: bool = _post != null and Settings.wayfinding and _hud != null and not _hud.is_covered()
 	var before := _alpha
@@ -64,6 +66,21 @@ func _process(delta: float) -> void:
 		rect = Rect2()
 	if before != _alpha or (_shown and _alpha > 0.0):
 		queue_redraw()
+
+
+## Reading a post puts the places it names on the park map (MapFog.hear_of),
+## and says so once for the new ones.
+func _read(post: Fingerpost) -> void:
+	var ids: Array = []
+	for arm: Dictionary in post.arms:
+		ids.append(str(arm.get("to", "")))
+	var fresh := MapFog.hear_of(ids)
+	if fresh.is_empty() or _hud == null:
+		return
+	var names: Array = fresh.map(func(id: String) -> String: return MapFog.region_name(id))
+	if names.size() > 3:
+		names = names.slice(0, 2) + ["%d more" % (names.size() - 2)]
+	_hud.show_message("Added to your map: %s." % ", ".join(names))
 
 
 ## The post the player stands by, or null; puts down the posts first.
@@ -81,7 +98,7 @@ func _nearest() -> Fingerpost:
 	var best_d := REACH
 	for node in get_tree().get_nodes_in_group("fingerposts"):
 		var post := node as Fingerpost
-		if post == null or not post.is_visible_in_tree() or post.arms.is_empty():
+		if post == null or not post.is_visible_in_tree() or post.arms.is_empty() or Region.staged(post):
 			continue
 		# a post across the seam lists this one's ways too: show that one
 		if post.borrowed and post.lender is Fingerpost and is_instance_valid(post.lender):
@@ -134,7 +151,7 @@ func _draw() -> void:
 	var post_ui := (_shown.global_position - view.position) / view.size * UiScale.SCREEN
 	var lift := float(_shown.sign_height()) * UiScale.SCREEN.y / view.size.y + 6.0
 	var box := Rect2(post_ui + Vector2(-size.x / 2.0, -size.y - lift), size)
-	box.position = box.position.clamp(Vector2(4, 24), UiScale.SCREEN - size - Vector2(4, 30)).round()
+	box.position = box.position.clamp(Vector2(4, 34), UiScale.SCREEN - size - Vector2(4, 30)).round()
 	rect = box.grow(3.0)
 	var a := _alpha
 	draw_rect(Rect2(box.position + Vector2(1, 1), box.size), Color(0.05, 0.03, 0.02, 0.35 * a))

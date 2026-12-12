@@ -83,7 +83,7 @@ static func is_pending() -> bool:
 ## The supper at the homestead, if one is laid on there (null otherwise).
 static func at(tree: SceneTree) -> GuardianFeast:
 	for node in tree.get_nodes_in_group("guardian_feast"):
-		if node.is_inside_tree() and node.is_visible_in_tree() and is_pending():
+		if node.is_inside_tree() and node.is_visible_in_tree() and not Region.staged(node) and is_pending():
 			return node
 	return null
 

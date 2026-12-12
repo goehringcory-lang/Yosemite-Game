@@ -47,6 +47,13 @@ static func collect(host: Node) -> Array:
 			var door := node as RegionDoor
 			_note(points, door.target_region, door, door.label)
 		var exits := PackedStringArray(points.keys())
+		# the area's outline on the map: its four corners, clockwise from
+		# the top left (MapFog clears it on arrival)
+		var bounds := region.get_bounds()
+		var corners: Array = []
+		for c: Vector2 in [bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end, Vector2(bounds.position.x, bounds.end.y)]:
+			var ll := Wayfinding.lonlat_of(region, c)
+			corners.append([snappedf(ll.x, 0.00001), snappedf(ll.y, 0.00001)])
 		exits.sort()
 		var exit_points := {}
 		for target in exits:
@@ -59,6 +66,7 @@ static func collect(host: Node) -> Array:
 			"lonlat": [snappedf(lonlat.x, 0.00001), snappedf(lonlat.y, 0.00001)],
 			"exits": Array(exits),
 			"exit_points": exit_points,
+			"corners": corners,
 		})
 		region.free()
 	return list

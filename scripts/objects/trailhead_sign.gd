@@ -114,7 +114,7 @@ func _sign_beside() -> Node2D:
 func _take_over_posts() -> void:
 	for node in get_tree().get_nodes_in_group("fingerposts"):
 		var post := node as Fingerpost
-		if post == null or post.borrowed or post.global_position.distance_to(global_position) >= RIDE_REACH:
+		if post == null or post.borrowed or Region.staged(post) or post.global_position.distance_to(global_position) >= RIDE_REACH:
 			continue
 		post.borrowed = true
 		post.lender = self

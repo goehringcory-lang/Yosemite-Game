@@ -29,6 +29,8 @@ for f in "${fresh[@]}"; do
 	case " ${mine[*]} " in *" $f "*) ;; *) git checkout -q -- "$f" "$f.import" 2>/dev/null || git checkout -q -- "$f" 2>/dev/null || true ;; esac
 done
 "$PYTHON" tools/art32/ground32/tenaya_water.py
+# Turf and sand onto the high-country ground ramps, like the areas around it.
+"$PYTHON" tools/art32/ground32/own_palette.py assets/sprites/ahwahnee/ground_tenaya_lake.png
 "$PYTHON" tools/normals/normals.py "${mine[@]}"
 # The builder still lays the area out looking south (lake above the road):
 # turn it north-up, drop Tenaya Peak's wall, dress the slope below the lake.

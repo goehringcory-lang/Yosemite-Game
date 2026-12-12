@@ -118,6 +118,8 @@ var _crossed := false
 var _crossed_view := Vector2.ZERO
 ## Regions part way through their first set-up (see _set_up_step).
 var _setting_up: Dictionary = {}
+## Where regions wait while they're set up (see _staging_viewport).
+var _staging: SubViewport = null
 ## Set once _ready has loaded the save or set up a new game: places are only
 ## discovered from then on.
 var _started := false
@@ -387,6 +389,16 @@ func open_travel_map(preselect := "") -> void:
 	park_map.open(region, player.global_position, true, preselect)
 
 
+## Opens the park map to plan a trip from the found point [param from_id]
+## (Trailheads). Returns what was picked: a point's id, "map", "read" or "".
+func open_trip_map(from_id: String, with_map := false, can_read := false) -> String:
+	if _busy:
+		return ""
+	_set_paused(true)
+	park_map.open_trips(region, player.global_position, from_id, with_map, can_read)
+	return await park_map.trip_picked
+
+
 ## Opens the Valley map to choose a shuttle stop. [param stop_name] is the
 ## stop the player is standing at.
 func open_shuttle_map(stop_name: String) -> void:
@@ -511,7 +523,7 @@ func _drive_road(exit: RegionExit, spawn: String, to_region := "") -> void:
 ## Tioga Road keeps people out, never in, so the way down stays open to
 ## someone caught up there by the first storm of winter, but not the way on.
 func snow_lets_you_out(to: String) -> bool:
-	return region != null and HighCountry.is_high(region.region_id) and not HighCountry.is_high(to)
+	return region != null and HighCountry.snow_lets_out(region.region_id, to)
 
 
 ## A road that carries straight on to another hub, without the map: the
@@ -1069,8 +1081,9 @@ func _get_region(id: String) -> Region:
 
 ## Sets region [param id] up for its first visit a step at a time, one step a
 ## call, so walking up to a seam never stalls a frame on it: makes it, then
-## gives it its story, saved state and sounds, then its light (a slice of
-## its sprites a call, LIT_BUDGET_USEC long, unless [param all_at_once]).
+## (in [member _staging], see SET_UP_PIECES) its dressing, story, saved
+## state, sounds and lights a piece a call, then its lit material (a slice
+## of its sprites a call, LIT_BUDGET_USEC long, unless [param all_at_once]).
 ## Once done it is in [member _regions].
 func _set_up_step(id: String, all_at_once := true) -> void:
 	_stepped_frame = Engine.get_process_frames()
@@ -1079,25 +1092,18 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 	match step:
 		0:
 			made = _load_region_scene(id).instantiate()
+			made.set_meta("dress_later", true)
 			_setting_up[id] = made
 		1:
-			# The story and saved state need it in the tree (its Entities ready).
-			add_child(made)
-			StoryContent.attach(made)
-			SaveManager.restore(made)
-			_connect_tents(made)
-			SoundEmitter.attach_waterfalls(made)
-			SoundEmitter.attach_rivers(made)
-			SoundEmitter.attach_lakes(made)
-			SoundEmitter.attach_fires(made)
-			SoundEmitter.attach_camps(made)
-			SunShadows.attach(made)
-			RoomShadows.attach(made)
-			SeamBackdrop.fit_vista(made)
-			LampLights.attach(made)
-			WaxBoxFire.attach(made)
-			Hearths.attach(made)
-			remove_child(made)
+			# The story and saved state need it in the tree (its Entities
+			# ready): it waits in the staging viewport, out of sight, out of
+			# the player's physics and not moving, while each piece goes on.
+			var piece: int = made.get_meta("set_up_piece", 0)
+			_set_up_piece(made, piece)
+			if piece + 1 < SET_UP_PIECES.size():
+				made.set_meta("set_up_piece", piece + 1)
+				return
+			made.remove_meta("set_up_piece")
 		2:
 			# the lit material and wind sway, sprite by sprite (most of the
 			# sprites in a big region), a slice a call while walking
@@ -1125,6 +1131,77 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 			_regions[id] = made
 			return
 	made.set_meta("set_up_step", step + 1)
+
+
+## The pieces of a region's first set-up that need it in the tree, a
+## set-up step each (see _set_up_piece). Done all in one frame they held a
+## walk up to a seam for 50-230 ms.
+const SET_UP_PIECES := ["enter", "wild", "flora", "seasons", "falls", "story", "water sounds", "camp sounds", "lights", "leave"]
+
+
+## Does piece [param piece] (an index in SET_UP_PIECES) of region
+## [param made]'s first set-up. Its order is the order these always went
+## in: the region's own dressing as it came into the tree, then its story
+## and saved state, then the sounds and lights that look for what's there.
+func _set_up_piece(made: Region, piece: int) -> void:
+	match SET_UP_PIECES[piece]:
+		"enter":
+			_staging_viewport().add_child(made)
+		"wild", "flora", "seasons", "falls":
+			made.dress(SET_UP_PIECES[piece])
+		"story":
+			StoryContent.attach(made)
+			SaveManager.restore(made)
+			made.set_meta("restored", true)
+			_connect_tents(made)
+		"water sounds":
+			SoundEmitter.attach_waterfalls(made)
+			SoundEmitter.attach_rivers(made)
+			SoundEmitter.attach_lakes(made)
+		"camp sounds":
+			SoundEmitter.attach_fires(made)
+			SoundEmitter.attach_camps(made)
+		"lights":
+			SunShadows.attach(made)
+			RoomShadows.attach(made)
+			SeamBackdrop.fit_vista(made)
+			LampLights.attach(made)
+			WaxBoxFire.attach(made)
+			Hearths.attach(made)
+		"leave":
+			made.get_parent().remove_child(made)
+			made.remove_meta("dress_later")
+			made.remove_meta("restored")
+
+
+## Where a region waits in the tree while it's set up a piece a frame: a
+## viewport of its own, so it has its own physics (the player can't bump
+## into it) and isn't drawn, and nothing in it moves. It sits at the
+## world's origin, as a region being set up always has, so it lays itself
+## out where it always did.
+func _staging_viewport() -> SubViewport:
+	if _staging == null:
+		_staging = SubViewport.new()
+		_staging.name = "Staging"
+		_staging.size = Vector2i(2, 2)
+		_staging.disable_3d = true
+		_staging.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_staging.audio_listener_enable_2d = false
+		_staging.gui_disable_input = true
+		_staging.process_mode = Node.PROCESS_MODE_DISABLED
+		_staging.add_to_group(Region.STAGING_GROUP)
+		add_child(_staging)
+	return _staging
+
+
+## The regions being set up that don't have their saved state yet: what's
+## in them isn't saved (it would save over theirs). See SaveManager.
+func unsaved_roots() -> Array[Node]:
+	var roots: Array[Node] = []
+	for made: Region in _setting_up.values():
+		if made.is_inside_tree() and not made.has_meta("restored"):
+			roots.append(made)
+	return roots
 
 
 ## Is region [param id] ready to show without waiting on the disk: visited
@@ -1418,6 +1495,27 @@ func _lay_seam(next: Seam, soon := false) -> void:
 		_fade(seam.neighbor, 1.0, seam.neighbor.modulate.a if _fading.has(seam.neighbor) else 0.0)
 	_fit_camera(not _busy, soon)
 	stream.sync()
+	_warm_up(seam.neighbor)
+
+
+## Starts working out, a slice a frame, what region [param r] (laid out
+## beside the one the player is in) works out the first time it's needed:
+## where its forage grows (ForageSpawner.warm), spawned as the player walks
+## in over the seam, and where its people can walk (WalkGrid.warm), the
+## first time one sets off. Each held a frame 20-60 ms in a big hub. They
+## start a frame apart, after the frame that laid the region out (itself a
+## heavy one).
+func _warm_up(r: Region) -> void:
+	for kind in ["forage", "walk"]:
+		await get_tree().process_frame
+		if not is_instance_valid(r) or not r.is_inside_tree() or r.get_parent() != self:
+			return
+		if kind == "forage":
+			for child in r.entities.get_children():
+				if child is ForageSpawner:
+					(child as ForageSpawner).warm()
+		else:
+			WalkGrid.warm(r)
 
 
 ## Do [param a] and [param b] lay out the same neighbor through the same
@@ -2068,7 +2166,7 @@ func _fit_camera(ease := false, soon := false) -> void:
 				continue
 			var shift := maps[i].position - all[i].get_bounds().position
 			drops.append([maps[i], Rect2(drop.position + shift, drop.size), art.texture, art.position + shift, art.texture.get_size() * art.scale])
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths), drops, depths)
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths, all.map(func(r: Region) -> float: return SeamBackdrop.painting_top(r))), drops, depths)
 	else:
 		backdrop.cover(Rect2())
 
@@ -2089,10 +2187,28 @@ func _thin_edges(laid: Array[Region]) -> void:
 	for r: Region in _edged:
 		if is_instance_valid(r) and not r in all:
 			_set_edges(r, [])
+			r.remove_meta("snow_edges")
 	_edged.clear()
 	for r: Region in all:
 		var mine := _bounds_here(r)
 		var edges: Array = []
+		# Each map's lying snow eases toward its neighbours' over the ground
+		# near their shared edges (SeasonalDressing), both sides meeting
+		# halfway: an area up high laid beside a lower one would otherwise
+		# end its snow on a straight line down the edge.
+		var snow_edges: Array = []
+		for o: Region in all:
+			if o == r or o.get_parent() != r.get_parent():
+				continue
+			var e := _edge_toward(mine, _bounds_here(o))
+			if not e.is_empty():
+				var d := mine.position - r.get_bounds().position
+				var ax: int = e[0]
+				snow_edges.append([ax, e[1] - d[ax], e[2] - d[ax], e[3] - d[1 - ax], e[4] - d[1 - ax], o])
+		if snow_edges.is_empty():
+			r.remove_meta("snow_edges")
+		else:
+			r.set_meta("snow_edges", snow_edges)
 		for o: Region in all:
 			if o == r or o.get_parent() != r.get_parent() or o.get_index() > r.get_index():
 				continue
@@ -2105,7 +2221,7 @@ func _thin_edges(laid: Array[Region]) -> void:
 				var axis: int = edge[0]
 				edges.append([axis, edge[1] - shift[axis], edge[2] - shift[axis], edge[3] - shift[1 - axis], edge[4] - shift[1 - axis]])
 		_set_edges(r, edges)
-		if not edges.is_empty():
+		if not edges.is_empty() or not snow_edges.is_empty():
 			_edged.append(r)
 
 

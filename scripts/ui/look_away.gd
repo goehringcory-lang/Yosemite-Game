@@ -9,9 +9,16 @@ extends CanvasLayer
 ## one.
 ##
 ##   look_away.away()        # what losing the window does
+##   look_away.hold()        # the Paused card, now (Start in a minigame)
 ##   look_away.is_holding()  # true while the Paused card is up
+##
+## Pause (Start, or Esc where nothing else takes it) on a minigame's screen
+## (the "game_screen" group: ScreenWipe.attach puts them there) holds the
+## game the same way, since the pause menu only opens out walking.
 
 const TITLE := "Paused"
+## The group minigame screens are in (ScreenWipe.attach adds them).
+const GAME_SCREEN := "game_screen"
 const NOTE := "Press any key or button to carry on."
 
 var _card: PanelContainer
@@ -73,6 +80,15 @@ func away() -> void:
 	if pause and player and player.can_act:
 		pause.open()
 		return
+	hold()
+
+
+## Holds the whole game still under the Paused card until a key or button is
+## pressed. Does nothing if the game is already held or paused.
+func hold() -> void:
+	if _holding or get_tree().paused or not is_inside_tree():
+		return
+	Rumble.stop()
 	_holding = true
 	get_tree().paused = true
 	_card.visible = true
@@ -87,6 +103,17 @@ func carry_on() -> void:
 	_holding = false
 	_card.visible = false
 	get_tree().paused = false
+
+
+## True while a minigame's screen is up over the world.
+func game_screen_up() -> bool:
+	return get_tree().get_nodes_in_group(GAME_SCREEN).any(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _holding and event.is_action_pressed("pause") and not event.is_echo() and game_screen_up():
+		get_viewport().set_input_as_handled()
+		hold()
 
 
 func _input(event: InputEvent) -> void:

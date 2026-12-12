@@ -36,7 +36,7 @@ static func near(tree: SceneTree, at: Vector2, reach := 30.0) -> IceHole:
 	var best_d := reach
 	for node in tree.get_nodes_in_group("ice_hole"):
 		var hole := node as IceHole
-		if hole == null or not hole.is_visible_in_tree():
+		if hole == null or not hole.is_visible_in_tree() or Region.staged(hole):
 			continue
 		var d := hole.global_position.distance_to(at)
 		if d <= best_d:

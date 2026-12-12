@@ -184,7 +184,8 @@ static func reserved() -> Dictionary:
 			continue
 		var step := QuestLog.current_step(quest)
 		if step.get("type", "") == "have":
-			out[step.item] = int(out.get(step.item, 0)) + int(step.get("count", 1))
+			for id in QuestLog.have_items(step):
+				out[id] = int(out.get(id, 0)) + int(step.get("count", 1))
 	for entry: Dictionary in BoardRequests.open_notes():
 		var note: Dictionary = entry.note
 		out[note.item] = int(out.get(note.item, 0)) + int(note.count)
@@ -200,7 +201,7 @@ static func reserved_note(id: String) -> String:
 		if quest == null:
 			continue
 		var step := QuestLog.current_step(quest)
-		if step.get("type", "") == "have" and str(step.get("item", "")) == id:
+		if step.get("type", "") == "have" and id in QuestLog.have_items(step):
 			quest_need += int(step.get("count", 1))
 	var board_need := 0
 	for entry: Dictionary in BoardRequests.open_notes():

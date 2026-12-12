@@ -383,7 +383,12 @@ func _input(event: InputEvent) -> void:
 				# ride the chair back down: allowed, and nobody minds
 				leave()
 		Phase.SKI:
-			pass
+			# mid-run there's no getting off the hill, but Esc (or B) holds
+			# it all still under the Paused card, as Start does
+			if back:
+				var away := get_tree().get_first_node_in_group("look_away") as LookAway
+				if away:
+					away.hold()
 		Phase.RESULT:
 			if _phase_age < HUD.tally_time(_result.rows.size()):
 				_phase_age = HUD.tally_time(_result.rows.size())

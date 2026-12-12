@@ -230,9 +230,11 @@ func _place_trails() -> void:
 	# Meadow's map (tools/hubs/build_long_meadow.gd) lying beside this one.
 	region_exit("JMTNorth", tile_pos(46, -0.5), Vector2(64, 16),
 		"John Muir Trail, north up Long Meadow toward Cathedral Pass", "upper_long_meadow", "south")
-	_trail_door("SunriseLakesTrail", foot(1, 55),
-		"Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake",
-		"clouds_rest", "sunrise_lakes_trail", 100, "tioga_road")
+	# West past the Sunrise Lakes: a seam into the Sunrise Lakes wilderness
+	# section (tools/hubs/build_sunrise_lakes.gd), whose map lies beside this
+	# one's west edge.
+	region_exit("SunriseLakesTrail", tile_pos(-0.5, 55), Vector2(16, 64),
+		"Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake", "sunrise_lakes", "east")
 	_trail_door("JMTSouth", foot(36.6, 61.8),
 		"John Muir Trail, down Sunrise Creek to Little Yosemite Valley",
 		"little_yosemite_valley", "half_dome_trail", 210, "tioga_road")
@@ -249,7 +251,7 @@ func _place_trails() -> void:
 func _place_markers() -> void:
 	marker("arrival", 46, 4.5)
 	marker("north", 46, 4.5)
-	marker("sunrise_lakes_trail", 4.5, 56)
+	marker("sunrise_lakes_trail", 3, 55)
 	marker("jmt_south", 38.4, 59.4)
 	marker("merced_lake_trail", 93, 59.6)
 	marker("camp", 36.5, 43)

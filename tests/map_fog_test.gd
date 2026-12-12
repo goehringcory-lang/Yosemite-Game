@@ -128,6 +128,10 @@ func _ready() -> void:
 	MapFog.track({"kind": "area", "id": "curry_village", "label": "Curry Village", "lonlat": MapFog.region_lonlat("curry_village"), "region": "curry_village"})
 	tracker.point(world)
 	check(MapFog.tracked.is_empty(), "reaching a tracked area stops tracking it")
+	var standing := Wayfinding.lonlat_of(region, region.to_local(world.player.global_position))
+	MapFog.track({"kind": "waypoint", "id": "waypoint", "label": "Waypoint", "lonlat": standing, "region": ""})
+	tracker.point(world)
+	check(MapFog.tracked.is_empty(), "standing on a waypoint takes it up")
 
 	# --- the park map
 	MapFog.start_new_game()
@@ -139,12 +143,20 @@ func _ready() -> void:
 	check(Rect2(Vector2(16, 16), ParkMap.WINDOW - Vector2(32, 32)).has_point(map._map_point(map._here)), "it opens with you well inside the window (%s)" % map._map_point(map._here))
 	check(map._fog_rect.texture != null, "the fog is drawn on it")
 	map._hover_nearest()
-	check(map._hover.get("kind", "") in ["area", "hub", "trailhead"], "the cursor starts on where you are (%s)" % map._hover.get("label", ""))
+	check(not map._hover.is_empty(), "the cursor starts on where you are (%s)" % map._hover.get("label", ""))
 	map._cursor_at = Vector2(20, 230)
 	map._hover_nearest()
 	check(map._hover.is_empty(), "out on bare map the cursor is on nothing")
 	map._unhandled_input(_key("interact"))
-	check(map._picking, "[E] on bare map opens the stamp picker")
+	check(not map._picking and MapFog.tracked.get("kind", "") == "waypoint", "[E] on bare map drops a waypoint and follows it")
+	map._hover_nearest()
+	check(map._hover.get("kind", "") == "waypoint", "the cursor is on the waypoint")
+	check(map._route_points().size() >= 2, "a route is drawn to it (%d points)" % map._route_points().size())
+	check(map._following_text().begins_with("Following Waypoint ("), "the note gives its distance and time (%s)" % map._following_text())
+	map._unhandled_input(_key("interact"))
+	check(MapFog.tracked.is_empty(), "[E] on the waypoint takes it up")
+	map._unhandled_input(_key("use_tool"))
+	check(map._picking, "[Space] on bare map opens the stamp picker")
 	map._unhandled_input(_key("move_right"))
 	map._unhandled_input(_key("interact"))
 	check(not map._picking and MapFog.stamps.size() == 1 and MapFog.stamps[0].kind == MapFog.STAMPS[1], "choosing one puts it down there")
@@ -154,14 +166,83 @@ func _ready() -> void:
 	check(MapFog.tracked.get("kind", "") == "stamp", "[E] on it tracks it")
 	map._unhandled_input(_key("use_tool"))
 	check(MapFog.stamps.is_empty() and MapFog.tracked.is_empty(), "[Space] takes it up")
+	# the Places list: pick somewhere you know, and clear it again
+	map._unhandled_input(_key("quests"))
+	check(map._places.visible and not map._info_panel.visible, "[Q] opens the Places list over the note")
+	check(not map._places.rows.is_empty() and map._places.rows[0].kind != "clear", "it lists the places you know, with nothing to clear yet")
+	var picked: Dictionary = map._places.rows[map._places.cursor]
+	map._unhandled_input(_key("interact"))
+	check(not map._places.visible and map._info_panel.visible, "[E] chooses one and the list closes")
+	check(str(MapFog.tracked.get("id", "")) == str(picked.id), "what you chose is your destination (%s)" % picked.label)
+	map._unhandled_input(_key("quests"))
+	check(map._places.rows[0].kind == "clear", "with a destination, the list's top row clears it")
+	map._places.cursor = 0
+	map._unhandled_input(_key("interact"))
+	check(MapFog.tracked.is_empty(), "choosing it clears the destination")
+	map._unhandled_input(_key("quests"))
+	map._unhandled_input(_key("move_right"))
+	check(map._places.filter == 1, "left and right change the kind of place shown")
+	map._unhandled_input(_key("quests"))
+	check(not map._places.visible, "[Q] again closes the list")
 	check(map._zoom == ParkMap.ZOOM_OPEN, "looking around, the map opens zoomed in (%d)" % map._zoom)
+	# the view glides: a zoom eases in over a few frames, toward the cursor
+	map._cursor_at = ParkAtlas.geo_to_map(map._here, ParkMap.PARK_MAP.get_size())
+	map._settle_view()
+	var cursor_on_screen := map._view_of(map._cursor_at)
 	map._unhandled_input(_key("assist"))
-	check(map._zoom == ParkMap.ZOOM_OPEN + 1 and map._park_layers.scale == Vector2(map._zoom, map._zoom), "[Shift] zooms in")
+	check(map._zoom == ParkMap.ZOOM_OPEN + 1 and map._view_zoom < map._zoom, "[Shift] zooms in, gliding (%.2f of %d)" % [map._view_zoom, map._zoom])
+	map._glide_view(1.0 / 60.0)
+	var halfway := map._view_zoom
+	check(halfway > ParkMap.ZOOM_OPEN and halfway < ParkMap.ZOOM_OPEN + 1, "a frame later it's part way there (%.2f)" % halfway)
+	for i in 60:
+		map._glide_view(1.0 / 60.0)
+	check(map._view_zoom == map._zoom and map._park_layers.scale == Vector2(map._zoom, map._zoom), "and settles in about a second at the most")
+	check(map._view_of(map._cursor_at).distance_to(cursor_on_screen) <= 2.0, "the cursor stays put on screen as it zooms (%s, was %s)" % [map._view_of(map._cursor_at), cursor_on_screen])
 	map._unhandled_input(_key("assist"))
 	check(map._zoom == 1, "and back out to the whole park")
+	map._settle_view()
 	var pin := map._map_point(map._here)
 	check(Rect2(Vector2.ZERO, ParkMap.WINDOW).has_point(pin), "the whole park fits the window, you in it (%s)" % pin)
 	check(map._info_panel.get_combined_minimum_size().y <= ParkMap.INFO_RECT.size.y, "the note fits its panel")
+	check(map._hint_label.text.contains("Find me"), "the hints say how to find yourself")
+	# the gamepad's right stick pans the map; the cursor rides along
+	map._set_zoom(ParkMap.ZOOM_MAX)
+	var pan_before := map._pan
+	var cursor_before := map._view_of(map._cursor_at)
+	map._pan_by(Vector2(-6, 0))
+	check(map._pan.x < pan_before.x and map._view_of(map._cursor_at).distance_to(cursor_before) <= 1.0, "panning slides the map under a cursor that stays put")
+	# wandered off, "find me" glides back to you, centered
+	map._pan_by(Vector2(60, 40))
+	map._cursor_at += Vector2(60, 40)
+	map._settle_view()
+	var away := map._map_point(map._here)
+	map._unhandled_input(_key("camera"))
+	check(map._focusing, "[F] glides back to you")
+	for i in 90:
+		map._glide_view(1.0 / 60.0)
+	var mid := ParkMap.WINDOW / 2.0
+	check(map._map_point(map._here).distance_to(mid) <= 6.0, "and you're in the middle of the view (%s, was %s)" % [map._map_point(map._here), away])
+	check(map._cursor_at.distance_to(ParkAtlas.geo_to_map(map._here, ParkMap.PARK_MAP.get_size())) < 0.5, "with the cursor on you")
+	# zooming out from far in eases out, and the view stays on the picture
+	map._zoom_step(-1)
+	map._zoom_step(-1)
+	map._zoom_step(-1)
+	for i in 90:
+		map._glide_view(1.0 / 60.0)
+	check(map._zoom == 1 and map._view_zoom == 1.0, "three steps out is the whole park")
+	check(map._pan == map._clamp_pan(map._pan), "the view stays on the picture")
+	map.close()
+
+	# travel mode keeps its choice when the view moves (it never hovers)
+	world.open_map()
+	map._travel = true
+	var chosen := map._selected
+	map._set_zoom(2)
+	map._zoom_step(-1)
+	for i in 60:
+		map._glide_view(1.0 / 60.0)
+	check(map._selected == chosen, "travel choices don't change with the zoom")
+	map._travel = false
 	map.close()
 
 	Engine.time_scale = 1.0

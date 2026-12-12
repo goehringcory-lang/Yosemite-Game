@@ -1160,6 +1160,7 @@ label = "Trail to Ten Lakes, 6.4 miles"
 target_region = "ten_lakes"
 target_spawn = "yosemite_creek_trail"
 minutes = 130
+closure = "tioga_road"
 
 [node name="YosemiteCreekTrail" parent="Entities" unique_id=1720558843 instance=ExtResource("17_btjyr")]
 position = Vector2(1136, 1264)
@@ -5024,7 +5025,7 @@ radius = 160
 [node name="TiogaRoadWest" type="Area2D" parent="Exits" unique_id=648426178]
 position = Vector2(0, 928)
 script = ExtResource("40_vwacg")
-label = "Tioga Road"
+label = "Tioga Road, west to White Wolf"
 drive_to = "yosemite_valley"
 stop_region = "white_wolf"
 stop_spawn = "east"
@@ -5037,7 +5038,7 @@ shape = SubResource("RectangleShape2D_376wg")
 [node name="TiogaRoadEast" type="Area2D" parent="Exits" unique_id=882246296]
 position = Vector2(2304, 928)
 script = ExtResource("40_vwacg")
-label = "Tioga Road"
+label = "Tioga Road, east to Tenaya Lake"
 drive_to = "tuolumne_meadows"
 stop_region = "tenaya_lake"
 stop_spawn = "west"

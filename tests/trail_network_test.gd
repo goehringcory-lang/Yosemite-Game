@@ -13,7 +13,7 @@ extends Node
 const AREAS := [
 	"tuolumne_meadows", "glen_aulin", "grand_canyon_tuolumne", "pate_valley",
 	"white_wolf", "yosemite_creek", "ten_lakes", "may_lake", "tenaya_lake",
-	"clouds_rest", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake", "fletcher_creek", "echo_creek", "mcgee_lake", "merced_river",
+	"clouds_rest", "sunrise_lakes", "sunrise_camp", "cathedral_lakes", "upper_long_meadow", "merced_lake", "fletcher_creek", "echo_creek", "mcgee_lake", "merced_river",
 	"vogelsang", "lyell_canyon", "donohue_pass", "little_yosemite_valley",
 	"half_dome", "illilouette", "happy_isles", "tenaya_creek", "mirror_lake", "tenaya_canyon",
 	"crows_camp", "snow_creek", "north_dome", "yosemite_point", "eagle_peak",
@@ -40,9 +40,13 @@ const LINKS := [
 	["yosemite_creek", "yosemite_point", 7.0], # Yosemite Creek Trail
 	["yosemite_creek", "tenaya_lake", 0], # Tioga Road
 	["may_lake", "tenaya_lake", 0], # May Lake Road (the old Tioga Road)
+	["ten_lakes", "mcgee_lake", 9.0], # east round under Tuolumne Peak to the Glen Aulin trail
+	["tenaya_lake", "mcgee_lake", 3.0], # Murphy Creek Trail by the Polly Dome Lakes
 	["tenaya_lake", "clouds_rest", 2.5], # Sunrise trailhead to the junction
 	["tenaya_lake", "snow_creek", 5.0], # Snow Creek Trail
-	["clouds_rest", "sunrise_camp", 2.7], # Sunrise Lakes Trail
+	["clouds_rest", "sunrise_lakes", 0], # Sunrise Lakes Trail up to the saddle
+	["sunrise_lakes", "sunrise_camp", 0], # ...past the three lakes and over to the camp
+	["clouds_rest", "sunrise_camp", 0], # Forsyth Trail and the JMT up Sunrise Creek
 	["clouds_rest", "little_yosemite_valley", 5.5], # down the south face
 	["cathedral_lakes", "upper_long_meadow", 0], # JMT over Cathedral Pass
 	["upper_long_meadow", "sunrise_camp", 0], # JMT down Long Meadow
@@ -72,6 +76,7 @@ const LINKS := [
 	["north_dome", "yosemite_point", 0],
 	["yosemite_point", "eagle_peak", 0],
 	["yosemite_point", "yosemite_falls_trail", 0],
+	["north_dome", "yosemite_creek", 5.2], # Porcupine Creek Trail from the Tioga Road (NPS: 10.4 mi round trip)
 ]
 
 ## Wilderness sections (tools/hubs/build_wilderness.gd): areas walked end to
@@ -82,7 +87,8 @@ const SECTIONS := [
 	["fletcher_creek", 5.5], # Fletcher Creek from Vogelsang down to Merced Lake
 	["echo_creek", 8.5], # Sunrise over the ridge, down Echo Creek and up the Merced
 	["mcgee_lake", 8.6], # Glen Aulin past McGee Lake and Raisin Lake up to May Lake
-	["merced_river", 5.9], # Little Yosemite Valley past Lost Valley and Bunnell Cascade to Echo Valley
+	["merced_river", 5.9],
+	["sunrise_lakes", 2.7], # Clouds Rest junction past the Sunrise Lakes to Sunrise HSC # Little Yosemite Valley past Lost Valley and Bunnell Cascade to Echo Valley
 ]
 
 ## Slowest and quickest believable minutes per mile on a mountain trail in

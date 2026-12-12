@@ -13,7 +13,7 @@ extends RefCounted
 ##    light dims before it breaks, then the air clears;
 ##  - nights are darker and colder blue, with no valley haze.
 
-const REGIONS := ["tuolumne_meadows", "tenaya_lake", "cathedral_lakes", "upper_long_meadow", "fletcher_creek", "echo_creek", "mcgee_lake", "glen_aulin", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne", "white_wolf", "yosemite_creek", "ten_lakes"]
+const REGIONS := ["tuolumne_meadows", "tenaya_lake", "cathedral_lakes", "upper_long_meadow", "sunrise_lakes", "fletcher_creek", "echo_creek", "mcgee_lake", "glen_aulin", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne", "white_wolf", "yosemite_creek", "ten_lakes"]
 ## A climb in the high country, whose weather (WallWeather) names the hour the
 ## afternoon storm breaks, so the sky over the meadow agrees with the guidebook.
 const STORM_ROUTE := "cathedral_peak"
@@ -25,8 +25,31 @@ const HAZE := [0.3, 0.25, 0.6, 0.2]
 const MIST_CHANCE := [0.55, 0.6, 0.55, 0.4]
 
 
+## The high country's areas on the Tioga Road itself, where a car waits:
+## the way out once the snow shuts the road starts here.
+const ROADSIDE := ["tuolumne_meadows", "tenaya_lake", "tioga_pass", "white_wolf", "yosemite_creek"]
+
+
 static func is_high(region_id: String) -> bool:
 	return region_id in REGIONS
+
+
+## True if a way from [param from_region] to [param to] (an area or a hub)
+## that the snow has shut (the Tioga Road and the trails up from it) still
+## lets you go, because it takes you out of the high country, not into it:
+## the snow keeps people out, never in. Down out of the high country
+## (Clouds Rest to Little Yosemite Valley, White Wolf west to Crane Flat),
+## or down from the backcountry to the road (Ten Lakes to White Wolf, the
+## Gaylor Lakes to Tioga Pass), where the drive out starts. Never along the
+## road between its own stops, or from the road up into the backcountry.
+## World, RegionDoor, Park's drives and TravelNet all go by this, so whoever
+## is caught up there by the first storm of winter can always get home.
+static func snow_lets_out(from_region: String, to: String) -> bool:
+	if not is_high(from_region):
+		return false
+	if not is_high(to):
+		return true
+	return not from_region in ROADSIDE and to in ROADSIDE
 
 
 ## How far the afternoon clouds have built over the high country now (0..1):

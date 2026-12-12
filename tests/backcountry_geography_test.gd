@@ -33,7 +33,7 @@ const ANCHOR_MILES := 1.6
 
 ## The areas whose ways out are checked.
 const AREAS := [
-	"glen_aulin", "mcgee_lake", "may_lake", "sunrise_camp", "upper_long_meadow",
+	"glen_aulin", "mcgee_lake", "may_lake", "sunrise_camp", "sunrise_lakes", "upper_long_meadow",
 	"cathedral_lakes", "clouds_rest", "echo_creek", "merced_lake", "merced_river",
 	"fletcher_creek", "vogelsang", "lyell_canyon", "donohue_pass",
 	"grand_canyon_tuolumne", "pate_valley",
@@ -94,6 +94,11 @@ const FEATURES := [
 	# Clouds Rest: the summit south-west of the Sunrise Lakes junction, Tenaya
 	# Canyon under its north face.
 	["clouds_rest", "Places/SunriseLakesJunction", "Places/CloudsRest", 210.0, 40.0],
+	# Sunrise Lakes: the lakes climb east, the first lowest and furthest west,
+	# and Sunrise Mountain stands over their north slopes.
+	["sunrise_lakes", "Places/FirstSunriseLake", "Places/ThirdSunriseLake", 90.0, 45.0],
+	["sunrise_lakes", "Places/TheSaddle", "Places/FirstSunriseLake", 60.0, 50.0],
+	["sunrise_lakes", "Places/SecondSunriseLake", "Places/SunriseMountain", 20.0, 50.0],
 	["clouds_rest", "Places/CloudsRest", "Places/TenayaCanyon", 340.0, 45.0],
 	# Echo Creek runs south to Echo Valley; Bunnell Point stands across the
 	# Merced to the west-south-west.

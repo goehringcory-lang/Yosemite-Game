@@ -72,7 +72,7 @@ func _ready() -> void:
 static func at(tree: SceneTree, point: Vector2) -> FishingWater:
 	for node in tree.get_nodes_in_group("fishing_water"):
 		var water := node as FishingWater
-		if water and water.is_visible_in_tree() and water.contains(point):
+		if water and water.is_visible_in_tree() and not Region.staged(water) and water.contains(point):
 			return water
 	return null
 

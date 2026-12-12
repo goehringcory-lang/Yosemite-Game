@@ -1553,7 +1553,7 @@ position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_smlka")
 
 [node name="TentCabin36_67" type="StaticBody2D" parent="Entities" unique_id=588478698]
-position = Vector2(1168, 2192)
+position = Vector2(1112, 2136)
 collision_mask = 0
 script = ExtResource("9_wjhby")
 camp_id = "vogelsang"
@@ -7001,7 +7001,7 @@ strength = 0.7
 
 [node name="TentCabin36_67Glow" type="Sprite2D" parent="." unique_id=1968718814]
 z_index = 4
-position = Vector2(1124, 2108)
+position = Vector2(1068, 2052)
 texture = ExtResource("59_nj0ac")
 centered = false
 script = ExtResource("55_mr4gt")

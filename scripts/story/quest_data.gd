@@ -43,6 +43,12 @@ extends Resource
 ##                animal logged in each of them.
 ## Every step except "talk" is turned in by talking to the quest giver.
 ##
+## Any step can also say where it's done, for the map's pin and the signs
+## (QuestTarget, Tracker), when that isn't plain from its other keys:
+##   "place": region id the step happens in (the Diving Board is on Half
+##            Dome; the King Cobra is sold at the Camp Curry Store)
+##   "spot":  name of a node in that region to point at once you're there
+##
 ## Any step can also hand the player something the moment it's done:
 ##   "unlock": ability id (for example "guidebook")
 ##   "gear":   gear id -> count

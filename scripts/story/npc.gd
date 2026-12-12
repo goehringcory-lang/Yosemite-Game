@@ -577,7 +577,7 @@ func _look_for_chat(delta: float) -> void:
 		return
 	for node in get_tree().get_nodes_in_group("talkers"):
 		var other := node as NPC
-		if other == null or other == self or not other.can_chat():
+		if other == null or other == self or not other.can_chat() or Region.staged(other):
 			continue
 		if other.global_position.distance_squared_to(global_position) > CHAT_REACH * CHAT_REACH:
 			continue
@@ -1257,11 +1257,16 @@ func interact(player: Player) -> void:
 		var line := character.idle_lines[_rng.randi() % character.idle_lines.size()] if not character.idle_lines.is_empty() else ""
 		await DialogueBox.say_to(player, [{"speaker": character.display_name, "text": line}])
 	else:
+		var quests_before := Directions.snapshot()
 		var lines := Festivals.talk_to(character.id)
 		lines.append_array(Calendar.talk_to(character.id, character.display_name))
 		lines.append_array(BoardRequests.deliver(character.id))
 		lines.append_array(Rescues.talk_to(character.id))
 		lines.append_array(QuestLog.talk_to(character.id, character.display_name, places()))
+		# and the way to the next step, if it's somewhere else (Directions)
+		if not lines.is_empty() and Settings.wayfinding:
+			var here := _find_region()
+			lines.append_array(Directions.after_talk(character.id, character.display_name, quests_before, here.region_id if here else ""))
 		# someone met once on a quest, with no errand for you now, just chats
 		if lines.is_empty() and QuestLog.get_character(character.id) == null and not character.idle_lines.is_empty():
 			lines.append({"speaker": character.display_name, "text": character.idle_lines[_rng.randi() % character.idle_lines.size()]})

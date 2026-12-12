@@ -84,6 +84,12 @@ static func clear() -> void:
 	_root_scripts = {}
 
 
+## An area's own Region.walk_minutes (a long road or trail walked end to
+## end), or 0 for an ordinary area.
+static func walk_minutes_of(id: String) -> int:
+	return int(graph().get(id, {}).get("walk_minutes", 0))
+
+
 static func has_region(id: String) -> bool:
 	return graph().has(id)
 
@@ -154,10 +160,12 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 					# leg: World._drive_on drives it anyway, held by its own
 					# closure, so the graph keeps it too.
 					if leg.is_empty() and way.stop_region != "" and int(way.minutes) > 0:
-						if way.closure != "" and not Park.is_open(way.closure):
+						if way.closure != "" and not Park.is_open(way.closure) and not HighCountry.snow_lets_out(region_id, way.drive_to):
 							continue
 						leg = {"open": true, "minutes": int(way.minutes), "miles": float(way.miles), "spawn": way.stop_spawn, "via": way.label}
-					if leg.is_empty() or not leg.open:
+					# as World._drive_on: a shut road still takes you down
+					# out of the high country, never up into it
+					if leg.is_empty() or not (leg.open or (HighCountry.snow_lets_out(region_id, way.drive_to) and Park.is_hub_unlocked(leg.to))):
 						continue
 					var to: String = way.stop_region if way.stop_region != "" else _arrival(way.drive_to)
 					var minutes := int(way.minutes) if int(way.minutes) > 0 else int(leg.minutes)
@@ -167,7 +175,7 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 				elif way.travel_to != "":
 					out.append_array(_drives(region_id, hub))
 			"door":
-				if way.closure != "" and not Park.is_open(way.closure):
+				if way.closure != "" and not Park.is_open(way.closure) and not HighCountry.snow_lets_out(region_id, way.target_region):
 					continue
 				if not _door_unlocked(way):
 					continue

@@ -49,6 +49,11 @@ uniform float season_desaturate : hint_range(0.0, 1.0) = 0.0;
 uniform float snow : hint_range(0.0, 1.0) = 0.0;
 // The ground draws a running river over its painted water (its "flow").
 uniform bool river_runs = false;
+// Where that region's water lies still instead (a lake the river runs into
+// and out of; RiverFlow zones with no flow), in ground pixels: those freeze
+// and take the lake's ripples like any lake.
+uniform vec4 still_zone[4];
+uniform int still_count = 0;
 // On High graphics: adds shallow underwater caustics, lapping shoreline foam,
 // and richer golden-hour sun-path glints.
 uniform bool high_quality = false;
@@ -314,6 +319,16 @@ void fragment() {
 	vec3 here = vec3(0.0);
 	vec4 flow = flow_at(wp);
 	float run = flow.a;
+	// a running river's region, but here a lake lying still (still_zone)
+	bool still = false;
+	for (int i = 0; i < still_count; i++) {
+		vec4 z = still_zone[i];
+		vec2 gp = wp - ground_origin;
+		if (gp.x >= z.x && gp.y >= z.y && gp.x < z.x + z.z && gp.y < z.y + z.w) {
+			still = true;
+		}
+	}
+	bool runs_here = river_runs && !still;
 	if (guv.x >= 0.0 && guv.y >= 0.0 && guv.x <= 1.0 && guv.y <= 1.0) {
 		vec4 g = texture(ground_tex, guv);
 		if (run > 0.5 && g.a > 0.5 && snow < 0.3 && waterness(g.rgb) <= 0.5 && stream_cell(wp) && is_foam(g.rgb)) {
@@ -425,7 +440,7 @@ void fragment() {
 			// a pale line of light where the water meets the bank (a
 			// running river; elsewhere the ground draws the bank's dark lip,
 			// seasonal_ground.gdshader's water_art_color)
-			if (d < 1.5 && river_runs) {
+			if (d < 1.5 && runs_here) {
 				c = mix(c, vec3(0.85, 0.95, 0.95), 0.25 * clear * a);
 			}
 		}
@@ -438,7 +453,7 @@ void fragment() {
 		// the lake's long wave fronts, its caustic web and its foam line laid
 		// over those read as a second, sideways set of ripples and pale
 		// rings on the stream, so there they are left out or turned down.
-		float lake = river_runs ? 0.0 : 1.0 - run;
+		float lake = runs_here ? 0.0 : 1.0 - run;
 		// The current: long lanes of light and shade carried downstream,
 		// a step lighter or darker than the water, quick in a creek and
 		// slow in the river, with short white dashes where it riffles.
@@ -565,7 +580,7 @@ void fragment() {
 		// Ice over the lake (not a running river): the water drawn above
 		// goes under it where it has frozen. Still, so nothing here moves
 		// with the clock but the sparkle of sun on frost.
-		if (ice > 0.0 && !river_runs && run < 0.5) {
+		if (ice > 0.0 && !runs_here && run < 0.5) {
 			float shore = found ? 1.0 - smoothstep(0.0, reach, d) : 0.0;
 			float n = vnoise(ap / 13.0 + 4.0) * 0.55 + vnoise(ap / 4.5 + 19.0) * 0.3 + vnoise(ap / 1.8 + 8.0) * 0.15;
 			float score = n * 0.72 + shore * 0.28;

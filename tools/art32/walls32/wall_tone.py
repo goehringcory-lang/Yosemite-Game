@@ -18,6 +18,13 @@ Marks the PNG "wall_tone" and skips a marked file on rerun.
 
   python3 tools/art32/walls32/wall_tone.py            # every wall that needs it
   python3 tools/art32/walls32/wall_tone.py --preview /tmp/out [files]
+  python3 tools/art32/walls32/wall_tone.py --landmarks   # the peaks and domes too
+  python3 tools/art32/walls32/wall_tone.py --need 0.1 FILE  # one with a smaller violet side
+
+The peaks and domes standing in the high-country areas (rich_rock.py's
+LANDMARKS: Mount Lyell, the Echo Peaks, Mount Hoffmann...) had the same
+violet and read as pasted on next to the toned walls; --landmarks tones
+them the same way (2026-12-11).
 """
 import os
 import sys
@@ -99,6 +106,13 @@ def main(argv):
         out_dir = argv[1]
         argv = argv[2:]
         os.makedirs(out_dir, exist_ok=True)
+    global NEED
+    if argv[:1] == ["--need"]:
+        NEED = float(argv[1])
+        argv = argv[2:]
+    if argv[:1] == ["--landmarks"]:
+        from rich_rock import LANDMARKS
+        argv = [os.path.join(ROOT, "assets/sprites", p + ".png") for p in LANDMARKS]
     files = [os.path.abspath(f) for f in argv] or targets()
     for f in files:
         process(f, os.path.join(out_dir, os.path.basename(f)) if out_dir else f)

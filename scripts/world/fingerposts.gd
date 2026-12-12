@@ -166,7 +166,8 @@ static func arm_of(region: Region, way: Node) -> Dictionary:
 				miles = float(step.miles)
 				break
 	var closure := str(way.get("closure")) if way.get("closure") != null else ""
-	var closed := closure != "" and not Park.is_open(closure)
+	# a way the snow has shut still lets you out of the high country
+	var closed := closure != "" and not Park.is_open(closure) and not HighCountry.snow_lets_out(region.region_id, to)
 	if way is RegionDoor and not (way as RegionDoor).is_unlocked():
 		closed = true
 	return {"to": to, "name": name, "trail": trail, "miles": miles, "closed": closed, "drive": drive, "dir": Vector2.UP}
@@ -193,10 +194,10 @@ static func _sign_near(region: Region, at: Vector2, spot: Vector2) -> Node2D:
 	var near: Array[Node] = region.find_children("*", "", true, false).filter(func(n: Node) -> bool: return TrailSignArt.is_trail_sign(n))
 	if region.is_inside_tree():
 		for node in region.get_tree().get_nodes_in_group("trail_signs"):
-			if not region.is_ancestor_of(node) and TrailSignArt.is_trail_sign(node):
+			if not region.is_ancestor_of(node) and not Region.staged(node) and TrailSignArt.is_trail_sign(node):
 				near.append(node)
 		for node in region.get_tree().get_nodes_in_group("fingerposts"):
-			if not region.is_ancestor_of(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
+			if not region.is_ancestor_of(node) and not Region.staged(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
 				near.append(node)
 	for node: Node in near:
 		var local := region.to_local((node as Node2D).global_position)

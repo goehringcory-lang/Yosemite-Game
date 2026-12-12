@@ -22,14 +22,17 @@ Valley Days is one park you walk through, not a set of levels. This page is the 
 | `scripts/world/seam_backdrop.gd` | The woods drawn past the maps' edges; `joints_of` lays woods columns over joins between side-by-side maps' cliff paintings. |
 | `data/park/seam_nudges/<region>.json` (and the older shared `seam_nudges.json`) | Slide the next map along the edge so painted roads meet. |
 | `tools/valley/valley_layout.tscn` | Lays the Valley out by its seams, as a starting point for atlas positions. |
+| `tools/valley/valley_links.tscn` | Walks the Valley as one map with each side's seams laid as World lays them: `EDGE WALL` (open ground both sides of a shared edge, no way over), `EDGE ONEWAY` (one side's seam opens a stretch the other's doesn't), `POCKET` (open ground no landing reaches; `LINKS_DUMP=dir` draws them). `tests/valley_links_test` runs the edge part. |
+| `tools/valley/widen_map.py` | Widens a map on its east edge by whole tiles (ground painting and normal map mirrored on, Ground tiles, Blocker ring moved out), so it meets the atlas area beside it. |
+| `tools/shots/valley_links_shot.tscn` | `LINK_AT=region,x,y LINK_WALK=move_right` shoots a spot, walks, and prints where the walk ended. |
 | `tools/seams/measure_seams.tscn`, `seam_audit.tscn`, `link_audit.tscn` | Measure and audit seams. |
 
 ## How to extend it safely
 
 **Add or move an atlas area**
-1. Give the region its entry in `valley_atlas.json` (`at` and `bounds`). Keep atlas grounds from overlapping, past a seam's own overlap: `tests/valley_atlas_test` checks.
+1. Give the region its entry in `valley_atlas.json` (`at` and `bounds`). Keep atlas grounds from overlapping, past a seam's own overlap: `tests/valley_atlas_test` checks. Maps side by side must also overlap by that much, not stop short: a gap between them (the Ahwahnee once ended 64 px short of Tenaya Creek) leaves the edge shut, an invisible wall: `tests/valley_links_test` checks.
 2. Seam offsets between atlas neighbours must equal the atlas deltas (also tested). If you move an area, re-measure its seam nudges (`tools/seams/measure_seams.tscn`), but keep the atlas-pair nudges that `valley_atlas_test` requires.
-3. Run `tests/stream_test`, `seams_test`, `valley_atlas_test`, `transitions_test`, `crossing_test`, `seam_hitch_test`.
+3. Run `tests/stream_test`, `seams_test`, `valley_atlas_test`, `valley_links_test`, `transitions_test`, `crossing_test`, `seam_hitch_test`.
 
 **Join two ordinary areas:** follow the rules in [STREAMING.md](STREAMING.md): a `RegionExit` with `minutes` 0 on the map edge (within 48 px), spawn on the facing edge of the next map (within 160 px). Edge exits need 24 px wide shapes (the blocker ring is in the way otherwise).
 
@@ -44,7 +47,7 @@ Valley Days is one park you walk through, not a set of levels. This page is the 
 - Multi-neighbour seams were measured and dropped (no benefit; shaders have one seam uniform set per ground). One neighbour at a time.
 - Don't edit `valley_atlas.json` while a test suite runs: tests read it, and a missing scene breaks them.
 - Rebuilding Valley areas rewrites shared files. `finish_valley_floor.sh` morph steps can bend unrelated areas (Ahwahnee Meadow, Crow's Camp, Mirror Lake) and `measure_seams` rewrites all of `seam_nudges`: revert what you did not mean to change. Commit before running a rebuild (a checkout-all step reverts uncommitted work). Run the full test suite and Godot one at a time: both together has OOM-killed the container.
-- Frame hitches on crossing seams are tested (`seam_hitch_test`, `tools/perf/seam_walk.tscn`).
+- Frame hitches on crossing seams are tested (`seam_hitch_test`, `staged_setup_test`, `tools/perf/seam_walk.tscn`). An area is set up for its first visit a piece a frame in World's staging viewport (`World._set_up_step`); anything new that looks about the whole tree for people, signs or views should skip `Region.staged(node)`.
 
 ## Tests that guard it
 

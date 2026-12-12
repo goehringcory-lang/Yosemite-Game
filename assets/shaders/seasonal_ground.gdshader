@@ -64,6 +64,20 @@ uniform bool seam_flip = false;
 uniform int edge_count = 0;
 uniform vec4 edge_band[8];
 uniform int edge_axis[8];
+// The lying snow near an edge this map shares with an area laid out beside
+// it eases halfway to that area's snow (snow_edge_other) by the edge, so a
+// high area's snow doesn't end on a straight line against a lower one's bare
+// ground (scripts/world/seasonal_dressing.gd). Per edge, in the region's own
+// pixels (world_px - snow_origin): x the edge, y the way into this map (+1 or
+// -1), z..w where along it the other area lies; snow_edge_axis 0 for an east
+// or west edge.
+uniform int snow_edge_count = 0;
+uniform vec4 snow_edge[8];
+uniform int snow_edge_axis[8];
+uniform float snow_edge_other[8];
+uniform vec2 snow_origin = vec2(0.0);
+// how far in from the edge (world pixels) the snow eases
+const float SNOW_EDGE_REACH = 720.0;
 // Rain on the ground (Seasons.wetness, 0 dry to 1 soaked): paving, dirt and
 // sand darken and deepen in colour, puddles gather in blotches on the bare
 // ground (never on grass) holding a dull sky, and while it is still raining
@@ -230,6 +244,35 @@ vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
 	return c;
 }
 
+// The lying snow here: this map's own, eased toward the areas beside it near
+// their shared edges (see snow_edge).
+float snow_here(vec2 wpx) {
+	float s = snow;
+	if (snow_edge_count == 0) {
+		return s;
+	}
+	vec2 p = wpx - snow_origin;
+	float pull = 0.0;
+	float toward = 0.0;
+	for (int i = 0; i < snow_edge_count; i++) {
+		vec4 e = snow_edge[i];
+		float across = snow_edge_axis[i] == 0 ? p.x : p.y;
+		float along = snow_edge_axis[i] == 0 ? p.y : p.x;
+		float inside = max((across - e.x) * e.y, 0.0);
+		// past either end of the shared stretch it fades out as well, so
+		// no line runs inward from the corner
+		float beyond = max(max(e.z - along, along - e.w), 0.0);
+		float w = (1.0 - smoothstep(0.0, SNOW_EDGE_REACH, inside)) * (1.0 - smoothstep(0.0, SNOW_EDGE_REACH * 0.5, beyond));
+		pull += w;
+		toward += w * 0.5 * (snow + snow_edge_other[i]);
+	}
+	if (pull <= 0.0) {
+		return s;
+	}
+	// one edge counts in full at its edge; where two meet they share it
+	return mix(s, toward / pull, min(pull, 1.0));
+}
+
 // Does this map keep this pixel of a seam's band (see the uniforms)?
 bool seam_keeps(vec2 tpx) {
 	float across = seam_axis == 0 ? tpx.x : tpx.y;
@@ -345,7 +388,8 @@ void fragment() {
 		rgb *= 1.0 + 0.06 * gust * gust_grass;
 	}
 	vec2 px = vec2(0.0);
-	bool has_px = frost > 0.0 || snow > 0.0 || flower_fill.a > 0.0;
+	float snow_px = snow_here(world_px);
+	bool has_px = frost > 0.0 || snow_px > 0.0 || flower_fill.a > 0.0;
 	if (has_px) {
 		// the art is drawn at 2x, so work in 2x2 blocks of texture pixels
 		px = floor(floor(UV / TEXTURE_PIXEL_SIZE) * 0.5);
@@ -358,7 +402,7 @@ void fragment() {
 		rgb = mix(rgb, frost_color * (0.85 + lum * 0.25), f * 0.6);
 	}
 	bool snowed = false;
-	if (snow > 0.0) {
+	if (snow_px > 0.0) {
 		// drifts lie deepest on bare ground and duff (open meadow melts out
 		// first in spring, the snow lasting in the shade); asphalt (dark and grey) is ploughed, and
 		// so are the lines painted on it (asphalt an art pixel either side)
@@ -385,16 +429,16 @@ void fragment() {
 		// A ploughed road is bare while the snow is thin (the late patches of
 		// a high-country summer used to lie on the Tioga Road and its
 		// bridges); drifts creep back onto it only once the snow is deep.
-		float ploughed = asphalt * mix(1.0, 0.85, smoothstep(0.55, 0.9, snow));
+		float ploughed = asphalt * mix(1.0, 0.85, smoothstep(0.55, 0.9, snow_px));
 		// (the same on grass and bare ground: weighed per pixel, the tufts
 		// of a meadow freckled every drift's edge)
-		float lie = snow * (1.0 - water) * (1.0 - ploughed);
+		float lie = snow_px * (1.0 - water) * (1.0 - ploughed);
 		if (trail_tread(c.rgb)) {
 			// A trail through the snow is a trodden track: packed snow in a
 			// blue-grey trough, the tread showing through where it's worn
 			// bare, never buried in drifts, so the way stays plain to follow.
 			float worn = vnoise(px / 5.0);
-			float packed = step(0.08, snow) * step(worn, 0.3 + 0.5 * snow);
+			float packed = step(0.08, snow_px) * step(worn, 0.3 + 0.5 * snow_px);
 			vec3 trough = mix(SNOW_SHADE * 0.82, SNOW_SHADE * 0.9, step(0.6, lum));
 			rgb = mix(rgb, trough, packed * 0.9);
 			snowed = packed > 0.5;
@@ -404,7 +448,7 @@ void fragment() {
 			// A footbridge stays a bridge: swept planks and rails, with only
 			// a dusting of snow caught along the edges of the boards, so the
 			// dark wood reads clearly against the drifts on both banks.
-			float dust = step(0.62, vnoise(px / 3.0) * 0.6 + hash(px + 7.0) * 0.4) * snow * 0.5;
+			float dust = step(0.62, vnoise(px / 3.0) * 0.6 + hash(px + 7.0) * 0.4) * snow_px * 0.5;
 			rgb = mix(rgb * 0.92, SNOW * (0.9 + lum * 0.1), dust);
 			snowed = dust > 0.5;
 			lie = 0.0;
@@ -426,10 +470,14 @@ void fragment() {
 			snowed = true;
 		}
 	}
-	if (wet > 0.0 && snow < 0.05) {
+	// soaked ground (not on a snowy day; and drying toward the snow eased in
+	// from a snowy area beside this one, see snow_here, so the wet ground
+	// fades out instead of stopping on a line)
+	float wet_here = wet * (1.0 - smoothstep(0.05, 0.35, snow_px));
+	if (wet_here > 0.0 && snow < 0.05) {
 		float bare = (1.0 - grass) * (1.0 - water);
 		// soaked ground: darker and a little richer (grass hardly)
-		float soak = wet * (0.35 + 0.65 * bare);
+		float soak = wet_here * (0.35 + 0.65 * bare);
 		float l2 = dot(rgb, vec3(0.299, 0.587, 0.114));
 		rgb = mix(vec3(l2), rgb, 1.0 + 0.25 * soak) * (1.0 - 0.2 * soak);
 		// puddles: rounded pools in whole art pixels of the world (so they
@@ -438,7 +486,7 @@ void fragment() {
 		// of a pool catches the sky (that bright edge is what reads as water)
 		vec2 wpx = floor(world_px * 0.5);
 		float pd = vnoise(wpx * vec2(1.0, 1.5) / 12.0) * 0.97 + vnoise(wpx / 4.0) * 0.03;
-		float level = 0.88 - 0.1 * wet;
+		float level = 0.88 - 0.1 * wet_here;
 		bool can_pool = grass < 0.3 && water < 0.3 && sat < 0.5;
 		if (can_pool && pd > level) {
 			float pd_up = vnoise((wpx - vec2(0.0, 1.0)) * vec2(1.0, 1.5) / 12.0) * 0.97 + vnoise((wpx - vec2(0.0, 1.0)) / 4.0) * 0.03;

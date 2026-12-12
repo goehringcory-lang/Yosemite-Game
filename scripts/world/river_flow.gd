@@ -18,6 +18,16 @@ const RIVERS := {
 			[Rect2(3950, 100, 480, 220), Vector3.ZERO],
 		],
 	},
+	# Two lakes in a region whose creek runs ("water_flow"): they lie still,
+	# and freeze in winter (WaterSurface still_zone). No box: the banks are
+	# drawn as before.
+	"mcgee_lake": {
+		"zones": [[Rect2(1555, 505, 595, 205), Vector3.ZERO]],
+	},
+	"donohue_pass": {
+		# the Lyell Fork's upper lake, below the footbridge
+		"zones": [[Rect2(1495, 1725, 465, 260), Vector3.ZERO]],
+	},
 }
 
 
@@ -38,3 +48,13 @@ static func apply(mat: ShaderMaterial, region_id: String) -> void:
 	mat.set_shader_parameter("flow_zone_dir", dirs)
 	var box: Rect2 = river.get("box", Rect2())
 	mat.set_shader_parameter("river_box", Vector4(box.position.x, box.position.y, box.size.x, box.size.y))
+
+
+## The rects (ground pixels) where [param region_id]'s water lies still in a
+## region whose river otherwise runs: its zones with no flow.
+static func still_zones(region_id: String) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for zone: Array in RIVERS.get(region_id, {}).get("zones", []):
+		if zone[1] == Vector3.ZERO:
+			out.append(zone[0])
+	return out

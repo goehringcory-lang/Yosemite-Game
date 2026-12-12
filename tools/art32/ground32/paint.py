@@ -12,7 +12,7 @@ motifs rather than noise:
 
 - Valley meadow as tufts of blades with seed heads and a few lupine, yarrow,
   buttercup and shooting stars; ponderosa and cedar needle duff with cones and
-  twigs; mown lawn in stripes with clover; oak litter and grass cured gold in
+  twigs; mown lawn in soft patches with clover; oak litter and grass cured gold in
   the foothills; red fir duff, cones and granite grit at Glacier Point;
   chaparral soil with manzanita leaves; grass leaning over every edge.
 - Asphalt roads with a double yellow line, worn white fog lines and gravel
@@ -579,8 +579,9 @@ class Painter:
         meadow = g & ~lawn
         tone[meadow] = self.macro(4.0, (0.4, 0.66), 0.22)[meadow]
         tone[meadow & (K == FOREST)] -= 1.0
-        stripe = ((xx // 24) % 2).astype(np.float32)
-        tone[lawn] = (self.macro(5.0, (0.55,)) + stripe)[lawn]
+        # mown lawn: the meadow's greens in soft patches, without its tufts (no mow
+        # stripes: hard bands read as a pattern, not a lawn, at game scale)
+        tone[lawn] = self.macro(4.0, (0.4, 0.7))[lawn]
         scatter(3, 0.62, 11, meadow, TUFTS)
         scatter(4, 0.4, 12, meadow, DARK_BLADES)
         scatter(2, 0.35, 13, lawn, FINE)
@@ -1387,7 +1388,7 @@ class Painter:
             out_lot = (self.K == PARKING) & (eo > 1.0) & ~south
             for sel in (island, out_lot):
                 M[sel] = MAT["grass"]
-                tone[sel] = 5.0 + (self.Nl[sel] > 0.55) + ((xx[sel] // 24) % 2)
+                tone[sel] = 4.0 + (self.Nl[sel] > 0.4) + (self.Nm[sel] > 0.7)
             cob = F.hash2((xx[curb] + yy[curb]) // 3, (xx[curb] - yy[curb]) // 2, 90)
             col = np.where((cob > 0.5)[:, None], C["curb_hi"], C["curb"])
             joint = (eo[curb] > 0.975) | (ei[curb] < 1.04)

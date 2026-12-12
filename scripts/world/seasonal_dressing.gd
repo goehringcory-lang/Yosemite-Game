@@ -115,6 +115,11 @@ var _date_key_int := -1
 var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
+## The cliff wall paintings ("...Wall" along the map's top) that have a
+## snowy drawing (tools/art32/walls32/wall_snow.py): swapped in with the
+## roofs' snow, so the trees at the cliffs' feet aren't summer green over
+## a snowy map.
+var _walls: Array[Sprite2D] = []
 static var _cap_material: ShaderMaterial
 ## Each capped sprite's own picture, for when the snow on its roof melts.
 var _bare: Dictionary = {}
@@ -134,6 +139,9 @@ var _hour_key := -1
 ## 0 bare, 1 capped, 2 whole roofs: what the snow-holding sprites wear now.
 var _cap_state := -1
 var _grounds: Array[CanvasItem] = []
+## What the ground's snow was last eased toward at its edges (see
+## _ease_snow_edges), so it is only set again when that changes.
+var _snow_edge_key := 0
 var _wet := 0.0
 var _wet_wait := 0.0
 
@@ -152,6 +160,10 @@ func _ready() -> void:
 				_names.append(tex_name)
 				_hashes.append(spot_hash(sprite.global_position))
 				continue
+		if sprite.get_parent() == region and String(sprite.name).ends_with("Wall") and path.ends_with("_wall.png") \
+				and ResourceLoader.exists("%s/seasons/%s_snow.png" % [path.get_base_dir(), path.get_file().get_basename()]):
+			_walls.append(sprite)
+			continue
 		if sprite.material == null and not sprite is SeasonalSprite and _holds_snow(path):
 			_caps.append(sprite)
 	for ground_name in ["GroundArt", "GroundPainting"]:
@@ -191,6 +203,9 @@ func _process(delta: float) -> void:
 	if absf(snow - _snow) > 0.004 or hour_key != _hour_key:
 		# (only the ground's grade and snow move; see _dress)
 		_dress(snow)
+	else:
+		# areas come and go beside this one as you walk
+		_ease_snow_edges()
 
 
 ## Rain on the painted ground (see the shader): how wet it is, whether rain
@@ -274,6 +289,7 @@ func _dress(snow: float) -> void:
 		mat.set_shader_parameter("frost", g["frost"])
 		mat.set_shader_parameter("flower_fill", g["fill"])
 		mat.set_shader_parameter("snow", snow)
+	_ease_snow_edges()
 	if _cap_material == null:
 		_cap_material = ShaderMaterial.new()
 		_cap_material.shader = SNOW_CAP_SHADER
@@ -282,6 +298,9 @@ func _dress(snow: float) -> void:
 		if mat:
 			mat.set_shader_parameter("snow", snow)
 	var state := 0 if snow <= 0.0 else (2 if day_snow >= ROOF_SNOW else 1)
+	for wall in _walls:
+		if is_instance_valid(wall):
+			_roof(wall, day_snow >= ROOF_SNOW)
 	if state == _cap_state:
 		return
 	_cap_state = state
@@ -419,6 +438,48 @@ static func kind_of(tex_name: String) -> Kind:
 			kind = Kind.DECIDUOUS
 	_kinds[tex_name] = kind
 	return kind
+
+
+## Over the ground near an edge it shares with an area laid out beside it
+## (World._thin_edges), the lying snow eases halfway to that area's own, so
+## the two meet on the same depth instead of on a straight line where a high
+## area's snow ends against a lower one's bare ground.
+func _ease_snow_edges() -> void:
+	var region := get_parent() as Region
+	if region == null:
+		return
+	var edges: Array = region.get_meta("snow_edges", [])
+	var bands := PackedVector4Array()
+	var axes := PackedInt32Array()
+	var others := PackedFloat32Array()
+	for e: Array in edges:
+		if bands.size() >= 8:
+			break
+		var other := e[5] as Region
+		if not is_instance_valid(other):
+			continue
+		bands.append(Vector4(e[1], signf(e[2] - e[1]), e[3], e[4]))
+		axes.append(e[0])
+		others.append(Seasons.snow_now(-1.0, other.region_id, other.hub_id))
+	var count := bands.size()
+	var origin := region.global_position
+	var key := hash([bands, axes, others, origin])
+	if key == _snow_edge_key:
+		return
+	_snow_edge_key = key
+	while bands.size() < 8:
+		bands.append(Vector4.ZERO)
+		axes.append(0)
+		others.append(0.0)
+	for ground in _grounds:
+		var mat := ground.material as ShaderMaterial
+		mat.set_shader_parameter("snow_edge_count", count)
+		if count == 0:
+			continue
+		mat.set_shader_parameter("snow_edge", bands)
+		mat.set_shader_parameter("snow_edge_axis", axes)
+		mat.set_shader_parameter("snow_edge_other", others)
+		mat.set_shader_parameter("snow_origin", origin)
 
 
 ## The snow cap material for [param sprite]: lit through its normal map as

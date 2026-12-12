@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="1_door"]
+
+[node name="CraneFlatTrails" type="Node2D"]
+
+[node name="ElCapitanTrail" parent="." instance=ExtResource("1_door")]
+position = Vector2(3200, 416)
+label = "El Capitan Trail, from Tamarack Flat east to El Capitan and Eagle Peak"
+target_region = "eagle_peak"
+target_spawn = "el_capitan_trail"
+minutes = 270
+closure = "tioga_road"
+
+[node name="el_capitan_trail" type="Marker2D" parent="."]
+position = Vector2(3136, 424)

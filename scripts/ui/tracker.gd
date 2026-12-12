@@ -12,7 +12,9 @@ extends Control
 ## laid edge to edge. Reaching a tracked area or hub stops tracking it.
 ##
 ## The HUD adds one. It follows the Signposts setting (Settings.wayfinding)
-## and hides under menus and conversations like the rest of the HUD.
+## and hides under menus and conversations like the rest of the HUD. With
+## the Compass on, the compass names the target and points the way, and this
+## draws only the pin over the spot once it's in view.
 
 ## Seconds between working out where the sign goes.
 const REFRESH := 0.15
@@ -29,6 +31,12 @@ const RIM := Color(0.1, 0.06, 0.04, 0.9)
 ## A hiker's pace on a trail, minutes to the kilometer (about 2 mph, with
 ## the climbs).
 const WALK_MINUTES_PER_KM := 25.0
+## Minutes a trip pays to start driving (see _quickest).
+const DRIVE_START := 30.0
+## A waypoint dropped on the map is reached (and taken up) this close, in
+## meters: a little wider than HERE, since it may sit on ground you can't
+## stand on.
+const WAYPOINT_REACHED := 30.0
 ## How long (ms) a worked-out route is kept.
 const ROUTE_KEEP_MS := 4000
 
@@ -64,6 +72,10 @@ func _process(delta: float) -> void:
 	# a sign or find card open at the bottom of the screen: the pointer steps
 	# aside while you read, rather than sitting half under the card
 	var reading: bool = _hud != null and _hud.info_panel.visible
+	# a new area's name across the screen: the pointer card, which sits in
+	# the same band, steps aside until it's gone
+	if _hud != null and _hud.get("arrival_title") != null and _hud.arrival_title.is_showing():
+		reading = true
 	_alpha = move_toward(_alpha, 1.0 if shown and not reading and not _sign.is_empty() else 0.0, delta * 4.0)
 	_wait -= delta
 	if shown and _wait <= 0.0:
@@ -86,6 +98,12 @@ func _process(delta: float) -> void:
 			dirty = true
 	if dirty:
 		queue_redraw()
+
+
+## The sign as last worked out: {text, via, world (where it points, global),
+## goal, on_screen, ...}, or {}. The Compass reads it for its gold pin.
+func current() -> Dictionary:
+	return _sign
 
 
 ## Where the sign goes now, for the player in [param world]: a Dictionary
@@ -130,6 +148,13 @@ func point(world: Node) -> Dictionary:
 	next_region = ""
 	if spot != Vector2.INF:
 		var meters := Wayfinding.meters_between(here, goal_lonlat).length() if kind != "quest" else (spot - at).length() * Wayfinding.METERS_PER_PIXEL
+		# a waypoint is taken up once you're there, as open-world games do
+		if kind == "waypoint" and meters < WAYPOINT_REACHED:
+			MapFog.untrack()
+			Sound.play("ui_select", -8.0)
+			if _hud and _hud.has_method("show_message"):
+				_hud.show_message("You've reached your waypoint.")
+			return {}
 		out = {"text": label, "via": "here" if meters < HERE else distance_text(meters), "world": region.to_global(spot)}
 	else:
 		var exit := best_exit(region, goal_lonlat, goal_region)
@@ -221,7 +246,8 @@ static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dic
 ## and a walk over a seam into the next area takes the straight distance
 ## between the two areas' middles at a hiker's pace (TravelNet prices those
 ## all alike, which is fine for fast travel's fares but sends a pointer the
-## long way round). {minutes, steps: [TravelNet ways]} or {}. Remembered a
+## long way round), and starting to drive costs DRIVE_START on top.
+## {minutes, steps: [TravelNet ways]} or {}. Remembered a
 ## few seconds, since the sign asks several times a second.
 static func route(from: String, to: String) -> Dictionary:
 	if from == "" or to == "" or from == to:
@@ -253,8 +279,14 @@ static func _quickest(from: String, to: String) -> Dictionary:
 		if here == "" or here == to:
 			break
 		done[here] = true
+		var driving := came.has(here) and str(came[here].mode) == "drive"
 		for way: Dictionary in TravelNet.ways_from(here):
 			var cost: float = low + step_minutes(way)
+			# getting to the car, out of the lot and parked again at the far
+			# end: a drive up to the rim to walk back down shouldn't beat the
+			# trail from the Valley floor (Mist Trail to Half Dome)
+			if str(way.mode) == "drive" and not driving:
+				cost += DRIVE_START
 			if not best.has(way.to) or cost < best[way.to]:
 				best[way.to] = cost
 				came[way.to] = way
@@ -272,7 +304,14 @@ static func _quickest(from: String, to: String) -> Dictionary:
 ## A hiker's minutes for one TravelNet way (see route).
 static func step_minutes(way: Dictionary) -> float:
 	match str(way.mode):
-		"trail", "road", "drive", "shuttle":
+		"trail":
+			# A trail that comes in partway along a long area (a wilderness
+			# section, like Murphy Creek joining the McGee Lake trail
+			# halfway) still leaves its walk on to an edge: half of it, on
+			# average. Without it, a route in by a side trail and out over
+			# the next seam looked quicker than the trail straight there.
+			return float(way.minutes) + TravelNet.walk_minutes_of(str(way.to)) * 0.5
+		"road", "drive", "shuttle":
 			return float(way.minutes)
 		"door":
 			return float(way.minutes)
@@ -409,11 +448,26 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 	var step := QuestLog.current_step(quest)
 	if step.is_empty() or QuestLog.is_step_done(step):
 		return _quest_spot(region, quest_id)
+	# a step that names its spot (a node in its "place")
+	if str(step.get("spot", "")) != "" and region.region_id == str(step.get("place", "")):
+		var node := _named(region, str(step.spot))
+		if node:
+			return region.to_local(node.global_position)
 	match str(step.get("type", "")):
+		"work":
+			# the next job of the run not yet done
+			var work := Stewardship.next_work_step(quest)
+			var at := Vector2.INF
+			if not work.is_empty():
+				for spot: Dictionary in Stewardship.spots_for(str(work.task), region.region_id):
+					if not Stewardship.is_done(spot.id) and at == Vector2.INF:
+						at = spot.pos
+			if at != Vector2.INF:
+				return at
 		"have":
-			var item := str(step.get("item", ""))
+			var items := QuestLog.have_items(step)
 			for pickup: Node in _things(region, "StoryPickup"):
-				if is_instance_valid(pickup) and str(pickup.get("item_id")) == item and (pickup as CanvasItem).is_visible_in_tree():
+				if is_instance_valid(pickup) and str(pickup.get("item_id")) in items and (pickup as CanvasItem).is_visible_in_tree():
 					return region.to_local((pickup as Node2D).global_position)
 		"unlocked":
 			# the stacked-shut cave behind the Ahwahnee
@@ -430,6 +484,20 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 				if data and data.id == route:
 					return region.to_local((start as Node2D).global_position)
 	return _quest_spot(region, quest_id)
+
+
+## The node called [param node_name] anywhere in [param region], looked up
+## once and kept (story overlays land a moment after the area).
+static func _named(region: Region, node_name: String) -> Node2D:
+	var cache: Dictionary = region.get_meta("tracker_named") if region.has_meta("tracker_named") else {}
+	var node: Node = cache.get(node_name)
+	if not is_instance_valid(node):
+		node = region.find_child(node_name, true, false)
+		if node == null:
+			return null
+		cache[node_name] = node
+		region.set_meta("tracker_named", cache)
+	return node as Node2D
 
 
 ## The region's nodes of [param type], looked up every couple of seconds
@@ -469,6 +537,12 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var at: Vector2 = (_sign.at as Vector2).round()
 	var on_screen: bool = _sign.on_screen
+	if Compass.active():
+		# the compass at the top names it and points the way; here only the
+		# pin bobbing over the spot when it's in view
+		if on_screen:
+			_draw_world_pin(at + Vector2(0, [0.0, -1.0, -2.0, -1.0][_phase]), _alpha)
+		return
 	var dir: Vector2 = _sign.dir
 	var text: String = _sign.text
 	var via: String = _sign.via
@@ -498,12 +572,7 @@ func _draw() -> void:
 	draw_string(font, box.position + Vector2(12, 17), via, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color(DIM, DIM.a * a))
 	if on_screen:
 		# a pin bobbing over the spot itself
-		var tip := at + Vector2(0, bob)
-		draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 1), tip + Vector2(-4, -6), tip + Vector2(4, -6)]), Color(RIM, a))
-		draw_circle(tip + Vector2(0, -7), 4.0, Color(RIM, a))
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-3, -6), tip + Vector2(3, -6)]), Color(GOLD, a))
-		draw_circle(tip + Vector2(0, -7), 3.0, Color(GOLD, a))
-		draw_rect(Rect2(tip + Vector2(-1, -9), Vector2(1, 1)), Color(INK, a))
+		_draw_world_pin(at + Vector2(0, bob), a)
 	else:
 		var side := Vector2(-dir.y, dir.x)
 		var tip := at + dir * 4.0
@@ -535,6 +604,15 @@ func _keep_clear() -> Array[Rect2]:
 		if is_instance_valid(control) and control.is_visible_in_tree() and control.modulate.a > 0.05 and control.get_global_rect().size.x < UiScale.SCREEN.x * 0.6:
 			clear.append(control.get_global_rect().grow(2.0))
 	return clear
+
+
+## The gold pin over a spot in view, its tip at [param tip].
+func _draw_world_pin(tip: Vector2, a: float) -> void:
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 1), tip + Vector2(-4, -6), tip + Vector2(4, -6)]), Color(RIM, a))
+	draw_circle(tip + Vector2(0, -7), 4.0, Color(RIM, a))
+	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-3, -6), tip + Vector2(3, -6)]), Color(GOLD, a))
+	draw_circle(tip + Vector2(0, -7), 3.0, Color(GOLD, a))
+	draw_rect(Rect2(tip + Vector2(-1, -9), Vector2(1, 1)), Color(INK, a))
 
 
 func _draw_pin_icon(at: Vector2, alpha: float) -> void:
