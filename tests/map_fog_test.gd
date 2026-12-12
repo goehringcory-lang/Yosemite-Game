@@ -155,13 +155,64 @@ func _ready() -> void:
 	map._unhandled_input(_key("use_tool"))
 	check(MapFog.stamps.is_empty() and MapFog.tracked.is_empty(), "[Space] takes it up")
 	check(map._zoom == ParkMap.ZOOM_OPEN, "looking around, the map opens zoomed in (%d)" % map._zoom)
+	# the view glides: a zoom eases in over a few frames, toward the cursor
+	map._cursor_at = ParkAtlas.geo_to_map(map._here, ParkMap.PARK_MAP.get_size())
+	map._settle_view()
+	var cursor_on_screen := map._view_of(map._cursor_at)
 	map._unhandled_input(_key("assist"))
-	check(map._zoom == ParkMap.ZOOM_OPEN + 1 and map._park_layers.scale == Vector2(map._zoom, map._zoom), "[Shift] zooms in")
+	check(map._zoom == ParkMap.ZOOM_OPEN + 1 and map._view_zoom < map._zoom, "[Shift] zooms in, gliding (%.2f of %d)" % [map._view_zoom, map._zoom])
+	map._glide_view(1.0 / 60.0)
+	var halfway := map._view_zoom
+	check(halfway > ParkMap.ZOOM_OPEN and halfway < ParkMap.ZOOM_OPEN + 1, "a frame later it's part way there (%.2f)" % halfway)
+	for i in 60:
+		map._glide_view(1.0 / 60.0)
+	check(map._view_zoom == map._zoom and map._park_layers.scale == Vector2(map._zoom, map._zoom), "and settles in about a second at the most")
+	check(map._view_of(map._cursor_at).distance_to(cursor_on_screen) <= 2.0, "the cursor stays put on screen as it zooms (%s, was %s)" % [map._view_of(map._cursor_at), cursor_on_screen])
 	map._unhandled_input(_key("assist"))
 	check(map._zoom == 1, "and back out to the whole park")
+	map._settle_view()
 	var pin := map._map_point(map._here)
 	check(Rect2(Vector2.ZERO, ParkMap.WINDOW).has_point(pin), "the whole park fits the window, you in it (%s)" % pin)
 	check(map._info_panel.get_combined_minimum_size().y <= ParkMap.INFO_RECT.size.y, "the note fits its panel")
+	check(map._hint_label.text.contains("Find me"), "the hints say how to find yourself")
+	# the gamepad's right stick pans the map; the cursor rides along
+	map._set_zoom(ParkMap.ZOOM_MAX)
+	var pan_before := map._pan
+	var cursor_before := map._view_of(map._cursor_at)
+	map._pan_by(Vector2(-6, 0))
+	check(map._pan.x < pan_before.x and map._view_of(map._cursor_at).distance_to(cursor_before) <= 1.0, "panning slides the map under a cursor that stays put")
+	# wandered off, "find me" glides back to you, centered
+	map._pan_by(Vector2(60, 40))
+	map._cursor_at += Vector2(60, 40)
+	map._settle_view()
+	var away := map._map_point(map._here)
+	map._unhandled_input(_key("camera"))
+	check(map._focusing, "[F] glides back to you")
+	for i in 90:
+		map._glide_view(1.0 / 60.0)
+	var mid := ParkMap.WINDOW / 2.0
+	check(map._map_point(map._here).distance_to(mid) <= 6.0, "and you're in the middle of the view (%s, was %s)" % [map._map_point(map._here), away])
+	check(map._cursor_at.distance_to(ParkAtlas.geo_to_map(map._here, ParkMap.PARK_MAP.get_size())) < 0.5, "with the cursor on you")
+	# zooming out from far in eases out, and the view stays on the picture
+	map._zoom_step(-1)
+	map._zoom_step(-1)
+	map._zoom_step(-1)
+	for i in 90:
+		map._glide_view(1.0 / 60.0)
+	check(map._zoom == 1 and map._view_zoom == 1.0, "three steps out is the whole park")
+	check(map._pan == map._clamp_pan(map._pan), "the view stays on the picture")
+	map.close()
+
+	# travel mode keeps its choice when the view moves (it never hovers)
+	world.open_map()
+	map._travel = true
+	var chosen := map._selected
+	map._set_zoom(2)
+	map._zoom_step(-1)
+	for i in 60:
+		map._glide_view(1.0 / 60.0)
+	check(map._selected == chosen, "travel choices don't change with the zoom")
+	map._travel = false
 	map.close()
 
 	Engine.time_scale = 1.0

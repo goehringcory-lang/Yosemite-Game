@@ -128,11 +128,33 @@ const WOOD_BEVEL := Color("92693d")
 const WOOD_SHADE := Color("6b4829")
 
 ## The gamepad's name for each keyboard control the map's hints mention.
-const GAMEPAD_BUTTONS := {"Arrows": "D-pad", "E": "A", "Esc": "B", "M": "Back", "Tab": "LB/RB", "Space": "X", "Shift": "Y"}
+const GAMEPAD_BUTTONS := {"Arrows": "D-pad", "E": "A", "Esc": "B", "M": "Back", "Tab": "LB/RB", "Space": "X", "Shift": "Y", "F": "R3"}
 ## The look-around cursor's speed over the park map, in map pixels a second,
 ## at first and once held a moment.
 const CURSOR_SPEED := 50.0
-const CURSOR_FAST := 130.0
+const CURSOR_FAST := 150.0
+## Seconds a held direction takes to ramp the cursor from CURSOR_SPEED up to
+## CURSOR_FAST (eased, not a sudden step).
+const CURSOR_RAMP := 0.7
+## Over a marker the cursor slows to this share of its speed, so it's easy to
+## stop on one (a sticky cursor, as the big open-world maps have).
+const CURSOR_STICKY := 0.45
+## How fast the view glides to where it's going: rates of an exponential ease,
+## per second. 14 settles a pan in about a fifth of a second.
+const PAN_EASE := 14.0
+const ZOOM_EASE := 11.0
+## The gamepad's right stick pans the map this fast (screen pixels a second,
+## at full tilt), past this much tilt.
+const STICK_PAN := 280.0
+const STICK_DEAD := 0.2
+## How far a trigger must be pulled to zoom, and how often a held one repeats.
+const TRIGGER_ON := 0.6
+const TRIGGER_REPEAT := 0.32
+## Screen pixels the mouse must move with a button down before it drags the
+## map rather than clicks, and how long a flung drag keeps gliding (seconds of
+## its speed).
+const DRAG_START := 4.0
+const DRAG_FLING := 0.14
 ## How near (screen pixels) the cursor must be to settle on a marker.
 const HOVER_REACH := 7.0
 const ZOOM_MAX := 4
@@ -219,9 +241,27 @@ var _hint_label: Label
 var _info_panel: PanelContainer
 
 # The open-world map (Park tab, looking around).
-## The park map's zoom (1 or 2) and the map pixel at the view's top-left.
+## The park map's zoom (1 to ZOOM_MAX) and the map pixel at the view's top-left.
+## Both glide: _zoom and _pan_goal are where the view is going, _view_zoom and
+## _pan where it is this frame.
 var _zoom := 1
 var _pan := Vector2.ZERO
+var _view_zoom := 1.0
+var _pan_goal := Vector2.ZERO
+## A zoom or a "find me" glides one map pixel (the focus) from where it is on
+## screen to [_focus_to], so what you zoom on stays under the cursor or mouse.
+var _focusing := false
+var _focus_map := Vector2.ZERO
+var _focus_screen := Vector2.ZERO
+var _focus_to := Vector2.ZERO
+## The mouse: the cursor follows it once it moves, without the gentle snap.
+var _mouse_mode := false
+var _drag_button := MOUSE_BUTTON_NONE
+var _drag_from := Vector2.ZERO
+var _drag_pan := Vector2.ZERO
+var _dragging := false
+var _drag_velocity := Vector2.ZERO
+var _trigger_wait := 0.0
 ## The cursor, in park map pixels (unzoomed).
 var _cursor_at := Vector2.ZERO
 var _cursor_held := 0.0
@@ -379,6 +419,10 @@ func _show(region: Region, player_position: Vector2, travel: bool, preselect: St
 	_picking = false
 	_zoom = 1
 	_pan = Vector2.ZERO
+	_focusing = false
+	_mouse_mode = false
+	_drag_button = MOUSE_BUTTON_NONE
+	_dragging = false
 	_cursor_at = ParkAtlas.geo_to_map(_here, PARK_MAP.get_size())
 	MapFog.refresh_tracked()
 	_refresh_fog()
@@ -437,6 +481,9 @@ func _process(delta: float) -> void:
 		return
 	if _looking() and _tab == Tab.PARK and not _picking:
 		_steer_cursor(delta)
+		_pad_view(delta)
+	if _tab == Tab.PARK:
+		_glide_view(delta)
 	# The maps are only redrawn on change. The "you are here" pin bobs and pulses,
 	# so only its small overlays redraw, and only when the animation steps.
 	var phase := int(Time.get_ticks_msec() / 160) % 4
@@ -538,9 +585,20 @@ func _map_point(lonlat: Vector2) -> Vector2:
 	return _view_of(ParkAtlas.geo_to_map(lonlat, PARK_MAP.get_size())).floor()
 
 
-## A park map pixel on the canvas, with the zoom.
+## A park map pixel on the canvas, with the zoom (as drawn this frame).
 func _view_of(map_px: Vector2) -> Vector2:
-	return (map_px - _pan) * float(_zoom)
+	return map_px * _view_zoom - _view_offset()
+
+
+## The park map pixel under a point on the canvas.
+func _map_of_view(at: Vector2) -> Vector2:
+	return (at + _view_offset()) / _view_zoom
+
+
+## The picture's offset in whole screen pixels, so it scrolls a screen pixel at
+## a time, crisp, rather than a whole map pixel (3 or 4 screen pixels) at once.
+func _view_offset() -> Vector2:
+	return (_pan * _view_zoom).round()
 
 
 ## The longitude/latitude of a park map pixel.
@@ -1495,7 +1553,7 @@ func _draw_map_edges(canvas: Control) -> void:
 ## A scale bar in miles and a north arrow, bottom left of the park map,
 ## sized for the zoom: the length is a round number of miles.
 func _draw_scale_bar(canvas: Control, font: Font) -> void:
-	var px_per_mile := float(_zoom) / MILES_PER_PIXEL
+	var px_per_mile := _view_zoom / MILES_PER_PIXEL
 	var miles := 1.0
 	for step: float in [1.0, 2.0, 5.0, 10.0]:
 		if step * px_per_mile <= 44.0:
@@ -1844,26 +1902,35 @@ func _refresh_fog() -> void:
 	_fog_rect.texture = ImageTexture.create_from_image(MapFog.fog_image(_base_image))
 
 
-## Moves the cursor while a direction is held, faster after a moment; once
-## let go, it settles onto the marker it's over.
+## Moves the cursor while a direction is held, easing up to speed (a stick
+## tilted part way goes slower); over a marker it slows so it's easy to stop
+## on. Once let go, it settles gently onto the marker it's over.
 func _steer_cursor(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir == Vector2.ZERO:
 		_cursor_held = 0.0
-		if not _hover.is_empty():
+		if not _hover.is_empty() and not _mouse_mode:
 			var goal := ParkAtlas.geo_to_map(_hover.lonlat, PARK_MAP.get_size())
 			if _cursor_at.distance_to(goal) > 0.05:
 				_cursor_at = _cursor_at.lerp(goal, clampf(delta * 14.0, 0.0, 1.0))
 				_park_marker.queue_redraw()
 		return
+	_mouse_mode = false
 	_cursor_held += delta
-	var speed := CURSOR_SPEED if _cursor_held < 0.45 else CURSOR_FAST
-	_cursor_at = (_cursor_at + dir * speed * delta / float(_zoom)).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
+	var speed := lerpf(CURSOR_SPEED, CURSOR_FAST, smoothstep(0.15, CURSOR_RAMP, _cursor_held))
+	if not _hover.is_empty():
+		speed *= CURSOR_STICKY if _cursor_held < CURSOR_RAMP else 0.8
+	_move_cursor_to(_cursor_at + dir * speed * delta / _view_zoom)
+
+
+## Puts the cursor at a park map pixel: the view follows it, and the note
+## changes if it moved onto something else.
+func _move_cursor_to(map_px: Vector2) -> void:
+	_cursor_at = map_px.clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
 	var before := _hover
-	var pan := _pan
 	_follow_cursor()
 	_hover_nearest()
-	if not _same_marker(before, _hover) or pan != _pan:
+	if not _same_marker(before, _hover):
 		_refresh()
 	else:
 		_park_marker.queue_redraw()
@@ -1872,42 +1939,38 @@ func _steer_cursor(delta: float) -> void:
 ## Zoomed in, the view slides to keep the cursor away from its edges. Where
 ## the window is wider than the picture, the picture sits in its middle.
 func _follow_cursor() -> void:
-	var size := Vector2(PARK_MAP.get_size())
 	var window := WINDOW / float(_zoom)
 	var margin := window * 0.25
-	var pan := _pan
+	var pan := _pan_goal
 	pan.x = clampf(pan.x, _cursor_at.x - window.x + margin.x, _cursor_at.x - margin.x)
 	pan.y = clampf(pan.y, _cursor_at.y - window.y + margin.y, _cursor_at.y - margin.y)
-	_pan = _clamp_pan(pan)
-	_place_layers()
+	_pan_goal = _clamp_pan(pan)
+	_focusing = false
 
 
 ## [param pan] kept on the picture (or centered, on an axis the window
-## outgrows).
-func _clamp_pan(pan: Vector2) -> Vector2:
+## outgrows), at [param zoom] (the zoom being glided to, if left out).
+func _clamp_pan(pan: Vector2, zoom := 0.0) -> Vector2:
 	var size := Vector2(PARK_MAP.get_size())
-	var window := WINDOW / float(_zoom)
+	var window := WINDOW / (zoom if zoom > 0.0 else float(_zoom))
 	for axis in 2:
 		if window[axis] >= size[axis]:
 			pan[axis] = (size[axis] - window[axis]) / 2.0
 		else:
 			pan[axis] = clampf(pan[axis], 0.0, size[axis] - window[axis])
-	return pan.floor()
+	return pan
 
 
-## The picture under the window: the park map's pixel [member _pan] at the
-## window's top-left corner (MAP_POS on the screen).
-func _place_layers() -> void:
-	_park_layers.position = MAP_POS - _pan * float(_zoom)
-
-
-## Puts up the pictures drawn for this zoom: a texel to a screen pixel, so
-## each zoom is crisp pixel art, not a smaller picture blown up.
+## Puts up the pictures drawn for the zoom being shown: a texel to a screen
+## pixel, so each zoom is crisp pixel art, not a smaller picture blown up.
+## While the view glides between zooms, the next larger zoom's picture is
+## shown scaled down, so it never goes blocky.
 func _show_zoom_art() -> void:
-	if _art_zoom == _zoom:
+	var art := clampi(ceili(_view_zoom - 0.01), 1, TERRAIN.size())
+	if _art_zoom == art:
 		return
-	_art_zoom = _zoom
-	var i := clampi(_zoom, 1, TERRAIN.size()) - 1
+	_art_zoom = art
+	var i := art - 1
 	var art_scale := Vector2.ONE / float(i + 1)
 	_terrain_rect.texture = TERRAIN[i]
 	_terrain_rect.size = TERRAIN[i].get_size()
@@ -1918,17 +1981,152 @@ func _show_zoom_art() -> void:
 	(_fog_rect.material as ShaderMaterial).set_shader_parameter("print_tex", PRINT[i])
 
 
+## Sets the zoom at once, centered on the cursor (opening the map, and the
+## shot tools). The controls glide instead, with _zoom_to.
 func _set_zoom(zoom: int) -> void:
 	_zoom = clampi(zoom, 1, ZOOM_MAX)
-	_park_layers.scale = Vector2(_zoom, _zoom)
-	_show_zoom_art()
+	_view_zoom = float(_zoom)
 	# centered on the cursor
 	var window := WINDOW / float(_zoom)
-	_pan = _clamp_pan(_cursor_at - window / 2.0)
-	_place_layers()
+	_pan_goal = _clamp_pan(_cursor_at - window / 2.0)
+	_pan = _pan_goal
+	_focusing = false
+	_apply_view()
 	if _looking():
 		_hover_nearest()
 	_refresh()
+
+
+## Glides to [param zoom], keeping the park map pixel [param focus] where it
+## is on screen (zooming toward the cursor or the mouse), or carrying it to
+## the screen point [param to] when one is given ("find me").
+func _zoom_to(zoom: int, focus: Vector2, to := Vector2.INF) -> void:
+	zoom = clampi(zoom, 1, ZOOM_MAX)
+	var was := _zoom
+	_zoom = zoom
+	_focus_map = focus
+	_focus_screen = (focus - _pan) * _view_zoom
+	_focus_to = _focus_screen if to == Vector2.INF else to
+	_focusing = true
+	_pan_goal = _clamp_pan(_focus_map - _focus_to / float(_zoom))
+	if zoom != was:
+		Sound.play("ui_move", -8.0)
+		_refresh()
+
+
+## One zoom step in (+1) or out (-1), toward the cursor.
+func _zoom_step(step: int) -> void:
+	_zoom_to(_zoom + step, _cursor_at)
+
+
+## Carries the view back to you, zoomed in enough to see where you are, and
+## puts the cursor on you.
+func _find_me() -> void:
+	var here := ParkAtlas.geo_to_map(_here, PARK_MAP.get_size())
+	_mouse_mode = false
+	_cursor_at = here
+	_zoom_to(maxi(_zoom, ZOOM_OPEN), here, WINDOW / 2.0)
+	Sound.play("ui_select", -8.0)
+	_hover_nearest()
+	_refresh()
+
+
+## Eases the view toward where it's going, a little each frame.
+func _glide_view(delta: float) -> void:
+	var zoom_goal := float(_zoom)
+	if is_equal_approx(_view_zoom, zoom_goal) and _pan.is_equal_approx(_pan_goal) and not _focusing:
+		return
+	var zoom_ease := 1.0 - exp(-ZOOM_EASE * delta)
+	var pan_ease := 1.0 - exp(-PAN_EASE * delta)
+	# zoom eases in steps of scale (log space), so 1x to 2x feels like 3x to 4x
+	_view_zoom = exp(lerpf(log(_view_zoom), log(zoom_goal), zoom_ease))
+	if absf(_view_zoom - zoom_goal) < 0.002:
+		_view_zoom = zoom_goal
+	if _focusing:
+		_focus_screen = _focus_screen.lerp(_focus_to, pan_ease)
+		if _focus_screen.distance_to(_focus_to) < 0.05:
+			_focus_screen = _focus_to
+		_pan = _clamp_pan(_focus_map - _focus_screen / _view_zoom, _view_zoom)
+		if _view_zoom == zoom_goal and _focus_screen == _focus_to:
+			_focusing = false
+			_pan = _pan_goal
+	else:
+		_pan = _pan.lerp(_clamp_pan(_pan_goal, _view_zoom), pan_ease)
+		if _pan.distance_to(_pan_goal) * _view_zoom < 0.05 and _view_zoom == zoom_goal:
+			_pan = _pan_goal
+	_apply_view()
+	if _view_zoom == zoom_goal and not _focusing and _pan == _pan_goal and _looking():
+		# settled: what's in reach of the cursor may have changed with the zoom
+		var before := _hover
+		_hover_nearest()
+		if not _same_marker(before, _hover):
+			_refresh()
+
+
+## Moves and scales the picture to the view, and redraws what's on it.
+func _apply_view() -> void:
+	_park_layers.scale = Vector2(_view_zoom, _view_zoom)
+	_park_layers.position = MAP_POS - _view_offset()
+	_show_zoom_art()
+	_park_canvas.queue_redraw()
+	_park_marker.queue_redraw()
+
+
+## The view finished gliding (tests and shots that look at it at once).
+func _settle_view() -> void:
+	_view_zoom = float(_zoom)
+	_pan = _pan_goal
+	_focusing = false
+	_apply_view()
+	if _looking():
+		_hover_nearest()
+	_refresh()
+
+
+## The gamepad's right stick pans the map (the cursor rides along, staying put
+## on screen); its triggers zoom out (LT) and in (RT), repeating while held.
+func _pad_view(delta: float) -> void:
+	var stick := Vector2.ZERO
+	var triggers := Vector2.ZERO
+	for pad in Input.get_connected_joypads():
+		var s := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+		if s.length() > stick.length():
+			stick = s
+		triggers.x = maxf(triggers.x, Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT))
+		triggers.y = maxf(triggers.y, Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_RIGHT))
+	if stick.length() > STICK_DEAD:
+		# past the dead zone the speed starts from nothing, not with a jump
+		var tilt := stick.normalized() * pow(inverse_lerp(STICK_DEAD, 1.0, minf(stick.length(), 1.0)), 1.6)
+		_pan_by(tilt * STICK_PAN * delta / _view_zoom)
+	var step := 0
+	if triggers.y > TRIGGER_ON:
+		step = 1
+	elif triggers.x > TRIGGER_ON:
+		step = -1
+	if step == 0:
+		_trigger_wait = 0.0
+		return
+	_trigger_wait -= delta
+	if _trigger_wait <= 0.0:
+		_trigger_wait = TRIGGER_REPEAT
+		_zoom_step(step)
+
+
+## Pans the view at once by [param by] map pixels; the cursor rides along.
+func _pan_by(by: Vector2) -> void:
+	var goal := _clamp_pan(_pan_goal + by)
+	var moved := goal - _pan_goal
+	if moved == Vector2.ZERO:
+		return
+	_focusing = false
+	_pan_goal = goal
+	_pan = _clamp_pan(_pan + moved, _view_zoom)
+	_apply_view()
+	var before := _hover
+	_cursor_at = (_cursor_at + moved).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
+	_hover_nearest()
+	if not _same_marker(before, _hover):
+		_refresh()
 
 
 ## The marker nearest the cursor, if it's close enough (on screen).
@@ -2088,22 +2286,62 @@ func _trailheads() -> Array[Dictionary]:
 	return out
 
 
+## Looking around the park map. The mouse: the cursor follows it, a click
+## picks what's under it (a second click tracks it), dragging with the left or
+## middle button pulls the map along (a flick glides on), and the wheel zooms
+## toward the pointer. Keys and pad: see _steer_cursor and _pad_view, plus
+## [Shift]/[Y] steps the zoom, +/- zoom, and [F]/[R3] finds you.
 func _look_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var local := _park_canvas.get_local_mouse_position()
-		if not Rect2(Vector2.ZERO, _park_canvas.size).has_point(local):
+	var local := _park_canvas.get_local_mouse_position()
+	var on_map := Rect2(Vector2.ZERO, _park_canvas.size).has_point(local)
+	if event is InputEventMouseMotion:
+		if _drag_button != MOUSE_BUTTON_NONE:
+			if not _dragging and local.distance_to(_drag_from) >= DRAG_START:
+				_dragging = true
+			if _dragging:
+				var was := _pan
+				_pan_by(_drag_pan - (local - _drag_from) / _view_zoom - _pan_goal)
+				var dt := maxf(get_process_delta_time(), 1.0 / 240.0)
+				_drag_velocity = _drag_velocity.lerp((_pan - was) / dt, 0.5)
 			return
-		var before := _hover
-		_cursor_at = (local / float(_zoom) + _pan).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
-		_hover_nearest()
-		if not _hover.is_empty() and _same_marker(before, _hover):
-			_track_hover()
-		_refresh()
-	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_set_zoom(_zoom + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1))
+		if on_map and (event as InputEventMouseMotion).relative != Vector2.ZERO:
+			_mouse_mode = true
+			_move_cursor_to(_map_of_view(local))
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:
+		var button := (event as InputEventMouseButton).button_index
+		if event.pressed and on_map and _drag_button == MOUSE_BUTTON_NONE:
+			_drag_button = button
+			_drag_from = local
+			_drag_pan = _pan_goal
+			_dragging = false
+			_drag_velocity = Vector2.ZERO
+		elif not event.pressed and button == _drag_button:
+			_drag_button = MOUSE_BUTTON_NONE
+			if _dragging:
+				_dragging = false
+				# let go mid-flick: the map glides on a little and eases to a stop
+				_pan_goal = _clamp_pan(_pan_goal + _drag_velocity * DRAG_FLING)
+			elif button == MOUSE_BUTTON_LEFT and on_map:
+				_click_at(local)
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1
+		if on_map:
+			_zoom_to(_zoom + step, _map_of_view(local))
+		else:
+			_zoom_step(step)
+	elif event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index in [JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK]:
+		_find_me()
+	elif event.is_action_pressed("camera") or (event is InputEventKey and event.pressed and not event.is_echo() and (event as InputEventKey).keycode == KEY_HOME):
+		_find_me()
+	elif event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_PAGEUP]:
+		_zoom_step(1)
+	elif event is InputEventKey and event.pressed and (event as InputEventKey).keycode in [KEY_MINUS, KEY_KP_SUBTRACT, KEY_PAGEDOWN]:
+		_zoom_step(-1)
 	elif event.is_action_pressed("assist"):
 		# Shift steps in to the closest view, then back out to the whole park
-		_set_zoom(_zoom + 1 if _zoom < ZOOM_MAX else 1)
+		_zoom_step(1 if _zoom < ZOOM_MAX else 1 - ZOOM_MAX)
 	elif event.is_action_pressed("use_tool"):
 		if _hover.get("kind", "") == "stamp":
 			MapFog.remove_stamp(int(_hover.index))
@@ -2118,6 +2356,17 @@ func _look_input(event: InputEvent) -> void:
 		else:
 			_track_hover()
 			_refresh()
+
+
+## A click on the map: the cursor goes there, and a second click on the same
+## thing tracks it.
+func _click_at(local: Vector2) -> void:
+	var before := _hover
+	_cursor_at = _map_of_view(local).clamp(Vector2.ZERO, Vector2(PARK_MAP.get_size()) - Vector2.ONE)
+	_hover_nearest()
+	if not _hover.is_empty() and _same_marker(before, _hover):
+		_track_hover()
+	_refresh()
 
 
 ## Follows what's under the cursor, or stops following it.
@@ -2167,9 +2416,8 @@ func _refresh_look_info() -> void:
 	if kind != "":
 		e_text = "Stop tracking" if tracked else "Track"
 	var space_text := "Remove" if kind == "stamp" else "Stamp"
-	var zoom_text := "Whole park" if _zoom >= ZOOM_MAX else "Zoom in"
 	# one line along the footer, the way the menus' footers read
-	_hint_label.text = "[%s] Move   [%s] %s   [%s] %s   [%s] %s   [%s] Area   [%s] Close" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _button("Shift"), zoom_text, _button("Tab"), _button("M")]
+	_hint_label.text = "[%s] Move   [%s] %s   [%s] %s   %s   [%s] Find me   [%s] Area   [%s] Close" % [_button("Arrows"), _button("E"), e_text, _button("Space"), space_text, _zoom_hint(), _button("F"), _button("Tab"), _button("M")]
 	if _picking:
 		var stamp: String = MapFog.STAMPS[_pick]
 		_name_label.text = "Put down a stamp"
@@ -2217,6 +2465,15 @@ func _refresh_look_info() -> void:
 			_route_label.text = ""
 	if _route_label.text == "" and not tracked:
 		_route_label.text = _following_text()
+
+
+## The zoom's hint: [Shift] (or the key it was moved to) steps in, then back
+## out to the whole park; on a gamepad the triggers zoom out and in.
+func _zoom_hint() -> String:
+	var key := _button("Shift")
+	if key == GAMEPAD_BUTTONS.Shift:
+		return "[LT/RT] Zoom"
+	return "[%s] %s" % [key, "Whole park" if _zoom >= ZOOM_MAX else "Zoom in"]
 
 
 ## "Following May Lake: McGee Lake Trail next, about 6 h.", or "" when
