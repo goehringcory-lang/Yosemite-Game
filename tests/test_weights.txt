@@ -1,5 +1,6 @@
 transitions_test,477
 climb_screen_test,305
+walk_everywhere_test,300
 press_everything_test,228
 ahwahnee_test,144
 open_world_tour_test,135
