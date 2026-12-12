@@ -233,6 +233,20 @@ vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
 		}
 		if (sd < 4.0) break;
 	}
+	// The painting already marks deep channels in darker colours. Let
+	// sunlight reveal a jade shelf around every bank and lose the warm
+	// wavelengths in deeper water. Keep the bands on the art pixel grid.
+	if (sun_light.r > 0.0) {
+		float shelf = 1.0 - smoothstep(1.0, 4.0, sd);
+		float bed = smoothstep(0.26, 0.58, l);
+		float depth = (1.0 - bed) * (1.0 - shelf);
+		float light = clamp(sun_light.r * 3.2, 0.0, 1.0);
+		c *= mix(vec3(1.0), vec3(0.70, 0.84, 1.04), light * depth);
+		// Small pools of refracted light visible through the shallows.
+		float ripple = sin(ap.y * 0.68 + sin(ap.x * 0.16 + t) * 1.6 - t * 1.3);
+		float glint = smoothstep(0.62, 0.98, ripple);
+		c += vec3(0.035, 0.12, 0.085) * light * max(shelf, bed * 0.65) * (0.6 + glint);
+	}
 	if (sd < 3.5) {
 		vec3 shallow = c + (vec3(0.62, 0.9, 0.86) - c) * 0.3;
 		c = mix(c, shallow, sd < 2.5 ? 1.0 : 0.5);

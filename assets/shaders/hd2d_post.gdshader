@@ -14,7 +14,7 @@ render_mode blend_disabled;
 //  4. Gentle filmic highlight compression so firelight, snow and golden-hour
 //     glints stay rich without clipping.
 
-uniform sampler2D screen : hint_screen_texture, filter_nearest;
+uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 
 uniform float dof_strength : hint_range(0.0, 1.0) = 0.72;
 uniform float dof_radius : hint_range(0.0, 6.0) = 2.6;
@@ -34,7 +34,14 @@ vec3 filmic_soft(vec3 c) {
 }
 
 vec3 sample_screen(vec2 uv) {
-	return texture(screen, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
+	return texture(screen, uv).rgb;
+}
+
+// Approximate light energy in the display-encoded 2D buffer. A bright
+// glint among dark leaves keeps its light as it falls out of focus.
+vec3 energy_at(vec2 uv) {
+	vec3 c = sample_screen(uv);
+	return c * c;
 }
 
 void fragment() {
@@ -49,27 +56,22 @@ void fragment() {
 	vec3 col = center;
 	if (coc > 0.01) {
 		float r = coc * dof_radius;
-		vec3 acc = center * 0.20;
-		acc += sample_screen(SCREEN_UV + vec2( r,  0.0) * px) * 0.10;
-		acc += sample_screen(SCREEN_UV + vec2(-r,  0.0) * px) * 0.10;
-		acc += sample_screen(SCREEN_UV + vec2( 0.0,  r) * px) * 0.10;
-		acc += sample_screen(SCREEN_UV + vec2( 0.0, -r) * px) * 0.10;
+		vec3 acc = center * center * 0.20;
+		acc += energy_at(SCREEN_UV + vec2( r,  0.0) * px) * 0.10;
+		acc += energy_at(SCREEN_UV + vec2(-r,  0.0) * px) * 0.10;
+		acc += energy_at(SCREEN_UV + vec2( 0.0,  r) * px) * 0.10;
+		acc += energy_at(SCREEN_UV + vec2( 0.0, -r) * px) * 0.10;
 		float d = r * 0.7071;
-		acc += sample_screen(SCREEN_UV + vec2( d,  d) * px) * 0.10;
-		acc += sample_screen(SCREEN_UV + vec2(-d,  d) * px) * 0.10;
-		acc += sample_screen(SCREEN_UV + vec2( d, -d) * px) * 0.10;
-		acc += sample_screen(SCREEN_UV + vec2(-d, -d) * px) * 0.10;
-		col = acc;
-
-		// Ultra-subtle optical chromatic fringe only at out-of-focus corners.
-		vec2 radial = SCREEN_UV - vec2(0.5);
-		float edge = smoothstep(0.32, 0.72, length(radial)) * coc;
-		if (edge > 0.02) {
-			vec2 ca_off = radial * edge * 1.4 * px;
-			col.r = mix(col.r, sample_screen(SCREEN_UV + ca_off).r, 0.35);
-			col.b = mix(col.b, sample_screen(SCREEN_UV - ca_off).b, 0.35);
-		}
-	} else if (clarity > 0.001) {
+		acc += energy_at(SCREEN_UV + vec2( d,  d) * px) * 0.10;
+		acc += energy_at(SCREEN_UV + vec2(-d,  d) * px) * 0.10;
+		acc += energy_at(SCREEN_UV + vec2( d, -d) * px) * 0.10;
+		acc += energy_at(SCREEN_UV + vec2(-d, -d) * px) * 0.10;
+		col = sqrt(acc);
+	}
+	// Fade detail through the focus transition instead of switching
+	// abruptly from a sharpened row to an unsharpened one.
+	float focus = 1.0 - smoothstep(0.0, 0.18, coc);
+	if (focus > 0.0 && clarity > 0.001) {
 		// Subtle micro-contrast clarity in the sharp playable band.
 		vec3 blur4 = (
 			sample_screen(SCREEN_UV + vec2( px.x,  px.y) * 1.5) +
@@ -78,7 +80,7 @@ void fragment() {
 			sample_screen(SCREEN_UV + vec2(-px.x, -px.y) * 1.5)
 		) * 0.25;
 		vec3 detail = clamp(center - blur4, vec3(-0.08), vec3(0.08));
-		col = clamp(center + detail * clarity * 1.6, vec3(0.0), vec3(1.5));
+		col = clamp(col + detail * clarity * focus * 1.6, vec3(0.0), vec3(1.5));
 	}
 
 	// Aerial perspective haze near the distant top edge of outdoor scenes.
