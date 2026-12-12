@@ -33,6 +33,10 @@ const RIM := Color(0.1, 0.06, 0.04, 0.9)
 const WALK_MINUTES_PER_KM := 25.0
 ## Minutes a trip pays to start driving (see _quickest).
 const DRIVE_START := 30.0
+## A waypoint dropped on the map is reached (and taken up) this close, in
+## meters: a little wider than HERE, since it may sit on ground you can't
+## stand on.
+const WAYPOINT_REACHED := 30.0
 ## How long (ms) a worked-out route is kept.
 const ROUTE_KEEP_MS := 4000
 
@@ -140,6 +144,13 @@ func point(world: Node) -> Dictionary:
 	next_region = ""
 	if spot != Vector2.INF:
 		var meters := Wayfinding.meters_between(here, goal_lonlat).length() if kind != "quest" else (spot - at).length() * Wayfinding.METERS_PER_PIXEL
+		# a waypoint is taken up once you're there, as open-world games do
+		if kind == "waypoint" and meters < WAYPOINT_REACHED:
+			MapFog.untrack()
+			Sound.play("ui_select", -8.0)
+			if _hud and _hud.has_method("show_message"):
+				_hud.show_message("You've reached your waypoint.")
+			return {}
 		out = {"text": label, "via": "here" if meters < HERE else distance_text(meters), "world": region.to_global(spot)}
 	else:
 		var exit := best_exit(region, goal_lonlat, goal_region)
