@@ -130,6 +130,8 @@ var _in_band := 0.0
 
 func _ready() -> void:
 	layer = 18
+	# Start pauses the cast under the Paused card (LookAway)
+	add_to_group(LookAway.GAME_SCREEN)
 	UiScale.layer(self)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)

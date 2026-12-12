@@ -254,13 +254,22 @@ func _check_item_sources() -> void:
 			if step.get("type") not in ["have", "pay"] or not step.has("item"):
 				continue
 			var id := str(step.item)
-			var item := ItemDB.get_item(id)
-			var foraged := false
-			for season in 4:
-				foraged = foraged or (item != null and item.is_forageable_in(season))
-			# the Ahwahnee's costume trunk hands over the gown (FestivalStash)
-			var source := foraged or id == FestivalStash.GOWN or placed.has(id) or given.has(id) or cooked.has(id) or sold.has(id) or fish.has(id)
+			var source := false
+			var renewable := false
+			for any_id in QuestLog.have_items(step) if step.type == "have" else [id]:
+				var item := ItemDB.get_item(any_id)
+				var foraged := false
+				for season in 4:
+					foraged = foraged or (item != null and item.is_forageable_in(season))
+				renewable = renewable or foraged or cooked.has(any_id) or sold.has(any_id) or fish.has(any_id)
+				# the Ahwahnee's costume trunk hands over the gown (FestivalStash)
+				source = source or renewable or any_id == FestivalStash.GOWN or placed.has(any_id) or given.has(any_id)
 			check(source, "%s asks for %s, which turns up somewhere (forage, pickup, reward, recipe, fish, shop)" % [quest.id, id])
+			# Food can be eaten, cooked, traded or spoil before the quest asks
+			# for it, so a one-off gift isn't enough: it has to turn up again
+			# (Beverly Johnson's pine nuts once came only from two quests).
+			if FoodDB.is_food(id):
+				check(renewable, "%s asks for %s, a food that can be eaten or spoil, and it turns up again (forage, recipe, fish, shop)" % [quest.id, id])
 			# a pickup that only appears for a quest must name one that exists
 			if placed.has(id) and placed[id] != "":
 				check(QuestLog.get_quest(placed[id]) != null, "%s's %s pickup waits on a quest that exists: %s" % [quest.id, id, placed[id]])
