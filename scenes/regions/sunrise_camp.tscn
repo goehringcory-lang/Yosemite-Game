@@ -1062,6 +1062,9 @@ size = Vector2(28, 12)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sqj1m"]
 size = Vector2(28, 12)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sunrise_lakes"]
+size = Vector2(32, 128)
+
 [node name="SunriseCamp" type="Node2D" unique_id=1131405994]
 y_sort_enabled = true
 script = ExtResource("1_mllmj")
@@ -1535,7 +1538,7 @@ position = Vector2(0, -9)
 shape = SubResource("RectangleShape2D_sdv2i")
 
 [node name="RockGraniteC42" type="StaticBody2D" parent="Entities" unique_id=323125313]
-position = Vector2(1020.8, 1587.2)
+position = Vector2(988.8, 1555.2)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteC42" unique_id=745762237]
@@ -1845,14 +1848,6 @@ monitoring = false
 [node name="Shape" type="CollisionShape2D" parent="Entities/MercedLakeJunctionSign/Hitbox" unique_id=1531015218]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_t7anl")
-
-[node name="SunriseLakesTrail" parent="Entities" unique_id=1270295036 instance=ExtResource("33_a54hs")]
-position = Vector2(48, 1792)
-label = "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
-target_region = "clouds_rest"
-target_spawn = "sunrise_lakes_trail"
-minutes = 100
-closure = "tioga_road"
 
 [node name="JMTSouth" parent="Entities" unique_id=698727013 instance=ExtResource("33_a54hs")]
 position = Vector2(1187.2, 2009.6)
@@ -6111,7 +6106,7 @@ position = Vector2(1488, 160)
 position = Vector2(1488, 160)
 
 [node name="sunrise_lakes_trail" type="Marker2D" parent="Markers" unique_id=706343428]
-position = Vector2(160, 1808)
+position = Vector2(112, 1776)
 
 [node name="jmt_south" type="Marker2D" parent="Markers" unique_id=1485444957]
 position = Vector2(1244.8, 1916.8)
@@ -6198,6 +6193,16 @@ target_spawn = "west"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/MercedLakeTrail" unique_id=1951070411]
 shape = SubResource("RectangleShape2D_echo_east")
+
+[node name="SunriseLakesTrail" type="Area2D" parent="Exits"]
+position = Vector2(0, 1776)
+script = ExtResource("exit_jmt_north")
+label = "Sunrise Lakes Trail, west past the Sunrise Lakes to the Clouds Rest junction and Tenaya Lake"
+target_region = "sunrise_lakes"
+target_spawn = "east"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/SunriseLakesTrail"]
+shape = SubResource("RectangleShape2D_sunrise_lakes")
 
 [node name="CookhouseGlow" type="Sprite2D" parent="." unique_id=1243236654]
 z_index = 4

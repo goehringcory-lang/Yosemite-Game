@@ -44,6 +44,7 @@ const ELEVATION := {
 	"half_dome": 8000,
 	"cathedral_lakes": 9500,
 	"upper_long_meadow": 9700,
+	"sunrise_lakes": 9300,
 	"fletcher_creek": 8800,
 	"echo_creek": 8400,
 	"mcgee_lake": 8500,

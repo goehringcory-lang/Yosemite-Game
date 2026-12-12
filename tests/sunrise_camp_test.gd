@@ -78,23 +78,24 @@ func test_camp(region: Region) -> void:
 	check(corral.position.x > camp.position.x and corral.position.y < camp.position.y, "the corral is north-east of camp")
 
 
-## Every way out is a long walk: no roads, no gates. North up Long Meadow and
-## east down Echo Creek are walked on (seams into Upper Long Meadow and Echo
-## Creek); the rest are long trail doors.
+## Every way out is a long walk: no roads, no gates. North up Long Meadow,
+## east down Echo Creek and west past the Sunrise Lakes are walked on (seams
+## into Upper Long Meadow, Echo Creek and the Sunrise Lakes); the rest are
+## long trail doors.
 func test_trails(region: Region) -> void:
-	var seams := {"JMTNorth": ["upper_long_meadow", "south"], "MercedLakeTrail": ["echo_creek", "west"]}
+	var seams := {"JMTNorth": ["upper_long_meadow", "south"], "MercedLakeTrail": ["echo_creek", "west"], "SunriseLakesTrail": ["sunrise_lakes", "east"]}
 	for exit in region.get_node("Exits").get_children():
 		check(seams.has(exit.name) and [exit.target_region, exit.target_spawn] == seams.get(exit.name),
-			"the only walk-off-the-edge exits are the JMT north up Long Meadow and the trail east to Echo Creek (%s)" % exit.name)
+			"the only walk-off-the-edge exits are the JMT north up Long Meadow, the trail east to Echo Creek and the trail west past the Sunrise Lakes (%s)" % exit.name)
 	check(region.get_node_or_null("Exits/JMTNorth") != null, "the John Muir Trail walks on north up Long Meadow")
 	check(region.get_node_or_null("Exits/MercedLakeTrail") != null, "the Merced Lake trail walks on east to Echo Creek")
+	check(region.get_node_or_null("Exits/SunriseLakesTrail") != null, "the Sunrise Lakes Trail walks on west past the lakes")
 	var doors := {}
 	for child in region.entities.get_children():
 		if child is RegionDoor:
 			doors[child.name] = child
 			check(child.minutes >= 60, "%s is a long trail on foot (%d min)" % [child.name, child.minutes])
 	var want := {
-		"SunriseLakesTrail": ["clouds_rest", "sunrise_lakes_trail"],
 		"JMTSouth": ["little_yosemite_valley", "half_dome_trail"],
 		"ForsythTrail": ["clouds_rest", "forsyth_trail"],
 	}
@@ -117,7 +118,7 @@ func test_camp_file(region: Region) -> void:
 ## The neighbors' trails lead back to Sunrise, to spots it has.
 func test_neighbors() -> void:
 	var sunrise: Region = load(REGION).instantiate()
-	for pair: Array in [["clouds_rest", "SunriseLakesTrail"], ["clouds_rest", "ForsythTrail"], ["little_yosemite_valley", "JMTSunriseCreek"]]:
+	for pair: Array in [["clouds_rest", "ForsythTrail"], ["little_yosemite_valley", "JMTSunriseCreek"]]:
 		var door := _find_door(pair[0], pair[1])
 		check(door != null and door.target_region == "sunrise_camp", "%s's %s leads to Sunrise" % pair)
 		if door:

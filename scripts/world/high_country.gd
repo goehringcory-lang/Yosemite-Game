@@ -13,7 +13,7 @@ extends RefCounted
 ##    light dims before it breaks, then the air clears;
 ##  - nights are darker and colder blue, with no valley haze.
 
-const REGIONS := ["tuolumne_meadows", "tenaya_lake", "cathedral_lakes", "upper_long_meadow", "fletcher_creek", "echo_creek", "mcgee_lake", "glen_aulin", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne", "white_wolf", "yosemite_creek", "ten_lakes"]
+const REGIONS := ["tuolumne_meadows", "tenaya_lake", "cathedral_lakes", "upper_long_meadow", "sunrise_lakes", "fletcher_creek", "echo_creek", "mcgee_lake", "glen_aulin", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "grand_canyon_tuolumne", "white_wolf", "yosemite_creek", "ten_lakes"]
 ## A climb in the high country, whose weather (WallWeather) names the hour the
 ## afternoon storm breaks, so the sky over the meadow agrees with the guidebook.
 const STORM_ROUTE := "cathedral_peak"

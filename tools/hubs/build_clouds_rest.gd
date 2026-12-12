@@ -239,9 +239,11 @@ func _place_trails() -> void:
 	_trail_door("SunriseTrailNorth", foot(76, 1),
 		"Sunrise Trail, down the switchbacks to Tenaya Lake",
 		"tenaya_lake", "sunrise_trailhead", 60, "tioga_road")
-	_trail_door("SunriseLakesTrail", foot(98.5, 3.4),
-		"Sunrise Lakes Trail, east past the three Sunrise Lakes to Sunrise High Sierra Camp",
-		"sunrise_camp", "sunrise_lakes_trail", 100, "tioga_road")
+	# East along the ridge and past the three Sunrise Lakes: a seam into the
+	# Sunrise Lakes wilderness section (tools/hubs/build_sunrise_lakes.gd),
+	# whose map lies beside this one's east edge.
+	region_exit("SunriseLakesTrail", tile_pos(W - 0.5, 3), Vector2(16, 64),
+		"Sunrise Lakes Trail, east past the three Sunrise Lakes to Sunrise High Sierra Camp", "sunrise_lakes", "west")
 	_trail_door("ForsythTrail", foot(98.5, 53),
 		"Forsyth Trail, down into Sunrise Creek and up the John Muir Trail to Sunrise High Sierra Camp",
 		"sunrise_camp", "jmt_south", 150, "tioga_road")
@@ -253,7 +255,7 @@ func _place_trails() -> void:
 func _place_markers() -> void:
 	marker("arrival", 76, 4.5)
 	marker("north", 76, 4.5)
-	marker("sunrise_lakes_trail", 95, 4.5)
+	marker("sunrise_lakes_trail", 97, 3)
 	marker("forsyth_trail", 95, 51.5)
 	marker("south", 28.5, 69)
 	marker("camp", 70, 42.5)

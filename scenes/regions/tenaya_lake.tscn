@@ -4540,7 +4540,7 @@ position = Vector2(432, 1232)
 position = Vector2(2832, 656)
 
 [node name="sunrise_trailhead" type="Marker2D" parent="Markers" unique_id=2087986436]
-position = Vector2(1104, 400)
+position = Vector2(1104, 456)
 
 [node name="outlet" type="Marker2D" parent="Markers" unique_id=1404302454]
 position = Vector2(1072, 784)

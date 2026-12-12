@@ -40,7 +40,7 @@ const LOTS_PENDING := []
 ## The high country's areas, where every piece of road or trail long enough
 ## to see (PIECE tiles), or leading to a way out, is on one network of
 ## roads, trails, walks and bridges, and every parking lot touches a road.
-const HIGH := ["tenaya_lake", "may_lake", "tuolumne_meadows", "glen_aulin", "cathedral_lakes", "lyell_canyon", "donohue_pass", "vogelsang", "merced_lake", "sunrise_camp", "clouds_rest", "little_yosemite_valley", "white_wolf", "yosemite_creek", "ten_lakes", "tioga_pass", "gaylor_lakes", "mono_pass", "upper_long_meadow", "fletcher_creek", "echo_creek", "merced_river", "mcgee_lake", "grand_canyon_tuolumne", "pate_valley", "tenaya_canyon", "snow_creek", "mirror_lake"]
+const HIGH := ["tenaya_lake", "may_lake", "tuolumne_meadows", "glen_aulin", "cathedral_lakes", "lyell_canyon", "donohue_pass", "vogelsang", "merced_lake", "sunrise_camp", "sunrise_lakes", "clouds_rest", "little_yosemite_valley", "white_wolf", "yosemite_creek", "ten_lakes", "tioga_pass", "gaylor_lakes", "mono_pass", "upper_long_meadow", "fletcher_creek", "echo_creek", "merced_river", "mcgee_lake", "grand_canyon_tuolumne", "pate_valley", "tenaya_canyon", "snow_creek", "mirror_lake"]
 const STRICT := [Terrain.ROAD, Terrain.PARKING, Terrain.BRIDGE, Terrain.TRAIL, Terrain.PAVED]
 const PIECE := 6
 

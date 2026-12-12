@@ -37,6 +37,10 @@ const SECTIONS := {
 		"door": "LittleYosemiteTrail",
 		"wild": 5,
 	},
+	"sunrise_lakes": {
+		"ends": [["ToCloudsRest", "clouds_rest", "SunriseLakesTrail"], ["ToSunriseCamp", "sunrise_camp", "SunriseLakesTrail"]],
+		"wild": 5,
+	},
 	"fletcher_creek": {
 		"ends": [["ToVogelsang", "vogelsang", "MercedLakeTrail"], ["ToMercedLake", "merced_lake", "FletcherCreekTrail"]],
 		"wild": 4,

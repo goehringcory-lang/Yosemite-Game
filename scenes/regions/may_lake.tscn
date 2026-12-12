@@ -1937,7 +1937,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_p36i5")
 
 [node name="GuestTent2" type="StaticBody2D" parent="Entities" unique_id=619945411]
-position = Vector2(1984, 800)
+position = Vector2(1912, 776)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/GuestTent2" unique_id=1980378473]

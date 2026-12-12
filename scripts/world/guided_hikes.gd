@@ -34,7 +34,7 @@ const GAP := 1
 ## each night is spent. tests/guided_hikes_test checks the days below go
 ## round it, through these areas and no others.
 const LOOP_AREAS := ["tuolumne_meadows", "glen_aulin", "mcgee_lake", "may_lake", "tenaya_lake", "clouds_rest",
-	"sunrise_camp", "echo_creek", "merced_lake", "fletcher_creek", "vogelsang", "tuolumne_meadows"]
+	"sunrise_lakes", "sunrise_camp", "echo_creek", "merced_lake", "fletcher_creek", "vogelsang", "tuolumne_meadows"]
 
 ## The six days of the loop. Each stop: "at" (when Dick sets off for it, or
 ## for the first, comes out), "region", "spot", "offset" (where Dick stands
@@ -211,7 +211,7 @@ const DAYS := [
 				"Somebody take my picture with that sign so I can prove I was here.",
 			]},
 		{"at": "11:30", "region": "sunrise_camp", "spot": "camp", "offset": [-80, 64],
-			"via": ["clouds_rest", "sunrise_camp"],
+			"via": ["clouds_rest", "sunrise_lakes", "sunrise_camp"],
 			"going": [
 				"Past the Sunrise Lakes to camp, anyway. Lunch at the second lake, anyway.",
 				"Long Meadow is just over the rise, anyway. Camp sits at its south end, anyway.",

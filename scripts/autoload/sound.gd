@@ -150,7 +150,7 @@ const ZONE_WIND := {"foothill": 0.0, "valley": 0.0, "montane": 0.2, "subalpine":
 ## from the talus they really live in (not the rim's fir forest), and where
 ## Yosemite toads trill over the snowmelt meadows in early summer.
 const PIKA_PLACES := ["tuolumne_meadows", "cathedral_lakes", "vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass",
-	"tioga_pass", "may_lake", "ten_lakes", "lyell_canyon", "clouds_rest", "sunrise_camp"]
+	"tioga_pass", "may_lake", "ten_lakes", "lyell_canyon", "clouds_rest", "sunrise_lakes", "sunrise_camp"]
 const TOAD_PLACES := ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "sunrise_camp", "vogelsang"]
 const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek"]
 const POOL_SIZE := 10

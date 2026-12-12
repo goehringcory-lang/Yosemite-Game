@@ -88,6 +88,7 @@ SKY = {
     "mono_pass": ("subalpine", R(("mt_dana", 1.0, 1), ("mt_gibbs", 1.0, 1), ("mammoth_peak", 0.9, 2))),
     "pate_valley": ("canyon", R(("kolana_rock", 1.0, 1), ("high_sierra", 1.0, 2))),
     "sunrise_camp": ("subalpine", R(("echo_peaks", 1.0, 1), ("cathedral_peak", 1.0, 1), ("mt_florence", 1.0, 2))),
+    "sunrise_lakes": ("subalpine", R(("clouds_rest", 0.8, 0), ("echo_peaks", 1.0, 1), ("high_sierra", 1.0, 2))),
     "ten_lakes": ("lake", R(("mt_hoffmann", 1.0, 1), ("high_sierra", 1.0, 2))),
     "tenaya_lake": ("lake", R(("tenaya_peak", 1.1, 1), ("mt_clark", 0.9, 2), ("cathedral_peak", 0.8, 1))),
     "tioga_pass": ("aspen", R(("mt_dana", 1.2, 0), ("mt_gibbs", 1.0, 1))),

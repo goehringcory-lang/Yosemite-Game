@@ -52,6 +52,7 @@
 [ext_resource type="Texture2D" uid="uid://4l4w33p4fk62" path="res://assets/sprites/trail_signs/clouds_rest__SunriseJunctionSign.png" id="ts1"]
 [ext_resource type="Texture2D" uid="uid://bxxea76gup08o" path="res://assets/sprites/trail_signs/clouds_rest__CloudsRestJunctionSign.png" id="ts2"]
 
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="exit_sunrise_lakes"]
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wuvus"]
 size = Vector2(50, 18)
 
@@ -1210,6 +1211,9 @@ shader_parameter/falls = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 shader_parameter/fall_widths = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 shader_parameter/fall_count = 0
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sunrise_lakes"]
+size = Vector2(32, 128)
+
 [node name="CloudsRest" type="Node2D" unique_id=1230857553]
 y_sort_enabled = true
 script = ExtResource("1_lx3oo")
@@ -1283,7 +1287,7 @@ position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_b6stl")
 
 [node name="RockGraniteB3" type="StaticBody2D" parent="Entities" unique_id=1029071190]
-position = Vector2(1072, 1811.2)
+position = Vector2(1040, 1851.2)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteB3" unique_id=1767453751]
@@ -1319,7 +1323,7 @@ position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_epgqq")
 
 [node name="RockGraniteA6" type="StaticBody2D" parent="Entities" unique_id=1845945721]
-position = Vector2(688, 1984)
+position = Vector2(648, 1984)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/RockGraniteA6" unique_id=1231466807]
@@ -1532,14 +1536,6 @@ label = "Sunrise Trail, down the switchbacks to Tenaya Lake"
 target_region = "tenaya_lake"
 target_spawn = "sunrise_trailhead"
 minutes = 60
-closure = "tioga_road"
-
-[node name="SunriseLakesTrail" parent="Entities" unique_id=509757724 instance=ExtResource("13_mcpc2")]
-position = Vector2(3168, 140.8)
-label = "Sunrise Lakes Trail, east past the three Sunrise Lakes to Sunrise High Sierra Camp"
-target_region = "sunrise_camp"
-target_spawn = "sunrise_lakes_trail"
-minutes = 100
 closure = "tioga_road"
 
 [node name="ForsythTrail" parent="Entities" unique_id=60358042 instance=ExtResource("13_mcpc2")]
@@ -6539,7 +6535,7 @@ position = Vector2(2448, 160)
 position = Vector2(2448, 160)
 
 [node name="sunrise_lakes_trail" type="Marker2D" parent="Markers" unique_id=1828572689]
-position = Vector2(3056, 160)
+position = Vector2(3120, 112)
 
 [node name="forsyth_trail" type="Marker2D" parent="Markers" unique_id=1999857209]
 position = Vector2(3056, 1664)
@@ -6606,6 +6602,16 @@ radius = 576
 show_on_map = true
 
 [node name="Exits" type="Node2D" parent="." unique_id=548476797]
+
+[node name="SunriseLakesTrail" type="Area2D" parent="Exits"]
+position = Vector2(3200, 112)
+script = ExtResource("exit_sunrise_lakes")
+label = "Sunrise Lakes Trail, east past the three Sunrise Lakes to Sunrise High Sierra Camp"
+target_region = "sunrise_lakes"
+target_spawn = "west"
+
+[node name="Shape" type="CollisionShape2D" parent="Exits/SunriseLakesTrail"]
+shape = SubResource("RectangleShape2D_sunrise_lakes")
 
 [node name="CloudsRestView" type="Sprite2D" parent="." unique_id=1082311140]
 z_index = -8

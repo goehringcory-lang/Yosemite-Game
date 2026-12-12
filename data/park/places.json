@@ -1244,6 +1244,72 @@
 			"region": "sunrise_camp"
 		},
 		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Sunrise Lakes",
+			"name": "Sunrise Lakes",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/The Saddle",
+			"name": "The Saddle",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/First Sunrise Lake",
+			"name": "First Sunrise Lake",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Second Sunrise Lake",
+			"name": "Second Sunrise Lake",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Third Sunrise Lake",
+			"name": "Third Sunrise Lake",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Sunrise Mountain",
+			"name": "Sunrise Mountain",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/The Inlet Cascades",
+			"name": "The Inlet Cascades",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Tarn under Sunrise Mountain",
+			"name": "Tarn under Sunrise Mountain",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Over Tenaya Canyon",
+			"name": "Over Tenaya Canyon",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/Among the Erratics",
+			"name": "Among the Erratics",
+			"region": "sunrise_lakes"
+		},
+		{
+			"hub": "tuolumne_meadows",
+			"key": "sunrise_lakes/The Upper Lake's Flats",
+			"name": "The Upper Lake's Flats",
+			"region": "sunrise_lakes"
+		},
+		{
 			"hub": "glacier_point",
 			"key": "taft_point/Taft Point",
 			"name": "Taft Point",

@@ -68,6 +68,7 @@
     "may_lake": {"pool": {"lodgepole": 35, "hemlock": 25, "red_fir": 18, "western_white_pine": 14, "juniper": 4, "whitebark": 4}},
     "mcgee_lake": {"pool": {"lodgepole": 45, "red_fir": 20, "hemlock": 14, "western_white_pine": 12, "juniper": 6, "jeffrey": 3}},
     "sunrise_camp": {"pool": {"lodgepole": 55, "hemlock": 15, "western_white_pine": 12, "whitebark": 13, "juniper": 5}},
+    "sunrise_lakes": {"pool": {"lodgepole": 55, "hemlock": 18, "whitebark": 17, "western_white_pine": 10}},
     "ten_lakes": {"pool": {"lodgepole": 45, "hemlock": 20, "western_white_pine": 15, "red_fir": 8, "whitebark": 10, "juniper": 2}},
     "cathedral_lakes": {"pool": {"lodgepole": 45, "hemlock": 25, "whitebark": 18, "western_white_pine": 12}},
     "clouds_rest": {"pool": {"lodgepole": 35, "western_white_pine": 18, "jeffrey": 12, "hemlock": 12, "whitebark": 13, "juniper": 10}},

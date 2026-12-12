@@ -3822,7 +3822,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_vnb5h")
 
 [node name="GlenOfTheCanyon" type="StaticBody2D" parent="Entities" unique_id=1097151567]
-position = Vector2(4496, 1971.2)
+position = Vector2(4504, 1939.2)
 collision_mask = 0
 script = ExtResource("5_dc30e")
 title = "The Grand Canyon of the Tuolumne"

@@ -11,7 +11,7 @@ trail door, each way (up / down where they differ).
 
 The loops, in short:
 
-- **High Sierra Camp loop:** Tuolumne Meadows → Glen Aulin → May Lake → (May Lake Road, over the Tioga Road at Tenaya Lake's Sunrise trailhead, up past the Clouds Rest turnoff and the Sunrise Lakes) → Sunrise → Merced Lake → Vogelsang → Tuolumne Meadows, about 49 miles, walkable either way. `tests/guided_hikes_test.gd` walks every area's stretch on its trail ground, and Ranger Dick Ewart's guided group (`GuidedHikes`) hikes it in six days.
+- **High Sierra Camp loop:** Tuolumne Meadows → Glen Aulin → May Lake → (May Lake Road, over the Tioga Road at Tenaya Lake's Sunrise trailhead, up past the Clouds Rest turnoff and the Sunrise Lakes) → Sunrise → Merced Lake → Vogelsang → Tuolumne Meadows, about 49 miles, walkable either way, every stretch walked on except the Sunrise Trail switchbacks between Tenaya Lake and Clouds Rest (a 70-minute trail post). `tests/guided_hikes_test.gd` walks every area's stretch on its trail ground, and Ranger Dick Ewart's guided group (`GuidedHikes`) hikes it in six days.
 - **John Muir Trail:** Happy Isles → Little Yosemite Valley → Sunrise → Cathedral Lakes → Tuolumne Meadows → Lyell Canyon → Donohue Pass.
 - **Tuolumne River:** Glen Aulin → Grand Canyon of the Tuolumne → Pate Valley → White Wolf.
 - **Tioga Road and its trails:** White Wolf ↔ Ten Lakes ↔ Yosemite Creek → Yosemite Point (top of the falls); Tenaya Lake → Snow Creek → Mirror Lake; Tenaya Lake → Clouds Rest → Little Yosemite Valley.
@@ -39,7 +39,9 @@ The loops, in short:
 | Tenaya Lake | May Lake HSC | seam | May Lake Road (old Tioga Road) + 1.2 mi trail |
 | Tenaya Lake | Clouds Rest | 70 / 60 min | Sunrise trailhead to the Sunrise Lakes / Clouds Rest junction, 2.5 mi |
 | Tenaya Lake | Snow Creek | 150 min | Snow Creek Trail, leaving the road by the May Lake Road |
-| Clouds Rest | Sunrise HSC | 100 min (and 150 by the Forsyth Trail) | Sunrise Lakes Trail, 2.7 mi |
+| Clouds Rest | Sunrise Lakes | seam | Sunrise Lakes Trail up to the saddle |
+| Sunrise Lakes | Sunrise HSC | seam | Sunrise Lakes Trail over to the camp |
+| Clouds Rest | Sunrise HSC | 150 min | Forsyth Trail and the JMT up Sunrise Creek |
 | Clouds Rest | Little Yosemite Valley | 120 / 150 min | Clouds Rest Trail down the south face to the JMT |
 | Cathedral Lakes | Upper Long Meadow | seam | JMT over Cathedral Pass |
 | Upper Long Meadow | Sunrise HSC | seam | JMT down Long Meadow (the section walks 3.4 mi in 100 game minutes) |
@@ -97,6 +99,7 @@ miles.
 | Fletcher Creek (`fletcher_creek`) | Vogelsang HSC and Merced Lake HSC | Fletcher Creek Trail, 5.5 mi, 128 min; Emeric Lake spur; Lewis Creek trail (a trail post over Vogelsang Pass) | Babcock Lake (a fading path), a tarn on the east bench, the dome's shoulder over the slides, Lewis Creek's meadow |
 | Echo Creek (`echo_creek`) | Sunrise HSC and Merced Lake HSC | Merced Lake Trail over the ridge and down the Cathedral Fork and Echo Creek to Echo Valley, then up the Merced, 8.5 mi, 145 min; trail posts west down the Merced and by the high trail to Little Yosemite Valley | a granite lookout under the ridge, a meadow across the Cathedral Fork, the confluence pools, tarns on a granite bench, the high trail's view over Echo Valley to Bunnell Point and the Clark Range, the Merced's slides below the lake |
 | McGee Lake (`mcgee_lake`) | Glen Aulin HSC and May Lake HSC | up out of the Tuolumne's canyon, along McGee Lake's north shore, across Cathedral Creek and up through lodgepole and red fir past the Murphy Creek and Ten Lakes junctions and Raisin Lake to May Lake, 8.6 mi, 137 min; the Murphy Creek (to Tenaya Lake) and Ten Lakes trails go on beyond the map | the slabs of McGee's dome, Cathedral Creek's pools, Polly Dome Lakes, tarns on a bench under Tuolumne Peak, Raisin Lake, a granite knob over Tenaya Lake |
+| Sunrise Lakes (`sunrise_lakes`) | the Clouds Rest junction and Sunrise HSC | Sunrise Lakes Trail up to a flat saddle, along a ridge of white boulders, past the first lake's west shore, down past the second and up to the third, then up a ravine and over to Sunrise, 2.7 mi, 100 min | the second lake's cascading inlet, a tarn under Sunrise Mountain, the saddle's rim over Tenaya Canyon, the erratics on the ridge, the third lake's grassy flats (camp, fishing at all three lakes) |
 | Merced River (`merced_river`) | Little Yosemite Valley and Echo Creek | Merced River Trail up the north bank through fir and Jeffrey pine to Lost Valley and Bunnell Cascade, then onto the blasted ledge over the gorge and up the flats to Echo Valley, 5.9 mi, 170 min; a 20-minute trail post down the last stretch to Little Yosemite Valley's camp | Lost Valley's beach, the slabs by Bunnell Cascade, a look down into the gorge from the ledge, a tarn on a bench up the north wall, the river's upper slides |
 
 Planned next, in order: Evelyn Lake (Vogelsang to
@@ -121,6 +124,22 @@ Long Meadow, north of camp, and heads east over the ridge; and on the Merced
 River the trail crosses to the south bank on a footbridge above Bunnell
 Cascade, follows the blasted ledge on the south wall past the gorge, and
 crosses back on a second footbridge below Echo Valley.
+
+## Walking the links
+
+`tests/backcountry_links_test.gd` walks every way between the backcountry
+areas on the ground, both ways, with the player's own body: each exit and
+trail post leads to a spot that's there and on open ground, every other way
+out of the area can be walked to from where you arrive, you arrive beside
+the way back, an edge exit with no clock time lines up as a seam, and each
+area's trails join all its ways out by trail with nothing (a rock, a tent, a
+sign) standing across them. The December 11 pass moved a parked car off the
+Sunrise trailhead's arrival spot at Tenaya Lake, a guest tent off the trail
+through May Lake camp, a tent cabin off the Fletcher Creek trail at
+Vogelsang, and rocks and signs off the trails at Sunrise, Lyell Canyon,
+Clouds Rest, Little Yosemite Valley, Pate Valley and the Grand Canyon of
+the Tuolumne. Set `LINKS_DUMP=<dir>` for a picture of an area whose trails
+come apart.
 
 ## Known simplifications
 
