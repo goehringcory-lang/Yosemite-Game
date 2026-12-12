@@ -579,35 +579,69 @@
 			]
 		},
 		"clouds_rest": {
-			"junction@loop_hiker_doris|exit:ForsythTrail": [
+			"junction@loop_hiker_doris|exit:SunriseLakesTrail": [
 				2440,
 				1400,
-				3172,
-				1716
+				2724,
+				1092,
+				2724,
+				1036,
+				3012,
+				500,
+				3116,
+				388,
+				3188,
+				116
 			],
-			"junction@loop_hiker_fran|exit:ForsythTrail": [
+			"junction@loop_hiker_fran|exit:SunriseLakesTrail": [
 				2384,
 				1388,
-				3172,
-				1716
+				2916,
+				740,
+				2932,
+				676,
+				3116,
+				388,
+				3188,
+				116
 			],
-			"junction@loop_hiker_kenji|exit:ForsythTrail": [
+			"junction@loop_hiker_kenji|exit:SunriseLakesTrail": [
 				2466,
 				1386,
-				3172,
-				1716
+				2724,
+				1092,
+				2724,
+				1036,
+				3012,
+				500,
+				3116,
+				388,
+				3188,
+				116
 			],
-			"junction@loop_hiker_walt|exit:ForsythTrail": [
+			"junction@loop_hiker_walt|exit:SunriseLakesTrail": [
 				2412,
 				1400,
-				3172,
-				1716
+				2916,
+				740,
+				2932,
+				676,
+				3116,
+				388,
+				3188,
+				116
 			],
-			"junction@ranger_dick_ewart|exit:ForsythTrail": [
+			"junction@ranger_dick_ewart|exit:SunriseLakesTrail": [
 				2424,
 				1352,
-				3172,
-				1716
+				2916,
+				740,
+				2932,
+				676,
+				3116,
+				388,
+				3188,
+				116
 			],
 			"north|junction@loop_hiker_doris": [
 				2448,
@@ -2043,54 +2077,6 @@
 				2336,
 				1192
 			],
-			"jmt_south|camp@loop_hiker_doris": [
-				1245,
-				1917,
-				1228,
-				1724,
-				1124,
-				1508,
-				1120,
-				1504
-			],
-			"jmt_south|camp@loop_hiker_fran": [
-				1245,
-				1917,
-				1228,
-				1724,
-				1116,
-				1476,
-				1068,
-				1476
-			],
-			"jmt_south|camp@loop_hiker_kenji": [
-				1245,
-				1917,
-				1228,
-				1724,
-				1148,
-				1492,
-				1146,
-				1490
-			],
-			"jmt_south|camp@loop_hiker_walt": [
-				1245,
-				1917,
-				1228,
-				1724,
-				1092,
-				1524
-			],
-			"jmt_south|camp@ranger_dick_ewart": [
-				1245,
-				1917,
-				1228,
-				1724,
-				1108,
-				1460,
-				1104,
-				1456
-			],
 			"kitchen_door@hsc_sunrise_cook|corral@hsc_sunrise_cook": [
 				1052,
 				1076,
@@ -2130,6 +2116,84 @@
 				1172,
 				2384,
 				1168
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_doris": [
+				112,
+				1776,
+				796,
+				1660,
+				1036,
+				1564,
+				1124,
+				1516,
+				1124,
+				1508,
+				1120,
+				1504
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_fran": [
+				112,
+				1776,
+				644,
+				1660,
+				668,
+				1644,
+				1020,
+				1476,
+				1068,
+				1476
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_kenji": [
+				112,
+				1776,
+				780,
+				1660,
+				956,
+				1532,
+				1116,
+				1524,
+				1148,
+				1492,
+				1146,
+				1490
+			],
+			"sunrise_lakes_trail|camp@loop_hiker_walt": [
+				112,
+				1776,
+				796,
+				1660,
+				1036,
+				1564,
+				1092,
+				1524
+			],
+			"sunrise_lakes_trail|camp@ranger_dick_ewart": [
+				112,
+				1776,
+				644,
+				1660,
+				668,
+				1644,
+				1020,
+				1476,
+				1108,
+				1460,
+				1104,
+				1456
+			]
+		},
+		"sunrise_lakes": {
+			"west|exit:ToSunriseCamp": [
+				112,
+				2000,
+				2652,
+				1996,
+				2676,
+				1980,
+				4316,
+				1948,
+				4468,
+				1876
 			]
 		},
 		"tenaya_creek": {
