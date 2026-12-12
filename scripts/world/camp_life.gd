@@ -38,6 +38,11 @@ extends Node
 
 const SHEET_DIR := "res://assets/sprites/people/camp_life/"
 const CHECK_EVERY := 0.5
+## Frames to let a new area settle in before its people are put out (walking
+## over a seam, the frame the area changes is the camera's hand-over), and
+## how many people are put out a frame after that.
+const SETTLE_FRAMES := 6
+const PER_FRAME := 1
 ## Hours (minutes of the day; past midnight is 24:00 on, as GameClock counts)
 ## that mark the day's parts (see state_for).
 const DAY_FROM := 5 * 60
@@ -363,6 +368,12 @@ var _state := ""
 var people: Array[CampLifePerson] = []
 ## The wash stand and other bits set out for the day.
 var _dressing: Node2D
+var _settle := 0
+## People still to put out today (roster entries), with the places they use.
+var _queue: Array = []
+var _places: Places
+var _camp := ""
+var _index := 0
 
 
 func _world() -> Node:
@@ -375,7 +386,15 @@ func _process(delta: float) -> void:
 	if region != _region:
 		_region = region
 		_clear()
-		refresh()
+		_settle = SETTLE_FRAMES
+		return
+	if _settle > 0:
+		_settle -= 1
+		if _settle == 0:
+			refresh(true)
+		return
+	if not _queue.is_empty():
+		_put_out(PER_FRAME)
 		return
 	_check -= delta
 	if _check <= 0.0:
@@ -401,7 +420,8 @@ static func state_for(camp: String) -> String:
 
 
 ## Puts out (or changes, or takes away) the people for the camp here.
-func refresh() -> void:
+## [param staged]: a few people a frame (see PER_FRAME), not all at once.
+func refresh(staged := false) -> void:
 	if _region == null or not is_instance_valid(_region) or not _region.is_inside_tree() or _region.indoors:
 		_clear()
 		return
@@ -414,9 +434,13 @@ func refresh() -> void:
 	if want == "":
 		return
 	_build(camp, want.get_slice(":", 4))
+	if not staged:
+		_put_out(_queue.size())
 
 
 func _clear() -> void:
+	_queue.clear()
+	_places = null
 	for person in people:
 		if is_instance_valid(person):
 			person.queue_free()
@@ -540,19 +564,30 @@ func _build(camp: String, kind: String) -> void:
 		return
 	_dressing = places.dress()
 	_region.entities.add_child(_dressing)
-	var list := roster(camp, kind)
-	var index := 0
-	for info: Dictionary in list:
-		var person := CampLifePerson.make(info, camp)
+	_places = places
+	_camp = camp
+	_queue = roster(camp, kind)
+	_index = 0
+
+
+## Puts out the next [param count] people waiting in the queue.
+func _put_out(count: int) -> void:
+	while count > 0 and not _queue.is_empty():
+		var info: Dictionary = _queue.pop_front()
+		if _places == null or _region == null or not is_instance_valid(_region):
+			_queue.clear()
+			return
+		var person := CampLifePerson.make(info, _camp)
 		if person == null:
 			continue
-		person.timeline = places.timeline(info, index)
+		person.timeline = _places.timeline(info, _index)
 		if person.timeline.is_empty():
 			person.free()
 			continue
 		_region.entities.add_child(person)
 		people.append(person)
-		index += 1
+		_index += 1
+		count -= 1
 
 
 ## The crew's fire ring away from camp, put into [param region] as it's set

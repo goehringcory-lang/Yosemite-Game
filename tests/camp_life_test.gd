@@ -29,6 +29,7 @@ func _ready() -> void:
 	test_roster()
 	test_sheets()
 	await test_camps()
+	await test_staged()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
 
@@ -192,6 +193,39 @@ func test_camps() -> void:
 		region.queue_free()
 		await get_tree().process_frame
 		GameClock.minutes = 12 * 60
+
+
+## Walking into a camp, nobody's put out the frame the area changes (the
+## camera's hand-over over a seam), then a person a frame.
+func test_staged() -> void:
+	_at(GameClock.Season.SUMMER, 20, 18 * 60)
+	var holder_script := GDScript.new()
+	holder_script.source_code = "extends Node\nvar region: Region\n"
+	holder_script.reload()
+	var holder := Node.new()
+	holder.set_script(holder_script)
+	add_child(holder)
+	var field := CampLife.new()
+	holder.add_child(field)
+	var region: Region = load("res://scenes/regions/%s.tscn" % HighSierraCamps.region_of("glen_aulin")).instantiate()
+	holder.add_child(region)
+	await get_tree().process_frame
+	holder.set("region", region)
+	await get_tree().process_frame
+	check(field.people.is_empty(), "staged: nobody's put out the frame you walk in")
+	var most := 0
+	var frames := 0
+	for i in 60:
+		var had := field.people.size()
+		await get_tree().process_frame
+		most = maxi(most, field.people.size() - had)
+		frames += 1
+		if field._queue.is_empty() and not field.people.is_empty():
+			break
+	check(field.people.size() >= 10, "...then the camp's day is put out (%d people, %d frames)" % [field.people.size(), frames])
+	check(most <= CampLife.PER_FRAME, "...a few a frame, not all at once (most in a frame: %d)" % most)
+	holder.queue_free()
+	await get_tree().process_frame
 
 
 func _seg(timeline: Array, minutes: float) -> Dictionary:
