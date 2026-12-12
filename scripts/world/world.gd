@@ -226,6 +226,9 @@ func _ready() -> void:
 	add_child(CampSetupCrew.new())
 	# ...and the crews' own traditions round those parties (CrewTraditions)
 	add_child(CrewTraditionsField.new())
+	# ...and every other day: guests coming and going, the rest of the crew
+	# at work and, late, round their own fire out of camp (CampLife)
+	add_child(CampLife.new())
 	# people walking between the Valley's areas on days of their own
 	add_child(Travelers.new())
 	seam_crossed.connect(Sound.shift_calls)
@@ -1166,6 +1169,8 @@ func _set_up_piece(made: Region, piece: int) -> void:
 			RoomShadows.attach(made)
 			SeamBackdrop.fit_vista(made)
 			LampLights.attach(made)
+			# the crews' own fire ring out of camp, before its fire's lit
+			CampLife.place_crew_fire(made)
 			WaxBoxFire.attach(made)
 			Hearths.attach(made)
 		"leave":
