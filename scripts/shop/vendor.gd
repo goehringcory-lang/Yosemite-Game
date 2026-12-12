@@ -396,10 +396,14 @@ func interact(player: Player) -> void:
 	# everyday talk (SmallTalk) stands in for the greeting
 	var chatted := false
 	if shop.talk_target != "":
+		var quests_before := Directions.snapshot()
 		var story := Festivals.talk_to(shop.talk_target)
 		story.append_array(BoardRequests.deliver(shop.talk_target))
 		var region := _region_id()
 		story.append_array(QuestLog.talk_to(shop.talk_target, shop.keeper, PackedStringArray([region]) if region != "" else PackedStringArray()))
+		# and the way to the next step, if it's somewhere else (Directions)
+		if not story.is_empty() and Settings.wayfinding:
+			story.append_array(Directions.after_talk(shop.talk_target, shop.keeper, quests_before, region))
 		chatted = story.any(func(line: Dictionary) -> bool: return line.get("everyday", false))
 		if story.is_empty() and HeartScenes.ready_for(shop.talk_target) > 0:
 			await HeartScenes.play(box, shop.talk_target, shop.keeper, self)
