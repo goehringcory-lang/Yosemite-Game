@@ -16,6 +16,16 @@ const ABILITY := "plant_press"
 const SHEET := "res://assets/sprites/plants.png"
 const SHEET_COLUMNS := 8
 const FRAME := 32
+## The pressed specimens, drawn big for the Press Book's sheets (one per plant,
+## in PLANTS order, PRESSING_COLUMNS to a row) and the magnified detail of each.
+## Drawn by tools/plants/pressings/build.py; family and detail captions in
+## PRESSING_DATA.
+const PRESSINGS := "res://assets/sprites/pressings.png"
+const PRESSING_DETAILS := "res://assets/sprites/pressing_details.png"
+const PRESSING_DATA := "res://data/park/pressings.json"
+const PRESSING_COLUMNS := 8
+const PRESSING_SIZE := Vector2i(144, 208)
+const PRESSING_DETAIL_SIZE := 56
 const SPRING := 1
 const SUMMER := 2
 const FALL := 4
@@ -688,6 +698,7 @@ var pressed: Dictionary = {}
 
 var _by_id: Dictionary = {}
 var _icons: Dictionary = {}
+var _pressing_notes: Dictionary = {}
 
 
 func _ready() -> void:
@@ -806,6 +817,38 @@ func icon(id: String) -> Texture2D:
 		atlas.region = Rect2(index % SHEET_COLUMNS * FRAME, index / SHEET_COLUMNS * FRAME, FRAME, FRAME)
 		_icons[id] = atlas
 	return _icons[id]
+
+
+## The plant's pressed specimen, drawn big for its sheet in the Press Book.
+func pressing(id: String) -> Texture2D:
+	return _frame(id, PRESSINGS, PRESSING_SIZE, "p")
+
+
+## The magnified detail beside the specimen (a needle bundle, a flower's face).
+func pressing_detail(id: String) -> Texture2D:
+	return _frame(id, PRESSING_DETAILS, Vector2i(PRESSING_DETAIL_SIZE, PRESSING_DETAIL_SIZE), "d")
+
+
+## The plant's family ("Rose family, Rosaceae") and what its detail shows.
+func pressing_notes(id: String) -> Dictionary:
+	if _pressing_notes.is_empty():
+		var text := FileAccess.get_file_as_string(PRESSING_DATA)
+		var parsed: Variant = JSON.parse_string(text) if text != "" else null
+		_pressing_notes = parsed if parsed is Dictionary else {"": {}}
+	return _pressing_notes.get(id, {})
+
+
+func _frame(id: String, sheet: String, size: Vector2i, kind: String) -> Texture2D:
+	if not _by_id.has(id):
+		return null
+	var key := kind + id
+	if not _icons.has(key):
+		var index: int = _by_id[id]
+		var atlas := AtlasTexture.new()
+		atlas.atlas = load(sheet)
+		atlas.region = Rect2(index % PRESSING_COLUMNS * size.x, index / PRESSING_COLUMNS * size.y, size.x, size.y)
+		_icons[key] = atlas
+	return _icons[key]
 
 
 ## Where and when to look for a plant, for a page of the book that's still

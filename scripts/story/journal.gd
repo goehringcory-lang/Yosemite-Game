@@ -390,6 +390,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _tab == Tab.BACKPACK and _chosen_wearable() != "" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
 		wear_chosen()
 		get_viewport().set_input_as_handled()
+	elif _tab == Tab.PRESS and chosen_pressing() != "" and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+		open_pressing()
+		get_viewport().set_input_as_handled()
 	elif _uses_slots():
 		var step := Vector2i(MenuInput.horizontal(event), MenuInput.vertical(event))
 		if step != Vector2i.ZERO:
@@ -645,6 +648,8 @@ func _refresh_hints() -> void:
 	var wearable := _chosen_wearable()
 	if wearable != "":
 		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Take off" if Wardrobe.is_worn(wearable) else "Wear"])
+	if _tab == Tab.PRESS and chosen_pressing() != "":
+		parts.insert(0, "[%s] Look closer" % MenuInput.button(tree, "E", "A"))
 	if _tab == Tab.QUESTS and not followable().is_empty():
 		parts.insert(0, "[%s] %s" % [MenuInput.button(tree, "E", "A"), "Follow next quest" if _following() != null else "Follow on map"])
 	_footer.text = "   ".join(parts)
@@ -1863,16 +1868,39 @@ func _press_page() -> void:
 		_line(clue)
 
 
+## The plant under the Press Book's cursor, if it's one you've pressed ("" if not).
+func chosen_pressing() -> String:
+	if _tab != Tab.PRESS or _cursor < 0 or _cursor >= _slot_items.size():
+		return ""
+	var item := _slot_items[_cursor]
+	return str(item.get("plant_id", "")) if not item.get("dim", false) else ""
+
+
+## Opens the chosen plant's herbarium sheet, big (PressingSheet); Left/Right
+## there turn through the rest you've pressed, in book order.
+func open_pressing() -> PressingSheet:
+	var id := chosen_pressing()
+	if id == "":
+		return null
+	var ids: Array[String] = []
+	for item in _slot_items:
+		if not item.get("dim", false) and str(item.get("plant_id", "")) != "":
+			ids.append(item.plant_id)
+	var sheet := PressingSheet.open_for(get_tree(), id, ids)
+	sheet.closed.connect(_refresh_hints)
+	return sheet
+
+
 ## What a slot shows for [param plant]: its name and drawing, and either its
 ## natural history and where you found it, or where and when to look.
 func _pressed(plant: Dictionary) -> Dictionary:
 	if not Herbarium.has(plant.id):
 		return {"name": plant.name, "count": 1, "icon": Herbarium.icon(plant.id), "facts": "%s · not yet pressed" % Herbarium.rarity_name(plant),
-			"description": "Look in: " + Herbarium.hint(plant), "dim": true}
+			"description": "Look in: " + Herbarium.hint(plant), "dim": true, "plant_id": plant.id}
 	var entry: Dictionary = Herbarium.pressed[plant.id]
 	var found: String = " Found at %s." % entry.where if str(entry.get("where", "")) != "" else ""
 	return {"name": plant.name, "count": 1, "icon": Herbarium.icon(plant.id), "facts": "%s · %s" % [plant.latin, Herbarium.rarity_name(plant)],
-		"description": "%s%s %s" % [plant.note, found, Naturalist.zone_line(plant.id)], "dim": false}
+		"description": "%s%s %s" % [plant.note, found, Naturalist.zone_line(plant.id)], "dim": false, "plant_id": plant.id}
 
 
 ## The life zones, foothills to the passes, with how many of each zone's
@@ -2394,8 +2422,11 @@ func _slot(item: Dictionary) -> PanelContainer:
 
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var again := index == _cursor
 		_cursor = index
 		_refresh_cursor()
+		if again and chosen_pressing() != "":
+			open_pressing() # a second click on a pressed plant opens its sheet
 
 
 ## Moves the slot cursor one slot left or right (on into the next chapter
@@ -2483,8 +2514,8 @@ func _refresh_cursor() -> void:
 	if item.facts != "":
 		_detail_name.text += "   (%s)" % item.facts
 	_detail_text.text = item.description
-	if _tab == Tab.BACKPACK:
-		_refresh_hints() # Wear or Take off on clothes, nothing on the rest
+	if _tab == Tab.BACKPACK or _tab == Tab.PRESS:
+		_refresh_hints() # Wear or Take off on clothes; Look closer on a pressed plant
 
 
 # ---------------------------------------------------------------- page pieces

@@ -369,6 +369,15 @@ func _check_world() -> void:
 	check(Herbarium.has("bracken_fern") and Herbarium.pressed.bracken_fern.where != "" and is_instance_valid(fern) and fern.is_inside_tree(),
 		"pressing takes a sprig and leaves the plant (found at %s)" % Herbarium.pressed.bracken_fern.get("where", ""))
 	check("Pressed: Western Bracken Fern" in world.hud.info_title.text and "1 of %d" % Herbarium.total() in world.hud.info_text.text, "and says what you found")
+	var sheet: PressingSheet = get_tree().get_first_node_in_group("pressing_sheet")
+	check(sheet != null and sheet.plant_id == "bracken_fern" and sheet.fresh and not player.can_act,
+		"and its herbarium sheet opens, big, while you stand still")
+	check(sheet != null and sheet._name.text == "Western Bracken Fern" and "Dennstaedtiaceae" in sheet._family.text and sheet._caption.text.begins_with("Look closer"),
+		"the sheet names the plant, its family, and what to look closer at")
+	if sheet:
+		sheet.close()
+	await get_tree().process_frame
+	check(player.can_act and not PressingSheet.is_open_in(get_tree()), "closing the sheet lets you walk on")
 	fern.interact(player)
 	check(Herbarium.count() == 1 and not fern.is_wanted() and not fern.is_processing(), "the same plant isn't pressed twice, and it stops glinting")
 	var spots := {}
@@ -397,6 +406,14 @@ func _check_world() -> void:
 	journal._cursor = fern_slot
 	journal._refresh_cursor()
 	check(journal._detail_name.get_minimum_size().x <= Journal.LINE_WIDTH + 1, "a long plant name and its facts fit on the line")
+	check(journal.chosen_pressing() == "bracken_fern" and "Look closer" in journal._footer.text, "a pressed plant's slot offers a closer look")
+	var opened := journal.open_pressing()
+	check(opened != null and opened.plant_id == "bracken_fern" and opened.pages == ["bracken_fern"], "which opens its sheet from the book")
+	opened.close()
+	await get_tree().process_frame
+	journal._cursor = 0
+	journal._refresh_cursor()
+	check(journal.chosen_pressing() == "", "a plant not yet pressed has no sheet to open")
 	journal.show_tab(Journal.Tab.QUESTS)
 	texts = journal._body.get_children().filter(func(n: Node) -> bool: return n is Label).map(func(n: Label) -> String: return n.text)
 	check(texts[0] == "The Lost Guardian" and texts.any(func(t: String) -> bool: return t.begins_with("The press book and field log (1 of")), "the Quests tab carries the press book beside the main story %s" % [texts])
