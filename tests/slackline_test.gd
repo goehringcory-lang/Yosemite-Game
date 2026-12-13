@@ -421,7 +421,7 @@ func test_screen() -> void:
 	check(screen._phase == SlacklineMinigame.Phase.RESULT and screen.last_medal >= 1, "the results card shows a medal")
 	check(screen._result.has("detail") and screen._result.has("best_before") and screen._best_before == 0, "the results card carries the trick summary and the earlier best")
 	check(screen.state.tricks_landed == 0 or screen._trick_summary().contains(" x"), "the tricks landed are listed by name")
-	check(screen._lean_keys() != "", "the lean hint names the keys")
+	check(Lessons.text_for("slackline", "lean").contains("/"), "the lean lesson names both keys")
 	check(SlacklineMinigame.best_for("camp4") == screen.state.score and screen.new_best, "the score is kept as the best (%d)" % SlacklineMinigame.best_for("camp4"))
 	check(SlacklineMinigame.medal_for("camp4") == screen.last_medal, "and the medal")
 	check(SlacklineMinigame.is_open("long"), "the long line opens")

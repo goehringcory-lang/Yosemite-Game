@@ -509,7 +509,10 @@ func _arrive(region: Region, here: Vector2) -> void:
 	first_visit.emit(info)
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud and hud.has_method("show_arrival"):
-		hud.show_arrival(info.name, info.subtitle, info.tally)
+		# Keep routine progress on the map. Finishing a whole area merits a note.
+		var progress := tally(region.hub_id)
+		var completed := progress.y > 0 and progress.x == progress.y
+		hud.show_arrival(info.name, info.subtitle, info.tally if completed else "")
 	changed.emit()
 
 

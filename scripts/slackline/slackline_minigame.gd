@@ -435,6 +435,8 @@ func _walk(delta: float) -> void:
 			_was_tipping = true
 		elif _was_tipping and tip < SlacklineState.CENTER or state.progress > 0.35:
 			Lessons.did("slackline", "lean")
+		# Only invite a trick when the input would work.
+		Lessons.wait(Lessons.step() == "trick" and not state.can_trick() and not Lessons.knows("slackline"))
 	_ghost = lerpf(_ghost, state.lean, minf(1.0, delta * 6.0))
 	# the line gives a little under each foot as it takes your weight
 	for g in state.gait.take_events():
@@ -498,7 +500,9 @@ func _on_event(e: Dictionary) -> void:
 			_streak = 0
 		"milestone":
 			if int(e.quarter) == 2:
-				_popup("Halfway!", UI.CREAM, Vector2(SCREEN.x / 2.0, 70), true)
+				# The crowd still cheers when a lesson occupies the callout space.
+				if not _lesson_active():
+					_popup("Halfway!", UI.CREAM, Vector2(SCREEN.x / 2.0, 70), true)
 				_say("halfway")
 				_cheer(0.8)
 			Sound.play("ui_move", -6.0)
@@ -886,6 +890,8 @@ func _draw_screen() -> void:
 		Phase.READY:
 			_draw_walk_hud(ci)
 			HUD.countdown(ci, _phase_age, READY_TIME)
+			if attempts == 1:
+				HUD.hint(ci, "[%s] Step off" % _button("Esc", "B"), SCREEN.y - 24, 1.0)
 		Phase.WALK, Phase.FALL:
 			_draw_walk_hud(ci)
 		Phase.RESULT:
@@ -928,10 +934,21 @@ func _draw_walk_hud(ci: CanvasItem) -> void:
 	HUD.streak(ci, _streak, _streak_age)
 	HUD.assist_tag(ci)
 	if _phase == Phase.WALK:
-		if attempts <= 1 and _phase_age < 6.0:
-			HUD.hint(ci, "[%s] Lean against the tip    [%s] Step off" % [_lean_keys(), _button("Esc", "B")], 52, clampf(6.0 - _phase_age, 0.0, 1.0))
-		HUD.trick_prompt(ci, state, _button("E", "A"), _time)
-		_draw_bounce_hint(ci)
+		# Keep the body cue and meter visible. The lesson owns the words until
+		# it finishes, unless the player starts a trick or bounce themselves.
+		if state.bounce.active:
+			_draw_bounce_hint(ci)
+		elif not state.trick.is_empty() or _offer_trick():
+			HUD.trick_prompt(ci, state, _button("E", "A"), _time)
+			_draw_bounce_hint(ci)
+
+
+func _offer_trick() -> bool:
+	return state.can_trick() and not _lesson_active()
+
+
+func _lesson_active() -> bool:
+	return Settings.tips and Lessons.current() == "slackline"
 
 
 ## What the jump key does: a nudge to bounce, then the air tricks while you do.
@@ -946,13 +963,6 @@ func _draw_bounce_hint(ci: CanvasItem) -> void:
 			HUD.hint(ci, "[%s] Pump at the bottom    [%s] Surf" % [jump, e], SCREEN.y - 48, 1.0)
 	elif state.tricks_landed == 0 and state.progress > 0.1 and state.progress < 0.9 and state.can_trick():
 		HUD.hint(ci, "[%s] Bounce" % jump, SCREEN.y - 48, 0.7)
-
-
-## The keys that lean you, as they're bound now (the arrows always work, but
-## the hint names what the player set).
-func _lean_keys() -> String:
-	var keyboard := "%s/%s" % [Settings.key_label(Settings.key_for("left")), Settings.key_label(Settings.key_for("right"))]
-	return _button(keyboard, "Stick")
 
 
 ## "Drop knee x3 · Sit down x2": what you landed, for the results card.

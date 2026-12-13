@@ -8,14 +8,12 @@ extends CanvasLayer
 const INFO_CLOSE_DISTANCE := 24.0
 ## Gap (pixels) between the message and the sign panel it sits above.
 const MESSAGE_GAP := 2.0
-## Groups of the screens that hide the HUD while they're open.
 ## Seconds the place name stays up after you arrive.
 const LOCATION_SHOWN := 4.0
 ## Longest wait (seconds) for a trip's black to lift before a region card shows.
 const ARRIVAL_WAIT := 3.0
-## Seconds the hint line naming the book's keys stays up after you arrive
-## somewhere or close a menu, before it fades to leave the view clear.
-const HINTS_SHOWN := 8.0
+## A short reminder when returning from the book.
+const HINTS_SHOWN := 3.0
 ## The wipe's color: the deep night of the palette, not flat black.
 const WIPE_COLOR := Color(0.067, 0.059, 0.09)
 const COVERING_GROUPS := ["journal", "pause_menu", "park_map", "day_summary", "photo_album", "gear_tent"]
@@ -24,12 +22,17 @@ var _player: Player
 ## The food energy you carry, under the time.
 var food_label: Label
 var _location_text := ""
+var _region_name := ""
 var _location_tween: Tween
 var _hints_tween: Tween
 var _status: Label
 ## The "you got this" cards at the top left.
 var toasts: ItemToasts
+## Discoveries wait for a quiet moment. Pickups always get immediate feedback.
+var _discoveries: Array[String] = []
+var _discovery_card: ItemToasts
 var _discovery_icon: Texture2D
+var _book_open := false
 var _discovery_sting_at := -100000
 ## Milliseconds between discovery stings.
 const DISCOVERY_STING_GAP_MS := 6000
@@ -100,6 +103,7 @@ func _ready() -> void:
 	UiScale.layer(self)
 	_screen = UiScale.wrap_children(self)
 	message_label.modulate.a = 0.0
+	status_bar.modulate.a = 0.0
 	var wipe := ShaderMaterial.new()
 	wipe.shader = preload("res://assets/shaders/pixel_wipe.gdshader")
 	wipe.set_shader_parameter("rect_size", UiScale.SCREEN)
@@ -115,16 +119,12 @@ func _ready() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.add_child(_dim)
 	_screen.move_child(_dim, 0)
-	# Messages ("You fell asleep at...", what a find is) sit on a crisp
-	# beveled wood pill rather than floating over the world.
-	var card := MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0)
-	card.content_margin_left = 6.0
-	card.content_margin_right = 6.0
-	card.content_margin_top = 3.0
-	card.content_margin_bottom = 3.0
-	message_label.add_theme_stylebox_override("normal", card)
+	# Use the same slim frame for messages and guidance.
+	message_label.add_theme_stylebox_override("normal", MenuInput.card_style(7, 7, 3, 3))
 	toasts = ItemToasts.new()
 	_screen.add_child(toasts)
+	_discovery_card = ItemToasts.new()
+	add_overlay(_discovery_card)
 	# signs at the screen's edge toward landmarks and undiscovered places
 	var signs := Wayfinding.new()
 	_screen.add_child(signs)
@@ -246,6 +246,11 @@ func is_covered() -> bool:
 	return _covered
 
 
+## Let the player read an arrival or a sign before offering the next step.
+func guidance_blocked() -> bool:
+	return _covered or arrival_title.is_showing() or info_panel.visible
+
+
 func bind_player(player: Player) -> void:
 	_player = player
 	_refresh_clock()
@@ -320,16 +325,13 @@ func pickup_pitch() -> float:
 	return 1.0 + PICKUP_STEP * mini(_pickup_chain, PICKUP_STEPS) + randf_range(-0.02, 0.02)
 
 
-## A place found for the first time (Discoveries.visit): a card with the
-## tally, and the discovery motif. A high lookout gets a line of its own.
+## The region already has a title or a location banner. Only queue the
+## smaller sights. The map and Logbook keep the counts.
 func show_discovery(found: Dictionary) -> void:
 	if found.get("viewpoint", false):
 		show_message("From %s the whole Valley lies below you. Every place in it is on your area map now." % found.name)
 		return
-	if _discovery_icon == null:
-		_discovery_icon = Discoveries.icon()
-	# each find its own card (a card with the same key would count up "x2")
-	toasts.notify("place:%s:%d" % [found.key, found.count], _discovery_icon, "Discovered: %s (%d/%d)" % [found.name, found.count, found.total], 1)
+	_queue_discovery(found.name)
 	# one sting at a time: an area and a spot in it often come together
 	var now := Time.get_ticks_msec()
 	if now - _discovery_sting_at > DISCOVERY_STING_GAP_MS:
@@ -340,9 +342,35 @@ func show_discovery(found: Dictionary) -> void:
 ## A landmark walked to for the first time (Landmarks): a card of its own,
 ## and its note opens in the Logbook.
 func show_landmark(landmark: Dictionary) -> void:
-	if _discovery_icon == null:
-		_discovery_icon = Discoveries.icon()
-	toasts.notify("landmark:%s" % landmark.id, _discovery_icon, "Landmark: %s" % landmark.name, 1)
+	_queue_discovery(landmark.name)
+
+
+func _queue_discovery(place: String) -> void:
+	if place == _region_name or place in _discoveries or _discovery_card.text_for(place) != "":
+		return
+	# A fast trip can cross many places. Don't replay a long travel history.
+	if _discoveries.size() >= ItemToasts.MAX_CARDS:
+		_discoveries.pop_front()
+	_discoveries.append(place)
+
+
+func discovery_visible() -> bool:
+	return _discovery_card.visible and _discovery_card.count() > 0
+
+
+func _update_discoveries() -> void:
+	if _discoveries.is_empty() and _discovery_card.count() == 0:
+		return
+	var clear := not guidance_blocked() and visible and _screen.visible and fade.color.a < 0.05 \
+			and not quest_stamp.is_busy() and message_label.modulate.a == 0.0 \
+			and location_panel.modulate.a == 0.0 and toasts.count() == 0
+	_discovery_card.visible = clear
+	_discovery_card.set_process(clear)
+	if clear and _discovery_card.count() == 0:
+		var place: String = _discoveries.pop_front()
+		if _discovery_icon == null:
+			_discovery_icon = Discoveries.icon()
+		_discovery_card.notify(place, _discovery_icon, place, 1)
 
 
 ## A hidden find taken (FindSpot): its little story, with what you took, and
@@ -403,7 +431,12 @@ func show_arrival(title: String, subtitle: String, note := "") -> void:
 ## The location banner at the top of the screen.
 ## Parts of a long name ("Yosemite Valley · Curry Village · ...") are dropped
 ## from the front until it fits between the screen's left side and the clock.
-func set_location(text: String) -> void:
+func set_location(text: String, region_name := "") -> void:
+	if region_name != _region_name:
+		_region_name = region_name
+		# Leaving a region ends its announcements, never its Logbook entries.
+		_discoveries.clear()
+		_discovery_card.dismiss_all()
 	if text == _location_text:
 		return
 	_location_text = text
@@ -437,7 +470,6 @@ func _show_location_banner() -> void:
 	_location_tween = create_tween()
 	_location_tween.tween_interval(LOCATION_SHOWN)
 	_location_tween.tween_property(location_panel, "modulate:a", 0.0, 0.8)
-	_show_hints()
 
 
 ## Brings the hint line up for a while, then fades it, as cozy games keep
@@ -517,8 +549,11 @@ func _process(_delta: float) -> void:
 	if info_panel.visible:
 		_keep_info_clear()
 	_update_cover()
+	_update_discoveries()
 	_update_message_position()
 	_update_prompt()
+	status_bar.visible = Settings.tips and not guidance_blocked() \
+			and message_label.modulate.a == 0.0 and not prompt_panel.visible
 
 
 func _input(event: InputEvent) -> void:
@@ -542,11 +577,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _update_cover() -> void:
 	var covered := not get_tree().get_nodes_in_group("dialogue_box").is_empty()
 
+	var was_reading := _book_open
+	_book_open = false
 	var menu := false
 	for group: String in COVERING_GROUPS:
 		var screen := get_tree().get_first_node_in_group(group)
 		if screen and screen.is_open():
 			menu = true
+			if group == "journal":
+				_book_open = true
 	# Cards hide under a menu, and during a conversation unless they're
 	# fresh (what you just bought or cooked), so they don't sit over the
 	# person you're talking to.
@@ -576,7 +615,7 @@ func _update_cover() -> void:
 		if _hints_tween:
 			_hints_tween.kill()
 		status_bar.modulate.a = 0.0
-	else:
+	elif was_reading:
 		_show_hints()
 
 

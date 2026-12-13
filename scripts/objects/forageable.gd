@@ -27,6 +27,6 @@ func interact(player: Player) -> void:
 	Inventory.add(item.id)
 	if FoodDB.is_food(item.id): # Facelift litter isn't a find
 		Perks.note("forage")
-	get_tree().call_group("hud", "show_message", "Found %s! %s" % [item.display_name, item.description])
+	# Inventory.added already shows the item and count. Its description is in the pack.
 	get_parent().remove_child(self)
 	queue_free()

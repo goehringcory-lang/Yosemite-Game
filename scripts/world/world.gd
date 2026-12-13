@@ -2416,7 +2416,7 @@ func _update_location() -> void:
 	var place := region.place_at(player.position)
 	if place and place.display_name != region.display_name:
 		parts.append(place.display_name)
-	hud.set_location(" · ".join(parts))
+	hud.set_location(" · ".join(parts), region.display_name)
 	# (not before the save has loaded or the new game is set up)
 	if _started:
 		for found in Discoveries.visit(region, place):

@@ -28,7 +28,8 @@ func _ready() -> void:
 	GameClock.paused = true
 	var dir := OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
 	var guide: FirstDay = world.get_node("FirstDay")
-	await _snap(dir, "1_walk", 60)
+	await _snap(dir, "0_arrival", 60)
+	await _snap(dir, "1_walk", 150)
 	guide.mark("walk")
 	await _snap(dir, "2_walk_done", 3)
 	await _snap(dir, "3_talk", 90)
@@ -43,6 +44,7 @@ func _ready() -> void:
 		guide.mark(id)
 	# past the gate: the story's next step, and the map's pin leading to it
 	world.go_to_region("curry_village", "arrival")
+	await _snap(dir, "7_arrival", 90)
 	await _snap(dir, "7_next", 150)
 	world.go_to_region(Park.HOME_REGION, Park.HOME_SPAWN)
 	await _snap(dir, "7b_back_home", 60)

@@ -6,17 +6,17 @@ extends Control
 ## show_title() the first time you arrive somewhere (see HUD.show_arrival).
 ## Drawn in the HUD's 480x270 UI pixels (see UiScale). Never takes input.
 
-const TOP := 58.0
+const TOP := 46.0
 const MAX_WIDTH := 440.0
 const TITLE_SIZES := [16, 14, 12, 10]
-const SUBTITLE_SIZE := 8
+const SUBTITLE_SIZE := 9
 const NOTE_SIZE := 7
 const CREAM := Color("f5eee0")
 const SUB := Color("e4ddcc")
 const DARK := Color("2a1b14")
 const GOLD := Color("f1cf6a")
 const FADE_IN := 0.4
-const HOLD := 2.2
+const HOLD := 1.4
 const FADE_OUT := 0.6
 
 var _title := ""
@@ -47,8 +47,7 @@ func set_covered(covered: bool) -> void:
 	self_modulate.a = 0.0 if covered else 1.0
 
 
-## [param note] is a small gold line under the subtitle ("Area 3 of 9 in
-## Tuolumne Meadows").
+## [param note] celebrates completing a part of the park.
 func show_title(title: String, subtitle: String, note := "") -> void:
 	if _tween:
 		_tween.kill()

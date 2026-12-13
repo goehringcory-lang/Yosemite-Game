@@ -32,7 +32,7 @@ func _ready() -> void:
 	card.show_title("Glacier Point", "")
 	check(card._title == "Glacier Point", "a new call replaces the one showing")
 	await _wait(4.0)
-	check(not card.visible and card.modulate.a == 0.0 and not card.is_showing(), "it fades out on its own after ~4 s")
+	check(not card.visible and card.modulate.a == 0.0 and not card.is_showing(), "it fades out on its own within 4 s")
 
 	var long_name := "The Very Long Name Of A Region In The High Sierra Beyond Tuolumne Meadows And Tenaya Lake"
 	card.show_title(long_name, "x")
@@ -45,13 +45,41 @@ func _ready() -> void:
 	var hud: Node = load("res://scenes/ui/hud.tscn").instantiate()
 	add_child(hud)
 	await get_tree().process_frame
+	hud.set_location("Tuolumne Meadows", "Tuolumne Meadows")
 	Settings.arrival_titles = false
 	hud.show_arrival("Tuolumne Meadows", "High country")
 	check(not hud.arrival_title.visible, "with Region titles off the HUD shows nothing")
 	Settings.arrival_titles = true
 	hud.show_arrival("Tuolumne Meadows", "High country")
 	check(hud.arrival_title.visible, "with it on the HUD shows the card")
-	Settings.arrival_titles = true
+	check(hud.status_bar.modulate.a == 0.0, "arrival does not summon book shortcuts")
+	hud.show_discovery({"name": "Tuolumne Meadows"})
+	check(hud._discoveries.is_empty(), "no second announcement for the region")
+	hud.show_discovery({"name": "Soda Springs"})
+	hud.show_landmark({"name": "Soda Springs"})
+	hud.show_landmark({"name": "Lembert Dome"})
+	await get_tree().process_frame
+	check(hud._discoveries.size() == 2 and hud._discovery_card.count() == 0, "two unique sights wait behind the title")
+	hud.show_info("Trail sign", "Read at your own pace.")
+	await _wait(3.3)
+	check(not hud.arrival_title.is_showing() and hud._discovery_card.count() == 0, "the sign keeps the queue quiet")
+	hud.hide_info()
+	await _wait(0.2)
+	check(hud._discovery_card.count() == 1 and hud._discovery_card.text_for("Soda Springs") == "Soda Springs", "one name without a tally")
+	check(Wayfinding._hud_talking(hud), "edge signs yield to the active discovery")
+	hud.toasts.notify("apple", null, "Apple", 1)
+	await _wait(0.2)
+	check(not hud._discovery_card.visible and not hud._discovery_card.is_processing(), "a pickup pauses the discovery")
+	hud.toasts._process(ItemToasts.HOLD + ItemToasts.FADE + 1.0)
+	await _wait(0.2)
+	check(hud._discovery_card.visible and hud._discovery_card.text_for("Soda Springs") != "", "the interrupted name resumes")
+	hud._discovery_card._process(ItemToasts.HOLD + ItemToasts.FADE + 1.0)
+	await _wait(0.2)
+	check(hud._discovery_card.count() == 1 and hud._discovery_card.text_for("Lembert Dome") != "", "the next sight follows in order")
+
+	hud.show_landmark({"name": "Soda Springs"})
+	hud.set_location("Curry Village", "Curry Village")
+	check(hud._discoveries.is_empty() and hud._discovery_card.count() == 0, "no stale announcements after travel")
 
 	print("%d failure(s)" % failures)
 	get_tree().quit(failures)

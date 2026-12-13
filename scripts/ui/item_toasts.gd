@@ -61,6 +61,12 @@ func notify(key: String, icon: Texture2D, display_name: String, amount: int) -> 
 	settle.tween_callback(_bump.bind(entry.card))
 
 
+func dismiss_all() -> void:
+	for entry in _cards:
+		entry.card.queue_free()
+	_cards.clear()
+
+
 ## True if a card was added or counted up within [param seconds].
 func has_fresh(seconds := 1.5) -> bool:
 	return _cards.any(func(entry: Dictionary) -> bool: return entry.time < seconds)
