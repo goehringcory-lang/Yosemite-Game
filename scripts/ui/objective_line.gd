@@ -1,11 +1,7 @@
 class_name ObjectiveLine
 extends PanelContainer
-## The quest you're following and its next step, always in the top corner
-## under the clock, the way an open-world game keeps its objective on screen:
-## the quest's name over what to do now ("Gold on the Line" / "Win a gold
-## medal on one of the Camp 4 slacklines"). It follows what you follow on
-## the map (MapFog.tracked); following something that isn't a quest, or
-## nothing, it shows the main story's next step (HUD.objective_text).
+## Briefly show the followed quest under the clock on load and whenever
+## its objective changes. If no quest is followed, use the main story.
 ##
 ## The first day's own card (FirstDay) sits in the same corner while it
 ## teaches, so this one waits until that card is gone. When the step
@@ -15,6 +11,8 @@ extends PanelContainer
 
 ## Seconds between looks at the quest log.
 const REFRESH := 0.25
+## Seconds of reading time while the corner is clear.
+const HOLD := 7.0
 ## The objective wraps past this width (UI pixels).
 const LINE_WIDTH := 168.0
 const HEADING := Color(1, 0.831, 0.541)
@@ -28,6 +26,7 @@ var _title: Label
 var _line: Label
 var _wait := 0.0
 var _text := ""
+var _remaining := 0.0
 var _flash := 0.0
 var _hud: Node
 var _world: Node
@@ -68,11 +67,13 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0:
 		_wait = REFRESH
 		_refresh()
-	var shown := _text != "" and _may_show()
+	var shown := _remaining > 0.0 and _may_show()
+	if shown:
+		_remaining = maxf(0.0, _remaining - delta)
 	var goal := 1.0 if shown else 0.0
 	if modulate.a != goal:
 		modulate.a = move_toward(modulate.a, goal, delta * 5.0)
-	if _flash > 0.0:
+	if shown and _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta)
 		queue_redraw()
 
@@ -81,7 +82,7 @@ func _process(delta: float) -> void:
 func _may_show() -> bool:
 	if not Settings.wayfinding or _hud == null or _world == null or _hud.guidance_blocked():
 		return false
-	if _world.get("player") == null:
+	if not is_visible_in_tree() or _hud.fade.color.a > 0.05 or _world.get("player") == null:
 		return false
 	if not is_instance_valid(_first_day):
 		var found := _world.find_children("*", "FirstDay", false, false)
@@ -127,12 +128,12 @@ func _refresh() -> void:
 	var now := content()
 	var text := "%s\n%s" % [now.get("title", ""), now.get("line", "")] if not now.is_empty() else ""
 	if text == _text:
-		if text != "":
+		if _remaining > 0.0:
 			_place()
 		return
-	# a new step: flash, unless the card is only coming up for the first time
-	if _text != "" and text != "":
-		_flash = FLASH
+	# Only a new objective gets fresh reading time, even if the log signals again.
+	_remaining = HOLD if text != "" else 0.0
+	_flash = FLASH if _text != "" and text != "" else 0.0
 	_text = text
 	if now.is_empty():
 		return
