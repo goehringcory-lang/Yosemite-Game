@@ -78,6 +78,9 @@ uniform float snow_edge_other[8];
 uniform vec2 snow_origin = vec2(0.0);
 // how far in from the edge (world pixels) the snow eases
 const float SNOW_EDGE_REACH = 720.0;
+// Hot, dry afternoons. Zero outside summer and on Low graphics.
+uniform float heat : hint_range(0.0, 1.0) = 0.0;
+
 // Rain on the ground (Seasons.wetness, 0 dry to 1 soaked): paving, dirt and
 // sand darken and deepen in colour, puddles gather in blotches on the bare
 // ground (never on grass) holding a dull sky, and while it is still raining
@@ -178,6 +181,33 @@ float waterness(vec3 c) {
 // water matches across an area's edge; and the map's own edge is never
 // taken for a shore.
 uniform bool water_art = true;
+uniform sampler2D lake_wall : filter_linear, repeat_disable;
+uniform vec4 basin = vec4(0.0);
+uniform vec4 second_basin = vec4(0.0);
+
+// Reflections live in ground coordinates, even with the cliff offscreen.
+// Gusts break up the image in short horizontal bands. Rain roughens it
+// further. The surface pass still owns nearby sprites, ice and fish rings.
+vec3 reflected_wall(vec3 water, vec2 p, vec4 bounds, float t) {
+	vec2 uv = (p - bounds.xy) / bounds.zw;
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+		return water;
+	}
+	vec2 edge = min(uv, 1.0 - uv);
+	float fade = smoothstep(0.0, 0.13, min(edge.x, edge.y));
+	float chop = clamp(wind_strength * 0.5 + rain, 0.0, 1.0);
+	float bend = sin(p.y * 0.34 + sin(p.x * 0.025 + t) - t * 1.8);
+	float ripple = sin(p.y * 0.12 + p.x * 0.012 - t * 0.8);
+	vec2 wobble = vec2(bend * 0.009, ripple * 0.016 + bend * 0.006) * (0.5 + chop * 2.0);
+	// A reflected art pixel spans several texels of the source. Filter
+	// across the ripple to keep distant branches from sparkling.
+	vec2 at = vec2(uv.x, 1.0 - uv.y) + wobble;
+	vec2 span = vec2(1.5 / bounds.z, 0.0);
+	vec4 wall = texture(lake_wall, at) * 0.5;
+	wall += (texture(lake_wall, at - span) + texture(lake_wall, at + span)) * 0.25;
+	vec3 image_color = water * 0.35 + wall.rgb * vec3(0.36, 0.64, 0.78);
+	return mix(water, image_color, wall.a * fade * (0.55 - 0.30 * chop) * (1.0 - rain * 0.65));
+}
 const float WA_STEPS = 13.0;
 const float WA_RICH = 1.8;
 const float WA_LIFT = 1.08;
@@ -377,6 +407,13 @@ void fragment() {
 		}
 	} else if (water_art && waterness(c.rgb) > 0.5) {
 		c.rgb = water_art_color(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
+		if (basin.z > 0.0) {
+			vec2 point = floor(UV / TEXTURE_PIXEL_SIZE * 0.5) * 2.0 + 1.0;
+			c.rgb = reflected_wall(c.rgb, point, basin, TIME);
+			if (second_basin.z > 0.0) {
+				c.rgb = reflected_wall(c.rgb, point, second_basin, TIME);
+			}
+		}
 	}
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	float grass = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
@@ -414,6 +451,10 @@ void fragment() {
 		float cover = frost * (0.08 + 0.92 * grass) * (1.0 - water);
 		float f = step(1.0 - cover, n);
 		rgb = mix(rgb, frost_color * (0.85 + lum * 0.25), f * 0.6);
+		// Only a few stationary frost crystals catch the moving sun.
+		float crystal = hash(px + 83.0);
+		float wink = smoothstep(0.93, 1.0, sin(TIME * 1.7 + crystal * 913.0));
+		rgb += sun_light * f * step(0.94, crystal) * wink;
 	}
 	bool snowed = false;
 	if (snow_px > 0.0) {
@@ -487,6 +528,16 @@ void fragment() {
 	// soaked ground (not on a snowy day; and drying toward the snow eased in
 	// from a snowy area beside this one, see snow_here, so the wet ground
 	// fades out instead of stopping on a line)
+	// A ripple in the air above hot exposed stone. Refract just the
+	// painted ground so hikers, labels and water stay perfectly stable.
+	if (heat > 0.01 && snow_px < 0.01 && sat < 0.24 && water < 0.1 && grass < 0.1 && lum > 0.45) {
+		vec2 rock = floor(world_px * 0.5);
+		float wave = sin(rock.y * 0.42 + TIME * 2.1 + sin(rock.x * 0.11 + TIME));
+		vec2 offset = vec2(sign(wave), 0.0) * TEXTURE_PIXEL_SIZE * 2.0;
+		vec4 nearby = texture(TEXTURE, UV + offset);
+		float strength = heat * smoothstep(0.45, 0.8, lum) * smoothstep(0.42, 1.0, abs(wave));
+		rgb += clamp(nearby.rgb - c.rgb, vec3(-0.12), vec3(0.12)) * nearby.a * strength * 0.62;
+	}
 	float wet_here = wet * (1.0 - smoothstep(0.05, 0.35, snow_px));
 	if (wet_here > 0.0 && snow < 0.05) {
 		float bare = (1.0 - grass) * (1.0 - water);
@@ -501,11 +552,17 @@ void fragment() {
 		vec2 wpx = floor(world_px * 0.5);
 		float pd = vnoise(wpx * vec2(1.0, 1.5) / 12.0) * 0.97 + vnoise(wpx / 4.0) * 0.03;
 		float level = 0.88 - 0.1 * wet_here;
+		// Smooth wet granite catches the sky in broken horizontal
+		// streaks. Rough soil absorbs the rain and stays matte.
+		float stone = bare * (1.0 - smoothstep(0.08, 0.33, sat)) * smoothstep(0.26, 0.6, lum);
+		float gloss = smoothstep(0.45, 0.79, vnoise(wpx / vec2(15.0, 2.0) + pd));
+		rgb = mix(rgb, max(rgb, puddle_sky), stone * wet_here * gloss * 0.42);
 		bool can_pool = grass < 0.3 && water < 0.3 && sat < 0.5;
 		if (can_pool && pd > level) {
 			float pd_up = vnoise((wpx - vec2(0.0, 1.0)) * vec2(1.0, 1.5) / 12.0) * 0.97 + vnoise((wpx - vec2(0.0, 1.0)) / 4.0) * 0.03;
 			vec3 deepened = rgb * 0.7;
-			vec3 pool = mix(deepened, puddle_sky * 0.8, 0.28);
+			float sky = vnoise(wpx / vec2(32.0, 8.0) + vec2(TIME * 0.025, 0.0));
+			vec3 pool = mix(deepened, puddle_sky * (0.65 + sky * 0.5), 0.42);
 			if (pd_up <= level) pool = mix(pool, puddle_sky, 0.6);
 			rgb = pool;
 			// rain rings: in each 8 art pixel cell now and then a drop lands and

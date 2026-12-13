@@ -59,6 +59,17 @@ enum Kind { OTHER, EVERGREEN, DECIDUOUS, FLOWER }
 ## its own "water_flow" instead; see the shader).
 const STILL_WATER := ["tuolumne_meadows"]
 
+## Project the area's own cliff painting upside down into each basin.
+## Ground pixels, from the far shore to the near shore. The water mask
+## clips these rectangles and leaves trails, islands and dry sand alone.
+const BASINS := {
+	"mirror_lake": [Vector4(790, 590, 830, 340)],
+	"tenaya_lake": [Vector4(1200, 560, 1660, 590)],
+	"merced_lake": [Vector4(0, 780, 1690, 620)],
+	"cathedral_lakes": [Vector4(440, 640, 940, 550), Vector4(1590, 1260, 850, 540)],
+	"ostrander_lake": [Vector4(530, 420, 1200, 610)],
+}
+
 ## Sprites with no place in a season: they are hidden, not swapped.
 const HIDDEN_IN_WINTER := [
 	"plant_lupine", "plant_paintbrush", "plant_wildflowers_a", "plant_wildflowers_b",
@@ -144,6 +155,7 @@ var _grounds: Array[CanvasItem] = []
 var _snow_edge_key := 0
 var _wet := 0.0
 var _wet_wait := 0.0
+var _heat := 0.0
 
 
 func _ready() -> void:
@@ -174,7 +186,15 @@ func _ready() -> void:
 			# a region whose painted river runs (see the shader)
 			(ground.material as ShaderMaterial).set_shader_parameter("flow", region.get_meta("water_flow", Vector2.ZERO))
 			if region is Region:
-				RiverFlow.apply(ground.material as ShaderMaterial, (region as Region).region_id)
+				var id := (region as Region).region_id
+				var mat := ground.material as ShaderMaterial
+				RiverFlow.apply(mat, id)
+				if LitSprites.active() and BASINS.has(id):
+					var basins: Array = BASINS[id]
+					mat.set_shader_parameter("lake_wall", load("res://assets/sprites/valley/%s_wall.png" % id))
+					mat.set_shader_parameter("basin", basins[0])
+					if basins.size() > 1:
+						mat.set_shader_parameter("second_basin", basins[1])
 			# and the rest shimmer (STILL_WATER keeps theirs as painted)
 			var still: bool = region is Region and (region as Region).region_id in STILL_WATER
 			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 0.0 if still else 1.0)
@@ -196,6 +216,15 @@ func _process(delta: float) -> void:
 	if _wet_wait <= 0.0:
 		_wet_wait = 0.5
 		apply_wet()
+		# A slow weather update suffices. Keep heat off snow and out
+		# of overcast scenes even at the hottest time of day.
+		var heat := 0.0
+		if LitSprites.active() and GameClock.season == GameClock.Season.SUMMER and _wet <= 0.0:
+			heat = smoothstep(80.0, 96.0, Climate.temperature_f()) * Sun.daylight() * (1.0 - Weather.clouds_now())
+		if absf(heat - _heat) > 0.001:
+			_heat = heat
+			for ground in _grounds:
+				(ground.material as ShaderMaterial).set_shader_parameter("heat", heat)
 	# every frame (cheap: the day's snow is cached), so a jump of the clock
 	# shows at once
 	var snow := _snow_here()

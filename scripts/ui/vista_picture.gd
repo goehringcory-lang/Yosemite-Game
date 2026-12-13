@@ -149,6 +149,8 @@ func show_view(id: String) -> bool:
 	for k in ["az0", "hpx", "vpx", "knee", "squeeze"]:
 		mat.set_shader_parameter(k, float(meta[k]))
 	mat.set_shader_parameter("top_deg", float(meta.top))
+	var eye: Dictionary = meta.get("eye", {})
+	mat.set_shader_parameter("alpine", smoothstep(1200.0, 2800.0, float(eye.get("elevation_m", 1200.0))))
 	material = mat
 	set_camera(Vector2.ZERO, 1.0)
 	return true

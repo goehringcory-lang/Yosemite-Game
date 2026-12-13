@@ -81,6 +81,16 @@ static func world_tint(tree: SceneTree) -> CanvasModulate:
 	return world.get_node_or_null("DayNight") as CanvasModulate if world else null
 
 
+## A flame lifts and wanders inside the hearth. Move the source in
+## the occluded light pass so nearby shadows move with it. Never move
+## the fire prop or its interaction area.
+func flame_offset() -> Vector2:
+	if flicker <= 0.0:
+		return Vector2.ZERO
+	var sway := Vector2(sin(_phase * 0.64), -absf(sin(_phase * 0.47)))
+	return sway * minf(radius * 0.12, 16.0) * flicker
+
+
 func _process(delta: float) -> void:
 	if _tint == null:
 		_tint = world_tint(get_tree())

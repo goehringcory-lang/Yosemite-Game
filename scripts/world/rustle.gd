@@ -20,6 +20,7 @@ const GRID_CELL := 64.0
 
 ## Plant sprite -> seconds left in its sway (and which way it leans).
 var _swaying: Dictionary = {}
+var _debris: Node2D
 var _plants: Array[Sprite2D] = []
 ## Vector2i cell -> Array of [Sprite2D, Vector2 local_pos] in region space.
 var _plant_grid: Dictionary = {}
@@ -33,6 +34,38 @@ const OTHERS_REACH := 420.0
 var _others_wait := 0.0
 ## Walker id -> where their feet were last look.
 var _others := {}
+
+
+func _ready() -> void:
+	_debris = Node2D.new()
+	_debris.z_index = 3
+	_debris.draw.connect(_draw_debris)
+	add_child(_debris)
+
+
+## Two flecks shed from a disturbed crown. Local trajectories use the
+## plant's current position, so they move with the world across seams.
+func _draw_debris() -> void:
+	if _swaying.is_empty() or not LitSprites.active():
+		return
+	var color := Color("94b04b")
+	if GameClock.season == GameClock.Season.FALL:
+		color = Color("d99438")
+	elif GameClock.season == GameClock.Season.WINTER:
+		color = Color("deecf4")
+	for sprite: Sprite2D in _swaying:
+		if not is_instance_valid(sprite) or not sprite.is_visible_in_tree():
+			continue
+		var sway: Dictionary = _swaying[sprite]
+		var t: float = 1.0 - sway.time / SWAY_TIME
+		var height := clampf(-sprite.get_rect().position.y, 6.0, 34.0)
+		var base := _debris.to_local(sprite.global_position)
+		for i in 2:
+			var x: float = sway.dir * (5.0 + t * (9.0 + 5.0 * i)) + sin(t * 9.0 + i) * 3.0
+			var y := -height * (1.0 - t * t) - (4.0 + i * 4.0) * sin(t * PI)
+			var at := (base + Vector2(x, y)).round()
+			var size := Vector2(3, 1) if sin(t * 13.0 + i) > 0.0 else Vector2(1, 2)
+			_debris.draw_rect(Rect2(at, size), Color(color, 1.0 - smoothstep(0.6, 1.0, t)))
 
 
 ## The plants in the current region (for tests).
@@ -61,6 +94,7 @@ func _process(delta: float) -> void:
 			_others_wait = OTHERS_EVERY
 			_brush_others(feet)
 	if not _swaying.is_empty():
+		_debris.queue_redraw()
 		for sprite: Sprite2D in _swaying.keys():
 			if not is_instance_valid(sprite):
 				_swaying.erase(sprite)
@@ -94,7 +128,9 @@ func _brush_near(feet: Vector2, dir: float, loud: bool) -> void:
 					continue
 				var base: Vector2 = entry[1]
 				if absf(base.x - local_feet.x) <= REACH.x and absf(base.y - local_feet.y) <= REACH.y and not _swaying.has(sprite):
-					brush(sprite, dir, loud)
+					# Part around the walker, even when travelling vertically.
+					var dx := base.x - local_feet.x
+					brush(sprite, signf(dx) if absf(dx) > 3.0 else dir, loud)
 
 
 ## Everyone else walking about near the player (the Footprints group: the
@@ -144,6 +180,7 @@ func _collect() -> void:
 		if is_instance_valid(sprite):
 			sprite.skew = 0.0
 	_swaying.clear()
+	_debris.queue_redraw()
 	if _region == null or not "entities" in _region or _region.entities == null:
 		return
 	var reg_2d := _region as Node2D

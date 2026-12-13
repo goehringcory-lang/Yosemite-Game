@@ -1213,6 +1213,11 @@ func _show_frame() -> void:
 		col = CharacterSheet.Col.BLINK
 	elif CharacterSheet.breathing(_clock, _name_hash):
 		col = CharacterSheet.Col.BREATHE
+	var lean := 0.0
+	if _walking:
+		lean = CharacterSheet.stride_lean(velocity.normalized(), _walk_time / (FRAME_TIME / 2.0), false, _hauling)
+	if _sprite.skew != lean:
+		_sprite.skew = lean
 	if col == _last_col and facing == _last_facing:
 		return
 	_last_col = col

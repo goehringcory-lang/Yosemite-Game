@@ -31,6 +31,16 @@ const NAMED_KINDS := {
 	"hetch_hetchy": {"Tueeulala": "tueeulala"},
 }
 
+## Speed in art pixels per second and how readily the falling sheets
+## twist in a crosswind. Bridalveil fans out and Wapama holds together.
+const CURTAINS := {
+	"steady": Vector2(29.0, 1.75),
+	"wapama": Vector2(43.0, 0.55),
+	"tueeulala": Vector2(31.0, 1.4),
+	"ephemeral": Vector2(24.0, 1.5),
+	"yosemite": Vector2(37.0, 1.0),
+}
+
 ## Painted water that dries up, per region: the area (ground texture pixels),
 ## how it dries (0 a cobbled creek bed, 1 sand and meadow), and the flow at
 ## which it starts to (it is all dry at 0).
@@ -124,9 +134,13 @@ func apply() -> void:
 	_date_key = GameClock.season * 64 + GameClock.day
 	flow = Seasons.waterfall_flow(kind)
 	for fall in _falls:
-		var fall_flow := Seasons.waterfall_flow(_kind_of(fall))
+		var fall_kind := _kind_of(fall)
+		var curtain: Vector2 = CURTAINS.get(fall_kind, CURTAINS.yosemite)
+		var fall_flow := Seasons.waterfall_flow(fall_kind)
 		var dry := fall_flow <= 0.0
 		var mat := fall.material as ShaderMaterial
+		mat.set_shader_parameter("fall_speed", curtain.x)
+		mat.set_shader_parameter("wind_response", curtain.y)
 		mat.set_shader_parameter("flow", fall_flow)
 		mat.set_shader_parameter("dry", dry)
 		# A dry stain doesn't move.

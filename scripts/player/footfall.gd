@@ -59,6 +59,12 @@ var _cached_region: Region
 var _region_dirty := true
 
 
+## Reuse the footstep sample for animation instead of querying terrain
+## on every physics tick.
+func high_step() -> bool:
+	return _last_surface in ["step_splash", "step_snow"]
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PARENTED or what == NOTIFICATION_ENTER_TREE:
 		_parent_body = get_parent() as Node2D

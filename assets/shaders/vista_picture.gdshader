@@ -36,6 +36,7 @@ uniform vec3 sky_top = vec3(0.14, 0.38, 0.8);
 uniform vec3 sky_mid = vec3(0.38, 0.62, 0.92);
 uniform vec3 sky_low = vec3(0.76, 0.87, 0.96);
 uniform float night = 0.0;
+uniform float alpine = 0.0;
 uniform vec2 sun_at = vec2(180.0, 60.0);  // bearing, height
 uniform vec2 moon_at = vec2(140.0, 35.0);
 // the season and the weather
@@ -103,15 +104,16 @@ vec3 sky_colour(float az, float deg, float t, ivec2 cell) {
 	}
 	if (night > 0.0) {
 		// stars, thick along the Milky Way; they twinkle
-		float band = exp(-pow((deg - 24.0 - (mod(az, 360.0) - 190.0) * 0.42) / 9.0, 2.0));
+		float offset = (deg - 24.0 - (mod(az, 360.0) - 190.0) * 0.42) / 9.0;
+		float band = exp(-offset * offset);
 		float s = hash(vec2(cell));
-		float need = 0.9972 - band * 0.006;
+		float need = 0.9972 - band * 0.006 - alpine * (0.001 + band * 0.004);
 		if (s > need && deg > 0.5) {
 			float tw = 0.7 + 0.3 * sin(t * (1.5 + s * 40.0) + s * 300.0);
 			float big = step(0.9993, s);
 			sky += vec3(0.85, 0.9, 1.0) * (0.45 + 0.55 * big) * tw * night * (1.0 - storm) * clamp(deg / 6.0, 0.2, 1.0);
 		}
-		sky += vec3(0.16, 0.18, 0.3) * band * (0.5 + 0.5 * vnoise(vec2(az, deg) * 0.35)) * night * (1.0 - storm) * 0.45;
+		sky += vec3(0.16, 0.18, 0.3) * band * (0.5 + 0.5 * vnoise(vec2(az, deg) * 0.35)) * night * (1.0 - storm) * (0.45 + alpine * 0.42);
 		// the moon
 		vec2 dm = vec2(mod(az - moon_at.x + 180.0, 360.0) - 180.0, (deg - moon_at.y) * 1.5);
 		float rm = length(dm);
@@ -175,6 +177,22 @@ void fragment() {
 			alb *= meadow_tint;
 		}
 		float snow = clamp((aux.b - snow_line) / 0.06, 0.0, 1.0) * (leafy ? snow_on_trees : 1.0) * (mat == 3 ? 0.0 : 1.0);
+		// Granite joints follow the panorama's texels through a pan.
+		// Lichen-dark runnels and a narrow polished shoulder on the
+		// sunward lip. Distant ridges keep their clean silhouettes.
+		if (mat == 0 && d < 12500.0) {
+			vec2 stone = vec2(cell);
+			float bend = vnoise(stone / 27.0) * 3.0;
+			vec2 seam = vec2((stone.x + bend) / 7.0, stone.y / 48.0);
+			float vein = vnoise(seam);
+			float joint = smoothstep(0.66, 0.82, vein);
+			float shoulder = smoothstep(0.55, 0.67, vein) * (1.0 - joint);
+			float close = 1.0 - smoothstep(2800.0, 12500.0, d);
+			float grain = hash(stone) - 0.5;
+			alb *= 1.0 + close * (grain * 0.09 - joint * (0.18 + storm * 0.12));
+			alb += vec3(0.11, 0.093, 0.072) * shoulder * close * dot(sun4, sun_w) * (1.0 - storm);
+			snow *= 1.0 - joint * 0.32;
+		}
 		alb = mix(alb, vec3(0.93, 0.95, 1.0), snow);
 		float direct = dot(sun4, sun_w);
 		// the overlook itself stands in shade, a dark frame round the bright distance
@@ -214,6 +232,18 @@ void fragment() {
 		vec3 T = exp(-d * vec3(1.5, 1.0, 0.62) / (km * 1000.0));
 		vec3 haze = mix(haze_col, vec3(dot(haze_col, LUM)) * vec3(0.8, 0.84, 0.9), storm * 0.8);
 		col = col * T + haze * (1.0 - T);
+		// Looking down into banks of low cloud. Use the sightline's
+		// drop in metres, so nearby outcrops occlude the drifting layers.
+		float drop = -sin(radians(deg)) * d;
+		float bank = smoothstep(80.0, 620.0, drop) * smoothstep(500.0, 2400.0, d);
+		if (bank > 0.0) {
+			vec2 air = world / vec2(1450.0, 680.0);
+			float cloud = vnoise(air + vec2(t * 0.018, 0.0)) * 0.7;
+			cloud += vnoise(air * 2.8 + vec2(t * 0.035, 1.2)) * 0.3;
+			float depth = smoothstep(0.32, 0.80, cloud) * bank;
+			vec3 veil = mix(haze, sky_low, 0.48);
+			col = mix(col, veil, depth * (0.08 + cover * 0.26 + storm * 0.16));
+		}
 		col = tone(col);
 	}
 	col = clamp(col, 0.0, 1.0);

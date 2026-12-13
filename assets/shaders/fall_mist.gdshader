@@ -4,6 +4,9 @@ shader_type canvas_item;
 // seems to boil and rise instead of sitting still. Only arithmetic on top of
 // the drawing.
 
+global uniform float wind_strength;
+global uniform vec3 sun_light;
+
 float hash2(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
 	p += dot(p, p.yx + 33.33);
@@ -20,6 +23,11 @@ void fragment() {
 	float inner = texture(TEXTURE, UV + vec2(2.0, 0.0) / vec2(size)).a * texture(TEXTURE, UV - vec2(2.0, 0.0) / vec2(size)).a * texture(TEXTURE, UV + vec2(0.0, 2.0) / vec2(size)).a * texture(TEXTURE, UV - vec2(0.0, 2.0) / vec2(size)).a;
 	float rim = 1.0 - inner;
 	COLOR.a *= 1.0 - step(0.55, n) * rim * 0.8;
-	// a gentle swell in strength
-	COLOR.a *= 0.88 + 0.12 * sin(TIME * 0.9 + cell.x * 0.15);
+	// Rolling spray lifts away from the impact. The outer wisps
+	// shear downwind faster than the dense spray at the base.
+	float drift = TIME * (0.35 + wind_strength * (1.0 - UV.y));
+	float plume = sin(cell.x * 0.24 - drift + sin(cell.y * 0.31 + TIME * 1.9));
+	float billow = smoothstep(-0.65, 0.85, plume + sin(cell.y * 0.18 + TIME * 1.2));
+	COLOR.a *= mix(0.55, 1.0, billow);
+	COLOR.rgb += sun_light * (0.12 + billow * 0.32);
 }

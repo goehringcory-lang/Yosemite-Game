@@ -33,6 +33,18 @@ const FALLBACK := {
 	Col.HAUL_B: Col.CARRY_B,
 }
 
+## Transfer weight over the planted foot without moving the feet.
+## Four painted rows take their lean from the full movement vector,
+## including diagonals. A load damps the shoulders' side-to-side swing.
+static func stride_lean(direction: Vector2, phase: float, running: bool, loaded: bool) -> float:
+	if direction.is_zero_approx() or phase < 0.0:
+		return 0.0
+	var gait := sin((phase + 0.5) * PI * 0.5)
+	var swing := gait * absf(direction.y) * (0.012 if loaded else 0.025)
+	var lean := direction.x * (0.064 if running else 0.024)
+	return lean + swing
+
+
 ## The walk: a step, standing tall between, the other step, standing again.
 const WALK := [Col.STEP_A, Col.STAND, Col.STEP_B, Col.STAND]
 const RUN := [Col.RUN_A, Col.STEP_A, Col.RUN_B, Col.STEP_B]

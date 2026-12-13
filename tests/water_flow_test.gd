@@ -25,6 +25,9 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	_test_directions()
+	var basins: Dictionary = preload("res://scripts/world/seasonal_dressing.gd").BASINS
+	for id: String in basins:
+		check(ResourceLoader.exists("res://assets/sprites/valley/%s_wall.png" % id), "%s has a cliff reflection" % id)
 	_test_rises()
 	Settings.path = TEST_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
@@ -134,6 +137,10 @@ func _test_regions() -> void:
 		var f := _flow_at(Vector2(1104, 400))
 		check(f.a > 0.75 and f.g < 0.4, "Bridalveil Creek runs north to the Merced (%s)" % f)
 	await world.go_to_region("mirror_lake", "arrival")
+	if LitSprites.active():
+		var mat := world.region.get_node("GroundArt").material as ShaderMaterial
+		var bounds: Vector4 = mat.get_shader_parameter("basin")
+		check(bounds.z > 0.0 and mat.get_shader_parameter("lake_wall") is Texture2D, "Mirror Lake reflects its wall on High")
 	for i in 3:
 		await get_tree().process_frame
 	surface = _surface()
