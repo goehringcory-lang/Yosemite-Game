@@ -33,6 +33,10 @@ func _ready() -> void:
 	_mask = player.collision_mask
 	GameClock.paused = true
 	test_facing_rules()
+	var left := CharacterSheet.stride_lean(Vector2(-1, 1).normalized(), 0.5, true, false)
+	var right := CharacterSheet.stride_lean(Vector2(1, 1).normalized(), 0.5, true, false)
+	check(left < 0.0 and right > 0.0, "diagonal running leans into the direction of travel")
+	check(CharacterSheet.stride_lean(Vector2.ZERO, 0.5, true, false) == 0.0, "standing cancels the stride lean")
 	await test_cycle_follows_ground()
 	await test_wall()
 	await test_diagonal_let_go()

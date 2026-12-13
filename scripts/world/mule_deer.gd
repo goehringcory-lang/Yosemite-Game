@@ -43,15 +43,21 @@ func _draw() -> void:
 		return
 	var frame: int = WALK[step]
 	# the body rises a pixel as the legs pass under it
-	var lift := 1.0 if frame == 5 else 0.0
+	var lift := 0.0
 	if state == "forage":
 		frame = 6 if flick else 2
 	elif state == "watch":
 		frame = 7 if flick else 3
 	elif bounding():
-		frame = 4
-		lift = absf(sin(steps * 2.2)) * 7.0
-	draw_shadow(20.0)
+		# Feet gather beneath the deer on landing, then extend for
+		# flight. Use the same stride clock for the arc and shadow.
+		var phase := fposmod(steps * 2.2, PI) / PI
+		var air := clampf((phase - 0.14) / 0.86, 0.0, 1.0)
+		frame = 5 if phase < 0.14 else 4
+		lift = 28.0 * air * (1.0 - air)
+	elif frame == 5:
+		lift = 1.0
+	GroundShadow.oval(self, Vector2.ZERO, 20.0 + lift * 0.4, 1.0 - lift * 0.07)
 	draw_frame(SHEET, Rect2(_deer_x(frame), coat * FRAME.y, FRAME.x, FRAME.y), lift)
 
 

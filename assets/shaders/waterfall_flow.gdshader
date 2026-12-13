@@ -14,8 +14,12 @@ shader_type canvas_item;
 // 1 is the full spring fall, 0 the thinnest trickle
 uniform float flow : hint_range(0.0, 1.0) = 1.0;
 uniform bool dry = false;
+global uniform vec2 sun_toward;
+global uniform vec3 sun_light;
+global uniform float wind_strength;
 // How fast the streaks fall at full flow, in art pixels a second.
 uniform float fall_speed = 34.0;
+uniform float wind_response = 1.0;
 const vec4 STAIN = vec4(0.16, 0.15, 0.15, 0.42);
 
 float hash2(vec2 p) {
@@ -104,9 +108,20 @@ void fragment() {
 		if ((rim_l || rim_r || cut) && half_width > art * 2.0) {
 			c = mix(c, vec3(0.12, 0.27, 0.44), 0.8);
 		}
-		// Volume: the sun side of the ribbon (left) a step brighter, the far
-		// side cooler and darker, and slow bands of shade drifting down it.
+		// A second, broad curtain accelerates as it falls. The wind
+		// breaks it into long folds, then white spray at the plunge.
+		float travel = sqrt(UV.y + 0.08) * float(size.y);
+		float curl = sin(row * 0.08 - TIME * 1.8) * wind_strength * wind_response * UV.y;
+		float fold = sin(col * 0.59 + curl + sin(travel * 0.09 - TIME * 2.8));
+		float surge = sin(travel * 0.22 - TIME * speed * 0.22 + fold);
+		float foam = smoothstep(0.68, 1.0, UV.y) * (0.65 + 0.35 * surge);
+		c *= 1.0 - 0.12 * smoothstep(0.28, 0.95, fold) * flow;
+		c = mix(c, vec3(0.95, 0.99, 1.0), (foam * 0.58 + smoothstep(0.76, 1.0, surge) * 0.22) * flow);
+		// Cross-light turns with the sun. Keep the painted bias on Low.
 		float side = (UV.x - mid) / max(half_width, art);
+		if (sun_light.r > 0.0) {
+			side *= -sun_toward.x;
+		}
 		c = mix(c, vec3(1.0), clamp(-side, 0.0, 1.0) * 0.16);
 		c = mix(c, c * vec3(0.8, 0.88, 1.0), clamp(side, 0.0, 1.0) * 0.28);
 		float band = 0.5 + 0.5 * sin(row * 0.11 - TIME * speed * 0.05 + h * 6.0);

@@ -431,6 +431,8 @@ func lie_down(asleep := true) -> void:
 	if _squash_tween and _squash_tween.is_valid():
 		_squash_tween.kill()
 	sprite.scale = Vector2.ONE
+	sprite.skew = 0.0
+	sprite.offset.y = SPRITE_Y
 	clear_pose()
 	_stride = 0.0
 	_bedding = BED_CROUCH if asleep else 0.0
@@ -541,8 +543,19 @@ func _animate(delta: float, pace: float, running: bool) -> void:
 			if _glance_left > 0.0:
 				look = _glance
 	look = _turning(look, delta)
-	# airborne on a running stride: the whole figure leaves the ground
-	var lift := RUN_LIFT if col == CharacterSheet.Col.RUN_A or col == CharacterSheet.Col.RUN_B else 0.0
+	# Foot contact still comes from the painted cycle. Between contacts
+	# the body follows a short arc, with a higher step in snow and water.
+	var lift := 0.0
+	var lean := 0.0
+	if pace > STILL_SPEED and _stride >= 0.0:
+		var travel := velocity.normalized()
+		lean = CharacterSheet.stride_lean(travel, _stride, running, carrying)
+		var airborne := col == CharacterSheet.Col.RUN_A or col == CharacterSheet.Col.RUN_B
+		if airborne:
+			lift = RUN_LIFT * (0.55 + 0.45 * sin(fmod(_stride, 1.0) * PI))
+		elif not carrying and _feet and _feet.high_step():
+			lift = maxf(0.0, -sin(_stride * PI)) * 1.5
+	sprite.skew = move_toward(sprite.skew, lean, delta * 0.85)
 	sprite.offset.y = SPRITE_Y - lift
 	sprite.frame = CharacterSheet.frame(sheet, look, col)
 

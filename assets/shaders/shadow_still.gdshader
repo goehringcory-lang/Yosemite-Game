@@ -9,6 +9,7 @@ shader_type canvas_item;
 
 global uniform float wind_strength;
 global uniform vec3 sun_light;
+global uniform vec2 sun_toward;
 uniform vec3 shade : source_color = vec3(0.1, 0.11, 0.22);
 uniform bool high_quality = false;
 // Penumbra filter radius in baked texture pixels (grows at low sun).
@@ -61,7 +62,17 @@ void fragment() {
 				float gap = smoothstep(0.48, 0.77, leaves);
 				float sun = smoothstep(0.0, 0.30, sun_light.r);
 				a *= mix(1.0, 1.30 - 0.97 * gap, sun);
-				shadow += vec3(0.0, 0.05, 0.12) * sun;
+				// Integrate breaks in the baked canopy toward the sun.
+				// Long pools of warm light reach into the shadow wherever
+				// the branches leave a gap. Solid structures stay opaque.
+				vec2 ray = sun_toward * 7.0 / bake_size;
+				float opening = 0.0;
+				for (int i = 1; i <= 4; i++) {
+					opening += (1.0 - texture(TEXTURE, UV + ray * float(i)).a) * 0.25;
+				}
+				float shaft = opening * sun * (0.32 + 0.68 * gap);
+				a *= 1.0 - 0.52 * shaft;
+				shadow += vec3(0.0, 0.05, 0.12) * sun + vec3(0.32, 0.20, 0.04) * shaft;
 			}
 			COLOR = vec4(shadow, a * COLOR.a);
 		}

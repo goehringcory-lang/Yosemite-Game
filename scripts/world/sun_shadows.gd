@@ -54,6 +54,8 @@ var _casters: Array[CanvasItem] = []
 ## scan), painted every frame; the rest are painted by _still_painter.
 var _movers: Array[CanvasItem] = []
 var _still: Array[CanvasItem] = []
+## Both the contact and cast passes draw the same set on each rebake.
+var _baked_casters: Array[CanvasItem] = []
 ## Where each caster stood in the region at the last scan (instance id ->
 ## Transform2D), to notice still ones that moved.
 var _placed := {}
@@ -164,6 +166,7 @@ func _process(delta: float) -> void:
 	if hq_int != _last_hq:
 		_last_hq = hq_int
 		_still_mat.set_shader_parameter("high_quality", hq)
+		queue_redraw()
 	if hq:
 		# Soften penumbra as the sun drops low; cool-cobalt shade at golden hour.
 		var low := 1.0 - clampf((Sun.height() - 6.0) / 36.0, 0.0, 1.0)
@@ -257,7 +260,9 @@ func _rebake() -> void:
 	_still_mat.set_shader_parameter("bake_size", world_size)
 	_mover_mat.set_shader_parameter("still_origin", _painted_view.position)
 	_mover_mat.set_shader_parameter("still_size", world_size)
+	_baked_casters = _visible_still()
 	_still_painter.queue_redraw()
+	queue_redraw()
 	_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
@@ -498,9 +503,40 @@ func _paint() -> void:
 ## Still shadow coverage goes into the bake's alpha. The green channel
 ## marks tree crowns for filtered sunlight, leaving roofs and cars solid.
 func _paint_still() -> void:
-	if _still_grid.is_empty():
-		_paint_casters(Transform2D.IDENTITY, _still_painter, _still, _painted_view, Color.WHITE)
+	_paint_casters(Transform2D.IDENTITY, _still_painter, _baked_casters, _painted_view, Color.WHITE)
+
+
+## Contact occlusion stays at the base even as the projected shadow turns.
+## Draw commands persist between bakes and move with this region at seams.
+## Keep this separate from the coverage mask used by moving shadows.
+func _draw() -> void:
+	if not LitSprites.active() or not _painted_view.has_area():
 		return
+	var patch := HeadlampBeam.round_texture()
+	var inverse := global_transform.affine_inverse()
+	var footprint_box := _painted_view.grow(112.0)
+	for caster in _baked_casters:
+		if not is_instance_valid(caster) or not caster.is_visible_in_tree():
+			continue
+		var rect := _rect_of(caster)
+		if rect.size.x < 20.0 or rect.size.y < 22.0:
+			continue
+		var pose := caster.get_global_transform()
+		if not footprint_box.has_point(pose.origin):
+			continue
+		var xf := inverse * pose
+		var center := xf * Vector2(rect.get_center().x, minf(rect.end.y, 1.0))
+		var width := rect.size.x * xf.x.length()
+		# The base of a tall tree occupies little of its crown width.
+		var broad := smoothstep(0.52, 1.12, rect.size.x / rect.size.y)
+		var radius := clampf(width * lerpf(0.24, 0.58, broad), 7.0, 112.0)
+		var extent := Vector2(radius, clampf(radius * 0.42, 4.0, 14.0))
+		draw_texture_rect(patch, Rect2(center - extent, extent * 2.0), false, Color(0.04, 0.04, 0.09, 0.38))
+
+
+func _visible_still() -> Array[CanvasItem]:
+	if _still_grid.is_empty():
+		return _still
 	var reg_origin := region.global_position
 	var local_view := Rect2(_painted_view.position - reg_origin, _painted_view.size).grow(_still_max_reach)
 	var cx0 := floori(local_view.position.x / STILL_CELL)
@@ -518,8 +554,7 @@ func _paint_still() -> void:
 				for caster: Variant in bucket as Array:
 					if is_instance_valid(caster):
 						visible_still.append(caster)
-	if not visible_still.is_empty():
-		_paint_casters(Transform2D.IDENTITY, _still_painter, visible_still, _painted_view, Color.WHITE)
+	return visible_still
 
 
 func _paint_casters(to_local: Transform2D, painter: Node2D, casters: Array[CanvasItem], view: Rect2, color: Color) -> void:

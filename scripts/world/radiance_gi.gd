@@ -842,5 +842,7 @@ func _draw_scene() -> void:
 		if light.has_method("gi_spot"):
 			# the headlamp: its bounce where the beam lands, not round you
 			at = light.gi_spot()
+		elif light is NightLight:
+			at += (light as NightLight).flame_offset()
 		var hdr := Color(light.color.r * gain, light.color.g * gain, light.color.b * gain, 1.0)
 		_scene_painter.draw_circle(at, r, hdr)

@@ -123,6 +123,10 @@ func test_beam_follows() -> void:
 	Input.action_release("move_right")
 	await _stand()
 	var d := lamp.direction()
+	if LitSprites.active():
+		var air := world.get_node("ValleyAir") as ValleyAir
+		var beam: Vector4 = air._mat.get_shader_parameter("beam")
+		check(air.visible and beam.z > 0.0 and air._mat.get_shader_parameter("lamp") > 0.0, "air scattering turns with the lamp")
 	check(d.x > 0.9, "walking right, the beam swings to point right (%s)" % d)
 	check(lamp.beam.gi_spot().x > player.global_position.x + 40.0, "its light lands ahead of you, not round you")
 	player.facing = Vector2i.LEFT

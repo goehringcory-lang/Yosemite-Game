@@ -25,6 +25,7 @@ var _time := 0.0
 var _anchor := Vector2.ZERO
 ## The storm in the air now, eased toward Storm.murk() (-1: not yet read).
 var _murk := -1.0
+var _lamp := 0.0
 
 
 func _ready() -> void:
@@ -65,7 +66,21 @@ func _process(delta: float) -> void:
 		# low cloud drags along the ground while it storms, and when a
 		# shower has passed the wet ground steams as the sun comes back
 		mist = maxf(mist, maxf(_murk * 0.3, steam()))
-	visible = mist > 0.01 or rays > 0.01 or veil > 0.01
+	# Scatter the actual headlamp beam through moisture, even on a
+	# clear night when this layer would otherwise be asleep.
+	var lamp := 0.0
+	if region and not region.indoors and LitSprites.active() and world.player is Player:
+		var player := world.player as Player
+		lamp = player.headlamp_level()
+		if lamp > 0.01:
+			var aim := player.headlamp_dir()
+			var start := player.global_position + Vector2(0, -30)
+			var axis := aim * Vector2(1.0, PlayerHeadlamp.SQUASH) * PlayerHeadlamp.REACH + Vector2(0, 22)
+			_mat.set_shader_parameter("beam", Vector4(start.x, start.y, axis.x, axis.y))
+	if lamp != _lamp:
+		_lamp = lamp
+		_mat.set_shader_parameter("lamp", lamp)
+	visible = mist > 0.01 or rays > 0.01 or veil > 0.01 or lamp > 0.01
 	if not visible:
 		return
 	_time += delta

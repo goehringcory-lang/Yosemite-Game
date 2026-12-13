@@ -14,6 +14,8 @@ uniform vec3 ray_color : source_color = vec3(1.0, 0.86, 0.6);
 // The way the light travels across the ground (away from the sun).
 uniform vec2 ray_dir = vec2(-1.0, -0.3);
 uniform float time = 0.0;
+uniform vec4 beam = vec4(0.0);
+uniform float lamp = 0.0;
 // A storm in the air (Storm.murk): sheets of rain sweeping across on the
 // gusts, or (veil_snow 1) the white of falling snow thickening and thinning.
 uniform float veil : hint_range(0.0, 1.0) = 0.0;
@@ -86,7 +88,15 @@ void fragment() {
 		} else {
 			// Secondary broad atmospheric beam for rich volumetric depth.
 			float broad = smoothstep(0.45, 0.85, vnoise(vec2(a / 96.0 + 7.2, time * 0.03)));
-			shaft = clamp(shaft + broad * 0.35, 0.0, 1.25);
+			// Thin fingers split and reunite as the canopy moves.
+			float twig = vnoise(vec2(a / 5.0 + sin(time * 0.65 + a * 0.04) * 0.24, along / 200.0));
+			shaft = clamp(shaft * (0.62 + twig * 0.84) + broad * 0.35, 0.0, 1.25);
+			// Pollen drifts through the lit part of the shaft only.
+			vec2 dust = (px - vec2(time * 5.0, -time * 2.5)) / 28.0;
+			vec2 seed = floor(dust);
+			vec2 spot = 0.16 + 0.68 * vec2(hash(seed), hash(seed + 34.0));
+			float speck = 1.0 - smoothstep(0.015, 0.057, distance(fract(dust), spot));
+			shaft *= 1.0 + speck * 3.2;
 		}
 		// Shafts show best through mist.
 		ray_a = shaft * rays * ((high_quality ? 0.11 : 0.065) + mist_a * 0.42);
@@ -116,5 +126,19 @@ void fragment() {
 	}
 
 	vec3 rgb = mist_color * mist_a + ray_color * ray_a + veil_color * veil_a;
+	if (lamp > 0.01) {
+		// Aim from the lens down to the pool of light on the ground.
+		vec2 axis = beam.zw;
+		vec2 rel = world - beam.xy;
+		float u = clamp(dot(rel, axis) / dot(axis, axis), 0.0, 1.0);
+		float width = 2.0 + u * 47.0;
+		float cone = 1.0 - smoothstep(0.08, 1.0, length(rel - axis * u) / width);
+		if (cone > 0.0) {
+			float fog = vnoise((px + drift) / 26.0);
+			float dust = step(0.996, hash(floor((px + vec2(time * 3.0, time * 6.0)) * 0.5)));
+			float amount = 0.065 + fog * (0.06 + mist_a * 0.4 + veil * 0.2) + dust * 0.56;
+			rgb += vec3(0.74, 0.87, 1.0) * lamp * amount * cone * (1.0 - smoothstep(0.2, 1.0, u));
+		}
+	}
 	COLOR = vec4(rgb, clamp(mist_a + veil_a, 0.0, 1.0));
 }
