@@ -150,6 +150,11 @@ func _refresh() -> void:
 
 ## Top right, under the clock, as the first day's card was.
 func _place() -> void:
+	# A wrapped line can be measured once at a too-narrow width (one word a
+	# row) and leave the card hundreds of pixels tall; settle it back to the
+	# size its text needs now.
+	if not size.is_equal_approx(get_combined_minimum_size()):
+		size = Vector2.ZERO
 	var width := get_combined_minimum_size().x
 	var below := 40.0
 	if _hud and _hud.get("clock_panel"):
