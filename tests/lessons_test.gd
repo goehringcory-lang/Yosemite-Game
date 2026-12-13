@@ -162,6 +162,20 @@ func _ready() -> void:
 	line.go()
 	await _frames(2)
 	check(Lessons.teaching("slackline", "lean"), "and comes up once you're walking")
+	check(Lessons.text_for("slackline", "lean").begins_with("[A/D]"), "the lesson uses the movement keys")
+	Settings.set_key("left", KEY_K)
+	check(Lessons.text_for("slackline", "lean").begins_with("[K/D]"), "the lesson follows a custom lean key")
+	Settings.reset_keys()
+	Settings.prompts = Settings.Prompts.GAMEPAD
+	check(Lessons.text_for("slackline", "lean").begins_with("[Stick]"), "the lesson switches to the stick")
+	Settings.prompts = Settings.Prompts.KEYBOARD
+	line.state.progress = 0.5
+	line.state.lean = 0.0
+	check(line.state.can_trick() and not line._offer_trick(), "the balance lesson has priority over tricks")
+	Lessons.skip()
+	check(line._offer_trick(), "a steady walker can see the trick after the lesson")
+	line.state.lean = 0.9
+	check(not line._offer_trick(), "a wobble clears the trick suggestion")
 	line.leave()
 	await _frames(2)
 	check(Lessons.current() == "", "leaving the lines ends it for now")

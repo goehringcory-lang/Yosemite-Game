@@ -225,14 +225,9 @@ func _build() -> void:
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# signposts keep off it (Wayfinding._keep_clear)
 	_card.add_to_group("hud_keep_clear")
-	var style := MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0)
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
-	_card.add_theme_stylebox_override("panel", style)
+	_card.add_theme_stylebox_override("panel", MenuInput.card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 1)
+	rows.add_theme_constant_override("separation", 2)
 	_card.add_child(rows)
 	var title := Label.new()
 	_title = title
@@ -241,6 +236,7 @@ func _build() -> void:
 	title.add_theme_color_override("font_color", HEADING)
 	rows.add_child(title)
 	_line = ButtonHints.new()
+	_line.add_theme_font_size_override("font_size", 11)
 	rows.add_child(_line)
 	_card.modulate.a = 0.0
 	hud.add_overlay(_card)
@@ -517,7 +513,7 @@ func _candidates(region: Region, id: String) -> Array:
 func _shown() -> bool:
 	var world := get_parent()
 	var hud := _get_hud()
-	if not Settings.tips or hud == null or hud.is_covered() or get_tree().paused:
+	if not Settings.tips or hud == null or hud.guidance_blocked() or get_tree().paused:
 		return false
 	if world and world.get("_busy"):
 		return false

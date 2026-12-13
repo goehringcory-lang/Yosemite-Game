@@ -45,9 +45,9 @@ const LESSONS := {
 		{"id": "speed", "kb": "[Up] Tuck to go faster, [Down] to slow", "pad": "[Stick] Up to tuck, down to slow"},
 		{"id": "flow", "kb": "Link turns in a rhythm to build flow", "pad": "Link turns in a rhythm to build flow"},
 	]},
-	"slackline": {"title": "Slackline", "where": "top", "stat": "slackline_crossings", "veteran": 2, "y": 78.0, "steps": [
-		{"id": "lean", "kb": "Tipping? [Left/Right] Lean the other way", "pad": "Tipping? [Stick] Lean the other way"},
-		{"id": "trick", "kb": "Steady? [E] Try the trick when it shows", "pad": "Steady? [A] Try the trick when it shows"},
+	"slackline": {"title": "Slackline", "where": "top", "stat": "slackline_crossings", "veteran": 2, "y": 56.0, "steps": [
+		{"id": "lean", "kb": "[Left/Right] Lean against the tip", "pad": "[Stick] Lean against the tip"},
+		{"id": "trick", "kb": "[E] Try a trick while steady", "pad": "[A] Try a trick while steady"},
 	]},
 	"volleyball": {"title": "Volleyball", "where": "top", "stat": "", "veteran": 0, "y": 40.0, "steps": [
 		{"id": "serve", "kb": "[E] Serve it over the net", "pad": "[A] Serve it over the net"},
@@ -307,7 +307,11 @@ func _step_data(step_id: String) -> Dictionary:
 func text_for(id: String, step_id: String) -> String:
 	for s: Dictionary in LESSONS.get(id, {}).get("steps", []):
 		if s.id == step_id:
-			return MenuInput.button(get_tree(), s.kb, s.pad)
+			var text := MenuInput.button(get_tree(), s.kb, s.pad)
+			if id == "slackline" and step_id == "lean" and "[Left/Right]" in text:
+				var keys := "%s/%s" % [Settings.key_label(Settings.key_for("left")), Settings.key_label(Settings.key_for("right"))]
+				return text.replace("Left/Right", keys)
+			return text
 	return ""
 
 
@@ -330,7 +334,7 @@ func _visible() -> bool:
 		var hud := _hud()
 		if hud == null:
 			return false
-		if hud.is_covered():
+		if hud.guidance_blocked():
 			return false
 		var first_day := get_tree().get_first_node_in_group("first_day")
 		if first_day and first_day.current() != "" and first_day._shown():
@@ -444,14 +448,9 @@ func _build() -> void:
 	_card = PanelContainer.new()
 	_card.name = "LessonCard"
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0)
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
-	_card.add_theme_stylebox_override("panel", style)
+	_card.add_theme_stylebox_override("panel", MenuInput.card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 1)
+	rows.add_theme_constant_override("separation", 2)
 	_card.add_child(rows)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
@@ -466,6 +465,7 @@ func _build() -> void:
 	_skip.add_theme_color_override("font_color", NOTE_COLOR)
 	head.add_child(_skip)
 	_line = ButtonHints.new()
+	_line.add_theme_font_size_override("font_size", 11)
 	rows.add_child(_line)
 	_note = Label.new()
 	_note.add_theme_font_size_override("font_size", 8)

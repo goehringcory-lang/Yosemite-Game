@@ -161,8 +161,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 	MapFog.walk(world.region, world.region.to_local(world.player.global_position))
 	check(MapFog.visited.has("glacier_point") and MapFog.tally("glacier_point").x == 1, "walking in counts it")
-	check(MapFog.tally_line("glacier_point").begins_with("Area 1 of %d in Glacier Point" % MapFog.tally("glacier_point").y), "the title card says so (%s)" % MapFog.tally_line("glacier_point"))
-	check(world.hud.arrival_title._note == MapFog.tally_line("glacier_point"), "under the area's name")
+	check(MapFog.tally_line("glacier_point").begins_with("Area 1 of %d in Glacier Point" % MapFog.tally("glacier_point").y), "the tally says so (%s)" % MapFog.tally_line("glacier_point"))
+	check(world.hud.arrival_title._title == "Glacier Point" and world.hud.arrival_title._note.is_empty(), "the title leaves routine counts on the map")
 	for id in MapFog.tally_areas("el_portal"):
 		MapFog.visited[id] = {"name": id, "hub": "el_portal", "lonlat": [0, 0]}
 	check(MapFog.tally_line(MapFog.tally_areas("el_portal")[0]) == "Every area of El Portal explored", "and when a part of the park is done")

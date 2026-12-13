@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 	var hud := _hud
 	var world := _world
 	# with the Compass on, its strip carries these marks instead
-	var shown: bool = Settings.wayfinding and not Compass.active() and world != null and hud != null and not hud.is_covered() \
+	var shown: bool = Settings.wayfinding and not Compass.active() and world != null and hud != null and not hud.guidance_blocked() \
 			and _outdoors(world) and not _hud_talking(hud)
 	var prev_alpha := _alpha
 	_alpha = move_toward(_alpha, 1.0 if shown else 0.0, delta * 3.0)
@@ -118,7 +118,7 @@ func _process(delta: float) -> void:
 ## The place name, a card or a message is up: the signs step back so the
 ## screen doesn't fill with words, and come back once it's quiet.
 static func _hud_talking(hud: Node) -> bool:
-	return hud.location_panel.modulate.a > 0.05 or hud.toasts.count() > 0 \
+	return hud.location_panel.modulate.a > 0.05 or hud.toasts.count() > 0 or hud.discovery_visible() \
 			or (hud.message_label.visible and hud.message_label.modulate.a > 0.05)
 
 

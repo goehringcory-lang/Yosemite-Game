@@ -1,8 +1,8 @@
 extends Node
 ## Exploring the park: every named place outdoors (each area, and the spots
 ## named inside it, like Sentinel Beach or the Yosemite Medical Clinic) is
-## undiscovered until you first walk into it. The first time, a card says so
-## with the tally ("Discovered: Sentinel Beach, 12 of 140"), the Valley's area
+## undiscovered until you first walk into it. On that first visit the
+## HUD names the place, the Valley's area
 ## map turns its "?" into the place's name, and the Logbook counts it.
 ##
 ## From a high lookout (VIEWPOINTS: Tunnel View, Glacier Point, Half Dome's

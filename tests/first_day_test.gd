@@ -38,7 +38,9 @@ func _ready() -> void:
 	Settings.prompts = Settings.Prompts.KEYBOARD
 	check(guide._card != null and guide._card.modulate.a >= 0.0, "the card is built under the clock")
 
-	# walking marks "walk"
+	world.hud.show_arrival("Lamon Homestead", "Yosemite Valley")
+	check(not guide._shown(), "the first lesson waits for the arrival title")
+	# walking marks "walk" even while the card is hidden
 	Input.action_press("move_left")
 	await _seconds(1.5)
 	Input.action_release("move_left")

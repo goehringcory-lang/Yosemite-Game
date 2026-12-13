@@ -39,21 +39,16 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# signposts and the pointer card keep off it (Wayfinding, Tracker)
 	add_to_group("hud_keep_clear")
-	var style := MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0)
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", MenuInput.card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 1)
+	rows.add_theme_constant_override("separation", 2)
 	add_child(rows)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 8)
 	_title.add_theme_color_override("font_color", HEADING)
 	rows.add_child(_title)
 	_line = Label.new()
-	_line.add_theme_font_size_override("font_size", 8)
+	_line.add_theme_font_size_override("font_size", 10)
 	rows.add_child(_line)
 	modulate.a = 0.0
 	QuestLog.changed.connect(_soon)
@@ -84,7 +79,7 @@ func _process(delta: float) -> void:
 
 ## True while nothing else has the corner or the screen.
 func _may_show() -> bool:
-	if not Settings.wayfinding or _hud == null or _world == null or _hud.is_covered():
+	if not Settings.wayfinding or _hud == null or _world == null or _hud.guidance_blocked():
 		return false
 	if _world.get("player") == null:
 		return false
@@ -155,6 +150,11 @@ func _refresh() -> void:
 
 ## Top right, under the clock, as the first day's card was.
 func _place() -> void:
+	# A wrapped line can be measured once at a too-narrow width (one word a
+	# row) and leave the card hundreds of pixels tall; settle it back to the
+	# size its text needs now.
+	if not size.is_equal_approx(get_combined_minimum_size()):
+		size = Vector2.ZERO
 	var width := get_combined_minimum_size().x
 	var below := 40.0
 	if _hud and _hud.get("clock_panel"):
