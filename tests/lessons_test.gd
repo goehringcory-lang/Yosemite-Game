@@ -273,11 +273,18 @@ func _frames(n: int) -> void:
 
 
 ## Waits until [param done] is true, or [param most] seconds.
+## A frame counts for a tenth of a second at most: this wakes on
+## process_frame, before Lessons' own _process, so one long frame on a slow
+## machine (at 4x time) used the whole wait up before Lessons saw it, and
+## "then it goes" failed with the card about to go (CI, after #462).
 func _until(done: Callable, most: float) -> void:
 	var left := most
 	while left > 0.0 and not done.call():
 		await get_tree().process_frame
-		left -= get_process_delta_time()
+		left -= minf(get_process_delta_time(), 0.1)
+	# let everything else run the frame this woke on
+	if not done.call():
+		await get_tree().process_frame
 
 
 func _seconds(s: float) -> void:

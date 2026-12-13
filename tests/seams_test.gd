@@ -662,6 +662,18 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	var faded := false
 	var stopped := false
 	var jump := 0.0
+	# The view's move and the share step are measured against the player's
+	# own walk over the same frames: on a slow machine a frame holds more
+	# physics ticks, so everything goes further in one frame without anything
+	# jumping (CI saw the view go 40-59 px, and the share step 0.11, with no
+	# change in the view's lag on the player).
+	# How far the hand-over moves the player on the map, beyond its own walk
+	# over those frames (velocity x ticks).
+	var moved := 0.0
+	# Most the share can change for the player's walk in the crossing frame
+	# (the steepest the blend gets, SEAM_BLEND: 1.5 / blend of a half share
+	# per pixel), on top of a little.
+	var share_most := 0.1
 	var crossed := false
 	# How far the view lags the player, and how much that changes from one
 	# frame to the next walking along before the seam, and over it.
@@ -678,6 +690,8 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	Input.action_press(action)
 	for i in 900:
 		var before: Vector2 = camera.get_screen_center_position()
+		var player_before: Vector2 = player.global_position
+		var ticks_before := Engine.get_physics_frames()
 		var was: String = world.region.region_id
 		var woods_at: Vector2 = world.backdrop.position
 		var woods: Array = world.backdrop._under.duplicate()
@@ -690,11 +704,21 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 			woods_moved = (world.backdrop.position - (woods_at + shift)).length()
 			woods_same = world.backdrop._under == woods
 			share_step = absf(world.seam_share() - share_was)
+			share_most = 0.07 + 0.75 / world.SEAM_BLEND * (player.global_position - (player_before + shift)).length()
 			# The camera hands over as this frame is drawn (after this
 			# signal), so look a frame on: two frames' steps, in its new
 			# pixels.
 			await get_tree().process_frame
-			jump = (camera.get_screen_center_position() - (before + shift)).length()
+			var walk: Vector2 = player.global_position - (player_before + shift)
+			var view_move: Vector2 = camera.get_screen_center_position() - (before + shift)
+			var ahead := walk.normalized() if walk.length() > 0.5 else Vector2.ZERO
+			var along := view_move.dot(ahead)
+			# how far the view goes back against the way the player walked,
+			# past where the player got to, or off to the side of its line
+			# (a view still easing off sideways goes further in a longer
+			# frame, so a fifth of the walk is allowed on top there)
+			jump = maxf(absf(view_move.cross(ahead)) - 0.2 * walk.length(), maxf(-along, along - walk.length())) if ahead != Vector2.ZERO else view_move.length()
+			moved = (walk - player.velocity * get_physics_process_delta_time() * float(Engine.get_physics_frames() - ticks_before)).length()
 			# the camera's lag on the player carries over (two frames on)
 			lurch = (_lag - lag).length()
 			# walk on a little way into the new region
@@ -712,9 +736,10 @@ func _walk_across(world: Node, action: String, into: String) -> void:
 	check(crossed and world.region.region_id == into, "%s: walking on leads into %s" % [from, into])
 	check(not faded, "%s -> %s: no fade" % [from, into])
 	check(not stopped, "%s -> %s: the player never stops and the clock runs on" % [from, into])
-	check(jump < 24.0, "%s -> %s: the view doesn't jump over the seam (%.1f px)" % [from, into, jump])
+	check(jump < 24.0, "%s -> %s: the view doesn't jump over the seam (%.1f px beyond the player's own walk)" % [from, into, jump])
+	check(moved < 12.0, "%s -> %s: the hand-over doesn't move the player on the map (%.1f px)" % [from, into, moved])
 	check(woods_moved < 0.5 and woods_same, "%s -> %s: the woods past the maps move with them and don't change (%.1f px off)" % [from, into, woods_moved])
-	check(share_step < 0.1, "%s -> %s: the next area's share of the mist and air doesn't jump (%.2f)" % [from, into, share_step])
+	check(share_step < share_most, "%s -> %s: the next area's share of the mist and air doesn't jump (%.2f, up to %.2f for the walk)" % [from, into, share_step, share_most])
 	check(lurch < 2.0 * settled + 3.0, "%s -> %s: the view glides on without a lurch (its lag on the player changes by %.1f px over the seam, up to %.1f over two frames before)" % [from, into, lurch, settled])
 	check(player.get_parent() == world.region.entities and world.region.position == Vector2.ZERO,
 			"%s: the player is in its Entities and it sits at the origin" % into)
