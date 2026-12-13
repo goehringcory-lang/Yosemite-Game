@@ -218,6 +218,8 @@ func _ready() -> void:
 	add_child(HappeningField.new())
 	# people met on the trail out in the wilderness, and trail tales' people
 	add_child(TrailTaleField.new())
+	# hikers, backpackers and runners passing you on the trails
+	add_child(TrailPassers.new())
 	# HUFF crew's secret off-trail forest party after 10 PM
 	add_child(HuffPartyField.new())
 	# the High Sierra Camps dressed for their summer festivals
