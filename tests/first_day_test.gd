@@ -154,10 +154,41 @@ func _ready() -> void:
 		guide.mark(id)
 	await _seconds(1.5)
 	check(guide.is_over() and guide.current() == "", "once every lesson is done the guide is over")
+	await _check_objective_card(world.hud)
 
 	SaveManager.delete_save()
 	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
 	get_tree().quit(failures)
+
+
+## After the lessons, the quest card gets the corner only briefly.
+func _check_objective_card(hud: HUD) -> void:
+	var card := hud.find_child("ObjectiveLine", true, false) as ObjectiveLine
+	Settings.wayfinding = true
+	hud.show_info("Trail sign", "Camp 4", false)
+	# Between quests, the story points to Tabuce before Warren will take you on.
+	MapFog.untrack()
+	QuestLog.active.clear()
+	for quest: QuestData in QuestLog.QUESTS:
+		if quest.id == "harding_summit":
+			break
+		if quest.main_line and not QuestLog.is_completed(quest.id):
+			QuestLog.completed.append(quest.id)
+	QuestLog.changed.emit()
+	await _seconds(ObjectiveLine.HOLD + 0.5)
+	check(card.modulate.a == 0.0, "a new objective waits while reading a sign")
+	hud.hide_info()
+	await _seconds(0.6)
+	check(card.modulate.a == 1.0 and card._title.text == "The Nose", "the quest card gets its reading time after the sign closes")
+	await _seconds(ObjectiveLine.HOLD)
+	check(card.modulate.a == 0.0, "the quest card fades while the same objective is still current")
+	QuestLog.changed.emit()
+	await _seconds(0.6)
+	check(card.modulate.a == 0.0, "an unchanged objective stays hidden after a log refresh")
+	QuestLog.completed.append("tabuce_acorns")
+	QuestLog.changed.emit()
+	await _seconds(0.6)
+	check(card.modulate.a == 1.0 and card._title.text == "The Nose", "a new step under the same title brings the card back")
 
 
 func _frames(n: int) -> void:
