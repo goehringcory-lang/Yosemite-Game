@@ -41,6 +41,9 @@ const MIN_WAY := 640.0
 ## they step aside while passing you.
 const KEEP_RIGHT := 5.0
 const STEP_ASIDE := 7.0
+## Seconds after arriving in an area, or crossing a seam, before anyone new
+## comes along (while the area is still being set up).
+const SETTLE_WAIT := 3.0
 ## The trail's tiles they look through at most, out from you.
 const MAX_CELLS := 9000
 
@@ -370,6 +373,8 @@ func _view() -> Rect2:
 ## which moved with the world, and walk on out of sight.
 func _on_seam_crossed(_shift: Vector2) -> void:
 	_last_region = _region()
+	# the next area is being set up just now: nobody new for a moment
+	_wait = maxf(_wait, SETTLE_WAIT)
 
 
 func _process(delta: float) -> void:
@@ -379,7 +384,7 @@ func _process(delta: float) -> void:
 		_last_region = region
 		_clear()
 		if region:
-			_wait = _first_wait(region.region_id)
+			_wait = maxf(_first_wait(region.region_id), SETTLE_WAIT)
 	_retire()
 	if not enabled or region == null or region.indoors:
 		return

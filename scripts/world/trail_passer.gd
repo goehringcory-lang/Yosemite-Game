@@ -114,7 +114,8 @@ func _physics_process(delta: float) -> void:
 		if leader.resting or leader._talking or leader._paused > 0.0:
 			_halt_walk()
 			return
-		var want := leader.along - GAP * place
+		# (and on to the end of the way, once the leader's there)
+		var want := length if leader.at_end() else leader.along - GAP * place
 		var go := clampf(want - along, 0.0, speed * 1.5 * delta)
 		if go <= 0.01:
 			_halt_walk()
