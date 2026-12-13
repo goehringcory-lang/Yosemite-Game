@@ -72,7 +72,7 @@ func _ready() -> void:
 	# runs of one renderer. The forage is placed from a fixed seed instead.
 	if OS.get_environment("SHOT_CRITTERS") != "1":
 		for child in world.get_children():
-			if child is Critters or child is Wanderers:
+			if child is Critters or child is Wanderers or child is TrailPassers:
 				child.process_mode = Node.PROCESS_MODE_DISABLED
 				child.visible = false
 	GameClock.season = int(_env("SHOT_SEASON", "1"))

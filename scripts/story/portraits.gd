@@ -88,6 +88,20 @@ static func for_speaker(speaker: String, mood := "neutral", frame := 0) -> Textu
 	return _cache[key]
 
 
+## Lends [param speaker] the face [param portrait] (a portrait's name under
+## PORTRAIT_DIR, or "" for none) while someone with no face of their own
+## talks: the people you pass on the trail (TrailPasser), who share a
+## name like "Backpacker". Returns the face they had, to give back after.
+static func lend(speaker: String, portrait: String) -> String:
+	_ensure_index()
+	var had: String = _names.get(speaker, "")
+	if portrait == "":
+		_names.erase(speaker)
+	else:
+		_names[speaker] = portrait
+	return had
+
+
 ## Where [param mood]'s face ([param frame]) is on a strip [param width] by
 ## [param height]: faces are square, as tall as the strip; a strip of all the
 ## moods and frames, of the first four moods, or of one face.
