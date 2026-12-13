@@ -59,7 +59,7 @@ static func make(info: Dictionary, at_camp: String) -> CampLifePerson:
 		data = CharacterData.new()
 		data.id = info.id
 		data.display_name = info.name if info.kind == "guest" else "%s (camp crew)" % info.name
-		data.affiliation = "High Sierra Camp guest" if info.kind == "guest" else "High Sierra Camps crew"
+		data.affiliation = str(info.get("affiliation", "High Sierra Camp guest" if info.kind == "guest" else "High Sierra Camps crew"))
 		data.bio = "An invented person."
 		data.sprite_sheet = _sheet(info.sheet)
 		if data.sprite_sheet == null:

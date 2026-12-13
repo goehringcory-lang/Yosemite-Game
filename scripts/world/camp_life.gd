@@ -155,6 +155,7 @@ const SPOTS := {
 	"fire": ["", Vector2.ZERO, "ring", Vector2(50, 0)],
 	"crew_fire": ["", Vector2.ZERO, "ring", Vector2(CREW_RING, 0)],
 	"scenic": ["", Vector2.ZERO, "ring", Vector2(30, 0)],
+	"bp": ["", Vector2.ZERO, "ring", Vector2(30, 0)],
 }
 ## Per camp, a games spot that suits it better.
 const GAMES_AT := {"vogelsang": ["dining_tent", Vector2(110, 90)], "merced_lake": ["kitchen", Vector2(-40, 150)]}
@@ -359,6 +360,145 @@ const VOGELSANG_FIRE := ["No fires up here, we're too high. So it's a lantern, a
 	"Above the wood line, no campfire. We just lie back on the slab and count satellites.",
 	"Cold up here at night, even in August. Grab a blanket and a beer."]
 
+## Out of the camps' season, while Tioga Road is open (early summer before a
+## camp opens, and the fall after it closes), the camp's crew and guests are
+## gone but the area isn't empty: backpackers use the backpackers' camp
+## beside it (tents, stoves, filtering water at the creek), through-hikers
+## on the PCT (Glen Aulin) and JMT (Sunrise) stop for lunch and walk on, and
+## for CLOSING_DAYS after the camps close the crew are still there striking
+## camp. Fewer as fall goes on (LATE_FALL). No fires out of season, no
+## meals: backpackers cook on their own stoves.
+## The backpackers' camp in each camp's area: an Entities node, or for
+## Vogelsang (none mapped) a scenic place and an offset from it.
+const BACKPACKERS := {"glen_aulin": ["BackpackersFireRing", Vector2.ZERO], "may_lake": ["MayLakeBackpackersCamp", Vector2.ZERO],
+	"sunrise": ["SunriseBackpackersCamp", Vector2.ZERO], "merced_lake": ["MercedLakeBackpackersCamp", Vector2.ZERO],
+	"vogelsang": ["boothe_lake", Vector2(-60, -40)]}
+## Long trails through a camp's area, for the through-hikers who pass.
+const THROUGH := {"glen_aulin": "PCT", "sunrise": "JMT"}
+## Days after the camps close that the crew are still striking camp.
+const CLOSING_DAYS := 4
+## From this fall day on, fewer come through: the high country's emptying.
+const LATE_FALL := 18
+## Backpackers' tents set round their camp, from this far off its middle
+## (the player's own tent site is the middle).
+const BP_TENT_RING := 84.0
+const BP_TENTS := [preload("res://assets/sprites/buildings/camp4_tent_dome_0.png"),
+	preload("res://assets/sprites/buildings/camp4_tent_dome_1.png"),
+	preload("res://assets/sprites/buildings/camp4_tent_dome_2.png"),
+	preload("res://assets/sprites/buildings/camp4_tent_dome_3.png")]
+const TERRAIN := preload("res://scripts/world/terrain.gd")
+const BP_NAMES := ["Priya", "Jonah", "Mei", "Eli", "Sage", "Marco", "Tess", "Kofi", "Wren", "Dale", "Inga", "Ruben"]
+## How many backpackers through a day out of season: [kind, count].
+const BP_MIX := [["bp_leaving", 3], ["bp_layover", 2], ["bp_passing", 3], ["bp_arriving", 3]]
+const BP_DAYS := {
+	# camped here last night, on their way after breakfast on the stove
+	"bp_leaving": [
+		["6:10", "appear", "bp_tent", "stretch", "bp_morning"],
+		["6:40", "go", "bp_tent", "stir", "bp_stove"],
+		["7:45", "go", "bp_tent", "pack", "bp_packing"],
+		["8:30", "leave", "leave", "pack", "bp_leaving"],
+	],
+	# a day off at the lake or the creek
+	"bp_layover": [
+		["7:00", "appear", "bp_tent", "stretch", "bp_morning"],
+		["7:20", "go", "bp_tent", "stir", "bp_stove"],
+		["9:10", "go", "scenic", "read", "bp_layover"],
+		["12:30", "go", "lunch", "eat", "bp_lunch"],
+		["14:30", "go", "lunch", "sit", "bp_layover"],
+		["17:40", "go", "bp_tent", "stir", "bp_supper"],
+		["19:00", "go", "bp", "sit", "bp_evening"],
+		["20:50", "leave", "bp_tent", "", "bp_bed"],
+	],
+	# through for a rest on the dining tent's rocks, a snack and water, and
+	# on (staggered from mid-morning through the afternoon, BP_PASS_EVERY)
+	"bp_passing": [
+		["9:15", "appear", "arrive", "pack", "bp_passing"],
+		["9:15", "go", "lunch", "eat_pack", "bp_passing_lunch"],
+		["10:35", "leave", "leave", "pack", "bp_passing_on"],
+	],
+	# in for the night through the afternoon
+	"bp_arriving": [
+		["15:30", "appear", "arrive", "pack", "bp_arriving"],
+		["15:30", "go", "bp_tent", "unpack", "bp_pitching"],
+		["16:30", "go", "scenic", "sit", "bp_filtering"],
+		["17:50", "go", "bp_tent", "stir", "bp_supper"],
+		["19:10", "go", "bp", "sit", "bp_evening"],
+		["20:55", "leave", "bp_tent", "", "bp_bed"],
+	],
+}
+const BP_ARRIVE_EVERY := 55
+const BP_LEAVE_EVERY := 30
+const BP_PASS_EVERY := 125
+## The crew striking camp after it closes: canvas down, mattresses stacked,
+## the water lines drained, all of it loaded for the mules.
+const CLOSING_DAY := [
+	["6:50", "appear", "kitchen", "mug", "closing_morning"],
+	["7:40", "go", "tent", "haul", "closing"],
+	["10:30", "go", "corral", "haul", "closing_mules"],
+	["12:10", "go", "lunch", "eat", "closing_lunch"],
+	["13:00", "go", "tent", "haul", "closing"],
+	["16:20", "go", "kitchen", "stir", "closing_supper"],
+	["17:40", "go", "dining", "eat", "closing_supper"],
+	["19:15", "go", "games", "cards", "closing_evening"],
+	["21:10", "leave", "kitchen", "lamp", "night"],
+]
+const BP_LINES := {
+	"bp_morning": ["Frost on the tent fly this morning. Worth it for the stars.",
+		"Up before the sun. My stove and I have an arrangement."],
+	"bp_stove": ["Oatmeal and instant coffee. Backpacker gourmet.",
+		"Stove's going. Water boils slow up here, so I wait slow too."],
+	"bp_packing": ["Bear can's always the last thing in and the first thing out.",
+		"Tent's wet with dew. It'll dry on top of my pack."],
+	"bp_leaving": ["Off up the trail. Good camping, neighbor!",
+		"Long day ahead. The map says the next lake's worth it."],
+	"bp_layover": ["Zero day. My feet asked nicely.",
+		"I've been reading the same page for an hour. The water keeps interrupting."],
+	"bp_lunch": ["Tortilla, peanut butter, a view. Trail lunch.",
+		"Lunch on a warm rock. That's the whole plan."],
+	"bp_passing": ["Just through. Filling water and on to the next camp.",
+		"Passing by. Every mile up here's a good one."],
+	"bp_passing_lunch": ["Lunch stop. I've got a schedule and the schedule says snacks.",
+		"Taking my shoes off for twenty minutes. Best twenty minutes of the day."],
+	"bp_passing_on": ["Onward! Happy trails.",
+		"See you down the trail, maybe."],
+	"bp_arriving": ["Made it to camp. Is that spot by the rocks taken?",
+		"Long climb in. Tent first, then food, then nothing."],
+	"bp_pitching": ["Tent up, pad out, bear can over by the rocks. Home.",
+		"Pitching camp. Flat spot, soft duff, no roots. Jackpot."],
+	"bp_filtering": ["Filtering water. Clearest creek I've ever seen and I still filter it.",
+		"Pump, pump, pump. Two liters for supper, one for the morning."],
+	"bp_supper": ["Freeze-dried lasagna. Tastes like a feast up here.",
+		"Supper on the stove. The marmots are taking notes."],
+	"bp_evening": ["No fires this time of year, so we sit and watch the stars instead.",
+		"Quiet up here with the camp closed. Just us and the creek."],
+	"bp_bed": ["Headlamp off. Night, neighbor.",
+		"Bed. The cold comes in fast once the sun's gone."],
+}
+## Extra words for a through-hiker on a long trail (THROUGH), by trail.
+const THROUGH_LINES := {
+	"PCT": ["Walking from Mexico to Canada. This is the prettiest stretch so far.",
+		"PCT. Glen Aulin's on my list of best camps. I can see why."],
+	"JMT": ["On the JMT, Yosemite to Whitney. Two hundred miles to go.",
+		"JMT hiker. Cathedral Pass this morning, and I'm still grinning."],
+}
+const CLOSING_TALK := {
+	"closing_morning": ["Camp's closed for the season. We're the last ones out.",
+		"Last week of the season. Coffee first, then we take it all down."],
+	"closing": ["Canvas off, frames stay. The snow'd tear the tents to bits.",
+		"Mattresses stacked, stoves drained. Winter gets nothing to chew on.",
+		"Every pot, every blanket goes down on a mule. Then the snow can have it."],
+	"closing_mules": ["String comes up empty and goes down full. Load it right or Hank tells you about it.",
+		"Boxes for the mules. Label everything, or nobody finds it next June."],
+	"closing_lunch": ["Lunch on the porch. No guests to cook for, so it's sandwiches.",
+		"Quiet without the guests. I miss the noise, a little."],
+	"closing_supper": ["Last suppers. We eat whatever's left in the kitchen. Tonight that's pancakes.",
+		"No more family style. Just us at one table."],
+	"closing_evening": ["Cards on the last nights. Loser drains the water lines.",
+		"One more night up here. Then it's the long walk out."],
+	"night": ["Bed. The coffee doesn't make itself.",
+		"Night! Watch your step, the granite's darker than it looks."],
+}
+
 ## Off for a "before" picture (tools/shots/camp_life_shot).
 static var enabled := true
 
@@ -405,10 +545,15 @@ func _process(delta: float) -> void:
 ## What [param camp]'s day looks like now: "" (nobody about: the camp's not
 ## open), else "<camp>:<date>:<day kind>", day kind "day", "festival" (the
 ## evening is the festival's), "after" (the crew are at an after-party) or
-## "wet" (in from the rain at night). A change rebuilds the day.
+## "wet" (in from the rain at night); out of season "closed" (backpackers
+## only) or "closing" (backpackers and the crew striking camp). A change
+## rebuilds the day.
 static func state_for(camp: String) -> String:
-	if camp == "" or not HighSierraCamps.has_camp(camp) or HighSierraCamps.phase(camp) != HighSierraCamps.OPEN:
+	if camp == "" or not HighSierraCamps.has_camp(camp):
 		return ""
+	if HighSierraCamps.phase(camp) != HighSierraCamps.OPEN:
+		var off := off_season(camp)
+		return "" if off == "" else "%s:%d:%d:%d:%s" % [camp, GameClock.year, GameClock.season, GameClock.day, off]
 	var kind := "day"
 	if CampFestivalSite.state_for(camp) != "":
 		kind = "festival"
@@ -417,6 +562,18 @@ static func state_for(camp: String) -> String:
 	elif Weather.today().get("rain", 0.0) > RAIN_IN:
 		kind = "wet"
 	return "%s:%d:%d:%d:%s" % [camp, GameClock.year, GameClock.season, GameClock.day, kind]
+
+
+## Out of [param camp]'s season today: "closing" (the CLOSING_DAYS after the
+## camps close), "closed" (otherwise, while Tioga Road's open and people can
+## walk in), or "" (the high country's snowed in, or the camp's open).
+static func off_season(camp: String) -> String:
+	if HighSierraCamps.phase(camp) == HighSierraCamps.OPEN or not Park.is_open("tioga_road"):
+		return ""
+	var shut: Array = HighSierraCamps.closes()
+	if GameClock.season == shut[0] and GameClock.day > int(shut[1]) and GameClock.day <= int(shut[1]) + CLOSING_DAYS:
+		return "closing"
+	return "closed"
 
 
 ## Puts out (or changes, or takes away) the people for the camp here.
@@ -458,6 +615,8 @@ static func roster(camp: String, kind: String) -> Array:
 	var out := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s:%d:%d:%d" % [camp, GameClock.year, GameClock.season, GameClock.day])
+	if kind in ["closed", "closing"]:
+		return _off_roster(camp, kind, rng)
 	# who's in camp today: a shuffle of the guests
 	var order := range(GUESTS.size())
 	for i in range(order.size() - 1, 0, -1):
@@ -503,6 +662,84 @@ static func roster(camp: String, kind: String) -> Array:
 				"sheet": "", "bare": "", "tent": 0, "steps": _steps(NAMED_NIGHT, rng), "lines": CREW_TALK})
 	for person: Dictionary in out:
 		person.steps = _for_kind(person.steps, person.kind, kind)
+	return out
+
+
+## Out of season (state_for "closed"/"closing"): backpackers at the
+## backpackers' camp, through-hikers passing on a long trail, and while it's
+## "closing" the camp's four crew striking camp.
+static func _off_roster(camp: String, kind: String, rng: RandomNumberGenerator) -> Array:
+	var out := []
+	var late := GameClock.season == GameClock.Season.FALL and GameClock.day >= LATE_FALL
+	var quiet := camp in ["merced_lake", "vogelsang"]
+	var names := range(BP_NAMES.size())
+	var looks := range(GUESTS.size())
+	for list: Array in [names, looks]:
+		for i in range(list.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var t: int = list[i]
+			list[i] = list[j]
+			list[j] = t
+	var n := 0
+	var tent := 0
+	for mix: Array in BP_MIX:
+		var count := int(mix[1])
+		if mix[0] == "bp_passing" and THROUGH.has(camp):
+			count += 2
+		if late:
+			count = count / 2 if mix[0] != "bp_passing" else maxi(1, count - 1)
+		if quiet and mix[0] in ["bp_arriving", "bp_leaving"]:
+			count = maxi(count - 1, 0 if late else 1)
+		for k in count:
+			var look: int = looks[n % looks.size()]
+			var who: String = BP_NAMES[names[n % names.size()]]
+			n += 1
+			var steps := _steps(BP_DAYS[mix[0]], rng)
+			var every: int = {"bp_leaving": BP_LEAVE_EVERY, "bp_arriving": BP_ARRIVE_EVERY, "bp_passing": BP_PASS_EVERY}.get(mix[0], 0)
+			if every != 0 and k > 0:
+				for s: Dictionary in steps:
+					if mix[0] != "bp_leaving" or s.what == "leave":
+						s.at += k * every
+			var lines: Dictionary = BP_LINES
+			if mix[0] == "bp_passing" and THROUGH.has(camp):
+				lines = BP_LINES.duplicate()
+				lines["bp_passing_lunch"] = THROUGH_LINES[THROUGH[camp]]
+			out.append({"id": "camp_backpacker_%s_%d" % [mix[0], k], "name": who, "kind": "guest", "affiliation": "Backpacker",
+				"sheet": SHEET_DIR + "guest_%d.png" % look, "bare": SHEET_DIR + "guest_%d_bare.png" % look,
+				"tent": tent, "steps": steps, "lines": lines})
+			if mix[0] != "bp_passing":
+				tent += 1
+	if kind == "closing":
+		var crew: Array = CREW.get(camp, [])
+		for i in crew.size():
+			out.append({"id": "camp_crew_%s_%d" % [camp, i], "name": crew[i][0], "kind": "crew",
+				"sheet": SHEET_DIR + "crew_%d.png" % int(crew[i][1]), "bare": "",
+				"tent": i * 3 + 1, "steps": _steps(CLOSING_DAY, rng), "lines": CLOSING_TALK})
+	if Weather.today().get("rain", 0.0) > RAIN_IN:
+		for person: Dictionary in out:
+			person.steps = _for_kind(person.steps, "guest", "wet")
+	return out
+
+
+## When each backpackers' tent in a roster is up, [from, to] in minutes by
+## tent: struck as its owner packs to leave, pitched as a new one comes in,
+## up all day for a layover. Passers-by have none.
+static func bp_tent_windows(list: Array) -> Array:
+	var out := []
+	for person: Dictionary in list:
+		var id := str(person.id)
+		if not id.begins_with("camp_backpacker_") or id.contains("passing"):
+			continue
+		var from := 0.0
+		var to := 99999.0
+		for step: Dictionary in person.steps:
+			if id.contains("bp_leaving") and step.what == "leave":
+				to = float(step.at) - 20.0
+			if id.contains("bp_arriving") and step.pose == "unpack":
+				from = float(step.at) + 15.0
+		while out.size() <= int(person.tent):
+			out.append([0.0, 99999.0])
+		out[int(person.tent)] = [from, to]
 	return out
 
 
@@ -562,11 +799,13 @@ func _build(camp: String, kind: String) -> void:
 	var places := Places.new(_region, camp)
 	if not places.ok:
 		return
+	_queue = roster(camp, kind)
+	places.off_season = kind in ["closed", "closing"]
+	places.bp_windows = bp_tent_windows(_queue)
 	_dressing = places.dress()
 	_region.entities.add_child(_dressing)
 	_places = places
 	_camp = camp
-	_queue = roster(camp, kind)
 	_index = 0
 
 
@@ -623,6 +862,10 @@ class Places:
 	## Spots handed out today, so no two people stand in one another.
 	var _given := {}
 	var _taken: Array[Vector2] = []
+	## Out of season: no wash stand or crew lantern, backpackers' tents up.
+	var off_season := false
+	var bp_windows: Array = []
+	var _bp_tents: Array[Vector2] = []
 
 	func _init(in_region: Region, in_camp: String) -> void:
 		region = in_region
@@ -640,6 +883,9 @@ class Places:
 		var root := Node2D.new()
 		root.name = "CampLifeDressing"
 		root.y_sort_enabled = true
+		if off_season:
+			_dress_backpackers(root)
+			return root
 		var wash := _spot("wash", 0, 1)
 		if wash != Vector2.INF:
 			var stand := WashStand.new()
@@ -664,6 +910,71 @@ class Places:
 			root.add_child(pole)
 		return root
 
+	## The backpackers' tents round their camp, each up while its owner's
+	## camped (bp_windows).
+	func _dress_backpackers(root: Node2D) -> void:
+		for i in bp_windows.size():
+			var at := _bp_tent(i)
+			if at == Vector2.INF:
+				return
+			var tex: Texture2D = BP_TENTS[absi(hash("%s:%d" % [camp, i])) % BP_TENTS.size()]
+			var tent := BpTent.new()
+			tent.name = "BackpackerTent%d" % i
+			tent.texture = tex
+			tent.scale = Vector2(0.75, 0.75)
+			tent.offset = Vector2(0, -tex.get_height() / 2.0 + 3.0)
+			tent.position = at + Vector2(0, -26)
+			tent.window = bp_windows[i]
+			root.add_child(tent)
+
+	## The middle of the backpackers' camp, region pixels, or INF.
+	func _bp_middle() -> Vector2:
+		var bp: Array = BACKPACKERS.get(camp, ["", Vector2.ZERO])
+		var node := region.entities.get_node_or_null(str(bp[0])) as Node2D
+		if node:
+			return region.to_local(node.global_position) + bp[1]
+		var at := _marker(str(bp[0]))
+		return at + bp[1] if at != Vector2.INF else _marker(str(PLACES[camp].scenic[0]))
+
+	## Where backpacker tent [param i] is pitched (the spot in front of it,
+	## where its owner stands), on open ground round their camp.
+	func _bp_tent(i: int) -> Vector2:
+		while _bp_tents.size() <= i:
+			var middle := _bp_middle()
+			if middle == Vector2.INF:
+				return Vector2.INF
+			var k := _bp_tents.size()
+			var a := TAU * float(k) / 6.0 + 0.9 + float(k / 6) * 0.5
+			var r := BP_TENT_RING + float(k / 6) * 44.0
+			var at := _open(middle + Vector2(cos(a), sin(a) * RING_FLAT) * r)
+			# nobody pitches on the trail: round the ring a little till off it
+			for nudge in 12:
+				if not _on_trail(at) and not _near_tent(at):
+					break
+				a += 0.35
+				at = _open(middle + Vector2(cos(a), sin(a) * RING_FLAT) * (r + float(nudge) * 6.0))
+			_bp_tents.append(_claim(at))
+		return _bp_tents[i]
+
+	## True if the ground under a tent pitched in front of [param local] is
+	## trail or water.
+	func _on_trail(local: Vector2) -> bool:
+		var ground: TileMapLayer = region.get_ground()
+		if ground == null:
+			return false
+		for dx in [-24.0, 0.0, 24.0]:
+			for dy in [0.0, -24.0, -48.0]:
+				var cell := ground.local_to_map(ground.to_local(region.to_global(local + Vector2(dx, dy))))
+				if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN:
+					continue
+				var row := ground.get_cell_atlas_coords(cell).y
+				if row == TERRAIN.TRAIL or row in ForageSpawner.WATER_TERRAIN:
+					return true
+		return false
+
+	func _near_tent(local: Vector2) -> bool:
+		return _bp_tents.any(func(o: Vector2) -> bool: return absf(o.x - local.x) < 46.0 and absf(o.y - local.y) < 30.0)
+
 	## [param where] for person [param slot] of [param of] at it, in the
 	## region's pixels, on open ground; INF if the camp has no such place.
 	func _spot(where: String, slot: int, of: int, tent := 0) -> Vector2:
@@ -671,7 +982,7 @@ class Places:
 		if _given.has(key):
 			return _given[key]
 		var at := _find(where, slot, of, tent)
-		if at != Vector2.INF and where not in ["arrive", "leave", "day", "high"]:
+		if at != Vector2.INF and where not in ["arrive", "leave", "day", "high", "bp_tent"]:
 			at = _claim(at)
 		_given[key] = at
 		return at
@@ -703,6 +1014,11 @@ class Places:
 				return _open(middle + Vector2(float(slot % 3 - 1) * 10.0, 0.0))
 			"arrive", "leave", "day", "high":
 				return _marker(str(places[where]))
+			"bp_tent":
+				return _bp_tent(tent)
+			"bp":
+				middle = _bp_middle()
+				shape = SPOTS.bp
 			"scenic", "scenic2":
 				var list: Array = places.scenic
 				middle = _marker(str(list[(1 if where == "scenic2" else 0) % list.size()]))
@@ -782,6 +1098,8 @@ class Places:
 				return 6
 			"games":
 				return 4
+			"bp":
+				return 6
 		return 4
 
 	## Person [param info]'s day (CampLife.roster) as CampLifePerson
@@ -852,6 +1170,8 @@ class Places:
 			"scenic", "scenic2":
 				var list: Array = PLACES[camp].scenic
 				return _marker(str(list[(1 if where == "scenic2" else 0) % list.size()]))
+			"bp":
+				return _bp_middle()
 		return Vector2.ZERO
 
 	func _crew_middle() -> Vector2:
@@ -874,6 +1194,26 @@ class Places:
 			points.append(b)
 		_routes[key] = points
 		return points
+
+
+## A backpacker's dome tent, up only while its owner's camped: [from, to]
+## minutes of the day (CampLife.now()).
+class BpTent extends Sprite2D:
+	var window := [0.0, 99999.0]
+	var _check := 0.0
+
+	func _ready() -> void:
+		_show()
+
+	func _process(delta: float) -> void:
+		_check -= delta
+		if _check <= 0.0:
+			_check = 0.5
+			_show()
+
+	func _show() -> void:
+		var t := CampLife.now()
+		visible = t >= float(window[0]) and t < float(window[1])
 
 
 ## A dish-washing stand by the kitchen: a plank bench with three tubs (wash,

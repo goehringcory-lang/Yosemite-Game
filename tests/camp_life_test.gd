@@ -30,6 +30,7 @@ func _ready() -> void:
 	test_sheets()
 	await test_camps()
 	await test_staged()
+	await test_off_season()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
 
@@ -42,7 +43,7 @@ func _at(season: int, day: int, minutes := 12 * 60) -> void:
 
 func test_states() -> void:
 	_at(GameClock.Season.SUMMER, 4)
-	check(CampLife.state_for("glen_aulin") == "", "Summer 4: Glen Aulin's still being set up, nobody's staying")
+	check(CampLife.state_for("glen_aulin").ends_with(":closed"), "Summer 4: Glen Aulin's not open yet, backpackers only")
 	_at(GameClock.Season.SUMMER, 20)
 	for camp: String in HighSierraCamps.LOOP:
 		var state := CampLife.state_for(camp)
@@ -250,3 +251,67 @@ func _count(region: Region, camp: String, list: Array, lines: Array, minutes: in
 		if step_where == where or (where == "dining" and step_where == "serve"):
 			n += 1
 	check(n >= least, "...%d %s at %s" % [n, what, CampLife._clock(minutes)])
+
+
+## Out of season, while Tioga Road's open, the camps aren't empty:
+## backpackers at the backpackers' camp, through-hikers passing, and for a
+## few days after closing the crew striking camp.
+func test_off_season() -> void:
+	_at(GameClock.Season.SUMMER, 2)
+	check(HighSierraCamps.LOOP.all(func(c: String) -> bool: return CampLife.state_for(c).ends_with(":closed")), "Summer 2: every camp's closed but has backpackers")
+	_at(GameClock.Season.FALL, 12)
+	check(HighSierraCamps.LOOP.all(func(c: String) -> bool: return CampLife.state_for(c).ends_with(":closing")), "Fall 12: the crews are striking camp")
+	_at(GameClock.Season.FALL, 20)
+	check(HighSierraCamps.LOOP.all(func(c: String) -> bool: return CampLife.state_for(c).ends_with(":closed")), "Fall 20: backpackers only")
+	_at(GameClock.Season.FALL, 26)
+	check(HighSierraCamps.LOOP.all(func(c: String) -> bool: return CampLife.state_for(c) == ""), "Fall 26: Tioga's shut, nobody up there")
+	for date: Array in [[GameClock.Season.SUMMER, 3, "closed"], [GameClock.Season.FALL, 12, "closing"]]:
+		_at(date[0], date[1])
+		for camp: String in HighSierraCamps.LOOP:
+			var region: Region = load("res://scenes/regions/%s.tscn" % HighSierraCamps.region_of(camp)).instantiate()
+			add_child(region)
+			for i in 3:
+				await get_tree().physics_frame
+			var grid := WalkGrid.of(region)
+			var short := "%s %s" % [CampSetupCrew.short_name(camp), date[2]]
+			var list := CampLife.roster(camp, date[2])
+			var places := CampLife.Places.new(region, camp)
+			places.off_season = true
+			places.bp_windows = CampLife.bp_tent_windows(list)
+			var dressing := places.dress()
+			region.entities.add_child(dressing)
+			var tents := dressing.get_children().filter(func(n: Node) -> bool: return n is CampLife.BpTent)
+			check(tents.size() >= 2 and dressing.get_node_or_null("WashStand") == null, "%s: %d backpackers' tents, no wash stand" % [short, tents.size()])
+			var dry := true
+			for i in places.bp_windows.size():
+				if places._on_trail(places._bp_tent(i)):
+					dry = false
+			check(dry, "...none pitched on the trail or in the water")
+			var crew := list.filter(func(p: Dictionary) -> bool: return p.kind == "crew")
+			check(crew.size() == (4 if date[2] == "closing" else 0), "...%d crew striking camp" % crew.size())
+			check(list.all(func(p: Dictionary) -> bool: return p.kind != "named"), "...the named crew aren't here")
+			var lines := []
+			for i in list.size():
+				lines.append(places.timeline(list[i], i))
+			check(lines.all(func(t: Array) -> bool: return not t.is_empty()), "...everyone's day works out")
+			for at: int in [7 * 60, 11 * 60 + 45, 16 * 60 + 45, 19 * 60 + 30]:
+				var out := 0
+				for t: Array in lines:
+					if _seg(t, at).get("kind", "gone") != "gone":
+						out += 1
+				check(out >= 2, "...%d people about at %s" % [out, CampLife._clock(at)])
+			_count(region, camp, list, lines, 19 * 60 + 30, "bp", 2, "sitting out at the backpackers' camp")
+			var on_open := true
+			for i in list.size():
+				for seg: Dictionary in lines[i]:
+					if seg.kind == "stand" and not grid.is_open(region.to_global(seg.at)):
+						on_open = false
+						print("   not open: %s %s at %s" % [list[i].id, seg.get("say", ""), seg.at])
+			check(on_open, "...everyone stands on open ground")
+			var person := CampLifePerson.make(list[0], camp)
+			check(person != null and person.character.affiliation == "Backpacker" and person.line_now() != "", "...a backpacker to talk to")
+			if person:
+				person.free()
+			region.queue_free()
+			await get_tree().process_frame
+	GameClock.minutes = 12 * 60

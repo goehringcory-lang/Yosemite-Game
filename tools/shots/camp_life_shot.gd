@@ -5,7 +5,8 @@ extends Node
 ## crew's own fire out of camp late at night. Needs a window:
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/camp_life_shot.tscn
 ## SHOT_CAMP picks the camp (default glen_aulin); SHOT_ONLY=a,b only those
-## shots; BEFORE=1 leaves CampLife out (for "before" pictures).
+## shots (the off-season ones, OFF_SEASON, only by name, with SHOT_SEASON);
+## BEFORE=1 leaves CampLife out (for "before" pictures).
 ## FILM=<shot> runs the clock on that shot for SHOT_SECONDS (for
 ## --write-movie), FILM_PACE times as fast; FILM_TOSS=<s> tosses a wax box on
 ## the crew's fire that many seconds in.
@@ -22,7 +23,14 @@ const SHOTS := {
 	"evening": ["20:15", "fire", 1.0],
 	"games": ["20:15", "games", 1.0],
 	"crew_fire": ["22:30", "crew_fire", 1.0],
+	# out of season (SHOT_SEASON=2 SHOT_DAY=12, or SHOT_SEASON=1 SHOT_DAY=3)
+	"bp_morning": ["6:50", "bp", 1.0],
+	"bp_lunch": ["13:20", "lunch", 1.0],
+	"bp_afternoon": ["16:50", "bp", 1.0],
+	"bp_evening": ["19:30", "bp", 1.0],
+	"closing": ["10:00", "tent", 1.0],
 }
+const OFF_SEASON := ["bp_morning", "bp_lunch", "bp_afternoon", "bp_evening", "closing"]
 
 func _env(key: String, fallback: String) -> String:
 	return OS.get_environment(key) if OS.get_environment(key) != "" else fallback
@@ -56,7 +64,7 @@ func _ready() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	GameClock.season = GameClock.Season.SUMMER
+	GameClock.season = int(_env("SHOT_SEASON", str(GameClock.Season.SUMMER)))
 	_set_time(day, 9 * 60)
 	await world.go_to_region(HighSierraCamps.region_of(camp), HighSierraCamps.marker(camp, "camp"))
 	GameClock.paused = film == ""
@@ -68,7 +76,7 @@ func _ready() -> void:
 	for shot: String in SHOTS:
 		if film != "" and shot != film:
 			continue
-		if film == "" and (shot in ["morning", "supper_bell"] and only.is_empty() or not only.is_empty() and shot not in only):
+		if film == "" and ((shot in ["morning", "supper_bell"] or shot in OFF_SEASON) and only.is_empty() or not only.is_empty() and shot not in only):
 			continue
 		var info: Array = SHOTS[shot]
 		_set_time(day, CampLife._minutes(info[0]))
