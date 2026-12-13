@@ -453,12 +453,28 @@ static func _mark_around(cells: Dictionary, cell: Vector2i) -> void:
 			cells[cell + Vector2i(dx, dy)] = true
 
 
-## Nothing solid (a tree trunk, rock, sign, or building) is on this cell.
+## Nothing solid (a tree trunk, rock, sign, or building) is on this cell, and
+## the player could stand on it: a body the player's size fits at its middle.
+## (A bare point test let forage land in a slot by a cliff foot too narrow to
+## walk into, out of reach: walk_everywhere_test found El Portal's and Tunnel
+## View's.)
 func _is_unblocked(cell: Vector2i) -> bool:
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = ground.to_global(ground.map_to_local(cell))
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = _body_shape()
+	query.transform = Transform2D(0.0, ground.to_global(ground.map_to_local(cell)))
 	query.collision_mask = 1
-	return get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## The player's body (scenes/player/player.tscn's Collision, 20 x 12).
+static var _body: RectangleShape2D
+
+
+static func _body_shape() -> RectangleShape2D:
+	if _body == null:
+		_body = RectangleShape2D.new()
+		_body.size = Vector2(20, 12)
+	return _body
 
 
 func _touches_tile(cell: Vector2i, atlas_coords: Vector2i) -> bool:

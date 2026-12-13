@@ -45,16 +45,22 @@ func _settle() -> void:
 ## Settles, then waits out anything passing over the HUD (a card for
 ## something picked up, a message): the signs step back while one is up, and
 ## which frame it clears on depends on the machine.
+## A message can also come up during that last look round (a trailhead
+## found as you stand by its sign: CI on #471, and on main 2026-12-01), and
+## the signs step back again: then it all goes round once more.
 func _settle_signs(signs: Wayfinding) -> void:
-	await _settle()
-	var start := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - start < 30000:
+	for round in 3:
+		await _settle()
+		var start := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - start < 30000:
+			if signs._alpha > 0.9 and not signs._signs.is_empty():
+				break
+			await get_tree().process_frame
+		# one more look round, so the set is this spot's
+		for i in 60:
+			await get_tree().process_frame
 		if signs._alpha > 0.9 and not signs._signs.is_empty():
-			break
-		await get_tree().process_frame
-	# one more look round, so the set is this spot's
-	for i in 60:
-		await get_tree().process_frame
+			return
 
 
 func _ready() -> void:
@@ -95,7 +101,7 @@ func _ready() -> void:
 
 	# El Capitan towers over its meadow: no sign for it there.
 	await world.go_to_region("el_capitan_meadow", "arrival")
-	await _settle()
+	await _settle_signs(signs)
 	check(not signs._signs.has("El Capitan"), "no El Capitan sign in El Capitan Meadow")
 	check(signs._signs.has("Half Dome"), "but Half Dome, far up the Valley, has one")
 
