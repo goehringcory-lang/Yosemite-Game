@@ -70,7 +70,9 @@ func grow() -> void:
 		return
 	grown_season = GameClock.season
 	var habitats := forage.habitats()
-	var taken := {}
+	# not over a thing a quest sends you to pick up (Greg's fly box on the
+	# Merced's bank), as forage isn't
+	var taken := forage._keep_clear()
 	for plant: Dictionary in Herbarium.PLANTS:
 		var grows: Dictionary = plant.grows
 		if not grows.has(region.region_id) or not Herbarium.in_season(plant, grown_season):
