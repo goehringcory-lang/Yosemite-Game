@@ -49,7 +49,7 @@ func _ready() -> void:
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.day = int(OS.get_environment("WALK_DAY")) if OS.get_environment("WALK_DAY") != "" else 20
 	GameClock.season = int(OS.get_environment("WALK_SEASON")) if OS.get_environment("WALK_SEASON") != "" else 1
-	GameClock.minutes = 9 * 60
+	GameClock.minutes = int(OS.get_environment("WALK_HOUR")) * 60 if OS.get_environment("WALK_HOUR") != "" else 9 * 60
 	Engine.time_scale = 4.0
 	world = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
@@ -275,4 +275,4 @@ func _count(camp: String) -> void:
 		if absf(d.x) < view.x / 2 and absf(d.y) < view.y / 2:
 			seen.append(nm)
 		near.append(nm)
-	print("WALKIN %s %s %s: %d in area, %d on screen %s" % [camp, GameClock.SEASON_NAMES[GameClock.season], GameClock.time_string() if GameClock.has_method("time_string") else str(GameClock.minutes / 60), near.size(), seen.size(), seen])
+	print("WALKIN %s %s %s: %d in area, %d on screen %s" % [camp, GameClock.SEASON_NAMES[GameClock.season], GameClock.time_string() if GameClock.has_method("time_string") else "%d:%02d" % [GameClock.minutes / 60, GameClock.minutes % 60], near.size(), seen.size(), seen])

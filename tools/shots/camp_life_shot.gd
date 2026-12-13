@@ -25,7 +25,7 @@ const SHOTS := {
 	"crew_fire": ["22:30", "crew_fire", 1.0],
 	# out of season (SHOT_SEASON=2 SHOT_DAY=12, or SHOT_SEASON=1 SHOT_DAY=3)
 	"bp_morning": ["6:50", "bp", 1.0],
-	"bp_lunch": ["11:40", "scenic", 1.0],
+	"bp_lunch": ["13:20", "lunch", 1.0],
 	"bp_afternoon": ["16:50", "bp", 1.0],
 	"bp_evening": ["19:30", "bp", 1.0],
 	"closing": ["10:00", "tent", 1.0],

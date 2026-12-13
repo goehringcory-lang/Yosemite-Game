@@ -389,7 +389,7 @@ const BP_TENTS := [preload("res://assets/sprites/buildings/camp4_tent_dome_0.png
 const TERRAIN := preload("res://scripts/world/terrain.gd")
 const BP_NAMES := ["Priya", "Jonah", "Mei", "Eli", "Sage", "Marco", "Tess", "Kofi", "Wren", "Dale", "Inga", "Ruben"]
 ## How many backpackers through a day out of season: [kind, count].
-const BP_MIX := [["bp_leaving", 3], ["bp_layover", 2], ["bp_passing", 2], ["bp_arriving", 3]]
+const BP_MIX := [["bp_leaving", 3], ["bp_layover", 2], ["bp_passing", 3], ["bp_arriving", 3]]
 const BP_DAYS := {
 	# camped here last night, on their way after breakfast on the stove
 	"bp_leaving": [
@@ -403,17 +403,18 @@ const BP_DAYS := {
 		["7:00", "appear", "bp_tent", "stretch", "bp_morning"],
 		["7:20", "go", "bp_tent", "stir", "bp_stove"],
 		["9:10", "go", "scenic", "read", "bp_layover"],
-		["12:30", "go", "scenic2", "eat", "bp_lunch"],
-		["14:30", "go", "scenic2", "sit", "bp_layover"],
+		["12:30", "go", "lunch", "eat", "bp_lunch"],
+		["14:30", "go", "lunch", "sit", "bp_layover"],
 		["17:40", "go", "bp_tent", "stir", "bp_supper"],
 		["19:00", "go", "bp", "sit", "bp_evening"],
 		["20:50", "leave", "bp_tent", "", "bp_bed"],
 	],
-	# through for lunch and a water refill, and on
+	# through for a rest on the dining tent's rocks, a snack and water, and
+	# on (staggered from mid-morning through the afternoon, BP_PASS_EVERY)
 	"bp_passing": [
-		["11:10", "appear", "arrive", "pack", "bp_passing"],
-		["11:10", "go", "scenic", "eat_pack", "bp_passing_lunch"],
-		["12:40", "leave", "leave", "pack", "bp_passing_on"],
+		["9:15", "appear", "arrive", "pack", "bp_passing"],
+		["9:15", "go", "lunch", "eat_pack", "bp_passing_lunch"],
+		["10:35", "leave", "leave", "pack", "bp_passing_on"],
 	],
 	# in for the night through the afternoon
 	"bp_arriving": [
@@ -427,7 +428,7 @@ const BP_DAYS := {
 }
 const BP_ARRIVE_EVERY := 55
 const BP_LEAVE_EVERY := 30
-const BP_PASS_EVERY := 70
+const BP_PASS_EVERY := 125
 ## The crew striking camp after it closes: canvas down, mattresses stacked,
 ## the water lines drained, all of it loaded for the mules.
 const CLOSING_DAY := [
