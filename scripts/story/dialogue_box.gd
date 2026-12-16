@@ -70,6 +70,9 @@ var _details: Array = []
 var _detail_panel: PanelContainer
 var _detail_column: VBoxContainer
 var _cursor := 0
+## Where the list was scrolled to when the last choose() ended, so a menu
+## that asks again after each pick (a shop) can pass it back as first_row.
+var last_first_row := 0
 ## The first option showing when the list is longer than MAX_ROWS, and the
 ## "more" lines above and below the rows that show.
 var _first_row := 0
@@ -339,15 +342,16 @@ static func pages(text: String) -> PackedStringArray:
 ## the one under the cursor: {"title": String, "rows": [[icon or null, text,
 ## short (true draws it in red)], ...], "facts": String, "note": String}. Options without one
 ## (Leave) show an empty card.
-func choose(prompt: String, options: Array, speaker := "", icons := [], details := [], cursor := 0) -> int:
+func choose(prompt: String, options: Array, speaker := "", icons := [], details := [], cursor := 0, first_row := 0) -> int:
 	_cursor = clampi(cursor, 0, maxi(options.size() - 1, 0))
-	_first_row = 0
+	_first_row = first_row
 	_row_cap = MAX_ROWS
 	_icons = icons
 	_details = details
 	_show(speaker, prompt, options)
 	var confirmed: bool = await _next_input()
 	var picked := _cursor if confirmed else -1
+	last_first_row = _first_row
 	_icons = []
 	_details = []
 	_show("", "", [])

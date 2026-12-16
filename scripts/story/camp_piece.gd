@@ -236,13 +236,24 @@ func open_chest(player: Player) -> void:
 func _move_menu(box: DialogueBox, putting: bool) -> void:
 	var page := 0
 	var cursor := 0
+	var first_row := 0
+	# what the last move did, shown over the next list instead of a page
+	var note := ""
 	while true:
 		var menu := chest_menu(putting, page)
 		if menu.ids.is_empty():
-			await box.say([{"speaker": "", "text": "Your pack is empty." if putting else "The chest is empty."}])
+			var lines: Array[Dictionary] = []
+			if note != "":
+				lines.append({"speaker": "", "text": note})
+			lines.append({"speaker": "", "text": "Your pack is empty." if putting else "The chest is empty."})
+			await box.say(lines)
 			return
-		var choice := await box.choose("What will you put away?" if putting else "What will you take out?",
-			menu.options, "", menu.icons, menu.details, cursor)
+		var prompt := "What will you put away?" if putting else "What will you take out?"
+		if note != "":
+			prompt = note + "\n" + prompt
+			note = ""
+		var choice := await box.choose(prompt, menu.options, "", menu.icons, menu.details, cursor, first_row)
+		first_row = box.last_first_row
 		if choice < 0:
 			return
 		cursor = choice
@@ -252,8 +263,10 @@ func _move_menu(box: DialogueBox, putting: bool) -> void:
 		if action == "more":
 			page += 1
 			cursor = 0
+			first_row = 0
 			continue
 		var id := action
+		var item_name: String = ItemDB.get_item(id).display_name
 		var have := Inventory.count(id) if putting else Camp.chest_count(id)
 		var amount := have
 		if have > 1:
@@ -262,10 +275,15 @@ func _move_menu(box: DialogueBox, putting: bool) -> void:
 				continue
 			amount = have if how == 0 else 1
 		if putting:
-			if Camp.put_away(id, amount) == 0:
-				await box.say([{"speaker": "", "text": "The chest is full. Take something out to make room, or keep it in your pack."}])
+			var moved := Camp.put_away(id, amount)
+			if moved == 0:
+				Sound.play("ui_back", -6.0)
+				note = "The chest is full. Take something out to make room."
+				continue
+			note = "Put away %s." % ItemDB.count_name(moved, item_name)
 		else:
 			Camp.take_out(id, amount)
+			note = "Took out %s." % ItemDB.count_name(amount, item_name)
 		Sound.play("item_get", -10.0, 0.05)
 
 
