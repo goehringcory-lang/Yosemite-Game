@@ -1126,6 +1126,13 @@ func _physics_process(delta: float) -> void:
 			if _stroll_steps.is_empty() and _find_region():
 				_stroll_steps = _doorsteps_of(_find_region())
 			_target = _off_steps(_stroll_steps, _target)
+			# nor a walk across one: someone ambling past the door as you
+			# come out of it is just as much in the way
+			for i in range(1, 9):
+				var along := global_position.lerp(_target, i / 8.0)
+				if _off_steps(_stroll_steps, along) != along:
+					_target = _home
+					break
 			_stuck_time = 0.0
 		return
 	var to_target := _target - global_position
