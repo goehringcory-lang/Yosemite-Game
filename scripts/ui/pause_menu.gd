@@ -1015,7 +1015,8 @@ func _refresh() -> void:
 			_sliders[i].queue_redraw()
 		_setting_values[i].modulate = DIM if i == Setting.WINDOW_SIZE and Settings.fullscreen else Color.WHITE
 	_scroll_settings()
-	_help_label.text = SETTING_HELP[_settings_cursor]
+	# "Press E (A)" names the button in use: the rebound key, or the pad's A
+	_help_label.text = SETTING_HELP[_settings_cursor].replace("E (A)", MenuInput.button(get_tree(), "E", "A"))
 	_help_title.text = SETTING_NAMES[_settings_cursor]
 	if _settings_only and _settings_cursor == Setting.BACK:
 		_help_label.text = "Back to the title screen."
