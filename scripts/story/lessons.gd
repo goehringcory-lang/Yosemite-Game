@@ -81,6 +81,14 @@ const LESSONS := {
 		{"id": "use", "kb": "Eat, cook or trade it before it spoils", "pad": "Eat, cook or trade it before it spoils",
 			"note": "Spoiled food is gone by morning"},
 	]},
+	"dark": {"title": "After dark", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "look", "kb": "[L] Honors: how to earn a Trail Headlamp", "pad": "[Y] then [RB] Logbook", "tab": "LOGBOOK",
+			"note": "The Night Trail perk: see 5 happenings"},
+	]},
+	"headlamp": {"title": "Trail Headlamp", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
+			"note": "It goes off indoors and at dawn"},
+	]},
 }
 ## Seconds a step stays on the card before it moves on by itself.
 const STEP_TIMEOUT := 30.0
