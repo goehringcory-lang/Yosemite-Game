@@ -207,11 +207,13 @@ static func _search(wall: V2Wall, along := Callable(), from_state := "", use_swi
 	return {"high": high, "best": best}
 
 
-## Heights (metres) along the line where the leader can clip or place
-## something: bolts, pins, a crack the rack fits, a horn to sling.
-static func protection_heights(wall: V2Wall) -> Array[float]:
+## Every chance to protect the line on [param wall], lowest first: [{y,
+## kind (bolt | pin | crack | horn), width (a crack's, on the Camalot scale;
+## else -1), id (the piece or hold; "" for a crack)}]. Fixed pieces, crack
+## every 0.3 m, and horns a sling goes over, each within PRO_REACH of the line.
+static func protection_chances(wall: V2Wall) -> Array[Dictionary]:
 	var path := climb_path(wall)
-	var ys: Array[float] = []
+	var out: Array[Dictionary] = []
 	var near_line := func(pos: Vector2) -> bool:
 		for h in path:
 			if h.pos.distance_to(pos) <= PRO_REACH:
@@ -219,7 +221,7 @@ static func protection_heights(wall: V2Wall) -> Array[float]:
 		return path.is_empty()
 	for p in wall.fixed:
 		if p.kind != &"anchor" and near_line.call(p.pos):
-			ys.append(p.pos.y)
+			out.append({"y": p.pos.y, "kind": "pin" if p.kind == &"pin" else "bolt", "width": -1.0, "id": p.id})
 	for c in wall.cracks:
 		var length := c.length()
 		var t := 0.0
@@ -227,12 +229,21 @@ static func protection_heights(wall: V2Wall) -> Array[float]:
 			var pos := _crack_point(c, t)
 			var width := c.width_near(pos)
 			if width >= 0.0 and width <= ClimbRack.MAX_WIDTH and near_line.call(pos):
-				ys.append(pos.y)
+				out.append({"y": pos.y, "kind": "crack", "width": width, "id": ""})
 			t += 0.3
 	for h in wall.holds:
 		if h.has_tag("slingable") and near_line.call(h.pos):
-			ys.append(h.pos.y)
-	ys.sort()
+			out.append({"y": h.pos.y, "kind": "horn", "width": -1.0, "id": h.id})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.y) < float(b.y))
+	return out
+
+
+## The heights of every chance to protect the line (see
+## [method protection_chances]), sorted.
+static func protection_heights(wall: V2Wall) -> Array[float]:
+	var ys: Array[float] = []
+	for c in protection_chances(wall):
+		ys.append(float(c.y))
 	return ys
 
 

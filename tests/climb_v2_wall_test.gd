@@ -192,11 +192,16 @@ func test_bot_climbs_every_route() -> void:
 		var mods := V2Modifiers.new()
 		mods.pump_mult = 0.5
 		d.setup(route, 5, mods, full_rack())
+		# A wall route sleeps on the wall: a real meal for each night.
+		Inventory.start_new_game()
+		Inventory.add("acorn_cake", route.nights)
 		d.start()
 		var bot := UpBot.new(d)
 		bot.rest_at = 0.2
 		var ok := bot.run(6000)
 		check(ok, "%s climbs end to end on its real walls (%d steps, %d falls)" % [route.id, bot.steps, d.session.result.falls])
+		check(d.session.result.nights_spent == route.nights, "%s sleeps %d night(s) on the wall (%d)" % [route.id, route.nights, d.session.result.nights_spent])
+	Inventory.start_new_game()
 
 
 ## The foundation's test bot, but it reads the route first: it follows

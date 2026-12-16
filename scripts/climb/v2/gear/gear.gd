@@ -44,6 +44,8 @@ const CAM_MM := [[13.8, 23.4], [15.5, 26.7], [19.6, 33.5], [23.9, 41.2], [30.2, 
 	[37.2, 64.9], [50.7, 87.9], [66.0, 114.7]]
 ## A nut wedges within this many mm beyond the widths it's rated for.
 const NUT_SLOP_MM := 2.0
+## A cam "fits" a crack (for fear and the partner) when it holds this well.
+const FITS_HOLD := 0.6
 ## How far a nut can slide before it's gone past your reach.
 const NUT_SLIDE_M := 0.8
 ## The crack must narrow this much (mm) in the 15 cm below a nut to hold it.
@@ -79,6 +81,26 @@ static func cam_range(size: float) -> Vector2:
 	var i := mini(int(floor(s)), 6)
 	var f := s - i
 	return Vector2(lerpf(CAM_MM[i][0], CAM_MM[i + 1][0], f), lerpf(CAM_MM[i][1], CAM_MM[i + 1][1], f))
+
+
+## True if a cam, nut or offset still on [param rack] goes in a crack of
+## [param width] and sits well enough to trust (pure): a cam not out on its
+## tips, a nut within its sizes. Fear and the partner ask this.
+static func rack_fits(rack: V2Rack, width: float) -> bool:
+	if rack == null:
+		return false
+	var across := mm(width)
+	for it in rack.items:
+		if int(it.get("count", 0)) <= 0:
+			continue
+		match str(it.get("kind", "")):
+			"cam":
+				if cam_hold(expansion(float(it.width_min), width)) >= FITS_HOLD:
+					return true
+			"nut", "offset":
+				if across >= mm(float(it.width_min)) - NUT_SLOP_MM and across <= mm(float(it.width_max)) + NUT_SLOP_MM:
+					return true
+	return false
 
 
 ## How far open a cam of [param size] sits in a crack of [param width]:
@@ -363,6 +385,61 @@ func tug_reading(piece_id: String) -> Dictionary:
 	return {"kind": "pin", "piece": piece_id, "note": note, "fits": false, "lobes": "", "seated": false}
 
 
+## Horns in reach you could drop a sling over: slingable holds with no sling
+## on them yet, nearest first (query). None on a top-rope.
+func horns_in_reach() -> Array[V2Hold]:
+	var out: Array[V2Hold] = []
+	if session.wall == null or bool(session.wall.info.get("top_rope", false)):
+		return out
+	var slung: Dictionary = session.note(id()).get("slung", {})
+	var from := shoulder()
+	for h in session.wall.holds:
+		if h.has_tag("slingable") and not slung.has(h.id) and in_reach(h.pos):
+			out.append(h)
+	out.sort_custom(func(a: V2Hold, b: V2Hold) -> bool: return a.pos.distance_to(from) < b.pos.distance_to(from))
+	return out
+
+
+## True with a sling on the harness and a horn in reach to drop it over.
+func can_sling() -> bool:
+	return session.rack.count("sling") > 0 and not horns_in_reach().is_empty()
+
+
+## How well a sling sits on [param h]: a big horn is as good as a bolt, a
+## rounded knob can roll off (pure).
+static func horn_quality(h: V2Hold) -> float:
+	return clampf(0.35 + 0.7 * h.size, 0.0, 1.0)
+
+
+## Drops a sling over horn [param hold_id] ("" = the nearest in reach): a
+## piece of its own, ready to clip. Null if there's no sling or no horn.
+func sling_horn(hold_id := "") -> V2Piece:
+	var horns := horns_in_reach()
+	var h: V2Hold = null
+	for horn in horns:
+		if hold_id == "" or horn.id == hold_id:
+			h = horn
+			break
+	if h == null or not session.rack.take("sling"):
+		return null
+	var n := session.note(id())
+	n.placed = int(n.get("placed", 0)) + 1
+	n.last_item = "sling"
+	var slung: Dictionary = n.get("slung", {})
+	var p := V2Piece.new()
+	p.id = "placed%d_%d" % [session.pitch, n.placed]
+	p.kind = &"sling"
+	p.pos = h.pos
+	p.gear_id = "sling"
+	p.quality = clampf(horn_quality(h) + session.rng_for(id()).randf_range(-0.04, 0.04), 0.0, 1.0)
+	p.tags.append("horn")
+	slung[h.id] = p.id
+	n["slung"] = slung
+	session.pieces[p.id] = p
+	session.bus.send(&"piece_placed", [p.id])
+	return p
+
+
 ## Stuck pieces on this pitch within reach: [{id, pos, crack, gear, name,
 ## text, worked, needs}] (query).
 func booty_in_reach() -> Array[Dictionary]:
@@ -413,6 +490,8 @@ func size_label(item_id: String) -> String:
 
 ## "red #1", "mid nuts"...
 func piece_name(piece: V2Piece) -> String:
+	if piece.kind == &"sling":
+		return "sling on the horn"
 	var size := size_label(piece.gear_id)
 	if piece.kind == &"cam":
 		var colour: String = COLOR_NAMES.get(piece.gear_id, "")
@@ -424,6 +503,7 @@ func piece_name(piece: V2Piece) -> String:
 
 func pitch_started() -> void:
 	var n := session.note(id())
+	n.erase("slung")
 	n.erase("tries")
 	n.erase("stance")
 	n["tested"] = {}

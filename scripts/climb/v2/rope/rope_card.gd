@@ -59,6 +59,8 @@ func _name(p: V2Piece) -> String:
 			return "Old pin"
 		&"anchor":
 			return "Anchor"
+		&"sling":
+			return "Slung horn"
 	var item := rope.session.rack.item(p.gear_id)
 	return str(item.get("name", p.gear_id.capitalize()))
 
@@ -100,9 +102,9 @@ func _draw_clip(s: ClimbSession) -> void:
 	_panel(rect)
 	var o := rect.position + Vector2(10, 20)
 	var what := "Re-clipping" if h.fixing else "Clipping"
-	var on := "long sling" if h.long else ("quickdraw" if p.fixed else "its own sling")
+	var on := "on a long sling" if h.long else ("on a quickdraw" if p.fixed else ("straight into the sling" if p.kind == &"sling" else "on its own sling"))
 	_text(o, "%s %s" % [what, _name(p).to_lower()], INK, 14, W - 20)
-	_text(o + Vector2(0, 17), "on a " + on, DIM, 12, W - 20)
+	_text(o + Vector2(0, 17), on, DIM, 12, W - 20)
 	# Pulls: one pip per arm-length, filled as you pull.
 	var need := rope.arms_needed(s.rope.pulling_for)
 	_text(o + Vector2(0, 40), "Pulls", DIM, 12)
