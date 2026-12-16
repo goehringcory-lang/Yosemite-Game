@@ -1050,6 +1050,9 @@ size = Vector2(96, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f2k62"]
 size = Vector2(24, 96)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(124, 66.24)
+
 [node name="BridalveilCreek" type="Node2D" unique_id=1415512482]
 y_sort_enabled = true
 script = ExtResource("1_6gvaj")
@@ -1100,7 +1103,7 @@ offset = Vector2(0, -46)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/McGurkCabin" unique_id=1089768988]
 position = Vector2(0, -33.12)
-shape = SubResource("RectangleShape2D_ailjx")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="Hitbox" type="Area2D" parent="Entities/McGurkCabin" unique_id=1178974650]
 collision_layer = 4
