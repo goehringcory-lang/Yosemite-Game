@@ -44,35 +44,19 @@ func _ready() -> void:
 
 
 func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
-	Gear.start_new_game()
-	Inventory.start_new_game()
-	for key: String in route.required_gear:
-		Gear.add(key, int(route.required_gear[key]))
-	for extra: String in ["climbing_shoes", "chalk_bag", "belay_device"]:
-		if Gear.count(extra) == 0:
-			Gear.add(extra, 1)
-	Gear.pack_all()
-	var want := int(ClimbProfiles.recommended_food(route) * food_scale)
-	var carried := 0
-	while carried < want:
-		var food := "trail_mix" if carried % 2 == 0 else "hazelnut"
-		Inventory.add(food, 1)
-		carried += maxi(1, FoodDB.energy(food))
-	var mods := V2Modifiers.from_world(route)
+	ClimbV2LeaderBot.kit_up(route, food_scale)
+	var mods := ClimbV2LeaderBot.day_for(route, easy)
 	# A dry, still day unless asked: SWEEP_WET / SWEEP_WIND / SWEEP_COLD 0..1.
 	mods.wet = float(OS.get_environment("SWEEP_WET"))
 	mods.wind = float(OS.get_environment("SWEEP_WIND"))
 	mods.cold = float(OS.get_environment("SWEEP_COLD"))
-	mods.sun = 0.5
-	if easy:
-		mods.assists = PackedStringArray(["relaxed", "auto_gear"])
 	var director := ClimbDirector.new()
-	director.setup(route, seed, mods, V2Rack.from_gear())
+	director.setup(route, seed, mods)
 	var falls := []
 	if OS.get_environment("SWEEP_TRACE") == "1":
 		director.session.bus.fall_caught.connect(func(f: V2Fall) -> void: falls.append("p%d y%.0f drop %.1f %s" % [director.session.pitch + 1, director.session.pose.hip.y, f.drop_m, f.cause if "cause" in f else ""]))
 	director.start()
-	var bot := Bot.LiveBot.new(director)
+	var bot := ClimbV2LeaderBot.new(director)
 	var s := director.session
 	var verbose := int(OS.get_environment("SWEEP_VERBOSE")) if OS.get_environment("SWEEP_VERBOSE") != "" else 0
 	if verbose > 0:
@@ -87,7 +71,7 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 				print("   %4d FALL drop %.1f caught_by %s popped %s cause %s gas %.2f" % [bot.steps, f.drop_m, f.caught_by, f.popped, s.note(&"falls").get("cause", ""), s.effort.gas]))
 		s.bus.phase_changed.connect(func(a: StringName, b: StringName) -> void:
 			if bot.steps <= verbose and b != &"climb":
-				print("   %4d phase %s -> %s  min %d" % [bot.steps, a, b, s.minutes]))
+				print("   %4d phase %s -> %s  min %d  gas %.2f of %.2f  food %d" % [bot.steps, a, b, s.minutes, s.effort.gas, s.effort.gas_cap, FoodDB.carried_energy()]))
 	var ok := bot.run(int(OS.get_environment("SWEEP_STEPS")) if OS.get_environment("SWEEP_STEPS") != "" else 2500)
 	var r := s.result
 	var where := "p%d/%d y%.0f/%.0f" % [s.pitch + 1, director.pitch_count() if not director.done else r.pitches_done, s.pose.hip.y if s.pose else 0.0, s.wall.top.y if s.wall else 0.0]
@@ -95,7 +79,7 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 		"TOP " if ok else "FAIL", where, bot.steps, r.moves, r.falls, r.aid_moves, s.minutes / 60, s.minutes % 60,
 		s.effort.pump, s.effort.gas, r.food_eaten.size(), FoodDB.carried_energy(), r.placements.size(), r.clips]
 	if not ok:
-		out += "  phase %s%s" % [s.phase, "" if director.done else " (ran out of steps)"]
+		out += "  %s%s" % [r.reason if director.done else s.phase, "" if director.done else " (ran out of steps)"]
 	for f: String in falls:
 		out += "\n        fall " + f
 	return out

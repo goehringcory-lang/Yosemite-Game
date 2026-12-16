@@ -58,6 +58,17 @@ var _showing_result := false
 ## the anchor, the next pitch's read or the result card unseen.
 var _settle := 0.0
 const SETTLE_S := 0.35
+## Width of the pitch card (the beta at the base of each pitch) and the
+## night card, top right, clear of the route strip and the climber.
+const NOTE_CARD_W := 300.0
+## Why a climb ended short of the top, for the result card.
+const REASONS := {
+	&"spent": "Out of gas with nothing left to eat.",
+	&"night": "Still on the wall at two in the morning.",
+	&"lightning": "Chased off by lightning.",
+	&"no_meal": "No real meal in the bag for a night on the wall.",
+	&"retreat": "You backed off.",
+}
 var _hud_dirty := true
 var _last_minutes := -1
 var _last_mouse_aim := ""
@@ -74,6 +85,7 @@ var _chip_eat: PanelContainer
 var _chip_labels := {}
 var _footer_bar: Control
 var _result_card: Control
+var _note_card: Control
 
 
 ## [param seed] makes the walls the same every time; [param mods] and
@@ -138,6 +150,7 @@ func _ready() -> void:
 	bus.clipped.connect(_on_clipped)
 	bus.crux_sent.connect(_on_crux_sent)
 	bus.pitch_finished.connect(_on_pitch_finished)
+	bus.night_spent.connect(_show_bivy_card)
 	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
 		bus.connect(ev, _mark_hud_dirty)
 	director.finished.connect(_on_finished)
@@ -439,6 +452,8 @@ func _show_result_card(r: V2Result) -> void:
 	var route_name := route.display_name if route and route.display_name != "" else session.route_id.capitalize()
 	var subtitle := route_name + ("  ·  " + route.grade if route and route.grade != "" else "")
 	col.add_child(_card_label(subtitle, 13, COL_INK, HORIZONTAL_ALIGNMENT_CENTER))
+	if not r.success and REASONS.has(r.reason):
+		col.add_child(_card_label(REASONS[r.reason], 12, COL_DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	if r.success:
 		var medal := Achievements.medal_for(r)
 		if medal > Achievements.NO_MEDAL:
@@ -460,6 +475,7 @@ func _show_result_card(r: V2Result) -> void:
 	var rows := [
 		["Time", _format_minutes(r.minutes)],
 		["Pitches", "%d / %d" % [r.pitches_done, _pitch_count]],
+		["Nights on the wall", "%d" % r.nights.size()],
 		["Moves", "%d" % r.moves],
 		["Falls", "%d" % r.falls],
 		["Aid moves", "%d" % r.aid_moves],
@@ -468,6 +484,8 @@ func _show_result_card(r: V2Result) -> void:
 		["Food eaten", "%d" % r.food_eaten.size()],
 	]
 	for pair: Array in rows:
+		if pair[0] == "Nights on the wall" and r.nights.is_empty():
+			continue
 		var k := _card_label(pair[0], 12, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v := _card_label(pair[1], 12, COL_INK, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -481,6 +499,67 @@ func _show_result_card(r: V2Result) -> void:
 	card.size = Vector2(maxf(360.0, min_size.x), min_size.y)
 	card.position = ((_screen_size - card.size) * 0.5).round()
 	_result_card = card
+
+
+# ---------------------------------------------------- Pitch and bivy cards
+
+## What you'd be told at the base of a pitch: its name and the beta, and on
+## the first pitch what the partner hands you for it.
+func _show_pitch_card() -> void:
+	if session == null or session.wall == null:
+		return
+	var info := session.wall.info
+	var title := str(info.get("name", ""))
+	var head := "Pitch %d of %d" % [session.pitch + 1, _pitch_count] if _pitch_count > 1 else "The pitch"
+	if title != "":
+		head += "  ·  " + title
+	var lines: Array[String] = []
+	if str(info.get("beta", "")) != "":
+		lines.append(str(info.beta))
+	if session.pitch == 0 and not director.lent.is_empty():
+		lines.append("Your partner clips %s to your harness: \"You'll want these up there.\"" % PartnerRack.words(director.lent))
+	_show_note_card(head, lines)
+
+
+func _show_bivy_card(night: Dictionary) -> void:
+	if night.is_empty():
+		return
+	var lines: Array[String] = []
+	var meal := str(night.get("meal", "supper"))
+	lines.append("You eat %s, tie in short and sleep on %s." % [meal.to_lower(), "the ledge" if str(night.get("place", "")) != "hanging" else "the portaledge"])
+	lines.append("A cold night: you wake stiff, a little short of full." if bool(night.get("cold", false)) else "You wake rested with the sun on the wall.")
+	_show_note_card("Night %d on the wall" % int(night.get("night", 1)), lines)
+
+
+func _show_note_card(head: String, lines: Array[String]) -> void:
+	_hide_note_card()
+	var card := PanelContainer.new()
+	card.name = "NoteCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := _panel_style(COL_CARD, COL_BORDER, 5, 14, 10)
+	style.shadow_size = 6
+	style.shadow_color = Color(0, 0, 0, 0.4)
+	card.add_theme_stylebox_override("panel", style)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(col)
+	col.add_child(_card_label(head, 14, COL_GOLD, HORIZONTAL_ALIGNMENT_LEFT))
+	for line in lines:
+		var lbl := _card_label(line, 12, COL_INK, HORIZONTAL_ALIGNMENT_LEFT)
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.custom_minimum_size.x = NOTE_CARD_W - 28.0
+		col.add_child(lbl)
+	hud.add_child(card)
+	card.size = Vector2(NOTE_CARD_W, 0)
+	card.position = Vector2(_screen_size.x - NOTE_CARD_W - 12.0, 44.0).round()
+	_note_card = card
+
+
+func _hide_note_card() -> void:
+	if _note_card and is_instance_valid(_note_card):
+		_note_card.queue_free()
+	_note_card = null
 
 
 func _card_label(text: String, font_size: int, color: Color, align: HorizontalAlignment) -> Label:
@@ -538,8 +617,12 @@ func _on_fall_caught(fall: V2Fall) -> void:
 
 
 func _on_phase_changed(_from: StringName, to: StringName) -> void:
-	if to in [&"read", &"belay", &"result"]:
+	if to in [&"read", &"belay", &"result", &"bivy"]:
 		_settle = SETTLE_S
+	if to == &"read":
+		_show_pitch_card()
+	elif to != &"bivy":
+		_hide_note_card()
 	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
 	_hud_dirty = true
@@ -568,6 +651,7 @@ func _on_finished(r: V2Result) -> void:
 		queue_free()
 		return
 	_showing_result = true
+	_hide_note_card()
 	_settle = SETTLE_S
 	_chips_row.visible = false
 	_show_result_card(r)

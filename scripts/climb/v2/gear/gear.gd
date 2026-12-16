@@ -44,6 +44,8 @@ const CAM_MM := [[13.8, 23.4], [15.5, 26.7], [19.6, 33.5], [23.9, 41.2], [30.2, 
 	[37.2, 64.9], [50.7, 87.9], [66.0, 114.7]]
 ## A nut wedges within this many mm beyond the widths it's rated for.
 const NUT_SLOP_MM := 2.0
+## A cam "fits" a crack (for fear and the partner) when it holds this well.
+const FITS_HOLD := 0.6
 ## How far a nut can slide before it's gone past your reach.
 const NUT_SLIDE_M := 0.8
 ## The crack must narrow this much (mm) in the 15 cm below a nut to hold it.
@@ -82,8 +84,8 @@ static func cam_range(size: float) -> Vector2:
 
 
 ## True if a cam, nut or offset still on [param rack] goes in a crack of
-## [param width] (pure): a cam somewhere between shut tight and its tips, a
-## nut within its sizes. Fear and the partner ask this.
+## [param width] and sits well enough to trust (pure): a cam not out on its
+## tips, a nut within its sizes. Fear and the partner ask this.
 static func rack_fits(rack: V2Rack, width: float) -> bool:
 	if rack == null:
 		return false
@@ -93,8 +95,7 @@ static func rack_fits(rack: V2Rack, width: float) -> bool:
 			continue
 		match str(it.get("kind", "")):
 			"cam":
-				var e := expansion(float(it.width_min), width)
-				if e >= 0.0 and e <= 1.0:
+				if cam_hold(expansion(float(it.width_min), width)) >= FITS_HOLD:
 					return true
 			"nut", "offset":
 				if across >= mm(float(it.width_min)) - NUT_SLOP_MM and across <= mm(float(it.width_max)) + NUT_SLOP_MM:

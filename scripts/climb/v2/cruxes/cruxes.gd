@@ -83,7 +83,14 @@ func _on_fall_caught(fall: V2Fall) -> void:
 	n["carry"] = 0.0
 	for s: Dictionary in n.get("spots", []):
 		var key := str(s.id)
-		if n.has("sent:" + key) or str(s.kind) in CruxReader.SPECIALS:
+		if str(s.kind) in CruxReader.SPECIALS:
+			# A fall back below a nailed or inchwormed stretch you'd finished:
+			# it has to be done again, or there'd be no way back up through it.
+			if n.has("done:" + key) and str(s.kind) != "swing" and pos.y < CruxReader.rect_of(s).position.y + 0.2:
+				n.erase("done:" + key)
+				n["again:" + key] = true
+			continue
+		if n.has("sent:" + key):
 			continue
 		var r := CruxReader.rect_of(s)
 		if not r.has_point(pos) or (fall != null and fall.drop_m >= 1.0):
@@ -314,6 +321,8 @@ func finish_special(sp: CruxSpecial, ok: bool) -> void:
 		return
 	var key := str(sp.spot.get("id", ""))
 	n["done:" + key] = true
+	if n.has("again:" + key):
+		return
 	session.bus.send(&"crux_sent", [key, ok])
 
 

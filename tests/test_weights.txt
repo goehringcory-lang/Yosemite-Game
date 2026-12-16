@@ -81,3 +81,5 @@ crew_traditions_test,12
 climb_v2_wall_test,12
 cast_test,12
 arrival_title_test,12
+climb_v2_routes_test,90
+climb_v2_big_routes_test,120

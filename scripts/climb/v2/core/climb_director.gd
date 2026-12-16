@@ -28,6 +28,8 @@ const ENDINGS := {
 	&"lightning": "That was close! Lightning on the ridge. We're going down, now.",
 	&"no_meal": "Night's coming and there's no real meal in the bag. We rap off hungry.",
 }
+## Minutes the partner takes to lower you back to the rock after a fall into space.
+const LOWER_MINUTES := 2
 const STORM_WARNING := "Thunder over the peaks. About an hour until the lightning: top out or get down."
 ## Verbs the director answers itself in these phases, before the phase sees them.
 const CLIMB_VERBS := [&"rope", &"rack", &"rest", &"eat", &"cancel"]
@@ -41,6 +43,9 @@ var _retreat_armed := false
 ## True when the modifiers came from the game (not handed in by a test), so
 ## the weather in them is re-read as the day goes on.
 var _world_mods := false
+## What the partner lent you at the base (rack items): sizes the route's
+## cracks take that you don't own. See PartnerRack.
+var lent: Array[Dictionary] = []
 ## Today's weather on this wall (WallWeather), {} without the game clock.
 var _conditions := {}
 var _storm_warned := false
@@ -62,6 +67,9 @@ func setup(route: RouteData, seed := 0, mods: V2Modifiers = null, rack: V2Rack =
 		if _world_mods and route:
 			_conditions = WallWeather.today(route.id)
 	session.rack = rack if rack else V2Rack.from_gear()
+	lent.clear()
+	if rack == null:
+		lent = PartnerRack.lend(route, session.rack)
 	ClimbSystems.build(session)
 	_phases = {&"read": ReadPhase.new(), &"result": ResultPhase.new(), &"bivy": BivyPhase.new()}
 	for system in session.sys.all():
@@ -242,10 +250,38 @@ func take_fall(cause := "") -> V2Fall:
 	for piece_id in fall.popped:
 		s.rope.remove(piece_id)
 	s.body.settle(fall.settle_pos)
+	_back_to_rock()
 	spend(fall.cost)
 	session.result.falls += 1
 	go(&"fall", {"fall": fall})
 	return fall
+
+
+## A fall past a roof or a traverse can leave you hanging in space with no
+## hold in reach. The partner lowers you to the nearest rock (never up), so
+## there is always a way to climb on.
+func _back_to_rock() -> void:
+	var body := session.sys.body
+	if session.wall == null or not body.has_method("reachable"):
+		return
+	if not body.reachable(&"lh").is_empty() or not body.reachable(&"rh").is_empty():
+		return
+	var hip := session.pose.hip
+	var best: V2Hold = null
+	var best_d := INF
+	for h in session.wall.holds:
+		if h.pos.y > hip.y + ClimbV2.ARM_M:
+			continue
+		var d := h.pos.distance_to(hip)
+		if d < best_d:
+			best_d = d
+			best = h
+	if best == null:
+		return
+	var tags := session.pose.tags.duplicate()
+	body.settle(Vector2(best.pos.x, maxf(session.wall.start.y + 0.3, best.pos.y - ClimbV2.TORSO_M)))
+	body.tag_pose(tags)
+	session.minutes += LOWER_MINUTES
 
 
 ## Puts the climber hanging at [param pos] (the King Swing landing at the far

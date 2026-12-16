@@ -29,16 +29,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
 	if _env("PLAY_HOUR", "") != "":
 		ClimbLookLive.force_hour = float(_env("PLAY_HOUR", "10"))
-	Gear.start_new_game()
-	Inventory.start_new_game()
-	for key: String in route.required_gear:
-		Gear.add(key, int(route.required_gear[key]))
-	for extra: String in ["climbing_shoes", "chalk_bag", "belay_device"]:
-		if Gear.count(extra) == 0:
-			Gear.add(extra, 1)
-	Gear.pack_all()
-	Inventory.add("trail_mix", 3)
-	Inventory.add("hazelnut", 4)
+	ClimbV2LeaderBot.kit_up(route)
 	var screen: ClimbScreenV2 = load("res://scenes/climb/climb_screen_v2.tscn").instantiate()
 	screen.setup(route, int(_env("PLAY_SEED", "1")))
 	screen.auto_close = false
@@ -46,7 +37,7 @@ func _ready() -> void:
 	var look := screen.look as ClimbLookLive
 	if look and _env("PLAY_SOUND", "0") != "1":
 		look.sound.mute = true
-	var bot := Bot.LiveBot.new(screen.director)
+	var bot := ClimbV2LeaderBot.new(screen.director)
 	var pace := int(_env("PLAY_PACE", "10"))
 	var every := int(_env("PLAY_EVERY", "0"))
 	var steps := int(_env("PLAY_STEPS", "400"))
