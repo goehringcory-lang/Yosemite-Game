@@ -23,6 +23,8 @@ const REVEAL_TIME := 0.55
 const DOOR_TIME := 0.5
 ## Over the minigame screens (climbing, the slackline).
 const SCREEN_TIME := 0.4
+## The cover rising over the valley before a minigame screen opens out of it.
+const COVER_IN := 0.18
 
 ## The most real time one frame may move an animation on, in seconds.
 const MAX_STEP := 1.0 / 30.0
