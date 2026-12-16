@@ -310,7 +310,9 @@ func test_read_back() -> void:
 func test_gathering() -> void:
 	new_game()
 	var lines := GuardianMirror.gathering_lines()
-	check(said(lines, "It was you all along") and said(lines, "pending tribal review"), "Clark and the narrator always speak")
+	check(said(lines, "It was you all along"), "Clark always speaks")
+	check(not said(lines, "pending tribal review") and not said(lines, "Placeholder") and lines.all(func(l: Dictionary) -> bool: return not str(l.text).begins_with("[")),
+		"and no placeholder note is read out in the ending")
 	check(not said(lines, "Kick, and glide"), "someone you never met doesn't speak in the cave")
 	Friendship.add("marit_solberg", 1)
 	check(said(GuardianMirror.gathering_lines(), "Kick, and glide"), "someone you did meet does")
