@@ -124,6 +124,8 @@ var _last_jump := 0
 ## rather than jam in a crowd at a door or stand in a doorway you come out of.
 var _rest_mask := 0
 var _passing := false
+## How far they've stepped off the line of their walk for someone in the way.
+var _swing := Vector2.ZERO
 ## Looking at you while you stand near (see _notice_player).
 var _noticing := false
 var _notice_check := 0.0
@@ -166,6 +168,18 @@ const TRAVEL_SPEED := 56.0
 ## Minutes the clock can move between two looks before it counts as a jump
 ## (see _keep_up).
 const JUMP_MINUTES := 30
+## Every NPC (and so every traveler and passer), for stepping round each other.
+const WALKERS := "npc_walkers"
+## How much longer than the other way a walking direction must be on its axis
+## before they turn to it, so a diagonal walk doesn't flip left-right-left.
+const TURN_LEAN := 1.35
+## On the way they pass through people, but step aside for someone who stands
+## (or walks) just ahead rather than go straight through them: how near
+## (px) counts as in the way, how far (px) they'll swing off the line, and
+## how fast they swing, as a fraction of their pace.
+const SIDESTEP_NEAR := 15.0
+const SIDESTEP_MAX := 7.0
+const SIDESTEP_PACE := 0.6
 ## A jump this long (a night's sleep, a long trip) puts them at their stop
 ## even in sight: you weren't watching the hours go by.
 const LONG_JUMP := 120
@@ -231,6 +245,7 @@ func _notification(what: int) -> void:
 
 func _ready() -> void:
 	add_to_group(Footprints.GROUP)
+	add_to_group(WALKERS)
 	_name_hash = hash(name)
 	_home_at = HOME_FROM + float(absi(_name_hash) % 100) / 100.0 * HOME_SPREAD
 	_rain_stay = absi(hash(name + "rain")) % 2 == 0
@@ -1096,9 +1111,14 @@ func _physics_process(delta: float) -> void:
 		collision_mask = 0
 		collision_layer = 0
 	elif _route.is_empty() and _passing:
-		_passing = false
+		# solid again only once nobody's inside them, or the game would shove
+		# them clear in a single frame (a visible hop)
 		collision_mask = _rest_mask
-		collision_layer = 1 if _out and is_here() else 0
+		if test_move(global_transform, Vector2.ZERO):
+			collision_mask = 0
+		else:
+			_passing = false
+			collision_layer = 1 if _out and is_here() else 0
 	if _talking or not visible:
 		return
 	if not _route.is_empty():
@@ -1126,6 +1146,9 @@ func _physics_process(delta: float) -> void:
 			if _stroll_steps.is_empty() and _find_region():
 				_stroll_steps = _doorsteps_of(_find_region())
 			_target = _off_steps(_stroll_steps, _target)
+			# and never into a wall or the water, where they'd walk at it a second
+			if _find_region():
+				_target = WalkGrid.of(_find_region()).nearest_open(_target, 4)
 			_stuck_time = 0.0
 		return
 	var to_target := _target - global_position
@@ -1139,7 +1162,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if global_position.distance_squared_to(before) < (walk_speed * delta * 0.25) * (walk_speed * delta * 0.25):
 		_stuck_time += delta
-	_face(to_target)
+	_face_walking(to_target)
 	_walk_time += delta
 	_update_frame(true)
 
@@ -1157,6 +1180,7 @@ func _follow_route(delta: float) -> void:
 	# the last bit of a step lands on the point rather than past it
 	var dist := to_point.length()
 	velocity = (to_point / dist) * minf(travel_speed, dist / delta)
+	velocity += _sidestep(to_point / dist, delta)
 	var before := global_position
 	move_and_slide()
 	var min_step := velocity.length() * delta * 0.25
@@ -1170,9 +1194,58 @@ func _follow_route(delta: float) -> void:
 			_route = again if not again.is_empty() and again[0].distance_to(_route[0]) > 4.0 else _route.slice(1)
 			if _route.is_empty():
 				_arrive()
-	_face(to_point)
+	_face_walking(to_point)
 	_walk_time += delta
 	_update_frame(true)
+
+
+## A sideways nudge (px/s) off [param ahead] (the unit way they're heading)
+## away from someone just in front of them, and back onto the line when the
+## way is clear again. Never more than SIDESTEP_MAX off the line.
+func _sidestep(ahead: Vector2, delta: float) -> Vector2:
+	var blocker: Node2D = null
+	var world := get_tree().get_first_node_in_group("world")
+	var player: Node2D = world.player if world and "player" in world else null
+	var best := SIDESTEP_NEAR
+	var others := get_tree().get_nodes_in_group(WALKERS)
+	if player != null:
+		others.append(player)
+	for other: Node2D in others:
+		if other == self or not other.is_visible_in_tree():
+			continue
+		var off := other.global_position - global_position
+		var d := off.length()
+		if d < best and d > 0.01 and off.dot(ahead) > d * 0.5:
+			best = d
+			blocker = other
+	var pace := travel_speed * SIDESTEP_PACE
+	if blocker != null:
+		var off := blocker.global_position - global_position
+		var side := ahead.orthogonal()
+		# away from them; dead ahead, to the right of the way they go
+		var away := -signf(off.dot(side)) if absf(off.dot(side)) > 1.0 else 1.0
+		if _swing.length() < SIDESTEP_MAX:
+			var step := side * away * pace
+			_swing += step * delta
+			return step
+		return Vector2.ZERO
+	if _swing.length() > 0.5:
+		var back := -_swing.normalized() * minf(pace, _swing.length() / delta)
+		_swing += back * delta
+		return back
+	_swing = Vector2.ZERO
+	return Vector2.ZERO
+
+
+## Turns to face the way they walk, keeping the way they face until the
+## other axis clearly wins.
+func _face_walking(direction: Vector2) -> void:
+	var across := absf(direction.x) if facing.y != 0 else absf(direction.y)
+	var along := absf(direction.y) if facing.y != 0 else absf(direction.x)
+	if facing == Vector2i.ZERO or across > along * TURN_LEAN or along == 0.0:
+		_face(direction)
+		return
+	_face(Vector2(0.0, direction.y) if facing.y != 0 else Vector2(direction.x, 0.0))
 
 
 func _face(direction: Vector2) -> void:
