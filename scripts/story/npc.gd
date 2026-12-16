@@ -1167,6 +1167,13 @@ func _physics_process(delta: float) -> void:
 			# and never into a wall or the water, where they'd walk at it a second
 			if _find_region():
 				_target = WalkGrid.of(_find_region()).nearest_open(_target, 4)
+			# nor a walk across one: someone ambling past the door as you
+			# come out of it is just as much in the way
+			for i in range(1, 9):
+				var along := global_position.lerp(_target, i / 8.0)
+				if _off_steps(_stroll_steps, along) != along:
+					_target = _home
+					break
 			_stuck_time = 0.0
 		return
 	var to_target := _target - global_position
