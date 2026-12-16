@@ -38,6 +38,10 @@ var _leaving := {}
 var _day_key := -1
 const FADE := 2.5
 var _gale := -1.0
+## Tree crowns: world rects (a 256 px grid of them) that rain and snow barely
+## get through. Rebuilt when the region changes.
+var _crowns := {}
+var _crowns_for := 0
 var _slant := 1.5
 var _time := 0.0
 var _key := -1
@@ -268,6 +272,7 @@ func shift(by: Vector2) -> void:
 	for i in _pos.size():
 		_pos[i] += by
 	_view.position += by
+	_crowns_for = 0
 
 
 func _process(delta: float) -> void:
@@ -276,6 +281,7 @@ func _process(delta: float) -> void:
 	if not outdoors:
 		return
 	_view = _camera_view()
+	_check_crowns()
 	var dark_flag := 1 if _darkness() > 0.35 else 0
 	var motes_flag := 1 if _motes_on() else 0
 	# the place (up high it snows when it rains below) and any passing storm
@@ -488,6 +494,9 @@ func _draw() -> void:
 		c.a *= _fade[i]
 		var d := _depth[i]
 		if _kind[i] <= 1:
+			# under a tree's crown only the odd drip gets through
+			if _sheltered(p):
+				c.a *= 0.12
 			# only the storm's share that is falling now
 			var share := _snow_share if _kind[i] == 0 else _rain_share
 			c.a *= clampf((share * 1.1 - _phase[i] / TAU) * 12.0, 0.0, 1.0)
@@ -610,6 +619,44 @@ func _draw_fireflies() -> void:
 		var corner := Color(0.62, 0.72, 0.12, blink * 0.18)
 		for d in [Vector2(-2, -2), Vector2(2, -2), Vector2(-2, 2), Vector2(2, 2)]:
 			_fireflies.draw_rect(Rect2(p + d, Vector2(2, 2)), corner)
+
+
+func _check_crowns() -> void:
+	var world := get_parent()
+	var region = world.get("region") if world else null
+	var id: int = region.get_instance_id() if region else 0
+	if id == _crowns_for:
+		return
+	_crowns_for = id
+	_crowns.clear()
+	if region == null:
+		return
+	for node in region.find_children("*", "Sprite2D", true, false):
+		var sprite := node as Sprite2D
+		if sprite.texture == null or not Wind.has_canopy(sprite.texture.resource_path):
+			continue
+		var r := sprite.get_rect()
+		# the leafy top, not the trunk
+		var crown := Rect2(r.position + Vector2(r.size.x * 0.2, 0.0), Vector2(r.size.x * 0.6, r.size.y * 0.55))
+		var at := Rect2(sprite.global_position + crown.position * sprite.global_scale, crown.size * sprite.global_scale)
+		for gx in range(floori(at.position.x / 256.0), floori(at.end.x / 256.0) + 1):
+			for gy in range(floori(at.position.y / 256.0), floori(at.end.y / 256.0) + 1):
+				var cell := Vector2i(gx, gy)
+				if not _crowns.has(cell):
+					_crowns[cell] = []
+				_crowns[cell].append(at)
+
+
+func _sheltered(p: Vector2) -> bool:
+	if _crowns.is_empty():
+		return false
+	var cell := Vector2i(floori(p.x / 256.0), floori(p.y / 256.0))
+	if not _crowns.has(cell):
+		return false
+	for r: Rect2 in _crowns[cell]:
+		if r.has_point(p):
+			return true
+	return false
 
 
 func _camera_view() -> Rect2:
