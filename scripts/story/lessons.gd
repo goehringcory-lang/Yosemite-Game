@@ -85,6 +85,14 @@ const LESSONS := {
 		{"id": "look", "kb": "[L] Honors: how to earn a Trail Headlamp", "pad": "[Y] then [RB] Logbook", "tab": "LOGBOOK",
 			"note": "The Night Trail perk: see 5 happenings"},
 	]},
+	"trips": {"title": "Trailheads", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "go", "kb": "[E] Read a trailhead sign, pick a place", "pad": "[A] Read a trailhead sign, pick a place",
+			"note": "Trips cost time. Plan before dark"},
+	]},
+	"camp": {"title": "Camping out", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "make", "kb": "[E] Make camp on open ground in the evening", "pad": "[A] Make camp on open ground in the evening",
+			"note": "Keep food in the canister, away from water"},
+	]},
 	"headlamp": {"title": "Trail Headlamp", "where": "hud", "stat": "", "veteran": 0, "steps": [
 		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
 			"note": "It goes off indoors and at dawn"},

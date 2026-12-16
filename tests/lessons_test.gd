@@ -42,6 +42,8 @@ func _ready() -> void:
 	# the world's own dark-evening card would cut into these (no lamp yet)
 	Lessons.learn("dark")
 	Lessons.learn("headlamp")
+	Lessons.learn("trips")
+	Lessons.learn("camp")
 
 	# the card, step by step
 	check(Lessons.begin("fishing"), "the first cast starts the fishing lesson")
