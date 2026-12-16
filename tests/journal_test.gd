@@ -29,6 +29,7 @@ func _ready() -> void:
 	await test_chapters()
 	await test_overview()
 	await test_slot_chapters()
+	await test_guidance()
 	await test_fits()
 	journal.close()
 	SaveManager.delete_save()
@@ -105,6 +106,46 @@ func test_chapters() -> void:
 	check(not journal.is_open(), "the tab's own key closes the book")
 	journal.open()
 	check(journal.chapter() == 0, "and it opens fresh, on the Overview")
+	journal.close()
+	await _frames(2)
+
+
+func _all_text(node: Node, parts: PackedStringArray) -> void:
+	for child in node.get_children():
+		if child is Label and child.visible:
+			parts.append(child.text)
+		_all_text(child, parts)
+
+
+func test_guidance() -> void:
+	# a quest whose next step is out in the park says where, under the step
+	var shown := 0
+	var said := 0
+	for quest: QuestData in QuestLog.QUESTS:
+		if quest.steps.is_empty() or QuestLog.active.has(quest.id) or QuestLog.is_completed(quest.id):
+			continue
+		QuestLog.active[quest.id] = 0
+		var target := QuestTarget.for_quest(quest)
+		var name := MapFog.region_name(str(target.get("region", "")))
+		if str(target.get("where", "")) == "step" and name != "" and name != str(target.region) \
+				and not QuestLog.objective_text(quest).containsn(name):
+			journal.open(Journal.Tab.QUESTS)
+			await _frames(1)
+			var parts := PackedStringArray()
+			_all_text(journal._body, parts)
+			var text := "\n".join(parts)
+			if text.contains(quest.title):
+				shown += 1
+				if text.contains("Where: " + name):
+					said += 1
+				if shown >= 3:
+					QuestLog.active.erase(quest.id)
+					break
+		QuestLog.active.erase(quest.id)
+	check(shown > 0 and said == shown, "quest cards for steps away from the giver say where (%d of %d)" % [said, shown])
+	journal.open_at(Journal.Tab.JOURNAL, "People")
+	await _frames(2)
+	check(_shown_text().contains("Toward Night Trail: 0 of 5"), "the Happenings page shows the way to the Night Trail perk")
 	journal.close()
 	await _frames(2)
 
