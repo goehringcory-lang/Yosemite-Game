@@ -179,6 +179,11 @@ var _beds: Dictionary = {}
 var _mode := ""
 var _streams: Dictionary = {}
 var _music: AudioStreamPlayer
+## The piece being crossfaded out when the time of day changes (see
+## _update_music), its level now, and the seconds the new piece takes to come in.
+var _music_out: AudioStreamPlayer
+var _out_level := 0.0
+var _fade_in := MUSIC_FADE_IN
 var _score := ""
 ## The piece playing (or due next), and the seconds until it starts.
 var _music_id := ""
@@ -255,7 +260,11 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.bus = BUS_MUSIC
 	add_child(_music)
-	_music.finished.connect(_on_music_finished)
+	_music.finished.connect(_on_music_finished.bind(_music))
+	_music_out = AudioStreamPlayer.new()
+	_music_out.bus = BUS_MUSIC
+	add_child(_music_out)
+	_music_out.finished.connect(_on_music_finished.bind(_music_out))
 	GameClock.day_started.connect(_on_day_started.unbind(3))
 	Settings.ensure_loaded()
 	apply_volumes()
@@ -263,7 +272,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	# Let go of every stream on quit, so none is still playing at exit.
-	for player: AudioStreamPlayer in _pool + _beds.values() + [_music]:
+	for player: AudioStreamPlayer in _pool + _beds.values() + [_music, _music_out]:
 		player.stop()
 		player.stream = null
 	for call in _calls + _near:
@@ -546,12 +555,30 @@ func _update_music(delta: float) -> void:
 		_duck = move_toward(_duck, db_to_linear(DUCK_DB), delta / DUCK_ATTACK)
 	else:
 		_duck = move_toward(_duck, 1.0, delta / DUCK_RELEASE)
+	# the piece that was handed over to a crossfade fades out on its own
+	if _music_out.playing:
+		_out_level = move_toward(_out_level, 0.0, delta / MUSIC_FADE)
+		_music_out.volume_linear = _out_level * _duck
+		if _out_level <= 0.0:
+			_music_out.stop()
+	if _music.playing and want != _music_window and want != "" and _score == "" and not _score_cut and not _music_out.playing:
+		# the time of day moved on to another piece: it comes in as the old
+		# one goes out, with no silence between (a piece that ends by itself
+		# still rests, see MUSIC_REST)
+		var gone := _music
+		_music = _music_out
+		_music_out = gone
+		_out_level = _level
+		_level = 0.0
+		_music_window = want
+		_music_wait = 0.0
+		_fade_in = MUSIC_FADE
 	if _music.playing:
 		var fits := want == _music_window
 		var target := _music_level() if fits else 0.0
 		# a piece comes in over MUSIC_FADE_IN, goes over MUSIC_FADE (or
 		# SCORE_FADE when a scene wants its own)
-		var rate := 1.0 / (MUSIC_FADE_IN if fits else (SCORE_FADE if _score_cut else MUSIC_FADE))
+		var rate := 1.0 / (_fade_in if fits else (SCORE_FADE if _score_cut else MUSIC_FADE))
 		_level = move_toward(_level, target, delta * rate)
 		_music.volume_linear = _level * _duck
 		if target <= 0.0 and _level <= 0.0:
@@ -576,6 +603,9 @@ func _update_music(delta: float) -> void:
 	_level = 0.0
 	_music.volume_linear = 0.0
 	_music.play()
+	if _music_out.playing:
+		_music_out.volume_linear = _out_level * _duck
+	_fade_in = MUSIC_FADE if _out_level > 0.0 else MUSIC_FADE_IN
 
 
 ## The piece to play for the time of day's [param window] here: the area's
@@ -615,7 +645,9 @@ func near_camp() -> float:
 	return best
 
 
-func _on_music_finished() -> void:
+func _on_music_finished(player: AudioStreamPlayer) -> void:
+	if player != _music:
+		return
 	_music_wait = randf_range(MUSIC_REST.x, MUSIC_REST.y)
 
 
