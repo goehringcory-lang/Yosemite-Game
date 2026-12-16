@@ -1629,6 +1629,11 @@ func _draw_screen() -> void:
 	_canvas.draw_set_transform(Vector2.ZERO)
 	_draw_atmosphere()
 	if _summit_age >= 0.0:
+		# The wall dips to black, then the view opens out of it. (Blending the
+		# snapped wall straight into the sky showed as dither noise.)
+		var dip := clampf((_summit_age - 0.15) / 0.7, 0.0, 1.0)
+		if dip > 0.0:
+			_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0, 0, 0, dip * dip * (3.0 - 2.0 * dip)))
 		_draw_summit()
 	_draw_hud(height)
 	if _fade > 0.0:
@@ -1892,7 +1897,7 @@ func _draw_line_and_chalk() -> void:
 ## The top: the wall drops away and the view opens over the whole country,
 ## with you standing on the rim, before the result card.
 func _draw_summit() -> void:
-	var a := clampf((_summit_age - 0.7) / 1.1, 0.0, 1.0)
+	var a := clampf((_summit_age - 0.9) / 0.8, 0.0, 1.0)
 	if a <= 0.0:
 		return
 	var ease := a * a * (3.0 - 2.0 * a)
@@ -1941,7 +1946,7 @@ func _draw_summit() -> void:
 		_canvas.draw_rect(Rect2(mate + Vector2(-3, -3), Vector2(8, 2)), ink)
 		_canvas.draw_line(mate + Vector2(3, -5), you + Vector2(0, -8), Color(ROPE, ease), 1.0)
 	# The words.
-	var w := clampf((_summit_age - 1.6) * 1.6, 0.0, 1.0)
+	var w := clampf((_summit_age - 1.8) * 1.6, 0.0, 1.0)
 	if w > 0.0:
 		UI.outlined(_canvas, Vector2(SCREEN.x * 0.5, 62), "You topped out", UI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER, w)
 		UI.outlined(_canvas, Vector2(SCREEN.x * 0.5, 82), route.display_name, UI.CREAM, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER, w)
