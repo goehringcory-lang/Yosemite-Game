@@ -24,9 +24,9 @@ enum SlotMode { SAVE, LOAD, NEW }
 
 enum Option { RESUME, SAVE, SETTINGS, CONTROLS, LOOK, REPORT, QUIT_TITLE, QUIT }
 const OPTIONS := ["Resume", "Save game", "Settings", "Controls", "Your look", "Report a problem", "Quit to title", "Quit to desktop"]
-const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again to quit."
+const QUIT_CONFIRM := "Quit? Your game is saved on the way out. Press again to quit."
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
-const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
+const TITLE_CONFIRM := "To the title? Your game is saved on the way out. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
 enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, REPLAY_LESSONS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, CAMERA_MOVES, WAYFINDING, COMPASS, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
 const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Replay lessons", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Camera moves", "Signposts", "Compass", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
@@ -649,12 +649,14 @@ func _main_input(event: InputEvent) -> void:
 					report.open()
 			Option.QUIT_TITLE:
 				if _confirm_quit:
+					_save_before_leaving()
 					quit_to_title()
 				else:
 					_confirm_quit = true
 					_refresh()
 			Option.QUIT:
 				if _confirm_quit:
+					_save_before_leaving()
 					get_tree().quit()
 				else:
 					_confirm_quit = true
@@ -682,6 +684,14 @@ func _on_look_closed() -> void:
 		player.apply_look()
 	_panel.visible = _open
 	_refresh()
+
+
+## Saves the game on the way out (quit to title or to the desktop), so what
+## was done since the last night's sleep isn't lost.
+func _save_before_leaving() -> void:
+	var auto := get_tree().get_first_node_in_group("auto_save") as AutoSave
+	if auto:
+		auto.save_for_quit()
 
 
 ## Leaves the game for the title screen: the screen fades to black, every
