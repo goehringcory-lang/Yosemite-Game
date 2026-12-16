@@ -375,7 +375,7 @@ func _draw() -> void:
 		var ca := a * _caption_alpha
 		var text := fit_caption(_caption, font)
 		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
-		var box := Rect2(roundf(mid - size.x / 2.0 - 4.0), TOP + BAND + 4.0, ceilf(size.x) + 8.0, 11.0)
+		var box := Rect2(roundf(mid - size.x / 2.0 - 4.0), TOP + BAND + 4.0, ceilf(size.x) + 8.0, UiText.px(11.0))
 		var gold := false
 		var mark := focused()
 		if not mark.is_empty():
@@ -385,7 +385,7 @@ func _draw() -> void:
 		if gold:
 			draw_rect(Rect2(box.position, Vector2(box.size.x, 1)), Color(GOLD, 0.8 * ca))
 		var ink := GOLD if gold else INK
-		draw_string(font, box.position + Vector2(4, 9), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(ink, ca))
+		draw_string(font, box.position + Vector2(4, UiText.px(9.0)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(ink, ca))
 
 
 func _draw_mark(mark: Dictionary, at: Vector2, a: float, font: Font, behind: bool, side: float) -> void:

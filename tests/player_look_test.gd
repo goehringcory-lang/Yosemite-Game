@@ -282,7 +282,7 @@ func test_in_game() -> void:
 	check(PlayerLook.chosen("top") == 3 and PlayerLook.player_name == "Lark", "and a new game keeps it")
 	var pause: PauseMenu = get_tree().get_first_node_in_group("pause_menu")
 	pause.open()
-	check(pause._card_date.text.begins_with("Lark") and pause._card_face.texture == PlayerLook.face(), "the pause menu's card has your name and face")
+	check(pause._card_name.text == "Lark" and pause._card_name.visible and pause._card_face.texture == PlayerLook.face(), "the pause menu's card has your name and face")
 	pause._cursor = PauseMenu.Option.LOOK
 	_press("interact")
 	var creator := pause._creator

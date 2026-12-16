@@ -175,7 +175,7 @@ func _put(delta: float) -> void:
 		move_and_slide()
 	global_position = target
 	if at[1] != Vector2.ZERO:
-		_face(at[1])
+		_face_walking(at[1])
 
 
 ## The way to their right at [param distance] along (the trail's heading

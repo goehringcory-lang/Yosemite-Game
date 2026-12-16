@@ -110,7 +110,7 @@ const VIEWS := {
 			{"id": "yosemite_point", "name": "Yosemite Point", "k": "north_rim", "l": 1, "s": 0.9, "bearing": 339, "stat": "6,936 ft", "mi": 2.2,
 				"text": "The rim just east of the falls. Below it, Lost Arrow Spire stands out from the wall like a blade, 200 feet clear of the cliff at its tip."},
 			{"id": "royal_arches", "name": "Royal Arches", "k": "royal_arches", "l": 2, "s": 1.0, "bearing": 4, "stat": "1,500 ft tall", "mi": 1.4, "ay": 0.3,
-				"text": "Great arcs of granite that peeled off the wall in sheets, like the layers of an onion. The Ahwahnee hotel sits in the trees at their foot."},
+				"text": "Great arcs of granite that peeled off the wall in sheets, like the layers of an onion. The Ahwahnee Hotel sits in the trees at their foot."},
 			{"id": "north_dome", "name": "North Dome", "k": "north_dome", "l": 1, "s": 1.05, "bearing": 20, "stat": "7,542 ft", "mi": 2.1,
 				"text": "A rounded crown above the Royal Arches, shaped as the granite shed its outer shells one by one. The view of Half Dome from its top is famous."},
 			{"id": "basket_dome", "name": "Basket Dome", "k": "basket_dome", "l": 1, "s": 0.85, "bearing": 25, "stat": "7,612 ft", "mi": 2.6,
@@ -1118,7 +1118,7 @@ func _draw_precipitation(c: CanvasItem, amount: float) -> void:
 ## sides and the plaque below.
 func _draw_overlay() -> void:
 	var c := _overlay
-	var font := c.get_theme_default_font()
+	var font := Settings.plain_font() # an instrument: its readouts keep their size
 	if not _ready_to_draw:
 		_center_text(c, font, "...", Vector2(240, 120), 10, DIM)
 		return

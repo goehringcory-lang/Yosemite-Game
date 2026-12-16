@@ -53,6 +53,8 @@ const SAVE_LINE := Color("d8c8a8")
 ## The menu's top left, over the dark slope on the right.
 const MENU_POS := Vector2(362, 150)
 const MENU_WIDTH := 96.0
+## The height the menu's lines take at the Normal text size.
+const MENU_ROOM := 110.0
 ## Where the logo sits, in the sky above El Capitan.
 const LOGO_POS := Vector2(26, 16)
 ## The veil over the painting while a page is open on the title, and how long
@@ -309,11 +311,8 @@ func _build_menu() -> void:
 	# a soft plum shade under the menu, so the words read without a box
 	_scrim = ColorRect.new()
 	_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scrim.position = Vector2(MENU_POS.x - 32, MENU_POS.y - 14)
-	_scrim.size = SCREEN - _scrim.position
 	var shade := ShaderMaterial.new()
 	shade.shader = preload("res://assets/shaders/menu_shade.gdshader")
-	shade.set_shader_parameter("rect_size", _scrim.size)
 	shade.set_shader_parameter("tint", Color(PLUM, 0.55))
 	shade.set_shader_parameter("reach", Vector2(70, 12))
 	_scrim.material = shade
@@ -332,8 +331,6 @@ func _build_menu() -> void:
 	_plain_style = StyleBoxEmpty.new()
 	_plain_style.content_margin_left = 2.0
 	_menu = VBoxContainer.new()
-	_menu.position = MENU_POS
-	_menu.custom_minimum_size.x = MENU_WIDTH
 	_menu.add_theme_constant_override("separation", 1)
 	add_child(_menu)
 	if SaveManager.latest_slot() > 0:
@@ -365,8 +362,6 @@ func _build_menu() -> void:
 	_hint.add_theme_constant_override("outline_size", 2)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.position = Vector2(40, 228)
-	_hint.size = Vector2(SCREEN.x - 80, 16)
 	add_child(_hint)
 	# the controls, small, bottom right; the version, small, bottom left
 	_footer_band = Control.new()
@@ -377,16 +372,43 @@ func _build_menu() -> void:
 	_footer.add_theme_color_override("font_color", Color(0.961, 0.933, 0.878, 0.7))
 	_footer.add_theme_color_override("font_outline_color", INK)
 	_footer.add_theme_constant_override("outline_size", 2)
-	_footer.position = Vector2(6, SCREEN.y - 16)
-	_footer.size = Vector2(200, 12)
 	_footer_band.add_child(_footer)
 	_version = _menu_label(version_text(), Color(0.961, 0.933, 0.878, 0.45))
 	_version.add_theme_font_size_override("font_size", 8)
 	_version.add_theme_constant_override("outline_size", 1)
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_version.size = Vector2(60, 10)
-	_version.position = Vector2(SCREEN.x - 66, SCREEN.y - 13)
 	add_child(_version)
+	add_to_group(UiText.GROUP)
+	_place_menu()
+
+
+## Where the menu's top left is at this Text size: MENU_POS at Normal; with
+## bigger letters it starts further left and higher, so its longest line and
+## its last line still end where they did.
+func _menu_pos() -> Vector2:
+	return Vector2(MENU_POS.x - (UiText.px(MENU_WIDTH) - MENU_WIDTH), MENU_POS.y - (UiText.px(MENU_ROOM) - MENU_ROOM))
+
+
+## Puts the menu, its shade and the small print where the Text size wants them.
+func _place_menu() -> void:
+	var at := _menu_pos()
+	_menu.position = at
+	_menu.custom_minimum_size.x = UiText.px(MENU_WIDTH)
+	_menu.size = Vector2.ZERO
+	_scrim.position = Vector2(at.x - 32, at.y - 14)
+	_scrim.size = SCREEN - _scrim.position
+	(_scrim.material as ShaderMaterial).set_shader_parameter("rect_size", _scrim.size)
+	_hint.position = Vector2(40, SCREEN.y - 16.0 - UiText.px(26))
+	_hint.size = Vector2(SCREEN.x - 80, UiText.px(16))
+	_footer.position = Vector2(6, SCREEN.y - 4.0 - UiText.px(12))
+	_footer.size = Vector2(200, UiText.px(12))
+	_version.size = Vector2(UiText.px(60), UiText.px(10))
+	_version.position = Vector2(SCREEN.x - 6.0 - _version.size.x, SCREEN.y - 3.0 - _version.size.y)
+
+
+## The Text size changed (Settings, opened from here).
+func text_size_changed() -> void:
+	_place_menu()
 
 
 ## "Summer 4 · Curry Village": where Continue carries on.
@@ -527,6 +549,8 @@ func _start(new_game := false) -> void:
 	if _starting:
 		return
 	_starting = true
+	# the world loads on a background thread while the title fades out
+	ResourceLoader.load_threaded_request(WORLD_SCENE)
 	finish_intro()
 	var out := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
 	for node: CanvasItem in [_logo, _menu, _footer_band, _scrim, _version, _hint]:
@@ -562,7 +586,7 @@ func _set_covered(covered: bool) -> void:
 		if not covered:
 			part.visible = true
 		_cover_tween.tween_property(part, "modulate:a", 0.0 if covered else 1.0, time)
-	_cover_tween.tween_method(func(y: float) -> void: _menu.position.y = roundf(y), _menu.position.y, MENU_POS.y + (COVER_DROP if covered else 0.0), time) \
+	_cover_tween.tween_method(func(y: float) -> void: _menu.position.y = roundf(y), _menu.position.y, _menu_pos().y + (COVER_DROP if covered else 0.0), time) \
 		.set_ease(Tween.EASE_IN if covered else Tween.EASE_OUT)
 	if covered:
 		_cover_tween.chain().tween_callback(func() -> void:

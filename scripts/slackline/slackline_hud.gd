@@ -67,7 +67,9 @@ static func meter(ci: CanvasItem, state: SlacklineState, ghost: float, time: flo
 	var warn_w := bar.size.x * 0.9
 	ci.draw_rect(Rect2(mid - warn_w / 2.0, bar.position.y, warn_w, bar.size.y), Color(UI.WARN, a))
 	var safe := bar.size.x * SlacklineState.STEADY_LEAN
-	ci.draw_rect(Rect2(mid - safe / 2.0, bar.position.y, safe, bar.size.y), Color(UI.GOOD, a))
+	var steady := Rect2(mid - safe / 2.0, bar.position.y, safe, bar.size.y)
+	ci.draw_rect(steady, Color(UI.GOOD, a))
+	UI.zone_ends(ci, steady, false, a)
 	var calm := bar.size.x * SlacklineState.CENTER
 	ci.draw_rect(Rect2(mid - calm / 2.0, bar.position.y, calm, bar.size.y), Color(UI.GOOD.lightened(0.22), a))
 	ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1)), Color(1, 1, 1, 0.2 * a))

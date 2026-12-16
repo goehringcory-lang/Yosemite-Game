@@ -91,6 +91,9 @@ all_with_windowed() {
 		local w
 		w="$(awk -F, '$1=="ui_fit_windows" {print $2}' tests/test_weights.txt 2>/dev/null)"
 		echo "${w:-30} ui_fit_windows"
+		# every screen again at the two bigger Text sizes
+		echo "60 ui_fit_large"
+		echo "60 ui_fit_largest"
 	} | sort -k1,1nr -k2,2
 }
 shard_index="${SHARD%/*}"
@@ -117,7 +120,7 @@ window_run() {
 	fi
 }
 
-echo "$my_tests" | tr ' ' '\n' | grep -v -e '^climb_screen_test$' -e '^ui_fit_windows$' -e '^$' \
+echo "$my_tests" | tr ' ' '\n' | grep -v -e '^climb_screen_test$' -e '^ui_fit_windows$' -e '^ui_fit_large$' -e '^ui_fit_largest$' -e '^$' \
 	| xargs -P "$JOBS" -I{} bash -c 'run_scene {}'
 
 # ui_fit_test ran above headless (every screen at its worst); with a window it
@@ -128,6 +131,15 @@ if echo "$my_tests" | grep -qx 'climb_screen_test'; then
 fi
 if echo "$my_tests" | grep -qx 'ui_fit_windows'; then
 	window_run ui_fit_windows ui_fit_test
+fi
+
+# ... and headless at Settings > Text size Large and Largest (VALLEY_TEXT_SIZE
+# forces the size): nothing may leave the screen at any of them.
+if echo "$my_tests" | grep -qx 'ui_fit_large'; then
+	VALLEY_TEXT_SIZE=1 run ui_fit_large "$GODOT" --headless --path . "res://tests/ui_fit_test.tscn"
+fi
+if echo "$my_tests" | grep -qx 'ui_fit_largest'; then
+	VALLEY_TEXT_SIZE=2 run ui_fit_largest "$GODOT" --headless --path . "res://tests/ui_fit_test.tscn"
 fi
 
 failed=()

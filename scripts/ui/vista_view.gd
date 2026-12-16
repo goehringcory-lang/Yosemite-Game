@@ -251,7 +251,7 @@ func _input(event: InputEvent) -> void:
 
 func _draw_overlay() -> void:
 	var c := _overlay
-	var font := c.get_theme_default_font()
+	var font := Settings.plain_font() # painted bands: the overlook keeps its letter size
 	if not _ready_to_draw:
 		_center_text(c, font, "...", Vector2(240, 120), 10, DIM)
 		return

@@ -93,6 +93,7 @@ func _ready() -> void:
 	_opened_frame = Engine.get_process_frames()
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
+	UiText.keep_plain(_canvas)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_view)
 	add_child(_canvas)
@@ -248,6 +249,7 @@ func pack_one() -> void:
 		return
 	_hop[id] = 0.2
 	Sound.play("climb_clip", -6.0, 0.08)
+	_say("Packed %s: %d in your bag, %d left here." % [Gear.get_gear(id).display_name, Gear.carried(id), Gear.cached_count(id)])
 
 
 ## Leaves one of the piece under the cursor here in the tent.
@@ -266,6 +268,7 @@ func leave_one() -> void:
 		return
 	_hop[id] = 0.2
 	Sound.play("climb_cam", -8.0, 0.1)
+	_say("Left %s here: %d in your bag, %d here." % [Gear.get_gear(id).display_name, Gear.carried(id), Gear.cached_count(id)])
 
 
 func _say(text: String) -> void:

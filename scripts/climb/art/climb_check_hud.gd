@@ -76,7 +76,9 @@ static func _marker(ci: CanvasItem, bar: Rect2, at: float) -> void:
 ## The green from [param from] to [param to] on a bar, with its bright middle
 ## (a perfect) when [param perfect].
 static func _green(ci: CanvasItem, bar: Rect2, from: float, to: float, perfect := true) -> void:
-	ci.draw_rect(Rect2(bar.position.x + bar.size.x * from, bar.position.y, bar.size.x * (to - from), bar.size.y), UI.GOOD_DARK)
+	var zone := Rect2(bar.position.x + bar.size.x * from, bar.position.y, bar.size.x * (to - from), bar.size.y)
+	ci.draw_rect(zone, UI.GOOD_DARK)
+	UI.zone_ends(ci, zone)
 	if perfect:
 		var mid := (from + to) / 2.0
 		var w := (to - from) * ClimbCheck.PERFECT_SHARE
@@ -248,6 +250,9 @@ static func _place(ci: CanvasItem, r: Rect2, c: PlaceCheck) -> void:
 		ci.draw_rect(Rect2(bar.position.x, bar.position.y + 1, bar.size.x * c.pull, bar.size.y - 2), STEEL)
 		_marker(ci, bar, c.pull)
 	var prompt := "[%s] Pick   Hold [%s], let go in the green   [%s] Back" % [UI.button(ci, "Left/Right", "Stick"), UI.button(ci, "Space", "X"), UI.button(ci, "Esc", "B")]
+	# The long line ran off the board's right edge; fall back to a shorter one.
+	if UI.keys_width(prompt, 10) > r.size.x - 12.0:
+		prompt = "[%s] Pick   Hold [%s] to set   [%s] Back" % [UI.button(ci, "Left/Right", "Stick"), UI.button(ci, "Space", "X"), UI.button(ci, "Esc", "B")]
 	if c.phase == "seat":
 		prompt = "Let go in the green" if not c.is_nut() else "Let go to seat it"
 	elif piece.get("kind", "") == "sling":

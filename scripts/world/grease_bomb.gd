@@ -244,7 +244,7 @@ static func light_curve(t: float) -> float:
 	if t < catch_t or t > duration():
 		return 0.0
 	var since := t - catch_t
-	var flash := exp(-since * 9.0) * 0.35
+	var flash := exp(-since * 9.0) * 0.35 * Settings.flash_scale()
 	var up := smoothstep(0.0, 0.12, since)
 	var burn_end := COLUMN + BALL * 0.75
 	var down := 1.0 - smoothstep(COLUMN + 0.3, burn_end + 1.2, since)
@@ -536,8 +536,8 @@ func _draw_front() -> void:
 	if since >= 0.0 and since < 0.25:
 		var r := 22.0 + since * 160.0
 		var k := 1.0 - since / 0.25
-		_disc(_burst, fire.hearth + Vector2(0, -10), r, _lit(Color(ORANGE, 0.45 * k), 0.4), 1, int(since * FPS))
-		_disc(_burst, fire.hearth + Vector2(0, -12), r * 0.6, _lit(Color(WHITE, 0.6 * k), 0.4), 1, int(since * FPS) + 3)
+		_disc(_burst, fire.hearth + Vector2(0, -10), r, _lit(Color(ORANGE, 0.45 * k * Settings.flash_scale()), 0.4), 1, int(since * FPS))
+		_disc(_burst, fire.hearth + Vector2(0, -12), r * 0.6, _lit(Color(WHITE, 0.6 * k * Settings.flash_scale()), 0.4), 1, int(since * FPS) + 3)
 	# hot bands, coolest first, so the puffs merge into one shape and each
 	# hotter band sits inside the last
 	var step_age := _stepped(_t)

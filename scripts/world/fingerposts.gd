@@ -33,13 +33,16 @@ static func place(region: Region) -> void:
 	region.set_meta("fingerposts", true)
 	var posts: Array[Fingerpost] = []
 	var lenders := {}
+	# the signs standing about are looked for once, not once per way (a big
+	# area's whole tree walked per way was a 15-75 ms frame)
+	var about := {}
 	for way: Node in ways(region):
 		var center := center_of(way)
 		var arm := arm_of(region, way)
 		if arm.is_empty():
 			continue
 		var spot := _spot(region, way, center)
-		var lend: Node2D = _sign_near(region, center, spot)
+		var lend: Node2D = _sign_near(region, center, spot, about)
 		if lend:
 			spot = region.to_local(lend.global_position)
 		var post: Fingerpost = null
@@ -188,17 +191,27 @@ static func place_name(region_id: String) -> String:
 ## [param spot] (area pixels), or null: a trail or trailhead sign first, in
 ## this area or across the seam (a post the next area put down), then a kiosk
 ## or an interpretive sign right by the way.
-static func _sign_near(region: Region, at: Vector2, spot: Vector2) -> Node2D:
+static func _sign_near(region: Region, at: Vector2, spot: Vector2, about: Dictionary = {}) -> Node2D:
 	var best: Node2D = null
 	var best_d := NEAR_TRAIL_SIGN
-	var near: Array[Node] = region.find_children("*", "", true, false).filter(func(n: Node) -> bool: return TrailSignArt.is_trail_sign(n))
-	if region.is_inside_tree():
-		for node in region.get_tree().get_nodes_in_group("trail_signs"):
-			if not region.is_ancestor_of(node) and not Region.staged(node) and TrailSignArt.is_trail_sign(node):
-				near.append(node)
-		for node in region.get_tree().get_nodes_in_group("fingerposts"):
-			if not region.is_ancestor_of(node) and not Region.staged(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
-				near.append(node)
+	if not about.has("near"):
+		var found: Array[Node] = []
+		var infos: Array[Node] = []
+		for n: Node in region.find_children("*", "", true, false):
+			if TrailSignArt.is_trail_sign(n):
+				found.append(n)
+			if n is InfoSign or n is TravelPoint:
+				infos.append(n)
+		if region.is_inside_tree():
+			for node in region.get_tree().get_nodes_in_group("trail_signs"):
+				if not region.is_ancestor_of(node) and not Region.staged(node) and TrailSignArt.is_trail_sign(node):
+					found.append(node)
+			for node in region.get_tree().get_nodes_in_group("fingerposts"):
+				if not region.is_ancestor_of(node) and not Region.staged(node) and not (node as Fingerpost).borrowed and is_instance_valid(node):
+					found.append(node)
+		about["near"] = found
+		about["infos"] = infos
+	var near: Array = about["near"]
 	for node: Node in near:
 		var local := region.to_local((node as Node2D).global_position)
 		var d := minf(local.distance_to(at), local.distance_to(spot))
@@ -207,11 +220,10 @@ static func _sign_near(region: Region, at: Vector2, spot: Vector2) -> Node2D:
 			best = node as Node2D
 	if best:
 		return best
-	for node: Node in region.find_children("*", "", true, false):
-		if node is InfoSign or node is TravelPoint:
-			var local := region.to_local((node as Node2D).global_position)
-			if local.distance_to(at) < NEAR_SIGN:
-				return node as Node2D
+	for node: Node in about["infos"]:
+		var local := region.to_local((node as Node2D).global_position)
+		if local.distance_to(at) < NEAR_SIGN:
+			return node as Node2D
 	return null
 
 

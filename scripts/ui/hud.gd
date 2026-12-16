@@ -100,9 +100,11 @@ var _gamepad := false
 
 func _ready() -> void:
 	add_to_group("hud")
+	add_to_group(UiText.GROUP)
 	UiScale.layer(self)
 	_screen = UiScale.wrap_children(self)
 	message_label.modulate.a = 0.0
+	message_label.custom_minimum_size.x = UiText.px_up_to(260.0, UiScale.SCREEN.x - 8.0)
 	status_bar.modulate.a = 0.0
 	var wipe := ShaderMaterial.new()
 	wipe.shader = preload("res://assets/shaders/pixel_wipe.gdshader")
@@ -494,8 +496,17 @@ func show_info(title: String, text: String, sound := true) -> void:
 	var opening := not info_panel.visible
 	info_panel.visible = true
 	# centred again (a long note before may have moved it left of the clock)
-	info_panel.offset_left = -150.0
-	info_panel.offset_right = 150.0
+	var half := roundf(info_width() / 2.0)
+	info_panel.offset_left = -half
+	info_panel.offset_right = half
+	info_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if UiText.big() else TextServer.AUTOWRAP_OFF
+	info_title.custom_minimum_size.x = half * 2.0 - 10.0 if UiText.big() else 0.0
+	info_text.custom_minimum_size.x = half * 2.0 - 10.0
+	# at a bigger Text size a long sign keeps under the clock: its words are
+	# drawn a step smaller if they must be (never smaller than Normal)
+	var room := UiScale.SCREEN.y - 30.0 - clock_panel.get_rect().end.y - 4.0 - 14.0 \
+			- info_title.get_theme_font("font").get_height(10) * (2.0 if UiText.big() else 1.0)
+	UiText.fit_label(info_text, info_text.custom_minimum_size.x, maxf(room, 40.0))
 	info_panel.set_deferred("size", Vector2.ZERO) # shrink to fit
 	if opening:
 		# after the shrink, so it grows from the panel's real middle
@@ -510,6 +521,18 @@ func _pop_info(sound: bool) -> void:
 	MenuInput.pop_in(info_panel, false)
 	if sound:
 		Sound.play("ui_open", -8.0, 0.05)
+
+
+## The sign card's width: 300 at Normal, wider with bigger letters.
+static func info_width() -> float:
+	return UiText.px_up_to(300.0, 392.0)
+
+
+## The Text size changed: the cards that are sized in pixels follow.
+func text_size_changed() -> void:
+	message_label.custom_minimum_size.x = UiText.px_up_to(260.0, UiScale.SCREEN.x - 8.0)
+	if info_panel.visible:
+		show_info(info_title.text, info_text.text, false)
 
 
 ## A long read (Lamon's note) grows up past the clock: the clock and the

@@ -113,7 +113,7 @@ const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "sno
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
 	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2,
-	"slack_creak": 3, "slack_step": 3, "slack_breath": 2}
+	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).
@@ -153,7 +153,7 @@ const PIKA_PLACES := ["tuolumne_meadows", "cathedral_lakes", "vogelsang", "donoh
 	"tioga_pass", "may_lake", "ten_lakes", "lyell_canyon", "clouds_rest", "sunrise_lakes", "sunrise_camp"]
 const TOAD_PLACES := ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "sunrise_camp", "vogelsang"]
 const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek"]
-const POOL_SIZE := 10
+const POOL_SIZE := 14
 ## A camp's busyness by the hour (0-23), against its loudest: nobody up
 ## before six, breakfast, quiet midday, the evening round the fires.
 const CAMP_HOURS := [0, 0, 0, 0, 0, 0, 0.3, 1, 1, 1, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45,
@@ -179,6 +179,11 @@ var _beds: Dictionary = {}
 var _mode := ""
 var _streams: Dictionary = {}
 var _music: AudioStreamPlayer
+## The piece being crossfaded out when the time of day changes (see
+## _update_music), its level now, and the seconds the new piece takes to come in.
+var _music_out: AudioStreamPlayer
+var _out_level := 0.0
+var _fade_in := MUSIC_FADE_IN
 var _score := ""
 ## The piece playing (or due next), and the seconds until it starts.
 var _music_id := ""
@@ -252,10 +257,15 @@ func _ready() -> void:
 		near.panning_strength = 0.7
 		add_child(near)
 		_near.append(near)
+	add_child(Captions.new())
 	_music = AudioStreamPlayer.new()
 	_music.bus = BUS_MUSIC
 	add_child(_music)
-	_music.finished.connect(_on_music_finished)
+	_music.finished.connect(_on_music_finished.bind(_music))
+	_music_out = AudioStreamPlayer.new()
+	_music_out.bus = BUS_MUSIC
+	add_child(_music_out)
+	_music_out.finished.connect(_on_music_finished.bind(_music_out))
 	GameClock.day_started.connect(_on_day_started.unbind(3))
 	Settings.ensure_loaded()
 	apply_volumes()
@@ -263,7 +273,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	# Let go of every stream on quit, so none is still playing at exit.
-	for player: AudioStreamPlayer in _pool + _beds.values() + [_music]:
+	for player: AudioStreamPlayer in _pool + _beds.values() + [_music, _music_out]:
 		player.stop()
 		player.stream = null
 	for call in _calls + _near:
@@ -313,12 +323,22 @@ func play(id: String, volume_db := 0.0, jitter := 0.05, pitch := 1.0) -> void:
 			_next = (idx + 1) % _pool.size()
 			break
 	if player == null:
-		player = _pool[_next]
-		_next = (_next + 1) % _pool.size()
+		# every voice busy: cut the one closest to finished (a tail, not a
+		# fresh hit), so a pile-up never chops a sound off at its start
+		var best := -1.0
+		for i in _pool.size():
+			var voice := _pool[i]
+			var length := maxf(voice.stream.get_length(), 0.01) if voice.stream else 0.01
+			var done := voice.get_playback_position() / length
+			if done > best:
+				best = done
+				player = voice
+				_next = (i + 1) % _pool.size()
 	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = pitch * (1.0 + randf_range(-jitter, jitter))
 	player.play()
+	Captions.note(id)
 	if id in DUCKS:
 		duck(stream.get_length())
 
@@ -353,6 +373,7 @@ func play_at(id: String, at: Vector2, volume_db := 0.0, reach := 320.0, jitter :
 		near.volume_db = volume_db
 		near.pitch_scale = 1.0 + randf_range(-jitter, jitter)
 		near.play()
+		Captions.note(id)
 		return near
 	return null
 
@@ -546,12 +567,30 @@ func _update_music(delta: float) -> void:
 		_duck = move_toward(_duck, db_to_linear(DUCK_DB), delta / DUCK_ATTACK)
 	else:
 		_duck = move_toward(_duck, 1.0, delta / DUCK_RELEASE)
+	# the piece that was handed over to a crossfade fades out on its own
+	if _music_out.playing:
+		_out_level = move_toward(_out_level, 0.0, delta / MUSIC_FADE)
+		_music_out.volume_linear = _out_level * _duck
+		if _out_level <= 0.0:
+			_music_out.stop()
+	if _music.playing and want != _music_window and want != "" and _score == "" and not _score_cut and not _music_out.playing:
+		# the time of day moved on to another piece: it comes in as the old
+		# one goes out, with no silence between (a piece that ends by itself
+		# still rests, see MUSIC_REST)
+		var gone := _music
+		_music = _music_out
+		_music_out = gone
+		_out_level = _level
+		_level = 0.0
+		_music_window = want
+		_music_wait = 0.0
+		_fade_in = MUSIC_FADE
 	if _music.playing:
 		var fits := want == _music_window
 		var target := _music_level() if fits else 0.0
 		# a piece comes in over MUSIC_FADE_IN, goes over MUSIC_FADE (or
 		# SCORE_FADE when a scene wants its own)
-		var rate := 1.0 / (MUSIC_FADE_IN if fits else (SCORE_FADE if _score_cut else MUSIC_FADE))
+		var rate := 1.0 / (_fade_in if fits else (SCORE_FADE if _score_cut else MUSIC_FADE))
 		_level = move_toward(_level, target, delta * rate)
 		_music.volume_linear = _level * _duck
 		if target <= 0.0 and _level <= 0.0:
@@ -576,6 +615,9 @@ func _update_music(delta: float) -> void:
 	_level = 0.0
 	_music.volume_linear = 0.0
 	_music.play()
+	if _music_out.playing:
+		_music_out.volume_linear = _out_level * _duck
+	_fade_in = MUSIC_FADE if _out_level > 0.0 else MUSIC_FADE_IN
 
 
 ## The piece to play for the time of day's [param window] here: the area's
@@ -615,7 +657,9 @@ func near_camp() -> float:
 	return best
 
 
-func _on_music_finished() -> void:
+func _on_music_finished(player: AudioStreamPlayer) -> void:
+	if player != _music:
+		return
 	_music_wait = randf_range(MUSIC_REST.x, MUSIC_REST.y)
 
 
@@ -817,6 +861,7 @@ func play_call(id: String) -> AudioStreamPlayer2D:
 	call.volume_db = randf_range(-5.0, 0.0)
 	call.pitch_scale = 1.0 + randf_range(-0.04, 0.04)
 	call.play()
+	Captions.note(id, int(side))
 	if id != "thunder":
 		call_played.emit(id)
 	return call

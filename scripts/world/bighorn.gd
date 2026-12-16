@@ -25,7 +25,7 @@ func _draw() -> void:
 		"forage":
 			frame = GRAZE
 		"leave":
-			if speed > 100.0:
+			if pace > 100.0:
 				# bounding off: up on its hind legs every other stride
 				frame = SPRING if int(steps * 3.0) % 2 == 0 else 0
 				lift = absf(sin(steps * 3.0 * PI / 2.0)) * 5.0
