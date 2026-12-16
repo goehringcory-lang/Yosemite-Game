@@ -40,6 +40,13 @@ const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 ## How wide a line of text on the page is, leaving room for the scroll bar.
 const LINE_WIDTH := 396
+## The page's width now: LINE_WIDTH at the Normal text size, wider at the
+## bigger sizes, where the book takes the whole screen (see _layout).
+var _line_width := LINE_WIDTH
+var _laid_out_at := 1.0
+var _tab_rule: ColorRect
+var _detail_rule: Control
+var _holder: Control
 ## Pixels one Up/Down press scrolls, and how long a held key waits before it
 ## repeats, then how often it repeats.
 const SCROLL_STEP := 24
@@ -146,9 +153,6 @@ func _ready() -> void:
 	MenuInput.add_shade(self) # the world dims behind the book, as behind the pause menu
 	_build_styles()
 	_panel = PanelContainer.new()
-	_panel.position = PANEL_POS
-	_panel.custom_minimum_size = PANEL_SIZE
-	_panel.size = PANEL_SIZE
 	_panel.visible = false
 	add_child(_panel)
 	var column := VBoxContainer.new()
@@ -166,23 +170,21 @@ func _ready() -> void:
 		label.gui_input.connect(_on_tab_input.bind(i))
 		tabs.add_child(label)
 		_tab_labels.append(label)
-	var tab_rule := ColorRect.new()
-	tab_rule.color = Color(0.84, 0.66, 0.34, 0.72)
-	tab_rule.custom_minimum_size = Vector2(LINE_WIDTH + 8, 1)
-	tab_strip.add_child(tab_rule)
+	_tab_rule = ColorRect.new()
+	_tab_rule.color = Color(0.84, 0.66, 0.34, 0.72)
+	tab_strip.add_child(_tab_rule)
 	# The chapters of the long tabs, under the tab row: the open one bright on
 	# a little brass underline, the others dim; Left/Right turn them.
 	_chapter_strip = HBoxContainer.new()
 	_chapter_strip.add_theme_constant_override("separation", 0)
 	tab_strip.add_child(_chapter_strip)
 	_scroll = ScrollContainer.new()
-	_scroll.custom_minimum_size.x = LINE_WIDTH + 8
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	# The page sits in a holder with a soft fade at whichever edge has more
 	# to scroll to, so a line is never sliced off hard at the edge.
 	var holder := Control.new()
-	holder.custom_minimum_size.x = LINE_WIDTH + 8
+	_holder = holder
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	holder.clip_contents = true
 	column.add_child(holder)
@@ -193,17 +195,16 @@ func _ready() -> void:
 	_detail = VBoxContainer.new()
 	_detail.add_theme_constant_override("separation", 0)
 	column.add_child(_detail)
-	_detail.add_child(_rule())
+	_detail_rule = _rule()
+	_detail.add_child(_detail_rule)
 	_detail_name = Label.new()
 	_detail_name.add_theme_color_override("font_color", HEADING)
 	# A long name with its facts (a plant's Latin name and rarity) trails off
 	# rather than widening the page.
-	_detail_name.custom_minimum_size.x = LINE_WIDTH
 	_detail_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_detail.add_child(_detail_name)
 	_detail_text = Label.new()
 	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_text.custom_minimum_size.x = LINE_WIDTH
 	_detail_text.max_lines_visible = DETAIL_LINES
 	_detail_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_detail.add_child(_detail_text)
@@ -222,6 +223,26 @@ func _ready() -> void:
 	_body.add_theme_constant_override("separation", 0)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_body)
+	_layout()
+
+
+## Sizes the book for the Text size (Settings): the designed board at
+## Normal, the whole screen at the bigger sizes, so a line holds about as
+## many words. Called when the book is built and each time it opens.
+func _layout() -> void:
+	var big := UiText.big()
+	var size := UiScale.SCREEN - Vector2(8, 8) if big else PANEL_SIZE
+	_laid_out_at = UiText.scale()
+	_line_width = int(size.x) - (PANEL_SIZE.x - LINE_WIDTH)
+	_panel.position = Vector2(4, 4) if big else PANEL_POS
+	_panel.custom_minimum_size = size
+	_panel.size = size
+	_tab_rule.custom_minimum_size = Vector2(_line_width + 8, 1)
+	_scroll.custom_minimum_size.x = _line_width + 8
+	_holder.custom_minimum_size.x = _line_width + 8
+	_detail_name.custom_minimum_size.x = _line_width
+	_detail_text.custom_minimum_size.x = _line_width
+	_detail_rule.custom_minimum_size.x = _line_width
 
 
 func _build_styles() -> void:
@@ -269,6 +290,8 @@ func open(which := Tab.JOURNAL) -> void:
 	if hud and not hud.device_changed.is_connected(_refresh_hints):
 		hud.device_changed.connect(_refresh_hints)
 	_open = true
+	if not is_equal_approx(_laid_out_at, UiText.scale()):
+		_layout()
 	_panel.visible = true
 	Sound.play("ui_open", -6.0)
 	show_tab(which)
@@ -551,12 +574,26 @@ func _apply_chapter() -> void:
 	for i in _chapter_labels.size():
 		_style_chapter_label(_chapter_labels[i], i == _chapter)
 	_detail.visible = (_uses_slots() and (chapter_count() == 0 or _slot_chapter.has(_chapter))) or _on_overview()
-	var lines := OVERVIEW_DETAIL_LINES if _on_overview() else DETAIL_LINES
-	_detail_text.max_lines_visible = lines
-	_detail_text.custom_minimum_size.y = lines * (_detail_text.get_line_height() + _detail_text.get_theme_constant("line_spacing"))
+	_size_detail()
 	_refresh_cursor()
 	_refresh_overview()
 	_refresh_hints()
+
+
+## Room under the page for what the cursor is on: always the full
+## DETAIL_LINES at the Normal text size, so the page doesn't jump as the
+## cursor moves. With bigger letters those lines would take the page's own
+## room, so there the block is only as tall as its words (two lines at least).
+func _size_detail() -> void:
+	var most := OVERVIEW_DETAIL_LINES if _on_overview() else DETAIL_LINES
+	var lines := most
+	if UiText.big():
+		var font := _detail_text.get_theme_font("font")
+		var tall := font.get_multiline_string_size(_detail_text.text, HORIZONTAL_ALIGNMENT_LEFT, _line_width, 10, -1,
+				TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y
+		lines = clampi(ceili(tall / font.get_height(10) - 0.01), mini(2, most), most)
+	_detail_text.max_lines_visible = lines
+	_detail_text.custom_minimum_size.y = lines * (_detail_text.get_line_height() + _detail_text.get_theme_constant("line_spacing"))
 
 
 ## Which chapter the page's child at [param index] belongs to.
@@ -631,6 +668,17 @@ func _refresh_hints() -> void:
 		label.text = TAB_NAMES[i] if gamepad else "[%s] %s" % [Settings.key_text(TAB_KEYS[i]), TAB_NAMES[i]]
 		label.add_theme_color_override("font_color", HEADING if i == _tab else DIM)
 		label.add_theme_stylebox_override("normal", _tab_style if i == _tab else _tab_idle_style)
+	# at a bigger Text size the six names and their keys can be wider than
+	# the page: then only the open tab keeps its key (Tab still turns them)
+	if not gamepad and UiText.big():
+		var font := _tab_labels[0].get_theme_font("font")
+		var wide := 3.0 * (_tab_labels.size() - 1)
+		for label in _tab_labels:
+			wide += ButtonHints.line_width(font, 10, label.text) + 10.0
+		if wide > _line_width + 8:
+			for i in _tab_labels.size():
+				if i != _tab:
+					_tab_labels[i].text = TAB_NAMES[i]
 	var parts := PackedStringArray()
 	if _uses_slots():
 		if gamepad and chapter_count() > 1:
@@ -793,7 +841,9 @@ func _entry(name: String, have: int, total: int, count: String, hint: String, ta
 func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	var row := PanelContainer.new()
 	row.add_theme_stylebox_override("panel", _row_style)
-	row.custom_minimum_size.x = OVERVIEW_COLUMN
+	var column := _overview_column()
+	var name_width := UiText.px(OVERVIEW_NAME_WIDTH)
+	row.custom_minimum_size.x = column
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.gui_input.connect(_on_overview_input.bind(index))
 	var line := HBoxContainer.new()
@@ -803,7 +853,7 @@ func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	var full: bool = entry.total > 0 and entry.have >= entry.total
 	var name_label := Label.new()
 	name_label.text = entry.name
-	name_label.custom_minimum_size.x = OVERVIEW_NAME_WIDTH
+	name_label.custom_minimum_size.x = name_width
 	name_label.add_theme_color_override("font_color", DONE if full else Color.WHITE)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(name_label)
@@ -829,11 +879,17 @@ func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	# the count takes what's left of the column, and never pushes it wider
 	count.clip_text = true
 	count.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	count.custom_minimum_size.x = OVERVIEW_COLUMN - _row_style.content_margin_left - _row_style.content_margin_right - OVERVIEW_NAME_WIDTH - BAR_WIDTH - 10
+	count.custom_minimum_size.x = column - _row_style.content_margin_left - _row_style.content_margin_right - name_width - BAR_WIDTH - 10
 	count.add_theme_color_override("font_color", DONE if full else DIM)
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(count)
 	return row
+
+
+## The width of one of the Overview's two columns: OVERVIEW_COLUMN on the
+## Normal page, half of the wider page at the bigger text sizes.
+func _overview_column() -> int:
+	return OVERVIEW_COLUMN + (_line_width - LINE_WIDTH) / 2
 
 
 ## The Overview's cursor row, and its hint under the page.
@@ -848,6 +904,7 @@ func _refresh_overview() -> void:
 	_detail_name.text = ""
 	_detail_name.visible = false
 	_detail_text.text = entry.hint
+	_size_detail()
 
 
 ## Moves the Overview's cursor a row up (-1) or down (+1); it stops at the ends.
@@ -1186,7 +1243,7 @@ func _friends() -> void:
 		var name_label := Label.new()
 		name_label.text = character.display_name
 		name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		name_label.custom_minimum_size.x = 124
+		name_label.custom_minimum_size.x = UiText.px(124)
 		row.add_child(name_label)
 		var hearts := Friendship.hearts(character.id)
 		for i in Friendship.MAX_HEARTS:
@@ -1672,7 +1729,7 @@ func _quests_page() -> void:
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 10)
 		flow.add_theme_constant_override("v_separation", 4)
-		flow.custom_minimum_size.x = LINE_WIDTH
+		flow.custom_minimum_size.x = _line_width
 		for character in asking:
 			var who := HBoxContainer.new()
 			who.add_theme_constant_override("separation", 4)
@@ -1718,13 +1775,13 @@ func _note_card(entry: Dictionary) -> void:
 	var title := Label.new()
 	title.text = "\"%s\"" % note.text
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.custom_minimum_size.x = LINE_WIDTH - 56
+	title.custom_minimum_size.x = _line_width - 56
 	title.add_theme_color_override("font_color", HEADING)
 	words.add_child(title)
 	var objective := Label.new()
 	objective.text = BoardRequests.objective(entry)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objective.custom_minimum_size.x = LINE_WIDTH - 56
+	objective.custom_minimum_size.x = _line_width - 56
 	objective.add_theme_color_override("font_color", Color(0.827, 0.894, 0.541) if entry.have >= int(note.count) else DIM)
 	words.add_child(objective)
 	row.add_child(words)
@@ -1754,7 +1811,7 @@ func _rescue_card(call: Dictionary) -> void:
 	var step := Label.new()
 	step.text = Rescues.objective() + " The team takes over at %d PM." % (Rescues.NIGHTFALL - 12)
 	step.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	step.custom_minimum_size.x = LINE_WIDTH - 56
+	step.custom_minimum_size.x = _line_width - 56
 	words.add_child(step)
 	row.add_child(words)
 	_add_card(row)
@@ -1805,7 +1862,7 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 	var step := Label.new()
 	step.text = objective
 	step.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	step.custom_minimum_size.x = LINE_WIDTH - 56
+	step.custom_minimum_size.x = _line_width - 56
 	words.add_child(step)
 	var where := _where_line(quest, objective)
 	if where != "":
@@ -1823,7 +1880,7 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 func _add_card(content: Control) -> void:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _card_style)
-	card.custom_minimum_size.x = LINE_WIDTH
+	card.custom_minimum_size.x = _line_width
 	card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	card.add_child(content)
 	_body.add_child(card)
@@ -2393,7 +2450,7 @@ func _slot_section(title: String, items: Array[Dictionary], empty: String) -> vo
 		_line(empty, DIM)
 		return
 	var flow := HFlowContainer.new()
-	flow.custom_minimum_size.x = LINE_WIDTH
+	flow.custom_minimum_size.x = _line_width
 	flow.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	flow.add_theme_constant_override("h_separation", 2)
 	flow.add_theme_constant_override("v_separation", 2)
@@ -2546,12 +2603,14 @@ func _refresh_cursor() -> void:
 	if _slots.is_empty() or _cursor < 0 or _cursor >= _slots.size():
 		_detail_name.text = "Your pack is empty." if _tab == Tab.BACKPACK else ""
 		_detail_text.text = ""
+		_size_detail()
 		return
 	var item := _slot_items[_cursor]
 	_detail_name.text = item.name if item.count == 1 else "%s x%d" % [item.name, item.count]
 	if item.facts != "":
 		_detail_name.text += "   (%s)" % item.facts
 	_detail_text.text = item.description
+	_size_detail()
 	if _tab == Tab.BACKPACK or _tab == Tab.PRESS:
 		_refresh_hints() # Wear or Take off on clothes; Look closer on a pressed plant
 
@@ -2578,7 +2637,7 @@ func _heading(text: String) -> void:
 func _rule() -> ColorRect:
 	var rule := ColorRect.new()
 	rule.color = RULE
-	rule.custom_minimum_size = Vector2(LINE_WIDTH, 1)
+	rule.custom_minimum_size = Vector2(_line_width, 1)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return rule
 
@@ -2618,7 +2677,7 @@ func _line(text: String, color := Color.WHITE, indent := 0) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(LINE_WIDTH, 0)
+	label.custom_minimum_size = Vector2(_line_width, 0)
 	label.add_theme_color_override("font_color", color)
 	if indent > 0:
 		var margin := StyleBoxEmpty.new()

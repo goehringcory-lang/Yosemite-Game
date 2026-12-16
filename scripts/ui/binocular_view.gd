@@ -1118,7 +1118,7 @@ func _draw_precipitation(c: CanvasItem, amount: float) -> void:
 ## sides and the plaque below.
 func _draw_overlay() -> void:
 	var c := _overlay
-	var font := c.get_theme_default_font()
+	var font := Settings.plain_font() # an instrument: its readouts keep their size
 	if not _ready_to_draw:
 		_center_text(c, font, "...", Vector2(240, 120), 10, DIM)
 		return

@@ -76,7 +76,9 @@ static func _marker(ci: CanvasItem, bar: Rect2, at: float) -> void:
 ## The green from [param from] to [param to] on a bar, with its bright middle
 ## (a perfect) when [param perfect].
 static func _green(ci: CanvasItem, bar: Rect2, from: float, to: float, perfect := true) -> void:
-	ci.draw_rect(Rect2(bar.position.x + bar.size.x * from, bar.position.y, bar.size.x * (to - from), bar.size.y), UI.GOOD_DARK)
+	var zone := Rect2(bar.position.x + bar.size.x * from, bar.position.y, bar.size.x * (to - from), bar.size.y)
+	ci.draw_rect(zone, UI.GOOD_DARK)
+	UI.zone_ends(ci, zone)
 	if perfect:
 		var mid := (from + to) / 2.0
 		var w := (to - from) * ClimbCheck.PERFECT_SHARE

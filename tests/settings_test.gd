@@ -236,7 +236,15 @@ func test_pause_settings() -> void:
 	_press("move_left")
 	check(Settings.text_speed == Settings.TextSpeed.SLOW, "Left lowers it")
 	check(_saved("text", "speed") == Settings.TextSpeed.SLOW, "the change is saved at once")
-	for i in PauseMenu.Setting.PROMPTS - PauseMenu.Setting.TEXT_SPEED:
+	_press("move_down")
+	_press("move_right")
+	check(Settings.text_size == Settings.TextSize.LARGE and _saved("text", "size") == Settings.TextSize.LARGE, "the next row, Text size, steps to Large and is saved")
+	await get_tree().process_frame
+	check(pause.is_open() and pause.page() == PauseMenu.Page.SETTINGS, "the menu rebuilt at the new size is still on Settings")
+	_press("move_left")
+	check(Settings.text_size == Settings.TextSize.NORMAL, "and back to Normal")
+	await get_tree().process_frame
+	for i in PauseMenu.Setting.PROMPTS - PauseMenu.Setting.TEXT_SIZE:
 		_press("move_down")
 	_press("move_right")
 	check(Settings.prompts == Settings.Prompts.KEYBOARD, "Right steps the button prompts")

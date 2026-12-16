@@ -249,6 +249,7 @@ func _ready() -> void:
 	# The climbing art is painted in code; this keeps all of it on the palette.
 	_snap = ColorRect.new()
 	UiScale.fit(_snap)
+	UiText.keep_plain(_snap)
 	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_snap.material = ShaderMaterial.new()
 	_snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
@@ -265,6 +266,7 @@ func _ready() -> void:
 func _screen_item(painter: Callable) -> Control:
 	var item := Control.new()
 	UiScale.fit(item)
+	UiText.keep_plain(item)
 	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	item.draw.connect(painter)
