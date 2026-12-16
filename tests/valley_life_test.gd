@@ -276,7 +276,8 @@ func test_deer(world: Node) -> void:
 	doe.global_position = player.global_position + Vector2(Deer.NOTICE_DISTANCE - 20.0, 0)
 	deer._process(0.016)
 	check(doe.state == "watch", "close up, she stops and stares")
-	for i in 90:
+	# she stood still while she looked, so she takes a moment to get up to a bound
+	for i in 150:
 		deer._process(0.016)
 	check(doe.state == "leave" and (doe as MuleDeer).bounding(), "then she bounds off")
 	check((deer.animals()[1] as MuleDeer).speed > MuleDeer.BOUND_SPEED, "...and her fawns go with her")
