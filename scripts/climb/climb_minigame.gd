@@ -147,6 +147,7 @@ var _result_delay := -1.0
 var _toast_text := ""
 var _toast_age := 99.0
 var _banner_age := 99.0
+const BANNER_LEAVE := 3.35 ## where pitch_banner starts sliding out (it ends at 3.6)
 var _speech_text := ""
 var _speech_age := 99.0
 var _stamina_flash := 0.0
@@ -601,6 +602,10 @@ func _after_action(before: Vector3i) -> void:
 		_from = _shown + _lift_cells()
 		_lift = Vector2.ZERO
 		_move_t = 0.0
+		# The pitch card has done its job once you are on the move: slide it
+		# away (the banner's last 0.25 s) instead of leaving it over the wall.
+		if _banner_age > 0.8 and _banner_age < BANNER_LEAVE:
+			_banner_age = BANNER_LEAVE
 		_move_kind = "fall" if _fell else "move"
 		_move_dur = MOVE_TIME
 		if _fell:
