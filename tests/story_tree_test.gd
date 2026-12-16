@@ -310,7 +310,10 @@ func test_read_back() -> void:
 func test_gathering() -> void:
 	new_game()
 	var lines := GuardianMirror.gathering_lines()
-	check(said(lines, "It was you all along") and said(lines, "pending tribal review"), "Clark and the narrator always speak")
+	check(said(lines, "It was you all along") and not said(lines, "kept this valley longest"), "Clark and the narrator always speak, and no Native keeper you haven't met is named")
+	Friendship.add("lucy_telles", 1)
+	check(said(GuardianMirror.gathering_lines(), "Lucy Telles is here too"), "a Native keeper you've met is named by the narrator")
+	lines = GuardianMirror.gathering_lines()
 	check(not said(lines, "Kick, and glide"), "someone you never met doesn't speak in the cave")
 	Friendship.add("marit_solberg", 1)
 	check(said(GuardianMirror.gathering_lines(), "Kick, and glide"), "someone you did meet does")
