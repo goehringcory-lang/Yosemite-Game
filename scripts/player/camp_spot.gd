@@ -14,6 +14,7 @@ func interact(player: Player) -> void:
 	if world == null or world.region == null:
 		return
 	var at := player.global_position
+	Lessons.did("camp", "make")
 	var no := Backpacking.refusal(world.region, at)
 	if no != "":
 		DialogueBox.say_to(player, [{"speaker": "", "text": no}])

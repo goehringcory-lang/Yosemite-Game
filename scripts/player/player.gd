@@ -226,6 +226,8 @@ func get_target() -> Node:
 	if best == null and Fishing.can_fish(self):
 		return fishing
 	if best == null and Backpacking.can_offer(self):
+		if Lessons.current() == "" or Lessons.current() == "camp":
+			Lessons.begin("camp") # first evening with the pack on: it says how
 		return camp_spot
 	return best
 
