@@ -14,6 +14,21 @@ The Register fills up as the game goes on. It starts as Clark's book, and by the
 
 The search is the spine of the story, and its answer is the ending: the player is the missing Guardian (see "The missing Guardian" below).
 
+## The shape of the year
+
+The search takes one year, and the calendar gives it its acts. The game shows them as chapters, each with a title card when its first quest is taken on (`Chapters`, `scripts/story/chapters.gd`), and the Journal names the chapter above the story's next step:
+
+1. **Arrival** (spring): Clark's Register, the guidebook, the first tick.
+2. **The Rim** (spring): the Rock Climbing Section's rope, and the Apron to Glacier Point.
+3. **Domes and Walls** (spring into summer): the Spire, Sentinel, Nutcracker, Astroman, Separate Reality.
+4. **The High Country** (summer): Muir's Cathedral Peak and the Lyell ice, the press book's alpine pages, and the Guardian's Rounds of the High Sierra Camps. Muir takes anyone who has climbed the Spire, so the first summer is his.
+5. **The Nose** (fall): Tabuce's acorns, the chuckah, and the last tick in the guidebook.
+6. **The Last Page** (fall): the Register goes back to Clark.
+7. **The Lost Guardian** (fall): the cave.
+8. **The Guardian's Year**: the second year, one arc a season.
+
+Before 2026-12-16 the high country came after the Nose. The Nose waits on fall acorns and the camps shut on Fall 10, so the cave could not open before the next summer: the pacing model had the main story stand still for about 84 days before its ending, and for the whole first summer. Now the ending lands in the first fall. Either order still works: a player who climbs the Nose first finds Muir as before, and the last page waits on both.
+
 ## The story tree
 
 The search for the lost Guardian is the **trunk**: it starts with Clark's Register on the first morning and ends in the cave under the Royal Arches. Four **branches** grow off it, and each one feeds the trunk with sightings of the missing Guardian (`StoryTree`, `scripts/story/story_tree.gd`):
@@ -75,7 +90,7 @@ The player's way through the story is the **climbing guidebook**. Clark's first 
 - **Free Climbing, 1973 to 1978.** Beverly Johnson sends the player up Astroman on Washington Column (5.11c), the old aid line freed in 1975, then Separate Reality (5.12a, 1978), and hands over the first spring-loaded cams.
 - **The Nose, Free.** Warren Harding's Nose of El Capitan, climbed free (5.13 on the game's ladder; the real free grade is 5.14a, first done in 1993). Everything the player learned goes up it with them.
 
-Rack rewards follow the eras: the Section's pieces are described as pitons and carabiners from Munich, Salathé's as hard steel, Robbins's as nuts, Johnson's as the new cams; the game counts them all as one rack. Then the high country: Cathedral Peak (Muir, 1869, the "Before the Rope" era) and the Lyell Glacier, where the grade matters less than the altitude. Royal Arches and Snake Dike are side stories, classics off the ladder. The full chain is in [docs/CAST.md](docs/CAST.md#quest-chains). Side stories (the people who aren't on the main line) come alongside it.
+Rack rewards follow the eras: the Section's pieces are described as pitons and carabiners from Munich, Salathé's as hard steel, Robbins's as nuts, Johnson's as the new cams; the game counts them all as one rack. In the first summer, between the Valley's ladder and the Nose, comes the high country: Cathedral Peak (Muir, 1869, the "Before the Rope" era) and the Lyell Glacier, where the grade matters less than the altitude. Royal Arches and Snake Dike are side stories, classics off the ladder. The full chain is in [docs/CAST.md](docs/CAST.md#quest-chains). Side stories (the people who aren't on the main line) come alongside it.
 
 ## The second storyline: the press book
 
@@ -137,7 +152,7 @@ The full cast (who lives where, with sprites) and every quest chain, with the ge
 - Climbs that last several days make food matter. The acorns stored in the chuckah in fall become the acorn cakes that get the player up the wall.
 - **Lucy Telles** at the Yosemite Museum, with her weaving and the work of feeding a family.
 
-### 5. High country: Tuolumne and Mono Lake (Tier 4, the next Summer)
+### 5. High country: Tuolumne and Mono Lake (Tier 4, the first Summer, before the Nose)
 
 - **John Muir** on Cathedral Peak (1869), which he called his first time at church in California, and the living glaciers he found: he staked the Maclure ice in 1872 and watched it move, against Josiah Whitney's claim that the Valley floor simply sank. He came up that first summer with a sheep drive, and says so. He gives the player an ice axe and crampons. Once the player has been up Anderson's cables, he sends them back up Half Dome at sunrise (*Above the Clouds*): he followed Anderson's rope in November 1875, and the morning after a night at Little Yosemite the Valley lies under a sea of cloud with the player's shadow out on it in a glory. His Register page admits what he didn't see, and its note says plainly that his writing often dismissed Native people.
 - Over the crest are the **Mono Lake Kutzadika'a** and Paiute trade routes, with pine nuts carried over the passes. **Carrie Bethel's** weaving shows that the valley was always connected to places far beyond it.
@@ -180,7 +195,7 @@ With the four done, Clark has one more talk ("None of it stays done"), and the p
 
 People don't only speak when they have a quest. As the main line moves on, the people the player keeps passing react to it, once each, before going back to their usual lines (`CharacterData.story_beats`; only the latest piece of news is told, so someone who rushes ahead never hears stale news). Galen Clark, at the homestead gate, carries most of these: he reacts to the guidebook, the first tick, Glacier Point, Robbins's "leave no mark" (his own name is on Mount Clark, though every peak had a name before the surveyors), Salathé's steel, the Nose, and the return from the glacier, where he reminds the player that not everybody walks up to the gate. The climbing mentors, Wren, Marty, Lamon, Jennie Curry, Bridget Degnan, Hodges, Ansel Adams, and Muir also have beats, among them the sightings of the missing Guardian (see "The missing Guardian" above), and after the last page everyone who isn't waiting on tribal review says goodbye in their own voice (the naturalists, Ansel Adams, Anderson and McCauley included), so the whole valley acknowledges the ending. After the finale, the people closest to the press book (Enid Michael, Ranger Hodges, Muir, and Wren) react to the mirror. Native characters have no story beats yet: any new lines for them wait on tribal review.
 
-Between the Nose and the high country the story can't move: the Tioga Road shuts on Fall 23 and opens on Summer 1. So Clark keeps it warm. A story beat can be seasonal (`"in"`, season flags, and `"until"`, a quest), told only once the person's real news has been heard: in winter Clark says Hank Lyle's packers are down with a tale about the camps out past Tuolumne that he won't spoil secondhand, and in spring that the first mule string goes up on the first of summer. It pays off in *The Guardian's Rounds*. Nobody names the camps' rounds before then. In winter the stacked-shut gap gives itself away the other way round: snow everywhere in the talus but on the stones, and the gap breathing mist, because a cave stays warmer than the snow.
+For a player who climbs the Nose before going up to Tuolumne, the story can't move between the two: the Tioga Road shuts on Fall 23 and opens on Summer 1. So Clark keeps it warm (and in the first spring and summer he sends everyone who has climbed the Spire up to Muir). A story beat can be seasonal (`"in"`, season flags, and `"until"`, a quest), told only once the person's real news has been heard: in winter Clark says Hank Lyle's packers are down with a tale about the camps out past Tuolumne that he won't spoil secondhand, and in spring that the first mule string goes up on the first of summer. It pays off in *The Guardian's Rounds*. Nobody names the camps' rounds before then. In winter the stacked-shut gap gives itself away the other way round: snow everywhere in the talus but on the stones, and the gap breathing mist, because a cave stays warmer than the snow.
 
 The answer is the cave's to give. Early witnesses don't tell the player it was them: Lamon told Clark about the speck on the Apron and "he only smiled", and the Guardian's camp was empty that same morning. Ansel's "it looks a bit like you" is the first crack, and Muir's sheepherders nodding "as if that were the same thing" the last before the mirror.
 
@@ -234,7 +249,7 @@ With all five done, Jennie shows the player **Mary's map** of the loop, with a s
 
 ### The Guardian's Rounds
 
-The camps are where the main story goes into the wilderness. Once the player has been up to Tuolumne (after Cathedral Peak), Galen Clark has news in summer: Hank Lyle's packers say someone walks the five camps most summers, before the snow, and leaves a page with each crew "for whoever comes walking after". Clark has never been up there ("my legs stop at Wawona these days"), so he asks the player to walk the rounds and bring the pages home (*The Guardian's Rounds*, `clark_guardian_rounds`, main line). The cave waits on it, beside the last page and the full press.
+The camps are where the main story goes into the wilderness. Once the player has been up to Tuolumne (after Cathedral Peak, in the first summer), Galen Clark has news: Hank Lyle's packers say someone walks the five camps most summers, before the snow, and leaves a page with each crew "for whoever comes walking after". Clark has never been up there ("my legs stop at Wawona these days"), so he asks the player to walk the rounds and bring the pages home (*The Guardian's Rounds*, `clark_guardian_rounds`, main line). The cave waits on it, beside the last page and the full press.
 
 At each camp the manager hands over that camp's page, any day the camps are open, in any order (`GuardianRounds`, `scripts/story/guardian_rounds.gd`). Each one is in a different hand on different paper, unsigned and undated, and each touches one of the game's branches: the water ouzel under White Cascade and the crew's letters from home (Glen Aulin), first light on Mount Hoffmann (May Lake), frost on Long Meadow and climbers on Cathedral Peak from the pass (Sunrise), a bear through camp and the water that runs down to Happy Isles (Merced Lake), ice on the wash basin, pikas and the shrinking ice up the canyons (Vogelsang). Under each there's a blank line, and the player writes in it. Clark reads all five: "Five hands. I counted too. And not one of them signed." Every one of those lines is the player's now. It's the cave's answer on a small scale, and nothing in it is magic: the Guardian was always whoever went. The pages go on the keepsake shelf, Jennie Curry has a letter from Mary about it (the case board's sighting), and the five camp stories each pick up a Guardian rumour from the crews: the mail walked down on foot, someone sitting by May Lake till Hoffmann went dark, someone on the rock at Sunrise before the stove was lit, a name in the Merced Lake patrol log nobody knows, the Vogelsang wash basin filled before dawn.
 

@@ -260,6 +260,8 @@ func _ready() -> void:
 	LitSprites.attach_sprite(player.sprite)
 	# before the save loads, so it gets back which moments were seen
 	add_child(StoryMoments.new())
+	# the story's chapter cards, and which chapter this game has reached
+	add_child(Chapters.new())
 	var first_day := FirstDay.new()
 	add_child(first_day)
 	var saved := SaveManager.peek_node(name)

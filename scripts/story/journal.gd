@@ -1576,6 +1576,8 @@ func follow_next() -> void:
 func _quests_page() -> void:
 	# The trunk: the search for the lost Guardian (StoryTree).
 	_heading("The Lost Guardian")
+	# which chapter of the story this is (Chapters)
+	_sub(Chapters.heading_now(get_tree()))
 	var main := QuestLog.main_objective()
 	var trunk := _trunk_step(main)
 	if not trunk.is_empty():
