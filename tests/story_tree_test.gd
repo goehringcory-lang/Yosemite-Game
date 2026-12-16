@@ -341,7 +341,7 @@ func test_rounds_out_of_season() -> void:
 	GameClock.season = GameClock.Season.FALL
 	GameClock.day = HighSierraCamps.FALL_DAYS_OPEN + 5
 	finish_chain("muir_glacier")
-	finish_chain("muir_cathedral")
+	finish_chain("harding_summit")
 	var main := QuestLog.main_objective()
 	check(not main.is_empty() and main.quest.id == "clark_last_page" and main.objective.contains("Tenaya"),
 		"out of summer the card points past the Rounds to the last page's people (%s)" % main.get("objective", ""))

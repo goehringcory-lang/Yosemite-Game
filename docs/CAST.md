@@ -59,7 +59,7 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 | **Royal Robbins** | 1935–2017 | The Ahwahnee | Belay device, 2 cams, 2 quickdraws |
 | **Lucy Telles** ✦ | c. 1885–1955 | Yosemite Museum | Acorn cakes, a Register entry |
 | **John Salathé** | 1899–1992 | Camp 4 | 2 cams (hard steel) |
-| **Warren Harding** | 1924–2002 | El Capitan Meadow | Aiders, haul bag, the road to Tuolumne |
+| **Warren Harding** | 1924–2002 | El Capitan Meadow | Aiders, haul bag |
 | **Beverly Johnson** | 1947–1994 | El Capitan Meadow | 2 ascenders, portaledge |
 | **Maria Lebrado (Totuya)** ✦ | c. 1840–1931 | The meadow by the Ahwahnee | A Register entry |
 | **John Muir** | 1838–1914 | Cathedral Lakes trailhead | Ice axe, crampons, pine nuts, dry crusts recipe |
@@ -157,17 +157,20 @@ Gear arrives in the order the routes need it, and a quest can hand over gear as 
      — Free Climbing, 1973-78 —
 ★ 7  The East Face ......... Beverly Johnson, El Cap Meadow ... 5.11c food, then TICK Astroman (Washington Column) → 2 ascenders, portaledge
 ★ 8  Separate Reality ...... Beverly Johnson .................. 5.12a TICK Separate Reality (the west-end roof crack) → 2 cams (the new kind)
-     — The Nose, Free —
-★ 9  The Nose .............. Harding, El Capitan Meadow ....... 5.13  acorn cakes → aiders; food → haul bag; 20 acorns stored;
-                              (free)  then TICK The Nose, free → the road to Tuolumne
-★ 10 Cathedral Peak ........ Muir, Tuolumne ................... 5.6   TICK Cathedral Peak → ice axe, crampons
-★ 11 Living Ice ............ Muir ............................ ice   TICK Lyell Glacier
+     — The high country, the first summer (Muir takes anyone who has climbed the Spire; the Spire
+       gives the way to Tuolumne) —
+★ 9  Cathedral Peak ........ Muir, Tuolumne ................... 5.6   TICK Cathedral Peak → ice axe, crampons
+★ 10 Living Ice ............ Muir ............................ ice   TICK Lyell Glacier
+     (and Clark's Guardian's Rounds of the five High Sierra Camps, after Cathedral Peak)
+     — The Nose, Free: the fall, and the last tick —
+★ 11 The Nose .............. Harding, El Capitan Meadow ....... 5.13  acorn cakes → aiders; food → haul bag; 20 acorns stored;
+                              (free)  then TICK The Nose, free
    Trunk beats (Clark's, not on the tick list; StoryTree.TRUNK):
    · Asking After the Guardian  after the Apron: ask Lamon, Jennie Curry and Enid Michael what they saw → dried apples;
                                 Clark names the four branches (walls, plants and animals, the camera, nights out)
    · Under the Arches ......... after What Grows Under the Giants and the Nose: look at the gap in the talus, don't go in
                                 → pilot bread; Clark says the cave waits on the book, the press and the high camps
-★ 12 The Last Page ......... Clark: after Lucy Telles's and Maria Lebrado's stories → you write the last page
+★ 12 The Last Page ......... Clark: after the Nose, the ice, and Lucy Telles's and Maria Lebrado's stories → you write the last page
                               (pick one of four entries, or leave it blank; it's saved and shown in the journal)
                               → Clark leafs back through the book, and the season turns
 ★ 13 The Lost Guardian ..... Clark: after the last page is written AND The Full Press (the press book, below)

@@ -73,7 +73,10 @@ const GATHERING := [
 	["cobble", "Fourteen years I held that torch for Megatron. Then I handed it to you. Best trade I ever made, and I've traded for a lot of King Cobra."],
 	["nic_fiore", "Where do the beginners ski? I asked that in 1947. Now I know: they start anywhere, and some of them end up here."],
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],
-	["", "[Placeholder pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado and Carrie Bethel say here, and whether they are part of this scene.]"],
+	# Pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado
+	# and Carrie Bethel say here, and whether they are part of this scene.
+	# Nothing is shown to the player for it (a bracketed placeholder line
+	# used to be read out in the middle of the ending).
 	["galen_clark", "Every one of us kept this valley for a while, and every one of us was afraid there'd be nobody after. We were all looking for the Guardian, and the whole time you were the one doing the looking."],
 	["galen_clark", "You had to do all of it to find this out. None of it was ever a test. It was the work, and the work is what a Guardian is. Who hung that glass, I can't tell you. Somebody who knew the job better than I did."],
 ]
