@@ -169,9 +169,9 @@ const JUMP_MINUTES := 30
 ## A jump this long (a night's sleep, a long trip) puts them at their stop
 ## even in sight: you weren't watching the hours go by.
 const LONG_JUMP := 120
+## How many frames the doors found in an area are kept (see _doorsteps_of).
+const DOORSTEPS_KEEP_FRAMES := 1
 ## How far people keep from a doorstep when they stop by a building.
-## How long the doors found in an area are kept (see _doorsteps_of).
-const DOORSTEPS_KEEP_MS := 2000
 const KEEP_OFF_DOOR := 52.0
 const DOORSTEP_DEPTH := 80.0
 ## A friend (this many hearts or more) waves when you walk up, once a day,
@@ -923,11 +923,13 @@ static func _off_doorsteps(region: Region, at: Vector2) -> Vector2:
 ## Center), whose step you come out onto.
 static func _doorsteps_of(region: Region) -> PackedVector2Array:
 	# every person in an area asks this the frame it loads, and each walk of
-	# the whole tree was 5-20 ms: the doors are kept (area pixels) for a
-	# couple of seconds and shared
-	var now := Time.get_ticks_msec()
+	# the whole tree was 5-20 ms: the doors are kept (area pixels) for the
+	# frame and shared (never longer: doors come and go as areas dress)
+	var now := Engine.get_process_frames()
+	var nodes := region.get_tree().get_node_count() if region.is_inside_tree() else -1
 	var kept: Dictionary = region.get_meta("doorsteps", {})
-	if not kept.is_empty() and now - int(kept.at) < DOORSTEPS_KEEP_MS:
+	# (the same frame and no node added or freed since: no door came either)
+	if not kept.is_empty() and now - int(kept.at) < DOORSTEPS_KEEP_FRAMES and int(kept.nodes) == nodes and nodes >= 0:
 		var out := PackedVector2Array()
 		for local: Vector2 in kept.steps:
 			out.append(region.to_global(local))
@@ -940,7 +942,7 @@ static func _doorsteps_of(region: Region) -> PackedVector2Array:
 	for door: Node2D in region.find_children("*", "RegionDoor", true, false):
 		steps.append(door.global_position)
 		local_steps.append(region.to_local(door.global_position))
-	region.set_meta("doorsteps", {"at": now, "steps": local_steps})
+	region.set_meta("doorsteps", {"at": now, "nodes": nodes, "steps": local_steps})
 	return steps
 
 
