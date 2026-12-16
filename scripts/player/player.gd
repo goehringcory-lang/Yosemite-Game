@@ -663,7 +663,20 @@ func _idle_column(delta: float) -> int:
 	return CharacterSheet.Col.STAND
 
 
+## Clicking back into the window shouldn't also act on whatever you face:
+## mouse clicks interact, so one that arrives with the window's focus doesn't.
+const FOCUS_CLICK_GRACE_MS := 250
+var _focused_ms := -1000
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused_ms = Time.get_ticks_msec()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and Time.get_ticks_msec() - _focused_ms < FOCUS_CLICK_GRACE_MS:
+		return
 	# There are no tools any more, so the tool button interacts too.
 	if can_act and (event.is_action_pressed("interact") or event.is_action_pressed("use_tool")):
 		get_viewport().set_input_as_handled()
