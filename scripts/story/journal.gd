@@ -2229,7 +2229,7 @@ static func gear_slots(at_camp: bool) -> Array[Dictionary]:
 			continue
 		var n := Gear.cached_count(item.id) if at_camp else Gear.carried(item.id)
 		var room := Gear.bulk(item.id)
-		var facts := "" if room == 0 else "Takes %d room" % room
+		var facts := "Takes no room" if room == 0 else "Takes %d room" % room
 		if n > 0:
 			gear.append({"name": item.display_name, "count": n, "icon": item.icon, "facts": facts, "description": item.description})
 	return gear
@@ -2249,11 +2249,16 @@ func _backpack_page() -> void:
 		clothes.append(_wearable(id))
 	if not clothes.is_empty():
 		_slot_section("Clothes (%s to wear)" % MenuInput.button(get_tree(), "E", "A"), clothes, "")
-	_slot_section("Gear bag (%d of %d filled)" % [Gear.bag_used(), Gear.bag_room()], gear_slots(false), "None yet.")
+	_slot_section("Gear bag (%d of %d room used)" % [Gear.bag_used(), Gear.bag_room()], gear_slots(false), "None yet.")
 	if Gear.any_cached():
 		_slot_section("On the gear rack at camp", gear_slots(true), "")
 
 	var foods := FoodDB.edible_in_inventory()
+	# the most filling first, then by name, so the best bite is at the top
+	foods.sort_custom(func(a: String, b: String) -> bool:
+		var ea := FoodDB.energy(a)
+		var eb := FoodDB.energy(b)
+		return ea > eb or (ea == eb and ItemDB.get_item(a).display_name < ItemDB.get_item(b).display_name))
 	var meals: Array[Dictionary] = []
 	for id in foods:
 		meals.append(_carried(id))
