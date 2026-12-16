@@ -6,7 +6,7 @@ The reference for the final editing pass on Valley Days' written words. It has f
 
 ## Frozen text: do not edit
 
-- **Native characters:** `tenaya`, `maggie_howard` (Tabuce), `lucy_telles`, `maria_lebrado`, `carrie_bethel`. Their lines, bios, quests (`tenaya_ahwahnee`, `tabuce_acorns`, `tabuce_chuckah`, `lucy_basket`, `lebrado_villages`, `bethel_trade`) and Register pages are reviewed. No changes to the existing text, including typos and house style; if something looks wrong, tell Cory. New lines for them are welcome (see QUESTS.md).
+- **Native characters (no longer frozen):** `tenaya`, `maggie_howard` (Tabuce), `lucy_telles`, `maria_lebrado`, `carrie_bethel`. Their lines, bios, quests (`tenaya_ahwahnee`, `tabuce_acorns`, `tabuce_chuckah`, `lucy_basket`, `lebrado_villages`, `bethel_trade`) and Register pages may be updated where they need it (a typo, house style, a fact that's wrong, a line that reads badly), with the same care as new lines (Cory, 2026-12-16). New lines for them are welcome too (see QUESTS.md).
 - **Chef Marchand's carved-oak lines** in `ahwahnee_chef_larder` are approved (see CAST.md). Leave them.
 - **Real names stay as written:** Kauk, Chongo, Ranger Dick Ewart, Brian and Jenn Shoor, Michael Kochakji, and every historical name. So do creator-chosen proper nouns such as Megatron, King Cobra, Huff, Space Camp and Sunrise Prom.
 - **Drug references** in the Crow and Huff scenes stay.
