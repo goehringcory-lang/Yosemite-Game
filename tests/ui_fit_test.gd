@@ -57,6 +57,7 @@ func _ready() -> void:
 	await test_journal()
 	await test_dialogue()
 	await test_day_summary()
+	await test_park_guide()
 	await test_map()
 	await test_lessons()
 	await test_toasts()
@@ -208,6 +209,24 @@ func test_day_summary() -> void:
 	page.queue_free()
 	log.free()
 	await _frames(2)
+
+
+## Every season's Yosemite Guide, every page (the happenings page is the
+## longest in spring and winter).
+func test_park_guide() -> void:
+	var was := [GameClock.season, GameClock.day]
+	for season in 4:
+		GameClock.season = season
+		GameClock.day = 1
+		var view := GuideView.open(world.player, ParkGuide.issue())
+		await _frames(3)
+		for page in view.page_count():
+			view.show_page(page)
+			await fits("the %s Yosemite Guide, page %d" % [GameClock.SEASON_NAMES[season], page + 1])
+		view.close()
+		await _frames(10)
+	GameClock.season = was[0]
+	GameClock.day = was[1]
 
 
 func test_map() -> void:
