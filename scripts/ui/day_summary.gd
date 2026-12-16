@@ -68,7 +68,7 @@ func _build(log: DayLog) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = PANEL_SIZE
+	_panel.custom_minimum_size = Vector2(_page_width(), 0)
 	center.add_child(_panel)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 2)
@@ -82,7 +82,7 @@ func _build(log: DayLog) -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_column.add_child(sub)
 	var ornament := Control.new()
-	ornament.custom_minimum_size = Vector2(PANEL_SIZE.x - 16, 7)
+	ornament.custom_minimum_size = Vector2(_page_width() - 16, 7)
 	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ornament.draw.connect(func() -> void:
 		var mid := floorf(ornament.size.x / 2.0)
@@ -152,18 +152,25 @@ func _section(heading: String) -> void:
 
 
 ## One line: the heading in its column, then the names, wrapping if need be.
+## The page is wider at the bigger Text sizes (as wide as the screen has
+## room for), so its lines hold about as many words.
+static func _page_width() -> float:
+	return UiText.px_up_to(PANEL_SIZE.x, UiScale.SCREEN.x - 16.0)
+
+
 func _list(heading: String, names: PackedStringArray) -> void:
 	if names.is_empty():
 		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var head := _label(heading, HEADING)
-	head.custom_minimum_size.x = HEADING_WIDTH
+	head.custom_minimum_size.x = UiText.px(HEADING_WIDTH)
 	row.add_child(head)
 	var shown := names
-	if names.size() > MAX_NAMES:
-		shown = names.slice(0, MAX_NAMES)
-		shown.append("and %d more" % (names.size() - MAX_NAMES))
+	var most := UiText.rows(MAX_NAMES, 3) - (1 if UiText.big() else 0)
+	if names.size() > most:
+		shown = names.slice(0, most)
+		shown.append("and %d more" % (names.size() - most))
 	var text := _label("  ·  ".join(shown))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -181,12 +188,12 @@ func _chips(heading: String, counts: Dictionary, describe: Callable) -> void:
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 6)
 	flow.add_theme_constant_override("v_separation", 2)
-	flow.custom_minimum_size.x = PANEL_SIZE.x - 16
+	flow.custom_minimum_size.x = _page_width() - 16
 	_column.add_child(flow)
 	var badge_style := MenuInput.card_style(4.0, 5.0, 2.0, 2.0)
 	var more := 0
 	for id: String in counts:
-		if flow.get_child_count() >= MAX_CHIPS:
+		if flow.get_child_count() >= UiText.rows(MAX_CHIPS, 6):
 			more += 1
 			continue
 		var info: Array = describe.call(id)

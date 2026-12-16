@@ -407,9 +407,12 @@ func _show(up: bool, delta: float) -> void:
 			_line.add_theme_color_override("font_color", DONE_COLOR if _finishing != "" else Color.WHITE)
 			_line.autowrap_mode = TextServer.AUTOWRAP_OFF
 			_line.custom_minimum_size.x = 0.0
-			if _line.get_minimum_size().x > LINE_WIDTH:
+			# (a wider card for bigger letters, so it wraps about where it did)
+			var most := UiText.px_up_to(LINE_WIDTH, 300.0)
+			if _line.get_minimum_size().x > most:
 				_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				_line.custom_minimum_size.x = LINE_WIDTH
+				_line.custom_minimum_size.x = most
+				_line.fit_now()
 			_note.text = note
 			_note.visible = note != ""
 			_skip.text = skip_text()

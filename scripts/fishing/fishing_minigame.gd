@@ -135,6 +135,7 @@ func _ready() -> void:
 	UiScale.layer(self)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
+	UiText.keep_plain(_canvas)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw)
 	add_child(_canvas)
@@ -416,6 +417,7 @@ func _draw_meter() -> void:
 	var win := window()
 	var good := Rect2(bar.position.x + bar.size.x * (meter_center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y)
 	ci.draw_rect(good, ClimbUI.GOOD_DARK)
+	ClimbUI.zone_ends(ci, good)
 	var perfect_w := win * PERFECT_SHARE
 	var perfect := Rect2(bar.position.x + bar.size.x * (meter_center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
 	ci.draw_rect(perfect, ClimbUI.GOOD)
@@ -471,7 +473,7 @@ func _draw_bar() -> void:
 		return
 	var band_rect := Rect2(BAR.position.x + 1, _y(band + BAND), BAR.size.x - 2, BAR.size.y * BAND)
 	ci.draw_rect(band_rect, BAND_COLOR)
-	ci.draw_rect(Rect2(band_rect.position, Vector2(band_rect.size.x, 1)), Color(1, 1, 1, 0.5))
+	ClimbUI.zone_ends(ci, band_rect, true)
 	# the fish: a little body and tail
 	var fy := _y(fish_at)
 	var fx := BAR.position.x + BAR.size.x / 2

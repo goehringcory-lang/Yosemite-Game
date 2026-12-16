@@ -28,10 +28,11 @@ const QUIT_CONFIRM := "Quit? Progress since your last save is lost. Press again 
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Progress since your last save is lost. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, REPLAY_LESSONS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, CAMERA_MOVES, WAYFINDING, COMPASS, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Replay lessons", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Camera moves", "Signposts", "Compass", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, TEXT_SIZE, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, REPLAY_LESSONS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, CAMERA_MOVES, WAYFINDING, COMPASS, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Text size", "Full screen", "Window size", "Button prompts", "Tips", "Replay lessons", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Camera moves", "Signposts", "Compass", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
+	"How big the game's letters are: conversations, the screen's cards, the Journal, the map, shops and these menus. Lists show fewer lines at the bigger sizes.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
 	"The window's size, in whole steps of 960 x 540.",
 	"Which buttons hints name. Auto follows the last device you used.",
@@ -77,8 +78,12 @@ const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 ## The shortest the panel gets when it fits a short page.
 const PANEL_MIN_HEIGHT := 150.0
-## Settings rows on screen at once. The list scrolls with the cursor past that.
+## Settings rows on screen at once at the Normal text size (see
+## _settings_rows). The list scrolls with the cursor past that.
 const SETTINGS_SHOWN := 13
+## Keys on screen at once on the Controls page when they stand in one column
+## (the bigger text sizes), at the Normal size's row height.
+const CONTROLS_SHOWN := 9
 ## The width of the card beside the pause menu's choices.
 const CARD_WIDTH := 132.0
 const NAME_WIDTH := 96
@@ -94,6 +99,7 @@ var _page := Page.MAIN
 var _option_labels: Array[Label] = []
 var _goal_label: Label
 var _card_date: Label
+var _card_name: Label
 var _card_face: TextureRect
 ## The character screen, opened from "Your look" (in a game only).
 var _creator: CharacterCreator
@@ -144,6 +150,18 @@ var _settings_only := false
 ## plain style every other row gets (it keeps the rows' text in the same place).
 var _select_style: StyleBoxTexture
 var _plain_style: StyleBoxEmpty
+## Lines a page can do without, in the order they go, when its words at a
+## bigger Text size would make it taller than the screen: page -> controls.
+var _optional: Dictionary = {}
+## The Controls page's key rows (name, key, pad) and its "More below." note.
+var _control_rows: Array = []
+var _controls_top := 0
+var _controls_more: Label
+## Rows the list on this page gave up so the page fits the screen at this
+## Text size (see _fit_panel).
+var _rows_cut := 0
+## The fewest rows a scrolling list keeps.
+const MIN_ROWS := 3
 
 
 func _ready() -> void:
@@ -155,10 +173,77 @@ func _ready() -> void:
 	# in the field the world dims behind the menu; the title has its own veil
 	if not get_parent() is TitleScreen:
 		MenuInput.add_shade(self)
+	add_to_group(UiText.GROUP)
+	_build()
+
+
+## The panel as wide as its words need at this Text size: the designed width
+## at Normal, up to the whole screen at the bigger sizes.
+func _panel_width() -> float:
+	return UiText.px_up_to(PANEL_SIZE.x, UiScale.SCREEN.x - 8.0)
+
+
+## The card beside the lists: wider with the letters, as far as the list
+## beside it leaves room.
+func _card_width() -> float:
+	return UiText.px_up_to(CARD_WIDTH, 164.0)
+
+
+## Settings rows on screen at once at this Text size.
+func _settings_rows() -> int:
+	return maxi(MIN_ROWS, UiText.rows(SETTINGS_SHOWN) - _rows_cut)
+
+
+## Keys on screen at once on the Controls page: all of them in two columns,
+## or the few that fit in one.
+func _controls_rows() -> int:
+	var keys := Settings.BINDINGS.size()
+	if not _controls_one_column():
+		return keys
+	return clampi(UiText.rows(CONTROLS_SHOWN) - _rows_cut, MIN_ROWS, keys)
+
+
+## True when the Controls page stands its keys in one column, a few at a
+## time: two columns side by side don't fit the bigger letters.
+func _controls_one_column() -> bool:
+	return UiText.big()
+
+
+## The Text size changed (see UiText.relayout): the pages are built again at
+## the new size, the menu staying on the page and row it was on.
+func text_size_changed() -> void:
+	var was_visible := _panel.visible
+	var top := _settings_top
+	_panel.queue_free()
+	remove_child(_panel)
+	_build()
+	_panel.visible = was_visible
+	_settings_top = top
+	for i in _pages.size():
+		_pages[i].visible = i == _page
+		MenuInput.settle_page(_pages[i])
+	_title.text = ["Paused", "Settings", "Controls", _slots_title()][_page]
+	_refresh()
+	_fit_panel.call_deferred()
+
+
+func _build() -> void:
+	_pages.clear()
+	_option_labels.clear()
+	_setting_names.clear()
+	_setting_values.clear()
+	_sliders.clear()
+	_device_headers.clear()
+	_control_names.clear()
+	_control_keys.clear()
+	_control_rows.clear()
+	_slot_labels.clear()
+	_slot_details.clear()
+	_optional.clear()
 	_panel = PanelContainer.new()
-	_panel.position = PANEL_POS
-	_panel.custom_minimum_size = PANEL_SIZE
-	_panel.size = PANEL_SIZE
+	_panel.position = Vector2(roundf((UiScale.SCREEN.x - _panel_width()) / 2.0), PANEL_POS.y)
+	_panel.custom_minimum_size = Vector2(_panel_width(), PANEL_SIZE.y)
+	_panel.size = _panel.custom_minimum_size
 	_panel.visible = false
 	add_child(_panel)
 	var column := VBoxContainer.new()
@@ -213,18 +298,24 @@ func _build_main() -> Control:
 		var label := _label(option)
 		page.add_child(label)
 		_option_labels.append(label)
-	page.add_child(_spacer(8))
-	page.add_child(_label("Goal", HEADING))
+	var gap := _spacer(8)
+	page.add_child(gap)
+	var goal_heading := _label("Goal", HEADING)
+	page.add_child(goal_heading)
 	_goal_label = _label("")
 	_goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_goal_label.custom_minimum_size.x = PANEL_SIZE.x - 16 - CARD_WIDTH - 8
+	_goal_label.custom_minimum_size.x = _panel_width() - 16 - _card_width() - 8
 	page.add_child(_goal_label)
-	page.add_child(_spacer(4))
+	var note_gap := _spacer(4)
+	page.add_child(note_gap)
 	var note := _label("Save here any time. Going to bed saves too.", DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = _goal_label.custom_minimum_size.x
 	page.add_child(note)
 	both.add_child(_build_card())
+	# with bigger letters the choices come first: the note goes, then the goal
+	# (the Quests page and the card under the clock say it too)
+	_optional[both] = [note, note_gap, goal_heading, _goal_label, gap, _card_name, _card_face.get_parent()]
 	return both
 
 
@@ -232,7 +323,7 @@ func _build_main() -> Control:
 ## menu: your face, the day, and how your time in the Valley is going.
 func _build_card() -> Control:
 	var card := _card_panel()
-	card.custom_minimum_size.x = CARD_WIDTH
+	card.custom_minimum_size.x = _card_width()
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
 	card.add_child(column)
@@ -256,6 +347,9 @@ func _build_card() -> Control:
 	frame.add_child(face)
 	frame.visible = face.texture != null
 	column.add_child(frame)
+	_card_name = _label("", HEADING)
+	_card_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_card_name)
 	_card_date = _label("", HEADING)
 	_card_date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_card_date)
@@ -299,7 +393,7 @@ func _build_settings() -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 4)
 		var name_label := _label(SETTING_NAMES[i])
-		name_label.custom_minimum_size.x = NAME_WIDTH
+		name_label.custom_minimum_size.x = UiText.px(NAME_WIDTH)
 		row.add_child(name_label)
 		if i in VOLUME_SETTINGS:
 			# a slider bar for each volume, ten notches, filled to the level
@@ -316,7 +410,7 @@ func _build_settings() -> Control:
 		_setting_values.append(value)
 	# what the chosen setting does, in a card beside the list
 	var card := _card_panel()
-	card.custom_minimum_size.x = CARD_WIDTH
+	card.custom_minimum_size.x = _card_width()
 	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
@@ -325,11 +419,11 @@ func _build_settings() -> Control:
 	column.add_child(_help_title)
 	_help_label = _label("", DIM)
 	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help_label.custom_minimum_size.x = CARD_WIDTH - 14
+	_help_label.custom_minimum_size.x = _card_width() - 14
 	column.add_child(_help_label)
 	_sample_label = _label(SPEED_SAMPLE)
 	_sample_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sample_label.custom_minimum_size.x = CARD_WIDTH - 14
+	_sample_label.custom_minimum_size.x = _card_width() - 14
 	column.add_child(_sample_label)
 	# gold, like the journal's "More below": it tells you the list scrolls
 	_more_label = _label("", HEADING)
@@ -348,13 +442,15 @@ func _card_panel() -> PanelContainer:
 func _build_controls() -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 0)
-	# the keys in two columns side by side, so all of them fit the screen
+	# the keys in two columns side by side, so all of them fit the screen;
+	# with bigger letters, one column that scrolls with the cursor
+	var sides := 1 if _controls_one_column() else 2
 	var grid := GridContainer.new()
-	grid.columns = 7
+	grid.columns = 3 if sides == 1 else 7
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 0)
 	page.add_child(grid)
-	for side in 2:
+	for side in sides:
 		if side == 1:
 			grid.add_child(_spacer_x(10))
 		grid.add_child(_label(""))
@@ -363,11 +459,13 @@ func _build_controls() -> Control:
 			grid.add_child(label)
 			_device_headers.append(label)
 	var count := Settings.BINDINGS.size()
+	var per_column := count if sides == 1 else CONTROLS_PER_COLUMN
 	_control_names.resize(count)
 	_control_keys.resize(count)
-	for row in CONTROLS_PER_COLUMN:
-		for side in 2:
-			var i := row + side * CONTROLS_PER_COLUMN
+	_control_rows.resize(count)
+	for row in per_column:
+		for side in sides:
+			var i := row + side * per_column
 			if side == 1:
 				grid.add_child(_spacer_x(10))
 			if i >= count:
@@ -379,10 +477,12 @@ func _build_controls() -> Control:
 			grid.add_child(name_label)
 			_control_names[i] = name_label
 			var key := ButtonHints.new()
-			key.custom_minimum_size = Vector2(30, 12)
+			key.custom_minimum_size = Vector2(UiText.px(30), UiText.px(12))
 			grid.add_child(key)
 			_control_keys[i] = key
-			grid.add_child(_label(b.pad, DIM))
+			var pad := _label(b.pad, DIM)
+			grid.add_child(pad)
+			_control_rows[i] = [name_label, key, pad]
 	page.add_child(_spacer(2))
 	var actions_row := HBoxContainer.new()
 	actions_row.add_theme_constant_override("separation", 18)
@@ -390,13 +490,43 @@ func _build_controls() -> Control:
 		var label := _label(text)
 		actions_row.add_child(label)
 		_control_names.append(label)
+	# gold, like the Settings card's: it tells you the keys scroll
+	_controls_more = _label("", HEADING)
+	_controls_more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controls_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	actions_row.add_child(_controls_more)
 	page.add_child(actions_row)
-	page.add_child(_spacer(2))
+	var note_gap := _spacer(2)
+	page.add_child(note_gap)
 	_control_note = _label("", DIM)
 	_control_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_control_note.custom_minimum_size.x = PANEL_SIZE.x - 16
+	_control_note.custom_minimum_size.x = _panel_width() - 16
 	page.add_child(_control_note)
 	return page
+
+
+## Shows the keys around the cursor when they stand in one column, and says
+## when there are more above or below.
+func _scroll_controls() -> void:
+	var keys := Settings.BINDINGS.size()
+	var shown := _controls_rows()
+	var last := maxi(keys - shown, 0)
+	var at := mini(_controls_cursor, keys - 1)
+	_controls_top = clampi(clampi(_controls_top, at - shown + 1, at), 0, last)
+	for i in _control_rows.size():
+		for control: Control in _control_rows[i]:
+			control.visible = i >= _controls_top and i < _controls_top + shown
+	var more: Array[String] = []
+	if _controls_top > 0:
+		more.append("above")
+	if _controls_top < last:
+		more.append("below")
+	_controls_more.text = "More %s." % " and ".join(more) if not more.is_empty() else ""
+
+
+## The keys on screen now on the Controls page: the first, and how many.
+func controls_shown() -> Vector2i:
+	return Vector2i(_controls_top, _controls_rows())
 
 
 func _spacer_x(width: int) -> Control:
@@ -416,14 +546,17 @@ func _build_slots() -> Control:
 		page.add_child(detail)
 		_slot_details.append(detail)
 		page.add_child(_spacer(3))
-	page.add_child(_spacer(4))
+	var back_gap := _spacer(4)
+	page.add_child(back_gap)
 	_slot_back = _label("")
 	page.add_child(_slot_back)
-	page.add_child(_spacer(4))
+	var note_gap := _spacer(4)
+	page.add_child(note_gap)
 	_slot_note = _label("", DIM)
 	_slot_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_slot_note.custom_minimum_size.x = PANEL_SIZE.x - 16
+	_slot_note.custom_minimum_size.x = _panel_width() - 16
 	page.add_child(_slot_note)
+	_optional[page] = [note_gap, back_gap]
 	return page
 
 
@@ -499,21 +632,69 @@ func close() -> void:
 ## Sizes the panel to the page showing, centered on the screen, so a short
 ## page isn't a tall board with its bottom half empty.
 func _fit_panel() -> void:
-	_panel.custom_minimum_size = Vector2(PANEL_SIZE.x, 0)
-	var height := clampf(_panel.get_combined_minimum_size().y + 6.0, PANEL_MIN_HEIGHT, UiScale.SCREEN.y - 8.0)
-	_panel.size = Vector2(PANEL_SIZE.x, height)
+	var width := _panel_width()
+	var most := UiScale.SCREEN.y - 8.0
+	# a page too tall for the screen at this Text size gives up the lines it
+	# can do without, one at a time
+	var spare: Array = _optional.get(_pages[_page], [])
+	for control: Control in spare:
+		control.visible = true
+		control.remove_meta("no_room")
+	if _page == Page.MAIN:
+		_refresh()
+		(_card_face.get_parent() as Control).visible = _card_face.texture != null
+	_panel.custom_minimum_size = Vector2(width, 0)
+	_face_size(48.0)
+	for control: Control in spare:
+		if _panel.get_combined_minimum_size().y + 6.0 <= most:
+			break
+		if control == _card_face.get_parent():
+			# the face stays, smaller
+			_face_size(32.0)
+			continue
+		control.visible = false
+		control.set_meta("no_room", true)
+	# and a scrolling list shows fewer rows, measured with the longest words
+	# its page ever holds, so the panel keeps one height as the cursor moves
+	_rows_cut = 0
+	if _page == Page.SETTINGS or (_page == Page.CONTROLS and _controls_one_column()):
+		while true:
+			if _page == Page.SETTINGS:
+				_scroll_settings()
+				# the card's words are fitted to the list's height afterwards
+				_help_label.text = ""
+				_more_label.text = "More above and below."
+				_more_label.visible = true
+			else:
+				_scroll_controls()
+				_control_note.remove_theme_font_size_override("font_size")
+				_control_note.text = CONTROLS_NOTE
+			var rows := _settings_rows() if _page == Page.SETTINGS else _controls_rows()
+			if _panel.get_combined_minimum_size().y + 6.0 <= most or rows <= MIN_ROWS:
+				break
+			_rows_cut += 1
+	var height := clampf(_panel.get_combined_minimum_size().y + 6.0, minf(PANEL_MIN_HEIGHT, most), most)
+	_panel.size = Vector2(width, height)
 	_panel.custom_minimum_size = _panel.size
-	_panel.position = Vector2(PANEL_POS.x, roundf((UiScale.SCREEN.y - height) / 2.0))
+	_panel.position = Vector2(roundf((UiScale.SCREEN.x - width) / 2.0), roundf((UiScale.SCREEN.y - height) / 2.0))
 	_panel.pivot_offset = _panel.size / 2.0
+	if _page == Page.SETTINGS or _page == Page.CONTROLS:
+		_refresh()
+
+
+func _face_size(side: float) -> void:
+	for picture: Control in _card_face.get_parent().get_children():
+		picture.custom_minimum_size = Vector2(side, side)
 
 
 ## Shows the SETTINGS_SHOWN rows around the cursor, and says in the card
 ## when there are more above or below.
 func _scroll_settings() -> void:
-	var last := maxi(_setting_names.size() - SETTINGS_SHOWN, 0)
-	_settings_top = clampi(clampi(_settings_top, _settings_cursor - SETTINGS_SHOWN + 1, _settings_cursor), 0, last)
+	var shown := _settings_rows()
+	var last := maxi(_setting_names.size() - shown, 0)
+	_settings_top = clampi(clampi(_settings_top, _settings_cursor - shown + 1, _settings_cursor), 0, last)
 	for i in _setting_names.size():
-		_setting_names[i].get_parent().visible = i >= _settings_top and i < _settings_top + SETTINGS_SHOWN
+		_setting_names[i].get_parent().visible = i >= _settings_top and i < _settings_top + shown
 	var more: Array[String] = []
 	if _settings_top > 0:
 		more.append("above")
@@ -525,7 +706,7 @@ func _scroll_settings() -> void:
 
 ## The settings rows on screen now: the first, and how many.
 func settings_shown() -> Vector2i:
-	return Vector2i(_settings_top, mini(SETTINGS_SHOWN, _setting_names.size()))
+	return Vector2i(_settings_top, mini(_settings_rows(), _setting_names.size()))
 
 
 ## The page showing now (Page.MAIN, SETTINGS or CONTROLS).
@@ -784,7 +965,9 @@ func _controls_input(event: InputEvent) -> void:
 		if _controls_cursor < keys:
 			# Left/Right cross between the two columns of keys
 			var other := _controls_cursor + side * CONTROLS_PER_COLUMN
-			if other >= 0 and other < keys:
+			if _controls_one_column():
+				pass # one column: nothing to cross to
+			elif other >= 0 and other < keys:
 				_controls_cursor = other
 			elif side > 0:
 				_controls_cursor = keys - 1
@@ -900,6 +1083,11 @@ func change_setting(which: int, step: int) -> void:
 		Setting.TEXT_SPEED:
 			Settings.text_speed = wrapi(Settings.text_speed + step, 0, Settings.TextSpeed.size()) as Settings.TextSpeed
 			_restart_sample()
+		Setting.TEXT_SIZE:
+			Settings.text_size = wrapi(Settings.text_size + step, 0, Settings.TextSize.size()) as Settings.TextSize
+			Settings.apply_font()
+			# every screen that is up lays itself out again, this one too
+			UiText.relayout.call_deferred(get_tree())
 		Setting.FONT:
 			Settings.pixel_font = not Settings.pixel_font
 			Settings.apply_font()
@@ -987,6 +1175,20 @@ func _process(delta: float) -> void:
 	_sample_label.visible_characters = int(_sample_shown)
 
 
+## The card beside the settings is as tall as the list. A long explanation
+## at a bigger Text size is drawn a step smaller if it wouldn't fit (never
+## smaller than Normal), so the card never pushes the menu off the screen.
+func _fit_help() -> void:
+	var card := _help_label.get_parent().get_parent() as Control
+	var list := _setting_names[0].get_parent().get_parent() as Control
+	var words := _help_label.text
+	_help_label.text = ""
+	_help_label.remove_theme_font_size_override("font_size")
+	var room := list.get_combined_minimum_size().y - card.get_combined_minimum_size().y + _help_label.get_minimum_size().y
+	_help_label.text = words
+	UiText.fit_label(_help_label, _help_label.custom_minimum_size.x, maxf(room, 20.0))
+
+
 func _restart_sample() -> void:
 	_sample_shown = 0.0
 	_sample_label.visible_characters = 0 if Settings.chars_per_second() > 0.0 else -1
@@ -1005,8 +1207,8 @@ func _refresh() -> void:
 	_goal_label.text = HUD.objective_text() if HUD.objective_text() != "" else "Explore, and talk to people around the Valley."
 	_card_face.texture = Portraits.for_speaker("You")
 	_card_date.text = "%s, Year %d" % [GameClock.get_date_string(), GameClock.year]
-	if PlayerLook.player_name != "":
-		_card_date.text = PlayerLook.player_name + "\n" + _card_date.text
+	_card_name.text = PlayerLook.player_name
+	_card_name.visible = PlayerLook.player_name != "" and not _card_name.has_meta("no_room")
 	_card_stats.text = "\n".join(card_text())
 	for i in _setting_names.size():
 		_set_choice(_setting_names[i], SETTING_NAMES[i], i == _settings_cursor, [_setting_names[i].get_parent() as Control])
@@ -1020,6 +1222,7 @@ func _refresh() -> void:
 	if _settings_only and _settings_cursor == Setting.BACK:
 		_help_label.text = "Back to the title screen."
 	_sample_label.visible = _settings_cursor == Setting.TEXT_SPEED
+	_fit_help()
 	_refresh_controls()
 	# reads each save from disk, so only for the page that shows them
 	if _page == Page.SLOTS:
@@ -1043,6 +1246,7 @@ func _refresh_controls() -> void:
 			also.append(key)
 			also.append(key.get_parent().get_child(key.get_index() + 1) as Control)
 		_set_choice(_control_names[i], text, i == _controls_cursor, also)
+	_scroll_controls()
 	for i in _control_keys.size():
 		var id: String = Settings.BINDINGS[i].id
 		_control_keys[i].text = "..." if i == _listening else "[%s]" % Settings.key_label(Settings.key_for(id))
@@ -1055,6 +1259,12 @@ func _refresh_controls() -> void:
 		_control_note.text = CONTROLS_NOTE_PAD
 	else:
 		_control_note.text = CONTROLS_NOTE
+	if _controls_one_column():
+		# the note keeps the two lines the page was measured with: longer
+		# words are drawn a step smaller (never smaller than Normal)
+		var two_lines := _control_note.get_theme_font("font").get_height(10) * 2.0 + 2.0
+		_control_note.custom_minimum_size.y = two_lines
+		UiText.fit_label(_control_note, _control_note.custom_minimum_size.x, two_lines)
 
 
 ## Each slot's two lines: "Slot 1   Spring 4 (Thu), Year 1" and where and
@@ -1115,6 +1325,8 @@ func _setting_value(which: int) -> String:
 	match which:
 		Setting.TEXT_SPEED:
 			value = Settings.TEXT_SPEED_NAMES[Settings.text_speed]
+		Setting.TEXT_SIZE:
+			value = Settings.TEXT_SIZE_NAMES[Settings.text_size]
 		Setting.FONT:
 			value = "Pixel" if Settings.pixel_font else "Smooth"
 		Setting.GRAPHICS:

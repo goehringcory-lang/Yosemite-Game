@@ -21,6 +21,8 @@ enum ClimbMoves { REACH, TWO_TAPS, SIMPLE }
 ## How scared a leader gets climbing past chances to protect (ClimbFear):
 ## shaking legs, fast pump, falls. Light halves it; Off turns it off.
 enum RunoutFear { FULL, LIGHT, OFF }
+## How big the game's letters are (see [method text_scale]).
+enum TextSize { NORMAL, LARGE, LARGEST }
 
 const DEFAULT_PATH := "user://settings.cfg"
 const TEXT_SPEED_NAMES := ["Slow", "Normal", "Fast", "Instant"]
@@ -30,6 +32,9 @@ const PROMPT_NAMES := ["Auto", "Keyboard", "Gamepad"]
 const TIMING_NAMES := ["Standard", "Relaxed", "Gentle"]
 const CLIMB_MOVE_NAMES := ["Reach", "Tap twice", "Simple"]
 const RUNOUT_FEAR_NAMES := ["Full", "Light", "Off"]
+const TEXT_SIZE_NAMES := ["Normal", "Large", "Largest"]
+## How much bigger every letter is drawn at each Text size.
+const TEXT_SIZE_SCALE := [1.0, 1.15, 1.3]
 ## How much fear each Runout fear choice lets through (V2Modifiers.fear).
 const RUNOUT_FEAR_SCALE := [1.0, 0.5, 0.0]
 ## At each Timing: how fast the meters' markers, the fish and the slackline
@@ -124,6 +129,10 @@ static var ambience_volume := MAX_VOLUME
 ## pixel art as in Stardew Valley and keeps every letter distinct, or smooth
 ## Noto Sans.
 static var pixel_font := true
+## How big every letter in the game is: the dialogue, the HUD, the menus, the
+## map's names and the climbing screen's notes all follow it (see
+## [method text_scale]), and each screen makes room (see UiText).
+static var text_size := TextSize.NORMAL
 ## High (Forward+, drawn at the window's size), Low (Compatibility, drawn at
 ## 960x540 and scaled up), or Auto: High until the game finds it runs slowly
 ## on this computer (see GraphicsWatch), then Low. The drawing size changes at
@@ -189,36 +198,102 @@ static func ensure_loaded() -> void:
 			_started_renderer = renderer()
 
 
-## The font for the UI, as chosen: DotGothic16 or Noto Sans.
+## The font for the UI, as chosen: DotGothic16 or Noto Sans, at the chosen
+## Text size.
 static func ui_font() -> Font:
 	ensure_loaded()
-	var path := PIXEL_FONT if pixel_font else SMOOTH_FONT
-	if not _fonts.has(path):
-		var font := load(path) as FontFile
-		if font == null:
-			return ThemeDB.fallback_font
-		if path == PIXEL_FONT:
-			font = font.duplicate() as FontFile
-			# a touch of smoothing keeps the strokes even at the small sizes
-			font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-			font.hinting = TextServer.HINTING_NONE
-			font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
-			# no ligatures: every letter stays its own
-			var ts := TextServerManager.get_primary_interface()
-			font.opentype_feature_overrides = {
-				ts.name_to_tag("liga"): 0, ts.name_to_tag("clig"): 0,
-				ts.name_to_tag("dlig"): 0, ts.name_to_tag("calt"): 0,
-			}
-			# its lines run a pixel taller than Noto's; trim that so every
-			# screen keeps the layout it was made for
-			var trimmed := FontVariation.new()
-			trimmed.base_font = font
-			trimmed.spacing_top = -1
-			_fonts[path] = trimmed
-			return trimmed
+	return sized_font(PIXEL_FONT if pixel_font else SMOOTH_FONT)
 
-		_fonts[path] = font
-	return _fonts[path]
+
+## The chosen font at the Normal size whatever the Text size: for the
+## activities' hand-drawn gauges and plates (climbing, skiing, the
+## slackline), which are painted to the pixel around their words and would
+## overlap if the words grew. What you read there (lesson cards, prompts in
+## Labels) still follows the Text size.
+static func plain_font() -> Font:
+	ensure_loaded()
+	return sized_font(PIXEL_FONT if pixel_font else SMOOTH_FONT, TextSize.NORMAL)
+
+
+## How much bigger than designed every letter is drawn (1, 1.15 or 1.3).
+static func text_scale() -> float:
+	ensure_loaded()
+	return TEXT_SIZE_SCALE[text_size]
+
+
+## The font file at [param font_path] at the chosen Text size. Every screen
+## asks for its letters by the size they were designed at (10 for most, 8
+## for small print), so the size is changed in the font itself: a copy whose
+## letters are drawn [method text_scale] times as big at any size asked for.
+## Its measurements (get_string_size, get_height) grow with it, so anything
+## laid out from them follows.
+static func sized_font(font_path: String, size := -1) -> Font:
+	ensure_loaded()
+	if size < 0:
+		size = text_size
+	var key := "%s@%d" % [font_path, size]
+	if _fonts.has(key):
+		return _fonts[key]
+	var font := load(font_path) as FontFile
+	if font == null:
+		return ThemeDB.fallback_font
+	var scale: float = TEXT_SIZE_SCALE[size]
+	if font_path == PIXEL_FONT or scale != 1.0:
+		font = _scaled_copy(font, scale)
+	if font_path != PIXEL_FONT:
+		_fonts[key] = font
+		return font
+	# a touch of smoothing keeps the strokes even at the small sizes
+	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	font.hinting = TextServer.HINTING_NONE
+	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+	# no ligatures: every letter stays its own
+	var ts := TextServerManager.get_primary_interface()
+	font.opentype_feature_overrides = {
+		ts.name_to_tag("liga"): 0, ts.name_to_tag("clig"): 0,
+		ts.name_to_tag("dlig"): 0, ts.name_to_tag("calt"): 0,
+	}
+	# its lines run a pixel taller than Noto's; trim that so every
+	# screen keeps the layout it was made for
+	var trimmed := FontVariation.new()
+	trimmed.base_font = font
+	trimmed.spacing_top = -1
+	_fonts[key] = trimmed
+	return trimmed
+
+
+## A copy of [param font] that draws [param scale] times as big. A font file
+## says how many of its own units make one "em" (the size a letter is asked
+## for at); with fewer units to the em, the same outlines come out bigger.
+## That number sits 18 bytes into the file's "head" table.
+static func _scaled_copy(font: FontFile, scale: float) -> FontFile:
+	var copy := FontFile.new()
+	var data := font.data.duplicate()
+	if scale != 1.0 and data.size() > 12:
+		var tables := (data[4] << 8) | data[5]
+		for i in tables:
+			var entry := 12 + i * 16
+			if entry + 16 > data.size():
+				break
+			if data.slice(entry, entry + 4).get_string_from_ascii() != "head":
+				continue
+			var at := ((data[entry + 8] << 24) | (data[entry + 9] << 16) | (data[entry + 10] << 8) | data[entry + 11]) + 18
+			if at + 2 <= data.size():
+				var units := clampi(roundi(((data[at] << 8) | data[at + 1]) / scale), 16, 16384)
+				data[at] = units >> 8
+				data[at + 1] = units & 0xff
+			break
+	copy.data = data
+	copy.antialiasing = font.antialiasing
+	copy.hinting = font.hinting
+	copy.subpixel_positioning = font.subpixel_positioning
+	copy.force_autohinter = font.force_autohinter
+	copy.disable_embedded_bitmaps = font.disable_embedded_bitmaps
+	copy.allow_system_fallback = font.allow_system_fallback
+	copy.keep_rounding_remainders = font.keep_rounding_remainders
+	copy.generate_mipmaps = font.generate_mipmaps
+	copy.fallbacks = font.fallbacks
+	return copy
 
 
 ## Puts the chosen font on every screen that uses the project's theme.
@@ -238,6 +313,7 @@ static func load_settings() -> void:
 	_loaded = true
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
+		_text_size_from_outside()
 		return
 	_customized = true
 	text_speed = clampi(int(config.get_value("text", "speed", text_speed)), 0, TextSpeed.size() - 1) as TextSpeed
@@ -264,6 +340,8 @@ static func load_settings() -> void:
 	music_volume = clampi(int(config.get_value("audio", "music", music_volume)), 0, MAX_VOLUME)
 	ambience_volume = clampi(int(config.get_value("audio", "ambience", ambience_volume)), 0, MAX_VOLUME)
 	pixel_font = bool(config.get_value("display", "pixel_font", pixel_font))
+	text_size = clampi(int(config.get_value("text", "size", text_size)), 0, TextSize.size() - 1) as TextSize
+	_text_size_from_outside()
 	if config.has_section_key("display", "graphics_level"):
 		graphics = clampi(int(config.get_value("display", "graphics_level", graphics)), 0, Graphics.size() - 1) as Graphics
 	elif int(config.get_value("display", "graphics", Graphics.HIGH)) == Graphics.LOW:
@@ -276,6 +354,14 @@ static func load_settings() -> void:
 			keys[binding.id] = key
 	_drop_clashes()
 	apply_keys()
+
+
+## Shot tools and tests can ask for a Text size from outside the game:
+## VALLEY_TEXT_SIZE=2 godot ... (0 Normal, 1 Large, 2 Largest).
+static func _text_size_from_outside() -> void:
+	var asked := OS.get_environment("VALLEY_TEXT_SIZE")
+	if asked != "":
+		text_size = clampi(int(asked), 0, TextSize.size() - 1) as TextSize
 
 
 ## How much runout fear gets through (1 full, 0.5 light, 0 off).
@@ -311,6 +397,7 @@ static func save() -> Error:
 	config.set_value("audio", "music", music_volume)
 	config.set_value("audio", "ambience", ambience_volume)
 	config.set_value("display", "pixel_font", pixel_font)
+	config.set_value("text", "size", int(text_size))
 	config.set_value("display", "graphics_level", int(graphics))
 	config.set_value("display", "auto_low", auto_low)
 	for id: String in keys:
@@ -378,6 +465,30 @@ static func apply_graphics(window: Window) -> void:
 	# On Low it's drawn at 960x540 and scaled up: there a sprite between two
 	# art pixels would sample on its texels' edges, so snap to whole ones.
 	RenderingServer.viewport_set_snap_2d_transforms_to_pixel(window.get_viewport_rid(), low())
+	apply_sharp_text(window)
+	if not window.size_changed.is_connected(apply_sharp_text):
+		window.size_changed.connect(apply_sharp_text.bind(window))
+
+
+## Has letters drawn for the size they end up on the screen. Godot draws
+## them for the window's stretch (2x at 1920x1080), but every menu sits on
+## a layer scaled up again by UiScale.FACTOR, so each letter was a small
+## picture blown up to twice its size: soft on a big screen, blocky on a
+## high-resolution one. With this the letters are made at the stretch times
+## the layer's scale, and land on the screen dot for dot.
+static func apply_sharp_text(window: Window) -> void:
+	if window == null or DisplayServer.get_name() == "headless":
+		return
+	var stretch := 1.0
+	if not low():
+		var base := Vector2(window.content_scale_size)
+		if base.x > 0.0 and base.y > 0.0:
+			stretch = minf(window.size.x / base.x, window.size.y / base.y)
+		if window.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER:
+			stretch = maxf(1.0, floorf(stretch))
+	var want := maxf(1.0, stretch) * UiScale.FACTOR
+	if not is_equal_approx(window.oversampling_override, want):
+		window.oversampling_override = want
 
 
 static func reset_defaults() -> void:
@@ -405,6 +516,7 @@ static func reset_defaults() -> void:
 	music_volume = 8
 	ambience_volume = MAX_VOLUME
 	pixel_font = true
+	text_size = TextSize.NORMAL
 	graphics = Graphics.AUTO
 	auto_low = false
 	keys.clear()
@@ -465,6 +577,7 @@ static func apply_stretch(window: Window) -> void:
 	var mode := stretch()
 	if window.content_scale_stretch != mode:
 		window.content_scale_stretch = mode
+		apply_sharp_text(window)
 
 
 ## The largest window scale that fits the screen the window is on.

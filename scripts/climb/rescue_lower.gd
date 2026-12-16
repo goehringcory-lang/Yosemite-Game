@@ -104,6 +104,7 @@ func _ready() -> void:
 	UiScale.layer(self)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
+	UiText.keep_plain(_canvas)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.draw.connect(_draw)
@@ -112,6 +113,7 @@ func _ready() -> void:
 	# same way.
 	_snap = ColorRect.new()
 	UiScale.fit(_snap)
+	UiText.keep_plain(_snap)
 	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_snap.material = ShaderMaterial.new()
 	_snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")

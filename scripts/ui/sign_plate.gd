@@ -145,7 +145,8 @@ func _draw() -> void:
 		var w := font.get_string_size(row.name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 		w += font.get_string_size(row.note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1).x + 8.0 if row.note != "" else 0.0
 		width = maxf(width, w)
-	var size := Vector2(ceilf(width) + 18.0, rows.size() * ROW + 5.0)
+	var row_tall := UiText.px(ROW)
+	var size := Vector2(ceilf(width) + 18.0, rows.size() * row_tall + 5.0)
 	var view_size := get_viewport_rect().size / camera.zoom
 	var view := Rect2(camera.get_screen_center_position() - view_size / 2.0, view_size)
 	var post_ui := (_shown.global_position - view.position) / view.size * UiScale.SCREEN
@@ -161,14 +162,14 @@ func _draw() -> void:
 	draw_rect(Rect2(box.position + Vector2(0, box.size.y - 1), Vector2(box.size.x, 1)), Color(EDGE, a * 0.6))
 	for i in rows.size():
 		var row: Dictionary = rows[i]
-		var y := box.position.y + 3.0 + i * ROW
+		var y := box.position.y + 3.0 + i * row_tall
 		var color: Color = GOLD if row.gold else (DIM if row.closed else TEXT)
-		_arrow(Vector2(box.position.x + 7, y + 4.5), row.arrow, Color(color, a))
-		draw_string(font, Vector2(box.position.x + 14, y + 8), row.name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(color, a))
+		_arrow(Vector2(box.position.x + 7, y + row_tall / 2.0 - 0.5), row.arrow, Color(color, a))
+		draw_string(font, Vector2(box.position.x + 14, y + UiText.px(8.0)), row.name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(color, a))
 		if row.note != "":
 			var note_color: Color = CLOSED if row.closed else (GOLD if row.gold else DIM)
 			var note_w := font.get_string_size(row.note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1).x
-			draw_string(font, Vector2(box.end.x - 5 - note_w, y + 8), row.note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color(note_color, note_color.a * a))
+			draw_string(font, Vector2(box.end.x - 5 - note_w, y + UiText.px(8.0)), row.note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color(note_color, note_color.a * a))
 
 
 ## A small arrow toward [param dir] around [param c].

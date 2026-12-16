@@ -80,6 +80,9 @@ var _more_above: Label
 var _more_below: Label
 ## How wide the words column is for the page showing.
 var _column_width := BOX_WIDTH - FRAME_SIDES
+## Steps the card's words are drawn smaller so a tall card fits the screen
+## at a bigger Text size (never smaller than Normal draws them).
+var _card_step := 0
 var _opened_frame := 0
 ## The brass tag the speaker's name sits on, the bar behind the chosen option,
 ## and the arrow that bobs when the page is waiting for E.
@@ -164,13 +167,13 @@ func _ready() -> void:
 	_panel.anchor_right = 0.5
 	_panel.anchor_top = 1.0
 	_panel.anchor_bottom = 1.0
-	_panel.offset_left = -BOX_WIDTH / 2.0
-	_panel.offset_right = BOX_WIDTH / 2.0
+	_panel.offset_left = -box_width(false) / 2.0
+	_panel.offset_right = box_width(false) / 2.0
 	_panel.offset_top = -40.0
 	_panel.offset_bottom = -8.0
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_panel.custom_minimum_size = Vector2(BOX_WIDTH, 0)
+	_panel.custom_minimum_size = Vector2(box_width(false), 0)
 	root.add_child(_panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -209,7 +212,7 @@ func _ready() -> void:
 	column.add_child(_name_label)
 	_text_label = Label.new()
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text_label.custom_minimum_size = Vector2(BOX_WIDTH - FRAME_SIDES, 0)
+	_text_label.custom_minimum_size = Vector2(box_width(false) - FRAME_SIDES, 0)
 	column.add_child(_text_label)
 	# a breath between a question and its first answer, so the chosen
 	# answer's bar doesn't touch the question
@@ -226,7 +229,7 @@ func _ready() -> void:
 	column.add_child(_more_below)
 	_detail_panel = PanelContainer.new()
 	_detail_panel.add_theme_stylebox_override("panel", MenuInput.card_style(6.0, 5.0, 3.0, 3.0))
-	_detail_panel.custom_minimum_size.x = DETAIL_WIDTH
+	_detail_panel.custom_minimum_size.x = detail_width()
 	_detail_panel.visible = false
 	row.add_child(_detail_panel)
 	# the card sits between the words and the face, so the face keeps the
@@ -343,6 +346,7 @@ func choose(prompt: String, options: Array, speaker := "", icons := [], details 
 	_cursor = clampi(cursor, 0, maxi(options.size() - 1, 0))
 	_first_row = 0
 	_row_cap = MAX_ROWS
+	_card_step = 0
 	_icons = icons
 	_details = details
 	_show(speaker, prompt, options)
@@ -379,8 +383,14 @@ func _show(speaker: String, text: String, options: Array, mood := "neutral") -> 
 		_portrait_tween = _portrait.create_tween()
 		_portrait_tween.tween_property(_portrait, "modulate:a", 1.0, 0.12)
 	var card := not _details.is_empty()
-	var width := minf(BOX_WIDTH_CARD if card else BOX_WIDTH, UiScale.SCREEN.x - SCREEN_MARGIN * 2.0)
-	_column_width = width - FRAME_SIDES - (PORTRAIT_ROOM if face else 0.0) - (DETAIL_WIDTH + 6.0 if card else 0.0)
+	# with a card and bigger letters, the list and the card take the face's
+	# room (the name tab still says who it is)
+	if card and UiText.big():
+		face = null
+		_portrait_frame.visible = false
+	var width := box_width(card)
+	_detail_panel.custom_minimum_size.x = detail_width()
+	_column_width = width - FRAME_SIDES - (PORTRAIT_ROOM if face else 0.0) - (detail_width() + 6.0 if card else 0.0)
 	_text_label.custom_minimum_size.x = _column_width
 	_panel.custom_minimum_size.x = width
 	_fit_name()
@@ -395,6 +405,18 @@ func _show(speaker: String, text: String, options: Array, mood := "neutral") -> 
 	_refresh_options()
 	_refresh_hint()
 	_fit()
+
+
+## The box's width at this Text size: the designed one at Normal, growing
+## with the letters as far as the screen lets it, so a page of speech keeps
+## about the same lines.
+static func box_width(card: bool) -> float:
+	return UiText.px_up_to(BOX_WIDTH_CARD if card else BOX_WIDTH, UiScale.SCREEN.x - SCREEN_MARGIN * 2.0)
+
+
+## The card's width at this Text size.
+static func detail_width() -> float:
+	return UiText.px_up_to(DETAIL_WIDTH, 204.0)
 
 
 ## The name tag hugs the name, but a name longer than the column is cut
@@ -439,6 +461,11 @@ func _keep_on_screen() -> void:
 	if rect.position.y < low.y and _row_cap > 3 and _options.size() > 3:
 		_row_cap = mini(_row_cap, _options.size()) - 1
 		_refresh_options()
+		_fit()
+	elif rect.position.y < low.y and UiText.big() and not _details.is_empty() and _card_step < 10 - roundi(10 / UiText.scale()):
+		# still too tall at this Text size: the card's words a step smaller
+		_card_step += 1
+		_refresh_detail()
 		_fit()
 
 
@@ -615,7 +642,7 @@ func _refresh_detail() -> void:
 		var title := Label.new()
 		title.text = card.title
 		title.add_theme_color_override("font_color", NAME_COLOR)
-		_wrap(title, DETAIL_WIDTH - 12.0)
+		_wrap(title, detail_width() - 12.0)
 		_detail_column.add_child(title)
 	for entry: Array in card.get("rows", []):
 		var line := HBoxContainer.new()
@@ -630,7 +657,7 @@ func _refresh_detail() -> void:
 			line.add_child(picture)
 		var text := Label.new()
 		text.text = entry[1]
-		_wrap(text, DETAIL_WIDTH - 12.0 - (19.0 if entry[0] != null else 0.0))
+		_wrap(text, detail_width() - 12.0 - (19.0 if entry[0] != null else 0.0))
 		if entry.size() > 2 and entry[2]:
 			text.add_theme_color_override("font_color", DETAIL_SHORT)
 		line.add_child(text)
@@ -638,20 +665,22 @@ func _refresh_detail() -> void:
 	if card.get("facts", "") != "":
 		var facts := Label.new()
 		facts.text = card.facts
-		_wrap(facts, DETAIL_WIDTH - 12.0)
+		_wrap(facts, detail_width() - 12.0)
 		_detail_column.add_child(facts)
 	if card.get("note", "") != "":
 		var note := Label.new()
 		note.text = card.note
-		_wrap(note, DETAIL_WIDTH - 12.0)
+		_wrap(note, detail_width() - 12.0)
 		note.add_theme_color_override("font_color", DETAIL_DIM)
 		_detail_column.add_child(note)
 
 
 ## Makes a line on the card wrap at [param width] instead of widening it.
-static func _wrap(label: Label, width: float) -> void:
+func _wrap(label: Label, width: float) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = width
+	if _card_step > 0:
+		label.add_theme_font_size_override("font_size", 10 - _card_step)
 
 
 ## Waits for confirm (true) or cancel (false).

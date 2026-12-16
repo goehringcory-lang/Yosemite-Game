@@ -237,6 +237,14 @@ func test_pause_settings() -> void:
 	check(Settings.text_speed == Settings.TextSpeed.SLOW, "Left lowers it")
 	check(_saved("text", "speed") == Settings.TextSpeed.SLOW, "the change is saved at once")
 	_press("move_down")
+	_press("move_right")
+	check(Settings.text_size == Settings.TextSize.LARGE and _saved("text", "size") == Settings.TextSize.LARGE, "the next row, Text size, steps to Large and is saved")
+	await get_tree().process_frame
+	check(pause.is_open() and pause.page() == PauseMenu.Page.SETTINGS, "the menu rebuilt at the new size is still on Settings")
+	_press("move_left")
+	check(Settings.text_size == Settings.TextSize.NORMAL, "and back to Normal")
+	await get_tree().process_frame
+	_press("move_down")
 	_press("move_down")
 	_press("move_down")
 	_press("move_right")
@@ -274,7 +282,7 @@ func test_pause_settings() -> void:
 	await get_tree().process_frame
 	check(pause._panel.get_combined_minimum_size().y <= UiScale.SCREEN.y - 8.0, "the settings page fits on the screen")
 	check(pause.settings_shown() == Vector2i(0, PauseMenu.SETTINGS_SHOWN) and pause._more_label.text == "More below.", "it shows the first rows and says there are more")
-	for i in 4: # Button prompts, up past Text speed, round to Back
+	for i in 5: # Button prompts, up past Text size and Text speed, round to Back
 		_press("move_up")
 	check(pause._settings_cursor == PauseMenu.Setting.BACK, "the cursor wraps round to Back")
 	check(pause.settings_shown().x == PauseMenu.Setting.size() - PauseMenu.SETTINGS_SHOWN and pause._setting_names[PauseMenu.Setting.BACK].get_parent().visible and pause._more_label.text == "More above.", "...and the list scrolls to it")

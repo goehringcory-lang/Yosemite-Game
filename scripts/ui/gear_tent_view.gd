@@ -93,6 +93,7 @@ func _ready() -> void:
 	_opened_frame = Engine.get_process_frames()
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
+	UiText.keep_plain(_canvas)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_view)
 	add_child(_canvas)
