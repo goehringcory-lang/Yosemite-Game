@@ -252,9 +252,11 @@ func _cook_in_pot(box: DialogueBox) -> void:
 	var pot: Array[String] = []
 	var page := 0
 	var cursor := 0
+	var first_row := 0
 	while true:
 		var menu := pot_menu(pot, page)
-		var choice := await box.choose(pot_prompt(pot), menu.options, "", menu.icons, menu.details, cursor)
+		var choice := await box.choose(pot_prompt(pot), menu.options, "", menu.icons, menu.details, cursor, first_row)
+		first_row = box.last_first_row
 		if choice < 0:
 			return
 		cursor = choice
@@ -265,6 +267,7 @@ func _cook_in_pot(box: DialogueBox) -> void:
 			"more":
 				page += 1
 				cursor = 0
+				first_row = 0
 			"remove":
 				pot.pop_back()
 			"repeat":
