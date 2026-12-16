@@ -38,7 +38,7 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 
 ## The cast
 
-✦ = Native characters. Their looks, dialogue and Register entries have been through tribal review with the associated tribes. Anything new written for them gets the same review first, and carries `needs_tribal_review` until it has.
+✦ = Native characters. Their looks, dialogue and Register entries have been through tribal review with the associated tribes. New lines for them may be written without waiting on a review (Cory, 2026-12-16); see QUESTS.md for how.
 
 | Person | Years | Where | Gives |
 |---|---|---|---|

@@ -6,8 +6,8 @@ The reference for the final editing pass on Valley Days' written words. It has f
 
 ## Frozen text: do not edit
 
-- **Native characters:** `tenaya`, `maggie_howard` (Tabuce), `lucy_telles`, `maria_lebrado`, `carrie_bethel`. Their lines, bios, quests (`tenaya_ahwahnee`, `tabuce_acorns`, `tabuce_chuckah`, `lucy_basket`, `lebrado_villages`, `bethel_trade`) and Register pages are reviewed or awaiting tribal review. No changes at all, including typos and house style. If something looks wrong, list it for the next review instead.
-- **Chef Marchand's carved-oak lines** in `ahwahnee_chef_larder` are pending the same review (see CAST.md). Leave them.
+- **Native characters:** `tenaya`, `maggie_howard` (Tabuce), `lucy_telles`, `maria_lebrado`, `carrie_bethel`. Their lines, bios, quests (`tenaya_ahwahnee`, `tabuce_acorns`, `tabuce_chuckah`, `lucy_basket`, `lebrado_villages`, `bethel_trade`) and Register pages are reviewed. No changes to the existing text, including typos and house style; if something looks wrong, tell Cory. New lines for them are welcome (see QUESTS.md).
+- **Chef Marchand's carved-oak lines** in `ahwahnee_chef_larder` are approved (see CAST.md). Leave them.
 - **Real names stay as written:** Kauk, Chongo, Ranger Dick Ewart, Brian and Jenn Shoor, Michael Kochakji, and every historical name. So do creator-chosen proper nouns such as Megatron, King Cobra, Huff, Space Camp and Sunrise Prom.
 - **Drug references** in the Crow and Huff scenes stay.
 - **Eras overlap on purpose.** Galen Clark quotes Jo Tolliver; Hill teases "young Adams." That is the game's premise, not an error. "Anachronism" in this guide means diction (an 1870s speaker using modern slang) or a visitor tagged to one decade describing things from another, never who knows whom.
