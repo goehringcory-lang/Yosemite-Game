@@ -248,6 +248,9 @@ static func _place(ci: CanvasItem, r: Rect2, c: PlaceCheck) -> void:
 		ci.draw_rect(Rect2(bar.position.x, bar.position.y + 1, bar.size.x * c.pull, bar.size.y - 2), STEEL)
 		_marker(ci, bar, c.pull)
 	var prompt := "[%s] Pick   Hold [%s], let go in the green   [%s] Back" % [UI.button(ci, "Left/Right", "Stick"), UI.button(ci, "Space", "X"), UI.button(ci, "Esc", "B")]
+	# The long line ran off the board's right edge; fall back to a shorter one.
+	if UI.keys_width(prompt, 10) > r.size.x - 12.0:
+		prompt = "[%s] Pick   Hold [%s] to set   [%s] Back" % [UI.button(ci, "Left/Right", "Stick"), UI.button(ci, "Space", "X"), UI.button(ci, "Esc", "B")]
 	if c.phase == "seat":
 		prompt = "Let go in the green" if not c.is_nut() else "Let go to seat it"
 	elif piece.get("kind", "") == "sling":
