@@ -5,8 +5,8 @@ extends InfoSign
 ## story (data/quests/ahwahnee_chef_larder.tres), and then you can see the
 ## face carved into the bark. Art: tools/hubs/ahwahnee32/carved_tree.py.
 ##
-## The carving is invented, and what it shows is pending tribal review (see
-## docs/CAST.md, "Ahwahnee staff").
+## The carving is invented; Cory approved it, its description and the chef's
+## lines on 2026-12-16 (see docs/CAST.md, "Ahwahnee staff").
 
 ## The quest that pulls the vines aside.
 @export var revealed_after_quest := "ahwahnee_chef_larder"
