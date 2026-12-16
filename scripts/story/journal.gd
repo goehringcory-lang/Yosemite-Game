@@ -742,7 +742,7 @@ func _overview_page() -> void:
 func _calendar_hint() -> String:
 	var next := Calendar.next_up()
 	if next.is_empty():
-		return "Read the bulletin boards for the park's seasons. People mention what's coming up, and the calendar keeps it."
+		return "Pick up the Yosemite Guide or read the bulletin boards for the park's seasons. People mention what's coming up, and the calendar keeps it."
 	return "Next: %s, %s (%s)." % [Calendar.headline(next.entry), _days_text(next.days), Calendar.when_short(next.entry)]
 
 

@@ -59,7 +59,7 @@ How the game carries this:
 - **The gap** only talks of a tin box once Clark has: it stays two fallen blocks until *What Grows Under the Giants*.
 - **The cave.** The mirror reads back the sightings the player actually has, a line for each branch ("On the walls: ...", "In the press book: ...", "Through the lens: ...", "In the backcountry: ..."), then "Every sighting, the whole time" (`GuardianMirror.read_back`, with each sighting's few words in `GuardianMirror.SHORT`). Only the people the player has met speak in the gathering. Clark ends it: they were all looking for the Guardian, and the player was the one doing the looking. The closing line tallies every branch the player walked.
 
-Sightings and worried lines never come from Native characters: anything new in their voices waits on tribal review.
+Native characters can be given new lines, sightings and worried lines included (Cory, 2026-12-16), written with the care in "Cultural review & rights" below.
 
 ## The timeline: a timeless valley
 
@@ -287,7 +287,7 @@ The game doesn't invent Native characters. Present-day tribal voices come throug
 
 - **Dramatized history.** Stick to documented facts. Where you invent dialogue, keep it plausible and respectful, and let each Register note say what's documented and what isn't.
 - **Real people's rights.** Portray deceased historical figures respectfully. Living and recently deceased people (for example Chouinard, Jardine, Lynn Hill, and Julia Parker) appear only with permission.
-- **Native content** gets tribal review before it ships. Characters and dialogue carry `needs_tribal_review` until then. Use each nation's preferred spelling. Don't use ceremonies, sacred stories, regalia, or sacred objects as quest material.
+- **Native content** may be written by the team (Cory lifted the wait on tribal review, 2026-12-16). Write it from documented history. Use each nation's preferred spelling. Don't use ceremonies, sacred stories, regalia, or sacred objects as quest material.
 - **Don't cast settlers and climbers as simple heroes.** Clark, Muir, and the Grant are part of the history of removal as well as protection. Let people see that differently.
 - **No "pristine wilderness saved by one outsider."** People have always lived in, shaped, and looked after this valley.
 

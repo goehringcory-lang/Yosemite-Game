@@ -327,8 +327,7 @@ func _play_finale() -> void:
 	check(said(QuestLog.talk_to("galen_clark"), "cold air") and not QuestLog.is_completed(QuestLog.FINALE_QUEST), "talking to Clark again doesn't end it")
 	check(GuardianMirror.gathering_lines().all(func(l: Dictionary) -> bool: return l.text != ""), "everyone has something to say in the cave")
 	check(said(GuardianMirror.gathering_lines(), "It was you all along"), "they tell you it was you all along")
-	check(not said(GuardianMirror.gathering_lines(), "pending tribal review") and not GuardianMirror.GATHERING.any(func(e: Array) -> bool: return e[0] in ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]),
-		"Native people's words in the finale wait on tribal review: none are written, and no placeholder is read out")
+	check(not said(GuardianMirror.gathering_lines(), "pending tribal review"), "no placeholder is left in the finale")
 	lines = QuestLog.find_guardian()
 	check(QuestLog.is_completed(QuestLog.FINALE_QUEST) and QuestLog.is_unlocked(QuestLog.GUARDIAN_FOUND) and said(lines, "Welcome, Guardian"),
 		"looking in the mirror finds the lost Guardian")

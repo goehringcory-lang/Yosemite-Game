@@ -1071,6 +1071,7 @@ func _arrive() -> void:
 	if not region.indoors:
 		Chongo.visit(region)
 	RoomWindows.attach(region)
+	GuideRack.attach(region)
 	region_changed.emit(region)
 	Calendar.entered_region(region.region_id)
 	_update_location()
