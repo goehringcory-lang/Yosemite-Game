@@ -30,6 +30,9 @@ size = Vector2(24, 12)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jouqi"]
 size = Vector2(60, 14)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(99.2, 14)
+
 [node name="WildDressing" type="Node2D" unique_id=1317307950]
 y_sort_enabled = true
 
@@ -2682,7 +2685,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA1" unique_id=2130084753]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_urxky")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSedge5" type="Sprite2D" parent="." unique_id=1066825511]
 position = Vector2(564, 1551)
@@ -2721,7 +2724,7 @@ offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA2" unique_id=1037077557]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_uv83s")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling23" type="Sprite2D" parent="." unique_id=1851760603]
 position = Vector2(1264, 1870)
@@ -2766,7 +2769,7 @@ offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA3" unique_id=1699530987]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_kn1ab")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="LogStump1" type="StaticBody2D" parent="." unique_id=549399579]
 position = Vector2(464, 2166)
@@ -2847,7 +2850,7 @@ offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA4" unique_id=1232080737]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_jouqi")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSedge13" type="Sprite2D" parent="." unique_id=1954351190]
 position = Vector2(2733, 2926)

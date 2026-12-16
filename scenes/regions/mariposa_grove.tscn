@@ -2085,6 +2085,9 @@ size = Vector2(128, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dp2d7"]
 size = Vector2(128, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(216, 83.52)
+
 [node name="MariposaGrove" type="Node2D" unique_id=1080930529]
 y_sort_enabled = true
 script = ExtResource("1_u2wkn")
@@ -2158,7 +2161,7 @@ offset = Vector2(0, -58)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/WelcomePlaza" unique_id=598202341]
 position = Vector2(0, -41.76)
-shape = SubResource("RectangleShape2D_u6uwm")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="Hitbox" type="Area2D" parent="Entities/WelcomePlaza" unique_id=1985012054]
 collision_layer = 4
