@@ -113,7 +113,7 @@ const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "sno
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
 	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2,
-	"slack_creak": 3, "slack_step": 3, "slack_breath": 2}
+	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).
@@ -153,7 +153,7 @@ const PIKA_PLACES := ["tuolumne_meadows", "cathedral_lakes", "vogelsang", "donoh
 	"tioga_pass", "may_lake", "ten_lakes", "lyell_canyon", "clouds_rest", "sunrise_lakes", "sunrise_camp"]
 const TOAD_PLACES := ["tuolumne_meadows", "lyell_canyon", "tioga_pass", "gaylor_lakes", "sunrise_camp", "vogelsang"]
 const CANYON_WREN_PLACES := ["hetch_hetchy", "el_portal", "tunnel_view", "bridalveil_fall", "mirror_lake", "tenaya_canyon", "snow_creek"]
-const POOL_SIZE := 10
+const POOL_SIZE := 14
 ## A camp's busyness by the hour (0-23), against its loudest: nobody up
 ## before six, breakfast, quiet midday, the evening round the fires.
 const CAMP_HOURS := [0, 0, 0, 0, 0, 0, 0.3, 1, 1, 1, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45,
@@ -323,8 +323,17 @@ func play(id: String, volume_db := 0.0, jitter := 0.05, pitch := 1.0) -> void:
 			_next = (idx + 1) % _pool.size()
 			break
 	if player == null:
-		player = _pool[_next]
-		_next = (_next + 1) % _pool.size()
+		# every voice busy: cut the one closest to finished (a tail, not a
+		# fresh hit), so a pile-up never chops a sound off at its start
+		var best := -1.0
+		for i in _pool.size():
+			var voice := _pool[i]
+			var length := maxf(voice.stream.get_length(), 0.01) if voice.stream else 0.01
+			var done := voice.get_playback_position() / length
+			if done > best:
+				best = done
+				player = voice
+				_next = (i + 1) % _pool.size()
 	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = pitch * (1.0 + randf_range(-jitter, jitter))

@@ -439,6 +439,7 @@ func interact(player: Player) -> void:
 	_fly_at = to_local(hole.global_position if hole else cast_point(player))
 	# the fly touches down: a ring spreads where it lands
 	WaterSurface.ripple(to_global(_fly_at), 0.4)
+	Sound.play("splash" if hole else "plop", -4.0, 0.06)
 	# the take: the water boils where the fly sits
 	game.bitten.connect(func() -> void:
 		WaterSurface.ripple(to_global(_fly_at), 0.8)
@@ -454,6 +455,7 @@ func interact(player: Player) -> void:
 		player.pose("arms_up", 0.9) # holding it up
 		# out of the water in a spray of drops
 		Sparkle.burst(player.get_parent(), to_global(_fly_at), Sparkle.SPLASH)
+		Sound.play("splash", -3.0, 0.06)
 		WaterSurface.ripple(to_global(_fly_at), 1.0)
 	queue_redraw()
 	# the result word ("LANDED!") hangs on for a moment before the screen goes
@@ -490,6 +492,7 @@ func _chop_hole(player: Player) -> void:
 	world.region.add_child(hole)
 	hole.global_position = at
 	Sparkle.burst(player.get_parent(), at, Sparkle.SPLASH)
+	Sound.play("splash", -2.0, 0.06)
 	Sound.play("item_get", -6.0, 0.1)
 	GameClock.advance_minutes(CHOP_MINUTES)
 	get_tree().call_group("hud", "show_message", "You chop a hole through the ice. Cold, dark water wells up. Use again to drop a line.")
