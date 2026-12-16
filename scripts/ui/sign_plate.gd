@@ -89,9 +89,11 @@ func _nearest() -> Fingerpost:
 		return null
 	# the posts need the travel graph, read on a worker thread at first
 	if TravelNet.is_ready():
-		Fingerposts.place(_world.region)
+		# one area's posts a tick, so a crossing never lays two areas' worth
 		var seam: Variant = _world.get("seam")
-		if seam and seam.get("neighbor"):
+		if not _world.region.has_meta("fingerposts"):
+			Fingerposts.place(_world.region)
+		elif seam and seam.get("neighbor"):
 			Fingerposts.place(seam.neighbor)
 	var at: Vector2 = (_world.player as Node2D).global_position
 	var best: Fingerpost = null
