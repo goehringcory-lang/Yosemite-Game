@@ -29,6 +29,8 @@ extends CanvasLayer
 ## [member outcome] to say what happened.
 
 signal finished(caught: bool)
+## A fish took the fly: the reel begins.
+signal bitten
 
 enum Phase { BACK_CAST, FORWARD_CAST, WAIT, REEL, DONE }
 
@@ -75,6 +77,10 @@ const LESSON_PACE := 0.75
 const LESSON_ROOM := 1.5
 ## Seconds with the fish in the band that teach the reel.
 const LESSON_REEL := 2.0
+## The line's last stretch: below this share the meter flashes a warning.
+const LOW_LINE := 0.2
+## How long the result ("LANDED!") stays on screen after it ends.
+const RESULT_TIME := 0.9
 ## The reel's bar on screen, in UI pixels, and the cast meter's card.
 const BAR := Rect2(372, 66, 22, 136)
 const CARD := Rect2(130, 52, 220, 78)
@@ -122,6 +128,12 @@ var _retarget := 0.0
 ## The word that pops up over the meter after a stop ("PERFECT!"), and its age.
 var _flash := ""
 var _flash_age := 9.0
+## Seconds since the fish took the fly (the bar jolts for a moment), and how
+## long the line has been running dangerously low.
+var _strike_age := 9.0
+var _slip_age := 0.0
+## Whether the fish was in the band last step (a tick sounds when it slips out).
+var _was_inside := false
 var _rng := RandomNumberGenerator.new()
 var _canvas: Control
 var _label: Label
@@ -228,6 +240,7 @@ func press() -> void:
 ## or not. Returns the phase it ends in.
 func step(delta: float, holding: bool) -> Phase:
 	_flash_age += delta
+	_strike_age += delta
 	match phase:
 		Phase.BACK_CAST, Phase.FORWARD_CAST:
 			if _grace > 0.0:
@@ -242,6 +255,11 @@ func step(delta: float, holding: bool) -> Phase:
 					line = minf(0.9, HOOK_SET[cast_points()] + float(fly.get("hook", 0.0)))
 					Sound.play("climb_clip", 0.0, 0.1)
 					Rumble.play("bite")
+					# the take: a "!" over the bar and a jolt, so it can't be missed
+					_flash = "FISH ON!"
+					_flash_age = 0.0
+					_strike_age = 0.0
+					bitten.emit()
 				else:
 					_end("no_rise", false)
 				_show_label()
@@ -250,6 +268,17 @@ func step(delta: float, holding: bool) -> Phase:
 			_move_fish(delta)
 			var inside := fish_at >= band and fish_at <= band + BAND
 			line = clampf(line + (GAIN if inside else -LOSS) * delta, 0.0, 1.0)
+			if _was_inside and not inside:
+				# the fish slips out of the band: a little tick of slack
+				Sound.play("climb_move", -12.0, 0.1, 0.8)
+			elif inside and not _was_inside and _slip_age > 0.0:
+				Sound.play("climb_clip", -10.0, 0.05, 1.2)
+			_was_inside = inside
+			# the line running low: a warning pulse before it's gone
+			_slip_age = _slip_age + delta if line < LOW_LINE else 0.0
+			if line < LOW_LINE and fmod(_slip_age, 0.45) < delta:
+				Sound.play("ui_back", -14.0, 0.05, 1.4)
+				Rumble.play("bite", 0.25)
 			if inside:
 				_in_band += delta
 				if _in_band >= LESSON_REEL:
@@ -321,6 +350,10 @@ func _end(how: String, caught: bool) -> void:
 		Lessons.did("fishing", "reel")
 	outcome = how
 	phase = Phase.DONE
+	if how != "gave_up":
+		_flash = "LANDED!" if caught else {"lost": "It got away...", "snagged": "Snagged!", "spooked": "Spooked!", "no_rise": "Nothing biting"}.get(how, "")
+		_flash_age = 0.0
+	_show_label()
 	finished.emit(caught)
 
 
@@ -355,6 +388,10 @@ func _move_fish(delta: float) -> void:
 func _process(delta: float) -> void:
 	if phase != Phase.DONE:
 		step(delta, Input.is_action_pressed("interact") or Input.is_action_pressed("use_tool"))
+	else:
+		# the result word hangs on for a moment
+		_flash_age += delta
+		_canvas.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -448,14 +485,23 @@ func _draw_caster(feet: Vector2, back: bool) -> void:
 
 ## "PERFECT!", "Good" or "Missed!" rising over the card after a stop.
 func _draw_flash() -> void:
-	if _flash_age > 1.1 or _flash == "":
+	if _flash_age > (RESULT_TIME if phase == Phase.DONE else 1.1) or _flash == "":
 		return
-	var col: Color = {"PERFECT!": ClimbUI.GOLD, "Good": ClimbUI.CREAM}.get(_flash, ClimbUI.WARN)
-	ClimbUI.outlined(_canvas, Vector2(CARD.position.x + CARD.size.x / 2, CARD.end.y + 18 - _flash_age * 12.0), _flash, col, 14, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	var col: Color = {"PERFECT!": ClimbUI.GOLD, "Good": ClimbUI.CREAM, "FISH ON!": ClimbUI.GOLD, "LANDED!": ClimbUI.GOLD}.get(_flash, ClimbUI.WARN)
+	var at := Vector2(CARD.position.x + CARD.size.x / 2, CARD.end.y + 18 - _flash_age * 12.0)
+	if _flash in ["FISH ON!", "LANDED!", "It got away..."]:
+		# over the river bar, where the fight is
+		at = Vector2(BAR.position.x + BAR.size.x / 2 - 40, BAR.position.y - 8 - _flash_age * 10.0)
+	ClimbUI.outlined(_canvas, at, _flash, col, 14, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_bar() -> void:
 	var ci := _canvas
+	var jolt := Vector2.ZERO
+	if _strike_age < 0.35 and phase == Phase.REEL:
+		# the take: the whole bar shudders
+		jolt = Vector2(sin(_strike_age * 90.0), cos(_strike_age * 70.0)) * 2.0 * (1.0 - _strike_age / 0.35)
+	ci.draw_set_transform(jolt)
 	var frame := BAR.grow(3)
 	ci.draw_rect(frame.grow(1), FRAME)
 	ci.draw_rect(frame, WOOD)
@@ -470,7 +516,9 @@ func _draw_bar() -> void:
 		ci.draw_rect(Rect2(BAR.position.x + BAR.size.x / 2 - 2, BAR.position.y + 4 + bob, 4, 3), FLY_COLOR)
 		return
 	var band_rect := Rect2(BAR.position.x + 1, _y(band + BAND), BAR.size.x - 2, BAR.size.y * BAND)
-	ci.draw_rect(band_rect, BAND_COLOR)
+	var held := fish_at >= band and fish_at <= band + BAND
+	# the band glows while the fish is in it
+	ci.draw_rect(band_rect, BAND_COLOR.lightened(0.25) if held else BAND_COLOR)
 	ci.draw_rect(Rect2(band_rect.position, Vector2(band_rect.size.x, 1)), Color(1, 1, 1, 0.5))
 	# the fish: a little body and tail
 	var fy := _y(fish_at)
@@ -482,7 +530,9 @@ func _draw_bar() -> void:
 	var meter := Rect2(BAR.end.x + 6, BAR.position.y, 5, BAR.size.y)
 	ci.draw_rect(meter.grow(1), FRAME)
 	ci.draw_rect(meter, Color("2a1f1a"))
-	ci.draw_rect(Rect2(meter.position.x, meter.end.y - meter.size.y * line, meter.size.x, meter.size.y * line), LINE_COLOR)
+	var pulse := line < LOW_LINE and fmod(_slip_age, 0.45) < 0.22
+	ci.draw_rect(Rect2(meter.position.x, meter.end.y - meter.size.y * line, meter.size.x, meter.size.y * line), ClimbUI.WARN if pulse else LINE_COLOR)
+	ci.draw_set_transform(Vector2.ZERO)
 
 
 ## Screen y for a position up the bar.
