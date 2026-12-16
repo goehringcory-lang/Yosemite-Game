@@ -527,6 +527,8 @@ func _start(new_game := false) -> void:
 	if _starting:
 		return
 	_starting = true
+	# the world loads on a background thread while the title fades out
+	ResourceLoader.load_threaded_request(WORLD_SCENE)
 	finish_intro()
 	var out := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
 	for node: CanvasItem in [_logo, _menu, _footer_band, _scrim, _version, _hint]:
