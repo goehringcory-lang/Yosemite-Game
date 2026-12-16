@@ -1251,6 +1251,7 @@ func _calendar() -> void:
 		_line("Nothing pencilled in yet. Bulletin boards post the park's seasons, hosts mention their festivals, and people tell you when to come back.", DIM)
 	elif not next.is_empty():
 		_line("Next: %s, %s." % [Calendar.headline(next.entry), _days_text(next.days)], HEADING)
+	_line("Dots on the grid: filled is the full moon, hollow is the new moon.", DIM)
 	for k in 4:
 		var season := (GameClock.season + k) % 4
 		var year := GameClock.year + (1 if season < GameClock.season else 0)
@@ -1440,7 +1441,8 @@ func _guidebook() -> void:
 			if entry.ready:
 				_sub("Needs %s. You're ready." % need)
 			else:
-				_sub("Needs %s. Still missing: %s." % [need, ", ".join(entry.missing)])
+				var missing := ", ".join(entry.missing)
+				_sub("Needs %s." % need if missing == need else "Needs %s. Still missing: %s." % [need, missing])
 
 
 ## A route's record from the collection log: how often you've sent it, your

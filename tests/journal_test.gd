@@ -143,6 +143,11 @@ func test_guidance() -> void:
 					break
 		QuestLog.active.erase(quest.id)
 	check(shown > 0 and said == shown, "quest cards for steps away from the giver say where (%d of %d)" % [said, shown])
+	journal.open_at(Journal.Tab.JOURNAL, "Calendar")
+	await _frames(2)
+	check(_shown_text().contains("full moon"), "the Calendar explains the moon dots")
+	check(Camp.residency_line().contains("things to reach") or Camp.residency_line().contains("thing to reach") or Camp.residency_line().contains("a winter"),
+		"the homestead line says what the next step is (%s)" % Camp.residency_line())
 	journal.open_at(Journal.Tab.JOURNAL, "People")
 	await _frames(2)
 	check(_shown_text().contains("Toward Night Trail: 0 of 5"), "the Happenings page shows the way to the Night Trail perk")
