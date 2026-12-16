@@ -28,12 +28,13 @@ const QUIT_CONFIRM := "Quit? Your game is saved on the way out. Press again to q
 const QUIT_SAVED := "Quit? Your game is saved. Press again to quit."
 const TITLE_CONFIRM := "To the title? Your game is saved on the way out. Press again."
 const TITLE_SAVED := "To the title? Your game is saved. Press again."
-enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, PROMPTS, TIPS, REPLAY_LESSONS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, CAMERA_MOVES, WAYFINDING, COMPASS, ARRIVAL_TITLES, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
-const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "Button prompts", "Tips", "Replay lessons", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Camera moves", "Signposts", "Compass", "Region titles", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
+enum Setting { TEXT_SPEED, FULLSCREEN, WINDOW_SIZE, VSYNC, PROMPTS, TIPS, REPLAY_LESSONS, TIMING, HOLD_TAPS, CLIMB_MOVES, RUNOUT_FEAR, VIBRATION, PAUSE_AWAY, AUTO_RUN, FONT, GRAPHICS, WIND, SCREEN_SHAKE, REDUCE_FLASHES, CAMERA_MOVES, WAYFINDING, COMPASS, ARRIVAL_TITLES, CAPTIONS, MASTER_VOLUME, MUSIC_VOLUME, EFFECTS_VOLUME, AMBIENCE_VOLUME, CONTROLS, BACK }
+const SETTING_NAMES := ["Text speed", "Full screen", "Window size", "VSync", "Button prompts", "Tips", "Replay lessons", "Activity timing", "Hold to tap", "Climbing moves", "Runout fear", "Vibration", "Pause when away", "Auto-run", "Font", "Graphics", "Wind", "Screen shake", "Reduce flashes", "Camera moves", "Signposts", "Compass", "Region titles", "Captions", "Volume", "Music", "Sound effects", "Ambience", "Controls", "Back"]
 const SETTING_HELP := [
 	"How fast conversations appear. Press E (A) to show a page at once.",
 	"Fill covers the whole screen. Pixel perfect keeps every pixel the same size, with a border where the screen isn't a whole multiple of 960 x 540.",
 	"The window's size, in whole steps of 960 x 540.",
+	"Waits for the screen's refresh before drawing each frame, so the picture never tears. Turn it off if the game feels slow to answer.",
 	"Which buttons hints name. Auto follows the last device you used.",
 	"The first day's card under the clock, and the short lesson card the first time you try fishing, skiing, a trade and the rest.",
 	"Press E (A) to bring back every first-time lesson card: each shows again the next time you try its activity. Needs Tips on.",
@@ -48,10 +49,12 @@ const SETTING_HELP := [
 	"Low uses a simpler renderer for older computers. A change takes effect when you next start the game.",
 	"Trees and plants sway and gusts cross the grass. Off keeps them still.",
 	"The view gives a small shake at a few big moments: thunder, a wax box flaring, a big fish landed. Off keeps it still.",
+	"Lightning, a wax box's flare and the camera's flash become a faint glow instead of a bright flash.",
 	"The view looks ahead as you walk, opens out at the big lookouts, frames who you talk to and pauses at the first sight of a view. Off keeps it centered on you.",
 	"Little signs at the screen's edge point to Half Dome, El Capitan and the other landmarks, a ? to places you haven't found, and a pin to whatever you track on the park map.",
 	"A small compass across the top while you walk: north, the pin you track and its distance, and the signposts, places and landmarks near you. Off brings back the signs at the screen's edge. Needs Signposts on.",
 	"Show a region's name across the screen the first time you arrive.",
+	"Words for sounds you might miss: thunder, a bird calling from one side, a door, a fall, a fire catching.",
 	"How loud the whole game is.",
 	"The songs for each season, the night, and the title screen.",
 	"Footsteps, climbing, and menus.",
@@ -925,6 +928,8 @@ func change_setting(which: int, step: int) -> void:
 			if Settings.fullscreen:
 				return
 			Settings.window_scale = clampi(Settings.window_scale + step, Settings.MIN_SCALE, Settings.max_window_scale())
+		Setting.VSYNC:
+			Settings.vsync = not Settings.vsync
 		Setting.PROMPTS:
 			Settings.prompts = wrapi(Settings.prompts + step, 0, Settings.Prompts.size()) as Settings.Prompts
 		Setting.TIPS:
@@ -955,6 +960,8 @@ func change_setting(which: int, step: int) -> void:
 			Settings.wind = not Settings.wind
 		Setting.SCREEN_SHAKE:
 			Settings.screen_shake = not Settings.screen_shake
+		Setting.REDUCE_FLASHES:
+			Settings.reduce_flashes = not Settings.reduce_flashes
 		Setting.CAMERA_MOVES:
 			Settings.camera_moves = not Settings.camera_moves
 		Setting.WAYFINDING:
@@ -963,6 +970,10 @@ func change_setting(which: int, step: int) -> void:
 			Settings.compass = not Settings.compass
 		Setting.ARRIVAL_TITLES:
 			Settings.arrival_titles = not Settings.arrival_titles
+		Setting.CAPTIONS:
+			Settings.captions = not Settings.captions
+			if Settings.captions:
+				Captions.note("door") # so you see what you turned on
 		Setting.MASTER_VOLUME:
 			Settings.master_volume = clampi(Settings.master_volume + step, 0, Settings.MAX_VOLUME)
 		Setting.MUSIC_VOLUME:
@@ -1138,6 +1149,8 @@ func _setting_value(which: int) -> String:
 			if Settings.fullscreen:
 				return "(full screen)"
 			value = "%dx  (%d x %d)" % [Settings.window_scale, Settings.BASE_SIZE.x * Settings.window_scale, Settings.BASE_SIZE.y * Settings.window_scale]
+		Setting.VSYNC:
+			value = "On" if Settings.vsync else "Off"
 		Setting.PROMPTS:
 			value = Settings.PROMPT_NAMES[Settings.prompts]
 		Setting.TIPS:
@@ -1163,6 +1176,8 @@ func _setting_value(which: int) -> String:
 			value = "On" if Settings.wind else "Off"
 		Setting.SCREEN_SHAKE:
 			value = "On" if Settings.screen_shake else "Off"
+		Setting.REDUCE_FLASHES:
+			value = "On" if Settings.reduce_flashes else "Off"
 		Setting.CAMERA_MOVES:
 			value = "On" if Settings.camera_moves else "Off"
 		Setting.WAYFINDING:
@@ -1171,6 +1186,8 @@ func _setting_value(which: int) -> String:
 			value = "On" if Settings.compass and Settings.wayfinding else "Off"
 		Setting.ARRIVAL_TITLES:
 			value = "On" if Settings.arrival_titles else "Off"
+		Setting.CAPTIONS:
+			value = "On" if Settings.captions else "Off"
 		Setting.MASTER_VOLUME, Setting.MUSIC_VOLUME, Setting.EFFECTS_VOLUME, Setting.AMBIENCE_VOLUME:
 			value = _volume_text(_volume(which))
 		_:

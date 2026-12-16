@@ -464,7 +464,7 @@ func shoot() -> Dictionary:
 		return {}
 	Sound.play("shutter", -2.0, 0.02)
 	Rumble.play("clip")
-	_flash.color.a = 0.55
+	_flash.color.a = 0.55 * Settings.flash_scale()
 	create_tween().tween_property(_flash, "color:a", 0.0, 0.3)
 	_show_card(photo)
 	_look_now()
