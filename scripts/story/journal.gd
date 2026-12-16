@@ -1251,6 +1251,7 @@ func _calendar() -> void:
 		_line("Nothing pencilled in yet. Bulletin boards post the park's seasons, hosts mention their festivals, and people tell you when to come back.", DIM)
 	elif not next.is_empty():
 		_line("Next: %s, %s." % [Calendar.headline(next.entry), _days_text(next.days)], HEADING)
+	_line("Dots on the grid: filled is the full moon, hollow is the new moon.", DIM)
 	for k in 4:
 		var season := (GameClock.season + k) % 4
 		var year := GameClock.year + (1 if season < GameClock.season else 0)
@@ -1440,7 +1441,8 @@ func _guidebook() -> void:
 			if entry.ready:
 				_sub("Needs %s. You're ready." % need)
 			else:
-				_sub("Needs %s. Still missing: %s." % [need, ", ".join(entry.missing)])
+				var missing := ", ".join(entry.missing)
+				_sub("Needs %s." % need if missing == need else "Needs %s. Still missing: %s." % [need, missing])
 
 
 ## A route's record from the collection log: how often you've sent it, your
@@ -1755,6 +1757,19 @@ func _rescue_card(call: Dictionary) -> void:
 	_add_card(row)
 
 
+## "Where: Tenaya Lake" under a quest's next step, when that step happens
+## somewhere other than with the giver and the step's own words don't already
+## name the place. "" otherwise.
+func _where_line(quest: QuestData, objective: String) -> String:
+	var target := QuestTarget.for_quest(quest)
+	if target.is_empty() or str(target.get("where", "")) != "step":
+		return ""
+	var name := MapFog.region_name(str(target.region))
+	if name == "" or name == str(target.region) or objective.containsn(name):
+		return ""
+	return "Where: %s" % name
+
+
 ## A quest as a card: the face of whoever gave it, its title, and what to do
 ## next.
 func _quest_card(quest: QuestData, objective: String) -> void:
@@ -1789,6 +1804,14 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 	step.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	step.custom_minimum_size.x = LINE_WIDTH - 56
 	words.add_child(step)
+	var where := _where_line(quest, objective)
+	if where != "":
+		var place := Label.new()
+		place.text = where
+		place.add_theme_color_override("font_color", DIM)
+		place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		place.custom_minimum_size.x = LINE_WIDTH - 56
+		words.add_child(place)
 	row.add_child(words)
 	_add_card(row)
 
@@ -2125,6 +2148,13 @@ func _happenings_seen() -> void:
 	_heading("Happenings: %d of %d" % [Happenings.count(), Happenings.total()])
 	if Happenings.count() == 0:
 		_line("Things go on around the park that no quest sends you to. Wander, and see what's up.", DIM)
+	# what seeing more of them earns, with how far along you are
+	for perk: Dictionary in Perks.PERKS:
+		if Perks.has(perk.id) or str(perk.unlock.get("stat", "")) != "happenings":
+			continue
+		var p := Perks.progress(perk)
+		_check_line(false, "Toward %s: %d of %d" % [perk.name, p[0], p[1]], DIM)
+	if Happenings.count() == 0:
 		return
 	var areas: Dictionary = {}
 	for happening: Dictionary in Happenings.HAPPENINGS:
