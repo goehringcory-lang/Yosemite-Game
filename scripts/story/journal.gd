@@ -270,6 +270,7 @@ func open(which := Tab.JOURNAL) -> void:
 		hud.device_changed.connect(_refresh_hints)
 	_open = true
 	_panel.visible = true
+	Sound.play("ui_open", -6.0)
 	show_tab(which)
 	GameClock.paused = true
 	MenuInput.pop_in(_panel)
