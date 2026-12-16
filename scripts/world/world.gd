@@ -309,6 +309,7 @@ func _ready() -> void:
 	add_child(Journal.new())
 	add_child(PauseMenu.new())
 	add_child(LookAway.new())
+	add_child(AutoSave.new(self))
 	add_child(ProblemReport.new())
 	# the camera Ansel Adams lends you, and the album its prints go in
 	add_child(CameraView.new())
