@@ -15,7 +15,20 @@ signal finished(result: V2Result)
 const PHASES := {
 	&"read": &"director", &"climb": &"body", &"clip": &"rope", &"place": &"gear",
 	&"fall": &"falls", &"belay": &"falls", &"special": &"cruxes", &"result": &"director",
+	&"bivy": &"director",
 }
+## A night on the wall needs a real meal of at least this much energy (the
+## same as the old climbing), and you wake at this time.
+const BIVY_MEAL_ENERGY := ClimbState.BIVY_MEAL_ENERGY
+const WAKE_MINUTES := ClimbState.WAKE_MINUTES
+## What the partner says as each ending comes (the result card says the rest).
+const ENDINGS := {
+	&"spent": "You're empty and there's nothing left to eat. I'm lowering you.",
+	&"night": "It's two in the morning. We're rapping off by headlamp.",
+	&"lightning": "That was close! Lightning on the ridge. We're going down, now.",
+	&"no_meal": "Night's coming and there's no real meal in the bag. We rap off hungry.",
+}
+const STORM_WARNING := "Thunder over the peaks. About an hour until the lightning: top out or get down."
 ## Verbs the director answers itself in these phases, before the phase sees them.
 const CLIMB_VERBS := [&"rope", &"rack", &"rest", &"eat", &"cancel"]
 
@@ -25,6 +38,12 @@ var done := false
 
 var _phases := {}
 var _retreat_armed := false
+## True when the modifiers came from the game (not handed in by a test), so
+## the weather in them is re-read as the day goes on.
+var _world_mods := false
+## Today's weather on this wall (WallWeather), {} without the game clock.
+var _conditions := {}
+var _storm_warned := false
 
 
 ## Starts a climb of [param route]. [param mods] and [param rack] default to
@@ -35,10 +54,16 @@ func setup(route: RouteData, seed := 0, mods: V2Modifiers = null, rack: V2Rack =
 	session.route_id = route.id if route else ""
 	session.seed = seed
 	session.result.route = route
+	_world_mods = mods == null
 	session.mods = mods if mods else V2Modifiers.from_world(route)
+	var clock := _clock()
+	if clock:
+		session.start_minutes = int(clock.minutes)
+		if _world_mods and route:
+			_conditions = WallWeather.today(route.id)
 	session.rack = rack if rack else V2Rack.from_gear()
 	ClimbSystems.build(session)
-	_phases = {&"read": ReadPhase.new(), &"result": ResultPhase.new()}
+	_phases = {&"read": ReadPhase.new(), &"result": ResultPhase.new(), &"bivy": BivyPhase.new()}
 	for system in session.sys.all():
 		var given: Dictionary = system.phases()
 		for phase: StringName in given:
@@ -65,6 +90,8 @@ func pitch_count() -> int:
 func _begin_pitch(index: int) -> void:
 	session.pitch = index
 	session.pieces.clear()
+	if index > 0:
+		_refresh_weather()
 	session.wall = session.sys.wall.build_pitch(session.route, index, session.seed)
 	session.sys.rope.reset_for_pitch()
 	session.pose = session.sys.body.start_pose(session.wall)
@@ -102,10 +129,16 @@ func handle_verb(verb: StringName, pressed: bool) -> bool:
 	if pressed and verb != &"cancel":
 		_retreat_armed = false
 	if session.phase == &"climb" and verb in CLIMB_VERBS:
-		return _climb_verb(verb, pressed)
+		var did := _climb_verb(verb, pressed)
+		_check_endings()
+		return did
+	var used: bool
 	if session.phase == &"belay" and verb == &"eat":
-		return pressed and eat()
-	return current.handle(verb, pressed)
+		used = pressed and eat()
+	else:
+		used = current.handle(verb, pressed)
+	_check_endings()
+	return used
 
 
 func _climb_verb(verb: StringName, pressed: bool) -> bool:
@@ -114,9 +147,14 @@ func _climb_verb(verb: StringName, pressed: bool) -> bool:
 	match verb:
 		&"rope":
 			var pieces: Array[V2Piece] = session.sys.rope.clippable()
-			if pieces.is_empty():
-				return false
-			go(&"clip", {"piece_id": pieces[0].id})
+			var piece_id := pieces[0].id if not pieces.is_empty() else ""
+			if piece_id == "":
+				# Nothing to clip: a horn in reach takes a sling off the rack.
+				var slung := sling_horn()
+				if slung == null:
+					return false
+				piece_id = slung.id
+			go(&"clip", {"piece_id": piece_id})
 			if session.phase == &"clip":
 				current.handle(&"rope", true)
 			return true
@@ -267,6 +305,23 @@ func eat(food_id := "") -> bool:
 	return true
 
 
+## True if the rope button would drop a sling over a horn (nothing nearer to
+## clip, a sling on the harness, a horn in reach).
+func can_sling() -> bool:
+	var gear := session.sys.gear
+	return gear.has_method("can_sling") and bool(gear.call("can_sling")) and session.sys.rope.clippable().is_empty()
+
+
+## Drops a sling over the nearest horn and pays for it. Null if it can't.
+func sling_horn() -> V2Piece:
+	if not can_sling():
+		return null
+	var piece: V2Piece = session.sys.gear.call("sling_horn")
+	if piece:
+		spend(session.sys.effort.price_action(&"place"))
+	return piece
+
+
 ## Lends the free hand to a task (rope, gear) at [param at].
 func use_hand(task: StringName, at: Vector2) -> void:
 	var hand := session.sys.body.free_hand()
@@ -293,15 +348,29 @@ func _top_out() -> void:
 		go(&"belay")
 
 
-## From the belay: the next pitch, or the top.
+## From the belay: the next pitch (after the night, where the route sleeps
+## on this ledge), or the top.
 func next_pitch() -> void:
-	if session.pitch + 1 < pitch_count():
-		_begin_pitch(session.pitch + 1)
-	else:
+	if session.pitch + 1 >= pitch_count():
 		finish(true)
+	elif session.phase != &"bivy" and night_here():
+		go(&"bivy")
+	else:
+		_begin_pitch(session.pitch + 1)
 
 
 func retreat() -> void:
+	finish(false)
+
+
+## Ends the climb short of the top for [param reason] (see V2Result.reason);
+## the partner says why.
+func end(reason: StringName) -> void:
+	if done:
+		return
+	session.result.reason = reason
+	if ENDINGS.has(reason):
+		session.bus.send(&"partner_said", [ENDINGS[reason]])
 	finish(false)
 
 
@@ -312,10 +381,143 @@ func finish(success: bool) -> void:
 	var r := session.result
 	r.success = success
 	r.minutes = session.minutes
+	if r.reason == &"":
+		r.reason = &"top" if success else &"retreat"
 	go(&"result")
 	session.bus.send(&"climb_finished", [r])
 	finished.emit(r)
 	_close()
+
+
+# ------------------------------------------------------- the day and the night
+
+## The wall's clock as GameClock counts it (6 AM = 360, 2 AM = 1560), with the
+## nights already slept taken off, so every morning on the wall is 6:30 again.
+func day_minutes() -> int:
+	return session.start_minutes + session.minutes - 24 * 60 * session.result.nights_spent
+
+
+## The hour of the day on the wall, 0-24.
+func hour() -> float:
+	return fposmod(float(session.start_minutes + session.minutes) / 60.0, 24.0)
+
+
+## True if this route's weather is the high country's (afternoon storms).
+func is_alpine() -> bool:
+	return session.route != null and ClimbProfiles.get_profile(session.route.id).get("weather", "valley") == "alpine"
+
+
+## Ends the climb when the day does: out of gas on the rope with nothing to
+## eat, the 2 AM curfew, lightning in the high country. Run after each verb,
+## never inside a move, so an ending can't cut a fall or a clip in half.
+func _check_endings() -> void:
+	if done or session == null or session.phase in [&"result", &"bivy"]:
+		return
+	if session.phase == &"fall" and session.effort.gas <= 0.001 and session.sys.effort.best_food() == "" and not _any_food():
+		end(&"spent")
+		return
+	if day_minutes() >= GameClock.PASS_OUT_HOUR * 60:
+		end(&"night")
+		return
+	if _conditions.get("lightning", false) and is_alpine():
+		var storm := float(_conditions.get("storm_hour", -1.0))
+		var now := float(day_minutes()) / 60.0
+		if storm >= 0.0 and now >= storm + ClimbState.LIGHTNING_AFTER:
+			end(&"lightning")
+		elif storm >= 0.0 and now >= storm and not _storm_warned:
+			_storm_warned = true
+			_refresh_weather()
+			session.bus.send(&"partner_said", [STORM_WARNING])
+
+
+## True if anything edible is left in the pack (even if not from this stance).
+func _any_food() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var db := tree.root.get_node_or_null("/root/FoodDB") if tree else null
+	return db != null and not (db.edible_in_inventory() as Array).is_empty()
+
+
+## Re-reads the weather part of the modifiers for the hour it is now (rock
+## dries through the morning, the sun comes round, storms build). Only when
+## the modifiers came from the game.
+func _refresh_weather() -> void:
+	if not _world_mods or session.route == null or _clock() == null:
+		return
+	var fresh := V2Modifiers.from_world(session.route, session.minutes - 24 * 60 * session.result.nights_spent)
+	for key in ["wet", "sun", "cold", "wind"]:
+		session.mods.set(key, fresh.get(key))
+
+
+func _clock() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("/root/GameClock") if tree else null
+
+
+## True if the night falls at the belay you just reached: the route sleeps on
+## the wall, there are nights left, and this pitch's plan marks a bivy (or,
+## with none marked, the pitches share out evenly, as the old climbing did).
+func night_here() -> bool:
+	var route := session.route
+	if route == null or route.nights <= 0 or session.result.nights_spent >= route.nights:
+		return false
+	if session.wall and session.wall.info.has("bivy"):
+		return true
+	for i in pitch_count():
+		if WallPlan.pitch(route, i).has("bivy"):
+			return false
+	var per_day := ceili(pitch_count() / float(route.nights + 1))
+	return (session.pitch + 1) % per_day == 0
+
+
+## Minutes from now until 6:30 the next morning (this morning in the small hours).
+func minutes_until_morning() -> int:
+	var now := posmod(session.start_minutes + session.minutes, 24 * 60)
+	return WAKE_MINUTES - now if now < WAKE_MINUTES else 24 * 60 + WAKE_MINUTES - now
+
+
+## Spends the night at this belay: eats the smallest real meal in the pack
+## (a warming one first on a cold hanging night), sleeps, and wakes at 6:30
+## with the tank and the arms back. Returns the night ({night, place, meal,
+## cold}), or {} when there's no real meal: the climb ends hungry.
+func bivy() -> Dictionary:
+	var tree := Engine.get_main_loop() as SceneTree
+	var db := tree.root.get_node_or_null("/root/FoodDB") if tree else null
+	var inv := tree.root.get_node_or_null("/root/Inventory") if tree else null
+	var gear := tree.root.get_node_or_null("/root/Gear") if tree else null
+	var place := str(session.wall.info.get("bivy", "ledge")) if session.wall else "ledge"
+	var ledge := gear != null and int(gear.carried("portaledge")) > 0
+	var puffy := gear != null and int(gear.carried("puffy_jacket")) > 0
+	var cold_spot := place != "ledge" and not ledge
+	var meal_id := ""
+	if db and inv:
+		for food: String in db.edible_in_inventory():
+			var energy := int(db.energy(food))
+			if energy < BIVY_MEAL_ENERGY:
+				continue
+			var warm := cold_spot and _warms(food)
+			var best_warm := cold_spot and meal_id != "" and _warms(meal_id)
+			if meal_id == "" or (warm and not best_warm) or (warm == best_warm and energy < int(db.energy(meal_id))):
+				meal_id = food
+	if meal_id == "":
+		return {}
+	inv.remove(meal_id, 1)
+	var cold := cold_spot and not (puffy or _warms(meal_id))
+	session.result.food_eaten.append(meal_id)
+	session.result.nights_spent += 1
+	if session.sys.effort.has_method("sleep"):
+		session.sys.effort.call("sleep", cold)
+	session.minutes += minutes_until_morning()
+	var item: Variant = ItemDB.get_item(meal_id) if tree and tree.root.has_node("/root/ItemDB") else null
+	var night := {"night": session.result.nights_spent, "place": place, "cold": cold,
+		"meal": str(item.display_name) if item else meal_id.capitalize(),
+		"name": str(session.wall.info.get("name", "")) if session.wall else ""}
+	session.result.nights.append(night)
+	session.bus.send(&"night_spent", [night])
+	return night
+
+
+func _warms(item_id: String) -> bool:
+	return Cooking.is_meal(item_id) and Cooking.meal_effect(item_id).effect == "warming"
 
 
 ## Breaks the session <-> systems <-> phases reference loops so a finished
@@ -366,6 +568,28 @@ class ReadPhase extends ClimbPhase:
 
 	func hint() -> String:
 		return "Up/Down scan pitch · Space to climb · Esc to back out"
+
+
+## A night on the wall, between two pitches: you eat, sleep and wake at 6:30.
+## Commit starts the next pitch. With no real meal in the bag the climb ends.
+class BivyPhase extends ClimbPhase:
+	var night := {}
+
+	func enter(p_director: ClimbDirector, _args := {}) -> void:
+		director = p_director
+		name = &"bivy"
+		night = director.bivy()
+		if night.is_empty():
+			director.end(&"no_meal")
+
+	func handle(verb: StringName, pressed: bool) -> bool:
+		if pressed and verb == &"commit" and not night.is_empty():
+			director.next_pitch()
+			return true
+		return false
+
+	func hint() -> String:
+		return "Morning on the wall · Space: next pitch"
 
 
 class ResultPhase extends ClimbPhase:

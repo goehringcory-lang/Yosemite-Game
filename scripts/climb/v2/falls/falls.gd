@@ -73,8 +73,19 @@ func causes(move: V2Move) -> Dictionary:
 	if session.sys.effort.has_method("hold_factor"):
 		var hf := float(session.sys.effort.call("hold_factor"))
 		t[&"pump"] = float(t[&"pump"]) + T.SMALL_HOLD_PUMP * (1.0 - hf) * (1.0 - clampf(size, 0.0, 1.0))
-	if h and (session.mods.wet > 0.3 or not session.wall.zones_at(h.pos, &"wet").is_empty()):
-		t[&"wet"] = T.WET_SMALL if size < 0.3 else T.WET
+	# Wet rock: friction goes first. Smears and slopers skate, small edges
+	# grease off; jugs, horns and jams barely care. So a wet day is harder
+	# where the climbing leans on friction, not a slip on every move.
+	if h:
+		var wet := session.mods.wet
+		if not session.wall.zones_at(h.pos, &"wet").is_empty():
+			wet = maxf(wet, T.WET_ZONE)
+		if wet > 0.0:
+			var slick: float = T.WET_KIND.get(h.kind, 0.6)
+			var hands := T.WET * wet * slick * clampf(1.25 - size, 0.25, 1.25)
+			var skate := T.WET_FEET * wet * pow(1.0 - clampf(move.security, 0.0, 1.0), 1.5)
+			if hands + skate > 0.005:
+				t[&"wet"] = hands + skate
 	var dyno_risk := 0.0
 	if move.has_tag("dyno") or move.has_tag("lunge"):
 		dyno_risk = T.DYNO + T.DYNO_OVERSHOOT * clampf((move.reach - 0.8) / 0.2, 0.0, 1.0)
@@ -588,6 +599,8 @@ static func _mark_highlights(rows: Array[Dictionary]) -> void:
 func piece_name(p: V2Piece) -> String:
 	if p == null:
 		return ""
+	if p.kind == &"sling":
+		return "slung horn"
 	if p.gear_id != "":
 		var it := session.rack.item(p.gear_id)
 		if not it.is_empty():

@@ -389,7 +389,10 @@ func _refresh_hud() -> void:
 		for id: String in _chip_labels:
 			var pair: Array = _chip_labels[id]
 			(pair[0] as Label).text = Settings.key_text(pair[1])
-		_chip_clip.visible = not session.sys.rope.clippable().is_empty()
+		var can_clip := not session.sys.rope.clippable().is_empty()
+		var can_sling := not can_clip and director.can_sling()
+		_chip_clip.visible = can_clip or can_sling
+		(_chip_labels["clip"][0] as Label).text = Settings.key_text("[R] Sling horn" if can_sling else "[R] Clip")
 		_chip_rack.visible = session.sys.gear.can_rack()
 		_chip_rest.visible = director.can_rest()
 		_chip_eat.visible = session.sys.effort.best_food() != ""
