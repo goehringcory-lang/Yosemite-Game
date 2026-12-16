@@ -99,6 +99,16 @@ static var wind := true
 ## wax box going up, landing a big fish). Off keeps the view still, for
 ## anyone the movement bothers (see LandmarkFraming.kick).
 static var screen_shake := true
+## Lightning, the grease bomb's flash and the camera's flash are held to a
+## faint glow instead of a bright flash, for anyone light sensitive
+## (see [method flash_scale]).
+static var reduce_flashes := false
+## Written captions for the sounds you can't see the cause of: thunder, a bird
+## calling off to one side, a door, a fall (see Captions).
+static var captions := false
+## Wait for the screen's refresh before drawing each frame (no tearing). Off
+## can feel quicker on some computers.
+static var vsync := true
 ## The view leads a little ahead as you walk, opens out at the big lookouts,
 ## frames the person you talk to and pauses at the first sight of a view
 ## (see LandmarkFraming, CameraBeat). Off keeps it on the player, for anyone
@@ -255,6 +265,9 @@ static func load_settings() -> void:
 	auto_run = bool(config.get_value("input", "auto_run", auto_run))
 	wind = bool(config.get_value("display", "wind", wind))
 	screen_shake = bool(config.get_value("display", "screen_shake", screen_shake))
+	reduce_flashes = bool(config.get_value("display", "reduce_flashes", reduce_flashes))
+	captions = bool(config.get_value("audio", "captions", captions))
+	vsync = bool(config.get_value("display", "vsync", vsync))
 	camera_moves = bool(config.get_value("display", "camera_moves", camera_moves))
 	wayfinding = bool(config.get_value("display", "wayfinding", wayfinding))
 	compass = bool(config.get_value("display", "compass", compass))
@@ -302,6 +315,9 @@ static func save() -> Error:
 	config.set_value("input", "auto_run", auto_run)
 	config.set_value("display", "wind", wind)
 	config.set_value("display", "screen_shake", screen_shake)
+	config.set_value("display", "reduce_flashes", reduce_flashes)
+	config.set_value("audio", "captions", captions)
+	config.set_value("display", "vsync", vsync)
 	config.set_value("display", "camera_moves", camera_moves)
 	config.set_value("display", "wayfinding", wayfinding)
 	config.set_value("display", "compass", compass)
@@ -396,6 +412,9 @@ static func reset_defaults() -> void:
 	auto_run = false
 	wind = true
 	screen_shake = true
+	reduce_flashes = false
+	captions = false
+	vsync = true
 	camera_moves = true
 	wayfinding = true
 	compass = true
@@ -458,6 +477,13 @@ static func stretch() -> Window.ContentScaleStretch:
 	return Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 
 
+## How bright a flash of light is let through: 1 as designed, a fifth of it
+## with Reduce flashes on.
+static func flash_scale() -> float:
+	ensure_loaded()
+	return 0.2 if reduce_flashes else 1.0
+
+
 ## Puts [method stretch] into effect on [param window], at once.
 static func apply_stretch(window: Window) -> void:
 	if window == null or DisplayServer.get_name() == "headless":
@@ -481,6 +507,10 @@ static func apply(window: Window) -> void:
 	ensure_loaded()
 	apply_graphics(window)
 	apply_stretch(window)
+	if DisplayServer.get_name() != "headless":
+		var mode := DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
+		if DisplayServer.window_get_vsync_mode() != mode:
+			DisplayServer.window_set_vsync_mode(mode)
 	if window == null or DisplayServer.get_name() == "headless" or not _customized:
 		return
 	if fullscreen:

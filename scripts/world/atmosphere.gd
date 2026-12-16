@@ -241,7 +241,7 @@ func _lightning(delta: float) -> float:
 		if _strike_t >= STRIKE_SECONDS:
 			_strike_t = -1.0
 		else:
-			return strike_light(_strike_t) * STRIKE_LIGHT
+			return strike_light(_strike_t) * STRIKE_LIGHT * Settings.flash_scale()
 	if not Storm.electric() or GameClock.paused:
 		_strike_wait = maxf(_strike_wait, 2.0)
 		return 0.0

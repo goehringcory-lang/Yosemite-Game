@@ -252,6 +252,7 @@ func _ready() -> void:
 		near.panning_strength = 0.7
 		add_child(near)
 		_near.append(near)
+	add_child(Captions.new())
 	_music = AudioStreamPlayer.new()
 	_music.bus = BUS_MUSIC
 	add_child(_music)
@@ -319,6 +320,7 @@ func play(id: String, volume_db := 0.0, jitter := 0.05, pitch := 1.0) -> void:
 	player.volume_db = volume_db
 	player.pitch_scale = pitch * (1.0 + randf_range(-jitter, jitter))
 	player.play()
+	Captions.note(id)
 	if id in DUCKS:
 		duck(stream.get_length())
 
@@ -353,6 +355,7 @@ func play_at(id: String, at: Vector2, volume_db := 0.0, reach := 320.0, jitter :
 		near.volume_db = volume_db
 		near.pitch_scale = 1.0 + randf_range(-jitter, jitter)
 		near.play()
+		Captions.note(id)
 		return near
 	return null
 
@@ -817,6 +820,7 @@ func play_call(id: String) -> AudioStreamPlayer2D:
 	call.volume_db = randf_range(-5.0, 0.0)
 	call.pitch_scale = 1.0 + randf_range(-0.04, 0.04)
 	call.play()
+	Captions.note(id, int(side))
 	if id != "thunder":
 		call_played.emit(id)
 	return call
