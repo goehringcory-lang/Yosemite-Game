@@ -56,7 +56,11 @@ func _place_odds(odds: float, at_dusk: bool) -> float:
 
 ## An owl flies: nothing on the ground is in its way.
 func _walk(animal: Wanderer, delta: float, want: Vector2) -> void:
-	animal.global_position += want * animal.speed * delta
-	if absf(want.x) > 0.2:
-		animal.facing = 1 if want.x > 0.0 else -1
-	animal.steps += delta * animal.speed / walk_speed
+	animal.pace = move_toward(animal.pace, animal.speed, ACCEL * delta)
+	if want.length() > 0.01 and animal.pace > 0.5:
+		var limit := TURN * delta
+		animal.move_dir = animal.move_dir.rotated(clampf(animal.move_dir.angle_to(want), -limit, limit))
+	animal.global_position += animal.move_dir * animal.pace * delta
+	if absf(animal.move_dir.x) > 0.3 and animal.pace > 3.0 and animal.state != "watch":
+		animal.facing = 1 if animal.move_dir.x > 0.0 else -1
+	animal.steps += delta * animal.pace / walk_speed
