@@ -37,6 +37,8 @@ var _leaving := {}
 ## The day part of the last key: a new day starts the air afresh.
 var _day_key := -1
 const FADE := 2.5
+var _gale := -1.0
+var _slant := 1.5
 var _time := 0.0
 var _key := -1
 var _view := Rect2()
@@ -288,7 +290,12 @@ func _process(delta: float) -> void:
 	_time += delta
 	_fade_kinds(delta)
 	_ease_shares(delta)
-	var wind := 8.0 + 10.0 * sin(_time * 0.13) + 4.0 * sin(_time * 0.41 + 1.0)
+	# The game's own wind (Settings > Wind, stronger in storms), eased so a
+	# change of day doesn't snap the flakes sideways; calm air = straight fall.
+	var gale := Wind.strength_now()
+	_gale = gale if _gale < 0.0 else move_toward(_gale, gale, delta * 0.5)
+	var wind := _gale * (8.0 + 10.0 * sin(_time * 0.13) + 4.0 * sin(_time * 0.41 + 1.0))
+	var crest := wind
 	var area := _view.grow(MARGIN)
 	var ax := area.position.x
 	var ay := area.position.y
@@ -300,12 +307,15 @@ func _process(delta: float) -> void:
 		var ph := _phase[i]
 		var vx := 0.0
 		var vy := 0.0
+		# gusts sweep through the air as bands, the same ones that bend the
+		# grass and trees (Wind.gust_at)
+		wind = crest + (_gale * 16.0 * Wind.gust_at(p) if _gale > 0.0 else 0.0)
 		match _kind[i]:
 			0: # snow: slow, swaying
 				vx = wind * 0.6 + sin(_time * 1.3 + ph) * 10.0
 				vy = 18.0 + 18.0 * d
 			1: # rain: fast slanted streaks
-				vx = wind * 3.0 + 60.0
+				vx = wind * 3.0 + 30.0 * _gale
 				vy = 340.0 + 160.0 * d
 			2: # petals: flutter on the breeze
 				vx = wind * 1.4 + sin(_time * 2.1 + ph) * 18.0
@@ -324,6 +334,9 @@ func _process(delta: float) -> void:
 				vy = sin(_time * 0.5 + ph * 1.3) * 6.0 - 2.4
 		# Wrap round the view, in world space.
 		_pos[i] = Vector2(ax + fposmod(p.x + vx * delta - ax, aw), ay + fposmod(p.y + vy * delta - ay, ah))
+	# streaks lean the way the rain is blown (about 1 px per 4 px of fall at
+	# the mean wind, 3 in a gale)
+	_slant = clampf((crest * 3.0 + 30.0 * _gale + 20.0) / 420.0 * 4.0, 0.4, 3.0)
 	queue_redraw()
 	if _has_fireflies:
 		_had_fireflies = true
@@ -506,13 +519,13 @@ func _draw() -> void:
 				# with a bright head and a tail fading up the slant. The slant
 				# follows the wind's push (see _process).
 				var length := 3 + int(d * 6.0)
-				var slant := 1.0 if d < 0.5 else 2.0
+				var slant := _slant * (0.6 if d < 0.5 else 1.0)
 				for k in length:
 					var tail := 1.0 - float(k) / float(length + 1)
 					var col := Color(c, c.a * tail)
 					if k == 0:
 						col = Color(0.95, 0.98, 1.0, minf(1.0, c.a * 1.25))
-					draw_rect(Rect2(p + Vector2(-slant * k, -4.0 * k), Vector2(2, 4)), col)
+					draw_rect(Rect2(p + Vector2(-roundf(slant * k), -4.0 * k), Vector2(2, 4)), col)
 			2:
 				# Petals turn over: sunlit edge + blush shadow, then edge-on.
 				if fmod(_time * 2.0 + _phase[i], TAU) < PI:
