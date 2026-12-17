@@ -57,7 +57,10 @@ func _new_animal() -> Wanderer:
 
 
 func _place_odds(odds: float, _at_dusk: bool) -> float:
-	return odds * elevation_odds(Climate.elevation(), GameClock.season)
+	var region := _region()
+	# a meadow brought back draws them in to graze (Restoration)
+	var meadow := Restoration.wildlife_odds(region.region_id) if region else 1.0
+	return odds * elevation_odds(Climate.elevation(), GameClock.season) * meadow
 
 
 ## How much of the usual odds of a deer there are at [param ft] in

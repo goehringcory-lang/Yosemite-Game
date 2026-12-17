@@ -835,6 +835,9 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 			GameClock.start_new_day()
 		GameClock.skipping = false
 	GameClock.start_new_day()
+	# a night out: first-light work wants one where it is (Restoration)
+	if night_out != "" or not camp.is_empty():
+		Restoration.woke_out(region.region_id)
 	# up all night at a High Sierra Camp's after-party: the morning comes
 	# early (CrewTraditions)
 	var crew_morning := CrewTraditions.take_morning()

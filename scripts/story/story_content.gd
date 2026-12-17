@@ -29,6 +29,8 @@ static func attach(region: Region) -> void:
 	HuffCamp.dress(region)
 	# The Guardian's Year's work spots, and what the work leaves behind.
 	Stewardship.dress(region)
+	# Places brought back from old damage, drawn as they look today.
+	Restoration.dress(region)
 	# Your camp at the homestead, and what the story has given it.
 	Camp.dress(region)
 	# Hidden finds off the paths (data/park/finds.json).

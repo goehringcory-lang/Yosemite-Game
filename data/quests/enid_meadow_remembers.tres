@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "enid_meadow_remembers"
+title = "What the Meadow Remembers"
+giver = "enid_michael"
+requires = PackedStringArray("muir_sod_and_sedge")
+unhurried = true
+intro = PackedStringArray("John Muir tells me you've plugged a gully at Cathedral Lakes. Good. Now comes the part no crew can hurry.", "Go back each season and read the photo point by the trail: water first, then sedge, then flowers. Tell me each time, please. I'm keeping a record.", "If the water comes back to stay, something may come back with it that hasn't grown there in a century. Bring me a drawing if it does.")
+steps = [{"type": "restored", "site": "cathedral_meadow", "stage": "sedges", "place": "cathedral_lakes", "spot": "PhotoPoint_cathedral_meadow", "objective": "See sedge come back to the meadow below Cathedral Lakes", "reminder": "After the snowmelt, the summer after you worked. Read the photo point by the trail.", "done": ["Sedge across the old dust after one winter. That's the water table, back where it belongs."]}, {"type": "restored", "site": "cathedral_meadow", "stage": "wildflowers", "place": "cathedral_lakes", "spot": "PhotoPoint_cathedral_meadow", "objective": "See the meadow below Cathedral Lakes in flower", "reminder": "Mid-summer, when the sedge is up. Look for shooting stars and elephant's heads.", "done": ["Shooting stars and elephant's heads. The seed was waiting in the soil, or blew in from the next meadow over."]}, {"type": "restored", "site": "cathedral_meadow", "stage": "thriving", "place": "cathedral_lakes", "spot": "PhotoPoint_cathedral_meadow", "objective": "See the meadow below Cathedral Lakes thrive", "reminder": "Give it till the fall after it flowers. Then go and stand in it.", "done": ["Bees, deer at the edge, and wet ground over your boots. It's a better meadow than the ones the sheep never found."]}, {"type": "pressed", "plants": ["upswept_moonwort"], "place": "cathedral_lakes", "objective": "Sketch the upswept moonwort in the restored meadow", "reminder": "A fern no taller than your thumb, in the wettest sedge. One leaf, and a stalk of spore beads. Look on your knees.", "done": ["Botrychium ascendens. It wants ground that stays wet all summer, and that's the water you put back."]}]
+outro = PackedStringArray("A meadow remembers what grew in it, if you give it back its water. I'll write that in my notes, with your name beside it.", "And these are for your wall: two plates from the photo point, the gully as you found it and the meadow now. Same stake, same angle.")

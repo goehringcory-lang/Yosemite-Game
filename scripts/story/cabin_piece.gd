@@ -22,6 +22,7 @@ const FOOTPRINT := {
 	"specimen_drawer": Vector2(34, 10), "easel": Vector2(18, 8), "herbarium_case": Vector2(28, 10),
 	"coat_tree": Vector2(10, 8), "exhibit_card": Vector2(14, 6),
 	"snowshoes": Vector2(14, 6), "rail_lantern": Vector2(10, 6), "mule_bell": Vector2(8, 6),
+	"photo_plates": Vector2(16, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
 const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
@@ -277,6 +278,7 @@ func _draw() -> void:
 		"snowshoes": _draw_snowshoes()
 		"rail_lantern": _draw_rail_lantern()
 		"mule_bell": _draw_mule_bell()
+		"photo_plates": _draw_photo_plates()
 	_draw_twinkle()
 
 
@@ -845,3 +847,25 @@ func _draw_lamon_note() -> void:
 	for i in 4:
 		draw_rect(Rect2(-3, -73 + i * 3, 7 - (i % 2) * 2, 1), Color("6a6a7a"))
 	draw_rect(Rect2(0, -77, 1, 2), IRON)
+
+
+## Two photographs from the photo point below Cathedral Lakes, in one frame
+## on a stand: the gully, and the meadow come back (Restoration).
+func _draw_photo_plates() -> void:
+	_shadow(18, 4)
+	draw_rect(Rect2(-1, -14, 2, 14), WOOD_DARK)
+	draw_rect(Rect2(-6, -2, 12, 2), WOOD_DARK)
+	var frame := Rect2(-13, -30, 26, 15)
+	draw_rect(frame.grow(1), INK)
+	draw_rect(frame, WOOD)
+	# before: dust and a dark gully
+	draw_rect(Rect2(-11, -28, 10, 11), Color("c8b48a"))
+	draw_rect(Rect2(-11, -28, 10, 3), Color("a8c8d8"))
+	draw_line(Vector2(-8, -17), Vector2(-4, -25), Color("4a3a28"), 2.0)
+	# after: green, with flowers and water in the swale
+	draw_rect(Rect2(1, -28, 10, 11), Color("5f8a3a"))
+	draw_rect(Rect2(1, -28, 10, 3), Color("a8c8d8"))
+	draw_line(Vector2(4, -17), Vector2(8, -25), Color("4f8fa8"), 1.0)
+	for f: Vector2 in [Vector2(2, -21), Vector2(6, -19), Vector2(9, -22), Vector2(3, -24)]:
+		draw_rect(Rect2(f, Vector2(1, 1)), Color("e4579c"))
+

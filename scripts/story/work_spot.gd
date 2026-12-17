@@ -96,6 +96,10 @@ func interact(player: Player) -> void:
 	if spot.kind == "step":
 		await _rock_work(player)
 		return
+	# first-light work wants a night out right here (Restoration)
+	if Stewardship.TASKS[spot.task].get("dawn", false) and not Restoration.woke_out_today(spot.region):
+		get_tree().call_group("hud", "show_message", MeadowWorkArt.DAWN_TEXT)
+		return
 	GameClock.advance_minutes(int(Stewardship.TASKS[spot.task].minutes))
 	finish_work()
 
@@ -196,6 +200,9 @@ func _draw() -> void:
 				_draw_bear_box()
 			else:
 				_draw_cooler()
+		_:
+			# a restoration site's work (the meadow below Cathedral Lakes)
+			MeadowWorkArt.draw(self, spot.kind, done, healed)
 
 
 func _oval(center: Vector2, size: Vector2, color: Color) -> void:

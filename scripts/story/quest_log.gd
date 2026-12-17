@@ -138,6 +138,11 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/bellamy_winter_train.tres"),
 	# Hetch Hetchy: Muir's lost valley, seen from Kolana Overlook at dusk.
 	preload("res://data/quests/muir_valley_under_water.tres"),
+	# The meadow below Cathedral Lakes: sheep damage mended, then watched
+	# coming back over the seasons after (Restoration).
+	preload("res://data/quests/muir_hoofed_locusts.tres"),
+	preload("res://data/quests/muir_sod_and_sedge.tres"),
+	preload("res://data/quests/enid_meadow_remembers.tres"),
 	# The High Sierra Camps (HighSierraStory): five canvas camps a day's walk
 	# apart out of Tuolumne, one story each, in any order, then Jennie Curry's
 	# loop of all five.
@@ -770,6 +775,8 @@ func is_step_done(step: Dictionary) -> bool:
 			return Naturalist.logged_step_done(step)
 		"work":
 			return Stewardship.count(step.task) >= int(step.get("count", 1))
+		"restored":
+			return Restoration.has_reached(str(step.site), str(step.stage))
 		"photographed":
 			return _photo_progress(step) >= int(step.get("count", 0)) \
 					and step.get("shots", []).all(func(id: String) -> bool: return Photos.is_listed(id))
@@ -817,6 +824,13 @@ func objective_text(quest: QuestData) -> String:
 		return "%s (%d of %d)" % [step.get("objective", ""), _photo_progress(step), int(step.get("count", 0))]
 	if step.get("ability") == GuardianRounds.WALKED:
 		return step.get("objective", "") + GuardianRounds.progress_text()
+	if step.get("type") == "restored":
+		var site := str(step.get("site", ""))
+		if Restoration.has_reached(site, str(step.get("stage", ""))):
+			var giver := get_character(quest.giver)
+			return "%s (it has). Tell %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+		var next := Restoration.next_stage_text(site)
+		return "%s (now: %s%s)" % [step.get("objective", ""), Restoration.stage_name(site).to_lower(), "; next change by " + next if next != "" else ""]
 	if step.get("type") == "work":
 		# a run of work steps goes on to the next one without a talk between
 		var work := Stewardship.next_work_step(quest)

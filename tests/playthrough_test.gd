@@ -87,6 +87,7 @@ func _new_game() -> void:
 	QuestLog.start_new_game()
 	Herbarium.start_new_game()
 	Stewardship.start_new_game()
+	Restoration.start_new_game()
 	Park.start_new_game()
 	GameClock.paused = true
 	GameClock.year = 1
@@ -343,6 +344,11 @@ func _do_step(quest: QuestData, step: Dictionary) -> bool:
 			check(not Stewardship.spots_for(task).is_empty(), "%s has work spots for %s" % [quest.id, task])
 			for spot in Stewardship.spots_for(task):
 				Stewardship.finish(spot.id)
+		"restored":
+			# seasons have to pass: let them (Restoration)
+			check(not Restoration.get_site(str(step.site)).is_empty(), "%s waits on a restoration site that exists" % quest.id)
+			if not Restoration.has_reached(str(step.site), str(step.stage)):
+				Restoration.age_to(str(step.site), str(step.stage))
 		"talk", "return":
 			return false
 		_:

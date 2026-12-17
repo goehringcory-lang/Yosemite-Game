@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "muir_hoofed_locusts"
+title = "Hoofed Locusts"
+giver = "john_muir"
+requires = PackedStringArray("muir_cassiope")
+offered_in = 2
+out_of_season = PackedStringArray("The meadows are under snow till summer. Come and find me when the road's open and the ground's bare.")
+intro = PackedStringArray("Walk up past the Cathedral Lakes and look at the meadow below them. Look close! A gully cut down through it, and dust where the sod should be.", "That's sheep. My first summer I minded Mr. Delaney's flock up here. Hoofed locusts, I called them, and I was the one minding them.", "The flocks are long gone, but a meadow remembers. The gully drains it dry, and the lodgepoles march in.", "Mrs. Michael knows how such ground is mended. Ask her on Sentinel Dome first, and then we'll set to.")
+steps = [{"type": "talk", "target": "enid_michael", "objective": "Ask Enid Michael at Sentinel Dome how to mend a meadow", "reminder": "Mrs. Michael is up on Sentinel Dome among her flowers. She'll know the way of it.", "done": ["A gully drains a meadow the way a pulled plug drains a basin. Plug it, please: rock and sod across it, low, so the water spreads out instead of running off.", "And fill the old stock rut beside the trail, or it will be the next gully. Do those first. The sedge and the seed come after."]}, {"type": "work", "task": "meadow_gully", "count": 3, "place": "cathedral_lakes", "objective": "Plug the gully below Cathedral Lakes in 3 places", "reminder": "Below the lakes, where the ground is torn open. Rock and sod across it, three times, low and solid.", "done": ["Three plugs, and the rut filled!"]}, {"type": "work", "task": "meadow_rut", "count": 1, "place": "cathedral_lakes", "objective": "Fill the old stock rut in the meadow below Cathedral Lakes", "reminder": "The rut west of the trail, worn down by a thousand hooves. Fill it, and cap it with sod.", "done": []}, {"type": "return", "objective": "Tell John Muir the gully is plugged", "reminder": "Come and tell me how the meadow looks.", "done": ["You've a shepherd's hands now, and none of a shepherd's flock. That's the better bargain."]}]
+outro = PackedStringArray("I watched the flocks go over that country like a fire. I wrote it down, and I was glad when they went. But writing never mended a meadow.", "Plugs of rock and sod will, given time. Here: a sketch from that summer, of the lilies I kept the sheep away from. Hang it where you'll see it.")

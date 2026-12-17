@@ -32,6 +32,10 @@ extends Resource
 ##   "work"       task, count: have done this many of the task's work spots
 ##                around the park (Stewardship.SPOTS), like resetting steps
 ##                on the Mist Trail
+##   "restored"   site, stage: a restoration site (Restoration.SITES) has
+##                come back as far as this stage (a Restoration.STAGE_IDS
+##                name); it takes seasons, not work, so the player comes back
+##                to see it
 ##   "photographed" count, shots (ids from Photos.SHOT_LIST): have these
 ##                pictures on Ansel's shot list, and at least this many of
 ##                the list in all (see Photos), or of one group of the

@@ -470,7 +470,10 @@ func _check_growth() -> void:
 			await plants.grow()
 			var growing := plants.growing()
 			for plant: Dictionary in Herbarium.PLANTS:
-				var should: bool = plant.grows.has(region_id) and Herbarium.in_season(plant, season)
+				# one that comes back only to a restored meadow waits for it
+				# (Restoration; meadow_restoration_test grows it there)
+				var should: bool = plant.grows.has(region_id) and Herbarium.in_season(plant, season) \
+						and (not plant.has("restored") or Restoration.is_complete(str(plant.restored)))
 				if should != growing.has(plant.id):
 					missing.append("%s in %s, season %d" % [plant.id, region_id, season])
 				if int(growing.get(plant.id, 0)) > Herbarium.patches(plant):

@@ -29,6 +29,9 @@ var region: Region
 var forage: ForageSpawner
 ## The season the plants on the map belong to; -1 = not grown yet.
 var grown_season := -1
+## Which of this region's restoration sites were complete when the plants
+## were grown (a plant can come back to one mid-season; see Restoration).
+var grown_restored := ""
 
 var _growing := false
 
@@ -54,7 +57,7 @@ static func attach(in_region: Region) -> PlantSpawner:
 
 ## Grows this season's plants if they aren't up yet. Call when the player arrives.
 func refresh() -> void:
-	if grown_season != GameClock.season and not _growing:
+	if (grown_season != GameClock.season or grown_restored != _restored_now()) and not _growing:
 		await grow()
 
 
@@ -69,6 +72,7 @@ func grow() -> void:
 	if not is_inside_tree():
 		return
 	grown_season = GameClock.season
+	grown_restored = _restored_now()
 	var habitats := forage.habitats()
 	# not over a thing a quest sends you to pick up (Greg's fly box on the
 	# Merced's bank), as forage isn't
@@ -76,6 +80,9 @@ func grow() -> void:
 	for plant: Dictionary in Herbarium.PLANTS:
 		var grows: Dictionary = plant.grows
 		if not grows.has(region.region_id) or not Herbarium.in_season(plant, grown_season):
+			continue
+		# a plant that comes back only to a restored site (Restoration)
+		if plant.has("restored") and not Restoration.is_complete(str(plant.restored)):
 			continue
 		var cells: Array = habitats.get(plant.habitat, [])
 		for stand_in: int in STAND_INS.get(plant.habitat, []):
@@ -151,3 +158,12 @@ func growing() -> Dictionary:
 	for child: PlantSpecimen in get_children():
 		result[child.plant_id] = int(result.get(child.plant_id, 0)) + 1
 	return result
+
+
+## The restoration sites here that are complete now, as one string.
+func _restored_now() -> String:
+	var done := PackedStringArray()
+	for id in Restoration.sites_in(region.region_id):
+		if Restoration.is_complete(id):
+			done.append(id)
+	return ",".join(done)

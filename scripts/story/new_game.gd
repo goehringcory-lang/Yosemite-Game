@@ -32,6 +32,7 @@ static func reset() -> void:
 	WallBooty.start_new_game()
 	Festivals.start_new_game()
 	Stewardship.start_new_game()
+	Restoration.start_new_game()
 	Achievements.start_new_game()
 	Camp.start_new_game()
 	HighSierraStory.start_new_game()
