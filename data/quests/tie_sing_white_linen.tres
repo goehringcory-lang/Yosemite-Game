@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tie_sing_white_linen"
+title = "White Linen on the Rim"
+giver = "tie_sing"
+requires = PackedStringArray("tie_sing_bread", "hodges_first_night")
+offered_in = 6
+camps_open = true
+out_of_season = PackedStringArray("The Survey's camp is down for the season. When the high camps open again, I'll be cooking here. Come up then.")
+intro = PackedStringArray("Mr. Matthes is out on Taft Point with his plane table, mapping the rim, and he won't come in for lunch. He never does.", "So lunch goes to him. A man who works all day on the edge of that cliff can eat off a clean cloth at noon.", "Stay the night here, at the camp. I'll put a pudding on at dusk, and at first light I'll tie up his lunch for you to carry out.")
+steps = [{"type": "unlocked", "ability": "tie_sing_night_ostrander", "place": "ostrander_lake", "spot": "survey_tent", "objective": "Spend a night at the Survey camp at Ostrander Lake", "reminder": "Pitch your tent at the camp tonight. I'll have his lunch tied up by six.", "done": ["Up already. Good. The pudding steamed all night and came out right.", "Two rolls, a slice of pudding and salt in a twist of paper, all tied in a linen cloth. Untie it on the rock and it's a tablecloth. Lay it straight."], "items": {"survey_lunch": 1}}, {"type": "talk", "target": "francois_matthes", "place": "taft_point", "spot": "plane_table", "take": {"survey_lunch": 1}, "objective": "Carry lunch to François Matthes on Taft Point", "reminder": "Back down the trail to the road, then out along the rim to Taft Point. He'll be at his plane table, near the edge.", "done": ["Lunch? Out here? ...On a linen cloth. Precisely like him.", "Tie Sing has fed the Survey longer than I have mapped for it. A cliff is easier to measure than what he does.", "Tell him the rolls came warm and the pudding came whole. He will want to know both, in that order."]}, {"type": "return", "place": "ostrander_lake", "spot": "survey_kitchen", "objective": "Tell Tie Sing how lunch went, at Ostrander Lake", "reminder": "Well? Did he eat it, or did he map it?", "done": ["Warm, and whole. In that order. He's a good man to cook for: he notices."]}]
+outro = PackedStringArray("One summer the Survey lent me to a party down south, out of Giant Forest. Twelve men and a pack train, two weeks of trail to Mount Whitney.", "White linen at every supper, washed and ironed every day. One night, a plum pudding with brandy sauce. They remembered the cloth.", "The last night I baked a note into each man's pastry, written out twice, in Chinese and in English. The Chief's said: long may you search the mountains.", "A packer up from the road says somebody laid a white cloth on Taft Point at noon, and the crews are calling it the Guardian's table. I told him it was my cloth.", "The kitchen stays up for you when the Survey moves on. Cook here whenever you come. Every tin that came up on a mule goes down on one.", "And take a cloth for your own table. Iron it, if you've got an iron.")
+reward_recipes = PackedStringArray("camp_apple_pie")

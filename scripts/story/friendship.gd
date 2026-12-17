@@ -57,6 +57,7 @@ const LOVES := {
 	"michael_kochakji": ["chocolate_bar", "dried_apples"],
 	"thomas_hill": ["bread_pudding", "wild_strawberry"],
 	"francois_matthes": ["cheddar_wedge", "beef_jerky"],
+	"tie_sing": ["dried_apricots", "yerba_buena_tea"],
 	"arthur_bellamy": ["pilot_bread", "dried_apricots"],
 	"marit_solberg": ["chocolate_bar", "yerba_buena_tea"],
 	"cobble": ["king_cobra", "beef_jerky"],

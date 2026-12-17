@@ -22,11 +22,14 @@ const FOOTPRINT := {
 	"specimen_drawer": Vector2(34, 10), "easel": Vector2(18, 8), "herbarium_case": Vector2(28, 10),
 	"coat_tree": Vector2(10, 8), "exhibit_card": Vector2(14, 6),
 	"snowshoes": Vector2(14, 6), "rail_lantern": Vector2(10, 6), "mule_bell": Vector2(8, 6),
+	"sourdough_crock": Vector2(10, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
+const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains",
+	"rim_field_sheet"]
 ## Things that sit on furniture you already have, and the furniture.
-const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table"}
+const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table",
+	"linen_cloth": "table"}
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -277,6 +280,9 @@ func _draw() -> void:
 		"snowshoes": _draw_snowshoes()
 		"rail_lantern": _draw_rail_lantern()
 		"mule_bell": _draw_mule_bell()
+		"rim_field_sheet": _draw_field_sheet()
+		"sourdough_crock": _draw_crock()
+		"linen_cloth": _draw_linen_cloth()
 	_draw_twinkle()
 
 
@@ -835,6 +841,54 @@ func _draw_mule_bell() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(5, -26), Vector2(8, -26), Vector2(10, -20), Vector2(3, -20)]), brass)
 	draw_rect(Rect2(5, -25, 1, 4), brass.lightened(0.4))
 	draw_rect(Rect2(6, -19, 1, 2), IRON)
+
+
+## Matthes's plane-table sheet of the south rim: contours in pencil, the
+## lake in blue, and the trail to the Survey's cook fly.
+func _draw_field_sheet() -> void:
+	var r := Rect2(-9, -80, 18, 16)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, PAPER)
+	for i in 3:
+		draw_arc(Vector2(-2, -70), 3.0 + i * 3.0, PI * 0.9, PI * 2.1, 8, Color("a08a6a"), 1.0)
+	draw_rect(Rect2(2, -78, 5, 3), Color("6a9ac0"))
+	draw_line(Vector2(-8, -65), Vector2(4, -75), Color("8a5a3a"), 1.0)
+	draw_rect(Rect2(3, -74, 2, 2), Color("b3362b"))
+	draw_rect(Rect2(-1, -62, 1, 4), IRON_HI)
+
+
+## Tie Sing's sourdough crock: brown stoneware, a cloth tied over the mouth.
+func _draw_crock() -> void:
+	_shadow(12, 4)
+	var clay := Color("8a5a32")
+	draw_rect(Rect2(-5, -14, 10, 14).grow(1), INK)
+	draw_rect(Rect2(-5, -14, 10, 14), clay)
+	draw_rect(Rect2(-5, -14, 2, 14), clay.lightened(0.25))
+	draw_rect(Rect2(3, -14, 2, 14), clay.darkened(0.25))
+	draw_rect(Rect2(-5, -11, 10, 1), Color("c8a060"))
+	# the cloth over the mouth, tied with string
+	draw_rect(Rect2(-6, -17, 12, 4).grow(1), INK)
+	draw_rect(Rect2(-6, -17, 12, 4), PAPER)
+	draw_rect(Rect2(-6, -14, 12, 1), Color("6a5a4a"))
+
+
+## The white linen cloth on the table: over the top and hanging down in
+## front, the ironed creases showing (the table top is Rect2(-32, -28, 64, 18)
+## from 1 px above).
+func _draw_linen_cloth() -> void:
+	var linen := Color("f2eee4")
+	var shade := Color("d6d0c2")
+	draw_rect(Rect2(-33, -29, 66, 21), INK)
+	draw_rect(Rect2(-32, -28, 64, 19), linen)
+	draw_rect(Rect2(-32, -28, 64, 1), Color.WHITE)
+	draw_rect(Rect2(-32, -12, 64, 3), shade)
+	for x in [-16.0, 0.0, 16.0]:
+		draw_rect(Rect2(x, -28, 1, 19), shade)
+	draw_rect(Rect2(-12, -22, 24, 1), shade)
+	# the Degnans' loaf, back on top of it
+	draw_rect(Rect2(-18, -25, 14, 6).grow(1), INK)
+	draw_rect(Rect2(-18, -25, 14, 6), Color("c8863a"))
+	draw_rect(Rect2(-16, -25, 10, 1), Color("e8b060"))
 
 
 func _draw_lamon_note() -> void:

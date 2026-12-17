@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tie_sing_bread"
+title = "Bread at Eight Thousand Feet"
+giver = "tie_sing"
+requires = PackedStringArray("tie_sing_survey_cook")
+offered_in = 6
+camps_open = true
+out_of_season = PackedStringArray("The Survey's camp is down for the season. When the high camps open again, I'll be cooking here. Come up then.")
+intro = PackedStringArray("The Survey eats at six and again at six. In between, I bake, and I'm short of what bakes.", "The mules came up without the dried fruit. A plum pudding wants it, and a pudding keeps a man fed out on the rim for days.", "Bring me dried apples, apricots and pilot bread from the stores in the Valley. Carry it up yourself. You'll learn what food weighs.")
+steps = [{"type": "have", "item": "dried_apples", "count": 2, "place": "village_store_inside", "objective": "Bring Tie Sing 2 dried apples from the Village Store", "reminder": "Dried apples, two. The Village Store has them. Then apricots and pilot bread.", "done": ["Apples. Good."]}, {"type": "have", "item": "dried_apricots", "count": 1, "place": "curry_store", "objective": "Bring Tie Sing dried apricots from the Camp Curry Store", "reminder": "The apricots are at the Camp Curry Store. One is enough. I'm not feeding a regiment.", "done": ["Apricots."]}, {"type": "have", "item": "pilot_bread", "count": 1, "place": "curry_store", "objective": "Bring Tie Sing 1 pilot bread from the Camp Curry Store", "reminder": "Pilot bread, the hard square kind. Crumbed fine, it holds a pudding together.", "done": ["And pilot bread. You carried it all six miles, and nothing's broken.", "Now watch. Chop the fruit, crumb the bread, flour the cloth, tie it tight, and into the pot on the stove. Then leave it alone for hours."], "recipes": ["plum_pudding"]}, {"type": "made", "recipe": "plum_pudding", "count": 1, "place": "ostrander_lake", "spot": "survey_kitchen", "objective": "Steam a plum pudding on the Survey's stove at Ostrander Lake", "reminder": "Use my stove, beside the fly. The pudding takes its time. You can't hurry it, so don't stand over it.", "done": ["Turn it out. ...Dark all the way through. That's a pudding.", "It'll keep three weeks in a pack and be as good on the last day as the first. Take it up your long climbs."]}]
+outro = PackedStringArray("Most men think bread is the hard part up here. Bread is easy. Keeping men fed when they're two days out from camp is the hard part.", "Here. A crock of my starter for your kitchen. Keep it warm and it'll give you rolls every other morning for as long as you feed it.")

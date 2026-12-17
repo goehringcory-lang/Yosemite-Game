@@ -970,6 +970,42 @@ const SCENES := {
 			"saved": "Survey rations from the hut, set aside for a colleague.",
 		},
 	},
+	"tie_sing": {
+		3: {
+			"lines": [
+				"The first Survey camp I cooked for, the men ate standing up out of the pot. I put up a table the next morning.",
+				"They laughed. Then they sat down. A man who sits down to supper sleeps better, and maps better the next day.",
+				"That's all a cook is up here: the reason a hard day ends like a day and not like a march.",
+			],
+			"ask": "What's the best meal you've had on the trail?",
+			"options": ["Something hot after dark", "Something I carried far", "Anything somebody else cooked"],
+			"replies": [
+				"Hot after dark is half of it. The other half is somebody saying sit down.",
+				"Then you know what food weighs. The good cooks up here all learned it on their own backs.",
+				"Honest answer. I'll remember it next time you're at my table.",
+			],
+			"end": "Here. Rolls from this morning. They won't last the week, so don't save them.",
+			"gift": {"survey_rolls": 2},
+		},
+		5: {
+			"lines": [
+				"The Survey named a peak for me, south of here on the boundary. The surveyors put it on the map while I was cooking their supper.",
+				"I've stood under it. It's a fine, plain mountain. It doesn't care who's cooking.",
+				"But a name on a map stays put. Some years that has mattered more to me than I'll say at a supper table.",
+			],
+			"ask": "What would you want your name on, if you could choose?",
+			"options": ["A peak", "A trail", "Nothing at all"],
+			"replies": [
+				"Then climb a lot of them, and somebody will notice.",
+				"A trail gets walked every summer. That's a good choice. Better than a peak.",
+				"Then do the work and let other people do the naming. That's how mine happened.",
+			],
+			"end": "When I've a pudding to spare, I'll keep it back for you. Cook's privilege.",
+			"gift": {"plum_pudding": 1},
+			"saves": ["plum_pudding", "survey_rolls"],
+			"saved": "Kept back from the Survey's supper. Cook's privilege.",
+		},
+	},
 	"arthur_bellamy": {
 		3: {
 			"lines": [

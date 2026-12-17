@@ -53,6 +53,8 @@ extends Resource
 ##   "unlock": ability id (for example "guidebook")
 ##   "gear":   gear id -> count
 ##   "items":  item id -> count
+##   "recipes": recipe ids to learn (Tie Sing teaches the plum pudding
+##             before you make one on his stove)
 ## and take something back the moment it's done:
 ##   "take":   item id -> count (a parcel you carried to someone, handed over)
 ## Main-line quests (see [member main_line]) end on a "climbed" step, so they

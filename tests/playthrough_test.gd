@@ -43,6 +43,7 @@ const WORLD_ABILITIES := {
 	"hsc_scope_delivered": "the spotting scope handed to Vogelsang's manager (Festivals)",
 	"hsc_ball_delivered": "the volleyball handed to Merced Lake's manager (Festivals)",
 	"jmt_through_hike": "walking the John Muir Trail from Happy Isles to Donohue Pass (ThroughHike)",
+	"tie_sing_night_ostrander": "a night at the Survey camp at Ostrander Lake with White Linen on the Rim open (TieSingKitchen)",
 }
 
 var failures := 0

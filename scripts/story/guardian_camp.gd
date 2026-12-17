@@ -353,6 +353,18 @@ const CABIN: Array[Dictionary] = [
 	{"id": "mule_bell", "name": "Mule bell", "quest": "clark_guardian_rounds", "from": "galen_clark", "where": "inside", "pos": Vector2(344, 344),
 		"got": "a packer's mule bell on a post by your door, sent down with the last page",
 		"text": "A brass bell on a leather strap, hung from a post by the door. The camp crews sent it down the trail with the last of the pages, and Galen Clark passed it on. Ring it when you're home, the packers say, so the camp knows."},
+	# Tie Sing's kitchen (TieSingKitchen): Matthes's field sheet of the way
+	# there, Tie Sing's sourdough, and a cloth for the table.
+	{"id": "rim_field_sheet", "name": "Survey field sheet", "quest": "tie_sing_survey_cook", "from": "francois_matthes", "where": "inside", "pos": Vector2(484, 100),
+		"got": "François Matthes's plane-table sheet of the south rim, for your cabin wall",
+		"text": "A plane-table sheet in Matthes's fine pencil: the Glacier Point Road, Bridalveil Creek, the trail up to Ostrander Lake, and a small square by the lake marked COOK. Contours every fifty feet. He can't help it."},
+	{"id": "sourdough_crock", "name": "Sourdough crock", "quest": "tie_sing_bread", "from": "tie_sing", "where": "inside", "pos": Vector2(648, 172),
+		"yield": {"item": "survey_rolls", "count": 2, "every": 2},
+		"got": "a crock of Tie Sing's sourdough starter for your kitchen (2 Survey rolls every other morning)",
+		"text": "A brown stoneware crock with a cloth tied over it, warm by the stove. Tie Sing's starter has fed Survey camps from one end of the Sierra to the other. Feed it and it feeds you."},
+	{"id": "linen_cloth", "name": "White linen tablecloth", "quest": "tie_sing_white_linen", "from": "tie_sing", "where": "inside", "pos": Vector2(296, 251),
+		"got": "a white linen tablecloth for your table, from the Survey's kitchen",
+		"text": "A white linen cloth on your table, ironed flat, the creases square. Tie Sing laid one like it on the granite of Taft Point. A clean cloth, he says, and people sit up straighter."},
 ]
 
 ## How many kinds of thing the camp chest holds, and how many more once the

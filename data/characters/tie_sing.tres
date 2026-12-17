@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/tie_sing.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tie_sing"
+display_name = "Tie Sing"
+years = "d. 1918"
+affiliation = "U.S. Geological Survey"
+bio = "Chinese American camp cook, born in Nevada, who cooked for the U.S. Geological Survey's mapping parties in the Sierra for about thirty years. In 1915 the Survey lent him to Stephen Mather's mountain party, and his meals on that trip were long remembered. The Survey named Sing Peak, on Yosemite's southern boundary, for him in 1899."
+legacy = "Cooked for the Survey parties that mapped the Sierra, and for the 1915 Mather Mountain Party, whose members went home ready to back a national park service; it was created the next year."
+legacy_year = 1915
+idle_lines = PackedStringArray("Water boils cooler up here. Beans know it, even if the men don't. Start them early.", "Wrap the meat in wet newspaper and hang it in the shade. The wind does the rest.", "Mr. Matthes measures the cliffs. I measure Mr. Matthes. He's a three-roll man before a long day.", "A clean cloth on the table and men sit up straighter. It costs me an hour and a flatiron.", "There's a peak south of here with my name on the map. The Survey put it there. I've cooked under it.", "Six o'clock breakfast. A man maps all day on what I put in him at six.")
+rare_lines = PackedStringArray("I was born in Nevada. There are papers I carry to prove it, and men who ask to see them. Mind the stove.", "The road up from Wawona? Chinese crews built it, twenty-three miles in one winter, with hand tools and blasting powder. People still drive it every day.")
+rare_after_quest = "tie_sing_survey_cook"
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.29, 0.31, 0.36, 1)
+home = "The Survey camp, Ostrander Lake"
+needs_tribal_review = false
+sources = "Documented: NPS, Chinese Immigrants in Yosemite (nps.gov/yose/learn/historyculture/chinesehistory.htm); NPS, Forgotten Footsteps (nps.gov/articles/000/chinesehistory.htm); NPS, 50 Nifty Finds #12: Glamping Gear (nps.gov/articles/000/50-nifty-finds-12-glamping-gear.htm); Horace M. Albright and Marian Albright Schenck, Creating the National Park Service: The Missing Years (1999), ch. 7; Sierra Club, Beyond Gold Mountain. Spelled Ty Sing by Albright. Born in Nevada (Virginia City, about 1865, is usually given; records are incomplete). Cooked for USGS field parties about 1888 to 1918; died August 19, 1918, when a Survey wagon overturned on Bird Creek Road in San Benito County. Sing Peak (10,552 ft) named by the USGS in 1899. The wet-newspaper trick rests on Wikipedia and BenitoLink. Invented: his camp at Ostrander Lake, the stove, the sourdough crock, his work with Matthes, and his words. No family details are invented. His portrayal should be read by Chinese American community historians (for example the Chinese Historical Society of Southern California, which holds the yearly Sing Peak pilgrimage with the park) before release."

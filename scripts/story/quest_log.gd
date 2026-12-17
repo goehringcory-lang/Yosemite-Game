@@ -170,6 +170,11 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/kessler_megatron_cardboard.tres"),
 	# Cobble at Glen Aulin: twelve cans and a bottle, and you light Megatron
 	preload("res://data/quests/cobble_megatron_match.tres"),
+	# Tie Sing's kitchen (TieSingKitchen): the Survey's cook at Ostrander
+	# Lake, cooking well far from any road. Summer, while the camps are open.
+	preload("res://data/quests/tie_sing_survey_cook.tres"),
+	preload("res://data/quests/tie_sing_bread.tres"),
+	preload("res://data/quests/tie_sing_white_linen.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -197,6 +202,7 @@ const CHARACTERS: Array[CharacterData] = [
 	preload("res://data/characters/carrie_bethel.tres"),
 	preload("res://data/characters/thomas_hill.tres"),
 	preload("res://data/characters/francois_matthes.tres"),
+	preload("res://data/characters/tie_sing.tres"),
 	preload("res://data/characters/joseph_grinnell.tres"),
 	preload("res://data/characters/nic_fiore.tres"),
 ]
@@ -976,8 +982,9 @@ func _advance(quest: QuestData, lines: Array[Dictionary]) -> void:
 	changed.emit()
 
 
-## Gifts a step hands over when it's done ("unlock", "gear", "items"), after
-## taking back what it asks for ("take"). Returns a line describing them, or "".
+## Gifts a step hands over when it's done ("unlock", "gear", "items",
+## "recipes"), after taking back what it asks for ("take"). Returns a line
+## describing them, or "".
 func _give_step_rewards(step: Dictionary) -> String:
 	var got := PackedStringArray()
 	var gave := PackedStringArray()
@@ -1003,6 +1010,10 @@ func _give_step_rewards(step: Dictionary) -> String:
 		Inventory.add(id, int(items[id]))
 		var item := ItemDB.get_item(id)
 		got.append(ItemDB.count_name(int(items[id]), item.display_name if item else id))
+	for id: String in step.get("recipes", []):
+		if not Recipes.knows(id):
+			Recipes.learn(id)
+			got.append("recipe: %s" % Recipes.get_recipe(id).display_name)
 	var said := "You hand over %s." % ", ".join(gave) if not gave.is_empty() else ""
 	if not got.is_empty():
 		said += (" " if said != "" else "") + "Received %s." % ", ".join(got)

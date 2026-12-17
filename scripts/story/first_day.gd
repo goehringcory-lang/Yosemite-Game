@@ -109,7 +109,7 @@ func _on_cooked(_meal: String) -> void:
 
 
 func _on_recipe_made(recipe: RecipeData) -> void:
-	if recipe.station == "campfire":
+	if recipe.station in ["campfire", "stove"]:
 		mark("cook")
 
 
