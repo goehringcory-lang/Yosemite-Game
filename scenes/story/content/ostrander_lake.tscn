@@ -9,26 +9,26 @@
 [node name="OstranderLakeStory" type="Node2D"]
 
 [node name="survey_kitchen" type="Marker2D" parent="."]
-position = Vector2(1520, 1440)
+position = Vector2(1408, 1440)
 
 [node name="survey_fire" type="Marker2D" parent="."]
-position = Vector2(1424, 1472)
+position = Vector2(1312, 1472)
 
 [node name="survey_tent" type="Marker2D" parent="."]
-position = Vector2(1648, 1472)
+position = Vector2(1520, 1480)
 
 [node name="SurveyKitchen" type="StaticBody2D" parent="."]
-position = Vector2(1520, 1408)
+position = Vector2(1408, 1408)
 script = ExtResource("3_kitchen")
 
 [node name="SurveyStove" parent="." instance=ExtResource("4_station")]
-position = Vector2(1616, 1412)
+position = Vector2(1504, 1412)
 script = ExtResource("5_stove")
 station = "stove"
 display_name = "The Survey's stove"
 
 [node name="SurveyFire" parent="." instance=ExtResource("4_station")]
-position = Vector2(1424, 1448)
+position = Vector2(1312, 1448)
 display_name = "The Survey's fire ring"
 
 [node name="TieSing" parent="." instance=ExtResource("1_npc")]

@@ -25,11 +25,10 @@ const FOOTPRINT := {
 	"sourdough_crock": Vector2(10, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains",
-	"rim_field_sheet"]
+const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
 ## Things that sit on furniture you already have, and the furniture.
 const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table",
-	"linen_cloth": "table"}
+	"linen_cloth": "table", "rim_field_sheet": "writing_desk"}
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -843,18 +842,19 @@ func _draw_mule_bell() -> void:
 	draw_rect(Rect2(6, -19, 1, 2), IRON)
 
 
-## Matthes's plane-table sheet of the south rim: contours in pencil, the
-## lake in blue, and the trail to the Survey's cook fly.
+## Matthes's plane-table sheet of the south rim, tacked to the front of the
+## writing desk: contours in pencil, the lake in blue, the trail up to the
+## Survey's cook fly and a red square for the kitchen.
 func _draw_field_sheet() -> void:
-	var r := Rect2(-9, -80, 18, 16)
+	var r := Rect2(-2, -28, 18, 14)
 	draw_rect(r.grow(1), INK)
 	draw_rect(r, PAPER)
-	for i in 3:
-		draw_arc(Vector2(-2, -70), 3.0 + i * 3.0, PI * 0.9, PI * 2.1, 8, Color("a08a6a"), 1.0)
-	draw_rect(Rect2(2, -78, 5, 3), Color("6a9ac0"))
-	draw_line(Vector2(-8, -65), Vector2(4, -75), Color("8a5a3a"), 1.0)
-	draw_rect(Rect2(3, -74, 2, 2), Color("b3362b"))
-	draw_rect(Rect2(-1, -62, 1, 4), IRON_HI)
+	for i in 2:
+		draw_arc(Vector2(4, -20), 2.5 + i * 3.0, PI * 0.9, PI * 2.1, 8, Color("a08a6a"), 1.0)
+	draw_rect(Rect2(10, -27, 5, 3), Color("6a9ac0"))
+	draw_line(Vector2(-1, -15), Vector2(10, -24), Color("8a5a3a"), 1.0)
+	draw_rect(Rect2(11, -23, 2, 2), Color("b3362b"))
+	draw_rect(Rect2(6, -29, 2, 2), IRON_HI)
 
 
 ## Tie Sing's sourdough crock: brown stoneware, a cloth tied over the mouth.

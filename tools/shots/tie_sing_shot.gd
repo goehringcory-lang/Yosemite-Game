@@ -15,7 +15,7 @@ func _ready() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	NewGame.reset()
-	for id in ["clark_register", "eichorn_apron", "hodges_first_night", "degnan_bread", "matthes_reading_ice",
+	for id in ["clark_register", "eichorn_apron", "hodges_first_night", "degnan_bread", "muir_cathedral", "matthes_reading_ice",
 			"matthes_glacial_erratic", "matthes_highest_camp", "tie_sing_survey_cook"]:
 		QuestLog.completed.append(id)
 	QuestLog.active["tie_sing_bread"] = 3
@@ -27,9 +27,14 @@ func _ready() -> void:
 	GameClock.day = 16
 	GameClock.minutes = 10 * 60
 	GameClock.paused = true
+	Camp.note_read = true
 	var dir := OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
 	await world.go_to_region("ostrander_lake", "arrival")
 	_pause()
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 16
+	GameClock.minutes = 10 * 60
+	GameClock.time_changed.emit(10, 0)
 	var kitchen := world.region.find_child("SurveyKitchen", true, false) as Node2D
 	var stove := world.region.find_child("SurveyStove", true, false) as Node2D
 	await _shoot(world, kitchen.global_position + Vector2(0, 90), Vector2i.UP, dir, "tie_sing_camp_day")
@@ -51,7 +56,7 @@ func _ready() -> void:
 	await _frames(10)
 	# the camp at night
 	GameClock.minutes = 21 * 60
-	GameClock.time_changed.emit(GameClock.minutes)
+	GameClock.time_changed.emit(GameClock.minutes / 60, GameClock.minutes % 60)
 	await _shoot(world, kitchen.global_position + Vector2(-40, 80), Vector2i.UP, dir, "tie_sing_camp_night")
 	# lunch on Taft Point
 	QuestLog.completed.append("tie_sing_bread")
@@ -60,7 +65,7 @@ func _ready() -> void:
 	Inventory.add("survey_lunch", 1)
 	QuestLog.changed.emit()
 	GameClock.minutes = 12 * 60
-	GameClock.time_changed.emit(GameClock.minutes)
+	GameClock.time_changed.emit(GameClock.minutes / 60, GameClock.minutes % 60)
 	await world.go_to_region("taft_point", "arrival")
 	_pause()
 	var table := world.region.find_child("PlaneTable", true, false) as Node2D
@@ -71,7 +76,7 @@ func _ready() -> void:
 	QuestLog.changed.emit()
 	await world.go_to_region("guardian_cabin")
 	_pause()
-	await _shoot(world, Vector2(400, 300), Vector2i.UP, dir, "tie_sing_cabin")
+	await _shoot(world, Vector2(330, 300), Vector2i.UP, dir, "tie_sing_cabin")
 	get_tree().quit()
 
 
