@@ -64,7 +64,8 @@ const SETTING_HELP := [
 	"Back to the pause menu.",
 ]
 ## The Controls page's rows after the keys.
-## How many keys the Controls page lists in its left column.
+## How many keys the Controls page lists in its left column (the right
+## column takes the rest).
 const CONTROLS_PER_COLUMN := 11
 const CONTROLS_RESET := "Reset keys"
 const CONTROLS_BACK := "Back"
@@ -486,7 +487,9 @@ func _build_controls() -> Control:
 			var pad := _label(b.pad, DIM)
 			grid.add_child(pad)
 			_control_rows[i] = [name_label, key, pad]
-	page.add_child(_spacer(2))
+	# (two columns of eleven keys leave no room for the gaps)
+	if sides == 1:
+		page.add_child(_spacer(2))
 	var actions_row := HBoxContainer.new()
 	actions_row.add_theme_constant_override("separation", 18)
 	for text in [CONTROLS_RESET, CONTROLS_BACK]:
@@ -499,7 +502,7 @@ func _build_controls() -> Control:
 	_controls_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	actions_row.add_child(_controls_more)
 	page.add_child(actions_row)
-	var note_gap := _spacer(2)
+	var note_gap := _spacer(2 if sides == 1 else 0)
 	page.add_child(note_gap)
 	_control_note = _label("", DIM)
 	_control_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

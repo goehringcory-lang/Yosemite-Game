@@ -392,7 +392,11 @@ func test_field() -> void:
 	check(walkers.size() == 6, "the whole group is out there (%d)" % walkers.size())
 	check(walkers.all(func(t: Traveler) -> bool: return t.has_node("RedFlashlight") or t.get_children().any(func(c: Node) -> bool: return c is RedFlashlight)),
 		"with red flashlights")
-	await _frames(30)
+	# she switches it off now and then while she talks: wait for it
+	for i in 1200:
+		await get_tree().process_frame
+		if field._laser != null and field._laser.level > 0.0:
+			break
 	check(field._laser != null and field._laser.level > 0.0, "Dara's green laser is up")
 	# look through a scope: attended, with a line of lore
 	world.player.global_position = scopes[0].global_position + Vector2(0, 16)

@@ -9,6 +9,7 @@ static var _tex: Texture2D
 var _sprite: Sprite2D
 var _strip: Node2D
 var _was := ""
+var _date := -1
 
 
 func _ready() -> void:
@@ -43,6 +44,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# once a day is enough: the night's weather is the day's
+	var date := (GameClock.year * 4 + GameClock.season) * 64 + GameClock.day
+	if date == _date:
+		return
+	_date = date
 	var why := Stargazing.cancelled_for(GameClock.year, GameClock.season, GameClock.day)
 	if why != _was:
 		_was = why

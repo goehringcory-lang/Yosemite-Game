@@ -3628,5 +3628,61 @@
   "uses": [
    "glyph:check_off"
   ]
+ },
+ {
+  "key": "red_lens",
+  "cat": "gear",
+  "name": "Red Headlamp Filter",
+  "src": "assets/sprites/gear/red_lens.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:red_lens"
+  ]
+ },
+ {
+  "key": "sky_quality_meter",
+  "cat": "item",
+  "name": "Sky Quality Meter",
+  "src": "assets/sprites/gear/sky_quality_meter.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sky_quality_meter"
+  ]
+ },
+ {
+  "key": "star_chart",
+  "cat": "item",
+  "name": "Planisphere",
+  "src": "assets/sprites/gear/star_chart.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:star_chart"
+  ]
+ },
+ {
+  "key": "green_laser",
+  "cat": "gear",
+  "name": "Green Laser Pointer",
+  "src": "assets/sprites/gear/green_laser.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:green_laser"
+  ]
  }
 ]

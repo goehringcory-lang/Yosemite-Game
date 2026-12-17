@@ -5,6 +5,9 @@ extends SceneTree
 ## and the green laser pointer (gear green_laser), 32×32 in
 ## assets/sprites/gear/.
 ## Run: godot --headless --path . -s res://tools/npcgen/night_sky_icons.gd
+## The shipped icons are the icon set's hand-drawn masters
+## (tools/icons/masters/night_sky.py): after this, run
+## python3 tools/icons/icon_set.py --only red_lens,sky_quality_meter,star_chart,green_laser
 
 const OUT := "res://assets/sprites/gear/"
 const OUTLINE := Color("15141c")

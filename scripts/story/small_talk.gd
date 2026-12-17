@@ -677,7 +677,7 @@ const LINES := {
 			"sighting": "You saw %s? After dark too, I hope. Owls and stars keep the same hours.",
 		},
 		"after": {
-			"dark_sky_readings": "I sent your five readings in with mine. Twenty more clear nights and we'll have a real case.",
+			"dara_dark_sky": "I sent your five readings in with mine. Twenty more clear nights and we'll have a real case.",
 		},
 		"loved": "Oh, for the thermos. You know what a night on the field takes. Thank you.",
 	},
