@@ -21,7 +21,7 @@ const LEADER_CHARACTER := "res://data/characters/staff/dara_whitlow.tres"
 ## The stargazers, and where each comes out from before the program and
 ## goes back to after it (a Village spot).
 const STARGAZERS := ["stargazer_mom", "stargazer_kid", "stargazer_amateur", "stargazer_honeymooner", "stargazer_retiree"]
-const HOMES := ["valley_lodge", "valley_lodge", "arrival", "village_store", "degnans_bakery"]
+const HOMES := ["shuttle_village", "shuttle_village", "arrival", "village_store", "degnans_bakery"]
 ## Where each stands from the Welcome Center marker while the group gathers
 ## (Dara at GATHER_AT), in a half ring in front of (below) her, facing her.
 const GATHER_AT := [0, 44]
@@ -85,7 +85,7 @@ static func plans() -> Dictionary:
 		var plan := {
 			"night_sky": true,
 			"rest": -1,
-			"home_at": "23:%d" % (40 + i * 3),
+			"home_at": "23:%d" % (50 + i * 2),
 			"pace": PACE,
 			"stops": [
 				{"at": "20:%d" % (20 + i * 2), "region": VILLAGE, "spot": HOMES[i], "offset": [24 + i * 6, 40], "lines": [lines[0]]},

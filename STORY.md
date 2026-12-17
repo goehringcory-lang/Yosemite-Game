@@ -220,6 +220,15 @@ Wren Alvarez is the player's first partner, and the one friendship the game open
 
 Afterwards she, Marty and Jo talk about her guiding, and at the supper after the cave she comes as a guide. It mirrors the main story on a small scale: the Guardian turns out to be whoever does the work, and the guide turns out to be whoever walks people home.
 
+### Under the stars
+
+Dara Whitlow, a Yosemite Conservancy naturalist (invented, present day), keeps the Valley Welcome Center by day and the sky by night. Every clear night from the middle of spring to the middle of fall she walks a group from the Welcome Center to the Valley School's ballfield and shows them the sky until eleven: the Summer Triangle, Antares low in the south, the teapot steaming Milky Way, Andromeda in the fall. It's the same idea as Curry's tents and Degnan's bread, turned upward: the park after dark belongs to whoever comes out to look.
+
+- **Look Up.** She asks the player to come out once and look through a telescope. She gives them a red filter for their headlamp: the first thing she teaches is how not to spoil the dark for anyone else.
+- **Darker Than You Think.** Yosemite has dark skies, but it isn't a certified dark sky park (Death Valley and Joshua Tree are). Dara wants it to be, and that takes numbers. The player carries her sky quality meter to five places, from the lit Village to Vogelsang at ten thousand feet, on clear nights with the Moon down, and brings the numbers back to the field, where she reads them to the group. The difference between the Village and the high country is light, and the light is ours. She gives the player her second green laser pointer, to show people the sky, and only the sky.
+
+It touches the Guardian's question from the other side: nobody owns the dark, so somebody has to look after it. Dara sits at the Guardian's supper and stands in the cave with her headlamp off. Mateo Reyes's old Search and Rescue scope already carries Space Camp at Vogelsang; Dara's readings send the player up to the same dark.
+
 ### The High Sierra Camps
 
 Out of Tuolumne Meadows, five canvas camps stand a day's walk apart on a loop: **Glen Aulin** (7,800 ft) beside White Cascade, **May Lake** (9,270 ft) under Mount Hoffmann, **Sunrise** (9,400 ft) above Long Meadow, **Merced Lake** (7,150 ft), the lowest, and **Vogelsang** (10,300 ft), the highest. Mule strings out of the Tuolumne stables bring in everything they cook and sleep on, and crews keep them every summer. They let people walk the high country for a week "without carrying a pack". In the story they belong to the same idea as Curry's tents and Degnan's bread: places that let ordinary people come and stay, kept by people whose names nobody writes down. Five side stories, offered in summer once the Tioga Road is open (after the Nose), send the player to one camp each, in any order (`HighSierraStory`, `data/quests/`):

@@ -7,8 +7,9 @@ extends Node
 ## by day. Needs a window:
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/night_sky_shot.tscn
 ## SHOT_ONLY picks stages (comma separated: gather, walk, field, laser,
-## laser_day, reading, cancelled, day). CLIP=1 also writes a frame sequence
-## of the field and the laser to SHOT_DIR/clip/ (ffmpeg -framerate 30 -i
+## laser_day, reading, cancelled, day, clip). CLIP=1 writes a frame sequence
+## to SHOT_DIR/clip/ while the stages run, and the "clip" stage adds the
+## group setting off and your laser sweeping (ffmpeg -framerate 30 -i
 ## %04d.png clip.mp4).
 
 var _dir := ""
@@ -34,7 +35,7 @@ func _ready() -> void:
 	GameClock.day = 2 # a thin moon, set before dark
 	Gear.add("headlamp")
 	var only := OS.get_environment("SHOT_ONLY").split(",", false)
-	for stage: String in ["gather", "walk", "field", "laser", "laser_day", "reading", "cancelled", "day"]:
+	for stage: String in ["gather", "walk", "field", "laser", "laser_day", "reading", "cancelled", "day", "clip"]:
 		if only.is_empty() or stage in only:
 			await call("_" + stage)
 	get_tree().quit()
@@ -69,7 +70,9 @@ func _frames(count: int) -> void:
 		await get_tree().process_frame
 		if OS.get_environment("CLIP") == "1":
 			DirAccess.make_dir_recursive_absolute(_dir + "/clip")
-			get_viewport().get_texture().get_image().save_png("%s/clip/%04d.png" % [_dir, _clip])
+			var frame := get_viewport().get_texture().get_image()
+			frame.resize(frame.get_width() / 2, frame.get_height() / 2, Image.INTERPOLATE_NEAREST)
+			frame.save_png("%s/clip/%04d.png" % [_dir, _clip])
 			_clip += 1
 
 
@@ -158,6 +161,33 @@ func _cancelled() -> void:
 	await _snap("cancelled")
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.day = 2
+
+
+## A short clip (frames in SHOT_DIR/clip): the group setting off from the
+## Welcome Center with the clock running, then the field and your laser.
+func _clip() -> void:
+	if OS.get_environment("CLIP") != "1":
+		return
+	await _go("yosemite_village", "welcome_center", 20 * 60 + 58, Vector2(60, 150))
+	GameClock.paused = false
+	await _frames(150)
+	GameClock.paused = true
+	Gear.add("green_laser")
+	await _go("ahwahnee_meadow", "school", 22 * 60, Vector2(-60, 200))
+	_player.facing = Vector2i.UP
+	await _frames(70)
+	_player.laser.switch_on()
+	await _frames(20)
+	Input.action_press("move_left")
+	await _frames(35)
+	Input.action_release("move_left")
+	await _frames(25)
+	Input.action_press("move_right")
+	await _frames(60)
+	Input.action_release("move_right")
+	await _frames(40)
+	_player.laser.switch_off()
+	await _frames(10)
 
 
 func _day() -> void:

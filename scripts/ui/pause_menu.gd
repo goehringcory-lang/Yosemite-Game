@@ -61,7 +61,7 @@ const SETTING_HELP := [
 ]
 ## The Controls page's rows after the keys.
 ## How many keys the Controls page lists in its left column.
-const CONTROLS_PER_COLUMN := 10
+const CONTROLS_PER_COLUMN := 11
 const CONTROLS_RESET := "Reset keys"
 const CONTROLS_BACK := "Back"
 const CONTROLS_NOTE := "Menus also take the arrows, Enter, and Esc. Climbing: E eats or chalks up, Esc retreats."

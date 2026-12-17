@@ -670,10 +670,6 @@ const LINES := {
 		"snow": "Snow makes the darkest skies and the coldest scopes. My fingers vote for spring.",
 		"morning": "Morning shift. Somebody always asks where Half Dome is while standing under it.",
 		"evening": "Evening's when I start watching the sky instead of the people. Clear so far.",
-		"places": {
-			"yosemite_village": "Look at the lots after dark sometime. Every light pointed up is a little sky we lose.",
-			"ahwahnee_meadow": "Kids play ball here all day. At night the field's ours, and the outfield's the whole sky.",
-		},
 		"friend": "You switch your headlamp off before anyone asks now. Small thing. It means a lot to me.",
 		"close": "Most people look up once and say wow. You keep coming back to look again. That's how it starts.",
 		"news": {

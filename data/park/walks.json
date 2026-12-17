@@ -3749,25 +3749,49 @@
 				2400,
 				1112
 			],
-			"east_road|valley_lodge@stargazer_kid": [
+			"east_road|shuttle_village@stargazer_kid": [
 				3760,
 				1232,
-				1428,
-				1244,
-				1356,
-				1532,
-				1358,
-				1528
+				3132,
+				1036,
+				3060,
+				988,
+				2148,
+				900,
+				2116,
+				876,
+				1852,
+				884,
+				1812,
+				876,
+				1692,
+				884,
+				1644,
+				860,
+				1646,
+				856
 			],
-			"east_road|valley_lodge@stargazer_mom": [
+			"east_road|shuttle_village@stargazer_mom": [
 				3760,
 				1232,
-				1428,
-				1244,
-				1356,
-				1532,
-				1352,
-				1528
+				3132,
+				1036,
+				3060,
+				988,
+				2148,
+				900,
+				2116,
+				876,
+				1852,
+				884,
+				1812,
+				876,
+				1692,
+				884,
+				1644,
+				860,
+				1640,
+				856
 			],
 			"east_road|village_store@stargazer_honeymooner": [
 				3760,
@@ -3827,6 +3851,22 @@
 				3824,
 				1936
 			],
+			"shuttle_village@stargazer_kid|welcome_center@stargazer_kid": [
+				1646,
+				856,
+				1756,
+				836,
+				2044,
+				844
+			],
+			"shuttle_village@stargazer_mom|welcome_center@stargazer_mom": [
+				1640,
+				856,
+				1756,
+				836,
+				2020,
+				836
+			],
 			"southside_east|ranger_station@traveler_ranger": [
 				3760,
 				1936,
@@ -3858,46 +3898,6 @@
 				1596,
 				2932,
 				1156
-			],
-			"valley_lodge@stargazer_kid|welcome_center@stargazer_kid": [
-				1358,
-				1528,
-				1436,
-				1236,
-				1484,
-				1236,
-				1540,
-				1148,
-				1684,
-				980,
-				1684,
-				884,
-				1932,
-				868,
-				1956,
-				852,
-				2044,
-				844
-			],
-			"valley_lodge@stargazer_mom|welcome_center@stargazer_mom": [
-				1352,
-				1528,
-				1436,
-				1236,
-				1484,
-				1236,
-				1540,
-				1148,
-				1684,
-				980,
-				1684,
-				884,
-				1932,
-				868,
-				1956,
-				852,
-				2020,
-				836
 			],
 			"village_store@stargazer_honeymooner|welcome_center@stargazer_honeymooner": [
 				2938,
@@ -4649,13 +4649,13 @@
 				2488,
 				796
 			],
-			"valley_lodge@stargazer_kid": [
-				1358,
-				1528
+			"shuttle_village@stargazer_kid": [
+				1646,
+				856
 			],
-			"valley_lodge@stargazer_mom": [
-				1352,
-				1528
+			"shuttle_village@stargazer_mom": [
+				1640,
+				856
 			],
 			"village_store@stargazer_honeymooner": [
 				2938,
