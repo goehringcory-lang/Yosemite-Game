@@ -582,5 +582,9 @@
  "alpine_goldenrod": {
   "family": "Sunflower family, Asteraceae",
   "detail": "Fewer, larger heads than the Valley's goldenrod."
+ },
+ "upswept_moonwort": {
+  "family": "Adder's-tongue family, Ophioglossaceae",
+  "detail": "Spore cases like tiny grapes, splitting open to shed their dust."
  }
 }

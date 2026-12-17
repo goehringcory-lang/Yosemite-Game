@@ -44,6 +44,7 @@ func _ready() -> void:
 	_hitbox.add_child(shape)
 	add_child(_hitbox)
 	Stewardship.changed.connect(_refresh)
+	Restoration.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
 	GameClock.day_started.connect(_refresh.unbind(3))
 	# only the drip torch's flame moves
@@ -98,6 +99,10 @@ func interact(player: Player) -> void:
 		return
 	if spot.kind == "reading":
 		await _sky_reading(player)
+		return
+	# first-light work wants a night out right here (Restoration)
+	if Stewardship.TASKS[spot.task].get("dawn", false) and not Restoration.woke_out_today(spot.region):
+		get_tree().call_group("hud", "show_message", MeadowWorkArt.DAWN_TEXT)
 		return
 	GameClock.advance_minutes(int(Stewardship.TASKS[spot.task].minutes))
 	finish_work()
@@ -250,6 +255,9 @@ func _draw() -> void:
 				_draw_cooler()
 		"reading":
 			_draw_reading_stake(done)
+		_:
+			# a restoration site's work (the meadow below Cathedral Lakes)
+			MeadowWorkArt.draw(self, spot.kind, done, healed)
 
 
 ## The reading spot: a wooden stake with a strip of green flagging (the

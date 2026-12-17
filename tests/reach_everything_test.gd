@@ -95,6 +95,10 @@ func _finish_story() -> void:
 		if not QuestLog.is_completed(quest.id):
 			QuestLog.completed.append(quest.id)
 	QuestLog.final_entry = 0
+	# and the meadows mended long enough ago to have come all the way back,
+	# so a plant that grows only in one stands too (Restoration)
+	for site: String in Restoration.SITES:
+		Restoration.age_to(site, "thriving")
 
 
 ## Grows the press book's plants for each season (as World does) and notes

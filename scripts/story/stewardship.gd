@@ -36,6 +36,16 @@ const TASKS := {
 	# Dara Whitlow's dark-sky readings (Stargazing; quest dara_dark_sky):
 	# not Guardian's Year work, but the same kind of errand round the park.
 	"sky_readings": {"verb": "Take a sky reading", "minutes": 10, "where": "the Village, Glacier Point, Ostrander Lake, Tuolumne Meadows and Vogelsang"},
+	# The meadow below Cathedral Lakes (John Muir's "Hoofed Locusts" and "Sod
+	# and Sedge"): a site that recovers over the seasons after (Restoration).
+	# "dawn": only on the morning after a night out where the spot is.
+	"meadow_gully": {"verb": "Plug the gully", "minutes": 60, "where": "the meadow below Cathedral Lakes"},
+	"meadow_rut": {"verb": "Fill the old stock rut", "minutes": 60, "where": "the meadow below Cathedral Lakes"},
+	"meadow_lodgepole": {"verb": "Pull the lodgepole seedling", "minutes": 10, "where": "the edges of the meadow below Cathedral Lakes"},
+	"meadow_sedge": {"verb": "Plant sedge plugs", "minutes": 20, "where": "the bare ground below Cathedral Lakes"},
+	"meadow_well": {"verb": "Read the water", "minutes": 15, "where": "the gully below Cathedral Lakes, at first light", "dawn": true},
+	"meadow_seed": {"verb": "Scatter seed", "minutes": 10, "where": "the bare ground below Cathedral Lakes"},
+	"meadow_trails": {"verb": "Rope off the shortcut", "minutes": 20, "where": "beside the trail below Cathedral Lakes"},
 }
 
 ## The plants pulled from Cook's Meadow: real invaders of Yosemite's
@@ -83,6 +93,29 @@ const SPOTS := [
 	{"id": "sky_ostrander", "task": "sky_readings", "region": "ostrander_lake", "pos": Vector2(1776, 1296), "kind": "reading"},
 	{"id": "sky_tuolumne", "task": "sky_readings", "region": "tuolumne_meadows", "pos": Vector2(1968, 1200), "kind": "reading"},
 	{"id": "sky_vogelsang", "task": "sky_readings", "region": "vogelsang", "pos": Vector2(2032, 1496), "kind": "reading"},
+	{"id": "cathedral_plug_1", "task": "meadow_gully", "region": "cathedral_lakes", "pos": Vector2(1749, 1170), "kind": "plug"},
+	{"id": "cathedral_plug_2", "task": "meadow_gully", "region": "cathedral_lakes", "pos": Vector2(1747, 1128), "kind": "plug"},
+	{"id": "cathedral_plug_3", "task": "meadow_gully", "region": "cathedral_lakes", "pos": Vector2(1745, 1088), "kind": "plug"},
+	{"id": "cathedral_rut", "task": "meadow_rut", "region": "cathedral_lakes", "pos": Vector2(1515, 1175), "kind": "rut_fill"},
+	{"id": "cathedral_lodgepole_1", "task": "meadow_lodgepole", "region": "cathedral_lakes", "pos": Vector2(1352, 1120), "kind": "lodgepole"},
+	{"id": "cathedral_lodgepole_2", "task": "meadow_lodgepole", "region": "cathedral_lakes", "pos": Vector2(1420, 1210), "kind": "lodgepole"},
+	{"id": "cathedral_lodgepole_3", "task": "meadow_lodgepole", "region": "cathedral_lakes", "pos": Vector2(1460, 1250), "kind": "lodgepole"},
+	{"id": "cathedral_lodgepole_4", "task": "meadow_lodgepole", "region": "cathedral_lakes", "pos": Vector2(1560, 1262), "kind": "lodgepole"},
+	{"id": "cathedral_lodgepole_5", "task": "meadow_lodgepole", "region": "cathedral_lakes", "pos": Vector2(1830, 1150), "kind": "lodgepole"},
+	{"id": "cathedral_lodgepole_6", "task": "meadow_lodgepole", "region": "cathedral_lakes", "pos": Vector2(1840, 1092), "kind": "lodgepole"},
+	{"id": "cathedral_sedge_1", "task": "meadow_sedge", "region": "cathedral_lakes", "pos": Vector2(1770, 1160), "kind": "sedge"},
+	{"id": "cathedral_sedge_2", "task": "meadow_sedge", "region": "cathedral_lakes", "pos": Vector2(1722, 1140), "kind": "sedge"},
+	{"id": "cathedral_sedge_3", "task": "meadow_sedge", "region": "cathedral_lakes", "pos": Vector2(1772, 1100), "kind": "sedge"},
+	{"id": "cathedral_sedge_4", "task": "meadow_sedge", "region": "cathedral_lakes", "pos": Vector2(1718, 1084), "kind": "sedge"},
+	{"id": "cathedral_sedge_5", "task": "meadow_sedge", "region": "cathedral_lakes", "pos": Vector2(1700, 1180), "kind": "sedge"},
+	{"id": "cathedral_well", "task": "meadow_well", "region": "cathedral_lakes", "pos": Vector2(1786, 1132), "kind": "well"},
+	{"id": "cathedral_seed_1", "task": "meadow_seed", "region": "cathedral_lakes", "pos": Vector2(1440, 1120), "kind": "seed"},
+	{"id": "cathedral_seed_2", "task": "meadow_seed", "region": "cathedral_lakes", "pos": Vector2(1520, 1150), "kind": "seed"},
+	{"id": "cathedral_seed_3", "task": "meadow_seed", "region": "cathedral_lakes", "pos": Vector2(1800, 1170), "kind": "seed"},
+	{"id": "cathedral_seed_4", "task": "meadow_seed", "region": "cathedral_lakes", "pos": Vector2(1690, 1230), "kind": "seed"},
+	{"id": "cathedral_trail_1", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1610, 1150), "kind": "path"},
+	{"id": "cathedral_trail_2", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1676, 1098), "kind": "path"},
+	{"id": "cathedral_trail_3", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1672, 1212), "kind": "path"},
 ]
 
 ## What the HUD says when a spot is done, by kind. Weeds say their own.
@@ -91,6 +124,12 @@ const DONE_TEXT := {
 	"path": "Two stakes, a rope between them, and a card: Closed for restoration. The worn strip will grow back if people let it.",
 	"fuel": "You drag the dead branches and the deep needle litter back from the trunk, and rake a bare line around the tree. The bark is a foot thick and scarred black from fires older than the park.",
 	"burn": "The crew calls it, and you walk the drip torch along the line. The fire creeps low through the needles, popping and smoking, never higher than your knee. By dusk the grove floor is black, and the giants stand in it untouched.",
+	"plug": "You lever rocks into a low wall across the gully, chink it with gravel, and lay sod over the top. When the snowmelt comes down, it'll slow here and spread out instead of cutting deeper.",
+	"rut_fill": "You shovel the spoil back into the old stock rut, tamp it, and cap it with sod. The rut that drained this side of the meadow for a hundred years is level ground again.",
+	"lodgepole": "You work the seedling loose and pull it, taproot and all. Left alone, it would have been a tree in twenty years, and the meadow a forest in a hundred.",
+	"sedge": "You set the sedge plugs in a row along the bare bank, firm the mud round each one with your heel, and water them from your hat.",
+	"well": "At first light you lift the cap off the pipe and lower the tape. The water stands higher in the ground than it did when you plugged the gully. You write the number in the book.",
+	"seed": "You scatter seed collected from the next meadow over, rake it in lightly with your fingers, and step off the bare ground without treading on it.",
 	"bear_box": "You bolt the new steel locker to its pad, stow the cooler and the bag of groceries that were sitting out, and latch it. A card on the lid says why. A black bear can smell a candy wrapper from a long way off.",
 }
 
@@ -200,6 +239,10 @@ func grown_back(spot_id: String) -> bool:
 	var spot := get_spot(spot_id)
 	if spot.get("kind") == "fuel" or spot.get("kind") == "burn":
 		return GameClock.year > int(done[spot_id].year)
+	# a restoration site's spots heal with the site (Restoration's stages)
+	var site := Restoration.site_of_task(str(spot.get("task", "")))
+	if site != "":
+		return Restoration.stage(site) >= Restoration.Stage.SEDGES
 	return seasons_since(spot_id) >= 1
 
 

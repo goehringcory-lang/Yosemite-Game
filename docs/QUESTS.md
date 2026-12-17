@@ -11,13 +11,13 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 | Main line | `main_line` | The guidebook's tick list. Ends on a `climbed` step, so it finishes only after the route is ticked. |
 | Press line | `press_line` | The naturalist branch: press book plants and the field log. |
 | Guardian's Year | `guardian_line` | Stewardship after the finale, one arc a season. |
-| Side stories | (none) | Everything else: festivals, trades, backcountry, HSC stories, Tie Sing's kitchen. |
+| Side stories | (none) | Everything else: festivals, trades, backcountry, HSC stories, Tie Sing's kitchen, the meadow below Cathedral Lakes. |
 
 `StoryTree` (`scripts/story/story_tree.gd`) describes the shape: the **trunk** is the search for the lost Guardian (`lost_guardian`), fed by four **branches** (climbing, naturalist, camera, backcountry). A quest's branch is worked out from its flags and ids (`StoryTree.branch_of`), so a new quest joins its branch without being listed.
 
 ## Key files
 
-- `scripts/story/quest_data.gd` (`QuestData`): the resource. Its header comment is the reference for every step type (`have`, `have_food`, `pay`, `talk`, `chuckah`, `stored`, `made`, `climbed`, `return`, `time`, `pressed`, `unlocked`, `work`, `photographed`, `logged`) and the per-step extras (`unlock`, `gear`, `items`, `recipes`, `take`).
+- `scripts/story/quest_data.gd` (`QuestData`): the resource. Its header comment is the reference for every step type (`have`, `have_food`, `pay`, `talk`, `chuckah`, `stored`, `made`, `climbed`, `return`, `time`, `pressed`, `unlocked`, `work`, `restored`, `photographed`, `logged`) and the per-step extras (`unlock`, `gear`, `items`, `recipes`, `take`).
 - `data/quests/<id>.tres`: one file per quest (about 140).
 - `scripts/story/quest_log.gd` (autoload `QuestLog`): the `QUESTS`, `CHARACTERS`, `STAFF` and `ONE_OFF` lists, progress (`active`, `completed`, `climbed`, `unlocks`), and `talk_to()`, which runs every conversation with a quest giver and returns lines `{speaker, text}` for the `DialogueBox`.
 - `data/characters/<id>.tres` (`CharacterData`): bio, idle lines, `story_beats` (what they say as the main line moves on, each heard once), `home`, `needs_tribal_review`, `sources`.
@@ -45,6 +45,8 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 2. Add a `preload` line to `QuestLog.QUESTS` (story order matters for beats).
 3. If the giver is new: a `CharacterData` in `data/characters/`, a line in `QuestLog.CHARACTERS` (or `STAFF`/`ONE_OFF`), an NPC placed in a story overlay, and art through `tools/npcgen` (see [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md)).
 4. Run the story tests (below). `cast_test` checks that every quest points at people, items, gear and routes that exist and that the gear curve lets every climb happen in order.
+
+**Waiting on the seasons:** a quest can ask for a place to have come back (a `restored` step on a `Restoration` site, such as the meadow below Cathedral Lakes after Muir's *Hoofed Locusts* and *Sod and Sedge*). The stage comes from the calendar, so mark such a quest `unhurried`; `playthrough_test` ages the site rather than waiting. See [RESTORATION.md](RESTORATION.md).
 
 **Rewards:** prefer homestead things (cabin, yard, gear tent) over food. `tests/homestead_test` caps food-only rewards, so adding another food-only quest may need a deliberate allow-list change.
 
@@ -78,7 +80,7 @@ Facts in the lore and quests were checked against NASA, NPS (Night Skies program
 
 ## Tests that guard it
 
-`story_test` (quests, gear, food, chuckah), `story_tree_test` (trunk and branches, the cave read-back), `cast_test` (data sanity), `world_story_test` (wired into the real World), `side_quests_test` (calendar and clock quests), `blazes_test` (Hodges's blaze line, start to finish), `playthrough_test` (plays every quest from a new game), `reward_function_test`, `homestead_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, plus one test per story arc (`puffy_test`, `postman_test`, `wren_story_test`, `high_sierra_story_test`, `trail_tales_test`, `gear_ladder_chains_test`, `summer_high_sierra_test`, and so on). See the list in [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).
+`story_test` (quests, gear, food, chuckah), `story_tree_test` (trunk and branches, the cave read-back), `cast_test` (data sanity), `world_story_test` (wired into the real World), `meadow_restoration_test` (the meadow line and its stages), `side_quests_test` (calendar and clock quests), `blazes_test` (Hodges's blaze line, start to finish), `playthrough_test` (plays every quest from a new game), `reward_function_test`, `homestead_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, plus one test per story arc (`puffy_test`, `postman_test`, `wren_story_test`, `high_sierra_story_test`, `trail_tales_test`, `gear_ladder_chains_test`, `summer_high_sierra_test`, and so on). See the list in [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).
 
 ## Related
 

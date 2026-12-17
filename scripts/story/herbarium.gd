@@ -73,6 +73,8 @@ const HABITAT_NAMES := {ItemData.Habitat.MEADOW: "open meadow", ItemData.Habitat
 ##   "grows":     region id -> a named spot it grows near ("" = anywhere there)
 ##   "rarity":    COMMON (the default), UNCOMMON, RARE or VERY_RARE: how many
 ##                patches of it grow in each region (see PATCHES)
+##   "restored":  a Restoration site id: it grows only once that site has
+##                come all the way back (Restoration.is_complete)
 ##   "protected": not to be picked. The player sketches it instead, and
 ##                "sketch" says why (by default, that it's too rare to pick).
 ## The frame in plants.png is the plant's place in this list.
@@ -674,6 +676,14 @@ const PLANTS: Array[Dictionary] = [
 		"note": "Goldenrod shrunk to a hand's height. Lay it beside the Valley's: the same plan, cut down by cold.",
 		"seasons": SUMMER | FALL, "habitat": ItemData.Habitat.MEADOW,
 		"grows": {"lyell_canyon": "", "vogelsang": "", "gaylor_lakes": "", "ten_lakes": "", "mono_pass": ""}},
+	# Back from the old damage: grows only in a meadow the player has restored,
+	# once it's thriving (Restoration; PlantSpawner skips it until then).
+	{"id": "upswept_moonwort", "name": "Upswept Moonwort", "latin": "Botrychium ascendens",
+		"note": "A thumb-high fern: one leaf of fan-shaped lobes swept upward, and a stalk of spore beads like tiny grapes.",
+		"seasons": SUMMER | FALL, "habitat": ItemData.Habitat.MEADOW, "rarity": VERY_RARE, "protected": true,
+		"sketch": "It grows only where the ground stays wet all summer, and there are only a few. You draw it on your knees and leave it standing.",
+		"restored": "cathedral_meadow",
+		"grows": {"cathedral_lakes": "meadow"}},
 ]
 
 ## What the press book's quests turn up about the lost Guardian, in order.

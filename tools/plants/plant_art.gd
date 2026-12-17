@@ -1084,3 +1084,17 @@ func _tundra_aster() -> Image:
 
 func _alpine_goldenrod() -> Image:
 	return _spike(Color("f0c828"), Color("f8e070"), Color("6a8a4a"), Color("5a9048"), [8])
+
+
+# Back from the old damage: the restored meadow below Cathedral Lakes.
+
+func _upswept_moonwort() -> Image:
+	# a thumb-high fern: a fan-lobed leaf and a stalk of golden spore beads
+	var im := K.make(S, S)
+	_seg(im, 8, 15, 8, 9, Color("8a9a50"))
+	_seg(im, 8, 9, 5, 4, Color("6a8a40"))
+	for p: Vector2i in [Vector2i(4, 8), Vector2i(6, 7), Vector2i(4, 5), Vector2i(6, 4), Vector2i(5, 3)]:
+		K.ellipse(im, p.x, p.y, 1.4, 1.0, Color("8aa848"))
+	_seg(im, 8, 9, 11, 3, Color("8a9a50"))
+	return _dots(im, Color("d8b048"), [Vector2i(11, 3), Vector2i(12, 4), Vector2i(10, 4), Vector2i(11, 5), Vector2i(12, 2)])
+

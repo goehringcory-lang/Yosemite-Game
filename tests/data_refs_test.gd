@@ -166,6 +166,11 @@ func _step_problems(quest: QuestData, s: Dictionary, sources: String) -> Array[S
 		"work":
 			if not Stewardship.TASKS.has(s.task):
 				problems.append("work task " + str(s.task))
+		"restored":
+			if Restoration.get_site(str(s.get("site", ""))).is_empty():
+				problems.append("restoration site " + str(s.get("site", "")))
+			if Restoration.stage_index(str(s.get("stage", ""))) < 0:
+				problems.append("restoration stage " + str(s.get("stage", "")))
 		"photographed":
 			for id in s.get("shots", []):
 				if Photos.get_entry(id).is_empty():

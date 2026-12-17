@@ -139,6 +139,12 @@ const PIECES: Array[Dictionary] = [
 		"yield": {"item": "dried_apples", "count": 1, "every": 2},
 		"got": "a root cellar dug into the slope, stocked for winter (a bag of dried apples every other day)",
 		"text": "A plank door in the hillside and three steps down into the cool: crocks, a barrel of apples drying on strings, sacks hung off the floor. Bridget Degnan says nobody who keeps a cellar is ever snowbound for long."},
+	{"id": "lily_bed", "name": "Leopard lilies", "quest": "muir_hoofed_locusts", "from": "john_muir", "pos": Vector2(1132, 418),
+		"got": "a clump of leopard lilies by your yard, the kind he kept the sheep off in 1869",
+		"text": "Leopard lilies, orange and freckled, nodding on stalks as high as your shoulder. John Muir says he once stood guard over a garden of them against a whole flock of hungry sheep, and that this clump has nobody to fear."},
+	{"id": "sedge_trough", "name": "Sedge nursery", "quest": "muir_sod_and_sedge", "from": "enid_michael", "pos": Vector2(990, 352),
+		"got": "a nursery trough of sedge plugs to grow on, for the next meadow that needs mending",
+		"text": "A long wooden trough of wet black soil, packed with sedge plugs in rows, and a seed envelope tacked to its end: Carex, Cathedral Lakes. Enid Michael says every meadow you mend makes the next one easier."},
 ]
 
 ## Your gear tent's fittings: the gear tent itself (Wren helps you pitch it
@@ -395,6 +401,9 @@ const CABIN: Array[Dictionary] = [
 	{"id": "linen_cloth", "name": "White linen tablecloth", "quest": "tie_sing_white_linen", "from": "tie_sing", "where": "inside", "pos": Vector2(296, 251),
 		"got": "a white linen tablecloth for your table, from the Survey's kitchen",
 		"text": "A white linen cloth on your table, ironed flat, the creases square. Tie Sing laid one like it on the granite of Taft Point. A clean cloth, he says, and people sit up straighter."},
+	{"id": "photo_plates", "name": "Photo point plates", "quest": "enid_meadow_remembers", "from": "enid_michael", "where": "inside", "pos": Vector2(604, 214),
+		"got": "two framed plates from the photo point below Cathedral Lakes: the gully as you found it, and the meadow now",
+		"text": "Two photographs in one frame on a little stand, taken from the same stake a year apart. On the left, a gully and bare dust. On the right, the same ground, green to the edges and in flower. Enid Michael wrote under them: Same stake, same angle."},
 ]
 
 ## How many kinds of thing the camp chest holds, and how many more once the
@@ -409,6 +418,7 @@ const YARD_CLEAR := {
 	"apple_tree": Rect2(-34, -24, 68, 44), "kitchen_garden": Rect2(-52, -44, 104, 76),
 	"rock_garden": Rect2(-40, -26, 80, 40), "redbud": Rect2(-24, -18, 48, 36),
 	"food_pole": Rect2(-40, -20, 80, 44), "root_cellar": Rect2(-60, -40, 120, 72),
+	"lily_bed": Rect2(-24, -40, 48, 52), "sedge_trough": Rect2(-34, -20, 68, 34),
 }
 ## James Lamon's note, tacked up in the empty cabin on your first day: what
 ## the place is for, and how you come to belong to it.

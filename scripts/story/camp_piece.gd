@@ -61,6 +61,7 @@ const FOOTPRINT := {
 	"anvil": Vector2(18, 8), "wall_hammer": Vector2(6, 6), "range_pole": Vector2(6, 6),
 	"glacier_chart": Vector2(28, 8),
 	"candle_lantern": Vector2(6, 6), "canyon_staff": Vector2(6, 6), "smoke_rack": Vector2(26, 8), "dip_net": Vector2(6, 6),
+	"lily_bed": Vector2(20, 6), "sedge_trough": Vector2(50, 10),
 }
 ## How wide the things hung on the cabin wall are.
 const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
@@ -585,6 +586,8 @@ func _draw() -> void:
 		"apple_tree": _draw_apple_tree()
 		"kitchen_garden": _draw_kitchen_garden()
 		"rock_garden": _draw_rock_garden()
+		"lily_bed": _draw_lily_bed()
+		"sedge_trough": _draw_sedge_trough()
 		"redbud": _draw_redbud()
 		"food_pole": _draw_food_pole()
 		"root_cellar": _draw_root_cellar()
@@ -1613,3 +1616,52 @@ func _draw_drying_line() -> void:
 	draw_rect(Rect2(8, -34, 8, 7).grow(1), INK)
 	draw_rect(Rect2(8, -34, 8, 7), Color("b83a3a"))
 	draw_rect(Rect2(10, -31, 1, 1), PAPER)
+
+
+## Leopard lilies (John Muir's, from the meadow work): tall stalks of
+## nodding orange flowers, freckled, in summer; green stalks in spring and
+## seed heads in fall; cut back in winter.
+func _draw_lily_bed() -> void:
+	_shadow(26, 6)
+	if GameClock.season == GameClock.Season.WINTER:
+		for x in [-6, 0, 6]:
+			draw_rect(Rect2(x, -5, 2, 5), BARK)
+		return
+	var orange := Color("e8742a")
+	for stalk: Array in [[-8.0, -38.0], [-2.0, -46.0], [5.0, -40.0], [10.0, -32.0]]:
+		var x: float = stalk[0]
+		var top: float = stalk[1]
+		draw_line(Vector2(x, 0), Vector2(x, top), LEAF_DARK, 2.0)
+		for y in range(int(top) + 8, -4, 7):
+			draw_line(Vector2(x, y), Vector2(x - 4, y - 2), LEAF, 1.0)
+			draw_line(Vector2(x, y + 3), Vector2(x + 4, y + 1), LEAF, 1.0)
+		if GameClock.season == GameClock.Season.SUMMER:
+			for f: Vector2 in [Vector2(-3, 2), Vector2(3, 4)]:
+				var at := Vector2(x, top) + f
+				draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 3)).grow(1), INK)
+				draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 3)), orange)
+				draw_rect(Rect2(at + Vector2(-3, -1), Vector2(1, 2)), orange)
+				draw_rect(Rect2(at + Vector2(3, -1), Vector2(1, 2)), orange)
+				draw_rect(Rect2(at + Vector2(0, 1), Vector2(1, 1)), Color("5a1a10"))
+		elif GameClock.season == GameClock.Season.FALL:
+			draw_rect(Rect2(Vector2(x - 1, top - 2), Vector2(3, 5)), Color("a08a5a"))
+
+
+## Enid Michael's sedge nursery: a wooden trough of wet soil and rows of
+## sedge plugs, with a seed envelope tacked to the end.
+func _draw_sedge_trough() -> void:
+	_shadow(56, 8)
+	draw_rect(Rect2(-26, -14, 52, 14).grow(1), INK)
+	draw_rect(Rect2(-26, -14, 52, 14), WOOD)
+	draw_rect(Rect2(-26, -14, 52, 2), WOOD_HI)
+	draw_rect(Rect2(-24, -12, 48, 4), Color("2e241a"))
+	if GameClock.season != GameClock.Season.WINTER:
+		var green := LEAF if GameClock.season != GameClock.Season.FALL else Color("a8984a")
+		for i in 8:
+			var x := -22 + i * 6
+			for k in 3:
+				draw_line(Vector2(x + k, -11), Vector2(x + (k - 1) * 2, -18 - (i + k) % 3), green, 1.0)
+	draw_rect(Rect2(-26, -6, 52, 1), WOOD_DARK)
+	draw_rect(Rect2(20, -10, 7, 6), PAPER)
+	draw_rect(Rect2(21, -8, 5, 1), INK)
+

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "muir_sod_and_sedge"
+title = "Sod and Sedge"
+giver = "john_muir"
+requires = PackedStringArray("muir_hoofed_locusts")
+offered_in = 6
+out_of_season = PackedStringArray("Not under the snow, my friend. When the meadows are bare again, we'll finish the work.")
+intro = PackedStringArray("The plugs are holding? Then the meadow can drink again. Now it must be dressed, like a wound.", "Pull the young lodgepoles walking in from the edge, set sedge plugs on the bare banks, and scatter the seed Mrs. Michael gathered from the next meadow over.", "And sleep out there one night. Water in a meadow is read at first light, before the sun drinks it. Rope off the shortcuts on your way home.")
+steps = [{"type": "work", "task": "meadow_lodgepole", "count": 6, "place": "cathedral_lakes", "objective": "Pull 6 lodgepole seedlings from the meadow below Cathedral Lakes", "reminder": "The little pines at the meadow's edges, no higher than your knee. Pull them now and you'll never need an axe.", "done": ["Seedlings out, sedge in, seed down, and the water read at dawn. A full summer's work!"]}, {"type": "work", "task": "meadow_sedge", "count": 5, "place": "cathedral_lakes", "objective": "Plant 5 rows of sedge plugs on the bare ground", "reminder": "Sedge plugs on the bare banks by the gully. Firm them in with your heel.", "done": []}, {"type": "work", "task": "meadow_well", "count": 1, "place": "cathedral_lakes", "objective": "Camp at Cathedral Lakes and read the water at first light", "reminder": "Camp out by the lakes, and read the pipe by the gully before the sun's high.", "done": []}, {"type": "work", "task": "meadow_seed", "count": 4, "place": "cathedral_lakes", "objective": "Scatter seed on 4 bare patches in the meadow", "reminder": "The seed goes on the bare dust, raked in light with your fingers.", "done": []}, {"type": "work", "task": "meadow_trails", "count": 3, "place": "cathedral_lakes", "objective": "Rope off 3 shortcuts beside the trail below Cathedral Lakes", "reminder": "The bare strips where walkers have cut beside the trail. Stakes and rope.", "done": []}, {"type": "return", "objective": "Tell John Muir the meadow is dressed", "reminder": "Tell me, then. Did the water stand higher in the pipe?", "done": ["Higher! I knew it would. A meadow is only a sponge that's been wrung out."]}]
+outro = PackedStringArray("Now we wait, and that's the hardest part of any botany. The meadow will take a year to answer us.", "Mrs. Michael sent this down for you: a trough of sedge to grow on at your cabin, for the next meadow that needs it. There's always a next one.")
