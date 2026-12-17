@@ -9,9 +9,13 @@ extends Node
 const CONTENT_DIR := "res://scenes/story/content/"
 const ROUTE_DIR := "res://data/routes/"
 const VISITOR_DIR := "res://data/characters/visitors/"
-## The main storyline in order, from Clark's errand to the ending.
+## The Valley's ladder in order, from Clark's errand to the Nose and the ending.
 const MAIN_ORDER := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "clark_cave", "leonard_belay", "eichorn_apron",
-	"eichorn_spires", "salathe_steel", "robbins_clean", "johnson_astroman", "robbins_roof", "harding_summit", "muir_cathedral", "muir_glacier", "clark_last_page"]
+	"eichorn_spires", "salathe_steel", "robbins_clean", "johnson_astroman", "robbins_roof", "harding_summit", "clark_last_page"]
+## The high country's side of the main line: Muir takes anyone who has been up
+## the Spire, so the first summer is his, and the Nose (which waits on the
+## fall's acorns) is the last tick before the last page.
+const HIGH_ORDER := ["eichorn_spires", "muir_cathedral", "muir_glacier"]
 const NATIVE_IDS := ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]
 
 var failures := 0
@@ -283,11 +287,16 @@ func _check_main_line() -> void:
 	var book := QuestLog.get_quest("shop_guidebook")
 	check(book.giver == "mountain_shop" and book.steps.any(func(st): return st.get("unlock") == "guidebook" and st.type == "pay"),
 		"the guidebook is traded for at the Mountain Shop")
-	# The chain runs in one line from the guidebook to the glacier.
-	var order := MAIN_ORDER.slice(0, MAIN_ORDER.size() - 1)
-	for i in range(1, order.size()):
-		var quest := QuestLog.get_quest(order[i])
-		check(quest != null and quest.main_line and order[i - 1] in quest.requires, "%s follows %s" % [order[i], order[i - 1]])
+	# The chain runs in one line from the guidebook to the Nose, with the
+	# high country branching off after the Spire; the last page waits on both.
+	for order: Array in [MAIN_ORDER.slice(0, MAIN_ORDER.size() - 1), HIGH_ORDER]:
+		for i in range(1, order.size()):
+			var quest := QuestLog.get_quest(order[i])
+			check(quest != null and quest.main_line and order[i - 1] in quest.requires, "%s follows %s" % [order[i], order[i - 1]])
+	var last_page := QuestLog.get_quest("clark_last_page")
+	check("harding_summit" in last_page.requires and "muir_glacier" in last_page.requires, "the last page waits on the Nose and on the ice")
+	var all_quests := QuestLog.QUESTS.map(func(q: QuestData) -> String: return q.id)
+	check(all_quests.find("muir_glacier") < all_quests.find("harding_summit"), "the journal leads you to the high country before the Nose")
 	_check_grade_ladder()
 
 
@@ -422,7 +431,8 @@ func _play_first_chapter() -> void:
 		"Jennie Curry trades Lamon apples for the starter")
 
 
-## Topping out on the Nose finishes Harding's quest and opens the road to Tuolumne.
+## Topping out on the Nose finishes Harding's quest. (The way to Tuolumne
+## comes earlier, with the Spire.)
 func _play_the_nose() -> void:
 	QuestLog.start_new_game()
 	Inventory.items.clear()
@@ -436,7 +446,7 @@ func _play_the_nose() -> void:
 	QuestLog.completed.append_array(MAIN_ORDER.slice(0, MAIN_ORDER.find("johnson_astroman")))
 	QuestLog.completed.append("tabuce_chuckah")
 	var nose: RouteData = load("res://data/routes/the_nose.tres")
-	check(not Park.is_hub_unlocked("tuolumne_meadows"), "Tuolumne starts locked")
+	check(Array(QuestLog.get_quest("eichorn_spires").reward_unlocks).has("hub:tuolumne_meadows"), "the Spire opens the way to Tuolumne, for the first summer")
 	# 5.11: Beverly Johnson and Astroman.
 	check(QuestLog.talk_to("warren_harding").size() > 0 and not QuestLog.active.has("harding_summit"), "Harding won't take you up the Nose before 5.12")
 	QuestLog.talk_to("beverly_johnson")
@@ -468,26 +478,26 @@ func _play_the_nose() -> void:
 	check(not QuestLog.is_completed("harding_summit") and QuestLog.current_step(QuestLog.get_quest("harding_summit")).type == "climbed",
 		"only the climb is left")
 	QuestLog.talk_to("warren_harding")
-	check(not Park.is_hub_unlocked("tuolumne_meadows"), "talking isn't enough to open Tuolumne")
 	QuestLog.record_climb("the_nose")
 	check("hardest grade yet" in QuestLog.tick_report("the_nose")[0].text, "the tick report calls the Nose your hardest grade")
 	var lines := QuestLog.talk_to("warren_harding")
-	check(QuestLog.is_completed("harding_summit") and Park.is_hub_unlocked("tuolumne_meadows"), "climbing the Nose opens Tuolumne Meadows")
-	check(lines.back().text.contains("Tuolumne"), "the reward line names the new area (%s)" % lines.back().text)
+	check(QuestLog.is_completed("harding_summit") and lines.size() > 0, "climbing the Nose finishes Harding's quest")
 	check(Guidebook.hardest_tick().id == "the_nose", "the Nose is the hardest tick")
 
 
 ## Every main-line quest tells you who to see next, so the story never
 ## stalls with nobody to talk to.
 func _check_hand_offs() -> void:
-	var order := MAIN_ORDER
-	for i in range(order.size() - 1):
-		var quest := QuestLog.get_quest(order[i])
-		var next := QuestLog.get_quest(order[i + 1])
-		if quest.giver == next.giver or quest.steps.back().get("target") == next.giver:
-			continue # the same person, or the last step already takes you there
-		var surname: String = QuestLog.get_character(next.giver).display_name.split(" ")[-1]
-		check(surname in " ".join(quest.outro), "%s's ending points you to %s" % [quest.id, surname])
+	for order: Array in [MAIN_ORDER, HIGH_ORDER]:
+		for i in range(order.size() - 1):
+			var quest := QuestLog.get_quest(order[i])
+			var next := QuestLog.get_quest(order[i + 1])
+			if quest.giver == next.giver or quest.steps.back().get("target") == next.giver:
+				continue # the same person, or the last step already takes you there
+			var surname: String = QuestLog.get_character(next.giver).display_name.split(" ")[-1]
+			check(surname in " ".join(quest.outro), "%s's ending points you to %s" % [quest.id, surname])
+	check("Muir" in " ".join(QuestLog.get_quest("robbins_roof").outro), "the roof's ending says the summer is for the high country")
+	check("Clark" in " ".join(QuestLog.get_quest("muir_glacier").outro), "Muir sends you back down to Clark")
 
 
 ## Side stories come in every chapter, not just the first.
@@ -536,6 +546,7 @@ func _play_side_stories() -> void:
 	# The journal names the side story that's holding up the main line.
 	QuestLog.start_new_game()
 	QuestLog.completed.append_array(MAIN_ORDER.slice(0, MAIN_ORDER.find("harding_summit")))
+	QuestLog.completed.append_array(HIGH_ORDER)
 	var hint: String = QuestLog.main_objective().objective
 	check("Tabuce" in hint and not "last page" in hint, "before the Nose, the journal sends you to Tabuce (%s)" % hint)
 
@@ -544,6 +555,7 @@ func _play_side_stories() -> void:
 func _play_last_page() -> void:
 	QuestLog.start_new_game()
 	QuestLog.completed.append_array(MAIN_ORDER.slice(0, MAIN_ORDER.find("clark_last_page")))
+	QuestLog.completed.append_array(HIGH_ORDER)
 	QuestLog.completed.append_array(["lebrado_villages", "lucy_basket"])
 	QuestLog.completed.append("clark_big_trees") # his side story would have come up long before the end
 	check(QuestLog.main_objective().objective.contains("Galen Clark"), "the journal sends you back to Clark at the end")

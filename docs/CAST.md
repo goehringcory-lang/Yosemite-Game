@@ -38,7 +38,7 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 
 ## The cast
 
-✦ = Native characters. Their looks, dialogue and Register entries have been through tribal review with the associated tribes. Anything new written for them gets the same review first, and carries `needs_tribal_review` until it has.
+✦ = Native characters. Their looks, dialogue and Register entries have been through tribal review with the associated tribes. New lines for them may be written without waiting on a review (Cory, 2026-12-16); see QUESTS.md for how.
 
 | Person | Years | Where | Gives |
 |---|---|---|---|
@@ -59,7 +59,7 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 | **Royal Robbins** | 1935–2017 | The Ahwahnee | Belay device, 2 cams, 2 quickdraws |
 | **Lucy Telles** ✦ | c. 1885–1955 | Yosemite Museum | Acorn cakes, a Register entry |
 | **John Salathé** | 1899–1992 | Camp 4 | 2 cams (hard steel) |
-| **Warren Harding** | 1924–2002 | El Capitan Meadow | Aiders, haul bag, the road to Tuolumne |
+| **Warren Harding** | 1924–2002 | El Capitan Meadow | Aiders, haul bag |
 | **Beverly Johnson** | 1947–1994 | El Capitan Meadow | 2 ascenders, portaledge |
 | **Maria Lebrado (Totuya)** ✦ | c. 1840–1931 | The meadow by the Ahwahnee | A Register entry |
 | **John Muir** | 1838–1914 | Cathedral Lakes trailhead | Ice axe, crampons, pine nuts, dry crusts recipe |
@@ -78,7 +78,7 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 ### Ahwahnee staff
 
 - **Lucien Marchand**, the Ahwahnee's head chef (1930s), invented like the Mountain Shop's two (`data/characters/staff/ahwahnee_chef.tres`). He works in the dining room (`scenes/story/content/ahwahnee_dining_room.tscn`) and gives one side story, *The Chef's Larder*: wild strawberries and wild mint for a tart, and in return he takes you out to the old black oak at the edge of the Tea Lawn, pulls back the wild grape that hangs over its trunk, and shows you a face carved into the bark.
-- **The carved oak** (`CarvedOak`, `scripts/objects/carved_oak.gd`; art by `tools/hubs/ahwahnee32/carved_tree.py`) is invented. The carving shows a face with long hair, no regalia, and the chef says plainly that he doesn't know who carved it or who it shows, and that the story belongs to the families whose valley this was first. Because it depicts a Native person, the carving, its description and the chef's lines about it are **pending tribal review**; until that review, it's a placeholder.
+- **The carved oak** (`CarvedOak`, `scripts/objects/carved_oak.gd`; art by `tools/hubs/ahwahnee32/carved_tree.py`) is invented. The carving shows a face with long hair, no regalia, and the chef says plainly that he doesn't know who carved it or who it shows, and that the story belongs to the families whose valley this was first. Because it depicts a Native person, the carving, its description and the chef's lines about it were approved by Cory on 2026-12-16.
 
 **Firefall Slab** is an invented route too: a stand-in for the many bolted friction climbs on the lower Glacier Point Apron, named for the Firefall that poured from the cliff above.
 
@@ -163,17 +163,20 @@ Gear arrives in the order the routes need it, and a quest can hand over gear as 
      — Free Climbing, 1973-78 —
 ★ 7  The East Face ......... Beverly Johnson, El Cap Meadow ... 5.11c food, then TICK Astroman (Washington Column) → 2 ascenders, portaledge
 ★ 8  Separate Reality ...... Beverly Johnson .................. 5.12a TICK Separate Reality (the west-end roof crack) → 2 cams (the new kind)
-     — The Nose, Free —
-★ 9  The Nose .............. Harding, El Capitan Meadow ....... 5.13  acorn cakes → aiders; food → haul bag; 20 acorns stored;
-                              (free)  then TICK The Nose, free → the road to Tuolumne
-★ 10 Cathedral Peak ........ Muir, Tuolumne ................... 5.6   TICK Cathedral Peak → ice axe, crampons
-★ 11 Living Ice ............ Muir ............................ ice   TICK Lyell Glacier
+     — The high country, the first summer (Muir takes anyone who has climbed the Spire; the Spire
+       gives the way to Tuolumne) —
+★ 9  Cathedral Peak ........ Muir, Tuolumne ................... 5.6   TICK Cathedral Peak → ice axe, crampons
+★ 10 Living Ice ............ Muir ............................ ice   TICK Lyell Glacier
+     (and Clark's Guardian's Rounds of the five High Sierra Camps, after Cathedral Peak)
+     — The Nose, Free: the fall, and the last tick —
+★ 11 The Nose .............. Harding, El Capitan Meadow ....... 5.13  acorn cakes → aiders; food → haul bag; 20 acorns stored;
+                              (free)  then TICK The Nose, free
    Trunk beats (Clark's, not on the tick list; StoryTree.TRUNK):
    · Asking After the Guardian  after the Apron: ask Lamon, Jennie Curry and Enid Michael what they saw → dried apples;
                                 Clark names the four branches (walls, plants and animals, the camera, nights out)
    · Under the Arches ......... after What Grows Under the Giants and the Nose: look at the gap in the talus, don't go in
                                 → pilot bread; Clark says the cave waits on the book, the press and the high camps
-★ 12 The Last Page ......... Clark: after Lucy Telles's and Maria Lebrado's stories → you write the last page
+★ 12 The Last Page ......... Clark: after the Nose, the ice, and Lucy Telles's and Maria Lebrado's stories → you write the last page
                               (pick one of four entries, or leave it blank; it's saved and shown in the journal)
                               → Clark leafs back through the book, and the season turns
 ★ 13 The Lost Guardian ..... Clark: after the last page is written AND The Full Press (the press book, below)
@@ -416,8 +419,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 ## Before release
 
 - **Tribal review** is done for Tenaya, Tabuce, Lucy Telles, Maria Lebrado, and Carrie Bethel (their looks, dialogue, the acorn and pine nut practices, and the Register entries about Ahwahnee and the village sites), for the side stories that describe Native life (Hodges's *Bear Season*, Muir's *A Fire at Soda Springs*), and for the Indian Village, the Museum's weavers panel and the Ahwahnee's patterns.
-- **Pending tribal review:** the carved oak on the Ahwahnee's Tea Lawn (its art, its description, and Chef Marchand's lines about it in *The Chef's Larder*). It's invented, and it depicts a Native person, so it needs the same review as the Native characters before it ships.
-- **Still to write with the tribes:** what those five say in the finale at the mirror (`GuardianMirror`, still a placeholder line), and whether they're part of that scene.
+- **Approved by Cory (2026-12-16):** the carved oak on the Ahwahnee's Tea Lawn (its art, its description, and Chef Marchand's lines about it in *The Chef's Larder*), and the five in the finale at the mirror: the narrator names the ones the player has met (`GuardianMirror.native_keepers_line`), and nothing is put in their mouths. Nothing else is waiting on review.
 - **Verify** every character's `sources`, and fill in the blank dates (Degnan, McCauley, Tabuce).
 - **Verify the side-story Register notes:** Clark in the Mariposa Grove (1857) and the start of prescribed fire in the groves (early 1970s); Enid Michael's start as a ranger-naturalist (1921) and her Yosemite Nature Notes; bear feeding shows (1920s to 1940) and the date of the last Yosemite grizzly (usually given as 1895); the Yosemite Valley Railroad (1907 to 1945, year-round to El Portal); Muir and Robert Underwood Johnson at Soda Springs (1889); the tin cup, tea, and dried bread Muir is said to have carried.
 - **Permission:** Royal Robbins's family (he died in 2017).

@@ -28,6 +28,34 @@ void fragment() {
 	float drift = TIME * (0.35 + wind_strength * (1.0 - UV.y));
 	float plume = sin(cell.x * 0.24 - drift + sin(cell.y * 0.31 + TIME * 1.9));
 	float billow = smoothstep(-0.65, 0.85, plume + sin(cell.y * 0.18 + TIME * 1.2));
-	COLOR.a *= mix(0.55, 1.0, billow);
-	COLOR.rgb += sun_light * (0.12 + billow * 0.32);
+	// How deep in the cloud this is, 0 at its rim to 1 at its heart: the
+	// painted shape is one flat cream, so the body comes from here. Taken
+	// at three reaches, in whole art pixels, so the steps stay crisp.
+	vec2 px = 1.0 / vec2(size);
+	float core = 0.0;
+	for (int r = 0; r < 3; r++) {
+		float reach = 4.0 + 6.0 * float(r);
+		float ring = 0.0;
+		for (int i = 0; i < 4; i++) {
+			float a = float(i) * 1.5708 + 0.4;
+			ring += texture(TEXTURE, UV + vec2(cos(a), sin(a)) * reach * px).a;
+		}
+		core += ring * 0.25 / 3.0;
+	}
+	// a pixel-art cloud: a few tones, bright where the sun reaches the
+	// billows' tops, bluer and cooler deep in and low down in its own shade
+	float tone = clamp(0.36 + 0.62 * billow - 0.42 * core * (0.4 + UV.y) + 0.2 * (0.5 - UV.y), 0.0, 1.0);
+	tone = floor(tone * 4.0 + 0.5) / 4.0;
+	vec3 shade = vec3(0.58, 0.74, 0.92);
+	vec3 lit = vec3(1.0, 0.995, 0.97);
+	vec3 body = COLOR.rgb * mix(shade, lit, tone);
+	COLOR.rgb = body + sun_light * (0.05 + tone * 0.12);
+	// thin at the rim, dense at the heart, with an ordered dither between so
+	// the cloud fades out in pixels rather than ending on an outline
+	float bayer = fract(dot(mod(cell, vec2(2.0)), vec2(0.5, 0.25)) * 2.0 + 0.125);
+	float body_a = mix(0.35, 1.0, smoothstep(0.15, 0.85, core));
+	COLOR.a *= body_a * mix(0.7, 1.0, billow);
+	if (core < 0.5 && bayer > core * 2.0 + 0.2) {
+		COLOR.a *= 0.4;
+	}
 }

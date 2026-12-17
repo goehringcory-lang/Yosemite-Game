@@ -151,6 +151,8 @@ const DAY_MINUTES := 480
 const HOUR_CAP := 0.02
 ## The cap never goes under this.
 const CAP_MIN := 0.5
+## A cold night on the wall only refills the tank this far.
+const COLD_NIGHT_CAP := 0.8
 
 # ------------------------------------------------------------------ water and weather
 

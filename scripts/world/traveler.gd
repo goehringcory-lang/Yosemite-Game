@@ -88,7 +88,7 @@ func arrive(seg: Dictionary, f: float, now: float) -> void:
 		var at: Array = Travelers.point_along(_points, _along)
 		_place(at[0])
 		if at[1] != Vector2.ZERO:
-			_face(at[1])
+			_face_walking(at[1])
 		var mules := get_node_or_null("MuleString") as MuleString
 		if mules:
 			mules.lay_back(_points, _along, _find_region())
@@ -191,7 +191,7 @@ func _walk(delta: float) -> void:
 	var at: Array = Travelers.point_along(_points, _along)
 	_move_to(at[0], delta)
 	if at[1] != Vector2.ZERO:
-		_face(at[1])
+		_face_walking(at[1])
 	_walk_time += delta
 	_update_frame(true)
 
@@ -206,7 +206,7 @@ func _stand_about(delta: float) -> void:
 			_face_stop()
 		return
 	_move_to(here + to_stand.limit_length(STEP_SPEED * delta), delta)
-	_face(to_stand)
+	_face_walking(to_stand)
 	_walk_time += delta
 	_update_frame(true)
 

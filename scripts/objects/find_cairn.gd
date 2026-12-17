@@ -88,4 +88,5 @@ func get_prompt() -> String:
 
 
 func interact(_player: Player) -> void:
+	Sound.play("cairn", 0.0, 0.05)
 	get_tree().call_group("hud", "show_message", LINES[absi(hash(name)) % LINES.size()])

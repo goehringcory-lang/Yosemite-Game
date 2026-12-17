@@ -201,6 +201,8 @@ func test_music() -> void:
 	Sound._duck_hold = 0.0
 	Sound._duck = 1.0
 	Sound._music.stop()
+	Sound._music_out.stop()
+	Sound._out_level = 0.0
 	Sound._music_window = ""
 	Sound._music_wait = 0.0
 	Sound._update_music(0.05)
@@ -222,6 +224,8 @@ func test_music() -> void:
 	check(Sound.area_piece(Sound.SEASON_MUSIC[GameClock.season]) == "music_high", "high-country mornings have their own piece")
 	check(Sound.area_piece(Sound.NIGHT_MUSIC) == Sound.NIGHT_MUSIC, "but not their nights")
 	Sound._music.stop()
+	Sound._music_out.stop()
+	Sound._out_level = 0.0
 	Sound._music_window = ""
 	Sound._music_wait = 0.0
 	Sound._update_music(0.05)
@@ -231,6 +235,32 @@ func test_music() -> void:
 	for i in 30:
 		Sound._update_music(0.1)
 	check(Sound._music.playing and Sound._music_id == "music_high" and Sound._music.volume_linear > 0.9, "walking out of the high country doesn't cut it off")
+	# a new time of day crossfades: the old piece goes out as the new one
+	# comes in, with no silence between
+	Sound._music_out.stop()
+	Sound._out_level = 0.0
+	var before := Sound._music
+	var old_id: String = Sound._music_id
+	GameClock.minutes = 21 * 60
+	Sound._update_music(0.1)
+	check(Sound._music != before and Sound._music.playing and before.playing, "a new time of day starts its piece while the old one fades out")
+	check(Sound._music_id == Sound.NIGHT_MUSIC and Sound._music_id != old_id, "and it is the night's (%s)" % Sound._music_id)
+	for i in 5:
+		Sound._update_music(0.1)
+	check(Sound._music.volume_linear > 0.0 and before.volume_linear > 0.0, "both are heard during the handover")
+	for i in 40:
+		Sound._update_music(0.1)
+	check(not before.playing and Sound._music.volume_linear > 0.9, "the old one is gone and the new one is full")
+	GameClock.minutes = 10 * 60
+	Sound._music.stop()
+	Sound._music_out.stop()
+	Sound._out_level = 0.0
+	Sound._music_window = ""
+	Sound._music_wait = 0.0
+	Sound._update_music(0.05)
+	Sound._update_music(0.05)
+	for i in 20:
+		Sound._update_music(0.1)
 	# a camp's evening
 	world._enter_region("yosemite_village", "arrival")
 	await get_tree().process_frame

@@ -18,6 +18,7 @@ const WINDOW_SIZES := [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 
 	Vector2i(3440, 1440), Vector2i(1280, 800), Vector2i(960, 540)]
 
 var failures := 0
+var _shots := 0
 var world: Node
 
 
@@ -34,6 +35,18 @@ func fits(where: String) -> void:
 	check(problems.is_empty(), "%s stays on screen" % where)
 	for line in problems:
 		print("      " + line)
+	_shoot(where)
+
+
+## UI_FIT_SHOTS=/some/folder (with a window) saves a picture of each screen
+## as it is checked, to look over what the scanner can't see: letters cut off
+## inside a box, drawn text, crowding.
+func _shoot(where: String) -> void:
+	var dir := OS.get_environment("UI_FIT_SHOTS")
+	if dir == "" or DisplayServer.get_name() == "headless":
+		return
+	_shots += 1
+	get_viewport().get_texture().get_image().save_png("%s/%03d_%s.png" % [dir, _shots, where.to_snake_case().validate_filename().left(60)])
 
 
 func _frames(n: int) -> void:
@@ -51,19 +64,12 @@ func _ready() -> void:
 	world = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	await _frames(4)
-	await test_scanner()
-	await test_hud()
-	await test_pause()
-	await test_journal()
-	await test_dialogue()
-	await test_day_summary()
-	await test_map()
-	await test_lessons()
-	await test_toasts()
-	await test_album()
-	await test_report_and_camera()
-	await test_title()
-	await test_windows()
+	# UI_FIT_ONLY=pause,journal runs just those parts (while working on one)
+	var only := OS.get_environment("UI_FIT_ONLY").split(",", false)
+	for part: String in ["scanner", "hud", "pause", "journal", "dialogue", "day_summary", "park_guide", "map", "lessons",
+			"toasts", "album", "report_and_camera", "title", "windows"]:
+		if only.is_empty() or part in only:
+			await call("test_" + part)
 	SaveManager.delete_save()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -185,6 +191,9 @@ func test_dialogue() -> void:
 	box = DialogueBox.open(self)
 	box.choose("Your pack is worth 701 in trade here. What do you want?", goods, "Marty Kessler", pics, shop_cards, 9)
 	box.reveal_all()
+	# the box gives up a row a frame until it fits (and, at the bigger text
+	# sizes, draws a tall card's words a step smaller)
+	await _frames(12)
 	await fits("a shop of twelve long names")
 	box.close()
 
@@ -208,6 +217,24 @@ func test_day_summary() -> void:
 	page.queue_free()
 	log.free()
 	await _frames(2)
+
+
+## Every season's Yosemite Guide, every page (the happenings page is the
+## longest in spring and winter).
+func test_park_guide() -> void:
+	var was := [GameClock.season, GameClock.day]
+	for season in 4:
+		GameClock.season = season
+		GameClock.day = 1
+		var view := GuideView.open(world.player, ParkGuide.issue())
+		await _frames(3)
+		for page in view.page_count():
+			view.show_page(page)
+			await fits("the %s Yosemite Guide, page %d" % [GameClock.SEASON_NAMES[season], page + 1])
+		view.close()
+		await _frames(10)
+	GameClock.season = was[0]
+	GameClock.day = was[1]
 
 
 func test_map() -> void:

@@ -104,6 +104,8 @@ func register(id: String, announce := true) -> bool:
 		return false
 	known[id] = true
 	registered.emit(id)
+	if known.size() >= 2 and Lessons.current() == "":
+		Lessons.begin("trips") # a second place found: now you can go between them
 	if announce:
 		get_tree().call_group("hud", "show_message", "Trailhead found: %s (%d of %d). Plan trips from any trailhead sign or map kiosk." % [_by_id[id].name, count_known(), total()])
 		Sound.play("story_sting", -8.0, 0.0)
@@ -178,6 +180,7 @@ func travel_to(id: String) -> bool:
 		get_tree().call_group("hud", "show_message", "It's too late to set out for %s tonight." % point.name)
 		return false
 	var info := {"title": trip.via if trip.via != "" else point.name, "miles": trip.miles, "on_foot": trip.on_foot, "shuttle": trip.get("shuttle", false)}
+	Lessons.did("trips", "go")
 	await world.go_to_region(point.region, point.spawn, trip.minutes, info)
 	return true
 

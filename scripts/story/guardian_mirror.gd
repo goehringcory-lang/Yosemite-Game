@@ -46,7 +46,11 @@ const SHORT := {
 	"ansel_muir_trail": "the John Muir Trail mailed to Washington, unsigned",
 	"hodges_through_hike": "the walker on Donohue Pass at sunrise",
 }
-## What they say, in order: [character id, line]. An empty id is the narrator.
+## In GATHERING, where the narrator names the Native keepers you've met.
+const NATIVE_KEEPERS := "native_keepers"
+const NATIVE_CAST: Array[String] = ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]
+## What they say, in order: [character id, line]. An empty id is the narrator,
+## and NATIVE_KEEPERS is the narrator naming the Native keepers.
 const GATHERING := [
 	["galen_clark", "It was you. It was you all along."],
 	["james_lamon", "Moved in right beside the Guardian's camp the very first night. I ought to have said something."],
@@ -74,7 +78,7 @@ const GATHERING := [
 	["cobble", "Fourteen years I held that torch for Megatron. Then I handed it to you. Best trade I ever made, and I've traded for a lot of King Cobra."],
 	["nic_fiore", "Where do the beginners ski? I asked that in 1947. Now I know: they start anywhere, and some of them end up here."],
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],
-	["", "[Placeholder pending tribal review: what Tenaya, Tabuce, Lucy Telles, Maria Lebrado and Carrie Bethel say here, and whether they are part of this scene.]"],
+	[NATIVE_KEEPERS, ""],
 	["galen_clark", "Every one of us kept this valley for a while, and every one of us was afraid there'd be nobody after. We were all looking for the Guardian, and the whole time you were the one doing the looking."],
 	["galen_clark", "You had to do all of it to find this out. None of it was ever a test. It was the work, and the work is what a Guardian is. Who hung that glass, I can't tell you. Somebody who knew the job better than I did."],
 ]
@@ -186,11 +190,34 @@ static func has_met(character_id: String) -> bool:
 		or int(Friendship.points.get(character_id, 0)) > 0 or Friendship.talked.has(character_id)
 
 
+## The narrator names the Native keepers the player has met, by name only:
+## nothing is put in their mouths (approved by Cory, 2026-12-16).
+static func native_keepers_line() -> String:
+	var names: Array[String] = []
+	for id: String in NATIVE_CAST:
+		if has_met(id):
+			var character := QuestLog.get_character(id)
+			names.append(character.display_name if character else id)
+	if names.is_empty():
+		return ""
+	var who := names[0]
+	if names.size() == 2:
+		who = "%s and %s" % names
+	elif names.size() > 2:
+		who = ", ".join(PackedStringArray(names.slice(0, -1))) + " and " + names[-1]
+	return "%s %s here too, who kept this valley longest of all." % [who, "is" if names.size() == 1 else "are"]
+
+
 ## GATHERING as lines for a DialogueBox, each under its speaker's name: Clark,
 ## the narrator, and everyone else the player has met.
 static func gathering_lines() -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	for entry: Array in GATHERING:
+		if entry[0] == NATIVE_KEEPERS:
+			var native_line := native_keepers_line()
+			if native_line != "":
+				lines.append({"speaker": "", "text": native_line})
+			continue
 		if not has_met(entry[0]):
 			continue
 		var character := QuestLog.get_character(entry[0])

@@ -39,6 +39,12 @@ func _ready() -> void:
 			check(kb.length() <= 44 and pad.length() <= 44, "%s/%s fits the card (%d)" % [id, s.id, kb.length()])
 			check(not ("—" in kb or "–" in kb), "%s/%s has no dashes" % [id, s.id])
 
+	# the world's own dark-evening card would cut into these (no lamp yet)
+	Lessons.learn("dark")
+	Lessons.learn("headlamp")
+	Lessons.learn("trips")
+	Lessons.learn("camp")
+
 	# the card, step by step
 	check(Lessons.begin("fishing"), "the first cast starts the fishing lesson")
 	check(Lessons.current() == "fishing", "and it's the one under way")
@@ -270,6 +276,20 @@ func _ready() -> void:
 	check(Lessons.learned == learned, "and a save brings them back")
 	Lessons.load_data({})
 	check(Lessons.learned.is_empty(), "a save from before lessons has them all to learn")
+
+	# the headlamp lessons: the dark-evening card says how to earn one, and the
+	# lamp's first click-on is the whole "headlamp" lesson
+	Lessons.start_new_game()
+	check(Lessons.LESSONS.has("dark") and Lessons.LESSONS.has("headlamp"), "the headlamp lessons exist")
+	check(Lessons.begin("dark"), "a first dark evening without a lamp starts the dark card")
+	await _frames(3)
+	check(Lessons.step() == "look", "it points at the logbook")
+	check("Headlamp" in Lessons.text_for("dark", "look"), "and says what to earn")
+	Lessons.stop("dark")
+	Lessons.learn("dark")
+	check(Lessons.begin("headlamp"), "the lamp's first put-on starts its card")
+	Lessons.did("headlamp", "on")
+	check(Lessons.knows("headlamp"), "the click is the whole lesson")
 
 	# the Replay row saved the settings: put back the defaults for the next test
 	Settings.prompts = Settings.Prompts.AUTO

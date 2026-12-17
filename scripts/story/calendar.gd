@@ -90,6 +90,8 @@ const SKY_SHOWS := {
 
 ## id -> how you heard ("from Enid Michael", "posted on the Camp 4 board").
 var known: Dictionary = {}
+## The Yosemite Guides you've read (ParkGuide): "year:season" -> true.
+var guide_read: Dictionary = {}
 
 var _quiet := false
 var _entries: Array[Dictionary] = []
@@ -105,6 +107,7 @@ func _ready() -> void:
 
 func start_new_game() -> void:
 	known = {}
+	guide_read = {}
 	changed.emit()
 
 
@@ -583,6 +586,8 @@ func reminders() -> PackedStringArray:
 				elif starts:
 					later.append("%s %s today." % [entry.name, _opens_word(verb, _is_plural(entry))])
 	out.append_array(later)
+	if today_d == 1 and not has_read_guide():
+		out.insert(0, "The %s Yosemite Guide is out: racks by the boards at Camp 4, Tuolumne and Wawona." % GameClock.SEASON_NAMES[today_s])
 	return out.slice(0, 2)
 
 
@@ -619,12 +624,29 @@ func _hud(text: String) -> void:
 		tree.call_group("hud", "show_message", text)
 
 
+## Marks this season's Yosemite Guide read (ParkGuide.read).
+func read_guide() -> void:
+	guide_read[_guide_key()] = true
+	changed.emit()
+
+
+func has_read_guide() -> bool:
+	return guide_read.has(_guide_key())
+
+
+func _guide_key() -> String:
+	return "%d:%d" % [GameClock.year, GameClock.season]
+
+
 func save_data() -> Dictionary:
-	return {"known": known}
+	return {"known": known, "guide_read": guide_read.keys()}
 
 
 func load_data(data: Dictionary) -> void:
 	known = {}
+	guide_read = {}
+	for key in data.get("guide_read", []):
+		guide_read[str(key)] = true
 	var saved: Dictionary = data.get("known", {})
 	for key in saved:
 		known[str(key)] = str(saved[key])

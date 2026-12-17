@@ -167,17 +167,43 @@ static func doubted(session: ClimbSession, p: V2Piece) -> bool:
 	return false
 
 
-## The pitch's chances to protect (heights, sorted), worked out once per
-## wall and kept in the effort note.
+## The heights (sorted) of the chances to protect that you could still take
+## with what's on the harness: a bolt or pin while there's a draw or sling to
+## clip it with, a crack a cam or nut you still carry fits, a horn while
+## there's a sling for it. A chance nothing on the rack protects isn't one
+## you skipped, so it's nothing to fear (and a leader out of gear climbs on
+## to the anchor: the long fall is its own price). The wall's chances are
+## worked out once per pitch and kept in the effort note; the answer is kept
+## until the rack changes.
 static func pro_heights(session: ClimbSession) -> Array:
 	var n := session.note(&"effort")
 	var key := "%s:%d" % [session.route_id, session.pitch]
-	if n.get("pro_key", "") != key or not n.has("pro_ys"):
-		var ys: Array = []
-		for y: float in WallCheck.protection_heights(session.wall):
-			ys.append(y)
-		n["pro_ys"] = ys
+	if n.get("pro_key", "") != key or not n.has("pro_all"):
+		n["pro_all"] = WallCheck.protection_chances(session.wall)
 		n["pro_key"] = key
+		n.erase("pro_rack")
+	var rack := session.rack
+	var sig := ""
+	if rack:
+		for it in rack.items:
+			sig += "%s:%d," % [it.get("id", ""), int(it.get("count", 0))]
+	if n.get("pro_rack", "") != sig or not n.has("pro_ys"):
+		var draws := rack.count("quickdraw") if rack else 0
+		var slings := rack.count("sling") if rack else 0
+		var ys: Array = []
+		for c: Dictionary in n["pro_all"]:
+			var usable := false
+			match str(c.kind):
+				"bolt", "pin":
+					usable = draws + slings > 0
+				"horn":
+					usable = slings > 0
+				"crack":
+					usable = TradGear.rack_fits(rack, float(c.width))
+			if usable:
+				ys.append(float(c.y))
+		n["pro_ys"] = ys
+		n["pro_rack"] = sig
 	return n["pro_ys"]
 
 

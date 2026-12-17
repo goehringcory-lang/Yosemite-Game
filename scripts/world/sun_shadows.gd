@@ -195,7 +195,9 @@ func _process(delta: float) -> void:
 		if _entities_dirty or _force_scan_in <= 0.0:
 			_entities_dirty = false
 			_force_scan_in = 12.0
-			_scan()
+			_start_scan()
+	if not _scan_job.is_empty():
+		_scan_step(_scan_job_until())
 	var vp := get_viewport()
 	var camera := vp.get_camera_2d()
 	_view = _view_rect_for(vp, camera)
@@ -316,16 +318,65 @@ func _lean_toward(toward: Vector2, degrees: float) -> Vector2:
 
 
 func _scan() -> void:
-	_casters.clear()
-	if region.entities:
-		_collect(region.entities)
+	_start_scan()
+	_scan_step(1 << 62)
+
+
+## Where the work of a scan stands while it is spread over frames: the trees
+## still to look through, and the casters still to place. A big area's scan
+## was one 10-20 ms frame (more the first time, hooking up each still caster).
+var _scan_job := {}
+var _placed_next := {}
+const SCAN_SLICE_USEC := 2500
+
+
+func _start_scan() -> void:
+	_scan_job = {"stack": [region.entities] if region.entities else [], "found": [] as Array[CanvasItem], "at": 0, "placed": {}, "phase": 0}
+	_scan_job["movers"] = [] as Array[CanvasItem]
+	_scan_job["still"] = [] as Array[CanvasItem]
+
+
+## The clock a scan step may run to: slow while the player is walking about
+## the area it's for or beside it, all at once the first time for the area
+## the player stands in (its shadows are wanted at once).
+func _scan_job_until() -> int:
+	if _placed.is_empty():
+		var world := get_tree().get_first_node_in_group("world")
+		if world and world.get("region") == region:
+			return 1 << 62
+	return Time.get_ticks_usec() + SCAN_SLICE_USEC
+
+
+## Works the scan until the clock passes [param until] (usec).
+func _scan_step(until: int) -> void:
+	var job := _scan_job
+	if job.is_empty() or region == null:
+		_scan_job = {}
+		return
+	if job.phase == 0:
+		var stack: Array = job.stack
+		var found: Array[CanvasItem] = job.found
+		while not stack.is_empty():
+			var node: Node = stack.pop_back()
+			if not is_instance_valid(node):
+				continue
+			_collect_into(node, found, stack)
+			if Time.get_ticks_usec() >= until and not stack.is_empty():
+				return
+		job.phase = 1
+		_casters = found
 	var reg_xform := region.get_global_transform()
 	var reg_identity := reg_xform == Transform2D.IDENTITY
 	var to_region := Transform2D.IDENTITY if reg_identity else reg_xform.affine_inverse()
-	var placed := {}
-	_movers.clear()
-	_still.clear()
-	for caster in _casters:
+	var placed: Dictionary = job.placed
+	var movers: Array[CanvasItem] = job.movers
+	var still: Array[CanvasItem] = job.still
+	var n: int = job.at
+	while n < _casters.size():
+		var caster := _casters[n]
+		n += 1
+		if not is_instance_valid(caster):
+			continue
 		var id := caster.get_instance_id()
 		var at := caster.get_global_transform() if reg_identity else to_region * caster.get_global_transform()
 		placed[id] = at
@@ -336,23 +387,30 @@ func _scan() -> void:
 			is_mover = _moves(caster)
 			_moves_cache[id] = is_mover
 		if is_mover or caster.has_meta("shadow_moves") or (_placed.has(id) and _placed[id] != at):
-			_movers.append(caster)
-			continue
-		_still.append(caster)
-		if not _placed.has(id):
-			# a still caster for the first time: paint again when it changes
-			if not caster.is_connected("visibility_changed", _changed):
-				caster.connect("visibility_changed", _changed)
-			if not caster.is_connected("tree_exiting", _changed):
-				caster.connect("tree_exiting", _changed)
-			if caster.has_signal("texture_changed"):
-				var cb := _animated.bind(caster)
-				if not caster.is_connected("texture_changed", cb):
-					caster.connect("texture_changed", cb, CONNECT_ONE_SHOT)
-			if caster.has_signal("frame_changed"):
-				var cb := _animated.bind(caster)
-				if not caster.is_connected("frame_changed", cb):
-					caster.connect("frame_changed", cb, CONNECT_ONE_SHOT)
+			movers.append(caster)
+		else:
+			still.append(caster)
+			if not _placed.has(id):
+				# a still caster for the first time: paint again when it changes
+				if not caster.is_connected("visibility_changed", _changed):
+					caster.connect("visibility_changed", _changed)
+				if not caster.is_connected("tree_exiting", _changed):
+					caster.connect("tree_exiting", _changed)
+				if caster.has_signal("texture_changed"):
+					var cb := _animated.bind(caster)
+					if not caster.is_connected("texture_changed", cb):
+						caster.connect("texture_changed", cb, CONNECT_ONE_SHOT)
+				if caster.has_signal("frame_changed"):
+					var cb := _animated.bind(caster)
+					if not caster.is_connected("frame_changed", cb):
+						caster.connect("frame_changed", cb, CONNECT_ONE_SHOT)
+		if n % 64 == 0 and Time.get_ticks_usec() >= until:
+			job.at = n
+			return
+	_scan_job = {}
+	_movers = movers
+	_still = still
+	_placed_next = placed
 	# Paint the still ones again only when they've changed: one came or
 	# went, or one moved (and so is a mover now). A change nothing
 	# announced (a flip) shows the next time they're painted.
@@ -365,7 +423,7 @@ func _scan() -> void:
 		_still_ids = ids
 		_rebuild_still_grid(to_region, reg_identity)
 		_dirty = true
-	_placed = placed
+	_placed = _placed_next
 	if _upright_tex.size() > _casters.size() * 3 + 512:
 		_upright_tex.clear()
 		_upright_ok.clear()
@@ -401,29 +459,36 @@ func _moves(caster: CanvasItem) -> bool:
 	return false
 
 
-func _collect(node: Node) -> void:
-	for i in node.get_child_count():
-		var child := node.get_child(i)
-		if child is Sprite2D:
-			var sprite := child as Sprite2D
+## One node of the walk for [method _scan_step]: the entities' children in
+## order, a plain canvas item's children where it stands (as [method _collect]
+## goes), a caster into [param found].
+func _collect_into(node: Node, found: Array[CanvasItem], stack: Array) -> void:
+	var expand := node == region.entities
+	if not expand:
+		if node is Sprite2D:
+			var sprite := node as Sprite2D
 			var tex := sprite.texture
 			if tex == null:
-				continue
+				return
 			var id := sprite.get_instance_id()
 			if _upright_tex.get(id) == tex:
 				if _upright_ok[id]:
-					_casters.append(sprite)
+					found.append(sprite)
 			else:
 				var ok := _is_upright(sprite)
 				_upright_tex[id] = tex
 				_upright_ok[id] = ok
 				if ok:
-					_casters.append(sprite)
-		elif child is AnimatedSprite2D:
-			if _is_upright(child):
-				_casters.append(child)
-		elif child is CanvasItem and child.get_child_count() > 0:
-			_collect(child)
+					found.append(sprite)
+			return
+		if node is AnimatedSprite2D:
+			if _is_upright(node as CanvasItem):
+				found.append(node as CanvasItem)
+			return
+		expand = node is CanvasItem and node.get_child_count() > 0
+	if expand:
+		for i in range(node.get_child_count() - 1, -1, -1):
+			stack.append(node.get_child(i))
 
 
 ## A sprite standing on its node's origin: its art sits above the origin,

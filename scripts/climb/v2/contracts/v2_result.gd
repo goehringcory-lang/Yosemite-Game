@@ -22,6 +22,13 @@ var back_clips := 0
 ## Every piece the leader placed: {gear_id, quality, grade (the partner's word)}.
 var placements: Array[Dictionary] = []
 var food_eaten: Array[String] = []
+## How it ended: "top", "retreat" (you chose to come down), "spent" (out of
+## gas with nothing to eat, lowered off), "night" (the 2 AM curfew),
+## "lightning" (a high-country storm), "no_meal" (a night on the wall with no
+## real meal to eat).
+var reason: StringName = &""
+## Each night on the wall: {night, place, meal, cold}.
+var nights: Array[Dictionary] = []
 
 
 func to_dict() -> Dictionary:
@@ -29,7 +36,8 @@ func to_dict() -> Dictionary:
 		"falls": falls, "aid_moves": aid_moves, "perfect_cruxes": perfect_cruxes,
 		"slipped_cruxes": slipped_cruxes, "nights_spent": nights_spent,
 		"pitches_done": pitches_done, "moves": moves, "clips": clips, "back_clips": back_clips,
-		"placements": placements.duplicate(true), "food_eaten": food_eaten.duplicate()}
+		"placements": placements.duplicate(true), "food_eaten": food_eaten.duplicate(),
+		"reason": String(reason), "nights": nights.duplicate(true)}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -39,3 +47,5 @@ func load_dict(d: Dictionary) -> void:
 	success = bool(d.get("success", false))
 	placements.assign(d.get("placements", []))
 	food_eaten.assign(d.get("food_eaten", []))
+	reason = StringName(str(d.get("reason", "")))
+	nights.assign(d.get("nights", []))

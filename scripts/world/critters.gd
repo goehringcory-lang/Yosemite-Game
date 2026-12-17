@@ -238,6 +238,13 @@ var _last_region: Node
 var _had_any := false
 
 
+## A bird in the air gathers speed over TAKEOFF_TIME seconds from this
+## fraction of it; a squirrel gets up to its run over SQUIRREL_RAMP seconds.
+const TAKEOFF_FLOOR := 0.3
+const TAKEOFF_TIME := 0.35
+const SQUIRREL_RAMP := 0.18
+
+
 func _ready() -> void:
 	z_index = 4
 	_rng.randomize()
@@ -999,7 +1006,9 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 				bird.pecked = 0.35
 				bird.time = _rng.randf_range(0.9, 1.6)
 		"fly":
-			bird.pos += bird.vel * delta
+			# off the ground it gathers speed over a moment (flap), not at once
+			bird.air = float(bird.get("air", 0.0)) + delta
+			bird.pos += bird.vel * delta * clampf(TAKEOFF_FLOOR + bird.air / TAKEOFF_TIME * (1.0 - TAKEOFF_FLOOR), TAKEOFF_FLOOR, 1.0)
 			bird.vel.y -= 60.0 * delta * (0.25 if info.get("habit", "") == "water" else 1.0)
 
 
@@ -1099,6 +1108,7 @@ func _take_off(bird: Dictionary, player: Vector2, loud := true, low := false) ->
 	bird.pos.y -= float(bird.get("alt", 0.0))
 	bird.alt = 0.0
 	bird.state = "fly"
+	bird.air = 0.0
 	var away: Vector2 = (bird.pos - player).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT
@@ -1111,6 +1121,7 @@ func _take_off(bird: Dictionary, player: Vector2, loud := true, low := false) ->
 	for other in _birds:
 		if other != bird and not other.state in ["fly", "arrive", "dive"] and other.kind == bird.kind and other.pos.distance_to(bird.pos) < 48.0:
 			other.state = "fly"
+			other.air = -_rng.randf_range(0.0, 0.12) # a beat behind the first
 			other.vel = (bird.vel.rotated(_rng.randf_range(-0.4, 0.4))) * _rng.randf_range(0.9, 1.1)
 			other.facing = bird.facing
 	if loud:
@@ -1175,6 +1186,7 @@ func _update_squirrel(squirrel: Dictionary, delta: float, player: Vector2, activ
 					if ok and to.distance_to(player) > flee + 10.0:
 						squirrel.state = "run"
 						squirrel.vel = step.normalized() * SQUIRREL_RUN
+						squirrel.go = 0.0
 						squirrel.time = step.length() / SQUIRREL_RUN
 						squirrel.facing = 1 if step.x >= 0.0 else -1
 						return
@@ -1187,8 +1199,11 @@ func _update_squirrel(squirrel: Dictionary, delta: float, player: Vector2, activ
 				squirrel.state = "sit"
 				squirrel.time = 1.0
 				return
-			squirrel.pos = next
-			squirrel.steps += delta
+			# gets up to a run over a moment, not in one frame
+			squirrel.go = float(squirrel.get("go", 0.0)) + delta
+			var ramp := clampf(0.35 + squirrel.go / SQUIRREL_RAMP * 0.65, 0.35, 1.0)
+			squirrel.pos += squirrel.vel * delta * ramp
+			squirrel.steps += delta * ramp
 			if squirrel.state == "run":
 				if near < flee:
 					_squirrel_flee(squirrel, player)
@@ -1228,6 +1243,7 @@ func _squirrel_flee(squirrel: Dictionary, player: Vector2) -> void:
 		if squirrel.has("tree"):
 			away = (squirrel.tree - squirrel.pos).normalized()
 	squirrel.vel = away * SQUIRREL_FLEE_SPEED
+	squirrel.go = 0.0
 	squirrel.facing = 1 if away.x >= 0.0 else -1
 	# a burrower only has a body length or two to go
 	squirrel.time = _rng.randf_range(0.3, 0.5)

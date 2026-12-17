@@ -188,7 +188,7 @@ These people lived from before 1851 through the 1990s, and the gear they used ch
 
 ## Cultural review & rights
 
-- **Tribal consultation.** Before any Native story, character, food practice, or place name ships, it should be reviewed by the associated tribes. The NPS tribal liaison is a good first contact. Until then, their dialogue is placeholder text marked `TRIBAL REVIEW NEEDED`. The game's current Native content has been through this review; only the finale's lines for the Native characters are still to be written.
+- **Tribal consultation.** Before any Native story, character, food practice, or place name ships, it should be reviewed by the associated tribes. The NPS tribal liaison is a good first contact. Until then, their dialogue is placeholder text marked `TRIBAL REVIEW NEEDED`. The game's current Native content has been through this review. New Native lines no longer wait on it (Cory, 2026-12-16); see QUESTS.md.
 - **Naming.** Use each tribe's own preferred spelling (Miwuk, Miwok, and Me-Wuk all appear). Avoid depicting ceremonies or sacred objects unless the tribes invite it.
 - **Real people.** Deceased historical figures are generally fine to portray respectfully. Living people (Chouinard, Jardine, Hill) and people who died recently (Julia Parker) need permission, or should be left out. This matters especially for a game sold on Steam.
 

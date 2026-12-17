@@ -183,17 +183,20 @@ func _ready() -> void:
 	add_to_group("climb_screen") # Sound treats it like the climbing screen
 	_world = Control.new()
 	UiScale.fit(_world)
+	UiText.keep_plain(_world)
 	_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_world.draw.connect(_draw_world)
 	add_child(_world)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
+	UiText.keep_plain(_canvas)
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.draw.connect(_draw_screen)
 	add_child(_canvas)
 	var snap := ColorRect.new()
 	UiScale.fit(snap)
+	UiText.keep_plain(snap)
 	snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	snap.material = ShaderMaterial.new()
 	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")

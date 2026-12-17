@@ -77,6 +77,18 @@ const DEEP_SNOW := 2.4
 const BODY := 0.7
 ## The last stretch, where the run opens out into the base area by the lodge.
 const RUNOUT := 60.0
+## Skis laid across the hill (past this angle) at a crawl (under this speed)
+## swing back toward the fall line on their own once you let go of the
+## steering, so one held key never strands you.
+const SETTLE_ANGLE := 1.0
+const SETTLE_SPEED := 1.0
+const SETTLE_RATE := 0.9
+## ...and settle to about this far off the fall line.
+const SETTLE_TO := 0.45
+## Seconds of crawling sideways before the screen says what to do.
+const STALL_TIME := 1.6
+## How far off the groomed run (m) the trees start to warn you.
+const EDGE_WARN := 4.0
 
 var run: Dictionary
 var status := Status.SKIING
@@ -116,6 +128,10 @@ var _slow_warned := false
 var _events: Array[Dictionary] = []
 var _track_wait := 0.0
 var _grace := 0.0
+var _stall := 0.0
+var _stall_said := false
+var _off_run := false
+var _edge_warned := false
 
 
 ## A run down [param run_id] ("green", "blue" or "black"). A [param seed] of
@@ -218,6 +234,17 @@ func step(dt: float, steer: float, pull := 0.0) -> void:
 	steer = clampf(steer, -1.0, 1.0)
 	if air <= 0.0:
 		angle = clampf(angle + steer * TURN_RATE * dt, -MAX_ANGLE, MAX_ANGLE)
+		if absf(steer) < 0.05 and absf(angle) > SETTLE_TO and speed < SETTLE_SPEED:
+			angle = move_toward(angle, signf(angle) * SETTLE_TO, SETTLE_RATE * dt)
+	# crawling sideways with the key still held: say what to do, once
+	if absf(angle) > 0.85 and speed < 1.2 and not _in_slow_zone and not plowing:
+		_stall += dt
+		if _stall >= STALL_TIME and not _stall_said:
+			_stall_said = true
+			_events.append({"kind": "stalled"})
+	else:
+		_stall = 0.0
+		_stall_said = false
 	var slope: float = run.slope * (TUCK_PULL if tucked else 1.0)
 	var accel := slope * cos(angle) - DRAG * speed * speed
 	accel -= absf(steer) * SKID * (speed / maxf(run.top, 1.0)) if air <= 0.0 else 0.0
@@ -225,12 +252,21 @@ func step(dt: float, steer: float, pull := 0.0) -> void:
 		accel -= PLOW
 	var off := absf(x - center(y)) - half_width(y)
 	if off > 0.0 and y < run.length - RUNOUT:
+		if not _off_run:
+			_off_run = true
+			_events.append({"kind": "deep_snow"})
+		if off > EDGE_WARN and not _edge_warned:
+			_edge_warned = true
+			_events.append({"kind": "trees_close"})
 		accel -= DEEP_SNOW * minf(off, 3.0) + speed * 0.6
 		if off > 6.0:
 			# the trees at the edge of the run: you fetch up against them
 			_tumble("trees")
-			x = center(y) + signf(x - center(y)) * (half_width(y) + 2.0)
+			x = center(y) + signf(x - center(y)) * (half_width(y) + 0.8)
 			return
+	if off <= 0.0:
+		_off_run = false
+		_edge_warned = false
 	speed = clampf(speed + accel * dt, 0.0, run.top * (TUCK_TOP if tucked else 1.0))
 	# From a standstill, pointed down the hill, you always get going.
 	if speed < 0.6 and absf(angle) < 0.9:

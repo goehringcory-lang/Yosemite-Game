@@ -32,6 +32,7 @@ func _ready() -> void:
 	await test_falcons(world)
 	await test_owls(world)
 	await test_bobcats(world)
+	await test_smooth_moves(world)
 	await test_coyotes(world)
 	await test_more_animals(world)
 	await test_eyeshine(world)
@@ -442,6 +443,9 @@ func test_owls(world: Node) -> void:
 	check(owl.state == "watch" and world.hud.message_label.text == Owls.NOTICE_MESSAGE, "walk up and it turns its face to you")
 	# an owl flies: a wall of trees doesn't stop it
 	var before := owl.global_position
+	owl.speed = owls.walk_speed
+	owl.pace = owls.walk_speed
+	owl.move_dir = Vector2.RIGHT
 	owls._walk(owl, 1.0, Vector2.RIGHT)
 	check(owl.global_position.x > before.x + owls.leave_speed * 0.5 or owl.global_position.x > before.x, "it flies over anything in its way")
 	owls._last_region = null
@@ -643,3 +647,72 @@ func test_journal(world: Node) -> void:
 	var row: Array = journal._overview.filter(func(r: Dictionary) -> bool: return r.name == "Animals logged")
 	check(not row.is_empty() and row[0].tab == Journal.Tab.WILDLIFE and row[0].have == 1, "the Journal's Overview counts the animals and opens the Wildlife tab")
 	journal.close()
+
+
+## Big animals ease up to speed, turn round a little at a time, stop before
+## they put their heads down, and followers don't jitter on the spot.
+func test_smooth_moves(world: Node) -> void:
+	var deer: Deer = world.find_children("*", "Deer", true, false)[0]
+	var player: Player = world.player
+	_fair_weather()
+	var at := Vector2.INF
+	for gy in range(-400, 401, 40):
+		for gx in range(-1000, 1001, 40):
+			var cand := player.global_position + Vector2(gx, gy)
+			if cand.distance_to(player.global_position) < deer.notice_distance + 300.0:
+				continue
+			var clear := true
+			for k in range(0, 700, 12):
+				for dy in [-200, 0, 200]:
+					if not deer._open(cand + Vector2(k, dy)):
+						clear = false
+						break
+				if not clear:
+					break
+			if clear:
+				at = cand
+				break
+		if at != Vector2.INF:
+			break
+	check(at != Vector2.INF, "found a clear run of ground to try deer on")
+	if at == Vector2.INF:
+		return
+	var lead := deer.add_group(at, at + Vector2(600, 0), 0, 1)
+	var fawn: Wanderer = deer.animals()[1]
+	var far := player.global_position + Vector2(-5000, 0)
+	deer._update(lead, 0.016, far, false)
+	check(lead.pace == lead.speed, "a new deer walks in at its pace (%s %s %s %s)" % [lead.pace, lead.speed, lead.state, lead.global_position])
+	# sent running, it gets up to a bolt over a moment, not in one frame
+	deer._leave(lead, at + Vector2(-60, 0), deer.bolt_speed)
+	deer._update(lead, 0.016, at + Vector2(-60, 0), false)
+	check(lead.pace < deer.bolt_speed * 0.6, "it doesn't bolt in one frame (%.0f)" % lead.pace)
+	var turned := lead.move_dir
+	check(turned.x > 0.5, "...and doesn't spin round at once")
+	for i in 60:
+		deer._update(lead, 0.016, at + Vector2(-60, 0), false)
+	check(lead.pace > deer.bolt_speed * 0.8, "...but is at speed in a second (%.0f %s)" % [lead.pace, lead.state])
+	# halting: a wandering deer slows to a stop before it grazes
+	var other := deer.add_group(at + Vector2(0, 200), at + Vector2(600, 200), 0)
+	other.timer = 0.0
+	deer._update(other, 0.016, far, false)
+	check(other.state == "wander" and other.halting, "when its wander is up it slows first")
+	for i in 80:
+		deer._update(other, 0.016, far, false)
+	check(other.state == "forage" and other.pace < 5.0, "...then puts its head down, stopped")
+	# a follower beside a grazing leader settles instead of twitching
+	var kid := deer.add_group(at + Vector2(0, -200), at + Vector2(600, -200), 0, 1)
+	var calf: Wanderer = deer.animals()[deer.animals().size() - 1]
+	kid.state = "forage"
+	kid.pace = 0.0
+	kid.timer = 99.0
+	var flips := 0
+	var last := calf.facing
+	for i in 200:
+		deer._update(kid, 0.016, far, false)
+		deer._update(calf, 0.016, far, false)
+		if calf.facing != last:
+			flips += 1
+			last = calf.facing
+	check(flips <= 1, "a fawn at a grazing mother doesn't flip about (%d)" % flips)
+	fawn.queue_free()
+	deer._clear()

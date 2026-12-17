@@ -19,12 +19,12 @@ extends RefCounted
 ## thing once, if they have something to say about that kind of news, in
 ## the few days after.
 ##
-## The Native characters (AWAITING_REVIEW) aren't here: they keep the lines
-## the tribes have reviewed, and new ones wait for the next review.
+## The Native characters (AWAITING_REVIEW) aren't here yet: they keep the
+## lines the tribes reviewed. New lines for them may now be written (Cory,
+## 2026-12-16); take a character off the list when you add theirs.
 
-## The Native characters. Their words have been reviewed by the tribes
-## traditionally associated with Yosemite, so new everyday lines and heart
-## scenes for them wait until the tribes have read those too.
+## The Native characters who have no everyday lines or heart scenes yet. The
+## name is kept from when new lines waited on tribal review; see docs/QUESTS.md.
 const AWAITING_REVIEW := ["tenaya", "maggie_howard", "lucy_telles", "maria_lebrado", "carrie_bethel"]
 ## Hearts for "friend" lines, and for "close" ones.
 const FRIEND_HEARTS := 2

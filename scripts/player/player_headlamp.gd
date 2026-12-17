@@ -224,7 +224,17 @@ func _decide(delta: float) -> void:
 	var outdoors := _dark >= 0.0
 	var night := _dark >= ON_DARK or (on and _dark >= OFF_DARK) or (worn and not on and _dark >= OFF_DARK)
 	if not owned():
+		# no lamp yet: the first dark evening, a card says how to earn one
+		if outdoors and _dark >= ON_DARK and player.can_act:
+			# never takes over a lesson already on the card
+			if Lessons.current() == "" or Lessons.current() == "dark":
+				Lessons.begin("dark")
+		elif Lessons.current() == "dark":
+			Lessons.stop("dark")
 		return
+	if Lessons.current() == "dark":
+		Lessons.learn("dark") # you have one now
+		Lessons.stop("dark")
 	if outdoors and night:
 		if not worn:
 			if not player.can_act:
@@ -236,6 +246,8 @@ func _decide(delta: float) -> void:
 			if _waiting >= WAIT_FOR_PAUSE or Rescues.current_stage() == "carry":
 				# on the move or hands full: on it goes as you walk
 				worn = true
+				if Lessons.current() == "" or Lessons.current() == "headlamp":
+					Lessons.begin("headlamp")
 				_click_on()
 		elif not on and player.can_act:
 			# back outside: it's already on your head
@@ -259,6 +271,9 @@ func _free_to_stop() -> bool:
 
 func _start(kind: String) -> void:
 	anim = kind
+	if kind == "put_on":
+		if Lessons.current() == "" or Lessons.current() == "headlamp":
+			Lessons.begin("headlamp") # the first time: it comes on by itself
 	anim_t = 0.0
 	_waiting = 0.0
 	if player.facing == Vector2i.UP:
@@ -292,6 +307,7 @@ func _play(delta: float) -> void:
 
 func _click_on() -> void:
 	on = true
+	Lessons.did("headlamp", "on")
 	_flash = FLASH
 	_click()
 

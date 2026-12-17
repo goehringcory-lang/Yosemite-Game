@@ -63,7 +63,7 @@ func handle(event: InputEvent) -> bool:
 		_toggle(row)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var at := get_local_mouse_position()
-		var index := floori((at.y - TOP) / ROW)
+		var index := floori((at.y - TOP) / _row())
 		if Rect2(Vector2.ZERO, size).has_point(at) and index >= 0 and index < _rows():
 			row = index
 			_toggle(row)
@@ -86,32 +86,47 @@ func _toggle(index: int) -> void:
 	changed.emit()
 
 
+## A row's height: 13 px at Normal; at the bigger Text sizes as tall as
+## the card (shorter then, under a two-line footer) leaves each row.
+func _row() -> float:
+	if not UiText.big():
+		return ROW
+	var count := MapMarkers.KINDS.size() + 1 + MapMarkers.ALWAYS.size()
+	return clampf(floorf((size.y - TOP - 20.0) / count), 10.0, UiText.px(ROW))
+
+
+## Where a row's words sit in it.
+func _base() -> float:
+	return 8.0 if not UiText.big() else roundf(_row() / 2.0 + UiText.px(8.0) / 2.0 - 2.0)
+
+
 func _draw() -> void:
 	draw_style_box(_box, Rect2(Vector2.ZERO, size))
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(7, 17), "Legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	draw_string(Settings.plain_font(), Vector2(7, 17), "Legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	var y := TOP
 	for i in MapMarkers.KINDS.size():
 		var entry: Dictionary = MapMarkers.KINDS[i]
 		_draw_row(font, y, i == row, entry.kind, entry.name, MapMarkers.is_shown(entry.kind), true)
-		y += ROW
+		y += _row()
 	var all_on := MapMarkers.KINDS.all(func(entry: Dictionary) -> bool: return MapMarkers.is_shown(entry.kind))
 	if row == MapMarkers.KINDS.size():
-		draw_rect(Rect2(3, y - 1, size.x - 6, ROW), ROW_BAR)
-	draw_string(font, Vector2(22, y + 8), "Show everything", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM if all_on else CREAM)
-	y += ROW + 4
+		draw_rect(Rect2(3, y - 1, size.x - 6, _row()), ROW_BAR)
+	draw_string(font, Vector2(22, y + _base()), "Show everything", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM if all_on else CREAM)
+	y += _row() + 4
 	draw_line(Vector2(7, y - 2), Vector2(size.x - 7, y - 2), Color(DIM, 0.5), 1.0)
 	for entry: Dictionary in MapMarkers.ALWAYS:
 		_draw_row(font, y, false, entry.kind, entry.name, true, false)
-		y += ROW
-	draw_string(font, Vector2(7, y + 8), "Zoom in to see more kinds.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 14, FONT_SIZE, DIM)
+		y += _row()
+	if not UiText.big():
+		draw_string(font, Vector2(7, y + _base()), "Zoom in to see more kinds.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 14, FONT_SIZE, DIM)
 	var hint_at := Vector2(7, size.y - 10)
 	draw_string(font, hint_at, _hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 14, FONT_SIZE, DIM)
 
 
 func _draw_row(font: Font, y: float, selected: bool, kind: String, label: String, on: bool, toggles: bool) -> void:
 	if selected:
-		draw_rect(Rect2(3, y - 1, size.x - 6, ROW), ROW_BAR)
+		draw_rect(Rect2(3, y - 1, size.x - 6, _row()), ROW_BAR)
 	if toggles:
 		# the tick box
 		var box := Rect2(7, y + 2, 7, 7)
@@ -124,8 +139,8 @@ func _draw_row(font: Font, y: float, selected: bool, kind: String, label: String
 		MapMarkers.draw_swatch(self, swatch, kind)
 	else:
 		draw_circle(swatch + Vector2(0.5, 0.5), 2.0, Color(DIM, 0.6))
-	draw_string(font, Vector2(38, y + 8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM if on else DIM)
+	draw_string(font, Vector2(38, y + _base()), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM if on else DIM)
 	if counts.has(kind):
 		var text := str(counts[kind])
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		draw_string(font, Vector2(size.x - 8 - width, y + 8), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM if on else DIM)
+		draw_string(font, Vector2(size.x - 8 - width, y + _base()), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM if on else DIM)
