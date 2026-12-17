@@ -685,6 +685,26 @@ const LINES := {
 		},
 		"loved": "Oh, now that's the good stuff. You know me too well already.",
 	},
+	"dara_whitlow": {
+		"spring": "Night programs start again in the middle of spring. Arcturus is back, so I'm back.",
+		"summer": "Summer's the long season for me. Day shift inside, night shift out on the school field.",
+		"fall": "Fall's my favorite sky. Andromeda comes up, and the visitors finally bring jackets.",
+		"winter": "No programs till spring. I'm writing up the summer's readings and missing the field.",
+		"rain": "Rain tonight means no program. The stars keep. I'll put the sign out.",
+		"snow": "Snow makes the clearest air and the coldest scopes. My fingers vote for spring.",
+		"morning": "Morning shift. Somebody always asks where Half Dome is while standing under it.",
+		"evening": "Evening's when I start watching the sky instead of the people. Clear so far.",
+		"friend": "You switch your headlamp off before anyone asks now. Small thing.",
+		"close": "Most people look up once and say wow. You keep coming back to look again.",
+		"news": {
+			"climb": "You climbed %s? Then you've been closer to the stars than the rest of us. How was the dark up there?",
+			"sighting": "You saw %s? After dark too, I hope. Owls and stars keep the same hours.",
+		},
+		"after": {
+			"dara_dark_sky": "I sent your five readings in with mine. Twenty more clear nights and we'll have a real case.",
+		},
+		"loved": "Oh, for the thermos. You know what a night on the field takes. Thank you.",
+	},
 	"joseph_grinnell": {
 		"spring": "Spring down here, winter up there. The juncos know it: they nest on the Valley floor now and in the lodgepoles in July.",
 		"summer": "Summer's for the high country. My crews are camped along the whole line, trapping and writing, writing and trapping.",

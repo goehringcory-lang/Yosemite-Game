@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/sky_quality_meter.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "sky_quality_meter"
+display_name = "Sky Quality Meter"
+description = "A small black meter with a lens on top, on loan from Dara Whitlow. Point it straight up on a clear, dark night: higher numbers mean a darker sky."
+icon = ExtResource("1_icon")

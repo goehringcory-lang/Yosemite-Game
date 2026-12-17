@@ -33,6 +33,9 @@ const TASKS := {
 	"grove_fuel": {"verb": "Clear the fuel", "minutes": 40, "where": "around the Grizzly Giant, Mariposa Grove"},
 	"grove_burn": {"verb": "Light the burn", "minutes": 180, "where": "below the Grizzly Giant, Mariposa Grove"},
 	"bear_boxes": {"verb": "Set a bear box", "minutes": 30, "where": "Camp 4, Curry Village, Upper Pines and Housekeeping Camp"},
+	# Dara Whitlow's dark-sky readings (Stargazing; quest dara_dark_sky):
+	# not Guardian's Year work, but the same kind of errand round the park.
+	"sky_readings": {"verb": "Take a sky reading", "minutes": 10, "where": "the Village, Glacier Point, Ostrander Lake, Tuolumne Meadows and Vogelsang"},
 }
 
 ## The plants pulled from Cook's Meadow: real invaders of Yosemite's
@@ -73,6 +76,13 @@ const SPOTS := [
 	{"id": "bear_box_curry", "task": "bear_boxes", "region": "curry_village", "pos": Vector2(1328, 1904), "kind": "bear_box"},
 	{"id": "bear_box_pines", "task": "bear_boxes", "region": "upper_pines", "pos": Vector2(656, 1152), "kind": "bear_box"},
 	{"id": "bear_box_housekeeping", "task": "bear_boxes", "region": "housekeeping_camp", "pos": Vector2(720, 272), "kind": "bear_box"},
+	# the five sky readings (ids are Stargazing.SITES): the lit Village and
+	# the dark ones, from the south rim to the high country
+	{"id": "sky_village", "task": "sky_readings", "region": "yosemite_village", "pos": Vector2(1950, 812), "kind": "reading"},
+	{"id": "sky_glacier_point", "task": "sky_readings", "region": "glacier_point", "pos": Vector2(2488, 1200), "kind": "reading"},
+	{"id": "sky_ostrander", "task": "sky_readings", "region": "ostrander_lake", "pos": Vector2(1776, 1296), "kind": "reading"},
+	{"id": "sky_tuolumne", "task": "sky_readings", "region": "tuolumne_meadows", "pos": Vector2(1968, 1200), "kind": "reading"},
+	{"id": "sky_vogelsang", "task": "sky_readings", "region": "vogelsang", "pos": Vector2(2032, 1496), "kind": "reading"},
 ]
 
 ## What the HUD says when a spot is done, by kind. Weeds say their own.

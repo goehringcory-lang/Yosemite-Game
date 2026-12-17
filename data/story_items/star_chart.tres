@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/star_chart.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "star_chart"
+display_name = "Planisphere"
+description = "A round star wheel from Dara Whitlow. Turn the date to the hour and the window shows tonight's sky. Hang it by the door for clear nights."
+icon = ExtResource("1_icon")

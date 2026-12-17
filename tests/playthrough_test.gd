@@ -18,6 +18,8 @@ const WORLD_ABILITIES := {
 	"talus_gap_visited": "looking at the gap under the Royal Arches while Clark has asked you to (GuardianGap)",
 	"guardian_rounds_walked": "a page from each High Sierra Camp's manager (GuardianRounds)",
 	"first_rescue": "carrying the lost boy back to Jo (Rescues)",
+	"star_program": "looking through a telescope at Dara Whitlow's night sky program (Stargazing)",
+	"readings_shared": "coming onto the field during Dara's program with the readings done (SchoolField)",
 	"slackline_gold": "a gold medal on a Camp 4 slackline",
 	"skied_green": "skiing the green run at Badger Pass (SkiMinigame)",
 	"night_out": "a night at the backcountry camp (Backcountry)",

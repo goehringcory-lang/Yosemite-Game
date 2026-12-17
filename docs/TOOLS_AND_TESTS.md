@@ -56,7 +56,7 @@ About 140 test scenes, one `tests/<name>_test.tscn` + `.gd` each (the `.gd` head
 
 **Look and feel:** `lighting_test`, `seasons_test`, `seasonal_events_test`, `storm_test`, `weather_fx_test`, `wind_test`, `radiance_gi_test`, `climate_test`, `audio_test`, `eggs_test`, `look_away_test`, `menu_pad_test`, `settings_test`, `journal_test`.
 
-**Activities:** `fishing_test`, `ski_test`, `slackline_test`, `travel_slackline_test`, `volleyball_test`, `half_dome_test`, `backpacking_test`, `photos_test`, `press_test`, `wildlife_test`, `binocular_test`, `map_fog_test`, `valley_map_test`, `landmarks_test`, `vistas_test`, `finds_test`, `rock_notes_test`, `blazes_test`, `happenings_test`, `wax_box_fire_test`.
+**Activities:** `fishing_test`, `ski_test`, `slackline_test`, `travel_slackline_test`, `volleyball_test`, `half_dome_test`, `backpacking_test`, `photos_test`, `press_test`, `wildlife_test`, `binocular_test`, `map_fog_test`, `valley_map_test`, `landmarks_test`, `vistas_test`, `finds_test`, `rock_notes_test`, `blazes_test`, `happenings_test`, `wax_box_fire_test`, `stargazing_test` (the night sky program, Dara's quests and readings, the green laser).
 
 Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_path` to a private file and delete it, pause `GameClock`, check, and `get_tree().quit(failures)`. Use polling waits rather than fixed timers. Tests run with a high `Engine.time_scale`, so keep gameplay movement on the physics tick.
 

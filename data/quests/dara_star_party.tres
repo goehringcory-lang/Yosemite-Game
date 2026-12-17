@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "dara_star_party"
+title = "Look Up"
+giver = "dara_whitlow"
+offered_in = 7
+intro = PackedStringArray("I'm Dara. I run the Conservancy's night sky program: we meet here at nine and walk over to the Valley School field.", "Everybody spends the day looking up at the walls. The other half of this place only shows up after dark.", "Come out with us one clear night. Look through a telescope. That's all I ask.")
+out_of_season = PackedStringArray("The night programs start again in the middle of spring. Nine o'clock, out front here.")
+steps = [{"type": "unlocked", "ability": "star_program", "place": "ahwahnee_meadow", "spot": "SchoolField", "objective": "Look through a telescope at Dara Whitlow's night sky program (9 to 11 PM)", "reminder": "Nine o'clock, out front of the Welcome Center, on a clear night. Then the school field, and a telescope.", "done": ["You came out. Most people mean to and don't."]}]
+outro = PackedStringArray("Here. A red filter for your headlamp. On the field and anywhere you're watching the sky, it keeps everybody's eyes dark.", "Red light's the first thing I teach. The second is coming back.")
+reward_gear = {"red_lens": 1}

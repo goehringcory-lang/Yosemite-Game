@@ -86,9 +86,15 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 
 **Firefall Slab** is an invented route too: a stand-in for the many bolted friction climbs on the lower Glacier Point Apron, named for the Firefall that poured from the cliff above.
 
+### Yosemite Conservancy
+
+- **Dara Whitlow** (2020s, invented, `data/characters/staff/dara_whitlow.tres`), a Conservancy naturalist. She keeps the Valley Welcome Center by day (from 1 PM out front) and leads the night sky program after dark: 9 PM at the Welcome Center, the walk to the Valley School field in Ahwahnee Meadow, the telescopes until 11 (`AstronomyProgram`, `Stargazing`). She walks as a Traveler, not from a story overlay (`QuestTarget.COUNTER_PEOPLE` names her area for the map). Quests: *Look Up* (attend a program; red headlamp filter) and *Darker Than You Think* (five sky-quality readings; the green laser and a planisphere). Everyday talk, 3- and 5-heart scenes (a Fresno childhood with ten stars; lying on the infield after the group's gone), loves yerba buena tea and chocolate, a seat at the Guardian's supper and a line in the mirror scene. Voice: unhurried, turns numbers into time and distance, "please" on light etiquette, never "amazing". Sources: the Conservancy's Yosemite Valley Stargazing program (Welcome Center, 9 to 11 PM), NPS Night Skies and Yosemite's dark night sky pages.
+
 ### Visitors
 
 Visitors are everyday people from each era who wander the trails and roads: a stagecoach couple at Wawona (1880s), a railroad passenger at El Portal (1910s), a motorist (1920s), a CCC worker and an angler (1930s), a camper (1950s), a Camp 4 climber, a climber in the Mountain Shop, and a backpacker (1970s), a landscape painter (1900s) at Glacier Point, and around Curry Village a tourist (1930s), a Pavilion cook, a ranger-naturalist, and a shopper in the store (1950s).
+
+The night sky program brings five present-day stargazers (`data/characters/visitors/stargazer_*.tres`): Robin Castellano and her daughter Lily, Desmond Price (an amateur astronomer with his own scope), Sam Okoye (on honeymoon) and Marjorie Hale (a retired teacher). They walk as Travelers with Dara Whitlow on program nights.
 
 They're the **only** people in the game who aren't historical figures. So they:
 - never give quests or appear in the Register (`visitor = true`),
@@ -387,6 +393,12 @@ The seasons, the hours, and the hubs past the Valley:
   Chef Marchand: The Chef's Larder  (spring and summer; after The Guardian's Register) 4 wild strawberries,
                                     2 wild mint, then meet him at the old oak on the Tea Lawn
                                     → he shows you the carved face in its bark, 2 bread pudding
+The night sky (Dara Whitlow, Yosemite Conservancy; mid-spring to mid-fall; `tests/stargazing_test.tscn`):
+  Dara Whitlow: Look Up ............ join the 9 PM night sky program and look through a telescope on the
+                                     Valley School field → red headlamp filter (gear)
+  Dara Whitlow: Darker Than You Think .. (after Look Up) five sky-quality readings at night, clear sky, moon
+                                     down or thin: Village, Glacier Point, Ostrander Lake, Tuolumne, Vogelsang;
+                                     bring them to the field during a program → green laser pointer (gear), planisphere, keep the meter
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring
                                           runoff with Hodges, witness the full-moon moonbow at Lower Yosemite Fall

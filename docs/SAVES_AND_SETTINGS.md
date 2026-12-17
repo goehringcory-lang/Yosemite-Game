@@ -7,7 +7,7 @@ Two separate stores: the **save game** (everything about one playthrough, JSON i
 - **Three save slots.** Each slot is its own game. Slot 1 is `user://save.json` (so old saves carry over); slots 2 and 3 are `save_2.json` and `save_3.json`. Each save carries a `summary` (`place`, `saved_at`) so the slot list can show it without loading. The title screen has Continue (newest slot), Load Game and New Game; the pause menu has Save game, which picks a slot.
 - **Auto-saving.** The game saves when you sleep (`World.sleep`, and again after a backcountry morning) and from the pause menu's Save game. There is no saving mid-climb.
 - **Safe writes.** A save is written to `<slot>.tmp`, read back and compared, and only then moved over the real file. The previous valid save is copied to a rolling `<slot>.bak` first, and `_read_slot_data` falls back to it if the main file is corrupt. `delete_slot` removes both. A save from when the game was called "Yosemite Game" is copied over by `OldUserDir`.
-- **Settings.** Volume, text speed, graphics (High, Low, Auto), full screen (Off, Fill, Pixel perfect), tips, assist options (timing, hold to tap, climb moves, runout fear), prompts (auto, keyboard, gamepad), wind, screen shake, vibration, pause when away, region titles, signposts, and key rebinding (20 bindings on the Controls page).
+- **Settings.** Volume, text speed, graphics (High, Low, Auto), full screen (Off, Fill, Pixel perfect), tips, assist options (timing, hold to tap, climb moves, runout fear), prompts (auto, keyboard, gamepad), wind, screen shake, vibration, pause when away, region titles, signposts, and key rebinding (21 bindings on the Controls page, the green laser pointer's K among them).
 
 ## Key files
 

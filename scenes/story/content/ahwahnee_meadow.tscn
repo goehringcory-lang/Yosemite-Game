@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_r"]
 [ext_resource type="Resource" path="res://data/characters/maria_lebrado.tres" id="2_r"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="fw_script"]
+[ext_resource type="Script" path="res://scripts/world/school_field.gd" id="sf_script"]
 
 [node name="AhwahneeMeadowStory" type="Node2D"]
 
@@ -18,3 +19,6 @@ script = ExtResource("fw_script")
 kind = "hole"
 size = Vector2(260, 112)
 title = "Housekeeping Hole"
+
+[node name="SchoolField" type="Node2D" parent="."]
+script = ExtResource("sf_script")

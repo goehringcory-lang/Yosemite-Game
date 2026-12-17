@@ -545,11 +545,111 @@
 				12,
 				516
 			],
+			"school@dara_whitlow|exit:ToVillage": [
+				352,
+				582,
+				76,
+				524,
+				12,
+				516
+			],
+			"school@stargazer_amateur|exit:ToVillage": [
+				346,
+				698,
+				12,
+				516
+			],
+			"school@stargazer_honeymooner|exit:ToVillage": [
+				374,
+				652,
+				244,
+				556,
+				12,
+				516
+			],
+			"school@stargazer_kid|exit:ToVillage": [
+				306,
+				670,
+				12,
+				516
+			],
+			"school@stargazer_mom|exit:ToVillage": [
+				286,
+				664,
+				12,
+				516
+			],
+			"school@stargazer_retiree|exit:ToVillage": [
+				398,
+				676,
+				196,
+				516,
+				12,
+				516
+			],
 			"west|exit:ToAhwahnee": [
 				80,
 				512,
 				2036,
 				516
+			],
+			"west|school@dara_whitlow": [
+				80,
+				512,
+				356,
+				580,
+				352,
+				582
+			],
+			"west|school@stargazer_amateur": [
+				80,
+				512,
+				204,
+				636,
+				348,
+				700,
+				346,
+				698
+			],
+			"west|school@stargazer_honeymooner": [
+				80,
+				512,
+				260,
+				564,
+				372,
+				652,
+				374,
+				652
+			],
+			"west|school@stargazer_kid": [
+				80,
+				512,
+				180,
+				612,
+				308,
+				668,
+				306,
+				670
+			],
+			"west|school@stargazer_mom": [
+				80,
+				512,
+				196,
+				628,
+				284,
+				668,
+				286,
+				664
+			],
+			"west|school@stargazer_retiree": [
+				80,
+				512,
+				260,
+				564,
+				396,
+				676,
+				398,
+				676
 			]
 		},
 		"cathedral_lakes": {
@@ -3549,6 +3649,24 @@
 			]
 		},
 		"yosemite_village": {
+			"arrival@stargazer_amateur|welcome_center@stargazer_amateur": [
+				3220,
+				1432,
+				2812,
+				1180,
+				2580,
+				1060,
+				2516,
+				1004,
+				2420,
+				972,
+				2252,
+				948,
+				2076,
+				852,
+				2072,
+				848
+			],
 			"bests_studio@traveler_hotel_guest|exit:NorthsideEast": [
 				2264,
 				804,
@@ -3583,6 +3701,26 @@
 				16,
 				1232
 			],
+			"degnans_bakery@stargazer_retiree|welcome_center@stargazer_retiree": [
+				2400,
+				1112,
+				2252,
+				1060,
+				2124,
+				828,
+				2122,
+				830
+			],
+			"east_road|arrival@stargazer_amateur": [
+				3760,
+				1232,
+				3500,
+				1420,
+				3220,
+				1436,
+				3220,
+				1432
+			],
 			"east_road|bests_studio@traveler_hotel_guest": [
 				3760,
 				1232,
@@ -3598,6 +3736,86 @@
 				804,
 				2264,
 				804
+			],
+			"east_road|degnans_bakery@stargazer_retiree": [
+				3760,
+				1232,
+				2644,
+				1140,
+				2444,
+				1140,
+				2404,
+				1116,
+				2400,
+				1112
+			],
+			"east_road|shuttle_village@stargazer_kid": [
+				3760,
+				1232,
+				3132,
+				1036,
+				3060,
+				988,
+				2148,
+				900,
+				2116,
+				876,
+				1852,
+				884,
+				1812,
+				876,
+				1692,
+				884,
+				1644,
+				860,
+				1646,
+				856
+			],
+			"east_road|shuttle_village@stargazer_mom": [
+				3760,
+				1232,
+				3132,
+				1036,
+				3060,
+				988,
+				2148,
+				900,
+				2116,
+				876,
+				1852,
+				884,
+				1812,
+				876,
+				1692,
+				884,
+				1644,
+				860,
+				1640,
+				856
+			],
+			"east_road|village_store@stargazer_honeymooner": [
+				3760,
+				1232,
+				2940,
+				1148,
+				2938,
+				1144
+			],
+			"east_road|welcome_center@dara_whitlow": [
+				3760,
+				1232,
+				3132,
+				1036,
+				3060,
+				988,
+				2268,
+				876,
+				2236,
+				852,
+				2068,
+				796,
+				2064,
+				796
 			],
 			"post_office@traveler_camp_kid|exit:SouthsideEast": [
 				2732,
@@ -3633,6 +3851,22 @@
 				3824,
 				1936
 			],
+			"shuttle_village@stargazer_kid|welcome_center@stargazer_kid": [
+				1646,
+				856,
+				1756,
+				836,
+				2044,
+				844
+			],
+			"shuttle_village@stargazer_mom|welcome_center@stargazer_mom": [
+				1640,
+				856,
+				1756,
+				836,
+				2020,
+				836
+			],
 			"southside_east|ranger_station@traveler_ranger": [
 				3760,
 				1936,
@@ -3665,6 +3899,22 @@
 				2932,
 				1156
 			],
+			"village_store@stargazer_honeymooner|welcome_center@stargazer_honeymooner": [
+				2938,
+				1144,
+				2540,
+				1020,
+				2516,
+				1004,
+				2284,
+				916,
+				2196,
+				908,
+				2100,
+				844,
+				2098,
+				842
+			],
 			"village_store@traveler_camp_kid|post_office@traveler_camp_kid": [
 				2932,
 				1156,
@@ -3674,6 +3924,92 @@
 				836,
 				2732,
 				804
+			],
+			"welcome_center@dara_whitlow|exit:NorthsideEast": [
+				2064,
+				796,
+				2268,
+				956,
+				2540,
+				980,
+				3308,
+				996,
+				3828,
+				1236,
+				3824,
+				1232
+			],
+			"welcome_center@dara_whitlow|welcome_center@dara_whitlow": [
+				2064,
+				796,
+				2064,
+				796
+			],
+			"welcome_center@stargazer_amateur|exit:NorthsideEast": [
+				2072,
+				848,
+				2204,
+				908,
+				3356,
+				1020,
+				3828,
+				1236,
+				3824,
+				1232
+			],
+			"welcome_center@stargazer_honeymooner|exit:NorthsideEast": [
+				2098,
+				842,
+				2260,
+				852,
+				2372,
+				924,
+				3356,
+				1020,
+				3828,
+				1236,
+				3824,
+				1232
+			],
+			"welcome_center@stargazer_kid|exit:NorthsideEast": [
+				2044,
+				844,
+				2236,
+				932,
+				2260,
+				948,
+				3220,
+				956,
+				3828,
+				1236,
+				3824,
+				1232
+			],
+			"welcome_center@stargazer_mom|exit:NorthsideEast": [
+				2020,
+				836,
+				2204,
+				908,
+				3356,
+				1020,
+				3828,
+				1236,
+				3824,
+				1232
+			],
+			"welcome_center@stargazer_retiree|exit:NorthsideEast": [
+				2122,
+				830,
+				2276,
+				860,
+				2308,
+				884,
+				3380,
+				1028,
+				3828,
+				1236,
+				3824,
+				1232
 			],
 			"west_road|camp_4_fire@traveler_climber_lead": [
 				80,
@@ -3698,6 +4034,32 @@
 		}
 	},
 	"spots": {
+		"ahwahnee_meadow": {
+			"school@dara_whitlow": [
+				352,
+				582
+			],
+			"school@stargazer_amateur": [
+				346,
+				698
+			],
+			"school@stargazer_honeymooner": [
+				374,
+				652
+			],
+			"school@stargazer_kid": [
+				306,
+				670
+			],
+			"school@stargazer_mom": [
+				286,
+				664
+			],
+			"school@stargazer_retiree": [
+				398,
+				676
+			]
+		},
 		"clouds_rest": {
 			"junction@loop_hiker_doris": [
 				2440,
@@ -4251,6 +4613,10 @@
 			]
 		},
 		"yosemite_village": {
+			"arrival@stargazer_amateur": [
+				3220,
+				1432
+			],
 			"bests_studio@traveler_hotel_guest": [
 				2264,
 				804
@@ -4271,6 +4637,10 @@
 				632,
 				760
 			],
+			"degnans_bakery@stargazer_retiree": [
+				2400,
+				1112
+			],
 			"post_office@traveler_camp_kid": [
 				2732,
 				804
@@ -4279,9 +4649,45 @@
 				2488,
 				796
 			],
+			"shuttle_village@stargazer_kid": [
+				1646,
+				856
+			],
+			"shuttle_village@stargazer_mom": [
+				1640,
+				856
+			],
+			"village_store@stargazer_honeymooner": [
+				2938,
+				1144
+			],
 			"village_store@traveler_camp_kid": [
 				2932,
 				1156
+			],
+			"welcome_center@dara_whitlow": [
+				2064,
+				796
+			],
+			"welcome_center@stargazer_amateur": [
+				2072,
+				848
+			],
+			"welcome_center@stargazer_honeymooner": [
+				2098,
+				842
+			],
+			"welcome_center@stargazer_kid": [
+				2044,
+				844
+			],
+			"welcome_center@stargazer_mom": [
+				2020,
+				836
+			],
+			"welcome_center@stargazer_retiree": [
+				2122,
+				830
 			]
 		}
 	},
@@ -4339,6 +4745,11 @@
 				"BigOakFlatRoadDown",
 				"north",
 				20
+			],
+			"eagle_peak": [
+				"ElCapitanTrail",
+				"el_capitan_trail",
+				270
 			],
 			"hetch_hetchy": [
 				"BigOakFlatRoadWest",
@@ -4494,6 +4905,18 @@
 				10
 			]
 		},
+		"mcgee_lake": {
+			"ten_lakes": [
+				"TenLakesTrail",
+				"mcgee_lake_trail",
+				200
+			],
+			"tenaya_lake": [
+				"MurphyCreekTrail",
+				"murphy_creek_trailhead",
+				70
+			]
+		},
 		"merced_river": {
 			"little_yosemite_valley": [
 				"LittleYosemiteTrail",
@@ -4552,6 +4975,11 @@
 			]
 		},
 		"ten_lakes": {
+			"mcgee_lake": [
+				"McGeeLakeTrail",
+				"ten_lakes_trail",
+				200
+			],
 			"white_wolf": [
 				"WhiteWolfTrail",
 				"ten_lakes_trail",
@@ -4569,6 +4997,11 @@
 			"clouds_rest": [
 				"SunriseLakesTrail",
 				"north",
+				70
+			],
+			"mcgee_lake": [
+				"MurphyCreekTrail",
+				"murphy_creek_trail",
 				70
 			],
 			"snow_creek": [
@@ -4642,6 +5075,11 @@
 			]
 		},
 		"yosemite_creek": {
+			"north_dome": [
+				"PorcupineCreekTrail",
+				"porcupine_trail",
+				130
+			],
 			"ten_lakes": [
 				"TenLakesTrail",
 				"yosemite_creek_trail",

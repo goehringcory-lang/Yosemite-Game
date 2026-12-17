@@ -177,6 +177,7 @@ const BINDINGS := [
 	{"id": "wildlife", "name": "Wildlife", "actions": ["wildlife"], "key": KEY_N, "pad": "Y, then RB"},
 	{"id": "logbook", "name": "Logbook", "actions": ["logbook"], "key": KEY_L, "pad": "Y, then RB"},
 	{"id": "camera", "name": "Camera", "actions": ["camera"], "key": KEY_F, "pad": "RB"},
+	{"id": "laser", "name": "Laser pointer", "actions": ["laser"], "key": KEY_K, "pad": "LT"},
 	{"id": "climb_swap", "name": "Swap hand", "actions": ["climb_swap"], "key": KEY_Z, "pad": "LB"},
 	{"id": "climb_rope", "name": "Clip rope", "actions": ["climb_rope"], "key": KEY_R, "pad": "RB"},
 	{"id": "climb_rack", "name": "Open rack", "actions": ["climb_rack"], "key": KEY_T, "pad": "Back"},

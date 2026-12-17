@@ -40,7 +40,8 @@ func fits(where: String) -> void:
 	var problems := UiFitScan.scan(get_tree().root)
 	check(problems.is_empty(), "%s stays on screen" % where)
 	for line in problems:
-		print("      " + line)
+		# "FAIL" first, so tests/run_all.sh's summary in a CI log shows which box
+		print("FAIL    " + line)
 	_shoot(where)
 
 

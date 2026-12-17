@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/dara_whitlow.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "dara_whitlow"
+display_name = "Dara Whitlow"
+years = "2020s"
+affiliation = "Yosemite Conservancy naturalist"
+bio = "A Yosemite Conservancy naturalist who keeps the Valley Welcome Center by day and leads the night sky program after dark: a group gathers out front at nine, walks to the Valley School field, and looks up until eleven. She'd like to see Yosemite certified as a dark sky park, and she's measuring why. An invented character, not a historical figure."
+idle_lines = PackedStringArray("That light left Vega twenty-five years ago, and you're just now getting it.", "Everybody looks up at the walls all day. I like to look up after dark.", "Red light, please. Your eyes take twenty minutes to get good at the dark, and one white flash to forget.", "The Valley's darker than most places people live. It could be darker still.")
+rare_lines = PackedStringArray("I keep a meter in my jacket. Every clear night I write down a number. Nobody asked me to. That's the best kind of data.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.18, 0.353, 0.243, 1)
+home = "The Valley Welcome Center, and the Valley School field after dark"
+staff = true
+sources = "Invented for the game. Yosemite Conservancy naturalists lead Yosemite Valley stargazing programs on summer nights, meeting at the Valley Welcome Center from 9 to 11 PM (yosemite.org, Yosemite Valley Stargazing). Night-sky facts are from NASA, the NPS Night Skies program (nps.gov/subjects/nightskies) and Yosemite's dark night sky pages; Yosemite is not a certified International Dark Sky Park."

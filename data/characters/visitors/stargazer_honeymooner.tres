@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer_honeymooner.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "stargazer_honeymooner"
+display_name = "Sam Okoye"
+years = "2020s"
+bio = "On honeymoon in the Valley; signed up for the night program as a surprise. Not a historical figure."
+idle_lines = PackedStringArray("We're on our honeymoon. I booked waterfalls and the dark. She picked the waterfalls.", "Do you think they'll let us lie on the grass?")
+sprite_sheet = ExtResource("2_sprite")
+home = "The night sky program at the Valley Welcome Center"
+visitor = true

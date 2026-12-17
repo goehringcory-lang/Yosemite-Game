@@ -47,7 +47,7 @@ func _ready() -> void:
 	QuestLog.changed.connect(_refresh)
 	GameClock.day_started.connect(_refresh.unbind(3))
 	# only the drip torch's flame moves
-	set_process(spot.get("kind") == "burn")
+	set_process(spot.get("kind") == "burn" or spot.get("kind") == "reading")
 	_refresh()
 
 
@@ -96,6 +96,9 @@ func interact(player: Player) -> void:
 	if spot.kind == "step":
 		await _rock_work(player)
 		return
+	if spot.kind == "reading":
+		await _sky_reading(player)
+		return
 	GameClock.advance_minutes(int(Stewardship.TASKS[spot.task].minutes))
 	finish_work()
 
@@ -123,13 +126,58 @@ func _rock_work(player: Player) -> void:
 	_busy = false
 
 
+## A sky reading (Stargazing): only on a dark, clear night with the moon
+## down or thin. Your headlamp goes off (or red, with Dara's filter), you
+## point the meter straight up and click it three times, and the reading
+## goes in the journal.
+func _sky_reading(player: Player) -> void:
+	var blocked := Stargazing.reading_blocked(get_tree())
+	if blocked != "":
+		get_tree().call_group("hud", "show_message", READING_BLOCKED.get(blocked, READING_BLOCKED.day))
+		Sound.play("ui_back", -6.0, 0.05)
+		return
+	_busy = true
+	player.can_act = false
+	player.facing = Vector2i.DOWN
+	reading_light = true
+	var clicks: Array[float] = []
+	var value := Stargazing.take_reading(spot.id)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(spot.id)
+	for i in 3:
+		player.pose("arms_up", 0.9)
+		if is_inside_tree():
+			await get_tree().create_timer(0.8).timeout
+		Sound.play("headlamp_click", -2.0, 0.04, 1.3)
+		clicks.append(snappedf(value + rng.randf_range(-0.03, 0.03), 0.01))
+	reading_light = false
+	GameClock.advance_minutes(int(Stewardship.TASKS[spot.task].minutes))
+	var site: Dictionary = Stargazing.SITES.get(spot.id, {})
+	var text := "You point the meter straight up and click it three times: %.2f, %.2f, %.2f. You write down %.2f mag/arcsec² for %s. %s" % [
+		clicks[0], clicks[1], clicks[2], value, site.get("name", "here"), site.get("note", "")]
+	finish_work(text.strip_edges())
+	player.can_act = true
+	_busy = false
+
+
+## What the HUD says when a sky reading can't be taken now.
+const READING_BLOCKED := {
+	"day": "Too much light in the sky yet. Readings are for full dark, after nine.",
+	"clouds": "Clouds overhead. The meter would only read the clouds. Try a clear night.",
+	"moon": "The Moon's up and bright. It would wash the reading out. Come back once it sets, or on a thinner moon.",
+	"indoors": "The meter needs open sky.",
+}
+## True while a sky reading is being taken (your headlamp stays off).
+static var reading_light := false
+
+
 ## Does the work: marks the spot done and says so. Returns the message.
 func finish_work(extra := "") -> String:
 	if not Stewardship.finish(spot.id):
 		return ""
 	var text := Stewardship.done_text(spot)
 	if extra != "":
-		text = extra + " " + text
+		text = extra if spot.kind == "reading" else extra + " " + text
 	var left := 0
 	for step_spot: Dictionary in Stewardship.spots_for(spot.task):
 		if not Stewardship.is_done(step_spot.id):
@@ -137,7 +185,11 @@ func finish_work(extra := "") -> String:
 	if left > 0:
 		text += " (%d to go.)" % left
 	if is_inside_tree():
-		get_tree().call_group("hud", "show_message", text)
+		if spot.kind == "reading":
+			# numbers to read at leisure: a card, not a passing message
+			get_tree().call_group("hud", "show_info", "Sky reading: %s" % Stargazing.SITES.get(spot.id, {}).get("name", ""), text)
+		else:
+			get_tree().call_group("hud", "show_message", text)
 	Sound.play("item_get", -4.0, 0.1)
 	return text
 
@@ -196,6 +248,26 @@ func _draw() -> void:
 				_draw_bear_box()
 			else:
 				_draw_cooler()
+		"reading":
+			_draw_reading_stake(done)
+
+
+## The reading spot: a wooden stake with a strip of green flagging (the
+## Conservancy's), and once read, a small numbered tag on it too.
+func _draw_reading_stake(done: bool) -> void:
+	_oval(Vector2(0, 0), Vector2(12, 4), Color(0, 0, 0, 0.25))
+	draw_rect(Rect2(-1, -16, 3, 16), Color("8a5a32"))
+	draw_rect(Rect2(-1, -16, 1, 16), Color("b07a48"))
+	draw_rect(Rect2(1, -16, 1, 16), Color("5e3a1e"))
+	draw_rect(Rect2(-1, -17, 3, 1), Color("2a1c12"))
+	# a faint red light on top, so you can find it in the dark
+	draw_rect(Rect2(0, -19, 1, 2), Color(1.0, 0.25, 0.2, 0.55 + 0.35 * sin(Time.get_ticks_msec() / 500.0)))
+	var flutter := sin(Time.get_ticks_msec() / 300.0) > 0.0
+	draw_rect(Rect2(2, -15, 5 if flutter else 4, 2), Color("3a9a50"))
+	draw_rect(Rect2(2, -13, 3 if flutter else 4, 1), Color("2a7a3c"))
+	if done:
+		draw_rect(Rect2(-3, -9, 4, 3), Color("e8dcc0"))
+		draw_rect(Rect2(-2, -8, 2, 1), Color("3a3a42"))
 
 
 func _oval(center: Vector2, size: Vector2, color: Color) -> void:

@@ -204,6 +204,8 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/tie_sing_survey_cook.tres"),
 	preload("res://data/quests/tie_sing_bread.tres"),
 	preload("res://data/quests/tie_sing_white_linen.tres"),
+	preload("res://data/quests/dara_star_party.tres"),
+	preload("res://data/quests/dara_dark_sky.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -254,6 +256,7 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/arthur_bellamy.tres"),
 	preload("res://data/characters/staff/marit_solberg.tres"),
 	preload("res://data/characters/staff/cobble.tres"),
+	preload("res://data/characters/staff/dara_whitlow.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific

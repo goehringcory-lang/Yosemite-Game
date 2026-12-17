@@ -76,6 +76,11 @@ var _last_click := -100.0
 var _settled := false
 var _dark := 0.0
 var _last_facing := Vector2i.DOWN
+## "" as usual, "red" (dim, through Dara's filter) or "off" (Stargazing).
+var _courtesy := ""
+## The beam through the red filter, and how much of the light gets through.
+const RED := Color(1.0, 0.16, 0.1)
+const RED_SHARE := 0.35
 var _aim_to := PI / 2.0
 ## Your head on each frame of the sheet shown: frame -> Vector3i(top row,
 ## left and right edges of the face).
@@ -184,6 +189,11 @@ func _process(delta: float) -> void:
 			return
 		snap()
 	_dark = darkness(get_tree())
+	# out on the night sky field, or taking a sky reading: off, or red with
+	# Dara's filter (Stargazing.headlamp_courtesy)
+	_courtesy = Stargazing.headlamp_courtesy(player)
+	if _courtesy == "off" and _dark > 0.0:
+		_dark = minf(_dark, OFF_DARK - 0.01)
 	if player._asleep:
 		# into bed it comes off; morning or not, you wake without it
 		worn = false
@@ -328,9 +338,12 @@ func _apply() -> void:
 		var gi := RadianceGI.active()
 		beam.visible = lit
 		spill.visible = lit
-		beam.gi_energy = level * BEAM_ENERGY
-		beam.energy = level * BEAM_ENERGY * (0.85 if gi else 1.0)
-		spill.gi_energy = level * BEAM_ENERGY * SPILL_SHARE
+		var share := RED_SHARE if _courtesy == "red" else 1.0
+		beam.color = RED if _courtesy == "red" else COLOR
+		spill.color = beam.color
+		beam.gi_energy = level * BEAM_ENERGY * share
+		beam.energy = level * BEAM_ENERGY * share * (0.85 if gi else 1.0)
+		spill.gi_energy = level * BEAM_ENERGY * SPILL_SHARE * share
 		spill.energy = spill.gi_energy
 		var d := direction()
 		# rotate the cone, then flatten it onto the ground in screen space
@@ -473,7 +486,7 @@ func _draw_lens() -> void:
 		return
 	var o: Vector2 = place.origin
 	var lens := _lens_rect(place.at, place.row)
-	var glow := LENS_ON * clampf(level + 0.3, 0.0, 1.0)
+	var glow := (Color(2.4, 0.4, 0.3) if _courtesy == "red" else LENS_ON) * clampf(level + 0.3, 0.0, 1.0)
 	_lens.draw_rect(Rect2(o + lens.position, lens.size), glow)
 	if _flash > 0.0:
 		# the click: a white wink round the lens
