@@ -28,9 +28,9 @@ const THIRD := Vector2(126, 616)
 const MOUND := Vector2(196, 618)
 ## Telescopes: where each stands, and its kind ("dob", "refractor", "sct").
 const SCOPES := [
-	{"pos": Vector2(300, 644), "kind": "dob", "name": "Dobsonian"},
-	{"pos": Vector2(352, 630), "kind": "refractor", "name": "refractor"},
-	{"pos": Vector2(410, 648), "kind": "sct", "name": "Schmidt-Cassegrain"},
+	{"pos": Vector2(300, 646), "kind": "dob", "name": "Dobsonian"},
+	{"pos": Vector2(360, 632), "kind": "refractor", "name": "refractor"},
+	{"pos": Vector2(330, 684), "kind": "sct", "name": "Schmidt-Cassegrain"},
 ]
 ## When the scopes are out, on a program night (minutes since midnight).
 const SCOPES_FROM := 20 * 60 + 30
@@ -45,7 +45,7 @@ const DIRT := Color("b0805a")
 const DIRT_DARK := Color("94663f")
 const DIRT_LIGHT := Color("c8996e")
 const CHALK := Color("f2efe6")
-const STRIPE := Color(1.0, 1.0, 0.85, 0.07)
+const STRIPE := Color(1.0, 1.0, 0.85, 0.09)
 const INFIELD_GRASS := Color(0.47, 0.62, 0.3, 0.85)
 
 var _scopes: Array[Node2D] = []
@@ -76,7 +76,13 @@ func _ready() -> void:
 		add_child(scope)
 		_scopes.append(scope)
 	_clear_ground.call_deferred()
-	# and again once the story overlay has been moved into the region
+	# and again once the story overlay has been moved into the region, and
+	# now and then after (forage grows back each day: ForageSpawner)
+	var again := Timer.new()
+	again.wait_time = 3.0
+	again.autostart = true
+	again.timeout.connect(_clear_ground)
+	add_child(again)
 	get_tree().create_timer(0.2).timeout.connect(_clear_ground)
 	_refresh()
 
@@ -90,20 +96,27 @@ func _clear_ground() -> void:
 		return
 	var things: Array = []
 	for child in region.entities.get_children():
-		if String(child.name) in ["Flora", "WildDressing"]:
+		if String(child.name).begins_with("Forage"):
+			# whatever grows here today, whatever it's called
+			for item in child.get_children():
+				if item is Node2D and not item.has_meta("put_away") and CLEAR.has_point(region.to_local((item as Node2D).global_position)):
+					(item as Node2D).visible = false
+					_mark_put_away(item)
+		elif String(child.name) in ["Flora", "WildDressing"]:
 			things.append_array(child.get_children())
 		else:
 			things.append(child)
 	for child in things:
 		if child == self or not child is Node2D:
 			continue
-		if not CLEAR.has_point(region.to_local((child as Node2D).global_position)):
+		if child.has_meta("put_away") or not CLEAR.has_point(region.to_local((child as Node2D).global_position)):
 			continue
 		for prefix: String in CLUTTER:
 			if String(child.name).begins_with(prefix):
 				# hidden and stepped through rather than freed: the seasons
 				# (SeasonalDressing) still hold some of them
 				(child as Node2D).visible = false
+				_mark_put_away(child)
 				if child is CollisionObject2D:
 					(child as CollisionObject2D).collision_layer = 0
 				break
@@ -116,6 +129,18 @@ func _clear_ground() -> void:
 				flora.erase_cell(Vector2i(x, y))
 
 
+## Tags [param node] and its pictures so the seasons (SeasonalDressing)
+## don't show them again, and switches off anything in it you could press.
+static func _mark_put_away(node: Node) -> void:
+	node.set_meta("put_away", true)
+	if node is CollisionObject2D:
+		(node as CollisionObject2D).collision_layer = 0
+	if node is Area2D:
+		(node as Area2D).set_deferred("monitorable", false)
+	for child in node.get_children():
+		_mark_put_away(child)
+
+
 func _region() -> Region:
 	var node := get_parent()
 	while node and not node is Region:
@@ -126,6 +151,19 @@ func _region() -> Region:
 func _process(delta: float) -> void:
 	_refresh()
 	_sweep(delta)
+	_share_readings()
+
+
+## With the five readings done (Darker Than You Think's last step), coming
+## onto the field during the program lets Dara read them to the group.
+func _share_readings() -> void:
+	if QuestLog.is_unlocked("readings_shared") or QuestLog.active.get("dara_dark_sky", -1) != 1:
+		return
+	var world := get_tree().get_first_node_in_group("world")
+	var player: Node2D = world.player if world and "player" in world else null
+	var region := _region()
+	if player and region and RECT.grow(32).has_point(region.to_local(player.global_position)) and AstronomyProgram.on_field(get_tree()):
+		QuestLog.mark_event("readings_shared", "Dara waves you over: she wants the group to hear your readings.")
 
 
 ## The scopes out on a program night; Dara's laser while she's at her post.
@@ -155,7 +193,7 @@ func _sweep(delta: float) -> void:
 		_sweep_t = 0.0
 		_next_target = _rng.randf_range(2.5, 5.0)
 		# up over the field, rarely past 40 degrees from straight up
-		_target = -PI / 2.0 + _rng.randf_range(-0.7, 0.7)
+		_target = -PI / 2.0 + _rng.randf_range(-0.45, 0.45)
 	_aim = lerp_angle(_aim, _target, clampf(delta * 1.6, 0.0, 1.0))
 	var pause_off := fmod(Time.get_ticks_msec() / 1000.0, 23.0) > 19.0
 	var want := 0.0 if pause_off else LaserBeam.night_level(get_tree())
@@ -198,7 +236,8 @@ func _draw_ground(on: Node2D) -> void:
 	for base: Vector2 in [FIRST, THIRD]:
 		var dir := (base - HOME).normalized()
 		var p := HOME
-		while RECT.has_point(p):
+		var end := base.distance_to(HOME) + 30.0
+		while RECT.has_point(p) and p.distance_to(HOME) < end:
 			on.draw_rect(Rect2(p.floor(), Vector2(2, 1)), CHALK)
 			p += dir
 	# the bases and home plate

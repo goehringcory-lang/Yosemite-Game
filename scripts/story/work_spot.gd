@@ -260,6 +260,8 @@ func _draw_reading_stake(done: bool) -> void:
 	draw_rect(Rect2(-1, -16, 1, 16), Color("b07a48"))
 	draw_rect(Rect2(1, -16, 1, 16), Color("5e3a1e"))
 	draw_rect(Rect2(-1, -17, 3, 1), Color("2a1c12"))
+	# a faint red light on top, so you can find it in the dark
+	draw_rect(Rect2(0, -19, 1, 2), Color(1.0, 0.25, 0.2, 0.55 + 0.35 * sin(Time.get_ticks_msec() / 500.0)))
 	var flutter := sin(Time.get_ticks_msec() / 300.0) > 0.0
 	draw_rect(Rect2(2, -15, 5 if flutter else 4, 2), Color("3a9a50"))
 	draw_rect(Rect2(2, -13, 3 if flutter else 4, 1), Color("2a7a3c"))

@@ -298,6 +298,9 @@ func test_quests() -> void:
 	check(not QuestLog.is_completed("dara_dark_sky"), "not in the afternoon")
 	_set_clock(GameClock.Season.SUMMER, 3, 21 * 60 + 40)
 	_talk(AstronomyProgram.LEADER)
+	check(not QuestLog.is_completed("dara_dark_sky"), "nor at the Welcome Center: it's for the group on the field")
+	QuestLog.mark_event("readings_shared") # the field gives it (test_field)
+	_talk(AstronomyProgram.LEADER)
 	check(QuestLog.is_completed("dara_dark_sky") and Gear.count("green_laser") == 1 and Inventory.count("star_chart") == 1,
 		"at the program: the green laser and the planisphere")
 	check(QuestLog.get_quest("dara_dark_sky").reward_items.keys().all(func(k: String) -> bool: return not FoodDB.FOODS.has(k)) if "FOODS" in FoodDB else true,
@@ -407,6 +410,29 @@ func test_field() -> void:
 			break
 	check(Stargazing.attended_tonight(), "looking through a telescope during the program counts")
 	check(not Stargazing.lore_heard.is_empty(), "and the lore is kept for the journal")
+	# with the readings done, coming onto the field lets Dara share them
+	var was_done := QuestLog.is_completed("dara_dark_sky")
+	QuestLog.completed.erase("dara_dark_sky")
+	QuestLog.active["dara_dark_sky"] = 1
+	QuestLog.unlocks.erase("readings_shared")
+	world.player.global_position = field.to_global(SchoolField.HOME + Vector2(60, 40))
+	await _frames(10)
+	check(QuestLog.is_unlocked("readings_shared"), "on the field during the program, Dara wants your readings")
+	QuestLog.active.erase("dara_dark_sky")
+	if was_done:
+		QuestLog.completed.append("dara_dark_sky")
+	# talking to Dara on the field: the ordinary talk (quests, hearts, small
+	# talk) through her Traveler node, and she goes back to her post
+	dara.interact(world.player)
+	for i in 400:
+		await get_tree().process_frame
+		var boxes := get_tree().get_nodes_in_group("dialogue_box")
+		if boxes.is_empty() and not dara.busy():
+			break
+		for b in boxes:
+			(b as DialogueBox).reveal_all()
+			(b as DialogueBox).press(false)
+	check(not dara.busy() and world.player.can_act, "talking to Dara on the field ends cleanly")
 	# the headlamp goes red on the field with the filter
 	Gear.add("red_lens")
 	check(Stargazing.headlamp_courtesy(world.player) == "red", "with Dara's filter your headlamp glows red on the field")

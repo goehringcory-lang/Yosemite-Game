@@ -554,36 +554,36 @@
 				516
 			],
 			"school@stargazer_amateur|exit:ToVillage": [
-				416,
-				636,
-				148,
-				516,
+				346,
+				698,
 				12,
 				516
 			],
 			"school@stargazer_honeymooner|exit:ToVillage": [
-				340,
-				674,
+				374,
+				652,
+				244,
+				556,
 				12,
 				516
 			],
 			"school@stargazer_kid|exit:ToVillage": [
-				282,
-				662,
+				306,
+				670,
 				12,
 				516
 			],
 			"school@stargazer_mom|exit:ToVillage": [
-				266,
-				646,
+				286,
+				664,
 				12,
 				516
 			],
 			"school@stargazer_retiree|exit:ToVillage": [
-				382,
-				670,
-				244,
-				556,
+				398,
+				676,
+				196,
+				516,
 				12,
 				516
 			],
@@ -604,52 +604,52 @@
 			"west|school@stargazer_amateur": [
 				80,
 				512,
-				260,
-				564,
-				420,
+				204,
 				636,
-				416,
-				636
+				348,
+				700,
+				346,
+				698
 			],
 			"west|school@stargazer_honeymooner": [
 				80,
 				512,
-				164,
-				596,
-				340,
-				676,
-				340,
-				674
+				260,
+				564,
+				372,
+				652,
+				374,
+				652
 			],
 			"west|school@stargazer_kid": [
 				80,
 				512,
-				188,
-				620,
-				284,
-				660,
-				282,
-				662
+				180,
+				612,
+				308,
+				668,
+				306,
+				670
 			],
 			"west|school@stargazer_mom": [
 				80,
 				512,
-				172,
-				604,
-				268,
-				644,
-				266,
-				646
+				196,
+				628,
+				284,
+				668,
+				286,
+				664
 			],
 			"west|school@stargazer_retiree": [
 				80,
 				512,
 				260,
 				564,
-				380,
-				668,
-				382,
-				670
+				396,
+				676,
+				398,
+				676
 			]
 		},
 		"cathedral_lakes": {
@@ -4040,24 +4040,24 @@
 				582
 			],
 			"school@stargazer_amateur": [
-				416,
-				636
+				346,
+				698
 			],
 			"school@stargazer_honeymooner": [
-				340,
-				674
+				374,
+				652
 			],
 			"school@stargazer_kid": [
-				282,
-				662
+				306,
+				670
 			],
 			"school@stargazer_mom": [
-				266,
-				646
+				286,
+				664
 			],
 			"school@stargazer_retiree": [
-				382,
-				670
+				398,
+				676
 			]
 		},
 		"clouds_rest": {

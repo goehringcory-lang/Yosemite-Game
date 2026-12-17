@@ -20,8 +20,8 @@ func _ready() -> void:
 	material = add
 	z_index = 1
 	_light = NightLight.new()
-	_light.strength = 0.32
-	_light.radius = 26.0
+	_light.strength = 0.5
+	_light.radius = 30.0
 	_light.halo = 0.25
 	_light.outdoor_only = true
 	add_child(_light)

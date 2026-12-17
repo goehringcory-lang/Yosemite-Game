@@ -15,7 +15,7 @@ extends Node
 var _dir := ""
 var _world: Node
 var _player: Player
-var _clip := 0
+var _clip_n := 0
 
 
 func _ready() -> void:
@@ -72,8 +72,8 @@ func _frames(count: int) -> void:
 			DirAccess.make_dir_recursive_absolute(_dir + "/clip")
 			var frame := get_viewport().get_texture().get_image()
 			frame.resize(frame.get_width() / 2, frame.get_height() / 2, Image.INTERPOLATE_NEAREST)
-			frame.save_png("%s/clip/%04d.png" % [_dir, _clip])
-			_clip += 1
+			frame.save_png("%s/clip/%04d.png" % [_dir, _clip_n])
+			_clip_n += 1
 
 
 func _gather() -> void:

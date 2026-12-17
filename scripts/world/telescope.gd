@@ -61,8 +61,11 @@ func interact(player: Player) -> void:
 	if _busy or not _out:
 		return
 	if not AstronomyProgram.on_field(get_tree()):
-		var line := "The cap's still on. The program starts at nine; the group walks over from the Welcome Center." \
-			if GameClock.hour < Stargazing.FROM_HOUR else "The cap's back on. The program's over for tonight."
+		var line := "The cap's back on. The program's over for tonight."
+		if GameClock.hour < Stargazing.FROM_HOUR:
+			line = "The cap's still on. The program starts at nine; the group walks over from the Welcome Center."
+		elif Stargazing.on_now():
+			line = "The cap's still on. Dara's group is on its way over."
 		get_tree().call_group("hud", "show_message", line)
 		return
 	_busy = true
@@ -103,12 +106,17 @@ func _stay(player: Player, left: int) -> void:
 	tween.tween_property(cover, "color:a", 1.0, 0.6)
 	await tween.finished
 	GameClock.advance_minutes(maxi(left - 10, 0))
+	var more := Stargazing.more_lore()
 	Travelers.forget()
 	var back := create_tween()
 	back.tween_property(cover, "color:a", 0.0, 0.8)
 	await back.finished
 	layer.queue_free()
-	await DialogueBox.say_to(player, [{"speaker": "Dara Whitlow", "text": "That's our time. Thanks for looking up with us. Red lights on the walk back, please."}])
+	var lines: Array = []
+	if more != "":
+		lines.append({"speaker": "Dara Whitlow", "text": more})
+	lines.append({"speaker": "Dara Whitlow", "text": "That's our time. Thanks for looking up with us. Red lights on the walk back, please."})
+	await DialogueBox.say_to(player, lines)
 	player.can_act = true
 
 
@@ -116,7 +124,7 @@ func _stay(player: Player, left: int) -> void:
 func sight() -> String:
 	var phase := GameClock.moon_phase()
 	var hour := GameClock.smooth_minutes() / 60.0
-	if Stargazing.moon_up(phase, hour) and Stargazing.moon_lit(phase) > 0.08 and kind != "dob":
+	if Stargazing.moon_up(phase, hour) and Stargazing.moon_lit(phase) > 0.08 and (kind != "dob" or Stargazing.moon_lit(phase) > 0.85):
 		if Stargazing.moon_lit(phase) > 0.85:
 			return "The Moon fills the eyepiece, too bright to look at long. Rays of pale dust splash out from the crater Tycho."
 		return "The Moon, close enough to touch. Along the edge of the dark, crater rims catch the sunrise and throw long black shadows."

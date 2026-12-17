@@ -16,10 +16,10 @@ extends Node
 
 const GEAR_ID := "green_laser"
 ## The beam's sweep: radians a second at full tilt, and how far from
-## straight up it may lean (sixty degrees either side: up into the sky,
+## straight up it may lean (about 45 degrees either side: up into the sky,
 ## never flat across the ground at things and people).
 const SWEEP := 1.05
-const LEAN := 1.05
+const LEAN := 0.8
 ## Holding the key longer than this before letting go switches it off
 ## when you let go (hold-to-shine); a quick tap leaves it on.
 const HOLD := 0.35
@@ -29,7 +29,7 @@ const OOH_EVERY := 20.0
 const MESSAGES := {
 	"none": "You don't have a laser pointer.",
 	"indoors": "Not indoors. Take it outside, after dark.",
-	"day": "In daylight you can hardly see the beam. It's a night thing.",
+	"day": "In daylight you can hardly see the beam.",
 }
 
 var player: Player
@@ -111,13 +111,16 @@ func switch_on() -> void:
 		get_tree().call_group("hud", "show_message", MESSAGES.day)
 
 
-func switch_off() -> void:
+## Puts it away; [param free] false when something else has taken hold of
+## you (a conversation, sleep), which hands control back itself.
+func switch_off(free := true) -> void:
 	if not on:
 		return
 	on = false
 	_holding = false
 	player.clear_pose()
-	player.can_act = true
+	if free:
+		player.can_act = true
 	Sound.play("headlamp_click", -4.0, 0.03, 1.2)
 
 
@@ -130,7 +133,10 @@ func _process(delta: float) -> void:
 	if _holding:
 		_held += delta
 	# gone indoors, asleep, or something else took hold of you
-	if PlayerHeadlamp.darkness(get_tree()) < 0.0 or player._asleep or not get_tree().get_nodes_in_group("dialogue_box").is_empty():
+	if player._asleep or not get_tree().get_nodes_in_group("dialogue_box").is_empty():
+		switch_off(false)
+		return
+	if PlayerHeadlamp.darkness(get_tree()) < 0.0:
 		switch_off()
 		return
 	_aim(delta)

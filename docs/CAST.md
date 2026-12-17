@@ -345,7 +345,7 @@ The night sky (Dara Whitlow, Yosemite Conservancy; mid-spring to mid-fall; `test
                                      Valley School field → red headlamp filter (gear)
   Dara Whitlow: Darker Than You Think .. (after Look Up) five sky-quality readings at night, clear sky, moon
                                      down or thin: Village, Glacier Point, Ostrander Lake, Tuolumne, Vogelsang;
-                                     bring them to a program → green laser pointer (gear), planisphere, keep the meter
+                                     bring them to the field during a program → green laser pointer (gear), planisphere, keep the meter
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring
                                           runoff with Hodges, witness the full-moon moonbow at Lower Yosemite Fall

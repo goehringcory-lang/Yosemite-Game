@@ -303,7 +303,8 @@ func _dress(snow: float) -> void:
 			continue
 		var h := _hashes[i]
 		var tex := pick(_names[i], season_for(h, day_left), day_snow, h, branch_snow)
-		sprite.visible = tex != null
+		# (not what the Valley School field put away: SchoolField)
+		sprite.visible = tex != null and not sprite.has_meta("put_away")
 		if tex and sprite.texture != tex:
 			sprite.texture = tex
 			if sprite.has_meta("lit"):

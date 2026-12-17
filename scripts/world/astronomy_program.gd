@@ -30,7 +30,7 @@ const GATHER_RING := [[-44, 84], [-20, 92], [8, 96], [34, 90], [58, 78]]
 ## middle of the outfield facing the group, the stargazers at the scopes
 ## and on the grass south of her, facing up (the way they look up).
 const FIELD_AT := [-176, 70]
-const FIELD_RING := [[-262, 134], [-246, 150], [-112, 124], [-188, 162], [-146, 158]]
+const FIELD_RING := [[-242, 152], [-222, 158], [-182, 186], [-154, 140], [-130, 164]]
 ## Minutes apart the stargazers set off behind Dara.
 const GAP := 1
 ## How much faster than an ordinary traveler the group walks (they have a
@@ -44,10 +44,10 @@ const DAY_LINES := [
 ]
 ## What the stargazers say, by place in STARGAZERS: [gathering, walking, field, going home].
 const GAZER_LINES := [
-	["We drove four hours for this. Somebody promised me Saturn.", "Stay with me, kiddo. Red light, not white.", "I haven't seen this many stars since I was her age.", "Best thing we did all trip. Don't tell the waterfall."],
+	["We drove four hours for this. Somebody promised me the Milky Way.", "Stay with me, kiddo. Red light, not white.", "I haven't seen this many stars since I was her age.", "Best thing we did all trip. I'm telling everyone at home."],
 	["Is it dark yet? It's dark. Is it starting?", "My flashlight's red! Everything's red!", "I saw a shooting star! Nobody else saw it but I SAW it.", "Can we come back tomorrow?"],
-	["I bring my own scope, but hers is bigger. Don't tell anyone I said that.", "Give your eyes the walk. They'll thank you at the field.", "Look at that seeing. Steady as a table tonight.", "Good night for it. I'll be back when the moon's gone."],
-	["We're on our honeymoon. She wanted waterfalls; I wanted this. We compromised.", "Walking to look at stars. I didn't know you could plan a date around the dark.", "That's the Milky Way? The actual one? It looks like a cloud.", "I'm going to remember this longer than the waterfalls."],
+	["I bring my own scope, but hers is bigger. I've made my peace with it.", "Give your eyes the walk. They'll thank you at the field.", "Look at that seeing. Steady as a table tonight.", "Good night for it. I'll be back when the moon's gone."],
+	["We're on our honeymoon. This was my idea. She's coming around to it.", "Walking to look at stars. I didn't know you could plan a date around the dark.", "That's the Milky Way? The actual one? It looks like a cloud.", "I'm going to remember this longer than the waterfalls."],
 	["Forty years I've meant to learn the constellations. Tonight's the night.", "Slow down, young folks. The stars wait.", "There's the Dipper. Even I can find the Dipper.", "My neck aches from looking up. A good ache."],
 ]
 ## Spot names for the stops (Region markers).

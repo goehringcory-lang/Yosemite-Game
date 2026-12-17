@@ -181,8 +181,8 @@ const LORE := {
 	"summer": [
 		"Three bright stars almost overhead: Vega, Deneb and Altair. That's the Summer Triangle.",
 		"Vega is twenty-five light-years off. Deneb is well over a thousand. It only looks as bright because it's huge.",
-		"Low in the south, the red one is Antares, the scorpion's heart. About five hundred and fifty light-years away.",
-		"See the teapot in Sagittarius? The Milky Way rises off its spout like steam. The center of our galaxy is right behind it.",
+		"Just over the south rim, the red one is Antares, the scorpion's heart. About five hundred and fifty light-years away.",
+		"Low over the south rim, the teapot in Sagittarius. The Milky Way rises off its spout like steam, and our galaxy's center is right behind it.",
 		"In the scope, that fuzzy ball in Hercules is a cluster of a few hundred thousand stars, twenty-five thousand light-years out.",
 	],
 	"fall": [
@@ -265,6 +265,17 @@ func attend() -> String:
 	QuestLog.mark_event("star_program")
 	changed.emit()
 	return line
+
+
+## Another of tonight's lines you haven't heard (staying for the rest of
+## the program), kept for the Journal; "" if you've heard them all.
+func more_lore() -> String:
+	for line: String in lore_tonight(-1, -1, GameClock.smooth_minutes() / 60.0):
+		if not line in lore_heard:
+			lore_heard.append(line)
+			changed.emit()
+			return line
+	return ""
 
 
 func attended_tonight() -> bool:

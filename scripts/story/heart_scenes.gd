@@ -1119,7 +1119,7 @@ const SCENES := {
 			"lines": [
 				"I grew up in Fresno. You could count the stars on two hands. I thought that was what the sky was.",
 				"First time I camped up here I was eleven. I woke up at two in the morning and thought the sky was on fire.",
-				"It was only the Milky Way. Twenty-six thousand light-years of it. I've been chasing that night ever since.",
+				"It was only the Milky Way. I've been chasing that night ever since.",
 			],
 			"ask": "What did you see first, the first time you really looked up?",
 			"options": ["The Milky Way", "A shooting star", "Too many to count"],

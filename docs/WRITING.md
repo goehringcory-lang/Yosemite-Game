@@ -119,6 +119,7 @@ Each entry: diction, sentence shape, contractions, deliberate tics, and what the
 
 - **Chongo:** physics as scripture, deadpan cosmic. "Man" once a line at most, chapter citations. Never hurried.
 - **Crow:** low and watchful, short sentences, the creek and the ravens. "Well. They know a name." Never explains himself.
+- **Dara Whitlow** (Yosemite Conservancy naturalist, invented): unhurried, warm, exact. Turns numbers into time and distance ("That light left Vega twenty-five years ago"). "Please" on light etiquette ("Red light only, please"). Short sentences, contractions. Never "amazing", never a lecture: one fact a line, then look up. The stargazers with her are one trait each (the list-making kid, the amateur with his own scope, the honeymooner, the retired teacher).
 - **Huff crew (Rico, Macy, Devon, Tessa):** shift talk and the party after ten. Modern casual is correct here and only here. Each owns one object: Rico the speakers, Tessa the lights, Devon the cooler, Macy the clearings.
 
 ### Everyday visitors by decade
