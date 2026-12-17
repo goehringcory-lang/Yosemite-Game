@@ -679,7 +679,7 @@ const PLANTS: Array[Dictionary] = [
 	# Back from the old damage: grows only in a meadow the player has restored,
 	# once it's thriving (Restoration; PlantSpawner skips it until then).
 	{"id": "upswept_moonwort", "name": "Upswept Moonwort", "latin": "Botrychium ascendens",
-		"note": "A fern no taller than your thumb: one leaf of fan-shaped lobes swept upward, and a stalk of spore beads like tiny grapes.",
+		"note": "A thumb-high fern: one leaf of fan-shaped lobes swept upward, and a stalk of spore beads like tiny grapes.",
 		"seasons": SUMMER | FALL, "habitat": ItemData.Habitat.MEADOW, "rarity": VERY_RARE, "protected": true,
 		"sketch": "It grows only where the ground stays wet all summer, and there are only a few. You draw it on your knees and leave it standing.",
 		"restored": "cathedral_meadow",

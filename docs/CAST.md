@@ -248,7 +248,11 @@ Field table ...... Enid Michael, Moonbow and High Water .. food in the camp ches
 String lights .... Jennie Curry, Let the Fire Fall ....... lit at night; +3 stamina at every climbing rest
 Workbench ........ Lamon, After the Flood, Before the Snow +15% barter value with climbers and outfitters
 Hearth kettle .... Ansel Adams, Fire on the Granite ...... pour a free mug of spiced wassail each morning
+Leopard lilies ... Muir, Hoofed Locusts .................. the lilies he kept the sheep off in 1869
+Sedge nursery .... Enid Michael (via Muir), Sod and Sedge  sedge plugs grown on for the next meadow
 ```
+
+Inside the cabin, Enid Michael's *What the Meadow Remembers* leaves the photo point plates (`Camp.CABIN`): the gully as you found it and the meadow come back, from the same stake.
 
 Every main-line quest from Firefall Slab on also leaves a keepsake on the shelf (`Camp.KEEPSAKES`).
 
@@ -319,6 +323,18 @@ After Tuolumne (Muir's glacier first):
   Muir: Above the Clouds .......... (summer and fall; after Cathedral Peak and Anderson's Cables) a night at
                                     Little Yosemite Valley, on top of Half Dome before 10 AM: the Valley under
                                     cloud and your shadow in a glory; tell him → 3 dry crusts, 2 wild mint
+The meadow below Cathedral Lakes (after Cassiope; `Restoration`, docs/RESTORATION.md):
+  Muir: Hoofed Locusts ............ (summer) ask Enid Michael at Sentinel Dome how to mend a meadow; plug
+                                    the gully the sheep started in 3 places, fill the old stock rut
+                                    → leopard lilies for your yard, Register page
+  Muir: Sod and Sedge ............. (summer and fall; after Hoofed Locusts) pull 6 lodgepole seedlings,
+                                    plant 5 rows of sedge plugs, camp by the lakes and read the water at
+                                    first light, seed 4 bare patches, rope 3 shortcuts → sedge nursery;
+                                    the meadow's clock starts
+  Enid Michael: What the Meadow Remembers .. (unhurried; after Sod and Sedge) come back to the photo point
+                                    for the sedge (next Summer 18), the flowers (Summer 24) and the thriving
+                                    meadow (Fall 4), then sketch the upswept moonwort that grows only there
+                                    → photo point plates for your cabin, Register page
 The seasons, the hours, and the hubs past the Valley:
   Clark: The Big Trees ............ (after Swan Slab) a sequoia cone from the Grizzly Giant,
                                     Mariposa Grove at Wawona → pilot bread, apricots

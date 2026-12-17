@@ -19,6 +19,7 @@ const DUST := Color("b8a27a")
 const DUST_DARK := Color("8f7a56")
 const PEBBLE := Color("cfc8b8")
 const GULLY_BANK := Color("6a5238")
+const RAW_BANK := Color("c4a77a")
 const GULLY_BED := Color("4a3a28")
 const GRAVEL := Color("a49882")
 const WET := Color("4d5a3a")
@@ -108,7 +109,7 @@ func _tell_news() -> void:
 func _draw() -> void:
 	_drawn_stage = stage()
 	_drawn_snow = snow()
-	var fade := clampf(1.0 - _drawn_snow * 1.2, 0.0, 1.0)
+	var fade := clampf(1.0 - _drawn_snow * 1.5, 0.0, 1.0)
 	if fade <= 0.0:
 		return
 	modulate.a = fade
@@ -142,12 +143,23 @@ func _from_line(at: Vector2, line: Array) -> float:
 	return best
 
 
-## Inside the meadow's rough oval, not out at the rectangle's corners.
+## On the meadow's own ground (the map's meadow and wet-meadow cells) and
+## inside the site: what's drawn keeps off the trail, the creek and the
+## granite around it.
 func _in_meadow(at: Vector2) -> bool:
-	var rect: Rect2 = site.rect
-	var c := rect.get_center()
-	var d := (at - c) / (rect.size / 2.0)
-	return d.length() <= 1.0
+	if not site.rect.has_point(at):
+		return false
+	var region := get_parent() as Region
+	var ground: TileMapLayer = region.get_ground() if region else null
+	if ground == null:
+		return true
+	var cell := ground.local_to_map(ground.to_local(to_global(at)))
+	if ground.get_cell_source_id(cell) != Critters.SOURCE_TERRAIN:
+		return false
+	return ground.get_cell_atlas_coords(cell).y in MEADOW_GROUND
+
+
+const MEADOW_GROUND := [1, 2] # Terrain.MEADOW, Terrain.WET_MEADOW
 
 
 func _draw_meadow(now: int) -> void:
@@ -155,72 +167,102 @@ func _draw_meadow(now: int) -> void:
 	var rut: Array = site.layout.rut
 	var bare := now <= Restoration.Stage.WETTING
 	# The ground: bare dust and pebbles where the sod was eaten and trampled
-	# away; dark and wet once the water's held; then sedge, then lush turf.
-	for at in _scatter("ground", 70):
+	# away, pocked with old hoof prints; dark and wet once the water's held;
+	# then sedge, then lush turf.
+	for at in _scatter("ground", 420):
 		if not _in_meadow(at):
 			continue
-		var size := Vector2(28 + _rng.randf() * 46, 12 + _rng.randf() * 16)
+		var size := Vector2(16 + _rng.randf() * 22, 7 + _rng.randf() * 8)
 		match now:
 			Restoration.Stage.DAMAGED, Restoration.Stage.WORKED:
-				_oval(at, size + Vector2(4, 2), Color(DUST_DARK, 0.55))
-				_oval(at, size, Color(DUST, 0.85))
+				_oval(at + Vector2(0, 1), size + Vector2(2, 1), Color(DUST_DARK, 0.6))
+				_oval(at, size, DUST)
 			Restoration.Stage.WETTING:
-				var wet := _from_line(at, gully) < 90.0 or _from_line(at, rut) < 60.0
-				_oval(at, size, Color(WET if wet else DUST_DARK, 0.75))
+				var wet := _from_line(at, gully) < 110.0 or _from_line(at, rut) < 70.0
+				_oval(at, size, WET if wet else DUST)
 			Restoration.Stage.SEDGES:
-				_oval(at, size, Color(SEDGE, 0.7))
+				_oval(at, size, Color(SEDGE, 0.75))
 			_:
-				_oval(at, size + Vector2(10, 4), Color(LUSH, 0.75))
+				_oval(at, size + Vector2(4, 2), Color(LUSH, 0.85))
 	if bare:
-		for at in _scatter("pebbles", 160):
+		for at in _scatter("pebbles", 420):
 			if _in_meadow(at):
-				draw_rect(Rect2(at, Vector2(2, 1)), Color(PEBBLE, 0.8))
+				draw_rect(Rect2(at, Vector2(2, 1)), PEBBLE)
+				draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 1)), DUST_DARK)
+		for at in _scatter("hooves", 160):
+			if _in_meadow(at):
+				draw_rect(Rect2(at, Vector2(1, 2)), GULLY_BED)
+				draw_rect(Rect2(at + Vector2(2, 0), Vector2(1, 2)), GULLY_BED)
 		# what grows on beaten-down ground: thin dry tufts, nothing in flower
-		for at in _scatter("tufts", 40):
+		for at in _scatter("tufts", 70):
 			if _in_meadow(at):
 				for k in 3:
-					draw_line(at + Vector2(k * 2 - 2, 0), at + Vector2(k * 3 - 3, -4), Color("9a8f5a"), 1.0)
+					draw_line(at + Vector2(k * 2 - 2, 0), at + Vector2(k * 3 - 3, -5), Color("a89a5a"), 1.0)
 	# the gully and the old rut
 	_draw_channel(gully, now, 1.0)
 	_draw_channel(rut, now, 0.6)
 	if now >= Restoration.Stage.SEDGES:
-		_draw_sedge_tufts(140 if now >= Restoration.Stage.THRIVING else 90)
+		_draw_sedge_tufts(900 if now >= Restoration.Stage.THRIVING else 600)
 	if now >= Restoration.Stage.FLOWERS:
-		_draw_flowers(320 if now >= Restoration.Stage.THRIVING else 140)
+		_draw_flowers(900 if now >= Restoration.Stage.THRIVING else 380)
 	if now >= Restoration.Stage.THRIVING:
-		# the tall summer grass and seed heads of a meadow that's had a rest
-		for at in _scatter("seedheads", 70):
+		# drifts of one flower at a time, the way a rich meadow flowers:
+		# shooting stars, elephant's heads, asters, paintbrush
+		for at in _scatter("drifts", 46):
+			if not _in_meadow(at):
+				continue
+			var color: Color = FLOWERS[_rng.randi_range(0, 3)]
+			for k in 9:
+				var p := at + Vector2((_rng.randf() - 0.5) * 22.0, (_rng.randf() - 0.5) * 10.0)
+				draw_line(p, p + Vector2(0, -5), SEDGE_DARK, 1.0)
+				draw_rect(Rect2(p + Vector2(-1, -8), Vector2(3, 3)), color)
+				draw_rect(Rect2(p + Vector2(0, -9), Vector2(1, 1)), color.lightened(0.3))
+		# the tall grass and seed heads of a meadow that's had a rest
+		for at in _scatter("seedheads", 160):
 			if _in_meadow(at):
-				draw_line(at, at + Vector2(1, -9), SEDGE_DARK, 1.0)
-				draw_rect(Rect2(at + Vector2(0, -11), Vector2(2, 3)), Color("c8b46a"))
+				draw_line(at, at + Vector2(1, -10), SEDGE_DARK, 1.0)
+				draw_rect(Rect2(at + Vector2(0, -12), Vector2(2, 3)), Color("c8b46a"))
 
 
 ## The gully, cut down through the meadow: a raw trench with steep banks and
 ## a dry gravel bed. Plugged, the water backs up behind each plug in pools;
 ## then sedge grows down its sides till it's a shallow green swale.
 func _draw_channel(line: Array, now: int, scale_by: float) -> void:
-	var wide := 16.0 * scale_by
-	for i in line.size() - 1:
-		var a: Vector2 = line[i]
-		var b: Vector2 = line[i + 1]
-		match now:
-			Restoration.Stage.DAMAGED, Restoration.Stage.WORKED:
-				draw_line(a, b, GULLY_BANK, wide + 6)
-				draw_line(a, b, GULLY_BED, wide)
-				draw_line(a + Vector2(0, 2), b + Vector2(0, 2), Color(GRAVEL, 0.7), wide * 0.35)
-				draw_circle(a, (wide + 6) / 2.0, GULLY_BANK)
-			Restoration.Stage.WETTING:
-				draw_line(a, b, Color(WET, 0.9), wide + 10)
-				draw_line(a, b, GULLY_BANK, wide + 2)
-				draw_line(a, b, WATER, wide - 2)
-				draw_line(a + Vector2(-2, -1), b + Vector2(-2, -1), Color(WATER_HI, 0.6), 2.0)
-			Restoration.Stage.SEDGES:
-				draw_line(a, b, SEDGE_DARK, wide + 4)
-				draw_line(a, b, Color(WATER, 0.8), wide * 0.5)
-			_:
-				draw_line(a, b, LUSH, wide + 6)
-				draw_line(a, b, Color(SEDGE_DARK, 0.9), wide * 0.5)
-				draw_line(a, b, Color(WATER, 0.55), wide * 0.25)
+	var wide := 22.0 * scale_by
+	var pts := PackedVector2Array(line)
+	match now:
+		Restoration.Stage.DAMAGED, Restoration.Stage.WORKED:
+			# raw cut banks of pale soil, a deep shadowed trench, gravel
+			draw_polyline(pts, RAW_BANK, wide + 10, true)
+			draw_polyline(pts, GULLY_BANK, wide + 4, true)
+			draw_polyline(pts, GULLY_BED, wide, true)
+			draw_polyline(_shifted(pts, Vector2(2, 2)), Color(GRAVEL, 0.8), wide * 0.3, true)
+			# slumped bits of bank along the edges
+			for i in pts.size() - 1:
+				for t in [0.3, 0.75]:
+					var at: Vector2 = pts[i].lerp(pts[i + 1], t)
+					var side := (pts[i + 1] - pts[i]).orthogonal().normalized() * (wide / 2.0 + 4.0)
+					draw_rect(Rect2(at + side, Vector2(3, 2)), DUST_DARK)
+					draw_rect(Rect2(at - side, Vector2(4, 2)), DUST_DARK)
+		Restoration.Stage.WETTING:
+			draw_polyline(pts, Color(WET, 0.95), wide + 14, true)
+			draw_polyline(pts, GULLY_BANK, wide + 2, true)
+			draw_polyline(pts, WATER, wide - 2, true)
+			draw_polyline(_shifted(pts, Vector2(-2, -1)), Color(WATER_HI, 0.7), 2.0, true)
+		Restoration.Stage.SEDGES:
+			draw_polyline(pts, SEDGE_DARK, wide + 6, true)
+			draw_polyline(pts, Color(WATER, 0.85), wide * 0.5, true)
+		_:
+			draw_polyline(pts, LUSH, wide + 8, true)
+			draw_polyline(pts, Color(SEDGE_DARK, 0.9), wide * 0.55, true)
+			draw_polyline(pts, Color(WATER, 0.6), wide * 0.3, true)
+
+
+func _shifted(pts: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(p + by)
+	return out
 
 
 func _draw_sedge_tufts(count: int) -> void:
@@ -237,10 +279,12 @@ func _draw_flowers(count: int) -> void:
 		if not _in_meadow(at):
 			continue
 		var color: Color = FLOWERS[_rng.randi_range(0, FLOWERS.size() - 1)]
-		draw_line(at, at + Vector2(0, -4), SEDGE_DARK, 1.0)
-		draw_rect(Rect2(at + Vector2(-1, -6), Vector2(2, 2)), color)
-		if _rng.randf() < 0.3:
-			draw_rect(Rect2(at + Vector2(-1, -8), Vector2(2, 2)), color.lightened(0.2))
+		var tall := 4 + _rng.randi_range(0, 4)
+		draw_line(at, at + Vector2(0, -tall), SEDGE_DARK, 1.0)
+		draw_rect(Rect2(at + Vector2(-1, -tall - 2), Vector2(3, 2)), color)
+		draw_rect(Rect2(at + Vector2(0, -tall - 3), Vector2(1, 1)), color.lightened(0.25))
+		if _rng.randf() < 0.35:
+			draw_rect(Rect2(at + Vector2(-1, -tall - 5), Vector2(2, 2)), color.darkened(0.1))
 
 
 ## Bees and butterflies over a thriving meadow, by day in summer and fall.

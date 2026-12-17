@@ -20,6 +20,7 @@ Start with the root [README.md](../README.md) (the living feature spec) and [STO
 | [WAYFINDING.md](WAYFINDING.md) | The park map and fog, tracker pin, edge signs, vistas, fast travel |
 | [LESSONS.md](LESSONS.md) | The guided first day and first-try lessons |
 | [JOURNAL.md](JOURNAL.md) | The six-tab journal, chapters, the Overview |
+| [RESTORATION.md](RESTORATION.md) | Restoration sites that recover over the seasons after the work (the meadow below Cathedral Lakes), the `restored` quest step |
 | [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md) | Running tests and tools, CI jobs, what each test guards, merging many PRs |
 
 ## Existing docs

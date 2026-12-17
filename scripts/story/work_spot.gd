@@ -44,6 +44,7 @@ func _ready() -> void:
 	_hitbox.add_child(shape)
 	add_child(_hitbox)
 	Stewardship.changed.connect(_refresh)
+	Restoration.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
 	GameClock.day_started.connect(_refresh.unbind(3))
 	# only the drip torch's flame moves

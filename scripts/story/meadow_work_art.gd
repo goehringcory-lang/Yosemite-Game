@@ -33,7 +33,8 @@ static func draw(on: Node2D, kind: String, done: bool, healed: bool) -> void:
 		"rut_fill":
 			_rut(on, done, healed)
 		"lodgepole":
-			_lodgepole(on, done)
+			if not healed:
+				_lodgepole(on, done)
 		"sedge":
 			_sedge(on, done, healed)
 		"well":

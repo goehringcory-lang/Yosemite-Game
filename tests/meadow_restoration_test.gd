@@ -138,17 +138,21 @@ func _check_timeline() -> void:
 	var start := Restoration.today()
 	check(Restoration.stage(SITE) == Restoration.Stage.WORKED, "the day the work is done, the meadow's worked")
 	check(Restoration.stage_day(SITE, Restoration.Stage.WETTING) == start + 7, "a week later it holds water")
-	check(Restoration.stage_day(SITE, Restoration.Stage.SEDGES) == Restoration.day_index(1, GameClock.Season.SUMMER, 3), "sedge on Summer 1 of the next year")
-	check(Restoration.stage_day(SITE, Restoration.Stage.FLOWERS) == Restoration.day_index(15, GameClock.Season.SUMMER, 3), "flowers on Summer 15")
-	check(Restoration.stage_day(SITE, Restoration.Stage.THRIVING) == Restoration.day_index(1, GameClock.Season.FALL, 3), "thriving from Fall 1")
-	# worked as late as the road allows: still never more than five seasons
-	set_day(GameClock.Season.FALL, 22)
-	Restoration.finished[SITE] = Restoration.today()
-	var wait := Restoration.stage_day(SITE, Restoration.Stage.THRIVING) - Restoration.today()
-	check(wait > 0 and wait <= 5 * GameClock.DAYS_PER_SEASON, "late work still comes back within five seasons (%d days)" % wait)
+	check(Restoration.stage_day(SITE, Restoration.Stage.SEDGES) == Restoration.day_index(18, GameClock.Season.SUMMER, 3), "sedge on Summer 18 of the next year, as the snow melts out")
+	check(Restoration.stage_day(SITE, Restoration.Stage.FLOWERS) == Restoration.day_index(24, GameClock.Season.SUMMER, 3), "flowers on Summer 24")
+	check(Restoration.stage_day(SITE, Restoration.Stage.THRIVING) == Restoration.day_index(4, GameClock.Season.FALL, 3), "thriving from Fall 4")
+	# the snow's off the meadow when the sedge is due, most years
+	check(Seasons.snow_cover(3, GameClock.Season.SUMMER, 18, REGION, "tuolumne_meadows") < 0.3, "the sedge stage isn't hidden under snow")
+	# worked as early or as late as the road allows: never much more than
+	# five seasons
+	for when: Array in [[GameClock.Season.SUMMER, 1], [GameClock.Season.FALL, 22]]:
+		set_day(when[0], when[1])
+		Restoration.finished[SITE] = Restoration.today()
+		var wait := Restoration.stage_day(SITE, Restoration.Stage.THRIVING) - Restoration.today()
+		check(wait > 0 and wait <= 5 * GameClock.DAYS_PER_SEASON + 7, "work done on %s %d comes back within about five seasons (%d days)" % [GameClock.SEASON_NAMES[when[0]], when[1], wait])
 	check(Restoration.stage_day(SITE, Restoration.Stage.WETTING) <= Restoration.stage_day(SITE, Restoration.Stage.SEDGES), "stages never come out of order")
 	# age_to, which the playthrough uses, on a day each stage can be had
-	var days := {"damaged": [1, 10], "worked": [1, 10], "wetting": [1, 20], "sedges": [1, 10], "wildflowers": [1, 20], "thriving": [2, 5]}
+	var days := {"damaged": [1, 10], "worked": [1, 10], "wetting": [1, 20], "sedges": [1, 20], "wildflowers": [1, 26], "thriving": [2, 8]}
 	for stage_id: String in Restoration.STAGE_IDS:
 		set_day(days[stage_id][0], days[stage_id][1])
 		Restoration.age_to(SITE, stage_id)
@@ -271,15 +275,15 @@ func _play_the_wait() -> void:
 	check(QuestLog.active["enid_meadow_remembers"] == 0 and said(lines, "snowmelt"), "before the sedge, Enid says when to look")
 	check(QuestLog.objective_text(quest).contains("now: holding water"), "the quest list says how it looks now")
 	check(QuestTarget.for_quest(quest).get("region", "") == REGION and QuestTarget.for_quest(quest).get("where", "") == "step", "the map points at the meadow")
-	set_day(GameClock.Season.SUMMER, 10, 4)
+	set_day(GameClock.Season.SUMMER, 20, 4)
 	Restoration.age_to(SITE, "sedges")
 	lines = QuestLog.talk_to("enid_michael")
 	check(QuestLog.active["enid_meadow_remembers"] == 1, "sedge: Enid writes it down")
-	set_day(GameClock.Season.SUMMER, 20, 4)
+	set_day(GameClock.Season.SUMMER, 26, 4)
 	Restoration.age_to(SITE, "wildflowers")
 	lines = QuestLog.talk_to("enid_michael")
 	check(QuestLog.active["enid_meadow_remembers"] == 2, "flowers: and that")
-	set_day(GameClock.Season.FALL, 5, 4)
+	set_day(GameClock.Season.FALL, 8, 4)
 	Restoration.age_to(SITE, "thriving")
 	lines = QuestLog.talk_to("enid_michael")
 	check(QuestLog.active["enid_meadow_remembers"] == 3, "thriving: and then the moonwort")

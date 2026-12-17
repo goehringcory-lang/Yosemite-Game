@@ -57,14 +57,17 @@ const SITES := {
 		"name": "the meadow below Cathedral Lakes",
 		"title": "Cathedral Lakes Meadow",
 		"region": "cathedral_lakes",
-		"rect": Rect2(1290, 1040, 620, 280),
+		"rect": Rect2(1310, 1040, 590, 240),
 		"look": "meadow",
 		"tasks": ["meadow_gully", "meadow_rut", "meadow_lodgepole", "meadow_sedge", "meadow_well", "meadow_seed", "meadow_trails"],
 		"timeline": {
 			"wetting": {"days": 7},
-			"sedges": {"years": 1, "season": GameClock.Season.SUMMER, "day": 1},
-			"wildflowers": {"years": 1, "season": GameClock.Season.SUMMER, "day": 15},
-			"thriving": {"years": 1, "season": GameClock.Season.FALL, "day": 1},
+			# the snow lies on this meadow into late summer most years
+			# (Climate.mountain_snow at 9,450 ft): sedge as it melts out,
+			# flowers a week behind, and the full meadow from early fall
+			"sedges": {"years": 1, "season": GameClock.Season.SUMMER, "day": 18},
+			"wildflowers": {"years": 1, "season": GameClock.Season.SUMMER, "day": 24},
+			"thriving": {"years": 1, "season": GameClock.Season.FALL, "day": 4},
 		},
 		"news": {
 			"worked": "The plugs are in, the seed is down and the shortcuts are roped. Now it's the meadow's turn.",
@@ -86,9 +89,9 @@ const SITES := {
 		# what RestorationPatch draws: the gully (downstream last, where it
 		# meets the creek), the old stock rut, and where the photo point stands
 		"layout": {
-			"gully": [Vector2(1762, 1302), Vector2(1748, 1240), Vector2(1734, 1172), Vector2(1724, 1104), Vector2(1716, 1046)],
-			"rut": [Vector2(1580, 1250), Vector2(1528, 1204), Vector2(1478, 1150), Vector2(1436, 1074)],
-			"photo_point": Vector2(1600, 1028),
+			"gully": [Vector2(1750, 1196), Vector2(1748, 1150), Vector2(1746, 1108), Vector2(1744, 1070), Vector2(1742, 1048)],
+			"rut": [Vector2(1590, 1250), Vector2(1540, 1200), Vector2(1490, 1150), Vector2(1446, 1090)],
+			"photo_point": Vector2(1612, 1072),
 		},
 	},
 }
