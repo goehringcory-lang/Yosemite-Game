@@ -210,7 +210,8 @@ static func region_of(character_id: String) -> String:
 ## Where an ability that's a long errand stands now: the next stretch of
 ## the John Muir Trail, the next High Sierra Camp you've not slept at, the
 ## Vogelsang sign or where it hangs, the cardboard for Megatron or Glen
-## Aulin. "" for anything else (its step's "place" says where).
+## Aulin, the next sight of a round (QuestSights). "" for anything else
+## (its step's "place" says where).
 static func ability_region(ability: String) -> String:
 	if ability == ThroughHike.DONE:
 		var stage := ThroughHike.stage + 1 if ThroughHike.started() else 0
@@ -228,6 +229,10 @@ static func ability_region(ability: String) -> String:
 				if Festivals.cage_boxes(cage) > 0:
 					return str(_stashes[cage])
 		return "glen_aulin"
+	# a round of things to go and see: the next one not yet seen
+	var sight := QuestSights.next_in_round(ability)
+	if not sight.is_empty():
+		return str(sight.region)
 	return ""
 
 

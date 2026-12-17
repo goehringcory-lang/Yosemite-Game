@@ -68,6 +68,11 @@ const PAGES: Array[Dictionary] = [
 		]},
 	{"quest": "salathe_steel", "by": "John Salathé",
 		"text": "Pitons forged from Model A axles, because soft iron bends. Sentinel Rock, 1950, with Allen Steck."},
+	{"quest": "salathe_five_days", "by": "John Salathé",
+		"text": "The Lost Arrow, 1947, with Ax Nelson. Five days from the ground, up the chimney. We came the long way.",
+		"notes": [
+			{"quest": "salathe_five_days", "text": "Under it, from Royal Robbins: We named the Salathé Wall for him in 1961. He has never asked us why."},
+		]},
 	{"quest": "johnson_astroman", "by": "Beverly Johnson",
 		"text": "If you can climb Astroman, you can live on a big wall.",
 		"notes": [
@@ -112,6 +117,11 @@ const PAGES: Array[Dictionary] = [
 		"text": "Glacier Point, 1930: The Valley is neither cataclysm nor ice alone. Three times glaciers filled this trough nearly to the rim, widening the river's canyon into a cathedral of sheer granite."},
 	{"quest": "matthes_glacial_erratic", "by": "François Matthes",
 		"text": "Exfoliation shells and vertical joints: Half Dome and the Apron peel like giant granite onions as the load above them erodes away. Read the joints, and the rock tells you where to climb."},
+	{"quest": "matthes_little_ice_age", "by": "François Matthes",
+		"text": "The glaciers on Lyell and Maclure are not the last of the great ice. They were born a few thousand years ago, in a cold spell I have called the Little Ice Age. What is born can die.",
+		"notes": [
+			{"quest": "matthes_little_ice_age", "text": "In the margin, in John Muir's hand: So the Maclure still keeps its inch a day! I am glad of it."},
+		]},
 	# The press book: what the naturalists and rangers added along the way.
 	{"quest": "enid_press", "by": "Enid Michael",
 		"text": "A plant press, and a stack of old sheets labeled 'Collected for the Guardian of Yosemite.' All of them bare. Take one sprig, never the plant."},
@@ -246,6 +256,8 @@ const HISTORY := {
 	"hill_last_canvas": "Documented: Hill kept painting at Wawona into his final years and left hundreds of Yosemite oils and field studies; his studio still stands in the Pioneer Yosemite History Center. Dramatized: the oil study he gives you for camp.",
 	"matthes_reading_ice": "Documented: François Matthes (1874–1948) mapped Yosemite Valley for the U.S. Geological Survey in 1905 to 1906 and published Geologic History of the Yosemite Valley (Professional Paper 160) in 1930, showing that both rivers and glaciers carved the valley. Dramatized: his hut at Glacier Point and sending you to sketch the valley walls.",
 	"fiore_beginners": "Documented: Nic Fiore (about 1920 to 2009), from Montreal, taught skiing for the Canadian army from 1940 and then in the Laurentians, and came to Badger Pass in 1947, at 27, to teach under ski school director Luggi Foeger. By his own story, on first seeing the Valley's walls he asked Foeger where the beginners ski. He directed the Yosemite ski school for about 45 years, was its ambassador from 2001 and retired in 2004; he and the school taught some 137,500 people to ski. He wrote So You Want to Ski (1965), ran dry-land ski schools in the 1950s and 1960s, and from 1966 also directed the High Sierra Camps in summer. Sources: California Outdoors Hall of Fame; Yosemite Winter Club obituary (SkiTrax, June 2009); Los Angeles Times obituary (June 2009). Dramatized: Foeger's laughing, the lesson on the green run, and Fiore's words here. He died in 2009, so his portrayal should be confirmed with his family.",
+	"matthes_little_ice_age": "Documented: John Muir set stakes across the Maclure Glacier on August 21, 1872 and found on October 6 that the fastest had moved 47 inches, about an inch a day. François Matthes introduced the term \"little ice age\" in a 1939 report of the American Geophysical Union's Committee on Glaciers, arguing that the Sierra's small glaciers formed within the last few thousand years and are not remnants of the Pleistocene ice. Park naturalists surveyed the Lyell and Maclure glaciers yearly from the 1930s. A survey published in 2013 found the Maclure still moving about an inch a day and the Lyell stopped. Dana Meadows' kettle ponds and the old glacier that crossed Mono Pass into Bloody Canyon are as geologists describe them. Dramatized: Matthes sending you to sight the line and walk the three places, his range pole and his chart.",
+	"salathe_five_days": "Documented: in August 1946 John Salathé roped down alone to the notch behind the Lost Arrow, found the ledge that carries his name, and climbed part of the spire solo on his hard-steel pitons; a second try with John Thune stopped short of the top. On September 2, 1946 Fritz Lippmann, Jack Arnold, Anton Nelson and Robin Hansen got a line over the tip from the rim and reached the summit on it. In September 1947 Salathé and Nelson climbed the Lost Arrow Chimney from the ground in five days, the longest climb yet done in the Valley, short of water throughout. Royal Robbins, Tom Frost and Chuck Pratt named the Salathé Wall on El Capitan in 1961 and placed 13 bolts on it. Dick Leonard's \"nightmare\" remark is quoted in Steve Roper's Camp 4. Dramatized: the evening at the Camp 4 fire and the details of the bivouacs, the anvil and the hammer.",
 	"matthes_glacial_erratic": "Documented: Matthes traced glacial erratics perched high on Yosemite's granite domes and ridges to prove how deep the Pleistocene ice had stood. Dramatized: his rock-reading lessons and your granite-reader skill.",
 }
 

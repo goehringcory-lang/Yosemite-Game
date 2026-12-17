@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "matthes_little_ice_age"
+title = "The Little Ice Age"
+giver = "francois_matthes"
+requires = PackedStringArray("matthes_inch_a_day")
+offered_in = 6
+out_of_season = PackedStringArray("The crest is under snow, and old moraines look like new ones under snow. Come back in summer.")
+intro = PackedStringArray("I have turned that fresh moraine over all week. Here is my difficulty. The great glaciers left this range ten thousand years ago, and what they left has had time to grow meadows.", "So I want the old ice's work seen beside the new. Three places near the crest: the kettle ponds in Dana Meadows, the rock basin of Upper Gaylor Lake, and Mono Pass, where the ice went east.", "Look at what has grown on each. Soil, lichen, trees. Then come and tell me whether any of it looks like the Maclure's gravel.")
+steps = [{"type": "unlocked", "ability": "old_ice_round", "place": "tioga_pass", "spot": "DanaMeadowsSign", "objective": "See the old ice's work at Dana Meadows, Upper Gaylor Lake and Mono Pass", "reminder": "Dana Meadows lies beside the road at Tioga Pass. Upper Gaylor Lake is up the steep trail from the entrance station, and Mono Pass is a morning's walk from its trailhead.", "done": ["All three? Splendid! Sedge to the water's edge at the ponds, pines rooted at the lake, lichen on every stone at the pass.", "Ten thousand years of quiet, all of it. And the Maclure's moraine is as bare as the day it was dumped.", "Then the small glaciers are not the last crumbs of the great ones. The old ice melted clean away, and the range stood bare for thousands of years.", "These were born afterward, in a colder spell that has hardly ended."]}]
+outro = PackedStringArray("I have a name for that spell, and it goes into my committee report: the Little Ice Age. You may say that you carried the rod for it.", "It also means they can go as they came. A few warm decades would do it. Somebody should keep sighting that line after me.", "I have pinned my glacier chart to a board by your gear tent. Every glacier in the range is on it, with the year I last saw it. There is room in the margin for more years.")

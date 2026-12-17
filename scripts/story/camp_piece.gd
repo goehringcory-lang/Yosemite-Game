@@ -58,6 +58,8 @@ const FOOTPRINT := {
 	"rope_hooks": Vector2(6, 6), "iron_board": Vector2(34, 8), "topo_board": Vector2(28, 8),
 	"tent_trunk": Vector2(22, 8), "rescue_litter": Vector2(30, 8), "sar_peg": Vector2(6, 6),
 	"ice_pegs": Vector2(26, 6), "drying_line": Vector2(0, 0),
+	"anvil": Vector2(18, 8), "wall_hammer": Vector2(6, 6), "range_pole": Vector2(6, 6),
+	"glacier_chart": Vector2(28, 8),
 }
 ## How wide the things hung on the cabin wall are.
 const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
@@ -596,6 +598,10 @@ func _draw() -> void:
 		"sar_peg": _draw_sar_peg()
 		"ice_pegs": _draw_ice_pegs()
 		"drying_line": _draw_drying_line()
+		"anvil": _draw_anvil()
+		"wall_hammer": _draw_wall_hammer()
+		"range_pole": _draw_range_pole()
+		"glacier_chart": _draw_glacier_chart()
 	_draw_twinkle()
 
 
@@ -1447,6 +1453,75 @@ func _draw_ice_pegs() -> void:
 		draw_rect(Rect2(3, -24, 6, 8), Color(IRON, 0.9))
 		for y in range(-24, -15, 2):
 			draw_rect(Rect2(2, y, 1, 1), IRON_HI)
+
+
+## Salathé's bench anvil, spiked into an oak round, a piton across its face.
+func _draw_anvil() -> void:
+	_shadow(24, 5)
+	# the stump
+	draw_rect(Rect2(-9, -12, 18, 12).grow(1), INK)
+	draw_rect(Rect2(-9, -12, 18, 12), WOOD)
+	draw_rect(Rect2(-9, -12, 18, 2), WOOD_HI)
+	draw_rect(Rect2(-9, -4, 18, 4), WOOD_DARK)
+	# the anvil: foot, waist, face and horn
+	draw_rect(Rect2(-6, -15, 12, 3).grow(1), INK)
+	draw_rect(Rect2(-3, -19, 6, 4).grow(1), INK)
+	draw_rect(Rect2(-8, -23, 14, 4).grow(1), INK)
+	draw_rect(Rect2(6, -22, 5, 2).grow(1), INK)
+	draw_rect(Rect2(-6, -15, 12, 3), IRON)
+	draw_rect(Rect2(-3, -19, 6, 4), IRON)
+	draw_rect(Rect2(-8, -23, 14, 4), IRON)
+	draw_rect(Rect2(6, -22, 5, 2), IRON)
+	draw_rect(Rect2(-8, -23, 14, 1), IRON_HI)
+	draw_rect(Rect2(6, -22, 5, 1), IRON_HI)
+	# a piton waiting on the face
+	draw_rect(Rect2(-5, -25, 8, 1), STEEL_HI)
+	draw_rect(Rect2(2, -26, 2, 2), STEEL_HI)
+
+
+## Salathé's wall hammer, hung by its cord from a peg on a post.
+func _draw_wall_hammer() -> void:
+	_shadow(10, 4)
+	_post(0, -34, 4)
+	draw_rect(Rect2(2, -30, 4, 2), WOOD_DARK)
+	# the cord loop, the handle and the head
+	draw_line(Vector2(5, -29), Vector2(7, -24), ROPE_RED, 1.0)
+	draw_rect(Rect2(6, -24, 2, 13).grow(1), INK)
+	draw_rect(Rect2(6, -24, 2, 13), WOOD_HI)
+	draw_rect(Rect2(3, -13, 9, 4).grow(1), INK)
+	draw_rect(Rect2(3, -13, 9, 4), IRON)
+	draw_rect(Rect2(3, -13, 9, 1), IRON_HI)
+	draw_rect(Rect2(11, -14, 2, 6), IRON)
+
+
+## Matthes's range pole: red and white bands, a steel shoe.
+func _draw_range_pole() -> void:
+	_shadow(8, 3)
+	draw_rect(Rect2(-1, -58, 3, 58).grow(1), INK)
+	for i in 7:
+		draw_rect(Rect2(-1, -58 + i * 8, 3, 8), ROPE_RED if i % 2 == 0 else PAPER)
+	draw_rect(Rect2(-1, -2, 3, 2), IRON_HI)
+	draw_rect(Rect2(-1, -58, 1, 56), Color(1, 1, 1, 0.25))
+
+
+## Matthes's chart of the range's glaciers on a board under oilcloth.
+func _draw_glacier_chart() -> void:
+	_shadow(30)
+	_post(-10, -34)
+	_post(10, -34)
+	draw_rect(Rect2(-14, -36, 28, 22).grow(1), INK)
+	draw_rect(Rect2(-14, -36, 28, 22), PAPER)
+	draw_rect(Rect2(-14, -36, 28, 1), Color("f0ead8"))
+	# the crest as a pencil line, the glaciers as blue marks under it
+	var crest := PackedVector2Array([Vector2(-12, -22), Vector2(-7, -28), Vector2(-3, -24), Vector2(2, -31), Vector2(6, -26), Vector2(12, -29)])
+	draw_polyline(crest, INK, 1.0)
+	for at: Vector2 in [Vector2(-8, -25), Vector2(-2, -22), Vector2(1, -28), Vector2(5, -24), Vector2(9, -26)]:
+		draw_rect(Rect2(at.x, at.y, 2, 2), WEBBING)
+		draw_rect(Rect2(at.x, at.y, 1, 1), WEBBING_HI)
+	# the title, and the ruled margin for more years
+	draw_rect(Rect2(-11, -34, 14, 1), INK)
+	for y in [-19, -17]:
+		draw_rect(Rect2(-11, y, 22, 1), Color(INK, 0.35))
 
 
 func _draw_drying_line() -> void:

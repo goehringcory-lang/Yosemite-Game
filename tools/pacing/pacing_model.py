@@ -74,6 +74,11 @@ EVENTS = {
     "hsc_megatron_cardboard": (6.0, 1, lambda s, d: s == 2 and d == 9),
     "guardian_rounds_walked": (8.0, 4, hsc_all_open),
     "jmt_through_hike": (8.0, 5, tioga_open),
+    # QuestSights: Yosemite Point is a day's walk up the falls trail and back;
+    # the Maclure and the three places round Tioga Pass need the road open
+    "saw_lost_arrow": (7.0, 0, lambda s, d: s != 3),
+    "maclure_line_sighted": (8.0, 1, tioga_open),
+    "old_ice_round": (8.0, 1, tioga_open),
 }
 # Steps out in the high country need the Tioga Road open.
 HIGH_ROUTES = {"cathedral_peak", "lyell_glacier"}

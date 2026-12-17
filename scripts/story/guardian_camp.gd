@@ -186,6 +186,18 @@ const GEAR_TENT: Array[Dictionary] = [
 	{"id": "drying_line", "name": "Drying line", "quest": "ansel_high_trip", "from": "ansel_adams", "at": Vector2(150, 62),
 		"got": "a drying line by your gear tent, for wet ropes and wet socks",
 		"text": "A line between two lodgepoles, the way the High Trip strung them at every camp, with clothespins Ansel Adams says he carved on a rest day. Wet rope, wet socks, wet film bag: everything dries on it."},
+	{"id": "anvil", "name": "Salathé's anvil", "quest": "salathe_lost_arrow", "from": "john_salathe", "at": Vector2(-88, 8),
+		"got": "John Salathé's small anvil on an oak stump, by your gear tent",
+		"text": "A bench anvil no longer than your forearm, spiked into an oak round. A diamond with a P in it is stamped in its side: Peninsula Wrought Iron Works. Salathé says a bent piton is straightened, not thrown away."},
+	{"id": "wall_hammer", "name": "Wall hammer", "quest": "salathe_five_days", "from": "john_salathe", "at": Vector2(100, 46),
+		"got": "John Salathé's wall hammer, hung on a post by your gear tent",
+		"text": "A short hammer on a loop of cord, its face mushroomed from five days in the Lost Arrow Chimney. The hickory handle is new. Salathé says the head has been higher than most men."},
+	{"id": "range_pole", "name": "Range pole", "quest": "matthes_inch_a_day", "from": "francois_matthes", "at": Vector2(-66, 44),
+		"got": "a surveyor's range pole from François Matthes, stood by your gear tent",
+		"text": "An eight-foot pole banded red and white, with a steel shoe, marked in feet. Matthes says to sight along it at something every morning: the Maclure moves an inch a day, and you'd never know without a line."},
+	{"id": "glacier_chart", "name": "Glacier chart", "quest": "matthes_little_ice_age", "from": "francois_matthes", "at": Vector2(212, 46),
+		"got": "Matthes's chart of the Sierra's glaciers, pinned to a board by your gear tent",
+		"text": "Every glacier from Sawtooth Ridge to the Palisades, inked small in blue, each with the year Matthes last saw it. Across the top, in his hand: The Little Ice Age. The margin beside Lyell and Maclure is ruled for more years."},
 ]
 
 ## How settled you are: how many homestead things you need to be each kind

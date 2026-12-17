@@ -43,6 +43,9 @@ const WORLD_ABILITIES := {
 	"hsc_scope_delivered": "the spotting scope handed to Vogelsang's manager (Festivals)",
 	"hsc_ball_delivered": "the volleyball handed to Merced Lake's manager (Festivals)",
 	"jmt_through_hike": "walking the John Muir Trail from Happy Isles to Donohue Pass (ThroughHike)",
+	"saw_lost_arrow": "looking down on the Lost Arrow from Yosemite Point (QuestSights)",
+	"maclure_line_sighted": "sighting along Muir's stake line on the Maclure Glacier, with ice axe and crampons (QuestSights)",
+	"old_ice_round": "the kettle ponds in Dana Meadows, Upper Gaylor Lake and Mono Pass (QuestSights)",
 }
 
 var failures := 0

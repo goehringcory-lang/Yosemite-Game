@@ -23,6 +23,7 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 - `data/characters/<id>.tres` (`CharacterData`): bio, idle lines, `story_beats` (what they say as the main line moves on, each heard once), `home`, `needs_tribal_review`, `sources`.
 - `scenes/story/content/<region_id>.tscn`: story overlays. Their children (NPCs, stations, climb starts) are moved into the region's `Entities` node on first visit by `StoryContent.attach()`. Doors live in `scenes/story/doors/`, scenery in `scenes/story/dressing/`.
 - `scripts/story/quest_target.gd` (`QuestTarget`): finds where the next step is, for the map's gold/green flags, by reading the overlays.
+- `scripts/story/quest_sights.gd` (`QuestSights`): places a quest sends you to stand and look, alone or as a round of several.
 - `scripts/story/guardian_search.gd`, `story_moments.gd`, `guardian_rounds.gd`, `guardian_feast.gd`, `guardian_mirror.gd`: the main mystery: sightings, the shown story moments, Clark's rounds, the supper and the cave.
 - `scripts/story/chapters.gd` (`Chapters`): the eight chapters the player sees, each opened by a quest being taken on, with a title card (a `StoryVista`) and a heading in the Journal. A new quest that opens a new act goes in `Chapters.CHAPTERS`.
 - `scripts/story/new_game.gd` (`NewGame.reset`): resets every autoload for a new game.
@@ -49,6 +50,8 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 
 **World-granted abilities:** if a step is `unlocked` by something the world gives (the cave mirror, a rescue, a slackline medal), add the ability to `WORLD_ABILITIES` in `tests/playthrough_test.gd`, or the whole-game playthrough cannot finish.
 
+**Places to go and look:** a step that is "stand here and see it" is a sight in `QuestSights.SIGHTS` (`scripts/story/quest_sights.gd`): the ability it marks, its quest, the region, the node to stand by and the HUD line, plus optional `needs` (gear that must be in the bag) and `round` (several sights in any order, counted in the quest list, with the map's flag moving to the next). The quest's `unlocked` step names the ability (or the round) and carries `place` and `spot`. `StoryContent.attach` adds the watcher to any region with a sight in it, so nothing else needs wiring. Add the ability to `WORLD_ABILITIES` as above.
+
 **Native characters (Tenaya, Maggie Howard, Lucy Telles, Maria Lebrado, Carrie Bethel):** agents may write new dialogue, small talk, heart scenes, story-moment lines and habits for them (Cory, 2026-12-16). Write them like anyone else in the Register: from documented history, in their own era, as living people going about their work, never as spirits or a vanished people. No ceremonies, sacred stories, regalia or sacred objects, and use each nation's preferred spelling. `SmallTalk.AWAITING_REVIEW` still holds all five and keeps their small talk, heart scenes, echoes and cave rumors empty: when you write those lines for someone, take them off that list and update the tests that check it (`data_refs_test`, `friends_test`, `story_tree_test`). Existing lines may be updated where they need it, with the same care.
 
 ## Known gotchas
@@ -62,7 +65,7 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 
 ## Tests that guard it
 
-`story_test` (quests, gear, food, chuckah), `story_tree_test` (trunk and branches, the cave read-back), `cast_test` (data sanity), `world_story_test` (wired into the real World), `side_quests_test` (calendar and clock quests), `playthrough_test` (plays every quest from a new game), `reward_function_test`, `homestead_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, plus one test per story arc (`puffy_test`, `postman_test`, `wren_story_test`, `high_sierra_story_test`, `trail_tales_test`, and so on). See the list in [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).
+`story_test` (quests, gear, food, chuckah), `story_tree_test` (trunk and branches, the cave read-back), `cast_test` (data sanity), `world_story_test` (wired into the real World), `side_quests_test` (calendar and clock quests), `playthrough_test` (plays every quest from a new game), `reward_function_test`, `homestead_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, plus one test per story arc (`puffy_test`, `postman_test`, `wren_story_test`, `high_sierra_story_test`, `trail_tales_test`, `gear_ladder_chains_test`, and so on). See the list in [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).
 
 ## Related
 

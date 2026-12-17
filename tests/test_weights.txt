@@ -57,6 +57,7 @@ climb_v2_integration_test,16
 geography_test,15
 backcountry_geography_test,15
 activity_props_test,15
+gear_ladder_chains_test,15
 movement_test,14
 high_sierra_camps_test,14
 continuity_test,14

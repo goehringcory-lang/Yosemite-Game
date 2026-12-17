@@ -25,6 +25,9 @@ static func attach(region: Region) -> void:
 		return
 	region.set_meta("story_attached", true)
 	EasterEggs.dress(region)
+	# Places a quest sends you to stand and look (the Lost Arrow, the Maclure
+	# ice, the old glaciers' work round Tioga Pass).
+	QuestSights.attach(region)
 	# HUFF: the employee tent community behind Curry Village.
 	HuffCamp.dress(region)
 	# The Guardian's Year's work spots, and what the work leaves behind.

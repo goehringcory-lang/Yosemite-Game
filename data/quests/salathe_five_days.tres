@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "salathe_five_days"
+title = "Five Days in the Chimney"
+giver = "john_salathe"
+requires = PackedStringArray("salathe_lost_arrow", "johnson_astroman")
+intro = PackedStringArray("You carry a cot that hangs and clamps for the rope now. Beverly Johnson has made a wall climber of you. Ax Nelson and I had no such things.", "In '47 we climbed the Lost Arrow from the ground, up the chimney. Five days. At night we sat on what there was and tied ourselves to the steel.", "Pack as you would for five days on a wall and show me. Then I tell you what we carried.")
+steps = [{"type": "have_food", "energy": 60, "objective": "Show John Salathé food worth 60 energy, packed for five days", "reminder": "Five days of food in your pack, food that keeps. Show me.", "done": ["So much! You will not starve. We carried little, and the water was gone too soon. The thirst I remember better than the climbing.", "Now go to the Ahwahnee and ask Royal Robbins what came of those five days. He tells that part. I do not."]}, {"type": "talk", "target": "royal_robbins", "objective": "Ask Royal Robbins what came of the Lost Arrow Chimney", "reminder": "Robbins is at the big hotel. Ask him what came of the chimney.", "done": ["The Lost Arrow Chimney, 1947. Five days. Nobody in the Valley had lived on a wall that long.", "They started from the ground, on pitons John forged himself, and they pulled them out and used them again. Style starts there.", "In '61 Tom Frost, Chuck Pratt and I climbed the southwest face of El Capitan. We named it the Salathé Wall. He has never asked us why."]}, {"type": "time", "from": 19, "to": 22, "objective": "Sit with John Salathé at the Camp 4 fire (7 to 10 PM)", "reminder": "Come to the fire at Camp 4 in the evening. A story like this wants the dark.", "done": ["Sit. Robbins told you about the name? I am a blacksmith. They put my name on the biggest stone in the Valley. It is too much, but I do not give it back.", "The chimney is dark all day, and cold. On the third night I sat in a crack with my knees up. Ax was below me on a block no bigger than this stump.", "Each morning the mouth was too dry to talk. So we climbed. Every piton I knocked out with the hammer and drove again higher, many times over. Not one of them bent.", "On the fifth day we stood on the tip. I looked across to the rim, where the four had thrown their rope, and I was glad that we had come the long way."]}]
+outro = PackedStringArray("That is all of it. Five days, two men, and steel that did not bend. Write it in your book how you like.", "My wall hammer hangs on a post by your gear tent now. The handle is new. The head went up the chimney. And here is one more piece from the axle, because a rack is never finished.")
+reward_gear = {"cam": 1}

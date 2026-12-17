@@ -175,6 +175,16 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/kessler_megatron_cardboard.tres"),
 	# Cobble at Glen Aulin: twelve cans and a bottle, and you light Megatron
 	preload("res://data/quests/cobble_megatron_match.tres"),
+	# Up the gear ladder, where it was thin. John Salathé and the Lost
+	# Arrow: the spire from Yosemite Point after Hard Steel, then the five
+	# days in the chimney once Astroman has made a wall climber of you.
+	preload("res://data/quests/salathe_lost_arrow.tres"),
+	preload("res://data/quests/salathe_five_days.tres"),
+	# François Matthes and the living ice, after Muir's glacier: Muir's stake
+	# line on the Maclure (ice axe and crampons), then the old ice's work at
+	# Tioga Pass, Gaylor Lakes and Mono Pass (QuestSights).
+	preload("res://data/quests/matthes_inch_a_day.tres"),
+	preload("res://data/quests/matthes_little_ice_age.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -829,6 +839,12 @@ func objective_text(quest: QuestData) -> String:
 		return "%s (%d of %d)" % [step.get("objective", ""), _photo_progress(step), int(step.get("count", 0))]
 	if step.get("ability") == GuardianRounds.WALKED:
 		return step.get("objective", "") + GuardianRounds.progress_text()
+	if step.get("type") == "unlocked" and not QuestSights.round_sights(str(step.get("ability", ""))).is_empty():
+		# a round of things to see: how many so far, then who to tell
+		if is_step_done(step):
+			var giver := get_character(quest.giver)
+			return "%s (done). Tell %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+		return step.get("objective", "") + QuestSights.progress_text(str(step.ability))
 	if step.get("type") == "work":
 		# a run of work steps goes on to the next one without a talk between
 		var work := Stewardship.next_work_step(quest)
