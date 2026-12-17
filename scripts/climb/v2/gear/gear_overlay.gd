@@ -50,7 +50,9 @@ func _draw() -> void:
 	if ph == null or ph.director == null:
 		return
 	var s := gear.session
-	var font := ThemeDB.fallback_font
+	var font := get_theme_default_font()
+	if font == null:
+		font = ThemeDB.fallback_font
 	var shake := Vector2.ZERO
 	if not ph.entries.is_empty() and gear.next_try_feel(ph.at) == "last":
 		shake = Vector2(sin(_t * 41.0), cos(_t * 37.0)) * 1.6

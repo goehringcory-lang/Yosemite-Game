@@ -164,9 +164,12 @@ func _show_next() -> void:
 
 ## "Fell 4.2 m · #1 popped · caught by a bolt".
 static func fall_text(f: Dictionary, names := {}) -> String:
-	var parts: Array[String] = ["Fell %.1f m" % float(f.get("drop_m", 0.0))]
+	# A slip onto a tight top-rope isn't a fall of "0.0 m".
+	var drop := float(f.get("drop_m", 0.0))
+	var parts: Array[String] = ["Fell %.1f m" % drop if drop >= 0.05 else "Came off"]
 	for piece_id: String in f.get("popped", []):
 		var nm: String = names.get(piece_id, "a piece")
+		nm = nm.left(1).to_upper() + nm.substr(1)
 		parts.append(("%s unclipped" if (f.get("unclipped", []) as Array).has(piece_id) else "%s popped") % nm)
 	match str(f.get("lands_on", "")):
 		"ledge":
@@ -197,6 +200,11 @@ func _on_fall_caught(_fall: V2Fall) -> void:
 
 
 func _on_phase_changed(from: StringName, to: StringName) -> void:
+	# The fall tag is about the fall just taken: it doesn't sit over the
+	# belay's report or the result card.
+	if to in [&"belay", &"result", &"read", &"bivy"]:
+		_tag_left = 0.0
+		_tag.modulate.a = 0.0
 	if from == &"belay" and to != &"belay":
 		queue.clear()
 		_bubble.modulate.a = 0.0

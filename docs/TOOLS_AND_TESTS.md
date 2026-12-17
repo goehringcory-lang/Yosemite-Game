@@ -46,7 +46,7 @@ About 140 test scenes, one `tests/<name>_test.tscn` + `.gd` each (the `.gd` head
 
 **Core loop and story:** `smoke_test` (walk, forage, save and load, curfew), `story_test`, `story_tree_test`, `world_story_test`, `playthrough_test` (plays every quest from a new game), `side_quests_test`, `cast_test`, `reward_function_test`, `perks_test`, `achievements_test`, `friends_test`, `first_day_test`, `lessons_test`, `bookends_test`, `chapters_test` (chapter cards and the shape of the year), `title_test`, `qol_test`, `polish_test`.
 
-**Climbing v1:** `climb_test`, `climb_checks_test`, `climb_screen_test` (xvfb), `climb_access_test`, `climber_hands_test`, `gear_placement_test`, `climber_trades_test`, `rescue_test`, `assist_test`. **v2:** `climb_v2_*` (test per system plus `_integration`, `_controls`, `_fear`, `_look`, `_art`).
+**Climbing v1:** `climb_test`, `climb_checks_test`, `climb_screen_test` (xvfb), `climb_access_test`, `climber_hands_test`, `gear_placement_test`, `climber_trades_test`, `rescue_test`, `assist_test`. **v2:** `climb_v2_*` (test per system plus `_integration`, `_controls`, `_fear`, `_look`, `_art`; `_routes` and `_big_routes` lead every route on the game's own kit; `_polish` covers the HUD and `ClimbStart`'s handoff).
 
 **Homestead and economy:** `homestead_test`, `cabin_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, `gear_tent_test`, `gear_bag_test`, `trade_test`, `cooking_test`, `chef_test`.
 
@@ -80,7 +80,8 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `perf/` | `bench.tscn`, `region_memory`, `arrival_probe`, `crossing_probe`, `seam_walk`, `transition_profile`, `fade_profile`: measure load times, frame times, arrival and crossing smoothness. |
 | `sweep/` | `region_sweep.tscn`: visits every region in each season by day and night so script errors show up in the log. |
 | `audit/` | `monkey.tscn`: starts a new game and plays it with random input (walk, use, menus, tools), hopping to a random area, season and hour every few hundred frames, so script errors that only a player would stumble on show up in the log. `MONKEY_SEED`, `MONKEY_FRAMES` (default 20000), `MONKEY_REGIONS`. |
-| `shots/` | About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
+| `climb/` | `v2_sweep.tscn`: a bot leads every v2 route on the kit the game gives you and prints how each run went (balance and "does it go"). |
+| `shots/` | `climb_v2_play.tscn` plays a v2 route on the real screen and saves a still of each kind of moment (or films it). About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
 
 ## Recipes
 

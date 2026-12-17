@@ -684,12 +684,20 @@ class ClipPhase extends ClimbPhase:
 				return true
 		return false
 
+	## What to do about a carabiner that hangs out of reach: go to a long
+	## sling if there's one to go to, else only climbing higher helps (the
+	## hint used to offer the sling with none left on the harness).
+	static func too_high_hint(can_go_long: bool) -> String:
+		if can_go_long:
+			return "Too high on short draw · Up: long sling · Esc: climb higher"
+		return "Too high to clip from here · Esc: climb higher"
+
 	func hint() -> String:
 		var s := director.session if director else null
 		if s == null or s.rope.pulling_for == "":
 			return ""
 		var rope: ClimbRope = s.sys.rope
 		if rope.too_high():
-			return "Too high on short draw · Up: long sling · Esc: climb higher"
+			return too_high_hint(not bool(rope.hang().get("long", false)) and s.rack.count("sling") > 0)
 		var left := rope.arms_needed(s.rope.pulling_for) - s.rope.arms_pulled
 		return "R/Space: pull (%d left) · Left/Right: gate · Up/Down: sling · Esc: drop" % left
