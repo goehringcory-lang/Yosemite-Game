@@ -24,7 +24,7 @@ const FOOTPRINT := {
 	"snowshoes": Vector2(14, 6), "rail_lantern": Vector2(10, 6), "mule_bell": Vector2(8, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
+const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains", "patrol_map", "blaze_rubbings"]
 ## Things that sit on furniture you already have, and the furniture.
 const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table"}
 
@@ -273,6 +273,8 @@ func _draw() -> void:
 		"erratic": _draw_erratic()
 		"hetch_sketch": _draw_hetch_sketch()
 		"letter_rack": _draw_letter_rack()
+		"patrol_map": _draw_patrol_map()
+		"blaze_rubbings": _draw_rubbings()
 		"coat_tree": _draw_coat_tree()
 		"snowshoes": _draw_snowshoes()
 		"rail_lantern": _draw_rail_lantern()
@@ -459,6 +461,43 @@ func _draw_loop_map() -> void:
 		draw_rect(Rect2(camps[i] - Vector2(1, 1), Vector2(2, 2)), Color("3a3a5a") if i == 0 else star)
 	# your name at the bottom
 	draw_line(Vector2(-12, -54), Vector2(4, -54), Color("3a3a5a"), 1.0)
+
+
+## The Army's patrol map: a tracing, the route in red ink from the top right
+## down to the left, a T at each blaze, and the pencil line where it stops.
+func _draw_patrol_map() -> void:
+	var r := Rect2(-15, -80, 30, 24)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, Color("ece2c4"))
+	draw_rect(Rect2(-13, -78, 9, 6), Color("d8ccb0"))
+	var stops := [Vector2(10, -77), Vector2(8, -71), Vector2(1, -68), Vector2(-4, -63), Vector2(-8, -66)]
+	for i in stops.size() - 1:
+		draw_line(stops[i], stops[i + 1], Color("a0522d"), 1.0)
+	for at: Vector2 in stops:
+		draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 1)), Color("3a3a5a"))
+		draw_rect(Rect2(at, Vector2(1, 2)), Color("3a3a5a"))
+	# where the ink stops, a pencil line runs on a little
+	draw_line(Vector2(-8, -66), Vector2(-12, -60), Color("9a9a9a"), 1.0)
+	draw_rect(Rect2(-1, -82, 2, 2), IRON_HI)
+
+
+## Two charcoal rubbings in one pine frame: the T and the herder's sheep.
+func _draw_rubbings() -> void:
+	var r := Rect2(-14, -80, 28, 20)
+	draw_rect(r.grow(2), INK)
+	draw_rect(r.grow(1), WOOD_HI)
+	draw_rect(r, Color("f1ece0"))
+	# charcoal shading over the bark, with the marks left pale
+	for x in [-12.0, 2.0]:
+		draw_rect(Rect2(x, -78, 10, 16), Color(0.22, 0.2, 0.19, 0.85))
+	draw_rect(Rect2(-10, -76, 6, 2), Color("e8e2d2"))
+	draw_rect(Rect2(-8, -74, 2, 9), Color("e8e2d2"))
+	# the sheep: a round body, legs, a curl
+	draw_rect(Rect2(4, -73, 6, 4), Color("e8e2d2"))
+	draw_rect(Rect2(9, -75, 2, 2), Color("e8e2d2"))
+	for x in [4.0, 6.0, 8.0]:
+		draw_rect(Rect2(x, -69, 1, 3), Color("e8e2d2"))
+	draw_rect(Rect2(3, -74, 1, 1), Color("e8e2d2"))
 
 
 ## Ansel's print of Donohue Pass: a pass between dark peaks, a river below.

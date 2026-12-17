@@ -28,6 +28,7 @@ static func reset() -> void:
 	Vistas.start_new_game()
 	Challenges.start_new_game()
 	RockNotes.start_new_game()
+	Blazes.start_new_game()
 	MapFog.start_new_game()
 	WallBooty.start_new_game()
 	Festivals.start_new_game()

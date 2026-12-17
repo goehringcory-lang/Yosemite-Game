@@ -2062,6 +2062,7 @@ func _logbook_page() -> void:
 	_high_sierra_camps()
 	_registers()
 	_rock_notes()
+	_blazes()
 	_finds()
 	_begin_chapter("Views")
 	_vistas_seen()
@@ -2200,6 +2201,21 @@ func _rock_notes() -> void:
 			var kind: Dictionary = RockNotes.KINDS.get(str(note.kind), {})
 			_check_line(true, "%s · %s · %s" % [note.title, kind.get("name", ""), _area_name(note.region)], DONE)
 			_sub(str(note.text))
+
+
+## Old marks on trees (Blazes): each one looked at, with what it says. The
+## page only opens once you've found one or Hodges has asked you to look.
+func _blazes() -> void:
+	if Blazes.count() == 0 and not QuestLog.active.has(Blazes.FIRST) and not QuestLog.is_completed(Blazes.FIRST):
+		return
+	_heading("Blazes: %d of %d" % [Blazes.count(), Blazes.total()])
+	if Blazes.count() == 0:
+		_line("A T cut in the bark at a rider's eye height, the edges grown over. Look along the old trails, a little off the new ones.", DIM)
+		return
+	for blaze: Dictionary in Blazes.all():
+		if Blazes.is_found(blaze.id):
+			_check_line(true, "%s · %s · %s" % [blaze.title, Blazes.KINDS[str(blaze.kind)].name, _area_name(blaze.region)], DONE)
+			_sub(Blazes.text_of(blaze))
 
 
 ## The Happenings you've seen through (Happenings), area by area: the
