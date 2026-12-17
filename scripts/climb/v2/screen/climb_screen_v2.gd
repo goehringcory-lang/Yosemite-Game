@@ -85,6 +85,9 @@ var _chip_eat: PanelContainer
 var _chip_labels := {}
 var _footer_bar: Control
 var _result_card: Control
+## The route's record before this climb (Achievements.sends), so the result
+## card can call out a first send, a new medal, a best time (as v1 does).
+var _record_before := {}
 var _note_card: Control
 
 
@@ -104,6 +107,8 @@ func _ready() -> void:
 	ClimbInput.reset_motion()
 	ClimbBody.hip_hints = Settings.tips
 	session = director.setup(route, _seed, _mods, _rack)
+	if route:
+		_record_before = (Achievements.sends.get(route.id, {}) as Dictionary).duplicate()
 	_pitch_count = director.pitch_count()
 	_screen_size = get_viewport().get_visible_rect().size if get_viewport() else SCREEN
 	var back := ColorRect.new()
@@ -360,7 +365,7 @@ func _build_footer() -> void:
 
 func _update_footer() -> void:
 	if _showing_result:
-		_hint.text = "Space or Esc to continue"
+		_hint.text = Settings.key_text("Space or Esc to continue")
 		_hint.add_theme_color_override("font_color", COL_INK)
 		return
 	if director.retreat_armed():
@@ -368,7 +373,9 @@ func _update_footer() -> void:
 		_hint.add_theme_color_override("font_color", COL_AMBER)
 		return
 	if director.current:
-		_hint.text = director.current.hint()
+		# The phases write their hints with the default keys; a player who
+		# has rebound one is shown the key that works (as every other hint).
+		_hint.text = Settings.key_text(director.current.hint())
 		_hint.add_theme_color_override("font_color", COL_INK)
 
 
@@ -458,6 +465,9 @@ func _show_result_card(r: V2Result) -> void:
 		var medal := Achievements.medal_for(r)
 		if medal > Achievements.NO_MEDAL:
 			col.add_child(_card_label("★  %s Medal" % Achievements.MEDALS[medal], 14, Achievements.MEDAL_COLORS[medal], HORIZONTAL_ALIGNMENT_CENTER))
+			var calls := record_calls(r, _record_before)
+			if not calls.is_empty():
+				col.add_child(_card_label("  ·  ".join(calls), 12, COL_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 			if route:
 				var next_tip := Achievements.next_medal_text(route, medal)
 				if next_tip != "":
@@ -493,7 +503,7 @@ func _show_result_card(r: V2Result) -> void:
 		grid.add_child(v)
 	col.add_child(grid)
 	col.add_child(_divider())
-	col.add_child(_card_label("Space or Esc to continue", 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(_card_label(Settings.key_text("Space or Esc to continue"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
 	hud.add_child(card)
 	var min_size := card.get_combined_minimum_size()
 	card.size = Vector2(maxf(360.0, min_size.x), min_size.y)
@@ -562,6 +572,26 @@ func _hide_note_card() -> void:
 	_note_card = null
 
 
+## What this send beat, against the route's record as it stood when the climb
+## began ([param before] is its Achievements.sends entry, {} if never sent):
+## "First send!", "New medal!", "New best time!", "Fewest falls yet!" (the
+## same calls v1's result card makes).
+static func record_calls(r: V2Result, before: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	if r == null or not r.success:
+		return out
+	if int(before.get("count", 0)) <= 0:
+		out.append("First send!")
+		return out
+	if Achievements.medal_for(r) > int(before.get("medal", Achievements.BRONZE)):
+		out.append("New medal!")
+	if r.minutes > 0 and int(before.get("minutes", 0)) > 0 and r.minutes < int(before.minutes):
+		out.append("New best time!")
+	if int(before.get("falls", -1)) > 0 and r.falls < int(before.falls):
+		out.append("Fewest falls yet!")
+	return out
+
+
 func _card_label(text: String, font_size: int, color: Color, align: HorizontalAlignment) -> Label:
 	var lbl := Label.new()
 	lbl.text = text
@@ -619,6 +649,10 @@ func _on_fall_caught(fall: V2Fall) -> void:
 func _on_phase_changed(_from: StringName, to: StringName) -> void:
 	if to in [&"read", &"belay", &"result", &"bivy"]:
 		_settle = SETTLE_S
+	# The ghost belongs to aiming. Left up, the last move's ghost hung at the
+	# old anchor through the belay and into the next pitch's read.
+	if to != &"climb":
+		climber.show_ghost(null)
 	if to == &"read":
 		_show_pitch_card()
 	elif to != &"bivy":

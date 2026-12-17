@@ -19,6 +19,17 @@ Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
   when the fall pulls across the gate); those ids are in `fall.popped` so the
   director unclips them, but the piece isn't marked popped (it's still in the
   rock) and `note.unclipped` lists them.
+- **Ripped gear comes back**: a cam or nut that pops slides down the rope
+  and is on the harness again at once (`_slides_down`).
+- **Wet rock** (`WET`, `WET_FEET`, `WET_KIND`): by how much the hold's kind
+  leans on friction and how small it is, plus the feet as they get less
+  secure. A jug barely changes; a sloper or a smear does.
+- **Words**: `piece_name` gives a piece as a sentence wants it ("Cam #1",
+  "old pin", "bolt", "slung horn"); the fall tag capitalises each part, says
+  "Came off" for a slip onto a tight top-rope, and goes away when the belay
+  or the result comes up. `geo_danger` is silent where the plan is
+  `unprotected` (the Lyell Glacier): the partner doesn't ask for gear that
+  can't exist.
 - **Wear**: a cam that held walks (-0.12 as the partner sees it); a nut that
   held welds in (stuck at the belay). Kept in `note.wear`/`note.welded`, since
   placement quality is gear's field.

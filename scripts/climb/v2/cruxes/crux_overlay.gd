@@ -395,7 +395,7 @@ func _draw_special_card(special: CruxSpecial, opts: Array, sel_idx: int, preview
 		draw_multiline_string(font, Vector2(left, y + 14.0), say, HORIZONTAL_ALIGNMENT_LEFT, inner_w, 11, 2, Color(INK, 0.85))
 	# Compact controls footer inside card.
 	var foot_y := panel.end.y - 7.0
-	draw_string(font, Vector2(left, foot_y), "↑↓ pick · Space do · V rest · E eat", HORIZONTAL_ALIGNMENT_LEFT, inner_w, 10, DIM)
+	draw_string(font, Vector2(left, foot_y), Settings.key_text("↑↓ pick · Space do · V rest · E eat"), HORIZONTAL_ALIGNMENT_LEFT, inner_w, 10, DIM)
 
 
 func _draw_swing(s: SwingSpecial, chosen: Dictionary, p: Dictionary) -> void:

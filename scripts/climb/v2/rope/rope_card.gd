@@ -38,8 +38,10 @@ func _draw() -> void:
 		_draw_strip(s)
 
 
+## The game's own font (the project theme's), as the rest of the HUD uses.
 func _font() -> Font:
-	return ThemeDB.fallback_font
+	var f := get_theme_default_font()
+	return f if f else ThemeDB.fallback_font
 
 
 func _text(at: Vector2, text: String, color := INK, font_size := 13, max_w := -1.0) -> void:

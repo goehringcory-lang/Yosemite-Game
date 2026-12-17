@@ -84,3 +84,4 @@ arrival_title_test,12
 climb_v2_routes_test,90
 climb_v2_big_routes_test,120
 chapters_test,25
+climb_v2_polish_test,30

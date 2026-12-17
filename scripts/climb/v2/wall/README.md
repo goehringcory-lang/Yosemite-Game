@@ -37,7 +37,7 @@ Metres, x right, y up from the lower belay (as in CONTRACTS.md). All keys but
 | `flakes` | `[{id, side, points, widths}]`: a crack you layback (`side` = the side the edge faces). Hand holds on it are sidepulls tagged `layback` |
 | `bolts` | Heights of bolts on the line |
 | `pins` | `[{y, x?, kind?, quality?, tags?}]`: old pitons (kind pin, quality 0.7) or bolts |
-| `horns` | Heights, or `{y, x?, tags?}`: slingable horns; tag `chockstone` for one wedged in a chimney |
+| `horns` | Heights, or `{y, x?, tags?}`: slingable horns; tag `chockstone` for one wedged in a chimney. The rope verb drops a sling over one in reach (`TradGear.sling_horn`) |
 | `rests` | `[{y, kind?, x?, name?}]`: a stance and a jug, and a rest zone |
 | `ledges` | `[{y, x0?, x1?, name?, bivy?}]`: a ledge zone and stance holds across it |
 | `cruxes` | See below |
