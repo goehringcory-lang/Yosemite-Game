@@ -228,6 +228,8 @@ func test_mines() -> void:
 func test_canyon() -> void:
 	fresh()
 	QuestLog.completed.append_array(["kochakji_dead_letter", "kochakji_wagon_road"])
+	# the meadow below Cathedral Lakes comes first in Muir's list; set it aside
+	QuestLog.completed.append_array(["muir_hoofed_locusts", "muir_sod_and_sedge"])
 	check(QuestLog.available_from("john_muir").id == "muir_tuolumne_canyon", "Muir offers the canyon in summer")
 	QuestLog.talk_to("john_muir")
 	var quest := QuestLog.get_quest("muir_tuolumne_canyon")
