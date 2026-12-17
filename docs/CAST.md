@@ -65,6 +65,9 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 | **John Muir** | 1838–1914 | Cathedral Lakes trailhead | Ice axe, crampons, pine nuts, dry crusts recipe |
 | **Carrie Bethel** ✦ | 1898–1974 | Soda Springs | Pine nuts |
 | **Nic Fiore** | c. 1920–2009 | Badger Pass, by the Eagle chair | Chocolate, a Register page (winter, after Marit gives you skis) |
+| **Tie Sing** | d. 1918 | The Survey camp, Ostrander Lake (summer and early fall) | The plum pudding and camp apple pie recipes, a sourdough crock, a linen tablecloth, the Survey's stove (Tie Sing's kitchen) |
+
+Tie Sing (the U.S. Geological Survey's camp cook) is the first Chinese American in the cast. He speaks plain standard English with no dialect, and his portrayal should be read by Chinese American community historians before release (see "Before release"). His look follows photographs of his era: a dark felt hat, a white shirt and dark vest, a cook's apron, and a loaf.
 
 Dates marked blank are unconfirmed. Every character's `sources` field lists what to verify. Royal Robbins (2017) and Nic Fiore (2009) died recently, so confirm their portrayals with their families, following the living and recently deceased rule in STORY.md.
 
@@ -120,6 +123,8 @@ Talking to a visitor gets one random line.
 | Glacier Point Apron | yosemite_valley · `apron_base` | the Apron climb |
 | Firefall Slab | curry_village · `apron_trailhead` | Wren Alvarez; the Firefall Slab climb. The lost rental shoes lie out front of the upper tent cabins. |
 | Glacier Point | glacier_point | McCauley, Enid Michael (at Sentinel Dome, once the Apron is climbed; before that she's in the Museum's garden in Yosemite Village), a painter |
+| Ostrander Lake (the Survey camp) | ostrander_lake · `survey_kitchen`, `survey_fire`, `survey_tent` | Tie Sing (while the high camps are open), the Survey's kitchen and stove |
+| Taft Point (the plane table) | taft_point · `plane_table` | François Matthes at his plane table, only while Tie Sing's lunch is on its way to him |
 | Tuolumne Meadows | tuolumne_meadows | Muir, Carrie Bethel, a backpacker; Cathedral Peak, Lyell Glacier |
 | El Portal railyard | el_portal · `railroad` | The Model A axle and Degnan's sack of flour (pickups), a railroad passenger |
 | Wawona Hotel | wawona · `wawona_hotel` | The stagecoach couple |
@@ -250,6 +255,8 @@ Workbench ........ Lamon, After the Flood, Before the Snow +15% barter value wit
 Hearth kettle .... Ansel Adams, Fire on the Granite ...... pour a free mug of spiced wassail each morning
 ```
 
+In the cabin (`Camp.CABIN`), from Tie Sing's kitchen: Matthes's **Survey field sheet** of the south rim, tacked to your writing desk (The Survey's Cook); Tie Sing's **sourdough crock** by the hearth, 2 Survey rolls every other morning (Bread at Eight Thousand Feet); a **white linen tablecloth** on your table (White Linen on the Rim).
+
 Every main-line quest from Firefall Slab on also leaves a keepsake on the shelf (`Camp.KEEPSAKES`).
 
 ### The Guardian's Year
@@ -344,6 +351,15 @@ Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Ansel Adams: Fire on the Granite, Feast in the Hall .. (winter only; after Monolith) 3 rose hips, deliver to
                                           Chef Marchand for Bracebridge Dinner, watch Horsetail Fall glow in late winter
                                           → Bracebridge Spiced Wassail recipe + 2 mugs, Hearth Kettle, Winter Hearth perk
+Tie Sing's kitchen (summer into early fall, while the high camps are open; TieSingKitchen, tests/tie_sing_test.tscn):
+  Matthes: The Survey's Cook ...... (after the Apron) carry the Chief's letter and a tin of baking powder up the
+                                    Ostrander Lake Trail to Tie Sing → Matthes's field sheet for your desk
+  Tie Sing: Bread at Eight Thousand Feet .. 2 dried apples, dried apricots and pilot bread carried up from the
+                                    Valley's stores → plum pudding recipe; steam one on the Survey's stove
+                                    → sourdough crock by your hearth (Survey rolls)
+  Tie Sing: White Linen on the Rim  (after The First Night Out) a night at the Survey camp; carry his lunch out to
+                                    Matthes's plane table on Taft Point; back to Ostrander → camp apple pie recipe,
+                                    linen tablecloth, the Survey's stove stays yours, Register page
 Other:
   Lucy Telles: The Big Basket ✦ ... her name in the Register → 2 acorn cakes
   Carrie Bethel: Over the Crest ✦ . 4 acorn flour → 10 pine nuts
@@ -399,6 +415,8 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **`hub:<id>` unlock reward:** opens a locked hub. Harding's *The Nose* uses `hub:tuolumne_meadows`.
 - **Register pages and notes:** `RegisterPages.PAGES` (`scripts/story/register_pages.gd`) lists the page each finished quest writes, with margin notes added by later quests. `RegisterPages.HISTORY` holds each story's Register note, keyed by quest. When the quest finishes, the narrator announces the page and reads the note, and the journal shows the note under the page. A new page needs a note: `tests/story_test.tscn` checks this, and that Native people's notes say they're pending tribal review.
 - **Story beats:** `CharacterData.story_beats` is a list of `{"after": main-line quest id, "lines": [...]}` in story order. When someone has no quest business with you, they tell you the latest beat whose quest is done, once (remembered in the save as `QuestLog.heard_beats`), then go back to their idle lines. A beat after `clark_last_page` is their epilogue. Native characters get no beats until tribal review (the test checks this).
+- **Recipes from a step:** a step's `"recipes"` (recipe ids) teaches them when the step is done, so a giver can teach a dish before you cook it for them (Tie Sing's plum pudding).
+- **Stoves:** `Station.station = "stove"` is a fourth kind of cooking place. The only one is the Survey's at Ostrander Lake (`SurveyStove`), open to you while Tie Sing's stories are under way and every summer and fall after White Linen on the Rim.
 - **Story pickups** (`scenes/story/pickup.tscn`): a one-of-a-kind item lying in the park, picked up once and remembered in the save. Give each one a unique node name.
 
 ## Before release
@@ -408,6 +426,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **Still to write with the tribes:** what those five say in the finale at the mirror (`GuardianMirror`, still a placeholder line), and whether they're part of that scene.
 - **Verify** every character's `sources`, and fill in the blank dates (Degnan, McCauley, Tabuce).
 - **Verify the side-story Register notes:** Clark in the Mariposa Grove (1857) and the start of prescribed fire in the groves (early 1970s); Enid Michael's start as a ranger-naturalist (1921) and her Yosemite Nature Notes; bear feeding shows (1920s to 1940) and the date of the last Yosemite grizzly (usually given as 1895); the Yosemite Valley Railroad (1907 to 1945, year-round to El Portal); Muir and Robert Underwood Johnson at Soda Springs (1889); the tin cup, tea, and dried bread Muir is said to have carried.
+- **Community review:** Tie Sing's look, lines and Register note should be read by Chinese American community historians (the Chinese Historical Society of Southern California holds the yearly Sing Peak pilgrimage with the park). Check his note against Albright and Schenck, *Creating the National Park Service: The Missing Years* (1999), ch. 7, which this pass could only read through search extracts.
 - **Permission:** Royal Robbins's family (he died in 2017).
 - **Check the Register notes** in `RegisterPages.HISTORY` against the sources, since they're the game's statements of fact. Notes on Native people's pages go through tribal review with their pages.
 - **Confirm** the Royal Arches first-ascent party: Bestor Robinson's side story names Ken Davis as the third climber, and other accounts name Hervey Voge. The Register note names only Harris and Adam until that's settled.

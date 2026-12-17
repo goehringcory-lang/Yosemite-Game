@@ -11,13 +11,13 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 | Main line | `main_line` | The guidebook's tick list. Ends on a `climbed` step, so it finishes only after the route is ticked. |
 | Press line | `press_line` | The naturalist branch: press book plants and the field log. |
 | Guardian's Year | `guardian_line` | Stewardship after the finale, one arc a season. |
-| Side stories | (none) | Everything else: festivals, trades, backcountry, HSC stories. |
+| Side stories | (none) | Everything else: festivals, trades, backcountry, HSC stories, Tie Sing's kitchen. |
 
 `StoryTree` (`scripts/story/story_tree.gd`) describes the shape: the **trunk** is the search for the lost Guardian (`lost_guardian`), fed by four **branches** (climbing, naturalist, camera, backcountry). A quest's branch is worked out from its flags and ids (`StoryTree.branch_of`), so a new quest joins its branch without being listed.
 
 ## Key files
 
-- `scripts/story/quest_data.gd` (`QuestData`): the resource. Its header comment is the reference for every step type (`have`, `have_food`, `pay`, `talk`, `chuckah`, `stored`, `made`, `climbed`, `return`, `time`, `pressed`, `unlocked`, `work`, `photographed`, `logged`) and the per-step extras (`unlock`, `gear`, `items`, `take`).
+- `scripts/story/quest_data.gd` (`QuestData`): the resource. Its header comment is the reference for every step type (`have`, `have_food`, `pay`, `talk`, `chuckah`, `stored`, `made`, `climbed`, `return`, `time`, `pressed`, `unlocked`, `work`, `photographed`, `logged`) and the per-step extras (`unlock`, `gear`, `items`, `recipes`, `take`).
 - `data/quests/<id>.tres`: one file per quest (about 140).
 - `scripts/story/quest_log.gd` (autoload `QuestLog`): the `QUESTS`, `CHARACTERS`, `STAFF` and `ONE_OFF` lists, progress (`active`, `completed`, `climbed`, `unlocks`), and `talk_to()`, which runs every conversation with a quest giver and returns lines `{speaker, text}` for the `DialogueBox`.
 - `data/characters/<id>.tres` (`CharacterData`): bio, idle lines, `story_beats` (what they say as the main line moves on, each heard once), `home`, `needs_tribal_review`, `sources`.
@@ -45,6 +45,8 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 4. Run the story tests (below). `cast_test` checks that every quest points at people, items, gear and routes that exist and that the gear curve lets every climb happen in order.
 
 **Rewards:** prefer homestead things (cabin, yard, gear tent) over food. `tests/homestead_test` caps food-only rewards, so adding another food-only quest may need a deliberate allow-list change.
+
+**Teaching a recipe mid-quest:** give the step a `"recipes"` list; the recipes are learned when the step is turned in (Tie Sing teaches the plum pudding before you make one on his stove, `tie_sing_bread`).
 
 **World-granted abilities:** if a step is `unlocked` by something the world gives (the cave mirror, a rescue, a slackline medal), add the ability to `WORLD_ABILITIES` in `tests/playthrough_test.gd`, or the whole-game playthrough cannot finish.
 
