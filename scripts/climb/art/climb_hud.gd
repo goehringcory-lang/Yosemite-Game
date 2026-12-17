@@ -233,6 +233,7 @@ static func crux(ci: CanvasItem, kind: String, name: String, data: Dictionary, t
 			# The green is the move; its bright middle is a perfect one.
 			var good := Rect2(bar.position.x + bar.size.x * (center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y)
 			ci.draw_rect(good, UI.GOOD_DARK)
+			UI.zone_ends(ci, good)
 			var perfect_w := win * 0.38
 			var perf := Rect2(bar.position.x + bar.size.x * (center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
 			ci.draw_rect(perf, UI.GOOD)
@@ -248,6 +249,7 @@ static func crux(ci: CanvasItem, kind: String, name: String, data: Dictionary, t
 			var center: float = data.center
 			var good := Rect2(bar.position.x + bar.size.x * (center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y)
 			ci.draw_rect(good, UI.GOOD_DARK)
+			UI.zone_ends(ci, good)
 			var perfect_w := win * 0.38
 			var perf := Rect2(bar.position.x + bar.size.x * (center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
 			ci.draw_rect(perf, UI.GOOD)
@@ -500,7 +502,12 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	for i in n:
 		var yy := band + 19 + (n - 1 - i) * row_h
 		var diff := route.pitches[i]
-		ci.draw_rect(Rect2(tx, yy - 6, 6, 6), [Color("84b04a"), Color("aecb62"), Color("d8a63b"), Color("d9772a"), Color("b3362b")][clampi(diff - 1, 0, 4)])
+		# how hard the pitch is: the colour, and how full the square is
+		# (so it reads without telling green from red)
+		var level := clampi(diff - 1, 0, 4)
+		var grade: Color = [Color("84b04a"), Color("aecb62"), Color("d8a63b"), Color("d9772a"), Color("b3362b")][level]
+		ci.draw_rect(Rect2(tx, yy - 6, 6, 6), Color(grade, 0.35))
+		ci.draw_rect(Rect2(tx, yy - 2 - level, 6, 2 + level), grade)
 		var nm: String = specs[i].get("name", "Pitch %d" % (i + 1)) if i < specs.size() else "Pitch %d" % (i + 1)
 		# One star for each crux point on the pitch.
 		var mark := ""

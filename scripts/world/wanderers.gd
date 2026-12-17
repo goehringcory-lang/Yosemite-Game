@@ -42,6 +42,14 @@ var max_wander := 45.0
 const EDGE := 48.0
 ## Going off fast, one startles the little animals this near it (Critters.alarm).
 const SPOOK_RADIUS := 100.0
+## How quickly one gets up to speed and slows (px/s per s), and the most it
+## turns a second (radians): walking, and at a bolt.
+const ACCEL := 90.0
+const BOLT_ACCEL := 260.0
+const TURN := 3.2
+const BOLT_TURN := 7.0
+## Slower than this it counts as standing, to put its head down.
+const STOPPED := 4.0
 
 var _animals: Array[Wanderer] = []
 var _walked := 0.0
@@ -156,6 +164,8 @@ func _make(at: Vector2, to: Vector2, coat_row: int, young: bool, leader: Wandere
 	animal.heading = (to - at).normalized() if to != at else Vector2.RIGHT
 	animal.facing = 1 if animal.heading.x >= 0.0 else -1
 	animal.speed = walk_speed
+	animal.pace = walk_speed
+	animal.move_dir = animal.heading
 	animal.timer = _rng.randf_range(3.0, 7.0)
 	if region and region.entities:
 		region.entities.add_child(animal)
@@ -289,20 +299,31 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 			get_tree().call_group("hud", "show_message", notice_message)
 	match animal.state:
 		"watch":
+			_coast(animal, delta)
 			if animal.timer <= 0.0:
 				_leave(animal, player, leave_speed)
 		"forage":
+			_coast(animal, delta)
 			if animal.timer <= 0.0:
 				animal.state = "wander"
+				animal.halting = false
 				animal.timer = _rng.randf_range(3.0, 7.0)
 				animal.heading = (animal.target - pos).normalized()
 		"wander":
 			if pos.distance_to(animal.target) < 16.0 or animal.age > max_wander or not active():
 				_leave(animal, player, walk_speed)
+			elif animal.halting:
+				# slowing to a stop before it puts its head down
+				animal.speed = 0.0
+				_walk(animal, delta, animal.move_dir)
+				if animal.pace < STOPPED:
+					animal.halting = false
+					animal.state = "forage"
+					animal.timer = _rng.randf_range(1.5, 3.5)
 			elif animal.timer <= 0.0:
-				animal.state = "forage"
-				animal.timer = _rng.randf_range(1.5, 3.5)
+				animal.halting = true
 			else:
+				animal.speed = walk_speed
 				_walk(animal, delta, (animal.target - pos).normalized())
 		"leave":
 			_walk(animal, delta, animal.heading)
@@ -312,35 +333,63 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 ## Turns [param animal] away from the player and off it goes.
 func _leave(animal: Wanderer, player: Vector2, speed: float) -> void:
 	animal.state = "leave"
+	animal.halting = false
 	animal.noticed = true
 	animal.speed = speed
 	var away := animal.global_position - player
 	if not away.is_finite() or away.length() < 1.0:
 		away = animal.target - animal.global_position
 	animal.heading = away.normalized() if away != Vector2.ZERO else Vector2.RIGHT
-	animal.facing = 1 if animal.heading.x >= 0.0 else -1
+	# it turns to go (_walk), not at once; but it looks away from you now
+	if absf(animal.heading.x) > 0.3:
+		animal.facing = 1 if animal.heading.x >= 0.0 else -1
 	# going off in a hurry, it startles the little birds and squirrels near it
 	if speed > walk_speed and is_inside_tree():
 		get_tree().call_group("wildlife_alarm", "alarm", animal.global_position, SPOOK_RADIUS, "ground")
 
 
-## A step along [param want], round anything in the way.
+## Slows to a stop where it stands (looking or grazing), still carrying on a
+## step or two as it does.
+func _coast(animal: Wanderer, delta: float) -> void:
+	animal.speed = 0.0
+	if animal.pace > 0.5:
+		_walk(animal, delta, animal.move_dir)
+	else:
+		animal.pace = 0.0
+
+
+## A step along [param want], round anything in the way: it eases up to its
+## speed, and turns toward [param want] a little at a time.
 func _walk(animal: Wanderer, delta: float, want: Vector2) -> void:
-	var step := animal.speed * delta
+	var bolting := animal.speed > leave_speed + 1.0 or animal.pace > leave_speed + 1.0
+	animal.pace = move_toward(animal.pace, animal.speed, (BOLT_ACCEL if bolting else ACCEL) * delta)
+	if want.length() > 0.01 and animal.pace > 0.5:
+		var angle := animal.move_dir.angle_to(want)
+		var limit := (BOLT_TURN if bolting else TURN) * delta
+		animal.move_dir = animal.move_dir.rotated(clampf(angle, -limit, limit))
+	var step := animal.pace * delta
+	if step <= 0.0:
+		return
+	var base := animal.move_dir
 	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
-		var dir := want.rotated(turn)
+		var dir := base.rotated(turn)
 		var next := animal.global_position + dir * step
 		if _open(next):
 			animal.global_position = next
+			if turn != 0.0:
+				animal.move_dir = dir
 			if animal.state == "leave":
-				animal.heading = dir
-			if absf(dir.x) > 0.2:
-				animal.facing = 1 if dir.x > 0.0 else -1
-			animal.steps += delta * animal.speed / walk_speed
+				animal.heading = animal.move_dir
+			# facing only flips when it is clearly going the other way
+			if absf(animal.move_dir.x) > 0.3 and animal.pace > 3.0 and animal.state != "watch":
+				animal.facing = 1 if animal.move_dir.x > 0.0 else -1
+			animal.steps += delta * animal.pace / walk_speed
 			return
 	# boxed in: stand and nose about a while, then try again
+	animal.pace = 0.0
 	if animal.state == "wander":
 		animal.state = "forage"
+		animal.halting = false
 		animal.timer = 1.0
 
 
@@ -351,20 +400,42 @@ func _follow(animal: Wanderer, delta: float) -> void:
 		animal.leader = null
 		animal.state = "leave"
 		return
+	var was := animal.state
 	animal.state = lead.state
-	animal.speed = lead.speed
 	var behind := lead.global_position - Vector2(lead.facing * (28.0 + 18.0 * animal.place), -5.0 if animal.place % 2 == 0 else 3.0)
 	var gap := behind - animal.global_position
-	if gap.length() > 3.0:
-		var speed := maxf(lead.speed, walk_speed) * (1.4 if gap.length() > 40.0 else 1.0)
-		animal.global_position += gap.normalized() * minf(speed * delta, gap.length())
-		animal.steps += delta * speed / walk_speed
-		if animal.state != "leave":
-			animal.state = "wander"
-		if absf(gap.x) > 1.0:
+	var dist := gap.length()
+	# it wants the leader's pace, a bit more when it has fallen behind, and
+	# slows as it closes up so it never jitters on the spot
+	var want := 0.0
+	if dist > 3.0:
+		want = maxf(lead.pace, walk_speed * 0.5) * (1.4 if dist > 40.0 else 1.0)
+		want = minf(want, dist * 5.0)
+	if lead.state == "forage" or lead.state == "watch":
+		want = minf(want, dist * 3.0)
+	animal.speed = want
+	animal.pace = move_toward(animal.pace, want, (BOLT_ACCEL if lead.pace > leave_speed else ACCEL * 1.5) * delta)
+	if animal.pace > 0.5 and dist > 0.01:
+		var step := minf(animal.pace * delta, dist)
+		var dir := gap / dist
+		var next := animal.global_position + dir * step
+		if _open(next):
+			animal.global_position = next
+		elif _open(animal.global_position + Vector2(dir.x, 0.0) * step):
+			animal.global_position += Vector2(dir.x, 0.0) * step
+		elif _open(animal.global_position + Vector2(0.0, dir.y) * step):
+			animal.global_position += Vector2(0.0, dir.y) * step
+		animal.move_dir = dir
+		animal.steps += delta * animal.pace / walk_speed
+		if absf(gap.x) > 6.0 and absf(gap.x) > absf(gap.y) * 0.4:
 			animal.facing = 1 if gap.x > 0.0 else -1
 	else:
 		animal.facing = lead.facing
+	# stepping (it has not caught up) it walks, whatever the leader is doing
+	if animal.pace > STOPPED and animal.state != "leave":
+		animal.state = "wander"
+	elif was == "wander" and animal.state == "wander" and lead.state == "wander":
+		animal.state = "wander"
 
 
 ## Ones that have gone off out of sight go for good.

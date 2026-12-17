@@ -22,6 +22,9 @@ var mods := V2Modifiers.new()
 var pieces := {}
 ## Minutes since the climb began.
 var minutes := 0
+## The game clock when the climb began (GameClock.minutes: 6 AM = 360), so
+## the wall's time of day is start_minutes + minutes (director).
+var start_minutes := 8 * 60
 ## Counters that end up in the result (director).
 var result := V2Result.new()
 ## Each system's own scratch data, keyed by system id; only that system

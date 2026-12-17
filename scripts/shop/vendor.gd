@@ -211,12 +211,20 @@ static func trade_menu(box: DialogueBox, data: ShopData, keeper: String, quiet :
 
 static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quiet: bool) -> void:
 	var cursor := 0
+	var first_row := 0
+	# what just happened ("Deal: ..."), shown in the next prompt so a purchase
+	# doesn't cost an extra page to dismiss
+	var note := ""
 	while true:
 		var offers := offers_open(data)
 		var extras := _extras(data)
 		if offers.is_empty() and extras.is_empty():
 			if not quiet:
-				await box.say([{"speaker": keeper, "text": data.nothing_yet}])
+				var lines: Array[Dictionary] = []
+				if note != "":
+					lines.append({"speaker": keeper, "text": note})
+				lines.append({"speaker": keeper, "text": data.nothing_yet})
+				await box.say(lines)
 			break
 		var options := []
 		var icons := []
@@ -235,10 +243,14 @@ static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quie
 		icons.append(null)
 		details.append(null)
 		var prompt := purse_line(data)
+		if note != "":
+			prompt = note + "\n" + prompt
+			note = ""
 		# the first trade, a card says how paying works (Lessons)
 		if not offers.is_empty():
 			Lessons.begin("trading")
-		var choice := await box.choose(prompt, options, keeper, icons, details, cursor)
+		var choice := await box.choose(prompt, options, keeper, icons, details, cursor, first_row)
+		first_row = box.last_first_row
 		if choice >= offers.size() and choice < offers.size() + extras.size():
 			cursor = choice
 			match extras[choice - offers.size()].kind:
@@ -258,15 +270,15 @@ static func _trade_rounds(box: DialogueBox, data: ShopData, keeper: String, quie
 			Sound.play("trade", -3.0, 0.04)
 		if paid.is_empty():
 			Sound.play("ui_back", -6.0)
-			var short := "That's more than your pack's worth to me. Come back with more to trade." if offer.trade.is_empty() \
+			note = "Not enough: that's more than your pack's worth to me." if offer.trade.is_empty() \
 				else "Bring me %s and it's yours." % Barter.describe(offer.trade)
-			await box.say([{"speaker": keeper, "text": short}])
 		else:
-			var lines: Array[Dictionary] = [{"speaker": keeper, "text": "Deal. You hand over %s and get %s." % [Barter.describe(paid), name_of(offer)]}]
+			note = "Deal: %s for %s." % [name_of(offer), Barter.describe(paid)]
 			var full := full_up_line(data, paid)
 			if full != "":
-				lines.append({"speaker": keeper, "text": full})
-			await box.say(lines)
+				# a keeper's complaint is worth a page of its own
+				await box.say([{"speaker": keeper, "text": note + " " + full}])
+				note = ""
 
 
 ## "Your pack is worth 86 in trade here (and 12 on your tab). What do you want?"
@@ -324,10 +336,16 @@ static func _extras(data: ShopData) -> Array[Dictionary]:
 ## Picking which spare piece to sell to [param keeper], until done.
 static func sell_menu(box: DialogueBox, data: ShopData, keeper: String) -> void:
 	var cursor := 0
+	var first_row := 0
+	var note := ""
 	while true:
 		var spares := GearSale.sellable(data)
 		if spares.is_empty():
-			await box.say([{"speaker": keeper, "text": "That's all you can spare. Keep the rest, you'll need it up there."}])
+			var lines: Array[Dictionary] = []
+			if note != "":
+				lines.append({"speaker": keeper, "text": note})
+			lines.append({"speaker": keeper, "text": "That's all you can spare. Keep the rest, you'll need it up there."})
+			await box.say(lines)
 			return
 		var ids: Array = spares.keys()
 		var options := []
@@ -350,14 +368,18 @@ static func sell_menu(box: DialogueBox, data: ShopData, keeper: String) -> void:
 		if want != "":
 			var wanted_gear := Gear.get_gear(want)
 			prompt = "I'm after a %s this week. Full value for one. What can you spare?" % (wanted_gear.display_name if wanted_gear else want)
-		var choice := await box.choose(prompt, options, keeper, icons, details, cursor)
+		if note != "":
+			prompt = note + "\n" + prompt
+			note = ""
+		var choice := await box.choose(prompt, options, keeper, icons, details, cursor, first_row)
+		first_row = box.last_first_row
 		if choice < 0 or choice >= ids.size():
 			return
 		cursor = choice
 		var got := GearSale.sell(data, ids[choice])
 		if not got.is_empty():
 			Sound.play("trade", -3.0, 0.04)
-			await box.say([{"speaker": keeper, "text": "Deal. Here's %s for your %s." % [Barter.describe(got), Gear.get_gear(ids[choice]).display_name]}])
+			note = "Deal: %s for your %s." % [Barter.describe(got), Gear.get_gear(ids[choice]).display_name]
 
 
 static func _toast(box: DialogueBox, keeper: String) -> void:

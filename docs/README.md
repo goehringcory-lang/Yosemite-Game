@@ -42,6 +42,6 @@ Start with the root [README.md](../README.md) (the living feature spec) and [STO
 
 - **Never hand-edit generated content** (`scenes/regions/generated/`, `assets/audio/`, painted grounds): change the generator and rerun it.
 - **Never rename a saved id** (quest ids, finds, vistas, rock notes, booty, persist node names): saves refer to them.
-- **Native characters' new dialogue waits on tribal review.** Do not write lines, scenes or habits for them. See [QUESTS.md](QUESTS.md).
+- **Native characters can have new dialogue** (Cory, 2026-12-16). Write it with care: see [QUESTS.md](QUESTS.md).
 - **Commit Godot's `.uid` and `.import` files** with the files that add them.
 - **Merge PRs once all CI passes**, including the renderer compare, whose failures are real. See [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).

@@ -33,6 +33,12 @@ size = Vector2(60, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wrhmq"]
 size = Vector2(36, 16)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(67.2, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag2"]
+size = Vector2(99.2, 14)
+
 [node name="WildDressing" type="Node2D" unique_id=1738777563]
 y_sort_enabled = true
 
@@ -1950,7 +1956,7 @@ offset = Vector2(0, -30)
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteB1" unique_id=301088400]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_4c7xq")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling7" type="Sprite2D" parent="." unique_id=1213409127]
 position = Vector2(3760, 1016)
@@ -1967,7 +1973,7 @@ offset = Vector2(0, -30)
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteB2" unique_id=866542057]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_7f5xc")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling8" type="Sprite2D" parent="." unique_id=1877171264]
 position = Vector2(176, 1178)
@@ -2097,7 +2103,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA1" unique_id=528058045]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_y8h2k")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="WildSeedling21" type="Sprite2D" parent="." unique_id=778299888]
 position = Vector2(949, 2042)

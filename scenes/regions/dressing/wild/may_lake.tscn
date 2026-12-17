@@ -44,6 +44,12 @@ size = Vector2(36, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y6ayd"]
 size = Vector2(24, 12)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(67.2, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag2"]
+size = Vector2(86.4, 16)
+
 [node name="WildDressing" type="Node2D" unique_id=594506388]
 y_sort_enabled = true
 
@@ -1378,7 +1384,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteB1" unique_id=2136763774]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_rnn1q")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling4" type="Sprite2D" parent="." unique_id=1112035231]
 position = Vector2(3413, 787)
@@ -1418,7 +1424,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteB2" unique_id=2142682953]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_3ihl3")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling7" type="Sprite2D" parent="." unique_id=2054024017]
 position = Vector2(461, 1308)
@@ -1454,7 +1460,7 @@ offset = Vector2(0, -38)
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteA1" unique_id=1417827865]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_g4prp")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="WildSedge4" type="Sprite2D" parent="." unique_id=606165109]
 position = Vector2(3343, 1463)
@@ -1484,7 +1490,7 @@ offset = Vector2(0, -30)
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteB3" unique_id=888042445]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_0s6k8")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling8" type="Sprite2D" parent="." unique_id=519471138]
 position = Vector2(3321, 1613)
@@ -1512,7 +1518,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteA2" unique_id=135222144]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_sthbq")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="WildSeedling11" type="Sprite2D" parent="." unique_id=828290003]
 position = Vector2(2038, 1934)

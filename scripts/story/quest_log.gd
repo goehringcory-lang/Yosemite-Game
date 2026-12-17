@@ -49,13 +49,18 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/salathe_steel.tres"),
 	preload("res://data/quests/johnson_astroman.tres"),
 	preload("res://data/quests/robbins_roof.tres"),
-	preload("res://data/quests/harding_summit.tres"),
+	# The first summer is the high country's: Muir takes anyone who has been
+	# up the Spire, so Cathedral Peak, the Lyell ice and the camps' rounds
+	# come before the Nose, which waits on the fall's acorns and is the last
+	# tick in the book. (Either order still works: a player who climbs the
+	# Nose first finds Muir as before.)
 	preload("res://data/quests/muir_cathedral.tres"),
-	preload("res://data/quests/bethel_trade.tres"),
 	preload("res://data/quests/muir_glacier.tres"),
 	# The Guardian's Rounds (GuardianRounds): a page from each High Sierra
 	# Camp, which the cave waits on.
 	preload("res://data/quests/clark_guardian_rounds.tres"),
+	preload("res://data/quests/harding_summit.tres"),
+	preload("res://data/quests/bethel_trade.tres"),
 	preload("res://data/quests/lebrado_villages.tres"),
 	# More side stories, one or two per chapter
 	preload("res://data/quests/wren_apron.tres"),
@@ -397,8 +402,10 @@ func main_objective() -> Dictionary:
 	for quest: QuestData in QUESTS:
 		if quest.main_line and active.has(quest.id):
 			var objective := objective_text(quest)
-			# On the Nose in the fall: the road to the next chapter shuts soon.
-			if quest.id == "harding_summit" and GameClock.season == GameClock.Season.FALL and Park.is_open("tioga_road"):
+			# On the Nose in the fall with the high country still to do: the
+			# road up there shuts soon.
+			if quest.id == "harding_summit" and GameClock.season == GameClock.Season.FALL and Park.is_open("tioga_road") \
+					and HIGH_COUNTRY_QUESTS.any(func(id: String) -> bool: return not is_completed(id)):
 				objective += " (The Tioga Road to the high country closes on Fall %d.)" % TIOGA_CLOSES_DAY
 			return {"quest": quest, "objective": objective}
 	# Between quests: point at the next person on the main line.
@@ -471,17 +478,22 @@ const HIGH_COUNTRY_QUESTS := ["muir_cathedral", "muir_glacier", "muir_cassiope",
 
 
 ## True while the snow has shut the Tioga Road and the story is waiting on
-## the high country: the Nose is climbed, and Muir's quests aren't done.
+## the high country: Muir would take you (the Spire is climbed), his quests
+## aren't done, and nothing on the main line can be done down here instead.
 func snowed_in() -> bool:
-	if Park.is_open("tioga_road") or not is_completed("harding_summit"):
+	if Park.is_open("tioga_road") or not Array(get_quest("muir_cathedral").requires).all(is_completed):
 		return false
-	return HIGH_COUNTRY_QUESTS.any(func(id: String) -> bool: return not is_completed(id))
+	if not HIGH_COUNTRY_QUESTS.any(func(id: String) -> bool: return not is_completed(id)):
+		return false
+	var next: QuestData = main_objective().get("quest")
+	return next == null or next.id in HIGH_COUNTRY_QUESTS or next.id in [LAST_PAGE_QUEST, FINALE_QUEST]
 
 
 ## What the Quests card says while the story is snowed in: when the road
 ## opens, what you can do in the meantime, and the tent.
 func snowed_in_text() -> String:
-	var text := "The Tioga Road is closed for winter. It reopens on Summer 1"
+	var text := "The Tioga Road is %s. It reopens on Summer 1" % (
+			"still closed by snow" if GameClock.season == GameClock.Season.SPRING else "closed for winter")
 	var nights := Park.nights_until_open("tioga_road")
 	if nights > 0:
 		text += ", %d night%s from now" % [nights, "" if nights == 1 else "s"]

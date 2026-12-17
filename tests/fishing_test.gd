@@ -142,6 +142,16 @@ func test_casts() -> void:
 	_cast(game, "miss")
 	check(game.phase == FishingMinigame.Phase.DONE and game.outcome == "spooked", "a missed forward cast slaps the water and spooks the fish")
 	check(Fishing.MISSES.has("snagged") and Fishing.MISSES.has("spooked") and Fishing.MISSES.has("no_rise"), "and the HUD says which went wrong")
+	check(game._flash == "Spooked!", "and the screen says so before it closes")
+	game.free()
+	# the take is announced: a signal, a flash, and the bar jolts
+	game = _game(2)
+	var bit := []
+	game.bitten.connect(func() -> void: bit.append(true))
+	_cast(game, "perfect")
+	_cast(game, "perfect")
+	_drift(game)
+	check(game.phase == FishingMinigame.Phase.REEL and bit.size() == 1 and game._flash == "FISH ON!", "a bite announces itself (FISH ON!)")
 	game.free()
 	# two good stops only sometimes do; a perfect and a good, more often
 	var good_rises := 0

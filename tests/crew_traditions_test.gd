@@ -21,7 +21,7 @@ class FakeBox extends DialogueBox:
 	func say(lines: Array) -> void:
 		said.append_array(lines)
 
-	func choose(_prompt: String, _options: Array, _speaker := "", _icons := [], _details := [], _cursor := 0) -> int:
+	func choose(_prompt: String, _options: Array, _speaker := "", _icons := [], _details := [], _cursor := 0, _first_row := 0) -> int:
 		return pick
 
 	func text() -> String:

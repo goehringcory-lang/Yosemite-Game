@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/shots/park_guide_shot.gd" id="1_shot"]
+
+[node name="ParkGuideShot" type="Node"]
+script = ExtResource("1_shot")

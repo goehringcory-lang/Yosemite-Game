@@ -20,6 +20,8 @@ const TIME := Transition.SCREEN_TIME
 const LAYER := 40
 
 var _time := TIME
+var _cover_in := 0.0
+var _hidden: Node
 var _rect: ColorRect
 
 
@@ -31,17 +33,28 @@ static func attach(screen: Node) -> void:
 	var tree := screen.get_tree()
 	# Start pauses it under the Paused card (LookAway)
 	screen.add_to_group(LookAway.GAME_SCREEN)
-	reveal(tree)
+	# The valley covers over first, then the screen opens out of the cover,
+	# so the world never cuts straight to a solid color. The screen stays
+	# hidden for that short cover (a CanvasLayer and a CanvasItem both have
+	# visible); without a screen (the tests) it opens at once as it always did.
+	var covering := Transition.hold_long_frames and "visible" in screen
+	if covering:
+		screen.set("visible", false)
+	reveal(tree, TIME, Transition.COVER_IN if covering else 0.0, screen if covering else null)
 	screen.tree_exiting.connect(func() -> void: reveal(tree), CONNECT_ONE_SHOT)
 
 
 ## Lays the cover over the whole view and wipes it away over [param time]
 ## seconds.
-static func reveal(tree: SceneTree, time := TIME) -> ScreenWipe:
+## With [param cover_in] above zero the cover first rises over that many
+## seconds, then [param hidden] (a screen kept out of sight until now) shows.
+static func reveal(tree: SceneTree, time := TIME, cover_in := 0.0, hidden: Node = null) -> ScreenWipe:
 	if tree == null or tree.root == null:
 		return null
 	var wipe := ScreenWipe.new()
 	wipe._time = time
+	wipe._cover_in = cover_in
+	wipe._hidden = hidden
 	# Deferred: a screen often opens or closes while the tree is busy.
 	tree.root.add_child.call_deferred(wipe)
 	return wipe
@@ -65,6 +78,12 @@ func _ready() -> void:
 
 
 func _clear() -> void:
+	if _cover_in > 0.0:
+		_rect.color.a = 0.0
+		await Transition.run(self, _cover_in, func(t: float) -> void: _rect.color.a = t)
+	# a screen shown only now, under a full cover
+	if is_instance_valid(_hidden):
+		_hidden.set("visible", true)
 	await Transition.run(self, _time, func(t: float) -> void: _rect.color.a = 1.0 - t)
 	queue_free()
 

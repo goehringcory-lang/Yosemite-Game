@@ -28,7 +28,7 @@ func _init() -> void:
 	eye_color = Color(0.88, 1.0, 0.8) # a pale green-white
 
 func bounding() -> bool:
-	return speed > BOUND_SPEED and (state == "leave" or state == "wander")
+	return pace > BOUND_SPEED and (state == "leave" or state == "wander")
 
 
 func _draw() -> void:
