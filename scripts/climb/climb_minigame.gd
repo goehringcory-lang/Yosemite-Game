@@ -147,6 +147,7 @@ var _result_delay := -1.0
 var _toast_text := ""
 var _toast_age := 99.0
 var _banner_age := 99.0
+const BANNER_LEAVE := 3.35 ## where pitch_banner starts sliding out (it ends at 3.6)
 var _speech_text := ""
 var _speech_age := 99.0
 var _stamina_flash := 0.0
@@ -248,6 +249,7 @@ func _ready() -> void:
 	# The climbing art is painted in code; this keeps all of it on the palette.
 	_snap = ColorRect.new()
 	UiScale.fit(_snap)
+	UiText.keep_plain(_snap)
 	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_snap.material = ShaderMaterial.new()
 	_snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
@@ -264,6 +266,7 @@ func _ready() -> void:
 func _screen_item(painter: Callable) -> Control:
 	var item := Control.new()
 	UiScale.fit(item)
+	UiText.keep_plain(item)
 	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	item.draw.connect(painter)
@@ -601,6 +604,10 @@ func _after_action(before: Vector3i) -> void:
 		_from = _shown + _lift_cells()
 		_lift = Vector2.ZERO
 		_move_t = 0.0
+		# The pitch card has done its job once you are on the move: slide it
+		# away (the banner's last 0.25 s) instead of leaving it over the wall.
+		if _banner_age > 0.8 and _banner_age < BANNER_LEAVE:
+			_banner_age = BANNER_LEAVE
 		_move_kind = "fall" if _fell else "move"
 		_move_dur = MOVE_TIME
 		if _fell:
@@ -1624,6 +1631,11 @@ func _draw_screen() -> void:
 	_canvas.draw_set_transform(Vector2.ZERO)
 	_draw_atmosphere()
 	if _summit_age >= 0.0:
+		# The wall dips to black, then the view opens out of it. (Blending the
+		# snapped wall straight into the sky showed as dither noise.)
+		var dip := clampf((_summit_age - 0.15) / 0.7, 0.0, 1.0)
+		if dip > 0.0:
+			_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0, 0, 0, dip * dip * (3.0 - 2.0 * dip)))
 		_draw_summit()
 	_draw_hud(height)
 	if _fade > 0.0:
@@ -1887,7 +1899,7 @@ func _draw_line_and_chalk() -> void:
 ## The top: the wall drops away and the view opens over the whole country,
 ## with you standing on the rim, before the result card.
 func _draw_summit() -> void:
-	var a := clampf((_summit_age - 0.7) / 1.1, 0.0, 1.0)
+	var a := clampf((_summit_age - 0.9) / 0.8, 0.0, 1.0)
 	if a <= 0.0:
 		return
 	var ease := a * a * (3.0 - 2.0 * a)
@@ -1936,7 +1948,7 @@ func _draw_summit() -> void:
 		_canvas.draw_rect(Rect2(mate + Vector2(-3, -3), Vector2(8, 2)), ink)
 		_canvas.draw_line(mate + Vector2(3, -5), you + Vector2(0, -8), Color(ROPE, ease), 1.0)
 	# The words.
-	var w := clampf((_summit_age - 1.6) * 1.6, 0.0, 1.0)
+	var w := clampf((_summit_age - 1.8) * 1.6, 0.0, 1.0)
 	if w > 0.0:
 		UI.outlined(_canvas, Vector2(SCREEN.x * 0.5, 62), "You topped out", UI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER, w)
 		UI.outlined(_canvas, Vector2(SCREEN.x * 0.5, 82), route.display_name, UI.CREAM, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER, w)

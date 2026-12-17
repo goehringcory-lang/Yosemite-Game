@@ -383,18 +383,19 @@ func _refresh_status() -> void:
 ## inside of its lower edge when it fills the screen (the wide lens).
 func _place_labels() -> void:
 	var frame := frame_rect()
-	_subject.size = Vector2(SCREEN.x, 12)
-	_note.size = Vector2(SCREEN.x, 12)
+	var line := UiText.px(12.0)
+	_subject.size = Vector2(SCREEN.x, line)
+	_note.size = Vector2(SCREEN.x, line)
 	var x := frame.get_center().x - SCREEN.x / 2.0
-	if frame.end.y + 26.0 < SCREEN.y - FOOT:
+	if frame.end.y + 2.0 + line * 2.0 < SCREEN.y - maxf(FOOT, _hints.size.y + 2.0):
 		_subject.position = Vector2(x, frame.end.y + 2.0)
-		_note.position = Vector2(x, frame.end.y + 14.0)
-	elif frame.position.y >= 40.0:
-		_subject.position = Vector2(x, frame.position.y - 14.0)
-		_note.position = Vector2(x, frame.position.y - 26.0)
+		_note.position = Vector2(x, frame.end.y + 2.0 + line)
+	elif frame.position.y >= 16.0 + line * 2.0:
+		_subject.position = Vector2(x, frame.position.y - 2.0 - line)
+		_note.position = Vector2(x, frame.position.y - 2.0 - line * 2.0)
 	else:
-		_subject.position = Vector2(x, frame.end.y - 15.0)
-		_note.position = Vector2(x, frame.end.y - 27.0)
+		_subject.position = Vector2(x, frame.end.y - 3.0 - line)
+		_note.position = Vector2(x, frame.end.y - 3.0 - line * 2.0)
 
 
 func _refresh_hints() -> void:
@@ -410,6 +411,9 @@ func _refresh_hints() -> void:
 	parts.append("[%s] Album" % MenuInput.button(tree, "Tab", "Y"))
 	parts.append("[%s] Put away" % MenuInput.button(tree, "Esc", "B"))
 	_hints.text = "   ".join(parts)
+	# two lines where the prompts are too long for one (big text)
+	if UiText.big():
+		UiText.foot(_hints)
 
 
 ## The viewfinder: the view outside the frame in shade, the frame's edge and
@@ -464,7 +468,7 @@ func shoot() -> Dictionary:
 		return {}
 	Sound.play("shutter", -2.0, 0.02)
 	Rumble.play("clip")
-	_flash.color.a = 0.55
+	_flash.color.a = 0.55 * Settings.flash_scale()
 	create_tween().tween_property(_flash, "color:a", 0.0, 0.3)
 	_show_card(photo)
 	_look_now()

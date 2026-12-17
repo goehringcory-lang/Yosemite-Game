@@ -558,11 +558,11 @@ func residency_line() -> String:
 		var more := int(next.need) - count
 		var needs := PackedStringArray()
 		if more > 0:
-			needs.append("%d more" % more)
+			needs.append("%d more %s" % [more, "thing" if more == 1 else "things"])
 		if next.get("winter", false) and not wintered():
 			needs.append("a winter in the Valley")
 		if not needs.is_empty():
-			text += " %s to %s." % [" and ".join(needs), next.name]
+			text += " %s to reach %s." % [" and ".join(needs), next.name]
 	return text
 
 

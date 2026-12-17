@@ -82,6 +82,9 @@ func _run(d: ClimbDirector, bot: RefCounted, steps: int, sample: Callable = Call
 			out.done = not d.done or d.session.result.success
 			break
 		bot.step()
+		# Lowered off (out of gas with nothing to eat): the systems are closed.
+		if d.done:
+			break
 		var f := float(d.session.sys.effort.fear())
 		out.max_fear = maxf(out.max_fear, f)
 		var signs: Dictionary = d.session.sys.effort.signs()

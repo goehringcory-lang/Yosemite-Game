@@ -84,6 +84,10 @@ func _ready() -> void:
 	_latin.position = Vector2(TEXT_X, 34)
 	_family = _label(8, INK_DIM)
 	_family.position = Vector2(TEXT_X, 46)
+	# the sheet's label is printed to fit its heading, which keeps its size;
+	# the words under it grow with the Text size where their boxes have room
+	for head: Label in [_stamp, _name, _latin, _family]:
+		head.add_theme_font_override("font", Settings.plain_font())
 	_caption = _label(8, INK)
 	_caption.position = Vector2(TEXT_X + 64, 64)
 	_caption.size = Vector2(TEXT_W - 66, 56)
@@ -142,6 +146,9 @@ func show_plant(id: String) -> void:
 	if zone != "":
 		found.append(zone)
 	_found.text = " ".join(found)
+	UiText.fit_label(_caption, _caption.size.x, 56.0, 8)
+	UiText.fit_label(_note, _note.size.x, 58.0, 9)
+	UiText.fit_label(_found, _found.size.x, 30.0, 8)
 	var parts := PackedStringArray()
 	if pages.size() > 1:
 		parts.append("[%s] Turn" % MenuInput.button(get_tree(), "Left/Right", "D-pad L/R"))

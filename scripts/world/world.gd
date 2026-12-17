@@ -260,6 +260,8 @@ func _ready() -> void:
 	LitSprites.attach_sprite(player.sprite)
 	# before the save loads, so it gets back which moments were seen
 	add_child(StoryMoments.new())
+	# the story's chapter cards, and which chapter this game has reached
+	add_child(Chapters.new())
 	var first_day := FirstDay.new()
 	add_child(first_day)
 	var saved := SaveManager.peek_node(name)
@@ -309,6 +311,7 @@ func _ready() -> void:
 	add_child(Journal.new())
 	add_child(PauseMenu.new())
 	add_child(LookAway.new())
+	add_child(AutoSave.new(self))
 	add_child(ProblemReport.new())
 	# the camera Ansel Adams lends you, and the album its prints go in
 	add_child(CameraView.new())
@@ -1072,6 +1075,7 @@ func _arrive() -> void:
 	if not region.indoors:
 		Chongo.visit(region)
 	RoomWindows.attach(region)
+	GuideRack.attach(region)
 	region_changed.emit(region)
 	Calendar.entered_region(region.region_id)
 	_update_location()

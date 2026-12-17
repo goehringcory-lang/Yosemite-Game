@@ -21,6 +21,13 @@ var heading := Vector2.RIGHT
 ## Where it's walking to while it wanders: the far side of the view.
 var target := Vector2.ZERO
 var speed := 0.0
+## How fast it is really going: eases up to and down from [member speed], so
+## it never starts, stops or bolts at once.
+var pace := 0.0
+## The way it is really going: turns toward [member heading] at a rate.
+var move_dir := Vector2.RIGHT
+## Set when its wander is up: it slows to a stop before it puts its head down.
+var halting := false
 var facing := 1
 ## Seconds left in this state.
 var timer := 0.0

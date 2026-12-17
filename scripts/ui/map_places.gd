@@ -201,8 +201,18 @@ func _rebuild() -> void:
 	rows.append_array(list)
 
 
+## The room at the card's foot for the route line and two lines of keys.
+static func _foot() -> float:
+	return FOOT if not UiText.big() else 12.0 + UiText.px(8.0) + UiText.px(13.0) * 2.0
+
+
+## A row is as tall as its letters.
+static func _row_h() -> float:
+	return UiText.px(ROW_H)
+
+
 func _visible_rows() -> int:
-	return maxi(1, int((size.y - TOP - FOOT) / ROW_H))
+	return maxi(1, int((size.y - TOP - _foot()) / _row_h()))
 
 
 func _keep_in_view() -> void:
@@ -217,7 +227,7 @@ func _keep_in_view() -> void:
 func _row_at(p: Vector2) -> int:
 	if p.x < 0 or p.x > size.x or p.y < TOP:
 		return -1
-	var i := _scroll + int((p.y - TOP) / ROW_H)
+	var i := _scroll + int((p.y - TOP) / _row_h())
 	return i if i < mini(rows.size(), _scroll + _visible_rows()) else -1
 
 
@@ -239,7 +249,7 @@ func _draw() -> void:
 	if _box:
 		draw_style_box(_box, Rect2(Vector2.ZERO, size))
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(7, 19), "Places", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	draw_string(Settings.plain_font(), Vector2(7, 19), "Places", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	# the kind shown, with arrows either side
 	var chip: String = "< %s >" % FILTERS[filter]
 	var chip_w := font.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
@@ -253,11 +263,11 @@ func _draw() -> void:
 		if i >= rows.size():
 			break
 		var row: Dictionary = rows[i]
-		var y := TOP + n * ROW_H
+		var y := TOP + n * _row_h()
 		var selected := i == cursor
 		if selected:
-			draw_rect(Rect2(4, y, size.x - 8, ROW_H), GOLD)
-			draw_rect(Rect2(4, y + ROW_H - 1, size.x - 8, 1), GOLD_SHADE)
+			draw_rect(Rect2(4, y, size.x - 8, _row_h()), GOLD)
+			draw_rect(Rect2(4, y + _row_h() - 1, size.x - 8, 1), GOLD_SHADE)
 		var ink := BROWN if selected else TEXT
 		var dot: Color = KIND_COLORS.get(row.kind, TEXT)
 		draw_rect(Rect2(7, y + 3, 5, 5), INK)
@@ -270,24 +280,24 @@ func _draw() -> void:
 			var tip := Vector2(size.x - far_w - 10, y + 5.5)
 			draw_colored_polygon(PackedVector2Array([tip + Vector2(-3, -3), tip + Vector2(0, 0), tip + Vector2(-3, 3)]), BROWN if selected else GOLD)
 		var room := size.x - 16 - far_w - 14
-		draw_string(font, Vector2(15, y + 8), _fit(font, label, room), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+		draw_string(font, Vector2(15, y + UiText.px(8.0)), _fit(font, label, room), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
 				CLEAR_RED.darkened(0.4) if row.kind == "clear" and selected else (CLEAR_RED if row.kind == "clear" else ink))
 		if far != "":
-			draw_string(font, Vector2(size.x - far_w - 7, y + 8), far, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN if selected else DIM)
+			draw_string(font, Vector2(size.x - far_w - 7, y + UiText.px(8.0)), far, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, BROWN if selected else DIM)
 	# a scroll bar when the list runs on
 	if rows.size() > count:
-		var track := Rect2(size.x - 3, TOP, 1, count * ROW_H)
+		var track := Rect2(size.x - 3, TOP, 1, count * _row_h())
 		draw_rect(track, Color(DIM, 0.3))
 		var h := maxf(4.0, track.size.y * count / rows.size())
 		var top := track.position.y + (track.size.y - h) * _scroll / maxf(1.0, rows.size() - count)
 		draw_rect(Rect2(track.position.x, top, 1, h), GOLD)
 	# the route to the row under the cursor, and the keys
-	var foot := size.y - FOOT + 4
+	var foot := size.y - _foot() + 4
 	draw_line(Vector2(6, foot - 3), Vector2(size.x - 6, foot - 3), Color(GOLD_SHADE, 0.6), 1.0)
-	draw_string(font, Vector2(7, foot + 6), _fit(font, route_line(), size.x - 14), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GOLD)
+	draw_string(font, Vector2(7, foot + UiText.px(8.0) - 2.0), _fit(font, route_line(), size.x - 14), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GOLD)
 	# the keys, as keycaps (or the pad's buttons), like every menu's footer
-	ButtonHints.draw_hint(self, font, FONT_SIZE, "[%s] Choose   [%s] Go here" % [button.call("Arrows"), button.call("E")], Vector2(7, foot + 11), DIM)
-	ButtonHints.draw_hint(self, font, FONT_SIZE, "[%s] Kind   [%s] Back" % [button.call("Left/Right"), button.call("Q")], Vector2(7, foot + 24), DIM)
+	ButtonHints.draw_hint(self, font, FONT_SIZE, "[%s] Choose   [%s] Go here" % [button.call("Arrows"), button.call("E")], Vector2(7, foot + UiText.px(8.0) + 3.0), DIM)
+	ButtonHints.draw_hint(self, font, FONT_SIZE, "[%s] Kind   [%s] Back" % [button.call("Left/Right"), button.call("Q")], Vector2(7, foot + UiText.px(8.0) + 3.0 + UiText.px(13.0)), DIM)
 
 
 static func _fit(font: Font, text: String, width: float) -> String:

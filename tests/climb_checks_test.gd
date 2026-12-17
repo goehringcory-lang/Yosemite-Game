@@ -31,6 +31,7 @@ func _ready() -> void:
 	test_route_checks()
 	test_aid_on_screen()
 	test_haul_on_screen()
+	test_place_prompt_fits()
 	print("\nOK: %d failure(s)" % failures)
 	get_tree().quit(failures)
 
@@ -407,3 +408,12 @@ func test_haul_on_screen() -> void:
 	hard.pitch = 6
 	hard._start_pitch()
 	check(hard.haul_snags() == 2 and ClimbState.new(nose, 10, 3, kit_for(nose)).haul_snags() == 1, "the bag snags twice on a 5, once on a 4")
+
+
+## The place-gear board's key line stays inside the 220 px board, for keys and pad.
+func test_place_prompt_fits() -> void:
+	var longest := "[Left/Right] Pick   Hold [Space], let go in the green   [Esc] Back"
+	check(ClimbUI.keys_width(longest, 10) > 208.0, "the long place-gear line really is too wide (so the short one is needed)")
+	for kb in [["Left/Right", "Space", "Esc"], ["Stick", "X", "B"]]:
+		var short := "[%s] Pick   Hold [%s] to set   [%s] Back" % kb
+		check(ClimbUI.keys_width(short, 10) <= 208.0, "the short place-gear line fits the board (%s)" % kb[0])

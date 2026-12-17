@@ -26,24 +26,24 @@ const WARN := Color("d9772a")
 const WARN_DARK := Color("d9772a")
 const GOLD := Color("d8a63b")
 
-static var _font: Font
+## Marks the two ends of a timing zone on a gauge with pale posts that
+## stand proud of the bar, so where the zone starts and stops is read from
+## its shape and brightness, not from telling green from the red, orange or
+## brown around it (for colorblind players). [param zone] is the zone's own
+## rectangle; [param upright] for a gauge that runs up and down.
+static func zone_ends(ci: CanvasItem, zone: Rect2, upright := false, alpha := 1.0) -> void:
+	var post := Color(CREAM, 0.9 * alpha)
+	if upright:
+		ci.draw_rect(Rect2(zone.position.x - 2, zone.position.y, zone.size.x + 4, 1), post)
+		ci.draw_rect(Rect2(zone.position.x - 2, zone.end.y - 1, zone.size.x + 4, 1), post)
+	else:
+		ci.draw_rect(Rect2(zone.position.x, zone.position.y - 2, 1, zone.size.y + 4), post)
+		ci.draw_rect(Rect2(zone.end.x - 1, zone.position.y - 2, 1, zone.size.y + 4), post)
 
 
 static func font() -> Font:
-	# the pixel font, when chosen in Settings, is used here too
-	if Settings.pixel_font:
-		return Settings.ui_font()
-	if _font == null:
-		var loaded := load(FONT_PATH) as FontFile
-		if loaded != null:
-			loaded.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-			loaded.hinting = TextServer.HINTING_LIGHT
-			loaded.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
-			loaded.force_autohinter = false
-			_font = loaded
-		else:
-			_font = ThemeDB.fallback_font
-	return _font
+	# the Settings font (pixel or smooth); these screens keep the Normal size
+	return Settings.plain_font()
 
 
 ## For center/right alignment, [param pos] is the center or right edge of
@@ -110,11 +110,16 @@ static func keys(ci: CanvasItem, pos: Vector2, s: String, color := INK, size := 
 	var w := keys_width(s, size)
 	if align != HORIZONTAL_ALIGNMENT_LEFT:
 		pos.x -= w * 0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else w
+	ButtonHints.plain = true
 	ButtonHints.draw_hint(ci, f, size, s, Vector2(pos.x, pos.y - f.get_ascent(size)).round(), color, 0, Color.BLACK, alpha)
+	ButtonHints.plain = false
 
 
 static func keys_width(s: String, size := 10) -> float:
-	return ButtonHints.line_width(font(), size, s)
+	ButtonHints.plain = true
+	var width := ButtonHints.line_width(font(), size, s)
+	ButtonHints.plain = false
+	return width
 
 
 ## The name of the button to show in a keys hint drawn on [param ci]:

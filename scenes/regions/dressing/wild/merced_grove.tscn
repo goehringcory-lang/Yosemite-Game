@@ -20,6 +20,9 @@ size = Vector2(36, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yuvol"]
 size = Vector2(36, 16)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(60.8, 16)
+
 [node name="WildDressing" type="Node2D" unique_id=279579661]
 y_sort_enabled = true
 
@@ -1445,7 +1448,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="RockMossyA1" unique_id=555468151]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_4bl74")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling6" type="Sprite2D" parent="." unique_id=1645758046]
 position = Vector2(213, 1196)

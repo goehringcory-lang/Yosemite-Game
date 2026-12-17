@@ -30,7 +30,7 @@ const INK := Color("2b1b2a")
 const GOLD := Color("e9b65c")
 const DIM := Color(0.98, 0.94, 0.84, 0.62)
 ## The card is up at least this long, so it never flashes (seconds).
-const LEAST_SHOWN := 1.2
+const LEAST_SHOWN := 0.8
 ## The card's things fading in and out.
 const CARD_FADE := 0.25
 ## The postcard, in UI pixels.

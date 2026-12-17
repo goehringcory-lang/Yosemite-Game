@@ -325,15 +325,15 @@ func test_story_beats() -> void:
 	new_game()
 
 
-## Back from the glacier, Clark names whoever the last page still waits on,
+## Back from the glacier and the Nose, Clark names whoever the last page still waits on,
 ## one at a time, instead of going quiet. Before that he doesn't nag.
 func test_last_page_waiting() -> void:
 	new_game()
 	QuestLog.completed.append("clark_register")
 	check(QuestLog.talk_to("galen_clark")[0].get("everyday", false), "early on, Clark doesn't hint at the last page")
-	QuestLog.completed.append("muir_glacier")
-	QuestLog.heard_beats.append("galen_clark:muir_glacier")
-	check("Tenaya Creek" in QuestLog.talk_to("galen_clark")[0].text, "after the glacier, Clark sends you to Tenaya first")
+	QuestLog.completed.append_array(["muir_glacier", "harding_summit"])
+	QuestLog.heard_beats.append_array(["galen_clark:muir_glacier", "galen_clark:harding_summit"])
+	check("Tenaya Creek" in QuestLog.talk_to("galen_clark")[0].text, "after the glacier and the Nose, Clark sends you to Tenaya first")
 	QuestLog.completed.append("tenaya_ahwahnee")
 	check("granddaughter" in QuestLog.talk_to("galen_clark")[0].text, "then to Maria Lebrado")
 	QuestLog.completed.append("lebrado_villages")

@@ -17,6 +17,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_eqi5q"]
 size = Vector2(60, 14)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(99.2, 14)
+
 [node name="WildDressing" type="Node2D" unique_id=868730425]
 y_sort_enabled = true
 
@@ -646,7 +649,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA1" unique_id=2038823437]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_eqi5q")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling2" type="Sprite2D" parent="." unique_id=2055601184]
 position = Vector2(1590, 431)

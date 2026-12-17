@@ -548,7 +548,7 @@ func _draw() -> void:
 	var via: String = _sign.via
 	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var via_w := font.get_string_size(via, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1).x
-	var box_size := Vector2(ceilf(maxf(text_w, via_w)) + 16.0, 20.0)
+	var box_size := Vector2(ceilf(maxf(text_w, via_w)) + 16.0, UiText.px(20.0))
 	var box: Rect2
 	var bob: float = [0.0, -1.0, -2.0, -1.0][_phase]
 	if on_screen:
@@ -568,8 +568,8 @@ func _draw() -> void:
 	draw_rect(Rect2(box.position, Vector2(box.size.x, 1)), Color(GOLD, a))
 	draw_rect(Rect2(box.position + Vector2(0, box.size.y - 1), Vector2(box.size.x, 1)), Color(GOLD_SHADE, a))
 	_draw_pin_icon(box.position + Vector2(5, 7), a)
-	draw_string(font, box.position + Vector2(12, 9), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(INK, a))
-	draw_string(font, box.position + Vector2(12, 17), via, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color(DIM, DIM.a * a))
+	draw_string(font, box.position + Vector2(12, UiText.px(9.0)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(INK, a))
+	draw_string(font, box.position + Vector2(12, UiText.px(17.0)), via, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color(DIM, DIM.a * a))
 	if on_screen:
 		# a pin bobbing over the spot itself
 		_draw_world_pin(at + Vector2(0, bob), a)

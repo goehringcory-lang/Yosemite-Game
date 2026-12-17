@@ -297,7 +297,7 @@ func _draw() -> void:
 		var at: Vector2 = sign.at
 		var dir: Vector2 = sign.dir
 		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
-		var box_size := Vector2(size.x + 6.0, 11.0)
+		var box_size := Vector2(size.x + 6.0, UiText.px(11.0))
 		# the card sits inward of the arrow, so it never runs off screen
 		var box := Rect2(at - box_size / 2.0 - dir * Vector2(box_size.x / 2.0 + 4.0, box_size.y / 2.0 + 4.0), box_size)
 		box.position = box.position.clamp(Vector2(2, 2), UiScale.SCREEN - box_size - Vector2(2, 2))
@@ -327,8 +327,8 @@ func _draw() -> void:
 		draw_rect(Rect2(box.position, Vector2(1, box.size.y)), hi)
 		draw_rect(Rect2(box.position + Vector2(0, box.size.y - 1), Vector2(box.size.x, 1)), edge)
 		draw_rect(Rect2(box.position + Vector2(box.size.x - 1, 0), Vector2(1, box.size.y)), edge)
-		draw_string(font, Vector2(box.position.x + 4.0, box.position.y + 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, shadow)
-		draw_string(font, Vector2(box.position.x + 3.0, box.position.y + 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
+		draw_string(font, Vector2(box.position.x + 4.0, box.position.y + UiText.px(8.0) + 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, shadow)
+		draw_string(font, Vector2(box.position.x + 3.0, box.position.y + UiText.px(8.0)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
 		_draw_arrow(at.round(), dir, hi, rim)
 
 

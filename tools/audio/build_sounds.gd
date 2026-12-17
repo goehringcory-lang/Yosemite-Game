@@ -173,6 +173,13 @@ func _init() -> void:
 		_save("slack_step_%d" % (i + 1), _slack_step(715 + i), RATE_FX, -12.0)
 	for i in 2:
 		_save("slack_breath_%d" % (i + 1), _slack_breath(720 + i), RATE_FX, -17.0)
+	# Water you make: a fly or a line landing (plop), a fish leaving the
+	# water or ice breaking over a hole (splash), and two stones knocked
+	# together on a cairn. Seeds of their own (800+).
+	for i in 2:
+		_save("plop_%d" % (i + 1), _plop(800 + i), RATE_FX, -9.0)
+		_save("splash_%d" % (i + 1), _splash(810 + i), RATE_FX, -6.0)
+	_save("cairn", _cairn(820), RATE_FX, -10.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -1972,4 +1979,61 @@ func _slack_stick(seed_value: int) -> PackedFloat32Array:
 	_add_ping(buf, RATE_FX, 0.0, [[104.0, 1.0], [208.0, 0.4]], 0.06, 0.8)
 	_add_click(buf, RATE_FX, 0.0, 0.008, 0.4, 1600.0)
 	_add_ping(buf, RATE_FX, 0.03, [[880.0, 0.5], [1320.0, 0.3], [1760.0, 0.15]], 0.12, 0.35)
+	return buf
+
+
+# ------------------------------------------------------------------ water you make
+
+## A fly or sinker dropping onto still water: a thin line hiss as it flies,
+## then a small hollow "bloop" with a ring of bubbles.
+func _plop(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.7, RATE_FX)
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(buf.size())
+	gain.resize(buf.size())
+	var fly := int(0.22 * RATE_FX)
+	for i in buf.size():
+		var t := float(i) / fly
+		center[i] = lerpf(3200.0, 1400.0, clampf(t, 0.0, 1.0))
+		gain[i] = sin(PI * clampf(t, 0.0, 1.0)) * 0.16 if i < fly else 0.0
+	_add_band_noise(buf, RATE_FX, center, 1.6, gain)
+	var land := 0.24
+	_add_bubble(buf, RATE_FX, land, _rng.randf_range(300.0, 380.0), 0.035, 0.7)
+	_add_noise(buf, RATE_FX, 0.12, 3000.0, 700.0, int(land * RATE_FX), int((land + 0.05) * RATE_FX))
+	var t := land + 0.05
+	while t < land + 0.3:
+		_add_bubble(buf, RATE_FX, t, _rng.randf_range(700.0, 1500.0), 0.008, 0.1 * (1.0 - (t - land) / 0.35))
+		t += _rng.randf_range(0.02, 0.05)
+	_envelope(buf, 0.002, RATE_FX)
+	return buf
+
+
+## Water thrown up and falling back: a deep thump, a burst of spray, then
+## droplets pattering down.
+func _splash(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.9, RATE_FX)
+	_add_bubble(buf, RATE_FX, 0.0, _rng.randf_range(150.0, 190.0), 0.05, 0.8)
+	_add_noise(buf, RATE_FX, 0.35, 4500.0, 600.0, 0, int(0.1 * RATE_FX))
+	_add_noise(buf, RATE_FX, 0.12, 2800.0, 500.0, int(0.1 * RATE_FX), int(0.3 * RATE_FX))
+	var t := 0.05
+	while t < 0.75:
+		var f := _rng.randf_range(500.0, 1900.0)
+		_add_bubble(buf, RATE_FX, t, f, _rng.randf_range(0.004, 0.012), 0.2 * (1.0 - t / 0.85))
+		t += _rng.randf_range(0.015, 0.06)
+	_envelope(buf, 0.002, RATE_FX)
+	return buf
+
+
+## Two stones set one on the other: a dry, short clack and a duller settle.
+func _cairn(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.4, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.004, 0.9, 5000.0)
+	_add_ping(buf, RATE_FX, 0.0, [[1150.0, 1.0], [2300.0, 0.4]], 0.03, 0.4)
+	_add_click(buf, RATE_FX, 0.16, 0.004, 0.6, 3500.0)
+	_add_ping(buf, RATE_FX, 0.16, [[820.0, 1.0], [1640.0, 0.3]], 0.025, 0.3)
+	_envelope(buf, 0.001, RATE_FX)
 	return buf

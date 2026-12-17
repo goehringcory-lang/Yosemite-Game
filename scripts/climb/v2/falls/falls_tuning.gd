@@ -14,8 +14,16 @@ const PUMP_FRESH := 0.25
 const PUMP_GAIN := 2.65
 const PUMP_FROM := 0.45
 ## Flat adds.
-const WET := 0.12
-const WET_SMALL := 0.20
+## Wet rock (V2Modifiers.wet 0..1, or a wet streak on the wall): up to WET on
+## the hold you move to, by how much its kind leans on friction and how small
+## it is, plus up to WET_FEET as the feet get less secure.
+const WET := 0.16
+const WET_FEET := 0.22
+const WET_ZONE := 0.8
+const WET_KIND := {
+	&"jug": 0.1, &"horn": 0.1, &"jam": 0.15, &"stance": 0.0, &"edge": 0.55, &"sidepull": 0.55,
+	&"undercling": 0.5, &"pocket": 0.5, &"pinch": 0.75, &"gaston": 0.8, &"crimp": 0.9, &"sloper": 1.0,
+}
 const OUT_OF_SEQUENCE := 0.15
 const DYNO := 0.10
 const DYNO_OVERSHOOT := 0.25

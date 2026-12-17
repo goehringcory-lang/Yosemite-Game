@@ -305,8 +305,13 @@ func _process(_delta: float) -> void:
 	_curtain_reach()
 	if not _job.is_empty():
 		var late := Time.get_ticks_msec() - int(_job.started) > LAYOUT_LATEST_MS
-		if _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
-			_finish_layout(_job)
+		if _job.has("sorters"):
+			# the trees are all placed: putting them back to front goes a
+			# slice a frame too (19,000 of them were one 20 ms frame)
+			if _sort_step(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
+				_finish_layout(_job)
+		elif _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
+			_start_sorting(_job)
 		return
 	var look := _look_key()
 	if look == _look:
@@ -734,19 +739,66 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 
 ## Puts the trees worked out in [param job] in, back to front.
 func _finish_layout(job: Dictionary) -> void:
+	if not job.has("sorters"):
+		_start_sorting(job)
+	_sort_step(job, 1 << 62)
 	_job = {}
-	_under = _back_to_front(job.under)
-	_fringe = _back_to_front(job.over)
+	var sorters: Array = job.sorters
+	_under = sorters[0].sorted
+	_fringe = sorters[1].sorted
 	_chunk(self, _under, _under_chunks)
 	_chunk(_over, _fringe, _fringe_chunks)
-	_on_bands = _back_to_front(job.on_bands)
+	_on_bands = sorters[2].sorted
 	_chunk(_band, _on_bands, _band_chunks)
-	for curtain: Array in _curtains:
+	for i in _curtains.size():
+		var curtain: Array = _curtains[i]
 		var chunks: Array[Node2D] = []
-		_chunk(curtain[0], _back_to_front(curtain[4]), chunks)
+		_chunk(curtain[0], sorters[3 + i].sorted, chunks)
 		for part in chunks:
 			part.use_parent_material = true
 			part.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+
+
+## The lists to put back to front, one after another: the trees under the
+## maps, over them, on the bands, then each curtain's.
+func _start_sorting(job: Dictionary) -> void:
+	var sorters := []
+	var lists: Array = [job.under, job.over, job.on_bands]
+	for curtain: Array in _curtains:
+		lists.append(curtain[4])
+	for items: Array in lists:
+		sorters.append({"items": items, "keys": [] as Array[float], "keyed": false, "sorted": []})
+	job["sorters"] = sorters
+
+
+## Puts the lists of [param job] in order until the clock passes
+## [param until] (usec); true when all are done. Same order as
+## [method _back_to_front].
+func _sort_step(job: Dictionary, until: int) -> bool:
+	for sorter: Dictionary in job.sorters:
+		var items: Array = sorter.items
+		var keys: Array[float] = sorter.keys
+		if not sorter.keyed:
+			var i: int = keys.size()
+			while i < items.size():
+				keys.append((float(items[i][0]) + 1000000.0) * 65536.0 + i)
+				i += 1
+				if i % 512 == 0 and Time.get_ticks_usec() >= until:
+					return false
+			keys.sort()
+			sorter.keyed = true
+			if Time.get_ticks_usec() >= until:
+				return false
+		var sorted: Array = sorter.sorted
+		if sorted.size() < items.size():
+			var j: int = sorted.size()
+			while j < items.size():
+				var item: Array = items[int(fmod(keys[j], 65536.0))]
+				sorted.append([item[1], item[2], item[3]])
+				j += 1
+				if j % 512 == 0 and Time.get_ticks_usec() >= until:
+					return false
+	return true
 
 
 ## Hands [param items] to child canvas items of CHUNK each, in order, under

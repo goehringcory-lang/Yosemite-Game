@@ -237,8 +237,15 @@ func test_pause_settings() -> void:
 	check(Settings.text_speed == Settings.TextSpeed.SLOW, "Left lowers it")
 	check(_saved("text", "speed") == Settings.TextSpeed.SLOW, "the change is saved at once")
 	_press("move_down")
-	_press("move_down")
-	_press("move_down")
+	_press("move_right")
+	check(Settings.text_size == Settings.TextSize.LARGE and _saved("text", "size") == Settings.TextSize.LARGE, "the next row, Text size, steps to Large and is saved")
+	await get_tree().process_frame
+	check(pause.is_open() and pause.page() == PauseMenu.Page.SETTINGS, "the menu rebuilt at the new size is still on Settings")
+	_press("move_left")
+	check(Settings.text_size == Settings.TextSize.NORMAL, "and back to Normal")
+	await get_tree().process_frame
+	for i in PauseMenu.Setting.PROMPTS - PauseMenu.Setting.TEXT_SIZE:
+		_press("move_down")
 	_press("move_right")
 	check(Settings.prompts == Settings.Prompts.KEYBOARD, "Right steps the button prompts")
 	_press("move_left")
@@ -271,10 +278,30 @@ func test_pause_settings() -> void:
 	check(not Settings.wind and _saved("display", "wind") == false and Wind.strength_now() == 0.0, "Wind turns off, is saved, and the air is still")
 	pause.change_setting(PauseMenu.Setting.WIND, 1)
 	check(Settings.wind, "...and on again")
+	check(Settings.flash_scale() == 1.0 and not Settings.reduce_flashes, "Reduce flashes starts off")
+	pause.change_setting(PauseMenu.Setting.REDUCE_FLASHES, 1)
+	check(Settings.reduce_flashes and Settings.flash_scale() < 0.5 and _saved("display", "reduce_flashes") == true and pause._setting_value(PauseMenu.Setting.REDUCE_FLASHES).contains("On"), "Reduce flashes turns on, dims flashes and is saved")
+	pause.change_setting(PauseMenu.Setting.REDUCE_FLASHES, 1)
+	check(not Settings.reduce_flashes, "...and off again")
+	check(Settings.vsync and pause._setting_value(PauseMenu.Setting.VSYNC).contains("On"), "VSync starts on")
+	pause.change_setting(PauseMenu.Setting.VSYNC, 1)
+	check(not Settings.vsync and _saved("display", "vsync") == false, "VSync turns off and is saved")
+	pause.change_setting(PauseMenu.Setting.VSYNC, 1)
+	check(not Settings.captions and Captions.text_for("thunder") != "" and Captions.text_for("ui_move") == "", "Captions start off; thunder has one and menu clicks don't")
+	pause.change_setting(PauseMenu.Setting.CAPTIONS, 1)
+	check(Settings.captions and _saved("audio", "captions") == true, "Captions turn on and are saved")
+	pause.change_setting(PauseMenu.Setting.CAPTIONS, 1)
+	check(not Settings.captions, "...and off again")
+	var every_call_has_text := true
+	for file in DirAccess.get_files_at(Sound.DIR):
+		if file.begins_with("call_") and file.ends_with("_1.wav"):
+			every_call_has_text = every_call_has_text and Captions.text_for(file.trim_suffix("_1.wav")) != ""
+	check(every_call_has_text, "every wildlife call has a caption")
 	await get_tree().process_frame
 	check(pause._panel.get_combined_minimum_size().y <= UiScale.SCREEN.y - 8.0, "the settings page fits on the screen")
 	check(pause.settings_shown() == Vector2i(0, PauseMenu.SETTINGS_SHOWN) and pause._more_label.text == "More below.", "it shows the first rows and says there are more")
-	for i in 4: # Button prompts, up past Text speed, round to Back
+	var ups := pause._settings_cursor + 1
+	for i in ups: # up past Text speed, round to Back
 		_press("move_up")
 	check(pause._settings_cursor == PauseMenu.Setting.BACK, "the cursor wraps round to Back")
 	check(pause.settings_shown().x == PauseMenu.Setting.size() - PauseMenu.SETTINGS_SHOWN and pause._setting_names[PauseMenu.Setting.BACK].get_parent().visible and pause._more_label.text == "More above.", "...and the list scrolls to it")

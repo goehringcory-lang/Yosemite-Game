@@ -250,6 +250,40 @@ func test_tumbles_and_slow_zone() -> void:
 		if hit_trees:
 			break
 	check(hit_trees, "ski off the side and you end up in the trees")
+	# off the run: deep snow and the trees each warn once, before the tumble
+	var warn := SkiState.new(6, "blue")
+	warn.things.clear()
+	warn.x = warn.center(warn.y) + warn.half_width(warn.y) + 1.0
+	warn.angle = 0.5
+	warn.speed = 4.0
+	var seen := []
+	for i in 3000:
+		warn.step(DT, 0.0)
+		for e in warn.take_events():
+			seen.append(str(e.kind))
+		if "tumble" in seen:
+			break
+	check(seen.count("deep_snow") == 1 and "tumble" in seen, "deep snow warns once on leaving the run")
+	check(seen.count("trees_close") <= 1, "and the trees warn at most once")
+	# skis laid across the hill and let go swing back, so one held key never strands you
+	var held := SkiState.new(6, "green")
+	held.things.clear()
+	for i in 240:
+		held.step(DT, -1.0)
+	held.speed = 0.0
+	for i in 240:
+		held.step(DT, 0.0)
+	check(absf(held.angle) < 1.0, "let go of the steering and the skis settle toward the fall line (%.2f)" % held.angle)
+	var crawl := SkiState.new(6, "green")
+	crawl.things.clear()
+	crawl.angle = SkiState.MAX_ANGLE
+	crawl.speed = 0.0
+	var stalled := false
+	for i in 300:
+		crawl.step(DT, 1.0)
+		for e in crawl.take_events():
+			stalled = stalled or e.kind == "stalled"
+	check(stalled, "held across the hill at a crawl, the screen says what to do")
 
 
 func test_screen() -> void:
