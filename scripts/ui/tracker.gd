@@ -454,6 +454,11 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 		if node:
 			return region.to_local(node.global_position)
 	match str(step.get("type", "")):
+		"restored":
+			# the photo point at the site, where you see how it's coming back
+			var site := Restoration.get_site(str(step.get("site", "")))
+			if not site.is_empty() and site.region == region.region_id:
+				return site.layout.photo_point
 		"work":
 			# the next job of the run not yet done
 			var work := Stewardship.next_work_step(quest)

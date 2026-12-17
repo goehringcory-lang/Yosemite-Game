@@ -91,7 +91,7 @@ const SITES := {
 		"layout": {
 			"gully": [Vector2(1750, 1196), Vector2(1748, 1150), Vector2(1746, 1108), Vector2(1744, 1070), Vector2(1742, 1048)],
 			"rut": [Vector2(1590, 1250), Vector2(1540, 1200), Vector2(1490, 1150), Vector2(1446, 1090)],
-			"photo_point": Vector2(1612, 1072),
+			"photo_point": Vector2(1612, 1108),
 		},
 	},
 }
@@ -184,8 +184,9 @@ func stage_day(site_id: String, stage: int) -> int:
 	if when.has("days"):
 		at = start + int(when.days)
 	else:
-		@warning_ignore("integer_division")
-		var year := start / (4 * GameClock.DAYS_PER_SEASON) + 1
+		# floored, so a finish day set before the game began (age_to) still
+		# falls in a year
+		var year := floori(float(start) / (4 * GameClock.DAYS_PER_SEASON)) + 1
 		at = day_index(int(when.get("day", 1)), int(when.get("season", 0)), year + int(when.get("years", 0)))
 	# never earlier than the stage before it
 	return maxi(at, stage_day(site_id, stage - 1))
@@ -253,16 +254,18 @@ func age_to(site_id: String, stage_id_name: String) -> void:
 		changed.emit()
 		return
 	var now := today()
-	var past := -1
+	var past := now
+	var found_past := false
 	for back in 2000:
 		finished[site_id] = now - back
 		var at := stage(site_id)
 		if at == want:
 			changed.emit()
 			return
-		if at > want and past < 0:
+		if at > want and not found_past:
 			past = now - back
-	finished[site_id] = past if past >= 0 else now
+			found_past = true
+	finished[site_id] = past
 	changed.emit()
 
 

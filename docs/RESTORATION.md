@@ -42,7 +42,7 @@ Hooks elsewhere, each a line or two: `StoryContent.attach` calls `Restoration.dr
 
 ## The `restored` quest step
 
-`{"type": "restored", "site": "cathedral_meadow", "stage": "sedges"}` is done once the site has reached that stage. It takes seasons, not work, so give it `"place"` and `"spot"` (the `PhotoPoint_<site>` node) for the map, and a reminder that says when to look. The quest list shows the stage now and the date of the next change. Mark the quest `unhurried` so the giver's other quests aren't held up while the player waits.
+`{"type": "restored", "site": "cathedral_meadow", "stage": "sedges"}` is done once the site has reached that stage. It takes seasons, not work, so give it `"place"` for the map (the tracker points at the site's photo point by itself; a `"spot"` has to be a node in a scene file, and the photo point is added at run time), and a reminder that says when to look. The quest list shows the stage now and the date of the next change. Mark the quest `unhurried` so the giver's other quests aren't held up while the player waits.
 
 ## How to add a site
 
