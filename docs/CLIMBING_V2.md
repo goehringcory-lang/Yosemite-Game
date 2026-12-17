@@ -69,7 +69,9 @@ What a climb adds around the systems (all in `ClimbDirector` unless noted):
 
 Measured 2026-12-17 with `tools/climb/v2_sweep.tscn` (the careful bot, required gear plus the loan, recommended food, a dry still day, no assists, two seeds a route): **18 of 26 runs topped out.** Swan Slab, Firefall Slab, Nutcracker, Cathedral Peak, Snake Dike, Royal Arches, Lyell Glacier and the Nose went both times. Astroman, Steck-Salathe and Higher Cathedral Spire failed both; the Apron and Separate Reality failed one of two. A failed run is a spiral: a crux costs a dozen falls, the food runs out, and the bot falls until the 2 AM curfew (it never chooses to retreat). `climb_v2_routes_test` passes because it uses one seed, and the assists on Astroman.
 
-- **Balance on the harder routes** is not settled: one seed in three does not go for a bot that plays carefully. A person may do better or worse; nobody has played it by hand.
+- **Balance on the harder routes** is not settled: one seed in three does not go for a bot that plays carefully. A person may do better or worse; nobody has played it by hand. With the assists on (`SWEEP_EASY=1`) all five of those routes top out with 0 to 2 falls, so the rock goes; it is the unassisted numbers that are tight.
+- **Damp rock is brutal.** With the rock damp all day (`SWEEP_WET=0.55`, the morning after rain; in the game it dries as the day goes on) 4 of 13 routes topped out: Swan Slab, Firefall Slab, Nutcracker and the Lyell Glacier. Every route that leans on small holds or smears spiralled.
+- **The bot can't always tell you which.** On a damp Cathedral Peak it stopped in the clip phase with no sling left for a carabiner out of reach (a player presses Esc and climbs higher; the hint now says so).
 - **No route card or summit view.** v1 opens with the route card (gear, food, weather, your record) and ends on the summit vista. v2 goes from the sign's dialogue to pitch 1, and from the last anchor to the result card.
 - **No first-time lesson and no Controls page entries** for the new verbs; the footer hint is the only teaching.
 - **Sound, feel and gamepad play are unchecked.** A bot does not hear or feel anything.

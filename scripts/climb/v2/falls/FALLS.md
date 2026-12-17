@@ -23,7 +23,8 @@ Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
   and is on the harness again at once (`_slides_down`).
 - **Wet rock** (`WET`, `WET_FEET`, `WET_KIND`): by how much the hold's kind
   leans on friction and how small it is, plus the feet as they get less
-  secure. A jug barely changes; a sloper or a smear does.
+  secure. A jug barely changes; a sloper or a smear does. Never on snow or
+  ice (holds tagged `axe`): the glacier isn't "wet rock".
 - **Words**: `piece_name` gives a piece as a sentence wants it ("Cam #1",
   "old pin", "bolt", "slung horn"); the fall tag capitalises each part, says
   "Came off" for a slip onto a tight top-rope, and goes away when the belay

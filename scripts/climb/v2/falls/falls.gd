@@ -76,7 +76,9 @@ func causes(move: V2Move) -> Dictionary:
 	# Wet rock: friction goes first. Smears and slopers skate, small edges
 	# grease off; jugs, horns and jams barely care. So a wet day is harder
 	# where the climbing leans on friction, not a slip on every move.
-	if h:
+	# Not on snow or ice: an axe placement and crampon points don't care that
+	# the day is damp (the glacier took a hundred falls on a rainy day).
+	if h and not h.has_tag("axe"):
 		var wet := session.mods.wet
 		if not session.wall.zones_at(h.pos, &"wet").is_empty():
 			wet = maxf(wet, T.WET_ZONE)

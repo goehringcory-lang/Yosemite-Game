@@ -9,7 +9,8 @@ extends Node
 ##   - the partner doesn't ask for gear on the unprotected glacier, and names
 ##     fixed pieces the way a sentence wants them ("the old pin"); the fall
 ##     tag says "Came off" on a tight top-rope and leaves when the belay or
-##     the result comes up;
+##     the result comes up; snow and ice aren't "wet rock"; the too-high clip
+##     hint offers a long sling only when there is one;
 ##   - ClimbStart's handoff of a v2 send: the record and medal, a night as a
 ##     new day, the way to the top (v2 only for the test: ClimbV2.force).
 ## Run: godot --headless --path . res://tests/climb_v2_polish_test.tscn
@@ -89,6 +90,21 @@ func test_partner_words() -> void:
 	check(falls.piece_name(pin) == "old pin" and falls.piece_name(bolt) == "bolt", "fixed pieces are named for the middle of a sentence (%s, %s)" % [falls.piece_name(pin), falls.piece_name(bolt)])
 	var text := FallsOverlay.fall_text({"drop_m": 4.0, "popped": ["pin0"], "caught_kind": "bolt"}, {"pin0": falls.piece_name(pin)})
 	check(text == "Fell 4.0 m  ·  Old pin popped  ·  caught by the bolt", "and the fall tag starts each part with a capital (%s)" % text)
+	# Snow and ice aren't "wet rock".
+	var kick: V2Hold = null
+	for h in ice.session.wall.holds:
+		if h.hand and h.has_tag("axe"):
+			kick = h
+			break
+	var step := V2Move.new()
+	step.valid = true
+	step.hold_id = kick.id if kick else ""
+	step.security = 0.4
+	step.cost = V2Cost.new()
+	ice.session.mods.wet = 0.8
+	check(kick != null and not falls.causes(step).has(&"wet"), "a rainy day adds no wet-rock risk to an axe placement on the glacier")
+	ice.session.mods.wet = 0.0
+	check(ClimbRope.ClipPhase.too_high_hint(true).contains("long sling") and not ClimbRope.ClipPhase.too_high_hint(false).contains("sling"), "the too-high clip hint only offers a long sling when there is one")
 	check(FallsOverlay.fall_text({"drop_m": 0.0, "popped": [], "caught_kind": "anchor"}) == "Came off  ·  caught by the anchor", "a slip onto a tight top-rope isn't a fall of 0.0 m (%s)" % FallsOverlay.fall_text({"drop_m": 0.0, "popped": [], "caught_kind": "anchor"}))
 	ice.retreat()
 	# A slope with ground under it still warns.
