@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer_kid.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "stargazer_kid"
+display_name = "Lily Castellano"
+years = "2020s"
+bio = "Nine years old, on her first night program, with a red flashlight she is not putting down. Not a historical figure."
+idle_lines = PackedStringArray("My flashlight's red so the stars don't get scared. That's what she said. Sort of.", "I'm going to see Saturn. Mom promised.")
+sprite_sheet = ExtResource("2_sprite")
+home = "The night sky program at the Valley Welcome Center"
+visitor = true

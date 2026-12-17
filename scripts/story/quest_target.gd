@@ -36,8 +36,9 @@ const VALLEY_POINTS := {
 }
 
 ## People who stand behind a shop's counter (a Vendor whose ShopData has a
-## talk_target) rather than in a story overlay: character id -> region.
-const COUNTER_PEOPLE := {"mountain_shop": "curry_mountain_shop"}
+## talk_target) rather than in a story overlay, and Dara Whitlow, who keeps
+## the Welcome Center as a traveler (AstronomyProgram): character id -> region.
+const COUNTER_PEOPLE := {"mountain_shop": "curry_mountain_shop", AstronomyProgram.LEADER: "yosemite_village"}
 
 ## character id -> Array of {"region", "stays", "only_on", "away_on"}
 ## (NPC.stays: 0 always, 1 early home, 2 later home; NPC.only_on_step and

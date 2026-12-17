@@ -46,10 +46,14 @@ func _ready() -> void:
 	# you can walk through them (standing, they're in the way like anyone).
 	collision_mask = 0
 	collision_layer = 0
+	add_to_group("travelers")
 	if _sprite:
 		# a child is drawn smaller, feet on the ground
 		PixelScale.shrink(_sprite, float(Travelers.plans().get(plan_id, {}).get("scale", 1.0)))
 		LitSprites.attach_sprite(_sprite)
+	# the night sky program carries red flashlights (AstronomyProgram)
+	if AstronomyProgram.is_member(plan_id):
+		add_child(RedFlashlight.new())
 	# a packer, mounted, with the mule string behind (PackTrains)
 	var string := int(Travelers.plans().get(plan_id, {}).get("string", 0))
 	if string > 0:
@@ -181,7 +185,8 @@ func _walk(delta: float) -> void:
 	if ahead <= 0.5 or _blocked(delta):
 		_halt()
 		return
-	var speed := Travelers.WALK_SPEED * (CATCH_UP if _hurry or ahead > BEHIND else 1.0)
+	var pace := float(Travelers.plans().get(plan_id, {}).get("pace", 1.0))
+	var speed := Travelers.WALK_SPEED * pace * (CATCH_UP if _hurry or ahead > BEHIND else 1.0)
 	_along = minf(_along + minf(ahead, speed * delta), _length)
 	var at: Array = Travelers.point_along(_points, _along)
 	_move_to(at[0], delta)
@@ -292,6 +297,14 @@ func line_now() -> String:
 func interact(player: Player) -> void:
 	# (fading out for the day: a talk begun now was cut off when they went)
 	if _leaving:
+		return
+	if character and character.id == AstronomyProgram.LEADER:
+		# a naturalist with quests and hearts: talked to like anyone in the
+		# cast (NPC), then tonight's program (AstronomyProgram)
+		_held = 0.0
+		await super.interact(player)
+		await AstronomyProgram.after_talk(self, player)
+		_held = 0.0
 		return
 	_talking = true
 	_last_emote = ""

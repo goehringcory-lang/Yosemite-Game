@@ -76,6 +76,10 @@ const GEAR: Array[GearData] = [
 	preload("res://data/gear/camera_lenses.tres"),
 	# Utility trail headlamp earned by helping around the park (Perks).
 	preload("res://data/gear/headlamp.tres"),
+	# The night sky line (Stargazing): Dara Whitlow's red headlamp filter and
+	# green laser pointer (PlayerLaser).
+	preload("res://data/gear/red_lens.tres"),
+	preload("res://data/gear/green_laser.tres"),
 ]
 
 ## You arrive with approach shoes. The Mountain Shop fits you with your

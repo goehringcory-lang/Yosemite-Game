@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "dara_dark_sky"
+title = "Darker Than You Think"
+giver = "dara_whitlow"
+requires = PackedStringArray("dara_star_party")
+offered_in = 7
+intro = PackedStringArray("Yosemite isn't a certified dark sky park. Death Valley is. Joshua Tree is. We could be, but we have to show the sky's worth it.", "That means numbers. This meter reads how dark the sky is. Higher is darker; twenty-two is about as dark as a sky gets.", "Take it to five places for me: the Village, Glacier Point, Ostrander Lake, Tuolumne Meadows and Vogelsang. Clear nights, with the Moon down or thin.")
+start_items = {"sky_quality_meter": 1}
+steps = [{"type": "work", "task": "sky_readings", "count": 5, "objective": "Take sky readings at 5 places around the park, at night", "reminder": "Five readings, on clear nights after nine. A bright moon spoils them, so go when it's down or thin. The Journal keeps your numbers.", "done": ["Five places, five numbers. The Village is the brightest, I'd bet. Let's see.", "Bring them to the field one program night. I want the group to hear this."]}, {"type": "time", "from": 21, "to": 23, "objective": "Bring your readings to Dara during a night sky program (9 to 11 PM)", "reminder": "Come out to the field during a program, nine to eleven. I want the group to hear your numbers.", "done": ["Everybody, listen. The Village reads about twenty and a half. Vogelsang, nearly twenty-two. Same sky.", "Every point and a half is about four times the light. Ours. That's the whole case, in two numbers."]}]
+outro = PackedStringArray("Every program needs a second pointer. This one's yours.", "Up at the sky, and only there. Never at a plane, a face or an animal. Aiming one at an aircraft is a federal crime.", "Keep the meter, too, and the planisphere. Clear nights, write down a number. That's how a sky gets saved.")
+reward_gear = {"green_laser": 1}
+reward_items = {"star_chart": 1}

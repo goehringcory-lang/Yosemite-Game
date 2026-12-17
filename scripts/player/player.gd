@@ -141,6 +141,8 @@ var _shiver_left := Warmth.SHIVER_EVERY * 0.5
 
 ## Your Trail Headlamp, put on as night falls (PlayerHeadlamp).
 var headlamp: PlayerHeadlamp
+## Dara Whitlow's green laser pointer, switched on with the laser key (PlayerLaser).
+var laser: PlayerLaser
 ## Seconds left standing still for something you're doing with your hands
 ## (the headlamp going on): walking input waits till it's done.
 var hold_still := 0.0
@@ -161,6 +163,8 @@ func _ready() -> void:
 	add_child(SmoothMotion.new())
 	headlamp = PlayerHeadlamp.new(self)
 	add_child(headlamp)
+	laser = PlayerLaser.new(self)
+	add_child(laser)
 	Gear.changed.connect(_refresh_pack)
 	# something you were wearing handed back, traded or lost comes off
 	Inventory.changed.connect(_settle_clothes.bind("item"))

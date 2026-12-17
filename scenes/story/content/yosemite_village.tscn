@@ -51,6 +51,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_5.png" id="uf_5"]
 [ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
 [ext_resource type="Resource" path="res://data/characters/joseph_grinnell.tres" id="grinnell_r"]
+[ext_resource type="Script" path="res://scripts/world/program_board.gd" id="night_board"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sar_cabin"]
 size = Vector2(80, 24)
@@ -451,3 +452,7 @@ spot = "yosemite_museum"
 offset = Vector2(-72, 52)
 wander_radius = 24
 stays = 1
+
+[node name="NightSkyBoard" type="StaticBody2D" parent="."]
+position = Vector2(1990, 800)
+script = ExtResource("night_board")

@@ -114,6 +114,9 @@ const ITEMS := [
 	preload("res://data/story_items/lost_sunglasses.tres"),
 	# Search and Rescue's yellow team shirt (Rescues.JOIN_QUEST), to wear
 	preload("res://data/story_items/sar_shirt.tres"),
+	# Dara Whitlow's sky quality meter and planisphere (Stargazing)
+	preload("res://data/story_items/sky_quality_meter.tres"),
+	preload("res://data/story_items/star_chart.tres"),
 	# Village Store trail food (see data/shops/village_store.tres)
 	preload("res://data/food/trail_mix.tres"),
 	preload("res://data/food/dried_apples.tres"),

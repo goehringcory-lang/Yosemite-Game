@@ -661,6 +661,30 @@ const LINES := {
 		},
 		"loved": "Oh, now that's the good stuff. You know me too well already.",
 	},
+	"dara_whitlow": {
+		"spring": "Night programs start again in the middle of spring. Arcturus is back, so I'm back.",
+		"summer": "Summer's the long season for me. Day shift inside, night shift out on the school field.",
+		"fall": "Fall's my favorite sky. Andromeda comes up, and the visitors finally bring jackets.",
+		"winter": "No programs till spring. I'm writing up the summer's readings and missing the field.",
+		"rain": "Rain tonight means no program. The stars keep. I'll put the sign out.",
+		"snow": "Snow makes the darkest skies and the coldest scopes. My fingers vote for spring.",
+		"morning": "Morning shift. Somebody always asks where Half Dome is while standing under it.",
+		"evening": "Evening's when I start watching the sky instead of the people. Clear so far.",
+		"places": {
+			"yosemite_village": "Look at the lots after dark sometime. Every light pointed up is a little sky we lose.",
+			"ahwahnee_meadow": "Kids play ball here all day. At night the field's ours, and the outfield's the whole sky.",
+		},
+		"friend": "You switch your headlamp off before anyone asks now. Small thing. It means a lot to me.",
+		"close": "Most people look up once and say wow. You keep coming back to look again. That's how it starts.",
+		"news": {
+			"climb": "You climbed %s? Then you've been closer to the stars than the rest of us. How was the dark up there?",
+			"sighting": "You saw %s? After dark too, I hope. Owls and stars keep the same hours.",
+		},
+		"after": {
+			"dark_sky_readings": "I sent your five readings in with mine. Twenty more clear nights and we'll have a real case.",
+		},
+		"loved": "Oh, for the thermos. You know what a night on the field takes. Thank you.",
+	},
 	"joseph_grinnell": {
 		"spring": "Spring down here, winter up there. The juncos know it: they nest on the Valley floor now and in the lodgepoles in July.",
 		"summer": "Summer's for the high country. My crews are camped along the whole line, trapping and writing, writing and trapping.",

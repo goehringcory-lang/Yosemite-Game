@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer_retiree.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "stargazer_retiree"
+display_name = "Marjorie Hale"
+years = "2020s"
+bio = "A retired schoolteacher on a long-promised trip, learning the constellations at last. Not a historical figure."
+idle_lines = PackedStringArray("Forty years I taught fourth grade and never learned the stars. Tonight I start.", "I brought a scarf, a sweater and a thermos. I've been warned about the Valley at night.")
+sprite_sheet = ExtResource("2_sprite")
+home = "The night sky program at the Valley Welcome Center"
+visitor = true

@@ -60,6 +60,7 @@ const LOVES := {
 	"arthur_bellamy": ["pilot_bread", "dried_apricots"],
 	"marit_solberg": ["chocolate_bar", "yerba_buena_tea"],
 	"cobble": ["king_cobra", "beef_jerky"],
+	"dara_whitlow": ["yerba_buena_tea", "chocolate_bar"],
 	"joseph_grinnell": ["pilot_bread", "beef_jerky"],
 	"nic_fiore": ["chocolate_bar", "dried_apples"],
 }

@@ -706,6 +706,7 @@ func _journal_page() -> void:
 	_trail_stories()
 	_happenings_seen()
 	_rescue_log()
+	_night_sky()
 	# what's on when, as far as you've heard (Calendar)
 	_begin_chapter("Calendar")
 	_calendar()
@@ -1382,6 +1383,26 @@ func _photographs() -> void:
 	var keys := MenuInput.button(get_tree(), "F, then Tab", "RB, then Y")
 	_line("%s. %d %s in the album: raise the camera and open it (%s)." % [", ".join(parts), Photos.album.size(),
 		"print" if Photos.album.size() == 1 else "prints", keys], DIM)
+
+
+## The night sky (Stargazing): programs you've been to, what Dara told you
+## on the field, and the sky readings, by place.
+func _night_sky() -> void:
+	if Stargazing.attended == 0 and Stargazing.readings.is_empty() and not QuestLog.active.has("dara_dark_sky"):
+		return
+	_heading("Night sky: %d %s" % [Stargazing.attended, "program" if Stargazing.attended == 1 else "programs"])
+	if Stargazing.attended == 0:
+		_line("Dara Whitlow's program meets at the Welcome Center at 9 PM, mid-spring to mid-fall.", DIM)
+	for text: String in Stargazing.lore_heard:
+		_check_line(true, text, Color(0.75, 0.85, 1.0))
+	var lines := Stargazing.journal_lines()
+	if lines.is_empty() and not QuestLog.active.has("dara_dark_sky") and not QuestLog.is_completed("dara_dark_sky"):
+		return
+	_line("Sky readings (mag/arcsec², higher is darker; 22 is a pristine sky):", DIM)
+	for site: String in Stargazing.SITES:
+		var done := Stargazing.readings.has(site) or Stewardship.is_done(site)
+		var mag: float = float(Stargazing.readings[site].mag) if Stargazing.readings.has(site) else float(Stargazing.SITES[site].base)
+		_check_line(done, Stargazing.reading_line(site, mag) if done else "%s: not yet read" % Stargazing.SITES[site].name, Color(0.6, 1.0, 0.65))
 
 
 ## Everyone you've helped on a rescue call (Rescues), newest first.

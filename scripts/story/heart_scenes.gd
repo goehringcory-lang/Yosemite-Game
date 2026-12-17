@@ -1114,6 +1114,42 @@ const SCENES := {
 			"saved": "Pulled it out of the creek for you. Still cold.",
 		},
 	},
+	"dara_whitlow": {
+		3: {
+			"lines": [
+				"I grew up in Fresno. You could count the stars on two hands. I thought that was what the sky was.",
+				"First time I camped up here I was eleven. I woke up at two in the morning and thought the sky was on fire.",
+				"It was only the Milky Way. Twenty-six thousand light-years of it. I've been chasing that night ever since.",
+			],
+			"ask": "What did you see first, the first time you really looked up?",
+			"options": ["The Milky Way", "A shooting star", "Too many to count"],
+			"replies": [
+				"Me too. Nobody forgets that band, the first time.",
+				"Then you got lucky early. Most people wait years for a good one.",
+				"That's the right answer. Keep not counting.",
+			],
+			"end": "Here. My spare thermos tea. Night shift rule: always carry two.",
+			"gift": {"yerba_buena_tea": 1, "chocolate_bar": 1},
+		},
+		5: {
+			"lines": [
+				"Some nights after the group's gone, I lie down on the infield and just look. No laser, no talk.",
+				"The school kids play ball there all day. They don't know the sky over second base is the best in the Valley.",
+				"I'd like them to grow up with it still dark. That's the whole reason I take the readings.",
+			],
+			"ask": "What would you tell a kid about the dark?",
+			"options": ["It's not scary", "It's worth saving", "Just look up"],
+			"replies": [
+				"Right. The dark's where the stars live. Nothing in it but owls and us.",
+				"Yes. Lights get switched on one at a time. They can get switched off the same way.",
+				"Ha. That's my whole program in two words. You could run it.",
+			],
+			"end": "I'll keep a thermos for you on program nights. Come find me on the field.",
+			"gift": {"yerba_buena_tea": 1},
+			"saves": ["yerba_buena_tea", "chocolate_bar"],
+			"saved": "Saved you a cup from the field thermos. Still warm, almost.",
+		},
+	},
 	"joseph_grinnell": {
 		3: {
 			"lines": [

@@ -484,6 +484,23 @@ const LOOKS := {
 	"loop_hiker_kenji": {"skin": SKIN_TAN, "hair": "1a1410", "hair_style": "short", "hat": "beanie", "hat_color": "c8502e",
 		"top": "3a7a8a", "top_style": "jacket", "top2": "2a5a6a", "bottom": "5a5244", "bottom_style": "pants", "shoes": "8a6a4a",
 		"pack": "pack", "pack_color": "3a3a3a", "carry": ["camera"]},
+	# The night sky program (AstronomyProgram): Dara Whitlow, a Yosemite
+	# Conservancy naturalist in the Conservancy's forest-green fleece, and
+	# the evening's stargazers, present-day visitors.
+	"dara_whitlow": {"skin": SKIN_BROWN, "hair": "2a1a12", "hair_style": "braid", "hat": "beanie", "hat_color": "3a4a5a",
+		"top": "2e5a3e", "top_style": "jacket", "top2": "1e3e2a", "bottom": "4a4438", "bottom_style": "pants", "belt": "2a2018",
+		"shoes": "3a2a20", "carry": ["notebook"]},
+	"stargazer_mom": {"skin": SKIN_FAIR, "hair": "6a4428", "hair_style": "long", "hat": "cap", "hat_color": "8a3a4a",
+		"top": "c8a050", "top_style": "jacket", "top2": "9a7830", "bottom": "3a4a6a", "bottom_style": "pants", "shoes": "e8e4d8"},
+	"stargazer_kid": {"skin": SKIN_FAIR, "hair": "a87a48", "hair_style": "short", "hat": "beanie", "hat_color": "e0602a",
+		"top": "4a8ac8", "top_style": "jacket", "top2": "2e5e9a", "bottom": "5a5a62", "bottom_style": "pants", "shoes": "c8402e"},
+	"stargazer_amateur": {"skin": SKIN_DEEP, "hair": "3a3a3a", "hair_style": "short", "beard": "short", "beard_color": "8a8a8a",
+		"hat": "wide", "hat_color": "6a6a5a", "top": "5a5a4a", "top_style": "vest", "top2": "3a3a2e", "bottom": "4e463a",
+		"bottom_style": "pants", "shoes": "3a2a20", "carry": ["map"]},
+	"stargazer_honeymooner": {"skin": SKIN_TAN, "hair": "1a1410", "hair_style": "short", "hat": "headband", "hat_color": "c8c0b0",
+		"top": "7a4a8a", "top_style": "sweater", "top2": "5a3268", "bottom": "3a3a42", "bottom_style": "pants", "shoes": "6a4a30"},
+	"stargazer_retiree": {"skin": SKIN_LIGHT, "hair": "d8d4cc", "hair_style": "bun", "hat": "scarf", "hat_color": "4a7a8a",
+		"top": "b85a3a", "top_style": "coat", "top2": "8a3e24", "bottom": "5a5244", "bottom_style": "pants", "shoes": "4a3020", "carry": ["cane"]},
 }
 
 ## Icons in assets/sprites/story_items.png, left to right.
