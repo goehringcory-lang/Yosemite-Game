@@ -52,6 +52,7 @@ const ITEMS := [
 	preload("res://data/food/bread_pudding.tres"),
 	preload("res://data/food/sack_lunch.tres"),
 	preload("res://data/food/dry_crusts.tres"),
+	preload("res://data/food/smoked_trout.tres"),
 	preload("res://data/food/wildflower_honey_cake.tres"),
 	preload("res://data/food/curry_cobbler.tres"),
 	preload("res://data/food/autumn_hand_pie.tres"),

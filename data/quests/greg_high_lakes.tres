@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "greg_high_lakes"
+title = "Fish Where There Weren't Any"
+giver = "greg"
+requires = PackedStringArray("greg_first_rod", "hodges_first_night")
+offered_in = 2
+out_of_season = PackedStringArray("The high lakes are under ice or under snow. Come see me in summer, partner. I've got a list.")
+intro = PackedStringArray("Partner, I've got a list. Ten Lakes. McGee Lake. Sunrise Lakes. Ostrander. High water, and I've never wet a line in any of it.", "Can't leave the river in summer. The river'd notice. But you've got legs and a wilderness permit.", "Go look at all four for me, and sleep up there one night. Tell me what's rising. And bring me two brook trout, so I know you weren't just napping.")
+steps = [{"type": "unlocked", "ability": "high_lakes_round", "place": "ten_lakes", "spot": "TenLakesSign", "objective": "See Ten Lakes, McGee Lake, Sunrise Lakes and Ostrander Lake, with a night out", "reminder": "Ten Lakes and McGee are off the Tioga Road, Sunrise Lakes are up from Tenaya Lake, and Ostrander's out the Glacier Point Road. One night at Ten Lakes, Sunrise or Ostrander.", "done": ["All four? And you slept up there? Huh. Okay. Sit down. Tell me everything, slow.", "Rings on the water at Ten Lakes, a cruiser in the shallows at Sunrise. Oh, that's the stuff. Little guys, I bet, about yea big, and hungry all the time."]}, {"type": "have", "item": "brook_trout", "count": 2, "consume": true, "objective": "Bring Greg 2 brook trout from the high country", "reminder": "Two brookies, partner. Any water up around Tuolumne has them. They don't keep, so come straight down.", "done": ["Look at these two. Dressed for a party. Brook trout aren't from here, you know. Somebody packed their great-grandparents up the trail in milk cans.", "Now watch. Split 'em, salt 'em, hang 'em over a slow fire. Alder if you've got it. A fish that lasts two days lasts a month."]}]
+outro = PackedStringArray("That's wall food, partner. You climbers are always after something that keeps. Smoke a pile this summer and that Harding fella can't say you came up short.", "I knocked together a smoke rack by your gear tent. And take these three. I did them last night.", "Funny thing. Mr. Grinnell at the Museum asked me about those same lakes. Didn't care about the trout. Wanted to know about frogs.")
+reward_items = {"smoked_trout": 3}
+reward_recipes = PackedStringArray("smoked_trout", "smoked_brown_trout")

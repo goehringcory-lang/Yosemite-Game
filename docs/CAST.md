@@ -343,6 +343,21 @@ After the Lyell Glacier (you carry an ice axe and crampons; summer and fall):
   François Matthes: The Little Ice Age  (after An Inch a Day) see what has grown on the old ice's work at the
                                     kettle ponds in Dana Meadows (Tioga Pass), Upper Gaylor Lake and Mono Pass,
                                     in any order; report back → his glacier chart for your gear tent, a Register page
+The summer High Sierra (offered in summer; `tests/summer_high_sierra_test.tscn`; STORY.md, "The summer High Sierra"):
+  Michael Kochakji: No Such Address  (after General Delivery) find the Great Sierra Mine's stone cabin above
+                                    Gaylor Lakes; report back → a quickdraw from the hiker box
+  Michael Kochakji: The Road Silver Built  (after that and The First Night Out) the old grade at Tioga Pass, the
+                                    Golden Crown cabins at Mono Pass, the old road at White Wolf, and a night
+                                    at May Lake, in any order → 3 pilot bread, 2 jerky, a candle lantern
+                                    for your gear tent, a Register page
+  John Muir: The Great Tuolumne Cañon  (after The Valley Under the Water and The First Night Out) pack 90 energy;
+                                    Waterwheel Falls, a night in the canyon, Pate Valley, out at White Wolf;
+                                    then stand on O'Shaughnessy Dam → 6 dry crusts, his alder staff, a Register page
+  Greg: Fish Where There Weren't Any  (after Tight Lines and The First Night Out) Ten Lakes, McGee Lake,
+                                    Sunrise Lakes and Ostrander Lake with a night out; 2 brook trout
+                                    → Smoked Trout recipes, 3 smoked trout, a smoke rack
+  Joseph Grinnell: The Silent Shore  (after Greg's lakes and The Field Notebook) the frogs at the tarn under
+                                    Sunrise Mountain; tell Greg; report back → his dip net, a Register page
 The seasons, the hours, and the hubs past the Valley:
   Clark: The Big Trees ............ (after Swan Slab) a sequoia cone from the Grizzly Giant,
                                     Mariposa Grove at Wawona → pilot bread, apricots
@@ -397,9 +412,9 @@ What to fill next, thinnest first:
 
 - **Separate Reality (5.12a) and El Capitan Meadow.** Nothing opens there, and Warren Harding has only the Nose itself. A Harding story at the meadow (with Dot Pemberton's scope) would give the 5.12 rung and the big-wall kit something before the Nose.
 - **The Cathedral Spires (5.9).** One side story. Dick Leonard, Jules Eichorn and Bestor Robinson have one or two quests each, all early; a Rock Climbing Section story (the belay practice, the 1934 register) fits here.
-- **Tier 4, east of Tuolumne.** The old mines have signs and no story: the Great Sierra Mine above Gaylor Lakes and the Golden Crown cabins at Mono Pass, with the 1883 wagon road that became the Tioga Road. Lyell Canyon is only walked through.
+- **Summer lines still to write:** summit registers on the walk-up peaks (Mount Hoffmann, Clouds Rest, North Dome); the cavalry's blazes along Lyell Canyon, Echo Creek and Fletcher Creek (the Army patrolled the park from 1891 to 1913); François Matthes reading the glacial polish at Tenaya Lake and in Tenaya Canyon. Snow Creek, Upper Long Meadow, Echo Creek and Fletcher Creek still have no story.
 - **People with one chain:** James McCauley, Nic Fiore, Mateo Reyes, Cobble, Marit Solberg, and Harding and Leonard as above.
-- **Built areas no story sends you to:** North Dome and Eagle Peak on the north rim, Clouds Rest, Ten Lakes and White Wolf, Pate Valley and the Grand Canyon of the Tuolumne, Ostrander Lake, Dewey Point and Taft Point, the Merced and Tuolumne groves, Tenaya Lake, and the Wawona History Center's rooms (the blacksmith's shop, Wells Fargo, the jail).
+- **Built areas no story sends you to:** North Dome and Eagle Peak on the north rim, Clouds Rest, Snow Creek, Tenaya Lake and Tenaya Canyon, Lyell Canyon (only walked through), Echo Creek, Fletcher Creek and Upper Long Meadow, Dewey Point and Taft Point, the Merced and Tuolumne groves, and the Wawona History Center's rooms (the blacksmith's shop, Wells Fargo, the jail). The summer chains now reach Gaylor Lakes, Mono Pass, Tioga Pass, White Wolf, the Grand Canyon of the Tuolumne, Pate Valley, Ten Lakes, McGee Lake, Sunrise Lakes and Ostrander Lake.
 
 ### Gear curve
 
@@ -434,6 +449,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 | Giant sequoia cone | Pickup at the Grizzly Giant, Mariposa Grove (Wawona) | Clark's *The Big Trees* |
 | Spring greens | Campfire: 3 miner's lettuce + 1 wild onion (Enid Michael) | 36 energy, keeps 1 day |
 | Apple bread pudding | Campfire: 1 bread + 2 apples → 2 (Degnan) | 30 energy each, keeps 6 days |
+| Smoked trout | Campfire: 1 brook or brown trout → 1 (Greg) | 24 energy, keeps 30 days: summer's wall food for the Nose |
 | Dry crusts | Campfire: 1 bread → 3 (Muir) | 9 energy each, keeps 30 days: bread for long trips |
 | Pine nuts | Carrie Bethel, Muir | High-country food (20 energy, keeps 30 days) |
 
@@ -450,6 +466,8 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **`hub:<id>` unlock reward:** opens a locked hub. Harding's *The Nose* uses `hub:tuolumne_meadows`.
 - **Register pages and notes:** `RegisterPages.PAGES` (`scripts/story/register_pages.gd`) lists the page each finished quest writes, with margin notes added by later quests. `RegisterPages.HISTORY` holds each story's Register note, keyed by quest. When the quest finishes, the narrator announces the page and reads the note, and the journal shows the note under the page. A new page needs a note: `tests/story_test.tscn` checks this, and that Native people's notes say they're pending tribal review.
 - **Story beats:** `CharacterData.story_beats` is a list of `{"after": main-line quest id, "lines": [...]}` in story order. When someone has no quest business with you, they tell you the latest beat whose quest is done, once (remembered in the save as `QuestLog.heard_beats`), then go back to their idle lines. A beat after `clark_last_page` is their epilogue. Native characters get no beats until tribal review (the test checks this).
+- **Snowed-in sights:** a sight whose area is reached only from a road that shuts for the season carries `"closure"` (Gaylor Lakes and Ten Lakes: `tioga_road`). A round offers a reachable stop first, and when everything left is shut the map points back at the giver (`QuestSights.waits_on_snow`). `quest_guidance_test` needs every step's first target reachable in every season, so start such an errand somewhere that is: *No Such Address* begins at the Tioga Pass trailhead.
+- **Nights out as steps:** a sight with `"night": true` and a list of `regions` is marked by a night at a backcountry camp, or a clean camp of your own, in one of them while its quest is open (`QuestSights.night`, called from `World.sleep`). Put it in a round with the places to see and the trip is one step. Never list a region where camping isn't allowed (Gaylor Lakes, Mono Pass and Tioga Pass are closed to it; `summer_high_sierra_test` checks).
 - **Sights** (`QuestSights`, `scripts/story/quest_sights.gd`): a place a quest sends you to stand and look. Each entry in `QuestSights.SIGHTS` names the ability it marks, the quest, the region and the node to stand by (a sign, usually), and the HUD line; an `unlocked` step waits on the ability, with `place` and `spot` for the map. A sight can need gear in your bag (`needs`: the Maclure wants an ice axe and crampons, and says so if you come without). Several sights can make a **round** (`round`, `QuestSights.ROUNDS`) seen in any order: the quest list counts them, the map's flag moves to the next one, and the round's own ability is marked with the last. New sights also go in `WORLD_ABILITIES` in `tests/playthrough_test.gd` and `EVENTS` in `tools/pacing/pacing_model.py`.
 - **Story pickups** (`scenes/story/pickup.tscn`): a one-of-a-kind item lying in the park, picked up once and remembered in the save. Give each one a unique node name.
 
@@ -461,6 +479,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **Verify the side-story Register notes:** Clark in the Mariposa Grove (1857) and the start of prescribed fire in the groves (early 1970s); Enid Michael's start as a ranger-naturalist (1921) and her Yosemite Nature Notes; bear feeding shows (1920s to 1940) and the date of the last Yosemite grizzly (usually given as 1895); the Yosemite Valley Railroad (1907 to 1945, year-round to El Portal); Muir and Robert Underwood Johnson at Soda Springs (1889); the tin cup, tea, and dried bread Muir is said to have carried.
 - **Verify the Lost Arrow stories:** Salathé's solo attempt and his second with John Thune (August 1946), the rope thrown over the tip by Lippmann, Arnold, Nelson and Hansen (September 2, 1946), the Lost Arrow Chimney with Anton Nelson (five days, September 1947), Dick Leonard's "nightmare of all those who have inspected it closely" (as quoted in Roper's *Camp 4*), the Peninsula Wrought Iron Works mark on Salathé's pitons, and the Salathé Wall's naming and 13 bolts (Robbins, Frost and Pratt, 1961).
 - **Verify the glacier stories:** Muir's Maclure stakes (set August 21, 1872, read October 6: 47 inches at the fastest), Matthes's "little ice age" (1939, the AGU Committee on Glaciers), the yearly naturalists' surveys of the Lyell and Maclure from the 1930s, the 2012 survey that found the Lyell stopped and the Maclure still moving about an inch a day, the kettle ponds in Dana Meadows, and the Tioga-age ice crossing Mono Pass into Bloody Canyon.
+- **Verify the summer chains:** the lists under "Facts to verify" in STORY.md (the Tioga mines, the canyon, the frogs and the trout). Several quotations rest on search summaries of Hubbard, Trexler and Farquhar and need checking against the books.
 - **Permission:** Royal Robbins's family (he died in 2017). He has new lines in Salathé's *Five Days in the Chimney*.
 - **Check the Register notes** in `RegisterPages.HISTORY` against the sources, since they're the game's statements of fact. Notes on Native people's pages go through tribal review with their pages.
 - **Confirm** the Royal Arches first-ascent party: Bestor Robinson's side story names Ken Davis as the third climber, and other accounts name Hervey Voge. The Register note names only Harris and Adam until that's settled.

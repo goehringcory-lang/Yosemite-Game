@@ -77,6 +77,8 @@ func test_data() -> void:
 	check(arrow.steps.size() + chimney.steps.size() >= 6 and inch.steps.size() + ice.steps.size() >= 3, "each chain has several steps")
 	# every sight is a node in a real region, and its quest waits on it
 	for sight: Dictionary in QuestSights.SIGHTS:
+		if sight.get("night", false):
+			continue
 		var path := "res://scenes/regions/%s.tscn" % sight.region
 		var has_node := FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).contains("[node name=\"%s\"" % sight.node)
 		check(has_node, "%s is seen from %s in %s" % [sight.event, sight.node, sight.region])

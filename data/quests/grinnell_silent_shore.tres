@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "grinnell_silent_shore"
+title = "The Silent Shore"
+giver = "joseph_grinnell"
+requires = PackedStringArray("greg_high_lakes", "grinnell_field_notes")
+offered_in = 2
+out_of_season = PackedStringArray("The frogs are under the ice until summer. So is my question. Come back then.")
+intro = PackedStringArray("You have walked four of my lakes. One question. At the water's edge, did anything jump in ahead of you?", "In my survey the yellow-legged frog was the commonest amphibian in the Yosemite. Lake shores were lined with them. Then men carried trout up in cans.", "There is a tarn under Sunrise Mountain, above the Sunrise Lakes, too small for anyone to have bothered stocking. Go and look at its edge. Write down what you find.")
+steps = [{"type": "unlocked", "ability": "saw_frog_tarn", "place": "sunrise_lakes", "spot": "wild_mountain_tarn", "objective": "Look for frogs at the tarn under Sunrise Mountain (Sunrise Lakes)", "reminder": "The tarn under Sunrise Mountain, off the trail above the Sunrise Lakes. Walk its edge slowly. Count what jumps.", "done": ["Frogs, and tadpoles of more than one size? Good. Those are several summers' young. Up there a tadpole takes years to become a frog.", "So it needs water deep enough not to freeze to the bottom. That is the same water a trout wants. And the trout eats the tadpole.", "I wrote it down at the time: the advent of fish in a lake sooner or later nearly or quite eliminates the frogs.", "Go and tell Greg at Curry Village. He should hear it from someone who likes fishing."]}, {"type": "talk", "target": "greg", "objective": "Tell Greg at Curry Village what Grinnell found", "reminder": "Greg, the fishing guide at Curry Village. Tell him about the tarn.", "done": ["Huh? No fish at all up there, before? Not one, in any of 'em? Every trout I was dreaming about got carried in.", "I'm not gonna say I'll quit. A brookie on a dry fly at nine thousand feet is about the best thing there is.", "But a lake with nothing in it but frogs. Okay. Some lakes for the fish and some for the frogs. You tell him a fisherman said that."]}, {"type": "return", "objective": "Tell Joseph Grinnell what Greg said", "reminder": "What did the fishing guide say? Bring it back word for word.", "done": ["Some lakes for the fish and some for the frogs. Enter that under his name, with the date. I have heard worse from men with degrees."]}]
+outro = PackedStringArray("A record is only a count until somebody acts on it. Yours is in the book now, beside mine.", "My dip net is by your gear tent, with a jar. Count before you catch, and put back what you count.")

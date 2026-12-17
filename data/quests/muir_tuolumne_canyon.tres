@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "muir_tuolumne_canyon"
+title = "The Great Tuolumne Cañon"
+giver = "john_muir"
+requires = PackedStringArray("muir_valley_under_water", "hodges_first_night")
+offered_in = 2
+out_of_season = PackedStringArray("The cañon below Glen Aulin wants high water and long days. Come back in summer, and I'll send you down it.")
+intro = PackedStringArray("You stood over Hetch Hetchy at dusk. Then you have seen the foot of a staircase and none of the stairs!", "Above that water the Tuolumne comes down a cañon as deep as Yosemite and far longer. I went through it alone with bread and tea, before there was any trail.", "Go down from Glen Aulin past the wheeling falls, sleep by the river, and climb out from Pate Valley to White Wolf. Pack three days' food first. It is a long way back to anywhere.")
+steps = [{"type": "have_food", "energy": 90, "objective": "Pack food worth 90 energy for three days in the canyon", "reminder": "Three days' food, and your bear canister. The bears below Glen Aulin know what a pack is.", "done": ["Bread enough, and more than I ever carried! Off with you. Mind the heat on the cañon floor, and the rattlesnakes below the gorge."]}, {"type": "unlocked", "ability": "tuolumne_canyon_trip", "place": "grand_canyon_tuolumne", "spot": "WaterwheelFallsSign", "objective": "Walk the Tuolumne canyon: Waterwheel Falls, a night out, Pate Valley, White Wolf", "reminder": "Down the river from Glen Aulin: three falls, the last with the wheels. Sleep in the cañon, cross the bridges at Pate Valley, and climb south to White Wolf.", "done": ["You came through! Did the wheels turn for you? The river strikes a ledge and throws itself back into the air, as if it had changed its mind.", "And the night. The walls take the whole sky but a strip of stars, and the river talks until morning.", "Then oaks and heat where you began the day among lodgepoles. Three thousand feet of climate in one walk! Nobody believes it who has not sweated down it.", "One thing more. Follow that same water to where it stops. Stand on the dam at Hetch Hetchy, and then come and tell me."]}, {"type": "unlocked", "ability": "saw_tuolumne_dammed", "place": "hetch_hetchy", "spot": "DamSign", "objective": "Stand on O'Shaughnessy Dam, Hetch Hetchy, where the river stops", "reminder": "The dam at Hetch Hetchy. Stand on it and look both ways: up the cañon you walked, and down at what the river is let to be.", "done": ["So. The wheels, the gorge, the bridges at Pate Valley, and then still water and a wall.", "I am glad you walked it in the right order. A river should be met at the top and followed. Anyone who has done that knows what the water in a pipe once was."]}]
+outro = PackedStringArray("They named the worst of the gorge for me, because I was fool enough to go through it. I had rather they had left the river its valley.", "Take these crusts, dried as I dry them. They will keep until the oaks drop their acorns, and that wall of yours will want every one.", "And the alder staff I cut at Pate Valley is leaning by your gear tent. It has been down the cañon twice now. That is once more than most.")
+reward_items = {"dry_crusts": 6}
