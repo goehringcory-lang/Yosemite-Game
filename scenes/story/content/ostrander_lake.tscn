@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/story/survey_kitchen.gd" id="3_kitchen"]
 [ext_resource type="PackedScene" path="res://scenes/story/station.tscn" id="4_station"]
 [ext_resource type="Script" path="res://scripts/story/survey_stove.gd" id="5_stove"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lamon/campfire.png" id="6_fire"]
 
 [node name="OstranderLakeStory" type="Node2D"]
 
@@ -30,6 +31,12 @@ display_name = "The Survey's stove"
 [node name="SurveyFire" parent="." instance=ExtResource("4_station")]
 position = Vector2(1312, 1448)
 display_name = "The Survey's fire ring"
+texture = ExtResource("6_fire")
+frames = 4
+fps = 6.0
+ground_inset = 12
+body_size = Vector2(52, 16)
+reach_size = Vector2(72, 48)
 
 [node name="TieSing" parent="." instance=ExtResource("1_npc")]
 character = ExtResource("2_sing")
