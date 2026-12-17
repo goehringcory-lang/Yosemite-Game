@@ -37,6 +37,8 @@ Your home is the Lamon Homestead (`lamon_homestead` region): James Lamon's old l
 
 **Rebuild the cabin scene:** `godot --headless --path . -s tools/hubs/build_cabin.gd` (new `class_name`s need `godot --headless --path . --import` first).
 
+- **Wall space inside is tight.** Most of the back wall at y 100 is taken; the blaze line's two pieces (`patrol_map` at x 444, `blaze_rubbings` at x 262) sit in the gaps. Check a new wall piece in a picture (`tools/shots/blazes_shot.tscn` or `cabin_shot.tscn`) before settling its x.
+
 ## Known gotchas
 
 - `NightLight` sets `visible` itself every frame, so dim the cabin's light with `strength`, not `visible`.

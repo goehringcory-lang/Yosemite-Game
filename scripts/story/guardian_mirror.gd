@@ -45,6 +45,7 @@ const SHORT := {
 	"clark_guardian_rounds": "the pages left at the five camps",
 	"ansel_muir_trail": "the John Muir Trail mailed to Washington, unsigned",
 	"hodges_through_hike": "the walker on Donohue Pass at sunrise",
+	"hodges_blaze_gap": "the rubbing taken at the old blaze on Snow Creek",
 }
 ## What they say, in order: [character id, line]. An empty id is the narrator.
 const GATHERING := [

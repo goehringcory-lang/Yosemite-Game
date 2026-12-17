@@ -154,6 +154,10 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/ansel_high_trip.tres"),
 	preload("res://data/quests/ansel_muir_trail.tres"),
 	preload("res://data/quests/hodges_through_hike.tres"),
+	# Hodges's summer line on the Army's tree blazes (Blazes)
+	preload("res://data/quests/hodges_blaze_government.tres"),
+	preload("res://data/quests/hodges_blaze_sheep.tres"),
+	preload("res://data/quests/hodges_blaze_gap.tres"),
 	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
 	# for the Eagle chair (SkiArea).
 	preload("res://data/quests/solberg_kick_and_glide.tres"),
@@ -815,6 +819,8 @@ func objective_text(quest: QuestData) -> String:
 			var shots: Array = step.shots
 			return "%s (%d of %d)" % [step.get("objective", ""), shots.filter(func(id: String) -> bool: return Photos.is_listed(id)).size(), shots.size()]
 		return "%s (%d of %d)" % [step.get("objective", ""), _photo_progress(step), int(step.get("count", 0))]
+	if step.get("type") == "unlocked" and Blazes.is_blaze_ability(str(step.get("ability", ""))):
+		return step.get("objective", "") + Blazes.progress_text(str(step.ability))
 	if step.get("ability") == GuardianRounds.WALKED:
 		return step.get("objective", "") + GuardianRounds.progress_text()
 	if step.get("type") == "work":

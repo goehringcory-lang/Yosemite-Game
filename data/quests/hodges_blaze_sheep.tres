@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hodges_blaze_sheep"
+title = "Two Kinds of Tree"
+giver = "clare_hodges"
+requires = PackedStringArray("hodges_blaze_government")
+offered_in = 2
+out_of_season = PackedStringArray("The herders came up with the grass, in summer. So will you. Come and see me when the snow's off the high country.")
+intro = PackedStringArray("There's a second kind of mark up there, and you likely walked past it. Letters and a date, cut by a sheepherder.", "What the troopers mostly did in those summers was chase sheep. Flocks came up every year for the high meadows and grazed them to the dirt. The park said no grazing. The herders came anyway: hired men minding somebody else's flocks, from Mexico, Portugal, France, Chile and the Basque country, a long way from home.", "The Army couldn't make it stick in court, so they marched the herders out one side of the park and drove the flocks out the other. It took a man weeks to find his sheep again, if he did. The officers' reports say it worked. The sheep kept coming for years, so take the reports with salt.", "The herders cut their marks while the summers went by. Here they're mostly on lodgepole: we've hardly any aspens, and an aspen doesn't live long enough to keep a name from the nineties. Three on the old patrol line, all in the upper Merced's country. Find them. Read them. Leave them.")
+steps = [{"type": "unlocked", "ability": "blazes_herder", "place": "fletcher_creek", "objective": "Find three herders' carvings: Fletcher Creek, Echo Creek and Long Meadow", "reminder": "Letters and dates, black in the scar, a little off the trail: Fletcher Creek, Echo Creek, and Long Meadow. A T is the Army's. Anything else is likely a herder's.", "done": ["Two initials and a cross. A word from the Azores. A sheep with a curl for a tail."]}]
+outro = PackedStringArray("Whose sheep they were, the report doesn't trouble to say. Not theirs. They cut what they had: a name, a date, where they came from.", "Three kinds of mark up there: the Army's, the herders', and the bears'. You can tell them apart now. Add none.", "Here: paper and charcoal. Next time you're at one, take a rubbing of the mark and leave the tree the way you found it.")
+reward_unlocks = PackedStringArray("blaze_rubbings")

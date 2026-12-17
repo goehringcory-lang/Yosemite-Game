@@ -41,12 +41,16 @@ func _ready() -> void:
 	var vistas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Vistas.DATA))
 	var challenges: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Challenges.DATA))
 	var rocks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RockNotes.DATA))
+	# and the old blazes on trailside trees (Blazes), which keep "within"
+	# a few cells of the trail
+	var blazes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Blazes.DATA))
 	var everything: Array = []
 	everything.append_array(data.finds)
 	everything.append_array(vistas.vistas)
 	everything.append_array(challenges.registers)
 	everything.append_array(challenges.sketches)
 	everything.append_array(rocks.notes)
+	everything.append_array(blazes.blazes)
 	if placing:
 		wanted = PackedStringArray()
 		for find: Dictionary in everything:
@@ -73,7 +77,7 @@ func _ready() -> void:
 		remove_child(region)
 		region.free()
 	if placing:
-		for pair in [[Finds.DATA, data], [Vistas.DATA, vistas], [Challenges.DATA, challenges], [RockNotes.DATA, rocks]]:
+		for pair in [[Finds.DATA, data], [Vistas.DATA, vistas], [Challenges.DATA, challenges], [RockNotes.DATA, rocks], [Blazes.DATA, blazes]]:
 			var file := FileAccess.open(pair[0], FileAccess.WRITE)
 			file.store_string(JSON.stringify(pair[1], "\t", false) + "\n")
 			file.close()
@@ -143,7 +147,7 @@ func _place(region: Region, finds: Array) -> void:
 					best_score = near_score
 					best = pos
 				continue
-			if d < int(spot.get("off", MIN_OFF)):
+			if d < int(spot.get("off", MIN_OFF)) or d > int(spot.get("within", 99)):
 				continue
 			# (a map painted by hand has no terrain tiles to tell by)
 			var tags := _tags(ground, cell)
@@ -158,7 +162,7 @@ func _place(region: Region, finds: Array) -> void:
 			# off the path (up to a point), then clear of the map's edges, and
 			# away from where you arrive
 			var edge := minf(minf(pos.x - bounds.position.x, bounds.end.x - pos.x), minf(pos.y - bounds.position.y, bounds.end.y - pos.y))
-			var score := minf(d, 6.0) * 100.0 + minf(edge, 600.0) * 0.1 + pos.distance_to(start.global_position) * 0.02
+			var score := minf(d, minf(6.0, float(spot.get("within", 6)))) * 100.0 + minf(edge, 600.0) * 0.1 + pos.distance_to(start.global_position) * 0.02
 			if score <= best_score:
 				continue
 			# not under a tree or a bush drawn in front of it

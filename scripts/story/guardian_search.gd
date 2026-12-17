@@ -54,6 +54,9 @@ const SIGHTINGS: Array[Dictionary] = [
 		"text": "Someone at Tuolumne mailed a parcel of photographs to the Secretary of the Interior: a stretch of the John Muir Trail in every print, and not one of them signed. The rangers told Clare Hodges it must be the Guardian, asking Washington to look after what nobody could carry down."},
 	{"quest": "hodges_through_hike", "who": "jennie_curry",
 		"text": "A packer told Jennie Curry about a walker on Donohue Pass at sunrise who'd come all the way up from Happy Isles, slept out on the way, and left every camp as they found it. The old packers say the Guardian walks the whole trail once, and nobody ever sees them start."},
+	# Hodges's blaze line: the Army's old patrol, finished.
+	{"quest": "hodges_blaze_gap", "who": "clare_hodges",
+		"text": "A packer on the Snow Creek trail passed someone kneeling at an old blazed pine with paper and charcoal, taking the mark and leaving the tree. The old packers told Clare Hodges the Guardian knows every T between Lyell and the Valley, and never cut one."},
 ]
 
 ## The line under the sightings once the cave is found.

@@ -53,6 +53,7 @@ KINDS = [
     ("climb", ("granite1", "granite2", "granite3"), CREAM), # a route's start
     ("vista", ("merced1", "merced2", "merced3"), CREAM),    # a high lookout
     ("shop", ("night1", "accent0", "accent0"), CREAM),      # a counter that trades
+    ("blaze", ("bark0", "bark1", "bark2"), CREAM),          # an old blaze on a tree: "T"
 ]
 
 # 7x7 glyphs, "#" = glyph colour, "x" = the badge's shade (for a cut line).
@@ -137,6 +138,15 @@ GLYPHS = {
         ".#xxx#.",
         ".#xxx#.",
         ".#####.",
+    ],
+    "blaze": [
+        ".......",
+        "#######",
+        "#######",
+        "..###..",
+        "..###..",
+        "..###..",
+        "..###..",
     ],
 }
 

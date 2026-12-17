@@ -38,6 +38,9 @@ static func attach(region: Region) -> void:
 	Challenges.dress(region)
 	# Geology to kneel and look at (RockNotes).
 	RockNotes.dress(region)
+	# Old marks on the high country's trees: the Army's T blazes and the
+	# herders' carvings (Blazes).
+	Blazes.dress(region)
 	# Wren's slackline can be rigged between trees in any outdoor region.
 	if not region.indoors:
 		region.add_child(TravelSlackline.new())

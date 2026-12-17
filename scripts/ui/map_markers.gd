@@ -11,7 +11,8 @@ extends RefCounted
 ##
 ## Only what you know is marked: places in areas you've walked (or whose door
 ## you've walked past), trailheads you've found, a vista once you've stood in
-## its area, every climb once you have the guidebook. Hidden finds never are,
+## its area, every climb once you have the guidebook, an old blaze once you've
+## looked at it (Blazes). Hidden finds never are,
 ## and Crow's Camp isn't on any list here. Where the places stand comes from
 ## data/park/map_markers.json (tools/map/place_map_markers.tscn), vistas.json,
 ## trailheads.json and the High Sierra Camps' files.
@@ -40,6 +41,7 @@ const KINDS := [
 	{"kind": "parking", "name": "Parking", "icon": 4, "zoom": 2},
 	{"kind": "climb", "name": "Climbs", "icon": 6, "zoom": 3},
 	{"kind": "shop", "name": "Shops", "icon": 8, "zoom": 3},
+	{"kind": "blaze", "name": "Old blazes", "icon": 9, "zoom": 2},
 	{"kind": "shuttle", "name": "Shuttle stops", "icon": 5, "zoom": 4, "on": false},
 	{"kind": "stamp", "name": "Your stamps", "icon": -1, "zoom": 1},
 	{"kind": "area", "name": "Areas walked", "icon": -1, "zoom": 1},
@@ -153,6 +155,7 @@ static func collect() -> Array[Dictionary]:
 	out.append_array(_trailheads())
 	out.append_array(_high_camps(out))
 	out.append_array(_vistas())
+	out.append_array(_blazes())
 	return out
 
 
@@ -239,6 +242,18 @@ static func _vistas() -> Array[Dictionary]:
 			continue
 		out.append({"kind": "vista", "id": id, "label": str(vista.title), "lonlat": _v2(vista.lonlat),
 				"region": str(vista.region), "done": Vistas.is_surveyed(id)})
+	return out
+
+
+## The old blazes and carvings you've looked at (Blazes), where you stood.
+static func _blazes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for blaze: Dictionary in Blazes.all():
+		var at := Blazes.lonlat_of(str(blaze.id))
+		if at == Vector2.INF:
+			continue
+		out.append({"kind": "blaze", "id": str(blaze.id), "label": str(blaze.title), "lonlat": at,
+				"region": str(blaze.region), "done": false})
 	return out
 
 

@@ -57,11 +57,12 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 - Story overlay nodes are moved at first visit: put markers before NPCs that look them up in `_ready`.
 - Loves in gift tastes must be giftable food, not story items.
 - Board notes may ask for fish, so `cooking_test` checks fish seasons.
+- A quest that waits on something found out in the world can use an `unlocked` step and let the system set the unlock (Hodges's blaze line: `Blazes` sets `blazes_army_map`, `blazes_herder`, `blazes_gap` and `blazes_patrol_night`); add the system's progress to `QuestLog.objective_text` and its next area to `QuestTarget.ability_region`, and list the unlocks in `WORLD_ABILITIES` in `tests/playthrough_test.gd`.
 - Quests that need a trail check that the trail is open that season (`backpacking_test`, PR "keep backpacking quests from asking for a closed trail").
 
 ## Tests that guard it
 
-`story_test` (quests, gear, food, chuckah), `story_tree_test` (trunk and branches, the cave read-back), `cast_test` (data sanity), `world_story_test` (wired into the real World), `side_quests_test` (calendar and clock quests), `playthrough_test` (plays every quest from a new game), `reward_function_test`, `homestead_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, plus one test per story arc (`puffy_test`, `postman_test`, `wren_story_test`, `high_sierra_story_test`, `trail_tales_test`, and so on). See the list in [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).
+`story_test` (quests, gear, food, chuckah), `story_tree_test` (trunk and branches, the cave read-back), `cast_test` (data sanity), `world_story_test` (wired into the real World), `side_quests_test` (calendar and clock quests), `blazes_test` (Hodges's blaze line, start to finish), `playthrough_test` (plays every quest from a new game), `reward_function_test`, `homestead_test`, `guardian_camp_test`, `guardian_rounds_test`, `guardian_year_test`, plus one test per story arc (`puffy_test`, `postman_test`, `wren_story_test`, `high_sierra_story_test`, `trail_tales_test`, and so on). See the list in [TOOLS_AND_TESTS.md](TOOLS_AND_TESTS.md).
 
 ## Related
 

@@ -219,6 +219,8 @@ static func ability_region(ability: String) -> String:
 		for camp: Dictionary in HighSierraStory.camps():
 			if not HighSierraStory.has_stayed(str(camp.id)):
 				return str(camp.region)
+	elif Blazes.is_blaze_ability(ability):
+		return Blazes.next_region(ability)
 	elif ability == SignRaid.HUNG:
 		return SignRaid.TO_CAMP if Inventory.count(SignRaid.ITEM) > 0 else SignRaid.FROM_CAMP
 	elif ability == "hsc_megatron_cardboard":

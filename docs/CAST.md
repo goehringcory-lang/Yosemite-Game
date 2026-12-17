@@ -319,6 +319,16 @@ After Tuolumne (Muir's glacier first):
   Muir: Above the Clouds .......... (summer and fall; after Cathedral Peak and Anderson's Cables) a night at
                                     Little Yosemite Valley, on top of Half Dome before 10 AM: the Valley under
                                     cloud and your shadow in a glory; tell him → 3 dry crusts, 2 wild mint
+Ranger Hodges's blaze line (summer only; `Blazes`, `tests/blazes_test.tscn`):
+  Hodges: The Government Blaze .... (after The Patrol Log and Leave No Trace) find the five T blazes on the
+                                    Army's patrol map: two up Lyell Canyon, Fletcher Creek, Echo Creek, Long
+                                    Meadow → the Army's patrol map on your cabin wall, Register page
+  Hodges: Two Kinds of Tree ....... the herders' carvings on lodgepoles at Fletcher Creek, Echo Creek and
+                                    Long Meadow → paper and charcoal (rubbings), Register page
+  Hodges: Where the Map Stops ..... the three blazes past the end of the map (Clouds Rest, down Snow Creek
+                                    to the rim) and a night out on the line → the old patrol drawn on the
+                                    park map, boards at the ranger station and Wawona, framed rubbings,
+                                    Register page, a Guardian sighting
 The seasons, the hours, and the hubs past the Valley:
   Clark: The Big Trees ............ (after Swan Slab) a sequoia cone from the Grizzly Giant,
                                     Mariposa Grove at Wawona → pilot bread, apricots

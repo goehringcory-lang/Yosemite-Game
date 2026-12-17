@@ -83,6 +83,8 @@ const STOP_VIEWS := "res://assets/map/stops"
 const SCREEN := Vector2(480, 270)
 
 const INK := Color("2a1b14")
+## The old patrol's line on the map (Blazes).
+const PATROL_INK := Color("c0603a")
 const GOLD := Color("f1cf6a")
 const CLOSED := Color("b3362b")
 const LOCKED := Color("93918f")
@@ -2692,6 +2694,7 @@ func _following_text() -> String:
 func _draw_open_world(canvas: Control) -> void:
 	if _zoom >= TRAIL_ZOOM:
 		_draw_trails(canvas)
+	_draw_patrol(canvas)
 	_draw_route(canvas)
 	for marker: Dictionary in _markers:
 		var p := _map_point(marker.lonlat)
@@ -2703,6 +2706,22 @@ func _draw_open_world(canvas: Control) -> void:
 	for marker: Dictionary in _markers:
 		if marker.kind == "stamp":
 			_draw_stamp(canvas, _map_point(marker.lonlat), marker.stamp, 1.0)
+
+
+## The Army's old patrol, once Hodges's blaze line is done (Blazes): a
+## dashed line in rust from blaze to blaze, Lyell Canyon to Snow Creek, the
+## way you'd ink a route onto an old map.
+func _draw_patrol(canvas: Control) -> void:
+	if not Blazes.route_known():
+		return
+	var points := PackedVector2Array()
+	for lonlat: Vector2 in Blazes.route_lonlats():
+		points.append(_map_point(lonlat) + Vector2(0.5, 0.5))
+	if points.size() < 2:
+		return
+	canvas.draw_polyline(points, Color(INK, 0.55), 3.0)
+	for i in points.size() - 1:
+		canvas.draw_dashed_line(points[i], points[i + 1], PATROL_INK, 1.0, 3.0)
 
 
 ## Places known only by name, from trail signs: a small hollow ring in

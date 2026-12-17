@@ -7,6 +7,7 @@ extends Node
 ##   SHOT_SIZE  "w,h" of each shot in world pixels (default 480,270)
 ##   SHOT_ROCKS comma-separated rock note ids (RockNotes) to shoot instead,
 ##              or "all"
+##   SHOT_BLAZES comma-separated blaze ids (Blazes) to shoot instead, or "all"
 ## Run: xvfb-run -a godot --path . res://tools/shots/finds_shot.tscn
 
 
@@ -24,6 +25,26 @@ func _ready() -> void:
 	var camera := Camera2D.new()
 	viewport.add_child(camera)
 	GameClock.paused = true
+	var blazes := OS.get_environment("SHOT_BLAZES").split(",", false)
+	for blaze: Dictionary in Blazes.all():
+		if blazes.is_empty() or not (blaze.id in blazes or blazes[0] == "all") or not blaze.has("pos"):
+			continue
+		GameClock.season = GameClock.Season.SUMMER
+		GameClock.minutes = 12 * 60
+		var blaze_region: Region = load("res://scenes/regions/%s.tscn" % blaze.region).instantiate()
+		viewport.add_child(blaze_region)
+		StoryContent.attach(blaze_region)
+		# the mark is at a rider's eye height, up the trunk
+		camera.position = Vector2(blaze.pos[0], blaze.pos[1] - 40)
+		for i in 10:
+			await get_tree().process_frame
+		viewport.get_texture().get_image().save_png("%s/blaze_%s.png" % [dir, blaze.id])
+		print("shot ", blaze.id)
+		viewport.remove_child(blaze_region)
+		blaze_region.free()
+	if not blazes.is_empty():
+		get_tree().quit()
+		return
 	var rocks := OS.get_environment("SHOT_ROCKS").split(",", false)
 	for note: Dictionary in RockNotes.all():
 		if rocks.is_empty() or not (note.id in rocks or rocks[0] == "all") or not note.has("pos"):
