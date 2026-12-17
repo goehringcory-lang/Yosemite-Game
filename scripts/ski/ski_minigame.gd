@@ -108,11 +108,13 @@ func _ready() -> void:
 	add_to_group("climb_screen") # Sound treats it like the climbing screen
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
+	UiText.keep_plain(_canvas)
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.draw.connect(_draw_screen)
 	add_child(_canvas)
 	var snap := ColorRect.new()
 	UiScale.fit(snap)
+	UiText.keep_plain(snap)
 	snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	snap.material = ShaderMaterial.new()
 	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
@@ -280,6 +282,14 @@ func _on_event(e: Dictionary) -> void:
 			Sound.play("step_snow_2", -6.0)
 		"slow_zone":
 			_popup("Ski school: slow zone", UI.WARN, Vector2(SCREEN.x / 2.0, 140), true)
+		"stalled":
+			_popup("Ease off the turn: point downhill", UI.WARN, Vector2(SCREEN.x / 2.0, 120), true)
+		"deep_snow":
+			_popup("Deep snow! Back to the groomed run", UI.WARN, at, false)
+			Sound.play("step_snow_1", -8.0, 0.1, 0.8)
+		"trees_close":
+			_popup("Trees ahead!", UI.WARN, at + Vector2(0, -10), true)
+			Rumble.play("fall", 0.2)
 		"too_fast":
 			_popup("Too fast! Flow lost", UI.WARN, at, false)
 			_say("too_fast")

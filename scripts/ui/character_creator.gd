@@ -68,6 +68,10 @@ var _plain_style: StyleBoxEmpty
 var _time := 0.0
 ## The PlayerLook.version the preview shows.
 var _shown := -1
+## The Text size the screen was built at, and how many rows of the list show
+## at once at it (ROWS_SHOWN at Normal; fewer when the letters are bigger).
+var _built_at := 1.0
+var _rows_shown := ROWS_SHOWN
 var _rng := RandomNumberGenerator.new()
 
 
@@ -92,10 +96,19 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	_built_at = UiText.scale()
+	_rows_shown = UiText.rows(ROWS_SHOWN, 3)
+	_lines.clear()
+	_names.clear()
+	_values.clear()
+	_swatches.clear()
+	# the designed board at the Normal text size, the whole screen at the
+	# bigger ones
+	var big := UiText.big()
 	_panel = PanelContainer.new()
-	_panel.position = PANEL_POS
-	_panel.custom_minimum_size = PANEL_SIZE
-	_panel.size = PANEL_SIZE
+	_panel.position = Vector2(4, 4) if big else PANEL_POS
+	_panel.custom_minimum_size = UiScale.SCREEN - Vector2(8, 8) if big else PANEL_SIZE
+	_panel.size = _panel.custom_minimum_size
 	_panel.visible = false
 	add_child(_panel)
 	var column := VBoxContainer.new()
@@ -130,13 +143,13 @@ func _build() -> void:
 func _build_list() -> Control:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 0)
-	list.custom_minimum_size.x = LIST_WIDTH
+	list.custom_minimum_size.x = UiText.px(LIST_WIDTH)
 	for i in _rows.size():
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 4)
-		line.custom_minimum_size.y = ROW_HEIGHT
+		line.custom_minimum_size.y = UiText.px(ROW_HEIGHT)
 		var row_name := Label.new()
-		row_name.custom_minimum_size.x = NAME_WIDTH
+		row_name.custom_minimum_size.x = UiText.px(NAME_WIDTH)
 		line.add_child(row_name)
 		var swatch := ColorRect.new()
 		swatch.custom_minimum_size = Vector2(8, 8)
@@ -154,7 +167,7 @@ func _build_list() -> Control:
 			_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_name_edit.visible = false
 			_name_edit.context_menu_enabled = false
-			_name_edit.custom_minimum_size.y = ROW_HEIGHT
+			_name_edit.custom_minimum_size.y = UiText.px(ROW_HEIGHT)
 			_name_edit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			_name_edit.add_theme_constant_override("minimum_character_width", 0)
 			# a slim field, the height of a line of the list
@@ -201,7 +214,7 @@ func _build_preview() -> Control:
 	frame.add_theme_stylebox_override("panel", MenuInput.portrait_frame(2.0))
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_face = TextureRect.new()
-	_face.custom_minimum_size = Vector2(80, 80)
+	_face.custom_minimum_size = Vector2(64, 64) if UiText.big() else Vector2(80, 80)
 	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -251,9 +264,18 @@ func open(changing := false) -> void:
 	_cursor = 0
 	_top = 0
 	_open = true
+	if not is_equal_approx(_built_at, UiText.scale()):
+		# the Text size changed since the screen was built
+		_panel.free()
+		_build()
+		_shown = -1
 	_panel.visible = true
 	MenuInput.pop_in(_panel)
 	_refresh()
+	# with bigger letters, show as many rows as the screen has room for
+	while _rows_shown > 3 and _panel.get_combined_minimum_size().y > UiScale.SCREEN.y - 8.0:
+		_rows_shown -= 1
+		_refresh()
 
 
 func close() -> void:
@@ -408,11 +430,11 @@ func _refresh() -> void:
 	# the window of rows follows the cursor
 	var scrolling := _rows.size() - PINNED
 	if _cursor < scrolling:
-		_top = clampi(_top, maxi(_cursor - ROWS_SHOWN + 1, 0), mini(_cursor, maxi(scrolling - ROWS_SHOWN, 0)))
+		_top = clampi(_top, maxi(_cursor - _rows_shown + 1, 0), mini(_cursor, maxi(scrolling - _rows_shown, 0)))
 	for i in _rows.size():
 		var here: Dictionary = _rows[i]
 		var chosen := i == _cursor
-		_lines[i].visible = i >= scrolling or (i >= _top and i < _top + ROWS_SHOWN)
+		_lines[i].visible = i >= scrolling or (i >= _top and i < _top + _rows_shown)
 		var text := ""
 		var value := ""
 		_swatches[i].visible = false
@@ -437,7 +459,7 @@ func _refresh() -> void:
 		_values[i].text = value
 		_values[i].add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
 		_values[i].modulate = DIM if here.kind == Row.NAME and PlayerLook.player_name == "" else Color.WHITE
-	_more.text = "More below" if _top + ROWS_SHOWN < scrolling else ("More above" if _top > 0 else "")
+	_more.text = "More below" if _top + _rows_shown < scrolling else ("More above" if _top > 0 else "")
 	_footer.text = _footer_text()
 
 

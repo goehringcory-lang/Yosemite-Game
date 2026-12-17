@@ -81,6 +81,22 @@ const LESSONS := {
 		{"id": "use", "kb": "Eat, cook or trade it before it spoils", "pad": "Eat, cook or trade it before it spoils",
 			"note": "Spoiled food is gone by morning"},
 	]},
+	"dark": {"title": "After dark", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "look", "kb": "[L] Honors: how to earn a Trail Headlamp", "pad": "[Y] then [RB] Logbook", "tab": "LOGBOOK",
+			"note": "The Night Trail perk: see 5 happenings"},
+	]},
+	"trips": {"title": "Trailheads", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "go", "kb": "[E] Read a trailhead sign, pick a place", "pad": "[A] Read a trailhead sign, pick a place",
+			"note": "Trips cost time. Plan before dark"},
+	]},
+	"camp": {"title": "Camping out", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "make", "kb": "[E] Make camp on open ground in the evening", "pad": "[A] Make camp on open ground in the evening",
+			"note": "Keep food in the canister, away from water"},
+	]},
+	"headlamp": {"title": "Trail Headlamp", "where": "hud", "stat": "", "veteran": 0, "steps": [
+		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
+			"note": "It goes off indoors and at dawn"},
+	]},
 }
 ## Seconds a step stays on the card before it moves on by itself.
 const STEP_TIMEOUT := 30.0
@@ -407,9 +423,12 @@ func _show(up: bool, delta: float) -> void:
 			_line.add_theme_color_override("font_color", DONE_COLOR if _finishing != "" else Color.WHITE)
 			_line.autowrap_mode = TextServer.AUTOWRAP_OFF
 			_line.custom_minimum_size.x = 0.0
-			if _line.get_minimum_size().x > LINE_WIDTH:
+			# (a wider card for bigger letters, so it wraps about where it did)
+			var most := UiText.px_up_to(LINE_WIDTH, 300.0)
+			if _line.get_minimum_size().x > most:
 				_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				_line.custom_minimum_size.x = LINE_WIDTH
+				_line.custom_minimum_size.x = most
+				_line.fit_now()
 			_note.text = note
 			_note.visible = note != ""
 			_skip.text = skip_text()

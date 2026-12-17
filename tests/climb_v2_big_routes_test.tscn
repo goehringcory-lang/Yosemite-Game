@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/climb_v2_routes_test.gd" id="1_test"]
+
+[node name="ClimbV2BigRoutesTest" type="Node"]
+script = ExtResource("1_test")
+only = PackedStringArray("astroman", "steck_salathe", "the_nose", "royal_arches")
+rules = false

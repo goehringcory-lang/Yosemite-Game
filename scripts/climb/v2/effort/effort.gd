@@ -470,6 +470,26 @@ func eat(food_id: String) -> bool:
 	return true
 
 
+## A night's sleep on the wall after a real meal: the tank is full again,
+## the arms are fresh and tomorrow is a new day. A [param cold] night (a
+## hanging bivy with no portaledge, puffy or warming meal) leaves you stiff:
+## the tank only refills to T.COLD_NIGHT_CAP.
+func sleep(cold := false) -> void:
+	var e := session.effort
+	var n := _note()
+	e.gas_cap = T.COLD_NIGHT_CAP if cold else 1.0
+	e.gas = e.gas_cap
+	e.pump = 0.0
+	e.water = 1.0
+	n["deep"] = 0.0
+	n["clock"] = 0
+	n["digest"] = []
+	n["fear_pump"] = 0.0
+	n["meal_rest"] = false
+	_publish()
+	session.bus.send(&"effort_changed", [e])
+
+
 # ------------------------------------------------------------------ the overlay
 
 func make_overlay() -> Node:

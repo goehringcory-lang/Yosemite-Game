@@ -166,6 +166,9 @@ func _lay_out_bow() -> void:
 			# brightest low down, where the spray is thickest; the crown thins out
 			var up := -float(py) / r
 			alpha *= clampf(1.15 - up * 0.9, 0.15, 1.0) * clampf((up + 0.05) * 4.0, 0.0, 1.0)
+			# the bow's feet, down in the white of the plunge, would show as red
+			# specks on it: they fade out instead
+			alpha *= clampf(-float(py) / (r * 0.3), 0.2, 1.0)
 			if alpha > 0.0:
 				_cell_pos.append(Vector2(px * 2, py * 2))
 				_cell_col.append(BANDS[band])

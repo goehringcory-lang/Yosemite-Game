@@ -38,9 +38,10 @@ func assisted(what: String) -> bool:
 	return assists.has(what)
 
 
-## Reads the game for [param route]. Missing autoloads leave defaults, so
-## tests run without the world.
-static func from_world(route: RouteData) -> V2Modifiers:
+## Reads the game for [param route], [param minutes_in] minutes into the
+## climb (the weather part follows the hour). Missing autoloads leave
+## defaults, so tests run without the world.
+static func from_world(route: RouteData, minutes_in := 0) -> V2Modifiers:
 	var m := V2Modifiers.new()
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or route == null:
@@ -55,7 +56,7 @@ static func from_world(route: RouteData) -> V2Modifiers:
 	var clock := tree.root.get_node_or_null("/root/GameClock")
 	if clock != null:
 		var w := WallWeather.today(route.id)
-		var hour := fposmod(float(clock.minutes) / 60.0, 24.0)
+		var hour := fposmod(float(int(clock.minutes) + minutes_in) / 60.0, 24.0)
 		var profile := ClimbProfiles.get_profile(route.id)
 		var alpine: bool = profile.get("weather", "valley") == "alpine"
 		var rain := float(w.get("rain", 0.0))

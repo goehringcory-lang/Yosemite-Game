@@ -44,12 +44,43 @@ const LABEL_SIDE := {
 ## the info card float over it. MAP_POS and WINDOW are the part of the
 ## screen left clear of them, where the cursor stays and the map centers;
 ## the picture (and the brochure print around it) runs on under the rest.
-const MAP_POS := Vector2(0, 16)
-const WINDOW := Vector2(334, 240)
-const INFO_RECT := Rect2(338, 21, 138, 231)
+##
+## These are the screen's measures at the Normal text size. At the bigger
+## sizes (Settings > Text size) the bands are taller, the footer holds two
+## lines (the area map's caption moves into its first), and the info card
+## is wider: see [method set_metrics], which keeps them up to date.
+static var MAP_POS := Vector2(0, 16)
+static var WINDOW := Vector2(334, 240)
+static var INFO_RECT := Rect2(338, 21, 138, 231)
 ## The bands across the top and bottom of the screen.
-const HEADER := Rect2(0, 0, 480, 16)
-const FOOTER := Rect2(0, 256, 480, 14)
+static var HEADER := Rect2(0, 0, 480, 16)
+static var FOOTER := Rect2(0, 256, 480, 14)
+## The Text size the measures above were worked out for.
+static var _metrics_at := 1.0
+
+
+## Works the screen's measures out for the Text size in use. True if they
+## changed (the screen then puts its parts where they belong).
+static func set_metrics() -> bool:
+	var scale := UiText.scale()
+	if is_equal_approx(scale, _metrics_at):
+		return false
+	_metrics_at = scale
+	var big := scale > 1.001
+	var line := UiText.px(13.0)
+	HEADER = Rect2(0, 0, 480, UiText.px(16.0))
+	var foot := line * 2.0 + 2.0 if big else 14.0
+	FOOTER = Rect2(0, 270.0 - foot, 480, foot)
+	MAP_POS = Vector2(0, HEADER.size.y)
+	var card := UiText.px_up_to(138.0, 172.0)
+	INFO_RECT = Rect2(476.0 - card, HEADER.end.y + 5.0, card, FOOTER.position.y - 4.0 - HEADER.end.y - 5.0)
+	WINDOW = Vector2(INFO_RECT.position.x - 4.0, FOOTER.position.y - HEADER.end.y)
+	# the area map's caption: its own strip over the footer at Normal, the
+	# footer's first line at the bigger sizes
+	CAPTION = Rect2(4, FOOTER.position.y + 1.0, 472, line) if big else Rect2(4, 241, 472, 14)
+	var box_end := FOOTER.position.y - 4.0 if big else 240.0
+	AREA_BOX = Rect2(6, HEADER.end.y + 2.0, 468, box_end - HEADER.end.y - 2.0)
+	return true
 ## The park in colour at each zoom (1x..4x screen pixels per park map
 ## pixel), and the brochure print the map starts as, which runs PRINT_PAD
 ## map pixels on past the park map's edges (tools/map/park_art.py).
@@ -65,7 +96,7 @@ const PRINT_PAD := Vector2(216, 24)
 ## Seconds the map takes to fade in, and how far (UI pixels) the card slides.
 const OPEN_TIME := 0.16
 const CARD_SLIDE := 10.0
-const AREA_BOX := Rect2(6, 18, 468, 222)
+static var AREA_BOX := Rect2(6, 18, 468, 222)
 ## The picture of a shuttle stop's area (assets/map/stops, baked at twice
 ## this by tools/map/bake_stop_views.tscn, drawn at this on the 480x270 map).
 const STOP_VIEW_SIZE := Vector2i(128, 72)
@@ -120,7 +151,7 @@ const BAND := Color(0.082, 0.063, 0.055, 0.93)
 const BOARD := Color("1b1412")
 const BRASS := Color("b0925f")
 ## The caption strip under the area map, one line.
-const CAPTION := Rect2(4, 241, 472, 14)
+static var CAPTION := Rect2(4, 241, 472, 14)
 ## Miles across one park map pixel (east-west, at the park's middle).
 const MILES_PER_PIXEL := 0.75 * 69.17 * 0.7903 / 200.0
 ## Width of the wooden frame around a picture, in pixels.
@@ -305,6 +336,7 @@ var _legend: MapLegend
 
 
 func _ready() -> void:
+	set_metrics()
 	layer = 20
 	UiScale.layer(self)
 	add_to_group("park_map")
@@ -405,6 +437,9 @@ func _end_trip(result: String) -> void:
 
 
 func _show(region: Region, player_position: Vector2, travel: bool, preselect: String, from_stop: String) -> void:
+	if set_metrics():
+		_place_parts()
+		_sign_cache.clear()
 	_region = region
 	_travel = travel
 	_shuttle_from = from_stop
@@ -823,7 +858,8 @@ func _refresh_trip_info() -> void:
 ## Steps the description's type down a size at a time until the hub's whole
 ## note fits its panel (the longest notes, or a wider font, need it).
 func _fit_info() -> void:
-	for size in [9, 8, 7]:
+	# (at the bigger text sizes a 6 is drawn as big as Normal's 7)
+	for size in [9, 8, 7, 6] if UiText.big() else [9, 8, 7]:
 		_desc_label.add_theme_font_size_override("font_size", size)
 		_acts_label.add_theme_font_size_override("font_size", size)
 		if _info_panel.get_combined_minimum_size().y <= INFO_RECT.size.y:
@@ -836,6 +872,9 @@ func _fit_info() -> void:
 	var cut := _desc_label.text.find(". ")
 	if cut > 0:
 		_desc_label.text = _desc_label.text.substr(0, cut + 1)
+	# still too tall (big text and a long road note): the note matters more
+	if UiText.big() and _info_panel.get_combined_minimum_size().y > INFO_RECT.size.y:
+		_desc_label.text = ""
 
 
 func _button(keyboard: String) -> String:
@@ -1465,8 +1504,10 @@ func _draw_area_frame() -> void:
 	canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), BOARD)
 	if _area_rect.texture != null:
 		draw_picture_frame(canvas, _area_rect.get_rect())
-	# the caption strip: the menus' recessed card, one line
-	canvas.draw_style_box(_strip_box, CAPTION)
+	# the caption strip: the menus' recessed card, one line (at the bigger
+	# text sizes the caption is the footer band's first line instead)
+	if not UiText.big():
+		canvas.draw_style_box(_strip_box, CAPTION)
 
 
 ## The carved frame every portrait in the game wears, around a map's
@@ -1527,22 +1568,24 @@ func _draw_chrome() -> void:
 	canvas.draw_rect(Rect2(HEADER.position.x, HEADER.end.y, HEADER.size.x, 1), BRASS)
 	canvas.draw_rect(Rect2(HEADER.position.x, HEADER.end.y + 1, HEADER.size.x, 1), Color(INK, 0.5))
 	var x := 4.0
+	# the header's words sit in the middle of a taller band
+	var down := floorf((HEADER.size.y - 16.0) * 0.75)
 	for tab: Tab in _tabs():
 		var text := _tab_name(tab)
 		var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + 12.0
-		_tab_chip(canvas, font, Rect2(x, 2, width, 13), text, _tab == tab)
+		_tab_chip(canvas, font, Rect2(x, 2, width, HEADER.size.y - 3.0), text, _tab == tab)
 		x += width + 2.0
-	canvas.draw_string(font, Vector2(x + 3, 11), _button("Tab"), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM)
+	canvas.draw_string(font, Vector2(x + 3, 11 + down), _button("Tab"), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM)
 	var title := _header_title()
 	var title_w := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x)
-	var tag := Rect2(floorf((SCREEN.x - title_w) / 2.0) - 8.0, 1, title_w + 16.0, 15)
+	var tag := Rect2(floorf((SCREEN.x - title_w) / 2.0) - 8.0, 1, title_w + 16.0, HEADER.size.y - 1.0)
 	canvas.draw_style_box(_title_box, tag)
-	canvas.draw_string_outline(font, Vector2(tag.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, INK)
-	canvas.draw_string(font, Vector2(tag.position.x + 8, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, MenuInput.HEADING)
+	canvas.draw_string_outline(font, Vector2(tag.position.x + 8, 12 + down), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, INK)
+	canvas.draw_string(font, Vector2(tag.position.x + 8, 12 + down), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, MenuInput.HEADING)
 	var status := _header_status()
 	if status != "":
 		var status_w := font.get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		canvas.draw_string(font, Vector2(SCREEN.x - 6.0 - status_w, 11), status, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SUBHEAD)
+		canvas.draw_string(font, Vector2(SCREEN.x - 6.0 - status_w, 11 + down), status, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, SUBHEAD)
 	# footer: the prompts' band
 	canvas.draw_rect(Rect2(FOOTER.position.x, FOOTER.position.y - 2, FOOTER.size.x, 1), Color(INK, 0.5))
 	canvas.draw_rect(Rect2(FOOTER.position.x, FOOTER.position.y - 1, FOOTER.size.x, 1), BRASS)
@@ -1669,7 +1712,7 @@ func _load_area_map() -> void:
 	_area_rect.size = shown
 	_area_canvas.position = _area_rect.position
 	_area_canvas.size = shown
-	_area_footer.position = Vector2(10, 242)
+	_area_footer.position = CAPTION.position + Vector2(6, 1)
 	# Where the signs go depends only on the hub's picture and data, so the
 	# search runs once per hub.
 	if _sign_cache.has(_hub_here):
@@ -1859,7 +1902,7 @@ func _build() -> void:
 	_area_view.add_child(_area_canvas)
 	_area_marker = _overlay(_area_canvas, _draw_area_marker)
 	_area_footer = _label(_area_view, true)
-	_area_footer.position = Vector2(10, 242)
+	_area_footer.position = CAPTION.position + Vector2(6, 1)
 	_area_footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_area_footer.custom_minimum_size.x = 454
 	_area_footer.size.x = 454
@@ -1875,6 +1918,33 @@ func _build() -> void:
 	_chrome = _overlay(root, _draw_chrome)
 	_hint_label = _footer_label(root)
 	_area_hint = _footer_label(root)
+	_place_parts()
+
+
+## Puts the parts that sit at the screen's measures where those are now
+## (see set_metrics): when the screen is built, and when it opens at another
+## Text size.
+func _place_parts() -> void:
+	_park_canvas.position = MAP_POS
+	_park_canvas.size = WINDOW
+	for part: Control in [_info_panel, _legend, _places]:
+		part.position = INFO_RECT.position
+		part.size = INFO_RECT.size
+	for label: Label in [_name_label, _sub_label, _desc_label, _acts_label, _route_label]:
+		label.custom_minimum_size.x = INFO_RECT.size.x - 14
+	_area_footer.position = CAPTION.position + Vector2(6, 1)
+	var big := UiText.big()
+	# in the footer band at the bigger sizes, so over it
+	_area_footer.z_index = 1 if big else 0
+	var line := UiText.px(13.0)
+	# the park's prompts take both of the footer's lines at the bigger
+	# sizes; an area map's take the second, under its caption
+	_hint_label.position = Vector2(FOOTER.position.x + 6, FOOTER.position.y + 1)
+	_hint_label.size = Vector2(FOOTER.size.x - 12, FOOTER.size.y - 2)
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if big else TextServer.AUTOWRAP_OFF
+	_area_hint.position = Vector2(FOOTER.position.x + 6, FOOTER.end.y - 1.0 - line if big else FOOTER.position.y + 1)
+	_area_hint.size = Vector2(FOOTER.size.x - 12, line if big else FOOTER.size.y - 2)
+	_local.place_parts()
 
 
 ## A line of prompts in the footer band, right-aligned.

@@ -15,4 +15,4 @@ sprite_sheet = ExtResource("2_sprite")
 color = Color(0.941, 0.925, 0.878, 1)
 home = "The Ahwahnee Dining Room"
 staff = true
-sources = "Invented for the game. The Ahwahnee opened in 1927; its dining room has 34-foot ceilings and sugar pine trusses. The carved oak on the Tea Lawn is invented too, and what it shows is pending tribal review."
+sources = "Invented for the game. The Ahwahnee opened in 1927; its dining room has 34-foot ceilings and sugar pine trusses. The carved oak on the Tea Lawn is invented too, and what it shows is approved by Cory (2026-12-16)."

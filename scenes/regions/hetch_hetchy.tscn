@@ -932,6 +932,9 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(104, 63.36)
+
 [node name="HetchHetchy" type="Node2D" unique_id=1145120484]
 y_sort_enabled = true
 script = ExtResource("1_b5b2e")
@@ -1317,7 +1320,7 @@ offset = Vector2(0, -44)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/HetchHetchyEntrance" unique_id=791224608]
 position = Vector2(0, -31.68)
-shape = SubResource("RectangleShape2D_ybu1y")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="Hitbox" type="Area2D" parent="Entities/HetchHetchyEntrance" unique_id=40559090]
 collision_layer = 4

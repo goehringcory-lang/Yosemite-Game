@@ -73,6 +73,15 @@ size = Vector2(36, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_idqq8"]
 size = Vector2(60, 14)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag1"]
+size = Vector2(67.2, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag2"]
+size = Vector2(99.2, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_snag3"]
+size = Vector2(60.8, 16)
+
 [node name="WildDressing" type="Node2D" unique_id=1262892675]
 y_sort_enabled = true
 
@@ -4195,7 +4204,7 @@ offset = Vector2(0, -30)
 
 [node name="Collision" type="CollisionShape2D" parent="RockGraniteB1" unique_id=619955859]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_3rmip")
+shape = SubResource("RectangleShape2D_snag1")
 
 [node name="WildSeedling1" type="Sprite2D" parent="." unique_id=1229698248]
 position = Vector2(3917, 90)
@@ -4410,7 +4419,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA1" unique_id=821040582]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_jaygc")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="PlantFernB13" type="Sprite2D" parent="." unique_id=1609168140]
 position = Vector2(400, 819)
@@ -4585,7 +4594,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA2" unique_id=877074083]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_ugfwf")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="PlantFernA10" type="Sprite2D" parent="." unique_id=261485516]
 position = Vector2(1268, 1239)
@@ -4726,7 +4735,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA3" unique_id=1977352446]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_pf470")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="PlantFernA13" type="Sprite2D" parent="." unique_id=1966680099]
 position = Vector2(1424, 1588)
@@ -4932,7 +4941,7 @@ offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="RockMossyA1" unique_id=949963026]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_0xbw6")
+shape = SubResource("RectangleShape2D_snag3")
 
 [node name="PlantBracken22" type="Sprite2D" parent="." unique_id=1000065004]
 position = Vector2(2503, 2228)
@@ -5007,7 +5016,7 @@ offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA4" unique_id=152320907]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_ih162")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="PlantMushrooms21" type="Sprite2D" parent="." unique_id=316559492]
 position = Vector2(1850, 2426)
@@ -5108,7 +5117,7 @@ offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="RockMossyA2" unique_id=729281013]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_q0in2")
+shape = SubResource("RectangleShape2D_snag3")
 
 [node name="PlantFernA27" type="Sprite2D" parent="." unique_id=2087428266]
 position = Vector2(3538, 2705)
@@ -5205,7 +5214,7 @@ offset = Vector2(0, -18)
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA5" unique_id=177237379]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_le5nr")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="PlantBracken30" type="Sprite2D" parent="." unique_id=1685489997]
 position = Vector2(1654, 3162)
@@ -5239,7 +5248,7 @@ offset = Vector2(0, -28)
 
 [node name="Collision" type="CollisionShape2D" parent="RockMossyA3" unique_id=1511932782]
 position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_mtcxy")
+shape = SubResource("RectangleShape2D_snag3")
 
 [node name="PlantMushrooms24" type="Sprite2D" parent="." unique_id=810885888]
 position = Vector2(182, 3252)
@@ -5341,7 +5350,7 @@ flip_h = true
 
 [node name="Collision" type="CollisionShape2D" parent="LogFallenA6" unique_id=708109639]
 position = Vector2(0, -7)
-shape = SubResource("RectangleShape2D_idqq8")
+shape = SubResource("RectangleShape2D_snag2")
 
 [node name="PlantBracken32" type="Sprite2D" parent="." unique_id=385776766]
 position = Vector2(3634, 3469)

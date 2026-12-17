@@ -108,12 +108,18 @@ func _init(map: ParkMap) -> void:
 	_pins.draw.connect(_draw_pins)
 	_canvas.add_child(_pins)
 	_footer = ButtonHints.new()
-	_footer.position = Vector2(10, 242)
+	_footer.position = ParkMap.CAPTION.position + Vector2(6, 1)
 	_footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer.custom_minimum_size.x = 454
 	_footer.size.x = 454
 	_footer.add_theme_font_size_override("font_size", 8)
 	add_child(_footer)
+
+
+## The caption follows ParkMap's measures (they change with the Text size).
+func place_parts() -> void:
+	_footer.position = ParkMap.CAPTION.position + Vector2(6, 1)
+	_footer.z_index = 1 if UiText.big() else 0
 
 
 ## Shows [param at_region] with the player at [param player_local] (the
@@ -126,10 +132,13 @@ func setup(at_region: Region, player_local: Vector2) -> bool:
 	var texture: Texture2D = load(_path(region.region_id))
 	_shown = _rect_of(region.region_id)
 	var size := texture.get_size()
-	var fit := minf(BOX.x / size.x, BOX.y / size.y)
+	# the picture's box is the Area tab's (shorter at the bigger text sizes)
+	var box := ParkMap.AREA_BOX.size
+	var at := ParkMap.AREA_BOX.position
+	var fit := minf(box.x / size.x, box.y / size.y)
 	var shown := (size * fit).floor()
 	_picture.texture = texture
-	_picture.position = (AT + (BOX - shown) / 2.0).floor()
+	_picture.position = (at + (box - shown) / 2.0).floor()
 	_picture.size = shown
 	_canvas.position = _picture.position
 	_canvas.size = shown
@@ -462,7 +471,8 @@ func _draw_frame() -> void:
 	draw_rect(Rect2(Vector2.ZERO, ParkMap.SCREEN), ParkMap.BOARD)
 	if _picture.texture:
 		host.draw_picture_frame(self, _picture.get_rect())
-	draw_style_box(host._strip_box, ParkMap.CAPTION)
+	if not UiText.big():
+		draw_style_box(host._strip_box, ParkMap.CAPTION)
 
 
 ## Places the names (once per change, not per frame): the pin, the compass,
@@ -526,7 +536,7 @@ func _label_text(marker: Dictionary) -> String:
 func _label_spot(font: Font, marker: Dictionary, selected: bool) -> Vector2:
 	var text := _label_text(marker)
 	var w := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + 6.0
-	var size := Vector2(w + (8.0 if marker.kind == "exit" else 0.0), 11)
+	var size := Vector2(w + (8.0 if marker.kind == "exit" else 0.0), UiText.px(11))
 	var at: Vector2 = marker.at
 	var side: Vector2 = marker.get("side", Vector2.ZERO)
 	var tries: Array[Vector2] = []
@@ -629,7 +639,7 @@ func _draw_name(font: Font, marker: Dictionary, spot: Vector2, selected: bool) -
 	var w := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + 6.0
 	var gold: bool = selected or marker.get("gold", false) or _is_followed(marker)
 	var is_exit: bool = marker.kind == "exit"
-	var size := Vector2(w + (8.0 if is_exit else 0.0), 11)
+	var size := Vector2(w + (8.0 if is_exit else 0.0), UiText.px(11))
 	var fill := ParkMap.GOLD if gold else (ParkMap.SLATE if is_exit else ParkMap.PARCHMENT)
 	var shade := ParkMap.SIGN_GOLD_SHADE if gold else (ParkMap.SLATE_SHADE if is_exit else ParkMap.PARCHMENT_SHADE)
 	var light := ParkMap.SIGN_GOLD_LIGHT if gold else (ParkMap.SLATE_LIGHT if is_exit else ParkMap.PARCHMENT_LIGHT)
@@ -644,7 +654,7 @@ func _draw_name(font: Font, marker: Dictionary, spot: Vector2, selected: bool) -
 		var across := Vector2(-dir.y, dir.x)
 		_canvas.draw_colored_polygon(PackedVector2Array([mid + dir * 2.5, mid - dir * 1.5 + across * 2.5, mid - dir * 1.5 - across * 2.5]), ink)
 		x += 8.0
-	_canvas.draw_string(font, Vector2(x, spot.y + 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
+	_canvas.draw_string(font, Vector2(x, spot.y + UiText.px(8.0)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
 
 
 ## A north arrow over the scale bar, as on the park map. Most areas are

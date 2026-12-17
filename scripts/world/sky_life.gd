@@ -280,7 +280,9 @@ func _update(bird: Dictionary, delta: float, view: Rect2) -> void:
 				bird.vel = bird.vel.rotated(bird.turn * delta)
 				bird.pos += (bird.vel * 0.7 + drift) * delta
 			else:
-				bird.pos += (bird.vel.lerp(drift.normalized() * float(info.speed), 0.8)) * delta
+				# straightens out of the circle gradually (it used to jump)
+				bird.vel = bird.vel.lerp(drift.normalized() * float(info.speed), 1.0 - exp(-0.8 * delta))
+				bird.pos += (bird.vel * 0.7 + drift) * delta
 	if absf(bird.vel.x) > 4.0:
 		bird.facing = 1 if bird.vel.x > 0.0 else -1
 	bird.roll = maxf(float(bird.roll) - delta, 0.0)

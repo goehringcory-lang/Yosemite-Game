@@ -16,6 +16,8 @@ signal pitch_started(pitch: int)
 signal pitch_finished(pitch: int)
 signal phase_changed(from: StringName, to: StringName)
 signal climb_finished(result: V2Result)
+## A night slept on the wall: {night, place, meal, cold, name}.
+signal night_spent(night: Dictionary)
 # --- body (thread 3)
 signal aim_changed(hold_id: String)
 signal move_previewed(move: V2Move)
