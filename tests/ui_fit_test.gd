@@ -31,6 +31,12 @@ func check(cond: bool, what: String) -> void:
 ## Scans every UI layer; each problem is its own failed check.
 func fits(where: String) -> void:
 	await _frames(3)
+	# A page that has just been switched to slides in from the side
+	# (MenuInput.slide_page, 0.14 s): a few frames in, it can still be up to
+	# 14 px off its place, past the screen's edge. Whether the slide is done
+	# by now depends on how fast the frames come, so check every page where
+	# it comes to rest, not wherever the slide happens to be.
+	_settle_slides(get_tree().root)
 	var problems := UiFitScan.scan(get_tree().root)
 	check(problems.is_empty(), "%s stays on screen" % where)
 	for line in problems:
@@ -47,6 +53,13 @@ func _shoot(where: String) -> void:
 		return
 	_shots += 1
 	get_viewport().get_texture().get_image().save_png("%s/%03d_%s.png" % [dir, _shots, where.to_snake_case().validate_filename().left(60)])
+
+
+func _settle_slides(node: Node) -> void:
+	if node is Control and node.has_meta("slide_tween"):
+		MenuInput.settle_page(node)
+	for child in node.get_children():
+		_settle_slides(child)
 
 
 func _frames(n: int) -> void:
