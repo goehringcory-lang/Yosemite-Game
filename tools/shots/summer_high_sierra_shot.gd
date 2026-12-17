@@ -170,6 +170,8 @@ func _ready() -> void:
 	await _go("tuolumne_store", 10)
 	await _talk("michael_kochakji", "a1_offer")
 	_follow("kochakji_dead_letter")
+	await _go("tioga_pass", 12)
+	await _see("GaylorTrailheadSign", "saw_gaylor_trailhead", "a2_trailhead")
 	await _go("gaylor_lakes", 13)
 	_follow("kochakji_dead_letter")
 	await _see("GreatSierraCabin", "saw_great_sierra_cabin", "a2_great_sierra_cabin")

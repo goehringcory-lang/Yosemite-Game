@@ -24,7 +24,9 @@ extends Node
 ## Every sight: the unlock it marks, the quest that asks for it, the region
 ## and the node there to stand by, what the HUD says, and optionally the
 ## gear you must be carrying ("needs", with "lacking" said once a visit
-## when you aren't) and the round it's part of.
+## when you aren't), the round it's part of, and the seasonal closure that
+## shuts the only way to it ("closure": Gaylor Lakes and Ten Lakes are
+## reached only from the Tioga Road).
 const SIGHTS: Array[Dictionary] = [
 	{"event": "saw_lost_arrow", "quest": "salathe_lost_arrow", "region": "yosemite_point", "node": "YosemitePointSign",
 		"note": "Below the railing the Lost Arrow stands clear of the wall, a blade of granite with the whole Valley under it. Far down, a notch joins it to the cliff. Tell John Salathé what you saw."},
@@ -42,8 +44,10 @@ const SIGHTS: Array[Dictionary] = [
 		"name": "Mono Pass",
 		"note": "From Mono Pass the old ice went east, down Bloody Canyon toward Mono Lake. The stones it left up here are rounded and gray with lichen, and old pines are rooted among them."},
 	# The Tioga mines (Michael Kochakji).
-	{"event": "saw_great_sierra_cabin", "quest": "kochakji_dead_letter", "region": "gaylor_lakes", "node": "GreatSierraCabin",
-		"note": "Stone walls on a bare hill at 10,700 feet, the roof long gone, and fenced shafts behind. Nobody has taken a letter here in a long time. Tell Michael Kochakji."},
+	{"event": "saw_gaylor_trailhead", "quest": "kochakji_dead_letter", "region": "tioga_pass", "node": "GaylorTrailheadSign", "round": "dana_letter_round",
+		"note": "The Gaylor Lakes trailhead, by the Tioga Pass gate. The miners' camp is over the saddle and up the far hill: short, steep, and above 10,000 feet all the way."},
+	{"event": "saw_great_sierra_cabin", "closure": "tioga_road", "quest": "kochakji_dead_letter", "region": "gaylor_lakes", "node": "GreatSierraCabin", "round": "dana_letter_round",
+		"note": "Stone walls on a bare hill at 10,700 feet, the roof long gone, and fenced shafts behind. Nobody has taken a letter here in a long time."},
 	{"event": "saw_wagon_grade", "quest": "kochakji_wagon_road", "region": "tioga_pass", "node": "TiogaRoadSign", "round": "wagon_road_round",
 		"note": "Beside the pavement the old grade still shows: a narrow bench cut by hand in 1883, just wide enough for a freight wagon."},
 	{"event": "saw_golden_crown", "quest": "kochakji_wagon_road", "region": "mono_pass", "node": "GoldenCrownCabin0", "round": "wagon_road_round",
@@ -64,7 +68,7 @@ const SIGHTS: Array[Dictionary] = [
 	{"event": "saw_tuolumne_dammed", "quest": "muir_tuolumne_canyon", "region": "hetch_hetchy", "node": "DamSign",
 		"note": "On O'Shaughnessy Dam the river you followed lies still against the concrete. Upstream, the cañon you walked. Downstream, a pipe. Tell John Muir."},
 	# The frogs and the trout (Greg, then Joseph Grinnell).
-	{"event": "saw_ten_lakes", "quest": "greg_high_lakes", "region": "ten_lakes", "node": "TenLakesSign", "round": "high_lakes_round",
+	{"event": "saw_ten_lakes", "closure": "tioga_road", "quest": "greg_high_lakes", "region": "ten_lakes", "node": "TenLakesSign", "round": "high_lakes_round",
 		"note": "Ten Lakes. Rings spread on the biggest lake where trout are rising. You walk the shore, and nothing jumps in ahead of you."},
 	{"event": "saw_mcgee_lake", "quest": "greg_high_lakes", "region": "mcgee_lake", "node": "McGeeLakeSign", "round": "high_lakes_round",
 		"note": "McGee Lake, shallow and warm under its dome. Small trout scatter from the bank. The mud at the edge is quiet."},
@@ -81,6 +85,7 @@ const SIGHTS: Array[Dictionary] = [
 ## when the last one is seen.
 const ROUNDS := {
 	"old_ice_round": "That's all three. Tell François Matthes what has grown on the old ice's work.",
+	"dana_letter_round": "Nobody's home at Dana. Tell Michael Kochakji.",
 	"wagon_road_round": "That's the whole road, pass to White Wolf. Tell Michael Kochakji.",
 	"tuolumne_canyon_trip": "You've walked the Grand Canyon of the Tuolumne. Tell John Muir.",
 	"high_lakes_round": "That's all four lakes and a night out. Tell Greg what was rising.",
@@ -162,11 +167,35 @@ static func round_seen(ability: String) -> int:
 
 ## The next sight of a round not yet seen, {} when they all are (or
 ## [param ability] isn't a round).
+## One you can get to comes before one shut in by snow ("closure").
 static func next_in_round(ability: String) -> Dictionary:
+	var shut := {}
 	for sight: Dictionary in round_sights(ability):
-		if not QuestLog.is_unlocked(sight.event):
-			return sight
-	return {}
+		if QuestLog.is_unlocked(sight.event):
+			continue
+		if snowed_in(sight):
+			if shut.is_empty():
+				shut = sight
+			continue
+		return sight
+	return shut
+
+
+## Whether [param sight] can't be reached today: its area is only got to
+## from a road that's shut for the season ("closure", a Park.SEASONAL id).
+static func snowed_in(sight: Dictionary) -> bool:
+	return sight.has("closure") and not Park.is_open(str(sight.closure))
+
+
+## Whether the step waiting on [param ability] has nowhere to send you
+## today: its sight, or every sight left of its round, is snowed in. The
+## map then points at whoever gave the quest, who says when to come back.
+static func waits_on_snow(ability: String) -> bool:
+	var left: Array[Dictionary] = []
+	for sight: Dictionary in SIGHTS:
+		if (str(sight.get("round", "")) == ability or sight.event == ability) and not QuestLog.is_unlocked(sight.event):
+			left.append(sight)
+	return not left.is_empty() and left.all(snowed_in)
 
 
 ## " (1 of 3)" for a round's step in the quest list, "" for anything else.

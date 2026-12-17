@@ -186,8 +186,15 @@ func test_mines() -> void:
 	check(QuestLog.available_from("michael_kochakji").id == "kochakji_dead_letter", "Kochakji offers No Such Address in summer")
 	var draws := Gear.have("quickdraw")
 	QuestLog.talk_to("michael_kochakji")
-	check(QuestLog.active.get("kochakji_dead_letter") == 0 and target("kochakji_dead_letter") == "gaylor_lakes", "it starts, and the map points at Gaylor Lakes")
+	check(QuestLog.active.get("kochakji_dead_letter") == 0 and target("kochakji_dead_letter") == "tioga_pass", "it starts, and the map points at the trailhead at Tioga Pass")
+	await see("saw_gaylor_trailhead")
+	check(target("kochakji_dead_letter") == "gaylor_lakes", "then at Gaylor Lakes")
+	# with the Tioga Road shut the only way up is shut too: the map sends you back to him, not into the snow
+	GameClock.season = GameClock.Season.WINTER
+	check(QuestSights.waits_on_snow("dana_letter_round") and target("kochakji_dead_letter") != "gaylor_lakes", "in winter the map doesn't point at a place you can't reach (%s)" % target("kochakji_dead_letter"))
+	GameClock.season = GameClock.Season.SUMMER
 	await see("saw_great_sierra_cabin")
+	check(QuestLog.is_unlocked("dana_letter_round"), "the cabin finishes the errand")
 	var lines := QuestLog.talk_to("michael_kochakji")
 	check(QuestLog.is_completed("kochakji_dead_letter") and texts(lines).contains("Sheepherder") and Gear.have("quickdraw") == draws + 1, "he tells of the Sheepherder lode and gives a quickdraw from the hiker box")
 	lines = QuestLog.talk_to("michael_kochakji")

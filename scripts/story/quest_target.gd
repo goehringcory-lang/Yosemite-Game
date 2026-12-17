@@ -130,7 +130,7 @@ static func for_quest(quest: QuestData) -> Dictionary:
 				region = work_region(quest)
 			"photographed":
 				region = shot_region(step)
-		if region == "" and str(step.get("place", "")) != "":
+		if region == "" and str(step.get("place", "")) != "" and not QuestSights.waits_on_snow(str(step.get("ability", ""))):
 			region = str(step.place)
 		if region != "":
 			where = "step"
@@ -231,7 +231,7 @@ static func ability_region(ability: String) -> String:
 		return "glen_aulin"
 	# a round of things to go and see: the next one not yet seen
 	var sight := QuestSights.next_in_round(ability)
-	if not sight.is_empty():
+	if not sight.is_empty() and not QuestSights.snowed_in(sight):
 		return QuestSights.region_of(sight)
 	return ""
 

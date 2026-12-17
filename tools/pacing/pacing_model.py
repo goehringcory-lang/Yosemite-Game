@@ -79,7 +79,7 @@ EVENTS = {
     "saw_lost_arrow": (7.0, 0, lambda s, d: s != 3),
     "maclure_line_sighted": (8.0, 1, tioga_open),
     "old_ice_round": (8.0, 1, tioga_open),
-    "saw_great_sierra_cabin": (5.0, 0, tioga_open),
+    "dana_letter_round": (5.0, 0, tioga_open),
     "wagon_road_round": (8.0, 2, tioga_open),
     "tuolumne_canyon_trip": (8.0, 3, tioga_open),
     "saw_tuolumne_dammed": (4.0, 0, lambda s, d: s != 3),

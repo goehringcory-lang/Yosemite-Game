@@ -45,7 +45,7 @@ const WORLD_ABILITIES := {
 	"jmt_through_hike": "walking the John Muir Trail from Happy Isles to Donohue Pass (ThroughHike)",
 	"saw_lost_arrow": "looking down on the Lost Arrow from Yosemite Point (QuestSights)",
 	"maclure_line_sighted": "sighting along Muir's stake line on the Maclure Glacier, with ice axe and crampons (QuestSights)",
-	"saw_great_sierra_cabin": "finding the Great Sierra Mine's stone cabin above Gaylor Lakes (QuestSights)",
+	"dana_letter_round": "the Gaylor Lakes trailhead and the Great Sierra Mine's stone cabin (QuestSights)",
 	"wagon_road_round": "the wagon road at Tioga Pass, Mono Pass and White Wolf, and a night at May Lake (QuestSights)",
 	"tuolumne_canyon_trip": "Waterwheel Falls, a night in the canyon, Pate Valley and out at White Wolf (QuestSights)",
 	"saw_tuolumne_dammed": "standing on O'Shaughnessy Dam (QuestSights)",
