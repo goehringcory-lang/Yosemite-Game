@@ -579,7 +579,7 @@ func _check_scene_references() -> void:
 					if not regions.has(value):
 						bad = "region " + value
 				"station":
-					if not ["campfire", "mortar", "leaching"].has(value):
+					if not ["campfire", "mortar", "leaching", "stove"].has(value):
 						bad = "station " + value
 			if bad != "":
 				problems.append("%s:%d %s %s" % [short, line_no, key, bad])

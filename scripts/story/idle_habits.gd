@@ -47,7 +47,7 @@ const CLIMBERS := ["dick_leonard", "jules_eichorn", "bestor_robinson", "royal_ro
 	"traveler_climber_lead", "traveler_climber_second", "visitor_dirtbag", "visitor_shop_climber"]
 const PICTURE_MAKERS := ["ansel_adams", "thomas_hill", "visitor_photographer", "visitor_painter"]
 const NATURALISTS := ["enid_michael", "joseph_grinnell", "francois_matthes", "john_muir", "galen_clark"]
-const COOKS := ["bridget_degnan", "jennie_curry", "ahwahnee_chef", "visitor_baker", "visitor_pavilion_cook",
+const COOKS := ["tie_sing", "bridget_degnan", "jennie_curry", "ahwahnee_chef", "visitor_baker", "visitor_pavilion_cook",
 	"james_lamon"]
 const RANGERS := ["clare_hodges", "ranger_dick_ewart", "wilderness_ranger", "visitor_ranger",
 	"traveler_ranger", "hetchy_ranger"]
@@ -56,7 +56,7 @@ const RANGERS := ["clare_hodges", "ranger_dick_ewart", "wilderness_ranger", "vis
 const WOODCUTTERS := ["james_lamon", "visitor_ccc_worker", "visitor_camper"]
 ## Cooks who stir a pot over the coals while at work (the rest carry
 ## their trays).
-const POT_COOKS := ["ahwahnee_chef", "visitor_pavilion_cook"]
+const POT_COOKS := ["tie_sing", "ahwahnee_chef", "visitor_pavilion_cook"]
 ## People who carry a box to work: walking to a stop where they work, they
 ## have one hugged to the chest (CharacterSheet.HAUL_WALK).
 const HAULERS := ["visitor_postmaster", "visitor_ccc_worker", "visitor_housekeeper", "tuolumne_packer",

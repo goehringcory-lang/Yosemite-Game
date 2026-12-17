@@ -66,6 +66,9 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 | **Carrie Bethel** ✦ | 1898–1974 | Soda Springs | Pine nuts |
 | **François Matthes** | 1874–1948 | The Geology Hut, Glacier Point | A survey map, cheddar and jerky; a range pole (An Inch a Day); his glacier chart and a Register page (The Little Ice Age) |
 | **Nic Fiore** | c. 1920–2009 | Badger Pass, by the Eagle chair | Chocolate, a Register page (winter, after Marit gives you skis) |
+| **Tie Sing** | d. 1918 | The Survey camp, Ostrander Lake (summer and early fall) | The plum pudding and camp apple pie recipes, a sourdough crock, a linen tablecloth, the Survey's stove (Tie Sing's kitchen) |
+
+Tie Sing (the U.S. Geological Survey's camp cook) is the first Chinese American in the cast. He speaks plain standard English with no dialect, and his portrayal should be read by Chinese American community historians before release (see "Before release"). His look follows photographs of his era: a dark felt hat, a white shirt and dark vest, a cook's apron, and a loaf.
 
 Dates marked blank are unconfirmed. Every character's `sources` field lists what to verify. Royal Robbins (2017) and Nic Fiore (2009) died recently, so confirm their portrayals with their families, following the living and recently deceased rule in STORY.md.
 
@@ -121,6 +124,8 @@ Talking to a visitor gets one random line.
 | Glacier Point Apron | yosemite_valley · `apron_base` | the Apron climb |
 | Firefall Slab | curry_village · `apron_trailhead` | Wren Alvarez; the Firefall Slab climb. The lost rental shoes lie out front of the upper tent cabins. |
 | Glacier Point | glacier_point | McCauley, Enid Michael (at Sentinel Dome, once the Apron is climbed; before that she's in the Museum's garden in Yosemite Village), a painter |
+| Ostrander Lake (the Survey camp) | ostrander_lake · `survey_kitchen`, `survey_fire`, `survey_tent` | Tie Sing (while the high camps are open), the Survey's kitchen and stove |
+| Taft Point (the plane table) | taft_point · `plane_table` | François Matthes at his plane table, only while Tie Sing's lunch is on its way to him |
 | Tuolumne Meadows | tuolumne_meadows | Muir, Carrie Bethel, a backpacker; Cathedral Peak, Lyell Glacier |
 | Yosemite Point | yosemite_point · `YosemitePointSign` | The railing above the Lost Arrow (Salathé's *The Lost Arrow*) |
 | The Maclure Glacier | donohue_pass · `MaclureSign` | Muir's stake line (Matthes's *An Inch a Day*; ice axe and crampons) |
@@ -256,6 +261,8 @@ String lights .... Jennie Curry, Let the Fire Fall ....... lit at night; +3 stam
 Workbench ........ Lamon, After the Flood, Before the Snow +15% barter value with climbers and outfitters
 Hearth kettle .... Ansel Adams, Fire on the Granite ...... pour a free mug of spiced wassail each morning
 ```
+
+In the cabin (`Camp.CABIN`), from Tie Sing's kitchen: Matthes's **Survey field sheet** of the south rim, tacked to your writing desk (The Survey's Cook); Tie Sing's **sourdough crock** by the hearth, 2 Survey rolls every other morning (Bread at Eight Thousand Feet); a **white linen tablecloth** on your table (White Linen on the Rim).
 
 Every main-line quest from Firefall Slab on also leaves a keepsake on the shelf (`Camp.KEEPSAKES`).
 
@@ -393,6 +400,15 @@ Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Ansel Adams: Fire on the Granite, Feast in the Hall .. (winter only; after Monolith) 3 rose hips, deliver to
                                           Chef Marchand for Bracebridge Dinner, watch Horsetail Fall glow in late winter
                                           → Bracebridge Spiced Wassail recipe + 2 mugs, Hearth Kettle, Winter Hearth perk
+Tie Sing's kitchen (summer into early fall, while the high camps are open; TieSingKitchen, tests/tie_sing_test.tscn):
+  Matthes: The Survey's Cook ...... (after the Apron) carry the Chief's letter and a tin of baking powder up the
+                                    Ostrander Lake Trail to Tie Sing → Matthes's field sheet for your desk
+  Tie Sing: Bread at Eight Thousand Feet .. 2 dried apples, dried apricots and pilot bread carried up from the
+                                    Valley's stores → plum pudding recipe; steam one on the Survey's stove
+                                    → sourdough crock by your hearth (Survey rolls)
+  Tie Sing: White Linen on the Rim  (after The First Night Out) a night at the Survey camp; carry his lunch out to
+                                    Matthes's plane table on Taft Point; back to Ostrander → camp apple pie recipe,
+                                    linen tablecloth, the Survey's stove stays yours, Register page
 Other:
   Lucy Telles: The Big Basket ✦ ... her name in the Register → 2 acorn cakes
   Carrie Bethel: Over the Crest ✦ . 4 acorn flour → 10 pine nuts
@@ -479,6 +495,8 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **Snowed-in sights:** a sight whose area is reached only from a road that shuts for the season carries `"closure"` (Gaylor Lakes and Ten Lakes: `tioga_road`). A round offers a reachable stop first, and when everything left is shut the map points back at the giver (`QuestSights.waits_on_snow`). `quest_guidance_test` needs every step's first target reachable in every season, so start such an errand somewhere that is: *No Such Address* begins at the Tioga Pass trailhead.
 - **Nights out as steps:** a sight with `"night": true` and a list of `regions` is marked by a night at a backcountry camp, or a clean camp of your own, in one of them while its quest is open (`QuestSights.night`, called from `World.sleep`). Put it in a round with the places to see and the trip is one step. Never list a region where camping isn't allowed (Gaylor Lakes, Mono Pass and Tioga Pass are closed to it; `summer_high_sierra_test` checks).
 - **Sights** (`QuestSights`, `scripts/story/quest_sights.gd`): a place a quest sends you to stand and look. Each entry in `QuestSights.SIGHTS` names the ability it marks, the quest, the region and the node to stand by (a sign, usually), and the HUD line; an `unlocked` step waits on the ability, with `place` and `spot` for the map. A sight can need gear in your bag (`needs`: the Maclure wants an ice axe and crampons, and says so if you come without). Several sights can make a **round** (`round`, `QuestSights.ROUNDS`) seen in any order: the quest list counts them, the map's flag moves to the next one, and the round's own ability is marked with the last. New sights also go in `WORLD_ABILITIES` in `tests/playthrough_test.gd` and `EVENTS` in `tools/pacing/pacing_model.py`.
+- **Recipes from a step:** a step's `"recipes"` (recipe ids) teaches them when the step is done, so a giver can teach a dish before you cook it for them (Tie Sing's plum pudding).
+- **Stoves:** `Station.station = "stove"` is a fourth kind of cooking place. The only one is the Survey's at Ostrander Lake (`SurveyStove`), open to you while Tie Sing's stories are under way and every summer and fall after White Linen on the Rim.
 - **Story pickups** (`scenes/story/pickup.tscn`): a one-of-a-kind item lying in the park, picked up once and remembered in the save. Give each one a unique node name.
 
 ## Before release
@@ -491,6 +509,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **Verify the glacier stories:** Muir's Maclure stakes (set August 21, 1872, read October 6: 47 inches at the fastest), Matthes's "little ice age" (1939, the AGU Committee on Glaciers), the yearly naturalists' surveys of the Lyell and Maclure from the 1930s, the 2012 survey that found the Lyell stopped and the Maclure still moving about an inch a day, the kettle ponds in Dana Meadows, and the Tioga-age ice crossing Mono Pass into Bloody Canyon.
 - **Verify the summer chains:** the lists under "Facts to verify" in STORY.md (the Tioga mines, the canyon, the frogs and the trout). Several quotations rest on search summaries of Hubbard, Trexler and Farquhar and need checking against the books.
 - **Permission:** Royal Robbins's family (he died in 2017). He has new lines in Salathé's *Five Days in the Chimney*.
+- **Community review:** Tie Sing's look, lines and Register note should be read by Chinese American community historians (the Chinese Historical Society of Southern California holds the yearly Sing Peak pilgrimage with the park). Check his note against Albright and Schenck, *Creating the National Park Service: The Missing Years* (1999), ch. 7, which this pass could only read through search extracts.
 - **Check the Register notes** in `RegisterPages.HISTORY` against the sources, since they're the game's statements of fact. Notes on Native people's pages go through tribal review with their pages.
 - **Confirm** the Royal Arches first-ascent party: Bestor Robinson's side story names Ken Davis as the third climber, and other accounts name Hervey Voge. The Register note names only Harris and Adam until that's settled.
 - **Confirm** the Firefall's origin story (McCauley's family is the usual account, and it's told several ways).

@@ -61,6 +61,13 @@ const FOODS := {
 	"curry_cobbler": {"energy": 42, "shelf_life": 7},
 	"autumn_hand_pie": {"energy": 48, "shelf_life": 14},
 	"bracebridge_wassail": {"energy": 34, "shelf_life": 12},
+	# Tie Sing's kitchen (TieSingKitchen). The pudding is a night's meal on a
+	# wall that keeps for weeks, but less of one than an acorn cake; the pie
+	# is a night's meal that won't keep; the rolls are day food, under a
+	# night's meal on purpose.
+	"plum_pudding": {"energy": 38, "shelf_life": 21},
+	"camp_apple_pie": {"energy": 34, "shelf_life": 6},
+	"survey_rolls": {"energy": 26, "shelf_life": 7},
 	# Gifts and trades from quests
 	"lamon_apple": {"energy": 12, "shelf_life": 12},
 	"degnan_loaf": {"energy": 25, "shelf_life": 4},

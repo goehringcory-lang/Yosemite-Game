@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_npc"]
+[ext_resource type="Resource" path="res://data/characters/francois_matthes.tres" id="2_matthes"]
+[ext_resource type="Script" path="res://scripts/story/plane_table.gd" id="3_table"]
+
+[node name="TaftPointStory" type="Node2D"]
+
+[node name="plane_table" type="Marker2D" parent="."]
+position = Vector2(1712, 368)
+
+[node name="PlaneTable" type="Node2D" parent="."]
+position = Vector2(1744, 352)
+script = ExtResource("3_table")
+only_on_step = "tie_sing_white_linen:1"
+
+[node name="FrancoisMatthes" parent="." instance=ExtResource("1_npc")]
+character = ExtResource("2_matthes")
+spot = "plane_table"
+only_on_step = "tie_sing_white_linen:1"

@@ -28,6 +28,9 @@ const RECIPES: Array[RecipeData] = [
 	preload("res://data/recipes/curry_cobbler.tres"),
 	preload("res://data/recipes/autumn_hand_pie.tres"),
 	preload("res://data/recipes/bracebridge_wassail.tres"),
+	# Tie Sing's kitchen: the pudding wants his stove at Ostrander Lake
+	preload("res://data/recipes/plum_pudding.tres"),
+	preload("res://data/recipes/camp_apple_pie.tres"),
 ]
 
 const STARTING_RECIPES := ["yerba_buena_tea", "roasted_morels"]

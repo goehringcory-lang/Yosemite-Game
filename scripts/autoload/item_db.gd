@@ -57,6 +57,10 @@ const ITEMS := [
 	preload("res://data/food/curry_cobbler.tres"),
 	preload("res://data/food/autumn_hand_pie.tres"),
 	preload("res://data/food/bracebridge_wassail.tres"),
+	# Tie Sing's kitchen (TieSingKitchen)
+	preload("res://data/food/plum_pudding.tres"),
+	preload("res://data/food/camp_apple_pie.tres"),
+	preload("res://data/food/survey_rolls.tres"),
 	# Story items: gifts, trades, and materials from quests
 	preload("res://data/story_items/lamon_apple.tres"),
 	preload("res://data/story_items/degnan_loaf.tres"),
@@ -94,6 +98,8 @@ const ITEMS := [
 	preload("res://data/story_items/megatron_ear.tres"),
 	preload("res://data/story_items/golden_spatula.tres"),
 	preload("res://data/story_items/space_camp_patch.tres"),
+	preload("res://data/story_items/survey_letter.tres"),
+	preload("res://data/story_items/survey_lunch.tres"),
 	preload("res://data/story_items/prom_dress.tres"),
 	preload("res://data/story_items/spotting_scope.tres"),
 	preload("res://data/story_items/beach_volleyball.tres"),

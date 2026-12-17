@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+id = "plum_pudding"
+display_name = "Plum Pudding"
+station = "stove"
+inputs = {"dried_apples": 2, "dried_apricots": 1, "pilot_bread": 1}
+output_id = "plum_pudding"
+output_count = 2
+minutes = 240
+description = "Tie Sing's way: dried fruit and pilot-bread crumbs tied in a floured cloth and steamed on the stove for hours. Two puddings that keep for weeks."

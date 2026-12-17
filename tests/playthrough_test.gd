@@ -56,6 +56,7 @@ const WORLD_ABILITIES := {
 	"high_lakes_round": "Ten Lakes, McGee Lake, Sunrise Lakes, Ostrander Lake and a night out (QuestSights)",
 	"saw_frog_tarn": "the tarn under Sunrise Mountain (QuestSights)",
 	"old_ice_round": "the kettle ponds in Dana Meadows, Upper Gaylor Lake and Mono Pass (QuestSights)",
+	"tie_sing_night_ostrander": "a night at the Survey camp at Ostrander Lake with White Linen on the Rim open (TieSingKitchen)",
 }
 
 var failures := 0

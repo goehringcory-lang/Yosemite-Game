@@ -414,6 +414,15 @@ const LOOKS := {
 		"top": "8a7e5c", "top_style": "jacket", "top2": "d8d0b8", "bottom": "4e4838",
 		"belt": "3a2a1a", "shoes": "3e2c1e", "carry": ["map"],
 	},
+	# Tie Sing, the Survey's camp cook (c. 1900-1915 photographs): a dark felt
+	# hat, a white shirt with the sleeves rolled, a dark vest, a cook's white
+	# apron, and a loaf from his oven. Working clothes, nothing costumed.
+	"tie_sing": {
+		"skin": SKIN_FAIR, "hair": "1a1410", "hair_style": "short",
+		"hat": "fedora", "hat_color": "3a3430", "hat_band": "2a1f1a",
+		"top": "e8e2d0", "top_style": "vest", "top2": "3a3a40", "sleeve": "e8e2d0",
+		"bottom": "3a3632", "apron": "f0ece0", "belt": "2a1f1a", "shoes": "2a1f1a", "carry": ["loaf"],
+	},
 	# Joseph Grinnell on a field season: a felt hat, a canvas field coat
 	# over a collar and tie, breeches and boots, and his notebook.
 	"joseph_grinnell": {
