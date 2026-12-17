@@ -815,10 +815,10 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 		# ranger in the morning, who takes it all anyway
 		if camp.problems.is_empty():
 			Backpacking.mark(Backpacking.CLEAN_CAMP)
-			night_out = "You packed up and left no trace. " + Backcountry.night_out()
+			night_out = "You packed up and left no trace. " + Backcountry.night_out() + QuestSights.night(region.region_id)
 	elif camp_spawn != "" and not passed_out:
 		wake_spawn = camp_spawn
-		night_out = Backcountry.night_out()
+		night_out = Backcountry.night_out() + QuestSights.night(region.region_id)
 	elif region.region_id == Cabin.ROOM_REGION:
 		# home in your own bed: wake up beside it
 		wake_spawn = CabinRoom.BED_SPOT

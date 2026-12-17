@@ -451,7 +451,7 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 	# a round of things to go and see (QuestSights): the next one, if it's here
 	var sight := QuestSights.next_in_round(str(step.get("ability", "")))
 	if not sight.is_empty():
-		var seen_from := _named(region, str(sight.node)) if region.region_id == str(sight.region) else null
+		var seen_from := _named(region, str(sight.node)) if sight.has("node") and region.region_id == str(sight.region) else null
 		if seen_from:
 			return region.to_local(seen_from.global_position)
 		return Vector2.INF

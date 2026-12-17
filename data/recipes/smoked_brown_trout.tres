@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+id = "smoked_brown_trout"
+display_name = "Smoked Brown Trout"
+station = "campfire"
+inputs = {"brown_trout": 1}
+output_id = "smoked_trout"
+output_count = 1
+minutes = 90
+description = "Split a brown trout and dry it over a slow fire. It keeps a month instead of two days."

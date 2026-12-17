@@ -55,6 +55,8 @@ const FOODS := {
 	# a High Sierra Camp sack lunch (CrewTraditions): eat it on the trail
 	"sack_lunch": {"energy": 38, "shelf_life": 2},
 	"dry_crusts": {"energy": 9, "shelf_life": 30},
+	# Greg's way with a high-country trout: wall food that lasts into fall
+	"smoked_trout": {"energy": 24, "shelf_life": 30},
 	"wildflower_honey_cake": {"energy": 40, "shelf_life": 8},
 	"curry_cobbler": {"energy": 42, "shelf_life": 7},
 	"autumn_hand_pie": {"energy": 48, "shelf_life": 14},

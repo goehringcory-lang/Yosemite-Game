@@ -232,7 +232,7 @@ static func ability_region(ability: String) -> String:
 	# a round of things to go and see: the next one not yet seen
 	var sight := QuestSights.next_in_round(ability)
 	if not sight.is_empty():
-		return str(sight.region)
+		return QuestSights.region_of(sight)
 	return ""
 
 

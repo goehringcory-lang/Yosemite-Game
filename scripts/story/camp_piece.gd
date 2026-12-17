@@ -60,6 +60,7 @@ const FOOTPRINT := {
 	"ice_pegs": Vector2(26, 6), "drying_line": Vector2(0, 0),
 	"anvil": Vector2(18, 8), "wall_hammer": Vector2(6, 6), "range_pole": Vector2(6, 6),
 	"glacier_chart": Vector2(28, 8),
+	"candle_lantern": Vector2(6, 6), "canyon_staff": Vector2(6, 6), "smoke_rack": Vector2(26, 8), "dip_net": Vector2(6, 6),
 }
 ## How wide the things hung on the cabin wall are.
 const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
@@ -602,6 +603,10 @@ func _draw() -> void:
 		"wall_hammer": _draw_wall_hammer()
 		"range_pole": _draw_range_pole()
 		"glacier_chart": _draw_glacier_chart()
+		"candle_lantern": _draw_candle_lantern()
+		"canyon_staff": _draw_canyon_staff()
+		"smoke_rack": _draw_smoke_rack()
+		"dip_net": _draw_dip_net()
 	_draw_twinkle()
 
 
@@ -1522,6 +1527,71 @@ func _draw_glacier_chart() -> void:
 	draw_rect(Rect2(-11, -34, 14, 1), INK)
 	for y in [-19, -17]:
 		draw_rect(Rect2(-11, y, 22, 1), Color(INK, 0.35))
+
+
+## A punched-tin candle lantern hung from a post.
+func _draw_candle_lantern() -> void:
+	_shadow(10, 4)
+	_post(0, -36, 4)
+	draw_rect(Rect2(2, -34, 6, 2), WOOD_DARK)
+	draw_line(Vector2(7, -32), Vector2(7, -28), IRON, 1.0)
+	draw_rect(Rect2(4, -28, 6, 10).grow(1), INK)
+	draw_rect(Rect2(4, -28, 6, 10), STEEL_HI)
+	draw_rect(Rect2(4, -28, 6, 2), STEEL)
+	# the punched holes, lit
+	for at: Vector2 in [Vector2(5, -24), Vector2(7, -22), Vector2(8, -25), Vector2(6, -20)]:
+		draw_rect(Rect2(at.x, at.y, 1, 1), FLAME_HI)
+
+
+## Muir's alder staff leaning in a forked stake.
+func _draw_canyon_staff() -> void:
+	_shadow(10, 4)
+	_post(-3, -18, 3)
+	draw_line(Vector2(-4, -18), Vector2(-7, -23), WOOD_DARK, 2.0)
+	draw_line(Vector2(-2, -18), Vector2(1, -23), WOOD_DARK, 2.0)
+	draw_line(Vector2(7, 0), Vector2(-3, -46), INK, 4.0)
+	draw_line(Vector2(7, 0), Vector2(-3, -46), WOOD_HI, 2.0)
+	draw_line(Vector2(1, -28), Vector2(-1, -36), WOOD_DARK, 2.0)
+
+
+## Greg's smoke rack: four poles, a willow lattice, trout going gold.
+func _draw_smoke_rack() -> void:
+	_shadow(30, 6)
+	for x in [-12.0, 12.0]:
+		_post(x, -26, 3)
+	draw_rect(Rect2(-14, -26, 28, 2).grow(1), INK)
+	draw_rect(Rect2(-14, -26, 28, 2), WOOD_HI)
+	for x in range(-10, 12, 5):
+		draw_rect(Rect2(x, -25, 1, 8), WOOD_DARK)
+	# split trout hung on the lattice
+	for x in [-9.0, -2.0, 5.0]:
+		draw_rect(Rect2(x, -23, 4, 8).grow(1), INK)
+		draw_rect(Rect2(x, -23, 4, 8), Color("c98a3c"))
+		draw_rect(Rect2(x, -23, 1, 8), Color("e8b860"))
+	# the ring of stones and a thread of smoke
+	for x in [-8.0, -2.0, 4.0]:
+		draw_rect(Rect2(x, -4, 5, 3), GRANITE_SHADE)
+		draw_rect(Rect2(x, -4, 5, 1), GRANITE)
+	draw_rect(Rect2(-1, -10, 2, 4), Color(1, 1, 1, 0.3))
+	draw_rect(Rect2(1, -15, 2, 4), Color(1, 1, 1, 0.2))
+
+
+## Grinnell's dip net and a specimen jar on a peg.
+func _draw_dip_net() -> void:
+	_shadow(10, 4)
+	_post(0, -34, 4)
+	draw_rect(Rect2(2, -28, 5, 2), WOOD_DARK)
+	# the net: a long handle, a hoop, the bag
+	draw_line(Vector2(8, -2), Vector2(8, -40), INK, 3.0)
+	draw_line(Vector2(8, -2), Vector2(8, -40), WOOD_HI, 1.0)
+	draw_arc(Vector2(8, -44), 5.0, 0, TAU, 12, INK, 2.0)
+	draw_arc(Vector2(8, -44), 5.0, 0, TAU, 12, IRON_HI, 1.0)
+	draw_rect(Rect2(5, -44, 6, 6), Color(CANVAS_SHADE, 0.8))
+	# the jar at the foot
+	draw_rect(Rect2(-9, -8, 6, 8).grow(1), INK)
+	draw_rect(Rect2(-9, -8, 6, 8), GLASS)
+	draw_rect(Rect2(-9, -9, 6, 2), IRON_HI)
+	draw_rect(Rect2(-8, -5, 4, 2), PAPER)
 
 
 func _draw_drying_line() -> void:

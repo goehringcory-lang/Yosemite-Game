@@ -185,6 +185,16 @@ const QUESTS: Array[QuestData] = [
 	# Tioga Pass, Gaylor Lakes and Mono Pass (QuestSights).
 	preload("res://data/quests/matthes_inch_a_day.tres"),
 	preload("res://data/quests/matthes_little_ice_age.tres"),
+	# The summer High Sierra: three trips into the country the Tioga Road
+	# opens, each with a night out, each paying toward the Nose's food.
+	# Michael Kochakji's dead letter and the 1883 wagon road to the Tioga
+	# mines; John Muir's walk down the Grand Canyon of the Tuolumne to the
+	# dam; Greg's high lakes and Joseph Grinnell's frogs (QuestSights).
+	preload("res://data/quests/kochakji_dead_letter.tres"),
+	preload("res://data/quests/kochakji_wagon_road.tres"),
+	preload("res://data/quests/muir_tuolumne_canyon.tres"),
+	preload("res://data/quests/greg_high_lakes.tres"),
+	preload("res://data/quests/grinnell_silent_shore.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
