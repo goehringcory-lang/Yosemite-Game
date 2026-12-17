@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "kochakji_wagon_road"
+title = "The Road Silver Built"
+giver = "michael_kochakji"
+requires = PackedStringArray("kochakji_dead_letter", "hodges_first_night")
+offered_in = 2
+out_of_season = PackedStringArray("I looked up Bennettville. It's a summer story, and a long walk. Come back when the road's open.")
+intro = PackedStringArray("I looked up Bennettville. It had a post office for about two years. All its mail came up one road: the Great Sierra Wagon Road, built in 1883 to reach a mine that never shipped an ounce.", "The mine's gone and the road's still here. You drove up most of it. I'd like one person to have seen all of it on purpose.", "Four stops: the old grade at Tioga Pass, the Golden Crown cabins at Mono Pass, the gravel stretch at White Wolf, and a night at May Lake, where the last of the old roadbed ends.")
+steps = [{"type": "unlocked", "ability": "wagon_road_round", "place": "tioga_pass", "spot": "TiogaRoadSign", "objective": "Follow the wagon road: Tioga Pass, Mono Pass, White Wolf, a night at May Lake", "reminder": "The road sign at Tioga Pass, the log cabins at Mono Pass, the old road at White Wolf, and a night at May Lake. No camping near the pass: that country is closed to it.", "done": ["All of it? Then you've seen more of that road than the men who paid for it.", "They built fifty-six miles in a hundred and thirty days. A hundred and sixty men, most of them Chinese, with picks and black powder.", "The winter before, they dragged eight tons of machinery up from Lundy on sleds. It took two months, and an avalanche killed two of them.", "The tunnel went in seventeen hundred feet and never touched silver. The drills ran. The mill never did."]}]
+outro = PackedStringArray("The company quit in '84. In 1915 Stephen Mather bought their road for the park, and you've been driving on a silver mine's mistake ever since.", "I'm filing the letter under Bennettville, with your name as carrier. Take the miners' kind of rations: hard bread and dried beef. They keep till fall, which is more than the mine did.", "And I've hung a tin candle lantern by your gear tent. It's the sort they carried up there. Light it on a night you want to feel lucky about where you sleep.")
+reward_items = {"pilot_bread": 3, "beef_jerky": 2}

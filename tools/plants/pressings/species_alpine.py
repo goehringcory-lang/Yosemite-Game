@@ -289,3 +289,45 @@ def _(c):
 @detail("alpine_goldenrod")
 def _(c):
     composite(c, (28, 28), 24, 13, "#f0c020", "#e0a018", disk_r=9, ray_w=3)
+
+
+@sheet("upswept_moonwort")
+def _(c):
+    # a fern no taller than your thumb, pressed with a little meadow mud: one
+    # common stalk that splits into a leaf of upswept fan-shaped lobes and a
+    # fertile stalk of spore beads like tiny grapes
+    roots(c, (72, 198), depth=10, spread=10, color="#6a4a30")
+    st = arc((72, 198), 0, 70, -2)
+    stem(c, st, 2.4, 2.0, "#8a9a50")
+    split = st[-1]
+    blade = arc(split, -14, 70, 6)
+    c.stroke(blade, 1.6, 0.8, "#6a8a40")
+    for k in range(6):
+        t = 0.12 + k * 0.15
+        p, hd = along(blade, t)
+        size = 1.0 - t * 0.55
+        for s in (-1, 1):
+            # each lobe a little fan, swept up toward the tip
+            petal(c, p, hd + s * 38, 15 * size, 13 * size, "#8aa848", shape="obovate", veins=4,
+                  vein_color="#5a7a30", seed=k * 3 + s)
+    petal(c, blade[-1], -14, 9, 7, "#8aa848", shape="obovate", veins=3, vein_color="#5a7a30")
+    fert = arc(split, 12, 96, -4)
+    c.stroke(fert, 1.4, 0.9, "#8a9a50")
+    r = rng(7)
+    for k in range(14):
+        p, hd = along(fert, 0.45 + k * 0.04)
+        for s in (-1, 1):
+            q = polar(p, hd + s * 70, 3 + r.uniform(0, 3))
+            c.dot(q, 2.1, "#c8a848")
+            c.dot((q[0] - 0.6, q[1] - 0.6), 0.8, "#e8d088")
+
+
+@detail("upswept_moonwort")
+def _(c):
+    # the spore cases, magnified: beads on short stalks, splitting open
+    for k, (x, y) in enumerate([(18, 18), (32, 14), (24, 30), (38, 28), (16, 40), (30, 44)]):
+        c.line([(28, 54), (x, y)], 0.8, "#8a9a50")
+        c.ellipse((x, y), 5, 5, "#c8a848", ink="#5a4a20")
+        c.dot((x - 1.5, y - 1.5), 1.6, "#e8d088")
+        if k % 2:
+            c.line([(x - 3, y), (x + 3, y)], 0.7, "#5a4a20")

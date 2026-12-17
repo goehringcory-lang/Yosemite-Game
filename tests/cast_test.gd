@@ -250,6 +250,12 @@ func _check_placements() -> void:
 				blocked.append(node.name)
 		check(blocked.is_empty(), "%s: everyone stands on open ground %s" % [region_id, blocked])
 		region.free()
+	# people the Travelers walk (Dara Whitlow's night sky program) are about
+	# the park as travelers, not from an overlay
+	for id: String in Travelers.plans():
+		var plan: Dictionary = Travelers.plans()[id]
+		if plan.has("character"):
+			placed[(load(plan.character) as CharacterData).id] = true
 	var unplaced: Array[String] = []
 	for quest: QuestData in QuestLog.QUESTS:
 		# A shopkeeper's quests are given across the counter (ShopData.talk_target).

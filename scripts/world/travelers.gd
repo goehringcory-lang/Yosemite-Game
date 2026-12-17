@@ -274,12 +274,17 @@ func _ready() -> void:
 ## one, "all" for every one) and "string" (how many pack mules
 ## follow them, see MuleString), and "rest_seasons" (the seasons they keep
 ## to their "rest" stop on days they don't travel; in others they're away).
+## "night_sky" plans (AstronomyProgram) go only on nights the astronomy
+## program runs (Stargazing.runs_on), and keep their rest stop until
+## AstronomyProgram.rest_until on other days; "pace" walks them that much
+## faster than WALK_SPEED.
 static func plans() -> Dictionary:
 	if _plans == null:
 		_plans = PLANS.duplicate()
 		_plans.merge(PackTrains.plans())
 		_plans.merge(CampCrews.plans())
 		_plans.merge(GuidedHikes.plans())
+		_plans.merge(AstronomyProgram.plans())
 	return _plans
 
 
@@ -431,6 +436,8 @@ static func point_along(points: PackedVector2Array, distance: float) -> Array:
 static func travels_on(plan: Dictionary, season: int, wet: bool, day := 1) -> bool:
 	if plan.has("seasons") and not season in plan.seasons:
 		return false
+	if plan.get("night_sky", false) and not Stargazing.runs_on(season, day):
+		return false
 	var camps = plan.get("camps_open", false)
 	if camps is String and not HighSierraCamps.is_open_on(season, day, camps):
 		return false
@@ -459,8 +466,11 @@ static func day_of(id: String, season: int, wet: bool, day := 1, day_number := 0
 			rest = -1
 		if rest >= 0:
 			stops = stop_lists(plan)[0]
+			var until := home_at
+			if plan.get("night_sky", false):
+				until = float(_clock(AstronomyProgram.rest_until(season, day)))
 			out.append({"n": 0, "kind": "stop", "stop": rest, "rest": true, "region": stops[rest].region, "stops": stops,
-				"spot": stops[rest].spot, "point": point_of(id, stops[rest]), "from": float(_clock(stops[0].at)), "to": home_at})
+				"spot": stops[rest].spot, "point": point_of(id, stops[rest]), "from": float(_clock(stops[0].at)), "to": until})
 		return out
 	var t := float(_clock(stops[0].at))
 	for i in stops.size():
@@ -476,7 +486,7 @@ static func day_of(id: String, season: int, wet: bool, day := 1, day_number := 0
 						"from": t, "to": t + float(walk.away)})
 					t += float(walk.away)
 					continue
-				var minutes := length_of(route(walk.region, walk.a, walk.b)) / PX_PER_MINUTE
+				var minutes := length_of(route(walk.region, walk.a, walk.b)) / (PX_PER_MINUTE * float(plan.get("pace", 1.0)))
 				out.append({"n": out.size(), "kind": "walk", "stop": i, "region": walk.region, "stops": stops,
 					"a": walk.a, "b": walk.b, "from": t, "to": t + maxf(minutes, 1.0)})
 				t += maxf(minutes, 1.0)

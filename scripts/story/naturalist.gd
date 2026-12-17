@@ -96,7 +96,7 @@ const ZONE := {
 	"douglas_squirrel": "canadian", "mountain_chickadee": "canadian", "golden_mantled_ground_squirrel": "canadian",
 	"lodgepole_chipmunk": "canadian", "sooty_grouse": "canadian", "porcupine": "canadian",
 	# hudsonian
-	"mountain_hemlock": "hudsonian", "whitebark_pine": "hudsonian", "white_heather": "hudsonian",
+	"mountain_hemlock": "hudsonian", "whitebark_pine": "hudsonian", "white_heather": "hudsonian", "upswept_moonwort": "hudsonian",
 	"red_heather": "hudsonian", "alpine_shooting_star": "hudsonian", "lemmons_paintbrush": "hudsonian",
 	"shorthair_sedge": "hudsonian", "lemmons_willow": "hudsonian", "alpine_laurel": "hudsonian",
 	"elephants_head": "hudsonian", "dwarf_bilberry": "hudsonian", "sierra_gentian": "hudsonian",

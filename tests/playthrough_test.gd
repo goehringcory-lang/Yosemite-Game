@@ -18,6 +18,8 @@ const WORLD_ABILITIES := {
 	"talus_gap_visited": "looking at the gap under the Royal Arches while Clark has asked you to (GuardianGap)",
 	"guardian_rounds_walked": "a page from each High Sierra Camp's manager (GuardianRounds)",
 	"first_rescue": "carrying the lost boy back to Jo (Rescues)",
+	"star_program": "looking through a telescope at Dara Whitlow's night sky program (Stargazing)",
+	"readings_shared": "coming onto the field during Dara's program with the readings done (SchoolField)",
 	"slackline_gold": "a gold medal on a Camp 4 slackline",
 	"skied_green": "skiing the green run at Badger Pass (SkiMinigame)",
 	"night_out": "a night at the backcountry camp (Backcountry)",
@@ -37,12 +39,26 @@ const WORLD_ABILITIES := {
 	"hsc_merced_log_signed": "a night at Merced Lake camp with the patrol log (HighSierraStory)",
 	"hsc_stay_vogelsang": "a night at Vogelsang High Sierra Camp (HighSierraCamps)",
 	"hsc_loop": "a night at all five High Sierra Camps (HighSierraStory)",
+	"blazes_army_map": "looking at the five government blazes on the Army's patrol map (Blazes)",
+	"blazes_herder": "looking at the three herders' carvings in the upper Merced country (Blazes)",
+	"blazes_gap": "looking at the three blazes past the end of the Army's map (Blazes)",
+	"blazes_patrol_night": "a night out on the old patrol line with Where the Map Stops open (Blazes)",
 	"hsc_sign_hung": "the Vogelsang sign hung over the Glen Aulin dining tent (SignRaid)",
 	"hsc_megatron_cardboard": "six flattened boxes handed to Glen Aulin's manager (Festivals)",
 	"hsc_prom_danced": "wearing the gown to Sunrise Prom (Festivals)",
 	"hsc_scope_delivered": "the spotting scope handed to Vogelsang's manager (Festivals)",
 	"hsc_ball_delivered": "the volleyball handed to Merced Lake's manager (Festivals)",
 	"jmt_through_hike": "walking the John Muir Trail from Happy Isles to Donohue Pass (ThroughHike)",
+	"saw_lost_arrow": "looking down on the Lost Arrow from Yosemite Point (QuestSights)",
+	"maclure_line_sighted": "sighting along Muir's stake line on the Maclure Glacier, with ice axe and crampons (QuestSights)",
+	"dana_letter_round": "the Gaylor Lakes trailhead and the Great Sierra Mine's stone cabin (QuestSights)",
+	"wagon_road_round": "the wagon road at Tioga Pass, Mono Pass and White Wolf, and a night at May Lake (QuestSights)",
+	"tuolumne_canyon_trip": "Waterwheel Falls, a night in the canyon, Pate Valley and out at White Wolf (QuestSights)",
+	"saw_tuolumne_dammed": "standing on O'Shaughnessy Dam (QuestSights)",
+	"high_lakes_round": "Ten Lakes, McGee Lake, Sunrise Lakes, Ostrander Lake and a night out (QuestSights)",
+	"saw_frog_tarn": "the tarn under Sunrise Mountain (QuestSights)",
+	"old_ice_round": "the kettle ponds in Dana Meadows, Upper Gaylor Lake and Mono Pass (QuestSights)",
+	"tie_sing_night_ostrander": "a night at the Survey camp at Ostrander Lake with White Linen on the Rim open (TieSingKitchen)",
 }
 
 var failures := 0
@@ -87,6 +103,7 @@ func _new_game() -> void:
 	QuestLog.start_new_game()
 	Herbarium.start_new_game()
 	Stewardship.start_new_game()
+	Restoration.start_new_game()
 	Park.start_new_game()
 	GameClock.paused = true
 	GameClock.year = 1
@@ -343,6 +360,11 @@ func _do_step(quest: QuestData, step: Dictionary) -> bool:
 			check(not Stewardship.spots_for(task).is_empty(), "%s has work spots for %s" % [quest.id, task])
 			for spot in Stewardship.spots_for(task):
 				Stewardship.finish(spot.id)
+		"restored":
+			# seasons have to pass: let them (Restoration)
+			check(not Restoration.get_site(str(step.site)).is_empty(), "%s waits on a restoration site that exists" % quest.id)
+			if not Restoration.has_reached(str(step.site), str(step.stage)):
+				Restoration.age_to(str(step.site), str(step.stage))
 		"talk", "return":
 			return false
 		_:

@@ -57,6 +57,8 @@ climb_v2_integration_test,16
 geography_test,15
 backcountry_geography_test,15
 activity_props_test,15
+summer_high_sierra_test,21
+gear_ladder_chains_test,15
 movement_test,14
 high_sierra_camps_test,14
 continuity_test,14
@@ -84,3 +86,4 @@ arrival_title_test,12
 climb_v2_routes_test,90
 climb_v2_big_routes_test,120
 chapters_test,25
+climb_v2_polish_test,30

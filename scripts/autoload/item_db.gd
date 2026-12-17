@@ -52,10 +52,15 @@ const ITEMS := [
 	preload("res://data/food/bread_pudding.tres"),
 	preload("res://data/food/sack_lunch.tres"),
 	preload("res://data/food/dry_crusts.tres"),
+	preload("res://data/food/smoked_trout.tres"),
 	preload("res://data/food/wildflower_honey_cake.tres"),
 	preload("res://data/food/curry_cobbler.tres"),
 	preload("res://data/food/autumn_hand_pie.tres"),
 	preload("res://data/food/bracebridge_wassail.tres"),
+	# Tie Sing's kitchen (TieSingKitchen)
+	preload("res://data/food/plum_pudding.tres"),
+	preload("res://data/food/camp_apple_pie.tres"),
+	preload("res://data/food/survey_rolls.tres"),
 	# Story items: gifts, trades, and materials from quests
 	preload("res://data/story_items/lamon_apple.tres"),
 	preload("res://data/story_items/degnan_loaf.tres"),
@@ -93,6 +98,8 @@ const ITEMS := [
 	preload("res://data/story_items/megatron_ear.tres"),
 	preload("res://data/story_items/golden_spatula.tres"),
 	preload("res://data/story_items/space_camp_patch.tres"),
+	preload("res://data/story_items/survey_letter.tres"),
+	preload("res://data/story_items/survey_lunch.tres"),
 	preload("res://data/story_items/prom_dress.tres"),
 	preload("res://data/story_items/spotting_scope.tres"),
 	preload("res://data/story_items/beach_volleyball.tres"),
@@ -114,6 +121,9 @@ const ITEMS := [
 	preload("res://data/story_items/lost_sunglasses.tres"),
 	# Search and Rescue's yellow team shirt (Rescues.JOIN_QUEST), to wear
 	preload("res://data/story_items/sar_shirt.tres"),
+	# Dara Whitlow's sky quality meter and planisphere (Stargazing)
+	preload("res://data/story_items/sky_quality_meter.tres"),
+	preload("res://data/story_items/star_chart.tres"),
 	# Village Store trail food (see data/shops/village_store.tres)
 	preload("res://data/food/trail_mix.tres"),
 	preload("res://data/food/dried_apples.tres"),

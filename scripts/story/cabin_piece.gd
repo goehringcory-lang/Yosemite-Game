@@ -22,11 +22,14 @@ const FOOTPRINT := {
 	"specimen_drawer": Vector2(34, 10), "easel": Vector2(18, 8), "herbarium_case": Vector2(28, 10),
 	"coat_tree": Vector2(10, 8), "exhibit_card": Vector2(14, 6),
 	"snowshoes": Vector2(14, 6), "rail_lantern": Vector2(10, 6), "mule_bell": Vector2(8, 6),
+	"sourdough_crock": Vector2(10, 6),
+	"photo_plates": Vector2(16, 6),
 }
 ## Pieces hung on the wall: you look at them from the floor below.
-const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains"]
+const ON_WALL := ["lamon_note", "valley_map", "prints", "loop_map", "pass_print", "trail_permit", "hetch_sketch", "curtains", "patrol_map", "blaze_rubbings"]
 ## Things that sit on furniture you already have, and the furniture.
-const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table"}
+const ON_TOP := {"quilt": "rope_bed", "brownie_shelf": "bookshelf", "field_notebooks": "writing_desk", "rim_jar": "table",
+	"linen_cloth": "table", "rim_field_sheet": "writing_desk"}
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -273,10 +276,16 @@ func _draw() -> void:
 		"erratic": _draw_erratic()
 		"hetch_sketch": _draw_hetch_sketch()
 		"letter_rack": _draw_letter_rack()
+		"patrol_map": _draw_patrol_map()
+		"blaze_rubbings": _draw_rubbings()
 		"coat_tree": _draw_coat_tree()
 		"snowshoes": _draw_snowshoes()
 		"rail_lantern": _draw_rail_lantern()
 		"mule_bell": _draw_mule_bell()
+		"rim_field_sheet": _draw_field_sheet()
+		"sourdough_crock": _draw_crock()
+		"linen_cloth": _draw_linen_cloth()
+		"photo_plates": _draw_photo_plates()
 	_draw_twinkle()
 
 
@@ -459,6 +468,43 @@ func _draw_loop_map() -> void:
 		draw_rect(Rect2(camps[i] - Vector2(1, 1), Vector2(2, 2)), Color("3a3a5a") if i == 0 else star)
 	# your name at the bottom
 	draw_line(Vector2(-12, -54), Vector2(4, -54), Color("3a3a5a"), 1.0)
+
+
+## The Army's patrol map: a tracing, the route in red ink from the top right
+## down to the left, a T at each blaze, and the pencil line where it stops.
+func _draw_patrol_map() -> void:
+	var r := Rect2(-15, -80, 30, 24)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, Color("ece2c4"))
+	draw_rect(Rect2(-13, -78, 9, 6), Color("d8ccb0"))
+	var stops := [Vector2(10, -77), Vector2(8, -71), Vector2(1, -68), Vector2(-4, -63), Vector2(-8, -66)]
+	for i in stops.size() - 1:
+		draw_line(stops[i], stops[i + 1], Color("a0522d"), 1.0)
+	for at: Vector2 in stops:
+		draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 1)), Color("3a3a5a"))
+		draw_rect(Rect2(at, Vector2(1, 2)), Color("3a3a5a"))
+	# where the ink stops, a pencil line runs on a little
+	draw_line(Vector2(-8, -66), Vector2(-12, -60), Color("9a9a9a"), 1.0)
+	draw_rect(Rect2(-1, -82, 2, 2), IRON_HI)
+
+
+## Two charcoal rubbings in one pine frame: the T and the herder's sheep.
+func _draw_rubbings() -> void:
+	var r := Rect2(-14, -80, 28, 20)
+	draw_rect(r.grow(2), INK)
+	draw_rect(r.grow(1), WOOD_HI)
+	draw_rect(r, Color("f1ece0"))
+	# charcoal shading over the bark, with the marks left pale
+	for x in [-12.0, 2.0]:
+		draw_rect(Rect2(x, -78, 10, 16), Color(0.22, 0.2, 0.19, 0.85))
+	draw_rect(Rect2(-10, -76, 6, 2), Color("e8e2d2"))
+	draw_rect(Rect2(-8, -74, 2, 9), Color("e8e2d2"))
+	# the sheep: a round body, legs, a curl
+	draw_rect(Rect2(4, -73, 6, 4), Color("e8e2d2"))
+	draw_rect(Rect2(9, -75, 2, 2), Color("e8e2d2"))
+	for x in [4.0, 6.0, 8.0]:
+		draw_rect(Rect2(x, -69, 1, 3), Color("e8e2d2"))
+	draw_rect(Rect2(3, -74, 1, 1), Color("e8e2d2"))
 
 
 ## Ansel's print of Donohue Pass: a pass between dark peaks, a river below.
@@ -837,6 +883,55 @@ func _draw_mule_bell() -> void:
 	draw_rect(Rect2(6, -19, 1, 2), IRON)
 
 
+## Matthes's plane-table sheet of the south rim, tacked to the front of the
+## writing desk: contours in pencil, the lake in blue, the trail up to the
+## Survey's cook fly and a red square for the kitchen.
+func _draw_field_sheet() -> void:
+	var r := Rect2(-2, -28, 18, 14)
+	draw_rect(r.grow(1), INK)
+	draw_rect(r, PAPER)
+	for i in 2:
+		draw_arc(Vector2(4, -20), 2.5 + i * 3.0, PI * 0.9, PI * 2.1, 8, Color("a08a6a"), 1.0)
+	draw_rect(Rect2(10, -27, 5, 3), Color("6a9ac0"))
+	draw_line(Vector2(-1, -15), Vector2(10, -24), Color("8a5a3a"), 1.0)
+	draw_rect(Rect2(11, -23, 2, 2), Color("b3362b"))
+	draw_rect(Rect2(6, -29, 2, 2), IRON_HI)
+
+
+## Tie Sing's sourdough crock: brown stoneware, a cloth tied over the mouth.
+func _draw_crock() -> void:
+	_shadow(12, 4)
+	var clay := Color("8a5a32")
+	draw_rect(Rect2(-5, -14, 10, 14).grow(1), INK)
+	draw_rect(Rect2(-5, -14, 10, 14), clay)
+	draw_rect(Rect2(-5, -14, 2, 14), clay.lightened(0.25))
+	draw_rect(Rect2(3, -14, 2, 14), clay.darkened(0.25))
+	draw_rect(Rect2(-5, -11, 10, 1), Color("c8a060"))
+	# the cloth over the mouth, tied with string
+	draw_rect(Rect2(-6, -17, 12, 4).grow(1), INK)
+	draw_rect(Rect2(-6, -17, 12, 4), PAPER)
+	draw_rect(Rect2(-6, -14, 12, 1), Color("6a5a4a"))
+
+
+## The white linen cloth on the table: over the top and hanging down in
+## front, the ironed creases showing (the table top is Rect2(-32, -28, 64, 18)
+## from 1 px above).
+func _draw_linen_cloth() -> void:
+	var linen := Color("f2eee4")
+	var shade := Color("d6d0c2")
+	draw_rect(Rect2(-33, -29, 66, 21), INK)
+	draw_rect(Rect2(-32, -28, 64, 19), linen)
+	draw_rect(Rect2(-32, -28, 64, 1), Color.WHITE)
+	draw_rect(Rect2(-32, -12, 64, 3), shade)
+	for x in [-16.0, 0.0, 16.0]:
+		draw_rect(Rect2(x, -28, 1, 19), shade)
+	draw_rect(Rect2(-12, -22, 24, 1), shade)
+	# the Degnans' loaf, back on top of it
+	draw_rect(Rect2(-18, -25, 14, 6).grow(1), INK)
+	draw_rect(Rect2(-18, -25, 14, 6), Color("c8863a"))
+	draw_rect(Rect2(-16, -25, 10, 1), Color("e8b060"))
+
+
 func _draw_lamon_note() -> void:
 	# a sheet tacked to the log wall with one nail
 	var r := Rect2(-5, -76, 11, 14)
@@ -845,3 +940,25 @@ func _draw_lamon_note() -> void:
 	for i in 4:
 		draw_rect(Rect2(-3, -73 + i * 3, 7 - (i % 2) * 2, 1), Color("6a6a7a"))
 	draw_rect(Rect2(0, -77, 1, 2), IRON)
+
+
+## Two photographs from the photo point below Cathedral Lakes, in one frame
+## on a stand: the gully, and the meadow come back (Restoration).
+func _draw_photo_plates() -> void:
+	_shadow(18, 4)
+	draw_rect(Rect2(-1, -14, 2, 14), WOOD_DARK)
+	draw_rect(Rect2(-6, -2, 12, 2), WOOD_DARK)
+	var frame := Rect2(-13, -30, 26, 15)
+	draw_rect(frame.grow(1), INK)
+	draw_rect(frame, WOOD)
+	# before: dust and a dark gully
+	draw_rect(Rect2(-11, -28, 10, 11), Color("c8b48a"))
+	draw_rect(Rect2(-11, -28, 10, 3), Color("a8c8d8"))
+	draw_line(Vector2(-8, -17), Vector2(-4, -25), Color("4a3a28"), 2.0)
+	# after: green, with flowers and water in the swale
+	draw_rect(Rect2(1, -28, 10, 11), Color("5f8a3a"))
+	draw_rect(Rect2(1, -28, 10, 3), Color("a8c8d8"))
+	draw_line(Vector2(4, -17), Vector2(8, -25), Color("4f8fa8"), 1.0)
+	for f: Vector2 in [Vector2(2, -21), Vector2(6, -19), Vector2(9, -22), Vector2(3, -24)]:
+		draw_rect(Rect2(f, Vector2(1, 1)), Color("e4579c"))
+

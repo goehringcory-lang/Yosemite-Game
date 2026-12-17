@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/gear_data.gd" id="1_gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/green_laser.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "green_laser"
+display_name = "Green Laser Pointer"
+description = "A 532-nanometer pointer from Dara Whitlow, for showing people the stars. Press the laser key outdoors after dark and aim with the walk keys. Never at a plane, a face or an animal."
+icon = ExtResource("2_icon")
+tier = 0
+trade_value = 0
+keepsake = true
+kind = "camp"

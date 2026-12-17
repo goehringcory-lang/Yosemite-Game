@@ -59,8 +59,8 @@ Every session field has one writer. Everyone else reads.
 | `session.rope`, `V2Piece.clipped/back_clipped/sling_m` | rope |
 | placed `V2Piece`s (`session.pieces`, their placement fields) | gear |
 | `V2Piece.popped/loaded` | falls |
-| `session.rack` | only via `take()`/`give_back()`: rope (draws, slings), gear (cams, nuts), falls (cleaning at the belay) |
-| `session.minutes`, `session.result`, `session.pitch`, `session.phase` | director |
+| `session.rack` | only via `take()`/`give_back()`: rope (draws, slings), gear (cams, nuts, a sling over a horn), falls (cleaning at the belay, and a piece that rips: it slides down the rope to the leader), director (the partner's loan at the base, `PartnerRack`) |
+| `session.minutes`, `session.start_minutes`, `session.result`, `session.pitch`, `session.phase` | director |
 | `session.mods` | director (from Gear, Settings, Perks, WallWeather) |
 | `session.notes[<system id>]` | that system (scratch state; kept in snapshots) |
 | `V2Move` fields | body (geometry), cruxes (`crux_id`, `in_sequence`, `crux_cost`, `crux_risk`, tags), effort (`cost`), falls (`risk`) |
@@ -89,8 +89,8 @@ views animate, but nothing waits on them, and every system runs headless.
 
 ## Phases and verbs
 
-Phases: `read -> climb <-> clip / place / fall / special -> belay -> (next
-pitch) ... -> result`. The director owns the table (`ClimbDirector.PHASES`)
+Phases: `read -> climb <-> clip / place / fall / special -> belay -> (bivy,
+where the route sleeps) -> (next pitch) ... -> result`. The director owns the table (`ClimbDirector.PHASES`)
 and passes input verbs to the current phase (`ClimbPhase.handle`). In the
 climb phase the director answers `rope`, `rack`, `rest`, `eat` and `cancel`
 itself (clip the nearest piece, open the rack when `gear.can_rack()`, shake out, eat, a
@@ -103,6 +103,25 @@ swap = Z / LB (`climb_swap`), rope = R / RB (`climb_rope`), rack = T / d-pad
 down (`climb_rack`), rest = V / d-pad up (`climb_rest`), eat = E / pad A
 (`interact`), cancel = Esc (`ui_cancel`). Adding these to the Controls page is
 for the cutover (thread 10).
+
+## The day, the night and the ending (contract v3)
+
+`session.start_minutes` is the game clock when the climb began, so the wall's
+time of day is `start_minutes + minutes` (`director.day_minutes()` takes the
+nights already slept off). After each verb, never inside a move, the director
+checks the endings and `end(reason)`s the climb: `spent` (out of gas on the rope
+with nothing to eat), `night` (2 AM), `lightning` (alpine routes, an hour after
+the storm's warning). `V2Result.reason` keeps it (`top`, `retreat`, `spent`,
+`night`, `lightning`, `no_meal`).
+
+A route with `nights` sleeps where its plan says: from the belay of a pitch
+whose wall `info.bivy` is set, `next_pitch()` opens the `bivy` phase
+(`director.bivy()`: the smallest real meal, the real effort's `sleep(cold)`, the clock to
+6:30, `result.nights` and `nights_spent`, the `night_spent` event). No real meal
+ends the climb (`no_meal`). The caller turns each night into a new day.
+
+At the base `PartnerRack.lend(route, rack)` adds what the partner hands over
+(`director.lent`), only when the rack came from the game.
 
 ## Units
 
@@ -132,9 +151,10 @@ paused).
 
 `V2Result` uses the same member names Achievements, Perks and medals read from
 `ClimbState` (`falls`, `aid_moves`, `perfect_cruxes`, `slipped_cruxes`,
-`nights_spent`, `minutes`, `route`), so the cutover can hand it over. Until
-then the v2 path ticks the route and tops out, but doesn't award perks,
-achievements or medals.
+`nights_spent`, `minutes`, `route`), and `ClimbStart._climb_v2` hands it over
+exactly as it hands over a `ClimbState`: the tick, perks, achievements, medals,
+the destination and the clock, nights included (`climb_v2_polish_test` plays
+that handoff). It also carries `reason` (how the climb ended) and `nights`.
 
 ## Tests
 

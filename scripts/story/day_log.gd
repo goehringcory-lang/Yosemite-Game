@@ -67,7 +67,7 @@ func _on_recipe_learned(recipe: RecipeData) -> void:
 
 
 func _on_recipe_made(recipe: RecipeData) -> void:
-	if recipe.station == "campfire":
+	if recipe.station in ["campfire", "stove"]:
 		dishes += 1
 
 

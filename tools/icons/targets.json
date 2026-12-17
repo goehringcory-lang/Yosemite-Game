@@ -3628,5 +3628,131 @@
   "uses": [
    "glyph:check_off"
   ]
+ },
+ {
+  "key": "survey_letter",
+  "cat": "item",
+  "name": "The Chief's Letter",
+  "src": "assets/sprites/gear/survey_letter.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:survey_letter"
+  ]
+ },
+ {
+  "key": "survey_lunch",
+  "cat": "item",
+  "name": "Lunch for the Plane Table",
+  "src": "assets/sprites/gear/survey_lunch.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:survey_lunch"
+  ]
+ },
+ {
+  "key": "plum_pudding",
+  "cat": "item",
+  "name": "Plum Pudding",
+  "src": "assets/sprites/gear/plum_pudding.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:plum_pudding"
+  ]
+ },
+ {
+  "key": "camp_apple_pie",
+  "cat": "item",
+  "name": "Camp Apple Pie",
+  "src": "assets/sprites/gear/camp_apple_pie.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:camp_apple_pie"
+  ]
+ },
+ {
+  "key": "survey_rolls",
+  "cat": "item",
+  "name": "Survey Rolls",
+  "src": "assets/sprites/gear/survey_rolls.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:survey_rolls"
+  ]
+ },
+ {
+  "key": "red_lens",
+  "cat": "gear",
+  "name": "Red Headlamp Filter",
+  "src": "assets/sprites/gear/red_lens.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:red_lens"
+  ]
+ },
+ {
+  "key": "sky_quality_meter",
+  "cat": "item",
+  "name": "Sky Quality Meter",
+  "src": "assets/sprites/gear/sky_quality_meter.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:sky_quality_meter"
+  ]
+ },
+ {
+  "key": "star_chart",
+  "cat": "item",
+  "name": "Planisphere",
+  "src": "assets/sprites/gear/star_chart.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:star_chart"
+  ]
+ },
+ {
+  "key": "green_laser",
+  "cat": "gear",
+  "name": "Green Laser Pointer",
+  "src": "assets/sprites/gear/green_laser.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:green_laser"
+  ]
  }
 ]

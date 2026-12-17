@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/gear_data.gd" id="1_gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/red_lens.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "red_lens"
+display_name = "Red Headlamp Filter"
+description = "A red lens that clips over your headlamp, from Dara Whitlow. On the night sky field and at a sky reading your lamp glows dim red, so nobody's eyes have to start over in the dark."
+icon = ExtResource("2_icon")
+tier = 0
+trade_value = 0
+keepsake = true
+kind = "camp"

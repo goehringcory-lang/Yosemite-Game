@@ -255,7 +255,8 @@ func _refresh() -> void:
 		want = {"held": Prop.NONE, "ground": Prop.NONE}
 	elif _npc._dozing or _indoors():
 		want = {"held": Prop.NONE, "ground": want.ground if not _npc._dozing else Prop.NONE}
-	if want.held == Prop.LANTERN and _indoors():
+	if want.held == Prop.LANTERN and (_indoors() or (_npc is Traveler and AstronomyProgram.is_member(_npc.plan_id))):
+		# (the night sky program carries red flashlights instead: RedFlashlight)
 		want.held = Prop.NONE
 	if (want.ground == Prop.CAMP_POT or want.ground == Prop.CHOP_BLOCK) and (_indoors() or not _npc.at_post()):
 		# no coals or wood chips on a kitchen floor, nor out on the trail

@@ -106,6 +106,7 @@ func respawn() -> void:
 					break
 	for i in int(Perks.bonus("enids_eye")) + int(Perks.bonus("botanists_glint")):
 		_spawn_extra(habitats, taken)
+	_spawn_restored(habitats, taken)
 	_spawn_litter(habitats, taken)
 
 
@@ -142,6 +143,40 @@ func _spawn_extra(habitats: Dictionary, taken: Dictionary) -> void:
 			taken[cell] = true
 			spawn(item.id, cell)
 			return
+
+
+## A meadow brought back grows more to gather than it did (Restoration):
+## more of what's in season, on its own ground.
+func _spawn_restored(habitats: Dictionary, taken: Dictionary) -> void:
+	var region := get_parent()
+	while region and not region is Region:
+		region = region.get_parent()
+	if region == null:
+		return
+	var here := region as Region
+	for extra: Dictionary in Restoration.extra_forage(here.region_id):
+		var rect: Rect2 = extra.rect
+		var choices: Array[ItemData] = []
+		var cells_for := {}
+		for item in ItemDB.forage_items():
+			if not item.is_forageable_in(GameClock.season):
+				continue
+			var inside: Array = habitats.get(item.habitat, []).filter(func(cell: Vector2i) -> bool:
+				return rect.has_point(here.to_local(ground.to_global(ground.map_to_local(cell)))))
+			if not inside.is_empty():
+				choices.append(item)
+				cells_for[item.id] = inside
+		if choices.is_empty():
+			continue
+		for i in int(extra.count):
+			var item := choices[_rng.randi_range(0, choices.size() - 1)]
+			var cells: Array = cells_for[item.id]
+			for attempt in PLACE_TRIES:
+				var cell: Vector2i = cells[_rng.randi_range(0, cells.size() - 1)]
+				if not taken.has(cell) and _is_unblocked(cell):
+					taken[cell] = true
+					spawn(item.id, cell)
+					break
 
 
 ## Facelift day (Festivals): litter in the meadows, woods and riverbanks.

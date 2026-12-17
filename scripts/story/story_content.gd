@@ -25,10 +25,15 @@ static func attach(region: Region) -> void:
 		return
 	region.set_meta("story_attached", true)
 	EasterEggs.dress(region)
+	# Places a quest sends you to stand and look (the Lost Arrow, the Maclure
+	# ice, the old glaciers' work round Tioga Pass).
+	QuestSights.attach(region)
 	# HUFF: the employee tent community behind Curry Village.
 	HuffCamp.dress(region)
 	# The Guardian's Year's work spots, and what the work leaves behind.
 	Stewardship.dress(region)
+	# Places brought back from old damage, drawn as they look today.
+	Restoration.dress(region)
 	# Your camp at the homestead, and what the story has given it.
 	Camp.dress(region)
 	# Hidden finds off the paths (data/park/finds.json).
@@ -38,6 +43,9 @@ static func attach(region: Region) -> void:
 	Challenges.dress(region)
 	# Geology to kneel and look at (RockNotes).
 	RockNotes.dress(region)
+	# Old marks on the high country's trees: the Army's T blazes and the
+	# herders' carvings (Blazes).
+	Blazes.dress(region)
 	# Wren's slackline can be rigged between trees in any outdoor region.
 	if not region.indoors:
 		region.add_child(TravelSlackline.new())

@@ -584,6 +584,30 @@ const LINES := {
 		},
 		"loved": "Splendid! Proper survey provisions. My thanks.",
 	},
+	"tie_sing": {
+		"spring": "The Survey goes up when the snow lets the mules through. Till then I bake for whoever's below.",
+		"summer": "Summer's the Survey's season. Long days, long tables, and the stove lit before the sun.",
+		"fall": "Fall, and the Survey's packing up. Every tin goes down on a mule, and the cloth goes down ironed.",
+		"winter": "Winter. The kitchen's under a tarp up there, and the starter's in a crock by somebody's stove.",
+		"rain": "Rain on the fly sounds like bacon frying. Keep the flour box shut and the matches dry.",
+		"snow": "Snow in the high country. The mules won't like it, and neither will the bread.",
+		"morning": "Six o'clock. The coffee's on and the rolls are out. Sit, or carry. One or the other.",
+		"evening": "Supper's cleared. Now the linen, the dishes, and tomorrow's bread, in that order.",
+		"places": {
+			"survey_fire": "A cook's fire and a cook's evening. Sit down. Nobody's asking you to work.",
+			"lake": "Water for the morning. A cook walks farther for water than the surveyors do for the map.",
+		},
+		"friend": "You carry like a packer and you don't drop the pie. There's always a plate for you here.",
+		"close": "Thirty years of camps, and the ones I remember are the ones somebody came back to. You came back.",
+		"news": {
+			"climb": "You climbed %s? Then you ate on it. Tell me what you carried and I'll tell you what you should have.",
+			"fish": "A %s? Clean it, salt it, and keep it in the shade. I'll take it from there.",
+		},
+		"after": {
+			"tie_sing_white_linen": "Mr. Matthes sent word: lunch on Taft Point was the best meal of his season. He sent the cloth back folded wrong.",
+		},
+		"loved": "Apricots. You've been listening. Thank you.",
+	},
 	"arthur_bellamy": {
 		"spring": "Spring's my favorite season in the gorge: redbud blooming pink along the river and the freight cars rolling in full.",
 		"summer": "Summer brings two trains a day and a mountain of trunks. Keeps the handcart humming.",
@@ -660,6 +684,26 @@ const LINES := {
 			"cobble_megatron_match": "Megatron night, Fall 9. You've got the torch. Don't practice on anything, please.",
 		},
 		"loved": "Oh, now that's the good stuff. You know me too well already.",
+	},
+	"dara_whitlow": {
+		"spring": "Night programs start again in the middle of spring. Arcturus is back, so I'm back.",
+		"summer": "Summer's the long season for me. Day shift inside, night shift out on the school field.",
+		"fall": "Fall's my favorite sky. Andromeda comes up, and the visitors finally bring jackets.",
+		"winter": "No programs till spring. I'm writing up the summer's readings and missing the field.",
+		"rain": "Rain tonight means no program. The stars keep. I'll put the sign out.",
+		"snow": "Snow makes the clearest air and the coldest scopes. My fingers vote for spring.",
+		"morning": "Morning shift. Somebody always asks where Half Dome is while standing under it.",
+		"evening": "Evening's when I start watching the sky instead of the people. Clear so far.",
+		"friend": "You switch your headlamp off before anyone asks now. Small thing.",
+		"close": "Most people look up once and say wow. You keep coming back to look again.",
+		"news": {
+			"climb": "You climbed %s? Then you've been closer to the stars than the rest of us. How was the dark up there?",
+			"sighting": "You saw %s? After dark too, I hope. Owls and stars keep the same hours.",
+		},
+		"after": {
+			"dara_dark_sky": "I sent your five readings in with mine. Twenty more clear nights and we'll have a real case.",
+		},
+		"loved": "Oh, for the thermos. You know what a night on the field takes. Thank you.",
 	},
 	"joseph_grinnell": {
 		"spring": "Spring down here, winter up there. The juncos know it: they nest on the Valley floor now and in the lodgepoles in July.",

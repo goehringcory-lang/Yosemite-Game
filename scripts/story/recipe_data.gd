@@ -5,7 +5,8 @@ extends Resource
 
 @export var id: String
 @export var display_name: String
-## Which station makes it: "campfire", "mortar", or "leaching".
+## Which station makes it: "campfire", "mortar", "leaching", or "stove"
+## (the Survey's camp stove at Ostrander Lake, SurveyStove).
 @export var station := "campfire"
 ## Item id -> how many are used.
 @export var inputs: Dictionary = {}

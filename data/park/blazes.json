@@ -1,0 +1,236 @@
+{
+	"_about": "Old marks on high-country trees (Blazes autoload): the Army's government blazes (kind t) and sheepherders' carvings (kind herder). id is saved: never change it. set is the quest that asks for it (Blazes.SETS); order runs along the old patrol. pos is filled in by tools/discovery/find_spots.tscn with FIND_PLACE=1 (spot: near, off, within). tree names the tree art (Blazes.TREES). text is what you read once Hodges has told you what the mark is; plain before. Every blaze and carving here is placed by the game: see RegisterPages.HISTORY for what is documented.",
+	"blazes": [
+		{
+			"id": "blaze_lyell_lower",
+			"set": "army_map",
+			"kind": "t",
+			"order": 1.0,
+			"region": "lyell_canyon",
+			"tree": "lodgepole_a",
+			"title": "Government blaze, Lyell Fork",
+			"text": "A government blaze: a short cut across and a long one down, through the bark of a lodgepole beside the old line of the trail. The wood in it has gone silver, and the bark has rolled in over the edges. A trooper riding up the Lyell Fork could see the next one from here, a little higher up.",
+			"hint": "up Lyell Canyon, where the trail runs beside the river through the lodgepoles",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				1824,
+				3656
+			]
+		},
+		{
+			"id": "blaze_lyell_upper",
+			"set": "army_map",
+			"kind": "t",
+			"order": 2.0,
+			"region": "lyell_canyon",
+			"tree": "lodgepole_b",
+			"title": "Government blaze, upper Lyell",
+			"text": "A government blaze, high up the canyon where the trees start to thin. This one faces down the canyon, toward Tuolumne: it was cut for someone riding up. The patrol turned west from somewhere near here, over toward Vogelsang and the Merced.",
+			"hint": "high up Lyell Canyon, where the trees start to thin",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				2040,
+				3896
+			]
+		},
+		{
+			"id": "blaze_fletcher",
+			"set": "army_map",
+			"kind": "t",
+			"order": 3.0,
+			"region": "fletcher_creek",
+			"tree": "lodgepole_d",
+			"title": "Government blaze, Fletcher Creek",
+			"text": "A government blaze beside Fletcher Creek, on the way down toward the Merced. The T is deep and square, cut with a few hard strokes of a hatchet. Sheep came this way in the dry years, up from the San Joaquin side, and so did the patrols that went looking for them.",
+			"hint": "down Fletcher Creek, below Vogelsang",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				1816,
+				3944
+			]
+		},
+		{
+			"id": "blaze_echo_creek",
+			"set": "army_map",
+			"kind": "t",
+			"order": 4.0,
+			"region": "echo_creek",
+			"tree": "jeffrey_b",
+			"title": "Government blaze, Echo Creek",
+			"text": "A government blaze on a Jeffrey pine above Echo Valley. The tree has grown a good deal since: the T sits a little higher than a rider's eye now, and the bar has stretched as the trunk got wider.",
+			"hint": "along Echo Creek, between Echo Valley and the ridge",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				2344,
+				4344
+			]
+		},
+		{
+			"id": "blaze_long_meadow",
+			"set": "army_map",
+			"kind": "t",
+			"order": 5.0,
+			"region": "upper_long_meadow",
+			"tree": "lodgepole_a",
+			"title": "Government blaze, Long Meadow",
+			"text": "A government blaze at the edge of Long Meadow. The Army's map stops about here: a line drawn on to the south and west in pencil, and nothing on it after that.",
+			"hint": "at the edge of Long Meadow, under Columbia Finger",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				1400,
+				3248
+			]
+		},
+		{
+			"id": "carving_fletcher",
+			"set": "herder",
+			"kind": "herder",
+			"order": 1.0,
+			"region": "fletcher_creek",
+			"tree": "lodgepole_c",
+			"title": "A herder's initials, Fletcher Creek",
+			"text": "Two initials, a small cross, and a year: 1891. A herder cut them in a lodgepole, a long way from home, in a summer of minding somebody else's sheep on a meadow the park had closed to them. The troopers rode up this creek that same year.",
+			"plain": "Letters cut into the bark, gone black, the scar around them grown thick. Somebody stood here a long time ago with a knife and something to say.",
+			"hint": "off the trail down Fletcher Creek, in the lodgepoles",
+			"spot": {
+				"near": "woods",
+				"off": 2.0,
+				"within": 6.0
+			},
+			"pos": [
+				2272,
+				3944
+			]
+		},
+		{
+			"id": "carving_echo",
+			"set": "herder",
+			"kind": "herder",
+			"order": 2.0,
+			"region": "echo_creek",
+			"tree": "lodgepole_b",
+			"title": "A herder's carving, Echo Creek",
+			"text": "A name too worn to read, and under it a word you can: AÇORES, the Azores, islands out in the Atlantic. Then a month, August. Portuguese men from the islands herded sheep all over these mountains. This one wanted somebody to know where he was from.",
+			"plain": "Letters cut into the bark, gone black, the scar around them grown thick. Somebody stood here a long time ago with a knife and something to say.",
+			"hint": "in the lodgepoles near Echo Creek",
+			"spot": {
+				"near": "woods",
+				"off": 2.0,
+				"within": 6.0
+			},
+			"pos": [
+				1656,
+				4408
+			]
+		},
+		{
+			"id": "carving_long_meadow",
+			"set": "herder",
+			"kind": "herder",
+			"order": 3.0,
+			"region": "upper_long_meadow",
+			"tree": "lodgepole_d",
+			"title": "A herder's sheep, Long Meadow",
+			"text": "A sheep: four legs, a round body, a curl for a tail, and a date, 1894. Whoever cut it had time on his hands and a good eye. The meadow beside it is deep in grass now. In 1894 it was likely grazed to the dirt.",
+			"plain": "Letters cut into the bark, gone black, the scar around them grown thick. Somebody stood here a long time ago with a knife and something to say.",
+			"hint": "among the trees by Long Meadow, off the trail",
+			"spot": {
+				"near": "woods",
+				"off": 2.0,
+				"within": 6.0
+			},
+			"pos": [
+				1312,
+				2928
+			]
+		},
+		{
+			"id": "blaze_clouds_rest",
+			"set": "gap",
+			"kind": "t",
+			"order": 6.0,
+			"region": "clouds_rest",
+			"tree": "lodgepole_b",
+			"title": "Government blaze, Clouds Rest",
+			"text": "A government blaze on the trail below Clouds Rest. It isn't on the Army's map. Somebody rode this way all the same, and marked it for the next one.",
+			"hint": "on the way over toward Clouds Rest",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				2144,
+				1368
+			]
+		},
+		{
+			"id": "blaze_snow_creek",
+			"set": "gap",
+			"kind": "t",
+			"order": 7.0,
+			"region": "snow_creek",
+			"tree": "red_fir_a",
+			"title": "Government blaze, Snow Creek",
+			"text": "A government blaze in the red firs by Snow Creek, on the way down to the Valley's rim. The line on the Army's map ended at Long Meadow. Here's more of it.",
+			"hint": "in the firs along Snow Creek",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				1440,
+				576
+			]
+		},
+		{
+			"id": "blaze_snow_creek_rim",
+			"set": "gap",
+			"kind": "t",
+			"order": 8.0,
+			"region": "snow_creek",
+			"tree": "jeffrey_b",
+			"title": "Government blaze, above Tenaya Canyon",
+			"text": "The last government blaze before the trail drops into Tenaya Canyon. From here a rider could see the Valley's walls across the gap, and Half Dome end on. This is where the line on the Army's map was going all along.",
+			"hint": "where the Snow Creek trail comes to the rim over Tenaya Canyon",
+			"spot": {
+				"near": "woods",
+				"off": 1.0,
+				"within": 3.0
+			},
+			"plain": "A gray scar in the bark, about where your head would be on horseback: a short cut across and a long one down. The bark has rolled in over the edges, the way it does over a very old wound. Somebody cut it a long time ago, on purpose.",
+			"pos": [
+				952,
+				600
+			]
+		}
+	]
+}

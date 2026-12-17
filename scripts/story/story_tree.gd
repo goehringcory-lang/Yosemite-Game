@@ -53,6 +53,7 @@ const BACKCOUNTRY := [
 	"hodges_first_night", "hodges_pack_setup", "hodges_through_hike", "anderson_cables",
 	"muir_south_dome", "kochakji_general_delivery", "kochakji_camp_mail", "kochakji_sign_raid",
 	"curry_marys_lake", "curry_six_days", "hodges_patrol_log", "matthes_highest_camp",
+	"hodges_blaze_government", "hodges_blaze_sheep", "hodges_blaze_gap",
 ]
 
 

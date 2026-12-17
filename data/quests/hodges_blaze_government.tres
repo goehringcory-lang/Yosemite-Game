@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hodges_blaze_government"
+title = "The Government Blaze"
+giver = "clare_hodges"
+requires = PackedStringArray("hodges_patrol_log", "hodges_pack_setup")
+offered_in = 2
+out_of_season = PackedStringArray("The patrols rode in summer, when the passes were open, and so will you. Come and see me when the snow's off the high country.")
+intro = PackedStringArray("Before there were rangers there were troopers. From 1891 the Army marched up from the coast every summer to patrol this park, and kept at it until 1914.", "I've been going through what they left in the station files: an acting superintendent's report, and a patrol map with the routes inked on. One line runs up the Lyell Fork, over by Vogelsang, down Fletcher Creek, and up Echo Creek to Long Meadow.", "The report says the routes were \"quite well marked all the way with the distinctive government blaze, which is a T.\" I can tell you what it looks like: a short cut across, a long one down, at a rider's eye height. I can't tell you what the T stood for. Neither can the report.", "Go and find them. Five on the map. Walk the old line, a little off the new trail, and look up, not down. Kneel and look, and mark where each one stands. And don't cut one of your own. That's not a suggestion.")
+steps = [{"type": "unlocked", "ability": "blazes_army_map", "place": "lyell_canyon", "objective": "Find the five government blazes on the Army's map, from Lyell Canyon to Long Meadow", "reminder": "Five T blazes, at a rider's eye height: two up Lyell Canyon, one down Fletcher Creek, one along Echo Creek, one at Long Meadow. Your park map marks each one you find.", "done": ["All five? Then the map was right, and somebody kept it right for twenty-odd summers."]}]
+outro = PackedStringArray("Here's what the report doesn't say much about. Some of the men who cut those blazes were Buffalo Soldiers, Black regiments of the regular Army.", "Company H of the 24th Infantry was here for a few weeks in 1899. Troops K and L of the 9th Cavalry rode in in 1903, and Troops C and D in 1904. They did this job before it had my title.", "The report gives the troop letters. It doesn't give one man's name. I looked.", "Keep that tracing of the map. Hang it in your cabin, with your pins in it.")

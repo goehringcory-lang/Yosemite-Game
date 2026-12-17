@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/camp_apple_pie.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = "camp_apple_pie"
+display_name = "Camp Apple Pie"
+description = "Apples in a crust baked in a tin plate in the coals, the way the Survey camp does it. It travels better than it looks."
+icon = ExtResource("1_icon")

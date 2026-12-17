@@ -1,10 +1,11 @@
 class_name Station
 extends StaticBody2D
-## A place to prepare food: a campfire, a bedrock mortar, or a leaching
-## basin by the river. Interact to pick a known recipe and make it.
+## A place to prepare food: a campfire, a bedrock mortar, a leaching
+## basin by the river, or a camp stove (the Survey's, at Ostrander Lake:
+## SurveyStove). Interact to pick a known recipe and make it.
 
 ## Must match RecipeData.station.
-@export_enum("campfire", "mortar", "leaching") var station := "campfire"
+@export_enum("campfire", "mortar", "leaching", "stove") var station := "campfire"
 @export var display_name := "Campfire"
 ## Painted art. Without it the station draws the plain placeholder shapes
 ## below. [member frames] side-by-side frames play at [member fps]; the
@@ -125,6 +126,8 @@ func _draw() -> void:
 			_px(-8, -8, 16, 1, Color("d6bd88"))
 			_px(-5, -6, 10, 4, Color("3a86a8"))
 			_px(-5, -6, 10, 1, Color("63b3c6"))
+		"stove":
+			_draw_stove()
 
 
 func _draw_campfire() -> void:
@@ -151,6 +154,33 @@ func _draw_campfire() -> void:
 	# front stones last, over the logs
 	for at: Vector2 in stones.slice(4):
 		_stone(at)
+
+
+## A sheet-iron camp stove on four short legs, a stovepipe with a damper
+## going up out of the back, a pot on the lid and a glow at the firebox door.
+func _draw_stove() -> void:
+	const IRON := Color("4a4a50")
+	const IRON_LIT := Color("6e6e74")
+	const IRON_DARK := Color("2e2e34")
+	# the pipe, behind
+	_px(4, -22, 3, 14, RIM)
+	_px(5, -21, 1, 13, IRON_LIT)
+	_px(6, -21, 1, 13, IRON)
+	_px(4, -16, 3, 1, IRON_DARK)
+	# the box and its legs
+	_px(-8, -9, 17, 8, RIM)
+	_px(-7, -8, 15, 6, IRON)
+	_px(-7, -8, 15, 1, IRON_LIT)
+	_px(-7, -3, 15, 1, IRON_DARK)
+	for x in [-7, 6]:
+		_px(x, -1, 2, 2, RIM)
+	# the firebox door and its glow
+	_px(-5, -6, 5, 3, IRON_DARK)
+	_px(-4, -5, 3, 1, FLAME[2])
+	# a pot on the lid
+	_px(0, -12, 6, 4, RIM)
+	_px(1, -11, 4, 3, Color("8a8a90"))
+	_px(1, -11, 4, 1, Color("b4b4b8"))
 
 
 func _stone(at: Vector2) -> void:

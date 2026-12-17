@@ -58,6 +58,10 @@ const FOOTPRINT := {
 	"rope_hooks": Vector2(6, 6), "iron_board": Vector2(34, 8), "topo_board": Vector2(28, 8),
 	"tent_trunk": Vector2(22, 8), "rescue_litter": Vector2(30, 8), "sar_peg": Vector2(6, 6),
 	"ice_pegs": Vector2(26, 6), "drying_line": Vector2(0, 0),
+	"anvil": Vector2(18, 8), "wall_hammer": Vector2(6, 6), "range_pole": Vector2(6, 6),
+	"glacier_chart": Vector2(28, 8),
+	"candle_lantern": Vector2(6, 6), "canyon_staff": Vector2(6, 6), "smoke_rack": Vector2(26, 8), "dip_net": Vector2(6, 6),
+	"lily_bed": Vector2(20, 6), "sedge_trough": Vector2(50, 10),
 }
 ## How wide the things hung on the cabin wall are.
 const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
@@ -582,6 +586,8 @@ func _draw() -> void:
 		"apple_tree": _draw_apple_tree()
 		"kitchen_garden": _draw_kitchen_garden()
 		"rock_garden": _draw_rock_garden()
+		"lily_bed": _draw_lily_bed()
+		"sedge_trough": _draw_sedge_trough()
 		"redbud": _draw_redbud()
 		"food_pole": _draw_food_pole()
 		"root_cellar": _draw_root_cellar()
@@ -596,6 +602,14 @@ func _draw() -> void:
 		"sar_peg": _draw_sar_peg()
 		"ice_pegs": _draw_ice_pegs()
 		"drying_line": _draw_drying_line()
+		"anvil": _draw_anvil()
+		"wall_hammer": _draw_wall_hammer()
+		"range_pole": _draw_range_pole()
+		"glacier_chart": _draw_glacier_chart()
+		"candle_lantern": _draw_candle_lantern()
+		"canyon_staff": _draw_canyon_staff()
+		"smoke_rack": _draw_smoke_rack()
+		"dip_net": _draw_dip_net()
 	_draw_twinkle()
 
 
@@ -1449,6 +1463,140 @@ func _draw_ice_pegs() -> void:
 			draw_rect(Rect2(2, y, 1, 1), IRON_HI)
 
 
+## Salathé's bench anvil, spiked into an oak round, a piton across its face.
+func _draw_anvil() -> void:
+	_shadow(24, 5)
+	# the stump
+	draw_rect(Rect2(-9, -12, 18, 12).grow(1), INK)
+	draw_rect(Rect2(-9, -12, 18, 12), WOOD)
+	draw_rect(Rect2(-9, -12, 18, 2), WOOD_HI)
+	draw_rect(Rect2(-9, -4, 18, 4), WOOD_DARK)
+	# the anvil: foot, waist, face and horn
+	draw_rect(Rect2(-6, -15, 12, 3).grow(1), INK)
+	draw_rect(Rect2(-3, -19, 6, 4).grow(1), INK)
+	draw_rect(Rect2(-8, -23, 14, 4).grow(1), INK)
+	draw_rect(Rect2(6, -22, 5, 2).grow(1), INK)
+	draw_rect(Rect2(-6, -15, 12, 3), IRON)
+	draw_rect(Rect2(-3, -19, 6, 4), IRON)
+	draw_rect(Rect2(-8, -23, 14, 4), IRON)
+	draw_rect(Rect2(6, -22, 5, 2), IRON)
+	draw_rect(Rect2(-8, -23, 14, 1), IRON_HI)
+	draw_rect(Rect2(6, -22, 5, 1), IRON_HI)
+	# a piton waiting on the face
+	draw_rect(Rect2(-5, -25, 8, 1), STEEL_HI)
+	draw_rect(Rect2(2, -26, 2, 2), STEEL_HI)
+
+
+## Salathé's wall hammer, hung by its cord from a peg on a post.
+func _draw_wall_hammer() -> void:
+	_shadow(10, 4)
+	_post(0, -34, 4)
+	draw_rect(Rect2(2, -30, 4, 2), WOOD_DARK)
+	# the cord loop, the handle and the head
+	draw_line(Vector2(5, -29), Vector2(7, -24), ROPE_RED, 1.0)
+	draw_rect(Rect2(6, -24, 2, 13).grow(1), INK)
+	draw_rect(Rect2(6, -24, 2, 13), WOOD_HI)
+	draw_rect(Rect2(3, -13, 9, 4).grow(1), INK)
+	draw_rect(Rect2(3, -13, 9, 4), IRON)
+	draw_rect(Rect2(3, -13, 9, 1), IRON_HI)
+	draw_rect(Rect2(11, -14, 2, 6), IRON)
+
+
+## Matthes's range pole: red and white bands, a steel shoe.
+func _draw_range_pole() -> void:
+	_shadow(8, 3)
+	draw_rect(Rect2(-1, -58, 3, 58).grow(1), INK)
+	for i in 7:
+		draw_rect(Rect2(-1, -58 + i * 8, 3, 8), ROPE_RED if i % 2 == 0 else PAPER)
+	draw_rect(Rect2(-1, -2, 3, 2), IRON_HI)
+	draw_rect(Rect2(-1, -58, 1, 56), Color(1, 1, 1, 0.25))
+
+
+## Matthes's chart of the range's glaciers on a board under oilcloth.
+func _draw_glacier_chart() -> void:
+	_shadow(30)
+	_post(-10, -34)
+	_post(10, -34)
+	draw_rect(Rect2(-14, -36, 28, 22).grow(1), INK)
+	draw_rect(Rect2(-14, -36, 28, 22), PAPER)
+	draw_rect(Rect2(-14, -36, 28, 1), Color("f0ead8"))
+	# the crest as a pencil line, the glaciers as blue marks under it
+	var crest := PackedVector2Array([Vector2(-12, -22), Vector2(-7, -28), Vector2(-3, -24), Vector2(2, -31), Vector2(6, -26), Vector2(12, -29)])
+	draw_polyline(crest, INK, 1.0)
+	for at: Vector2 in [Vector2(-8, -25), Vector2(-2, -22), Vector2(1, -28), Vector2(5, -24), Vector2(9, -26)]:
+		draw_rect(Rect2(at.x, at.y, 2, 2), WEBBING)
+		draw_rect(Rect2(at.x, at.y, 1, 1), WEBBING_HI)
+	# the title, and the ruled margin for more years
+	draw_rect(Rect2(-11, -34, 14, 1), INK)
+	for y in [-19, -17]:
+		draw_rect(Rect2(-11, y, 22, 1), Color(INK, 0.35))
+
+
+## A punched-tin candle lantern hung from a post.
+func _draw_candle_lantern() -> void:
+	_shadow(10, 4)
+	_post(0, -36, 4)
+	draw_rect(Rect2(2, -34, 6, 2), WOOD_DARK)
+	draw_line(Vector2(7, -32), Vector2(7, -28), IRON, 1.0)
+	draw_rect(Rect2(4, -28, 6, 10).grow(1), INK)
+	draw_rect(Rect2(4, -28, 6, 10), STEEL_HI)
+	draw_rect(Rect2(4, -28, 6, 2), STEEL)
+	# the punched holes, lit
+	for at: Vector2 in [Vector2(5, -24), Vector2(7, -22), Vector2(8, -25), Vector2(6, -20)]:
+		draw_rect(Rect2(at.x, at.y, 1, 1), FLAME_HI)
+
+
+## Muir's alder staff leaning in a forked stake.
+func _draw_canyon_staff() -> void:
+	_shadow(10, 4)
+	_post(-3, -18, 3)
+	draw_line(Vector2(-4, -18), Vector2(-7, -23), WOOD_DARK, 2.0)
+	draw_line(Vector2(-2, -18), Vector2(1, -23), WOOD_DARK, 2.0)
+	draw_line(Vector2(7, 0), Vector2(-3, -46), INK, 4.0)
+	draw_line(Vector2(7, 0), Vector2(-3, -46), WOOD_HI, 2.0)
+	draw_line(Vector2(1, -28), Vector2(-1, -36), WOOD_DARK, 2.0)
+
+
+## Greg's smoke rack: four poles, a willow lattice, trout going gold.
+func _draw_smoke_rack() -> void:
+	_shadow(30, 6)
+	for x in [-12.0, 12.0]:
+		_post(x, -26, 3)
+	draw_rect(Rect2(-14, -26, 28, 2).grow(1), INK)
+	draw_rect(Rect2(-14, -26, 28, 2), WOOD_HI)
+	for x in range(-10, 12, 5):
+		draw_rect(Rect2(x, -25, 1, 8), WOOD_DARK)
+	# split trout hung on the lattice
+	for x in [-9.0, -2.0, 5.0]:
+		draw_rect(Rect2(x, -23, 4, 8).grow(1), INK)
+		draw_rect(Rect2(x, -23, 4, 8), Color("c98a3c"))
+		draw_rect(Rect2(x, -23, 1, 8), Color("e8b860"))
+	# the ring of stones and a thread of smoke
+	for x in [-8.0, -2.0, 4.0]:
+		draw_rect(Rect2(x, -4, 5, 3), GRANITE_SHADE)
+		draw_rect(Rect2(x, -4, 5, 1), GRANITE)
+	draw_rect(Rect2(-1, -10, 2, 4), Color(1, 1, 1, 0.3))
+	draw_rect(Rect2(1, -15, 2, 4), Color(1, 1, 1, 0.2))
+
+
+## Grinnell's dip net and a specimen jar on a peg.
+func _draw_dip_net() -> void:
+	_shadow(10, 4)
+	_post(0, -34, 4)
+	draw_rect(Rect2(2, -28, 5, 2), WOOD_DARK)
+	# the net: a long handle, a hoop, the bag
+	draw_line(Vector2(8, -2), Vector2(8, -40), INK, 3.0)
+	draw_line(Vector2(8, -2), Vector2(8, -40), WOOD_HI, 1.0)
+	draw_arc(Vector2(8, -44), 5.0, 0, TAU, 12, INK, 2.0)
+	draw_arc(Vector2(8, -44), 5.0, 0, TAU, 12, IRON_HI, 1.0)
+	draw_rect(Rect2(5, -44, 6, 6), Color(CANVAS_SHADE, 0.8))
+	# the jar at the foot
+	draw_rect(Rect2(-9, -8, 6, 8).grow(1), INK)
+	draw_rect(Rect2(-9, -8, 6, 8), GLASS)
+	draw_rect(Rect2(-9, -9, 6, 2), IRON_HI)
+	draw_rect(Rect2(-8, -5, 4, 2), PAPER)
+
+
 func _draw_drying_line() -> void:
 	_shadow(10, 4)
 	_post(-22, -40, 4)
@@ -1468,3 +1616,52 @@ func _draw_drying_line() -> void:
 	draw_rect(Rect2(8, -34, 8, 7).grow(1), INK)
 	draw_rect(Rect2(8, -34, 8, 7), Color("b83a3a"))
 	draw_rect(Rect2(10, -31, 1, 1), PAPER)
+
+
+## Leopard lilies (John Muir's, from the meadow work): tall stalks of
+## nodding orange flowers, freckled, in summer; green stalks in spring and
+## seed heads in fall; cut back in winter.
+func _draw_lily_bed() -> void:
+	_shadow(26, 6)
+	if GameClock.season == GameClock.Season.WINTER:
+		for x in [-6, 0, 6]:
+			draw_rect(Rect2(x, -5, 2, 5), BARK)
+		return
+	var orange := Color("e8742a")
+	for stalk: Array in [[-8.0, -38.0], [-2.0, -46.0], [5.0, -40.0], [10.0, -32.0]]:
+		var x: float = stalk[0]
+		var top: float = stalk[1]
+		draw_line(Vector2(x, 0), Vector2(x, top), LEAF_DARK, 2.0)
+		for y in range(int(top) + 8, -4, 7):
+			draw_line(Vector2(x, y), Vector2(x - 4, y - 2), LEAF, 1.0)
+			draw_line(Vector2(x, y + 3), Vector2(x + 4, y + 1), LEAF, 1.0)
+		if GameClock.season == GameClock.Season.SUMMER:
+			for f: Vector2 in [Vector2(-3, 2), Vector2(3, 4)]:
+				var at := Vector2(x, top) + f
+				draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 3)).grow(1), INK)
+				draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 3)), orange)
+				draw_rect(Rect2(at + Vector2(-3, -1), Vector2(1, 2)), orange)
+				draw_rect(Rect2(at + Vector2(3, -1), Vector2(1, 2)), orange)
+				draw_rect(Rect2(at + Vector2(0, 1), Vector2(1, 1)), Color("5a1a10"))
+		elif GameClock.season == GameClock.Season.FALL:
+			draw_rect(Rect2(Vector2(x - 1, top - 2), Vector2(3, 5)), Color("a08a5a"))
+
+
+## Enid Michael's sedge nursery: a wooden trough of wet soil and rows of
+## sedge plugs, with a seed envelope tacked to the end.
+func _draw_sedge_trough() -> void:
+	_shadow(56, 8)
+	draw_rect(Rect2(-26, -14, 52, 14).grow(1), INK)
+	draw_rect(Rect2(-26, -14, 52, 14), WOOD)
+	draw_rect(Rect2(-26, -14, 52, 2), WOOD_HI)
+	draw_rect(Rect2(-24, -12, 48, 4), Color("2e241a"))
+	if GameClock.season != GameClock.Season.WINTER:
+		var green := LEAF if GameClock.season != GameClock.Season.FALL else Color("a8984a")
+		for i in 8:
+			var x := -22 + i * 6
+			for k in 3:
+				draw_line(Vector2(x + k, -11), Vector2(x + (k - 1) * 2, -18 - (i + k) % 3), green, 1.0)
+	draw_rect(Rect2(-26, -6, 52, 1), WOOD_DARK)
+	draw_rect(Rect2(20, -10, 7, 6), PAPER)
+	draw_rect(Rect2(21, -8, 5, 1), INK)
+

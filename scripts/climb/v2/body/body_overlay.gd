@@ -19,6 +19,7 @@ const CALM := Color("eef4ff")
 const STRAINED := Color("f2c46a")
 const BREAKING := Color("f08a4b")
 const CANT := Color("e0584a")
+const LABEL_PLATE := Color(0.08, 0.09, 0.12, 0.72)
 const REACH_NOW := Color(1, 1, 1, 0.46)
 const REACH_SHIFT := Color(1, 1, 1, 0.26)
 const REACH_FAR := Color(1, 1, 1, 0.11)
@@ -149,6 +150,14 @@ func _draw() -> void:
 			lx = clampf(lx, 12.0, maxf(12.0, vp.x - 12.0 - max_w))
 			var max_y := vp.y - (55.0 if sub != "" else 40.0)
 			var ly := clampf(at.y - 6.0 * clampf(z, 0.9, 1.4), 48.0, maxf(48.0, max_y))
+			# A dark plate under the words: amber on gold granite (Nutcracker)
+			# or white on pale (the Apron) could not be read without one.
+			if font:
+				var top := ly - font.get_ascent(13) - 2.0
+				var bottom := ly + (15.0 + font.get_descent(11) if sub != "" else font.get_descent(13)) + 2.0
+				if label == "":
+					top = ly + 15.0 - font.get_ascent(11) - 2.0
+				draw_rect(Rect2(lx - 5.0, top, max_w + 10.0, bottom - top), LABEL_PLATE)
 			if label != "":
 				_text(font, Vector2(lx, ly), label, col, 13)
 			if sub != "":

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tie_sing_survey_cook"
+title = "The Survey's Cook"
+giver = "francois_matthes"
+requires = PackedStringArray("eichorn_apron")
+offered_in = 6
+camps_open = true
+out_of_season = PackedStringArray("The Survey camps go up when the high camps open, in the summer. Come and see me then, and I'll have something to carry.")
+intro = PackedStringArray("Splendid, you're up on the rim. I need a pair of legs that know the way to Ostrander Lake.", "The Survey has a camp there this summer, and its cook is Tie Sing. He has cooked for Survey parties in these mountains for twenty-odd years.", "This came up on the stage for him: a letter from the Chief, our chief geographer, tied to a tin of baking powder. He wrote for the tin a month ago.", "Take the trail south from the Glacier Point Road at Bridalveil Creek, six miles up. Give both to Tie Sing.")
+start_items = {"survey_letter": 1}
+steps = [{"type": "talk", "target": "tie_sing", "place": "ostrander_lake", "spot": "survey_kitchen", "take": {"survey_letter": 1}, "objective": "Carry the Chief's letter to Tie Sing at Ostrander Lake", "reminder": "Ostrander Lake: south off the Glacier Point Road at Bridalveil Creek, six miles up the trail. He'll be under the cook fly.", "done": ["Baking powder. Good. I've made the bread on sourdough alone for three weeks, and it's fine bread, but biscuits want powder.", "And the Chief writes that the Survey moves south in the fall, and he wants a cook who knows the mules. He means me.", "Mr. Matthes sent you six miles with a tin? Then sit down. There's coffee, and supper's at six."]}]
+outro = PackedStringArray()

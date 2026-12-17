@@ -139,6 +139,12 @@ const PIECES: Array[Dictionary] = [
 		"yield": {"item": "dried_apples", "count": 1, "every": 2},
 		"got": "a root cellar dug into the slope, stocked for winter (a bag of dried apples every other day)",
 		"text": "A plank door in the hillside and three steps down into the cool: crocks, a barrel of apples drying on strings, sacks hung off the floor. Bridget Degnan says nobody who keeps a cellar is ever snowbound for long."},
+	{"id": "lily_bed", "name": "Leopard lilies", "quest": "muir_hoofed_locusts", "from": "john_muir", "pos": Vector2(1132, 418),
+		"got": "a clump of leopard lilies by your yard, the kind he kept the sheep off in 1869",
+		"text": "Leopard lilies, orange and freckled, nodding on stalks as high as your shoulder. John Muir says he once stood guard over a garden of them against a whole flock of hungry sheep, and that this clump has nobody to fear."},
+	{"id": "sedge_trough", "name": "Sedge nursery", "quest": "muir_sod_and_sedge", "from": "enid_michael", "pos": Vector2(990, 352),
+		"got": "a nursery trough of sedge plugs to grow on, for the next meadow that needs mending",
+		"text": "A long wooden trough of wet black soil, packed with sedge plugs in rows, and a seed envelope tacked to its end: Carex, Cathedral Lakes. Enid Michael says every meadow you mend makes the next one easier."},
 ]
 
 ## Your gear tent's fittings: the gear tent itself (Wren helps you pitch it
@@ -186,6 +192,30 @@ const GEAR_TENT: Array[Dictionary] = [
 	{"id": "drying_line", "name": "Drying line", "quest": "ansel_high_trip", "from": "ansel_adams", "at": Vector2(150, 62),
 		"got": "a drying line by your gear tent, for wet ropes and wet socks",
 		"text": "A line between two lodgepoles, the way the High Trip strung them at every camp, with clothespins Ansel Adams says he carved on a rest day. Wet rope, wet socks, wet film bag: everything dries on it."},
+	{"id": "anvil", "name": "Salathé's anvil", "quest": "salathe_lost_arrow", "from": "john_salathe", "at": Vector2(-88, 8),
+		"got": "John Salathé's small anvil on an oak stump, by your gear tent",
+		"text": "A bench anvil no longer than your forearm, spiked into an oak round. A diamond with a P in it is stamped in its side: Peninsula Wrought Iron Works. Salathé says a bent piton is straightened, not thrown away."},
+	{"id": "wall_hammer", "name": "Wall hammer", "quest": "salathe_five_days", "from": "john_salathe", "at": Vector2(100, 46),
+		"got": "John Salathé's wall hammer, hung on a post by your gear tent",
+		"text": "A short hammer on a loop of cord, its face mushroomed from five days in the Lost Arrow Chimney. The hickory handle is new. Salathé says the head has been higher than most men."},
+	{"id": "range_pole", "name": "Range pole", "quest": "matthes_inch_a_day", "from": "francois_matthes", "at": Vector2(-66, 44),
+		"got": "a surveyor's range pole from François Matthes, stood by your gear tent",
+		"text": "An eight-foot pole banded red and white, with a steel shoe, marked in feet. Matthes says to sight along it at something every morning: the Maclure moves an inch a day, and you'd never know without a line."},
+	{"id": "candle_lantern", "name": "Miner's candle lantern", "quest": "kochakji_wagon_road", "from": "michael_kochakji", "at": Vector2(-104, 40),
+		"got": "a tin candle lantern on a post by your gear tent, the kind the Tioga miners carried",
+		"text": "A punched-tin candle lantern on a post, new tin made to the old pattern. Michael Kochakji says the real ones stay on Tioga Hill where they lie, and that a candle is enough light to read one letter by."},
+	{"id": "canyon_staff", "name": "Alder staff", "quest": "muir_tuolumne_canyon", "from": "john_muir", "at": Vector2(64, 76),
+		"got": "John Muir's alder staff from Pate Valley, leaning by your gear tent",
+		"text": "A peeled alder staff, worn dark where a hand goes, leaning in a forked stake. Muir cut it at Pate Valley. It has been down the Grand Canyon of the Tuolumne twice: once with him, once with you."},
+	{"id": "smoke_rack", "name": "Smoke rack", "quest": "greg_high_lakes", "from": "greg", "at": Vector2(184, 84),
+		"got": "a smoke rack for trout by your gear tent, knocked together by Greg",
+		"text": "Four green poles and a lattice of willow over a ring of stones, with a few split trout going gold on it. Greg says alder smoke and patience, partner, and mostly patience."},
+	{"id": "dip_net", "name": "Dip net and jar", "quest": "grinnell_silent_shore", "from": "joseph_grinnell", "at": Vector2(18, 72),
+		"got": "Joseph Grinnell's dip net and a specimen jar, on a peg by your gear tent",
+		"text": "A long-handled dip net and a glass jar with a label gummed on: date, place, height, number seen. The jar is empty. Grinnell says to count before you catch, and to put back what you count."},
+	{"id": "glacier_chart", "name": "Glacier chart", "quest": "matthes_little_ice_age", "from": "francois_matthes", "at": Vector2(212, 46),
+		"got": "Matthes's chart of the Sierra's glaciers, pinned to a board by your gear tent",
+		"text": "Every glacier from Sawtooth Ridge to the Palisades, inked small in blue, each with the year Matthes last saw it. Across the top, in his hand: The Little Ice Age. The margin beside Lyell and Maclure is ruled for more years."},
 ]
 
 ## How settled you are: how many homestead things you need to be each kind
@@ -341,6 +371,12 @@ const CABIN: Array[Dictionary] = [
 	{"id": "letter_rack", "name": "Letter rack", "quest": "kochakji_camp_mail", "from": "michael_kochakji", "where": "inside", "pos": Vector2(216, 340),
 		"got": "a letter rack by your door, with a few letters already in it",
 		"text": "A pine letter rack with three slots by the door: IN, OUT, and LATER. Michael Kochakji says LATER always fills up first. There are postcards in it from the camps' crews."},
+	{"id": "patrol_map", "name": "The Army's patrol map", "quest": "hodges_blaze_government", "from": "clare_hodges", "where": "inside", "pos": Vector2(444, 100),
+		"got": "Hodges's copy of the Army's old patrol map, for your cabin wall",
+		"text": "A tracing of the Army's patrol map, Lyell Canyon to Long Meadow, the route inked in and a little T at every blaze. Five pins in it, yours. South and west of Long Meadow the line goes on in pencil for an inch, and stops."},
+	{"id": "blaze_rubbings", "name": "Blaze rubbings", "quest": "hodges_blaze_gap", "from": "clare_hodges", "where": "inside", "pos": Vector2(262, 100),
+		"got": "two charcoal rubbings in one frame, a T blaze and a herder's sheep",
+		"text": "Two rubbings in one pine frame, charcoal on thin paper: on the left the Army's T from above Tenaya Canyon, on the right the herder's sheep from Long Meadow, curl and all. The troopers were sent up here to turn the herders out. Hodges framed the two marks side by side all the same."},
 	{"id": "coat_tree", "name": "Coat tree", "quest": "hodges_patrol_log", "from": "clare_hodges", "where": "inside", "pos": Vector2(128, 336),
 		"got": "a coat tree by your door, with a ranger's slicker on it",
 		"text": "A bentwood coat tree with an old ranger's rubber slicker on it, and room for your own things. Hodges says the patrol log is full of troopers who got rained on. She'd rather you didn't."},
@@ -353,6 +389,21 @@ const CABIN: Array[Dictionary] = [
 	{"id": "mule_bell", "name": "Mule bell", "quest": "clark_guardian_rounds", "from": "galen_clark", "where": "inside", "pos": Vector2(344, 344),
 		"got": "a packer's mule bell on a post by your door, sent down with the last page",
 		"text": "A brass bell on a leather strap, hung from a post by the door. The camp crews sent it down the trail with the last of the pages, and Galen Clark passed it on. Ring it when you're home, the packers say, so the camp knows."},
+	# Tie Sing's kitchen (TieSingKitchen): Matthes's field sheet of the way
+	# there, Tie Sing's sourdough, and a cloth for the table.
+	{"id": "rim_field_sheet", "name": "Survey field sheet", "quest": "tie_sing_survey_cook", "from": "francois_matthes", "where": "inside", "pos": Vector2(436, 252),
+		"got": "François Matthes's plane-table sheet of the south rim, for your writing desk",
+		"text": "A plane-table sheet in Matthes's fine pencil: the Glacier Point Road, Bridalveil Creek, the trail up to Ostrander Lake, and a small square by the lake marked COOK. Contours every fifty feet. He can't help it."},
+	{"id": "sourdough_crock", "name": "Sourdough crock", "quest": "tie_sing_bread", "from": "tie_sing", "where": "inside", "pos": Vector2(304, 124),
+		"yield": {"item": "survey_rolls", "count": 2, "every": 2},
+		"got": "a crock of Tie Sing's sourdough starter for your hearth (2 Survey rolls every other morning)",
+		"text": "A brown stoneware crock with a cloth tied over it, kept warm by the hearth. Tie Sing's starter has fed Survey camps from one end of the Sierra to the other. Feed it and it feeds you."},
+	{"id": "linen_cloth", "name": "White linen tablecloth", "quest": "tie_sing_white_linen", "from": "tie_sing", "where": "inside", "pos": Vector2(296, 251),
+		"got": "a white linen tablecloth for your table, from the Survey's kitchen",
+		"text": "A white linen cloth on your table, ironed flat, the creases square. Tie Sing laid one like it on the granite of Taft Point. A clean cloth, he says, and people sit up straighter."},
+	{"id": "photo_plates", "name": "Photo point plates", "quest": "enid_meadow_remembers", "from": "enid_michael", "where": "inside", "pos": Vector2(604, 214),
+		"got": "two framed plates from the photo point below Cathedral Lakes: the gully as you found it, and the meadow now",
+		"text": "Two photographs in one frame on a little stand, taken from the same stake a year apart. On the left, a gully and bare dust. On the right, the same ground, green to the edges and in flower. Enid Michael wrote under them: Same stake, same angle."},
 ]
 
 ## How many kinds of thing the camp chest holds, and how many more once the
@@ -367,6 +418,7 @@ const YARD_CLEAR := {
 	"apple_tree": Rect2(-34, -24, 68, 44), "kitchen_garden": Rect2(-52, -44, 104, 76),
 	"rock_garden": Rect2(-40, -26, 80, 40), "redbud": Rect2(-24, -18, 48, 36),
 	"food_pole": Rect2(-40, -20, 80, 44), "root_cellar": Rect2(-60, -40, 120, 72),
+	"lily_bed": Rect2(-24, -40, 48, 52), "sedge_trough": Rect2(-34, -20, 68, 34),
 }
 ## James Lamon's note, tacked up in the empty cabin on your first day: what
 ## the place is for, and how you come to belong to it.

@@ -45,6 +45,7 @@ const SHORT := {
 	"clark_guardian_rounds": "the pages left at the five camps",
 	"ansel_muir_trail": "the John Muir Trail mailed to Washington, unsigned",
 	"hodges_through_hike": "the walker on Donohue Pass at sunrise",
+	"hodges_blaze_gap": "the rubbing taken at the old blaze on Snow Creek",
 }
 ## In GATHERING, where the narrator names the Native keepers you've met.
 const NATIVE_KEEPERS := "native_keepers"
@@ -74,6 +75,7 @@ const GATHERING := [
 	["francois_matthes", "Rivers, glaciers, and now you. Every era leaves a careful mark on the Valley."],
 	["arthur_bellamy", "Every train I ever signed for brought something the Valley needed. Turns out the best arrival walked in on foot."],
 	["marit_solberg", "Kick, and glide. I said it to you once at Badger Pass. You were listening the whole time, weren't you?"],
+	["dara_whitlow", "I turned my headlamp off to come in. Old habit. I wanted to see it the way the dark sees it."],
 	["cobble", "Fourteen years I held that torch for Megatron. Then I handed it to you. Best trade I ever made, and I've traded for a lot of King Cobra."],
 	["nic_fiore", "Where do the beginners ski? I asked that in 1947. Now I know: they start anywhere, and some of them end up here."],
 	["joseph_grinnell", "Date, place, height, and who was there. You'll want to write this one down."],

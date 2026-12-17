@@ -28,10 +28,12 @@ static func reset() -> void:
 	Vistas.start_new_game()
 	Challenges.start_new_game()
 	RockNotes.start_new_game()
+	Blazes.start_new_game()
 	MapFog.start_new_game()
 	WallBooty.start_new_game()
 	Festivals.start_new_game()
 	Stewardship.start_new_game()
+	Restoration.start_new_game()
 	Achievements.start_new_game()
 	Camp.start_new_game()
 	HighSierraStory.start_new_game()
@@ -47,6 +49,7 @@ static func reset() -> void:
 	Lessons.start_new_game()
 	Echoes.start_new_game()
 	Calendar.start_new_game()
+	Stargazing.start_new_game()
 	Crow.paper_day = ""
 	Warmth.warm_until = -1
 	HuffParty.paper_day = ""

@@ -448,12 +448,24 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 	var step := QuestLog.current_step(quest)
 	if step.is_empty() or QuestLog.is_step_done(step):
 		return _quest_spot(region, quest_id)
+	# a round of things to go and see (QuestSights): the next one, if it's here
+	var sight := QuestSights.next_in_round(str(step.get("ability", "")))
+	if not sight.is_empty():
+		var seen_from := _named(region, str(sight.node)) if sight.has("node") and region.region_id == str(sight.region) else null
+		if seen_from:
+			return region.to_local(seen_from.global_position)
+		return Vector2.INF
 	# a step that names its spot (a node in its "place")
 	if str(step.get("spot", "")) != "" and region.region_id == str(step.get("place", "")):
 		var node := _named(region, str(step.spot))
 		if node:
 			return region.to_local(node.global_position)
 	match str(step.get("type", "")):
+		"restored":
+			# the photo point at the site, where you see how it's coming back
+			var site := Restoration.get_site(str(step.get("site", "")))
+			if not site.is_empty() and site.region == region.region_id:
+				return site.layout.photo_point
 		"work":
 			# the next job of the run not yet done
 			var work := Stewardship.next_work_step(quest)

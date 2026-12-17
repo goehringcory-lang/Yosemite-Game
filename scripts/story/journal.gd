@@ -755,6 +755,7 @@ func _journal_page() -> void:
 	_trail_stories()
 	_happenings_seen()
 	_rescue_log()
+	_night_sky()
 	# what's on when, as far as you've heard (Calendar)
 	_begin_chapter("Calendar")
 	_calendar()
@@ -1443,6 +1444,26 @@ func _photographs() -> void:
 		"print" if Photos.album.size() == 1 else "prints", keys], DIM)
 
 
+## The night sky (Stargazing): programs you've been to, what Dara told you
+## on the field, and the sky readings, by place.
+func _night_sky() -> void:
+	if Stargazing.attended == 0 and Stargazing.readings.is_empty() and not QuestLog.active.has("dara_dark_sky"):
+		return
+	_heading("Night sky: %d %s" % [Stargazing.attended, "program" if Stargazing.attended == 1 else "programs"])
+	if Stargazing.attended == 0:
+		_line("Dara Whitlow's program meets at the Welcome Center at 9 PM, mid-spring to mid-fall.", DIM)
+	for text: String in Stargazing.lore_heard:
+		_check_line(true, text, Color(0.75, 0.85, 1.0))
+	var lines := Stargazing.journal_lines()
+	if lines.is_empty() and not QuestLog.active.has("dara_dark_sky") and not QuestLog.is_completed("dara_dark_sky"):
+		return
+	_line("Sky readings (mag/arcsec², higher is darker; 22 is a pristine sky):", DIM)
+	for site: String in Stargazing.SITES:
+		var done := Stargazing.readings.has(site) or Stewardship.is_done(site)
+		var mag: float = float(Stargazing.readings[site].mag) if Stargazing.readings.has(site) else float(Stargazing.SITES[site].base)
+		_check_line(done, Stargazing.reading_line(site, mag) if done else "%s: not yet read" % Stargazing.SITES[site].name, Color(0.6, 1.0, 0.65))
+
+
 ## Everyone you've helped on a rescue call (Rescues), newest first.
 func _rescue_log() -> void:
 	if not Rescues.on_team() and Rescues.count() == 0:
@@ -2062,6 +2083,7 @@ func _logbook_page() -> void:
 	_high_sierra_camps()
 	_registers()
 	_rock_notes()
+	_blazes()
 	_finds()
 	_begin_chapter("Views")
 	_vistas_seen()
@@ -2200,6 +2222,21 @@ func _rock_notes() -> void:
 			var kind: Dictionary = RockNotes.KINDS.get(str(note.kind), {})
 			_check_line(true, "%s · %s · %s" % [note.title, kind.get("name", ""), _area_name(note.region)], DONE)
 			_sub(str(note.text))
+
+
+## Old marks on trees (Blazes): each one looked at, with what it says. The
+## page only opens once you've found one or Hodges has asked you to look.
+func _blazes() -> void:
+	if Blazes.count() == 0 and not QuestLog.active.has(Blazes.FIRST) and not QuestLog.is_completed(Blazes.FIRST):
+		return
+	_heading("Blazes: %d of %d" % [Blazes.count(), Blazes.total()])
+	if Blazes.count() == 0:
+		_line("A T cut in the bark at a rider's eye height, the edges grown over. Look along the old trails, a little off the new ones.", DIM)
+		return
+	for blaze: Dictionary in Blazes.all():
+		if Blazes.is_found(blaze.id):
+			_check_line(true, "%s · %s · %s" % [blaze.title, Blazes.KINDS[str(blaze.kind)].name, _area_name(blaze.region)], DONE)
+			_sub(Blazes.text_of(blaze))
 
 
 ## The Happenings you've seen through (Happenings), area by area: the

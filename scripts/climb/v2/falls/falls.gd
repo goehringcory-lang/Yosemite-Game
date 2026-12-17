@@ -76,7 +76,9 @@ func causes(move: V2Move) -> Dictionary:
 	# Wet rock: friction goes first. Smears and slopers skate, small edges
 	# grease off; jugs, horns and jams barely care. So a wet day is harder
 	# where the climbing leans on friction, not a slip on every move.
-	if h:
+	# Not on snow or ice: an axe placement and crampon points don't care that
+	# the day is damp (the glacier took a hundred falls on a rainy day).
+	if h and not h.has_tag("axe"):
 		var wet := session.mods.wet
 		if not session.wall.zones_at(h.pos, &"wet").is_empty():
 			wet = maxf(wet, T.WET_ZONE)
@@ -484,6 +486,10 @@ func danger_here() -> StringName:
 func geo_danger() -> StringName:
 	if _is_top_rope():
 		return &""
+	# Nothing to place and nothing expected (the Lyell Glacier: the rope is
+	# for crevasses): the partner doesn't nag for gear that can't exist.
+	if session.wall and bool(session.wall.info.get("unprotected", false)):
+		return &""
 	var from := session.pose.tie_in()
 	var geo := session.sys.rope.fall_geometry(from)
 	var low := from.y - geo.length_m
@@ -609,7 +615,8 @@ static func _mark_highlights(rows: Array[Dictionary]) -> void:
 	rows[best].highlight = true
 
 
-## The rack name for a piece ("#1", "Nut", "Bolt").
+## The name for a piece as it reads inside a sentence ("Cam #1", "old pin",
+## "bolt", "slung horn"): the partner says "The old pin ripped", not "The Pin".
 func piece_name(p: V2Piece) -> String:
 	if p == null:
 		return ""
@@ -620,7 +627,7 @@ func piece_name(p: V2Piece) -> String:
 		if not it.is_empty():
 			return str(it.get("name", p.gear_id))
 		return p.gear_id
-	return String(p.kind).capitalize()
+	return "old pin" if p.kind == &"pin" else String(p.kind)
 
 
 ## Who's on belay: the giver of the route's partner quest, or "" (the

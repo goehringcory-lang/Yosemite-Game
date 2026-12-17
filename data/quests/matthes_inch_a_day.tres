@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "matthes_inch_a_day"
+title = "An Inch a Day"
+giver = "francois_matthes"
+requires = PackedStringArray("muir_glacier", "matthes_reading_ice")
+offered_in = 6
+out_of_season = PackedStringArray("The glaciers are under snow until summer, and so is the road to them. Come back when the Tioga Road is open.")
+intro = PackedStringArray("You have stood on the Lyell ice. Splendid! Then you can settle something for me that a plane table cannot.", "In 1872 Mr. Muir drove a line of stakes across the little glacier on Mount Maclure and proved that it moves. I want that line sighted again, with care.", "First ask Mr. Muir how he set his stakes. Then go up with axe and crampons and sight along the line yourself.")
+steps = [{"type": "talk", "target": "john_muir", "objective": "Ask John Muir how he staked the Maclure Glacier", "reminder": "Mr. Muir is at Tuolumne Meadows. Ask him about his stakes before you go up.", "done": ["My stakes! Five of them, set in a straight line across the Maclure ice on the twenty-first of August, 1872.", "Forty-six days later I sighted back along them, and the line had bent like a bow! The middle had gone forty-seven inches downhill, and the stake by the bank not a foot.", "An inch a day, flowing like a river with all the time in the world. Go and stand where the line ran. The climbers' path from the tarn under Donohue Pass will take you to the ice."]}, {"type": "unlocked", "ability": "maclure_line_sighted", "place": "donohue_pass", "spot": "MaclureSign", "objective": "Sight along Muir's line on the Maclure Glacier (ice axe and crampons)", "reminder": "Up Lyell Canyon to the tarn below Donohue Pass, then west under Mount Maclure. Carry your axe and crampons, and take care on the ice.", "done": ["You found the line? And the cracks in the ice bent downhill in the middle, like a drawn bow. Precisely as Mr. Muir's stakes bent.", "Then the Maclure is alive, at the same inch a day. That is a measurement, not a story. I shall enter it with the date."]}]
+outro = PackedStringArray("Now here is what troubles me. That ice lies against a moraine as fresh as a gravel heap. No lichen on it, no soil, not one tree.", "A glacier ten thousand years old should not have a new moraine. I must think about that, and then I will want your legs again.", "I have stood one of my range poles by your gear tent: red and white, marked in feet. Sight along it at something every morning. It keeps the eye honest.")

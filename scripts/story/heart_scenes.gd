@@ -970,6 +970,42 @@ const SCENES := {
 			"saved": "Survey rations from the hut, set aside for a colleague.",
 		},
 	},
+	"tie_sing": {
+		3: {
+			"lines": [
+				"The first Survey camp I cooked for, the men ate standing up out of the pot. I put up a table the next morning.",
+				"They laughed. Then they sat down. A man who sits down to supper sleeps better, and maps better the next day.",
+				"That's all a cook is up here: the reason a hard day ends like a day and not like a march.",
+			],
+			"ask": "What's the best meal you've had on the trail?",
+			"options": ["Something hot after dark", "Something I carried far", "Anything somebody else cooked"],
+			"replies": [
+				"Hot after dark is half of it. The other half is somebody saying sit down.",
+				"Then you know what food weighs. The good cooks up here all learned it on their own backs.",
+				"Honest answer. I'll remember it next time you're at my table.",
+			],
+			"end": "Here. Rolls from this morning. They won't last the week, so don't save them.",
+			"gift": {"survey_rolls": 2},
+		},
+		5: {
+			"lines": [
+				"The Survey named a peak for me, south of here on the boundary. The surveyors put it on the map while I was cooking their supper.",
+				"I've stood under it. It's a fine, plain mountain. It doesn't care who's cooking.",
+				"But a name on a map stays put. Some years that has mattered more to me than I'll say at a supper table.",
+			],
+			"ask": "What would you want your name on, if you could choose?",
+			"options": ["A peak", "A trail", "Nothing at all"],
+			"replies": [
+				"Then climb a lot of them, and somebody will notice.",
+				"A trail gets walked every summer. That's a good choice. Better than a peak.",
+				"Then do the work and let other people do the naming. That's how mine happened.",
+			],
+			"end": "When I've a pudding to spare, I'll keep it back for you. Cook's privilege.",
+			"gift": {"plum_pudding": 1},
+			"saves": ["plum_pudding", "survey_rolls"],
+			"saved": "Kept back from the Survey's supper. Cook's privilege.",
+		},
+	},
 	"arthur_bellamy": {
 		3: {
 			"lines": [
@@ -1112,6 +1148,42 @@ const SCENES := {
 			"gift": {"king_cobra": 1},
 			"saves": ["king_cobra", "beef_jerky", "trail_mix"],
 			"saved": "Pulled it out of the creek for you. Still cold.",
+		},
+	},
+	"dara_whitlow": {
+		3: {
+			"lines": [
+				"I grew up in Fresno. You could count the stars on two hands. I thought that was what the sky was.",
+				"First time I camped up here I was eleven. I woke up at two in the morning and thought the sky was on fire.",
+				"It was only the Milky Way. I've been chasing that night ever since.",
+			],
+			"ask": "What did you see first, the first time you really looked up?",
+			"options": ["The Milky Way", "A shooting star", "Too many to count"],
+			"replies": [
+				"Me too. Nobody forgets that band, the first time.",
+				"Then you got lucky early. Most people wait years for a good one.",
+				"That's the right answer. Keep not counting.",
+			],
+			"end": "Here. My spare thermos tea. Night shift rule: always carry two.",
+			"gift": {"yerba_buena_tea": 1, "chocolate_bar": 1},
+		},
+		5: {
+			"lines": [
+				"Some nights after the group's gone, I lie down on the infield and just look. No laser, no talk.",
+				"The school kids play ball there all day. They don't know the sky over second base is the best in the Valley.",
+				"I'd like them to grow up with it still dark. That's the whole reason I take the readings.",
+			],
+			"ask": "What would you tell a kid about the dark?",
+			"options": ["It's not scary", "It's worth saving", "Just look up"],
+			"replies": [
+				"Right. The dark's where the stars live. Nothing in it but owls and us.",
+				"Yes. Lights get switched on one at a time. They can get switched off the same way.",
+				"Ha. That's my whole program in two words. You could run it.",
+			],
+			"end": "I'll keep a thermos for you on program nights. Come find me on the field.",
+			"gift": {"yerba_buena_tea": 1},
+			"saves": ["yerba_buena_tea", "chocolate_bar"],
+			"saved": "Saved you a cup from the field thermos. Still warm, almost.",
 		},
 	},
 	"joseph_grinnell": {

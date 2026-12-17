@@ -13,7 +13,10 @@ them in `effort_overlay.gd`. Test: `tests/climb_v2_effort_test.tscn`. Pictures:
   never makes moves cost more": fear is priced from the rope's geometry, not
   from pump. It counts the metres you've climbed past a chance to protect
   (a bolt, pin, slingable horn, or crack your rack fits:
-  `WallCheck.protection_heights`) above the highest clipped piece you trust.
+  `WallCheck.protection_chances`) above the highest clipped piece you trust.
+  "Your rack fits" is literal: a crack counts only where a cam or nut still
+  on the harness sits well (`TradGear.rack_fits`), and a bolt, pin or horn
+  only while a draw or sling is left. A leader out of gear climbs on calm.
   Blank rock the route gives you (Snake Dike between bolts) never counts;
   skipping gear does. Calm for 2 m past the chance (+0.5 m a grade under 3),
   then full fear over 2.5 m + a quarter of the pitch's `runout`. A piece the

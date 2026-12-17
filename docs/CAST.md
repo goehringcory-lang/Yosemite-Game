@@ -58,13 +58,17 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 | **George Anderson** | d. 1884 | Happy Isles | Anderson's eyebolt |
 | **Royal Robbins** | 1935–2017 | The Ahwahnee | Belay device, 2 cams, 2 quickdraws |
 | **Lucy Telles** ✦ | c. 1885–1955 | Yosemite Museum | Acorn cakes, a Register entry |
-| **John Salathé** | 1899–1992 | Camp 4 | 2 cams (hard steel) |
+| **John Salathé** | 1899–1992 | Camp 4 | 2 cams (hard steel); a cam and his anvil (The Lost Arrow); a cam and his wall hammer (Five Days in the Chimney) |
 | **Warren Harding** | 1924–2002 | El Capitan Meadow | Aiders, haul bag |
 | **Beverly Johnson** | 1947–1994 | El Capitan Meadow | 2 ascenders, portaledge |
 | **Maria Lebrado (Totuya)** ✦ | c. 1840–1931 | The meadow by the Ahwahnee | A Register entry |
 | **John Muir** | 1838–1914 | Cathedral Lakes trailhead | Ice axe, crampons, pine nuts, dry crusts recipe |
 | **Carrie Bethel** ✦ | 1898–1974 | Soda Springs | Pine nuts |
+| **François Matthes** | 1874–1948 | The Geology Hut, Glacier Point | A survey map, cheddar and jerky; a range pole (An Inch a Day); his glacier chart and a Register page (The Little Ice Age) |
 | **Nic Fiore** | c. 1920–2009 | Badger Pass, by the Eagle chair | Chocolate, a Register page (winter, after Marit gives you skis) |
+| **Tie Sing** | d. 1918 | The Survey camp, Ostrander Lake (summer and early fall) | The plum pudding and camp apple pie recipes, a sourdough crock, a linen tablecloth, the Survey's stove (Tie Sing's kitchen) |
+
+Tie Sing (the U.S. Geological Survey's camp cook) is the first Chinese American in the cast. He speaks plain standard English with no dialect, and his portrayal should be read by Chinese American community historians before release (see "Before release"). His look follows photographs of his era: a dark felt hat, a white shirt and dark vest, a cook's apron, and a loaf.
 
 Dates marked blank are unconfirmed. Every character's `sources` field lists what to verify. Royal Robbins (2017) and Nic Fiore (2009) died recently, so confirm their portrayals with their families, following the living and recently deceased rule in STORY.md.
 
@@ -82,9 +86,15 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 
 **Firefall Slab** is an invented route too: a stand-in for the many bolted friction climbs on the lower Glacier Point Apron, named for the Firefall that poured from the cliff above.
 
+### Yosemite Conservancy
+
+- **Dara Whitlow** (2020s, invented, `data/characters/staff/dara_whitlow.tres`), a Conservancy naturalist. She keeps the Valley Welcome Center by day (from 1 PM out front) and leads the night sky program after dark: 9 PM at the Welcome Center, the walk to the Valley School field in Ahwahnee Meadow, the telescopes until 11 (`AstronomyProgram`, `Stargazing`). She walks as a Traveler, not from a story overlay (`QuestTarget.COUNTER_PEOPLE` names her area for the map). Quests: *Look Up* (attend a program; red headlamp filter) and *Darker Than You Think* (five sky-quality readings; the green laser and a planisphere). Everyday talk, 3- and 5-heart scenes (a Fresno childhood with ten stars; lying on the infield after the group's gone), loves yerba buena tea and chocolate, a seat at the Guardian's supper and a line in the mirror scene. Voice: unhurried, turns numbers into time and distance, "please" on light etiquette, never "amazing". Sources: the Conservancy's Yosemite Valley Stargazing program (Welcome Center, 9 to 11 PM), NPS Night Skies and Yosemite's dark night sky pages.
+
 ### Visitors
 
 Visitors are everyday people from each era who wander the trails and roads: a stagecoach couple at Wawona (1880s), a railroad passenger at El Portal (1910s), a motorist (1920s), a CCC worker and an angler (1930s), a camper (1950s), a Camp 4 climber, a climber in the Mountain Shop, and a backpacker (1970s), a landscape painter (1900s) at Glacier Point, and around Curry Village a tourist (1930s), a Pavilion cook, a ranger-naturalist, and a shopper in the store (1950s).
+
+The night sky program brings five present-day stargazers (`data/characters/visitors/stargazer_*.tres`): Robin Castellano and her daughter Lily, Desmond Price (an amateur astronomer with his own scope), Sam Okoye (on honeymoon) and Marjorie Hale (a retired teacher). They walk as Travelers with Dara Whitlow on program nights.
 
 They're the **only** people in the game who aren't historical figures. So they:
 - never give quests or appear in the Register (`visitor = true`),
@@ -120,7 +130,12 @@ Talking to a visitor gets one random line.
 | Glacier Point Apron | yosemite_valley · `apron_base` | the Apron climb |
 | Firefall Slab | curry_village · `apron_trailhead` | Wren Alvarez; the Firefall Slab climb. The lost rental shoes lie out front of the upper tent cabins. |
 | Glacier Point | glacier_point | McCauley, Enid Michael (at Sentinel Dome, once the Apron is climbed; before that she's in the Museum's garden in Yosemite Village), a painter |
+| Ostrander Lake (the Survey camp) | ostrander_lake · `survey_kitchen`, `survey_fire`, `survey_tent` | Tie Sing (while the high camps are open), the Survey's kitchen and stove |
+| Taft Point (the plane table) | taft_point · `plane_table` | François Matthes at his plane table, only while Tie Sing's lunch is on its way to him |
 | Tuolumne Meadows | tuolumne_meadows | Muir, Carrie Bethel, a backpacker; Cathedral Peak, Lyell Glacier |
+| Yosemite Point | yosemite_point · `YosemitePointSign` | The railing above the Lost Arrow (Salathé's *The Lost Arrow*) |
+| The Maclure Glacier | donohue_pass · `MaclureSign` | Muir's stake line (Matthes's *An Inch a Day*; ice axe and crampons) |
+| Dana Meadows, Upper Gaylor Lake, Mono Pass | tioga_pass · `DanaMeadowsSign`, gaylor_lakes · `UpperGaylorSign`, mono_pass · `MonoPassSign` | The old ice's work (Matthes's *The Little Ice Age*, in any order) |
 | El Portal railyard | el_portal · `railroad` | The Model A axle and Degnan's sack of flour (pickups), a railroad passenger |
 | Wawona Hotel | wawona · `wawona_hotel` | The stagecoach couple |
 | Mariposa Grove | wawona · `grizzly_giant` | A sequoia cone at the foot of the Grizzly Giant (pickup, for Clark's *The Big Trees*) |
@@ -251,7 +266,13 @@ Field table ...... Enid Michael, Moonbow and High Water .. food in the camp ches
 String lights .... Jennie Curry, Let the Fire Fall ....... lit at night; +3 stamina at every climbing rest
 Workbench ........ Lamon, After the Flood, Before the Snow +15% barter value with climbers and outfitters
 Hearth kettle .... Ansel Adams, Fire on the Granite ...... pour a free mug of spiced wassail each morning
+Leopard lilies ... Muir, Hoofed Locusts .................. the lilies he kept the sheep off in 1869
+Sedge nursery .... Enid Michael (via Muir), Sod and Sedge  sedge plugs grown on for the next meadow
 ```
+
+In the cabin (`Camp.CABIN`), from Tie Sing's kitchen: Matthes's **Survey field sheet** of the south rim, tacked to your writing desk (The Survey's Cook); Tie Sing's **sourdough crock** by the hearth, 2 Survey rolls every other morning (Bread at Eight Thousand Feet); a **white linen tablecloth** on your table (White Linen on the Rim).
+
+Inside the cabin, Enid Michael's *What the Meadow Remembers* leaves the photo point plates (`Camp.CABIN`): the gully as you found it and the meadow come back, from the same stake.
 
 Every main-line quest from Firefall Slab on also leaves a keepsake on the shelf (`Camp.KEEPSAKES`).
 
@@ -309,10 +330,20 @@ After the Apron:
   McCauley: The Fall of Fire ...... ask Curry about the Firefall → 2 bread, Register entry
   Enid Michael: Leave Some Behind . 2 wild mint → elderberry sauce, toasted toyon, manzanita cider recipes
   Hodges: Mounted Patrol .......... check on Anderson and Michael → 2 quickdraws
+After Hard Steel (up the gear ladder; `tests/gear_ladder_chains_test.tscn`):
+  John Salathé: The Lost Arrow .... walk up the Yosemite Falls Trail and look down on the Lost Arrow from
+                                    Yosemite Point; he tells his solo try of 1946; Dick Leonard tells of the
+                                    rope thrown over the tip that Labor Day; report back
+                                    → a cam, Salathé's anvil for your gear tent
 After Nutcracker (the classics off the ladder):
   Bestor Robinson: The Long Way Up  food, climb the Royal Arches (5.7 A0, 16 pitches), tell him → cheese, dried apples
   Anderson: The Top of the Dome ... climb Snake Dike (5.7 R), tell him about the summit → pilot bread
   Robbins: Old Iron ............... show him Anderson's eyebolt, ask Harding about bolts, report back → wall food
+After Astroman (you carry ascenders and a portaledge):
+  John Salathé: Five Days in the Chimney  (after The Lost Arrow) show him food worth 60 energy, packed for
+                                    five days; Royal Robbins tells how the Salathé Wall got its name (1961);
+                                    sit with Salathé at the Camp 4 fire (7 to 10 PM) for the five days of 1947
+                                    → a cam, his wall hammer for your gear tent, a Register page
 After the Nose (Tuolumne open):
   Beverly Johnson: Ten Days Alone . 4 pine nuts from the high country, pack 60 energy → apricots, chocolate
   Ansel Adams: High Country Light . ask Muir, climb to the Lyell Glacier, report back → trail mix, cheese
@@ -322,6 +353,50 @@ After Tuolumne (Muir's glacier first):
   Muir: Above the Clouds .......... (summer and fall; after Cathedral Peak and Anderson's Cables) a night at
                                     Little Yosemite Valley, on top of Half Dome before 10 AM: the Valley under
                                     cloud and your shadow in a glory; tell him → 3 dry crusts, 2 wild mint
+After the Lyell Glacier (you carry an ice axe and crampons; summer and fall):
+  François Matthes: An Inch a Day . (after Reading the Ice) ask Muir how he staked the Maclure Glacier in 1872;
+                                    sight along the line on the Maclure ice, under Donohue Pass, with ice axe
+                                    and crampons in your gear bag; report back → a range pole for your gear tent
+  François Matthes: The Little Ice Age  (after An Inch a Day) see what has grown on the old ice's work at the
+                                    kettle ponds in Dana Meadows (Tioga Pass), Upper Gaylor Lake and Mono Pass,
+                                    in any order; report back → his glacier chart for your gear tent, a Register page
+The summer High Sierra (offered in summer; `tests/summer_high_sierra_test.tscn`; STORY.md, "The summer High Sierra"):
+  Michael Kochakji: No Such Address  (after General Delivery) find the Great Sierra Mine's stone cabin above
+                                    Gaylor Lakes; report back → a quickdraw from the hiker box
+  Michael Kochakji: The Road Silver Built  (after that and The First Night Out) the old grade at Tioga Pass, the
+                                    Golden Crown cabins at Mono Pass, the old road at White Wolf, and a night
+                                    at May Lake, in any order → 3 pilot bread, 2 jerky, a candle lantern
+                                    for your gear tent, a Register page
+  John Muir: The Great Tuolumne Cañon  (after The Valley Under the Water and The First Night Out) pack 90 energy;
+                                    Waterwheel Falls, a night in the canyon, Pate Valley, out at White Wolf;
+                                    then stand on O'Shaughnessy Dam → 6 dry crusts, his alder staff, a Register page
+  Greg: Fish Where There Weren't Any  (after Tight Lines and The First Night Out) Ten Lakes, McGee Lake,
+                                    Sunrise Lakes and Ostrander Lake with a night out; 2 brook trout
+                                    → Smoked Trout recipes, 3 smoked trout, a smoke rack
+  Joseph Grinnell: The Silent Shore  (after Greg's lakes and The Field Notebook) the frogs at the tarn under
+                                    Sunrise Mountain; tell Greg; report back → his dip net, a Register page
+Ranger Hodges's blaze line (summer only; `Blazes`, `tests/blazes_test.tscn`):
+  Hodges: The Government Blaze .... (after The Patrol Log and Leave No Trace) find the five T blazes on the
+                                    Army's patrol map: two up Lyell Canyon, Fletcher Creek, Echo Creek, Long
+                                    Meadow → the Army's patrol map on your cabin wall, Register page
+  Hodges: Two Kinds of Tree ....... the herders' carvings on lodgepoles at Fletcher Creek, Echo Creek and
+                                    Long Meadow → paper and charcoal (rubbings), Register page
+  Hodges: Where the Map Stops ..... the three blazes past the end of the map (Clouds Rest, down Snow Creek
+                                    to the rim) and a night out on the line → the old patrol drawn on the
+                                    park map, boards at the ranger station and Wawona, framed rubbings,
+                                    Register page, a Guardian sighting
+The meadow below Cathedral Lakes (after Cassiope; `Restoration`, docs/RESTORATION.md):
+  Muir: Hoofed Locusts ............ (summer) ask Enid Michael at Sentinel Dome how to mend a meadow; plug
+                                    the gully the sheep started in 3 places, fill the old stock rut
+                                    → leopard lilies for your yard, Register page
+  Muir: Sod and Sedge ............. (summer and fall; after Hoofed Locusts) pull 6 lodgepole seedlings,
+                                    plant 5 rows of sedge plugs, camp by the lakes and read the water at
+                                    first light, seed 4 bare patches, rope 3 shortcuts → sedge nursery;
+                                    the meadow's clock starts
+  Enid Michael: What the Meadow Remembers .. (unhurried; after Sod and Sedge) come back to the photo point
+                                    for the sedge (next Summer 18), the flowers (Summer 24) and the thriving
+                                    meadow (Fall 4), then sketch the upswept moonwort that grows only there
+                                    → photo point plates for your cabin, Register page
 The seasons, the hours, and the hubs past the Valley:
   Clark: The Big Trees ............ (after Swan Slab) a sequoia cone from the Grizzly Giant,
                                     Mariposa Grove at Wawona → pilot bread, apricots
@@ -334,6 +409,12 @@ The seasons, the hours, and the hubs past the Valley:
   Chef Marchand: The Chef's Larder  (spring and summer; after The Guardian's Register) 4 wild strawberries,
                                     2 wild mint, then meet him at the old oak on the Tea Lawn
                                     → he shows you the carved face in its bark, 2 bread pudding
+The night sky (Dara Whitlow, Yosemite Conservancy; mid-spring to mid-fall; `tests/stargazing_test.tscn`):
+  Dara Whitlow: Look Up ............ join the 9 PM night sky program and look through a telescope on the
+                                     Valley School field → red headlamp filter (gear)
+  Dara Whitlow: Darker Than You Think .. (after Look Up) five sky-quality readings at night, clear sky, moon
+                                     down or thin: Village, Glacier Point, Ostrander Lake, Tuolumne, Vogelsang;
+                                     bring them to the field during a program → green laser pointer (gear), planisphere, keep the meter
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring
                                           runoff with Hodges, witness the full-moon moonbow at Lower Yosemite Fall
@@ -347,11 +428,47 @@ Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Ansel Adams: Fire on the Granite, Feast in the Hall .. (winter only; after Monolith) 3 rose hips, deliver to
                                           Chef Marchand for Bracebridge Dinner, watch Horsetail Fall glow in late winter
                                           → Bracebridge Spiced Wassail recipe + 2 mugs, Hearth Kettle, Winter Hearth perk
+Tie Sing's kitchen (summer into early fall, while the high camps are open; TieSingKitchen, tests/tie_sing_test.tscn):
+  Matthes: The Survey's Cook ...... (after the Apron) carry the Chief's letter and a tin of baking powder up the
+                                    Ostrander Lake Trail to Tie Sing → Matthes's field sheet for your desk
+  Tie Sing: Bread at Eight Thousand Feet .. 2 dried apples, dried apricots and pilot bread carried up from the
+                                    Valley's stores → plum pudding recipe; steam one on the Survey's stove
+                                    → sourdough crock by your hearth (Survey rolls)
+  Tie Sing: White Linen on the Rim  (after The First Night Out) a night at the Survey camp; carry his lunch out to
+                                    Matthes's plane table on Taft Point; back to Ostrander → camp apple pie recipe,
+                                    linen tablecloth, the Survey's stove stays yours, Register page
 Other:
   Lucy Telles: The Big Basket ✦ ... her name in the Register → 2 acorn cakes
   Carrie Bethel: Over the Crest ✦ . 4 acorn flour → 10 pine nuts
   Maria Lebrado: Where the Villages Were ✦ ... carry her account to Clark → Register entry
 ```
+
+### Where the ladder is still thin
+
+Mapped from `data/quests/` (each side story filed under the last main-line quest it waits on). Side stories opening at each rung, after Salathé's and Matthes's chains went in:
+
+| Rung (main-line quest) | Opens | Notes |
+|---|---|---|
+| The Guardian's Register to Something Behind the Ahwahnee | 32 | The first spring is full. Seven more need no climb at all. |
+| Rock Climbing Section (5.6) | 10 | |
+| Up the Apron (5.7) | 20 | |
+| The Cathedral Spires (5.9) | 1 | Bestor Robinson's Royal Arches only. |
+| Cathedral Peak | 7 | |
+| Living Ice | 2 | Was 0: *An Inch a Day*, *The Little Ice Age*. |
+| The Guardian's Rounds | 0 | The rounds are a long walk themselves. |
+| Hard Steel (5.10b) | 1 | Was 0: *The Lost Arrow*. |
+| Clean Climbing (5.8) | 3 | |
+| The East Face (5.11c) | 1 | Was 0: *Five Days in the Chimney*. |
+| Separate Reality (5.12a) | 0 | Still nothing. |
+| The Nose (5.13) | 6 | |
+
+What to fill next, thinnest first:
+
+- **Separate Reality (5.12a) and El Capitan Meadow.** Nothing opens there, and Warren Harding has only the Nose itself. A Harding story at the meadow (with Dot Pemberton's scope) would give the 5.12 rung and the big-wall kit something before the Nose.
+- **The Cathedral Spires (5.9).** One side story. Dick Leonard, Jules Eichorn and Bestor Robinson have one or two quests each, all early; a Rock Climbing Section story (the belay practice, the 1934 register) fits here.
+- **Summer lines still to write:** summit registers on the walk-up peaks (Mount Hoffmann, Clouds Rest, North Dome); the cavalry's blazes along Lyell Canyon, Echo Creek and Fletcher Creek (the Army patrolled the park from 1891 to 1913); François Matthes reading the glacial polish at Tenaya Lake and in Tenaya Canyon. Snow Creek, Upper Long Meadow, Echo Creek and Fletcher Creek still have no story.
+- **People with one chain:** James McCauley, Nic Fiore, Mateo Reyes, Cobble, Marit Solberg, and Harding and Leonard as above.
+- **Built areas no story sends you to:** North Dome and Eagle Peak on the north rim, Clouds Rest, Snow Creek, Tenaya Lake and Tenaya Canyon, Lyell Canyon (only walked through), Echo Creek, Fletcher Creek and Upper Long Meadow, Dewey Point and Taft Point, the Merced and Tuolumne groves, and the Wawona History Center's rooms (the blacksmith's shop, Wells Fargo, the jail). The summer chains now reach Gaylor Lakes, Mono Pass, Tioga Pass, White Wolf, the Grand Canyon of the Tuolumne, Pate Valley, Ten Lakes, McGee Lake, Sunrise Lakes and Ostrander Lake.
 
 ### Gear curve
 
@@ -386,6 +503,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 | Giant sequoia cone | Pickup at the Grizzly Giant, Mariposa Grove (Wawona) | Clark's *The Big Trees* |
 | Spring greens | Campfire: 3 miner's lettuce + 1 wild onion (Enid Michael) | 36 energy, keeps 1 day |
 | Apple bread pudding | Campfire: 1 bread + 2 apples → 2 (Degnan) | 30 energy each, keeps 6 days |
+| Smoked trout | Campfire: 1 brook or brown trout → 1 (Greg) | 24 energy, keeps 30 days: summer's wall food for the Nose |
 | Dry crusts | Campfire: 1 bread → 3 (Muir) | 9 energy each, keeps 30 days: bread for long trips |
 | Pine nuts | Carrie Bethel, Muir | High-country food (20 energy, keeps 30 days) |
 
@@ -402,6 +520,11 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **`hub:<id>` unlock reward:** opens a locked hub. Harding's *The Nose* uses `hub:tuolumne_meadows`.
 - **Register pages and notes:** `RegisterPages.PAGES` (`scripts/story/register_pages.gd`) lists the page each finished quest writes, with margin notes added by later quests. `RegisterPages.HISTORY` holds each story's Register note, keyed by quest. When the quest finishes, the narrator announces the page and reads the note, and the journal shows the note under the page. A new page needs a note: `tests/story_test.tscn` checks this, and that Native people's notes say they're pending tribal review.
 - **Story beats:** `CharacterData.story_beats` is a list of `{"after": main-line quest id, "lines": [...]}` in story order. When someone has no quest business with you, they tell you the latest beat whose quest is done, once (remembered in the save as `QuestLog.heard_beats`), then go back to their idle lines. A beat after `clark_last_page` is their epilogue. Native characters get no beats until tribal review (the test checks this).
+- **Snowed-in sights:** a sight whose area is reached only from a road that shuts for the season carries `"closure"` (Gaylor Lakes and Ten Lakes: `tioga_road`). A round offers a reachable stop first, and when everything left is shut the map points back at the giver (`QuestSights.waits_on_snow`). `quest_guidance_test` needs every step's first target reachable in every season, so start such an errand somewhere that is: *No Such Address* begins at the Tioga Pass trailhead.
+- **Nights out as steps:** a sight with `"night": true` and a list of `regions` is marked by a night at a backcountry camp, or a clean camp of your own, in one of them while its quest is open (`QuestSights.night`, called from `World.sleep`). Put it in a round with the places to see and the trip is one step. Never list a region where camping isn't allowed (Gaylor Lakes, Mono Pass and Tioga Pass are closed to it; `summer_high_sierra_test` checks).
+- **Sights** (`QuestSights`, `scripts/story/quest_sights.gd`): a place a quest sends you to stand and look. Each entry in `QuestSights.SIGHTS` names the ability it marks, the quest, the region and the node to stand by (a sign, usually), and the HUD line; an `unlocked` step waits on the ability, with `place` and `spot` for the map. A sight can need gear in your bag (`needs`: the Maclure wants an ice axe and crampons, and says so if you come without). Several sights can make a **round** (`round`, `QuestSights.ROUNDS`) seen in any order: the quest list counts them, the map's flag moves to the next one, and the round's own ability is marked with the last. New sights also go in `WORLD_ABILITIES` in `tests/playthrough_test.gd` and `EVENTS` in `tools/pacing/pacing_model.py`.
+- **Recipes from a step:** a step's `"recipes"` (recipe ids) teaches them when the step is done, so a giver can teach a dish before you cook it for them (Tie Sing's plum pudding).
+- **Stoves:** `Station.station = "stove"` is a fourth kind of cooking place. The only one is the Survey's at Ostrander Lake (`SurveyStove`), open to you while Tie Sing's stories are under way and every summer and fall after White Linen on the Rim.
 - **Story pickups** (`scenes/story/pickup.tscn`): a one-of-a-kind item lying in the park, picked up once and remembered in the save. Give each one a unique node name.
 
 ## Before release
@@ -410,7 +533,11 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **Approved by Cory (2026-12-16):** the carved oak on the Ahwahnee's Tea Lawn (its art, its description, and Chef Marchand's lines about it in *The Chef's Larder*), and the five in the finale at the mirror: the narrator names the ones the player has met (`GuardianMirror.native_keepers_line`), and nothing is put in their mouths. Nothing else is waiting on review.
 - **Verify** every character's `sources`, and fill in the blank dates (Degnan, McCauley, Tabuce).
 - **Verify the side-story Register notes:** Clark in the Mariposa Grove (1857) and the start of prescribed fire in the groves (early 1970s); Enid Michael's start as a ranger-naturalist (1921) and her Yosemite Nature Notes; bear feeding shows (1920s to 1940) and the date of the last Yosemite grizzly (usually given as 1895); the Yosemite Valley Railroad (1907 to 1945, year-round to El Portal); Muir and Robert Underwood Johnson at Soda Springs (1889); the tin cup, tea, and dried bread Muir is said to have carried.
-- **Permission:** Royal Robbins's family (he died in 2017).
+- **Verify the Lost Arrow stories:** Salathé's solo attempt and his second with John Thune (August 1946), the rope thrown over the tip by Lippmann, Arnold, Nelson and Hansen (September 2, 1946), the Lost Arrow Chimney with Anton Nelson (five days, September 1947), Dick Leonard's "nightmare of all those who have inspected it closely" (as quoted in Roper's *Camp 4*), the Peninsula Wrought Iron Works mark on Salathé's pitons, and the Salathé Wall's naming and 13 bolts (Robbins, Frost and Pratt, 1961).
+- **Verify the glacier stories:** Muir's Maclure stakes (set August 21, 1872, read October 6: 47 inches at the fastest), Matthes's "little ice age" (1939, the AGU Committee on Glaciers), the yearly naturalists' surveys of the Lyell and Maclure from the 1930s, the 2012 survey that found the Lyell stopped and the Maclure still moving about an inch a day, the kettle ponds in Dana Meadows, and the Tioga-age ice crossing Mono Pass into Bloody Canyon.
+- **Verify the summer chains:** the lists under "Facts to verify" in STORY.md (the Tioga mines, the canyon, the frogs and the trout). Several quotations rest on search summaries of Hubbard, Trexler and Farquhar and need checking against the books.
+- **Permission:** Royal Robbins's family (he died in 2017). He has new lines in Salathé's *Five Days in the Chimney*.
+- **Community review:** Tie Sing's look, lines and Register note should be read by Chinese American community historians (the Chinese Historical Society of Southern California holds the yearly Sing Peak pilgrimage with the park). Check his note against Albright and Schenck, *Creating the National Park Service: The Missing Years* (1999), ch. 7, which this pass could only read through search extracts.
 - **Check the Register notes** in `RegisterPages.HISTORY` against the sources, since they're the game's statements of fact. Notes on Native people's pages go through tribal review with their pages.
 - **Confirm** the Royal Arches first-ascent party: Bestor Robinson's side story names Ken Davis as the third climber, and other accounts name Hervey Voge. The Register note names only Harris and Adam until that's settled.
 - **Confirm** the Firefall's origin story (McCauley's family is the usual account, and it's told several ways).

@@ -143,6 +143,11 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/bellamy_winter_train.tres"),
 	# Hetch Hetchy: Muir's lost valley, seen from Kolana Overlook at dusk.
 	preload("res://data/quests/muir_valley_under_water.tres"),
+	# The meadow below Cathedral Lakes: sheep damage mended, then watched
+	# coming back over the seasons after (Restoration).
+	preload("res://data/quests/muir_hoofed_locusts.tres"),
+	preload("res://data/quests/muir_sod_and_sedge.tres"),
+	preload("res://data/quests/enid_meadow_remembers.tres"),
 	# The High Sierra Camps (HighSierraStory): five canvas camps a day's walk
 	# apart out of Tuolumne, one story each, in any order, then Jennie Curry's
 	# loop of all five.
@@ -159,6 +164,10 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/ansel_high_trip.tres"),
 	preload("res://data/quests/ansel_muir_trail.tres"),
 	preload("res://data/quests/hodges_through_hike.tres"),
+	# Hodges's summer line on the Army's tree blazes (Blazes)
+	preload("res://data/quests/hodges_blaze_government.tres"),
+	preload("res://data/quests/hodges_blaze_sheep.tres"),
+	preload("res://data/quests/hodges_blaze_gap.tres"),
 	# Badger Pass: Marit Solberg's cross-country class, which earns your skis
 	# for the Eagle chair (SkiArea).
 	preload("res://data/quests/solberg_kick_and_glide.tres"),
@@ -175,6 +184,33 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/kessler_megatron_cardboard.tres"),
 	# Cobble at Glen Aulin: twelve cans and a bottle, and you light Megatron
 	preload("res://data/quests/cobble_megatron_match.tres"),
+	# Up the gear ladder, where it was thin. John Salathé and the Lost
+	# Arrow: the spire from Yosemite Point after Hard Steel, then the five
+	# days in the chimney once Astroman has made a wall climber of you.
+	preload("res://data/quests/salathe_lost_arrow.tres"),
+	preload("res://data/quests/salathe_five_days.tres"),
+	# François Matthes and the living ice, after Muir's glacier: Muir's stake
+	# line on the Maclure (ice axe and crampons), then the old ice's work at
+	# Tioga Pass, Gaylor Lakes and Mono Pass (QuestSights).
+	preload("res://data/quests/matthes_inch_a_day.tres"),
+	preload("res://data/quests/matthes_little_ice_age.tres"),
+	# The summer High Sierra: three trips into the country the Tioga Road
+	# opens, each with a night out, each paying toward the Nose's food.
+	# Michael Kochakji's dead letter and the 1883 wagon road to the Tioga
+	# mines; John Muir's walk down the Grand Canyon of the Tuolumne to the
+	# dam; Greg's high lakes and Joseph Grinnell's frogs (QuestSights).
+	preload("res://data/quests/kochakji_dead_letter.tres"),
+	preload("res://data/quests/kochakji_wagon_road.tres"),
+	preload("res://data/quests/muir_tuolumne_canyon.tres"),
+	preload("res://data/quests/greg_high_lakes.tres"),
+	preload("res://data/quests/grinnell_silent_shore.tres"),
+	# Tie Sing's kitchen (TieSingKitchen): the Survey's cook at Ostrander
+	# Lake, cooking well far from any road. Summer, while the camps are open.
+	preload("res://data/quests/tie_sing_survey_cook.tres"),
+	preload("res://data/quests/tie_sing_bread.tres"),
+	preload("res://data/quests/tie_sing_white_linen.tres"),
+	preload("res://data/quests/dara_star_party.tres"),
+	preload("res://data/quests/dara_dark_sky.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -202,6 +238,7 @@ const CHARACTERS: Array[CharacterData] = [
 	preload("res://data/characters/carrie_bethel.tres"),
 	preload("res://data/characters/thomas_hill.tres"),
 	preload("res://data/characters/francois_matthes.tres"),
+	preload("res://data/characters/tie_sing.tres"),
 	preload("res://data/characters/joseph_grinnell.tres"),
 	preload("res://data/characters/nic_fiore.tres"),
 ]
@@ -224,6 +261,7 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/arthur_bellamy.tres"),
 	preload("res://data/characters/staff/marit_solberg.tres"),
 	preload("res://data/characters/staff/cobble.tres"),
+	preload("res://data/characters/staff/dara_whitlow.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific
@@ -782,6 +820,8 @@ func is_step_done(step: Dictionary) -> bool:
 			return Naturalist.logged_step_done(step)
 		"work":
 			return Stewardship.count(step.task) >= int(step.get("count", 1))
+		"restored":
+			return Restoration.has_reached(str(step.site), str(step.stage))
 		"photographed":
 			return _photo_progress(step) >= int(step.get("count", 0)) \
 					and step.get("shots", []).all(func(id: String) -> bool: return Photos.is_listed(id))
@@ -827,8 +867,23 @@ func objective_text(quest: QuestData) -> String:
 			var shots: Array = step.shots
 			return "%s (%d of %d)" % [step.get("objective", ""), shots.filter(func(id: String) -> bool: return Photos.is_listed(id)).size(), shots.size()]
 		return "%s (%d of %d)" % [step.get("objective", ""), _photo_progress(step), int(step.get("count", 0))]
+	if step.get("type") == "unlocked" and Blazes.is_blaze_ability(str(step.get("ability", ""))):
+		return step.get("objective", "") + Blazes.progress_text(str(step.ability))
 	if step.get("ability") == GuardianRounds.WALKED:
 		return step.get("objective", "") + GuardianRounds.progress_text()
+	if step.get("type") == "unlocked" and not QuestSights.round_sights(str(step.get("ability", ""))).is_empty():
+		# a round of things to see: how many so far, then who to tell
+		if is_step_done(step):
+			var giver := get_character(quest.giver)
+			return "%s (done). Tell %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+		return step.get("objective", "") + QuestSights.progress_text(str(step.ability))
+	if step.get("type") == "restored":
+		var site := str(step.get("site", ""))
+		if Restoration.has_reached(site, str(step.get("stage", ""))):
+			var giver := get_character(quest.giver)
+			return "%s (it has). Tell %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+		var next := Restoration.next_stage_text(site)
+		return "%s (now: %s%s)" % [step.get("objective", ""), Restoration.stage_name(site).to_lower(), "; next change by " + next if next != "" else ""]
 	if step.get("type") == "work":
 		# a run of work steps goes on to the next one without a talk between
 		var work := Stewardship.next_work_step(quest)
@@ -988,8 +1043,9 @@ func _advance(quest: QuestData, lines: Array[Dictionary]) -> void:
 	changed.emit()
 
 
-## Gifts a step hands over when it's done ("unlock", "gear", "items"), after
-## taking back what it asks for ("take"). Returns a line describing them, or "".
+## Gifts a step hands over when it's done ("unlock", "gear", "items",
+## "recipes"), after taking back what it asks for ("take"). Returns a line
+## describing them, or "".
 func _give_step_rewards(step: Dictionary) -> String:
 	var got := PackedStringArray()
 	var gave := PackedStringArray()
@@ -1015,6 +1071,10 @@ func _give_step_rewards(step: Dictionary) -> String:
 		Inventory.add(id, int(items[id]))
 		var item := ItemDB.get_item(id)
 		got.append(ItemDB.count_name(int(items[id]), item.display_name if item else id))
+	for id: String in step.get("recipes", []):
+		if not Recipes.knows(id):
+			Recipes.learn(id)
+			got.append("recipe: %s" % Recipes.get_recipe(id).display_name)
 	var said := "You hand over %s." % ", ".join(gave) if not gave.is_empty() else ""
 	if not got.is_empty():
 		said += (" " if said != "" else "") + "Received %s." % ", ".join(got)

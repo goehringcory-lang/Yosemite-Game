@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hodges_blaze_gap"
+title = "Where the Map Stops"
+giver = "clare_hodges"
+requires = PackedStringArray("hodges_blaze_sheep")
+offered_in = 2
+out_of_season = PackedStringArray("Snow on Clouds Rest, and on the Snow Creek switchbacks too. The map can wait for summer. It's waited this long.")
+intro = PackedStringArray("The Army's map stops at Long Meadow. The ink goes on south and west in pencil for an inch, and then nothing. But the troopers got down to the Valley somehow, and they marked whatever way they took.", "I think they went over by Clouds Rest and down Snow Creek to the rim above Mirror Lake. Prove it to me. Find the blazes, and finish the map.", "It's a long way from Long Meadow to the Valley. Sleep out on the line, the way they did: a camp you'd show me, back from the water and off the trail, food in the canister.", "Take your paper and charcoal. I want a rubbing of the last one.")
+steps = [{"type": "unlocked", "ability": "blazes_gap", "place": "clouds_rest", "objective": "Find the blazes past the end of the Army's map: by Clouds Rest and down Snow Creek", "reminder": "Over by Clouds Rest and down Snow Creek to the rim over Tenaya Canyon. Three, if I'm right.", "done": ["Three past the end of the map. So it went on to the Valley after all."]}, {"type": "unlocked", "ability": "blazes_patrol_night", "place": "upper_long_meadow", "objective": "Sleep a night out on the old patrol line", "reminder": "One night out on the line, anywhere from Lyell Canyon over to Snow Creek, with your food in the canister. Wake up out there, not under a roof.", "done": ["A night out on the line. Then you know why they cut the blazes at a rider's eye height: in the morning you want to see the next one from the saddle, not go looking."]}]
+outro = PackedStringArray("I'll ink it in, Lyell Canyon to the Valley's rim, and put my initials under the Army's. That's how a map gets finished.", "I had a board lettered for the station: the troop letters and the years, so the next ranger through that door knows who rode it first. And there's one going up at Wawona. In 1904 three men of the 9th built a trail through the trees by their camp there, with a sign on every kind. It was the first marked nature trail in any national park.", "These are for your wall: your rubbing of the last T, over Tenaya Canyon, and one of the herder's sheep, in the same frame. They belong together.")

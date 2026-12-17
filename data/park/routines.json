@@ -866,5 +866,30 @@
 				"slopes": "the ski slopes"
 			}
 		}
+	},
+	"tie_sing": {
+		"ostrander_lake": {
+			"day": [
+				"5:30 survey_kitchen work",
+				"12:00 survey_kitchen meal",
+				"12:30 survey_kitchen work",
+				"16:00 lake walk",
+				"17:00 survey_kitchen work",
+				"19:30 survey_fire fire",
+				"21:30 survey_tent bed"
+			],
+			"wet": [
+				"5:30 survey_kitchen work",
+				"12:00 survey_kitchen meal",
+				"12:30 survey_kitchen work",
+				"20:30 survey_tent bed"
+			],
+			"labels": {
+				"survey_kitchen": "the Survey's cook fly",
+				"survey_fire": "the Survey's fire",
+				"survey_tent": "the cook's tent",
+				"lake": "Ostrander Lake"
+			}
+		}
 	}
 }

@@ -36,8 +36,9 @@ const VALLEY_POINTS := {
 }
 
 ## People who stand behind a shop's counter (a Vendor whose ShopData has a
-## talk_target) rather than in a story overlay: character id -> region.
-const COUNTER_PEOPLE := {"mountain_shop": "curry_mountain_shop"}
+## talk_target) rather than in a story overlay, and Dara Whitlow, who keeps
+## the Welcome Center as a traveler (AstronomyProgram): character id -> region.
+const COUNTER_PEOPLE := {"mountain_shop": "curry_mountain_shop", AstronomyProgram.LEADER: "yosemite_village"}
 
 ## character id -> Array of {"region", "stays", "only_on", "away_on"}
 ## (NPC.stays: 0 always, 1 early home, 2 later home; NPC.only_on_step and
@@ -130,7 +131,7 @@ static func for_quest(quest: QuestData) -> Dictionary:
 				region = work_region(quest)
 			"photographed":
 				region = shot_region(step)
-		if region == "" and str(step.get("place", "")) != "":
+		if region == "" and str(step.get("place", "")) != "" and not QuestSights.waits_on_snow(str(step.get("ability", ""))):
 			region = str(step.place)
 		if region != "":
 			where = "step"
@@ -210,7 +211,8 @@ static func region_of(character_id: String) -> String:
 ## Where an ability that's a long errand stands now: the next stretch of
 ## the John Muir Trail, the next High Sierra Camp you've not slept at, the
 ## Vogelsang sign or where it hangs, the cardboard for Megatron or Glen
-## Aulin. "" for anything else (its step's "place" says where).
+## Aulin, the next sight of a round (QuestSights). "" for anything else
+## (its step's "place" says where).
 static func ability_region(ability: String) -> String:
 	if ability == ThroughHike.DONE:
 		var stage := ThroughHike.stage + 1 if ThroughHike.started() else 0
@@ -219,6 +221,8 @@ static func ability_region(ability: String) -> String:
 		for camp: Dictionary in HighSierraStory.camps():
 			if not HighSierraStory.has_stayed(str(camp.id)):
 				return str(camp.region)
+	elif Blazes.is_blaze_ability(ability):
+		return Blazes.next_region(ability)
 	elif ability == SignRaid.HUNG:
 		return SignRaid.TO_CAMP if Inventory.count(SignRaid.ITEM) > 0 else SignRaid.FROM_CAMP
 	elif ability == "hsc_megatron_cardboard":
@@ -228,6 +232,10 @@ static func ability_region(ability: String) -> String:
 				if Festivals.cage_boxes(cage) > 0:
 					return str(_stashes[cage])
 		return "glen_aulin"
+	# a round of things to go and see: the next one not yet seen
+	var sight := QuestSights.next_in_round(ability)
+	if not sight.is_empty() and not QuestSights.snowed_in(sight):
+		return QuestSights.region_of(sight)
 	return ""
 
 
