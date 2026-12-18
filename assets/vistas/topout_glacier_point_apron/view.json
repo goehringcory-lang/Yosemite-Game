@@ -1,0 +1,53 @@
+{
+	"title": "The top of the Apron",
+	"az0": -65,
+	"az1": 75,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 22.666666666666668,
+	"bottom": -36.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1680,
+		859
+	],
+	"horizon_row": 408.0,
+	"eye": {
+		"lon": -119.57082,
+		"lat": 37.73254,
+		"elevation_m": 1535
+	},
+	"top_land": false,
+	"anchors": {
+		"royal_arches": [
+			969.5,
+			433.0,
+			1611,
+			15.9,
+			0
+		],
+		"half_dome": [
+			1591.0,
+			88.0,
+			3628,
+			67.5,
+			0
+		],
+		"north_dome": [
+			1035.5,
+			132.0,
+			2853,
+			21.1,
+			0
+		],
+		"yosemite_falls": [
+			313.1,
+			322.6,
+			3577,
+			324.7,
+			0
+		]
+	},
+	"lit_near": true
+}

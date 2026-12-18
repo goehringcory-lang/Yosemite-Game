@@ -1,0 +1,46 @@
+{
+	"title": "Above Separate Reality",
+	"az0": 65,
+	"az1": 200,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 24.0,
+	"bottom": -34.5,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1620,
+		869
+	],
+	"horizon_row": 432.0,
+	"eye": {
+		"lon": -119.67347,
+		"lat": 37.72225,
+		"elevation_m": 1424
+	},
+	"top_land": false,
+	"anchors": {
+		"el_capitan": [
+			99.0,
+			103.0,
+			3369,
+			73.3,
+			1
+		],
+		"half_dome": [
+			175.0,
+			267.0,
+			12638,
+			79.6,
+			1
+		],
+		"bridalveil_fall": [
+			491.2,
+			459.4,
+			2434,
+			106.6,
+			0
+		]
+	},
+	"lit_near": true
+}

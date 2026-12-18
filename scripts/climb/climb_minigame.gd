@@ -198,6 +198,19 @@ var _pitch_age := 99.0
 var _twang := 0.0
 ## Seconds since topping out (the vista), or -1.
 var _summit_age := -1.0
+## The real view from the top of this climb, painted from the park's terrain
+## (tools/vistas/bake.py "topout_<route>"), when there is one; and the layer
+## that draws you, the words and the cards over it.
+var _summit_pic: VistaPicture
+var _front: Control
+## Where the painted view starts and ends its slow pan (panorama art pixels).
+var _summit_pan := Vector2.ZERO
+var _summit_lit := false
+## The painted row (art pixels) to hold a third of the way down the screen.
+var _summit_peak := 0.0
+var _summit_cam := Vector2.ZERO
+## Where you and your partner stand in the painted view (panorama art pixels).
+var _summit_spots: Array[Vector2] = []
 ## A height reached at a belay ("1,000 ft"), and how long it's shown.
 var _height_mark := ""
 var _height_mark_age := 99.0
@@ -246,6 +259,7 @@ func _ready() -> void:
 	_canvas = _screen_item(_draw_screen)
 	if _light:
 		_canvas.add_child(_light)
+	_add_summit_view()
 	# The climbing art is painted in code; this keeps all of it on the palette.
 	_snap = ColorRect.new()
 	UiScale.fit(_snap)
@@ -351,6 +365,9 @@ func _process(delta: float) -> void:
 	_canvas.queue_redraw()
 	_back.queue_redraw()
 	_wall_view.queue_redraw()
+	if _front:
+		_front.queue_redraw()
+		_update_summit_view()
 	if _light:
 		_light.update(fmod(_hour(), 24.0), _pal.night and _phase != Phase.NIGHT, _torso() + Vector2(0, -14), 1.0 if state.is_stormy() else 0.0)
 
@@ -1636,6 +1653,15 @@ func _draw_screen() -> void:
 		var dip := clampf((_summit_age - 0.15) / 0.7, 0.0, 1.0)
 		if dip > 0.0:
 			_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0, 0, 0, dip * dip * (3.0 - 2.0 * dip)))
+	# Over a painted summit view, the rest goes on the layer in front of it.
+	if _front == null:
+		_draw_over(height)
+
+
+## What stands in front of the top-out view: the summit, the HUD, the fade
+## and the cards.
+func _draw_over(height: float) -> void:
+	if _summit_age >= 0.0:
 		_draw_summit()
 	_draw_hud(height)
 	if _fade > 0.0:
@@ -1899,6 +1925,9 @@ func _draw_line_and_chalk() -> void:
 ## The top: the wall drops away and the view opens over the whole country,
 ## with you standing on the rim, before the result card.
 func _draw_summit() -> void:
+	if _summit_pic:
+		_draw_painted_summit()
+		return
 	var a := clampf((_summit_age - 0.9) / 0.8, 0.0, 1.0)
 	if a <= 0.0:
 		return
@@ -1947,7 +1976,11 @@ func _draw_summit() -> void:
 		_canvas.draw_rect(Rect2(mate + Vector2(-1, -12), Vector2(3, 3)), ink)
 		_canvas.draw_rect(Rect2(mate + Vector2(-3, -3), Vector2(8, 2)), ink)
 		_canvas.draw_line(mate + Vector2(3, -5), you + Vector2(0, -8), Color(ROPE, ease), 1.0)
-	# The words.
+	_draw_summit_words()
+
+
+## "You topped out", the route, its height, and the key to carry on.
+func _draw_summit_words() -> void:
 	var w := clampf((_summit_age - 1.8) * 1.6, 0.0, 1.0)
 	if w > 0.0:
 		UI.outlined(_canvas, Vector2(SCREEN.x * 0.5, 62), "You topped out", UI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER, w)
@@ -1956,6 +1989,156 @@ func _draw_summit() -> void:
 		UI.outlined(_canvas, Vector2(SCREEN.x * 0.5, 98), "%s ft%s" % [_thousands(route.total_height_ft()), days], UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER, w)
 	if _summit_age >= SUMMIT_SKIP + 0.6 and _phase != Phase.RESULT:
 		UI.keys(_canvas, Vector2(SCREEN.x - 12, SCREEN.y - 10), "[%s] Carry on" % _button("E", "A"), UI.CREAM, 10, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+# ---------------------------------------------------------------- the top
+
+## Sets up the painted view from the top of this climb, if it has one: the
+## picture over the wall, and a layer in front of it for you and the cards.
+func _add_summit_view() -> void:
+	var id := "topout_" + route.id
+	if route.boulder or not VistaPicture.has_view(id):
+		return
+	_summit_pic = VistaPicture.new()
+	UiScale.fit(_summit_pic)
+	_summit_pic.visible = false
+	add_child(_summit_pic)
+	_summit_pic.show_view(id)
+	_front = _screen_item(_draw_front)
+
+
+## The layer in front of the painted view.
+func _draw_front() -> void:
+	if _phase == Phase.NIGHT:
+		return
+	var back := _canvas
+	_canvas = _front
+	_draw_over(_progress())
+	_canvas = back
+
+
+## How much of the painted view shows, 0..1, as it opens out of the dip.
+func _summit_open() -> float:
+	var a := clampf((_summit_age - 0.9) / 0.8, 0.0, 1.0)
+	return a * a * (3.0 - 2.0 * a)
+
+
+## The painted view's zoom: it fills the screen's height.
+func _summit_zoom() -> float:
+	var h := VistaPicture.size_of(_summit_pic.meta).y
+	return maxf(1.0, SCREEN.y / h)
+
+
+## Lights the painted view for the hour you topped out at and frames it: the
+## first landmark's top a third of the way down, a little right of middle,
+## then a slow pan right across the country while it holds.
+func _update_summit_view() -> void:
+	var open := _summit_open() if _summit_age >= 0.0 else 0.0
+	_summit_pic.visible = open > 0.0
+	# The view is painted, not code-drawn: the palette snap would only
+	# band it. The words and the cards in front are on the palette already.
+	_snap.visible = open <= 0.0
+	if open <= 0.0:
+		return
+	var meta := _summit_pic.meta
+	var z := _summit_zoom()
+	var size := VistaPicture.size_of(meta)
+	if not _summit_lit:
+		_summit_lit = true
+		var weather := Weather.today()
+		if state.is_stormy():
+			weather = weather.duplicate()
+			weather["clouds"] = 0.9
+			weather["rain"] = 0.6
+		_summit_pic.set_light(fmod(_hour(), 24.0), GameClock.season, weather)
+		var mid := size.x * 0.5
+		_summit_peak = VistaPicture.horizon_of(meta)
+		var anchors: Dictionary = meta.get("anchors", {})
+		for k: String in anchors:
+			var an: Array = anchors[k]
+			if an.size() >= 5 and int(an[4]) == 0:
+				mid = float(an[0]) / VistaPicture.TEXELS
+				_summit_peak = minf(_summit_peak, float(an[1]) / VistaPicture.TEXELS)
+				break
+		var room := maxf(size.x - SCREEN.x / z, 0.0)
+		var from := clampf(mid - SCREEN.x * 0.5 / z - 26.0, 0.0, room)
+		_summit_pan = Vector2(from, minf(from + 52.0, room))
+	var t := clampf((_summit_age - 0.9) / SUMMIT_HOLD, 0.0, 1.0)
+	t = t * t * (3.0 - 2.0 * t)
+	var x := lerpf(_summit_pan.x, _summit_pan.y, t)
+	# The landmark's top (or the level line, if it stands lower) a third of
+	# the way down, with the sky above it and the drop below.
+	var y := clampf(SCREEN.y * 0.32 - _summit_peak * z, SCREEN.y - size.y * z, 0.0)
+	# The country rises the last little way into place as it opens.
+	y += (1.0 - open) * 14.0
+	_summit_cam = Vector2(-x * z, y).round()
+	_summit_pic.set_camera(_summit_cam, z)
+	_summit_pic.modulate = Color(1, 1, 1, open)
+	if _summit_spots.is_empty():
+		var you := _summit_stand(0.36, 30)
+		# Your partner a few steps off, on the side with more screen.
+		var you_x := you.x * z + _summit_cam.x
+		var side := -1.0 if you_x > SCREEN.x * 0.3 else 1.0
+		_summit_spots = [you, _summit_stand((you_x + side * 46.0) / SCREEN.x, 4)]
+
+
+## A spot near [param frac] of the way across the screen, on the bottom edge,
+## where the painted view shows the rock you stand on (not the drop), so
+## nobody stands in the air. In panorama art pixels: it pans with the view.
+func _summit_stand(frac: float, steps: int) -> Vector2:
+	var tex: Texture2D = load(VistaPicture.DIR + _summit_pic.view_id + "/aux.webp")
+	var aux := tex.get_image() if tex else null
+	if aux and aux.is_compressed():
+		aux.decompress()
+	var z := _summit_zoom()
+	var y := SCREEN.y - 6.0
+	var spot := Vector2(SCREEN.x * frac, y)
+	if aux:
+		var found := false
+		for step in steps:
+			for side in [1.0, -1.0]:
+				var x: float = SCREEN.x * frac + side * step * 8.0
+				if found or x < 16.0 or x > SCREEN.x - 16.0:
+					continue
+				var tx := (Vector2(x, y) - _summit_cam) * VistaPicture.TEXELS / z
+				if tx.x < 0 or tx.y < 0 or tx.x >= aux.get_width() or tx.y >= aux.get_height():
+					continue
+				# green: sqrt(distance / 120 km); 0.03 is about 100 m away
+				if aux.get_pixelv(Vector2i(tx)).g < 0.03:
+					spot.x = x
+					found = true
+	return ((spot - _summit_cam) / z).round()
+
+
+## A panorama spot (art pixels) on screen.
+func _summit_screen(spot: Vector2) -> Vector2:
+	return (spot * _summit_zoom() + _summit_cam).round()
+
+
+## You on the top with your arms up, your partner cheering by the anchor, in
+## front of the painted view.
+func _draw_painted_summit() -> void:
+	var ease := _summit_open()
+	if ease <= 0.0 or _summit_spots.size() < 2:
+		return
+	var shade := Color(0.082, 0.078, 0.11, 0.35 * ease)
+	var you := _summit_screen(_summit_spots[0])
+	var tint := Color(1, 1, 1, ease)
+	if not route.top_rope:
+		var tex := ClimbSprites.belayer(belayer_look, "cheer", int(_time * 2.0) % 3)
+		var sz := tex.get_size()
+		var mate := _summit_screen(_summit_spots[1])
+		_canvas.draw_rect(Rect2(mate + Vector2(-10, -2), Vector2(20, 2)), shade)
+		_canvas.draw_line(mate + Vector2(4, -14), you + Vector2(0, -30), Color(ROPE, ease), 1.0)
+		_canvas.draw_texture(tex, (mate - Vector2(sz.x * 0.5, sz.y - 2)).round(), tint)
+	var flags := {}
+	var sun := _sun_on_you()
+	flags.merge({"rim": sun.rim, "rim_side": sun.side, "rim_amount": sun.amount, "rim_night": sun.get("night", false)})
+	var me := ClimbSprites.climber(ClimbSprites.cheer_pose(), _kit, flags)
+	_canvas.draw_rect(Rect2(you + Vector2(-9, -2), Vector2(18, 2)), shade)
+	var bob := 1.0 if fmod(_time, 0.8) < 0.4 else 0.0
+	_canvas.draw_texture(me, (you - ClimbSprites.ORIGIN - Vector2(0, 22 + bob)).round(), tint)
+	_draw_summit_words()
 
 
 func _bolt_pos(cell: Vector2i) -> Vector2:

@@ -37,6 +37,9 @@ uniform vec3 sky_mid = vec3(0.38, 0.62, 0.92);
 uniform vec3 sky_low = vec3(0.76, 0.87, 0.96);
 uniform float night = 0.0;
 uniform float alpine = 0.0;
+// 0 lets the ground at your feet take the sun (a summit), 1 keeps an
+// overlook's near edge in shade, a dark frame round the distance
+uniform float near_shade = 1.0;
 uniform vec2 sun_at = vec2(180.0, 60.0);  // bearing, height
 uniform vec2 moon_at = vec2(140.0, 35.0);
 // the season and the weather
@@ -196,7 +199,7 @@ void fragment() {
 		alb = mix(alb, vec3(0.93, 0.95, 1.0), snow);
 		float direct = dot(sun4, sun_w);
 		// the overlook itself stands in shade, a dark frame round the bright distance
-		float frame = clamp((d - 140.0) / 420.0, 0.0, 1.0);
+		float frame = mix(1.0, clamp((d - 140.0) / 420.0, 0.0, 1.0), near_shade);
 		direct *= 0.3 + 0.7 * frame;
 		// cloud shadows drift across the country
 		float sa = radians(az);

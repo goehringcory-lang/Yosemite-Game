@@ -8,7 +8,8 @@ extends Node
 ##   SHOT_INTRO   1 to shoot the route card instead of the climb
 ##   SHOT_SPECIAL cards to shoot instead: "crux", "pumped", "dyno", "result", "pause", "night",
 ##                "read" (Down held: the view up the pitch and its topo), "chalk",
-##                "summit" (the top-out vista),
+##                "summit" (the top-out vista; SHOT_SUMMIT_AGE seconds after
+##                topping out, default 3),
 ##                or "falcon" for a peregrine stooping past the wall, or a
 ##                longer check part-way through: "swing", "nail", "haul", "layback",
 ##                or "reach" for a hand reaching for the next hold (SHOT_REACH:
@@ -17,6 +18,7 @@ extends Node
 ##                (off a crimp), "booty" (working stuck gear free), "rack"
 ##                (pieces of every quality on the wall, the rack on the harness)
 ##   SHOT_DIR     folder for the PNGs (default user://)
+##   SHOT_SEASON  GameClock.Season to shoot in (0 spring .. 3 winter)
 ##   SHOT_UNLIT   1 to leave the wall unlit (ClimbLight off), as on Low
 ##   SHOT_PAD     1 to show the gamepad's buttons in the hints
 ## The screenshot is the window's own size (3x the 480 x 270 screen).
@@ -49,6 +51,8 @@ func _ready() -> void:
 	Inventory.add("trail_mix", 2)
 	Inventory.add("acorn_cake", 4)
 	GameClock.paused = true
+	if _env("SHOT_SEASON", "") != "":
+		GameClock.season = int(_env("SHOT_SEASON", "1"))
 	for hour in _env("SHOT_HOURS", "7,12,19").split(","):
 		GameClock.minutes = int(hour) * 60
 		var game: ClimbMinigame = load("res://scenes/climb/climb_minigame.tscn").instantiate()
@@ -153,7 +157,8 @@ func _ready() -> void:
 				game.state.status = ClimbState.Status.TOPPED_OUT
 				game.state.events.append({"type": "topout"})
 				game._events()
-				game._summit_age = 3.0
+				game._phase = ClimbMinigame.Phase.CLIMB
+				game._summit_age = float(_env("SHOT_SUMMIT_AGE", "3.0"))
 			"place", "booty", "rack":
 				var st := game.state
 				var kind := _env("SHOT_SPECIAL", "")
