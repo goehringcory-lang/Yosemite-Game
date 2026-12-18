@@ -1,0 +1,46 @@
+{
+	"title": "The top of Higher Cathedral Spire",
+	"az0": -80,
+	"az1": 80,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 23.666666666666647,
+	"bottom": -36.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1920,
+		876
+	],
+	"horizon_row": 426.0,
+	"eye": {
+		"lon": -119.63262,
+		"lat": 37.71382,
+		"elevation_m": 1867
+	},
+	"top_land": true,
+	"anchors": {
+		"el_capitan": [
+			837.0,
+			228.0,
+			2037,
+			350.2,
+			0
+		],
+		"half_dome": [
+			1793.0,
+			333.0,
+			9457,
+			69.5,
+			1
+		],
+		"yosemite_falls": [
+			1381.3,
+			417.6,
+			5939,
+			35.3,
+			0
+		]
+	},
+	"lit_near": true
+}

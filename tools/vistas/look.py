@@ -79,6 +79,9 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	leafy = (mat == TREE) | (mat == FOREST)
 	# the overlook itself stands in shade, a dark frame round the bright distance
 	frame = np.clip((d - 140.0) / 420.0, 0.0, 1.0)
+	if b.get("lit_near"):
+		# a summit: the rock at your feet takes the sun too
+		frame = np.ones_like(frame)
 	direct = direct * (0.3 + 0.7 * frame)
 	if bands:
 		# flat planes of light, as a pixel painter lays them

@@ -16,6 +16,7 @@ assets/vistas/<id>/ is the picture in flat light plus what the game's shader
 
   python3 tools/vistas/bake.py all            every view
   python3 tools/vistas/bake.py story          the story's pictures
+  python3 tools/vistas/bake.py topout         the views from the top of each climb
   python3 tools/vistas/bake.py glacier_point  one
   python3 tools/vistas/bake.py glacier_point --preview 9 18.5   also /tmp previews
 """
@@ -81,6 +82,25 @@ STORY = {
 	"story_lyell": dict(title="From Lyell Canyon", lonlat=(-119.2640, 37.7570), az=(150, 250), seek=250, find=["lyell_glacier", "mt_lyell", "mt_maclure"]),
 	"story_diving_board": dict(title="From the Diving Board", lonlat=(-119.5410, 37.7424), az=(0, 110), top=50.0, seek=60, find=["half_dome", "clouds_rest", "mt_watkins"]),
 	"story_summit": dict(title="From the top of Half Dome", lonlat=(-119.5341, 37.7444), az=(195, 320), seek=60, find=["el_capitan", "glacier_point", "north_dome", "yosemite_falls"]),
+}
+
+# The view from the top of each climb (ClimbMinigame's top-out): where the
+# route really ends, looking out from the wall. Small seeks keep the eye on
+# the top it climbed to.
+TOPOUT = {
+	"topout_the_nose": dict(title="The top of the Nose", lonlat=(-119.6372, 37.7330), az=(45, 245), seek=40, find=["half_dome", "cathedral_rocks", "sentinel_rock", "bridalveil_fall"]),
+	"topout_astroman": dict(title="The top of Washington Column", lonlat=(-119.5590, 37.7485), az=(55, 215), seek=0, find=["half_dome", "clouds_rest", "glacier_point"]),
+	"topout_royal_arches": dict(title="The top of the Royal Arches", lonlat=(-119.5670, 37.7495), az=(70, 290), seek=60, find=["half_dome", "glacier_point", "sentinel_rock"]),
+	"topout_snake_dike": dict(title="The top of Half Dome", lonlat=(-119.5332, 37.7459), az=(170, 330), seek=0, summit=80, find=["el_capitan", "glacier_point", "north_dome"]),
+	"topout_nutcracker": dict(title="The top of the Manure Pile", lonlat=(-119.6175, 37.7315), az=(95, 240), seek=80, find=["cathedral_rocks", "sentinel_rock", "half_dome"]),
+	"topout_steck_salathe": dict(title="The top of Sentinel Rock", lonlat=(-119.5943, 37.7288), az=(-75, 110), seek=0, summit=80, find=["yosemite_falls", "half_dome", "el_capitan", "north_dome"]),
+	"topout_cathedral_peak": dict(title="The top of Cathedral Peak", lonlat=(-119.4056, 37.8478), az=(30, 230), seek=0, summit=80, find=["unicorn_peak", "echo_peaks", "mt_lyell"]),
+	"topout_higher_cathedral_spire": dict(title="The top of Higher Cathedral Spire", lonlat=(-119.63264, 37.71382), az=(-80, 80), seek=0, summit=12, find=["el_capitan", "half_dome", "yosemite_falls"]),
+	"topout_glacier_point_apron": dict(title="The top of the Apron", lonlat=(-119.5705, 37.7330), az=(-65, 75), seek=60, find=["royal_arches", "half_dome", "north_dome", "yosemite_falls"]),
+	"topout_firefall_slab": dict(title="Up the Firefall Slab", lonlat=(-119.5706, 37.7357), az=(-65, 75), seek=30, find=["royal_arches", "half_dome", "north_dome"]),
+	"topout_lyell_glacier": dict(title="The top of Mount Lyell", lonlat=(-119.2719, 37.7394), az=(-100, 100), seek=0, summit=80, find=["mt_dana", "mt_maclure", "cathedral_peak"]),
+	"topout_separate_reality": dict(title="Above Separate Reality", lonlat=(-119.6730, 37.7219), az=(65, 200), seek=60, find=["el_capitan", "half_dome", "bridalveil_fall"]),
+	"topout_swan_slab": dict(title="The top of Swan Slab", lonlat=(-119.6030, 37.7425), az=(95, 260), seek=30, find=["sentinel_rock", "cathedral_rocks", "half_dome"]),
 }
 
 # the real places the views name, from the USGS place names (GNIS): (lat, lon, kind)
@@ -183,6 +203,17 @@ def bake(ex, ey, proj, eye_h=3.0, near=30.0, terrain=None, log=print):
 def _coarse(T, ex, ey, ez, az0, az1, near):
 	P = cast.Proj(az0=az0, az1=az1, hpx=1.0, vpx=1.5, top=40.0, bottom=-60.0, knee=-90.0)
 	return P, cast.cast(T, (ex, ey, ez), P, near=near)
+
+
+def summit_of(T, ex, ey, radius, log=print):
+	"""The highest ground within `radius` metres: the true top of a peak or spire."""
+	g = np.arange(-radius, radius + 0.1, 2.0)
+	gx, gy = np.meshgrid(ex + g, ey + g)
+	hz = np.where(np.hypot(gx - ex, gy - ey) <= radius, T.height(gx, gy), -np.inf)
+	k = int(np.argmax(hz))
+	x, y = float(gx.ravel()[k]), float(gy.ravel()[k])
+	log("  the top is %.0f m away, at %.0f m" % (math.hypot(x - ex, y - ey), float(hz.ravel()[k])))
+	return x, y
 
 
 def best_eye(T, ex, ey, az0, az1, seek, eye_h, log=print):
@@ -292,9 +323,59 @@ def _save(path, arr):
 	Image.fromarray(np.clip(arr * 255.0 + 0.5, 0, 255).astype(np.uint8)).save(path, "WEBP", lossless=True, method=6, exact=True)
 
 
+def summit_rock(b):
+	"""The granite under your feet on a summit, close enough to see the grain:
+	speckled grey stone, cracks, lichen, and knobs and dishes that catch the
+	sun (the survey's 1 m heights are smooth this close)."""
+	from paint import lerp, smooth
+	from scene import ROCK, fbm, hash2, vnoise
+	X, Y, d = b["X"].astype(np.float64), b["Y"].astype(np.float64), b["depth"].astype(np.float64)
+	from scene import TREE, WATER
+	near = b["land"] & (d < 200.0) & (b["material"] != TREE) & (b["material"] != WATER)
+	# a top-out stands on granite: the near ground is rock, not the land
+	# cover map's 10 m guess of meadow or brush
+	b["material"] = np.where(near, ROCK, b["material"]).astype(b["material"].dtype)
+	w = smooth(320.0, 70.0, d) * b["land"] * (b["material"] == ROCK)
+	px = d * math.radians(1.0 / HPX)  # a texel's width on the ground, metres
+	# grey, a little warm where it weathers, mottled
+	warm = smooth(0.4, 0.7, fbm(X / 9.0, Y / 9.0, 60, 3))
+	g = lerp(np.array([0.60, 0.60, 0.59]), np.array([0.74, 0.69, 0.60]), warm * 0.8)
+	g = g * (0.86 + 0.28 * fbm(X / 0.7, Y / 0.7, 61, 4))[..., None]
+	# biotite and feldspar flecks, where a texel is small enough to see them
+	fine = smooth(0.08, 0.02, px)
+	h = hash2(np.floor(X / 0.035), np.floor(Y / 0.035), 62)
+	g = g * (1.0 - 0.45 * ((h < 0.09) * fine))[..., None]
+	g = lerp(g, np.array([0.90, 0.88, 0.84]), (h > 0.95) * fine * 0.7)
+	# lichen: black crusts and a few chartreuse rosettes
+	lic = fbm(X / 1.6, Y / 1.6, 63, 3)
+	g = lerp(g, np.array([0.20, 0.21, 0.19]), smooth(0.68, 0.76, lic) * 0.45)
+	g = lerp(g, np.array([0.70, 0.70, 0.40]), smooth(0.74, 0.80, fbm(X / 0.5 + 9.0, Y / 0.5, 64, 2)) * 0.35)
+	# the cracks and the edges of the sheets the granite peels in
+	crack = smooth(0.02, 0.004 + px * 0.3, np.abs(vnoise(X / 6.0, Y / 6.0, 65) - 0.5))
+	crack = np.maximum(crack, smooth(0.015, 0.002 + px * 0.2, np.abs(vnoise(X / 2.3 + 5.0, Y / 2.3, 66) - 0.5)) * 0.7)
+	g = g * (1.0 - 0.42 * crack)[..., None]
+	b["albedo"] = lerp(b["albedo"], g, w).astype(np.float32)
+	# knobs and dishes: a little relief that faces each baked sun, or away
+	n0 = fbm(X / 1.8, Y / 1.8, 67, 3)
+	gx = (fbm((X + 0.25) / 1.8, Y / 1.8, 67, 3) - n0) / 0.25
+	gy = (fbm(X / 1.8, (Y + 0.25) / 1.8, 67, 3) - n0) / 0.25
+	sun = b["sun"].astype(np.float64)
+	import paint
+	for i, (bearing, height) in enumerate(paint.SUNS):
+		a = math.radians(bearing)
+		k = 1.0 / max(math.tan(math.radians(height)), 0.35)
+		tilt = 1.0 - np.clip((gx * math.sin(a) + gy * math.cos(a)) * 2.4 * k, -0.6, 0.7)
+		lit = sun[..., i] * tilt * (1.0 - 0.6 * crack)
+		sun[..., i] = sun[..., i] * (1 - w) + np.clip(lit, 0.0, 1.0) * w
+	b["sun"] = sun.astype(np.float32)
+
+
 def export(vid, view, previews=(), log=print):
 	tune = TUNE.get(vid, {})
-	tune = dict(tune, **{k: v for k, v in view.items() if k in ("top", "bottom", "seek", "near", "eye_h")})
+	if vid.startswith("topout_"):
+		# standing on the top: eye at head height, the rock from a few steps out
+		tune = dict(dict(near=5.0, eye_h=1.7), **tune)
+	tune = dict(tune, **{k: v for k, v in view.items() if k in ("top", "bottom", "seek", "near", "eye_h", "summit")})
 	if vid in EYES:
 		lat, lon = EYES[vid]
 	else:
@@ -321,6 +402,9 @@ def export(vid, view, previews=(), log=print):
 				mid = (az0 + az1) / 2.0
 				az0, az1 = math.floor(mid - 180.0), math.floor(mid - 180.0) + 360
 	T = cast.Terrain(ex, ey)
+	if tune.get("summit"):
+		ex, ey = summit_of(T, ex, ey, tune["summit"], log)
+		T = cast.Terrain(ex, ey)
 	ex2, ey2 = best_eye(T, ex, ey, az0, az1, tune.get("seek", 60.0), eye_h, log)
 	if (ex2, ey2) != (ex, ey):
 		ex, ey = ex2, ey2
@@ -328,10 +412,15 @@ def export(vid, view, previews=(), log=print):
 	ez = float(T.height(np.array([ex]), np.array([ey]))[0]) + eye_h
 	top, bottom = frame(T, ex, ey, ez, az0, az1, near)
 	top, bottom = tune.get("top", top), tune.get("bottom", bottom)
+	if vid.startswith("topout_"):
+		# not straight down the wall: out over the country
+		bottom = max(bottom, -36.0)
 	P = cast.Proj(az0=az0, az1=az1, hpx=HPX, vpx=VPX, top=top, bottom=bottom)
 	log("%s: %d x %d, %.0f to %.0f degrees up" % (vid, P.width, P.height, bottom, top))
 	sc, b = bake(ex, ey, P, eye_h=eye_h, near=near, terrain=T, log=log)
 	anc = anchors(view, b, P, T, sc.eye, log)
+	if vid.startswith("topout_"):
+		summit_rock(b)
 	out = os.path.join(ROOT, "assets", "vistas", vid)
 	os.makedirs(out, exist_ok=True)
 	land = b["land"]
@@ -349,6 +438,10 @@ def export(vid, view, previews=(), log=print):
 		"eye": {"lon": round(lon2, 5), "lat": round(lat2, 5), "elevation_m": round(ez)},
 		# land running off the top edge: the game won't tip the view past it
 		"top_land": bool(land[0].mean() > 0.01), "anchors": anc}
+	if vid.startswith("topout_"):
+		# you stand on the top in the sun, not back from a railing in shade
+		meta["lit_near"] = True
+		b["lit_near"] = True
 	with open(os.path.join(out, "view.json"), "w") as f:
 		json.dump(meta, f, indent="\t")
 		f.write("\n")
@@ -374,11 +467,15 @@ if __name__ == "__main__":
 		k = sys.argv.index("--preview")
 		previews = [float(h) for h in sys.argv[k + 1:]]
 		args = [a for a in sys.argv[1:k] if not a.startswith("--")]
-	views = json.load(open(os.path.join(HERE, "cache", "views.json")))
-	for sid, st in STORY.items():
+	vpath = os.path.join(HERE, "cache", "views.json")
+	views = json.load(open(vpath)) if os.path.exists(vpath) else {}
+	for sid, st in list(STORY.items()) + list(TOPOUT.items()):
 		views[sid] = dict(st, **{"from": st["az"][0], "to": st["az"][1],
 			"targets": [{"id": t, "bearing": 0.0, "mi": 0.0, "floor": False, "fall": False} for t in st["find"]]})
-	ids = list(views) if args == ["all"] else ([i for i in views if i.startswith("story_")] if args == ["story"] else args)
+	if args in (["story"], ["topout"]):
+		ids = [i for i in views if i.startswith(args[0] + "_")]
+	else:
+		ids = list(views) if args == ["all"] else args
 	if "clouds" in ids or args == ["all"]:
 		export_clouds()
 		ids = [i for i in ids if i != "clouds"]

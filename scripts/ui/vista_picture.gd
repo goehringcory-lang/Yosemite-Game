@@ -151,6 +151,8 @@ func show_view(id: String) -> bool:
 	mat.set_shader_parameter("top_deg", float(meta.top))
 	var eye: Dictionary = meta.get("eye", {})
 	mat.set_shader_parameter("alpine", smoothstep(1200.0, 2800.0, float(eye.get("elevation_m", 1200.0))))
+	# a summit's own rock in the sun; an overlook's railing edge in shade
+	mat.set_shader_parameter("near_shade", 0.0 if meta.get("lit_near", false) else 1.0)
 	material = mat
 	set_camera(Vector2.ZERO, 1.0)
 	return true

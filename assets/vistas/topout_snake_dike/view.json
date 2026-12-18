@@ -1,0 +1,46 @@
+{
+	"title": "The top of Half Dome",
+	"az0": 170,
+	"az1": 330,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 11.0,
+	"bottom": -36.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1920,
+		648
+	],
+	"horizon_row": 198.0,
+	"eye": {
+		"lon": -119.53314,
+		"lat": 37.74608,
+		"elevation_m": 2696
+	},
+	"top_land": false,
+	"anchors": {
+		"el_capitan": [
+			1114.0,
+			242.0,
+			9311,
+			261.8,
+			0
+		],
+		"glacier_point": [
+			895.5,
+			319.0,
+			3966,
+			246.2,
+			0
+		],
+		"north_dome": [
+			1546.0,
+			352.0,
+			2647,
+			298.2,
+			0
+		]
+	},
+	"lit_near": true
+}

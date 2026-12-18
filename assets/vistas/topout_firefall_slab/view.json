@@ -1,0 +1,46 @@
+{
+	"title": "Up the Firefall Slab",
+	"az0": -65,
+	"az1": 75,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 24.0,
+	"bottom": -11.166666666666664,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1680,
+		633
+	],
+	"horizon_row": 432.0,
+	"eye": {
+		"lon": -119.57059,
+		"lat": 37.73548,
+		"elevation_m": 1249
+	},
+	"top_land": false,
+	"anchors": {
+		"royal_arches": [
+			998.0,
+			262.0,
+			1291,
+			18.6,
+			0
+		],
+		"half_dome": [
+			1653.0,
+			22.0,
+			3489,
+			72.3,
+			0
+		],
+		"north_dome": [
+			1069.0,
+			10.0,
+			2540,
+			23.2,
+			0
+		]
+	},
+	"lit_near": true
+}

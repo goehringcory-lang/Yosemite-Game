@@ -1,0 +1,46 @@
+{
+	"title": "The top of the Royal Arches",
+	"az0": 70,
+	"az1": 290,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 23.333333333333332,
+	"bottom": -25.166666666666664,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		2640,
+		773
+	],
+	"horizon_row": 420.0,
+	"eye": {
+		"lon": -119.56698,
+		"lat": 37.74896,
+		"elevation_m": 1699
+	},
+	"top_land": false,
+	"anchors": {
+		"half_dome": [
+			347.0,
+			86.0,
+			2994,
+			98.2,
+			0
+		],
+		"glacier_point": [
+			1518.0,
+			175.0,
+			2104,
+			198.2,
+			0
+		],
+		"sentinel_rock": [
+			1859.0,
+			262.0,
+			3292,
+			224.9,
+			0
+		]
+	},
+	"lit_near": true
+}
