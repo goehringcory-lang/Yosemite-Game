@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "harding_scope_check"
+title = "Through the Scope"
+giver = "warren_harding"
+requires = PackedStringArray("robbins_roof")
+intro = PackedStringArray("You're still thinking about the Nose, aren't you? Good. Before you go tying in, look at it from the grass first.", "Dot Pemberton sits out in the meadow with a borrowed spotting scope. She watches the prow longer than anybody in the Valley, myself included.", "Ask Dot where the sun leaves the granite, and what she sees up by the Great Roof. Then have a look yourself.")
+steps = [{"type": "talk", "target": "scope_regular", "objective": "Ask Dot Pemberton in El Capitan Meadow about the Nose", "reminder": "Dot's in the meadow with the scope. Ask her where the shadows fall on the prow.", "done": ["Party of two just passed Sickle Ledge! Wait, no, it's a shadow. I swear the rock moves after four.", "Tell Warren the afternoon sun cuts straight across the Great Roof at three. Past four, the upper prow turns cold blue.", "And tell him the swifts nest right below the dihedral. Everybody hears them long before they top out."]}, {"type": "unlocked", "ability": "el_cap_line_sighted", "place": "el_capitan_meadow", "spot": "ElCapitanSign", "objective": "Sight the Nose from the El Capitan sign in the meadow", "reminder": "Stand by the El Capitan sign north of the meadow and read the line up the prow.", "done": ["Three thousand feet straight up, and the corner splits it clean. From the grass it looks like a chalk line."]}, {"type": "return", "objective": "Tell Warren Harding what you spotted on the Nose", "reminder": "Did you look up the prow after talking to Dot? Come tell me.", "done": ["Blue past four, and swifts under the dihedral. Yeah, she sees everything. Better than our binoculars in '58.", "In '58 we hauled gallons of water and tin cans of tuna past those same cracks. Nobody in the meadow could believe we stayed up there."]}]
+outro = PackedStringArray("Here: Dot's spare tally sheet. She penciled every ledge and bivouac from the ground, neat as a rail timetable.", "I'll tack it by your gear tent. When you're staring up at the prow, it helps to know somebody down here is watching.", "Bring real food when you come back for the climb. Not a cracker. A feast.")

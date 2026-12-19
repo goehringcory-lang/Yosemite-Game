@@ -452,14 +452,14 @@ Mapped from `data/quests/` (each side story filed under the last main-line quest
 | The Guardian's Register to Something Behind the Ahwahnee | 32 | The first spring is full. Seven more need no climb at all. |
 | Rock Climbing Section (5.6) | 10 | |
 | Up the Apron (5.7) | 20 | |
-| The Cathedral Spires (5.9) | 1 | Bestor Robinson's Royal Arches only. |
+| The Cathedral Spires (5.9) | 2 | Bestor Robinson's Royal Arches, Dick Leonard's *The Other Side of the Rim* (North Dome, Eagle Peak, Indian Rock). |
 | Cathedral Peak | 7 | |
 | Living Ice | 2 | Was 0: *An Inch a Day*, *The Little Ice Age*. |
 | The Guardian's Rounds | 0 | The rounds are a long walk themselves. |
 | Hard Steel (5.10b) | 1 | Was 0: *The Lost Arrow*. |
 | Clean Climbing (5.8) | 3 | |
 | The East Face (5.11c) | 1 | Was 0: *Five Days in the Chimney*. |
-| Separate Reality (5.12a) | 0 | Still nothing. |
+| Separate Reality (5.12a) | 1 | Was 0: Warren Harding & Dot Pemberton's *Through the Scope* (El Capitan Meadow). |
 | The Nose (5.13) | 6 | |
 
 What to fill next, thinnest first:

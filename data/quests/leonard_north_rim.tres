@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "leonard_north_rim"
+title = "The Other Side of the Rim"
+giver = "dick_leonard"
+requires = PackedStringArray("eichorn_spires")
+intro = PackedStringArray("You've climbed the Spire. Good work. Most folks stay on the Valley's sunny side once they learn to lead, and forget the whole rim behind us.", "Before our Section started tying ropes on the spires, we walked the north rim to learn how the rock sits. Eagle Peak, North Dome, and the arch at Indian Rock.", "Walk up the falls trail and take a bearing from all three. Come tell me how the Cathedral group looks from across the canyon.")
+steps = [{"type": "unlocked", "ability": "north_rim_round", "place": "north_dome", "spot": "NorthDomeSign", "objective": "Visit Eagle Peak, North Dome and Indian Rock on the north rim", "reminder": "Start up the falls trail past Yosemite Point. Eagle Peak lies west, North Dome and Indian Rock east.", "done": ["All three? Good. From North Dome you can look straight across at Half Dome's face and down into Tenaya Canyon.", "That's what Underhill taught us before we ever bought a piton: learn the rock and its weather first. A rope only handles the part after you've read the line."]}, {"type": "return", "objective": "Report back to Dick Leonard at Swan Slab", "reminder": "Tell me how the rim looked when you're back at Swan Slab.", "done": ["Clear across to the Cathedral group, you said? Then you saw the whole problem we set ourselves in thirty-four.", "Always thank your belayer, and always read the ridge behind the climb. You'll outlast the impatient ones."]}]
+outro = PackedStringArray("Here's an old brass sighting compass from our club pack. I set it by your gear tent.", "Use it to line up a descent before you commit to the face. That saves more climbers than any carabiner ever has.")

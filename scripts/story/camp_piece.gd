@@ -61,6 +61,7 @@ const FOOTPRINT := {
 	"anvil": Vector2(18, 8), "wall_hammer": Vector2(6, 6), "range_pole": Vector2(6, 6),
 	"glacier_chart": Vector2(28, 8),
 	"candle_lantern": Vector2(6, 6), "canyon_staff": Vector2(6, 6), "smoke_rack": Vector2(26, 8), "dip_net": Vector2(6, 6),
+	"scope_log": Vector2(12, 6), "rim_compass": Vector2(8, 6), "polish_slate": Vector2(16, 8),
 	"lily_bed": Vector2(20, 6), "sedge_trough": Vector2(50, 10),
 }
 ## How wide the things hung on the cabin wall are.
@@ -610,6 +611,9 @@ func _draw() -> void:
 		"canyon_staff": _draw_canyon_staff()
 		"smoke_rack": _draw_smoke_rack()
 		"dip_net": _draw_dip_net()
+		"scope_log": _draw_scope_log()
+		"rim_compass": _draw_rim_compass()
+		"polish_slate": _draw_polish_slate()
 	_draw_twinkle()
 
 
@@ -1664,4 +1668,45 @@ func _draw_sedge_trough() -> void:
 	draw_rect(Rect2(-26, -6, 52, 1), WOOD_DARK)
 	draw_rect(Rect2(20, -10, 7, 6), PAPER)
 	draw_rect(Rect2(21, -8, 5, 1), INK)
+
+
+## Dot Pemberton's Nose watch sheet: a cedar shingle on a stake with her
+## penciled tally sheet pinned under tin tacks.
+func _draw_scope_log() -> void:
+	_shadow(14, 5)
+	_post(0, -18, 3)
+	draw_rect(Rect2(-9, -30, 18, 16).grow(1), INK)
+	draw_rect(Rect2(-9, -30, 18, 16), WOOD)
+	draw_rect(Rect2(-9, -30, 18, 2), WOOD_HI)
+	draw_rect(Rect2(-6, -27, 12, 11), PAPER)
+	draw_rect(Rect2(-5, -26, 2, 2), IRON_HI)
+	draw_rect(Rect2(3, -26, 2, 2), IRON_HI)
+	for y in [-23, -21, -19]:
+		draw_rect(Rect2(-4, y, 8, 1), IRON_HI)
+	draw_rect(Rect2(0, -24, 1, 6), ROPE_RED)
+
+
+## Dick Leonard's brass sighting compass on a chamfered post.
+func _draw_rim_compass() -> void:
+	_shadow(12, 5)
+	_post(0, -22, 4)
+	draw_rect(Rect2(-5, -26, 10, 5).grow(1), INK)
+	draw_rect(Rect2(-5, -26, 10, 5), WOOD_HI)
+	draw_circle(Vector2(0, -28), 6.0, INK)
+	draw_circle(Vector2(0, -28), 5.0, Color("c89a38"))
+	draw_circle(Vector2(0, -28), 3.6, GLASS)
+	draw_line(Vector2(-2, -26), Vector2(2, -30), ROPE_RED, 1.0)
+	draw_rect(Rect2(-1, -29, 2, 2), INK)
+
+
+## François Matthes's glacial-polished Tenaya granite sample on a wooden cradle.
+func _draw_polish_slate() -> void:
+	_shadow(18, 6)
+	_plank_box(Rect2(-9, -6, 18, 6), WOOD_DARK)
+	draw_rect(Rect2(-7, -14, 14, 9).grow(1), INK)
+	draw_rect(Rect2(-7, -14, 14, 9), GRANITE)
+	draw_rect(Rect2(-7, -14, 14, 3), GRANITE_HI)
+	draw_line(Vector2(-5, -13), Vector2(2, -10), GLASS, 1.5)
+	draw_rect(Rect2(-4, -9, 8, 3), PAPER)
+	draw_rect(Rect2(-3, -8, 6, 1), INK)
 

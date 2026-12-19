@@ -80,6 +80,29 @@ const SIGHTS: Array[Dictionary] = [
 		"note": "A night by a high lake. Fish rose until dark. You listened for frogs and heard none."},
 	{"event": "saw_frog_tarn", "quest": "grinnell_silent_shore", "region": "sunrise_lakes", "node": "wild_mountain_tarn",
 		"note": "The tarn's edge is alive. Yellow-legged frogs slide off the rocks ahead of you, a dozen and more, and fat tadpoles of several sizes hang in the shallows. There are no fish. Tell Joseph Grinnell."},
+	# Through the Scope (Warren Harding, 5.12a rung).
+	{"event": "el_cap_line_sighted", "quest": "harding_scope_check", "region": "el_capitan_meadow", "node": "ElCapitanSign",
+		"note": "From the meadow sign the Nose splits El Capitan straight up the prow, three thousand feet of granite catching the low sun. Tell Warren Harding."},
+	# The Other Side of the Rim (Dick Leonard, 5.9 rung: North Dome & Eagle Peak).
+	{"event": "saw_north_dome", "quest": "leonard_north_rim", "region": "north_dome", "node": "NorthDomeSign", "round": "north_rim_round",
+		"name": "North Dome",
+		"note": "From North Dome the whole face of Half Dome sits straight across Tenaya Canyon, and every crack on the rim reads like a drawn map."},
+	{"event": "saw_eagle_peak", "quest": "leonard_north_rim", "region": "eagle_peak", "node": "EaglePeakSign", "round": "north_rim_round",
+		"name": "Eagle Peak",
+		"note": "From Eagle Peak the Valley drops clear away behind El Capitan's east shoulder, with wind pushing up off the granite."},
+	{"event": "saw_indian_rock", "quest": "leonard_north_rim", "region": "north_dome", "node": "IndianRockSign", "round": "north_rim_round",
+		"name": "Indian Rock",
+		"note": "Indian Rock spans the ridge in a clean granite arch above the creek, with the high country rising pale behind it."},
+	# The Granite Mirror (François Matthes: Tenaya Canyon & Tenaya Lake).
+	{"event": "saw_tenaya_canyon_bridges", "quest": "matthes_tenaya_polish", "region": "tenaya_canyon", "node": "TenayaCreekBridgesSign", "round": "tenaya_polish_round",
+		"name": "Tenaya Canyon",
+		"note": "Up Tenaya Canyon the granite walls are grooved straight down-canyon where the Tenaya glacier ground toward the Valley."},
+	{"event": "saw_tenaya_exfoliation", "closure": "tioga_road", "quest": "matthes_tenaya_polish", "region": "tenaya_lake", "node": "ExfoliationSign", "round": "tenaya_polish_round",
+		"name": "Tenaya Lake sheets",
+		"note": "Above Tenaya Lake the granite peels back in broad flat sheets, polished smooth where the ice rode over the domes."},
+	{"event": "saw_tenaya_erratics", "closure": "tioga_road", "quest": "matthes_tenaya_polish", "region": "tenaya_lake", "node": "ErraticsSign", "round": "tenaya_polish_round",
+		"name": "Tenaya erratics",
+		"note": "Foreign boulders perch square on bare granite slabs above the lake, set down cleanly when the ice finally retreated."},
 ]
 ## A round of sights seen in any order: its ability, and what the HUD adds
 ## when the last one is seen.
@@ -89,6 +112,8 @@ const ROUNDS := {
 	"wagon_road_round": "That's the whole road, pass to White Wolf. Tell Michael Kochakji.",
 	"tuolumne_canyon_trip": "You've walked the Grand Canyon of the Tuolumne. Tell John Muir.",
 	"high_lakes_round": "That's all four lakes and a night out. Tell Greg what was rising.",
+	"north_rim_round": "That's all three rim points. Tell Dick Leonard what you saw.",
+	"tenaya_polish_round": "That's the canyon and the lake. Tell François Matthes how the polish reads.",
 }
 ## How near the node you stand for the sight to count, in pixels.
 const REACH := 112.0
