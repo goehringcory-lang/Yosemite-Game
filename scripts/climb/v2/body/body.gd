@@ -650,6 +650,7 @@ func _pick_feet(wall: V2Wall, pose: V2Pose, hip: Vector2, lift: float) -> Dictio
 		order = [&"rf", &"lf"]
 	var out := {}
 	var taken := ""
+	var first: V2Limb = null
 	for foot in order:
 		var chosen: V2Limb = null
 		for o: Array in opts[foot]:
@@ -658,13 +659,28 @@ func _pick_feet(wall: V2Wall, pose: V2Pose, hip: Vector2, lift: float) -> Dictio
 				var th := wall.hold(hid)
 				if th == null or th.size < 0.7:
 					continue
+			if first != null and _feet_tangle(first, o[2], foot, hip):
+				continue
 			chosen = o[2]
 			break
 		if chosen == null:
 			chosen = _smear_or_free(wall, hip, foot)
 		out[foot] = chosen
 		taken = chosen.id
+		first = chosen
 	return out
+
+
+## True if [param second] (the foot [param foot]) would tangle the legs with
+## the foot already placed at [param first]: both feet up at the hips (a
+## squat in mid-air; one high step is a move, two is sitting), or the feet
+## crossed past each other.
+func _feet_tangle(first: V2Limb, second: V2Limb, foot: StringName, hip: Vector2) -> bool:
+	var high := hip.y - BodyTuning.FEET_BOTH_BELOW
+	if first.pos.y > high and second.pos.y > high:
+		return true
+	var side := -1.0 if foot == &"lf" else 1.0
+	return (first.pos.x - second.pos.x) * side > BodyTuning.FEET_CROSS_M
 
 
 ## Scored options for one foot: [[score, hold id, limb], ...] best first.
