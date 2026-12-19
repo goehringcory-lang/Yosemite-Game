@@ -1,0 +1,46 @@
+{
+	"title": "The top of Cathedral Peak",
+	"az0": 30,
+	"az1": 230,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 11.0,
+	"bottom": -36.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		2400,
+		648
+	],
+	"horizon_row": 198.0,
+	"eye": {
+		"lon": -119.40551,
+		"lat": 37.84784,
+		"elevation_m": 3332
+	},
+	"top_land": false,
+	"anchors": {
+		"unicorn_peak": [
+			826.0,
+			212.0,
+			2080,
+			98.0,
+			0
+		],
+		"echo_peaks": [
+			1740.0,
+			184.0,
+			1702,
+			175.2,
+			0
+		],
+		"mt_lyell": [
+			1285.0,
+			159.0,
+			16824,
+			137.1,
+			0
+		]
+	},
+	"lit_near": true
+}

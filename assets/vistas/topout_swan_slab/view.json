@@ -1,0 +1,46 @@
+{
+	"title": "The top of Swan Slab",
+	"az0": 95,
+	"az1": 260,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 24.0,
+	"bottom": -6.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1980,
+		540
+	],
+	"horizon_row": 432.0,
+	"eye": {
+		"lon": -119.60282,
+		"lat": 37.7425,
+		"elevation_m": 1221
+	},
+	"top_land": true,
+	"anchors": {
+		"sentinel_rock": [
+			707.0,
+			0.0,
+			1903,
+			153.4,
+			0
+		],
+		"cathedral_rocks": [
+			1563.0,
+			240.0,
+			4287,
+			225.4,
+			0
+		],
+		"half_dome": [
+			1979.0,
+			0.0,
+			6145,
+			88.1,
+			1
+		]
+	},
+	"lit_near": true
+}
