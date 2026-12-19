@@ -163,7 +163,19 @@ def vivid_hex(h: str, include_road_foam: bool = True) -> str:
     return "%02x%02x%02x" % tuple(int(v) for v in o)
 
 
+## The far-view marker colour (assets/shaders/vista.gdshader `marker`,
+## Photos.VISTA_MARKER): overlook sprites paint it wherever the distant view
+## shows through, and both match it within 0.03, so it must never move.
+VISTA_MARKER = np.array([0.137, 0.337, 0.475])
+
+
+def is_vista_marker(rgb: np.ndarray) -> np.ndarray:
+    return np.sqrt(((rgb[..., :3] / 255.0 - VISTA_MARKER) ** 2).sum(-1)) < 0.03
+
+
 def vivid_rgba_image(arr: np.ndarray, include_road_foam: bool = True) -> np.ndarray:
     out = arr.copy()
     out[..., :3] = vivid_rgb8(arr[..., :3], include_road_foam)
+    keep = is_vista_marker(arr)
+    out[keep] = arr[keep]
     return out
