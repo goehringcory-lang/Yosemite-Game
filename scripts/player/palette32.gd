@@ -15,16 +15,16 @@ extends RefCounted
 
 ## name -> colors, dark to light (tools/art32/palette.py RAMPS).
 const RAMPS := [
-	["2b2a30", "47464d", "6a6a70", "93918f", "bdb8ae", "e4ddcc"], # granite
-	["5e4a38", "86694b", "b0925f", "d6bd88"], # tan
-	["12291d", "1d3f2b", "2c5c37", "437f45"], # pine
-	["5c8f3c", "84b04a", "aecb62", "d3e48a"], # meadow
-	["7e531c", "ad7a22", "d8a63b", "f1cf6a"], # oak
-	["2a1b14", "47301f", "6b4829", "92693d"], # bark
-	["142f47", "235679", "3a86a8", "63b3c6", "9fd8d9", "d6f1ee"], # merced
-	["a84a1c", "d9772a", "f7a64a", "ffd48a"], # amber
-	["6f5aa6", "d47a9b", "b3362b", "f5eee0"], # accent
-	["15141c", "2d3050"], # night
+	["2b2c36", "4c4c56", "797980", "a29f9d", "c5beb0", "e7dfc7"], # granite
+	["735844", "9f7a50", "c1a157", "d8c182"], # tan
+	["0a2d24", "1a4e3b", "2e7549", "51964f"], # pine
+	["6ca449", "8ebf56", "b0d367", "d0e885"], # meadow
+	["9b6217", "c08c21", "dab33f", "f1cf6a"], # oak
+	["2c1b1a", "4c3222", "865532", "ae7939"], # bark
+	["16334f", "306890", "4b98bb", "6dbecd", "a7dbd5", "d9f2e9"], # merced
+	["bf5d30", "e8863d", "faae51", "ffd87e"], # amber
+	["826bc0", "e783a7", "c64f43", "f8eeda"], # accent
+	["14141f", "31365d"], # night
 ]
 ## A frame of a walking sheet after doubling.
 const CELL := Vector2i(32, 48)

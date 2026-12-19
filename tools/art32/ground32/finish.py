@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""The ground's finish: the crisp, chunky edges that make a painted ground
-read like hand-placed pixel art (one art pixel of dark lip where turf meets
-bare ground, a lit top edge, a shadow cast onto the dirt below, slabs of
-granite rimmed light above and dark below, and a worn lip along trails).
+"""The ground's finish (Look Test C Stages 1 & 2): quiet broad tonal pools,
+deliberate tuft/wildflower/pebble clusters with plain ground between them,
+and crisp one-art-pixel edges where turf meets bare ground.
 
-paint.py runs `finish` on every ground it paints. Grounds painted before the
-pass, with the old ramps (OLD_RAMPS below), are brought up to date with
+paint.py runs `finish` on every ground it paints. Grounds painted with the
+previous ramps (OLD_RAMPS below) are brought up to date with
 
-    python3 tools/art32/ground32/finish.py [--out DIR] [PNG ...]   # default: every ground
+    python3 tools/art32/ground32/finish.py [--out DIR] [PNG ...]
 
-which turns each old ramp colour into the same step of the new ramp
-(ramps.py) and then runs `finish`. A ground with no old colours left is
-skipped, so running it twice changes nothing. Tuolumne Meadows and Tenaya
-Lake keep their own ground (tools/hubs/tuolumne_ground.gd, in the game
-palette): only the ramp colours other tools painted onto them are changed.
+which maps old ramp/motif colours to the new OKLCh-shifted ramps (keeping
+water, lake, asphalt, concrete, wood, trail and road paint verbatim so
+shaders and RoadClear stay invariant) and then runs `finish`. Tuolumne
+Meadows and Tenaya Lake keep their own ground (tools/hubs/tuolumne_ground.gd):
+only their non-kept colours are shifted when named.
 
 Then `normals.py` on the changed grounds, and `godot --headless --import`.
 """
@@ -29,253 +28,303 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools", "art32"))
 
-import field as F  # noqa: E402
+from pixel32 import scale2x  # noqa: E402
 from ramps import COLORS, RAMPS  # noqa: E402
 
-# The ground ramps as they were before the finish pass (ramps.py before
-# 2026-12): finish.py turns grounds painted with these into the new ones.
+# Previous ground ramps (before Look Test C Stage 1 OKLCh shift).
 OLD_RAMPS: dict[str, list[str]] = {
-    "grass": ["1c3a26", "26492b", "325a30", "3f6b33", "4d7c36", "5e8d3b", "729e43", "88ae4f", "a2c160", "bdd477"],
-    "alpine": ["1f3326", "283f29", "334b2d", "3f5831", "4c6536", "5b723c", "6c7f44", "808c4f", "969a5d", "aca96f"],
-    "dryturf": ["2c3122", "373d27", "434a2d", "505632", "5e6238", "6d6e40", "7d7a4a", "8e8756", "a09565", "b2a477"],
-    "sedge": ["173528", "1f4430", "2a5436", "36643b", "437440", "538548", "659552", "7aa55f"],
-    "duff": ["2b211b", "3c2e23", "4f3c2c", "624b35", "755a3f", "88694a", "9b7a56", "ad8c65"],
-    "needles": ["2b2520", "3a322a", "4a4035", "5b4f41", "6c5f4e", "7e6f5c", "90806b", "a2927b"],
-    "litter": ["3a2a1c", "523b25", "6a4d2e", "82603a", "9a7447", "b08857", "c29c6a"],
-    "straw": ["5a4630", "72583a", "8b6c43", "a3824f", "b9985e", "cbad70", "dbc186", "e8d4a0"],
-    "soil": ["3e2a20", "553a29", "6c4b33", "835e40", "9a724f", "b08862", "c39e78"],
-    "firduff": ["1f1a16", "2b231c", "392e24", "483a2c", "584835", "6a5840", "7d6a50", "927f63"],
-    "granite": ["34343b", "46464d", "5a5a60", "6e6d6f", "838180", "999590", "aea99f", "c3bdb0", "d7d1c2", "e9e4d6"],
-    "hornfels": ["2a2224", "3a2e2e", "4c3b38", "5f4a42", "72594c", "866a58", "997c66", "ab8f78", "bca38c", "ccb7a2"],
+    "grass": ["153127", "1a4131", "275338", "38653c", "4a763d", "638841", "7a9a4f", "90ac5f", "a9c279", "c1d998"],
+    "alpine": ["1b3023", "1b3f2b", "274c2d", "355b2e", "47682e", "5d762f", "748334", "8e8f42", "9ea161", "b1b374"],
+    "dryturf": ["253021", "313d26", "42492c", "4d582d", "5e6430", "707138", "7e8045", "8f8e56", "b09864", "c4a87c"],
+    "sedge": ["163226", "1a4332", "22543b", "33663d", "48773f", "618845", "789851", "90a963"],
+    "duff": ["261d1b", "382c26", "4c3b31", "604c3b", "735e46", "857054", "988566", "ac9979"],
+    "needles": ["29211e", "3a2f28", "4c3f33", "5f4f3f", "70624c", "83745c", "97866e", "ab9a81"],
+    "litter": ["39251b", "553723", "704a28", "8a6030", "a1783c", "b78f54", "caa56c"],
+    "straw": ["5b4030", "765339", "92693e", "aa8247", "bf9b5c", "d9af6c", "ebc488", "f9d9a7"],
+    "soil": ["3b271d", "553728", "714930", "8a5e3a", "a07649", "b4915f", "c7a97c"],
+    "firduff": ["1d1714", "2b201a", "3b2c22", "4b3a29", "5c4a32", "6f5c3e", "847051", "9b8768"],
+    "granite": ["2a323c", "3e454e", "555a61", "6b6e73", "818386", "9c9892", "b3aea4", "cbc3b7", "e2d8c9", "eae5d7"],
+    "hornfels": ["271f1f", "382c2a", "4c3936", "624941", "76594a", "8c6c56", "9f8064", "b19578", "c1ac8f", "d2c2a8"],
     "asphalt": ["1d1e23", "25272c", "2e3035", "373a3f", "42454a", "4e5155", "5c5e61", "6b6c6d"],
     "concrete": ["57544f", "68655e", "7a766e", "8c887e", "9e998d", "b0aa9c", "c1bbac", "d1cbbc"],
-    "trail": ["5c4632", "725a40", "88704f", "9e8660", "b29b71", "c4ae84", "d4c098", "e0cfaa"],
-    "sand": ["6b5c4a", "7d6c55", "958267", "ac9a7c", "c1b090", "d3c4a6", "e3d7bd", "efe6d0"],
-    "camp": ["4a3828", "5d4732", "70573d", "846a4a", "987d59", "aa906a", "baa27d"],
+    "trail": ["5b3f2f", "76543c", "8f6c47", "a68656", "bd9d69", "d2b280", "e4c699", "f1d7b1"],
+    "sand": ["6c5748", "806852", "9a8062", "b29b77", "c9b38c", "dec8a6", "efdcc1", "fcedd7"],
+    "camp": ["41342e", "56463b", "6a5848", "7f6d58", "93836a", "a89880", "bbad96"],
     "water": ["14394a", "184654", "1d535d", "236166", "2b706f", "377f78", "478e81", "5a9c8a", "70aa93", "88b89d", "a3c8aa"],
     "lake": ["16363e", "1b434a", "215155", "285f5f", "316d68", "3d7b70", "4c8a78", "5e9881", "73a68b"],
     "wood": ["2a1b14", "47301f", "5f4129", "785434", "8f6a44", "a68156", "b99868"],
-    "dryslope": ["3e5230", "4e6034", "61703a", "788443", "8f964c", "a6a759", "bfba68"],
-    "bed": ["2e2016", "3a2a1c", "4a3524", "5a402a", "6a4d33", "7c5c3e"],
+    "dryslope": ["305234", "426234", "5b7333", "7a8641", "98993b", "acae52", "c2c46b"],
+    "bed": ["2e1e16", "3c281b", "4e3522", "5f4226", "6e5230", "7d653f"],
 }
+OLD_COLORS: dict[str, str] = {
+    "foam": "e3f1ec", "foam_hi": "f7fcfa", "foam_lo": "b9d6d0",
+    "yellow": "d8a63b", "yellow_dk": "ad7a22", "white": "e4ddcc", "white_dk": "bdb8ae",
+    "seed": "cbb46f", "seed_dk": "9c8550", "lupine": "6f5aa6", "lupine_hi": "9a86cf",
+    "yarrow": "f5eee0", "poppy": "f7a64a", "shooting": "d47a9b", "buttercup": "f1cf6a",
+    "clover": "e8f0d6", "cone": "6b4829", "cone_hi": "92693d", "cone_dk": "3b2a1d",
+    "twig": "4a3420", "twig_hi": "7a5a3a", "leaf_oak": "ad7a22", "leaf_oak2": "7e531c",
+    "leaf_dk": "4f3a22", "lichen": "b8c08a", "lichen_o": "d9772a", "lichen_dk": "7f8a66",
+    "peb_a": "c3bdb0", "peb_b": "93918f", "peb_c": "6a5e50", "peb_d": "e4ddcc",
+    "peb_sh": "4a4038", "oil": "1a1b1f", "curb_hi": "c9c3b4", "curb": "9d988c",
+    "curb_dk": "5f5b55", "mud": "3a2c20", "manz_leaf": "6b7a3e", "manz_leaf2": "4c5a2c",
+    "bark_chip": "8a5a3a", "wolf": "b9c545", "wolf_dk": "8a9a2f",
+    "cush": "7c8c5a", "cush_hi": "a0ad74", "cush_dk": "4f5f3c",
+}
+KEEP_HEXES = {"d8a63b", "ad7a22", "e4ddcc", "bdb8ae"}
 
-TURF = ("grass", "alpine", "dryturf", "sedge", "straw", "dryslope")
-BARE = ("duff", "needles", "litter", "soil", "firduff", "trail", "sand", "camp", "bed")
-ROCK = ("granite", "hornfels")
-OTHER, G_TURF, G_BARE, G_ROCK = 0, 1, 2, 3
-PEBBLES = ("peb_a", "peb_b", "peb_c", "peb_d", "peb_sh")
-
-
-def _pack(rgb: np.ndarray) -> np.ndarray:
-    rgb = rgb.astype(np.int32)
-    return (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+NAMES = list(RAMPS.keys())
+TURF = {"grass", "alpine", "dryturf", "sedge", "dryslope"}
+BARE = {"duff", "needles", "litter", "straw", "soil", "firduff", "trail", "sand", "camp", "bed"}
+CALM_ONLY = {"asphalt", "concrete", "granite", "hornfels"}
+LEAVE = {"water", "lake", "wood"}
+SMOOTH = 5
+FLOWER_SETS = [
+    ("lupine", "lupine_hi"),
+    ("yarrow", "white_dk"),
+    ("poppy", "yellow"),
+    ("shooting", "yarrow"),
+    ("buttercup", "yellow_dk"),
+]
+OWN_GROUND = {"ground_tuolumne_meadows.png", "ground_tenaya_lake.png"}
 
 
 def _hexi(h: str) -> int:
     return int(h, 16)
 
 
-NAMES = list(RAMPS)
-RAMP_RGB = {k: np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in v], np.uint8) for k, v in RAMPS.items()}
-GROUP = {k: (G_TURF if k in TURF else G_BARE if k in BARE else G_ROCK if k in ROCK else OTHER) for k in NAMES}
+def _pack(rgb: np.ndarray) -> np.ndarray:
+    rgb = rgb.astype(np.int64)
+    return (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
 
 
-def _lookup(ramps: dict[str, list[str]]) -> dict[int, tuple[int, int]]:
-    """colour -> (ramp number, step). Where two ramps share a colour, the
-    first one in TURF, BARE, ROCK order wins (turf edges matter most)."""
-    table: dict[int, tuple[int, int]] = {}
-    order = [k for k in TURF + BARE + ROCK if k in ramps] + [k for k in ramps if k not in TURF + BARE + ROCK]
-    for k in order:
-        for j, c in enumerate(ramps[k]):
-            table.setdefault(_hexi(c), (NAMES.index(k), j))
-    return table
+def _tables() -> tuple[dict[int, tuple[int, int]], int]:
+    color_kind: dict[int, tuple[int, int]] = {}
+    for k, name in enumerate(NAMES):
+        for s, h in enumerate(RAMPS[name]):
+            color_kind.setdefault(_hexi(h), (k, s))
+    dot = len(NAMES)
+    for h in COLORS.values():
+        color_kind.setdefault(_hexi(h), (dot, 0))
+    return color_kind, dot
 
 
-NEW_LOOKUP = _lookup(RAMPS)
+COLOR_KIND, DOT = _tables()
 
 
-def classify(rgb: np.ndarray, table: dict[int, tuple[int, int]] = NEW_LOOKUP):
-    """Per pixel: ramp number (-1 for colours on no ramp: flowers, pebbles,
-    foam, lines) and step."""
-    packed = _pack(rgb)
-    u, inv = np.unique(packed.ravel(), return_inverse=True)
-    mu = np.array([table.get(int(c), (-1, 0))[0] for c in u], np.int16)
-    iu = np.array([table.get(int(c), (-1, 0))[1] for c in u], np.int16)
-    return mu[inv].reshape(packed.shape), iu[inv].reshape(packed.shape)
+def _box(a: np.ndarray, r: int) -> np.ndarray:
+    p = np.pad(a, ((r + 1, r), (r + 1, r)), mode="constant")
+    c = p.cumsum(0).cumsum(1)
+    return c[2 * r + 1:, 2 * r + 1:] - c[:-2 * r - 1, 2 * r + 1:] - c[2 * r + 1:, :-2 * r - 1] + c[:-2 * r - 1, :-2 * r - 1]
 
 
-def _shift(a: np.ndarray, dy: int, dx: int) -> np.ndarray:
-    """b[y, x] = a[y + dy, x + dx], edges clamped."""
-    h, w = a.shape
-    ys = np.clip(np.arange(h) + dy, 0, h - 1)
-    xs = np.clip(np.arange(w) + dx, 0, w - 1)
-    return a[ys][:, xs]
+def _mode_kind(kind: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    h, w = kind.shape
+    best = np.full((h, w), -1, dtype=np.int32)
+    best_n = np.zeros((h, w), dtype=np.int32)
+    for k in np.unique(kind):
+        m = _box((kind == k).astype(np.int32), 1)
+        better = m > best_n
+        best[better] = k
+        best_n[better] = m[better]
+    return best, best_n
 
 
-def finish(rgb: np.ndarray) -> np.ndarray:
-    """Draws the edges onto a ground picture (H x W x 3 or 4, uint8, at the
-    game's 32px scale: an art pixel is 2x2) painted in the current ramps."""
-    out = rgb.copy()
-    mat, step = classify(rgb[..., :3])
-    known = mat >= 0
-    grp = np.zeros(mat.shape, np.int8)
-    for k, g in GROUP.items():
-        if g:
-            grp[mat == NAMES.index(k)] = g
-    # Smoothed groups: lone blades and pebbles don't make an edge, the
-    # border between turf and dirt does. Colours on no ramp don't vote.
-    votes = []
-    for g in (OTHER, G_TURF, G_BARE, G_ROCK):
-        votes.append(F.box_blur(((grp == g) & known).astype(np.float32), 3))
-    S = np.argmax(np.stack(votes), axis=0).astype(np.int8)
-    raised = (S == G_TURF) | (S == G_ROCK)
-    trail = NAMES.index("trail")
-    T = F.box_blur((mat == trail).astype(np.float32), 2) > 0.5
+def _put(out: np.ndarray, y: int, x: int, v: int, m: np.ndarray) -> None:
+    if 0 <= y < out.shape[0] and 0 <= x < out.shape[1] and m[y, x]:
+        out[y, x, 0], out[y, x, 1], out[y, x, 2] = (v >> 16) & 255, (v >> 8) & 255, v & 255
 
-    def at(a, dy, dx):
-        return _shift(a, dy, dx)
 
-    new = step.astype(np.int16).copy()
-    n_of = np.array([len(RAMPS[k]) for k in NAMES], np.int16)
+def _tuft(out: np.ndarray, y: int, x: int, s: int, ramp: list[int], m: np.ndarray, rng: np.random.Generator) -> None:
+    n = len(ramp)
+    lo, mid_, hi = int(ramp[max(0, s - 2)]), int(ramp[min(n - 1, s + 1)]), int(ramp[min(n - 1, s + 2)])
+    for dx in (-1, 0, 1):
+        _put(out, y, x + dx, lo, m)
+    _put(out, y - 1, x - 1, mid_, m)
+    _put(out, y - 1, x + 1, mid_, m)
+    _put(out, y - 1, x, hi, m)
+    _put(out, y - 2, x + (1 if rng.random() < 0.5 else -1), hi, m)
 
-    # ---- calm: within one kind of turf or bare ground, the small one-step
-    # wobbles of tone are flattened into broad patches of one tone (worked
-    # on whole art pixels), so the motifs (tufts, needles, pebbles, cones,
-    # two or more steps off) stand out on a quiet ground instead of noise.
-    h, w = mat.shape
-    # Pebbles and grit scattered over bare ground: about half are swept off,
-    # in patches, so the dirt has clear stretches and gravelly ones.
-    peb = np.isin(_pack(rgb[..., :3]), [_hexi(COLORS[k]) for k in PEBBLES]) & (S == G_BARE)
-    peb &= np.repeat(np.repeat(F.value_noise((h + 1) // 2, (w + 1) // 2, 5.0, 8123), 2, axis=0), 2, axis=1)[:h, :w] < 0.5
-    under = np.full(mat.shape, -1, np.int16)
-    filled = np.zeros(mat.shape, bool)
-    if peb.any():
-        best = np.zeros(mat.shape, np.float32)
-        for k in BARE:
-            i = NAMES.index(k)
-            v = F.box_blur((mat == i).astype(np.float32), 4)
-            take = peb & (v > best)
-            under[take] = i
-            best[take] = v[take]
-    soft = np.isin(grp, (G_TURF, G_BARE))
-    clump = np.repeat(np.repeat(F.value_noise((h + 1) // 2, (w + 1) // 2, 7.0, 4471), 2, axis=0), 2, axis=1)[:h, :w]
-    for i, k in enumerate(NAMES):
-        if GROUP[k] not in (G_TURF, G_BARE):
-            continue
-        sel = (mat == i) & soft
-        if sel.sum() < 64:
-            continue
-        a = np.zeros((h + h % 2, w + w % 2), np.float32)
-        c = np.zeros_like(a)
-        a[:h, :w][sel] = step[sel]
-        c[:h, :w][sel] = 1.0
-        a2 = a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).sum(axis=(1, 3))
-        c2 = c.reshape(c.shape[0] // 2, 2, c.shape[1] // 2, 2).sum(axis=(1, 3))
-        sa = F.box_blur(a2, 2)
-        sc = F.box_blur(c2, 2)
-        mean = np.where(sc > 0.05, sa / np.maximum(sc, 1e-6), 0.0)
-        mean = np.repeat(np.repeat(mean, 2, axis=0), 2, axis=1)[:h, :w]
-        flat = np.floor(mean + 0.5).astype(np.int16)
-        m = sel & (np.abs(step - mean) < 1.25)
-        fill = under == i
-        if fill.any():
-            mat[fill] = i
-            step[fill] = flat[fill]
-            new[fill] = flat[fill]
-            known |= fill
-            filled |= fill
-        if GROUP[k] == G_TURF:
-            # turf: the tufts gather in clumps with plain sward between
-            # (as a meadow grows), not spread evenly as a fine noise
-            m |= sel & (clump < 0.42) & (np.abs(step - mean) < 2.25)
-        new[m] = flat[m]
 
-    # ---- turf over bare ground
-    tf = (grp == G_TURF) & (S == G_TURF)
-    bare_below1 = at(S, 2, 0) == G_BARE
-    bare_below2 = (at(S, 4, 0) == G_BARE) & ~bare_below1
-    bare_above = at(S, -2, 0) == G_BARE
-    bare_side = (at(S, 0, 2) == G_BARE) | (at(S, 0, -2) == G_BARE)
-    lip = tf & bare_below1
-    new[lip] = np.minimum(new[lip], 1)
-    m = tf & bare_below2
-    new[m] -= 1
-    m = tf & bare_above & ~bare_below1 & ~bare_below2
-    new[m] += 1
-    m = tf & bare_side & ~bare_below1 & ~bare_above
-    new[m] -= 1
+def _stamp(out: np.ndarray, m: np.ndarray, tone: np.ndarray, ramp: list[int], turf: bool, rng: np.random.Generator, spacing: int) -> None:
+    h, w = m.shape
+    for gy in range(spacing // 2, h, spacing):
+        for gx in range(spacing // 2, w, spacing):
+            cy = gy + int(rng.integers(-spacing // 3, spacing // 3 + 1))
+            cx = gx + int(rng.integers(-spacing // 3, spacing // 3 + 1))
+            if not (0 <= cy < h and 0 <= cx < w) or not m[cy, cx] or rng.random() > 0.75:
+                continue
+            s = int(tone[cy, cx])
+            if turf and rng.random() < 0.22:
+                a, b = FLOWER_SETS[int(rng.integers(0, len(FLOWER_SETS)))]
+                ca, cb = _hexi(COLORS[a]), _hexi(COLORS[b])
+                stem = int(ramp[max(0, s - 2)])
+                for _ in range(int(rng.integers(4, 7))):
+                    fy, fx = cy + int(rng.integers(-2, 3)), cx + int(rng.integers(-3, 4))
+                    _put(out, fy + 1, fx, stem, m)
+                    _put(out, fy, fx, ca, m)
+                    _put(out, fy - 1, fx, cb, m)
+                continue
+            spots = [(0, 0), (-2, 3), (1, -3), (3, 2), (-3, -2), (2, 5), (-1, -5)]
+            k = int(rng.integers(3, 6)) if turf else int(rng.integers(2, 4))
+            for dy, dx in spots[:k]:
+                y, x = cy + dy, cx + dx
+                if not (0 <= y < h and 0 <= x < w) or not m[y, x]:
+                    continue
+                if turf:
+                    _tuft(out, y, x, s, ramp, m, rng)
+                else:
+                    pa, pb, sh = _hexi(COLORS["peb_a"]), _hexi(COLORS["peb_b"]), int(ramp[max(0, s - 2)])
+                    _put(out, y + 1, x + 1, sh, m)
+                    _put(out, y, x + 1, pb, m)
+                    _put(out, y, x, pa, m)
 
-    # ---- bare ground round turf and rock: the cast shadow below (the light
-    # is from the upper left), a soft outline on the other sides
-    bf = (grp == G_BARE) & (S == G_BARE)
-    up1 = np.isin(at(S, -2, 0), (G_TURF, G_ROCK))
-    up2 = np.isin(at(S, -4, 0), (G_TURF, G_ROCK)) & ~up1
-    left1 = np.isin(at(S, 0, -2), (G_TURF, G_ROCK))
-    near = np.isin(at(S, 2, 0), (G_TURF, G_ROCK)) | np.isin(at(S, 0, 2), (G_TURF, G_ROCK))
-    m = bf & up1
-    new[m] -= 3
-    m = bf & up2
-    new[m] -= 2
-    m = bf & ~up1 & ~up2 & (left1 | near)
-    new[m] -= 1
 
-    # ---- granite and hornfels slabs: a lit rim above, a dark one below
-    rf = (grp == G_ROCK) & (S == G_ROCK)
-    soft_below = np.isin(at(S, 2, 0), (G_TURF, G_BARE))
-    soft_above = np.isin(at(S, -2, 0), (G_TURF, G_BARE))
-    m = rf & soft_below
-    new[m] = np.minimum(new[m], 1)
-    m = rf & soft_above & ~soft_below
-    new[m] += 2
+def _edge_tufts(out: np.ndarray, m: np.ndarray, tone: np.ndarray, ramp: list[int], rng: np.random.Generator) -> None:
+    edge = m & ((np.roll(tone, 1, 0) != tone) | (np.roll(tone, 1, 1) != tone))
+    ys, xs = np.nonzero(edge)
+    pick = rng.random(len(ys)) < 0.07
+    for y, x in zip(ys[pick], xs[pick]):
+        _tuft(out, int(y), int(x), int(tone[y, x]), ramp, m, rng)
 
-    # ---- a worn lip just inside a trail where it runs through bare ground
-    tr = (mat == trail) & T & (S == G_BARE)
-    edge = ~at(T, 2, 0) | ~at(T, -2, 0) | ~at(T, 0, 2) | ~at(T, 0, -2)
-    m = tr & edge & ~up1 & ~up2
-    new[m] -= 1
 
-    changed = known & ((new != step) | filled)
-    if changed.any():
-        mm = mat[changed]
-        nn = np.clip(new[changed], 0, n_of[mm] - 1)
-        cols = np.zeros((len(mm), 3), np.uint8)
-        for i, k in enumerate(NAMES):
-            sel = mm == i
-            if sel.any():
-                cols[sel] = RAMP_RGB[k][nn[sel]]
-        out[..., :3][changed] = cols
+def _to_art(arr: np.ndarray) -> np.ndarray:
+    a = arr[0::2, 0::2]
+    b, c, d = arr[0::2, 1::2], arr[1::2, 0::2], arr[1::2, 1::2]
+    agree = np.all(b == c, -1) & np.all(c == d, -1) & ~np.all(a == b, -1)
+    out = a.copy()
+    out[agree] = b[agree]
     return out
 
 
-# ------------------------------------------------------------ migration
+def quiet(art: np.ndarray, seed: int = 3) -> np.ndarray:
+    h, w = art.shape[:2]
+    keys = _pack(art[..., :3])
+    uniq, inv = np.unique(keys, return_inverse=True)
+    kinds = np.array([COLOR_KIND.get(int(k), (-1, 0))[0] for k in uniq], dtype=np.int32)
+    steps = np.array([COLOR_KIND.get(int(k), (-1, 0))[1] for k in uniq], dtype=np.int32)
+    kind = kinds[inv].reshape(h, w)
+    step = steps[inv].reshape(h, w)
+    known = kind >= 0
+    ramp_kind = np.where((kind == DOT) | ~known, -1, kind)
+    base, base_n = _mode_kind(np.where(ramp_kind < 0, 999, ramp_kind))
+    base = np.where(base == 999, -1, base)
+
+    same = np.zeros((h, w), dtype=np.int32)
+    for k in np.unique(ramp_kind[ramp_kind >= 0]):
+        m = ramp_kind == k
+        same[m] = _box(m.astype(np.int32), 1)[m]
+    lone = (ramp_kind >= 0) & (same <= 2) & (base >= 0) & (base != ramp_kind) & (base_n >= 5)
+    region = np.where(lone, base, ramp_kind)
+    region = np.where(region < 0, base, region)
+
+    out = art.copy()
+    border = np.zeros((h, w), dtype=bool)
+    for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+        border |= np.roll(region, (dy, dx), axis=(0, 1)) != region
+    near_border = _box(border.astype(np.int32), 1) > 0
+
+    rng = np.random.default_rng(seed)
+    for k in np.unique(region[region >= 0]):
+        name = NAMES[k] if k < len(NAMES) else None
+        if name is None or name in LEAVE:
+            continue
+        m = region == k
+        ramp = [_hexi(x) for x in RAMPS[name]]
+        own = m & (kind == k)
+        if not own.any():
+            continue
+        st = np.where(own, step, 0).astype(np.float64)
+        wgt = own.astype(np.float64)
+        mean = _box(st, SMOOTH) / np.maximum(_box(wgt, SMOOTH), 1e-6)
+        mean2 = _box(st, SMOOTH * 3) / np.maximum(_box(wgt, SMOOTH * 3), 1e-6)
+        mid = int(np.round(np.median(step[own])))
+        sm = mean * 0.3 + mean2 * 0.7
+        cut = np.quantile(sm[own], 0.55)
+        tone = np.where(sm > cut, mid + 1, mid)
+        low = np.quantile(sm[own], 0.06)
+        tone = np.where(sm < low, mid - 1, tone)
+        tone = np.clip(tone, 0, len(ramp) - 1).astype(np.int32)
+        fill = np.array(ramp, dtype=np.int64)[tone]
+        keep = m & near_border
+        dots = m & ((kind == DOT) | (kind < 0))
+        if dots.any():
+            if name in CALM_ONLY:
+                keep |= dots
+            else:
+                keep |= dots & (_box(dots.astype(np.int32), 2) >= 9)
+        if name in CALM_ONLY:
+            dark = own & (step <= mid - 2)
+            keep |= dark & (_box(dark.astype(np.int32), 1) >= 3)
+        repl = m & ~keep
+        fr = (fill >> 16) & 255, (fill >> 8) & 255, fill & 255
+        for c in range(3):
+            out[..., c] = np.where(repl, fr[c], out[..., c])
+        if name in TURF:
+            _stamp(out, m & ~near_border, tone, ramp, True, rng, 26)
+            _edge_tufts(out, m & ~near_border, tone, ramp, rng)
+        elif name in BARE:
+            _stamp(out, m & ~near_border, tone, ramp, False, rng, 34)
+
+    turf = np.isin(region, [NAMES.index(n) for n in TURF if n in NAMES])
+    bare = np.isin(region, [NAMES.index(n) for n in BARE if n in NAMES])
+    below_bare = np.roll(bare, -1, axis=0)
+    lip = turf & below_bare & ~np.roll(turf, -1, axis=0)
+    under = bare & np.roll(lip, 1, axis=0)
+    for mask, delta in ((lip, +2), (under, -2)):
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            k = region[y, x]
+            ramp = RAMPS[NAMES[k]]
+            key = (int(out[y, x, 0]) << 16) | (int(out[y, x, 1]) << 8) | int(out[y, x, 2])
+            ck = COLOR_KIND.get(key)
+            s = ck[1] if ck and ck[0] == k else len(ramp) // 2
+            v = _hexi(ramp[max(0, min(len(ramp) - 1, s + delta))])
+            out[y, x, 0], out[y, x, 1], out[y, x, 2] = (v >> 16) & 255, (v >> 8) & 255, v & 255
+    return out
+
+
+def finish(rgb: np.ndarray) -> np.ndarray:
+    """Applies the quiet-ground finish to a ground picture (H x W x 3 or 4, uint8)."""
+    if rgb.shape[0] % 2 or rgb.shape[1] % 2:
+        return rgb.copy()
+    has_alpha = rgb.shape[2] == 4
+    arr = rgb if has_alpha else np.dstack([rgb, np.full(rgb.shape[:2], 255, np.uint8)])
+    art = _to_art(arr)
+    q = quiet(art, seed=3)
+    changed = np.any(q != art, axis=-1)
+    up = scale2x(q)
+    ch2 = np.repeat(np.repeat(changed, 2, 0), 2, 1)
+    res = np.where(ch2[..., None], up, arr).astype(np.uint8)
+    return res if has_alpha else res[..., :3]
+
 
 def _old_to_new() -> dict[int, int]:
-    """Each old ramp colour -> the same step of the new ramp."""
     lut: dict[int, int] = {}
-    for k in TURF + BARE + ROCK + tuple(n for n in OLD_RAMPS if n not in TURF + BARE + ROCK):
-        for j, c in enumerate(OLD_RAMPS[k]):
-            nc = RAMPS[k][min(j, len(RAMPS[k]) - 1)]
-            lut.setdefault(_hexi(c), _hexi(nc))
+    for k, old_list in OLD_RAMPS.items():
+        new_list = RAMPS[k]
+        for j, c in enumerate(old_list):
+            if c in KEEP_HEXES:
+                continue
+            lut.setdefault(_hexi(c), _hexi(new_list[min(j, len(new_list) - 1)]))
+    for k, c in OLD_COLORS.items():
+        if c in KEEP_HEXES or k not in COLORS:
+            continue
+        lut.setdefault(_hexi(c), _hexi(COLORS[k]))
     return lut
 
 
 OLD_TO_NEW = _old_to_new()
-# Painted by their own painter (tools/hubs/tuolumne_ground.gd) in the game
-# palette; left as they are unless named.
-OWN_GROUND = {"ground_tuolumne_meadows.png", "ground_tenaya_lake.png"}
-NEW_COLORS = {_hexi(c) for v in RAMPS.values() for c in v}
+NEW_COLORS = {_hexi(c) for v in RAMPS.values() for c in v} | {_hexi(c) for c in COLORS.values()}
 CHANGED_OLD = {o for o, n in OLD_TO_NEW.items() if o != n and o not in NEW_COLORS}
 
 
-def migrate(rgb: np.ndarray) -> np.ndarray | None:
-    """The ground in new colours with its edges finished, or None if it was
-    already done (no old colours on it)."""
+def migrate(rgb: np.ndarray, quiet_pass: bool = True) -> np.ndarray | None:
     packed = _pack(rgb[..., :3])
     u, inv = np.unique(packed.ravel(), return_inverse=True)
-    counts = np.bincount(inv)
     old = np.array([int(c) in CHANGED_OLD for c in u])
-    if not old.any():
+    if not old.any() and not quiet_pass:
         return None
     nu = np.array([OLD_TO_NEW.get(int(c), int(c)) for c in u], np.int64)
     out = rgb.copy()
@@ -283,17 +332,18 @@ def migrate(rgb: np.ndarray) -> np.ndarray | None:
     out[..., 0] = (q >> 16) & 255
     out[..., 1] = (q >> 8) & 255
     out[..., 2] = q & 255
-    # The edges go on once: a ground painted wholly in the old colours gets
-    # them, a few old pixels touched up later (a tool still using the old
-    # colours) are only recoloured.
-    if counts[old].sum() < 0.05 * packed.size:
-        return out
-    return finish(out)
+    if quiet_pass:
+        return finish(out)
+    return out if old.any() else None
 
 
 def main() -> None:
     args = sys.argv[1:]
     out_dir = None
+    no_quiet = False
+    if "--no-quiet" in args:
+        no_quiet = True
+        args.remove("--no-quiet")
     if "--out" in args:
         i = args.index("--out")
         out_dir = args[i + 1]
@@ -302,13 +352,17 @@ def main() -> None:
     paths = args or sorted(glob.glob(os.path.join(ROOT, "assets/sprites/ahwahnee/ground_*.png")))
     for p in paths:
         im = np.array(Image.open(p).convert("RGBA"))
-        res = migrate(im)
-        if res is None or (os.path.basename(p) in OWN_GROUND and not args):
+        is_own = os.path.basename(p) in OWN_GROUND
+        if is_own and not args:
+            res = migrate(im, quiet_pass=False)
+        else:
+            res = migrate(im, quiet_pass=not no_quiet)
+        if res is None:
             print("skip", os.path.basename(p))
             continue
         dst = os.path.join(out_dir, os.path.basename(p)) if out_dir else p
         Image.fromarray(res, "RGBA").save(dst)
-        print("wrote", dst)
+        print("wrote", os.path.basename(dst))
 
 
 if __name__ == "__main__":

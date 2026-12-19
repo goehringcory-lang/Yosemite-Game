@@ -57,7 +57,7 @@ import pixel32 as K  # noqa: E402
 # main when the set was redrawn: the pictures the finish pass starts from.
 SOURCE_REV = "4f7deae8"
 TARGETS = os.path.join(HERE, "targets.json")
-RIM = np.array([0x2a, 0x1b, 0x14], np.uint8)
+RIM = np.array([0x2c, 0x1b, 0x1a], np.uint8)
 MASTER = 16
 BOX = 14          # rim included
 CONTENT = BOX - 2  # without the rim

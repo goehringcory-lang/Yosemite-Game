@@ -10,29 +10,29 @@ and talus slope that will hold it.
 
 RAMPS: dict[str, list[str]] = {
     # The granite: blue-grey shade to warm white in the sun.
-    "granite": ["2a2d38", "383c48", "494d59", "5c5f69", "717379", "88888a", "a09d9a", "b7b2aa", "ccc6ba",
-                "dfd9cb", "eeeadc"],
+    "granite": ["2a2e39", "383c48", "494d59", "696c78", "81838a", "98989a", "ada9a5", "c0b9ae", "d2cab9",
+                "e3dbc7", "f1ebd6"],
     # Golden-tan granite: El Capitan's warm faces, iron-stained rock.
-    "warm": ["342e2d", "48403c", "5e554e", "756b61", "8c8075", "a39689", "b8aa9a", "ccbea9", "ded1ba"],
+    "warm": ["353033", "4d4544", "6a605a", "877b6f", "9e9083", "b2a393", "c3b29e", "d2c3a8", "e1d4b6"],
     # The black streaks down the faces, where water runs off the rim.
-    "streak": ["141317", "1d1b1f", "272428", "322e31", "3e393b", "4b4646", "5a5452", "6a6460"],
+    "streak": ["12131c", "1b1c25", "26252e", "323037", "413d42", "514d4f", "645e5d", "78726e"],
     # Diorite: the dark rock of El Capitan's North America Wall.
-    "diorite": ["181a1c", "212426", "2b2f30", "363a3a", "424745", "4f5451", "5d625e"],
+    "diorite": ["161b21", "20252c", "2b3136", "383e41", "464d4e", "575e5c", "696f6b"],
     # A fresh rockfall scar: cream granite not yet weathered.
-    "fresh": ["8c8274", "a59a88", "bdb19c", "d2c6af", "e4d9c1", "f2e9d4"],
+    "fresh": ["9e9381", "b3a790", "c6b99e", "d6caad", "e6dcbd", "f4eace"],
     # Wet rock beside a fall, and the moss that grows in its spray.
-    "wet": ["121519", "191d22", "21272d", "2a3238", "343e44", "3f4a4f"],
-    "moss": ["13221a", "1a2e20", "233b27", "2d4a2e", "385836", "44663d"],
+    "wet": ["11151c", "171d26", "202833", "2a353f", "37434c", "45525a"],
+    "moss": ["10231d", "183023", "244a36", "356242", "417248", "4f804a"],
     # Conifer forest on the benches and talus, and beyond the rim (bluer, in the haze).
-    "forest": ["0b1611", "101e16", "16281b", "1d3221", "253e27", "2e4a2d", "385634", "43633b"],
-    "far": ["1a2829", "213130", "2a3b38", "334540", "3d4f49", "485a52", "54655c"],
+    "forest": ["081715", "0d1f19", "15291c", "193b2b", "284f38", "366242", "427047", "4e7d49"],
+    "far": ["1a292b", "213437", "2c4041", "384e4b", "455b57", "485a52", "5c6f65"],
     # Forested ridges far back above the rim, pale in the afternoon haze.
     "haze": ["3a4c4d", "435556", "4d5f5e", "586966", "63736f", "6f7e78", "7b8981"],
     # The sky over the rim: deep blue overhead to a pale haze at the horizon.
     "sky": ["3a6f96", "4a80a5", "5c91b3", "70a1bf", "86b1ca", "9dc0d3", "b3cddb", "c7d9e2", "d8e4e8"],
     # Foothill grass cured gold in summer.
-    "straw": ["4a3d26", "5e4d2f", "735f39", "887245", "9d8552", "b19860", "c3aa70"],
+    "straw": ["4d4329", "675a34", "83713d", "988345", "a7914f", "b69e5d", "c6af6c"],
     # Black oak and brush on the talus and ledges: olive.
-    "oak": ["162313", "1f2f19", "293c1f", "344926", "40572d", "4d6534", "5b733c"],
-    "brush": ["1d2515", "28321b", "343f21", "414c28", "4f5a30", "5e6838", "6d7642"],
+    "oak": ["0f2619", "1a3823", "2c5030", "3d643b", "4a733e", "59813f", "6a8e42"],
+    "brush": ["1b2717", "28321b", "343f21", "414c28", "4f5a30", "5e6838", "707c44"],
 }
