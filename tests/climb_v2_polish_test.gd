@@ -182,6 +182,26 @@ func test_screen() -> void:
 	screen.director.retreat()
 	screen.queue_free()
 	await get_tree().process_frame
+	# Bookends (route card and summit vista) when opened through ClimbStart.
+	var book := ClimbScreenV2.new()
+	book.auto_close = false
+	book.show_bookends = true
+	book.setup(_route("nutcracker"), 7)
+	get_tree().root.add_child(book)
+	await get_tree().process_frame
+	check(book._showing_route_card and book._route_card != null, "show_bookends opens the pre-climb route card")
+	book._start_from_route_card()
+	await get_tree().process_frame
+	check(not book._showing_route_card and book.session.phase == &"read", "confirming the route card starts pitch 1 in read phase")
+	book.director.finish(true)
+	await get_tree().process_frame
+	check(book._showing_summit and book._summit_view != null, "topping out with show_bookends opens the summit vista")
+	book._open_result_from_summit()
+	await get_tree().process_frame
+	check(book._showing_result and book._result_card != null, "advancing from the summit vista opens the result card")
+	check(Lessons.LESSONS.has("climb_v2"), "Climbing v2 has a first-time Lessons entry")
+	book.queue_free()
+	await get_tree().process_frame
 
 
 ## The move the climber view is showing a ghost of, or null.
@@ -227,7 +247,7 @@ func test_handoff() -> void:
 		world.queue_free()
 		return
 	var route := start.route
-	check(not ClimbStart.uses_v2(route), "without the switch the sign still starts the shipped climbing")
+	check(ClimbStart.uses_v2(route), "by default the sign starts the v2 climbing screen")
 	ClimbV2.force = true
 	QuestLog.record_climb(route.id) # no tick report to wait on
 	Gear.owned = {"climbing_shoes": 1, "chalk_bag": 1, "harness": 1, "rope": 1, "cam": 2}

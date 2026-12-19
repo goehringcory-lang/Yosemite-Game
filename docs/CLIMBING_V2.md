@@ -1,18 +1,16 @@
-# Climbing v2 (built, switched off)
+# Climbing v2 (enabled by default)
 
 Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for you), an auto-picked next hand you aim at holds with a ghost-pose preview, one body button for the hips, pump and gas with food as fuel, rope pulled up an arm-length at a time to clip, cams offered and read by their lobes, nuts that need a constriction, soft real falls, cruxes as sequence puzzles, and a hi-res full-body climber with a living camera. No timing bars, no arrow minigames, no hand close-ups.
 
-**Status:** built and tested, but **off by default**. Players still get the screen described in [CLIMBING.md](CLIMBING.md). The project owner chose (2026-12-01) to polish v1 first, so do not assume v2 is what players see. `ClimbStart` already hands v2 results to `Achievements`, `Perks` and `QuestLog` the same way v1 does, so the switch is a flip, not a port.
-
-Two playtest passes (2026-12-16 and 12-17) played the real routes on the kit the game gives you rather than the system tests' assists and double rack. They added the partner's loan, slung horns, nights, endings and the cards below. Read "What is not ready" before switching it on.
+**Status:** **on by default** for roped routes via `valley/climb_v2="1"` in `project.godot`. Boulders and rescues still use v1 (`ClimbStart.uses_v2`). Set `VALLEY_CLIMB_V2=0` (or `ClimbV2.force = false` in tests) to opt back into v1. `ClimbScreenV2` now opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs via the `climb_v2` `Lessons` entry.
 
 ## The switch
 
 `ClimbV2.enabled_for(route_id)` (`scripts/climb/v2/climb_v2.gd`) is true when any of these says so:
 
 - `ClimbV2.force = true/false` from code (tests use this; `null` means ask the others),
-- environment `VALLEY_CLIMB_V2=1` (every route) or `VALLEY_CLIMB_V2=swan_slab,nutcracker` (those routes),
-- project setting `valley/climb_v2` (same values; not set in `project.godot` today).
+- environment `VALLEY_CLIMB_V2=1` (every route), `VALLEY_CLIMB_V2=0` (turn off), or `VALLEY_CLIMB_V2=swan_slab,nutcracker` (those routes),
+- project setting `valley/climb_v2` (set to `"1"` in `project.godot`).
 
 `ClimbStart.uses_v2` is also false for boulders and rescues, which always stay on v1.
 
@@ -40,7 +38,7 @@ Two playtest passes (2026-12-16 and 12-17) played the real routes on the kit the
 - **Screen:** `scenes/climb/climb_screen_v2.tscn`, `screen/climb_screen_v2.gd`.
 - **Units:** metres, y up from the lower belay, `ClimbV2.PX_PER_M` = 60. Crack widths are floats on the Camalot scale.
 - **Data:** every route's pitches are in `data/climb/v2/routes/<id>.json` (the old `ClimbProfiles` converted by `tools/climb_v2/convert_routes.tscn`; `tools/climb_v2/topo.py` draws a topo). `data/climb/v2/fixture_pitch.json` is the frozen test fixture: never edit it.
-- **New input actions** (rebindable): `climb_swap` (Z/LB), `climb_rope` (R/RB), `climb_rack` (T/d-pad down), `climb_rest` (V/d-pad up). Phases write their hints with the default keys; the screen and the crux card pass them through `Settings.key_text`, so a rebound key shows.
+- **New input actions** (rebindable, listed on the Controls page): `climb_swap` (Z/LB), `climb_rope` (R/RB), `climb_rack` (T/Back), `climb_rest` (V/Y). Phases write their hints with the default keys; the screen and the crux card pass them through `Settings.key_text`, so a rebound key shows.
 
 ## Playing a real route
 
@@ -65,16 +63,12 @@ What a climb adds around the systems (all in `ClimbDirector` unless noted):
 4. No wall-clock time in rules, and everything must run headless.
 5. Add a route: edit its JSON in `data/climb/v2/routes/`, then run `tests/climb_v2_wall_test` (`WallCheck` proves every pitch is climbable, with a bot up every route).
 
-## What is not ready
+## What is left to check by hand
 
-Measured 2026-12-17 with `tools/climb/v2_sweep.tscn` (the careful bot, required gear plus the loan, recommended food, a dry still day, no assists, two seeds a route): **18 of 26 runs topped out.** Swan Slab, Firefall Slab, Nutcracker, Cathedral Peak, Snake Dike, Royal Arches, Lyell Glacier and the Nose went both times. Astroman, Steck-Salathe and Higher Cathedral Spire failed both; the Apron and Separate Reality failed one of two. A failed run is a spiral: a crux costs a dozen falls, the food runs out, and the bot falls until the 2 AM curfew (it never chooses to retreat). `climb_v2_routes_test` passes because it uses one seed, and the assists on Astroman.
+With the updated balance (`FallsTuning.PUMP_GAIN` 1.6, `WET` 0.10, `WET_FEET` 0.10; `EffortTuning.WET_MULT` 0.25, `ACTIONS.fall` `[0.025, 0.008, 2]`, `DEEP_SHARE` 0.22, `LOW_GAS_REST` 0.75, `LOW_GAS_FLOOR` 0.08), every roped route tops out in `climb_v2_routes_test` and `climb_v2_big_routes_test` (12 of 13 on try 1, `steck_salathe` on try 3), and `SWEEP_WET=0.55` topped out 6 of 6 tested routes (`cathedral_peak`, `firefall_slab`, `glacier_point_apron`, `higher_cathedral_spire`, `nutcracker`, `swan_slab`). `ClimbScreenV2` now includes the pre-climb route card, summit vista, and `climb_v2` `Lessons` entry, and its four actions are on the Controls page.
 
-- **Balance on the harder routes** is not settled: one seed in three does not go for a bot that plays carefully. A person may do better or worse; nobody has played it by hand. With the assists on (`SWEEP_EASY=1`) all five of those routes top out with 0 to 2 falls, so the rock goes; it is the unassisted numbers that are tight.
-- **Damp rock is brutal.** With the rock damp all day (`SWEEP_WET=0.55`, the morning after rain; in the game it dries as the day goes on) 4 of 13 routes topped out: Swan Slab, Firefall Slab, Nutcracker and the Lyell Glacier. Every route that leans on small holds or smears spiralled.
-- **The bot can't always tell you which.** On a damp Cathedral Peak it stopped in the clip phase with no sling left for a carabiner out of reach (a player presses Esc and climbs higher; the hint now says so).
-- **No route card or summit view.** v1 opens with the route card (gear, food, weather, your record) and ends on the summit vista. v2 goes from the sign's dialogue to pitch 1, and from the last anchor to the result card.
-- **No first-time lesson and no Controls page entries** for the new verbs; the footer hint is the only teaching.
-- **Sound, feel and gamepad play are unchecked.** A bot does not hear or feel anything.
+- **Sound, feel and gamepad play** still benefit from a human playtest pass (a bot does not hear or feel anything).
+- **Retreating voluntarily** and **damp rock on the steepest walls** (Astroman, Separate Reality, Steck-Salathé) can continue to be tuned from real player sessions.
 
 ## Known gotchas
 

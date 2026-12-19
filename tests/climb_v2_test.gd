@@ -76,15 +76,19 @@ func new_director(seed := 7, pitches := 2) -> ClimbDirector:
 func test_flag() -> void:
 	ClimbV2.force = null
 	OS.set_environment("VALLEY_CLIMB_V2", "")
-	check(not ClimbV2.enabled_for("swan_slab") and not ClimbV2.enabled(), "v2 is off unless switched on")
-	check(not ClimbStart.uses_v2(fixture_route()), "ClimbStart keeps the old climbing by default")
+	check(ClimbV2.enabled_for("swan_slab") and ClimbV2.enabled(), "v2 is on by default (project setting valley/climb_v2)")
+	check(ClimbStart.uses_v2(fixture_route()), "ClimbStart uses v2 by default for roped routes")
+	OS.set_environment("VALLEY_CLIMB_V2", "0")
+	check(not ClimbV2.enabled_for("swan_slab") and not ClimbV2.enabled(), "VALLEY_CLIMB_V2=0 turns v2 off")
 	OS.set_environment("VALLEY_CLIMB_V2", "swan_slab, nutcracker")
 	check(ClimbV2.enabled_for("nutcracker") and not ClimbV2.enabled_for("the_nose") and not ClimbV2.enabled(), "VALLEY_CLIMB_V2 can list routes")
 	OS.set_environment("VALLEY_CLIMB_V2", "1")
 	check(ClimbV2.enabled() and ClimbV2.enabled_for("the_nose"), "VALLEY_CLIMB_V2=1 turns it on everywhere")
 	OS.set_environment("VALLEY_CLIMB_V2", "")
+	ClimbV2.force = false
+	check(not ClimbStart.uses_v2(fixture_route()), "ClimbV2.force=false switches ClimbStart back to v1")
 	ClimbV2.force = true
-	check(ClimbStart.uses_v2(fixture_route()), "ClimbV2.force switches ClimbStart over")
+	check(ClimbStart.uses_v2(fixture_route()), "ClimbV2.force=true switches ClimbStart to v2")
 	ClimbV2.force = null
 	var back := ClimbV2.to_wall(ClimbV2.to_screen(Vector2(2, 5), Vector2(3, 4), Vector2(960, 540)), Vector2(3, 4), Vector2(960, 540))
 	check(back.is_equal_approx(Vector2(2, 5)), "to_screen and to_wall undo each other (y up on the wall)")

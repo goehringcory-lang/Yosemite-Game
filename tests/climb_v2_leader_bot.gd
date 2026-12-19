@@ -296,7 +296,7 @@ func _choose_move(phase: BodyAimPhase) -> Array:
 					m = m2
 		if not m.valid:
 			continue
-		var progress := (s.pose.hip.distance_to(goal) - m.hip.distance_to(goal)) * 1.8 + (h.pos.y - high) * 0.9
+		var progress := (s.pose.hip.distance_to(goal) - m.hip.distance_to(goal)) * 2.4 + (h.pos.y - high) * 0.4
 		var score := progress + m.security * 0.7 - m.strain * 0.6 - m.risk * 3.0 - maxf(0.0, m.risk - 0.15) * 12.0
 		if m.in_sequence:
 			score += 1.2

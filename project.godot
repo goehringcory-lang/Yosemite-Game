@@ -306,3 +306,7 @@ sun_light={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+
+[valley]
+
+climb_v2="1"

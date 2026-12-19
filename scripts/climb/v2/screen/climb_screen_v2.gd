@@ -38,6 +38,10 @@ var result: V2Result
 ## Closes automatically on finish instead of holding on the result card
 ## (default in headless tests that don't dismiss the card interactively).
 var auto_close := DisplayServer.get_name() == "headless"
+## Shows the pre-climb route card and post-send summit vista (enabled by
+## ClimbStart; left off by default so direct-setup tests start in read phase
+## and finish directly on the result card).
+var show_bookends := false
 
 ## The camera moves this (ClimbLook); it holds the look and the climber.
 var world := Node2D.new()
@@ -52,12 +56,18 @@ var _rack: V2Rack
 
 var _screen_size := SCREEN
 var _pitch_count := 1
+var _showing_route_card := false
+var _showing_summit := false
 var _showing_result := false
+var _summit_age := 0.0
+var _lesson_started := false
 ## Seconds left in which a pressed Space is dropped: set when a read, belay or
 ## result comes up, so the Space that topped out (or a mashed one) can't skip
 ## the anchor, the next pitch's read or the result card unseen.
 var _settle := 0.0
 const SETTLE_S := 0.35
+const SUMMIT_HOLD_S := 7.0
+const SUMMIT_SKIP_S := 1.4
 ## Width of the pitch card (the beta at the base of each pitch) and the
 ## night card, top right, clear of the route strip and the climber.
 const NOTE_CARD_W := 300.0
@@ -84,6 +94,8 @@ var _chip_rest: PanelContainer
 var _chip_eat: PanelContainer
 var _chip_labels := {}
 var _footer_bar: Control
+var _route_card: Control
+var _summit_view: Control
 var _result_card: Control
 ## The route's record before this climb (Achievements.sends), so the result
 ## card can call out a first send, a new medal, a best time (as v1 does).
@@ -156,20 +168,46 @@ func _ready() -> void:
 	bus.crux_sent.connect(_on_crux_sent)
 	bus.pitch_finished.connect(_on_pitch_finished)
 	bus.night_spent.connect(_show_bivy_card)
+	bus.hand_swapped.connect(func(_h: StringName) -> void: _lesson_did("swap"))
+	bus.hip_changed.connect(func(_p: Vector2) -> void: _lesson_did("hips"))
+	bus.piece_placed.connect(func(_id: String) -> void: _lesson_did("pro"))
+	bus.rested.connect(func(_k: StringName) -> void: _lesson_did("rest"))
+	bus.food_eaten.connect(func(_id: String, _g: float) -> void: _lesson_did("rest"))
 	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
 		bus.connect(ev, _mark_hud_dirty)
 	director.finished.connect(_on_finished)
-	director.start()
+	if show_bookends and not auto_close and route != null:
+		_open_route_card()
+	else:
+		director.start()
 	_refresh_hud()
 
 
 func _exit_tree() -> void:
+	if _lesson_started:
+		Lessons.stop("climb_v2")
+		_lesson_started = false
 	Rumble.stop()
 	ClimbInput.reset_motion()
 
 
 func _process(delta: float) -> void:
 	_settle = maxf(0.0, _settle - delta)
+	if _showing_summit:
+		_summit_age += delta
+		if _summit_view and is_instance_valid(_summit_view):
+			_summit_view.queue_redraw()
+		if _summit_age >= SUMMIT_HOLD_S:
+			_open_result_from_summit()
+		return
+	if _showing_route_card:
+		if _route_card and is_instance_valid(_route_card):
+			var art := _route_card.get_node_or_null("Postcard") as Control
+			if art:
+				art.queue_redraw()
+		if look and "backdrop" in look and look.backdrop:
+			look.backdrop.frame(delta, look.hour() if look.has_method("hour") else 12.0, 0.0)
+		return
 	if director.current:
 		director.current.step(delta)
 	_update_footer()
@@ -181,6 +219,29 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	Rumble.note(event)
+	if _showing_route_card:
+		if _settle > 0.0 and _is_settle_drop(event):
+			_mark_input_handled()
+			return
+		if _is_confirm_event(event):
+			_mark_input_handled()
+			_start_from_route_card()
+			return
+		if _is_cancel_event(event):
+			_mark_input_handled()
+			_cancel_from_route_card()
+			return
+		if _is_modal_event(event):
+			_mark_input_handled()
+		return
+	if _showing_summit:
+		if _summit_age >= SUMMIT_SKIP_S and _is_result_dismiss(event):
+			_mark_input_handled()
+			_open_result_from_summit()
+			return
+		if _is_modal_event(event):
+			_mark_input_handled()
+		return
 	if _settle > 0.0 and (_showing_result or (session and session.phase in [&"read", &"belay", &"result"])) and _is_settle_drop(event):
 		_mark_input_handled()
 		return
@@ -230,12 +291,25 @@ func _mark_input_handled() -> void:
 
 
 func _is_result_dismiss(event: InputEvent) -> bool:
+	return _is_confirm_event(event) or _is_cancel_event(event)
+
+
+func _is_confirm_event(event: InputEvent) -> bool:
 	if event is InputEventKey and (event as InputEventKey).echo:
 		return false
 	for pair: Array in ClimbInput.verbs_for(event):
-		if pair[1] and (pair[0] == &"commit" or pair[0] == &"cancel"):
+		if pair[1] and pair[0] == &"commit":
 			return true
-	return event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel")
+	return event.is_action_pressed(&"ui_accept")
+
+
+func _is_cancel_event(event: InputEvent) -> bool:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return false
+	for pair: Array in ClimbInput.verbs_for(event):
+		if pair[1] and pair[0] == &"cancel":
+			return true
+	return event.is_action_pressed(&"ui_cancel")
 
 
 func _handle_mouse_aim(mm: InputEventMouseMotion) -> void:
@@ -364,6 +438,14 @@ func _build_footer() -> void:
 
 
 func _update_footer() -> void:
+	if _showing_route_card:
+		_hint.text = Settings.key_text("[Space] Start climbing  ·  [Esc] Not yet")
+		_hint.add_theme_color_override("font_color", COL_INK)
+		return
+	if _showing_summit:
+		_hint.text = Settings.key_text("Space or Esc to carry on" if _summit_age >= SUMMIT_SKIP_S else "You topped out!")
+		_hint.add_theme_color_override("font_color", COL_GOLD)
+		return
 	if _showing_result:
 		_hint.text = Settings.key_text("Space or Esc to continue")
 		_hint.add_theme_color_override("font_color", COL_INK)
@@ -403,7 +485,8 @@ func _refresh_hud() -> void:
 	var natural_w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x if font else max_title_w
 	_route_label.custom_minimum_size.x = minf(ceilf(natural_w), max_title_w)
 	_route_panel.size = Vector2(minf(_route_panel.get_combined_minimum_size().x, ROUTE_STRIP_MAX_W), ROUTE_STRIP_H)
-	var show_chips := not director.done and not _showing_result and session.phase == &"climb"
+	_route_panel.visible = not _showing_route_card and not _showing_summit
+	var show_chips := not director.done and not _showing_route_card and not _showing_summit and not _showing_result and session.phase == &"climb"
 	_chips_row.visible = show_chips
 	if show_chips:
 		for id: String in _chip_labels:
@@ -618,6 +701,232 @@ func _close_result() -> void:
 	queue_free()
 
 
+# --------------------------------------------------- Route card & summit
+
+func _open_route_card() -> void:
+	_showing_route_card = true
+	_settle = SETTLE_S
+	overlays.visible = false
+	_route_panel.visible = false
+	_chips_row.visible = false
+	var card := PanelContainer.new()
+	card.name = "RouteCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := _panel_style(COL_CARD, COL_GOLD, 6, 20, 16)
+	style.set_border_width_all(2)
+	style.shadow_size = 10
+	style.shadow_color = Color(0, 0, 0, 0.5)
+	card.add_theme_stylebox_override("panel", style)
+	card.custom_minimum_size = Vector2(560, 0)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(col)
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override("separation", 16)
+	col.add_child(head)
+	# Postcard view painted by ClimbLandscape on LookBackdrop.
+	var postcard := Control.new()
+	postcard.name = "Postcard"
+	postcard.custom_minimum_size = Vector2(216, 122)
+	postcard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	postcard.draw.connect(func() -> void:
+		if look and "backdrop" in look and look.backdrop:
+			look.backdrop.draw_into(postcard, Rect2(Vector2.ZERO, postcard.size), 0.15)
+		postcard.draw_rect(Rect2(Vector2.ZERO, postcard.size), COL_BORDER, false, 1.0))
+	head.add_child(postcard)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 4)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(info)
+	var rname := route.display_name if route.display_name != "" else route.id.capitalize()
+	info.add_child(_card_label(rname + ("  ·  " + route.grade if route.grade != "" else ""), 18, COL_GOLD, HORIZONTAL_ALIGNMENT_LEFT))
+	var profile := ClimbProfiles.get_profile(route.id)
+	var height_ft := route.height_ft if route.height_ft > 0 else int(profile.get("height", route.pitches.size() * 120))
+	var facts := "%d %s  ·  %d ft" % [route.pitches.size(), "pitch" if route.pitches.size() == 1 else "pitches", height_ft]
+	if route.nights > 0:
+		facts += "  ·  %d %s" % [route.nights, "night" if route.nights == 1 else "nights"]
+	facts += "  ·  " + ("Bolted" if route.protection == "bolts" else "Trad")
+	info.add_child(_card_label(facts, 12, COL_INK, HORIZONTAL_ALIGNMENT_LEFT))
+	var belayer := ClimbProfiles.belayer_look(route)
+	if str(belayer.get("name", "")) != "":
+		info.add_child(_card_label("Partner: " + str(belayer.name), 11, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	var wx_lines := WallWeather.forecast(route, WallWeather.today(route.id))
+	var wx_parts := PackedStringArray()
+	var wx_warn := false
+	for pair: Array in wx_lines:
+		wx_parts.append(str(pair[0]))
+		wx_warn = wx_warn or bool(pair[1])
+	if not wx_parts.is_empty():
+		info.add_child(_card_label(" · ".join(wx_parts), 11, COL_AMBER if wx_warn else COL_DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	var food_have := FoodDB.carried_energy()
+	var food_need := ClimbProfiles.recommended_food(route)
+	var food_color := COL_CHIP_REST if food_have >= food_need else COL_AMBER
+	info.add_child(_card_label("Food: %d / %d energy recommended" % [food_have, food_need], 11, food_color, HORIZONTAL_ALIGNMENT_LEFT))
+	if int(_record_before.get("count", 0)) > 0:
+		var best_medal := int(_record_before.get("medal", Achievements.BRONZE))
+		var rec := "Best: %s medal" % Achievements.MEDALS[best_medal]
+		var next_tip := Achievements.next_medal_text(route, best_medal)
+		if next_tip != "":
+			rec += "  ·  " + next_tip
+		info.add_child(_card_label(rec, 11, COL_GOLD, HORIZONTAL_ALIGNMENT_LEFT))
+	if not route.required_gear.is_empty():
+		var gear_parts := PackedStringArray()
+		for gid: String in route.required_gear:
+			var need := int(route.required_gear[gid])
+			var have := Gear.have(gid, true)
+			var g := Gear.get_gear(gid)
+			var gname := g.display_name if g else gid.replace("_", " ")
+			gear_parts.append("%d/%d %s" % [have, need, gname])
+		var gear_lbl := _card_label("Gear: " + " · ".join(gear_parts), 11, COL_INK, HORIZONTAL_ALIGNMENT_LEFT)
+		gear_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		gear_lbl.custom_minimum_size.x = 300.0
+		info.add_child(gear_lbl)
+	if route.description != "":
+		var desc := _card_label(route.description, 11, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size.x = 520.0
+		col.add_child(desc)
+	col.add_child(_divider())
+	col.add_child(_card_label(Settings.key_text("[Space] Start climbing   ·   [Esc] Not yet"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
+	hud.add_child(card)
+	var min_size := card.get_combined_minimum_size()
+	card.size = Vector2(maxf(560.0, min_size.x), min_size.y)
+	card.position = ((_screen_size - card.size) * 0.5).round()
+	_route_card = card
+	_sync_lesson_wait()
+	_update_footer()
+
+
+func _start_from_route_card() -> void:
+	if not _showing_route_card:
+		return
+	_showing_route_card = false
+	if _route_card and is_instance_valid(_route_card):
+		_route_card.queue_free()
+	_route_card = null
+	overlays.visible = true
+	director.start()
+	_sync_lesson_wait()
+	_refresh_hud()
+	_update_footer()
+
+
+func _cancel_from_route_card() -> void:
+	if not _showing_route_card:
+		return
+	_showing_route_card = false
+	if _route_card and is_instance_valid(_route_card):
+		_route_card.queue_free()
+	_route_card = null
+	finished.emit(false, 0)
+	queue_free()
+
+
+func _open_summit_view(r: V2Result) -> void:
+	_showing_summit = true
+	_summit_age = 0.0
+	_settle = SETTLE_S
+	_hide_note_card()
+	overlays.visible = false
+	_route_panel.visible = false
+	_chips_row.visible = false
+	if look and "backdrop" in look and look.backdrop:
+		look.backdrop.finish_painting()
+	var view := Control.new()
+	view.name = "SummitVista"
+	view.size = _screen_size
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rname := route.display_name if route and route.display_name != "" else session.route_id.capitalize()
+	var profile := ClimbProfiles.get_profile(route.id) if route else {}
+	var height_ft := route.height_ft if route and route.height_ft > 0 else int(profile.get("height", _pitch_count * 120))
+	view.draw.connect(func() -> void: _draw_summit_view(view, rname, height_ft, r))
+	hud.add_child(view)
+	_summit_view = view
+	_sync_lesson_wait()
+	_update_footer()
+
+
+func _draw_summit_view(view: Control, rname: String, height_ft: int, r: V2Result) -> void:
+	var fade := clampf(_summit_age / 0.55, 0.0, 1.0)
+	view.draw_rect(Rect2(Vector2.ZERO, view.size), Color("15141c"))
+	if look and "backdrop" in look and look.backdrop:
+		look.backdrop.draw_into(view, Rect2(Vector2.ZERO, view.size), 1.0)
+	# Warm summit rim silhouettes (climber waving, partner seated beside the rope).
+	var rim_y := view.size.y - 108.0
+	var ridge := PackedVector2Array([
+		Vector2(0, view.size.y),
+		Vector2(0, rim_y + 26),
+		Vector2(180, rim_y + 6),
+		Vector2(360, rim_y - 10),
+		Vector2(560, rim_y - 6),
+		Vector2(760, rim_y + 12),
+		Vector2(view.size.x, rim_y + 30),
+		Vector2(view.size.x, view.size.y),
+	])
+	var ink := Color("1a1822")
+	view.draw_colored_polygon(ridge, ink)
+	# Waving climber silhouette
+	var cx := 456.0
+	var cy := rim_y - 10.0
+	var wave := sin(_summit_age * 6.0) * 6.0
+	view.draw_rect(Rect2(cx - 5, cy - 30, 10, 18), ink)
+	view.draw_circle(Vector2(cx, cy - 36), 6.0, ink)
+	view.draw_line(Vector2(cx - 4, cy - 12), Vector2(cx - 7, cy), ink, 3.0)
+	view.draw_line(Vector2(cx + 4, cy - 12), Vector2(cx + 6, cy), ink, 3.0)
+	view.draw_line(Vector2(cx - 5, cy - 26), Vector2(cx - 14, cy - 18), ink, 3.0)
+	view.draw_line(Vector2(cx + 5, cy - 26), Vector2(cx + 15 + wave * 0.4, cy - 42 + absf(wave) * 0.3), ink, 3.0)
+	# Seated partner silhouette
+	var px := 496.0
+	var py := rim_y - 8.0
+	view.draw_rect(Rect2(px - 5, py - 18, 10, 14), ink)
+	view.draw_circle(Vector2(px, py - 24), 5.5, ink)
+	view.draw_line(Vector2(px - 4, py - 4), Vector2(px - 10, py + 4), ink, 3.0)
+	view.draw_line(Vector2(px + 4, py - 4), Vector2(px + 10, py + 4), ink, 3.0)
+	# Summit title banner
+	var font := view.get_theme_default_font()
+	if font:
+		var a := fade
+		var box := Rect2(view.size.x * 0.5 - 210, 56, 420, 88)
+		view.draw_rect(box, Color(0.08, 0.10, 0.14, 0.62 * a))
+		view.draw_rect(box, Color(COL_GOLD.r, COL_GOLD.g, COL_GOLD.b, 0.7 * a), false, 1.5)
+		view.draw_string(font, Vector2(box.position.x, box.position.y + 30), "YOU TOPPED OUT", HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 20, Color(COL_GOLD.r, COL_GOLD.g, COL_GOLD.b, a))
+		var sub := rname + (" · " + route.grade if route and route.grade != "" else "")
+		view.draw_string(font, Vector2(box.position.x, box.position.y + 54), sub, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 14, Color(COL_INK.r, COL_INK.g, COL_INK.b, a))
+		var meta := "%d ft · %d %s" % [height_ft, r.pitches_done, "pitch" if r.pitches_done == 1 else "pitches"]
+		if not r.nights.is_empty():
+			meta += " · %d %s on the wall" % [r.nights.size(), "night" if r.nights.size() == 1 else "nights"]
+		view.draw_string(font, Vector2(box.position.x, box.position.y + 74), meta, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 11, Color(COL_DIM.r, COL_DIM.g, COL_DIM.b, a))
+	if fade < 1.0:
+		view.draw_rect(Rect2(Vector2.ZERO, view.size), Color(0, 0, 0, 1.0 - fade))
+
+
+func _open_result_from_summit() -> void:
+	if not _showing_summit:
+		return
+	_showing_summit = false
+	if _summit_view and is_instance_valid(_summit_view):
+		_summit_view.queue_free()
+	_summit_view = null
+	_showing_result = true
+	_settle = SETTLE_S
+	_show_result_card(result)
+	_update_footer()
+
+
+func _lesson_did(step_id: String) -> void:
+	if _lesson_started:
+		Lessons.did("climb_v2", step_id)
+
+
+func _sync_lesson_wait() -> void:
+	if not _lesson_started or session == null:
+		return
+	Lessons.wait(_showing_route_card or _showing_summit or _showing_result or session.phase != &"climb")
+
+
 # ------------------------------------------------------------------ Events
 
 func _on_pitch_started(_pitch: int) -> void:
@@ -635,6 +944,7 @@ func _on_aim_changed(hold_id: String) -> void:
 func _on_move_committed(_move: V2Move) -> void:
 	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
+	_lesson_did("aim")
 	_hud_dirty = true
 
 
@@ -649,6 +959,10 @@ func _on_fall_caught(fall: V2Fall) -> void:
 func _on_phase_changed(_from: StringName, to: StringName) -> void:
 	if to in [&"read", &"belay", &"result", &"bivy"]:
 		_settle = SETTLE_S
+	if to == &"climb" and not _lesson_started and not auto_close:
+		_lesson_started = true
+		Lessons.begin("climb_v2")
+	_sync_lesson_wait()
 	# The ghost belongs to aiming. Left up, the last move's ghost hung at the
 	# old anchor through the belay and into the next pitch's read.
 	if to != &"climb":
@@ -664,6 +978,7 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 
 func _on_clipped(_piece_id: String, _back_clipped: bool) -> void:
 	Rumble.play("clip", 0.9)
+	_lesson_did("pro")
 	_hud_dirty = true
 
 
@@ -679,10 +994,16 @@ func _on_pitch_finished(_pitch: int) -> void:
 
 func _on_finished(r: V2Result) -> void:
 	result = r
+	if _lesson_started:
+		Lessons.stop("climb_v2")
+		_lesson_started = false
 	Rumble.play("top" if r.success else "miss", 0.9)
 	if auto_close:
 		finished.emit(r.success, r.minutes)
 		queue_free()
+		return
+	if r.success and show_bookends:
+		_open_summit_view(r)
 		return
 	_showing_result = true
 	_hide_note_card()
