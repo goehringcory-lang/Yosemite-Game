@@ -173,3 +173,12 @@ func _restart_animations(root: Node) -> void:
 			node.frame_progress = 0.0
 			if was_playing:
 				node.play()
+		elif node is NightLight or node is Station:
+			# A fire's light and flame flicker from a random start
+			# (NightLight._phase) or from when the area loaded
+			# (Station._flicker): Little Yosemite Valley's fire ring at 22:00
+			# was bright in one run and dim in the next, over 1% of the picture.
+			node.set("_phase", 0.0)
+			node.set("_flicker", 0.0)
+		elif node is FrameCycle:
+			node.set("_time", 0.0)
