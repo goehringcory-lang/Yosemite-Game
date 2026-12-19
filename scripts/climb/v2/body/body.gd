@@ -659,7 +659,7 @@ func _pick_feet(wall: V2Wall, pose: V2Pose, hip: Vector2, lift: float) -> Dictio
 				var th := wall.hold(hid)
 				if th == null or th.size < 0.7:
 					continue
-			if first != null and _feet_tangle(first, o[2], foot, hip):
+			if first != null and _feet_tangle(wall, first, o[2], foot, hip):
 				continue
 			chosen = o[2]
 			break
@@ -672,15 +672,30 @@ func _pick_feet(wall: V2Wall, pose: V2Pose, hip: Vector2, lift: float) -> Dictio
 
 
 ## True if [param second] (the foot [param foot]) would tangle the legs with
-## the foot already placed at [param first]: both feet up at the hips (a
-## squat in mid-air; one high step is a move, two is sitting), or the feet
-## crossed past each other.
-func _feet_tangle(first: V2Limb, second: V2Limb, foot: StringName, hip: Vector2) -> bool:
-	var high := hip.y - BodyTuning.FEET_BOTH_BELOW
-	if first.pos.y > high and second.pos.y > high:
-		return true
+## the foot already placed at [param first]: both feet up at the hips and
+## close together (a squat in mid-air; one high step is a move, two is
+## sitting), or the feet crossed past each other. A wide stem with both feet
+## high is real climbing, and so are heel hooks and toes in a roof crack.
+func _feet_tangle(wall: V2Wall, first: V2Limb, second: V2Limb, foot: StringName, hip: Vector2) -> bool:
+	if wall.angle >= BodyTuning.FEET_SIT_STEEP:
+		return false
+	for l: V2Limb in [first, second]:
+		var h := wall.hold(l.id) if l.kind == &"hold" else null
+		if h and (h.has_tag("heel") or h.has_tag("toe") or h.has_tag("roof")):
+			return false
 	var side := -1.0 if foot == &"lf" else 1.0
-	return (first.pos.x - second.pos.x) * side > BodyTuning.FEET_CROSS_M
+	if (first.pos.x - second.pos.x) * side > BodyTuning.FEET_CROSS_M:
+		return true
+	var high := hip.y - BodyTuning.FEET_BOTH_BELOW
+	return first.pos.y > high and second.pos.y > high and absf(first.pos.x - second.pos.x) < BodyTuning.FEET_STEM_APART
+
+
+## True if [param pose]'s feet are tangled on [param wall] (see
+## [method _feet_tangle]); for tests and tools/climb/v2_pose_audit.
+func feet_tangled(wall: V2Wall, pose: V2Pose) -> bool:
+	var lf: V2Limb = pose.limb(&"lf")
+	var rf: V2Limb = pose.limb(&"rf")
+	return lf.on_rock() and rf.on_rock() and _feet_tangle(wall, lf, rf, &"rf", pose.hip)
 
 
 ## Scored options for one foot: [[score, hold id, limb], ...] best first.

@@ -70,11 +70,15 @@ const REACH_LEAN := 0.2
 const SMEAR_VERTICAL := 0.25
 ## A kept foot scores this much over a new one (feet persist between moves).
 const FOOT_KEEP := 0.25
-## Only one foot may be higher than this far below the hips (two is sitting
-## in the air), and the feet never cross past each other by more than
-## FEET_CROSS_M: the second foot takes its next best hold, or smears.
+## Only one foot may be higher than this far below the hips (two close
+## together is sitting in the air), and the feet never cross past each other
+## by more than FEET_CROSS_M: the second foot takes its next best hold, or
+## smears. Feet FEET_STEM_APART apart are a stem and may both be high, as
+## may heel hooks, feet in a roof crack, and any feet on a wall this steep.
 const FEET_BOTH_BELOW := 0.45
 const FEET_CROSS_M := 0.08
+const FEET_STEM_APART := 0.5
+const FEET_SIT_STEEP := 30.0
 ## Matching needs a hold at least this big.
 const MATCH_SIZE := 0.45
 

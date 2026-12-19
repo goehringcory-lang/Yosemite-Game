@@ -1,8 +1,8 @@
 extends Node
 ## Plays every roped route on the new climbing (v2) with the careful bot and
-## counts the body positions that read badly on screen: both feet up at the
-## hips (sitting in the air), feet crossed past each other, and a hand folded
-## in against its own shoulder. Used to keep the climber looking like a
+## counts the body positions that read badly on screen: tangled feet (both up
+## at the hips, or crossed past each other) and a hand folded in against its
+## own shoulder. Used to keep the climber looking like a
 ## climber while the body rules change.
 ##
 ##   godot --headless --path . res://tools/climb/v2_pose_audit.tscn
@@ -12,24 +12,21 @@ extends Node
 
 const Bot := preload("res://tests/climb_v2_integration_test.gd")
 
-## Both feet higher than this far below the hips reads as sitting.
-const SIT_M := 0.3
-## A hand this close to its own shoulder reads as folded behind the head.
+## A hand this close to its own shoulder reads as folded behind the head
+## unless the painter tucks that arm under the torso.
 const FOLD_M := 0.22
 
 
-## What reads badly in [param pose]: any of "sit", "crossed", "folded".
-static func faults(pose: V2Pose) -> PackedStringArray:
+## What reads badly in [param pose] on [param wall]: "tangled" (both feet up
+## at the hips close together, or feet crossed, where the body rules don't
+## allow it: not a stem, a heel hook or a roof) and "folded" (a hand in at
+## its own shoulder, which the painter hides behind the back).
+static func faults(body: ClimbBody, wall: V2Wall, pose: V2Pose) -> PackedStringArray:
 	var out := PackedStringArray()
 	if pose == null or pose.tags.has("hang"):
 		return out
-	var lf: V2Limb = pose.limb(&"lf")
-	var rf: V2Limb = pose.limb(&"rf")
-	if lf.on_rock() and rf.on_rock():
-		if lf.pos.y > pose.hip.y - SIT_M and rf.pos.y > pose.hip.y - SIT_M:
-			out.append("sit")
-		if lf.pos.x > rf.pos.x + 0.08:
-			out.append("crossed")
+	if body != null and body.feet_tangled(wall, pose):
+		out.append("tangled")
 	for hand: StringName in [&"lh", &"rh"]:
 		var h: V2Limb = pose.limb(hand)
 		var side := -1.0 if hand == &"lh" else 1.0
@@ -51,7 +48,7 @@ func _ready() -> void:
 		if file.ends_with(".tres"):
 			ids.append(file.get_basename())
 	ids.sort()
-	var all := {"poses": 0, "sit": 0, "crossed": 0, "folded": 0}
+	var all := {"poses": 0, "tangled": 0, "folded": 0}
 	for id in ids:
 		if not only.is_empty() and not id in only:
 			continue
@@ -64,14 +61,14 @@ func _ready() -> void:
 		director.start()
 		var bot := ClimbV2LeaderBot.new(director)
 		var s := director.session
-		var n := {"poses": 0, "sit": 0, "crossed": 0, "folded": 0}
+		var n := {"poses": 0, "tangled": 0, "folded": 0}
 		var shown := {}
 		while not director.done and bot.steps < max_steps:
 			bot.step()
 			if director.done or s.pose == null or not s.phase in [&"climb", &"clip", &"place"]:
 				continue
 			n.poses += 1
-			for f in faults(s.pose):
+			for f in faults(s.sys.body as ClimbBody, s.wall, s.pose):
 				n[f] += 1
 				if int(shown.get(f, 0)) < show:
 					shown[f] = int(shown.get(f, 0)) + 1
@@ -80,7 +77,7 @@ func _ready() -> void:
 						s.pose.limb(&"lf").pos - s.pose.hip, s.pose.limb(&"rf").pos - s.pose.hip, s.pose.tags])
 		for k: String in n:
 			all[k] += n[k]
-		print("%-24s poses %4d  sit %4d  crossed %4d  folded %4d" % [id, n.poses, n.sit, n.crossed, n.folded])
-	print("AUDIT: %d poses, sit %d (%.1f%%), crossed %d (%.1f%%), folded %d (%.1f%%)" % [all.poses, all.sit, 100.0 * all.sit / maxf(1, all.poses),
-		all.crossed, 100.0 * all.crossed / maxf(1, all.poses), all.folded, 100.0 * all.folded / maxf(1, all.poses)])
+		print("%-24s poses %4d  tangled %4d  folded %4d" % [id, n.poses, n.tangled, n.folded])
+	print("AUDIT: %d poses, tangled feet %d (%.1f%%), folded arms %d (%.1f%%)" % [all.poses, all.tangled, 100.0 * all.tangled / maxf(1, all.poses),
+		all.folded, 100.0 * all.folded / maxf(1, all.poses)])
 	get_tree().quit()
