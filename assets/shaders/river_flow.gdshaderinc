@@ -29,12 +29,12 @@ uniform vec4 flow_zone_dir[4];
 // for in here, so the rest of the ground pays nothing.
 uniform vec4 river_box = vec4(0.0);
 
-const vec3 RW0 = vec3(0.078, 0.184, 0.278);   // 142f47
-const vec3 RW1 = vec3(0.137, 0.337, 0.475);   // 235679
-const vec3 RW2 = vec3(0.227, 0.525, 0.659);   // 3a86a8
-const vec3 RW3 = vec3(0.388, 0.702, 0.776);   // 63b3c6
-const vec3 RW4 = vec3(0.624, 0.847, 0.851);   // 9fd8d9
-const vec3 RW5 = vec3(0.839, 0.945, 0.933);   // d6f1ee
+const vec3 RW0 = vec3(0.086, 0.200, 0.310);   // 16334f
+const vec3 RW1 = vec3(0.188, 0.408, 0.565);   // 306890
+const vec3 RW2 = vec3(0.294, 0.596, 0.733);   // 4b98bb
+const vec3 RW3 = vec3(0.427, 0.745, 0.804);   // 6dbecd
+const vec3 RW4 = vec3(0.655, 0.859, 0.835);   // a7dbd5
+const vec3 RW5 = vec3(0.851, 0.949, 0.914);   // d9f2e9
 // how many art pixels up and down to look for a bank, and where to look
 // (Low graphics, the Compatibility renderer, looks in fewer places and
 // leaves out the light on the bed and the wet stones on the bars.)
@@ -272,11 +272,11 @@ vec3 river_water(sampler2D tex, vec2 uv, vec2 tp, vec2 base_flow, float t) {
 vec3 rv_wet(vec3 c) {
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
 	if (abs(c.r - c.b) < 0.08) {
-		// grey: e4ddcc bdb8ae 93918f 6a6a70 47464d
-		return lum > 0.8 ? vec3(0.741, 0.722, 0.682) : (lum > 0.66 ? vec3(0.576, 0.569, 0.561) : (lum > 0.5 ? vec3(0.416, 0.416, 0.439) : vec3(0.278, 0.275, 0.302)));
+		// grey: e7dfc7 c5beb0 a29f9d 797980 4c4c56
+		return lum > 0.8 ? vec3(0.773, 0.745, 0.690) : (lum > 0.66 ? vec3(0.635, 0.624, 0.616) : (lum > 0.5 ? vec3(0.475, 0.475, 0.502) : vec3(0.298, 0.298, 0.337)));
 	}
-	// tan: d6bd88 b0925f 86694b 6b4829
-	return lum > 0.68 ? vec3(0.69, 0.573, 0.373) : (lum > 0.52 ? vec3(0.525, 0.412, 0.294) : vec3(0.42, 0.282, 0.161));
+	// tan: d8c182 c1a157 9f7a50 865532
+	return lum > 0.68 ? vec3(0.757, 0.631, 0.341) : (lum > 0.52 ? vec3(0.624, 0.478, 0.314) : vec3(0.525, 0.333, 0.196));
 }
 
 // A bank pixel by the river (painted land at [uv], [c]): a gravel bar's

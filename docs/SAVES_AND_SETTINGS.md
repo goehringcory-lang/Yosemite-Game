@@ -45,7 +45,7 @@ Two separate stores: the **save game** (everything about one playthrough, JSON i
 - **Save data is keyed by node name**: a renamed or duplicate-named persist node silently loses or mixes data.
 - `World` loads the saved region first (`peek_node`), assuming fresh autoloads. Do not load into a half-played session.
 - Tests set `SaveManager.save_path` (slot 1's file) to their own file and delete it; always do so, or you will clobber a real save in `user://`.
-- Known leftovers: `photos.gd`'s sweep reads only the primary file, and a `.bak` can belong to a different game after overwriting a slot.
+- Note: `photos.gd`'s sweep checks both primary and `.bak` files across slots; a `.bak` can still belong to a different game after overwriting an occupied slot.
 - Any future region eviction must make rebuilt regions identical first (see [OPEN_WORLD.md](OPEN_WORLD.md)).
 - A `has_save()` for a slot with only a `.bak` is true (`slot_used`), so a backup-only slot loads.
 - The window stretch is no longer integer-forced: full screen Fill fills the screen; Pixel perfect is the old whole-number scale (`Settings.stretch()`).

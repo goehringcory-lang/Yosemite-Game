@@ -99,8 +99,8 @@ double cancel retreats) and passes the rest (`aim_*`, `commit`, `body`,
 
 Verbs (`core/climb_input.gd`) map to rebindable input actions: aim = arrows,
 commit = Space / C / pad X (`use_tool`), body = Shift / pad B (`run`, held),
-swap = Z / LB (`climb_swap`), rope = R / RB (`climb_rope`), rack = T / d-pad
-down (`climb_rack`), rest = V / d-pad up (`climb_rest`), eat = E / pad A
+swap = Z / LB (`climb_swap`), rope = R / RB (`climb_rope`), rack = T / Back
+(`climb_rack`), rest = V / Y (`climb_rest`), eat = E / pad A
 (`interact`), cancel = Esc (`ui_cancel`). Adding these to the Controls page is
 for the cutover (thread 10).
 

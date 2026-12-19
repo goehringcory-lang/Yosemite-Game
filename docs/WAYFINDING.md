@@ -47,7 +47,7 @@ How the player finds their way, and how the world rewards exploring. The pieces:
 
 ## Known gotchas
 
-- `Tracker.best_exit` is greedy (the exit whose far side is nearest the goal); an audit showed it never arrives for some area pairs and is 1.5x slower for others. Use `Tracker.route` (pointer) or `TravelNet.route` (fares), not `best_exit`, for anything that needs a real route.
+- `Tracker.best_exit` already delegates to `Tracker.route` once `TravelNet.is_ready()` is true; its greedy straight-line search is only the fallback before the travel graph finishes warming or when no route exists.
 - Fingerposts are created at runtime with meta `fingerposts` set per region, so no scene is edited; do not hand-place posts. A new trail exit gets a post automatically: `tests/trail_signs_test` (loads every outdoor area) fails if a way has no post, a post is off open ground, or the pointer's first step is not something in the area.
 - A map hover helper must not run on zoom changes in travel mode (it changes the selection; `travel_test` caught it).
 - `TravelNet` prices a walk across an area and through a seam with rough fixed minutes (see its header), so trip prices are approximate.

@@ -211,6 +211,12 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/tie_sing_white_linen.tres"),
 	preload("res://data/quests/dara_star_party.tres"),
 	preload("res://data/quests/dara_dark_sky.tres"),
+	# Late-game climbing ladder & unvisited park areas: Warren Harding and Dot
+	# Pemberton at El Capitan Meadow (5.12a), Dick Leonard across North Dome and
+	# Eagle Peak (5.9), and François Matthes along Tenaya Canyon and Tenaya Lake.
+	preload("res://data/quests/harding_scope_check.tres"),
+	preload("res://data/quests/leonard_north_rim.tres"),
+	preload("res://data/quests/matthes_tenaya_polish.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [

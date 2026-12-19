@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "matthes_tenaya_polish"
+title = "The Granite Mirror"
+giver = "francois_matthes"
+requires = PackedStringArray("matthes_reading_ice", "eichorn_spires")
+offered_in = 6
+out_of_season = PackedStringArray("Snow buries the glacial polish around Tenaya Lake. Come back in summer or fall.")
+intro = PackedStringArray("You know the Valley's cliffs now. Let me show you where the Tenaya glacier ran before it joined the main ice.", "The canyon below Tenaya Lake is one long granite chute. Above the lake, the domes peel in flat sheets and erratics sit where the ice set them down.", "Walk up through Tenaya Canyon, then check the sheets and erratics by Tenaya Lake. Tell me whether the polish matches our rim sketches.")
+steps = [{"type": "unlocked", "ability": "tenaya_polish_round", "place": "tenaya_canyon", "spot": "TenayaCreekBridgesSign", "objective": "Trace glacial marks in Tenaya Canyon and at Tenaya Lake", "reminder": "Follow Tenaya Canyon past Mirror Lake, then check the granite sheets and erratics at Tenaya Lake.", "done": ["Bright as glass where the sand hasn't worn it, precisely! And perched boulders resting where no river could ever lift them.", "When the ice poured out of Tenaya basin it rode clean over the shoulder of Polly Dome and ground straight for Mirror Meadow."]}, {"type": "return", "objective": "Share your notes with François Matthes at Glacier Point", "reminder": "Come back up to Glacier Point once you have seen both the canyon and the lake.", "done": ["Every joint aligned down-canyon, and the polish still catches the sky after ten thousand years. Splendid!", "John Muir read that mirror by eye in sixty-nine. My plane table merely wrote down the angle."]}]
+outro = PackedStringArray("I cut a small slab of fallen exfoliated granite from a road bank below the rim and labeled it for your gear tent.", "Hold it to the low sun sometime. That sheen is the ice's signature, left on the rock long after the glacier vanished.")

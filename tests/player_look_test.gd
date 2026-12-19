@@ -85,7 +85,7 @@ func test_painted_as_shipped() -> void:
 	var breathing := CharacterSheet.with_breath(wren)
 	check(_differences(breathing, _image("res://assets/sprites/npcs/wren_alvarez.png")) == 0,
 			"and the game adds the breathing column the way the tool did")
-	check(Palette32.nearest(Color("5c8f3c")) == Color("5c8f3c") and Palette32.nearest(Color("5c8f3d")) == Color("5c8f3c"), "a color snaps to the palette's nearest")
+	check(Palette32.nearest(Color("6ca449")) == Color("6ca449") and Palette32.nearest(Color("6ca44a")) == Color("6ca449"), "a color snaps to the palette's nearest")
 
 
 ## Every option of every part gives a walking sheet and a portrait unlike the

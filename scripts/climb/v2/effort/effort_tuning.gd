@@ -59,7 +59,7 @@ const HANG_TAX := 0.4
 ## kind -> [pump, gas, minutes] before the hang tax.
 const ACTIONS := {
 	&"rope_pull": [0.008, 0.0005, 0], &"clip": [0.006, 0.0, 1], &"offer": [0.012, 0.0005, 1],
-	&"place": [0.008, 0.002, 1], &"chalk": [-0.02, 0.0, 0], &"fall": [0.05, 0.02, 3],
+	&"place": [0.008, 0.002, 1], &"chalk": [-0.02, 0.0, 0], &"fall": [0.025, 0.008, 2],
 	&"eat": [0.0, 0.0, 2], &"rest": [0.0, 0.0, 1], &"special": [0.05, 0.01, 5],
 }
 ## Actions that keep you hanging (the hang tax applies).
@@ -82,7 +82,7 @@ const HARD_CATCH := 0.04
 ## Deep pump: this share of every bit of pump gained while already over
 ## DEEP_FROM sticks as a floor that shake-outs can't clear.
 const DEEP_FROM := 0.6
-const DEEP_SHARE := 0.3
+const DEEP_SHARE := 0.22
 ## Bands (deterministic, read off the body): fresh < WORKING <= working <
 ## PUMPED <= pumped < BOXED <= boxed. Pumped: small holds get unreliable.
 ## Boxed: a straining move or any move off a jug will fail.
@@ -112,8 +112,8 @@ const BELAY_MINUTES := 5
 ## Below this much gas (share of the cap), shake-outs win back only
 ## LOW_GAS_REST as much and the floor rises by LOW_GAS_FLOOR.
 const LOW_GAS := 0.4
-const LOW_GAS_REST := 0.6
-const LOW_GAS_FLOOR := 0.1
+const LOW_GAS_REST := 0.75
+const LOW_GAS_FLOOR := 0.08
 ## Out of gas (bonked): pump can't come down below this.
 const BONK_FLOOR := 0.5
 ## Less pump than this to win back and a rest isn't worth taking.
@@ -163,7 +163,7 @@ const WATER_SHADE := 0.0008
 const DRY_MULT := 1.25
 const DRY_FROM := 0.5
 ## Wet rock on small holds, no chalk on sweaty slopers and crimps, cold on jams and crimps.
-const WET_MULT := 0.4
+const WET_MULT := 0.25
 const NO_CHALK_MULT := 1.15
 const COLD_MULT := 0.2
 ## Assists: "relaxed" (Settings timing) makes every pump cost this much.

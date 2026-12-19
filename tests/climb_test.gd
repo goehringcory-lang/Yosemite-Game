@@ -940,6 +940,7 @@ func test_climb_ending_past_the_curfew() -> void:
 	GameClock.paused = false
 	GameClock.minutes = 23 * 60 + 30
 	var done := [false]
+	ClimbV2.force = false
 	var run := func():
 		await start.climb(world.player)
 		done[0] = true
@@ -951,6 +952,7 @@ func test_climb_ending_past_the_curfew() -> void:
 			screen = child
 	check(screen != null and GameClock.paused, "the climbing screen is up and the clock waits")
 	if screen == null:
+		ClimbV2.force = null
 		world.queue_free()
 		return
 	screen.state.status = ClimbState.Status.TOPPED_OUT
@@ -958,6 +960,7 @@ func test_climb_ending_past_the_curfew() -> void:
 	screen.queue_free()
 	for i in 6:
 		await get_tree().process_frame
+	ClimbV2.force = null
 	check(done[0], "the climb finishes without an error when it ends past the curfew")
 	# The player is passed out and sent home to a new day.
 	var waited := 0.0

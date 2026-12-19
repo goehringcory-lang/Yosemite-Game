@@ -8,32 +8,32 @@ as the palette does. A ground pixel is always one of these colors.
 
 RAMPS: dict[str, list[str]] = {
     # Valley meadow turf in June: sedge and grass, warm in the light.
-    "grass": ["153127", "1a4131", "275338", "38653c", "4a763d", "638841", "7a9a4f", "90ac5f", "a9c279", "c1d998"],
+    "grass": ["12342c", "164e40", "296a4c", "3e7e4a", "588e45", "719f4a", "85af56", "96bd62", "accc74", "c3de8b"],
     # High-country turf at 8,000-10,000 feet: short sedge and grass, cooler
     # and greyer than the Valley's June meadow, going gold in the light.
-    "alpine": ["1b3023", "1b3f2b", "274c2d", "355b2e", "47682e", "5d762f", "748334", "8e8f42", "9ea161", "b1b374"],
+    "alpine": ["1b3023", "164d3a", "2a6441", "3b763e", "52833a", "6c913a", "7e9e41", "909a46", "9ea161", "b0b972"],
     # The odd tuft of turf in a dry lodgepole forest: sedge cured toward khaki.
-    "dryturf": ["253021", "313d26", "42492c", "4d582d", "5e6430", "707138", "7e8045", "8f8e56", "b09864", "c4a87c"],
+    "dryturf": ["253021", "313d26", "454f30", "4d582d", "606a33", "77833c", "828b47", "8f8e56", "b8a260", "d0b175"],
     # Wet meadow: bluer, denser sedge.
-    "sedge": ["163226", "1a4332", "22543b", "33663d", "48773f", "618845", "789851", "90a963"],
+    "sedge": ["10382f", "165142", "216a4f", "367f4c", "568f48", "6f9f4d", "83ad57", "96bb65"],
     # Ponderosa and incense cedar needle duff.
-    "duff": ["261d1b", "382c26", "4c3b31", "604c3b", "735e46", "857054", "988566", "ac9979"],
+    "duff": ["251e21", "3b2e2c", "57423a", "755a47", "8c7050", "9c835b", "ab976a", "bba77a"],
     # Lodgepole and whitebark needle litter: thin and grey-brown, lying on
     # the granite sand rather than hiding it.
-    "needles": ["29211e", "3a2f28", "4c3f33", "5f4f3f", "70624c", "83745c", "97866e", "ab9a81"],
+    "needles": ["292224", "3e322e", "57473c", "725d4b", "847657", "988765", "aa9775", "baa785"],
     # Oak leaf litter in the foothills: tan and russet.
-    "litter": ["39251b", "553723", "704a28", "8a6030", "a1783c", "b78f54", "caa56c"],
+    "litter": ["39251b", "5c3a27", "8c5730", "a6702a", "a67b3b", "b78f54", "d4ac61"],
     # Foothill grass cured to straw by June.
-    "straw": ["5b4030", "765339", "92693e", "aa8247", "bf9b5c", "d9af6c", "ebc488", "f9d9a7"],
+    "straw": ["5f4232", "926242", "a8753c", "aa8247", "bf9b5c", "e1b760", "f1c879", "fbdb9b"],
     # Chaparral soil: decomposed granite stained red-brown.
-    "soil": ["3b271d", "553728", "714930", "8a5e3a", "a07649", "b4915f", "c7a97c"],
+    "soil": ["3b271d", "553728", "8c563b", "a76d3b", "a57948", "bc965c", "d3b274"],
     # Red fir duff at 7,000 feet: dark, with cones.
-    "firduff": ["1d1714", "2b201a", "3b2c22", "4b3a29", "5c4a32", "6f5c3e", "847051", "9b8768"],
+    "firduff": ["1c171a", "2c2120", "412f28", "594131", "73593c", "847146", "9a8357", "ae986c"],
     # Granite, cool grey to warm white.
-    "granite": ["2a323c", "3e454e", "555a61", "6b6e73", "818386", "9c9892", "b3aea4", "cbc3b7", "e2d8c9", "eae5d7"],
+    "granite": ["2b3440", "444c58", "575c64", "7a7d83", "919397", "aaa59e", "bcb6a9", "d1c7b7", "e3d8c8", "ede6d1"],
     # Metamorphic rock of the Sierra crest (Dana, Gibbs, Gaylor): rust-brown
     # hornfels and slate, darker and warmer than any granite.
-    "hornfels": ["271f1f", "382c2a", "4c3936", "624941", "76594a", "8c6c56", "9f8064", "b19578", "c1ac8f", "d2c2a8"],
+    "hornfels": ["262023", "3a2e31", "564040", "76564f", "906957", "a67c5e", "b78e68", "c4a179", "ccb48d", "d7c7a5"],
     # Asphalt: blue-black to sun-faded grey.
     "asphalt": ["1d1e23", "25272c", "2e3035", "373a3f", "42454a", "4e5155", "5c5e61", "6b6c6d"],
     # Concrete walks and plazas, warm with granite aggregate.
@@ -41,9 +41,9 @@ RAMPS: dict[str, list[str]] = {
     # Decomposed granite trails.
     "trail": ["5b3f2f", "76543c", "8f6c47", "a68656", "bd9d69", "d2b280", "e4c699", "f1d7b1"],
     # River sand and gravel bars.
-    "sand": ["6c5748", "806852", "9a8062", "b29b77", "c9b38c", "dec8a6", "efdcc1", "fcedd7"],
+    "sand": ["826755", "99795b", "b19066", "c1a875", "d1bb86", "e2cca0", "f1debc", "feeed1"],
     # Trampled campground dirt.
-    "camp": ["41342e", "56463b", "6a5848", "7f6d58", "93836a", "a89880", "bbad96"],
+    "camp": ["463835", "645046", "7f6855", "957f62", "a79571", "b7a585", "c5b698"],
     # Water, deep pool to sunlit shallows.
     # The Merced runs clear over granite: emerald pools, teal runs.
     "water": ["14394a", "184654", "1d535d", "236166", "2b706f", "377f78", "478e81", "5a9c8a", "70aa93", "88b89d", "a3c8aa"],
@@ -53,58 +53,58 @@ RAMPS: dict[str, list[str]] = {
     "wood": ["2a1b14", "47301f", "5f4129", "785434", "8f6a44", "a68156", "b99868"],
     # Badger Pass's ski runs in summer: dry bunchgrass and mule's ears, olive
     # and gold (dry_slopes.py swaps the grass ramp's steps 2-8 for these).
-    "dryslope": ["305234", "426234", "5b7333", "7a8641", "98993b", "acae52", "c2c46b"],
+    "dryslope": ["386b48", "4c7d41", "6a8e3c", "7a8641", "98a341", "aab555", "bfc96c"],
     # Garden soil under the flower beds.
-    "bed": ["2e1e16", "3c281b", "4e3522", "5f4226", "6e5230", "7d653f"],
+    "bed": ["2e1e16", "3f291e", "5b3a29", "774d2f", "896236", "947942"],
 }
 
 # Single colors painted over the ramps.
 COLORS: dict[str, str] = {
-    "foam": "e3f1ec",
-    "foam_hi": "f7fcfa",
-    "foam_lo": "b9d6d0",
+    "foam": "e5f2e7",
+    "foam_hi": "f8fcf9",
+    "foam_lo": "bcd9cf",
     "yellow": "d8a63b",
     "yellow_dk": "ad7a22",
     "white": "e4ddcc",
     "white_dk": "bdb8ae",
-    "seed": "cbb46f",
-    "seed_dk": "9c8550",
-    "lupine": "6f5aa6",
-    "lupine_hi": "9a86cf",
-    "yarrow": "f5eee0",
-    "poppy": "f7a64a",
-    "shooting": "d47a9b",
+    "seed": "ccc064",
+    "seed_dk": "a38d4e",
+    "lupine": "826bc0",
+    "lupine_hi": "a992e6",
+    "yarrow": "f8eeda",
+    "poppy": "faae51",
+    "shooting": "e783a7",
     "buttercup": "f1cf6a",
-    "clover": "e8f0d6",
-    "cone": "6b4829",
-    "cone_hi": "92693d",
-    "cone_dk": "3b2a1d",
-    "twig": "4a3420",
-    "twig_hi": "7a5a3a",
-    "leaf_oak": "ad7a22",
-    "leaf_oak2": "7e531c",
-    "leaf_dk": "4f3a22",
-    "lichen": "b8c08a",
+    "clover": "e8f1d4",
+    "cone": "865532",
+    "cone_hi": "a8763a",
+    "cone_dk": "3f2b21",
+    "twig": "5a3928",
+    "twig_hi": "956a40",
+    "leaf_oak": "c08c21",
+    "leaf_oak2": "9b6217",
+    "leaf_dk": "614229",
+    "lichen": "b8c289",
     "lichen_o": "d9772a",
     "lichen_dk": "7f8a66",
-    "peb_a": "c3bdb0",
-    "peb_b": "93918f",
-    "peb_c": "6a5e50",
-    "peb_d": "e4ddcc",
-    "peb_sh": "4a4038",
-    "oil": "1a1b1f",
-    "curb_hi": "c9c3b4",
-    "curb": "9d988c",
-    "curb_dk": "5f5b55",
-    "mud": "3a2c20",
-    "manz_leaf": "6b7a3e",
-    "manz_leaf2": "4c5a2c",
-    "bark_chip": "8a5a3a",
+    "peb_a": "cac2b1",
+    "peb_b": "a29f9d",
+    "peb_c": "7c6e5d",
+    "peb_d": "e6dec8",
+    "peb_sh": "524741",
+    "oil": "181c24",
+    "curb_hi": "cfc8b4",
+    "curb": "aba697",
+    "curb_dk": "6b6761",
+    "mud": "3f2e25",
+    "manz_leaf": "779645",
+    "manz_leaf2": "56773c",
+    "bark_chip": "a8683d",
     # wolf lichen (Letharia), the chartreuse tufts on red fir and lodgepole
     "wolf": "b9c545",
-    "wolf_dk": "8a9a2f",
+    "wolf_dk": "8db145",
     # alpine cushion plants: tight grey-green mats
-    "cush": "7c8c5a",
-    "cush_hi": "a0ad74",
-    "cush_dk": "4f5f3c",
+    "cush": "87a55f",
+    "cush_hi": "a3be71",
+    "cush_dk": "5e7a4c",
 }

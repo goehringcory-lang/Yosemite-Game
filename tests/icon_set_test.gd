@@ -8,7 +8,7 @@ extends Node
 ## Exit code is the number of failed checks.
 
 const PALETTE := "res://tools/art32/valley_days_palette.png"
-const RIM := Color("2a1b14")
+const RIM := Color("2c1b1a")
 
 var failures := 0
 var _palette: Dictionary = {}

@@ -85,6 +85,9 @@ EVENTS = {
     "saw_tuolumne_dammed": (4.0, 0, lambda s, d: s != 3),
     "high_lakes_round": (8.0, 3, tioga_open),
     "saw_frog_tarn": (6.0, 0, tioga_open),
+    "el_cap_line_sighted": (1.0, 0, lambda s, d: True),
+    "north_rim_round": (7.0, 0, lambda s, d: s != 3),
+    "tenaya_polish_round": (6.0, 0, tioga_open),
 }
 # Steps out in the high country need the Tioga Road open.
 HIGH_ROUTES = {"cathedral_peak", "lyell_glacier"}

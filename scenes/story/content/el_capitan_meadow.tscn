@@ -91,4 +91,4 @@ character = ExtResource("scope_regular_r")
 spot = "meadow"
 offset = Vector2(60, 40)
 wander_radius = 8
-only_on_step = "reyes_space_scope:0"
+only_on_step = "reyes_space_scope:0,harding_scope_check:0"

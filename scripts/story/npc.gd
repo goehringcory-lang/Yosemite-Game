@@ -727,10 +727,14 @@ func is_here() -> bool:
 	return character.at_early_home(QuestLog.is_completed) == (stays == 1)
 
 
-## True while the quest in [param quest_step] ("quest_id:step index") is on that step.
+## True while any quest step in [param quest_step] ("quest_id:step index", or
+## several separated by commas) is active on that step.
 static func _on_step(quest_step: String) -> bool:
-	var parts := quest_step.split(":")
-	return parts.size() == 2 and QuestLog.active.get(parts[0], -1) == int(parts[1])
+	for entry in quest_step.split(",", false):
+		var parts := entry.strip_edges().split(":")
+		if parts.size() == 2 and QuestLog.active.get(parts[0], -1) == int(parts[1]):
+			return true
+	return false
 
 
 ## Shows or hides them as they move between their two homes. Never in the

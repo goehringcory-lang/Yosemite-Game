@@ -66,6 +66,9 @@ func interact(player: Player) -> void:
 	if ClimbState.starts_too_late(route, GameClock.minutes):
 		DialogueBox.say_to(player, [{"speaker": "", "text": "%s (%s). You'd still be on the wall at 2 AM. Start in the morning." % [route.display_name, route.grade]}])
 		return
+	if uses_v2(route):
+		await climb(player)
+		return
 	var place: String = ClimbProfiles.get_profile(route.id).get("place", "")
 	var info := "%s, %s, %s" % [route.display_name, route.grade, route.pitch_text()]
 	if place != "":
@@ -139,6 +142,7 @@ static func uses_v2(p_route: RouteData) -> bool:
 func _climb_v2(player: Player, top_out: bool, was_paused: bool) -> bool:
 	var tree := player.get_tree()
 	var screen: ClimbScreenV2 = load(SCREEN_V2).instantiate()
+	screen.show_bookends = true
 	screen.setup(route)
 	tree.root.add_child(screen)
 	ScreenWipe.attach(screen)

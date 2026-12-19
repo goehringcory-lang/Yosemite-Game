@@ -111,6 +111,26 @@ func finish_painting() -> void:
 		_take()
 
 
+## Draws the current painted sky, stars and mountain layers into [param rect]
+## on [param canvas] (used by the route card postcard and the summit vista).
+func draw_into(canvas: CanvasItem, rect: Rect2, at_height := 0.0) -> void:
+	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
+		_take()
+	var sx := rect.size.x / 480.0
+	var sy := rect.size.y / 270.0
+	canvas.draw_set_transform(rect.position, 0.0, Vector2(sx, sy))
+	if _sky:
+		canvas.draw_texture(_sky, Vector2.ZERO)
+	NightSky.draw(canvas, _time, ClimbSky.stars(ClimbSky.palette(hour)))
+	for i in _clouds.size():
+		var x := fposmod(60.0 + i * 190.0 + _time * (2.0 + i), 480.0 + 120.0) - 60.0
+		var y := 30.0 + i * 34.0 + at_height * 30.0
+		canvas.draw_texture(_clouds[i], Vector2(x, y).round())
+	for layer: Dictionary in _layers:
+		canvas.draw_texture(layer.tex, Vector2(0, roundf(at_height * float(layer.sink)) - float(layer.pad)))
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
 func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)

@@ -11,14 +11,14 @@ const W_HOLD := 0.15
 ## Pump multiplies the base, never adds: x PUMP_FRESH when fresh, up to
 ## x (PUMP_FRESH + PUMP_GAIN) near pumped out. Pump below PUMP_FROM barely counts.
 const PUMP_FRESH := 0.25
-const PUMP_GAIN := 2.65
+const PUMP_GAIN := 1.6
 const PUMP_FROM := 0.45
 ## Flat adds.
 ## Wet rock (V2Modifiers.wet 0..1, or a wet streak on the wall): up to WET on
 ## the hold you move to, by how much its kind leans on friction and how small
 ## it is, plus up to WET_FEET as the feet get less secure.
-const WET := 0.16
-const WET_FEET := 0.22
+const WET := 0.10
+const WET_FEET := 0.10
 const WET_ZONE := 0.8
 const WET_KIND := {
 	&"jug": 0.1, &"horn": 0.1, &"jam": 0.15, &"stance": 0.0, &"edge": 0.55, &"sidepull": 0.55,

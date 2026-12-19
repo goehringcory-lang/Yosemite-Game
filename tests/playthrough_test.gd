@@ -59,6 +59,9 @@ const WORLD_ABILITIES := {
 	"saw_frog_tarn": "the tarn under Sunrise Mountain (QuestSights)",
 	"old_ice_round": "the kettle ponds in Dana Meadows, Upper Gaylor Lake and Mono Pass (QuestSights)",
 	"tie_sing_night_ostrander": "a night at the Survey camp at Ostrander Lake with White Linen on the Rim open (TieSingKitchen)",
+	"el_cap_line_sighted": "reading the Nose from the El Capitan sign in the meadow (QuestSights)",
+	"north_rim_round": "Eagle Peak, North Dome and Indian Rock on the north rim (QuestSights)",
+	"tenaya_polish_round": "Tenaya Canyon and the granite sheets and erratics at Tenaya Lake (QuestSights)",
 }
 
 var failures := 0

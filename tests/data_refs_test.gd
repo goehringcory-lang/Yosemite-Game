@@ -559,12 +559,16 @@ func _check_scene_references() -> void:
 			var bad := ""
 			match key:
 				"only_on_step", "away_on_step":
-					var quest_id := value.get_slice(":", 0)
-					var index := int(value.get_slice(":", 1)) if ":" in value else 0
-					if not quests.has(quest_id):
-						bad = "quest " + quest_id
-					elif index >= (quests[quest_id] as QuestData).steps.size():
-						bad = "step %d of %s" % [index, quest_id]
+					for entry in value.split(",", false):
+						entry = entry.strip_edges()
+						var quest_id := entry.get_slice(":", 0)
+						var index := int(entry.get_slice(":", 1)) if ":" in entry else 0
+						if not quests.has(quest_id):
+							bad = "quest " + quest_id
+							break
+						elif index >= (quests[quest_id] as QuestData).steps.size():
+							bad = "step %d of %s" % [index, quest_id]
+							break
 				"while_quest", "needs_quest":
 					if not quests.has(value):
 						bad = "quest " + value

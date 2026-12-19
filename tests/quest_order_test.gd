@@ -199,10 +199,11 @@ func _check_story_conditions() -> void:
 				var spec: String = pair[1]
 				if spec == "":
 					continue
-				var parts := spec.split(":")
-				var quest := QuestLog.get_quest(parts[0]) if parts.size() == 2 else null
-				check(quest != null and int(parts[1]) < quest.steps.size(),
-					"%s's %s \"%s\" names a quest step that exists" % [id, pair[0], spec])
+				for entry in spec.split(",", false):
+					var parts := entry.strip_edges().split(":")
+					var quest := QuestLog.get_quest(parts[0]) if parts.size() == 2 else null
+					check(quest != null and int(parts[1]) < quest.steps.size(),
+						"%s's %s \"%s\" names a quest step that exists" % [id, pair[0], entry])
 	_check_item_sources()
 	for quest: QuestData in QuestLog.QUESTS:
 		for r in quest.requires:

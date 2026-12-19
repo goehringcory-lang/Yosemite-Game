@@ -1,4 +1,4 @@
-"""The Valley Days palette: 46 colors drawn from Yosemite's own tones.
+"""The Valley Days palette: 42 colors drawn from Yosemite's own tones.
 
 Every asset is mapped onto this one table, so a granite wall, a pine, the
 river and a lantern all share the same family of colors. Ramps run dark to
@@ -15,28 +15,28 @@ import sys
 
 from PIL import Image
 
-# name -> list of hex colors, dark to light.
+# name -> list of hex colors, dark to light (Look Test C Stage 1 OKLCh pass).
 RAMPS: dict[str, list[str]] = {
     # Half Dome, El Capitan, the Valley's cliffs: cool to warm granite.
-    "granite": ["2b2a30", "47464d", "6a6a70", "93918f", "bdb8ae", "e4ddcc"],
+    "granite": ["2b2c36", "4c4c56", "797980", "a29f9d", "c5beb0", "e7dfc7"],
     # Sandstone, trails, talus, cabin plaster: warm tans.
-    "tan": ["5e4a38", "86694b", "b0925f", "d6bd88"],
+    "tan": ["735844", "9f7a50", "c1a157", "d8c182"],
     # Ponderosa and incense cedar, shaded forest floor.
-    "pine": ["12291d", "1d3f2b", "2c5c37", "437f45"],
+    "pine": ["0a2d24", "1a4e3b", "2e7549", "51964f"],
     # Valley meadows in June.
-    "meadow": ["5c8f3c", "84b04a", "aecb62", "d3e48a"],
+    "meadow": ["6ca449", "8ebf56", "b0d367", "d0e885"],
     # Black oak, dry grass, aspen in fall, the lantern glow.
-    "oak": ["7e531c", "ad7a22", "d8a63b", "f1cf6a"],
+    "oak": ["9b6217", "c08c21", "dab33f", "f1cf6a"],
     # Bark, cabin wood, soil.
-    "bark": ["2a1b14", "47301f", "6b4829", "92693d"],
+    "bark": ["2c1b1a", "4c3222", "865532", "ae7939"],
     # The Merced and Bridalveil, deep to foam.
-    "merced": ["142f47", "235679", "3a86a8", "63b3c6", "9fd8d9", "d6f1ee"],
+    "merced": ["16334f", "306890", "4b98bb", "6dbecd", "a7dbd5", "d9f2e9"],
     # Alpenglow, firefall, sunset on the rim: golden-hour amber.
-    "amber": ["a84a1c", "d9772a", "f7a64a", "ffd48a"],
+    "amber": ["bf5d30", "e8863d", "faae51", "ffd87e"],
     # Wildflowers and the few accents: lupine, shooting star, poppy, snow.
-    "accent": ["6f5aa6", "d47a9b", "b3362b", "f5eee0"],
+    "accent": ["826bc0", "e783a7", "c64f43", "f8eeda"],
     # Night: the shadow color, never pure black.
-    "night": ["15141c", "2d3050"],
+    "night": ["14141f", "31365d"],
 }
 
 # Which ramp reads as "shadow-cast" for a given ramp, used by the light pass.

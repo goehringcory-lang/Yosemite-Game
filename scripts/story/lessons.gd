@@ -97,6 +97,13 @@ const LESSONS := {
 		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
 			"note": "It goes off indoors and at dawn"},
 	]},
+	"climb_v2": {"title": "Climbing", "where": "top", "stat": "", "veteran": 0, "y": 14.0, "steps": [
+		{"id": "aim", "kb": "[WASD] Aim the hand, [Space] to move", "pad": "[Stick] Aim the hand, [X] to move"},
+		{"id": "hips", "kb": "Hold [Shift]+[WASD] to shift hips", "pad": "Hold [B]+[Stick] to shift hips"},
+		{"id": "swap", "kb": "[Z] Swap which hand moves next", "pad": "[LB] Swap which hand moves next"},
+		{"id": "pro", "kb": "[R] Clip rope or [T] place gear", "pad": "[RB] Clip rope or [Back] place gear"},
+		{"id": "rest", "kb": "[V] Shake out or [E] eat to recover", "pad": "[Y] Shake out or [A] eat to recover"},
+	]},
 }
 ## Seconds a step stays on the card before it moves on by itself.
 const STEP_TIMEOUT := 30.0

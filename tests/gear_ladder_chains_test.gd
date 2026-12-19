@@ -218,7 +218,7 @@ func test_matthes_chain() -> void:
 	var before := ["clark_register", "shop_guidebook", "shop_outfit", "partner_apron", "clark_cave", "leonard_belay", "eichorn_apron",
 		"eichorn_spires", "salathe_steel", "robbins_clean", "johnson_astroman", "robbins_roof", "tabuce_acorns", "tabuce_chuckah",
 		"harding_summit", "muir_cathedral", "matthes_reading_ice", "matthes_glacial_erratic", "matthes_highest_camp",
-		"muir_soda_springs", "muir_valley_under_water", "muir_cassiope", "muir_south_dome"]
+		"muir_soda_springs", "muir_valley_under_water", "muir_cassiope", "muir_south_dome", "matthes_tenaya_polish"]
 	fresh(before, GameClock.Season.SUMMER)
 	check(QuestLog.available_from("francois_matthes") == null, "before Living Ice, Matthes has nothing new")
 	QuestLog.completed.append("muir_glacier")

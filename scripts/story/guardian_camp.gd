@@ -216,6 +216,15 @@ const GEAR_TENT: Array[Dictionary] = [
 	{"id": "glacier_chart", "name": "Glacier chart", "quest": "matthes_little_ice_age", "from": "francois_matthes", "at": Vector2(212, 46),
 		"got": "Matthes's chart of the Sierra's glaciers, pinned to a board by your gear tent",
 		"text": "Every glacier from Sawtooth Ridge to the Palisades, inked small in blue, each with the year Matthes last saw it. Across the top, in his hand: The Little Ice Age. The margin beside Lyell and Maclure is ruled for more years."},
+	{"id": "scope_log", "name": "Watch sheet", "quest": "harding_scope_check", "from": "warren_harding", "at": Vector2(-128, 12),
+		"got": "Dot Pemberton's penciled Nose tally sheet, tacked by your gear tent",
+		"text": "A cedar shingle with Dot Pemberton's pencil notes pinned flat under tin tacks: Sickle Ledge, the Great Roof, when the sun leaves the prow at four. Warren Harding says it reads cleaner than any guidebook."},
+	{"id": "rim_compass", "name": "Sighting compass", "quest": "leonard_north_rim", "from": "dick_leonard", "at": Vector2(132, 68),
+		"got": "Dick Leonard's brass sighting compass, set on a post by your gear tent",
+		"text": "A hinged brass compass on a chamfered post, its glass nicked from decades in a club pack. Dick Leonard says a bearing taken before you tie in saves more parties than any piton."},
+	{"id": "polish_slate", "name": "Polish specimen", "quest": "matthes_tenaya_polish", "from": "francois_matthes", "at": Vector2(-16, 62),
+		"got": "François Matthes's sample of glacial-polished granite by your gear tent",
+		"text": "A flat slab of pale Tenaya granite resting on a wooden cradle, one face buffed bright by ice and the side inked with a USGS label. In low sun it gleams like frosted glass."},
 ]
 
 ## How settled you are: how many homestead things you need to be each kind
