@@ -22,6 +22,11 @@ var k := 120.0
 var origin := Vector2.ZERO
 ## The rig's hips (wall metres): every point is placed relative to them.
 var hip := Vector2.ZERO
+## A hand closer than this to the spine (metres across the back) is in front
+## of the body, so its arm is painted under the torso.
+const TUCK_HALF := 0.17
+## ...and this far above the crown still counts (the hat covers it).
+const TUCK_OVER_HEAD := 0.15
 ## Outline width, texels.
 var ol := 1.0
 ## Single-tone silhouette for the ghost (white fill, dark outline).
@@ -81,15 +86,34 @@ func paint(canvas: CanvasItem, rig: ClimberRig) -> void:
 	else:
 		_leg(&"lf", false)
 		_leg(&"rf", false)
-	_torso()
+	# A hand on rock in front of the chest or face is hidden by the body (we
+	# look from behind): that arm goes under the torso, so only its elbow
+	# shows past the ribs instead of a hand laid over the back of the head.
+	var near_arms: Array[StringName] = [&"lh", &"rh"]
 	if far_side != 0.0:
-		_arm(&"lh" if far_arm == &"rh" else &"rh", false)
-	else:
-		_arm(&"lh", false)
-		_arm(&"rh", false)
+		near_arms = [&"lh" if far_arm == &"rh" else &"rh"]
+	var over: Array[StringName] = []
+	for l in near_arms:
+		if tucked(rig, l):
+			_arm(l, false)
+		else:
+			over.append(l)
+	_torso()
+	for l in over:
+		_arm(l, false)
 	_head()
 	_c = null
 	_r = null
+
+
+## True if limb [param l]'s hand sits in front of the climber's own chest,
+## neck or head (inside the back's outline as seen from behind).
+static func tucked(rig: ClimberRig, l: StringName) -> bool:
+	var d: Vector2 = (rig.tip[l] as Vector2) - rig.hip
+	var across := Vector2(rig.up.y, -rig.up.x)
+	var x := d.dot(across)
+	var y := d.dot(rig.up)
+	return absf(x) < TUCK_HALF and y > 0.1 and y < ClimbV2.TORSO_M + ClimberRig.NECK + ClimberRig.HEAD_R * 2.0 + TUCK_OVER_HEAD
 
 
 # ---------------------------------------------------------------- primitives

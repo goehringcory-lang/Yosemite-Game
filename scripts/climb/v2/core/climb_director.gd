@@ -30,6 +30,12 @@ const ENDINGS := {
 }
 ## Minutes the partner takes to lower you back to the rock after a fall into space.
 const LOWER_MINUTES := 2
+## Gas (share of the cap) at which the partner warns you're nearly empty,
+## and the share it must climb back over before the warning can come again.
+const EMPTY_WARN := 0.12
+const EMPTY_REARM := 0.35
+const EMPTY_LINE_FOOD := "You're running on empty. Eat something before the next move."
+const EMPTY_LINE_NONE := "You're running on empty and the food's gone. Hang on the rope and rest, or we go down."
 const STORM_WARNING := "Thunder over the peaks. About an hour until the lightning: top out or get down."
 ## Verbs the director answers itself in these phases, before the phase sees them.
 const CLIMB_VERBS := [&"rope", &"rack", &"rest", &"eat", &"cancel"]
@@ -48,6 +54,7 @@ var _world_mods := false
 var lent: Array[Dictionary] = []
 ## Today's weather on this wall (WallWeather), {} without the game clock.
 var _conditions := {}
+var _empty_warned := false
 var _storm_warned := false
 
 
@@ -455,6 +462,7 @@ func _check_endings() -> void:
 	if day_minutes() >= GameClock.PASS_OUT_HOUR * 60:
 		end(&"night")
 		return
+	_warn_if_empty()
 	if _conditions.get("lightning", false) and is_alpine():
 		var storm := float(_conditions.get("storm_hour", -1.0))
 		var now := float(day_minutes()) / 60.0
@@ -464,6 +472,18 @@ func _check_endings() -> void:
 			_storm_warned = true
 			_refresh_weather()
 			session.bus.send(&"partner_said", [STORM_WARNING])
+
+
+## The partner says so, once, when the tank is nearly dry (nothing on the
+## climber's body is loud enough about it): eat if there's food, else rest
+## on the rope or go down. Said again only after a refill.
+func _warn_if_empty() -> void:
+	var share := session.effort.gas / maxf(session.effort.gas_cap, 0.01)
+	if share > EMPTY_REARM:
+		_empty_warned = false
+	elif share <= EMPTY_WARN and not _empty_warned and session.phase in [&"climb", &"fall", &"belay"]:
+		_empty_warned = true
+		session.bus.send(&"partner_said", [EMPTY_LINE_FOOD if _any_food() else EMPTY_LINE_NONE])
 
 
 ## True if anything edible is left in the pack (even if not from this stance).
