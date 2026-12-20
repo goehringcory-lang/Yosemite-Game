@@ -102,10 +102,12 @@ void fragment() {
 		ray_a = shaft * rays * ((high_quality ? 0.11 : 0.065) + mist_a * 0.42);
 	}
 
-	// Storm: the far rain is too fine to see drop by drop; it shows as pale
-	// sheets, slanted the way the rain falls, that sweep through on each
-	// gust with clearer air between. Snow has no streaks, only a soft white
-	// that comes and goes.
+	// Storm: the far rain is too fine to see drop by drop; it shows as a pale
+	// wet haze that thickens as each gust sweeps through, with clearer air
+	// between. No streaks here: thin bright lines in the haze read as long
+	// streams drawn across the whole screen, and the falling drops
+	// (weather.gd) already show the rain. Snow is the same soft white that
+	// comes and goes.
 	float veil_a = 0.0;
 	if (veil > 0.001) {
 		vec2 fall = normalize(vec2(0.16, 1.0));
@@ -114,10 +116,8 @@ void fragment() {
 		float along = dot(px, fall);
 		float gust = vnoise(vec2(a / 260.0 - time * 0.35, along / 340.0 - time * 0.5));
 		float gust_k = smoothstep(0.3, 0.75, gust);
-		float streak = vnoise(vec2(a / 5.0, along / 110.0 - time * 4.5)) * 0.6 + vnoise(vec2(a / 13.0 + 9.0, along / 170.0 - time * 3.2)) * 0.4;
-		float sheet = smoothstep(0.5, 0.82, streak) * gust_k;
 		float soft = 0.45 + 0.55 * vnoise(vec2(px.x / 300.0 + time * 0.06, px.y / 180.0 + time * 0.02));
-		float rain_v = sheet * 0.13 + gust_k * 0.05 + 0.035;
+		float rain_v = gust_k * soft * 0.1 + 0.035;
 		float snow_v = soft * 0.16 + 0.04;
 		veil_a = mix(rain_v, snow_v, veil_snow) * veil;
 		if (!high_quality) {
