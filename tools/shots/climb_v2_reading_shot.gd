@@ -86,7 +86,7 @@ func _read_and_climb(i: int) -> void:
 			var pm := d.preview(hid, cell)
 			if not pm.valid:
 				continue
-			var score := pm.security - pm.strain + 0.3 * (s.wall.hold(hid).pos.y - high) - 0.2 * cell.length()
+			var score := pm.security - pm.strain + 1.0 * (s.wall.hold(hid).pos.y - high) - 0.2 * cell.length()
 			if score > best_score:
 				best_score = score
 				best = hid
