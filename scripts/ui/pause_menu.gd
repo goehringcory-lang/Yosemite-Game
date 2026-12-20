@@ -41,7 +41,7 @@ const SETTING_HELP := [
 	"Press E (A) to bring back every first-time lesson card: each shows again the next time you try its activity. Needs Tips on.",
 	"How much room climbing cruxes, casting, reeling, the cables, trail work and the slackline give you. Relaxed and Gentle slow them down and widen the green.",
 	"On a climbing crux that wants quick taps, hold the key instead.",
-	"Reach: hold an arrow to reach for a hold and let go to grab it. Tap twice: tap to reach, tap again to grab. Simple: an arrow moves straight onto the hold.",
+	"You pick each hold with the arrows. Simple picks the best hold and hips for you. On boulders, Reach: hold an arrow, let go to grab; Tap twice: tap, tap again.",
 	"Climb far past a place you could have put gear and your legs shake and your arms pump fast until you fall. Light eases it; Off turns it off.",
 	"A controller rumbles on a fall, a crux, a fish on the line, and a quest done.",
 	"The game pauses when you switch to another window.",

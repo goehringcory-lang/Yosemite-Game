@@ -69,6 +69,9 @@ func causes(move: V2Move) -> Dictionary:
 	t[&"strain"] = strain * T.PUMP_FRESH
 	t[&"hold"] = hold * T.PUMP_FRESH
 	t[&"pump"] = (feet + strain + hold) * k
+	var sloppy := BodyTuning.SECURE_FROM - clampf(move.security, 0.0, 1.0)
+	if sloppy > 0.0 and not move.has_tag("reposition"):
+		t[&"feet"] = float(t[&"feet"]) + T.SLOPPY * sloppy * (1.0 + k)
 	# The real effort system (thread 4) says how reliable small holds are now.
 	if session.sys.effort.has_method("hold_factor"):
 		var hf := float(session.sys.effort.call("hold_factor"))

@@ -98,7 +98,7 @@ const LESSONS := {
 			"note": "It goes off indoors and at dawn"},
 	]},
 	"climb_v2": {"title": "Climbing", "where": "top", "stat": "", "veteran": 0, "y": 14.0, "steps": [
-		{"id": "aim", "kb": "[WASD] Aim the hand, [Space] to move", "pad": "[Stick] Aim the hand, [X] to move"},
+		{"id": "aim", "kb": "[WASD] Pick a hold, [Space] to move", "pad": "[Stick] Pick a hold, [X] to move"},
 		{"id": "hips", "kb": "Hold [Shift]+[WASD] to shift hips", "pad": "Hold [B]+[Stick] to shift hips"},
 		{"id": "swap", "kb": "[Z] Swap which hand moves next", "pad": "[LB] Swap which hand moves next"},
 		{"id": "pro", "kb": "[R] Clip rope or [T] place gear", "pad": "[RB] Clip rope or [Back] place gear"},
