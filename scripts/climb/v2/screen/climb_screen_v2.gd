@@ -202,7 +202,8 @@ func _process(delta: float) -> void:
 		return
 	if _showing_route_card:
 		if _route_card and is_instance_valid(_route_card):
-			var art := _route_card.get_node_or_null("Postcard") as Control
+			# The postcard sits inside the card's rows, not directly under it.
+			var art := _route_card.find_child("Postcard", true, false) as Control
 			if art:
 				art.queue_redraw()
 		if look and "backdrop" in look and look.backdrop:
@@ -731,6 +732,10 @@ func _open_route_card() -> void:
 	postcard.name = "Postcard"
 	postcard.custom_minimum_size = Vector2(216, 122)
 	postcard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The mountain layers are painted taller than the 480x270 frame (they sink
+	# as you climb), so without a clip they spill out under the card.
+	postcard.clip_contents = true
+	postcard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	postcard.draw.connect(func() -> void:
 		if look and "backdrop" in look and look.backdrop:
 			look.backdrop.draw_into(postcard, Rect2(Vector2.ZERO, postcard.size), 0.15)
