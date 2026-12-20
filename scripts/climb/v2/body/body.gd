@@ -859,6 +859,10 @@ func _grip(h: V2Hold, hip: Vector2) -> float:
 		&"sidepull", &"undercling", &"gaston":
 			# Directional holds are nearly useless until the body is set
 			# against them: hips across for a sidepull, above an undercling.
+			# Not under a roof, where you hang off everything and the feet
+			# (toe and heel hooks) set the body instead.
+			if wall.angle >= BodyTuning.FEET_SIT_STEEP or h.has_tag("roof"):
+				return clampf(h.size * (0.35 + 0.65 * a), 0.0, 1.0)
 			return clampf(h.size * (BodyTuning.DIRECTIONAL_FLOOR + (1.0 - BodyTuning.DIRECTIONAL_FLOOR) * a), 0.0, 1.0)
 	return clampf(h.size * (0.35 + 0.65 * a), 0.0, 1.0)
 

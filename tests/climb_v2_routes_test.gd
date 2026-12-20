@@ -18,9 +18,11 @@ extends Node
 
 ## Routes long enough to need their own scene.
 const LONG := ["astroman", "steck_salathe", "the_nose", "royal_arches"]
-## The bot doesn't read crux beta, so the hardest free route in the game is
+## The bot doesn't read crux beta, so the hardest free routes in the game are
 ## led with the assists on (a player who reads the beta doesn't need them).
-const ASSISTED := ["astroman"]
+## Separate Reality's roof crux joined Astroman when sloppy stances started
+## to cost (2026-12-20): unassisted, the bot had topped it on 1 of 3 tries.
+const ASSISTED := ["astroman", "separate_reality"]
 ## A route passes if the bot tops out on one of this many tries.
 const TRIES := 3
 

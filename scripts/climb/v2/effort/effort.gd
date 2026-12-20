@@ -94,7 +94,8 @@ func price(move: V2Move) -> void:
 	var d := T.NEW_HOLD_SHARE * demand(h) + (1.0 - T.NEW_HOLD_SHARE) * other_d
 	var hands := hand_load(move)
 	var pump := d * 2.0 * hands * (T.STRAIN_A + T.STRAIN_B * move.strain)
-	pump *= 1.0 + T.INSECURE * maxf(0.0, T.INSECURE_FROM - move.security)
+	if not (move.crux_id != "" and move.in_sequence):
+		pump *= 1.0 + T.INSECURE * maxf(0.0, T.INSECURE_FROM - move.security)
 	pump *= wrong_way(h, to.hip)
 	pump *= pose_mult(to.tags)
 	for tag: StringName in T.MOVE_TAG:
