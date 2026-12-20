@@ -26,6 +26,10 @@ const WET_KIND := {
 }
 const OUT_OF_SEQUENCE := 0.15
 const DYNO := 0.10
+## A sloppy stance can slip even fresh: SLOPPY * (BodyTuning.SECURE_FROM -
+## security), times (1 + pump factor), on moves the ring shows amber for
+## "insecure". Reading the wall for a better stance takes it away (2026-12-20).
+const SLOPPY := 0.6
 const DYNO_OVERSHOOT := 0.25
 ## With thread 4's effort: small holds get this much riskier as
 ## hold_factor() drops from 1 (reliable) to 0 (full pump).

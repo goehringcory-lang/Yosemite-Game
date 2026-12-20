@@ -69,6 +69,12 @@ func causes(move: V2Move) -> Dictionary:
 	t[&"strain"] = strain * T.PUMP_FRESH
 	t[&"hold"] = hold * T.PUMP_FRESH
 	t[&"pump"] = (feet + strain + hold) * k
+	var sloppy := BodyTuning.SECURE_FROM - clampf(move.security, 0.0, 1.0)
+	# On a crux's beta the hard holds are the puzzle's own (cruxes prices
+	# them); only a sloppy stance off the beta, or outside a crux, slips.
+	var on_beta := move.crux_id != "" and move.in_sequence
+	if sloppy > 0.0 and not move.has_tag("reposition") and not on_beta:
+		t[&"feet"] = float(t[&"feet"]) + T.SLOPPY * sloppy * (1.0 + k)
 	# The real effort system (thread 4) says how reliable small holds are now.
 	if session.sys.effort.has_method("hold_factor"):
 		var hf := float(session.sys.effort.call("hold_factor"))

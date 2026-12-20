@@ -24,10 +24,16 @@ const SIZE_B := 0.8
 ## The hold you move to weighs this much against the one the other hand stays on.
 const NEW_HOLD_SHARE := 0.75
 ## Strain multiplier: STRAIN_A + STRAIN_B * strain.
-const STRAIN_A := 0.6
-const STRAIN_B := 0.8
+const STRAIN_A := 0.4
+const STRAIN_B := 1.4
+## Insecure moves overgrip: pump x (1 + INSECURE * (INSECURE_FROM - security))
+## below INSECURE_FROM, so a move set up with good feet and a lined-up hold is
+## cheaper than the same hold grabbed from a sloppy stance (reading the wall
+## pays, 2026-12-20).
+const INSECURE := 1.0
+const INSECURE_FROM := 0.65
 ## Pulling a hold the wrong way (against its pull) costs up to this many times more.
-const WRONG_WAY := 1.5
+const WRONG_WAY := 2.0
 ## Body positions that put weight on the feet (move.to.tags) and what they do to pump.
 const POSE := {&"flag": 0.8, &"dropknee": 0.8, &"stem": 0.75, &"heelhook": 0.8,
 	&"kneebar": 0.7, &"jam": 0.9, &"layback": 1.2, &"mantle": 0.7}

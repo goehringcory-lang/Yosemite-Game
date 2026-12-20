@@ -104,6 +104,14 @@ const LOCKOFF_SPAN := 0.45
 const STRAIN_STEEP := 0.15
 
 # ---- security weights
+## Sidepulls, underclings and gastons hold this share of their size when the
+## body hangs across their pull (all of it when lined up); edges keep 0.35.
+const DIRECTIONAL_FLOOR := 0.15
+## A move this secure or better reads solid; below it the ring goes amber and
+## the label says "insecure" (it costs pump and risks a slip).
+const SECURE_FROM := 0.5
+## Below this the footing reads "barely on".
+const SECURE_POOR := 0.3
 const SEC_HOLD_ON := 0.4
 const SEC_FEET := 0.3
 const SEC_TARGET := 0.3
