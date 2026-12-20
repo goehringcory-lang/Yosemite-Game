@@ -216,7 +216,7 @@ func _on_food_eaten(food_id: String, _gas: float) -> void:
 func _on_previewed(move: V2Move) -> void:
 	_ghost = move
 	var effort := session.sys.effort
-	_ghost_signs = effort.ghost_signs(move) if effort and effort.has_method("ghost_signs") else {}
+	_ghost_signs = effort.ghost_signs(move) if move and effort and effort.has_method("ghost_signs") else {}
 
 
 func _puff(at: Vector2, vel: Vector2, life: float, kind: StringName) -> void:

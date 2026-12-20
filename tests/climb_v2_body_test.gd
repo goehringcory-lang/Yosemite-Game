@@ -29,6 +29,7 @@ func _ready() -> void:
 	test_preview_is_pure()
 	test_auto_hand()
 	test_aim()
+	test_reading_is_yours()
 	test_hip_button()
 	test_climb_fixture()
 	test_determinism()
@@ -43,17 +44,58 @@ func _ready() -> void:
 	get_tree().quit(failures)
 
 
-func new_director(seed := 7, pitches := 2) -> ClimbDirector:
+## Most of these tests check the body's own rules, so they play with the
+## "Simple" climbing-moves assist (the body pre-aims and swaps hands);
+## test_reading_is_yours checks the default, where the player does.
+func new_director(seed := 7, pitches := 2, guided := true) -> ClimbDirector:
 	var d := ClimbDirector.new()
-	d.setup(Fixture.fixture_route(pitches), seed, V2Modifiers.new(), Fixture.fixture_rack())
+	var mods := V2Modifiers.new()
+	if guided:
+		mods.assists.append("simple_moves")
+	d.setup(Fixture.fixture_route(pitches), seed, mods, Fixture.fixture_rack())
 	return d
 
 
-func started(seed := 7, pitches := 2) -> ClimbDirector:
-	var d := new_director(seed, pitches)
+func started(seed := 7, pitches := 2, guided := true) -> ClimbDirector:
+	var d := new_director(seed, pitches, guided)
 	d.start()
 	d.handle_verb(&"commit", true)
 	return d
+
+
+## Without the assist, Space alone never climbs: nothing is aimed at the start
+## of a stance, the player picks the hold with the arrows, and no hip fix is
+## spelled out.
+func test_reading_is_yours() -> void:
+	var d := started(7, 2, false)
+	var s := d.session
+	var phase := d.current as BodyAimPhase
+	check(phase != null and not phase.guided(), "the default is unguided")
+	check(phase.aimed == "" and phase.move == null, "a new stance starts with nothing aimed")
+	var before := s.pose.to_dict()
+	d.handle_verb(&"commit", true)
+	d.handle_verb(&"commit", true)
+	check(s.pose.to_dict() == before, "Space with nothing aimed doesn't move")
+	check(phase.hint().contains("Arrows pick a hold"), "the hint says to pick a hold (%s)" % phase.hint())
+	d.handle_verb(&"aim_up", true)
+	check(phase.aimed != "" and phase.move != null, "Up picks a hold from the hand")
+	var valid := ""
+	for hid in phase.aim_set:
+		if phase.aim_at(hid) and phase.move.valid:
+			valid = hid
+			break
+	check(valid != "", "some hold in reach goes")
+	d.handle_verb(&"commit", true)
+	check(s.pose.to_dict() != before, "a picked hold climbs")
+	check((d.current as BodyAimPhase).aimed == "", "and the next stance starts unaimed again")
+	var bad := ""
+	for hid in phase.aim_set:
+		phase.aim_at(hid)
+		if not phase.move.valid:
+			bad = hid
+			break
+	if bad != "":
+		check(phase.fix == "", "no hip fix is spelled out without the assist")
 
 
 func test_registry() -> void:
@@ -459,6 +501,12 @@ func test_screen() -> void:
 	await get_tree().process_frame
 	check(s.phase == &"climb" and screen._hint.text.contains("hand next"), "the hint says which hand goes")
 	var y := s.pose.high_point()
+	_press(screen, &"use_tool")
+	check(s.pose.high_point() == y, "Space with nothing aimed doesn't climb")
+	var phase := screen.director.current as BodyAimPhase
+	for hid in phase.aim_set:
+		if phase.aim_at(hid) and phase.move.valid and s.wall.hold(hid).pos.y > y:
+			break
 	_press(screen, &"use_tool")
 	check(s.pose.high_point() > y, "Space on the screen takes the aimed move")
 	_hold(screen, &"run", true)

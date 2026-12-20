@@ -13,6 +13,11 @@ extends ClimbPhase
 ##   - swap gives the move to the other hand; the body only swaps by itself
 ##     when the next hand has nowhere to go (and says so on the bus);
 ##   - commit takes the previewed move through the director.
+## Reading the wall is the skill (Cory, 2026-12-20): a new stance starts with
+## nothing aimed, the hand isn't swapped for you and no hip fix is offered,
+## so Space alone never climbs. The "Simple" Climbing moves assist
+## ("simple_moves") gives back the old help: pre-aims the best hold, swaps
+## the hand when it has nowhere to go and says which way to move the hips.
 ## The director answers rope, rack, rest, eat and cancel before this sees them.
 
 const DIRS := {&"aim_up": Vector2(0, 1), &"aim_down": Vector2(0, -1), &"aim_left": Vector2(-1, 0), &"aim_right": Vector2(1, 0)}
@@ -53,6 +58,11 @@ func enter(p_director: ClimbDirector, _args := {}) -> void:
 		_pick_aim(aimed)
 		return
 	_new_turn()
+
+
+## True when the "Simple" climbing-moves assist is on: the body picks.
+func guided() -> bool:
+	return director != null and director.session != null and director.session.mods.assisted("simple_moves")
 
 
 func refresh() -> void:
@@ -161,6 +171,10 @@ func hint() -> String:
 	var parts := PackedStringArray()
 	var hand := "Left" if director.session.pose.next_hand == &"lh" else "Right"
 	var invalid := move != null and not move.valid and move.reason != ""
+	if move == null:
+		parts.append("%s hand next%s" % [hand, " (swapped)" if auto_swapped else ""])
+		parts.append("Arrows pick a hold · Shift hips · Z swap")
+		return " · ".join(parts)
 	if invalid:
 		var why := move.reason[0].to_upper() + move.reason.substr(1)
 		parts.append(why + (" (%s)" % fix if fix != "" else ""))
@@ -190,7 +204,7 @@ func _new_turn() -> void:
 	_turn_pose = s.pose.to_dict()
 	_memory.clear()
 	_rebuild_set()
-	if not _has_any_move():
+	if guided() and not _has_any_move():
 		body.swap_hand()
 		_rebuild_set()
 		if _has_any_move():
@@ -236,12 +250,13 @@ func _has_any_move() -> bool:
 	return false
 
 
-## Aims at [param prefer] if it's in the set, else the best next hold.
+## Aims at [param prefer] if it's in the set; else, with the assist, the best
+## next hold, and without it nothing (the player reads the wall).
 func _pick_aim(prefer: String) -> void:
 	if prefer != "" and prefer in aim_set:
 		_set_aim(prefer)
 		return
-	_set_aim(best_aim())
+	_set_aim(best_aim() if guided() else "")
 
 
 ## The hold a climber would most likely want next (query): the most upward
@@ -293,9 +308,10 @@ func _preview() -> void:
 	fix = ""
 	if aimed == "":
 		move = null
+		director.session.bus.send(&"move_previewed", [move])
 		return
 	move = director.preview(aimed, hip_shift)
-	if not move.valid and ClimbBody.hip_hints and not _in_crux(aimed):
+	if not move.valid and guided() and ClimbBody.hip_hints and not _in_crux(aimed):
 		var best: Array = body.suggest_shift(aimed)
 		if best[1] != null:
 			fix = describe_shift(best[0] - hip_shift)

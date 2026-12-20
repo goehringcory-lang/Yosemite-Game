@@ -6,11 +6,11 @@ extends RefCounted
 # --- move risk: a floor-gated sum of named causes, multiplied by pump
 ## Weights of the base causes (each squared or powered so small flaws stay small).
 const W_SECURITY := 0.55
-const W_STRAIN := 0.25
+const W_STRAIN := 0.35
 const W_HOLD := 0.15
 ## Pump multiplies the base, never adds: x PUMP_FRESH when fresh, up to
 ## x (PUMP_FRESH + PUMP_GAIN) near pumped out. Pump below PUMP_FROM barely counts.
-const PUMP_FRESH := 0.25
+const PUMP_FRESH := 0.4
 const PUMP_GAIN := 1.6
 const PUMP_FROM := 0.45
 ## Flat adds.

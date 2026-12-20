@@ -284,6 +284,19 @@ static func technique_words(move: V2Move) -> PackedStringArray:
 	return out
 
 
+## "insecure" / "barely on" under a valid move whose body is insecure, ""
+## when it's solid: the reading cue for a move that will cost (EffortV2
+## prices insecurity as overgripping, FallsV2 as a slip).
+static func footing_word(move: V2Move) -> String:
+	if move == null or not move.valid or move.has_tag("rest") or move.has_tag("reposition"):
+		return ""
+	if move.security < BodyTuning.SECURE_POOR:
+		return "barely on"
+	if move.security < BodyTuning.SECURE_FROM:
+		return "insecure"
+	return ""
+
+
 # ---------------------------------------------------------------- the solver
 
 func _solve(pose: V2Pose, hand: StringName, hold_id: String, hip_shift: Vector2) -> V2Move:
@@ -843,6 +856,10 @@ func _grip(h: V2Hold, hip: Vector2) -> float:
 			return clampf(h.size * (0.25 + 0.75 * a * a) * (1.0 - steep / 80.0), 0.0, 1.0)
 		&"pinch":
 			return clampf(h.size * (0.6 + 0.4 * a), 0.0, 1.0)
+		&"sidepull", &"undercling", &"gaston":
+			# Directional holds are nearly useless until the body is set
+			# against them: hips across for a sidepull, above an undercling.
+			return clampf(h.size * (BodyTuning.DIRECTIONAL_FLOOR + (1.0 - BodyTuning.DIRECTIONAL_FLOOR) * a), 0.0, 1.0)
 	return clampf(h.size * (0.35 + 0.65 * a), 0.0, 1.0)
 
 

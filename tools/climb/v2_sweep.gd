@@ -9,6 +9,13 @@ extends Node
 ## The day is dry and still unless SWEEP_WET / SWEEP_WIND / SWEEP_COLD say.
 ## SWEEP_FOOD scales the food carried against the route card's "bring about".
 ## SWEEP_EASY=1 plays with the assists on. SWEEP_TRACE=1 prints each fall.
+## SWEEP_BOT picks who climbs, to check the climb doesn't play itself:
+##   leader (default) reads holds and hips like a careful climber;
+##   lazy eats, rests and clips like the leader but never aims: it just
+##     presses Space on whatever is aimed (swapping hands if nothing goes);
+##   greedy aims the highest hold that goes at neutral hips, ignoring how
+##     good it is;
+##   mash presses only Space, whatever the phase.
 
 const Bot := preload("res://tests/climb_v2_integration_test.gd")
 
@@ -56,7 +63,16 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 	if OS.get_environment("SWEEP_TRACE") == "1":
 		director.session.bus.fall_caught.connect(func(f: V2Fall) -> void: falls.append("p%d y%.0f drop %.1f %s" % [director.session.pitch + 1, director.session.pose.hip.y, f.drop_m, f.cause if "cause" in f else ""]))
 	director.start()
-	var bot := ClimbV2LeaderBot.new(director)
+	var bot
+	match OS.get_environment("SWEEP_BOT"):
+		"mash":
+			bot = MashBot.new(director)
+		"lazy":
+			bot = LazyBot.new(director)
+		"greedy":
+			bot = GreedyBot.new(director)
+		_:
+			bot = ClimbV2LeaderBot.new(director)
 	var s := director.session
 	var verbose := int(OS.get_environment("SWEEP_VERBOSE")) if OS.get_environment("SWEEP_VERBOSE") != "" else 0
 	if verbose > 0:
@@ -72,7 +88,7 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 		s.bus.phase_changed.connect(func(a: StringName, b: StringName) -> void:
 			if bot.steps <= verbose and b != &"climb":
 				print("   %4d phase %s -> %s  min %d  gas %.2f of %.2f  food %d" % [bot.steps, a, b, s.minutes, s.effort.gas, s.effort.gas_cap, FoodDB.carried_energy()]))
-	var ok := bot.run(int(OS.get_environment("SWEEP_STEPS")) if OS.get_environment("SWEEP_STEPS") != "" else 2500)
+	var ok: bool = bot.run(int(OS.get_environment("SWEEP_STEPS")) if OS.get_environment("SWEEP_STEPS") != "" else 2500)
 	var r := s.result
 	var where := "p%d/%d y%.0f/%.0f" % [s.pitch + 1, director.pitch_count() if not director.done else r.pitches_done, s.pose.hip.y if s.pose else 0.0, s.wall.top.y if s.wall else 0.0]
 	var out := "%s%s  steps %d  moves %d  falls %d  aid %d  %dh%02d  pump %.2f gas %.2f  ate %d left %d  placed %d clips %d" % [
@@ -83,3 +99,75 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 	for f: String in falls:
 		out += "\n        fall " + f
 	return out
+
+
+## Presses only Space, whatever the phase (SWEEP_BOT=mash).
+class MashBot extends RefCounted:
+	var director: ClimbDirector
+	var steps := 0
+
+	func _init(d: ClimbDirector) -> void:
+		director = d
+
+	func run(max_steps := 1800) -> bool:
+		while not director.done and steps < max_steps:
+			steps += 1
+			director.handle_verb(&"commit", true)
+		return director.done and director.session.result.success
+
+
+## Looks after pump, gas and gear like the leader, but never picks a hold:
+## Space on whatever is aimed, a hand swap when that doesn't go.
+class LazyBot extends ClimbV2LeaderBot:
+	func _init(d: ClimbDirector) -> void:
+		super(d)
+
+	func _move(rk: StringName) -> void:
+		var phase := director.current as BodyAimPhase
+		if phase == null:
+			return
+		if phase.move == null or not phase.move.valid:
+			director.handle_verb(&"swap", true)
+		if phase.move == null or not phase.move.valid:
+			_stuck_ticks += 1
+			if rk != &"" and director.can_rest() and director.handle_verb(&"rest", true):
+				return
+			if _stuck_ticks > 6:
+				director.retreat()
+			return
+		_stuck_ticks = 0
+		director.handle_verb(&"commit", true)
+
+
+## Aims the highest hold that goes at neutral hips, whatever it costs.
+class GreedyBot extends ClimbV2LeaderBot:
+	func _init(d: ClimbDirector) -> void:
+		super(d)
+
+	func _move(rk: StringName) -> void:
+		var phase := director.current as BodyAimPhase
+		if phase == null:
+			return
+		for attempt in 2:
+			var s := director.session
+			var own: V2Limb = s.pose.limb(s.pose.next_hand)
+			var best := ""
+			var best_y := -INF
+			for hid in phase.aim_set:
+				if own.kind == &"hold" and own.id == hid:
+					continue
+				if director.preview(hid, Vector2.ZERO).valid and s.wall.hold(hid).pos.y > best_y:
+					best_y = s.wall.hold(hid).pos.y
+					best = hid
+			if best != "":
+				_stuck_ticks = 0
+				phase.set_hip_shift(Vector2.ZERO)
+				phase.aim_at(best)
+				director.handle_verb(&"commit", true)
+				return
+			director.handle_verb(&"swap", true)
+		_stuck_ticks += 1
+		if rk != &"" and director.can_rest() and director.handle_verb(&"rest", true):
+			return
+		if _stuck_ticks > 6:
+			director.retreat()
