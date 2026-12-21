@@ -1,5 +1,5 @@
 extends Node
-## Plays every roped route on the new climbing (v2) with a bot, on the kit and
+## Plays every route and boulder problem on the new climbing (v2) with a bot, on the kit and
 ## food the game would let you start with, and prints how each went. Used to
 ## find routes that can't be finished and to balance food and pump.
 ##
@@ -38,7 +38,7 @@ func _ready() -> void:
 		if not only.is_empty() and not id in only:
 			continue
 		var route := load("res://data/routes/%s.tres" % id) as RouteData
-		if route == null or route.boulder:
+		if route == null:
 			continue
 		for seed in seeds:
 			runs += 1

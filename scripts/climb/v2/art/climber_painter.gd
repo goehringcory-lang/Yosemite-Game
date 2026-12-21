@@ -54,6 +54,8 @@ var flush := 0.0
 var warn := {}
 ## The color of a piece in the gear hand (placing), or transparent.
 var held_piece := Color(0, 0, 0, 0)
+## False on a boulder problem: no harness or leg loops, just the chalk bag.
+var roped := true
 
 var _c: CanvasItem
 var _r: ClimberRig
@@ -327,12 +329,13 @@ func _harness(across: Vector2, up: Vector2, w_half: float) -> void:
 	var hw := w_half + 0.015
 	var belt := PackedVector2Array([t(belt_y - across * hw + up * 0.025), t(belt_y + across * hw + up * 0.025),
 		t(belt_y + across * hw - up * 0.025), t(belt_y - across * hw - up * 0.025)])
-	_outlined(belt, s.harness)
-	_side(belt, t(belt_y), t(belt_y + across) - t(belt_y), t(belt_y + up) - t(belt_y), s.harness[L.LIGHT])
-	_c.draw_line(t(belt_y - across * hw - up * 0.022), t(belt_y + across * hw - up * 0.022), s.harness[L.SHADE], ol)
-	# Rear elastics down to the leg loops.
-	for side in [-1.0, 1.0]:
-		_c.draw_line(t(belt_y + across * side * 0.05 - up * 0.02), t(r.hip + across * side * 0.075 - up * 0.09), s.harness[L.SHADE], m(0.014))
+	if roped:
+		_outlined(belt, s.harness)
+		_side(belt, t(belt_y), t(belt_y + across) - t(belt_y), t(belt_y + up) - t(belt_y), s.harness[L.LIGHT])
+		_c.draw_line(t(belt_y - across * hw - up * 0.022), t(belt_y + across * hw - up * 0.022), s.harness[L.SHADE], ol)
+		# Rear elastics down to the leg loops.
+		for side in [-1.0, 1.0]:
+			_c.draw_line(t(belt_y + across * side * 0.05 - up * 0.02), t(r.hip + across * side * 0.075 - up * 0.09), s.harness[L.SHADE], m(0.014))
 	var sw := swing
 	# Draws on the right gear loops, cams on the left (a right-hander's rack).
 	var draws: int = mini(int(rack.get("draws", 0)), 8)
@@ -367,8 +370,9 @@ func _harness(across: Vector2, up: Vector2, w_half: float) -> void:
 	_c.draw_line(t(bag_top - across * (bw + 0.006)), t(bag_top + across * (bw + 0.006)), s.tape[L.BASE], m(0.016))
 	_c.draw_circle(t(bag_top + across * 0.03 - up * 0.02), 1.0, s.tape[L.LIGHT])
 	# The back buckle.
-	_c.draw_rect(Rect2(t(belt_y) - Vector2(m(0.017), m(0.017)), Vector2(m(0.034), m(0.034))), s.steel[L.BASE])
-	_c.draw_rect(Rect2(t(belt_y) - Vector2(m(0.009), m(0.009)), Vector2(m(0.018), m(0.018))), s.harness[L.SHADE])
+	if roped:
+		_c.draw_rect(Rect2(t(belt_y) - Vector2(m(0.017), m(0.017)), Vector2(m(0.034), m(0.034))), s.steel[L.BASE])
+		_c.draw_rect(Rect2(t(belt_y) - Vector2(m(0.009), m(0.009)), Vector2(m(0.018), m(0.018))), s.harness[L.SHADE])
 
 
 func _draw_quickdraw(a: Vector2, b: Vector2, i: int) -> void:
@@ -523,7 +527,7 @@ func _leg(l: StringName, far: bool, near_after_far := false) -> void:
 	_limb_seg(t(root), t(knee), m(0.072), m(0.058), pants)
 	if s.bottom_style == "knickers" and not ghost:
 		_c.draw_circle(t(knee.lerp(ankle, 0.12)), m(0.056), pants[L.SHADE])
-	if not ghost:
+	if not ghost and roped:
 		# The leg loop round the top of the thigh, and the crease behind the knee.
 		var loop := root.lerp(knee, 0.22)
 		var d := (knee - root).normalized()

@@ -340,6 +340,10 @@ func _step_fall() -> void:
 	var swing: float = f.swing
 	var free: float = f.free
 	var after := t - FALL_PEEL - free
+	var fall_to: V2Fall = f.fall
+	if fall_to and fall_to.lands_on == &"pad" and t >= FALL_PEEL:
+		_step_pad(f, t)
+		return
 	var shape := {}
 	var hang := ClimberRig.settle_free(target, _pose_ends(target)) if target else {}
 	if t < FALL_PEEL:
@@ -392,6 +396,33 @@ func _step_fall() -> void:
 				ends[l] = hang[l]
 
 
+## Off a boulder: drop onto the pad, sink, and stay crouched there with the
+## hands by the knees until the next try (snap) or the climb ends.
+func _step_pad(f: Dictionary, t: float) -> void:
+	var start: Vector2 = f.start
+	var end: Vector2 = f.end
+	var free: float = f.free
+	var s := clampf((t - FALL_PEEL) / free, 0.0, 1.0)
+	var after := maxf(0.0, t - FALL_PEEL - free)
+	var landed := s >= 1.0
+	if landed and caught_at < float(f.t0):
+		caught_at = time
+		fx.append({"pos": end + Vector2(0, -0.5), "kind": "dust", "size": 1.3})
+	hip = Vector2(lerpf(start.x, end.x, s), lerpf(start.y - 0.04, end.y, s * s))
+	# Knees soak up the landing, then come back a little.
+	var sink := 0.16 * clampf(after / 0.1, 0.0, 1.0) * exp(-3.0 * after)
+	hip.y -= sink
+	var air := {&"lh": Vector2(-0.42, 0.5), &"rh": Vector2(0.42, 0.55), &"lf": Vector2(-0.2, -0.7), &"rf": Vector2(0.22, -0.66)}
+	var down := {&"lh": Vector2(-0.3, -0.08), &"rh": Vector2(0.3, -0.08), &"lf": Vector2(-0.24, -0.5 + sink), &"rf": Vector2(0.24, -0.5 + sink)}
+	var settle := clampf(after / 0.3, 0.0, 1.0)
+	for l in V2Pose.LIMBS:
+		var from: Vector2 = f.from[l]
+		var rel := from.lerp(air[l], clampf(s * 3.0, 0.0, 1.0))
+		if landed:
+			rel = (air[l] as Vector2).lerp(down[l], settle)
+		ends[l] = hip + rel
+
+
 ## The torso's lean back during a fall (radians).
 func fall_tilt() -> float:
 	if _fall.is_empty():
@@ -399,6 +430,9 @@ func fall_tilt() -> float:
 	var t := time - float(_fall.t0)
 	if t < FALL_PEEL:
 		return 0.25 * t / FALL_PEEL
+	var to: V2Fall = _fall.fall
+	if to and to.lands_on == &"pad":
+		return 0.25 * clampf(1.0 - (t - FALL_PEEL - float(_fall.free)) / 0.3, 0.0, 1.0)
 	var after := t - FALL_PEEL - float(_fall.free)
 	if after < 0.0:
 		return 0.25

@@ -102,7 +102,7 @@ func climb(player: Player, top_out := true) -> bool:
 	player.can_act = false
 	var was_paused := GameClock.paused
 	GameClock.paused = true
-	if top_out and uses_v2(route):
+	if uses_v2(route):
 		return await _climb_v2(player, top_out, was_paused)
 	var minigame: ClimbMinigame = MINIGAME.instantiate()
 	minigame.setup(route)
@@ -134,11 +134,12 @@ func climb(player: Player, top_out := true) -> bool:
 
 ## True if [param p_route] climbs on the new v2 screen (ClimbV2's switch).
 static func uses_v2(p_route: RouteData) -> bool:
-	return p_route != null and not p_route.boulder and ClimbV2.enabled_for(p_route.id)
+	return p_route != null and ClimbV2.enabled_for(p_route.id)
 
 
-## The v2 climb (behind ClimbV2's switch; rescues stay on the old one). Perks,
-## achievements, medals, the tick, the top-out and the clock work the same as v1.
+## The v2 climb (behind ClimbV2's switch): routes, boulder problems and the
+## climb to a stuck party. Perks, achievements, medals, the tick, the top-out
+## and the clock work the same as v1.
 func _climb_v2(player: Player, top_out: bool, was_paused: bool) -> bool:
 	var tree := player.get_tree()
 	var screen: ClimbScreenV2 = load(SCREEN_V2).instantiate()
