@@ -117,7 +117,7 @@ func test_wear_and_look() -> void:
 	check(yellow > 40, "your portrait's shoulders are yellow (%d px)" % yellow)
 	var climb := PlayerLook.climb_colors()
 	check(climb.shirt.is_equal_approx(Palette32.nearest(SAR_YELLOW)), "the climbing screen's shirt is yellow")
-	check(ClimberStyle.current().shirt[ClimberStyle.BASE].is_equal_approx(Palette32.nearest(SAR_YELLOW)), "the v2 climber's shirt is yellow")
+	check(ClimberStyle.current().shirt == ClimberStyle.ramp(SAR_YELLOW), "the v2 climber's shirt is yellow")
 	check(PlayerLook.belayer_look({"top": "6a8a4a"}).top == "e8b820", "you belay in the yellow shirt")
 	check(PlayerLook.tint("top", "6a8a4a").is_equal_approx(Palette32.nearest(SAR_YELLOW)), "the small figures drawn in code wear it too")
 	Wardrobe.take_off("sar_shirt")

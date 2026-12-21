@@ -30,6 +30,7 @@ func _ready() -> void:
 	test_fall()
 	test_gestures_return()
 	test_style()
+	test_ice()
 	test_other_threads()
 	await test_on_screen()
 	test_cost()
@@ -256,14 +257,51 @@ func test_gestures_return() -> void:
 func test_style() -> void:
 	PlayerLook.reset()
 	var shipped := ClimberStyle.current()
-	check(shipped.shirt[ClimberStyle.BASE] == ClimbSprites.DEFAULT_COLORS.shirt, "the shipped look keeps the old climber's colors")
+	check(shipped.shirt == ClimberStyle.ramp(Color(str(PlayerLook.chosen_value("top")))) and PersonPass.colors().has(shipped.shirt[ClimberStyle.BASE]),
+		"the starting look wears its own shirt, in the people palette's tones")
 	PlayerLook.set_choice("top", 4)
 	PlayerLook.set_choice("hair_style", 2)
 	PlayerLook.set_choice("hat", 3)
 	var mine := ClimberStyle.current()
-	check(mine != shipped and mine.shirt[ClimberStyle.BASE] == Palette32.nearest(Color("235679")) and mine.hair_style == "braid" and mine.hat_kind == "beanie",
+	check(mine != shipped and mine.shirt == ClimberStyle.ramp(Color(str(PlayerLook.chosen_value("top")))) and mine.hair_style == "braid" and mine.hat_kind == "beanie",
 		"the climber wears the shirt, hair and hat the player chose")
 	PlayerLook.reset()
+	# Every color the character screen offers keeps five tones, dark to light.
+	var ordered := true
+	for part: String in ["skin", "hair", "hat_color", "top", "bottom"]:
+		for option: Array in PlayerLook.part(part).options:
+			var c := Color(str(option[1]))
+			var r := ClimberStyle.skin_ramp(c) if part == "skin" else ClimberStyle.hair_ramp(c) if part == "hair" else ClimberStyle.ramp(c)
+			for pair: Array in [[ClimberStyle.OUTLINE, ClimberStyle.SHADE], [ClimberStyle.SHADE, ClimberStyle.BASE], [ClimberStyle.BASE, ClimberStyle.LIGHT]]:
+				if r[pair[0]].get_luminance() >= r[pair[1]].get_luminance():
+					ordered = false
+					print("      %s %s: tones out of order" % [part, option[0]])
+	check(ordered, "every skin, hair and cloth color has its shade and its light")
+
+
+## Snow and ice: gloved hands on axes, the picks on the holds.
+func test_ice() -> void:
+	var art: ClimberArt = load("res://scripts/climb/v2/art/climber.gd").new()
+	var session := ClimberPoses.session_for(["rest on jugs"])
+	session.pose = ClimberPoses.pose("rest on jugs", Vector2(1.5, 2.0))
+	art.bind(session)
+	check(art._tools_for(session.pose) == {&"lh": 0.0, &"rh": 0.0}, "on rock the hands hold the rock")
+	session.wall.style = &"ice"
+	check(art._tools_for(session.pose) == {&"lh": 0.0, &"rh": 0.0}, "a rock hold on an ice pitch is still held by hand")
+	for h in session.wall.holds:
+		h.tags.append("axe")
+	art.motion.snap(session.pose)
+	art._step_tools(0.016)
+	art.motion.apply(art.rig)
+	check(art.painter.ice, "the climber gears up on ice")
+	var planted := true
+	for l: StringName in [&"lh", &"rh"]:
+		var pick: Vector2 = (art.rig.tip[l] as Vector2) + Vector2(0, float(art.rig.tool[l]))
+		planted = planted and pick.distance_to(session.pose.limb(l).pos) < 0.03 and art.rig.tool[l] == ClimberPainter.TOOL_M
+	check(planted and art.rig.contacts_met(0.01), "each pick is on its hold and the hand is down the shaft")
+	session.pose.set_limb(&"rh", V2Limb.make(&"rope", session.pose.hip + Vector2(0.1, 0.6), ""))
+	check(art._tools_for(session.pose)[&"rh"] == 0.0, "a hand on the rope lets go of its axe")
+	art.free()
 
 
 ## Signs from the effort thread and tells from the crux thread show on the body.
