@@ -52,10 +52,10 @@ const INSET := Rect2(Vector2(8, 8), UiScale.SCREEN - Vector2(16, 16))
 ## Seconds between working out where the signs go (they glide in between).
 const REFRESH := 0.1
 
-const CARD := Color(0.165, 0.106, 0.078, 0.72)
-const EDGE := Color(0.573, 0.412, 0.239, 0.9)
-const INK := Color(0.96, 0.91, 0.8)
-const UNKNOWN_INK := Color(1.0, 0.86, 0.47)
+const CARD := Color(UiInk.PAPER, 0.94)
+const EDGE := UiInk.OAK
+const INK := UiInk.TEXT
+const UNKNOWN_INK := UiInk.SHORT
 const FONT_SIZE := 8
 
 ## Signs now: {key, text, unknown, dir (unit, screen), at (screen)}.
@@ -316,9 +316,8 @@ func _draw() -> void:
 		card.a *= _alpha
 		var edge := EDGE
 		edge.a *= _alpha
-		var rim := Color(0.1, 0.06, 0.04, 0.9 * _alpha)
-		var hi := Color(0.86, 0.68, 0.38, 0.85 * _alpha)
-		var shadow := Color(0.06, 0.04, 0.03, 0.75 * _alpha)
+		var rim := Color(UiInk.OUTLINE, 0.95 * _alpha)
+		var hi := Color(UiInk.OAK_LIT, _alpha)
 		ink.a *= _alpha
 		draw_rect(Rect2(box.position + Vector2(1, 1), box.size), Color(0.05, 0.03, 0.02, 0.35 * _alpha))
 		draw_rect(box.grow(1.0), rim)
@@ -327,7 +326,6 @@ func _draw() -> void:
 		draw_rect(Rect2(box.position, Vector2(1, box.size.y)), hi)
 		draw_rect(Rect2(box.position + Vector2(0, box.size.y - 1), Vector2(box.size.x, 1)), edge)
 		draw_rect(Rect2(box.position + Vector2(box.size.x - 1, 0), Vector2(1, box.size.y)), edge)
-		draw_string(font, Vector2(box.position.x + 4.0, box.position.y + UiText.px(8.0) + 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, shadow)
 		draw_string(font, Vector2(box.position.x + 3.0, box.position.y + UiText.px(8.0)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
 		_draw_arrow(at.round(), dir, hi, rim)
 

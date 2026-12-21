@@ -12,9 +12,6 @@ const TOP := 46.0
 const HEADING_SIZE := 8
 const TITLE_SIZE := 10
 const MAX_TITLE := 300.0
-const CREAM := Color("f5eee0")
-const GOLD := Color("f1cf6a")
-const DARK := Color("2a1b14")
 ## The stamp lands at this size and settles to whole pixels.
 const LAND_SCALE := 1.3
 const LAND_TIME := 0.10
@@ -43,7 +40,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	visible = false
 	modulate.a = 0.0
-	_card = MenuInput.card_style(8.0, 8.0, 3.0, 3.0)
+	_card = MenuInput.float_card_style(8.0, 8.0, 3.0, 3.0)
 
 
 ## A quest done: its stamp shows as soon as the screen is clear.
@@ -145,20 +142,19 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	_card.draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
 	var y := 4.0
-	_centered(font, "Quest complete", y, HEADING_SIZE, GOLD)
+	_centered(font, "Quest complete", y, HEADING_SIZE, UiInk.HEADING)
 	y += font.get_height(HEADING_SIZE)
-	var w := _centered(font, _title, y, TITLE_SIZE, CREAM)
+	var w := _centered(font, _title, y, TITLE_SIZE, UiInk.TEXT)
 	var rule_y := floorf(y + font.get_height(TITLE_SIZE))
 	var half := floorf(minf(w, MAX_TITLE) / 2.0 * _rule)
 	if half >= 1.0:
 		var cx := floorf(size.x / 2.0)
-		draw_rect(Rect2(cx - half, rule_y, half * 2.0, 1.0), GOLD)
+		draw_rect(Rect2(cx - half, rule_y, half * 2.0, 1.0), UiInk.OAK)
 
 
 func _centered(font: Font, text: String, y: float, fsize: int, color: Color) -> float:
 	var w := minf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x, MAX_TITLE)
 	var x := floorf((size.x - w) / 2.0)
 	var base := floorf(y + font.get_ascent(fsize))
-	draw_string_outline(font, Vector2(x, base), text, HORIZONTAL_ALIGNMENT_LEFT, MAX_TITLE, fsize, 2, DARK)
 	draw_string(font, Vector2(x, base), text, HORIZONTAL_ALIGNMENT_LEFT, MAX_TITLE, fsize, color)
 	return w

@@ -61,7 +61,7 @@ func _ready() -> void:
 	var size_now := get_viewport().get_visible_rect().size if get_viewport() else Vector2(960, 540)
 	size = size_now
 	# The speech pill, anchored bottom-left growing upward (x = 12..472).
-	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0, 10.0, 6.0))
+	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/prompt_pill.png", 4.0, 10.0, 6.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_who.add_theme_color_override("font_color", NAME)
@@ -77,14 +77,14 @@ func _ready() -> void:
 	add_child(_bubble)
 	_place_bubble()
 	# The fall tag, top middle (y = 10..38, cleanly above CruxOverlay at y = 46+).
-	_tag.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/tag.png", 4.0, 10.0, 4.0))
+	_tag.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/tag.png", 4.0, 10.0, 4.0))
 	_tag_label.add_theme_color_override("font_color", TEXT)
 	_tag.add_child(_tag_label)
 	_tag.modulate.a = 0.0
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tag)
 	# The belay card, right side.
-	_card.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/card.png", 5.0, 14.0, 10.0))
+	_card.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/card.png", 5.0, 14.0, 10.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
 	_card_rows.add_theme_constant_override("separation", 2)

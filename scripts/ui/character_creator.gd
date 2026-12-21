@@ -18,8 +18,8 @@ extends CanvasLayer
 signal done
 signal cancelled
 
-const HEADING := Color(1, 0.831, 0.541)
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+const HEADING := UiInk.HEADING
+const DIM := UiInk.DIM
 const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 ## Rows of the look on screen at once; that part of the list scrolls with
@@ -106,6 +106,7 @@ func _build() -> void:
 	# bigger ones
 	var big := UiText.big()
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.position = Vector2(4, 4) if big else PANEL_POS
 	_panel.custom_minimum_size = UiScale.SCREEN - Vector2(8, 8) if big else PANEL_SIZE
 	_panel.size = _panel.custom_minimum_size
@@ -117,7 +118,7 @@ func _build() -> void:
 	var title := Label.new()
 	_title = title
 	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", HEADING)
+	title.add_theme_color_override("font_color", UiInk.TITLE)
 	var tag := StyleBoxTexture.new()
 	tag.texture = load("res://assets/ui/tag.png")
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
@@ -173,7 +174,7 @@ func _build_list() -> Control:
 			# a slim field, the height of a line of the list
 			for state: String in ["normal", "focus"]:
 				var field := StyleBoxFlat.new()
-				field.bg_color = Color("15141c")
+				field.bg_color = Color("fffaec")
 				field.border_color = HEADING if state == "focus" else Color("b0925f")
 				field.set_border_width_all(1)
 				field.content_margin_left = 3.0
@@ -454,11 +455,11 @@ func _refresh() -> void:
 				text = "Done" if _changing else "Start"
 		_names[i].text = "   " + text
 		MenuInput.mark(_names[i], chosen)
-		_names[i].add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
+		_names[i].add_theme_color_override("font_color", HEADING if chosen else UiInk.TEXT)
 		_names[i].add_theme_stylebox_override("normal", _select_style if chosen else _plain_style)
 		_values[i].text = value
-		_values[i].add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
-		_values[i].modulate = DIM if here.kind == Row.NAME and PlayerLook.player_name == "" else Color.WHITE
+		_values[i].add_theme_color_override("font_color", HEADING if chosen else UiInk.TEXT)
+		_values[i].modulate = UiInk.FADED if here.kind == Row.NAME and PlayerLook.player_name == "" else Color.WHITE
 	_more.text = "More below" if _top + _rows_shown < scrolling else ("More above" if _top > 0 else "")
 	_footer.text = _footer_text()
 

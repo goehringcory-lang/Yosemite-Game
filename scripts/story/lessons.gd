@@ -116,9 +116,9 @@ const STEP_HOLD := 0.7
 const DONE_HOLD := 1.3
 ## Widest a line gets before it wraps (UI pixels).
 const LINE_WIDTH := 200.0
-const HEADING := Color(1, 0.831, 0.541)
-const DONE_COLOR := Color("9fd77a")
-const NOTE_COLOR := Color("d8c9a8")
+const HEADING := UiInk.HEADING
+const DONE_COLOR := UiInk.GOOD
+const NOTE_COLOR := UiInk.DIM
 const RING := Color("f7a64a")
 
 ## Lessons learned (ids), kept in the save.
@@ -427,7 +427,7 @@ func _show(up: bool, delta: float) -> void:
 			_last_text = key
 			_title.text = LESSONS[_lesson].title
 			_line.text = text
-			_line.add_theme_color_override("font_color", DONE_COLOR if _finishing != "" else Color.WHITE)
+			_line.add_theme_color_override("font_color", DONE_COLOR if _finishing != "" else UiInk.TEXT)
 			_line.autowrap_mode = TextServer.AUTOWRAP_OFF
 			_line.custom_minimum_size.x = 0.0
 			# (a wider card for bigger letters, so it wraps about where it did)
@@ -472,9 +472,10 @@ func _build() -> void:
 	add_child(_layer)
 	UiScale.layer(_layer)
 	_card = PanelContainer.new()
+	UiInk.on_paper(_card)
 	_card.name = "LessonCard"
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.add_theme_stylebox_override("panel", MenuInput.card_style(7, 7, 4, 4))
+	_card.add_theme_stylebox_override("panel", MenuInput.float_card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)
 	_card.add_child(rows)
