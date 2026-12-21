@@ -24,6 +24,11 @@ var _visits_pitch := -1
 
 func _init(d: ClimbDirector) -> void:
 	super(d)
+	# A fresh go after a fall: the holds that led up to it aren't off limits,
+	# or a bot that fell ten times would avoid the right sequence for good.
+	d.session.bus.fall_caught.connect(func(_f: V2Fall) -> void:
+		_visits.clear()
+		_prev_hold_ids.clear())
 
 
 ## Packs what the game makes you bring for [param route]: its required gear

@@ -600,7 +600,12 @@ class _Build:
 			h.pos = _round(on_line - left * side * (0.35 + (0.12 if side == last_side else 0.0)))
 			var crack := _crack_near(h.pos) if style in ["crack", "flake", "roof", "chimney"] else null
 			var near_crack := crack.nearest(h.pos) if crack else {}
-			if crack and i % 2 == 0 and not out.any(func(o: V2Hold) -> bool: return o.pos.distance_to(near_crack.pos) < 0.2):
+			# A crux marked "jams" is climbed in its crack: every hold in it
+			# is a jam there, not only every other one.
+			var jams := bool(c.get("jams", false))
+			if crack and jams:
+				near_crack = crack.nearest(on_line)
+			if crack and (jams or i % 2 == 0) and not out.any(func(o: V2Hold) -> bool: return o.pos.distance_to(near_crack.pos) < 0.2):
 				var near := near_crack
 				h.pos = _round(near.pos)
 				h.kind = &"jam"

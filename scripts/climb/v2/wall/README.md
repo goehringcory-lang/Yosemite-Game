@@ -68,6 +68,7 @@ line, for roofs and traverses), with:
   offwidth).
 - `kind`: dyno, layback, mantel, slab, roof; left out, it comes from `hip`
   and the rock. A dyno's last hold is tagged `dyno`.
+- `jams`: true when the crux is climbed in a crack: every hold is a jam in it.
 - `holds`: authored holds instead of the laid-out ones.
 
 The crux zone's data is the crux system's format (cruxes/CRUXES.md, "Wall
