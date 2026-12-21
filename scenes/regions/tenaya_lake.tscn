@@ -1270,7 +1270,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BeachBearBox" unique_id=910747623]
 texture = ExtResource("14_4bl80")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BeachBearBox" unique_id=1735678723]
 position = Vector2(0, -6)

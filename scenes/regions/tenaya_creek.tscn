@@ -726,7 +726,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthPinesBearBox0" unique_id=2085790467]
 texture = ExtResource("7_dynrd")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/NorthPinesBearBox0" unique_id=775913875]
 position = Vector2(0, -6)
@@ -762,7 +762,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthPinesBearBox1" unique_id=812927697]
 texture = ExtResource("7_dynrd")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/NorthPinesBearBox1" unique_id=574285936]
 position = Vector2(0, -6)
@@ -798,7 +798,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthPinesBearBox2" unique_id=581110263]
 texture = ExtResource("7_dynrd")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/NorthPinesBearBox2" unique_id=864030149]
 position = Vector2(0, -6)
@@ -834,7 +834,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthPinesBearBox3" unique_id=705251195]
 texture = ExtResource("7_dynrd")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/NorthPinesBearBox3" unique_id=1873439292]
 position = Vector2(0, -6)
@@ -870,7 +870,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthPinesBearBox4" unique_id=1973594197]
 texture = ExtResource("7_dynrd")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/NorthPinesBearBox4" unique_id=1231947439]
 position = Vector2(0, -6)
@@ -906,7 +906,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/NorthPinesBearBox5" unique_id=39920523]
 texture = ExtResource("7_dynrd")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/NorthPinesBearBox5" unique_id=1971514855]
 position = Vector2(0, -6)

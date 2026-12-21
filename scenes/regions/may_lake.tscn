@@ -1599,7 +1599,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker0" unique_id=1217381366]
 texture = ExtResource("6_20p7k")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker0" unique_id=1169863318]
 position = Vector2(0, -6)
@@ -1611,7 +1611,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker1" unique_id=39374290]
 texture = ExtResource("6_20p7k")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker1" unique_id=972330511]
 position = Vector2(0, -6)
@@ -1623,7 +1623,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker2" unique_id=1598281776]
 texture = ExtResource("6_20p7k")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker2" unique_id=26846023]
 position = Vector2(0, -6)
@@ -1635,7 +1635,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker3" unique_id=989952429]
 texture = ExtResource("6_20p7k")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker3" unique_id=1955661555]
 position = Vector2(0, -6)
@@ -2148,7 +2148,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BackpackerLocker0" unique_id=1582849325]
 texture = ExtResource("6_20p7k")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BackpackerLocker0" unique_id=379398494]
 position = Vector2(0, -6)
@@ -2160,7 +2160,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BackpackerLocker1" unique_id=2044640405]
 texture = ExtResource("6_20p7k")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BackpackerLocker1" unique_id=1483229104]
 position = Vector2(0, -6)

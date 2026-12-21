@@ -251,3 +251,16 @@ Every backpack, shop, journal and toast icon follows one set of rules
 of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
 `tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.
+
+## Outdoor props, camp gear and signs (`tools/art32/outdoor32/`)
+
+These are painted one cell per game pixel, never doubled:
+`python3 tools/art32/outdoor32/paint.py [name ...] [--out DIR]`. It covers
+camp gear, small tents, tables, benches, bear boxes, fences, hitch rails,
+lamps, fire rings, name signs, notice boards and festival props, with their
+night glows and season pictures. Each prop is drawn inside the box the old
+picture filled, so nothing moves. Every hitch rail stands 28 px tall and
+every bear locker is 34x30. It replaces what `props32`, `calm_props.py` and
+the sign entries in `buildings32` drew for these files, so don't rerun those
+on them. After painting, run `tools/normals/normals.py` on the ones that have
+normal maps.

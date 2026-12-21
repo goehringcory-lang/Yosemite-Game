@@ -3048,7 +3048,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox0" unique_id=2065541752]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox0" unique_id=1860622527]
 position = Vector2(0, -6)
@@ -3096,7 +3096,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox1" unique_id=2018499670]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox1" unique_id=725415162]
 position = Vector2(0, -6)
@@ -3144,7 +3144,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox2" unique_id=378492023]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox2" unique_id=1103344534]
 position = Vector2(0, -6)
@@ -3192,7 +3192,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox3" unique_id=1779035135]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox3" unique_id=1305576248]
 position = Vector2(0, -6)
@@ -3240,7 +3240,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox4" unique_id=1702385728]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox4" unique_id=934780946]
 position = Vector2(0, -6)
@@ -3288,7 +3288,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox5" unique_id=2029633904]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox5" unique_id=1681349343]
 position = Vector2(0, -6)
@@ -3336,7 +3336,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox6" unique_id=654882837]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox6" unique_id=529896337]
 position = Vector2(0, -6)
@@ -3384,7 +3384,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox7" unique_id=658741727]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox7" unique_id=849816274]
 position = Vector2(0, -6)
@@ -3432,7 +3432,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox8" unique_id=1999128673]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox8" unique_id=1060925095]
 position = Vector2(0, -6)
@@ -3480,7 +3480,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox9" unique_id=858268602]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox9" unique_id=1337247913]
 position = Vector2(0, -6)
@@ -3528,7 +3528,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox10" unique_id=1938728328]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox10" unique_id=1582012830]
 position = Vector2(0, -6)
@@ -3576,7 +3576,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BearBox11" unique_id=1001137368]
 texture = ExtResource("25_8gpx2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BearBox11" unique_id=538955296]
 position = Vector2(0, -6)
