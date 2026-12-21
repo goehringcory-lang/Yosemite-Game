@@ -12,15 +12,15 @@ extends Control
 
 const ROCK_SHADER := preload("res://scripts/climb/v2/gear/crack_view.gdshader")
 const PANEL := Rect2(704, 64, 240, 300)
+const LINES := 4
 const VIEW_AT := Vector2(8, 8)
 const VIEW := Vector2(224, 200)
 ## Inside the panel: pixels per mm across for a hand crack, and pixels per
 ## metre up the crack.
 const PX_MM := 1.65
 const PX_M := 300.0
-## The harness strip: slot height, and pixels per mm of the gear hanging in it.
-const STRIP_H := 50.0
-const STRIP_BOTTOM := 36.0
+## The harness strip: the gear's height in a slot, and pixels per mm of the gear hanging in it.
+const STRIP_H := 40.0
 ## The strip keeps off the pump card at the bottom left.
 const STRIP_LEFT := 216.0
 const STRIP_PX_MM := 0.3
@@ -29,13 +29,14 @@ const IN_S := 0.16
 const LET_GO_S := 0.1
 const SLIDE_S := 0.42
 
-const INK := Color("f2e6c8")
-const PANEL_BG := Color(0.07, 0.08, 0.1, 0.88)
 const OLD_METAL := Color("6d6a5f")
 const RUST := Color("8a4a2a")
 
 var gear: TradGear
 var _t := 0.0
+## The cream card behind the view (a child, so the rock can sit between it and
+## what this node draws).
+var _card := Panel.new()
 var _rock := ColorRect.new()
 var _mat := ShaderMaterial.new()
 var _ramp_key := ""
@@ -51,6 +52,10 @@ var _halves := PackedFloat32Array()
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = get_viewport_rect().size if get_viewport() else Vector2(960, 540)
+	_card.add_theme_stylebox_override("panel", ClimbInk.card(0.0, 0.0))
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.show_behind_parent = true
+	add_child(_card)
 	_mat.shader = ROCK_SHADER
 	_rock.material = _mat
 	_rock.size = VIEW
@@ -211,15 +216,13 @@ func _draw() -> void:
 	var shake := Vector2.ZERO
 	if not ph.entries.is_empty() and gear.next_try_feel(ph.at) == "last":
 		shake = (Vector2(sin(_t * 41.0), cos(_t * 37.0)) * 1.6).round()
-	var panel := Rect2(PANEL.position + shake, PANEL.size)
+	var row := UiText.px(17.0)
+	var panel := Rect2(PANEL.position + shake, Vector2(PANEL.size.x, VIEW_AT.y + VIEW.y + 10.0 + row * (LINES + 1.2)))
 	var view := Rect2(panel.position + VIEW_AT, VIEW)
 	_rock.position = view.position
-	# The panel is drawn round the view: the rock shows through from behind.
-	for r: Rect2 in [Rect2(panel.position, Vector2(panel.size.x, VIEW_AT.y)), Rect2(panel.position + Vector2(0, VIEW_AT.y), Vector2(VIEW_AT.x, VIEW.y)),
-			Rect2(Vector2(view.end.x, view.position.y), Vector2(panel.end.x - view.end.x, VIEW.y)),
-			Rect2(panel.position.x, view.end.y, panel.size.x, panel.end.y - view.end.y)]:
-		draw_rect(r, PANEL_BG)
-	draw_rect(view.grow(1), Color(0, 0, 0, 0.6), false, 2.0)
+	_card.position = panel.position
+	_card.size = panel.size
+	draw_rect(view.grow(1), ClimbInk.OUTLINE, false, 2.0)
 	var sub := _subject(ph)
 	var e := ph.current()
 	if sub.crack:
@@ -235,10 +238,12 @@ func _draw() -> void:
 	# What you see, in words.
 	var title := _entry_title(e, ph)
 	var tag := _entry_color(e)
-	draw_rect(Rect2(panel.position + Vector2(10, 217), Vector2(5, 11)), tag)
-	draw_string(font, panel.position + Vector2(21, 227), title, HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 31, 14, INK)
+	var line := panel.position + Vector2(10, VIEW_AT.y + VIEW.y + 5.0 + font.get_ascent(ClimbInk.BODY))
+	draw_rect(Rect2(line + Vector2(0, -11), Vector2(6, 12)), ClimbInk.OUTLINE)
+	draw_rect(Rect2(line + Vector2(1, -10), Vector2(4, 10)), tag)
+	draw_string(font, line + Vector2(12, 0), title, HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 32, ClimbInk.BODY, ClimbInk.HEADING)
 	var note := str(ph.reading.get("note", "")) if not ph.reading.is_empty() else _before_offer_line(e)
-	draw_multiline_string(font, panel.position + Vector2(10, 247), note, HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 20, 12, 4, INK.darkened(0.12))
+	draw_multiline_string(font, line + Vector2(0, row * 1.2), note, HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 20, ClimbInk.SMALL, LINES, ClimbInk.TEXT)
 	_draw_strip(ph, font)
 
 
@@ -503,6 +508,12 @@ func _draw_pin(view: Rect2, p: V2Piece, ph: TradGear.PlacePhase) -> void:
 
 # -------------------------------------------------------------- the harness
 
+## The harness strip's height at the chosen Text size (the other corner cards
+## keep clear of it).
+static func strip_height() -> float:
+	return STRIP_H + UiText.px(15.0) + 14.0
+
+
 ## Your rack as it hangs: every piece at its own size on its own sling, one
 ## behind another when you carry more than one. Then what's in the rock here.
 func _draw_strip(ph: TradGear.PlacePhase, font: Font) -> void:
@@ -513,17 +524,18 @@ func _draw_strip(ph: TradGear.PlacePhase, font: Font) -> void:
 	var room := maxf(64.0, size.x - STRIP_LEFT - 28.0)
 	var slot_w := maxf(28.0, minf(62.0, floorf((room - gap * maxf(0, n - 1)) / float(n))))
 	var inner := n * slot_w + maxf(0, n - 1) * gap
-	var box := Rect2(roundf(maxf(STRIP_LEFT, (size.x - inner - 16.0) * 0.5)), size.y - STRIP_BOTTOM - STRIP_H - 14.0, inner + 16.0, STRIP_H + 14.0)
-	draw_rect(box, PANEL_BG)
+	var tall := strip_height() - 14.0
+	var box := Rect2(roundf(maxf(STRIP_LEFT, (size.x - inner - 16.0) * 0.5)), size.y - ClimbInk.foot() - tall - 14.0, inner + 16.0, tall + 14.0)
+	ClimbInk.draw_card(self, box)
 	# The gear loop it all hangs from.
 	draw_rect(Rect2(box.position + Vector2(5, 6), Vector2(box.size.x - 10, 3)), Color("8a5a34"))
 	draw_rect(Rect2(box.position + Vector2(5, 6), Vector2(box.size.x - 10, 1)), Color("b98250"))
 	for i in n:
 		var e: Dictionary = ph.entries[i]
-		var r := Rect2(box.position + Vector2(8 + i * (slot_w + gap), 7), Vector2(slot_w, STRIP_H))
+		var r := Rect2(box.position + Vector2(8 + i * (slot_w + gap), 7), Vector2(slot_w, tall))
 		var chosen := i == ph.index
 		if chosen:
-			draw_rect(r, Color(1, 1, 1, 0.13))
+			draw_rect(r, ClimbInk.ROW)
 		var label := ""
 		var count := 0
 		var hook := r.position + Vector2(roundf(slot_w * 0.5), 2)
@@ -548,12 +560,19 @@ func _draw_strip(ph: TradGear.PlacePhase, font: Font) -> void:
 			"booty":
 				label = "stuck"
 				GearArt.cam(self, hook + Vector2(0, 22), 7.0, 5.0, 9.0, OLD_METAL, {"plain": true, "tilt": PI, "stem": 13.0})
-		var label_size := 12 if slot_w >= 56.0 and label.length() < 8 else 10
-		draw_string(font, r.position + Vector2(1, STRIP_H - 4), label, HORIZONTAL_ALIGNMENT_CENTER, slot_w - 2, label_size, INK if chosen else INK.darkened(0.22))
+		draw_string(font, r.position + Vector2(1, tall - 4), label, HORIZONTAL_ALIGNMENT_CENTER, slot_w - 2, _fit(font, label, slot_w - 2), ClimbInk.TEXT if chosen else ClimbInk.DIM)
 		if count > 1:
-			draw_string(font, r.position + Vector2(2, 14), "x%d" % count, HORIZONTAL_ALIGNMENT_RIGHT, slot_w - 5, 10, INK.darkened(0.15))
+			draw_string(font, r.position + Vector2(2, 14), "x%d" % count, HORIZONTAL_ALIGNMENT_RIGHT, slot_w - 5, _fit(font, "x%d" % count, slot_w * 0.4), ClimbInk.TEXT)
 		if chosen:
-			draw_rect(r.grow(1), INK, false, 2.0)
+			draw_rect(r.grow(1), ClimbInk.OAK, false, 2.0)
+
+
+## The biggest font size, up to SMALL, that [param text] fits [param width] in.
+static func _fit(font: Font, text: String, width: float) -> int:
+	var font_size := ClimbInk.SMALL
+	while font_size > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		font_size -= 1
+	return font_size
 
 
 ## One piece of rack item [param it] hanging lobes-down from [param hook].

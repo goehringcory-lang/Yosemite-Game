@@ -238,11 +238,16 @@ func _draw() -> void:
 func _bubble_bottom() -> float:
 	var h := size.y if size.y > 0.0 else 540.0
 	var foot := h - ClimbInk.foot()
-	if session and session.phase == &"place" and UiText.big():
-		foot -= 68.0
+	var placing := session != null and session.phase == &"place"
+	if placing and UiText.big():
+		foot -= TradGearOverlay.strip_height() + 4.0
 	if session and not session.phase in ClimbVitals.PHASES:
 		return foot
-	return foot - ClimbVitals.card_size().y - 4.0
+	var above := ClimbVitals.card_size().y
+	# A long rack's strip reaches under the words, and may stand taller.
+	if placing and not UiText.big():
+		above = maxf(above, TradGearOverlay.strip_height())
+	return foot - above - 4.0
 
 
 func _place_bubble() -> void:

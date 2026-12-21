@@ -667,7 +667,7 @@ func _place_corners() -> void:
 	var card := ClimbVitals.card_size()
 	# With big letters the card is wide enough to meet the harness strip.
 	if session.phase == &"place" and UiText.big():
-		foot -= 68.0
+		foot -= TradGearOverlay.strip_height() + 4.0
 	_vitals.position = Vector2(MARGIN, foot - card.y).round()
 	_chips_row.reset_size()
 	var room := _chips_row.get_combined_minimum_size() * KEY_SCALE
