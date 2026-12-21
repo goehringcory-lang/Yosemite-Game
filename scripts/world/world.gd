@@ -1179,6 +1179,7 @@ func _set_up_piece(made: Region, piece: int) -> void:
 		"lights":
 			SunShadows.attach(made)
 			RoomShadows.attach(made)
+			RoomPools.attach(made)
 			SeamBackdrop.fit_vista(made)
 			LampLights.attach(made)
 			# the crews' own fire ring out of camp, before its fire's lit

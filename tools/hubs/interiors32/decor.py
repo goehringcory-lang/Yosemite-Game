@@ -169,7 +169,8 @@ def frame(cv: Canvas, x: int, y: int, w: int, h: int, kind: str, seed: int) -> N
     elif kind == "menu":
         cv.rect(x, y, w, h, "P0")
         n = Canvas(w, h)
-        cv.tone(np.where(np.array([[hash2(i, j, seed) for i in range(w)] for j in range(h)]) > 0.9, 0.6, 0.0), x=x, y=y)
+        # a wiped smear of old chalk
+        cv.tone(np.full((h // 3, w * 2 // 3), 0.34, np.float32), x=x + w // 6, y=y + h // 2)
         cv.hline(x + w // 2 - w // 4, y + 4, w // 2, "N")
         cv.hline(x + w // 2 - w // 4 + 2, y + 5, w // 2 - 4, "G4")
         for i, ly in enumerate(range(y + 11, y + h - 4, 6)):
@@ -208,16 +209,16 @@ def _landscape(cv: Canvas, x: int, y: int, w: int, h: int, seed: int, mono: bool
                     ridge = min(ridge, 0.45 + 0.1 * math.sin(u * 11))
             else:
                 ridge = 0.3 + 0.12 * math.sin(u * 5 + seed * 0.3) + 0.05 * math.sin(u * 17)
-            b = hash2(xx, yy, seed) * 0.8
+            b = 0.4
             if v < ridge:
                 c = ["W5", "W4", "W4", "A3"][min(3, int(v * 6 + b))] if not mono else ["N", "G5", "G5", "G4"][min(3, int(v * 6 + b))]
             elif v < 0.74:
                 k = min(3, int((v - ridge) * 8 + (0.8 if u > 0.6 else 0) + b * 0.7))
                 c = (["G5", "G4", "G3", "G3"] if not mono else ["G5", "G4", "G3", "G2"])[k]
             elif v < 0.86:
-                c = ("P1" if hash2(xx // 2, yy // 2, seed + 3) > 0.4 else "P2") if not mono else ("G1" if hash2(xx // 2, yy // 2, seed + 3) > 0.4 else "G2")
+                c = ("P1" if hash2(xx // 4, 0, seed + 3) > 0.4 else "P2") if not mono else ("G1" if hash2(xx // 4, 0, seed + 3) > 0.4 else "G2")
             else:
-                c = ("M1" if hash2(xx, yy, seed + 4) > 0.5 else "O2") if not mono else ("G3" if hash2(xx, yy, seed + 4) > 0.5 else "G2")
+                c = ("M1" if v < 0.93 else "O2") if not mono else ("G3" if v < 0.93 else "G2")
             cv.px(x + xx, y + yy, c)
     if hash2(seed, 2, 9) > 0.35 and w > 20:
         fx = x + int(w * (0.3 if kind != 1 else 0.2))
@@ -264,7 +265,6 @@ def _paper(cv: Canvas, x: int, y: int, w: int, h: int, kind: str, seed: int) -> 
     """A sheet tacked to the wall, its corners curling."""
     base = "T3" if kind == "wanted" else ("N" if kind == "notice" else ["W3", "O2", "M2", "S"][int(hash2(seed, 3, 1) * 4)])
     cv.rect(x, y, w, h, base)
-    cv.tone(np.where(np.array([[hash2(i, j, seed) for i in range(w)] for j in range(h)]) > 0.88, -0.6, 0.0), x=x, y=y)
     cv.hline(x, y, w, up(base) if up(base) != "N" else base)
     cv.vline(x + w - 1, y, h, down(base))
     cv.hline(x, y + h - 1, w, down(base))
@@ -592,8 +592,10 @@ def notice_board(cv: Canvas, x: int, y: int, w: int, h: int, seed: int) -> None:
     """A cork board of trail notices, pinned every which way."""
     M.timber(cv, x - 5, y - 5, w + 10, h + 10, seed, vertical=False)
     cv.rect(x, y, w, h, "T1")
-    n = np.array([[hash2(i, j, seed) for i in range(w)] for j in range(h)])
-    cv.tone(np.where(n > 0.8, 0.6, np.where(n < 0.15, -0.6, 0.0)), x=x, y=y)
+    # cork: a few crumbs of bark in it
+    for i in range(int(w * h / 160)):
+        cv.tone(np.full((2, 3), 0.67 if i % 2 else -0.67, np.float32),
+                x=x + int(hash2(i, 1, seed + 9) * (w - 3)), y=y + int(hash2(i, 2, seed + 9) * (h - 2)))
     for i in range(int(w * h / 560)):
         nw, nh = 14 + int(hash2(i, 3, seed) * 8), 12 + int(hash2(i, 4, seed) * 8)
         nx = x + 2 + int(hash2(i, 1, seed) * max(1, w - nw - 4))
@@ -684,7 +686,6 @@ def topo(cv: Canvas, x: int, y: int, w: int, h: int, seed: int) -> None:
     climbing it, and the name across the top."""
     M.timber(cv, x - 5, y - 5, w + 10, h + 10, seed, vertical=False)
     cv.rect(x, y, w, h, "T3")
-    cv.tone(np.where(np.array([[hash2(i, j, seed) for i in range(w)] for j in range(h)]) > 0.9, -0.6, 0.0), x=x, y=y)
     text(cv, x + 8, y + 6, "EL CAP", "B0")
     # the wall: its prow in the middle, overhangs either side
     base_y = y + h - 6

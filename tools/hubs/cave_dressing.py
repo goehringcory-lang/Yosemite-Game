@@ -5,7 +5,7 @@ in the Valley Days palette: someone lived here a long time, tidily, and left.
 Writes the pictures to assets/sprites/cave/dressing/ and the cave's entry in
 data/park/room_dressing.json, which RoomFixtures (scripts/world/room_fixtures.gd)
 lays over the room when it is set up. The room itself (cave_room.png, from
-tools/hubs/cave_art.gd) is left as it is:
+tools/hubs/cave_room.py) is left as it is:
 
     python3 tools/hubs/cave_dressing.py
 
@@ -246,8 +246,8 @@ def ferns() -> Canvas:
 # ---------------------------------------------------------------- the floor
 
 def floor_overlay(pieces: list[dict]) -> Image.Image:
-    """The flat things: a path worn from the gap to the mirror, damp sand by
-    the dripping rock, a pool, soot up the wall over the fire ring, and a soft
+    """The flat things (the path to the mirror is in the room's own picture,
+    cave_room.py): damp sand by the dripping rock, a pool, soot up the wall over the fire ring, and a soft
     shadow under every piece."""
     a = np.zeros((H, W, 4), np.float32)
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -264,11 +264,6 @@ def floor_overlay(pieces: list[dict]) -> Image.Image:
 
     sand_hi = np.array(C["T2"], np.float32)
     dark = np.array(C["K0"], np.float32)
-    # the path, a little paler and smoother, wandering a few pixels
-    wander = 480 + 6 * np.sin(ys / 37.0) + 3 * np.sin(ys / 13.0)
-    path = np.clip(1.0 - np.abs(xs - wander) / 22.0, 0, 1) * ((ys > 214) & (ys < 516))
-    path *= np.clip((ys - 214) / 40.0, 0, 1)
-    blend(path ** 1.5, sand_hi, 0.16)
     # damp sand and the pool under the drip, bottom right
     blend(ell(898, 486, 54, 26) ** 0.7, np.array(C["B1"], np.float32), 0.45)
     blend(ell(898, 490, 30, 11) ** 0.4, np.array(C["W0"], np.float32), 0.85)
