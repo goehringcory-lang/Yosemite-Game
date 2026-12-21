@@ -80,8 +80,9 @@ const BAR_WIDTH := 34
 ## Width of an Overview column, and the gap between the two.
 const OVERVIEW_COLUMN := 196
 const OVERVIEW_GAP := 4
-const BAR_BACK := Color("c9ab6e")
-const BAR_FILL := Color("f0a83c")
+const BAR_EDGE := Color("b88a4c")
+const BAR_HOLLOW := Color("fffaec")
+const BAR_FILL := Color("e08a22")
 const BAR_FULL := Color("6f9a3e")
 ## Where the Overview's name and count columns start (the bar sits between).
 const OVERVIEW_NAME_WIDTH := 70
@@ -865,10 +866,17 @@ func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if entry.total > 0:
 		var back := ColorRect.new()
-		back.color = BAR_BACK
+		back.color = BAR_EDGE
 		back.set_anchors_preset(Control.PRESET_FULL_RECT)
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar.add_child(back)
+		# a pale hollow inside the edge, so an empty bar looks empty
+		var hollow := ColorRect.new()
+		hollow.color = BAR_HOLLOW
+		hollow.position = Vector2(1, 1)
+		hollow.size = Vector2(BAR_WIDTH - 2, 3)
+		hollow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(hollow)
 		var fill := ColorRect.new()
 		fill.color = BAR_FULL if full else BAR_FILL
 		fill.position = Vector2(1, 1)
