@@ -15,6 +15,7 @@ Run from the repo root: python3 tools/fx/find_chimneys.py
 import glob
 import json
 import re
+import sys
 
 from PIL import Image
 
@@ -82,8 +83,14 @@ def main():
     used = set()
     for f in glob.glob("scenes/**/*.tscn", recursive=True):
         used |= set(re.findall(r'res://(assets/sprites/[^"]*\.png)', open(f).read()))
-    out = {}
+    # tools/art32/buildings32 writes the mouths of the chimneys it paints
+    sys.path.insert(0, "tools/art32/buildings32")
+    from specs import HOUSES
+    painted = {"res://assets/sprites/%s.png" % n for n in HOUSES}
+    out = {p: at for p, at in json.load(open("data/park/chimneys.json")).items() if p in painted}
     for path in sorted(used):
+        if "res://" + path in painted:
+            continue
         name = path.split("/")[-1]
         if "glow" in name or "dome" in name or any(s in path for s in SKIP):
             continue
