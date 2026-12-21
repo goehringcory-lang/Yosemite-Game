@@ -1302,6 +1302,8 @@ func _show_frame() -> void:
 	if _walking:
 		var cycle: Array = CharacterSheet.HAUL_WALK if _hauling else CharacterSheet.WALK
 		col = cycle[int(_walk_time / (FRAME_TIME / 2.0)) % cycle.size()]
+		if not _hauling:
+			col = CharacterSheet.walk_col(_sprite.texture, _walk_time / (FRAME_TIME / 2.0))
 	elif _pose_left > 0.0:
 		col = _pose_col
 	elif _speaking > 0.0:

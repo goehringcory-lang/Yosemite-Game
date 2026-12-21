@@ -1,5 +1,5 @@
 extends SceneTree
-## Paints a 40x40 head-and-shoulders portrait of everyone in the cast, from the
+## Paints a 160x160 head-and-shoulders portrait of everyone in the cast, from the
 ## same look data as their walking sprites (tools/npcgen/looks.gd), for the
 ## conversation box. Each one is saved under the name of the person's sprite
 ## sheet, so assets/sprites/npcs/wren_alvarez.png gets
@@ -33,8 +33,14 @@ func _init() -> void:
 	var all: Array[Image] = []
 	var strips: Dictionary = {}
 	for id: String in ids:
-		var strip := _strip(Looks.LOOKS[id], id)
-		strip.save_png(OUT_DIR + id + ".png")
+		var strip: Image
+		if id in Portraits.REVIEWED:
+			# their looks passed tribal review: the committed portrait stays
+			strip = Image.load_from_file(ProjectSettings.globalize_path(OUT_DIR + id + ".png"))
+			strip.convert(Image.FORMAT_RGBA8)
+		else:
+			strip = _strip(Looks.LOOKS[id], id)
+			strip.save_png(OUT_DIR + id + ".png")
 		all.append(strip.get_region(Rect2i(0, 0, R, R)))
 		strips[id] = strip
 	var player := _strip(Looks.PLAYER, "player")

@@ -227,6 +227,8 @@ func _pose(pose: String, walking: bool) -> void:
 	if walking:
 		var cycle: Array = CharacterSheet.HAUL_WALK if pose == "haul" else CharacterSheet.WALK
 		col = cycle[int(_walk_time / (FRAME_TIME / 2.0)) % cycle.size()]
+		if pose != "haul":
+			col = CharacterSheet.walk_col(_sprite.texture, _walk_time / (FRAME_TIME / 2.0))
 		held = LANTERN if _dark() else -1
 	else:
 		var blink := CharacterSheet.blinking(t, _name_hash)

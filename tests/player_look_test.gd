@@ -124,7 +124,7 @@ func test_options() -> void:
 	check(first != PlayerLook.save_data() and PlayerLook.player_name in PlayerLook.NAMES, "Surprise me deals a new look and a name each time")
 	check(not PlayerLook.is_default() and PlayerLook.sheet() is ImageTexture and PlayerLook.sheet().get_size() == (load(PlayerLook.DEFAULT_SHEET) as Texture2D).get_size(),
 		"a look of your own is painted at the shipped sheet's size")
-	check(PlayerLook.face("happy") != PlayerLook.face("sad") and PlayerLook.face("happy").get_size() == Vector2(80, 80), "with a face for each mood")
+	check(PlayerLook.face("happy") != PlayerLook.face("sad") and PlayerLook.face("happy").get_size() == Vector2(PortraitPainter.R, PortraitPainter.R), "with a face for each mood")
 	PlayerLook.reset()
 
 

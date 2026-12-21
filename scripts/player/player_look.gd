@@ -270,10 +270,9 @@ static func _paint() -> void:
 	_sheet = ImageTexture.create_from_image(CharacterSheet.with_breath(FigurePainter.paint(mine)))
 	if not faces_stale:
 		return
-	if is_default():
-		_faces = load(DEFAULT_FACES)
-	else:
-		_faces = ImageTexture.create_from_image(PersonPass.snap(PortraitPainter.new().strip(mine, "player")))
+	# a look of your own is painted a face at a time, as each is asked for
+	# (all twenty-one at once would hold the game up)
+	_faces = load(DEFAULT_FACES) if is_default() else null
 
 
 ## Your walking sheet (32x48 frames; see CharacterSheet), with the
@@ -288,6 +287,12 @@ static func sheet() -> Texture2D:
 static func face(mood := "neutral", frame := 0) -> Texture2D:
 	_paint()
 	var key := "%s:%d" % [mood, frame]
+	if not _face_cache.has(key) and _faces == null:
+		var mine := look()
+		if Backpacking.worn():
+			mine["pack"] = "backpacking"
+		var painted := PersonPass.snap(PortraitPainter.new().paint(mine, "player", mood, frame))
+		_face_cache[key] = ImageTexture.create_from_image(painted)
 	if not _face_cache.has(key):
 		var atlas := AtlasTexture.new()
 		atlas.atlas = _faces

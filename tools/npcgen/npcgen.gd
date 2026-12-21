@@ -16,6 +16,8 @@ extends SceneTree
 ##                                           # just these looks (and the player)
 ##   godot --headless --path . --import      # so Godot picks up new PNGs
 ##
+## The people whose looks passed tribal review (Portraits.REVIEWED) are left
+## as committed unless named on the command line.
 ## Each look is a Dictionary in tools/npcgen/looks.gd. Replace any PNG with
 ## hand-drawn art in the same layout at any time; the game only reads the PNG.
 ##
@@ -39,6 +41,10 @@ func _init() -> void:
 	var only := OS.get_cmdline_user_args()
 	for id: String in Looks.LOOKS:
 		if not only.is_empty() and id not in only:
+			continue
+		if id in Portraits.REVIEWED and only.is_empty():
+			# their looks passed tribal review: the committed sheet stays
+			sheets.append(Image.load_from_file(ProjectSettings.globalize_path(OUT_DIR + id + ".png")))
 			continue
 		var sheet := CharacterSheet.with_breath(FigurePainter.paint(Looks.LOOKS[id]))
 		sheet.save_png(ProjectSettings.globalize_path(OUT_DIR + id + ".png"))

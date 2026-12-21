@@ -1941,7 +1941,8 @@ func _face(speaker: String, side: int) -> Control:
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# shown smaller than it is painted, so smoothed down
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	frame.add_child(picture)
 	return frame
 
