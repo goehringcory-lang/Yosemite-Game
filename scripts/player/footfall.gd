@@ -24,6 +24,8 @@ const PRINT_SNOW := 0.3
 ## Each puff: [position, age, kind (0 dust, 2 a running kick, 3 wading rings,
 ## 4 a skid, 5 a landing, 6 pushing off into a run, 7 wading in), color,
 ## direction, seed (0..1, so no two puffs are drawn quite alike)].
+const CLODS: Array[PackedStringArray] = [["W#", " ="], [" W", "#="], ["#W+", " = "]]
+
 var _puffs: Array = []
 var _walked := 0.0
 var _left := false
@@ -369,7 +371,7 @@ func _draw() -> void:
 				var reach6 := (6.0 + 2.0 * float(i % 2)) * minf(1.0, t * 2.0)
 				var fan6 := float(i - count6 / 2) * 2.0
 				var hop6 := -floorf(4.0 * t * (1.0 - t) * 2.0)
-				draw_rect(Rect2((p + back6 * reach6 + side6 * fan6 + Vector2(0, hop6)).floor(), Vector2(2, 2)), c)
+				_clod(p + back6 * reach6 + side6 * fan6 + Vector2(0, hop6), c, i)
 			continue
 		if kind == 3:
 			# wading: a ring spreading on the water round the step, and a
@@ -388,7 +390,7 @@ func _draw() -> void:
 			for i in 4:
 				var jitter := floorf(fposmod(seed_of * 7.0 + i * 0.37, 1.0) * 3.0) - 1.0
 				var fly := back * (4.0 + i * 3.0) * (0.4 + t) + Vector2((i - 1.5) * 3.0 + jitter, -8.0 * t * (1.0 - t) * (2.0 + i))
-				draw_rect(Rect2((p + fly).floor(), Vector2(2, 2)), c)
+				_clod(p + fly, c, i)
 			continue
 		if kind == 4:
 			# a skid: a low spray thrown on ahead, fanning out and settling
@@ -398,7 +400,7 @@ func _draw() -> void:
 				var fan := float(i - 2) * (2.0 + t * 4.0)
 				var reach := (6.0 + 6.0 * fposmod(seed_of * 5.0 + i * 0.29, 1.0)) * (0.3 + t)
 				var hop := -floorf(5.0 * t * (1.0 - t) * (1.0 + (i % 2)))
-				draw_rect(Rect2((p + ahead * reach + side * fan + Vector2(0, hop)).floor(), Vector2(2, 2)), c)
+				_clod(p + ahead * reach + side * fan + Vector2(0, hop), c, i)
 			continue
 		if kind == 5:
 			# a landing: a flat ring of dust thrown out round the feet
@@ -408,7 +410,7 @@ func _draw() -> void:
 			for i in count:
 				var ang := TAU * (float(i) + seed_of) / count
 				var at := p + Vector2(cos(ang) * r, sin(ang) * r * 0.45 - floorf(t * 2.0) * 2.0)
-				draw_rect(Rect2(at.floor(), Vector2(2, 2)), c)
+				_clod(at, c, i)
 			continue
 		# Two to four motes spreading out from the heel and settling,
 		# drifting a little back the way the foot pushed off; each step
@@ -421,4 +423,9 @@ func _draw() -> void:
 			var r := fposmod(seed_of * 13.0 + i * 0.618, 1.0)
 			var dx := (spread + floorf(r * 2.0) * 2.0) * (1.0 if i % 2 == 0 else -1.0)
 			var dy := -lift - (2.0 if i >= 2 and t < 0.5 else 0.0) - floorf(r * 1.5)
-			draw_rect(Rect2((p + Vector2(dx, dy)).floor(), Vector2(2, 2)), c)
+			_clod(p + Vector2(dx, dy), c, i)
+
+
+## One crumb of dust or spray, three or four pixels, no two the same shape.
+func _clod(at: Vector2, c: Color, i: int) -> void:
+	PixelStamp.draw(self, CLODS[i % CLODS.size()], at + Vector2.ONE, Color(c.r * PixelStamp.LIFT, c.g * PixelStamp.LIFT, c.b * PixelStamp.LIFT, c.a))

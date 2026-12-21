@@ -12,7 +12,8 @@ shader_type canvas_item;
 // already darkened by the day/night tint, so they are divided by [tint]
 // before use, and the result is tinted again on the way out.
 //
-// Works in art pixels (2 world pixels), so the reflections stay crisp.
+// Shapes are sized in units of two world pixels, but drawn and cut one world
+// pixel at a time (ap steps by halves), the same grain as the rest of the art.
 
 // the sun's lift on the canvas modulate (scripts/world/sun_light.gd)
 global uniform vec3 sun_light;
@@ -199,20 +200,20 @@ vec4 flow_slide(vec2 dir, float speed, float t, float stretch, out float w0) {
 // The current's lanes at [p] (art pixels, already slid), in the water's own
 // frame: long along the flow, narrow across it, on whole art pixels.
 float lanes(vec2 p, vec2 dir, float len) {
-	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + 0.5);
+	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) * 2.0 + 0.5) * 0.5;
 	return vnoise(q / vec2(len, 3.0)) * 0.65 + vnoise(q / vec2(5.0, 1.6) + 23.0) * 0.35;
 }
 
 // White water boiling at [p] (art pixels, already slid).
 float boil(vec2 p, vec2 dir) {
-	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + 0.5);
+	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) * 2.0 + 0.5) * 0.5;
 	return vnoise(q / vec2(4.5, 3.0)) * 0.6 + vnoise(q / vec2(2.2, 1.6) + 9.0) * 0.4;
 }
 
 // The white water of a big rapid at [p] (art pixels, already slid), 0 green
 // water .. 1 foam: long tongues running downstream with threads in them.
 float tongues(vec2 p, vec2 dir) {
-	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + 0.5);
+	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) * 2.0 + 0.5) * 0.5;
 	return vnoise(q / vec2(13.0, 3.4)) * 0.62 + vnoise(q / vec2(8.0, 1.7) + 61.0) * 0.38;
 }
 
@@ -337,9 +338,9 @@ void vertex() {
 }
 
 void fragment() {
-	// whole art pixels, sampled at their centres
-	vec2 ap = floor(world_pos * 0.5);
-	vec2 wp = ap * 2.0 + 1.0;
+	// whole world pixels, sampled at their centres
+	vec2 ap = floor(world_pos) * 0.5;
+	vec2 wp = ap * 2.0 + 0.5;
 	vec2 inv_ground = 1.0 / ground_size;
 	vec2 guv = (wp - ground_origin) * inv_ground;
 	bool open = false;
@@ -473,7 +474,7 @@ void fragment() {
 		if (found) {
 			// the reflection: the bank's own pixels mirrored about the waterline,
 			// pulled side to side by the ripples (more the further out)
-			float sway = floor(wave * (0.6 + d * 0.06) + 0.5);
+			float sway = floor(wave * (0.6 + d * 0.06) * 2.0 + 0.5) * 0.5;
 			vec2 bank = wp - vec2(0.0, d * 2.0);
 			vec2 src = bank - vec2(-sway * 2.0, (d - 1.0) * 2.0);
 			vec3 r = untint(screen_at(src));
@@ -538,8 +539,8 @@ void fragment() {
 				// 0 a dot, 1 a dash, 2 a star at the peak
 				float size = floor((1.0 - abs(ph * 4.0 - 1.0)) * 2.99);
 				float on = 0.0;
-				if (o.y == 0.0 && o.x <= size) on = o.x == 0.0 ? 1.0 : 0.65;
-				if (size >= 2.0 && o.x == 0.0 && o.y == 1.0) on = 0.65;
+				if (o.y == 0.0 && o.x <= size + 0.5) on = o.x <= 0.5 ? 1.0 : 0.65;
+				if (size >= 1.0 && o.x == 0.0 && o.y <= size * 0.5 + 0.5) on = max(on, 0.65);
 				bool clear_of_bank = !found || d > 4.0;
 				if (on > 0.0 && clear_of_bank) {
 					vec3 glint = mix(vec3(1.0), sun, 0.25 + glow * 0.5);
@@ -615,7 +616,7 @@ void fragment() {
 		if (stars > 0.0) {
 			vec2 cell = floor(ap / 3.0);
 			float h = hash(cell + 41.0);
-			if (h > 0.93 && ap == cell * 3.0 + floor(vec2(hash(cell + 3.0), hash(cell + 9.0)) * 3.0)) {
+			if (h > 0.93 && ap == cell * 3.0 + floor(vec2(hash(cell + 3.0), hash(cell + 9.0)) * 6.0) * 0.5) {
 				float tw = 0.55 + 0.45 * sin(t * (1.5 + h * 3.0) + h * 40.0 + ap.x * 0.3);
 				vec3 sc = h > 0.985 ? vec3(1.0, 0.86, 0.7) : vec3(0.85, 0.92, 1.0);
 				// bright enough to read through the night tint

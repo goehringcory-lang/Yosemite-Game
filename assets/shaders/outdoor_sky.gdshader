@@ -89,12 +89,12 @@ void fragment() {
 	if (mask_only) {
 		COLOR = vec4(0.0, 0.0, 0.0, 1.0);
 	} else {
-		// whole art pixels (two of the picture's), like everything painted
-		vec2 p = vec2(floor((world.x - shift) / 2.0), floor(texel.y / 2.0));
+		// sized in units of two pixels, cut one pixel at a time
+		vec2 p = vec2(floor(world.x - shift), floor(texel.y)) * 0.5;
 		float down = texel.y / max(sky_rows, 1.0);
 		vec3 c = sky_lit(p, down, SCREEN_UV.x);
 		float cover = sky_look.y;
-		vec2 cp = p + floor(sky_drift / 2.0);
+		vec2 cp = p + floor(sky_drift) * 0.5;
 		float n = cloud(cp);
 		float edge = 0.78 - cover * 0.34;
 		float body = n - edge;

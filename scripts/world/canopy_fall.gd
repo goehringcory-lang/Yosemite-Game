@@ -211,16 +211,15 @@ func _draw() -> void:
 				else:
 					draw_rect(Rect2(p, Vector2(1, 2)), c)
 			Kind.LEAF:
-				# a leaf: 2x2, flipping to its thin edge now and then
+				# a leaf: 3x3, flipping to its thin edge now and then
 				if bit.lying < 0.0 and int(bit.age * 4.0 + bit.phase) % 3 == 0:
-					draw_rect(Rect2(p, Vector2(2, 1)), c.darkened(0.2))
+					draw_rect(Rect2(p, Vector2(3, 1)), c.darkened(0.2))
 				else:
-					draw_rect(Rect2(p, Vector2(2, 2)), c)
+					PixelStamp.draw(self, [" W#", "#=#", "=# "], p, Color(c.r * PixelStamp.LIFT, c.g * PixelStamp.LIFT, c.b * PixelStamp.LIFT, c.a))
 			Kind.SNOW:
 				# a clump falling, then a little puff on the snow
 				if bit.lying < 0.0:
-					draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 2)), c)
-					draw_rect(Rect2(p + Vector2(0, -2), Vector2(2, 2)), Color(c, c.a * 0.6))
+					PixelStamp.draw(self, ["  + ", " +W ", " WW#", "#W#=", " == "], p, Color(c.r, c.g, c.b, c.a))
 				else:
 					var r := 2.0 + floorf(bit.lying / LIE * 3.0) * 2.0
 					draw_rect(Rect2(p + Vector2(-r, -1), Vector2(r * 2.0, 1)), c)

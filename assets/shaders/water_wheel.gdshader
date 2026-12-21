@@ -16,7 +16,7 @@ void vertex() {
 
 void fragment() {
 	vec2 size = floor(vec2(textureSize(TEXTURE, 0)) * 0.5);
-	vec2 p = floor(UV * size) + 0.5;
+	vec2 p = floor(UV * size * 2.0) * 0.5 + 0.25;
 	// the hub it turns about: up off the current on its downstream side (the
 	// left), over the top, and down again behind itself
 	float big = size.x * 0.36 * mix(0.6, 1.0, flow);
@@ -42,7 +42,7 @@ void fragment() {
 		} else if (r <= inner) {
 			// gauze hanging inside the curl
 			float hang = fw_noise(vec2(p.x * 0.3, p.y * 0.14 - t * 2.0));
-			if (hang * (1.0 - go * 0.35) > 0.2 + fw_bayer(floor(p)) * 0.4) {
+			if (hang * (1.0 - go * 0.35) > 0.2 + fw_bayer(p) * 0.4) {
 				COLOR = vec4(fw_unlift(vec3(0.86, 0.95, 1.0)), 0.5);
 			}
 		}
@@ -51,7 +51,7 @@ void fragment() {
 	vec2 cell = floor(vec2(p.x / 4.0, (p.y - TIME * 26.0) / 7.0));
 	if (COLOR.a == 0.0 && r < 1.45 && q.y < big * 0.8 && fw_hash(cell) > 0.88) {
 		vec2 in_cell = vec2(mod(p.x, 4.0), mod(p.y - TIME * 26.0, 7.0));
-		if (floor(in_cell.x) == floor(fw_hash(cell + 7.0) * 4.0) && in_cell.y < 2.0) {
+		if (floor(in_cell.x * 2.0) == floor(fw_hash(cell + 7.0) * 8.0) && in_cell.y < 2.0) {
 			COLOR = vec4(fw_unlift(vec3(0.9, 0.97, 1.0)), 0.85);
 		}
 	}

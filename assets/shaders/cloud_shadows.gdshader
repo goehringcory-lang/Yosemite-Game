@@ -1,11 +1,12 @@
 shader_type canvas_item;
 // Soft shadows of clouds drifting over the ground (see scripts/world/cloud_shadows.gd).
-// Works in world pixels, so it stays as crisp as the art: the noise is sampled
-// once per 2x2 world pixels (one pixel of the 2x art) and the shade comes in a few flat steps (a soft ramp
-// from rim to core, never a per-pixel dither).
+// The shade comes in a few flat steps (a soft ramp from rim to core, never a
+// per-pixel dither). The noise is smooth and broad, so it is sampled once per
+// 2x2 world pixels; cloud_shadows_show reads between those samples and cuts the
+// steps at every world pixel, so the edges are as fine as the art.
 //
-// This works out the shade's step once per 2x2 cell, into a small picture
-// (one texel a cell, the step in red) that CloudShadows renders off screen
+// This works out the shade's depth once per 2x2 cell, into a small picture
+// (one texel a cell, the depth in red) that CloudShadows renders off screen
 // and lays over the world with cloud_shadows_show.gdshader: the same picture
 // as working it out for every pixel of the screen, at a sixteenth of the work.
 
@@ -42,7 +43,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 px = origin + floor(cell) * 2.0;
+	vec2 px = origin + floor(cell) * 2.0 + 1.0;
 	vec2 p = (px + drift) / scale;
 	// stretched along the wind, like real cumulus shadows
 	p.y *= 1.4;
@@ -53,6 +54,6 @@ void fragment() {
 	float d = smoothstep(edge - 0.14, edge + 0.18, n);
 	// four flat steps of shade, from a faint rim to the core, with hard pixel
 	// edges (dithering would put a checkerboard over people and signs)
-	float level = floor(d * 3.0 + 0.5) / 3.0;
-	COLOR = vec4(level, 0.0, 0.0, 1.0);
+	// the smooth depth: cloud_shadows_show cuts it into its steps at full size
+	COLOR = vec4(d, 0.0, 0.0, 1.0);
 }

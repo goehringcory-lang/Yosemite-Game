@@ -1,8 +1,8 @@
 // Shared by the park's falling water: the falls' ribbons (waterfall_flow),
 // the mist at their feet (fall_mist) and the rivers' cascades (cascade_flow).
-// Everything is worked out in whole art pixels (2 texture pixels) and in a few
-// flat tones, so it reads as pixel art: chunky shapes with quiet water
-// between, never a scatter of single pixels.
+// Shapes are sized in units of two texture pixels but cut one pixel at a time,
+// in a few flat tones: the same grain as the painted world, with quiet water
+// between, never a scatter of specks.
 
 // the sun's colour times its strength, which the canvas tint has already been
 // lifted by (see lit.gdshaderinc)
@@ -23,8 +23,10 @@ float fw_noise(vec2 p) {
 			mix(fw_hash(i + vec2(0.0, 1.0)), fw_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-// The threshold of a 4x4 ordered dither at art pixel [p], 0..1.
+// The threshold of a 4x4 ordered dither at [p] (in two-pixel units, one step a
+// pixel), 0..1.
 float fw_bayer(vec2 p) {
+	p = floor(p * 2.0);
 	vec2 a = mod(p, 2.0);
 	vec2 b = mod(floor(p * 0.5), 2.0);
 	float lo = mod(2.0 * a.x + 3.0 * a.y, 4.0);
