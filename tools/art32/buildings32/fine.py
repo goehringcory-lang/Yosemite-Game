@@ -175,6 +175,9 @@ class Canvas:
         under = (T._LUT[self.A].astype(np.float32) * T.NIGHT).astype(np.int16)
         lit = g[..., 3] > 0
         g[lit, :3] = np.clip(g[lit, :3] - under[lit, :3], 0, 255)
+        p = np.pad(lit, 1)                          # 1px of shade inside the frame
+        rim = lit & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+        g[rim, :3] = g[rim, :3] * 3 // 4
         return g.astype(np.uint8)
 
     def snow_picture(self) -> np.ndarray:
@@ -787,6 +790,8 @@ def _bold(rows):
     for oy, ox, s, t, ns, nt in ((0, 0, up, lf, dn, rt), (0, 1, up, rt, dn, lf),
                                  (1, 0, dn, lf, up, rt), (1, 1, dn, rt, up, lf)):
         out[oy::2, ox::2] = np.where((s == t) & (s != nt) & (t != ns), s, a)
+    if a[:, 0].all() and a.shape[1] > 2:            # a straight stem keeps square
+        out[:, :2] = True                           # corners: D is not O
     return out
 
 

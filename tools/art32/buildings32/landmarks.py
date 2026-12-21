@@ -425,6 +425,7 @@ def leconte(w: int, h: int, s: dict, seed: int) -> F.Canvas:
     cv.R(mid - 7, 4, 15, 18, INK)
     F._masonry(cv, mid - 6, 8, 13, 13, seed, "stone", course=5)
     _cap(cv, mid - 8, 3, 17)
+    cv.smoke = (mid // 2, 3)
     # porch, low walls and eight stone steps
     for i in range(6):
         cv.H_(mid - 40 - i, foot + i, 81 + i * 2, ("stone", 5 if i == 0 else 4 if i < 4 else 3))
@@ -529,7 +530,194 @@ def hotel_ruin(w: int, h: int, s: dict, seed: int) -> F.Canvas:
     return cv
 
 
+# ================================================ the Indian Village, Lamon
+def _round(cv, cx, y, half, ramp, lean=True):
+    """One row of something round: inked ends, lit left, shaded right."""
+    cv.H_(cx - half - 1, y, half * 2 + 3, INK)
+    cv.H_(cx - half, y, half * 2 + 1, (ramp, 2))
+    if lean and half > 3:
+        cv.H_(cx - half, y, half * 2 // 3, (ramp, 3))
+        cv.H_(cx + half // 2, y, half - half // 2 + 1, (ramp, 1))
+
+
+def umacha(w, h, s, seed):
+    """A cone of incense-cedar bark slabs over a frame of poles."""
+    cv = F.Canvas(w, h)
+    cx, top, ground = cv.W // 2, 10, cv.H - 3
+    for y in range(top, ground + 1):
+        half = 2 + (y - top) * (cv.W // 2 - 6) // (ground - top)
+        _round(cv, cx, y, half, "bark")
+        cv.Roof(cx - half, y, half * 2 + 1) if y < ground - 12 else None
+    for k in range(-4, 5):                          # the slabs' edges
+        for y in range(top + 4 + abs(k) * 3, ground - 1):
+            x = cx + k * (y - top) * (cv.W // 2 - 8) // (4 * (ground - top))
+            cv.P(x, y, ("bark", 0))
+            cv.P(x + 1, y, ("bark", 3 if k < 1 else 2))
+    for i in range(70):                             # torn ends and grain
+        y = top + 8 + int(h2(i, 1, seed) * (ground - top - 14))
+        half = 2 + (y - top) * (cv.W // 2 - 6) // (ground - top)
+        x = cx - half + 2 + int(h2(i, 2, seed) * max(1, half * 2 - 5))
+        cv.H_(x, y, 2 + i % 3, ("bark", 0 if i % 3 else 4))
+    for dx, dy in ((-6, -9), (-2, -8), (3, -10), (7, -7)):   # pole tips
+        for k in range(10):
+            x, y = cx + dx * (10 - k) // 12, top + dy + k
+            cv.R(x - 1, y, 3, 1, INK)
+            cv.P(x, y, ("honey", 2))
+    for y in range(ground - 24, ground + 1):        # the doorway
+        half = 7 if y > ground - 18 else 7 - (ground - 18 - y)
+        cv.H_(cx - half - 2, y, half * 2 + 5, ("bark", 4))
+        cv.H_(cx - half, y, half * 2 + 1, INK)
+    for x, r in ((8, 4), (15, 3), (cv.W - 15, 3), (cv.W - 8, 4)):
+        for dy in range(-r, 2):
+            half = int(math.sqrt(max(0, r * r - dy * dy)) * 1.4)
+            cv.H_(x - half - 1, ground + dy, half * 2 + 3, INK)
+            cv.H_(x - half, ground + dy, half * 2 + 1, ("stone", 5 if dy < -r // 2 else 3))
+    cv.finish()
+    return cv
+
+
+def _granary(cv, cx, top, floor_y, ground, half, seed, boughs=True, ramp="honey"):
+    """An acorn chuckah: a basket of brush on posts under a thatched cap."""
+    for px in (cx - half + 4, cx - 2, cx + half - 7):
+        cv.R(px - 1, floor_y, 6, ground - floor_y, INK)
+        cv.R(px, floor_y, 2, ground - floor_y, ("wood", 3))
+        cv.R(px + 2, floor_y, 2, ground - floor_y, ("wood", 1))
+    cv.R(cx - half + 2, floor_y + (ground - floor_y) // 2, half * 2 - 4, 3, ("wood", 2))
+    body_top = top + 16
+    for y in range(body_top, floor_y + 1):
+        t = (y - body_top) / max(1, floor_y - body_top)
+        wd = half - 5 + int(4 * math.sin(math.pi * min(1.0, t * 1.1)))
+        _round(cv, cx, y, wd, ramp)
+    for i in range((floor_y - body_top) * half // 5):     # the woven brush
+        x = cx - half + 6 + int(h2(i, 1, seed) * (half * 2 - 14))
+        y = body_top + 2 + int(h2(i, 2, seed) * (floor_y - body_top - 6))
+        for k in range(4):
+            cv.P(x + k // 2 * (1 if i % 2 else -1), y + k, (ramp, 0 if i % 3 == 0 else 4 if i % 3 == 1 else 1))
+    for y in range(body_top + 9, floor_y - 3, 13):        # grapevine lashings
+        cv.H_(cx - half + 3, y, half * 2 - 5, ("bark", 1))
+        cv.H_(cx - half + 3, y + 1, half * 2 - 5, ("wood", 3))
+    for y in range(top, body_top + 3):              # the cap of bark or boughs
+        t = (y - top) / (body_top + 2 - top)
+        wd = 2 + int((half - 1) * t)
+        _round(cv, cx, y, wd, "leaf" if boughs else "wood")
+        cv.Roof(cx - wd, y, wd * 2 + 1)
+    for i in range(half * 3):
+        t = h2(i, 5, seed)
+        y = top + 4 + int(t * (body_top - top - 4))
+        wd = 1 + int((half - 2) * (y - top) / (body_top + 2 - top))
+        x = cx - wd + int(h2(i, 6, seed) * max(1, wd * 2 - 2))
+        ramp2 = "leaf" if boughs else "wood"
+        for k in range(3):
+            cv.P(x + k, y + k, (ramp2, 3 if x < cx else 0))
+            cv.Roof(x + k, y + k, 1)
+    cv.R(cx - 1, top - 4, 3, 5, INK)
+    cv.V_(cx, top - 3, 4, ("wood", 3))
+
+
+def chuckah(w, h, s, seed):
+    cv = F.Canvas(w, h)
+    _granary(cv, cv.W // 2, 6, cv.H - 26, cv.H - 3, cv.W // 2 - 3, seed, boughs=False)
+    cv.finish()
+    return cv
+
+
+def chuckah_built(w, h, s, seed):
+    cv = F.Canvas(w, h)
+    cx, ground = cv.W // 2, cv.H - 5
+    for dy in range(-6, 4):
+        half = int(30 * math.sqrt(max(0, 1 - (dy / 7.0) ** 2)))
+        cv.H_(cx - half, ground + dy, half * 2 + 1, ("khaki", 1 if dy > -2 else 2))
+    _granary(cv, cx, 7, cv.H - 32, ground, cv.W // 2 - 10, seed)
+    cv.finish()
+    return cv
+
+
+def chuckah_empty(w, h, s, seed):
+    """The frame waiting to be filled, with a heap of brush beside it."""
+    cv = F.Canvas(w, h)
+    ground = cv.H - 5
+    for dy in range(-6, 4):
+        half = int(36 * math.sqrt(max(0, 1 - (dy / 7.0) ** 2)))
+        cv.H_(40 - half, ground + dy, half * 2 + 1, ("khaki", 1 if dy > -2 else 2))
+    for px, top in ((22, 6), (52, 8)):
+        cv.R(px - 1, top, 7, ground - top, INK)
+        cv.R(px, top + 1, 2, ground - top - 1, ("wood", 3))
+        cv.R(px + 2, top + 1, 3, ground - top - 1, ("wood", 1))
+        for y in range(top + 7, ground - 3, 9):
+            cv.H_(px + 1, y, 2, ("wood", 4))
+    for y in (16, ground - 18):
+        cv.R(18, y - 1, 44, 6, INK)
+        cv.H_(19, y, 42, ("honey", 3))
+        cv.R(19, y + 1, 42, 2, ("honey", 1))
+    for y in range(ground - 20, ground + 2):
+        half = (y - (ground - 21)) * 12 // 22
+        _round(cv, 64, y, half, "wood")
+    for i in range(46):
+        y = ground - 17 + int(h2(i, 1, seed) * 16)
+        half = (y - (ground - 21)) * 11 // 22
+        x = 64 - half + int(h2(i, 2, seed) * max(1, half * 2 - 3))
+        for k in range(3):
+            cv.P(x + k, y - k * (i % 2), ("honey", 3 if i % 3 else 0))
+    for bx, by in ((6, ground - 7), (9, ground - 2), (20, ground - 1)):
+        cv.R(bx - 1, by - 3, 14, 6, INK)
+        cv.R(bx, by - 2, 12, 4, ("gold", 1))
+        cv.H_(bx, by - 2, 12, ("gold", 2))
+    cv.finish()
+    return cv
+
+
+# ============================================= Camp Curry's amphitheater
+def amphitheater(w, h, s, seed):
+    cv = F.Canvas(w, h)
+    mid, ground = cv.W // 2, cv.H - 2
+    cv.R(31, 1, cv.W - 62, 42, INK)                 # the stage house
+    F.boards(cv, 16, 16, 64, 6, "wood", seed)
+    for side, x0 in enumerate((34, cv.W - 54)):     # red curtains in folds
+        cv.R(x0, 18, 20, 26, ("crimson", 2))
+        for i in range(0, 20, 5):
+            cv.V_(x0 + i, 18, 26, ("crimson", 1))
+            cv.R(x0 + i + 1, 18, 2, 26, ("crimson", 3))
+        cv.H_(x0, 18, 20, ("gold", 2))
+    cv.R(mid - 26, 20, 52, 18, INK)                 # the screen
+    cv.R(mid - 25, 21, 50, 16, ("cream", 4))
+    cv.H_(mid - 25, 36, 50, ("cream", 2))
+    cv.R(32, 2, cv.W - 64, 15, ("green", 1))
+    cv.H_(32, 2, cv.W - 64, ("green", 3))
+    cv.H_(32, 16, cv.W - 64, INK)
+    text = "CAMP CURRY"
+    F.letters(cv, (cv.w - T.text_width(text)) // 2, 2, text, ("cream", 4))
+    cv.R(25, 44, cv.W - 50, 10, INK)                # the stage's lip
+    cv.R(26, 45, cv.W - 52, 3, ("honey", 4))
+    cv.R(26, 48, cv.W - 52, 5, ("honey", 1))
+    for x in range(39, cv.W - 28, 17):
+        cv.V_(x, 45, 8, ("honey", 0))
+    for row in range(5):                            # log benches either side
+        y = 56 + row * 14
+        for x0, x1 in ((6, mid - 7), (mid + 8, cv.W - 6)):
+            F._masonry(cv, x0 - 5, y - 2, x1 - x0 + 10, 13, seed + row, "stone", course=7)
+            cv.R(x0 - 1, y - 1, x1 - x0 + 2, 9, INK)
+            cv.H_(x0, y, x1 - x0, ("honey", 4))
+            cv.R(x0, y + 1, x1 - x0, 3, ("honey", 3))
+            cv.R(x0, y + 4, x1 - x0, 3, ("honey", 1))
+            for i in range((x1 - x0) // 14):
+                cv.H_(x0 + 3 + i * 14 + int(h2(i, row, seed) * 6), y + 2 + i % 3, 5, ("honey", 2))
+            for ex in (x0, x1 - 4):
+                cv.R(ex, y + 1, 4, 5, ("honey", 4))
+                cv.R(ex + 1, y + 2, 2, 3, ("honey", 2))
+    cv.R(mid - 6, 55, 12, ground - 55, ("stone", 4))
+    for y in range(55, ground, 7):
+        cv.H_(mid - 6, y, 12, ("stone", 5))
+        cv.H_(mid - 6, y + 6, 12, ("stone", 2))
+    cv.finish()
+    return cv
+
+
 LANDMARKS = {
+    "buildings/umacha": {"paint": umacha},
+    "buildings/chuckah": {"paint": chuckah},
+    "lamon/chuckah_built": {"paint": chuckah_built},
+    "lamon/chuckah_empty": {"paint": chuckah_empty},
+    "curry/amphitheater": {"paint": amphitheater},
     "ahwahnee/hotel": {"paint": ahwahnee},
     "buildings/leconte_lodge": {"paint": leconte},
     "glacier/hotel_ruin": {"paint": hotel_ruin},
