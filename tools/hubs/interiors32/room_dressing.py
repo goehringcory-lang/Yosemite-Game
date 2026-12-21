@@ -28,11 +28,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ahwahnee32"))
+sys.path.insert(0, HERE)
 
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from kit import C, ROOT, Canvas, hash2, math  # noqa: E402
+import telling as T  # noqa: E402
 
 OUT = os.path.join(ROOT, "assets", "sprites", "interiors", "dressing")
 RES = "res://assets/sprites/interiors/dressing/"
@@ -527,6 +529,7 @@ ART = {
     "snowshoes": snowshoes,
     "hymn_board": hymn_board,
     "pail": pail,
+    **T.ART,
 }
 # How far above its feet a table's top shows, by the table, for things set on it.
 for _pad in (26, 34, 42):
@@ -666,6 +669,95 @@ ROOMS: dict[str, dict] = {
         "pieces": [lantern_on("CounterLantern", 400, 204, 42)],
     },
 }
+
+
+# What each room is for, on the floor where you can see it (telling.py).
+TELLING = {
+    'grove_museum': [
+        {"name": 'Sequoia', "art": 'sequoia_round', "x": 200, "y": 200, "foot": [78, 14],
+         "look": {"thing": 'tree slice', "text": 'A slice of a fallen giant sequoia, its rings marked with little paper flags. The oldest sequoias in the grove have been standing for more than two thousand years.'}},
+    ],
+    'wells_fargo': [
+        {"name": 'Strongbox', "art": 'strongbox', "x": 150, "y": 184, "foot": [40, 12],
+         "look": {"thing": 'strongbox', "text": 'A green express strongbox with iron straps and a heavy lock. Wells Fargo carried gold, coin and letters by stage, with a guard riding beside the driver.'}},
+        {"name": 'MailSacks', "art": 'mail_sacks', "x": 86, "y": 184, "foot": [52, 14]},
+        {"name": 'Scale', "art": 'parcel_scale', "x": 500, "y": 204, "foot": [36, 12],
+         "look": {"thing": 'scale', "text": 'A beam scale with a parcel tied up in string. Freight was charged by the pound.'}},
+    ],
+    'el_portal_post_office': [
+        {"name": 'MailSacks', "art": 'mail_sacks', "x": 90, "y": 188, "foot": [52, 14],
+         "look": {"thing": 'mail sacks', "text": 'Canvas sacks of outgoing mail, one slumped open with letters sliding out.'}},
+        {"name": 'Scale', "art": 'parcel_scale', "x": 600, "y": 200, "foot": [36, 12]},
+    ],
+    'valley_post_office': [
+        {"name": 'MailSacks', "art": 'mail_sacks', "x": 300, "y": 192, "foot": [52, 14],
+         "look": {"thing": 'mail sacks', "text": 'Sacks of mail waiting for the truck down the canyon.'}},
+        {"name": 'Scale', "art": 'parcel_scale', "x": 640, "y": 202, "foot": [36, 12]},
+    ],
+    'degnans': [
+        {"name": 'BreadRack', "art": 'bread_rack', "x": 490, "y": 190, "foot": [66, 14],
+         "look": {"thing": 'bread rack', "text": "The morning's baking: round loaves, long loaves and a tray of rolls, still smelling of the oven."}},
+        {"name": 'Flour', "art": 'flour_sacks', "x": 150, "y": 192, "foot": [52, 14]},
+    ],
+    'artist_studio': [
+        {"name": 'PaintTable', "art": 'paint_table', "x": 150, "y": 216, "foot": [54, 12],
+         "look": {"thing": 'paint table', "text": 'A palette crusted with old color, brushes standing in a jar of cloudy water, and tubes squeezed flat from the end.'}},
+    ],
+    'hill_studio': [
+        {"name": 'PaintTable', "art": 'paint_table', "x": 150, "y": 200, "foot": [54, 12],
+         "look": {"thing": 'paint table', "text": 'Brushes, tubes and a loaded palette, left where the painter can reach them.'}},
+    ],
+    'blacksmith_shop': [
+        {"name": 'CoalBin', "art": 'coal_bin', "x": 238, "y": 188, "foot": [52, 14],
+         "look": {"thing": 'coal bin', "text": "Blacksmith's coal, with the shovel stuck in it."}},
+        {"name": 'Bellows', "art": 'bellows', "x": 306, "y": 192, "foot": [46, 10],
+         "look": {"thing": 'bellows', "text": 'Leather and oak. A few long pulls and the coals go from red to yellow, hot enough to work iron.'}},
+    ],
+    'wilderness_center': [
+        {"name": 'PackRack', "art": 'pack_rack', "x": 150, "y": 200, "foot": [88, 14],
+         "look": {"thing": 'loaner packs', "text": 'Packs hung in a row with sleeping pads rolled on the shelf above. Check the straps before you take one up the hill.'}},
+    ],
+    'tuolumne_lodge': [
+        {"name": 'SoupTable', "art": 'soup_table', "x": 620, "y": 198, "foot": [84, 14],
+         "look": {"thing": 'soup pot', "text": 'A big pot of soup, bowls stacked beside it and a round loaf. Help yourself.'}},
+    ],
+    'wawona_hotel_dining': [
+        {"name": 'PieCart', "art": 'pie_cart', "x": 312, "y": 216, "foot": [58, 12],
+         "look": {"thing": 'dessert cart', "text": 'Two pies and a layer cake, parked where nobody can walk past without noticing.'}},
+    ],
+    'hodgdon_cabin': [
+        {"name": 'SpinningWheel', "art": 'spinning_wheel', "x": 226, "y": 204, "foot": [56, 12],
+         "look": {"thing": 'spinning wheel', "text": 'A spinning wheel with a hank of wool still on the distaff. Far from any store, a household made a lot of what it wore.'}},
+        {"name": 'Churn', "art": 'butter_churn', "x": 560, "y": 210, "foot": [42, 12],
+         "look": {"thing": 'butter churn', "text": 'A stave churn and a crock. Butter was a matter of a cow and a strong arm.'}},
+        {"name": 'Washtub', "art": 'washtub', "x": 90, "y": 350, "foot": [46, 14],
+         "look": {"thing": 'washtub', "text": 'A tub, a washboard and a blue shirt half done.'}},
+    ],
+    'wawona_jail': [
+        {"name": 'BallChain', "art": 'ball_chain', "x": 446, "y": 292, "foot": [36, 10],
+         "look": {"thing": 'ball and chain', "text": 'An iron ball on a leg chain. It is heavier than it looks.'}},
+    ],
+    'tuolumne_store': [
+        {"name": 'GearStand', "art": 'gear_stand', "x": 376, "y": 196, "foot": [34, 12],
+         "look": {"thing": 'walking sticks', "text": 'A barrel of walking sticks and ice axes with coils of rope hung off the side.'}},
+    ],
+    'mccauley_cabin': [
+        {"name": 'GearStand', "art": 'gear_stand', "x": 110, "y": 200, "foot": [34, 12]},
+    ],
+    'ahwahnee_solarium': [
+        {"name": 'PalmWest', "art": 'palm_stand', "x": 236, "y": 262, "foot": [30, 10]},
+        {"name": 'PalmEast', "art": 'palm_stand', "x": 724, "y": 262, "foot": [30, 10]},
+    ],
+    'curry_registration': [
+        {"name": 'Trunks', "art": 'trunk_stack', "x": 640, "y": 208, "foot": [54, 14],
+         "look": {"thing": 'trunks', "text": "Trunks and a valise waiting to be wheeled out to someone's tent cabin."}},
+    ],
+    'clark_cottage': [
+        {"name": 'SpinningWheel', "art": 'spinning_wheel', "x": 76, "y": 206, "foot": [56, 12]},
+    ],
+}
+for _rid, _extra in TELLING.items():
+    ROOMS.setdefault(_rid, {}).setdefault("pieces", []).extend(_extra)
 
 
 def main() -> None:

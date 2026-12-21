@@ -42,32 +42,36 @@ W, H = 960, 544
 def bough_bed() -> Canvas:
     """A bed of fir boughs on the sand with a gray wool blanket folded back
     and a rolled coat for a pillow."""
-    cv = Canvas(104, 44)
-    # the boughs, laid in rows, tips out
-    for row in range(4):
-        y = 14 + row * 7
-        for k in range(15):
-            x = 4 + k * 6 + (row % 2) * 3
-            if x > 98:
-                continue
-            ramp = ["P0", "P1", "P2", "P1"][(k + row) % 4]
-            cv.line(x, y, x + 5, y - 3, ramp)
-            cv.line(x + 1, y + 1, x + 6, y - 1, "P1")
-            cv.px(x + 6, y - 3, "P3" if hash2(k, row, 3) > 0.6 else "P2")
-    cv.rect(6, 36, 92, 4, "P0")
-    # the blanket, gray wool with a dark stripe, folded back at the head
-    cv.rect(34, 15, 54, 18, "G2")
-    cv.rect(34, 15, 54, 2, "G3")
-    cv.rect(34, 31, 54, 2, "G1")
-    for x in range(38, 86, 4):
-        cv.px(x, 22 + (x // 4) % 2, "G3")
-    cv.rect(34, 26, 54, 2, "B1")
-    cv.rect(34, 15, 10, 18, "G3")       # the fold
-    cv.vline(43, 15, 18, "G1")
+    cv = Canvas(104, 48)
+    # the boughs: a thick mat of sprigs, tips out, gone brown at the edges
+    cv.ellipse(52, 30, 48, 14, "P0")
+    for k in range(46):
+        x = 10 + hash2(k, 1, 3) * 84
+        y = 18 + hash2(k, 2, 3) * 23
+        side = -1 if x < 52 else 1
+        dry = abs(x - 52) / 46 + abs(y - 30) / 13 > 1.15
+        stem, leaf, tip = ("B1", "T0", "T1") if dry else ("P1", "P2", "P3")
+        cv.poly([(x - side * 2, y), (x + side * 5, y - 5), (x + side * 11, y - 3), (x + side * 4, y)], leaf)
+        cv.poly([(x - side * 2, y), (x + side * 5, y + 4), (x + side * 11, y + 1), (x + side * 4, y)], stem if dry else "P1")
+        cv.line(x - side * 2, y, x + side * 9, y - 2, tip)
+    # the blanket, gray wool with dark stripes, its near edge hanging in folds
+    cv.poly([(34, 14), (86, 14), (90, 34), (80, 37), (68, 34), (54, 37), (42, 34), (32, 36)], "G2")
+    cv.poly([(34, 14), (86, 14), (87, 18), (34, 18)], "G3")
+    for x in (50, 64, 78):
+        cv.line(x, 20, x + 2, 34, "G1")
+        cv.line(x + 1, 20, x + 3, 34, "G3")
+    cv.rect(44, 27, 44, 3, "A0")
+    cv.rect(44, 31, 44, 1, "B1")
+    cv.poly([(34, 14), (46, 14), (48, 34), (34, 36)], "G4")  # the fold
+    cv.line(46, 14, 48, 34, "G1")
     # the rolled coat at the head
-    cv.ellipse(16, 22, 10, 7, "T0")
-    cv.ellipse(15, 20, 8, 4, "T1")
-    cv.hline(10, 22, 12, "B2")
+    cv.ellipse(19, 23, 13, 9, "T0")
+    cv.ellipse(18, 20, 11, 5, "T1")
+    cv.ellipse(30, 24, 4, 7, "B2")
+    cv.ellipse(30, 24, 2, 4, "B1")
+    cv.line(9, 25, 24, 29, "B1")
+    for x in (12, 17, 22):
+        cv.px(x, 27, "O2")
     cv.outline("B0")
     return cv
 
@@ -75,32 +79,46 @@ def bough_bed() -> Canvas:
 def fire_ring() -> Canvas:
     """A ring of stones gone black inside, cold a long time, with a dented
     pot on it and a few charred ends."""
-    cv = Canvas(76, 44)
-    cv.ellipse(38, 30, 30, 11, "K0")      # ash and char
-    cv.ellipse(38, 30, 26, 9, "G0")
-    for k in range(10):
-        x = 22 + int(hash2(k, 1, 7) * 32)
-        y = 26 + int(hash2(k, 2, 7) * 8)
-        cv.hline(x, y, 3 + int(hash2(k, 3, 7) * 4), "B0" if k % 2 else "G1")
-    for k in range(9):
-        a = k / 9 * math.tau
-        x = 38 + math.cos(a) * 30
-        y = 30 + math.sin(a) * 11
-        tone = "G3" if math.sin(a) < 0 else "G2"
-        cv.ellipse(x, y, 6, 4, "G1")
-        cv.ellipse(x - 1, y - 1, 5, 3, tone)
-        cv.px(int(x) - 2, int(y) - 2, "G4")
+    cv = Canvas(76, 48)
+    cv.ellipse(38, 33, 31, 12, "K0")
+    cv.ellipse(38, 33, 26, 9, "G0")
+    for k in range(26):
+        x = 17 + hash2(k, 1, 7) * 40
+        y = 28 + hash2(k, 2, 7) * 9
+        cv.rect(x, y, 2, 1, "G2" if k % 3 else "G3")
+    def stone(a):
+        x = 38 + math.cos(a) * 31
+        y = 33 + math.sin(a) * 11
+        w = 6 + hash2(int(a * 10), 3, 7) * 2
+        cv.ellipse(x, y + 1, w + 1, 5, "K0")
+        cv.ellipse(x, y, w, 4.5, "G2")
+        cv.ellipse(x - 1, y - 1, w - 2, 2.5, "G3")
+        cv.hline(x - 3, y - 3, 3, "G4")
+        cv.hline(x - 2 if math.cos(a) < 0 else x - 4, y + (2 if math.sin(a) < 0 else -1), 4, "G1")
+    angles = [k / 11 * math.tau for k in range(11)]
+    for a in angles:
+        if math.sin(a) <= 0.1:
+            stone(a)
+    # charred ends crossed under the pot
+    for x0, y0, x1, y1 in ((20, 37, 40, 30), (56, 36, 34, 31)):
+        for d in range(3):
+            cv.line(x0, y0 + d, x1, y1 + d, ("B1", "B0", "K0")[d])
+        cv.rect(x0 - 1, y0, 3, 3, "T1")
     # the pot, black iron, a dent in its side and its bail up
-    cv.ellipse(38, 22, 12, 4, "K0")
-    cv.rect(27, 10, 23, 13, "G0")
-    cv.rect(27, 10, 4, 13, "G1")
-    cv.ellipse(38, 10, 11, 3, "G1")
-    cv.ellipse(38, 10, 9, 2, "K0")
-    cv.px(44, 15, "K0")
-    cv.px(45, 16, "K0")
-    cv.px(44, 17, "G1")
-    cv.line(27, 10, 38, 1, "G2")
-    cv.line(38, 1, 50, 10, "G2")
+    cv.ellipse(38, 29, 13, 5, "K0")
+    cv.rect(25, 14, 27, 15, "G0")
+    cv.rect(27, 14, 5, 15, "G1")
+    cv.vline(29, 17, 9, "G3")
+    cv.ellipse(38.5, 14, 14, 4, "G2")
+    cv.ellipse(38.5, 14, 11, 2.5, "K0")
+    cv.ellipse(45, 22, 3, 3, "K0")
+    cv.px(46, 24, "G2")
+    cv.line(26, 13, 32, 3, "G2")
+    cv.line(32, 3, 45, 3, "G3")
+    cv.line(45, 3, 51, 13, "G2")
+    for a in angles:
+        if math.sin(a) > 0.1:
+            stone(a)
     cv.outline("K0")
     return cv
 
@@ -190,38 +208,50 @@ def stick() -> Canvas:
 def tally_rock() -> Canvas:
     """A boulder fallen out of the wall with rows of scratches on its face,
     in fives."""
-    cv = Canvas(64, 48)
-    cv.ellipse(32, 30, 30, 17, "G1")
-    cv.ellipse(30, 27, 27, 15, "G2")
-    cv.ellipse(26, 21, 17, 9, "G3")
-    cv.ellipse(22, 17, 8, 4, "G4")
-    for row in range(3):
-        y = 22 + row * 7
-        n = [5, 5, 3][row]
+    cv = Canvas(68, 54)
+    cv.poly([(4, 40), (8, 20), (18, 8), (40, 3), (56, 10), (64, 28), (61, 46), (44, 51), (16, 49)], "G1")
+    cv.poly([(8, 36), (11, 20), (20, 10), (40, 5), (54, 12), (59, 28), (52, 41), (22, 43)], "G2")
+    cv.poly([(11, 20), (20, 10), (40, 5), (54, 12), (38, 14), (20, 17)], "G3")
+    cv.line(19, 10, 39, 5, "G4")
+    cv.line(11, 20, 19, 11, "G4")
+    cv.line(52, 42, 63, 29, "G0")
+    for row, n in enumerate((5, 5, 3)):
+        y = 19 + row * 8
         for g in range(n):
-            x = 12 + g * 8
+            x = 14 + g * 9
             for k in range(4):
-                cv.vline(x + k, y, 4, "G1")
-            cv.line(x - 1, y + 4, x + 4, y, "G0")
+                lean = int(hash2(row * 7 + g, k, 8) * 2)
+                cv.line(x + k * 2 + lean, y, x + k * 2, y + 5, "G4")
+                cv.line(x + k * 2 + lean + 1, y, x + k * 2 + 1, y + 5, "G0")
+            cv.line(x - 1, y + 5, x + 7, y + 1, "G5")
+    for x, y in ((44, 42), (48, 45), (13, 41), (30, 7)):
+        cv.ellipse(x, y, 3, 2, "M1")
+        cv.px(x - 1, y - 1, "M2")
     cv.outline("K0")
     return cv
 
 
 def kindling() -> Canvas:
     """Split wood stacked against the wall, and a bundle of kindling."""
-    cv = Canvas(60, 38)
+    cv = Canvas(68, 44)
     for row in range(3):
         for k in range(4 - row):
-            x = 6 + k * 12 + row * 6
-            y = 30 - row * 9
-            cv.ellipse(x + 5, y, 6, 5, "B1")
-            cv.ellipse(x + 5, y, 4, 3, "T2")
-            cv.px(x + 5, y, "T1")
-            cv.px(x + 4, y - 1, "T3")
-    cv.line(46, 34, 58, 18, "B2")
-    cv.line(48, 35, 59, 21, "B3")
-    cv.line(50, 35, 57, 24, "B2")
-    cv.hline(49, 28, 6, "T1")
+            x = 8 + k * 12 + row * 6
+            y = 35 - row * 10
+            cv.ellipse(x + 5, y, 6.5, 6, "B1" if (k + row) % 2 else "B2")
+            # split faces: wedges of pale wood, each its own shape
+            turn = hash2(k, row, 6) * math.tau
+            pts = [(x + 5 + math.cos(turn + a) * r, y + math.sin(turn + a) * r)
+                   for a, r in ((0, 5), (1.7, 4.5), (3.2, 5), (4.6, 3.5))]
+            cv.poly(pts, "T2" if (k + row) % 3 else "T3")
+            cv.line(x + 5, y, pts[0][0], pts[0][1], "T0")
+            cv.px(x + 5, y, "B3")
+    # the bundle of kindling, tied
+    for i, (x0, x1, y1) in enumerate(((52, 64, 14), (54, 61, 10), (56, 66, 20), (50, 58, 12), (53, 67, 17))):
+        cv.line(x0 - 1, 40, x1, y1, "B2" if i % 2 else "T1")
+        cv.line(x0, 40, x1 + 1, y1, "B1")
+    cv.rect(52, 30, 11, 3, "T3")
+    cv.hline(52, 32, 11, "T1")
     cv.outline("B0")
     return cv
 
