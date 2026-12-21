@@ -56,7 +56,7 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	backdrop.name = "Backdrop"
 	backdrop.screen_size = screen_size
 	add_child(backdrop)
-	backdrop.setup(session.route_id, hour())
+	backdrop.setup(session.route_id, hour(), int(clock.season) if clock else VistaArt.SUMMER, _on_boulder())
 	wall_sprite.name = "Wall"
 	wall_sprite.centered = false
 	wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -151,14 +151,51 @@ func show_wall(wall: V2Wall) -> void:
 	var rect: Rect2 = paint.rect
 	wall_sprite.texture = ImageTexture.create_from_image(paint.height)
 	wall_sprite.position = ClimberView.px(Vector2(rect.position.x, rect.end.y))
-	_material.set_shader_parameter("tone_tex", ImageTexture.create_from_image(paint.tone))
-	_material.set_shader_parameter("marks_tex", ImageTexture.create_from_image(paint.marks))
-	_material.set_shader_parameter("sheets_tex", ImageTexture.create_from_image(paint.sheets))
+	wall_sprite.scale = Vector2.ONE * ClimbV2.PX_PER_M / LookWallPaint.DENSITY
+	for picture: String in ["forms", "plates", "chips", "stains", "mottle", "marks", "edge"]:
+		_material.set_shader_parameter(picture + "_tex", ImageTexture.create_from_image(paint[picture]))
+	_rock_character(wall)
 	_ramp_hour = -99.0
 	camera.snap_to(wall, session.pose.hip if session else wall.start)
 	_light()
 	_refresh_fixtures()
 	_apply_camera()
+
+
+## A boulder problem: a lone rock on the forest floor, with a top.
+func _on_boulder() -> bool:
+	return session != null and session.route != null and session.route.boulder
+
+
+## What sort of stone this pitch is, for the shader: polished slabs peel in
+## broad smooth sheets, steep walls are broken and streaked, Cathedral Peak's
+## granite is studded with crystals, and a glacier isn't stone at all.
+func _rock_character(wall: V2Wall) -> void:
+	var ice := LookWallPaint.is_ice(wall)
+	var smooth := wall.style in [&"slab", &"dike"]
+	_material.set_shader_parameter("ice", 1.0 if ice else 0.0)
+	_material.set_shader_parameter("blue_ice", 0.42 if wall.style == &"ice" else 0.32)
+	_material.set_shader_parameter("crystals", 1.0 if _rock_key(wall) == "knobby" else 0.0)
+	_material.set_shader_parameter("plate_relief", 0.7 if smooth or ice else 1.0)
+	_material.set_shader_parameter("chip_relief", 0.45 if smooth else 1.0)
+	_material.set_shader_parameter("stain_amount", 0.75 if smooth else 1.0)
+	# A boulder rounds off just over its last holds; a cliff carries on up.
+	var crown := -99999.0
+	if _on_boulder():
+		var last := wall.top.y
+		for h in wall.holds:
+			last = maxf(last, h.pos.y)
+		crown = LookWallPaint.to_px(Vector2(0, last + 0.35), paint.rect).y
+	_material.set_shader_parameter("crown", crown)
+	_material.set_shader_parameter("crown_x", LookWallPaint.to_px(wall.top, paint.rect).x)
+	_material.set_shader_parameter("dike", 1.0 if wall.style == &"dike" else 0.0)
+
+
+## The wall's stone (ClimbRock.ROCKS): the pitch's own, or its route's.
+func _rock_key(wall: V2Wall) -> String:
+	if wall and wall.rock != "":
+		return wall.rock
+	return str(ClimbProfiles.get_profile(session.route_id if session else "").get("rock", "apron"))
 
 
 func frame(delta: float) -> void:
@@ -207,9 +244,7 @@ func _light() -> void:
 	var pal := ClimbSky.palette(h)
 	if absf(h - _ramp_hour) > 1.0 / 12.0:
 		_ramp_hour = h
-		var rock := session.wall.rock if session.wall and session.wall.rock != "" else ""
-		if rock == "":
-			rock = str(ClimbProfiles.get_profile(session.route_id).get("rock", "apron"))
+		var rock := _rock_key(session.wall)
 		var colors := ClimbRock.colors(rock, pal)
 		var tones := PackedVector3Array()
 		for col: Color in colors.ramp:
@@ -223,6 +258,7 @@ func _light() -> void:
 		_material.set_shader_parameter("chalk_color", colors.chalk)
 		_material.set_shader_parameter("lichen_color", (colors.lichen_g as Color).lerp(colors.lichen_y, 0.35))
 		_material.set_shader_parameter("streak_color", colors.streak)
+		_material.set_shader_parameter("rust_color", (colors.lichen_o as Color).lerp(colors.streak, 0.25))
 	var sun := sun_at(h)
 	_material.set_shader_parameter("sun_travel", sun.travel)
 	_material.set_shader_parameter("sun_strength", sun.strength)
@@ -233,7 +269,7 @@ func _light() -> void:
 	var head := lamp_at()
 	var rect: Rect2 = paint.rect
 	_material.set_shader_parameter("lamp_pos", LookWallPaint.to_px(head, rect))
-	_material.set_shader_parameter("lamp_radius", T.LAMP_RADIUS * ClimbV2.PX_PER_M)
+	_material.set_shader_parameter("lamp_radius", T.LAMP_RADIUS * LookWallPaint.DENSITY)
 	_material.set_shader_parameter("wet", session.mods.wet if session.mods else 0.0)
 	_material.set_shader_parameter("time", _time)
 	fixtures.night = dark
