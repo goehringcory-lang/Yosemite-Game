@@ -63,7 +63,8 @@ func pitch_started() -> void:
 # ------------------------------------------------------------------- risk
 
 ## Each cause of a possible fall and its share of the risk (pure):
-## feet, strain, hold, pump, wet, sequence, dyno.
+## feet, strain, hold, pump, wet, sequence, dyno, and the rock's own (RockFeel):
+## friction, loose, bridge.
 func causes(move: V2Move) -> Dictionary:
 	var t := {}
 	if move == null or not move.valid or move.has_tag("rest"):
@@ -116,6 +117,7 @@ func causes(move: V2Move) -> Dictionary:
 			var past := ClimbFear.beyond(session, tie)
 			var scale := maxf(session.mods.fear, T.FEAR_FLOOR_SCALE) if session.mods.fear > 0.0 else 0.0
 			t[&"fear"] = minf(T.RISK_CAP, T.W_FEAR * f * f * (1.0 - T.FEAR_SECURITY * clampf(move.security, 0.0, 1.0)) + T.FEAR_PER_M * past * scale)
+	t.merge(RockFeel.causes(session, move))
 	if move.crux_risk > 0.0:
 		if move.has_tag("crux:dyno") or (move.has_tag("dyno") and move.in_sequence):
 			t[&"dyno"] = maxf(dyno_risk, move.crux_risk)
@@ -212,6 +214,7 @@ func falls_now(move: V2Move, say := true) -> bool:
 		n.meter = 0.0
 		n.threshold = _draw_threshold()
 		n.cause = top_cause(move)
+		n.fell_from = move.hold_id
 		return true
 	if say:
 		_after_move(move)
@@ -324,7 +327,7 @@ func resolve(fall: V2Fall) -> V2Fall:
 	n.since_line = 0
 	n.last_fall = {"drop_m": snappedf(fall.drop_m, 0.1), "popped": Array(fall.popped), "unclipped": unclipped.duplicate(),
 		"caught_by": caught, "caught_kind": String(session.piece(caught).kind) if session.piece(caught) else "belay",
-		"lands_on": String(fall.lands_on), "swing_m": snappedf(fall.swing_m, 0.1), "cause": n.cause,
+		"lands_on": String(fall.lands_on), "swing_m": snappedf(fall.swing_m, 0.1), "cause": n.cause, "from_hold": str(n.get("fell_from", "")),
 		"hard": bool(n.get("hard", false))}
 	n.cause = ""
 	return fall

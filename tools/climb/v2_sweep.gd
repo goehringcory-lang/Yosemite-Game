@@ -11,6 +11,7 @@ extends Node
 ## SWEEP_EASY=1 plays with the assists on. SWEEP_TRACE=1 prints each fall.
 ## SWEEP_BOT picks who climbs, to check the climb doesn't play itself:
 ##   leader (default) reads holds and hips like a careful climber;
+##   reader is the leader, but tries every hip position on a chancy move;
 ##   lazy eats, rests and clips like the leader but never aims: it just
 ##     presses Space on whatever is aimed (swapping hands if nothing goes);
 ##   greedy aims the highest hold that goes at neutral hips, ignoring how
@@ -71,6 +72,8 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 			bot = LazyBot.new(director)
 		"greedy":
 			bot = GreedyBot.new(director)
+		"reader":
+			bot = ClimbV2ReaderBot.new(director)
 		_:
 			bot = ClimbV2LeaderBot.new(director)
 	var s := director.session
@@ -171,3 +174,4 @@ class GreedyBot extends ClimbV2LeaderBot:
 			return
 		if _stuck_ticks > 6:
 			director.retreat()
+

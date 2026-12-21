@@ -107,6 +107,18 @@ const LINES := {
 		"Wrong hand for that one. Try the other sequence.",
 		"Different hand first next time. It goes, just not like that.",
 	],
+	&"cause_friction": [
+		"Too big a step. Stand up tall first, then reach.",
+		"Your feet skated. Little steps, weight right over your shoes.",
+	],
+	&"cause_loose": [
+		"That one came off in your hand! Pull down on the loose ones, never out.",
+		"Rock! Get right underneath before you trust the big ones.",
+	],
+	&"cause_bridge": [
+		"The bridge went! Fewer, longer steps, and don't stop on it.",
+		"I've got you. Snow bridges only take so much. Get over it quick.",
+	],
 	&"cause_dyno": ["Close! You were short on that throw. Lower hips, then go.", "Almost stuck it. Drive from your legs."],
 	# --- off a boulder, onto the pad
 	&"pad": ["Got you. Brush it, chalk up, go again.", "Onto the pad. Shake it out.", "Good go. I've got your back."],

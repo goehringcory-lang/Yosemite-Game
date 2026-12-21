@@ -36,6 +36,21 @@ static func for_route(route: RouteData) -> Dictionary:
 	return found
 
 
+## Game minutes a party new to [param route] should allow on the new
+## climbing: each metre of the line, slower on harder pitches. Fitted to the
+## test bot's times (tools/climb/v2_sweep) with room for a slower climber.
+static func estimate_minutes(route: RouteData) -> int:
+	var total := 0.0
+	for p: Dictionary in for_route(route).get("pitches", []):
+		var height := float(p.get("height", 16.0))
+		var line: Array = p.get("line", [[0.0, 0.0], [0.0, height]])
+		var metres := 0.0
+		for i in line.size() - 1:
+			metres += V2Data.vec(line[i]).distance_to(V2Data.vec(line[i + 1]))
+		total += metres * (1.5 + 0.7 * float(p.get("diff", 2)))
+	return int(total)
+
+
 static func has_file(route_id: String) -> bool:
 	return FileAccess.file_exists(DIR + route_id + ".json")
 

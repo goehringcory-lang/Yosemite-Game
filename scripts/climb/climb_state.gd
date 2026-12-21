@@ -1867,8 +1867,12 @@ static func estimate_minutes(r: RouteData) -> int:
 
 ## True if a one-day route started at [param clock_minutes] (GameClock.minutes)
 ## would still be going at the 2 AM curfew.
-static func starts_too_late(r: RouteData, clock_minutes: int) -> bool:
-	return r.nights == 0 and clock_minutes + estimate_minutes(r) > GameClock.PASS_OUT_HOUR * 60
+static func starts_too_late(r: RouteData, clock_minutes: int, takes := -1) -> bool:
+	# The new climbing keeps its own clock (boulders are over in minutes).
+	# The old climbing screen passes its own estimate as [param takes].
+	if takes < 0:
+		takes = WallPlan.estimate_minutes(r) if not r.boulder and ClimbV2.enabled_for(r.id) else estimate_minutes(r)
+	return r.nights == 0 and clock_minutes + takes > GameClock.PASS_OUT_HOUR * 60
 
 
 ## True if the route has bolts or old pitons to clip on some pitch.

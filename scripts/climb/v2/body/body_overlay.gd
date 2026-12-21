@@ -83,7 +83,8 @@ static func tone(move: V2Move, session: ClimbSession = null) -> Color:
 		return CANT
 	if move.strain >= BodyTuning.STRAIN_BREAKING:
 		return BREAKING
-	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM:
+	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM \
+			or RockFeel.warns(move):
 		return STRAINED
 	if move.crux_id != "" and not move.in_sequence:
 		return STRAINED
@@ -158,7 +159,9 @@ func _draw() -> void:
 				sub += ": try " + phase.fix
 		elif move:
 			label = ", ".join(ClimbBody.technique_words(move).slice(0, 2))
-			sub = ClimbBody.footing_word(move)
+			sub = RockFeel.words(move)
+			if sub == "":
+				sub = ClimbBody.footing_word(move)
 		if label != "" or sub != "":
 			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if (font and label != "") else 0.0
 			var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (font and sub != "") else 0.0

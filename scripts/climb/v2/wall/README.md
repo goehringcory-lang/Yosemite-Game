@@ -68,11 +68,39 @@ line, for roofs and traverses), with:
   offwidth).
 - `kind`: dyno, layback, mantel, slab, roof; left out, it comes from `hip`
   and the rock. A dyno's last hold is tagged `dyno`.
+- `jams`: true when the crux is climbed in a crack: every hold is a jam in it.
+- `min_hold`: the smallest a laid-out crux hold may be (size 0..1).
+- `exit`: false leaves out the jug above the crux, where it would let you
+  reach straight past the next one.
 - `holds`: authored holds instead of the laid-out ones.
 
 The crux zone's data is the crux system's format (cruxes/CRUXES.md, "Wall
 data"): `name, beta, kind, special, sequence, target` (a swing's landing),
 plus `hip`, `read`, `aid`, and for a swing `from`/`to` hold ids.
+
+## The rock's own rules
+
+What makes one route climb unlike another beyond its holds. `rock_feel.gd`
+(`RockFeel`) works them out for each move as a tag (`rock:skate`, ...), shown
+on the aimed hold before you commit; effort prices them and falls counts them.
+`rock_overlay.gd` paints loose rock and snow bridges and names famous spots.
+
+| Key | What it does |
+| --- | --- |
+| `character` (whole route) | a line or two on how it climbs, on the route card. Every route has its own |
+| `splitter` | `true`: one clean crack in blank rock, jams only, no shake-out jugs (the Stovelegs) |
+| `friction` | `[{from, to, grip?}]`: small steps are easy on the arms, a long reach skates. `grip` 0..1; under 0.6 next to a crux stopped the test climber |
+| `loose` | `[{y, x, kind?, size?}]`: big rotten holds. Pulled straight down they stay; pulled out or strained on, they snap for good. Always extras: the pitch must go without them |
+| `field` | `{from, to, x0?, x1?, gap?}`: knobs right across the face, so you choose the way (Cathedral Peak) |
+| `bridge` | `[{from, to, bears?, bx0, bx1}]`: a snow bridge that carries `bears` moves (rests count, one fewer after noon), then may go. A fall starts it fresh |
+| `moments` | `[{y, name, say}]`: a famous spot, named in the corner the first time you reach it |
+| crack or flake tag `hollow` | gear behind it holds under half as well, and WallCheck doesn't count it as protection |
+| crux `bypass` | `true` on a chimney: only catches you inside it, so you can climb round |
+
+`sun` zones turn to slush after noon: each axe move costs more gas.
+`tools/climb/v2_fingerprint.tscn` leads the routes and prints what each one's
+moves were made of and which routes play most alike. Test:
+`tests/climb_v2_character_test`; stills: `tools/shots/climb_v2_character_shot`.
 
 ## What the builder adds
 
