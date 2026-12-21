@@ -7,13 +7,21 @@ extends Node2D
 ## gives it the inverse of the camera's transform each frame (top_level
 ## would draw it over the wall); the wall draws over it.
 ##
-## The landscape is painted on a worker thread when the climb starts, and
-## the sky again when the light has moved on, so nothing hitches mid-climb.
+## The country is the vistas' own (VistaArt, by way of ClimbLandscape's "rich"
+## profiles): towering cloud, forested ridges with haze at their feet, and a
+## floor of thousands of crowns that opens out below you as you rise, with the
+## pines you started among dropping out of sight. Painted on worker threads
+## when the climb starts and again when the light has moved on, so nothing
+## hitches mid-climb.
 
 ## The art is painted on the 480 x 270 menu grid and drawn doubled.
 const GRID := 2.0
 ## Repaint the sky after the clock has moved this many hours.
 const REPAINT_HOURS := 0.25
+## The sky picture's size, and where its top sits above the screen's, so its
+## horizon (VistaArt.HORIZON) stands behind the far ridge.
+const SKY_H := 342
+const SKY_TOP := -72
 
 var screen_size := Vector2(960, 540)
 ## 0 at the foot of the route .. 1 fully exposed: how far the layers sink.
@@ -24,11 +32,11 @@ var _profile := {}
 var _seed := 0
 var _sky: ImageTexture
 var _layers: Array[Dictionary] = []
-var _clouds: Array[ImageTexture] = []
 var _painted_hour := -99.0
 var _painted_band := -1
 var _task := -1
 var _built := {}
+var _season := VistaArt.SUMMER
 var _time := 0.0
 
 
@@ -47,35 +55,61 @@ static func _light_band(h: float) -> int:
 	return 5
 
 
-## Starts painting for [param route_id] at [param p_hour].
-func setup(route_id: String, p_hour: float) -> void:
+## Starts painting for [param route_id] at [param p_hour] in [param season]
+## (GameClock.Season).
+func setup(route_id: String, p_hour: float, season := VistaArt.SUMMER) -> void:
 	_profile = ClimbProfiles.get_profile(route_id) if route_id != "" else {}
 	_seed = hash(route_id)
+	_season = season
 	hour = p_hour
+	# Something to look at until the real sky is ready.
+	_sky = ImageTexture.create_from_image(_plain_sky(ClimbSky.palette(hour)))
 	_paint(true)
 
 
+## A bare gradient at the sky picture's size.
+static func _plain_sky(pal: Dictionary) -> Image:
+	var im := Image.create_empty(1, SKY_H, false, Image.FORMAT_RGBA8)
+	for y in SKY_H:
+		im.set_pixel(0, y, (pal.top as Color).lerp(pal.low, clampf((y + SKY_TOP) / 200.0, 0.0, 1.0)))
+	return im
+
+
+## Where the sun stands in the sky picture at hour [param h]: behind the wall
+## in the morning, when the light on the rock comes from the left, and out past
+## the arete by late afternoon, when it comes from the right (LookLive.sun_at).
+static func sun_spot(h: float) -> Vector2i:
+	var t := clampf((fposmod(h, 24.0) - 5.5) / 15.0, 0.0, 1.0)
+	return Vector2i(int(lerpf(150, 466, t)), int(156 - sin(t * PI) * 118) - SKY_TOP)
+
+
 func _paint(with_land: bool) -> void:
-	var pal := ClimbSky.palette(hour)
-	_painted_hour = hour
-	_sky = ImageTexture.create_from_image(ClimbSky.sky(pal))
-	if not with_land or _task >= 0:
+	if _task >= 0:
 		return
-	_painted_band = _light_band(hour)
+	var pal := VistaArt.enrich(ClimbSky.palette(hour), _season)
+	_painted_hour = hour
+	if with_land:
+		_painted_band = _light_band(hour)
 	var profile := _profile.duplicate(true)
+	profile["rich"] = true
 	var seed_value := _seed
+	var sun := sun_spot(hour)
 	var built := {}
 	_built = built
 	_task = WorkerThreadPool.add_task(func() -> void:
-		var land := ClimbLandscape.build(profile, pal, seed_value)
+		built["sky"] = VistaArt.sky(pal, 480, SKY_H, sun, Vector2i(410, 46 - SKY_TOP), 0.25, seed_value, 0)
+		if not with_land:
+			return
+		var land := ClimbLandscape.build(profile, pal, seed_value, ClimbLandscape.SCREEN.x, true)
 		var layers: Array = []
 		for layer: Dictionary in land.layers:
-			layers.append({"image": layer.image, "sink": layer.sink, "pad": layer.pad})
-		var clouds: Array = []
-		for i in 2:
-			clouds.append(ClimbSky.cloud(pal, seed_value + i))
-		built["layers"] = layers
-		built["clouds"] = clouds)
+			var entry := layer.duplicate()
+			var im: Image = layer.image
+			entry["size"] = Vector2(im.get_size())
+			# Twice as fine, its steps smoothed: nearer the wall's own grain.
+			entry["image"] = ClimbHiRes.scale2x(im, {}, false)
+			layers.append(entry)
+		built["layers"] = layers)
 
 
 ## Each frame from the look.
@@ -86,7 +120,7 @@ func frame(delta: float, p_hour: float, p_height: float) -> void:
 	var band := _light_band(hour)
 	if band != _painted_band and _task < 0:
 		_paint(true)
-	elif absf(hour - _painted_hour) >= REPAINT_HOURS:
+	elif absf(hour - _painted_hour) >= REPAINT_HOURS and _task < 0:
 		_paint(false)
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		_take()
@@ -97,12 +131,15 @@ func frame(delta: float, p_hour: float, p_height: float) -> void:
 func _take() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
-	_layers.clear()
-	for layer: Dictionary in _built.get("layers", []):
-		_layers.append({"tex": ImageTexture.create_from_image(layer.image), "sink": layer.sink, "pad": layer.pad})
-	_clouds.clear()
-	for im: Image in _built.get("clouds", []):
-		_clouds.append(ImageTexture.create_from_image(im))
+	if _built.has("sky"):
+		_sky = ImageTexture.create_from_image(_built.sky)
+	if _built.has("layers"):
+		_layers.clear()
+		for layer: Dictionary in _built.layers:
+			var entry := layer.duplicate()
+			entry.erase("image")
+			entry["tex"] = ImageTexture.create_from_image(layer.image)
+			_layers.append(entry)
 
 
 ## Waits for the landscape (tests and still shots).
@@ -116,18 +153,8 @@ func finish_painting() -> void:
 func draw_into(canvas: CanvasItem, rect: Rect2, at_height := 0.0) -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		_take()
-	var sx := rect.size.x / 480.0
-	var sy := rect.size.y / 270.0
-	canvas.draw_set_transform(rect.position, 0.0, Vector2(sx, sy))
-	if _sky:
-		canvas.draw_texture(_sky, Vector2.ZERO)
-	NightSky.draw(canvas, _time, ClimbSky.stars(ClimbSky.palette(hour)))
-	for i in _clouds.size():
-		var x := fposmod(60.0 + i * 190.0 + _time * (2.0 + i), 480.0 + 120.0) - 60.0
-		var y := 30.0 + i * 34.0 + at_height * 30.0
-		canvas.draw_texture(_clouds[i], Vector2(x, y).round())
-	for layer: Dictionary in _layers:
-		canvas.draw_texture(layer.tex, Vector2(0, roundf(at_height * float(layer.sink)) - float(layer.pad)))
+	canvas.draw_set_transform(rect.position, 0.0, Vector2(rect.size.x / 480.0, rect.size.y / 270.0))
+	_draw_view(canvas, at_height, false)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
@@ -141,13 +168,16 @@ func _draw() -> void:
 	var sx := screen_size.x / 480.0 if screen_size.x > 0.0 else GRID
 	var sy := screen_size.y / 270.0 if screen_size.y > 0.0 else GRID
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, sy))
-	if _sky:
-		draw_texture(_sky, Vector2.ZERO)
-	NightSky.draw(self, _time, ClimbSky.stars(ClimbSky.palette(hour)))
-	for i in _clouds.size():
-		var x := fposmod(60.0 + i * 190.0 + _time * (2.0 + i), 480.0 + 120.0) - 60.0
-		var y := 30.0 + i * 34.0 + height * 30.0
-		draw_texture(_clouds[i], Vector2(x, y).round())
-	for layer: Dictionary in _layers:
-		draw_texture(layer.tex, Vector2(0, roundf(height * float(layer.sink)) - float(layer.pad)))
+	_draw_view(self, height, true)
 	draw_set_transform(Vector2.ZERO)
+
+
+## The sky and every layer on the 480 x 270 grid, seen from [param at_height].
+## [param trees] adds the pines at the foot of the wall.
+func _draw_view(canvas: CanvasItem, at_height: float, trees: bool) -> void:
+	if _sky:
+		canvas.draw_texture_rect(_sky, Rect2(0, SKY_TOP, 480, SKY_H), false)
+	NightSky.draw(canvas, _time, ClimbSky.stars(ClimbSky.palette(hour)))
+	for layer: Dictionary in _layers:
+		if trees or not layer.get("foreground", false):
+			canvas.draw_texture_rect(layer.tex, ClimbLandscape.layer_rect(layer, layer.size, at_height), false)

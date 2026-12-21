@@ -4,61 +4,97 @@ extends RefCounted
 ## (look_wall.gdshader). Painted once per pitch, never per frame; the light,
 ## the weather and the headlamp are all the shader's.
 ##
-## Three pictures, all over the same patch of rock (the climbable face plus
-## LookTuning's margins, so the rock carries on past the line and ends at an
-## arete on the right with the valley beyond):
-##   height  L8, full density (PX_PER_M): the rock's relief. Big granite
-##           forms from stretched noise, joints, cracks as deep as they are
-##           wide, and each hold as a real feature: an edge is a lip with a
-##           sharp drop on the side you pull from, a jug a deep scoop behind a
-##           lip, a sloper a soft bulge, a pocket a hole, a pinch a rib, a horn
-##           a knob. The shader lights the slopes, so holds read by their
-##           shadows the way real ones do, never by colour.
-##   sheets  L8, full width, half the rows: exfoliation plates the shader
-##           adds to the height (cell noise; kept apart so it stays crisp).
-##   tone    RG8, quarter density: R = how pale the stone is (stains, dikes),
-##           G = rock (255) or sky past the arete (0).
-##   marks   RGBA8, half density: R = black water streaks, G = lichen,
+## The rock is built the way Yosemite's granite is: big smooth plates where
+## sheets have peeled away, belts of broken rock between them, joints that run
+## in two directions, black and gold water stains down the face, and crystals
+## in the stone. The pictures, all over the same patch of rock (the climbable
+## face plus LookTuning's margins; the rock carries on past the line and ends
+## at an arete on the right with the valley beyond):
+##   height  L8 at DENSITY (the climber's own pixel size): what is cut into
+##           the rock or stands out from it, on a flat FLAT. Joints, cracks as
+##           deep as they are wide, ledges, and each hold as a real feature:
+##           an edge is a block with a flat top and a face, a jug has a scoop
+##           behind its lip, a sloper is a soft bulge, a pocket a hole, a pinch
+##           a rib, a horn a chiselled knob. The shader lights the slopes and
+##           throws their shadows, so holds read the way real ones do.
+##   forms   L8, coarse: the face's broad swells and hollows.
+##   plates  L8 at PX_PER_M: which exfoliation sheet each spot is on.
+##   chips   L8 at PX_PER_M: the small facets of broken rock.
+##   stains  L8, coarse and long: water streaks. mottle L8, coarse: how pale
+##           the stone is, and where it is broken.
+##   marks   RGBA8 at PX_PER_M: R = damp under cracks, G = lichen,
 ##           B = chalk on the holds people use, A = wet rock.
+##   edge    RGBAF, one texel a row of height: where the face turns the
+##           corner, where the sky starts, and the dike's middle and half
+##           width on a dike pitch (all in height pixels).
+## On snow and ice (is_ice) there are no joints, chalk or lichen: crevasses
+## open beside the line and the holds are steps kicked and cut into it.
 ## Nothing here draws from the session's random streams: each pitch seeds
 ## its own generator, so the same wall always paints the same.
 
 const T := preload("res://scripts/climb/v2/look/look_tuning.gd")
 const PPM := ClimbV2.PX_PER_M
+## Height pixels a metre: two to a wall pixel, as the climber is drawn.
+const DENSITY := PPM * 2.0
+## The height of untouched rock (0..255).
+const FLAT := 128
 
 
-## Paints [param wall]. Returns {"height", "sheets", "tone", "marks": Image, "rect":
-## Rect2 (the wall metres covered, y up: position = lower left), "arete": x of
-## the arete in metres}.
+## Snow and ice pitches are painted and lit as a glacier, not as granite.
+static func is_ice(wall: V2Wall) -> bool:
+	return wall.style in [&"snow", &"ice"]
+
+
+## Paints [param wall]. Returns the pictures named above plus "rect": Rect2
+## (the wall metres covered, y up: position = lower left) and "arete": x of
+## the arete in metres.
 static func paint(wall: V2Wall, seed_value := 0) -> Dictionary:
 	var rect := area(wall)
-	var w := int(ceil(rect.size.x * PPM))
-	var h := int(ceil(rect.size.y * PPM))
+	var w := int(ceil(rect.size.x * DENSITY))
+	var h := int(ceil(rect.size.y * DENSITY))
 	var mw := maxi(1, w / 2)
 	var mh := maxi(1, h / 2)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, wall.route_id, wall.pitch, "look"])
-	var h_data := _relief_data(w, h, wall, rng)
+	var arete := wall.size.x + T.MARGIN_RIGHT
+	# The noise pictures are engine work with their own seeds: they paint on
+	# the worker threads while this one carves the features.
+	var noises := _noise_specs(mw, mh, wall, rng)
+	var pictures: Array = []
+	pictures.resize(noises.size())
+	var group := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		pictures[i] = _noise_picture(noises[i]), noises.size(), -1, true, "climbing wall")
+	var h_data := PackedByteArray()
+	h_data.resize(w * h)
+	h_data.fill(FLAT)
 	var m_data := PackedByteArray()
 	m_data.resize(mw * mh * 4)
-	var arete := wall.size.x + T.MARGIN_RIGHT
-	_joints(h_data, w, h, rect, rng)
+	var ice := is_ice(wall)
+	if ice:
+		_crevasses(h_data, w, h, rect, wall, rng)
+	else:
+		_joints(h_data, w, h, rect, wall, rng)
 	for c in wall.cracks:
-		_crack(h_data, w, h, m_data, mw, mh, rect, c)
+		_crack(h_data, w, h, m_data, mw, mh, rect, wall, c)
 	for z in wall.zones:
 		_zone(h_data, w, h, m_data, mw, mh, rect, z, rng)
 	# A belay ledge to stand on at the foot of every pitch after the first.
 	if wall.pitch > 0 and str(wall.info.get("belay", "ledge")) != "hanging":
-		_ledge(h_data, w, h, rect, wall.start.x - 1.6, wall.start.x + 1.6, wall.start.y - 0.05, 0.3)
-	_streaks(m_data, mw, mh, rect, rng)
-	_lichen(m_data, mw, mh, rect, wall, rng)
+		_ledge(h_data, w, h, rect, wall.start.x - 1.6, wall.start.x + 1.6, wall.start.y - 0.05, rng.randi())
+	if not ice:
+		_lichen(m_data, mw, mh, rect, wall, rng)
 	for hold in wall.holds:
-		_hold(h_data, w, h, m_data, mw, mh, rect, hold)
-	var height := Image.create_from_data(w, h, false, Image.FORMAT_L8, h_data)
-	var marks := Image.create_from_data(mw, mh, false, Image.FORMAT_RGBA8, m_data)
-	var tone := _tone(w, h, rect, wall, arete, rng)
-	var sheets := _sheets(w, h, wall, rng)
-	return {"height": height, "sheets": sheets, "tone": tone, "marks": marks, "rect": rect, "arete": arete}
+		_hold(h_data, w, h, rect, hold, ice)
+		if not ice:
+			_chalk(m_data, mw, mh, rect, hold)
+	var edge := _edge(h, rect, wall, arete, rng)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	return {
+		"height": Image.create_from_data(w, h, false, Image.FORMAT_L8, h_data),
+		"marks": Image.create_from_data(mw, mh, false, Image.FORMAT_RGBA8, m_data),
+		"edge": edge, "forms": pictures[0], "plates": pictures[1], "chips": pictures[2],
+		"stains": pictures[3], "mottle": pictures[4], "rect": rect, "arete": arete,
+	}
 
 
 ## The patch of wall metres a pitch's pictures cover (lower left + size).
@@ -72,174 +108,239 @@ static func area(wall: V2Wall) -> Rect2:
 
 ## A wall spot as a pixel in a picture of [param rect] at [param density]
 ## pixels a metre (y down in the picture).
-static func to_px(p: Vector2, rect: Rect2, density := PPM) -> Vector2:
+static func to_px(p: Vector2, rect: Rect2, density := DENSITY) -> Vector2:
 	return Vector2(p.x - rect.position.x, rect.end.y - p.y) * density
 
 
-# ------------------------------------------------------------------ relief
+# ------------------------------------------------------------------- noise
 
-## Granite: broad forms stretched up and down the face (it weathers in
-## vertical flutes and sheets), on a smoother base for slabs.
-static func _relief_data(w: int, h: int, wall: V2Wall, rng: RandomNumberGenerator) -> PackedByteArray:
+## The five noise pictures: size and settings for each (see the class notes).
+static func _noise_specs(mw: int, mh: int, wall: V2Wall, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var smooth := wall.style in [&"slab", &"dike", &"snow", &"ice"]
-	var forms := FastNoiseLite.new()
-	forms.seed = rng.randi()
-	forms.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	forms.fractal_type = FastNoiseLite.FRACTAL_FBM
-	forms.fractal_octaves = 4
-	forms.fractal_gain = 0.5
-	forms.frequency = 0.02
-	# Half as many columns and a quarter as many rows, scaled before resize
-	# (linear scaling commutes with bilinear upsampling and runs 8x faster).
-	var sw := maxi(2, w / 2)
-	var sh := maxi(2, h / 4)
-	var im := forms.get_image(sw, sh, false, false, true)
-	if im.get_format() != Image.FORMAT_L8:
-		im.convert(Image.FORMAT_L8)
-	var data := im.get_data()
-	var k := 0.4 if smooth else 0.55
-	var lut := PackedByteArray()
-	lut.resize(256)
-	for i in 256:
-		lut[i] = 80 + int(i * k)
-	for i in data.size():
-		data[i] = lut[data[i]]
-	var scaled := Image.create_from_data(sw, sh, false, Image.FORMAT_L8, data)
-	scaled.resize(w, h, Image.INTERPOLATE_BILINEAR)
-	return scaled.get_data()
+	return [
+		# Swells: an eighth of the wall's pixels, squashed so they run up it.
+		{"w": mw / 8, "h": mh / 22, "seed": rng.randi(), "kind": "tile", "freq": 0.045, "octaves": 3},
+		# Sheets: metres across and taller than they are wide.
+		{"w": mw, "h": mh, "sy": 2, "seed": rng.randi(), "kind": "cells", "freq": 0.0052 if smooth else 0.0075, "warp": 38.0, "warp_freq": 0.012},
+		{"w": mw, "h": mh, "sy": 2, "seed": rng.randi(), "kind": "cells", "freq": 0.05, "warp": 16.0, "warp_freq": 0.045},
+		# Streaks: narrow across, nearly endless down.
+		{"w": mw / 2, "h": mh / 64, "seed": rng.randi(), "kind": "tile", "freq": 0.022, "octaves": 3},
+		{"w": mw / 8, "h": mh / 8, "seed": rng.randi(), "kind": "smooth", "freq": 0.028, "octaves": 3},
+	]
 
 
-## Sheets and facets: flat plates with steps between them, the way granite
-## exfoliates (the steps catch the light or throw a shadow). Half width,
-## quarter rows (stretched up the face, matching the same plate scale via
-## doubled frequency); the shader samples it linearly and adds it to height.
-static func _sheets(w: int, h: int, wall: V2Wall, rng: RandomNumberGenerator) -> Image:
-	var smooth := wall.style in [&"slab", &"dike", &"snow", &"ice"]
-	var cells := FastNoiseLite.new()
-	cells.seed = rng.randi()
-	cells.noise_type = FastNoiseLite.TYPE_CELLULAR
-	cells.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
-	cells.frequency = (0.011 if smooth else 0.015) * 2.0
-	cells.fractal_type = FastNoiseLite.FRACTAL_NONE
-	cells.domain_warp_enabled = true
-	cells.domain_warp_amplitude = 11.0
-	cells.domain_warp_frequency = 0.024
-	var im := cells.get_image(maxi(2, w / 2), maxi(2, h / 4), false, false, true)
+static func _noise_picture(spec: Dictionary) -> Image:
+	var n := FastNoiseLite.new()
+	n.seed = int(spec.seed)
+	n.frequency = float(spec.freq)
+	if spec.kind == "cells":
+		n.noise_type = FastNoiseLite.TYPE_CELLULAR
+		n.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+		n.fractal_type = FastNoiseLite.FRACTAL_NONE
+		n.domain_warp_enabled = true
+		n.domain_warp_fractal_type = FastNoiseLite.DOMAIN_WARP_FRACTAL_NONE
+		n.domain_warp_amplitude = float(spec.warp)
+		n.domain_warp_frequency = float(spec.warp_freq)
+	else:
+		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		n.fractal_octaves = int(spec.octaves)
+	var w := maxi(4, int(spec.w))
+	var h := maxi(4, int(spec.h) / int(spec.get("sy", 1)))
+	var im := n.get_seamless_image(w, h, false, false, 0.15, true) if spec.kind == "tile" else n.get_image(w, h, false, false, true)
 	if im.get_format() != Image.FORMAT_L8:
 		im.convert(Image.FORMAT_L8)
 	return im
 
 
-## Joints: long thin grooves wandering up the margins and across the face,
-## the seams granite breaks along.
-static func _joints(h_data: PackedByteArray, w: int, h: int, rect: Rect2, rng: RandomNumberGenerator) -> void:
-	var count := 2 + int(rect.size.y / 14.0)
-	var d14 := roundi(-0.14 * 255.0)
-	var d05 := roundi(-0.05 * 255.0)
-	var rx := rect.position.x
-	var ry_end := rect.end.y
-	var inv_ppm := 1.0 / PPM
+# ------------------------------------------------------------------ relief
+
+## Adds [param v] to the height at ([param x], [param y]) if it's in the picture.
+static func _add(h_data: PackedByteArray, w: int, h: int, x: int, y: int, v: int) -> void:
+	if x >= 0 and y >= 0 and x < w and y < h:
+		var i := y * w + x
+		h_data[i] = clampi(h_data[i] + v, 0, 255)
+
+
+## Joints: the seams granite breaks along. Every wall has two sets, one
+## steep and one lying across it, so its joints run parallel in straight
+## lengths and turn corners onto each other. Some are a step where a sheet
+## has gone: proud on one side, fading back into the face.
+static func _joints(h_data: PackedByteArray, w: int, h: int, rect: Rect2, wall: V2Wall, rng: RandomNumberGenerator) -> void:
+	var steep := rng.randf_range(-0.22, 0.22)
+	var flat := rng.randf_range(-0.45, 0.45)
+	var sets: Array[Vector2] = [Vector2(steep, -1.0).normalized(), Vector2(1.0, flat).normalized()]
+	var smooth := wall.style in [&"slab", &"dike"]
+	var count := int(rect.size.y / (5.5 if smooth else 3.2))
 	for j in count:
-		var x := rng.randf_range(rx + 0.5, rect.end.x - 1.5)
-		var y := rng.randf_range(rect.position.y, ry_end - 4.0)
-		var length := rng.randf_range(3.0, 12.0)
-		var lean := rng.randf_range(-0.25, 0.25)
-		# A third of them run across, the way sheets peel.
-		var across := rng.randf() < 0.3
-		var px_m := x
-		var py_m := y
-		var walked := 0.0
-		while walked < length:
-			var dir := Vector2(1.0, lean).normalized() if across else Vector2(lean, 1.0).normalized()
-			lean = clampf(lean + rng.randf_range(-0.08, 0.08), -0.4, 0.4)
-			var qx := int((px_m - rx) * PPM)
-			var qy := int((ry_end - py_m) * PPM)
-			if qy >= 0 and qy < h:
-				var row := qy * w
-				if qx >= 0 and qx < w:
-					h_data[row + qx] = clampi(h_data[row + qx] + d14, 0, 255)
-				var qx1 := qx + 1
-				if qx1 >= 0 and qx1 < w:
-					h_data[row + qx1] = clampi(h_data[row + qx1] + d05, 0, 255)
-			px_m += dir.x * inv_ppm
-			py_m += dir.y * inv_ppm
-			walked += inv_ppm
+		var p := Vector2(rng.randf_range(0.0, w), rng.randf_range(0.0, h))
+		var which := 0 if rng.randf() < 0.65 else 1
+		var steps := rng.randi_range(2, 5)
+		var step := rng.randf() < 0.45
+		var depth := rng.randi_range(34, 74)
+		for s in steps:
+			var dir := (sets[which] + Vector2(rng.randf_range(-0.07, 0.07), rng.randf_range(-0.07, 0.07))).normalized()
+			var length := rng.randf_range(90.0, 330.0) if which == 0 else rng.randf_range(40.0, 170.0)
+			var side := Vector2(-dir.y, dir.x)
+			if side.y > 0.0:
+				side = -side
+			var n := int(length)
+			for k in n:
+				# Thin at the first and last ends, deep between.
+				var f := 1.0
+				if s == 0:
+					f = minf(1.0, k / 60.0)
+				if s == steps - 1:
+					f = minf(f, (n - k) / 60.0)
+				var d := int(depth * f)
+				var x := int(p.x)
+				var y := int(p.y)
+				_add(h_data, w, h, x, y, -d)
+				if f > 0.6:
+					_add(h_data, w, h, int(p.x + side.x * 1.5), int(p.y + side.y * 1.5), -d / 3)
+				if step:
+					for q in range(2, 12):
+						_add(h_data, w, h, int(p.x + side.x * q), int(p.y + side.y * q), int((12 - q) * 2.6 * f))
+				p += dir
+			if rng.randf() < 0.6:
+				which = 1 - which
 
 
-## A crack: a dark core as wide as the crack is (Camalot scale -> pixels),
-## lips either side, narrower just under each constriction, soft and wide
-## where it flares. Damp below, so a faint dark streak runs down from it.
-static func _crack(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, c: V2Crack) -> void:
+## Crevasses: long blue slots lying across the glacier either side of the
+## line, never under the holds, each with a soft snow lip along its top.
+static func _crevasses(h_data: PackedByteArray, w: int, h: int, rect: Rect2, wall: V2Wall, rng: RandomNumberGenerator) -> void:
+	var y := rng.randf_range(1.0, 2.5)
+	while y < rect.size.y - 1.0:
+		var at := rect.position.y + y
+		# How far the line spreads at this height.
+		var lo := wall.start.x
+		var hi := wall.start.x
+		for hold in wall.holds:
+			if absf(hold.pos.y - at) < 1.2:
+				lo = minf(lo, hold.pos.x)
+				hi = maxf(hi, hold.pos.x)
+		var length := rng.randf_range(2.2, 5.5)
+		var gap := rng.randf_range(0.5, 1.4)
+		var x0 := lo - gap - length if rng.randf() < 0.6 else hi + gap
+		var open := rng.randf_range(0.05, 0.17) * DENSITY
+		var sag := rng.randf_range(-0.5, 0.5)
+		var a := to_px(Vector2(x0, at), rect)
+		var n := int(length * DENSITY)
+		var bend := rng.randf_range(0.0, TAU)
+		for i in n:
+			var f := float(i) / n
+			var half := open * pow(sin(PI * f), 0.7) * (0.8 + 0.2 * sin(f * 23.0 + bend))
+			var mid := a.y + sin(f * 3.0 + bend) * 14.0 + sag * i * 0.12 + sin(f * 31.0 + bend) * 1.6
+			var x := int(a.x) + i
+			if x < 0 or x >= w:
+				continue
+			var top := int(mid - half)
+			var bottom := int(mid + half)
+			for q in range(top - 9, bottom + 1):
+				if q < 0 or q >= h:
+					continue
+				var idx := q * w + x
+				if q < top:
+					h_data[idx] = clampi(h_data[idx] + (q - top + 9) * 5, 0, 255)
+				else:
+					# Deepest under the upper lip, up a pale wall to the lower one.
+					var g := float(q - top) / maxf(bottom - top, 1.0)
+					h_data[idx] = int(lerpf(6.0, 92.0, g * g))
+		y += rng.randf_range(1.6, 4.0)
+
+
+## A crack: a dark core as wide as the crack is (Camalot scale -> pixels)
+## between walls that catch the light, narrower just under each constriction,
+## soft and wide where it flares, thinning to nothing at its ends. Its sides
+## run in short straight lengths with chipped lips, as broken rock does. Damp
+## below, so a faint dark streak runs down from it.
+static func _crack(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, wall: V2Wall, c: V2Crack) -> void:
 	if c.points.size() < 2:
 		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([wall.route_id, wall.pitch, c.id, "crack"])
 	var pinch := {}
 	for i in c.constrictions:
 		pinch[i] = true
-	var half_ppm := PPM * 0.5
-	var rx := rect.position.x
-	var ry_end := rect.end.y
-	var lip_pos := roundi(0.07 * 255.0)
-	var lip_neg := roundi(0.03 * 255.0)
-	var damp_add := roundi(0.18 * 255.0)
+	var total := c.length() * DENSITY
+	var run := 0.0
+	var off := 0.0
+	var off_from := 0.0
+	var off_to := rng.randf_range(-2.5, 2.5)
+	var off_len := 24.0
+	var off_at := 0.0
+	var chip_l := 0.0
+	var chip_r := 0.0
 	for i in c.points.size() - 1:
-		var a := c.points[i]
-		var b := c.points[i + 1]
-		var qa := to_px(a, rect)
-		var qb := to_px(b, rect)
-		var seg_px := qb - qa
-		var seg_len := seg_px.length()
-		var tang := seg_px / seg_len if seg_len > 0.01 else Vector2(0, -1)
+		var qa := to_px(c.points[i], rect)
+		var qb := to_px(c.points[i + 1], rect)
+		var seg := qb - qa
+		var seg_len := seg.length()
+		if seg_len < 0.01:
+			continue
+		var tang := seg / seg_len
 		var perp := Vector2(-tang.y, tang.x)
 		if perp.x < -0.01 or (absf(perp.x) <= 0.01 and perp.y < 0.0):
 			perp = -perp
-		var steps := maxi(1, int(ceil(seg_len * 1.25)))
-		var inv_steps := 1.0 / float(steps)
+		var straight := absf(perp.x) > 0.98 or absf(perp.y) > 0.98
+		var steps := maxi(1, int(ceil(seg_len * (1.0 if straight else 1.3))))
+		var stride := seg_len / steps
 		var w0: float = c.widths[i]
 		var w1: float = c.widths[mini(i + 1, c.widths.size() - 1)]
 		var has_pinch: bool = pinch.has(i + 1)
-		var flare_px := c.flare * 3.0
+		var flare_px := c.flare * 6.0
 		var inv_flare := 1.0 / maxf(flare_px, 0.01)
-		var step_px := 1.0 if (absf(perp.x) > 0.98 or absf(perp.y) > 0.98) else 0.7
+		var step_px := 1.0 if straight else 0.7
 		for s in steps + 1:
-			var f := float(s) * inv_steps
+			var f := float(s) / steps
 			var width := lerpf(w0, w1, f)
 			# The crack narrows just under a constriction (where a nut seats).
 			if has_pinch and f > 0.7:
 				width *= lerpf(1.0, 0.55, (f - 0.7) / 0.3)
-			var half := (T.CRACK_PX_MIN + maxf(width, 0.0) * T.CRACK_PX_PER) * 0.5
-			var q := qa.lerp(qb, f)
-			# Real cracks wander a pixel or so either way perpendicular to the seam.
-			var phase := q.y * 0.11 + q.x * 0.07
-			var wander := sin(phase + i) * 0.8 + sin(phase * 3.36) * 0.5
-			var center := q + perp * wander
-			var reach := half + flare_px + 2.0
+			# Short straight lengths, a little out of line with each other.
+			off_at += stride
+			if off_at >= off_len:
+				off_at = 0.0
+				off_from = off_to
+				off_to = rng.randf_range(-2.5, 2.5)
+				off_len = rng.randf_range(10.0, 46.0)
+				chip_l = 3.0 if rng.randf() < 0.22 else 0.0
+				chip_r = 3.0 if rng.randf() < 0.22 else 0.0
+			off = lerpf(off_from, off_to, off_at / off_len)
+			var here := run + seg_len * f
+			var ends := clampf(minf(here, total - here) / 44.0, 0.0, 1.0)
+			var half := maxf((T.CRACK_PX_MIN + maxf(width, 0.0) * T.CRACK_PX_PER) * ends, 0.6)
+			var centre := qa.lerp(qb, f) + perp * off
+			var reach := half + flare_px + 4.0
 			var n_off := int(ceil(reach / step_px))
-			var core_val := clampi(roundi((0.08 + 0.1 * (1.0 - clampf(width / 7.0, 0.0, 1.0))) * 255.0), 0, 255)
+			var core := 18.0 + 40.0 * (1.0 - clampf(width / 5.0, 0.0, 1.0))
+			core = lerpf(100.0, core, ends)
 			for k in range(-n_off, n_off + 1):
-				var signed_d := float(k) * step_px
-				var d := absf(signed_d)
-				if d > reach + 0.5:
-					continue
-				var x := roundi(center.x + perp.x * signed_d)
-				var y := roundi(center.y + perp.y * signed_d)
+				var side := k * step_px
+				var d := absf(side)
+				var lip := half + (chip_l if side < 0.0 else chip_r) * ends
+				var x := roundi(centre.x + perp.x * side)
+				var y := roundi(centre.y + perp.y * side)
 				if x < 0 or y < 0 or x >= w or y >= h:
 					continue
 				var idx := y * w + x
 				if d <= half:
-					# The deep inside: darker the wider it is.
-					if core_val < h_data[idx]:
-						h_data[idx] = core_val
-				elif d <= half + flare_px:
-					var dv := roundi(-0.18 * (1.0 - (d - half) * inv_flare) * 255.0)
-					h_data[idx] = clampi(h_data[idx] + dv, 0, 255)
-				elif d <= reach:
-					# Lips: proud on the sunny side, dipping off on the other.
-					h_data[idx] = clampi(h_data[idx] + (lip_pos if signed_d < 0.0 else lip_neg), 0, 255)
-			var mx := int((lerpf(a.x, b.x, f) - rx) * half_ppm)
-			var my := int((ry_end - lerpf(a.y, b.y, f)) * half_ppm) + 1
-			if mx >= 0 and my >= 0 and mx < mw and my < mh:
-				var mi := (my * mw + mx) * 4
-				m_data[mi] = mini(m_data[mi] + damp_add, 255)
+					var g := d / half
+					var v := int(lerpf(core, 104.0, g * g * g))
+					if v < h_data[idx]:
+						h_data[idx] = v
+				elif d <= lip:
+					h_data[idx] = mini(h_data[idx], 92)
+				elif d <= lip + flare_px:
+					h_data[idx] = mini(h_data[idx], int(lerpf(82.0, 128.0, (d - lip) * inv_flare)))
+				elif d <= lip + flare_px + 3.0 and h_data[idx] < 150:
+					h_data[idx] = mini(h_data[idx] + 6, 255)
+			var mx := int(centre.x * 0.5)
+			var my := int(centre.y * 0.5) + 1
+			if mx > 0 and my >= 0 and mx < mw - 1 and my < mh:
+				for q: int in [-1, 0, 1]:
+					var mi := (my * mw + mx + q) * 4
+					m_data[mi] = mini(m_data[mi] + 50, 160)
+		run += seg_len
 
 
 ## Zones the rock shows: ledges stand out with a flat top, wet streaks seep
@@ -247,339 +348,366 @@ static func _crack(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteAr
 static func _zone(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, z: V2Zone, rng: RandomNumberGenerator) -> void:
 	match z.kind:
 		&"ledge", &"bivy":
-			var y := z.rect.end.y if z.rect.size.y <= 0.4 else z.rect.position.y + (0.3 if z.id == "belay_ledge" else 0.2)
-			_ledge(h_data, w, h, rect, z.rect.position.x, z.rect.end.x, y, 0.26)
+			_ledge(h_data, w, h, rect, z.rect.position.x, z.rect.end.x, ledge_y(z), rng.randi())
 		&"wet":
-			var half_ppm := PPM * 0.5
-			var dy_step := 1.0 / half_ppm
-			var rx := rect.position.x
-			var ry_end := rect.end.y
+			var dy_step := 1.0 / PPM
 			var x := z.rect.position.x
 			while x < z.rect.end.x:
 				var reach := z.rect.size.y * rng.randf_range(0.6, 1.4)
-				var wide := rng.randf_range(0.08, 0.3)
-				var half_dx := int(wide * half_ppm)
-				var qx := int((x - rx) * half_ppm)
+				var half_dx := int(rng.randf_range(0.04, 0.16) * PPM)
 				var y := z.rect.end.y
-				var y_min := z.rect.end.y - reach
-				var inv_reach := 1.0 / reach
-				while y > y_min:
-					var f := (z.rect.end.y - y) * inv_reach
-					var one_m_f := 1.0 - f
-					var add_a := roundi(0.5 * one_m_f * 255.0)
-					var add_r := roundi(0.12 * one_m_f * 255.0)
-					var qy := int((ry_end - y) * half_ppm)
+				while y > z.rect.end.y - reach:
+					var left := 1.0 - (z.rect.end.y - y) / reach
+					var q := to_px(Vector2(x, y), rect, PPM)
+					var qy := int(q.y)
 					if qy >= 0 and qy < mh:
-						var row := qy * mw
-						var x_lo := maxi(0, qx - half_dx)
-						var x_hi := mini(mw - 1, qx + half_dx)
-						for mx in range(x_lo, x_hi + 1):
-							var mi := (row + mx) * 4
-							m_data[mi] = mini(m_data[mi] + add_r, 255)
-							m_data[mi + 3] = mini(m_data[mi + 3] + add_a, 255)
+						for mx in range(maxi(0, int(q.x) - half_dx), mini(mw - 1, int(q.x) + half_dx) + 1):
+							var mi := (qy * mw + mx) * 4
+							m_data[mi] = mini(m_data[mi] + int(30 * left), 255)
+							m_data[mi + 3] = mini(m_data[mi + 3] + int(140 * left), 255)
 					y -= dy_step
 				x += rng.randf_range(0.15, 0.5)
 
 
-## A ledge: a shelf with a flat top and a dark drop under its lip.
-static func _ledge(h_data: PackedByteArray, w: int, h: int, rect: Rect2, x0: float, x1: float, y: float, amount: float) -> void:
+## The height (wall metres) of the top of a ledge zone.
+static func ledge_y(z: V2Zone) -> float:
+	return z.rect.end.y if z.rect.size.y <= 0.4 else z.rect.position.y + (0.3 if z.id == "belay_ledge" else 0.2)
+
+
+## A ledge: a shelf whose top runs back flat into the light, over a broken
+## front face, with a dark drop under it.
+static func _ledge(h_data: PackedByteArray, w: int, h: int, rect: Rect2, x0: float, x1: float, y: float, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
 	var a := to_px(Vector2(x0, y), rect)
 	var b := to_px(Vector2(x1, y), rect)
-	var ay := int(a.y)
-	var x_lo := maxi(0, int(a.x))
-	var x_hi := mini(w - 1, int(b.x))
-	for x in range(x_lo, x_hi + 1):
-		var edge := minf(x - a.x, b.x - x)
-		var fade := clampf(edge / 6.0, 0.0, 1.0)
-		var af := amount * fade
-		for dy in range(-6, 3):
+	var face := rng.randi_range(11, 17)
+	var lip := 0
+	var next := 0
+	for x in range(int(a.x), int(b.x) + 1):
+		if x >= next:
+			next = x + rng.randi_range(9, 44)
+			face = clampi(face + rng.randi_range(-4, 4), 7, 20)
+			lip = rng.randi_range(-1, 2)
+		if x < 0 or x >= w:
+			continue
+		var out := clampf(minf(x - a.x, b.x - x) / 16.0, 0.0, 1.0)
+		var back := int(12.0 * out)
+		var drop := int(face * out)
+		var ay := int(a.y) + lip
+		for dy in range(-back, drop + 3):
 			var py := ay + dy
 			if py < 0 or py >= h:
 				continue
-			# The top runs back flat; under the lip it drops away.
-			var v := af * (1.0 if dy <= 0 else (1.0 - dy / 3.0))
-			if dy == 2:
-				v -= 0.12 * fade
+			var v: float
+			if dy <= 0:
+				v = 96.0 * (1.0 + float(dy) / maxf(back, 1.0))
+			elif dy <= drop:
+				v = 96.0 - 1.6 * dy
+			else:
+				v = -46.0
 			var idx := py * w + x
-			h_data[idx] = clampi(h_data[idx] + roundi(v * 255.0), 0, 255)
+			h_data[idx] = clampi(maxi(h_data[idx], 110) + int(v * out), 0, 255)
 
 
-## Yosemite's black water streaks: dark stripes down from the top where
-## winter melt runs, some long, some short.
-static func _streaks(m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, rng: RandomNumberGenerator) -> void:
-	var count := rng.randi_range(2, 4)
-	var half_ppm := PPM * 0.5
-	var dy_step := 1.0 / half_ppm
-	var rx := rect.position.x
-	var ry_end := rect.end.y
-	for s in count:
-		var x := rng.randf_range(rx + 0.5, rect.end.x - 1.5)
-		var wide := rng.randf_range(0.4, 1.2)
-		var reach := rect.size.y * rng.randf_range(0.3, 0.8)
-		var y := ry_end
-		var y_min := ry_end - reach
-		var inv_reach := 1.0 / reach
-		var drift := 0.0
-		while y > y_min:
-			var f := (ry_end - y) * inv_reach
-			drift += rng.randf_range(-0.01, 0.01)
-			var qx := int((x + drift - rx) * half_ppm)
-			var qy := int((ry_end - y) * half_ppm)
-			var half := int(wide * PPM * 0.25 * (1.0 - f * 0.5))
-			var inv_half := 1.0 / float(maxi(half, 1))
-			var base_strength := 0.5 * (1.0 - f) * 255.0
-			var valid_y := qy >= 0 and qy < mh
-			var row := qy * mw
-			for dx in range(-half, half + 1):
-				var jitter := rng.randf_range(0.7, 1.0)
-				if not valid_y:
-					continue
-				var mx := qx + dx
-				if mx < 0 or mx >= mw:
-					continue
-				var edge := 1.0 - absf(float(dx)) * inv_half
-				var mi := (row + mx) * 4
-				m_data[mi] = mini(m_data[mi] + roundi(base_strength * edge * jitter), 255)
-			y -= dy_step
-
-
-## Lichen: a few patches, thickest off the line where nobody's hands go.
+## Lichen: crusts of it, thickest off the line where nobody's hands go.
 static func _lichen(m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, wall: V2Wall, rng: RandomNumberGenerator) -> void:
-	var count := int(rect.size.y * 1.2)
-	var half_ppm := PPM * 0.5
-	var add_g := roundi(0.7 * 255.0)
-	for i in count:
+	for i in int(rect.size.y * 0.9):
 		var x := rng.randf_range(rect.position.x, rect.end.x - 1.0)
 		# Off the climbable face mostly.
-		if x > 0.3 and x < wall.size.x - 0.3 and rng.randf() < 0.75:
+		if x > 0.3 and x < wall.size.x - 0.3 and rng.randf() < 0.8:
 			continue
-		var y := rng.randf_range(rect.position.y, rect.end.y)
-		var r := rng.randf_range(0.08, 0.3) * half_ppm
-		var inv_r := 1.0 / r
-		var c := to_px(Vector2(x, y), rect, half_ppm)
-		var cx := int(c.x)
-		var cy := int(c.y)
-		var ri := int(r)
-		for dy in range(-ri, ri + 1):
-			var my := cy + dy
-			var dy14 := float(dy) * 1.4
-			var dy_sq := dy14 * dy14
-			var valid_y := my >= 0 and my < mh
-			var row := my * mw
-			for dx in range(-ri, ri + 1):
-				var d := sqrt(float(dx * dx) + dy_sq) * inv_r
-				if d < 1.0 and rng.randf() < 1.0 - d * 0.6:
-					if valid_y:
-						var mx := cx + dx
-						if mx >= 0 and mx < mw:
-							var mi := (row + mx) * 4 + 1
-							m_data[mi] = mini(m_data[mi] + add_g, 255)
+		var c := to_px(Vector2(x, rng.randf_range(rect.position.y, rect.end.y)), rect, PPM)
+		# A colony: a few round crusts of different sizes, close together.
+		for k in rng.randi_range(2, 7):
+			var r := rng.randf_range(1.5, 7.0)
+			var at := c + Vector2(rng.randf_range(-14, 14), rng.randf_range(-16, 16))
+			var ri := int(r) + 1
+			for dy in range(-ri, ri + 1):
+				var my := int(at.y) + dy
+				if my < 0 or my >= mh:
+					continue
+				for dx in range(-ri, ri + 1):
+					var mx := int(at.x) + dx
+					var d := sqrt(float(dx * dx + dy * dy)) / r
+					if d < 1.0 and mx >= 0 and mx < mw:
+						var mi := (my * mw + mx) * 4 + 1
+						m_data[mi] = maxi(m_data[mi], int(lerpf(230.0, 90.0, d)))
 
 
 # ------------------------------------------------------------------ holds
 
+## Shapes a hold can take: a block with a flat top and a face, a chiselled
+## knob, a hole, or a step cut into snow.
+enum Shape { BLOCK, KNOB, HOLE, STEP }
+
+
 ## A hold, as rock. Its lip runs across its pull, its sharp drop and shadow
-## are on the side you pull from, its size sets how big and deep it is.
-## Hand holds people use carry chalk.
-static func _hold(h_data: PackedByteArray, w: int, h: int, m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, hold: V2Hold) -> void:
-	var half_ppm := PPM * 0.5
+## are on the side you pull from, its size sets how big and deep it is. On
+## [param ice] it's a step kicked in the snow or a bulge of clear ice.
+static func _hold(h_data: PackedByteArray, w: int, h: int, rect: Rect2, hold: V2Hold, ice := false) -> void:
 	if hold.kind == &"jam":
-		if hold.hand and not hold.has_tag("hidden") and not hold.has_tag("anchor"):
-			var chalk := (0.55 if hold.has_tag("chalked") else 0.32) * 255.0
-			var mc := to_px(hold.pos, rect, half_ppm)
-			var mcx := int(mc.x)
-			var mcy := int(mc.y)
-			for side: int in [-1, 1]:
-				var x2 := mcx + side * 2
-				var x3 := mcx + side * 3
-				var ok2 := x2 >= 0 and x2 < mw
-				var ok3 := x3 >= 0 and x3 < mw
-				for dy in range(-3, 4):
-					var my := mcy + dy
-					if my < 0 or my >= mh:
-						continue
-					var f := 1.0 - absf(float(dy)) * 0.25
-					var row := my * mw
-					if ok2:
-						var mi2 := (row + x2) * 4 + 2
-						m_data[mi2] = mini(m_data[mi2] + roundi(chalk * f), 255)
-					if ok3:
-						var mi3 := (row + x3) * 4 + 2
-						m_data[mi3] = mini(m_data[mi3] + roundi(chalk * 0.55 * f), 255)
 		return
-	var c := to_px(hold.pos, rect)
-	var cx := int(c.x)
-	var cy := int(c.y)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([hold.id, hold.pos])
 	# "Up" for the hold: away from the pull, in picture pixels (y down).
 	var pull := hold.pull.normalized() if hold.pull.length_squared() > 0.0001 else Vector2(0, -1)
-	var up_x := -pull.x
-	var up_y := pull.y
-	var along_x := up_y
-	var along_y := -up_x
+	var up := Vector2(-pull.x, pull.y)
+	var along := Vector2(up.y, -up.x)
 	var s := clampf(hold.size, 0.0, 1.0)
-	var kind := hold.kind if hold.hand else &"chip"
-	# Shape parameters inline (avoids per-hold Dictionary allocation & per-pixel dict lookup).
-	# mode: 0 = lip, 1 = round, 2 = hole, 3 = rib
-	var half_len := 5.5 + s * 5.0
-	var height_val := 0.24 + s * 0.08
-	var depth := 2.8
+	var kind: StringName = hold.kind if hold.hand else &"chip"
+	var shape := Shape.BLOCK
+	# Half its length; how far its top runs back; how tall its face is; how far
+	# it stands out; and how deep the scoop behind its lip is.
+	var half_len := 12.0 + s * 11.0
+	var top := 6.0
+	var face := 6.0
+	var out := 78.0
 	var scoop := 0.0
-	var mode := 0
 	match kind:
 		&"jug":
-			half_len = 7.0 + s * 6.0; height_val = 0.34 + s * 0.1; depth = 4.0; scoop = 0.22
-		&"edge":
-			half_len = 6.0 + s * 6.0; height_val = 0.22 + s * 0.08; depth = 2.5
+			half_len = 15.0 + s * 12.0; top = 11.0; face = 9.0 + s * 3.0; out = 100.0; scoop = 105.0
+		&"edge", &"undercling":
+			half_len = 13.0 + s * 12.0; top = 5.0 + s * 3.0; face = 5.0 + s * 3.0; out = 80.0
 		&"crimp":
-			half_len = 4.5 + s * 3.5; height_val = 0.24 + s * 0.08; depth = 2.0
-		&"sloper":
-			half_len = 7.0 + s * 5.0; height_val = 0.18 + s * 0.06; depth = 7.0; mode = 1
-		&"pinch":
-			half_len = 3.2 + s * 1.0; height_val = 0.34 + s * 0.08; depth = 6.5 + s * 4.0; mode = 3
+			half_len = 10.0 + s * 7.0; top = 4.0; face = 3.5; out = 66.0
 		&"sidepull", &"gaston":
-			half_len = 5.5 + s * 5.0; height_val = 0.30 + s * 0.1; depth = 3.2
-		&"pocket":
-			half_len = 3.0 + s * 3.0; height_val = -0.4; depth = 3.0 + s * 2.0; mode = 2
-		&"horn":
-			half_len = 4.0 + s * 3.0; height_val = 0.42; depth = 5.0 + s * 3.0; mode = 1
+			half_len = 13.0 + s * 10.0; top = 6.0; face = 6.0 + s * 2.0; out = 84.0
 		&"stance":
-			half_len = 16.0 + s * 18.0; height_val = 0.3; depth = 5.0
+			half_len = 32.0 + s * 34.0; top = 10.0; face = 10.0; out = 88.0
 		&"chip":
-			half_len = 2.5 + s * 3.0; height_val = 0.12; depth = 1.5
-	var r := int(ceil(maxf(half_len, depth) + 3.0))
-	var inv_half := 1.0 / half_len
-	var inv_depth := 1.0 / depth
-	var dy_lo := maxi(-r, -cy)
-	var dy_hi := mini(r, h - 1 - cy)
-	var dx_lo := maxi(-r, -cx)
-	var dx_hi := mini(r, w - 1 - cx)
-	var scoop_k := PI / (depth + 1.0)
-	for dy in range(dy_lo, dy_hi + 1):
-		var row := (cy + dy) * w
-		var dy_f := float(dy)
-		var u_base := dy_f * along_y
-		var v_base := dy_f * up_y
-		for dx in range(dx_lo, dx_hi + 1):
-			var dx_f := float(dx)
-			var u := dx_f * along_x + u_base
-			var v := dx_f * up_x + v_base
+			half_len = 5.0 + s * 5.0; top = 3.0; face = 2.5; out = 46.0
+		&"sloper":
+			shape = Shape.KNOB; half_len = 16.0 + s * 10.0; top = 13.0 + s * 4.0; out = 84.0
+		&"horn":
+			shape = Shape.KNOB; half_len = 9.0 + s * 6.0; top = 11.0 + s * 6.0; out = 112.0
+		&"pinch":
+			shape = Shape.KNOB; half_len = 7.0 + s * 2.0; top = 15.0 + s * 8.0; out = 92.0
+		&"pocket":
+			shape = Shape.HOLE; half_len = 7.0 + s * 6.0; top = 6.0 + s * 4.0
+	if ice and shape != Shape.KNOB:
+		shape = Shape.STEP
+	var c := to_px(hold.pos, rect)
+	if shape == Shape.KNOB or shape == Shape.HOLE:
+		_knob(h_data, w, h, c, along, up, half_len, top, out if shape == Shape.KNOB else -104.0, kind == &"sloper" or ice, rng)
+		return
+	if shape == Shape.STEP:
+		_step(h_data, w, h, c, along, up, half_len * (1.0 if kind != &"chip" else 1.5), 9.0 + s * 5.0 if kind != &"chip" else 5.0, rng)
+		return
+	# Its front edge is broken into a few straight lengths, and its ends
+	# taper off into the seam it grew from.
+	var n := 7
+	var jag := PackedFloat32Array()
+	var thick := PackedFloat32Array()
+	var lean := rng.randf_range(-0.09, 0.09)
+	for i in n + 1:
+		jag.append(rng.randf_range(-1.5, 1.5) * (0.5 if kind == &"crimp" or kind == &"chip" else 1.0))
+		thick.append(rng.randf_range(0.65, 1.25))
+	var seam := half_len * rng.randf_range(1.15, 1.7) if kind != &"chip" else half_len
+	var end_l := rng.randf_range(0.12, 0.45)
+	var end_r := rng.randf_range(0.12, 0.45)
+	# A slanting hold is walked in finer steps, so rounding leaves no gaps.
+	var fine := 1.0 if minf(absf(up.x), absf(up.y)) < 0.02 else 0.62
+	for ui in range(-int(seam / fine), int(seam / fine) + 1):
+		var u := ui * fine
+		var t := clampf((u / half_len + 1.0) * 0.5, 0.0, 1.0)
+		var at := t * n
+		var j := mini(int(at), n - 1)
+		var front := lerpf(jag[j], jag[j + 1], at - j) + u * lean
+		if absf(u) > half_len:
+			# The seam it grew from.
+			var fade := 1.0 - (absf(u) - half_len) / maxf(seam - half_len, 1.0)
+			var q := c + along * u + up * front
+			_add(h_data, w, h, roundi(q.x), roundi(q.y), -int(50.0 * fade * fine))
+			continue
+		var taper := clampf(t / end_l, 0.0, 1.0) * clampf((1.0 - t) / end_r, 0.0, 1.0)
+		taper = sqrt(taper)
+		var th := thick[j]
+		var f_len := maxf(face * th * taper, 1.0)
+		var t_len := maxf(top * (0.55 + 0.45 * taper), 2.0)
+		var lift := out * (0.45 + 0.55 * taper)
+		for vi in range(-int((f_len + 3.0) / fine), int((t_len + 3.0) / fine) + 1):
+			var v := vi * fine
 			var amount := 0.0
-			if mode == 0:
-				var end := clampf((half_len - absf(u)) * 0.5, 0.0, 1.0)
-				if end > 0.0:
-					if v < 0.0:
-						if v > -1.5:
-							amount = height_val * (1.0 + v / 1.5)
-					elif v <= depth:
-						amount = height_val * (1.0 - v * inv_depth * 0.6)
-					elif v <= depth + 2.0:
-						amount = height_val * 0.4 * (1.0 - (v - depth) * 0.5)
-					if scoop > 0.0 and v > 1.0 and v < depth + 2.0:
-						amount -= scoop * sin(scoop_k * (v - 1.0))
-					amount *= end
-			elif mode == 1:
-				var ux := u * inv_half
-				var vy := v * inv_depth
-				var d2 := ux * ux + vy * vy
-				if d2 < 1.0:
-					var dome := height_val * (1.0 - d2)
-					amount = dome if v >= 0.0 else dome * (1.0 - absf(v) * inv_depth * 0.4)
-			elif mode == 2:
-				var d := sqrt(u * u + v * v) * inv_half
-				if d < 1.0:
-					amount = height_val * (1.0 - d * d)
-				elif d < 1.4 and v > 0.0:
-					amount = 0.08 * (1.0 - (d - 1.0) * 2.5)
+			if v < -f_len:
+				# Undercut: the dark line beneath it.
+				amount = -34.0 * taper
+			elif v < 0.0:
+				# The face, a touch proud at the lip.
+				amount = lift * (0.86 + 0.14 * (1.0 + v / f_len))
+			elif scoop > 0.0 and v >= 3.0:
+				# A jug: dark behind the lip, back up to the wall.
+				var g := (v - 3.0) / (t_len + 1.0)
+				amount = lift * 0.25 * (1.0 - g) - scoop * sin(PI * clampf(g, 0.0, 1.0)) * taper
+			elif v <= t_len:
+				amount = lift * (1.0 - v / (t_len + 1.0))
+			if amount == 0.0:
+				continue
+			var q := c + along * u + up * (v + front)
+			var x := roundi(q.x)
+			var y := roundi(q.y)
+			if x < 0 or y < 0 or x >= w or y >= h:
+				continue
+			# Set, don't add, so a slanting hold's rounding can't pile up.
+			h_data[y * w + x] = clampi(FLAT + int(amount), 0, 255)
+
+
+## A chiselled knob (or, with a negative [param out], a hole): a many-sided
+## block with flat bevels round a flat middle. [param soft] ones are domes.
+static func _knob(h_data: PackedByteArray, w: int, h: int, c: Vector2, along: Vector2, up: Vector2, rx: float, ry: float, out: float, soft: bool, rng: RandomNumberGenerator) -> void:
+	var sides := rng.randi_range(6, 8)
+	var normals: Array[Vector2] = []
+	var turn := rng.randf_range(0.0, TAU)
+	for i in sides:
+		var ang := turn + TAU * (i + rng.randf_range(-0.3, 0.3)) / sides
+		normals.append(Vector2(cos(ang), sin(ang)) / rng.randf_range(0.8, 1.02))
+	var r := int(ceil(maxf(rx, ry))) + 2
+	for dy in range(-r, r + 1):
+		var y := int(c.y) + dy
+		if y < 0 or y >= h:
+			continue
+		for dx in range(-r, r + 1):
+			var x := int(c.x) + dx
+			if x < 0 or x >= w:
+				continue
+			var p := Vector2((dx * along.x + dy * along.y) / rx, (dx * up.x + dy * up.y) / ry)
+			var len2 := p.length_squared()
+			if len2 > 1.7:
+				continue
+			var d := 0.0
+			for nrm in normals:
+				d = maxf(d, p.dot(nrm))
+			if d >= 1.0:
+				continue
+			var k := 1.0 - lerpf(d * d, len2, 0.5) if soft else minf((1.0 - d) * 1.9, 1.0)
+			var idx := y * w + x
+			h_data[idx] = clampi(FLAT + int(out * maxf(k, 0.0)), 0, 255)
+
+
+## A step kicked or cut into snow and ice: a hollow with a flat floor to
+## stand or pull on, a dark back wall, and the snow it pushed out in a lip.
+static func _step(h_data: PackedByteArray, w: int, h: int, c: Vector2, along: Vector2, up: Vector2, half_len: float, tall: float, rng: RandomNumberGenerator) -> void:
+	var lump := rng.randf_range(0.0, TAU)
+	var fine := 1.0 if minf(absf(up.x), absf(up.y)) < 0.02 else 0.62
+	for ui in range(-int((half_len + 3.0) / fine), int((half_len + 3.0) / fine) + 1):
+		var u := ui * fine
+		var e := u / (half_len + 3.0)
+		var round_off := sqrt(maxf(1.0 - e * e, 0.0))
+		var roof := tall * round_off
+		var lip := (4.5 + sin(u * 0.32 + lump) * 1.3) * round_off
+		for vi in range(-int((lip + 1.0) / fine), int(roof / fine) + 1):
+			var v := vi * fine
+			var amount: float
+			if v < 0.0:
+				amount = 74.0 * (1.0 + v / (lip + 1.0))
+			elif v < 3.0:
+				amount = 74.0 - 48.0 * v
 			else:
-				var across := absf(u) * inv_half
-				if across < 1.0 and absf(v) <= depth:
-					var vd := absf(v) * inv_depth
-					amount = height_val * (1.0 - across * across) * (1.0 - vd * vd)
-			if amount != 0.0:
-				var idx := row + cx + dx
-				h_data[idx] = clampi(h_data[idx] + roundi(amount * 255.0), 0, 255)
-	# Chalk on the top of hand holds: heavy on chalked ones, a little on the rest.
-	if hold.hand and not hold.has_tag("hidden") and not hold.has_tag("anchor"):
-		var chalk := (0.75 if hold.has_tag("chalked") else 0.35) * 255.0
-		var mc := to_px(hold.pos, rect, half_ppm) + Vector2(up_x, up_y) * 1.5
-		var mcx := int(mc.x)
-		var mcy := int(mc.y)
-		var cr := maxf(2.0, half_len * 0.4)
-		var inv_cr := 1.0 / cr
-		var inv_cry := 1.0 / maxf(cr * 0.5, 1.0)
-		var cri := int(cr) + 1
-		var cdy_lo := maxi(-cri, -mcy)
-		var cdy_hi := mini(cri, mh - 1 - mcy)
-		var cdx_lo := maxi(-cri, -mcx)
-		var cdx_hi := mini(cri, mw - 1 - mcx)
-		for dy in range(cdy_lo, cdy_hi + 1):
-			var row := (mcy + dy) * mw
-			var dy_f := float(dy)
-			var u_base := dy_f * along_y
-			var v_base := dy_f * up_y
-			for dx in range(cdx_lo, cdx_hi + 1):
-				var dx_f := float(dx)
-				var ux := (dx_f * along_x + u_base) * inv_cr
-				var vy := (dx_f * up_x + v_base) * inv_cry
-				var d2 := ux * ux + vy * vy
-				if d2 < 1.0:
-					var mi := (row + mcx + dx) * 4 + 2
-					m_data[mi] = mini(m_data[mi] + roundi(chalk * (1.0 - d2)), 255)
+				amount = -70.0 - 40.0 * (v / maxf(roof, 1.0))
+			var q := c + along * u + up * v
+			var x := roundi(q.x)
+			var y := roundi(q.y)
+			if x >= 0 and y >= 0 and x < w and y < h:
+				h_data[y * w + x] = clampi(FLAT + int(amount * minf(round_off * 1.6, 1.0)), 0, 255)
 
 
-# ------------------------------------------------------------------ tone
+## Chalk where hands go: smears of fingers along a hold's top, a dab either
+## side of a jam. Heavy on holds everyone uses, a little on the rest.
+static func _chalk(m_data: PackedByteArray, mw: int, mh: int, rect: Rect2, hold: V2Hold) -> void:
+	if not hold.hand or hold.has_tag("hidden") or hold.has_tag("anchor"):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([hold.id, "chalk"])
+	var strong := hold.has_tag("chalked")
+	var c := to_px(hold.pos, rect, PPM)
+	var pull := hold.pull.normalized() if hold.pull.length_squared() > 0.0001 else Vector2(0, -1)
+	var up := Vector2(-pull.x, pull.y)
+	var along := Vector2(up.y, -up.x)
+	var spots: Array[Vector2] = []
+	if hold.kind == &"jam":
+		for side: float in [-1.0, 1.0]:
+			for k in 3:
+				spots.append(Vector2(side * rng.randf_range(3.5, 6.0), rng.randf_range(-5.0, 5.0)))
+		up = Vector2(0, -1)
+		along = Vector2(1, 0)
+	else:
+		var span := 3.0 + hold.size * 5.0
+		for k in 4:
+			spots.append(Vector2(lerpf(-span, span, k / 3.0) + rng.randf_range(-0.8, 0.8), rng.randf_range(1.0, 3.5)))
+	for spot in spots:
+		var power := (240 if strong else 150) * rng.randf_range(0.6, 1.0)
+		var long := rng.randf_range(2.0, 4.0)
+		for dv in range(-1, int(long) + 1):
+			for du in 2:
+				var q := c + along * (spot.x + du) + up * (spot.y + dv)
+				var mx := int(q.x)
+				var my := int(q.y)
+				if mx < 0 or my < 0 or mx >= mw or my >= mh:
+					continue
+				var mi := (my * mw + mx) * 4 + 2
+				m_data[mi] = maxi(m_data[mi], int(power * (1.0 - clampf(dv / long, 0.0, 0.8))))
 
-## How pale the stone is (R) and where it is rock at all (G): a slow
-## mottling, pale dikes on dike pitches, and a ragged arete on the right.
-static func _tone(w: int, h: int, rect: Rect2, wall: V2Wall, arete: float, rng: RandomNumberGenerator) -> Image:
-	var tw := maxi(2, w / 4)
-	var th := maxi(2, h / 4)
+
+# ------------------------------------------------------------------- edges
+
+## Where the face ends, a row at a time: the corner it turns, the sky past
+## the side face, and the dike's line on a dike pitch (height pixels).
+static func _edge(h: int, rect: Rect2, wall: V2Wall, arete: float, rng: RandomNumberGenerator) -> Image:
 	var n := FastNoiseLite.new()
 	n.seed = rng.randi()
-	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	n.frequency = 0.03
+	n.frequency = 0.08
 	n.fractal_octaves = 3
-	var mottle := n.get_image(tw, th, false, false, true).get_data()
-	var edge := FastNoiseLite.new()
-	edge.seed = rng.randi()
-	edge.frequency = 0.08
-	edge.fractal_octaves = 3
-	var dikes: Array = []
-	if wall.style == &"dike":
-		for i in 3:
-			dikes.append([rng.randf_range(-0.6, 0.6), rng.randf_range(0.0, rect.size.y), rng.randf_range(0.15, 0.4)])
-	var has_dikes := not dikes.is_empty()
-	var data := PackedByteArray()
-	data.resize(tw * th * 2)
-	var mpp := 4.0 / PPM
-	var rx := rect.position.x
-	var ry_end := rect.end.y
-	# Precompute byte lookup for base pale tone when there are no dikes.
-	var pale_lut := PackedByteArray()
-	pale_lut.resize(256)
-	for i in 256:
-		pale_lut[i] = clampi(int((0.45 + (float(i) / 255.0 - 0.5) * 0.16) * 255.0), 0, 255)
-	for y in th:
-		var wy := ry_end - y * mpp
-		var jag := edge.get_noise_1d(wy * 6.0) * 0.35 + edge.get_noise_1d(wy * 1.3 + 50.0) * 0.5
-		var edge_x := arete + jag
-		var row_m := y * tw
-		var row_d := row_m * 2
-		if not has_dikes:
-			var cut_x := clampi(ceili((edge_x - rx) / mpp), 0, tw)
-			for x in tw:
-				var di := row_d + x * 2
-				data[di] = pale_lut[mottle[row_m + x]]
-				data[di + 1] = 255 if x < cut_x else 0
-		else:
-			for x in tw:
-				var wx := rx + x * mpp
-				var di := row_d + x * 2
-				var pale := 0.45 + (mottle[row_m + x] / 255.0 - 0.5) * 0.16
-				for d: Array in dikes:
-					var line: float = wy - d[1] - wx * d[0]
-					if absf(line) < d[2]:
-						pale += 0.16 * (1.0 - absf(line) / d[2])
-				data[di] = clampi(int(pale * 255.0), 0, 255)
-				data[di + 1] = 255 if wx < edge_x else 0
-	return Image.create_from_data(tw, th, false, Image.FORMAT_RG8, data)
+	var out := PackedFloat32Array()
+	out.resize(h * 4)
+	var dike := wall.style == &"dike"
+	var line := _line_of(wall) if dike else PackedVector2Array()
+	var ice := is_ice(wall)
+	var corner := 0.0
+	var sky := 0.0
+	var until := 0
+	for y in h:
+		var wy := rect.end.y - y / DENSITY
+		if y >= until or ice:
+			# Granite breaks in blocks: the edge holds its line, then steps.
+			until = y + rng.randi_range(5, 46)
+			var next := arete + n.get_noise_1d(wy * 6.0) * 0.35 + n.get_noise_1d(wy * 1.3 + 50.0) * 0.5
+			sky = next if y == 0 else lerpf(sky, next, 0.4)
+			corner = sky - (0.34 + 0.5 * absf(n.get_noise_1d(wy * 2.2 + 200.0)))
+			if ice:
+				sky = arete + sin(wy * 0.8) * 0.25 + n.get_noise_1d(wy * 1.5) * 0.4
+				corner = sky - 0.3 - 0.12 * sin(wy * 1.7)
+		out[y * 4] = (corner - rect.position.x) * DENSITY
+		out[y * 4 + 1] = (sky - rect.position.x) * DENSITY
+		if dike:
+			var x := _along_line(line, wy) + n.get_noise_1d(wy * 4.0 + 400.0) * 0.3
+			out[y * 4 + 2] = (x - rect.position.x) * DENSITY
+			out[y * 4 + 3] = (0.5 + n.get_noise_1d(wy * 5.0 + 300.0) * 0.25) * DENSITY
+	return Image.create_from_data(1, h, false, Image.FORMAT_RGBAF, out.to_byte_array())
+
+
+## The way the holds go up a pitch: their middle every metre or so.
+static func _line_of(wall: V2Wall) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	var y := wall.start.y
+	while y <= wall.top.y + 1.0:
+		var sum := 0.0
+		var count := 0
+		for hold in wall.holds:
+			if hold.hand and absf(hold.pos.y - y) < 1.4:
+				sum += hold.pos.x
+				count += 1
+		if count > 0:
+			line.append(Vector2(sum / count, y))
+		y += 1.2
+	if line.is_empty():
+		line.append(wall.start)
+	return line
+
+
+static func _along_line(line: PackedVector2Array, y: float) -> float:
+	if y <= line[0].y:
+		return line[0].x
+	for i in line.size() - 1:
+		if y <= line[i + 1].y:
+			return lerpf(line[i].x, line[i + 1].x, smoothstep(line[i].y, line[i + 1].y, y))
+	return line[line.size() - 1].x
