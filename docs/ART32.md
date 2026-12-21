@@ -184,9 +184,8 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
   the rope, rain and small effects drawn on screen pixels. The sky and the
   night scene are still drawn at the old density.
 - People (player.png, npcs/*.png) no longer go through these passes:
-  `tools/npcgen/npcgen.gd` writes them finished at 32px through
-  `PersonPass` (scripts/player/person_pass.gd), which knows which part of
-  the figure each pixel is. See docs/CAST.md.
+  `tools/npcgen/npcgen.gd` writes them painted at 32px by `FigurePainter32`
+  (scripts/player/figure_painter32.gd). See docs/CAST.md.
 - The pixel-art generators under `tools/` (npcgen, hubs, mapgen, plants, ui)
   still draw at the old 16px scale. Their output goes through `build.py`'s
   passes, not straight into the game.

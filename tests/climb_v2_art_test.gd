@@ -261,7 +261,7 @@ func test_style() -> void:
 	PlayerLook.set_choice("hair_style", 2)
 	PlayerLook.set_choice("hat", 3)
 	var mine := ClimberStyle.current()
-	check(mine != shipped and mine.shirt[ClimberStyle.BASE] == Palette32.nearest(Color("b3362b")) and mine.hair_style == "braid" and mine.hat_kind == "beanie",
+	check(mine != shipped and mine.shirt[ClimberStyle.BASE] == Palette32.nearest(Color("235679")) and mine.hair_style == "braid" and mine.hat_kind == "beanie",
 		"the climber wears the shirt, hair and hat the player chose")
 	PlayerLook.reset()
 

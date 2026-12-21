@@ -1,11 +1,10 @@
 class_name FigurePainter32
 extends RefCounted
 ## Paints a person's walking sheet at the game's own 32px grain, one art pixel
-## to one sheet pixel (FigurePainter paints at 16px and doubles it). It reads
-## the same looks (tools/npcgen/looks.gd), and gives back the same columns, so
-## its sheets drop in for the old ones:
+## to one sheet pixel, from a look (the keys in tools/npcgen/looks.gd), with the
+## columns FigurePainter lists:
 ##
-##   var sheet := CharacterSheet.with_breath(FigurePainter32.paint(look))
+##   var sheet := CharacterSheet.with_breath(FigurePainter.paint(look))
 ##
 ## How a frame is made: the body is a set of shapes laid back to front (far
 ## arm, far leg, near leg, trunk, head, hat, near arm). Arms and legs are
@@ -77,37 +76,49 @@ func _sheet(look: Dictionary) -> Image:
 	var all: Array = FigurePainter.COLUMNS + FigurePainter.ACTED
 	var w := FW * all.size()
 	var h := FH * 4
+	# each palette color as one RGBA8 pixel
+	var pixels := PackedInt32Array()
+	for c: Color in PersonPass.colors():
+		pixels.append(c.to_abgr32())
 	var out := PackedInt32Array()
 	out.resize(w * h)
-	out.fill(-1)
 	_read(look)
 	for column in all.size():
 		for facing in 4:
 			_frame(facing, all[column][0], all[column][1])
+			_ink_edges()
 			for y in FH:
+				var at := (facing * FH + y) * w + column * FW
 				for x in FW:
-					out[(facing * FH + y) * w + column * FW + x] = _idx[y * FW + x]
-	var colors := PersonPass.colors()
-	var data := PackedByteArray()
-	data.resize(w * h * 4)
-	for i in w * h:
-		if out[i] < 0:
+					var i := _idx[y * FW + x]
+					if i >= 0:
+						out[at + x] = pixels[i]
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, out.to_byte_array())
+
+
+## The one-pixel outline: each empty pixel touching the figure (below and
+## right first) takes the ink of the ramp it touches.
+func _ink_edges() -> void:
+	var starts := PersonPass._start
+	var figure := _idx.duplicate()
+	for i in figure.size():
+		if figure[i] >= 0:
 			continue
-		var c := colors[out[i]]
-		data[i * 4] = c.r8
-		data[i * 4 + 1] = c.g8
-		data[i * 4 + 2] = c.b8
-		data[i * 4 + 3] = 255
-	PersonPass._outline(out, w, h, data)
-	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)
+		var x := i % FW
+		if i < FW * (FH - 1) and figure[i + FW] >= 0:
+			_idx[i] = starts[figure[i + FW]]
+		elif x < LAST and figure[i + 1] >= 0:
+			_idx[i] = starts[figure[i + 1]]
+		elif i >= FW and figure[i - FW] >= 0:
+			_idx[i] = starts[figure[i - FW]]
+		elif x > 0 and figure[i - 1] >= 0:
+			_idx[i] = starts[figure[i - 1]]
 
 
 func _read(look: Dictionary) -> void:
 	_look = look
-	_skin = _natural(look.get("skin", "e0ac7e"), true)
-	var hair := _col(look.get("hair", "4a3020"))
-	# auburn keeps the livelier match, or it would settle on brown
-	_hair = _base(hair) if hair.h < 0.06 and hair.s > 0.6 and hair.v > 0.4 else _natural(hair)
+	_skin = skin_tone(look)
+	_hair = hair_tone(look.get("hair", "4a3020"))
 	var top := _col(look.get("top", "6b7d4a"))
 	_top = _base(top)
 	_top2 = _base(look.get("top2", top.darkened(0.35)))
@@ -143,6 +154,16 @@ static func _natural(v: Variant, skin := false) -> int:
 		return near(Color("1e1824"))
 	var i := near(c, not skin)
 	return PersonPass._start[i] + clampi(PersonPass._step[i], 1, PersonPass._len[i] - 2)
+
+
+static func skin_tone(look: Dictionary) -> int:
+	return _natural(look.get("skin", "e0ac7e"), true)
+
+
+static func hair_tone(v: Variant) -> int:
+	var hair := _col(v)
+	# auburn keeps the livelier match, or it would settle on brown
+	return _base(hair) if hair.h < 0.06 and hair.s > 0.6 and hair.v > 0.4 else _natural(hair)
 
 
 ## The palette index truly nearest [param c] (Lab), kept once found;
@@ -330,7 +351,6 @@ func _frame(facing: int, pose: String, step: int) -> void:
 		if not _back:
 			_held_front()
 			_arm(arms[0], 0)
-			_held_over()
 		_head()
 		if not busy:
 			_carry(arms)
@@ -470,8 +490,8 @@ func _side_arms() -> Array:
 		"run":
 			var up := [s, Vector2(14.6, 29), Vector2(10.6, 26.6)]
 			var down := [s, Vector2(21, 27.4), Vector2(21.4, 31)]
-			near = up if _step == 1 else down
-			far = down if _step == 1 else up
+			near = down if _step == 1 else up
+			far = up if _step == 1 else down
 		"crouch":
 			near = [s, Vector2(13.6, 29), Vector2(9.6, 33)]
 			far = [s, Vector2(12, 28.6), Vector2(8, 32)]
@@ -610,8 +630,10 @@ func _side_legs() -> void:
 		"run":
 			fore = [Vector2(11.8, 35.6), Vector2(9.8, 39.4), 0]
 			aft = [Vector2(17.4, 38), Vector2(21.6, 37.4), 2]
-			near = aft if _step == 1 else fore
-			far = fore if _step == 1 else aft
+			# the near leg leads on the first stride, the other way round from
+			# a walk's first step (Player._animate counts on it)
+			near = fore if _step == 1 else aft
+			far = aft if _step == 1 else fore
 		"crouch":
 			hip = Vector2(17, 38)
 			near = [Vector2(10.6, 37), Vector2(11.6, 40), 0]
@@ -941,6 +963,12 @@ func _top_details(style: String) -> void:
 	if _look.has("harness"):
 		var q := _base(_look.harness)
 		_line(11 if not _side else 12, 32, 10 if not _side else 8, 1, q, 0)
+		# the leg loops, round the tops of the thighs
+		if _side:
+			_line(13, 35, 6, 1, q, 0)
+		else:
+			_line(11, 35, 4, 1, q, 0)
+			_line(17, 35, 4, 1, q, -1)
 	if _look.has("binoculars") and not _back:
 		var q := _base(_look.binoculars)
 		if _side:
@@ -1566,12 +1594,13 @@ func _pack(behind: bool) -> void:
 			_line(22, 28, 4, 1, c, -2)
 			_line(24, 29, 1, 1, _base("dc9e2a"))
 			if big:
-				_bedroll(20, 16, 6)
+				_top_of_pack(pack, 20, 6)
 		elif big:
 			_begin()
 			_box(9, 18, 14, 4)
 			_fill(c, 0, 0)
-			_bedroll(6, 16, 20)
+			if pack != "haul_bag":
+				_top_of_pack(pack, 6, 20)
 		return
 	_begin()
 	_rows(y, [[12, 19], [11, 20]])
@@ -1586,16 +1615,33 @@ func _pack(behind: bool) -> void:
 	_line(12, y + 7, 1, 3, c, -1)
 	_line(19, y + 7, 1, 3, c, -2)
 	if big:
-		_bedroll(8, 16, 16)
+		_top_of_pack(pack, 8, 16)
 
 
-func _bedroll(x: int, y: int, w: int) -> void:
+## What rides on a big pack: a sleeping pad rolled across the top of a frame,
+## with a tent bag strapped under it on the full backpacking pack, or a haul
+## bag's drawn-up neck.
+func _top_of_pack(pack: String, x: int, w: int) -> void:
+	if pack == "haul_bag":
+		_line(x + 1, 18, w - 2, 1, _base(ROPE), 0)
+		return
+	var steel := _base(STEEL)
+	if _side:
+		_line(x + w - 1, 19, 1, 16, steel, 0)
+	elif _back:
+		_line(9, 19, 1, 16, steel, 1)
+		_line(22, 19, 1, 16, steel, -1)
+	var full := pack == "backpacking"
 	_begin()
-	_box(x, y, w, 4)
-	_fill(_base("2e7ea6"))
+	_box(x, 16, w, 4)
+	_fill(_base("c4ae78" if full else "2e7ea6"))
 	if w > 8:
-		_line(x + 3, y, 1, 4, _base(LEATHER))
-		_line(x + w - 4, y, 1, 4, _base(LEATHER))
+		_line(x + 3, 16, 1, 4, _base(LEATHER))
+		_line(x + w - 4, 16, 1, 4, _base(LEATHER))
+	if full and not (_facing == Facing.DOWN):
+		_begin()
+		_box(x if _side else 10, 34, w if _side else 12, 3)
+		_fill(_base("1e5a64"))
 
 
 ## Pack straps, a rope across the chest, a chalk bag: worn, whatever the
@@ -1691,11 +1737,6 @@ func _held_front() -> void:
 					_dot(14 + n, 26 + n / 2, r, 0)
 
 
-## What goes over the near arm.
-func _held_over() -> void:
-	pass
-
-
 ## An open parasol leaning on the shoulder: behind the head from the front
 ## and side, over it from behind.
 func _parasol(hand: Vector2) -> void:
@@ -1722,18 +1763,23 @@ func _parasol(hand: Vector2) -> void:
 
 func _axe_up() -> void:
 	var w := _base(WOOD)
-	var s := _base(STEEL)
+	var hammer: bool = "hammer" in _look.get("carry", [])
+	var s := _base("626070" if hammer else STEEL)
 	if _side:
 		for n in 9:
 			_dot(20 + n / 2, 9 - n, w, 1 if n % 2 == 0 else 0)
 			_dot(21 + n / 2, 9 - n, w, -1)
 		_begin()
-		_rows(1, [[23, 28], [23, 29], [24, 29], [26, 29]])
+		_rows(1, [[23, 27], [23, 27], [23, 27]] if hammer else [[23, 28], [23, 29], [24, 29], [26, 29]])
 		_fill(s, 0)
 		return
 	_line(10, 3, 13, 1, w, 1)
 	_line(10, 4, 13, 1, w, -1)
 	_begin()
+	if hammer:
+		_box(22, 1, 4, 6)
+		_fill(s)
+		return
 	_rows(1, [[23, 26], [22, 27], [22, 27], [22, 27], [22, 27], [23, 26]])
 	_fill(s)
 	_line(27, 2, 1, 4, s, 2)
@@ -1741,21 +1787,23 @@ func _axe_up() -> void:
 
 func _axe_down() -> void:
 	var w := _base(WOOD)
-	var s := _base(STEEL)
+	var hammer: bool = "hammer" in _look.get("carry", [])
+	var s := _base("626070" if hammer else STEEL)
 	if _side:
 		for n in 7:
 			_dot(8 - n / 2, 31 + n, w, 1)
 			_dot(9 - n / 2, 31 + n, w, -1)
 		_begin()
-		_rows(37, [[2, 5], [2, 6], [2, 6], [3, 5]])
+		_rows(37, [[3, 6], [3, 6], [3, 6]] if hammer else [[2, 5], [2, 6], [2, 6], [3, 5]])
 		_fill(s)
 		return
 	_line(15, 31, 1, 7, w, 1)
 	_line(16, 31, 1, 7, w, -1)
 	_begin()
-	_rows(37, [[14, 17], [13, 18], [13, 18], [14, 17]])
+	_rows(37, [[13, 18], [13, 18], [13, 18]] if hammer else [[14, 17], [13, 18], [13, 18], [14, 17]])
 	_fill(s)
-	_line(13, 40, 5, 1, s, 2)
+	if not hammer:
+		_line(13, 40, 5, 1, s, 2)
 
 
 ## What the resting hands hold.

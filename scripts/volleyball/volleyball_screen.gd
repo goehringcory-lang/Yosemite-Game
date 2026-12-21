@@ -40,7 +40,7 @@ const SAND_DARK := Color("a8946a")
 const ROPE := Color("efe6cc")
 ## The guest who plays on your side.
 const PARTNER_LOOK := {"id": "vb_partner", "name": "Ruth", "skin": "c8905e", "hair": "2a1b14", "hat": "e8b040", "hat_kind": "cap", "top": "3a7a8a", "bottom": "5a4a3a"}
-const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "6a8a4a", "bottom": "3a4466"}
+const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
 ## What the crew and your partner call out.
 const BANTER := {
 	"you_point": ["Nice!", "That's ours!", "Ruth, did you see that?", "Somebody write that down."],

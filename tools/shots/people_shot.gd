@@ -4,7 +4,7 @@ extends Node
 ## people's sprites look before and after a change to FigurePainter or
 ## PersonPass. Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/people_shot.tscn
-## PEOPLE_DIR=<dir written by tools/look_test/people_sample.gd> lays those
+## PEOPLE_DIR=<dir with assets/sprites/npcs/... in it, e.g. from git archive> lays its
 ## sheets over the game's for this run only.
 ## Writes people_crowd.png (the whole view) and people_crowd_zoom.png (the
 ## crowd, cropped and doubled).
