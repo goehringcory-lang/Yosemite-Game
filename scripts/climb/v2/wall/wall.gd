@@ -14,6 +14,22 @@ const FIXTURE := WallSourceStub.FIXTURE
 const FIXTURE_ROUTE := WallSourceStub.FIXTURE_ROUTE
 
 
+## A pitch built ahead of time (LookAhead, on its thread), for the climb to
+## take when it gets there.
+var _prebuilt: V2Wall
+var _lock := Mutex.new()
+
+
+## Builds pitch [param pitch] now and keeps it for [method build_pitch]. Safe
+## to call from a thread; nothing may change the wall it returns.
+func prebuild(route: RouteData, pitch: int) -> V2Wall:
+	var w := build_pitch(route, pitch, 0)
+	_lock.lock()
+	_prebuilt = w
+	_lock.unlock()
+	return w
+
+
 func pitch_count(route: RouteData) -> int:
 	if route == null or route.id == FIXTURE_ROUTE:
 		return super(route)
@@ -27,7 +43,15 @@ func build_pitch(route: RouteData, pitch: int, _seed: int) -> V2Wall:
 		f.route_id = FIXTURE_ROUTE
 		f.pitch = pitch
 		return f
-	return build(route, pitch)
+	_lock.lock()
+	var ready := _prebuilt
+	if ready and ready.route_id == route.id and ready.pitch == pitch:
+		# Handed out once: a wall keeps its own bolts' clips.
+		_prebuilt = null
+	else:
+		ready = null
+	_lock.unlock()
+	return ready if ready else build(route, pitch)
 
 
 ## The wall for pitch [param pitch] of [param route], without a session.

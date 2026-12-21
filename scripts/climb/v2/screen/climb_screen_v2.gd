@@ -101,6 +101,8 @@ var _result_card: Control
 ## card can call out a first send, a new medal, a best time (as v1 does).
 var _record_before := {}
 var _note_card: Control
+## The valley under this screen, not drawn while it can't be seen.
+var _under := CoveredWorld.new()
 
 
 ## [param seed] makes the walls the same every time; [param mods] and
@@ -114,6 +116,10 @@ func setup(p_route: RouteData, seed := -1, mods: V2Modifiers = null, rack: V2Rac
 
 func _ready() -> void:
 	layer = 20
+	# The wipe keeps this screen hidden until its cover is up: until then the
+	# valley still shows.
+	visibility_changed.connect(_cover_world)
+	_cover_world()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Settings.ensure_loaded()
 	ClimbInput.reset_motion()
@@ -126,6 +132,7 @@ func _ready() -> void:
 	var back := ColorRect.new()
 	back.color = Color("1a2230")
 	back.size = _screen_size
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 	world.name = "World"
@@ -176,6 +183,7 @@ func _ready() -> void:
 	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
 		bus.connect(ev, _mark_hud_dirty)
 	director.finished.connect(_on_finished)
+	_draw_shaders_early()
 	if show_bookends and not auto_close and route != null:
 		_open_route_card()
 	else:
@@ -183,7 +191,36 @@ func _ready() -> void:
 	_refresh_hud()
 
 
+## The graphics card gets each shader ready the first time it's drawn, which
+## can hold up that frame: the rock's as the first pitch came up, the ghost's
+## at the first hold you aimed at. So each is drawn once, a single pixel under
+## the sky, while the route card is up.
+func _draw_shaders_early() -> void:
+	var seen: Array[Material] = []
+	for node in world.find_children("*", "CanvasItem", true, false):
+		var mat := (node as CanvasItem).material as ShaderMaterial
+		if mat == null or mat in seen:
+			continue
+		seen.append(mat)
+		var dot := ColorRect.new()
+		dot.name = "ShaderDot"
+		dot.material = mat
+		dot.size = Vector2.ONE
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(dot)
+		move_child(dot, world.get_index())
+		session.bus.phase_changed.connect(func(_from: StringName, _to: StringName) -> void: dot.queue_free(), CONNECT_ONE_SHOT)
+
+
+func _cover_world() -> void:
+	if visible:
+		_under.cover(self)
+	else:
+		_under.uncover()
+
+
 func _exit_tree() -> void:
+	_under.uncover()
 	if _lesson_started:
 		Lessons.stop("climb_v2")
 		_lesson_started = false
