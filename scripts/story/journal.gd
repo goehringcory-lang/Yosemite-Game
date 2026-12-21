@@ -30,12 +30,12 @@ const TAB_ACTIONS := ["journal", "quests", "press_book", "wildlife", "logbook", 
 const TAB_KEYS := ["J", "Q", "P", "N", "L", "B"]
 ## A plant that isn't in the press book yet shows as a shadow of itself.
 const UNFOUND := Color(0.165, 0.106, 0.078, 0.4)
-const HEADING := Color(1, 0.831, 0.541)
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+const HEADING := UiInk.HEADING
+const DIM := UiInk.DIM
 ## The thin line under each section heading.
-const RULE := Color(0.945, 0.812, 0.416, 0.45)
+const RULE := UiInk.RULE_SOFT
 ## A ticked line: something done, found or earned.
-const DONE := Color(0.827, 0.894, 0.541)
+const DONE := UiInk.GOOD
 const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 ## How wide a line of text on the page is, leaving room for the scroll bar.
@@ -80,9 +80,10 @@ const BAR_WIDTH := 34
 ## Width of an Overview column, and the gap between the two.
 const OVERVIEW_COLUMN := 196
 const OVERVIEW_GAP := 4
-const BAR_BACK := Color("2a1b14")
-const BAR_FILL := Color("d8a63b")
-const BAR_FULL := Color(0.827, 0.894, 0.541)
+const BAR_EDGE := Color("b88a4c")
+const BAR_HOLLOW := Color("fffaec")
+const BAR_FILL := Color("e08a22")
+const BAR_FULL := Color("6f9a3e")
 ## Where the Overview's name and count columns start (the bar sits between).
 const OVERVIEW_NAME_WIDTH := 70
 ## How far a ticked line's text (and the notes under it) sit in from the
@@ -153,6 +154,7 @@ func _ready() -> void:
 	MenuInput.add_shade(self) # the world dims behind the book, as behind the pause menu
 	_build_styles()
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.visible = false
 	add_child(_panel)
 	var column := VBoxContainer.new()
@@ -171,7 +173,7 @@ func _ready() -> void:
 		tabs.add_child(label)
 		_tab_labels.append(label)
 	_tab_rule = ColorRect.new()
-	_tab_rule.color = Color(0.84, 0.66, 0.34, 0.72)
+	_tab_rule.color = UiInk.OAK_SHADE
 	tab_strip.add_child(_tab_rule)
 	# The chapters of the long tabs, under the tab row: the open one bright on
 	# a little brass underline, the others dim; Left/Right turn them.
@@ -641,7 +643,7 @@ func _style_chapter_label(label: Label, chosen: bool) -> void:
 	box.content_margin_right = 4.0
 	box.content_margin_bottom = 1.0
 	if chosen:
-		box.border_color = Color(0.945, 0.812, 0.416, 0.85)
+		box.border_color = UiInk.OAK_SHADE
 		box.border_width_bottom = 1
 	label.add_theme_stylebox_override("normal", box)
 
@@ -666,7 +668,7 @@ func _refresh_hints() -> void:
 	for i in _tab_labels.size():
 		var label := _tab_labels[i]
 		label.text = TAB_NAMES[i] if gamepad else "[%s] %s" % [Settings.key_text(TAB_KEYS[i]), TAB_NAMES[i]]
-		label.add_theme_color_override("font_color", HEADING if i == _tab else DIM)
+		label.add_theme_color_override("font_color", UiInk.TITLE if i == _tab else DIM)
 		label.add_theme_stylebox_override("normal", _tab_style if i == _tab else _tab_idle_style)
 	# at a bigger Text size the six names and their keys can be wider than
 	# the page: then only the open tab keeps its key (Tab still turns them)
@@ -746,7 +748,7 @@ func _journal_page() -> void:
 	if QuestLog.final_entry >= 0:
 		_heading("The last page")
 		var entry: String = QuestLog.FINAL_ENTRIES[QuestLog.final_entry].entry
-		_line("\"%s\"" % entry if entry != "" else "Left blank.", DIM if entry == "" else Color.WHITE)
+		_line("\"%s\"" % entry if entry != "" else "Left blank.", DIM if entry == "" else UiInk.TEXT)
 	# the people of the park, and what's going on among them
 	_begin_chapter("People")
 	_friends()
@@ -855,7 +857,7 @@ func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	var name_label := Label.new()
 	name_label.text = entry.name
 	name_label.custom_minimum_size.x = name_width
-	name_label.add_theme_color_override("font_color", DONE if full else Color.WHITE)
+	name_label.add_theme_color_override("font_color", DONE if full else UiInk.TEXT)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(name_label)
 	var bar := Control.new()
@@ -864,10 +866,17 @@ func _overview_row(entry: Dictionary, index: int) -> PanelContainer:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if entry.total > 0:
 		var back := ColorRect.new()
-		back.color = BAR_BACK
+		back.color = BAR_EDGE
 		back.set_anchors_preset(Control.PRESET_FULL_RECT)
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar.add_child(back)
+		# a pale hollow inside the edge, so an empty bar looks empty
+		var hollow := ColorRect.new()
+		hollow.color = BAR_HOLLOW
+		hollow.position = Vector2(1, 1)
+		hollow.size = Vector2(BAR_WIDTH - 2, 3)
+		hollow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(hollow)
 		var fill := ColorRect.new()
 		fill.color = BAR_FULL if full else BAR_FILL
 		fill.position = Vector2(1, 1)
@@ -1108,9 +1117,9 @@ func _missing_guardian() -> void:
 	if not waiting.is_empty():
 		_still_to_come(waiting.size(), "%s." % _who_might(waiting.filter(func(e: Dictionary) -> bool: return e.kind == "sighting").map(func(e: Dictionary) -> String: return e.who),
 			"may have seen something", "The press book's old sheets may say more as it fills"))
-	_line(GuardianGap.journal_line(), DIM if not QuestLog.is_completed(QuestLog.FINALE_QUEST) else Color.WHITE)
+	_line(GuardianGap.journal_line(), DIM if not QuestLog.is_completed(QuestLog.FINALE_QUEST) else UiInk.TEXT)
 	if QuestLog.is_completed(QuestLog.FINALE_QUEST):
-		_line(GuardianSearch.ANSWER, Color(0.827, 0.894, 0.541))
+		_line(GuardianSearch.ANSWER, DONE)
 
 
 ## Your camp at the homestead (Camp): what the story has given it so far,
@@ -1291,7 +1300,7 @@ func _heard_today() -> void:
 	_heading("Heard around the park")
 	for happening: Dictionary in heard:
 		var done := Happenings.is_done(happening.id)
-		_check_line(done, "\"%s\"" % happening.rumor, DONE if done else Color.WHITE)
+		_check_line(done, "\"%s\"" % happening.rumor, DONE if done else UiInk.TEXT)
 		_sub("%s, %s." % [_area_name(happening.region), Happenings.hours_text(happening)])
 	if Happenings.today().size() > heard.size():
 		_line("And something else going on somewhere, for whoever wanders by.", DIM)
@@ -1321,7 +1330,7 @@ func _calendar() -> void:
 		_body.add_child(gap)
 		for item: Dictionary in _calendar_items(season):
 			var past: bool = k == 0 and item.until < GameClock.day
-			_swatch_line(item.text, item.color, DIM if past else Color.WHITE)
+			_swatch_line(item.text, item.color, DIM if past else UiInk.TEXT)
 			if item.sub != "":
 				_sub(item.sub)
 
@@ -1418,7 +1427,7 @@ static func _with_heard(text: String, heard: String) -> String:
 
 ## A line with a small swatch of [param swatch] in front of it, the colour
 ## its mark has on the grid.
-func _swatch_line(text: String, swatch: Color, color := Color.WHITE) -> void:
+func _swatch_line(text: String, swatch: Color, color := UiInk.TEXT) -> void:
 	_line(text, color, INDENT)
 	var label := _body.get_child(_body.get_child_count() - 1) as Label
 	var box := ColorRect.new()
@@ -1453,7 +1462,7 @@ func _night_sky() -> void:
 	if Stargazing.attended == 0:
 		_line("Dara Whitlow's program meets at the Welcome Center at 9 PM, mid-spring to mid-fall.", DIM)
 	for text: String in Stargazing.lore_heard:
-		_check_line(true, text, Color(0.75, 0.85, 1.0))
+		_check_line(true, text, UiInk.BLUE)
 	var lines := Stargazing.journal_lines()
 	if lines.is_empty() and not QuestLog.active.has("dara_dark_sky") and not QuestLog.is_completed("dara_dark_sky"):
 		return
@@ -1461,7 +1470,7 @@ func _night_sky() -> void:
 	for site: String in Stargazing.SITES:
 		var done := Stargazing.readings.has(site) or Stewardship.is_done(site)
 		var mag: float = float(Stargazing.readings[site].mag) if Stargazing.readings.has(site) else float(Stargazing.SITES[site].base)
-		_check_line(done, Stargazing.reading_line(site, mag) if done else "%s: not yet read" % Stargazing.SITES[site].name, Color(0.6, 1.0, 0.65))
+		_check_line(done, Stargazing.reading_line(site, mag) if done else "%s: not yet read" % Stargazing.SITES[site].name, DONE)
 
 
 ## Everyone you've helped on a rescue call (Rescues), newest first.
@@ -1477,7 +1486,7 @@ func _rescue_log() -> void:
 		var call := Rescues.get_call(entry.id)
 		if call.is_empty():
 			continue
-		_check_line(true, "%s · %s" % [call.title, call.who], Color(0.827, 0.894, 0.541))
+		_check_line(true, "%s · %s" % [call.title, call.who], DONE)
 		_sub(call.done)
 
 
@@ -1508,7 +1517,7 @@ func _guidebook() -> void:
 		var star := " *" if entry.main else ""
 		var medal := Achievements.medal(route.id)
 		var medal_text := "  · %s" % Achievements.MEDALS[medal] if entry.ticked and medal > 0 else ""
-		_check_line(entry.ticked, "%s%s  %s%s" % [route.display_name, star, route.grade, medal_text], Color(0.827, 0.894, 0.541) if entry.ticked else Color.WHITE)
+		_check_line(entry.ticked, "%s%s  %s%s" % [route.display_name, star, route.grade, medal_text], DONE if entry.ticked else UiInk.TEXT)
 		if entry.ticked:
 			var record := _send_record(route.id)
 			if medal < Achievements.GOLD:
@@ -1555,7 +1564,7 @@ func _climb_history() -> void:
 		_line("Firefall Slab is today's climbing school. The rest of your book climbs through the Valley's history, and the people who made it will tell you about it.", DIM)
 		return
 	for era: Dictionary in eras:
-		_line("%s, %s" % [era.title, era.years], Color(0.827, 0.894, 0.541))
+		_line("%s, %s" % [era.title, era.years], DONE)
 		_sub(era.text)
 		var names := PackedStringArray()
 		for route_id: String in era.routes:
@@ -1581,7 +1590,7 @@ func _perks() -> void:
 	_heading("Perks: what the Valley taught you (%d of %d)" % [Perks.earned.size(), Perks.PERKS.size()])
 	for perk: Dictionary in Perks.PERKS:
 		if Perks.has(perk.id):
-			_line("%s: %s" % [perk.name, perk.effect], Color(0.827, 0.894, 0.541))
+			_line("%s: %s" % [perk.name, perk.effect], DONE)
 			_sub(perk.flavor + (" (Placeholder pending tribal review.)" if perk.get("review", false) else ""))
 		else:
 			var p := Perks.progress(perk)
@@ -1806,7 +1815,7 @@ func _note_card(entry: Dictionary) -> void:
 	objective.text = BoardRequests.objective(entry)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	objective.custom_minimum_size.x = _line_width - 56
-	objective.add_theme_color_override("font_color", Color(0.827, 0.894, 0.541) if entry.have >= int(note.count) else DIM)
+	objective.add_theme_color_override("font_color", DONE if entry.have >= int(note.count) else DIM)
 	words.add_child(objective)
 	row.add_child(words)
 	_add_card(row)
@@ -1830,7 +1839,7 @@ func _rescue_card(call: Dictionary) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := Label.new()
 	title.text = "%s  · %s" % [call.title, call.place]
-	title.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
+	title.add_theme_color_override("font_color", HEADING)
 	words.add_child(title)
 	var step := Label.new()
 	step.text = Rescues.objective() + " The team takes over at %d PM." % (Rescues.NIGHTFALL - 12)
@@ -1870,7 +1879,7 @@ func _quest_card(quest: QuestData, objective: String) -> void:
 	top.add_theme_constant_override("separation", 0)
 	var title := Label.new()
 	title.text = quest.title
-	title.add_theme_color_override("font_color", Color(1, 0.831, 0.541))
+	title.add_theme_color_override("font_color", HEADING)
 	top.add_child(title)
 	var about := Label.new()
 	about.text = "  · from %s" % giver.display_name if giver else ""
@@ -2017,7 +2026,7 @@ func _transect(plants: bool) -> void:
 	_heading("Up the transect: the life zones")
 	for zone: Dictionary in Naturalist.ZONES:
 		var got: Array[int] = Naturalist.plants_in(zone.id) if plants else Naturalist.animals_in(zone.id)
-		_line("%s (%s), %s: %d of %d" % [zone.name, zone.now, zone.feet, got[0], got[1]], DIM if got[0] < got[1] else Color(0.827, 0.894, 0.541))
+		_line("%s (%s), %s: %d of %d" % [zone.name, zone.now, zone.feet, got[0], got[1]], DIM if got[0] < got[1] else DONE)
 
 
 # ---------------------------------------------------------------- the Wildlife tab
@@ -2287,7 +2296,7 @@ func _on_the_trail() -> void:
 		return
 	_heading("On the trail")
 	for tale: Dictionary in going:
-		_check_line(false, "%s · %s" % [tale.title, TrailTales.who_of(tale.id)], Color.WHITE)
+		_check_line(false, "%s · %s" % [tale.title, TrailTales.who_of(tale.id)], UiInk.TEXT)
 		_sub("\"%s\"" % TrailTales.lead_of(tale.id))
 	for tale: Dictionary in rumored:
 		_line("Heard on the trail: \"%s\"" % tale.hearsay, DIM)
@@ -2531,7 +2540,7 @@ func _slot(item: Dictionary) -> PanelContainer:
 		on.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		on.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		on.add_theme_font_size_override("font_size", 8)
-		on.add_theme_color_override("font_color", DONE)
+		on.add_theme_color_override("font_color", Color("d3e48a"))
 		on.add_theme_color_override("font_outline_color", Color("2a1b14"))
 		on.add_theme_constant_override("outline_size", 4)
 		on.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2545,6 +2554,7 @@ func _slot(item: Dictionary) -> PanelContainer:
 		count.size_flags_horizontal = Control.SIZE_SHRINK_END
 		count.size_flags_vertical = Control.SIZE_SHRINK_END
 		count.add_theme_font_size_override("font_size", 8)
+		count.add_theme_color_override("font_color", Color("fffaec"))
 		count.add_theme_color_override("font_outline_color", Color("2a1b14"))
 		count.add_theme_constant_override("outline_size", 4)
 		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2689,7 +2699,7 @@ func _edge_fade(holder: Control, top: bool) -> TextureRect:
 
 ## A line with a drawn checkbox in front of it (ticked or not). A long one
 ## wraps under its own first word, clear of the box.
-func _check_line(ticked: bool, text: String, color := Color.WHITE) -> void:
+func _check_line(ticked: bool, text: String, color := UiInk.TEXT) -> void:
 	_line(text, color, INDENT)
 	var label := _body.get_child(_body.get_child_count() - 1) as Label
 	var box := TextureRect.new()
@@ -2713,7 +2723,7 @@ func _still_to_come(count: int, text: String) -> void:
 		_check_line(false, "%d more to come. %s" % [count, text], DIM)
 
 
-func _line(text: String, color := Color.WHITE, indent := 0) -> void:
+func _line(text: String, color := UiInk.TEXT, indent := 0) -> void:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -74,6 +74,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.custom_minimum_size = PAGE_SIZE
 	var sheet := StyleBoxFlat.new()
 	sheet.bg_color = NEWSPRINT

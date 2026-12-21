@@ -60,11 +60,20 @@ func _ready() -> void:
 	_mark.add_theme_constant_override("shadow_offset_x", 1)
 	_mark.add_theme_constant_override("shadow_offset_y", 1)
 	_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mark.position = Vector2(UiScale.SCREEN.x - 56, 6)
 	add_child(_mark)
 	if _world and _world.has_signal("region_changed"):
 		_world.region_changed.connect(func(_region: Region) -> void: request("area"))
 	QuestLog.quest_completed.connect(func(_quest: QuestData) -> void: request("quest"))
+
+
+## The mark sits just left of the clock's card, under the compass, so it's
+## never lost against the card's cream paper.
+func _place_mark() -> void:
+	var right := UiScale.SCREEN.x - 116.0
+	var hud := get_tree().get_first_node_in_group("hud") as HUD
+	if hud and hud.clock_panel.is_visible_in_tree():
+		right = minf(right, hud.clock_panel.get_global_rect().position.x)
+	_mark.position = Vector2(roundf(right - _mark.get_minimum_size().x - 6.0), 20.0)
 
 
 func _active() -> bool:
@@ -136,6 +145,7 @@ func save_for_quit() -> bool:
 func _flash() -> void:
 	if _tween:
 		_tween.kill()
+	_place_mark()
 	_tween = create_tween()
 	_tween.tween_property(_mark, "modulate:a", 1.0, 0.25)
 	_tween.tween_interval(1.4)

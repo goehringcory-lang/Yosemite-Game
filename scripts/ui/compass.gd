@@ -47,15 +47,17 @@ const CAPTION_MAX := 200.0
 ## Two marks nearer than this (UI pixels) on the strip: only the nearer one.
 const CROWD := 6.0
 
-const CARD := Color(0.165, 0.106, 0.078, 0.86)
-const RIM := Color(0.1, 0.06, 0.04, 0.8)
-const GOLD := Color("f1cf6a")
-const GOLD_SHADE := Color("d8a63b")
-const INK := Color("f5eee0")
-const DIM := Color(0.96, 0.91, 0.8, 0.72)
-const TICK := Color(0.96, 0.91, 0.8, 0.45)
+const CARD := Color(UiInk.PAPER, 0.94)
+const RIM := Color(UiInk.OUTLINE, 0.95)
+const GOLD := Color("f0a83c")
+const GOLD_SHADE := UiInk.OAK
+const INK := UiInk.TEXT
+## A glint on a mark, and a plain place's dot.
+const GLINT := Color("fffaec")
+const DIM := UiInk.DIM
+const TICK := Color(UiInk.DIM, 0.6)
 const STONE := Color(0.66, 0.72, 0.8)
-const UNKNOWN_INK := Color(1.0, 0.86, 0.47)
+const UNKNOWN_INK := UiInk.SHORT
 const FONT_SIZE := 8
 
 ## The points of the compass, as {name, east, south} in meters' directions.
@@ -309,7 +311,7 @@ func _draw() -> void:
 			continue
 		draw_rect(Rect2(x, TOP - 1.0, 2.0, BAND + 2.0), Color(RIM, RIM.a * a * f))
 		draw_rect(Rect2(x, TOP, 2.0, BAND), Color(CARD, CARD.a * a * f))
-		draw_rect(Rect2(x, TOP + BAND - 1.0, 2.0, 1.0), Color(GOLD_SHADE, 0.35 * a * f))
+		draw_rect(Rect2(x, TOP + BAND - 1.0, 2.0, 1.0), Color(GOLD_SHADE, a * f))
 	# marks: far ones under near ones, gold on top
 	var order := marks.duplicate()
 	order.sort_custom(func(m1: Dictionary, m2: Dictionary) -> bool: return (m1.gold == m2.gold and m1.far > m2.far) or (not m1.gold and m2.gold))
@@ -353,8 +355,7 @@ func _draw() -> void:
 			var text: String = point[0]
 			var size := 8 if text.length() == 1 else 7
 			var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-			var col := GOLD if text == "N" else (INK if text.length() == 1 else DIM)
-			draw_string(font, Vector2(roundf(x - w / 2.0) + 1.0, TOP + 10.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(RIM, a * f))
+			var col := UiInk.HEADING if text == "N" else (INK if text.length() == 1 else DIM)
 			draw_string(font, Vector2(roundf(x - w / 2.0), TOP + 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(col, col.a * a * f))
 		else:
 			draw_rect(Rect2(x, TOP + BAND - 4.0, 1.0, 2.0), Color(TICK, TICK.a * a * f))
@@ -380,11 +381,11 @@ func _draw() -> void:
 		var mark := focused()
 		if not mark.is_empty():
 			gold = mark.gold
-		draw_rect(box.grow(1.0), Color(RIM, RIM.a * ca * 0.8))
+		draw_rect(box.grow(1.0), Color(RIM, RIM.a * ca))
 		draw_rect(box, Color(CARD, CARD.a * ca))
 		if gold:
-			draw_rect(Rect2(box.position, Vector2(box.size.x, 1)), Color(GOLD, 0.8 * ca))
-		var ink := GOLD if gold else INK
+			draw_rect(Rect2(box.position, Vector2(box.size.x, 1)), Color(GOLD, ca))
+		var ink := UiInk.HEADING if gold else INK
 		draw_string(font, box.position + Vector2(4, UiText.px(9.0)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(ink, ca))
 
 
@@ -396,7 +397,7 @@ func _draw_mark(mark: Dictionary, at: Vector2, a: float, font: Font, behind: boo
 			draw_circle(tip + Vector2(0, -6), 4.0, Color(RIM, a))
 			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-3, -4), tip + Vector2(3, -4)]), Color(GOLD, a))
 			draw_circle(tip + Vector2(0, -6), 3.0, Color(GOLD, a))
-			draw_rect(Rect2(tip + Vector2(-1, -8), Vector2(1, 1)), Color(INK, a))
+			draw_rect(Rect2(tip + Vector2(-1, -8), Vector2(1, 1)), Color(GLINT, a))
 			if behind:
 				# behind you: a little arrow out past the end, the way to turn
 				var x := at.x + side * 7.0
@@ -404,20 +405,19 @@ func _draw_mark(mark: Dictionary, at: Vector2, a: float, font: Font, behind: boo
 				draw_colored_polygon(PackedVector2Array([Vector2(x, at.y) + d * 3.0, Vector2(x, at.y - 3.0), Vector2(x, at.y + 3.0)]), Color(GOLD, a))
 		"post":
 			# a tiny rust-steel trail sign on its post
-			var col := GOLD if mark.gold else Color(0.86, 0.6, 0.4)
+			var col := GOLD if mark.gold else Color("c98a5a")
 			draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 4)), Color(RIM, a))
 			draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 2)), Color(col, a))
 			draw_rect(Rect2(at + Vector2(0, 1), Vector2(1, 3)), Color(RIM, a))
 		"place":
 			draw_rect(Rect2(at + Vector2(-2, -2), Vector2(4, 4)), Color(RIM, a))
-			draw_rect(Rect2(at + Vector2(-1, -1), Vector2(2, 2)), Color(INK, a))
+			draw_rect(Rect2(at + Vector2(-1, -1), Vector2(2, 2)), Color(GLINT, a))
 		"unknown":
 			var w := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-			draw_string(font, Vector2(roundf(at.x - w / 2.0) + 1.0, at.y + 4.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(RIM, a))
 			draw_string(font, Vector2(roundf(at.x - w / 2.0), at.y + 3.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(UNKNOWN_INK, a))
 		"landmark":
 			# a little granite dome with a snowy top
 			var base := at + Vector2(0, 3)
 			draw_colored_polygon(PackedVector2Array([base + Vector2(-5, 1), base + Vector2(-4, -3), base + Vector2(-1, -6), base + Vector2(2, -6), base + Vector2(5, -2), base + Vector2(6, 1)]), Color(RIM, a))
 			draw_colored_polygon(PackedVector2Array([base + Vector2(-4, 0), base + Vector2(-3, -3), base + Vector2(-1, -5), base + Vector2(2, -5), base + Vector2(4, -2), base + Vector2(5, 0)]), Color(STONE, a))
-			draw_rect(Rect2(base + Vector2(-1, -5), Vector2(3, 1)), Color(INK, a))
+			draw_rect(Rect2(base + Vector2(-1, -5), Vector2(3, 1)), Color(GLINT, a))

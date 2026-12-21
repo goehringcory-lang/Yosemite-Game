@@ -1,66 +1,34 @@
 extends Node
-## Draws the UI's art into assets/ui. The nine-slice panel is a warm wooden
-## frame: a carved two-tone bevel lit from the upper left, wood grain along
-## every rail, a brass line and brass corner fittings round a deep brown inset,
-## with a soft drop shadow down and to the right. Its variants are a lighter
-## banner and a plaque with planks inside. Also draws the beveled portrait
-## frame, recessed inventory slots (plain and chosen), nested cards, active and
-## idle tabs, the slim prompt pill, menu highlight bar, and bobbing next arrow.
+## Draws the UI's art into assets/ui. The nine-slice panel is a warm cream card
+## in a honey-oak rim, lit from the upper left, with soft rounded corners and a
+## short drop shadow down and to the right (stage 5 of docs/LOOK_TEST.md). In
+## the same oak and paper: the clock's plaque, the portrait frame, the backpack's
+## slots (plain and chosen), nested cards, the HUD's floating card, active and
+## idle tabs, the use prompt, the bar behind a chosen row, and the next arrow.
 ##   godot --headless --path . res://tools/ui/ui_art.tscn
 ## The theme (assets/ui/theme.tres) stretches the panels with an 8 px margin.
+## The colours are UiInk's (scripts/ui/ui_ink.gd), which the text uses too.
+## assets/ui/dark/ holds the earlier dark-wood pieces the climbing screen's
+## falls overlay still wears; nothing here repaints them.
 
 const SIZE := 32
 ## The frame's own size. The columns and rows past it are the drop shadow.
 const FRAME := 30
-## Pixels in from the frame's edge where the inset starts.
-const INSET := 6
-## The nine-slice margin the theme keeps unstretched.
-const STRETCH_MARGIN := 8
-
-const OUTLINE := "1e0f06"
-const OUTLINE_LIT := "3a1d0b"
-const BEVEL_LIT := "f8c77e"
-const BEVEL_MID := "dc9550"
-const BEVEL_SHADE := "9a5626"
-const BODY_LIT := "c97f3e"
-const BODY_MID := "a8632d"
-const BODY_SHADE := "723c1a"
-const LIP_LIT := "5e2f13"
-const LIP_SHADE := "3a1a09"
-const BRASS_HI := "fff2b8"
-const BRASS_LIT := "fad47c"
-const BRASS_MID := "e3a943"
-const BRASS_SHADE := "a86f26"
-const INSET_SHADE := "1c0f07"
-const INSET_LIGHT := "6a4329"
-const SHADOW := Color(0.04, 0.02, 0.01)
-## The panel's paper: warm walnut, dark enough for the cream text, warm enough
-## that a box reads as wood rather than a hole in the screen. MenuInput's
-## edge fades use PAPER, so keep the two the same.
-const PAPER_TOP := "452a19"
-const PAPER := "382215"
-const STUD := {"o": "241509", "h": "fff0ba", "b": "ddb45c", "s": "8a662b"}
-const PLANK_A := "6a3d1d"
-const PLANK_B := "5a3318"
-const PLANK_TOP := "8a5428"
-const PLANK_SEAM := "2a1408"
+const SHADOW := Color(0.08, 0.06, 0.09)
+## The line where the rim meets the paper: shaded on the lit side, where the
+## rim stands over it, and bright on the far side.
+const LIP_SHADE := Color("dfc594")
+const LIP_LIT := Color("fff8e4")
 
 
 func _ready() -> void:
 	var panel := _blank()
-	_frame(panel, Color(PAPER_TOP), Color(PAPER), false)
+	_frame(panel)
 	_shadow(panel)
 	_save(panel, "panel")
-	# the same panel with a lighter interior, for banners over busy ground
-	var banner := _blank()
-	_frame(banner, Color("553420"), Color("472b1a"), false)
-	_shadow(banner)
-	_save(banner, "panel_banner")
-	# the clock and place-name plaques: wooden planks inside the same frame
-	var plaque := _blank()
-	_frame(plaque, Color(PLANK_A), Color(PLANK_B), true)
-	_shadow(plaque)
-	_save(plaque, "plaque")
+	# banners, and the clock and place-name plaques, are the same card
+	_save(panel, "panel_banner")
+	_save(panel, "plaque")
 	var tag := Image.create_empty(12, 12, false, Image.FORMAT_RGBA8)
 	_tag(tag)
 	_save(tag, "tag")
@@ -79,6 +47,9 @@ func _ready() -> void:
 	var card := Image.create_empty(20, 20, false, Image.FORMAT_RGBA8)
 	_card(card)
 	_save(card, "card")
+	var float_card := Image.create_empty(20, 20, false, Image.FORMAT_RGBA8)
+	_float_card(float_card)
+	_save(float_card, "float_card")
 	var pill := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 	_prompt_pill(pill)
 	_save(pill, "prompt_pill")
@@ -102,302 +73,226 @@ func _save(im: Image, name: String) -> void:
 	im.save_png(path)
 
 
-## The frame: outline, bevel, wood body, brass line and the inset. The top-left
-## half of each ring is lit and the bottom-right half sits in shade.
-func _frame(im: Image, top: Color, bottom: Color, planks: bool) -> void:
-	var last := FRAME - 1
+## True when a pixel is inside a [param n] square [param inset] pixels in, with
+## corners rounded by [param r].
+func _in_round(x: int, y: int, n: int, inset: int, r: int) -> bool:
+	var a := inset
+	var b := n - 1 - inset
+	if x < a or y < a or x > b or y > b:
+		return false
+	var dx := maxi(maxi(a + r - x, x - (b - r)), 0)
+	var dy := maxi(maxi(a + r - y, y - (b - r)), 0)
+	return dx * dx + dy * dy <= r * r + r
+
+
+## How far a pixel sits inside a rounded [param n] square: 0 on its outline,
+## -1 outside it, [param most] at the deepest.
+func _depth(x: int, y: int, n: int, r: int, most: int) -> int:
+	var depth := -1
+	for inset in most + 1:
+		if not _in_round(x, y, n, inset, maxi(r - inset, 0)):
+			break
+		depth = inset
+	return depth
+
+
+## Honey oak for one pixel of a rim [param ring] deep in a [param n] square:
+## lit along the top and left, in shade along the bottom and right.
+func _oak(x: int, y: int, n: int, ring: int, rings: int) -> Color:
+	var lit := x + y < n - 1
+	if ring == 1:
+		return UiInk.OAK_LIT if lit else UiInk.OAK
+	if ring == rings:
+		return UiInk.OAK if lit else UiInk.OAK_SHADE
+	return UiInk.OAK
+
+
+## The panel: outline, a 3 px oak rim, the lip, and flat paper. The whole
+## stretched middle is one colour (polish_test checks), so nothing bands.
+func _frame(im: Image) -> void:
 	for y in FRAME:
 		for x in FRAME:
-			var cx := mini(x, last - x)
-			var cy := mini(y, last - y)
-			var r := mini(cx, cy)
-			if cx + cy <= 1:
-				continue # the chamfered corner sits outside the frame
-			# t runs from 0 at the lit upper-left corner to 1 at the shaded lower-right
-			var t := float(x + y) / float(2 * last)
-			var lit := t < 0.4
-			var shade := t > 0.6
-			var color := Color(0, 0, 0, 0)
-			match r:
+			var ring := _depth(x, y, FRAME, 4, 5)
+			var color := UiInk.PAPER
+			match ring:
+				-1:
+					continue
 				0:
-					color = Color(OUTLINE_LIT if t < 0.45 else OUTLINE)
-				1:
-					color = Color(BEVEL_LIT if lit else (BEVEL_SHADE if shade else BEVEL_MID))
-					if cx == 2 and cy == 1 or cx == 1 and cy == 2:
-						color = color.lightened(0.08) if lit else color.darkened(0.08)
-				2:
-					color = Color(BODY_LIT if lit else (BODY_SHADE if shade else BODY_MID))
-					# wood grain along both horizontal and vertical rails
-					if cy < cx and (x * 7 + 3) % 17 < 3:
-						color = color.darkened(0.14)
-					elif cx < cy and (y * 11 + 5) % 17 < 3:
-						color = color.darkened(0.14)
-				3:
-					color = Color(LIP_LIT if lit else LIP_SHADE)
+					color = UiInk.OUTLINE
+				1, 2, 3:
+					color = _oak(x, y, FRAME, ring, 3)
 				4:
-					color = Color(BRASS_HI if t < 0.18 else (BRASS_LIT if lit else (BRASS_SHADE if shade else BRASS_MID)))
-				5:
-					# the inset's edge: a dark trench on the lit side, a warm catch on the other
-					color = Color(INSET_SHADE if lit else (INSET_LIGHT if shade else BODY_SHADE))
-				_:
-					color = _inside(x, y, top, bottom, planks)
+					color = LIP_SHADE if x + y < FRAME - 1 else LIP_LIT
 			im.set_pixel(x, y, color)
-	_studs(im)
 
 
-## One pixel of the inset: a subtle recessed bevel inside the 8 px unstretched
-## margin over a flat fill (test_panel_stretch checks that [8..24, 8..24] is
-## one color so no band stretches across the text), or wooden planks.
-func _inside(x: int, y: int, top: Color, bottom: Color, planks: bool) -> Color:
-	if not planks:
-		# Keep the entire [8..24, 8..24] stretched center strictly flat bottom.
-		if x < STRETCH_MARGIN or y < STRETCH_MARGIN:
-			if y == INSET or x == INSET:
-				return bottom.darkened(0.28)
-			return top if y < STRETCH_MARGIN else bottom.darkened(0.1)
-		if x >= FRAME - 2 or y >= FRAME - 2:
-			return bottom.lightened(0.07)
-		return bottom
-	var row := y - INSET
-	var course := row / 6
-	if row % 6 == 0:
-		return Color(PLANK_SEAM)
-	if row % 6 == 1:
-		return Color(PLANK_TOP)
-	var base := Color(PLANK_A if course % 2 == 0 else PLANK_B)
-	# Subtle horizontal wood grain streaks on the planks
-	if (x * 5 + course * 13) % 19 < 2:
-		base = base.darkened(0.12)
-	elif (x * 9 + course * 7) % 23 == 0:
-		base = base.lightened(0.08)
-	return base
-
-
-## Brass corner studs with diagonal clasp accents in the four corners.
-func _studs(im: Image) -> void:
-	var pattern := [
-		["o", "h", "o"],
-		["h", "b", "s"],
-		["o", "s", "o"],
-	]
-	for origin: Vector2i in [Vector2i(1, 1), Vector2i(FRAME - 4, 1), Vector2i(1, FRAME - 4), Vector2i(FRAME - 4, FRAME - 4)]:
-		for dy in 3:
-			for dx in 3:
-				im.set_pixel(origin.x + dx, origin.y + dy, Color(STUD[pattern[dy][dx]]))
-	# tiny inner brass corner bracket catches at ring 4
-	for p: Vector2i in [Vector2i(4, 4), Vector2i(FRAME - 5, 4), Vector2i(4, FRAME - 5), Vector2i(FRAME - 5, FRAME - 5)]:
-		im.set_pixelv(p, Color(BRASS_HI))
-
-
-## A soft drop shadow: two steps down and to the right of the frame.
+## A soft drop shadow: two steps down and to the right, rounded like the frame.
 func _shadow(im: Image) -> void:
-	for y in range(2, SIZE):
-		for x in range(2, SIZE):
-			if x < FRAME and y < FRAME:
+	for y in SIZE:
+		for x in SIZE:
+			if im.get_pixel(x, y).a > 0.0:
 				continue
-			var d := maxi(x, y) - (FRAME - 1)
-			var alpha := 0.52 if d == 1 else 0.22
-			im.set_pixel(x, y, Color(SHADOW.r, SHADOW.g, SHADOW.b, alpha))
+			for step in [1, 2]:
+				if _in_round(x - step, y - step, FRAME, 0, 4):
+					im.set_pixel(x, y, Color(SHADOW, 0.42 if step == 1 else 0.2))
+					break
 
 
-## A small brass-edged active tab plate. Its top row is the lit brass edge and
-## its bottom row the warm gold accent that connects to the page below.
+## A honey tab: the open page's, and the plate a menu's title sits on. Its
+## bottom row is oak, the same line the tabs stand on.
 func _tag(im: Image) -> void:
 	for y in 12:
 		for x in 12:
 			if (x == 0 or x == 11) and y == 0:
-				continue # chamfer top corners slightly
-			var color := Color("7a4520")
-			if x == 0 or x == 11:
-				color = Color(OUTLINE)
-			elif y == 0:
-				color = Color(BRASS_HI if x < 9 else BRASS_LIT)
-			elif y == 11:
-				color = Color(BRASS_MID)
+				continue
+			var color := UiInk.TAB
+			if x == 0 or x == 11 or y == 0:
+				color = UiInk.OUTLINE
 			elif y == 1:
-				color = Color("b06c32")
-			elif x == 1:
-				color = Color("9a5c2a")
-			elif x == 10:
-				color = Color("552c12")
-			elif y == 10:
-				color = Color("5a3016")
+				color = Color("ffe3a4")
+			elif y == 11:
+				color = UiInk.OAK_SHADE
+			elif x == 10 or y == 10:
+				color = Color("e2a950")
 			im.set_pixel(x, y, color)
 
 
-## A recessed darker wood tab for inactive book tabs, tucked behind the rule.
+## A tab for a page that isn't open: plain darker paper, tucked behind.
 func _tab_idle(im: Image) -> void:
 	for y in 12:
 		for x in 12:
 			if (x == 0 or x == 11) and y == 0:
 				continue
-			var color := Color("3e2414")
-			if x == 0 or x == 11:
-				color = Color(OUTLINE)
-			elif y == 0:
-				color = Color("8e5a30")
+			var color := UiInk.TAB_IDLE
+			if x == 0 or x == 11 or y == 0:
+				color = Color("b88a4c")
 			elif y == 1:
-				color = Color("553219")
-			elif y == 11:
-				color = Color("1b110b")
-			elif x == 10:
-				color = Color("261810")
+				color = Color("efdcb0")
+			elif y >= 10:
+				color = Color("d0b47c")
 			im.set_pixel(x, y, color)
 
 
-## A carved cedar-and-brass portrait frame (24x24, 6 px nine-slice margin)
-## with a warm matte backdrop inside, so portraits read as framed paintings.
+## An oak portrait frame (24x24, 6 px nine-slice margin) with the portraits'
+## own warm matte inside.
 func _portrait_frame(im: Image) -> void:
 	var n := 24
-	var last := n - 1
 	for y in n:
 		for x in n:
-			var cx := mini(x, last - x)
-			var cy := mini(y, last - y)
-			var r := mini(cx, cy)
-			if cx + cy == 0:
-				continue # 1px chamfered outer corners
-			var t := float(x + y) / float(2 * last)
-			var lit := t < 0.48
-			var color := Color("5c4634")
-			match r:
+			var ring := _depth(x, y, n, 2, 4)
+			var color := Color("cdb888")
+			match ring:
+				-1:
+					continue
 				0:
-					color = Color(OUTLINE)
-				1:
-					color = Color(BEVEL_LIT if lit else BEVEL_SHADE)
-					if (x == 1 or x == last - 1) and (y == 1 or y == last - 1):
-						color = Color(BRASS_HI if lit else BRASS_MID)
-				2:
-					color = Color(BRASS_LIT if lit else BRASS_SHADE)
+					color = UiInk.OUTLINE
+				1, 2:
+					color = _oak(x, y, n, ring, 2)
 				3:
-					# inner recessed shadow top/left, faint warm edge bottom/right
-					color = Color("3a291d") if (x == 3 or y == 3) else Color("6e5540")
-				_:
-					# soft vertical vignette inside the warm portrait matte
-					var v := float(y - 4) / float(n - 8)
-					color = Color("6a523e").lerp(Color("4e3a2b"), v)
+					color = Color("8a5a30") if x == 3 or y == 3 else Color("f4dba4")
 			im.set_pixel(x, y, color)
 
 
-## A recessed wooden/parchment inventory or collection slot (20x20, 4 px margin).
-## Chosen slots get a warm glowing gold-and-amber rim instead of harsh white.
+## A backpack or collection slot (20x20, 4 px margin): a shallow well in the
+## paper. The chosen one stands up in a bright honey rim.
 func _slot(im: Image, chosen: bool) -> void:
 	var n := 20
-	var last := n - 1
 	for y in n:
 		for x in n:
-			var cx := mini(x, last - x)
-			var cy := mini(y, last - y)
-			var r := mini(cx, cy)
-			var color: Color
-			if not chosen:
-				if cx + cy == 0:
+			var ring := _depth(x, y, n, 2, 3)
+			var near := x + y < n - 1
+			var color := Color("fbeec8") if chosen else UiInk.WELL
+			match ring:
+				-1:
 					continue
-				match r:
-					0:
-						color = Color("2a1b14")
-					1:
-						# recessed well: darker upper-left lip, warm sunlit lower-right
-						color = Color("6b4b2d") if (x == 1 or y == 1) else Color("cfaf76")
-					2:
-						color = Color("907346") if (x == 2 or y == 2) else Color("b89a64")
-					_:
-						color = Color("a98c5a")
-			else:
-				if cx + cy == 0:
-					continue
-				match r:
-					0:
-						color = Color("2a1b14")
-					1:
-						# luminous warm gold rim with bright corner glints
-						if cx <= 2 and cy <= 2:
-							color = Color("fff3c4")
-						elif x == 1 or y == 1:
-							color = Color("ffd878")
-						else:
-							color = Color("e09a36")
-					2:
-						color = Color("b86f24") if (x == 2 or y == 2) else Color("f2cb74")
-					_:
-						color = Color("d8bc86")
+				0:
+					color = UiInk.OUTLINE if chosen else Color("a87a42")
+				1:
+					if chosen:
+						color = Color("ffcf62") if near else Color("ee9a2c")
+					else:
+						color = Color("c2a467") if near else Color("efdcae")
+				2:
+					if chosen:
+						color = Color("ee9a2c") if near else Color("ffcf62")
 			im.set_pixel(x, y, color)
 
 
-## A subtle recessed dark-wood nested card (20x20, 5 px margin) for quest
-## entries, shop/campfire details, and pause/settings side cards.
+## A nested card (20x20, 5 px margin) for quest entries, a shop's details and
+## the pause menu's side card: darker paper with a thin oak line, no rim.
 func _card(im: Image) -> void:
 	var n := 20
-	var last := n - 1
 	for y in n:
 		for x in n:
-			var cx := mini(x, last - x)
-			var cy := mini(y, last - y)
-			var r := mini(cx, cy)
-			if cx + cy == 0:
-				continue
-			var color := Color("29170c")
-			match r:
+			var ring := _depth(x, y, n, 2, 2)
+			var color := UiInk.CARD
+			match ring:
+				-1:
+					continue
 				0:
-					color = Color("1a0d05")
+					color = Color("b88a4c")
 				1:
-					if cx == 1 and cy == 1:
-						color = Color("f0c068") # tiny brass corner pin
-					elif x == 1 or y == 1:
-						color = Color("1f1008")
-					else:
-						color = Color("7a4a26")
-				2:
-					color = Color("21120a") if (x == 2 or y == 2) else Color("3a2314")
-				_:
-					color = Color("2a180d")
+					color = Color("dfcb9e") if x + y < n - 1 else Color("f8ecca")
 			im.set_pixel(x, y, color)
 
 
-## A crisp pixel-art beveled pill (16x16, 4 px margin) for the world interact
-## prompt and floating HUD notices.
+## The card the HUD's small notices sit on, straight over the world (20x20,
+## 5 px margin): the panel's paper with a slim oak rim and its dark outline.
+func _float_card(im: Image) -> void:
+	var n := 20
+	for y in n:
+		for x in n:
+			var ring := _depth(x, y, n, 3, 3)
+			var color := UiInk.PAPER
+			match ring:
+				-1:
+					continue
+				0:
+					color = UiInk.OUTLINE
+				1:
+					color = UiInk.OAK_LIT if x + y < n - 1 else UiInk.OAK
+				2:
+					color = LIP_SHADE if x + y < n - 1 else LIP_LIT
+			im.set_pixel(x, y, color)
+
+
+## The use prompt's bubble (16x16, 4 px margin).
 func _prompt_pill(im: Image) -> void:
 	var n := 16
-	var last := n - 1
 	for y in n:
 		for x in n:
-			var cx := mini(x, last - x)
-			var cy := mini(y, last - y)
-			var r := mini(cx, cy)
-			if cx + cy <= 1:
-				continue
-			var lit := (x + y) < last
-			var color := Color(0.2, 0.12, 0.07, 0.92)
-			match r:
+			var ring := _depth(x, y, n, 3, 2)
+			var color := UiInk.PAPER
+			match ring:
+				-1:
+					continue
 				0:
-					color = Color("1a1009")
+					color = UiInk.OUTLINE
 				1:
-					color = Color("f0b868" if lit else "8a4f22")
-				2:
-					color = Color("5a341a" if lit else "2a160a")
+					color = UiInk.OAK_LIT if x + y < n - 1 else UiInk.OAK
 			im.set_pixel(x, y, color)
 
 
-## A translucent gold bar for the chosen menu row, with a bright left accent.
+## The honey bar behind a chosen row, with an oak mark at its left.
 func _select(im: Image) -> void:
 	for y in 9:
 		for x in 10:
-			var color := Color(0.88, 0.72, 0.38, 0.22)
+			var color := UiInk.ROW
 			if x == 0:
-				color = Color(0.98, 0.89, 0.62, 0.95)
+				color = Color("b8551c")
 			elif x == 1:
-				color = Color(0.92, 0.76, 0.42, 0.55)
+				color = Color(UiInk.OAK, 0.75)
 			elif y == 0:
-				color = Color(0.96, 0.85, 0.56, 0.48)
+				color = Color(1.0, 0.82, 0.46, 0.6)
 			elif y == 8:
-				color = Color(0.55, 0.38, 0.16, 0.45)
+				color = Color(UiInk.OAK, 0.6)
 			im.set_pixel(x, y, color)
 
 
 ## A small downward arrow with a dark outline, for "more to come" in dialogue.
 func _next(im: Image) -> void:
 	var mask := ["#######", ".#####.", "..###..", "...#..."]
-	var fill := ["fae49e", "f1cf6a", "d8a63b", "ad7a22"]
+	var fill := ["f7b24e", "ee9a2c", "d87c22", "b8551c"]
 	for y in 6:
 		for x in 9:
 			if _arrow_filled(mask, x - 1, y - 1):
@@ -405,7 +300,7 @@ func _next(im: Image) -> void:
 				im.set_pixel(x, y, Color(fill[row]))
 			elif _arrow_filled(mask, x - 1, y - 2) or _arrow_filled(mask, x - 1, y) \
 					or _arrow_filled(mask, x - 2, y - 1) or _arrow_filled(mask, x, y - 1):
-				im.set_pixel(x, y, Color(OUTLINE_LIT))
+				im.set_pixel(x, y, UiInk.OUTLINE)
 
 
 func _arrow_filled(mask: Array, x: int, y: int) -> bool:

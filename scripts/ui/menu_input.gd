@@ -90,9 +90,9 @@ static func horizontal(event: InputEvent) -> int:
 ## Report a problem): a clear step above the 10 px text, not a shout.
 const TITLE_SIZE := 14
 
-## The colors every menu shares: gold headings and dim secondary text.
-const HEADING := Color(1, 0.831, 0.541)
-const DIM := Color(0.961, 0.933, 0.878, 0.6)
+## The colors every menu shares: rust headings and quieter secondary text (UiInk).
+const HEADING := UiInk.HEADING
+const DIM := UiInk.DIM
 
 
 ## The warm dark veil that menus open over, the same one the title screen
@@ -232,7 +232,7 @@ static func settle_page(page: Control) -> void:
 	page.modulate.a = 1.0
 
 
-## The brass tab a menu's title sits on (the pause menu's), so every menu
+## The honey tab a menu's title sits on (the pause menu's), so every menu
 ## wears the same one. The tab hugs the title; [param center] puts it in
 ## the middle of the column instead of its left edge.
 static func title_tab(title: Label, center := false) -> void:
@@ -240,10 +240,11 @@ static func title_tab(title: Label, center := false) -> void:
 	tab.expand_margin_top = 5.0
 	tab.expand_margin_left = 2.0
 	title.add_theme_stylebox_override("normal", tab)
+	title.add_theme_color_override("font_color", UiInk.TITLE)
 	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if center else Control.SIZE_SHRINK_BEGIN
 
 
-## The pointer beside the chosen line of a menu: a small gold arrow with a
+## The pointer beside the chosen line of a menu: a small orange arrow with a
 ## dark rim, drawn once.
 static var _cursor: ImageTexture
 const CURSOR_SHAPE := [
@@ -268,7 +269,7 @@ static func cursor_texture() -> Texture2D:
 				"#":
 					im.set_pixel(x, y, Color("2a1b14"))
 				"=":
-					im.set_pixel(x, y, Color("ffd48a") if y < 4 else Color("d8a63b"))
+					im.set_pixel(x, y, Color("f7a63c") if y < 4 else Color("d06a1e"))
 	_cursor = ImageTexture.create_from_image(im)
 	return _cursor
 
@@ -349,7 +350,7 @@ static func press(line: Control) -> void:
 		var running: Tween = line.get_meta("press_tween")
 		if running and running.is_valid():
 			running.kill()
-	line.modulate = Color(1.6, 1.5, 1.25)
+	line.modulate = Color(1.9, 1.35, 0.9)
 	var tween := line.create_tween()
 	tween.tween_property(line, "modulate", Color.WHITE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	line.set_meta("press_tween", tween)
@@ -405,10 +406,10 @@ static func checkbox_texture(ticked: bool) -> Texture2D:
 	for y in range(0, 8):
 		for x in range(0, 8):
 			var edge := x == 0 or y == 0 or x == 7 or y == 7
-			im.set_pixel(x, y, rim if edge else Color("e4ddcc") if ticked else Color("5e4a38"))
+			im.set_pixel(x, y, rim if edge else Color("fffaec") if ticked else UiInk.WELL)
 	if ticked:
 		for p in [Vector2i(2, 4), Vector2i(3, 5), Vector2i(4, 4), Vector2i(5, 3), Vector2i(6, 2), Vector2i(2, 3), Vector2i(3, 4)]:
-			im.set_pixelv(p, Color("5c8f3c"))
+			im.set_pixelv(p, Color("4a7f2a"))
 	_boxes[ticked] = ImageTexture.create_from_image(im)
 	return _boxes[ticked]
 
@@ -444,7 +445,7 @@ static func badge(label: Control, texture: Texture2D, right := false, flip := fa
 ## scroll bar clear.
 static func edge_fade(holder: Control, top: bool, right_gap := 0.0) -> TextureRect:
 	var gradient := Gradient.new()
-	var paper := Color("382215")
+	var paper := UiInk.PAPER
 	gradient.set_color(0, Color(paper, 1.0 if top else 0.0))
 	gradient.set_color(1, Color(paper, 0.0 if top else 1.0))
 	gradient.add_point(0.35 if top else 0.65, Color(paper, 1.0))
@@ -489,15 +490,25 @@ static func nine_slice(path: String, margin: float, content_x := -1.0, content_y
 	return style
 
 
-## The carved wood-and-brass frame worn by every portrait across the game.
+## The honey-oak frame worn by every portrait across the game.
 static func portrait_frame(padding := 3.0) -> StyleBoxTexture:
 	return nine_slice("res://assets/ui/portrait_frame.png", 6.0, padding, padding)
 
 
-## The recessed dark-wood nested card for quest entries, shop/campfire details,
+## The nested card of darker paper for quest entries, shop/campfire details,
 ## and pause/settings side cards.
 static func card_style(left := 6.0, right := 5.0, top := 4.0, bottom := 4.0) -> StyleBoxTexture:
-	var style := nine_slice("res://assets/ui/card.png", 5.0)
+	return _card_box("res://assets/ui/card.png", left, right, top, bottom)
+
+
+## The card for the HUD's small notices, laid straight over the world: cream
+## paper in a slim oak rim. Heavier rims are for the clock and the menus.
+static func float_card_style(left := 6.0, right := 5.0, top := 4.0, bottom := 4.0) -> StyleBoxTexture:
+	return _card_box("res://assets/ui/float_card.png", left, right, top, bottom)
+
+
+static func _card_box(path: String, left: float, right: float, top: float, bottom: float) -> StyleBoxTexture:
+	var style := nine_slice(path, 5.0)
 	style.content_margin_left = left
 	style.content_margin_right = right
 	style.content_margin_top = top

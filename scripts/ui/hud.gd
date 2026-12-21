@@ -122,7 +122,7 @@ func _ready() -> void:
 	_screen.add_child(_dim)
 	_screen.move_child(_dim, 0)
 	# Use the same slim frame for messages and guidance.
-	message_label.add_theme_stylebox_override("normal", MenuInput.card_style(7, 7, 3, 3))
+	message_label.add_theme_stylebox_override("normal", MenuInput.float_card_style(7, 7, 3, 3))
 	toasts = ItemToasts.new()
 	_screen.add_child(toasts)
 	_discovery_card = ItemToasts.new()
@@ -159,19 +159,20 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	# the hint line wears the light card the first-day card and the tracker
 	# use: heavy brass is for the clock and menus, so the play screen stays calm
-	panel.add_theme_stylebox_override("panel", MenuInput.card_style(6.0, 6.0, 3.0, 3.0))
+	UiInk.on_paper(panel)
+	panel.add_theme_stylebox_override("panel", MenuInput.float_card_style(6.0, 6.0, 3.0, 3.0))
 	_status = ButtonHints.new()
 	_status.add_theme_color_override("font_color", MenuInput.DIM)
 	panel.add_child(_status)
 	status_bar.add_child(panel)
-	# The clock and the place name are wooden plaques; the hint line keeps the plain frame.
+	# The clock and the place name are full cards; the hint line keeps the slim one.
 	var plaque := clock_panel.get_theme_stylebox("panel", "PanelContainer").duplicate() as StyleBoxTexture
 	plaque.texture = load("res://assets/ui/plaque.png")
 	clock_panel.add_theme_stylebox_override("panel", plaque)
-	# A subtle brass divider between the date and the sky dial + time below it.
+	# A thin oak rule between the date and the sky dial + time below it.
 	var labels := time_label.get_parent()
 	var divider := ColorRect.new()
-	divider.color = Color(0.84, 0.66, 0.34, 0.55)
+	divider.color = UiInk.RULE
 	divider.custom_minimum_size = Vector2(0, 1)
 	labels.add_child(divider)
 	labels.move_child(divider, time_label.get_index())
@@ -196,8 +197,8 @@ func _ready() -> void:
 	# slot under the time, as Stardew Valley keeps your gold under its clock.
 	var purse_box := PanelContainer.new()
 	var purse_style := StyleBoxFlat.new()
-	purse_style.bg_color = Color(0.11, 0.068, 0.045, 0.85)
-	purse_style.border_color = Color(0.55, 0.38, 0.21, 0.9)
+	purse_style.bg_color = UiInk.CARD
+	purse_style.border_color = Color("b88a4c")
 	purse_style.set_border_width_all(1)
 	purse_style.content_margin_left = 3.0
 	purse_style.content_margin_right = 3.0
@@ -218,7 +219,7 @@ func _ready() -> void:
 	purse.add_child(apple)
 	_purse_apple = apple
 	food_label = Label.new()
-	food_label.add_theme_color_override("font_color", Color(1, 0.85, 0.56))
+	food_label.add_theme_color_override("font_color", UiInk.HEADING)
 	food_label.tooltip_text = "Food energy you carry (what you trade with)"
 	purse.add_child(food_label)
 	purse_box.add_child(purse)
@@ -234,6 +235,8 @@ func _ready() -> void:
 	bubble.content_margin_top = 1.0
 	bubble.content_margin_bottom = 2.0
 	prompt_panel.add_theme_stylebox_override("panel", bubble)
+	for box: Control in [clock_panel, location_panel, info_panel, prompt_panel, message_label]:
+		UiInk.on_paper(box)
 
 
 ## Adds [param control] to the HUD's screen, under the wipe, so the black
@@ -769,7 +772,7 @@ func _bump_purse(gain: bool) -> void:
 		if laid:
 			laid.queue_sort()
 			laid.notification(Container.NOTIFICATION_SORT_CHILDREN)
-	food_label.modulate = Color(1.35, 1.25, 0.9) if gain else Color(0.7, 0.66, 0.62)
+	food_label.modulate = Color(1.7, 1.25, 0.7) if gain else Color(1, 1, 1, 0.55)
 	_purse_tween = food_label.create_tween()
 	_purse_tween.tween_property(food_label, "modulate", Color.WHITE, 0.25)
 	if _purse_apple and gain:
