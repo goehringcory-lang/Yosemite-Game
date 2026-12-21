@@ -61,11 +61,16 @@ var _showing_summit := false
 var _showing_result := false
 var _summit_age := 0.0
 var _lesson_started := false
+static var _pad_pattern: RegEx
 ## Seconds left in which a pressed Space is dropped: set when a read, belay or
 ## result comes up, so the Space that topped out (or a mashed one) can't skip
 ## the anchor, the next pitch's read or the result card unseen.
 var _settle := 0.0
 const SETTLE_S := 0.35
+## The climbing lesson offers a rest from this much pump, and gear once a
+## fall would be this long.
+const LESSON_PUMP := 0.35
+const LESSON_DROP_M := 2.5
 const SUMMIT_HOLD_S := 7.0
 const SUMMIT_SKIP_S := 1.4
 ## Width of the pitch card (the beta at the base of each pitch) and the
@@ -169,10 +174,9 @@ func _ready() -> void:
 	bus.pitch_finished.connect(_on_pitch_finished)
 	bus.night_spent.connect(_show_bivy_card)
 	bus.hand_swapped.connect(func(_h: StringName) -> void: _lesson_did("swap"))
-	bus.hip_changed.connect(func(_p: Vector2) -> void: _lesson_did("hips"))
-	bus.piece_placed.connect(func(_id: String) -> void: _lesson_did("pro"))
-	bus.rested.connect(func(_k: StringName) -> void: _lesson_did("rest"))
-	bus.food_eaten.connect(func(_id: String, _g: float) -> void: _lesson_did("rest"))
+	bus.hip_changed.connect(_on_hips_for_lesson)
+	bus.piece_placed.connect(func(_id: String) -> void: _lesson_did("gear"))
+	bus.rested.connect(_on_rest_for_lesson)
 	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
 		bus.connect(ev, _mark_hud_dirty)
 	director.finished.connect(_on_finished)
@@ -185,7 +189,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _lesson_started:
-		Lessons.stop("climb_v2")
+		Lessons.stop("climb_read")
 		_lesson_started = false
 	Rumble.stop()
 	ClimbInput.reset_motion()
@@ -212,6 +216,8 @@ func _process(delta: float) -> void:
 	if director.current:
 		director.current.step(delta)
 	_update_footer()
+	if _lesson_started:
+		_focus_lesson()
 	if _hud_dirty or (session and session.minutes != _last_minutes):
 		_refresh_hud()
 	if look:
@@ -440,26 +446,50 @@ func _build_footer() -> void:
 
 func _update_footer() -> void:
 	if _showing_route_card:
-		_hint.text = Settings.key_text("[Space] Start climbing  ·  [Esc] Not yet")
+		_hint.text = _keys("[Space] Start climbing  ·  [Esc] Not yet")
 		_hint.add_theme_color_override("font_color", COL_INK)
 		return
 	if _showing_summit:
-		_hint.text = Settings.key_text("Space or Esc to carry on" if _summit_age >= SUMMIT_SKIP_S else "You topped out!")
+		_hint.text = _keys("Space or Esc to carry on" if _summit_age >= SUMMIT_SKIP_S else "You topped out!")
 		_hint.add_theme_color_override("font_color", COL_GOLD)
 		return
 	if _showing_result:
-		_hint.text = Settings.key_text("Space or Esc to continue")
+		_hint.text = _keys("Space or Esc to continue")
 		_hint.add_theme_color_override("font_color", COL_INK)
 		return
 	if director.retreat_armed():
-		_hint.text = "Press Esc again to retreat: any other key cancels"
+		_hint.text = _keys("Press Esc again to retreat: any other key cancels")
 		_hint.add_theme_color_override("font_color", COL_AMBER)
 		return
 	if director.current:
 		# The phases write their hints with the default keys; a player who
 		# has rebound one is shown the key that works (as every other hint).
-		_hint.text = Settings.key_text(director.current.hint())
+		_hint.text = _keys(director.current.hint())
 		_hint.add_theme_color_override("font_color", COL_INK)
+
+
+## A hint in the keys of whatever is in your hands. The systems write theirs
+## for a keyboard; a gamepad gets its own buttons.
+func _keys(keyboard: String) -> String:
+	return MenuInput.button(get_tree(), keyboard, pad_text(keyboard, session.phase if session else &"climb"))
+
+
+## [param keyboard] with each key named as the pad button that does it (see
+## ClimbInput.verbs_for: B is the hips on the wall, where Start backs out, and
+## B backs out of a card).
+static func pad_text(keyboard: String, phase: StringName) -> String:
+	if _pad_pattern == null:
+		_pad_pattern = RegEx.create_from_string("Shift\\+Arrows|Left/Right|Up/Down|R/Space|Space/Esc|(?<![A-Za-z])(Arrows|Space|Shift|Esc|[EZRTV])(?![A-Za-z])")
+	var cancel := "Start" if phase in [&"climb", &"read", &"fall", &"belay"] else "B"
+	var names := {"Shift+Arrows": "B+Stick", "Left/Right": "Stick left/right", "Up/Down": "Stick up/down",
+		"R/Space": "RB/X", "Space/Esc": "X/" + cancel, "Arrows": "Stick", "Space": "X", "Shift": "B",
+		"Esc": cancel, "E": "A", "Z": "LB", "R": "RB", "T": "Back", "V": "Y"}
+	var out := ""
+	var at := 0
+	for found in _pad_pattern.search_all(keyboard):
+		out += keyboard.substr(at, found.get_start() - at) + str(names[found.get_string()])
+		at = found.get_end()
+	return out + keyboard.substr(at)
 
 
 func _mark_hud_dirty(_a: Variant = null, _b: Variant = null) -> void:
@@ -492,11 +522,11 @@ func _refresh_hud() -> void:
 	if show_chips:
 		for id: String in _chip_labels:
 			var pair: Array = _chip_labels[id]
-			(pair[0] as Label).text = Settings.key_text(pair[1])
+			(pair[0] as Label).text = _keys(pair[1])
 		var can_clip := not session.sys.rope.clippable().is_empty()
 		var can_sling := not can_clip and director.can_sling()
 		_chip_clip.visible = can_clip or can_sling
-		(_chip_labels["clip"][0] as Label).text = Settings.key_text("[R] Sling horn" if can_sling else "[R] Clip")
+		(_chip_labels["clip"][0] as Label).text = _keys("[R] Sling horn" if can_sling else "[R] Clip")
 		_chip_rack.visible = session.sys.gear.can_rack()
 		_chip_rest.visible = director.can_rest()
 		_chip_eat.visible = session.sys.effort.best_food() != ""
@@ -587,7 +617,7 @@ func _show_result_card(r: V2Result) -> void:
 		grid.add_child(v)
 	col.add_child(grid)
 	col.add_child(_divider())
-	col.add_child(_card_label(Settings.key_text("Space or Esc to continue"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(_card_label(_keys("Space or Esc to continue"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
 	hud.add_child(card)
 	var min_size := card.get_combined_minimum_size()
 	card.size = Vector2(maxf(360.0, min_size.x), min_size.y)
@@ -795,7 +825,7 @@ func _open_route_card() -> void:
 		desc.custom_minimum_size.x = 520.0
 		col.add_child(desc)
 	col.add_child(_divider())
-	col.add_child(_card_label(Settings.key_text("[Space] Start climbing   ·   [Esc] Not yet"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
+	col.add_child(_card_label(_keys("[Space] Start climbing   ·   [Esc] Not yet"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
 	hud.add_child(card)
 	var min_size := card.get_combined_minimum_size()
 	card.size = Vector2(maxf(560.0, min_size.x), min_size.y)
@@ -923,13 +953,62 @@ func _open_result_from_summit() -> void:
 
 func _lesson_did(step_id: String) -> void:
 	if _lesson_started:
-		Lessons.did("climb_v2", step_id)
+		Lessons.did("climb_read", step_id)
 
 
 func _sync_lesson_wait() -> void:
 	if not _lesson_started or session == null:
 		return
 	Lessons.wait(_showing_route_card or _showing_summit or _showing_result or session.phase != &"climb")
+
+
+## The body button actually moved the hips (not the body settling them).
+func _on_hips_for_lesson(_hip: Vector2) -> void:
+	var aim := director.current as BodyAimPhase
+	if aim and aim.body_held and aim.hip_shift != Vector2.ZERO:
+		_lesson_did("hips")
+
+
+## A shake-out you asked for (the belay rests you by itself).
+func _on_rest_for_lesson(kind: StringName) -> void:
+	if kind != &"belay":
+		_lesson_did("rest")
+
+
+## Puts the lesson step that fits what is on the rock right now on the card.
+func _focus_lesson() -> void:
+	if session.phase == &"climb":
+		Lessons.focus("climb_read", lesson_step())
+
+
+## The step to teach now ("" for none): the rope first, then a rest, then
+## whatever the aimed hold's ring is saying. Steps already done are passed
+## over, so the card goes quiet as you learn.
+func lesson_step() -> String:
+	var aim := director.current as BodyAimPhase
+	if aim == null or session == null or session.phase != &"climb":
+		return ""
+	var rope: ClimbRope = session.sys.rope
+	var want := PackedStringArray()
+	if not rope.clippable().is_empty():
+		want.append("clip")
+	if session.effort.pump >= LESSON_PUMP and director.can_rest():
+		want.append("rest")
+	if session.sys.gear.can_rack() and rope.fall_preview().drop_m >= LESSON_DROP_M:
+		want.append("gear")
+	var move := aim.move
+	if move == null:
+		want.append("take" if aim.guided() else "pick")
+	elif not move.valid:
+		want.append("swap")
+	elif BodyOverlay.tone(move, session) != BodyOverlay.CALM and not aim.guided():
+		want.append("hips")
+	else:
+		want.append("take")
+	for step_id in want:
+		if not Lessons.has_done("climb_read", step_id):
+			return step_id
+	return ""
 
 
 # ------------------------------------------------------------------ Events
@@ -944,12 +1023,14 @@ func _on_pitch_started(_pitch: int) -> void:
 func _on_aim_changed(hold_id: String) -> void:
 	if hold_id == "":
 		climber.show_ghost(null)
+	else:
+		_lesson_did("pick")
 
 
 func _on_move_committed(_move: V2Move) -> void:
 	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
-	_lesson_did("aim")
+	_lesson_did("take")
 	_hud_dirty = true
 
 
@@ -966,7 +1047,7 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 		_settle = SETTLE_S
 	if to == &"climb" and not _lesson_started and not auto_close:
 		_lesson_started = true
-		Lessons.begin("climb_v2")
+		Lessons.begin("climb_read")
 	_sync_lesson_wait()
 	# The ghost belongs to aiming. Left up, the last move's ghost hung at the
 	# old anchor through the belay and into the next pitch's read.
@@ -983,7 +1064,9 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 
 func _on_clipped(_piece_id: String, _back_clipped: bool) -> void:
 	Rumble.play("clip", 0.9)
-	_lesson_did("pro")
+	# Not the stick-clip a story route starts with: only a clip you made.
+	if session.phase == &"clip":
+		_lesson_did("clip")
 	_hud_dirty = true
 
 
@@ -1000,7 +1083,7 @@ func _on_pitch_finished(_pitch: int) -> void:
 func _on_finished(r: V2Result) -> void:
 	result = r
 	if _lesson_started:
-		Lessons.stop("climb_v2")
+		Lessons.stop("climb_read")
 		_lesson_started = false
 	Rumble.play("top" if r.success else "miss", 0.9)
 	if auto_close:
