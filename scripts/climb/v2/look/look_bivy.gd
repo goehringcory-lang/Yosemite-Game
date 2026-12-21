@@ -110,7 +110,7 @@ func _paint() -> void:
 	var s := ClimberStyle.current()
 	var you := {"skin": s.skin, "hat": s.hat if s.hat_kind == "beanie" else ClimberStyle.ramp(Color("b8452f")),
 		"top": s.shirt, "bag": ClimberStyle.ramp(Color("2f62a8"))}
-	var mate := {"skin": ClimberStyle.ramp(Color("c8905e"), 0.9), "hat": ClimberStyle.ramp(Color("4a7f78")),
+	var mate := {"skin": ClimberStyle.skin_ramp(Color("c8905e")), "hat": ClimberStyle.ramp(Color("4a7f78")),
 		"top": ClimberStyle.ramp(Color("a8762f")), "bag": ClimberStyle.ramp(Color("a6432e"))}
 	_pictures.clear()
 	_pictures["bed"] = _tex(_portaledge() if hanging else _pads())

@@ -281,8 +281,8 @@ func step(delta: float, session: ClimbSession, aim: Variant = null, zone := Rect
 				want_frame = lerpf(T.FRAME_X, 0.5, wide_t)
 			rate = T.RATE_WORK
 		&"bivy":
-			_target = camp
-			_zoom_target = T.ZOOM_WIDE if camp_wide else T.ZOOM_CLOSE
+			target = camp
+			want_zoom = T.ZOOM_WIDE if camp_wide else T.ZOOM_CLOSE
 			want_frame = 0.34
 			rate = T.RATE_BELAY
 		&"result":
