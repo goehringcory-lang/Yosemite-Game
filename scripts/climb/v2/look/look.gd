@@ -404,7 +404,7 @@ func _step_light(delta: float) -> void:
 		_lamp = _lamp.lerp(lamp_at(), 1.0 - exp(-T.RATE_LAMP * delta)) if delta > 0.0 and _lamp.distance_to(lamp_at()) < 6.0 else lamp_at()
 	if not reduce_motion:
 		var wind := session.mods.wind if session.mods else 0.0
-		_cloud_at += Vector2(-1.0, -0.12) * delta * (0.004 + 0.012 * wind)
+		_cloud_at += Vector2(-1.0, -0.12) * delta * (0.002 + 0.006 * wind)
 
 
 ## What the hour, the weather and the headlamp do to the wall shader.
@@ -470,7 +470,7 @@ func _line_row(rect: Rect2) -> float:
 ## sky, none under a lid of cloud.
 func _cloud_shade() -> float:
 	var cover := float(weather.cover)
-	return smoothstep(0.12, 0.3, cover) * (1.0 - smoothstep(0.6, 0.85, cover)) * 0.85
+	return smoothstep(0.12, 0.3, cover) * (1.0 - smoothstep(0.6, 0.85, cover)) * 0.7
 
 
 ## The sun for [param h]: across the face from the left in the morning to

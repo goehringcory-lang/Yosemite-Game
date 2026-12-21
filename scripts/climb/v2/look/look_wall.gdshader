@@ -136,12 +136,13 @@ void fragment() {
 
 	// --- which light falls here
 	// The line between sun and shade, cut ragged by the ridge that throws it.
-	float ragged = texture(forms_tex, vec2(px.x / 2600.0 + 0.37, 0.31)).r - 0.5;
+	float ragged = texture(forms_tex, vec2(uv.x * 0.45 + 0.37, 0.31)).r - 0.5;
 	float line = line_row + px.x * 0.16 * sign(sun_travel.x + 0.001) + ragged * line_rough * 4.0;
 	float in_sun = smoothstep(-26.0, 26.0, line - px.y + (bayer - 0.5) * 22.0);
 	if (clouds > 0.0) {
-		float cloud = texture(forms_tex, px / vec2(3400.0, 2300.0) + cloud_at).r;
-		in_sun *= 1.0 - smoothstep(0.5, 0.6, cloud + (bayer - 0.5) * 0.05) * clouds;
+		// A cloud's shadow is wider than the view: ten metres and more.
+		float cloud = texture(forms_tex, uv * vec2(0.2, 0.7) + cloud_at).r;
+		in_sun *= 1.0 - smoothstep(0.5, 0.66, cloud + (bayer - 0.5) * 0.05) * clouds;
 	}
 	in_sun *= direct;
 	// The headlamp stands a forearm off the rock, so its light rakes outward.
@@ -222,7 +223,7 @@ void fragment() {
 
 	// Wet spreads out of the streaks and the hollows, and dries back to them.
 	float seep = texture(stains_tex, vec2(run.x, run.y * 0.8 + 0.35)).r * 0.45 + mottle * 0.4 + thread * 0.15;
-	float damp = wet > 0.0 ? smoothstep(-0.05, 0.05, seep - mix(0.72, 0.18, wet) + (bayer - 0.5) * 0.05) : 0.0;
+	float damp = wet > 0.0 ? smoothstep(-0.05, 0.05, seep - mix(0.84, 0.16, wet * wet * 0.6 + wet * 0.4) + (bayer - 0.5) * 0.05) : 0.0;
 	float wetness = max(marks.a, damp * mix(0.75, 1.0, wet));
 	level *= 1.0 - wetness * mix(0.34, 0.12, ice);
 
@@ -305,7 +306,7 @@ void fragment() {
 	vec3 lit = col * mix(light, vec3(dot(light, vec3(0.3, 0.55, 0.15))) * vec3(1.16, 1.2, 1.28), lies * 0.75 * (1.0 - in_sun));
 	// Wet rock takes the sky's colour on its slopes, and water beads as it runs.
 	if (wetness > 0.0) {
-		float slick = smoothstep(0.02, 0.3, n.y) * 0.22 + 0.05;
+		float slick = smoothstep(0.02, 0.3, n.y) * 0.2 + 0.03;
 		lit = mix(lit, shade_light * 0.92, wetness * slick * (1.0 - night * 0.5));
 		float sparkle = pow(max(facing, 0.0), 24.0) * (0.5 + 0.5 * sin(time * 2.0 + px.y * 0.15));
 		lit += light * sparkle * wetness * mix(0.12, 0.35, in_sun);
