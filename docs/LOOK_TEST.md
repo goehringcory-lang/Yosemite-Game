@@ -50,6 +50,8 @@ Weak spots in C as it stands:
 
 **Tests and checks that would need new baselines or rules:** `ground_art_test` (the ground ramps), `icon_set_test` (the 46 palette colours), `player_look_test` (the default look matches `player.png` pixel for pixel), `wardrobe_test`, `closet_test`, `climb_v2_art_test` (palette colours), `cast_test` (art exists), and `facades32.json`'s checksums. The renderer compare stays as it is: it compares renderers, not stored pictures. The lighting workflow's before-and-after pictures would all change, as intended.
 
+**Stage 4, second design:** `scripts/player/figure_painter32.gd` replaces `people32.py`'s figures. It reads every look key the sample cast uses, draws all 26 painted columns (acted poses included) and keeps the sheet layout. `tools/look_test/people_sample.gd` writes the sample sheets outside the project, and `PEOPLE_DIR` on `tools/shots/people_shot.tscn` lays them over the game's for one shot. Nothing in the game uses it yet.
+
 **Order to land it:** 1 → 2 → 3 in one PR each, so the renderer compare and the lighting pictures can be checked area by area. Then 4 behind the same switch as this test, until every sheet is redrawn. Then 5.
 
 ## Reproducing it
