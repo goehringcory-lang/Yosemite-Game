@@ -284,7 +284,7 @@ func _build() -> void:
 ## A nine-slice style from a texture, with its corners [param margin] pixels in.
 func _style(path: String, margin: float) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
-	style.texture = load(path)
+	style.texture = FineArt.tex(path)
 	style.texture_margin_left = margin
 	style.texture_margin_top = margin
 	style.texture_margin_right = margin

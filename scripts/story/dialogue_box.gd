@@ -253,7 +253,7 @@ func _ready() -> void:
 	column.add_child(_hint_label)
 	# the next arrow: drawn over the box, just left of the "Next" hint
 	_arrow = TextureRect.new()
-	_arrow.texture = load("res://assets/ui/next.png")
+	_arrow.texture = FineArt.tex("res://assets/ui/next.png")
 	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrow.visible = false
 	root.add_child(_arrow)
@@ -295,7 +295,7 @@ func _more_label() -> Label:
 ## A nine-slice style from a texture, with its corners [param margin] pixels in.
 func _style(path: String, margin: float) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
-	style.texture = load(path)
+	style.texture = FineArt.tex(path)
 	style.texture_margin_left = margin
 	style.texture_margin_top = margin
 	style.texture_margin_right = margin

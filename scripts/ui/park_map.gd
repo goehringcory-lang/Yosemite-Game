@@ -81,8 +81,8 @@ static func set_metrics() -> bool:
 	var box_end := FOOTER.position.y - 4.0 if big else 240.0
 	AREA_BOX = Rect2(6, HEADER.end.y + 2.0, 468, box_end - HEADER.end.y - 2.0)
 	return true
-## The park in colour at each zoom (1x..4x screen pixels per park map
-## pixel), and the brochure print the map starts as, which runs PRINT_PAD
+## The park in colour at each zoom (1x..4x, painted at one art pixel to a
+## screen pixel), and the brochure print the map starts as, which runs PRINT_PAD
 ## map pixels on past the park map's edges (tools/map/park_art.py).
 const TERRAIN: Array[Texture2D] = [
 	preload("res://assets/map/park/terrain_1x.png"), preload("res://assets/map/park/terrain_2x.png"),
@@ -1532,7 +1532,7 @@ func _tabs() -> Array[Tab]:
 	var tabs: Array[Tab] = []
 	if _has_local:
 		tabs.append(Tab.LOCAL)
-	if not _view.is_empty() or (_area_rect.texture != null and not _has_local):
+	if not _view.is_empty():
 		tabs.append(Tab.AREA)
 	tabs.append(Tab.PARK)
 	return tabs
@@ -2084,7 +2084,8 @@ func _show_zoom_art() -> void:
 		return
 	_art_zoom = art
 	var i := art - 1
-	var art_scale := Vector2.ONE / float(i + 1)
+	# painted at FACTOR art pixels per menu pixel: one to a screen pixel
+	var art_scale := Vector2.ONE / float((i + 1) * UiScale.FACTOR)
 	_terrain_rect.texture = TERRAIN[i]
 	_terrain_rect.size = TERRAIN[i].get_size()
 	_terrain_rect.scale = art_scale

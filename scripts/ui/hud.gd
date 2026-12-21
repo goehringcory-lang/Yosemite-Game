@@ -167,7 +167,7 @@ func _ready() -> void:
 	status_bar.add_child(panel)
 	# The clock and the place name are full cards; the hint line keeps the slim one.
 	var plaque := clock_panel.get_theme_stylebox("panel", "PanelContainer").duplicate() as StyleBoxTexture
-	plaque.texture = load("res://assets/ui/plaque.png")
+	plaque.texture = FineArt.tex("res://assets/ui/plaque.png")
 	clock_panel.add_theme_stylebox_override("panel", plaque)
 	# A thin oak rule between the date and the sky dial + time below it.
 	var labels := time_label.get_parent()

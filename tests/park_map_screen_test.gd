@@ -35,13 +35,13 @@ func _ready() -> void:
 	for zoom in range(1, ParkMap.ZOOM_MAX + 1):
 		map._set_zoom(zoom)
 		var art: Texture2D = map._terrain_rect.texture
-		check(art == ParkMap.TERRAIN[zoom - 1] and is_equal_approx(map._terrain_rect.scale.x * zoom, 1.0), "zoom %d shows its own picture, a texel a pixel" % zoom)
+		check(art == ParkMap.TERRAIN[zoom - 1] and is_equal_approx(map._terrain_rect.scale.x * zoom * UiScale.FACTOR, 1.0), "zoom %d shows its own picture, a texel a pixel" % zoom)
 		check(map._print_rect.texture == ParkMap.PRINT[zoom - 1], "and its own print")
 		check((map._fog_rect.material as ShaderMaterial).get_shader_parameter("print_tex") == ParkMap.PRINT[zoom - 1], "and the fog shows that print")
 		_check_footer(map._hint_label, "park map, zoom %d" % zoom)
 	# the print covers the screen around the whole park
 	map._set_zoom(1)
-	var print_rect := Rect2(map._park_layers.position - ParkMap.PRINT_PAD, Vector2(ParkMap.PRINT[0].get_size()))
+	var print_rect := Rect2(map._park_layers.position - ParkMap.PRINT_PAD, Vector2(ParkMap.PRINT[0].get_size()) / UiScale.FACTOR)
 	check(print_rect.encloses(Rect2(Vector2.ZERO, ParkMap.SCREEN)), "at the whole park the print fills the screen (%s)" % print_rect)
 	check(not ParkMap.INFO_RECT.intersects(Rect2(ParkMap.MAP_POS, ParkMap.WINDOW)), "the info card is clear of the map's window")
 	check(ParkMap.HEADER.end.y <= ParkMap.MAP_POS.y and ParkMap.MAP_POS.y + ParkMap.WINDOW.y <= ParkMap.FOOTER.position.y, "the window sits between the header and footer")

@@ -476,7 +476,7 @@ static func edge_fade(holder: Control, top: bool, right_gap := 0.0) -> TextureRe
 ## Shared nine-slice StyleBoxTexture helper for crafted UI art.
 static func nine_slice(path: String, margin: float, content_x := -1.0, content_y := -1.0) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
-	style.texture = load(path)
+	style.texture = FineArt.tex(path)
 	style.texture_margin_left = margin
 	style.texture_margin_top = margin
 	style.texture_margin_right = margin

@@ -216,8 +216,8 @@ func test_intro() -> void:
 		"behind it is the painted Tunnel View, whose own clouds stand in for the drawn ones")
 	check(is_equal_approx(title._pan, 1.0), "and the view has come to rest at the end of its pan")
 	var logo := title._logo.get_node("Logo") as TextureRect
-	check(logo.texture.resource_path == TitleScreen.LOGO and logo.scale == Vector2.ONE and logo.position == logo.position.round()
-		and logo.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "the logo is the drawn one, one pixel to a pixel, on whole pixels")
+	check(logo.texture == FineArt.tex(TitleScreen.LOGO) and logo.scale == Vector2.ONE and logo.position == logo.position.round()
+		and logo.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "the logo is the drawn one, one art pixel to a screen pixel, on whole pixels")
 	title.queue_free()
 	await get_tree().process_frame
 

@@ -106,6 +106,8 @@ VIEWS = {
     # up the Valley with Clouds Rest behind, Sentinel Rock, and Bridalveil
     # Fall pouring from its hanging valley beside Cathedral Rocks on the
     # right, the forest of the Valley's west end below. Late afternoon.
+    # Superseded: assets/ui/title_background.png is painted by
+    # tools/ui/tunnel_painting.gd from the vista bake; don't rerun this one.
     "tunnel_view": View(
         "tunnel_view", "assets/ui/title_background.png", (37.71557, -119.67689), 1.6, (480, 270),
         density=[[48, 18.5], [100, 18.5]], v_deg=18.5, horizon=172.0, near=220.0,

@@ -28,7 +28,7 @@ const SKY_ART := {
 }
 ## The overlooks' far views (vista.gdshader draws their sky itself) -> the same.
 const VISTA_ART := {
-	"res://assets/ui/title_background.png": 250.0,
+	"res://assets/ui/title_background.png": 440.0,
 	"res://assets/sprites/glacier/vista.png": 112.0,
 	"res://assets/sprites/clouds_rest/vista.png": 540.0,
 	"res://assets/sprites/glacier/dewey_vista.png": 190.0,

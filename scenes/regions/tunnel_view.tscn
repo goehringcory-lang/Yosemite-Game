@@ -314,10 +314,10 @@ shader = ExtResource("44_elh75")
 shader_parameter/painting = ExtResource("45_l7ew7")
 shader_parameter/screen_size = null
 shader_parameter/anchor = Vector2(592, 418)
-shader_parameter/offset = Vector2(0, 150)
+shader_parameter/offset = Vector2(0, 225)
 shader_parameter/parallax = Vector2(0, 0.2)
 shader_parameter/marker = null
-shader_parameter/falls = PackedVector4Array(763, 294, 743, 372)
+shader_parameter/falls = PackedVector4Array(443, 376, 442, 450)
 shader_parameter/fall_widths = PackedVector2Array(2, 2)
 shader_parameter/fall_count = 1
 

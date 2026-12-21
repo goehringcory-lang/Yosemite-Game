@@ -690,14 +690,13 @@ const TV_H := 44
 ## The view itself is the title painting (El Capitan, Half Dome and
 ## Bridalveil Fall from right here), seen through the drop with the vista
 ## shader: the camera's top-left at the overlook shows the painting from
-## row TV_VISTA_OFFSET.y, so the valley floor meets the rim.
+## row TV_VISTA_OFFSET.y, so the cliffs stand over the rim.
 const TV_VISTA := "res://assets/ui/title_background.png"
 const TV_VISTA_ANCHOR := Vector2(592, 418)
-const TV_VISTA_OFFSET := Vector2(0, 150)
+const TV_VISTA_OFFSET := Vector2(0, 225)
 const TV_VISTA_PARALLAX := Vector2(0.0, 0.2)
-## Bridalveil Fall in the painting (scripts/ui/title_screen.gd's FALL_TOP and
-## FALL_BOTTOM, on the painting's 960x540).
-const TV_VISTA_FALLS := [[Vector2(763, 294), Vector2(743, 372), Vector2(2, 2)]]
+## Bridalveil Fall in the painting (tools/ui/tunnel_painting.gd paints it).
+const TV_VISTA_FALLS := [[Vector2(443, 376), Vector2(442, 450), Vector2(2, 2)]]
 
 var _tv_drop := PackedByteArray()
 
