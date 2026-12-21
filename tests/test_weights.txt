@@ -90,3 +90,4 @@ chapters_test,25
 climb_v2_polish_test,30
 climb_v2_pose_test,12
 climb_v2_partner_test,15
+heart_stage_test,30

@@ -115,8 +115,15 @@ const TALK_SHARE := 0.5
 const TALK_MAX := 48.0
 const TALK_NEAR := 160.0
 const TALK_TIME := 0.7
+## Seconds the view takes to settle on a staged drift.
+const STAGE_TIME := 0.9
 var talk := Vector2.ZERO
 var _talk_vel := Vector2.ZERO
+## Where a staged scene (HeartStage) has the view drift to, from the player,
+## and where it is now.
+var stage_want := Vector2.ZERO
+var stage := Vector2.ZERO
+var _stage_vel := Vector2.ZERO
 ## While a dialogue box is up, the tilt keeps the player this many pixels
 ## above the box's top edge (rather than [constant MARGIN] above the bottom
 ## of the screen), so under a cliff (May Lake's camp under Mount Hoffmann)
@@ -235,6 +242,10 @@ func _process(delta: float) -> void:
 	stepped = damp(talk, talk_want, _talk_vel, TALK_TIME, step)
 	talk = stepped[0]
 	_talk_vel = stepped[1]
+	var drift := stage_want.clamp(room[0], room[1]) if moves else Vector2.ZERO
+	stepped = damp(stage, drift, _stage_vel, STAGE_TIME, step)
+	stage = stepped[0]
+	_stage_vel = stepped[1]
 	if carry != Vector2.ZERO:
 		# Camera2D closes its lag by speed * delta of it each frame.
 		carry *= 1.0 - clampf(camera.position_smoothing_speed * delta, 0.0, 1.0)
@@ -253,7 +264,7 @@ func _process(delta: float) -> void:
 ## taken for lag, then eased away while it is added back: a lurch).
 func base_offset() -> Vector2:
 	var y := tilt if absf(tilt) >= absf(open.y) else open.y
-	return Vector2(open.x, y) + lead + talk
+	return Vector2(open.x, y) + lead + talk + stage
 
 
 ## Puts the lead, open view and talk framing straight where they belong
@@ -536,7 +547,7 @@ func _spots_in(region: Node) -> Array:
 ## Talking to someone outdoors: the view eases toward them, so both of you
 ## are in the picture above the conversation box.
 func talk_for(player: Node2D) -> Vector2:
-	if not ("can_act" in player) or player.get("can_act") or not is_instance_valid(_region) or _region.get("indoors") == true:
+	if stage_want != Vector2.ZERO or not ("can_act" in player) or player.get("can_act") or not is_instance_valid(_region) or _region.get("indoors") == true:
 		return Vector2.ZERO
 	if not player.has_method("get_target"):
 		return Vector2.ZERO

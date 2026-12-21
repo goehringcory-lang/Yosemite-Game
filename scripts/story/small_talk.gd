@@ -758,6 +758,10 @@ static func talk(character: CharacterData, speaker: String, places := PackedStri
 	# then the smaller things (Noticed)
 	if not news.is_empty():
 		return _news(id, speaker, news, Noticed.line(id, news.kind, news.what))
+	# now and then, what you told them in a heart scene
+	var recalled := HeartScenes.later_line(id)
+	if recalled != "":
+		return _everyday([{"speaker": speaker, "text": recalled}])
 	var rare_open := character.rare_after_quest == "" or QuestLog.is_completed(character.rare_after_quest)
 	var usual := character.idle_lines_for(rare_open)
 	var told_last: bool = not character.rare_lines.is_empty() and Friendship.said.get(id, "") == character.rare_lines[-1]
