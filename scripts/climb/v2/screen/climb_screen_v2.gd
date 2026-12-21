@@ -794,6 +794,13 @@ func _open_route_card() -> void:
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc.custom_minimum_size.x = 520.0
 		col.add_child(desc)
+	var plays := str(WallPlan.for_route(route).get("character", ""))
+	if plays != "":
+		var how := _card_label("How it climbs: " + plays, 12, COL_INK, HORIZONTAL_ALIGNMENT_LEFT)
+		how.name = "Character"
+		how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		how.custom_minimum_size.x = 520.0
+		col.add_child(how)
 	col.add_child(_divider())
 	col.add_child(_card_label(Settings.key_text("[Space] Start climbing   ·   [Esc] Not yet"), 12, COL_AMBER, HORIZONTAL_ALIGNMENT_CENTER))
 	hud.add_child(card)

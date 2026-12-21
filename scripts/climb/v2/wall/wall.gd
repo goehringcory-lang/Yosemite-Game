@@ -14,6 +14,31 @@ const FIXTURE := WallSourceStub.FIXTURE
 const FIXTURE_ROUTE := WallSourceStub.FIXTURE_ROUTE
 
 
+func attach(p_session: ClimbSession) -> void:
+	super(p_session)
+	var bus := session.bus
+	bus.move_committed.connect(func(m: V2Move) -> void:
+		if session:
+			RockFeel.grabbed(session, m))
+	bus.rested.connect(func(_kind: StringName) -> void:
+		if session and session.phase == &"climb":
+			RockFeel.rested(session))
+	bus.fall_caught.connect(func(_f: V2Fall) -> void:
+		if session:
+			var last: Dictionary = session.note(&"falls").get("last_fall", {})
+			RockFeel.fell(session, str(last.get("cause", "")), str(last.get("from_hold", ""))))
+
+
+func pitch_started() -> void:
+	session.note(id()).clear()
+
+
+func make_overlay() -> Node:
+	var o := RockOverlay.new()
+	o.session = session
+	return o
+
+
 func pitch_count(route: RouteData) -> int:
 	if route == null or route.id == FIXTURE_ROUTE:
 		return super(route)

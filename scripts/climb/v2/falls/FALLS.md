@@ -6,7 +6,7 @@ speech pill, the fall tag, the belay card). Test: `tests/climb_v2_falls_test`.
 Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
 
 - **Risk** (`risk`, pure): named causes (feet, strain, hold, pump, wet,
-  sequence, dyno). Pump multiplies the base. Under 0.08 a move is solid and
+  sequence, dyno, and the rock's own: friction, loose, bridge). Pump multiplies the base. Under 0.08 a move is solid and
   never fails; pumped out always fails. `top_cause()` names the biggest.
 - **The meter** (`falls_now`): risky moves fill a hidden meter; you come off
   when it passes a threshold drawn after each fall (no streaks of bad luck).
