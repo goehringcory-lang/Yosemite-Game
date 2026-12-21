@@ -14,6 +14,10 @@ extends Node
 ## Leidig Meadow's ThreeBrothersWall...). Within [constant WALL_FULL] pixels of
 ## its foot the tilt is full, fading out over the next [constant WALL_FADE].
 ##
+## The peak rule: the mountains and domes that stand free on the high-country
+## maps ([constant PEAKS]) are as tall as the screen, so standing at the foot
+## of one the view looks up it too, until its summit is in the picture.
+##
 ## It also does the rest of the camera's framing, all through the same
 ## offset (see [method base_offset]):
 ## - the lead: as you walk the view slides ahead the way you're going, more
@@ -38,6 +42,25 @@ const SPEED := 1.8
 const WALL_FULL := 220.0
 ## ...fading to none over this many more.
 const WALL_FADE := 260.0
+## The freestanding peaks and domes the view looks up at, by their picture's
+## folder and name under assets/sprites/.
+const PEAKS := [
+	"lyell/mount_lyell", "lyell/mount_maclure", "lyell/donohue_peak", "lyell/amelia_earhart_peak",
+	"lyell/kuna_crest", "lyell/mammoth_peak",
+	"tioga/mount_dana", "tioga/mount_gibbs", "tioga/mount_lewis", "tioga/mammoth_peak", "tioga/gaylor_peak",
+	"long_meadow/columbia_finger", "long_meadow/echo_peaks", "long_meadow/matthes_crest", "long_meadow/tresidder_peak",
+	"echo_creek/clark_range", "echo_creek/sugarloaf_dome",
+	"vogelsang/vogelsang_peak", "vogelsang/fletcher_peak", "fletcher_creek/fletcher_dome",
+	"mcgee_lake/mount_hoffmann", "mcgee_lake/tuolumne_peak", "mcgee_lake/polly_dome", "mcgee_lake/mcgee_dome",
+	"merced_river/moraine_dome",
+	"tuolumne/lembert_dome", "tuolumne/pothole_dome", "tuolumne/fairview_dome", "tuolumne/cathedral_peak",
+]
+## Below a peak's foot: full tilt within this many pixels, fading to none
+## over [constant PEAK_FADE] more; and past its two sides over
+## [constant PEAK_SIDE], and up beside it over the same.
+const PEAK_FULL := 120.0
+const PEAK_FADE := 240.0
+const PEAK_SIDE := 120.0
 ## A move of more than this many pixels in one frame is a jump (a spawn, a
 ## door), which frames the view at once instead of easing.
 const JUMP := 48.0
@@ -92,8 +115,15 @@ const TALK_SHARE := 0.5
 const TALK_MAX := 48.0
 const TALK_NEAR := 160.0
 const TALK_TIME := 0.7
+## Seconds the view takes to settle on a staged drift.
+const STAGE_TIME := 0.9
 var talk := Vector2.ZERO
 var _talk_vel := Vector2.ZERO
+## Where a staged scene (HeartStage) has the view drift to, from the player,
+## and where it is now.
+var stage_want := Vector2.ZERO
+var stage := Vector2.ZERO
+var _stage_vel := Vector2.ZERO
 ## While a dialogue box is up, the tilt keeps the player this many pixels
 ## above the box's top edge (rather than [constant MARGIN] above the bottom
 ## of the screen), so under a cliff (May Lake's camp under Mount Hoffmann)
@@ -128,6 +158,9 @@ const SHAKE_HZ := 18.0
 
 var _region: Node = null
 var _walls: Array[float] = []
+## The pictures of the peaks standing in a region, in its own pixels, by the
+## region's instance id (see [method _peaks_in]).
+var _peaks := {}
 var _last_at := Vector2.INF
 ## The cliff feet of the region laid out across the seam, by region.
 var _neighbor_walls := {}
@@ -209,6 +242,10 @@ func _process(delta: float) -> void:
 	stepped = damp(talk, talk_want, _talk_vel, TALK_TIME, step)
 	talk = stepped[0]
 	_talk_vel = stepped[1]
+	var drift := stage_want.clamp(room[0], room[1]) if moves else Vector2.ZERO
+	stepped = damp(stage, drift, _stage_vel, STAGE_TIME, step)
+	stage = stepped[0]
+	_stage_vel = stepped[1]
 	if carry != Vector2.ZERO:
 		# Camera2D closes its lag by speed * delta of it each frame.
 		carry *= 1.0 - clampf(camera.position_smoothing_speed * delta, 0.0, 1.0)
@@ -227,7 +264,7 @@ func _process(delta: float) -> void:
 ## taken for lag, then eased away while it is added back: a lurch).
 func base_offset() -> Vector2:
 	var y := tilt if absf(tilt) >= absf(open.y) else open.y
-	return Vector2(open.x, y) + lead + talk
+	return Vector2(open.x, y) + lead + talk + stage
 
 
 ## Puts the lead, open view and talk framing straight where they belong
@@ -510,7 +547,7 @@ func _spots_in(region: Node) -> Array:
 ## Talking to someone outdoors: the view eases toward them, so both of you
 ## are in the picture above the conversation box.
 func talk_for(player: Node2D) -> Vector2:
-	if not ("can_act" in player) or player.get("can_act") or not is_instance_valid(_region) or _region.get("indoors") == true:
+	if stage_want != Vector2.ZERO or not ("can_act" in player) or player.get("can_act") or not is_instance_valid(_region) or _region.get("indoors") == true:
 		return Vector2.ZERO
 	if not player.has_method("get_target"):
 		return Vector2.ZERO
@@ -632,6 +669,10 @@ func _view_in(region: Node, walls: Array[float], at: Vector2) -> Dictionary:
 		var w := 1.0 - clampf((below - WALL_FULL) / WALL_FADE, 0.0, 1.0)
 		if w > best.weight:
 			best = {"top": 0.0, "weight": w, "margin": -1.0, "landmark": ""}
+	for peak: Rect2 in _peaks_in(region):
+		var w := peak_weight(peak, at)
+		if w > best.weight:
+			best = {"top": peak.position.y, "weight": w, "margin": -1.0, "landmark": ""}
 	for view in get_tree().get_nodes_in_group("landmark_views"):
 		if not (view is LandmarkView) or not is_instance_valid(region) or not region.is_ancestor_of(view):
 			continue
@@ -640,6 +681,43 @@ func _view_in(region: Node, walls: Array[float], at: Vector2) -> Dictionary:
 		if w > 0.0 and w >= best.weight:
 			best = {"top": view.top, "weight": w, "margin": view.margin, "landmark": view.landmark}
 	return best
+
+
+## How far the view looks up at a peak whose picture covers [param peak],
+## for a player at [param at] (0 .. 1).
+static func peak_weight(peak: Rect2, at: Vector2) -> float:
+	var below := at.y - peak.end.y
+	var down := 1.0 - clampf((below - PEAK_FULL) / PEAK_FADE, 0.0, 1.0)
+	var up := 1.0 - clampf(-below / PEAK_SIDE, 0.0, 1.0)
+	var aside := maxf(peak.position.x - at.x, at.x - peak.end.x)
+	var across := 1.0 - clampf(aside / PEAK_SIDE, 0.0, 1.0)
+	return smoothstep(0.0, 1.0, minf(down, up) * across)
+
+
+## The peaks (see [constant PEAKS]) standing in [param region], as the
+## rectangles their pictures cover in its own pixels.
+func _peaks_in(region: Node) -> Array:
+	if not is_instance_valid(region):
+		return []
+	var id := region.get_instance_id()
+	if _peaks.has(id):
+		return _peaks[id]
+	for old: int in _peaks.keys():
+		if not is_instance_id_valid(old):
+			_peaks.erase(old)
+	var found := []
+	var entities := region.get_node_or_null("Entities")
+	for body in entities.get_children() if entities else []:
+		var sprite := body.get_node_or_null("Sprite") as Sprite2D
+		if sprite == null or sprite.texture == null:
+			continue
+		var path := sprite.texture.resource_path
+		if path.trim_prefix("res://assets/sprites/").get_basename() in PEAKS:
+			var rect := sprite.get_rect()
+			var at: Vector2 = (body as Node2D).position + sprite.position
+			found.append(Rect2(at + rect.position * sprite.scale, rect.size * sprite.scale))
+	_peaks[id] = found
+	return found
 
 
 ## The feet (bottom edges, in region pixels) of the cliff walls painted

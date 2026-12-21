@@ -4,8 +4,10 @@ extends Wanderer
 ## come near turns its back with its quills up and its tail lashing.
 ## Painted on WildlifeSheet.
 
-const WADDLE := [0, 1, 2, 1]
+## Pixels of ground a cycle of its waddle covers.
+const WADDLE_STRIDE := 7.5
 const NIBBLE := 3
+const CHEW := 6
 const LOOK := 4
 const QUILLS := 5
 
@@ -17,13 +19,18 @@ func _init() -> void:
 
 func _draw() -> void:
 	draw_shadow(18.0)
-	var frame: int = WADDLE[int(steps * 5.0) % WADDLE.size()]
+	var frame := WildlifeSheet.CYCLE + stride_frame(WADDLE_STRIDE, WildlifeSheet.WALK_FRAMES)
 	var sway := 0.0
+	var turned := false
 	match state:
 		"watch":
 			# back turned, quills up, the tail lashing side to side
 			frame = QUILLS if timer < 2.2 else LOOK
 			sway = sin(age * 9.0) * 1.0 if frame == QUILLS else 0.0
 		"forage":
-			frame = NIBBLE
-	draw_sheet_frame("porcupine", frame, 0.0, sway, frame == QUILLS)
+			frame = NIBBLE if fmod(age, 0.7) < 0.35 else CHEW
+	if frame == QUILLS:
+		turned = true
+		if int(age * 7.0) % 2 == 1:
+			frame = WildlifeSheet.EXTRA
+	draw_sheet_frame("porcupine", frame, 0.0, sway, turned)

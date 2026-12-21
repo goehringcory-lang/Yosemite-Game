@@ -28,6 +28,7 @@ player_anim_test,27
 hidden_spots_test,27
 polish_test,26
 closet_test,26
+climb_v2_hands_test,8
 climb_v2_fear_test,26
 trail_tales_test,23
 rock_notes_test,23
@@ -81,6 +82,7 @@ glacier_road_test,12
 friends_test,12
 crew_traditions_test,12
 climb_v2_wall_test,12
+climb_v2_character_test,8
 cast_test,12
 arrival_title_test,12
 climb_v2_routes_test,90
@@ -88,3 +90,5 @@ climb_v2_big_routes_test,120
 chapters_test,25
 climb_v2_polish_test,30
 climb_v2_pose_test,12
+climb_v2_partner_test,15
+heart_stage_test,30

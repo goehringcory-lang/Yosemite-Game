@@ -42,6 +42,10 @@ func fits(where: String) -> void:
 	for line in problems:
 		# "FAIL" first, so tests/run_all.sh's summary in a CI log shows which box
 		print("FAIL    " + line)
+	var inks := UiInkScan.scan(get_tree().root)
+	check(inks.is_empty(), "%s is in ink that reads on what it sits on" % where)
+	for line in inks:
+		print("FAIL    " + line)
 	_shoot(where)
 
 

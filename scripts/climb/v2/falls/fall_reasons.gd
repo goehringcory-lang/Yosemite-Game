@@ -16,11 +16,15 @@ const WHY := {
 	"sequence": ["The crux wants another sequence.", "Try the other hand first, or set your feet before you reach."],
 	"dyno": ["You came up short on the jump.", "Sink your hips lower, then go."],
 	"fear": ["Fear shook you off.", "You passed a place for gear. Protect it and your legs calm down."],
+	"friction": ["Your feet skated off the slab.", "Take a shorter step. Stand up tall first, then reach."],
+	"loose": ["The hold came off in your hand.", "Pull straight down on loose rock, or go around it."],
+	"bridge": ["The snow bridge gave way.", "Cross it in fewer, longer steps, and don't stop on it."],
 }
 ## What a risky move is about to do to you, for the word beside its ring.
 const WARNING := {
 	"feet": "feet may cut", "strain": "too stretched", "hold": "tiny hold", "pump": "arms going",
 	"wet": "slick", "sequence": "awkward", "dyno": "a big throw", "fear": "shaking",
+	"friction": "feet may skate", "loose": "loose", "bridge": "sagging",
 }
 
 

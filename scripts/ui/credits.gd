@@ -86,6 +86,7 @@ func _ready() -> void:
 	UiScale.layer(self)
 	add_to_group("credits")
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.position = PANEL_POS
 	_panel.custom_minimum_size = PANEL_SIZE
 	_panel.size = PANEL_SIZE
@@ -96,7 +97,7 @@ func _ready() -> void:
 	_panel.add_child(column)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 20)
-	_title.add_theme_color_override("font_color", HEADING)
+	_title.add_theme_color_override("font_color", UiInk.TITLE)
 	var tag := StyleBoxTexture.new()
 	tag.texture = load("res://assets/ui/tag.png")
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:

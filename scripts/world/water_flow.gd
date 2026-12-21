@@ -13,7 +13,7 @@ extends RefCounted
 ## down the map along one that runs up and down it).
 ##
 ## Texel: R, G the direction (0.5 + 0.5 * x, y), B how fast (river 0.5,
-## creek 0.8, falls 1), A 1 where it runs (0.8 in a bank's cells beside it,
+## creek 0.8, falls 1, see [constant RAPIDS]), A 1 where it runs (0.8 in a bank's cells beside it,
 ## which run but hold no white water).
 
 const Terrain := preload("res://scripts/world/terrain.gd")
@@ -21,6 +21,11 @@ const CELL := 32
 ## How far around a cell (in cells) its way is smoothed.
 const AXIS_REACH := 4
 const SPEED := {Terrain.RIVER: 0.5, Terrain.CREEK: 0.8, Terrain.FALLS: 1.0}
+## Regions whose FALLS cells are a river's own great rapids. The shader draws
+## those as tongues of foam (speed over 0.9); elsewhere they lie under a
+## waterfall that is a sprite, whose own foam must not be drawn over.
+const RAPIDS := ["glen_aulin", "grand_canyon_tuolumne"]
+const UNDER_A_FALL := 0.85
 const RUNNING := [Terrain.RIVER, Terrain.CREEK, Terrain.FALLS]
 
 ## Regions whose water runs some other way than the rules above give: the
@@ -70,7 +75,10 @@ static func build(region: Region) -> Variant:
 	img.fill(Color(0.5, 0.5, 0.0, 0.0))
 	for cell: Vector2i in running:
 		var dir: Vector2 = dirs[cell]
-		img.set_pixel(cell.x, cell.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, SPEED[running[cell]], 1.0))
+		var speed: float = SPEED[running[cell]]
+		if region.region_id not in RAPIDS:
+			speed = minf(speed, UNDER_A_FALL)
+		img.set_pixel(cell.x, cell.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, speed, 1.0))
 	# The water painted along a bank often lies in the bank's cells (meadow,
 	# sand): they run with the stream beside them, so its edges run too.
 	# Not a lake's cells, which stay still up to where a stream comes in.

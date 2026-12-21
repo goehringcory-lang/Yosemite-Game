@@ -95,7 +95,7 @@ ground (`tools/hubs/tuolumne_ground.gd`).
 ## The real park
 
 The trees are painted natively at 32px as their real species by
-`tools/art32/trees32/`, with a storybook finish on top (six-colour hue-shifted ramps, a shadow crease under each overhanging clump, lit rims, a darker outline: `kit.FINISH`; older plant drawings get it from `finish_legacy.py`). The cliff walls, Glacier Point's vista, the title's
+`tools/art32/trees32/`, in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Glacier Point's vista, the title's
 Tunnel View, Tuolumne's domes and Cathedral Peak, and the landmarks on the
 climbing screen and through the binoculars are rendered from the USGS's 3DEP
 lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
@@ -184,9 +184,8 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
   the rope, rain and small effects drawn on screen pixels. The sky and the
   night scene are still drawn at the old density.
 - People (player.png, npcs/*.png) no longer go through these passes:
-  `tools/npcgen/npcgen.gd` writes them finished at 32px through
-  `PersonPass` (scripts/player/person_pass.gd), which knows which part of
-  the figure each pixel is. See docs/CAST.md.
+  `tools/npcgen/npcgen.gd` writes them painted at 32px by `FigurePainter32`
+  (scripts/player/figure_painter32.gd). See docs/CAST.md.
 - The pixel-art generators under `tools/` (npcgen, hubs, mapgen, plants, ui)
   still draw at the old 16px scale. Their output goes through `build.py`'s
   passes, not straight into the game.

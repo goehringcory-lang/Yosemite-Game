@@ -38,6 +38,9 @@ const COLOR := Color(0.8, 0.9, 1.0)
 const REACH := 165.0
 const SQUASH := 0.7
 const BEAM_ENERGY := 0.9
+## The cone's share of that on High graphics, where RadianceGI's bounce and
+## the mist's glow add to it: more, and the grass in the beam burnt out white.
+const HIGH_SHARE := 0.5
 ## The spill round your feet: its radius and share of the beam.
 const SPILL_RADIUS := 40.0
 const SPILL_SHARE := 0.24
@@ -341,8 +344,8 @@ func _apply() -> void:
 		var share := RED_SHARE if _courtesy == "red" else 1.0
 		beam.color = RED if _courtesy == "red" else COLOR
 		spill.color = beam.color
-		beam.gi_energy = level * BEAM_ENERGY * share
-		beam.energy = level * BEAM_ENERGY * share * (0.85 if gi else 1.0)
+		beam.gi_energy = level * BEAM_ENERGY * share * (0.4 if gi else 1.0)
+		beam.energy = level * BEAM_ENERGY * share * (HIGH_SHARE if gi else 0.8)
 		spill.gi_energy = level * BEAM_ENERGY * SPILL_SHARE * share
 		spill.energy = spill.gi_energy
 		var d := direction()

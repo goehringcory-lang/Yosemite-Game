@@ -27,6 +27,8 @@ extends FallSystem
 ## that came off), high (the high point a fall left on this pitch).
 
 const T := preload("res://scripts/climb/v2/falls/falls_tuning.gd")
+## Hip height landed in a crouch on the pad, metres above the start.
+const PAD_HIP_M := 0.5
 
 
 func id() -> StringName:
@@ -43,6 +45,7 @@ func attach(p_session: ClimbSession) -> void:
 	if bus == null or bus.rested.is_connected(_on_rested):
 		return
 	bus.rested.connect(_on_rested)
+	bus.phase_changed.connect(_on_phase_changed)
 	bus.move_previewed.connect(func(m: V2Move) -> void: aim_risk = m.risk if m and m.valid else 0.0)
 	bus.phase_changed.connect(func(_from: StringName, _to: StringName) -> void: aim_risk = 0.0)
 
@@ -83,13 +86,16 @@ func pitch_started() -> void:
 	n.pitch_falls = 0
 	n.junk_said = false
 	if not n.has("partner"):
+		n.partner_id = partner_id()
 		n.partner = partner_name()
+		n.said = {}
 
 
 # ------------------------------------------------------------------- risk
 
 ## Each cause of a possible fall and its share of the risk (pure):
-## feet, strain, hold, pump, wet, sequence, dyno.
+## feet, strain, hold, pump, wet, sequence, dyno, and the rock's own (RockFeel):
+## friction, loose, bridge.
 func causes(move: V2Move) -> Dictionary:
 	var t := {}
 	if move == null or not move.valid or move.has_tag("rest"):
@@ -142,6 +148,7 @@ func causes(move: V2Move) -> Dictionary:
 			var past := ClimbFear.beyond(session, tie)
 			var scale := maxf(session.mods.fear, T.FEAR_FLOOR_SCALE) if session.mods.fear > 0.0 else 0.0
 			t[&"fear"] = minf(T.RISK_CAP, T.W_FEAR * f * f * (1.0 - T.FEAR_SECURITY * clampf(move.security, 0.0, 1.0)) + T.FEAR_PER_M * past * scale)
+	t.merge(RockFeel.causes(session, move))
 	if move.crux_risk > 0.0:
 		if move.has_tag("crux:dyno") or (move.has_tag("dyno") and move.in_sequence):
 			t[&"dyno"] = maxf(dyno_risk, move.crux_risk)
@@ -254,6 +261,7 @@ func falls_now(move: V2Move, say := true) -> bool:
 		n.meter = 0.0
 		n.threshold = _draw_threshold()
 		n.cause = top_cause(move)
+		n.fell_from = move.hold_id
 		return true
 	if say:
 		_after_move(move)
@@ -377,7 +385,7 @@ func resolve(fall: V2Fall) -> V2Fall:
 	n.since_line = 0
 	n.last_fall = {"drop_m": snappedf(fall.drop_m, 0.1), "popped": Array(fall.popped), "unclipped": unclipped.duplicate(),
 		"caught_by": caught, "caught_kind": String(session.piece(caught).kind) if session.piece(caught) else "belay",
-		"lands_on": String(fall.lands_on), "swing_m": snappedf(fall.swing_m, 0.1), "cause": n.cause,
+		"lands_on": String(fall.lands_on), "swing_m": snappedf(fall.swing_m, 0.1), "cause": n.cause, "from_hold": str(n.get("fell_from", "")),
 		"hard": bool(n.get("hard", false)), "gear": gear, "caught_name": piece_name(session.piece(caught)),
 		"warned": bool(why.get("warned", false))}
 	n.cause = ""
@@ -453,6 +461,48 @@ func pull_up_cost(metres: float) -> V2Cost:
 		"pump": minf(float(T.PULL_PUMP[2]), float(T.PULL_PUMP[0]) + float(T.PULL_PUMP[1]) * metres),
 		"gas": float(T.PULL_GAS[0]) + float(T.PULL_GAS[1]) * metres,
 		"minutes": 1 + int(metres / T.PULL_M_PER_MINUTE)})
+
+
+## Off a boulder problem: nothing catches you but the pad and your spotter.
+func land_on_pad(from: Vector2) -> V2Fall:
+	var n := _n()
+	var fall := V2Fall.new()
+	fall.from_pos = from
+	var feet := session.wall.start.y + PAD_HIP_M
+	fall.drop_m = maxf(0.0, from.y - feet)
+	fall.lands_on = &"pad"
+	fall.settle_pos = Vector2(from.x, feet)
+	var high := from.y - session.wall.start.y >= ClimbDirector.PAD_HIGH_M
+	fall.cost = session.sys.effort.price_action(&"fall", {"drop_m": fall.drop_m, "lands_on": "pad", "popped": 0, "hard": false})
+	fall.cost.minutes += ClimbState.MINUTES_BETWEEN_TRIES
+	var key: StringName = &"pad_high" if high else &"pad"
+	if session.result.falls + 1 >= ClimbDirector.BOULDER_TRIES:
+		key = &"pad_done"
+	var rng := session.rng_for(id())
+	fall.partner_line = PartnerLines.pick(key, rng)
+	var cause: String = n.get("cause", "")
+	if cause != "" and key != &"pad_done":
+		var why := PartnerLines.pick(StringName("cause_" + cause), rng)
+		if why != "":
+			fall.partner_line += " " + why
+	var off: Dictionary = n.get("why", {})
+	fall.cause = cause
+	fall.hold_id = str(off.get("hold_id", ""))
+	fall.hand = StringName(str(off.get("hand", "")))
+	n.pitch_falls = int(n.get("pitch_falls", 0)) + 1
+	n.since_line = 0
+	n.unclipped = []
+	n.last_fall = {"drop_m": snappedf(fall.drop_m, 0.1), "popped": [], "unclipped": [], "caught_by": "",
+		"caught_kind": "pad", "lands_on": "pad", "swing_m": 0.0, "cause": cause, "hard": false, "high": high,
+		"gear": [], "warned": bool(off.get("warned", false))}
+	n.cause = ""
+	n.why = {}
+	return fall
+
+
+## True if the last fall off a boulder was from high up.
+func fell_high() -> bool:
+	return bool((_n().get("last_fall", {}) as Dictionary).get("high", false))
 
 
 ## A cam that held walks a little; a nut that held gets welded in.
@@ -533,7 +583,6 @@ static func _ledge_top(z: V2Zone) -> float:
 
 func _fall_line(fall: V2Fall) -> String:
 	var n := _n()
-	var rng := session.rng_for(id())
 	var key: StringName = &"caught"
 	var unclipped: Array = n.unclipped
 	var pops := fall.popped.size() - unclipped.size()
@@ -560,10 +609,10 @@ func _fall_line(fall: V2Fall) -> String:
 		if not unclipped.has(piece_id):
 			popped_name = piece_name(session.piece(piece_id))
 			break
-	var line := PartnerLines.pick(key, rng, {"piece": popped_name, "m": "%.0f" % fall.drop_m})
+	var line := line_for(key, {"piece": popped_name, "m": "%.0f" % fall.drop_m})
 	var cause: String = n.get("cause", "")
 	if cause != "":
-		var why := PartnerLines.pick(StringName("cause_" + cause), rng)
+		var why := line_for(StringName("cause_" + cause))
 		if why != "":
 			line += " " + why
 	return line
@@ -585,23 +634,23 @@ func _after_move(move: V2Move) -> void:
 	if slip != "":
 		n.slip = ""
 		session.bus.send(&"near_slip", [slip, move.hand])
-		_say(PartnerLines.pick(&"slip", rng))
+		_say(line_for(&"slip"))
 		return
 	var high: Dictionary = n.get("high", {})
 	if not high.is_empty() and session.pose.tie_in().y > float(high.tie_y) + 0.15:
 		n.high = {}
-		_say(PartnerLines.pick(&"past_it", rng))
+		_say(line_for(&"past_it"))
 		return
 	for piece_id in session.rope.clipped:
 		var p := session.piece(piece_id)
 		if p and p.back_clipped and not warned.has("bc:" + piece_id):
 			warned["bc:" + piece_id] = true
-			_say(PartnerLines.pick(&"back_clip", rng))
+			_say(line_for(&"back_clip"))
 			return
 	var danger := danger_here()
 	if danger != &"" and not warned.has("%s:%s" % [danger, top]):
 		warned["%s:%s" % [danger, top]] = true
-		_say(PartnerLines.pick(danger, rng))
+		_say(line_for(danger))
 		return
 	var seen: Array = n.seen
 	for piece_id: String in session.pieces:
@@ -610,16 +659,16 @@ func _after_move(move: V2Move) -> void:
 		seen.append(piece_id)
 		if not bool(n.junk_said) and seen_quality(session.pieces[piece_id]) < T.JUNK:
 			n.junk_said = true
-			_say(PartnerLines.pick(&"junk", rng))
+			_say(line_for(&"junk"))
 			return
 	if int(n.since_line) < T.CHATTER_GAP:
 		return
 	if move.crux_id != "" and not warned.has("crux:" + move.crux_id):
 		warned["crux:" + move.crux_id] = true
-		_say(PartnerLines.pick(&"crux", rng))
+		_say(line_for(&"crux"))
 		return
 	if int(n.since_line) >= T.CHATTER_GAP * 2 and rng.randf() < T.FLAVOUR:
-		_say(PartnerLines.pick(&"flavour", rng))
+		_say(line_for(&"flavour"))
 
 
 ## What a fall from right here would do, if the top piece held (pure):
@@ -636,7 +685,7 @@ func danger_here() -> StringName:
 ## danger_here without the fear (ClimbFear reads it): &"deck", &"ledge",
 ## &"runout" or &"". Pure.
 func geo_danger() -> StringName:
-	if _is_top_rope():
+	if _is_top_rope() or (session.route != null and session.route.boulder):
 		return &""
 	# Nothing to place and nothing expected (the Lyell Glacier: the rope is
 	# for crevasses): the partner doesn't nag for gear that can't exist.
@@ -700,13 +749,13 @@ func clean_pitch() -> Array[Dictionary]:
 			if p.sling_m >= 0.55:
 				session.rack.give_back("sling")
 		var name := piece_name(p)
-		var line := PartnerLines.grade_line(grade, group, rng, {"piece": name})
+		var line := PartnerLines.grade_line(grade, group, rng, {"piece": name}, str(_n().get("partner_id", "")))
 		# Trad gear (thread 6) can word the verdict from what it knows about
 		# the placement; what the fall did (popped, held, welded) stays ours.
 		if not grade in [&"popped", &"held", &"stuck"] and session.sys.gear.has_method("grade_for"):
 			var g: Variant = session.sys.gear.call("grade_for", p)
 			if g is Dictionary and str(g.get("line", "")) != "":
-				line = str(g.line)
+				line = PartnerVoices.in_voice(str(g.line), str(_n().get("partner_id", "")))
 		session.bus.send(&"piece_cleaned", [p.id, String(grade)])
 		out.append({"piece_id": p.id, "gear_id": p.gear_id, "name": name, "kind": String(group),
 			"grade": String(grade), "line": line,
@@ -782,19 +831,31 @@ func piece_name(p: V2Piece) -> String:
 	return "old pin" if p.kind == &"pin" else String(p.kind)
 
 
-## Who's on belay: the giver of the route's partner quest, or "" (the
-## overlay then says "Partner").
+## Who's on belay, by their id in ClimbProfiles.BELAYERS: the route's own
+## partner, the person the route card names. "" for a route without one.
+func partner_id() -> String:
+	return str(ClimbProfiles.belayer_look(session.route).id) if session.route else ""
+
+
+## Their name, or "" (the overlay then says "Partner").
 func partner_name() -> String:
-	var route := session.route
-	var tree := Engine.get_main_loop() as SceneTree
-	if route == null or tree == null or route.get("partner_quest") in [null, ""]:
-		return ""
-	var log := tree.root.get_node_or_null("/root/QuestLog")
-	if log == null:
-		return ""
-	var quest: Variant = log.get_quest(route.partner_quest)
-	var who: Variant = log.get_character(quest.giver) if quest else null
-	return str(who.display_name) if who else ""
+	return str(ClimbProfiles.belayer_look(session.route).name) if session.route else ""
+
+
+## The partner's line for [param key] in their own words, from the falls
+## stream (one draw).
+func line_for(key: StringName, fill := {}) -> String:
+	var n := _n()
+	return PartnerLines.pick(key, session.rng_for(id()), fill, str(n.get("partner_id", "")), n.get("said", {}))
+
+
+## Called up as you leave the ground: they have the rope. From a stream of
+## its own, so it never moves the falls.
+func _on_phase_changed(from: StringName, to: StringName) -> void:
+	if from != &"read" or to != &"climb" or session.pitch > 0 or (session.route != null and session.route.boulder) or bool(_n().get("greeted", false)):
+		return
+	_n().greeted = true
+	session.bus.send(&"partner_said", [PartnerLines.pick(&"start", session.rng_for(&"partner"), {}, str(_n().get("partner_id", "")))])
 
 
 func _n() -> Dictionary:
@@ -844,7 +905,15 @@ class FallPhase extends ClimbPhase:
 		match verb:
 			&"commit":
 				var s := director.session
-				var line := PartnerLines.pick(&"back_on", s.rng_for(&"falls"))
+				if director.is_boulder():
+					if director.tries_left() <= 0:
+						director.end(&"tries")
+						return true
+					var up := PartnerLines.pick(&"pad_again", s.rng_for(&"falls"))
+					director.new_try()
+					s.bus.send(&"partner_said", [up])
+					return true
+				var line := (s.sys.falls as ClimbFalls).line_for(&"back_on")
 				director.go(&"climb")
 				if line != "":
 					s.bus.send(&"partner_said", [line])
@@ -852,6 +921,8 @@ class FallPhase extends ClimbPhase:
 			&"rope":
 				return _pull_up()
 			&"rest":
+				if director.is_boulder():
+					return false
 				if director.can_rest(&"hang") and director.rest(&"hang"):
 					shakes += 1
 					return true
@@ -883,6 +954,8 @@ class FallPhase extends ClimbPhase:
 		return true
 
 	func hint() -> String:
+		if director and director.is_boulder():
+			return _pad_hint()
 		if _lower_armed:
 			return "Esc again to lower off · Space: back on the rock"
 		# Only offer what would do something: a shake-out that wins nothing
@@ -903,6 +976,18 @@ class FallPhase extends ClimbPhase:
 			# so endless falls don't look like the only way on.
 			return "Out of gas, nothing to eat · Esc: lower off · Space: back on"
 		parts.append("Esc: lower off")
+		return " · ".join(parts)
+
+	func _pad_hint() -> String:
+		var left := director.tries_left()
+		if _lower_armed:
+			return "Esc again to walk away · " + ("Space: try again" if left > 0 else "Space: call it a day")
+		if left <= 0:
+			return "Out of tries · Space: call it a day"
+		var parts := PackedStringArray(["Space: try again (%d %s left)" % [left, "try" if left == 1 else "tries"]])
+		if director.session.sys.effort.best_food() != "":
+			parts.append("E: eat")
+		parts.append("Esc: walk away")
 		return " · ".join(parts)
 
 
@@ -926,8 +1011,10 @@ class BelayPhase extends ClimbPhase:
 			director.spend(V2Cost.make(0.0, 0.0, minutes))
 		director.rest(&"belay")
 		var n := s.note(&"falls")
-		var rng := s.rng_for(&"falls")
-		s.bus.send(&"partner_said", [PartnerLines.pick(&"belay_fell" if int(n.get("pitch_falls", 0)) > 0 else &"belay_clean", rng)])
+		var key := &"belay_fell" if int(n.get("pitch_falls", 0)) > 0 else &"belay_clean"
+		if s.pitch + 1 >= director.pitch_count():
+			key = &"top"
+		s.bus.send(&"partner_said", [(s.sys.falls as ClimbFalls).line_for(key)])
 		for r in report:
 			if r.highlight:
 				s.bus.send(&"partner_said", [r.line])

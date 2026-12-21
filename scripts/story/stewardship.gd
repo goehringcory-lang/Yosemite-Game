@@ -33,6 +33,11 @@ const TASKS := {
 	"grove_fuel": {"verb": "Clear the fuel", "minutes": 40, "where": "around the Grizzly Giant, Mariposa Grove"},
 	"grove_burn": {"verb": "Light the burn", "minutes": 180, "where": "below the Grizzly Giant, Mariposa Grove"},
 	"bear_boxes": {"verb": "Set a bear box", "minutes": 30, "where": "Camp 4, Curry Village, Upper Pines and Housekeeping Camp"},
+	# Year two and after: the snow course, the orchard and the river signs.
+	"snow_core": {"verb": "Take a snow core", "minutes": 45, "where": "Badger Pass, Ostrander Lake and the Mariposa Grove"},
+	"orchard_graft": {"verb": "Graft the rootstock", "minutes": 25, "where": "the Lamon Homestead"},
+	"orchard_pick": {"verb": "Pick the tree", "minutes": 35, "where": "the Lamon Homestead"},
+	"river_warn": {"verb": "Set a river sign", "minutes": 20, "where": "Happy Isles, Housekeeping Camp and El Capitan Meadow"},
 	# Dara Whitlow's dark-sky readings (Stargazing; quest dara_dark_sky):
 	# not Guardian's Year work, but the same kind of errand round the park.
 	"sky_readings": {"verb": "Take a sky reading", "minutes": 10, "where": "the Village, Glacier Point, Ostrander Lake, Tuolumne Meadows and Vogelsang"},
@@ -86,6 +91,18 @@ const SPOTS := [
 	{"id": "bear_box_curry", "task": "bear_boxes", "region": "curry_village", "pos": Vector2(1328, 1904), "kind": "bear_box"},
 	{"id": "bear_box_pines", "task": "bear_boxes", "region": "upper_pines", "pos": Vector2(656, 1152), "kind": "bear_box"},
 	{"id": "bear_box_housekeeping", "task": "bear_boxes", "region": "housekeeping_camp", "pos": Vector2(720, 272), "kind": "bear_box"},
+	{"id": "snow_badger", "task": "snow_core", "region": "badger_pass", "pos": Vector2(2496, 688), "kind": "snow_stake"},
+	{"id": "snow_ostrander", "task": "snow_core", "region": "ostrander_lake", "pos": Vector2(1360, 1072), "kind": "snow_stake"},
+	{"id": "snow_grove", "task": "snow_core", "region": "mariposa_grove", "pos": Vector2(2160, 3040), "kind": "snow_stake"},
+	{"id": "graft_1", "task": "orchard_graft", "region": "lamon_homestead", "pos": Vector2(256, 640), "kind": "graft"},
+	{"id": "graft_2", "task": "orchard_graft", "region": "lamon_homestead", "pos": Vector2(336, 656), "kind": "graft"},
+	{"id": "graft_3", "task": "orchard_graft", "region": "lamon_homestead", "pos": Vector2(416, 640), "kind": "graft"},
+	{"id": "pick_1", "task": "orchard_pick", "region": "lamon_homestead", "pos": Vector2(512, 648), "kind": "apples"},
+	{"id": "pick_2", "task": "orchard_pick", "region": "lamon_homestead", "pos": Vector2(600, 664), "kind": "apples"},
+	{"id": "pick_3", "task": "orchard_pick", "region": "lamon_homestead", "pos": Vector2(688, 648), "kind": "apples"},
+	{"id": "river_happy_isles", "task": "river_warn", "region": "happy_isles", "pos": Vector2(1456, 672), "kind": "river_sign"},
+	{"id": "river_housekeeping", "task": "river_warn", "region": "housekeeping_camp", "pos": Vector2(912, 640), "kind": "river_sign"},
+	{"id": "river_el_capitan", "task": "river_warn", "region": "el_capitan_meadow", "pos": Vector2(1552, 1216), "kind": "river_sign"},
 	# the five sky readings (ids are Stargazing.SITES): the lit Village and
 	# the dark ones, from the south rim to the high country
 	{"id": "sky_village", "task": "sky_readings", "region": "yosemite_village", "pos": Vector2(1950, 812), "kind": "reading"},
@@ -130,6 +147,10 @@ const DONE_TEXT := {
 	"sedge": "You set the sedge plugs in a row along the bare bank, firm the mud round each one with your heel, and water them from your hat.",
 	"well": "At first light you lift the cap off the pipe and lower the tape. The water stands higher in the ground than it did when you plugged the gully. You write the number in the book.",
 	"seed": "You scatter seed collected from the next meadow over, rake it in lightly with your fingers, and step off the bare ground without treading on it.",
+	"snow_stake": "You drive the tube down until it bites dirt, draw it out full, and hang it on the spring scale. Depth and weight go in the book.",
+	"graft": "You split the rootstock, seat the cutting so the green layers meet, bind it with twine and seal it with wax.",
+	"apples": "You pick the tree from the bottom up, twisting each apple so the spur stays for next year. The sack gets heavy fast.",
+	"river_sign": "You drive the post in above the high-water line. The card says the water is snowmelt, and faster than it looks.",
 	"bear_box": "You bolt the new steel locker to its pad, stow the cooler and the bag of groceries that were sitting out, and latch it. A card on the lid says why. A black bear can smell a candy wrapper from a long way off.",
 }
 
@@ -219,6 +240,14 @@ func finish(spot_id: String) -> bool:
 	done[spot_id] = {"season": GameClock.season, "year": GameClock.year}
 	changed.emit()
 	return true
+
+
+## Undoes [param task]'s spots, for the year the work comes round again: the
+## steps wash out, the weeds come back, somebody leaves a cooler out.
+func forget(task: String) -> void:
+	for spot: Dictionary in spots_for(task):
+		done.erase(spot.id)
+	changed.emit()
 
 
 ## Seasons since [param spot_id] was done (0 in the same season), or -1 if

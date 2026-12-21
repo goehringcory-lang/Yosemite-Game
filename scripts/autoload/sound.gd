@@ -13,9 +13,11 @@ extends Node
 ## Music (tools/audio/build_music.gd) plays the way it does in Stardew
 ## Valley: a piece for the time of day now and then (first light, the
 ## season's morning and afternoon pieces, the evening, the night), with the
-## ambience on its own in between. It rests in the rain and on the wall, comes
-## in softer indoors, and fades out when the time of day or the season calls
-## for a different piece. The title screen's theme loops.
+## ambience on its own in between. It rests in the rain, comes in softer
+## indoors, and fades out when the time of day or the season calls for a
+## different piece. The title screen's theme loops. On a roped climb the wall
+## has music of its own (ClimbMusic), built from how high, how scared and how
+## near the top you are.
 ##
 ## The beds are four loops (birds by day, crickets at night, wind, rain) that
 ## fade up and down together. In "world" mode their mix follows the hour, the
@@ -53,6 +55,25 @@ const OPEN_HZ := 10000.0
 const SNOW_HZ := 5500.0
 ## Seconds for the cutoff to ease most of the way to a new one.
 const MUFFLE_FADE := 0.4
+## Rooms where people gather, by region id, and what they're there for: the
+## hours it's busy and how loud its voices get (CROWD_HOURS).
+const ROOM_CROWD := {
+	"ahwahnee_dining_room": "dining", "wawona_hotel_dining": "dining", "degnans": "dining",
+	"curry_pavilion": "dining", "tuolumne_lodge": "dining",
+	"village_store_inside": "shop", "curry_store": "shop", "curry_mountain_shop": "shop",
+	"tuolumne_store": "shop", "wawona_store": "shop", "el_portal_market": "shop", "glacier_snack_stand": "shop",
+	"ahwahnee_lobby": "lobby", "ahwahnee_great_lounge": "lobby", "valley_lodge_lobby": "lobby",
+	"wawona_hotel_lobby": "lobby", "yosemite_view_lodge": "lobby", "welcome_center": "lobby",
+	"tuolumne_visitor_center": "lobby", "curry_registration": "lobby",
+}
+## [from hour, to hour, loudness] for each kind of room; quiet outside them.
+const CROWD_HOURS := {
+	"dining": [[7.0, 10.0, 0.8], [10.0, 11.5, 0.2], [11.5, 14.0, 0.85], [14.0, 17.0, 0.2], [17.0, 21.0, 1.0]],
+	"shop": [[9.0, 19.0, 0.55]],
+	"lobby": [[7.0, 9.0, 0.25], [9.0, 17.0, 0.4], [17.0, 22.0, 0.55]],
+}
+## Seconds between plates and cups set down in a dining room at a meal.
+const CLINK_GAP := Vector2(3.0, 9.0)
 ## The day's piece for each season (GameClock.Season order), and the night's.
 const SEASON_MUSIC := ["music_spring", "music_summer", "music_fall", "music_winter"]
 ## Each season's afternoon piece (from AFTERNOON_FROM), so a day isn't one tune.
@@ -113,7 +134,8 @@ const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "sno
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
 	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2,
-	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2}
+	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2,
+	"bear_huff": 2, "deer_snort": 2, "bird_dive": 2, "ball_hit": 3}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).
@@ -126,7 +148,7 @@ const CALL_VOICES := 3
 ## people's footsteps, a pack string's hooves and bell. Busy, the newest
 ## sound waits its turn (it's dropped).
 const NEAR_VOICES := 5
-const BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high", "amb_room"]
+const BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high", "amb_room", "amb_murmur"]
 ## Beds of the world outside (on the Outdoors bus); the rest are the room's.
 const OUTDOOR_BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high"]
 ## Seconds for a bed to fade most of the way to its new level, and slower
@@ -179,6 +201,8 @@ var _beds: Dictionary = {}
 var _mode := ""
 var _streams: Dictionary = {}
 var _music: AudioStreamPlayer
+## The wall's own music, on a roped climb.
+var climb_music: ClimbMusic
 ## The piece being crossfaded out when the time of day changes (see
 ## _update_music), its level now, and the seconds the new piece takes to come in.
 var _music_out: AudioStreamPlayer
@@ -266,6 +290,8 @@ func _ready() -> void:
 	_music_out.bus = BUS_MUSIC
 	add_child(_music_out)
 	_music_out.finished.connect(_on_music_finished.bind(_music_out))
+	climb_music = ClimbMusic.new(BUS_MUSIC)
+	add_child(climb_music)
 	GameClock.day_started.connect(_on_day_started.unbind(3))
 	Settings.ensure_loaded()
 	apply_volumes()
@@ -276,6 +302,7 @@ func _exit_tree() -> void:
 	for player: AudioStreamPlayer in _pool + _beds.values() + [_music, _music_out]:
 		player.stop()
 		player.stream = null
+	climb_music.release()
 	for call in _calls + _near:
 		call.stop()
 		call.stream = null
@@ -430,6 +457,10 @@ func bed_targets() -> Dictionary:
 			targets.amb_day = 0.4 * day * (1.0 - 0.8 * exposed)
 			targets.amb_night = 0.4 * (1.0 - day) * (1.0 - 0.6 * exposed)
 			targets.amb_wind = 0.55 + 0.4 * exposed
+			var falling: float = screen.rain() if screen and screen.has_method("rain") else 0.0
+			if falling > 0.0:
+				targets.amb_rain = 0.35 + 0.5 * falling
+				targets.amb_day *= 1.0 - 0.8 * falling
 		"world":
 			_world_targets(targets)
 	return targets
@@ -466,6 +497,17 @@ func _world_targets(targets: Dictionary) -> void:
 			targets[bed] *= through
 		targets.amb_rain = (0.6 if room == "cabin" else 0.25) * rain
 		targets.amb_room = ROOM_TONE[room]
+		targets.amb_murmur = crowd_level(region.region_id)
+
+
+## How loud the voices are in [param region_id] now, 0 to 1 (ROOM_CROWD):
+## by the hour, and thinner in winter. 0 where people don't gather.
+static func crowd_level(region_id: String) -> float:
+	var hour := GameClock.hour + GameClock.minute / 60.0
+	for span: Array in CROWD_HOURS.get(ROOM_CROWD.get(region_id, ""), []):
+		if hour >= float(span[0]) and hour < float(span[1]):
+			return float(span[2]) * (0.6 if GameClock.season == GameClock.Season.WINTER else 1.0)
+	return 0.0
 
 
 ## The kind of room [param region] is, for how the outside is heard from it:
@@ -549,6 +591,18 @@ func music_choice() -> String:
 				return SEASON_MUSIC_AFTERNOON[GameClock.season]
 			return SEASON_MUSIC[GameClock.season]
 	return ""
+
+
+## How the roped climb you're on is going (ClimbLookLive.climb_mood), or {}
+## off the wall, in a story scene, and on a screen with no such thing (the
+## boulders, the ski runs).
+func climb_mood() -> Dictionary:
+	if _score != "" or _mode != "world":
+		return {}
+	for screen in get_tree().get_nodes_in_group("climb_screen"):
+		if screen.has_method("climb_mood"):
+			return screen.climb_mood()
+	return {}
 
 
 func _music_level() -> float:
@@ -1019,6 +1073,11 @@ func _update_room(delta: float) -> void:
 	if room == "":
 		_room_wait = 4.0
 		return
+	var id: String = world.region.region_id
+	if ROOM_CROWD.get(id, "") == "dining" and crowd_level(id) >= 0.5:
+		_room_wait = randf_range(CLINK_GAP.x, CLINK_GAP.y)
+		play("camp_clink", randf_range(-4.0, 0.0), 0.1)
+		return
 	var gap: Vector2 = ROOM_GAP[room]
 	_room_wait = randf_range(gap.x, gap.y)
 	play("creak" if room == "cabin" else "drip", randf_range(-6.0, 0.0), 0.08)
@@ -1026,6 +1085,7 @@ func _update_room(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_music(delta)
+	climb_music.step(delta, climb_mood(), _duck, loop_stream)
 	_update_calls(delta)
 	_update_camp_life(delta)
 	_update_room(delta)

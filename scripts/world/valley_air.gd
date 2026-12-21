@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 	var cold := Color(0.86, 0.9, 0.97).lerp(Color(0.9, 0.94, 1.0), high_air)
 	# under a storm the mist is cloud: greyer, with no sun in it
 	cold = cold.lerp(Color(0.74, 0.78, 0.84).lerp(Color(0.9, 0.92, 0.96), Storm.snowy()), veil)
-	_mat.set_shader_parameter("mist_color", cold.lerp(Color(1.0, 0.88, 0.78), Sun.golden() * lerpf(0.6, 0.4, high_air)))
+	_mat.set_shader_parameter("mist_color", cold.lerp(Color(1.0, 0.88, 0.78), Sun.golden() * (1.0 - veil) * lerpf(0.6, 0.4, high_air)))
 	var size := get_viewport_rect().size
 	var camera := get_viewport().get_camera_2d()
 	var center := size / 2.0

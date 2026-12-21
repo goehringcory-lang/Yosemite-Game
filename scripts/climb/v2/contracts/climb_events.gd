@@ -24,6 +24,9 @@ signal move_previewed(move: V2Move)
 signal move_committed(move: V2Move)
 signal hand_swapped(hand: StringName)
 signal hip_changed(hip: Vector2)
+## Commit was pressed on a move that can't go, or with nothing aimed: why.
+## Nothing was spent and nothing moved.
+signal move_refused(hold_id: String, why: String)
 # --- effort (thread 4)
 signal effort_changed(effort: V2Effort)
 signal rested(kind: StringName)
@@ -45,6 +48,8 @@ signal near_slip(cause: String, hand: StringName)
 signal pulled_up(piece_id: String)
 signal piece_popped(piece_id: String)
 signal fall_caught(fall: V2Fall)
+## Off a boulder problem and up again from the pad (director), with the tries left.
+signal new_try(tries_left: int)
 signal piece_cleaned(piece_id: String, grade: String)
 signal partner_said(line: String)
 # --- cruxes and big-wall moments (thread 8)

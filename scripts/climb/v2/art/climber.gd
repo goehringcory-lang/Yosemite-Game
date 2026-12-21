@@ -26,6 +26,8 @@ const BAKE_HIP := Vector2(0.5, 0.55)
 const SHADOW_OFFSET := Vector2(2.5, 3.5)
 const SHADOW_TINT := Color(0.05, 0.05, 0.12, 0.32)
 const MAX_DENSITY := 4
+## Seconds an arm takes to drop, shake out, chalk and come back.
+const SHAKE_TIME := 2.2
 
 var motion := ClimberMotion.new()
 var rig := ClimberRig.new()
@@ -48,6 +50,9 @@ var _ghost_move: V2Move
 var _ghost_signs := {}
 var _ghost_tells := PackedStringArray()
 var _ghost_warn := {}
+## lh/rh -> how far down its ice axe each hand is now (ClimberRig.tool).
+var _tool := {&"lh": 0.0, &"rh": 0.0}
+var _tool_fresh := true
 var _fx := _Fx.new()
 var _pose_key := 0
 var _last_move: V2Move
@@ -70,6 +75,8 @@ var _sweat_side := 1.0
 var _rope_k := 1.0
 var _rope_v := 0.0
 var _caught_seen := -1.0
+## Your partner at the belay (this node steps and lights them).
+var partner := ClimbPartnerView.new()
 ## True to keep the style set on [member painter] (the look sheet) instead of
 ## following the player's look.
 var style_locked := false
@@ -127,6 +134,12 @@ class _Fx extends Node2D:
 						var a := float(i) * 1.26 + size
 						var off := Vector2(cos(a), sin(a) - 0.6) * (2.0 + 7.0 * s) * size
 						draw_circle(pos + off + Vector2(0, -3.0 * s), (1.0 + 2.2 * s) * size, Color(0.96, 0.94, 0.88, 0.55 * (1.0 - s)))
+				"ice":
+					# Chips off the pick, white and blue, tumbling down the wall.
+					var s := age / 0.7
+					for i in 6:
+						var out := Vector2((float(i) - 2.5) * (3.0 + 9.0 * s), -5.0 * s * float(1 + i % 2) + age * age * 110.0) * size
+						draw_rect(Rect2((pos + out).round(), Vector2(1.5, 1.0) if i % 2 == 0 else Vector2(1.0, 1.0)), Color(Color("f5fbff") if i % 3 else Color("8cb0dc"), 1.0 - s))
 				"grit":
 					for i in 3:
 						var x := (float(i) - 1.0) * 2.0
@@ -150,8 +163,12 @@ class _Fx extends Node2D:
 
 func bind(p_session: ClimbSession) -> void:
 	session = p_session
+	partner.bind(session)
 	var bus := session.bus
 	bus.pitch_started.connect(_on_pitch_started)
+	bus.new_try.connect(_on_new_try)
+	painter.roped = not _boulder()
+	_ghost_painter.roped = painter.roped
 	bus.move_committed.connect(_on_move_committed)
 	bus.aim_changed.connect(_on_aim_changed)
 	bus.hip_changed.connect(_on_hip_changed)
@@ -181,6 +198,8 @@ func _ready() -> void:
 		painter.style = ClimberStyle.current()
 	_ghost_painter.style = painter.style
 	_ghost_painter.ghost = true
+	partner.name = "Partner"
+	add_child(partner)
 	_bake = _make_bake()
 	_canvas = _Canvas.new()
 	_canvas.painter = painter
@@ -272,7 +291,19 @@ func show_pose(pose: V2Pose) -> void:
 	var key := _key(pose)
 	if key != _pose_key:
 		_pose_key = key
+		motion.grips = _grips(pose)
 		motion.retarget(pose, null)
+
+
+## What each hand of [param pose] holds, for how the hand comes in to it.
+func _grips(pose: V2Pose) -> Dictionary:
+	var out := {}
+	for hand: StringName in ClimberMotion.HANDS:
+		var limb: V2Limb = pose.limb(hand)
+		var h := session.wall.hold(limb.id) if session and session.wall and limb.kind == &"hold" else null
+		if h:
+			out[hand] = {"kind": h.kind, "pull": h.pull}
+	return out
 
 
 func show_ghost(move: V2Move) -> void:
@@ -363,6 +394,7 @@ func ghost_rig(move: V2Move, time: float) -> ClimberRig:
 	r.hip = pose.hip
 	r.ends = ClimberRig.settle_free(pose, ClimberMotion._pose_ends(pose))
 	r.twist = float(pose.facing)
+	r.tool = _tools_for(pose)
 	for l in V2Pose.LIMBS:
 		r.bend[l] = r.bend_wanted(l, pose.tags)
 	r.look = pose.hip + Vector2(0, 1.6)
@@ -417,7 +449,8 @@ func _light() -> void:
 		_sprite.modulate = Color.WHITE
 	if look and look.has_method("hour"):
 		var h := float(look.call("hour"))
-		var sun: Dictionary = ClimbLookLive.sun_at(h)
+		# The sun as it falls on them: none in the shade or under cloud.
+		var sun: Dictionary = look.call("sun_now") if look.has_method("sun_now") else ClimbLookLive.sun_at(h)
 		var strength := float(sun.get("strength", 0.0))
 		if strength > 0.0:
 			var travel: Vector2 = sun.get("travel", Vector2(0.6, 0.8))
@@ -455,14 +488,17 @@ func _step(delta: float) -> void:
 		motion.pump = session.effort.pump
 		motion.gas = session.effort.gas / maxf(session.effort.gas_cap, 0.01)
 	motion.signs = effort_signs()
-	motion.update_bends(session.pose.tags)
+	motion.update_bends(session.pose.tags, delta)
 	motion.step(delta)
+	_step_tools(delta)
 	motion.apply(rig)
 	_light()
 	_paint_extras()
 	_place(_sprite, rig.hip)
 	_place(_shadow, rig.hip)
 	_shadow.position += _shadow_offset
+	var look: Node = get_parent().get_node_or_null("Look") if get_parent() else null
+	partner.step(delta, density, look.light_at if look and look.has_method("light_at") else Callable(), painter.light_dir, _shadow_offset, _shadow.modulate)
 	_canvas.queue_redraw()
 	if _ghost_move and _ghost_rig:
 		var show := not motion.falling()
@@ -494,7 +530,7 @@ func _step(delta: float) -> void:
 	if not _flying.is_empty():
 		_flying = _flying.filter(func(r: Dictionary) -> bool: return motion.time - float(r.at) < FLY_S)
 	for f: Dictionary in motion.fx:
-		_fx.add(px(f.pos), str(f.kind), float(f.size))
+		_fx.add(px(f.pos), "ice" if painter.ice and f.kind == "chalk" else str(f.kind), float(f.size))
 		if f.has("limb") and f.kind == "chalk":
 			motion.chalk[f.limb] = maxf(float(motion.chalk.get(f.limb, 0.7)) - 0.12, 0.0)
 	motion.fx.clear()
@@ -586,6 +622,36 @@ func _holds_of(pose: V2Pose) -> Dictionary:
 	return out
 
 
+## True on snow and ice: gloves, axes, boots and crampons.
+func _on_ice() -> bool:
+	return session != null and session.wall != null and session.wall.style in [&"snow", &"ice"]
+
+
+## How far down its axe each hand of [param pose] is: a tool's length where
+## the hand's hold takes a pick (the wall tags those "axe"), else nothing.
+func _tools_for(pose: V2Pose) -> Dictionary:
+	var out := {&"lh": 0.0, &"rh": 0.0}
+	if not _on_ice() or pose == null:
+		return out
+	for l: StringName in out:
+		var limb: V2Limb = pose.limb(l)
+		var h := session.wall.hold(limb.id) if limb.kind == &"hold" else null
+		if h and h.has_tag("axe"):
+			out[l] = ClimberPainter.TOOL_M
+	return out
+
+
+## Eases each hand onto its axe and off it.
+func _step_tools(delta: float) -> void:
+	painter.ice = _on_ice()
+	_ghost_painter.ice = painter.ice
+	var want := _tools_for(motion.target if motion.target else session.pose)
+	for l: StringName in want:
+		_tool[l] = want[l] if _tool_fresh else move_toward(_tool[l], want[l], delta * ClimberPainter.TOOL_M / 0.2)
+	_tool_fresh = false
+	rig.tool = _tool
+
+
 func _rack() -> Dictionary:
 	var out := {"cams": [], "draws": 0, "nuts": 0, "slings": 0}
 	if session.rack == null:
@@ -665,6 +731,8 @@ func _draw_piece(at: Vector2, color: Color) -> void:
 ## a catch it snaps taut and whips back.
 func _draw_rope() -> void:
 	# Swing special draws its own pendulum rope from the pivot in CruxOverlay.
+	if _boulder():
+		return
 	if session.phase == &"special":
 		var sp: Variant = session.notes.get(&"cruxes", {}).get("special", {})
 		if sp is Dictionary and str((sp as Dictionary).get("kind", "")) == "swing":
@@ -672,12 +740,19 @@ func _draw_rope() -> void:
 	var hanging := session.pose != null and session.pose.tags.has("hang")
 	var pts: Array[Vector2] = [session.wall.start]
 	var extra: Array[float] = []
+	var fed := partner.rope_from()
+	if not fed.is_empty():
+		# Off your partner's belt and through the hand that feeds it.
+		pts = fed
+		if fed.size() > 1:
+			extra.append(0.004)
+	var first := extra.size()
 	for id in session.rope.clipped:
 		var p := session.piece(id)
 		if p == null or p.popped:
 			continue
 		pts.append(p.pos - Vector2(0, p.sling_m))
-		extra.append(0.004 if hanging else (0.025 if extra.is_empty() else 0.012))
+		extra.append(0.004 if hanging else (0.025 if extra.size() == first else 0.012))
 	var air := motion.in_the_air()
 	for i in range(_rips.size() - 1, -1, -1):
 		pts.append(_rips[i].pos)
@@ -733,9 +808,20 @@ func _sag(a: Vector2, b: Vector2, extra: float, last: bool) -> PackedVector2Arra
 	return out
 
 
+func _boulder() -> bool:
+	return session != null and session.route != null and session.route.boulder
+
+
 # ---------------------------------------------------------------- events
 
+## Up off the pad and back on the starting holds.
+func _on_new_try(_tries_left: int) -> void:
+	_active_fall = null
+	_pose_key = _key(session.pose)
+	motion.snap(session.pose)
+
 func _on_pitch_started(_pitch: int) -> void:
+	_tool_fresh = true
 	_active_fall = null
 	_rips.clear()
 	_flying.clear()
@@ -749,6 +835,7 @@ func _on_pitch_started(_pitch: int) -> void:
 func _on_move_committed(move: V2Move) -> void:
 	_last_move = move
 	_pose_key = _key(session.pose)
+	motion.grips = _grips(session.pose)
 	motion.retarget(session.pose, move)
 	if move.hold_id != "":
 		var h := session.wall.hold(move.hold_id)
@@ -787,15 +874,23 @@ func _on_rested(kind: StringName) -> void:
 	if hand == &"":
 		hand = &"rh"
 	var side := -1.0 if hand == &"lh" else 1.0
-	var pts: Array = []
-	for i in 9:
-		pts.append(Vector2(side * (0.26 + 0.04 * (i % 2)), -0.32 - 0.05 * (i % 2)))
-	motion.gesture(hand, pts, 1.4)
+	# Off the hold and down, a few loose flicks that die away, a dip in the
+	# chalk behind the back, and up again, hung off the other straight arm.
+	var pts: Array = [Vector2(side * 0.36, 0.45), Vector2(side * 0.35, -0.1)]
+	var times: Array = [0.0, 0.2]
+	for i in 6:
+		var fling := 0.05 * (1.0 - i / 7.0)
+		pts.append(Vector2(side * (0.34 + (fling if i % 2 == 0 else -fling)), -0.12 + (0.02 if i % 2 == 0 else -0.02)))
+		times.append(0.26 + i * 0.055)
+	pts.append_array([Vector2(side * 0.12, 0.0), Vector2(side * 0.1, -0.03), Vector2(side * 0.13, 0.02), Vector2(side * 0.34, 0.45)])
+	times.append_array([0.65, 0.71, 0.77, 1.0])
+	motion.gesture(hand, pts, SHAKE_TIME, &"hip", 0.0, times)
+	motion.settle_back(Vector2(-side * 0.05, -0.05), SHAKE_TIME)
 	motion.look_goal = motion.hip + Vector2(side * 0.3, -1.0)
 	motion.chalk[hand] = 1.0
-	var shake_pos := motion.hip + Vector2(side * 0.28, -0.22)
-	_fx.add(px(shake_pos), "chalk", 1.1)
-	_fx.add(px(shake_pos + Vector2(side * 0.06, -0.08)), "chalk", 0.85)
+	motion.puff("chalk", 0.8, Vector2(side * 0.36, -0.18), 0.24 * SHAKE_TIME)
+	motion.puff("chalk", 0.6, Vector2(side * 0.4, -0.2), 0.42 * SHAKE_TIME)
+	motion.puff("chalk", 1.0, Vector2(side * 0.16, -0.02), 0.72 * SHAKE_TIME)
 
 
 func _on_food_eaten(_food_id: String, _gas: float) -> void:
@@ -816,8 +911,8 @@ func _on_rope_pulled(_arms: int, _needed: int) -> void:
 	if hand == &"":
 		return
 	var side := -1.0 if hand == &"lh" else 1.0
-	motion.gesture(hand, [Vector2(side * 0.03, 0.12), Vector2(side * 0.03, 0.1),
-		Vector2(side * 0.12, 0.85), Vector2(side * 0.14, 1.12)], 0.32)
+	motion.gesture(hand, [Vector2(side * 0.05, 0.16), Vector2(side * 0.03, 0.12),
+		Vector2(side * 0.13, 0.7), Vector2(side * 0.14, 1.1)], 0.46, &"hip", 0.0, [0.0, 0.3, 0.68, 1.0])
 	motion.exertion = minf(motion.exertion + 0.08, 1.0)
 
 

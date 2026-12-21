@@ -76,14 +76,14 @@ def grain(cv: Canvas, x: int, y: int, w: int, h: int, base: str, seed: int, vert
     darker, the odd one a step lighter."""
     cv.rect(x, y, w, h, base)
     if vertical:
-        for gx in range(x + 1, x + w - 1, 3):
-            for k in range(int(h / 16) + 1):
+        for gx in range(x + 2, x + w - 1, 6):
+            for k in range(int(h / 32) + 1):
                 gy = y + int(hash2(gx, k, seed) * h)
                 ln = 4 + int(hash2(k, gx, seed + 1) * 10)
                 cv.vline(gx, gy, min(ln, y + h - gy), down(base) if (gx + k) % 4 else up(base))
     else:
-        for gy in range(y + 1, y + h - 1, 3):
-            for k in range(int(w / 26) + 1):
+        for gy in range(y + 2, y + h - 1, 4):
+            for k in range(int(w / 60) + 1):
                 gx = x + int(hash2(k, gy, seed) * w)
                 ln = 6 + int(hash2(gy, k, seed + 1) * 14)
                 cv.hline(gx, gy, min(ln, x + w - gx), down(base) if (gy + k) % 4 else up(base))
@@ -255,7 +255,7 @@ def view(cv: Canvas, x: int, y: int, w: int, h: int, seed: int, kind: str = "val
         v = yy / max(1, h - 1)
         for xx in range(w):
             u = xx / max(1, w - 1)
-            b = M.BAYER[(y + yy) & 3, (x + xx) & 3]
+            b = 0.5
             if kind == "sunset":
                 ridge = 0.42 + 0.22 * (u - 0.35) ** 2 * 4 - 0.12 * max(0, 1 - abs(u - 0.7) * 5)
             elif kind == "falls":
@@ -275,11 +275,11 @@ def view(cv: Canvas, x: int, y: int, w: int, h: int, seed: int, kind: str = "val
                 else:
                     c = (["G5", "G4", "G4", "G3"] if lit else ["G4", "G3", "G3", "G2"])[min(3, int(d * 3 + b * 0.8))]
             elif v < 0.86:
-                c = "P1" if hash2(xx // 2, yy, seed) > 0.45 else "P2"
+                c = "P1" if (xx // 4 + int(hash2(xx // 4, 1, seed) * 2)) % 2 else "P2"
                 if kind == "sunset":
                     c = "P0" if c == "P1" else "P1"
             else:
-                c = "M1" if hash2(xx, yy, seed + 1) > 0.5 else ("O2" if kind != "sunset" else "M0")
+                c = "M0" if kind == "sunset" else ("M1" if v < 0.93 else "O2")
             cv.px(x + xx, y + yy, c)
     if kind in ("valley", "falls"):
         fx = x + int(w * (0.68 if kind == "valley" else 0.45))
@@ -849,11 +849,10 @@ def relief(look: str):
         lit = -(gx + gy) * 14.0 + (H - 0.5) * 0.6
         for yy in range(mh):
             for xx in range(mw):
-                b = M.BAYER[yy & 3, xx & 3] - 0.5
-                l = lit[yy, xx] + b * 0.7
+                l = lit[yy, xx]
                 s = S[yy, xx]
                 if s == 3:
-                    c = "W3" if hash2(xx, yy, 3) > 0.7 else "W2"
+                    c = "W3" if hash2(xx // 3, yy, 3) > 0.7 else "W2"
                 elif s == 4:
                     c = "N" if l > -0.1 else ("W5" if l > -0.8 else "W4")
                 elif s == 5:
@@ -862,8 +861,6 @@ def relief(look: str):
                     c = "M2" if l > 0.2 else ("M1" if l > -0.4 else "M0")
                 elif s == 1:
                     c = "P3" if l > 0.6 else ("P2" if l > -0.2 else "P1")
-                    if hash2(xx, yy, 9) > 0.8:
-                        c = "P1"
                 else:
                     c = "G5" if l > 1.1 else ("G4" if l > 0.35 else ("G3" if l > -0.45 else "G2"))
                 cv.px(mx0 + xx, my0 + yy, c)
@@ -1449,8 +1446,6 @@ def chalkboard(w: int, h: int) -> Canvas:
     cv.vline(3, 2, 60, "B3")
     cv.hline(3, 61, w - 6, "B0")
     cv.rect(7, 6, w - 14, 52, "P0")
-    n = np.array([[hash2(x, y, 7) for x in range(w - 14)] for y in range(52)])
-    cv.tone(np.where(n > 0.93, 0.6, 0.0).astype(np.float32), x=7, y=6)
     cx = w // 2
     say(cv, cx - say_width("TODAY") // 2, 9, "TODAY", "N")
     cv.hline(10, 18, w - 20, "G4")

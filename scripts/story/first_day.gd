@@ -55,8 +55,8 @@ const EDGE := 14.0
 
 const INK := Color("2a1b14")
 const GOLD := Color("f7a64a")
-const HEADING := Color(1, 0.831, 0.541)
-const DONE_COLOR := Color("9fd77a")
+const HEADING := UiInk.HEADING
+const DONE_COLOR := UiInk.GOOD
 
 ## Lessons done (ids). All of them when the guide is over.
 var done: PackedStringArray = PackedStringArray(LESSONS)
@@ -221,11 +221,12 @@ func _build() -> void:
 	_arrow.draw.connect(_draw_arrow)
 	hud.add_overlay(_arrow)
 	_card = PanelContainer.new()
+	UiInk.on_paper(_card)
 	_card.name = "FirstDayCard"
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# signposts keep off it (Wayfinding._keep_clear)
 	_card.add_to_group("hud_keep_clear")
-	_card.add_theme_stylebox_override("panel", MenuInput.card_style(7, 7, 4, 4))
+	_card.add_theme_stylebox_override("panel", MenuInput.float_card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)
 	_card.add_child(rows)
@@ -535,7 +536,7 @@ func _show(_player: Player) -> void:
 			_last_done_color = is_done_color
 			_last_below = below
 			_line.text = next_text
-			_line.add_theme_color_override("font_color", DONE_COLOR if is_done_color == 1 else Color.WHITE)
+			_line.add_theme_color_override("font_color", DONE_COLOR if is_done_color == 1 else UiInk.TEXT)
 			_title.text = "First day" if GameClock.day <= 1 and GameClock.season == GameClock.Season.SPRING and GameClock.year <= 1 else "Getting started"
 			# a long line wraps rather than stretching across the screen
 			_line.autowrap_mode = TextServer.AUTOWRAP_OFF

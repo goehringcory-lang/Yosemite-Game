@@ -24,7 +24,8 @@ var caught_by := ""
 var drop_m := 0.0
 ## Sideways swing (a traverse above the piece), metres.
 var swing_m := 0.0
-## "" (hung on the rope), "ledge" (hit something), "ground" (non-story only).
+## "" (hung on the rope), "ledge" (hit something), "ground" (non-story only),
+## "pad" (off a boulder problem).
 var lands_on: StringName = &""
 ## Where you end up hanging.
 var settle_pos := Vector2.ZERO

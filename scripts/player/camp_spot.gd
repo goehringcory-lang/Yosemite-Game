@@ -29,4 +29,5 @@ func interact(player: Player) -> void:
 	player.can_act = true
 	var picked: String = options[choice] if choice >= 0 and choice < options.size() else ""
 	if picked == "Sleep here" or picked == Backpacking.FIRE_CHOICE:
+		Sound.play("tent_pitch")
 		world.camp_out(at, Backpacking.problems(world.region, at, picked == Backpacking.FIRE_CHOICE))

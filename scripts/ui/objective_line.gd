@@ -15,10 +15,10 @@ const REFRESH := 0.25
 const HOLD := 7.0
 ## The objective wraps past this width (UI pixels).
 const LINE_WIDTH := 168.0
-const HEADING := Color(1, 0.831, 0.541)
-const PRESS := Color("b7dd8f")
-const SIDE := Color("a9cdea")
-const GOLD := Color("f1cf6a")
+const HEADING := UiInk.HEADING
+const PRESS := UiInk.GREEN
+const SIDE := UiInk.BLUE
+const GOLD := Color("ee9a2c")
 ## Seconds the gold rule glows after the objective changes.
 const FLASH := 1.2
 
@@ -36,9 +36,10 @@ var _first_day: Node
 func _ready() -> void:
 	name = "ObjectiveLine"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiInk.on_paper(self)
 	# signposts and the pointer card keep off it (Wayfinding, Tracker)
 	add_to_group("hud_keep_clear")
-	add_theme_stylebox_override("panel", MenuInput.card_style(7, 7, 4, 4))
+	add_theme_stylebox_override("panel", MenuInput.float_card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)
 	add_child(rows)

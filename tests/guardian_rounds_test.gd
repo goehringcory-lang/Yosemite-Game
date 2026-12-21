@@ -79,6 +79,13 @@ func test_definitions() -> void:
 	var early_fall := QuestLog.offered_now(quest)
 	GameClock.day = HighSierraCamps.FALL_DAYS_OPEN + 1
 	var late_fall := QuestLog.offered_now(quest)
+	check(GuardianRounds.closing_warning() == "", "no closing warning once the camps are down")
+	GameClock.day = 5
+	check("come down after Fall 10" in GuardianRounds.progress_text(), "in early fall the step says when the camps come down: %s" % GuardianRounds.progress_text())
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 16
+	check(GuardianRounds.closing_warning() == "", "no closing warning in summer")
+	GameClock.season = GameClock.Season.FALL
 	GameClock.season = season
 	GameClock.day = day
 	check(quest != null and quest.camps_open and early_fall and not late_fall, "Clark hands them over in early fall too, but not once the crews have gone down")

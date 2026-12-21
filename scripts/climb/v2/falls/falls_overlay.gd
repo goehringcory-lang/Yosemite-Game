@@ -1,9 +1,10 @@
 class_name FallsOverlay
 extends Control
-## The partner on screen (thread 7): their words in a speech pill at the
-## bottom left, a card after a fall that stays while you hang (how far, why
+## The partner on screen (thread 7): their face and words in a speech pill at
+## the bottom left, a card after a fall that stays while you hang (how far, why
 ## you came off, what to try, what the gear did), a mark on the rock at your
-## high point, the dark edges of a close call, and the belay card at the anchor (each piece cleaned and the
+## high point, the dark edges of a close call, and the belay card
+## at the anchor (each piece cleaned and the
 ## partner's word for it). Never a quality bar: grades are the partner's
 ## verdict after the fact. Reads the session and listens to the bus; it
 ## never changes anything.
@@ -26,8 +27,14 @@ const GRADE_WORDS := {
 const LINE_MIN := 2.4
 const LINE_PER_CHAR := 0.045
 const QUEUE_MAX := 5
-## The widest a line gets before it wraps, pixels.
-const LINE_WIDTH := 340.0
+## The widest a line gets before it wraps, pixels: with the face beside it
+## the pill ends short of the climber, who stands about 350 across.
+const LINE_WIDTH := 236.0
+## The partner's face on the pill, pixels, and how often it changes shape
+## while they talk (their mouth moves for the first part of a line).
+const FACE := 40.0
+const TALK_STEP := 0.13
+const TALK_SHARE := 0.45
 ## Maximum rows rendered in the belay card before summarizing overflow.
 const MAX_CARD_ROWS := 14
 ## The fall card: its text's width, and how long it stays once you climb on.
@@ -40,6 +47,10 @@ var session: ClimbSession
 var queue: Array[String] = []
 
 var _bubble := PanelContainer.new()
+var _face := TextureRect.new()
+var _face_back := TextureRect.new()
+var _mood := "neutral"
+var _line_time := 0.0
 var _who := Label.new()
 var _line := Label.new()
 var _tag := PanelContainer.new()
@@ -88,8 +99,8 @@ func _ready() -> void:
 		if w is Node2D:
 			_world = w
 		n = n.get_parent()
-	# The speech pill, anchored bottom-left growing upward (x = 12..472).
-	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0, 10.0, 6.0))
+	# The speech pill, anchored bottom-left growing upward (x = 12..330).
+	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/prompt_pill.png", 4.0, 10.0, 6.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_who.add_theme_color_override("font_color", NAME)
@@ -97,8 +108,22 @@ func _ready() -> void:
 	_line.add_theme_color_override("font_color", TEXT)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.custom_minimum_size = Vector2(LINE_WIDTH, 0)
-	row.add_child(_who)
-	row.add_child(_line)
+	for r: TextureRect in [_face_back, _face]:
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face_back.custom_minimum_size = Vector2(FACE, FACE)
+	_face_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_face_back.add_child(_face)
+	_face_back.visible = false
+	row.add_child(_face_back)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_child(_who)
+	words.add_child(_line)
+	row.add_child(words)
 	_bubble.add_child(row)
 	_bubble.modulate.a = 0.0
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,7 +150,7 @@ func _ready() -> void:
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tag)
 	# The belay card, right side.
-	_card.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/card.png", 5.0, 14.0, 10.0))
+	_card.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/card.png", 5.0, 14.0, 10.0))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
 	_card_rows.add_theme_constant_override("separation", 2)
@@ -151,6 +176,7 @@ func _process(delta: float) -> void:
 		return
 	if not queue.is_empty():
 		_line_left -= delta
+		_show_face()
 		_bubble.modulate.a = minf(1.0, _bubble.modulate.a + delta * 6.0)
 		_place_bubble()
 		if _line_left <= 0.0:
@@ -231,6 +257,20 @@ func _on_near_slip(_cause: String, _hand: StringName) -> void:
 	_edge.jolt()
 
 
+## The partner's face in the line's mood, or null if they have none.
+func _portrait(frame := PortraitPainter.STILL) -> Texture2D:
+	return Portraits.for_id(str(session.note(&"falls").get("partner_id", "")), _mood, frame) if session else null
+
+
+## Mouth moving as the line starts, then still.
+func _show_face() -> void:
+	if not _face_back.visible:
+		return
+	var age := _line_time - _line_left
+	var talking := age < _line_time * TALK_SHARE and int(age / TALK_STEP) % 2 == 0
+	_face.texture = _portrait(PortraitPainter.TALK if talking else PortraitPainter.STILL)
+
+
 func _on_partner_said(line: String) -> void:
 	if line == "":
 		return
@@ -245,13 +285,17 @@ func _show_next() -> void:
 	if queue.is_empty():
 		return
 	_who.text = partner_label()
+	_mood = Portraits.mood_for(queue[0])
+	_face_back.visible = _portrait() != null
+	if _face_back.visible:
+		_face_back.texture = Portraits.backdrop("", 40)
 	_line.text = queue[0]
 	var font := _line.get_theme_font("font")
 	var font_size := _line.get_theme_font_size("font_size")
-	var who_w := font.get_string_size(_who.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font else 60.0
-	var max_line_w := minf(LINE_WIDTH, maxf(180.0, 460.0 - who_w - 36.0))
-	_line.custom_minimum_size.x = minf(max_line_w, font.get_string_size(queue[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2.0) if font else max_line_w
+	_line.custom_minimum_size.x = minf(LINE_WIDTH, font.get_string_size(queue[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2.0) if font else LINE_WIDTH
 	_line_left = LINE_MIN + LINE_PER_CHAR * queue[0].length()
+	_line_time = _line_left
+	_show_face()
 	_bubble.reset_size()
 	_place_bubble()
 
@@ -266,6 +310,8 @@ static func fall_text(f: Dictionary, names := {}) -> String:
 		nm = nm.left(1).to_upper() + nm.substr(1)
 		parts.append(("%s unclipped" if (f.get("unclipped", []) as Array).has(piece_id) else "%s popped") % nm)
 	match str(f.get("lands_on", "")):
+		"pad":
+			parts.append("onto the pad")
 		"ledge":
 			parts.append("hit a ledge")
 		"ground":

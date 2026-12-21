@@ -7,7 +7,7 @@ extends Node2D
 ## packer's own trail of steps, so the string bends round the switchbacks,
 ## bunches up when the packer stops at a corral, and stands in line there.
 ##
-## The art is assets/sprites/pack_string.png (tools/npcgen/pack_string_art.gd):
+## The art is assets/sprites/pack_string.png (tools/wildlife/animals):
 ## five loaded mule rows, a row of the same mules bare (TuolumneStables'
 ## corral), then the horse and rider, all facing right.
 
@@ -15,7 +15,8 @@ const ART := preload("res://assets/sprites/pack_string.png")
 const MULE_SIZE := Vector2i(48, 44)
 const HORSE_SIZE := Vector2i(48, 60)
 const MULE_ROWS := 5
-## The row of bare mules at rest (one coat a frame), and the horse's row.
+## The row of bare mules at rest (one coat a frame, then each again with an
+## ear and its tail flicked), and the horse's row.
 const BARE_ROW := 5
 const HORSE_ROW := 6
 ## Pixels from one animal's feet to the next one's along the trail.
@@ -27,16 +28,26 @@ const STEP := 3.0
 ## A move further than this in one tick is a jump, not a step.
 const JUMP := 64.0
 const ROPE := Color("c8bc98")
-## Seconds a walking frame shows.
-const FRAME_TIME := 0.16
-const WALK_FRAMES := [0, 2, 1, 2]
+## The frames: eight of the walk, two standing (the second with an ear laid
+## back) and two at rest, head low (the second with a swish of the tail).
+const WALK_FRAMES := 8
+const STAND := 8
+const REST := 10
+## Pixels of trail a cycle of the walk covers, so the hooves don't slide.
+const STRIDE := 14.8
+## Standing, each animal stirs once in so many seconds, for so long.
+const STIR_EVERY := 3.4
+const STIR_TIME := 0.5
 
 var count := 5
 ## The packer's steps, newest first, in global pixels.
 var _trail := PackedVector2Array()
 var _horse: Sprite2D
 var _mules: Array[Sprite2D] = []
-var _walk_time := 0.0
+## Pixels the string has walked, and seconds it has been about.
+var _walked := 0.0
+var _age := 0.0
+var _was := Vector2.ZERO
 var _moving := false
 var _ropes: Node2D
 
@@ -79,12 +90,6 @@ func _sprite(size: Vector2i, y: int) -> Sprite2D:
 	return sprite
 
 
-## Its body rises a pixel as the legs pass under it (frame 2), so the
-## string walks with a little bob instead of sliding.
-func _bob(sprite: Sprite2D, frame: int) -> void:
-	sprite.offset.y = -sprite.region_rect.size.y / 2.0 + 2.0 - (1.0 if frame == 2 else 0.0)
-
-
 ## Fills the trail behind the packer along [param points] (their region's
 ## way, [param region] to global), as if they'd come along it: for a string
 ## met part way along a walk.
@@ -113,6 +118,10 @@ func _physics_process(delta: float) -> void:
 		# put somewhere new (come into an area, or set right by the clock)
 		_trail.clear()
 	_moving = not _trail.is_empty() and _trail[0].distance_to(here) > 0.1
+	if _moving:
+		_walked += _was.distance_to(here)
+	_was = here
+	_age += delta
 	if _trail.is_empty() or _trail[0].distance_to(here) >= STEP:
 		_trail.insert(0, here)
 	elif _trail[0].distance_to(here) > 0.0:
@@ -121,7 +130,6 @@ func _physics_process(delta: float) -> void:
 	if _trail.size() > keep:
 		_trail.resize(keep)
 	if _moving:
-		_walk_time += delta
 		_clop(delta)
 	_place()
 
@@ -131,14 +139,12 @@ func _place() -> void:
 	var sprite: Sprite2D = packer.get("_sprite")
 	if sprite:
 		sprite.visible = false
-	var frame := _frame()
 	var ahead := packer.global_position
 	var heading := _heading_at(0.0)
 	if _horse:
 		_horse.position = Vector2.ZERO
 		_horse.flip_h = heading.x < 0.0
-		_horse.region_rect.position.x = frame * HORSE_SIZE.x
-		_bob(_horse, frame)
+		_horse.region_rect.position.x = _frame(0) * HORSE_SIZE.x
 	for i in _mules.size():
 		var at := _point_at(FIRST + SPACING * i)
 		var mule := _mules[i]
@@ -147,9 +153,7 @@ func _place() -> void:
 		if absf(toward.x) > 1.0:
 			mule.flip_h = toward.x < 0.0
 		# each one a little off the others' step
-		var f: int = frame if frame >= 3 else WALK_FRAMES[(int(_walk_time / FRAME_TIME) + i) % WALK_FRAMES.size()]
-		mule.region_rect.position.x = f * MULE_SIZE.x
-		_bob(mule, f)
+		mule.region_rect.position.x = _frame(i + 1) * MULE_SIZE.x
 		ahead = at
 	if _ropes:
 		_ropes.queue_redraw()
@@ -179,13 +183,27 @@ func _clop(delta: float) -> void:
 		Sound.play_at("pack_bell", _point_at(FIRST), -4.0, HEAR * 1.3, 0.03)
 
 
-## The frame: walking steps while moving, standing, resting at a stop.
-func _frame() -> int:
+## The frame of animal [param which] (0 the horse): walking steps while
+## moving, standing, resting at a stop.
+func _frame(which: int) -> int:
 	if _moving:
-		return WALK_FRAMES[int(_walk_time / FRAME_TIME) % WALK_FRAMES.size()]
+		return (int(_walked / STRIDE * WALK_FRAMES) + which * 3) % WALK_FRAMES
 	var packer := get_parent()
 	var segment: Dictionary = packer.get("segment") if packer else {}
-	return 4 if segment.get("kind", "") == "stop" else 3
+	var still := REST if segment.get("kind", "") == "stop" else STAND
+	return still + (1 if stirring(_age, which) else 0)
+
+
+## Whether animal [param which] of a standing lot is flicking an ear or its
+## tail at [param time] seconds: each in its own time.
+static func stirring(time: float, which: int) -> bool:
+	return fmod(time + which * 0.83, STIR_EVERY) > STIR_EVERY - STIR_TIME
+
+
+## Where the bare mule of coat [param coat] is on the sheet, at rest or
+## (with [param stir]) with its tail swished.
+static func bare_cell(coat: int, stir: bool) -> Rect2:
+	return Rect2(Vector2(coat + (MULE_ROWS if stir else 0), BARE_ROW) * Vector2(MULE_SIZE), MULE_SIZE)
 
 
 ## The point [param distance] back along the packer's trail.

@@ -18,6 +18,10 @@ What gets snow, on the walls' two-pixel art grain:
 - granite under open sky (the rim) or under a transparent pixel (a ledge
   top on a cut-out wall): one art pixel of snow.
 
+The walls walls_calm.py painted (their PNG carries its mark) are drawn in
+single pixels and few flat tones: snow_calm() snows them in the same way,
+the lit side of every tree and block white and a white lip on every ledge.
+
   python3 tools/art32/walls32/wall_snow.py              # every wall
   python3 tools/art32/walls32/wall_snow.py FILE.png ...  # just these
   python3 tools/art32/walls32/wall_snow.py --preview DIR [FILE ...]
@@ -29,6 +33,8 @@ import sys
 
 import numpy as np
 from PIL import Image
+
+import calm
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 # the snow on the evergreens' winter drawings: brightest, lit, shaded
@@ -91,6 +97,47 @@ def snow(px: np.ndarray, seed: int) -> np.ndarray:
     return res
 
 
+def snow_calm(px: np.ndarray, seed: int) -> np.ndarray:
+    """Snow on a wall from walls_calm.py, whose tones are calm.py's ramps."""
+    a = px[..., :3].astype(int)
+    solid = px[..., 3] > 200
+
+    def level(ramp: list[str]) -> np.ndarray:
+        """Which tone of [param ramp] each pixel is, or -1."""
+        out = np.full(solid.shape, -1)
+        for i, col in enumerate(calm.hexes(ramp).astype(int)):
+            out[solid & (a == col).all(axis=2)] = i
+        return out
+
+    pine, granite = level(calm.PINE), level(calm.ROCK["granite"])
+    white, lit, shade = (np.array(calm.hexes(calm.SNOW)[i]) for i in (4, 3, 2))
+    res = px.copy()
+    # needles left showing go the deep green of the trees' winter drawings
+    needles = pine >= 0
+    res[..., :3][needles] = np.clip(a[needles] * np.array([0.82, 0.88, 0.96]), 0, 255).astype(np.uint8)
+    # snow lies on the tiers that take the light
+    clumps = calm.fold(px.shape[1], px.shape[0], 9, 7, seed)
+    res[..., :3][(pine == 2) & (clumps > 0.52)] = shade
+    res[..., :3][pine == 3] = lit
+    res[..., :3][pine >= 4] = white
+    # and on every ledge: pale rock with much darker rock close under it
+    ledge = np.zeros_like(solid)
+    for d in (2, 3, 4):
+        under = np.full_like(granite, 99)
+        under[:-d] = np.where(granite[d:] >= 0, granite[d:], 99)
+        ledge |= (granite >= 6) & (under <= granite - 3)
+    # and along the rim, under the sky or the map's open ground
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    rock = solid & ~needles & ~((b > r + 34) & (b > g) & (g > r) & (granite < 0))
+    for d in (1, 2, 3):
+        over = np.ones_like(solid)
+        over[d:] = rock[:-d] | needles[:-d]
+        over[:d] = True  # the picture's top edge is cut, not a rim
+        ledge |= rock & ~over
+    res[..., :3][ledge] = white
+    return res
+
+
 def main(argv: list[str]) -> None:
     out_dir = None
     if argv[:1] == ["--preview"]:
@@ -99,10 +146,12 @@ def main(argv: list[str]) -> None:
         os.makedirs(out_dir, exist_ok=True)
     files = [os.path.abspath(f) for f in argv] or targets()
     for path in files:
-        px = np.array(Image.open(path).convert("RGBA"))
+        img = Image.open(path)
+        paint = snow_calm if "walls_calm" in img.info else snow
+        px = np.array(img.convert("RGBA"))
         name = os.path.basename(path)[:-4]
         seed = sum(ord(c) * (i + 1) for i, c in enumerate(name))
-        res = snow(px, seed)
+        res = paint(px, seed)
         dest = os.path.join(out_dir, name + "_snow.png") if out_dir else os.path.join(os.path.dirname(path), "seasons", name + "_snow.png")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         Image.fromarray(res, "RGBA").save(dest, optimize=True)

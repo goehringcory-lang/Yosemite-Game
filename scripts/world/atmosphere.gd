@@ -39,6 +39,7 @@ var _last_alpen := -1.0
 var _last_night := -1.0
 var _last_moon := Color(-1, -1, -1, -1)
 var _last_haze := -1.0
+var _last_head := -1.0
 var _last_alpine := -1.0
 var _last_storm := -1.0
 var _last_snowy := -1.0
@@ -155,10 +156,11 @@ func _process(delta: float) -> void:
 	if absf(night - _last_night) > 0.0005:
 		_last_night = night
 		_mat.set_shader_parameter("night", night)
-	var moon_col := Color(0.5, 0.6, 1.0).lerp(Color(0.72, 0.8, 1.0), Sun.moon())
+	var moon_col := Color(0.48, 0.64, 1.0).lerp(Color(0.7, 0.85, 1.0), Sun.moon())
 	if moon_col != _last_moon:
 		_last_moon = moon_col
 		_mat.set_shader_parameter("moon_color", moon_col)
+	_head_beam(night)
 	var air := haze()
 	if _high:
 		air *= HighCountry.HAZE[clampi(GameClock.season, 0, 3)]
@@ -166,6 +168,23 @@ func _process(delta: float) -> void:
 	if absf(haze_v - _last_haze) > 0.0005:
 		_last_haze = haze_v
 		_mat.set_shader_parameter("haze", haze_v)
+
+
+## Tells the grade where the player's headlamp shines, so its white light
+## isn't taken for a lantern's.
+func _head_beam(night: float) -> void:
+	var player := get_parent().player as Player
+	var level := player.headlamp_level() if player and night > 0.0 else 0.0
+	if level != _last_head:
+		_last_head = level
+		_mat.set_shader_parameter("head_level", level)
+	if level <= 0.0:
+		return
+	var size := get_viewport().get_visible_rect().size
+	var to_screen := player.get_global_transform_with_canvas()
+	var from := to_screen * Vector2(0, -8)
+	var by := to_screen.basis_xform(player.headlamp_dir() * Vector2(1.0, PlayerHeadlamp.SQUASH) * PlayerHeadlamp.REACH)
+	_mat.set_shader_parameter("head_beam", Vector4(from.x / size.x, from.y / size.y, by.x / size.x, by.y / size.y))
 
 
 static var _haze_key := -1

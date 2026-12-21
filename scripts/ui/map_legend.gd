@@ -12,10 +12,9 @@ const ROW := 13.0
 const TOP := 24.0
 const FONT_SIZE := 8
 const INK := Color("2a1b14")
-const GOLD := Color("f1cf6a")
-const CREAM := Color("f5eee0")
-const DIM := Color("b0925f")
-const ROW_BAR := Color(0.945, 0.812, 0.416, 0.18)
+const TEXT := UiInk.TEXT
+const DIM := UiInk.DIM
+const ROW_BAR := UiInk.ROW
 
 var row := 0
 ## kind -> how many of it you know (filled in by ParkMap).
@@ -86,11 +85,9 @@ func _toggle(index: int) -> void:
 	changed.emit()
 
 
-## A row's height: 13 px at Normal; at the bigger Text sizes as tall as
-## the card (shorter then, under a two-line footer) leaves each row.
+## A row's height: 13 px at Normal, taller at the bigger Text sizes, and
+## shorter wherever the card would run out of room above the button line.
 func _row() -> float:
-	if not UiText.big():
-		return ROW
 	var count := MapMarkers.KINDS.size() + 1 + MapMarkers.ALWAYS.size()
 	return clampf(floorf((size.y - TOP - 20.0) / count), 10.0, UiText.px(ROW))
 
@@ -103,7 +100,7 @@ func _base() -> float:
 func _draw() -> void:
 	draw_style_box(_box, Rect2(Vector2.ZERO, size))
 	var font := get_theme_default_font()
-	draw_string(Settings.plain_font(), Vector2(7, 17), "Legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	draw_string(Settings.plain_font(), Vector2(7, 17), "Legend", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiInk.HEADING)
 	var y := TOP
 	for i in MapMarkers.KINDS.size():
 		var entry: Dictionary = MapMarkers.KINDS[i]
@@ -112,13 +109,14 @@ func _draw() -> void:
 	var all_on := MapMarkers.KINDS.all(func(entry: Dictionary) -> bool: return MapMarkers.is_shown(entry.kind))
 	if row == MapMarkers.KINDS.size():
 		draw_rect(Rect2(3, y - 1, size.x - 6, _row()), ROW_BAR)
-	draw_string(font, Vector2(22, y + _base()), "Show everything", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM if all_on else CREAM)
+	draw_string(font, Vector2(22, y + _base()), "Show everything", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, DIM if all_on else TEXT)
 	y += _row() + 4
 	draw_line(Vector2(7, y - 2), Vector2(size.x - 7, y - 2), Color(DIM, 0.5), 1.0)
 	for entry: Dictionary in MapMarkers.ALWAYS:
 		_draw_row(font, y, false, entry.kind, entry.name, true, false)
 		y += _row()
-	if not UiText.big():
+	# only where there's a line to spare above the buttons
+	if not UiText.big() and y + _base() + 10.0 <= size.y - 10.0:
 		draw_string(font, Vector2(7, y + _base()), "Zoom in to see more kinds.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 14, FONT_SIZE, DIM)
 	var hint_at := Vector2(7, size.y - 10)
 	draw_string(font, hint_at, _hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 14, FONT_SIZE, DIM)
@@ -131,16 +129,16 @@ func _draw_row(font: Font, y: float, selected: bool, kind: String, label: String
 		# the tick box
 		var box := Rect2(7, y + 2, 7, 7)
 		draw_rect(box, INK)
-		draw_rect(box.grow(-1), Color("47301f"))
+		draw_rect(box.grow(-1), Color("fffaec"))
 		if on:
-			draw_rect(Rect2(box.position + Vector2(2, 2), Vector2(3, 3)), GOLD)
+			draw_rect(Rect2(box.position + Vector2(2, 2), Vector2(3, 3)), UiInk.OAK_SHADE)
 	var swatch := Vector2(28, y + 5)
 	if on:
 		MapMarkers.draw_swatch(self, swatch, kind)
 	else:
 		draw_circle(swatch + Vector2(0.5, 0.5), 2.0, Color(DIM, 0.6))
-	draw_string(font, Vector2(38, y + _base()), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM if on else DIM)
+	draw_string(font, Vector2(38, y + _base()), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT if on else DIM)
 	if counts.has(kind):
 		var text := str(counts[kind])
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		draw_string(font, Vector2(size.x - 8 - width, y + _base()), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM if on else DIM)
+		draw_string(font, Vector2(size.x - 8 - width, y + _base()), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT if on else DIM)

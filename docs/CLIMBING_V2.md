@@ -2,7 +2,7 @@
 
 Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for you), an auto-picked next hand you aim at holds with a ghost-pose preview, one body button for the hips, pump and gas with food as fuel, rope pulled up an arm-length at a time to clip, cams offered and read by their lobes, nuts that need a constriction, soft real falls, cruxes as sequence puzzles, and a hi-res full-body climber with a living camera. No timing bars, no arrow minigames, no hand close-ups.
 
-**Status:** **on by default** for roped routes via `valley/climb_v2="1"` in `project.godot`. Boulders and rescues still use v1 (`ClimbStart.uses_v2`). Set `VALLEY_CLIMB_V2=0` (or `ClimbV2.force = false` in tests) to opt back into v1. `ClimbScreenV2` now opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs via the `climb_v2` `Lessons` entry.
+**Status:** **on by default** for roped routes, boulder problems and rescue climbs via `valley/climb_v2="1"` in `project.godot`. Only the lower after a rescue (`RescueLower`) is still its own screen. Set `VALLEY_CLIMB_V2=0` (or `ClimbV2.force = false` in tests) to opt back into v1. `ClimbScreenV2` now opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs via the `climb_v2` `Lessons` entry.
 
 ## The switch
 
@@ -12,7 +12,7 @@ Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for y
 - environment `VALLEY_CLIMB_V2=1` (every route), `VALLEY_CLIMB_V2=0` (turn off), or `VALLEY_CLIMB_V2=swan_slab,nutcracker` (those routes),
 - project setting `valley/climb_v2` (set to `"1"` in `project.godot`).
 
-`ClimbStart.uses_v2` is also false for boulders and rescues, which always stay on v1.
+Boulder problems have no rope or gear: a fall lands on the crash pad (`boulder/boulder_ground.gd` draws it and the spotter), Space gets you up for another go with a little less in your arms, five tries end the session, and standing on top finishes it with no belay. A rescue call's climb (`ClimbStart.climb` with `top_out` false) is the same climb, but you stay at the foot to lower them.
 
 ## Read first
 
@@ -40,6 +40,21 @@ Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for y
 - **Data:** every route's pitches are in `data/climb/v2/routes/<id>.json` (the old `ClimbProfiles` converted by `tools/climb_v2/convert_routes.tscn`; `tools/climb_v2/topo.py` draws a topo). `data/climb/v2/fixture_pitch.json` is the frozen test fixture: never edit it.
 - **New input actions** (rebindable, listed on the Controls page): `climb_swap` (Z/LB), `climb_rope` (R/RB), `climb_rack` (T/Back), `climb_rest` (V/Y). Phases write their hints with the default keys; the screen and the crux card pass them through `Settings.key_text`, so a rebound key shows.
 
+## The camera
+
+`LookCamera` (`look/look_camera.gd`, numbers in `look_tuning.gd`) has one place to look per phase and gets there on a critically damped spring, so a new target mid-glide never jerks it. `look.gd` feeds it; nothing else moves the world node.
+
+- **Climbing:** close, with more rock above you than below, leaning toward the aimed hold. A good rest pulls back once to show the height.
+- **Look up:** hold the camera key (F), or the right stick pressed in, to pull back and look up the pitch; the aim keys scan while it is held. It costs no time or pump.
+- **Falls:** the view hangs back, chases the *drawn* climber (`ClimberMotion.hip`), and settles on you and the piece that held. `fall_catch_delay` must match the peel and freefall in `ClimberMotion.start_fall`.
+- **Belay:** the anchor first, then back to show the pitch below you.
+- **Cuts:** `LookDissolve` fades the last frame out over a new pitch and the summit.
+- **Summit:** `ClimbSummitView` (`screen/summit_view.gd`) shows the baked `topout_<route>` picture and stands you on rock from its distance channel. A route with no baked picture keeps the drawn silhouette.
+- **Camera moves off** (`reduce_motion`): no pan, lean, pull-back, shake or settle. Looking by hand still works.
+- **Phase order in a fall:** the session's pose is already the settled one when `phase_changed` says `fall`. Showing it before `show_fall` skips the drop, and never showing it sends the climber back up when the drop ends, so the screen shows it just after `show_fall`.
+
+`tools/shots/climb_v2_camera_film.tscn` films each of these and writes the view frame by frame to a CSV.
+
 ## Playing a real route
 
 What a climb adds around the systems (all in `ClimbDirector` unless noted):
@@ -48,6 +63,8 @@ What a climb adds around the systems (all in `ClimbDirector` unless noted):
 - **Horns:** with nothing nearer to clip, the rope verb drops a sling over a horn in reach (`can_sling`, `sling_horn`; the chip reads "Sling horn"). The piece is kind `sling`.
 - **Fear counts only what you could use:** a crack only where a cam or nut still on the harness sits well (`TradGear.rack_fits`), a bolt, pin or horn only while there's a draw or sling for it.
 - **Ripped gear slides down the rope** and is back on the harness at once.
+- **The partner** is the route's own (`ClimbProfiles` "belayer"): their name and face on the speech pill, their own words in `falls/partner_voices.gd` (shared lines fill in what they have none for; always one draw from the falls stream, so who belays never changes a climb), and a figure at the belay (`art/partner.gd`, a child of `ClimberArt`) that pays out rope, is lifted by a catch, climbs up to each belay and cheers at the top. Stills: `tools/shots/climb_v2_partner_shot.tscn`.
+- **Music** (`scripts/world/climb_music.gd`, owned by `Sound`): four loops that play in step, each with a volume that follows `ClimbLookLive.climb_mood()` (exposure, fear, how near the end). Build them with `MUSIC_ONLY=music_climb`. A screen with no `climb_mood` (the old boulders, the ski runs) stays silent.
 - **Back to rock:** after a fall into space the partner lowers you to the nearest hold, so there is always a move to make.
 - **Wet rock by hold:** slopers, smears and poor feet get slick; jugs barely change (`FallsTuning.WET_KIND`).
 - **Weather follows the hour** when the modifiers came from the game (`_refresh_weather`): rock dries, storms build.
@@ -83,7 +100,7 @@ With the updated balance (`FallsTuning.PUMP_GAIN` 1.6, `WET` 0.10, `WET_FEET` 0.
 
 ## Tests that guard it
 
-One per system plus integration: `climb_v2_test` (switch, registry, golden event order), `climb_v2_wall_test`, `climb_v2_body_test`, `climb_v2_effort_test`, `climb_v2_fear_test`, `climb_v2_rope_test`, `climb_v2_gear_test`, `climb_v2_falls_test`, `climb_v2_cruxes_test`, `climb_v2_art_test`, `climb_v2_look_test`, `climb_v2_controls_test`, and `climb_v2_integration_test` (all ten real systems together). On the game's own kit: `climb_v2_routes_test` and `climb_v2_big_routes_test` (the careful bot leads every roped route; the loan, ripped gear, back to rock, nights) `climb_v2_pose_test` (no tangled feet on real routes, the tucked arm, the nearly-empty warning) and `climb_v2_polish_test` (hints in the player's keys, the result card's record calls, the ghost and fall tag put away, the game font on the cards, the partner's words, and `ClimbStart`'s handoff of a v2 send: record, medal, a night as a new day, arrival at the top). Bots: `tests/climb_v2_bot.gd`, `climb_v2_body_bot.gd`, `climb_v2_leader_bot.gd` (the careful one; `kit_up` packs what the game makes you bring). Tools: `tools/climb/v2_sweep.tscn` (headless: every route, how each run went; `SWEEP_ROUTES`, `SWEEP_SEEDS`, `SWEEP_WET`, `SWEEP_EASY`, `SWEEP_TRACE`), `tools/climb/v2_pose_audit.tscn` (headless: counts tangled feet and folded arms on every route; `AUDIT_ROUTES`, `AUDIT_STEPS`, `AUDIT_PRINT`), `tools/shots/climb_v2_play.tscn` (xvfb: plays a route on the real screen and saves a still of each kind of moment, or films it), `tools/shots/climb_v2_shot.tscn`.
+One per system plus integration: `climb_v2_test` (switch, registry, golden event order), `climb_v2_wall_test`, `climb_v2_body_test`, `climb_v2_effort_test`, `climb_v2_fear_test`, `climb_v2_rope_test`, `climb_v2_gear_test`, `climb_v2_falls_test`, `climb_v2_cruxes_test`, `climb_v2_art_test`, `climb_v2_look_test`, `climb_v2_controls_test`, `climb_v2_character_test` (each route's own rock: friction, loose holds, snow bridges, the hollow flake), and `climb_v2_integration_test` (all ten real systems together). On the game's own kit: `climb_v2_routes_test` and `climb_v2_big_routes_test` (the careful bot leads every roped route; the loan, ripped gear, back to rock, nights) `climb_v2_pose_test` (no tangled feet on real routes, the tucked arm, the nearly-empty warning) `climb_v2_partner_test` (each route's partner, their lines and figure, and the music's layers) and `climb_v2_polish_test` (hints in the player's keys, the result card's record calls, the ghost and fall tag put away, the game font on the cards, the partner's words, and `ClimbStart`'s handoff of a v2 send: record, medal, a night as a new day, arrival at the top). Bots: `tests/climb_v2_bot.gd`, `climb_v2_body_bot.gd`, `climb_v2_leader_bot.gd` (the careful one; `kit_up` packs what the game makes you bring). Tools: `tools/climb/v2_sweep.tscn` (headless: every route, how each run went; `SWEEP_ROUTES`, `SWEEP_SEEDS`, `SWEEP_WET`, `SWEEP_EASY`, `SWEEP_TRACE`), `tools/climb/v2_pose_audit.tscn` (headless: counts tangled feet and folded arms on every route; `AUDIT_ROUTES`, `AUDIT_STEPS`, `AUDIT_PRINT`), `tools/shots/climb_v2_play.tscn` (xvfb: plays a route on the real screen and saves a still of each kind of moment, or films it), `tools/shots/climb_v2_shot.tscn`.
 
 ## Related
 

@@ -122,7 +122,7 @@ const LOCKED := Color("93918f")
 const TEXT := Color("f5eee0")
 const DIM := MenuInput.DIM
 ## Sub-heading text: light enough to read on the dark panel.
-const SUBHEAD := Color("e4ddcc")
+const SUBHEAD := UiInk.DIM
 
 # Illustrated area map: wood frame, parchment signs, slate ribbons.
 const WOOD_PLANK := Color("2a1b14")
@@ -147,9 +147,9 @@ const SIGN_GOLD_LIGHT := Color("f1cf6a")
 const SLATE_LIGHT := Color("235679")
 ## The bands' and the area map's board, and the brass rule along them (the
 ## menus' panel edge).
-const BAND := Color(0.082, 0.063, 0.055, 0.93)
-const BOARD := Color("1b1412")
-const BRASS := Color("b0925f")
+const BAND := UiInk.PAPER
+const BOARD := UiInk.CARD
+const BRASS := UiInk.OAK
 ## The caption strip under the area map, one line.
 static var CAPTION := Rect2(4, 241, 472, 14)
 ## Miles across one park map pixel (east-west, at the park's middle).
@@ -803,7 +803,7 @@ func _refresh() -> void:
 	_desc_label.text = hub.description
 	_acts_label.text = "\n".join(Array(hub.activities).map(func(a: String) -> String: return "• " + a))
 	_route_label.text = _route_text(hub)
-	_route_label.modulate = GOLD if _legs.has(_selected) and _legs[_selected].open else (TEXT if _selected == _hub_here else CLOSED)
+	_ink_route(UiInk.HEADING if _legs.has(_selected) and _legs[_selected].open else (UiInk.TEXT if _selected == _hub_here else CLOSED))
 	_hint_label.visible = _tab == Tab.PARK
 	# the Area and Here tabs share the footer's line of prompts
 	_area_hint.visible = _tab == Tab.AREA or _tab == Tab.LOCAL
@@ -845,7 +845,7 @@ func _refresh_trip_info() -> void:
 	_acts_label.text = ""
 	var too_late := not choice.is_empty() and bool(choice.trip.get("too_late", false))
 	_route_label.text = "Too late to set out tonight." if too_late else _trip.count_text()
-	_route_label.modulate = CLOSED if too_late else SUBHEAD
+	_ink_route(CLOSED if too_late else SUBHEAD)
 	var keys := "[%s] Choose   [%s] Go   [%s] Zoom" % [_button("Arrows"), _button("E"), _button("Shift")]
 	if _trip.with_map:
 		keys += "   [%s] Drive" % _button("Tab")
@@ -1178,7 +1178,7 @@ func _draw_stop_view(canvas: Control, font: Font) -> void:
 	var caption := ("You are at %s" if here else "%s stop") % point.name
 	if font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > area.size.x - 2.0:
 		caption = point.name
-	canvas.draw_string(font, Vector2(area.position.x + 1, area.end.y + 10.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GOLD)
+	canvas.draw_string(font, Vector2(area.position.x + 1, area.end.y + 10.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UiInk.HEADING)
 
 
 ## Is this sign's place known: a peak or fall (seen from anywhere), your
@@ -1580,8 +1580,7 @@ func _draw_chrome() -> void:
 	var title_w := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x)
 	var tag := Rect2(floorf((SCREEN.x - title_w) / 2.0) - 8.0, 1, title_w + 16.0, HEADER.size.y - 1.0)
 	canvas.draw_style_box(_title_box, tag)
-	canvas.draw_string_outline(font, Vector2(tag.position.x + 8, 12 + down), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, INK)
-	canvas.draw_string(font, Vector2(tag.position.x + 8, 12 + down), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, MenuInput.HEADING)
+	canvas.draw_string(font, Vector2(tag.position.x + 8, 12 + down), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiInk.TITLE)
 	var status := _header_status()
 	if status != "":
 		var status_w := font.get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
@@ -1659,15 +1658,18 @@ func _outlined(canvas: Control, font: Font, at: Vector2, text: String) -> void:
 	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, CREAM)
 
 
-## A header tab: the open one on the brass tag the menus' titles wear, the
-## other on the dark recessed card.
+## The road line's ink: what it says decides its colour.
+func _ink_route(ink: Color) -> void:
+	_route_label.add_theme_color_override("font_color", ink)
+
+
+## A header tab: the open one on the honey tab the menus' titles wear, the
+## other on the plain paper one.
 func _tab_chip(canvas: Control, font: Font, rect: Rect2, text: String, active: bool) -> void:
 	canvas.draw_style_box(_title_box if active else _chip_box, rect)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var at := rect.position + Vector2(floorf((rect.size.x - width) / 2.0), rect.size.y - 3)
-	if active:
-		canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 2, INK)
-	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, MenuInput.HEADING if active else DIM)
+	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UiInk.TITLE if active else DIM)
 
 
 ## A small flat sign: a 1 px dark outline, a lit top edge, a shaded bottom
@@ -1791,6 +1793,7 @@ func _build() -> void:
 	UiScale.fit(root)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	UiInk.on_paper(root)
 	_root = root
 	var bg := ColorRect.new()
 	bg.color = Color(0.082, 0.078, 0.11, 0.94)
@@ -1805,7 +1808,7 @@ func _build() -> void:
 	_note_box = _make_note_box()
 	_strip_box = MenuInput.card_style()
 	_title_box = MenuInput.nine_slice("res://assets/ui/tag.png", 4.0)
-	_chip_box = MenuInput.card_style()
+	_chip_box = MenuInput.nine_slice("res://assets/ui/tab_idle.png", 4.0)
 	_frame_box = MenuInput.portrait_frame()
 	_park_frame = _overlay(_park_view, _draw_park_frame)
 	# The picture and its fog fill the screen, scaled for the zoom; each zoom
@@ -1861,7 +1864,7 @@ func _build() -> void:
 	_legend.changed.connect(_on_filters_changed)
 	_name_label = _label(box)
 	_name_label.add_theme_font_size_override("font_size", 14)
-	_name_label.add_theme_color_override("font_color", GOLD)
+	_name_label.add_theme_color_override("font_color", UiInk.HEADING)
 	_sub_label = _label(box)
 	_sub_label.add_theme_font_size_override("font_size", 9)
 	_sub_label.add_theme_color_override("font_color", SUBHEAD)
@@ -1987,8 +1990,8 @@ func _overlay(parent: Control, on_draw: Callable) -> Control:
 	return overlay
 
 
-## The tidy panel behind the notes: dark wood with a thin edge and a soft shadow.
-## The game's own wood-and-gold panel, as on every other screen.
+## The panel behind the notes: the game's own cream card in its oak rim, as
+## on every other screen.
 func _make_note_box() -> StyleBox:
 	var box := ThemeDB.get_project_theme().get_stylebox("panel", "PanelContainer").duplicate() as StyleBox
 	box.content_margin_left = 7
@@ -2678,7 +2681,7 @@ func _refresh_look_info() -> void:
 			_route_label.text += " Your destination."
 		return
 	_acts_label.text = ""
-	_route_label.modulate = GOLD
+	_ink_route(UiInk.HEADING)
 	_route_label.text = ""
 	if kind != "" and _region and not (kind == "area" and _region.region_id == _hover.id):
 		_route_label.text = _route_to_text(_hover.lonlat, str(_hover.get("region", "")))
@@ -2920,8 +2923,8 @@ func _draw_route_tag(canvas: Control) -> void:
 		at.x = p.x - 12.0 - width
 	at.x = clampf(at.x, 4.0, canvas.size.x - width - 4.0)
 	at.y = clampf(at.y, 10.0, canvas.size.y - 4.0)
-	_plaque(canvas, at + Vector2(-3, -8), Vector2(width + 6.0, 11.0), WOOD_DARK, INK, WOOD_MID, 0.92)
-	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GOLD)
+	_plaque(canvas, at + Vector2(-3, -8), Vector2(width + 6.0, 11.0), UiInk.PAPER, UiInk.WELL, Color("fffaec"), 0.95)
+	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UiInk.HEADING)
 
 
 ## The look-around cursor: a small cross of corner ticks, gold when it's on

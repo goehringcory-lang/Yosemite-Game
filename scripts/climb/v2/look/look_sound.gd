@@ -63,6 +63,7 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 		_pitch_ready = true
 		_scheduled.clear())
 	bus.move_committed.connect(func(m: V2Move) -> void: _touch(session, m))
+	bus.move_refused.connect(func(_id: String, _why: String) -> void: play("climb_move", -9.0, 0.6))
 	bus.rope_pulled.connect(func(arms: int, needed: int) -> void:
 		play("climb2_rope_pull", -2.0, 0.9 + 0.2 * clampf(float(arms) / maxf(needed, 1), 0.0, 1.0)))
 	bus.clipped.connect(func(_id: String, back: bool) -> void:
@@ -95,9 +96,13 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 	bus.fall_caught.connect(func(f: V2Fall) -> void:
 		var delay := LookCamera.fall_catch_delay(f.drop_m) if sync_fall_timing else 0.0
 		_fall_delay = 0.0
-		_play_or_schedule(delay, "climb2_catch", 0.0, 1.0)
+		# No rope on a boulder: just the thump into the pad.
+		if f.lands_on != &"pad":
+			_play_or_schedule(delay, "climb2_catch", 0.0, 1.0)
 		if f.lands_on == &"ground":
 			_play_or_schedule(delay, "climb_fall", 0.0, 0.95)
+		elif f.lands_on == &"pad":
+			_play_or_schedule(delay, "climb_fall", -6.0, 0.7)
 		elif f.lands_on == &"ledge":
 			_play_or_schedule(delay, "climb_fall", -2.0, 1.05)
 		if f.drop_m > 4.0:

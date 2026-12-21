@@ -255,9 +255,76 @@ func _draw() -> void:
 				_draw_cooler()
 		"reading":
 			_draw_reading_stake(done)
+		"snow_stake":
+			_draw_snow_stake(done)
+		"graft":
+			_draw_graft(done)
+		"apples":
+			_draw_apples(done)
+		"river_sign":
+			_draw_river_sign(done)
 		_:
 			# a restoration site's work (the meadow below Cathedral Lakes)
 			MeadowWorkArt.draw(self, spot.kind, done, healed)
+
+
+## A snow course station: a tall stake banded in feet; cored, a small flag.
+func _draw_snow_stake(done: bool) -> void:
+	_oval(Vector2(0, 0), Vector2(14, 4), Color(0, 0, 0, 0.25))
+	draw_rect(Rect2(-2, -30, 4, 30).grow(1), GRANITE_DARK)
+	for i in 6:
+		draw_rect(Rect2(-2, -30 + i * 5, 4, 5), Color("b3362b") if i % 2 == 0 else Color("f0ead8"))
+	if done:
+		draw_rect(Rect2(2, -30, 9, 6), Color("3a9a50"))
+	else:
+		# the coring tube, lying ready against the stake
+		draw_line(Vector2(5, 0), Vector2(13, -24), Color("9aa4ac"), 2.0)
+
+
+## A grafted rootstock: a split stub waiting, or a bound and waxed whip in leaf.
+func _draw_graft(done: bool) -> void:
+	_oval(Vector2(0, 0), Vector2(16, 5), MUD_DARK)
+	draw_rect(Rect2(-2, -10, 4, 10).grow(1), MUD_DARK)
+	draw_rect(Rect2(-2, -10, 4, 10), STAKE)
+	if not done:
+		draw_rect(Rect2(0, -10, 1, 4), ROPE)
+		return
+	draw_rect(Rect2(-1, -22, 2, 13), STAKE)
+	draw_rect(Rect2(-2, -12, 4, 4), ROPE)
+	for leaf: Vector2 in [Vector2(-5, -22), Vector2(1, -25), Vector2(2, -18)]:
+		draw_rect(Rect2(leaf, Vector2(4, 3)), LEAF)
+
+
+## A young orchard tree, hung with apples until it's picked (then a full sack
+## at its foot).
+func _draw_apples(done: bool) -> void:
+	_oval(Vector2(0, 0), Vector2(30, 8), Color(0, 0, 0, 0.25))
+	draw_rect(Rect2(-3, -18, 6, 18).grow(1), MUD_DARK)
+	draw_rect(Rect2(-3, -18, 6, 18), STAKE)
+	_oval(Vector2(0, -28), Vector2(36, 26), LEAF_DARK)
+	_oval(Vector2(-3, -31), Vector2(28, 18), LEAF)
+	if done:
+		_oval(Vector2(14, -6), Vector2(12, 13), STAKE)
+		draw_rect(Rect2(11, -13, 6, 2), ROPE)
+		return
+	for apple: Vector2 in [Vector2(-12, -28), Vector2(-5, -20), Vector2(3, -34), Vector2(9, -25), Vector2(-2, -29), Vector2(12, -32)]:
+		draw_rect(Rect2(apple, Vector2(4, 4)), Color("b8322a"))
+		draw_rect(Rect2(apple, Vector2(1, 1)), Color("f0b0a0"))
+
+
+## A river warning: the post and card lying on the bank, or standing.
+func _draw_river_sign(done: bool) -> void:
+	_oval(Vector2(0, 0), Vector2(18, 5), Color(0, 0, 0, 0.25))
+	if not done:
+		draw_rect(Rect2(-12, -5, 20, 3), STAKE)
+		draw_rect(Rect2(4, -10, 11, 8), CARD)
+		return
+	draw_rect(Rect2(-1, -22, 3, 22).grow(1), MUD_DARK)
+	draw_rect(Rect2(-1, -22, 3, 22), STAKE)
+	draw_rect(Rect2(-9, -30, 19, 12).grow(1), GRANITE_DARK)
+	draw_rect(Rect2(-9, -30, 19, 12), CARD)
+	for y in [-27, -24, -21]:
+		draw_rect(Rect2(-6, y, 13, 1), ASH_DARK)
 
 
 ## The reading spot: a wooden stake with a strip of green flagging (the

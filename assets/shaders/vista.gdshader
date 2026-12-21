@@ -49,6 +49,12 @@ uniform float blend_width = 320.0;
 uniform vec2 drop_min = vec2(0.0);
 uniform vec2 drop_max = vec2(0.0);
 
+// How far down the painting its sky goes, in its pixels (OutdoorSky.attach;
+// 0 leaves the sky as painted).
+uniform float sky_rows = 0.0;
+
+#include "res://assets/shaders/outdoor_sky.gdshaderinc"
+
 varying vec2 world;
 // Where this region's origin is in the world (the sprite stands on it).
 varying vec2 origin;
@@ -84,6 +90,9 @@ void fragment() {
 		}
 		vec2 p = clamp(screen + pan, vec2(0.5), size - 0.5);
 		vec3 col = texture(painting, p / size).rgb;
+		// The painted blue is the hour's sky; its clouds stay, and take the
+		// day's tint like the land.
+		float air = p.y < sky_rows ? smoothstep(0.1, 0.3, col.b - col.r) * step(col.g, col.b) : 0.0;
 		// The paintings' sunlit granite is near white; the world's sun lifts
 		// it again and it burns out. Pull the brightest rock down, cooler in
 		// the shade side, so it keeps its form (the forest and sky are left).
@@ -107,6 +116,13 @@ void fragment() {
 			} else if (phase < 0.32) {
 				col = mix(col, vec3(0.624, 0.847, 0.851), 0.6);
 			}
+		}
+		if (air > 0.0) {
+			vec2 sp = floor(p / 2.0);
+			float down = p.y / sky_rows;
+			vec3 above = sky_lit(sp, down, SCREEN_UV.x);
+			above = air > 0.9 ? sky_stars(above, sp, down) : above;
+			col = mix(col, sky_overcast(above, sp) * sky_undo, air);
 		}
 		COLOR = vec4(col, 1.0);
 	} else {
