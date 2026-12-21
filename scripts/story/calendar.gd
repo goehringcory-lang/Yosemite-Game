@@ -254,7 +254,8 @@ func known_entries() -> Array[Dictionary]:
 func _still_matters(entry: Dictionary) -> bool:
 	if entry.kind != QUEST:
 		return true
-	return not QuestLog.active.has(entry.quest) and not QuestLog.is_completed(entry.quest)
+	return not QuestLog.active.has(entry.quest) and (not QuestLog.is_completed(entry.quest) \
+			or QuestLog.comes_round(QuestLog.get_quest(entry.quest)))
 
 
 func _quest_seasons(quest: QuestData) -> Array[int]:

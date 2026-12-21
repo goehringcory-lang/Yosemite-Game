@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "jo_cold_water"
+title = "Cold Water"
+giver = "jo_tolliver"
+requires = PackedStringArray("lost_guardian", "jo_first_call")
+offered_in = 1
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("River signs go up in spring, when the melt's running. See me then.")
+intro = PackedStringArray("You've carried people off the rock. The river takes more of them than the rock does.", "It looks lazy in the meadows. It's snow that melted this morning, and it'll stop your breathing.", "Three spots where people wade in every spring: Happy Isles, Housekeeping Camp, and El Capitan Meadow. Put a warning up at each.")
+steps = [{"type": "work", "task": "river_warn", "count": 3, "objective": "Set river warning signs at Happy Isles, Housekeeping Camp and El Capitan Meadow", "reminder": "The posts are waiting on the banks. Drive each one in where people walk down to the water.", "done": ["Three signs up. If one person reads one and stays dry, that's a callout we never get."]}]
+outro = PackedStringArray("Nobody pins a medal on you for the rescue that didn't happen. I'm telling you it counts.")
+again_intro = PackedStringArray("River's up again and last year's signs washed out, like always. Same three banks.")
+again_outro = PackedStringArray("Quiet spring so far. Let's keep it dull.")
+again_items = {"chocolate_bar": 2}
+reward_items = {"chocolate_bar": 2}

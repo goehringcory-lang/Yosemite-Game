@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fiore_black_run"
+title = "The Steep Pitch"
+giver = "nic_fiore"
+requires = PackedStringArray("lost_guardian", "fiore_beginners")
+offered_in = 8
+unhurried = true
+out_of_season = PackedStringArray("The steep pitch needs snow on it, or it is only a steep pitch. Come in winter!")
+intro = PackedStringArray("The Guardian! Still on the green run? Guarding the beginners, very good, but enough.", "The same rule works on the steep: knees soft, look down the hill. Only your stomach disagrees.", "Ski the blue for me first. Then the black. Both today or both next week, I am not in a hurry.")
+steps = [{"type": "unlocked", "ability": "skied_blue", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "objective": "Ski the blue run at Badger Pass", "reminder": "Take the Eagle chair and choose the blue run, down the middle.", "done": ["Smooth. You let the skis turn instead of arguing with them."]}, {"type": "unlocked", "ability": "skied_black", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "objective": "Ski the black run at Badger Pass", "reminder": "Same chair, black run. Look where you want to go, not at the tree.", "done": ["And down you come, still in one piece! I was only a little worried."]}]
+outro = PackedStringArray("Now you are a skier. A skier is a person who falls with confidence.", "Chocolate. Doctor's orders, and I am not a doctor.")
+reward_items = {"chocolate_bar": 3}

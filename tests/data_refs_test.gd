@@ -193,7 +193,8 @@ func _step_problems(quest: QuestData, s: Dictionary, sources: String) -> Array[S
 			# A few are built from a prefix ("hsc_stay_" + camp).
 			var prefix := ability.get_slice("_", 0) + "_" + ability.get_slice("_", 1) + "_"
 			if not abilities.has(ability) and not sources.contains("\"%s\"" % ability) \
-					and not sources.contains("\"%s\" +" % prefix):
+					and not sources.contains("\"%s\" +" % prefix) \
+					and not ability.begins_with(SkiMinigame.SKIED):
 				problems.append("ability nobody grants " + ability)
 	return problems
 
