@@ -40,6 +40,9 @@ import fine  # noqa: E402
 
 fine.install()                                  # one art pixel = one game pixel
 from specs import HOUSES  # noqa: E402
+from landmarks import LANDMARKS  # noqa: E402
+
+HOUSES.update(LANDMARKS)
 
 SPRITES = os.path.join(T.ROOT, "assets", "sprites")
 
