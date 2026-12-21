@@ -174,7 +174,7 @@ func solve() -> void:
 	var lift := up * (hunch * 0.035 + breath * 0.008)
 	shoulder_l = chest - across * SHOULDER_HALF * wide * (1.0 + 0.12 * maxf(twist, 0.0)) + lift
 	shoulder_r = chest + across * SHOULDER_HALF * wide * (1.0 + 0.12 * maxf(-twist, 0.0)) + lift
-	var hips_up := (Vector2.UP + up).normalized()
+	var hips_up := (Vector2(0, 1) + up).normalized()
 	var hips_across := Vector2(hips_up.y, -hips_up.x)
 	var hip_wide := 1.0 - 0.38 * absf(twist)
 	var pelvis_shift := hips_across * -twist * 0.02

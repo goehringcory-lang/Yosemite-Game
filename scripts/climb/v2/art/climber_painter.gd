@@ -226,7 +226,7 @@ func _torso() -> void:
 		t(waist - across * (w_half + 0.01)), t(sl - up * 0.12 - across * 0.01),
 	])
 	var seat_top := r.hip + up * 0.09
-	var h_up := (Vector2.UP + up).normalized()
+	var h_up := (Vector2(0, 1) + up).normalized()
 	var h_ac := Vector2(h_up.y, -h_up.x)
 	var pel_mid := (r.pelvis_l + r.pelvis_r) * 0.5
 	var seat := PackedVector2Array([
@@ -330,6 +330,10 @@ func _harness(across: Vector2, up: Vector2, w_half: float) -> void:
 	_outlined(belt, s.harness)
 	_side(belt, t(belt_y), t(belt_y + across) - t(belt_y), t(belt_y + up) - t(belt_y), s.harness[L.LIGHT])
 	_c.draw_line(t(belt_y - across * hw - up * 0.022), t(belt_y + across * hw - up * 0.022), s.harness[L.SHADE], ol)
+	if s.waist_rope:
+		# The rope itself, a few turns round the waist and the knot's tail.
+		_c.draw_line(t(belt_y - across * hw), t(belt_y + across * hw), s.harness[L.OUTLINE], ol)
+		return
 	# Rear elastics down to the leg loops.
 	for side in [-1.0, 1.0]:
 		_c.draw_line(t(belt_y + across * side * 0.05 - up * 0.02), t(r.hip + across * side * 0.075 - up * 0.09), s.harness[L.SHADE], m(0.014))
@@ -523,7 +527,7 @@ func _leg(l: StringName, far: bool, near_after_far := false) -> void:
 	_limb_seg(t(root), t(knee), m(0.072), m(0.058), pants)
 	if s.bottom_style == "knickers" and not ghost:
 		_c.draw_circle(t(knee.lerp(ankle, 0.12)), m(0.056), pants[L.SHADE])
-	if not ghost:
+	if not ghost and not s.waist_rope:
 		# The leg loop round the top of the thigh, and the crease behind the knee.
 		var loop := root.lerp(knee, 0.22)
 		var d := (knee - root).normalized()

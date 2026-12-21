@@ -45,6 +45,9 @@ var hat_kind := "wide"
 var top_style := "shirt"
 ## pants, knickers, skirt
 var bottom_style := "pants"
+## Tied in with the rope round the waist instead of a harness (the partners
+## from before harnesses): a plain belt, no leg loops or chalk bag.
+var waist_rope := false
 ## The PlayerLook.version this was made for.
 var version := -1
 
@@ -91,6 +94,56 @@ static func make() -> ClimberStyle:
 	s.chalk_bag = ramp(Color("6f5aa6"))
 	s.steel = ramp(ClimbSprites.STEEL)
 	s.tape = ramp(Color("f5eee0"))
+	s.rope = ramp(ClimbSprites.ROPE_C)
+	return s
+
+
+## How a partner dresses on the wall, by their id in ClimbProfiles.BELAYERS:
+## shirt and legs styles, and the shirt's second color. Their colors come
+## from their look there.
+const PEOPLE := {
+	"wren_alvarez": {},
+	"dick_leonard": {"top": "sweater", "bottom": "knickers", "old": true},
+	"jules_eichorn": {"top": "sweater", "bottom": "knickers", "old": true},
+	"royal_robbins": {},
+	"bestor_robinson": {"top": "sweater", "old": true},
+	"john_salathe": {"top": "suspenders", "second": "5a3a22", "old": true},
+	"beverly_johnson": {"top": "stripes", "second": "e4ddcc"},
+	"warren_harding": {"top": "plaid", "second": "2a1b14"},
+	"george_anderson": {"top": "vest", "second": "3a3a48", "old": true},
+	"john_muir": {"top": "jacket", "old": true},
+}
+
+
+## The style for a partner: [param look] is ClimbProfiles.belayer_look's.
+static func for_person(look: Dictionary) -> ClimberStyle:
+	var s := ClimberStyle.new()
+	var dress: Dictionary = PEOPLE.get(str(look.get("id", "")), {})
+	var col := func(key: String, or_else: String) -> Color:
+		var v := str(look.get(key, ""))
+		return Palette32.nearest(Color(v if v != "" else or_else))
+	s.skin = ramp(col.call("skin", "e0ac7e"), 0.9)
+	s.hair = ramp(col.call("hair", "5a3a22"))
+	s.hair_style = "bald" if look.get("bald", false) else ("long" if look.get("long", false) else "short")
+	s.beard = "long" if look.get("long_beard", false) else ("short" if str(look.get("beard", "")) != "" else "none")
+	s.glasses = bool(look.get("glasses", false))
+	s.hat_kind = str(look.get("hat_kind", "none")) if str(look.get("hat", "")) != "" else "none"
+	if s.hat_kind == "bandana":
+		s.hat_kind = "headband"
+	s.hat = ramp(col.call("hat", "5a3a22"))
+	s.top_style = str(dress.get("top", "shirt"))
+	var top: Color = col.call("top", "8a4a6a")
+	s.shirt = ramp(top)
+	s.shirt2 = ramp(Palette32.nearest(Color(str(dress.second)) if dress.has("second") else top.darkened(0.4)))
+	s.bottom_style = str(dress.get("bottom", "pants"))
+	s.pants = ramp(col.call("bottom", "4a4a58"))
+	s.waist_rope = bool(dress.get("old", false))
+	s.shoe = ramp(Color("47301f") if s.waist_rope else Palette32.nearest(Color("3a4a6a")))
+	s.rubber = ramp(Color("2b2a30"))
+	s.harness = ramp(Color("b0925f") if s.waist_rope else ClimbSprites.DEFAULT_HARNESS)
+	s.chalk_bag = ramp(Color("4f9a3a"))
+	s.steel = ramp(ClimbSprites.STEEL)
+	s.tape = ramp(col.call("socks", "f5eee0"))
 	s.rope = ramp(ClimbSprites.ROPE_C)
 	return s
 
