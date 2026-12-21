@@ -401,7 +401,8 @@ static func facing_for(input: Vector2, current: Vector2i) -> Vector2i:
 	return Vector2i.DOWN if input.y > 0.0 else Vector2i.UP
 
 
-## Holds [param name] ("crouch", "arms_up", "reach", "carry", "talk") for
+## Holds [param name] ("crouch", "arms_up", "reach", "carry", "talk", "sit",
+## "wave") for
 ## [param seconds], or until [method clear_pose] when negative: foraging,
 ## casting, a stretch.
 func pose(name: String, seconds := -1.0) -> void:
@@ -598,6 +599,10 @@ func _pose_column(name: String) -> int:
 			return CharacterSheet.Col.CARRY
 		"talk":
 			return CharacterSheet.Col.TALK
+		"sit":
+			return CharacterSheet.Col.SIT
+		"wave":
+			return CharacterSheet.Col.WAVE_A
 	return CharacterSheet.Col.STAND
 
 

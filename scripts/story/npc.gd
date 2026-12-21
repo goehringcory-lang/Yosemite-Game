@@ -1380,6 +1380,15 @@ func interact(player: Player) -> void:
 		# with nothing else to say, a friend shares what they've been saving up
 		var scene := HeartScenes.ready_for(character.id) if lines.is_empty() else 0
 		var trading := shop != null and not Vendor.offers_open(shop).is_empty()
+		# some scenes are acted out (HeartStage), in daylight
+		if scene > 0 and HeartStage.has(character.id, scene):
+			if HeartStage.can_start(self, scene):
+				HeartStage.start(self, scene)
+				scene = 0
+				trading = false
+			else:
+				lines.append({"speaker": character.display_name, "text": HeartStage.wait_line(character.id, scene)})
+				scene = 0
 		if scene > 0 or trading:
 			player.can_act = false
 			var box := DialogueBox.open(player)
