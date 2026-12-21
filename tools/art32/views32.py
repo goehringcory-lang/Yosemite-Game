@@ -31,7 +31,7 @@ from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-BASE = "5248501e"
+BASE = "5451641b"
 S = "assets/sprites/"
 FILES = [
     "north_rim/eagle_peak_drop", "north_rim/north_dome_drop", "north_rim/yosemite_point_drop",
@@ -237,13 +237,21 @@ def paint_prop(rel: str) -> np.ndarray:
     rng = np.random.default_rng(zlib.crc32(rel.encode()))
     small = a[::2, ::2].copy()
     small[small[..., 3] == 0] = 0
-    out = epx(settle(small))[:a.shape[0], :a.shape[1]].copy()
+    clean = settle(small)
+    out = epx(clean)[:a.shape[0], :a.shape[1]].copy()
+    plain = np.repeat(np.repeat(clean, 2, axis=0), 2, axis=1)[:a.shape[0], :a.shape[1]]
+    # lettering keeps its square strokes: diagonal cuts turn an H into an M
+    cream = np.zeros(out.shape[:2], bool)
+    if "entrance" in rel:
+        text = (plain[..., 0] > 225) & (plain[..., 2] > 170)
+        cream = ndi.binary_dilation(text, iterations=2)
+        out[cream] = plain[cream]
     h, w = out.shape[:2]
     solid = out[..., 3] > 0
     rgb = out[..., :3].copy()
     base = rgb.copy()
     lum = base.astype(np.int32) @ np.array([3, 6, 1]) // 10
-    face = solid & (lum > 60)
+    face = solid & (lum > 60) & ~cream
     snow = "snow" in rel
     # lit upper arris and shaded lower one wherever a face meets darker
     # mortar, outline or air
@@ -297,7 +305,7 @@ def paint_drop(rel: str, a: np.ndarray) -> np.ndarray:
     return out
 
 
-PROPS = ("garden_wall", "road_wall", "rim_wall", "snow_patch", "tailings", "leaching_basin")
+PROPS = ("garden_wall", "road_wall", "rim_wall", "snow_patch", "tailings", "leaching_basin", "hetch_hetchy_entrance")
 
 
 def paint(rel: str) -> np.ndarray:

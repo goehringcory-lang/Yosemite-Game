@@ -33,7 +33,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(HERE, "walls32"))
 from calm import PINE, ROCK, hexes, tidy  # noqa: E402
 
-BASE = "5248501e"
+BASE = "5451641b"
 S = "assets/sprites/"
 ROCKS = {  # name -> (file, kind)
     **{f"rock_granite_{v}": (f"ahwahnee/rock_granite_{v}.png", "granite") for v in "abcd"},
