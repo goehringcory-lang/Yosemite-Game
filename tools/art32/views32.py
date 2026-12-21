@@ -267,6 +267,36 @@ def paint_prop(rel: str) -> np.ndarray:
     return out
 
 
+HAZE, SHADOW = (35, 86, 121), (49, 54, 93)
+STONE = ((76, 76, 86), (147, 145, 143), (197, 190, 176), (228, 221, 204))
+
+
+def paint_drop(rel: str, a: np.ndarray) -> np.ndarray:
+    """The sheet past an overlook's rim: the vista shader shows the painting
+    through every HAZE pixel, so those must stay that exact colour. Only the
+    lip of rock and the shadow under it are painted."""
+    rng = np.random.default_rng(zlib.crc32(rel.encode()))
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    wx = np.round(noise(h, w, 2.5, 2.5, rng) * 1.6).astype(int)
+    wy = np.round(noise(h, w, 2.5, 2.5, rng) * 1.6).astype(int)
+    solid = a[np.clip(yy + wy, 0, h - 1), np.clip(xx + wx, 0, w - 1), 3] > 0
+    d = ndi.distance_transform_edt(solid)
+    out = np.zeros_like(a)
+    out[solid] = (*HAZE, 255)
+    out[solid & (d + noise(h, w, 7, 7, rng) * 7 + noise(h, w, 2, 2, rng) * 2 < 18), :3] = SHADOW
+    lip = solid & (d <= 5.0)
+    out[lip, :3] = STONE[0]
+    face = solid & (d + noise(h, w, 4, 4, rng) * 1.3 <= 3.2)
+    out[face, :3] = STONE[2]
+    # blocks along the lip: lit tops, weathered faces, joints between them
+    block = noise(h, w, 6, 6, rng)
+    out[face & (block > 0.3), :3] = STONE[3]
+    out[face & (block < -0.3), :3] = STONE[1]
+    out[face & (np.abs(noise(h, w, 3, 3, rng)) < 0.07), :3] = STONE[0]
+    return out
+
+
 PROPS = ("garden_wall", "road_wall", "rim_wall", "snow_patch", "tailings", "leaching_basin")
 
 
@@ -275,6 +305,8 @@ def paint(rel: str) -> np.ndarray:
         return paint_prop(rel)
     a = original(rel)
     h, w = a.shape[:2]
+    if ((a[..., :3] == HAZE).all(axis=2) & (a[..., 3] > 0)).mean() > 0.01:
+        return paint_drop(rel, a)
     rng = np.random.default_rng(zlib.crc32(rel.encode()))
     small = settle(a[::2, ::2])
     sk = kinds(small[..., :3])
