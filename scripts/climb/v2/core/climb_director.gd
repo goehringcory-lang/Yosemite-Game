@@ -475,15 +475,10 @@ func end(reason: StringName) -> void:
 	if done:
 		return
 	session.result.reason = reason
-<<<<<<< HEAD
 	if reason == &"night" and is_boulder():
-		session.bus.send(&"partner_said", [PAD_NIGHT_LINE])
+		_partner_says(PAD_NIGHT_LINE)
 	elif ENDINGS.has(reason):
-		session.bus.send(&"partner_said", [ENDINGS[reason]])
-=======
-	if ENDINGS.has(reason):
 		_partner_says(ENDINGS[reason])
->>>>>>> origin/claude/project-thread-6iskv4
 	finish(false)
 
 
@@ -553,17 +548,12 @@ func _warn_if_empty() -> void:
 		_empty_warned = false
 	elif share <= EMPTY_WARN and not _empty_warned and session.phase in [&"climb", &"fall", &"belay"]:
 		_empty_warned = true
-<<<<<<< HEAD
-		var none := EMPTY_LINE_PAD if is_boulder() else EMPTY_LINE_NONE
-		session.bus.send(&"partner_said", [EMPTY_LINE_FOOD if _any_food() else none])
-=======
-		_partner_says(EMPTY_LINE_FOOD if _any_food() else EMPTY_LINE_NONE)
+		_partner_says(EMPTY_LINE_FOOD if _any_food() else (EMPTY_LINE_PAD if is_boulder() else EMPTY_LINE_NONE))
 
 
 ## A line of the director's, the way this partner would say it.
 func _partner_says(line: String) -> void:
 	session.bus.send(&"partner_said", [PartnerVoices.in_voice(line, str(session.note(&"falls").get("partner_id", "")))])
->>>>>>> origin/claude/project-thread-6iskv4
 
 
 ## True if anything edible is left in the pack (even if not from this stance).
