@@ -551,7 +551,9 @@ class _Build:
 					i += 1
 			else:
 				made.append_array(_sequence_holds(c, span, style, tags))
-			if special != "swing":
+			# "exit": false leaves out the jug, where it would let you reach
+			# straight past the next crux.
+			if special != "swing" and bool(c.get("exit", true)):
 				# The jug at the exit, so a sent crux feels like one.
 				var exit_hold := V2Hold.new()
 				exit_hold.id = "%s_exit" % cid

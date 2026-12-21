@@ -417,7 +417,7 @@ func _input(event: InputEvent) -> void:
 	match _phase:
 		Phase.INTRO:
 			if interact:
-				if ClimbState.starts_too_late(route, _start_minutes):
+				if ClimbState.starts_too_late(route, _start_minutes, ClimbState.estimate_minutes(route)):
 					return # the card says why
 				skip_intro()
 				_card_age = 0.0
