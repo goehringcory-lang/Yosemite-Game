@@ -26,6 +26,10 @@ func _ready() -> void:
 	test_covered_world()
 	await test_screen()
 	print("\nOK: %d failure(s)" % failures)
+	# Left for the game to wait for as it closes: it used to crash there, which
+	# fails this test through its exit code.
+	ClimbWarm.on = true
+	ClimbWarm.warm(_route("the_nose"))
 	get_tree().quit(failures)
 
 
