@@ -1,6 +1,6 @@
 # Look test: three candidate art styles
 
-> **Update:** Stages 1 (OKLCh palette via `tools/art32/vivid.py`, keeping water/lake/asphalt/concrete/wood/trail and road paint invariant so shaders and `RoadClear` stay intact) and 2 (quiet ground inside `tools/art32/ground32/finish.py`, without Stage 3 plant changes) are now **landed** in the repo. Stage 4 (people) landed too, in a second design (see below). Stages 3 (plants/trees/props de-dither) and 5 (HUD) remain open follow-ups.
+> **Update:** Stages 1 (OKLCh palette via `tools/art32/vivid.py`, keeping water/lake/asphalt/concrete/wood/trail and road paint invariant so shaders and `RoadClear` stay intact) and 2 (quiet ground inside `tools/art32/ground32/finish.py`, without Stage 3 plant changes) are now **landed** in the repo. The plant half of stage 3 (trees, shrubs, flowers, grasses, every season; `kit.CLEAN` in `tools/art32/trees32/`) has landed too. Stage 4 (people) landed too, in a second design (see below). The rest of stage 3 (props) and 5 (HUD) are tracked separately.
 
 The same frame drawn four ways, so we can pick a direction for a whole-game art pass. The candidates are built into `tools/look_test/out/` (not committed) and laid over the game's own pictures in memory, for one screenshot run only.
 
