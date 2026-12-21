@@ -26,6 +26,11 @@ func _ready() -> void:
 	test_bend_eases()
 	test_move_plays_hips_first()
 	test_dyno_cuts_feet()
+	test_moves_stay_smooth()
+	test_hips_wait_for_feet()
+	test_level_hips()
+	test_ice_axe_keeps_hips()
+	test_flow_between_moves()
 	test_determinism()
 	test_fall()
 	test_gestures_return()
@@ -108,7 +113,7 @@ func test_bend_eases() -> void:
 	m.bend_goal[&"rh"] = 1.0
 	var biggest := 0.0
 	var before: float = m.bend[&"rh"]
-	for i in 12:
+	for i in 18:
 		m.step(1.0 / 60.0)
 		biggest = maxf(biggest, absf(m.bend[&"rh"] - before))
 		before = m.bend[&"rh"]
@@ -165,13 +170,18 @@ func test_move_plays_hips_first() -> void:
 	var m2 := ClimberMotion.new()
 	m2.snap(start)
 	m2.retarget(mv.to, mv)
-	for i in 10:
+	var before := Vector2.ZERO
+	var going := Vector2.ZERO
+	for i in 14:
+		before = m2.ends[&"rh"]
 		m2.step(1.0 / 60.0)
-	var before: Vector2 = m2.ends[&"rh"]
+		going = (m2.ends[&"rh"] as Vector2) - before
+	before = m2.ends[&"rh"]
 	var back := _reach_move(mv.to)
 	m2.retarget(back.to, back)
 	m2.step(1.0 / 60.0)
-	check((m2.ends[&"rh"] as Vector2).distance_to(before) < 0.03, "a new move mid-reach carries on from where the hand is")
+	var next := (m2.ends[&"rh"] as Vector2) - before
+	check(going.length() > 0.01 and next.distance_to(going) < 0.015, "a new move mid-reach carries on from where the hand is, at the speed it has")
 
 
 func test_dyno_cuts_feet() -> void:
@@ -190,6 +200,120 @@ func test_dyno_cuts_feet() -> void:
 	check(lowest < start.hip.y - 0.08, "a dyno crouches before it launches")
 	check(feet_off, "a dyno cuts the feet loose")
 	check((m.ends[&"lf"] as Vector2).distance_to(mv.to.limb(&"lf").pos) < 0.001, "and they come back onto their holds")
+
+
+## Every set piece (mantel, dyno, layback, jams, stem) plays without any part
+## snapping, planted hands and feet stay on their holds, and it ends in the pose.
+func test_moves_stay_smooth() -> void:
+	var moves: Script = load("res://tools/shots/climber_v2_moves.gd")
+	var worst := 0.0
+	var worst_name := ""
+	var slipped := 0.0
+	var landed := true
+	for piece: String in moves.PIECES:
+		var m := ClimberMotion.new()
+		var rig := ClimberRig.new()
+		m.snap(moves.pose_of(piece, 0))
+		var before := {}
+		var speed := {}
+		for beat in (moves.PIECES[piece] as Array).size():
+			var pose: V2Pose = moves.pose_of(piece, beat)
+			if str(moves.PIECES[piece][beat][5]) in ["lh", "rh"]:
+				m.retarget(pose, moves.move_of(piece, beat))
+			for f in 100:
+				m.update_bends(pose.tags, 1.0 / 60.0)
+				m.step(1.0 / 60.0)
+				m.apply(rig)
+				var now := {"hip": rig.hip, "chest": rig.chest, "head": rig.head}
+				for l in V2Pose.LIMBS:
+					now[l] = rig.tip[l]
+					now[String(l) + " joint"] = rig.joint[l]
+					if not m.moving(l) and pose.limb(l).on_rock():
+						slipped = maxf(slipped, (rig.tip[l] as Vector2).distance_to(pose.limb(l).pos))
+				for part: Variant in now:
+					if before.has(part):
+						var v := ((now[part] as Vector2) - (before[part] as Vector2)) * 60.0
+						if speed.has(part) and v.distance_to(speed[part]) > worst:
+							worst = v.distance_to(speed[part])
+							worst_name = "%s %s" % [piece, part]
+						speed[part] = v
+				before = now
+			for l in V2Pose.LIMBS:
+				if (m.ends[l] as Vector2).distance_to(pose.limb(l).pos) > 0.002:
+					landed = false
+	check(worst < 4.0, "no part of the body snaps in a mantel, dyno, layback, jam or stem (worst change %.1f m/s in a frame, %s)" % [worst, worst_name])
+	check(slipped < 0.05, "planted hands and feet stay on their holds through them (worst %.3f m)" % slipped)
+	check(landed, "and each one ends with every hand and foot on its hold")
+
+
+## The hips can't climb away from a foot that's still on its old hold.
+func test_hips_wait_for_feet() -> void:
+	var m := ClimberMotion.new()
+	var start := ClimberPoses.pose("rest on jugs")
+	m.snap(start)
+	var mv := _reach_move(start)
+	mv.to.set_limb(&"lf", V2Limb.make(&"hold", start.limb(&"lf").pos + Vector2(0, 0.35), "lf2"))
+	m.retarget(mv.to, mv)
+	var stretched := 0.0
+	for i in 90:
+		m.step(1.0 / 60.0)
+		for f: StringName in ClimberMotion.FEET:
+			if (m.ends[f] as Vector2).distance_to(start.limb(f).pos) < 0.001:
+				var joint := m.hip + Vector2(float(ClimberRig.SIDE[f]) * ClimberRig.HIP_HALF, -0.04)
+				stretched = maxf(stretched, joint.distance_to(m.ends[f]))
+	check(stretched < ClimbV2.LEG_M * ClimberRig.STRETCH + 0.02, "the hips only rise as far as the feet let them (longest leg %.2f m)" % stretched)
+
+
+## A hand on an ice axe hangs below its hold: that is not a missed hold, so the
+## hips must not be dragged up to close the gap.
+func test_ice_axe_keeps_hips() -> void:
+	var m := ClimberMotion.new()
+	m.snap(ClimberPoses.pose("rest on jugs"))
+	var bare := ClimberRig.new()
+	m.apply(bare)
+	var axes := ClimberRig.new()
+	axes.tool = {&"lh": 0.3, &"rh": 0.3}
+	m.apply(axes)
+	check(axes.contacts_met(0.002) and axes.hip.distance_to(bare.hip) < 0.01, "hands on ice axes hang below the hold without dragging the hips up")
+
+
+## The two hip joints sit side by side, level under the torso.
+func test_level_hips() -> void:
+	var rig := ClimberRig.from_pose(ClimberPoses.pose("rest on jugs"))
+	var across := rig.pelvis_r - rig.pelvis_l
+	check(across.x > 0.18 and absf(across.y) < 0.04, "the hip joints are side by side, not stacked (%s)" % across)
+
+
+## Moves pressed one on top of another: the hand in the air lands before the
+## other lets go, so the climber always has a hand on the rock.
+func test_flow_between_moves() -> void:
+	var m := ClimberMotion.new()
+	var pose := ClimberPoses.pose("rest on jugs")
+	m.snap(pose)
+	var both_off := 0
+	for n in 6:
+		var hand: StringName = &"rh" if n % 2 == 0 else &"lh"
+		var mv := V2Move.new()
+		mv.hand = hand
+		mv.from = pose.copy()
+		mv.to = pose.copy()
+		mv.to.set_limb(hand, V2Limb.make(&"hold", pose.limb(hand).pos + Vector2(0, 0.5), "n%d" % n))
+		mv.to.hip = pose.hip + Vector2(0, 0.25)
+		for f: StringName in ClimberMotion.FEET:
+			mv.to.set_limb(f, V2Limb.make(&"hold", pose.limb(f).pos + Vector2(0, 0.25), "%s%d" % [f, n]))
+		mv.reach = 0.6
+		m.retarget(mv.to, mv)
+		for i in 15:
+			m.step(1.0 / 60.0)
+			var off := 0
+			for h: StringName in ClimberMotion.HANDS:
+				var on := false
+				for p: V2Pose in [mv.from, mv.to]:
+					on = on or (m.ends[h] as Vector2).distance_to(p.limb(h).pos) < 0.004
+				off += 0 if on else 1
+			both_off += 1 if off == 2 else 0
+		pose = mv.to
+	check(both_off <= 3, "climbing fast, one hand is on the rock while the other moves (%d frames with both off)" % both_off)
 
 
 func test_determinism() -> void:
