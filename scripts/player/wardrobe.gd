@@ -282,14 +282,14 @@ static func icon(id: String) -> Texture2D:
 	var w: Dictionary = WEARABLES.get(id, {})
 	if w.get("from", "") == "item" and w.has("name"):
 		var own := ICONS % id
-		return load(own) if ResourceLoader.exists(own) else null
+		return ItemArt.menu(load(own)) if ResourceLoader.exists(own) else null
 	match str(w.get("from", "")):
 		"gear":
 			var gear: GearData = Gear.get_gear(id)
 			return gear.icon if gear else null
 		"keepsake":
 			var path := Finds.ICONS % id
-			return load(path) if ResourceLoader.exists(path) else null
+			return ItemArt.menu(load(path)) if ResourceLoader.exists(path) else null
 	var item: ItemData = ItemDB.get_item(id)
 	return item.icon if item else null
 

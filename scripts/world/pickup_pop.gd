@@ -51,7 +51,7 @@ static func spawn_icon(icon: Texture2D, from: Vector2, player: Node2D, delay := 
 	if icon == null or player == null or not player.is_inside_tree():
 		return null
 	var pop := PickupPop.new()
-	pop.texture = icon
+	pop.texture = ItemArt.world(icon)
 	pop.centered = true
 	pop._player = player
 	pop.z_index = 5

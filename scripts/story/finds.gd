@@ -169,8 +169,8 @@ const ICONS := "res://assets/sprites/finds/%s.png"
 ## its first reward's.
 static func icon_of(find: Dictionary) -> Texture2D:
 	var own := ICONS % str(find.get("id", ""))
-	if (is_keepsake(find) or find.has("points")) and ResourceLoader.exists(own):
-		return load(own)
+	if ResourceLoader.exists(own):
+		return ItemArt.menu(load(own))
 	for reward_id: String in find.get("reward", {}):
 		var gear: GearData = Gear.get_gear(reward_id)
 		if gear:

@@ -34,4 +34,4 @@ static func counts(cams: int) -> Array[int]:
 
 ## The 32x32 icon for size [param size_index] (drawn by tools/icons/icon_set.py).
 static func icon(size_index: int) -> Texture2D:
-	return load(SIZES[size_of(size_index)].icon)
+	return ItemArt.menu(load(SIZES[size_of(size_index)].icon))

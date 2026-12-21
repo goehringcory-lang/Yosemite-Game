@@ -211,8 +211,8 @@ func _ready() -> void:
 	purse.add_theme_constant_override("separation", 2)
 	var apple := TextureRect.new()
 	var fruit := ItemDB.get_item("lamon_apple")
-	apple.texture = fruit.icon if fruit else null
-	apple.custom_minimum_size = Vector2(12, 12)
+	apple.texture = ItemArt.row(fruit.icon) if fruit else null
+	apple.custom_minimum_size = Vector2(16, 16)
 	apple.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	apple.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	apple.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
