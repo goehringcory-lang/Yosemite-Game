@@ -794,6 +794,7 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	_camp_out = {}
 	if passed_out:
 		camp = {}
+		Friendship.note_news("passout", "late")
 	_busy = true
 	_clear_door_cover()
 	_curfew_pending = false

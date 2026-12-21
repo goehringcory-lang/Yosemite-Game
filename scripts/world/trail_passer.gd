@@ -273,6 +273,8 @@ func interact(player: Player) -> void:
 	var speaker := character.display_name if character else ""
 	var lines := []
 	var known := Echoes.stranger_line("passer:" + archetype, Echoes.TRAIL_CHANCE)
+	if known == "" and not kid:
+		known = Noticed.passer_line(archetype)
 	if known != "":
 		lines.append({"speaker": speaker, "text": known})
 	else:
