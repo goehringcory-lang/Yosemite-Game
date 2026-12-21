@@ -1,8 +1,9 @@
 class_name FallsOverlay
 extends Control
 ## The partner on screen (thread 7): their words in a speech pill at the
-## bottom left, a short tag after a fall (how far, what popped, what caught
-## you), and the belay card at the anchor (each piece cleaned and the
+## bottom left, a card after a fall that stays while you hang (how far, why
+## you came off, what to try, what the gear did), a mark on the rock at your
+## high point, the dark edges of a close call, and the belay card at the anchor (each piece cleaned and the
 ## partner's word for it). Never a quality bar: grades are the partner's
 ## verdict after the fact. Reads the session and listens to the bus; it
 ## never changes anything.
@@ -29,6 +30,10 @@ const QUEUE_MAX := 5
 const LINE_WIDTH := 340.0
 ## Maximum rows rendered in the belay card before summarizing overflow.
 const MAX_CARD_ROWS := 14
+## The fall card: its text's width, and how long it stays once you climb on.
+const FALL_CARD_W := 252.0
+const FALL_CARD_AFTER := 0.4
+const HIGH_MARK := Color("f0c060")
 
 var session: ClimbSession
 ## Lines waiting to be said (the first is showing).
@@ -39,6 +44,17 @@ var _who := Label.new()
 var _line := Label.new()
 var _tag := PanelContainer.new()
 var _tag_label := Label.new()
+var _why := Label.new()
+var _try := Label.new()
+var _gear := Label.new()
+var _edge := FallEdge.new()
+var _world: Node2D
+## Seconds until the rope catches the fall being shown: the partner and the
+## card wait for it, and the pads thump on the way.
+var _until_catch := 0.0
+var _fall_time := 0.0
+var _fall_shown: V2Fall
+var _pop_at: Array[float] = []
 var _card := PanelContainer.new()
 var _card_rows := VBoxContainer.new()
 var _card_title := Label.new()
@@ -54,12 +70,24 @@ func bind(p_session: ClimbSession) -> void:
 	bus.fall_started.connect(_on_fall_started)
 	bus.fall_caught.connect(_on_fall_caught)
 	bus.phase_changed.connect(_on_phase_changed)
+	bus.near_slip.connect(_on_near_slip)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var size_now := get_viewport().get_visible_rect().size if get_viewport() else Vector2(960, 540)
 	size = size_now
+	_edge.name = "Edge"
+	_edge.session = session
+	_edge.size = size
+	_edge.still = not Settings.wind
+	add_child(_edge)
+	var n: Node = get_parent()
+	while n and _world == null:
+		var w: Variant = n.get("world") if "world" in n else null
+		if w is Node2D:
+			_world = w
+		n = n.get_parent()
 	# The speech pill, anchored bottom-left growing upward (x = 12..472).
 	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/prompt_pill.png", 4.0, 10.0, 6.0))
 	var row := HBoxContainer.new()
@@ -76,10 +104,23 @@ func _ready() -> void:
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_bubble)
 	_place_bubble()
-	# The fall tag, top middle (y = 10..38, cleanly above CruxOverlay at y = 46+).
-	_tag.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/tag.png", 4.0, 10.0, 4.0))
-	_tag_label.add_theme_color_override("font_color", TEXT)
-	_tag.add_child(_tag_label)
+	# The fall card, top right, where the pitch card goes, clear of the climber.
+	_tag.add_theme_stylebox_override("panel", ClimbScreenV2._panel_style(ClimbScreenV2.COL_CARD, NAME, 5, 14, 10))
+	_tag_label.add_theme_color_override("font_color", DIM)
+	_tag_label.add_theme_font_size_override("font_size", 12)
+	_why.add_theme_color_override("font_color", NAME)
+	_why.add_theme_font_size_override("font_size", 16)
+	_try.add_theme_color_override("font_color", TEXT)
+	_try.add_theme_font_size_override("font_size", 13)
+	_gear.add_theme_color_override("font_color", DIM)
+	_gear.add_theme_font_size_override("font_size", 12)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 3)
+	for l: Label in [_why, _try, _tag_label, _gear]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = FALL_CARD_W
+		lines.add_child(l)
+	_tag.add_child(lines)
 	_tag.modulate.a = 0.0
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tag)
@@ -103,6 +144,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# Presentation only: fades and line timing.
+	_step_fall(delta)
+	_edge.step(delta)
+	queue_redraw()
+	if _until_catch > 0.0:
+		return
 	if not queue.is_empty():
 		_line_left -= delta
 		_bubble.modulate.a = minf(1.0, _bubble.modulate.a + delta * 6.0)
@@ -113,10 +159,50 @@ func _process(delta: float) -> void:
 	else:
 		_bubble.modulate.a = maxf(0.0, _bubble.modulate.a - delta * 3.0)
 	if _tag_left > 0.0:
-		_tag_left -= delta
+		if session == null or session.phase != &"fall":
+			_tag_left -= delta
 		_tag.modulate.a = minf(1.0, _tag.modulate.a + delta * 6.0)
 	else:
 		_tag.modulate.a = maxf(0.0, _tag.modulate.a - delta * 2.0)
+
+
+## The fall as it plays: the pad kicks as each piece rips and thumps at the
+## catch; air rushes past between leaving the rock and the rope.
+func _step_fall(delta: float) -> void:
+	if _fall_shown == null:
+		_edge.rush = move_toward(_edge.rush, 0.0, delta * 5.0)
+		return
+	_fall_time += delta
+	while not _pop_at.is_empty() and _fall_time >= _pop_at[0]:
+		_pop_at.pop_front()
+		Rumble.play("buck", 1.6)
+	_until_catch = maxf(0.0, _until_catch - delta)
+	var drop := _fall_shown.drop_m
+	var air := clampf((_fall_time - FallClock.peel(drop)) / FallClock.air(drop), 0.0, 1.0)
+	_edge.rush = air * smoothstep(1.5, 6.0, drop)
+	if _until_catch <= 0.0:
+		Rumble.play("fall", clampf(0.6 + drop * 0.12, 0.6, 1.0))
+		_fall_shown = null
+
+
+## Your high point on this pitch, a chalk mark to climb past.
+func _draw() -> void:
+	if session == null or _world == null or session.wall == null or not session.phase in [&"climb", &"fall", &"clip", &"place"]:
+		return
+	var high: Dictionary = session.note(&"falls").get("high", {})
+	if high.is_empty() or _until_catch > 0.0:
+		return
+	var at := _world.get_transform() * ClimberView.px(Vector2(float(high.x), float(high.y))) - global_position
+	if at.y < 44.0 or at.y > size.y - 40.0:
+		return
+	var z := _world.scale.x
+	for i in 5:
+		var x := at.x + (float(i) - 2.0) * 11.0 * z
+		draw_line(Vector2(x - 3.5 * z, at.y - 15.0 * z), Vector2(x + 3.5 * z, at.y - 15.0 * z), HIGH_MARK, 2.0)
+	var font := get_theme_default_font()
+	var text_at := Vector2(at.x - 27.0 * z, at.y - 20.0 * z)
+	draw_string_outline(font, text_at, "high point", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0.08, 0.09, 0.12, 0.85))
+	draw_string(font, text_at, "high point", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, HIGH_MARK)
 
 
 func _bubble_bottom() -> float:
@@ -135,6 +221,14 @@ func _place_bubble() -> void:
 func partner_label() -> String:
 	var who := str(session.note(&"falls").get("partner", "")) if session else ""
 	return who if who != "" else "Partner"
+
+
+## A slip can't wait its turn: what the partner was saying stops here (their
+## line about the slip comes right after this).
+func _on_near_slip(_cause: String, _hand: StringName) -> void:
+	Rumble.play("wobble", 1.2)
+	queue.clear()
+	_edge.jolt()
 
 
 func _on_partner_said(line: String) -> void:
@@ -183,7 +277,13 @@ static func fall_text(f: Dictionary, names := {}) -> String:
 
 
 ## A fall cuts off whatever the partner was saying: the catch comes first.
-func _on_fall_started(_fall: V2Fall) -> void:
+func _on_fall_started(fall: V2Fall) -> void:
+	_fall_shown = fall
+	_fall_time = 0.0
+	_until_catch = FallClock.catch_time(fall.drop_m)
+	_pop_at = FallClock.pop_times(fall)
+	_tag_left = 0.0
+	_tag.modulate.a = 0.0
 	queue.clear()
 	_bubble.modulate.a = 0.0
 
@@ -193,10 +293,20 @@ func _on_fall_caught(_fall: V2Fall) -> void:
 	var names := {}
 	for piece_id: String in f.get("popped", []):
 		names[piece_id] = session.sys.falls.piece_name(session.piece(piece_id)) if session.sys.falls is ClimbFalls else piece_id
-	_tag_label.text = fall_text(f, names)
+	# What ripped gets a line of its own below, with why.
+	var short := f.duplicate()
+	short["popped"] = []
+	_tag_label.text = fall_text(short if f.has("gear") else f, names)
+	var why := FallReasons.why(str(f.get("cause", "")))
+	_why.text = str(why[0])
+	_try.text = str(why[1])
+	if bool(f.get("warned", false)):
+		_try.text = "You'd already slipped once. " + _try.text
+	_gear.text = "\n".join(FallReasons.gear_lines(f))
+	_gear.visible = _gear.text != ""
 	_tag.reset_size()
-	_tag.position = Vector2((size.x - _tag.size.x) * 0.5, 10)
-	_tag_left = 3.5
+	_tag.position = Vector2(size.x - _tag.size.x - 12.0, 44.0)
+	_tag_left = FALL_CARD_AFTER
 
 
 func _on_phase_changed(from: StringName, to: StringName) -> void:

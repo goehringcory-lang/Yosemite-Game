@@ -78,6 +78,8 @@ var _events: Array[Dictionary] = []
 var fx: Array[Dictionary] = []
 ## An active fall, or {}.
 var _fall := {}
+## Pulling back up the rope: {t0, dur, from, to, pulls}, or {}.
+var _haul := {}
 ## When the last fall was caught (for the rope's whip), -1 if never.
 var caught_at := -1.0
 var _bend_scratch := ClimberRig.new()
@@ -106,6 +108,7 @@ func snap(pose: V2Pose) -> void:
 	_gestures.clear()
 	_events.clear()
 	_fall = {}
+	_haul = {}
 	_sag = Vector2.ZERO
 	_sag_v = Vector2.ZERO
 	look = hip + Vector2(0, 1.5)
@@ -138,6 +141,7 @@ func retarget(pose: V2Pose, move: V2Move = null) -> void:
 		kinds[l] = (pose.limb(l) as V2Limb).kind
 	if not _fall.is_empty():
 		return
+	_haul = {}
 	var now := time
 	var hand: StringName = move.hand if move and move.to else &""
 	var lunge := move != null and (move.has_tag("lunge") or move.reach > 0.88)
@@ -304,7 +308,6 @@ func start_fall(fall: V2Fall, catch_at: Vector2) -> void:
 	var end := fall.settle_pos
 	var drop := maxf(fall.drop_m, start.y - end.y)
 	var stretch := clampf(drop * 0.07, 0.08, 0.4)
-	var free := clampf(sqrt(2.0 * maxf(drop, 0.2) / 9.8) / 0.85, 0.22, 0.95)
 	var swing_amp := fall.swing_m * signf(start.x - catch_at.x) if fall.swing_m > 0.0 else clampf(start.x - end.x, -1.5, 1.5)
 	var rope_len := clampf(catch_at.distance_to(end), 1.0, 12.0)
 	var from_ends := {}
@@ -313,22 +316,79 @@ func start_fall(fall: V2Fall, catch_at: Vector2) -> void:
 	_tracks.clear()
 	_gestures.clear()
 	_events.clear()
-	_fall = {"fall": fall, "t0": time, "start": start, "end": end, "stretch": stretch, "free": free,
-		"swing": swing_amp, "omega": sqrt(9.8 / rope_len), "from": from_ends}
-	fx.append({"pos": fall.from_pos, "kind": "dust", "size": 1.0})
+	_haul = {}
+	# The hand that was moving, else the one with less weight on it.
+	var hand := fall.hand
+	if not hand in HANDS:
+		hand = &"lh" if float(load.get(&"lh", 0.0)) < float(load.get(&"rh", 0.0)) else &"rh"
+	_fall = {"fall": fall, "t0": time, "start": start, "end": end, "stretch": stretch,
+		"peel": FallClock.peel(fall.drop_m), "free": FallClock.air(fall.drop_m), "line": FallClock.curve(fall.pop_shares),
+		"pops": FallClock.pop_times(fall), "swing": swing_amp, "omega": sqrt(9.8 / rope_len), "from": from_ends,
+		"hand": hand, "feet_first": fall.cause in FEET_CAUSES, "big": smoothstep(1.5, 6.0, fall.drop_m)}
+	fx.append({"pos": start + (from_ends[&"lf" if hand == &"lh" else &"rf"] as Vector2), "kind": "grit", "size": 1.0})
+	fx.append({"pos": fall.from_pos, "kind": "dust", "size": 0.7})
 
 
 func falling() -> bool:
 	return not _fall.is_empty()
 
 
-## How long the fall plays (after it, the climber hangs as posed).
-const FALL_PEEL := 0.12
+## Off the rock and not yet caught: the rope is slack.
+func in_the_air() -> bool:
+	return not _fall.is_empty() and caught_at < float(_fall.t0)
+
+
+## Back on the rock before the swing has died: the fall ends where it is and
+## the next pose is eased into like any other.
+func cut_fall() -> void:
+	_fall = {}
+
+
+## After the swing, the climber settles into the hanging pose.
+const FALL_SWING := 1.6
 const FALL_SETTLE := 0.6
+## Causes where the feet go first; for the rest a hand does.
+const FEET_CAUSES := ["feet", "wet", "fear", "sequence"]
 
 
 func _fall_length() -> float:
-	return FALL_PEEL + float(_fall.free) + 1.6 + FALL_SETTLE
+	return float(_fall.peel) + float(_fall.free) + FALL_SWING + FALL_SETTLE
+
+
+## The peel: long enough to see what went. Feet first: they skate off, the
+## body drops onto straight arms, and the hands are stripped. A hand first:
+## it slides off the hold, the body swings open like a door on the other
+## hand, and that one goes too.
+func _peel(f: Dictionary, s: float, shape: Dictionary) -> void:
+	var start: Vector2 = f.start
+	var from: Dictionary = f.from
+	var first: StringName = f.hand
+	var side := -1.0 if first == &"lh" else 1.0
+	var go := smoothstep(0.0, 0.55, s)
+	var last := smoothstep(0.72, 1.0, s)
+	if bool(f.feet_first):
+		hip = start + Vector2(side * 0.03 * go, -0.13 * go - 0.04 * last)
+		for l in V2Pose.LIMBS:
+			var held: Vector2 = start + (from[l] as Vector2)
+			if l in FEET:
+				var out := -1.0 if l == &"lf" else 1.0
+				var lag := clampf(go * 1.25 - (0.0 if l == (&"lf" if first == &"lh" else &"rf") else 0.25), 0.0, 1.0)
+				shape[l] = held.lerp(hip + Vector2(out * 0.16, -0.84), lag)
+			else:
+				shape[l] = held.lerp(hip + (from[l] as Vector2) + Vector2(0, 0.05), last)
+	else:
+		hip = start + Vector2(-side * 0.1 * go, -0.09 * go - 0.06 * last)
+		for l in V2Pose.LIMBS:
+			var held: Vector2 = start + (from[l] as Vector2)
+			if l == first:
+				shape[l] = held.lerp(hip + Vector2(side * 0.5, 0.42), go)
+			elif l in HANDS:
+				shape[l] = held.lerp(hip + (from[l] as Vector2), last)
+			else:
+				# The near foot swings off with the hand, the other holds on.
+				var near: bool = (l == &"lf") == (first == &"lh")
+				var cut := smoothstep(0.25, 0.75, s) if near else last
+				shape[l] = held.lerp(hip + Vector2((0.34 if near else 0.12) * side, -0.78), cut)
 
 
 func _step_fall() -> void:
@@ -338,46 +398,69 @@ func _step_fall() -> void:
 	var end: Vector2 = f.end
 	var catch_y: float = end.y - float(f.stretch)
 	var swing: float = f.swing
+	var peel: float = f.peel
 	var free: float = f.free
-	var after := t - FALL_PEEL - free
+	var after := t - peel - free
 	var shape := {}
 	var hang := ClimberRig.settle_free(target, _pose_ends(target)) if target else {}
-	if t < FALL_PEEL:
-		# Peel: the hands open, the body tips back off the wall.
-		var s := t / FALL_PEEL
-		hip = start + Vector2(0, -0.04 * s)
+	if t < peel:
+		_peel(f, t / peel, shape)
+		f["left"] = hip
+		var rel := {}
 		for l in V2Pose.LIMBS:
-			shape[l] = hip + (f.from[l] as Vector2) + Vector2((-1.0 if l in [&"lh", &"lf"] else 1.0) * 0.04 * s, -0.03 * s)
+			rel[l] = (shape[l] as Vector2) - hip
+		f["left_rel"] = rel
 	elif after < 0.0:
-		# The drop: gravity's square, arms trailing up, legs a little bent.
-		var s := (t - FALL_PEEL) / free
-		hip = Vector2(lerpf(start.x, end.x + swing, s), lerpf(start.y - 0.04, catch_y, s * s))
-		var fl := sin(time * 23.0) * 0.03
-		var trail := {&"lh": Vector2(-0.33, 0.5 + fl), &"rh": Vector2(0.33, 0.56 - fl), &"lf": Vector2(-0.2, -0.74), &"rf": Vector2(0.24, -0.68 + fl)}
+		# The drop: gravity's, checked by each piece that rips. Arms windmill
+		# and legs run in the air, more the further you go.
+		var s := (t - peel) / free
+		var from: Vector2 = f.get("left", start)
+		var was: Dictionary = f.get("left_rel", f.from)
+		hip = Vector2(lerpf(from.x, end.x + swing, s), lerpf(from.y, catch_y, FallClock.dropped(f.line, s)))
+		var big: float = f.big
+		var spin := (t - peel) * 13.0
+		var arm := 0.05 + 0.17 * big
+		var leg := 0.04 + 0.13 * big
+		var trail := {
+			&"lh": Vector2(-0.34, 0.46) + Vector2(cos(spin), sin(spin)) * arm,
+			&"rh": Vector2(0.34, 0.5) + Vector2(-cos(spin + 2.1), sin(spin + 2.1)) * arm,
+			&"lf": Vector2(-0.18, -0.72) + Vector2(sin(spin * 0.8), cos(spin * 0.8) * 0.6) * leg,
+			&"rf": Vector2(0.22, -0.66) - Vector2(sin(spin * 0.8), cos(spin * 0.8) * 0.6) * leg}
+		# A ripping piece snatches at the harness: limbs jerk down, then up.
+		var jerk := 0.0
+		for at: float in f.pops:
+			var since := t - at
+			if since >= 0.0:
+				jerk += exp(-since * 16.0)
 		var w := clampf(s * 3.0, 0.0, 1.0)
 		for l in V2Pose.LIMBS:
-			shape[l] = hip + (f.from[l] as Vector2).lerp(trail[l], w)
+			shape[l] = hip + (was[l] as Vector2).lerp(trail[l], w) + Vector2(0, -0.22 * jerk)
 	else:
 		# Caught: the rope stretches and bounces, the pendulum swings out
-		# and damps, the body folds at the harness then hangs.
+		# and damps, the body folds at the harness, the feet come up to meet
+		# the wall, then it hangs.
 		if caught_at < float(f.t0):
 			caught_at = time
 			var fall_obj: V2Fall = f.fall
 			if fall_obj and fall_obj.lands_on != &"":
 				fx.append({"pos": end, "kind": "dust", "size": 1.3})
+		if after > 0.2 and not f.has("braced"):
+			f["braced"] = true
+			if float(f.big) > 0.05:
+				fx.append({"pos": hip + Vector2(0, -0.6), "kind": "dust", "size": 0.5 + 0.7 * float(f.big)})
 		var omega: float = f.omega
 		var x := end.x + swing * cos(omega * after) * exp(-0.25 * omega * after)
 		var y := end.y - float(f.stretch) * cos(TAU * 1.5 * after) * exp(-2.2 * after)
 		hip = Vector2(x, y)
-		var fold := clampf(1.0 - after / 0.35, 0.0, 1.0) * clampf(after / 0.08, 0.0, 1.0)
-		var settle := clampf((after - 1.6) / FALL_SETTLE, 0.0, 1.0)
+		var fold := clampf(1.0 - after / 0.6, 0.0, 1.0) * clampf(after / 0.08, 0.0, 1.0)
+		var settle := clampf((after - FALL_SWING) / FALL_SETTLE, 0.0, 1.0)
 		settle = settle * settle * (3.0 - 2.0 * settle)
 		for l in V2Pose.LIMBS:
 			var side := -1.0 if l in [&"lh", &"lf"] else 1.0
 			var hang_rel: Vector2 = (hang.get(l, end) as Vector2) - end
-			var folded := Vector2(side * 0.3, 0.12) if l in HANDS else Vector2(side * 0.2, -0.45)
-			var rel := hang_rel.lerp(folded, fold)
-			shape[l] = hip + rel
+			# Hands to the rope in front of the face, feet up and apart.
+			var folded := Vector2(side * 0.07, 0.62) if l in HANDS else Vector2(side * 0.26, -0.5)
+			shape[l] = hip + hang_rel.lerp(folded, fold)
 			if settle > 0.0:
 				shape[l] = (shape[l] as Vector2).lerp(hang.get(l, end), settle)
 		if settle > 0.0:
@@ -397,12 +480,13 @@ func fall_tilt() -> float:
 	if _fall.is_empty():
 		return 0.0
 	var t := time - float(_fall.t0)
-	if t < FALL_PEEL:
-		return 0.25 * t / FALL_PEEL
-	var after := t - FALL_PEEL - float(_fall.free)
+	var full := 0.22 + 0.2 * float(_fall.big)
+	if t < float(_fall.peel):
+		return full * smoothstep(0.3, 1.0, t / float(_fall.peel))
+	var after := t - float(_fall.peel) - float(_fall.free)
 	if after < 0.0:
-		return 0.25
-	return 0.25 * clampf(1.0 - after / 0.5, 0.0, 1.0)
+		return full
+	return full * clampf(1.0 - after / 0.5, 0.0, 1.0)
 
 
 ## Advances [param delta] seconds.
@@ -412,6 +496,8 @@ func step(delta: float) -> void:
 		_fire(_events.pop_front())
 	if not _fall.is_empty():
 		_step_fall()
+	elif not _haul.is_empty():
+		_step_haul()
 	else:
 		for key: StringName in _tracks.keys():
 			var p := _eval(key)
@@ -461,6 +547,12 @@ func _fire(e: Dictionary) -> void:
 			fx.append({"pos": ends[e.hand], "kind": "chalk", "size": 1.2 if e.big else 0.7, "limb": e.hand})
 		"foot":
 			fx.append({"pos": ends[e.limb], "kind": "grit", "size": 0.5, "limb": e.limb})
+		"slip":
+			# The weight drops onto whatever held.
+			_sag_v += Vector2(0, -4.0)
+			exertion = 1.0
+			fx.append({"pos": ends[e.limb], "kind": "grit", "size": 1.8, "limb": e.limb})
+			fx.append({"pos": ends[e.limb], "kind": "dust", "size": 0.8})
 
 
 ## The breath, 0..1 (the ribs at the top of a breath).
@@ -550,4 +642,71 @@ func _bend_rig() -> ClimberRig:
 
 ## True once nothing is moving: no tracks, gestures, fall or springs.
 func idle() -> bool:
-	return _tracks.is_empty() and _gestures.is_empty() and _fall.is_empty() and _sag.length() < 0.001 and _swing.length() < 0.001
+	return _tracks.is_empty() and _gestures.is_empty() and _fall.is_empty() and _haul.is_empty() and _sag.length() < 0.001 and _swing.length() < 0.001
+
+
+# ------------------------------------------------- a slip caught, and hauling
+
+## Seconds after a move goes in that its slip shows: the hand has arrived.
+const SLIP_AFTER := 0.42
+
+
+## You stuck it, only just: a foot skates off and scrabbles back on (or the
+## hand that moved slides and snatches the hold again), and you sag on the rest.
+func near_slip(cause: String, hand: StringName) -> void:
+	if not _fall.is_empty():
+		return
+	var l: StringName = hand if hand in HANDS else &"rh"
+	if cause in FEET_CAUSES:
+		l = &"lf" if hand == &"lh" else &"rf"
+		if kinds.get(l, &"free") == &"free":
+			l = &"rf" if l == &"lf" else &"lf"
+	var side := -1.0 if l in [&"lh", &"lf"] else 1.0
+	if l in FEET:
+		# Out and up as well as down: a straight leg has nowhere lower to go.
+		gesture(l, [Vector2.ZERO, Vector2(side * 0.12, -0.25), Vector2(side * 0.42, 0.08), Vector2(side * 0.16, 0.3),
+			Vector2(side * 0.08, 0.04), Vector2.ZERO], 0.75, &"base", SLIP_AFTER)
+	else:
+		gesture(l, [Vector2.ZERO, Vector2(side * 0.08, -0.26), Vector2(side * 0.16, -0.22), Vector2(0, 0.04), Vector2.ZERO],
+			0.55, &"base", SLIP_AFTER)
+	_event(time + SLIP_AFTER + 0.06, {"kind": "slip", "limb": l})
+
+
+## Hand over hand up the rope to hang in [param pose] (after a fall).
+func haul_to(pose: V2Pose) -> void:
+	var from := hip
+	cut_fall()
+	target = pose.copy()
+	for l in V2Pose.LIMBS:
+		kinds[l] = (pose.limb(l) as V2Limb).kind
+	_tracks.clear()
+	_gestures.clear()
+	var up := maxf(pose.hip.y - from.y, 0.0)
+	var pulls := clampi(ceili(up / 0.9), 2, 5)
+	_haul = {"t0": time, "dur": 0.32 * pulls, "from": from, "to": pose.hip, "pulls": pulls}
+	exertion = 1.0
+
+
+func _step_haul() -> void:
+	var s := clampf((time - float(_haul.t0)) / float(_haul.dur), 0.0, 1.0)
+	var pulls: int = _haul.pulls
+	var k := minf(s * pulls, pulls - 0.0001)
+	var one := fposmod(k, 1.0)
+	# Each pull: reach (still), then heave.
+	var heave := smoothstep(0.35, 1.0, one)
+	hip = (_haul.from as Vector2).lerp(_haul.to, (floorf(k) + heave) / pulls)
+	var left := int(k) % 2 == 0
+	for l in V2Pose.LIMBS:
+		var side := -1.0 if l in [&"lh", &"lf"] else 1.0
+		var works: bool = (l in [&"lh", &"rf"]) == left
+		var rel: Vector2
+		if l in HANDS:
+			var high := 1.12 - 0.62 * heave
+			rel = Vector2(side * 0.05, high if works else 0.5)
+		else:
+			rel = Vector2(side * 0.2, -0.62 + (0.16 * sin(PI * one) if works else 0.0))
+		ends[l] = (ends[l] as Vector2).lerp(hip + rel, 0.45)
+	if s >= 1.0:
+		var pose := target
+		_haul = {}
+		retarget(pose)

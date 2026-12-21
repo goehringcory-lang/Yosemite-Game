@@ -22,7 +22,9 @@ extends FallSystem
 ##
 ## Scratch state lives in session.note(&"falls") as plain data (snapshots
 ## keep it): meter, threshold, cause, warned, seen, wear, welded,
-## unclipped, last_fall, report, partner, since_line, pitch_falls.
+## unclipped, last_fall, report, partner, since_line, pitch_falls, edge (you
+## have slipped and not calmed down yet), slip (one to act out), why (the move
+## that came off), high (the high point a fall left on this pitch).
 
 const T := preload("res://scripts/climb/v2/falls/falls_tuning.gd")
 
@@ -31,8 +33,42 @@ func id() -> StringName:
 	return &"falls"
 
 
+## The aimed move's risk, for the look and the sounds only (never a rule).
+var aim_risk := 0.0
+
+
+func attach(p_session: ClimbSession) -> void:
+	super(p_session)
+	var bus := p_session.bus
+	if bus == null or bus.rested.is_connected(_on_rested):
+		return
+	bus.rested.connect(_on_rested)
+	bus.move_previewed.connect(func(m: V2Move) -> void: aim_risk = m.risk if m and m.valid else 0.0)
+	bus.phase_changed.connect(func(_from: StringName, _to: StringName) -> void: aim_risk = 0.0)
+
+
+## Shaking out calms you down (the belay all the way).
+func _on_rested(kind: StringName) -> void:
+	if session == null:
+		return
+	var n := _n()
+	_calm(0.0 if kind == &"belay" else T.CALM_REST)
+	n.slip = ""
+
+
+func _calm(times: float) -> void:
+	var n := _n()
+	n.meter = float(n.get("meter", 0.0)) * times
+	if float(n.meter) < float(n.get("threshold", 1.0)) * T.EDGE_CLEAR:
+		n.edge = false
+
+
 func pitch_started() -> void:
 	var n := _n()
+	n.edge = false
+	n.slip = ""
+	n.why = {}
+	n.high = {}
 	n.meter = 0.0
 	n.threshold = _draw_threshold()
 	n.cause = ""
@@ -187,18 +223,34 @@ func top_cause(move: V2Move) -> String:
 ## Rolls once at commit. Risky moves fill a hidden meter; you come off when
 ## it passes a threshold drawn after each fall, so a 20% move can't fail
 ## three times running and can't be passed fifteen times free. Solid moves
-## calm the meter. When you stay on, the partner may say something.
+## calm the meter. You always get a warning first: a slip you catch (see
+## FallsTuning.EDGE_FROM), or a move whose ring already said it was bad. When
+## you stay on, the partner may say something.
 func falls_now(move: V2Move, say := true) -> bool:
 	var n := _n()
 	var fell := false
+	n.slip = ""
 	if move.risk >= 1.0:
 		fell = true
 	elif move.risk <= 0.0:
-		n.meter = float(n.meter) * T.CALM
+		_calm(T.CALM)
 	else:
 		n.meter = float(n.meter) + move.risk
 		fell = float(n.meter) >= float(n.threshold)
+		if not bool(n.get("edge", false)):
+			# Fair warning: the first time it gets close you slip and catch
+			# yourself, unless the move already looked as bad as it was.
+			if fell and move.risk < T.SURE_RISK:
+				fell = false
+				n.meter = float(n.threshold) - 0.01
+			if not fell and float(n.meter) >= float(n.threshold) * T.EDGE_FROM:
+				n.edge = true
+				n.slip = top_cause(move)
+				if n.slip == "":
+					n.slip = "hold"
 	if fell:
+		n.why = {"hold_id": move.hold_id, "hand": String(move.hand), "risk": snappedf(move.risk, 0.01), "warned": bool(n.get("edge", false))}
+		n.edge = false
 		n.meter = 0.0
 		n.threshold = _draw_threshold()
 		n.cause = top_cause(move)
@@ -307,6 +359,17 @@ func resolve(fall: V2Fall) -> V2Fall:
 	fall.caught_by = caught
 	n.unclipped = unclipped
 	_land(fall)
+	var why: Dictionary = n.get("why", {})
+	fall.cause = str(n.get("cause", ""))
+	fall.hold_id = str(why.get("hold_id", ""))
+	fall.hand = StringName(str(why.get("hand", "")))
+	fall.pop_shares = _pop_shares(fall)
+	var gear: Array = []
+	for piece_id in fall.popped:
+		var gone := session.piece(piece_id)
+		gear.append({"name": piece_name(gone), "unclipped": unclipped.has(piece_id),
+			"why": FallReasons.why_ripped(gone, seen_quality(gone))})
+	_mark_high(fall)
 	fall.cost = session.sys.effort.price_action(&"fall", {"drop_m": fall.drop_m,
 		"lands_on": String(fall.lands_on), "popped": fall.popped.size(), "hard": bool(n.get("hard", false))})
 	fall.partner_line = _fall_line(fall)
@@ -315,9 +378,81 @@ func resolve(fall: V2Fall) -> V2Fall:
 	n.last_fall = {"drop_m": snappedf(fall.drop_m, 0.1), "popped": Array(fall.popped), "unclipped": unclipped.duplicate(),
 		"caught_by": caught, "caught_kind": String(session.piece(caught).kind) if session.piece(caught) else "belay",
 		"lands_on": String(fall.lands_on), "swing_m": snappedf(fall.swing_m, 0.1), "cause": n.cause,
-		"hard": bool(n.get("hard", false))}
+		"hard": bool(n.get("hard", false)), "gear": gear, "caught_name": piece_name(session.piece(caught)),
+		"warned": bool(why.get("warned", false))}
 	n.cause = ""
+	n.why = {}
 	return fall
+
+
+## Where down the drop each piece let go: when the rope came tight on it.
+func _pop_shares(fall: V2Fall) -> Array:
+	var out: Array = []
+	for piece_id in fall.popped:
+		var tight := session.sys.rope.drop_to(fall.from_pos, piece_id)
+		out.append(clampf(tight / maxf(fall.drop_m, 0.1), 0.12, 0.92))
+	out.sort()
+	for i in range(1, out.size()):
+		out[i] = minf(0.95, maxf(out[i], float(out[i - 1]) + 0.1))
+	return out
+
+
+## Remembers the highest place you came off this pitch: the one to beat.
+func _mark_high(fall: V2Fall) -> void:
+	var n := _n()
+	var old: Dictionary = n.get("high", {})
+	var hold := session.wall.hold(fall.hold_id) if fall.hold_id != "" else null
+	var at := hold.pos if hold else fall.from_pos + Vector2(0, ClimbV2.TORSO_M)
+	if old.is_empty() or fall.from_pos.y >= float(old.tie_y):
+		n.high = {"x": snappedf(at.x, 0.01), "y": snappedf(at.y, 0.01), "tie_y": snappedf(fall.from_pos.y, 0.01)}
+
+
+## True while you've slipped and not calmed down: the next risky move can
+## take you off.
+func on_edge() -> bool:
+	return bool(_n().get("edge", false))
+
+
+## The word beside a risky move's ring: what is about to go ("" if it's fine).
+func warning_word(move: V2Move) -> String:
+	if move == null or not move.valid or move.risk < T.SHOW_RISK:
+		return ""
+	return FallReasons.warning(top_cause(move))
+
+
+## How near the edge it feels, 0..1, for the heartbeat and the dark at the
+## edges of the view: runout fear, a slip just caught, a dangerous move aimed.
+func dread() -> float:
+	if session == null or not session.phase in [&"climb", &"clip", &"place"]:
+		return 0.0
+	var f := float(session.sys.effort.call("fear")) if session.sys.effort.has_method("fear") else 0.0
+	if on_edge():
+		f = maxf(f, 0.55)
+	return clampf(maxf(f, smoothstep(T.SHOW_BIG_RISK, 1.0, aim_risk) * 0.8), 0.0, 1.0)
+
+
+## The piece you could pull back up the rope to from here, or null: the one
+## that held, well above you, with nothing under your feet.
+func can_pull_up() -> V2Piece:
+	var f: Dictionary = _n().get("last_fall", {})
+	if session.phase != &"fall" or _is_top_rope() or str(f.get("lands_on", "")) != "":
+		return null
+	var p := session.piece(str(f.get("caught_by", "")))
+	if p == null or p.popped or not p.clipped:
+		return null
+	return p if pull_up_to(p).y - session.pose.hip.y >= T.PULL_FROM_M else null
+
+
+## Where the hips hang, pulled up to [param p].
+func pull_up_to(p: V2Piece) -> Vector2:
+	return p.pos - Vector2(0, p.sling_m + T.PULL_UNDER_M)
+
+
+func pull_up_cost(metres: float) -> V2Cost:
+	return session.sys.effort.price_action(&"special", {
+		"pump": minf(float(T.PULL_PUMP[2]), float(T.PULL_PUMP[0]) + float(T.PULL_PUMP[1]) * metres),
+		"gas": float(T.PULL_GAS[0]) + float(T.PULL_GAS[1]) * metres,
+		"minutes": 1 + int(metres / T.PULL_M_PER_MINUTE)})
 
 
 ## A cam that held walks a little; a nut that held gets welded in.
@@ -446,6 +581,17 @@ func _after_move(move: V2Move) -> void:
 	var warned: Dictionary = n.warned
 	var rng := session.rng_for(id())
 	var top := session.rope.top_piece()
+	var slip := str(n.get("slip", ""))
+	if slip != "":
+		n.slip = ""
+		session.bus.send(&"near_slip", [slip, move.hand])
+		_say(PartnerLines.pick(&"slip", rng))
+		return
+	var high: Dictionary = n.get("high", {})
+	if not high.is_empty() and session.pose.tie_in().y > float(high.tie_y) + 0.15:
+		n.high = {}
+		_say(PartnerLines.pick(&"past_it", rng))
+		return
 	for piece_id in session.rope.clipped:
 		var p := session.piece(piece_id)
 		if p and p.back_clipped and not warned.has("bc:" + piece_id):
@@ -703,6 +849,8 @@ class FallPhase extends ClimbPhase:
 				if line != "":
 					s.bus.send(&"partner_said", [line])
 				return true
+			&"rope":
+				return _pull_up()
 			&"rest":
 				if director.can_rest(&"hang") and director.rest(&"hang"):
 					shakes += 1
@@ -718,6 +866,22 @@ class FallPhase extends ClimbPhase:
 				return true
 		return false
 
+	## Hand over hand up the rope to the piece that held, so the moves you
+	## have already done needn't be done again. You still hang there.
+	func _pull_up() -> bool:
+		var s := director.session
+		var falls := s.sys.falls as ClimbFalls
+		var p := falls.can_pull_up() if falls else null
+		if p == null:
+			return false
+		var to := falls.pull_up_to(p)
+		var cost := falls.pull_up_cost(to.y - s.pose.hip.y)
+		director.hang_at(to)
+		director._back_to_rock()
+		director.spend(cost)
+		s.bus.send(&"pulled_up", [p.id])
+		return true
+
 	func hint() -> String:
 		if _lower_armed:
 			return "Esc again to lower off · Space: back on the rock"
@@ -725,6 +889,10 @@ class FallPhase extends ClimbPhase:
 		# back, or eating with nothing to eat, reads as a broken key.
 		var s := director.session if director else null
 		var parts := PackedStringArray(["Space: back on"])
+		var falls := s.sys.falls as ClimbFalls if s else null
+		var held := falls.can_pull_up() if falls else null
+		if held:
+			parts.append("R: pull up to the %s" % falls.piece_name(held).trim_prefix("Cam "))
 		if s and director.can_rest(&"hang"):
 			parts.append("V: shake out")
 		var food := s.sys.effort.best_food() if s and s.sys.effort else ""

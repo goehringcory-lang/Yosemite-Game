@@ -66,6 +66,8 @@ var _lesson_started := false
 ## the anchor, the next pitch's read or the result card unseen.
 var _settle := 0.0
 const SETTLE_S := 0.35
+## After the rope catches, before Space gets back on the rock.
+const FALL_LOOK_S := 0.35
 const SUMMIT_HOLD_S := 7.0
 const SUMMIT_SKIP_S := 1.4
 ## Width of the pitch card (the beta at the base of each pitch) and the
@@ -243,7 +245,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_modal_event(event):
 			_mark_input_handled()
 		return
-	if _settle > 0.0 and (_showing_result or (session and session.phase in [&"read", &"belay", &"result"])) and _is_settle_drop(event):
+	if _settle > 0.0 and (_showing_result or (session and session.phase in [&"read", &"belay", &"result", &"fall"])) and _is_settle_drop(event):
 		_mark_input_handled()
 		return
 	if _showing_result:
@@ -454,6 +456,9 @@ func _update_footer() -> void:
 	if director.retreat_armed():
 		_hint.text = "Press Esc again to retreat: any other key cancels"
 		_hint.add_theme_color_override("font_color", COL_AMBER)
+		return
+	if session.phase == &"fall" and _settle > FALL_LOOK_S:
+		_hint.text = ""   # still falling: nothing to press yet
 		return
 	if director.current:
 		# The phases write their hints with the default keys; a player who
@@ -957,7 +962,12 @@ func _on_fall_caught(fall: V2Fall) -> void:
 	_last_mouse_aim = ""
 	climber.show_ghost(null)
 	climber.show_fall(fall)
-	Rumble.play("fall", clampf(0.6 + fall.drop_m * 0.12, 0.6, 1.0))
+	# While the fall plays this only says how you hang at the end of it.
+	climber.show_pose(session.pose)
+	# The fall plays out before Space can end it: a mashed press used to put
+	# you back on the rock before you'd seen what happened. (FallsOverlay
+	# shakes the pad, piece by piece and at the catch.)
+	_settle = FallClock.catch_time(fall.drop_m) + FALL_LOOK_S
 	_hud_dirty = true
 
 
@@ -977,7 +987,10 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 	elif to != &"bivy":
 		_hide_note_card()
 	_last_mouse_aim = ""
-	climber.show_pose(session.pose)
+	# Not into a fall: the pose is already where it ends, and showing it now
+	# jumped the climber there before the drop could play (fall_started does).
+	if to != &"fall":
+		climber.show_pose(session.pose)
 	_hud_dirty = true
 
 

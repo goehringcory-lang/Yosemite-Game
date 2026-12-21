@@ -38,6 +38,11 @@ signal piece_placed(piece_id: String)
 signal piece_cancelled(item_id: String)
 # --- falls and the partner (thread 7)
 signal fall_started(fall: V2Fall)
+## A move you only just stuck: a foot or a hand slipped and caught again. The
+## warning before a fall ([param cause] as V2Fall.cause).
+signal near_slip(cause: String, hand: StringName)
+## Hand over hand back up the rope to the piece that held.
+signal pulled_up(piece_id: String)
 signal piece_popped(piece_id: String)
 signal fall_caught(fall: V2Fall)
 signal piece_cleaned(piece_id: String, grade: String)

@@ -57,6 +57,29 @@ const THRESHOLD_MIN := 0.35
 const THRESHOLD_MAX := 1.65
 ## A solid move calms you: the meter is multiplied by this.
 const CALM := 0.6
+## A shake-out calms it too.
+const CALM_REST := 0.7
+
+# --- fair warning: you slip and catch yourself before you fall. The first time
+# the meter gets this close (a share of the threshold) or passes it, a foot or
+# a hand slips and holds, the partner sees it, and moves with any risk in them
+# look it until you've calmed down. Only then can one take you off.
+const EDGE_FROM := 0.7
+const EDGE_CLEAR := 0.4
+## A move shown at least this risky needs no other warning.
+const SURE_RISK := 0.6
+## From here a move's ring says so (amber), and from here loudly (orange).
+const SHOW_RISK := 0.12
+const SHOW_BIG_RISK := 0.35
+
+# --- pulling back up the rope to the piece that held you
+## Worth it only from this far below, metres; you stop this far under it.
+const PULL_FROM_M := 1.2
+const PULL_UNDER_M := 0.5
+## Pump, gas and minutes: a base, plus this much a metre.
+const PULL_PUMP := [0.02, 0.012, 0.12]
+const PULL_GAS := [0.004, 0.003]
+const PULL_M_PER_MINUTE := 4.0
 
 # --- does a piece hold?
 ## severity = BASE + FF_WEIGHT * fall factor + DROP_WEIGHT * drop metres

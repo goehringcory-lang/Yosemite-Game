@@ -44,8 +44,7 @@ var _time := 0.0
 ## Deterministic delay (seconds) from fall_started until the rope catches,
 ## matching ClimberMotion's peel + freefall duration.
 static func fall_catch_delay(drop_m: float) -> float:
-	var free := clampf(sqrt(2.0 * maxf(drop_m, 0.2) / 9.8) / 0.85, 0.22, 0.95)
-	return 0.12 + free
+	return FallClock.catch_time(drop_m)
 
 
 ## A new pitch: jump to it (no ease from the last pitch's wall).

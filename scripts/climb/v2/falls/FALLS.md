@@ -2,15 +2,33 @@
 
 `falls.gd` (`ClimbFalls`, a `FallSystem`), `falls_tuning.gd` (every number),
 `partner_lines.gd` (what the partner says), `falls_overlay.gd` (the partner's
-speech pill, the fall tag, the belay card). Test: `tests/climb_v2_falls_test`.
-Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
+speech pill, the fall card, the belay card, the high point mark),
+`fall_reasons.gd` (why you fell and what to try), `fall_clock.gd` (when things
+happen in a fall on screen), `fall_edge.gd` (the dark, beating edges and the
+air rushing past). Tests: `tests/climb_v2_falls_test` (rules) and
+`tests/climb_v2_fall_show_test` (what the screen plays). Shot:
+`tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`); a fall frame
+by frame: `tools/shots/climb_v2_fall_film.tscn`.
 
 - **Risk** (`risk`, pure): named causes (feet, strain, hold, pump, wet,
   sequence, dyno). Pump multiplies the base. Under 0.08 a move is solid and
   never fails; pumped out always fails. `top_cause()` names the biggest.
 - **The meter** (`falls_now`): risky moves fill a hidden meter; you come off
   when it passes a threshold drawn after each fall (no streaks of bad luck).
-  Solid moves calm it.
+  Solid moves and shaking out calm it.
+- **Fair warning** (`EDGE_FROM`, `SURE_RISK`): you never fall out of nowhere.
+  The first time the meter gets close, a foot or hand slips and you catch it
+  (`near_slip` on the bus, the partner says so, the view's edges go dark).
+  Until you calm down, any risky move can take you off. Only a move already
+  shown at 0.6 or worse skips the slip. The aim ring counts risk too: amber
+  from 0.12, orange from 0.35 or while on edge, with a word for what may go
+  (`warning_word`).
+- **Why you fell** (`FallReasons`): the card stays up while you hang and says
+  the cause, what to try, how far, and what each piece did and why.
+- **One clock** (`FallClock`): the rules settle a fall at once; the drawn
+  climber, camera, sounds, rumble, card and partner all play it back on the
+  same times (peel, air, a check at each piece that rips, the catch). Change
+  a time there, never in one view. Space can't cut a fall short.
 - **Pieces** (`resolve`): severity from fall factor, drop, catch (belay device
   = soft) and sideways pull; a piece holds if its quality clears severity by
   0.1, pops if it misses by 0.1, and in between it's a weighted coin. Bolts and
@@ -39,7 +57,10 @@ Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
   catch just off the ground (the partner takes in). Other routes can deck;
   the climb still goes on.
 - **Fall phase**: Space back on, V hang and shake out (repeatable, costs
-  minutes), E eat, Esc twice lower off.
+  minutes), E eat, R pull up the rope to the piece that held (from 1.2 m
+  below it; a little pump, gas and time, `PULL_*`), Esc twice lower off.
+- **High point**: the best spot you've fallen from on this pitch is marked on
+  the rock (`note.high`) until you climb past it.
 - **Fear** (effort's runout fear): a "fear" cause, 0.22·fear² (less with
   good feet) plus 0.06 a metre past full fear. Coming off boxed while scared,
   the partner names fear as the cause.
@@ -51,5 +72,6 @@ Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
   marginal, a prayer, stuck, popped, held a fall), full lines for the worst,
   best and any that took a fall; minutes to clean (stuck ones take longer).
 - Scratch state is plain data in `session.note(&"falls")`.
-- Contract wishes for thread 1 (additive): `V2Fall.cause` and
-  `V2Fall.unclipped`, so other threads needn't read falls' notes.
+- Contract additions: `V2Fall.cause`, `hand`, `hold_id`, `pop_shares`, and the
+  events `near_slip(cause, hand)` and `pulled_up(piece_id)`. Still wished for:
+  `V2Fall.unclipped`.

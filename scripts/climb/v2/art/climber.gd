@@ -53,6 +53,12 @@ var _pose_key := 0
 var _last_move: V2Move
 var _held_item := ""
 var _active_fall: V2Fall
+## Pieces about to rip in the fall being drawn: {at, pos, id}. The rope still
+## runs through them until then.
+var _rips: Array[Dictionary] = []
+## Ripped, on their way down the rope to you (seconds it takes).
+var _flying: Array[Dictionary] = []
+const FLY_S := 0.55
 var _light_tint := Color.WHITE
 var _shadow_offset := SHADOW_OFFSET
 var _rack_cache := {"cams": [], "draws": 0, "nuts": 0, "slings": 0}
@@ -162,6 +168,9 @@ func bind(p_session: ClimbSession) -> void:
 	bus.piece_popped.connect(_on_piece_popped)
 	bus.piece_cleaned.connect(_on_piece_cleaned)
 	bus.fall_started.connect(_on_fall_started)
+	bus.near_slip.connect(motion.near_slip)
+	bus.pulled_up.connect(_on_pulled_up)
+	bus.phase_changed.connect(_on_phase_changed)
 	bus.crux_sent.connect(_on_crux_sent)
 	if bus.has_signal(&"special_step"):
 		bus.special_step.connect(_on_special_step)
@@ -476,6 +485,14 @@ func _step(delta: float) -> void:
 			_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	elif _ghost_bake:
 		_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	for r: Dictionary in _rips.duplicate():
+		if motion.time >= float(r.at):
+			_rips.erase(r)
+			r["side"] = 1.0 if _flying.size() % 2 == 0 else -1.0
+			_flying.append(r)
+			_fx.add(px(r.pos), "dust", 1.4)
+	if not _flying.is_empty():
+		_flying = _flying.filter(func(r: Dictionary) -> bool: return motion.time - float(r.at) < FLY_S)
 	for f: Dictionary in motion.fx:
 		_fx.add(px(f.pos), str(f.kind), float(f.size))
 		if f.has("limb") and f.kind == "chalk":
@@ -619,6 +636,27 @@ func _draw() -> void:
 	if session == null or session.wall == null or rig.tip.is_empty():
 		return
 	_draw_rope()
+	_draw_ripping()
+
+
+## Pieces in a fall that are about to go, then flying out and down the rope to
+## the knot.
+func _draw_ripping() -> void:
+	var tie := px(rig.hip + Vector2(0, 0.1))
+	for r in _rips:
+		_draw_piece(px(r.pos), _item_color(str(r.gear)))
+	for r in _flying:
+		var s := clampf((motion.time - float(r.at)) / FLY_S, 0.0, 1.0)
+		var from := px(r.pos)
+		var out := Vector2(sin(s * PI) * 16.0 * float(r.side), -10.0 * sin(minf(s * 2.0, 1.0) * PI))
+		_draw_piece(from.lerp(tie, s * s) + out, _item_color(str(r.gear)))
+
+
+func _draw_piece(at: Vector2, color: Color) -> void:
+	draw_line(at, at + Vector2(0, 7), Color(0.1, 0.1, 0.13), 3.0)
+	draw_line(at, at + Vector2(0, 7), Color(0.72, 0.74, 0.78), 1.0)
+	draw_circle(at, 3.6, Color(0.1, 0.1, 0.13))
+	draw_circle(at, 2.6, color)
 
 
 ## The rope from the belay, through every clipped piece's draw, to the knot at
@@ -640,6 +678,10 @@ func _draw_rope() -> void:
 			continue
 		pts.append(p.pos - Vector2(0, p.sling_m))
 		extra.append(0.004 if hanging else (0.025 if extra.is_empty() else 0.012))
+	var air := motion.in_the_air()
+	for i in range(_rips.size() - 1, -1, -1):
+		pts.append(_rips[i].pos)
+		extra.append(0.012)
 	var tie := rig.hip + Vector2(0, 0.1)
 	var rope_hand := _rope_hand()
 	var slack := maxf(session.rope.slack_m, 0.0)
@@ -650,7 +692,7 @@ func _draw_rope() -> void:
 		extra.append(maxf(slack, 0.12))
 	else:
 		pts.append(tie)
-		extra.append(0.004 if hanging else slack + 0.06)
+		extra.append(0.25 if air else (0.004 if hanging else slack + 0.06))
 	var line := PackedVector2Array()
 	for i in pts.size() - 1:
 		var seg := _sag(pts[i], pts[i + 1], extra[i] * maxf(_rope_k, 0.0), i == pts.size() - 2)
@@ -695,6 +737,8 @@ func _sag(a: Vector2, b: Vector2, extra: float, last: bool) -> PackedVector2Arra
 
 func _on_pitch_started(_pitch: int) -> void:
 	_active_fall = null
+	_rips.clear()
+	_flying.clear()
 	_held_item = ""
 	_rack_dirty = true
 	if session.pose:
@@ -812,10 +856,30 @@ func _on_piece_cancelled(_item_id: String) -> void:
 	_rack_dirty = true
 
 
+## Dust where a piece rips, when the rope reaches it.
 func _on_piece_popped(piece_id: String) -> void:
 	var p := session.piece(piece_id) if session else null
-	if p:
+	if p == null:
+		return
+	var i := _active_fall.popped.find(piece_id) if _active_fall else -1
+	var times := FallClock.pop_times(_active_fall) if i >= 0 else ([] as Array[float])
+	if i >= 0 and i < times.size():
+		_rips.append({"at": motion.time + times[i], "pos": p.pos, "gear": p.gear_id})
+	else:
 		_fx.add(px(p.pos), "dust", 0.9)
+
+
+## Up the rope: the pose is already there, so the drawing climbs to it.
+func _on_pulled_up(_piece_id: String) -> void:
+	_pose_key = _key(session.pose)
+	motion.haul_to(session.pose)
+
+
+## Getting back on ends a fall still swinging.
+func _on_phase_changed(from: StringName, to: StringName) -> void:
+	if from == &"fall" and to != &"fall":
+		motion.cut_fall()
+		_pose_key = 0
 
 
 func _on_piece_cleaned(_piece_id: String, _grade: String) -> void:

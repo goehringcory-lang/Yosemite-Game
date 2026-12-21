@@ -50,6 +50,13 @@ const LINES := {
 		"You're climbing smooth today.",
 		"Nice and steady. That's the way.",
 	],
+	# --- you slipped and caught it: the warning before a fall
+	&"slip": [
+		"Whoa! Nice save. Settle down before the next one.",
+		"That was close! Shake out if you can.",
+		"You're slipping. Find something solid.",
+	],
+	&"past_it": ["That's past it! Keep going.", "New high point!", "That's where you came off. Not this time."],
 	# --- the catch
 	&"caught": ["Got you!", "Gotcha.", "I've got you. Hang there."],
 	&"caught_big": [

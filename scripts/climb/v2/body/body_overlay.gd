@@ -66,8 +66,13 @@ static func tone(move: V2Move, session: ClimbSession = null) -> Color:
 	if session and session.sys and session.sys.effort and session.sys.effort.has_method("will_fail") \
 			and bool(session.sys.effort.call("will_fail", move)):
 		return CANT
-	if move.strain >= BodyTuning.STRAIN_BREAKING:
+	# The chance of coming off counts too, whatever it comes from: a fall must
+	# never come out of a calm white ring.
+	var edge := session != null and session.sys != null and session.sys.falls is ClimbFalls and (session.sys.falls as ClimbFalls).on_edge()
+	if move.strain >= BodyTuning.STRAIN_BREAKING or move.risk >= FallsTuning.SHOW_BIG_RISK or (edge and move.risk > 0.0):
 		return BREAKING
+	if move.risk >= FallsTuning.SHOW_RISK:
+		return STRAINED
 	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM:
 		return STRAINED
 	if move.crux_id != "" and not move.in_sequence:
@@ -143,6 +148,9 @@ func _draw() -> void:
 		elif move:
 			label = ", ".join(ClimbBody.technique_words(move).slice(0, 2))
 			sub = ClimbBody.footing_word(move)
+			var going := (s.sys.falls as ClimbFalls).warning_word(move) if s.sys.falls is ClimbFalls else ""
+			if going != "":
+				sub = going if sub == "" else "%s, %s" % [sub, going]
 		if label != "" or sub != "":
 			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if (font and label != "") else 0.0
 			var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (font and sub != "") else 0.0
