@@ -74,25 +74,42 @@ func _drag_bar(at: Vector2, drag: float) -> void:
 		draw_rect(Rect2(at + Vector2(i * 9, 0), Vector2(7, 8)), c)
 
 
+## The strip's size at the chosen Text size.
+static func strip_size() -> Vector2:
+	return Vector2(UiText.px(216.0), UiText.px(19.0) * 2.0 + 12.0)
+
+
+## While climbing: how far you'd drop if you came off now, first and biggest,
+## then what's holding you and how hard the rope drags.
 func _draw_strip(s: ClimbSession) -> void:
-	var rect := Rect2(size.x - W - 12, size.y - 82, W, 50)
-	_panel(rect)
-	var o := rect.position + Vector2(10, 18)
+	var box := strip_size()
+	var rect := Rect2(size - box - Vector2(10, ClimbInk.foot()), box)
+	ClimbInk.draw_card(self, rect)
+	var row := UiText.px(19.0)
+	var o := rect.position + Vector2(10, 6.0 + roundf((row - _font().get_height(ClimbInk.BODY)) * 0.5) + _font().get_ascent(ClimbInk.BODY))
+	var wide := box.x - 20.0
+	var below := o + Vector2(0, row)
 	if rope.is_top_rope():
-		_text(o, "Rope", DIM, 12)
-		_text(o + Vector2(40, 0), "On top-rope", GOOD, 12, W - 60)
-		_text(o + Vector2(0, 20), "Anchored above · tight belay", DIM, 12, W - 20)
+		_text(o, "On top-rope", ClimbInk.GOOD, ClimbInk.BODY, wide)
+		_text(below, "Anchored above, tight belay", ClimbInk.DIM, ClimbInk.SMALL, wide)
 		return
-	_text(o, "Rope", DIM, 12)
-	_text(o + Vector2(40, 0), "%d clipped" % rope.chain().size(), INK, 12)
-	_text(o + Vector2(130, 0), "drag", DIM, 12)
-	_drag_bar(o + Vector2(164, -8), s.rope.drag)
 	var f := rope.fall_preview()
 	var by := s.piece(f.caught_by)
-	var line := "Fall: %.1f m" % f.drop_m
-	line += " onto %s" % _name(by).to_lower() if by else " onto belay"
 	var warn: bool = not (f.rolls as PackedStringArray).is_empty()
-	_text(o + Vector2(0, 20), line + ("  (back-clipped!)" if warn else ""), WARN if warn else INK, 12, W - 20)
+	var fall := "Fall %.1f m" % f.drop_m
+	_text(o, fall, ClimbInk.BAD if warn else ClimbInk.TEXT, ClimbInk.LEAD, wide)
+	var used := _font().get_string_size(fall, HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.LEAD).x + 7.0
+	var onto := "back-clipped!" if warn else ("onto " + _name(by).to_lower() if by else "onto the belay")
+	_text(o + Vector2(used, 0), onto, ClimbInk.BAD if warn else ClimbInk.DIM, ClimbInk.SMALL, wide - used)
+	_text(below, "%d clipped" % rope.chain().size(), ClimbInk.TEXT, ClimbInk.SMALL, wide)
+	var pips := rect.end.x - 10.0 - 5 * 9.0
+	var word := _font().get_string_size("drag", HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.SMALL).x
+	_text(Vector2(pips - 6.0 - word, below.y), "drag", ClimbInk.DIM, ClimbInk.SMALL)
+	for i in 5:
+		var on := s.rope.drag > (i + 0.5) / 5.0
+		var pip := Rect2(pips + i * 9.0, below.y - 9.0, 7, 9)
+		draw_rect(pip, ClimbInk.OUTLINE)
+		draw_rect(pip.grow(-1.0), (ClimbInk.PUMP_HIGH if i >= 3 else ClimbInk.ROPE) if on else ClimbInk.WELL)
 
 
 func _draw_clip(s: ClimbSession) -> void:

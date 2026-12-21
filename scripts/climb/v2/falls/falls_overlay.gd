@@ -12,9 +12,9 @@ const NAME := Color("f0c060")
 const DIM := Color("b8ab90")
 ## Grade word -> colour on the belay card.
 const GRADE_COLORS := {
-	"bomber": Color("9ad28a"), "held": Color("9ad28a"), "good": Color("cfe0a0"),
-	"walked": Color("e8c070"), "tipped": Color("e8a060"), "marginal": Color("e89060"),
-	"prayer": Color("e07060"), "popped": Color("e07060"), "stuck": Color("90b8e0"),
+	"bomber": ClimbInk.GOOD, "held": ClimbInk.GOOD, "good": ClimbInk.GOOD,
+	"walked": ClimbInk.WARN, "tipped": ClimbInk.WARN, "marginal": ClimbInk.WARN,
+	"prayer": ClimbInk.BAD, "popped": ClimbInk.BAD, "stuck": ClimbInk.BLUE,
 }
 const GRADE_WORDS := {
 	"bomber": "bomber", "held": "held a fall", "good": "good", "walked": "walked",
@@ -27,7 +27,7 @@ const LINE_PER_CHAR := 0.045
 const QUEUE_MAX := 5
 ## The widest a line gets before it wraps, pixels: with the face beside it
 ## the pill ends short of the climber, who stands about 350 across.
-const LINE_WIDTH := 236.0
+const LINE_WIDTH := 260.0
 ## The partner's face on the pill, pixels, and how often it changes shape
 ## while they talk (their mouth moves for the first part of a line).
 const FACE := 40.0
@@ -71,12 +71,15 @@ func _ready() -> void:
 	var size_now := get_viewport().get_visible_rect().size if get_viewport() else Vector2(960, 540)
 	size = size_now
 	# The speech pill, anchored bottom-left growing upward (x = 12..330).
-	_bubble.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/prompt_pill.png", 4.0, 10.0, 6.0))
+	_bubble.add_theme_stylebox_override("panel", ClimbInk.card(9.0, 6.0))
+	UiInk.on_paper(_bubble)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	_who.add_theme_color_override("font_color", NAME)
+	_who.add_theme_color_override("font_color", ClimbInk.HEADING)
+	_who.add_theme_font_size_override("font_size", ClimbInk.BODY)
 	_who.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_line.add_theme_color_override("font_color", TEXT)
+	_line.add_theme_color_override("font_color", ClimbInk.TEXT)
+	_line.add_theme_font_size_override("font_size", ClimbInk.BODY)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.custom_minimum_size = Vector2(LINE_WIDTH, 0)
 	for r: TextureRect in [_face_back, _face]:
@@ -108,13 +111,15 @@ func _ready() -> void:
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tag)
 	# The belay card, right side.
-	_card.add_theme_stylebox_override("panel", MenuInput.nine_slice("res://assets/ui/dark/card.png", 5.0, 14.0, 10.0))
+	_card.add_theme_stylebox_override("panel", ClimbInk.card(14.0, 10.0))
+	UiInk.on_paper(_card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
 	_card_rows.add_theme_constant_override("separation", 2)
-	_card_title.add_theme_color_override("font_color", NAME)
-	_card_foot.add_theme_color_override("font_color", DIM)
-	_card_foot.add_theme_font_size_override("font_size", 12)
+	_card_title.add_theme_color_override("font_color", ClimbInk.HEADING)
+	_card_title.add_theme_font_size_override("font_size", ClimbInk.LEAD)
+	_card_foot.add_theme_color_override("font_color", ClimbInk.DIM)
+	_card_foot.add_theme_font_size_override("font_size", ClimbInk.SMALL)
 	col.add_child(_card_title)
 	col.add_child(_card_rows)
 	col.add_child(_card_foot)
@@ -144,16 +149,20 @@ func _process(delta: float) -> void:
 		_tag.modulate.a = maxf(0.0, _tag.modulate.a - delta * 2.0)
 
 
+## The words sit just above the pump and energy card, which has the corner.
 func _bubble_bottom() -> float:
 	var h := size.y if size.y > 0.0 else 540.0
-	if session and session.phase == &"place":
-		return h - 106.0
-	return h - 32.0
+	var foot := h - ClimbInk.foot()
+	if session and session.phase == &"place" and UiText.big():
+		foot -= 68.0
+	if session and not session.phase in ClimbVitals.PHASES:
+		return foot
+	return foot - ClimbVitals.card_size().y - 4.0
 
 
 func _place_bubble() -> void:
 	var bh := maxf(_bubble.size.y, _bubble.get_combined_minimum_size().y)
-	_bubble.position = Vector2(12.0, _bubble_bottom() - bh)
+	_bubble.position = Vector2(10.0, _bubble_bottom() - bh)
 
 
 ## The name shown on the pill.
@@ -276,8 +285,8 @@ func _fill_card() -> void:
 	if report.is_empty():
 		var none := Label.new()
 		none.text = "Nothing to clean: all fixed gear."
-		none.add_theme_color_override("font_color", DIM)
-		none.add_theme_font_size_override("font_size", 13)
+		none.add_theme_color_override("font_color", ClimbInk.DIM)
+		none.add_theme_font_size_override("font_size", ClimbInk.BODY)
 		_card_rows.add_child(none)
 	var overflow := report.size() > MAX_CARD_ROWS
 	var show_count := MAX_CARD_ROWS - 1 if overflow else report.size()
@@ -286,22 +295,22 @@ func _fill_card() -> void:
 		var row := HBoxContainer.new()
 		var nm := Label.new()
 		nm.text = str(r.get("name", "?"))
-		nm.add_theme_color_override("font_color", TEXT)
-		nm.add_theme_font_size_override("font_size", 13)
+		nm.add_theme_color_override("font_color", ClimbInk.TEXT)
+		nm.add_theme_font_size_override("font_size", ClimbInk.BODY)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var grade := Label.new()
 		var g := str(r.get("grade", ""))
 		grade.text = GRADE_WORDS.get(g, g)
-		grade.add_theme_color_override("font_color", GRADE_COLORS.get(g, TEXT))
-		grade.add_theme_font_size_override("font_size", 13)
+		grade.add_theme_color_override("font_color", GRADE_COLORS.get(g, ClimbInk.TEXT))
+		grade.add_theme_font_size_override("font_size", ClimbInk.BODY)
 		row.add_child(nm)
 		row.add_child(grade)
 		_card_rows.add_child(row)
 	if overflow:
 		var more := Label.new()
 		more.text = "+%d more pieces" % (report.size() - show_count)
-		more.add_theme_color_override("font_color", DIM)
-		more.add_theme_font_size_override("font_size", 12)
+		more.add_theme_color_override("font_color", ClimbInk.DIM)
+		more.add_theme_font_size_override("font_size", ClimbInk.SMALL)
 		_card_rows.add_child(more)
 	_card_foot.text = "%d min to follow and clean" % minutes if minutes > 0 else "Rest up, eat, then climb on"
 	_card.reset_size()
