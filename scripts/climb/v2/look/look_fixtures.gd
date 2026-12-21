@@ -59,7 +59,7 @@ func _ground(w: V2Wall) -> void:
 	if _ground_of != w:
 		_ground_of = w
 		var kind := str(ClimbProfiles.get_profile(w.route_id).get("ground", "")) if w.route_id != "" else ""
-		var g := LookGround.paint(w, LookWallPaint.area(w), w.size.x + T.MARGIN_RIGHT, kind)
+		var g := LookGround.paint(w, LookWallPaint.area(w), w.size.x + T.MARGIN_RIGHT, kind, session.route != null and session.route.boulder)
 		_ground_tex = ImageTexture.create_from_image(g.image)
 		_ground_at = _px(g.at)
 	draw_texture(_ground_tex, _ground_at)

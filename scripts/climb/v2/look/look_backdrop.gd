@@ -37,6 +37,7 @@ var _painted_band := -1
 var _task := -1
 var _built := {}
 var _season := VistaArt.SUMMER
+var _boulder := false
 var _time := 0.0
 
 
@@ -56,8 +57,10 @@ static func _light_band(h: float) -> int:
 
 
 ## Starts painting for [param route_id] at [param p_hour] in [param season]
-## (GameClock.Season).
-func setup(route_id: String, p_hour: float, season := VistaArt.SUMMER) -> void:
+## (GameClock.Season). [param boulder] stands you on the forest floor
+## (LookWoods) instead of on a cliff above the Valley.
+func setup(route_id: String, p_hour: float, season := VistaArt.SUMMER, boulder := false) -> void:
+	_boulder = boulder
 	_profile = ClimbProfiles.get_profile(route_id) if route_id != "" else {}
 	_seed = hash(route_id)
 	_season = season
@@ -94,15 +97,16 @@ func _paint(with_land: bool) -> void:
 	profile["rich"] = true
 	var seed_value := _seed
 	var sun := sun_spot(hour)
+	var woods := _boulder
 	var built := {}
 	_built = built
 	_task = WorkerThreadPool.add_task(func() -> void:
 		built["sky"] = VistaArt.sky(pal, 480, SKY_H, sun, Vector2i(410, 46 - SKY_TOP), 0.25, seed_value, 0)
 		if not with_land:
 			return
-		var land := ClimbLandscape.build(profile, pal, seed_value, ClimbLandscape.SCREEN.x, true)
+		var painted: Array[Dictionary] = LookWoods.build(pal, seed_value) if woods else ClimbLandscape.build(profile, pal, seed_value, ClimbLandscape.SCREEN.x, true).layers
 		var layers: Array = []
-		for layer: Dictionary in land.layers:
+		for layer: Dictionary in painted:
 			var entry := layer.duplicate()
 			var im: Image = layer.image
 			entry["size"] = Vector2(im.get_size())

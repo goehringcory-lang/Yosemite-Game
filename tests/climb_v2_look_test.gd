@@ -28,6 +28,7 @@ func _ready() -> void:
 	test_registry()
 	test_paint()
 	test_hold_kinds()
+	test_boulder()
 	test_camera()
 	test_light()
 	test_sound()
@@ -163,6 +164,35 @@ func test_hold_kinds() -> void:
 					if bare.get_pixel(x, y).r < 0.15:
 						deep += 1
 			check(deep > 20, "crevasses open beside the line")
+
+
+## A boulder problem stands in the woods and has a top; a cliff does neither.
+func test_boulder() -> void:
+	for id: String in ["midnight_lightning", "nutcracker"]:
+		var route := load("res://data/routes/%s.tres" % id) as RouteData
+		var wall := (ClimbSystems.make(&"wall") as WallSource).build_pitch(route, 0, 1)
+		var s := _session(wall)
+		s.route = route
+		s.route_id = id
+		s.sys = ClimbSystemSet.new()
+		var world := Node2D.new()
+		add_child(world)
+		var look := ClimbLookLive.new()
+		world.add_child(look)
+		look.bind(s, world, Vector2(960, 540))
+		look.show_wall(wall)
+		look.backdrop.finish_painting()
+		var crown := float(look._material.get_shader_parameter("crown"))
+		if route.boulder:
+			var top := 0.0
+			for h in wall.holds:
+				top = maxf(top, h.pos.y)
+			check(crown > 0.0 and crown < LookWallPaint.to_px(Vector2(0, top), look.paint.rect).y, "the boulder's top is just over its last hold")
+			check(look.backdrop._layers.size() == 3, "and the woods stand behind it")
+		else:
+			check(crown < 0.0, "a cliff carries on up")
+			check(look.backdrop._layers.size() == 5, "with the valley behind it")
+		world.queue_free()
 
 
 func _session(w: V2Wall) -> ClimbSession:

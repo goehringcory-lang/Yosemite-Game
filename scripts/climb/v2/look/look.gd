@@ -56,7 +56,7 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	backdrop.name = "Backdrop"
 	backdrop.screen_size = screen_size
 	add_child(backdrop)
-	backdrop.setup(session.route_id, hour(), int(clock.season) if clock else VistaArt.SUMMER)
+	backdrop.setup(session.route_id, hour(), int(clock.season) if clock else VistaArt.SUMMER, _on_boulder())
 	wall_sprite.name = "Wall"
 	wall_sprite.centered = false
 	wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -162,6 +162,11 @@ func show_wall(wall: V2Wall) -> void:
 	_apply_camera()
 
 
+## A boulder problem: a lone rock on the forest floor, with a top.
+func _on_boulder() -> bool:
+	return session != null and session.route != null and session.route.boulder
+
+
 ## What sort of stone this pitch is, for the shader: polished slabs peel in
 ## broad smooth sheets, steep walls are broken and streaked, Cathedral Peak's
 ## granite is studded with crystals, and a glacier isn't stone at all.
@@ -174,6 +179,15 @@ func _rock_character(wall: V2Wall) -> void:
 	_material.set_shader_parameter("plate_relief", 0.7 if smooth or ice else 1.0)
 	_material.set_shader_parameter("chip_relief", 0.45 if smooth else 1.0)
 	_material.set_shader_parameter("stain_amount", 0.75 if smooth else 1.0)
+	# A boulder rounds off just over its last holds; a cliff carries on up.
+	var crown := -99999.0
+	if _on_boulder():
+		var last := wall.top.y
+		for h in wall.holds:
+			last = maxf(last, h.pos.y)
+		crown = LookWallPaint.to_px(Vector2(0, last + 0.35), paint.rect).y
+	_material.set_shader_parameter("crown", crown)
+	_material.set_shader_parameter("crown_x", LookWallPaint.to_px(wall.top, paint.rect).x)
 	_material.set_shader_parameter("dike", 1.0 if wall.style == &"dike" else 0.0)
 
 

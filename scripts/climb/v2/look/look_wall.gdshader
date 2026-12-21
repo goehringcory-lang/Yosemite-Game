@@ -32,6 +32,10 @@ uniform float chip_relief = 1.0;
 uniform float stain_amount = 1.0;
 // 1 on a dike pitch: edge_tex carries the dike's line
 uniform float dike = 0.0;
+// a boulder's rounded top: its highest row and the column it's over (pixels);
+// far above the picture on a cliff
+uniform float crown = -99999.0;
+uniform float crown_x = 0.0;
 // The rock's ramp for this hour, dark to light (ClimbRock.colors(...).ramp).
 uniform vec3 ramp[24];
 uniform int ramp_count = 20;
@@ -83,6 +87,12 @@ void fragment() {
 	vec4 edge = texture(edge_tex, vec2(0.5, uv.y));
 	// Past the arete: sky (the backdrop shows through).
 	if (px.x >= edge.g) {
+		discard;
+	}
+	// A boulder's top rounds off to either side, in blunt steps.
+	float over = (floor(px.x / 26.0) + 0.5) * 26.0 - crown_x;
+	float brow = crown + over * over * 0.00034 + hash(vec2(floor(px.x / 26.0), 9.0)) * 7.0;
+	if (px.y < brow) {
 		discard;
 	}
 	ivec2 bp = ivec2(px / block) & ivec2(3);
@@ -142,6 +152,9 @@ void fragment() {
 	float side_lit = sun_travel.x < -0.12 ? 0.1 : -0.26;
 	level += side * side_lit * (1.0 - night * 0.5);
 	level += (1.0 - side) * step(edge.r - 2.0 * block, px.x) * 0.16 * (1.0 - night);
+
+	// Sun along the brow of a boulder.
+	level += step(px.y, brow + 5.0) * 0.2 * (1.0 - night);
 
 	// A dike: a paler band standing a little proud, finer grained.
 	float on_dike = 0.0;
