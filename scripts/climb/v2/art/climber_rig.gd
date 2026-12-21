@@ -52,6 +52,9 @@ var hunch := 0.0
 ## Extra joint offsets (tremor, chicken wings): lh, rh, lf, rf -> Vector2
 ## added to the elbow or knee after solving.
 var joint_push := {}
+## lh, rh -> metres from the hold down to the hand, when the hand holds an ice
+## axe whose pick is on the hold (0: the hand itself is).
+var tool := {&"lh": 0.0, &"rh": 0.0}
 ## Leans the torso back from upright, radians (a fall's peel, a hang).
 var torso_tilt := 0.0
 
@@ -80,6 +83,12 @@ func _init() -> void:
 		ends[l] = Vector2.ZERO
 		bend[l] = 1.0
 		joint_push[l] = Vector2.ZERO
+
+
+## Where limb [param l] itself goes: its contact, or for a hand on an ice axe,
+## down the shaft from it.
+func grip(l: StringName) -> Vector2:
+	return (ends[l] as Vector2) - Vector2(0, float(tool.get(l, 0.0)))
 
 
 ## A rig for [param pose] as it is, with the bends it wants (the ghost and
@@ -122,7 +131,7 @@ static func settle_free(pose: V2Pose, at: Dictionary) -> Dictionary:
 func bend_wanted(l: StringName, tags: PackedStringArray) -> float:
 	var side: float = SIDE[l]
 	var root := _root_guess(l)
-	var target: Vector2 = ends[l]
+	var target := grip(l)
 	var pole: Vector2
 	if l == &"lh" or l == &"rh":
 		if target.y < root.y - 0.15 and not tags.has("hang"):
@@ -151,8 +160,8 @@ func _root_guess(l: StringName) -> Vector2:
 
 ## Works out every joint from the inputs.
 func solve() -> void:
-	var hl: Vector2 = ends[&"lh"]
-	var hr: Vector2 = ends[&"rh"]
+	var hl := grip(&"lh")
+	var hr := grip(&"rh")
 	# The torso leans toward the hands, more when they're far to one side
 	# (a layback or a long sidepull), never past ~35 degrees.
 	var reach_to := (hl + hr) * 0.5 - hip
@@ -171,9 +180,9 @@ func solve() -> void:
 	# Let the chest come to a hand that's out of reach.
 	for hand: StringName in [&"lh", &"rh"]:
 		var sh: Vector2 = chest + across * float(SIDE[hand]) * SHOULDER_HALF
-		var short: float = (ends[hand] as Vector2).distance_to(sh) - ClimbV2.ARM_M * 0.98
+		var short: float = grip(hand).distance_to(sh) - ClimbV2.ARM_M * 0.98
 		# Eased in and out, so the shoulder follows the hand without a tug.
-		chest += ((ends[hand] as Vector2) - sh).normalized() * (CHEST_GIVE - _soft_over(CHEST_GIVE - _soft_over(short)))
+		chest += (grip(hand) - sh).normalized() * (CHEST_GIVE - _soft_over(CHEST_GIVE - _soft_over(short)))
 	up = (chest - hip).normalized() if chest.distance_to(hip) > 0.01 else WALL_UP
 	across = Vector2(up.y, -up.x)
 	var wide := 1.0 - 0.32 * absf(twist)
@@ -194,7 +203,7 @@ func solve() -> void:
 	for l in V2Pose.LIMBS:
 		var root := _root(l)
 		var lengths := _lengths(l)
-		var solved := two_bone(root, ends[l], lengths.x, lengths.y, bend[l], Vector2(float(SIDE[l]), -0.35 if l == &"lh" or l == &"rh" else 0.25).normalized())
+		var solved := two_bone(root, grip(l), lengths.x, lengths.y, bend[l], Vector2(float(SIDE[l]), -0.35 if l == &"lh" or l == &"rh" else 0.25).normalized())
 		joint[l] = solved[0] + joint_push[l]
 		tip[l] = solved[1]
 
@@ -269,7 +278,7 @@ static func two_bone(a: Vector2, t: Vector2, l1: float, l2: float, side: float, 
 ## metres (for tests).
 func contacts_met(tolerance := 0.002) -> bool:
 	for l in V2Pose.LIMBS:
-		if (tip[l] as Vector2).distance_to(ends[l]) > tolerance:
+		if (tip[l] as Vector2).distance_to(grip(l)) > tolerance:
 			return false
 	return true
 

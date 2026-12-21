@@ -962,7 +962,7 @@ func _keep_contacts(rig: ClimberRig) -> void:
 	for i in 3:
 		var pull := Vector2.ZERO
 		for l in V2Pose.LIMBS:
-			var short: Vector2 = (rig.ends[l] as Vector2) - (rig.tip[l] as Vector2)
+			var short: Vector2 = rig.grip(l) - (rig.tip[l] as Vector2)
 			pull += short * smoothstep(0.0, 1.0, float(_planted[l]))
 		if pull.length() < 0.001:
 			return

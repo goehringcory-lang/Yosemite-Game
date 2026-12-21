@@ -29,6 +29,7 @@ func _ready() -> void:
 	test_moves_stay_smooth()
 	test_hips_wait_for_feet()
 	test_level_hips()
+	test_ice_axe_keeps_hips()
 	test_flow_between_moves()
 	test_determinism()
 	test_fall()
@@ -260,6 +261,19 @@ func test_hips_wait_for_feet() -> void:
 				var joint := m.hip + Vector2(float(ClimberRig.SIDE[f]) * ClimberRig.HIP_HALF, -0.04)
 				stretched = maxf(stretched, joint.distance_to(m.ends[f]))
 	check(stretched < ClimbV2.LEG_M * ClimberRig.STRETCH + 0.02, "the hips only rise as far as the feet let them (longest leg %.2f m)" % stretched)
+
+
+## A hand on an ice axe hangs below its hold: that is not a missed hold, so the
+## hips must not be dragged up to close the gap.
+func test_ice_axe_keeps_hips() -> void:
+	var m := ClimberMotion.new()
+	m.snap(ClimberPoses.pose("rest on jugs"))
+	var bare := ClimberRig.new()
+	m.apply(bare)
+	var axes := ClimberRig.new()
+	axes.tool = {&"lh": 0.3, &"rh": 0.3}
+	m.apply(axes)
+	check(axes.contacts_met(0.002) and axes.hip.distance_to(bare.hip) < 0.01, "hands on ice axes hang below the hold without dragging the hips up")
 
 
 ## The two hip joints sit side by side, level under the torso.
