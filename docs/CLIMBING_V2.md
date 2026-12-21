@@ -45,7 +45,7 @@ Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for y
 `LookCamera` (`look/look_camera.gd`, numbers in `look_tuning.gd`) has one place to look per phase and gets there on a critically damped spring, so a new target mid-glide never jerks it. `look.gd` feeds it; nothing else moves the world node.
 
 - **Climbing:** close, with more rock above you than below, leaning toward the aimed hold. A good rest pulls back once to show the height.
-- **Look up:** hold the camera key (F) or push the right stick to pull back and look up or down the pitch; the arrows scan while F is held. It costs no time or pump.
+- **Look up:** hold the camera key (F), or the right stick pressed in, to pull back and look up the pitch; the aim keys scan while it is held. It costs no time or pump.
 - **Falls:** the view hangs back, chases the *drawn* climber (`ClimberMotion.hip`), and settles on you and the piece that held. `fall_catch_delay` must match the peel and freefall in `ClimberMotion.start_fall`.
 - **Belay:** the anchor first, then back to show the pitch below you.
 - **Cuts:** `LookDissolve` fades the last frame out over a new pitch and the summit.

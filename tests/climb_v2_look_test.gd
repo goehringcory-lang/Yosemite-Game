@@ -453,6 +453,15 @@ func test_live_views() -> void:
 	screen._unhandled_input(key)
 	frames.call(180)
 	check(not look.looking() and look.camera.zoom == T.ZOOM_CLOSE, "letting go comes back in")
+	var click := InputEventJoypadButton.new()
+	click.button_index = JOY_BUTTON_RIGHT_STICK
+	click.pressed = true
+	screen._unhandled_input(click)
+	check(look.looking(), "pressing the right stick in looks up too")
+	click.pressed = false
+	screen._unhandled_input(click)
+	frames.call(180)
+	check(not look.looking() and look.camera.zoom == T.ZOOM_CLOSE, "and letting it go comes back")
 	var motion := (screen.climber as ClimberArt).motion
 	var from := motion.hip.y
 	var fall := screen.director.take_fall()

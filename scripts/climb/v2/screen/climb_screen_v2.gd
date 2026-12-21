@@ -83,7 +83,6 @@ const REASONS := {
 var _hud_dirty := true
 var _last_minutes := -1
 var _last_mouse_aim := ""
-var _stick_looking := false
 
 var _route_panel: PanelContainer
 var _route_label: Label
@@ -286,8 +285,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Looking along the pitch from the wall, to plan or to see how far up you
-## are: hold the camera key (the arrows then scan), or push the right stick
-## up or down. The pad's camera button clips the rope here, so it doesn't count.
+## are: hold the camera key, or press the right stick in (the aim keys then scan).
+## The pad's camera button clips the rope here, so it doesn't count.
 func _handle_look(event: InputEvent) -> bool:
 	if look == null or not look.has_method("look_toward"):
 		return false
@@ -295,14 +294,9 @@ func _handle_look(event: InputEvent) -> bool:
 		if not (event as InputEventKey).echo:
 			look.look_toward(1.0 if event.is_pressed() else 0.0)
 		return true
-	var stick := event as InputEventJoypadMotion
-	if stick and stick.axis == JOY_AXIS_RIGHT_Y:
-		if absf(stick.axis_value) > 0.5:
-			look.look_toward(-signf(stick.axis_value))
-			_stick_looking = true
-		elif _stick_looking and absf(stick.axis_value) < 0.3:
-			look.look_toward(0.0)
-			_stick_looking = false
+	var button := event as InputEventJoypadButton
+	if button and button.button_index == JOY_BUTTON_RIGHT_STICK:
+		look.look_toward(1.0 if button.pressed else 0.0)
 		return true
 	return false
 
@@ -496,7 +490,7 @@ func _update_footer() -> void:
 		_hint.text = Settings.key_text(director.current.hint())
 		_hint.add_theme_color_override("font_color", COL_INK)
 		if session.phase == &"climb":
-			_hint.text += " · " + MenuInput.button(get_tree(), Settings.key_text("Hold F look up"), "Right stick look around")
+			_hint.text += " · " + MenuInput.button(get_tree(), Settings.key_text("Hold F look up"), "Hold R3 look up")
 
 
 func _mark_hud_dirty(_a: Variant = null, _b: Variant = null) -> void:
