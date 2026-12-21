@@ -316,43 +316,6 @@ def bath_house(cv, seed):
 
 
 # ------------------------------------------------------- Glacier Point
-def hotel_ruin(cv, seed):
-    """The burned hotel's footings, seen from above and a little south."""
-    W, B = cv.W, cv.H - 6
-    cv.R(6, 8, W - 12, B - 12, ("shake", 1))
-    for i in range(70):                               # weeds come back
-        x = 10 + int(h2(i, 1, seed) * (W - 30))
-        y = 16 + int(h2(i, 2, seed) * (B - 34))
-        if i % 3:
-            tuft(cv, x, y + 6)
-        else:
-            cv.R(x, y, 6, 3, ("shake", 2))
-
-    def wall(x, y, w, h, s):
-        cv.R(x - 1, y - 1, w + 2, h + 9, INK)
-        fine._masonry(cv, x, y + h, w, 7, s, "stone", course=7, grain=(8, 6))
-        fine._masonry(cv, x, y, w, h, s + 1, "stone", course=h, light=1, grain=(9, 7))
-        cv.H_(x, y, w, ("stone", 5))
-
-    wall(3, 3, W - 24, 9, seed)
-    wall(3, 3, 9, B - 14, seed + 3)
-    wall(W - 14, 10, 9, B - 22, seed + 5)
-    wall(84, 3, 7, 34, seed + 7)
-    wall(160, 3, 7, 42, seed + 9)
-    wall(96, 42, 40, 7, seed + 11)
-    wall(150, 42, 17, 7, seed + 13)
-    wall(3, B - 12, 34, 9, seed + 15)
-    wall(52, B - 12, W - 57, 9, seed + 17)
-    cv.R(196, 20, 24, 22, INK)                        # the hearth still standing
-    fine._masonry(cv, 197, 14, 22, 27, seed + 19, "stone", course=8, light=1)
-    cv.H_(197, 14, 22, ("stone", 5))
-    cv.R(202, 27, 12, 14, ("bark", 0))
-    cv.R(120, B + 1, 30, 5, INK)                      # its front step
-    cv.R(121, B + 1, 28, 3, ("stone", 4))
-    rubble(cv, 14, 18, 60, 40, seed + 21, 6)
-    rubble(cv, 176, 48, 56, 20, seed + 23, 6)
-
-
 def amphi_stage(cv, seed):
     W, B = cv.W, cv.H - 2
     fine._masonry(cv, 2, 24, W - 4, B - 24, seed, "stone", course=8, light=1, grain=(10, 8))
@@ -473,7 +436,6 @@ STRUCTURES = {
     "tuolumne/glen_aulin_dome_tent_2": (dome_tent, "navy"),
     "tuolumne/soda_springs": (soda_springs,),
     "tuolumne/sunrise_bath_house": (bath_house,),
-    "glacier/hotel_ruin": (hotel_ruin,),
     "glacier/amphi_stage": (amphi_stage,),
     "glacier/amphi_bench": (amphi_bench,),
     "badger_pass/lift_tower": (lift_tower,),
