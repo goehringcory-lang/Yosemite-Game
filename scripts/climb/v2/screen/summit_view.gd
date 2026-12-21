@@ -110,7 +110,7 @@ func _plan_shot() -> void:
 	var lowest := minf(UiScale.SCREEN.y - span.y, 0.0)
 	_end = Vector2(clampf(UiScale.SCREEN.x * 0.55 - mid, left, 0.0), clampf(UiScale.SCREEN.y * 0.32 - peak, lowest, 0.0))
 	_start = Vector2(_end.x, maxf(_end.y - RISE_PX, lowest))
-	var tex: Texture2D = load(VistaPicture.DIR + _pic.view_id + "/aux.webp")
+	var tex: Texture2D = load(VistaPicture.DIR + _pic.view_id + "/terrain.webp")
 	var far := tex.get_image() if tex else null
 	if far == null:
 		return
