@@ -180,6 +180,21 @@ func _init() -> void:
 		_save("plop_%d" % (i + 1), _plop(800 + i), RATE_FX, -9.0)
 		_save("splash_%d" % (i + 1), _splash(810 + i), RATE_FX, -6.0)
 	_save("cairn", _cairn(820), RATE_FX, -10.0)
+	# Moments that were still quiet: a bear's huff and a deer's snort as they
+	# notice you, a dipper or kingfisher going under, voices in a busy room,
+	# the volleyball, the disc, a tent going up and a pot on the boil. Seeds
+	# of their own (900+).
+	for i in 2:
+		var take := "_%d" % (i + 1)
+		_save("bear_huff" + take, _bear_huff(900 + i), RATE_FX, -8.0)
+		_save("deer_snort" + take, _deer_snort(902 + i), RATE_FX, -13.0)
+		_save("bird_dive" + take, _bird_dive(904 + i), RATE_FX, -12.0)
+	_save("amb_murmur", _amb_murmur(906), RATE_BED, -16.0)
+	for i in 3:
+		_save("ball_hit_%d" % (i + 1), _ball_hit(907 + i), RATE_FX, -8.0)
+	_save("disc_catch", _disc_catch(910), RATE_FX, -10.0)
+	_save("tent_pitch", _tent_pitch(911), RATE_FX, -10.0)
+	_save("pot_boil", _pot_boil(912), RATE_FX, -11.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -2036,4 +2051,135 @@ func _cairn(seed_value: int) -> PackedFloat32Array:
 	_add_click(buf, RATE_FX, 0.16, 0.004, 0.6, 3500.0)
 	_add_ping(buf, RATE_FX, 0.16, [[820.0, 1.0], [1640.0, 0.3]], 0.025, 0.3)
 	_envelope(buf, 0.001, RATE_FX)
+	return buf
+
+
+# ------------------------------------------------------------------ quiet moments
+
+## One puff of band-passed air from [param at]: the band slides [param f0] to
+## [param f1] Hz, rising fast and dying away.
+func _add_puff(buf: PackedFloat32Array, rate: int, at: float, dur: float, f0: float, f1: float, q: float, amp: float) -> void:
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(buf.size())
+	gain.resize(buf.size())
+	var start := int(at * rate)
+	var n := int(dur * rate)
+	for i in buf.size():
+		var t := clampf(float(i - start) / n, 0.0, 1.0)
+		center[i] = lerpf(f0, f1, t)
+		gain[i] = minf(t * 10.0, 1.0) * pow(1.0 - t, 1.6) * amp if i >= start and i < start + n else 0.0
+	_add_band_noise(buf, rate, center, q, gain)
+
+
+## A black bear blowing through its nose and mouth: two deep "whuffs", the
+## second shorter, each with a low chesty grunt under the air, and a soft
+## clack of the jaw after.
+func _bear_huff(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.95, RATE_FX)
+	var f := _rng.randf_range(85.0, 105.0)
+	var at := 0.0
+	for k in 2:
+		var dur := 0.3 if k == 0 else 0.22
+		_add_puff(buf, RATE_FX, at, dur, 520.0, 240.0, 1.8, 0.7)
+		_add_voice(buf, RATE_FX, at, dur * 0.8, f * 1.2, f * 0.75, 0.3, [[1.0, 1.0], [2.0, 0.5], [3.0, 0.25]], 28.0, 0.5, 0.2)
+		at += _rng.randf_range(0.36, 0.44)
+	_add_click(buf, RATE_FX, at + 0.02, 0.008, 0.18, 1500.0)
+	_distance(buf, RATE_FX, 3000.0)
+	return buf
+
+
+## A mule deer's alarm blow: a short hard snort through the nose, sometimes
+## twice.
+func _deer_snort(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.6, RATE_FX)
+	_add_puff(buf, RATE_FX, 0.0, 0.18, 1500.0, 800.0, 2.0, 0.8)
+	_add_voice(buf, RATE_FX, 0.0, 0.09, 320.0, 220.0, 0.12, [[1.0, 1.0], [2.0, 0.6]], 45.0, 0.8, 0.3)
+	if _rng.randf() < 0.6:
+		_add_puff(buf, RATE_FX, 0.26, 0.12, 1300.0, 850.0, 2.0, 0.45)
+	return buf
+
+
+## A small bird plunging in: a light "plip", a little spray and two or three
+## drops falling back.
+func _bird_dive(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.55, RATE_FX)
+	_add_bubble(buf, RATE_FX, 0.0, _rng.randf_range(480.0, 600.0), 0.022, 0.8)
+	_add_noise(buf, RATE_FX, 0.16, 4200.0, 1200.0, 0, int(0.06 * RATE_FX))
+	var t := 0.06
+	while t < 0.4:
+		_add_bubble(buf, RATE_FX, t, _rng.randf_range(900.0, 2100.0), 0.007, 0.18 * (1.0 - t / 0.5))
+		t += _rng.randf_range(0.03, 0.09)
+	_envelope(buf, 0.002, RATE_FX)
+	return buf
+
+
+## Voices in a busy room, heard as one low murmur: five people talking in
+## phrases with gaps between, no words and no steady wash under them.
+func _amb_murmur(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(38.0, 3.0, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var seconds := float(buf.size()) / rate
+		for talker: Array in [[105.0, 0.9], [125.0, 0.7], [190.0, 0.75], [215.0, 0.6], [150.0, 0.5]]:
+			var t := _rng.randf_range(0.0, 3.0)
+			while t < seconds - 0.5:
+				var phrase := _rng.randf_range(0.8, 2.6)
+				_add_babble(buf, rate, t, phrase, float(talker[0]) * _rng.randf_range(0.9, 1.1), 0.16 * float(talker[1]))
+				t += phrase + _rng.randf_range(0.8, 4.5)
+		_distance(buf, rate, 1300.0)
+		)
+
+
+## A hand meeting a volleyball: a hollow leather "pock".
+func _ball_hit(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.25, RATE_FX)
+	var f := _rng.randf_range(170.0, 220.0)
+	_add_click(buf, RATE_FX, 0.0, 0.006, 0.8, 2600.0)
+	_add_ping(buf, RATE_FX, 0.0, [[f, 1.0], [f * 2.4, 0.4], [f * 3.9, 0.15]], 0.028, 0.7)
+	return buf
+
+
+## A flying disc slapped into two hands.
+func _disc_catch(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.22, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.005, 0.9, 4200.0)
+	_add_ping(buf, RATE_FX, 0.0, [[620.0, 1.0], [1380.0, 0.35]], 0.016, 0.35)
+	_add_click(buf, RATE_FX, 0.035, 0.004, 0.3, 2400.0)
+	return buf
+
+
+## A tent going up: the fly shaken out twice, then three stakes tapped in.
+func _tent_pitch(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(2.0, RATE_FX)
+	for flap: Array in [[0.0, 0.32], [0.45, 0.26]]:
+		_add_puff(buf, RATE_FX, flap[0], flap[1], 700.0, 300.0, 1.1, 0.55)
+		for k in 5:
+			_add_click(buf, RATE_FX, float(flap[0]) + k * 0.035, 0.008, 0.16 * (1.0 - k / 6.0), 1800.0)
+	var t := 1.05
+	for k in 3:
+		_add_click(buf, RATE_FX, t, 0.005, 0.6, 3200.0)
+		_add_ping(buf, RATE_FX, t, [[_rng.randf_range(820.0, 900.0), 1.0], [2210.0, 0.3]], 0.03, 0.4)
+		t += _rng.randf_range(0.24, 0.3)
+	return buf
+
+
+## A pot coming to the boil: bubbles bursting thick and fast, and the lid
+## chattering once.
+func _pot_boil(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(1.8, RATE_FX)
+	var t := 0.0
+	while t < 1.6:
+		var swell := sin(PI * t / 1.7)
+		_add_bubble(buf, RATE_FX, t, _rng.randf_range(220.0, 640.0), 0.014, 0.35 * swell + 0.05)
+		t += _rng.randf_range(0.012, 0.055)
+	for k in 3:
+		_add_ping(buf, RATE_FX, 1.0 + k * 0.07, [[2100.0, 1.0], [3150.0, 0.35]], 0.018, 0.12)
+	_envelope(buf, 0.002, RATE_FX)
 	return buf

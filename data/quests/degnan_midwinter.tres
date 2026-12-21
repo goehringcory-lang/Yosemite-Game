@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "degnan_midwinter"
+title = "The Midwinter Table"
+giver = "bridget_degnan"
+requires = PackedStringArray("lost_guardian", "degnan_snowbound")
+offered_in = 8
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("A midwinter supper wants a midwinter. Come back when it snows.")
+intro = PackedStringArray("The camps are shut, the climbers have gone quiet, and everyone eats alone in the dark. I won't have it.", "We'll set one long table. I'll bake. You bring something red for the middle of it, toasted toyon will do.", "Then go round and ask people to come, or they'll say they didn't want to trouble anybody.")
+steps = [{"type": "have", "item": "toasted_toyon", "count": 1, "consume": true, "objective": "Bring a batch of toasted toyon for the table", "reminder": "Toyon berries grow red in winter. Toast them at a campfire first.", "done": ["That's the color. Put them there, where the lamp catches them."]}, {"type": "talk", "target": "galen_clark", "objective": "Ask Galen Clark to the supper", "reminder": "Mr. Clark is by the homestead gate. He'll pretend he has other plans.", "done": ["Supper? I had thought to sit with a book. ... What time?"]}, {"type": "talk", "target": "clare_hodges", "objective": "Ask Clare Hodges to the supper", "reminder": "Ranger Hodges is at the station in the village.", "done": ["If the radio stays quiet, I'll bring the coffee. If it doesn't, save me a plate."]}, {"type": "time", "from": 18, "to": 22, "objective": "Come back to Degnan's for supper (6 to 10 PM)", "reminder": "Supper's between six and ten. I'll keep the loaves warm.", "done": ["Sit down, sit down. There's a place kept for you, and you are not to get up and help.", "Everybody came. Even the ones who said they might not."]}]
+outro = PackedStringArray("Take the long bench home after. It's no use to me the rest of the year, and you've people who'll sit on it.")
+again_intro = PackedStringArray("Longest nights again. Toyon for the middle, Clark and Hodges to fetch. You know the drill.")
+again_outro = PackedStringArray("Same table, same faces, one or two new ones. That's how you get through a winter here.")
+again_items = {"degnan_loaf": 2}

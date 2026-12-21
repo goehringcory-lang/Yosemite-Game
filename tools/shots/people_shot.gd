@@ -4,6 +4,8 @@ extends Node
 ## people's sprites look before and after a change to FigurePainter or
 ## PersonPass. Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/people_shot.tscn
+## PEOPLE_DIR=<dir with assets/sprites/npcs/... in it, e.g. from git archive> lays its
+## sheets over the game's for this run only.
 ## Writes people_crowd.png (the whole view) and people_crowd_zoom.png (the
 ## crowd, cropped and doubled).
 
@@ -22,7 +24,28 @@ const CAST := [
 ]
 
 
+## Acted poses for some of the crowd (by index into CAST).
+const ACTING := {0: CharacterSheet.Col.STIR_A, 2: CharacterSheet.Col.SIT, 4: CharacterSheet.Col.WAVE_A,
+	6: CharacterSheet.Col.STEP_A, 7: CharacterSheet.Col.COIL_A, 10: CharacterSheet.Col.STEP_B}
+
+var _held: Array = []
+
+
+## Lays each sheet in PEOPLE_DIR over the one the game loads.
+func _swap_sheets() -> void:
+	var dir := OS.get_environment("PEOPLE_DIR")
+	if dir == "":
+		return
+	for sub: String in ["assets/sprites", "assets/sprites/npcs"]:
+		for f in DirAccess.get_files_at(dir.path_join(sub)):
+			var old := load("res://%s/%s" % [sub, f]) as Texture2D
+			var fresh := ImageTexture.create_from_image(Image.load_from_file(dir.path_join(sub).path_join(f)))
+			RenderingServer.texture_replace(old.get_rid(), fresh.get_rid())
+			_held.append(old)
+
+
 func _ready() -> void:
+	_swap_sheets()
 	SaveManager.save_path = "user://people_shot_save.json"
 	SaveManager.delete_save()
 	Settings.tips = false
@@ -59,7 +82,12 @@ func _ready() -> void:
 		npc.set_process(false)
 		npc.set_physics_process(false)
 		npc._show_frame()
+		if ACTING.has(i):
+			npc._sprite.frame = CharacterSheet.frame(npc._sprite.texture, CAST[i][2], ACTING[i])
 	world._camera().reset_smoothing()
+	for layer in world.find_children("*", "CanvasLayer", true, false):
+		if (layer as CanvasLayer).layer > 0 and layer.name != "ColorGrade":
+			(layer as CanvasLayer).visible = false
 	for i in 30:
 		await get_tree().process_frame
 	var shot := get_viewport().get_texture().get_image()

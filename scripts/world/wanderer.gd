@@ -34,6 +34,8 @@ var timer := 0.0
 ## Seconds it has been about, and seconds of walking (for the steps).
 var age := 0.0
 var steps := 0.0
+## Pixels it has walked or run (stride_frame).
+var travelled := 0.0
 ## Set once it has seen you, so it only stops to look the once.
 var noticed := false
 ## The colour its eyes throw back a headlamp's beam after dark (EyeShine):
@@ -59,6 +61,13 @@ func _ready() -> void:
 		add_child(EyeShine.new())
 
 
+## Which of [param frames] a walk, trot or gallop cycle is on, for a gait
+## that covers [param stride] pixels a cycle: it goes by the ground covered,
+## not by the clock, so a planted foot stays where it was put.
+func stride_frame(stride: float, frames: int) -> int:
+	return int(travelled / stride * frames) % frames
+
+
 ## A soft oval shadow on the ground under it, [param w] wide.
 func draw_shadow(w: float) -> void:
 	GroundShadow.oval(self, Vector2.ZERO, w)
@@ -82,6 +91,14 @@ func draw_sheet_frame(id: String, frame: int, lift := 0.0, dx := 0.0, turned := 
 	WildlifeSheet.draw(self, id, frame, at, dir)
 	_remember(WildlifeSheet.sheet(), WildlifeSheet.region(id, frame), at,
 		Vector2(-WildlifeSheet.CELL.x / 2.0, -WildlifeSheet.CELL.y + WildlifeSheet.FEET + 1.0), dir)
+
+
+## The frame for getting about, off WildlifeSheet: its walk or trot, or its
+## gallop once it's going faster than [param gallop_speed].
+func travel_frame(stride: float, gallop_stride: float, gallop_speed: float) -> int:
+	if pace > gallop_speed:
+		return WildlifeSheet.GALLOP + stride_frame(gallop_stride, WildlifeSheet.GALLOP_FRAMES)
+	return WildlifeSheet.CYCLE + stride_frame(stride, WildlifeSheet.WALK_FRAMES)
 
 
 func _remember(sheet: Texture2D, src: Rect2, origin: Vector2, corner: Vector2, dir: int) -> void:

@@ -18,7 +18,7 @@ import decor as D  # noqa: E402
 import materials as M  # noqa: E402
 import specs as SP  # noqa: E402
 import walls as WL  # noqa: E402
-from kit import BAYER, C, Canvas, down, np, radial, up  # noqa: E402
+from kit import C, Canvas, down, np, radial, up  # noqa: E402
 import rooms as AR  # noqa: E402  (the Ahwahnee's: scene reading, vignette, furniture light)
 
 # What each room's windows look out on.
@@ -65,17 +65,29 @@ def hue(hexc: str) -> str:
 
 
 def wine(cv: Canvas, x: int, y: int, w: int, h: int) -> None:
-    """Deepens the palette's red to a wine red where it fills an area: half
-    its pixels, in ordered dither, go to dark bark."""
-    area = cv.a[y:y + h, x:x + w]
-    yy, xx = np.mgrid[y:y + area.shape[0], x:x + area.shape[1]]
-    red = np.all(area[..., :3] == np.array(C["R"], np.uint8), axis=-1)
-    area[..., :3][red & (BAYER[yy & 3, xx & 3] < 0.45)] = C["B1"]
+    """Deepens the palette's red to a wine red where it fills an area, by
+    leaning it toward dark bark."""
+    red = np.zeros((cv.h, cv.w), bool)
+    red[y:y + h, x:x + w] = np.all(cv.a[y:y + h, x:x + w, :3] == np.array(C["R"], np.uint8), axis=-1)
+    cv.tint(red, "B1", 0.42)
+
+
+# The wood each boarded floor is laid in, picked against its walls and
+# furniture: pale fir under dark cases, cherry and walnut under pine.
+FLOORS = {
+    "bests_studio": "fir", "artist_studio": "fir", "hill_studio": "fir", "clark_cottage": "cherry",
+    "curry_registration": "cherry", "curry_store": "honey", "curry_mountain_shop": "fir",
+    "curry_pavilion": "honey", "glacier_snack_stand": "fir", "grove_museum": "fir",
+    "hodgdon_cabin": "walnut", "mccauley_cabin": "walnut", "wawona_jail": "walnut",
+    "tuolumne_lodge": "honey", "tuolumne_store": "fir", "tuolumne_visitor_center": "weathered",
+    "valley_lodge_lobby": "honey", "village_store_inside": "fir", "wawona_hotel_dining": "cherry",
+    "wawona_store": "honey", "wells_fargo": "fir", "wilderness_center": "weathered",
+    "yosemite_chapel": "cherry", "yosemite_museum": "honey",
+}
 
 
 def floor_tone(spec: dict) -> str:
-    c = WL.nearest(spec["floor"][1])
-    return {"T0": "B2", "B1": "B2"}.get(c, c) if spec["floor"][0] == "planks" else c
+    return WL.nearest(spec["floor"][1])
 
 
 def paint_wall(cv: Canvas, spec: dict, x: int, y: int, w: int, h: int, sd: int, side: bool = False) -> None:
@@ -113,7 +125,7 @@ def paint_floor(cv: Canvas, spec: dict, wh: int, sd: int) -> None:
     kind = spec["floor"][0]
     base = floor_tone(spec)
     if kind == "planks":
-        WL.planks(cv, 0, wh, W, H - wh, base, sd)
+        WL.planks(cv, 0, wh, W, H - wh, FLOORS.get(spec["id"], "honey"), sd)
     elif kind == "tile":
         a = WL.nearest(spec["floor"][1])
         b = WL.nearest(spec["floor"][2]) if len(spec["floor"]) > 2 else down(a)
@@ -300,30 +312,29 @@ def paint_spec(spec: dict) -> Canvas:
     return cv
 
 
-# The cool greys a warm room trades for the tan ramp, in ordered dither.
-_CREAM = {"G2": "T1", "G3": "T2", "G4": "T3", "G5": "T3", "W4": "T3", "W5": "T3"}
+# The cool greys a warm room leans toward the tan ramp.
+_CREAM = {"G2": "T1", "G3": "T2", "G4": "T3", "G5": "T3"}
 
 
 def cozy(cv: Canvas, spec: dict, wh: int) -> None:
-    """Warms a room toward lamp-lit wood and cream: a share of the cold
-    greys in the walls (and in a stone floor) dithers over to the tan ramp,
+    """Warms a room toward lamp-lit wood and cream: the cold greys
+    in the walls (and in a stone floor) lean part way to the tan ramp,
     so white siding reads as old cream paint and granite as sun-warmed stone
     instead of a grey that drains the room. Painted walls take the most;
     granite and fieldstone keep most of their grey."""
     kind = spec["wall"][0]
     wall_share = 0.18 if kind in ("granite", "stone") else 0.42
     floor_share = 0.16 if spec["floor"][0] == "stone" else 0.0
-    yy, xx = np.mgrid[0:cv.h, 0:cv.w]
+    yy = np.arange(cv.h)[:, None] * np.ones((1, cv.w), int)
     share = np.where(yy < wh + 8, wall_share, floor_share).astype(np.float32)
     # the side and front walls are wall too
     side = 32
     share[:, :side] = wall_share
     share[:, cv.w - side:] = wall_share
     share[cv.h - side:, :] = wall_share
-    pick = BAYER[yy & 3, xx & 3] < share
+    base = cv.a[..., :3].copy()
     for a, b in _CREAM.items():
-        m = pick & np.all(cv.a[..., :3] == np.array(C[a], np.uint8), axis=-1)
-        cv.a[..., :3][m] = C[b]
+        cv.tint(np.all(base == np.array(C[a], np.uint8), axis=-1), b, share)
 
 
 # Granite and pale colors under fire or lamp light, warmed to the amber ramp.
@@ -332,12 +343,11 @@ _WARM = {"G2": "T1", "G3": "T2", "G4": "T3", "G5": "A3", "N": "A3", "W4": "T3", 
 
 def firelight(cv: Canvas, s: np.ndarray) -> None:
     """Warms the cool greys where fire or lamp light falls (s 0..1), in
-    ordered dither, so a hearth glows amber on stone instead of white."""
-    yy, xx = np.mgrid[0:cv.h, 0:cv.w]
-    pick = BAYER[yy & 3, xx & 3] < s * 0.85
+    quarters, so a hearth glows amber on stone instead of white."""
+    s = np.round(s * 4) / 4 * 0.8
+    base = cv.a[..., :3].copy()
     for a, b in _WARM.items():
-        m = pick & np.all(cv.a[..., :3] == np.array(C[a], np.uint8), axis=-1)
-        cv.a[..., :3][m] = C[b]
+        cv.tint((s > 0) & np.all(base == np.array(C[a], np.uint8), axis=-1), b, s)
 
 
 def _deco(cv: Canvas, d: list, wh: int, sd: int, view: str, lights: list, room_id: str, deco_all: list) -> None:

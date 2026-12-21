@@ -8,7 +8,8 @@ extends Node
 ## cabin has its candle and its windows from the first night (CabinRoom);
 ## and the dressing laid over the thinner rooms (tools/hubs/interiors32/
 ## room_dressing.py) stands on the floor, clear of the furniture, the way in
-## from the door, the windows and the room's people, and lights its lamps.
+## from the door, the windows and the room's people, and lights its lamps;
+## furniture has its shadows, and the lamps their pools of light on the floor.
 ## Run: godot --headless --path . res://tests/room_polish_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -315,5 +316,32 @@ func test_shadows(world: Node) -> void:
 		if counter and absf(s.y - counter.position.y) <= 6.0 and absf(s.x - counter.position.x) < 20.0:
 			under = true
 	check(under, "the counter's shadow lies at its foot")
+	await test_pools(degnans)
 	var cabin := await go(world, "lamon_homestead")
 	check(cabin.get_node_or_null("RoomShadows") == null, "outdoors has no room shadows")
+	check(cabin.get_node_or_null("RoomPools") == null, "outdoors has no lamplight pools")
+
+
+## After dark a room's lamps throw pools of light on its floor (RoomPools),
+## one at the foot of each, and by day there are none.
+func test_pools(room: Region) -> void:
+	var pools := room.get_node_or_null("RoomPools") as RoomPools
+	check(pools != null, "a room gets lamplight pools")
+	if pools == null:
+		return
+	var lamps := 0
+	for light in room.find_children("*", "PointLight2D", true, false):
+		if light is NightLight and (light as NightLight).radius >= RoomPools.MIN_RADIUS and RoomLight._counts(light, room):
+			lamps += 1
+	check(lamps > 0 and pools.pools().size() == lamps, "one for each of Degnan's lamps (%d)" % lamps)
+	var minutes := GameClock.minutes
+	GameClock.minutes = 12 * 60
+	for i in 3:
+		await get_tree().process_frame
+	check(not pools.visible, "no lamplight on the floor at noon")
+	GameClock.minutes = 22 * 60
+	for i in 3:
+		await get_tree().process_frame
+	check(pools.visible == (RoomLight.level > 0.01), "the pools come up with the room's lamps")
+	GameClock.minutes = minutes
+	await get_tree().process_frame

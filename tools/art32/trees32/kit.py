@@ -14,8 +14,13 @@ viewer (the golden-hour sun low in the southwest).
 from __future__ import annotations
 
 import math
+import os
+import sys
 
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import vivid  # noqa: E402
 
 # The trunk's foot: this many art pixels above the bottom edge, where the
 # 16px-era sprites stood (the scenes' offsets and collision assume it).
@@ -50,6 +55,12 @@ class Art:
         # as the painter works back to front), for the finish's creases
         self.layer = np.full((h, w), -1, np.int32)
         self._shapes = 0
+        # materials that are flowers and fruit: they keep every pixel
+        self.accents = {n for n in self.names if accent(n)}
+        # a crown or a bush is lit as big soft forms (planes()); blades,
+        # fronds and stems keep their own light: False there
+        self.massed = True
+        self.soft = PLANE_SOFT
 
     def m(self, name: str) -> int:
         return self.names.index(name)
@@ -182,22 +193,33 @@ class Art:
         ramps = self.ramps
         val = self.val
         dither = self.dither
-        if FINISH:
+        if CLEAN:
+            self.quiet_scraps()
+            self.quiet_snow()
+            ramps = [plane_ramp(r, leafy(n)) for n, r in zip(self.names, self.ramps)]
+            val = self.planes()
+            dither = {n: 0.0 for n in self.dither}
+        elif FINISH:
             ramps = [restyle(r, 1.0 if leafy(n) else 0.45) for n, r in zip(self.names, self.ramps)]
             val = self.finish()
             dither = {n: d * FINISH_DITHER for n, d in self.dither.items()}
         out = np.zeros((h, w, 4), np.uint8)
         bay = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w] - 0.47
+        step = np.full((h, w), -1, np.int16)
         for i, name in enumerate(self.names):
             m = self.mat == i
             if not m.any():
                 continue
-            ramp = ramps[i]
-            n = len(ramp)
+            n = len(ramps[i])
             v = np.clip(val, 0.0, 1.0) * (n - 1) + bay * dither[name]
-            idx = np.clip(np.floor(v + 0.5), 0, n - 1).astype(int)
-            out[m, :3] = ramp[idx[m]]
-            out[m, 3] = 255
+            step[m] = np.clip(np.floor(v + 0.5), 0, n - 1).astype(np.int16)[m]
+        if CLEAN:
+            step = self.settle(step)
+        for i in range(len(self.names)):
+            m = self.mat == i
+            if m.any():
+                out[m, :3] = ramps[i][step[m]]
+                out[m, 3] = 255
         if outline:
             opaque = self.mat >= 0
             p = np.pad(opaque, 1)
@@ -208,17 +230,124 @@ class Art:
             src = np.where(p[1:-1, :-2], pm[1:-1, :-2], src)
             src = np.where(p[1:-1, 2:], pm[1:-1, 2:], src)
             src = np.where(p[2:, 1:-1], pm[2:, 1:-1], src)
+            # a gap a pixel wide between two stems or leaves is their shade,
+            # not an outline
+            hole = edge & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+            gap = edge & ((p[:-2, 1:-1] & p[2:, 1:-1]) | (p[1:-1, :-2] & p[1:-1, 2:]))
             for i, name in enumerate(self.names):
                 e = edge & (src == i)
                 if not e.any():
                     continue
                 target = outline_mats.get(name, name) if outline_mats else name
                 ink = ramps[self.m(target)][0]
-                if FINISH:
+                if CLEAN:
+                    ink = plane_ink(ink)
+                elif FINISH:
                     ink = outline_ink(ink)
                 out[e, :3] = ink
                 out[e, 3] = 255
+                if CLEAN and leafy(name) and name not in self.accents:
+                    out[e & gap, :3] = ramps[i][0]
+                    out[e & hole, :3] = ramps[i][min(1, len(ramps[i]) - 1)]
         return out
+
+    def _leaf_ids(self) -> list[int]:
+        return [i for i, n in enumerate(self.names) if leafy(n) and n not in self.accents]
+
+    def quiet_scraps(self) -> None:
+        """Bits of limb a few pixels big that show between the leaves read as
+        dirt, not as wood: they take the leaf beside them."""
+        leaf = np.isin(self.mat, self._leaf_ids())
+        wood = (self.mat >= 0) & np.isin(self.mat, [i for i, n in enumerate(self.names) if n in SCRAP_WOOD])
+        if not leaf.any() or not wood.any():
+            return
+        for ys, xs in components(wood):
+            if len(ys) > SCRAP_SIZE:
+                continue
+            near: list[tuple[int, int]] = []
+            open_side = 0
+            for y, x in zip(ys, xs):
+                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    a, b = y + dy, x + dx
+                    if not (0 <= a < self.h and 0 <= b < self.w) or self.mat[a, b] < 0:
+                        open_side += 1
+                    elif leaf[a, b]:
+                        near.append((a, b))
+            if len(near) < len(ys) or open_side > len(ys) // 2:
+                continue
+            v = float(np.mean([self.val[p] for p in near]))
+            a, b = near[len(near) // 2]
+            self.mat[ys, xs] = self.mat[a, b]
+            self.layer[ys, xs] = self.layer[a, b]
+            self.val[ys, xs] = v - 0.08
+
+    def quiet_snow(self) -> None:
+        """Snow lies in drifts, not in specks: a crumb of it a pixel or three
+        big goes back to the needles it lay on, and a crumb of needles inside
+        a drift goes under."""
+        if "snow" not in self.names:
+            return
+        leaf_ids = self._leaf_ids()
+        for of, others in ((self.mat == self.m("snow"), leaf_ids), (np.isin(self.mat, leaf_ids), [self.m("snow")])):
+            if not of.any():
+                continue
+            limit = SNOW_CRUMB if len(others) != 1 or others[0] != self.m("snow") else 2
+            for ys, xs in components(of):
+                if len(ys) > limit:
+                    continue
+                near = [(a, b) for y, x in zip(ys, xs) for a, b in ((y + 1, x), (y - 1, x), (y, x - 1), (y, x + 1))
+                        if 0 <= a < self.h and 0 <= b < self.w and self.mat[a, b] in others]
+                if near:
+                    a, b = near[0]
+                    self.mat[ys, xs], self.layer[ys, xs], self.val[ys, xs] = self.mat[a, b], self.layer[a, b], self.val[a, b]
+
+    def planes(self) -> np.ndarray:
+        """The shades for the clean look (docs/LOOK_TEST.md, stage 3): the
+        crown is first lit as a few big soft forms, each clump only leans on
+        that a little, and in the shade the clumps fold together into one
+        quiet mass. A clump in the light still gets a thin fold below the one
+        that overhangs it, so foliage reads as clumps and not as speckle."""
+        v = np.clip(0.5 + (self.val - 0.5) * 1.12, 0.0, 1.0)
+        leaf = np.isin(self.mat, self._leaf_ids())
+        if not leaf.any() or not self.massed:
+            return v.astype(np.float32)
+        broad = masked_blur(v, leaf, self.soft)
+        lit = np.clip((broad - 0.22) / 0.3, 0.0, 1.0)
+        own = PLANE_OWN * (0.6 + 0.4 * lit)
+        v = np.where(leaf, broad + (v - broad) * own, v)
+        lay = np.where(self.mat >= 0, self.layer, -2)
+        up = np.full_like(lay, -2)
+        up[1:] = lay[:-1]
+        leaf_up = np.zeros_like(leaf)
+        leaf_up[1:] = leaf[:-1]
+        fold = leaf & leaf_up & (up > lay)
+        v = np.where(fold, v - PLANE_FOLD * (0.45 + 0.55 * lit), v)
+        return np.clip(v, 0.0, 1.0).astype(np.float32)
+
+    def settle(self, step: np.ndarray) -> np.ndarray:
+        """Lone pixels and nicks inside a plane of leaves take the tone most
+        of their neighbours have."""
+        leaf = np.isin(self.mat, self._leaf_ids())
+        for _ in range(2):
+            ps = np.pad(np.where(leaf, step, -9), 1, constant_values=-9)
+            near = np.stack([ps[1 + dy:self.h + 1 + dy, 1 + dx:self.w + 1 + dx]
+                             for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx])
+            same = (near == step).sum(axis=0)
+            count = np.stack([(near == k).sum(axis=0) for k in range(PLANE_STEPS)])
+            step = np.where(leaf & (same <= (1 if self.massed else 0)), count.argmax(axis=0), step).astype(np.int16)
+        # bark: a plate or a crack is never one stray pixel
+        for i, name in enumerate(self.names):
+            if name != "bark":
+                continue
+            wood = self.mat == i
+            for k in range(PLANE_STEPS):
+                for ys, xs in components(wood & (step == k)):
+                    if len(ys) <= 2:
+                        beside = [step[a, b] for y, x in zip(ys, xs) for a, b in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                                  if 0 <= a < self.h and 0 <= b < self.w and wood[a, b] and step[a, b] != k]
+                        if beside:
+                            step[ys, xs] = max(set(beside), key=beside.count)
+        return step
 
     def finish(self) -> np.ndarray:
         """The storybook finish, on the shades (the colours come after):
@@ -277,6 +406,91 @@ COOL_HUE = 205 / 360      # shaded steps lean toward blue
 # and a gentler recolour (bark keeps its own colour)
 WOODY = {"bark", "fissure", "limb", "deadlimb", "twig", "stem", "cone", "snow", "soil", "root", "cut", "char",
          "patch", "snag", "trunk", "wood", "rock", "dead", "scar"}
+
+
+# The clean look (docs/LOOK_TEST.md, Look Test C stage 3): no dither, few and
+# big planes of colour, and a shade side that stays quiet and never goes
+# black. CLEAN = False paints the storybook finish above instead.
+CLEAN = True
+PLANE_STEPS = 5     # colours in a material's ramp
+PLANE_SOFT = 2.2    # how wide the big forms are blurred (art pixels)
+PLANE_OWN = 1.15    # how much of its own light a clump keeps
+PLANE_LOW = 0.2     # where in the painter's ramp the darkest leaf colour sits
+PLANE_FOLD = 0.3    # how dark the fold under a clump is
+SCRAP_WOOD = {"bark", "limb", "fissure", "twig", "deadlimb"}
+SCRAP_SIZE = 14
+SNOW_CRUMB = 4
+
+
+def accent(name: str) -> bool:
+    """Flowers, fruit and the like, by material name."""
+    return name.startswith("f_") or name in {"flower", "center", "berry", "bract", "redbud_bloom", "buckeye_flower", "apple_bloom",
+                                             "apple_fruit", "buckeye_fruit", "pod", "fluff", "bur", "catkin", "cone", "snow"}
+
+
+def components(mask: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The 8-connected pieces of a mask, each as its (rows, columns)."""
+    todo = mask.copy()
+    h, w = mask.shape
+    out = []
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if not todo[y0, x0]:
+            continue
+        todo[y0, x0] = False
+        stack, got = [(y0, x0)], []
+        while stack:
+            y, x = stack.pop()
+            got.append((y, x))
+            for a in range(max(0, y - 1), min(h, y + 2)):
+                for b in range(max(0, x - 1), min(w, x + 2)):
+                    if todo[a, b]:
+                        todo[a, b] = False
+                        stack.append((a, b))
+        out.append((np.array([p[0] for p in got]), np.array([p[1] for p in got])))
+    return out
+
+
+def masked_blur(v: np.ndarray, mask: np.ndarray, sigma: float) -> np.ndarray:
+    """A gaussian blur that only looks at the pixels in [param mask]."""
+    r = max(1, int(math.ceil(sigma * 2.5)))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+
+    def blur(a: np.ndarray) -> np.ndarray:
+        p = np.pad(a, r)
+        p = np.apply_along_axis(np.convolve, 0, p, k, "same")
+        p = np.apply_along_axis(np.convolve, 1, p, k, "same")
+        return p[r:-r, r:-r]
+    m = mask.astype(np.float64)
+    return blur(np.where(mask, v, 0.0)) / np.maximum(blur(m), 1e-6)
+
+
+def plane_ramp(ramp: np.ndarray, leaf: bool) -> np.ndarray:
+    """A material's ramp for the clean look: PLANE_STEPS colours, spread over
+    the painter's own ramp but starting above its deepest shade, then given
+    the game's colour rule (tools/art32/vivid.py)."""
+    n = len(ramp)
+    lo = PLANE_LOW if leaf else 0.14
+    mid = ramp[n // 2].astype(int)
+    warm = leaf and mid[0] >= mid[1]
+    if warm:
+        lo = 0.32  # fall colours: their deep end is maroon, not shade
+    at = np.linspace(lo, 1.0, min(PLANE_STEPS, n)) * (n - 1)
+    i0 = np.floor(at).astype(int)
+    i1 = np.minimum(i0 + 1, n - 1)
+    f = (at - i0)[:, None]
+    mixed = np.round(ramp[i0] * (1 - f) + ramp[i1] * f).astype(np.uint8)
+    if warm:
+        # gold and russet stay gold and russet in the shade: a cool shade, or
+        # the rule's turn from olive to spring green, would make them green
+        return restyle(mixed, 0.15)
+    return vivid.vivid_rgb8(restyle(mixed, 0.8 if leaf else 0.4), include_road_foam=False)
+
+
+def plane_ink(c: np.ndarray) -> np.ndarray:
+    """The outline: the shade colour pulled toward the plum ink that people
+    and props are outlined in, so all of them share an edge."""
+    ink = np.array([38.0, 30.0, 40.0])
+    return np.round(c * 0.42 + ink * 0.42).astype(np.uint8)
 
 
 def leafy(name: str) -> bool:

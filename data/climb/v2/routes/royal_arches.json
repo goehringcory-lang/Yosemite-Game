@@ -1,6 +1,7 @@
 {
 	"route": "royal_arches",
 	"rock": "arches",
+	"character": "A wandering day with a bit of everything: a rotten chimney, a swing on a fixed line, a flake to bear-hug, and a last tiptoe above the whole Valley.",
 	"pitches": [
 		{
 			"name": "The Dihedral",
@@ -51,7 +52,7 @@
 			"width": 8,
 			"line": [[4.0, 0.0], [4.0, 8.0], [4.0, 16]],
 			"belay": "ledge",
-			"beta": "A loose chimney. Test what you pull on, and sling the chockstones that are really stuck.",
+			"beta": "A loose chimney. The biggest holds are the rotten ones: get right underneath and pull straight down, or leave them alone. Sling the chockstones that are really stuck.",
 			"cracks": [
 				{
 					"id": "ch",
@@ -73,15 +74,16 @@
 				{"y": 5.0, "x": 4.0, "tags": ["chockstone"]},
 				{"y": 11.0, "x": 4.0, "tags": ["chockstone", "loose"]}
 			],
-			"zones": [
-				{
-					"kind": "loose",
-					"rect": [2.5, 6.0, 3.0, 3.5],
-					"data": {"what": "rotten rock"}
-				}
-			],
+			"zones": [],
 			"rests": [
 				{"y": 12.0, "kind": "stance"}
+			],
+			"loose": [
+				{"y": 3.3, "x": 3.35},
+				{"y": 6.6, "x": 4.75},
+				{"y": 7.9, "x": 3.3},
+				{"y": 9.3, "x": 4.7},
+				{"y": 13.4, "x": 3.4}
 			]
 		},
 		{
@@ -128,20 +130,62 @@
 			"diff": 3,
 			"height": 18,
 			"width": 8,
-			"line": [[4.0, 0.0], [4.3, 9.0], [4.0, 18]],
+			"line": [[4, 0], [4.3, 9], [4, 18]],
 			"belay": "ledge",
-			"beta": "More cracks and ledges toward the top of the arches.",
+			"beta": "A flake you hug by both edges, then a steep finger crack where a dead tree used to be the way up.",
 			"cracks": [
 				{
 					"id": "c0",
 					"kind": "hand",
-					"points": [[4.25, 0.8], [4.25, 4.04], [4.25, 7.28], [4.25, 10.52], [4.25, 13.76], [4.25, 17.0]],
-					"widths": [3.0, 4.0, 3.5, 4.5, 3.75, 4.25],
-					"constrictions": [1, 3, 5]
+					"points": [[4.25, 0.8], [4.25, 3], [4.25, 5], [4.25, 6.6]],
+					"widths": [3, 4, 3.5, 4.5],
+					"constrictions": [1, 3]
+				},
+				{
+					"id": "c1",
+					"kind": "finger",
+					"points": [[4.25, 12], [4.25, 13.7], [4.25, 15.4], [4.25, 17]],
+					"widths": [1.5, 2.5, 2, 2.75],
+					"constrictions": [1, 3]
 				}
 			],
 			"rests": [
-				{"y": 8.5, "kind": "stance"}
+				{"y": 5.6, "kind": "stance"}
+			],
+			"sections": [
+				{"from": 6.8, "to": 11.2, "style": "flake"}
+			],
+			"flakes": [
+				{
+					"id": "hugl",
+					"side": "left",
+					"points": [[3.9, 6.9], [3.9, 9], [3.9, 11.2]],
+					"widths": [3.5, 4.5, 4]
+				},
+				{
+					"id": "hugr",
+					"side": "right",
+					"points": [[4.75, 6.9], [4.75, 9], [4.75, 11.2]],
+					"widths": [3.5, 4.5, 4]
+				}
+			],
+			"cruxes": [
+				{
+					"id": "hug",
+					"name": "The bear hug",
+					"from": 7.6,
+					"to": 10.2,
+					"sequence": ["lh", "rh", "lh", "rh"],
+					"kinds": ["sidepull"],
+					"read": "Left hand on the left edge, right on the right, and squeeze the flake like a tree trunk. Never the same hand twice."
+				}
+			],
+			"moments": [
+				{
+					"y": 12.4,
+					"name": "Where the Rotten Log was",
+					"say": "For years everyone crossed here on a dead tree propped against the wall. It finally fell down. You get the finger crack."
+				}
 			]
 		},
 		{
@@ -153,7 +197,7 @@
 			"angle": -20,
 			"line": [[2.5, 0.0], [2.5, 3.0], [11.5, 6.0], [11.5, 12.0]],
 			"belay": "tree",
-			"beta": "A long slab traverse on bolts. Clip them all and don't rush: your feet are all you've got.",
+			"beta": "A long traverse right on nothing but friction. Clip every bolt, stand tall, and take little steps. Your feet are all you've got.",
 			"bolts": [2.5, 3.6, 4.6, 5.6, 8.0, 10.5],
 			"runout": 3.5,
 			"cruxes": [
@@ -165,6 +209,16 @@
 					"sequence": ["rh", "rh", "lh", "rh"],
 					"hip": "smear",
 					"read": "Shuffle, don't step: keep both feet smearing and lead with the right hand."
+				}
+			],
+			"friction": [
+				{"from": 2.4, "to": 7.0, "grip": 0.7}
+			],
+			"moments": [
+				{
+					"y": 3.8,
+					"name": "The last traverse",
+					"say": "Fourteen hundred feet of air under your heels, and pine needles on the slab. Look at your feet, not past them."
 				}
 			]
 		}

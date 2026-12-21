@@ -165,6 +165,30 @@ static func ice_cover(season := -1, day := -1, region_id := "_here", hub_id := "
 	return covered * lerpf(0.6, 1.0, high)
 
 
+## How much ice hangs on the cliffs beside the waterfalls, 0 to 1: the spray
+## freezes to the granite through the first hard weeks of winter, and the
+## curtains drop off it in the first warm days of spring.
+static func fall_ice(season := -1, day := -1) -> float:
+	if season < 0:
+		season = GameClock.season
+		day = GameClock.day
+	if season == GameClock.Season.WINTER:
+		return smoothstep(1.0, 12.0, day)
+	if season == GameClock.Season.SPRING:
+		return 1.0 - smoothstep(2.0, 9.0, day)
+	return 0.0
+
+
+## How far ice reaches out from the banks of water that never freezes over
+## (rivers, creeks, the Valley's ponds), 0 to 1: a rim in the first weeks of
+## winter, a broad shelf by the middle of it, gone in early spring. Below the
+## snow line none forms.
+static func shore_ice(region_id := "_here", hub_id := "") -> float:
+	if Climate.elevation(region_id, hub_id) < Climate.RAIN_BELOW_FT:
+		return 0.0
+	return fall_ice() * 0.9
+
+
 ## The snow after [param day] days of winter.
 static func _winter_snow(year: int, day: int) -> float:
 	var depth := 0.0

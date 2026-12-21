@@ -15,11 +15,11 @@ extends CanvasLayer
 ## Text appears letter by letter at the Text speed setting (Settings); confirm
 ## while it's still appearing shows the whole page, and confirm again goes on.
 
-const NAME_COLOR := Color(1, 0.831, 0.541)
+const NAME_COLOR := UiInk.HEADING
 ## Room left at the start of each option for the arrow (MenuInput.mark), so a
 ## long option that wraps keeps its second line under its first word.
 const CURSOR_ROOM := 10.0
-const HINT_COLOR := Color(0.961, 0.933, 0.878, 0.6)
+const HINT_COLOR := UiInk.DIM
 ## The box's width. It sits centered and only as tall as its page, so a
 ## short line gets a short box, as Stardew Valley's and Eastward's do; it
 ## widens only for a list of choices with a card beside it (the shops).
@@ -32,8 +32,8 @@ const PORTRAIT_ROOM := 92.0
 ## The card beside a list of choices that tells about the one picked, like
 ## Stardew Valley's crafting and shop menus (see choose's details).
 const DETAIL_WIDTH := 168.0
-const DETAIL_SHORT := Color(0.851, 0.467, 0.165)
-const DETAIL_DIM := Color(0.961, 0.933, 0.878, 0.65)
+const DETAIL_SHORT := UiInk.SHORT
+const DETAIL_DIM := UiInk.DIM
 ## Portraits are painted at 40 px and shown at exactly twice that, so they
 ## stay crisp and read at a glance, like Stardew's 64 px faces.
 const PORTRAIT_SIZE := Vector2(80, 80)
@@ -43,7 +43,7 @@ const PORTRAIT_SIZE := Vector2(80, 80)
 ## screen.
 const SCREEN_MARGIN := 4.0
 const MAX_ROWS := 8
-const MORE_COLOR := Color(0.961, 0.933, 0.878, 0.5)
+const MORE_COLOR := UiInk.DIM
 ## A talking blip every this many letters while a person's line types out.
 const BLIP_EVERY := 3
 ## How far the box rises as it opens, in pixels, and how long it takes.
@@ -166,6 +166,7 @@ func _ready() -> void:
 	# Sits on the bottom edge of the screen and grows upward, so a long list of
 	# choices (the stores, a campfire with every recipe) never runs off the bottom.
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.anchor_left = 0.5
 	_panel.anchor_right = 0.5
 	_panel.anchor_top = 1.0
@@ -203,7 +204,7 @@ func _ready() -> void:
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_portrait_frame.add_child(_portrait)
 	_name_label = Label.new()
-	_name_label.add_theme_color_override("font_color", NAME_COLOR)
+	_name_label.add_theme_color_override("font_color", UiInk.TITLE)
 	# a brass-edged tab on the box's top-left edge, the speaker's name sitting in it
 	_tag_style = _style("res://assets/ui/tag.png", 4.0)
 	_tag_style.content_margin_left = 4.0

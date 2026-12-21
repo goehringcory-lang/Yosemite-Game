@@ -29,8 +29,8 @@ const FONT_SIZE := 8
 const INK := Color("2a1b14")
 const GOLD := Color("f1cf6a")
 const GOLD_SHADE := Color("d8a63b")
-const TEXT := Color("f5eee0")
-const DIM := Color(0.96, 0.91, 0.8, 0.62)
+const TEXT := UiInk.TEXT
+const DIM := UiInk.DIM
 const BROWN := Color("47301f")
 const CLEAR_RED := Color("e08a6f")
 const KIND_COLORS := {
@@ -249,7 +249,7 @@ func _draw() -> void:
 	if _box:
 		draw_style_box(_box, Rect2(Vector2.ZERO, size))
 	var font := get_theme_default_font()
-	draw_string(Settings.plain_font(), Vector2(7, 19), "Places", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	draw_string(Settings.plain_font(), Vector2(7, 19), "Places", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiInk.HEADING)
 	# the kind shown, with arrows either side
 	var chip: String = "< %s >" % FILTERS[filter]
 	var chip_w := font.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
@@ -278,7 +278,7 @@ func _draw() -> void:
 		# what you follow now wears a small gold arrow at the row's end
 		if row.kind != "clear" and MapFog.is_tracked(_target(row)):
 			var tip := Vector2(size.x - far_w - 10, y + 5.5)
-			draw_colored_polygon(PackedVector2Array([tip + Vector2(-3, -3), tip + Vector2(0, 0), tip + Vector2(-3, 3)]), BROWN if selected else GOLD)
+			draw_colored_polygon(PackedVector2Array([tip + Vector2(-3, -3), tip + Vector2(0, 0), tip + Vector2(-3, 3)]), BROWN if selected else UiInk.OAK_SHADE)
 		var room := size.x - 16 - far_w - 14
 		draw_string(font, Vector2(15, y + UiText.px(8.0)), _fit(font, label, room), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
 				CLEAR_RED.darkened(0.4) if row.kind == "clear" and selected else (CLEAR_RED if row.kind == "clear" else ink))
@@ -294,7 +294,7 @@ func _draw() -> void:
 	# the route to the row under the cursor, and the keys
 	var foot := size.y - _foot() + 4
 	draw_line(Vector2(6, foot - 3), Vector2(size.x - 6, foot - 3), Color(GOLD_SHADE, 0.6), 1.0)
-	draw_string(font, Vector2(7, foot + UiText.px(8.0) - 2.0), _fit(font, route_line(), size.x - 14), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, GOLD)
+	draw_string(font, Vector2(7, foot + UiText.px(8.0) - 2.0), _fit(font, route_line(), size.x - 14), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UiInk.HEADING)
 	# the keys, as keycaps (or the pad's buttons), like every menu's footer
 	ButtonHints.draw_hint(self, font, FONT_SIZE, "[%s] Choose   [%s] Go here" % [button.call("Arrows"), button.call("E")], Vector2(7, foot + UiText.px(8.0) + 3.0), DIM)
 	ButtonHints.draw_hint(self, font, FONT_SIZE, "[%s] Kind   [%s] Back" % [button.call("Left/Right"), button.call("Q")], Vector2(7, foot + UiText.px(8.0) + 3.0 + UiText.px(13.0)), DIM)

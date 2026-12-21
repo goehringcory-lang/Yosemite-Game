@@ -53,6 +53,8 @@ const NUT_SLOP_MM := 2.0
 const FITS_HOLD := 0.6
 ## How far a nut can slide before it's gone past your reach.
 const NUT_SLIDE_M := 0.8
+## Gear behind a hollow flake (crack tag "hollow") holds only this much.
+const HOLLOW := 0.45
 ## The crack must narrow this much (mm) in the 15 cm below a nut to hold it.
 const PINCH_MM := 0.6
 
@@ -281,7 +283,7 @@ func _offer_cam(item: Dictionary, crack: V2Crack, near: Dictionary) -> Dictionar
 	if r.fits and walks:
 		r.note = str(r.note) + (" The crack flares; it wants to walk." if crack.flare > 0.3 else " Pin-scarred: the lobes sit uneven.")
 	if r.fits and crack.kind == &"flake":
-		r.note = str(r.note) + " The flake flexes a little."
+		r.note = str(r.note) + (" The flake booms, hollow, and gives." if crack.tags.has("hollow") else " The flake flexes a little.")
 	return r
 
 
@@ -367,6 +369,8 @@ func quality_of(reading: Dictionary) -> float:
 		q *= 1.0 - (0.2 if offset else 0.8) * flare
 		if crack and crack.kind == &"pinscar":
 			q *= 1.05 if offset else 0.7
+	if crack and crack.tags.has("hollow"):
+		q *= HOLLOW
 	if reading.get("murky", false):
 		q *= 0.9
 	return clampf(q, 0.0, 1.0)

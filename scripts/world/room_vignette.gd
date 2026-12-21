@@ -1,15 +1,15 @@
 class_name RoomVignette
 extends CanvasLayer
 ## A soft warm-dark frame round the screen indoors, so a room reads as a lit
-## space with shadowed corners instead of an evenly lit painting. It is a
-## stepped, dithered ring (five tones, two-pixel dither between them) so it
-## keeps the pixel look, drawn once into a texture the size of the view and
+## space with shadowed corners instead of an evenly lit painting. It deepens
+## in small even steps with no dither between them, light enough to keep the
+## room's own colors, drawn once into a texture the size of the view and
 ## shown only while the player is inside. Outdoors it stays hidden.
 
 const SIZE := Vector2i(480, 270)
 ## The darkest the corners get.
-const MAX_ALPHA := 0.55
-const STEPS := 5
+const MAX_ALPHA := 0.32
+const STEPS := 16
 ## How far in from the edge the shade reaches (fraction of the half-size).
 const REACH := 0.55
 const TINT := Color(0.09, 0.04, 0.01)
@@ -31,8 +31,7 @@ static func texture() -> ImageTexture:
 			var edge := maxf(absf(d.x), absf(d.y)) * 0.55 + d.length() * 0.45
 			var t := clampf((edge - (1.0 - REACH)) / REACH, 0.0, 1.0)
 			t = t * t
-			var bayer: float = [0.0, 0.5, 0.75, 0.25][(x & 1) + 2 * (y & 1)]
-			var level: float = floorf(t * STEPS + bayer * 0.9) / float(STEPS)
+			var level := roundf(t * STEPS) / float(STEPS)
 			image.set_pixel(x, y, Color(TINT.r, TINT.g, TINT.b, clampf(level, 0.0, 1.0) * MAX_ALPHA))
 	_texture = ImageTexture.create_from_image(image)
 	return _texture

@@ -20,8 +20,8 @@ enum Page { ALBUM, LIST }
 const PAGE_NAMES := ["Album", "Ansel's list"]
 const HEADING := MenuInput.HEADING
 const DIM := MenuInput.DIM
-const RULE := Color(0.945, 0.812, 0.416, 0.45)
-const DONE := Color(0.827, 0.894, 0.541)
+const RULE := UiInk.RULE_SOFT
+const DONE := UiInk.GOOD
 const PANEL_POS := Vector2(30, 16)
 const PANEL_SIZE := Vector2(420, 238)
 const LINE_WIDTH := 396
@@ -88,6 +88,7 @@ func _ready() -> void:
 	add_to_group("photo_album")
 	_build_styles()
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.position = PANEL_POS
 	_panel.custom_minimum_size = PANEL_SIZE
 	_panel.size = PANEL_SIZE
@@ -109,7 +110,7 @@ func _ready() -> void:
 		tabs.add_child(label)
 		_tab_labels.append(label)
 	var tab_rule := ColorRect.new()
-	tab_rule.color = Color(0.84, 0.66, 0.34, 0.72)
+	tab_rule.color = UiInk.OAK_SHADE
 	tab_rule.custom_minimum_size = Vector2(PANEL_SIZE.x - 16, 1)
 	tab_strip.add_child(tab_rule)
 	_build_album_page(column)
@@ -193,7 +194,7 @@ func _build_album_page(column: VBoxContainer) -> void:
 	_stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_stars.draw.connect(func() -> void: draw_stars(_stars, Vector2.ZERO, _stars_count))
 	heading.add_child(_stars)
-	_where = _back_line(right, Color.WHITE)
+	_where = _back_line(right, UiInk.TEXT)
 	_when = _back_line(right, DIM)
 	_made = _back_line(right, DIM)
 
@@ -267,7 +268,7 @@ static func star_texture(filled: bool) -> Texture2D:
 				for x in 9:
 					match STAR[y][x]:
 						"#":
-							im.set_pixel(x, y, Color("2a1b14") if full else Color(0.961, 0.933, 0.878, 0.45))
+							im.set_pixel(x, y, Color("2a1b14") if full else Color(UiInk.TEXT, 0.45))
 						"=":
 							if full:
 								im.set_pixel(x, y, Color("ffd48a") if y < 5 else Color("d8a63b"))
@@ -562,7 +563,7 @@ func _refresh_list() -> void:
 				_check_line(true, entry.name + (" · %s" % when if when != "" else ""), DONE)
 				_line(entry.note, DIM)
 			else:
-				_check_line(false, "%s · %s" % ["?" if entry.get("riddle", false) else entry.name, entry.hint], Color.WHITE)
+				_check_line(false, "%s · %s" % ["?" if entry.get("riddle", false) else entry.name, entry.hint], UiInk.TEXT)
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 5
 	_list_body.add_child(gap)
@@ -630,7 +631,7 @@ func _refresh_hints() -> void:
 	for i in _tab_labels.size():
 		var label := _tab_labels[i]
 		label.text = "%s (%s)" % [PAGE_NAMES[i], counts[i]]
-		label.add_theme_color_override("font_color", HEADING if i == _page else DIM)
+		label.add_theme_color_override("font_color", UiInk.TITLE if i == _page else DIM)
 		label.add_theme_stylebox_override("normal", _tab_style if i == _page else _plain_style)
 	var turn := "[%s] %s" % [MenuInput.button(tree, "Tab", "LB/RB"), PAGE_NAMES[1 - _page]]
 	var shut := "[%s] Close" % MenuInput.button(tree, "Esc", "B")

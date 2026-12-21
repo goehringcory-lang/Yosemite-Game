@@ -1,5 +1,5 @@
 extends Node
-## Plays every roped route on the new climbing (v2) with a bot, on the kit and
+## Plays every route and boulder problem on the new climbing (v2) with a bot, on the kit and
 ## food the game would let you start with, and prints how each went. Used to
 ## find routes that can't be finished and to balance food and pump.
 ##
@@ -12,6 +12,7 @@ extends Node
 ## SWEEP_EASY=1 plays with the assists on. SWEEP_TRACE=1 prints each fall.
 ## SWEEP_BOT picks who climbs, to check the climb doesn't play itself:
 ##   leader (default) reads holds and hips like a careful climber;
+##   reader is the leader, but tries every hip position on a chancy move;
 ##   lazy eats, rests and clips like the leader but never aims: it just
 ##     presses Space on whatever is aimed (swapping hands if nothing goes);
 ##   greedy aims the highest hold that goes at neutral hips, ignoring how
@@ -40,7 +41,7 @@ func _ready() -> void:
 		if not only.is_empty() and not id in only:
 			continue
 		var route := load("res://data/routes/%s.tres" % id) as RouteData
-		if route == null or route.boulder:
+		if route == null:
 			continue
 		for seed in range(first - 1, first - 1 + seeds):
 			runs += 1
@@ -73,6 +74,8 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 			bot = LazyBot.new(director)
 		"greedy":
 			bot = GreedyBot.new(director)
+		"reader":
+			bot = ClimbV2ReaderBot.new(director)
 		_:
 			bot = ClimbV2LeaderBot.new(director)
 	var s := director.session
@@ -179,3 +182,4 @@ class GreedyBot extends ClimbV2LeaderBot:
 			return
 		if _stuck_ticks > 6:
 			director.retreat()
+

@@ -9,7 +9,7 @@ import os
 import re
 
 import materials as M
-from kit import ROOT, Canvas, hash2, math, np, radial, smoothstep, text, text_width
+from kit import ROOT, Canvas, hash2, lerp, math, np, radial, text, text_width
 
 
 # ---------------------------------------------------------------- scene
@@ -77,14 +77,11 @@ def furniture_light(delta: np.ndarray, room_id: str, wall_h: int) -> None:
 
 
 def vignette(H: int, W: int, wall_h: int, strength: float = 1.0) -> np.ndarray:
-    """Light falling off toward the corners, the ceiling and the front."""
+    """Light falling off toward the ceiling. The corners are left alone: the
+    game shades the edge of the screen itself (scripts/world/room_vignette.gd)."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dx = (xx - W / 2) / (W / 2)
-    dy = (yy - H * 0.55) / (H * 0.55)
-    v = dx * dx * 0.5 + dy * dy * 0.5
-    d = -strength * smoothstep(0.35, 1.25, v) * 1.6
     # the wall dims toward the ceiling
-    d += np.where(yy < wall_h, -0.9 * np.clip(1 - yy / wall_h, 0, 1) ** 1.6, 0.0)
+    d = np.where(yy < wall_h, -0.6 * strength * np.clip(1 - yy / wall_h, 0, 1) ** 1.6, 0.0)
     # the floor in the back wall's shade
     fl = (yy >= wall_h) & (yy < wall_h + 14)
     d += np.where(fl, -0.9 * (1 - (yy - wall_h) / 14), 0.0)
@@ -130,7 +127,7 @@ def finish(cv: Canvas, delta: np.ndarray) -> None:
 def lobby() -> Canvas:
     W, H, wh, sd = 960, 544, 160, 81
     cv = Canvas(W, H)
-    M.tiles(cv, 0, wh, W, H - wh, sd, a="T1", b="B3")
+    M.tiles(cv, 0, wh, W, H - wh, sd, a=lerp("T1", "T2", 0.25), b=lerp("T1", "B3", 0.55))
     M.inlay_border(cv, 64, wh + 24, W - 128, H - wh - 72)
     # the back wall: plaster over timber wainscot on a granite base
     M.plaster(cv, 0, 0, W, wh, sd)
@@ -171,7 +168,7 @@ def lobby() -> Canvas:
 def great_lounge() -> Canvas:
     W, H, wh, sd = 1408, 640, 224, 83
     cv = Canvas(W, H)
-    M.planks(cv, 0, wh, W, H - wh, sd)
+    M.boards_floor(cv, 0, wh, W, H - wh, M.OAK_FLOOR, sd)
     M.board_formed(cv, 0, 0, W, wh, sd)
     M.beam_ceiling(cv, 24)
     skirting(cv, wh, sd, 22)
@@ -248,7 +245,7 @@ def solarium() -> Canvas:
 def dining_room() -> Canvas:
     W, H, wh, sd = 1536, 640, 224, 89
     cv = Canvas(W, H)
-    M.planks(cv, 0, wh, W, H - wh, sd, tones=("B2", "B2", "B3", "B2"))
+    M.boards_floor(cv, 0, wh, W, H - wh, M.PINE_FLOOR, sd)
     M.board_formed(cv, 0, 0, W, wh, sd)
     wins = [(116, "valley"), (316, "dome"), (516, "valley"), (936, "valley"), (1136, "dome"), (1336, "forest")]
     for x, v in wins:
@@ -284,7 +281,7 @@ def dining_room() -> Canvas:
 def mural_room() -> Canvas:
     W, H, wh, sd = 960, 544, 160, 91
     cv = Canvas(W, H)
-    M.tiles(cv, 0, wh, W, H - wh, sd, a="T1", b="B3")
+    M.tiles(cv, 0, wh, W, H - wh, sd, a=lerp("T1", "T2", 0.25), b=lerp("T1", "B3", 0.55))
     M.inlay_border(cv, 64, wh + 24, W - 128, H - wh - 72)
     M.plaster(cv, 0, 0, W, wh, sd, base="T3")
     M.beam_ceiling(cv, 16)
@@ -362,13 +359,13 @@ def _painting(cv: Canvas, cx: int, y: int, w: int, h: int, sd: int) -> None:
             u = xx / w
             ridge = 0.25 + 0.5 * (u - 0.2) ** 2 if u < 0.55 else 0.33 + 0.12 * math.sin(u * 9)
             if v < ridge:
-                c = ["A3", "T3", "W4", "W4"][min(3, int(v * 9 + (hash2(xx, yy, 1) * 0.8)))]
+                c = ["A3", "T3", "W4", "W4"][min(3, int(v * 9 + 0.4))]
             elif v < 0.74:
-                c = ["G5", "G4", "G4", "G3"][min(3, int((v - ridge) * 7 + (1.5 if u > 0.55 else 0) + hash2(xx, yy, 2) * 0.6))]
+                c = ["G5", "G4", "G4", "G3"][min(3, int((v - ridge) * 7 + (1.5 if u > 0.55 else 0) + 0.3))]
             elif v < 0.84:
-                c = "P1" if hash2(xx // 2, yy // 2, 3) > 0.4 else "P2"
+                c = "P1" if hash2(xx // 4, 0, 3) > 0.4 else "P2"
             else:
-                c = "M1" if hash2(xx, yy, 4) > 0.5 else "O2"
+                c = "M1" if v < 0.93 else "O2"
             cv.px(x + xx, y + yy, c)
     fx = x + int(w * 0.68)
     cv.vline(fx, y + int(h * 0.36), int(h * 0.38), "N")

@@ -5,8 +5,11 @@ extends Wanderer
 ## fallen fruit; and when it sees you it stops and looks straight back
 ## before it slips away. Painted on WildlifeSheet.
 
-## Its trot, as frames: a step, the legs passing, the other step, passing.
-const TROT := [0, 1, 2, 1]
+## Pixels of ground its trot and its gallop cover a cycle, and the pace it
+## breaks into a gallop at.
+const TROT_STRIDE := 14.7
+const GALLOP_STRIDE := 44.0
+const GALLOP_SPEED := 48.0
 const NOSE := 3
 const LOOK := 4
 
@@ -18,7 +21,7 @@ func _init() -> void:
 
 func _draw() -> void:
 	draw_shadow(18.0)
-	var frame: int = TROT[int(steps * 9.0) % TROT.size()]
+	var frame := travel_frame(TROT_STRIDE, GALLOP_STRIDE, GALLOP_SPEED)
 	match state:
 		"watch":
 			frame = LOOK

@@ -47,6 +47,63 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_a.png" id="flora_tree_douglas_fir_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_douglas_fir_b.png" id="flora_tree_douglas_fir_b"]
 [ext_resource type="Texture2D" uid="uid://bcnqglrg6swak" path="res://assets/sprites/trail_signs/four_mile_trailhead__FourMileSign.png" id="ts1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_fall_0.png" id="sentinel_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_fall_1.png" id="sentinel_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_fall_2.png" id="sentinel_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_fall_3.png" id="sentinel_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_fall_4.png" id="sentinel_4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_fall_5.png" id="sentinel_5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_mist_0.png" id="sentinel_6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_mist_1.png" id="sentinel_7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_mist_2.png" id="sentinel_8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/cathedral_mist_3.png" id="sentinel_9"]
+[ext_resource type="Script" path="res://scripts/world/ambient_fx.gd" id="sentinel_fx"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_sentinel"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("sentinel_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_5")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_sentinelmist"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("sentinel_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sentinel_9")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w3cgw"]
 size = Vector2(24, 8)
@@ -3244,3 +3301,26 @@ target_spawn = "west"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToSouthsideWoods" unique_id=1978023049]
 shape = SubResource("RectangleShape2D_tosouthsidewoods")
+
+[node name="SentinelFall" type="AnimatedSprite2D" parent="." unique_id=752096437]
+z_index = -7
+position = Vector2(416, 1210)
+scale = Vector2(1, -1)
+sprite_frames = SubResource("SpriteFrames_sentinel")
+autoplay = "default"
+centered = false
+
+[node name="SentinelFallMist" type="AnimatedSprite2D" parent="." unique_id=1425144673]
+z_index = -6
+position = Vector2(400, 912)
+scale = Vector2(1, -1)
+sprite_frames = SubResource("SpriteFrames_sentinelmist")
+autoplay = "default"
+centered = false
+
+[node name="SentinelFallSpray" type="CPUParticles2D" parent="." unique_id=1077459461]
+z_index = 6
+position = Vector2(464, 886)
+script = ExtResource("sentinel_fx")
+effect = "mist"
+area = Vector2(40, 10)

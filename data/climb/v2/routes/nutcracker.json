@@ -1,6 +1,7 @@
 {
 	"route": "nutcracker",
 	"rock": "golden",
+	"character": "Clean cracks that pinch and open all the way up, made for nuts. Then the mantel everyone remembers.",
 	"pitches": [
 		{
 			"name": "Flakes to the Tree",
@@ -34,7 +35,7 @@
 			"width": 8,
 			"line": [[4.0, 0.0], [4.3, 9.0], [4.0, 18]],
 			"belay": "ledge",
-			"beta": "A clean finger crack that narrows and widens all the way up. It eats small nuts; cams go in, but the Robbinses never used one.",
+			"beta": "A clean finger crack that narrows and widens all the way up, and nothing else to hold. It eats small nuts; cams go in, but the Robbinses never used one.",
 			"cracks": [
 				{
 					"id": "c0",
@@ -52,6 +53,14 @@
 					],
 					"widths": [1.5, 2.25, 1.5, 2.5, 1.75, 2.75, 2.0, 2.5, 3.0],
 					"constrictions": [1, 3, 5, 7, 8]
+				}
+			],
+			"splitter": true,
+			"moments": [
+				{
+					"y": 8,
+					"name": "No hammers",
+					"say": "Royal and Liz Robbins climbed this without driving a single piton. Every nut seats in a pinch: slide it down till it stops."
 				}
 			]
 		},

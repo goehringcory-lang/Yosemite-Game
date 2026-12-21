@@ -66,7 +66,7 @@ func _ready() -> void:
 		_save(dir, "finale_credits_%02d" % int(at))
 	roll._scroll = roll._end - 40.0
 	roll._view_left = 0.0
-	roll._views = [roll._views.back()] if not roll._views.is_empty() else []
+	roll._views = roll._views.slice(-1)
 	await get_tree().create_timer(5.0).timeout
 	_save(dir, "finale_credits_end")
 	get_tree().quit()

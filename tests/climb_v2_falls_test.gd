@@ -4,7 +4,8 @@ extends Node
 ## multiplies, named causes), the hidden meter, which pieces hold or pop,
 ## zippers capped on story routes, back-clipped draws, swings, ledges, no
 ## decking on story routes, cams walking and nuts welding, the partner's
-## warnings and lines, the fall phase (back on, shake out, lower off), the
+## warnings and lines, the fall phase (back on, shake out, lower off, pull up
+## the rope), a slip before every surprise, reasons, the fall's clock, the
 ## belay (cleaning, grades, minutes), snapshots, determinism, the overlay,
 ## and the scripted climber topping out with real falls.
 ## Everything except falls is pinned to its stub.
@@ -35,6 +36,11 @@ func _ready() -> void:
 	test_wear_and_cleaning()
 	test_partner_warnings()
 	test_fall_phase()
+	test_fair_warning()
+	test_reasons()
+	test_clock()
+	test_pull_up()
+	test_high_point()
 	test_snapshot()
 	test_determinism()
 	await test_overlay()
@@ -488,6 +494,127 @@ func test_fall_phase() -> void:
 	check(d3.done and not d3.session.result.success, "two Esc in belay rappel off")
 
 
+func test_fair_warning() -> void:
+	# No fall comes out of nowhere: a slip you catch, or a ring that already
+	# looked as bad as it was, always comes first.
+	var unfair := 0
+	var slips := 0
+	var fell := 0
+	for seed in 30:
+		var d := new_director(seed)
+		var f := falls(d)
+		var n := d.session.note(&"falls")
+		var m := move_of(d.session, "h1", 0.3, 0.6)
+		var warned := false
+		for i in 40:
+			m.risk = [0.12, 0.2, 0.34, 0.5][(i + seed) % 4]
+			if f.falls_now(m, false):
+				fell += 1
+				unfair += 0 if warned else 1
+				warned = false
+			elif str(n.slip) != "":
+				slips += 1
+				warned = true
+	check(fell > 60 and unfair == 0, "every fall off a middling move had a slip first (%d falls, %d slips)" % [fell, slips])
+	var d := new_director()
+	var s := d.session
+	var f := falls(d)
+	var n := s.note(&"falls")
+	var m := move_of(s, "h1", 0.3, 0.6)
+	m.risk = 0.3
+	n.meter = float(n.threshold)
+	check(not f.falls_now(m, false) and f.on_edge() and str(n.slip) != "", "past the threshold with no warning yet: you slip and catch it")
+	f._after_move(m)
+	var told := s.bus.names([&"near_slip", &"partner_said"])
+	check(told.slice(-2) == [&"near_slip", &"partner_said"] and str(s.bus.trace[-1][1][0]) in PartnerLines.LINES[&"slip"], "the slip is shown and the partner saw it")
+	check(f.dread() >= 0.5, "...and it feels close (%.2f)" % f.dread())
+	check(f.falls_now(m, false), "ignore it and the next risky move takes you off")
+	check(not f.on_edge(), "a fall clears the edge")
+	n.meter = float(n.threshold)
+	f.falls_now(m, false)
+	s.bus.send(&"rested", [&"shake"])
+	s.bus.send(&"rested", [&"shake"])
+	s.bus.send(&"rested", [&"shake"])
+	check(not f.on_edge() and not f.falls_now(m, false), "shaking out buys the warning back")
+	n.edge = false
+	n.meter = float(n.threshold)
+	m.risk = 0.7
+	check(f.falls_now(m, false), "a move that looks terrible needs no other warning")
+
+
+func test_reasons() -> void:
+	for cause: String in FallReasons.WHY:
+		var why := FallReasons.why(cause)
+		check(str(why[0]).ends_with(".") and str(why[1]).ends_with(".") and FallReasons.WARNING.has(cause), "%s has a reason, advice and a warning" % cause)
+	check(FallReasons.why("") != [] and FallReasons.warning("") != "", "no known cause still says something")
+	var d := new_director()
+	var s := d.session
+	var f := falls(d)
+	var m := move_of(s, "h1", 0.2, 0.2)
+	m.risk = 0.05
+	check(f.warning_word(m) == "", "a solid move carries no warning")
+	m.risk = 0.4
+	check(f.warning_word(m) != "", "a risky one says what may go: %s" % f.warning_word(m))
+	var bad := add_piece(s, "bad", Vector2(3, 4.0), 0.05)
+	bad.tags.append("tipped")
+	place_climber(s, Vector2(3, 5.5))
+	var fall := d.take_fall("feet")
+	var last: Dictionary = s.note(&"falls").last_fall
+	check(fall.cause == "feet" and fall.pop_shares.size() == fall.popped.size(), "the fall carries its cause and when each piece went")
+	check(FallReasons.gear_lines(last)[0] == "#1 ripped: too small for the crack.", "the card says why a piece ripped: %s" % [FallReasons.gear_lines(last)])
+	check(JSON.parse_string(JSON.stringify(last)) != null, "...all as plain data")
+
+
+func test_clock() -> void:
+	var fall := V2Fall.new()
+	fall.drop_m = 6.0
+	fall.popped = PackedStringArray(["a", "b"])
+	fall.pop_shares = [0.3, 0.6]
+	var at := FallClock.pop_times(fall)
+	check(at.size() == 2 and at[0] > FallClock.peel(6.0) and at[0] < at[1] and at[1] < FallClock.catch_time(6.0), "pieces rip in order, off the rock and before the catch: %s" % [at])
+	check(FallClock.catch_time(1.0) < FallClock.catch_time(8.0) and FallClock.catch_time(40.0) <= 1.7, "bigger falls last longer, up to a cap")
+	var line := FallClock.curve([0.3, 0.6])
+	var rising := true
+	for i in line.size() - 1:
+		rising = rising and line[i + 1] >= line[i]
+	check(rising and line[0] == 0.0 and is_equal_approx(line[line.size() - 1], 1.0), "the drop only goes down, all the way")
+
+
+func test_pull_up() -> void:
+	var d := new_director()
+	var s := d.session
+	var f := falls(d)
+	add_piece(s, "sweet", Vector2(3, 8.0), 0.95)
+	place_climber(s, Vector2(3, 10.5))
+	d.take_fall("feet")
+	var low := s.pose.hip.y
+	var pump := s.effort.pump
+	var mins := s.minutes
+	check(f.can_pull_up() == s.piece("sweet") and d.current.hint().contains("R: pull up to the #1"), "hanging below good gear, you can pull up to it: %s" % d.current.hint())
+	check(d.handle_verb(&"rope", true) and s.pose.hip.y > low + 1.0 and s.pose.hip.y < 8.0, "up the rope, still under the piece (%.1f to %.1f)" % [low, s.pose.hip.y])
+	check(s.phase == &"fall" and s.effort.pump > pump and s.minutes > mins, "...still hanging, for a little pump and time")
+	check(f.can_pull_up() == null and not d.current.hint().contains("pull up"), "once there, there's nothing left to pull")
+	check(s.bus.count(&"pulled_up") == 1, "the views hear about it")
+	d.handle_verb(&"commit", true)
+	check(s.phase == &"climb", "and you climb on from there")
+
+
+func test_high_point() -> void:
+	var d := new_director()
+	var s := d.session
+	var f := falls(d)
+	add_piece(s, "sweet", Vector2(3, 4.0), 0.95)
+	place_climber(s, Vector2(3, 5.5))
+	d.take_fall("feet")
+	var high: Dictionary = s.note(&"falls").high
+	check(not high.is_empty(), "a fall leaves a high point")
+	d.handle_verb(&"commit", true)
+	place_climber(s, Vector2(3, 6.5))
+	s.note(&"falls").slip = ""
+	f._after_move(move_of(s, "h1", 1.0, 0.0))
+	check(s.note(&"falls").high.is_empty() and str(s.bus.trace[-1][1][0]) in PartnerLines.LINES[&"past_it"], "climbing past it clears the mark and the partner cheers")
+
+
 func test_snapshot() -> void:
 	var d := new_director()
 	var s := d.session
@@ -521,7 +648,7 @@ func test_overlay() -> void:
 	place_climber(s, Vector2(3, 5.5))
 	d.take_fall()
 	check(not o.queue.is_empty() and o.partner_label() == "Partner", "the partner's line shows on the pill")
-	check(o._tag_label.text.begins_with("Fell ") and o._tag_label.text.contains("#1 popped"), "the fall tag says how far and what popped: %s" % o._tag_label.text)
+	check(o._tag_label.text.begins_with("Fell ") and o._gear.text.contains("#1 ripped"), "the fall card says how far and what ripped: %s / %s" % [o._tag_label.text, o._gear.text])
 	var text := FallsOverlay.fall_text({"drop_m": 3.24, "popped": [], "lands_on": "", "caught_kind": "bolt"})
 	check(text == "Fell 3.2 m  ·  caught by the bolt", "fall text reads plainly: %s" % text)
 	d.handle_verb(&"commit", true)

@@ -10,7 +10,7 @@ assets/vistas/<id>/ is the picture in flat light plus what the game's shader
 
   albedo.webp  the colours of the land (alpha: land or sky)
   light.webp   how much sun reaches each pixel at dawn, morning, afternoon, dusk
-  aux.webp     sky light, distance, how readily snow lies, what the ground is
+  terrain.webp sky light, distance, how readily snow lies, what the ground is
   water.webp   white water, how late in the year it runs, mist
   view.json   the projection, and where each landmark sits in the picture
 
@@ -429,7 +429,7 @@ def export(vid, view, previews=(), log=print):
 	sun[..., 3] = (1.0 + 254.0 * sun[..., 3]) / 255.0
 	_save(os.path.join(out, "light.webp"), sun)
 	depth = np.sqrt(np.clip(np.where(land, b["depth"], DEPTH_FAR) / DEPTH_FAR, 0.0, 1.0))
-	_save(os.path.join(out, "aux.webp"), np.dstack([_steps(b["open"], 32), depth, _steps(b["snow"], 32),
+	_save(os.path.join(out, "terrain.webp"), np.dstack([_steps(b["open"], 32), depth, _steps(b["snow"], 32),
 		(b["material"].astype(np.float32) + 1.0) * 32.0 / 255.0]))
 	_save(os.path.join(out, "water.webp"), np.dstack([_steps(b["fall"], 8), _steps(b["perm"], 16), _steps(b["mist"], 8)]))
 	lon2, lat2 = geo.lonlat(ex, ey)

@@ -45,6 +45,7 @@ func _init() -> void:
 	watch_time = 1.6
 	spot_distance = SPOT_DISTANCE
 	notice_message = NOTICE_MESSAGE
+	notice_sound = "bear_huff"
 
 
 func _new_animal() -> Wanderer:

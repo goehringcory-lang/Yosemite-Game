@@ -118,6 +118,7 @@ func _text(color: Color) -> Label:
 ## a white border, its title, its stars, and what it did for the list.
 func _build_card() -> void:
 	_card = PanelContainer.new()
+	UiInk.on_paper(_card)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.visible = false
 	add_child(_card)
@@ -134,7 +135,7 @@ func _build_card() -> void:
 	_card_print.stretch_mode = TextureRect.STRETCH_SCALE
 	mount.add_child(_card_print)
 	_card_title = Label.new()
-	_card_title.add_theme_color_override("font_color", GOLD)
+	_card_title.add_theme_color_override("font_color", UiInk.HEADING)
 	_card_title.custom_minimum_size.x = 124
 	_card_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(_card_title)

@@ -21,6 +21,13 @@ const LEAN_MAX := 1.25
 const LEAN_RATE := 7.0
 const TUG_S := 0.9
 
+## Set by the climber each frame: where the rope comes from (your partner's
+## belt and hand; empty = the belay), the spots of pieces about to rip in a
+## fall (it still runs through them), and whether you're in the air.
+var feed: Array[Vector2] = []
+var ripping: Array[Vector2] = []
+var in_the_air := false
+
 ## piece id -> lean from straight down, radians (+ right).
 var _lean := {}
 ## piece id -> seconds since the rope tugged it.
@@ -59,9 +66,17 @@ func draw(c: CanvasItem, session: ClimbSession, tie: Vector2, hand: Vector2, whi
 	var hanging := session.pose != null and session.pose.tags.has("hang")
 	var pts: Array[Vector2] = [session.wall.start]
 	var extra: Array[float] = []
+	if not feed.is_empty():
+		pts.assign(feed)
+		if feed.size() > 1:
+			extra.append(0.004)
+	var first := extra.size()
 	for p in pieces:
 		pts.append(rope_at(p))
-		extra.append(0.004 if hanging else (0.025 if extra.is_empty() else 0.012))
+		extra.append(0.004 if hanging else (0.025 if extra.size() == first else 0.012))
+	for at in ripping:
+		pts.append(at)
+		extra.append(0.012)
 	var slack := maxf(session.rope.slack_m, 0.0)
 	if hand != Vector2.INF:
 		pts.append(hand)
@@ -70,7 +85,7 @@ func draw(c: CanvasItem, session: ClimbSession, tie: Vector2, hand: Vector2, whi
 		extra.append(maxf(slack, 0.12))
 	else:
 		pts.append(tie)
-		extra.append(0.004 if hanging else slack + 0.06)
+		extra.append(0.25 if in_the_air else (0.004 if hanging else slack + 0.06))
 	var line := PackedVector2Array()
 	for i in pts.size() - 1:
 		var seg := _sag(pts[i], pts[i + 1], extra[i] * maxf(whip, 0.0), i == pts.size() - 2, time)

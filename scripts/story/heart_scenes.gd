@@ -20,6 +20,8 @@ extends RefCounted
 const LEVELS := [3, 5]
 ## Days between the things a close friend saves for you.
 const SAVE_EVERY := 7
+## Days before a friend mentions your answer again (and before the first time).
+const RECALL_EVERY := 6
 
 ## Each person's scenes by hearts: "lines" (theirs), "ask" (their question)
 ## and "options" (what you can say), "replies" (theirs, one per option),
@@ -80,8 +82,18 @@ const SCENES := {
 			],
 			"end": "Take some of last year's apples. I dried them myself.",
 			"gift": {"dried_apples": 2},
+			"later": [
+				"Told the trees you're a regular talker. They took it well.",
+				"A deer looked up when you passed my orchard. Your secret's out.",
+				"The trees are still waiting to hear from you. They're patient. Mostly.",
+			],
 		},
 		5: {
+			"recall": [
+				"Still talking to my trees every day? The west row's been looking smug.",
+				"Nobody's looking out here, if you care to say good evening to a tree.",
+				"You've had a while with my trees now. Said anything to 'em yet?",
+			],
 			"lines": [
 				"You've been a good neighbor. Better than the deer, anyway.",
 				"People ask why I stayed when everybody else went down the mountain for the winter. I never had a good answer.",
@@ -98,6 +110,11 @@ const SCENES := {
 			"gift": {"bread_pudding": 1},
 			"saves": ["dried_apples", "bread_pudding"],
 			"saved": "Put some aside for you, like I said I would.",
+			"later": [
+				"In a heartbeat, you said. Best start laying in firewood, then.",
+				"Strung up more apples today. You did say you'd winter with enough of 'em.",
+				"Winter's long up here. When you miss people, come find your neighbor.",
+			],
 		},
 	},
 	"bridget_degnan": {
@@ -1255,15 +1272,12 @@ static func play(box: DialogueBox, character_id: String, speaker: String, anchor
 	if level == 0:
 		return
 	var scene := scene_now(SCENES[character_id][level])
-	Friendship.scenes[character_id] = level
-	if level == LEVELS.back():
-		# the first thing they save for you comes a week from now
-		Friendship.saved_for_you[character_id] = Friendship.today()
-	Friendship.changed.emit()
+	mark_seen(character_id, level)
 	await box.say(_lines(speaker, scene.get("lines", [])))
 	var options: Array = scene.get("options", [])
 	if not options.is_empty():
 		var pick := await box.choose(scene.get("ask", ""), options, speaker)
+		remember(character_id, level, pick)
 		var replies: Array = scene.get("replies", [])
 		if pick >= 0 and pick < replies.size():
 			await box.say(_lines(speaker, [replies[pick]]))
@@ -1275,6 +1289,54 @@ static func play(box: DialogueBox, character_id: String, speaker: String, anchor
 		Hearts.pop(anchor)
 	Sound.play("heart", 0.0, 0.0)
 	await box.say(after)
+
+
+## Counts the [param level]-heart scene as shared.
+static func mark_seen(character_id: String, level: int) -> void:
+	Friendship.scenes[character_id] = level
+	if level == LEVELS.back():
+		# the first thing they save for you comes a week from now
+		Friendship.saved_for_you[character_id] = Friendship.today()
+	Friendship.changed.emit()
+
+
+## Keeps what you answered in that scene (nothing, if you backed out), for
+## them to bring up later (see recall_line and later_line).
+static func remember(character_id: String, level: int, pick: int) -> void:
+	if pick < 0:
+		return
+	var key := "%s:%d" % [character_id, level]
+	Friendship.answers[key] = pick
+	Friendship.recalled[key] = Friendship.today()
+
+
+## What you answered in the [param level]-heart scene, or -1.
+static func answer(character_id: String, level: int) -> int:
+	return int(Friendship.answers.get("%s:%d" % [character_id, level], -1))
+
+
+## How they open the 5-heart scene, going by what you said at 3, or "".
+static func recall_line(character_id: String) -> String:
+	var lines: Array = SCENES.get(character_id, {}).get(LEVELS.back(), {}).get("recall", [])
+	var pick := answer(character_id, LEVELS.front())
+	return lines[pick] if pick >= 0 and pick < lines.size() else ""
+
+
+## In passing, some days after a scene and no oftener than RECALL_EVERY, a
+## word about what you answered in it (the newest scene first), or "".
+static func later_line(character_id: String) -> String:
+	for i in range(LEVELS.size() - 1, -1, -1):
+		var level: int = LEVELS[i]
+		var pick := answer(character_id, level)
+		var lines: Array = SCENES.get(character_id, {}).get(level, {}).get("later", [])
+		if pick < 0 or pick >= lines.size():
+			continue
+		var key := "%s:%d" % [character_id, level]
+		if Friendship.today() - int(Friendship.recalled.get(key, 0)) < RECALL_EVERY:
+			return ""
+		Friendship.recalled[key] = Friendship.today()
+		return lines[pick]
+	return ""
 
 
 ## [param scene] as it plays now: a scene with a "since" (quest id, and the
@@ -1335,6 +1397,8 @@ static func all_lines(character_id: String) -> PackedStringArray:
 		out.append_array(PackedStringArray(scene.get("replies", [])))
 		var since: Dictionary = scene.get("since", {})
 		out.append_array(PackedStringArray(since.get("lines", [])))
+		out.append_array(PackedStringArray(scene.get("recall", [])))
+		out.append_array(PackedStringArray(scene.get("later", [])))
 		if since.get("ask", "") != "":
 			out.append(since.ask)
 		for key: String in ["ask", "end", "saved"]:

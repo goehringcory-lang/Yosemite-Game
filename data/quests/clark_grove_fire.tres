@@ -14,3 +14,7 @@ intro = PackedStringArray("I counted the big trees in 1857, and I wrote that few
 steps = [{"type": "work", "task": "grove_fuel", "count": 4, "objective": "Clear the fuel from around 4 sequoias by the Grizzly Giant (Mariposa Grove)", "reminder": "Take the Wawona Road south to the grove. Rake the branches and the deep litter back from the trunks, so the fire creeps instead of climbs.", "done": ["Cleared. A low fire, then, not one in the crowns. The trees can stand a low one. They've stood a thousand."]}, {"type": "work", "task": "grove_burn", "count": 1, "objective": "Light the burn below the Grizzly Giant with the drip torch", "reminder": "The drip torch is ready below the Grizzly Giant. Walk it slowly along the line.", "done": ["You lit it? And the old trees stood in it like men wading a creek. I'd have given a good deal to see that when I was young."]}]
 outro = PackedStringArray("Now we wait, which I'm good at. Go back to the grove in the spring and look in the ash.", "If there are seedlings, you'll have answered the oldest question in my book. Take these for the road.")
 reward_items = {"dried_apples": 2, "pilot_bread": 1}
+yearly = true
+again_intro = PackedStringArray("Needles are piling round the Grizzly Giant again. It's time for another slow fire.", "Rake it back, then light it when the crew calls.")
+again_outro = PackedStringArray("A low burn, and the old tree none the worse. Look in the ash come spring.")
+again_items = {"dried_apples": 2}

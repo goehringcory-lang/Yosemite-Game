@@ -34,6 +34,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiScale.layer(self)
 	_card = PanelContainer.new()
+	UiInk.on_paper(_card)
 	_card.visible = false
 	add_child(_card)
 	var column := VBoxContainer.new()

@@ -28,6 +28,8 @@ const VERBS := {
 ## Tracks held state for analog JoypadMotion verbs ("device:verb" -> true) so
 ## holding a stick or trigger emits edge transitions instead of 60Hz spam.
 static var _motion_held := {}
+const MOTION_PRESS := 0.5
+const MOTION_LET_GO := 0.35
 
 
 static func reset_motion() -> void:
@@ -57,7 +59,9 @@ static func verbs_for(event: InputEvent, phase: StringName = &"climb") -> Array:
 				continue
 			var key := "%d:%s" % [motion.device, verb]
 			var was_held: bool = _motion_held.get(key, false)
-			var now_held := motion.is_action_pressed(action)
+			# A push has to mean it, and must fall well back before it counts
+			# again: a worn stick or a shaky thumb near the line doesn't chatter.
+			var now_held := motion.is_action_pressed(action) and absf(motion.axis_value) >= (MOTION_LET_GO if was_held else MOTION_PRESS)
 			if now_held and not was_held:
 				_motion_held[key] = true
 				out.append([verb, true])

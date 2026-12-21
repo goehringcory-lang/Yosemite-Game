@@ -39,6 +39,15 @@ const MOON_ADD := 0.07
 const WALL_LAMP := {"radius": 72.0, "strength": 0.8, "color": Color(1.0, 0.78, 0.5)}
 ## Bands each shaft is drawn in, so its fade follows the painter's curve.
 const BANDS := 12
+## Each light of the window thrown on the floor by the day's sun, added over
+## the painted shaft: how bright, how much of the shaft it covers, and the
+## dark bar left between two of them.
+const PATCH := Color(1.0, 0.84, 0.52)
+const PATCH_ADD := 0.17
+const PATCH_REACH := 0.62
+const PATCH_BAR := 4.0
+## The colors a stained window throws, light by light.
+const STAINED := [Color(0.35, 0.55, 1.0), Color(1.0, 0.35, 0.3), Color(1.0, 0.78, 0.3), Color(0.3, 0.75, 0.95)]
 ## The light through the windows moves on in steps of this many hours
 ## (1.2 game minutes, under a second of play).
 const HOUR_STEP := 0.02
@@ -219,8 +228,49 @@ func _draw_shade() -> void:
 			_ellipse(_cancel, c, Vector2(p.w * 0.9 + 16.0, p.h * 0.9 + 16.0), Color(0, 0, 0, GLOW_CANCEL * glow))
 
 
-## The low sun and the moon, added through the same windows.
+## The window's own shape in sunlight on the floor under it: its lights in two
+## rows, leaning with the shaft, the near row fainter.
+func _draw_patch(s: Dictionary, noon: float) -> void:
+	var pane := _pane_over(s)
+	if pane.is_empty():
+		return
+	var stained: bool = pane.get("kind", "") == "stained"
+	var across := 2 if stained else maxi(2, roundi(float(s.w) / 40.0) + 1)
+	var top := float(s.y) + 12.0
+	var tall := (float(s.len) * PATCH_REACH - 12.0) / 2.0
+	var wide := (float(s.w) - PATCH_BAR * (across - 1)) / across
+	if tall < 8.0 or wide < 4.0:
+		return
+	var lean := float(s.slant)
+	for row in 2:
+		var y0 := roundf(top + row * (tall + PATCH_BAR))
+		var y1 := roundf(y0 + tall)
+		for i in across:
+			var x0 := float(s.x) + i * (wide + PATCH_BAR)
+			var tint: Color = STAINED[(i + row * 2) % STAINED.size()] if stained else PATCH
+			var c := tint * (PATCH_ADD * float(s.strength) * noon * (1.0 if row == 0 else 0.6))
+			c.a = 1.0
+			var a0 := x0 + (y0 - float(s.y)) * lean
+			var a1 := x0 + (y1 - float(s.y)) * lean
+			_sun.draw_colored_polygon(PackedVector2Array([Vector2(a0, y0), Vector2(a0 + wide, y0),
+				Vector2(a1 + wide, y1), Vector2(a1, y1)]), c)
+
+
+## The window a painted shaft falls from: the pane right over its top, or {}.
+func _pane_over(s: Dictionary) -> Dictionary:
+	var mid := float(s.x) + float(s.w) * 0.5
+	for p: Dictionary in spec.get("panes", []):
+		if mid >= float(p.x) and mid <= float(p.x) + float(p.w):
+			return p
+	return {}
+
+
+## The day's sun, the low sun and the moon, added through the same windows.
 func _draw_beams() -> void:
+	var noon: float = _state.get("noon", 0.0)
+	if noon > 0.02:
+		for s: Dictionary in spec.get("shafts", []):
+			_draw_patch(s, noon)
 	var golden: float = _state.get("golden", 0.0)
 	var moon: float = _state.get("moon", 0.0)
 	for s: Dictionary in spec.get("shafts", []):

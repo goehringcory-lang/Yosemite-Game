@@ -1,6 +1,7 @@
 {
 	"route": "separate_reality",
 	"rock": "roof",
+	"character": "Twenty feet of hand crack straight out over your head. Get your feet in, keep moving, and don't stop to think about it.",
 	"pitches": [
 		{
 			"name": "The Roof",
@@ -40,7 +41,7 @@
 			],
 			"cruxes": [
 				{
-					"id": "jams",
+					"jams": true, "id": "jams",
 					"name": "Roof jams",
 					"d0": 6.7,
 					"d1": 11.2,
@@ -49,7 +50,7 @@
 					"read": "Toes cammed in the crack behind you, heels hooked. The left hand crosses once in the middle so the right leads at the lip."
 				},
 				{
-					"id": "lip",
+					"jams": true, "id": "lip",
 					"name": "The lip",
 					"d0": 12.2,
 					"d1": 15.2,

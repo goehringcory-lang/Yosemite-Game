@@ -3,6 +3,7 @@ extends RefCounted
 ## where the story ends: the room (one 480x272 picture, like the shop
 ## interiors), the looking-glass over its tin box, and the gap in the talus
 ## you go in by. Drawn in code with PixelKit, written to assets/sprites/cave/.
+## The room itself is then painted again at 32px by tools/hubs/cave_room.py.
 
 const K = preload("res://tools/hubs/pixel_kit.gd")
 const DIR := "res://assets/sprites/cave/"

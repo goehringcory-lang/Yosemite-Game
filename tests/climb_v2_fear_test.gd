@@ -67,8 +67,9 @@ func _director(route_id: String, pitch: int, seed := 7, fear := 1.0) -> ClimbDir
 ## {done, max_fear, max_shake, scared_calls, falls, fear_falls}.
 func _run(d: ClimbDirector, bot: RefCounted, steps: int, sample: Callable = Callable()) -> Dictionary:
 	var out := {"done": false, "max_fear": 0.0, "max_shake": 0.0, "scared_calls": 0, "falls": 0}
-	var lines: Array = PartnerLines.LINES[&"scared"]
-	var fear_lines: Array = PartnerLines.LINES[&"cause_fear"]
+	var who := str(ClimbProfiles.belayer_look(d.session.route).id)
+	var lines := PartnerLines.options(&"scared", who)
+	var fear_lines := PartnerLines.options(&"cause_fear", who)
 	out["fear_falls"] = 0
 	d.session.bus.partner_said.connect(func(line: String) -> void:
 		if line in lines:

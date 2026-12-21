@@ -59,6 +59,12 @@ uniform vec2 fire_pos = vec2(0.5);
 uniform float fire_reach = 0.8;
 uniform vec3 fire_color : source_color = vec3(1.0, 0.62, 0.3);
 
+// The player's headlamp: where it is and how far its beam reaches (screen
+// UV: from xy, by zw), and how bright (0 off). Its light is a white LED's, so
+// what it lights keeps its own colour instead of turning to lamp gold.
+uniform vec4 head_beam = vec4(0.0);
+uniform float head_level : hint_range(0.0, 1.0) = 0.0;
+
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
@@ -185,6 +191,15 @@ void fragment() {
 		g = mix(g, mix(vec3(gl), g, 1.1) * vec3(1.03, 1.0, 0.96), golden * 0.4);
 	}
 
+	// Leaves let the low sun through: grass and trees glow a yellow-green in
+	// it. The orange tint alone turned them mustard, so they take back part
+	// of their own green.
+	if (warmth > 0.0) {
+		float leafy = smoothstep(0.02, 0.16, base.g - max(base.r, base.b)) * (1.0 - lit);
+		vec3 sunlit = base * tint_lum * vec3(1.1, 1.06, 0.7);
+		g = mix(g, sunlit, leafy * warmth * 0.55);
+	}
+
 	// Low sun: the day's tint lays its orange over everything alike, but the
 	// low sun only reaches what stands in its light. What it doesn't (the
 	// dark of the trees, asphalt, the long shadows) is lit by the blue sky
@@ -255,6 +270,14 @@ void fragment() {
 		// edges of a lamp's pool too) and keeps its warmth.
 		float lamp = max(smoothstep(1.03, 1.45, lum / tint_lum), glow_lit);
 		g = mix(g, moonlit, night * (0.55 + alpine * 0.15) * (1.0 - lamp));
+		float head = 0.0;
+		if (head_level > 0.0) {
+			vec2 aspect = vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+			vec2 axis = head_beam.zw * aspect;
+			vec2 rel = (SCREEN_UV - head_beam.xy) * aspect;
+			float u = clamp(dot(rel, axis) / max(dot(axis, axis), 0.00001), 0.0, 1.0);
+			head = head_level * (1.0 - smoothstep(0.7, 1.3, length(rel - axis * u) / (length(axis) * (0.18 + 0.5 * u))));
+		}
 		// Lamp and fire light is amber, so what it lights takes its colour:
 		// green grass in a lamp's pool kept its full daytime green, and with
 		// the amber lean below it went acid lime. Strong colours under the
@@ -262,9 +285,11 @@ void fragment() {
 		// warm and soft, hardly moves).
 		float lamp_sat = max(g.r, max(g.g, g.b)) - min(g.r, min(g.g, g.b));
 		float greenish = smoothstep(0.0, 0.12, g.g - max(g.r, g.b) * 0.9);
-		g = mix(g, vec3(luma(g)) * vec3(1.3, 1.02, 0.62), lamp * night * smoothstep(0.12, 0.45, lamp_sat) * mix(0.3, 0.75, greenish));
+		g = mix(g, vec3(luma(g)) * vec3(1.3, 1.02, 0.62), lamp * night * (1.0 - head) * smoothstep(0.12, 0.45, lamp_sat) * mix(0.3, 0.75, greenish));
+		// (the green is held back in a white beam too, or it goes neon)
+		g = mix(g, vec3(luma(g)) * vec3(1.0, 1.02, 0.94), lamp * night * head * 0.45 * greenish);
 		// and lamplight on the blue night reads neutral unless it leans amber
-		g *= mix(vec3(1.0), vec3(1.12, 1.0, 0.8), lamp * night);
+		g *= mix(vec3(1.0), mix(vec3(1.12, 1.0, 0.8), vec3(1.05, 1.0, 0.92), head), lamp * night);
 	}
 
 	// Haze: the air softens the colour and lifts the deepest blacks a little,

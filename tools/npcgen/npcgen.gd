@@ -5,8 +5,8 @@ extends SceneTree
 ## FigurePainter.COLUMNS: stand, the two walking steps, a blink, two running
 ## strides, crouching, arms up, reaching out, carrying someone on your back
 ## (standing and two steps) and talking, then the breathing column). Each is
-## painted at 16px by FigurePainter and finished by PersonPass (see
-## FigurePainter.paint), so the sheets need no tools/art32 pass. Also draws
+## painted at its full 32x48 by FigurePainter32 (see FigurePainter.paint), so
+## the sheets need no tools/art32 pass. Also draws
 ## the player sheet (assets/sprites/player.png), the 16px icons for story
 ## items (assets/sprites/story_items.png: run tools/art32/upgrade.py on it)
 ## and a preview lineup of the whole cast (docs/cast_lineup.png).
@@ -19,12 +19,10 @@ extends SceneTree
 ## Each look is a Dictionary in tools/npcgen/looks.gd. Replace any PNG with
 ## hand-drawn art in the same layout at any time; the game only reads the PNG.
 ##
-## Style: a big head (hair included ~10 px at 16px), eyes with a glint, a
-## blush and a nose and mouth. Front views get explicit 3-tone clothes and
-## skin; PersonPass then lights every view from the upper left at 32px, lines
-## the parts that overlap (arms over the body, hair against the face) and
-## rims the figure in a dark ink of its own colors. On step frames the upper
-## body rises, the feet stay on the ground.
+## Style: a big head, dark eyes with a glint, and jointed arms and legs. Every
+## shape is filled from one ramp of the people palette (PersonPass.RAMPS), lit
+## from the upper left, darkens what it lies on along its edge, and the figure
+## is outlined in the ink of its own colors.
 
 const Looks = preload("res://tools/npcgen/looks.gd")
 const FW := FigurePainter.FW

@@ -286,7 +286,8 @@ func special_spot_at(pos: Vector2) -> Dictionary:
 	for s: Dictionary in n.get("spots", []):
 		if str(s.kind) in CruxReader.SPECIALS and not n.has("done:" + str(s.id)):
 			var r := CruxReader.rect_of(s)
-			if r.has_point(pos) or (pos.y >= r.position.y and pos.y <= r.end.y and str(s.kind) != "swing"):
+			# A chimney with a way round it ("bypass") only catches you inside it.
+			if r.has_point(pos) or (not bool((s.get("data", {}) as Dictionary).get("bypass", false)) and pos.y >= r.position.y and pos.y <= r.end.y and str(s.kind) != "swing"):
 				return s
 	return {}
 

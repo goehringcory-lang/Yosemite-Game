@@ -28,6 +28,7 @@ func _ready() -> void:
 	await test_el_capitan(world)
 	await test_yosemite_falls(world)
 	await test_tuolumne(world)
+	await test_peaks(world)
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
@@ -69,6 +70,25 @@ func test_el_capitan(world: Node) -> void:
 	await world.go_to_region("curry_store", "arrival")
 	await _stand(world, world.player.global_position)
 	check(absf(camera.offset.y) < 1.0, "rooms don't tilt (offset %.2f)" % camera.offset.y)
+
+
+## The mountains that stand free on the high-country maps (the peak rule).
+func test_peaks(world: Node) -> void:
+	for id: String in LandmarkFraming.PEAKS:
+		check(ResourceLoader.exists("res://assets/sprites/%s.png" % id), "%s has a picture" % id)
+	await world.go_to_region("tioga_pass", "")
+	var framing: LandmarkFraming = world.get_node("LandmarkFraming")
+	var peaks: Array = framing._peaks_in(world.region)
+	check(peaks.size() >= 3, "Dana, Gibbs and Mammoth Peak stand on the Tioga Pass map (%d)" % peaks.size())
+	var body: Node2D = world.region.get_node("Entities/MountDana")
+	var top := body.position.y + (body.get_node("Sprite") as Sprite2D).get_rect().position.y
+	var foot := body.position + Vector2(0, 40)
+	await _stand(world, foot)
+	var height := world.player.get_node("Camera").get_viewport_rect().size.y as float
+	check(_screen_top(world) <= maxf(top, foot.y - height + LandmarkFraming.MARGIN) + 8.0,
+		"at the foot of Mount Dana the view reaches up it (top at %d, summit at %d)" % [_screen_top(world), top])
+	await _stand(world, foot + Vector2(0, 600))
+	check(absf(framing.tilt) < 1.0, "well below it the view is the usual (tilt %.2f)" % framing.tilt)
 
 
 func test_yosemite_falls(world: Node) -> void:
