@@ -38,6 +38,10 @@ const LINES := {
 		"...you happy with that one?",
 		"Hm. You sure about that piece?",
 	],
+	&"tugged": [
+		"The rope's dragging your {piece} round. Long sling on the next one that's off to the side.",
+		"Your {piece} just shifted. Rope's bending hard through it: sling it long.",
+	],
 	&"crux": [
 		"This is the bit. Breathe, feet first.",
 		"I've got you. Trust your feet.",
@@ -126,7 +130,7 @@ const GRADE_LINES := {
 	},
 	&"walked": {
 		&"cam": ["{piece}: it walked a bit deeper. A sling stops that.", "Your {piece} walked in the crack. Extend it next time."],
-		&"nut": ["{piece}: it shifted. The constriction was a hair lower.", "Your {piece} had slid up. Set it with a tug."],
+		&"nut": ["{piece}: it shifted. The constriction was a hair lower.", "Your {piece} had slid up. A long sling keeps the rope off it."],
 		&"other": ["{piece}: it had moved a bit."],
 	},
 	&"tipped": {
@@ -168,6 +172,12 @@ static func pick(key: StringName, rng: RandomNumberGenerator, fill := {}) -> Str
 	if options.is_empty():
 		return ""
 	return _fill(options[rng.randi() % options.size()], fill)
+
+
+## Line number [param i] for [param key] (they go round), or "".
+static func say(key: StringName, i: int, fill := {}) -> String:
+	var options: Array = LINES.get(key, [])
+	return _fill(options[i % options.size()], fill) if not options.is_empty() else ""
 
 
 ## A grade line for [param grade] and piece kind [param kind].

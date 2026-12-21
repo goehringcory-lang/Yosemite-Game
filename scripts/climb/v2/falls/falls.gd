@@ -31,6 +31,23 @@ func id() -> StringName:
 	return &"falls"
 
 
+func attach(p_session: ClimbSession) -> void:
+	super(p_session)
+	session.bus.piece_tugged.connect(_on_piece_tugged)
+
+
+## The rope moved a piece you climbed past: said the first two times on a
+## pitch (it's worth knowing, not worth nagging about). No random draw here:
+## it would change which falls come after.
+func _on_piece_tugged(piece_id: String) -> void:
+	var said := int(_n().get("tug_said", 0))
+	var p := session.piece(piece_id)
+	if p == null or said >= 2:
+		return
+	_n()["tug_said"] = said + 1
+	_say(PartnerLines.say(&"tugged", said, {"piece": piece_name(p)}))
+
+
 func pitch_started() -> void:
 	var n := _n()
 	n.meter = 0.0
@@ -46,6 +63,7 @@ func pitch_started() -> void:
 	n.since_line = 0
 	n.pitch_falls = 0
 	n.junk_said = false
+	n.tug_said = 0
 	if not n.has("partner"):
 		n.partner = partner_name()
 

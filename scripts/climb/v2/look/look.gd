@@ -79,7 +79,7 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	bus.fall_caught.connect(func(f: V2Fall) -> void:
 		camera.fall_caught(f.drop_m, LookCamera.fall_catch_delay(f.drop_m))
 		_refresh_fixtures())
-	for event: StringName in [&"clipped", &"unclipped", &"rope_pulled", &"piece_placed", &"piece_popped", &"piece_cleaned", &"hand_swapped"]:
+	for event: StringName in [&"clipped", &"unclipped", &"rope_pulled", &"piece_placed", &"piece_popped", &"piece_cleaned", &"piece_tugged", &"piece_taken", &"hand_swapped"]:
 		bus.connect(event, func(_a: Variant = null, _b: Variant = null) -> void: _refresh_fixtures())
 	bus.special_started.connect(func(_kind: StringName) -> void:
 		_special_zone = _resolve_special_zone())

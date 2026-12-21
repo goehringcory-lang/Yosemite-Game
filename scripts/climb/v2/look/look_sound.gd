@@ -65,6 +65,11 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 	bus.piece_placed.connect(func(id: String) -> void: _placed(session, id))
 	bus.piece_cancelled.connect(func(_item: String) -> void:
 		play("climb2_cam_trigger", -8.0, 0.8))
+	# The rope dragging a piece round in the crack, and working one back out.
+	bus.piece_tugged.connect(func(_id: String) -> void:
+		play("climb2_nut", -7.0, 0.7))
+	bus.piece_taken.connect(func(_id: String, _item: String) -> void:
+		play("climb2_cam_trigger", -3.0, 0.9))
 	bus.piece_popped.connect(func(_id: String) -> void:
 		if sync_fall_timing and _fall_delay > 0.0:
 			var frac := 0.42 if _fall_pops == 0 else minf(0.72 + (_fall_pops - 1) * 0.14, 0.9)

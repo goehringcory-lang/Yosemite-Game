@@ -62,6 +62,8 @@ var _sweat_fx_t := 0.0
 var _sweat_side := 1.0
 ## The rope's whip after a catch (1 at rest; springs back after going taut).
 var _rope_k := 1.0
+## Draws the rope, the draws and the slings.
+var rope_view := RopeView.new()
 var _rope_v := 0.0
 var _caught_seen := -1.0
 ## True to keep the style set on [member painter] (the look sheet) instead of
@@ -154,6 +156,7 @@ func bind(p_session: ClimbSession) -> void:
 	bus.rested.connect(_on_rested)
 	bus.food_eaten.connect(_on_food_eaten)
 	bus.rope_pulled.connect(_on_rope_pulled)
+	bus.piece_tugged.connect(rope_view.tugged)
 	bus.clipped.connect(_on_clipped)
 	bus.unclipped.connect(_on_unclipped)
 	bus.piece_offered.connect(_on_piece_offered)
@@ -621,8 +624,8 @@ func _draw() -> void:
 	_draw_rope()
 
 
-## The rope from the belay, through every clipped piece's draw, to the knot at
-## the harness; while pulling rope to clip, through the pulling hand with the
+## The rope and its draws (RopeView), from the belay to the knot at the
+## harness; while pulling rope to clip, through the pulling hand with the
 ## bight hanging below it. Sag comes from the slack out (V2Rope.slack_m); after
 ## a catch it snaps taut and whips back.
 func _draw_rope() -> void:
@@ -631,35 +634,10 @@ func _draw_rope() -> void:
 		var sp: Variant = session.notes.get(&"cruxes", {}).get("special", {})
 		if sp is Dictionary and str((sp as Dictionary).get("kind", "")) == "swing":
 			return
-	var hanging := session.pose != null and session.pose.tags.has("hang")
-	var pts: Array[Vector2] = [session.wall.start]
-	var extra: Array[float] = []
-	for id in session.rope.clipped:
-		var p := session.piece(id)
-		if p == null or p.popped:
-			continue
-		pts.append(p.pos - Vector2(0, p.sling_m))
-		extra.append(0.004 if hanging else (0.025 if extra.is_empty() else 0.012))
-	var tie := rig.hip + Vector2(0, 0.1)
-	var rope_hand := _rope_hand()
-	var slack := maxf(session.rope.slack_m, 0.0)
-	if rope_hand != &"":
-		pts.append(rig.tip[rope_hand])
-		extra.append(0.03)
-		pts.append(tie)
-		extra.append(maxf(slack, 0.12))
-	else:
-		pts.append(tie)
-		extra.append(0.004 if hanging else slack + 0.06)
-	var line := PackedVector2Array()
-	for i in pts.size() - 1:
-		var seg := _sag(pts[i], pts[i + 1], extra[i] * maxf(_rope_k, 0.0), i == pts.size() - 2)
-		if i > 0:
-			seg.remove_at(0)
-		line.append_array(seg)
+	var hand := _rope_hand()
 	var c := painter.style.rope if painter.style else ClimberStyle.ramp(ClimbSprites.ROPE_C)
-	draw_polyline(line, c[ClimberStyle.OUTLINE] * _light_tint, 2.2)
-	draw_polyline(line, c[ClimberStyle.BASE] * _light_tint, 1.2)
+	rope_view.draw(self, session, rig.hip + Vector2(0, 0.1), rig.tip[hand] if hand != &"" else Vector2.INF,
+		_rope_k, motion.time, c, _light_tint)
 
 
 func _rope_hand() -> StringName:
@@ -669,32 +647,11 @@ func _rope_hand() -> StringName:
 	return &""
 
 
-## A rope segment from [param a] to [param b] (metres) with [param extra]
-## metres more rope than the straight line, hanging under gravity (a parabola
-## close enough to a catenary), as world pixels.
-func _sag(a: Vector2, b: Vector2, extra: float, last: bool) -> PackedVector2Array:
-	var d := b - a
-	var length := d.length()
-	var out := PackedVector2Array()
-	var n := clampi(int(length / 0.12), 2, 48)
-	var depth := sqrt(3.0 * maxf(length, 0.05) * maxf(extra, 0.0) / 8.0)
-	depth = minf(depth, 4.0)
-	var dir := d / length if length > 0.001 else Vector2.DOWN
-	var perp := Vector2(1, 0) if absf(dir.y) > 0.7 else Vector2(-dir.y, dir.x)
-	var side := absf(dir.y) * 0.55
-	var sway := sin(motion.time * 1.1 + a.x) * 0.012 * (1.0 if last else 0.4)
-	for i in n + 1:
-		var t := float(i) / n
-		var bow := 4.0 * t * (1.0 - t)
-		var p := a.lerp(b, t) + Vector2(0, -depth * bow) + perp * (depth * side + sway) * bow
-		out.append(px(p))
-	return out
-
-
 # ---------------------------------------------------------------- events
 
 func _on_pitch_started(_pitch: int) -> void:
 	_active_fall = null
+	rope_view.reset()
 	_held_item = ""
 	_rack_dirty = true
 	if session.pose:

@@ -2,8 +2,7 @@ class_name LookFixtures
 extends Node2D
 ## Things on the rock that aren't rock (thread 10), drawn over the lit wall
 ## and under the climber: the ground at the foot of the first pitch, grass
-## on ledges, the bolts, old pins and anchors (with a quickdraw hanging once
-## you clip one), the cams, nuts and slings you place, and a faint chalk
+## on ledges, the bolts, old pins and anchors, the cams, nuts and slings you place, and a faint chalk
 ## tick on the holds within reach. Lives in the world node (1 unit = 1 pixel,
 ## wall metres through ClimberView.px). Redrawn only when something changes.
 
@@ -13,7 +12,6 @@ const CAM_COLORS := ["3a6fd0", "9a9aa4", "8a52c0", "4aa04a", "d03a32", "e8c832",
 const STEEL := Color("c4c2bc")
 const STEEL_DARK := Color("6e6c68")
 const RUST := Color("8a4a2a")
-const DRAW_SLING := Color("e86a2a")
 const ALPINE_SLING := Color("3a8ad0")
 const ALPINE_SLING_DARK := Color("245d8f")
 const CHALK := Color(0.97, 0.95, 0.9, 0.55)
@@ -107,7 +105,6 @@ func _ticks(w: V2Wall) -> void:
 
 func _fixed(p: V2Piece) -> void:
 	var at := _px(p.pos)
-	var attach := at + Vector2(0, 1)
 	match p.kind:
 		&"anchor":
 			for dx in [-8, 8]:
@@ -117,14 +114,11 @@ func _fixed(p: V2Piece) -> void:
 				draw_rect(Rect2(at + Vector2(-8 + k * 3, -3 + k * 2), Vector2(2, 2)), STEEL_DARK)
 				draw_rect(Rect2(at + Vector2(6 - k * 3, -3 + k * 2), Vector2(2, 2)), STEEL_DARK)
 			draw_arc(at + Vector2(0, 3), 2.5, 0, TAU, 10, STEEL, 1.5)
-			attach = at + Vector2(0, 3)
 		&"pin":
 			draw_line(at + Vector2(-5, 1), at + Vector2(1, 0), RUST, 2.0)
 			draw_arc(at + Vector2(3, 1), 2.0, 0, TAU, 8, RUST.darkened(0.2), 1.0)
-			attach = at + Vector2(0, 2)
 		_:
 			_hanger(at)
-	_maybe_draw_hanging(p, attach, false)
 
 
 func _hanger(at: Vector2) -> void:
@@ -133,75 +127,23 @@ func _hanger(at: Vector2) -> void:
 	draw_rect(Rect2(at + Vector2(0, 0), Vector2(1, 2)), STEEL_DARK)
 
 
-## Where the rope runs through a clipped piece: sling_m below it, the spot
-## thread 9's climber draws the rope through.
-func _rope_px(p: V2Piece, sling_override := -1.0) -> Vector2:
-	var sling := sling_override if sling_override >= 0.0 else p.sling_m
-	return _px(p.pos - Vector2(0, sling))
-
-
-func _maybe_draw_hanging(p: V2Piece, attach: Vector2, placed: bool) -> void:
-	var pulling := session.rope != null and session.rope.pulling_for == p.id
-	if not p.clipped and not pulling:
-		return
-	var sling_m := p.sling_m
-	var back := p.back_clipped
-	if pulling and not p.clipped:
-		var hang: Variant = session.notes.get(&"rope", {}).get("hang", {})
-		var is_long := bool((hang as Dictionary).get("long", false)) if hang is Dictionary else false
-		sling_m = 0.6 if is_long else (0.15 if placed else 0.12)
-	var rope := _rope_px(p, sling_m)
-	_draw_hanging(attach, rope, back, sling_m, placed and sling_m <= 0.3)
-
-
-## A quickdraw or alpine sling hanging from [param at] with the lower rope
-## carabiner centred directly on [param rope]. Uses blue alpine sling styling
-## when [param sling_m] > 0.3, and skips the quickdraw dogbone when a placed
-## piece uses its own sling.
-func _draw_hanging(at: Vector2, rope: Vector2, back: bool, sling_m := 0.12, own_sling := false) -> void:
-	var bottom := Vector2(at.x, rope.y)
-	var span := bottom.y - at.y
-	if sling_m > 0.3:
-		# Blue alpine runner: top biner, twin narrow dyneema strands, lower biner on rope.
-		draw_arc(at, 1.5, 0, TAU, 8, STEEL, 1.0)
-		if span > 3.0:
-			draw_line(at + Vector2(-1, 1), bottom + Vector2(-1, -2), ALPINE_SLING_DARK, 1.0)
-			draw_line(at + Vector2(1, 1), bottom + Vector2(1, -2), ALPINE_SLING, 1.0)
-	elif own_sling:
-		# Placed cam/nut's own sling: connect straight to the rope biner without an orange draw.
-		if span > 2.5:
-			draw_line(at, bottom + Vector2(0, -2), STEEL_DARK, 1.0)
-	else:
-		# Standard quickdraw: top biner, orange dogbone, lower biner on rope.
-		draw_arc(at, 1.5, 0, TAU, 8, STEEL, 1.0)
-		if span > 3.5:
-			draw_rect(Rect2(at + Vector2(-1, 1), Vector2(3, maxf(span - 3.0, 1.0))), DRAW_SLING)
-	draw_arc(bottom, 2.5, 0, TAU, 8, STEEL, 1.0)
-	draw_line(bottom + Vector2(2 if not back else -2, -2), bottom + Vector2(2 if not back else -2, 2), STEEL_DARK, 1.0)
-
-
+## A piece you set, drawn a little over life size so you can tell it apart
+## from below. The draw or sling on it is RopeView's.
 func _placed(p: V2Piece) -> void:
 	var at := _px(p.pos)
-	var attach := at + Vector2(0, 7)
+	var item := session.rack.item(p.gear_id) if session.rack else {}
+	var col := GearArt.item_color(item) if item.has("color") else Color(CAM_COLORS[clampi(roundi(p.width), 0, 7)])
+	var pull := 0.0
+	if p.tags.has("tugged"):
+		pull = -0.45 if session.pose.tie_in().x > p.pos.x else 0.45
 	match p.kind:
 		&"cam":
-			var col := Color(CAM_COLORS[clampi(roundi(p.width), 0, 7)])
-			# Lobes in the crack, the stem and trigger out of it, a sling.
-			draw_rect(Rect2(at + Vector2(-3, -2), Vector2(7, 4)), col.darkened(0.15))
-			draw_rect(Rect2(at + Vector2(-2, -1), Vector2(5, 2)), col)
-			draw_line(at + Vector2(0, 2), at + Vector2(0, 6), STEEL_DARK, 1.0)
-			draw_line(at + Vector2(-2, 4), at + Vector2(2, 4), STEEL, 1.0)
-			draw_rect(Rect2(at + Vector2(-1, 6), Vector2(3, 3)), col.lightened(0.2))
-			attach = at + Vector2(0, 8)
+			var half := (T.CRACK_PX_MIN + T.CRACK_PX_PER * maxf(p.width, 0.0)) * 0.5 + 2.0
+			GearArt.cam(self, at, half, half * 0.75, half * 1.3, col, {"plain": true, "stem": 9.0, "tilt": pull})
 		&"nut":
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-3, -3), at + Vector2(3, -3), at + Vector2(2, 2), at + Vector2(-2, 2)]), Color("c8a040"))
-			draw_line(at + Vector2(-1, 2), at + Vector2(-1, 8), STEEL, 1.0)
-			draw_line(at + Vector2(1, 2), at + Vector2(1, 8), STEEL, 1.0)
-			attach = at + Vector2(0, 8)
+			GearArt.nut(self, at, 7.0, col, {"plain": true, "wire": 9.0, "tilt": pull})
 		&"sling":
-			draw_arc(at + Vector2(0, 4), 5.0, 0, TAU, 12, ALPINE_SLING, 2.0)
-			attach = at + Vector2(0, 8)
+			draw_arc(at + Vector2(0, 5), 6.0, 0, TAU, 14, ALPINE_SLING_DARK, 4.0)
+			draw_arc(at + Vector2(0, 5), 6.0, 0, TAU, 14, ALPINE_SLING, 2.0)
 		_:
 			_hanger(at)
-			attach = at + Vector2(0, 1)
-	_maybe_draw_hanging(p, attach, true)

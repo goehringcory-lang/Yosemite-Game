@@ -8,6 +8,7 @@ extends Node
 ##
 ## The day is dry and still unless SWEEP_WET / SWEEP_WIND / SWEEP_COLD say.
 ## SWEEP_FOOD scales the food carried against the route card's "bring about".
+## SWEEP_FROM=4 starts at seed 4.
 ## SWEEP_EASY=1 plays with the assists on. SWEEP_TRACE=1 prints each fall.
 ## SWEEP_BOT picks who climbs, to check the climb doesn't play itself:
 ##   leader (default) reads holds and hips like a careful climber;
@@ -25,6 +26,7 @@ func _ready() -> void:
 	ClimbSystems.pins.clear()
 	var only := OS.get_environment("SWEEP_ROUTES").split(",", false)
 	var seeds := maxi(1, int(OS.get_environment("SWEEP_SEEDS"))) if OS.get_environment("SWEEP_SEEDS") != "" else 2
+	var first := maxi(1, int(OS.get_environment("SWEEP_FROM")))
 	var food_scale := float(OS.get_environment("SWEEP_FOOD")) if OS.get_environment("SWEEP_FOOD") != "" else 1.0
 	var easy := OS.get_environment("SWEEP_EASY") == "1"
 	var ids: Array[String] = []
@@ -40,7 +42,7 @@ func _ready() -> void:
 		var route := load("res://data/routes/%s.tres" % id) as RouteData
 		if route == null or route.boulder:
 			continue
-		for seed in seeds:
+		for seed in range(first - 1, first - 1 + seeds):
 			runs += 1
 			var line := _run(route, seed + 1, food_scale, easy)
 			if line.begins_with("TOP"):
@@ -88,12 +90,18 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 		s.bus.phase_changed.connect(func(a: StringName, b: StringName) -> void:
 			if bot.steps <= verbose and b != &"climb":
 				print("   %4d phase %s -> %s  min %d  gas %.2f of %.2f  food %d" % [bot.steps, a, b, s.minutes, s.effort.gas, s.effort.gas_cap, FoodDB.carried_energy()]))
+	# Long slings hung on cams and nuts, and pieces the rope dragged about.
+	var slings := [0]
+	s.bus.clipped.connect(func(id: String, _back: bool) -> void:
+		var p := s.piece(id)
+		if p and not p.fixed and p.kind != &"sling" and p.sling_m >= 0.55:
+			slings[0] += 1)
 	var ok: bool = bot.run(int(OS.get_environment("SWEEP_STEPS")) if OS.get_environment("SWEEP_STEPS") != "" else 2500)
 	var r := s.result
 	var where := "p%d/%d y%.0f/%.0f" % [s.pitch + 1, director.pitch_count() if not director.done else r.pitches_done, s.pose.hip.y if s.pose else 0.0, s.wall.top.y if s.wall else 0.0]
-	var out := "%s%s  steps %d  moves %d  falls %d  aid %d  %dh%02d  pump %.2f gas %.2f  ate %d left %d  placed %d clips %d" % [
+	var out := "%s%s  steps %d  moves %d  falls %d  aid %d  %dh%02d  pump %.2f gas %.2f  ate %d left %d  placed %d clips %d tugged %d slings %d" % [
 		"TOP " if ok else "FAIL", where, bot.steps, r.moves, r.falls, r.aid_moves, s.minutes / 60, s.minutes % 60,
-		s.effort.pump, s.effort.gas, r.food_eaten.size(), FoodDB.carried_energy(), r.placements.size(), r.clips]
+		s.effort.pump, s.effort.gas, r.food_eaten.size(), FoodDB.carried_energy(), r.placements.size(), r.clips, s.bus.count(&"piece_tugged"), slings[0]]
 	if not ok:
 		out += "  %s%s" % [r.reason if director.done else s.phase, "" if director.done else " (ran out of steps)"]
 	for f: String in falls:

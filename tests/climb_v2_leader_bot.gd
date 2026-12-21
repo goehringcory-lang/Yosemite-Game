@@ -190,6 +190,23 @@ func _needed_above() -> Dictionary:
 	return out
 
 
+func _clip() -> void:
+	_extend()
+	super()
+
+
+## Before the first pull: a long sling (Up) where the rope would drag a cam
+## or nut about, while there's one on the harness.
+func _extend() -> void:
+	var s := director.session
+	var rope := s.sys.rope as ClimbRope
+	var p := s.piece(s.rope.pulling_for)
+	if rope == null or p == null or p.fixed or p.kind == &"sling" or s.rope.arms_pulled > 0 or bool(rope.hang().get("long", false)):
+		return
+	if TradGear.rope_moves(float(rope.run_through(p, ClimbRope.T.OWN_SLING_M).bend)):
+		director.handle_verb(&"aim_up", true)
+
+
 func _place() -> void:
 	var s := director.session
 	var ph := director.current

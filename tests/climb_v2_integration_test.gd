@@ -268,6 +268,11 @@ class LiveBot extends RefCounted:
 			_place_cooldown = 4
 			director.handle_verb(&"cancel", true)
 			return
+		# Walking along the harness it passes its own set pieces: leave them in.
+		if ph is TradGear.PlacePhase and str((ph as TradGear.PlacePhase).current().get("type", "")) == "own":
+			director.handle_verb(&"aim_right", true)
+			_place_tries -= 1
+			return
 		var reading: Dictionary = ph.get("reading") if ph else {}
 		if reading.is_empty():
 			director.handle_verb(&"commit", true)

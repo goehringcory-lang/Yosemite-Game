@@ -17,6 +17,11 @@ extends GearSystem
 ##   size; it seats well only where the crack really pinches below it.
 ## - Flare makes cams walk and nuts skate (offsets don't mind); a pin scar
 ##   is an offset's home; a flake flexes.
+## - The rope pulls on what it runs through: climb past a piece the rope bends
+##   hard through and it tugs sideways, so a cam walks and a nut lifts. A long
+##   sling lets the rope run straight and the piece sit still.
+## - A piece of yours in reach can come back out, to set again or to use
+##   higher up: rack is scarce, and so is nerve.
 ## - Each offer costs pump (effort prices "offer"); each further offer from
 ##   the same stance costs more, so being right first time pays. A stretched
 ##   offer costs more and you can't see in properly. If one more try would
@@ -51,6 +56,19 @@ const NUT_SLIDE_M := 0.8
 ## The crack must narrow this much (mm) in the 15 cm below a nut to hold it.
 const PINCH_MM := 0.6
 
+## The rope tugs a piece once you're this far above it, metres, if it bends
+## through it at least TUG_FROM radians (worst at TUG_FULL): what that takes
+## off a cam's hold (it walks) and a nut's (it lifts out of its pinch).
+const TUG_PAST_M := 1.8
+const TUG_FROM := 0.45
+const TUG_FULL := 1.2
+const TUG_CAM := Vector2(0.14, 0.26)
+const TUG_NUT := Vector2(0.2, 0.42)
+## Working your own piece back out costs this much of an offer; an over-cammed
+## one fights you for twice that.
+const TAKE_COST := 0.8
+const TAKE_STUCK := 2.0
+
 ## Sling colours by Gear id, as the partner names them.
 const COLOR_NAMES := {"cam_03": "blue", "cam_04": "grey", "cam_05": "purple", "cam_075": "green",
 	"cam_1": "red", "cam_2": "gold", "cam_3": "blue", "cam_4": "grey"}
@@ -61,6 +79,11 @@ var place_phase: PlacePhase
 
 func id() -> StringName:
 	return &"gear"
+
+
+func attach(p_session: ClimbSession) -> void:
+	super(p_session)
+	session.bus.move_committed.connect(_rope_tugs.unbind(1))
 
 
 # ------------------------------------------------------------------ widths
@@ -136,10 +159,11 @@ func placeable() -> Array[V2Crack]:
 	return session.wall.cracks_within(shoulder(), PLACE_REACH)
 
 
-## The rack opens at a crack (with a cam or nut left to offer), an old pin or
-## a stuck piece in reach.
+## The rack opens at a crack (with a cam or nut left to offer), an old pin, a
+## stuck piece or a piece of your own in reach.
 func can_rack() -> bool:
-	return (has_crack_gear() and not placeable().is_empty()) or not pins_in_reach().is_empty() or not booty_in_reach().is_empty()
+	return (has_crack_gear() and not placeable().is_empty()) or not pins_in_reach().is_empty() \
+		or not booty_in_reach().is_empty() or not own_in_reach().is_empty()
 
 
 ## True while the rack still holds a cam, nut or offset (query).
@@ -189,6 +213,8 @@ func offer_cost(at: Vector2, kind := &"offer") -> V2Cost:
 	var mult := (1.0 + FIDDLE_STEP * tries_here()) * (STRETCH_COST if stretched(at) else 1.0)
 	if kind == &"tug":
 		mult *= 0.5
+	elif kind == &"take":
+		mult = TAKE_COST * (STRETCH_COST if stretched(at) else 1.0)
 	return V2Cost.make(base.pump * mult, base.gas * mult, base.minutes)
 
 
@@ -440,6 +466,100 @@ func sling_horn(hold_id := "") -> V2Piece:
 	return p
 
 
+# ------------------------------------------------------------ your own gear
+
+## Cams, nuts and slings you set on this pitch that a hand can reach, nearest
+## first (query).
+func own_in_reach() -> Array[V2Piece]:
+	var out: Array[V2Piece] = []
+	for p: V2Piece in session.pieces.values():
+		if not p.fixed and not p.popped and p.kind in [&"cam", &"nut", &"sling"] and in_reach(p.pos):
+			out.append(p)
+	var from := shoulder()
+	out.sort_custom(func(a: V2Piece, b: V2Piece) -> bool: return a.pos.distance_to(from) < b.pos.distance_to(from))
+	return out
+
+
+## What you see looking at a piece of your own again (query): how it sits, and
+## whether the rope has moved it.
+func look_at(p: V2Piece) -> Dictionary:
+	var r := {"kind": String(p.kind), "piece": p.id, "item": p.gear_id, "fits": true, "state": "", "e": 0.5, "note": ""}
+	match p.kind:
+		&"cam":
+			var item := session.rack.item(p.gear_id)
+			r.e = clampf(expansion(float(item.get("width_min", p.width)), p.width), 0.0, 1.0)
+			r.note = "The lobes are half shut."
+			if float(r.e) < 0.1:
+				r.note = "The lobes are nearly shut. It'll fight you."
+			elif float(r.e) > 0.7:
+				r.note = "The lobes are wide open." if float(r.e) > 0.85 else "The lobes are well open."
+		&"nut":
+			r.note = "It's caught on something." if p.tags.has("shallow") else "It sits where it dropped."
+		_:
+			r.note = "The sling lies over the horn."
+	if p.tags.has("tugged"):
+		r.note = "The rope has pulled it round." if p.kind == &"cam" else "The rope has lifted it half out."
+	elif p.loaded > 0:
+		r.note = "It held your fall. " + str(r.note)
+	return r
+
+
+## What taking [param p] back costs (query).
+func take_cost(p: V2Piece) -> V2Cost:
+	var c := offer_cost(p.pos, &"take")
+	var stuck := p.tags.has("overcammed") or (p.kind == &"nut" and p.loaded > 0)
+	return V2Cost.make(c.pump * TAKE_STUCK, c.gas * TAKE_STUCK, c.minutes + 1) if stuck else c
+
+
+## Works your own piece [param piece_id] back out: off the rope and onto the
+## harness, its long sling with it. False if it isn't yours or in reach.
+func take_back(piece_id: String) -> bool:
+	var p := session.piece(piece_id)
+	if p == null or not own_in_reach().has(p):
+		return false
+	if p.clipped:
+		session.sys.rope.remove(piece_id)
+	session.rack.give_back(p.gear_id)
+	if p.sling_m >= 0.55 and p.gear_id != "sling":
+		session.rack.give_back("sling")
+	var slung: Dictionary = session.note(id()).get("slung", {})
+	for hold_id: String in slung.keys():
+		if slung[hold_id] == piece_id:
+			slung.erase(hold_id)
+	session.pieces.erase(piece_id)
+	session.bus.send(&"piece_taken", [piece_id, p.gear_id])
+	return true
+
+
+## True if a rope bending [param bend] radians through a piece moves it (pure).
+static func rope_moves(bend: float) -> bool:
+	return bend >= TUG_FROM
+
+
+## After each move: a clipped piece you've climbed past, with the rope bending
+## hard through it, gets pulled about. Once a piece; it can't get worse.
+func _rope_tugs() -> void:
+	if session == null or session.pose == null or not session.sys.rope.has_method("bend_at"):
+		return
+	var tie := session.pose.tie_in()
+	for piece_id in session.rope.clipped:
+		var p := session.piece(piece_id)
+		if p == null or p.fixed or p.popped or p.tags.has("tugged") or not p.kind in [&"cam", &"nut"]:
+			continue
+		if tie.y < p.pos.y + TUG_PAST_M:
+			continue
+		var bend := float(session.sys.rope.call("bend_at", piece_id))
+		if not rope_moves(bend):
+			continue
+		var hard := clampf((bend - TUG_FROM) / (TUG_FULL - TUG_FROM), 0.0, 1.0)
+		var loss := TUG_CAM if p.kind == &"cam" else TUG_NUT
+		p.quality = maxf(0.05, p.quality - lerpf(loss.x, loss.y, hard))
+		p.tags.append("tugged")
+		if p.kind == &"cam" and not p.tags.has("walked"):
+			p.tags.append("walked")
+		session.bus.send(&"piece_tugged", [p.id])
+
+
 ## Stuck pieces on this pitch within reach: [{id, pos, crack, gear, name,
 ## text, worked, needs}] (query).
 func booty_in_reach() -> Array[Dictionary]:
@@ -456,6 +576,8 @@ func grade_for(piece: V2Piece) -> Dictionary:
 	var grade := "bomber"
 	if piece.popped:
 		grade = "it popped"
+	elif piece.tags.has("tugged"):
+		grade = "pulled about by the rope"
 	elif piece.tags.has("tipped"):
 		grade = "tipped out"
 	elif piece.tags.has("walked"):
@@ -471,9 +593,10 @@ func grade_for(piece: V2Piece) -> Dictionary:
 		"walked a bit": "walked up the crack a bit", "over-cammed": "over-cammed, took me ten minutes with the nut tool",
 		"barely seated": "barely seated, one tug and it came out", "a prayer": "that one was a prayer",
 		"it popped": "popped when you came on it",
+		"pulled about by the rope": ("the rope had walked it round. A long sling stops that" if piece.kind == &"cam" else "the rope had lifted it half out. A long sling stops that"),
 	}
 	var why: String = {"tipped out": "tipped", "walked a bit": "walked", "over-cammed": "overcammed",
-		"barely seated": "shallow", "a prayer": "marginal", "it popped": "popped"}.get(grade, "")
+		"barely seated": "shallow", "a prayer": "marginal", "it popped": "popped", "pulled about by the rope": "tugged"}.get(grade, "")
 	return {"grade": grade, "line": "Your %s at %d m: %s." % [piece_name(piece), roundi(piece.pos.y), lines[grade]], "why": why}
 
 
@@ -650,14 +773,14 @@ func make_overlay() -> Node:
 
 
 ## The place phase. Left/Right walks along the harness (then any old pin to
-## tug or stuck piece to work), Up/Down slides the spot along the crack, swap
+## tug, stuck piece to work or piece of yours to take back), Up/Down slides the spot along the crack, swap
 ## changes crack. Before you pay, the overlay shows the piece held beside the
 ## crack at true size. Commit offers (pump), commit again places (a nut gets
 ## a tug to set it) and opens the clip; cancel puts it back for free.
 class PlacePhase extends ClimbPhase:
 	var crack_id := ""
 	var at := Vector2.ZERO
-	## {type: "item"|"pin"|"booty", id}
+	## {type: "item"|"own"|"pin"|"booty", id}
 	var entries: Array[Dictionary] = []
 	var index := 0
 	var reading := {}
@@ -700,6 +823,8 @@ class PlacePhase extends ClimbPhase:
 		for it in s.rack.items:
 			if crack_id != "" and int(it.count) > 0 and str(it.kind) in ["cam", "nut", "offset"]:
 				entries.append({"type": "item", "id": str(it.id)})
+		for p in gear().own_in_reach():
+			entries.append({"type": "own", "id": p.id})
 		for p in gear().pins_in_reach():
 			entries.append({"type": "pin", "id": p.id})
 		for b in gear().booty_in_reach():
@@ -799,6 +924,9 @@ class PlacePhase extends ClimbPhase:
 				return
 			director.go(&"clip", {"piece_id": p.id, "from_place": true})
 			return
+		if e.type == "own":
+			_take_back(g, str(e.id))
+			return
 		var spot := at
 		if e.type == "pin":
 			spot = s.piece(e.id).pos
@@ -836,6 +964,28 @@ class PlacePhase extends ClimbPhase:
 							if entries[i].id == keep:
 								index = i
 
+	## Works your own piece out and leaves the same piece in your hand, ready
+	## to offer again.
+	func _take_back(g: TradGear, piece_id: String) -> void:
+		var s := director.session
+		var p := s.piece(piece_id)
+		director.spend(g.take_cost(p))
+		if s.sys.effort.pumped_out():
+			reading = {}
+			if s.sys.falls and s.sys.falls.has_method("note_cause"):
+				s.sys.falls.call("note_cause", "pump")
+			director.take_fall()
+			return
+		if not g.take_back(piece_id):
+			return
+		since = 0.0
+		reading = {}
+		_build_entries()
+		index = clampi(index, 0, maxi(0, entries.size() - 1))
+		for i in entries.size():
+			if entries[i].type == "item" and entries[i].id == p.gear_id:
+				index = i
+
 	func step(delta: float) -> void:
 		since += delta
 
@@ -851,6 +1001,8 @@ class PlacePhase extends ClimbPhase:
 			"last": " (one more and you're off!)"}.get(feel, "")
 		var swap_part := " · Z: crack" if g.placeable().size() > 1 else ""
 		match str(e.type):
+			"own":
+				return "Space: take it back · Left/Right: rack · Esc: climb" + cost_line
 			"pin":
 				return "Space: tug pin · Left/Right: rack · Esc: climb" + cost_line
 			"booty":

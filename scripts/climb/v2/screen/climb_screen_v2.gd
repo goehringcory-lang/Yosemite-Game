@@ -173,7 +173,7 @@ func _ready() -> void:
 	bus.piece_placed.connect(func(_id: String) -> void: _lesson_did("pro"))
 	bus.rested.connect(func(_k: StringName) -> void: _lesson_did("rest"))
 	bus.food_eaten.connect(func(_id: String, _g: float) -> void: _lesson_did("rest"))
-	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
+	for ev: StringName in [&"unclipped", &"piece_placed", &"piece_popped", &"piece_cleaned", &"piece_taken", &"rested", &"food_eaten", &"effort_changed", &"hip_changed"]:
 		bus.connect(ev, _mark_hud_dirty)
 	director.finished.connect(_on_finished)
 	if show_bookends and not auto_close and route != null:

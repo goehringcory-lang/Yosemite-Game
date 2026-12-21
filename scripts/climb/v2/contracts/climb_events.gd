@@ -36,6 +36,10 @@ signal unclipped(piece_id: String)
 signal piece_offered(item_id: String, reading: Dictionary)
 signal piece_placed(piece_id: String)
 signal piece_cancelled(item_id: String)
+## The rope, bending hard through a piece you climbed past, pulled it about.
+signal piece_tugged(piece_id: String)
+## You worked your own piece back out (it's on the harness again).
+signal piece_taken(piece_id: String, item_id: String)
 # --- falls and the partner (thread 7)
 signal fall_started(fall: V2Fall)
 signal piece_popped(piece_id: String)
