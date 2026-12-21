@@ -330,7 +330,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_modal_event(event):
 			_mark_input_handled()
 		return
-	if controls.handle(event):
+	# While you look along the pitch the aim keys scan it (below), so they
+	# don't reach the controls and aim.
+	var scanning: bool = look != null and look.has_method("looking") and look.looking() and not event is InputEventMouse
+	if not scanning and controls.handle(event):
 		_mark_input_handled()
 		return
 	if event is InputEventMouseMotion:
