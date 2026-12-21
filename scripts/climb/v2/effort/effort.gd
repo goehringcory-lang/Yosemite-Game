@@ -78,6 +78,18 @@ func pitch_started() -> void:
 	_publish()
 
 
+## Up from the pad for another go at a boulder: the arms come back, a little
+## less after each fall ([param falls]), less still after a [param high] one.
+func landed_on_pad(falls: int, high: bool) -> void:
+	var e := session.effort
+	e.pump = minf(T.PAD_PUMP_MAX, T.PAD_PUMP * falls + (T.PAD_PUMP_HIGH if high else 0.0))
+	e.water = 1.0
+	var n := _note()
+	n["deep"] = e.pump * 0.5
+	_publish()
+	session.bus.send(&"effort_changed", [e])
+
+
 # ------------------------------------------------------------------ pricing (pure)
 
 func price(move: V2Move) -> void:

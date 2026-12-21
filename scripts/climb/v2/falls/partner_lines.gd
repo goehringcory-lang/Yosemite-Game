@@ -105,6 +105,14 @@ const LINES := {
 		"Different hand first next time. It goes, just not like that.",
 	],
 	&"cause_dyno": ["Close! You were short on that throw. Lower hips, then go.", "Almost stuck it. Drive from your legs."],
+	# --- off a boulder, onto the pad
+	&"pad": ["Got you. Brush it, chalk up, go again.", "Onto the pad. Shake it out.", "Good go. I've got your back."],
+	&"pad_high": [
+		"Whoa, that was high! Pad caught you. You okay?",
+		"Big one off the top. I had your hips.",
+	],
+	&"pad_done": ["That's your skin for today. Come back fresh.", "Your tips are pink. Call it, it isn't going anywhere."],
+	&"pad_again": ["Spotting you. Go.", "Hands are up. When you're ready.", "Same beta, more try."],
 	# --- back on, at the belay
 	&"back_on": ["Climb when you're ready.", "Back on it. I've got you."],
 	&"belay_clean": ["Clean pitch. Nice lead.", "Not a slip. Lovely."],

@@ -1,6 +1,6 @@
 # Climbing (the screen players get today)
 
-This is the original, shipped climbing screen ("v1"). Players get it for every route unless the switched-off rebuild is turned on; that is covered in [CLIMBING_V2.md](CLIMBING_V2.md). For the player-facing description of the play loop (route card, reading holds, pump, protecting, cruxes, nights, flow) read [CLIMBING_MINIGAME.md](CLIMBING_MINIGAME.md); this page is the developer map.
+This is the original, shipped climbing screen ("v1"). Players now get the rebuild instead, covered in [CLIMBING_V2.md](CLIMBING_V2.md); this screen runs only with `VALLEY_CLIMB_V2=0`. For the player-facing description of the play loop (route card, reading holds, pump, protecting, cruxes, nights, flow) read [CLIMBING_MINIGAME.md](CLIMBING_MINIGAME.md); this page is the developer map.
 
 Climbing is the heart of the game: the guidebook's tick list is the main story line, and the rack you curate (from quests, climbs and "booty" found on walls) drives what you can climb.
 
@@ -26,7 +26,7 @@ Climbing is the heart of the game: the guidebook's tick list is the main story l
 | `scripts/climb/wall_booty.gd` (autoload `WallBooty`), `data/climb/wall_booty.json` | Stuck gear found on walls, once per game. Ids are saved: never change one. |
 | `scripts/climb/wall_weather.gd` (`WallWeather`) | Wet rock, wind, heat and storms on the wall from the day's weather and the route's sun hours. |
 | `scripts/climb/art/*.gd` | All painting: rock, sky, landscape, props, hands, HUD, light, night, hi-res climber. Facts about each route live in `ClimbProfiles`, not in the painters. |
-| `scripts/climb/rescue_lower.gd` | The rescue lowering minigame (stays on v1 even when v2 is on). |
+| `scripts/climb/rescue_lower.gd` | The rescue lowering minigame (its own screen, painted like v1, even when v2 is on). |
 | `scripts/story/gear.gd` (autoload `Gear`), `scripts/story/gear_data.gd`, `data/gear/*.tres` | What you carry, the gear bag (`BAG_ROOM`), sizes, trade values. |
 | `scripts/story/achievements.gd` | Medals, records, summits, flow streaks. |
 

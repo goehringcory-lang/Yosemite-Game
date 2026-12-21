@@ -40,6 +40,8 @@ signal piece_cancelled(item_id: String)
 signal fall_started(fall: V2Fall)
 signal piece_popped(piece_id: String)
 signal fall_caught(fall: V2Fall)
+## Off a boulder problem and up again from the pad (director), with the tries left.
+signal new_try(tries_left: int)
 signal piece_cleaned(piece_id: String, grade: String)
 signal partner_said(line: String)
 # --- cruxes and big-wall moments (thread 8)

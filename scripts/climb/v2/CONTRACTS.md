@@ -15,7 +15,20 @@ untouched until the cutover) and runs only when switched on:
 - `VALLEY_CLIMB_V2=1` (every route) or `VALLEY_CLIMB_V2=swan_slab,nutcracker`
   (those routes), or the project setting `valley/climb_v2`, or
   `ClimbV2.force = true` from code. `ClimbStart.climb()` then opens
-  `scenes/climb/climb_screen_v2.tscn`. Boulders and rescues stay on the old one.
+  `scenes/climb/climb_screen_v2.tscn`, for roped routes, boulder problems and
+  the climb to a stuck party alike (only the lower, `RescueLower`, is its own
+  screen).
+
+## Boulder problems (contract v4)
+
+`RouteData.boulder`: the director hands out an empty rack (no rope card, no
+gear, no partner loan). `take_fall` skips rope geometry: `falls.land_on_pad`
+gives a `V2Fall` with `lands_on = &"pad"`, the try is counted in
+`result.falls`, and the fall phase's commit calls `director.new_try()` (start
+pose, cruxes reset, `effort.landed_on_pad`, the `new_try` event) until
+`BOULDER_TRIES` are spent (`result.reason = &"tries"`). Topping out finishes
+the climb with no belay. `boulder/boulder_ground.gd` draws the pads and the
+spotter.
 
 ## Who owns what
 

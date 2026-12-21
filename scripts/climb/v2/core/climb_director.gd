@@ -27,7 +27,13 @@ const ENDINGS := {
 	&"night": "It's two in the morning. We're rapping off by headlamp.",
 	&"lightning": "That was close! Lightning on the ridge. We're going down, now.",
 	&"no_meal": "Night's coming and there's no real meal in the bag. We rap off hungry.",
+	&"tries": "That's your skin and your arms for today. The problem will be here tomorrow.",
 }
+## Goes at a boulder problem in one session (the same as the old climbing).
+const BOULDER_TRIES := ClimbState.BOULDER_TRIES
+const PAD_NIGHT_LINE := "It's two in the morning. Grab the pad, we're done."
+## A fall from a hand this far up the boulder (hips, metres) is a high one.
+const PAD_HIGH_M := 3.0
 ## Minutes the partner takes to lower you back to the rock after a fall into space.
 const LOWER_MINUTES := 2
 ## Gas (share of the cap) at which the partner warns you're nearly empty,
@@ -36,6 +42,7 @@ const EMPTY_WARN := 0.12
 const EMPTY_REARM := 0.35
 const EMPTY_LINE_FOOD := "You're running on empty. Eat something before the next move."
 const EMPTY_LINE_NONE := "You're running on empty and the food's gone. Hang on the rope and rest, or we go down."
+const EMPTY_LINE_PAD := "You're running on empty and the food's gone. Make this one count."
 const STORM_WARNING := "Thunder over the peaks. About an hour until the lightning: top out or get down."
 ## Verbs the director answers itself in these phases, before the phase sees them.
 const CLIMB_VERBS := [&"rope", &"rack", &"rest", &"eat", &"cancel"]
@@ -73,9 +80,10 @@ func setup(route: RouteData, seed := 0, mods: V2Modifiers = null, rack: V2Rack =
 		session.start_minutes = int(clock.minutes)
 		if _world_mods and route:
 			_conditions = WallWeather.today(route.id)
-	session.rack = rack if rack else V2Rack.from_gear()
+	# A boulder problem has no rope: nothing on the harness to place or clip.
+	session.rack = rack if rack else (V2Rack.new() if is_boulder() else V2Rack.from_gear())
 	lent.clear()
-	if rack == null:
+	if rack == null and not is_boulder():
 		lent = PartnerRack.lend(route, session.rack)
 	ClimbSystems.build(session)
 	_phases = {&"read": ReadPhase.new(), &"result": ResultPhase.new(), &"bivy": BivyPhase.new()}
@@ -96,6 +104,16 @@ func setup(route: RouteData, seed := 0, mods: V2Modifiers = null, rack: V2Rack =
 func start() -> void:
 	session.bus.send(&"climb_started", [session.route_id])
 	_begin_pitch(0)
+
+
+## True on a boulder problem: no rope, falls onto the pad, a few tries.
+func is_boulder() -> bool:
+	return session != null and session.route != null and session.route.boulder
+
+
+## Tries left, counting the one you're on (or about to make).
+func tries_left() -> int:
+	return maxi(BOULDER_TRIES - session.result.falls, 0)
 
 
 func pitch_count() -> int:
@@ -248,6 +266,8 @@ func spend(cost: V2Cost) -> void:
 func take_fall(cause := "") -> V2Fall:
 	var s := session.sys
 	s.body.return_hand()
+	if is_boulder():
+		return _fall_on_pad(cause)
 	if session.rope.pulling_for != "":
 		s.rope.cancel_clip()
 	var fall := s.rope.fall_geometry(session.pose.tie_in())
@@ -262,6 +282,45 @@ func take_fall(cause := "") -> V2Fall:
 	session.result.falls += 1
 	go(&"fall", {"fall": fall})
 	return fall
+
+
+## Off a boulder problem: no rope to catch you, you come down on the pad.
+func _fall_on_pad(cause := "") -> V2Fall:
+	var s := session.sys
+	if cause != "" and s.falls.has_method("note_cause"):
+		s.falls.note_cause(cause)
+	var from := session.pose.tie_in()
+	var fall: V2Fall
+	if s.falls.has_method("land_on_pad"):
+		fall = s.falls.call("land_on_pad", from)
+	else:
+		fall = V2Fall.new()
+		fall.from_pos = from
+		fall.lands_on = &"pad"
+		fall.settle_pos = Vector2(from.x, session.wall.start.y + 0.5)
+		fall.cost = s.effort.price_action(&"fall")
+	s.body.settle(fall.settle_pos)
+	spend(fall.cost)
+	session.result.falls += 1
+	go(&"fall", {"fall": fall})
+	return fall
+
+
+## Up off the pad for another go: back to the starting holds with a little
+## less in the arms for each fall. The cruxes start over, so the send's
+## clean-crux count is the sending go's alone.
+func new_try() -> void:
+	if done or tries_left() <= 0:
+		return
+	var high := session.sys.falls.has_method("fell_high") and bool(session.sys.falls.call("fell_high"))
+	session.result.perfect_cruxes = 0
+	session.result.slipped_cruxes = 0
+	session.pose = session.sys.body.start_pose(session.wall)
+	session.sys.cruxes.pitch_started()
+	if session.sys.effort.has_method("landed_on_pad"):
+		session.sys.effort.call("landed_on_pad", session.result.falls, high)
+	session.bus.send(&"new_try", [tries_left()])
+	go(&"climb")
 
 
 ## A fall past a roof or a traverse can leave you hanging in space with no
@@ -384,6 +443,10 @@ func _top_out() -> void:
 		session.bus.send(&"clipped", [anchor.id, false])
 	session.result.pitches_done += 1
 	session.bus.send(&"pitch_finished", [session.pitch])
+	if is_boulder():
+		# Stood up on top: there's no anchor to build and nothing to clean.
+		finish(true)
+		return
 	var special := session.sys.cruxes.belay_special()
 	if special != &"" and _phases.has(&"special"):
 		go(&"special", {"kind": special, "belay": true})
@@ -412,7 +475,9 @@ func end(reason: StringName) -> void:
 	if done:
 		return
 	session.result.reason = reason
-	if ENDINGS.has(reason):
+	if reason == &"night" and is_boulder():
+		session.bus.send(&"partner_said", [PAD_NIGHT_LINE])
+	elif ENDINGS.has(reason):
 		session.bus.send(&"partner_said", [ENDINGS[reason]])
 	finish(false)
 
@@ -483,7 +548,8 @@ func _warn_if_empty() -> void:
 		_empty_warned = false
 	elif share <= EMPTY_WARN and not _empty_warned and session.phase in [&"climb", &"fall", &"belay"]:
 		_empty_warned = true
-		session.bus.send(&"partner_said", [EMPTY_LINE_FOOD if _any_food() else EMPTY_LINE_NONE])
+		var none := EMPTY_LINE_PAD if is_boulder() else EMPTY_LINE_NONE
+		session.bus.send(&"partner_said", [EMPTY_LINE_FOOD if _any_food() else none])
 
 
 ## True if anything edible is left in the pack (even if not from this stance).

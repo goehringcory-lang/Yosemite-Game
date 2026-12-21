@@ -172,6 +172,8 @@ static func fall_text(f: Dictionary, names := {}) -> String:
 		nm = nm.left(1).to_upper() + nm.substr(1)
 		parts.append(("%s unclipped" if (f.get("unclipped", []) as Array).has(piece_id) else "%s popped") % nm)
 	match str(f.get("lands_on", "")):
+		"pad":
+			parts.append("onto the pad")
 		"ledge":
 			parts.append("hit a ledge")
 		"ground":

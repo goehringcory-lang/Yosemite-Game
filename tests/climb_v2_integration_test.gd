@@ -119,7 +119,7 @@ class LiveBot extends RefCounted:
 				var hang_gain := 0.1
 				if s.sys.effort.has_method("rest_gain"):
 					hang_gain = s.sys.effort.rest_gain(&"hang")
-				if s.effort.pump > 0.35 and hang_gain > 0.02:
+				if s.effort.pump > 0.35 and hang_gain > 0.02 and not director.is_boulder():
 					director.handle_verb(&"rest", true)
 				else:
 					director.handle_verb(&"commit", true)
