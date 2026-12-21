@@ -94,6 +94,11 @@ uniform float rises : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 ripples[8];
 uniform int ripple_count = 0;
 
+// Ice reaching out from the banks of open water in winter (0 none .. 1 a
+// broad shelf; Seasons.shore_ice): rivers, creeks and the Valley's ponds,
+// which never freeze over.
+uniform float bank_ice : hint_range(0.0, 1.0) = 0.0;
+
 varying vec2 world_pos;
 
 float hash(vec2 p) {
@@ -204,6 +209,35 @@ float boil(vec2 p, vec2 dir) {
 	return vnoise(q / vec2(4.5, 3.0)) * 0.6 + vnoise(q / vec2(2.2, 1.6) + 9.0) * 0.4;
 }
 
+// The white water of a big rapid at [p] (art pixels, already slid), 0 green
+// water .. 1 foam: long tongues running downstream with threads in them.
+float tongues(vec2 p, vec2 dir) {
+	vec2 q = floor(vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + 0.5);
+	return vnoise(q / vec2(13.0, 3.4)) * 0.62 + vnoise(q / vec2(8.0, 1.7) + 61.0) * 0.38;
+}
+
+vec4 ground_at(vec2 wp) {
+	vec2 uv = (wp - ground_origin) / ground_size;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
+	return texture(ground_tex, uv);
+}
+
+// How near [wp] is to a bank, any way round: 1 beside it .. 0 at SHELF art
+// pixels or more.
+float bank_near(vec2 wp, bool runs) {
+	const float SHELF = 9.0;
+	for (float r = 1.0; r <= SHELF; r += 2.0) {
+		for (int i = 0; i < 8; i++) {
+			float a = float(i) * 0.7853982;
+			vec4 g = ground_at(wp + floor(vec2(cos(a), sin(a)) * r + 0.5) * 2.0);
+			if (g.a > 0.5 && waterness(g.rgb) <= 0.5 && !(runs && is_foam(g.rgb))) {
+				return 1.0 - (r - 1.0) / SHELF;
+			}
+		}
+	}
+	return 0.0;
+}
+
 // One ring spreading on the water: [to] from its middle (art pixels, y
 // already squashed for the slant), [age] in seconds, growing 5 art px a
 // second, gone after [life].
@@ -213,12 +247,6 @@ float ring_at(vec2 to, float age, float life) {
 	float ring = 1.0 - smoothstep(0.0, 1.0, abs(r - age * 5.0));
 	ring += 0.6 * (1.0 - smoothstep(0.0, 1.0, abs(r - age * 5.0 + 3.5))) * step(0.7, age);
 	return ring * (1.0 - age / life);
-}
-
-vec4 ground_at(vec2 wp) {
-	vec2 uv = (wp - ground_origin) / ground_size;
-	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
-	return texture(ground_tex, uv);
 }
 
 bool is_water(vec2 wp) {
@@ -347,7 +375,24 @@ void fragment() {
 			open = distance(here, g.rgb) < 0.2 || (waterness(here) > 0.5 && (river_runs || same_hue(here, g.rgb)));
 		}
 	}
-	if (white) {
+	// The heaviest water (Terrain.FALLS): the river's great slides and the
+	// foot of a fall.
+	float rapid = run * smoothstep(0.86, 0.96, flow.z);
+	if (white && rapid > 0.5) {
+		// its flecks have painted green water about them; pale granite under a
+		// fall that is a sprite has none
+		white = is_water(wp + vec2(6.0, 0.0)) || is_water(wp - vec2(6.0, 0.0)) || is_water(wp + vec2(0.0, 6.0)) || is_water(wp - vec2(0.0, 6.0));
+	}
+	if ((white || open) && rapid > 0.5) {
+		// Its painting is a scatter of white flecks on green. Drawn here as
+		// tongues of foam running down it, over water in two greens.
+		float w0;
+		vec4 off = flow_slide(flow.xy, run_speed(flow.z) * 1.4, TIME, 1.8, w0);
+		float v = tongues(ap - off.xy, flow.xy) * w0 + tongues(ap - off.zw + 43.0, flow.xy) * (1.0 - w0);
+		v += (run_flow - 0.5) * 0.12;
+		vec3 c = v > 0.62 ? vec3(0.95, 1.0, 0.99) : (v > 0.53 ? vec3(0.62, 0.89, 0.91) : (v > 0.42 ? vec3(0.17, 0.66, 0.71) : vec3(0.07, 0.48, 0.58)));
+		COLOR = vec4(c / (1.0 + sun_light * 0.7), 1.0);
+	} else if (white) {
 		// White water: the painted rapids churn, carried down the stream,
 		// a step brighter where they break and a step darker in the troughs
 		// between (the painting's own shapes kept).
@@ -610,6 +655,21 @@ void fragment() {
 				float spark = step(0.992, hash2(ap + floor(TIME * 0.7))) * frost * clear * daylight;
 				ice_c += sun * spark * 0.5;
 				c = ice_c;
+			}
+		}
+		// A shelf of ice out from the bank, snow on its landward side, and a
+		// bright broken lip where the open water has undercut it.
+		if (bank_ice > 0.0 && (ice <= 0.0 || runs_here || run > 0.5)) {
+			float shelf = bank_near(wp, run > 0.5);
+			float reach_out = shelf - 1.0 + bank_ice * (0.35 + 1.0 * vnoise(ap / 9.0 + 12.0));
+			if (shelf > 0.0 && reach_out > 0.0) {
+				vec3 ice_c = vnoise(ap / 5.0 + 31.0) > 0.52 ? vec3(0.80, 0.90, 0.95) : vec3(0.62, 0.79, 0.88);
+				if (reach_out < 0.12) ice_c = vec3(0.95, 0.99, 1.0);
+				if (snow > 0.0 && reach_out > 0.62 - snow * 0.1) ice_c = vec3(0.94, 0.97, 1.0);
+				c = ice_c;
+			} else if (shelf > 0.0 && reach_out > -0.12) {
+				// its shade on the water
+				c *= vec3(0.6, 0.7, 0.8);
 			}
 		}
 		// SunLight lifts the canvas modulate by 1 + the sun (see
