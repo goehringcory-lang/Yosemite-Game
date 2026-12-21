@@ -689,20 +689,6 @@ func partner_id() -> String:
 
 ## Their name, or "" (the overlay then says "Partner").
 func partner_name() -> String:
-<<<<<<< HEAD
-	var route := session.route
-	if route != null and route.boulder:
-		return str(ClimbProfiles.belayer_look(route).get("name", ""))
-	var tree := Engine.get_main_loop() as SceneTree
-	if route == null or tree == null or route.get("partner_quest") in [null, ""]:
-		return ""
-	var log := tree.root.get_node_or_null("/root/QuestLog")
-	if log == null:
-		return ""
-	var quest: Variant = log.get_quest(route.partner_quest)
-	var who: Variant = log.get_character(quest.giver) if quest else null
-	return str(who.display_name) if who else ""
-=======
 	return str(ClimbProfiles.belayer_look(session.route).name) if session.route else ""
 
 
@@ -716,11 +702,12 @@ func line_for(key: StringName, fill := {}) -> String:
 ## Called up as you leave the ground: they have the rope. From a stream of
 ## its own, so it never moves the falls.
 func _on_phase_changed(from: StringName, to: StringName) -> void:
+	if session.route != null and session.route.boulder:
+		return
 	if from != &"read" or to != &"climb" or session.pitch > 0 or bool(_n().get("greeted", false)):
 		return
 	_n().greeted = true
 	session.bus.send(&"partner_said", [PartnerLines.pick(&"start", session.rng_for(&"partner"), {}, str(_n().get("partner_id", "")))])
->>>>>>> origin/claude/project-thread-6iskv4
 
 
 func _n() -> Dictionary:
@@ -770,19 +757,15 @@ class FallPhase extends ClimbPhase:
 		match verb:
 			&"commit":
 				var s := director.session
-<<<<<<< HEAD
 				if director.is_boulder():
 					if director.tries_left() <= 0:
 						director.end(&"tries")
 						return true
-					var up := PartnerLines.pick(&"pad_again", s.rng_for(&"falls"))
+					var up := (s.sys.falls as ClimbFalls).line_for(&"pad_again")
 					director.new_try()
 					s.bus.send(&"partner_said", [up])
 					return true
-				var line := PartnerLines.pick(&"back_on", s.rng_for(&"falls"))
-=======
 				var line := (s.sys.falls as ClimbFalls).line_for(&"back_on")
->>>>>>> origin/claude/project-thread-6iskv4
 				director.go(&"climb")
 				if line != "":
 					s.bus.send(&"partner_said", [line])
