@@ -127,6 +127,7 @@ func _draw() -> void:
 		else:
 			draw_arc(at, 5.5 * z, 0.0, TAU, 16, REACH_FAR, 1.0, true)
 	# The aimed hold.
+	var words: Array = []
 	var move := phase.move
 	var aimed := s.wall.hold(phase.aimed)
 	if aimed:
@@ -144,9 +145,9 @@ func _draw() -> void:
 				sub += ": try " + phase.fix
 		elif move:
 			label = ", ".join(ClimbBody.technique_words(move).slice(0, 2))
-			sub = ClimbBody.footing_word(move)
+			sub = "too pumped" if col == CANT else ClimbBody.footing_word(move)
 		if (label != "" or sub != "") and font:
-			_draw_tag(font, at, 18.0 * clampf(z, 0.9, 1.4), label, sub, col, vp)
+			words = [at, label, sub, col]
 	# The hand that moves next: symmetric badge centered cleanly across camera zooms.
 	var hand: V2Limb = s.pose.limb(s.pose.next_hand)
 	var hand_side := -1.0 if s.pose.next_hand == &"lh" else 1.0
@@ -161,6 +162,9 @@ func _draw() -> void:
 	if font:
 		var tw := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.BODY).x
 		draw_string(font, center + Vector2(-tw * 0.5, font.get_ascent(ClimbInk.BODY) * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.BODY, ClimbInk.TEXT)
+	if not words.is_empty():
+		var badge := Rect2(center, Vector2.ZERO).grow(badge_r + 3.0)
+		_draw_tag(font, words[0], 18.0 * clampf(z, 0.9, 1.4), words[1], words[2], words[3], vp, badge)
 	# The hips, lattice preview, and plumb line.
 	if phase.body_held or phase.hip_shift != Vector2.ZERO:
 		var base := body.base_hip()
@@ -226,7 +230,7 @@ static func aim_ring(on: CanvasItem, at: Vector2, radius: float, col: Color) -> 
 
 ## A paper tag beside the aimed hold: the body position in ink and, under it,
 ## what's wrong. A stripe down its near side repeats the ring's colour.
-func _draw_tag(font: Font, at: Vector2, off: float, label: String, sub: String, col: Color, vp: Vector2) -> void:
+func _draw_tag(font: Font, at: Vector2, off: float, label: String, sub: String, col: Color, vp: Vector2, badge: Rect2) -> void:
 	var lines: Array = []
 	if label != "":
 		lines.append([label, ClimbInk.BODY, ClimbInk.TEXT])
@@ -238,9 +242,8 @@ func _draw_tag(font: Font, at: Vector2, off: float, label: String, sub: String, 
 		wide = maxf(wide, font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1]).x)
 		tall += font.get_height(l[1])
 	var box := Vector2(wide + 19.0, tall + 6.0).ceil()
-	var left := at.x + off + box.x > vp.x - 10.0
-	var x := at.x - off - box.x if left else at.x + off
-	var pos := Vector2(clampf(x, 10.0, maxf(10.0, vp.x - 10.0 - box.x)), clampf(at.y - box.y * 0.5, 50.0, maxf(50.0, vp.y - 36.0 - box.y))).round()
+	var pos := tag_at(at, off, box, vp, badge)
+	var left := pos.x + box.x * 0.5 < at.x
 	ClimbInk.draw_card(self, Rect2(pos, box))
 	var stripe := Rect2(pos + Vector2(box.x - 8.0 if left else 4.0, 4.0), Vector2(4.0, box.y - 8.0))
 	draw_rect(stripe, ClimbInk.OUTLINE)
@@ -249,6 +252,19 @@ func _draw_tag(font: Font, at: Vector2, off: float, label: String, sub: String, 
 	for l: Array in lines:
 		draw_string(font, Vector2(pos.x + (7.0 if left else 12.0), y + font.get_ascent(l[1])), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2])
 		y += font.get_height(l[1])
+
+
+## Where the paper tag of a hold at [param at] goes: beside the ring, on the
+## right unless the screen ends there or the hand badge is in the way.
+static func tag_at(at: Vector2, off: float, box: Vector2, vp: Vector2, badge: Rect2) -> Vector2:
+	var y := clampf(at.y - box.y * 0.5, 50.0, maxf(50.0, vp.y - 36.0 - box.y))
+	var last := maxf(10.0, vp.x - 10.0 - box.x)
+	var right := at.x + off
+	var left := at.x - off - box.x
+	for x: float in [right, left, maxf(right, badge.end.x), minf(left, badge.position.x - box.x)]:
+		if x >= 10.0 and x <= last and not Rect2(Vector2(x, y), box).intersects(badge):
+			return Vector2(x, y).round()
+	return Vector2(clampf(right, 10.0, last), y).round()
 
 
 func _dashed_ring(at: Vector2, r: float, col: Color, width: float) -> void:
