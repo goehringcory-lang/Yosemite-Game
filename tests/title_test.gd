@@ -275,7 +275,10 @@ func test_way_in() -> void:
 		card = get_tree().get_first_node_in_group("loading_card") as LoadingCard
 		if card:
 			break
-	check(card != null and title._logo.modulate.a < 0.1, "Continue fades the title and puts up the loading card")
+	check(card != null, "Continue puts up the loading card")
+	# the title fades while the wipe is still closing over it
+	await get_tree().create_timer(0.4).timeout
+	check(title._logo.modulate.a < 0.1, "and fades the title under it")
 	if card:
 		var shader := (card._cover.material as ShaderMaterial).shader
 		check(shader.resource_path.ends_with("pixel_wipe.gdshader") and card.layer > 40, "which covers everything with the pixel wipe")

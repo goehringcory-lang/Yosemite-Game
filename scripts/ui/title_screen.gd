@@ -544,7 +544,7 @@ func _start_new() -> void:
 ## Opening.from_title only as the scene really changes, so a title screen
 ## freed mid-way, as tests do, leaves no opening waiting for the next World).
 ## A new game's view slides on toward dusk first, as the opening begins at
-## the end of the day.
+## the end of the day; otherwise the card starts straight away.
 func _start(new_game := false) -> void:
 	if _starting:
 		return
@@ -557,7 +557,8 @@ func _start(new_game := false) -> void:
 		out.tween_property(node, "modulate:a", 0.0, 0.35)
 	if new_game:
 		out.tween_property(self, "_dusk", 0.7, 1.4)
-	await out.finished
+		await out.finished
+	# Continue and Load don't wait for the fade: the wipe closes over it
 	var info := {} if new_game else SaveManager.slot_info(maxi(SaveManager.slot, 1))
 	LoadingCard.go(self, WORLD_SCENE, info, new_game)
 
