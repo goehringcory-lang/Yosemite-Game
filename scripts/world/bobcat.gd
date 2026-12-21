@@ -4,8 +4,11 @@ extends Wanderer
 ## crouches low and creeps, then pounces at the end; watching, it freezes
 ## and looks straight at you. Painted on WildlifeSheet.
 
-## Its walk, as frames: a step, the legs passing, the other step, passing.
-const WALK := [0, 1, 2, 1]
+## Pixels of ground its walk and its gallop cover a cycle, and the pace it
+## breaks into a gallop at.
+const WALK_STRIDE := 13.5
+const GALLOP_STRIDE := 46.0
+const GALLOP_SPEED := 44.0
 const STALK := 3
 const LOOK := 4
 const POUNCE := 5
@@ -20,14 +23,14 @@ func _init() -> void:
 
 func _draw() -> void:
 	draw_shadow(22.0)
-	var frame: int = WALK[int(steps * 7.0) % WALK.size()]
+	var frame := travel_frame(WALK_STRIDE, GALLOP_STRIDE, GALLOP_SPEED)
 	var lift := 0.0
 	match state:
 		"watch":
 			frame = LOOK
 		"forage":
 			# creeping up on a vole, a slow step at a time, then the spring
-			frame = STALK
+			frame = STALK if fmod(age, 1.6) < 0.8 else WildlifeSheet.EXTRA
 			if timer < POUNCE_TIME:
 				frame = POUNCE
 				lift = sin(clampf(timer / POUNCE_TIME, 0.0, 1.0) * PI) * 6.0

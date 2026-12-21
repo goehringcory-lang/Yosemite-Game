@@ -166,6 +166,12 @@ const BIRDS := {
 }
 ## The rows of birds that used to be on SHEET, above the butterflies.
 const SHEET_BIRD_ROWS := 4
+## The birds' frame with the head up, looking round.
+const LOOK_UP := 6
+## Seconds of wingbeats in flight, then of rest; and who rests by gliding.
+const BEAT_FOR := 0.55
+const REST_FOR := 0.22
+const GLIDERS := ["stellers_jay", "clarks_nutcracker", "sooty_grouse"]
 ## Each squirrel (painted on WildlifeSheet): the seasons it's out and where.
 ## Options, all optional:
 ##   "habit"   "talus" (keeps to the rockslides), "rock" (likes a boulder to
@@ -1295,9 +1301,9 @@ func _draw_bird(bird: Dictionary) -> void:
 	var shadow := 0.0
 	match bird.state:
 		"fly":
-			frame = 2 + int(bird.flap * 12.0) % 2
+			frame = _wingbeat(bird)
 		"arrive":
-			frame = 2 + int(bird.flap * 12.0) % 2
+			frame = _wingbeat(bird)
 			var t: float = clampf(bird.time / maxf(float(bird.get("glide", 1.0)), 0.01), 0.0, 1.0)
 			at += bird.get("from", Vector2.ZERO) * t * t
 			lift = -float(bird.get("alt", 0.0))
@@ -1314,6 +1320,7 @@ func _draw_bird(bird: Dictionary) -> void:
 			lift = -float(int(bird.flap * 8.0) % 2)
 			shadow = 1.0
 		"freeze":
+			frame = LOOK_UP
 			shadow = 1.0
 		"drum":
 			frame = 5 if int(bird.flap * 16.0) % 2 == 0 else 4
@@ -1328,19 +1335,31 @@ func _draw_bird(bird: Dictionary) -> void:
 			_draw_rings(at + Vector2(bird.facing * 12.0, 3.0), float(bird.get("rings", 0.0)))
 			return
 		"hover", "stoop":
-			frame = 2 + int(bird.flap * 18.0) % 2
+			frame = WildlifeSheet.CYCLE + int(bird.flap * 28.0) % WildlifeSheet.FLY_FRAMES
 			lift = -float(bird.alt) - (sin(bird.flap * 7.0) * 1.5 if bird.state == "hover" else 0.0)
 			shadow = 0.5
 		_:
 			shadow = 1.0
 			if bird.get("pecked", 0.0) > 0.0:
 				frame = 1
+			elif fmod(bird.flap + absf(at.x) * 0.13, 3.1) < 0.7:
+				frame = LOOK_UP
 	# a shadow on the ground while it's on the ground (fainter under one
 	# hanging in the air above it)
 	if shadow > 0.0:
 		draw_rect(Rect2((at + Vector2(-6, -2)).round(), Vector2(12, 2)), Color(0, 0, 0, 0.2 * shadow))
 		draw_rect(Rect2((at + Vector2(-4, 0)).round(), Vector2(8, 2)), Color(0, 0, 0, 0.12 * shadow))
 	WildlifeSheet.draw(self, bird.kind, frame, at + Vector2(0, lift), bird.facing)
+
+
+## The wing frame of a bird on the wing: a few beats, then a moment's rest.
+## Most small birds shut their wings and bound along; the quail, the grouse
+## and the big jays hold theirs out and glide.
+func _wingbeat(bird: Dictionary) -> int:
+	if fmod(bird.flap, BEAT_FOR + REST_FOR) > BEAT_FOR:
+		var glides: bool = BIRDS[bird.kind].get("covey", false) or bird.kind in GLIDERS
+		return WildlifeSheet.CYCLE + (1 if glides else 3)
+	return WildlifeSheet.CYCLE + int(bird.flap * 22.0) % WildlifeSheet.FLY_FRAMES
 
 
 ## A wet rock out in the current for a dipper to stand on, the water
@@ -1375,9 +1394,9 @@ func _draw_squirrel(squirrel: Dictionary) -> void:
 	if squirrel.state == "call" and squirrel.kind == "douglas_squirrel":
 		frame = int(squirrel.time * 10.0) % 2 # the tail flicking as it chatters
 	if not squirrel.state in ["sit", "call"]:
-		frame = 2 + int(squirrel.steps * 12.0) % 2
+		frame = WildlifeSheet.CYCLE + int(squirrel.steps * 15.0) % 4
 	elif frame == 0 and SQUIRRELS[squirrel.kind].get("bask", false) and not squirrel.get("perched", false):
-		frame = 3 # a marmot off its boulder is on its feet, grazing, not sprawled
+		frame = 4 # a marmot off its boulder is on its feet, grazing, not sprawled
 	# it comes out of its hole, or the grass, rather than out of thin air;
 	# and a burrower is gone down it as quickly
 	var alpha := clampf(float(squirrel.get("age", 10.0)) / 0.45, 0.0, 1.0)
