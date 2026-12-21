@@ -113,6 +113,15 @@ PEAKS: dict[str, Peak] = {
     "cathedral_peak": _p("tuolumne/cathedral_peak", "tuolumne_meadows", "CathedralPeak", (37.8479, -119.4056), 330, 850, 2930, reach=350, apron=600, dist=2500, seed=36),
     "lembert_dome": _p("tuolumne/lembert_dome", "tuolumne_meadows", "LembertDome", (37.8815, -119.3470), 30, 1500, 2640, reach=600, seed=37),
     "fairview_dome": _p("tuolumne/fairview_dome", "tuolumne_meadows", "FairviewDome", (37.8713, -119.4040), 160, 1200, 2650, dist=2600, reach=500, seed=38),
+    # Unicorn Peak's horn over the meadows, from the north
+    "unicorn_peak": _p("tuolumne/unicorn_peak", "", "", (37.8497, -119.3813), 230, 700, 3040, reach=350, apron=500, dist=2500, trees=1.0, flank=0.08, seed=40),
+    # the granite domes south and west of Sunrise High Sierra Camp
+    "sunrise_dome_south": _p("tuolumne/sunrise_dome_south", "sunrise_camp", "SunriseDomeSouth", (37.7826, -119.4370), 165, 650, 2850, dist=1800, reach=300, apron=400, trees=0.4, seed=41),
+    "sunrise_dome_west": _p("tuolumne/sunrise_dome_west", "sunrise_camp", "SunriseDomeWest", (37.7932, -119.4466), 290, 600, 2820, dist=1800, reach=300, apron=400, trees=0.4, seed=42),
+    # the headwall over the Sunrise Lakes, under Sunrise Mountain
+    "lake_cliffs": _p("sunrise_lakes/lake_cliffs", "sunrise_lakes", "LakeCliffs", (37.7925, -119.4468), 160, 800, 2850, dist=2000, reach=350, apron=400, trees=0.5, seed=43),
+    # the north wall of the Merced's canyon above Little Yosemite Valley
+    "canyon_wall": _p("merced_river/canyon_wall", "merced_river", "CanyonWall", (37.7420, -119.4700), 20, 1500, 2000, dist=2800, reach=500, apron=600, seed=44),
     "pothole_dome": _p("tuolumne/pothole_dome", "tuolumne_meadows", "PotholeDome", (37.8806, -119.3940), 10, 800, 2610, dist=2000, reach=350, seed=39),
 }
 
@@ -120,6 +129,8 @@ PEAKS: dict[str, Peak] = {
 def footprint(pk: Peak, dump: dict, W: int, H: int) -> np.ndarray:
     """The row (per column) of the top of the solid cliff under the picture,
     H where there is none: the outline has to stand above it."""
+    if not pk.region:
+        return np.full(W, float(H), np.float32)
     s = next(sp for sp in dump["sprites"] if sp["parent"] == pk.node and sp["tex"].endswith(pk.sprite + ".png"))
     x0 = s["x"] + s["ox"] - W / 2.0
     y0 = s["y"] + s["oy"] - H / 2.0
@@ -269,6 +280,8 @@ def main() -> None:
     dumps: dict[str, dict] = {}
     for name in args[1:] or list(PEAKS):
         pk = PEAKS[name]
+        if not pk.region:
+            dumps[pk.region] = {}
         if pk.region not in dumps:
             with open(os.path.join(args[0], pk.region + ".json")) as f:
                 dumps[pk.region] = json.load(f)
