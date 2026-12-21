@@ -9,6 +9,10 @@ sudo pacman -S godot        # one-time install
 godot project.godot         # opens the editor; press F5 to play
 ```
 
+## Builds
+
+The **Build** workflow exports the game for Windows, macOS and Linux (also Steam Deck), each on its own system, and checks that the build starts, saves and loads there. Run it from the Actions tab (tick **keep_builds** to download the three builds; the repository is public, so anyone signed in to GitHub can download them too), or push a tag like `v0.2.0` for a draft release that only collaborators see. The version on the title screen is `application/config/version` in `project.godot` (a tag sets it). How players open each build is in `tools/build/PLAY.txt`. To check a build by hand: `tools/build/smoke.sh path/to/the/game`.
+
 ## Controls
 
 | Action | Keyboard / mouse | Gamepad |

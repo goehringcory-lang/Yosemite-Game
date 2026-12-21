@@ -163,6 +163,16 @@ func _ready() -> void:
 	_play_intro()
 	Sound.set_ambience("title")
 	_refresh()
+	_start_smoke_test()
+
+
+## The Build workflow's check of a packaged game (--smoke-test=new|load).
+## It lives on the root, as the title is freed when the world comes up.
+func _start_smoke_test() -> void:
+	var script := "res://scripts/ui/smoke_test.gd"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--smoke-test=") and not get_tree().root.has_node("SmokeTest"):
+			get_tree().root.add_child.call_deferred(load(script).new())
 
 
 ## The season of the game saved last (spring when there is none), so the
