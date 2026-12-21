@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dresses the park's thinner rooms: the things that say whose place it is
-(the smith's quench tub and the wheel waiting for its tyre, the ranger's
+(the smith's quench tub and the wheel waiting for its tire, the ranger's
 snowshoes, Thomas Hill's canvases turned to the wall), lamps and lanterns so
 the room has pools of light after dark, and braided rugs on bare floors.
 
@@ -226,7 +226,7 @@ def horseshoe_keg() -> Canvas:
 
 
 def wagon_wheel() -> Canvas:
-    """A stage wheel leaning on the wall, its new iron tyre half on."""
+    """A stage wheel leaning on the wall, its new iron tire half on."""
     cv = Canvas(58, 60)
     shadow(cv, 29, 57, 22, 3)
     cx, cy, r = 29, 30, 26
@@ -235,7 +235,7 @@ def wagon_wheel() -> Canvas:
         for rr in (r, r - 1, r - 2):
             c = OAK[2] if rr == r - 1 else OAK[1]
             cv.px(cx + round(rr * math.cos(t)), cy + round(rr * math.sin(t) * 0.98), c)
-        # the tyre, on the upper half only
+        # the tire, on the upper half only
         if 190 <= a <= 350:
             cv.px(cx + round((r + 1) * math.cos(t)), cy + round((r + 1) * math.sin(t)), IRON[2])
             cv.px(cx + round((r + 2) * math.cos(t)), cy + round((r + 2) * math.sin(t)), IRON[1])
@@ -545,7 +545,7 @@ ROOMS: dict[str, dict] = {
             {"name": "QuenchTub", "art": "quench_tub", "x": 300, "y": 312, "foot": [42, 12],
              "look": {"thing": "quench tub", "text": "Half a whiskey barrel of black water with a skin of scale on it. A pair of tongs stands in it, still warm to the touch."}},
             {"name": "WagonWheel", "art": "wagon_wheel", "x": 572, "y": 196, "foot": [44, 10],
-             "look": {"thing": "wheel", "text": "A stage wheel with a new iron tyre half on. The mountain roads wore tyres thin, and keeping the stages rolling kept a smith busy."}},
+             "look": {"thing": "wheel", "text": "A stage wheel with a new iron tire half on. The mountain roads wore tires thin, and keeping the stages rolling kept a smith busy."}},
             {"name": "HorseshoeKeg", "art": "horseshoe_keg", "x": 150, "y": 392, "foot": [40, 12]},
             lantern_crate_at("Lantern", 708, 318),
         ],

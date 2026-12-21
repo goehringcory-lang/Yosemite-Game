@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ahwahnee32"))
 sys.path.insert(0, HERE)
 
-from kit import ROOT, Canvas, down, hash2, math, np, up  # noqa: E402
+from kit import ROOT, Canvas, down, hash2, lerp, math, np, up  # noqa: E402
 
 # Wood ramps, dark to light: walnut, stained oak, honey fir and pale pine.
 WALNUT = ["B0", "B1", "B2", "B3"]
@@ -64,18 +64,18 @@ def grain(cv: Canvas, x: int, y: int, w: int, h: int, ramp, seed: int, every: in
     if vertical:
         for gx in range(x + 1, x + w - 1, every):
             for gy in range(y, y + h):
-                v = hash2(gx, gy // 5, seed)
-                if v > 0.72:
+                v = hash2(gx, gy // 9, seed)
+                if v > 0.86:
                     cv.px(gx, gy, ramp[2])
-                elif v < 0.12:
+                elif v < 0.08:
                     cv.px(gx, gy, ramp[0])
         return
     for gy in range(y + 1, y + h - 1, every - 1 if every > 2 else 2):
         for gx in range(x, x + w):
-            v = hash2(gx // 7, gy, seed)
-            if v > 0.74:
+            v = hash2(gx // 12, gy, seed)
+            if v > 0.86:
                 cv.px(gx, gy, ramp[2])
-            elif v < 0.1:
+            elif v < 0.07:
                 cv.px(gx, gy, ramp[0])
 
 
@@ -761,14 +761,14 @@ def table_long(look: str):
                 for xx in range(2, w - 2):
                     a = (xx // 6) % 2
                     b = ((yy - 3) // 4) % 2
-                    c = "R" if a and b else ("N" if not a and not b else ("R" if (xx + yy) % 2 else "N"))
+                    c = "R" if a and b else ("N" if not a and not b else lerp("R", "N", 0.5))
                     cv.px(xx, yy, c)
             cv.hline(2, 3, w - 4, "N")
             for yy in range(22, 31):
                 for xx in range(2, w - 2):
                     a = (xx // 6) % 2
                     b = ((yy - 22) // 3) % 2
-                    cv.px(xx, yy, "R" if a and b else ("G5" if not a and not b else ("R" if (xx + yy) % 2 else "G5")))
+                    cv.px(xx, yy, "R" if a and b else ("G5" if not a and not b else lerp("R", "G5", 0.5)))
             for fx in range(2, w - 2, 12):
                 cv.vline(fx, 22, 9, "B0")
             cv.hline(2, 30, w - 4, "B0")
@@ -902,8 +902,7 @@ def table_round(look: str):
                 for xx in range(3, w - 3):
                     if cv.a[yy, xx, 3] and ((xx // 4) % 2 == 0 or (yy // 3) % 2 == 0):
                         both = (xx // 4) % 2 == 0 and (yy // 3) % 2 == 0
-                        if both or (xx + yy) % 2:
-                            cv.px(xx, yy, "N")
+                        cv.px(xx, yy, "N" if both else lerp(c2, "N", 0.5))
         else:
             cv.ellipse(cx - 3, 10, w / 2 - 12, 5, c3)
         # the cloth's hanging skirt, in folds
@@ -915,8 +914,8 @@ def table_round(look: str):
         if look == "red":
             for yy in range(14, 33, 3):
                 for xx in range(4, w - 4):
-                    if cv.a[yy, xx, 3] and (xx // 4) % 2 == 0 and (xx + yy) % 2:
-                        cv.px(xx, yy, "G5")
+                    if cv.a[yy, xx, 3] and (xx // 4) % 2 == 0:
+                        cv.px(xx, yy, lerp(c1, "G5", 0.6))
         d = np.zeros((h, w), np.float32)
         yy, xx = np.mgrid[0:h, 0:w]
         d += np.where(yy > 13, -0.6 * np.clip((xx - w * 0.55) / (w * 0.45), 0, 1), 0)

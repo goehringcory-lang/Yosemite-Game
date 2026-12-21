@@ -1,6 +1,6 @@
 # Look test: three candidate art styles
 
-> **Update:** Stages 1 (OKLCh palette via `tools/art32/vivid.py`, keeping water/lake/asphalt/concrete/wood/trail and road paint invariant so shaders and `RoadClear` stay intact) and 2 (quiet ground inside `tools/art32/ground32/finish.py`, without Stage 3 plant changes) are now **landed** in the repo. Stages 3 (plants/trees/props de-dither), 4 (people), and 5 (HUD) remain open follow-ups.
+> **Update:** Stages 1 (OKLCh palette via `tools/art32/vivid.py`, keeping water/lake/asphalt/concrete/wood/trail and road paint invariant so shaders and `RoadClear` stay intact) and 2 (quiet ground inside `tools/art32/ground32/finish.py`, without Stage 3 plant changes) are now **landed** in the repo. The insides of the buildings follow the same rules since the indoor pass (`tools/hubs/ahwahnee32/kit.py`: flat planes, no dither, light in even thirds of a step). Stages 3 (plants/trees/props de-dither), 4 (people), and 5 (HUD) remain open follow-ups.
 
 The same frame drawn four ways, so we can pick a direction for a whole-game art pass. The candidates are built into `tools/look_test/out/` (not committed) and laid over the game's own pictures in memory, for one screenshot run only.
 
