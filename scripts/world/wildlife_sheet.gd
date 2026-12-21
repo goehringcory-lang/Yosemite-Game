@@ -30,6 +30,8 @@ extends RefCounted
 ##   the four-footed hunters, the bighorn and the porcupine: CYCLE on, eight
 ##                    frames of the walk or trot; GALLOP on, four of the
 ##                    gallop (three of the bighorn's bound)
+##   REST (lying down, or a bird dozing) and DRINK (the hunters, the bighorn
+##                    and the porcupine) come after EXTRA
 ##   heard birds, and the fish with no backpack icon: a single picture
 ##                    each, for the Wildlife journal
 
@@ -37,12 +39,15 @@ const PATH := "res://assets/sprites/wildlife.png"
 const CELL := Vector2(48, 32)
 ## How far the feet are above the bottom of a cell.
 const FEET := 1.0
-const COLUMNS := 20
+const COLUMNS := 22
 ## Where a row's walk, bound or wingbeat starts, where its gallop does, and
 ## the odd frame after them.
 const CYCLE := 7
 const GALLOP := 15
 const EXTRA := 19
+## Lying down (or, a bird, dozing), and head down at the water.
+const REST := 20
+const DRINK := 21
 const WALK_FRAMES := 8
 const GALLOP_FRAMES := 4
 const FLY_FRAMES := 4
@@ -61,6 +66,8 @@ const ROWS := [
 	"mountain_chickadee",
 	"great_horned_owl",
 	"rainbow_trout",
+	"brown_trout",
+	"brook_trout",
 	"sacramento_sucker",
 	# The naturalist's line (FieldLog): squirrel frames for the pika, marmot,
 	# Belding's, chipmunks and fence lizard, bird frames for the five new
@@ -98,6 +105,15 @@ const ROWS := [
 	"gray_fox",
 	"bighorn_sheep",
 	"porcupine",
+	# Water birds and more: two ducks (0 afloat, 1 dabbling, 6 the head
+	# bobbed), the heron (0 standing, 1 striking, 4 a step, 6 neck up), the
+	# hummingbird, the raccoon and the high lakes' frog.
+	"common_merganser",
+	"mallard",
+	"great_blue_heron",
+	"calliope_hummingbird",
+	"raccoon",
+	"yellow_legged_frog",
 ]
 
 

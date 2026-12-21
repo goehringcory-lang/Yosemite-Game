@@ -295,16 +295,12 @@ func _draw_life() -> void:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	var rect: Rect2 = site.rect
-	var colors := [Color("f2a83a"), Color("f5f0e0"), Color("8fb4e8"), Color("e8d24a")]
 	for i in 9:
 		var home := rect.position + Vector2(fmod(i * 173.0, rect.size.x), fmod(i * 97.0, rect.size.y))
 		var at := home + Vector2(sin(t * 0.7 + i) * 40.0, cos(t * 0.9 + i * 2.0) * 18.0 - 14.0)
-		var flap := absf(sin(t * 12.0 + i))
-		var color: Color = colors[i % colors.size()]
-		_life.draw_rect(Rect2(at + Vector2(-2.0 * flap - 1, 0), Vector2(2.0 * flap + 1, 2)), color)
-		_life.draw_rect(Rect2(at + Vector2(1, 0), Vector2(2.0 * flap + 1, 2)), color)
+		# swallowtail, admiral, cabbage white, blue
+		CritterSheet.draw(_life, [0, 2, 3, 8][i % 4], CritterSheet.flutter(t + i), at, 1 if cos(t * 0.7 + i) >= 0.0 else -1)
 	for i in 14:
 		var home := rect.position + Vector2(fmod(i * 211.0 + 40.0, rect.size.x), fmod(i * 131.0 + 30.0, rect.size.y))
 		var at := home + Vector2(sin(t * 3.0 + i * 1.7) * 6.0, cos(t * 2.3 + i) * 4.0 - 6.0)
-		_life.draw_rect(Rect2(at, Vector2(2, 1)), Color("2a2418"))
-		_life.draw_rect(Rect2(at + Vector2(0, -1), Vector2(1, 1)), Color("f2d04a"))
+		CritterSheet.draw(_life, CritterSheet.BEE, int(t * 16.0 + i) % 2, at, 1 if cos(t * 3.0 + i * 1.7) >= 0.0 else -1)

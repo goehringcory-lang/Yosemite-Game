@@ -9,6 +9,9 @@ extends Node2D
 
 ## "wander", "forage" (head down), "watch" (looking at you), "leave".
 var state := "wander"
+## What it's doing while "forage": "feed", "drink" (at the water's edge) or
+## "rest" (lying down).
+var act := "feed"
 ## Its row on the sprite sheet.
 var coat := 0
 ## A cub or a fawn.
@@ -66,6 +69,26 @@ func _ready() -> void:
 ## not by the clock, so a planted foot stays where it was put.
 func stride_frame(stride: float, frames: int) -> int:
 	return int(travelled / stride * frames) % frames
+
+
+## True while it's lying down.
+func resting() -> bool:
+	return state == "forage" and act == "rest"
+
+
+## True while its head is down at the water.
+func drinking() -> bool:
+	return state == "forage" and act == "drink"
+
+
+## The WildlifeSheet frame for lying down or drinking; -1 if it's doing
+## neither.
+func idle_frame() -> int:
+	if resting():
+		return WildlifeSheet.REST
+	if drinking():
+		return WildlifeSheet.DRINK
+	return -1
 
 
 ## A soft oval shadow on the ground under it, [param w] wide.

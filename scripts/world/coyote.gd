@@ -26,7 +26,7 @@ func _init() -> void:
 	eye_color = Color(0.95, 0.95, 0.55) # yellow-green
 
 func pouncing() -> bool:
-	return state == "forage" and timer < POUNCE_TIME
+	return state == "forage" and act == "feed" and timer < POUNCE_TIME
 
 
 func _draw() -> void:
@@ -41,4 +41,7 @@ func _draw() -> void:
 			if pouncing():
 				frame = POUNCE
 				lift = sin(clampf(timer / POUNCE_TIME, 0.0, 1.0) * PI) * POUNCE_HEIGHT
+	if idle_frame() >= 0:
+		frame = idle_frame()
+		lift = 0.0
 	draw_sheet_frame("coyote", frame, lift)

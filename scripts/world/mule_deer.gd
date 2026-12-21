@@ -18,6 +18,9 @@ const FAWN_WALK := 19
 const FAWN_NOSE := 27
 const FAWN_BOUND := 28
 const WALK_FRAMES := 8
+const BED := 32
+const DRINKING := 33
+const FAWN_BED := 35
 ## Pixels of ground a cycle of the walk covers.
 const STRIDE := 14.8
 const FAWN_STRIDE := 10.0
@@ -51,6 +54,10 @@ func _draw() -> void:
 		frame = 0 if phase < 0.14 else (1 if phase < 0.38 else (2 if phase < 0.76 else 3))
 		frame += FAWN_BOUND if young else BOUND
 		lift = (18.0 if young else 28.0) * air * (1.0 - air)
+	elif resting():
+		frame = FAWN_BED if young else BED
+	elif drinking() and not young:
+		frame = DRINKING + int(age * 2.5) % 2
 	elif young:
 		if state == "forage":
 			frame = FAWN_NOSE

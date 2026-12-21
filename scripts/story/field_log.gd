@@ -53,6 +53,39 @@ const ANIMALS := [
 	{"id": "butterfly_3", "group": "butterfly", "name": "Cabbage White", "latin": "Pieris rapae", "how": "seen", "seasons": [0, 1, 2],
 		"hint": "Drifting over on fair spring and summer days.",
 		"note": "Not from here at all: it came from Europe in the 1860s and spread across the continent on garden cabbages."},
+	{"id": "butterfly_4", "group": "butterfly", "name": "California Tortoiseshell", "latin": "Nymphalis californica", "how": "seen", "seasons": [1, 2],
+		"hint": "Above the Valley in summer and fall, some years in great numbers.",
+		"note": "Ragged orange wings with a dark border; shut, they look like a scrap of bark. In outbreak years thousands stream over the high passes."},
+	{"id": "butterfly_5", "group": "butterfly", "name": "Mourning Cloak", "latin": "Nymphalis antiopa", "how": "seen", "seasons": [0, 1, 2],
+		"hint": "Along creeks and forest edges from the first warm days of spring.",
+		"note": "Maroon wings edged in cream, with a row of blue spots. It winters as an adult under bark, so it's out before any flower."},
+	{"id": "butterfly_6", "group": "butterfly", "name": "Behr's Sulphur", "latin": "Colias behrii", "how": "seen", "seasons": [1],
+		"hint": "In the high meadows around Tuolumne and the passes, in midsummer.",
+		"note": "A small greenish sulphur found only in California's high Sierra. Its caterpillars feed on dwarf bilberry."},
+	{"id": "butterfly_7", "group": "butterfly", "name": "Sierra Nevada Parnassian", "latin": "Parnassius behrii", "how": "seen", "seasons": [1],
+		"hint": "On rocky ground near timberline, in midsummer.",
+		"note": "Waxy white wings with red spots. Its caterpillars eat stonecrop, the fleshy little plant of the granite cracks."},
+	{"id": "butterfly_8", "group": "butterfly", "name": "Boisduval's Blue", "latin": "Icaricia icarioides", "how": "seen", "seasons": [0, 1],
+		"hint": "In meadows and by wet sand, wherever lupine grows.",
+		"note": "A small blue whose caterpillars eat only lupine. Ants tend them for the sweet drops they give."},
+	{"id": "common_merganser", "group": "bird", "name": "Common Merganser", "latin": "Mergus merganser", "how": "seen", "seasons": [0, 1, 2, 3],
+		"hint": "On the Merced and its pools by day, all year.",
+		"note": "A diving duck with a thin, toothed red bill for gripping fish. The drake is white with a dark green head; the hen is gray with a shaggy rusty crest."},
+	{"id": "mallard", "group": "bird", "name": "Mallard", "latin": "Anas platyrhynchos", "how": "seen", "seasons": [0, 1, 2, 3],
+		"hint": "On slow water by the Valley's meadows, at Mirror Lake and Wawona.",
+		"note": "It doesn't dive. It tips tail-up and grazes the bottom. Please don't feed them: bread makes ducks sick and keeps them where the food is."},
+	{"id": "great_blue_heron", "group": "bird", "name": "Great Blue Heron", "latin": "Ardea herodias", "how": "seen", "seasons": [0, 1, 2, 3],
+		"hint": "Standing in the shallows along the meadows. Come slowly: it won't let you close.",
+		"note": "Four feet tall with a six-foot spread of wing. It stands stone still, then stabs for a fish, a frog or a vole faster than you can follow."},
+	{"id": "calliope_hummingbird", "group": "bird", "name": "Calliope Hummingbird", "latin": "Selasphorus calliope", "how": "seen", "seasons": [1],
+		"hint": "At the meadow flowers in summer.",
+		"note": "The smallest breeding bird in North America, about as heavy as a penny. It winters in Mexico and comes up the mountains as the flowers open."},
+	{"id": "raccoon", "group": "mammal", "name": "Raccoon", "latin": "Procyon lotor", "how": "seen", "seasons": [0, 1, 2, 3],
+		"hint": "After dark around the camps and lodges in the Valley and Wawona.",
+		"note": "Its front paws feel out food as well as any hands, often at the water's edge. A raccoon that gets human food comes back for more, so lock it up."},
+	{"id": "yellow_legged_frog", "group": "amphibian", "name": "Sierra Nevada Yellow-legged Frog", "latin": "Rana sierrae", "how": "seen", "seasons": [1, 2],
+		"hint": "At the edges of the high lakes and wet meadows, on warm days.",
+		"note": "Once nearly gone from the park, eaten by stocked trout and struck by a fungus. With fish removed from some lakes and frogs moved back, it is returning. It is endangered: look, don't touch."},
 	{"id": "mountain_chickadee", "group": "bird", "name": "Mountain Chickadee", "latin": "Poecile gambeli", "how": "heard", "seasons": [0, 1, 2, 3],
 		"hint": "Stand still outdoors by day and listen.",
 		"note": "Sings a clear \"fee-bee-bee\" from the pines. A white eyebrow sets it apart from the chickadees of the lowlands."},
@@ -286,12 +319,9 @@ func icon(id: String) -> Texture2D:
 	if WildlifeSheet.has(id):
 		return WildlifeSheet.icon(id)
 	var atlas := AtlasTexture.new()
-	if Critters.BIRDS.has(id):
-		atlas.atlas = Critters.SHEET
-		atlas.region = Rect2(0, int(Critters.BIRDS[id].row) * Critters.FRAME.y, Critters.FRAME.x, Critters.FRAME.y)
-	elif id.begins_with("butterfly_"):
-		atlas.atlas = Critters.SHEET
-		atlas.region = Rect2(int(id.trim_prefix("butterfly_")) * 32, Critters.SHEET_BIRD_ROWS * Critters.FRAME.y + 2, 16, 16)
+	if id.begins_with("butterfly_"):
+		atlas.atlas = CritterSheet.sheet()
+		atlas.region = CritterSheet.region(int(id.trim_prefix("butterfly_"))).grow(-1)
 	elif id == "black_bear":
 		atlas.atlas = Bear.SHEET
 		atlas.region = Bear.cell(0, 0)

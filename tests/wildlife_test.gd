@@ -34,6 +34,8 @@ func _ready() -> void:
 	await test_bobcats(world)
 	await test_smooth_moves(world)
 	test_gaits()
+	test_idle_frames()
+	test_butterflies()
 	await test_coyotes(world)
 	await test_more_animals(world)
 	await test_eyeshine(world)
@@ -68,7 +70,7 @@ func test_definitions() -> void:
 	check(sheet != null and sheet.get_height() == int(WildlifeSheet.CELL.y) * WildlifeSheet.ROWS.size()
 		and sheet.get_width() == int(WildlifeSheet.CELL.x) * WildlifeSheet.COLUMNS, "the wildlife sheet has a row for each animal")
 	for kind: String in Critters.SQUIRRELS:
-		check(WildlifeSheet.has(kind) and FieldLog.get_animal(kind).group in ["mammal", "reptile"], "the %s is painted and logged as a mammal or reptile" % kind)
+		check(WildlifeSheet.has(kind) and FieldLog.get_animal(kind).group in ["mammal", "reptile", "amphibian"], "the %s is painted and logged as a small animal" % kind)
 	for id in ["peregrine_falcon", "great_gray_owl", "bobcat"]:
 		check(FieldLog.get_animal(id).how == "seen", "%s is logged by seeing one" % id)
 	for animal: Dictionary in FieldLog.ANIMALS:
@@ -658,11 +660,11 @@ func test_gaits() -> void:
 	check(sheet.get_size() == Vector2i(int(WildlifeSheet.CELL.x) * WildlifeSheet.COLUMNS, int(WildlifeSheet.CELL.y) * WildlifeSheet.ROWS.size()),
 		"the wildlife sheet is the size WildlifeSheet says (%s)" % sheet.get_size())
 	var bare: Array[String] = []
-	for id: String in ["bobcat", "coyote", "gray_fox", "bighorn_sheep", "porcupine"]:
+	for id: String in ["bobcat", "coyote", "gray_fox", "bighorn_sheep", "porcupine", "raccoon"]:
 		for i in WildlifeSheet.WALK_FRAMES:
 			if _eyes(sheet, WildlifeSheet.region(id, WildlifeSheet.CYCLE + i)) != 1:
 				bare.append("%s walk %d" % [id, i])
-	for id: String in ["bobcat", "coyote", "gray_fox"]:
+	for id: String in ["bobcat", "coyote", "gray_fox", "raccoon"]:
 		for i in WildlifeSheet.GALLOP_FRAMES:
 			if _eyes(sheet, WildlifeSheet.region(id, WildlifeSheet.GALLOP + i)) != 1:
 				bare.append("%s gallop %d" % [id, i])
@@ -674,12 +676,16 @@ func test_gaits() -> void:
 			bare.append("%s looking up" % id)
 	var deer := MuleDeer.SHEET.get_image()
 	var bears := Bear.SHEET.get_image()
+	for id: String in ["bobcat", "coyote", "gray_fox", "bighorn_sheep", "porcupine", "raccoon"]:
+		for frame: int in [WildlifeSheet.REST, WildlifeSheet.DRINK]:
+			if sheet.get_region(Rect2i(WildlifeSheet.region(id, frame))).is_invisible():
+				bare.append("%s frame %d" % [id, frame])
 	for coat in Deer.LOOKS.size():
-		for i in MuleDeer.FAWN_BOUND + 4:
+		for i in MuleDeer.FAWN_BED + 1:
 			if deer.get_region(Rect2i(MuleDeer.cell(i, coat))).is_invisible():
 				bare.append("deer %d frame %d" % [coat, i])
 	for coat in Bears.COATS.size():
-		for i in Bear.CUB_LOPE + Bear.LOPE_FRAMES:
+		for i in Bear.CUB_REST + 1:
 			if bears.get_region(Rect2i(Bear.cell(i, coat))).is_invisible():
 				bare.append("bear %d frame %d" % [coat, i])
 	check(bare.is_empty(), "every walk, gallop, wingbeat and look is painted, an eye to a side view (%s)" % ", ".join(bare))
@@ -692,6 +698,34 @@ func test_gaits() -> void:
 	doe.steps += 10.0
 	check(doe.stride_frame(MuleDeer.STRIDE, MuleDeer.WALK_FRAMES) == MuleDeer.WALK_FRAMES - 1, "and standing time alone doesn't move its feet")
 	doe.free()
+
+
+## Stopped, an animal feeds, drinks or lies down, and each shows.
+func test_idle_frames() -> void:
+	var fox := GrayFox.new()
+	check(fox.idle_frame() == -1, "walking, it neither drinks nor rests")
+	fox.state = "forage"
+	fox.act = "drink"
+	check(fox.drinking() and fox.idle_frame() == WildlifeSheet.DRINK, "at the water it drinks")
+	fox.act = "rest"
+	check(fox.resting() and fox.idle_frame() == WildlifeSheet.REST, "lying down it rests")
+	fox.state = "watch"
+	check(not fox.resting(), "once it has seen you it's up again")
+	fox.free()
+
+
+## Every butterfly is painted, and flies somewhere in its season.
+func test_butterflies() -> void:
+	var sheet := CritterSheet.sheet().get_image()
+	check(Critters.BUTTERFLIES.size() == Critters.BUTTERFLY_KINDS and CritterSheet.BUTTERFLIES == Critters.BUTTERFLY_KINDS,
+		"one row of the sheet for each butterfly")
+	for i in Critters.BUTTERFLY_KINDS:
+		for frame in 4:
+			check(not sheet.get_region(Rect2i(CritterSheet.region(i, frame))).is_invisible(), "butterfly %d frame %d is painted" % [i, frame])
+		var info: Dictionary = Critters.BUTTERFLIES[i]
+		var feet := float(info.get("min_ft", 0.0))
+		check(i in Critters.butterflies_out(info.seasons[0], maxf(feet, 4000.0)), "%s flies in its season" % info.name)
+	check(not 7 in Critters.butterflies_out(GameClock.Season.SUMMER, 4000.0), "no parnassians down in the Valley")
 
 
 ## How many eye pixels (EyeShine looks for them) are in [param cell].

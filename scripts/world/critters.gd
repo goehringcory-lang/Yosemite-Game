@@ -91,17 +91,14 @@ const SPAWN_CLEAR := 140.0
 const FLY_SPEED := 180.0
 const HOP := 12.0
 
-## The sprites (tools/npcgen/critter_art.gd): a row of 24x22 frames per
-## bird (standing, pecking, wings up, wings down), facing right, and a row of
-## 16x16 butterfly pairs (open, closed) under them.
-const SHEET := preload("res://assets/sprites/critters.png")
-const FRAME := Vector2(24, 22)
 ## Each bird: its row on the sheet (or -1 for one painted on
 ## WildlifeSheet), the seasons it's about, and where (see _lives_here).
 ## Every bird is painted on WildlifeSheet now (row -1); the sheet here
 ## keeps the butterflies. Options, all optional:
 ##   "habit"   "trunk" (clings to a tree of "trees"), "water" (a rock in a
-##             river, creek or fall), "hover" (hangs over open ground)
+##             river, creek or fall), "hover" (hangs over open ground),
+##             "swim" (sits on the water), "wade" (stands in the shallows),
+##             "sip" (hovers from flower to flower)
 ##   "ground"  the kinds of ground (Terrain) it likes best; with "strict"
 ##             it lands on no other
 ##   "gait"    "run" for the birds that run and stop; the rest hop
@@ -163,9 +160,20 @@ const BIRDS := {
 		"only": ["crane_flat", "white_wolf", "glacier_point", "badger_pass", "bridalveil_creek", "taft_point", "dewey_point", "ostrander_lake",
 			"yosemite_creek", "yosemite_point", "eagle_peak", "north_dome", "may_lake", "tenaya_lake", "mcgee_lake", "illilouette", "merced_river",
 			"tuolumne_grove", "mariposa_grove"]},
+	# The water birds. Mergansers fish the fast, clear river and the lakes
+	# all year; mallards dabble in the slow water; both sit on it ("swim").
+	"common_merganser": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "swim", "weight": 0.7, "flock": [1, 3],
+		"only": ["happy_isles", "upper_pines", "curry_village", "leidig_meadow", "el_capitan_meadow", "bridalveil_fall", "el_portal", "wawona", "hetch_hetchy"]},
+	"mallard": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "swim", "weight": 0.7, "flock": [2, 3], "flee": 0.7,
+		"only": ["leidig_meadow", "el_capitan_meadow", "ahwahnee_meadow", "upper_pines", "housekeeping_camp", "yosemite_village", "mirror_lake", "wawona"]},
+	# A great blue heron stands in the shallows, steps, and strikes.
+	"great_blue_heron": {"row": -1, "seasons": [0, 1, 2, 3], "habit": "wade", "weight": 0.35, "flee": 1.6,
+		"only": ["leidig_meadow", "el_capitan_meadow", "ahwahnee_meadow", "upper_pines", "southside_woods", "wawona", "el_portal", "hetch_hetchy"]},
+	# The calliope hummingbird comes up to the meadow flowers for the summer.
+	"calliope_hummingbird": {"row": -1, "seasons": [1], "habit": "sip", "weight": 0.6, "flee": 0.5, "strict": true,
+		"ground": [Terrain.MEADOW, Terrain.WET_MEADOW],
+		"only": ["yosemite_village", "ahwahnee_meadow", "leidig_meadow", "wawona", "crane_flat", "white_wolf", "tuolumne_meadows", "glacier_point", "mariposa_grove"]},
 }
-## The rows of birds that used to be on SHEET, above the butterflies.
-const SHEET_BIRD_ROWS := 4
 ## The birds' frame with the head up, looking round.
 const LOOK_UP := 6
 ## Seconds of wingbeats in flight, then of rest; and who rests by gliding.
@@ -202,6 +210,10 @@ const SQUIRRELS := {
 		"only": ["vogelsang", "donohue_pass", "gaylor_lakes", "mono_pass", "tioga_pass"]},
 	"lodgepole_chipmunk": {"seasons": [0, 1, 2], "habit": "log", "tree": true,
 		"only": ["glacier_point", "white_wolf", "may_lake", "glen_aulin", "sunrise_camp", "tenaya_lake", "cathedral_lakes", "tuolumne_meadows", "merced_lake"]},
+	# The Sierra Nevada yellow-legged frog, back in the high lakes and wet
+	# meadows: it suns at the edge and goes in with a plop.
+	"yellow_legged_frog": {"seasons": [1, 2], "burrow": true, "strict": true, "min_f": 45.0, "flee": 0.6, "ground": [Terrain.WET_MEADOW],
+		"only": ["gaylor_lakes", "ten_lakes", "may_lake", "cathedral_lakes", "vogelsang", "mcgee_lake", "ostrander_lake", "lyell_canyon"]},
 	"western_fence_lizard": {"seasons": [0, 1, 2], "habit": "rock", "burrow": true, "min_f": 60.0, "strict": true, "ground": [Terrain.GRANITE, Terrain.FOOTHILL, Terrain.SCRUB, Terrain.SAND],
 		"only": ["el_portal", "hetch_hetchy", "pate_valley", "tunnel_view", "yosemite_village", "wawona", "four_mile_trailhead"]},
 }
@@ -214,14 +226,32 @@ const BAT_MIN_F := 48.0
 const BAT_MAX_FT := 9000
 ## Water a dipper works: the fast kinds.
 const DIPPER_WATER := [Terrain.RIVER, Terrain.CREEK, Terrain.FALLS]
+## Water a duck floats on.
+const SWIM_WATER := [Terrain.RIVER, Terrain.CREEK, Terrain.LAKE]
 const TALUS := [Terrain.TALUS, Terrain.SCREE]
 ## The high country, above the Valley's oaks: where the nutcrackers, the
 ## chickarees and the golden-mantled ground squirrels live.
 const HIGH_REGIONS := ["tuolumne_meadows", "tuolumne_lodge", "glacier_point", "half_dome", "little_yosemite_valley",
 	"crane_flat", "tuolumne_grove", "merced_grove", "big_oak_flat_junction", "tenaya_lake", "taft_point", "cathedral_lakes", "upper_long_meadow", "sunrise_lakes", "fletcher_creek", "echo_creek", "merced_river", "mcgee_lake", "glen_aulin", "union_point", "illilouette", "bridalveil_creek", "may_lake", "sunrise_camp", "clouds_rest", "vogelsang", "lyell_canyon", "donohue_pass", "merced_lake", "tioga_pass", "gaylor_lakes", "mono_pass", "snow_creek", "dewey_point", "badger_pass", "ostrander_lake", "mariposa_grove", "grand_canyon_tuolumne", "yosemite_point", "eagle_peak", "north_dome", "white_wolf", "yosemite_creek", "ten_lakes"]
-## Butterflies of the Valley: western tiger swallowtail, California sister,
-## Lorquin's admiral, a cabbage white (their columns on the sheet).
-const BUTTERFLY_KINDS := 4
+## The butterflies, in their rows on CritterSheet (FieldLog's
+## "butterfly_<row>"), where and when each flies: seasons, and the elevation
+## in feet. "puddle" ones gather to sip on damp sand, the rest settle among
+## the meadow flowers.
+const BUTTERFLIES := [
+	{"name": "western tiger swallowtail", "seasons": [0, 1], "max_ft": 8500, "puddle": true},
+	{"name": "California sister", "seasons": [0, 1, 2], "max_ft": 7000, "puddle": true},
+	{"name": "Lorquin's admiral", "seasons": [0, 1], "max_ft": 8000},
+	{"name": "cabbage white", "seasons": [0, 1, 2], "max_ft": 7000},
+	{"name": "California tortoiseshell", "seasons": [1, 2], "min_ft": 3500, "puddle": true},
+	{"name": "mourning cloak", "seasons": [0, 1, 2]},
+	{"name": "Behr's sulphur", "seasons": [1], "min_ft": 8000},
+	{"name": "Sierra Nevada parnassian", "seasons": [1], "min_ft": 7500},
+	{"name": "Boisduval's blue", "seasons": [0, 1], "puddle": true},
+]
+const BUTTERFLY_KINDS := 9
+## Ground a butterfly settles on: flowers, and damp sand for a puddler.
+const BLOOMS := [Terrain.MEADOW, Terrain.WET_MEADOW, Terrain.ALPINE, Terrain.LAWN]
+const DAMP := [Terrain.SAND, Terrain.WET_MEADOW]
 
 ## Each critter: {kind, pos, vel, state, time, ...}.
 var _birds: Array[Dictionary] = []
@@ -456,7 +486,7 @@ func _process(delta: float) -> void:
 	for bird in _birds:
 		_update_bird(bird, delta, player)
 	for fly in _flies:
-		_update_butterfly(fly, delta, active)
+		_update_butterfly(fly, delta, active, player)
 	for squirrel in _squirrels:
 		_update_squirrel(squirrel, delta, player, active)
 	for bat in _bats:
@@ -733,13 +763,30 @@ func _try_spawn() -> void:
 				kinds.append(kind)
 		if not kinds.is_empty():
 			_spawn_squirrel(kinds[_rng.randi() % kinds.size()], view, player)
-	var warm := season == GameClock.Season.SPRING or season == GameClock.Season.SUMMER
-	if warm and _flies.size() < MAX_BUTTERFLIES and _rng.randf() < 0.5 and Climate.temperature_f() >= BUTTERFLY_MIN_F:
+	var kinds := butterflies_out(season, Climate.elevation())
+	if not kinds.is_empty() and _flies.size() < MAX_BUTTERFLIES and _rng.randf() < 0.5 and Climate.temperature_f() >= BUTTERFLY_MIN_F:
 		var from_left := _rng.randf() < 0.5
 		var y := _rng.randf_range(view.position.y + 40, view.end.y - 40)
-		_flies.append({"pos": Vector2(view.position.x - 16 if from_left else view.end.x + 16, y),
-			"vel": Vector2(_rng.randf_range(16, 32) * (1 if from_left else -1), 0), "time": _rng.randf() * 10.0,
-			"wings": _rng.randi() % BUTTERFLY_KINDS, "seed": _rng.randf() * TAU})
+		var fly := add_butterfly(kinds[_rng.randi() % kinds.size()], Vector2(view.position.x - 16 if from_left else view.end.x + 16, y))
+		fly.vel = Vector2(_rng.randf_range(16, 32) * (1 if from_left else -1), 0)
+
+
+## The butterflies flying in [param season] at [param feet] of elevation.
+static func butterflies_out(season: int, feet: float) -> Array:
+	var out := []
+	for i in BUTTERFLIES.size():
+		var info: Dictionary = BUTTERFLIES[i]
+		if season in info.seasons and feet >= float(info.get("min_ft", 0)) and feet <= float(info.get("max_ft", 99999)):
+			out.append(i)
+	return out
+
+
+## Puts a butterfly of [param kind] (a row of BUTTERFLIES) at [param at].
+func add_butterfly(kind: int, at: Vector2) -> Dictionary:
+	var fly := {"pos": at, "vel": Vector2(24, 0), "time": _rng.randf() * 10.0, "wings": kind, "seed": _rng.randf() * TAU,
+		"state": "fly", "wait": _rng.randf_range(1.5, 5.0), "land": Vector2.ZERO}
+	_flies.append(fly)
+	return fly
 
 
 ## Sends in a bird of [param kind] (or its little flock), on the wing, to
@@ -776,6 +823,32 @@ func _spawn_bird(kind: String, view: Rect2, player: Vector2) -> int:
 			var bird := _fly_in(kind, at, "bob")
 			bird.rock = rock.is_empty()
 			bird.facing = 1 if _rng.randf() < 0.5 else -1
+			return 1
+		"swim":
+			var at := _edge_spot(view, player, DIPPER_WATER + [Terrain.LAKE])
+			if at == Vector2.INF:
+				return 0
+			for i in flock:
+				var spot := at + Vector2((i - flock / 2.0) * 24.0, _rng.randf_range(-6.0, 6.0))
+				if _kind_at(spot) in SWIM_WATER:
+					var bird := _fly_in(kind, spot, "swim")
+					bird.time += i * 0.15
+					bird.glide = bird.time
+					came += 1
+			return came
+		"wade":
+			var at := _edge_spot(view, player, [Terrain.RIVER, Terrain.CREEK, Terrain.WET_MEADOW, Terrain.LAKE])
+			if at == Vector2.INF:
+				return 0
+			_fly_in(kind, at, "wade")
+			return 1
+		"sip":
+			var at := _ground_spot(view, player, info.get("ground", []), info.get("strict", false))
+			if at == Vector2.INF:
+				return 0
+			var bird := _fly_in(kind, at, "sip")
+			bird.home = at
+			bird.to = at
 			return 1
 		"hover":
 			var at := _ground_spot(view, player, info.get("ground", []), info.get("strict", false))
@@ -908,6 +981,8 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 			if near < flee:
 				_take_off(bird, player)
 				return
+			if bird.state == "peck" and bird.time <= 0.0 and not bird.get("hoverer", false) and _idle_bird(bird):
+				return
 			bird.wary = maxf(float(bird.get("wary", 0.0)) - delta, 0.0)
 			if bird.kind in SENTINELS and near < flee * JAY_SCOLD and not bird.get("scolded", false):
 				_scold(bird, player)
@@ -959,6 +1034,62 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 					bird.pecked = 0.25
 			if bird.get("pecked", 0.0) > 0.0:
 				bird.pecked = bird.pecked - delta
+		"rest", "drink":
+			if near < flee:
+				_take_off(bird, player)
+			elif bird.time <= 0.0:
+				bird.state = "peck"
+				bird.time = _rng.randf_range(0.6, 1.8)
+		"swim":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			# paddling along, turning at the shallows, now and then under
+			bird.dab = float(bird.get("dab", 0.0)) - delta
+			var next: Vector2 = bird.pos + Vector2(bird.facing * 9.0, sin(bird.flap * 0.8) * 3.0) * delta
+			if bird.dab > 0.0:
+				pass
+			elif _kind_at(next + Vector2(bird.facing * 12.0, 0.0)) in SWIM_WATER:
+				bird.pos = next
+			else:
+				bird.facing = -bird.facing
+			if bird.time <= 0.0:
+				bird.time = _rng.randf_range(2.0, 6.0)
+				if _rng.randf() < 0.45:
+					bird.dab = _rng.randf_range(0.8, 1.8)
+		"wade":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			# a long stillness, a slow step, a sudden stab at a fish
+			bird.strike = float(bird.get("strike", 0.0)) - delta
+			bird.step = float(bird.get("step", 0.0)) - delta
+			if bird.step > 0.0:
+				var next: Vector2 = bird.pos + Vector2(bird.facing * 10.0 * delta, 0.0)
+				if _open(next):
+					bird.pos = next
+			if bird.time <= 0.0:
+				bird.time = _rng.randf_range(2.0, 5.0)
+				var roll := _rng.randf()
+				if roll < 0.25:
+					bird.strike = 0.45
+				elif roll < 0.65:
+					bird.step = 0.8
+				elif roll < 0.8:
+					bird.facing = -bird.facing
+		"sip":
+			if near < flee:
+				_take_off(bird, player)
+				return
+			# from flower to flower, stopping dead in the air at each
+			var to: Vector2 = bird.get("to", bird.pos)
+			bird.pos = (bird.pos as Vector2).move_toward(to, 130.0 * delta)
+			if bird.time <= 0.0:
+				bird.time = _rng.randf_range(0.6, 1.6)
+				var next: Vector2 = bird.home + Vector2(_rng.randf_range(-40.0, 40.0), _rng.randf_range(-20.0, 20.0))
+				if _open(next):
+					bird.to = next
+					bird.facing = 1 if next.x >= bird.pos.x else -1
 		"cling", "drum":
 			if near < flee:
 				_take_off(bird, player)
@@ -1016,7 +1147,24 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 			# off the ground it gathers speed over a moment (flap), not at once
 			bird.air = float(bird.get("air", 0.0)) + delta
 			bird.pos += bird.vel * delta * clampf(TAKEOFF_FLOOR + bird.air / TAKEOFF_TIME * (1.0 - TAKEOFF_FLOOR), TAKEOFF_FLOOR, 1.0)
-			bird.vel.y -= 60.0 * delta * (0.25 if info.get("habit", "") == "water" else 1.0)
+			bird.vel.y -= 60.0 * delta * (0.25 if info.get("habit", "") in ["water", "swim"] else 1.0)
+
+
+## Now and then a bird on the ground stops feeding: to drink, if there's
+## water a hop away, or to fluff up and doze. Returns true if it did.
+func _idle_bird(bird: Dictionary) -> bool:
+	var roll := _rng.randf()
+	for side: int in [1, -1]:
+		if roll < 0.3 and _kind_at(bird.pos + Vector2(side * 16.0, 0.0)) in [Terrain.RIVER, Terrain.LAKE, Terrain.CREEK]:
+			bird.state = "drink"
+			bird.facing = side
+			bird.time = _rng.randf_range(1.8, 3.6)
+			return true
+	if roll > 0.93:
+		bird.state = "rest"
+		bird.time = _rng.randf_range(4.0, 9.0)
+		return true
+	return false
 
 
 ## A covey that's seen you runs off in a string, heads up, before it flies.
@@ -1068,7 +1216,11 @@ func alarm(at: Vector2, radius: float, kind := "ground", from: Dictionary = {}) 
 				"cling", "drum":
 					bird.state = "cling" # pressed flat to the bark
 					bird.time = _rng.randf_range(2.0, 3.5)
-				"hover", "stoop":
+				"swim":
+					bird.dab = _rng.randf_range(1.5, 2.5)
+				"wade":
+					bird.step = 0.0
+				"hover", "stoop", "sip":
 					bird.spook = 0.05
 					bird.spook_from = at
 				"bob":
@@ -1081,7 +1233,7 @@ func alarm(at: Vector2, radius: float, kind := "ground", from: Dictionary = {}) 
 					bird.spook_from = at
 					bird.pecked = 0.0
 			continue
-		if bird.kind in SENTINELS or bird.state in ["cling", "drum", "bob"]:
+		if bird.kind in SENTINELS or bird.state in ["cling", "drum", "bob", "swim", "wade"]:
 			continue
 		heard += 1
 		bird.spook = _rng.randf_range(0.05, 0.25) + d / 380.0
@@ -1120,7 +1272,7 @@ func _take_off(bird: Dictionary, player: Vector2, loud := true, low := false) ->
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT
 	# a dipper goes low and straight, up or down the stream; the rest go up
-	var up := 0.15 if BIRDS[bird.kind].get("habit", "") == "water" or low else 0.8
+	var up := 0.15 if BIRDS[bird.kind].get("habit", "") in ["water", "swim"] or low else 0.8
 	bird.vel = (away + Vector2(0, -up)).normalized() * FLY_SPEED * _rng.randf_range(0.8, 1.2) * (0.85 if low else 1.0)
 	bird.low = low
 	bird.facing = 1 if bird.vel.x >= 0.0 else -1
@@ -1257,12 +1409,39 @@ func _squirrel_flee(squirrel: Dictionary, player: Vector2) -> void:
 	Sound.play("rustle", -10.0, 0.2, 1.6)
 
 
-func _update_butterfly(fly: Dictionary, delta: float, active: bool) -> void:
+## A butterfly wobbles along, now and then drops to a flower or a patch of
+## damp sand to sip (opening its wings to the sun between sips), and is off
+## again after a while, or at once if you walk up to it too fast.
+func _update_butterfly(fly: Dictionary, delta: float, active: bool, player := Vector2.INF) -> void:
 	fly.time += delta
+	fly.wait = float(fly.wait) - delta
+	var state: String = fly.state
+	if state == "sip":
+		if fly.wait <= 0.0 or not active or (fly.pos.distance_to(player) < 40.0 and _running()) or fly.pos.distance_to(player) < 16.0:
+			fly.state = "fly"
+			fly.wait = _rng.randf_range(4.0, 9.0)
+			fly.vel = Vector2((1.0 if fly.pos.x >= player.x else -1.0) * _rng.randf_range(16.0, 32.0), -10.0)
+		return
+	if state == "land":
+		fly.pos = (fly.pos as Vector2).move_toward(fly.land, 40.0 * delta)
+		if fly.pos.distance_to(fly.land) < 1.0:
+			fly.state = "sip"
+			fly.wait = _rng.randf_range(5.0, 12.0)
+		elif not active:
+			fly.state = "fly"
+		return
 	var wobble := Vector2(0, sin(fly.time * 2.3 + fly.seed) * 28.0 + sin(fly.time * 5.1) * 12.0)
 	fly.pos += (fly.vel + wobble) * delta
+	fly.vel.y = move_toward(fly.vel.y, 0.0, 8.0 * delta)
 	if not active:
 		fly.vel.y -= 40.0 * delta # off they go at dusk or in the rain
+	elif fly.wait <= 0.0:
+		fly.wait = 0.5
+		var at: Vector2 = fly.pos + Vector2(signf(fly.vel.x) * _rng.randf_range(10.0, 40.0), _rng.randf_range(10.0, 36.0))
+		var ground: Array = DAMP if BUTTERFLIES[fly.wings].get("puddle", false) and _rng.randf() < 0.6 else BLOOMS
+		if _kind_at(at) in ground and _open(at) and at.distance_to(player) > 60.0:
+			fly.state = "land"
+			fly.land = at.round()
 
 
 ## A bat hunts in jinks and swerves, never straight for long.
@@ -1285,11 +1464,17 @@ func _draw() -> void:
 		_draw_bird(bird)
 	for fly in _flies:
 		var at: Vector2 = fly.pos
-		var open := int(fly.time * 10.0) % 2 == 0
+		var facing := 1 if fly.vel.x >= 0.0 else -1
+		if fly.state == "sip":
+			# mostly wings shut, now and then spread to bask
+			var basking := fmod(fly.time + fly.seed, 4.0) < 1.3
+			draw_rect(Rect2((at + Vector2(-4, -1)).round(), Vector2(8, 2)), Color(0, 0, 0, 0.2))
+			CritterSheet.draw(self, fly.wings, 0 if basking else CritterSheet.SIP, at, facing, 1.0, Vector2(12, 14) if basking else CritterSheet.FEET)
+			continue
 		# a faint shadow on the ground below
-		draw_rect(Rect2((at + Vector2(-2, 18)).round(), Vector2(6, 2)), Color(0, 0, 0, 0.16))
-		var src := Rect2((int(fly.wings) * 2 + (0 if open else 1)) * 16, SHEET_BIRD_ROWS * FRAME.y + 2, 16, 16)
-		draw_texture_rect_region(SHEET, Rect2((at - Vector2(8, 8)).round(), Vector2(16, 16)), src)
+		var drop: float = (fly.land.y - at.y) if fly.state == "land" else 18.0
+		draw_rect(Rect2((at + Vector2(-3, drop)).round(), Vector2(6, 2)), Color(0, 0, 0, 0.16))
+		CritterSheet.draw(self, fly.wings, CritterSheet.flutter(fly.time + fly.seed), at, facing)
 	for bat in _bats:
 		_draw_bat(bat)
 
@@ -1318,6 +1503,31 @@ func _draw_bird(bird: Dictionary) -> void:
 		"scold":
 			# crest up and bouncing on the spot, scolding
 			lift = -float(int(bird.flap * 8.0) % 2)
+			shadow = 1.0
+		"swim":
+			if float(bird.get("dab", 0.0)) > 0.0:
+				frame = 1
+			elif fmod(bird.flap, 3.4) < 0.5:
+				frame = LOOK_UP
+			_draw_rings(at + Vector2(0, -2.0), fmod(bird.flap, 1.6))
+		"wade":
+			shadow = 1.0
+			if float(bird.get("strike", 0.0)) > 0.0:
+				frame = 1
+			elif float(bird.get("step", 0.0)) > 0.0:
+				frame = 4 if int(bird.flap * 2.5) % 2 == 0 else 0
+			elif fmod(bird.flap, 7.0) < 1.6:
+				frame = LOOK_UP
+		"sip":
+			frame = WildlifeSheet.CYCLE + int(bird.flap * 30.0) % WildlifeSheet.FLY_FRAMES
+			lift = -12.0 - sin(bird.flap * 5.0) * 1.0
+			shadow = 0.4
+		"rest":
+			frame = WildlifeSheet.REST
+			shadow = 1.0
+		"drink":
+			# a dip for a billful, then head up to swallow
+			frame = 1 if fmod(bird.flap, 1.6) < 0.7 else LOOK_UP
 			shadow = 1.0
 		"freeze":
 			frame = LOOK_UP
@@ -1414,19 +1624,9 @@ func _draw_squirrel(squirrel: Dictionary) -> void:
 	WildlifeSheet.draw(self, squirrel.kind, frame, at, squirrel.facing, alpha)
 
 
-## A bat against the last of the light: a dark scrap a hand wide, wings
-## up, wings down, with its faint shadow jinking over the ground below.
+## A bat against the last of the light, wings beating, with its faint shadow
+## jinking over the ground below.
 func _draw_bat(bat: Dictionary) -> void:
 	var p: Vector2 = bat.pos.round()
-	var dark := Color(0.05, 0.04, 0.06, 0.95)
-	var up := int(bat.time * 14.0) % 2 == 0
 	draw_rect(Rect2(p + Vector2(-5, 26), Vector2(10, 2)), Color(0, 0, 0, 0.14))
-	draw_rect(Rect2(p + Vector2(-1, -2), Vector2(3, 4)), dark)
-	draw_rect(Rect2(p + Vector2(-1, -3), Vector2(1, 1)), dark) # the ears
-	draw_rect(Rect2(p + Vector2(1, -3), Vector2(1, 1)), dark)
-	for side: int in [-1, 1]:
-		var x := 2 if side > 0 else -3
-		draw_rect(Rect2(p + Vector2(x, -3 if up else 0), Vector2(2, 3)), dark)
-		draw_rect(Rect2(p + Vector2(x + side * 2, -5 if up else 1), Vector2(2, 3)), dark)
-		draw_rect(Rect2(p + Vector2(x + side * 4, -4 if up else 3), Vector2(2, 2)), dark)
-		draw_rect(Rect2(p + Vector2(x + side * 6, -2 if up else 4), Vector2(1, 1)), dark)
+	CritterSheet.draw(self, CritterSheet.BAT, int(bat.time * 14.0) % 4, p)

@@ -211,6 +211,7 @@ func _ready() -> void:
 	add_child(GrayFoxes.new())
 	add_child(Bighorns.new())
 	add_child(Porcupines.new())
+	add_child(Raccoons.new())
 	add_child(Owls.new())
 	add_child(Falcons.new())
 	add_child(RescueField.new())

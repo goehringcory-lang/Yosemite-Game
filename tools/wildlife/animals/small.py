@@ -248,9 +248,24 @@ def lizard(pose: str, n: int = 0):
     return f.image()
 
 
-def frog(look: dict):
+def frog(look: dict, pose: str = "sit", n: int = 0):
     f = _fig()
     skin = look["skin"]
+    if pose == "hop" and n in (1, 2):
+        # stretched out in the air, hind legs trailing
+        y = -8.0 - (1.0 if n == 1 else 0.0)
+        legs = look.get("legs", skin)
+        for dim, d in ((1, -1.0), (0, 1.0)):
+            f.paint(f.path([(14.0, y + d), (9.0, y + d + 2.4), (3.6, y + d + 2.0)], [2.0, 1.2, 0.8]), legs if dim else skin, 2, dim)
+        m = f.paint(f.join(f.ell((18.0, y), 6.4, 3.4, -10), f.ell((24.0, y - 1.6), 3.8, 3.0), k=2), skin, 3.4, 0, True)
+        f.mark(f.ell((20.0, y + 2.6), 5.4, 1.4), look["belly"], m, 1)
+        if look.get("blotch"):
+            for x, dy in ((15, -1), (18, 0), (21, -2)):
+                f.speckle([(x, y + dy), (x + 1, y + dy)], look["blotch"])
+        f.paint(f.path([(22.0, y + 1.6), (25.0, y + 4.0)], [1.1, 0.8]), skin, 1.6, 0, True)
+        f.dot(25, y - 4, "f0c850")
+        f.dot(26, y - 4, EYE)
+        return f.image()
     f.paint(f.path([(14, -4.4), (10.4, -2.4), (15.4, -1.0)], [2.6, 1.6, 0.9]), skin, 2.4, 1)
     m = f.paint(f.join(f.ell((17.6, -5.6), 6.6, 4.4, -18), f.ell((23.6, -8.6), 4.2, 3.5), k=2), skin, 4.2)
     f.mark(f.ell((21.6, -3.2), 5.0, 2.0, -14), look["belly"], m, 1)
@@ -260,10 +275,15 @@ def frog(look: dict):
     f.paint(f.ell((24.6, -11.6), 1.9, 1.7), skin, 1.8)
     if look.get("mask"):
         f.mark(f.cap((21.6, -8.4), (27.2, -8.8), 0.7), look["mask"], None)
+    if look.get("legs"):
+        f.mark(f.path([(14.6, -2.6), (19.2, -2.6), (13.6, -0.6), (17.6, -0.6)], [1.0, 0.9, 0.8, 0.8]), look["legs"], None)
     if look.get("blotch"):
         for x, y, r in ((14.4, -7.0, 1.4), (18.4, -8.4, 1.3), (20.8, -6.2, 1.1), (16.8, -4.2, 1.0), (22.0, -10.6, 0.9)):
             k = f.mark(f.ell((x, y), r + 0.8, r + 0.5), "c9bf8c", m)
             f.mark(f.ell((x, y), r, r * 0.8), look["blotch"], m)
+    if pose == "alert":
+        # its throat puffed
+        f.paint(f.ell((26.4, -6.0), 2.0, 1.8), look["belly"], 2, 0, True)
     f.dot(24, -12, "f0c850")
     f.dot(25, -12, EYE)
     f.dot(25, -11, PUPIL)
@@ -272,26 +292,41 @@ def frog(look: dict):
 
 
 def fish(look: dict):
+    """A trout or a sucker side on, for the Wildlife journal."""
     f = _fig()
     cy = -14.0
     back, side, belly = look["back"], look["side"], look["belly"]
-    f.paint(f.poly([(9.0, cy - 0.8), (2.4, cy - 5.4), (4.4, cy), (2.4, cy + 5.4), (9.0, cy + 0.8)]), back, 2.4)
-    f.paint(f.poly([(17.0, cy - 4.0), (19.0, cy - 8.2), (24.6, cy - 6.8), (24.8, cy - 4.0)]), back, 2)
-    f.paint(f.poly([(11.8, cy - 2.6), (10.6, cy - 5.2), (13.8, cy - 3.4)]), back, 1.5)
+    fin = look.get("fin", side)
+    f.paint(f.poly([(9.0, cy - 1.0), (2.2, cy - 5.8), (4.6, cy - 0.2), (2.2, cy + 5.6), (9.0, cy + 1.0)]), back, 2.4)
+    f.paint(f.poly([(17.0, cy - 4.2), (18.8, cy - 8.6), (24.8, cy - 6.8), (25.0, cy - 4.0)]), back, 2)
+    if not look.get("sucker"):
+        # the little fleshy fin only the salmon family has
+        f.paint(f.poly([(11.6, cy - 2.6), (10.4, cy - 5.4), (13.8, cy - 3.4)]), back, 1.5)
     for a in ((15.6, 12.8, 18.4), (23.2, 20.4, 26.0)):
-        f.paint(f.poly([(a[0] - 1, cy + 3.6), (a[1], cy + 7.6), (a[2], cy + 4.0)]), look.get("fin", side), 2, 0)
-    m = f.paint(f.join(f.cap((8.4, cy), (20.0, cy), 1.4, 4.9), f.cap((20.0, cy), (32.0, cy + 0.6), 4.9, 2.8), k=2), side, 4.8)
-    f.mark(f.poly([(4, cy - 9), (38, cy - 9), (38, cy - 0.6), (30, cy - 1.8), (20, cy - 1.8), (8, cy - 0.4)]), back, m)
+        m = f.paint(f.poly([(a[0] - 1, cy + 3.6), (a[1], cy + 7.6), (a[2], cy + 4.0)]), fin, 2, 0)
+        if look.get("fin_edge"):
+            f.mark(f.cap((a[0] - 1.4, cy + 4.4), (a[1], cy + 7.6), 0.9), look["fin_edge"], m, 1)
+    m = f.paint(f.join(f.cap((8.4, cy), (20.0, cy), 1.4, 5.1), f.cap((20.0, cy), (32.4, cy + 0.6), 5.1, 2.8), k=2), side, 4.8)
+    f.mark(f.poly([(4, cy - 9), (38, cy - 9), (38, cy - 0.8), (30, cy - 2.0), (20, cy - 2.0), (8, cy - 0.4)]), back, m)
     f.mark(f.poly([(7, cy + 1.4), (20, cy + 2.6), (31, cy + 2.0), (36, cy + 8), (6, cy + 8)]), belly, m, 1)
     if look.get("stripe"):
-        f.mark(f.cap((10, cy + 0.3), (29.6, cy + 0.3), 1.0), look["stripe"], m, 1)
-        f.mark(f.ell((29.0, cy + 0.8), 1.8, 1.8), look["stripe"], m)
+        f.mark(f.cap((10, cy + 0.3), (29.6, cy + 0.3), 1.1), look["stripe"], m, 1)
+        f.mark(f.ell((28.8, cy + 0.8), 1.9, 1.9), look["stripe"], m)
     if look.get("spots"):
-        f.speckle([(11 + i * 2.3, cy - 2.2 - (i % 3) * 0.9) for i in range(8)] + [(4.6, cy - 3), (4.4, cy + 2), (21, cy - 6), (23, cy - 5.6)], "2f3230")
-    else:
+        f.speckle([(11 + i * 2.3, cy - 2.2 - (i % 3) * 0.9) for i in range(8)] + [(4.6, cy - 3), (4.4, cy + 2), (21, cy - 6), (23, cy - 5.6)], look.get("spot", "2f3230"))
+    if look.get("worms"):
+        # the brook trout's marbled back
+        for i in range(7):
+            x, y = 11 + i * 2.8, cy - 3.6 + (i % 2)
+            f.speckle([(x, y), (x + 1, y - 1), (x + 2, y - 1)], look["worms"])
+    for x, y, halo in look.get("red_spots", []):
+        for d in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            f.speckle([(x + d[0], cy + y + d[1])], halo)
+        f.speckle([(x, cy + y)], "d83a2c")
+    if look.get("sucker"):
         f.speckle([(11 + i * 2.2, cy - 1.4 + (i % 2) * 1.2) for i in range(8)], "6b5a44")
-    f.mark(f.path([(27.6, cy - 3.4), (26.6, cy), (27.6, cy + 3.4)], [0.55, 0.6, 0.55]), back, m)
-    f.paint(f.poly([(25.4, cy + 1.6), (21.0, cy + 4.4), (24.4, cy + 0.6)]), look.get("fin", side), 1.5, 0, True)
+    f.mark(f.path([(27.6, cy - 3.6), (26.4, cy), (27.6, cy + 3.6)], [0.55, 0.6, 0.55]), back, m)
+    f.paint(f.poly([(25.4, cy + 1.6), (20.6, cy + 4.6), (24.4, cy + 0.6)]), fin, 1.5, 0, True)
     f.dot(31, cy - 1.4, EYE)
     f.dot(30, cy - 1.4, "f0e6b0")
     f.dot(31, cy - 0.4, "f0e6b0")

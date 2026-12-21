@@ -31,7 +31,10 @@ func _draw() -> void:
 		"forage":
 			# creeping up on a vole, a slow step at a time, then the spring
 			frame = STALK if fmod(age, 1.6) < 0.8 else WildlifeSheet.EXTRA
-			if timer < POUNCE_TIME:
+			if timer < POUNCE_TIME and act == "feed":
 				frame = POUNCE
 				lift = sin(clampf(timer / POUNCE_TIME, 0.0, 1.0) * PI) * 6.0
+	if idle_frame() >= 0:
+		frame = idle_frame()
+		lift = 0.0
 	draw_sheet_frame("bobcat", frame, lift)

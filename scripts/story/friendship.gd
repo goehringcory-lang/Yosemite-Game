@@ -83,7 +83,7 @@ const PLAIN_LINES := [
 ## How many of the latest things you did are kept for people to mention.
 const NEWS_KEPT := 8
 ## Animals worth telling people about the first time you see one.
-const SIGHTINGS := ["black_bear", "bobcat", "peregrine_falcon", "great_gray_owl", "bighorn_sheep", "gray_fox", "porcupine", "pileated_woodpecker"]
+const SIGHTINGS := ["black_bear", "bobcat", "peregrine_falcon", "great_gray_owl", "bighorn_sheep", "gray_fox", "porcupine", "pileated_woodpecker", "great_blue_heron", "raccoon"]
 
 ## Character id -> points (0 to MAX_HEARTS * POINTS_PER_HEART).
 var points: Dictionary = {}
