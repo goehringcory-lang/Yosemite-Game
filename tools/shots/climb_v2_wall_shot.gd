@@ -92,6 +92,11 @@ func _shoot(spec: String) -> Image:
 	print("   the view behind it, ", Time.get_ticks_msec() - t0, " ms more")
 	look._apply_camera()
 	look.settle_light(0.8 if sky == "flash" else 0.0)
+	# No fade from the last frame over the new wall (LookDissolve): the shot
+	# is of the wall itself.
+	for fade in get_tree().root.find_children("*", "TextureRect", true, false):
+		if fade is LookDissolve:
+			fade.free()
 	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
