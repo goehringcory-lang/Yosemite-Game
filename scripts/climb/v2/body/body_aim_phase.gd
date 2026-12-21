@@ -173,7 +173,7 @@ func hint() -> String:
 	var invalid := move != null and not move.valid and move.reason != ""
 	if move == null:
 		parts.append("%s hand next%s" % [hand, " (swapped)" if auto_swapped else ""])
-		parts.append("Arrows pick a hold · Shift hips · Z swap")
+		parts.append("Arrows pick a hold · Shift+Arrows hips · Z swap")
 		return " · ".join(parts)
 	if invalid:
 		var why := move.reason[0].to_upper() + move.reason.substr(1)
@@ -191,7 +191,7 @@ func hint() -> String:
 	elif hip_shift != Vector2.ZERO:
 		parts.append("Space move · Tap Shift reset · Z swap")
 	else:
-		parts.append("Arrows aim · Space move · Shift hips · Z swap")
+		parts.append("Arrows aim · Space move · Shift+Arrows hips · Z swap")
 	return " · ".join(parts)
 
 
