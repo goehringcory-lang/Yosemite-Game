@@ -26,6 +26,8 @@ const BAKE_HIP := Vector2(0.5, 0.55)
 const SHADOW_OFFSET := Vector2(2.5, 3.5)
 const SHADOW_TINT := Color(0.05, 0.05, 0.12, 0.32)
 const MAX_DENSITY := 4
+## Seconds an arm takes to drop, shake out, chalk and come back.
+const SHAKE_TIME := 2.2
 
 var motion := ClimberMotion.new()
 var rig := ClimberRig.new()
@@ -263,7 +265,19 @@ func show_pose(pose: V2Pose) -> void:
 	var key := _key(pose)
 	if key != _pose_key:
 		_pose_key = key
+		motion.grips = _grips(pose)
 		motion.retarget(pose, null)
+
+
+## What each hand of [param pose] holds, for how the hand comes in to it.
+func _grips(pose: V2Pose) -> Dictionary:
+	var out := {}
+	for hand: StringName in ClimberMotion.HANDS:
+		var limb: V2Limb = pose.limb(hand)
+		var h := session.wall.hold(limb.id) if session and session.wall and limb.kind == &"hold" else null
+		if h:
+			out[hand] = {"kind": h.kind, "pull": h.pull}
+	return out
 
 
 func show_ghost(move: V2Move) -> void:
@@ -446,7 +460,7 @@ func _step(delta: float) -> void:
 		motion.pump = session.effort.pump
 		motion.gas = session.effort.gas / maxf(session.effort.gas_cap, 0.01)
 	motion.signs = effort_signs()
-	motion.update_bends(session.pose.tags)
+	motion.update_bends(session.pose.tags, delta)
 	motion.step(delta)
 	motion.apply(rig)
 	_light()
@@ -705,6 +719,7 @@ func _on_pitch_started(_pitch: int) -> void:
 func _on_move_committed(move: V2Move) -> void:
 	_last_move = move
 	_pose_key = _key(session.pose)
+	motion.grips = _grips(session.pose)
 	motion.retarget(session.pose, move)
 	if move.hold_id != "":
 		var h := session.wall.hold(move.hold_id)
@@ -743,15 +758,23 @@ func _on_rested(kind: StringName) -> void:
 	if hand == &"":
 		hand = &"rh"
 	var side := -1.0 if hand == &"lh" else 1.0
-	var pts: Array = []
-	for i in 9:
-		pts.append(Vector2(side * (0.26 + 0.04 * (i % 2)), -0.32 - 0.05 * (i % 2)))
-	motion.gesture(hand, pts, 1.4)
+	# Off the hold and down, a few loose flicks that die away, a dip in the
+	# chalk behind the back, and up again, hung off the other straight arm.
+	var pts: Array = [Vector2(side * 0.36, 0.45), Vector2(side * 0.35, -0.1)]
+	var times: Array = [0.0, 0.2]
+	for i in 6:
+		var fling := 0.05 * (1.0 - i / 7.0)
+		pts.append(Vector2(side * (0.34 + (fling if i % 2 == 0 else -fling)), -0.12 + (0.02 if i % 2 == 0 else -0.02)))
+		times.append(0.26 + i * 0.055)
+	pts.append_array([Vector2(side * 0.12, 0.0), Vector2(side * 0.1, -0.03), Vector2(side * 0.13, 0.02), Vector2(side * 0.34, 0.45)])
+	times.append_array([0.65, 0.71, 0.77, 1.0])
+	motion.gesture(hand, pts, SHAKE_TIME, &"hip", 0.0, times)
+	motion.settle_back(Vector2(-side * 0.05, -0.05), SHAKE_TIME)
 	motion.look_goal = motion.hip + Vector2(side * 0.3, -1.0)
 	motion.chalk[hand] = 1.0
-	var shake_pos := motion.hip + Vector2(side * 0.28, -0.22)
-	_fx.add(px(shake_pos), "chalk", 1.1)
-	_fx.add(px(shake_pos + Vector2(side * 0.06, -0.08)), "chalk", 0.85)
+	motion.puff("chalk", 0.8, Vector2(side * 0.36, -0.18), 0.24 * SHAKE_TIME)
+	motion.puff("chalk", 0.6, Vector2(side * 0.4, -0.2), 0.42 * SHAKE_TIME)
+	motion.puff("chalk", 1.0, Vector2(side * 0.16, -0.02), 0.72 * SHAKE_TIME)
 
 
 func _on_food_eaten(_food_id: String, _gas: float) -> void:
@@ -772,8 +795,8 @@ func _on_rope_pulled(_arms: int, _needed: int) -> void:
 	if hand == &"":
 		return
 	var side := -1.0 if hand == &"lh" else 1.0
-	motion.gesture(hand, [Vector2(side * 0.03, 0.12), Vector2(side * 0.03, 0.1),
-		Vector2(side * 0.12, 0.85), Vector2(side * 0.14, 1.12)], 0.32)
+	motion.gesture(hand, [Vector2(side * 0.05, 0.16), Vector2(side * 0.03, 0.12),
+		Vector2(side * 0.13, 0.7), Vector2(side * 0.14, 1.1)], 0.46, &"hip", 0.0, [0.0, 0.3, 0.68, 1.0])
 	motion.exertion = minf(motion.exertion + 0.08, 1.0)
 
 
