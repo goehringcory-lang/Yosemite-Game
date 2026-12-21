@@ -41,7 +41,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_5.png" id="41_gcfir"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/lost_arrow.png" id="48_ekk6p"]
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="49_wwdoor"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_a.png" id="flora_tree_incense_cedar_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_a.png" id="flora_tree_jeffrey_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_c.png" id="flora_tree_jeffrey_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_juniper_a.png" id="flora_tree_juniper_a"]
@@ -55,6 +54,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
 [ext_resource type="Texture2D" uid="uid://f5k4o8788kvk" path="res://assets/sprites/trail_signs/yosemite_point__JunctionSign.png" id="ts1"]
 [ext_resource type="Texture2D" uid="uid://dla4epq608fp6" path="res://assets/sprites/trail_signs/yosemite_point__TrailPostEagle.png" id="ts2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_c.png" id="mix_tree_incense_cedar_c"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uawcy"]
 size = Vector2(32, 8)
@@ -2029,7 +2029,7 @@ position = Vector2(1434.9306, 154.5943)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir64" unique_id=1258453682]
-texture = ExtResource("flora_tree_incense_cedar_a")
+texture = ExtResource("mix_tree_incense_cedar_c")
 offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir64" unique_id=409698129]
@@ -3745,7 +3745,7 @@ position = Vector2(347.8016, 959.1957)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir207" unique_id=1717990091]
-texture = ExtResource("flora_tree_incense_cedar_a")
+texture = ExtResource("mix_tree_incense_cedar_c")
 offset = Vector2(0, -106)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir207" unique_id=108646482]

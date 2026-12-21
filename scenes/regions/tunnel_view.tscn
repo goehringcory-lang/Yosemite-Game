@@ -16,7 +16,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_4.png" id="14_g7mfk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cars/car_9.png" id="15_47bjp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_black_oak_a.png" id="16_yrdhu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_a.png" id="17_0fq3j"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_b.png" id="18_hbbfd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_b.png" id="19_jblvh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_dogwood_bloom_b.png" id="20_t6bgl"]
@@ -46,7 +45,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/title_background.png" id="45_l7ew7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/tunnel_view_below.png" id="46_ynwk5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_live_oak_a.png" id="flora_tree_live_oak_a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_d.png" id="mix_tree_ponderosa_d"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pxprf"]
 size = Vector2(32, 8)
@@ -834,7 +833,7 @@ position = Vector2(535.949, 698.605)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaA38" unique_id=814574852]
-texture = ExtResource("17_0fq3j")
+texture = ExtResource("mix_tree_ponderosa_d")
 offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaA38" unique_id=1035428686]
@@ -906,7 +905,7 @@ position = Vector2(365.8966, 825.8243)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC46" unique_id=1456136343]
-texture = ExtResource("23_snj6i")
+texture = ExtResource("mix_tree_ponderosa_d")
 offset = Vector2(0, -122)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC46" unique_id=13209513]

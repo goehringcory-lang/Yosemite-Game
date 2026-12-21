@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from conifers import RAMPS as CONIFER_RAMPS
-from kit import FOOT, Art, value_noise, voronoi
+from kit import FOOT, S, Art, cells, value_noise, voronoi
 
 RAMPS = {
     # California black oak: glossy dark green in summer, lit yellow-green.
@@ -385,7 +385,7 @@ class Broadleaf:
         return art
 
     def _flat_bottom(self, art: Art) -> None:
-        art.mat[int(self.by) + 1:, :] = -1
+        art.mat[cells(self.by + 1):, :] = -1
 
     def _seg(self, art: Art, s: Seg, bare: bool, snow: float) -> None:
         pts = [self.project(p) for p in s.pts]
@@ -420,11 +420,11 @@ class Broadleaf:
     def _twig(self, art: Art, tw: tuple[list[tuple[float, float]], float]) -> None:
         pts, z = tw
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+            n = int(max(abs(x1 - x0), abs(y1 - y0)) * S) + 1
             for i in range(n + 1):
                 f = i / max(1, n)
-                xi, yi = int(x0 + (x1 - x0) * f), int(y0 + (y1 - y0) * f)
-                if 0 <= xi < art.w and 0 <= yi < art.h:
+                xi, yi = int((x0 + (x1 - x0) * f) * S), int((y0 + (y1 - y0) * f) * S)
+                if art.inside(xi, yi):
                     art.mat[yi, xi] = art.m("bark")
                     art.val[yi, xi] = 0.3 + 0.2 * z
 
@@ -443,10 +443,12 @@ class Broadleaf:
     @staticmethod
     def _dot(art: Art, x: float, y: float, size: float, mat: str, v: float) -> None:
         if size <= 1.0:
-            xi, yi = int(x), int(y)
-            if 0 <= xi < art.w and 0 <= yi < art.h and art.mat[yi, xi] >= 0:
-                art.mat[yi, xi] = art.m(mat)
-                art.val[yi, xi] = v
+            # a little four-petal fleck: lit above and left, shaded below
+            xi, yi = int(x * S), int(y * S)
+            for dx, dy, dv in ((0, 0, 0.12), (1, 0, 0.0), (0, 1, -0.05), (1, 1, -0.3)):
+                if art.inside(xi + dx, yi + dy) and art.mat[yi + dy, xi + dx] >= 0:
+                    art.mat[yi + dy, xi + dx] = art.m(mat)
+                    art.val[yi + dy, xi + dx] = v + dv
             return
         m = art.ellipse(x, y, size * 0.6, size * 0.6) & (art.mat >= 0)
         art.put(m, mat, v)
@@ -553,7 +555,7 @@ def _lenticels(art: Art, seed: int) -> None:
     for _ in range(max(1, len(ys) // 40)):
         i = int(rng.integers(len(ys)))
         art.val[ys[i], xs[i]] -= 0.35
-        if xs[i] + 1 < art.w and bark[ys[i], xs[i] + 1]:
+        if xs[i] + 1 < art.pw and bark[ys[i], xs[i] + 1]:
             art.val[ys[i], xs[i] + 1] -= 0.3
 
 
@@ -579,21 +581,45 @@ def dogwood(W: int, H: int, variant: str, season: str = "spring") -> Art:
     return art
 
 
-def _bracts(art: Art, seed: int) -> None:
-    """Turns each white dot into a dogwood 'flower': four (or six) bracts
-    round a green-yellow eye."""
-    m = art.mat == art.m("bract")
+def _spaced(art: Art, mat: str, leaf: str, apart: float, seed: int) -> list[tuple[int, int]]:
+    """Gathers the flecks of [param mat] into a few places at least [param
+    apart] pixels from each other, the rest going back to [param leaf], so a
+    bloom can be drawn whole at each."""
+    m = art.mat == art.m(mat)
     ys, xs = np.nonzero(m)
-    eye = art.m("dogwood_leaf") if "dogwood_leaf" in art.names else None
-    for y, x in zip(ys, xs):
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            xx, yy = x + dx, y + dy
-            if 0 <= xx < art.w and 0 <= yy < art.h and art.mat[yy, xx] >= 0:
-                art.mat[yy, xx] = art.m("bract")
-                art.val[yy, xx] = 0.75 if dy <= 0 and dx <= 0 else 0.5
-        if eye is not None:
-            art.mat[y, x] = eye
-            art.val[y, x] = 0.95
+    art.mat[m] = art.m(leaf)
+    order = np.random.default_rng(seed).permutation(len(ys))
+    taken: list[tuple[int, int]] = []
+    for i in order:
+        y, x = int(ys[i]), int(xs[i])
+        if all((y - b) ** 2 + (x - a) ** 2 >= apart * apart for a, b in taken):
+            taken.append((x, y))
+    return sorted(taken, key=lambda p: p[1])
+
+
+def _stamp(art: Art, x: int, y: int, rows: tuple[str, ...], mat: str, tones: dict[str, tuple[str, float]]) -> None:
+    """Draws a small shape given as rows of letters centred on (x, y): each
+    letter is a (material, shade) from [param tones], "" meaning [param mat]."""
+    art._shapes += 1
+    for dy, row in enumerate(rows):
+        for dx, ch in enumerate(row):
+            px, py = x + dx - len(row) // 2, y + dy - len(rows) // 2
+            if ch != "." and art.inside(px, py):
+                name, v = tones[ch]
+                art.mat[py, px] = art.m(name or mat)
+                art.val[py, px] = v
+                art.layer[py, px] = art._shapes
+
+
+# a dogwood "flower": four broad bracts, notched at the tips, round a knot of
+# tiny green-yellow flowers
+BRACT_BLOOM = ("...ab...", "..aaab..", ".a.ab.b.", "aaaeebbb", "aaaeebbb", ".c.bc.c.", "..bbcc..", "...cc...")
+
+
+def _bracts(art: Art, seed: int) -> None:
+    for x, y in _spaced(art, "bract", "dogwood_leaf", 9.0, seed):
+        _stamp(art, x, y, BRACT_BLOOM, "bract", {"a": ("", 0.98), "b": ("", 0.8), "c": ("", 0.55), "e": ("dogwood_leaf", 0.95)})
+
 
 
 def redbud(W: int, H: int, variant: str = "a", season: str = "summer") -> Art:
@@ -638,16 +664,15 @@ def buckeye(W: int, H: int, variant: str = "a", season: str = "spring") -> Art:
     return art
 
 
+# a buckeye's candle: an upright spike of creamy florets, tapering to a bud
+CANDLE = ("..a..", "..a..", ".aab.", ".bab.", ".aab.", "aabab", ".abb.", "aabbc", ".bcc.", "..c..")
+
+
 def _candles(art: Art) -> None:
-    """Draws each flower dot up into an upright candle, three pixels tall."""
-    m = art.mat == art.m("buckeye_flower")
-    ys, xs = np.nonzero(m)
-    for y, x in zip(ys, xs):
-        for dy in (1, 2, 3):
-            yy = y - dy
-            if yy >= 0:
-                art.mat[yy, x] = art.m("buckeye_flower")
-                art.val[yy, x] = 0.85 - dy * 0.12 + (0.1 if x % 2 else 0.0)
+    """Gathers the flower dots into upright candles standing out of the crown."""
+    for x, y in _spaced(art, "buckeye_flower", "buckeye_leaf", 8.0, 1301):
+        _stamp(art, x, y - 3, CANDLE, "buckeye_flower", {"a": ("", 0.95), "b": ("", 0.7), "c": ("", 0.45)})
+
 
 
 def willow(W: int, H: int, variant: str, season: str = "summer") -> Art:
@@ -684,7 +709,16 @@ def apple(W: int, H: int, variant: str = "a", season: str = "summer") -> Art:
         "fall": Look(leaves=[("oak_gold", 0.5), ("apple_leaf", 0.5)], density=0.85, dots=[("apple_fruit", 0.8, 1.6)]),
         "winter": Look(leaves=[], snow=0.15),
     }
-    return t.paint(looks[season])
+    art = t.paint(looks[season])
+    if season in ("summer", "fall"):
+        for x, y in _spaced(art, "apple_fruit", "apple_leaf", 6.0, seed):
+            _stamp(art, x, y, APPLE if season == "fall" else APPLE[1:4], "apple_fruit",
+                   {"a": ("", 0.95), "b": ("", 0.65), "c": ("", 0.35), "s": ("apple_leaf", 0.1)})
+    return art
+
+
+# a round apple with its stalk and a gleam on the upper left
+APPLE = ("..s..", ".abb.", "aabbc", ".bbc.", "..c..")
 
 
 def whitebark(W: int, H: int, variant: str = "a", season: str = "summer") -> Art:

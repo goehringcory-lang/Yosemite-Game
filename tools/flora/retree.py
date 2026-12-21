@@ -49,11 +49,11 @@ TILE = 32
 
 # species -> its drawings
 VARIANTS = {
-    "ponderosa": ["tree_ponderosa_a", "tree_ponderosa_b", "tree_ponderosa_c"],
-    "incense_cedar": ["tree_incense_cedar_a", "tree_incense_cedar_b"],
+    "ponderosa": ["tree_ponderosa_a", "tree_ponderosa_b", "tree_ponderosa_c", "tree_ponderosa_d"],
+    "incense_cedar": ["tree_incense_cedar_a", "tree_incense_cedar_b", "tree_incense_cedar_c"],
     "white_fir": ["tree_white_fir", "tree_white_fir_b", "tree_white_fir_c"],
     "sugar_pine": ["tree_sugar_pine_a", "tree_sugar_pine_b"],
-    "lodgepole": ["tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d"],
+    "lodgepole": ["tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d", "tree_lodgepole_e"],
     "whitebark": ["tree_whitebark", "tree_whitebark_b", "tree_whitebark_c"],
     "red_fir": ["tree_red_fir_a", "tree_red_fir_b", "tree_red_fir_c"],
     "jeffrey": ["tree_jeffrey_a", "tree_jeffrey_b", "tree_jeffrey_c"],

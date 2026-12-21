@@ -94,8 +94,9 @@ ground (`tools/hubs/tuolumne_ground.gd`).
 
 ## The real park
 
-The trees are painted natively at 32px as their real species by
-`tools/art32/trees32/`, in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Glacier Point's vista, the title's
+The trees are painted as their real species by `tools/art32/trees32/`, at game
+resolution (one art pixel to one game pixel, like the people: the painters
+think in units of two pixels and `kit.S` lays a canvas under them at full size), in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Glacier Point's vista, the title's
 Tunnel View, Tuolumne's domes and Cathedral Peak, and the landmarks on the
 climbing screen and through the binoculars are rendered from the USGS's 3DEP
 lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
@@ -134,6 +135,12 @@ elevation in `Climate`, a `pool` in `flora_zones.json`, then run the dump and
 both tools for it. Run `retree.py` on the freshly built scene (streamside
 trees it turned to cottonwood stay cottonwood if the pool changes later).
 
+The one-off plant pictures (the Mariposa Grove's named trees, the Dead Giant,
+logs, stumps, flower beds, ground litter) are `trees32/named.py`, and the press
+book's plants `tools/plants/plant_art.tscn`, drawn at game resolution through
+`tools/plants/hi_kit.gd`. After adding a later tree shape,
+`tools/flora/mix_variants.py` stands it among the older ones.
+
 The tree painters are in `tools/art32/trees32/` (`mountain.py` for the
 red fir, Jeffrey pine, western white pine, Douglas-fir, mountain hemlock,
 Sierra juniper, whitebark, bigleaf maple, black cottonwood and aspen;
@@ -162,8 +169,8 @@ nothing moves, blocks or glows anywhere new.
 - `camp`: bear boxes (brown steel lockers with a latch bar on a concrete
   pad) and the cold steel fire ring in its ring of stones.
 - `signs`: the Park Service notice board (green cap, cork, pinned notices).
-- `goods`, `logs`, `benches`: crates, the barrel, fallen logs, stumps and
-  Glen Aulin's split-log bench.
+- `goods`, `benches`: crates, the barrel and Glen Aulin's split-log bench.
+  (Fallen logs and stumps are painted by `trees32/named.py`.)
 
 Silhouettes and overlays are read from git at `canvas.SOURCE_REV`, so the
 painter gives the same pictures however often it runs. Text signs, hitch

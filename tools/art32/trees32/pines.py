@@ -18,7 +18,7 @@ import numpy as np
 
 from conifers import (Crown, Limb, Tuft, limb_path, paint_limbs, paint_tufts, ramps, snow_cover, trunk,
                       tufts_along)
-from kit import FOOT, Art, value_noise
+from kit import FOOT, Art, cells, value_noise
 
 
 def _envelope(pts: list[tuple[float, float]], t: float) -> float:
@@ -43,7 +43,7 @@ def _trunk_line(bx: float, by: float, top: float, lean: float, seed: int, wander
 
 
 def _flat_bottom(art: Art, by: float) -> None:
-    art.mat[int(by) + 1:, :] = -1
+    art.mat[cells(by + 1):, :] = -1
 
 
 def _fit(tufts: list[Tuft], limbs: list[Limb], W: int, axis_x, top_margin: float = 2.0, side_margin: float = 2.0) -> None:
@@ -196,6 +196,13 @@ def ponderosa(W: int, H: int, variant: str, season: str = "summer") -> Art:
                     top=6, crown_bottom=72, env=[(0, 20), (0.3, 24), (0.6, 21), (0.85, 14), (1.0, 6)],
                     r_base=3.5, r_top=1.0, lean=1.0, spacing=3.8, tuft_r=(2.3, 3.7), stubs=2,
                     droop=(0.5, 0.05), upturn=(0.95, 0.55), cones=4, plates=(4.0, 8.0), season=season)
+    if variant == "d":
+        # a tall yellow pine from a close stand: the crown high, short and
+        # lopsided over a long clean bole
+        return pine(W, H, 4404, needle="ponderosa_needle", bark="ponderosa_bark", fissure="ponderosa_fissure",
+                    top=8, crown_bottom=56, env=[(0, 12), (0.3, 19), (0.6, 20), (0.85, 13), (1.0, 5)],
+                    r_base=3.2, r_top=1.0, lean=2.5, spacing=3.6, tuft_r=(2.4, 3.8), stubs=5, side_bias=0.3,
+                    droop=(0.45, 0.05), upturn=(0.9, 0.5), cones=3, plates=(4.0, 8.0), season=season)
     return pine(W, H, 4303, needle="ponderosa_needle", bark="blackjack_bark", fissure="ponderosa_fissure",
                 top=12, crown_bottom=92, env=[(0, 19), (0.3, 18), (0.6, 13), (0.85, 8), (1.0, 3)],
                 r_base=2.9, r_top=0.9, lean=0.5, spacing=3.4, tuft_r=(2.0, 3.3), stubs=2,
@@ -251,6 +258,9 @@ def lodgepole(W: int, H: int, variant: str) -> Art:
         # a tall, thin tree from a crowded stand
         "d": dict(seed=7404, top=3, crown_bottom=70, env=[(0, 6.5), (0.4, 7.5), (0.8, 6), (1.0, 3)], r_base=1.8,
                   stubs=7, spacing=2.4),
+        # a leaning, broad-topped tree shouldered aside by the wind
+        "e": dict(seed=7808, top=5, crown_bottom=74, env=[(0, 8), (0.3, 12), (0.65, 12), (0.9, 8), (1.0, 4)], r_base=2.5,
+                  stubs=6, spacing=2.6),
         # saplings coming up where the meadow meets the forest: the lodgepoles
         # are slowly closing in on Tuolumne's meadows
         "s1": dict(seed=7611, top=3, crown_bottom=40, env=[(0, 8.5), (0.4, 6), (0.8, 3), (1.0, 1.5)], r_base=0.9,
@@ -263,7 +273,7 @@ def lodgepole(W: int, H: int, variant: str) -> Art:
     }[variant]
     return pine(W, H, spec["seed"], needle="lodgepole_needle", bark="lodgepole_bark", fissure="ponderosa_fissure",
                 top=spec["top"], crown_bottom=spec["crown_bottom"], env=spec["env"], r_base=spec["r_base"],
-                r_top=0.7, lean=0.3, spacing=spec["spacing"], tuft_r=(1.5, 2.4), stubs=spec["stubs"],
+                r_top=0.7, lean=4.5 if variant == "e" else 0.3, spacing=spec["spacing"], tuft_r=(1.5, 2.4), stubs=spec["stubs"],
                 droop=(0.3, 0.0), upturn=(0.6, 0.6), rise=(0.1, 0.35), plates=(2.2, 3.2), fissure_w=0.18,
                 tip_cluster=2, start=0.45, flare=0.8, limb_r=0.9, plate_light=0.3)
 
@@ -371,17 +381,20 @@ def incense_cedar(W: int, H: int, variant: str, season: str = "summer") -> Art:
     foot, under a dense cone of flat, lacy sprays that droop from the limbs
     and turn up at the tips. a: an old tree, the trunk bare to a third of its
     height; b: a younger one, sprays almost to the ground."""
-    seed = 3101 if variant == "a" else 3202
+    seed = {"a": 3101, "b": 3202, "c": 3303}[variant]
     rmp = ramps(needle="cedar_spray", bark="cedar_bark", fissure="cedar_fissure", limb="limb_red", deadlimb="deadlimb",
                 cone="cone", snow="snow")
     art = Art(W, H, rmp, seed)
     art.dither["needle"] = 0.26
     rng = np.random.default_rng(seed)
     bx, by = W / 2.0, H - FOOT
-    top = 3 if variant == "a" else 6
-    crown_bottom = 72 if variant == "a" else 92
+    top = {"a": 3, "b": 6, "c": 26}[variant]
+    crown_bottom = {"a": 72, "b": 92, "c": 100}[variant]
     env = [(0, 16), (0.2, 17), (0.5, 13.5), (0.78, 9), (1.0, 3)] if variant == "a" else \
         [(0, 15), (0.25, 15), (0.55, 11.5), (0.8, 7), (1.0, 2.5)]
+    if variant == "c":
+        # a young cedar: a tight green flame down to the ground
+        env = [(0, 13), (0.3, 14), (0.6, 10), (0.85, 5.5), (1.0, 2)]
     pts, trunk_x = _trunk_line(bx, by, top, 0.6 if variant == "a" else -0.4, seed, 0.4)
     limbs: list[Limb] = []
     tufts: list[Tuft] = []
@@ -614,7 +627,7 @@ def fallen_monarch(W: int, H: int) -> Art:
     art.put(furrow, "fissure", 0.25 + 0.6 * light)
     # the broken top end, pale and splintered
     end = log & (art.X + 0.5 > x1 - 2.5)
-    art.put(end, "cut", 0.55 + 0.3 * (art.Y % 2 == 0))
+    art.put(end, "cut", 0.55 + 0.3 * (np.floor(art.Y + 0.25) % 2 == 0))
     # the root plate on end: a dark disc of roots and earth
     dx = (art.X + 0.5 - 17.0) / 15.0
     dy = (art.Y + 0.5 - 26.0) / 23.0
@@ -627,7 +640,7 @@ def fallen_monarch(W: int, H: int) -> Art:
         qx, qy = 17.0 + math.cos(a) * 17.5, 26.0 + math.sin(a) * 24.5
         m, info = art.capsule(px, py, min(max(qx, 1.0), W - 2), min(max(qy, 1.0), H - 4), 1.3, 0.6)
         art.put(m, "root", 0.3 + 0.5 * Art.diffuse(info[1], info[2]))
-    art.mat[H - 4:, :] = -1
+    art.mat[cells(H - 4):, :] = -1
     return art
 
 

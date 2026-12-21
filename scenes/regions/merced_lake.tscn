@@ -91,6 +91,7 @@
 [ext_resource type="Texture2D" uid="uid://caqtb6w8801qx" path="res://assets/sprites/trail_signs/merced_lake__MercedLakeCampSign.png" id="ts1"]
 [ext_resource type="Texture2D" uid="uid://csxvs464ig3oo" path="res://assets/sprites/trail_signs/merced_lake__RangerJunctionSign.png" id="ts2"]
 [ext_resource type="Texture2D" uid="uid://b2ca7fent8c7v" path="res://assets/sprites/trail_signs/merced_lake__WestJunctionSign.png" id="ts3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_e.png" id="mix_tree_lodgepole_e"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fletcher_north"]
 size = Vector2(128, 32)
@@ -2425,7 +2426,7 @@ position = Vector2(2176, 1200)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreePonderosaC80" unique_id=1645824317]
-texture = ExtResource("45_ut3c2")
+texture = ExtResource("mix_tree_lodgepole_e")
 offset = Vector2(0, -110)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreePonderosaC80" unique_id=1750310122]
@@ -3493,7 +3494,7 @@ position = Vector2(3409.0942, 925.8163)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir169" unique_id=1559871585]
-texture = ExtResource("45_ut3c2")
+texture = ExtResource("mix_tree_lodgepole_e")
 offset = Vector2(0, -110)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir169" unique_id=2026910071]
@@ -4165,7 +4166,7 @@ position = Vector2(1388.3746, 1501.459)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir225" unique_id=1566336429]
-texture = ExtResource("45_ut3c2")
+texture = ExtResource("mix_tree_lodgepole_e")
 offset = Vector2(0, -110)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir225" unique_id=1132621015]

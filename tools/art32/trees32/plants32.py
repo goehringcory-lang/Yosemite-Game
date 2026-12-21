@@ -21,7 +21,7 @@ import numpy as np
 
 import broadleaf as B
 from broadleaf import Broadleaf, Look, Plan
-from kit import FOOT, Art
+from kit import S, cells, FOOT, Art
 
 RAMPS = {
     # leaves
@@ -92,6 +92,12 @@ def shrub(W: int, H: int, seed: int, leaf: str, bark: str = "twig", *, stems: in
     return art
 
 
+# flowers as pixels (dx, dy, shade): a five-petalled bloom with a dark eye, and
+# a small four-pixel one
+BIG_FLOWER = ((0, -2, 0.95), (1, -2, 0.85), (-1, -1, 0.95), (0, -1, 0.9), (1, -1, 0.75), (-2, 0, 0.85), (-1, 0, 0.8),
+              (0, 0, 0.3), (1, 0, 0.62), (2, 0, 0.55), (-1, 1, 0.65), (0, 1, 0.55), (1, 1, 0.42))
+SMALL_FLOWER = ((0, 0, 0.95), (1, 0, 0.75), (0, 1, 0.7), (1, 1, 0.4))
+
 def dress(art: Art, dots: list, seed: int) -> None:
     """Flowers and berries on a bush, spaced out so each one can be seen:
     single pixels for size 1, small clusters above that. They sit where the
@@ -109,21 +115,21 @@ def dress(art: Art, dots: list, seed: int) -> None:
     taken: list[tuple[float, float, float]] = []
     for m, per, size in dots:
         big = size > 1.0
-        want = int(round(per * len(ys) / (13.0 if big else 9.0))) + 1
+        want = int(round(per * len(ys) / (13.0 if big else 9.0) / (S * S))) + 1
         for _ in range(want * 14):
             if want <= 0:
                 break
             i = int(rng.integers(len(ys)))
             x, y = int(xs[i]), int(ys[i])
-            gap = 3.6 if big else 2.4
+            gap = (3.6 if big else 2.4) * S
             if any((x - a) ** 2 + (y - b) ** 2 < max(gap, g) ** 2 for a, b, g in taken):
                 continue
             taken.append((x, y, gap))
             want -= 1
             art._shapes += 1
-            spots = ((0, 0, 0.62), (0, -1, 0.95), (-1, 0, 0.85), (1, 0, 0.4)) if big else ((0, 0, 0.8),)
+            spots = BIG_FLOWER if big else SMALL_FLOWER
             for dx, dy, v in spots:
-                if 0 <= x + dx < art.w and 0 <= y + dy < art.h and art.mat[y + dy, x + dx] >= 0:
+                if art.inside(x + dx, y + dy) and art.mat[y + dy, x + dx] >= 0:
                     art.mat[y + dy, x + dx] = art.m(m)
                     art.layer[y + dy, x + dx] = art._shapes
                     art.val[y + dy, x + dx] = v
@@ -210,11 +216,11 @@ def bush_lupine(W, H, variant, season):
                 mats={"f_purple": "f_purple", "f_white": "f_white"}, crown_top=9 if season == "spring" else 3)
     if season == "spring":
         rng = np.random.default_rng(3812)
-        top = np.where((art.mat >= 0).any(axis=1))[0].min()
+        top = np.where((art.mat >= 0).any(axis=1))[0].min() / S
         for i in range(6):
             x = W * (0.2 + 0.6 * (i + 0.5) / 6)
-            col = np.where(art.mat[:, int(x)] >= 0)[0]
-            y0 = (col.min() if col.size else top) + 1
+            col = np.where(art.mat[:, int(x * S)] >= 0)[0]
+            y0 = (col.min() / S if col.size else top) + 1
             _spike(art, x, y0, 6 + rng.random() * 3, 0.8, "f_purple", rng, tip="f_white")
     return art
 
@@ -261,15 +267,15 @@ def mat(W: int, H: int, seed: int, leaf: str, *, height: float = 0.75, n: int = 
         dome = Art.diffuse(dnx * 0.8, dny * 0.9)
         v = 0.12 + 0.5 * dome + 0.36 * (Art.diffuse(nx, ny) - 0.3)
         art.put(m, "leaf2" if second and pick < second[1] else "leaf", v)
-    art.mat[int(by) + 1:, :] = -1
+    art.mat[cells(by + 1):, :] = -1
     for name, per, size in dots or []:
         k = int(per * n)
         ys, xs = np.where(art.mat >= 0)
         for _ in range(k):
             i = int(rng.integers(len(ys)))
-            if ys[i] > by - 1:
+            if ys[i] > (by - 1) * S:
                 continue
-            m = art.ellipse(xs[i] + 0.5, ys[i] + 0.5, size * 0.6, size * 0.6) & (art.mat >= 0)
+            m = art.ellipse((xs[i] + 0.5) / S, (ys[i] + 0.5) / S, size * 0.6, size * 0.6) & (art.mat >= 0)
             art.put(m, name, 0.55 + 0.4 * rng.random())
     return art
 
@@ -308,7 +314,7 @@ def krummholz(W, H, variant, season):
         f = x / W
         dome = Art.diffuse(np.full_like(nx, (f - 0.45) * 1.3), np.full_like(ny, -0.75 + 0.9 * (y - top(f)) / max(1.0, by - top(f))))
         art.put(m, "leaf", 0.1 + 0.62 * dome + 0.34 * (Art.diffuse(nx, ny) - 0.3))
-    art.mat[int(by) + 1:, :] = -1
+    art.mat[cells(by + 1):, :] = -1
     for f in ((0.34, 0.7) if variant != "2" else (0.55,)):
         x, y = W * f, top(f)
         m, info = art.polyline([(x, y + 3.5), (x + 2.5, y + 0.8), (x + 5.0, y - 0.2)], 0.5, 0.4)
@@ -388,19 +394,21 @@ def flower_spike(art: Art, x: float, top: float, ln: float, w: float, m: str, li
     """A flower spike as whorls: rows two pixels apart, each a lit bead on the
     left and a shaded one on the right, narrowing to the tip."""
     art._shapes += 1
-    for i in range(int(ln)):
-        f = i / max(1.0, ln - 1)
+    for i in range(int(ln * S)):
+        f = i / max(1.0, ln * S - 1)
         half = max(0.5, w * min(1.0, 0.35 + f * 1.1))
-        if i % 2:
-            half = max(0.5, half - 0.6)
+        # whorls three pixels deep: the last row of each draws in
+        if i % 3 == 2:
+            half = max(0.5, half - 0.5)
         cx = x + lean * (1 - f)
-        for px in range(int(math.floor(cx - half + 0.5)), int(math.floor(cx + half + 0.5)) + 1):
-            py = int(top + i)
-            if 0 <= px < art.w and 0 <= py < art.h:
-                side = (px + 0.5 - cx) / (half + 0.5)
+        for px in range(int(math.floor((cx - half) * S + 0.5)), int(math.floor((cx + half) * S + 0.5))):
+            py = int(top * S) + i
+            if art.inside(px, py):
+                side = ((px + 0.5) / S - cx) / (half + 0.5)
+                bead = 0.14 if (px + i // 3) % 2 == 0 and i % 3 == 0 else 0.0
                 art.mat[py, px] = art.m(tip if tip and f < 0.22 else m)
                 art.layer[py, px] = art._shapes
-                art.val[py, px] = light - 0.32 * side + 0.1 * (1 - f) - (0.16 if i % 2 else 0.0)
+                art.val[py, px] = light - 0.32 * side + 0.1 * (1 - f) - (0.2 if i % 3 == 2 else 0.0) + bead
 
 
 def _spike(art: Art, x: float, y_top: float, length: float, width: float, mat_name: str, rng, tip: str = "") -> None:
@@ -473,14 +481,16 @@ def herb(W: int, H: int, seed: int, *, stems: int = 4, height=(0.6, 0.95), fan: 
                 # the petals' gaps and the eye
                 for k in range(6):
                     ang = k / 6 * 6.283 + rng.random()
-                    px, py = int(hx + math.cos(ang) * size * 0.95), int(hy + math.sin(ang) * size * 0.75)
-                    if 0 <= px < W and 0 <= py < H and art.mat[py, px] == art.m("flower"):
-                        art.val[py, px] -= 0.3
+                    for r in (0.55, 0.75, 0.95):
+                        px = int((hx + math.cos(ang) * size * r) * S)
+                        py = int((hy + math.sin(ang) * size * r * 0.8) * S)
+                        if art.inside(px, py) and art.mat[py, px] == art.m("flower"):
+                            art.val[py, px] -= 0.3
                 if center:
                     art.put(art.ellipse(hx, hy, max(0.6, size * 0.4), max(0.6, size * 0.35)), "center", 0.7)
             elif head == "plume":
                 m, _nx, _ny = art.blob(hx, hy - size * 0.6, size, 9, 0.6, int(rng.integers(1 << 30)), 1.5)
-                art.put(m, "flower", 0.5 + 0.4 * rng.random((H, W)).astype(np.float32))
+                art.put(m, "flower", 0.5 + 0.4 * rng.random((H * S, W * S)).astype(np.float32))
             else:  # ball / bell
                 art.put(art.ellipse(hx, hy, size * 0.75, size * 0.8), "flower", 0.6 + 0.35 * rng.random())
                 if center:
@@ -657,9 +667,9 @@ def lupine_high(W, H, variant, season):
         rng = np.random.default_rng(6612)
         for i in range(5):
             x = W * (0.2 + 0.6 * (i + 0.5) / 5)
-            col = np.where(art.mat[:, int(x)] >= 0)[0]
+            col = np.where(art.mat[:, int(x * S)] >= 0)[0]
             if col.size:
-                _spike(art, x, col.min() - 3 - i % 2, 5, 0.8, "f_blue", rng, tip="f_white")
+                _spike(art, x, col.min() / S - 3 - i % 2, 5, 0.8, "f_blue", rng, tip="f_white")
     return art
 
 
