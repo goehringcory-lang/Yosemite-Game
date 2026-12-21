@@ -54,6 +54,7 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 		_pitch_ready = true
 		_scheduled.clear())
 	bus.move_committed.connect(func(m: V2Move) -> void: _touch(session, m))
+	bus.move_refused.connect(func(_id: String, _why: String) -> void: play("climb_move", -9.0, 0.6))
 	bus.rope_pulled.connect(func(arms: int, needed: int) -> void:
 		play("climb2_rope_pull", -2.0, 0.9 + 0.2 * clampf(float(arms) / maxf(needed, 1), 0.0, 1.0)))
 	bus.clipped.connect(func(_id: String, back: bool) -> void:

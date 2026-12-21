@@ -29,6 +29,9 @@ const BEND_TIME := 0.15
 ## Farther than this (metres) and a change is a cut, not a move.
 const SNAP_DIST := 3.0
 
+## The moving hand has landed on its hold ([param big]: a lunge or a dyno).
+signal latched(big: bool)
+
 var time := 0.0
 ## The drawn hips and hand/foot ends (wall metres), before overlays.
 var hip := Vector2.ZERO
@@ -459,6 +462,7 @@ func _fire(e: Dictionary) -> void:
 			_sag_v += Vector2(0, -0.32 if e.big else -0.18)
 			exertion = minf(exertion + (0.35 if e.big else 0.12), 1.0)
 			fx.append({"pos": ends[e.hand], "kind": "chalk", "size": 1.2 if e.big else 0.7, "limb": e.hand})
+			latched.emit(bool(e.big))
 		"foot":
 			fx.append({"pos": ends[e.limb], "kind": "grit", "size": 0.5, "limb": e.limb})
 

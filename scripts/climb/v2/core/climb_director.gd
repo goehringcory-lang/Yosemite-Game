@@ -137,6 +137,11 @@ func retreat_armed() -> bool:
 	return _retreat_armed
 
 
+## You did something else: one Esc no longer counts toward a retreat.
+func disarm_retreat() -> void:
+	_retreat_armed = false
+
+
 ## A verb (ClimbInput) from the player or a bot. True if something used it.
 func handle_verb(verb: StringName, pressed: bool) -> bool:
 	if done or current == null:

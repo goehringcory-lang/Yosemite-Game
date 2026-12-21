@@ -24,6 +24,9 @@ signal move_previewed(move: V2Move)
 signal move_committed(move: V2Move)
 signal hand_swapped(hand: StringName)
 signal hip_changed(hip: Vector2)
+## Commit was pressed on a move that can't go, or with nothing aimed: why.
+## Nothing was spent and nothing moved.
+signal move_refused(hold_id: String, why: String)
 # --- effort (thread 4)
 signal effort_changed(effort: V2Effort)
 signal rested(kind: StringName)

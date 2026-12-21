@@ -29,6 +29,13 @@ var _t := 0.0
 var _world: Node2D
 var _tier_key := ""
 var _tiers := {}
+## A press that went nowhere: the ring shakes its head for this long.
+const REFUSE_S := 0.28
+## The words stay up long enough to read.
+const REFUSE_WORDS_S := 1.1
+var _refused := 0.0
+var _refused_words := 0.0
+var _refused_why := ""
 
 
 func _ready() -> void:
@@ -40,10 +47,18 @@ func _ready() -> void:
 		if w is Node2D:
 			_world = w
 		n = n.get_parent()
+	if body and body.session:
+		body.session.bus.move_refused.connect(func(_id: String, why: String) -> void:
+			_refused = REFUSE_S
+			_refused_words = REFUSE_WORDS_S
+			_refused_why = why)
+		body.session.bus.aim_changed.connect(func(_id: String) -> void: _refused_words = 0.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_refused = maxf(0.0, _refused - delta)
+	_refused_words = maxf(0.0, _refused_words - delta)
 	queue_redraw()
 
 
@@ -131,6 +146,7 @@ func _draw() -> void:
 		var at := to_overlay(aimed.pos)
 		var col := tone(move, s)
 		var pulse := 1.0 + 0.08 * sin(_t * 4.0)
+		at.x += _shake()
 		draw_arc(at, 11.0 * z * pulse, 0.0, TAU, 28, col, 2.0, true)
 		_pull_tick(at, aimed, col, z)
 		var label := ""
@@ -174,8 +190,15 @@ func _draw() -> void:
 	var center := to_overlay(hand.pos) + Vector2(hand_side * badge_off, -badge_off)
 	center.x = clampf(center.x, 12.0 + badge_r, maxf(12.0 + badge_r, vp.x - 12.0 - badge_r))
 	center.y = clampf(center.y, 48.0 + badge_r, maxf(48.0 + badge_r, vp.y - 40.0 - badge_r))
+	if phase.aimed == "":
+		center.x += _shake()
 	draw_circle(center, badge_r, Color(0.1, 0.12, 0.16, 0.78))
 	draw_arc(center, badge_r, 0.0, TAU, 20, Color(CALM, 0.5), 1.0, true)
+	if _refused_words > 0.0 and phase.aimed == "" and font:
+		var ww := font.get_string_size(_refused_why, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var wx := center.x + badge_r + 6.0 if hand_side > 0.0 else center.x - badge_r - 6.0 - ww
+		draw_rect(Rect2(wx - 4.0, center.y - 8.0, ww + 8.0, 16.0), LABEL_PLATE)
+		_text(font, Vector2(wx, center.y + 4.0), _refused_why, STRAINED, 11)
 	var letter := "L" if s.pose.next_hand == &"lh" else "R"
 	if font:
 		var tsize := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
@@ -216,6 +239,12 @@ func _draw() -> void:
 					draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), STRAINED, 1.0, true)
 		else:
 			draw_line(a, b, Color(1, 1, 1, 0.35), 1.0, true)
+
+
+## Side to side, dying away, while a refusal shows (pixels).
+func _shake() -> float:
+	var left := _refused / REFUSE_S
+	return sin(left * TAU * 2.5) * 5.0 * left
 
 
 func _dashed_ring(at: Vector2, r: float, col: Color, width: float) -> void:
