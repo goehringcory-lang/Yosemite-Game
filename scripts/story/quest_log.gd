@@ -506,6 +506,8 @@ func main_objective() -> Dictionary:
 				objective += ". " + snowed_in_text()
 			elif quest.id == "muir_cathedral" and GameClock.season == GameClock.Season.FALL:
 				objective += ". Go soon: the Tioga Road closes for winter on Fall %d." % TIOGA_CLOSES_DAY
+			elif quest.id == GuardianRounds.QUEST:
+				objective += GuardianRounds.closing_warning()
 			return {"quest": quest, "objective": objective}
 	return later
 
