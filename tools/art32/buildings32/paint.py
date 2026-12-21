@@ -40,11 +40,13 @@ import fine  # noqa: E402
 
 fine.install()                                  # one art pixel = one game pixel
 from specs import HOUSES  # noqa: E402
+import yard  # noqa: E402
 
 SPRITES = os.path.join(T.ROOT, "assets", "sprites")
-# Repainted since by tools/art32/vehicles32: still listed, so the older passes
-# skip them, but not painted from here.
-ELSEWHERE = {"wawona/bridge_back", "wawona/bridge_front", "el_portal/caboose"}
+# Repainted since by tools/art32/vehicles32 and outdoor32: still listed, so the
+# older passes skip them, but not painted from here.
+ELSEWHERE = {"wawona/bridge_back", "wawona/bridge_front", "el_portal/caboose", "curry/flagpole"}
+ELSEWHERE |= {n for n, spec in HOUSES.items() if spec.get("paint") is yard.board}
 
 
 def house(w: int, h: int, s: dict, seed: int) -> T.Canvas:
