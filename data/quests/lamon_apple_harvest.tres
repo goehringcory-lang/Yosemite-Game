@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "lamon_apple_harvest"
+title = "The Homestead Harvest"
+giver = "james_lamon"
+requires = PackedStringArray("lamon_grafting")
+offered_in = 4
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("Apples come in the fall. You can't hurry them and I've tried.")
+intro = PackedStringArray("The branches are bending, and the bears have noticed.", "Pick the three heavy trees before they do, then carry a sack down to Bridget Degnan.", "She'll know what to do with more apples than any one person should own.")
+steps = [{"type": "work", "task": "orchard_pick", "count": 3, "objective": "Pick three heavy apple trees at the Lamon Homestead", "reminder": "The trees along the south side of the homestead, the ones hung heavy.", "done": ["Three trees stripped, and only a few bruised. The bears will have to make their own arrangements."]}, {"type": "talk", "target": "bridget_degnan", "objective": "Take the apples to Bridget Degnan in Yosemite Village", "reminder": "Degnan's Bakery, in the village. She's expecting more apples than is reasonable.", "done": ["Lord, look at them all. Pies for the crews, butter for the winter, and cider for whoever peels.", "Tell James he can have the first cup if he brings the jug back this time."]}, {"type": "return", "objective": "Tell James Lamon the apples are in good hands", "reminder": "Back to the homestead gate.", "done": ["Bring the jug back? I brought it back once."]}]
+outro = PackedStringArray("I've set you up a cider press by your camp. It was mine. It squeaks.", "Same trees next fall, if the frost is kind.")
+again_intro = PackedStringArray("Trees are heavy again. You know the way of it: pick, then Degnan's.")
+again_outro = PackedStringArray("Another fall, another sack. The squeak in that press is part of the flavor.")
+again_items = {"camp_apple_pie": 2}

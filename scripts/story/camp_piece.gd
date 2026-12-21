@@ -63,13 +63,16 @@ const FOOTPRINT := {
 	"candle_lantern": Vector2(6, 6), "canyon_staff": Vector2(6, 6), "smoke_rack": Vector2(26, 8), "dip_net": Vector2(6, 6),
 	"scope_log": Vector2(12, 6), "rim_compass": Vector2(8, 6), "polish_slate": Vector2(16, 8),
 	"lily_bed": Vector2(20, 6), "sedge_trough": Vector2(50, 10),
+	"snow_stake": Vector2(6, 6), "cider_press": Vector2(24, 8), "grafted_row": Vector2(44, 6), "long_table": Vector2(52, 8),
+	"old_skis": Vector2(10, 6), "second_chair": Vector2(16, 6), "trail_post": Vector2(8, 6),
 }
 ## How wide the things hung on the cabin wall are.
 const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
 ## Pixels from a new thing you walk within for it to count as seen.
 const SEEN_REACH := 72.0
 ## How high over each thing its "new" twinkle hangs.
-const TWINKLE_HEIGHT := {"apple_tree": 70.0, "redbud": 54.0, "food_pole": 62.0, "drying_line": 40.0, "kitchen_garden": 34.0}
+const TWINKLE_HEIGHT := {"apple_tree": 70.0, "redbud": 54.0, "food_pole": 62.0, "drying_line": 40.0, "kitchen_garden": 34.0,
+	"snow_stake": 52.0, "old_skis": 52.0, "trail_post": 40.0, "cider_press": 40.0}
 
 
 func _ready() -> void:
@@ -614,7 +617,77 @@ func _draw() -> void:
 		"scope_log": _draw_scope_log()
 		"rim_compass": _draw_rim_compass()
 		"polish_slate": _draw_polish_slate()
+		"snow_stake": _draw_snow_stake()
+		"cider_press": _draw_cider_press()
+		"grafted_row": _draw_grafted_row()
+		"long_table": _draw_long_table()
+		"old_skis": _draw_old_skis()
+		"second_chair": _draw_second_chair()
+		"trail_post": _draw_trail_post()
 	_draw_twinkle()
+
+
+func _draw_snow_stake() -> void:
+	_shadow(10, 4)
+	draw_rect(Rect2(-2, -46, 4, 46).grow(1), INK)
+	for i in 8:
+		draw_rect(Rect2(-2, -46 + i * 6, 4, mini(6, 46 - i * 6)), ROPE_RED if i % 2 == 0 else PAPER)
+
+
+func _draw_cider_press() -> void:
+	_shadow(30, 7)
+	# the frame, the screw and its handle, over a slatted tub
+	for x in [-13, 11]:
+		_plank_box(Rect2(x, -30, 3, 30), WOOD_DARK)
+	_plank_box(Rect2(-13, -32, 27, 4))
+	draw_rect(Rect2(-1, -36, 3, 16), IRON)
+	draw_rect(Rect2(-9, -37, 19, 2), IRON_HI)
+	_plank_box(Rect2(-9, -18, 18, 14), WOOD_HI)
+	for x in [-5, 0, 5]:
+		draw_rect(Rect2(x, -18, 1, 14), WOOD_DARK)
+	draw_rect(Rect2(-9, -15, 18, 2), IRON)
+
+
+func _draw_grafted_row() -> void:
+	for x in [-18, 0, 18]:
+		draw_rect(Rect2(x - 5, -1, 10, 3), Color(INK, 0.25))
+		draw_rect(Rect2(x - 1, -20, 2, 20), WOOD_DARK)
+		draw_rect(Rect2(x - 2, -11, 4, 4), CANVAS)
+		for leaf: Vector2 in [Vector2(-5, -20), Vector2(1, -23), Vector2(1, -16)]:
+			draw_rect(Rect2(Vector2(x, 0) + leaf, Vector2(4, 3)), Color("5c8a3a"))
+
+
+func _draw_long_table() -> void:
+	_shadow(58, 8)
+	for x in [-22, -3, 16]:
+		_plank_box(Rect2(x, -9, 6, 9), WOOD_DARK)
+	_plank_box(Rect2(-28, -14, 56, 5))
+	draw_rect(Rect2(-28, -14, 56, 1), WOOD_HI)
+
+
+func _draw_old_skis() -> void:
+	_shadow(14, 4)
+	for side in [-1, 1]:
+		var foot := Vector2(side * 4, 0)
+		var tip := Vector2(-side * 6, -46)
+		draw_line(foot, tip, INK, 5.0)
+		draw_line(foot, tip, WOOD_HI if side < 0 else WOOD, 3.0)
+		draw_line(tip, tip + Vector2(-side * 4, 2), WOOD_HI, 3.0)
+
+
+func _draw_second_chair() -> void:
+	_shadow(20, 6)
+	_plank_box(Rect2(-8, -22, 16, 11), WOOD_HI)
+	_plank_box(Rect2(-9, -11, 18, 4))
+	for x in [-9, 6]:
+		_plank_box(Rect2(x, -7, 3, 7), WOOD_DARK)
+
+
+func _draw_trail_post() -> void:
+	_shadow(12, 4)
+	_plank_box(Rect2(-4, -32, 8, 32))
+	for y in [-28, -23, -18]:
+		draw_rect(Rect2(-2, y, 5, 2), PAPER)
 
 
 func _shadow(width: float, height := 6.0) -> void:

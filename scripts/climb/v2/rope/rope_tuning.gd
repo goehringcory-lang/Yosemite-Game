@@ -43,5 +43,7 @@ const BELAYER_GIVE_M := 0.4
 ## less than SLACK_GONE_M is taken in completely.
 const BELAYER_TAKE := 0.5
 const SLACK_GONE_M := 0.1
+## The clip card looks this far up the line to see how the rope will run.
+const AHEAD_M := 2.4
 ## Story routes start with the first bolt stick-clipped if it's this low.
 const STICK_CLIP_MAX_Y := 3.5

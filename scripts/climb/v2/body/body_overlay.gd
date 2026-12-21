@@ -30,6 +30,13 @@ var _t := 0.0
 var _world: Node2D
 var _tier_key := ""
 var _tiers := {}
+## A press that went nowhere: the ring shakes its head for this long.
+const REFUSE_S := 0.28
+## The words stay up long enough to read.
+const REFUSE_WORDS_S := 1.1
+var _refused := 0.0
+var _refused_words := 0.0
+var _refused_why := ""
 
 
 func _ready() -> void:
@@ -41,10 +48,18 @@ func _ready() -> void:
 		if w is Node2D:
 			_world = w
 		n = n.get_parent()
+	if body and body.session:
+		body.session.bus.move_refused.connect(func(_id: String, why: String) -> void:
+			_refused = REFUSE_S
+			_refused_words = REFUSE_WORDS_S
+			_refused_why = why)
+		body.session.bus.aim_changed.connect(func(_id: String) -> void: _refused_words = 0.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_refused = maxf(0.0, _refused - delta)
+	_refused_words = maxf(0.0, _refused_words - delta)
 	queue_redraw()
 
 
@@ -67,9 +82,15 @@ static func tone(move: V2Move, session: ClimbSession = null) -> Color:
 	if session and session.sys and session.sys.effort and session.sys.effort.has_method("will_fail") \
 			and bool(session.sys.effort.call("will_fail", move)):
 		return CANT
-	if move.strain >= BodyTuning.STRAIN_BREAKING:
+	# The chance of coming off counts too, whatever it comes from: a fall must
+	# never come out of a calm white ring.
+	var edge := session != null and session.sys != null and session.sys.falls is ClimbFalls and (session.sys.falls as ClimbFalls).on_edge()
+	if move.strain >= BodyTuning.STRAIN_BREAKING or move.risk >= FallsTuning.SHOW_BIG_RISK or (edge and move.risk > 0.0):
 		return BREAKING
-	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM:
+	if move.risk >= FallsTuning.SHOW_RISK:
+		return STRAINED
+	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM \
+			or RockFeel.warns(move):
 		return STRAINED
 	if move.crux_id != "" and not move.in_sequence:
 		return STRAINED
@@ -134,6 +155,7 @@ func _draw() -> void:
 		var at := to_overlay(aimed.pos)
 		var col := tone(move, s)
 		var pulse := 1.0 + 0.08 * sin(_t * 4.0)
+		at.x += _shake()
 		aim_ring(self, at, 12.0 * maxf(z, 0.75) * pulse, col)
 		_pull_tick(at, aimed, col, z)
 		var label := ""
@@ -145,7 +167,12 @@ func _draw() -> void:
 				sub += ": try " + phase.fix
 		elif move:
 			label = ", ".join(ClimbBody.technique_words(move).slice(0, 2))
-			sub = "too pumped" if col == CANT else ClimbBody.footing_word(move)
+			sub = RockFeel.words(move)
+			if sub == "":
+				sub = "too pumped" if col == CANT else ClimbBody.footing_word(move)
+			var going := (s.sys.falls as ClimbFalls).warning_word(move) if s.sys.falls is ClimbFalls else ""
+			if going != "" and RockFeel.words(move) == "":
+				sub = going if sub == "" else "%s, %s" % [sub, going]
 		if (label != "" or sub != "") and font:
 			words = [at, label, sub, col]
 	# The hand that moves next: symmetric badge centered cleanly across camera zooms.
@@ -156,6 +183,10 @@ func _draw() -> void:
 	var center := to_overlay(hand.pos) + Vector2(hand_side * badge_off, -badge_off)
 	center.x = clampf(center.x, 12.0 + badge_r, maxf(12.0 + badge_r, vp.x - 12.0 - badge_r))
 	center.y = clampf(center.y, 48.0 + badge_r, maxf(48.0 + badge_r, vp.y - 40.0 - badge_r))
+	if phase.aimed == "":
+		center.x += _shake()
+		if _refused_words > 0.0 and font:
+			words = [center, "", _refused_why, STRAINED]
 	draw_circle(center, badge_r + 1.5, ClimbInk.OUTLINE, true, -1.0, true)
 	draw_circle(center, badge_r, UiInk.TAB, true, -1.0, true)
 	var letter := "L" if s.pose.next_hand == &"lh" else "R"
@@ -265,6 +296,12 @@ static func tag_at(at: Vector2, off: float, box: Vector2, vp: Vector2, badge: Re
 		if x >= 10.0 and x <= last and not Rect2(Vector2(x, y), box).intersects(badge):
 			return Vector2(x, y).round()
 	return Vector2(clampf(right, 10.0, last), y).round()
+
+
+## Side to side, dying away, while a refusal shows (pixels).
+func _shake() -> float:
+	var left := _refused / REFUSE_S
+	return sin(left * TAU * 2.5) * 5.0 * left
 
 
 func _dashed_ring(at: Vector2, r: float, col: Color, width: float) -> void:

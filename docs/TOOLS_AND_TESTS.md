@@ -81,7 +81,7 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `sweep/` | `region_sweep.tscn`: visits every region in each season by day and night so script errors show up in the log. |
 | `audit/` | `monkey.tscn`: starts a new game and plays it with random input (walk, use, menus, tools), hopping to a random area, season and hour every few hundred frames, so script errors that only a player would stumble on show up in the log. `MONKEY_SEED`, `MONKEY_FRAMES` (default 20000), `MONKEY_REGIONS`. |
 | `climb/` | `v2_sweep.tscn`: a bot leads every v2 route on the kit the game gives you and prints how each run went (balance and "does it go"). |
-| `shots/` | `climb_v2_play.tscn` plays a v2 route on the real screen and saves a still of each kind of moment (or films it). About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
+| `shots/` | `climb_v2_play.tscn` plays a v2 route on the real screen and saves a still of each kind of moment (or films it). `climb_v2_camera_film.tscn` films the climbing camera scene by scene (`FILM_*`). About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
 
 ## Recipes
 

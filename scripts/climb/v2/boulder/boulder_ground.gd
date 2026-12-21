@@ -56,18 +56,22 @@ func _ready() -> void:
 static func spotter_style(route: RouteData) -> ClimberStyle:
 	var s := ClimberStyle.make()
 	var look := ClimbProfiles.belayer_look(route)
-	s.skin = ClimberStyle.ramp(Palette32.nearest(Color(str(look.get("skin", "d8a070")))), 0.9)
-	s.hair = ClimberStyle.ramp(Palette32.nearest(Color(str(look.get("hair", "4a3020")))))
+	s.skin = ClimberStyle.skin_ramp(Color(str(look.get("skin", "d8a070"))))
+	s.hair = ClimberStyle.hair_ramp(Color(str(look.get("hair", "4a3020"))))
 	s.hair_style = "long" if bool(look.get("long", false)) else "short"
 	s.beard = "long" if str(look.get("beard", "")) != "" else "none"
 	s.glasses = false
 	s.hat_kind = "headband" if str(look.get("hat", "")) != "" else "none"
+	s.hat_shape = s.hat_kind
 	if str(look.get("hat", "")) != "":
 		s.hat = ClimberStyle.ramp(Color(str(look.hat)))
 	s.top_style = "shirt"
+	s.top_cut = "shirt"
 	s.shirt = ClimberStyle.ramp(Color(str(look.get("top", "7a4a5a"))))
 	s.shirt2 = s.shirt
 	s.bottom_style = "pants"
+	s.neckwear = PackedColorArray()
+	s.patch = PackedColorArray()
 	s.pants = ClimberStyle.ramp(Color(str(look.get("bottom", "5a5a48"))))
 	s.shoe = ClimberStyle.ramp(Color("5a4434"))
 	return s

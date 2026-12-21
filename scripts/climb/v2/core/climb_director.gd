@@ -155,6 +155,11 @@ func retreat_armed() -> bool:
 	return _retreat_armed
 
 
+## You did something else: one Esc no longer counts toward a retreat.
+func disarm_retreat() -> void:
+	_retreat_armed = false
+
+
 ## A verb (ClimbInput) from the player or a bot. True if something used it.
 func handle_verb(verb: StringName, pressed: bool) -> bool:
 	if done or current == null:
@@ -548,7 +553,8 @@ func _warn_if_empty() -> void:
 		_empty_warned = false
 	elif share <= EMPTY_WARN and not _empty_warned and session.phase in [&"climb", &"fall", &"belay"]:
 		_empty_warned = true
-		_partner_says(EMPTY_LINE_FOOD if _any_food() else (EMPTY_LINE_PAD if is_boulder() else EMPTY_LINE_NONE))
+		var none := EMPTY_LINE_PAD if is_boulder() else EMPTY_LINE_NONE
+		_partner_says(EMPTY_LINE_FOOD if _any_food() else none)
 
 
 ## A line of the director's, the way this partner would say it.
@@ -715,7 +721,7 @@ class BivyPhase extends ClimbPhase:
 		return false
 
 	func hint() -> String:
-		return "Morning on the wall · Space: next pitch"
+		return "A night on the wall · Space: next pitch"
 
 
 class ResultPhase extends ClimbPhase:

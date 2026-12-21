@@ -199,7 +199,8 @@ func test_figure() -> void:
 	fall.drop_m = 5.0
 	d.session.bus.send(&"fall_caught", [fall])
 	var high := low
-	for i in 60:
+	# Through the whole fall (the lift comes with the catch) and a bit past it.
+	for i in ceili((FallClock.catch_time(fall.drop_m) + 1.0) / 0.02):
 		climber._step(0.02)
 		high = maxf(high, mate.rig.hip.y)
 	check(high > low + 0.2, "a catch lifts them off their feet (%.2f m)" % (high - low))

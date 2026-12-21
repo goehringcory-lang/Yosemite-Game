@@ -1,49 +1,74 @@
 {
 	"route": "snake_dike",
 	"rock": "dome",
+	"character": "Balance and nerve. Your feet do the work, the dike wanders like its name, and the bolts are a very long way apart.",
 	"pitches": [
 		{
 			"name": "Slab Start",
 			"style": "slab",
 			"diff": 2,
 			"height": 20,
-			"width": 8,
+			"width": 9,
 			"angle": -25,
-			"line": [[4.0, 0.0], [3.5, 10.0], [4.0, 20]],
+			"line": [[6, 0], [6, 5.5], [3.4, 8.5], [3, 20]],
 			"belay": "ledge",
 			"runout": 7.0,
-			"beta": "Friction slabs over to the dike. The bolts are far apart: the route is graded R for runout.",
+			"beta": "Friction slabs to a small roof, then left under it. Stand up tall and take short steps: a long reach skates. The bolts are far apart, and the R in the grade is for runout.",
 			"cracks": [
 				{
 					"id": "c0",
 					"kind": "finger",
-					"points": [[4.4, 1.0], [4.4, 2.25], [4.4, 3.5]],
-					"widths": [2.0, 3.0, 2.5],
+					"points": [[6.4, 1], [6.4, 2.25], [6.4, 3.5]],
+					"widths": [2, 3, 2.5],
 					"constrictions": [1]
 				}
 			],
-			"bolts": [6.5, 12.5, 17.5]
+			"bolts": [6.5, 12.5, 17.5],
+			"friction": [
+				{"from": 1.2, "to": 19.4, "grip": 0.6}
+			],
+			"moments": [
+				{
+					"y": 5.2,
+					"name": "Under the little roof",
+					"say": "Left along the lip, both feet smearing. There's nothing to hold, so stop looking for it."
+				}
+			]
 		},
 		{
 			"name": "The Dike Begins",
 			"style": "dike",
 			"diff": 3,
 			"height": 20,
-			"width": 8,
+			"width": 9,
 			"angle": -25,
-			"line": [[4.0, 0.0], [4.4, 10.0], [4.0, 20]],
+			"line": [[6.5, 0], [6.2, 4.5], [3.2, 8.5], [3, 11], [4.6, 14.5], [3.2, 20]],
 			"belay": "ledge",
 			"runout": 7.5,
-			"beta": "A raised vein of harder rock snakes up the dome. Stay on it: it's the easy way, and the only holds.",
+			"beta": "Blank friction left to the start of the dike, the hardest climbing on the route. Once you're on the dike it's a ladder that wanders.",
 			"bolts": [3.0, 10.0, 17.0],
 			"cruxes": [
 				{
 					"id": "step",
-					"name": "Off the dike",
-					"from": 12.5,
-					"to": 14.0,
-					"sequence": ["lh", "lh", "rh"],
-					"hip": "high_step"
+					"name": "The friction traverse",
+					"from": 5.2,
+					"to": 7.4,
+					"sequence": ["lh", "rh", "lh", "lh"],
+					"hip": "smear",
+					"read": "No holds, only slope. Stand tall over your shoes, shuffle left in small steps, and don't lean in to hug the rock."
+				}
+			],
+			"sections": [
+				{"from": 0, "to": 8.5, "style": "slab"}
+			],
+			"friction": [
+				{"from": 1.2, "to": 8.5, "grip": 0.6}
+			],
+			"moments": [
+				{
+					"y": 8.8,
+					"name": "The dike",
+					"say": "A vein of harder rock, a few inches proud, winding up Half Dome like a snake. Follow it and it hands you holds."
 				}
 			]
 		},
@@ -52,12 +77,12 @@
 			"style": "dike",
 			"diff": 3,
 			"height": 20,
-			"width": 8,
+			"width": 9,
 			"angle": -25,
-			"line": [[4.0, 0.0], [3.6, 10.0], [4.0, 20]],
+			"line": [[3.2, 0], [5.6, 4.5], [4, 8], [6.2, 12.5], [4.4, 16.2], [5, 20]],
 			"belay": "ledge",
 			"runout": 8.0,
-			"beta": "The bolts get farther apart. Clip every one; there's nothing in between.",
+			"beta": "The dike swings back and forth and the bolts get farther apart. Follow the bends: off to the side there's nothing.",
 			"bolts": [4.0, 11.5, 18.0],
 			"cruxes": [
 				{
@@ -76,37 +101,50 @@
 			"style": "dike",
 			"diff": 2,
 			"height": 20,
-			"width": 8,
+			"width": 9,
 			"angle": -30,
-			"line": [[4.0, 0.0], [4.3, 10.0], [4.0, 20]],
+			"line": [[5, 0], [3, 5], [5.6, 9.5], [3.2, 14.5], [4.8, 20]],
 			"belay": "ledge",
 			"runout": 8.5,
-			"beta": "Pitch after pitch of dike. Don't hurry, and rest at the stance halfway.",
+			"beta": "Two bolts in the whole pitch. The dike's holds are good, so don't hurry, and rest at the stance halfway.",
 			"bolts": [5.0, 13.0],
 			"rests": [
 				{"y": 9.5, "kind": "stance"}
+			],
+			"moments": [
+				{
+					"y": 9.8,
+					"name": "The long runout",
+					"say": "One bolt below, one far above, and all of Half Dome falling away. The climbing is easy. Keep telling yourself that."
+				}
 			]
 		},
 		{
 			"name": "Ramp to the Gully",
 			"style": "slab",
-			"diff": 3,
+			"diff": 2,
 			"height": 20,
-			"width": 8,
+			"width": 9,
 			"angle": -30,
-			"line": [[4.0, 0.0], [3.5, 10.0], [4.0, 20]],
+			"line": [[3, 0], [3.4, 6], [5, 14], [5, 20]],
 			"belay": "top",
 			"runout": 7.5,
-			"beta": "Easier ground to the gully. After this it's scrambling to Half Dome's summit.",
+			"beta": "Off the dike and up an easy ramp on friction, then a crack to the gully. After this it's a thousand feet of walking up slabs to the top of Half Dome.",
 			"bolts": [4.0, 11.0, 17.5],
 			"cracks": [
 				{
 					"id": "c0",
 					"kind": "hand",
-					"points": [[4.5, 15.0], [4.5, 17.0], [4.5, 19.0]],
-					"widths": [3.5, 4.5, 4.0],
+					"points": [[5.4, 15], [5.4, 17], [5.4, 19]],
+					"widths": [3.5, 4.5, 4],
 					"constrictions": [1]
 				}
+			],
+			"friction": [
+				{"from": 1.2, "to": 14.5, "grip": 1.0}
+			],
+			"rests": [
+				{"y": 8.0, "kind": "stance"}
 			]
 		}
 	]

@@ -40,6 +40,21 @@ Boulder problems have no rope or gear: a fall lands on the crash pad (`boulder/b
 - **Data:** every route's pitches are in `data/climb/v2/routes/<id>.json` (the old `ClimbProfiles` converted by `tools/climb_v2/convert_routes.tscn`; `tools/climb_v2/topo.py` draws a topo). `data/climb/v2/fixture_pitch.json` is the frozen test fixture: never edit it.
 - **New input actions** (rebindable, listed on the Controls page): `climb_swap` (Z/LB), `climb_rope` (R/RB), `climb_rack` (T/Back), `climb_rest` (V/Y). Phases write their hints with the default keys; the screen and the crux card pass them through `Settings.key_text`, so a rebound key shows.
 
+## The camera
+
+`LookCamera` (`look/look_camera.gd`, numbers in `look_tuning.gd`) has one place to look per phase and gets there on a critically damped spring, so a new target mid-glide never jerks it. `look.gd` feeds it; nothing else moves the world node.
+
+- **Climbing:** close, with more rock above you than below, leaning toward the aimed hold. A good rest pulls back once to show the height.
+- **Look up:** hold the camera key (F), or the right stick pressed in, to pull back and look up the pitch; the aim keys scan while it is held. It costs no time or pump.
+- **Falls:** the view hangs back, chases the *drawn* climber (`ClimberMotion.hip`), and settles on you and the piece that held. `fall_catch_delay` must match the peel and freefall in `ClimberMotion.start_fall`.
+- **Belay:** the anchor first, then back to show the pitch below you.
+- **Cuts:** `LookDissolve` fades the last frame out over a new pitch and the summit.
+- **Summit:** `ClimbSummitView` (`screen/summit_view.gd`) shows the baked `topout_<route>` picture and stands you on rock from its distance channel. A route with no baked picture keeps the drawn silhouette.
+- **Camera moves off** (`reduce_motion`): no pan, lean, pull-back, shake or settle. Looking by hand still works.
+- **Phase order in a fall:** the session's pose is already the settled one when `phase_changed` says `fall`. Showing it before `show_fall` skips the drop, and never showing it sends the climber back up when the drop ends, so the screen shows it just after `show_fall`.
+
+`tools/shots/climb_v2_camera_film.tscn` films each of these and writes the view frame by frame to a CSV.
+
 ## Playing a real route
 
 What a climb adds around the systems (all in `ClimbDirector` unless noted):
@@ -96,7 +111,7 @@ With the updated balance (`FallsTuning.PUMP_GAIN` 1.6, `WET` 0.10, `WET_FEET` 0.
 
 ## Tests that guard it
 
-One per system plus integration: `climb_v2_test` (switch, registry, golden event order), `climb_v2_wall_test`, `climb_v2_body_test`, `climb_v2_effort_test`, `climb_v2_fear_test`, `climb_v2_rope_test`, `climb_v2_gear_test`, `climb_v2_falls_test`, `climb_v2_cruxes_test`, `climb_v2_art_test`, `climb_v2_look_test`, `climb_v2_controls_test`, and `climb_v2_integration_test` (all ten real systems together). On the game's own kit: `climb_v2_routes_test` and `climb_v2_big_routes_test` (the careful bot leads every roped route; the loan, ripped gear, back to rock, nights) `climb_v2_pose_test` (no tangled feet on real routes, the tucked arm, the nearly-empty warning) `climb_v2_partner_test` (each route's partner, their lines and figure, and the music's layers) `climb_v2_hud_test` (inks read on the paper, hints become key buttons, nothing on the HUD overlaps at any Text size) and `climb_v2_polish_test` (hints in the player's keys, the result card's record calls, the ghost and fall tag put away, the game font on the cards, the partner's words, and `ClimbStart`'s handoff of a v2 send: record, medal, a night as a new day, arrival at the top). Bots: `tests/climb_v2_bot.gd`, `climb_v2_body_bot.gd`, `climb_v2_leader_bot.gd` (the careful one; `kit_up` packs what the game makes you bring). Tools: `tools/climb/v2_sweep.tscn` (headless: every route, how each run went; `SWEEP_ROUTES`, `SWEEP_SEEDS`, `SWEEP_WET`, `SWEEP_EASY`, `SWEEP_TRACE`), `tools/climb/v2_pose_audit.tscn` (headless: counts tangled feet and folded arms on every route; `AUDIT_ROUTES`, `AUDIT_STEPS`, `AUDIT_PRINT`), `tools/shots/climb_v2_play.tscn` (xvfb: plays a route on the real screen and saves a still of each kind of moment, or films it), `tools/shots/climb_v2_shot.tscn`.
+One per system plus integration: `climb_v2_test` (switch, registry, golden event order), `climb_v2_wall_test`, `climb_v2_body_test`, `climb_v2_effort_test`, `climb_v2_fear_test`, `climb_v2_rope_test`, `climb_v2_gear_test`, `climb_v2_falls_test`, `climb_v2_cruxes_test`, `climb_v2_art_test`, `climb_v2_look_test`, `climb_v2_controls_test`, `climb_v2_character_test` (each route's own rock: friction, loose holds, snow bridges, the hollow flake), and `climb_v2_integration_test` (all ten real systems together). On the game's own kit: `climb_v2_routes_test` and `climb_v2_big_routes_test` (the careful bot leads every roped route; the loan, ripped gear, back to rock, nights) `climb_v2_pose_test` (no tangled feet on real routes, the tucked arm, the nearly-empty warning) `climb_v2_partner_test` (each route's partner, their lines and figure, and the music's layers) `climb_v2_hud_test` (inks read on the paper, hints become key buttons, nothing on the HUD overlaps at any Text size) and `climb_v2_polish_test` (hints in the player's keys, the result card's record calls, the ghost and fall tag put away, the game font on the cards, the partner's words, and `ClimbStart`'s handoff of a v2 send: record, medal, a night as a new day, arrival at the top). Bots: `tests/climb_v2_bot.gd`, `climb_v2_body_bot.gd`, `climb_v2_leader_bot.gd` (the careful one; `kit_up` packs what the game makes you bring). Tools: `tools/climb/v2_sweep.tscn` (headless: every route, how each run went; `SWEEP_ROUTES`, `SWEEP_SEEDS`, `SWEEP_WET`, `SWEEP_EASY`, `SWEEP_TRACE`), `tools/climb/v2_pose_audit.tscn` (headless: counts tangled feet and folded arms on every route; `AUDIT_ROUTES`, `AUDIT_STEPS`, `AUDIT_PRINT`), `tools/shots/climb_v2_play.tscn` (xvfb: plays a route on the real screen and saves a still of each kind of moment, or films it), `tools/shots/climb_v2_shot.tscn`.
 
 ## Related
 

@@ -58,6 +58,9 @@ func test_keys() -> void:
 		"Arrows aim · Space move": "[Arrows] aim · [Space] move",
 		"[Space] Start climbing": "[Space] Start climbing",
 		"You topped out!": "You topped out!",
+		"Left stick aim · X move · Right stick hips · LB swap": "[L stick] aim · [X] move · [R stick] hips · [LB] swap",
+		"X move · Tap B to square up · LB swap": "[X] move · Tap [B] to square up · [LB] swap",
+		"Click to move · Right-drag hips · Middle-click swap": "Click to move · Right-drag hips · Middle-click swap",
 	}
 	for hint: String in cases:
 		var got := ClimbInk.bracket(hint)

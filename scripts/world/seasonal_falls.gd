@@ -4,8 +4,10 @@ extends Node
 ## full and roaring in late spring, thinner through the summer, and a dark
 ## stain on dry rock through most of fall. Region adds one as a child. It
 ## finds the falls by their drawings (an AnimatedSprite2D whose frames are
-## *_fall_N.png), the spray at their feet (*_mist_N.png), and the mist
-## particles and their roar (AmbientFx "mist"), and dresses them each day.
+## *_fall_N.png), the mist at their feet (*_mist_N.png), the rivers' cascades
+## ([constant CASCADES]), and the mist particles and their roar (AmbientFx
+## "mist"), and dresses them each day. The drawings give the shapes; shaders
+## draw the moving water in them.
 ## Water painted on the ground that the falls feed dries with them (see
 ## [constant DRY_AREAS]): Yosemite Creek's bed below the Lower Fall turns to
 ## cobbles, and Mirror Lake shrinks to the sandy meadow it becomes each late
@@ -13,6 +15,35 @@ extends Node
 
 const FLOW_SHADER := preload("res://assets/shaders/waterfall_flow.gdshader")
 const MIST_SHADER := preload("res://assets/shaders/fall_mist.gdshader")
+const CASCADE_SHADER := preload("res://assets/shaders/cascade_flow.gdshader")
+const WHEEL_SHADER := preload("res://assets/shaders/water_wheel.gdshader")
+
+## Texture pixels waterfall_flow.gdshader draws past a fall's picture, on each
+## side (the veil of spray) and below it (the boiling foot).
+const SPREAD := 64.0
+const FOOT := 36.0
+## How much larger than its picture fall_mist.gdshader draws the mist: wider
+## about the middle, taller from the foot.
+const MIST_GROW := Vector2(1.7, 2.0)
+
+## Falls whose picture reaches above the cliff they pour over (or past the
+## map's edge): the texture pixels of it to leave out, so they start at the rim
+## and not in the sky.
+const LIPS := {"WapamaFall": 112.0, "TueeulalaFall": 84.0, "RancheriaFall": 100.0, "SentinelFall": 58.0}
+
+## The rivers' cascades, by their picture's name: where the river comes in and
+## where it lands, half its width at each, in texture pixels (as painted by
+## tools/hubs/glen_aulin_cascades.py and tuolumne_canyon_water.py), and how far
+## apart its steps are in art pixels. They're fed by the whole high country,
+## so they thin through the summer but never stop.
+const CASCADES := {
+	"white_cascade": {"from": Vector2(368, 322), "to": Vector2(40, 36), "half": Vector2(16, 74), "step": 28.0},
+	"tuolumne_falls": {"from": Vector2(214, 60), "to": Vector2(10, 60), "half": Vector2(28, 40), "step": 20.0},
+	"tuolumne_falls_202x42": {"from": Vector2(193, 21), "to": Vector2(9, 21), "half": Vector2(10, 14), "step": 18.0},
+	"california_falls": {"from": Vector2(352, 220), "to": Vector2(32, 36), "half": Vector2(20, 34), "step": 22.0},
+	"leconte_falls": {"from": Vector2(416, 236), "to": Vector2(32, 52), "half": Vector2(18, 92), "step": 44.0},
+	"waterwheel_falls": {"from": Vector2(800, 400), "to": Vector2(32, 32), "half": Vector2(18, 30), "step": 40.0},
+}
 
 ## Which Seasons.FALLS kind each region's fall is. Anything not listed is
 ## "yosemite".
@@ -53,6 +84,8 @@ var kind := "yosemite"
 var flow := 1.0
 
 var _falls: Array[AnimatedSprite2D] = []
+## The rivers' cascades and Waterwheel Falls' wheels.
+var _cascades: Array[AnimatedSprite2D] = []
 var _mists: Array[AnimatedSprite2D] = []
 var _mist_alpha: Array[float] = []
 var _spray: Array[AmbientFx] = []
@@ -79,15 +112,24 @@ func _ready() -> void:
 	for node in region.find_children("*", "AnimatedSprite2D", true, false):
 		var sprite := node as AnimatedSprite2D
 		var art := _art_name(sprite)
-		if art.contains("_fall_"):
-			var mat := ShaderMaterial.new()
-			mat.shader = FLOW_SHADER
-			sprite.material = mat
-			_falls.append(sprite)
-		elif art.contains("_mist_"):
-			var mist_mat := ShaderMaterial.new()
-			mist_mat.shader = MIST_SHADER
-			sprite.material = mist_mat
+		var cascade := art.trim_suffix(".png").rstrip("0123456789").trim_suffix("_")
+		if CASCADES.has(cascade):
+			var spec: Dictionary = CASCADES[cascade]
+			var mat := _dress(sprite, CASCADE_SHADER)
+			mat.set_shader_parameter("from", spec["from"])
+			mat.set_shader_parameter("to", spec["to"])
+			mat.set_shader_parameter("half_width", spec["half"])
+			mat.set_shader_parameter("step_length", spec["step"])
+			_cascades.append(sprite)
+		elif cascade == "waterwheel_plume":
+			_dress(sprite, WHEEL_SHADER)
+			_cascades.append(sprite)
+		elif art.contains("_fall_") or cascade == "cascade": # Royal Arch Cascade
+			_dress_fall(sprite)
+		elif art.contains("_mist_") or cascade == "mist":
+			_dress(sprite, MIST_SHADER)
+			_grow(sprite, func(size: Vector2) -> Rect2:
+				return Rect2(size.x * (1.0 - MIST_GROW.x) * 0.5, size.y * (1.0 - MIST_GROW.y), size.x * MIST_GROW.x, size.y * MIST_GROW.y))
 			_mists.append(sprite)
 			_mist_alpha.append(sprite.modulate.a)
 	for node in region.find_children("*", "CPUParticles2D", true, false):
@@ -114,11 +156,34 @@ func _process(_delta: float) -> void:
 func add_fall(sprite: AnimatedSprite2D) -> void:
 	if sprite in _falls:
 		return
-	var mat := ShaderMaterial.new()
-	mat.shader = FLOW_SHADER
-	sprite.material = mat
-	_falls.append(sprite)
+	_dress_fall(sprite)
+	# It hangs on the backdrop, miles off: just the water.
+	(sprite.material as ShaderMaterial).set_shader_parameter("near", 0.0)
 	apply()
+
+
+func _dress_fall(sprite: AnimatedSprite2D) -> void:
+	var mat := _dress(sprite, FLOW_SHADER)
+	mat.set_shader_parameter("lip", LIPS.get(str(sprite.name), 0.0))
+	_grow(sprite, func(size: Vector2) -> Rect2: return Rect2(-SPREAD, 0.0, size.x + 2.0 * SPREAD, size.y + FOOT))
+	_falls.append(sprite)
+
+
+func _dress(sprite: AnimatedSprite2D, shader: Shader) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	sprite.material = mat
+	return mat
+
+
+## Tells the renderer how large [param sprite]'s shader really draws it (the
+## rect [param grown] makes of its picture's size), so it isn't dropped while
+## its picture is off the screen but its spray isn't.
+func _grow(sprite: AnimatedSprite2D, grown: Callable) -> void:
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+	var rect: Rect2 = grown.call(tex.get_size())
+	rect.position += sprite.offset - (tex.get_size() * 0.5 if sprite.centered else Vector2.ZERO)
+	RenderingServer.canvas_item_set_custom_rect(sprite.get_canvas_item(), true, rect)
 
 
 ## The kind of fall [param node] is (its name, else the region's).
@@ -133,6 +198,10 @@ func _kind_of(node: Node) -> String:
 func apply() -> void:
 	_date_key = GameClock.season * 64 + GameClock.day
 	flow = Seasons.waterfall_flow(kind)
+	var frost := Seasons.fall_ice()
+	for cascade in _cascades:
+		var runs := WaterwheelPlume.strength() if cascade is WaterwheelPlume else lerpf(0.3, 1.0, Seasons.snowmelt())
+		(cascade.material as ShaderMaterial).set_shader_parameter("flow", runs)
 	for fall in _falls:
 		var fall_kind := _kind_of(fall)
 		var curtain: Vector2 = CURTAINS.get(fall_kind, CURTAINS.yosemite)
@@ -143,6 +212,7 @@ func apply() -> void:
 		mat.set_shader_parameter("wind_response", curtain.y)
 		mat.set_shader_parameter("flow", fall_flow)
 		mat.set_shader_parameter("dry", dry)
+		mat.set_shader_parameter("frost", frost)
 		# A dry stain doesn't move.
 		if dry:
 			fall.pause()
@@ -151,7 +221,8 @@ func apply() -> void:
 	for i in _mists.size():
 		var mist_flow := Seasons.waterfall_flow(_kind_of(_mists[i]))
 		_mists[i].visible = mist_flow > 0.0
-		_mists[i].modulate.a = _mist_alpha[i] * lerpf(0.35, 1.0, mist_flow)
+		_mists[i].modulate.a = _mist_alpha[i] * lerpf(0.6, 1.0, mist_flow)
+		(_mists[i].material as ShaderMaterial).set_shader_parameter("flow", mist_flow)
 	for spray in _spray:
 		var spray_kind := _kind_of(spray)
 		var spray_flow := Seasons.waterfall_flow(spray_kind)

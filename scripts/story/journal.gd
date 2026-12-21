@@ -1718,7 +1718,10 @@ func _quests_page() -> void:
 	# After the finale, the Guardian's Year: a season's work at a time.
 	var year := QuestLog.guardian_objective()
 	if not year.is_empty():
-		_heading("The Guardian's Year (%d of 4 seasons)" % _seasons_of_work())
+		if QuestLog.is_unlocked("guardian_year"):
+			_heading("The Guardian's Year, come round again")
+		else:
+			_heading("The Guardian's Year (%d of 4 seasons)" % _seasons_of_work())
 		_quest_card(year.quest, year.objective)
 
 	if not year.is_empty():

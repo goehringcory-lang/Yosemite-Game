@@ -117,6 +117,11 @@ swap = Z / LB (`climb_swap`), rope = R / RB (`climb_rope`), rack = T / Back
 (`interact`), cancel = Esc (`ui_cancel`). Adding these to the Controls page is
 for the cutover (thread 10).
 
+On the wall `ClimbControls` (`core/climb_controls.gd`) sees each event first: it
+points the left stick and the mouse at holds, leans the hips with the right stick
+or a right-drag, repeats held arrows and reads two arrows as a corner. It never
+commits. A commit that can't go sends `move_refused(hold_id, why)` and costs nothing.
+
 ## The day, the night and the ending (contract v3)
 
 `session.start_minutes` is the game clock when the climb began, so the wall's

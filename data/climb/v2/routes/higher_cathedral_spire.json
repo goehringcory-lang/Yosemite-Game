@@ -1,6 +1,7 @@
 {
 	"route": "higher_cathedral_spire",
 	"rock": "orange",
+	"character": "An old-school adventure: sideways round blind corners, clipping iron from 1934, past rock you can't quite trust.",
 	"pitches": [
 		{
 			"name": "First Base",
@@ -29,32 +30,47 @@
 			"style": "crack",
 			"diff": 3,
 			"height": 16,
-			"width": 8,
-			"line": [[4.0, 0.0], [4.4, 8.0], [4.0, 16]],
+			"width": 9,
+			"line": [[6, 0], [6, 5.8], [3.2, 7.2], [3.2, 16]],
 			"belay": "tree",
-			"beta": "Two ways past a bulge to the next tree, both 5.9. The old pins save cams for the top.",
+			"beta": "Up to a small roof, left underneath it, then over a steep bulge. The old pins save cams for the top.",
 			"cracks": [
 				{
 					"id": "c0",
 					"kind": "finger",
-					"points": [[4.25, 0.8], [4.25, 3.17], [4.25, 5.53], [4.25, 7.9], [4.25, 10.27], [4.25, 12.63], [4.25, 15.0]],
-					"widths": [2.0, 2.75, 2.25, 3.0, 2.5, 3.5, 3.0],
-					"constrictions": [1, 3, 5]
+					"points": [[6.25, 0.8], [6.25, 2.4], [6.25, 4], [6.25, 5.6]],
+					"widths": [2, 2.75, 2.25, 3],
+					"constrictions": [1, 3]
+				},
+				{
+					"id": "c1",
+					"kind": "finger",
+					"points": [[3.45, 7.6], [3.45, 9.4], [3.45, 11.2], [3.45, 13], [3.45, 15]],
+					"widths": [2.25, 3, 2.5, 3.5, 3],
+					"constrictions": [1, 3]
 				}
 			],
 			"pins": [
 				{"y": 5.0, "kind": "pin", "tags": ["rusty"]},
+				{"y": 6.5, "x": 4.6, "kind": "pin", "tags": ["rusty"]},
 				{"y": 11.5, "kind": "pin", "tags": ["rusty"]}
 			],
 			"cruxes": [
 				{
 					"id": "bulge",
 					"name": "5.9 bulge",
-					"from": 8.0,
-					"to": 9.8,
+					"from": 8.2,
+					"to": 10.0,
 					"sequence": ["lh", "rh", "rh", "lh"],
 					"hip": "flag",
 					"read": "Flag the left foot out wide over the bulge so the right hand can go twice up the crack."
+				}
+			],
+			"moments": [
+				{
+					"y": 5.0,
+					"name": "Under the roof",
+					"say": "The way on is sideways: left under the roof on 1934 iron, then pull over the bulge."
 				}
 			]
 		},
@@ -63,21 +79,58 @@
 			"style": "crack",
 			"diff": 3,
 			"height": 16,
-			"width": 8,
-			"line": [[4.0, 0.0], [3.7, 8.0], [4.0, 16]],
+			"width": 9,
+			"line": [[6, 0], [5.8, 3.8], [3.2, 5.4], [3.2, 16]],
 			"belay": "tree",
-			"beta": "Steady cracks between trees.",
+			"beta": "Left round a blind corner into a chimney you can't see from the belay. Some of the big holds in it are rotten: pull straight down on them or not at all.",
 			"cracks": [
 				{
 					"id": "c0",
 					"kind": "hand",
-					"points": [[4.25, 0.8], [4.25, 3.64], [4.25, 6.48], [4.25, 9.32], [4.25, 12.16], [4.25, 15.0]],
-					"widths": [3.5, 4.5, 3.75, 5.0, 4.0, 4.5],
-					"constrictions": [1, 3, 5]
+					"points": [[6.05, 0.8], [6.05, 2.2], [6.05, 3.6]],
+					"widths": [3.5, 4.5, 4],
+					"constrictions": [1]
+				},
+				{
+					"id": "ch",
+					"kind": "chimney",
+					"points": [[3.2, 5.8], [3.2, 8.5], [3.2, 11.6]],
+					"widths": [7, 7, 7],
+					"constrictions": [],
+					"tags": ["no_jams"]
+				},
+				{
+					"id": "back",
+					"kind": "hand",
+					"points": [[3.7, 6], [3.7, 8.6], [3.7, 11.2]],
+					"widths": [4, 5, 4.5],
+					"constrictions": [1]
+				},
+				{
+					"id": "c1",
+					"kind": "hand",
+					"points": [[3.45, 12], [3.45, 13.5], [3.45, 15]],
+					"widths": [3.75, 4.75, 4.25],
+					"constrictions": [1]
 				}
 			],
 			"pins": [
 				{"y": 10.0, "kind": "pin", "tags": ["rusty"]}
+			],
+			"sections": [
+				{"from": 6, "to": 11.5, "style": "chimney"}
+			],
+			"loose": [
+				{"y": 7.0, "x": 2.45},
+				{"y": 8.7, "x": 4.0},
+				{"y": 10.2, "x": 2.5}
+			],
+			"moments": [
+				{
+					"y": 4.8,
+					"name": "The hidden chimney",
+					"say": "You can't see it from the belay. Round the corner, and there it is: old, dark, and full of rock you shouldn't trust."
+				}
 			]
 		},
 		{
@@ -88,7 +141,7 @@
 			"width": 8,
 			"line": [[4.0, 0.0], [4.3, 8.0], [4.0, 16]],
 			"belay": "ledge",
-			"beta": "A deep scoop in the granite, the Bathtub. Sit in it, eat, and shake out before the top.",
+			"beta": "A deep scoop in the granite, the Bathtub. Sit in it, eat, and shake out. The rock above it is fractured, so test the big blocks.",
 			"cracks": [
 				{
 					"id": "c0",
@@ -106,6 +159,10 @@
 			],
 			"rests": [
 				{"y": 8.6, "kind": "stance", "name": "The Bathtub"}
+			],
+			"loose": [
+				{"y": 11.6, "x": 3.3},
+				{"y": 13.2, "x": 4.9}
 			]
 		},
 		{
@@ -148,17 +205,24 @@
 			"style": "crack",
 			"diff": 2,
 			"height": 12,
-			"width": 8,
-			"line": [[4.0, 0.0], [3.8, 6.0], [4.0, 12]],
+			"width": 9,
+			"line": [[6, 0], [5.8, 5], [3.6, 6.6], [3.6, 12]],
 			"belay": "top",
-			"beta": "A few last moves to a summit the size of a table. Then the rappel the first party made famous.",
+			"beta": "A clean hand crack, then left to a summit the size of a table. After that comes the rappel the first party made famous.",
 			"cracks": [
 				{
 					"id": "c0",
 					"kind": "hand",
-					"points": [[4.3, 0.8], [4.3, 3.35], [4.3, 5.9], [4.3, 8.45], [4.3, 11.0]],
-					"widths": [3.5, 4.5, 4.0, 5.0, 4.25],
-					"constrictions": [1, 3]
+					"points": [[6.1, 0.8], [6.1, 2.8], [6.1, 4.8]],
+					"widths": [3.5, 4.5, 4],
+					"constrictions": [1]
+				},
+				{
+					"id": "c1",
+					"kind": "hand",
+					"points": [[3.9, 7], [3.9, 9], [3.9, 11]],
+					"widths": [3.5, 4.5, 4.25],
+					"constrictions": [1]
 				}
 			],
 			"pins": [

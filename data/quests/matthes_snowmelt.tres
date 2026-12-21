@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "matthes_snowmelt"
+title = "What the Melt Brings"
+giver = "francois_matthes"
+requires = PackedStringArray("hodges_snow_course")
+offered_in = 1
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("Your snow figures are a promise. Come in spring and we will see if the river keeps it.")
+intro = PackedStringArray("In winter you weighed the snow. Now let us watch it leave.", "Stand where the water arrives: the river at Happy Isles, the flood at Mirror Lake, and the meadow by El Capitan.", "A measurement nobody checks against the world is only a number. Go and check it.")
+steps = [{"type": "unlocked", "ability": "melt_round", "fresh": true, "place": "happy_isles", "spot": "HappyIslesSign", "objective": "See the spring water at Happy Isles, Mirror Lake and El Capitan Meadow", "reminder": "Read the river at the Happy Isles sign, the Mirror Lake sign and the Merced sign in El Capitan Meadow.", "done": ["Brown and fast at Happy Isles, brimming at Mirror Lake, and over its banks by the big rock. Precisely as the cores said."]}]
+outro = PackedStringArray("You weighed it and then you watched it. That is the whole of the science.", "The rest is waiting for next winter.")
+again_intro = PackedStringArray("Spring again. Let us see whether your winter cores told the truth.")
+again_outro = PackedStringArray("Each year the river is a little different, and each year the arithmetic holds. I find that a great comfort.")
+again_items = {"dried_apricots": 2}
+reward_items = {"dried_apricots": 2}

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "clark_teach_someone"
+title = "Start Them at the Front"
+giver = "galen_clark"
+requires = PackedStringArray("lost_guardian", "clark_guardian_year")
+offered_in = 8
+unhurried = true
+out_of_season = PackedStringArray("I've a thing to ask you, but it's a fireside thing. Come when it's winter.")
+intro = PackedStringArray("I told you to teach somebody else. Well, somebody has turned up.", "A new volunteer, keen as anything, who thinks looking after a place means arresting people.", "Before you take them out, ask three people who do it well what they wish they'd been told. I'll listen after.")
+steps = [{"type": "talk", "target": "clare_hodges", "objective": "Ask Clare Hodges what a new volunteer should know", "reminder": "Ranger Hodges is at the station in the village.", "done": ["Tell them to say good morning first and mention the rule second. Most people were only lost, not wicked."]}, {"type": "talk", "target": "george_anderson", "objective": "Ask George Anderson what a new volunteer should know", "reminder": "Anderson is at Happy Isles.", "done": ["Tell them nothing they fix stays fixed. If that sinks them, better now than in June."]}, {"type": "talk", "target": "enid_michael", "objective": "Ask Enid Michael what a new volunteer should know", "reminder": "Enid Michael is up on Sentinel Dome.", "done": ["Tell them to learn ten plants by name. You cannot look after a stranger."]}, {"type": "return", "objective": "Bring what you've heard back to Galen Clark", "reminder": "Mr. Clark is by the homestead gate.", "done": ["Good morning first, nothing stays fixed, and ten plants. I'd have been a better Guardian with that on one page."]}]
+outro = PackedStringArray("Write it inside the front cover, where they'll see it before they see anything about me.", "There's a second chair by your camp now. A teacher needs somewhere to put a pupil.")
+reward_items = {"pilot_bread": 2}

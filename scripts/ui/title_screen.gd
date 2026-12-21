@@ -163,6 +163,16 @@ func _ready() -> void:
 	_play_intro()
 	Sound.set_ambience("title")
 	_refresh()
+	_start_smoke_test()
+
+
+## The Build workflow's check of a packaged game (--smoke-test=new|load).
+## It lives on the root, as the title is freed when the world comes up.
+func _start_smoke_test() -> void:
+	var script := "res://scripts/ui/smoke_test.gd"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--smoke-test=") and not get_tree().root.has_node("SmokeTest"):
+			get_tree().root.add_child.call_deferred(load(script).new())
 
 
 ## The season of the game saved last (spring when there is none), so the
@@ -544,7 +554,7 @@ func _start_new() -> void:
 ## Opening.from_title only as the scene really changes, so a title screen
 ## freed mid-way, as tests do, leaves no opening waiting for the next World).
 ## A new game's view slides on toward dusk first, as the opening begins at
-## the end of the day.
+## the end of the day; otherwise the card starts straight away.
 func _start(new_game := false) -> void:
 	if _starting:
 		return
@@ -557,7 +567,8 @@ func _start(new_game := false) -> void:
 		out.tween_property(node, "modulate:a", 0.0, 0.35)
 	if new_game:
 		out.tween_property(self, "_dusk", 0.7, 1.4)
-	await out.finished
+		await out.finished
+	# Continue and Load don't wait for the fade: the wipe closes over it
 	var info := {} if new_game else SaveManager.slot_info(maxi(SaveManager.slot, 1))
 	LoadingCard.go(self, WORLD_SCENE, info, new_game)
 

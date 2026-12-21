@@ -223,6 +223,8 @@ static func protection_chances(wall: V2Wall) -> Array[Dictionary]:
 		if p.kind != &"anchor" and near_line.call(p.pos):
 			out.append({"y": p.pos.y, "kind": "pin" if p.kind == &"pin" else "bolt", "width": -1.0, "id": p.id})
 	for c in wall.cracks:
+		if c.tags.has("hollow"):
+			continue # Gear behind a hollow flake isn't protection.
 		var length := c.length()
 		var t := 0.0
 		while t <= length:

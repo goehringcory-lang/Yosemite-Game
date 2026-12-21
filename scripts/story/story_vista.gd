@@ -478,7 +478,7 @@ func _draw_figure(c: CanvasItem, at: Vector2) -> void:
 	c.draw_arc(p + Vector2(1, -4), 5.0, 0.0, TAU, 16, Color(1.0, 0.95, 0.8, 0.15), 3.0)
 	# the climber: three pixels wide, lit on the sun side
 	c.draw_rect(Rect2(p + Vector2(-1, -8), Vector2(4, 8)), Color("1e1614"))
-	c.draw_rect(Rect2(p + Vector2(0, -7), Vector2(2, 3)), Color("6a8a4a"))
+	c.draw_rect(Rect2(p + Vector2(0, -7), Vector2(2, 3)), PlayerLook.tint("top", "b3362b"))
 	c.draw_rect(Rect2(p + Vector2(0, -4), Vector2(2, 3)), Color("3a4466"))
 	c.draw_rect(Rect2(p + Vector2(0, -9), Vector2(2, 2)), Color("f0c088"))
 	c.draw_rect(Rect2(p + Vector2(-2, -8), Vector2(1, 2)), Color("f0c088"))

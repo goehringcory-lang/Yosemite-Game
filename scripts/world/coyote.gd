@@ -6,8 +6,11 @@ extends Wanderer
 ## you it stops and looks straight back, sizing you up, before it trots on.
 ## Painted on WildlifeSheet.
 
-## Its trot, as frames: a step, the legs passing, the other step, passing.
-const TROT := [0, 1, 2, 1]
+## Pixels of ground its trot and its gallop cover a cycle, and the pace it
+## breaks into a gallop at.
+const TROT_STRIDE := 18.4
+const GALLOP_STRIDE := 54.0
+const GALLOP_SPEED := 60.0
 const LISTEN := 3
 const POUNCE := 4
 const LOOK := 5
@@ -28,7 +31,7 @@ func pouncing() -> bool:
 
 func _draw() -> void:
 	draw_shadow(22.0)
-	var frame: int = TROT[int(steps * 9.0) % TROT.size()]
+	var frame := travel_frame(TROT_STRIDE, GALLOP_STRIDE, GALLOP_SPEED)
 	var lift := 0.0
 	match state:
 		"watch":

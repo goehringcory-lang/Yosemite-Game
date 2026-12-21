@@ -53,6 +53,7 @@ func _ready() -> void:
 	buck.queue_redraw()
 	bounder.state = "leave"
 	bounder.speed = deer.leave_speed
+	bounder.pace = deer.leave_speed
 	bounder.steps = 0.7
 	bounder.facing = 1
 	bounder.queue_redraw()

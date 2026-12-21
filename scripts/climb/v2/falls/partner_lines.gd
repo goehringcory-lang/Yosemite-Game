@@ -41,6 +41,10 @@ const LINES := {
 		"...you happy with that one?",
 		"Hm. You sure about that piece?",
 	],
+	&"tugged": [
+		"The rope drags your {piece} round. Long sling on the next one that's off to the side.",
+		"Your {piece} just shifted. Rope's bending hard through it: sling it long.",
+	],
 	&"crux": [
 		"This is the bit. Breathe, feet first.",
 		"I've got you. Trust your feet.",
@@ -53,6 +57,13 @@ const LINES := {
 		"You're climbing smooth today.",
 		"Nice and steady. That's the way.",
 	],
+	# --- you slipped and caught it: the warning before a fall
+	&"slip": [
+		"Whoa! Nice save. Settle down before the next one.",
+		"That was close! Shake out if you can.",
+		"You're slipping. Find something solid.",
+	],
+	&"past_it": ["That's past it! Keep going.", "New high point!", "That's where you came off. Not this time."],
 	# --- the catch
 	&"caught": ["Got you!", "Gotcha.", "I've got you. Hang there."],
 	&"caught_big": [
@@ -107,6 +118,18 @@ const LINES := {
 		"Wrong hand for that one. Try the other sequence.",
 		"Different hand first next time. It goes, just not like that.",
 	],
+	&"cause_friction": [
+		"Too big a step. Stand up tall first, then reach.",
+		"Your feet skated. Little steps, weight right over your shoes.",
+	],
+	&"cause_loose": [
+		"That one came off in your hand! Pull down on the loose ones, never out.",
+		"Rock! Get right underneath before you trust the big ones.",
+	],
+	&"cause_bridge": [
+		"The bridge went! Fewer, longer steps, and don't stop on it.",
+		"I've got you. Snow bridges only take so much. Get over it quick.",
+	],
 	&"cause_dyno": ["Close! You were short on that throw. Lower hips, then go.", "Almost stuck it. Drive from your legs."],
 	# --- off a boulder, onto the pad
 	&"pad": ["Got you. Brush it, chalk up, go again.", "Onto the pad. Shake it out.", "Good go. I've got your back."],
@@ -140,7 +163,7 @@ const GRADE_LINES := {
 	},
 	&"walked": {
 		&"cam": ["{piece}: it walked a bit deeper. A sling stops that.", "Your {piece} walked in the crack. Extend it next time."],
-		&"nut": ["{piece}: it shifted. The constriction was a hair lower.", "Your {piece} had slid up. Set it with a tug."],
+		&"nut": ["{piece}: it shifted. The constriction was a hair lower.", "Your {piece} had slid up. A long sling keeps the rope off it."],
 		&"other": ["{piece}: it had moved a bit."],
 	},
 	&"tipped": {
@@ -202,6 +225,12 @@ static func pick(key: StringName, rng: RandomNumberGenerator, fill := {}, who :=
 		at = (at + 1) % choices.size()
 	said[key] = used + [at]
 	return _fill(choices[at], fill)
+
+
+## Line number [param i] for [param key] (they go round), or "".
+static func say(key: StringName, i: int, fill := {}) -> String:
+	var options: Array = LINES.get(key, [])
+	return _fill(options[i % options.size()], fill) if not options.is_empty() else ""
 
 
 ## A grade line for [param grade] and piece kind [param kind].

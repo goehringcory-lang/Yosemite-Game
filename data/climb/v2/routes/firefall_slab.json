@@ -1,6 +1,7 @@
 {
 	"route": "firefall_slab",
 	"rock": "apron",
+	"character": "A first taste of friction. Small steps with your weight over your shoes, and your arms hardly work at all.",
 	"pitches": [
 		{
 			"name": "Cabin Row Friction",
@@ -11,11 +12,21 @@
 			"angle": -20,
 			"line": [[4.0, 0.0], [3.5, 9.0], [4.0, 18]],
 			"belay": "ledge",
-			"beta": "Glacier-polished friction with a bolt every ten feet or so. Few holds: the rubber on your shoes is the climbing.",
+			"beta": "Glacier-polished friction with a bolt every ten feet or so. Few holds: the rubber on your shoes is the climbing. Short steps, standing tall.",
 			"bolts": [2.5, 5.5, 8.5, 11.5, 14.5],
 			"runout": 3.5,
 			"rests": [
 				{"y": 9.0, "kind": "stance", "name": "A dished stance"}
+			],
+			"friction": [
+				{"from": 1.2, "to": 17.4, "grip": 1.0}
+			],
+			"moments": [
+				{
+					"y": 10,
+					"name": "Under the Firefall",
+					"say": "On summer nights until 1968, a bonfire's embers were pushed off the cliff above here and fell past in a glowing ribbon."
+				}
 			]
 		},
 		{
@@ -43,6 +54,9 @@
 					"hip": "smear",
 					"read": "Hips out from the rock over the bulge, not in: weight on the smears is what holds you. Left hand twice, palm then edge."
 				}
+			],
+			"friction": [
+				{"from": 1.2, "to": 17.4, "grip": 0.9}
 			]
 		}
 	]

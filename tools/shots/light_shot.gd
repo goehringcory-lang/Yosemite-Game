@@ -17,6 +17,7 @@ extends Node
 ##   SHOT_WIND     0 for still air (default: the wind blows)
 ##   SHOT_FLASH    0..1: also save each hour lit by a lightning stroke this
 ##                 bright, as <name>_<hour>_flash.png
+##   SHOT_GEAR     comma-separated gear to carry (headlamp: worn once it's dark)
 ##   SHOT_CLIP     also save this many frames after each hour's shot, as
 ##                 <name>_<hour>_clip_NNN.png, for a clip of things moving
 ##                 (run with --fixed-fps 30 so each frame is a 30th of a second)
@@ -40,6 +41,8 @@ func _ready() -> void:
 	GameClock.season = int(_env("SHOT_SEASON", "1"))
 	GameClock.day = int(_env("SHOT_DAY", "20"))
 	GameClock.paused = true
+	for gear in OS.get_environment("SHOT_GEAR").split(",", false):
+		Gear.add(gear)
 	var hours := _env("SHOT_HOURS", "12").split(",", false)
 	GameClock.minutes = roundi(float(hours[0]) * 60.0)
 	var forced := {}

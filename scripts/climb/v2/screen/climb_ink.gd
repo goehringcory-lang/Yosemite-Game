@@ -82,9 +82,9 @@ static var _key_colon: RegEx
 ## Keys already in brackets stay as they are.
 static func bracket(hint: String) -> String:
 	if _key_words == null:
-		_key_words = RegEx.create_from_string("(?<![A-Za-z\\[/])(Left/Right|Up/Down|R/Space|Space/Esc|Arrows|Space|Shift|Esc|[EZRTV])(?![A-Za-z\\]/'])")
+		_key_words = RegEx.create_from_string("(?<![A-Za-z\\[/])(Left/Right|Up/Down|R/Space|Space/Esc|Arrows|Space|Shift|Esc|LB|X(?= move)|B(?= to square)|[EZRTV])(?![A-Za-z\\]/'])")
 		_key_colon = RegEx.create_from_string("\\]: ")
-	var out := _key_words.sub(hint.replace("↑↓", "Up/Down"), "[$1]", true)
+	var out := _key_words.sub(hint.replace("↑↓", "Up/Down").replace("Left stick", "[L stick]").replace("Right stick", "[R stick]").replace("Stick leans", "[Stick] leans"), "[$1]", true)
 	return _key_colon.sub(out, "] ", true)
 
 

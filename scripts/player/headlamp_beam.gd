@@ -41,7 +41,7 @@ static func cone_texture() -> Texture2D:
 			var a := 0.0
 			if d.x > 0.0 and r < 1.0:
 				var angle := absf(atan2(d.y, d.x))
-				var side := 1.0 - smoothstep(HALF_SPREAD * 0.55, HALF_SPREAD, angle)
+				var side := 1.0 - smoothstep(HALF_SPREAD * 0.2, HALF_SPREAD, angle)
 				# up from the lamp, a pool 0.45-0.7 out, eased off to the end
 				var along := smoothstep(0.04, 0.42, r) * (1.0 - smoothstep(0.5, 1.0, r))
 				along = pow(along, 0.8)

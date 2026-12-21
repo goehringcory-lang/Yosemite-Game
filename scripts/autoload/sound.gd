@@ -55,6 +55,25 @@ const OPEN_HZ := 10000.0
 const SNOW_HZ := 5500.0
 ## Seconds for the cutoff to ease most of the way to a new one.
 const MUFFLE_FADE := 0.4
+## Rooms where people gather, by region id, and what they're there for: the
+## hours it's busy and how loud its voices get (CROWD_HOURS).
+const ROOM_CROWD := {
+	"ahwahnee_dining_room": "dining", "wawona_hotel_dining": "dining", "degnans": "dining",
+	"curry_pavilion": "dining", "tuolumne_lodge": "dining",
+	"village_store_inside": "shop", "curry_store": "shop", "curry_mountain_shop": "shop",
+	"tuolumne_store": "shop", "wawona_store": "shop", "el_portal_market": "shop", "glacier_snack_stand": "shop",
+	"ahwahnee_lobby": "lobby", "ahwahnee_great_lounge": "lobby", "valley_lodge_lobby": "lobby",
+	"wawona_hotel_lobby": "lobby", "yosemite_view_lodge": "lobby", "welcome_center": "lobby",
+	"tuolumne_visitor_center": "lobby", "curry_registration": "lobby",
+}
+## [from hour, to hour, loudness] for each kind of room; quiet outside them.
+const CROWD_HOURS := {
+	"dining": [[7.0, 10.0, 0.8], [10.0, 11.5, 0.2], [11.5, 14.0, 0.85], [14.0, 17.0, 0.2], [17.0, 21.0, 1.0]],
+	"shop": [[9.0, 19.0, 0.55]],
+	"lobby": [[7.0, 9.0, 0.25], [9.0, 17.0, 0.4], [17.0, 22.0, 0.55]],
+}
+## Seconds between plates and cups set down in a dining room at a meal.
+const CLINK_GAP := Vector2(3.0, 9.0)
 ## The day's piece for each season (GameClock.Season order), and the night's.
 const SEASON_MUSIC := ["music_spring", "music_summer", "music_fall", "music_winter"]
 ## Each season's afternoon piece (from AFTERNOON_FROM), so a day isn't one tune.
@@ -115,7 +134,8 @@ const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "sno
 	"call_chickadee": 2, "call_jay": 2, "call_robin": 2, "call_warbler": 2, "call_woodpecker": 2,
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
 	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2,
-	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2}
+	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2,
+	"bear_huff": 2, "deer_snort": 2, "bird_dive": 2, "ball_hit": 3}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).
@@ -128,7 +148,7 @@ const CALL_VOICES := 3
 ## people's footsteps, a pack string's hooves and bell. Busy, the newest
 ## sound waits its turn (it's dropped).
 const NEAR_VOICES := 5
-const BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high", "amb_room"]
+const BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high", "amb_room", "amb_murmur"]
 ## Beds of the world outside (on the Outdoors bus); the rest are the room's.
 const OUTDOOR_BEDS := ["amb_day", "amb_night", "amb_wind", "amb_rain", "amb_high"]
 ## Seconds for a bed to fade most of the way to its new level, and slower
@@ -437,6 +457,10 @@ func bed_targets() -> Dictionary:
 			targets.amb_day = 0.4 * day * (1.0 - 0.8 * exposed)
 			targets.amb_night = 0.4 * (1.0 - day) * (1.0 - 0.6 * exposed)
 			targets.amb_wind = 0.55 + 0.4 * exposed
+			var falling: float = screen.rain() if screen and screen.has_method("rain") else 0.0
+			if falling > 0.0:
+				targets.amb_rain = 0.35 + 0.5 * falling
+				targets.amb_day *= 1.0 - 0.8 * falling
 		"world":
 			_world_targets(targets)
 	return targets
@@ -473,6 +497,17 @@ func _world_targets(targets: Dictionary) -> void:
 			targets[bed] *= through
 		targets.amb_rain = (0.6 if room == "cabin" else 0.25) * rain
 		targets.amb_room = ROOM_TONE[room]
+		targets.amb_murmur = crowd_level(region.region_id)
+
+
+## How loud the voices are in [param region_id] now, 0 to 1 (ROOM_CROWD):
+## by the hour, and thinner in winter. 0 where people don't gather.
+static func crowd_level(region_id: String) -> float:
+	var hour := GameClock.hour + GameClock.minute / 60.0
+	for span: Array in CROWD_HOURS.get(ROOM_CROWD.get(region_id, ""), []):
+		if hour >= float(span[0]) and hour < float(span[1]):
+			return float(span[2]) * (0.6 if GameClock.season == GameClock.Season.WINTER else 1.0)
+	return 0.0
 
 
 ## The kind of room [param region] is, for how the outside is heard from it:
@@ -1037,6 +1072,11 @@ func _update_room(delta: float) -> void:
 	var room := room_kind(world.region if world else null)
 	if room == "":
 		_room_wait = 4.0
+		return
+	var id: String = world.region.region_id
+	if ROOM_CROWD.get(id, "") == "dining" and crowd_level(id) >= 0.5:
+		_room_wait = randf_range(CLINK_GAP.x, CLINK_GAP.y)
+		play("camp_clink", randf_range(-4.0, 0.0), 0.1)
 		return
 	var gap: Vector2 = ROOM_GAP[room]
 	_room_wait = randf_range(gap.x, gap.y)

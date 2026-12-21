@@ -2,50 +2,59 @@ class_name Bear
 extends Wanderer
 ## A black bear out wandering (Bears), or a cub at its mother's heels.
 
-## The sprites (tools/npcgen/bear_art.gd): a row per coat, four 40x28 frames
-## of a grown bear (two steps, nose down, looking at you), two 24x28 frames
-## of a cub, then two more of the bear (legs passing, rooting) and the cub's
-## passing step.
+## The sprites (tools/wildlife/animals): a row per coat (Bears.COATS). First
+## the grown bear: eight frames of its walk, four rooting with its nose down,
+## one looking at you, two with its nose up, testing the air, and the four of
+## its lope. Then a cub: eight walking, one nose down, four loping.
 const SHEET := preload("res://assets/sprites/bears.png")
-const FRAME := Vector2(40, 28)
-const CUB_FRAME := Vector2(24, 28)
-## Its walk, as frames: a step, the legs passing, the other step, passing
-## (4 is the bear's passing frame; a cub's is its own third).
-const WALK := [0, 4, 1, 4]
-const CUB_WALK := [0, 2, 1, 2]
-## Nose down, it roots about: shoving its nose along every so long.
-const ROOT_EVERY := 1.3
-const ROOT_TIME := 0.45
-
+const FRAME := Vector2(52, 36)
+const ROOT := 8
+const LOOK := 12
+const SNIFF := 13
+const LOPE := 15
+const CUB_WALK := 19
+const CUB_NOSE := 27
+const CUB_LOPE := 28
+const WALK_FRAMES := 8
+const LOPE_FRAMES := 4
+## Pixels of ground a cycle of each gait covers.
+const STRIDE := 13.8
+const LOPE_STRIDE := 44.0
+const CUB_STRIDE := 9.7
+const CUB_LOPE_STRIDE := 30.0
+## Faster than this, it lopes.
+const LOPE_SPEED := 46.0
+## Nose down, it roots about: shoving its nose along, pulling at the ground
+## with a paw. Watching you, it lifts its nose to get your scent.
+const ROOT_FRAMES := [0, 0, 1, 1, 3, 2, 1, 3]
+const SNIFF_EVERY := 2.6
+const SNIFF_TIME := 0.9
 
 
 func _init() -> void:
 	super()
 	eye_color = Color(1.0, 0.72, 0.4) # amber
 
+
 func _draw() -> void:
-	var step := int(steps * 8.0) % WALK.size()
-	draw_shadow(14.0 if young else 26.0)
-	if young:
-		var cub: int = CUB_WALK[step]
-		if state == "forage" or state == "watch":
-			cub = 2
-		draw_frame(SHEET, Rect2(_cub_x(cub), coat * FRAME.y, CUB_FRAME.x, CUB_FRAME.y))
-		return
-	var frame: int = WALK[step]
+	draw_shadow(16.0 if young else 30.0)
+	var frame := 0
 	if state == "forage":
-		frame = 5 if fmod(age, ROOT_EVERY) < ROOT_TIME else 2
+		frame = CUB_NOSE if young else ROOT + int(ROOT_FRAMES[int(age * 3.0) % ROOT_FRAMES.size()])
 	elif state == "watch":
-		frame = 3
-	# the body rises a pixel as the legs pass under it
-	draw_frame(SHEET, Rect2(_bear_x(frame), coat * FRAME.y, FRAME.x, FRAME.y), 1.0 if frame == 4 else 0.0)
+		if young:
+			frame = CUB_WALK + 2
+		elif fmod(age, SNIFF_EVERY) < SNIFF_TIME:
+			frame = SNIFF + int(age * 6.0) % 2
+		else:
+			frame = LOOK
+	elif pace > LOPE_SPEED:
+		frame = (CUB_LOPE if young else LOPE) + stride_frame(CUB_LOPE_STRIDE if young else LOPE_STRIDE, LOPE_FRAMES)
+	else:
+		frame = CUB_WALK + stride_frame(CUB_STRIDE, WALK_FRAMES) if young else stride_frame(STRIDE, WALK_FRAMES)
+	draw_frame(SHEET, cell(frame, coat))
 
 
-## Where bear frame [param frame] starts on the sheet (4 and 5 come after
-## the cub's first two).
-static func _bear_x(frame: int) -> float:
-	return frame * FRAME.x if frame < 4 else FRAME.x * 4 + CUB_FRAME.x * 2 + (frame - 4) * FRAME.x
-
-
-static func _cub_x(frame: int) -> float:
-	return FRAME.x * 4 + frame * CUB_FRAME.x if frame < 2 else FRAME.x * 6 + CUB_FRAME.x * 2
+## Frame [param frame] of row [param row] on the sheet.
+static func cell(frame: int, row: int) -> Rect2:
+	return Rect2(Vector2(frame, row) * FRAME, FRAME)

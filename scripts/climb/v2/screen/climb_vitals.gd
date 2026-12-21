@@ -48,7 +48,8 @@ static func card_size() -> Vector2:
 
 
 func shown() -> bool:
-	return not off and session != null and session.phase in PHASES
+	# The systems let go of the session as the climb is put away.
+	return not off and session != null and session.sys.effort.session != null and session.phase in PHASES
 
 
 func _process(delta: float) -> void:
@@ -81,7 +82,7 @@ func gas_share() -> float:
 
 
 func _draw() -> void:
-	if session == null:
+	if not shown():
 		return
 	ClimbInk.draw_card(self, Rect2(Vector2.ZERO, size))
 	var row := UiText.px(ROW_H)

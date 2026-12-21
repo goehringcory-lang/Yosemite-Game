@@ -41,7 +41,7 @@ const BSIZE := Vector2i(48, 56)
 ## (PlayerLook.climb_colors, taken up by _wear).
 const DEFAULT_COLORS := {
 	"skin": Color("d6bd88"), "skin_shade": Color("b0925f"), "hat": Color("7e531c"),
-	"shirt": Color("5c8f3c"), "pants": Color("2d3050"), "hair": Color("6b4829"), "hat_kind": "brim",
+	"shirt": Color("b3362b"), "pants": Color("2d3050"), "hair": Color("6b4829"), "hat_kind": "brim",
 }
 static var SKIN: Color = DEFAULT_COLORS.skin
 static var SKIN_LIT: Color = DEFAULT_COLORS.skin

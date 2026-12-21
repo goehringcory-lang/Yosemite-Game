@@ -1,6 +1,7 @@
 {
 	"route": "swan_slab",
 	"rock": "polished",
+	"character": "Polished slab with the rope above you. The place to learn that good footwork beats strong arms.",
 	"pitches": [
 		{
 			"name": "Swan Slab",
@@ -34,6 +35,9 @@
 					"hip": "high_step",
 					"read": "The wave is all feet: step high with the left, rock your hips over it, then the right hand finds the edge above."
 				}
+			],
+			"friction": [
+				{"from": 1.2, "to": 13.4, "grip": 0.9}
 			]
 		}
 	]

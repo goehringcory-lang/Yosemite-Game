@@ -19,6 +19,14 @@ const CUES := {
 	"miss": [0.0, 0.4, 0.1],
 	"clip": [0.3, 0.0, 0.06],
 	"top": [0.6, 0.5, 0.4],
+	# picking holds on the wall: a tick for each hold or hip step you try, a
+	# shiver for one you'd barely stay on, a click when the hips turn it solid,
+	# a dull knock when it can't go, and the hand landing
+	"aim": [0.14, 0.0, 0.03],
+	"barely": [0.3, 0.12, 0.12],
+	"solid": [0.2, 0.18, 0.05],
+	"refuse": [0.0, 0.3, 0.07],
+	"latch": [0.2, 0.3, 0.07],
 	"bite": [0.7, 0.3, 0.15],
 	"landed": [0.4, 0.5, 0.3],
 	"gust": [0.35, 0.0, 0.25],

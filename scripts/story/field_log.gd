@@ -294,10 +294,10 @@ func icon(id: String) -> Texture2D:
 		atlas.region = Rect2(int(id.trim_prefix("butterfly_")) * 32, Critters.SHEET_BIRD_ROWS * Critters.FRAME.y + 2, 16, 16)
 	elif id == "black_bear":
 		atlas.atlas = Bear.SHEET
-		atlas.region = Rect2(0, 0, Bear.FRAME.x, Bear.FRAME.y)
+		atlas.region = Bear.cell(0, 0)
 	elif id == "mule_deer":
 		atlas.atlas = MuleDeer.SHEET
-		atlas.region = Rect2(MuleDeer.FRAME.x * 3, MuleDeer.FRAME.y * 2, MuleDeer.FRAME.x, MuleDeer.FRAME.y)
+		atlas.region = MuleDeer.cell(MuleDeer.LOOK, 2)
 	else:
 		var item := ItemDB.get_item(id)
 		return item.icon if item else null

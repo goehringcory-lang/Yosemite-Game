@@ -1,15 +1,16 @@
 class_name GreatGrayOwl
 extends Wanderer
 ## A great gray owl (Owls). Wandering or leaving, it glides low over the
-## grass with slow beats of its broad wings (seen from above); foraging, it
+## grass with slow beats of its broad wings; foraging, it
 ## has dropped onto a vole and sits in the grass, turning its face about to
 ## listen; watching, it looks at you. Painted on WildlifeSheet.
 
 const SIT := 0
 const LISTEN := 1
-const WINGS_UP := 2
-const WINGS_DOWN := 3
 const PLUNGE := 4
+const BLINK := 5
+## Wingbeats a second: slow and deep.
+const BEATS := 1.3
 ## How high it flies over the grass.
 const FLY_HEIGHT := 12.0
 ## How long the drop onto a vole shows.
@@ -39,7 +40,7 @@ func _draw() -> void:
 	if flying():
 		# a soft shadow on the grass under it, the owl a little above
 		draw_rect(Rect2(-9, -3, 18, 3), Color(0, 0, 0, 0.12))
-		var frame := WINGS_UP if int(age * 2.2) % 2 == 0 else WINGS_DOWN
+		var frame := WildlifeSheet.CYCLE + int(age * BEATS * WildlifeSheet.FLY_FRAMES) % WildlifeSheet.FLY_FRAMES
 		WildlifeSheet.draw(self, "great_gray_owl", frame, Vector2(0, -FLY_HEIGHT + 16.0), facing)
 		return
 	draw_shadow(14.0)
@@ -49,4 +50,6 @@ func _draw() -> void:
 			frame = PLUNGE
 		elif fmod(_in_state, 2.4) > 1.2:
 			frame = LISTEN
+	if frame == SIT and fmod(age, 3.7) < 0.16:
+		frame = BLINK
 	WildlifeSheet.draw(self, "great_gray_owl", frame, Vector2.ZERO, facing)

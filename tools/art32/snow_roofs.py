@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import glob
 import os
+import sys
 import zlib
 
 import numpy as np
@@ -47,7 +48,20 @@ NOT_ROOFS = ["sign", "board", "peak", "dome", "mount", "crest", "point", "spire"
 MIN_W, MIN_H = 20, 18
 
 
+def painted(path: str) -> bool:
+    """True for the buildings tools/art32/buildings32 paints, which come with
+    their own snowy roofs (and need none of the older passes)."""
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "buildings32")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    from specs import HOUSES
+    rel = os.path.relpath(os.path.abspath(path), os.path.join(ROOT, SPRITES)).replace(os.sep, "/")
+    return rel[:-4] in HOUSES
+
+
 def capped(path: str) -> bool:
+    if painted(path):
+        return False
     rel = os.path.relpath(path, os.path.join(ROOT, SPRITES)).replace(os.sep, "/")
     parts = rel.split("/")
     if len(parts) != 2 or parts[0] not in DIRS:

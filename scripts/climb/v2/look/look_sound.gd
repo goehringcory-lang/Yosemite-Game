@@ -42,11 +42,20 @@ var _gust_wait := 6.0
 var _pitch_ready := true
 var _fall_delay := 0.0
 var _fall_pops := 0
+var _pop_times: Array[float] = []
+var _session: ClimbSession
+var _beat_wait := 0.0
 var _scheduled: Array[Dictionary] = []
 
 
 ## Starts listening to [param bus].
 func listen(bus: ClimbEvents, session: ClimbSession) -> void:
+	_session = session
+	bus.near_slip.connect(func(_cause: String, _hand: StringName) -> void:
+		_play_or_schedule(ClimberMotion.SLIP_AFTER if sync_fall_timing else 0.0, "climb2_skate", 0.0, 1.1))
+	bus.pulled_up.connect(func(_id: String) -> void:
+		for i in 4:
+			_play_or_schedule(0.08 + 0.3 * i, "climb2_rope_pull", -3.0, 0.92 + 0.05 * i))
 	bus.climb_started.connect(func(_route_id: String) -> void:
 		_pitch_ready = false
 		_scheduled.clear())
@@ -54,6 +63,7 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 		_pitch_ready = true
 		_scheduled.clear())
 	bus.move_committed.connect(func(m: V2Move) -> void: _touch(session, m))
+	bus.move_refused.connect(func(_id: String, _why: String) -> void: play("climb_move", -9.0, 0.6))
 	bus.rope_pulled.connect(func(arms: int, needed: int) -> void:
 		play("climb2_rope_pull", -2.0, 0.9 + 0.2 * clampf(float(arms) / maxf(needed, 1), 0.0, 1.0)))
 	bus.clipped.connect(func(_id: String, back: bool) -> void:
@@ -65,15 +75,26 @@ func listen(bus: ClimbEvents, session: ClimbSession) -> void:
 	bus.piece_placed.connect(func(id: String) -> void: _placed(session, id))
 	bus.piece_cancelled.connect(func(_item: String) -> void:
 		play("climb2_cam_trigger", -8.0, 0.8))
+	# The rope dragging a piece round in the crack, and working one back out.
+	bus.piece_tugged.connect(func(_id: String) -> void:
+		play("climb2_nut", -7.0, 0.7))
+	bus.piece_taken.connect(func(_id: String, _item: String) -> void:
+		play("climb2_cam_trigger", -3.0, 0.9))
 	bus.piece_popped.connect(func(_id: String) -> void:
 		if sync_fall_timing and _fall_delay > 0.0:
-			var frac := 0.42 if _fall_pops == 0 else minf(0.72 + (_fall_pops - 1) * 0.14, 0.9)
+			var at := _pop_times[_fall_pops] if _fall_pops < _pop_times.size() else _fall_delay * 0.7
 			_fall_pops += 1
-			_schedule(_fall_delay * frac, "climb2_pop", 0.0, 1.0)
+			_schedule(at, "climb2_pop", 0.0, 1.0)
 		else:
 			play("climb2_pop"))
 	bus.fall_started.connect(func(f: V2Fall) -> void:
-		play("climb2_whoosh")
+		# The shoe or the hand going, then the air once you leave the rock.
+		if sync_fall_timing and f != null:
+			play("climb2_skate", -2.0)
+			_schedule(FallClock.peel(f.drop_m), "climb2_whoosh", clampf(-7.0 + 1.5 * f.drop_m, -7.0, 0.0), 1.0)
+		else:
+			play("climb2_whoosh")
+		_pop_times = FallClock.pop_times(f)
 		_fall_delay = LookCamera.fall_catch_delay(f.drop_m) if (sync_fall_timing and f != null) else 0.0
 		_fall_pops = 0
 		_duck = T.DUCK_TIME + _fall_delay)
@@ -162,6 +183,7 @@ func step(delta: float, wind: float, exposure: float) -> void:
 				keep.append(item)
 		_scheduled = keep
 	_duck = maxf(_duck - delta, 0.0)
+	_heartbeat(delta)
 	if pump >= T.BREATH_FROM:
 		_breath_wait -= delta
 		if _breath_wait <= 0.0:
@@ -176,6 +198,26 @@ func step(delta: float, wind: float, exposure: float) -> void:
 		if _gust_wait <= 0.0:
 			play("slack_gust", lerpf(-16.0, -6.0, gusty), randf_range(0.85, 1.1))
 			_gust_wait = lerpf(18.0, 6.0, gusty) * randf_range(0.7, 1.3)
+
+
+## Your heart in your ears when a fall is close (ClimbFalls.dread): quicker
+## and louder the closer it is, and quiet the moment it isn't.
+func _heartbeat(delta: float) -> void:
+	var falls := _session.sys.falls as ClimbFalls if _session and _session.sys else null
+	var dread := falls.dread() if falls else 0.0
+	if dread < 0.25:
+		_beat_wait = 0.0
+		return
+	_beat_wait -= delta
+	if _beat_wait <= 0.0:
+		play("climb2_heartbeat", lerpf(-14.0, -4.0, dread))
+		_beat_wait = beat_seconds(dread)
+
+
+## Seconds between heartbeats at [param dread] (the overlay's dark edge
+## pulses on the same beat).
+static func beat_seconds(dread: float) -> float:
+	return lerpf(0.95, 0.5, clampf(dread, 0.0, 1.0))
 
 
 ## Nailing: the pin's ring is the whole feedback, so each tap's tone has

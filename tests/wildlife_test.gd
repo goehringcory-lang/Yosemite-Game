@@ -33,6 +33,7 @@ func _ready() -> void:
 	await test_owls(world)
 	await test_bobcats(world)
 	await test_smooth_moves(world)
+	test_gaits()
 	await test_coyotes(world)
 	await test_more_animals(world)
 	await test_eyeshine(world)
@@ -238,7 +239,8 @@ func test_habits(world: Node) -> void:
 	check(pecker.state == "arrive" and pecker.then == "cling", "...on the wing, bound for its trunk")
 	var drummed := false
 	var top: float = pecker.pos.y
-	for i in 400:
+	# up to 2.4 s flying in and 18 s on the trunk, so give it 25 s
+	for i in 500:
 		critters._update_bird(pecker, 0.05, here)
 		drummed = drummed or pecker.state == "drum"
 		top = minf(top, pecker.pos.y)
@@ -647,6 +649,60 @@ func test_journal(world: Node) -> void:
 	var row: Array = journal._overview.filter(func(r: Dictionary) -> bool: return r.name == "Animals logged")
 	check(not row.is_empty() and row[0].tab == Journal.Tab.WILDLIFE and row[0].have == 1, "the Journal's Overview counts the animals and opens the Wildlife tab")
 	journal.close()
+
+
+## Every frame the animals are drawn with is painted, one eye to a side view,
+## and their feet go by the ground they cover, not by the clock.
+func test_gaits() -> void:
+	var sheet := WildlifeSheet.sheet().get_image()
+	check(sheet.get_size() == Vector2i(int(WildlifeSheet.CELL.x) * WildlifeSheet.COLUMNS, int(WildlifeSheet.CELL.y) * WildlifeSheet.ROWS.size()),
+		"the wildlife sheet is the size WildlifeSheet says (%s)" % sheet.get_size())
+	var bare: Array[String] = []
+	for id: String in ["bobcat", "coyote", "gray_fox", "bighorn_sheep", "porcupine"]:
+		for i in WildlifeSheet.WALK_FRAMES:
+			if _eyes(sheet, WildlifeSheet.region(id, WildlifeSheet.CYCLE + i)) != 1:
+				bare.append("%s walk %d" % [id, i])
+	for id: String in ["bobcat", "coyote", "gray_fox"]:
+		for i in WildlifeSheet.GALLOP_FRAMES:
+			if _eyes(sheet, WildlifeSheet.region(id, WildlifeSheet.GALLOP + i)) != 1:
+				bare.append("%s gallop %d" % [id, i])
+	for id: String in Critters.BIRDS:
+		for i in WildlifeSheet.FLY_FRAMES:
+			if sheet.get_region(Rect2i(WildlifeSheet.region(id, WildlifeSheet.CYCLE + i))).is_invisible():
+				bare.append("%s wingbeat %d" % [id, i])
+		if sheet.get_region(Rect2i(WildlifeSheet.region(id, Critters.LOOK_UP))).is_invisible():
+			bare.append("%s looking up" % id)
+	var deer := MuleDeer.SHEET.get_image()
+	var bears := Bear.SHEET.get_image()
+	for coat in Deer.LOOKS.size():
+		for i in MuleDeer.FAWN_BOUND + 4:
+			if deer.get_region(Rect2i(MuleDeer.cell(i, coat))).is_invisible():
+				bare.append("deer %d frame %d" % [coat, i])
+	for coat in Bears.COATS.size():
+		for i in Bear.CUB_LOPE + Bear.LOPE_FRAMES:
+			if bears.get_region(Rect2i(Bear.cell(i, coat))).is_invisible():
+				bare.append("bear %d frame %d" % [coat, i])
+	check(bare.is_empty(), "every walk, gallop, wingbeat and look is painted, an eye to a side view (%s)" % ", ".join(bare))
+	var doe := MuleDeer.new()
+	var seen := {}
+	for i in 16:
+		doe.travelled = MuleDeer.STRIDE * (i + 0.5) / 16.0
+		seen[doe.stride_frame(MuleDeer.STRIDE, MuleDeer.WALK_FRAMES)] = true
+	check(seen.size() == MuleDeer.WALK_FRAMES, "one stride of ground takes a deer through all of its walk")
+	doe.steps += 10.0
+	check(doe.stride_frame(MuleDeer.STRIDE, MuleDeer.WALK_FRAMES) == MuleDeer.WALK_FRAMES - 1, "and standing time alone doesn't move its feet")
+	doe.free()
+
+
+## How many eye pixels (EyeShine looks for them) are in [param cell].
+func _eyes(sheet: Image, cell: Rect2) -> int:
+	var count := 0
+	for y in range(int(cell.position.y), int(cell.end.y)):
+		for x in range(int(cell.position.x), int(cell.end.x)):
+			var c := sheet.get_pixel(x, y)
+			if c.a > 0.5 and c.r <= 0.07 and c.g <= 0.06 and c.b <= 0.05:
+				count += 1
+	return count
 
 
 ## Big animals ease up to speed, turn round a little at a time, stop before

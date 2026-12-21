@@ -14,6 +14,8 @@ signal climb_finished(route: RouteData, success: bool)
 
 func _ready() -> void:
 	queue_redraw()
+	if uses_v2(route):
+		ClimbWarm.warm(route)
 
 
 func _draw() -> void:
@@ -114,10 +116,15 @@ func climb(player: Player, top_out := true) -> bool:
 	GameClock.paused = was_paused
 	Perks.note("perfect_cruxes", state.perfect_cruxes)
 	var report: Array[Dictionary] = []
+	var had_medal := Achievements.medal(route.id)
 	if success:
 		Achievements.sent(route, state)
-	if success and QuestLog.record_climb(route.id):
+	var ticked := success and QuestLog.record_climb(route.id)
+	if ticked:
 		report = QuestLog.tick_report(route.id)
+	# a rescue (no top-out) is its own news
+	if top_out:
+		Noticed.after_climb(route, success, state, ticked, had_medal)
 	player.can_act = true
 	climb_finished.emit(route, success)
 	if not report.is_empty():
@@ -154,10 +161,14 @@ func _climb_v2(player: Player, top_out: bool, was_paused: bool) -> bool:
 	if result:
 		Perks.note("perfect_cruxes", result.perfect_cruxes)
 	var report: Array[Dictionary] = []
+	var had_medal := Achievements.medal(route.id)
 	if success and result:
 		Achievements.sent(route, result)
-	if success and QuestLog.record_climb(route.id):
+	var ticked := success and QuestLog.record_climb(route.id)
+	if ticked:
 		report = QuestLog.tick_report(route.id)
+	if top_out:
+		Noticed.after_climb(route, success, result, ticked, had_medal)
 	player.can_act = true
 	climb_finished.emit(route, success)
 	if not report.is_empty():

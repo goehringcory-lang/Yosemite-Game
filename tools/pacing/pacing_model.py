@@ -111,6 +111,7 @@ class Player:
             (self.keepsakes if h.get("keepsake") else self.home).setdefault(h["quest"], []).append(h["id"])
         self.done = []
         self.done_day = {}
+        self.done_year = {}     # quest id -> the year it was last done
         self.active = {}        # quest id -> step index
         self.unlocks = set()
         self.recipes = set()
@@ -257,6 +258,9 @@ class Player:
             if v["food"]:
                 self.food += v["energy"] * v["count"]
                 self.food_in += v["energy"] * v["count"]
+        self.done_year[q["id"]] = t[0]
+        if q["id"] in self.done:
+            return      # come round again: nothing new to hand over
         self.recipes |= set(q["reward_recipes"])
         self.unlocks |= set(q["reward_unlocks"])
         self.done.append(q["id"])
@@ -268,7 +272,10 @@ class Player:
         out = []
         for qid in self.order:
             q = self.quests[qid]
-            if qid in self.active or qid in self.done:
+            if qid in self.active:
+                continue
+            # yearly work comes round again the next year
+            if qid in self.done and not (q.get("yearly") and y > self.done_year[qid]):
                 continue
             if not all(r in self.done for r in q["requires"]):
                 continue
@@ -382,7 +389,8 @@ def run(dump, policy, years=4):
                 s = 0
                 y += 1
         t = (y, s, d)
-        if len(p.done) == len(p.quests) and not skip:
+        yearly = any(q.get("yearly") for q in p.quests.values())
+        if len(p.done) == len(p.quests) and not skip and not yearly:
             break
     return p, rows
 

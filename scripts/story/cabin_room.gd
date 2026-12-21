@@ -38,13 +38,17 @@ const LOG_DARK := Cabin.LOG_DARK
 const LOG_END := Cabin.LOG_END
 const CHINK := Cabin.CHINK
 const GAP := Cabin.GAP
-const FLOOR := Color("ad7642")
-const FLOOR_HI := Color("cf9656")
-const FLOOR_DARK := Color("4a2812")
-## The boards' own tones, honey fir weathered unevenly, picked board by board.
-const BOARDS := [Color("ad7642"), Color("a06a3a"), Color("b8804a"), Color("9a6234")]
+const FLOOR := Color("ad7a48")
+const FLOOR_HI := Color("c69560")
+const FLOOR_DARK := Color("6f4228")
+## The boards' own tones, honey fir weathered a little unevenly, picked board
+## by board. Close to one another, so the floor stays calm under the furniture
+## (the park's rooms are laid the same way: tools/hubs/interiors32).
+const BOARDS := [Color("ad7a48"), Color("a67445"), Color("ad7a48"), Color("9f6e41")]
+## The soft line between two boards.
+const SEAM := Color("835433")
 ## A back-wall log from its sunlit top to its shaded underside.
-const LOG_RAMP := [Color("d6995a"), Color("b47440"), Color("975c31"), Color("7a4524"), Color("5a3018")]
+const LOG_RAMP := [Color("c08a54"), Color("a06a40"), Color("865432"), Color("6c4027"), Color("4f2c1a")]
 ## The log ends at the room's corners: bark, sapwood and the rings.
 const END_BARK := Color("4a2812")
 const END_WOOD := Color("e0b070")
@@ -235,13 +239,11 @@ func _draw_back_wall(r: Rect2) -> void:
 		draw_rect(Rect2(r.position.x, y + h - 2, r.size.x, 2), CHINK if chinked else GAP)
 		if chinked:
 			draw_rect(Rect2(r.position.x, y + h - 1, r.size.x, 1), CHINK.darkened(0.2))
-		# the grain: long dark streaks and a pale check here and there
-		for x in range(int(r.position.x) + (i * 37) % 50, int(r.end.x), 53):
-			draw_rect(Rect2(x, y + 4, 16, 1), LOG_RAMP[3])
-			draw_rect(Rect2(x + 22, y + 6, 9, 1), LOG_RAMP[4])
-			draw_rect(Rect2(x + 8, y + 2, 6, 1), LOG_RAMP[0].lightened(0.1))
+		# the grain: a long streak here and there
+		for x in range(int(r.position.x) + 20 + (i * 67) % 110, int(r.end.x) - 30, 151):
+			draw_rect(Rect2(x, y + 5, 22, 1), LOG_RAMP[3])
 		# a knot now and then
-		for x in range(int(r.position.x) + 30 + (i * 61) % 90, int(r.end.x) - 10, 131):
+		for x in range(int(r.position.x) + 30 + (i * 61) % 90, int(r.end.x) - 10, 197):
 			draw_rect(Rect2(x, y + 4, 4, 3), LOG_RAMP[4])
 			draw_rect(Rect2(x + 1, y + 5, 2, 1), LOG_RAMP[1])
 		if not chinked and i % 2 == 1:
@@ -279,28 +281,23 @@ func _draw_floor(r: Rect2) -> void:
 			var tone: Color = BOARDS[int(n * 997.0) % BOARDS.size()]
 			draw_rect(Rect2(start, y, end - start, 16), tone)
 			# each board rounded by the light: a lit upper edge, a shaded lower
-			draw_rect(Rect2(start, y + 1, end - start, 1), tone.lightened(0.16))
-			draw_rect(Rect2(start, y + 14, end - start, 1), tone.darkened(0.16))
-			# grain lines along the board
-			var gx := start + 6.0 + n * 20.0
-			while gx < end - 14.0:
-				draw_rect(Rect2(gx, y + 5 + int(gx) % 3 * 3, 12 + int(n * 9.0), 1), tone.darkened(0.1))
-				gx += 34.0
-			if n > 0.78 and end - start > 30.0:
+			draw_rect(Rect2(start, y + 1, end - start, 1), tone.lerp(FLOOR_HI, 0.55))
+			draw_rect(Rect2(start, y + 15, end - start, 1), tone.darkened(0.1))
+			# a long streak of grain on every other board
+			if n < 0.5 and end - start > 40.0:
+				draw_rect(Rect2(start + 10.0 + roundf(n * 40.0), y + 6 + int(n * 8.0), 26, 1), tone.darkened(0.1))
+			if n > 0.88 and end - start > 30.0:
 				var kx := start + (end - start) * n * 0.7
-				draw_rect(Rect2(kx, y + 6, 5, 3), FLOOR_DARK.lightened(0.1))
-				draw_rect(Rect2(kx + 1, y + 7, 2, 1), tone.lightened(0.1))
-			# nail heads at the board's ends
-			draw_rect(Rect2(end - 4, y + 4, 1, 1), FLOOR_DARK)
-			draw_rect(Rect2(end - 4, y + 11, 1, 1), FLOOR_DARK)
+				draw_rect(Rect2(roundf(kx), y + 7, 6, 3), tone.darkened(0.14))
+				draw_rect(Rect2(roundf(kx) + 2, y + 8, 2, 1), FLOOR_DARK)
 			if x < r.end.x:
-				draw_rect(Rect2(x, y, 1, 16), FLOOR_DARK)
-				draw_rect(Rect2(x + 1, y, 1, 16), tone.lightened(0.1))
+				draw_rect(Rect2(x, y, 1, 16), SEAM)
+				draw_rect(Rect2(x + 1, y + 1, 1, 14), tone.lerp(FLOOR_HI, 0.55))
 			start = x
 			x += 96.0
 			board += 1
 		# the seam between rows
-		draw_rect(Rect2(r.position.x, y, r.size.x, 1), FLOOR_DARK)
+		draw_rect(Rect2(r.position.x, y, r.size.x, 1), SEAM)
 		y += 16.0
 		row += 1
 	# shade under the back wall

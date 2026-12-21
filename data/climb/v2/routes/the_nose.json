@@ -1,6 +1,7 @@
 {
 	"route": "the_nose",
 	"rock": "elcap",
+	"character": "A journey, not a pitch: jam the Stovelegs, swing for it, sleep on ledges, nail the Great Roof, and keep something in the tank for the last corner.",
 	"pitches": [
 		{
 			"name": "Sickle Ledge",
@@ -37,7 +38,7 @@
 			"line": [[4.0, 0.0], [4.3, 10.0], [4.0, 20]],
 			"belay": "ledge",
 			"fixed_rope": [0.5, 8.0],
-			"beta": "Splitter hand cracks, named for the stove legs Harding's team hammered in as pitons. Bring a lot of #1s and #2s.",
+			"beta": "Splitter hand cracks up blank rock: jam after jam after jam, and nowhere to stand. Bring a lot of #1s and #2s.",
 			"cracks": [
 				{
 					"id": "c0",
@@ -59,6 +60,14 @@
 			],
 			"pins": [
 				{"y": 12.0, "kind": "pin", "tags": ["rusty"]}
+			],
+			"splitter": true,
+			"moments": [
+				{
+					"y": 9,
+					"name": "The Stoveleg Cracks",
+					"say": "Harding's team nailed these with legs sawn off old stoves, because no piton made was wide enough. You get to use your hands."
+				}
 			]
 		},
 		{
@@ -95,7 +104,7 @@
 			"width": 8,
 			"line": [[4.0, 0.0], [3.7, 10.0], [4.0, 20]],
 			"belay": "ledge",
-			"beta": "Chimney behind the Texas Flake, then layback the Boot Flake: a hollow flake as tall as a house, attached at its top.",
+			"beta": "Chimney behind the Texas Flake, then layback the Boot Flake: as tall as a house, and hollow. Clip the last bolt of the old ladder, then run it out to the top.",
 			"sections": [
 				{"from": 0.0, "to": 7.5, "style": "chimney"}
 			],
@@ -114,14 +123,39 @@
 			],
 			"flakes": [
 				{
+					"id": "boot_low",
+					"side": "right",
+					"points": [[4.3, 8], [4.3, 10.5], [4.3, 13]],
+					"widths": [4, 5, 4.5]
+				},
+				{
 					"id": "boot",
 					"side": "right",
-					"points": [[4.3, 8.0], [4.3, 10.75], [4.3, 13.5], [4.3, 16.25], [4.3, 19.0]],
-					"widths": [4.0, 5.0, 4.5, 5.5, 5.0]
+					"tags": ["hollow"],
+					"points": [[4.3, 13.3], [4.3, 16.2], [4.3, 19]],
+					"widths": [4.5, 5.5, 5]
 				}
 			],
 			"pins": [
 				{"y": 7.8, "kind": "pin", "tags": ["rusty"]}
+			],
+			"runout": 7.5,
+			"bolts": [12.9],
+			"rests": [
+				{"y": 12.6, "kind": "stance"},
+				{"y": 16.4, "kind": "jug"}
+			],
+			"moments": [
+				{
+					"y": 1.4,
+					"name": "Behind the Texas Flake",
+					"say": "Back on one wall, feet on the other, in a slot between El Capitan and a slab of it shaped like Texas."
+				},
+				{
+					"y": 12.2,
+					"name": "The Boot Flake",
+					"say": "Knock on it: it's hollow, held on by who knows what. Gear behind it won't hold much. Clip the old bolt, shake out, then go."
+				}
 			]
 		},
 		{
@@ -245,7 +279,7 @@
 			"width": 8,
 			"line": [[4.0, 0.0], [3.7, 9.0], [4.0, 18]],
 			"belay": "ledge",
-			"beta": "A huge flake to layback, then a ledge. After this it's mostly climbing.",
+			"beta": "A huge thin flake, laybacked with the whole Valley under your feet, then a ledge. After this it's mostly climbing.",
 			"flakes": [
 				{
 					"id": "pancake",
@@ -259,6 +293,17 @@
 			],
 			"pins": [
 				{"y": 6.5, "kind": "pin", "tags": ["rusty"]}
+			],
+			"cruxes": [
+				{
+					"id": "pancake",
+					"name": "The Pancake",
+					"from": 4.2,
+					"to": 6.4,
+					"sequence": ["rh", "lh", "rh", "lh"],
+					"hip": "layback",
+					"read": "Feet flat on the wall, arms straight, and walk it. Two thousand feet of air says don't stop."
+				}
 			]
 		},
 		{
@@ -300,6 +345,13 @@
 					"hip": "stem",
 					"aid": true,
 					"read": "Stem the two corners and walk the hands. The last right-hand move is the crux: a press with nothing to pull on."
+				}
+			],
+			"moments": [
+				{
+					"y": 5.4,
+					"name": "Changing Corners",
+					"say": "The last hard pitch, and the hardest. Lynn Hill freed it in 1993, when plenty of people said nobody ever would."
 				}
 			]
 		}

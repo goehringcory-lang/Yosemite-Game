@@ -47,6 +47,7 @@ func _ready() -> void:
 	await test_snow_in_the_village()
 	await test_prints()
 	await test_falls()
+	await test_new_falls()
 	await test_mirror_lake()
 	await test_horsetail()
 	await test_rainbow_and_water()
@@ -204,6 +205,38 @@ func test_prints() -> void:
 	if Seasons.snow_cover() >= Footfall.PRINT_SNOW:
 		check(steps._ground_color("step_dirt").b > 0.9, "steps in the snow kick up powder")
 
+
+
+## Falls that used to be painted on the ground or started in the sky, the
+## rivers' cascades, and winter's ice.
+func test_new_falls() -> void:
+	check(Seasons.fall_ice(WINTER, 14) == 1.0 and Seasons.fall_ice(SPRING, 12) == 0.0 and Seasons.fall_ice(SUMMER, 10) == 0.0, "ice hangs by the falls in winter only")
+	GameClock.season = WINTER
+	GameClock.day = 14
+	check(Seasons.shore_ice("el_capitan_meadow") > 0.5, "and reaches out from the Merced's banks")
+	GameClock.season = SPRING
+	GameClock.day = 26
+	world._enter_region("four_mile_trailhead", "arrival")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var sentinel := _sprite("SentinelFall")
+	check(sentinel != null and sentinel.material is ShaderMaterial and not (sentinel.material as ShaderMaterial).get_shader_parameter("dry"), "Sentinel Fall runs in spring")
+	GameClock.season = SUMMER
+	GameClock.day = 24
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(sentinel != null and (sentinel.material as ShaderMaterial).get_shader_parameter("dry"), "and is dry by late summer")
+	world._enter_region("hetch_hetchy", "arrival")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var wapama := _sprite("WapamaFall")
+	check(wapama != null and float((wapama.material as ShaderMaterial).get_shader_parameter("lip")) > 0.0, "Wapama Falls starts at the rim, not in the sky")
+	world._enter_region("glen_aulin", "arrival")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var cascade := _sprite("WhiteCascade")
+	check(cascade != null and cascade.material is ShaderMaterial and (cascade.material as ShaderMaterial).shader == SeasonalFalls.CASCADE_SHADER, "the White Cascade's water runs")
+	check(cascade != null and float((cascade.material as ShaderMaterial).get_shader_parameter("flow")) >= 0.3, "and never stops")
 
 
 func test_falls() -> void:

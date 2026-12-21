@@ -475,6 +475,8 @@ ALSO: list[str] = []
 
 
 def wanted(path: str) -> bool:
+    if S.painted(path):
+        return False
     if any(path.replace(os.sep, "/").endswith(a) for a in ALSO):
         return True
     return S.capped(path) and not any(k in os.path.basename(path) for k in SKIP)

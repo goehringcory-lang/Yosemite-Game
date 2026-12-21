@@ -163,6 +163,11 @@
 [ext_resource type="Texture2D" uid="uid://dayy87rdcgq3p" path="res://assets/sprites/trail_signs/curry_village__ApronSign.png" id="ts2"]
 [ext_resource type="Texture2D" uid="uid://caqrys6io1c2a" path="res://assets/sprites/trail_signs/curry_village__GateSign.png" id="ts3"]
 [ext_resource type="Texture2D" uid="uid://bqc0tywf3y52h" path="res://assets/sprites/trail_signs/curry_village__LedgeTrailSign.png" id="ts4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/curry/registration_glow.png" id="glow_registration"]
+[ext_resource type="Texture2D" path="res://assets/sprites/curry/store_glow.png" id="glow_store"]
+[ext_resource type="Texture2D" path="res://assets/sprites/curry/mountain_shop_glow.png" id="glow_mountain_shop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/curry/cabin_a_glow.png" id="glow_cabin_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/curry/cabin_b_glow.png" id="glow_cabin_b"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_252no"]
 size = Vector2(164, 46.08)
@@ -8943,3 +8948,52 @@ position = Vector2(2880, 1280)
 script = ExtResource("8_2v3uh")
 effect = "fireflies"
 area = Vector2(576, 640)
+
+[node name="RegistrationWindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(1016, 1056)
+texture = ExtResource("glow_registration")
+centered = false
+script = ExtResource("159_j4y0l")
+
+[node name="CurryStoreWindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(1740, 1068)
+texture = ExtResource("glow_store")
+centered = false
+script = ExtResource("159_j4y0l")
+
+[node name="MountainShopWindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(2044, 1052)
+texture = ExtResource("glow_mountain_shop")
+centered = false
+script = ExtResource("159_j4y0l")
+
+[node name="Cabin82_27WindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(2598, 880)
+texture = ExtResource("glow_cabin_a")
+centered = false
+script = ExtResource("159_j4y0l")
+
+[node name="Cabin4_34WindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(102, 1104)
+texture = ExtResource("glow_cabin_a")
+centered = false
+script = ExtResource("159_j4y0l")
+
+[node name="Cabin88_28WindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(2790, 912)
+texture = ExtResource("glow_cabin_a")
+centered = false
+script = ExtResource("159_j4y0l")
+
+[node name="Cabin5_28WindowGlow" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(134, 912)
+texture = ExtResource("glow_cabin_b")
+centered = false
+script = ExtResource("159_j4y0l")
