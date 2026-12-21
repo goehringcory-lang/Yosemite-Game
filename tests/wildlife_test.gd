@@ -238,7 +238,8 @@ func test_habits(world: Node) -> void:
 	check(pecker.state == "arrive" and pecker.then == "cling", "...on the wing, bound for its trunk")
 	var drummed := false
 	var top: float = pecker.pos.y
-	for i in 400:
+	# up to 2.4 s flying in and 18 s on the trunk, so give it 25 s
+	for i in 500:
 		critters._update_bird(pecker, 0.05, here)
 		drummed = drummed or pecker.state == "drum"
 		top = minf(top, pecker.pos.y)
