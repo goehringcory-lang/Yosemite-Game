@@ -306,6 +306,34 @@ sun_light={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+sky_top={
+"type": "vec3",
+"value": Vector3(0.34, 0.58, 0.74)
+}
+sky_mid={
+"type": "vec3",
+"value": Vector3(0.48, 0.69, 0.81)
+}
+sky_low={
+"type": "vec3",
+"value": Vector3(0.7, 0.82, 0.86)
+}
+sky_side={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sky_undo={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+sky_look={
+"type": "vec4",
+"value": Vector4(0, 0.3, 0, 0)
+}
+sky_drift={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
 
 [valley]
 

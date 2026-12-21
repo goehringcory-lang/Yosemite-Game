@@ -28,6 +28,9 @@ var _mat: ShaderMaterial
 var _show: ShaderMaterial
 var _viewport: SubViewport
 var _cells: ColorRect
+## Each sky pane (OutdoorSky) in the tree -> its cut-out in the picture: the
+## clouds' shadows fall on the land, not on the sky.
+var _cuts := {}
 
 
 func _ready() -> void:
@@ -105,9 +108,38 @@ func _process(delta: float) -> void:
 		_viewport.size = cells
 		_cells.size = Vector2(cells)
 	_mat.set_shader_parameter("origin", corner)
+	_cut_sky(corner, center.x)
 	if view != _view:
 		_view = view
 		queue_redraw()
+
+
+## Cuts the sky over the cliffs out of the picture, whose first cell is at
+## [param corner], with the camera's middle at [param camera_x].
+func _cut_sky(corner: Vector2, camera_x: float) -> void:
+	for pane in _cuts.keys():
+		if not is_instance_valid(pane) or not pane.is_inside_tree():
+			(_cuts[pane] as Sprite2D).queue_free()
+			_cuts.erase(pane)
+	for pane: OutdoorSky.Pane in OutdoorSky.panes(get_tree()):
+		var cut: Sprite2D = _cuts.get(pane)
+		if cut == null:
+			cut = Sprite2D.new()
+			cut.centered = false
+			cut.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var mat := ShaderMaterial.new()
+			mat.shader = OutdoorSky.SHADER
+			mat.set_shader_parameter("mask_only", true)
+			mat.set_shader_parameter("sky_rows", pane.rows)
+			mat.set_shader_parameter("drop", pane.drop)
+			cut.material = mat
+			_viewport.add_child(cut)
+			_cuts[pane] = cut
+		cut.visible = (pane.get_parent() as Sprite2D).is_visible_in_tree()
+		cut.texture = pane.texture
+		cut.offset = pane.offset
+		cut.scale = pane.global_scale / 2.0
+		cut.position = (pane.global_position + Vector2(pane.slid(camera_x), 0) - corner) / 2.0
 
 
 func _draw() -> void:
