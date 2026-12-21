@@ -77,17 +77,34 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 		_aim_id = ""
 		_refresh_fixtures())
 	bus.fall_caught.connect(func(f: V2Fall) -> void:
-		camera.fall_caught(f.drop_m, LookCamera.fall_catch_delay(f.drop_m))
+		var held := session.piece(f.caught_by) if f.caught_by != "" else null
+		camera.fall_caught(f.drop_m, LookCamera.fall_catch_delay(f.drop_m), held.pos if held else null)
 		_refresh_fixtures())
+	bus.hip_changed.connect(func(_hip: Vector2) -> void: camera.attend())
+	bus.rested.connect(func(kind: StringName) -> void:
+		if kind in [&"stance", &"ledge"] and session.pose:
+			camera.rested(session.pose.hip.y))
 	for event: StringName in [&"clipped", &"unclipped", &"rope_pulled", &"piece_placed", &"piece_popped", &"piece_cleaned", &"hand_swapped"]:
 		bus.connect(event, func(_a: Variant = null, _b: Variant = null) -> void: _refresh_fixtures())
 	bus.special_started.connect(func(_kind: StringName) -> void:
 		_special_zone = _resolve_special_zone())
 
 
-## Nudges ReadPhase vertical pan (+dir scans up toward the anchor, -dir down).
-func nudge_read_pan(dir: float) -> void:
-	camera.nudge_read_pan(dir, session.wall if session else null)
+## Scans along the pitch by hand (+1 up toward the anchor, -1 down, 0 when
+## the key is let go) while reading it or looking from the wall.
+func scan(dir: float) -> void:
+	camera.scan(dir)
+
+
+## Pulls back to look up the pitch (+1) or down it (-1) from the wall; 0
+## comes back to the climber.
+func look_toward(dir: float) -> void:
+	camera.look_toward(dir)
+
+
+## True while the player is looking along the pitch from the wall.
+func looking() -> bool:
+	return camera.looking()
 
 
 ## The wall spot (metres, y up) under screen point [param screen_pos].
@@ -136,17 +153,23 @@ func hour() -> float:
 ## How exposed you are, 0 (at the foot) to 1 (EXPOSED_M up): the beds turn
 ## to wind, the valley sinks away.
 func exposure() -> float:
+	return _exposure_at(session.pose.hip.y if session and session.pose else 0.0)
+
+
+## The same for [param y] metres up this pitch.
+func _exposure_at(y: float) -> float:
 	if session == null or session.route == null:
 		return 0.0
 	var route_m := float(session.route.total_height_ft()) * 0.3048
 	var pitches := maxi(1, session.sys.wall.pitch_count(session.route) if session.sys.wall else 1)
 	var below := route_m * float(session.pitch) / pitches
-	var hip := session.pose.hip.y if session.pose else 0.0
-	return clampf((below + maxf(hip, 0.0)) / minf(T.EXPOSED_M, maxf(route_m, 30.0)), 0.0, 1.0)
+	return clampf((below + maxf(y, 0.0)) / minf(T.EXPOSED_M, maxf(route_m, 30.0)), 0.0, 1.0)
 
 
 ## A new pitch: paint it, jump the camera to it, light it.
 func show_wall(wall: V2Wall) -> void:
+	# The cut to a new pitch: the old view fades over it.
+	LookDissolve.over(world, T.DISSOLVE_TIME)
 	paint = LookWallPaint.paint(wall, session.seed if session else 0)
 	var rect: Rect2 = paint.rect
 	wall_sprite.texture = ImageTexture.create_from_image(paint.height)
@@ -178,11 +201,21 @@ func frame(delta: float) -> void:
 		_refresh_fixtures()
 	camera.reduce_motion = reduce_motion
 	camera.screen_shake = screen_shake
-	camera.step(delta, session, _aim, _special_zone)
+	if is_inside_tree():
+		camera.pixel = 1.0 / maxf(get_viewport().get_final_transform().get_scale().x, 1.0)
+	camera.step(delta, session, _aim, _special_zone, _drawn_hip())
 	_apply_camera()
 	_light()
-	backdrop.frame(delta, hour(), exposure())
+	# The valley sinks as the view climbs, so a pan or a fall has depth too.
+	backdrop.frame(delta, hour(), _exposure_at(camera.focus.y))
 	sound.step(delta, session.mods.wind if session.mods else 0.0, exposure())
+
+
+## Where the climber's hips are drawn right now (mid-fall, not where the fall
+## ends), or null when the climber beside us can't say.
+func _drawn_hip() -> Variant:
+	var climber := world.get_node_or_null("Climber") as ClimberArt
+	return climber.motion.hip if climber and climber.motion.target else null
 
 
 func _apply_camera() -> void:
@@ -302,6 +335,8 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 
 func _on_aim_changed(hold_id: String) -> void:
 	_aim_id = hold_id
+	if hold_id != "":
+		camera.attend()
 	var h := session.wall.hold(hold_id) if session.wall and hold_id != "" else null
 	_aim = h.pos if h else null
 	_refresh_fixtures()

@@ -33,6 +33,7 @@ func _ready() -> void:
 	await test_screen_and_purity()
 	test_paint_time()
 	ClimbSystems.pins.clear()
+	await test_live_views()
 	print("\nOK: %d failure(s)" % failures)
 	get_tree().quit(failures)
 
@@ -127,12 +128,22 @@ func test_camera() -> void:
 	var cam := LookCamera.new()
 	cam.snap_to(w, s.pose.hip)
 	cam.phase_changed(&"read")
-	check(cam.zoom == T.ZOOM_WIDE and cam.focus.y > 15.0, "reading starts wide at the top of the pitch (y %.1f)" % cam.focus.y)
-	var top := cam.focus.y
-	_run(cam, s, T.READ_HOLD * 0.5)
-	check(absf(cam.focus.y - top) < 0.3, "it holds on the top a moment")
-	_run(cam, s, 12.0)
-	check(cam.focus.y < top - 8.0, "then pans down the pitch (y %.1f)" % cam.focus.y)
+	var foot := cam.focus.y
+	check(cam.zoom == T.ZOOM_WIDE and _on_screen(cam, s.pose.hip), "reading starts wide, on you at the foot of the pitch (y %.1f)" % foot)
+	_run(cam, s, T.READ_START_HOLD * 0.5)
+	check(absf(cam.focus.y - foot) < 0.3, "it holds there a moment")
+	_run(cam, s, 4.0)
+	check(_on_screen(cam, w.top), "then runs up the line to the anchor (y %.1f)" % cam.focus.y)
+	_run(cam, s, 8.0)
+	check(absf(cam.focus.y - foot) < 0.1, "and comes back to you (y %.1f)" % cam.focus.y)
+	cam.scan(1.0)
+	cam.scan(0.0)
+	_run(cam, s, 1.5)
+	check(absf(cam.focus.y - foot - T.SCAN_STEP) < 0.1, "a tap scans up a step (y %.1f)" % cam.focus.y)
+	cam.scan(1.0)
+	_run(cam, s, 5.0)
+	cam.scan(0.0)
+	check(_on_screen(cam, w.top), "holding it glides to the anchor")
 	cam.phase_changed(&"climb")
 	_run(cam, s, 4.0)
 	check(cam.zoom == T.ZOOM_CLOSE, "climbing comes back to the close stop")
@@ -142,24 +153,59 @@ func test_camera() -> void:
 	check(cam.focus.distance_to(rest) < 0.02, "a small hip shift stays inside the dead zone")
 	s.pose.hip = Vector2(3, 6)
 	_run(cam, s, 4.0)
-	check(absf(cam.focus.y - (6.0 + T.CLIMB_LIFT - T.DEAD_ZONE.y)) < 0.1, "climbing higher, the view follows the hips (y %.2f)" % cam.focus.y)
+	check(absf(cam.focus.y - (6.0 + T.CLIMB_LIFT)) < 0.1, "climbing higher, the view follows the hips (y %.2f)" % cam.focus.y)
+	var above := cam.to_wall(Vector2(480, 0)).y - 6.0
+	var below := 6.0 - cam.to_wall(Vector2(480, 540)).y
+	check(above > below + 1.5, "more of the rock ahead shows than the rock behind (%.1f m up, %.1f m down)" % [above, below])
+	# A move starts and stops gently: no frame jumps to full speed.
+	s.pose.hip = Vector2(3, 7)
+	var was := cam.focus.y
+	var speed := 0.0
+	var jerk := 0.0
+	for i in 120:
+		cam.step(1.0 / 60.0, s)
+		var now := (cam.focus.y - was) * 60.0
+		jerk = maxf(jerk, absf(now - speed))
+		speed = now
+		was = cam.focus.y
+	check(jerk < 0.7, "following a move, the view eases in as well as out (%.2f m/s in a frame)" % jerk)
+	s.pose.hip = Vector2(3, 6)
+	_run(cam, s, 4.0)
 	var before := cam.focus
 	_run(cam, s, 3.0, Vector2(4.5, 7.5))
 	var lead := cam.focus - before
 	check(lead.x > 0.2 and lead.y > 0.2 and lead.length() <= T.LEAD_MAX + 0.05, "aiming leads the view toward the hold (%.2f, %.2f)" % [lead.x, lead.y])
 	var t := cam.world_transform()
 	check(t.origin == t.origin.round(), "the world sits on whole pixels")
+	cam.pixel = 0.5
+	t = cam.world_transform()
+	check((t.origin * 2.0) == (t.origin * 2.0).round(), "or on whole window pixels where the window has more")
+	cam.pixel = 1.0
+	# Looking along the pitch from the wall.
+	cam.look_toward(1.0)
+	_run(cam, s, 3.0)
+	check(cam.zoom == T.ZOOM_WIDE and cam.focus.y > 6.0 + T.LOOK_AHEAD - 0.1 and _on_screen(cam, s.pose.hip), "looking up pulls back to plan, with you still in view (y %.1f)" % cam.focus.y)
+	cam.look_toward(-1.0)
+	_run(cam, s, 3.0)
+	check(cam.focus.y < 9.0 and _on_screen(cam, s.pose.hip), "looking down shows the drop (y %.1f)" % cam.focus.y)
+	cam.look_toward(0.0)
+	_run(cam, s, 3.0)
+	check(cam.zoom == T.ZOOM_CLOSE and cam.focus.distance_to(before) < 0.1, "letting go comes back to the climber")
+	# A rest on a stance breathes out once, and a new aim ends it.
+	cam.rested(6.0)
+	_run(cam, s, 1.5)
+	check(cam.zoom < 0.7, "a good rest lets the view breathe out (zoom %.2f)" % cam.zoom)
+	cam.attend()
+	_run(cam, s, 3.0)
+	cam.rested(6.0)
+	_run(cam, s, 1.0)
+	check(cam.zoom == T.ZOOM_CLOSE, "once a stance, and climbing on brings it back")
 	cam.fall_caught(3.0)
 	cam.step(0.02, s, null)
 	check(absf(cam.offset.y) > 1.0, "a caught fall shakes the view (%.1f px)" % cam.offset.y)
 	_run(cam, s, 1.0)
 	check(cam.offset == Vector2.ZERO, "the shake dies away")
-	cam.reduce_motion = true
-	cam.fall_caught(5.0)
-	cam.move_committed()
-	cam.step(0.02, s, Vector2(5, 8))
-	check(cam.offset == Vector2.ZERO, "reduce motion: no shake, no settle")
-	cam.reduce_motion = false
+	test_calm_camera(w)
 	# Clamps: the left edge of the view never runs past the painted rock.
 	s.pose.hip = Vector2(-20, 6)
 	_run(cam, s, 6.0)
@@ -168,13 +214,92 @@ func test_camera() -> void:
 	s.pose.hip = Vector2(3, -5)
 	_run(cam, s, 6.0)
 	check(cam.to_wall(Vector2(480, 540)).y >= w.start.y - T.MARGIN_BELOW - 0.05, "nor under the foot of the pitch")
+	s.pose.hip = Vector2(3, 27)
+	cam.phase_changed(&"belay")
+	_run(cam, s, T.BELAY_HOLD * 0.8)
+	check(cam.zoom == T.ZOOM_CLOSE, "the belay stays close on the anchor for a moment")
+	_run(cam, s, 5.0)
+	check(cam.zoom == T.ZOOM_WIDE and cam.to_wall(Vector2(480, 540)).y < 14.0 and _on_screen(cam, s.pose.hip), "then pulls back to show the pitch under you")
 	cam.phase_changed(&"result")
+	s.result.success = true
 	_run(cam, s, 8.0)
-	check(cam.zoom == T.ZOOM_WIDE, "topping out pulls back to see the pitch")
-	cam.phase_changed(&"fall")
-	s.pose.hip = Vector2(3, 10)
-	_run(cam, s, 1.5)
-	check(cam.focus.y < 10.0, "a fall is framed below the climber (y %.2f)" % cam.focus.y)
+	check(cam.zoom == T.ZOOM_WIDE and _on_screen(cam, w.top), "topping out pulls back to see the pitch")
+	s.pose.hip = Vector2(3, 5)
+	s.result.success = false
+	_run(cam, s, 8.0)
+	check(_on_screen(cam, s.pose.hip), "backing off, it stays with you")
+	test_fall_camera(w)
+
+
+## True if wall spot [param at] is on screen, clear of the edges.
+func _on_screen(cam: LookCamera, at: Vector2) -> bool:
+	var p := cam.world_transform() * ClimberView.px(at)
+	return Rect2(20, 20, 920, 490).has_point(p)
+
+
+## Camera moves off: the view stays with the climber and nothing else moves it.
+func test_calm_camera(w: V2Wall) -> void:
+	var s := _session(w)
+	var cam := LookCamera.new()
+	cam.reduce_motion = true
+	cam.snap_to(w, s.pose.hip)
+	cam.phase_changed(&"read")
+	var foot := cam.focus.y
+	_run(cam, s, 4.0)
+	check(absf(cam.focus.y - foot) < 0.01, "camera moves off: reading the pitch doesn't pan by itself")
+	cam.phase_changed(&"climb")
+	s.pose.hip = Vector2(3, 8)
+	_run(cam, s, 5.0)
+	var at := cam.focus
+	cam.rested(8.0)
+	cam.fall_caught(5.0)
+	cam.move_committed()
+	cam.step(0.02, s, Vector2(5, 10))
+	check(cam.offset == Vector2.ZERO, "camera moves off: no shake, no settle")
+	_run(cam, s, 1.0, Vector2(5, 10))
+	check(cam.focus.distance_to(at) < 0.01 and cam.zoom == T.ZOOM_CLOSE, "nor any lean or pull back")
+	cam.phase_changed(&"belay")
+	_run(cam, s, 5.0)
+	check(cam.zoom == T.ZOOM_CLOSE, "nor a pull back at the belay")
+
+
+## A long fall, played the way ClimberMotion draws it.
+func test_fall_camera(w: V2Wall) -> void:
+	for calm: bool in [false, true]:
+		var s := _session(w)
+		var cam := LookCamera.new()
+		cam.reduce_motion = calm
+		cam.snap_to(w, Vector2(3, 20))
+		s.pose.hip = Vector2(3, 20)
+		cam.phase_changed(&"climb")
+		_run(cam, s, 4.0)
+		var from := cam.focus.y
+		var drop := 9.0
+		var held := Vector2(3, 15.5)
+		var delay := LookCamera.fall_catch_delay(drop)
+		s.pose.hip = Vector2(3, 20 - drop)
+		cam.phase_changed(&"fall")
+		cam.fall_caught(drop, delay, held)
+		var seen := true
+		var lowest := INF
+		var early := 0.0
+		var age := 0.0
+		while age < 4.0:
+			var air := clampf((age - 0.12) / (delay - 0.12), 0.0, 1.0)
+			var body := Vector2(3, 20.0 - drop * air * air)
+			cam.step(1.0 / 60.0, s, null, Rect2(), body)
+			seen = seen and _on_screen(cam, body)
+			lowest = minf(lowest, cam.focus.y)
+			if age < 0.15:
+				early = from - cam.focus.y
+			age += 1.0 / 60.0
+		var tag := " (camera moves off)" if calm else ""
+		check(seen, "falling %d m, the climber never leaves the view%s" % [drop, tag])
+		check(_on_screen(cam, s.pose.hip) and _on_screen(cam, held), "it settles on you and the piece that held" + tag)
+		check(cam.zoom == T.ZOOM_CLOSE, "and stays close" + tag)
+		if not calm:
+			check(early < 0.3, "the view hangs back as you come off (%.2f m)" % early)
+			check(lowest < cam.focus.y - 0.4, "and runs on past the catch (%.2f m)" % (cam.focus.y - lowest))
 
 
 func test_light() -> void:
@@ -285,3 +410,82 @@ func test_paint_time() -> void:
 	var ms := Time.get_ticks_msec() - t0
 	print("      a 40 m pitch paints in %d ms" % ms)
 	check(ms < 6000, "a 40 m pitch paints in reasonable time (%d ms)" % ms)
+
+
+## The real screen on a real route: the look key, a fall that plays, and the
+## view from the top.
+func test_live_views() -> void:
+	var route := load("res://data/routes/nutcracker.tres") as RouteData
+	ClimbV2LeaderBot.kit_up(route)
+	var screen: ClimbScreenV2 = load("res://scenes/climb/climb_screen_v2.tscn").instantiate()
+	screen.setup(route, 1, ClimbV2LeaderBot.day_for(route, true))
+	screen.auto_close = false
+	screen.show_bookends = true
+	add_child(screen)
+	var look := screen.look as ClimbLookLive
+	look.sound.mute = true
+	screen._start_from_route_card()
+	var bot := ClimbV2LeaderBot.new(screen.director)
+	for i in 400:
+		if screen.session.phase == &"climb" and screen.session.pose.hip.y > 8.0:
+			break
+		bot.step()
+	var frames := func(n: int) -> void:
+		for i in n:
+			screen._process(1.0 / 60.0)
+			(screen.climber as ClimberArt)._step(1.0 / 60.0)
+	frames.call(240)
+	var key := InputEventKey.new()
+	key.physical_keycode = Settings.key_for("camera")
+	key.keycode = key.physical_keycode
+	key.pressed = true
+	var hand_aim: String = screen.director.current.aimed
+	screen._unhandled_input(key)
+	frames.call(120)
+	check(look.looking() and look.camera.zoom == T.ZOOM_WIDE, "holding the camera key pulls back to look up the pitch")
+	var up := InputEventKey.new()
+	up.physical_keycode = KEY_UP
+	up.keycode = KEY_UP
+	up.pressed = true
+	screen._unhandled_input(up)
+	check(screen.director.current.aimed == hand_aim, "the arrows scan while you look, and don't aim")
+	key.pressed = false
+	screen._unhandled_input(key)
+	frames.call(180)
+	check(not look.looking() and look.camera.zoom == T.ZOOM_CLOSE, "letting go comes back in")
+	var motion := (screen.climber as ClimberArt).motion
+	var from := motion.hip.y
+	var fall := screen.director.take_fall()
+	check(absf(motion.hip.y - from) < 0.2, "a fall of %.1f m starts where you came off, and plays from there" % fall.drop_m)
+	var seen := true
+	for i in 240:
+		frames.call(1)
+		var at := screen.world.transform * ClimberView.px(motion.hip)
+		seen = seen and at.y > 20.0 and at.y < 510.0
+	check(seen and absf(motion.hip.y - fall.settle_pos.y) < 0.2, "the view keeps you in it all the way down")
+	screen.director.finish(true)
+	var top := screen._summit_picture
+	check(top != null and top._people, "the top shows the real view, with the two of you on the rock")
+	if top:
+		var began := top.camera_at(0.0)
+		var ends := top.camera_at(60.0)
+		check(ends.y > began.y, "and the view tilts up from you to the country")
+		top.moving = false
+		check(top.camera_at(0.0) == ends, "or stands still with Camera moves off")
+	screen.queue_free()
+	await get_tree().process_frame
+	for id: String in DirAccess.get_directories_at(VistaPicture.DIR):
+		if not id.begins_with("topout_"):
+			continue
+		var climb := load("res://data/routes/%s.tres" % id.trim_prefix("topout_")) as RouteData
+		if not ClimbSummitView.has_view(climb):
+			continue
+		var view := ClimbSummitView.new()
+		view.setup(climb, 10.0, 1, {})
+		var shown := VistaPicture.size_of(view._pic.meta) * view._zoom()
+		var inside := true
+		for at: float in [0.0, 2.0, 4.0, 60.0]:
+			var cam := view.camera_at(at)
+			inside = inside and cam.x <= 0.0 and cam.y <= 0.0 and cam.x + shown.x >= 479.9 and cam.y + shown.y >= 269.9
+		check(inside and view._people, "%s: rock to stand on, and no edge of the picture shows" % climb.id)
+		view.free()

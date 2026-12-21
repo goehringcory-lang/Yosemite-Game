@@ -8,29 +8,67 @@ extends RefCounted
 ## on these (it eases between them); 0.5 shows the whole pitch to read it.
 const ZOOM_CLOSE := 1.0
 const ZOOM_WIDE := 0.5
-## Where the camera looks while climbing: this far above the hips...
-const CLIMB_LIFT := 0.9
+## Where the camera looks while climbing: this far above the hips, so there
+## is more rock to come on screen than rock behind you...
+const CLIMB_LIFT := 1.3
 ## ...plus this share of the way toward the aimed hold, at most LEAD_MAX.
 const LEAD_SHARE := 0.35
 const LEAD_MAX := 1.2
-## The hips can drift this far (half-width, half-height) before the frame follows.
+## The hips can drift this far (half-width, half-height) before the frame
+## moves; then it glides to frame them afresh.
 const DEAD_ZONE := Vector2(0.2, 0.3)
-## Ease rates (1/s; higher = faster) per phase, x then y.
-const RATE_CLIMB := Vector2(3.0, 4.0)
+## How quickly the view gets where it's going (1/s; higher = quicker). The
+## view is on a spring, so it starts as gently as it stops.
+const RATE_CLIMB := 7.5
 const RATE_LEAD := 5.0
-const RATE_WORK := Vector2(3.0, 3.0)
-const RATE_FALL := Vector2(8.0, 8.0)
-const RATE_BELAY := Vector2(1.5, 1.5)
-const RATE_RESULT := Vector2(1.0, 1.0)
-const RATE_ZOOM := 2.0
-## Reading the pitch: the pan starts at the top anchor and comes down at
-## this speed (m/s) to the start; any input ends it (the director goes to climb).
-const READ_PAN_SPEED := 4.5
-## Seconds the read view holds at the top before panning down.
-const READ_HOLD := 1.2
-## A fall: the camera tracks this far below the climber...
+const RATE_WORK := 5.0
+const RATE_READ := 6.0
+const RATE_LOOK := 5.0
+const RATE_BELAY := 2.2
+const RATE_RESULT := 1.6
+const RATE_ZOOM := 4.5
+const RATE_ZOOM_SLOW := 2.2
+## The place it heads for is softened too, at this many times its rate.
+const SOFTEN := 1.4
+## With Camera moves off everything runs at this share of its rate.
+const CALM_RATE := 0.6
+## Reading the pitch: a moment on you, a glide up the line to the anchor at
+## about READ_SPEED (m/s), a moment there, and back down.
+const READ_START_HOLD := 0.7
+const READ_TOP_HOLD := 1.1
+const READ_SPEED := 5.0
+const READ_MIN_TIME := 1.3
+const READ_MAX_TIME := 3.5
+## Scanning by hand: metres for a tap, then metres a second while held.
+const SCAN_STEP := 1.5
+const SCAN_SPEED := 7.0
+const SCAN_AFTER := 0.2
+## Looking up (or down) from the wall: the view centres this far off the hips.
+const LOOK_AHEAD := 6.0
+## The belay: a moment close in on the anchor, then back to show the whole
+## pitch under you, centred this far below the hips.
+const BELAY_HOLD := 1.0
+const BELAY_DROP := 5.0
+## A rest on a good stance lets the view breathe out for this long, once for
+## every REST_EVERY metres of climbing.
+const REST_TIME := 3.5
+const REST_EVERY := 4.0
+## A fall: the view hangs back this long, picking up from RATE_FALL_START to
+## RATE_FALL as the climber drops away...
+const FALL_HANG := 0.35
+const RATE_FALL_START := 2.0
+const RATE_FALL := 10.0
+## ...looking this far below them, never letting them further than FALL_KEEP
+## from the middle of the screen...
 const FALL_BIAS := 1.0
-## ...and the catch shakes (vertical only) by min(SHAKE_MAX, SHAKE_BASE +
+const FALL_KEEP := 3.4
+## ...runs on past the catch (m/s for each metre dropped, at most)...
+const CATCH_PUSH := 0.8
+const CATCH_PUSH_MAX := 4.0
+## ...then, this long after, settles on you and the piece that held.
+const FALL_SETTLE := 0.7
+const RATE_FALL_SETTLE := 3.0
+## The catch shakes (vertical only) by min(SHAKE_MAX, SHAKE_BASE +
 ## SHAKE_PER_M x drop) pixels, dying away over SHAKE_TIME.
 const SHAKE_BASE := 3.0
 const SHAKE_PER_M := 2.0
@@ -39,6 +77,8 @@ const SHAKE_TIME := 0.25
 ## A committed move settles the view down a touch (pixels, seconds).
 const SETTLE_PX := 2.5
 const SETTLE_TIME := 0.12
+## One pitch dissolves into the next over this many seconds.
+const DISSOLVE_TIME := 0.6
 ## At most this much sky (m) shows past each side of the wall's painted rock.
 const SIDE_SKY := 1.5
 ## Where the climber sits across the screen (0 left .. 1 right), so the
