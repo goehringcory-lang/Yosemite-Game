@@ -24,6 +24,10 @@ extends Node
 ## can go easy for that try (the fishing meter runs slower and its green is
 ## wider), with rewards the same.
 ##
+## A "situational" lesson (climbing) has no order: the activity calls
+## [method focus] with the step that fits the moment ("" for none), the steps
+## done are kept in the save, and it never times out or counts tries.
+##
 ## Lessons whose activity is out in the world rather than on its own screen
 ## ("where": "hud") sit under the clock where the first day's card does, and
 ## wait while that card is up.
@@ -97,12 +101,21 @@ const LESSONS := {
 		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
 			"note": "It goes off indoors and at dawn"},
 	]},
-	"climb_v2": {"title": "Climbing", "where": "top", "stat": "", "veteran": 0, "y": 14.0, "steps": [
-		{"id": "aim", "kb": "[WASD] Pick a hold, [Space] to move", "pad": "[Stick] Pick a hold, [X] to move"},
-		{"id": "hips", "kb": "Hold [Shift]+[WASD] to shift hips", "pad": "Hold [B]+[Stick] to shift hips"},
-		{"id": "swap", "kb": "[Z] Swap which hand moves next", "pad": "[LB] Swap which hand moves next"},
-		{"id": "pro", "kb": "[R] Clip rope or [T] place gear", "pad": "[RB] Clip rope or [Back] place gear"},
-		{"id": "rest", "kb": "[V] Shake out or [E] eat to recover", "pad": "[Y] Shake out or [A] eat to recover"},
+	# Situational: the climbing screen says which step fits what's on the rock
+	# (focus), a step stays done from one climb to the next, and nothing times
+	# out, so it takes as many climbs as it takes.
+	"climb_read": {"title": "Climbing", "where": "top", "stat": "", "veteran": 0, "y": 14.0, "situational": true, "steps": [
+		{"id": "pick", "kb": "[Arrows] Try a hold. You choose each one", "pad": "[Stick] Try a hold. You choose each one"},
+		{"id": "take", "kb": "White ring is solid. [Space] takes it", "pad": "White ring is solid. [X] takes it",
+			"note": "Amber is shaky. Red won't go from here"},
+		{"id": "hips", "kb": "Amber: [Shift]+[Arrows] move your hips", "pad": "Amber: [B]+[Stick] move your hips",
+			"note": "Look for the ring to turn white"},
+		{"id": "swap", "kb": "Red: try another hold, or [Z] swaps hands", "pad": "Red: try another hold, or [LB] swaps hands"},
+		{"id": "clip", "kb": "[R] Clip the bolt while it's in reach", "pad": "[RB] Clip the bolt while it's in reach",
+			"note": "Each clip shortens your next fall"},
+		{"id": "gear", "kb": "[T] Place gear in the crack", "pad": "[Back] Place gear in the crack",
+			"note": "Only your gear stops a fall here"},
+		{"id": "rest", "kb": "[V] Shake out here before you go on", "pad": "[Y] Shake out here before you go on"},
 	]},
 }
 ## Seconds a step stays on the card before it moves on by itself.
@@ -128,10 +141,14 @@ var tries: Dictionary = {}
 ## Lessons put back by [method replay]: their veteran counter is ignored, so
 ## they teach again even to someone who has done the thing a hundred times.
 var replayed: PackedStringArray = PackedStringArray()
+## Steps done so far of each situational lesson (ids), kept in the save.
+var kept: Dictionary = {}
 
 ## The lesson under way ("" for none), and the steps of it done.
 var _lesson := ""
 var _done: PackedStringArray = PackedStringArray()
+## The step a situational lesson's activity asked for.
+var _focus := ""
 ## The step showing green, and how long it stays.
 var _finishing := ""
 var _finish_left := 0.0
@@ -161,6 +178,7 @@ func start_new_game() -> void:
 	learned = PackedStringArray()
 	tries = {}
 	replayed = PackedStringArray()
+	kept = {}
 	_end()
 
 
@@ -179,7 +197,8 @@ func begin(id: String) -> bool:
 		learn(id) # an old save: you've done this a few times already
 		return false
 	_lesson = id
-	_done = PackedStringArray()
+	_done = PackedStringArray(kept.get(id, []))
+	_focus = ""
 	_finishing = ""
 	_on_card = ""
 	_step_time = 0.0
@@ -193,6 +212,21 @@ func begin(id: String) -> bool:
 ## ending the lesson; false brings it back.
 func wait(on := true) -> void:
 	_waiting = on
+
+
+## Puts step [param step_id] of situational lesson [param id] on the card
+## ("" clears it). A step already done shows nothing.
+func focus(id: String, step_id: String) -> void:
+	if _lesson == id:
+		_focus = step_id
+
+
+## True if step [param step_id] of lesson [param id] has been done.
+func has_done(id: String, step_id: String) -> bool:
+	if knows(id):
+		return true
+	var done: Array = Array(_done) if _lesson == id else kept.get(id, [])
+	return done.has(step_id)
 
 
 ## True once lesson [param id] is learned.
@@ -226,6 +260,8 @@ func did(id: String, step_id: String) -> void:
 	if not steps.any(func(s: Dictionary) -> bool: return s.id == step_id):
 		return
 	_done.append(step_id)
+	if _situational(id):
+		kept[id] = Array(_done)
 	var showing := _visible()
 	if showing and (step_id == _on_card or _all_done()):
 		# the line on the card turns green; the last one says "Got it!"
@@ -244,6 +280,7 @@ func learn(id: String) -> void:
 		return
 	learned.append(id)
 	tries.erase(id)
+	kept.erase(id)
 	replayed.erase(id)
 	learned_one.emit(id)
 
@@ -262,7 +299,7 @@ func skip() -> void:
 func stop(id: String) -> void:
 	if _lesson != id:
 		return
-	if not knows(id):
+	if not knows(id) and not _situational(id):
 		tries[id] = int(tries.get(id, 0)) + 1
 		if int(tries[id]) >= MAX_TRIES:
 			learn(id)
@@ -277,6 +314,7 @@ func replay() -> void:
 	learned = PackedStringArray()
 	tries = {}
 	replayed = PackedStringArray(LESSONS.keys())
+	kept = {}
 	_end()
 
 
@@ -291,6 +329,10 @@ func _learned_now() -> void:
 		_end()
 
 
+func _situational(id: String) -> bool:
+	return bool(LESSONS.get(id, {}).get("situational", false))
+
+
 func _all_done() -> bool:
 	for s: Dictionary in LESSONS[_lesson].steps:
 		if not _done.has(s.id):
@@ -301,6 +343,7 @@ func _all_done() -> bool:
 func _end() -> void:
 	_lesson = ""
 	_done = PackedStringArray()
+	_focus = ""
 	_finishing = ""
 	_on_card = ""
 	_skip_held = 0.0
@@ -313,6 +356,8 @@ func _end() -> void:
 func _next_step() -> String:
 	if _lesson == "":
 		return ""
+	if _situational(_lesson):
+		return "" if _done.has(_focus) else _focus
 	for s: Dictionary in LESSONS[_lesson].steps:
 		if not _done.has(s.id):
 			return s.id
@@ -391,7 +436,7 @@ func _process(delta: float) -> void:
 			_step_time = 0.0
 		if up and _on_card != "":
 			_step_time += delta
-			if _step_time >= STEP_TIMEOUT:
+			if _step_time >= STEP_TIMEOUT and not _situational(_lesson):
 				did(_lesson, _on_card) # it moves on by itself
 				return
 	# hold [Tab] to put it away
@@ -519,12 +564,13 @@ func _draw_ring() -> void:
 
 
 func save_data() -> Dictionary:
-	return {"learned": Array(learned), "tries": tries, "replayed": Array(replayed)}
+	return {"learned": Array(learned), "tries": tries, "replayed": Array(replayed), "kept": kept}
 
 
 func load_data(data: Dictionary) -> void:
 	learned = PackedStringArray(data.get("learned", []))
 	replayed = PackedStringArray(data.get("replayed", []))
+	kept = (data.get("kept", {}) as Dictionary).duplicate(true)
 	tries = {}
 	var saved: Dictionary = data.get("tries", {})
 	for key in saved:
