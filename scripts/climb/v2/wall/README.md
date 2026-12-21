@@ -70,6 +70,8 @@ line, for roofs and traverses), with:
   and the rock. A dyno's last hold is tagged `dyno`.
 - `jams`: true when the crux is climbed in a crack: every hold is a jam in it.
 - `min_hold`: the smallest a laid-out crux hold may be (size 0..1).
+- `exit`: false leaves out the jug above the crux, where it would let you
+  reach straight past the next one.
 - `holds`: authored holds instead of the laid-out ones.
 
 The crux zone's data is the crux system's format (cruxes/CRUXES.md, "Wall

@@ -39,6 +39,8 @@ func _ready() -> void:
 		test_partner_loan()
 		test_ripped_gear_comes_back()
 		test_never_left_in_space()
+		test_mantel_cannot_be_skipped()
+		test_late_start()
 	test_routes()
 	Settings.runout_fear = saved_fear
 	Gear.start_new_game()
@@ -150,3 +152,26 @@ func test_never_left_in_space() -> void:
 	check(s.sys.body.reachable(&"lh").is_empty() and s.sys.body.reachable(&"rh").is_empty(), "out in space nothing is in reach")
 	director._back_to_rock()
 	check(not s.sys.body.reachable(&"lh").is_empty() or not s.sys.body.reachable(&"rh").is_empty(), "the partner lowers you to rock you can climb")
+
+
+func test_mantel_cannot_be_skipped() -> void:
+	var route := load("res://data/routes/midnight_lightning.tres") as RouteData
+	var wall := RouteWall.build(route, 0)
+	var kept: Array[V2Hold] = []
+	for h in wall.holds:
+		if not h.id.begins_with("mantel_") or h.id == "mantel_exit":
+			kept.append(h)
+	wall.holds = kept
+	check(not WallCheck.search(wall, Callable(), false).has("path"), "there is no way up Midnight Lightning that skips the mantel")
+
+
+## The late-start rule runs on the new climbing's clock, not the old one's.
+func test_late_start() -> void:
+	var saved: Variant = ClimbV2.force
+	ClimbV2.force = true
+	var route := load("res://data/routes/nutcracker.tres") as RouteData
+	var takes := WallPlan.estimate_minutes(route)
+	var bedtime := GameClock.PASS_OUT_HOUR * 60
+	check(takes > 4 * 60 and takes < 8 * 60, "the Nutcracker is budgeted a few hours (%d min)" % takes)
+	check(ClimbState.starts_too_late(route, bedtime - takes + 30) and not ClimbState.starts_too_late(route, bedtime - takes - 30), "a start that would still be on the wall at 2 AM is refused")
+	ClimbV2.force = saved

@@ -23,7 +23,7 @@
 					"read": "Right hand to the bottom of the chalked bolt, drop the left knee to reach up with the left."
 				},
 				{
-					"id": "swing",
+					"exit": false, "id": "swing",
 					"name": "The swing",
 					"from": 3.0,
 					"to": 3.9,
