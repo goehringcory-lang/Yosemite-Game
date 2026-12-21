@@ -56,7 +56,7 @@ and station code.
 
 The outdoor areas (all but Tuolumne Meadows) have their ground painted again
 natively by `tools/art32/ground32/` and their parked cars by
-`tools/art32/cars32.py`; see the README's "native 32px finish". The ground
+`tools/art32/vehicles32/paint.py`; see the README's "native 32px finish". The ground
 uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
 with in-between steps, so a meadow or a river reads as one calm surface.
 

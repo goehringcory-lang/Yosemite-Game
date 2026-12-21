@@ -201,7 +201,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Bicycle1" unique_id=1925791957]
 texture = ExtResource("10_x0vw4")
-offset = Vector2(0, -13)
+offset = Vector2(0, -17)
 
 [node name="Collision" type="CollisionShape2D" parent="Bicycle1" unique_id=576327926]
 position = Vector2(0, -3)

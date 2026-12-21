@@ -102,7 +102,7 @@ func _place_features_badger() -> void:
 	# The chairlifts, laid from the top terminal (the sprite's foot, up the
 	# hill to the south) back down toward the lodge. NOTE: the shipped scene
 	# re-lays them by hand as a terminal, towers and an overhead rope
-	# (tools/art32/badger_lifts.py; EagleTerminal/EagleTower1-3 and the
+	# (tools/art32/vehicles32/lift.py; EagleTerminal/EagleTower1-3 and the
 	# rope on EagleLift's Sprite); a rebuild from here brings back the old
 	# single-sprite lifts, so redo that by hand after one.
 	decor("EagleLift", BP + "lift_line.png", foot(66, 58), Vector2(16, 8))

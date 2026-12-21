@@ -1885,7 +1885,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BikeRack" unique_id=1978662972]
 texture = ExtResource("27_sjua2")
-offset = Vector2(0, -20)
+offset = Vector2(0, -22)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BikeRack" unique_id=1999064878]
 position = Vector2(0, -5)
@@ -1945,7 +1945,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/BikeRackStore" unique_id=793305067]
 texture = ExtResource("27_sjua2")
-offset = Vector2(0, -20)
+offset = Vector2(0, -22)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/BikeRackStore" unique_id=1429356728]
 position = Vector2(0, -5)
