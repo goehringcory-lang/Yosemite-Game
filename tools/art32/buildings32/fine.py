@@ -175,6 +175,9 @@ class Canvas:
         under = (T._LUT[self.A].astype(np.float32) * T.NIGHT).astype(np.int16)
         lit = g[..., 3] > 0
         g[lit, :3] = np.clip(g[lit, :3] - under[lit, :3], 0, 255)
+        p = np.pad(lit, 1)                          # 1px of shade inside the frame
+        rim = lit & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+        g[rim, :3] = g[rim, :3] * 3 // 4
         return g.astype(np.uint8)
 
     def snow_picture(self) -> np.ndarray:
