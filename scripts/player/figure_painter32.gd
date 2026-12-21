@@ -21,6 +21,8 @@ const FH := 48
 const LAST := FW - 1
 enum Facing { DOWN, UP, LEFT, RIGHT }
 
+## PersonPass.RAMPS starts with five skin ramps of six tones.
+const SKIN_TONES := 30
 const BLUSH := Color("e8786c")
 const LIP := Color("a04a44")
 const MOUTH := Color("5e1420")
@@ -102,7 +104,7 @@ func _sheet(look: Dictionary) -> Image:
 
 func _read(look: Dictionary) -> void:
 	_look = look
-	_skin = _natural(look.get("skin", "e0ac7e"))
+	_skin = _natural(look.get("skin", "e0ac7e"), true)
 	var hair := _col(look.get("hair", "4a3020"))
 	# auburn keeps the livelier match, or it would settle on brown
 	_hair = _base(hair) if hair.h < 0.06 and hair.s > 0.6 and hair.v > 0.4 else _natural(hair)
@@ -128,28 +130,32 @@ static func _base(v: Variant) -> int:
 	if maxf(c.r, maxf(c.g, c.b)) < 0.18 and c.s < 0.6:
 		return near(Color("1e1824"))
 	var i := PersonPass.index_of(c)
+	if i < SKIN_TONES:
+		i = near(c, true)
 	return PersonPass._start[i] + clampi(PersonPass._step[i], 1, PersonPass._len[i] - 2)
 
 
 ## The same for skin and hair, matched to the color as given: PersonPass's
 ## livelier match is meant for cloth, and would turn fair skin tan.
-static func _natural(v: Variant) -> int:
+static func _natural(v: Variant, skin := false) -> int:
 	var c := _col(v)
 	if maxf(c.r, maxf(c.g, c.b)) < 0.18 and c.s < 0.6:
 		return near(Color("1e1824"))
-	var i := near(c)
+	var i := near(c, not skin)
 	return PersonPass._start[i] + clampi(PersonPass._step[i], 1, PersonPass._len[i] - 2)
 
 
-## The palette index truly nearest [param c] (Lab), kept once found.
-static func near(c: Color) -> int:
-	var key := c.to_rgba32()
+## The palette index truly nearest [param c] (Lab), kept once found;
+## [param cloth] leaves out the skin ramps, so cream trousers and sandy hair
+## don't come out pink.
+static func near(c: Color, cloth := false) -> int:
+	var key := c.to_rgba32() * 2 + int(cloth)
 	if _near.has(key):
 		return _near[key]
 	PersonPass._build()
 	var lab := Palette32._lab(c.r8, c.g8, c.b8)
-	var best := 0
-	for i in PersonPass._labs.size():
+	var best := SKIN_TONES if cloth else 0
+	for i in range(best, PersonPass._labs.size()):
 		if lab.distance_squared_to(PersonPass._labs[i]) < lab.distance_squared_to(PersonPass._labs[best]):
 			best = i
 	_near[key] = best
@@ -506,7 +512,7 @@ func _arm(arm: Array, lift: int) -> void:
 	var a: Vector2 = arm[0]
 	var e: Vector2 = arm[1]
 	var h: Vector2 = arm[2]
-	var bare := _natural(_look.get("sleeve", "000000")) == _skin and _look.has("sleeve")
+	var bare := _natural(_look.get("sleeve", "000000"), true) == _skin and _look.has("sleeve")
 	var rolled: bool = _look.get("top_style", "shirt") in ROLLED and not _look.has("sleeve") or bare
 	var wrist := e.lerp(h, 0.7)
 	if rolled:
@@ -920,6 +926,35 @@ func _top_details(style: String) -> void:
 			_line(13, 22, 6, 1, b, 0)
 			_line(14, 23, 4, 1, b, -1)
 			_dot(15, 24, b, -1)
+	if _look.has("patch") and not _back:
+		var q := _base(_look.patch)
+		_begin()
+		_box(18 if not _side else 13, 25, 3 if not _side else 2, 3)
+		_fill(q, 0, 0)
+	if _look.has("corsage") and not _back:
+		var q := _base(_look.corsage)
+		var x := 12 if not _side else 13
+		_line(x, 24, 2, 2, q, 1)
+		_dot(x + 1, 25, q, -1)
+		_dot(x, 26, _base("4e9452"))
+		_dot(x + 1, 27, _base("c03c30"))
+	if _look.has("harness"):
+		var q := _base(_look.harness)
+		_line(11 if not _side else 12, 32, 10 if not _side else 8, 1, q, 0)
+	if _look.has("binoculars") and not _back:
+		var q := _base(_look.binoculars)
+		if _side:
+			_line(14, 23, 1, 4, q, 1)
+			_line(11, 27, 4, 3, q)
+			_dot(11, 27, q, 2)
+		else:
+			_line(12, 23, 1, 4, q, 1)
+			_line(19, 23, 1, 4, q, 1)
+			_line(12, 27, 3, 4, q)
+			_line(17, 27, 3, 4, q, -1)
+			_line(15, 28, 2, 1, q)
+			_dot(12, 30, _base("5a80bc"), 1)
+			_dot(17, 30, _base("5a80bc"), 1)
 	if _look.get("badge", false) and front:
 		var g := _base(_look.badge if _look.badge is String else "dc9e2a")
 		_line(18, 25, 2, 2, g, 0)
@@ -1383,6 +1418,97 @@ func _hat(hat: String) -> void:
 			_fill(c, 0, 1)
 			if _side:
 				_line(23, 11, 2, 2, c, -1)
+		"bowler":
+			_crown([[13, 18], [11, 20], [10, 21], [10, 21], [10, 21]], 3, c, band)
+			_brim([[9, 22], [7, 24], [8, 23]], c)
+		"top":
+			_crown([[10, 21], [10, 21], [11, 20], [11, 20], [11, 20], [11, 20], [11, 20]], 1, c, band)
+			_brim([[9, 22], [7, 24], [8, 23]], c)
+		"bucket":
+			_crown([[12, 19], [11, 20], [10, 21], [10, 21]], 3, c, band)
+			_begin()
+			_rows(7, [[9, 22], [8, 23], [7, 24], [6, 25]])
+			_fill(c, 0, 1)
+			_line(9, 7, 14, 1, band)
+		"toque":
+			# a chef's hat: a puff over a pleated band
+			_begin()
+			_rows(1, [[11, 20], [9, 22], [8, 23], [8, 23], [9, 22]])
+			_fill(c, 0, 0)
+			_begin()
+			_rows(6, [[10, 21], [10, 21], [10, 21], [9, 22]])
+			_fill(c, 0, 1)
+			for x in range(12, 21, 2):
+				_line(x, 6, 1, 3, c, -1)
+		"bonnet":
+			_begin()
+			if _back:
+				_rows(4, [[12, 19], [10, 21], [9, 22], [8, 23], [8, 23], [8, 23], [8, 23], [8, 23], [8, 23], [8, 23], [8, 23], [9, 22], [9, 22], [10, 21], [11, 20]])
+			elif _side:
+				_rows(4, [[13, 19], [11, 21], [9, 22], [8, 23], [8, 23], [8, 23], [15, 23], [16, 23], [16, 23], [16, 23], [16, 23], [16, 22], [16, 22], [16, 21], [15, 19]])
+			else:
+				_rows(3, [[11, 20], [9, 22], [8, 23], [7, 24], [7, 24], [7, 24], [7, 24]])
+				_box(7, 10, 2, 9)
+				_box(23, 10, 2, 9)
+			_fill(c, 0, 1)
+			if not _back:
+				# the ribbon tied under the chin
+				_line(13, 21, 6 if not _side else 3, 1, band, 1)
+				_dot(14, 22, band)
+				if not _side:
+					_dot(17, 22, band)
+		"headphones":
+			var dot: String = _look.get("hat_dot", "63b3c6")
+			_begin()
+			if _side:
+				_box(15, 3, 3, 9)
+			else:
+				_rows(3, [[11, 20], [9, 22]])
+				_box(8, 5, 2, 7)
+				_box(22, 5, 2, 7)
+			_fill(band, 0, 1)
+			_begin()
+			if _side:
+				_rows(11, [[15, 18], [14, 19], [14, 19], [14, 19], [14, 19], [15, 18]])
+			else:
+				_box(6, 11, 3, 6)
+				_box(23, 11, 3, 6)
+			_fill(c, 0, 1)
+			for x: int in ([16] if _side else [7, 24]):
+				_raw(x, 13, _col(dot))
+		"trapper":
+			_begin()
+			_rows(3, [[12, 19], [10, 21], [9, 22], [9, 22], [9, 22]])
+			_fill(c, 0, 0)
+			_begin()
+			if _back:
+				_rows(7, [[8, 23], [8, 23], [8, 23], [8, 23], [8, 23], [9, 22]])
+			elif _side:
+				_rows(7, [[9, 23], [9, 23], [9, 23], [15, 21], [15, 21], [15, 21], [15, 21], [15, 21], [15, 21], [16, 20]])
+			else:
+				_box(8, 7, 16, 3)
+				_box(7, 9, 3, 9)
+				_box(22, 9, 3, 9)
+			_fill(band, 0, 1)
+		"tassel":
+			_begin()
+			_rows(3, [[14, 18], [11, 20], [10, 21], [9, 22], [9, 22], [9, 22]])
+			_fill(c, 0, 1)
+			_line(9, 9, 14, 1, band)
+			_line(18, 3, 4, 1, c)
+			_line(22, 4, 2, 5, band)
+			_dot(22, 4, band, 1)
+			_dot(23, 8, band, -1)
+		"crown":
+			_begin()
+			_rows(6, [[9, 22], [9, 22], [9, 22]])
+			for x: int in [9, 13, 17, 21]:
+				_box(x, 4, 2, 2)
+				_put(x if x < 16 else x + 1, 3)
+			_fill(c, 0, 1)
+			for x in range(10, 22, 3):
+				_dot(x, 7, c, 2)
+			_line(9, 8, 14, 1, band)
 		"helmet":
 			_begin()
 			_rows(3, [[12, 19], [10, 21], [9, 22], [8, 23], [8, 23], [8, 23], [8, 23]])
@@ -1684,11 +1810,69 @@ func _carry(arms: Array) -> void:
 					_dot(hx - 4 + n * 2, hy + 2, b, 1)
 				_line(hx - 4, hy, 8, 1, _base(LEATHER))
 			"acorn":
-				_line(hx, hy - 2, 2, 1, _base("5a3622"))
-				_line(hx, hy - 1, 2, 2, _base("a4703e"))
+				_line(hx - 1, hy - 3, 3, 1, _base("5a3622"))
+				_line(hx - 1, hy - 2, 3, 2, _base("a4703e"))
 			"parasol":
 				if _back:
 					_parasol(hand)
+			"camera":
+				_begin()
+				_box(hx - 4, hy - 4, 8, 6)
+				_box(hx - 2, hy - 5, 3, 1)
+				_fill(_base("3e3c48"))
+				_line(hx - 1, hy - 3, 3, 3, _base("5a80bc"), 0)
+				_dot(hx - 1, hy - 3, _base("5a80bc"), 2)
+				_line(hx - 4, hy - 4, 8, 1, _base(STEEL))
+			"rod":
+				var w := _base(WOOD)
+				for n in 25:
+					_dot(mini(hx + (n / 5 if not _back else -n / 5), LAST - 2) if not _side else maxi(hx - n / 4, 2), hy - n, w, 1 if n % 6 else -1)
+				_line(hx - 1, hy + 1, 3, 2, _base(STEEL))
+			"shovel":
+				_line(hx, hy - 10, 1, 45 - 4 - hy + 10 - _at.y, _base(WOOD), 1)
+				_line(hx + 1, hy - 10, 1, 45 - 4 - hy + 10 - _at.y, _base(WOOD), -1)
+				_begin()
+				_rows(39 - _at.y, [[hx - 2, hx + 3], [hx - 2, hx + 3], [hx - 2, hx + 3], [hx - 1, hx + 2], [hx, hx + 1]])
+				_fill(_base(STEEL))
+			"hammer":
+				_line(hx, hy - 9, 1, 11, _base(WOOD), 1)
+				_line(hx + 1, hy - 9, 1, 11, _base(WOOD), -1)
+				_begin()
+				_box(hx - 2, hy - 12, 6, 3)
+				_fill(_base(STEEL))
+			"drill":
+				_line(hx, hy - 10, 1, 13, _base(STEEL), 1)
+				_line(hx + 1, hy - 10, 1, 13, _base(STEEL), -1)
+				_dot(hx, hy - 11, _base(STEEL), 2)
+			"lantern":
+				var m := _base("3e3c48")
+				_line(hx - 1, hy + 1, 3, 1, m, 1)
+				_line(hx - 2, hy + 2, 5, 1, m)
+				_begin()
+				_box(hx - 1, hy + 3, 3, 4)
+				_fill(_base("f6cc50"), 1)
+				_line(hx - 2, hy + 7, 5, 1, m)
+			"suitcase":
+				_begin()
+				_box(hx - 5, hy + 2, 10, 8)
+				_fill(_base("7e5030"))
+				_line(hx - 1, hy + 1, 3, 1, _base(LEATHER))
+				_line(hx - 3, hy + 2, 1, 8, _base("c89a5e"))
+				_line(hx + 2, hy + 2, 1, 8, _base("c89a5e"), -1)
+			"apple":
+				_begin()
+				_rows(hy - 4, [[hx - 1, hx + 1], [hx - 2, hx + 2], [hx - 2, hx + 2], [hx - 1, hx + 1]])
+				_fill(_base("c03c30"))
+				_dot(hx, hy - 5, _base("347040"))
+				_dot(hx + 1, hy - 5, _base("347040"), 1)
+			"palette":
+				_begin()
+				_rows(hy - 4, [[hx - 3, hx + 2], [hx - 4, hx + 3], [hx - 4, hx + 3], [hx - 3, hx + 2]])
+				_fill(_base("a4703e"))
+				_dot(hx - 2, hy - 3, _base("c03c30"))
+				_dot(hx, hy - 3, _base("f6cc50"))
+				_dot(hx + 2, hy - 3, _base("5a80bc"))
+				_dot(hx - 3, hy - 2, _base("4e9452"))
 			_:
 				held = false
 				continue
