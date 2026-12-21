@@ -24,6 +24,10 @@ static func warm(route: RouteData) -> void:
 	if not on or route == null or _done.has(route.id):
 		return
 	_done[route.id] = true
+	# A task nobody has waited for crashes the game as it closes.
+	var root := (Engine.get_main_loop() as SceneTree).root
+	if not root.tree_exiting.is_connected(_close):
+		root.tree_exiting.connect(_close)
 	var first := _kept.is_empty() and _tasks.is_empty()
 	_tasks = _tasks.filter(func(id: int) -> bool:
 		if not WorkerThreadPool.is_task_completed(id):
@@ -44,7 +48,13 @@ static func warm(route: RouteData) -> void:
 		PartnerRack.widths(route), false, "getting a climb ready"))
 
 
-## Waits for whatever is under way (tests).
+## The game is closing: waits for the tasks and lets go of what they loaded.
+static func _close() -> void:
+	finish()
+	_kept.clear()
+
+
+## Waits for whatever is under way (tests, and the game closing).
 static func finish() -> void:
 	for id in _tasks:
 		WorkerThreadPool.wait_for_task_completion(id)
