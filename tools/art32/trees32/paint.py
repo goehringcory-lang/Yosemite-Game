@@ -29,6 +29,7 @@ import broadleaf as B  # noqa: E402
 import mountain as M  # noqa: E402
 import plants32 as P  # noqa: E402
 import pines  # noqa: E402
+import valley_plants as V  # noqa: E402
 from kit import scale2x  # noqa: E402
 
 A = "assets/sprites/ahwahnee/"
@@ -113,10 +114,42 @@ for _v, _s in (("a", (124, 260)), ("b", (108, 228))):
 for _v, _s in (("a", (72, 180)), ("b", (64, 156)), ("c", (56, 128))):
     _new(f"tree_aspen_{_v}", _s, lambda w, h, s, v=_v: M.aspen(w, h, v, s), extra=("fall", "winter"))
 
+# May Lake's own hemlocks (tools/hubs/may_lake_art.gd draws them first, with
+# dithered needles, when that area is rebuilt)
+for _v in "abc":
+    _add(f"tree_mountain_hemlock_{_v}", "assets/sprites/may_lake/", lambda w, h, s, v=_v: M.hemlock(w, h, v, s))
+
 # The shrubs, ground covers and wildflowers (plants32.py).
 for _name, (_size, _painter, _base, _extra) in P.PLANTS.items():
     SIZES[_name] = _size
     _add(_name, A, _painter, _base, _extra)
+
+# The Valley's older plants: ferns, tall grass, lupine, manzanita, the
+# wildflower patches and the rest (valley_plants.py).
+for _name, (_size, _painter, _base, _extra) in V.PLANTS.items():
+    SIZES[_name] = _size
+    _add(_name, A, _painter, _base, _extra)
+
+# The treeline's krummholz: a picture for each of two areas, and the winter
+# ones SeamBackdrop looks for beside Vogelsang's.
+for _v in "012":
+    for _d, _x in (("vogelsang", ("winter",)), ("lyell", ())):
+        _add(f"{_d}/krummholz_{_v}", "assets/sprites/", lambda w, h, s, v=_v: _krummholz(w, h, v, s), extra=_x)
+# empty art pixels under a picture's lowest leaf, kept as they were
+LIFT = {f"{_d}/krummholz_{_v}": 2 for _d in ("vogelsang", "lyell") for _v in "12"}
+
+
+def _krummholz(w: int, h: int, v: str, s: str):
+    art = P.krummholz(w, h, v, s)
+    if s == "winter":
+        snow_on(art, ("leaf",), 4841 + int(v), 0.8)
+    return art
+
+
+# How tall a plant stands on its canvas, where the painter would fill it: next
+# to a person the meadow's tall plants come to the knee or the hip, not the
+# shoulder (docs/LOOK_TEST.md). The foot and the canvas stay as they are.
+STAND = {"plant_sedge": 0.78, "plant_goldenrod": 0.82, "plant_cow_parsnip": 0.86, "plant_milkweed": 0.82, "plant_fireweed": 0.88}
 
 # Evergreens that had no winter drawing and so stood green on white ground
 # all winter: they get their summer drawing with snow lying on the tops of
@@ -192,7 +225,10 @@ def files() -> list[tuple[str, str, str]]:
     for name, (folder, _p, base, extra) in SPECIES.items():
         out.append((name, base, folder + name + ".png"))
         for s in extra:
-            out.append((name, s, A + "seasons/" + f"{name}_{s}.png"))
+            if "/" in name:
+                out.append((name, s, folder + os.path.dirname(name) + "/seasons/" + f"{os.path.basename(name)}_{s}.png"))
+            else:
+                out.append((name, s, A + "seasons/" + f"{name}_{s}.png"))
     return out
 
 
@@ -210,8 +246,10 @@ def size_of(name: str) -> tuple[int, int]:
 def render(name: str, season: str | None = None) -> np.ndarray:
     folder, painter, base, _extra = SPECIES[name]
     w, h = size_of(name)
-    art = painter(w // 2, h // 2, season or base)
-    return scale2x(art.render())
+    lift = LIFT.get(name, 0)
+    tall = int(round(h // 2 * STAND.get(name, 1.0))) - lift
+    img = painter(w // 2, tall, season or base).render()
+    return scale2x(np.pad(img, ((h // 2 - tall - lift, lift), (0, 0), (0, 0))))
 
 
 def oak_sheet() -> np.ndarray:
