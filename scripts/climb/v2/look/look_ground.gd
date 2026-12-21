@@ -9,6 +9,8 @@ extends RefCounted
 const PPM := ClimbV2.PX_PER_M
 ## Metres of bank painted past the wall's picture on the right.
 const PAST := 7.0
+## The same on level ground, where the widest view runs along it.
+const PAST_LEVEL := 24.0
 ## Metres painted above the ground line, for the ferns and blocks on it.
 const ABOVE := 1.0
 
@@ -22,13 +24,14 @@ const STONE := ["4e4c56", "74717a", "98948f", "bcb6a8", "dad3c2"]
 
 
 ## {"image": Image, "at": Vector2 (wall metres of its top left corner)}.
-static func paint(wall: V2Wall, rect: Rect2, arete: float, kind: String) -> Dictionary:
+## [param level] keeps it flat past the arete, as round a boulder.
+static func paint(wall: V2Wall, rect: Rect2, arete: float, kind: String, level := false) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([wall.route_id, "ground"])
 	var snow := LookWallPaint.is_ice(wall)
 	var bare := kind == "tuolumne" or kind == "moraine" or kind == "mist_wall"
 	var names: Dictionary = SNOW if snow else (GRAVEL if bare else FOREST)
-	var w := int((rect.size.x + PAST) * PPM)
+	var w := int((rect.size.x + (PAST if not level else PAST_LEVEL)) * PPM)
 	var h := int((ABOVE - rect.position.y + 1.6) * PPM)
 	var im := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
 	var c := {}
@@ -42,7 +45,7 @@ static func paint(wall: V2Wall, rect: Rect2, arete: float, kind: String) -> Dict
 	var line := PackedInt32Array()
 	line.resize(w)
 	for x in w:
-		var fall := maxf(x - turn, 0.0)
+		var fall := maxf(x - turn, 0.0) if not level else 0.0
 		var y := (ABOVE - 0.05) * PPM + sin(x * 0.021) * 1.6 + sin(x * 0.067 + 2.0) * 1.0
 		y += fall * 0.34 + fall * fall * 0.0006
 		line[x] = int(y)

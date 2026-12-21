@@ -60,6 +60,7 @@ var bolt := -1
 var _task := -1
 var _built := {}
 var _season := VistaArt.SUMMER
+var _boulder := false
 var _time := 0.0
 ## What the sky is doing (LookWeather.at) and how hard the wind blows, 0..1.
 var weather := LookWeather.CLEAR
@@ -67,8 +68,10 @@ var wind := 0.0
 
 
 ## Starts painting for [param route_id] at [param p_hour] in [param season]
-## (GameClock.Season).
-func setup(route_id: String, p_hour: float, season := VistaArt.SUMMER) -> void:
+## (GameClock.Season). [param boulder] stands you on the forest floor
+## (LookWoods) instead of on a cliff above the Valley.
+func setup(route_id: String, p_hour: float, season := VistaArt.SUMMER, boulder := false) -> void:
+	_boulder = boulder
 	_profile = ClimbProfiles.get_profile(route_id) if route_id != "" else {}
 	_seed = hash(route_id)
 	_season = season
@@ -176,6 +179,7 @@ func _paint(with_land: bool) -> void:
 	profile["rich"] = true
 	var seed_value := _seed
 	var sun := sun_spot(hour)
+	var woods := _boulder
 	var built := {}
 	_built = built
 	_task = WorkerThreadPool.add_task(func() -> void:
@@ -196,9 +200,9 @@ func _paint(with_land: bool) -> void:
 		if not with_land:
 			return
 		var noon := VistaArt.enrich(ClimbSky.palette(12.0), season)
-		var land := ClimbLandscape.build(profile, noon, seed_value, ClimbLandscape.SCREEN.x, true)
+		var painted: Array[Dictionary] = LookWoods.build(noon, seed_value) if woods else ClimbLandscape.build(profile, noon, seed_value, ClimbLandscape.SCREEN.x, true).layers
 		var layers: Array = []
-		for layer: Dictionary in land.layers:
+		for layer: Dictionary in painted:
 			var entry := layer.duplicate()
 			var im: Image = layer.image
 			entry["size"] = Vector2(im.get_size())
@@ -309,9 +313,13 @@ func _draw_view(canvas: CanvasItem, at_height: float, trees: bool) -> void:
 		if not trees and layer.get("foreground", false):
 			continue
 		var at := ClimbLandscape.layer_rect(layer, layer.size, at_height)
-		canvas.draw_texture_rect(layer.tex, at, false, _layer_light(i, now, murk))
+		# The woods round a boulder stand as near as the valley's own trees.
+		var near := i + (2 if _boulder else 0)
+		canvas.draw_texture_rect(layer.tex, at, false, _layer_light(near, now, murk))
+		for door: Vector2 in layer.get("doors", []):
+			_draw_lantern(canvas, at.position + door * at.size / (layer.size as Vector2))
 		if mist > 0.02 and i < _layers.size() - 1:
-			_draw_mist(canvas, i, at_height, mist, now)
+			_draw_mist(canvas, near, at_height * float(layer.sink), mist, now)
 
 
 ## The light on layer [param i] (0 the far ridge): the sun leaves the valley
@@ -325,6 +333,18 @@ func _layer_light(i: int, now: Dictionary, murk: float) -> Color:
 	c = c.lerp(Color(1.3, 1.35, 1.5), _flash * 0.5)
 	c.a = 1.0 - murk * [0.62, 0.45, 0.34, 0.2, 0.0][mini(i, 4)]
 	return c
+
+
+## A lantern left on inside a tent whose door stands at [param foot].
+func _draw_lantern(canvas: CanvasItem, foot: Vector2) -> void:
+	var h := fposmod(hour, 24.0)
+	var on := maxf(smoothstep(18.8, 19.8, h), 1.0 - smoothstep(5.0, 6.0, h))
+	if on <= 0.0:
+		return
+	for k in 6:
+		canvas.draw_rect(Rect2(foot.x - (k + 1) / 2, foot.y - 6 + k, k + 1, 1), Color(0.95, 0.81, 0.42, on))
+	canvas.draw_rect(Rect2(foot.x - 9, foot.y - 8, 19, 8), Color(1.0, 0.62, 0.25, 0.16 * on))
+	canvas.draw_rect(Rect2(foot.x - 7, foot.y, 15, 3), Color(1.0, 0.7, 0.35, 0.22 * on))
 
 
 ## A stroke of lightning beyond the far ridge, forked once.
@@ -348,10 +368,10 @@ func _draw_bolt(canvas: CanvasItem) -> void:
 
 
 ## Mist lying at the foot of layer [param i], sliding slowly along.
-func _draw_mist(canvas: CanvasItem, i: int, at_height: float, amount: float, now: Dictionary) -> void:
+func _draw_mist(canvas: CanvasItem, i: int, sunk: float, amount: float, now: Dictionary) -> void:
 	if _mist == null:
 		return
-	var y: float = [118.0, 128.0, 142.0, 176.0][mini(i, 3)] + at_height * float(_layers[i].sink)
+	var y: float = [118.0, 128.0, 142.0, 176.0][mini(i, 3)] + sunk
 	var col := (now.shade as Color).lerp(now.sun, float(now.direct) * 0.5).lerp(Color.WHITE, 0.25)
 	col.a = amount * [0.75, 0.8, 0.7, 0.35][mini(i, 3)]
 	var scale := 1.0 + i * 0.35

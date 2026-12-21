@@ -25,6 +25,7 @@ const Air := preload("res://scripts/climb/v2/look/look_weather.gd")
 ## The outdoors' lightning, so a stroke looks the same on the wall as off it.
 const Outdoors := preload("res://scripts/world/atmosphere.gd")
 const WALL_SHADER := preload("res://scripts/climb/v2/look/look_wall.gdshader")
+const FIXTURES_SHADER := preload("res://scripts/climb/v2/look/look_fixtures.gdshader")
 
 ## For still shots and tests: conditions to use in place of the day's (null =
 ## the day's own).
@@ -42,6 +43,7 @@ var sound := LookSound.new()
 var backdrop := LookBackdrop.new()
 var wall_sprite := Sprite2D.new()
 var fixtures := LookFixtures.new()
+var _fixtures_material := ShaderMaterial.new()
 var air := LookAir.new()
 var bivy := LookBivy.new()
 var paint := {}
@@ -100,7 +102,7 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	backdrop.name = "Backdrop"
 	backdrop.screen_size = screen_size
 	add_child(backdrop)
-	backdrop.setup(session.route_id, hour(), int(clock.season) if clock else VistaArt.SUMMER)
+	backdrop.setup(session.route_id, hour(), int(clock.season) if clock else VistaArt.SUMMER, _on_boulder())
 	wall_sprite.name = "Wall"
 	wall_sprite.centered = false
 	wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -109,6 +111,8 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	add_child(wall_sprite)
 	fixtures.name = "Fixtures"
 	fixtures.session = session
+	_fixtures_material.shader = FIXTURES_SHADER
+	fixtures.material = _fixtures_material
 	add_child(fixtures)
 	bivy.name = "Bivy"
 	bivy.visible = false
@@ -228,6 +232,11 @@ func show_wall(wall: V2Wall) -> void:
 	_apply_camera()
 
 
+## A boulder problem: a lone rock on the forest floor, with a top.
+func _on_boulder() -> bool:
+	return session != null and session.route != null and session.route.boulder
+
+
 ## What sort of stone this pitch is, for the shader: polished slabs peel in
 ## broad smooth sheets, steep walls are broken and streaked, Cathedral Peak's
 ## granite is studded with crystals, and a glacier isn't stone at all.
@@ -240,6 +249,15 @@ func _rock_character(wall: V2Wall) -> void:
 	_material.set_shader_parameter("plate_relief", 0.7 if smooth or ice else 1.0)
 	_material.set_shader_parameter("chip_relief", 0.45 if smooth else 1.0)
 	_material.set_shader_parameter("stain_amount", 0.75 if smooth else 1.0)
+	# A boulder rounds off just over its last holds; a cliff carries on up.
+	var crown := -99999.0
+	if _on_boulder():
+		var last := wall.top.y
+		for h in wall.holds:
+			last = maxf(last, h.pos.y)
+		crown = LookWallPaint.to_px(Vector2(0, last + 0.35), paint.rect).y
+	_material.set_shader_parameter("crown", crown)
+	_material.set_shader_parameter("crown_x", LookWallPaint.to_px(wall.top, paint.rect).x)
 	_material.set_shader_parameter("dike", 1.0 if wall.style == &"dike" else 0.0)
 
 
@@ -440,8 +458,13 @@ func _light() -> void:
 	_material.set_shader_parameter("time", _time)
 	fixtures.night = dark
 	fixtures.lamp = _lamp
-	# Things on the rock take the light too (the lamp keeps them visible).
-	fixtures.modulate = light_at(session.pose.hip).lerp(Color.WHITE, 0.15)
+	# Things on the rock and the ground take the light too, the lamp's only
+	# where it reaches.
+	var light := _day_light(session.pose.hip.y).lerp(Color.WHITE, 0.15)
+	_fixtures_material.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
+	_fixtures_material.set_shader_parameter("lamp_pos", ClimberView.px(_lamp))
+	_fixtures_material.set_shader_parameter("lamp_radius", lamp_reach() * ClimbV2.PX_PER_M)
+	_fixtures_material.set_shader_parameter("lamp_on", dark * burning)
 	if bivy.on:
 		bivy.modulate = light_at(bivy.at + Vector2(0, 0.5))
 
@@ -527,10 +550,7 @@ func lamp_reach() -> float:
 ## climber): white in full sun, dim and blue at night, warm in the lamp.
 func light_at(pos: Vector2) -> Color:
 	var h := shown_hour()
-	var now: Dictionary = Light.at(h, float(weather.cover)) if _light_now.is_empty() else _light_now
-	var in_sun: float = float(now.direct) * Light.lit(_route_share(pos.y), _lit_line)
-	# Someone standing out from the rock keeps a little more light than it does.
-	var day := (now.shade as Color).lerp(now.sun, in_sun).lerp(Color.WHITE, 0.12)
+	var day := _day_light(pos.y)
 	var dark := night_at(h)
 	if dark <= 0.0:
 		return day
@@ -538,6 +558,15 @@ func light_at(pos: Vector2) -> Color:
 	if bivy.on:
 		pool *= bivy.lantern()
 	return day.lerp(Color(1.0, 0.93, 0.8), smoothstep(0.0, 0.5, pool) * dark)
+
+
+## The sun's and the sky's own light [param y] metres up this pitch, without
+## the lamp.
+func _day_light(y: float) -> Color:
+	var now: Dictionary = Light.at(shown_hour(), float(weather.cover)) if _light_now.is_empty() else _light_now
+	var in_sun: float = float(now.direct) * Light.lit(_route_share(y), _lit_line)
+	# Someone standing out from the rock keeps a little more light than it does.
+	return (now.shade as Color).lerp(now.sun, in_sun).lerp(Color.WHITE, 0.12)
 
 
 # ------------------------------------------------------------------ events
