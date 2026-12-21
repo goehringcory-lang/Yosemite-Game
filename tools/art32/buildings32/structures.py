@@ -426,6 +426,58 @@ def lift_rope(cv, seed):
         cv.H_(x - 4, y + 17, 10, ("iron", 2))
 
 
+# ------------------------------------------------- Sunrise's stonework
+def retaining_wall(cv, seed):
+    W, H = cv.W, cv.H - 1
+    fine._masonry(cv, 0, 7, W, H - 7, seed, "stone", course=10, light=1, grain=(11, 10))
+    fine._masonry(cv, 0, 1, W, 6, seed + 2, "stone", course=6, light=1, grain=(18, 8))
+    cv.H_(0, 1, W, ("stone", 5))
+    cv.H_(0, 7, W, ("stone", 1))
+    cv.Shade(W - 18, 7, 18, H - 7, -1)
+    for i in range(9):
+        tuft(cv, 3 + i * 14 + int(h2(i, 4, seed) * 6), H)
+
+
+def stone_stair(cv, seed):
+    W, B = cv.W, cv.H - 2
+    n, rise = 8, (B - 2) // 8
+    for i in range(n):                              # top tread first
+        y = 2 + i * rise
+        inset = 4 if i < 2 else 2 if i < 5 else 0
+        x, w = 2 + inset, W - 4 - inset * 2
+        cv.R(x - 1, y - 1, w + 2, rise + 2, INK)
+        cv.R(x, y, w, 5, ("stone", 4))              # the tread
+        cv.H_(x, y, w, ("stone", 5))
+        cv.R(x, y + 5, w, rise - 5, ("stone", 2))   # its riser
+        cv.H_(x, y + 5, w, ("stone", 1))
+        for k in range(1, 3):                       # joints between the slabs
+            jx = x + k * w // 3 + int(h2(i, k, seed) * 9) - 4
+            cv.V_(jx, y + 1, 4, ("stone", 2))
+            cv.V_(jx + 1, y + 1, 4, ("stone", 5))
+        for k in range(4):
+            cv.P(x + 3 + int(h2(i, k + 5, seed) * (w - 6)), y + 2 + k % 2, ("stone", 3))
+
+
+def spring_box(cv, seed):
+    """The lidded stone box over the spring, and its spout."""
+    B = cv.H - 3
+    fine._masonry(cv, 2, 13, 32, B - 13, seed, "stone", course=8, light=1, grain=(8, 6))
+    cv.R(1, 5, 34, 8, INK)
+    cv.R(2, 3, 32, 8, ("wood", 2))
+    cv.H_(2, 3, 32, ("wood", 4))
+    cv.H_(2, 10, 32, ("wood", 0))
+    for x in range(9, 32, 8):
+        cv.V_(x, 4, 6, ("wood", 0))
+    cv.R(15, 6, 6, 2, ("iron", 1))                  # the lid's handle
+    cv.R(34, 19, 9, 4, INK)                         # the spout
+    cv.R(34, 20, 8, 2, ("iron", 3))
+    cv.V_(41, 22, B - 24, ("glass", 3))
+    cv.V_(42, 23, B - 25, ("glass", 2))
+    cv.R(33, B - 3, 14, 4, ("glass", 1))
+    cv.H_(36, B - 2, 8, ("glass", 3))
+    tuft(cv, 2, cv.H - 1)
+
+
 STRUCTURES = {
     "tioga/log_cabin_0": (log_cabin, True),
     "tioga/log_cabin_1": (log_cabin, False),
@@ -437,6 +489,9 @@ STRUCTURES = {
     "tuolumne/soda_springs": (soda_springs,),
     "tuolumne/sunrise_bath_house": (bath_house,),
     "glacier/amphi_stage": (amphi_stage,),
+    "tuolumne/sunrise_retaining_wall": (retaining_wall,),
+    "tuolumne/sunrise_stone_stair": (stone_stair,),
+    "tuolumne/sunrise_spring_box": (spring_box,),
     "glacier/amphi_bench": (amphi_bench,),
     "badger_pass/lift_tower": (lift_tower,),
     "badger_pass/lift_terminal": (lift_terminal,),
