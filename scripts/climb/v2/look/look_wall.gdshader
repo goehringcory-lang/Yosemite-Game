@@ -148,12 +148,14 @@ void fragment() {
 	// --- what is cut into it and stands out of it
 	float h = FLAT;
 	vec2 cut = vec2(0.0);
+	// The height just above (snow settles on what faces up).
+	float hu = FLAT;
 	bool relief = texelFetch(relief_tex, ivec2(px) / RELIEF_CELL, 0).r > 0.5;
 	if (relief) {
 		h = textureLod(TEXTURE, uv, 0.0).r;
 		float hl = textureLod(TEXTURE, uv - vec2(d.x * block, 0.0), 0.0).r;
 		float hr = textureLod(TEXTURE, uv + vec2(d.x * block, 0.0), 0.0).r;
-		float hu = textureLod(TEXTURE, uv - vec2(0.0, d.y * block), 0.0).r;
+		hu = textureLod(TEXTURE, uv - vec2(0.0, d.y * block), 0.0).r;
 		float hd = textureLod(TEXTURE, uv + vec2(0.0, d.y * block), 0.0).r;
 		cut = vec2(hl - hr, hd - hu) * 7.5;
 	}
@@ -232,10 +234,11 @@ void fragment() {
 	vec4 marks = textureLod(marks_tex, uv, 0.0);
 	float black = 0.0;
 	float gold = 0.0;
+	// Water shifts across at every sheet's edge, and frays into threads.
+	vec2 run = vec2(uv.x + tilt(plate).x * 0.012, uv.y);
+	float thread = -1.0;
 	if (ice < 0.5) {
-		// Water shifts across at every sheet's edge, and frays into threads.
-		vec2 run = vec2(uv.x + tilt(plate).x * 0.012, uv.y);
-		float thread = textureLod(stains_tex, vec2(run.x * 5.0, run.y * 0.5 + 0.2), 0.0).r;
+		thread = textureLod(stains_tex, vec2(run.x * 5.0, run.y * 0.5 + 0.2), 0.0).r;
 		// Only some sheets carry water, and it dries out as it runs.
 		float carries = (fract(plate * 53.9) - 0.5) * 0.16 + (mottle - 0.5) * 0.3;
 		float stain = textureLod(stains_tex, run, 0.0).r + (thread - 0.5) * 0.22 + carries + (bayer - 0.5) * 0.09;
@@ -259,8 +262,16 @@ void fragment() {
 	}
 
 	// Wet spreads out of the streaks and the hollows, and dries back to them.
-	float seep = texture(stains_tex, vec2(run.x, run.y * 0.8 + 0.35)).r * 0.45 + mottle * 0.4 + thread * 0.15;
-	float damp = wet > 0.0 ? smoothstep(-0.05, 0.05, seep - mix(0.84, 0.16, wet * wet * 0.6 + wet * 0.4) + (bayer - 0.5) * 0.05) : 0.0;
+	// (Only read on wet rock or a wet mark; dry rock skips the reads.)
+	float damp = 0.0;
+	float seep = 0.0;
+	if (wet > 0.0 || marks.a > 0.0) {
+		if (thread < 0.0) {
+			thread = textureLod(stains_tex, vec2(run.x * 5.0, run.y * 0.5 + 0.2), 0.0).r;
+		}
+		seep = textureLod(stains_tex, vec2(run.x, run.y * 0.8 + 0.35), 0.0).r * 0.45 + mottle * 0.4 + thread * 0.15;
+		damp = wet > 0.0 ? smoothstep(-0.05, 0.05, seep - mix(0.84, 0.16, wet * wet * 0.6 + wet * 0.4) + (bayer - 0.5) * 0.05) : 0.0;
+	}
 	float wetness = max(marks.a, damp * mix(0.75, 1.0, wet));
 	level *= 1.0 - wetness * mix(0.34, 0.12, ice);
 
@@ -268,7 +279,7 @@ void fragment() {
 	// sheets, and fills in under them as it goes on falling.
 	float lies = 0.0;
 	if (snow > 0.0) {
-		float drop = h - min(texture(TEXTURE, uv - vec2(0.0, 5.0 * d.y)).r, hu);
+		float drop = h - min(textureLod(TEXTURE, uv - vec2(0.0, 5.0 * d.y), 0.0).r, hu);
 		lies = step(0.62 - snow * 0.5, drop * 2.6 + mottle * 0.2 * snow + (bayer - 0.5) * 0.15);
 		float ledge_dust = smoothstep(0.2, 0.5, plate_u - plate) * snow;
 		lies = max(lies, step(0.8, ledge_dust + bayer * 0.4));

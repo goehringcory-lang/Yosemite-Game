@@ -211,7 +211,7 @@ func _paint(with_land: bool) -> void:
 			return
 		var noon := VistaArt.enrich(ClimbSky.palette(12.0), season)
 		var painted: Array[Dictionary] = LookWoods.build(noon, seed_value) if woods else ClimbLandscape.build(profile, noon, seed_value, ClimbLandscape.SCREEN.x, true).layers
-		var layers: Array = []
+		var layers: Array[Dictionary] = []
 		for layer: Dictionary in painted:
 			var entry := layer.duplicate()
 			var im: Image = layer.image
