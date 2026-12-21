@@ -24,6 +24,11 @@ var frame_x := T.FRAME_X
 var reduce_motion := false
 var screen_shake := true
 var screen_size := Vector2(960, 540)
+## Where a night on the wall is spent (wall metres), for the bivy phase.
+var camp := Vector2.ZERO
+## Pulled back to the wide stop there, with the sky past the arete in view
+## (while you sleep).
+var camp_wide := false
 
 var _target := Vector2(3, 2)
 var _lead := Vector2.ZERO
@@ -172,6 +177,11 @@ func step(delta: float, session: ClimbSession, aim: Variant = null, zone := Rect
 				var wide_t := clampf((T.ZOOM_CLOSE - _zoom_target) / maxf(T.ZOOM_CLOSE - T.ZOOM_WIDE, 0.01), 0.0, 1.0)
 				want_frame = lerpf(T.FRAME_X, 0.5, wide_t)
 			rate = T.RATE_WORK
+		&"bivy":
+			_target = camp
+			_zoom_target = T.ZOOM_WIDE if camp_wide else T.ZOOM_CLOSE
+			want_frame = 0.34
+			rate = T.RATE_BELAY
 		&"result":
 			_target = Vector2(wall.size.x * 0.5, wall.top.y - 3.0) if wall else hip
 			_zoom_target = T.ZOOM_WIDE

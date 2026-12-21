@@ -10,7 +10,11 @@ shader_type canvas_item;
 //     away from the sun, so they read the way real ones do;
 //   - the result is stepped onto the rock's own ramp (ClimbRock.colors),
 //     dithered only mid-step, so the face keeps the game's pixel-art tones;
-//   - then crystals, stains, chalk, lichen, wet sheen, the night and the lamp.
+//   - then crystals, stains, chalk, lichen and wet sheen, all in the rock's
+//     midday colours;
+//   - last the light itself (LookLight): sun colour above the light line and
+//     on whatever faces it, sky colour everywhere else, drifting cloud
+//     shadows, moonlight, lightning and the headlamp's pool.
 // With ice on, the same pictures light a glacier: wind-carved snow, blue ice
 // where the snow is thin, no crystals, stains or lichen.
 
@@ -32,26 +36,42 @@ uniform float chip_relief = 1.0;
 uniform float stain_amount = 1.0;
 // 1 on a dike pitch: edge_tex carries the dike's line
 uniform float dike = 0.0;
-// The rock's ramp for this hour, dark to light (ClimbRock.colors(...).ramp).
+// The rock's ramp at midday, dark to light (ClimbRock.colors(...).ramp): the
+// hour's light is laid over it below.
 uniform vec3 ramp[24];
 uniform int ramp_count = 20;
-// The same rock at midday: what the headlamp shows (its light is white,
-// whatever the hour has done to the ramp).
-uniform vec3 ramp_day[24];
 // the sun's light as it travels across the picture (+y down), its colour
 // and strength (0 = shade or night)
 uniform vec2 sun_travel = vec2(0.6, 0.8);
-uniform vec3 sun_color : source_color = vec3(1.0);
+uniform vec3 sun_light = vec3(1.0);
+uniform vec3 shade_light = vec3(0.67, 0.73, 0.87);
 uniform float sun_strength = 0.7;
+// how much sun gets through at all, and how near the horizon it is (0..1)
+uniform float direct = 1.0;
+uniform float low_sun = 0.0;
+// The light line: the row (this picture's pixels) above which the face is in
+// the sun, and how raggedly the ridge across the way cuts it.
+uniform float line_row = 1e6;
+uniform float line_rough = 90.0;
+// fair-weather cloud shadows crossing the face: how many, and where they've got to
+uniform float clouds = 0.0;
+uniform vec2 cloud_at = vec2(0.0);
+// a lightning stroke's light, 0..1
+uniform float flash = 0.0;
 // 0 day .. 1 full night (moonlight only outside the lamp)
 uniform float night = 0.0;
-uniform float night_floor = 0.22;
 // the headlamp, in this picture's pixels, and its radius in pixels
 uniform vec2 lamp_pos = vec2(-9999.0);
 uniform float lamp_radius = 312.0;
+uniform float lamp_on = 1.0;
 uniform vec3 lamp_color : source_color = vec3(1.0, 0.95, 0.86);
-// rain on the rock, 0..1, on top of the painted wet streaks
+// how much of the rock is wet, 0..1, on top of the painted wet streaks: it
+// spreads from the water streaks and dries back to them
 uniform float wet = 0.0;
+// water running down it now, 0..1
+uniform float running = 0.0;
+// snow lying on every edge that will hold it, 0..1
+uniform float snow = 0.0;
 uniform vec3 chalk_color : source_color = vec3(0.96, 0.94, 0.88);
 uniform vec3 lichen_color : source_color = vec3(0.62, 0.68, 0.36);
 uniform vec3 streak_color : source_color = vec3(0.13, 0.12, 0.14);
@@ -113,16 +133,37 @@ void fragment() {
 	vec2 cut = vec2(hl - hr, hd - hu) * 7.5;
 	vec3 n = normalize(vec3(slope + cut, 1.0));
 	vec3 sun = normalize(vec3(-sun_travel.x, sun_travel.y, 0.9));
+
+	// --- which light falls here
+	// The line between sun and shade, cut ragged by the ridge that throws it.
+	float ragged = texture(forms_tex, vec2(px.x / 2600.0 + 0.37, 0.31)).r - 0.5;
+	float line = line_row + px.x * 0.16 * sign(sun_travel.x + 0.001) + ragged * line_rough * 4.0;
+	float in_sun = smoothstep(-26.0, 26.0, line - px.y + (bayer - 0.5) * 22.0);
+	if (clouds > 0.0) {
+		float cloud = texture(forms_tex, px / vec2(3400.0, 2300.0) + cloud_at).r;
+		in_sun *= 1.0 - smoothstep(0.5, 0.6, cloud + (bayer - 0.5) * 0.05) * clouds;
+	}
+	in_sun *= direct;
+	// The headlamp stands a forearm off the rock, so its light rakes outward.
+	vec2 to_lamp = lamp_pos - px;
+	float lamp_r = length(to_lamp) / lamp_radius;
+	float pool = night > 0.0 ? clamp(1.0 - lamp_r, 0.0, 1.0) * night * lamp_on : 0.0;
+	bool by_lamp = pool > 0.12;
+	// Sky light comes down from above, whatever the sun is doing.
+	sun = mix(vec3(-sun_travel.x * 0.35, 0.75, 1.0), sun, max(in_sun, 0.25));
+	float raked = smoothstep(0.0, 0.3, pool);
+	sun = normalize(mix(sun, vec3(to_lamp.x, -to_lamp.y, lamp_radius * 0.42) / lamp_radius * 1.6, raked));
 	float facing = dot(n, sun);
-	float sunlit = sun_strength;
+	float sunlit = mix(mix(0.38, sun_strength, in_sun), 0.6, raked);
 	// Shadows: is there something standing between this spot and the sun?
-	vec2 back = -normalize(sun_travel) * d;
+	vec2 back = (by_lamp ? to_lamp / max(length(to_lamp), 1.0) : -normalize(sun_travel)) * d;
 	float shadow = 0.0;
 	shadow = max(shadow, texture(TEXTURE, uv + back * 3.0).r - h - 0.05);
 	shadow = max(shadow, texture(TEXTURE, uv + back * 6.0).r - h - 0.11);
 	shadow = max(shadow, texture(TEXTURE, uv + back * 10.0).r - h - 0.19);
 	shadow = max(shadow, texture(TEXTURE, uv + back * 15.0).r - h - 0.28);
 	shadow = smoothstep(0.0, 0.08, shadow);
+	shadow *= mix(0.5, 1.0, max(in_sun, raked));
 
 	// --- how light it is, 0..1 along the ramp
 	float level = mix(0.6, 0.76, ice) + (mottle - 0.5) * mix(0.12, 0.08, ice);
@@ -140,7 +181,7 @@ void fragment() {
 	// The side face past the corner, turned to or from the sun.
 	float side = step(edge.r, px.x);
 	float side_lit = sun_travel.x < -0.12 ? 0.1 : -0.26;
-	level += side * side_lit * (1.0 - night * 0.5);
+	level += side * mix(-0.1, side_lit, in_sun) * (1.0 - night * 0.5);
 	level += (1.0 - side) * step(edge.r - 2.0 * block, px.x) * 0.16 * (1.0 - night);
 
 	// A dike: a paler band standing a little proud, finer grained.
@@ -179,8 +220,25 @@ void fragment() {
 		level += clamp(drift * 1.5, -0.075, 0.04) * (1.0 - bare * 0.6);
 	}
 
-	float wetness = clamp(marks.a + wet * 0.8, 0.0, 1.0);
-	level *= 1.0 - wetness * mix(0.3, 0.12, ice);
+	// Wet spreads out of the streaks and the hollows, and dries back to them.
+	float seep = texture(stains_tex, vec2(run.x, run.y * 0.8 + 0.35)).r * 0.45 + mottle * 0.4 + thread * 0.15;
+	float damp = wet > 0.0 ? smoothstep(-0.05, 0.05, seep - mix(0.72, 0.18, wet) + (bayer - 0.5) * 0.05) : 0.0;
+	float wetness = max(marks.a, damp * mix(0.75, 1.0, wet));
+	level *= 1.0 - wetness * mix(0.34, 0.12, ice);
+
+	// Snow settles on whatever faces up: the tops of holds, ledges and
+	// sheets, and fills in under them as it goes on falling.
+	float lies = 0.0;
+	if (snow > 0.0) {
+		float drop = h - min(texture(TEXTURE, uv - vec2(0.0, 5.0 * d.y)).r, hu);
+		lies = step(0.62 - snow * 0.5, drop * 2.6 + mottle * 0.2 * snow + (bayer - 0.5) * 0.15);
+		float ledge_dust = smoothstep(0.2, 0.5, plate_u - plate) * snow;
+		lies = max(lies, step(0.8, ledge_dust + bayer * 0.4));
+		// Wind plasters it onto the sheets and facets that lean back.
+		float grain = texture(forms_tex, uv * vec2(11.0, 16.0)).r;
+		lies = max(lies, step(1.12 - snow * 0.34, slope.y * 1.7 + grain * 0.75 + (hash(px / block + 3.0) - 0.5) * 0.3));
+		lies *= 1.0 - side * 0.7;
+	}
 
 	// --- onto the ramp: the two tones either side, dithered mid-step
 	float idx = clamp(level, 0.0, 1.0) * float(ramp_count - 1);
@@ -217,14 +275,9 @@ void fragment() {
 		tone = ramp_count - 1;
 	}
 	vec3 col = ramp[tone];
-	vec3 day_col = ramp_day[tone];
-	col *= mix(vec3(1.0), sun_color, clamp(sun_strength * max(facing, 0.0), 0.0, 1.0) * 0.35 * (1.0 - shadow));
-	// Skylight fills the shadows blue.
-	col = mix(col, col * vec3(0.9, 0.95, 1.12), max(shadow, cavity) * 0.6 * (1.0 - night));
 	float lum = dot(col, vec3(0.3, 0.55, 0.15));
 	col = mix(col, streak_color * (0.6 + lum), black * 0.3);
 	col = mix(col, rust_color * (0.35 + lum * 1.05), gold * 0.2);
-	day_col = mix(day_col, rust_color * (0.35 + dot(day_col, vec3(0.3, 0.55, 0.15)) * 1.05), gold * 0.2);
 	if (ice > 0.5) {
 		// Light comes back out of a crevasse and bare ice blue-green.
 		col = mix(col, col * vec3(0.8, 0.98, 1.06), max(bare * 0.6, cavity * 0.7));
@@ -236,20 +289,42 @@ void fragment() {
 	col = mix(col, lichen_color * (0.45 + 0.6 * lum), crust * 0.5 * (1.0 - cavity));
 	// Chalk rubs onto the high grains first.
 	float chalk = step(bayer * 0.75 + 0.12, marks.b) * (1.0 - cavity);
-	col = mix(col, chalk_color * clamp(0.5 + level * 0.55, 0.4, 1.05), chalk * 0.72);
-	// wet rock glints where it faces the light
-	float glint = pow(max(facing, 0.0), 24.0) * wetness * (0.5 + 0.5 * sin(time * 2.0 + px.y * 0.15));
-	col += vec3(glint) * 0.35 * (1.0 - night);
-	// night: moonlight outside the lamp, the lamp's warm pool inside
-	if (night > 0.0) {
-		float r = length(px - lamp_pos) / lamp_radius;
-		float pool = clamp(1.0 - r * r, 0.0, 1.0);
-		float keep = mix(1.0, night_floor, night);
-		vec3 moon = col * vec3(0.75, 0.82, 1.1);
-		vec3 dark = mix(col, moon, night) * keep;
-		vec3 lamp = day_col * lamp_color * (0.75 + 0.3 * max(facing, 0.0) + 0.15 * max(n.z, 0.0));
-		lamp = mix(lamp, chalk_color, chalk * 0.6);
-		col = mix(dark, lamp, pool * night);
+	col = mix(col, chalk_color * clamp(0.5 + level * 0.55, 0.4, 1.05), chalk * 0.72 * (1.0 - wetness * 0.6));
+	if (lies > 0.0) {
+		col = mix(vec3(0.78, 0.86, 0.97), vec3(0.98, 0.99, 1.0), clamp(level * 1.3 + (bayer - 0.5) * 0.2, 0.0, 1.0));
 	}
+
+	// --- the light itself
+	// Late and early the sun is level: only what turns to it takes its gold,
+	// and everything turned away keeps the sky's blue.
+	float turned = smoothstep(-0.16, 0.1, facing - sun.z + (bayer - 0.5) * 0.14);
+	float gets = in_sun * mix(1.0, 0.45 + 0.55 * turned, low_sun);
+	gets *= 1.0 - 0.6 * max(shadow, cavity * 0.8);
+	vec3 light = mix(shade_light, sun_light, clamp(gets, 0.0, 1.0));
+	light += flash * vec3(0.5, 0.56, 0.72) * (0.6 + 0.8 * max(facing, 0.0));
+	vec3 lit = col * mix(light, vec3(dot(light, vec3(0.3, 0.55, 0.15))) * vec3(1.16, 1.2, 1.28), lies * 0.75 * (1.0 - in_sun));
+	// Wet rock takes the sky's colour on its slopes, and water beads as it runs.
+	if (wetness > 0.0) {
+		float slick = smoothstep(0.02, 0.3, n.y) * 0.22 + 0.05;
+		lit = mix(lit, shade_light * 0.92, wetness * slick * (1.0 - night * 0.5));
+		float sparkle = pow(max(facing, 0.0), 24.0) * (0.5 + 0.5 * sin(time * 2.0 + px.y * 0.15));
+		lit += light * sparkle * wetness * mix(0.12, 0.35, in_sun);
+		if (running > 0.0) {
+			// Beads creeping down the runnels: short, scattered, never a line.
+			vec2 bead = vec2(floor(px.x / 4.0), 0.0);
+			float lane = hash(bead + 2.3);
+			float y = px.y / (26.0 + 30.0 * lane) - time * (0.7 + 1.1 * lane);
+			float on = step(1.0 - 0.07 * running, hash(vec2(bead.x, floor(y)) + 9.1)) * step(0.72, fract(y));
+			lit += light * on * wetness * smoothstep(0.42, 0.62, seep) * 0.13;
+		}
+	}
+	// The headlamp: a hot heart, a soft skirt, and its own white light.
+	if (pool > 0.0) {
+		float heart = smoothstep(0.0, 0.62, pool + (bayer - 0.5) * 0.06);
+		vec3 lamp = lamp_color * (0.72 + 0.42 * max(facing, 0.0));
+		lit = mix(lit, col * lamp, heart * 0.94);
+		lit += col * lamp * smoothstep(0.6, 1.0, pool) * 0.16;
+	}
+	col = lit;
 	COLOR = vec4(col, 1.0);
 }

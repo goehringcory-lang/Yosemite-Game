@@ -408,7 +408,8 @@ func _light() -> void:
 		_sprite.modulate = Color.WHITE
 	if look and look.has_method("hour"):
 		var h := float(look.call("hour"))
-		var sun: Dictionary = ClimbLookLive.sun_at(h)
+		# The sun as it falls on them: none in the shade or under cloud.
+		var sun: Dictionary = look.call("sun_now") if look.has_method("sun_now") else ClimbLookLive.sun_at(h)
 		var strength := float(sun.get("strength", 0.0))
 		if strength > 0.0:
 			var travel: Vector2 = sun.get("travel", Vector2(0.6, 0.8))

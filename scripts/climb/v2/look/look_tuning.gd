@@ -62,10 +62,20 @@ const PX := 60.0
 
 # ---------------------------------------------------------------- light
 ## Headlamp radius (m) and how far toward the aimed hold it points.
-const LAMP_RADIUS := 2.6
+const LAMP_RADIUS := 3.1
+## The lantern at a bivouac reaches further (m), and a portaledge hangs this
+## far below its anchor (m).
+const LANTERN_RADIUS := 4.2
+const PORTALEDGE_BELOW := 1.9
 const LAMP_LEAN := 0.5
-## Night: the rock outside the lamp keeps this much light (moonlight).
-const NIGHT_FLOOR := 0.7
+## The lamp follows the head and the eyes at this rate (1/s).
+const RATE_LAMP := 7.0
+## The light glides after the clock at this rate (1/s), unless the clock has
+## jumped more than LIGHT_JUMP hours, when it cuts.
+const RATE_LIGHT := 1.2
+const LIGHT_JUMP := 3.0
+## Rock goes wet or dries this fast (share a second).
+const RATE_WET := 0.12
 ## Raking sun never gets weaker than this on a lit face, so holds read.
 const SUN_MIN := 0.25
 
