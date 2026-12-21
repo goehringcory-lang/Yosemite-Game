@@ -7,17 +7,10 @@ extends Control
 ## and how the rope will run through it. Reads
 ## the session; never changes it.
 
-const W := 270.0
-const CLIP_W := 324.0
-const CLIP_H := 128.0
 const PICTURE_W := 84.0
-const INK := Color("f2e6c8")
-const DIM := Color(0.95, 0.9, 0.78, 0.55)
-const PANEL := Color(0.07, 0.09, 0.12, 0.82)
-const EDGE := Color(0.95, 0.9, 0.78, 0.18)
-const WARN := Color("ff8a5c")
-const GOOD := Color("9fd88a")
-const ROPE := Color("e8b04a")
+const PICTURE_H := 116.0
+## Shaded granite behind the picture of the clip, so steel reads on it.
+const PICTURE := Color("b9a88a")
 
 var rope: ClimbRope
 
@@ -48,13 +41,8 @@ func _font() -> Font:
 	return f if f else ThemeDB.fallback_font
 
 
-func _text(at: Vector2, text: String, color := INK, font_size := 13, max_w := -1.0) -> void:
+func _text(at: Vector2, text: String, color := ClimbInk.TEXT, font_size := ClimbInk.SMALL, max_w := -1.0) -> void:
 	draw_string(_font(), at, text, HORIZONTAL_ALIGNMENT_LEFT, max_w, font_size, color)
-
-
-func _panel(rect: Rect2) -> void:
-	draw_rect(rect, PANEL)
-	draw_rect(rect, EDGE, false, 1.0)
 
 
 func _name(p: V2Piece) -> String:
@@ -69,13 +57,6 @@ func _name(p: V2Piece) -> String:
 			return "Slung horn"
 	var item := rope.session.rack.item(p.gear_id)
 	return str(item.get("name", p.gear_id.capitalize()))
-
-
-func _drag_bar(at: Vector2, drag: float) -> void:
-	for i in 5:
-		var on := drag > (i + 0.5) / 5.0
-		var c := WARN if on and i >= 3 else (ROPE if on else EDGE)
-		draw_rect(Rect2(at + Vector2(i * 9, 0), Vector2(7, 8)), c)
 
 
 ## The strip's size at the chosen Text size.
@@ -116,53 +97,63 @@ func _draw_strip(s: ClimbSession) -> void:
 		draw_rect(pip.grow(-1.0), (ClimbInk.PUMP_HIGH if i >= 3 else ClimbInk.ROPE) if on else ClimbInk.WELL)
 
 
+## The clip card's size at the chosen Text size.
+static func clip_size() -> Vector2:
+	return Vector2(PICTURE_W + 28.0 + UiText.px(232.0), UiText.px(19.0) * 6.0 + 14.0)
+
+
 func _draw_clip(s: ClimbSession) -> void:
 	var h := rope.hang()
 	var p := s.piece(h.get("piece", ""))
 	if p == null:
 		return
-	var rect := Rect2(size.x - CLIP_W - 12, size.y - CLIP_H - 32, CLIP_W, CLIP_H)
-	_panel(rect)
-	_draw_hang(s, p, h, Rect2(rect.position + Vector2(6, 6), Vector2(PICTURE_W, CLIP_H - 12)))
-	var o := rect.position + Vector2(PICTURE_W + 18, 20)
-	var w := CLIP_W - PICTURE_W - 28.0
+	var box := clip_size()
+	var rect := Rect2(size - box - Vector2(10, ClimbInk.foot()), box)
+	ClimbInk.draw_card(self, rect)
+	_draw_hang(s, p, h, Rect2(rect.position + Vector2(8, (box.y - PICTURE_H) * 0.5).floor(), Vector2(PICTURE_W, PICTURE_H)))
+	var row := UiText.px(19.0)
+	var o := rect.position + Vector2(PICTURE_W + 18, 6.0 + roundf((row - _font().get_height(ClimbInk.BODY)) * 0.5) + _font().get_ascent(ClimbInk.BODY))
+	var down := Vector2(0, row)
+	var w := box.x - PICTURE_W - 28.0
 	var what := "Re-clipping" if h.fixing else "Clipping"
-	_text(o, "%s %s" % [what, _name(p).to_lower()], INK, 14, w)
+	_text(o, "%s %s" % [what, _name(p).to_lower()], ClimbInk.HEADING, ClimbInk.BODY, w)
 	var on := "On a long sling" if h.long else ("On a quickdraw" if p.fixed else ("Straight into the sling" if p.kind == &"sling" else "On its own short sling"))
-	_text(o + Vector2(0, 17), on, DIM, 12, w)
+	_text(o + down, on, ClimbInk.DIM, ClimbInk.SMALL, w)
 	# Pulls: one pip per arm-length, filled as you pull; and the pump they cost.
 	var need := rope.arms_needed(s.rope.pulling_for)
-	_text(o + Vector2(0, 37), "Pulls", DIM, 12)
+	var at := o + down * 2.0
+	_text(at, "Pulls", ClimbInk.DIM, ClimbInk.SMALL)
+	at.x += _font().get_string_size("Pulls", HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.SMALL).x + 12.0
 	for i in need:
-		var c := Vector2(o.x + 44 + i * 16, o.y + 33)
-		if i < s.rope.arms_pulled:
-			draw_circle(c, 5.0, ROPE)
-		else:
-			draw_arc(c, 5.0, 0, TAU, 16, ROPE, 1.5)
+		var c := at + Vector2(i * 15.0, -4.0)
+		draw_circle(c, 5.5, ClimbInk.OUTLINE)
+		draw_circle(c, 4.0, ClimbInk.ROPE if i < s.rope.arms_pulled else ClimbInk.WELL)
 	var fc := rope.pump_forecast()
 	var red := fc[1] >= 1.0
-	_text(o + Vector2(98, 37), "Pump", DIM, 12)
-	_text(o + Vector2(134, 37), "%d→%d" % [roundi(fc[0] * 100), roundi(minf(fc[1], 1.0) * 100)], WARN if red else INK, 12)
+	at.x += need * 15.0 + 8.0
+	_text(at, "Pump", ClimbInk.DIM, ClimbInk.SMALL)
+	at.x += _font().get_string_size("Pump", HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.SMALL).x + 6.0
+	_text(at, "%d→%d" % [roundi(fc[0] * 100), roundi(minf(fc[1], 1.0) * 100)], ClimbInk.BAD if red else ClimbInk.TEXT, ClimbInk.SMALL)
 	# The clip itself, then how the rope will run once you climb on.
 	var note := "Clean clip"
-	var color := GOOD
+	var color := ClimbInk.GOOD
 	if rope.too_high():
 		note = "Out of reach on a short draw"
-		color = WARN
+		color = ClimbInk.BAD
 	elif red:
 		note = "You'll pump out before it's clipped"
-		color = WARN
+		color = ClimbInk.BAD
 	elif rope.warns_back_clip():
 		note = "Gate faces your line: back-clipped"
-		color = WARN
+		color = ClimbInk.BAD
 	elif rope.cross_body():
 		note = "Cross-body clip: costs more pump"
-		color = ROPE
-	_text(o + Vector2(0, 58), note, color, 12, w)
+		color = ClimbInk.WARN
+	_text(o + down * 3.0, note, color, ClimbInk.SMALL, w)
 	var run := run_line(p, rope.run_through(p, _sling_of(p, h)))
-	_text(o + Vector2(0, 75), run[0], ROPE if run[1] else GOOD, 12, w)
+	_text(o + down * 4.0, run[0], ClimbInk.WARN if run[1] else ClimbInk.GOOD, ClimbInk.SMALL, w)
 	var f := rope.fall_preview()
-	_text(o + Vector2(0, 96), "Blow it now: %.1f m fall" % f.drop_m, DIM, 12, w)
+	_text(o + down * 5.0, "Blow it now: %.1f m fall" % f.drop_m, ClimbInk.TEXT, ClimbInk.SMALL, w)
 
 
 func _sling_of(p: V2Piece, h: Dictionary) -> float:
@@ -183,16 +174,17 @@ static func run_line(p: V2Piece, run: Dictionary) -> Array:
 ## its gate, the rope coming up to it with each pull, and the way you're
 ## headed above. A gate on the same side as the arrow is a back-clip.
 func _draw_hang(s: ClimbSession, p: V2Piece, h: Dictionary, r: Rect2) -> void:
-	draw_rect(r, Color(0, 0, 0, 0.28))
+	draw_rect(r, ClimbInk.OUTLINE)
+	draw_rect(r.grow(-1.0), PICTURE)
 	var x := r.get_center().x
 	var line := rope.line_dir(p)
 	var top := Vector2(x, r.position.y + 26)
 	# The line above.
 	var to := top + Vector2(line * 30.0, -19.0)
-	_dashes(top + Vector2(line * 7.0, -7.0), to, DIM)
+	_dashes(top + Vector2(line * 7.0, -7.0), to, ClimbInk.DIM)
 	var d := (to - top).normalized()
-	draw_line(to, to - d.rotated(0.6) * 7.0, DIM, 1.5)
-	draw_line(to, to - d.rotated(-0.6) * 7.0, DIM, 1.5)
+	draw_line(to, to - d.rotated(0.6) * 7.0, ClimbInk.DIM, 1.5)
+	draw_line(to, to - d.rotated(-0.6) * 7.0, ClimbInk.DIM, 1.5)
 	var item := s.rack.item(p.gear_id)
 	var color := GearArt.item_color(item) if item.has("color") else Color("9aa0aa")
 	match p.kind:
