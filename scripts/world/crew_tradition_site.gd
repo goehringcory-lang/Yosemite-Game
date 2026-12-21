@@ -181,7 +181,7 @@ func _string(loaded: bool) -> void:
 		mule.name = "Mule%d" % i
 		mule.texture = MULES
 		mule.region_enabled = true
-		var rect := Rect2(i * 48, 5 * 44, 48, 44) if not loaded else Rect2(3 * 48, i * 44, 48, 44)
+		var rect := Rect2(i * 48, 5 * 44, 48, 44) if not loaded else Rect2(MuleString.STAND * 48, i * 44, 48, 44)
 		mule.region_rect = rect
 		mule.offset = Vector2(0, -20)
 		mule.position = Vector2(-50 + i * 46, 16)

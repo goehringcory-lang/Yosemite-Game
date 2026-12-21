@@ -384,6 +384,7 @@ func _walk(animal: Wanderer, delta: float, want: Vector2) -> void:
 			if absf(animal.move_dir.x) > 0.3 and animal.pace > 3.0 and animal.state != "watch":
 				animal.facing = 1 if animal.move_dir.x > 0.0 else -1
 			animal.steps += delta * animal.pace / walk_speed
+			animal.travelled += delta * animal.pace
 			return
 	# boxed in: stand and nose about a while, then try again
 	animal.pace = 0.0
@@ -427,6 +428,7 @@ func _follow(animal: Wanderer, delta: float) -> void:
 			animal.global_position += Vector2(0.0, dir.y) * step
 		animal.move_dir = dir
 		animal.steps += delta * animal.pace / walk_speed
+		animal.travelled += delta * animal.pace
 		if absf(gap.x) > 6.0 and absf(gap.x) > absf(gap.y) * 0.4:
 			animal.facing = 1 if gap.x > 0.0 else -1
 	else:
