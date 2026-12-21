@@ -1,5 +1,20 @@
 # The 32px art pass
 
+## The rule: 1 art pixel = 1 game pixel
+
+Since December 2026 every picture is painted at the grain the people are: one
+art pixel is one pixel of the 960x540 view. Art painted at half size and
+doubled (nearest or Scale2x) fails, and so do 2 px `draw_rect` cells and
+nodes or UI layers scaled 2x. UI layers are scaled 2x (`ui_scale.gd`), so a
+picture in a menu is painted at twice its UI size and shown at half size.
+
+`python3 tools/art32/grain.py` checks the picture files and runs in CI. It
+fails for a doubled picture that is not on `tools/art32/grain_known.txt`, the
+list still waiting to be redrawn. It can't see scaling done at run time.
+
+The pipeline described below (half-size painters, then Scale2x) is how the
+older art was made; don't use it for new art.
+
 The world is drawn on a **32px tile grid** (it was 16px) in a 960x540 view,
 with every sprite and tile mapped onto one **42-color Yosemite palette**.
 Menus are still laid out on the 480x270 screen they were designed for;

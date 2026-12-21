@@ -146,8 +146,6 @@ func _tell(result: Dictionary) -> void:
 
 
 func _draw() -> void:
-	# in whole 2x2 art pixels, like the rest of the world's art
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(2, 2))
 	match stand():
 		"benchmark":
 			_draw_benchmark()
@@ -157,52 +155,110 @@ func _draw() -> void:
 			_draw_railing()
 
 
+func _box(x: float, y: float, w: float, h: float, c: Color) -> void:
+	draw_rect(Rect2(x, y, w, h), c)
+
+
+## A block with a 1 px ink edge and its corners knocked off.
+func _inked(x: float, y: float, w: float, h: float, c: Color) -> void:
+	_box(x + 1, y - 1, w - 2, h + 2, INK)
+	_box(x - 1, y + 1, w + 2, h - 2, INK)
+	_box(x, y, w, h, c)
+
+
+## A knob of granite or a cairn's stone: lit on top, shaded below, flecked.
+func _stone(x: float, y: float, w: float, h: float, salt: int) -> void:
+	_inked(x, y, w, h, GRANITE)
+	_box(x + 1, y, w - 4, 1, GRANITE_LIT)
+	_box(x, y + 1, w * 0.5, 1, GRANITE_LIT)
+	_box(x + 1, y + h - 2, w - 2, 1, GRANITE_DK)
+	_box(x + 2, y + h - 1, w - 3, 1, GRANITE_DK.darkened(0.2))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = salt
+	for i in int(w * h / 14.0):
+		var at := Vector2(x + rng.randi_range(1, int(w) - 2), y + rng.randi_range(2, maxi(2, int(h) - 3)))
+		draw_rect(Rect2(at, Vector2.ONE), GRANITE_DK if i % 3 else GRANITE_LIT)
+
+
 ## A stretch of wooden railing on iron posts, with a brass plaque.
 func _draw_railing() -> void:
-	draw_rect(Rect2(-24, -2, 48, 4), Color(0, 0, 0, 0.18))
-	for x in [-22, 0, 20]:
-		draw_rect(Rect2(x - 1, -18, 4, 18), INK)
-		draw_rect(Rect2(x, -17, 2, 17), IRON)
-		draw_rect(Rect2(x, -17, 1, 17), IRON_LIT)
-	draw_rect(Rect2(-24, -20, 48, 4), INK)
-	draw_rect(Rect2(-23, -19, 46, 2), WOOD)
-	draw_rect(Rect2(-23, -19, 46, 1), WOOD_LIT)
-	draw_rect(Rect2(-23, -11, 46, 2), WOOD_DK)
+	_box(-46, -2, 92, 3, Color(0, 0, 0, 0.14))
+	_box(-48, 1, 96, 2, Color(0, 0, 0, 0.14))
+	for x in [-44, 0, 40]:
+		_box(x - 1, -35, 6, 36, INK)
+		_box(x, -34, 4, 34, IRON)
+		_box(x, -34, 1, 34, IRON_LIT)
+		_box(x - 2, -2, 8, 3, INK)
+		_box(x - 1, -2, 6, 1, IRON_LIT)
+	# the two rails, the top one with its grain and bolt heads
+	_inked(-48, -39, 96, 6, WOOD)
+	_box(-47, -39, 94, 1, WOOD_LIT)
+	_box(-47, -35, 94, 2, WOOD_DK)
+	_inked(-46, -22, 92, 3, WOOD_DK)
+	_box(-45, -22, 90, 1, WOOD)
+	for i in 9:
+		_box(-42 + i * 10 + (i * 3) % 5, -37 + i % 2, 4, 1, WOOD_DK)
+		_box(-38 + i * 10, -38 + (i * 2) % 3, 2, 1, WOOD_LIT)
+	for x in [-43, 1, 41]:
+		_box(x, -37, 2, 2, IRON)
+		_box(x, -37, 1, 1, IRON_LIT)
 	# the plaque, on the middle post
-	draw_rect(Rect2(-5, -15, 10, 7), INK)
-	draw_rect(Rect2(-4, -14, 8, 5), BRONZE)
-	draw_rect(Rect2(-4, -14, 8, 1), BRONZE_LIT)
+	_inked(-9, -30, 22, 13, BRONZE)
+	_box(-9, -30, 22, 1, BRONZE_LIT)
+	_box(-9, -30, 1, 12, BRONZE_LIT)
+	_box(-8, -18, 21, 1, BRONZE.darkened(0.3))
+	for row in [[-6, 12], [-6, 15], [-4, 9]].size():
+		var y := -27 + row * 3
+		_box(-6, y, 7 - row, 1, WOOD_DK)
+		_box(3 - row, y, 7, 1, WOOD_DK)
 
 
 ## A bronze survey disk set in a knob of granite, and a little cairn.
 func _draw_benchmark() -> void:
-	draw_rect(Rect2(-16, -2, 32, 4), Color(0, 0, 0, 0.18))
-	draw_rect(Rect2(-14, -8, 28, 8), INK)
-	draw_rect(Rect2(-13, -9, 26, 8), GRANITE)
-	draw_rect(Rect2(-11, -10, 20, 2), GRANITE_LIT)
-	draw_rect(Rect2(-13, -3, 26, 2), GRANITE_DK)
-	draw_rect(Rect2(-4, -8, 6, 4), INK)
-	draw_rect(Rect2(-3, -7, 4, 2), BRONZE)
-	draw_rect(Rect2(-3, -7, 2, 1), BRONZE_LIT)
+	_box(-30, -2, 62, 3, Color(0, 0, 0, 0.14))
+	_box(-32, 1, 66, 2, Color(0, 0, 0, 0.14))
+	_stone(-27, -15, 50, 15, 3)
+	_box(-21, -17, 36, 2, GRANITE_LIT)
+	_box(-20, -18, 34, 1, INK)
+	# the disk, stamped with its cross
+	_inked(-9, -15, 12, 7, BRONZE)
+	_box(-8, -15, 9, 1, BRONZE_LIT)
+	_box(-9, -14, 1, 4, BRONZE_LIT)
+	_box(-6, -12, 6, 1, WOOD_DK)
+	_box(-4, -14, 1, 5, WOOD_DK)
 	# the cairn
-	var stones := [Rect2(7, -12, 8, 4), Rect2(8, -16, 6, 4), Rect2(9, -19, 4, 3)]
-	for r: Rect2 in stones:
-		draw_rect(r.grow(1), INK)
-		draw_rect(r, GRANITE)
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), GRANITE_LIT)
+	_stone(14, -23, 17, 8, 5)
+	_stone(16, -31, 13, 7, 7)
+	_stone(18, -38, 9, 6, 11)
 
 
 ## The foot of a fire lookout's stairs: a signpost with the lookout's name
 ## board and a pair of field glasses burned into it.
 func _draw_lookout() -> void:
-	draw_rect(Rect2(-14, -2, 28, 4), Color(0, 0, 0, 0.18))
-	draw_rect(Rect2(-2, -26, 4, 26), INK)
-	draw_rect(Rect2(-1, -25, 2, 25), WOOD)
-	draw_rect(Rect2(-14, -30, 28, 12), INK)
-	draw_rect(Rect2(-13, -29, 26, 10), WOOD_LIT)
-	draw_rect(Rect2(-13, -21, 26, 2), WOOD)
-	# field glasses
-	for x in [-6, 1]:
-		draw_rect(Rect2(x, -27, 5, 5), WOOD_DK)
-		draw_rect(Rect2(x + 1, -26, 3, 3), INK)
-	draw_rect(Rect2(-1, -26, 2, 2), WOOD_DK)
+	_box(-26, -2, 52, 3, Color(0, 0, 0, 0.14))
+	_box(-28, 1, 56, 2, Color(0, 0, 0, 0.14))
+	_box(-4, -52, 8, 53, INK)
+	_box(-3, -51, 6, 51, WOOD)
+	_box(-3, -51, 1, 51, WOOD_LIT)
+	_box(2, -51, 1, 51, WOOD_DK)
+	for y in [-32, -22, -11]:
+		_box(-1, y, 1, 6, WOOD_DK)
+	_inked(-27, -59, 54, 22, WOOD_LIT)
+	_box(-26, -59, 52, 1, WOOD_LIT.lightened(0.25))
+	_box(-27, -41, 54, 4, WOOD)
+	_box(-27, -38, 54, 1, WOOD_DK)
+	for i in 8:
+		_box(-24 + i * 6 + i % 3, -56 + (i * 5) % 15, 5, 1, WOOD)
+	for x in [-24, 22]:
+		_box(x, -56, 2, 2, IRON)
+		_box(x, -56, 1, 1, IRON_LIT)
+	# field glasses: two round eyepieces, a bridge and their lenses
+	for x in [-12, 3]:
+		_box(x + 2, -54, 5, 1, WOOD_DK)
+		_box(x + 1, -53, 7, 1, WOOD_DK)
+		_box(x, -52, 9, 7, WOOD_DK)
+		_box(x + 1, -45, 7, 1, WOOD_DK)
+		_box(x + 2, -44, 5, 1, WOOD_DK)
+		_box(x + 2, -51, 5, 5, INK)
+		_box(x + 3, -50, 2, 1, IRON_LIT)
+	_box(-3, -51, 6, 3, WOOD_DK)

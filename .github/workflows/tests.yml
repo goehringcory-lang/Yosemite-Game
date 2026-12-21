@@ -16,6 +16,15 @@ env:
   GODOT_VERSION: "4.7"
 
 jobs:
+  # No picture may be painted at half size and doubled (tools/art32/grain.py).
+  art:
+    name: art grain
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet numpy pillow
+      - run: python3 tools/art32/grain.py
+
   # The suite is split over 4 runners (tests/run_all.sh SHARD=n/4 deals the
   # tests out by weight from tests/test_weights.txt), so a run takes about a
   # quarter of the 40-60 minutes the single job needed.
@@ -70,13 +79,13 @@ jobs:
   # One check that stands for the four shards (keeps the old check name, so a
   # branch rule that waits on "test" still works).
   test:
-    needs: shard
+    needs: [art, shard]
     if: always()
     runs-on: ubuntu-24.04
     steps:
       - name: All shards passed
         run: |
-          if [ "${{ needs.shard.result }}" != "success" ]; then
-            echo "A test shard failed or was cancelled: ${{ needs.shard.result }}"
+          if [ "${{ needs.shard.result }}" != "success" ] || [ "${{ needs.art.result }}" != "success" ]; then
+            echo "Shards: ${{ needs.shard.result }}, art grain: ${{ needs.art.result }}"
             exit 1
           fi

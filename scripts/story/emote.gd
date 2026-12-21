@@ -10,7 +10,7 @@ extends Node2D
 ##   Emote.pop(npc, "surprised")
 ##
 ## Drawn in the quest marker's style: an outlined white bubble with a tail,
-## each glyph cell 2x2 px. It sits just above the quest marker's height so
+## painted a pixel at a time. It sits just above the quest marker's height so
 ## the two never overlap (the marker hides while you talk).
 
 const INK := Color("2a1b14")
@@ -20,17 +20,18 @@ const SHADOW := Color(0.08, 0.05, 0.04, 0.25)
 const HEIGHT := -64.0
 ## How long the bubble stays up, after popping in.
 const HOLD := 1.3
-## Glyphs, 7 wide x 7 tall, "#" ink and the letter a colour from COLORS.
+## Glyphs, 14 wide x 14 tall, one character to a pixel: "." clear, else a
+## colour from COLORS.
 const GLYPHS := {
-	"surprised": ["...r...", "...r...", "...r...", "...r...", "...r...", ".......", "...r..."],
-	"question": ["..bbb..", ".b...b.", ".....b.", "....b..", "...b...", ".......", "...b..."],
-	"heart": [".rr.rr.", "rrrrrrr", "rrrrrrr", ".rrrrr.", "..rrr..", "...r...", "......."],
-	"glad": ["...gggg", "...g..g", "...g..g", "...g..g", ".ggg.gg", "gggggg.", ".gg...."],
-	"sad": ["...b...", "..bbb..", ".bbbbb.", ".bbbbb.", ".bbwbb.", "..bbb..", "......."],
-	"thinking": [".......", ".......", ".......", ".......", ".......", ".......", "k.k.k.."],
-	"sparkle": ["...y...", "...y...", ".yyyyy.", "..yyy..", ".y...y.", ".......", "......."],
-	"cold": ["...b...", ".b.b.b.", "..bbb..", "bbbwbbb", "..bbb..", ".b.b.b.", "...b..."],
-	"sleep": ["kkkk...", "...k...", "..k....", ".k.....", "kkkk...", "....kkk", ".....k."],
+	"surprised": ["..............", ".....rrrr.....", "....rrrrrr....", "....rrrrrr....", "....rrrrrr....", ".....rrrr.....", ".....rrrr.....", ".....rrrr.....", "......rr......", "..............", ".....rrrr.....", ".....rrrr.....", ".....rrrr.....", ".............."],
+	"question": ["....bbbbbb....", "..bbbbbbbbbb..", ".bbbb....bbbb.", ".bbb......bbb.", ".bb.......bbb.", "..........bbb.", ".........bbbb.", ".......bbbbb..", ".....bbbb.....", ".....bbb......", "..............", ".....bbb......", "....bbbbb.....", ".....bbb......"],
+	"heart": ["..............", "..rrr....rrr..", ".rwwrr..rrrrr.", "rwwrrrrrrrrrrr", "rwrrrrrrrrrrrr", "rrrrrrrrrrrrrr", ".rrrrrrrrrrrr.", ".rrrrrrrrrrrr.", "..rrrrrrrrrr..", "...rrrrrrrr...", "....rrrrrr....", ".....rrrr.....", "......rr......", ".............."],
+	"glad": [".......ggggggg", "....gggggggggg", "....ggggg...gg", "....gg......gg", "....gg......gg", "....gg......gg", "....gg......gg", "....gg......gg", ".gggg....ggggg", "ggggg...gggggg", "ggggg...gggggg", ".ggg.....gggg.", "..............", ".............."],
+	"sad": ["......bb......", "......bb......", ".....bbbb.....", ".....bbbb.....", "....bbbbbb....", "...bbbbbbbb...", "..bbwbbbbbbb..", "..bwwbbbbbbb..", "..bwbbbbbbbb..", "..bbwbbbbbbb..", "...bbbbbbbb...", "....bbbbbb....", "..............", ".............."],
+	"thinking": ["..............", "..............", "..............", "..............", "..............", ".kk...kk...kk.", "kkkk.kkkk.kkkk", "kkkk.kkkk.kkkk", ".kk...kk...kk.", "..............", "..............", "..............", "..............", ".............."],
+	"sparkle": ["......yy......", "......yy......", ".....yyyy.....", ".....ywwy.....", "..yyyywwyyyy..", "yyyywwwwwwyyyy", "..yyyywwyyyy..", ".....ywwy.....", ".....yyyy.....", "......yy..y...", "......yy.yyy..", "..y.......y...", ".yyy..........", "..y..........."],
+	"cold": ["......bb......", "..b...bb...b..", "..bb.bbbb.bb..", "...bb.bb.bb...", "..bbbbbbbbbb..", ".....bwwb.....", "bbbbbwwwwbbbbb", "bbbbbwwwwbbbbb", ".....bwwb.....", "..bbbbbbbbbb..", "...bb.bb.bb...", "..bb.bbbb.bb..", "..b...bb...b..", "......bb......"],
+	"sleep": ["kkkkkkk.......", "kkkkkkk.......", "....kk........", "...kk.........", "..kk..........", ".kk...........", "kkkkkkk.......", "kkkkkkk.......", ".......kkkkk..", "..........kk..", ".........kk...", "........kk....", ".......kkkkk..", ".............."],
 }
 const COLORS := {
 	"r": Color("c8402e"), "b": Color("3a86a8"), "g": Color("4a8a4a"),
@@ -121,16 +122,7 @@ func _draw() -> void:
 	if glyph.is_empty():
 		return
 	var top := -10.0
-	# soft drop shadow and warm-parchment rounded bubble with lower-right bevel
-	draw_rect(Rect2(-8, top + 20, 18, 2), SHADOW)
-	draw_rect(Rect2(-10, top - 2, 20, 22), INK)
-	draw_rect(Rect2(-12, top, 24, 18), INK)
-	draw_rect(Rect2(-10, top, 20, 18), BUBBLE)
-	draw_rect(Rect2(-10, top + 16, 20, 2), BUBBLE_SHADE)
-	draw_rect(Rect2(8, top + 2, 2, 14), BUBBLE_SHADE)
-	draw_rect(Rect2(-2, top + 20, 6, 2), INK)
-	draw_rect(Rect2(0, top + 18, 2, 4), BUBBLE_SHADE)
-	draw_rect(Rect2(0, top + 22, 2, 2), INK)
+	QuestMarker.draw_bubble(self, Rect2(-12, top - 2, 24, 23), 1)
 	for y in glyph.size():
 		var row: String = glyph[y]
 		for x in row.length():
@@ -138,5 +130,5 @@ func _draw() -> void:
 			if cell != "." and COLORS.has(cell):
 				var col: Color = COLORS[cell]
 				if cell != "w":
-					col = col.lightened(0.22) if y <= 1 else (col.darkened(0.14) if y >= 5 else col)
-				draw_rect(Rect2(-7 + x * 2, top + 2 + y * 2, 2, 2), col)
+					col = col.lightened(0.22) if y <= 3 else (col.darkened(0.14) if y >= 10 else col)
+				draw_rect(Rect2(-7 + x, top + 2 + y, 1, 1), col)
