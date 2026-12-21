@@ -48,6 +48,9 @@ var _ghost_move: V2Move
 var _ghost_signs := {}
 var _ghost_tells := PackedStringArray()
 var _ghost_warn := {}
+## lh/rh -> how far down its ice axe each hand is now (ClimberRig.tool).
+var _tool := {&"lh": 0.0, &"rh": 0.0}
+var _tool_fresh := true
 var _fx := _Fx.new()
 var _pose_key := 0
 var _last_move: V2Move
@@ -121,6 +124,12 @@ class _Fx extends Node2D:
 						var a := float(i) * 1.26 + size
 						var off := Vector2(cos(a), sin(a) - 0.6) * (2.0 + 7.0 * s) * size
 						draw_circle(pos + off + Vector2(0, -3.0 * s), (1.0 + 2.2 * s) * size, Color(0.96, 0.94, 0.88, 0.55 * (1.0 - s)))
+				"ice":
+					# Chips off the pick, white and blue, tumbling down the wall.
+					var s := age / 0.7
+					for i in 6:
+						var out := Vector2((float(i) - 2.5) * (3.0 + 9.0 * s), -5.0 * s * float(1 + i % 2) + age * age * 110.0) * size
+						draw_rect(Rect2((pos + out).round(), Vector2(1.5, 1.0) if i % 2 == 0 else Vector2(1.0, 1.0)), Color(Color("f5fbff") if i % 3 else Color("8cb0dc"), 1.0 - s))
 				"grit":
 					for i in 3:
 						var x := (float(i) - 1.0) * 2.0
@@ -354,6 +363,7 @@ func ghost_rig(move: V2Move, time: float) -> ClimberRig:
 	r.hip = pose.hip
 	r.ends = ClimberRig.settle_free(pose, ClimberMotion._pose_ends(pose))
 	r.twist = float(pose.facing)
+	r.tool = _tools_for(pose)
 	for l in V2Pose.LIMBS:
 		r.bend[l] = r.bend_wanted(l, pose.tags)
 	r.look = pose.hip + Vector2(0, 1.6)
@@ -448,6 +458,7 @@ func _step(delta: float) -> void:
 	motion.signs = effort_signs()
 	motion.update_bends(session.pose.tags)
 	motion.step(delta)
+	_step_tools(delta)
 	motion.apply(rig)
 	_light()
 	_paint_extras()
@@ -477,7 +488,7 @@ func _step(delta: float) -> void:
 	elif _ghost_bake:
 		_ghost_bake.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	for f: Dictionary in motion.fx:
-		_fx.add(px(f.pos), str(f.kind), float(f.size))
+		_fx.add(px(f.pos), "ice" if painter.ice and f.kind == "chalk" else str(f.kind), float(f.size))
 		if f.has("limb") and f.kind == "chalk":
 			motion.chalk[f.limb] = maxf(float(motion.chalk.get(f.limb, 0.7)) - 0.12, 0.0)
 	motion.fx.clear()
@@ -567,6 +578,36 @@ func _holds_of(pose: V2Pose) -> Dictionary:
 		var h := session.wall.hold(limb.id) if session.wall and limb.kind == &"hold" else null
 		out[l] = h.kind if h else &""
 	return out
+
+
+## True on snow and ice: gloves, axes, boots and crampons.
+func _on_ice() -> bool:
+	return session != null and session.wall != null and session.wall.style in [&"snow", &"ice"]
+
+
+## How far down its axe each hand of [param pose] is: a tool's length where
+## the hand's hold takes a pick (the wall tags those "axe"), else nothing.
+func _tools_for(pose: V2Pose) -> Dictionary:
+	var out := {&"lh": 0.0, &"rh": 0.0}
+	if not _on_ice() or pose == null:
+		return out
+	for l: StringName in out:
+		var limb: V2Limb = pose.limb(l)
+		var h := session.wall.hold(limb.id) if limb.kind == &"hold" else null
+		if h and h.has_tag("axe"):
+			out[l] = ClimberPainter.TOOL_M
+	return out
+
+
+## Eases each hand onto its axe and off it.
+func _step_tools(delta: float) -> void:
+	painter.ice = _on_ice()
+	_ghost_painter.ice = painter.ice
+	var want := _tools_for(motion.target if motion.target else session.pose)
+	for l: StringName in want:
+		_tool[l] = want[l] if _tool_fresh else move_toward(_tool[l], want[l], delta * ClimberPainter.TOOL_M / 0.2)
+	_tool_fresh = false
+	rig.tool = _tool
 
 
 func _rack() -> Dictionary:
@@ -694,6 +735,7 @@ func _sag(a: Vector2, b: Vector2, extra: float, last: bool) -> PackedVector2Arra
 # ---------------------------------------------------------------- events
 
 func _on_pitch_started(_pitch: int) -> void:
+	_tool_fresh = true
 	_active_fall = null
 	_held_item = ""
 	_rack_dirty = true
