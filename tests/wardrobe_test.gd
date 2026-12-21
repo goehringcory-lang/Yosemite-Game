@@ -105,7 +105,7 @@ func test_wear_and_look() -> void:
 	var dressed := PlayerLook.sheet()
 	if OS.has_environment("WARDROBE_SHEET"):
 		dressed.get_image().save_png(OS.get_environment("WARDROBE_SHEET"))
-	check(dressed != plain and _pixels_like(dressed, SAR_YELLOW) > 30, "your walking sheet shows the yellow shirt (%d px)" % _pixels_like(dressed, SAR_YELLOW))
+	check(dressed != plain and _pixels_like(dressed, SAR_YELLOW) >= 24, "your walking sheet shows the yellow shirt (%d px)" % _pixels_like(dressed, SAR_YELLOW))
 	var face: AtlasTexture = PlayerLook.face("happy")
 	var face_img: Image = face.atlas.get_image().get_region(face.region)
 	var yellow := 0
@@ -166,12 +166,12 @@ func test_character_screen() -> void:
 	Wardrobe.hidden = true
 	check(str(PlayerLook.chosen_value("top")) != "e8b820" and _pixels_like(PlayerLook.sheet(), SAR_YELLOW) < 4, "the character screen shows the look under the shirt")
 	Wardrobe.hidden = false
-	check(_pixels_like(PlayerLook.sheet(), SAR_YELLOW) > 30, "and closing it puts the shirt back")
+	check(_pixels_like(PlayerLook.sheet(), SAR_YELLOW) >= 24, "and closing it puts the shirt back")
 
 
 func test_save_and_load() -> void:
 	_fresh()
-	PlayerLook.set_choice("top", 4) # Poppy
+	PlayerLook.set_choice("top", 4) # Deep blue
 	Inventory.add("sar_shirt")
 	Wardrobe.wear("sar_shirt")
 	SaveManager.save_game()
@@ -179,9 +179,9 @@ func test_save_and_load() -> void:
 	check(not Wardrobe.is_worn("sar_shirt"), "a new game wears nothing")
 	SaveManager.load_game()
 	check(Wardrobe.is_worn("sar_shirt"), "the shirt is still on after a load")
-	check(PlayerLook.chosen("top") == 4 and str(PlayerLook.base_value("top")) == "b3362b", "the shirt color you chose is kept under it")
+	check(PlayerLook.chosen("top") == 4 and str(PlayerLook.base_value("top")) == "235679", "the shirt color you chose is kept under it")
 	Wardrobe.take_off("sar_shirt")
-	check(str(PlayerLook.chosen_value("top")) == "b3362b", "and shows again when it comes off")
+	check(str(PlayerLook.chosen_value("top")) == "235679", "and shows again when it comes off")
 
 
 func test_old_save_gets_shirt() -> void:

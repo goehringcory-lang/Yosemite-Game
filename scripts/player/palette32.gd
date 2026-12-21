@@ -7,7 +7,7 @@ extends RefCounted
 ## maps every color onto the Valley Days palette, and rims each frame with a
 ## one-pixel outline in the darkest color of the ramp it borders.
 ##
-##   var sheet := Palette32.character_sheet(FigurePainter.new().draw_sheet(look))
+##   var sheet := Palette32.character_sheet(small_sheet)
 ##   var faces := Palette32.snap(PortraitPainter.new().strip(look, "player"))
 ##
 ## The palette is tools/art32/palette.py's, in the same order; a test checks

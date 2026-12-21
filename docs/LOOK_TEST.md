@@ -1,6 +1,6 @@
 # Look test: three candidate art styles
 
-> **Update:** Stages 1 (OKLCh palette via `tools/art32/vivid.py`, keeping water/lake/asphalt/concrete/wood/trail and road paint invariant so shaders and `RoadClear` stay intact) and 2 (quiet ground inside `tools/art32/ground32/finish.py`, without Stage 3 plant changes) are now **landed** in the repo. Stages 3 (plants/trees/props de-dither), 4 (people), and 5 (HUD) remain open follow-ups.
+> **Update:** Stages 1 (OKLCh palette via `tools/art32/vivid.py`, keeping water/lake/asphalt/concrete/wood/trail and road paint invariant so shaders and `RoadClear` stay intact) and 2 (quiet ground inside `tools/art32/ground32/finish.py`, without Stage 3 plant changes) are now **landed** in the repo. Stage 4 (people) landed too, in a second design (see below). Stages 3 (plants/trees/props de-dither) and 5 (HUD) remain open follow-ups.
 
 The same frame drawn four ways, so we can pick a direction for a whole-game art pass. The candidates are built into `tools/look_test/out/` (not committed) and laid over the game's own pictures in memory, for one screenshot run only.
 
@@ -49,6 +49,8 @@ Weak spots in C as it stands:
 | 5. HUD | Restyle the theme and panel pictures, and the panels drawn in code (`hud.gd`'s energy slot, compass, place card, `MenuInput.card_style`). Consider a pixel font at integer scale. | Hand work in UI code | 2–3 days |
 
 **Tests and checks that would need new baselines or rules:** `ground_art_test` (the ground ramps), `icon_set_test` (the 46 palette colours), `player_look_test` (the default look matches `player.png` pixel for pixel), `wardrobe_test`, `closet_test`, `climb_v2_art_test` (palette colours), `cast_test` (art exists), and `facades32.json`'s checksums. The renderer compare stays as it is: it compares renderers, not stored pictures. The lighting workflow's before-and-after pictures would all change, as intended.
+
+**Stage 4, second design (landed):** `scripts/player/figure_painter32.gd` replaces `people32.py`'s figures and paints everyone in the game: the cast, visitors, trail and camp people, and the player with every creator option and wardrobe piece. It draws all 26 painted columns (acted poses included) and keeps the sheet layout. The portraits are painted from the same ramps. A new player starts in the red Poppy shirt; the old green is still in the list as Sage. To compare two sets of sheets in the park, point `PEOPLE_DIR` on `tools/shots/people_shot.tscn` at a folder laid out like the project (`<dir>/assets/sprites/npcs/...`).
 
 **Order to land it:** 1 → 2 → 3 in one PR each, so the renderer compare and the lighting pictures can be checked area by area. Then 4 behind the same switch as this test, until every sheet is redrawn. Then 5.
 
