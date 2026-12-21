@@ -4,8 +4,8 @@
 The older pictures were drawn at 16px and enlarged, which left roofs with
 bald green patches, broken gables and name boards that were hard to read.
 Here each building is a short spec (walls, roof, windows, door, porch, sign)
-put together from the parts in kit.py, in flat clean colours at the same
-pixel size as the people and the ground.
+put together from the parts in kit.py and painted by fine.py at full size:
+one art pixel is one game pixel.
 
 A building keeps its picture's size, its door and its windows' places, so
 scenes, collisions and lamps need no change. Each run writes, for every
@@ -36,6 +36,9 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kit as T  # noqa: E402
+import fine  # noqa: E402
+
+fine.install()                                  # one art pixel = one game pixel
 from specs import HOUSES  # noqa: E402
 
 SPRITES = os.path.join(T.ROOT, "assets", "sprites")
