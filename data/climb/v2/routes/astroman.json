@@ -45,7 +45,7 @@
 			"bolts": [3.8],
 			"cruxes": [
 				{
-					"id": "boulder",
+					"min_hold": 0.26, "id": "boulder",
 					"name": "Boulder Problem",
 					"d0": 4.6,
 					"d1": 8.4,
@@ -220,7 +220,7 @@
 			],
 			"cruxes": [
 				{
-					"id": "wing",
+					"min_hold": 0.26, "id": "wing",
 					"name": "Chicken wing",
 					"from": 3.5,
 					"to": 5.5,

@@ -202,7 +202,8 @@ func _place() -> void:
 	_place_tries += 1
 	if _place_tries == 1:
 		_plan = _best_spot()
-	if _plan.is_empty() or _place_tries > 14:
+	# Sliding along a long seam and through the rack takes a lot of presses.
+	if _plan.is_empty() or _place_tries > 40:
 		_no_fit[_stance()] = true
 		director.handle_verb(&"cancel", true)
 		return

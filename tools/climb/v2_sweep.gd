@@ -11,6 +11,7 @@ extends Node
 ## SWEEP_EASY=1 plays with the assists on. SWEEP_TRACE=1 prints each fall.
 ## SWEEP_BOT picks who climbs, to check the climb doesn't play itself:
 ##   leader (default) reads holds and hips like a careful climber;
+##   reader is the leader, but tries every hip position on a chancy move;
 ##   lazy eats, rests and clips like the leader but never aims: it just
 ##     presses Space on whatever is aimed (swapping hands if nothing goes);
 ##   greedy aims the highest hold that goes at neutral hips, ignoring how
@@ -72,7 +73,7 @@ func _run(route: RouteData, seed: int, food_scale: float, easy: bool) -> String:
 		"greedy":
 			bot = GreedyBot.new(director)
 		"reader":
-			bot = ReaderBot.new(director)
+			bot = ClimbV2ReaderBot.new(director)
 		_:
 			bot = ClimbV2LeaderBot.new(director)
 	var s := director.session
@@ -174,45 +175,3 @@ class GreedyBot extends ClimbV2LeaderBot:
 		if _stuck_ticks > 6:
 			director.retreat()
 
-
-## Reads the wall as a careful player can: tries every hip position on every
-## hold in reach and takes the one whose ghost looks best (SWEEP_BOT=reader).
-class ReaderBot extends ClimbV2LeaderBot:
-	func _init(d: ClimbDirector) -> void:
-		super(d)
-
-	func _choose_move(phase: BodyAimPhase) -> Array:
-		var s := director.session
-		var high := s.pose.high_point()
-		var goal: Vector2 = s.wall.top
-		var own: V2Limb = s.pose.limb(s.pose.next_hand)
-		var best := []
-		var best_score := -INF
-		for hid in phase.aim_set:
-			if own.kind == &"hold" and own.id == hid:
-				continue
-			var h := s.wall.hold(hid)
-			if h == null:
-				continue
-			for ix in range(-2, 3):
-				for iy in range(-3, 3):
-					var shift := Vector2(ix, iy) * BodyTuning.HIP_STEP
-					var m := director.preview(hid, shift)
-					if not m.valid:
-						continue
-					var progress := (s.pose.hip.distance_to(goal) - m.hip.distance_to(goal)) * 2.4 + (h.pos.y - high) * 0.4
-					var score := progress + m.security * 0.7 - m.strain * 0.6 - m.risk * 3.0 - maxf(0.0, m.risk - 0.15) * 12.0
-					if m.in_sequence:
-						score += 1.2
-					score -= 0.4 * float(_misses(m)) + 0.02 * float(absi(ix) + absi(iy))
-					if s.sys.effort.will_fail(m):
-						score -= 4.0
-					var seen := 0
-					for phid in _prev_hold_ids:
-						if phid == hid:
-							seen += 1
-					score -= 1.2 * float(seen) + 1.5 * float(_visits.get(hid, 0))
-					if score > best_score:
-						best_score = score
-						best = [hid, shift, score, m.in_sequence]
-		return best
