@@ -34,9 +34,16 @@ var auto_swapped := false
 ## The fix for a move that can't go ("hips up and left"), "" when none or
 ## hidden (hints off, or inside a crux).
 var fix := ""
+## Goes up with every new stance and every swap, so a stick or key held since
+## the last one can be told from a fresh push (ClimbControls).
+var turn := 0
+## What you're climbing with ("keys", "mouse", "pad"), for the hint.
+var device := "keys"
 
 var _shifted_while_held := false
 var _memory := {}
+## The hips set up for each hand, so swapping back finds them too.
+var _hip_memory := {}
 var _turn_pose := {}
 var _turn_pitch := -1
 
@@ -98,12 +105,15 @@ func handle(verb: StringName, pressed: bool) -> bool:
 	match verb:
 		&"swap":
 			_memory[String(s.pose.next_hand)] = aimed
+			_hip_memory[String(s.pose.next_hand)] = hip_shift
 			body.swap_hand()
+			turn += 1
 			auto_swapped = false
 			_turn_pose = s.pose.to_dict()
-			if hip_shift != Vector2.ZERO:
-				hip_shift = Vector2.ZERO
-				s.bus.send(&"hip_changed", [body.base_hip()])
+			var back: Vector2 = _hip_memory.get(String(s.pose.next_hand), Vector2.ZERO)
+			if hip_shift != Vector2.ZERO or back != Vector2.ZERO:
+				hip_shift = back
+				s.bus.send(&"hip_changed", [body.base_hip() + hip_shift])
 			_rebuild_set()
 			_pick_aim(String(_memory.get(String(s.pose.next_hand), "")))
 			return true
@@ -112,8 +122,33 @@ func handle(verb: StringName, pressed: bool) -> bool:
 			_preview()
 			if move and move.valid:
 				director.commit(move)
+			else:
+				refuse(move.reason if move else "pick a hold first")
 			return true
 	return false
+
+
+## Says a press did nothing and why (the overlay, the sound and the rumble
+## answer it). Costs nothing: you haven't left the hold.
+func refuse(why: String) -> void:
+	director.session.bus.send(&"move_refused", [aimed, why])
+
+
+## Lets go of the aim: you've changed your mind.
+func clear_aim() -> void:
+	if aimed != "":
+		_set_aim("")
+
+
+## The hips are being placed by a stick or a drag: letting go of the body
+## button keeps them, as it does after an arrow.
+func keep_hips() -> void:
+	_shifted_while_held = true
+
+
+## True if the hips were moved since the body button went down.
+func hips_moved() -> bool:
+	return _shifted_while_held
 
 
 ## Moves the hips to [param shift] (snapped to the lattice); the aim stays.
@@ -139,16 +174,18 @@ func aim_at(hold_id: String) -> bool:
 
 ## Aims at the hold that lies best in [param dir] from the current aim:
 ## mostly angle, then distance, strictly forward in [param dir] so pressing
-## Up at the topmost hold stays put instead of jumping backward.
-func aim_toward(dir: Vector2) -> void:
+## Up at the topmost hold stays put instead of jumping backward. Steps from
+## [param from_id] ("" = the hand) when given, else from the aimed hold.
+func aim_toward(dir: Vector2, from_id: Variant = null) -> void:
 	var s := director.session
-	var current := s.wall.hold(aimed)
+	var start := aimed if from_id == null else String(from_id)
+	var current := s.wall.hold(start)
 	var from: Vector2 = current.pos if current else (s.pose.limb(s.pose.next_hand) as V2Limb).pos
 	var best := ""
 	var best_score := -INF
 	for pass_min: float in [0.45, 0.01]:
 		for hid in aim_set:
-			if hid == aimed:
+			if hid == start:
 				continue
 			var h := s.wall.hold(hid)
 			var d := h.pos - from
@@ -167,13 +204,29 @@ func aim_toward(dir: Vector2) -> void:
 		_set_aim(best)
 
 
+## The controls line for the device in your hands. The keyboard's names its
+## default keys (Settings.key_text swaps in the player's own).
+func _controls() -> String:
+	var pad := device == "pad"
+	var mouse := device == "mouse"
+	if body_held:
+		return "Stick leans the hips · Release to keep" if pad else ("Drag shifts the hips · Release to keep" if mouse else "Arrows shift hips · Release to keep")
+	if move == null:
+		return "Left stick picks a hold · Right stick hips · LB swap" if pad else ("Point at a hold · Right-drag hips · Middle-click swap" if mouse else "Arrows pick a hold · Shift+Arrows hips · Z swap")
+	if not move.valid:
+		return "Right stick hips · LB swap" if pad else ("Right-drag hips · Middle-click swap" if mouse else "Shift+Arrows hips · Z swap")
+	if hip_shift != Vector2.ZERO:
+		return "X move · Tap B to square up · LB swap" if pad else ("Click to move · Right-click to square up · Middle-click swap" if mouse else "Space move · Tap Shift to square up · Z swap")
+	return "Left stick aim · X move · Right stick hips · LB swap" if pad else ("Click to move · Right-drag hips · Middle-click swap" if mouse else "Arrows aim · Space move · Shift+Arrows hips · Z swap")
+
+
 func hint() -> String:
 	var parts := PackedStringArray()
 	var hand := "Left" if director.session.pose.next_hand == &"lh" else "Right"
 	var invalid := move != null and not move.valid and move.reason != ""
 	if move == null:
 		parts.append("%s hand next%s" % [hand, " (swapped)" if auto_swapped else ""])
-		parts.append("Arrows pick a hold · Shift+Arrows hips · Z swap")
+		parts.append(_controls())
 		return " · ".join(parts)
 	if invalid:
 		var why := move.reason[0].to_upper() + move.reason.substr(1)
@@ -184,14 +237,7 @@ func hint() -> String:
 			var w := words[0]
 			parts.append(w[0].to_upper() + w.substr(1))
 	parts.append("%s hand next%s" % [hand, " (swapped)" if auto_swapped else ""])
-	if body_held:
-		parts.append("Arrows shift hips · Release to keep")
-	elif invalid:
-		parts.append("Shift+Arrows hips · Z swap")
-	elif hip_shift != Vector2.ZERO:
-		parts.append("Space move · Tap Shift reset · Z swap")
-	else:
-		parts.append("Arrows aim · Space move · Shift+Arrows hips · Z swap")
+	parts.append(_controls())
 	return " · ".join(parts)
 
 
@@ -202,7 +248,9 @@ func _new_turn() -> void:
 	hip_shift = Vector2.ZERO
 	auto_swapped = false
 	_turn_pose = s.pose.to_dict()
+	turn += 1
 	_memory.clear()
+	_hip_memory.clear()
 	_rebuild_set()
 	if guided() and not _has_any_move():
 		body.swap_hand()

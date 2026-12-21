@@ -16,7 +16,6 @@ const ROUTE_STRIP_POS := Vector2(12, 10)
 const ROUTE_STRIP_MAX_W := 320.0
 const ROUTE_STRIP_H := 34.0
 const CHIPS_POS := Vector2(12, 48)
-const MOUSE_AIM_RADIUS_M := 0.40
 
 const COL_BG := Color(0.08, 0.10, 0.14, 0.88)
 const COL_PILL := Color(0.08, 0.10, 0.14, 0.84)
@@ -33,6 +32,8 @@ const COL_CHIP_EAT := Color("f0b484")
 
 var route: RouteData
 var director := ClimbDirector.new()
+## Aiming and hips on each device (ClimbControls), in the climb phase.
+var controls := ClimbControls.new()
 var session: ClimbSession
 var result: V2Result
 ## Closes automatically on finish instead of holding on the result card
@@ -87,7 +88,6 @@ const REASONS := {
 }
 var _hud_dirty := true
 var _last_minutes := -1
-var _last_mouse_aim := ""
 
 var _route_panel: PanelContainer
 var _route_label: Label
@@ -107,6 +107,11 @@ var _result_card: Control
 ## card can call out a first send, a new medal, a best time (as v1 does).
 var _record_before := {}
 var _note_card: Control
+## The last preview the controller gave a feel for.
+var _felt_hold := ""
+var _felt_hip := Vector2.INF
+var _felt_tone := Color.WHITE
+var _taken_strain := 0.0
 
 
 ## [param seed] makes the walls the same every time; [param mods] and
@@ -127,6 +132,7 @@ func _ready() -> void:
 	session = director.setup(route, _seed, _mods, _rack)
 	if route:
 		_record_before = (Achievements.sends.get(route.id, {}) as Dictionary).duplicate()
+	controls.bind(director, _screen_to_wall)
 	_pitch_count = director.pitch_count()
 	_screen_size = get_viewport().get_visible_rect().size if get_viewport() else SCREEN
 	var back := ColorRect.new()
@@ -174,6 +180,10 @@ func _ready() -> void:
 	var bus := session.bus
 	bus.pitch_started.connect(_on_pitch_started)
 	bus.move_previewed.connect(climber.show_ghost)
+	bus.move_previewed.connect(_feel_preview)
+	bus.move_refused.connect(func(_id: String, _why: String) -> void: Rumble.play("refuse"))
+	if "motion" in climber and climber.motion:
+		climber.motion.latched.connect(_feel_latch)
 	bus.aim_changed.connect(_on_aim_changed)
 	bus.move_committed.connect(_on_move_committed)
 	bus.fall_caught.connect(_on_fall_caught)
@@ -205,6 +215,12 @@ func _exit_tree() -> void:
 	ClimbInput.reset_motion()
 
 
+func _notification(what: int) -> void:
+	# A key let go in another window never tells us: let go of it here.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		controls.release()
+
+
 func _process(delta: float) -> void:
 	_settle = maxf(0.0, _settle - delta)
 	if _showing_summit:
@@ -223,6 +239,7 @@ func _process(delta: float) -> void:
 		if look and "backdrop" in look and look.backdrop:
 			look.backdrop.frame(delta, look.hour() if look.has_method("hour") else 12.0, 0.0)
 		return
+	controls.step(delta)
 	if director.current:
 		director.current.step(delta)
 	_update_footer()
@@ -270,8 +287,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_modal_event(event):
 			_mark_input_handled()
 		return
+	if controls.handle(event):
+		_mark_input_handled()
+		return
 	if event is InputEventMouseMotion:
-		_handle_mouse_aim(event as InputEventMouseMotion)
 		return
 	var used := false
 	for pair: Array in ClimbInput.verbs_for(event, session.phase if session else &"climb"):
@@ -281,8 +300,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			if look and look.has_method("nudge_read_pan"):
 				look.nudge_read_pan(1.0 if verb == &"aim_up" else -1.0)
 				used = true
-		if pressed and verb in [&"aim_up", &"aim_down", &"aim_left", &"aim_right", &"swap"]:
-			_last_mouse_aim = ""
 		used = director.handle_verb(verb, pressed) or used
 	if used or _is_modal_event(event):
 		_mark_input_handled()
@@ -327,30 +344,6 @@ func _is_cancel_event(event: InputEvent) -> bool:
 		if pair[1] and pair[0] == &"cancel":
 			return true
 	return event.is_action_pressed(&"ui_cancel")
-
-
-func _handle_mouse_aim(mm: InputEventMouseMotion) -> void:
-	if director.done or session == null or session.phase != &"climb" or session.wall == null:
-		return
-	if director.current == null or not director.current.has_method("aim_at"):
-		return
-	if mm.relative.length_squared() <= 0.0:
-		return
-	var wall_pos := _screen_to_wall(mm.position)
-	if wall_pos == Vector2(INF, INF):
-		return
-	var nearby := session.wall.holds_within(wall_pos, MOUSE_AIM_RADIUS_M, true, false)
-	if nearby.is_empty():
-		return
-	var aim_set: Array = director.current.aim_set if "aim_set" in director.current else []
-	var target_id := ""
-	for h: V2Hold in nearby:
-		if aim_set.is_empty() or h.id in aim_set:
-			target_id = h.id
-			break
-	if target_id != "" and target_id != _last_mouse_aim:
-		if director.current.aim_at(target_id):
-			_last_mouse_aim = target_id
 
 
 func _screen_to_wall(screen_pos: Vector2) -> Vector2:
@@ -1037,7 +1030,6 @@ func lesson_step() -> String:
 # ------------------------------------------------------------------ Events
 
 func _on_pitch_started(_pitch: int) -> void:
-	_last_mouse_aim = ""
 	look.show_wall(session.wall)
 	climber.show_pose(session.pose)
 	_hud_dirty = true
@@ -1050,15 +1042,39 @@ func _on_aim_changed(hold_id: String) -> void:
 		_lesson_did("pick")
 
 
-func _on_move_committed(_move: V2Move) -> void:
-	_last_mouse_aim = ""
+## What the ring says, in the hands: see Rumble.CUES.
+func _feel_preview(move: V2Move) -> void:
+	if move == null:
+		_felt_hold = ""
+		return
+	var tone := BodyOverlay.tone(move, session)
+	var hip := move.to.hip if move.to else Vector2.INF
+	var moved_aim := move.hold_id != _felt_hold
+	if moved_aim or hip != _felt_hip:
+		if tone == BodyOverlay.CALM and not moved_aim and _felt_tone != BodyOverlay.CALM:
+			Rumble.play("solid")
+		elif tone == BodyOverlay.BREAKING:
+			Rumble.play("barely")
+		else:
+			Rumble.play("aim")
+	_felt_hold = move.hold_id
+	_felt_hip = hip
+	_felt_tone = tone
+
+
+## The hand lands: harder for a big or a strained move.
+func _feel_latch(big: bool) -> void:
+	Rumble.play("latch", 1.6 if big else 0.7 + _taken_strain)
+
+
+func _on_move_committed(move: V2Move) -> void:
+	_taken_strain = clampf(move.strain, 0.0, 0.8)
 	climber.show_pose(session.pose)
 	_lesson_did("take")
 	_hud_dirty = true
 
 
 func _on_fall_caught(fall: V2Fall) -> void:
-	_last_mouse_aim = ""
 	climber.show_ghost(null)
 	climber.show_fall(fall)
 	Rumble.play("fall", clampf(0.6 + fall.drop_m * 0.12, 0.6, 1.0))
@@ -1082,7 +1098,6 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 		_show_pitch_card()
 	elif to != &"bivy":
 		_hide_note_card()
-	_last_mouse_aim = ""
 	climber.show_pose(session.pose)
 	_hud_dirty = true
 
