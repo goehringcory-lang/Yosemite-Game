@@ -88,6 +88,7 @@ func _ready() -> void:
 	game = UltimateGame.new(_seed)
 	game.point_scored.connect(_on_point)
 	game.turnover.connect(_on_turnover)
+	game.caught.connect(func(_who: int) -> void: Sound.play("disc_catch", -4.0, 0.08))
 	game.game_over.connect(func(_won: bool) -> void: Sound.play("item_get" if _won else "ui_back"))
 	for i in UltimateGame.PLAYERS:
 		_facing.append(1.0 if UltimateGame.team_of(i) == 0 else -1.0)

@@ -34,6 +34,10 @@ var bolt_distance := 110.0
 var watch_time := 1.5
 ## This close and on screen is a good enough look to log one.
 var spot_distance := 220.0
+## Its sound as it stops to look at you, or bolts before it has ("" for
+## none), and how near the middle of the view you must be to hear it.
+var notice_sound := ""
+const NOTICE_REACH := 420.0
 ## Shown when one stops to look at you ("" for nothing).
 var notice_message := ""
 ## How long one may wander before it heads off anyway.
@@ -288,10 +292,13 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 		FieldLog.spot(animal_id)
 	# you're close: it looks up at you once, then goes; at a run, it bolts
 	if running and near < bolt_distance and animal.speed < bolt_speed:
+		if not animal.noticed:
+			_cry(pos)
 		_leave(animal, player, bolt_speed)
 		Sound.play("rustle", -2.0, 0.1, 0.6)
 	elif near < notice_distance and not animal.noticed:
 		animal.noticed = true
+		_cry(pos)
 		animal.state = "watch"
 		animal.timer = watch_time
 		animal.facing = 1 if player.x >= pos.x else -1
@@ -328,6 +335,12 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 		"leave":
 			_walk(animal, delta, animal.heading)
 	animal.queue_redraw()
+
+
+## [param at]'s animal lets you know it has seen you (notice_sound).
+func _cry(at: Vector2) -> void:
+	if notice_sound != "":
+		Sound.play_at(notice_sound, at, 0.0, NOTICE_REACH)
 
 
 ## Turns [param animal] away from the player and off it goes.

@@ -238,6 +238,7 @@ func _on_point(team: int) -> void:
 
 
 func _on_touch(who: int, kind: String, quality: String) -> void:
+	Sound.play("ball_hit", -2.0 if quality == "perfect" else -5.0, 0.08)
 	if quality == "shank":
 		_say("shank", who)
 		return
@@ -247,7 +248,6 @@ func _on_touch(who: int, kind: String, quality: String) -> void:
 		var names := {"dig": "dig", "set": "set", "spike": "spike"}
 		var text := (words.get(quality, "%s") as String) % names.get(kind, kind)
 		_flash = {"text": text.capitalize() if quality == "ok" else text, "age": 0.0, "col": UI.GOLD if quality == "perfect" else UI.CREAM}
-	Sound.play("climb_move", -8.0, 0.1)
 
 
 func _on_over(won: bool) -> void:

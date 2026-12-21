@@ -978,6 +978,7 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 					bird.state = "dive"
 					bird.time = _rng.randf_range(1.6, 3.2)
 					bird.rings = 0.0
+					Sound.play_at("bird_dive", to_global(bird.pos), 0.0, 360.0)
 				else:
 					bird.facing = -bird.facing
 					bird.time = _rng.randf_range(2.5, 5.0)
