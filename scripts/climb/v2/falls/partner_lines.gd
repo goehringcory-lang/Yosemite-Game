@@ -5,6 +5,9 @@ extends RefCounted
 ## you: never sarcastic about a fall, and never a quality readout. A grade
 ## line is what they saw plus why it matters, so it teaches the fix.
 ##
+## These are the lines anyone would say. Each partner has their own words for
+## much of it in [PartnerVoices]; name them ("who") and theirs come first.
+##
 ## Lines are picked with the falls random stream (only in mutators), so the
 ## same seed says the same things. "{piece}" is the piece's rack name,
 ## "{m}" a distance in metres.
@@ -117,6 +120,9 @@ const LINES := {
 	&"back_on": ["Climb when you're ready.", "Back on it. I've got you."],
 	&"belay_clean": ["Clean pitch. Nice lead.", "Not a slip. Lovely."],
 	&"belay_fell": ["Good fight up there.", "You stuck with it. That's the job."],
+	# --- the first move of the climb, and the last anchor
+	&"start": ["On belay. Climb when you're ready."],
+	&"top": ["That's the top. Nice climbing."],
 }
 
 ## Grade lines by grade word, then by the piece's kind (cam, nut, other).
@@ -170,20 +176,40 @@ const GRADE_LINES := {
 }
 
 
-## A line for [param key] ({piece}/{m} filled from [param fill]), or "".
-static func pick(key: StringName, rng: RandomNumberGenerator, fill := {}) -> String:
-	var options: Array = LINES.get(key, [])
-	if options.is_empty():
+## Everything [param who] (an id in ClimbProfiles.BELAYERS, or "") might say
+## for [param key]: their own lines, or the shared ones.
+static func options(key: StringName, who := "") -> Array:
+	var own := PartnerVoices.lines(who, key)
+	if not own.is_empty():
+		return own
+	return (LINES.get(key, []) as Array).map(func(line: String) -> String: return PartnerVoices.in_voice(line, who))
+
+
+## A line for [param key] as [param who] says it ({piece}/{m} filled from
+## [param fill]), or "". Always one draw from [param rng], whoever speaks, so
+## the partner never changes how the climb goes. [param said] remembers what
+## was said (key -> indices) and holds a repeat back until every line for the
+## key has had its turn.
+static func pick(key: StringName, rng: RandomNumberGenerator, fill := {}, who := "", said := {}) -> String:
+	var choices := options(key, who)
+	if choices.is_empty():
 		return ""
-	return _fill(options[rng.randi() % options.size()], fill)
+	var at := rng.randi() % choices.size()
+	var used: Array = said.get(key, [])
+	if used.size() >= choices.size():
+		used = []
+	while used.has(at):
+		at = (at + 1) % choices.size()
+	said[key] = used + [at]
+	return _fill(choices[at], fill)
 
 
 ## A grade line for [param grade] and piece kind [param kind].
-static func grade_line(grade: StringName, kind: StringName, rng: RandomNumberGenerator, fill := {}) -> String:
+static func grade_line(grade: StringName, kind: StringName, rng: RandomNumberGenerator, fill := {}, who := "") -> String:
 	var by_kind: Dictionary = GRADE_LINES.get(grade, GRADE_LINES[&"good"])
 	var group: StringName = kind if by_kind.has(kind) else &"other"
-	var options: Array = by_kind[group]
-	return _fill(options[rng.randi() % options.size()], fill)
+	var choices: Array = by_kind[group]
+	return _fill(PartnerVoices.in_voice(choices[rng.randi() % choices.size()], who), fill)
 
 
 static func _fill(line: String, fill: Dictionary) -> String:

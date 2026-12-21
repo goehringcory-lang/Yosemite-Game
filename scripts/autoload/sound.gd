@@ -13,9 +13,11 @@ extends Node
 ## Music (tools/audio/build_music.gd) plays the way it does in Stardew
 ## Valley: a piece for the time of day now and then (first light, the
 ## season's morning and afternoon pieces, the evening, the night), with the
-## ambience on its own in between. It rests in the rain and on the wall, comes
-## in softer indoors, and fades out when the time of day or the season calls
-## for a different piece. The title screen's theme loops.
+## ambience on its own in between. It rests in the rain, comes in softer
+## indoors, and fades out when the time of day or the season calls for a
+## different piece. The title screen's theme loops. On a roped climb the wall
+## has music of its own (ClimbMusic), built from how high, how scared and how
+## near the top you are.
 ##
 ## The beds are four loops (birds by day, crickets at night, wind, rain) that
 ## fade up and down together. In "world" mode their mix follows the hour, the
@@ -199,6 +201,8 @@ var _beds: Dictionary = {}
 var _mode := ""
 var _streams: Dictionary = {}
 var _music: AudioStreamPlayer
+## The wall's own music, on a roped climb.
+var climb_music: ClimbMusic
 ## The piece being crossfaded out when the time of day changes (see
 ## _update_music), its level now, and the seconds the new piece takes to come in.
 var _music_out: AudioStreamPlayer
@@ -286,6 +290,8 @@ func _ready() -> void:
 	_music_out.bus = BUS_MUSIC
 	add_child(_music_out)
 	_music_out.finished.connect(_on_music_finished.bind(_music_out))
+	climb_music = ClimbMusic.new(BUS_MUSIC)
+	add_child(climb_music)
 	GameClock.day_started.connect(_on_day_started.unbind(3))
 	Settings.ensure_loaded()
 	apply_volumes()
@@ -296,6 +302,7 @@ func _exit_tree() -> void:
 	for player: AudioStreamPlayer in _pool + _beds.values() + [_music, _music_out]:
 		player.stop()
 		player.stream = null
+	climb_music.release()
 	for call in _calls + _near:
 		call.stop()
 		call.stream = null
@@ -580,6 +587,18 @@ func music_choice() -> String:
 				return SEASON_MUSIC_AFTERNOON[GameClock.season]
 			return SEASON_MUSIC[GameClock.season]
 	return ""
+
+
+## How the roped climb you're on is going (ClimbLookLive.climb_mood), or {}
+## off the wall, in a story scene, and on a screen with no such thing (the
+## boulders, the ski runs).
+func climb_mood() -> Dictionary:
+	if _score != "" or _mode != "world":
+		return {}
+	for screen in get_tree().get_nodes_in_group("climb_screen"):
+		if screen.has_method("climb_mood"):
+			return screen.climb_mood()
+	return {}
 
 
 func _music_level() -> float:
@@ -1062,6 +1081,7 @@ func _update_room(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_music(delta)
+	climb_music.step(delta, climb_mood(), _duck, loop_stream)
 	_update_calls(delta)
 	_update_camp_life(delta)
 	_update_room(delta)

@@ -88,6 +88,22 @@ static func for_speaker(speaker: String, mood := "neutral", frame := 0) -> Textu
 	return _cache[key]
 
 
+## The portrait file [param portrait] (named after a person's id) itself, for
+## people known by id rather than by name: the partner on the climbing screen.
+static func for_id(portrait: String, mood := "neutral", frame := 0) -> Texture2D:
+	var path := PORTRAIT_DIR + portrait + ".png"
+	if portrait == "" or not ResourceLoader.exists(path):
+		return null
+	var key := "id:%s:%s:%d" % [portrait, mood, frame]
+	if not _cache.has(key):
+		var sheet := load(path) as Texture2D
+		var face := AtlasTexture.new()
+		face.atlas = sheet
+		face.region = region(sheet.get_width(), sheet.get_height(), mood, frame)
+		_cache[key] = face
+	return _cache[key]
+
+
 ## Lends [param speaker] the face [param portrait] (a portrait's name under
 ## PORTRAIT_DIR, or "" for none) while someone with no face of their own
 ## talks: the people you pass on the trail (TrailPasser), who share a

@@ -1,7 +1,8 @@
 # Climbing v2: falls and the partner (thread 7)
 
 `falls.gd` (`ClimbFalls`, a `FallSystem`), `falls_tuning.gd` (every number),
-`partner_lines.gd` (what the partner says), `falls_overlay.gd` (the partner's
+`partner_lines.gd` (what any partner says), `partner_voices.gd` (each one's own
+words, by id), `falls_overlay.gd` (the partner's
 speech pill, the fall tag, the belay card). Test: `tests/climb_v2_falls_test`.
 Shot: `tools/shots/climb_v2_falls_shot.tscn` (`SHOT_MODE=fall|belay`).
 

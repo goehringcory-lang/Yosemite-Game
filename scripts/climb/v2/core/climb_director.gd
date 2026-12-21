@@ -476,9 +476,9 @@ func end(reason: StringName) -> void:
 		return
 	session.result.reason = reason
 	if reason == &"night" and is_boulder():
-		session.bus.send(&"partner_said", [PAD_NIGHT_LINE])
+		_partner_says(PAD_NIGHT_LINE)
 	elif ENDINGS.has(reason):
-		session.bus.send(&"partner_said", [ENDINGS[reason]])
+		_partner_says(ENDINGS[reason])
 	finish(false)
 
 
@@ -536,7 +536,7 @@ func _check_endings() -> void:
 		elif storm >= 0.0 and now >= storm and not _storm_warned:
 			_storm_warned = true
 			_refresh_weather()
-			session.bus.send(&"partner_said", [STORM_WARNING])
+			_partner_says(STORM_WARNING)
 
 
 ## The partner says so, once, when the tank is nearly dry (nothing on the
@@ -549,7 +549,12 @@ func _warn_if_empty() -> void:
 	elif share <= EMPTY_WARN and not _empty_warned and session.phase in [&"climb", &"fall", &"belay"]:
 		_empty_warned = true
 		var none := EMPTY_LINE_PAD if is_boulder() else EMPTY_LINE_NONE
-		session.bus.send(&"partner_said", [EMPTY_LINE_FOOD if _any_food() else none])
+		_partner_says(EMPTY_LINE_FOOD if _any_food() else none)
+
+
+## A line of the director's, the way this partner would say it.
+func _partner_says(line: String) -> void:
+	session.bus.send(&"partner_said", [PartnerVoices.in_voice(line, str(session.note(&"falls").get("partner_id", "")))])
 
 
 ## True if anything edible is left in the pack (even if not from this stance).
