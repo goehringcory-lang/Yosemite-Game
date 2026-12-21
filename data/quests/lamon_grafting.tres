@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "lamon_grafting"
+title = "Grafting Day"
+giver = "james_lamon"
+requires = PackedStringArray("lost_guardian")
+offered_in = 1
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("Grafting's for spring, while the sap's rising. Come back when the buds swell.")
+intro = PackedStringArray("My old trees won't live forever. Neither did I, strictly speaking.", "A seedling apple comes up sour as vinegar. If you want the same sweet fruit, you graft a cutting onto young stock.", "I've heeled in three rootstocks past the oaks. Split them, seat the cutting bark to bark, and bind it tight.")
+steps = [{"type": "work", "task": "orchard_graft", "count": 3, "objective": "Graft three young apple trees at the Lamon Homestead", "reminder": "The rootstocks are along the south side of the homestead. Bark to bark, or it won't take.", "done": ["Bark to bark and bound snug. You've a lighter hand than I had at your age."]}]
+outro = PackedStringArray("Now you leave them be. The hardest part of an orchard is keeping your hands off it.", "There's a little row of them by your camp too. Somebody after us will eat those.")
+again_intro = PackedStringArray("Sap's up. Last year's grafts took, most of them. Let's set three more.")
+again_outro = PackedStringArray("Every spring a few more. That's all an orchard is: somebody kept coming back.")
+again_items = {"dried_apples": 2}

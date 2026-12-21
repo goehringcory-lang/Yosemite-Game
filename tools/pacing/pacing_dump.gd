@@ -25,6 +25,7 @@ func _ready() -> void:
 		out.quests.append({
 			"id": quest.id, "title": quest.title, "giver": quest.giver, "main": quest.main_line,
 			"press": quest.press_line, "guardian": quest.guardian_line, "unhurried": quest.unhurried,
+			"yearly": quest.yearly,
 			"requires": Array(quest.requires), "offered_in": quest.offered_in, "camps_open": quest.camps_open,
 			"start_items": quest.start_items, "start_unlocks": Array(quest.start_unlocks), "steps": steps,
 			"reward_gear": quest.reward_gear, "reward_items": items,

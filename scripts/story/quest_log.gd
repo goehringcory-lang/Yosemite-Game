@@ -217,6 +217,18 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/harding_scope_check.tres"),
 	preload("res://data/quests/leonard_north_rim.tres"),
 	preload("res://data/quests/matthes_tenaya_polish.tres"),
+	# Year two and after (docs/QUESTS.md "After the story"): winter and spring
+	# work once the Guardian is found, the yearly ones coming round again.
+	preload("res://data/quests/hodges_snow_course.tres"),
+	preload("res://data/quests/matthes_snowmelt.tres"),
+	preload("res://data/quests/lamon_grafting.tres"),
+	preload("res://data/quests/lamon_apple_harvest.tres"),
+	preload("res://data/quests/jo_cold_water.tres"),
+	preload("res://data/quests/solberg_ostrander_tour.tres"),
+	preload("res://data/quests/fiore_black_run.tres"),
+	preload("res://data/quests/degnan_midwinter.tres"),
+	preload("res://data/quests/clark_teach_someone.tres"),
+	preload("res://data/quests/clark_first_walk.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -342,6 +354,11 @@ var heard_beats: Array[String] = []
 var _quests_by_id: Dictionary = {}
 var _characters_by_id: Dictionary = {}
 
+## Quest id -> the game year it was last finished, for the yearly ones.
+var done_year: Dictionary = {}
+## True while [signal quest_completed] is for a yearly quest done again, so
+## what's only given once (homestead things) stays quiet.
+var just_repeated := false
 
 func _ready() -> void:
 	add_to_group("persist")
@@ -352,6 +369,8 @@ func _ready() -> void:
 
 
 func start_new_game() -> void:
+	done_year = {}
+	just_repeated = false
 	active = {}
 	completed = []
 	climbed = []
@@ -592,7 +611,8 @@ func guardian_objective() -> Dictionary:
 	var next: QuestData = null
 	var wait := 99
 	for quest: QuestData in QUESTS:
-		if not quest.guardian_line or is_completed(quest.id) or not Array(quest.requires).all(is_completed):
+		# (after the first year, the arcs that come round again)
+		if not quest.guardian_line or (is_completed(quest.id) and not quest.yearly) or not Array(quest.requires).all(is_completed):
 			continue
 		var seasons := _seasons_until(quest)
 		if seasons < wait:
@@ -608,8 +628,10 @@ func guardian_objective() -> Dictionary:
 
 ## Seasons until [param quest] is offered: 0 if it is now, or 99 if never.
 func _seasons_until(quest: QuestData) -> int:
-	for wait in 4:
-		if quest.is_offered_in((GameClock.season + wait) % 4):
+	var done := int(done_year.get(quest.id, 1)) if is_completed(quest.id) else 0
+	for wait in 8:
+		var year := GameClock.year + (GameClock.season + wait) / 4
+		if quest.is_offered_in((GameClock.season + wait) % 4) and year > done:
 			return wait
 	return 99
 
@@ -699,10 +721,25 @@ func find_guardian() -> Array[Dictionary]:
 	return lines
 
 
-## The next quest this person would offer, or null.
+## True when a yearly quest (QuestData.yearly) done in an earlier year is
+## there to be taken on again.
+func comes_round(quest: QuestData) -> bool:
+	return quest.yearly and is_completed(quest.id) and not active.has(quest.id) \
+			and GameClock.year > int(done_year.get(quest.id, 1))
+
+
+## The next quest this person would offer, or null. New stories come first,
+## then the yearly work that's come round again.
 func available_from(character_id: String) -> QuestData:
+	var found := _available(character_id, false)
+	return found if found else _available(character_id, true)
+
+
+func _available(character_id: String, again: bool) -> QuestData:
 	for quest: QuestData in QUESTS:
-		if quest.giver != character_id or active.has(quest.id) or is_completed(quest.id):
+		if quest.giver != character_id or active.has(quest.id):
+			continue
+		if comes_round(quest) != again or (is_completed(quest.id) and not again):
 			continue
 		if quest.id == FINALE_QUEST and final_entry < 0:
 			continue # Clark hands you the last page to write first
@@ -947,7 +984,8 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 			continue
 		# A press-book quest takes days of walking, so it doesn't hold up
 		# the giver's other stories.
-		had_own = had_own or not (quest.press_line or quest.unhurried)
+		# Nor does work that has come round again (it is already completed).
+		had_own = had_own or not (quest.press_line or quest.unhurried or is_completed(quest.id))
 		var progressed := false
 		while active.has(quest.id):
 			var step := current_step(quest)
@@ -972,7 +1010,9 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 	if finished_now or (had_own and not (offer and (offer.main_line or offer.press_line))):
 		return lines
 	if offer:
-		_add_lines(lines, speaker, offer.intro)
+		var again := is_completed(offer.id)
+		_add_lines(lines, speaker, offer.again_intro if again and not offer.again_intro.is_empty() else offer.intro)
+		_start_afresh(offer)
 		active[offer.id] = 0
 		for ability: String in offer.start_unlocks:
 			if not is_unlocked(ability):
@@ -1027,6 +1067,19 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 	return lines
 
 
+## Clears what a quest asks to be done anew: its work spots, if it has come
+## round again, and whatever its "fresh" steps want seen or done from now.
+func _start_afresh(quest: QuestData) -> void:
+	for step: Dictionary in quest.steps:
+		if step.get("type") == "work" and is_completed(quest.id):
+			Stewardship.forget(str(step.task))
+		if step.get("fresh", false):
+			var ability := str(step.ability)
+			unlocks.erase(ability)
+			for sight: Dictionary in QuestSights.round_sights(ability):
+				unlocks.erase(str(sight.event))
+
+
 func _advance(quest: QuestData, lines: Array[Dictionary]) -> void:
 	var finished: Dictionary = quest.steps[active[quest.id]]
 	var gift := _give_step_rewards(finished)
@@ -1039,12 +1092,19 @@ func _advance(quest: QuestData, lines: Array[Dictionary]) -> void:
 		changed.emit()
 		return
 	active.erase(quest.id)
-	completed.append(quest.id)
+	just_repeated = is_completed(quest.id)
+	if not just_repeated:
+		completed.append(quest.id)
+	done_year[quest.id] = GameClock.year
 	var giver := get_character(quest.giver)
-	_add_lines(lines, giver.display_name if giver else quest.giver, quest.outro)
-	# The story goes in the Register, with its note on what's history.
-	lines.append_array(RegisterPages.on_completed(quest.id))
-	lines.append({"speaker": "", "text": _give_rewards(quest)})
+	var outro := quest.again_outro if just_repeated and not quest.again_outro.is_empty() else quest.outro
+	_add_lines(lines, giver.display_name if giver else quest.giver, outro)
+	if just_repeated:
+		lines.append({"speaker": "", "text": _give_again(quest)})
+	else:
+		# The story goes in the Register, with its note on what's history.
+		lines.append_array(RegisterPages.on_completed(quest.id))
+		lines.append({"speaker": "", "text": _give_rewards(quest)})
 	quest_completed.emit(quest)
 	changed.emit()
 
@@ -1085,6 +1145,20 @@ func _give_step_rewards(step: Dictionary) -> String:
 	if not got.is_empty():
 		said += (" " if said != "" else "") + "Received %s." % ", ".join(got)
 	return said
+
+
+## A yearly quest done again: only its repeat gift.
+func _give_again(quest: QuestData) -> String:
+	var got := PackedStringArray()
+	for id: String in quest.again_items:
+		var amount := int(quest.again_items[id])
+		Inventory.add(id, amount)
+		var item := ItemDB.get_item(id)
+		got.append(ItemDB.count_name(amount, item.display_name if item else id))
+	var text := "Done for another year: %s." % quest.title
+	if not got.is_empty():
+		text += " Received %s." % ", ".join(got)
+	return text
 
 
 ## Hands out the rewards and returns a "Quest complete" line describing them.
@@ -1140,7 +1214,7 @@ func _buyer(step: Dictionary) -> ShopData:
 
 
 func save_data() -> Dictionary:
-	return {"active": active, "completed": completed, "climbed": climbed, "unlocks": unlocks, "final_entry": final_entry, "heard_beats": heard_beats}
+	return {"active": active, "completed": completed, "climbed": climbed, "unlocks": unlocks, "final_entry": final_entry, "heard_beats": heard_beats, "done_year": done_year}
 
 
 func load_data(data: Dictionary) -> void:
@@ -1159,6 +1233,10 @@ func load_data(data: Dictionary) -> void:
 	unlocks.assign(data.get("unlocks", []))
 	final_entry = int(data.get("final_entry", -1))
 	heard_beats.assign(data.get("heard_beats", []))
+	done_year = {}
+	var years: Dictionary = data.get("done_year", {})
+	for id in years:
+		done_year[str(id)] = int(years[id])
 	_migrate_cave_quest()
 	changed.emit()
 
