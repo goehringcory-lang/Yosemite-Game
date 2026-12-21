@@ -88,3 +88,4 @@ climb_v2_big_routes_test,120
 chapters_test,25
 climb_v2_polish_test,30
 climb_v2_pose_test,12
+climb_v2_partner_test,15

@@ -664,7 +664,9 @@ func _show_pitch_card() -> void:
 	if str(info.get("beta", "")) != "":
 		lines.append(str(info.beta))
 	if session.pitch == 0 and not director.lent.is_empty():
-		lines.append("Your partner clips %s to your harness: \"You'll want these up there.\"" % PartnerRack.words(director.lent))
+		var who := ClimbProfiles.belayer_look(route) if route else {}
+		var says := PartnerVoices.in_voice("You'll want these up there.", str(who.get("id", "")))
+		lines.append("%s clips %s to your harness: \"%s\"" % [who.name if str(who.get("name", "")) != "" else "Your partner", PartnerRack.words(director.lent), says])
 	_show_note_card(head, lines)
 
 
@@ -938,13 +940,9 @@ func _draw_summit_view(view: Control, rname: String, height_ft: int, r: V2Result
 	view.draw_line(Vector2(cx + 4, cy - 12), Vector2(cx + 6, cy), ink, 3.0)
 	view.draw_line(Vector2(cx - 5, cy - 26), Vector2(cx - 14, cy - 18), ink, 3.0)
 	view.draw_line(Vector2(cx + 5, cy - 26), Vector2(cx + 15 + wave * 0.4, cy - 42 + absf(wave) * 0.3), ink, 3.0)
-	# Seated partner silhouette
-	var px := 496.0
-	var py := rim_y - 8.0
-	view.draw_rect(Rect2(px - 5, py - 18, 10, 14), ink)
-	view.draw_circle(Vector2(px, py - 24), 5.5, ink)
-	view.draw_line(Vector2(px - 4, py - 4), Vector2(px - 10, py + 4), ink, 3.0)
-	view.draw_line(Vector2(px + 4, py - 4), Vector2(px + 10, py + 4), ink, 3.0)
+	# Your partner beside you, seated: their own shape (hat, beard, pack), all but dark.
+	var mate := ClimbSprites.belayer(ClimbProfiles.belayer_look(route), "sit")
+	view.draw_texture(mate, Vector2(476, rim_y - 8.0 - 46.0), Color(0.2, 0.18, 0.24))
 	# Summit title banner
 	var font := view.get_theme_default_font()
 	if font:

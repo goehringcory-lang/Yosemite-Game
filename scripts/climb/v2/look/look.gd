@@ -41,6 +41,9 @@ var _clip_state_key := ""
 var _material := ShaderMaterial.new()
 var _ramp_hour := -99.0
 var _time := 0.0
+const MOOD_EVERY := 0.25
+var _mood_wait := 0.0
+var _mood_fear := 0.0
 
 
 func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> void:
@@ -145,6 +148,28 @@ func exposure() -> float:
 	return clampf((below + maxf(hip, 0.0)) / minf(T.EXPOSED_M, maxf(route_m, 30.0)), 0.0, 1.0)
 
 
+## How the climb is going, for the music (Sound.climb_mood): how high and how
+## scared you are, and how near the end: over the last pitch's upper half, at
+## a belay, and at the top. Each 0 to 1.
+func climb_mood() -> Dictionary:
+	if session == null or session.wall == null or session.pose == null:
+		return {}
+	if _mood_wait <= 0.0:
+		# Fear walks the rope and the wall: a few times a second is plenty.
+		_mood_wait = MOOD_EVERY
+		_mood_fear = float(session.sys.effort.call("fear")) if session.phase in [&"climb", &"clip", &"place"] and session.sys.effort.has_method("fear") else 0.0
+	var finale := 0.0
+	match session.phase:
+		&"belay":
+			finale = 0.8
+		&"result":
+			finale = 1.0 if session.result.success else 0.0
+		_:
+			if session.pitch + 1 >= session.sys.wall.pitch_count(session.route):
+				finale = smoothstep(0.4, 0.8, session.pose.hip.y / maxf(session.wall.top.y, 1.0))
+	return {"exposure": exposure(), "fear": _mood_fear, "finale": finale}
+
+
 ## A new pitch: paint it, jump the camera to it, light it.
 func show_wall(wall: V2Wall) -> void:
 	paint = LookWallPaint.paint(wall, session.seed if session else 0)
@@ -165,6 +190,7 @@ func frame(delta: float) -> void:
 	if session == null or world == null:
 		return
 	_time += delta
+	_mood_wait -= delta
 	if session.phase == &"special":
 		_special_zone = _resolve_special_zone()
 	if session.phase == &"clip":

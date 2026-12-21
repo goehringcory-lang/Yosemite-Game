@@ -64,6 +64,8 @@ var _sweat_side := 1.0
 var _rope_k := 1.0
 var _rope_v := 0.0
 var _caught_seen := -1.0
+## Your partner at the belay (this node steps and lights them).
+var partner := ClimbPartnerView.new()
 ## True to keep the style set on [member painter] (the look sheet) instead of
 ## following the player's look.
 var style_locked := false
@@ -144,6 +146,7 @@ class _Fx extends Node2D:
 
 func bind(p_session: ClimbSession) -> void:
 	session = p_session
+	partner.bind(session)
 	var bus := session.bus
 	bus.pitch_started.connect(_on_pitch_started)
 	bus.new_try.connect(_on_new_try)
@@ -175,6 +178,8 @@ func _ready() -> void:
 		painter.style = ClimberStyle.current()
 	_ghost_painter.style = painter.style
 	_ghost_painter.ghost = true
+	partner.name = "Partner"
+	add_child(partner)
 	_bake = _make_bake()
 	_canvas = _Canvas.new()
 	_canvas.painter = painter
@@ -457,6 +462,8 @@ func _step(delta: float) -> void:
 	_place(_sprite, rig.hip)
 	_place(_shadow, rig.hip)
 	_shadow.position += _shadow_offset
+	var look: Node = get_parent().get_node_or_null("Look") if get_parent() else null
+	partner.step(delta, density, look.light_at if look and look.has_method("light_at") else Callable(), painter.light_dir, _shadow_offset, _shadow.modulate)
 	_canvas.queue_redraw()
 	if _ghost_move and _ghost_rig:
 		var show := not motion.falling()
@@ -639,12 +646,19 @@ func _draw_rope() -> void:
 	var hanging := session.pose != null and session.pose.tags.has("hang")
 	var pts: Array[Vector2] = [session.wall.start]
 	var extra: Array[float] = []
+	var fed := partner.rope_from()
+	if not fed.is_empty():
+		# Off your partner's belt and through the hand that feeds it.
+		pts = fed
+		if fed.size() > 1:
+			extra.append(0.004)
+	var first := extra.size()
 	for id in session.rope.clipped:
 		var p := session.piece(id)
 		if p == null or p.popped:
 			continue
 		pts.append(p.pos - Vector2(0, p.sling_m))
-		extra.append(0.004 if hanging else (0.025 if extra.is_empty() else 0.012))
+		extra.append(0.004 if hanging else (0.025 if extra.size() == first else 0.012))
 	var tie := rig.hip + Vector2(0, 0.1)
 	var rope_hand := _rope_hand()
 	var slack := maxf(session.rope.slack_m, 0.0)
