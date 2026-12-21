@@ -42,6 +42,9 @@ fine.install()                                  # one art pixel = one game pixel
 from specs import HOUSES  # noqa: E402
 
 SPRITES = os.path.join(T.ROOT, "assets", "sprites")
+# Repainted since by tools/art32/vehicles32: still listed, so the older passes
+# skip them, but not painted from here.
+ELSEWHERE = {"wawona/bridge_back", "wawona/bridge_front", "el_portal/caboose"}
 
 
 def house(w: int, h: int, s: dict, seed: int) -> T.Canvas:
@@ -159,7 +162,7 @@ def main() -> None:
     smoke_file = os.path.join(T.ROOT, "data", "park", "chimneys.json")
     smoke = json.load(open(smoke_file))
     for name, spec in HOUSES.items():
-        if a.names and name not in a.names and name.split("/")[-1] not in a.names:
+        if name in ELSEWHERE or (a.names and name not in a.names and name.split("/")[-1] not in a.names):
             continue
         path = os.path.join(SPRITES, name + ".png")
         w, h = Image.open(path).size
