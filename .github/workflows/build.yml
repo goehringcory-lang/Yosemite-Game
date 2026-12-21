@@ -102,11 +102,19 @@ jobs:
           base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
           mkdir -p godot-cache/editor godot-cache/templates
           curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_${{ matrix.editor }}"
-          unzip -q godot.zip -d godot-cache/editor
           curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
           # Only this system's templates (the full set is over a gigabyte).
-          unzip -q -j templates.tpz 'templates/version.txt' 'templates/${{ matrix.templates }}' \
-            -d godot-cache/templates
+          # Windows runners have 7-Zip and no unzip.
+          if [ "${{ matrix.name }}" = windows ]; then
+            7z x -y godot.zip -ogodot-cache/editor > /dev/null
+            7z e -y templates.tpz -ogodot-cache/templates \
+              'templates/version.txt' 'templates/${{ matrix.templates }}' > /dev/null
+          else
+            unzip -q godot.zip -d godot-cache/editor
+            unzip -q -j templates.tpz 'templates/version.txt' 'templates/${{ matrix.templates }}' \
+              -d godot-cache/templates
+          fi
+          ls godot-cache/templates
           rm godot.zip templates.tpz
 
       - name: Set up Godot
