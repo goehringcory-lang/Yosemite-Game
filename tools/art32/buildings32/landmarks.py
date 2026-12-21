@@ -425,6 +425,7 @@ def leconte(w: int, h: int, s: dict, seed: int) -> F.Canvas:
     cv.R(mid - 7, 4, 15, 18, INK)
     F._masonry(cv, mid - 6, 8, 13, 13, seed, "stone", course=5)
     _cap(cv, mid - 8, 3, 17)
+    cv.smoke = (mid // 2, 3)
     # porch, low walls and eight stone steps
     for i in range(6):
         cv.H_(mid - 40 - i, foot + i, 81 + i * 2, ("stone", 5 if i == 0 else 4 if i < 4 else 3))

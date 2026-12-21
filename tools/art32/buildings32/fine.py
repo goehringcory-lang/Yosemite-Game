@@ -790,6 +790,8 @@ def _bold(rows):
     for oy, ox, s, t, ns, nt in ((0, 0, up, lf, dn, rt), (0, 1, up, rt, dn, lf),
                                  (1, 0, dn, lf, up, rt), (1, 1, dn, rt, up, lf)):
         out[oy::2, ox::2] = np.where((s == t) & (s != nt) & (t != ns), s, a)
+    if a[:, 0].all() and a.shape[1] > 2:            # a straight stem keeps square
+        out[:, :2] = True                           # corners: D is not O
     return out
 
 
