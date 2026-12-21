@@ -721,7 +721,7 @@ class BivyPhase extends ClimbPhase:
 		return false
 
 	func hint() -> String:
-		return "Morning on the wall · Space: next pitch"
+		return "A night on the wall · Space: next pitch"
 
 
 class ResultPhase extends ClimbPhase:

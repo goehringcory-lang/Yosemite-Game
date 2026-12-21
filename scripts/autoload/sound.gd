@@ -457,6 +457,10 @@ func bed_targets() -> Dictionary:
 			targets.amb_day = 0.4 * day * (1.0 - 0.8 * exposed)
 			targets.amb_night = 0.4 * (1.0 - day) * (1.0 - 0.6 * exposed)
 			targets.amb_wind = 0.55 + 0.4 * exposed
+			var falling: float = screen.rain() if screen and screen.has_method("rain") else 0.0
+			if falling > 0.0:
+				targets.amb_rain = 0.35 + 0.5 * falling
+				targets.amb_day *= 1.0 - 0.8 * falling
 		"world":
 			_world_targets(targets)
 	return targets

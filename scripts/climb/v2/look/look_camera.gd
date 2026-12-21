@@ -38,6 +38,11 @@ var screen_size := Vector2(960, 540)
 ## One window pixel in screen pixels (0.5 in a 1920 x 1080 window): the view
 ## glides in steps this big.
 var pixel := 1.0
+## Where a night on the wall is spent (wall metres), for the bivy phase.
+var camp := Vector2.ZERO
+## Pulled back to the wide stop there, with the sky past the arete in view
+## (while you sleep).
+var camp_wide := false
 
 ## The spring: where it is before the clamp, and how fast each part moves.
 var _pos := Vector2(3, 2)
@@ -275,6 +280,11 @@ func step(delta: float, session: ClimbSession, aim: Variant = null, zone := Rect
 				var wide_t := clampf((T.ZOOM_CLOSE - want_zoom) / maxf(T.ZOOM_CLOSE - T.ZOOM_WIDE, 0.01), 0.0, 1.0)
 				want_frame = lerpf(T.FRAME_X, 0.5, wide_t)
 			rate = T.RATE_WORK
+		&"bivy":
+			_target = camp
+			_zoom_target = T.ZOOM_WIDE if camp_wide else T.ZOOM_CLOSE
+			want_frame = 0.34
+			rate = T.RATE_BELAY
 		&"result":
 			var sent := session.result == null or session.result.success
 			target = Vector2(wall.size.x * 0.5, wall.top.y - 3.0) if wall and sent else hip

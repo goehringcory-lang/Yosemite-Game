@@ -26,9 +26,20 @@ var aim_id := ""
 var lamp := Vector2.ZERO
 var night := 0.0
 
+## How far the grass leans in the wind, in whole pixels at its tips.
+var _lean := 0
+
 var _ground_of: V2Wall
 var _ground_tex: ImageTexture
 var _ground_at := Vector2.ZERO
+
+
+## Leans the grass with the wind ([param gust], -1..1), a pixel at a time.
+func sway(gust: float) -> void:
+	var lean := roundi(gust * 7.0)
+	if lean != _lean:
+		_lean = lean
+		queue_redraw()
 
 
 func _px(p: Vector2) -> Vector2:
@@ -76,7 +87,7 @@ func _grass(x0: float, x1: float, y: float, seed_value: int) -> void:
 			var tall := rng.randf_range(3.0, 9.0)
 			var foot := p + Vector2(rng.randf_range(-3, 3), 0)
 			var col: Color = [Color("4c6b32"), Color("6b8a3e"), Color("93a552")][rng.randi_range(0, 2)]
-			draw_line(foot, foot + Vector2(rng.randf_range(-3, 3), -tall), col, 1.0)
+			draw_line(foot, foot + Vector2(rng.randf_range(-3, 3) + _lean * tall / 9.0, -tall), col, 1.0)
 		x += rng.randf_range(0.25, 1.1)
 
 

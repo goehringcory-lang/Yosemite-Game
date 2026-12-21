@@ -31,6 +31,10 @@ func _ready() -> void:
 	test_boulder()
 	test_camera()
 	test_light()
+	test_light_line()
+	test_weather()
+	test_air()
+	test_night_hours()
 	test_sound()
 	await test_screen_and_purity()
 	test_paint_time()
@@ -403,6 +407,111 @@ func test_light() -> void:
 		"night falls through dusk")
 
 
+## Sun and shade: gold and blue late in the day, the light line down the wall
+## in the morning and up it in the evening, on the route's own hours.
+func test_light_line() -> void:
+	var noon := LookLight.at(12.0)
+	check((noon.sun as Color).is_equal_approx(Color.WHITE) and noon.direct == 1.0, "midday sun leaves the rock its own colours")
+	var late := LookLight.at(18.6)
+	check(late.sun.r > late.sun.b * 1.5 and late.shade.b > late.shade.r, "late sun is gold and the shade beside it blue")
+	check((LookLight.at(23.0).shade as Color).get_luminance() < 0.4 and LookLight.at(23.0).direct == 0.0, "night is moonlight only")
+	check(LookLight.at(12.0, 1.0).direct == 0.0, "no sun gets through a lid of cloud")
+	var span := [12, 18]
+	check(LookLight.line(8.0, span) > 1.0 and LookLight.line(14.0, span) < 0.0, "a west face is in shade all morning and in the sun all afternoon")
+	var first := LookLight.line(11.8, span)
+	var later := LookLight.line(12.2, span)
+	check(first > later and first < 1.0 and later > 0.0, "the sun comes down the wall (%.2f, then %.2f)" % [first, later])
+	var dusk := LookLight.line(19.2, span)
+	check(dusk > 0.0 and dusk < LookLight.line(19.6, span), "the shade climbs it in the evening, and the top keeps the last light")
+	check(LookLight.line(12.0, [0, 0]) > 1.0, "a north face never sees the sun")
+	var jump := 0.0
+	var was: Color = LookLight.at(0.0).shade
+	for i in range(1, 24 * 20 + 1):
+		var now: Color = LookLight.at(i / 20.0).shade
+		jump = maxf(jump, absf(now.get_luminance() - was.get_luminance()))
+		was = now
+	check(jump < 0.02, "the light never jumps, round the whole clock (%.3f)" % jump)
+
+
+func test_weather() -> void:
+	var dry := WallWeather.CALM.duplicate()
+	dry["storm_hour"] = -1.0
+	check(LookWeather.at(12.0, dry).rain == 0.0 and LookWeather.at(12.0, dry).cover < 0.6, "a dry day is a fair sky")
+	var wet := dry.duplicate()
+	wet["rain"] = 0.6
+	check(LookWeather.at(12.0, wet).rain > 0.0 and LookWeather.at(12.0, wet).cover == 1.0, "a rainy day rains under a lid of cloud")
+	var storm := dry.duplicate()
+	storm["storm_hour"] = 14.0
+	storm["lightning"] = true
+	var building := LookWeather.at(13.0, storm)
+	var breaking := LookWeather.at(14.6, storm)
+	check(building.storm > 0.1 and building.rain == 0.0 and not building.electric, "thunderheads build before the storm breaks")
+	check(breaking.rain > 0.5 and breaking.electric, "then it rains, with lightning")
+	check(LookWeather.at(22.0, storm).rain == 0.0 and LookWeather.at(22.0, storm).cover < 0.3, "and the night after is clear")
+
+
+## Rain falls as short ticks: long streaks across the screen are out (Cory,
+## 2026-12-20).
+func test_air() -> void:
+	var air := LookAir.new()
+	add_child(air)
+	var w := LookWeather.CLEAR.duplicate()
+	air.weather = w
+	air.frame(0.1)
+	check(not air.visible, "nothing in the air on a still, dry day")
+	w["rain"] = 1.0
+	air.wind = 1.0
+	air.landing = PackedVector2Array([Vector2(300, 200)])
+	air.frame(0.1)
+	air._points.clear()
+	air._colors.clear()
+	air._rain(1.0, -1.0)
+	var longest := 0.0
+	for i in range(0, air._points.size(), 2):
+		longest = maxf(longest, air._points[i].distance_to(air._points[i + 1]))
+	check(air.visible and air._points.size() > 100 and longest <= 12.0, "raindrops are short (longest %.0f px)" % longest)
+	air.free()
+
+
+func test_night_hours() -> void:
+	var was := 0.0
+	var ok := true
+	for i in 101:
+		var h := LookBivy.hour_at(i / 100.0, 18.5)
+		ok = ok and h >= was
+		was = h
+	check(ok and is_equal_approx(was, LookBivy.WAKE), "the night runs forward from supper to 6:30")
+	var bivy := LookBivy.new()
+	bivy.start(1.5, Vector2(3, 5), Vector2(3, 7), true)
+	check(bivy.hour >= 24.0 and bivy.hour < LookBivy.WAKE, "in after midnight, the night starts there")
+	bivy.hour = 20.5
+	check(bivy.lantern() > 0.9 and not bivy.asleep(), "supper by lantern light")
+	bivy.hour = 26.0
+	check(bivy.lantern() == 0.0 and bivy.asleep(), "then it's out, and you sleep")
+	bivy.free()
+
+
+## The bivy phase shows the night and puts it away again, and leaves the
+## session alone.
+func _night_on_the_wall() -> void:
+	var screen: ClimbScreenV2 = load("res://scenes/climb/climb_screen_v2.tscn").instantiate()
+	screen.setup(V2Test.fixture_route(2), 7, V2Modifiers.new(), V2Test.fixture_rack())
+	add_child(screen)
+	await get_tree().process_frame
+	var look := screen.look as ClimbLookLive
+	look.sound.mute = true
+	var before := [screen.session.minutes, screen.session.pose.hip, screen.session.pitch]
+	look._on_phase_changed(&"belay", &"bivy")
+	check(look.bivy.on and not screen.climber.visible, "a night on the wall: you're in the bag, not on the rock")
+	for i in 5:
+		look.frame(2.0)
+	check(look.hour() > 24.0, "the night goes by (%.1f)" % look.hour())
+	look._on_phase_changed(&"bivy", &"read")
+	check(not look.bivy.on and screen.climber.visible and look.hour() < 24.0, "and in the morning you're back on the rock")
+	check(before == [screen.session.minutes, screen.session.pose.hip, screen.session.pitch], "none of it touches the climb")
+	screen.queue_free()
+
+
 func test_sound() -> void:
 	var s := _session(fixture_wall())
 	var snd := LookSound.new()
@@ -485,6 +594,8 @@ func test_screen_and_purity() -> void:
 			if n % 15 == 0:
 				await get_tree().process_frame
 		traces.append([s.bus.names(), s.result.to_dict()])
+		if real:
+			await _night_on_the_wall()
 		await get_tree().process_frame
 	check(traces[0][0] == traces[1][0], "the climb's events are the same with the real look as with the stub (%d events)" % traces[1][0].size())
 	check(traces[0][1] == traces[1][1], "and so is the result: the look never changes the climb")

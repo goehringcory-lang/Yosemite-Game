@@ -2,8 +2,9 @@ extends Node
 ## Contact sheet of the v2 climbing walls: the painted, lit rock and the view
 ## past it, with nobody on it and no HUD, many routes in one run.
 ## Needs a window (xvfb-run, not --headless). Environment:
-##   WALL_CASES  "route:pitch:height_m:hour:zoom[:wet]" joined by commas
-##               (default: a spread of routes, mid-pitch, 10 am)
+##   WALL_CASES  "route:pitch:height_m:hour:zoom[:wet[:sky]]" joined by commas
+##               (default: a spread of routes, mid-pitch, 10 am). sky is clear,
+##               wind, flash (a storm, lit by lightning), rain, snow, storm (breaking at the hour given) or building
 ##   WALL_COLS   shots across the sheet (default 3)
 ##   WALL_SCALE  size of each shot on the sheet, 1 = 1920x1080 (default 0.5)
 ##   WALL_OUT    the PNG (default user://climb_v2_walls.png)
@@ -32,6 +33,7 @@ func _ready() -> void:
 	sheet.save_png(path)
 	print("saved ", ProjectSettings.globalize_path(path))
 	ClimbLookLive.force_hour = -1.0
+	ClimbLookLive.force_conditions = null
 	get_tree().quit()
 
 
@@ -39,6 +41,23 @@ func _shoot(spec: String) -> Image:
 	var f := spec.split(":")
 	var route := load("res://data/routes/%s.tres" % f[0]) as RouteData
 	ClimbLookLive.force_hour = float(f[3])
+	var sky := f[6] if f.size() > 6 else "clear"
+	var conditions := WallWeather.CALM.duplicate()
+	conditions["storm_hour"] = -1.0
+	var s_wind := 0.0 if sky in ["clear", "building"] else 0.35
+	match sky:
+		"rain":
+			conditions["rain"] = 0.7
+		"snow":
+			conditions["snow"] = 0.8
+		"wind":
+			s_wind = 0.8
+		"storm", "flash":
+			conditions["storm_hour"] = float(f[3]) - 0.6
+			conditions["lightning"] = true
+		"building":
+			conditions["storm_hour"] = float(f[3]) + 0.6
+	ClimbLookLive.force_conditions = conditions
 	var s := ClimbSession.new()
 	s.route = route
 	s.route_id = f[0]
@@ -46,6 +65,7 @@ func _shoot(spec: String) -> Image:
 	s.sys = ClimbSystemSet.new()
 	s.mods = V2Modifiers.new()
 	s.mods.wet = float(f[5]) if f.size() > 5 else 0.0
+	s.mods.wind = s_wind
 	var source := ClimbSystems.make(&"wall") as WallSource
 	s.sys.wall = source
 	s.wall = source.build_pitch(route, s.pitch, 1)
@@ -71,9 +91,7 @@ func _shoot(spec: String) -> Image:
 	look.backdrop.finish_painting()
 	print("   the view behind it, ", Time.get_ticks_msec() - t0, " ms more")
 	look._apply_camera()
-	look._light()
-	look.backdrop.frame(0.0, look.hour(), look.exposure())
-	look.backdrop.queue_redraw()
+	look.settle_light(0.8 if sky == "flash" else 0.0)
 	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

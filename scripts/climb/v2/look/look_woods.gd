@@ -64,7 +64,9 @@ static func build(pal: Dictionary, seed_value: int) -> Array[Dictionary]:
 	# The big trunks nearest you, running up out of the picture.
 	for spot: Array in [[424, 34, 13], [478, 22, 9], [342, 26, 10], [196, 32, 12], [84, 24, 9]]:
 		_trunk(near, spot[0], top + spot[1], spot[2], pal, rng)
-	layers.append({"image": near, "sink": 90.0, "pad": pad})
+	# The tents' doors, for the lantern light LookBackdrop puts in them at night.
+	var doors: Array[Vector2] = [Vector2(440, top + 12), Vector2(388, top + 6), Vector2(220, top + 8)]
+	layers.append({"image": near, "sink": 90.0, "pad": pad, "doors": doors})
 	return layers
 
 
