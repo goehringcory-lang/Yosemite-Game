@@ -142,7 +142,7 @@ func test_screen() -> void:
 	await get_tree().process_frame
 	# Hints name the key that works.
 	var plain := screen.director.current.hint()
-	check(screen._hint.text == plain and plain.contains("Z swap"), "the footer shows the phase's hint (%s)" % screen._hint.text)
+	check(screen._hint.text.begins_with(plain) and plain.contains("Z swap"), "the footer shows the phase's hint (%s)" % screen._hint.text)
 	var saved_keys: Dictionary = Settings.keys.duplicate()
 	check(Settings.set_key("climb_swap", KEY_K), "swap can be rebound to K")
 	await get_tree().process_frame

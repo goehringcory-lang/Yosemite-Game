@@ -74,6 +74,7 @@ const LESSON_PUMP := 0.35
 const LESSON_DROP_M := 2.5
 const SUMMIT_HOLD_S := 7.0
 const SUMMIT_SKIP_S := 1.4
+const SUMMIT_DISSOLVE_S := 1.0
 ## Width of the pitch card (the beta at the base of each pitch) and the
 ## night card, top right, clear of the route strip and the climber.
 const NOTE_CARD_W := 300.0
@@ -102,6 +103,8 @@ var _chip_labels := {}
 var _footer_bar: Control
 var _route_card: Control
 var _summit_view: Control
+## The painted view from this route's top, when it has one.
+var _summit_picture: ClimbSummitView
 var _result_card: Control
 ## The route's record before this climb (Achievements.sends), so the result
 ## card can call out a first send, a new medal, a best time (as v1 does).
@@ -145,7 +148,7 @@ func _ready() -> void:
 	look = ClimbSystems.make(&"look")
 	look.name = "Look"
 	if "reduce_motion" in look:
-		look.reduce_motion = not Settings.wind
+		look.reduce_motion = not Settings.camera_moves
 	if "screen_shake" in look:
 		look.screen_shake = Settings.screen_shake
 	look.bind(session, world, _screen_size)
@@ -223,10 +226,13 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_settle = maxf(0.0, _settle - delta)
+	if _summit_picture:
+		_summit_picture.step(delta)
 	if _showing_summit:
 		_summit_age += delta
 		if _summit_view and is_instance_valid(_summit_view):
 			_summit_view.queue_redraw()
+		_update_footer()
 		if _summit_age >= SUMMIT_HOLD_S:
 			_open_result_from_summit()
 		return
@@ -292,17 +298,40 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		return
+	if _handle_look(event):
+		_mark_input_handled()
+		return
 	var used := false
 	for pair: Array in ClimbInput.verbs_for(event, session.phase if session else &"climb"):
 		var verb: StringName = pair[0]
 		var pressed: bool = pair[1]
-		if pressed and session and session.phase == &"read" and (verb == &"aim_up" or verb == &"aim_down"):
-			if look and look.has_method("nudge_read_pan"):
-				look.nudge_read_pan(1.0 if verb == &"aim_up" else -1.0)
-				used = true
+		if verb in [&"aim_up", &"aim_down"] and look and look.has_method("scan"):
+			var looking: bool = look.looking()
+			if looking or (session and session.phase == &"read") or not pressed:
+				look.scan((1.0 if verb == &"aim_up" else -1.0) if pressed else 0.0)
+				if looking or session.phase == &"read":
+					used = true
+					continue
 		used = director.handle_verb(verb, pressed) or used
 	if used or _is_modal_event(event):
 		_mark_input_handled()
+
+
+## Looking along the pitch from the wall, to plan or to see how far up you
+## are: hold the camera key, or press the right stick in (the aim keys then scan).
+## The pad's camera button clips the rope here, so it doesn't count.
+func _handle_look(event: InputEvent) -> bool:
+	if look == null or not look.has_method("look_toward"):
+		return false
+	if event is InputEventKey and event.is_action(&"camera"):
+		if not (event as InputEventKey).echo:
+			look.look_toward(1.0 if event.is_pressed() else 0.0)
+		return true
+	var button := event as InputEventJoypadButton
+	if button and button.button_index == JOY_BUTTON_RIGHT_STICK:
+		look.look_toward(1.0 if button.pressed else 0.0)
+		return true
+	return false
 
 
 ## A press that would confirm (Space, Enter, pad X/A) while the screen settles.
@@ -469,6 +498,8 @@ func _update_footer() -> void:
 		# has rebound one is shown the key that works (as every other hint).
 		_hint.text = _keys(director.current.hint())
 		_hint.add_theme_color_override("font_color", COL_INK)
+		if session.phase == &"climb":
+			_hint.text += " · " + MenuInput.button(get_tree(), Settings.key_text("Hold F look up"), "Hold R3 look up")
 
 
 ## A hint in the keys of whatever is in your hands. The systems write theirs
@@ -898,7 +929,16 @@ func _open_summit_view(r: V2Result) -> void:
 	var profile := ClimbProfiles.get_profile(route.id) if route else {}
 	var height_ft := route.height_ft if route and route.height_ft > 0 else int(profile.get("height", _pitch_count * 120))
 	view.draw.connect(func() -> void: _draw_summit_view(view, rname, height_ft, r))
+	if ClimbSummitView.has_view(route):
+		LookDissolve.over(hud, SUMMIT_DISSOLVE_S)
+		_summit_picture = ClimbSummitView.new()
+		_summit_picture.moving = Settings.camera_moves
+		_summit_picture.setup(route, look.hour() if look.has_method("hour") else 12.0, GameClock.season, Weather.today())
+		# Under the footer, and it stays up behind the result card.
+		hud.add_child(_summit_picture)
+		hud.move_child(_summit_picture, 0)
 	hud.add_child(view)
+	hud.move_child(view, 1 if _summit_picture else 0)
 	_summit_view = view
 	_sync_lesson_wait()
 	_update_footer()
@@ -906,6 +946,9 @@ func _open_summit_view(r: V2Result) -> void:
 
 func _draw_summit_view(view: Control, rname: String, height_ft: int, r: V2Result) -> void:
 	var fade := clampf(_summit_age / 0.55, 0.0, 1.0)
+	if _summit_picture:
+		_draw_summit_words(view, rname, height_ft, r, clampf((_summit_age - 1.0) / 0.7, 0.0, 1.0))
+		return
 	view.draw_rect(Rect2(Vector2.ZERO, view.size), Color("15141c"))
 	if look and "backdrop" in look and look.backdrop:
 		look.backdrop.draw_into(view, Rect2(Vector2.ZERO, view.size), 1.0)
@@ -936,10 +979,15 @@ func _draw_summit_view(view: Control, rname: String, height_ft: int, r: V2Result
 	# Your partner beside you, seated: their own shape (hat, beard, pack), all but dark.
 	var mate := ClimbSprites.belayer(ClimbProfiles.belayer_look(route), "sit")
 	view.draw_texture(mate, Vector2(476, rim_y - 8.0 - 46.0), Color(0.2, 0.18, 0.24))
-	# Summit title banner
+	_draw_summit_words(view, rname, height_ft, r, fade)
+	if fade < 1.0:
+		view.draw_rect(Rect2(Vector2.ZERO, view.size), Color(0, 0, 0, 1.0 - fade))
+
+
+## The summit's title: what you climbed, how high, how many nights.
+func _draw_summit_words(view: Control, rname: String, height_ft: int, r: V2Result, a: float) -> void:
 	var font := view.get_theme_default_font()
 	if font:
-		var a := fade
 		var box := Rect2(view.size.x * 0.5 - 210, 56, 420, 88)
 		view.draw_rect(box, Color(0.08, 0.10, 0.14, 0.62 * a))
 		view.draw_rect(box, Color(COL_GOLD.r, COL_GOLD.g, COL_GOLD.b, 0.7 * a), false, 1.5)
@@ -950,8 +998,6 @@ func _draw_summit_view(view: Control, rname: String, height_ft: int, r: V2Result
 		if not r.nights.is_empty():
 			meta += " · %d %s on the wall" % [r.nights.size(), "night" if r.nights.size() == 1 else "nights"]
 		view.draw_string(font, Vector2(box.position.x, box.position.y + 74), meta, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 11, Color(COL_DIM.r, COL_DIM.g, COL_DIM.b, a))
-	if fade < 1.0:
-		view.draw_rect(Rect2(Vector2.ZERO, view.size), Color(0, 0, 0, 1.0 - fade))
 
 
 func _open_result_from_summit() -> void:
@@ -1077,6 +1123,8 @@ func _on_move_committed(move: V2Move) -> void:
 func _on_fall_caught(fall: V2Fall) -> void:
 	climber.show_ghost(null)
 	climber.show_fall(fall)
+	# While the fall plays this only says how you hang at the end of it.
+	climber.show_pose(session.pose)
 	Rumble.play("fall", clampf(0.6 + fall.drop_m * 0.12, 0.6, 1.0))
 	_hud_dirty = true
 
@@ -1098,7 +1146,10 @@ func _on_phase_changed(_from: StringName, to: StringName) -> void:
 		_show_pitch_card()
 	elif to != &"bivy":
 		_hide_note_card()
-	climber.show_pose(session.pose)
+	# Not into a fall: the pose is already where it ends, and showing it now
+	# jumped the climber there before the drop could play (fall_started does).
+	if to != &"fall":
+		climber.show_pose(session.pose)
 	_hud_dirty = true
 
 

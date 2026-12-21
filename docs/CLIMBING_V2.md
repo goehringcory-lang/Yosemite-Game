@@ -40,6 +40,21 @@ Boulder problems have no rope or gear: a fall lands on the crash pad (`boulder/b
 - **Data:** every route's pitches are in `data/climb/v2/routes/<id>.json` (the old `ClimbProfiles` converted by `tools/climb_v2/convert_routes.tscn`; `tools/climb_v2/topo.py` draws a topo). `data/climb/v2/fixture_pitch.json` is the frozen test fixture: never edit it.
 - **New input actions** (rebindable, listed on the Controls page): `climb_swap` (Z/LB), `climb_rope` (R/RB), `climb_rack` (T/Back), `climb_rest` (V/Y). Phases write their hints with the default keys; the screen and the crux card pass them through `Settings.key_text`, so a rebound key shows.
 
+## The camera
+
+`LookCamera` (`look/look_camera.gd`, numbers in `look_tuning.gd`) has one place to look per phase and gets there on a critically damped spring, so a new target mid-glide never jerks it. `look.gd` feeds it; nothing else moves the world node.
+
+- **Climbing:** close, with more rock above you than below, leaning toward the aimed hold. A good rest pulls back once to show the height.
+- **Look up:** hold the camera key (F), or the right stick pressed in, to pull back and look up the pitch; the aim keys scan while it is held. It costs no time or pump.
+- **Falls:** the view hangs back, chases the *drawn* climber (`ClimberMotion.hip`), and settles on you and the piece that held. `fall_catch_delay` must match the peel and freefall in `ClimberMotion.start_fall`.
+- **Belay:** the anchor first, then back to show the pitch below you.
+- **Cuts:** `LookDissolve` fades the last frame out over a new pitch and the summit.
+- **Summit:** `ClimbSummitView` (`screen/summit_view.gd`) shows the baked `topout_<route>` picture and stands you on rock from its distance channel. A route with no baked picture keeps the drawn silhouette.
+- **Camera moves off** (`reduce_motion`): no pan, lean, pull-back, shake or settle. Looking by hand still works.
+- **Phase order in a fall:** the session's pose is already the settled one when `phase_changed` says `fall`. Showing it before `show_fall` skips the drop, and never showing it sends the climber back up when the drop ends, so the screen shows it just after `show_fall`.
+
+`tools/shots/climb_v2_camera_film.tscn` films each of these and writes the view frame by frame to a CSV.
+
 ## Playing a real route
 
 What a climb adds around the systems (all in `ClimbDirector` unless noted):
