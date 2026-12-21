@@ -1,0 +1,12 @@
+Valley Days
+
+Windows: unzip everything, then run "Valley Days.exe". If Windows says it
+protected your PC, click "More info", then "Run anyway".
+
+Mac: unzip, then open "Valley Days". The first time, macOS will say it
+can't check the app. Open System Settings > Privacy & Security, scroll
+down, and click "Open Anyway".
+
+Linux and Steam Deck: unpack, then run ValleyDays.x86_64.
+
+Press F8 in the game to write a report of a problem.

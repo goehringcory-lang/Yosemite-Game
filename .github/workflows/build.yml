@@ -1,24 +1,91 @@
-# Exports the game for Windows, macOS and Linux (export_presets.cfg) and
-# uploads each build as an artifact. Run it from the Actions tab, or push a
-# tag like v0.1.0 to also get a draft GitHub release with the three builds.
-# The macOS build is ad-hoc signed, not notarized: players open it with
-# right-click > Open the first time. The Linux build also runs on Steam Deck.
+# Exports the game for Windows, macOS and Linux (export_presets.cfg), each on
+# its own system, and checks that each build starts, saves and loads there
+# (tools/build/smoke.sh).
+#
+# - On a pull request that touches the export setup: build and check only.
+# - Run from the Actions tab: build and check. Tick "keep_builds" to upload
+#   the three builds. This repository is public, so anyone signed in to
+#   GitHub can then download them.
+# - Push a tag like v0.2.0: the builds take that version and go on a draft
+#   release, which only the repository's collaborators see until it is
+#   published.
+#
+# The macOS build is ad-hoc signed, not notarized (see tools/build/PLAY.txt
+# for how players open it). The Linux build also runs on Steam Deck.
 name: Build
 
 on:
   workflow_dispatch:
+    inputs:
+      keep_builds:
+        description: Upload the builds (downloadable by anyone signed in to GitHub)
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/build.yml
+      - export_presets.cfg
+      - tools/build/**
+      - scripts/ui/smoke_test.gd
+      - assets/icon/**
+
+permissions:
+  contents: read
 
 env:
   GODOT_VERSION: "4.7"
 
 jobs:
-  export:
+  draft:
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     permissions:
-      contents: write # for the draft release on a tag
+      contents: write
+    steps:
+      - name: Draft a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
+              --title "Valley Days $GITHUB_REF_NAME" \
+              --notes "Builds for Windows, macOS and Linux (also Steam Deck)."
+
+  export:
+    needs: draft
+    if: ${{ !failure() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            name: linux
+            preset: Linux
+            out: ValleyDays.x86_64
+            editor: linux.x86_64.zip
+            templates: "linux_*.x86_64"
+          - os: windows-2025
+            name: windows
+            preset: Windows
+            out: Valley Days.exe
+            editor: win64.exe.zip
+            templates: "windows_*_x86_64*"
+          - os: macos-15
+            name: macos
+            preset: macOS
+            out: Valley Days.zip
+            editor: macos.universal.zip
+            templates: "macos.zip"
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: write # to add the build to a tag's draft release
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -26,65 +93,104 @@ jobs:
         id: cache-godot
         uses: actions/cache@v4
         with:
-          path: |
-            ~/godot
-            ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-linux-templates
+          path: godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-${{ matrix.name }}-desktop
 
       - name: Download Godot and export templates
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
           base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          # Only the desktop templates (the full set is over a gigabyte).
-          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p godot-cache/editor godot-cache/templates
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_${{ matrix.editor }}"
+          unzip -q godot.zip -d godot-cache/editor
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          # Only this system's templates (the full set is over a gigabyte).
+          unzip -q -j templates.tpz 'templates/version.txt' 'templates/${{ matrix.templates }}' \
+            -d godot-cache/templates
+          rm godot.zip templates.tpz
+
+      - name: Set up Godot
+        run: |
+          case "${{ matrix.name }}" in
+            linux)   godot="$PWD/godot-cache/editor/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+                     data="$HOME/.local/share/godot" ;;
+            windows) godot="$PWD/godot-cache/editor/Godot_v${GODOT_VERSION}-stable_win64_console.exe"
+                     data="$(cygpath -u "$APPDATA")/Godot" ;;
+            macos)   godot="$PWD/godot-cache/editor/Godot.app/Contents/MacOS/Godot"
+                     data="$HOME/Library/Application Support/Godot" ;;
+          esac
+          dest="$data/export_templates/${GODOT_VERSION}.stable"
           mkdir -p "$dest"
-          unzip -q -j /tmp/templates.tpz 'templates/version.txt' 'templates/windows_*_x86_64*' \
-            'templates/linux_*.x86_64' 'templates/macos.zip' -d "$dest"
+          cp godot-cache/templates/* "$dest/"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          # Keep the download out of the project Godot imports.
+          touch godot-cache/.gdignore
+
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: perl -pi -e 's|^config/version=.*|config/version="$ENV{V}"|' project.godot
+        env:
+          V: ${{ github.ref_name }}
+
+      - name: Drop the leading v from the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: perl -pi -e 's|^config/version="v|config/version="|' project.godot
 
       - name: Import assets
-        run: ~/godot/godot --headless --path . --import
+        run: '"$GODOT" --headless --path . --import'
 
-      - name: Export Windows
+      - name: Export
         run: |
-          mkdir -p build/windows
-          ~/godot/godot --headless --path . --export-release "Windows" "build/windows/Valley Days.exe"
+          mkdir -p build/${{ matrix.name }}
+          "$GODOT" --headless --path . --export-release "${{ matrix.preset }}" "build/${{ matrix.name }}/${{ matrix.out }}"
+          test -s "build/${{ matrix.name }}/${{ matrix.out }}"
 
-      - name: Export macOS
+      - name: Check the build starts, saves and loads
         run: |
-          mkdir -p build/macos
-          ~/godot/godot --headless --path . --export-release "macOS" "build/macos/Valley Days.zip"
+          case "${{ matrix.name }}" in
+            macos)
+              mkdir -p smoke
+              unzip -q "build/macos/Valley Days.zip" -d smoke
+              app="smoke/Valley Days.app"
+              codesign --verify --deep --strict "$app"
+              plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist"
+              tools/build/smoke.sh "$app/Contents/MacOS/Valley Days" ;;
+            *)
+              tools/build/smoke.sh "build/${{ matrix.name }}/${{ matrix.out }}" ;;
+          esac
 
-      - name: Export Linux
+      - name: Check the name and version Windows shows
+        if: matrix.name == 'windows'
+        shell: pwsh
         run: |
-          mkdir -p build/linux
-          ~/godot/godot --headless --path . --export-release "Linux" "build/linux/ValleyDays.x86_64"
+          $info = (Get-Item "build/windows/Valley Days.exe").VersionInfo
+          $info | Format-List ProductName, ProductVersion, FileDescription
+          if ($info.ProductName -ne "Valley Days" -or -not $info.ProductVersion) { exit 1 }
+
+      - name: Pack
+        run: |
+          file="valley-days-${{ matrix.name }}"
+          case "${{ matrix.name }}" in
+            windows)
+              cp tools/build/PLAY.txt build/windows/
+              (cd build/windows && 7z a -tzip "../../$file.zip" . > /dev/null) ;;
+            linux)
+              # a tar keeps the game runnable; an artifact alone would not
+              cp tools/build/PLAY.txt build/linux/
+              tar -czf "$file.tar.gz" -C build/linux . ;;
+            macos)
+              cp "build/macos/Valley Days.zip" "$file.zip"
+              zip -q -j "$file.zip" tools/build/PLAY.txt ;;
+          esac
 
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.keep_builds
         with:
-          name: valley-days-windows
-          path: build/windows/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: valley-days-macos
-          path: build/macos/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: valley-days-linux
-          path: build/linux/
+          name: valley-days-${{ matrix.name }}
+          path: valley-days-*
 
-      - name: Draft a release
+      - name: Add to the draft release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          cd build
-          (cd windows && zip -q -r "../valley-days-${GITHUB_REF_NAME}-windows.zip" .)
-          (cd linux && zip -q -r "../valley-days-${GITHUB_REF_NAME}-linux.zip" .)
-          cp "macos/Valley Days.zip" "valley-days-${GITHUB_REF_NAME}-macos.zip"
-          gh release create "$GITHUB_REF_NAME" --draft --title "Valley Days $GITHUB_REF_NAME" \
-            --notes "Builds for Windows, macOS and Linux (also Steam Deck)." valley-days-*.zip
+        run: gh release upload "$GITHUB_REF_NAME" valley-days-* --clobber
