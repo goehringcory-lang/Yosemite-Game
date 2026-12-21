@@ -78,6 +78,7 @@ const REASONS := {
 	&"lightning": "Chased off by lightning.",
 	&"no_meal": "No real meal in the bag for a night on the wall.",
 	&"retreat": "You backed off.",
+	&"tries": "Out of tries for today.",
 }
 var _hud_dirty := true
 var _last_minutes := -1
@@ -138,6 +139,11 @@ func _ready() -> void:
 		look.screen_shake = Settings.screen_shake
 	look.bind(session, world, _screen_size)
 	world.add_child(look)
+	if route and route.boulder:
+		var ground := BoulderGround.new()
+		ground.name = "BoulderGround"
+		ground.bind(session)
+		world.add_child(ground)
 	climber = ClimbSystems.make(&"climber")
 	climber.name = "Climber"
 	climber.bind(session)
@@ -151,6 +157,9 @@ func _ready() -> void:
 	overlays.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(overlays)
 	for system in session.sys.all():
+		# A boulder has no rope: no rope card.
+		if route and route.boulder and system.id() == &"rope":
+			continue
 		var node := system.make_overlay()
 		if node:
 			node.name = String(system.id())
@@ -168,6 +177,7 @@ func _ready() -> void:
 	bus.crux_sent.connect(_on_crux_sent)
 	bus.pitch_finished.connect(_on_pitch_finished)
 	bus.night_spent.connect(_show_bivy_card)
+	bus.new_try.connect(func(_left: int) -> void: _mark_hud_dirty())
 	bus.hand_swapped.connect(func(_h: StringName) -> void: _lesson_did("swap"))
 	bus.hip_changed.connect(func(_p: Vector2) -> void: _lesson_did("hips"))
 	bus.piece_placed.connect(func(_id: String) -> void: _lesson_did("pro"))
@@ -478,6 +488,10 @@ func _refresh_hud() -> void:
 	_pitch_label.visible = _pitch_count > 1
 	if _pitch_label.visible:
 		_pitch_label.text = "P%d/%d" % [mini(session.pitch + 1, _pitch_count), _pitch_count]
+	if director.is_boulder():
+		_pitch_label.visible = true
+		var on := session.result.falls + (0 if session.phase == &"fall" else 1)
+		_pitch_label.text = "Try %d/%d" % [clampi(on, 1, ClimbDirector.BOULDER_TRIES), ClimbDirector.BOULDER_TRIES]
 	_time_label.text = _format_minutes(session.minutes)
 	# Clamp the route name label so the pill stays within ROUTE_STRIP_MAX_W.
 	var meta_w := 56.0 + (38.0 if _pitch_label.visible else 0.0)
@@ -538,7 +552,9 @@ func _show_result_card(r: V2Result) -> void:
 	col.add_theme_constant_override("separation", 6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(col)
-	var headline := _card_label("TOPPED OUT!" if r.success else "BACK ON THE GROUND", 20 if r.success else 18, accent, HORIZONTAL_ALIGNMENT_CENTER)
+	var boulder := director.is_boulder()
+	var won := "SENT!" if boulder else "TOPPED OUT!"
+	var headline := _card_label(won if r.success else "BACK ON THE GROUND", 20 if r.success else 18, accent, HORIZONTAL_ALIGNMENT_CENTER)
 	col.add_child(headline)
 	var route_name := route.display_name if route and route.display_name != "" else session.route_id.capitalize()
 	var subtitle := route_name + ("  ·  " + route.grade if route and route.grade != "" else "")
@@ -568,6 +584,7 @@ func _show_result_card(r: V2Result) -> void:
 	var clip_text := "%d (%d back)" % [r.clips, r.back_clips] if r.back_clips > 0 else "%d" % r.clips
 	var rows := [
 		["Time", _format_minutes(r.minutes)],
+		["Tries", "%d" % mini(r.falls + (1 if r.success else 0), ClimbDirector.BOULDER_TRIES)],
 		["Pitches", "%d / %d" % [r.pitches_done, _pitch_count]],
 		["Nights on the wall", "%d" % r.nights.size()],
 		["Moves", "%d" % r.moves],
@@ -579,6 +596,10 @@ func _show_result_card(r: V2Result) -> void:
 	]
 	for pair: Array in rows:
 		if pair[0] == "Nights on the wall" and r.nights.is_empty():
+			continue
+		if pair[0] == "Tries" and not boulder:
+			continue
+		if boulder and pair[0] in ["Pitches", "Clips", "Aid moves", "Falls"]:
 			continue
 		var k := _card_label(pair[0], 12, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -605,6 +626,8 @@ func _show_pitch_card() -> void:
 	var info := session.wall.info
 	var title := str(info.get("name", ""))
 	var head := "Pitch %d of %d" % [session.pitch + 1, _pitch_count] if _pitch_count > 1 else "The pitch"
+	if director.is_boulder():
+		head = "The problem"
 	if title != "":
 		head += "  ·  " + title
 	var lines: Array[String] = []
@@ -754,10 +777,12 @@ func _open_route_card() -> void:
 	if route.nights > 0:
 		facts += "  ·  %d %s" % [route.nights, "night" if route.nights == 1 else "nights"]
 	facts += "  ·  " + ("Bolted" if route.protection == "bolts" else "Trad")
+	if route.boulder:
+		facts = "Boulder problem  ·  %d ft  ·  %d tries  ·  crash pad, no rope" % [height_ft, ClimbDirector.BOULDER_TRIES]
 	info.add_child(_card_label(facts, 12, COL_INK, HORIZONTAL_ALIGNMENT_LEFT))
 	var belayer := ClimbProfiles.belayer_look(route)
 	if str(belayer.get("name", "")) != "":
-		info.add_child(_card_label("Partner: " + str(belayer.name), 11, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT))
+		info.add_child(_card_label(("Spotter: " if route.boulder else "Partner: ") + str(belayer.name), 11, COL_DIM, HORIZONTAL_ALIGNMENT_LEFT))
 	var wx_lines := WallWeather.forecast(route, WallWeather.today(route.id))
 	var wx_parts := PackedStringArray()
 	var wx_warn := false
@@ -964,7 +989,9 @@ func _on_fall_caught(fall: V2Fall) -> void:
 func _on_phase_changed(_from: StringName, to: StringName) -> void:
 	if to in [&"read", &"belay", &"result", &"bivy"]:
 		_settle = SETTLE_S
-	if to == &"climb" and not _lesson_started and not auto_close:
+	# The climbing lesson teaches the rope and gear too, so it waits for a
+	# roped route.
+	if to == &"climb" and not _lesson_started and not auto_close and not director.is_boulder():
 		_lesson_started = true
 		Lessons.begin("climb_v2")
 	_sync_lesson_wait()
@@ -1007,7 +1034,8 @@ func _on_finished(r: V2Result) -> void:
 		finished.emit(r.success, r.minutes)
 		queue_free()
 		return
-	if r.success and show_bookends:
+	# A boulder is stood on, not summited: straight to the card.
+	if r.success and show_bookends and not director.is_boulder():
 		_open_summit_view(r)
 		return
 	_showing_result = true

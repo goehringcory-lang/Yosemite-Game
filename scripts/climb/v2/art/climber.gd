@@ -146,6 +146,9 @@ func bind(p_session: ClimbSession) -> void:
 	session = p_session
 	var bus := session.bus
 	bus.pitch_started.connect(_on_pitch_started)
+	bus.new_try.connect(_on_new_try)
+	painter.roped = not _boulder()
+	_ghost_painter.roped = painter.roped
 	bus.move_committed.connect(_on_move_committed)
 	bus.aim_changed.connect(_on_aim_changed)
 	bus.hip_changed.connect(_on_hip_changed)
@@ -627,6 +630,8 @@ func _draw() -> void:
 ## a catch it snaps taut and whips back.
 func _draw_rope() -> void:
 	# Swing special draws its own pendulum rope from the pivot in CruxOverlay.
+	if _boulder():
+		return
 	if session.phase == &"special":
 		var sp: Variant = session.notes.get(&"cruxes", {}).get("special", {})
 		if sp is Dictionary and str((sp as Dictionary).get("kind", "")) == "swing":
@@ -691,7 +696,17 @@ func _sag(a: Vector2, b: Vector2, extra: float, last: bool) -> PackedVector2Arra
 	return out
 
 
+func _boulder() -> bool:
+	return session != null and session.route != null and session.route.boulder
+
+
 # ---------------------------------------------------------------- events
+
+## Up off the pad and back on the starting holds.
+func _on_new_try(_tries_left: int) -> void:
+	_active_fall = null
+	_pose_key = _key(session.pose)
+	motion.snap(session.pose)
 
 func _on_pitch_started(_pitch: int) -> void:
 	_active_fall = null

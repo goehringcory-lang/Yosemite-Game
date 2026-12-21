@@ -2,7 +2,7 @@
 
 Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for you), an auto-picked next hand you aim at holds with a ghost-pose preview, one body button for the hips, pump and gas with food as fuel, rope pulled up an arm-length at a time to clip, cams offered and read by their lobes, nuts that need a constriction, soft real falls, cruxes as sequence puzzles, and a hi-res full-body climber with a living camera. No timing bars, no arrow minigames, no hand close-ups.
 
-**Status:** **on by default** for roped routes via `valley/climb_v2="1"` in `project.godot`. Boulders and rescues still use v1 (`ClimbStart.uses_v2`). Set `VALLEY_CLIMB_V2=0` (or `ClimbV2.force = false` in tests) to opt back into v1. `ClimbScreenV2` now opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs via the `climb_v2` `Lessons` entry.
+**Status:** **on by default** for roped routes, boulder problems and rescue climbs via `valley/climb_v2="1"` in `project.godot`. Only the lower after a rescue (`RescueLower`) is still its own screen. Set `VALLEY_CLIMB_V2=0` (or `ClimbV2.force = false` in tests) to opt back into v1. `ClimbScreenV2` now opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs via the `climb_v2` `Lessons` entry.
 
 ## The switch
 
@@ -12,7 +12,7 @@ Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for y
 - environment `VALLEY_CLIMB_V2=1` (every route), `VALLEY_CLIMB_V2=0` (turn off), or `VALLEY_CLIMB_V2=swan_slab,nutcracker` (those routes),
 - project setting `valley/climb_v2` (set to `"1"` in `project.godot`).
 
-`ClimbStart.uses_v2` is also false for boulders and rescues, which always stay on v1.
+Boulder problems have no rope or gear: a fall lands on the crash pad (`boulder/boulder_ground.gd` draws it and the spotter), Space gets you up for another go with a little less in your arms, five tries end the session, and standing on top finishes it with no belay. A rescue call's climb (`ClimbStart.climb` with `top_out` false) is the same climb, but you stay at the foot to lower them.
 
 ## Read first
 

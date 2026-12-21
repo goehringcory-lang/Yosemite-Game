@@ -25,6 +25,8 @@ extends FallSystem
 ## unclipped, last_fall, report, partner, since_line, pitch_falls.
 
 const T := preload("res://scripts/climb/v2/falls/falls_tuning.gd")
+## Hip height landed in a crouch on the pad, metres above the start.
+const PAD_HIP_M := 0.5
 
 
 func id() -> StringName:
@@ -320,6 +322,42 @@ func resolve(fall: V2Fall) -> V2Fall:
 	return fall
 
 
+## Off a boulder problem: nothing catches you but the pad and your spotter.
+func land_on_pad(from: Vector2) -> V2Fall:
+	var n := _n()
+	var fall := V2Fall.new()
+	fall.from_pos = from
+	var feet := session.wall.start.y + PAD_HIP_M
+	fall.drop_m = maxf(0.0, from.y - feet)
+	fall.lands_on = &"pad"
+	fall.settle_pos = Vector2(from.x, feet)
+	var high := from.y - session.wall.start.y >= ClimbDirector.PAD_HIGH_M
+	fall.cost = session.sys.effort.price_action(&"fall", {"drop_m": fall.drop_m, "lands_on": "pad", "popped": 0, "hard": false})
+	fall.cost.minutes += ClimbState.MINUTES_BETWEEN_TRIES
+	var key: StringName = &"pad_high" if high else &"pad"
+	if session.result.falls + 1 >= ClimbDirector.BOULDER_TRIES:
+		key = &"pad_done"
+	var rng := session.rng_for(id())
+	fall.partner_line = PartnerLines.pick(key, rng)
+	var cause: String = n.get("cause", "")
+	if cause != "" and key != &"pad_done":
+		var why := PartnerLines.pick(StringName("cause_" + cause), rng)
+		if why != "":
+			fall.partner_line += " " + why
+	n.pitch_falls = int(n.get("pitch_falls", 0)) + 1
+	n.since_line = 0
+	n.unclipped = []
+	n.last_fall = {"drop_m": snappedf(fall.drop_m, 0.1), "popped": [], "unclipped": [], "caught_by": "",
+		"caught_kind": "pad", "lands_on": "pad", "swing_m": 0.0, "cause": cause, "hard": false, "high": high}
+	n.cause = ""
+	return fall
+
+
+## True if the last fall off a boulder was from high up.
+func fell_high() -> bool:
+	return bool((_n().get("last_fall", {}) as Dictionary).get("high", false))
+
+
 ## A cam that held walks a little; a nut that held gets welded in.
 func _wear(p: V2Piece) -> void:
 	if p.fixed:
@@ -490,7 +528,7 @@ func danger_here() -> StringName:
 ## danger_here without the fear (ClimbFear reads it): &"deck", &"ledge",
 ## &"runout" or &"". Pure.
 func geo_danger() -> StringName:
-	if _is_top_rope():
+	if _is_top_rope() or (session.route != null and session.route.boulder):
 		return &""
 	# Nothing to place and nothing expected (the Lyell Glacier: the rope is
 	# for crevasses): the partner doesn't nag for gear that can't exist.
@@ -640,6 +678,8 @@ func piece_name(p: V2Piece) -> String:
 ## overlay then says "Partner").
 func partner_name() -> String:
 	var route := session.route
+	if route != null and route.boulder:
+		return str(ClimbProfiles.belayer_look(route).get("name", ""))
 	var tree := Engine.get_main_loop() as SceneTree
 	if route == null or tree == null or route.get("partner_quest") in [null, ""]:
 		return ""
@@ -698,12 +738,22 @@ class FallPhase extends ClimbPhase:
 		match verb:
 			&"commit":
 				var s := director.session
+				if director.is_boulder():
+					if director.tries_left() <= 0:
+						director.end(&"tries")
+						return true
+					var up := PartnerLines.pick(&"pad_again", s.rng_for(&"falls"))
+					director.new_try()
+					s.bus.send(&"partner_said", [up])
+					return true
 				var line := PartnerLines.pick(&"back_on", s.rng_for(&"falls"))
 				director.go(&"climb")
 				if line != "":
 					s.bus.send(&"partner_said", [line])
 				return true
 			&"rest":
+				if director.is_boulder():
+					return false
 				if director.can_rest(&"hang") and director.rest(&"hang"):
 					shakes += 1
 					return true
@@ -719,6 +769,8 @@ class FallPhase extends ClimbPhase:
 		return false
 
 	func hint() -> String:
+		if director and director.is_boulder():
+			return _pad_hint()
 		if _lower_armed:
 			return "Esc again to lower off · Space: back on the rock"
 		# Only offer what would do something: a shake-out that wins nothing
@@ -735,6 +787,18 @@ class FallPhase extends ClimbPhase:
 			# so endless falls don't look like the only way on.
 			return "Out of gas, nothing to eat · Esc: lower off · Space: back on"
 		parts.append("Esc: lower off")
+		return " · ".join(parts)
+
+	func _pad_hint() -> String:
+		var left := director.tries_left()
+		if _lower_armed:
+			return "Esc again to walk away · " + ("Space: try again" if left > 0 else "Space: call it a day")
+		if left <= 0:
+			return "Out of tries · Space: call it a day"
+		var parts := PackedStringArray(["Space: try again (%d %s left)" % [left, "try" if left == 1 else "tries"]])
+		if director.session.sys.effort.best_food() != "":
+			parts.append("E: eat")
+		parts.append("Esc: walk away")
 		return " · ".join(parts)
 
 
