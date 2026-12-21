@@ -12,6 +12,7 @@ extends ClimbLook
 ##   LookBivy       a night on the wall, dusk to dawn, between two pitches
 ##   LookLight      the sun's and the sky's colours, and where shade falls
 ##   LookWeather    what the day's weather is doing at this hour
+##   LookAhead      paints the next pitch while you climb this one
 ##   LookCamera     where the world node looks (phase by phase, see there)
 ##   LookSound      what plays on each event, breathing with the pump
 ##
@@ -47,6 +48,7 @@ var _fixtures_material := ShaderMaterial.new()
 var air := LookAir.new()
 var bivy := LookBivy.new()
 var paint := {}
+var ahead := LookAhead.new()
 
 var _start_minutes := 8 * 60
 var _aim: Variant = null
@@ -123,6 +125,8 @@ func bind(p_session: ClimbSession, p_world: Node2D, p_screen_size: Vector2) -> v
 	air.name = "Air"
 	air.screen_size = screen_size
 	air.still = reduce_motion
+	if session.sys.wall:
+		ahead.prepare(session.sys.wall, session.route, session.pitch, session.seed)
 	var bus := session.bus
 	sound.sync_fall_timing = true
 	sound.listen(bus, session)
@@ -262,13 +266,17 @@ func climb_mood() -> Dictionary:
 func show_wall(wall: V2Wall) -> void:
 	# The cut to a new pitch: the old view fades over it.
 	LookDissolve.over(world, T.DISSOLVE_TIME)
-	paint = LookWallPaint.paint(wall, session.seed if session else 0)
+	var seed_value := session.seed if session else 0
+	paint = ahead.take(wall, seed_value)
+	if paint.is_empty():
+		paint = LookWallPaint.paint(wall, seed_value)
+		paint["textures"] = LookAhead.textures(paint)
 	var rect: Rect2 = paint.rect
-	wall_sprite.texture = ImageTexture.create_from_image(paint.height)
+	wall_sprite.texture = paint.textures.height
 	wall_sprite.position = ClimberView.px(Vector2(rect.position.x, rect.end.y))
 	wall_sprite.scale = Vector2.ONE * ClimbV2.PX_PER_M / LookWallPaint.DENSITY
-	for picture: String in ["forms", "plates", "chips", "stains", "mottle", "marks", "edge"]:
-		_material.set_shader_parameter(picture + "_tex", ImageTexture.create_from_image(paint[picture]))
+	for picture: String in ["forms", "plates", "chips", "stains", "mottle", "marks", "swell", "relief", "edge"]:
+		_material.set_shader_parameter(picture + "_tex", paint.textures[picture])
 	_rock_character(wall)
 	_rock_colors(wall)
 	_shown_hour = -99.0
@@ -278,6 +286,12 @@ func show_wall(wall: V2Wall) -> void:
 	_light()
 	_refresh_fixtures()
 	_apply_camera()
+	if session and session.sys.wall:
+		ahead.prepare(session.sys.wall, session.route, wall.pitch + 1, seed_value)
+
+
+func _exit_tree() -> void:
+	ahead.finish()
 
 
 ## A boulder problem: a lone rock on the forest floor, with a top.
@@ -368,6 +382,22 @@ func _apply_camera() -> void:
 		backdrop.transform = world.transform.affine_inverse()
 		if air.get_parent():
 			air.transform = backdrop.transform
+		backdrop.hidden_to = _rock_covers()
+
+
+## How far across the screen the rock hides everything behind it, from the
+## left edge: 0 if the view shows past its left side, its foot or its top.
+func _rock_covers() -> float:
+	if paint.is_empty() or _on_boulder() or world.rotation != 0.0 or not wall_sprite.is_visible_in_tree():
+		return 0.0
+	var rect: Rect2 = paint.rect
+	var a := world.transform * ClimberView.px(Vector2(rect.position.x, rect.end.y))
+	var b := world.transform * ClimberView.px(Vector2(rect.position.x + float(paint.sky_from) / LookWallPaint.DENSITY, rect.position.y))
+	# The camera rests with the rock's edge right on the screen's.
+	if a.x > 0.0 or a.y > 0.0 or b.y < screen_size.y:
+		return 0.0
+	# Two pixels to spare for rounding.
+	return clampf(floorf(b.x) - 2.0, 0.0, screen_size.x)
 
 
 ## Pictures painted, light set: for still shots.

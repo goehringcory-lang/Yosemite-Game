@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 	if world and "region" in world and world.region and world.region.indoors:
 		sun = 0.0
 	visible = sun > 0.02
-	var update := SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
+	var update := SubViewport.UPDATE_ALWAYS if visible and not CoveredWorld.active else SubViewport.UPDATE_DISABLED
 	if _viewport.render_target_update_mode != update:
 		_viewport.render_target_update_mode = update
 	if not visible:

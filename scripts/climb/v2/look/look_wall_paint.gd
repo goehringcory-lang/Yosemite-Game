@@ -24,6 +24,11 @@ extends RefCounted
 ##           the stone is, and where it is broken.
 ##   marks   RGBA8 at PX_PER_M: R = damp under cracks, G = lichen,
 ##           B = chalk on the holds people use, A = wet rock.
+##   swell   RGH, forms' size: the slope of forms, so the shader needn't
+##           read forms four times a pixel to find it.
+##   relief  L8, one texel to RELIEF_CELL height pixels: white where anything
+##           within RELIEF_REACH isn't flat rock. Elsewhere the shader skips
+##           the height's neighbours and the shadow, which are always nothing.
 ##   edge    RGBAF, one texel a row of height: where the face turns the
 ##           corner, where the sky starts, and the dike's middle and half
 ##           width on a dike pitch (all in height pixels).
@@ -38,6 +43,13 @@ const PPM := ClimbV2.PX_PER_M
 const DENSITY := PPM * 2.0
 ## The height of untouched rock (0..255).
 const FLAT := 128
+## Height pixels a side to one texel of the relief picture (as in the shader).
+const RELIEF_CELL := 8
+## The furthest the shader looks from a pixel, in height pixels (its longest
+## shadow tap).
+const RELIEF_REACH := 15
+## Eight pixels of flat rock read as one number.
+const FLAT_8 := -9187201950435737472
 
 
 ## Snow and ice pitches are painted and lit as a glacier, not as granite.
@@ -46,8 +58,9 @@ static func is_ice(wall: V2Wall) -> bool:
 
 
 ## Paints [param wall]. Returns the pictures named above plus "rect": Rect2
-## (the wall metres covered, y up: position = lower left) and "arete": x of
-## the arete in metres.
+## (the wall metres covered, y up: position = lower left), "arete": x of
+## the arete in metres and "sky_from": the first height pixel across that any
+## row leaves to the sky.
 static func paint(wall: V2Wall, seed_value := 0) -> Dictionary:
 	var rect := area(wall)
 	var w := int(ceil(rect.size.x * DENSITY))
@@ -88,13 +101,23 @@ static func paint(wall: V2Wall, seed_value := 0) -> Dictionary:
 		if not ice:
 			_chalk(m_data, mw, mh, rect, hold)
 	var edge := _edge(h, rect, wall, arete, rng)
+	var relief := _relief(h_data, w, h)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	return {
 		"height": Image.create_from_data(w, h, false, Image.FORMAT_L8, h_data),
 		"marks": Image.create_from_data(mw, mh, false, Image.FORMAT_RGBA8, m_data),
 		"edge": edge, "forms": pictures[0], "plates": pictures[1], "chips": pictures[2],
-		"stains": pictures[3], "mottle": pictures[4], "rect": rect, "arete": arete,
+		"stains": pictures[3], "mottle": pictures[4], "swell": _slope(pictures[0]), "relief": relief, "rect": rect, "arete": arete,
+		"sky_from": _sky_from(edge),
 	}
+
+
+static func _sky_from(edge: Image) -> float:
+	var rows := edge.get_data().to_float32_array()
+	var out := INF
+	for i in range(1, rows.size(), 4):
+		out = minf(out, rows[i])
+	return out
 
 
 ## The patch of wall metres a pitch's pictures cover (lower left + size).
@@ -152,7 +175,60 @@ static func _noise_picture(spec: Dictionary) -> Image:
 	return im
 
 
+## The slope of [param forms] at each texel, across and up, wrapping at its
+## edges as the shader's sampler does: what its neighbours differ by.
+static func _slope(forms: Image) -> Image:
+	var w := forms.get_width()
+	var h := forms.get_height()
+	var f := forms.get_data()
+	var out := PackedFloat32Array()
+	out.resize(w * h * 2)
+	for y in h:
+		var row := y * w
+		var up := posmod(y - 1, h) * w
+		var down := (y + 1) % h * w
+		for x in w:
+			var i := (row + x) * 2
+			out[i] = (f[row + posmod(x - 1, w)] - f[row + (x + 1) % w]) / 255.0
+			out[i + 1] = (f[down + x] - f[up + x]) / 255.0
+	var im := Image.create_from_data(w, h, false, Image.FORMAT_RGF, out.to_byte_array())
+	im.convert(Image.FORMAT_RGH)
+	return im
+
+
 # ------------------------------------------------------------------ relief
+
+## Where the finished height isn't flat rock (see the class notes). Read from
+## the picture itself, so nothing that carves it has to report where it went.
+static func _relief(h_data: PackedByteArray, w: int, h: int) -> Image:
+	var cw := ceili(float(w) / RELIEF_CELL)
+	var ch := ceili(float(h) / RELIEF_CELL)
+	var map := BitMap.new()
+	map.create(Vector2i(cw, ch))
+	# Eight pixels at a time, and most of the rock 256 at a time.
+	var padded := h_data.duplicate()
+	while padded.size() % 8 != 0:
+		padded.append(FLAT)
+	var eights := padded.to_int64_array()
+	const RUN := 32
+	var flat_run := PackedInt64Array()
+	flat_run.resize(RUN)
+	flat_run.fill(FLAT_8)
+	for from in range(0, eights.size(), RUN):
+		var run := eights.slice(from, from + RUN)
+		if run == flat_run:
+			continue
+		for k in run.size():
+			if run[k] != FLAT_8:
+				# The eight may run over the end of a row, or two cells.
+				var a := (from + k) * 8
+				var b := mini(a + 7, w * h - 1)
+				map.set_bit((a % w) / RELIEF_CELL, a / w / RELIEF_CELL, true)
+				map.set_bit((b % w) / RELIEF_CELL, b / w / RELIEF_CELL, true)
+	# Grown in a round shape, so far enough to cover the corners too.
+	map.grow_mask(ceili(ceilf(float(RELIEF_REACH) / RELIEF_CELL) * sqrt(2.0)), Rect2i(0, 0, cw, ch))
+	return map.convert_to_image()
+
 
 ## Adds [param v] to the height at ([param x], [param y]) if it's in the picture.
 static func _add(h_data: PackedByteArray, w: int, h: int, x: int, y: int, v: int) -> void:

@@ -401,7 +401,7 @@ func _set_running(running: bool) -> void:
 	if not _built:
 		return
 	visible = running
-	var mode := SubViewport.UPDATE_ALWAYS if running else SubViewport.UPDATE_DISABLED
+	var mode := SubViewport.UPDATE_ALWAYS if running and not CoveredWorld.active else SubViewport.UPDATE_DISABLED
 	for vp in _viewports:
 		if vp.render_target_update_mode != mode:
 			vp.render_target_update_mode = mode
