@@ -36,9 +36,11 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "assets", "sprites", "tuolumne")
 W, H = 2240, 180  # art pixels (each 2x2 on screen): 4480 x 360, the map's width
 
-# the blues assets/shaders/outdoor_sky.gdshader knows as sky, high to low
-SKY_BLUES = [(86, 147, 188), (93, 156, 198), (98, 156, 195), (103, 162, 199), (107, 165, 204), (112, 165, 200),
-             (120, 173, 209), (124, 173, 205), (131, 182, 211), (135, 182, 208), (140, 188, 210), (159, 200, 214)]
+SKY_TOP = (0x4A, 0x80, 0xA5)  # the seam backdrop's sky (scripts/world/seam_backdrop.gd)
+SKY_LOW = (0x9C, 0xBF, 0xD6)
+# the sky's bands, top down. OutdoorSky repaints exactly these blues with the
+# hour's sky (assets/shaders/outdoor_sky.gdshader), so use no others.
+SKY_BANDS = [(86, 147, 188), (98, 156, 195), (112, 165, 200), (124, 173, 205), (135, 182, 208)]
 
 # the far peaks: granite, and Dana and Gibbs's red metamorphic rock
 GRANITE = {"lit": [(0xE4, 0xDF, 0xD6), (0xD0, 0xCC, 0xC6)], "shade": [(0x90, 0x94, 0xBA), (0x7A, 0x7E, 0xA8)]}
@@ -168,12 +170,11 @@ def paint(winter: bool) -> Image.Image:
     yy, xx = np.mgrid[0:h, 0:w]
     # the sky: clean bands from the high blue down to the pale horizon, each
     # edge a little uneven
-    bands = 12
+    bands = len(SKY_BANDS)
     wave = (_line(w, 90, 1) - 0.5) * 9.0
     t = np.clip(((yy + wave) / (h * 0.8) * (bands - 1)).astype(int), 0, bands - 1)
     t[0] = 0
-    sky = np.array(SKY_BLUES[:bands], np.uint8)
-    rgb[:] = sky[t]
+    rgb[:] = np.array(SKY_BANDS, np.uint8)[t]
 
     # ---- the far peaks
     half_tops, half_owner = far_profile()

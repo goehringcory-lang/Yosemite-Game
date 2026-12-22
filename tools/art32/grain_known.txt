@@ -1,6 +1,12 @@
 assets/sprites/buildings/camp4_table_cook_glow.png
+assets/sprites/buildings/chuckah.png
+assets/sprites/buildings/seasons/chuckah_snow.png
+assets/sprites/buildings/seasons/umacha_snow.png
 assets/sprites/buildings/seasons/wahhoga_roundhouse_snow.png
+assets/sprites/buildings/seasons/wahhoga_wilson_cabin_snow.png
+assets/sprites/buildings/umacha.png
 assets/sprites/buildings/wahhoga_roundhouse.png
+assets/sprites/buildings/wahhoga_wilson_cabin.png
 assets/sprites/flora.png
 assets/sprites/flora_glow.png
 assets/sprites/hub_buildings/hotel_128.png
@@ -13,6 +19,9 @@ assets/sprites/hub_buildings/lodge_72_glow.png
 assets/sprites/hub_buildings/seasons/lodge_104_snow.png
 assets/sprites/hub_buildings/seasons/lodge_48_snow.png
 assets/sprites/hub_buildings/seasons/lodge_72_snow.png
+assets/sprites/lamon/chuckah_built.png
+assets/sprites/lamon/chuckah_empty.png
+assets/sprites/lamon/seasons/chuckah_built_snow.png
 assets/sprites/oak_canopy.png
 assets/sprites/oak_trunk.png
 assets/sprites/portraits/carrie_bethel.png

@@ -46,6 +46,8 @@ SPRITES = os.path.join(T.ROOT, "assets", "sprites")
 # Repainted since by tools/art32/vehicles32 and outdoor32: still listed, so the
 # older passes skip them, but not painted from here.
 ELSEWHERE = {"wawona/bridge_back", "wawona/bridge_front", "el_portal/caboose", "curry/flagpole"}
+# The Wahhoga cabin keeps its reviewed look until Native content is reviewed.
+ELSEWHERE.add("buildings/wahhoga_wilson_cabin")
 ELSEWHERE |= {n for n, spec in HOUSES.items() if spec.get("paint") is yard.board}
 
 

@@ -133,8 +133,12 @@ func test_stands_down(world: Node) -> void:
 			await get_tree().physics_frame
 			await get_tree().process_frame
 		if depth.showing() > 0:
-			spot = Vector2(1800, y)
-			break
+			# the view is still gliding in: only take a spot where they
+			# still show once it has come to rest
+			await get_tree().create_timer(0.8).timeout
+			if depth.showing() > 0:
+				spot = Vector2(1800, y)
+				break
 	check(spot != Vector2.INF, "found a spot where near things show")
 	Settings.camera_moves = false
 	await get_tree().create_timer(0.8).timeout
