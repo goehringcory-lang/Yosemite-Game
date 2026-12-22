@@ -73,10 +73,16 @@ var roped := true
 ## On snow and ice: gloves, axes, boots and crampons.
 var ice := false
 
+## A 16-sided disc as loose triangles.
 static var _unit := PackedVector2Array()
-static var _unit_tris := PackedInt32Array()
+## 0, 1, 2, 3...: the corners below are loose triangles, already in order.
+static var _count := PackedInt32Array()
 
 var _c: CanvasItem
+## Everything painted so far as triangles, three corners each. A body is some
+## 500 shapes; handed over one at a time each was a draw call of its own.
+var _corners := PackedVector2Array()
+var _colors := PackedColorArray()
 var _r: ClimberRig
 ## What the ghost fills with (white, or red on a limb marked wrong).
 var _ghost_fill := Color.WHITE
@@ -129,6 +135,7 @@ func paint(canvas: CanvasItem, rig: ClimberRig) -> void:
 	for l in over:
 		_arm(l, false, true)
 	_head()
+	_flush()
 	_c = null
 	_r = null
 
@@ -148,18 +155,54 @@ static func tucked(rig: ClimberRig, l: StringName) -> bool:
 
 # ---------------------------------------------------------------- primitives
 
+## Hands what has been collected to the canvas as one draw.
+func _flush() -> void:
+	if _corners.is_empty():
+		return
+	while _count.size() < _corners.size():
+		_count.append(_count.size())
+	RenderingServer.canvas_item_add_triangle_array(_c.get_canvas_item(), _count.slice(0, _corners.size()), _corners, _colors)
+	_corners = PackedVector2Array()
+	_colors = PackedColorArray()
+
+
+## The canvas itself, for the few things drawn without collecting them.
+func _plain() -> CanvasItem:
+	_flush()
+	return _c
+
+
+## Collects triangles, all one color.
+func _add(corners: PackedVector2Array, col: Color) -> void:
+	var cols := PackedColorArray()
+	cols.resize(corners.size())
+	cols.fill(col)
+	_corners.append_array(corners)
+	_colors.append_array(cols)
+
+
+## draw_line and draw_rect, collected.
+func _line(from: Vector2, to: Vector2, col: Color, width: float) -> void:
+	var n := (from - to).orthogonal().normalized() * width * 0.5
+	_add(PackedVector2Array([from + n, from - n, to - n, from + n, to - n, to + n]), col)
+
+
+func _rect(rect: Rect2, col: Color) -> void:
+	var a := rect.position
+	var b := rect.end
+	_add(PackedVector2Array([a, Vector2(b.x, a.y), b, a, b, Vector2(a.x, b.y)]), col)
+
+
 ## A filled circle, in few enough sides for its size.
 func _disc(at: Vector2, r: float, col: Color) -> void:
 	if r > 14.0:
-		_c.draw_circle(at, r, col)
+		_plain().draw_circle(at, r, col)
 		return
 	if _unit.is_empty():
-		for i in 16:
-			_unit.append(Vector2.from_angle(TAU * i / 16.0))
-			if i > 1:
-				_unit_tris.append_array(PackedInt32Array([0, i - 1, i]))
-	RenderingServer.canvas_item_add_triangle_array(_c.get_canvas_item(), _unit_tris,
-		Transform2D(Vector2(r, 0), Vector2(0, r), at) * _unit, PackedColorArray([col]))
+		for i in range(2, 16):
+			for j: int in [0, i - 1, i]:
+				_unit.append(Vector2.from_angle(TAU * j / 16.0))
+	_add(Transform2D(Vector2(r, 0), Vector2(0, r), at) * _unit, col)
 
 
 ## A tapered capsule from a (radius ra) to b (radius rb), in texels.
@@ -170,7 +213,7 @@ func _caps(a: Vector2, b: Vector2, ra: float, rb: float, col: Color) -> void:
 		_disc(a, maxf(ra, rb), col)
 		return
 	var n := Vector2(-d.y, d.x) / len
-	_c.draw_primitive(PackedVector2Array([a + n * ra, b + n * rb, b - n * rb, a - n * ra]), PackedColorArray([col, col, col, col]), PackedVector2Array())
+	_add(PackedVector2Array([a + n * ra, b + n * rb, b - n * rb, a + n * ra, b - n * rb, a - n * ra]), col)
 	_disc(a, ra, col)
 	_disc(b, rb, col)
 
@@ -206,7 +249,7 @@ static func _along(a: Vector2, b: Vector2, at: Array) -> PackedVector2Array:
 ## stripe, a strap.
 func _ring(p: Vector2, dir: Vector2, r: float, col: Color, w: float) -> void:
 	var n := Vector2(-dir.y, dir.x)
-	_c.draw_line(p - n * r, p + n * r, col, w)
+	_line(p - n * r, p + n * r, col, w)
 
 
 ## Drops consecutive duplicate points and falls back to convex hull if folded.
@@ -231,8 +274,7 @@ func _sanitize(points: PackedVector2Array) -> PackedVector2Array:
 	return clean
 
 
-## Fills [param points]. The triangles go straight to the canvas, since
-## draw_colored_polygon would work them out a second time.
+## Fills [param points].
 func _poly(points: PackedVector2Array, col: Color) -> void:
 	var tris := Geometry2D.triangulate_polygon(points)
 	if tris.is_empty():
@@ -240,7 +282,10 @@ func _poly(points: PackedVector2Array, col: Color) -> void:
 		if points.is_empty():
 			return
 		tris = Geometry2D.triangulate_polygon(points)
-	RenderingServer.canvas_item_add_triangle_array(_c.get_canvas_item(), tris, points, PackedColorArray([col]))
+	var corners := PackedVector2Array()
+	for i in tris:
+		corners.append(points[i])
+	_add(corners, col)
 
 
 ## [param poly] with an outline round it.
@@ -334,16 +379,16 @@ func _torso() -> void:
 	var turn := -0.05 * r.twist
 	var spine := across * turn
 	if s.top_cut != "puffy":
-		_c.draw_line(t(r.chest + spine - up * 0.03), t(r.hip + spine + up * 0.2), cloth[L.SHADE], ol)
+		_line(t(r.chest + spine - up * 0.03), t(r.hip + spine + up * 0.2), cloth[L.SHADE], ol)
 		for side: float in [-1.0, 1.0]:
 			var x := across * side * tw
-			_c.draw_polyline(PackedVector2Array([
+			_plain().draw_polyline(PackedVector2Array([
 				t(r.chest + spine + x * 0.045 - up * 0.05), t(r.chest + spine + x * 0.06 - up * 0.13),
 				t(r.chest + spine + x * 0.115 - up * 0.165)]), cloth[L.SHADE if side * light_dir.x > 0.0 else L.DEEP], ol)
-			_c.draw_line(t(r.hip + up * 0.15 + x * (w + 0.0)), t(r.hip + up * 0.18 + x * 0.05), cloth[L.DEEP], ol)
-			_c.draw_line(t(r.hip + up * 0.2 + x * w), t(r.hip + up * 0.215 + x * 0.075), cloth[L.SHADE], ol)
+			_line(t(r.hip + up * 0.15 + x * (w + 0.0)), t(r.hip + up * 0.18 + x * 0.05), cloth[L.DEEP], ol)
+			_line(t(r.hip + up * 0.2 + x * w), t(r.hip + up * 0.215 + x * 0.075), cloth[L.SHADE], ol)
 			var sh := r.shoulder_l if side < 0 else r.shoulder_r
-			_c.draw_line(t(sh - up * 0.13 + x * 0.004), t(sh - up * 0.18 - x * 0.05), cloth[L.DEEP], ol)
+			_line(t(sh - up * 0.13 + x * 0.004), t(sh - up * 0.18 - x * 0.05), cloth[L.DEEP], ol)
 	if sweat > 0.15:
 		var damp := PackedVector2Array()
 		for i in 12:
@@ -381,12 +426,12 @@ func _seat(across: Vector2, up: Vector2, w: float) -> void:
 		var d := ((r.joint[l] as Vector2) - root).normalized()
 		_caps(t(root + h_up * 0.02), t(root + d * 0.05), m(0.05), m(0.052), s.pants[L.BASE])
 	# The seam and the back pockets.
-	_c.draw_line(t(r.hip + up * 0.05), t(mid - h_up * 0.085), s.pants[L.DEEP], ol)
+	_line(t(r.hip + up * 0.05), t(mid - h_up * 0.085), s.pants[L.DEEP], ol)
 	for side: float in [-1.0, 1.0]:
 		var c := r.hip + h_ac * side * 0.068 * (w / 0.118) - h_up * 0.02
 		var pocket := PackedVector2Array([t(c - h_ac * 0.032 + h_up * 0.03), t(c + h_ac * 0.032 + h_up * 0.03),
 			t(c + h_ac * 0.03 - h_up * 0.028), t(c - h_up * 0.042), t(c - h_ac * 0.03 - h_up * 0.028), t(c - h_ac * 0.032 + h_up * 0.03)])
-		_c.draw_polyline(pocket, s.pants[L.SHADE], ol)
+		_plain().draw_polyline(pocket, s.pants[L.SHADE], ol)
 
 
 ## A skirt hangs from the belt over the tops of both thighs.
@@ -413,7 +458,7 @@ func _skirt(across: Vector2, up: Vector2, w: float) -> void:
 	for i in 5:
 		var at := hems[0].lerp(hems[1], i / 4.0) + Vector2(swing.x, -swing.y) * k * 0.4
 		var from := top.lerp(at, 0.3)
-		_c.draw_line(from, top.lerp(at, 0.92), style.pants[L.DEEP if i % 2 == 0 else L.LIGHT], ol)
+		_line(from, top.lerp(at, 0.92), style.pants[L.DEEP if i % 2 == 0 else L.LIGHT], ol)
 
 
 func _pattern(shirt: PackedVector2Array, up: Vector2, across: Vector2) -> void:
@@ -441,7 +486,7 @@ func _pattern(shirt: PackedVector2Array, up: Vector2, across: Vector2) -> void:
 				_band(shirt, t(mid + up * (i * 0.055 + 0.02)), a, ol, Color(s.shirt[L.SHADE], 0.6))
 			_band(shirt, t(r.hip + up * 0.1), a, m(0.05), s.shirt[L.SHADE])
 			for i in range(-4, 5):
-				_c.draw_line(t(r.hip + up * 0.122 + across * i * 0.028), t(r.hip + up * 0.085 + across * i * 0.028), s.shirt[L.DEEP], ol)
+				_line(t(r.hip + up * 0.122 + across * i * 0.028), t(r.hip + up * 0.085 + across * i * 0.028), s.shirt[L.DEEP], ol)
 		"vest":
 			# The shirt's sleeves and shoulders in its own color, the back in
 			# the vest's, with a cinch strap low on it.
@@ -449,13 +494,13 @@ func _pattern(shirt: PackedVector2Array, up: Vector2, across: Vector2) -> void:
 				var sh := r.shoulder_l if side < 0 else r.shoulder_r
 				var x := across * side
 				_clip(shirt, PackedVector2Array([t(sh + up * 0.1 - x * 0.02), t(sh + up * 0.1 + x * 0.1), t(sh - up * 0.2 + x * 0.1), t(sh - up * 0.1 - x * 0.02)]), s.shirt[L.BASE])
-				_c.draw_line(t(sh + up * 0.05 - x * 0.022), t(sh - up * 0.11 - x * 0.014), c2[L.OUTLINE], ol)
-			_c.draw_line(t(r.hip + up * 0.2 - across * 0.07), t(r.hip + up * 0.2 + across * 0.07), c2[L.DEEP], m(0.016))
-			_c.draw_rect(Rect2(t(r.hip + up * 0.2) - Vector2.ONE * m(0.012), Vector2.ONE * m(0.024)), s.steel[L.BASE])
+				_line(t(sh + up * 0.05 - x * 0.022), t(sh - up * 0.11 - x * 0.014), c2[L.OUTLINE], ol)
+			_line(t(r.hip + up * 0.2 - across * 0.07), t(r.hip + up * 0.2 + across * 0.07), c2[L.DEEP], m(0.016))
+			_rect(Rect2(t(r.hip + up * 0.2) - Vector2.ONE * m(0.012), Vector2.ONE * m(0.024)), s.steel[L.BASE])
 		"jacket":
 			_band(shirt, t(r.chest - up * 0.075), a, m(0.018), c2[L.BASE])
 			_band(shirt, t(r.hip + up * 0.1), a, m(0.045), s.shirt[L.SHADE])
-			_c.draw_line(t(r.hip + up * 0.125 - across * 0.12), t(r.hip + up * 0.125 + across * 0.12), s.shirt[L.DEEP], ol)
+			_line(t(r.hip + up * 0.125 - across * 0.12), t(r.hip + up * 0.125 + across * 0.12), s.shirt[L.DEEP], ol)
 		"puffy":
 			# Fat baffles, each lit along its top and stitched below.
 			for i in range(-4, 5):
@@ -472,12 +517,12 @@ func _pattern(shirt: PackedVector2Array, up: Vector2, across: Vector2) -> void:
 			_disc(t(join), m(0.014), s.wood[L.SHADE])
 		_:
 			# A work shirt's yoke, and the pleat under it.
-			_c.draw_line(t(r.shoulder_l - up * 0.045 + across * 0.02), t(r.shoulder_r - up * 0.045 - across * 0.02), s.shirt[L.SHADE], ol)
+			_line(t(r.shoulder_l - up * 0.045 + across * 0.02), t(r.shoulder_r - up * 0.045 - across * 0.02), s.shirt[L.SHADE], ol)
 
 
 func _strap(a: Vector2, b: Vector2, ramp: PackedColorArray) -> void:
-	_c.draw_line(a, b, ramp[L.OUTLINE], m(0.024) + ol)
-	_c.draw_line(a, b, ramp[L.BASE], m(0.024))
+	_line(a, b, ramp[L.OUTLINE], m(0.024) + ol)
+	_line(a, b, ramp[L.BASE], m(0.024))
 
 
 func _collar(across: Vector2, up: Vector2) -> void:
@@ -519,26 +564,26 @@ func _harness(across: Vector2, up: Vector2, w: float) -> void:
 		var turns := _smooth(PackedVector2Array([t(belt_y - across * hw + up * 0.02), t(belt_y + up * 0.03), t(belt_y + across * hw + up * 0.02),
 			t(belt_y + across * hw - up * 0.02), t(belt_y - up * 0.028), t(belt_y - across * hw - up * 0.02)]), 3)
 		_solid(turns, s.harness, m(0.012))
-		_c.draw_polyline(PackedVector2Array([t(belt_y - across * hw), t(belt_y + up * 0.002), t(belt_y + across * hw)]), s.harness[L.DEEP], ol)
+		_plain().draw_polyline(PackedVector2Array([t(belt_y - across * hw), t(belt_y + up * 0.002), t(belt_y + across * hw)]), s.harness[L.DEEP], ol)
 		return
 	if roped:
 		# Elastics down to the leg loops.
 		for side: float in [-1.0, 1.0]:
-			_c.draw_line(t(belt_y + across * side * 0.045), t(r.hip + across * side * 0.075 - up * 0.1), s.harness[L.OUTLINE], m(0.01) + ol)
-			_c.draw_line(t(belt_y + across * side * 0.045), t(r.hip + across * side * 0.075 - up * 0.1), s.harness[L.SHADE], m(0.01))
+			_line(t(belt_y + across * side * 0.045), t(r.hip + across * side * 0.075 - up * 0.1), s.harness[L.OUTLINE], m(0.01) + ol)
+			_line(t(belt_y + across * side * 0.045), t(r.hip + across * side * 0.075 - up * 0.1), s.harness[L.SHADE], m(0.01))
 		var belt := _smooth(PackedVector2Array([t(belt_y - across * hw + up * 0.02), t(belt_y + up * 0.033), t(belt_y + across * hw + up * 0.02),
 			t(belt_y + across * hw - up * 0.024), t(belt_y - up * 0.032), t(belt_y - across * hw - up * 0.024)]), 3)
 		_solid(belt, s.harness, m(0.016))
-		_c.draw_polyline(PackedVector2Array([t(belt_y - across * hw), t(belt_y + up * 0.002), t(belt_y + across * hw)]), s.harness[L.DEEP], ol)
+		_plain().draw_polyline(PackedVector2Array([t(belt_y - across * hw), t(belt_y + up * 0.002), t(belt_y + across * hw)]), s.harness[L.DEEP], ol)
 		# Gear loops.
 		for side: float in [-1.0, 1.0]:
-			_c.draw_polyline(PackedVector2Array([t(belt_y + across * side * (hw - 0.075) - up * 0.025), t(belt_y + across * side * (hw - 0.05) - up * 0.055),
+			_plain().draw_polyline(PackedVector2Array([t(belt_y + across * side * (hw - 0.075) - up * 0.025), t(belt_y + across * side * (hw - 0.05) - up * 0.055),
 				t(belt_y + across * side * (hw - 0.008) - up * 0.052), t(belt_y + across * side * (hw + 0.004) - up * 0.016)]), s.rubber[L.BASE], ol)
 	# Draws on the right gear loops, cams on the left (a right-hander's rack).
 	if int(rack.get("slings", 0)) > 0:
 		var at := belt_y + across * (hw - 0.07) - up * 0.045
-		_c.draw_line(t(at), t(at + Vector2(0.004, -0.15) + sw), Color("143a58"), m(0.014) + ol)
-		_c.draw_line(t(at), t(at + Vector2(0.004, -0.15) + sw), Color("4ea6c8"), m(0.012))
+		_line(t(at), t(at + Vector2(0.004, -0.15) + sw), Color("143a58"), m(0.014) + ol)
+		_line(t(at), t(at + Vector2(0.004, -0.15) + sw), Color("4ea6c8"), m(0.012))
 	var draws: int = mini(int(rack.get("draws", 0)), 5)
 	for i in draws:
 		var at := belt_y + across * (hw + 0.008 - i * 0.017) - up * (0.03 + 0.016 * mini(i, 2))
@@ -548,10 +593,10 @@ func _harness(across: Vector2, up: Vector2, w: float) -> void:
 		var hang := Vector2(0, -0.1) + sw * 0.6
 		for j in mini(int(rack.nuts), 4):
 			var p := t(at + hang * (0.6 + (j % 2) * 0.28) + Vector2((j - 1.5) * 0.012, 0))
-			_c.draw_line(t(at), p, s.steel[L.SHADE], ol)
+			_line(t(at), p, s.steel[L.SHADE], ol)
 			var box := Vector2(m(0.02), m(0.024))
-			_c.draw_rect(Rect2((p - box * 0.5).round() - Vector2(ol, ol), box.round() + Vector2(ol, ol) * 2.0), s.steel[L.OUTLINE])
-			_c.draw_rect(Rect2((p - box * 0.5).round(), box.round()), Color("dc9e2a") if j % 2 == 0 else Color("b8b6bc"))
+			_rect(Rect2((p - box * 0.5).round() - Vector2(ol, ol), box.round() + Vector2(ol, ol) * 2.0), s.steel[L.OUTLINE])
+			_rect(Rect2((p - box * 0.5).round(), box.round()), Color("dc9e2a") if j % 2 == 0 else Color("b8b6bc"))
 	var cams: Array = rack.get("cams", [])
 	for i in mini(cams.size(), 5):
 		var at := belt_y - across * (hw + 0.012 - i * 0.02) - up * (0.03 + 0.016 * mini(i, 2))
@@ -563,10 +608,10 @@ func _harness(across: Vector2, up: Vector2, w: float) -> void:
 	var bag := _smooth(PackedVector2Array([t(top - across * bw), t(top + across * bw), t(low + across * bw * 1.05 + up * 0.02),
 		t(low), t(low - across * bw * 1.05 + up * 0.02)]), 3)
 	_solid(bag, s.chalk_bag, m(0.022))
-	_c.draw_line(t(top.lerp(low, 0.45) - across * bw), t(top.lerp(low, 0.45) + across * bw), s.chalk_bag[L.DEEP], ol)
+	_line(t(top.lerp(low, 0.45) - across * bw), t(top.lerp(low, 0.45) + across * bw), s.chalk_bag[L.DEEP], ol)
 	_caps(t(top - across * bw), t(top + across * bw), m(0.014) + ol, m(0.014) + ol, s.tape[L.OUTLINE])
 	_caps(t(top - across * bw), t(top + across * bw), m(0.014), m(0.014), s.tape[L.SHADE])
-	_c.draw_line(t(top - across * bw * 0.9 + up * 0.005), t(top + across * bw * 0.5 + up * 0.005), s.tape[L.LIGHT], ol)
+	_line(t(top - across * bw * 0.9 + up * 0.005), t(top + across * bw * 0.5 + up * 0.005), s.tape[L.LIGHT], ol)
 
 
 func _draw_quickdraw(a: Vector2, b: Vector2, i: int) -> void:
@@ -575,12 +620,12 @@ func _draw_quickdraw(a: Vector2, b: Vector2, i: int) -> void:
 	var high := a.lerp(b, 0.3)
 	var low := a.lerp(b, 0.72)
 	var sling: Color = [Color("c03c30"), Color("dc9e2a"), Color("5a80bc")][i % 3]
-	_c.draw_line(high, low, s.rubber[L.OUTLINE], m(0.017) + ol)
-	_c.draw_line(high, low, sling, m(0.017))
+	_line(high, low, s.rubber[L.OUTLINE], m(0.017) + ol)
+	_line(high, low, sling, m(0.017))
 	for pair: Array in [[a, high], [low, b]]:
-		_c.draw_line(pair[0], pair[1] + d, s.steel[L.OUTLINE], m(0.022) + ol)
-		_c.draw_line(pair[0], pair[1], s.steel[L.LIGHT], m(0.022))
-		_c.draw_line((pair[0] as Vector2).lerp(pair[1], 0.3), (pair[0] as Vector2).lerp(pair[1], 0.8), s.steel[L.OUTLINE], ol)
+		_line(pair[0], pair[1] + d, s.steel[L.OUTLINE], m(0.022) + ol)
+		_line(pair[0], pair[1], s.steel[L.LIGHT], m(0.022))
+		_line((pair[0] as Vector2).lerp(pair[1], 0.3), (pair[0] as Vector2).lerp(pair[1], 0.8), s.steel[L.OUTLINE], ol)
 
 
 ## A cam hanging head down: sling, stem, trigger and two pairs of lobes.
@@ -588,12 +633,12 @@ func _draw_cam(a: Vector2, b: Vector2, col: Color) -> void:
 	var s := style
 	var d := (b - a).normalized()
 	var n := Vector2(-d.y, d.x)
-	_c.draw_line(a, a.lerp(b, 0.42), col.darkened(0.6), m(0.016) + ol)
-	_c.draw_line(a, a.lerp(b, 0.42), col, m(0.016))
-	_c.draw_line(a.lerp(b, 0.42), b, s.steel[L.OUTLINE], m(0.01) + ol)
-	_c.draw_line(a.lerp(b, 0.42), b, s.steel[L.LIGHT], m(0.01))
+	_line(a, a.lerp(b, 0.42), col.darkened(0.6), m(0.016) + ol)
+	_line(a, a.lerp(b, 0.42), col, m(0.016))
+	_line(a.lerp(b, 0.42), b, s.steel[L.OUTLINE], m(0.01) + ol)
+	_line(a.lerp(b, 0.42), b, s.steel[L.LIGHT], m(0.01))
 	var trigger := a.lerp(b, 0.62)
-	_c.draw_line(trigger - n * m(0.018), trigger + n * m(0.018), s.steel[L.SHADE], m(0.01))
+	_line(trigger - n * m(0.018), trigger + n * m(0.018), s.steel[L.SHADE], m(0.01))
 	for side: float in [-1.0, 1.0]:
 		_disc(b + n * side * m(0.015), m(0.02) + ol, col.darkened(0.65))
 	for side: float in [-1.0, 1.0]:
@@ -639,7 +684,7 @@ func _arm_body(l: StringName, far: bool, over_torso: bool) -> void:
 		pts.append_array(_along(e, w, [0.12, 0.3, 0.6, 1.0]))
 		_tube(pts, PackedFloat32Array([m(0.038), m(0.037), m(0.043), m(0.044), m(0.036), m(0.027)]), skin)
 		if not ghost:
-			_c.draw_line(e.lerp(w, 0.18) - light_dir * m(0.012), e.lerp(w, 0.55) - light_dir * m(0.008), skin[L.SHADE], ol)
+			_line(e.lerp(w, 0.18) - light_dir * m(0.012), e.lerp(w, 0.55) - light_dir * m(0.008), skin[L.SHADE], ol)
 		# The sleeve, rolled above the elbow.
 		var cuff := a.lerp(e, 0.76)
 		_tube(_along(a, e, [0.0, 0.22, 0.5, 0.76]), PackedFloat32Array([m(0.05), m(0.055), m(0.05), m(0.046)]), shirt)
@@ -653,7 +698,7 @@ func _arm_body(l: StringName, far: bool, over_torso: bool) -> void:
 		_sleeve_pattern(e, w, 0.15, 0.85, m(0.04 * fat), far)
 		if not ghost:
 			# Cloth bunches in the crook of the elbow.
-			_c.draw_line(e, e + (a.lerp(w, 0.5) - e).normalized() * m(0.04), shirt[L.DEEP], ol)
+			_line(e, e + (a.lerp(w, 0.5) - e).normalized() * m(0.04), shirt[L.DEEP], ol)
 		_cuff(w, fore_dir, m(0.032 * fat), shirt)
 	if over_torso and not ghost:
 		# The sleeve grows out of the shoulder: no line where they meet.
@@ -697,7 +742,7 @@ func _sleeve_pattern(a: Vector2, b: Vector2, from: float, to: float, r: float, f
 			_ring(a + dir * (d + m(0.014)), dir, r * 0.6, ramp[L.LIGHT], ol)
 		d += gap
 	if style.top_cut == "plaid":
-		_c.draw_line(a.lerp(b, from), a.lerp(b, to), col, m(0.016))
+		_line(a.lerp(b, from), a.lerp(b, to), col, m(0.016))
 
 
 ## The back of a bare hand: a palm, four fingers and a thumb, set by the hold.
@@ -764,10 +809,10 @@ func _hand(l: StringName, wrist: Vector2, at: Vector2, skin: PackedColorArray, f
 	# Shade down the side away from the sun, gaps between the fingers, and
 	# knuckles that catch the light (tented high on a crimp).
 	var away := -1.0 if thumb.dot(light_dir) > 0.0 else 1.0
-	_c.draw_line(heel + thumb * away * half * 0.6, knuckles + thumb * away * half * 0.8, main[L.SHADE], m(0.014))
+	_line(heel + thumb * away * half * 0.6, knuckles + thumb * away * half * 0.8, main[L.SHADE], m(0.014))
 	for i in 3:
 		var gap: Vector2 = (fingers[i][0] + fingers[i + 1][0]) * 0.5
-		_c.draw_line(gap, (fingers[i][1] + fingers[i + 1][1]) * 0.5, main[L.SHADE], ol)
+		_line(gap, (fingers[i][1] + fingers[i + 1][1]) * 0.5, main[L.SHADE], ol)
 	for i in 4:
 		_disc(fingers[i][0], 1.0, main[L.HI if hold == &"crimp" else L.LIGHT])
 	if hold == &"jam":
@@ -781,7 +826,7 @@ func _hand(l: StringName, wrist: Vector2, at: Vector2, skin: PackedColorArray, f
 			if i / 4.0 < dust:
 				_disc(fingers[i][1], fr * 0.8, style.tape[L.LIGHT])
 		if dust > 0.5:
-			_c.draw_line(knuckles - dir * m(0.02) - thumb * half * 0.4, knuckles - dir * m(0.02) + thumb * half * 0.3, Color(style.tape[L.LIGHT], 0.6), ol)
+			_line(knuckles - dir * m(0.02) - thumb * half * 0.4, knuckles - dir * m(0.02) + thumb * half * 0.3, Color(style.tape[L.LIGHT], 0.6), ol)
 	_held(kind, at, dir, thumb, half)
 
 
@@ -792,17 +837,17 @@ func _held(kind: StringName, at: Vector2, dir: Vector2, side: Vector2, half: flo
 	match kind:
 		&"rope":
 			var mid := at - dir * m(0.012)
-			_c.draw_line(mid - side * half * 1.5, mid + side * half * 1.5, style.rope[L.OUTLINE], m(0.018) + ol)
-			_c.draw_line(mid - side * half * 1.5, mid + side * half * 1.5, style.rope[L.BASE], m(0.018))
-			_c.draw_line(mid - side * half * 1.5, mid + side * half * 0.4, style.rope[L.LIGHT], ol)
+			_line(mid - side * half * 1.5, mid + side * half * 1.5, style.rope[L.OUTLINE], m(0.018) + ol)
+			_line(mid - side * half * 1.5, mid + side * half * 1.5, style.rope[L.BASE], m(0.018))
+			_line(mid - side * half * 1.5, mid + side * half * 0.4, style.rope[L.LIGHT], ol)
 		&"gear":
 			if held_piece.a > 0.0:
 				_draw_cam(at - dir * m(0.06), at + dir * m(0.045), held_piece)
 		&"food":
 			var bar := Rect2((at + dir * m(0.01) - Vector2(m(0.034), m(0.018))).round(), Vector2(m(0.068), m(0.036)).round())
-			_c.draw_rect(bar.grow(ol), Color("3a1e08"))
-			_c.draw_rect(bar, Color("dc7a3a"))
-			_c.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1.0)), Color("f6cc50"))
+			_rect(bar.grow(ol), Color("3a1e08"))
+			_rect(bar, Color("dc7a3a"))
+			_rect(Rect2(bar.position, Vector2(bar.size.x, 1.0)), Color("f6cc50"))
 
 
 # ---------------------------------------------------------------- snow and ice
@@ -827,7 +872,7 @@ func _axe_behind(l: StringName, hand: Vector2) -> void:
 		_axe(hand, hand + tilt * m(TOOL_M), side, false)
 	else:
 		var low := hand + Vector2(side * m(0.05), m(0.2)) + Vector2(swing.x, -swing.y) * k * 0.8
-		_c.draw_line(hand, low, style.glove_cuff[L.LIGHT], ol)
+		_line(hand, low, style.glove_cuff[L.LIGHT], ol)
 		_axe(low + Vector2(0, m(0.1)), low, side, false)
 
 
@@ -840,31 +885,31 @@ func _axe(hand: Vector2, head: Vector2, side: float, planted: bool) -> void:
 	var n := Vector2(-d.y, d.x)
 	if n.x * side < 0.0:
 		n = -n
-	_c.draw_line(spike, head, s.wood[L.OUTLINE], m(0.022) + ol * 2.0)
-	_c.draw_line(spike - d * m(0.035), spike, s.steel[L.OUTLINE], m(0.012) + ol * 2.0)
+	_line(spike, head, s.wood[L.OUTLINE], m(0.022) + ol * 2.0)
+	_line(spike - d * m(0.035), spike, s.steel[L.OUTLINE], m(0.012) + ol * 2.0)
 	var pick := PackedVector2Array([
 		head - n * m(0.014) + d * m(0.018), head + n * m(0.05) + d * m(0.017), head + n * m(0.1) + d * m(0.002), head + n * m(0.14) - d * m(0.034),
 		head + n * m(0.09) - d * m(0.014), head + n * m(0.045) - d * m(0.004), head - n * m(0.014) - d * m(0.014)])
 	var adze := PackedVector2Array([head + d * m(0.014), head - n * m(0.05) + d * m(0.022), head - n * m(0.066) - d * m(0.022), head - n * m(0.05) - d * m(0.018), head - d * m(0.01)])
 	if ghost:
-		_c.draw_line(spike, head, _ghost_fill, m(0.022))
+		_line(spike, head, _ghost_fill, m(0.022))
 		_outlined(pick, s.steel)
 		_outlined(adze, s.steel)
 		return
-	_c.draw_line(spike, head, s.wood[L.BASE], m(0.022))
-	_c.draw_line(spike + n * m(0.006) * signf(n.dot(light_dir)), head + n * m(0.006) * signf(n.dot(light_dir)), s.wood[L.LIGHT], ol)
-	_c.draw_line(spike - d * m(0.035), spike + d * m(0.02), s.steel[L.BASE], m(0.012))
+	_line(spike, head, s.wood[L.BASE], m(0.022))
+	_line(spike + n * m(0.006) * signf(n.dot(light_dir)), head + n * m(0.006) * signf(n.dot(light_dir)), s.wood[L.LIGHT], ol)
+	_line(spike - d * m(0.035), spike + d * m(0.02), s.steel[L.BASE], m(0.012))
 	_outlined(adze, s.steel, L.SHADE)
 	_outlined(pick, s.steel)
-	_c.draw_line(head + d * m(0.012), head + n * m(0.05) + d * m(0.008), s.steel[L.HI], ol)
-	_c.draw_line(head - n * m(0.055) + d * m(0.018), head + d * m(0.01), s.steel[L.LIGHT], ol)
+	_line(head + d * m(0.012), head + n * m(0.05) + d * m(0.008), s.steel[L.HI], ol)
+	_line(head - n * m(0.055) + d * m(0.018), head + d * m(0.01), s.steel[L.LIGHT], ol)
 	if planted:
 		# The ice stars round the pick.
 		var bite := head + n * m(0.14) - d * m(0.034)
 		for i in 5:
 			var a := -2.8 + i * 0.75
 			var ray := Vector2(cos(a), sin(a))
-			_c.draw_line(bite + ray * 2.0, bite + ray * m(0.035 + 0.012 * (i % 2)), Color("f5fbff") if i % 2 == 0 else Color("4a78a8"), ol)
+			_line(bite + ray * 2.0, bite + ray * m(0.035 + 0.012 * (i % 2)), Color("f5fbff") if i % 2 == 0 else Color("4a78a8"), ol)
 
 
 ## A leather glove with a knit gauntlet, closed round the axe or whatever
@@ -897,8 +942,8 @@ func _glove(l: StringName, elbow: Vector2, wrist: Vector2, at: Vector2, far: boo
 		return
 	for i in 3:
 		var x := (i - 1) * half * 0.45
-		_c.draw_line(top - thumb * x, c - thumb * x + dir * m(0.002), leather[L.DEEP], ol)
-	_c.draw_line(c - thumb * half * 0.6 - dir * m(0.012), c + thumb * half * 0.5 - dir * m(0.012), leather[L.SHADE], ol)
+		_line(top - thumb * x, c - thumb * x + dir * m(0.002), leather[L.DEEP], ol)
+	_line(c - thumb * half * 0.6 - dir * m(0.012), c + thumb * half * 0.5 - dir * m(0.012), leather[L.SHADE], ol)
 	_held(kind, at, dir, thumb, half)
 
 
@@ -968,12 +1013,12 @@ func _leg(l: StringName, far: bool) -> void:
 	var crook := (a.lerp(an, 0.5) - kn)
 	if crook.length() > m(0.04):
 		var c := crook.normalized()
-		_c.draw_line(kn + c * m(0.055), kn - c * m(0.005) + thigh_dir * m(0.012), pants[L.DEEP], ol)
-		_c.draw_line(kn + c * m(0.05) - thigh_dir * m(0.03), kn - c * m(0.0) - thigh_dir * m(0.022), pants[L.SHADE], ol)
-		_c.draw_line(kn + c * m(0.045) + shin_dir * m(0.035), kn + c * m(0.005) + shin_dir * m(0.045), pants[L.SHADE], ol)
+		_line(kn + c * m(0.055), kn - c * m(0.005) + thigh_dir * m(0.012), pants[L.DEEP], ol)
+		_line(kn + c * m(0.05) - thigh_dir * m(0.03), kn - c * m(0.0) - thigh_dir * m(0.022), pants[L.SHADE], ol)
+		_line(kn + c * m(0.045) + shin_dir * m(0.035), kn + c * m(0.005) + shin_dir * m(0.045), pants[L.SHADE], ol)
 	if not knickers:
 		var n := Vector2(-shin_dir.y, shin_dir.x)
-		_c.draw_line(kn.lerp(hem, 0.74) - n * m(0.045), kn.lerp(hem, 0.82) + n * m(0.01), pants[L.SHADE], ol)
+		_line(kn.lerp(hem, 0.74) - n * m(0.045), kn.lerp(hem, 0.82) + n * m(0.01), pants[L.SHADE], ol)
 	if roped and not s.waist_rope:
 		# The leg loop round the top of the thigh.
 		var web := ClimberStyle.far(s.harness) if far else s.harness
@@ -1007,14 +1052,14 @@ func _shoe(ankle: Vector2, heel: Vector2, toe: Vector2, way: float, kind: String
 		_band(cup, sole, Vector2.RIGHT, m(0.036 if kind == &"smear" else 0.03), rub[L.BASE])
 		_band(cup, sole - Vector2(0, m(0.016)), Vector2.RIGHT, ol, rub[L.LIGHT])
 		# The heel's seam and its pull tab.
-		_c.draw_line(heel - Vector2(0, m(0.032)), top, upper[L.DEEP], ol)
-		_c.draw_line(top + Vector2(0, m(0.012)), top - Vector2(0, m(0.01)), upper[L.HI], m(0.014))
+		_line(heel - Vector2(0, m(0.032)), top, upper[L.DEEP], ol)
+		_line(top + Vector2(0, m(0.012)), top - Vector2(0, m(0.01)), upper[L.HI], m(0.014))
 		if ice:
 			_ring(heel - Vector2(0, m(0.07)), Vector2.DOWN, w, s.harness[L.BASE], m(0.012))
 			for x: float in [-0.8, 0.0, 0.8]:
-				_c.draw_line(heel + Vector2(x * w, 0), heel + Vector2(x * w * 1.15, m(0.032)), s.steel[L.OUTLINE], ol * 3.0)
+				_line(heel + Vector2(x * w, 0), heel + Vector2(x * w * 1.15, m(0.032)), s.steel[L.OUTLINE], ol * 3.0)
 			for x: float in [-0.8, 0.0, 0.8]:
-				_c.draw_line(heel + Vector2(x * w, 0), heel + Vector2(x * w * 1.15, m(0.028)), s.steel[L.LIGHT], ol)
+				_line(heel + Vector2(x * w, 0), heel + Vector2(x * w * 1.15, m(0.028)), s.steel[L.LIGHT], ol)
 		return
 	# In profile: heel cup, ankle, laces, instep, a low toe box.
 	var f := (toe - heel)
@@ -1034,20 +1079,20 @@ func _shoe(ankle: Vector2, heel: Vector2, toe: Vector2, way: float, kind: String
 	# Rubber: the sole, up round the toe, and the rand behind the heel.
 	_band(shape, heel + u * m(0.006), f, m(0.018), rub[L.BASE])
 	_clip(shape, PackedVector2Array([toe - f * m(0.05) - u * m(0.01), toe - f * m(0.028) + u * m(0.08), toe + f * m(0.05) + u * m(0.08), toe + f * m(0.05) - u * m(0.02)]), rub[L.BASE])
-	_c.draw_line(heel + u * m(0.02), heel + f * len * 0.72 + u * m(0.02), rub[L.LIGHT], ol)
+	_line(heel + u * m(0.02), heel + f * len * 0.72 + u * m(0.02), rub[L.LIGHT], ol)
 	for i in 3:
 		var at := heel + f * len * (0.5 + i * 0.09) + u * (high - m(0.012) - i * m(0.017))
-		_c.draw_line(at, at - f * m(0.03) - u * m(0.006), sock[L.LIGHT], ol)
-	_c.draw_line(heel + u * high, heel - f * m(0.014) + u * (high + m(0.006)), upper[L.HI], m(0.014))
+		_line(at, at - f * m(0.03) - u * m(0.006), sock[L.LIGHT], ol)
+	_line(heel + u * high, heel - f * m(0.014) + u * (high + m(0.006)), upper[L.HI], m(0.014))
 	if ice:
-		_c.draw_line(heel + f * len * 0.1 - u * ol, toe - f * m(0.01) - u * ol, s.steel[L.BASE], m(0.012))
+		_line(heel + f * len * 0.1 - u * ol, toe - f * m(0.01) - u * ol, s.steel[L.BASE], m(0.012))
 		for i in 5:
 			var at := heel + f * len * (0.08 + i * 0.21)
-			_c.draw_line(at, at - u * m(0.034), s.steel[L.OUTLINE], ol * 3.0)
-			_c.draw_line(at, at - u * m(0.03), s.steel[L.LIGHT], ol)
-		_c.draw_line(toe - u * m(0.004), toe + f * m(0.035) - u * m(0.016), s.steel[L.OUTLINE], ol * 3.0)
-		_c.draw_line(toe - u * m(0.004), toe + f * m(0.032) - u * m(0.014), s.steel[L.LIGHT], ol)
-		_c.draw_line(heel + f * len * 0.3 + u * m(0.02), heel + f * len * 0.42 + u * high * 0.8, s.harness[L.BASE], m(0.012))
+			_line(at, at - u * m(0.034), s.steel[L.OUTLINE], ol * 3.0)
+			_line(at, at - u * m(0.03), s.steel[L.LIGHT], ol)
+		_line(toe - u * m(0.004), toe + f * m(0.035) - u * m(0.016), s.steel[L.OUTLINE], ol * 3.0)
+		_line(toe - u * m(0.004), toe + f * m(0.032) - u * m(0.014), s.steel[L.LIGHT], ol)
+		_line(heel + f * len * 0.3 + u * m(0.02), heel + f * len * 0.42 + u * high * 0.8, s.harness[L.BASE], m(0.012))
 
 
 # ---------------------------------------------------------------- head
@@ -1090,7 +1135,7 @@ func _head() -> void:
 		_hat(turn, tip)
 		return
 	# The nape's shadow on the neck.
-	_c.draw_line(_hp(-0.28, -0.86), _hp(0.25, -0.86), s.skin[L.DEEP], m(0.014))
+	_line(_hp(-0.28, -0.86), _hp(0.25, -0.86), s.skin[L.DEEP], m(0.014))
 	var bald := s.hair_style == "bald"
 	if turn < 0.4:
 		_ear(0.97, tip)
@@ -1119,7 +1164,7 @@ func _ear(x: float, tip: float) -> void:
 	var wide := 0.15
 	var ear := _smooth(PackedVector2Array([at + _hy * 0.2, at + _hx * wide, at - _hy * 0.2, at - _hx * wide]), 3)
 	_outlined(ear, style.skin)
-	_c.draw_line(at + _hy * 0.08, at - _hy * 0.08, style.skin[L.SHADE], ol)
+	_line(at + _hy * 0.08, at - _hy * 0.08, style.skin[L.SHADE], ol)
 
 
 ## The face in profile: brow, eye with a glint, nose, cheek and mouth, each
@@ -1142,11 +1187,11 @@ func _face(turn: float, tip: float) -> void:
 		var w := maxf(m(0.034) * clampf((turn - 1.0) / 0.6, 0.45, 1.0), 2.0)
 		var h := m(0.052)
 		var at := (_hp(eye * 0.92, -0.08 + tip) - Vector2(w, h) * 0.5).round()
-		_c.draw_rect(Rect2(at, Vector2(w, h).round()), Color("0e0a12"))
-		_c.draw_rect(Rect2(at + Vector2(0, 1), Vector2(maxf(w * 0.4, 1.0), 2.0).round()), Color("fffaf0"))
-		_c.draw_line(_hp(eye * 0.92 - 0.2, 0.2 + tip), _hp(minf(eye * 0.92 + 0.14, out), 0.17 + tip), s.hair[L.SHADE] if s.hair_style != "bald" else s.skin[L.DEEP], ol * 1.5)
+		_rect(Rect2(at, Vector2(w, h).round()), Color("0e0a12"))
+		_rect(Rect2(at + Vector2(0, 1), Vector2(maxf(w * 0.4, 1.0), 2.0).round()), Color("fffaf0"))
+		_line(_hp(eye * 0.92 - 0.2, 0.2 + tip), _hp(minf(eye * 0.92 + 0.14, out), 0.17 + tip), s.hair[L.SHADE] if s.hair_style != "bald" else s.skin[L.DEEP], ol * 1.5)
 	if turn > 0.95:
-		_c.draw_line(_hp(out - 0.05, -0.55 + tip), _hp(out - 0.05 - 0.3 * show, -0.52 + tip), Color("a04a44"), ol * 1.5)
+		_line(_hp(out - 0.05, -0.55 + tip), _hp(out - 0.05 - 0.3 * show, -0.52 + tip), Color("a04a44"), ol * 1.5)
 	if s.beard == "none":
 		return
 	var front := out + 0.02
@@ -1183,7 +1228,7 @@ func _hair(turn: float, tip: float) -> void:
 		_solid(_smooth(fall, 3), s.hair, m(0.03))
 		for i in 4:
 			var x := -0.7 + i * 0.36
-			_c.draw_line(_hp(x, -0.3), _hp(x * 0.9, -1.35) + sway, s.hair[L.SHADE], ol)
+			_line(_hp(x, -0.3), _hp(x * 0.9, -1.35) + sway, s.hair[L.SHADE], ol)
 	var front := clampf(turn / 1.4, 0.0, 1.0)
 	var cap := _hps([
 		[-1.05, 0.1], [-0.78, 0.82], [0.0, 1.12], [0.78, 0.86], [lerpf(1.04, 0.99, front), lerpf(0.2, 0.52, front) + tip],
@@ -1208,8 +1253,8 @@ func _hair(turn: float, tip: float) -> void:
 		var x := -0.72 + i * 0.32
 		if x > line - 0.2:
 			break
-		_c.draw_line(_hp(x * 0.75, 0.25 - 0.12 * (i % 2)), _hp(x, nape + 0.1), s.hair[L.SHADE], ol)
-	_c.draw_line(_hp(-0.5, 0.62), _hp(-0.2, 0.86), s.hair[L.LIGHT], ol * 1.5)
+		_line(_hp(x * 0.75, 0.25 - 0.12 * (i % 2)), _hp(x, nape + 0.1), s.hair[L.SHADE], ol)
+	_line(_hp(-0.5, 0.62), _hp(-0.2, 0.86), s.hair[L.LIGHT], ol * 1.5)
 	if style_name == "bun":
 		# Under a hat it's tied low.
 		var y := 1.12 if s.hat_shape in ["none", "headband"] else -0.42
@@ -1218,7 +1263,7 @@ func _hair(turn: float, tip: float) -> void:
 			var a := TAU * i / 12.0
 			bun.append(_hp(-0.12 * front + cos(a) * 0.4, y + sin(a) * 0.36))
 		_solid(bun, s.hair, m(0.018))
-		_c.draw_arc(_hp(-0.12 * front, y), m(0.024), 0.4, 3.6, 8, s.hair[L.SHADE], ol)
+		_plain().draw_arc(_hp(-0.12 * front, y), m(0.024), 0.4, 3.6, 8, s.hair[L.SHADE], ol)
 	elif style_name == "braid":
 		var top := _hp(-0.1 * front, nape + 0.05)
 		var end := _hp(-0.1 * front, nape - 1.45) + Vector2(swing.x, -swing.y) * k * 0.9
@@ -1228,9 +1273,9 @@ func _hair(turn: float, tip: float) -> void:
 			var w := m(0.034) * (1.0 - i * 0.06)
 			_disc(p, w + ol, s.hair[L.OUTLINE])
 			_disc(p, w, s.hair[L.BASE])
-			_c.draw_line(p - n * w * 0.8 * (1 if i % 2 else -1), p + (end - top).normalized() * w * 0.8, s.hair[L.SHADE], ol)
+			_line(p - n * w * 0.8 * (1 if i % 2 else -1), p + (end - top).normalized() * w * 0.8, s.hair[L.SHADE], ol)
 			_disc(p + light_dir * w * 0.4, 1.0, s.hair[L.LIGHT])
-		_c.draw_line(end - n * m(0.022), end + n * m(0.022), s.shoe[L.BASE], m(0.018))
+		_line(end - n * m(0.022), end + n * m(0.022), s.shoe[L.BASE], m(0.018))
 		_caps(end, end + (end - top).normalized() * m(0.04), m(0.018), m(0.01), s.hair[L.SHADE])
 
 
@@ -1243,7 +1288,7 @@ func _temples(turn: float, tip: float) -> void:
 	if is_nan(ear) or turn < 0.4:
 		return
 	var front := minf(eye if not is_nan(eye) else 0.99, 0.97)
-	_c.draw_line(_hp(ear, 0.0 + tip), _hp(front, 0.0 + tip), dark, ol * 1.5)
+	_line(_hp(ear, 0.0 + tip), _hp(front, 0.0 + tip), dark, ol * 1.5)
 	if is_nan(eye):
 		return
 	var c := _hp(eye * 0.92, -0.08 + tip)
@@ -1251,7 +1296,7 @@ func _temples(turn: float, tip: float) -> void:
 		_disc(c, m(0.034), dark)
 		_disc(c + light_dir * 1.5, 1.0, Color("8cb0dc"))
 	else:
-		_c.draw_arc(c, m(0.036), 0.0, TAU, 14, dark, ol)
+		_plain().draw_arc(c, m(0.036), 0.0, TAU, 14, dark, ol)
 
 
 # ---------------------------------------------------------------- hats
@@ -1273,8 +1318,8 @@ func _hat(turn: float, tip: float) -> void:
 			if turn < 1.2:
 				for side: float in [-1.0, 1.0]:
 					var end := _hp(side * 0.22, -0.42) + Vector2(swing.x, -swing.y) * k * 0.6
-					_c.draw_line(_hp(0, 0.2), end, h[L.OUTLINE], m(0.022) + ol)
-					_c.draw_line(_hp(0, 0.2), end, h[L.SHADE], m(0.022))
+					_line(_hp(0, 0.2), end, h[L.OUTLINE], m(0.022) + ol)
+					_line(_hp(0, 0.2), end, h[L.SHADE], m(0.022))
 			_solid(band, h, m(0.014))
 			if not ghost:
 				_disc(_hp(0.0, 0.22), m(0.02), h[L.LIGHT])
@@ -1286,13 +1331,13 @@ func _hat(turn: float, tip: float) -> void:
 			_solid(dome, h, lit)
 			if ghost:
 				return
-			_c.draw_line(_hp(0.0, 1.14), _hp(0.0, 0.5), h[L.SHADE], ol)
-			_c.draw_line(_hp(-0.1, 1.12), _hp(-0.72, 0.36), h[L.SHADE], ol)
+			_line(_hp(0.0, 1.14), _hp(0.0, 0.5), h[L.SHADE], ol)
+			_line(_hp(-0.1, 1.12), _hp(-0.72, 0.36), h[L.SHADE], ol)
 			_disc(_hp(0.0, 1.15), m(0.016), h[L.LIGHT])
 			if turn < 0.9:
 				# The gap over the strap at the back.
 				_poly(_smooth(_hps([[-0.3, 0.2], [0.0, 0.52], [0.3, 0.2]]), 3), s.hair[L.SHADE] if s.hair_style != "bald" else s.skin[L.SHADE])
-				_c.draw_line(_hp(-0.36, 0.22), _hp(0.36, 0.22), h[L.DEEP], m(0.018))
+				_line(_hp(-0.36, 0.22), _hp(0.36, 0.22), h[L.DEEP], m(0.018))
 		"beanie", "toboggan", "tassel":
 			var knit := s.hat_shape != "tassel"
 			var dome := _dome(1.08, 0.1, 1.22, tip)
@@ -1302,23 +1347,23 @@ func _hat(turn: float, tip: float) -> void:
 			if s.hat_shape == "tassel":
 				var from := _hp(0.0, 1.2)
 				var to := _hp(-0.95, 0.55) + Vector2(swing.x, -swing.y) * k * 0.9
-				_c.draw_line(from, _hp(-0.8, 1.05), b[L.OUTLINE], m(0.012) + ol)
-				_c.draw_line(_hp(-0.8, 1.05), to, b[L.OUTLINE], m(0.028) + ol)
-				_c.draw_line(from, _hp(-0.8, 1.05), b[L.LIGHT], m(0.012))
-				_c.draw_line(_hp(-0.8, 1.05), to, b[L.BASE], m(0.028))
+				_line(from, _hp(-0.8, 1.05), b[L.OUTLINE], m(0.012) + ol)
+				_line(_hp(-0.8, 1.05), to, b[L.OUTLINE], m(0.028) + ol)
+				_line(from, _hp(-0.8, 1.05), b[L.LIGHT], m(0.012))
+				_line(_hp(-0.8, 1.05), to, b[L.BASE], m(0.028))
 			if ghost:
 				return
 			if knit:
 				for i in 6:
 					var x := -0.75 + i * 0.3
-					_c.draw_line(_hp(x * 0.5, 1.12), _hp(x, 0.42), h[L.SHADE], ol)
+					_line(_hp(x * 0.5, 1.12), _hp(x, 0.42), h[L.SHADE], ol)
 				var fold := _hps([[-1.12, 0.08], [0.0, -0.02], [1.1, 0.12 + tip], [1.08, 0.42 + tip], [0.0, 0.32], [-1.1, 0.4]])
 				_solid(fold, b if s.hat_shape == "toboggan" else h, m(0.012))
 				for i in 10:
 					var x := -0.98 + i * 0.22
-					_c.draw_line(_hp(x, 0.08), _hp(x, 0.32), (b if s.hat_shape == "toboggan" else h)[L.SHADE], ol)
+					_line(_hp(x, 0.08), _hp(x, 0.32), (b if s.hat_shape == "toboggan" else h)[L.SHADE], ol)
 			else:
-				_c.draw_line(_hp(-1.04, 0.2), _hp(1.04, 0.24 + tip), b[L.BASE], m(0.022))
+				_line(_hp(-1.04, 0.2), _hp(1.04, 0.24 + tip), b[L.BASE], m(0.022))
 		"trapper":
 			_solid(_dome(1.08, 0.2, 1.18, tip), h, lit)
 			var fur := _smooth(_hps([[-1.16, 0.5], [0.0, 0.4], [1.12, 0.52], [1.14, 0.0], [1.02, -0.72], [0.62, -0.74], [0.5, -0.4], [0.0, -0.46], [-0.5, -0.42], [-0.72, -0.76], [-1.08, -0.7], [-1.18, 0.0]]), 3)
@@ -1327,12 +1372,12 @@ func _hat(turn: float, tip: float) -> void:
 				return
 			for i in 12:
 				var p := _hp(-0.95 + (i % 6) * 0.38, 0.22 - 0.3 * (i / 6))
-				_c.draw_line(p, p - _hy * 0.1 + _hx * 0.04, b[L.SHADE], ol)
+				_line(p, p - _hy * 0.1 + _hx * 0.04, b[L.SHADE], ol)
 		"scarf":
 			for side: float in [-1.0, 1.0]:
 				var end := _hp(side * 0.28, -0.98) + Vector2(swing.x, -swing.y) * k * 0.6
-				_c.draw_line(_hp(0.0, -0.4), end, h[L.OUTLINE], m(0.036) + ol)
-				_c.draw_line(_hp(0.0, -0.4), end, h[L.SHADE], m(0.036))
+				_line(_hp(0.0, -0.4), end, h[L.OUTLINE], m(0.036) + ol)
+				_line(_hp(0.0, -0.4), end, h[L.SHADE], m(0.036))
 			_solid(_smooth(_hps([[-1.1, 0.1], [-0.82, 0.86], [0.0, 1.16], [0.82, 0.88], [1.06, 0.3 + tip], [0.7, -0.02], [0.3, -0.42], [0.0, -0.5], [-0.4, -0.44], [-0.98, -0.24]]), 3), h, lit)
 			if ghost:
 				return
@@ -1348,25 +1393,25 @@ func _hat(turn: float, tip: float) -> void:
 			_solid(_hps(points), h, m(0.02))
 			if ghost:
 				return
-			_c.draw_line(_hp(-1.0, 0.22), _hp(1.0, 0.24 + tip), b[L.BASE], m(0.018))
+			_line(_hp(-1.0, 0.22), _hp(1.0, 0.24 + tip), b[L.BASE], m(0.018))
 			for i in 4:
-				_c.draw_line(_hp(-0.8 + i * 0.5, 0.36), _hp(-0.6 + i * 0.5, 0.6), h[L.HI], ol)
+				_line(_hp(-0.8 + i * 0.5, 0.36), _hp(-0.6 + i * 0.5, 0.6), h[L.HI], ol)
 		"helmet":
 			_solid(_dome(1.14, 0.02, 1.24, tip), h, lit)
 			if ghost:
 				return
 			for x: float in [-0.42, 0.0, 0.42]:
-				_c.draw_line(_hp(x * 0.8, 0.95), _hp(x, 0.62), h[L.OUTLINE], m(0.022))
-			_c.draw_line(_hp(-1.12, 0.12), _hp(1.12, 0.12 + tip * 0.5), h[L.SHADE], m(0.02))
+				_line(_hp(x * 0.8, 0.95), _hp(x, 0.62), h[L.OUTLINE], m(0.022))
+			_line(_hp(-1.12, 0.12), _hp(1.12, 0.12 + tip * 0.5), h[L.SHADE], m(0.02))
 			# The cradle and its dial at the back, a strap below the ear.
-			_c.draw_line(_hp(-0.5, 0.0), _hp(0.0, -0.34), s.rubber[L.BASE], m(0.016))
-			_c.draw_line(_hp(0.5, 0.0), _hp(0.0, -0.34), s.rubber[L.BASE], m(0.016))
+			_line(_hp(-0.5, 0.0), _hp(0.0, -0.34), s.rubber[L.BASE], m(0.016))
+			_line(_hp(0.5, 0.0), _hp(0.0, -0.34), s.rubber[L.BASE], m(0.016))
 			_disc(_hp(0.0, -0.34), m(0.02), s.rubber[L.LIGHT])
 		"bucket":
 			_solid(_hps([[-0.96, 0.3], [-0.78, 1.06], [0.0, 1.18], [0.78, 1.06], [0.96, 0.3]]), h, lit)
 			_solid(_smooth(_hps([[-0.98, 0.42], [0.0, 0.36], [0.98, 0.42 + tip], [1.44, -0.04 + tip], [0.6, -0.18], [-0.6, -0.18], [-1.44, -0.04]]), 3), h, m(0.02))
 			if not ghost:
-				_c.draw_line(_hp(-0.96, 0.44), _hp(0.96, 0.44 + tip * 0.5), b[L.BASE], m(0.026))
+				_line(_hp(-0.96, 0.44), _hp(0.96, 0.44 + tip * 0.5), b[L.BASE], m(0.026))
 		_:
 			_brimmed(tip, h, b)
 
@@ -1386,13 +1431,13 @@ func _brimmed(tip: float, h: PackedColorArray, b: PackedColorArray) -> void:
 			crown = _smooth(_hps([[-1.0, 0.4], [-0.96, 0.92], [-0.7, 1.3], [0.0, 1.4], [0.7, 1.3], [0.96, 0.92], [1.0, 0.4]]), 3)
 	_solid(crown, h, m(0.035))
 	if not ghost:
-		_c.draw_line(_hp(-0.98, 0.62), _hp(0.98, 0.62), b[L.OUTLINE], m(0.036) + ol)
-		_c.draw_line(_hp(-0.98, 0.62), _hp(0.98, 0.62), b[L.BASE], m(0.036))
+		_line(_hp(-0.98, 0.62), _hp(0.98, 0.62), b[L.OUTLINE], m(0.036) + ol)
+		_line(_hp(-0.98, 0.62), _hp(0.98, 0.62), b[L.BASE], m(0.036))
 		if shape == "campaign":
 			for x: float in [-0.3, 0.4]:
-				_c.draw_line(_hp(x * 0.5, 1.46), _hp(x * 1.5, 0.98), h[L.SHADE], ol)
+				_line(_hp(x * 0.5, 1.46), _hp(x * 1.5, 0.98), h[L.SHADE], ol)
 		else:
-			_c.draw_line(_hp(-0.02, 1.26), _hp(0.04, 0.96), h[L.SHADE], ol)
+			_line(_hp(-0.02, 1.26), _hp(0.04, 0.96), h[L.SHADE], ol)
 	var brim := PackedVector2Array()
 	var rise := 0.2 + 0.1 * tip
 	for i in 24:
@@ -1402,7 +1447,7 @@ func _brimmed(tip: float, h: PackedColorArray, b: PackedColorArray) -> void:
 		brim.append(_hp(x, 0.33 + sin(a) * rise + 0.06 * absf(cos(a)) + tip * 0.5 * x / bw))
 	_solid(brim, h, m(0.012))
 	if not ghost:
-		_c.draw_line(_hp(-bw * 0.6, 0.17), _hp(bw * 0.6, 0.17 + tip * 0.3), h[L.DEEP], ol)
+		_line(_hp(-bw * 0.6, 0.17), _hp(bw * 0.6, 0.17 + tip * 0.3), h[L.DEEP], ol)
 
 
 ## A close cap's dome: [param wide] at its edge, from [param low] up to

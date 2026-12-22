@@ -167,6 +167,12 @@ func test_screen() -> void:
 	check(hidden > 200.0 and hidden < look.screen_size.x, "the view behind the rock is skipped (to x = %d)" % int(hidden))
 	var at := look.to_wall(Vector2(hidden, 270.0))
 	check(at.x < float(look.paint.arete), "and shows from before the arete")
+	var partner := (screen.climber as ClimberArt).partner
+	screen.climber._step(0.0)
+	check(partner.in_view() and partner._bake.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "your partner is painted while you're near them")
+	screen.world.position.y += 3000.0
+	screen.climber._step(0.0)
+	check(not partner.in_view() and partner._bake.render_target_update_mode == SubViewport.UPDATE_DISABLED, "and not once they're far below the view")
 	look.wall_sprite.visible = false
 	look.frame(0.0)
 	check(look.backdrop.hidden_to == 0.0, "with no rock in front of it all of it is drawn")

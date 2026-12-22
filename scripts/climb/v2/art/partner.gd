@@ -31,6 +31,8 @@ const LIFT_MAX := 0.5
 ## Seconds a pay-out of rope and a cheer last.
 const PAY_TIME := 0.6
 const CHEER_TIME := 6.0
+## Window pixels past the screen's edge that still count as in view.
+const SPARE := 200.0
 const STEEL := Color("c4c2bc")
 const STEEL_DARK := Color("6e6c68")
 const SLING := Color("6f5aa6")
@@ -207,8 +209,20 @@ func step(delta: float, zoom_density: int, light_from: Callable, light_dir: Vect
 	_place()
 	_shadow.position = _sprite.position + shadow
 	_shadow.modulate = shadow_tint
-	_canvas.queue_redraw()
+	# A few metres up they're below the view, and needn't be painted.
+	var seen := in_view()
+	_bake.render_target_update_mode = SubViewport.UPDATE_ALWAYS if seen else SubViewport.UPDATE_DISABLED
+	if seen:
+		_canvas.queue_redraw()
 	queue_redraw()
+
+
+## True if any of their picture is on the screen, or nearly: the camera moves
+## after this is asked, so there's room to spare round the edge.
+func in_view() -> bool:
+	var picture := Rect2(Vector2.ZERO, Vector2(_bake.size)).merge(Rect2((_shadow.position - _sprite.position) * _density, _bake.size))
+	var on_screen := _sprite.get_global_transform_with_canvas() * picture
+	return on_screen.intersects(get_viewport_rect().grow(SPARE))
 
 
 func _last_pitch() -> bool:
