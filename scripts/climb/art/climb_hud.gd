@@ -181,6 +181,9 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 	var under := r.intersects(clear)
 	if under:
 		r.position.y = minf(at.y + 40, SCREEN.y - h - 40)
+		if r.intersects(clear):
+			# No room below either: beside the climber, on the belayer's side.
+			r.position.x = maxf(clear.position.x - w - 4, 4) if at.x <= clear.get_center().x else minf(clear.end.x + 4, SCREEN.x - w - 4)
 	UI.panel(ci, r, UI.PAPER, true, alpha)
 	if name != "":
 		UI.ink(ci, r.position + Vector2(6, 11), name, UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)

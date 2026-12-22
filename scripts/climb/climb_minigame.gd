@@ -1401,6 +1401,7 @@ func _dust_color() -> Color:
 
 func _start_crux() -> void:
 	_phase = Phase.CRUX
+	_grab_age = 99.0 # the grab's word makes room for the move's name
 	_crux_grace = CRUX_GRACE
 	tucked = false
 	reaching = null
@@ -2617,7 +2618,7 @@ func _draw_belayer() -> void:
 	_canvas.draw_rect(Rect2(p + Vector2(-9, 0), Vector2(18, 2)), Color(0.082, 0.078, 0.11, 0.25))
 	_canvas.draw_texture(tex, pos.round())
 	ClimbHud.speech(_canvas, p + Vector2(0, -26), _speech_text, belayer_look.get("name", ""), _speech_age,
-		Rect2(_torso() + Vector2(-34, -62), Vector2(68, 94)))
+		Rect2(_torso() + Vector2(-40, -62), Vector2(80, 116)))
 
 
 ## The climber, with their gear.
