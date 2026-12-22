@@ -11,6 +11,8 @@ extends Node2D
 ##   a darner patrolling its beat without ever landing, a skimmer darting out
 ##   from its perch and back to the same one.
 ## - A column of midges bobbing over the shore at dusk, lit by the last sun.
+## - Yellow-faced bumblebees going flower to flower in the meadows.
+## - Trout seen holding in the current, gone when you come to the edge.
 ## - Trout rising in the lakes and slow river where there are trout (the
 ##   waters Fishing has fish in): rings spreading at dawn and dusk in summer,
 ##   in the warm middle of the day in spring and fall, and now and then one
@@ -54,6 +56,13 @@ const RISE_EVERY := 2.2
 const GLOW_MAX_FT := 6500
 const GLOW_MIN_F := 52.0
 const GLOW_GROUND := [Terrain.FOREST, Terrain.FOOTHILL, Terrain.MEADOW, Terrain.SCRUB]
+## Trout seen holding in the water: the most at once, and how near you can
+## come before they're gone.
+const MAX_HOLDING := 3
+const TROUT_SHY := 56.0
+## Bumblebees: the most at once, and the warmth they need.
+const MAX_BEES := 3
+const BEE_MIN_F := 48.0
 ## Wind stronger than this (Wind.strength_now) grounds the flying insects.
 const CALM := 1.2
 
@@ -62,6 +71,8 @@ var _dragons: Array[Dictionary] = []
 var _midges: Array[Dictionary] = []
 var _rises: Array[Dictionary] = []
 var _glows: Array[Dictionary] = []
+var _holding: Array[Dictionary] = []
+var _bees: Array[Dictionary] = []
 var _glow_layer: Node2D
 var _rng := RandomNumberGenerator.new()
 var _last_region: Node
@@ -91,7 +102,7 @@ func _ready() -> void:
 
 
 func _on_seam_crossed(shift: Vector2) -> void:
-	for list: Array in [_hoppers, _dragons, _midges, _rises, _glows]:
+	for list: Array in [_hoppers, _dragons, _midges, _rises, _glows, _holding, _bees]:
 		Critters.shift_places(list, shift)
 	_last_region = _region()
 
@@ -136,7 +147,8 @@ func _kind_at(at: Vector2) -> int:
 
 ## How many of each are about (for tests).
 func counts() -> Dictionary:
-	return {"hoppers": _hoppers.size(), "dragons": _dragons.size(), "midges": _midges.size(), "rises": _rises.size(), "glows": _glows.size()}
+	return {"hoppers": _hoppers.size(), "dragons": _dragons.size(), "midges": _midges.size(), "rises": _rises.size(), "glows": _glows.size(),
+		"holding": _holding.size(), "bees": _bees.size()}
 
 
 # ------------------------------------------------------------- when
@@ -175,12 +187,18 @@ static func midges_out() -> bool:
 
 ## True if the water of [param region] has trout in it (see Fishing.FISH).
 static func has_trout(region: Region) -> bool:
+	return not trout_in(region).is_empty()
+
+
+## The kinds of trout in [param region]'s water.
+static func trout_in(region: Region) -> Array:
+	var out := []
 	if region == null:
-		return false
+		return out
 	for fish: Dictionary in Fishing.FISH:
 		if String(fish.id).ends_with("_trout") and (region.hub_id in fish.hubs or region.region_id in fish.hubs):
-			return true
-	return false
+			out.append(String(fish.id))
+	return out
 
 
 ## True when the trout are rising in [param region]'s water now.
@@ -224,7 +242,7 @@ func _process(delta: float) -> void:
 	var region := _region()
 	if region != _last_region:
 		_last_region = region
-		for list: Array in [_hoppers, _dragons, _midges, _rises, _glows]:
+		for list: Array in [_hoppers, _dragons, _midges, _rises, _glows, _holding, _bees]:
 			list.clear()
 		_check = 0.5
 	var outdoors := region != null and not region.indoors
@@ -240,13 +258,16 @@ func _process(delta: float) -> void:
 			_try_dragon(view)
 			_try_midges(view)
 			_try_glow(view)
+			_try_holding(view)
+			_try_bee(view)
 		_rise_timer -= delta
 		if _rise_timer <= 0.0:
 			_rise_timer = _rng.randf_range(RISE_EVERY * 0.5, RISE_EVERY * 1.6)
 			if rising(region):
 				_try_rise(view)
 	_update(delta, view, player.global_position if player else Vector2.INF)
-	var any := not (_hoppers.is_empty() and _dragons.is_empty() and _midges.is_empty() and _rises.is_empty())
+	var any := not (_hoppers.is_empty() and _dragons.is_empty() and _midges.is_empty() and _rises.is_empty()
+		and _holding.is_empty() and _bees.is_empty())
 	if any or _had_any:
 		queue_redraw()
 	_had_any = any
@@ -360,7 +381,9 @@ func add_rise(at: Vector2, jump := false) -> Dictionary:
 	var drift := Vector2.ZERO
 	if _kind_at(at) == Terrain.RIVER:
 		drift = Vector2(_rng.randf_range(-6.0, 6.0), _rng.randf_range(3.0, 7.0))
-	var rise := {"pos": at, "age": 0.0, "jump": jump, "drift": drift, "facing": 1 if _rng.randf() < 0.5 else -1}
+	var fish := trout_in(_region())
+	var rise := {"pos": at, "age": 0.0, "jump": jump, "drift": drift, "facing": 1 if _rng.randf() < 0.5 else -1,
+		"fish": "rainbow_trout" if fish.is_empty() else fish[_rng.randi() % fish.size()]}
 	_rises.append(rise)
 	return rise
 
@@ -386,6 +409,78 @@ func _try_glow(view: Rect2) -> void:
 	if player and at.distance_to(player.global_position) < 90.0:
 		return
 	_glows.append({"pos": at.round(), "seed": _rng.randf() * TAU, "age": 0.0})
+
+
+# ------------------------------------------------------------- trout and bees
+
+## Trout you can see: a dim shape or two holding head into the current (or
+## still in a lake) by day, which shoot off if you come to the water's edge.
+func _try_holding(view: Rect2) -> void:
+	var region := _region()
+	var hour := GameClock.hour
+	if not has_trout(region) or hour < 7 or hour >= 19 or not _fair() or LakeIce.cover(region) > 0.1:
+		_holding.clear()
+		return
+	if _holding.size() >= MAX_HOLDING or _rng.randf() > 0.4:
+		return
+	var at := _find(view, [Terrain.RIVER, Terrain.LAKE], 10, false)
+	if at == Vector2.INF:
+		return
+	for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		if not _kind_at(at + dir * 16.0) in [Terrain.RIVER, Terrain.LAKE]:
+			return
+	var player := _player()
+	if player and at.distance_to(player.global_position) < TROUT_SHY * 1.5:
+		return
+	_holding.append({"pos": at.round(), "home": at.round(), "seed": _rng.randf() * TAU, "age": 0.0,
+		"facing": 1 if _rng.randf() < 0.5 else -1, "fled": 0.0})
+
+
+## A yellow-faced bumblebee working the meadow flowers on a warm day.
+func _try_bee(view: Rect2) -> void:
+	if not bees_out():
+		_bees.clear()
+		return
+	for i in range(_bees.size() - 1, -1, -1):
+		if not view.grow(60.0).has_point(_bees[i].home):
+			_bees.remove_at(i)
+	if _bees.size() >= MAX_BEES or _rng.randf() > 0.5:
+		return
+	var at := _find(view, [Terrain.MEADOW, Terrain.WET_MEADOW, Terrain.ALPINE], 8, false)
+	if at == Vector2.INF:
+		return
+	_bees.append({"pos": at, "home": at, "to": at, "wait": 0.0, "age": 0.0, "facing": 1})
+
+
+## True when the bumblebees are out: a dry day warm enough to fly, spring to
+## fall (they fly colder and windier than most insects).
+static func bees_out() -> bool:
+	return GameClock.season != GameClock.Season.WINTER and _fair() and GameClock.hour >= 8 and GameClock.hour < 18 \
+		and Climate.temperature_f() >= BEE_MIN_F
+
+
+func _update_small(delta: float, player: Vector2) -> void:
+	for i in range(_holding.size() - 1, -1, -1):
+		var h: Dictionary = _holding[i]
+		h.age += delta
+		if h.fled > 0.0 or (player != Vector2.INF and h.pos.distance_to(player) < TROUT_SHY):
+			h.fled += delta
+			h.pos += Vector2(h.facing * 90.0, 0) * delta
+			if h.fled > 0.5:
+				_holding.remove_at(i)
+		else:
+			# a little drift back and forth on its lie
+			h.pos = h.home + Vector2(sin(h.age * 0.7 + h.seed) * 4.0, sin(h.age * 1.9 + h.seed) * 1.0)
+			if h.age > 45.0:
+				_holding.remove_at(i)
+	for b in _bees:
+		b.age += delta
+		b.wait -= delta
+		if b.wait <= 0.0:
+			b.to = b.home + Vector2(_rng.randf_range(-30.0, 30.0), _rng.randf_range(-18.0, 18.0))
+			b.facing = 1 if b.to.x >= b.pos.x else -1
+			b.wait = _rng.randf_range(0.9, 2.2)
+		b.pos = (b.pos as Vector2).move_toward(b.to, 34.0 * delta)
 
 
 # ------------------------------------------------------------- moving
@@ -444,11 +539,21 @@ func _update(delta: float, view: Rect2, player: Vector2) -> void:
 			_rises.remove_at(i)
 	for g in _glows:
 		g.age += delta
+	_update_small(delta, player)
 
 
 # ------------------------------------------------------------- drawing
 
 func _draw() -> void:
+	for h in _holding:
+		var fade := clampf(float(h.age) / 1.0, 0.0, 1.0)
+		CritterSheet.draw(self, CritterSheet.SHADOW_FISH, int(float(h.age) * 5.0) % 4, h.pos, h.facing, fade)
+	for b in _bees:
+		# down on a flower between flights
+		var still: bool = (b.pos as Vector2).distance_to(b.to) < 1.0
+		var bob := Vector2(0, -2.0 if still else -6.0 + sin(float(b.age) * 9.0) * 1.5)
+		draw_rect(Rect2((b.pos as Vector2).round() + Vector2(-2, 1), Vector2(4, 1)), Color(0, 0, 0, 0.16))
+		CritterSheet.draw(self, CritterSheet.BEE, int(float(b.age) * 18.0) % 2, (b.pos as Vector2) + bob, b.facing, 1.0, Vector2(12, 11))
 	for r in _rises:
 		_draw_rise(r)
 	for h in _hoppers:
@@ -464,47 +569,24 @@ func _draw_hopper(h: Dictionary) -> void:
 	var t := clampf(float(h.time) / float(h.flight), 0.0, 1.0)
 	var lift := sin(t * PI) * 16.0
 	var p: Vector2 = (h.pos as Vector2).round()
-	draw_rect(Rect2(p + Vector2(-2, 0), Vector2(5, 1)), Color(0, 0, 0, 0.2))
-	var body := Color("7a6a44")
-	var q := p - Vector2(0, round(lift))
-	draw_rect(Rect2(q + Vector2(-2, 0), Vector2(5, 2)), body)
-	draw_rect(Rect2(q + Vector2(-2, 0), Vector2(5, 1)), body.lightened(0.25))
-	if t < 1.0:
-		# the hindwings open, flickering: the flash you see
-		var wing: Color = HOPPER_WINGS[h.wing]
-		var up := int(float(h.time) * 24.0) % 2 == 0
-		var edge := wing.darkened(0.45)
-		for side: int in [-1, 1]:
-			var w := q + Vector2(-4 if side < 0 else 2, -2 if up else 1)
-			draw_rect(Rect2(w, Vector2(3, 2)), wing)
-			draw_rect(Rect2(w + Vector2(0 if side < 0 else 2, 0), Vector2(1, 2)), edge)
+	draw_rect(Rect2(p + Vector2(-3, 0), Vector2(6, 1)), Color(0, 0, 0, 0.2))
+	# the hindwings open, flickering: the flash you see
+	var frame := 0 if t >= 1.0 else 1 + int(float(h.time) * 24.0) % 2
+	var facing := 1 if h.to.x >= h.from.x else -1
+	CritterSheet.draw(self, CritterSheet.HOPPERS[h.wing], frame, p - Vector2(0, round(lift)), facing, 1.0, CritterSheet.FEET)
 
 
 func _draw_dragon(d: Dictionary) -> void:
 	var p: Vector2 = (d.pos as Vector2).round()
-	var body := Color("3a7ac8") if d.kind == "darner" else Color("8a5a2a")
-	if d.high and d.kind == "skimmer":
-		body = Color("9a7a3a") # four-spotted skimmer
-	elif d.high:
-		body = Color("4a8aa8")
-	var shine := Color(0.85, 0.92, 1.0, 0.55)
-	var flick := int(float(d.time) * 30.0) % 2 == 0
+	var kind: String = d.kind
+	if d.high:
+		kind = "four_spot" if kind == "skimmer" else "high_darner"
 	# its shadow on the water or the grass below
-	draw_rect(Rect2(p + Vector2(-3, 10), Vector2(7, 1)), Color(0, 0, 0, 0.14))
-	draw_rect(Rect2(p + Vector2(-4, 0), Vector2(8, 1)), body)
-	draw_rect(Rect2(p + Vector2(2, -1), Vector2(2, 3)), body.lightened(0.35)) # the head and eyes
-	if d.state == "perch" and (d.pos as Vector2).distance_to(d.home + Vector2(0, -6)) < 1.0:
-		# perched, wings flat out to the sides
-		draw_rect(Rect2(p + Vector2(-3, -2), Vector2(3, 2)), shine)
-		draw_rect(Rect2(p + Vector2(0, -2), Vector2(3, 2)), shine)
-		draw_rect(Rect2(p + Vector2(-3, 1), Vector2(3, 2)), shine)
-		draw_rect(Rect2(p + Vector2(0, 1), Vector2(3, 2)), shine)
-		return
-	var y := -2 if flick else -3
-	draw_rect(Rect2(p + Vector2(-3, y), Vector2(3, 2)), shine)
-	draw_rect(Rect2(p + Vector2(0, y), Vector2(3, 2)), shine)
-	draw_rect(Rect2(p + Vector2(-3, 1 if flick else 2), Vector2(3, 2)), shine)
-	draw_rect(Rect2(p + Vector2(0, 1 if flick else 2), Vector2(3, 2)), shine)
+	draw_rect(Rect2(p + Vector2(-5, 10), Vector2(10, 1)), Color(0, 0, 0, 0.14))
+	var perched: bool = d.state == "perch" and (d.pos as Vector2).distance_to(d.home + Vector2(0, -6)) < 1.0
+	var frame := 2 if perched else int(float(d.time) * 30.0) % 2
+	var facing := 1 if cos(float(d.time) * 0.55) >= 0.0 else -1
+	CritterSheet.draw(self, CritterSheet.DRAGONS[kind], frame, p, facing, 1.0, Vector2(12, 11))
 
 
 ## Rings spreading from a rise, fading as they go; a jump first shows the
@@ -514,9 +596,8 @@ func _draw_rise(r: Dictionary) -> void:
 	var age: float = r.age
 	if r.jump and age < 0.45:
 		var t := age / 0.45
-		var q := p + Vector2(round((t - 0.5) * 8.0) * r.facing, -round(sin(t * PI) * 7.0))
-		draw_rect(Rect2(q + Vector2(-2, 0), Vector2(4, 1)), Color("c8ccc4"))
-		draw_rect(Rect2(q + Vector2(-1, 1), Vector2(2, 1)), Color("8a8e84"))
+		var q := p + Vector2(round((t - 0.5) * 14.0) * r.facing, -round(sin(t * PI) * 12.0))
+		CritterSheet.draw(self, CritterSheet.LEAPERS[r.fish], mini(int(t * 3.0), 2), q, r.facing)
 		return
 	var start: float = 0.45 if r.jump else 0.0
 	for i in 2:

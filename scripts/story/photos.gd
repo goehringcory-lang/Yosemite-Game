@@ -70,7 +70,7 @@ const LIGHTS := {
 	"indoors": {"name": "indoors", "good": false},
 }
 ## Animals few people ever get on film.
-const SHY := ["black_bear", "bobcat", "great_gray_owl", "peregrine_falcon", "bighorn_sheep", "gray_fox", "porcupine"]
+const SHY := ["black_bear", "bobcat", "great_gray_owl", "peregrine_falcon", "bighorn_sheep", "gray_fox", "porcupine", "great_blue_heron", "raccoon"]
 ## How long the first and the last light last, in hours.
 const GOLDEN_HOURS := 1.25
 
@@ -220,8 +220,8 @@ const WILDERNESS := "Wilderness"
 ## where the camera is (see _vista_subjects).
 const VISTAS := {
 	"tunnel_view": {
-		"El Capitan": Vector2(270, 190), "Half Dome": Vector2(540, 250),
-		"Bridalveil Fall": Vector2(761, 300), "Cathedral Rocks": Vector2(830, 200),
+		"El Capitan": Vector2(130, 270), "Half Dome": Vector2(303, 332),
+		"Bridalveil Fall": Vector2(443, 410), "Cathedral Rocks": Vector2(490, 268),
 	},
 	"glacier_point": {
 		"Yosemite Falls": Vector2(255, 190), "Half Dome": Vector2(1240, 110),

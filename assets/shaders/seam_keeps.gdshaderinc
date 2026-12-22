@@ -27,7 +27,7 @@ bool seam_keeps(vec2 tpx) {
 	float f = (across - seam_band.x) / (seam_band.y - seam_band.x);
 	if (f >= 1.0) return true;
 	if (f < 0.0) return false;
-	vec2 ap = floor((tpx - seam_origin) * 0.5);
+	vec2 ap = floor(tpx - seam_origin) * 0.5;
 	float t = clamp(seam_noise(ap / 5.0) * 0.65 + seam_hash(ap) * 0.35, 0.0, 0.999);
 	return (seam_flip ? 1.0 - t : t) < f;
 }

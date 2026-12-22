@@ -28,19 +28,19 @@ void vertex() {
 void fragment() {
 	// COLOR comes in as the texture times the sprite's modulate
 	if (snow > 0.0 && texture(TEXTURE, UV).a > 0.5) {
-		vec2 art = TEXTURE_PIXEL_SIZE * 2.0;
+		vec2 art = TEXTURE_PIXEL_SIZE;
 		vec2 px = floor(UV / art);
-		// one art pixel deep in a dusting, up to three in deep snow, a little
-		// uneven along the edge
-		float depth = ceil(snow * 3.0) - step(0.7, hash(vec2(px.x, 1.0)));
-		for (int k = 1; k <= 3; k++) {
+		// two pixels deep in a dusting, up to six in deep snow, uneven along
+		// the edge a pixel at a time
+		float depth = ceil(snow * 3.0) * 2.0 - floor(hash(vec2(px.x, 1.0)) * 2.6);
+		for (int k = 1; k <= 6; k++) {
 			if (float(k) > depth) {
 				break;
 			}
 			vec2 up = UV - vec2(0.0, art.y * float(k));
 			if (up.y < 0.0 || texture(TEXTURE, up).a < 0.5) {
 				// the bottom row of a cap is in shadow
-				bool bottom = depth > 1.0 && float(k) >= depth;
+				bool bottom = depth > 2.0 && float(k) >= depth - 0.5;
 				vec3 s = bottom ? SNOW_SHADE : SNOW;
 				COLOR.rgb = s * (0.94 + 0.06 * hash(px));
 				break;

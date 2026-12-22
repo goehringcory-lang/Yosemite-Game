@@ -106,8 +106,7 @@ func test_wear_and_look() -> void:
 	if OS.has_environment("WARDROBE_SHEET"):
 		dressed.get_image().save_png(OS.get_environment("WARDROBE_SHEET"))
 	check(dressed != plain and _pixels_like(dressed, SAR_YELLOW) >= 24, "your walking sheet shows the yellow shirt (%d px)" % _pixels_like(dressed, SAR_YELLOW))
-	var face: AtlasTexture = PlayerLook.face("happy")
-	var face_img: Image = face.atlas.get_image().get_region(face.region)
+	var face_img: Image = PlayerLook.face("happy").get_image()
 	var yellow := 0
 	for y in range(face_img.get_height() - 16, face_img.get_height()):
 		for x in face_img.get_width():

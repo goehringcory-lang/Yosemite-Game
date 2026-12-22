@@ -16,7 +16,7 @@ import numpy as np
 
 import broadleaf as B
 from broadleaf import Look
-from kit import Art
+from kit import S, Art, cells
 from plants32 import flower_spike, shrub
 
 B.RAMPS.update({
@@ -44,7 +44,7 @@ B.RAMPS.update({
 
 
 def _finish_foot(art: Art) -> Art:
-    art.mat[art.h - 2 + 1:, :] = -1
+    art.mat[cells(art.h - 1):, :] = -1
     return art
 
 
@@ -64,7 +64,7 @@ def _frond(art: Art, pts: list[tuple[float, float]], width: float, light: float,
     half = width * np.minimum(1.0, 0.25 + t * 3.0) * (1.0 - t) ** 0.7 + 0.45
     blade = near & (d <= half)
     under = np.zeros_like(blade)
-    under[1:] = blade[:-1]
+    under[2:] = blade[:-2]
     art.put(under & ~blade & (art.mat >= 0), m, 0.08)
     gap = (np.floor(t * total - d * 0.8) % 3 == 0) & (d > 0.75)
     v = light + np.where(sky, 0.13, -0.13) + 0.12 * t
@@ -283,13 +283,18 @@ def cornlily(W, H, variant, season):
 
 
 def _bloom(art: Art, x: float, y: float, kind: str, m: str, eye: str, v: float) -> None:
-    xi, yi = int(x), int(y)
+    xi, yi = int(x * S), int(y * S)
 
     def dot(dx: int, dy: int, mm: str, vv: float) -> None:
-        if 0 <= xi + dx < art.w and 0 <= yi + dy < art.h:
-            art.mat[yi + dy, xi + dx] = art.m(mm)
-            art.layer[yi + dy, xi + dx] = art._shapes + 1
-            art.val[yi + dy, xi + dx] = vv
+        # one petal: two pixels square with its corner rounded off and its
+        # own light on it
+        for a, b, dv in ((0, 0, 0.1), (1, 0, 0.0), (0, 1, -0.02), (1, 1, -0.16)):
+            px, py = xi + dx * S + a, yi + dy * S + b
+            corner = (a == (1 if dx > 0 else 0)) and (b == (1 if dy > 0 else 0)) and (dx or dy) and not (dx and dy)
+            if art.inside(px, py) and not (corner and art.mat[py, px] < 0 and abs(dx) + abs(dy) > 1):
+                art.mat[py, px] = art.m(mm)
+                art.layer[py, px] = art._shapes + 1
+                art.val[py, px] = vv + dv
     if kind == "daisy":  # a plus of petals round an eye, seen a little from above
         for dx, dy, dv in ((-1, 0, 0.1), (1, 0, -0.1), (0, -1, 0.2), (0, 1, -0.25), (-2, 0, -0.05), (2, 0, -0.25)):
             dot(dx, dy, m, v + dv)

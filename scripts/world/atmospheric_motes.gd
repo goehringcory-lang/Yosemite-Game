@@ -8,6 +8,9 @@ extends Node2D
 const COUNT := 44
 const FIELD := Vector2(1040.0, 620.0)
 
+const GLOW_NEAR: PackedStringArray = [" . ", ".+.", " . "]
+const GLOW_FAR: PackedStringArray = [" . ", ". .", " . "]
+
 var _time := 0.0
 var _indoors := false
 ## Indoors, the room's own rectangle: a speck drifting outside it lit the
@@ -101,7 +104,7 @@ func _draw() -> void:
 		if _indoors and _room.has_area() and not _room.grow(-4.0).has_point(Vector2(wx, wy)):
 			continue
 		var a := alpha_scale * pulse
-		var sz := 2.0 if spd > 1.05 else 1.5
-		# Soft outer glow + crisp center speck.
-		draw_rect(Rect2(Vector2(wx - sz, wy - sz), Vector2(sz * 2.0, sz * 2.0)), Color(base_col.r, base_col.g, base_col.b, a * 0.35))
-		draw_rect(Rect2(Vector2(wx - 0.5, wy - 0.5), Vector2(1.5, 1.5)), Color(base_col.r, base_col.g, base_col.b, a))
+		# A faint glow round a one pixel speck; the nearer ones a touch wider.
+		var at := Vector2(wx, wy).floor()
+		PixelStamp.draw(self, GLOW_NEAR if spd > 1.05 else GLOW_FAR, at + Vector2(0.5, 0.5), Color(base_col.r, base_col.g, base_col.b, a * 0.6))
+		draw_rect(Rect2(at, Vector2.ONE), Color(base_col.r, base_col.g, base_col.b, a))

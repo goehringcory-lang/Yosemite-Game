@@ -426,18 +426,13 @@ func _draw_piece(ci: CanvasItem, i: int) -> void:
 	if _hop.has(slot.id):
 		pos.y -= sin(float(_hop[slot.id]) / 0.2 * PI) * 4.0
 	var rect := Rect2(pos, Vector2(ICON, ICON))
-	# a cam is drawn the size of the crack it fits, so the run grows #0.3 to #4
-	var art := rect
-	if gear.kind == "cam" and gear.width_min >= 0:
-		var side := roundf(ICON * (0.72 + 0.04 * gear.width_min))
-		art = Rect2(pos + Vector2((ICON - side) / 2.0, ICON - side), Vector2(side, side))
 	if on:
 		ci.draw_rect(Rect2(slot.pos + Vector2(3, ICON - 3), Vector2(ICON - 6, 3)), Color(0, 0, 0, 0.3))
 		ci.draw_rect(rect.grow(1), ClimbUI.GOLD, false, 1.0)
 	if _glow_time > 0.0 and _glow.has(slot.id):
 		ci.draw_rect(rect.grow(1), Color(1, 0.9, 0.5, 0.5 * _glow_time / 1.6))
 	if gear.icon:
-		ci.draw_texture_rect(gear.icon, art, false, Color(1, 1, 1, land) if mine else Color(CHALK, CHALK.a * land))
+		ci.draw_texture_rect(gear.icon, rect, false, Color(1, 1, 1, land) if mine else Color(CHALK, CHALK.a * land))
 	# the size, chalked on the tarp under it
 	if gear.size != "" and gear.kind in ["cam", "nut"]:
 		ClimbUI.outlined(ci, Vector2(slot.pos.x + ICON / 2.0, slot.pos.y + ICON + 7), gear.size, ClimbUI.CREAM if mine else Color(ClimbUI.CREAM, 0.45), 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)

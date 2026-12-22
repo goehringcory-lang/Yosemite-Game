@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_jackstraw.png" id="log_jackstraw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_split_erratic.png" id="rock_split_erratic"]
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="log_jackstraw"]
+size = Vector2(146, 34)
+
+[sub_resource type="RectangleShape2D" id="rock_split_erratic"]
+size = Vector2(100, 22)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockErratic0" type="StaticBody2D" parent="."]
+position = Vector2(1416, 744)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic0"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic0"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="LogJackstraw1" type="StaticBody2D" parent="."]
+position = Vector2(192, 1704)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogJackstraw1"]
+texture = ExtResource("log_jackstraw")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="LogJackstraw1"]
+position = Vector2(0, -17)
+shape = SubResource("log_jackstraw")
+
+[node name="RockSplitErratic2" type="StaticBody2D" parent="."]
+position = Vector2(2088, 1488)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSplitErratic2"]
+texture = ExtResource("rock_split_erratic")
+offset = Vector2(0, -37)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSplitErratic2"]
+position = Vector2(0, -11)
+shape = SubResource("rock_split_erratic")

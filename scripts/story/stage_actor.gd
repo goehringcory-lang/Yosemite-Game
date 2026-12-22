@@ -14,11 +14,11 @@ var _speaking := 0.0
 var _time := 0.0
 
 
-func _init(character: CharacterData = null, speaker := "") -> void:
+func _init(sheet: Texture2D = null, speaker := "") -> void:
 	_speaker = speaker
-	if character:
+	if sheet:
 		_sprite = Sprite2D.new()
-		CharacterSheet.setup(_sprite, character.sprite_sheet)
+		CharacterSheet.setup(_sprite, sheet)
 		_sprite.offset = Vector2(0, -22)
 		add_child(_sprite)
 
@@ -67,6 +67,8 @@ func _process(delta: float) -> void:
 	if walking:
 		var cycle: Array = CharacterSheet.HAUL_WALK if carrying else CharacterSheet.WALK
 		col = cycle[int(_time / (NPC.FRAME_TIME / 2.0)) % cycle.size()]
+		if not carrying:
+			col = CharacterSheet.walk_col(_sprite.texture, _time / (NPC.FRAME_TIME / 2.0))
 		_cols = []
 	elif not _cols.is_empty():
 		col = _cols[int(_time * 4.0) % _cols.size()]

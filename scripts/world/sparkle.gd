@@ -2,13 +2,24 @@ class_name Sparkle
 extends Node2D
 ## A burst of pixel motes, for the moments that should feel like something:
 ## a find landing in your pack, a trout leaving the water, a quest done.
-## Purely for show: it draws a few 2x2 squares for under half a second and
+## Purely for show: it draws a few pixel motes for under half a second and
 ## frees itself. In the Low graphics setting a burst has half the motes.
 ##
 ##   Sparkle.burst(parent, global_point, Sparkle.STAR)
 ##   Sparkle.burst(parent, global_point, Sparkle.SPLASH)
 
 enum { STAR, SPLASH, GLOW }
+const MOTE: PackedStringArray = [" + ", "+W+", " = "]
+const DROP: PackedStringArray = ["W", "#", "+"]
+const RAYS: PackedStringArray = [
+	"   .   ",
+	"   +   ",
+	"       ",
+	".+   +.",
+	"       ",
+	"   +   ",
+	"   .   ",
+]
 
 const LIFE := {STAR: 0.42, SPLASH: 0.6, GLOW: 0.8}
 const COUNT := {STAR: 6, SPLASH: 8, GLOW: 10}
@@ -81,11 +92,9 @@ func _draw() -> void:
 				p = dir * 14.0 * speed * sqrt(t) + Vector2(0, -18.0 * t)
 				c.a = 1.0 - t
 		p = p.round()
-		draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), c)
+		var lit := Color(c.r * PixelStamp.LIFT, c.g * PixelStamp.LIFT, c.b * PixelStamp.LIFT, c.a)
+		# drops keep a bright head; motes are a small soft diamond
+		PixelStamp.draw(self, DROP if kind == SPLASH else MOTE, p, lit)
 		# the brightest motes get a cross of light while they're fresh
 		if kind != SPLASH and speed > 1.0 and t < 0.4:
-			var arm := Color(c, c.a * 0.6)
-			draw_rect(Rect2(p + Vector2(-3, -1), Vector2(1, 2)), arm)
-			draw_rect(Rect2(p + Vector2(2, -1), Vector2(1, 2)), arm)
-			draw_rect(Rect2(p + Vector2(-1, -3), Vector2(2, 1)), arm)
-			draw_rect(Rect2(p + Vector2(-1, 2), Vector2(2, 1)), arm)
+			PixelStamp.draw(self, RAYS, p, Color(c, c.a * 0.7))

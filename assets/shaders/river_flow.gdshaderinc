@@ -74,7 +74,7 @@ bool rv_sod(vec3 c) {
 }
 
 vec3 rv_at(sampler2D tex, vec2 ap, vec2 tp) {
-	return texture(tex, (ap * 2.0 + 1.0) * tp).rgb;
+	return texture(tex, (ap * 2.0 + 0.5) * tp).rgb;
 }
 
 // the flow here (xy) and how rough the water is (z)
@@ -126,7 +126,7 @@ vec3 rv_lighter(vec3 c) {
 // The river's colour at texture coordinate [uv] (painted water there).
 vec3 river_water(sampler2D tex, vec2 uv, vec2 tp, vec2 base_flow, float t) {
 	vec2 tpx = uv / tp;
-	vec2 ap = floor(tpx * 0.5);
+	vec2 ap = floor(tpx) * 0.5;
 	vec3 f = rv_flow(tpx, base_flow);
 	bool runs = f.xy != vec2(0.0);
 	// the banks above and below, and what they are
@@ -172,8 +172,8 @@ vec3 river_water(sampler2D tex, vec2 uv, vec2 tp, vec2 base_flow, float t) {
 	vec2 dir = runs ? normalize(f.xy) : vec2(-1.0, 0.0);
 	vec2 nrm = vec2(-dir.y, dir.x);
 	float speed = length(f.xy) * 0.5;   // art pixels a second
-	float along = floor(dot(ap, dir) + 0.5);
-	float row = floor(dot(ap, nrm) + 0.5);
+	float along = floor(dot(ap, dir) * 2.0 + 0.5) * 0.5;
+	float row = floor(dot(ap, nrm) * 2.0 + 0.5) * 0.5;
 	vec3 col;
 	if (d < 0.2) {
 		// the cobble bed, seen through a skin of water
@@ -218,7 +218,7 @@ vec3 river_water(sampler2D tex, vec2 uv, vec2 tp, vec2 base_flow, float t) {
 		// faster out in the channel than near the banks
 		if (mod(row, 3.0) == 0.0 && d >= 0.2 && up > 1.5 && dn > 1.5) {
 			float fast = across > 0.4 ? 1.0 : 0.6;
-			float xs = along + floor(rv_hash(vec2(0.0, row)) * 40.0) - floor(t * speed * fast);
+			float xs = along + floor(rv_hash(vec2(0.0, row)) * 40.0) - floor(t * speed * fast * 2.0) * 0.5;
 			float cell = floor(xs / 23.0);
 			float lx = xs - cell * 23.0;
 			if (rv_hash(vec2(cell, row)) < 0.24 + 0.1 * across && lx < 5.0 + floor(rv_hash(vec2(cell + 7.0, row)) * 10.0)) {
@@ -233,7 +233,7 @@ vec3 river_water(sampler2D tex, vec2 uv, vec2 tp, vec2 base_flow, float t) {
 			if (rv_noise(ap / 5.0 - dir * t * speed * 0.2) < rough * 0.7 && rv_hash(floor(ap * 0.5) + 23.0) < 0.6) {
 				col = rv_lighter(col);
 			}
-			float a2 = along - floor(t * speed * 0.25);
+			float a2 = along - floor(t * speed * 0.5) * 0.5;
 			vec2 cid = vec2(floor((a2 + floor(rv_hash(vec2(floor(row / 5.0), 8.0)) * 9.0)) / 9.0), floor(row / 5.0));
 			float h = rv_hash(cid + 51.0);
 			if (h < rough * 0.85 && rv_hash(cid + floor(t * 2.5 + h * 7.0)) < 0.8) {
@@ -258,10 +258,12 @@ vec3 river_water(sampler2D tex, vec2 uv, vec2 tp, vec2 base_flow, float t) {
 	}
 	// glints of sun riding the current: one pixel in a cell now and then
 	if (d >= 0.3) {
-		vec2 q = ap - dir * floor(t * speed);
+		vec2 q = floor((ap - dir * floor(t * speed * 2.0) * 0.5) * 2.0 + 0.5) * 0.5;
 		vec2 gp = floor(q / 7.0);
-		vec2 spot = floor(vec2(rv_hash(gp + 2.0), rv_hash(gp + 4.0)) * 7.0);
-		if (q - gp * 7.0 == spot && rv_hash(gp + floor(t * 1.5 + rv_hash(gp) * 5.0)) > 0.9) {
+		vec2 spot = floor(vec2(rv_hash(gp + 2.0), rv_hash(gp + 4.0)) * 13.0) * 0.5;
+		// a short dash, one pixel tall
+		vec2 off = q - gp * 7.0 - spot;
+		if (off.y == 0.0 && off.x >= 0.0 && off.x <= 1.0 && rv_hash(gp + floor(t * 1.5 + rv_hash(gp) * 5.0)) > 0.9) {
 			col = RW5;
 		}
 	}
@@ -292,7 +294,7 @@ vec3 river_bank(sampler2D tex, vec2 uv, vec2 tp, vec3 c, float t) {
 	if (rv_sod(c)) {
 		return c;
 	}
-	vec2 ap = floor(tpx * 0.5);
+	vec2 ap = floor(tpx) * 0.5;
 	// two art pixels off first: the river is never thinner than that, so
 	// with no water there, there is none nearer either (most pixels stop here)
 	if (!rv_water(rv_at(tex, ap + vec2(0.0, 2.0), tp)) && !rv_water(rv_at(tex, ap - vec2(0.0, 2.0), tp))) {

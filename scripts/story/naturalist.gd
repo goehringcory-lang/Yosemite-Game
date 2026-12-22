@@ -95,6 +95,9 @@ const ZONE := {
 	"sierra_juniper": "canadian", "pussypaws": "canadian", "lodgepole_pine": "canadian", "great_gray_owl": "canadian",
 	"douglas_squirrel": "canadian", "mountain_chickadee": "canadian", "golden_mantled_ground_squirrel": "canadian",
 	"lodgepole_chipmunk": "canadian", "sooty_grouse": "canadian", "porcupine": "canadian",
+	"common_merganser": "transition", "mallard": "transition", "great_blue_heron": "transition", "raccoon": "transition",
+	"calliope_hummingbird": "canadian", "yellow_legged_frog": "hudsonian",
+	"butterfly_4": "canadian", "butterfly_5": "transition", "butterfly_6": "alpine", "butterfly_7": "hudsonian", "butterfly_8": "transition",
 	# hudsonian
 	"mountain_hemlock": "hudsonian", "whitebark_pine": "hudsonian", "white_heather": "hudsonian", "upswept_moonwort": "hudsonian",
 	"red_heather": "hudsonian", "alpine_shooting_star": "hudsonian", "lemmons_paintbrush": "hudsonian",

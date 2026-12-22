@@ -53,7 +53,7 @@ void vertex() {
 
 void fragment() {
 	vec2 size = vec2(textureSize(TEXTURE, 0));
-	vec2 p = floor(at);
+	vec2 p = floor(at * 2.0) * 0.5;
 	float height = floor(size.y * 0.5);
 	float width = floor(size.x * 0.5);
 	float top = floor(lip * 0.5);
@@ -119,7 +119,7 @@ void fragment() {
 				float edge = off / max(run, 1.0);
 				// Ropes: long shapes a few art pixels wide sliding down, two
 				// sets at different speeds so they pass each other.
-				float sway = floor(fw_noise(vec2(s * 0.05 - TIME * 0.6, 2.0)) * 3.0);
+				float sway = floor(fw_noise(vec2(s * 0.05 - TIME * 0.6, 2.0)) * 6.0) * 0.5;
 				float x = p.x + sway;
 				float lane = floor(x * 0.5);
 				float quick = 0.85 + 0.3 * fw_hash(vec2(lane, 11.0));
@@ -139,7 +139,7 @@ void fragment() {
 				vec3 c = fw_ramp(body);
 				// The outline, on the shaded side and where the curtain is
 				// thin; the bright side breaks straight into spray.
-				if (off > run - 1.0 && run > 3.0 && body < 0.62) {
+				if (off > run - 0.5 && run > 3.0 && body < 0.62) {
 					c = vec3(0.13, 0.34, 0.53);
 				}
 				float a = mix(0.78, 1.0, flow);
@@ -154,7 +154,7 @@ void fragment() {
 				float skirt = height + 5.0 + 6.0 * sqrt(max(cone, 0.0));
 				if (cone > 0.0 && p.y > crown && p.y < skirt && off > run * 0.55) {
 					float facet = fw_noise(vec2(p.x * 0.35, p.y * 0.12)) + (side * (sun_light.r > 0.0 ? sun_toward.x : -0.6) > 0.0 ? 0.16 : -0.1);
-					color = vec4(p.y < crown + 1.5 || facet > 0.62 ? vec3(0.96, 0.99, 1.0) : (facet > 0.36 ? vec3(0.78, 0.90, 0.97) : vec3(0.55, 0.74, 0.88)), 1.0);
+					color = vec4(p.y < crown + 0.75 || facet > 0.62 ? vec3(0.96, 0.99, 1.0) : (facet > 0.36 ? vec3(0.78, 0.90, 0.97) : vec3(0.55, 0.74, 0.88)), 1.0);
 				}
 			}
 			// --- the foot ---

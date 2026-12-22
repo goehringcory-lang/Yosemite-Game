@@ -30,7 +30,7 @@ import mountain as M  # noqa: E402
 import plants32 as P  # noqa: E402
 import pines  # noqa: E402
 import valley_plants as V  # noqa: E402
-from kit import scale2x  # noqa: E402
+from kit import S  # noqa: E402
 
 A = "assets/sprites/ahwahnee/"
 G = "assets/sprites/glacier/"
@@ -43,15 +43,17 @@ def _add(name: str, folder: str, painter, base: str = "summer", extra: tuple[str
     SPECIES[name] = (folder, painter, base, extra)
 
 
-for _v in "abc":
+for _v in "abcd":
     _add(f"tree_ponderosa_{_v}", A, lambda w, h, s, v=_v: pines.ponderosa(w, h, v, s), extra=("winter",))
-for _v in "ab":
+for _v in "abc":
     _add(f"tree_incense_cedar_{_v}", A, lambda w, h, s, v=_v: pines.incense_cedar(w, h, v, s), extra=("winter",))
 _add("tree_white_fir", A, lambda w, h, s: pines.white_fir(w, h, "a", s), extra=("winter",))
 for _v in "ab":
     _add(f"tree_sugar_pine_{_v}", A, lambda w, h, s, v=_v: pines.sugar_pine(w, h, v))
-for _v in "abcd":
+for _v in "abcde":
     _add(f"tree_lodgepole_{_v}", A, lambda w, h, s, v=_v: pines.lodgepole(w, h, v))
+SIZES: dict[str, tuple[int, int]] = {}
+SIZES.update({"tree_ponderosa_d": (128, 256), "tree_lodgepole_e": (68, 232), "tree_incense_cedar_c": (80, 224)})
 # young lodgepoles at Tuolumne's forest edges (canvas 36x96 and 32x76)
 for _v in "12":
     _add(f"tree_lodgepole_sapling_{_v}", A, lambda w, h, s, v=_v: pines.lodgepole(w, h, "s" + v))
@@ -83,7 +85,6 @@ _add("gp_snag", G, lambda w, h, s: pines.snag(w, h, "b"))
 
 # The trees of the life zones (mountain.py). A new sprite has no file to take
 # its canvas from, so its size is given here.
-SIZES: dict[str, tuple[int, int]] = {}
 
 
 def _new(name: str, size: tuple[int, int], painter, extra: tuple[str, ...] = ("winter",)) -> None:
@@ -156,7 +157,7 @@ STAND = {"plant_sedge": 0.78, "plant_goldenrod": 0.82, "plant_cow_parsnip": 0.86
 # their foliage (soft drifts where the painter recorded which way each clump
 # faces, else along each clump's upper edge). name -> foliage materials.
 EVERGREEN_SNOW: dict[str, tuple[str, ...]] = {
-    **{f"tree_lodgepole_{v}": ("needle",) for v in ("a", "b", "c", "d", "sapling_1", "sapling_2")},
+    **{f"tree_lodgepole_{v}": ("needle",) for v in ("a", "b", "c", "d", "e", "sapling_1", "sapling_2")},
     **{f"tree_sugar_pine_{v}": ("needle",) for v in "ab"},
     **{f"tree_sequoia_giant_{v}": ("needle",) for v in "abc"},
     **{f"tree_whitebark_{v}": ("whitebark_needle",) for v in "bc"},
@@ -189,12 +190,12 @@ def snow_on(art, mats: tuple[str, ...], seed: int, amount: float = 0.6) -> None:
     from kit import value_noise
     # the pixel above is open air: a crust along each clump's upper edge,
     # a little deeper here and there
-    above = np.roll(fol, 1, axis=0)
+    above = np.roll(fol, S, axis=0)
     above[0] = False
     edge = fol & ~above
     noise = value_noise(art.w, art.h, 2.0, seed + 3)
-    deep = fol & np.roll(edge, 1, axis=0) & (noise > 0.4)
-    deeper = fol & np.roll(deep, 1, axis=0) & (noise > 0.65)
+    deep = fol & np.roll(edge, S, axis=0) & (noise > 0.4)
+    deeper = fol & np.roll(deep, S, axis=0) & (noise > 0.65)
     patch = deeper
     art.put(edge | deep | patch, "snow", np.clip(art.val + 0.3, 0.45, 1.0))
 
@@ -249,12 +250,12 @@ def render(name: str, season: str | None = None) -> np.ndarray:
     lift = LIFT.get(name, 0)
     tall = int(round(h // 2 * STAND.get(name, 1.0))) - lift
     img = painter(w // 2, tall, season or base).render()
-    return scale2x(np.pad(img, ((h // 2 - tall - lift, lift), (0, 0), (0, 0))))
+    return np.pad(img, (((h // 2 - tall - lift) * S, lift * S), (0, 0), (0, 0)))
 
 
 def oak_sheet() -> np.ndarray:
     w, h = size_of("tree_black_oak_" + OAK_SHEET_TREE)
-    frames = [scale2x(B.black_oak(w // 2, h // 2, OAK_SHEET_TREE, s).render()) for s in B.SEASONS]
+    frames = [B.black_oak(w // 2, h // 2, OAK_SHEET_TREE, s).render() for s in B.SEASONS]
     return np.concatenate(frames, axis=1)
 
 

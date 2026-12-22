@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_rootwad.png" id="log_fallen_rootwad"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_burnt.png" id="tree_snag_burnt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_old_camp.png" id="rock_old_camp"]
+
+[sub_resource type="RectangleShape2D" id="log_fallen_rootwad"]
+size = Vector2(168, 30)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_burnt"]
+size = Vector2(84, 14)
+
+[sub_resource type="RectangleShape2D" id="rock_old_camp"]
+size = Vector2(70, 24)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="LogFallenRootwad0" type="StaticBody2D" parent="."]
+position = Vector2(2376, 936)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenRootwad0"]
+texture = ExtResource("log_fallen_rootwad")
+offset = Vector2(0, -44)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenRootwad0"]
+position = Vector2(0, -15)
+shape = SubResource("log_fallen_rootwad")
+
+[node name="TreeSnagBurnt1" type="StaticBody2D" parent="."]
+position = Vector2(360, 504)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBurnt1"]
+texture = ExtResource("tree_snag_burnt")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBurnt1"]
+position = Vector2(0, -7)
+shape = SubResource("tree_snag_burnt")
+
+[node name="RockOldCamp2" type="StaticBody2D" parent="."]
+position = Vector2(1440, 1080)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockOldCamp2"]
+texture = ExtResource("rock_old_camp")
+offset = Vector2(0, -25)
+
+[node name="Collision" type="CollisionShape2D" parent="RockOldCamp2"]
+position = Vector2(0, -12)
+shape = SubResource("rock_old_camp")

@@ -65,6 +65,9 @@ var _seed := -1
 var _time := 0.0
 var _pal: Dictionary
 var _back_tex: Texture2D
+var _people := MiniPeople.new()
+var _hud: Control
+var _ball_frames: Array[Texture2D] = []
 var _speech := {"text": "", "at": Vector2.ZERO, "age": 99.0}
 var _flash := {"text": "", "age": 99.0, "col": Color.WHITE}
 var _rng := RandomNumberGenerator.new()
@@ -104,12 +107,24 @@ func _ready() -> void:
 	snap.material = ShaderMaterial.new()
 	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
 	add_child(snap)
+	# words and cards go over the snap, so their letters stay clean
+	_hud = Control.new()
+	UiScale.fit(_hud)
+	UiText.keep_plain(_hud)
+	_hud.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.draw.connect(func() -> void:
+		if rally:
+			_draw_hud(_hud))
+	add_child(_hud)
 	if _seed >= 0:
 		_rng.seed = _seed
 	else:
 		_rng.randomize()
 	if crew.is_empty():
 		setup([])
+	add_child(_people)
+	_ball_frames = _paint_ball()
 	_paint()
 	new_game()
 	Sound.play("ui_open")
@@ -130,53 +145,40 @@ func _paint() -> void:
 	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
 	var im: Image = ART.backdrop(_pal, 21, false, VIEW)
 	_paint_court(im)
-	_back_tex = ImageTexture.create_from_image(im)
+	_back_tex = MiniArt.texture(im)
 
 
-## The court on the ground band: raked granite sand between rope lines, the
-## crate the ball lives in, and a chalk slate for the score on its stake.
+## The court on the ground band (painted at full size, so menu units are
+## doubled here): raked granite sand between rope lines, the crate the ball
+## lives in, and a chalk slate for the score on its stake.
 func _paint_court(im: Image) -> void:
-	var sand := ClimbProps._lit(SAND, _pal)
-	var sand_dk := ClimbProps._lit(SAND_DARK, _pal)
-	var top := int(VolleyballRally.GROUND_Y + DROP - 8.0)
-	for y in range(top, int(SCREEN.y)):
-		var t := float(y - top) / (SCREEN.y - top)
-		var x0 := int(lerpf(46.0, 30.0, t))
-		var x1 := int(lerpf(434.0, 450.0, t))
-		for x in range(x0, x1):
-			var edge := mini(x - x0, x1 - x)
-			if edge < 4 and not P.dither(x, y, edge / 4.0):
-				continue
-			var n := P.smooth_noise(x * 0.11, y * 0.5, 5)
-			im.set_pixel(x, y, sand if n > 0.42 else sand_dk)
-	for i in 60:
-		var x := _rng.randi_range(40, 440)
-		var y := _rng.randi_range(top + 1, int(SCREEN.y) - 1)
-		P.px(im, x, y, sand_dk.darkened(0.15))
+	var top := int(VolleyballRally.GROUND_Y + DROP - 8.0) * 2
+	MiniArt.yard(im, _pal, top, Vector2i(92, 868), Vector2i(60, 900), 21)
 	# the rope lines: the far sideline, the near one, the ends
-	var rope := ClimbProps._lit(ROPE, _pal)
-	var far := top + 3
-	var near := int(SCREEN.y) - 5
-	P.hline(im, int(VolleyballRally.LEFT_X) + 2, far, int(VolleyballRally.RIGHT_X - VolleyballRally.LEFT_X) - 4, rope)
-	P.hline(im, int(VolleyballRally.LEFT_X) - 8, near, int(VolleyballRally.RIGHT_X - VolleyballRally.LEFT_X) + 16, rope)
-	P.hline(im, int(VolleyballRally.LEFT_X) - 8, near + 1, int(VolleyballRally.RIGHT_X - VolleyballRally.LEFT_X) + 16, sand_dk.darkened(0.2))
-	P.line(im, Vector2(VolleyballRally.LEFT_X + 2, far), Vector2(VolleyballRally.LEFT_X - 8, near), rope)
-	P.line(im, Vector2(VolleyballRally.RIGHT_X - 2, far), Vector2(VolleyballRally.RIGHT_X + 8, near), rope)
+	var far := float(top + 6)
+	var near := im.get_height() - 11.0
+	var l := VolleyballRally.LEFT_X * 2.0
+	var r := VolleyballRally.RIGHT_X * 2.0
+	MiniArt.rope(im, _pal, Vector2(l + 4, far), Vector2(r - 4, far))
+	MiniArt.rope(im, _pal, Vector2(l + 4, far), Vector2(l - 16, near))
+	MiniArt.rope(im, _pal, Vector2(r - 4, far), Vector2(r + 16, near))
+	MiniArt.rope(im, _pal, Vector2(l - 16, near), Vector2(r + 16, near))
 	# the milk crate with a spare ball, by your end
-	var cx := 16
-	var cy := int(SCREEN.y) - 22
-	P.rect(im, cx, cy, 14, 10, OUTLINE)
-	P.rect(im, cx + 1, cy + 1, 12, 8, ClimbProps._lit(Color("b3362b"), _pal))
-	for k in 3:
-		P.rect(im, cx + 2 + k * 4, cy + 3, 2, 4, ClimbProps._lit(Color("6e1f1a"), _pal))
-	P.ellipse(im, cx + 7, cy - 1, 4, 3, ClimbProps._lit(BALL, _pal).darkened(0.1))
+	MiniArt.stamp(im, "clutter/crate.png", 46, im.get_height() - 22, _pal)
+	var ball := ClimbProps._lit(BALL, _pal)
+	P.ellipse(im, 46, im.get_height() - 54, 9.0, 9.0, OUTLINE)
+	P.ellipse(im, 46, im.get_height() - 54, 8.0, 8.0, ball.darkened(0.12))
+	P.ellipse(im, 44, im.get_height() - 56, 5.0, 4.5, ball)
+	P.line(im, Vector2(39, im.get_height() - 57), Vector2(52, im.get_height() - 50), ClimbProps._lit(BALL_SEAM, _pal), 2)
 	# the score slate on its stake, beyond the crew's end
-	var sx := 458
-	var sy := int(VolleyballRally.GROUND_Y + DROP) - 30
-	P.rect(im, sx + 4, sy + 14, 2, 18, ClimbProps._lit(POST_DARK, _pal))
-	P.rect(im, sx - 4, sy - 1, 18, 16, OUTLINE)
-	P.rect(im, sx - 3, sy, 16, 14, ClimbProps._lit(Color("2e3a34"), _pal))
-
+	var sx := 916
+	var sy := top - 44
+	var wood := ClimbProps._lit(POST_DARK, _pal)
+	P.rect(im, sx + 7, sy + 28, 5, 38, OUTLINE)
+	P.rect(im, sx + 8, sy + 28, 3, 37, wood)
+	P.rect(im, sx - 10, sy - 3, 39, 33, OUTLINE)
+	P.rect(im, sx - 9, sy - 2, 37, 31, wood.lightened(0.18))
+	P.rect(im, sx - 6, sy + 1, 31, 25, ClimbProps._lit(Color("2e3a34"), _pal))
 
 
 func _process(delta: float) -> void:
@@ -191,6 +193,7 @@ func _process(delta: float) -> void:
 			rally.move(dir)
 			rally.step(delta)
 	_canvas.queue_redraw()
+	_hud.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -275,10 +278,7 @@ func _draw_screen() -> void:
 	if rally == null:
 		return
 	if not heckler.is_empty():
-		var h: Dictionary = heckler.look.duplicate()
-		h["no_harness"] = true
-		h["id"] = "vb_%s" % h.get("id", "heckler")
-		_draw_person(ci, h, Vector2(470, VolleyballRally.GROUND_Y + DROP - 6), "ready" if _speech.age > 1.5 else "cheer", false, 0)
+		_draw_person(ci, "heckler", heckler.look, Vector2(470, VolleyballRally.GROUND_Y + DROP - 6), "stand" if _speech.age > 1.5 else "cheer", -1.0)
 	# where the ball's coming down, when it's yours to play
 	if rally.phase == VolleyballRally.Phase.FLIGHT and rally.next_player == 0:
 		var y := VolleyballRally.SET_PEAK_Y if rally.next_kind == "spike" else VolleyballRally.CONTACT_Y
@@ -290,19 +290,13 @@ func _draw_screen() -> void:
 	_draw_post(ci, -3.0)
 	var order := [3, 1, 2, 0]
 	for i: int in order:
-		var look: Dictionary = YOU_LOOK if i == 0 else (PARTNER_LOOK if i == 1 else crew[i - 2].look)
-		if i == 0:
-			look = PlayerLook.belayer_look(YOU_LOOK)
+		var look: Dictionary = PlayerLook.belayer_look(YOU_LOOK) if i == 0 else (PARTNER_LOOK if i == 1 else crew[i - 2].look)
 		var feet := Vector2(rally.xs[i], VolleyballRally.GROUND_Y + DROP - rally.lift[i] - (2.0 if i % 2 == 1 else 0.0))
-		look = look.duplicate()
-		look["no_harness"] = true
-		# its own cache key: the climbing screens draw the same people in harnesses
-		look["id"] = "vb_%s" % look.get("id", i)
-		_draw_person(ci, look, feet, _mode(i), i < 2, _frame(i))
+		_draw_person(ci, i, look, feet, _mode(i), 1.0 if i < 2 else -1.0)
 	_draw_net(ci)
 	_draw_ball(ci)
 	_draw_post(ci, 3.0)
-	_draw_hud(ci)
+	_hud.queue_redraw()
 
 
 func _mode(i: int) -> String:
@@ -315,29 +309,18 @@ func _mode(i: int) -> String:
 			return "bump"
 		"set", "serve":
 			return "spot"
-		"spike", "cheer":
-			return "cheer"
+		"spike":
+			return "spike"
+		"cheer":
+			return "cheer" if age < 1.2 else "stand"
 	return "ready"
 
 
-func _frame(i: int) -> int:
-	if rally.pose[i] == "cheer" and rally.pose_age[i] < 1.2:
-		return int(_time * 6.0 + i) % 2
-	if rally.pose[i] == "spike":
-		return 1
-	return 0
-
-
-func _draw_person(ci: CanvasItem, look: Dictionary, feet: Vector2, mode: String, flip: bool, frame: int) -> void:
-	var tex := ClimbSprites.belayer(look, mode, frame)
-	var w := float(tex.get_width())
-	var h := float(tex.get_height())
+func _draw_person(ci: CanvasItem, key: Variant, look: Dictionary, feet: Vector2, mode: String, facing: float) -> void:
+	_people.add(key, look)
+	_people.show_pose(key, MiniPeople.pose(mode, _time + hash(key) % 7, facing))
 	ci.draw_rect(Rect2(Vector2(feet.x - 9, VolleyballRally.GROUND_Y + DROP - 1), Vector2(18, 2)), Color(0.082, 0.078, 0.11, 0.25))
-	var pos := (feet - Vector2(w / 2.0, h - 4)).round()
-	if flip:
-		ci.draw_texture_rect(tex, Rect2(pos + Vector2(w, 0), Vector2(-w, h)), false)
-	else:
-		ci.draw_texture(tex, pos)
+	_people.draw(ci, key, feet)
 
 
 ## A peeled lodgepole post (side view: the far one peeks out behind).
@@ -349,11 +332,15 @@ func _draw_post(ci: CanvasItem, off: float) -> void:
 	var dk := ClimbProps._lit(POST_DARK, _pal)
 	if off < 0:
 		col = col.darkened(0.15)
-	ci.draw_rect(Rect2(x - 2, top - 1, 5, foot - top + 1), OUTLINE)
-	ci.draw_rect(Rect2(x - 1, top, 3, foot - top), col)
-	ci.draw_rect(Rect2(x + 1, top, 1, foot - top), dk)
-	for k in 3:
-		ci.draw_rect(Rect2(x - 1, top + 9 + k * 13, 3, 1), dk)
+	MiniArt.box(ci, Rect2(x - 2, top, 4.5, foot - top), col, OUTLINE)
+	ci.draw_rect(Rect2(x - 1.5, top, 1, foot - top), col.lightened(0.22))
+	ci.draw_rect(Rect2(x + 1, top, 1.5, foot - top), dk)
+	# the sawn top, and the knots where the limbs came off
+	ci.draw_rect(Rect2(x - 1.5, top, 3.5, 1), col.lightened(0.35))
+	for k in 5:
+		var y := top + 7 + k * 8
+		ci.draw_rect(Rect2(x - 1 + (k % 2), y, 1.5, 0.5), dk.darkened(0.2))
+		ci.draw_rect(Rect2(x - 1 + (k % 2), y + 0.5, 1, 0.5), dk)
 
 
 ## The net, end on: its top band, the mesh hanging under it, and the
@@ -362,26 +349,51 @@ func _draw_net(ci: CanvasItem) -> void:
 	var x := VolleyballRally.NET_X
 	var top := VolleyballRally.NET_TOP + DROP
 	var net := ClimbProps._lit(NET, _pal)
-	ci.draw_rect(Rect2(x - 2, top - 1, 4, 3), OUTLINE)
-	ci.draw_rect(Rect2(x - 1, top, 2, 1), net)
-	for k in 11:
-		var y := top + 2 + k * 2
-		ci.draw_rect(Rect2(x - 1 + (k % 2), y, 1, 1), Color(net, 0.7))
-	ci.draw_rect(Rect2(x - 1, top + 12, 2, 3), ClimbProps._lit(TWINE, _pal))
-	ci.draw_rect(Rect2(x - 1, top + 24, 2, 1), Color(net, 0.8))
+	MiniArt.box(ci, Rect2(x - 2, top - 0.5, 4, 2.5), net, OUTLINE)
+	ci.draw_rect(Rect2(x - 2, top + 1.5, 4, 0.5), net.darkened(0.25))
+	for k in 24:
+		var y := top + 2.5 + k
+		ci.draw_rect(Rect2(x - 1.5 + (k % 2) * 1.5, y, 0.5, 0.5), net)
+		ci.draw_rect(Rect2(x - 1.0 + (k % 2) * 0.5, y + 0.5, 0.5, 0.5), Color(net, 0.75))
+		ci.draw_rect(Rect2(x + 0.5 - (k % 2) * 1.5, y, 0.5, 0.5), Color(net, 0.75))
+	var twine := ClimbProps._lit(TWINE, _pal)
+	for k in 6:
+		ci.draw_rect(Rect2(x - 1.5 + (k % 2), top + 12 + k * 0.5, 2, 0.5), twine)
 
 
 func _draw_ball(ci: CanvasItem) -> void:
 	var b := rally.ball + Vector2(0, DROP)
 	var ground := VolleyballRally.GROUND_Y + DROP
 	var height := clampf((ground - b.y) / 120.0, 0.0, 1.0)
-	ci.draw_rect(Rect2(Vector2(b.x - 4 + height * 2, ground - 1), Vector2(8 - height * 4, 2)), Color(0.082, 0.078, 0.11, 0.3 - height * 0.15))
-	var p := b.round() + Vector2(0, -3)
-	ci.draw_circle(p, 5.5, OUTLINE)
-	ci.draw_circle(p, 4.5, BALL)
+	ci.draw_rect(Rect2(Vector2(b.x - 5 + height * 2, ground - 1), Vector2(10 - height * 4, 2)), Color(0.082, 0.078, 0.11, 0.3 - height * 0.15))
 	var spin := _time * (8.0 if rally.ball_live else 0.0)
-	ci.draw_line(p + Vector2(cos(spin), sin(spin)) * -4.0, p + Vector2(cos(spin), sin(spin)) * 4.0, BALL_SEAM, 1.0)
-	ci.draw_rect(Rect2(p + Vector2(-2, -2), Vector2(1, 1)), Color.WHITE)
+	var tex := _ball_frames[int(fposmod(spin, TAU) / TAU * _ball_frames.size()) % _ball_frames.size()]
+	ci.draw_texture(tex, MiniArt.snap(Rect2(b + Vector2(-6, -9), Vector2.ZERO)).position)
+
+
+## The ball turning, 24 x 24 px a frame: panels and seams, lit from the
+## upper left.
+static func _paint_ball() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for f in 8:
+		var a := f / 8.0 * PI
+		var im := P.make(24, 24)
+		P.ellipse(im, 12, 12, 11.5, 11.5, OUTLINE)
+		for y in 24:
+			for x in 24:
+				var d := Vector2(x + 0.5 - 12, y + 0.5 - 12)
+				if d.length() > 10.4:
+					continue
+				var col := BALL
+				var turned := d.rotated(-a)
+				if absf(turned.y - turned.x * turned.x * 0.06 + 2.0) < 1.1 or (turned.y > 0.0 and absf(turned.x - turned.y * turned.y * 0.05) < 1.0):
+					col = BALL_SEAM
+				if (d - Vector2(-4, -4)).length() > 11.0:
+					col = col.darkened(0.22)
+				im.set_pixel(x, y, col)
+		P.rect(im, 7, 6, 3, 2, Color.WHITE)
+		out.append(MiniArt.texture(im))
+	return out
 
 
 func _draw_hud(ci: CanvasItem) -> void:
@@ -389,35 +401,26 @@ func _draw_hud(ci: CanvasItem) -> void:
 	var names := "You & %s" % PARTNER_LOOK.name
 	var them := "%s & %s" % [crew[0].name, crew[1].name]
 	var card := Rect2(140, 6, 200, 30)
-	UI.panel(ci, card)
-	UI.ink(ci, Vector2(card.position.x + 8, card.position.y + 13), names, UI.INK_SOFT, 8)
-	UI.ink(ci, Vector2(card.end.x - 8, card.position.y + 13), them, UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
-	UI.ink(ci, Vector2(card.position.x + card.size.x / 2.0, card.position.y + 25), "%d  -  %d" % rally.score, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	MiniArt.panel(ci, card)
+	UI.ink(ci, Vector2(card.position.x + 8, card.position.y + 13), names, UiInk.DIM, 8)
+	UI.ink(ci, Vector2(card.end.x - 8, card.position.y + 13), them, UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.ink(ci, Vector2(card.position.x + card.size.x / 2.0, card.position.y + 25), "%d  -  %d" % rally.score, UiInk.TEXT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	ci.draw_string(ThemeDB.fallback_font, Vector2(459, VolleyballRally.GROUND_Y + DROP - 19), "%d-%d" % rally.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(1, 1, 1, 0.8))
 	var hint := "[%s] Serve" % _use_button() if rally.your_serve() else "[%s] Move   [%s] Dig, set, spike   [%s] Leave" % [UI.button(ci, "Left/Right", "Stick"), _use_button(), UI.button(ci, "Esc", "B")]
 	if not rally.is_over():
-		# on a dark strip, to read against the sand
-		var w := UI.keys_width(hint, 8)
-		var at := Vector2(SCREEN.x / 2.0 - w / 2.0, SCREEN.y - 15).round()
-		ci.draw_rect(Rect2(at - Vector2(5, 2), Vector2(w + 10, 15)), Color(OUTLINE, 0.7))
-		ButtonHints.draw_hint(ci, UI.font(), 8, hint, at, UI.CREAM)
+		MiniArt.hint(ci, Vector2(SCREEN.x / 2.0, SCREEN.y - 15), hint)
 	if _flash.age < 1.0 and _flash.text != "":
 		UI.outlined(ci, Vector2(rally.xs[0], VolleyballRally.GROUND_Y + DROP - 60 - _flash.age * 14.0), _flash.text, _flash.col, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if _speech.age < 2.2 and _speech.text != "":
-		var at: Vector2 = _speech.at
-		var w := minf(float(_speech.text.length()) * 5.0 + 12.0, 170.0)
-		var r := Rect2(Vector2(clampf(at.x - w / 2.0, 4.0, SCREEN.x - w - 4.0), at.y - 20), Vector2(w, 16))
-		ci.draw_rect(r.grow(1), OUTLINE)
-		ci.draw_rect(r, UI.CREAM)
-		UI.ink(ci, Vector2(r.position.x + r.size.x / 2.0, r.position.y + 11), _speech.text, UI.PAPER, 8, w - 6.0, HORIZONTAL_ALIGNMENT_CENTER)
+		MiniArt.bubble(ci, _speech.at, _speech.text, SCREEN.x)
 	if rally.is_over():
 		var c := Rect2(150, 70, 180, 76)
-		UI.panel(ci, c)
+		MiniArt.panel(ci, c)
 		var won := rally.won()
-		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 20), "YOU WIN!" if won else "THE CREW WIN", UI.GOLD if won else UI.CREAM, 12, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 36), "%d - %d" % rally.score, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 52), "Games tonight: %d won of %d" % [wins, games], UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 67), "%s: another   %s: done" % [_use_button(), UI.button(ci, "Esc", "B")], UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 20), "YOU WIN!" if won else "THE CREW WIN", UiInk.HEADING if won else UiInk.TEXT, 12, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 36), "%d - %d" % rally.score, UiInk.TEXT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 52), "Games tonight: %d won of %d" % [wins, games], UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.position.x + c.size.x / 2.0, c.position.y + 67), "%s: another   %s: done" % [_use_button(), UI.button(ci, "Esc", "B")], UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _use_button() -> String:

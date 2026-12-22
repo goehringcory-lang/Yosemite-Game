@@ -125,6 +125,7 @@ func _ready() -> void:
 	add_to_group("persist")
 	for gear: GearData in GEAR:
 		_by_id[gear.id] = gear
+		gear.icon = ItemArt.menu(gear.icon)
 
 
 func start_new_game() -> void:

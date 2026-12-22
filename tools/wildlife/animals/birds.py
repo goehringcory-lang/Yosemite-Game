@@ -55,6 +55,9 @@ def bird(look: dict, pose: str, n: int = 0):
     bob = pose == "bob"
     legs = 1 if bob else look.get("legs", 2)
     big = look.get("big_head", False)
+    rest = pose == "rest"
+    if rest:
+        legs = 0
     hr = 4.4 if big else min(max(rx * 0.6, 3.0), 4.2)
     cx = 19.0
     by = -(legs + ry - 0.2) if not flying else -(6.4 + ry) + (0.0, -1.0, -1.0, 0.0)[n]
@@ -66,6 +69,8 @@ def bird(look: dict, pose: str, n: int = 0):
         rise *= 0.35
     if pose == "peck":
         rise += 2.0
+    if rest:
+        rise *= 0.15
     root = (cx - rx * 0.55, by + 0.2)
     tip = (root[0] - 8.4 * tl, root[1] - rise)
     wide = 1.7 if not flying else 2.3
@@ -86,6 +91,8 @@ def bird(look: dict, pose: str, n: int = 0):
         head = (cx + rx * 0.62, by - ry * 1.0 - 1.2)
     elif flying:
         head = (cx + rx * 0.98, by - ry * 0.62)
+    elif rest:
+        head = (cx + rx * 0.6, by - ry * 0.7)
     else:
         head = (cx + rx * 0.74, by - ry * 1.02)
     if bob:
@@ -176,7 +183,7 @@ def bird(look: dict, pose: str, n: int = 0):
     if look.get("topknot"):
         f.paint(f.join(f.cap(add(head, (0, -hr * 0.7)), add(head, (0.8, -hr - 3.0)), 0.6), f.ell(add(head, (2.0, -hr - 3.2)), 1.7, 1.3), k=0.4), look["topknot"], 1.5)
     _face(f, look, head, hr, pose, big, rx)
-    if not flying:
+    if not flying and not rest:
         leg = look.get("leg_color", "4a3a3c")
         for x, dx in ((cx - 1, 0), (cx + 2, 0)):
             for y in range(int(math.floor(by + ry * 0.92)), 0):
@@ -202,7 +209,11 @@ def _face(f, look, head, hr, pose, big, rx):
         f.dot(x + 2, y + 1.2, look["malar"])
         f.dot(x + 1, y + 1.2, look["malar"])
         f.dot(x, y + 2.0, look["malar"])
-    if look.get("cap"):
+    if pose == "rest":
+        # dozing: the lid shut
+        f.dot(ex, ey, "8d7a82")
+        f.dot(ex - 1, ey, "5a4a52")
+    elif look.get("cap"):
         f.dot(ex, ey, "f4f0d8")
         f.dot(ex + 1, ey, EYE)
     elif look.get("eye"):

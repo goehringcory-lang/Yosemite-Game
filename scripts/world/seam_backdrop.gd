@@ -46,7 +46,7 @@ const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
 ## The Valley's woods. Higher up the woods past a map are its height's
 ## instead (see woods_for), each tree the woods of the map it stands nearest.
 const TREES: Array[String] = [
-	"tree_white_fir", "tree_incense_cedar_a", "tree_incense_cedar_b",
+	"tree_white_fir", "tree_incense_cedar_a", "tree_incense_cedar_b", "tree_incense_cedar_c",
 	"tree_sugar_pine_a", "tree_sugar_pine_b", "tree_ponderosa_a",
 ]
 ## The red fir belt (Glacier Point Road, the north rim, White Wolf): red
@@ -59,7 +59,7 @@ const TREES_FIR: Array[String] = [
 ## The high country (Tuolumne and the lake basins): lodgepole, with
 ## mountain hemlock and western white pine.
 const TREES_HIGH: Array[String] = [
-	"tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d",
+	"tree_lodgepole_a", "tree_lodgepole_b", "tree_lodgepole_c", "tree_lodgepole_d", "tree_lodgepole_e",
 	"tree_hemlock_a", "tree_western_white_pine_a", "tree_hemlock_b",
 ]
 ## Treeline (the passes, Vogelsang): whitebark pine, the last lodgepoles and

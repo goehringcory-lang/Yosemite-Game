@@ -41,6 +41,7 @@ var _look := 0.0
 ## A lit fire (WaxBoxFire) this smoke belongs to: it smokes only while lit.
 var fire: Node
 static var _puff_tex: Texture2D
+static var _leaf_tex: Texture2D
 static var _add_mat: CanvasItemMaterial
 
 
@@ -58,8 +59,6 @@ func _ready() -> void:
 			gravity = Vector2(3.0, -2.0)
 			initial_velocity_min = 10.0
 			initial_velocity_max = 18.0
-			scale_amount_min = 3.2
-			scale_amount_max = 6.4
 			fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
 			fade.colors = PackedColorArray([Color(0.9, 0.9, 0.9, 0.0), Color(0.9, 0.9, 0.9, 0.5), Color(0.75, 0.75, 0.78, 0.0)])
 		"campfire":
@@ -82,8 +81,6 @@ func _ready() -> void:
 			gravity = Vector2.ZERO
 			initial_velocity_min = 4.0
 			initial_velocity_max = 12.0
-			scale_amount_min = 4.0
-			scale_amount_max = 10.0
 			fade.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
 			fade.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(0.92, 0.97, 1.0, 0.32), Color(0.92, 0.97, 1.0, 0.0)])
 		"sparks":
@@ -94,8 +91,6 @@ func _ready() -> void:
 			gravity = Vector2(0, -6)
 			initial_velocity_min = 16.0
 			initial_velocity_max = 32.0
-			scale_amount_min = 2.0
-			scale_amount_max = 2.8
 			fade.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
 			fade.colors = PackedColorArray([Color(1, 0.85, 0.3, 0.0), Color(1, 0.7, 0.25, 1.0), Color(0.9, 0.3, 0.1, 0.0)])
 		"fireflies":
@@ -108,8 +103,6 @@ func _ready() -> void:
 			gravity = Vector2.ZERO
 			initial_velocity_min = 0.0
 			initial_velocity_max = 0.0
-			scale_amount_min = 1.0
-			scale_amount_max = 1.0
 			emitting = false
 			fade.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
 			fade.colors = PackedColorArray([Color(0.4, 0.9, 0.35, 0.0), Color(0.55, 1.0, 0.45, 0.7), Color(0.55, 1.0, 0.45, 0.7), Color(0.4, 0.9, 0.35, 0.0)])
@@ -121,10 +114,6 @@ func _ready() -> void:
 			gravity = Vector2(6.0, 8.0)
 			initial_velocity_min = 2.0
 			initial_velocity_max = 8.0
-			angular_velocity_min = -60.0
-			angular_velocity_max = 60.0
-			scale_amount_min = 2.0
-			scale_amount_max = 3.2
 			emitting = false
 			fade.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
 			fade.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.0)])
@@ -144,9 +133,8 @@ func _ready() -> void:
 		var lean := _hash01(1) * 0.3 - 0.15
 		direction = Vector2(direction.x + lean, direction.y)
 	if effect == "mist" or smoky:
-		# Puffs (a 7x6 texture shown at 2x, so 2px cells) with a dithered edge, fading in steps, so
-		# they read as pixel art and don't blur into a soft blob.
-		texture = _puff()
+		# Puffs painted a pixel at a time, fading in steps, so they read as
+		# pixel art and don't blur into a soft blob.
 		fade.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 		var steps := Gradient.new()
 		steps.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
@@ -154,20 +142,20 @@ func _ready() -> void:
 		steps.offsets = PackedFloat32Array([0.0, 0.15, 0.35, 0.7, 0.88])
 		steps.colors = PackedColorArray([Color(tint, tint.a * 0.4), Color(tint, tint.a * 0.75), Color(tint, tint.a), Color(tint, tint.a * 0.6), Color(tint, tint.a * 0.3)])
 		color_ramp = steps
-		scale_amount_min = 2.0
-		scale_amount_max = 2.0
-		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if smoky:
-			# Smoke spreads as it rises: puffs step up a size partway (one
-			# step, so they stay crisp pixel puffs rather than a smooth swell).
-			var grow := Curve.new()
-			grow.min_value = 0.0
-			grow.max_value = 2.0
-			grow.add_point(Vector2(0.0, 1.0), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
-			grow.add_point(Vector2(0.45, 1.0), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
-			grow.add_point(Vector2(0.46, 1.5), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
-			grow.add_point(Vector2(1.0, 1.5), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
-			scale_amount_curve = grow
+			# Smoke spreads as it rises: each puff goes through three bigger
+			# drawings of itself over its life (never a stretched one).
+			_animate(_puff_sheet(), 3, 1.0, 0.0)
+		else:
+			texture = _puff(Vector2i(16, 13))
+	elif effect == "drift":
+		# a petal or a leaf turning over as it goes, in three drawings
+		_animate(_leaf_sheet(), 3, 3.0, 1.0)
+	elif effect == "sparks":
+		texture = PixelStamp.of([" W", "W#", "+ "])
+	elif effect == "fireflies":
+		texture = PixelStamp.of(["  .  ", " .+. ", ".+W+.", " .+. ", "  .  "])
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# Fires crackle and waterfalls roar, heard from nearby.
 	if effect == "sparks":
 		add_child(SoundEmitter.make("campfire", 300.0, 0.8))
@@ -266,18 +254,80 @@ func _hash01(salt: int) -> float:
 	return float(posmod(hash([at.x, at.y, salt]), 1000)) / 1000.0
 
 
-## A 7x6 puff: a solid middle and a checkered rim.
-static func _puff() -> Texture2D:
+## Plays [param sheet]'s [param frames] drawings over each particle's life,
+## [param loops] times round, starting anywhere up to [param offset] of a turn.
+func _animate(sheet: Texture2D, frames: int, loops: float, offset: float) -> void:
+	texture = sheet
+	var mat := CanvasItemMaterial.new()
+	mat.particles_animation = true
+	mat.particles_anim_h_frames = frames
+	mat.particles_anim_v_frames = 1
+	mat.particles_anim_loop = loops > 1.0
+	material = mat
+	anim_speed_min = loops
+	anim_speed_max = loops
+	anim_offset_max = offset
+
+
+## Paints a puff [param size] pixels into [param image] at [param at]: round
+## lobes, lit toward the top left, shaded underneath, with a dithered rim.
+static func _paint_puff(image: Image, at: Vector2i, size: Vector2i) -> void:
+	# [centre x, centre y, radius] of the lobes, as shares of the size
+	var lobes := [Vector3(0.36, 0.56, 0.3), Vector3(0.62, 0.42, 0.28), Vector3(0.66, 0.66, 0.24), Vector3(0.42, 0.34, 0.2)]
+	for y in size.y:
+		for x in size.x:
+			var p := Vector2((x + 0.5) / size.x, (y + 0.5) / size.y)
+			var near := 9.0
+			var lit := 0.0
+			for lobe: Vector3 in lobes:
+				var off := Vector2(p.x - lobe.x, (p.y - lobe.y) * size.y / size.x)
+				var d := off.length() / lobe.z
+				if d < near:
+					near = d
+					lit = -(off.x + off.y) / lobe.z
+			if near > 1.12 or (near > 0.86 and (x + y) % 2 != 0):
+				continue
+			var tone := 1.0 if lit > 0.55 else (0.84 if lit < -0.45 else 0.93)
+			image.set_pixel(at.x + x, at.y + y, Color(tone, tone, tone, 1.0 if near <= 0.86 else 0.7))
+
+
+static func _puff(size: Vector2i) -> Texture2D:
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	_paint_puff(image, Vector2i.ZERO, size)
+	return ImageTexture.create_from_image(image)
+
+
+## The smoke's three sizes side by side, each in the middle of its own cell.
+static func _puff_sheet() -> Texture2D:
 	if _puff_tex != null:
 		return _puff_tex
-	var im := Image.create_empty(7, 6, false, Image.FORMAT_RGBA8)
-	for y in 6:
-		for x in 7:
-			var d := Vector2((x - 3.0) / 3.5, (y - 2.5) / 3.0).length()
-			if d < 0.62 or (d < 1.0 and (x + y) % 2 == 0):
-				im.set_pixel(x, y, Color.WHITE)
-	_puff_tex = ImageTexture.create_from_image(im)
+	var sizes := [Vector2i(10, 8), Vector2i(16, 13), Vector2i(22, 18)]
+	var cell := Vector2i(22, 18)
+	var image := Image.create_empty(cell.x * 3, cell.y, false, Image.FORMAT_RGBA8)
+	for i in 3:
+		_paint_puff(image, Vector2i(cell.x * i, 0) + (cell - sizes[i]) / 2, sizes[i])
+	_puff_tex = ImageTexture.create_from_image(image)
 	return _puff_tex
+
+
+## A leaf (or petal) face on, turning, and edge on.
+static func _leaf_sheet() -> Texture2D:
+	if _leaf_tex != null:
+		return _leaf_tex
+	var frames := [
+		["       ", "  WW#  ", " WW=## ", " #=##= ", "  ##=  ", "       "],
+		["       ", "    W# ", "  WW#= ", " ##==  ", " =     ", "       "],
+		["       ", "       ", " W##== ", "  +++  ", "       ", "       "],
+	]
+	var image := Image.create_empty(21, 6, false, Image.FORMAT_RGBA8)
+	for i in 3:
+		for y in 6:
+			for x in 7:
+				var ink: Variant = PixelStamp.INKS.get(frames[i][y][x])
+				if ink != null:
+					image.set_pixel(i * 7 + x, y, ink)
+	_leaf_tex = ImageTexture.create_from_image(image)
+	return _leaf_tex
 
 
 func _darkness() -> float:

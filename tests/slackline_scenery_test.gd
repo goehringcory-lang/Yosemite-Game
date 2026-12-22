@@ -97,7 +97,7 @@ func test_trees() -> void:
 			var t := SlacklineScenery.tree(pal, kind, young, 9, GameClock.Season.SUMMER, 0.0)
 			var im: Image = t.image
 			var foot: Vector2 = t.foot
-			if im.get_pixelv(Vector2i(foot) + Vector2i(0, -40)).a < 0.9 or int(t.half) < 4:
+			if im.get_pixelv(Vector2i(foot) * 2 + Vector2i(0, -40)).a < 0.9 or int(t.half) < 4:
 				bad.append(kind + (" (young)" if young else ""))
 	check(bad.is_empty(), "every kind of tree a line hangs from stands on its foot with a trunk to tie to %s" % [bad])
 	check(SlacklineScenery.species_of("giant sequoia") == "sequoia" and SlacklineScenery.species_of("") == "ponderosa", "trees are told apart by name")

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_split_erratic.png" id="rock_split_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_lightning.png" id="tree_snag_lightning"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_benchmark.png" id="rock_benchmark"]
+
+[sub_resource type="RectangleShape2D" id="rock_split_erratic"]
+size = Vector2(100, 22)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_lightning"]
+size = Vector2(22, 10)
+
+[sub_resource type="RectangleShape2D" id="rock_benchmark"]
+size = Vector2(46, 14)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockSplitErratic0" type="StaticBody2D" parent="."]
+position = Vector2(2280, 1128)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSplitErratic0"]
+texture = ExtResource("rock_split_erratic")
+offset = Vector2(0, -37)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSplitErratic0"]
+position = Vector2(0, -11)
+shape = SubResource("rock_split_erratic")
+
+[node name="TreeSnagLightning1" type="StaticBody2D" parent="."]
+position = Vector2(888, 1344)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagLightning1"]
+texture = ExtResource("tree_snag_lightning")
+offset = Vector2(0, -75)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagLightning1"]
+position = Vector2(0, -5)
+shape = SubResource("tree_snag_lightning")
+
+[node name="RockBenchmark2" type="StaticBody2D" parent="."]
+position = Vector2(3288, 1056)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockBenchmark2"]
+texture = ExtResource("rock_benchmark")
+offset = Vector2(0, -17)
+
+[node name="Collision" type="CollisionShape2D" parent="RockBenchmark2"]
+position = Vector2(0, -7)
+shape = SubResource("rock_benchmark")

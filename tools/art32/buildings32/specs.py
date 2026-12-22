@@ -15,6 +15,7 @@ places the hub art scripts gave them, in those scripts' own width):
 """
 from __future__ import annotations
 
+import landmarks
 import special as S
 import tents
 import yard
@@ -160,3 +161,4 @@ HOUSES: dict[str, dict] = {
 
 HOUSES.update(tents.TENTS)
 HOUSES.update(yard.YARD)
+HOUSES.update(landmarks.LANDMARKS)

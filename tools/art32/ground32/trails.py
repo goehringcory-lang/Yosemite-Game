@@ -24,9 +24,9 @@ import field as F
 import roads as RD
 
 Q = 4  # thinning grid: pixels per tile
-HALF = 5.6  # half the tread's width, in art pixels (a tile is 16)
-EDGE = 1.6  # the worn, darker rim inside the tread's edge
-TAPER = 22.0  # a trail that stops narrows over this many pixels
+HALF = 11.2  # half the tread's width, in pixels (a tile is 32)
+EDGE = 3.2  # the worn, darker rim inside the tread's edge
+TAPER = 44.0  # a trail that stops narrows over this many pixels
 
 
 class Trail:
@@ -135,7 +135,7 @@ def _end_dir(tr: Trail, k: int) -> np.ndarray:
     pts = tr.pts
     if len(pts) < 2:
         return np.array([1.0, 0.0])
-    j = min(8, len(pts) - 1)
+    j = min(16, len(pts) - 1)
     d = pts[-1] - pts[-1 - j] if k else pts[0] - pts[j]
     return d / max(float(np.hypot(*d)), 1e-6)
 
@@ -155,7 +155,7 @@ def _runs_into(tr: Trail, k: int, anchor_px: np.ndarray, T: int) -> bool:
     for step in range(0, int(T * 2.2)):
         x, y = (end + d * step).astype(int)
         if 0 <= y < H and 0 <= x < W and anchor_px[y, x]:
-            _extend(tr, k, step + 4)
+            _extend(tr, k, step + 8)
             return True
     # or beside it
     x, y = end.astype(int)
@@ -201,7 +201,7 @@ def paint_mask(trails: list[Trail], tiles: np.ndarray, T: int, shape, wobble: np
         for dy in (0, 1, 2):
             for dx in (0, 1, 2):
                 grow |= P[dy:dy + tiles.shape[0], dx:dx + tiles.shape[1]]
-        wide = F.blur(F.upsample((grow & tiles).astype(np.float32), T), 6) > 0.5
+        wide = F.blur(F.upsample((grow & tiles).astype(np.float32), T), 12) > 0.5
         across = np.where(wide & ~tread, 0.5, across)
         tread |= wide
     return tread, np.clip(across, 0.0, 1.0)

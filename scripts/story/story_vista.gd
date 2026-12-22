@@ -156,7 +156,7 @@ func _build_words() -> void:
 		# the game's own name: the drawn logo, as on the title screen
 		var logo := TextureRect.new()
 		logo.name = "BigTitle"
-		logo.texture = load(TitleScreen.LOGO)
+		logo.texture = FineArt.tex(TitleScreen.LOGO)
 		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		logo.position = Vector2(roundf((SCREEN.x - logo.texture.get_size().x) / 2.0), TOP_BAR + 10)
 		_big = logo
@@ -184,7 +184,7 @@ func _build_words() -> void:
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.position = Vector2(14, band_top + 8)
 	_portrait.size = Vector2(50, 50)
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_canvas.add_child(_portrait)
 	var left := 74.0 if _portrait.texture else 16.0
 	var width := SCREEN.x - left - 14

@@ -30,6 +30,8 @@ const WILD_DRESSING_DIR := "res://scenes/regions/dressing/wild/"
 ## The understory each area's height and ground grow: shrubs, ground covers,
 ## wildflowers, river-bank trees (tools/flora/plant.py).
 const FLORA_DIR := "res://scenes/regions/dressing/flora/"
+## The area's small landmarks (tools/art32/scenery/).
+const SCENERY_DIR := "res://scenes/regions/dressing/scenery/"
 
 ## The Place nodes in this region, found once and kept until a Place enters or
 ## leaves (see Place). place_at() runs several times a second.
@@ -68,7 +70,7 @@ static func staged(node: Node) -> bool:
 
 ## The pieces a region adds to itself as it's first set up, in order (see
 ## [method dress]).
-const DRESSING_PARTS := ["wild", "flora", "seasons", "falls"]
+const DRESSING_PARTS := ["wild", "flora", "scenery", "seasons", "falls"]
 
 
 ## Adds one piece of an outdoor region's own dressing: its ground clutter
@@ -84,6 +86,8 @@ func dress(part: String) -> void:
 			_add_wild_dressing()
 		"flora":
 			_add_flora()
+		"scenery":
+			_add_scenery()
 		"seasons":
 			add_child(SeasonalDressing.new())
 		"falls":
@@ -107,6 +111,15 @@ func _add_wild_dressing() -> void:
 func _add_flora() -> void:
 	var path := FLORA_DIR + region_id + ".tscn"
 	if region_id == "" or entities.has_node("Flora") or not ResourceLoader.exists(path):
+		return
+	entities.add_child((load(path) as PackedScene).instantiate())
+
+
+## Erratics, snags, fallen giants and springs (data/park/scenery.json), sorted
+## in among everything else standing on the map.
+func _add_scenery() -> void:
+	var path := SCENERY_DIR + region_id + ".tscn"
+	if region_id == "" or entities.has_node("Scenery") or not ResourceLoader.exists(path):
 		return
 	entities.add_child((load(path) as PackedScene).instantiate())
 

@@ -35,7 +35,7 @@ W = 184
 H = 236
 # The trunk: centre column, top (under the canopy) and the ground line.
 CX = 92
-TOP = 120
+TOP = 112
 BASE = 230
 # The carved panel on the trunk.
 FACE_Y = 168
@@ -167,10 +167,16 @@ def paint(revealed: bool) -> np.ndarray:
     else:
         _vine(a)
     canopy = np.array(Image.open(CANOPY).convert("RGBA"))
-    # the crown sits over the top of the trunk: everything above the oak's
-    # own trunk, so the new trunk shows below it
-    crown = canopy[:136].copy()
-    a[:136][crown[:, :, 3] > 0] = crown[crown[:, :, 3] > 0]
+    # the crown sits over the top of the trunk. Below TOP only its leaves hang
+    # down: the oak's own bole would sit on the new one as a second trunk
+    crown = canopy[:160].copy()
+    rgb = crown[:, :, :3].astype(int)
+    leaf = (rgb[:, :, 1] > rgb[:, :, 0] + 8) & (crown[:, :, 3] > 0)
+    near = leaf.copy()  # and each leaf's dark rim
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        near |= np.roll(leaf, (dy, dx), (0, 1))
+    keep = (crown[:, :, 3] > 0) & (near | (np.arange(160)[:, None] < TOP + 4))
+    a[:160][keep] = crown[keep]
     if revealed:
         # the vine, pushed aside: a few strands hang at the trunk's edges
         for y in range(TOP + 4, TOP + 30):

@@ -187,20 +187,28 @@ const LOOKS := {
 		{"skin": "a8703f", "hair": "1a1410", "hair_style": "short", "hat": "wide", "hat_color": "c8a860", "top": "6b7d4a", "top_style": "shirt", "bottom": "3b4660", "pack": "pack", "pack_color": "8a5a30", "glasses": true},
 		{"skin": "e0ac7e", "hair": "8a4a2a", "hair_style": "bun", "top": "d47a9b", "top_style": "stripes", "top2": "e4ddcc", "bottom": "47464d", "pack": "pack", "pack_color": "6a6a70", "shades": "2b2a30"},
 		{"skin": "c8905e", "hair": "3a2a1a", "hair_style": "short", "beard": "short", "hat": "cap", "hat_color": "2c5c37", "top": "84b04a", "top_style": "shirt", "bottom": "5e4a38", "pack": "pack", "pack_color": "b3362b"},
+		{"skin": "7e4c2a", "hair": "1a1410", "hair_style": "bun", "hat": "bucket", "hat_color": "e4ddcc", "hat_band": "6b7d4a", "top": "3a86a8", "top_style": "shirt", "bottom": "47464d", "pack": "pack", "pack_color": "d9772a", "binoculars": "2b2a30"},
+		{"skin": "f0c8a0", "hair": "93918f", "hair_style": "short", "hat": "cap", "hat_color": "b3362b", "top": "e4ddcc", "top_style": "stripes", "top2": "235679", "bottom": "b0925f", "carry": ["stick"], "glasses": true},
+		{"skin": "e0ac7e", "hair": "1a1410", "hair_style": "long", "top": "6f5aa6", "top_style": "puffy", "top2": "4a3a7a", "bottom": "3b4660", "pack": "pack", "pack_color": "2c5c37", "bandana": "d8a63b"},
 	],
 	"family": [
 		{"skin": "e0ac7e", "hair": "5a3a22", "hair_style": "short", "beard": "mustache", "hat": "wide", "hat_color": "c8a860", "top": "3a86a8", "top_style": "plaid", "top2": "235679", "bottom": "b0925f", "pack": "frame_pack", "pack_color": "b3362b"},
 		{"skin": "7e4c2a", "hair": "1a1410", "hair_style": "braid", "hat": "cap", "hat_color": "d8a63b", "top": "d8a63b", "top_style": "shirt", "bottom": "3b4660", "pack": "pack", "pack_color": "2c5c37"},
+		{"skin": "a8703f", "hair": "3a2a1a", "hair_style": "short", "beard": "short", "hat": "bucket", "hat_color": "6b7d4a", "hat_band": "3a2a20", "top": "d9772a", "top_style": "shirt", "bottom": "47464d", "pack": "frame_pack", "pack_color": "235679"},
+		{"skin": "f0c8a0", "hair": "d8b060", "hair_style": "braid", "hat": "wide", "hat_color": "c8a860", "top": "d47a9b", "top_style": "shirt", "bottom": "b0925f", "pack": "pack", "pack_color": "b3362b"},
 	],
 	"family_kid": [
 		{"skin": "e0ac7e", "hair": "b85a24", "hair_style": "short", "hat": "cap", "hat_color": "b3362b", "top": "84b04a", "top_style": "stripes", "top2": "e4ddcc", "bottom": "3b4660"},
 		{"skin": "7e4c2a", "hair": "1a1410", "hair_style": "bun", "top": "d47a9b", "top_style": "shirt", "bottom": "b0925f"},
+		{"skin": "a8703f", "hair": "1a1410", "hair_style": "short", "hat": "beanie", "hat_color": "3a86a8", "top": "d9772a", "top_style": "shirt", "bottom": "5e4a38"},
+		{"skin": "f0c8a0", "hair": "d8b060", "hair_style": "braid", "hat": "bucket", "hat_color": "d47a9b", "hat_band": "e4ddcc", "top": "6f5aa6", "top_style": "stripes", "top2": "e4ddcc", "bottom": "47464d"},
 	],
 	"backpackers": [
 		{"skin": "e0ac7e", "hair": "5a3a22", "hair_style": "short", "beard": "long", "hat": "wide", "hat_color": "6a6a70", "top": "6b7d4a", "top_style": "shirt", "bottom": "5e4a38", "pack": "backpacking", "pack_color": "2c5c37", "carry": ["stick"]},
 		{"skin": "c8905e", "hair": "3a2a1a", "hair_style": "braid", "hat": "beanie", "hat_color": "b3362b", "top": "6f5aa6", "top_style": "jacket", "bottom": "47464d", "pack": "backpacking", "pack_color": "235679", "carry": ["stick"]},
 		{"skin": "f0c8a0", "hair": "93918f", "hair_style": "short", "hat": "wide", "hat_color": "c8a860", "top": "e4ddcc", "top_style": "shirt", "bottom": "b0925f", "pack": "backpacking", "pack_color": "d9772a", "carry": ["stick"], "glasses": true},
 		{"skin": "a8703f", "hair": "1a1410", "hair_style": "long", "hat": "headband", "hat_color": "3a86a8", "top": "d9772a", "top_style": "vest", "top2": "6a6a70", "bottom": "3b4660", "pack": "backpacking", "pack_color": "6a6a70", "carry": ["stick"]},
+		{"skin": "7e4c2a", "hair": "1a1410", "hair_style": "bun", "hat": "bucket", "hat_color": "b0925f", "hat_band": "5e4a38", "top": "3a86a8", "top_style": "plaid", "top2": "235679", "bottom": "47464d", "pack": "backpacking", "pack_color": "b3362b", "carry": ["stick"]},
 	],
 	"thru_hiker": [
 		{"skin": "c8905e", "hair": "d8b060", "hair_style": "wild", "beard": "long", "hat": "cap", "hat_color": "e4ddcc", "top": "3a86a8", "top_style": "shirt", "bottom": "47464d", "pack": "pack", "pack_color": "6a6a70", "carry": ["stick"], "shades": "2b2a30"},
@@ -211,14 +219,17 @@ const LOOKS := {
 		{"skin": "a8703f", "hair": "1a1410", "hair_style": "short", "hat": "cap", "hat_color": "e4ddcc", "top": "b3362b", "top_style": "shirt", "bottom": "2b2a30", "shades": "2b2a30"},
 		{"skin": "f0c8a0", "hair": "d8b060", "hair_style": "bun", "hat": "headband", "hat_color": "84b04a", "top": "3a86a8", "top_style": "shirt", "bottom": "47464d"},
 		{"skin": "e0ac7e", "hair": "5a3a22", "hair_style": "bald", "top": "d8a63b", "top_style": "vest", "top2": "2b2a30", "bottom": "3b4660", "shades": "2b2a30"},
+		{"skin": "7e4c2a", "hair": "1a1410", "hair_style": "braid", "hat": "cap", "hat_color": "6f5aa6", "top": "d9772a", "top_style": "shirt", "bottom": "2b2a30"},
 	],
 	"photographer": [
 		{"skin": "e0ac7e", "hair": "93918f", "hair_style": "short", "beard": "short", "hat": "fedora", "hat_color": "7a5232", "top": "5e4a38", "top_style": "vest", "top2": "e4ddcc", "bottom": "b0925f", "pack": "pack", "pack_color": "47464d", "carry": ["camera"]},
 		{"skin": "c8905e", "hair": "1a1410", "hair_style": "long", "hat": "beanie", "hat_color": "6a6a70", "top": "2c5c37", "top_style": "jacket", "bottom": "47464d", "pack": "pack", "pack_color": "2b2a30", "carry": ["camera"]},
+		{"skin": "f0c8a0", "hair": "b85a24", "hair_style": "bun", "hat": "cap", "hat_color": "2b2a30", "top": "b0925f", "top_style": "vest", "top2": "47464d", "bottom": "3b4660", "pack": "pack", "pack_color": "5e4a38", "carry": ["camera"], "glasses": true},
 	],
 	"birder": [
 		{"skin": "f0c8a0", "hair": "e8e4dc", "hair_style": "bun", "hat": "wide", "hat_color": "c8a860", "top": "84b04a", "top_style": "shirt", "bottom": "b0925f", "binoculars": "2b2a30", "carry": ["notebook"], "glasses": true},
 		{"skin": "a8703f", "hair": "93918f", "hair_style": "short", "beard": "short", "hat": "wide", "hat_color": "2c5c37", "top": "b0925f", "top_style": "vest", "top2": "6b7d4a", "bottom": "5e4a38", "binoculars": "2b2a30"},
+		{"skin": "e0ac7e", "hair": "3a2a1a", "hair_style": "long", "hat": "bucket", "hat_color": "6b7d4a", "hat_band": "3a2a20", "top": "3a86a8", "top_style": "shirt", "bottom": "b0925f", "binoculars": "2b2a30", "carry": ["notebook"]},
 	],
 	"climbers": [
 		{"skin": "e0ac7e", "hair": "8a4a2a", "hair_style": "wild", "hat": "helmet", "hat_color": "d9772a", "top": "b3362b", "top_style": "shirt", "bottom": "3b4660", "pack": "pack", "pack_color": "6a6a70", "carry": ["rope"], "harness": "2b2a30"},

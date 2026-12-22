@@ -556,7 +556,7 @@ func _draw_box() -> void:
 		# a thin grey wisp off it
 		for k in 4:
 			var y := -6.0 - k * 4.0 - fmod(_stepped(_t) * 20.0, 4.0)
-			draw_rect(Rect2(at + Vector2(roundf(sin(_t * 5.0 + k) * 2.0), y), Vector2(2, 2)), SMOKE_LIGHT * Color(1, 1, 1, 0.8 - k * 0.18))
+			PixelStamp.draw(self, [" + ", "+#.", " . "], at + Vector2(roundf(sin(_t * 5.0 + k) * 2.0), y), SMOKE_LIGHT * Color(1, 1, 1, 0.9 - k * 0.18))
 
 
 func _draw_burst() -> void:
@@ -570,8 +570,10 @@ func _draw_burst() -> void:
 	for s: Dictionary in _sparks:
 		var fade: float = 1.0 - s.age / s.life
 		var color: Color = YELLOW.lerp(RED, 1.0 - fade) if fade > 0.3 else RED
-		var px: float = 2.0 if s.big and fade > 0.5 else 1.0
-		_burst.draw_rect(Rect2(s.p.round(), Vector2(px, px)), _lit_color(color))
+		_burst.draw_rect(Rect2(s.p.round(), Vector2.ONE), _lit_color(color))
+		if s.big and fade > 0.5:
+			# the big ones trail a dimmer pixel
+			_burst.draw_rect(Rect2(s.p.round() + Vector2(0, 1), Vector2.ONE), _lit_color(RED))
 	for a: Dictionary in _ash:
 		var fade: float = 1.0 - a.age / a.life
 		_burst.draw_rect(Rect2(a.p.round(), Vector2.ONE), Color(ASH.r, ASH.g, ASH.b, minf(1.0, fade * 2.0)))

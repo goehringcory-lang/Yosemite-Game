@@ -7,7 +7,7 @@ off, at a slant, or one lane wide against two: the lines jumped and the
 asphalt stepped at the seam. This traces every map's roads (without
 anchors), pairs the ends that run off the edge at each seam, and writes the
 crossing both should paint: halfway between the two, at the wider width.
-paint.py (and own_roads.py, through it) bends each road's last stretch to it
+paint.py bends each road's last stretch to it
 (roads.anchor_end).
 
     godot --headless --path . res://tools/art32/ground32/dump.tscn -- /tmp/ground

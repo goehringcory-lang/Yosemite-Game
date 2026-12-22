@@ -58,6 +58,7 @@ var _flash := ""
 var _flash_age := 9.0
 var _rng := RandomNumberGenerator.new()
 var _canvas: Control
+var _block: Texture2D
 
 
 func _ready() -> void:
@@ -188,23 +189,14 @@ func _use_button() -> String:
 func _draw() -> void:
 	var ci := _canvas
 	if not is_over():
-		ClimbUI.panel(ci, CARD_RECT)
+		MiniArt.panel(ci, CARD_RECT)
 		var title: String = STOPS[stop].name
-		ClimbUI.ink(ci, Vector2(CARD_RECT.position.x + CARD_RECT.size.x / 2, CARD_RECT.position.y + 16), title, ClimbUI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		ClimbUI.ink(ci, Vector2(CARD_RECT.end.x - 10, CARD_RECT.position.y + 16), "%d/%d" % [stop + 1, STOPS.size()], ClimbUI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		ClimbUI.ink(ci, Vector2(CARD_RECT.position.x + CARD_RECT.size.x / 2, CARD_RECT.position.y + 16), title, UiInk.HEADING, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		ClimbUI.ink(ci, Vector2(CARD_RECT.end.x - 10, CARD_RECT.position.y + 16), "%d/%d" % [stop + 1, STOPS.size()], UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		_draw_block(Vector2(CARD_RECT.position.x + 22, CARD_RECT.position.y + 46))
 		var bar := Rect2(CARD_RECT.position.x + 44, CARD_RECT.position.y + 30, CARD_RECT.size.x - 58, 12)
-		ci.draw_rect(bar.grow(1), ClimbUI.WOOD_DARK)
-		ci.draw_rect(bar, Color("5e4a38"))
-		var good := Rect2(bar.position.x + bar.size.x * (meter_center - window() / 2.0), bar.position.y, bar.size.x * window(), bar.size.y)
-		ci.draw_rect(good, ClimbUI.GOOD_DARK)
-		var perfect_w := window() * PERFECT_SHARE
-		var perfect := Rect2(bar.position.x + bar.size.x * (meter_center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
-		ci.draw_rect(perfect, ClimbUI.GOOD)
-		var mx := bar.position.x + bar.size.x * meter_pos
-		ci.draw_rect(Rect2(mx - 1, bar.position.y - 4, 3, bar.size.y + 8), ClimbUI.WOOD_DARK)
-		ci.draw_rect(Rect2(mx, bar.position.y - 3, 1, bar.size.y + 6), ClimbUI.CREAM)
-		ClimbUI.ink(ci, Vector2(bar.position.x + bar.size.x / 2, CARD_RECT.end.y - 14), "%s: heave in the green" % _use_button(), ClimbUI.INK_SOFT, 9, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		MiniArt.timing(ci, bar, meter_center, window(), PERFECT_SHARE, meter_pos)
+		ClimbUI.ink(ci, Vector2(bar.position.x + bar.size.x / 2, CARD_RECT.end.y - 14), "%s: heave in the green" % _use_button(), UiInk.DIM, 9, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if _flash_age <= 1.1 and _flash != "":
 		var col: Color = {"PERFECT!": ClimbUI.GOLD, "Good": ClimbUI.CREAM}.get(_flash, ClimbUI.WARN)
 		ClimbUI.outlined(ci, Vector2(CARD_RECT.position.x + CARD_RECT.size.x / 2, CARD_RECT.end.y + 18 - _flash_age * 12.0), _flash, col, 14, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
@@ -214,8 +206,37 @@ func _draw() -> void:
 func _draw_block(base: Vector2) -> void:
 	var ci := _canvas
 	var lift := 4.0 * stop
-	ci.draw_rect(Rect2(base.x - 12, base.y - 2, 24, 3), Color("3f3022"))
-	ci.draw_rect(Rect2(base.x - 9, base.y - 10 - lift, 14, 9), Color("5f5a52"))
-	ci.draw_rect(Rect2(base.x - 8, base.y - 9 - lift, 12, 7), Color("c9c4b8"))
-	ci.draw_rect(Rect2(base.x - 8, base.y - 9 - lift, 12, 2), Color("e4e0d6"))
-	ci.draw_line(Vector2(base.x + 12, base.y - 18), Vector2(base.x - 2, base.y - 4 - lift), Color("8c877c"), 2.0)
+	if _block == null:
+		_block = MiniArt.texture(_paint_block())
+	ci.draw_rect(Rect2(base.x - 13, base.y + 0.5, 28, 1.5), Color(0.08, 0.06, 0.09, 0.3))
+	# the gravel bed it came out of
+	for k in 9:
+		MiniArt.box(ci, Rect2(base.x - 12 + k * 3, base.y - 0.5 + (k % 2) * 0.5, 2, 1), Color("8c8468"), Color("3f3022"))
+	ci.draw_texture(_block, base + Vector2(-12, -14 - lift))
+	# the rock bar, levered under it
+	var from := Vector2(base.x + 14, base.y - 19)
+	var to := Vector2(base.x - 1, base.y - 3 - lift)
+	ci.draw_line(from, to, Color("2a2420"), 3.0)
+	ci.draw_line(from, to, Color("8c877c"), 2.0)
+	ci.draw_line(from + Vector2(-0.5, -0.5), to + Vector2(-0.5, -0.5), Color("e4e0d6"), 0.5)
+
+
+## A quarried granite block, 34 x 26, chisel-faced.
+func _paint_block() -> Image:
+	var P := preload("res://scripts/climb/art/climb_paint.gd")
+	var im := P.make(34, 26)
+	var face := Color("c9c4b8")
+	P.rect(im, 1, 5, 27, 20, face)
+	for k in 6:
+		P.rect(im, 3 + k, 5 - k, 27, 1, Color("e4e0d6"))
+		P.rect(im, 28 + k, 5 - k, 1, 20, Color("8c877c"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for i in 110:
+		var at := Vector2i(rng.randi_range(2, 27), rng.randi_range(6, 24))
+		P.px(im, at.x, at.y, [Color("8c877c"), Color("e4e0d6"), Color("6a6470"), Color("b4aaa2")][i % 4])
+	P.line(im, Vector2(8, 6), Vector2(11, 15), Color("8c877c"))
+	P.line(im, Vector2(11, 15), Vector2(9, 24), Color("8c877c"))
+	P.rect(im, 1, 23, 27, 2, Color("a8a298"))
+	P.outline(im, Color("2a1b14"))
+	return im

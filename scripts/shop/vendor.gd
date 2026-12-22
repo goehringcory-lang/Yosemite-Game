@@ -427,7 +427,20 @@ func interact(player: Player) -> void:
 		if not story.is_empty() and Settings.wayfinding:
 			story.append_array(Directions.after_talk(shop.talk_target, shop.keeper, quests_before, region))
 		chatted = story.any(func(line: Dictionary) -> bool: return line.get("everyday", false))
-		if story.is_empty() and HeartScenes.ready_for(shop.talk_target) > 0:
+		var level := HeartScenes.ready_for(shop.talk_target) if story.is_empty() else 0
+		# some scenes are acted out (HeartStage), in daylight
+		if level > 0 and HeartStage.has(shop.talk_target, level):
+			if HeartStage.can_start(self, shop.talk_target, level):
+				box.close()
+				_talking = false
+				if _marker:
+					_marker.hidden_while_talking = false
+					_marker.refresh()
+				HeartStage.start(self, shop.talk_target, shop.keeper, sprite_sheet, level)
+				return
+			await box.say([{"speaker": shop.keeper, "text": HeartStage.wait_line(shop.talk_target, level)}])
+			chatted = true
+		elif level > 0:
 			await HeartScenes.play(box, shop.talk_target, shop.keeper, self)
 			chatted = true
 		elif not story.is_empty():

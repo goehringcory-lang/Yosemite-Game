@@ -27,4 +27,6 @@ func _draw() -> void:
 			frame = LOOK
 		"forage":
 			frame = NOSE
+	if idle_frame() >= 0:
+		frame = idle_frame()
 	draw_sheet_frame("gray_fox", frame)

@@ -120,7 +120,7 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", UiInk.TITLE)
 	var tag := StyleBoxTexture.new()
-	tag.texture = load("res://assets/ui/tag.png")
+	tag.texture = FineArt.tex("res://assets/ui/tag.png")
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		tag.set_texture_margin(side, 4.0)
 	tag.content_margin_left = 6.0

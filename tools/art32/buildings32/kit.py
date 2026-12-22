@@ -51,6 +51,7 @@ RAMPS = {
     "ink": ["2c1b1a"],
     "snow": ["8ea2b6", "b0c0d2", "d0dce8", "e8eff5", "f8fbfd"],
     "iron": ["23242e", "3c3e4c", "5c606e", "888c96"],
+    "sage": ["26332f", "3d5147", "566c5a", "728a6c", "9aab85"],     # the Ahwahnee's slates
 }
 INK = ("ink", 0)
 RGB: dict[tuple[str, int], tuple[int, int, int]] = {}

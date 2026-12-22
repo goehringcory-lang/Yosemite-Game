@@ -53,6 +53,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_b.png" id="flora_tree_white_fir_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_white_fir_c.png" id="flora_tree_white_fir_c"]
 [ext_resource type="Texture2D" uid="uid://bgllw7cktvhtq" path="res://assets/sprites/trail_signs/taft_point__PohonoRimSign.png" id="ts1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_e.png" id="mix_tree_lodgepole_e"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rime"]
 size = Vector2(24, 96)
@@ -4529,7 +4530,7 @@ position = Vector2(1941.2424, 1566.869)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir265" unique_id=510665694]
-texture = ExtResource("17_wahfr")
+texture = ExtResource("mix_tree_lodgepole_e")
 offset = Vector2(0, -110)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir265" unique_id=455911065]
@@ -4661,7 +4662,7 @@ position = Vector2(484.4098, 1626.9898)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir276" unique_id=468159812]
-texture = ExtResource("17_wahfr")
+texture = ExtResource("mix_tree_lodgepole_e")
 offset = Vector2(0, -110)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir276" unique_id=1160895502]

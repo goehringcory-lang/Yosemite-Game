@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paints the world's props natively for the 32px game: fences, signs,
-benches, bear boxes, lamps, fire rings, picnic tables, crates, logs, rocks
+benches, bear boxes, lamps, fire rings, picnic tables, crates, rocks
 and boulders.
 
     python3 tools/art32/props32/paint.py            # every prop
@@ -91,12 +91,6 @@ PROPS = {
     },
     "goods": {
         S + "clutter/barrel.png": lambda W, H: wood.barrel(W, H),
-    },
-    "logs": {
-        S + "ahwahnee/log_fallen_a.png": lambda W, H: wood.log(W, H, "log_a"),
-        S + "ahwahnee/log_fallen_b.png": lambda W, H: wood.log(W, H, "log_b"),
-        S + "ahwahnee/log_stump.png": lambda W, H: wood.stump(W, H, "log_stump"),
-        S + "curry/stump.png": lambda W, H: wood.stump(W, H, "curry_stump"),
     },
 }
 

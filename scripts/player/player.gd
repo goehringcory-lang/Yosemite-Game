@@ -526,6 +526,8 @@ func _animate(delta: float, pace: float, running: bool) -> void:
 			col = CharacterSheet.Col.CARRY if carrying else CharacterSheet.Col.STAND
 		else:
 			col = cycle[at % cycle.size()]
+			if not carrying and not running:
+				col = CharacterSheet.walk_col(sheet, _stride)
 		_footfall(at, cycle)
 	else:
 		_stride = 0.0

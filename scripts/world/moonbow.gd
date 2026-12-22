@@ -20,8 +20,9 @@ var level := 0.0
 
 var _time := 0.0
 var _tint: CanvasModulate
-## The arc laid out in cells (see _lay_out_arc), and the radius it was for.
-var _cells: Array = []
+## The arc painted once, a pixel a cell (see _lay_out_arc), and the radius
+## it was for.
+var _arc: ImageTexture
 var _cells_for := -1.0
 
 
@@ -54,18 +55,17 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Lays the arc out once for [member radius]: its cells as [x, y, colour,
-## alpha before the shimmer and the level]. The square round it was
-## scanned every frame the moonbow was up, for the few hundred cells on it.
+## Paints the arc once for [member radius], a pixel at a time. Every frame
+## only its strength changes, so it is one picture drawn with a fading alpha.
 func _lay_out_arc() -> void:
 	_cells_for = radius
-	_cells = []
-	var r := radius * 0.5
-	var reach := int(r) + 5
+	var r := radius
+	var reach := int(r) + 10
+	var image := Image.create_empty(reach * 2 + 1, reach + 7, false, Image.FORMAT_RGBA8)
 	for px in range(-reach, reach + 1):
-		for py in range(-reach, 3):
+		for py in range(-reach, 7):
 			var dist := Vector2(px, py).length()
-			var off := absf(dist - r)
+			var off := absf(dist - r) / 2.0
 			if off > 3.5:
 				continue
 			var color := Color(0.96, 0.98, 1.0)
@@ -73,31 +73,25 @@ func _lay_out_arc() -> void:
 			if off <= 1.0:
 				alpha = 0.45
 			elif off <= 2.2:
-				if (px + py) % 2 == 0:
+				if posmod(px + py, 2) == 0:
 					continue # dithered, so the edge stays pixel art and never blurs
 				alpha = 0.16
 				color = Color(0.88, 0.88, 1.0) if dist < r else Color(1.0, 0.96, 0.9)
 			else:
-				if (px + py) % 4 != 0:
+				if posmod(px + py, 4) != 0:
 					continue
 				alpha = 0.1
 			# Brightest at the top of the arc, fading toward its feet.
-			alpha *= 0.3 + 0.7 * smoothstep(2.0, -r * 0.45, float(py))
-			_cells.append([px, py, color, alpha])
+			alpha *= 0.3 + 0.7 * smoothstep(4.0, -r * 0.45, float(py))
+			image.set_pixel(px + reach, py + reach, Color(color, alpha))
+	_arc = ImageTexture.create_from_image(image)
 
 
 func _draw() -> void:
-	# The arc is laid out in 2px cells, in cell units (half the radius).
 	if _cells_for != radius:
 		_lay_out_arc()
-	for cell: Array in _cells:
-		var px: int = cell[0]
-		var py: int = cell[1]
-		var color: Color = cell[2]
-		var alpha: float = cell[3]
-		alpha *= (0.82 + 0.18 * sin(_time * 1.1 + px * 0.12)) * level
-		if alpha > 0.01:
-			draw_rect(Rect2(px * 2, py * 2, 2, 2), Color(color.r, color.g, color.b, alpha))
+	var reach := int(radius) + 10
+	draw_texture(_arc, Vector2(-reach, -reach), Color(1, 1, 1, (0.82 + 0.18 * sin(_time * 1.1)) * level))
 	# A pale haze where the spray hangs.
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 	for i in 3:

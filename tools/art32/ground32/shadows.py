@@ -58,15 +58,16 @@ def _ellipse(field: np.ndarray, cx: float, cy: float, rx: float, ry: float, core
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
     e = ((xx + 0.5 - cx) / rx) ** 2 + ((yy + 0.5 - cy) / ry) ** 2
     b = B[y0:y1, x0:x1]
-    # Penumbra one step, the core two, with a dithered rim between them.
-    v = np.where(e < 1.0 + (b - 0.5) * 0.25, 1.0, 0.0)
-    v = np.where(e < core * core + (b - 0.5) * 0.3, 2.0, v)
+    # One step down with a clean edge; [param core] deepens the middle of the
+    # heavier ones (rocks, cars) a second step.
+    v = np.where(e < 1.0, 1.0, 0.0)
+    v = np.where(e < core * core, 2.0, v)
     field[y0:y1, x0:x1] = np.maximum(field[y0:y1, x0:x1], v)
 
 
 def shade_field(dump: dict, H: int, W: int, root: str, k: float = 1.0) -> np.ndarray:
     """The shadow (in tone steps) at each pixel of a ground [param k] times
-    the world's scale (the painter works at half scale)."""
+    the world's scale."""
     field = np.zeros((H, W), np.float32)
     B = F.bayer(H, W)
     for sp in dump["sprites"]:
@@ -99,33 +100,34 @@ def shade_field(dump: dict, H: int, W: int, root: str, k: float = 1.0) -> np.nda
         width = (cols[-1] - cols[0] + 1) * sx
         height = (rows[-1] - rows[0] + 1) * sy
         if any(p in low for p in TREE_PARTS):
-            rx = max(width * 0.36, 5.0)
-            ry = max(min(rx * 0.34, 14.0), 2.5)
-            _ellipse(field, foot_cx + rx * 0.22, foot_y - ry * 0.25, rx, ry, 0.55, B)
+            rx = max(width * 0.3, 10.0 * k)
+            ry = max(min(rx * 0.32, 22.0 * k), 5.0 * k)
+            # one soft step: the sun's own cast shadows are drawn over this
+            _ellipse(field, foot_cx + rx * 0.22, foot_y - ry * 0.25, rx, ry, 0.0, B)
         elif any(p in low for p in LOW_PARTS):
-            rx = max(foot_w * 0.55, 1.5)
-            ry = max(rx * 0.3, 1.0)
-            _ellipse(field, foot_cx + 1.5, foot_y - ry * 0.4, rx, ry, 0.0, B)
-        elif width >= 110 and height >= 70:
+            rx = max(foot_w * 0.55, 3.0 * k)
+            ry = max(rx * 0.3, 2.0 * k)
+            _ellipse(field, foot_cx + 3.0 * k, foot_y - ry * 0.4, rx, ry, 0.0, B)
+        elif width >= 220 * k and height >= 140 * k:
             # A building: a band of shadow along the foot of its wall, deeper
             # at the wall, reaching a little past its right corner.
-            depth = 6.0
-            x0 = int(left + cols[0] * sx) + 2
-            x1 = int(left + (cols[-1] + 1) * sx) + 4
+            depth = 12.0 * k
+            x0 = int(left + cols[0] * sx + 4 * k)
+            x1 = int(left + (cols[-1] + 1) * sx + 8 * k)
             for x in range(max(x0, 0), min(x1, W)):
-                cx = int((x - 3 - left) / sx)
+                cx = int((x - 6 * k - left) / sx)
                 cx = min(max(cx, 0), fw - 1)
                 col = np.nonzero(fr[:, cx])[0]
                 yb = top + (col[-1] + 1) * sy if len(col) else foot_y
                 for d in range(int(depth)):
-                    y = int(yb) + d - 1
+                    y = int(yb + d - 2 * k)
                     if 0 <= y < H:
-                        v = 2.0 if d < 3 + (B[y, x] - 0.5) * 2 else 1.0
+                        v = 2.0 if d < 6 * k + (B[y, x] - 0.5) * 3 else 1.0
                         field[y, x] = max(field[y, x], v)
         else:
-            rx = max(foot_w * 0.58 + 1.0, 2.0)
-            ry = max(min(rx * 0.32, 7.0), 1.2)
-            core = 0.6 if rx > 6 else 0.0
+            rx = max(foot_w * 0.58 + 2.0 * k, 4.0 * k)
+            ry = max(min(rx * 0.32, 14.0 * k), 2.4 * k)
+            core = 0.6 if rx > 12 * k else 0.0
             _ellipse(field, foot_cx + rx * 0.15, foot_y - ry * 0.35, rx, ry, core, B)
     return field
 
@@ -152,7 +154,7 @@ def canopy_field(dump: dict, H: int, W: int, root: str, k: float = 1.0) -> np.nd
         top = (sp["y"] + sp["oy"]) * k - (fh * k / 2.0 if sp["centered"] else 0.0)
         cx = left + (cols[0] + cols[-1]) / 2.0 * k
         cy = top + (rows[-1] + 1) * k
-        r = max((cols[-1] - cols[0] + 1) * k * 0.6, 6.0)
+        r = max((cols[-1] - cols[0] + 1) * k * 0.6, 12.0 * k)
         x0, x1 = int(max(cx - r, 0)), int(min(cx + r + 1, W))
         y0, y1 = int(max(cy - r * 0.7, 0)), int(min(cy + r * 0.7 + 1, H))
         if x0 >= x1 or y0 >= y1:
@@ -160,4 +162,4 @@ def canopy_field(dump: dict, H: int, W: int, root: str, k: float = 1.0) -> np.nd
         yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         e = ((xx - cx) / r) ** 2 + ((yy - cy) / (r * 0.7)) ** 2
         field[y0:y1, x0:x1] = np.maximum(field[y0:y1, x0:x1], np.clip(1.2 - e, 0, 1))
-    return F.blur(field, 6)
+    return F.blur(field, int(12 * k))

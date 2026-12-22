@@ -16,7 +16,7 @@ func setup(for_happening: Dictionary) -> void:
 	happening = for_happening
 	name = "Lost_" + str(happening.id)
 	var item := ItemDB.get_item(str(happening.thing.get("icon", "")))
-	_icon = item.icon if item else null
+	_icon = ItemArt.world(item.icon) if item else null
 	var hitbox := Area2D.new()
 	hitbox.name = "Hitbox"
 	hitbox.collision_layer = 4
@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _icon:
-		# drawn at half size: a small thing lying in the grass
+		# the small drawing: a small thing lying in the grass
 		draw_texture_rect(_icon, Rect2(Vector2(-8, -14), Vector2(16, 16)), false)
 	else:
 		draw_rect(Rect2(-5, -6, 10, 6), Color(0.55, 0.38, 0.22))

@@ -56,7 +56,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 px = high_quality ? (world - anchor) : floor((world - anchor) * 0.5) * 2.0;
+	vec2 px = high_quality ? (world - anchor) : floor(world - anchor);
 
 	// Mist: long, low banks stretched east-west, thinning at their edges, with
 	// slower wisps rolling through them.
@@ -135,7 +135,7 @@ void fragment() {
 		float cone = 1.0 - smoothstep(0.08, 1.0, length(rel - axis * u) / width);
 		if (cone > 0.0) {
 			float fog = vnoise((px + drift) / 26.0);
-			float dust = step(0.996, hash(floor((px + vec2(time * 3.0, time * 6.0)) * 0.5)));
+			float dust = step(0.998, hash(floor(px + vec2(time * 3.0, time * 6.0))));
 			float amount = 0.065 + fog * (0.06 + mist_a * 0.4 + veil * 0.2) + dust * 0.56;
 			rgb += vec3(0.74, 0.87, 1.0) * lamp * amount * cone * (1.0 - smoothstep(0.2, 1.0, u));
 		}

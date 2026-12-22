@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import tuolumne_skyline as sky  # noqa: E402
 
-# art pixels (each 2x2 on screen): 3072 x 360, the map's width
+# half the picture's width: 3072 x 360, the map's width
 sky.W = 1536
 # [centre x, height above the foot, half-width, roundness, jag, rock]
 sky.PEAKS = [

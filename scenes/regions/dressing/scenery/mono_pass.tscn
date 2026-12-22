@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_old_camp.png" id="rock_old_camp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_balanced.png" id="rock_balanced"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_benchmark.png" id="rock_benchmark"]
+
+[sub_resource type="RectangleShape2D" id="rock_old_camp"]
+size = Vector2(70, 24)
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="rock_balanced"]
+size = Vector2(36, 14)
+
+[sub_resource type="RectangleShape2D" id="rock_benchmark"]
+size = Vector2(46, 14)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockOldCamp0" type="StaticBody2D" parent="."]
+position = Vector2(2760, 1056)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockOldCamp0"]
+texture = ExtResource("rock_old_camp")
+offset = Vector2(0, -25)
+
+[node name="Collision" type="CollisionShape2D" parent="RockOldCamp0"]
+position = Vector2(0, -12)
+shape = SubResource("rock_old_camp")
+
+[node name="RockErratic1" type="StaticBody2D" parent="."]
+position = Vector2(1776, 768)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic1"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic1"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="RockBalanced2" type="StaticBody2D" parent="."]
+position = Vector2(312, 1200)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockBalanced2"]
+texture = ExtResource("rock_balanced")
+offset = Vector2(0, -44)
+
+[node name="Collision" type="CollisionShape2D" parent="RockBalanced2"]
+position = Vector2(0, -7)
+shape = SubResource("rock_balanced")
+
+[node name="RockBenchmark3" type="StaticBody2D" parent="."]
+position = Vector2(792, 312)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockBenchmark3"]
+texture = ExtResource("rock_benchmark")
+offset = Vector2(0, -17)
+
+[node name="Collision" type="CollisionShape2D" parent="RockBenchmark3"]
+position = Vector2(0, -7)
+shape = SubResource("rock_benchmark")

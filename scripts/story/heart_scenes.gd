@@ -82,18 +82,8 @@ const SCENES := {
 			],
 			"end": "Take some of last year's apples. I dried them myself.",
 			"gift": {"dried_apples": 2},
-			"later": [
-				"Told the trees you're a regular talker. They took it well.",
-				"A deer looked up when you passed my orchard. Your secret's out.",
-				"The trees are still waiting to hear from you. They're patient. Mostly.",
-			],
 		},
 		5: {
-			"recall": [
-				"Still talking to my trees every day? The west row's been looking smug.",
-				"Nobody's looking out here, if you care to say good evening to a tree.",
-				"You've had a while with my trees now. Said anything to 'em yet?",
-			],
 			"lines": [
 				"You've been a good neighbor. Better than the deer, anyway.",
 				"People ask why I stayed when everybody else went down the mountain for the winter. I never had a good answer.",
@@ -110,11 +100,6 @@ const SCENES := {
 			"gift": {"bread_pudding": 1},
 			"saves": ["dried_apples", "bread_pudding"],
 			"saved": "Put some aside for you, like I said I would.",
-			"later": [
-				"In a heartbeat, you said. Best start laying in firewood, then.",
-				"Strung up more apples today. You did say you'd winter with enough of 'em.",
-				"Winter's long up here. When you miss people, come find your neighbor.",
-			],
 		},
 	},
 	"bridget_degnan": {
@@ -1317,7 +1302,7 @@ static func answer(character_id: String, level: int) -> int:
 
 ## How they open the 5-heart scene, going by what you said at 3, or "".
 static func recall_line(character_id: String) -> String:
-	var lines: Array = SCENES.get(character_id, {}).get(LEVELS.back(), {}).get("recall", [])
+	var lines: Array = HeartMemories.MEMORIES.get(character_id, {}).get("recall", [])
 	var pick := answer(character_id, LEVELS.front())
 	return lines[pick] if pick >= 0 and pick < lines.size() else ""
 
@@ -1328,7 +1313,7 @@ static func later_line(character_id: String) -> String:
 	for i in range(LEVELS.size() - 1, -1, -1):
 		var level: int = LEVELS[i]
 		var pick := answer(character_id, level)
-		var lines: Array = SCENES.get(character_id, {}).get(level, {}).get("later", [])
+		var lines: Array = HeartMemories.MEMORIES.get(character_id, {}).get("later%d" % level, [])
 		if pick < 0 or pick >= lines.size():
 			continue
 		var key := "%s:%d" % [character_id, level]
@@ -1397,13 +1382,13 @@ static func all_lines(character_id: String) -> PackedStringArray:
 		out.append_array(PackedStringArray(scene.get("replies", [])))
 		var since: Dictionary = scene.get("since", {})
 		out.append_array(PackedStringArray(since.get("lines", [])))
-		out.append_array(PackedStringArray(scene.get("recall", [])))
-		out.append_array(PackedStringArray(scene.get("later", [])))
 		if since.get("ask", "") != "":
 			out.append(since.ask)
 		for key: String in ["ask", "end", "saved"]:
 			if scene.get(key, "") != "":
 				out.append(scene[key])
+	for lines: Array in HeartMemories.MEMORIES.get(character_id, {}).values():
+		out.append_array(PackedStringArray(lines))
 	return out
 
 

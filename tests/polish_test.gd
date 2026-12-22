@@ -603,10 +603,11 @@ func test_day_log(world: Node) -> void:
 func test_panel_stretch() -> void:
 	for name in ["panel", "panel_banner"]:
 		var image: Image = load("res://assets/ui/%s.png" % name).get_image()
-		var fill := image.get_pixel(16, 16)
+		var fill := image.get_pixel(32, 32)
 		var flat := true
-		for y in range(8, 24):
-			for x in range(8, 24):
+		# the margins are 8 menu pixels, 16 of the art's
+		for y in range(16, 48):
+			for x in range(16, 48):
 				if not image.get_pixel(x, y).is_equal_approx(fill):
 					flat = false
 		check(flat, "the %s's stretched middle is one color" % name)

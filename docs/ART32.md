@@ -1,5 +1,20 @@
 # The 32px art pass
 
+## The rule: 1 art pixel = 1 game pixel
+
+Since December 2026 every picture is painted at the grain the people are: one
+art pixel is one pixel of the 960x540 view. Art painted at half size and
+doubled (nearest or Scale2x) fails, and so do 2 px `draw_rect` cells and
+nodes or UI layers scaled 2x. UI layers are scaled 2x (`ui_scale.gd`), so a
+picture in a menu is painted at twice its UI size and shown at half size.
+
+`python3 tools/art32/grain.py` checks the picture files and runs in CI. It
+fails for a doubled picture that is not on `tools/art32/grain_known.txt`, the
+list still waiting to be redrawn. It can't see scaling done at run time.
+
+The pipeline described below (half-size painters, then Scale2x) is how the
+older art was made; don't use it for new art.
+
 The world is drawn on a **32px tile grid** (it was 16px) in a 960x540 view,
 with every sprite and tile mapped onto one **42-color Yosemite palette**.
 Menus are still laid out on the 480x270 screen they were designed for;
@@ -52,50 +67,36 @@ screen is painted in code, so `assets/shaders/palette_snap.gdshader`
 `tools/art32/snap_colors.py` snapped the color literals in the menu, climbing
 and station code.
 
-## The native finish outdoors
+## The ground outdoors
 
-The outdoor areas (all but Tuolumne Meadows) have their ground painted again
-natively by `tools/art32/ground32/` and their parked cars by
-`tools/art32/cars32.py`; see the README's "native 32px finish". The ground
-uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
+Parked cars, bridges and boats are painted by `tools/art32/vehicles32/paint.py`.
+Every outdoor area's ground is painted natively at 32px by
+`tools/art32/ground32/paint.py` (one art pixel is one game pixel), from a dump
+of the area's terrain grid and props:
+
+    godot --headless --path . res://tools/art32/ground32/dump.tscn -- DUMP_DIR
+    python3 tools/art32/ground32/paint.py DUMP_DIR [REGION ...]
+    python3 tools/normals/normals.py GROUND...
+    python3 tools/perf/water_cells.py
+
+It uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
 with in-between steps, so a meadow or a river reads as one calm surface.
+Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`,
+`RoadClear`, `river_pools`, `water_cells.py`), so change them together.
 
-### The ground's finish (`ground32/finish.py`, `richen.py`)
-
-The ground is held to the bar of a hand-placed pixel-art ground: rich,
-readable colour and crisp edges between kinds, not a noisy wash.
-
-- **Colour.** `richen.py` made every ground ramp richer once (December
-  2026): more colour in the turf and the warm dirt of trails, camps and sand,
-  shadows turning cool (greens toward blue-green, browns toward red-brown,
-  granite toward slate) and lights turning warm, with a little more spread.
-  Each new colour is eased back until `seasonal_ground.gdshader` still sorts
-  it as before (grass, water, flower dot), so seasons, wind and snow treat it
-  the same; the shader's `TRAIL_RAMP` follows the trail ramp. Water, lakes,
-  asphalt, concrete and bridge planks keep their colours.
-- **Edges.** `finish.py` runs at the end of `paint.py`: an art pixel of dark
-  lip along the bottom of turf where it meets bare ground, a lit top edge, a
-  shadow cast two art pixels onto the dirt below (light from the upper
-  left), a soft outline on the other sides, slabs of granite and hornfels
-  rimmed light above and dark below, and a worn lip just inside a trail
-  through bare ground. Lone blades and pebbles don't make edges (the kinds
-  are smoothed first) and blades over an edge stay on top of it.
-- **Calm.** Inside each kind of turf or bare ground the one-step wobbles of
-  tone become broad patches of one tone, the tufts gather in clumps with
-  plain sward between, and about half the pebbles on bare ground are swept
-  off in patches, so the motifs read on a quiet ground.
-
-Grounds painted before it are brought up to date in place, without the
-dump (`python3 tools/art32/ground32/finish.py [PNG ...]`, then `normals.py`
-on them): old ramp colours become the same step of the new ramp and the
-finish runs once; a ground with no old colours is left alone, so running it
-twice changes nothing. Tuolumne Meadows and Tenaya Lake keep their own
-ground (`tools/hubs/tuolumne_ground.gd`).
+- **Grain.** Edges, motifs and lines are 1px; nothing is painted small and
+  doubled. Tone lies in broad calm pools with the motifs gathered in clumps.
+- **Edges.** `finish.py` runs at the end of `paint.py`: a lit lip and a dark
+  foot on turf that stands over bare ground, and the shadow it casts.
+- **After the painter.** Badger Pass (`badger_base.py`, `dry_slopes.py`),
+  Tenaya Lake's bed (`tenaya_water.py`) and the snow and worn-lawn patches
+  (`patches.py`) have their own small passes.
 
 ## The real park
 
-The trees are painted natively at 32px as their real species by
-`tools/art32/trees32/`, in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Glacier Point's vista, the title's
+The trees are painted as their real species by `tools/art32/trees32/`, at game
+resolution (one art pixel to one game pixel, like the people: the painters
+think in units of two pixels and `kit.S` lays a canvas under them at full size), in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Glacier Point's vista, the title's
 Tunnel View, Tuolumne's domes and Cathedral Peak, and the landmarks on the
 climbing screen and through the binoculars are rendered from the USGS's 3DEP
 lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
@@ -134,6 +135,12 @@ elevation in `Climate`, a `pool` in `flora_zones.json`, then run the dump and
 both tools for it. Run `retree.py` on the freshly built scene (streamside
 trees it turned to cottonwood stay cottonwood if the pool changes later).
 
+The one-off plant pictures (the Mariposa Grove's named trees, the Dead Giant,
+logs, stumps, flower beds, ground litter) are `trees32/named.py`, and the press
+book's plants `tools/plants/plant_art.tscn`, drawn at game resolution through
+`tools/plants/hi_kit.gd`. After adding a later tree shape,
+`tools/flora/mix_variants.py` stands it among the older ones.
+
 The tree painters are in `tools/art32/trees32/` (`mountain.py` for the
 red fir, Jeffrey pine, western white pine, Douglas-fir, mountain hemlock,
 Sierra juniper, whitebark, bigleaf maple, black cottonwood and aspen;
@@ -162,8 +169,8 @@ nothing moves, blocks or glows anywhere new.
 - `camp`: bear boxes (brown steel lockers with a latch bar on a concrete
   pad) and the cold steel fire ring in its ring of stones.
 - `signs`: the Park Service notice board (green cap, cork, pinned notices).
-- `goods`, `logs`, `benches`: crates, the barrel, fallen logs, stumps and
-  Glen Aulin's split-log bench.
+- `goods`, `benches`: crates, the barrel and Glen Aulin's split-log bench.
+  (Fallen logs and stumps are painted by `trees32/named.py`.)
 
 Silhouettes and overlays are read from git at `canvas.SOURCE_REV`, so the
 painter gives the same pictures however often it runs. Text signs, hitch
@@ -251,3 +258,25 @@ Every backpack, shop, journal and toast icon follows one set of rules
 of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
 `tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.
+
+## Outdoor props, camp gear and signs (`tools/art32/outdoor32/`)
+
+These are painted one cell per game pixel, never doubled:
+`python3 tools/art32/outdoor32/paint.py [name ...] [--out DIR]`. It covers
+camp gear, small tents, tables, benches, bear boxes, fences, hitch rails,
+lamps, fire rings, name signs, notice boards and festival props, with their
+night glows and season pictures. Each prop is drawn inside the box the old
+picture filled, so nothing moves. Every hitch rail stands 28 px tall and
+every bear locker is 34x30. It replaces what `props32`, `calm_props.py` and
+the sign entries in `buildings32` drew for these files, so don't rerun those
+on them. After painting, run `tools/normals/normals.py` on the ones that have
+normal maps.
+
+## Scenery landmarks
+
+Erratics, snags, fallen giants, a spring and an old sheep camp that break up
+the quieter areas. `tools/art32/scenery/paint.py` draws them at full size (one
+art pixel to one game pixel), `data/park/scenery.json` says which area gets
+what, and `tools/art32/scenery/place.tscn` finds each a spot a short way off a
+trail and writes `scenes/regions/dressing/scenery/`. Run it again after moving
+trails or adding things to an area, and `shot.tscn` beside it to look.

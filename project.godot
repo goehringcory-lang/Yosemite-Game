@@ -24,6 +24,7 @@ boot_splash/use_filter=false
 
 [autoload]
 
+FineArtLoader="*res://scripts/ui/fine_art.gd"
 GameClock="*res://scripts/autoload/game_clock.gd"
 Inventory="*res://scripts/autoload/inventory.gd"
 ItemDB="*res://scripts/autoload/item_db.gd"

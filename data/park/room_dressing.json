@@ -143,6 +143,48 @@
    }
   ]
  },
+ "ahwahnee_solarium": {
+  "pieces": [
+   {
+    "foot": [
+     30,
+     10
+    ],
+    "name": "PalmWest",
+    "tex": "res://assets/sprites/interiors/dressing/palm_stand.png",
+    "x": 236,
+    "y": 262
+   },
+   {
+    "foot": [
+     30,
+     10
+    ],
+    "name": "PalmEast",
+    "tex": "res://assets/sprites/interiors/dressing/palm_stand.png",
+    "x": 724,
+    "y": 262
+   }
+  ]
+ },
+ "artist_studio": {
+  "pieces": [
+   {
+    "foot": [
+     54,
+     12
+    ],
+    "look": {
+     "text": "A palette crusted with old color, brushes standing in a jar of cloudy water, and tubes squeezed flat from the end.",
+     "thing": "paint table"
+    },
+    "name": "PaintTable",
+    "tex": "res://assets/sprites/interiors/dressing/paint_table.png",
+    "x": 150,
+    "y": 216
+   }
+  ]
+ },
  "blacksmith_shop": {
   "pieces": [
    {
@@ -200,6 +242,48 @@
     "tex": "res://assets/sprites/interiors/dressing/lantern_crate.png",
     "x": 708,
     "y": 318
+   },
+   {
+    "foot": [
+     52,
+     14
+    ],
+    "look": {
+     "text": "Blacksmith's coal, with the shovel stuck in it.",
+     "thing": "coal bin"
+    },
+    "name": "CoalBin",
+    "tex": "res://assets/sprites/interiors/dressing/coal_bin.png",
+    "x": 238,
+    "y": 188
+   },
+   {
+    "foot": [
+     46,
+     10
+    ],
+    "look": {
+     "text": "Leather and oak. A few long pulls and the coals go from red to yellow, hot enough to work iron.",
+     "thing": "bellows"
+    },
+    "name": "Bellows",
+    "tex": "res://assets/sprites/interiors/dressing/bellows.png",
+    "x": 306,
+    "y": 192
+   }
+  ]
+ },
+ "clark_cottage": {
+  "pieces": [
+   {
+    "foot": [
+     56,
+     12
+    ],
+    "name": "SpinningWheel",
+    "tex": "res://assets/sprites/interiors/dressing/spinning_wheel.png",
+    "x": 76,
+    "y": 206
    }
   ]
  },
@@ -325,6 +409,52 @@
    }
   ]
  },
+ "curry_registration": {
+  "pieces": [
+   {
+    "foot": [
+     54,
+     14
+    ],
+    "look": {
+     "text": "Trunks and a valise waiting to be wheeled out to someone's tent cabin.",
+     "thing": "trunks"
+    },
+    "name": "Trunks",
+    "tex": "res://assets/sprites/interiors/dressing/trunk_stack.png",
+    "x": 640,
+    "y": 208
+   }
+  ]
+ },
+ "degnans": {
+  "pieces": [
+   {
+    "foot": [
+     66,
+     14
+    ],
+    "look": {
+     "text": "The morning's baking: round loaves, long loaves and a tray of rolls, still smelling of the oven.",
+     "thing": "bread rack"
+    },
+    "name": "BreadRack",
+    "tex": "res://assets/sprites/interiors/dressing/bread_rack.png",
+    "x": 490,
+    "y": 190
+   },
+   {
+    "foot": [
+     52,
+     14
+    ],
+    "name": "Flour",
+    "tex": "res://assets/sprites/interiors/dressing/flour_sacks.png",
+    "x": 150,
+    "y": 192
+   }
+  ]
+ },
  "el_portal_market": {
   "pieces": [
    {
@@ -384,6 +514,34 @@
    }
   ]
  },
+ "el_portal_post_office": {
+  "pieces": [
+   {
+    "foot": [
+     52,
+     14
+    ],
+    "look": {
+     "text": "Canvas sacks of outgoing mail, one slumped open with letters sliding out.",
+     "thing": "mail sacks"
+    },
+    "name": "MailSacks",
+    "tex": "res://assets/sprites/interiors/dressing/mail_sacks.png",
+    "x": 90,
+    "y": 188
+   },
+   {
+    "foot": [
+     36,
+     12
+    ],
+    "name": "Scale",
+    "tex": "res://assets/sprites/interiors/dressing/parcel_scale.png",
+    "x": 600,
+    "y": 200
+   }
+  ]
+ },
  "geology_hut": {
   "pieces": [
    {
@@ -439,6 +597,20 @@
     "tex": "res://assets/sprites/interiors/dressing/lantern_crate.png",
     "x": 660,
     "y": 230
+   },
+   {
+    "foot": [
+     78,
+     14
+    ],
+    "look": {
+     "text": "A slice of a fallen giant sequoia, its rings marked with little paper flags. The oldest sequoias in the grove have been standing for more than two thousand years.",
+     "thing": "tree slice"
+    },
+    "name": "Sequoia",
+    "tex": "res://assets/sprites/interiors/dressing/sequoia_round.png",
+    "x": 200,
+    "y": 200
    }
   ]
  },
@@ -603,6 +775,66 @@
     "tex": "res://assets/sprites/interiors/props/table_lamp.png",
     "x": 170,
     "y": 336
+   },
+   {
+    "foot": [
+     54,
+     12
+    ],
+    "look": {
+     "text": "Brushes, tubes and a loaded palette, left where the painter can reach them.",
+     "thing": "paint table"
+    },
+    "name": "PaintTable",
+    "tex": "res://assets/sprites/interiors/dressing/paint_table.png",
+    "x": 150,
+    "y": 200
+   }
+  ]
+ },
+ "hodgdon_cabin": {
+  "pieces": [
+   {
+    "foot": [
+     56,
+     12
+    ],
+    "look": {
+     "text": "A spinning wheel with a hank of wool still on the distaff. Far from any store, a household made a lot of what it wore.",
+     "thing": "spinning wheel"
+    },
+    "name": "SpinningWheel",
+    "tex": "res://assets/sprites/interiors/dressing/spinning_wheel.png",
+    "x": 226,
+    "y": 204
+   },
+   {
+    "foot": [
+     42,
+     12
+    ],
+    "look": {
+     "text": "A stave churn and a crock. Butter was a matter of a cow and a strong arm.",
+     "thing": "butter churn"
+    },
+    "name": "Churn",
+    "tex": "res://assets/sprites/interiors/dressing/butter_churn.png",
+    "x": 560,
+    "y": 210
+   },
+   {
+    "foot": [
+     46,
+     14
+    ],
+    "look": {
+     "text": "A tub, a washboard and a blue shirt half done.",
+     "thing": "washtub"
+    },
+    "name": "Washtub",
+    "tex": "res://assets/sprites/interiors/dressing/washtub.png",
+    "x": 90,
+    "y": 350
    }
   ]
  },
@@ -640,6 +872,16 @@
     "tex": "res://assets/sprites/interiors/dressing/snowshoes.png",
     "x": 230,
     "y": 180
+   },
+   {
+    "foot": [
+     34,
+     12
+    ],
+    "name": "GearStand",
+    "tex": "res://assets/sprites/interiors/dressing/gear_stand.png",
+    "x": 110,
+    "y": 200
    }
   ]
  },
@@ -700,6 +942,38 @@
     "tex": "res://assets/sprites/interiors/dressing/lantern_on_26.png",
     "x": 660,
     "y": 429
+   },
+   {
+    "foot": [
+     84,
+     14
+    ],
+    "look": {
+     "text": "A big pot of soup, bowls stacked beside it and a round loaf. Help yourself.",
+     "thing": "soup pot"
+    },
+    "name": "SoupTable",
+    "tex": "res://assets/sprites/interiors/dressing/soup_table.png",
+    "x": 620,
+    "y": 198
+   }
+  ]
+ },
+ "tuolumne_store": {
+  "pieces": [
+   {
+    "foot": [
+     34,
+     12
+    ],
+    "look": {
+     "text": "A barrel of walking sticks and ice axes with coils of rope hung off the side.",
+     "thing": "walking sticks"
+    },
+    "name": "GearStand",
+    "tex": "res://assets/sprites/interiors/dressing/gear_stand.png",
+    "x": 376,
+    "y": 196
    }
   ]
  },
@@ -728,6 +1002,34 @@
     "tex": "res://assets/sprites/interiors/dressing/lantern_on_42.png",
     "x": 560,
     "y": 209
+   }
+  ]
+ },
+ "valley_post_office": {
+  "pieces": [
+   {
+    "foot": [
+     52,
+     14
+    ],
+    "look": {
+     "text": "Sacks of mail waiting for the truck down the canyon.",
+     "thing": "mail sacks"
+    },
+    "name": "MailSacks",
+    "tex": "res://assets/sprites/interiors/dressing/mail_sacks.png",
+    "x": 300,
+    "y": 192
+   },
+   {
+    "foot": [
+     36,
+     12
+    ],
+    "name": "Scale",
+    "tex": "res://assets/sprites/interiors/dressing/parcel_scale.png",
+    "x": 640,
+    "y": 202
    }
   ]
  },
@@ -840,6 +1142,20 @@
     "tex": "res://assets/sprites/interiors/props/hat_stand.png",
     "x": 944,
     "y": 500
+   },
+   {
+    "foot": [
+     58,
+     12
+    ],
+    "look": {
+     "text": "Two pies and a layer cake, parked where nobody can walk past without noticing.",
+     "thing": "dessert cart"
+    },
+    "name": "PieCart",
+    "tex": "res://assets/sprites/interiors/dressing/pie_cart.png",
+    "x": 312,
+    "y": 216
    }
   ]
  },
@@ -882,6 +1198,20 @@
     "tex": "res://assets/sprites/interiors/dressing/pail.png",
     "x": 500,
     "y": 300
+   },
+   {
+    "foot": [
+     36,
+     10
+    ],
+    "look": {
+     "text": "An iron ball on a leg chain. It is heavier than it looks.",
+     "thing": "ball and chain"
+    },
+    "name": "BallChain",
+    "tex": "res://assets/sprites/interiors/dressing/ball_chain.png",
+    "x": 446,
+    "y": 292
    }
   ]
  },
@@ -993,6 +1323,44 @@
     "tex": "res://assets/sprites/interiors/dressing/lantern_on_42.png",
     "x": 420,
     "y": 201
+   },
+   {
+    "foot": [
+     40,
+     12
+    ],
+    "look": {
+     "text": "A green express strongbox with iron straps and a heavy lock. Wells Fargo carried gold, coin and letters by stage, with a guard riding beside the driver.",
+     "thing": "strongbox"
+    },
+    "name": "Strongbox",
+    "tex": "res://assets/sprites/interiors/dressing/strongbox.png",
+    "x": 150,
+    "y": 184
+   },
+   {
+    "foot": [
+     52,
+     14
+    ],
+    "name": "MailSacks",
+    "tex": "res://assets/sprites/interiors/dressing/mail_sacks.png",
+    "x": 86,
+    "y": 184
+   },
+   {
+    "foot": [
+     36,
+     12
+    ],
+    "look": {
+     "text": "A beam scale with a parcel tied up in string. Freight was charged by the pound.",
+     "thing": "scale"
+    },
+    "name": "Scale",
+    "tex": "res://assets/sprites/interiors/dressing/parcel_scale.png",
+    "x": 500,
+    "y": 204
    }
   ]
  },
@@ -1011,6 +1379,20 @@
     "tex": "res://assets/sprites/interiors/dressing/lantern_on_42.png",
     "x": 400,
     "y": 205
+   },
+   {
+    "foot": [
+     88,
+     14
+    ],
+    "look": {
+     "text": "Packs hung in a row with sleeping pads rolled on the shelf above. Check the straps before you take one up the hill.",
+     "thing": "loaner packs"
+    },
+    "name": "PackRack",
+    "tex": "res://assets/sprites/interiors/dressing/pack_rack.png",
+    "x": 150,
+    "y": 200
    }
   ]
  },

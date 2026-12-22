@@ -34,12 +34,12 @@ vec3 ramp(float v) {
 
 void fragment() {
 	vec4 paint = texture(TEXTURE, UV);
-	vec2 p = floor(UV * vec2(textureSize(TEXTURE, 0)) * 0.5);
+	vec2 p = floor(UV * vec2(textureSize(TEXTURE, 0))) * 0.5;
 	vec2 a = from * 0.5;
 	vec2 axis = to * 0.5 - a;
 	float len = length(axis);
 	vec2 dir = axis / len;
-	vec2 rel = p + 0.5 - a;
+	vec2 rel = p + 0.25 - a;
 	float along = dot(rel, dir);
 	float across = dot(rel, vec2(-dir.y, dir.x));
 	float u = clamp(along / len, 0.0, 1.0);

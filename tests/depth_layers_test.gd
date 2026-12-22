@@ -126,6 +126,9 @@ func test_stands_down(world: Node) -> void:
 	var spot := Vector2.INF
 	for y in range(900, 1800, 16):
 		world.player.global_position = home.to_global(Vector2(1800, y))
+		# with the view at rest: one still gliding over shows things that are
+		# gone (or behind someone) by the time it stops
+		world._settle_view()
 		for f in 3:
 			await get_tree().physics_frame
 			await get_tree().process_frame

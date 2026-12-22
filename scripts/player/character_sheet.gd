@@ -18,9 +18,10 @@ const FACINGS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vec
 ## raised and struck, stirring a pot, coiling a rope, and a box hugged to the
 ## chest standing and on two steps.
 enum Col { STAND, STEP_A, STEP_B, BLINK, RUN_A, RUN_B, CROUCH, ARMS_UP, REACH, CARRY, CARRY_A, CARRY_B, TALK, BREATHE,
-	SIT, SIT_BLINK, WAVE_A, WAVE_B, CHOP_UP, CHOP_DOWN, STIR_A, STIR_B, COIL_A, COIL_B, HAUL, HAUL_A, HAUL_B }
+	SIT, SIT_BLINK, WAVE_A, WAVE_B, CHOP_UP, CHOP_DOWN, STIR_A, STIR_B, COIL_A, COIL_B, HAUL, HAUL_A, HAUL_B,
+	PASS_A, PASS_B }
 ## Every column a full sheet has.
-const COLUMNS := Col.HAUL_B + 1
+const COLUMNS := Col.PASS_B + 1
 ## What to show instead on a sheet with only the first three columns.
 const FALLBACK := {
 	Col.BLINK: Col.STAND, Col.RUN_A: Col.STEP_A, Col.RUN_B: Col.STEP_B,
@@ -30,7 +31,7 @@ const FALLBACK := {
 	Col.SIT: Col.CROUCH, Col.SIT_BLINK: Col.SIT, Col.WAVE_A: Col.ARMS_UP, Col.WAVE_B: Col.WAVE_A,
 	Col.CHOP_UP: Col.ARMS_UP, Col.CHOP_DOWN: Col.REACH, Col.STIR_A: Col.REACH, Col.STIR_B: Col.STIR_A,
 	Col.COIL_A: Col.REACH, Col.COIL_B: Col.COIL_A, Col.HAUL: Col.CARRY, Col.HAUL_A: Col.CARRY_A,
-	Col.HAUL_B: Col.CARRY_B,
+	Col.HAUL_B: Col.CARRY_B, Col.PASS_A: Col.STAND, Col.PASS_B: Col.STAND,
 }
 
 ## Transfer weight over the planted foot without moving the feet.
@@ -47,6 +48,10 @@ static func stride_lean(direction: Vector2, phase: float, running: bool, loaded:
 
 ## The walk: a step, standing tall between, the other step, standing again.
 const WALK := [Col.STEP_A, Col.STAND, Col.STEP_B, Col.STAND]
+## The same walk drawn in six: a step, two passing frames (half way out of it
+## and half way into the next), the other step, and two back again. A sheet
+## without passing frames walks in the four of WALK (walk_col).
+const SMOOTH_WALK := [Col.STEP_A, Col.PASS_A, Col.PASS_B, Col.STEP_B, Col.PASS_B, Col.PASS_A]
 const RUN := [Col.RUN_A, Col.STEP_A, Col.RUN_B, Col.STEP_B]
 const CARRY_WALK := [Col.CARRY_A, Col.CARRY, Col.CARRY_B, Col.CARRY]
 const HAUL_WALK := [Col.HAUL_A, Col.HAUL, Col.HAUL_B, Col.HAUL]
@@ -105,7 +110,7 @@ static func column_of(count: int, col: int) -> int:
 
 ## True if [param sheet] has the acted poses (sitting, waving, chopping...).
 static func has_acted(sheet: Texture2D) -> bool:
-	return columns(sheet) >= COLUMNS
+	return columns(sheet) > Col.HAUL_B
 
 
 ## The frame index (for a Sprite2D set up by [method setup]) of [param col]
@@ -124,6 +129,15 @@ static func setup(sprite: Sprite2D, sheet: Texture2D) -> void:
 ## The rect of [param col] facing [param facing] on [param sheet].
 static func region(sheet: Texture2D, facing: Vector2i, col: int) -> Rect2:
 	return Rect2(Vector2(column(sheet, col) * FRAME.x, ROWS.get(facing, 0) * FRAME.y), Vector2(FRAME))
+
+
+## The walking column at [param phase], counted as WALK counts it (four to the
+## cycle, so a foot comes down every two), for [param sheet]: from SMOOTH_WALK,
+## or WALK itself on a sheet without passing frames.
+static func walk_col(sheet: Texture2D, phase: float) -> int:
+	if columns(sheet) <= Col.PASS_B:
+		return WALK[posmod(floori(phase), WALK.size())]
+	return SMOOTH_WALK[posmod(floori(phase * 1.5 + 0.001), SMOOTH_WALK.size())]
 
 
 ## True while someone is blinking at [param time] (seconds): every three to

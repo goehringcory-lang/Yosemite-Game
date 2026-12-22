@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_burnt.png" id="tree_snag_burnt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_charred.png" id="log_fallen_charred"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_lightning.png" id="tree_snag_lightning"]
+
+[sub_resource type="RectangleShape2D" id="tree_snag_burnt"]
+size = Vector2(84, 14)
+
+[sub_resource type="RectangleShape2D" id="log_fallen_charred"]
+size = Vector2(118, 16)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_lightning"]
+size = Vector2(22, 10)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="TreeSnagBurnt0" type="StaticBody2D" parent="."]
+position = Vector2(2376, 1704)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBurnt0"]
+texture = ExtResource("tree_snag_burnt")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBurnt0"]
+position = Vector2(0, -7)
+shape = SubResource("tree_snag_burnt")
+
+[node name="TreeSnagBurnt1" type="StaticBody2D" parent="."]
+position = Vector2(696, 888)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBurnt1"]
+texture = ExtResource("tree_snag_burnt")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBurnt1"]
+position = Vector2(0, -7)
+shape = SubResource("tree_snag_burnt")
+
+[node name="TreeSnagBurnt2" type="StaticBody2D" parent="."]
+position = Vector2(2040, 600)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBurnt2"]
+texture = ExtResource("tree_snag_burnt")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBurnt2"]
+position = Vector2(0, -7)
+shape = SubResource("tree_snag_burnt")
+
+[node name="TreeSnagBurnt3" type="StaticBody2D" parent="."]
+position = Vector2(432, 1560)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBurnt3"]
+texture = ExtResource("tree_snag_burnt")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBurnt3"]
+position = Vector2(0, -7)
+shape = SubResource("tree_snag_burnt")
+
+[node name="LogFallenCharred4" type="StaticBody2D" parent="."]
+position = Vector2(1296, 336)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenCharred4"]
+texture = ExtResource("log_fallen_charred")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenCharred4"]
+position = Vector2(0, -8)
+shape = SubResource("log_fallen_charred")
+
+[node name="LogFallenCharred5" type="StaticBody2D" parent="."]
+position = Vector2(2664, 768)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenCharred5"]
+texture = ExtResource("log_fallen_charred")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenCharred5"]
+position = Vector2(0, -8)
+shape = SubResource("log_fallen_charred")
+
+[node name="LogFallenCharred6" type="StaticBody2D" parent="."]
+position = Vector2(1800, 1512)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenCharred6"]
+texture = ExtResource("log_fallen_charred")
+offset = Vector2(0, -20)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenCharred6"]
+position = Vector2(0, -8)
+shape = SubResource("log_fallen_charred")
+
+[node name="TreeSnagLightning7" type="StaticBody2D" parent="."]
+position = Vector2(984, 1440)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagLightning7"]
+texture = ExtResource("tree_snag_lightning")
+offset = Vector2(0, -75)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagLightning7"]
+position = Vector2(0, -5)
+shape = SubResource("tree_snag_lightning")

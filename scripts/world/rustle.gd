@@ -64,8 +64,8 @@ func _draw_debris() -> void:
 			var x: float = sway.dir * (5.0 + t * (9.0 + 5.0 * i)) + sin(t * 9.0 + i) * 3.0
 			var y := -height * (1.0 - t * t) - (4.0 + i * 4.0) * sin(t * PI)
 			var at := (base + Vector2(x, y)).round()
-			var size := Vector2(3, 1) if sin(t * 13.0 + i) > 0.0 else Vector2(1, 2)
-			_debris.draw_rect(Rect2(at, size), Color(color, 1.0 - smoothstep(0.6, 1.0, t)))
+			var fleck: PackedStringArray = [" W#", "#= "] if sin(t * 13.0 + i) > 0.0 else ["W ", "#=", " ="]
+			PixelStamp.draw(_debris, fleck, at, Color(color.r * PixelStamp.LIFT, color.g * PixelStamp.LIFT, color.b * PixelStamp.LIFT, 1.0 - smoothstep(0.6, 1.0, t)))
 
 
 ## The plants in the current region (for tests).

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_fir.png" id="log_fallen_fir"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_rootwad.png" id="log_fallen_rootwad"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_spring.png" id="rock_spring"]
+
+[sub_resource type="RectangleShape2D" id="log_fallen_fir"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="log_fallen_rootwad"]
+size = Vector2(168, 30)
+
+[sub_resource type="RectangleShape2D" id="rock_spring"]
+size = Vector2(70, 26)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="LogFallenFir0" type="StaticBody2D" parent="."]
+position = Vector2(1824, 1080)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenFir0"]
+texture = ExtResource("log_fallen_fir")
+offset = Vector2(0, -27)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenFir0"]
+position = Vector2(0, -10)
+shape = SubResource("log_fallen_fir")
+
+[node name="LogFallenRootwad1" type="StaticBody2D" parent="."]
+position = Vector2(336, 1248)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenRootwad1"]
+texture = ExtResource("log_fallen_rootwad")
+offset = Vector2(0, -44)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenRootwad1"]
+position = Vector2(0, -15)
+shape = SubResource("log_fallen_rootwad")
+
+[node name="RockSpring2" type="StaticBody2D" parent="."]
+position = Vector2(1080, 1126)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSpring2"]
+texture = ExtResource("rock_spring")
+offset = Vector2(0, -1)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSpring2"]
+position = Vector2(0, 13)
+shape = SubResource("rock_spring")

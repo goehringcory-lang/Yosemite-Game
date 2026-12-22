@@ -1145,7 +1145,7 @@ func _sync_lesson_wait() -> void:
 ## The body button actually moved the hips (not the body settling them).
 func _on_hips_for_lesson(_hip: Vector2) -> void:
 	var aim := director.current as BodyAimPhase
-	if aim and aim.body_held and aim.hip_shift != Vector2.ZERO:
+	if aim and aim.hips_moved() and aim.hip_shift != Vector2.ZERO:
 		_lesson_did("hips")
 
 

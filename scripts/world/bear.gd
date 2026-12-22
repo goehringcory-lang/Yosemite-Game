@@ -15,6 +15,9 @@ const LOPE := 15
 const CUB_WALK := 19
 const CUB_NOSE := 27
 const CUB_LOPE := 28
+const REST_FRAME := 32
+const DRINKING := 33
+const CUB_REST := 35
 const WALK_FRAMES := 8
 const LOPE_FRAMES := 4
 ## Pixels of ground a cycle of each gait covers.
@@ -39,7 +42,11 @@ func _init() -> void:
 func _draw() -> void:
 	draw_shadow(16.0 if young else 30.0)
 	var frame := 0
-	if state == "forage":
+	if resting():
+		frame = CUB_REST if young else REST_FRAME
+	elif drinking() and not young:
+		frame = DRINKING + int(age * 2.5) % 2
+	elif state == "forage":
 		frame = CUB_NOSE if young else ROOT + int(ROOT_FRAMES[int(age * 3.0) % ROOT_FRAMES.size()])
 	elif state == "watch":
 		if young:

@@ -720,10 +720,10 @@ func _refresh_more() -> void:
 	_fade_above.visible = _scroll.scroll_vertical > 0
 	if hidden_below > 1.0:
 		_more.text = "More below   "
-		MenuInput.badge(_more, load("res://assets/ui/next.png"), true)
+		MenuInput.badge(_more, FineArt.tex("res://assets/ui/next.png"), true)
 	elif _scroll.scroll_vertical > 0:
 		_more.text = "More above   "
-		MenuInput.badge(_more, load("res://assets/ui/next.png"), true, true)
+		MenuInput.badge(_more, FineArt.tex("res://assets/ui/next.png"), true, true)
 	else:
 		_more.text = ""
 		MenuInput.badge(_more, null, true)
@@ -1941,7 +1941,8 @@ func _face(speaker: String, side: int) -> Control:
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# shown smaller than it is painted, so smoothed down
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	frame.add_child(picture)
 	return frame
 

@@ -387,7 +387,7 @@ func _body_at() -> Vector2i:
 			return Vector2i(-lean, 2)
 		"haul":
 			return Vector2i(lean, 0)
-	return Vector2i(0, -1 if _step != 0 else 0)
+	return Vector2i(0, -1 if _step != 0 and _pose != "half" else 0)
 
 
 # ------------------------------------------------------------------- arms
@@ -404,6 +404,12 @@ func _front_arms() -> Array:
 	var l := [s, Vector2(7.6, 28), Vector2(7.6, 31.6)]
 	var r := [_flip(s), _flip(l[1]), _flip(l[2])]
 	match _pose:
+		"half":
+			# between a step and standing: the hands half way there
+			var lead := [s, Vector2(7.3, 28), Vector2(8.3, 31)]
+			var trail := [s, Vector2(7.2, 27.8), Vector2(7.1, 31.1)]
+			l = lead if _step == 1 else trail
+			r = _flip_arm(trail if _step == 1 else lead)
 		"walk", "blink", "talk":
 			# the leading hand comes up and across, the other hangs back
 			if _step > 0:
@@ -454,7 +460,7 @@ func _front_arms() -> Array:
 		"haul":
 			l = [s, Vector2(6.6, 28), Vector2(8.4, 31.4)]
 			r = _flip_arm(l)
-	if _holds() and _pose in ["walk", "blink", "talk"]:
+	if _holds() and _pose in ["walk", "blink", "talk", "half"]:
 		r = [_flip(s), Vector2(23.8, 28.4), Vector2(22.6, 30.6)]
 	if _back:
 		# from behind, their left arm is on the left
@@ -478,6 +484,13 @@ func _side_arms() -> Array:
 	var near := [s, Vector2(17, 28.6), Vector2(16, 32)]
 	var far := [s, Vector2(15.6, 28.6), Vector2(14.4, 32)]
 	match _pose:
+		"half":
+			var toward_fore := [s, Vector2(16, 28.6), Vector2(13.8, 31.3)]
+			var toward_aft := [s, Vector2(18, 28.3), Vector2(18.2, 31.5)]
+			near = toward_fore if _step == 1 else toward_aft
+			far = toward_aft if _step == 1 else toward_fore
+			if _holds():
+				near = [s, Vector2(16.4, 29), Vector2(10.4, 30)]
 		"walk", "blink", "talk":
 			if _step == 1:
 				near = fore
@@ -584,7 +597,7 @@ func _legs() -> void:
 func _front_legs() -> void:
 	var up := [0, 0]
 	if _step > 0:
-		up[0 if _step == 1 else 1] = 3 if _pose == "run" else 2
+		up[0 if _step == 1 else 1] = 3 if _pose == "run" else (1 if _pose == "half" else 2)
 	var drop := _body_at().y if _pose in ["crouch", "chop_down", "carry", "stir_a", "stir_b"] else 0
 	var knickers: bool = _look.get("bottom_style", "pants") == "knickers"
 	var out := 2 if _pose in ["crouch", "chop_down"] else 0
@@ -645,6 +658,12 @@ func _side_legs() -> void:
 			if _step > 0:
 				near = aft if _step == 1 else fore
 				far = fore if _step == 1 else aft
+		"half":
+			# passing: half a stride apart, the back foot just off the ground
+			var back := [Vector2(16.8, 36.8), Vector2(18.2, 39.2), 0]
+			var front := [Vector2(14.4, 36.8), Vector2(13.6, 40), 0]
+			near = back if _step == 1 else front
+			far = front if _step == 1 else back
 		_:
 			if _step > 0:
 				near = aft if _step == 1 else fore
@@ -1334,8 +1353,15 @@ func _hair_back(style: String) -> void:
 	_fill(_hair, 0, 1)
 	_line(11, 7, 5, 1, _hair, 1)
 	_line(10, 9, 3, 1, _hair, 1)
-	for x: int in [12, 16, 19]:
-		_line(x, 13, 1, 4 if style != "long" else 11, _hair, -1)
+	# a whorl at the crown and short locks at the nape, not stripes
+	for p: Array in [[17, 9], [18, 10], [18, 11], [17, 12], [16, 12]]:
+		_dot(p[0], p[1], _hair, -1)
+	for p: Array in [[11, 14, 2], [15, 15, 3], [19, 14, 2], [21, 16, 2]]:
+		_line(p[0], p[1], 1, p[2], _hair, -1)
+		_dot(p[0] - 1, p[1] + p[2], _hair, -1)
+	if style == "long":
+		for p: Array in [[11, 18, 5], [15, 20, 4], [20, 17, 6]]:
+			_line(p[0], p[1], 1, p[2], _hair, -1)
 	if style == "bun":
 		_begin()
 		if _look.get("hat", "none") == "none":

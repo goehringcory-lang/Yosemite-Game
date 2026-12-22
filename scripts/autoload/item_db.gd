@@ -150,6 +150,9 @@ func _ready() -> void:
 	for item: ItemData in load("res://scripts/player/wardrobe.gd").make_items():
 		if not _by_id.has(item.id):
 			_by_id[item.id] = item
+	# menus show the 64 px drawing in the 32 px slot (ItemArt)
+	for item: ItemData in _by_id.values():
+		item.icon = ItemArt.menu(item.icon)
 
 
 ## Returns null if [param id] isn't a registered item. Meals cooked in the
