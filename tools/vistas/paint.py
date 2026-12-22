@@ -114,19 +114,26 @@ def _splat_trees(col, row, hpx, wpx, dist, tone, kind, D, tree_d, tree_id, tree_
 			if r < 0 or r >= H:
 				continue
 			f = (r - top + 0.5) / (tall + 1.0)  # 0 at the tip, 1 at the foot
+			saw = -1.0
 			if kind[i] == 0:
 				# a conifer: a spire, in tiers when it's big enough to show them
 				half = w * (0.22 + 0.78 * f ** 0.75)
 				if tall >= 9:
-					tiers = max(3.0, tall / 3.5)
+					tiers = max(3.0, tall / 3.5) if tall < 26 else tall / 6.5 + 3.5
 					saw = (f * tiers) % 1.0
 					half *= 0.72 + 0.4 * saw
+				if tall >= 18:
+					# ragged boughs: every row reaches its own way out
+					n = math.sin((i * 7.31 + (r - top) * 3.17) * 12.9898) * 43758.5453
+					half *= 0.8 + 0.34 * (n - math.floor(n))
 				if f > 0.93 and tall >= 7:
 					half = max(0.5, w * 0.12)  # the trunk
 			else:
 				# a round crown (oak, cottonwood) on a short trunk
 				g = (f - 0.45) / 0.5
 				half = w * math.sqrt(max(0.0, 1.0 - g * g)) if f < 0.92 else max(0.5, w * 0.12)
+				if tall >= 14 and f < 0.92:
+					half *= 0.86 + 0.14 * math.sin((r - top) * 0.9 + i)
 			x0 = int(math.floor(cx - half + 0.5))
 			x1 = int(math.floor(cx + half + 0.5))
 			if x1 <= x0:
@@ -156,6 +163,30 @@ def _splat_trees(col, row, hpx, wpx, dist, tone, kind, D, tree_d, tree_id, tree_
 					part = 4
 				if tall >= 11 and u > 0.35 and f > 0.3:
 					part = 2 if f <= 0.72 else 4
+				if tall >= 18 and saw >= 0.0 and f <= 0.93:
+					# a big tree shows each tier of boughs: lit along its top,
+					# its underside in shadow, and needles catching the light
+					m = math.sin(((x - int(cx)) * 5.7 + (r // 2) * 9.1 + i) * 12.9898) * 43758.5453
+					m -= math.floor(m)
+					droop = saw + 0.22 * u * u
+					if droop < 0.34:
+						part = 1 if u < 0.45 else 3
+					elif droop > 0.8:
+						part = 4
+					else:
+						part = 3 if u < 0.3 else 2
+					if m > 0.86 and part != 4:
+						part = 1 if u < 0.2 else 3
+					elif m < 0.1:
+						part = 4 if part == 2 else 2
+				elif tall >= 14 and kind[i] != 0:
+					# clumps of leaves on a broad crown
+					m = math.sin(((x - int(cx)) // 3 * 5.7 + (r - top) // 3 * 9.1 + i) * 12.9898) * 43758.5453
+					m -= math.floor(m)
+					if m > 0.7 and u < 0.4:
+						part = 1
+					elif m < 0.2:
+						part = 4
 				tree_part[r, x] = part
 
 

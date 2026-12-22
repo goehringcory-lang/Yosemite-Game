@@ -80,5 +80,6 @@ func _check_pictures() -> void:
 	var base := ParkMap.PARK_MAP.get_size()
 	for i in ParkMap.TERRAIN.size():
 		var zoom := i + 1
-		check(ParkMap.TERRAIN[i].get_size() == base * zoom, "terrain %dx is the park map at %dx (%s)" % [zoom, zoom, ParkMap.TERRAIN[i].get_size()])
-		check(Vector2(ParkMap.PRINT[i].get_size()) == (Vector2(base) + ParkMap.PRINT_PAD * 2.0) * zoom, "print %dx runs on past the map (%s)" % [zoom, ParkMap.PRINT[i].get_size()])
+		var fine := zoom * UiScale.FACTOR # one art pixel to a screen pixel
+		check(ParkMap.TERRAIN[i].get_size() == base * fine, "terrain %dx is the park map at %dx (%s)" % [zoom, zoom, ParkMap.TERRAIN[i].get_size()])
+		check(Vector2(ParkMap.PRINT[i].get_size()) == (Vector2(base) + ParkMap.PRINT_PAD * 2.0) * fine, "print %dx runs on past the map (%s)" % [zoom, ParkMap.PRINT[i].get_size()])

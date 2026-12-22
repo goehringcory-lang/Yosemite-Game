@@ -152,7 +152,10 @@ func show_view(id: String) -> bool:
 	var eye: Dictionary = meta.get("eye", {})
 	mat.set_shader_parameter("alpine", smoothstep(1200.0, 2800.0, float(eye.get("elevation_m", 1200.0))))
 	# a summit's own rock in the sun; an overlook's railing edge in shade
-	mat.set_shader_parameter("near_shade", 0.0 if meta.get("lit_near", false) else 1.0)
+	# a story view stands on the floor, its near woods half lit so the trees show;
+	# an overlook keeps them dark, a frame round the distance
+	var shaded := 0.65 if id.begins_with("story_") else 1.0
+	mat.set_shader_parameter("near_shade", 0.0 if meta.get("lit_near", false) else shaded)
 	material = mat
 	set_camera(Vector2.ZERO, 1.0)
 	return true

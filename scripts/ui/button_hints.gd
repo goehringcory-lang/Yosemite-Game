@@ -390,19 +390,30 @@ static func draw_key(ci: CanvasItem, font: Font, key: String, at: Vector2, pad :
 	return ceilf((x - PAIR_GAP - at.x) * _grow)
 
 
-## A keyboard key: a dark rim with its corners cut, a light top edge, the
-## cream face and a darker lip under it, with a soft shadow below.
+## A rounded box, its corners stepped a screen pixel (half a menu pixel) at a
+## time.
+static func _round(ci: CanvasItem, r: Rect2, color: Color) -> void:
+	_rect(ci, Rect2(r.position + Vector2(1.5, 0), r.size - Vector2(3, 0)), color)
+	_rect(ci, Rect2(r.position + Vector2(1, 0.5), Vector2(0.5, r.size.y - 1)), color)
+	_rect(ci, Rect2(r.position + Vector2(r.size.x - 1.5, 0.5), Vector2(0.5, r.size.y - 1)), color)
+	_rect(ci, Rect2(r.position + Vector2(0.5, 1), Vector2(0.5, r.size.y - 2)), color)
+	_rect(ci, Rect2(r.position + Vector2(r.size.x - 1, 1), Vector2(0.5, r.size.y - 2)), color)
+	_rect(ci, Rect2(r.position + Vector2(0, 1.5), Vector2(0.5, r.size.y - 3)), color)
+	_rect(ci, Rect2(r.position + Vector2(r.size.x - 0.5, 1.5), Vector2(0.5, r.size.y - 3)), color)
+
+
+## A keyboard key: a dark rounded rim, a light top edge, the cream face and a
+## darker lip under it, with a soft shadow below.
 static func _keycap(ci: CanvasItem, r: Rect2, alpha := 1.0) -> void:
 	var p := r.position
 	var w := r.size.x
 	var h := r.size.y
-	var rim := _fade(RIM, alpha)
-	_rect(ci, Rect2(p + Vector2(1, h - 1), Vector2(w - 1, 1)), _fade(SHADOW, alpha))
-	_rect(ci, Rect2(p + Vector2(1, 0), Vector2(w - 2, h - 1)), rim)
-	_rect(ci, Rect2(p + Vector2(0, 1), Vector2(w, h - 3)), rim)
-	_rect(ci, Rect2(p + Vector2(1, 1), Vector2(w - 2, h - 4)), _fade(KEY_FACE, alpha))
-	_rect(ci, Rect2(p + Vector2(1, 1), Vector2(w - 2, 1)), _fade(KEY_TOP, alpha))
-	_rect(ci, Rect2(p + Vector2(1, h - 4), Vector2(w - 2, 2)), _fade(KEY_LIP, alpha))
+	_round(ci, Rect2(p + Vector2(0.5, 1), Vector2(w, h - 1)), _fade(SHADOW, alpha))
+	_round(ci, Rect2(p, Vector2(w, h - 1)), _fade(RIM, alpha))
+	_round(ci, Rect2(p + Vector2(0.5, 0.5), Vector2(w - 1, h - 2)), _fade(KEY_LIP, alpha))
+	_round(ci, Rect2(p + Vector2(0.5, 0.5), Vector2(w - 1, h - 3.5)), _fade(KEY_TOP, alpha))
+	_round(ci, Rect2(p + Vector2(1, 1), Vector2(w - 2, h - 4.5)), _fade(KEY_FACE, alpha))
+	_rect(ci, Rect2(p + Vector2(2, h - 2), Vector2(w - 4, 0.5)), _fade(KEY_LIP.darkened(0.12), alpha))
 
 
 ## A shoulder button or a small center button: a dark rounded pill.
@@ -423,18 +434,17 @@ static func _pill(ci: CanvasItem, r: Rect2, label: String, font: Font, alpha := 
 	_cap_text(ci, font, label, Rect2(p, Vector2(w, h - 1)), _fade(PAD_TEXT, alpha))
 
 
-## Half-widths of each row of an 11 px disc.
-const DISC := [2, 3, 4, 5, 5, 5, 5, 5, 4, 3, 2]
-
-
+## An 11 px disc, drawn in half-pixel rows so its edge is round on screen.
 static func _disc(ci: CanvasItem, at: Vector2, rim: Color, fill: Color, lip: Color) -> void:
-	var c := at.x + 5.0
-	for y in DISC.size():
-		var hw: int = DISC[y]
-		_rect(ci, Rect2(c - hw, at.y + y, hw * 2 + 1, 1), rim)
-	for y in range(1, DISC.size() - 1):
-		var hw: int = DISC[y] - 1
-		_rect(ci, Rect2(c - hw, at.y + y, hw * 2 + 1, 1), lip if y >= 8 else fill)
+	var centre := at + Vector2(5.5, 5.5)
+	for i in 22:
+		var y := at.y + i * 0.5
+		var off := y + 0.25 - centre.y
+		var outer := roundf(sqrt(maxf(5.6 * 5.6 - off * off, 0.0)) * 2.0) / 2.0
+		_rect(ci, Rect2(centre.x - outer, y, outer * 2.0, 0.5), rim)
+		if absf(off) < 4.6:
+			var inner := roundf(sqrt(4.6 * 4.6 - off * off) * 2.0) / 2.0
+			_rect(ci, Rect2(centre.x - inner, y, inner * 2.0, 0.5), lip if off > 2.4 else fill)
 
 
 ## A face button: a colored disc with its letter.

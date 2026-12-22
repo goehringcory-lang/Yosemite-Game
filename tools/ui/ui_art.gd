@@ -178,15 +178,17 @@ func _tag(im: Image) -> void:
 					or _outside_tab(x + 1, y, 24) or _outside_tab(x, y - 1, 24)
 			if edge:
 				color = UiInk.OUTLINE
-			elif y < 4:
+			elif y == 2:
+				color = Color("fff0c4")
+			elif y == 3:
 				color = Color("ffe3a4")
-			elif y >= 22:
+			elif y == 23:
 				color = UiInk.OAK_SHADE
-			elif y >= 20:
+			elif y >= 21:
 				color = UiInk.OAK
-			elif x >= 20 or y >= 18:
+			elif x == 21 or y == 19:
 				color = Color("e2a950")
-			elif x < 4:
+			elif x == 2:
 				color = Color("fbd486")
 			im.set_pixel(x, y, color)
 
@@ -202,11 +204,15 @@ func _tab_idle(im: Image) -> void:
 					or _outside_tab(x + 1, y, 24) or _outside_tab(x, y - 1, 24)
 			if edge:
 				color = Color("b88a4c")
-			elif y < 3:
+			elif y == 2:
+				color = Color("f4e4bc")
+			elif y == 3 or x == 2:
 				color = Color("efdcb0")
-			elif y >= 20:
+			elif y == 23:
+				color = Color("c4a66c")
+			elif y >= 21 or x == 21:
 				color = Color("d0b47c")
-			elif y >= 18:
+			elif y == 19:
 				color = Color("ddc48c")
 			im.set_pixel(x, y, color)
 
