@@ -91,6 +91,7 @@ func respawn() -> void:
 		_rng.seed = hash("%d@%s" % [fixed_seed, (owner_region as Region).region_id if owner_region else ""])
 	var habitats := _find_habitats()
 	var taken := _keep_clear()
+	_keep_off_plants(taken)
 	for item in ItemDB.forage_items():
 		if not item.is_forageable_in(GameClock.season):
 			continue
@@ -125,6 +126,24 @@ func _keep_clear() -> Dictionary:
 		if pickup and not pickup.taken:
 			_mark_around(cells, world_to_cell(pickup.global_position))
 	return cells
+
+
+## Marks the ground under the press book's plants and the hidden finds, so a
+## berry bush doesn't grow on top of a lily (two things to press E for on one
+## spot, and only one of them seen).
+func _keep_off_plants(taken: Dictionary) -> void:
+	var region := get_parent()
+	while region and not region is Region:
+		region = region.get_parent()
+	if region == null:
+		return
+	var plants := PlantSpawner.attach(region as Region)
+	if plants:
+		for cells: Array in plants.where().values():
+			for cell: Vector2i in cells:
+				taken[cell] = true
+	for find in region.find_children("*", "FindSpot", true, false):
+		taken[world_to_cell((find as Node2D).global_position)] = true
 
 
 ## Enid's Eye (a perk): one more find of something in season, on a free spot.

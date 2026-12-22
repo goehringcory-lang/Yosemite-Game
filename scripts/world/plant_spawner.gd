@@ -34,6 +34,9 @@ var grown_season := -1
 var grown_restored := ""
 
 var _growing := false
+## What where() last said, and the physics frame it said it on.
+var _where := {}
+var _where_frame := -1
 
 
 ## Adds a PlantSpawner to [param in_region] if it has ground for one.
@@ -73,13 +76,27 @@ func grow() -> void:
 		return
 	grown_season = GameClock.season
 	grown_restored = _restored_now()
+	var plan := where()
+	for plant_id: String in plan:
+		for cell: Vector2i in plan[plant_id]:
+			_add(plant_id, cell)
+
+
+## Where this season's plants stand on this map: plant id -> cells, the same
+## ones every time it's asked. Needs the physics space to know the obstacles
+## (a physics frame after the map comes up). ForageSpawner keeps off them.
+func where() -> Dictionary:
+	# both spawners ask on the same frame as you arrive: work it out once
+	if _where_frame == Engine.get_physics_frames():
+		return _where
+	var plan := {}
 	var habitats := forage.habitats()
 	# not over a thing a quest sends you to pick up (Greg's fly box on the
 	# Merced's bank), as forage isn't
 	var taken := forage._keep_clear()
 	for plant: Dictionary in Herbarium.PLANTS:
 		var grows: Dictionary = plant.grows
-		if not grows.has(region.region_id) or not Herbarium.in_season(plant, grown_season):
+		if not grows.has(region.region_id) or not Herbarium.in_season(plant, GameClock.season):
 			continue
 		# a plant that comes back only to a restored site (Restoration)
 		if plant.has("restored") and not Restoration.is_complete(str(plant.restored)):
@@ -92,8 +109,10 @@ func grow() -> void:
 		if cells.is_empty():
 			push_warning("%s: no %s ground for %s" % [region.region_id, ItemData.Habitat.keys()[plant.habitat], plant.id])
 			continue
-		for cell in _pick_cells(plant.id, Herbarium.patches(plant), cells, str(grows[region.region_id]), taken):
-			_add(plant.id, cell)
+		plan[plant.id] = _pick_cells(plant.id, Herbarium.patches(plant), cells, str(grows[region.region_id]), taken)
+	_where = plan
+	_where_frame = Engine.get_physics_frames()
+	return plan
 
 
 ## Up to [param wanted] open cells for a plant (fewer for rarer plants; see
