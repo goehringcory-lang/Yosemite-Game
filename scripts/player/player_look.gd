@@ -292,7 +292,10 @@ static func face(mood := "neutral", frame := 0) -> Texture2D:
 		if Backpacking.worn():
 			mine["pack"] = "backpacking"
 		var painted := PersonPass.snap(PortraitPainter.new().paint(mine, "player", mood, frame))
-		_face_cache[key] = ImageTexture.create_from_image(painted)
+		var own := AtlasTexture.new()
+		own.atlas = ImageTexture.create_from_image(painted)
+		own.region = Rect2(0, 0, painted.get_width(), painted.get_height())
+		_face_cache[key] = own
 	if not _face_cache.has(key):
 		var atlas := AtlasTexture.new()
 		atlas.atlas = _faces
