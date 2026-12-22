@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_spring.png" id="rock_spring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_old_camp.png" id="rock_old_camp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_lightning.png" id="tree_snag_lightning"]
+
+[sub_resource type="RectangleShape2D" id="rock_spring"]
+size = Vector2(70, 26)
+
+[sub_resource type="RectangleShape2D" id="rock_old_camp"]
+size = Vector2(70, 24)
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_lightning"]
+size = Vector2(22, 10)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockSpring0" type="StaticBody2D" parent="."]
+position = Vector2(1320, 1246)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSpring0"]
+texture = ExtResource("rock_spring")
+offset = Vector2(0, -1)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSpring0"]
+position = Vector2(0, 13)
+shape = SubResource("rock_spring")
+
+[node name="RockOldCamp1" type="StaticBody2D" parent="."]
+position = Vector2(720, 504)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockOldCamp1"]
+texture = ExtResource("rock_old_camp")
+offset = Vector2(0, -25)
+
+[node name="Collision" type="CollisionShape2D" parent="RockOldCamp1"]
+position = Vector2(0, -12)
+shape = SubResource("rock_old_camp")
+
+[node name="RockErratic2" type="StaticBody2D" parent="."]
+position = Vector2(2184, 288)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic2"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic2"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="TreeSnagLightning3" type="StaticBody2D" parent="."]
+position = Vector2(1968, 2976)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagLightning3"]
+texture = ExtResource("tree_snag_lightning")
+offset = Vector2(0, -75)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagLightning3"]
+position = Vector2(0, -5)
+shape = SubResource("tree_snag_lightning")

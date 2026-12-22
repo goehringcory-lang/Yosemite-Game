@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_sequoia.png" id="log_fallen_sequoia"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_rootwad.png" id="log_fallen_rootwad"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_burnt.png" id="tree_snag_burnt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_spring.png" id="rock_spring"]
+
+[sub_resource type="RectangleShape2D" id="log_fallen_sequoia"]
+size = Vector2(172, 36)
+
+[sub_resource type="RectangleShape2D" id="log_fallen_rootwad"]
+size = Vector2(168, 30)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_burnt"]
+size = Vector2(84, 14)
+
+[sub_resource type="RectangleShape2D" id="rock_spring"]
+size = Vector2(70, 26)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="LogFallenSequoia0" type="StaticBody2D" parent="."]
+position = Vector2(3384, 216)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenSequoia0"]
+texture = ExtResource("log_fallen_sequoia")
+offset = Vector2(0, -38)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenSequoia0"]
+position = Vector2(0, -18)
+shape = SubResource("log_fallen_sequoia")
+
+[node name="LogFallenRootwad1" type="StaticBody2D" parent="."]
+position = Vector2(888, 3000)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenRootwad1"]
+texture = ExtResource("log_fallen_rootwad")
+offset = Vector2(0, -44)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenRootwad1"]
+position = Vector2(0, -15)
+shape = SubResource("log_fallen_rootwad")
+
+[node name="TreeSnagBurnt2" type="StaticBody2D" parent="."]
+position = Vector2(2928, 1776)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBurnt2"]
+texture = ExtResource("tree_snag_burnt")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBurnt2"]
+position = Vector2(0, -7)
+shape = SubResource("tree_snag_burnt")
+
+[node name="RockSpring3" type="StaticBody2D" parent="."]
+position = Vector2(2232, 502)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSpring3"]
+texture = ExtResource("rock_spring")
+offset = Vector2(0, -1)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSpring3"]
+position = Vector2(0, 13)
+shape = SubResource("rock_spring")

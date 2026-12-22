@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_fir.png" id="log_fallen_fir"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_old_camp.png" id="rock_old_camp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_ghosts.png" id="tree_snag_ghosts"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_jackstraw.png" id="log_jackstraw"]
+
+[sub_resource type="RectangleShape2D" id="log_fallen_fir"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="rock_old_camp"]
+size = Vector2(70, 24)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_ghosts"]
+size = Vector2(92, 12)
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="log_jackstraw"]
+size = Vector2(146, 34)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="LogFallenFir0" type="StaticBody2D" parent="."]
+position = Vector2(840, 2760)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenFir0"]
+texture = ExtResource("log_fallen_fir")
+offset = Vector2(0, -27)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenFir0"]
+position = Vector2(0, -10)
+shape = SubResource("log_fallen_fir")
+
+[node name="RockOldCamp1" type="StaticBody2D" parent="."]
+position = Vector2(1752, 336)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockOldCamp1"]
+texture = ExtResource("rock_old_camp")
+offset = Vector2(0, -25)
+
+[node name="Collision" type="CollisionShape2D" parent="RockOldCamp1"]
+position = Vector2(0, -12)
+shape = SubResource("rock_old_camp")
+
+[node name="TreeSnagGhosts2" type="StaticBody2D" parent="."]
+position = Vector2(2616, 912)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagGhosts2"]
+texture = ExtResource("tree_snag_ghosts")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagGhosts2"]
+position = Vector2(0, -6)
+shape = SubResource("tree_snag_ghosts")
+
+[node name="RockErratic3" type="StaticBody2D" parent="."]
+position = Vector2(792, 888)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic3"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic3"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="LogJackstraw4" type="StaticBody2D" parent="."]
+position = Vector2(672, 4104)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogJackstraw4"]
+texture = ExtResource("log_jackstraw")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="LogJackstraw4"]
+position = Vector2(0, -17)
+shape = SubResource("log_jackstraw")

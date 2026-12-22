@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_balanced.png" id="rock_balanced"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_lightning.png" id="tree_snag_lightning"]
+
+[sub_resource type="RectangleShape2D" id="rock_balanced"]
+size = Vector2(36, 14)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_lightning"]
+size = Vector2(22, 10)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockBalanced0" type="StaticBody2D" parent="."]
+position = Vector2(1728, 1032)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockBalanced0"]
+texture = ExtResource("rock_balanced")
+offset = Vector2(0, -44)
+
+[node name="Collision" type="CollisionShape2D" parent="RockBalanced0"]
+position = Vector2(0, -7)
+shape = SubResource("rock_balanced")
+
+[node name="TreeSnagLightning1" type="StaticBody2D" parent="."]
+position = Vector2(1104, 528)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagLightning1"]
+texture = ExtResource("tree_snag_lightning")
+offset = Vector2(0, -75)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagLightning1"]
+position = Vector2(0, -5)
+shape = SubResource("tree_snag_lightning")

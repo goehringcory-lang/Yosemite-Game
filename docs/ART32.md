@@ -251,3 +251,12 @@ Every backpack, shop, journal and toast icon follows one set of rules
 of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
 `tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.
+
+## Scenery landmarks
+
+Erratics, snags, fallen giants, a spring and an old sheep camp that break up
+the quieter areas. `tools/art32/scenery/paint.py` draws them at full size (one
+art pixel to one game pixel), `data/park/scenery.json` says which area gets
+what, and `tools/art32/scenery/place.tscn` finds each a spot a short way off a
+trail and writes `scenes/regions/dressing/scenery/`. Run it again after moving
+trails or adding things to an area, and `shot.tscn` beside it to look.
