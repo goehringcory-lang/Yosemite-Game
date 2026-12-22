@@ -303,6 +303,40 @@ def paint_drop(rel: str, a: np.ndarray) -> np.ndarray:
     return out
 
 
+# The far views with a painted sky.
+SKIES = {"clouds_rest/vista", "glacier/vista", "glacier/dewey_vista"}
+
+
+def sky_of(small: np.ndarray) -> np.ndarray:
+    """The sky and its clouds in the half-size picture: everything in the top
+    of it that isn't joined to the land."""
+    r, g, b = (small[..., i].astype(np.int32) for i in range(3))
+    lum = (r * 3 + g * 6 + b) // 10
+    skyish = (b > r + 8) & (b >= g - 6) & (lum > 85)
+    parts, _ = ndi.label(~skyish)
+    sizes = np.bincount(parts.ravel())
+    sizes[0] = 0
+    sky = parts != sizes.argmax()
+    sky[int(small.shape[0] * 0.56):] = False
+    return sky
+
+
+def smooth_twice(small: np.ndarray) -> np.ndarray:
+    """Twice the size with round edges cut at 1 px: each pixel takes the one
+    of its source neighbours' tones nearest the blend of them."""
+    h, w = small.shape[:2]
+    y, x = (np.arange(h * 2) - 0.5) / 2, (np.arange(w * 2) - 0.5) / 2
+    y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int)
+    fy, fx = (y - y0)[:, None, None], (x - x0)[None, :, None]
+    ys = [np.clip(y0, 0, h - 1), np.clip(y0 + 1, 0, h - 1)]
+    xs = [np.clip(x0, 0, w - 1), np.clip(x0 + 1, 0, w - 1)]
+    near = np.stack([small[j][:, i] for j in ys for i in xs]).astype(np.float32)
+    blend = ((near[0] * (1 - fx) + near[1] * fx) * (1 - fy)
+             + (near[2] * (1 - fx) + near[3] * fx) * fy)
+    best = np.abs(near - blend[None]).sum(axis=3).argmin(axis=0)
+    return np.take_along_axis(near, best[None, ..., None], axis=0)[0].astype(np.uint8)
+
+
 PROPS = ("garden_wall", "road_wall", "rim_wall", "tailings", "leaching_basin", "hetch_hetchy_entrance")
 
 
@@ -352,8 +386,15 @@ def paint(rel: str) -> np.ndarray:
         c = rgb.astype(np.int32)
         sky = solid & (c[..., 2] > c[..., 0] + 25) & (c[..., 2] > c[..., 1]) & (c[..., 2] > 153)
         rgb[sky] = blues[np.abs(c[sky][:, None, :] - blues[None]).sum(axis=2).argmin(axis=1)]
+    if rel in SKIES:
+        # no rock or ragged edges up there: clouds stay round
+        up = np.repeat(np.repeat(sky_of(small), 2, axis=0), 2, axis=1)[:h, :w]
+        rgb[up] = smooth_twice(small)[:h, :w][up][:, :3]
     out[..., :3] = rgb
     out[~solid] = 0
+    if rel in SKIES:
+        # a hair under solid tells the vista shader this is sky, not granite
+        out[up & solid, 3] = 250
     return out
 
 
