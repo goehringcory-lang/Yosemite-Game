@@ -309,32 +309,6 @@ static func build(profile: Dictionary, pal: Dictionary, seed_value: int, width :
 	return {"layers": layers, "falls": falls, "peaks": peaks}
 
 
-## The [param most] commonest colours in [param images], most used first.
-## The climbing screen's palette snap lets these through untouched, so the
-## valley keeps its real dawn, dusk and night tints rather than snapping to
-## the house palette's few greys.
-static func main_colors(images: Array, most: int) -> PackedColorArray:
-	var counts := {}
-	for im: Image in images:
-		var data := im.get_data()
-		# Every other pixel of every other row is plenty to rank them.
-		var w := im.get_width()
-		for y in range(0, im.get_height(), 3):
-			var row := y * w * 4
-			for x in range(0, w, 3):
-				var i := row + x * 4
-				if data[i + 3] < 200:
-					continue
-				var key := data[i] << 16 | data[i + 1] << 8 | data[i + 2]
-				counts[key] = counts.get(key, 0) + 1
-	var keys := counts.keys()
-	keys.sort_custom(func(a: int, b: int) -> bool: return counts[a] > counts[b])
-	var out := PackedColorArray()
-	for key: int in keys.slice(0, most):
-		out.append(Color8(key >> 16 & 255, key >> 8 & 255, key & 255))
-	return out
-
-
 ## On the climbing screen: how far (px) each ridge layer, far to near, sinks
 ## over the whole view height (ClimbMinigame.VIEW_FT). The horizon stays at
 ## eye level, so the far skyline barely moves while the near walls' feet drop
@@ -360,36 +334,6 @@ static func layer_rect(layer: Dictionary, size: Vector2, height: float) -> Rect2
 	var scale := 1.0 + FLOOR_SPREAD * height
 	var edge_y := y + float(layer.edge)
 	return Rect2(Vector2(0, roundf(edge_y - float(layer.edge) * scale)), Vector2(size.x, roundf(size.y * scale)))
-## The climbing screen's haze band: rows above and below the floor's far edge.
-const HAZE_ABOVE := 22
-const HAZE_BELOW := 10
-
-
-## The haze where the far walls' feet meet the valley floor on the climbing
-## screen, [param width] wide: the sky's two lowest bands, dithered thickest
-## just above the floor's far edge (row HAZE_ABOVE) and thinning up the walls
-## and down over the far woods. Sky band colours pass the palette snap, so it
-## stays clean. Fainter at night.
-static func climb_haze(pal: Dictionary, width: int) -> Image:
-	var h := HAZE_ABOVE + HAZE_BELOW
-	var im := P.make(width, h)
-	var bands := ClimbSky.band_colors(pal)
-	var low: Color = bands[bands.size() - 1]
-	var near: Color = bands[bands.size() - 2]
-	var most := 0.14 if pal.get("night", false) else 0.34
-	var peak := HAZE_ABOVE - 4
-	for y in h:
-		var d: float
-		if y < peak:
-			d = pow(float(y) / peak, 2.0)
-		else:
-			d = 1.0 - float(y - peak) / (h - peak)
-		d *= most
-		var col := low if y > peak - 6 else near
-		for x in width:
-			if ClimbSky.BAYER[y % 4][x % 4] / 16.0 < d:
-				im.set_pixel(x, y, col)
-	return im
 
 
 ## The pines at the foot of the wall: at eye level when you start, gone below
@@ -754,7 +698,8 @@ static func _ridge(im: Image, l: int, pal: Dictionary, rng: RandomNumberGenerato
 # --------------------------------------------------------------- landmarks
 
 ## [param peak] is filled with where the summit landed: {"x", "y", "x0", "x1"}.
-static func _paint_landmark(im: Image, kind: String, info: Dictionary, cx: int, s: float, l: int, into: int, pal: Dictionary, rng: RandomNumberGenerator, peak := {}, shape := {}) -> Array[Dictionary]:
+## [param base_at] is the row it stands on, when that isn't its layer's own.
+static func _paint_landmark(im: Image, kind: String, info: Dictionary, cx: int, s: float, l: int, into: int, pal: Dictionary, rng: RandomNumberGenerator, peak := {}, shape := {}, base_at := -1) -> Array[Dictionary]:
 	var c := _body(pal, maxi(into, 0))
 	if kind in ["sierra_crest", "high_sierra"]:
 		c = _body(pal, 0)
@@ -766,7 +711,7 @@ static func _paint_landmark(im: Image, kind: String, info: Dictionary, cx: int, 
 	if not shape.is_empty():
 		# its true proportions, a little taller, within its box
 		h = int(clampf(info.w / float(shape.aspect) * EXAGGERATE, info.h * 0.6, info.h) * s)
-	var base: int = LAYER_BASE[l] + 10 + PAD
+	var base: int = LAYER_BASE[l] + 10 + PAD if base_at < 0 else base_at
 	var x0 := cx - w / 2
 	var tops := PackedInt32Array()
 	tops.resize(w)
@@ -1582,32 +1527,32 @@ static func _curry(im: Image, top: int, pal: Dictionary, night: bool, rng: Rando
 
 
 ## Camp 4: a clearing of small colorful tents, picnic tables and fire pits.
-static func _camp4(im: Image, top: int, pal: Dictionary, night: bool, rng: RandomNumberGenerator) -> void:
+static func _camp4(im: Image, top: int, pal: Dictionary, night: bool, rng: RandomNumberGenerator, ox := 0) -> void:
 	var cols := [Color("b3362b"), Color("d8a63b"), Color("6f5aa6"), Color("e4ddcc"), Color("5c8f3c"), Color("d9772a")]
 	# The clearing.
 	var clear := _lit(Color("b0925f"), pal, 0.25, 0.14)
-	_ell(im, 365, top + 66, 66, 10, clear)
+	_ell(im, 365 + ox, top + 66, 66, 10, clear)
 	for i in 22:
-		var x := 310 + rng.randi_range(0, 110)
+		var x := 310 + ox + rng.randi_range(0, 110)
 		var y := top + 58 + rng.randi_range(0, 16)
 		_tent(im, x, y, cols[i % cols.size()], pal, night)
 		if i % 4 == 0:
 			_px(im, x + 4, y + 2, Color("f7a64a") if night else _lit(Color("5e4a38"), pal, 0.1, 0.1))
 	for i in 4:
 		var rc: Color = _roof_cols(pal)[i % 4]
-		_cabin(im, 410 + i * 11 - 20 * (i / 3), top + 48 + (i % 2) * 3 + (i / 3) * 14, rc, _lit(Color("b0925f"), pal, 0.2, 0.1), night, pal)
+		_cabin(im, 410 + ox + i * 11 - 20 * (i / 3), top + 48 + (i % 2) * 3 + (i / 3) * 14, rc, _lit(Color("b0925f"), pal, 0.2, 0.1), night, pal)
 
 
 ## The Ahwahnee: a long, many-gabled lodge of stone and timber with its
 ## lawns, and an avenue of pines.
-static func _ahwahnee(im: Image, top: int, pal: Dictionary, night: bool, rng: RandomNumberGenerator) -> void:
+static func _ahwahnee(im: Image, top: int, pal: Dictionary, night: bool, _rng: RandomNumberGenerator, ox := 0) -> void:
 	var lawn := _lit(Color("84b04a"), pal, 0.3, 0.12)
 	var roof := _lit(Color("86694b"), pal, 0.2, 0.1)
 	var roof_lit := _lit(Color("92693d"), pal, 0.25, 0.1)
 	var stone := _lit(Color("b0925f"), pal, 0.25, 0.1)
 	var stone_dk := _lit(Color("5e4a38"), pal, 0.12, 0.08)
 	var win := Color("f1cf6a") if night else _lit(Color("235679"), pal, 0.1, 0.1)
-	var x := 306
+	var x := 306 + ox
 	var y := top + 50
 	_ell(im, x + 40, y + 12, 70, 9, lawn)
 	_ell(im, x + 36, y + 11, 48, 5, lawn.lightened(0.1))
@@ -1638,10 +1583,10 @@ static func _ahwahnee(im: Image, top: int, pal: Dictionary, night: bool, rng: Ra
 
 ## El Cap Meadow: the long road with a line of tiny cars pulled over, and
 ## the boardwalk with little people looking up.
-static func _el_cap_meadow(im: Image, top: int, pal: Dictionary, rng: RandomNumberGenerator) -> void:
+static func _el_cap_meadow(im: Image, top: int, pal: Dictionary, rng: RandomNumberGenerator, ox := 0) -> void:
 	var cols := [Color("b3362b"), Color("e4ddcc"), Color("6f5aa6"), Color("47464d"), Color("d8a63b"), Color("5c8f3c")]
 	var glass := _lit(Color("235679"), pal, 0.1, 0.08)
-	for x in range(10, 470, 1):
+	for x in range(10, 470 + ox):
 		var y := top + 48 + int(sin(x * 0.015 + 0.5) * 6.0)
 		if x % 24 == 5:
 			var cc := _lit(cols[(x / 24) % cols.size()], pal, 0.2, 0.08)
@@ -1651,11 +1596,11 @@ static func _el_cap_meadow(im: Image, top: int, pal: Dictionary, rng: RandomNumb
 			_px(im, x, y, _lit(Color("2a1b14"), pal, 0.05, 0.05))
 	# The boardwalk and the people on it.
 	var wood := _lit(Color("b0925f"), pal, 0.25, 0.1)
-	for x in range(180, 360):
+	for x in range(180 + ox, 360 + ox):
 		var y2 := top + 76 + int(sin(x * 0.04) * 3.0)
 		_px(im, x, y2, wood)
 	for i in 12:
-		var x2 := 190 + i * 14 + rng.randi_range(-3, 3)
+		var x2 := 190 + ox + i * 14 + rng.randi_range(-3, 3)
 		var y3 := top + 75 + int(sin(x2 * 0.04) * 3.0)
 		_px(im, x2, y3 - 1, _lit(cols[i % cols.size()], pal, 0.2, 0.08))
 		_px(im, x2, y3 - 2, _lit(Color("d6bd88"), pal, 0.2, 0.08))

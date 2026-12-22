@@ -506,7 +506,7 @@ func _on_event(e: Dictionary) -> void:
 			_cheer(1.2)
 			_say("trick", e.name)
 		"trick_fail":
-			_popup("Bailed the %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)
+			_popup("Bailed the %s" % str(e.name).to_lower(), UI.CREAM_SOFT, _feel.to_screen(at), false)
 			_streak = 0
 		"milestone":
 			if int(e.quarter) == 2:
@@ -550,7 +550,7 @@ func _on_event(e: Dictionary) -> void:
 			_popup("Big air! +%d" % int(e.points), UI.GOLD, _feel.to_screen(at), false)
 			_score_pulse = 1.0
 		"too_low":
-			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)
+			_popup("Too low for a %s" % str(e.name).to_lower(), UI.CREAM_SOFT, _feel.to_screen(at), false)
 
 
 ## The far tree: the line's walked. Scores it, and the first time on the

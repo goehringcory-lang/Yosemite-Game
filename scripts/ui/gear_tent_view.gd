@@ -358,7 +358,7 @@ func _draw_view() -> void:
 	# the title, and how much of the rack you've found
 	var found := collected()
 	ClimbUI.panel(ci, Rect2(6, 4, 92, 20))
-	ClimbUI.ink(ci, Vector2(14, 18), "Gear tent", ClimbUI.GOLD, 12)
+	ClimbUI.ink(ci, Vector2(14, 18), "Gear tent", UiInk.HEADING, 12)
 	var count_text := "Collected %d of %d" % [found.x, found.y]
 	var cw := ClimbUI.text_width(count_text, 9) + 14
 	ClimbUI.panel(ci, Rect2(TARP.end.x - cw, 6, cw, 17))
@@ -460,12 +460,12 @@ func _draw_side(ci: CanvasItem) -> void:
 	var x := r.position.x + 7
 	var w := r.size.x - 14
 	var y := r.position.y + 14
-	ClimbUI.ink(ci, Vector2(x, y), "Your gear bag", ClimbUI.GOLD, 10)
+	ClimbUI.ink(ci, Vector2(x, y), "Your gear bag", UiInk.HEADING, 10)
 	y += 6
 	var used := Gear.bag_used()
 	var room := Gear.bag_room()
 	ClimbUI.bar(ci, Rect2(x, y, w, 6), clampf(float(used) / maxf(1.0, room), 0.0, 1.0),
-		ClimbUI.WARN if used >= room else ClimbUI.GOOD, ClimbUI.GOOD_DARK)
+		ClimbUI.WARN if used >= room else ClimbUI.GOOD)
 	y += 16
 	ClimbUI.ink(ci, Vector2(x, y), "%d of %d filled" % [used, room], ClimbUI.INK_SOFT, 9)
 	y += 8
@@ -482,7 +482,7 @@ func _draw_side(ci: CanvasItem) -> void:
 	var gear := Gear.get_gear(id)
 	var mine := Gear.count(id) > 0
 	for line in ClimbUI.wrap_lines(gear.display_name, w, 10):
-		ClimbUI.ink(ci, Vector2(x, y), line, ClimbUI.CREAM, 10)
+		ClimbUI.ink(ci, Vector2(x, y), line, ClimbUI.INK, 10)
 		y += 12
 	if not mine:
 		y += 2
@@ -496,7 +496,7 @@ func _draw_side(ci: CanvasItem) -> void:
 	var bulk := Gear.bulk(id)
 	facts.append("Adds %d room" % Gear.HAUL_BAG_ROOM if id == "haul_bag" else ("Takes no room" if bulk == 0 else "Takes %d room%s" % [bulk, " each" if Gear.count(id) > 1 else ""]))
 	for line in facts:
-		ClimbUI.ink(ci, Vector2(x, y), line, ClimbUI.GOOD_DARK if line.begins_with("In your") else ClimbUI.INK_SOFT, 9)
+		ClimbUI.ink(ci, Vector2(x, y), line, ClimbUI.GOOD_INK if line.begins_with("In your") else ClimbUI.INK_SOFT, 9)
 		y += 11
 	y += 3
 	for line in ClimbUI.wrap_lines(gear.description, w, 9):
@@ -529,7 +529,7 @@ func _draw_hints(ci: CanvasItem) -> void:
 	var w := ClimbUI.keys_width(text, 9) + 16
 	var r := Rect2((SCREEN.x - w) / 2.0, SCREEN.y - 21, w, 17)
 	ClimbUI.panel(ci, r)
-	var col := ClimbUI.GOLD if _note_time > 0.0 else ClimbUI.INK
+	var col := UiInk.HEADING if _note_time > 0.0 else ClimbUI.INK
 	ClimbUI.keys(ci, Vector2(r.position.x + 8, r.position.y + 12), text, col, 9)
 
 
@@ -539,13 +539,13 @@ func _draw_list(ci: CanvasItem) -> void:
 	var top := clampi(list_cursor - LIST_SHOWN + 1, 0, maxi(0, list.size() - LIST_SHOWN))
 	var r := Rect2(90, 40, 300, 30 + shown * 14)
 	ClimbUI.panel(ci, r)
-	ClimbUI.ink(ci, r.position + Vector2(10, 16), "Pack for which climb?", ClimbUI.GOLD, 10)
+	ClimbUI.ink(ci, r.position + Vector2(10, 16), "Pack for which climb?", UiInk.HEADING, 10)
 	for k in shown:
 		var i := top + k
 		var y := r.position.y + 32 + k * 14
 		if i == list_cursor:
 			ci.draw_rect(Rect2(r.position.x + 6, y - 10, r.size.x - 12, 13), Color(1, 0.85, 0.5, 0.18))
-		ClimbUI.ink(ci, Vector2(r.position.x + 12, y), str(list[i].label), ClimbUI.CREAM if i == list_cursor else ClimbUI.INK_SOFT, 9, r.size.x - 24)
+		ClimbUI.ink(ci, Vector2(r.position.x + 12, y), str(list[i].label), ClimbUI.INK if i == list_cursor else ClimbUI.INK_SOFT, 9, r.size.x - 24)
 	if list.has(list[list_cursor]) and list[list_cursor].has("route"):
 		var route: RouteData = list[list_cursor].route
 		var note_r := Rect2(r.position.x, r.end.y + 4, r.size.x, 18)

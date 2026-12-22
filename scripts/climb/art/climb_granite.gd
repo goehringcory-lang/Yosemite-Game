@@ -8,8 +8,7 @@ extends RefCounted
 ##
 ## The light comes from the upper left, as everywhere on the climbing screen:
 ## an edge facing left and up catches it, an edge facing right throws a
-## shadow to the right. Colors are worked in freely here; the finished wall
-## is quantized to its granite ramp afterwards (ClimbHiRes.quantize).
+## shadow to the right. Colors are worked in freely here.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
 

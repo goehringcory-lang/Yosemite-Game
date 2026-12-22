@@ -103,9 +103,15 @@ The route card lists the forecast (`WallWeather.forecast`) beside the pitches, t
 
 ## The 32px finish
 
-The painters in `scripts/climb/art/` draw on the 480 x 270 menu grid. `ClimbHiRes` doubles each picture on its way to the screen (Scale2x, in bands on the worker threads), and the wall gets its granite back at full resolution: dark flecks and light specks per formation (`ClimbHiRes.GRAIN`: El Capitan's salt and pepper, smooth polished slab, Cathedral Peak's weathering crystals, glints in the ice) and, on a wet day, darker rock with water streaks. The textures report their menu-grid size (`ImageTexture.set_size_override`), so layout and drawing code is unchanged while each texel is one screen pixel. The rope, the climber's sway, rain, drips and other small effects are placed on half-pixel steps, which are screen pixels.
+Everything on the climbing screen is painted one pixel to one pixel of the 960 x 540 view, the grain of the world outside (`docs/ART32.md`). Layout stays on the 480 x 270 menu grid: a full-size picture becomes a texture that reports half its size (`MiniArt.texture`), and half a unit (`MiniArt.PX`) is one screen pixel.
 
-The wall is finished in its granite's own ramp (`ClimbRock.colors(...).ramp`, `RAMP_STEPS` tones from the seam color to a warm cream): `ClimbHiRes.quantize` moves every stone pixel onto it (the two tones either side of its lightness, ordered-dithered in the wall's own pixels and only across the middle of each step), and the screen's palette snap passes those exact colors through (its `keep` list), so the rock never lands on the house palette's few greys and tans. `lit_luma.gdshader` keeps it there: on High the sun moves stone up and down the ramp rather than off it, and on both settings it carves fine relief (`micro`) at the doubled grid. Pixels with alpha `ClimbRock.CRISP_ALPHA` (everything `_paint_holds` drew) and `POLISH_ALPHA` (glacier polish) get no fine grain. The big forms (facets, sheets, arches, streaks, polish, ledge shadows) are in `ClimbGranite`.
+- **The wall:** `ClimbWall` paints each pitch (and `paint_roof` the roofs) in tone numbers, a byte a pixel, and turns them into colours at the end. The tones are the granite's own ramp (`ClimbRock.colors(...).ramp`, `RAMP_STEPS` of them), plus the same ramp stained peach, plus lichen, moss, chalk and bolts. Every formation has its own face in `FACES`. A new mark on the rock is a `shift` (so many tones lighter or darker) or a `put`.
+- **The view:** `ClimbVista` paints the sky, the far walls (`ClimbLandscape`'s landmarks at twice the size) and the floor (`VistaArt.floor`), in the season's colours, and the park's own trees round the foot of the climb.
+- **The ground and the top:** `ClimbGround` stands the park's sprites (trees, plants, tents, boulders, tourists on Glacier Point) at the foot of each route and on its summit. `GROUNDS` and `TOPS` list them, "name x y".
+- **People and gear:** `ClimberHD`, `ClimbPartner` and `ClimbGearArt`, in the colours of the people outside (`PersonPass.RAMPS`).
+- **Panels and gauges:** `ClimbUI` and `ClimbHud`, on `MiniArt`'s cream paper and oak (`UiInk` for words on paper, `ClimbUI.CREAM` for words over the rock).
+
+On High graphics the sun moves the stone up and down its ramp (`lit_luma.gdshader`) and the headlamp lights it after dark. `tools/shots/climb_wall_sheet.tscn` saves walls by themselves (`SCENES=1` with the ground and top).
 
 ## Boulder problems
 
@@ -168,8 +174,7 @@ Rappel and descent scenes (the profiles record each descent), save-in-the-middle
 
 ## Showpiece look pass (2026-12-05)
 
-- **The valley falls away.** On the climbing screen `ClimbLandscape.build(..., climb = true, feet)` sinks the ridges 14/32/58 px over the view height, keeps the floor's far edge on the near ridge's foot and draws the floor up to 35% taller high up (`layer_rect`), adds a band of dark conifers at the far cliffs' foot, thins the floor's treetops to a stipple above ~1,200 ft, and adds a "foreground" layer of tall pines at eye level that sinks out of sight a few hundred feet up (the route card and summit skip it).
-- **The vista keeps its colours.** `palette_snap` now keeps up to 128 colours: the wall ramp, the sky bands and the landscape's commonest tones (`ClimbLandscape.main_colors`), passed through the night/storm/glare washes (`ClimbMinigame._washes`) so they still match.
-- **Rock:** belay ledges are broken shelves that wander and stop short of the edge; the wall's right edge is a stepped arete, lit by the morning sun and shaded after noon; the fine grain is calmer (`WALL_MICRO`).
+- **The valley falls away.** The ridges sink 14/32/58 units over the view height (`ClimbLandscape.CLIMB_SINKS`) and the floor with the nearest of them; the trees you start among are a "foreground" layer that sinks out of sight a few hundred feet up (the route card's picture and the summit skip it).
+- **Rock:** belay ledges are broken shelves that wander and stop short of the edge; the wall's right edge is a stepped arete, lit by the morning sun and shaded after noon.
 - **Light on the climber:** `ClimberHD.rim_light` puts a rim on the sun's side (cream by day, warm at golden hour, moon-blue at night, with a moonlit cast); the cast shadow is thrown away from the sun (`_sun_on_you`). Dawn (6:00) is blue to peach, not a starry night.
-- Tool: `tools/shots/climb_vista.tscn` saves the vista at several heights and hours (VISTA_ROUTES/HOURS/FEET).
+- Tool: `tools/shots/climb_vista.tscn` saves the vista at several heights and hours (VISTA_ROUTES/HOURS).

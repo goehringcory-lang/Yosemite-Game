@@ -19,7 +19,7 @@ func _ready() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 480, 270), Color("5a7a9a"))
 	var x := 8.0
-	for id in ClimbUI.ICONS:
+	for id: String in ["cam:0", "cam:1", "quickdraw", "climbing_shoes", "approach_shoes", "chalk_bag", "rope", "harness", "belay_device", "aiders", "ascenders", "haul_bag", "portaledge", "ice_axe", "crampons", "food", "pin", "star"]:
 		ClimbUI.slot(self, Vector2(x, 8), id, 3)
 		x += 22
 		if x > 440:
@@ -31,6 +31,6 @@ func _draw() -> void:
 	ClimbUI.text(self, Vector2(170, 70), "Crimp it. Hold for the lip.", ClimbUI.GOLD, 10)
 	ClimbUI.energy_bar(self, Rect2(440, 150, 10, 80), 0.7, false, 0.0)
 	ClimbUI.energy_bar(self, Rect2(460, 150, 10, 80), 0.2, true, 0.0)
-	ClimbUI.bar(self, Rect2(10, 120, 100, 6), 0.6, ClimbUI.GOOD, ClimbUI.GOOD_DARK)
+	ClimbUI.bar(self, Rect2(10, 120, 100, 6), 0.6, ClimbUI.GOOD)
 	for s in [8, 10, 12, 16]:
 		ClimbUI.text(self, Vector2(170, 100 + (s - 8) * 4 + 0), "Pitch 2/5 Stamina 68 Gear: 3 cams (size %d)" % s, ClimbUI.CREAM, s)
