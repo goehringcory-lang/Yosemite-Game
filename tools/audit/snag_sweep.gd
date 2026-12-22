@@ -25,6 +25,9 @@ const TALL := {"tree_": 40.0, "rock_": 28.0, "boulder": 24.0, "log_": 14.0}
 
 ## Boulders painted into the ground art, solid on purpose ("area:x,y").
 const PAINTED: Array[String] = ["gaylor_lakes:1264,368"]
+## Trees drawn with a way through the foot: the middle is open on purpose and
+## the collision is on the two legs.
+const OPEN_FOOT: Array[String] = ["tree_clothespin.png"]
 
 var body := Rect2()
 var mask := 1
@@ -114,7 +117,7 @@ func _walk_through(region: Region) -> void:
 		for word: String in TALL:
 			if file.begins_with(word):
 				need = TALL[word]
-		if need == 0.0 or rect.size.y < need or rect.size.x < 12.0:
+		if need == 0.0 or file in OPEN_FOOT or rect.size.y < need or rect.size.x < 12.0:
 			continue
 		_checked += 1
 		# the foot: where the picture meets the ground, mid width
