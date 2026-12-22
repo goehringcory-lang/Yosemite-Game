@@ -1,6 +1,7 @@
 {
 	"route": "lyell_glacier",
 	"rock": "ice",
+	"character": "An alpine morning. Kick steps fast, cross the snow bridges in as few moves as you can, and be off before the sun softens everything.",
 	"pitches": [
 		{
 			"name": "Moraine and Snowfield",
@@ -17,7 +18,9 @@
 				{
 					"kind": "sun",
 					"rect": [0, 0, 8, 18],
-					"data": {"what": "softens in the afternoon"}
+					"data": {
+						"what": "softens in the afternoon"
+					}
 				}
 			]
 		},
@@ -36,11 +39,19 @@
 				{
 					"kind": "sun",
 					"rect": [0, 0, 8, 18],
-					"data": {"what": "slush after noon"}
+					"data": {
+						"what": "slush after noon"
+					}
 				}
 			],
 			"cruxes": [
-				{"id": "cups", "name": "Sun cups", "from": 9.0, "to": 10.6, "sequence": ["rh", "lh", "rh"]}
+				{
+					"id": "cups",
+					"name": "Sun cups",
+					"from": 9.0,
+					"to": 10.6,
+					"sequence": ["rh", "lh", "rh"]
+				}
 			]
 		},
 		{
@@ -50,26 +61,38 @@
 			"height": 16,
 			"width": 8,
 			"angle": -30,
-			"line": [[4.0, 0.0], [3.0, 6.0], [5.0, 11.0], [4.0, 16.0]],
+			"line": [[4, 0], [3.4, 6.4], [3.6, 8.2], [4.9, 11.2], [4.6, 13], [4, 16]],
 			"belay": "ledge",
 			"unprotected": true,
-			"beta": "Blue ice and crevasses. Cross the snow bridges one at a time while your partner holds the rope tight.",
+			"beta": "Blue ice and two crevasses. A snow bridge only bears so many moves, so cross in long steps and never rest on one. After noon they're weaker.",
 			"zones": [
 				{
-					"kind": "loose",
-					"rect": [1.0, 7.0, 6.0, 1.2],
-					"data": {"what": "crevasse"}
+					"kind": "sun",
+					"rect": [0, 0, 8, 16],
+					"data": {
+						"what": "slush after noon"
+					}
 				}
 			],
 			"cruxes": [
 				{
 					"id": "bridge",
-					"name": "Crevasse bridge",
-					"from": 7.0,
-					"to": 8.6,
-					"sequence": ["lh", "rh", "rh"],
-					"hip": "high_step",
-					"read": "Spread your weight. Plant the axe beyond the bridge before you step onto it."
+					"name": "The first snow bridge",
+					"from": 6.8,
+					"to": 8.0,
+					"sequence": ["lh", "rh"],
+					"read": "Long reaches, no stopping. The bridge bears about four moves in the morning and fewer once the sun's been on it."
+				}
+			],
+			"bridge": [
+				{"from": 6.6, "to": 8.0, "bears": 4, "bx0": 2.2, "bx1": 4.8},
+				{"from": 11.4, "to": 12.8, "bears": 4, "bx0": 3.6, "bx1": 6.0}
+			],
+			"moments": [
+				{
+					"y": 5.0,
+					"name": "The crevasse field",
+					"say": "The blue goes down farther than you can see. Shake out here, on solid ice, then cross in one go."
 				}
 			]
 		},
@@ -83,27 +106,28 @@
 			"line": [[4.0, 0.0], [3.7, 7.0], [4.0, 14]],
 			"belay": "top",
 			"unprotected": true,
-			"beta": "The gap where the glacier pulls away from the mountain. Step across it, then scramble the rock to the ridge.",
+			"beta": "The gap where the glacier pulls away from the mountain. One last bridge over it, then broken rock to the ridge: pull straight down on the loose blocks.",
 			"sections": [
 				{"from": 10.0, "to": 14.0, "style": "face"}
 			],
-			"zones": [
-				{
-					"kind": "loose",
-					"rect": [1.0, 6.5, 6.0, 1.0],
-					"data": {"what": "bergschrund"}
-				}
-			],
+			"zones": [],
 			"cruxes": [
 				{
 					"id": "schrund",
 					"name": "The bergschrund",
-					"from": 6.4,
-					"to": 8.0,
-					"sequence": ["rh", "rh", "lh"],
-					"hip": "lunge",
+					"from": 6.2,
+					"to": 7.4,
+					"sequence": ["rh", "lh"],
+					"hip": "high_step",
 					"read": "Axe in high on the far lip first, then step across: don't jump."
 				}
+			],
+			"bridge": [
+				{"from": 6.0, "to": 7.4, "bears": 4, "bx0": 2.6, "bx1": 4.9}
+			],
+			"loose": [
+				{"y": 10.9, "x": 3.3},
+				{"y": 12.2, "x": 4.6}
 			]
 		}
 	]

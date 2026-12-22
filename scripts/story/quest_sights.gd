@@ -103,6 +103,29 @@ const SIGHTS: Array[Dictionary] = [
 	{"event": "saw_tenaya_erratics", "closure": "tioga_road", "quest": "matthes_tenaya_polish", "region": "tenaya_lake", "node": "ErraticsSign", "round": "tenaya_polish_round",
 		"name": "Tenaya erratics",
 		"note": "Foreign boulders perch square on bare granite slabs above the lake, set down cleanly when the ice finally retreated."},
+	# What the Melt Brings (François Matthes, the spring after the snow course).
+	{"event": "melt_happy_isles", "quest": "matthes_snowmelt", "region": "happy_isles", "node": "HappyIslesSign", "round": "melt_round",
+		"name": "Happy Isles",
+		"note": "At Happy Isles the Merced comes down brown and loud, carrying sticks, and the spray wets the sign."},
+	{"event": "melt_mirror_lake", "quest": "matthes_snowmelt", "region": "mirror_lake", "node": "MirrorLakeSign", "round": "melt_round",
+		"name": "Mirror Lake",
+		"note": "Mirror Lake is full to the grass, and Half Dome sits in it upside down."},
+	{"event": "melt_el_capitan", "quest": "matthes_snowmelt", "region": "el_capitan_meadow", "node": "MercedSign", "round": "melt_round",
+		"name": "El Capitan Meadow",
+		"note": "By El Capitan Meadow the river is over its low bank and into the sedge, cold enough to ache."},
+	# The Long Glide to Ostrander (Marit Solberg).
+	{"event": "saw_ostrander_hut", "quest": "solberg_ostrander_tour", "region": "ostrander_lake", "node": "OstranderHut",
+		"note": "The Ostrander Ski Hut, squared stone under a steep roof, with the lake a white flat below Horse Ridge. Tell Marit Solberg."},
+	# The Volunteer's First Walk (Galen Clark).
+	{"event": "walk_mist_trail", "quest": "clark_first_walk", "region": "happy_isles", "node": "MistTrailSign", "round": "first_walk_round",
+		"name": "Mist Trail",
+		"note": "Your volunteer tries the bottom step with one boot, then the other. It doesn't rock. You don't say who set it."},
+	{"event": "walk_cooks_meadow", "quest": "clark_first_walk", "region": "yosemite_village", "node": "CooksMeadowSign", "round": "first_walk_round",
+		"name": "Cook's Meadow",
+		"note": "You show them where the old shortcut ran. They can't find it, which is the point."},
+	{"event": "walk_homestead", "quest": "clark_first_walk", "region": "lamon_homestead", "node": "LamonHomesteadSign", "round": "first_walk_round",
+		"name": "the homestead",
+		"note": "At the homestead you tell them about Lamon's orchard, and that somebody has to keep grafting it."},
 ]
 ## A round of sights seen in any order: its ability, and what the HUD adds
 ## when the last one is seen.
@@ -114,6 +137,8 @@ const ROUNDS := {
 	"high_lakes_round": "That's all four lakes and a night out. Tell Greg what was rising.",
 	"north_rim_round": "That's all three rim points. Tell Dick Leonard what you saw.",
 	"tenaya_polish_round": "That's the canyon and the lake. Tell François Matthes how the polish reads.",
+	"melt_round": "That's all three waters. Tell François Matthes what the melt is doing.",
+	"first_walk_round": "That's the walk. Tell Galen Clark how your volunteer did.",
 }
 ## How near the node you stand for the sight to count, in pixels.
 const REACH := 112.0

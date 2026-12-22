@@ -382,25 +382,31 @@ static func woods_for(feet: int) -> Array:
 	return [TREES, BRUSH]
 
 
-## The sky painted along the top of [param region]'s cliff wall painting (a
-## Sprite2D named "...Wall" drawn from its top-left corner), with the
-## region's map at [param bounds]: Rect2s in the same coordinates as bounds,
-## from the map's top edge down as far as the sky goes. Empty if its top
-## isn't sky.
-static func skies_of(region: Region, bounds: Rect2) -> Array[Rect2]:
+## data/park/wall_skies.json (tools/seams/wall_skies.py): painting -> its sky's
+## depth, in runs of columns.
+static func wall_skies() -> Dictionary:
 	if _wall_skies == null:
 		_wall_skies = {}
 		if FileAccess.file_exists(SKIES_PATH):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(SKIES_PATH))
 			if parsed is Dictionary:
 				_wall_skies = parsed
+	return _wall_skies
+
+
+## The sky painted along the top of [param region]'s cliff wall painting (a
+## Sprite2D named "...Wall" drawn from its top-left corner), with the
+## region's map at [param bounds]: Rect2s in the same coordinates as bounds,
+## from the map's top edge down as far as the sky goes. Empty if its top
+## isn't sky.
+static func skies_of(region: Region, bounds: Rect2) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	var shift := bounds.position - region.get_bounds().position
 	for child in region.get_children():
 		var wall := child as Sprite2D
 		if wall == null or wall.texture == null or wall.centered or not String(wall.name).ends_with("Wall") or wall.position.y > 0.5:
 			continue
-		for span: Array in _wall_skies.get(art_path(wall.texture), []):
+		for span: Array in wall_skies().get(art_path(wall.texture), []):
 			var x0: float = maxf(wall.position.x + float(span[0]) * wall.scale.x + shift.x, bounds.position.x)
 			var x1: float = minf(wall.position.x + float(span[1]) * wall.scale.x + shift.x, bounds.end.x)
 			var depth: float = (float(span[2]) * wall.scale.y + wall.position.y + shift.y) - bounds.position.y

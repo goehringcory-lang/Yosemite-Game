@@ -9,7 +9,7 @@ const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const SCREEN := Vector2(480, 270)
 const WALL_W := 330
 
-const PLAYER_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "6a8a4a", "bottom": "3a4466"}
+const PLAYER_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
 
 const GLOW_RADIUS := 150
 

@@ -1,6 +1,7 @@
 {
 	"route": "glacier_point_apron",
 	"rock": "apron",
+	"character": "Islands of crack in a sea of friction. Plug the crack while you've got it, then tiptoe across the blank.",
 	"pitches": [
 		{
 			"name": "The Grack",
@@ -19,6 +20,13 @@
 					"points": [[4.3, 1.0], [4.24, 4.6], [4.18, 8.2], [4.12, 11.8], [4.06, 15.4], [4.0, 19.0]],
 					"widths": [3.5, 4.5, 3.75, 5.0, 4.0, 4.5]
 				}
+			],
+			"moments": [
+				{
+					"y": 7,
+					"name": "The Grack",
+					"say": "One long, perfect crack up the bottom of the Apron. Thousands of people have learned to lead right here."
+				}
 			]
 		},
 		{
@@ -26,39 +34,39 @@
 			"style": "slab",
 			"diff": 2,
 			"height": 18,
-			"width": 8,
+			"width": 9,
 			"angle": -20,
-			"line": [[4.0, 0.0], [3.4, 9.0], [4.0, 18]],
+			"line": [[4.2, 0], [4.2, 4.5], [3.2, 6.8], [3.2, 9], [5.2, 11.4], [5.2, 13.5], [3.6, 15.4], [4, 18]],
 			"belay": "ledge",
 			"runout": 4.5,
-			"beta": "Blank friction between short cracks. Pick your seams: each takes one small piece, then it's smearing again.",
+			"beta": "Four short cracks with blank friction between them, like islands. Put your best piece in at the top of each one, then pad across to the next.",
 			"cracks": [
 				{
 					"id": "s0",
 					"kind": "finger",
-					"points": [[4.5, 1.5], [4.5, 3.0], [4.5, 4.5]],
-					"widths": [1.5, 2.5, 2.0],
+					"points": [[4.5, 1.2], [4.5, 2.85], [4.5, 4.5]],
+					"widths": [1.5, 2.5, 2],
 					"constrictions": [1]
 				},
 				{
 					"id": "s1",
 					"kind": "finger",
-					"points": [[3.2, 6.5], [3.2, 7.75], [3.2, 9.0]],
-					"widths": [1.0, 1.75, 1.5],
+					"points": [[3.45, 6.6], [3.45, 7.8], [3.45, 9]],
+					"widths": [1, 1.75, 1.5],
 					"constrictions": [1]
 				},
 				{
 					"id": "s2",
-					"kind": "seam",
-					"points": [[4.4, 11.0], [4.4, 12.25], [4.4, 13.5]],
-					"widths": [0.5, 1.0, 0.75],
+					"kind": "finger",
+					"points": [[5.45, 11.4], [5.45, 12.5], [5.45, 13.5]],
+					"widths": [1.25, 2, 1.5],
 					"constrictions": [1]
 				},
 				{
 					"id": "s3",
 					"kind": "finger",
-					"points": [[3.6, 15.0], [3.6, 16.0], [3.6, 17.0]],
-					"widths": [2.0, 3.0, 2.5],
+					"points": [[3.85, 15.2], [3.85, 16.2], [3.85, 17.2]],
+					"widths": [2, 3, 2.5],
 					"constrictions": [1]
 				}
 			],
@@ -66,12 +74,17 @@
 				{
 					"id": "smears",
 					"name": "Thin smears",
-					"from": 9.6,
-					"to": 11.2,
-					"sequence": ["lh", "rh", "rh"],
+					"from": 9.4,
+					"to": 11.0,
+					"sequence": ["rh", "lh", "rh"],
 					"hip": "smear",
-					"read": "No holds worth the name. Keep your heels low and your hips back so the soles stick; the right hand walks up the ripples."
+					"read": "No holds worth the name. Stand tall, heels low, and take the smallest steps you can stand to."
 				}
+			],
+			"friction": [
+				{"from": 4.7, "to": 6.4, "grip": 0.65},
+				{"from": 9.2, "to": 11.2, "grip": 0.6},
+				{"from": 13.7, "to": 15.0, "grip": 0.65}
 			]
 		},
 		{

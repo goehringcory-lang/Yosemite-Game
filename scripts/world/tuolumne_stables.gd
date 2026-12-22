@@ -6,7 +6,7 @@ extends Node2D
 ## boards under a galvanized roof, a pole corral with a few mules in it, a
 ## hitch rail by the barn. Its origin is the barn's foot; the corral lies to
 ## the east and the packers load in front (PackTrains.STABLES_SPOT).
-## Art: tools/npcgen/pack_string_art.gd.
+## Art: tools/npcgen/stables_art.gd, tools/wildlife/animals.
 
 const B := "res://assets/sprites/buildings/"
 const BARN := Vector2(0, 0)
@@ -19,6 +19,9 @@ const LOADS := Vector2(78, 34)
 ## Bare mules resting in the corral: where, which coat (a frame of
 ## pack_string.png's bare row) and which way.
 const PENNED := [[Vector2(40, 44), 0, false], [Vector2(92, 58), 3, true], [Vector2(118, 76), 4, false]]
+
+var _penned: Array[Sprite2D] = []
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -37,11 +40,19 @@ func _ready() -> void:
 		var mule := Sprite2D.new()
 		mule.texture = MuleString.ART
 		mule.region_enabled = true
-		mule.region_rect = Rect2(int(pen[1]) * MuleString.MULE_SIZE.x, MuleString.BARE_ROW * MuleString.MULE_SIZE.y, MuleString.MULE_SIZE.x, MuleString.MULE_SIZE.y)
+		mule.region_rect = MuleString.bare_cell(pen[1], false)
 		mule.offset = Vector2(0, -MuleString.MULE_SIZE.y / 2.0 + 2.0)
 		mule.flip_h = pen[2]
 		mule.position = CORRAL + Vector2(-72, -80) + pen[0]
 		add_child(mule)
+		_penned.append(mule)
+
+
+## Each flicks an ear and swishes its tail now and then, in its own time.
+func _process(delta: float) -> void:
+	_clock += delta
+	for i in _penned.size():
+		_penned[i].region_rect = MuleString.bare_cell(PENNED[i][1], MuleString.stirring(_clock, i))
 
 
 ## A sprite with its foot at [param at] (drawn up from there by

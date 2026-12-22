@@ -29,6 +29,7 @@ func _ready() -> void:
 	_play_fall()
 	_play_winter()
 	_play_the_year()
+	_play_it_again()
 	_check_save()
 	await _check_dressing()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -250,17 +251,48 @@ func _play_winter() -> void:
 func _play_the_year() -> void:
 	new_game(GameClock.Season.SUMMER)
 	finish_the_story()
-	QuestLog.completed.append_array(["anderson_mist_steps", "enid_cooks_meadow", "clark_grove_fire"])
+	for id: String in ["anderson_mist_steps", "enid_cooks_meadow", "clark_grove_fire"]:
+		QuestLog.completed.append(id)
+		QuestLog.done_year[id] = GameClock.year
 	var hint: Dictionary = QuestLog.guardian_objective()
 	check(hint.quest.id == "hodges_bear_boxes" and "Come winter" in hint.objective, "between arcs, the journal says whose work is next (%s)" % hint.objective)
 	QuestLog.completed.append("hodges_bear_boxes")
+	QuestLog.done_year["hodges_bear_boxes"] = GameClock.year
 	QuestLog.talk_to("galen_clark")
 	check(QuestLog.active.has(QuestLog.GUARDIAN_YEAR_QUEST), "with a year's work done, Clark has a last word")
 	var lines: Array[Dictionary] = QuestLog.talk_to("galen_clark")
 	check(QuestLog.is_completed(QuestLog.GUARDIAN_YEAR_QUEST) and QuestLog.is_unlocked("guardian_year"), "and the Guardian's Year is done")
 	check(said(lines, "None of it stays done"), "the work never stays done")
 	check(RegisterPages.written().any(func(p: Dictionary) -> bool: return p.by == "The Guardian (you)"), "your own page goes in the Register")
-	check(QuestLog.guardian_objective().is_empty(), "and nothing is left on the year's list")
+	hint = QuestLog.guardian_objective()
+	check(hint.quest.yearly and "Come " in hint.objective, "and the list turns to next year's work (%s)" % hint.objective)
+
+
+## Yearly work comes round the next year, starts fresh, and never holds up
+## a new story.
+func _play_it_again() -> void:
+	new_game(GameClock.Season.SPRING)
+	finish_the_story()
+	for quest: QuestData in QuestLog.QUESTS:
+		if quest.guardian_line:
+			QuestLog.completed.append(quest.id)
+			QuestLog.done_year[quest.id] = GameClock.year
+	var quest := QuestLog.get_quest("anderson_mist_steps")
+	do_all("mist_steps")
+	check(not QuestLog.comes_round(quest) and QuestLog.available_from("george_anderson") != quest, "done this year, it isn't asked again")
+	GameClock.year += 1
+	check(QuestLog.available_from("george_anderson") == quest, "next spring Anderson asks again")
+	var count := QuestLog.completed.size()
+	check(said(QuestLog.talk_to("george_anderson"), "had the steps out again"), "in his words for the second time")
+	check(QuestLog.active.has(quest.id) and not Stewardship.is_done("mist_step_1"), "and the steps are out again")
+	do_all("mist_steps")
+	check(said(QuestLog.talk_to("george_anderson"), "See you next spring"), "he takes the work")
+	check(not QuestLog.active.has(quest.id) and QuestLog.completed.size() == count, "it isn't counted twice")
+	check(not QuestLog.comes_round(quest), "and waits for another year")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(QuestLog.save_data()))
+	QuestLog.start_new_game()
+	QuestLog.load_data(saved)
+	check(int(QuestLog.done_year.get(quest.id, 0)) == GameClock.year, "the year it was done is saved")
 
 
 func _check_save() -> void:

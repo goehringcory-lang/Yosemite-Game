@@ -417,7 +417,7 @@ func _input(event: InputEvent) -> void:
 	match _phase:
 		Phase.INTRO:
 			if interact:
-				if ClimbState.starts_too_late(route, _start_minutes):
+				if ClimbState.starts_too_late(route, _start_minutes, ClimbState.estimate_minutes(route)):
 					return # the card says why
 				skip_intro()
 				_card_age = 0.0
@@ -2086,7 +2086,7 @@ func _update_summit_view() -> void:
 ## where the painted view shows the rock you stand on (not the drop), so
 ## nobody stands in the air. In panorama art pixels: it pans with the view.
 func _summit_stand(frac: float, steps: int) -> Vector2:
-	var tex: Texture2D = load(VistaPicture.DIR + _summit_pic.view_id + "/aux.webp")
+	var tex: Texture2D = load(VistaPicture.DIR + _summit_pic.view_id + "/terrain.webp")
 	var aux := tex.get_image() if tex else null
 	if aux and aux.is_compressed():
 		aux.decompress()

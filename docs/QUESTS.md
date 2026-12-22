@@ -58,6 +58,21 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 
 **Native characters (Tenaya, Maggie Howard, Lucy Telles, Maria Lebrado, Carrie Bethel):** agents may write new dialogue, small talk, heart scenes, story-moment lines and habits for them (Cory, 2026-12-16). Write them like anyone else in the Register: from documented history, in their own era, as living people going about their work, never as spirits or a vanished people. No ceremonies, sacred stories, regalia or sacred objects, and use each nation's preferred spelling. `SmallTalk.AWAITING_REVIEW` still holds all five and keeps their small talk, heart scenes, echoes and cave rumors empty: when you write those lines for someone, take them off that list and update the tests that check it (`data_refs_test`, `friends_test`, `story_tree_test`). Existing lines may be updated where they need it, with the same care.
 
+## After the story
+
+The finale lands in the first fall, so most of the game's later seasons come after it. Two things fill them.
+
+**Stories that open after `lost_guardian`.** Year two's winters and springs have their own: the snow course (`hodges_snow_course`) and the melt it predicts (`matthes_snowmelt`), grafting and picking Lamon's orchard (`lamon_grafting`, `lamon_apple_harvest`), cold-water signs on the Merced (`jo_cold_water`), Ostrander and the black run (`solberg_ostrander_tour`, `fiore_black_run`), a midwinter supper (`degnan_midwinter`) and teaching the next volunteer (`clark_teach_someone`, `clark_first_walk`).
+
+**Yearly work (`QuestData.yearly`).** A finished yearly quest is offered again once a new game year has begun, in its own season: the four Guardian's Year arcs, the spring moonbow, the summer firefall, the fall meadow, the winter horsetail and most of the list above. On a repeat:
+
+- the giver says `again_intro` and `again_outro`, and the reward is `again_items` only;
+- `work` spots are cleared (`Stewardship.forget`), and a step marked `"fresh": true` forgets its `unlocked` event, so the sight has to be seen again;
+- the quest stays in `completed` the whole time (nothing that was opened by it closes), is listed in `active` while it's under way, and never holds up a new story from the same person;
+- `QuestLog.done_year` records the year it was last done, and is saved. A save from before this counts as done in year 1.
+
+New quests are always offered before come-round work (`QuestLog.available_from`).
+
 ## The night sky line
 
 Dara Whitlow's two quests (`dara_star_party`, `dara_dark_sky`) are side stories offered spring to fall. They lean on world systems rather than new step types:

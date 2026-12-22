@@ -1,10 +1,12 @@
 """Drawing kit for the Ahwahnee's rooms, painted natively at 32px.
 
-Everything is drawn straight in the Valley Days palette (tools/art32/palette.py)
-on numpy RGBA canvases. Light is painted the palette way: a pixel never gets a
-new color, it steps up or down a ladder of palette colors (LIGHTER / DARKER),
-with a 4x4 Bayer dither where the step is partial, so soft light reads as
-painted texture instead of banding.
+Everything is drawn in the Valley Days palette (tools/art32/palette.py), and
+the few wood ramps that sit between its browns, on numpy RGBA canvases, in the
+clean style of docs/LOOK_TEST.md (Look Test C): flat planes of color, no dither
+and no speckle. Light moves a pixel up or down a ladder of palette colors
+(LIGHTER / DARKER). It is gathered in a map beside the picture as the room is
+painted and laid on once, at the end, in even thirds of a step, so a pool of
+lamplight reads as a few crisp rings and a worn board as one flat tone.
 """
 from __future__ import annotations
 
@@ -74,7 +76,8 @@ for _n in _NAMES:
     DOWN[_IDX[_n]] = _IDX[_DOWN[_n]]
 PAL = np.array(P.COLORS, dtype=np.uint8)
 
-BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) + 0.5) / 16.0
+# Light is laid on in this many even parts of a palette step.
+LIGHT_PARTS = 3
 
 
 def col(c) -> tuple[int, int, int]:
@@ -93,6 +96,12 @@ def down(c: str, n: int = 1) -> str:
     return c
 
 
+def lerp(a, b, t: float) -> tuple[int, int, int]:
+    """A flat color t of the way from a to b (names or RGB)."""
+    a, b = col(a), col(b)
+    return tuple(int(round(p + (q - p) * t)) for p, q in zip(a, b))
+
+
 def hash2(x: int, y: int, s: int = 0) -> float:
     """Stable noise in [0, 1) for integer coordinates."""
     h = (x * 374761393 + y * 668265263 + s * 2246822519) & 0xFFFFFFFF
@@ -104,12 +113,37 @@ def noise(h: int, w: int, cell: int, seed: int) -> np.ndarray:
     return K32._value_noise(h, w, cell, seed)
 
 
+def step(c, amount: float) -> tuple[int, int, int]:
+    """A color lit (amount > 0) or shaded by amount steps. A palette color
+    moves along its ladder; one between them (a floor's wood, a wall leaned to
+    cream) keeps its own hue: warmer as it is lit, cooler as it falls into shade."""
+    c = np.array(col(c), np.float32)
+    off = ((PAL.astype(np.float32) - c) ** 2).sum(-1)
+    i = int(np.argmin(off))
+    left = abs(amount)
+    if off[i] > 0:
+        if amount > 0:
+            c = c + (np.array([255, 224, 160], np.float32) - c) * (1 - 0.72 ** left)
+        else:
+            c = c * np.array([0.78, 0.74, 0.8], np.float32) ** left
+        return tuple(int(v) for v in np.clip(np.round(c), 0, 255))
+    ladder = UP if amount > 0 else DOWN
+    while left > 1e-6:
+        j = int(ladder[i])
+        c = c + (PAL[j].astype(np.float32) - PAL[i].astype(np.float32)) * min(1.0, left)
+        i = j
+        left -= 1.0
+    return tuple(int(v) for v in np.clip(np.round(c), 0, 255))
+
+
 class Canvas:
     """An RGBA image to paint on, clipped at its edges."""
 
     def __init__(self, w: int, h: int, fill=None):
         self.w, self.h = w, h
         self.a = np.zeros((h, w, 4), dtype=np.uint8)
+        # light gathered by tone(), in ladder steps, laid on by lit()
+        self.d = np.zeros((h, w), dtype=np.float32)
         if fill is not None:
             self.rect(0, 0, w, h, fill)
 
@@ -125,12 +159,14 @@ class Canvas:
         if 0 <= x < self.w and 0 <= y < self.h:
             self.a[y, x, :3] = col(c)
             self.a[y, x, 3] = 255
+            self.d[y, x] = 0.0
 
     def rect(self, x: int, y: int, w: int, h: int, c) -> None:
         x0, y0, x1, y1 = self._clip(x, y, w, h)
         if x1 > x0 and y1 > y0:
             self.a[y0:y1, x0:x1, :3] = col(c)
             self.a[y0:y1, x0:x1, 3] = 255
+            self.d[y0:y1, x0:x1] = 0.0
 
     def hline(self, x: int, y: int, w: int, c) -> None:
         self.rect(x, y, w, 1, c)
@@ -152,6 +188,7 @@ class Canvas:
         m = ((xx + 0.5 - cx) / max(rx, 0.5)) ** 2 + ((yy + 0.5 - cy) / max(ry, 0.5)) ** 2 <= 1.0
         self.a[y0:y1, x0:x1, :3][m] = col(c)
         self.a[y0:y1, x0:x1, 3][m] = 255
+        self.d[y0:y1, x0:x1][m] = 0.0
 
     def poly(self, pts: list[tuple[float, float]], c) -> None:
         xs = [p[0] for p in pts]
@@ -172,6 +209,7 @@ class Canvas:
             inside ^= cond & (xx < xint)
         self.a[y0:y1, x0:x1, :3][inside] = col(c)
         self.a[y0:y1, x0:x1, 3][inside] = 255
+        self.d[y0:y1, x0:x1][inside] = 0.0
 
     def line(self, x0: float, y0: float, x1: float, y1: float, c) -> None:
         n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
@@ -179,23 +217,20 @@ class Canvas:
             t = i / max(1, n - 1)
             self.px(round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), c)
 
-    def dither(self, x: int, y: int, w: int, h: int, a, b, t) -> None:
-        """Fills with color a, and b where the Bayer threshold is under t (a
-        number, or an array the size of the area)."""
-        x0, y0, x1, y1 = self._clip(x, y, w, h)
-        if x1 <= x0 or y1 <= y0:
-            return
-        yy, xx = np.mgrid[y0:y1, x0:x1]
-        thr = BAYER[yy & 3, xx & 3]
-        tt = t if np.isscalar(t) else np.asarray(t)[y0 - int(y):y1 - int(y), x0 - int(x):x1 - int(x)]
-        m = thr < tt
-        area = self.a[y0:y1, x0:x1]
-        area[..., :3] = np.where(m[..., None], np.array(col(b), np.uint8), np.array(col(a), np.uint8))
-        area[..., 3] = 255
+    def mix(self, x: int, y: int, w: int, h: int, a, b, t: float) -> None:
+        """Fills flat with a color t of the way from a to b."""
+        self.rect(x, y, w, h, lerp(a, b, t))
+
+    def tint(self, m: np.ndarray, c, t) -> None:
+        """Leans the color of the pixels in the mask m toward c, by t (a
+        number, or an array the size of the picture)."""
+        t = np.broadcast_to(np.asarray(t, np.float32), m.shape)[m][:, None]
+        rgb = self.a[..., :3][m].astype(np.float32)
+        self.a[..., :3][m] = np.round(rgb + (np.array(col(c), np.float32) - rgb) * t).astype(np.uint8)
 
     def ramp_fill(self, x: int, y: int, w: int, h: int, ramp: list[str], t: np.ndarray) -> None:
         """Fills with a ramp of colors: t (0..1, the area's shape) picks the
-        color, dithered between neighbours."""
+        color, in clean bands."""
         x0, y0, x1, y1 = self._clip(x, y, w, h)
         if x1 <= x0 or y1 <= y0:
             return
@@ -203,15 +238,11 @@ class Canvas:
         if tt.ndim == 0:
             tt = np.full((h, w), float(tt), np.float32)
         tt = tt[y0 - int(y):y1 - int(y), x0 - int(x):x1 - int(x)]
-        yy, xx = np.mgrid[y0:y1, x0:x1]
-        v = np.clip(tt, 0, 1) * (len(ramp) - 1)
-        i = np.floor(v).astype(int)
-        frac = v - i
-        i = np.where(BAYER[yy & 3, xx & 3] < frac, i + 1, i)
-        i = np.clip(i, 0, len(ramp) - 1)
+        i = np.clip(np.floor(np.clip(tt, 0, 1) * (len(ramp) - 1) + 0.5).astype(int), 0, len(ramp) - 1)
         cols = np.array([col(r) for r in ramp], np.uint8)
         self.a[y0:y1, x0:x1, :3] = cols[i]
         self.a[y0:y1, x0:x1, 3] = 255
+        self.d[y0:y1, x0:x1] = 0.0
 
     def blit(self, other: "Canvas", x: int, y: int) -> None:
         x0, y0, x1, y1 = self._clip(x, y, other.w, other.h)
@@ -220,12 +251,13 @@ class Canvas:
         src = other.a[y0 - y:y1 - y, x0 - x:x1 - x]
         m = src[..., 3] >= 128
         self.a[y0:y1, x0:x1][m] = src[m]
+        self.d[y0:y1, x0:x1][m] = other.d[y0 - y:y1 - y, x0 - x:x1 - x][m]
 
     # ------------------------------------------------------------ light
 
     def tone(self, delta: np.ndarray, mask: np.ndarray | None = None, x: int = 0, y: int = 0) -> None:
-        """Steps every pixel up (delta > 0) or down its light ladder, by
-        delta steps, dithered on the fraction. delta covers the area at x, y."""
+        """Lights every pixel (delta > 0) or shades it, by delta steps of its
+        ladder. delta covers the area at x, y; it is laid on by lit()."""
         d = np.asarray(delta, dtype=np.float32)
         h, w = d.shape
         x0, y0, x1, y1 = self._clip(x, y, w, h)
@@ -236,20 +268,22 @@ class Canvas:
         opaque = area[..., 3] >= 128
         if mask is not None:
             opaque &= np.asarray(mask)[y0 - y:y1 - y, x0 - x:x1 - x]
-        yy, xx = np.mgrid[y0:y1, x0:x1]
-        thr = BAYER[yy & 3, xx & 3]
-        mag = np.abs(d)
-        steps = np.floor(mag).astype(int) + (thr < (mag - np.floor(mag))).astype(int)
-        steps = np.where(opaque, steps, 0)
-        if not steps.any():
-            return
-        idx = K32.indices(area).astype(np.int32)
-        sign = np.sign(d)
-        for _ in range(int(steps.max())):
-            go = steps > 0
-            idx = np.where(go & (sign > 0), UP[idx], np.where(go & (sign < 0), DOWN[idx], idx))
-            steps = steps - 1
-        area[..., :3] = PAL[idx]
+        self.d[y0:y1, x0:x1] += np.where(opaque, d, 0.0)
+
+    def lit(self) -> np.ndarray:
+        """The picture with its light laid on, in even parts of a step."""
+        a = self.a.copy()
+        n = np.round(self.d * LIGHT_PARTS).astype(np.int32)
+        todo = (n != 0) & (a[..., 3] >= 128)
+        if not todo.any():
+            return a
+        rgb = a[..., :3][todo].astype(np.int64)
+        key = (rgb[:, 0] << 32) | (rgb[:, 1] << 24) | (rgb[:, 2] << 16) | (n[todo] + 512)
+        uniq, inv = np.unique(key, return_inverse=True)
+        out = np.array([step((int(k >> 32) & 255, int(k >> 24) & 255, int(k >> 16) & 255), (int(k & 0xFFFF) - 512) / LIGHT_PARTS)
+                        for k in uniq], np.uint8)
+        a[..., :3][todo] = out[inv]
+        return a
 
     def outline(self, c="B0") -> None:
         """A one-pixel rim just outside the silhouette (needs a free pixel
@@ -259,6 +293,7 @@ class Canvas:
         edge = ~op & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
         self.a[edge, :3] = col(c)
         self.a[edge, 3] = 255
+        self.d[edge] = 0.0
 
     def rim(self, lit: float = 1.0, shade: float = -1.0) -> None:
         """Steps the silhouette's own edge pixels: up on the upper-left, down
@@ -273,7 +308,7 @@ class Canvas:
         self.tone(d)
 
     def save(self, path: str) -> None:
-        a = self.a.copy()
+        a = self.lit()
         a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)
         a[a[..., 3] == 0] = 0
         Image.fromarray(a, "RGBA").save(path, optimize=True)
@@ -333,4 +368,4 @@ def radial(h: int, w: int, cx: float, cy: float, rx: float, ry: float) -> np.nda
 
 
 __all__ = ["C", "Canvas", "BAYER", "up", "down", "hash2", "noise", "text", "text_width",
-           "smoothstep", "radial", "math", "np", "ROOT"]
+           "smoothstep", "radial", "lerp", "step", "math", "np", "ROOT"]

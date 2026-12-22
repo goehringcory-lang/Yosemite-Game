@@ -5,7 +5,9 @@ extends Control
 ## them.
 ##   - a faint ring on every hold the next hand could use, with a tick for
 ##     the way it pulls; the aimed hold's ring is bright and coloured by the
-##     move: calm (white), strained (amber), breaking (orange), can't (red);
+##     move: calm (white), strained (amber), breaking (orange), can't (red).
+##     Each colour has a shape of its own too, so the ring reads without
+##     colour: whole, in four parts, in eight parts, whole with a cross;
 ##   - a small L or R by the hand that moves next;
 ##   - a word or two for the body position ("flag", "drop knee") beside the
 ##     aimed hold, or why it can't go;
@@ -15,20 +17,26 @@ extends Control
 ## Colours follow the shared strain tiers (BodyTuning.STRAIN_*), the same
 ## ones art trembles by, so the ring and the ghost agree.
 
-const CALM := Color("eef4ff")
-const STRAINED := Color("f2c46a")
-const BREAKING := Color("f08a4b")
-const CANT := Color("e0584a")
-const LABEL_PLATE := Color(0.08, 0.09, 0.12, 0.72)
-const REACH_NOW := Color(1, 1, 1, 0.46)
-const REACH_SHIFT := Color(1, 1, 1, 0.26)
-const REACH_FAR := Color(1, 1, 1, 0.11)
+const CALM := ClimbInk.RING_SOLID
+const STRAINED := ClimbInk.RING_STRAINED
+const BREAKING := ClimbInk.RING_BREAKING
+const CANT := ClimbInk.RING_CANT
+const REACH_NOW := Color(1, 1, 1, 0.75)
+const REACH_SHIFT := Color(1, 1, 1, 0.45)
+const REACH_FAR := Color(1, 1, 1, 0.22)
 
 var body: ClimbBody
 var _t := 0.0
 var _world: Node2D
 var _tier_key := ""
 var _tiers := {}
+## A press that went nowhere: the ring shakes its head for this long.
+const REFUSE_S := 0.28
+## The words stay up long enough to read.
+const REFUSE_WORDS_S := 1.1
+var _refused := 0.0
+var _refused_words := 0.0
+var _refused_why := ""
 
 
 func _ready() -> void:
@@ -40,10 +48,18 @@ func _ready() -> void:
 		if w is Node2D:
 			_world = w
 		n = n.get_parent()
+	if body and body.session:
+		body.session.bus.move_refused.connect(func(_id: String, why: String) -> void:
+			_refused = REFUSE_S
+			_refused_words = REFUSE_WORDS_S
+			_refused_why = why)
+		body.session.bus.aim_changed.connect(func(_id: String) -> void: _refused_words = 0.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_refused = maxf(0.0, _refused - delta)
+	_refused_words = maxf(0.0, _refused_words - delta)
 	queue_redraw()
 
 
@@ -66,9 +82,15 @@ static func tone(move: V2Move, session: ClimbSession = null) -> Color:
 	if session and session.sys and session.sys.effort and session.sys.effort.has_method("will_fail") \
 			and bool(session.sys.effort.call("will_fail", move)):
 		return CANT
-	if move.strain >= BodyTuning.STRAIN_BREAKING:
+	# The chance of coming off counts too, whatever it comes from: a fall must
+	# never come out of a calm white ring.
+	var edge := session != null and session.sys != null and session.sys.falls is ClimbFalls and (session.sys.falls as ClimbFalls).on_edge()
+	if move.strain >= BodyTuning.STRAIN_BREAKING or move.risk >= FallsTuning.SHOW_BIG_RISK or (edge and move.risk > 0.0):
 		return BREAKING
-	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM:
+	if move.risk >= FallsTuning.SHOW_RISK:
+		return STRAINED
+	if move.strain >= BodyTuning.STRAIN_CALM or move.has_tag("barndoor") or move.security < BodyTuning.SECURE_FROM \
+			or RockFeel.warns(move):
 		return STRAINED
 	if move.crux_id != "" and not move.in_sequence:
 		return STRAINED
@@ -117,7 +139,8 @@ func _draw() -> void:
 		var at := to_overlay(h.pos)
 		var tier := int(_tiers.get(hid, 0))
 		if tier == 2:
-			draw_arc(at, 8.5 * z, 0.0, TAU, 22, REACH_NOW, 1.3, true)
+			draw_arc(at, 8.5 * z, 0.0, TAU, 22, Color(ClimbInk.EDGE, 0.4), 3.2, true)
+			draw_arc(at, 8.5 * z, 0.0, TAU, 22, REACH_NOW, 1.4, true)
 			_pull_tick(at, h, REACH_NOW, z)
 		elif tier == 1:
 			_dashed_ring(at, 6.5 * z, REACH_SHIFT, 1.1)
@@ -125,13 +148,15 @@ func _draw() -> void:
 		else:
 			draw_arc(at, 5.5 * z, 0.0, TAU, 16, REACH_FAR, 1.0, true)
 	# The aimed hold.
+	var words: Array = []
 	var move := phase.move
 	var aimed := s.wall.hold(phase.aimed)
 	if aimed:
 		var at := to_overlay(aimed.pos)
 		var col := tone(move, s)
 		var pulse := 1.0 + 0.08 * sin(_t * 4.0)
-		draw_arc(at, 11.0 * z * pulse, 0.0, TAU, 28, col, 2.0, true)
+		at.x += _shake()
+		aim_ring(self, at, 12.0 * maxf(z, 0.75) * pulse, col)
 		_pull_tick(at, aimed, col, z)
 		var label := ""
 		var sub := ""
@@ -142,45 +167,35 @@ func _draw() -> void:
 				sub += ": try " + phase.fix
 		elif move:
 			label = ", ".join(ClimbBody.technique_words(move).slice(0, 2))
-			sub = ClimbBody.footing_word(move)
-		if label != "" or sub != "":
-			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if (font and label != "") else 0.0
-			var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (font and sub != "") else 0.0
-			var max_w := maxf(lw, sw)
-			var ox := 16.0 * clampf(z, 0.9, 1.4)
-			var lx := at.x + ox
-			if lx + max_w > vp.x - 12.0:
-				lx = at.x - ox - max_w
-			lx = clampf(lx, 12.0, maxf(12.0, vp.x - 12.0 - max_w))
-			var max_y := vp.y - (55.0 if sub != "" else 40.0)
-			var ly := clampf(at.y - 6.0 * clampf(z, 0.9, 1.4), 48.0, maxf(48.0, max_y))
-			# A dark plate under the words: amber on gold granite (Nutcracker)
-			# or white on pale (the Apron) could not be read without one.
-			if font:
-				var top := ly - font.get_ascent(13) - 2.0
-				var bottom := ly + (15.0 + font.get_descent(11) if sub != "" else font.get_descent(13)) + 2.0
-				if label == "":
-					top = ly + 15.0 - font.get_ascent(11) - 2.0
-				draw_rect(Rect2(lx - 5.0, top, max_w + 10.0, bottom - top), LABEL_PLATE)
-			if label != "":
-				_text(font, Vector2(lx, ly), label, col, 13)
-			if sub != "":
-				_text(font, Vector2(lx, ly + 15.0), sub, Color(col, 0.85), 11)
+			sub = RockFeel.words(move)
+			if sub == "":
+				sub = "too pumped" if col == CANT else ClimbBody.footing_word(move)
+			var going := (s.sys.falls as ClimbFalls).warning_word(move) if s.sys.falls is ClimbFalls else ""
+			if going != "" and RockFeel.words(move) == "":
+				sub = going if sub == "" else "%s, %s" % [sub, going]
+		if (label != "" or sub != "") and font:
+			words = [at, label, sub, col]
 	# The hand that moves next: symmetric badge centered cleanly across camera zooms.
 	var hand: V2Limb = s.pose.limb(s.pose.next_hand)
 	var hand_side := -1.0 if s.pose.next_hand == &"lh" else 1.0
-	var badge_r := 8.0
-	var badge_off := 12.0 * clampf(z, 0.85, 1.35)
+	var badge_r := roundf(UiText.px(9.0))
+	var badge_off := badge_r * 0.6 + 8.0 * clampf(z, 0.85, 1.35)
 	var center := to_overlay(hand.pos) + Vector2(hand_side * badge_off, -badge_off)
 	center.x = clampf(center.x, 12.0 + badge_r, maxf(12.0 + badge_r, vp.x - 12.0 - badge_r))
 	center.y = clampf(center.y, 48.0 + badge_r, maxf(48.0 + badge_r, vp.y - 40.0 - badge_r))
-	draw_circle(center, badge_r, Color(0.1, 0.12, 0.16, 0.78))
-	draw_arc(center, badge_r, 0.0, TAU, 20, Color(CALM, 0.5), 1.0, true)
+	if phase.aimed == "":
+		center.x += _shake()
+		if _refused_words > 0.0 and font:
+			words = [center, "", _refused_why, STRAINED]
+	draw_circle(center, badge_r + 1.5, ClimbInk.OUTLINE, true, -1.0, true)
+	draw_circle(center, badge_r, UiInk.TAB, true, -1.0, true)
 	var letter := "L" if s.pose.next_hand == &"lh" else "R"
 	if font:
-		var tsize := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
-		var tpos := Vector2(center.x - tsize.x * 0.5, center.y + font.get_ascent(11) * 0.36)
-		_text(font, tpos, letter, CALM, 11)
+		var tw := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.BODY).x
+		draw_string(font, center + Vector2(-tw * 0.5, font.get_ascent(ClimbInk.BODY) * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.BODY, ClimbInk.TEXT)
+	if not words.is_empty():
+		var badge := Rect2(center, Vector2.ZERO).grow(badge_r + 3.0)
+		_draw_tag(font, words[0], 18.0 * clampf(z, 0.9, 1.4), words[1], words[2], words[3], vp, badge)
 	# The hips, lattice preview, and plumb line.
 	if phase.body_held or phase.hip_shift != Vector2.ZERO:
 		var base := body.base_hip()
@@ -198,10 +213,10 @@ func _draw() -> void:
 		draw_circle(hip_px, 4.0, tone(move, s))
 		if not phase.body_held and phase.hip_shift != Vector2.ZERO:
 			var tag := "hips shifted"
-			var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if font else 64.0
+			var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ClimbInk.SMALL).x if font else 64.0
 			var tx := clampf(hip_px.x + 8.0, 12.0, maxf(12.0, vp.x - 12.0 - tw))
 			var ty := clampf(hip_px.y + 4.0, 48.0, maxf(48.0, vp.y - 40.0))
-			_text(font, Vector2(tx, ty), tag, Color(CALM, 0.78), 10)
+			_text(font, Vector2(tx, ty), tag, CALM, ClimbInk.SMALL)
 		var is_reposition := move != null and move.has_tag("reposition")
 		var lean := (aimed.pos.x - hip.x) * BodyTuning.REACH_LEAN if (aimed and not is_reposition) else 0.0
 		var com := hip + Vector2(lean, ClimbV2.TORSO_M * 0.3)
@@ -218,6 +233,77 @@ func _draw() -> void:
 			draw_line(a, b, Color(1, 1, 1, 0.35), 1.0, true)
 
 
+## The aimed hold's ring, with a dark edge so it reads on pale granite. Its
+## shape says the same as its colour: whole for a solid move, in four parts
+## for a strained one, in eight for one that's breaking, crossed for can't.
+static func aim_ring(on: CanvasItem, at: Vector2, radius: float, col: Color) -> void:
+	var parts := 1
+	if col == STRAINED:
+		parts = 4
+	elif col == BREAKING:
+		parts = 8
+	for pass_i in 2:
+		var ink := ClimbInk.EDGE if pass_i == 0 else col
+		var width := 5.5 if pass_i == 0 else 2.8
+		if parts == 1:
+			on.draw_arc(at, radius, 0.0, TAU, 36, ink, width, true)
+		else:
+			var span := TAU / parts
+			var gap := 0.34 if parts == 4 else 0.24
+			for i in parts:
+				var from := i * span + gap * 0.5
+				on.draw_arc(at, radius, from, from + span - gap, 10, ink, width, true)
+		if col == CANT:
+			var d := radius * 0.5
+			on.draw_line(at + Vector2(-d, -d), at + Vector2(d, d), ink, width, true)
+			on.draw_line(at + Vector2(-d, d), at + Vector2(d, -d), ink, width, true)
+
+
+## A paper tag beside the aimed hold: the body position in ink and, under it,
+## what's wrong. A stripe down its near side repeats the ring's colour.
+func _draw_tag(font: Font, at: Vector2, off: float, label: String, sub: String, col: Color, vp: Vector2, badge: Rect2) -> void:
+	var lines: Array = []
+	if label != "":
+		lines.append([label, ClimbInk.BODY, ClimbInk.TEXT])
+	if sub != "":
+		lines.append([sub, ClimbInk.SMALL, ClimbInk.BAD if col == CANT else (ClimbInk.WARN if label != "" or col != CALM else ClimbInk.DIM)])
+	var wide := 0.0
+	var tall := 0.0
+	for l: Array in lines:
+		wide = maxf(wide, font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1]).x)
+		tall += font.get_height(l[1])
+	var box := Vector2(wide + 19.0, tall + 6.0).ceil()
+	var pos := tag_at(at, off, box, vp, badge)
+	var left := pos.x + box.x * 0.5 < at.x
+	ClimbInk.draw_card(self, Rect2(pos, box))
+	var stripe := Rect2(pos + Vector2(box.x - 8.0 if left else 4.0, 4.0), Vector2(4.0, box.y - 8.0))
+	draw_rect(stripe, ClimbInk.OUTLINE)
+	draw_rect(stripe.grow(-1.0), col)
+	var y := pos.y + 3.0
+	for l: Array in lines:
+		draw_string(font, Vector2(pos.x + (7.0 if left else 12.0), y + font.get_ascent(l[1])), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2])
+		y += font.get_height(l[1])
+
+
+## Where the paper tag of a hold at [param at] goes: beside the ring, on the
+## right unless the screen ends there or the hand badge is in the way.
+static func tag_at(at: Vector2, off: float, box: Vector2, vp: Vector2, badge: Rect2) -> Vector2:
+	var y := clampf(at.y - box.y * 0.5, 50.0, maxf(50.0, vp.y - 36.0 - box.y))
+	var last := maxf(10.0, vp.x - 10.0 - box.x)
+	var right := at.x + off
+	var left := at.x - off - box.x
+	for x: float in [right, left, maxf(right, badge.end.x), minf(left, badge.position.x - box.x)]:
+		if x >= 10.0 and x <= last and not Rect2(Vector2(x, y), box).intersects(badge):
+			return Vector2(x, y).round()
+	return Vector2(clampf(right, 10.0, last), y).round()
+
+
+## Side to side, dying away, while a refusal shows (pixels).
+func _shake() -> float:
+	var left := _refused / REFUSE_S
+	return sin(left * TAU * 2.5) * 5.0 * left
+
+
 func _dashed_ring(at: Vector2, r: float, col: Color, width: float) -> void:
 	var segs := 8
 	var span := TAU / float(segs)
@@ -228,7 +314,8 @@ func _dashed_ring(at: Vector2, r: float, col: Color, width: float) -> void:
 func _pull_tick(at: Vector2, h: V2Hold, col: Color, z: float) -> void:
 	var p := h.pull.normalized() if h.pull.length() > 0.01 else Vector2.DOWN
 	var d := Vector2(p.x, -p.y)
-	draw_line(at + d * 4.0 * z, at + d * 9.0 * z, col, 1.5, true)
+	draw_line(at + d * 3.5 * z, at + d * 9.5 * z, Color(ClimbInk.EDGE, ClimbInk.EDGE.a * col.a), 3.6, true)
+	draw_line(at + d * 4.0 * z, at + d * 9.0 * z, col, 1.8, true)
 
 
 func _text(font: Font, at: Vector2, text: String, col: Color, size: int) -> void:

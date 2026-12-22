@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "hodges_snow_course"
+title = "The Snow Course"
+giver = "clare_hodges"
+requires = PackedStringArray("lost_guardian")
+offered_in = 8
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("The snow course is winter work. Come and see me when the drifts are up to your knees.")
+intro = PackedStringArray("Guardian. Good. I need somebody who likes being cold.", "Every winter we push a long hollow tube down through the snow, weigh the core and write it down.", "That tells the whole Central Valley how much water is coming in spring, and tells me which trails will flood.", "Three stations: Summit Meadow at Badger Pass, the flat below Horse Ridge at Ostrander, and the Mariposa Grove.")
+steps = [{"type": "work", "task": "snow_core", "count": 3, "objective": "Take snow cores at Badger Pass, Ostrander Lake and the Mariposa Grove", "reminder": "Each station has a tall marked stake. Push the tube straight down to the ground and weigh what comes up.", "done": ["Three cores, three weights. You didn't round any of them up? Good. People always want to round up."]}, {"type": "talk", "target": "francois_matthes", "objective": "Take the figures to François Matthes at Glacier Point", "reminder": "Matthes is at the Geology Hut on Glacier Point. He'll turn weights into water.", "done": ["Snow is only water waiting, you see. I multiply, I add, and there: a good spring for the falls.", "Tell Ranger Hodges the river will be high but polite."]}, {"type": "return", "objective": "Tell Ranger Hodges what Matthes made of it", "reminder": "Back to the ranger station, when you've had the numbers from Matthes.", "done": ["High but polite. I'll put that in the report and see if anyone notices."]}]
+outro = PackedStringArray("I've had a snow stake put up by your camp, marked in feet, so you can read your own winter.", "Same stations next year. The mountains don't care what we measured last time.")
+again_intro = PackedStringArray("Snow's up. You know the three stations. Summit Meadow, Ostrander, the grove.", "Take the tube. Weigh them honestly.")
+again_outro = PackedStringArray("Another winter written down. In fifty years somebody will thank you, and they won't know your name.")
+again_items = {"trail_mix": 2}

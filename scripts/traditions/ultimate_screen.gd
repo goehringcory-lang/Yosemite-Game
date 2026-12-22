@@ -33,7 +33,7 @@ const VIEW := [
 ]
 ## Shirts: the Lowlanders in lake green, the Highlanders in sky blue.
 const SHIRTS := {"merced_lake": "4a8a3a", "vogelsang": "4a6a9a"}
-const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "6a8a4a", "bottom": "3a4466"}
+const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
 const BANTER := {
 	"you_point": ["Point!", "Ha! Did you see that?", "Somebody write it in the log!"],
 	"them_point": ["Home sand!", "Ten thousand feet of lungs!", "That one's for the mules."],
@@ -88,6 +88,7 @@ func _ready() -> void:
 	game = UltimateGame.new(_seed)
 	game.point_scored.connect(_on_point)
 	game.turnover.connect(_on_turnover)
+	game.caught.connect(func(_who: int) -> void: Sound.play("disc_catch", -4.0, 0.08))
 	game.game_over.connect(func(_won: bool) -> void: Sound.play("item_get" if _won else "ui_back"))
 	for i in UltimateGame.PLAYERS:
 		_facing.append(1.0 if UltimateGame.team_of(i) == 0 else -1.0)

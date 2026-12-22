@@ -12,12 +12,29 @@ const MAX_LOAN := 5
 const MIN_SPOTS := 2
 
 
+## Each route's [method widths], once worked out (they never change).
+static var _widths := {}
+static var _lock := Mutex.new()
+
+
 ## Every crack width on [param route]'s line a piece could go in (Camalot
-## scale), all pitches.
+## scale), all pitches. Safe to call from a thread (ClimbWarm does).
 static func widths(route: RouteData) -> Array[float]:
 	var out: Array[float] = []
 	if route == null:
 		return out
+	# Held while it works, so a climb started meanwhile waits for this answer
+	# instead of working it out as well.
+	_lock.lock()
+	if not _widths.has(route.id):
+		_widths[route.id] = _read_widths(route)
+	out.assign(_widths[route.id])
+	_lock.unlock()
+	return out
+
+
+static func _read_widths(route: RouteData) -> Array[float]:
+	var out: Array[float] = []
 	var plan := WallPlan.for_route(route)
 	var n := maxi(1, (plan.get("pitches", []) as Array).size())
 	for i in n:

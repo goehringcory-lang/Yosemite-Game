@@ -244,6 +244,7 @@ func _ready() -> void:
 	add_child(WaterSurface.new())
 	add_child(LakeIce.new())
 	add_child(SunLight.new())
+	add_child(OutdoorSky.new())
 	add_child(RadianceGI.new())
 	add_child(AirGlow.new())
 	add_child(HD2DPost.new())
@@ -794,6 +795,7 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	_camp_out = {}
 	if passed_out:
 		camp = {}
+		Friendship.note_news("passout", "late")
 	_busy = true
 	_clear_door_cover()
 	_curfew_pending = false
@@ -1130,6 +1132,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 					var sprite := raw as Sprite2D
 					LitSprites.attach_sprite(sprite)
 					Wind.attach_sprite(sprite)
+					OutdoorSky.attach_sprite(sprite)
 				from += 1
 			if from < sprites.size():
 				made.set_meta("lit_next", from)
@@ -1176,6 +1179,7 @@ func _set_up_piece(made: Region, piece: int) -> void:
 		"lights":
 			SunShadows.attach(made)
 			RoomShadows.attach(made)
+			RoomPools.attach(made)
 			SeamBackdrop.fit_vista(made)
 			LampLights.attach(made)
 			# the crews' own fire ring out of camp, before its fire's lit

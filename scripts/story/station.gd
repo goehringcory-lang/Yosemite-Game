@@ -309,6 +309,7 @@ func _cook_in_pot(box: DialogueBox) -> void:
 				var fresh := not Cooking.knows_dish(Cooking.dish_for(pot))
 				var meal := Cooking.cook(pot)
 				if meal != "":
+					Sound.play("pot_boil")
 					await box.say([{"speaker": "", "text": cooked_line(meal, fresh)}])
 				if Cooking.ingredients_in_inventory().is_empty():
 					return

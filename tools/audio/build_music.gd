@@ -17,6 +17,9 @@ extends SceneTree
 ## The world pieces end with a ringing tail and are played once, with a rest
 ## of ambience between them (Sound plays them). The title theme is built as a
 ## seamless loop: notes that ring past the end wrap round to the start.
+##
+## MUSIC_ONLY=<piece> builds just that one, and MUSIC_ONLY=music_climb the
+## wall's four.
 
 const OUT := "res://assets/audio/"
 const RATE := 22050
@@ -167,6 +170,34 @@ const PIECES := {
 		"arp": [0, 2, 4, 5, 3, 4, 2, 4], "arp_voice": "harp", "lead": "flute",
 		"lead_octave": 12, "pad": 0.16, "bass": 0.45, "busy": 0.4, "loop": true,
 	},
+	# On the wall (ClimbMusic): the Guardian's theme taken apart into four
+	# loops of exactly the same length, played together with a volume each.
+	# The first is always there; the others come in with height, near the
+	# top, and with fear. They're quieter files ("peak_db"), since they add up.
+	"music_climb_base": {
+		"seed": 101, "bpm": 60.0, "root": 50, "scale": MAJOR,
+		"chords": GUARDIAN_CHORDS,
+		"arp": [0, -1, -1, 4, -1, -1, 2, -1], "arp_voice": "harp", "lead": "",
+		"lead_octave": 12, "pad": 0.2, "bass": 0.0, "busy": 0.3, "loop": true, "peak_db": -8.0,
+	},
+	"music_climb_height": {
+		"seed": 103, "bpm": 60.0, "root": 50, "scale": MAJOR,
+		"chords": GUARDIAN_CHORDS,
+		"arp": [0, 2, 4, 5, 3, 4, 2, 4], "arp_voice": "guitar", "lead": "",
+		"lead_octave": 12, "pad": 0.0, "bass": 0.5, "busy": 0.3, "loop": true, "peak_db": -8.0,
+	},
+	"music_climb_tune": {
+		"seed": 107, "bpm": 60.0, "root": 50, "scale": MAJOR,
+		"chords": GUARDIAN_CHORDS, "melody": GUARDIAN_TUNE,
+		"arp": [-1, -1, -1, -1, -1, -1, -1, -1], "arp_voice": "harp", "lead": "flute",
+		"lead_octave": 12, "pad": 0.0, "bass": 0.0, "busy": 0.4, "loop": true, "peak_db": -9.0,
+	},
+	"music_climb_fear": {
+		"seed": 109, "bpm": 60.0, "root": 50, "scale": MAJOR,
+		"chords": GUARDIAN_CHORDS,
+		"arp": [-1, -1, -1, -1, -1, -1, -1, -1], "arp_voice": "harp", "lead": "",
+		"lead_octave": 12, "pad": 0.0, "bass": 0.0, "busy": 0.4, "pulse": 0.5, "loop": true, "peak_db": -8.0,
+	},
 }
 
 var _rng := RandomNumberGenerator.new()
@@ -178,20 +209,20 @@ func _init() -> void:
 		return
 	var only := OS.get_environment("MUSIC_ONLY")
 	for piece_name: String in PIECES:
-		if only != "" and only != piece_name:
+		if only != "" and only != piece_name and not (only == "music_climb" and piece_name.begins_with(only)):
 			continue
 		var start := Time.get_ticks_msec()
-		_save(piece_name, _render(PIECES[piece_name]))
+		_save(piece_name, _render(PIECES[piece_name]), float(PIECES[piece_name].get("peak_db", -2.0)))
 		print("%s: %.1f s to build" % [piece_name, (Time.get_ticks_msec() - start) / 1000.0])
 	print("Music written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
 
-func _save(piece_name: String, buf: PackedFloat32Array) -> void:
+func _save(piece_name: String, buf: PackedFloat32Array, peak_db := -2.0) -> void:
 	var peak := 0.0
 	for v in buf:
 		peak = maxf(peak, absf(v))
-	var gain := db_to_linear(-2.0) / maxf(peak, 0.000001)
+	var gain := db_to_linear(peak_db) / maxf(peak, 0.000001)
 	var data := PackedByteArray()
 	data.resize(buf.size() * 2)
 	for i in buf.size():
@@ -367,6 +398,15 @@ func _render(spec: Dictionary) -> PackedFloat32Array:
 				root -= 12
 			_bass(buf, t, beat * 1.8, midi_hz(root), float(spec.bass), loop)
 			_bass(buf, t + 2 * beat, beat * 1.8, midi_hz(root + (7 if bar % 2 == 0 else 12)), float(spec.bass) * 0.7, loop)
+	# a heartbeat on the tonic, over a held low fifth that sits under every chord
+	if float(spec.get("pulse", 0.0)) > 0.0:
+		for bar in bars:
+			var t := bar * 4 * beat
+			_pad(buf, t, 4 * beat, midi_hz(int(spec.root) - 12), float(spec.pulse) * 0.35, loop)
+			_pad(buf, t, 4 * beat, midi_hz(int(spec.root) - 5), float(spec.pulse) * 0.2, loop)
+			for b in 4:
+				_bass(buf, t + b * beat, beat * 0.45, midi_hz(int(spec.root) - 12), float(spec.pulse), loop)
+				_bass(buf, t + b * beat + 0.3, beat * 0.4, midi_hz(int(spec.root) - 12), float(spec.pulse) * 0.6, loop)
 	# the arpeggio
 	var arp: Array = spec.arp
 	for bar in bars:

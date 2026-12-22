@@ -27,6 +27,8 @@ func _ready() -> void:
 	test_scary_clip()
 	test_bail()
 	test_slings_and_drag()
+	test_rope_tugs()
+	test_run_through()
 	test_back_clip()
 	test_too_high()
 	test_bot_climb()
@@ -181,6 +183,68 @@ func test_slings_and_drag() -> void:
 		if s2.phase == &"clip":
 			d2.handle_verb(&"rope", true)
 	check(s2.piece("bolt_2").clipped and s2.piece("bolt_2").sling_m == RopeTuning.LONG_M, "clipped on the long sling")
+
+
+## A rope bending hard through a cam or nut drags it about once you're past
+## it; a long sling, or a straight line, leaves it be. (Real gear and rope.)
+func test_rope_tugs() -> void:
+	ClimbSystems.pins.clear()
+	ClimbSystems.pin_stubs_except([&"rope", &"gear"])
+	var results := {}
+	for case: String in ["short", "long", "straight"]:
+		var d := new_director()
+		var s := d.session
+		var rope: ClimbRope = s.sys.rope
+		var x := s.piece("bolt_1").pos.x
+		var made: Array[V2Piece] = []
+		for kind: StringName in [&"cam", &"nut"]:
+			var p := V2Piece.new()
+			p.id = String(kind)
+			p.kind = kind
+			p.gear_id = "cam_1"
+			p.pos = Vector2(x + (0.0 if case == "straight" else (1.1 if kind == &"cam" else -1.1)), s.piece("bolt_1").pos.y + (1.6 if kind == &"cam" else 3.2))
+			p.quality = 0.9
+			p.sling_m = RopeTuning.LONG_M if case == "long" else RopeTuning.OWN_SLING_M
+			p.clipped = true
+			s.pieces[p.id] = p
+			s.rope.clipped.append(p.id)
+			made.append(p)
+		stand(s, Vector2(x + (0.0 if case == "straight" else 0.6), made[1].pos.y + 0.2))
+		s.bus.send(&"move_committed", [V2Move.new()])
+		results[case + "_early"] = made[1].tags.has("tugged")
+		stand(s, Vector2(x + (0.0 if case == "straight" else 0.6), made[1].pos.y + 2.0))
+		s.bus.send(&"move_committed", [V2Move.new()])
+		s.bus.send(&"move_committed", [V2Move.new()])
+		results[case] = [made[0].quality, made[1].quality, s.bus.count(&"piece_tugged")]
+		if case == "short":
+			check(made[0].tags.has("walked") and made[1].tags.has("tugged"), "the cam walked, the nut lifted")
+			check(rope.bend_at("cam") > TradGear.TUG_FROM, "the rope bends hard through it (%.2f)" % rope.bend_at("cam"))
+	check(not results.short_early, "nothing moves until you've climbed past it")
+	check(results.short[0] < 0.8 and results.short[1] < results.short[0] and results.short[2] == 2, "short slings on a zig-zag: both get dragged, the nut worse, once each (%s)" % [results.short])
+	check(results.long[0] + results.long[1] > results.short[0] + results.short[1], "long slings: they sit better (%s)" % [results.long])
+	check(results.straight == [0.9, 0.9, 0], "a straight line leaves short-slung gear alone (%s)" % [results.straight])
+	ClimbSystems.pins.clear()
+	ClimbSystems.pin_stubs_except([&"rope"])
+
+
+## The clip card looks ahead: a crooked line warns on a short draw, less on a
+## long sling, and asking changes nothing.
+func test_run_through() -> void:
+	var d := new_director()
+	var s := d.session
+	var rope: ClimbRope = s.sys.rope
+	var p := V2Piece.new()
+	p.id = "off"
+	p.kind = &"cam"
+	p.gear_id = "cam_1"
+	p.pos = s.piece("bolt_1").pos + Vector2(1.4, 1.6)
+	s.pieces[p.id] = p
+	var before := str(s.rope.to_dict())
+	var short := rope.run_through(p, RopeTuning.OWN_SLING_M)
+	var long := rope.run_through(p, RopeTuning.LONG_M)
+	check(short.bend > long.bend and short.drag >= long.drag, "a long sling eases the bend and the drag (%.2f, %.2f)" % [short.bend, long.bend])
+	check(RopeCard.run_line(p, short)[1] and str(RopeCard.run_line(p, short)[0]).contains("sideways"), "the card says the rope will pull it")
+	check(str(s.rope.to_dict()) == before, "looking ahead changes nothing")
 
 
 func test_back_clip() -> void:

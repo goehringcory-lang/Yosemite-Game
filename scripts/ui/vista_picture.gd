@@ -142,7 +142,7 @@ func show_view(id: String) -> bool:
 	view_id = id
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	for part in ["albedo", "light", "aux", "water"]:
+	for part in ["albedo", "light", "terrain", "water"]:
 		mat.set_shader_parameter(part + "_tex", load("%s%s/%s.webp" % [DIR, id, part]))
 	mat.set_shader_parameter("cloud_tex", load(DIR + "clouds.webp"))
 	mat.set_shader_parameter("tex_size", Vector2(float(meta.size[0]), float(meta.size[1])))

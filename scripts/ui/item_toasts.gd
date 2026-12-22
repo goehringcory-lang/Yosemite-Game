@@ -18,7 +18,7 @@ const GAP := 2.0
 ## place (a longer slide drew it cut off by the edge while it faded up).
 const LEFT := 4.0
 const SLIDE := LEFT
-const NAME_COLOR := Color(1, 0.831, 0.541)
+const NAME_COLOR := UiInk.HEADING
 ## The widest a card's text gets; a longer name is cut short with "…".
 const MAX_TEXT_WIDTH := 220.0
 
@@ -96,10 +96,11 @@ func text_for(key: String) -> String:
 
 func _make_card(icon: Texture2D, entry: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
+	UiInk.on_paper(card)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# The light card the HUD's other notes wear (not the menus' heavy brass),
 	# slim so a stack of them doesn't crowd the screen.
-	card.add_theme_stylebox_override("panel", MenuInput.card_style(5.0, 5.0, 2.0, 2.0))
+	card.add_theme_stylebox_override("panel", MenuInput.float_card_style(5.0, 5.0, 2.0, 2.0))
 	card.custom_minimum_size.x = CARD_WIDTH
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)

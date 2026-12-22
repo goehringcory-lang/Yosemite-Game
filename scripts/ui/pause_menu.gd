@@ -41,7 +41,7 @@ const SETTING_HELP := [
 	"Press E (A) to bring back every first-time lesson card: each shows again the next time you try its activity. Needs Tips on.",
 	"How much room climbing cruxes, casting, reeling, the cables, trail work and the slackline give you. Relaxed and Gentle slow them down and widen the green.",
 	"On a climbing crux that wants quick taps, hold the key instead.",
-	"You pick each hold with the arrows. Simple picks the best hold and hips for you. On boulders, Reach: hold an arrow, let go to grab; Tap twice: tap, tap again.",
+	"You pick each hold with the arrows. Simple picks the best hold and hips for you. Tap twice is the same as Reach.",
 	"Climb far past a place you could have put gear and your legs shake and your arms pump fast until you fall. Light eases it; Off turns it off.",
 	"A controller rumbles on a fall, a crux, a fish on the line, and a quest done.",
 	"The game pauses when you switch to another window.",
@@ -245,6 +245,7 @@ func _build() -> void:
 	_slot_details.clear()
 	_optional.clear()
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.position = Vector2(roundf((UiScale.SCREEN.x - _panel_width()) / 2.0), PANEL_POS.y)
 	_panel.custom_minimum_size = Vector2(_panel_width(), PANEL_SIZE.y)
 	_panel.size = _panel.custom_minimum_size
@@ -255,7 +256,7 @@ func _build() -> void:
 	_panel.add_child(column)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", MenuInput.TITLE_SIZE)
-	_title.add_theme_color_override("font_color", HEADING)
+	_title.add_theme_color_override("font_color", UiInk.TITLE)
 	# a brass tab on the panel's top-left edge, the page's name sitting in it
 	MenuInput.title_tab(_title)
 	column.add_child(_title)
@@ -1239,7 +1240,7 @@ func _refresh() -> void:
 		_setting_values[i].text = _setting_value(i)
 		if _sliders.has(i):
 			_sliders[i].queue_redraw()
-		_setting_values[i].modulate = DIM if i == Setting.WINDOW_SIZE and Settings.fullscreen else Color.WHITE
+		_setting_values[i].modulate = UiInk.FADED if i == Setting.WINDOW_SIZE and Settings.fullscreen else Color.WHITE
 	_scroll_settings()
 	# "Press E (A)" names the button in use: the rebound key, or the pad's A
 	_help_label.text = SETTING_HELP[_settings_cursor].replace("E (A)", MenuInput.button(get_tree(), "E", "A"))
@@ -1257,7 +1258,7 @@ func _refresh() -> void:
 	for i in _device_headers.size():
 		var pad := i % 2 == 1
 		_device_headers[i].text = ["Keyboard", "Gamepad"][i % 2]
-		_device_headers[i].modulate = Color.WHITE if pad == gamepad else DIM
+		_device_headers[i].modulate = Color.WHITE if pad == gamepad else UiInk.FADED
 	_footer.text = _footer_text()
 
 
@@ -1275,7 +1276,7 @@ func _refresh_controls() -> void:
 	for i in _control_keys.size():
 		var id: String = Settings.BINDINGS[i].id
 		_control_keys[i].text = "..." if i == _listening else "[%s]" % Settings.key_label(Settings.key_for(id))
-		_control_keys[i].modulate = Color.WHITE if Settings.key_for(id) == int(Settings.BINDINGS[i].key) else HEADING
+		_control_keys[i].modulate = Color.WHITE if Settings.key_for(id) == int(Settings.BINDINGS[i].key) else Color(1.0, 0.8, 0.5)
 	if _listening >= 0:
 		_control_note.text = LISTEN_TEXT % Settings.BINDINGS[_listening].name
 	elif _controls_message != "":
@@ -1323,7 +1324,7 @@ func _refresh_slots() -> void:
 		_set_choice(_slot_labels[i], text, i == _slot_cursor, [_slot_details[i] as Control])
 		_slot_details[i].text = "      " + detail
 	_set_choice(_slot_back, "Back", _slot_cursor >= SaveManager.SLOTS)
-	_slot_note.modulate = HEADING if _save_note != "" else Color.WHITE
+	_slot_note.add_theme_color_override("font_color", HEADING if _save_note != "" else DIM)
 	match _slot_mode:
 		SlotMode.SAVE when _save_note != "":
 			_slot_note.text = _save_note
@@ -1415,11 +1416,11 @@ func _setting_value(which: int) -> String:
 func _draw_slider(bar: Control, which: int) -> void:
 	var level := _volume(which)
 	var chosen := which == _settings_cursor
-	var on := Color(0.98, 0.82, 0.48) if chosen else Color(0.84, 0.78, 0.68)
-	var off := Color(0.28, 0.2, 0.14)
-	bar.draw_rect(Rect2(0, 0, 52, 8), Color("160e08"))
-	bar.draw_rect(Rect2(0, 7, 52, 1), Color("5c4229"))
-	bar.draw_rect(Rect2(51, 0, 1, 8), Color("5c4229"))
+	var on := Color("e08a2c") if chosen else Color("b98a52")
+	var off := Color("ead8b0")
+	bar.draw_rect(Rect2(0, 0, 52, 8), UiInk.OUTLINE)
+	bar.draw_rect(Rect2(0, 7, 52, 1), Color("8a5c36"))
+	bar.draw_rect(Rect2(51, 0, 1, 8), Color("8a5c36"))
 	for n in Settings.MAX_VOLUME:
 		var notch := Rect2(1 + n * 5, 1, 4, 6)
 		if n < level:
@@ -1474,7 +1475,7 @@ func _footer_text() -> String:
 func _set_choice(label: Label, text: String, chosen: bool, also: Array[Control] = []) -> void:
 	label.text = "   " + text
 	MenuInput.mark(label, chosen)
-	label.add_theme_color_override("font_color", HEADING if chosen else Color.WHITE)
+	label.add_theme_color_override("font_color", HEADING if chosen else UiInk.TEXT)
 	# the bar behind the chosen line is one per page and glides between lines
 	label.add_theme_stylebox_override("normal", _plain_style)
 	if chosen:
@@ -1493,7 +1494,7 @@ func _page_of(line: Control) -> Control:
 	return null
 
 
-func _label(text: String, color := Color.WHITE) -> Label:
+func _label(text: String, color := UiInk.TEXT) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", color)

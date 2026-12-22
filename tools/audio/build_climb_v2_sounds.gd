@@ -29,7 +29,51 @@ func _init() -> void:
 	for i in 3:
 		_save("climb2_breath_%d" % (i + 1), _breath(310 + i), -14.0)
 	_save("climb2_sent", _sent(), -8.0)
+	_save("climb2_skate", _skate(320), -8.0)
+	_save("climb2_heartbeat", _heartbeat(), -8.0)
 	quit()
+
+
+## Shoe rubber skating off an edge: a short falling scrape that chatters as
+## it grips and lets go, then a patter of grit.
+func _skate(seed: int) -> PackedFloat32Array:
+	_rng.seed = seed
+	var n := int(0.42 * RATE_FX)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var low := 0.0
+	var band := 0.0
+	for i in n:
+		var t := float(i) / RATE_FX
+		var hz := lerpf(2300.0, 900.0, minf(t / 0.22, 1.0))
+		var f := 2.0 * sin(PI * hz / RATE_FX)
+		var x := _rng.randf_range(-1.0, 1.0)
+		low += f * band
+		band += f * (x - low - 0.35 * band)
+		var env := minf(t / 0.008, 1.0) * exp(-t * 11.0)
+		var chatter := 0.55 + 0.45 * signf(sin(TAU * lerpf(70.0, 34.0, t / 0.42) * t))
+		buf[i] = band * env * chatter
+		if t > 0.12 and _rng.randf() < 0.0016 * (1.0 - t / 0.42):
+			for k in mini(90, n - i):
+				buf[i + k] += _rng.randf_range(-0.35, 0.35) * exp(-k / 18.0)
+	return buf
+
+
+## One heartbeat, lub and dub: low, soft thumps.
+func _heartbeat() -> PackedFloat32Array:
+	var n := int(0.42 * RATE_FX)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	for beat: Array in [[0.0, 1.0, 62.0], [0.17, 0.65, 74.0]]:
+		var from := int(float(beat[0]) * RATE_FX)
+		var phase := 0.0
+		for i in range(from, n):
+			var t := float(i - from) / RATE_FX
+			phase += TAU * (float(beat[2]) + 45.0 * exp(-t * 60.0)) / RATE_FX
+			var env := minf(t / 0.004, 1.0) * exp(-t * 26.0)
+			# A little second harmonic so it reads on laptop speakers.
+			buf[i] += float(beat[1]) * env * (sin(phase) + 0.35 * sin(phase * 2.0) + 0.15 * sin(phase * 3.0))
+	return buf
 
 
 ## Normalizes [param buf] to [param peak_db], fades its last 8 ms, and writes

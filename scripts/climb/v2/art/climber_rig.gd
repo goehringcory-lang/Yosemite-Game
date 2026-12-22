@@ -28,6 +28,11 @@ const HEAD_R := 0.132
 ## contact on its hold.
 const STRETCH := 1.04
 const CHEST_GIVE := 0.1
+## A hand or foot this near its own shoulder or hip joint is folded right in.
+const FOLDED_IN := 0.04
+## Up on the wall. Not Vector2.UP: that is screen up, (0, -1), and wall
+## metres grow upward.
+const WALL_UP := Vector2(0, 1)
 const SIDE := {&"lh": -1.0, &"rh": 1.0, &"lf": -1.0, &"rf": 1.0}
 
 # --- inputs
@@ -47,6 +52,9 @@ var hunch := 0.0
 ## Extra joint offsets (tremor, chicken wings): lh, rh, lf, rf -> Vector2
 ## added to the elbow or knee after solving.
 var joint_push := {}
+## lh, rh -> metres from the hold down to the hand, when the hand holds an ice
+## axe whose pick is on the hold (0: the hand itself is).
+var tool := {&"lh": 0.0, &"rh": 0.0}
 ## Leans the torso back from upright, radians (a fall's peel, a hang).
 var torso_tilt := 0.0
 
@@ -59,7 +67,7 @@ var shoulder_r := Vector2.ZERO
 var neck := Vector2.ZERO
 var head := Vector2.ZERO
 ## The torso's up direction (unit).
-var up := Vector2.UP
+var up := WALL_UP
 ## lh, rh, lf, rf -> elbow or knee.
 var joint := {}
 ## lh, rh, lf, rf -> the drawn hand or foot (the contact, or as near as the
@@ -75,6 +83,12 @@ func _init() -> void:
 		ends[l] = Vector2.ZERO
 		bend[l] = 1.0
 		joint_push[l] = Vector2.ZERO
+
+
+## Where limb [param l] itself goes: its contact, or for a hand on an ice axe,
+## down the shaft from it.
+func grip(l: StringName) -> Vector2:
+	return (ends[l] as Vector2) - Vector2(0, float(tool.get(l, 0.0)))
 
 
 ## A rig for [param pose] as it is, with the bends it wants (the ghost and
@@ -117,7 +131,7 @@ static func settle_free(pose: V2Pose, at: Dictionary) -> Dictionary:
 func bend_wanted(l: StringName, tags: PackedStringArray) -> float:
 	var side: float = SIDE[l]
 	var root := _root_guess(l)
-	var target: Vector2 = ends[l]
+	var target := grip(l)
 	var pole: Vector2
 	if l == &"lh" or l == &"rh":
 		if target.y < root.y - 0.15 and not tags.has("hang"):
@@ -146,16 +160,17 @@ func _root_guess(l: StringName) -> Vector2:
 
 ## Works out every joint from the inputs.
 func solve() -> void:
-	var hl: Vector2 = ends[&"lh"]
-	var hr: Vector2 = ends[&"rh"]
+	var hl := grip(&"lh")
+	var hr := grip(&"rh")
 	# The torso leans toward the hands, more when they're far to one side
 	# (a layback or a long sidepull), never past ~35 degrees.
 	var reach_to := (hl + hr) * 0.5 - hip
 	var lean := 0.0
-	if reach_to.y > 0.25:
-		lean = clampf(atan2(reach_to.x, reach_to.y), -0.62, 0.62) * 0.55
-	elif reach_to.length() > 0.05:
-		lean = clampf(reach_to.x * 0.4, -0.25, 0.25)
+	# Hands low (a mantel, a rope pull) lean it less; the two blend so a hand
+	# passing the chest never snaps the torso over.
+	var high := clampf(atan2(reach_to.x, maxf(reach_to.y, 0.1)), -0.62, 0.62) * 0.55
+	var low := clampf(reach_to.x * 0.4, -0.25, 0.25)
+	lean = lerpf(low, high, smoothstep(0.05, 0.45, reach_to.y))
 	lean += torso_tilt
 	up = Vector2(sin(lean), cos(lean))
 	var across := Vector2(up.y, -up.x)
@@ -165,16 +180,16 @@ func solve() -> void:
 	# Let the chest come to a hand that's out of reach.
 	for hand: StringName in [&"lh", &"rh"]:
 		var sh: Vector2 = chest + across * float(SIDE[hand]) * SHOULDER_HALF
-		var short: float = (ends[hand] as Vector2).distance_to(sh) - ClimbV2.ARM_M * 0.98
-		if short > 0.0:
-			chest += ((ends[hand] as Vector2) - sh).normalized() * minf(short, CHEST_GIVE)
-	up = (chest - hip).normalized() if chest.distance_to(hip) > 0.01 else Vector2.UP
+		var short: float = grip(hand).distance_to(sh) - ClimbV2.ARM_M * 0.98
+		# Eased in and out, so the shoulder follows the hand without a tug.
+		chest += (grip(hand) - sh).normalized() * (CHEST_GIVE - _soft_over(CHEST_GIVE - _soft_over(short)))
+	up = (chest - hip).normalized() if chest.distance_to(hip) > 0.01 else WALL_UP
 	across = Vector2(up.y, -up.x)
 	var wide := 1.0 - 0.32 * absf(twist)
 	var lift := up * (hunch * 0.035 + breath * 0.008)
 	shoulder_l = chest - across * SHOULDER_HALF * wide * (1.0 + 0.12 * maxf(twist, 0.0)) + lift
 	shoulder_r = chest + across * SHOULDER_HALF * wide * (1.0 + 0.12 * maxf(-twist, 0.0)) + lift
-	var hips_up := (Vector2.UP + up).normalized()
+	var hips_up := (WALL_UP + up).normalized()
 	var hips_across := Vector2(hips_up.y, -hips_up.x)
 	var hip_wide := 1.0 - 0.38 * absf(twist)
 	var pelvis_shift := hips_across * -twist * 0.02
@@ -188,9 +203,19 @@ func solve() -> void:
 	for l in V2Pose.LIMBS:
 		var root := _root(l)
 		var lengths := _lengths(l)
-		var solved := two_bone(root, ends[l], lengths.x, lengths.y, bend[l])
+		var solved := two_bone(root, grip(l), lengths.x, lengths.y, bend[l], Vector2(float(SIDE[l]), -0.35 if l == &"lh" or l == &"rh" else 0.25).normalized())
 		joint[l] = solved[0] + joint_push[l]
 		tip[l] = solved[1]
+
+
+## [param x] where it's above zero, 0 below, with the corner rounded off.
+static func _soft_over(x: float, corner := 0.02) -> float:
+	return 0.5 * (x + sqrt(x * x + corner * corner))
+
+
+## Where limb [param l] joins the body: the shoulder or the hip joint.
+func root_of(l: StringName) -> Vector2:
+	return _root(l)
 
 
 func _root(l: StringName) -> Vector2:
@@ -213,8 +238,10 @@ func _lengths(l: StringName) -> Vector2:
 ## Two-bone reach from [param a] to [param t]: returns [joint, end]. [param
 ## side] -1..1 blends between the two ways the joint can bend (1 = the joint
 ## on the left of the line a -> t), so easing it never pops. The bones stretch
-## up to STRETCH before the end falls short of the target.
-static func two_bone(a: Vector2, t: Vector2, l1: float, l2: float, side: float) -> Array[Vector2]:
+## up to STRETCH before the end falls short of the target. With the end right
+## in at [param a] (a foot at the hip) the line has no steady direction, so the
+## joint turns to [param pole], out from the body, instead of spinning.
+static func two_bone(a: Vector2, t: Vector2, l1: float, l2: float, side: float, pole := Vector2.ZERO) -> Array[Vector2]:
 	var d := t - a
 	var dist := d.length()
 	if dist < 0.0001:
@@ -224,9 +251,11 @@ static func two_bone(a: Vector2, t: Vector2, l1: float, l2: float, side: float) 
 	if dist > full:
 		end = a + d / dist * full
 		dist = full
-	var k := minf(dist / (l1 + l2), STRETCH)
-	var s1 := l1 * maxf(k, 1.0)
-	var s2 := l2 * maxf(k, 1.0)
+	# The bones start to give a hair before the limb is straight, so an elbow
+	# or knee glides out to full stretch instead of snapping there.
+	var k := (l1 + l2 + _soft_over(dist - (l1 + l2))) / (l1 + l2)
+	var s1 := l1 * k
+	var s2 := l2 * k
 	var dir := (end - a) / dist
 	# Closer than the bones can fold: solve as if just far enough.
 	dist = maxf(dist, absf(s1 - s2) + 0.005)
@@ -239,14 +268,17 @@ static func two_bone(a: Vector2, t: Vector2, l1: float, l2: float, side: float) 
 	var w := clampf((side + 1.0) * 0.5, 0.0, 1.0)
 	# Ease the blend so most of the turn happens in the middle.
 	w = w * w * (3.0 - 2.0 * w)
-	return [j_right.lerp(j_left, w), end]
+	var j := j_right.lerp(j_left, w)
+	if pole != Vector2.ZERO:
+		j = j.lerp(a + pole * s1, 1.0 - smoothstep(FOLDED_IN, FOLDED_IN * 4.0, (end - a).length()))
+	return [j, end]
 
 
 ## True if every limb that can reach its contact does, to [param tolerance]
 ## metres (for tests).
 func contacts_met(tolerance := 0.002) -> bool:
 	for l in V2Pose.LIMBS:
-		if (tip[l] as Vector2).distance_to(ends[l]) > tolerance:
+		if (tip[l] as Vector2).distance_to(grip(l)) > tolerance:
 			return false
 	return true
 

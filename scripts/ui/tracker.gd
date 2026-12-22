@@ -22,12 +22,13 @@ const REFRESH := 0.15
 const HERE := 20.0
 const INSET := Rect2(Vector2(10, 22), UiScale.SCREEN - Vector2(20, 44))
 const FONT_SIZE := 8
-const CARD := Color(0.165, 0.106, 0.078, 0.82)
-const GOLD := Color("f1cf6a")
-const GOLD_SHADE := Color("d8a63b")
-const INK := Color("f5eee0")
-const DIM := Color(0.96, 0.91, 0.8, 0.75)
-const RIM := Color(0.1, 0.06, 0.04, 0.9)
+const CARD := Color(UiInk.PAPER, 0.94)
+const GOLD := Color("f0a83c")
+const GOLD_SHADE := UiInk.OAK
+const INK := UiInk.TEXT
+const GLINT := Color("fffaec")
+const DIM := UiInk.DIM
+const RIM := Color(UiInk.OUTLINE, 0.95)
 ## A hiker's pace on a trail, minutes to the kilometer (about 2 mph, with
 ## the climbs).
 const WALK_MINUTES_PER_KM := 25.0
@@ -624,7 +625,7 @@ func _draw_world_pin(tip: Vector2, a: float) -> void:
 	draw_circle(tip + Vector2(0, -7), 4.0, Color(RIM, a))
 	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-3, -6), tip + Vector2(3, -6)]), Color(GOLD, a))
 	draw_circle(tip + Vector2(0, -7), 3.0, Color(GOLD, a))
-	draw_rect(Rect2(tip + Vector2(-1, -9), Vector2(1, 1)), Color(INK, a))
+	draw_rect(Rect2(tip + Vector2(-1, -9), Vector2(1, 1)), Color(GLINT, a))
 
 
 func _draw_pin_icon(at: Vector2, alpha: float) -> void:

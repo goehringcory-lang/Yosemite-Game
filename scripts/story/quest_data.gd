@@ -98,6 +98,19 @@ extends Resource
 ## open one by one through early summer, so "any camp open" could send you
 ## to one still shut. "" for any camp.
 @export var camp := ""
+## Comes round again every year: once done, its giver offers it anew in any
+## later year (in its seasons), so there's work in the Valley long after the
+## story ends. Its work spots are reset when it starts (Stewardship.forget),
+## and a step with "fresh": true forgets what you saw or did before, so it
+## has to be done again. See [method QuestLog.comes_round].
+@export var yearly := false
+## What the giver says, coming round again, in place of [member intro] and
+## [member outro].
+@export var again_intro: PackedStringArray
+@export var again_outro: PackedStringArray
+## What a repeat gives (item id -> count). The first time's gear, recipes,
+## unlocks and homestead things are given only once.
+@export var again_items: Dictionary = {}
 ## What the giver says while the quest is ready except for the season, so
 ## the player knows to come back ("Come and see me when the snow flies").
 @export var out_of_season: PackedStringArray

@@ -19,7 +19,7 @@ const SEASON_TINTS := [
 ]
 const OVERCAST := Color(0.86, 0.89, 0.95)
 ## The full moon's light, mixed into the night tint by the moon's phase.
-const MOONLIGHT := Color(0.42, 0.5, 0.74)
+const MOONLIGHT := Color(0.4, 0.52, 0.72)
 
 @export var gradient: Gradient
 
@@ -33,6 +33,10 @@ func _process(_delta: float) -> void:
 			c = c.lerp(MOONLIGHT, moonlit * 0.6)
 		var grey := maxf(Weather.rain_now() * 0.7, Weather.snow_now() * 0.5)
 		if grey > 0.0:
+			# no sun gets through, so a wet dawn or sunset is grey, not orange
+			var lum := (c.r + c.g + c.b) / 3.0
+			var warm := clampf((c.r - c.b) * 3.0, 0.0, 1.0)
+			c = c.lerp(Color(lum, lum, lum), grey * warm)
 			c = c.lerp(c * OVERCAST, grey)
 		c.a = 1.0
 		color = c

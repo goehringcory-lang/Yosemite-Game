@@ -381,7 +381,7 @@ static func draw_key(ci: CanvasItem, font: Font, key: String, at: Vector2, pad :
 				_dpad(ci, spot, part, alpha)
 			"Stick", "L stick", "R stick":
 				_stick(ci, spot, alpha)
-			"LB", "RB", "LT", "RT", "Back", "Start", "Menu", "View", "Select":
+			"LB", "RB", "L3", "R3", "LT", "RT", "Back", "Start", "Menu", "View", "Select":
 				_pill(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)), part, font, alpha)
 			_:
 				_keycap(ci, Rect2(spot, Vector2(w, CAP_HEIGHT)), alpha)

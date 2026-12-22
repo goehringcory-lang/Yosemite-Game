@@ -119,7 +119,7 @@ class LiveBot extends RefCounted:
 				var hang_gain := 0.1
 				if s.sys.effort.has_method("rest_gain"):
 					hang_gain = s.sys.effort.rest_gain(&"hang")
-				if s.effort.pump > 0.35 and hang_gain > 0.02:
+				if s.effort.pump > 0.35 and hang_gain > 0.02 and not director.is_boulder():
 					director.handle_verb(&"rest", true)
 				else:
 					director.handle_verb(&"commit", true)
@@ -267,6 +267,11 @@ class LiveBot extends RefCounted:
 		if _place_tries > 8:
 			_place_cooldown = 4
 			director.handle_verb(&"cancel", true)
+			return
+		# Walking along the harness it passes its own set pieces: leave them in.
+		if ph is TradGear.PlacePhase and str((ph as TradGear.PlacePhase).current().get("type", "")) == "own":
+			director.handle_verb(&"aim_right", true)
+			_place_tries -= 1
 			return
 		var reading: Dictionary = ph.get("reading") if ph else {}
 		if reading.is_empty():
@@ -565,8 +570,8 @@ func test_live_screen_all_real() -> void:
 
 	# Read phase manual pan + frames
 	var before_y := (screen.look as ClimbLookLive).camera.focus.y
-	if screen.look.has_method("nudge_read_pan"):
-		screen.look.nudge_read_pan(-1.0)
+	if screen.look.has_method("scan"):
+		screen.look.scan(1.0)
 	for _i in 6:
 		screen._process(0.016)
 		await get_tree().process_frame

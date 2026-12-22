@@ -3,8 +3,8 @@ extends RefCounted
 ## Who you are: the name and look you chose when the game began (the
 ## character screen, scripts/ui/character_creator.gd). The look is a choice
 ## for each of PARTS; from it the game paints your walking sheet and your
-## portrait the way the cast's were painted (FigurePainter and its 32px pass
-## PersonPass; PortraitPainter, then Palette32), and the climbing screen takes its
+## portrait the way the cast's were painted (FigurePainter; PortraitPainter,
+## then PersonPass), and the climbing screen takes its
 ## colors. Saved with each game (SaveManager); a game saved before this
 ## loads as the look everyone had then, which is also where the screen
 ## starts, and that look uses the shipped pictures as they are.
@@ -46,8 +46,8 @@ const PARTS := [
 		["Work shirt", "shirt"], ["Plaid", "plaid"], ["Stripes", "stripes"], ["Sweater", "sweater"],
 		["Vest", "vest"], ["Jacket", "jacket"], ["Suspenders", "suspenders"]]},
 	{"id": "top", "name": "Shirt color", "options": [
-		["Sage", "6b7d4a"], ["Meadow", "84b04a"], ["River", "3a86a8"], ["Deep blue", "235679"],
-		["Poppy", "b3362b"], ["Amber", "d9772a"], ["Gold", "d8a63b"], ["Lupine", "6f5aa6"],
+		["Poppy", "b3362b"], ["Sage", "6b7d4a"], ["Meadow", "84b04a"], ["River", "3a86a8"], ["Deep blue", "235679"],
+		["Amber", "d9772a"], ["Gold", "d8a63b"], ["Lupine", "6f5aa6"],
 		["Rose", "d47a9b"], ["Cream", "e4ddcc"], ["Granite", "6a6a70"]]},
 	{"id": "bottom_style", "name": "Legs", "options": [
 		["Trousers", "pants"], ["Knickers", "knickers"], ["Skirt", "skirt"]]},
@@ -176,7 +176,7 @@ static func randomize_look(rng: RandomNumberGenerator = null) -> void:
 
 ## The look as the painters read it (the keys in tools/npcgen/looks.gd).
 static func look() -> Dictionary:
-	var out := {"shoes": "3a2a20", "pack": "pack"}
+	var out := {"shoes": "3a2a20", "pack": "pack", "belt": "5a3622"}
 	for p: Dictionary in PARTS:
 		out[p.id] = chosen_value(p.id)
 	if not out.glasses:

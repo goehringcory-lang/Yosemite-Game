@@ -126,7 +126,16 @@ static func progress_text() -> String:
 		text += ". The setup crew is still putting camps up: %s" % ", ".join(waiting)
 	elif not managers_up():
 		text += ". The managers turn in at 9:30 PM: take a tent cabin for the night, and you'll have the page at breakfast"
-	return text
+	return text + closing_warning()
+
+
+## In the camps' last days of the season, when they come down: miss them and
+## the pages (and the cave after them) wait for next summer. "" otherwise.
+static func closing_warning() -> String:
+	var shut := HighSierraCamps.closes()
+	if not camps_open() or GameClock.season != shut[0]:
+		return ""
+	return ". The camps come down after %s" % HighSierraCamps.opening_text(shut)
 
 
 ## True while the camp managers are up and about (6:30 AM to 9:30 PM).

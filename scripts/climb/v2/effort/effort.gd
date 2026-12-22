@@ -78,6 +78,18 @@ func pitch_started() -> void:
 	_publish()
 
 
+## Up from the pad for another go at a boulder: the arms come back, a little
+## less after each fall ([param falls]), less still after a [param high] one.
+func landed_on_pad(falls: int, high: bool) -> void:
+	var e := session.effort
+	e.pump = minf(T.PAD_PUMP_MAX, T.PAD_PUMP * falls + (T.PAD_PUMP_HIGH if high else 0.0))
+	e.water = 1.0
+	var n := _note()
+	n["deep"] = e.pump * 0.5
+	_publish()
+	session.bus.send(&"effort_changed", [e])
+
+
 # ------------------------------------------------------------------ pricing (pure)
 
 func price(move: V2Move) -> void:
@@ -101,7 +113,7 @@ func price(move: V2Move) -> void:
 	for tag: StringName in T.MOVE_TAG:
 		if move.has_tag(tag):
 			pump *= float(T.MOVE_TAG[tag])
-	pump = minf(T.MOVE_CAP, pump)
+	pump = minf(T.MOVE_CAP, pump) * RockFeel.pump_mult(move)
 	# Runout fear at the move's end pose: overgripping and the fear tax.
 	var f := fear_at(to)
 	var calm := pump
@@ -115,6 +127,7 @@ func price(move: V2Move) -> void:
 	for tag: StringName in T.GAS_TAG:
 		if move.has_tag(tag):
 			gas *= float(T.GAS_TAG[tag])
+	gas *= RockFeel.gas_mult(move)
 	# Off the crux's beta (cruxes sets crux_cost, contract v2): dearer.
 	var crux := float(move.get("crux_cost")) if move.get("crux_cost") != null else 1.0
 	c.pump = pump * crux if pump > 0.0 else pump

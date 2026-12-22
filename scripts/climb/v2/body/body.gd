@@ -134,7 +134,9 @@ func reachable(hand: StringName) -> Array[V2Hold]:
 ## The move of the next hand to [param hold_id] with the hips shifted by
 ## [param hip_shift] from [method base_hip] (pure).
 func preview(hold_id: String, hip_shift := Vector2.ZERO) -> V2Move:
-	return _solve(session.pose, session.pose.next_hand, hold_id, hip_shift)
+	var move := _solve(session.pose, session.pose.next_hand, hold_id, hip_shift)
+	RockFeel.mark(session, move)
+	return move
 
 
 func commit(move: V2Move) -> void:

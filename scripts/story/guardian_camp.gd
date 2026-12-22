@@ -145,6 +145,28 @@ const PIECES: Array[Dictionary] = [
 	{"id": "sedge_trough", "name": "Sedge nursery", "quest": "muir_sod_and_sedge", "from": "enid_michael", "pos": Vector2(990, 352),
 		"got": "a nursery trough of sedge plugs to grow on, for the next meadow that needs mending",
 		"text": "A long wooden trough of wet black soil, packed with sedge plugs in rows, and a seed envelope tacked to its end: Carex, Cathedral Lakes. Enid Michael says every meadow you mend makes the next one easier."},
+	# Year two: what the winter and spring work leaves behind.
+	{"id": "snow_stake", "name": "Snow stake", "quest": "hodges_snow_course", "from": "clare_hodges", "pos": Vector2(372, 560),
+		"got": "a snow stake by your camp, marked in feet",
+		"text": "A peeled pole banded red and white at every foot, sunk beside the path. Ranger Hodges says to read it mornings, and to believe it over your knees."},
+	{"id": "cider_press", "name": "Cider press", "quest": "lamon_apple_harvest", "from": "james_lamon", "pos": Vector2(472, 560),
+		"got": "James Lamon's cider press for your camp",
+		"text": "A screw press on a slatted tub, black with a hundred falls of juice. It squeaks on the third turn. Lamon says that's how you know it's working."},
+	{"id": "grafted_row", "name": "Grafted whips", "quest": "lamon_grafting", "from": "james_lamon", "pos": Vector2(580, 560),
+		"got": "a row of grafted apple whips by your camp",
+		"text": "Three thin whips bound in twine and wax, each with a slip of the 1859 orchard on it. They won't bear for years. Somebody will be glad of them."},
+	{"id": "long_table", "name": "Long bench", "quest": "degnan_midwinter", "from": "bridget_degnan", "pos": Vector2(690, 560),
+		"got": "the long bench from the midwinter supper",
+		"text": "A plank bench on three rounds, long enough for everyone who said they might not come."},
+	{"id": "old_skis", "name": "Wooden skis", "quest": "solberg_ostrander_tour", "from": "marit_solberg", "pos": Vector2(800, 560),
+		"got": "Marit Solberg's old wooden skis, stood by your camp",
+		"text": "Two long hickory skis stuck tail down, crossed at the tips. Around here that means a skier is home."},
+	{"id": "second_chair", "name": "A second chair", "quest": "clark_teach_someone", "from": "galen_clark", "pos": Vector2(750, 560),
+		"got": "a second camp chair, for whoever you're teaching",
+		"text": "A plain cedar chair, lower than the porch one. Galen Clark says a pupil should be comfortable, but not so comfortable they stop asking."},
+	{"id": "trail_post", "name": "Volunteers' post", "quest": "clark_first_walk", "from": "galen_clark", "pos": Vector2(980, 560),
+		"got": "a trail post by your camp, for whoever comes to learn",
+		"text": "A squared cedar post with three lines cut in it: Say good morning. Nothing stays fixed. Learn ten plants."},
 ]
 
 ## Your gear tent's fittings: the gear tent itself (Wren helps you pitch it
@@ -428,6 +450,10 @@ const YARD_CLEAR := {
 	"rock_garden": Rect2(-40, -26, 80, 40), "redbud": Rect2(-24, -18, 48, 36),
 	"food_pole": Rect2(-40, -20, 80, 44), "root_cellar": Rect2(-60, -40, 120, 72),
 	"lily_bed": Rect2(-24, -40, 48, 52), "sedge_trough": Rect2(-34, -20, 68, 34),
+	"snow_stake": Rect2(-20, -40, 40, 56), "cider_press": Rect2(-30, -36, 60, 52),
+	"grafted_row": Rect2(-44, -36, 88, 52), "long_table": Rect2(-52, -36, 104, 52),
+	"old_skis": Rect2(-28, -44, 56, 60), "second_chair": Rect2(-30, -36, 60, 52),
+	"trail_post": Rect2(-24, -44, 48, 60),
 }
 ## James Lamon's note, tacked up in the empty cabin on your first day: what
 ## the place is for, and how you come to belong to it.
@@ -486,6 +512,8 @@ func start_new_game() -> void:
 
 
 func _on_quest_completed(quest: QuestData) -> void:
+	if QuestLog.just_repeated:
+		return
 	for thing: Dictionary in home_things():
 		if thing.quest == quest.id and not thing.id in unseen and _drawn(thing):
 			unseen.append(thing.id)

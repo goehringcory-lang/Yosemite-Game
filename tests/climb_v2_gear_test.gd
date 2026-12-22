@@ -28,6 +28,7 @@ func _ready() -> void:
 	test_offer_is_pure()
 	test_fiddle_cost()
 	test_place_flow()
+	test_take_back()
 	test_pumped_off()
 	test_auto_gear()
 	test_pins()
@@ -255,6 +256,38 @@ func test_place_flow() -> void:
 	check(ph.reading.is_empty(), "picking another piece clears the reading")
 	d.handle_verb(&"cancel", true)
 	check(s.phase == &"climb" and s.bus.count(&"piece_cancelled") == 1, "Esc puts it back and climbs on")
+
+
+## Your own piece comes back out: off the rope, onto the harness, its long
+## sling with it, and straight into your hand again.
+func test_take_back() -> void:
+	var d := new_director()
+	var s := d.session
+	var g := s.sys.gear as TradGear
+	d.handle_verb(&"commit", true)
+	add_crack(d, "hands", [4.0, 4.0, 4.0, 4.0, 4.0])
+	stand_at(d, 3.0)
+	var had := s.rack.count("cam_1")
+	var p := g.place("cam_1", "hands", Vector2(3.4, 3.2))
+	check(g.own_in_reach() == [p] and s.rack.count("cam_1") == had - 1, "a piece you set is yours to take back while it's in reach")
+	d.handle_verb(&"rack", true)
+	var ph := d.current as TradGear.PlacePhase
+	check(ph.current().type == "item", "the cursor still starts on the harness, not on the piece in the rock")
+	while ph.current().type != "own":
+		d.handle_verb(&"aim_right", true)
+	check(ph.hint().contains("take it back"), "the hint says what Space does to it")
+	var pump := s.effort.pump
+	d.handle_verb(&"commit", true)
+	check(s.pieces.is_empty() and s.rack.count("cam_1") == had and s.effort.pump > pump, "it comes out for some pump and goes on the harness")
+	check(s.phase == &"place" and ph.current_item() == "cam_1", "and it's in your hand to set again")
+	check(s.bus.count(&"piece_taken") == 1 and s.bus.count(&"piece_cleaned") == 0, "that's no grade from the partner")
+	d.handle_verb(&"cancel", true)
+	p = g.place("cam_1", "hands", Vector2(3.4, 3.2))
+	var easy := g.take_cost(p).pump
+	p.tags.append("overcammed")
+	check(g.take_cost(p).pump > easy * 1.5, "an over-cammed piece fights you")
+	stand_at(d, 6.5)
+	check(not g.take_back(p.id) and s.pieces.size() == 1, "out of reach it stays where it is")
 
 
 func test_pumped_off() -> void:

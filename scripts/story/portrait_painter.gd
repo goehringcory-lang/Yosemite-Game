@@ -11,6 +11,10 @@ extends RefCounted
 ## so the round shapes (head, hair, hats, shoulders) are shaded at the full
 ## 80 pixels the conversation box shows, while eyes, brows and mouths keep
 ## their crisp two-pixel dots.
+##
+## Everything is painted from the same ramps as the walking figures
+## (PersonPass.RAMPS): a shade or a light is the next tone of the ramp, and
+## the outline is the ink of what it goes round.
 
 const S := 40
 const K := 2
@@ -50,8 +54,10 @@ func strip(look: Dictionary, id: String) -> Image:
 
 # ------------------------------------------------------------ helpers
 
+## [param v] as a color. A look's own colors (written as hex) land on the ramp
+## the walking figure uses for them.
 func col(v) -> Color:
-	return v if v is Color else Color(str(v))
+	return v if v is Color else PersonPass.colors()[FigurePainter32._base(v)]
 
 
 func px(x: int, y: int, c) -> void:
@@ -70,42 +76,49 @@ func rect(x: int, y: int, w: int, h: int, c) -> void:
 			px(xx, yy, c)
 
 
+## [param c] down its ramp, a tone or more by how strong [param k] is.
 func darker(c, k := 0.22) -> Color:
-	return col(c).darkened(k)
+	return _toned(col(c), -clampi(roundi(k / 0.17), 1, 3), k)
 
 
 func lighter(c, k := 0.18) -> Color:
-	return col(c).lightened(k)
+	return _toned(col(c), clampi(roundi(k / 0.17), 1, 3), k)
+
+
+func _toned(c: Color, steps: int, k: float) -> Color:
+	var i := PersonPass.exact(c)
+	if i >= 0:
+		return PersonPass.colors()[FigurePainter32._tone(i, steps)]
+	return c.lightened(k) if steps > 0 else c.darkened(k)
 
 
 ## An ellipse lit from the upper left: a light rim up there, shade on the
-## lower right. [param from_y] clips off everything above that row.
-func shaded(cx: float, cy: float, rx: float, ry: float, c, from_y := -100, to_y := 100) -> void:
+## lower right. [param from_y] clips off everything above that row. A
+## [param square] over 2 fills out the corners (a face's cheeks and jaw).
+func shaded(cx: float, cy: float, rx: float, ry: float, c, from_y := -100, to_y := 100, square := 2.0) -> void:
 	var base := col(c)
+	var dark := darker(base, 0.17)
+	var deep := darker(base, 0.34)
+	var light := lighter(base, 0.17)
 	# walked in pixels, not dots, so curves and shading are as fine as the
 	# picture is
 	for y in range(maxi(floori((cy - ry) * K), from_y * K), mini(ceili((cy + ry) * K) + 1, (to_y + 1) * K)):
 		for x in range(floori((cx - rx) * K), ceili((cx + rx) * K) + 1):
 			var dx := ((x + 0.5) / K - cx) / rx
 			var dy := ((y + 0.5) / K - cy) / ry
-			var d := dx * dx + dy * dy
+			var d := pow(absf(dx), square) + pow(absf(dy), square)
 			if d > 1.0:
 				continue
 			var lit := -dx * 0.7 - dy * 0.6
 			var shade := base
-			# five tones: a deep shadow at the far edge, the shadow with a
-			# checkered (dithered) step into it, the base, a light, and a
-			# small shine where the light falls straightest
-			if lit < -0.78:
-				shade = darker(base, 0.32)
+			# four clean tones: a deep shadow at the far edge, the shadow,
+			# the base, and the light
+			if lit < -0.8:
+				shade = deep
 			elif lit < -0.42:
-				shade = darker(base, 0.18)
-			elif lit < -0.28 and (x + y) % 2 == 0:
-				shade = darker(base, 0.18)
-			elif lit > 0.82 and d > 0.45:
-				shade = lighter(base, 0.24)
-			elif lit > 0.5 and d > 0.3:
-				shade = lighter(base, 0.12)
+				shade = dark
+			elif lit > 0.56 and d > 0.3:
+				shade = light
 			if x >= 0 and y >= 0 and x < R and y < R:
 				im.set_pixel(x, y, shade)
 
@@ -127,14 +140,13 @@ func _rim_light() -> void:
 			var air_down := y >= R - K or src.get_pixel(x, y + K).a < 0.5
 			var air_right := x >= R - K or src.get_pixel(x + K, y).a < 0.5
 			if (air_up or air_left) and not (air_down or air_right):
-				im.set_pixel(x, y, c.lightened(0.16))
+				im.set_pixel(x, y, lighter(c, 0.16))
 			elif (air_down or air_right) and not (air_up or air_left) and y < R - 1:
-				im.set_pixel(x, y, c.darkened(0.2))
+				im.set_pixel(x, y, darker(c, 0.2))
 
 
 ## Rounds the wide flat fills (shirts, hat crowns, hair): along each row, a
-## run of one color darkens over its far third, through a dithered step, and
-## lightens a touch at its near end.
+## run of one color drops a tone near its far end.
 func _form_shade() -> void:
 	var src := im.duplicate() as Image
 	for y in R:
@@ -146,29 +158,31 @@ func _form_shade() -> void:
 				end += 1
 			var run := end - x
 			if c.a > 0.5 and run >= 12:
+				var dark := darker(c, 0.14)
 				for i in run:
 					var t := float(i) / run
 					var at := x + i
-					if t > 0.72 or (t > 0.62 and (at + y) % 2 == 0):
-						im.set_pixel(at, y, c.darkened(0.14))
-					elif t < 0.12:
-						im.set_pixel(at, y, c.lightened(0.07))
+					if t > 0.78:
+						im.set_pixel(at, y, dark)
 			x = end
 
 
 func outline() -> void:
 	var edge: Array[Vector2i] = []
+	var inks: Array[Color] = []
 	for y in R:
 		for x in R:
 			if im.get_pixel(x, y).a > 0.5:
 				continue
-			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			for d: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]:
 				var n := Vector2i(x, y) + d
 				if n.x >= 0 and n.y >= 0 and n.x < R and n.y < R and im.get_pixel(n.x, n.y).a > 0.5:
+					var i := PersonPass.exact(im.get_pixel(n.x, n.y))
 					edge.append(Vector2i(x, y))
+					inks.append(PersonPass.colors()[FigurePainter32._ink(i)] if i >= 0 else OUTLINE)
 					break
-	for p in edge:
-		im.set_pixelv(p, OUTLINE)
+	for i in edge.size():
+		im.set_pixelv(edge[i], inks[i])
 
 
 # ------------------------------------------------------------ the portrait
@@ -176,8 +190,13 @@ func outline() -> void:
 func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> Image:
 	im = Image.create_empty(R, R, false, Image.FORMAT_RGBA8)
 	_rng.seed = hash(id)
-	var skin := col(look.get("skin", "e0ac7e"))
-	var hair := col(look.get("hair", "4a3020"))
+	var skin := PersonPass.colors()[FigurePainter32.skin_tone(look)]
+	var hair := PersonPass.colors()[FigurePainter32.hair_tone(look.get("hair", "4a3020"))]
+	look = look.duplicate()
+	look["skin"] = skin
+	look["hair"] = hair
+	if look.has("beard_color"):
+		look["beard_color"] = PersonPass.colors()[FigurePainter32.hair_tone(look.beard_color)]
 	var style: String = look.get("hair_style", "short")
 	var hat: String = look.get("hat", "")
 	if style == "long" or style == "braid":
@@ -299,6 +318,12 @@ func _torso(look: Dictionary) -> void:
 				rect(16 + i, 29 + i, 1, 1, collar)
 				rect(23 - i, 29 + i, 1, 1, collar)
 			rect(19, 32, 2, 8, darker(top, 0.15))
+	if look.get("pack", "none") != "none":
+		# the pack's straps over both shoulders
+		var strap := col(look.get("pack_color", "8a5a30"))
+		rect(11, 29, 2, 11, strap)
+		rect(27, 29, 2, 11, darker(strap, 0.15))
+		rect(13, 31, 1, 9, darker(at(14, 34), 0.17))
 	if look.has("apron"):
 		var apron := col(look.apron)
 		rect(14, 35, 12, 5, apron)
@@ -364,10 +389,7 @@ func _head(skin: Color) -> void:
 	# ears, then the face
 	shaded(11.5, 19, 1.8, 2.5, skin)
 	shaded(28.5, 19, 1.8, 2.5, darker(skin, 0.12))
-	shaded(20, 17.5, 8.6, 10, skin)
-	# a softer jaw
-	px(12, 24, Color(0, 0, 0, 0))
-	px(27, 24, Color(0, 0, 0, 0))
+	shaded(20, 17.5, 8.6, 9.8, skin, -100, 100, 2.7)
 
 
 func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
@@ -375,12 +397,12 @@ func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 	var brow := darker(col(look.get("hair", "4a3020")), 0.15)
 	if look.get("hair_style", "") == "bald" or col(look.get("hair", "4a3020")).get_luminance() > 0.6:
 		brow = darker(skin, 0.35)
-	# brows: level, raised (happy, laughing, surprised), tilted up in the
+	# brows: easy (happy and laughing too), tilted up in the
 	# middle (sad), one up (thinking), or drawn down to the nose (stern)
 	match mood:
-		"happy", "surprised", "laugh":
-			rect(15, 15, 3, 1, brow)
-			rect(22, 15, 3, 1, brow)
+		"surprised":
+			rect(15, 14, 3, 1, brow)
+			rect(22, 14, 3, 1, brow)
 		"sad":
 			rect(15, 16, 2, 1, brow)
 			px(17, 15, brow)
@@ -396,10 +418,9 @@ func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 			rect(22, 16, 2, 1, brow)
 			px(24, 15, brow)
 		_:
-			rect(15, 16, 3, 1, brow)
-			rect(22, 16, 3, 1, brow)
+			rect(15, 15, 3, 1, brow)
+			rect(22, 15, 3, 1, brow)
 	var lid := darker(skin, 0.3)
-	var iris_light := eyes.lightened(0.3)
 	for x0 in [15, 22]:
 		# shut, mid-blink (glad eyes are creased shut already)
 		if frame == BLINK and mood not in ["happy", "laugh"]:
@@ -414,44 +435,41 @@ func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 					# squeezed tight, with a crease at the outer corner
 					px(x0 + (2 if x0 == 22 else 0), 18, eyes)
 			"surprised":
-				rect(x0, 17, 3, 3, EYE_WHITE)
-				rect(x0 + 1, 18, 1, 2, eyes)
-				px(x0 + 1, 18, GLINT)
+				_eye(x0, 34, 6, 0, eyes)
 			"sad":
-				rect(x0, 18, 3, 2, EYE_WHITE)
-				rect(x0 + 1, 19, 2, 1, eyes)
-				rect(x0, 18, 3, 1, darker(skin, 0.15))
+				_eye(x0, 36, 4, 0, eyes)
+				fine(x0 * K, 35, 3 * K, 1, lid)
 			"thinking":
 				# looking up and away, working it out
-				rect(x0, 18, 3, 2, EYE_WHITE)
-				px(x0 + 2, 18, eyes)
-				fine((x0 + 2) * K, 18 * K, 1, 1, GLINT)
-				fine(x0 * K, 18 * K, 3 * K, 1, lid)
+				_eye(x0, 35, 5, 1, eyes)
+				fine(x0 * K, 39, 3 * K, 1, EYE_WHITE)
 			"stern":
 				# narrowed under a heavy lid
-				rect(x0, 18, 3, 1, lid)
-				rect(x0, 19, 3, 1, EYE_WHITE)
-				rect(x0 + 1, 19, 2, 1, eyes)
+				_eye(x0, 37, 3, 0, eyes)
+				fine(x0 * K, 35, 3 * K, 2, lid)
 			_:
-				rect(x0, 18, 3, 2, EYE_WHITE)
-				rect(x0 + 1, 18, 2, 2, eyes)
-				# a lighter lower iris, so the eye reads round
-				fine((x0 + 1) * K, 19 * K + 1, 2 * K, 1, iris_light)
-				px(x0 + 1, 18, GLINT)
-				# the upper lid's line
-				fine(x0 * K, 18 * K, 3 * K, 1, OUTLINE)
+				_eye(x0, 35, 5, 0, eyes)
 	# nose and its shadow
 	px(20, 20, darker(skin, 0.12))
 	px(20, 21, darker(skin, 0.2))
 	px(21, 21, darker(skin, 0.28))
-	# blush, warmer when glad; the mouth comes last (see _mouth)
-	var glad := mood == "happy" or mood == "laugh"
-	var blush := BLUSH.lerp(skin, 0.15 if glad else 0.4)
-	px(14, 22, blush)
-	px(26, 22, blush)
-	if glad:
-		px(13, 22, blush.lerp(skin, 0.5))
-		px(27, 22, blush.lerp(skin, 0.5))
+	# a blush when glad; the mouth comes last (see _mouth)
+	if mood == "happy" or mood == "laugh":
+		for x in [13, 14, 26, 27]:
+			px(x, 22, BLUSH.lerp(skin, 0.3))
+
+
+## An open eye in picture pixels, [param tall] from row [param y]: the lash
+## line, the white either side, a big dark iris looking straight at you (or
+## [param aside]), a lighter lower edge to it, and the glint.
+func _eye(x0: int, y: int, tall: int, aside: int, eyes: Color) -> void:
+	var x := x0 * K
+	fine(x, y, 3 * K, tall, EYE_WHITE)
+	fine(x, y - 1, 3 * K, 1, OUTLINE)
+	fine(x + 1 + aside, y, 4, tall, eyes)
+	if tall > 3:
+		fine(x + 2 + aside, y + tall - 1, 2, 1, eyes.lightened(0.3))
+	fine(x + 1 + aside, y, 2, 2 if tall > 3 else 1, GLINT)
 
 
 ## A rect in picture pixels rather than dots, for lines finer than a dot
@@ -474,7 +492,7 @@ func _cast_shadows(skin: Color) -> void:
 			var from_above := above.a > 0.5 and not _skin_like(above, skin) and above != EYE_WHITE
 			var from_two := above2.a > 0.5 and not _skin_like(above2, skin) and above2 != EYE_WHITE and _skin_like(above, skin)
 			if from_above or from_two:
-				im.set_pixel(x, y, c.darkened(0.14))
+				im.set_pixel(x, y, darker(c, 0.14))
 
 
 func _skin_like(c: Color, skin: Color) -> bool:
@@ -484,76 +502,78 @@ func _skin_like(c: Color, skin: Color) -> bool:
 ## The mouth, drawn over any beard so the mood always shows; open mid-word
 ## on the talking frame.
 func _mouth(mood: String, skin: Color, frame := STILL) -> void:
-	var inside := darker(MOUTH, 0.45)
+	var lip := darker(skin, 0.5)
+	var inside := MOUTH.darkened(0.45)
 	var talk := frame == TALK
 	match mood:
 		"happy":
 			if talk:
-				px(17, 23, MOUTH)
-				px(22, 23, MOUTH)
+				px(17, 23, lip)
+				px(22, 23, lip)
 				rect(18, 23, 4, 1, TEETH)
 				rect(18, 24, 4, 1, inside)
-				rect(19, 25, 2, 1, MOUTH)
+				rect(19, 25, 2, 1, lip)
 			else:
-				rect(18, 24, 4, 1, MOUTH)
-				px(17, 23, MOUTH)
-				px(22, 23, MOUTH)
+				rect(18, 24, 4, 1, lip)
+				px(17, 23, lip)
+				px(22, 23, lip)
 				rect(18, 23, 4, 1, TEETH)
 		"laugh":
 			# wide open, head back
-			px(16, 22, MOUTH)
-			px(23, 22, MOUTH)
+			px(16, 22, lip)
+			px(23, 22, lip)
 			rect(17, 23, 6, 1, TEETH)
 			rect(17, 24, 6, 1, inside)
 			rect(18, 25, 4, 1, TONGUE if not talk else inside)
 			if talk:
 				rect(18, 26, 4, 1, TONGUE)
-			px(17, 23, MOUTH)
-			px(22, 23, MOUTH)
+			px(17, 23, lip)
+			px(22, 23, lip)
 		"sad":
 			if talk:
-				rect(18, 23, 4, 1, MOUTH)
+				rect(18, 23, 4, 1, lip)
 				rect(19, 24, 2, 1, inside)
-				px(17, 24, MOUTH)
-				px(22, 24, MOUTH)
+				px(17, 24, lip)
+				px(22, 24, lip)
 			else:
-				rect(18, 23, 4, 1, MOUTH)
-				px(17, 24, MOUTH)
-				px(22, 24, MOUTH)
+				rect(18, 23, 4, 1, lip)
+				px(17, 24, lip)
+				px(22, 24, lip)
 		"surprised":
-			rect(19, 23, 2, 2 if not talk else 3, darker(MOUTH, 0.35))
-			px(18, 23, MOUTH)
-			px(21, 23, MOUTH)
+			rect(19, 23, 2, 2 if not talk else 3, darker(lip, 0.35))
+			px(18, 23, lip)
+			px(21, 23, lip)
 			if talk:
-				px(18, 24, MOUTH)
-				px(21, 24, MOUTH)
+				px(18, 24, lip)
+				px(21, 24, lip)
 		"thinking":
 			# pulled to one side
 			if talk:
 				rect(20, 23, 2, 2, inside)
-				px(22, 23, MOUTH)
+				px(22, 23, lip)
 			else:
-				rect(20, 23, 3, 1, MOUTH)
+				rect(20, 23, 3, 1, lip)
 				px(19, 23, darker(skin, 0.18))
 				px(23, 22, darker(skin, 0.18))
 		"stern":
 			if talk:
-				rect(18, 23, 4, 1, darker(MOUTH, 0.25))
+				rect(18, 23, 4, 1, darker(lip, 0.25))
 				rect(19, 24, 2, 1, inside)
 			else:
-				rect(17, 23, 6, 1, darker(MOUTH, 0.25))
+				rect(17, 23, 6, 1, darker(lip, 0.25))
 			px(16, 24, darker(skin, 0.2))
 			px(23, 24, darker(skin, 0.2))
 		_:
 			if talk:
-				rect(18, 23, 4, 1, MOUTH)
+				rect(18, 23, 4, 1, lip)
 				rect(18, 24, 4, 1, inside)
 				px(17, 23, darker(skin, 0.18))
 				px(22, 23, darker(skin, 0.18))
 			else:
-				rect(18, 23, 4, 1, MOUTH)
-				px(17, 22, darker(skin, 0.18))
-				px(22, 22, darker(skin, 0.18))
+				# an easy, closed smile
+				rect(18, 23, 4, 1, lip)
+				px(17, 22, darker(skin, 0.34))
+				px(22, 22, darker(skin, 0.34))
 
 
 func _hair_front(hair: Color, style: String, under_hat: bool) -> void:
@@ -619,13 +639,11 @@ func _beard(kind: String, c: Color) -> void:
 					if y < 22 and absi(x - 20) < 7:
 						continue # cheeks stay bare above the mustache
 					var strand := c if x < 24 else darker(c, 0.15)
-					if (x * 2 + y) % 5 == 0:
+					# long strands, not specks
+					if x % 4 == 1 and (y + x) % 7 < 4:
 						strand = darker(strand, 0.18)
 					px(x, y, strand)
 			rect(17, 22, 6, 1, darker(c, 0.1))
-			if kind == "long":
-				for y in range(27, 36, 3):
-					px(18 + y % 4, y, lighter(c, 0.15))
 
 
 func _hat(kind: String, c: Color, band: Color, _hair: Color) -> void:

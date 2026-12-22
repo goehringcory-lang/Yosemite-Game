@@ -53,6 +53,7 @@ func _ready() -> void:
 	# shade the screen behind the card, as the other menus do
 	_shade = MenuInput.add_shade(self)
 	_card = PanelContainer.new()
+	UiInk.on_paper(_card)
 	_card.custom_minimum_size.x = CARD_WIDTH
 	_card.visible = false
 	add_child(_card)
@@ -62,7 +63,7 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = TITLE
 	title.add_theme_font_size_override("font_size", MenuInput.TITLE_SIZE)
-	title.add_theme_color_override("font_color", MenuInput.HEADING)
+	title.add_theme_color_override("font_color", UiInk.TITLE)
 	MenuInput.title_tab(title)
 	column.add_child(title)
 	_ask = _wrapped(ASK)
