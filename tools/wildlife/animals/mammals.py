@@ -138,6 +138,14 @@ def deer(look: dict, pose: str, n: int = 0):
         sho = (0.6, 1.4)
         feet = [(0, 0), (-1.5, 0), (-1.5, 0), (3.0, 0)]
         ear = "back" if n == 2 else "graze"
+    elif pose == "drink":
+        # forelegs splayed, muzzle right down to the water, ears back
+        head = add((43.0, -3.4), (0, 0.8 * n))
+        sho = (1.0, 2.6)
+        feet = [(0, 0), (-1.0, 0), (3.4, 0), (5.6, 0)]
+        ear = "back"
+    elif pose == "bed":
+        return _deer_bed(f, look)
     elif pose == "look":
         head = (38.5, -32.0)
         face = "front"
@@ -200,7 +208,7 @@ def deer(look: dict, pose: str, n: int = 0):
         if look["buck"]:
             antlers(f, (head[0], head[1] - 4), False, look.get("velvet", False))
         return f.image()
-    grazing = pose == "graze"
+    grazing = pose in ("graze", "drink")
     run = (4.2, 1.4) if not grazing else (3.0, 2.4)
     far_tip, near_tip = {
         "up": ((-0.6, -9.0), (-5.6, -7.6)), "back": ((-6.0, -4.6), (-8.0, -2.4)),
@@ -223,10 +231,63 @@ def deer(look: dict, pose: str, n: int = 0):
     return f.image()
 
 
+def _folded_legs(f, legs, sole, fore, hind, r):
+    """The legs of an animal lying down: the forelegs stretched out in front
+    (or folded back on themselves), the hind foot showing under the haunch."""
+    for (a, b), dim in ((fore, 0), (hind, 0)):
+        m = f.paint(f.cap(a, b, r, r * 0.8), legs, 1.8, dim, True)
+        if sole:
+            f.mark(f.ell(b, r * 1.1, r * 1.1), sole, m)
+
+
+def _deer_bed(f, look):
+    """Bedded down, legs folded under, head up and chewing its cud."""
+    coat, legs = look["coat"], look["legs"]
+    head = (37.0, -20.4)
+    m = f.paint(f.join(f.ell((19.0, -6.4), 8.4, 6.2), f.cap((20.0, -7.0), (30.0, -7.6), 5.6, 5.2),
+                       f.cap((31.0, -9.0), add(head, (-1.4, 1.2)), 3.4, 2.3), k=2.5), coat, 5.4)
+    f.mark(f.ell((11.4, -7.6), 2.8, 3.8), WHITE, m)
+    f.mark(f.ell((24.0, -1.8), 8.0, 1.4), "e4d6c2", m, 1)
+    f.paint(f.ell((16.6, -4.6), 5.2, 4.2), coat, 3.6, 0, True)
+    _folded_legs(f, legs, "3a2a2c", ((32.0, -3.0), (40.0, -1.2)), ((15.0, -1.6), (23.0, -1.0)), 1.3)
+    f.paint(leaf(f, add(head, (-0.4, -1.8)), add(head, (-0.6, -9.0)), 1.8), coat, 2.5, 1)
+    m = f.paint(f.join(f.ell(head, 3.4, 2.9), f.cap(head, add(head, (4.2, 1.4)), 2.3, 1.45), k=1.2), coat, 3.2)
+    tip = add(head, (4.2, 1.4))
+    f.mark(f.ell(add(tip, (-0.2, 0.9)), 1.9, 1.3), WHITE, m, 1)
+    e = f.paint(leaf(f, add(head, (-1.6, -1.4)), add(head, (-5.6, -7.6)), 2.1), coat, 2.5, 0, True)
+    f.mark(leaf(f, add(head, (-2.2, -2.0)), add(head, (-4.5, -6.1)), 0.8), "ecd2bc", e)
+    if look["buck"]:
+        antlers(f, add(head, (0.6, -3.0)), True, look.get("velvet", False))
+    eye(f, head[0] + 0.8, head[1] - 1.0)
+    f.dot(tip[0] + 1.0, tip[1] - 0.8, NOSE)
+    f.dot(tip[0] + 1.0, tip[1] + 0.2, NOSE)
+    return f.image()
+
+
+def _fawn_curl(f):
+    """A fawn curled flat in the grass, the way it waits for its mother."""
+    coat, legs = "c47a44", "ab683c"
+    m = f.paint(f.join(f.ell((24.0, -4.4), 6.8, 4.2), f.ell((29.0, -4.0), 4.4, 3.6), k=2), coat, 3.8)
+    for x, y in ((20, -6), (22.5, -6.6), (25, -6.2), (27.5, -6.4), (21.5, -4.4), (24, -4.6), (26.5, -4.2)):
+        f.speckle([(x, y)], "f6e6cc")
+    f.mark(f.ell((18.0, -4.6), 1.6, 2.4), WHITE, m)
+    head = (32.4, -5.4)
+    f.paint(leaf(f, add(head, (-0.2, -1.2)), add(head, (0.2, -5.4)), 1.3), coat, 2, 1)
+    h = f.paint(f.join(f.ell(head, 2.6, 2.3), f.cap(head, add(head, (2.8, 1.8)), 1.7, 1.1), k=1.0), coat, 2.8, 0, True)
+    f.mark(f.ell(add(head, (2.8, 2.6)), 1.4, 0.9), WHITE, h, 1)
+    f.paint(leaf(f, add(head, (-1.0, -1.0)), add(head, (-4.2, -4.0)), 1.5), coat, 2, 0, True)
+    _folded_legs(f, legs, "3a2a2c", ((28.0, -1.4), (34.6, -1.0)), ((19.0, -1.2), (25.0, -0.9)), 0.95)
+    eye(f, head[0] + 0.6, head[1] - 0.6)
+    f.dot(head[0] + 3.4, head[1] + 1.2, NOSE)
+    return f.image()
+
+
 def fawn(pose: str, n: int = 0):
     """All legs and ears, reddish and white-spotted."""
     f = Fig(DEER_W, DEER_H, DEER_FOOT)
     coat, legs = "c47a44", "ab683c"
+    if pose == "bed":
+        return _fawn_curl(f)
     s = {
         "coat": coat, "legs": legs, "sole": "3a2a2c", "sole_h": 1.2,
         "hip": (22.5, -11.6), "sho": (31.0, -11.6), "rr": 3.2, "rb": 2.9, "rs": 3.1, "sag": 0.3, "round": 3.4,
@@ -298,6 +359,13 @@ def bear(look: dict, pose: str, n: int = 0):
         sho = (0.4, 1.6)
         feet = [(0, 0), (-1.0, 0), (-1.0, 0), (2.4, 0)] if n != 2 else [(0, 0), (1.6, -1.2), (-1.0, 0), (2.4, 0)]
         run = (3.4, 2.4)
+    elif pose == "drink":
+        head = add((40.6, -4.6), (0, 0.9 * n))
+        sho = (0.6, 3.0)
+        feet = [(0, 0), (-0.6, 0), (2.0, 0), (3.6, 0)]
+        run = (3.2, 2.2)
+    elif pose == "rest":
+        return _bear_rest(f, look)
     elif pose == "look":
         face, head = "front", (38.6, -20.0)
     elif pose == "sniff":
@@ -339,9 +407,42 @@ def bear(look: dict, pose: str, n: int = 0):
     return f.image()
 
 
+def _bear_rest(f, look):
+    """Sprawled on its belly, chin on its paws."""
+    coat = look["coat"]
+    f.paint(f.ell((8.6, -8.0), 1.8, 1.8), coat, 2, 1)
+    f.paint(f.join(f.ell((19.0, -8.0), 11.0, 7.8), f.ell((30.0, -7.4), 8.0, 7.0), k=3), coat, 7.0)
+    f.paint(f.ell((14.0, -5.6), 6.2, 5.4), coat, 4.6, 0, True)
+    _folded_legs(f, look["legs"], None, ((31.0, -3.0), (45.0, -2.0)), ((11.0, -2.0), (21.0, -1.6)), 2.2)
+    head = (40.0, -7.6)
+    f.paint(f.ell(add(head, (0.6, -4.4)), 1.8, 1.9), coat, 2.5, 1)
+    m = f.paint(f.join(f.ell(head, 4.8, 4.4), f.cap(head, add(head, (4.4, 2.0)), 2.8, 2.0), k=1.2), coat, 4.4, 0, True)
+    tip = add(head, (4.4, 2.0))
+    f.mark(f.ell(add(tip, (0.3, 0.3)), 2.6, 2.1), look["muzzle"], m)
+    e = f.paint(f.ell(add(head, (-2.4, -3.8)), 2.1, 2.1), coat, 2.5, line=True)
+    f.mark(f.ell(add(head, (-2.2, -3.4)), 1.0, 1.0), look["legs"], e, -1)
+    eye(f, head[0] + 1.6, head[1] - 1.0, False)
+    for d in ((1, -1), (1, 0), (0, -1)):
+        f.dot(tip[0] + d[0], tip[1] + d[1] - 0.4, NOSE)
+    return f.image()
+
+
 def cub(look: dict, pose: str, n: int = 0):
     f = Fig(BEAR_W, BEAR_H, BEAR_FOOT)
     coat = look["coat"]
+    if pose == "rest":
+        # flopped in a heap
+        m = f.paint(f.join(f.ell((23.0, -4.8), 7.0, 4.6), f.ell((29.0, -4.6), 4.6, 4.0), k=2), coat, 4.2)
+        head = (33.0, -5.4)
+        f.paint(f.ell(add(head, (0.6, -3.2)), 1.5, 1.6), coat, 2, 1)
+        h = f.paint(f.join(f.ell(head, 3.7, 3.4), f.cap(head, add(head, (2.6, 1.6)), 2.0, 1.5), k=1.0), coat, 3.6, 0, True)
+        f.mark(f.ell(add(head, (2.8, 1.8)), 1.9, 1.5), look["muzzle"], h)
+        f.paint(f.ell(add(head, (-1.8, -2.8)), 1.7, 1.7), coat, 2, line=True)
+        _folded_legs(f, look["legs"], None, ((27.0, -1.8), (35.0, -1.4)), ((18.0, -1.6), (24.0, -1.4)), 1.5)
+        eye(f, head[0] + 1.2, head[1] - 0.6, False)
+        f.dot(head[0] + 3.4, head[1] + 0.8, NOSE)
+        f.dot(head[0] + 3.4, head[1] + 1.8, NOSE)
+        return f.image()
     s = {
         "coat": coat, "legs": look["legs"], "toe": 0.8,
         "hip": (20.0, -8.4), "sho": (28.0, -8.2), "rr": 4.4, "rb": 4.3, "rs": 4.0, "sag": 0.2, "round": 4.4,
@@ -487,6 +588,13 @@ def canid(s: dict, pose: str, n: int = 0):
         sho = (0.2, 0.8)
         feet = [(0, 0), (-1, 0), (-0.6, 0), (2, 0)]
         ears = "up"
+    elif pose == "drink":
+        head, run = add(s["sho"], (6.0, 7.0 * k + 1.0 + 0.8 * n)), (3.0, 2.6)
+        sho = (0.4, 2.4 * k)
+        feet = [(0, 0), (-0.6, 0), (2.0, 0), (3.6, 0)]
+        ears = "back"
+    elif pose == "rest":
+        return _lying(f, s, k, _dog_head, curl=not big)
     elif pose == "look":
         head, front = add(head, (-0.6, -0.6)), True
     elif pose == "pounce":
@@ -510,6 +618,40 @@ def canid(s: dict, pose: str, n: int = 0):
 
     quad(f, s, feet, hip, sho, head, under=under, over=over)
     _dog_head(f, s, head, front, run, ears)
+    return f.image()
+
+
+def _lying(f, s, k, head_of, curl=False):
+    """A hunter lying down: on its belly with its forepaws out, or (a fox
+    napping) curled up with its chin on its tail."""
+    coat = s["coat"]
+    x = 17.0
+    if not curl:
+        if "brush" in s:
+            _brush(f, s, (x - 6 * k, -2.6), [(-3.4 * k, 1.0), (-7.0 * k, 1.2), (-10.0 * k, 0.6)])
+        else:
+            # a bobcat's bob, or a raccoon's ringed tail laid out behind
+            t = f.paint(f.path([(x - 6, -2.0), (x - 9.4, -1.4)], [1.6, 1.4]), coat, 2)
+            if "mask" in s:
+                t = f.paint(f.path([(x - 6, -2.4), (x - 13, -1.6)], [2.0, 1.4]), coat, 2)
+                for d in (8.0, 11.0):
+                    f.mark(f.ell((x - d, -1.9), 0.8, 2.6), s["mask"], t)
+    m = f.paint(f.join(f.ell((x - 1, -4.4 * k), 6.8 * k, 4.4 * k), f.cap((x, -5 * k), (x + 7 * k, -5.6 * k), 3.8 * k, 3.6 * k), k=2), coat, 4.0)
+    f.mark(f.cap((x - 5 * k, -8 * k), (x + 6 * k, -9 * k), 1.3), s.get("saddle", coat), m)
+    f.paint(f.ell((x - 3 * k, -3.0 * k), 3.8 * k, 3.0 * k), coat, 2.8, 0, True)
+    if "spot" in s:
+        f.speckle([(x - 5, -6), (x - 2, -7), (x + 1, -5), (x + 4, -7), (x - 3, -3)], s["spot"], [coat, s.get("saddle", coat)])
+    if curl:
+        head = (x + 8.0 * k, -5.0 * k)
+        _brush(f, s, (x - 6 * k, -2.6), [(1.0 * k, 1.4), (7.0 * k, 1.2), (13.0 * k, 0.4)])
+        head_of(f, s, head, False)
+        return f.image()
+    for a, b in (((x + 5 * k, -2.4), (x + 14 * k, -1.0)), ((x - 4 * k, -1.2), (x + 2 * k, -1.0))):
+        g = f.paint(f.cap(a, b, 1.3 * k + 0.2, 1.1), s["legs"], 1.8, 0, True)
+        f.mark(f.ell(b, 1.4, 1.3), s.get("pale", s["legs"]), g)
+    neck, head = (x + 7 * k, -6 * k), (x + 10.0 * k, -12.4 * k)
+    f.paint(f.cap(neck, add(head, (-1, 1)), 2.8 * k, 2.0 * k), coat, 2.6)
+    head_of(f, s, head, False)
     return f.image()
 
 
@@ -600,6 +742,12 @@ def bobcat(pose: str, n: int = 0):
         hip, sho, head = (0, 4.6), (0.4, 3.4), (31.0, -9.4)
         feet = [(-1.0, 0), (2.4, 0), (1.6, 0), (-1.0, 0)] if n == 0 else [(1.0, 0), (0.6, 0), (-0.6, 0), (2.6, -1.6)]
         tail = [(-2.6, 0.4), (-4.4, -0.4)]
+    elif pose == "drink":
+        hip, sho, head = (0, 1.8), (0.6, 3.8), (31.4, -6.4 + 0.8 * n)
+        feet = [(0, 0), (-0.6, 0), (2.0, 0), (3.6, 0)]
+        tail = [(-2.6, 0.2), (-4.4, -0.2)]
+    elif pose == "rest":
+        return _lying(f, s, 0.92, _cat_head)
     elif pose == "look":
         head, front = (28.8, -17.2), True
     elif pose == "pounce":
@@ -665,6 +813,13 @@ def bighorn(pose: str, n: int = 0):
     elif pose == "graze":
         head, run, sho = (30.4, -7.4), (2.4, 3.2), (0.2, 1.0)
         feet = [(0, 0), (-1.2, 0), (-1, 0), (2, 0)]
+    elif pose == "drink":
+        head, run, sho = (31.4, -4.6 + 0.8 * n), (2.4, 2.4), (0.6, 2.4)
+        feet = [(0, 0), (-0.6, 0), (2.4, 0), (4.0, 0)]
+    elif pose == "rest":
+        # bedded on a ledge: the same ram, its legs folded away under it
+        hip, sho, head = (0, 8.4), (0, 8.2), (29.6, -13.8)
+        feet = [(3.0, 0), (5.0, 0), (2.0, 0), (4.0, 0)]
     elif pose == "look":
         head, front = (29.0, -21.6), True
     elif pose == "spring":
@@ -724,6 +879,10 @@ def porcupine(pose: str, n: int = 0):
         head = add(head, (0, ys * 0.5))
     elif pose == "nibble":
         head = (29.2, -4.8 + 0.6 * n)
+    elif pose == "drink":
+        head = (30.0, -3.0 + 0.6 * n)
+    elif pose == "rest":
+        head, ys = (26.6, -5.0), 1.6
     tail = [(-6.0, 1.4), (-9.4, 2.2)] if not up else [(-6.0, -0.6), (-9.6, -1.4 + 2.0 * n)]
     for i, x in ((2, 14.0), (3, 25.0)):
         limb(f, (x + 1.6, -4.5), (x + 2.0 + feet[i][0], -1.0 + feet[i][1]), (2.4, 2.4), 1, (1.8, 1.5, 1.2), legs, 1, toe=0.8)

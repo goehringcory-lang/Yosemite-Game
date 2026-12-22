@@ -33,4 +33,6 @@ func _draw() -> void:
 		turned = true
 		if int(age * 7.0) % 2 == 1:
 			frame = WildlifeSheet.EXTRA
+	if idle_frame() >= 0:
+		frame = idle_frame()
 	draw_sheet_frame("porcupine", frame, 0.0, sway, turned)

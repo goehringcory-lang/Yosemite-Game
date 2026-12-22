@@ -34,9 +34,7 @@ BASE_REV = "293679d"
 CATEGORIES: dict[str, list[str]] = {
     # People (player.png, npcs/*.png) are no longer made here: tools/npcgen
     # writes them finished, through PersonPass (scripts/player/person_pass.gd).
-    "characters": [
-        "assets/sprites/critters.png",
-    ],
+    "characters": [],
     "terrain": [
         "assets/sprites/tiles.png",
         "assets/sprites/terrain.png",

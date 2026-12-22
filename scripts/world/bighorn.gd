@@ -32,4 +32,7 @@ func _draw() -> void:
 				# bounding off: up on its hind legs, over, and down
 				frame = WildlifeSheet.GALLOP + stride_frame(BOUND_STRIDE, 3)
 				lift = sin(fposmod(travelled / BOUND_STRIDE, 1.0) * PI) * 5.0
+	if idle_frame() >= 0:
+		frame = idle_frame()
+		lift = 0.0
 	draw_sheet_frame("bighorn_sheep", frame, lift)

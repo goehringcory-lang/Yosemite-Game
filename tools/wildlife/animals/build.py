@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Paints every animal sheet: assets/sprites/wildlife.png (the birds, small
 mammals and hunters: scripts/world/wildlife_sheet.gd has its rows and
-frames), deer.png (MuleDeer), bears.png (Bear) and pack_string.png
-(MuleString), all drawn from code in Look Test C's style.
+frames), deer.png (MuleDeer), bears.png (Bear) pack_string.png
+(MuleString) and critters.png (CritterSheet: insects, bats, fish), all drawn from code in Look Test C's style.
 
     python3 tools/wildlife/animals/build.py            # paint them all
     python3 tools/wildlife/animals/build.py deer bears # only these
@@ -24,20 +24,30 @@ from PIL import Image
 
 import birds
 import equines
+import insects
 import mammals as mm
+import newcomers as nc
 import small
 from looks import BIRDS, HEARD_BIRDS, SQUIRRELS
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 SPRITES = os.path.join(ROOT, "assets", "sprites")
-COLUMNS = 20
+COLUMNS = 22
 ## Where a cycle starts on a WildlifeSheet row (WildlifeSheet.CYCLE), and
 ## where a hunter's gallop does (WildlifeSheet.GALLOP).
 CYCLE, GALLOP, EXTRA = 7, 15, 19
+REST, DRINK = 20, 21
 WALK = range(mm.WALK_FRAMES)
 
+BROWN = {"back": "7a6232", "side": "d2a850", "belly": "f4e0a0", "spots": True, "spot": "3a2a20", "fin": "d8a040",
+         "red_spots": [(14, -0.4, "f0e2b4"), (20, 0.8, "f0e2b4"), (26, -0.6, "f0e2b4")]}
+BROOK = {"back": "34503c", "side": "566a50", "belly": "e8742c", "fin": "e0662c", "fin_edge": "f6f2e6", "worms": "a8b068",
+         "red_spots": [(13, 0.2, "7aa0e0"), (18.5, 1.0, "7aa0e0"), (24, -0.2, "7aa0e0")]}
 TROUT = {"back": "6a8048", "side": "c4cab0", "stripe": "e07a8c", "belly": "f0f0e6", "spots": True, "fin": "d89a7c"}
 SUCKER = {"back": "6c5c40", "side": "a08c60", "belly": "e6dcba", "sucker": True, "fin": "b8804e"}
+## Sierra Nevada yellow-legged frog: mottled olive-brown, yellow under the
+## legs and belly.
+YELLOW_LEGGED = {"skin": "8a7c46", "belly": "f0d048", "blotch": "4a3c26", "legs": "d8b038"}
 FROG = {"skin": "78bc4e", "belly": "e6e4bc", "mask": "2a2226"}
 TOAD = {"skin": "94925a", "belly": "ddd4ac", "blotch": "35322c"}
 
@@ -62,6 +72,7 @@ def _bird(look):
         row.update({4: birds.cling(look, False), 5: birds.cling(look, True)})
     if look.get("bob"):
         row[4] = birds.bird(look, "bob")
+    row[REST] = birds.bird(look, "rest")
     return _cycle(row, fly)
 
 
@@ -96,20 +107,38 @@ def wildlife_rows() -> dict[str, dict[int, np.ndarray]]:
     rows["great_horned_owl"] = {0: birds.horned_owl()}
     rows["mountain_chickadee"] = {0: birds.chickadee()}
     rows["rainbow_trout"] = {0: small.fish(TROUT)}
+    rows["brown_trout"] = {0: small.fish(BROWN)}
+    rows["brook_trout"] = {0: small.fish(BROOK)}
     rows["sacramento_sucker"] = {0: small.fish(SUCKER)}
     rows["sierran_treefrog"] = {0: small.frog(FROG)}
     rows["yosemite_toad"] = {0: small.frog(TOAD)}
     cat = mm.bobcat
-    rows["bobcat"] = _hunter(lambda i: cat("walk", i), {3: cat("stalk", 0), 4: cat("look"), 5: cat("pounce"), 6: cat("sit"), EXTRA: cat("stalk", 1)},
+    rows["bobcat"] = _hunter(lambda i: cat("walk", i), {3: cat("stalk", 0), 4: cat("look"), 5: cat("pounce"), 6: cat("sit"), EXTRA: cat("stalk", 1), REST: cat("rest"), DRINK: cat("drink")},
                              [cat("gallop", i) for i in range(4)])
     dog = lambda s: lambda pose, n=0: mm.canid(s, pose, n)
     yote, fox = dog(mm.COYOTE), dog(mm.FOX)
-    rows["coyote"] = _hunter(lambda i: yote("trot", i), {3: yote("listen"), 4: yote("pounce"), 5: yote("look"), 6: yote("sit")},
+    rows["coyote"] = _hunter(lambda i: yote("trot", i), {3: yote("listen"), 4: yote("pounce"), 5: yote("look"), 6: yote("sit"), REST: yote("rest"), DRINK: yote("drink")},
                              [yote("gallop", i) for i in range(4)])
-    rows["gray_fox"] = _hunter(lambda i: fox("trot", i), {3: fox("nose"), 4: fox("look"), 5: fox("sit")}, [fox("gallop", i) for i in range(4)])
+    rows["gray_fox"] = _hunter(lambda i: fox("trot", i), {3: fox("nose"), 4: fox("look"), 5: fox("sit"), REST: fox("rest"), DRINK: fox("drink")}, [fox("gallop", i) for i in range(4)])
     ram, porky = mm.bighorn, mm.porcupine
-    rows["bighorn_sheep"] = _hunter(lambda i: ram("walk", i), {3: ram("graze"), 4: ram("look"), 5: ram("spring", 0)}, [ram("spring", i) for i in range(3)])
-    rows["porcupine"] = _hunter(lambda i: porky("walk", i), {3: porky("nibble", 0), 4: porky("stand"), 5: porky("quills", 0), 6: porky("nibble", 1), EXTRA: porky("quills", 1)})
+    rows["bighorn_sheep"] = _hunter(lambda i: ram("walk", i), {3: ram("graze"), 4: ram("look"), 5: ram("spring", 0), REST: ram("rest"), DRINK: ram("drink")}, [ram("spring", i) for i in range(3)])
+    rows["porcupine"] = _hunter(lambda i: porky("walk", i), {3: porky("nibble", 0), 4: porky("stand"), 5: porky("quills", 0), 6: porky("nibble", 1), EXTRA: porky("quills", 1), REST: porky("rest"), DRINK: porky("drink")})
+    for id_, look in nc.DUCKS.items():
+        afloat = lambda pose, n=0: nc.duck(look, pose, n)
+        fly = [birds.bird(nc.duck_fly_look(look), "fly", i) for i in range(4)]
+        rows[id_] = _cycle({0: afloat("float"), 1: afloat("dab"), 2: fly[0], 3: fly[2], 6: afloat("float", 1),
+                            REST: afloat("doze")}, fly)
+    fly = [nc.heron("fly", i) for i in range(4)]
+    rows["great_blue_heron"] = _cycle({0: nc.heron("stand"), 1: nc.heron("strike"), 2: fly[0], 3: fly[2], 4: nc.heron("step"),
+                                       6: nc.heron("look"), REST: nc.heron("rest")}, fly)
+    hover = [nc.hummingbird("hover", i) for i in range(4)]
+    rows["calliope_hummingbird"] = _cycle({0: nc.hummingbird("perch"), 2: hover[0], 3: hover[2], 6: nc.hummingbird("perch"), REST: nc.hummingbird("rest")}, hover)
+    coon = nc.raccoon
+    rows["raccoon"] = _hunter(lambda i: coon("walk", i), {3: coon("nose"), 4: coon("look"), 5: coon("sit"), 6: coon("nose", 1),
+                                                          REST: coon("rest"), DRINK: coon("drink"), EXTRA: coon("drink", 1)},
+                              [coon("lope", i) for i in range(4)])
+    frog = YELLOW_LEGGED
+    rows["yellow_legged_frog"] = _runner(small.frog(frog), small.frog(frog, "alert"), lambda i: small.frog(frog, "hop", i))
     return rows
 
 
@@ -134,7 +163,8 @@ def deer():
     rows = []
     for look in mm.DEER_LOOKS:
         d = lambda pose, count: [mm.deer(look, pose, i) for i in range(count)]
-        rows.append(dict(enumerate(d("walk", mm.WALK_FRAMES) + d("graze", 3) + d("look", 3) + d("stot", 4) + d("stand", 1) + fawns)))
+        rows.append(dict(enumerate(d("walk", mm.WALK_FRAMES) + d("graze", 3) + d("look", 3) + d("stot", 4) + d("stand", 1) + fawns
+                                   + d("bed", 1) + d("drink", 2) + [mm.fawn("bed")])))
     return sheet(rows, mm.DEER_W, mm.DEER_H, len(rows[0]))
 
 
@@ -145,7 +175,8 @@ def bears():
         b = lambda pose, count: [mm.bear(look, pose, i) for i in range(count)]
         c = lambda pose, count: [mm.cub(look, pose, i) for i in range(count)]
         rows.append(dict(enumerate(b("walk", mm.WALK_FRAMES) + b("root", 4) + b("look", 1) + b("sniff", 2) + b("lope", 4)
-                                   + c("walk", mm.WALK_FRAMES) + c("nose", 1) + c("lope", 4))))
+                                   + c("walk", mm.WALK_FRAMES) + c("nose", 1) + c("lope", 4)
+                                   + b("rest", 1) + b("drink", 2) + c("rest", 1))))
     return sheet(rows, mm.BEAR_W, mm.BEAR_H, len(rows[0]))
 
 
@@ -160,7 +191,7 @@ def pack_string():
     return np.concatenate([top, low])
 
 
-SHEETS = {"wildlife": wildlife, "deer": deer, "bears": bears, "pack_string": pack_string}
+SHEETS = {"wildlife": wildlife, "deer": deer, "bears": bears, "pack_string": pack_string, "critters": insects.critters}
 
 
 def preview(name: str, art: np.ndarray) -> None:

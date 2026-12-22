@@ -8,6 +8,8 @@ extends Node2D
 ## good look at one puts it in your field log (FieldLog). World adds one of
 ## each kind; each sets the numbers below in _init.
 
+const Terrain := preload("res://scripts/world/terrain.gd")
+
 ## The field log id.
 var animal_id := ""
 ## Seconds of walking about outdoors between chances of one.
@@ -52,6 +54,10 @@ const ACCEL := 90.0
 const BOLT_ACCEL := 260.0
 const TURN := 3.2
 const BOLT_TURN := 7.0
+## The chance one drinks when it stops beside water, and lies down when it
+## stops anywhere (twice that in the middle of the day).
+const DRINK_CHANCE := 0.75
+const REST_CHANCE := 0.12
 ## Slower than this it counts as standing, to put its head down.
 const STOPPED := 4.0
 
@@ -327,6 +333,7 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 					animal.halting = false
 					animal.state = "forage"
 					animal.timer = _rng.randf_range(1.5, 3.5)
+					_choose_act(animal)
 			elif animal.timer <= 0.0:
 				animal.halting = true
 			else:
@@ -335,6 +342,36 @@ func _update(animal: Wanderer, delta: float, player: Vector2, running: bool) -> 
 		"leave":
 			_walk(animal, delta, animal.heading)
 	animal.queue_redraw()
+
+
+## What [param animal] does now that it has stopped: at the water's edge it
+## often drinks (turning to it), and now and then, most in the middle of the
+## day, it lies down for a while; otherwise it feeds.
+func _choose_act(animal: Wanderer) -> void:
+	animal.act = "feed"
+	var side := _water_side(animal.global_position)
+	if side != 0 and _rng.randf() < DRINK_CHANCE:
+		animal.act = "drink"
+		animal.facing = side
+		animal.timer = _rng.randf_range(2.5, 5.0)
+		return
+	var midday := GameClock.hour >= 11 and GameClock.hour < 16
+	if _rng.randf() < (REST_CHANCE * 2.0 if midday else REST_CHANCE):
+		animal.act = "rest"
+		animal.timer = _rng.randf_range(8.0, 18.0)
+
+
+## Which side of [param at] has water a step away: 1 right, -1 left, 0 none.
+func _water_side(at: Vector2) -> int:
+	var world := _world()
+	if world == null:
+		return 0
+	for child in world.get_children():
+		if child is Critters:
+			for side: int in [1, -1]:
+				if (child as Critters)._kind_at(at + Vector2(side * 24.0, 0.0)) in [Terrain.RIVER, Terrain.LAKE, Terrain.CREEK]:
+					return side
+	return 0
 
 
 ## [param at]'s animal lets you know it has seen you (notice_sound).
@@ -416,6 +453,9 @@ func _follow(animal: Wanderer, delta: float) -> void:
 		return
 	var was := animal.state
 	animal.state = lead.state
+	# the young lie down when their mother does; only the leader is sure to
+	# be at the water
+	animal.act = "feed" if lead.act == "drink" else lead.act
 	var behind := lead.global_position - Vector2(lead.facing * (28.0 + 18.0 * animal.place), -5.0 if animal.place % 2 == 0 else 3.0)
 	var gap := behind - animal.global_position
 	var dist := gap.length()
