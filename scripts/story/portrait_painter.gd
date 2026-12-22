@@ -253,6 +253,8 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 	_torso(look)
 	_weave(col(look.get("top", "6a6a6a")), 56, 80)
 	_neck(skin)
+	if look.get("top_style", "") == "vneck":
+		_turtleneck(col(look.get("top2", "f4f0e4")), col(look.get("top", "6a6a6a")))
 	if look.has("tattoos"):
 		_tattoos(col(look.tattoos), look)
 	if look.has("bandana"):
@@ -269,7 +271,9 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 		_cast_shadows(skin)
 	if look.get("glasses", false):
 		_glasses(col(look.shades) if look.has("shades") else Color(0, 0, 0, 0))
-	_mouth(mood, skin, frame)
+	if look.has("aviators"):
+		_aviators(col(look.aviators))
+	_mouth("happy" if mood == "neutral" and look.get("grin", false) else mood, skin, frame)
 	_rim_light()
 	outline()
 	return im
@@ -416,6 +420,16 @@ func _torso(look: Dictionary) -> void:
 					px(x, y, top2)
 					px(x + 1, y - 1, top2)
 					px(x + 2, y, top2)
+		"vneck":
+			# a white turtleneck rolled under the chin, filling a deep V
+			var white := top2
+			for y in range(58, 72):
+				var half := roundi((72 - y) * 0.75)
+				for x in range(40 - half, 41 + half):
+					px(x, y, white if x <= 43 else darker(white, 0.12))
+			for side: int in [-1, 1]:
+				line(40 + side * 11, 58, 40, 72, darker(top, 0.34))
+				line(40 + side * 12, 58, 40 + side * 1, 73, lighter(top, 0.17))
 		"puffy":
 			# a down jacket: a high collar zipped to the chin, stitched
 			# baffles puffed between, a zip down the middle
@@ -531,6 +545,22 @@ func _neck(skin: Color) -> void:
 			px(x, y, skin if x < 37 else darker(skin, 0.15))
 	# the chin's shadow on the neck, following the jaw
 	curve(Vector2(34, 52), Vector2(40, 60), Vector2(46, 52), darker(skin, 0.3), 2)
+
+
+## A turtleneck's rolled collar, up under the chin.
+func _turtleneck(c: Color, sweater: Color) -> void:
+	for y in range(53, 63):
+		# as wide as the neck, and no wider than the sweater's V
+		var half := 7 if y < 58 else mini(6 + (y - 57), roundi((72 - y) * 0.75))
+		# the neck flares here: the sweater covers what the V doesn't open
+		var neck := maxi(half, 6 + maxi(y - 57, 0))
+		for x in range(40 - neck, 40 + neck):
+			if x >= 40 - half and x < 40 + half:
+				px(x, y, c if x < 43 else darker(c, 0.12))
+			else:
+				px(x, y, sweater)
+	curve(Vector2(33, 56), Vector2(40, 60), Vector2(47, 56), darker(c, 0.15), 2)
+	curve(Vector2(33, 59), Vector2(40, 63), Vector2(47, 59), darker(c, 0.25))
 
 
 ## Ink on the neck and the bare shoulders: a crow's wing on the left, a
@@ -808,6 +838,15 @@ func _hair_front(hair: Color, style: String, under_hat: bool) -> void:
 			shaded(56.5, 34, 2.8, 8, darker(hair, 0.15))
 			if not under_hat:
 				curve(Vector2(31, 21), Vector2(34, 17), Vector2(39, 17), lighter(col(at(34, 20)), 0.17), 2)
+			return
+		"balding":
+			# thick dark sides, high temples and a shine on the bare crown
+			for side: int in [-1, 1]:
+				var c := hair if side < 0 else darker(hair, 0.15)
+				shaded(40 + side * 16.5, 30, 4.0, 10, c)
+				shaded(40 + side * 14.0, 23, 4.0, 5, c)
+				curve(Vector2(40 + side * 16, 22), Vector2(40 + side * 10, 17), Vector2(40 + side * 4, 17), c)
+			curve(Vector2(31, 22), Vector2(34, 18), Vector2(39, 18), lighter(col(at(34, 22)), 0.17), 2)
 			return
 		"wild":
 			for i in 9:
@@ -1128,6 +1167,33 @@ func _band(x0: int, x1: int, y: int, c: Color, buckle: bool) -> void:
 
 
 ## Round wire glasses; dark lenses for sunglasses ([param lens] clear for none).
+## Aviator sunglasses: tinted teardrop lenses in a thin metal frame.
+func _aviators(lens: Color) -> void:
+	var wire := Color("c8c4b8")
+	for side: int in [-1, 1]:
+		var cx := 40 + side * 8
+		var edge: Array[Vector2] = []
+		for i in 96:
+			var a := i * TAU / 96.0
+			var y := sin(a)
+			# wide across the top, drooping toward the cheek
+			var w := 6.6 - maxf(y, 0.0) * 1.2
+			var x := signf(cos(a)) * pow(absf(cos(a)), 0.75) * w
+			var drop := signf(y) * pow(absf(y), 0.8) * (4.2 if y < 0.0 else 6.4)
+			edge.append(Vector2(cx + x + side * maxf(y, 0.0) * 0.8, 36.5 + drop) * U)
+		var poly := PackedVector2Array(edge)
+		for py in range(31 * U, 45 * U):
+			for px_ in range((cx - 8) * U, (cx + 8) * U):
+				if Geometry2D.is_point_in_polygon(Vector2(px_ + 0.5, py + 0.5), poly):
+					dot(px_, py, lighter(lens, 0.17) if py > 39 * U else lens)
+		for p in edge:
+			dot(roundi(p.x), roundi(p.y), wire)
+		line(cx - 4, 37, cx - 1, 34, GLINT)
+		line(cx + side * 6.6, 36, 40 + side * 18, 35, wire)
+	line(38, 34, 42, 34, wire)
+	curve(Vector2(38, 36), Vector2(40, 35), Vector2(42, 36), wire)
+
+
 func _glasses(lens := Color(0, 0, 0, 0)) -> void:
 	for side: int in [-1, 1]:
 		var cx := 40 + side * 8

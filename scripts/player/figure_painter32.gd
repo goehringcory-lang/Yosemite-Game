@@ -555,7 +555,7 @@ func _arm(arm: Array, lift: int) -> void:
 	# the hand, a thumb on the side toward the body
 	_begin()
 	_limb(h, h, 1.5)
-	_fill(_skin, lift, 2)
+	_fill(_base(_look.gloves) if _look.has("gloves") else _skin, lift, 2)
 	_begin()
 	_limb(a, e, 1.95)
 	if not rolled:
@@ -856,6 +856,22 @@ func _top_details(style: String) -> void:
 	var x0 := 12 if _side else 10
 	var x1 := 20 if _side else 21
 	match style:
+		"vneck":
+			var white := _base(_look.get("top2", "f4f0e4"))
+			# the turtleneck rolled up under the chin, and the V it fills
+			if front:
+				_line(13, 20, 6, 2, white, 0)
+				_line(13, 21, 6, 1, white, -1)
+				for row: Array in [[22, 12, 19], [23, 12, 19], [24, 13, 18], [25, 14, 17], [26, 14, 17], [27, 15, 16]]:
+					_line(row[1], row[0], row[2] - row[1] + 1, 1, white, 1 if row[0] < 25 else 0)
+			elif _side:
+				_line(13, 20, 6, 2, white, 0)
+				_line(13, 22, 3, 2, white, 1)
+				_line(13, 24, 2, 2, white, 0)
+			else:
+				_line(13, 20, 6, 2, white, -1)
+			# ribbed hem
+			_line(x0 if _side else 11, 31, x1 - x0 if _side else 10, 1, _top, -1)
 		"shirt", "plaid", "stripes", "puffy":
 			if style == "plaid":
 				for y in range(23, 32):
@@ -1107,7 +1123,18 @@ func _front_face() -> void:
 		_raw(18, 17, skin.lerp(LIP, 0.5))
 		for x in range(14, 18):
 			_raw(x, 18, skin.lerp(LIP, 0.85))
-	if _look.has("shades"):
+	if _look.has("aviators"):
+		var d := _base(_look.aviators)
+		var wire := near(Color("c8c4b8"), true)
+		for x: int in [11, 17]:
+			_line(x, 12, 4, 1, wire)
+			_line(x, 13, 4, 2, d, 0)
+			_line(x + 1, 15, 2, 1, d, -1)
+			_dot(x + 1, 13, d, 3)
+		_line(15, 13, 2, 1, wire)
+		_dot(10, 13, wire)
+		_dot(21, 13, wire)
+	elif _look.has("shades"):
 		var d := _base(_look.shades)
 		_line(11, 13, 4, 3, d, -1)
 		_line(17, 13, 4, 3, d, -1)
@@ -1148,7 +1175,15 @@ func _side_face() -> void:
 	_dot(17, 13, _skin, 1)
 	_dot(18, 14, _skin, -2)
 	_dot(17, 16, _skin, -1)
-	if _look.has("shades"):
+	if _look.has("aviators"):
+		var d := _base(_look.aviators)
+		var wire := near(Color("c8c4b8"), true)
+		_line(10, 12, 4, 1, wire)
+		_line(10, 13, 4, 2, d, 0)
+		_line(10, 15, 2, 1, d, -1)
+		_dot(11, 13, d, 3)
+		_line(14, 13, 3, 1, wire)
+	elif _look.has("shades"):
 		var d := _base(_look.shades)
 		_line(10, 13, 4, 3, d, -1)
 		_line(14, 13, 3, 1, d, -1)
@@ -1248,6 +1283,14 @@ func _hair_over() -> void:
 		_rows(10, [[22, 23], [22, 23], [22, 23], [23, 23], [23, 23]])
 		_fill(_hair, 0, 1)
 		return
+	if style == "balding":
+		# a bare crown, thick dark sides down past the ears
+		_begin()
+		_rows(9, [[9, 11], [8, 10], [8, 9], [8, 9], [8, 9], [8, 8]])
+		_rows(9, [[20, 22], [21, 23], [22, 23], [22, 23], [22, 23], [23, 23]])
+		_fill(_hair, 0, 1)
+		_line(13, 8, 3, 1, _skin, 1)
+		return
 	if style == "bun" and hat == "none":
 		_begin()
 		_limb(Vector2(15, 4), Vector2(16, 4), 2.6)
@@ -1309,6 +1352,12 @@ func _hair_side(style: String) -> void:
 		_rows(10, [[19, 22], [19, 22], [19, 22], [19, 22], [19, 22], [19, 22], [20, 21]])
 		_fill(_hair, 0, 1)
 		return
+	if style == "balding":
+		_begin()
+		_rows(9, [[18, 21], [15, 22], [15, 22], [15, 22], [19, 22], [19, 22], [19, 22], [20, 22], [20, 21]])
+		_fill(_hair, 0, 1)
+		_line(12, 8, 4, 1, _skin, 1)
+		return
 	if style == "bun":
 		_begin()
 		if hat == "none":
@@ -1341,6 +1390,12 @@ func _hair_back(style: String) -> void:
 	if style == "bald":
 		_begin()
 		_rows(11, [[9, 22], [9, 22], [9, 22], [9, 22], [9, 22], [10, 21], [11, 20]])
+		_fill(_hair, 0, 1)
+		return
+	if style == "balding":
+		_begin()
+		_rows(9, [[9, 11], [8, 12], [8, 23], [8, 23], [8, 23], [8, 23], [9, 22], [9, 22], [10, 21], [11, 20]])
+		_rows(9, [[20, 22], [19, 23]])
 		_fill(_hair, 0, 1)
 		return
 	_begin()
@@ -1850,6 +1905,17 @@ func _carry(arms: Array) -> void:
 				if item == "cane":
 					_line(x - 1, top - 1, 3, 1, w, 1)
 				_line(x, top + 3, 2, 1, _base(LEATHER), 0)
+			"ski_pole":
+				# a thin dark pole with a leather grip, a ring near its point
+				var steel := near(Color(STEEL), true)
+				var x := hx + (1 if not _back else -2) if not _side else hx - 2
+				var top := hy - 4
+				_line(x, top, 1, 45 - top - _at.y, steel, -1)
+				_line(x, top, 1, 3, _base(LEATHER), 0)
+				var ring := 41 - _at.y
+				_line(x - 2, ring, 5, 1, _base(LEATHER), 1)
+				_dot(x - 2, ring - 1, _base(LEATHER), 0)
+				_dot(x + 2, ring - 1, _base(LEATHER), 0)
 			"book", "register", "notebook":
 				var c := _base({"book": "902428", "register": "5a3622", "notebook": "c4ae78"}[item])
 				_begin()
@@ -1952,5 +2018,6 @@ func _carry(arms: Array) -> void:
 				continue
 		if held:
 			# the fingers round it
-			_line(hx - 1, hy, 2, 1, _skin, 0)
-			_dot(hx, hy + 1, _skin, -1)
+			var finger := _base(_look.gloves) if _look.has("gloves") else _skin
+			_line(hx - 1, hy, 2, 1, finger, 0)
+			_dot(hx, hy + 1, finger, -1)

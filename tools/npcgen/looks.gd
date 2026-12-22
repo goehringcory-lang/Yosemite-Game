@@ -9,19 +9,23 @@ extends RefCounted
 ##
 ## Keys (all optional):
 ##   skin, hair, eyes           hex colors
-##   hair_style                 short, long, braid, bun, bald, wild, none
+##   hair_style                 short, long, braid, bun, bald, balding (dark sides and back),
+##                              wild, none
 ##   beard                      none, mustache, goatee, short, long (+ beard_color)
 ##   hat                        wide, campaign, fedora, bowler, top, cap, painter_cap,
 ##                              beanie, bonnet, scarf, headband, helmet, toque, cowboy (+ hat_color, hat_band)
 ##   top, top2                  shirt color, accent color
 ##   top_style                  shirt, vest, suspenders, jacket, plaid, sweater, coat,
-##                              shawl, blouse, stripes
+##                              shawl, blouse, stripes, vneck (over a turtleneck of top2)
 ##   bottom, bottom_style       pants, knickers, skirt, dress (uses top color), coat_long
 ##   shoes, socks, sleeve, collar, belt, apron, bandana, badge, glasses, chaps (leather over the legs)
+##   aviators                   lens color: wire-framed teardrop sunglasses
+##   gloves                     leather color
+##   grin                       true: their easy smile shows teeth (portrait)
 ##   tattoos                    ink color, on bare arms (set sleeve to the skin)
 ##   pack                       pack, frame_pack, haul_bag (+ pack_color)
 ##   carry                      rope, chalk_bag, book, register, basket, loaf, hammer,
-##                              drill, camera, stick, cane, parasol, suitcase, rod, shovel,
+##                              drill, camera, stick, cane, ski_pole, parasol, suitcase, rod, shovel,
 ##                              notebook, apple, lantern, acorn, map
 
 const SKIN_LIGHT := "f0c8a0"
@@ -443,12 +447,14 @@ const LOOKS := {
 		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
 		"socks": "c8402a", "shoes": "2a2420",
 	},
-	# Nic Fiore, who ran the Yosemite ski school at Badger Pass from 1947: a
-	# navy ski-school parka, a red wool cap, stretch pants and a ski pole.
+	# Nic Fiore, who ran the Yosemite ski school at Badger Pass from 1947, as a
+	# 1960s photo shows them on the hill: balding with dark hair at the sides,
+	# aviator sunglasses, a dark V-neck sweater over a white turtleneck, dark
+	# stretch pants, leather ski boots and gloves, and a ski pole.
 	"nic_fiore": {
-		"skin": SKIN_LIGHT, "hair": "2a2018", "hair_style": "short", "hat": "beanie", "hat_color": "b83a2a",
-		"top": "23567a", "top_style": "jacket", "top2": "f0ead8", "bottom": "2a2a34",
-		"shoes": "2a2420", "carry": ["stick"],
+		"skin": "d69c6c", "hair": "241a16", "hair_style": "balding", "aviators": "4a463c", "grin": true,
+		"top": "262a36", "top_style": "vneck", "top2": "f4f0e4", "bottom": "2a2830",
+		"shoes": "1a161c", "gloves": "3a2a22", "carry": ["ski_pole"],
 	},
 	# Cobble, Glen Aulin's keeper of the Megatron match: a trail-crew lifer
 	# with a blond mane and a blond beard to match, in a faded red flannel.
