@@ -29,6 +29,10 @@ var plant_id := ""
 var pages: Array[String] = []
 ## True when this sheet opened because you just pressed the plant.
 var fresh := false
+## A sheet that opened by itself keeps still this long (seconds), so a
+## second tap of the key that pressed the plant doesn't put it away unread.
+const FRESH_GRACE := 0.35
+var _age := 0.0
 
 var _page: Control
 var _art: Control
@@ -202,6 +206,11 @@ func _draw_paper() -> void:
 		_art.draw_circle(at, rng.randf_range(1.0, 2.5), Color(0.62, 0.45, 0.25, 0.09))
 
 
+func _process(delta: float) -> void:
+	_age += delta
+	set_process(_age < FRESH_GRACE)
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_echo() or not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton or event is InputEventJoypadMotion):
 		return
@@ -210,6 +219,8 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 	get_viewport().set_input_as_handled()
+	if _age < FRESH_GRACE and fresh:
+		return
 	if event.is_action("ui_left") or event.is_action("move_left"):
 		turn(-1)
 	elif event.is_action("ui_right") or event.is_action("move_right"):

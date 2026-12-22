@@ -235,7 +235,7 @@ static func draw(ci: CanvasItem, data: Dictionary, name: String, rest: Vector2, 
 			_leap(ci, at, float(data.center), float(data.window), float(data.charge))
 		"throw":
 			var t := data.check as ThrowCheck
-			var hold: Vector2 = data.hold
+			var hold: Vector2 = data.land
 			var at := func(p: float) -> Vector2: return rest + leap_at(p, t.center, hold)
 			_leap(ci, at, t.center, t.window, t.charge)
 		"swing":

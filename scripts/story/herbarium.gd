@@ -868,7 +868,11 @@ func hint(plant: Dictionary) -> String:
 	for hub in hubs_of(plant):
 		places.append(HUB_NAMES.get(hub, hub))
 	var habitat: String = HABITAT_NAMES.get(plant.habitat, "open ground")
-	return "%s, %s. %s." % [habitat[0].to_upper() + habitat.substr(1), " and ".join(places), seasons_text(int(plant.seasons))]
+	var text := "%s, %s. %s." % [habitat[0].to_upper() + habitat.substr(1), " and ".join(places), seasons_text(int(plant.seasons))]
+	var site := str(plant.get("restored", ""))
+	if site != "" and not Restoration.is_complete(site):
+		text += " Only once %s has been restored." % Restoration.SITES[site].name
+	return text
 
 
 static func seasons_text(mask: int) -> String:

@@ -27,6 +27,7 @@ const INTERVAL := 150.0
 ## Never saves twice within this many seconds of the last save.
 const MIN_GAP := 20.0
 const MARK_TEXT := "Saved"
+const FAILED_TEXT := "Couldn't save. Trying again soon."
 
 ## Tests turn this on to see an autosave happen headless.
 static var enabled_headless := false
@@ -40,6 +41,8 @@ var _tween: Tween
 ## True when something worth saving may have happened since the last save.
 var _dirty := false
 var last_saved_reason := ""
+## The last save couldn't be written (a full disk, say).
+var failed := false
 var save_count := 0
 
 
@@ -117,6 +120,7 @@ func _save(reason: String) -> bool:
 	_wanted = false
 	_reason = ""
 	var ok := SaveManager.save_game()
+	failed = not ok
 	if ok:
 		_since = 0.0
 		_dirty = false
@@ -125,30 +129,36 @@ func _save(reason: String) -> bool:
 		_flash()
 	else:
 		push_warning("Autosave (%s) failed." % reason)
+		_flash()
 		# try again in a while rather than every frame
 		_since = INTERVAL - 30.0
 	return ok
 
 
 ## Saves now, because the game is about to close or go back to the title.
-## False when it wasn't safe to (part-way through a change of area).
+## False when it wasn't safe to (part-way through a change of area, or
+## the opening), or the file couldn't be written ([member failed]).
 func save_for_quit() -> bool:
 	if not _active() or _world == null or _world.get("region") == null or _world.get("player") == null:
 		return false
 	if _world.get("_busy") or _world.get("_transitioning"):
 		return false
-	if not _dirty and save_count > 0:
-		return true
+	# the opening isn't a game yet: saved halfway through it, the game would
+	# come back without its first morning (and over the slot's old one)
+	if get_tree().get_first_node_in_group("opening"):
+		return false
 	return _save("quit")
 
 
 func _flash() -> void:
 	if _tween:
 		_tween.kill()
+	_mark.text = FAILED_TEXT if failed else MARK_TEXT
+	_mark.reset_size()
 	_place_mark()
 	_tween = create_tween()
 	_tween.tween_property(_mark, "modulate:a", 1.0, 0.25)
-	_tween.tween_interval(1.4)
+	_tween.tween_interval(4.0 if failed else 1.4)
 	_tween.tween_property(_mark, "modulate:a", 0.0, 0.8)
 
 

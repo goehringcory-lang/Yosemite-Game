@@ -121,7 +121,13 @@ func test_autosave() -> void:
 	var count := auto.save_count
 	check(not auto.save_for_quit() and auto.save_count == count, "but not part-way through a change of area")
 	world._transitioning = false
-	check(auto.save_for_quit(), "and a quit with nothing new since the save has nothing to do")
+	check(auto.save_for_quit(), "and a quit straight after a save saves again (a new look, picked while paused)")
+	var opening := Node.new()
+	opening.add_to_group("opening")
+	add_child(opening)
+	count = auto.save_count
+	check(not auto.save_for_quit() and auto.save_count == count, "nor in the middle of the opening")
+	opening.free()
 	# headless without the switch never saves
 	AutoSave.enabled_headless = false
 	count = auto.save_count

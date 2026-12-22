@@ -1317,7 +1317,11 @@ func resolve_crux(result: String) -> void:
 		message = "Sent! Perfect through %s (+%d)." % [name.to_lower(), 3 + diff]
 	else:
 		message = "You make %s." % name.to_lower()
+	var fell := falls
 	_settle()
+	if falls > fell and status == Status.CLIMBING:
+		# the move there took the last of you: say why sticking it wasn't enough
+		message = "You stick %s with nothing left to hold on with. " % name.to_lower() + message
 
 
 ## On the screen you can always sling a horn, even with your harness empty.
@@ -2063,6 +2067,7 @@ func _start_pitch() -> void:
 	chalk_moves = 0
 	chalked_this_pitch = false
 	pending = {}
+	_booty_tried_row = -1
 	_rested_rows = {}
 	_shaken_rows = {}
 	pump = 0

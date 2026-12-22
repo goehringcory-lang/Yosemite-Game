@@ -28,10 +28,15 @@ const CUES := {
 	"refuse": [0.0, 0.3, 0.07],
 	"latch": [0.2, 0.3, 0.07],
 	"bite": [0.7, 0.3, 0.15],
+	# your own heart, spent or a long way out from the last piece
+	"pulse": [0.0, 0.16, 0.06],
 	"landed": [0.4, 0.5, 0.3],
 	"gust": [0.35, 0.0, 0.25],
 	"buck": [0.2, 0.35, 0.1],
 	"quest": [0.4, 0.3, 0.25],
+	# a find going into the pack, and a plant going into the press book
+	"pick": [0.18, 0.0, 0.04],
+	"press": [0.3, 0.15, 0.1],
 	"heart": [0.3, 0.0, 0.15],
 	"flare": [0.3, 0.6, 0.35],
 	"thunder": [0.15, 0.35, 0.5],
@@ -47,6 +52,8 @@ static var pad := -1
 ## The last cue that played, and how many have (for tests).
 static var last := ""
 static var count := 0
+## When the cue playing now is over (msec).
+static var _until := 0
 
 
 ## Call with every input event, so rumble goes to the pad in the player's
@@ -69,6 +76,10 @@ static func play(cue: String, scale := 1.0) -> void:
 	if not active() or not CUES.has(cue):
 		return
 	var c: Array = CUES[cue]
+	var now := Time.get_ticks_msec()
+	if cue == "pulse" and now < _until:
+		return # a heartbeat doesn't cut a fall or a landing short
+	_until = now + int(float(c[2]) * 1000.0)
 	last = cue
 	count += 1
 	Input.start_joy_vibration(pad, clampf(c[0] * scale, 0.0, 1.0), clampf(c[1] * scale, 0.0, 1.0), c[2])

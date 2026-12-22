@@ -37,6 +37,9 @@ const LIGHT := preload("res://scripts/slackline/slackline_light.gd")
 enum Phase { SELECT, READY, WALK, FALL, RESULT }
 
 const SCREEN := Vector2(480, 270)
+## The results ignore keys for this long (seconds), so a trick or a save
+## pressed as the walk ends doesn't skip them.
+const RESULT_GRACE := 0.3
 ## The prize, the line it's on, and the unlock that marks it as won (so it's
 ## given once; it also opens the long line).
 const PRIZE := "king_cobra"
@@ -729,6 +732,8 @@ func _input(event: InputEvent) -> void:
 			else:
 				state.start_trick(SlacklineState.chain_for(float(_held("move_up")), _held("move_down")))
 		Phase.RESULT:
+			if _phase_age < RESULT_GRACE:
+				return # still the last press of the walk
 			if _card_age() < HUD.tally_time(_result.rows.size()):
 				# skip the finish and the count-up
 				_phase_age = _card_hold + HUD.tally_time(_result.rows.size())

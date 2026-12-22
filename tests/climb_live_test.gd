@@ -287,6 +287,17 @@ func test_moments() -> void:
 	for i in 240:
 		m.step(DT, false, 2.0, s)
 	check(s.pending.get("kind", "") == "save" and s.hold_at(3, s.col).get("broken", false), "stay on it and it comes off in your hand")
+	# Off a loose hold some other way (a fall): it can't drop you again.
+	s = _state()
+	s.row = 3
+	s.col = s.holds[3].keys()[0]
+	s.holds[3][s.col]["loose"] = true
+	m = WallMoments.new()
+	m.arrive(s)
+	s.row = 1
+	for i in 240:
+		m.step(DT, false, 2.0, s)
+	check(s.falls == 0 and s.pending.is_empty() and m.active.is_empty(), "a loose hold you've left doesn't throw you off")
 
 
 ## Every arm and leg in the crux poses reaches where its marker is drawn: the
@@ -339,6 +350,8 @@ func test_keys() -> void:
 	for i in 60:
 		game._process(DT)
 	await get_tree().process_frame
+	await _test_throw_with_hold_to_tap()
+	await _test_let_go_under_the_card()
 	# Coming off, and the arrows that put you back on.
 	if s.status == ClimbState.Status.CLIMBING:
 		s.pending = {}
@@ -370,6 +383,69 @@ func test_keys() -> void:
 
 
 ## Whole routes, by the keys alone.
+## Hold to tap once wrote its timer over where a throw lands, so the leap
+## couldn't be drawn (a script error every frame, which fails the run).
+func _test_throw_with_hold_to_tap() -> void:
+	var game := _screen()
+	await get_tree().process_frame
+	Settings.hold_taps = true
+	var s := game.state
+	var dx := _to_a_throw(s)
+	s.start_throw(dx)
+	game._start_crux()
+	var land: Vector2 = game._crux.land
+	game.step_check(DT, {})
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(game._crux.get("land") is Vector2 and game._crux.land == land, "with Hold to tap on, a throw still knows where it lands")
+	Settings.hold_taps = false
+	game.queue_free()
+
+
+## A key let go under the Paused card: the dyno or reach it was holding is
+## taken back when the game carries on, not left to go off by itself.
+func _test_let_go_under_the_card() -> void:
+	var game := _screen()
+	await get_tree().process_frame
+	var look := LookAway.new()
+	add_child(look)
+	for held in [true, false]:
+		game.state.pending = {"kind": "dyno", "name": "The wing", "row": 1, "cell": Vector2i(2, 1), "index": 1, "count": 1, "tries": 0, "pumped": false, "window": 0.2}
+		game._start_crux()
+		Input.action_press("use_tool")
+		game._crux.holding = true
+		game._crux.charge = 0.3
+		look.hold()
+		if not held:
+			Input.action_release("use_tool")
+		look.carry_on()
+		check(game._crux.holding == held and (game._crux.charge > 0.0) == held, "a dyno %s" % ("still held under the Paused card goes on" if held else "let go under it is taken back"))
+	Input.action_release("use_tool")
+	game._phase = ClimbMinigame.Phase.CLIMB
+	game._crux = {}
+	game.state.pending = {}
+	game.reaching = ClimbReach.new(0, "edge", "right")
+	game._reach_action = "move_up"
+	var ways := Settings.climb_moves
+	Settings.climb_moves = Settings.ClimbMoves.REACH
+	look.hold()
+	look.carry_on()
+	check(game.reaching == null, "and so is a reach")
+	Settings.climb_moves = ways
+	# Esc in the middle of a crux holds the game, as Start does.
+	game.state.pending = {"kind": "timing", "name": "The slab", "window": 0.3, "row": 1, "cell": Vector2i(2, 1)}
+	game._start_crux()
+	game._crux_grace = 0.0
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	game._crux_input(esc)
+	check(look.is_holding() and get_tree().paused, "Esc in a crux pauses")
+	look.carry_on()
+	look.queue_free()
+	game.queue_free()
+
+
 func test_play() -> void:
 	for id: String in ["nutcracker", "snake_dike"]:
 		seed(5)

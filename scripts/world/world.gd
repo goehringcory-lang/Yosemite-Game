@@ -1152,7 +1152,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 ## The pieces of a region's first set-up that need it in the tree, a
 ## set-up step each (see _set_up_piece). Done all in one frame they held a
 ## walk up to a seam for 50-230 ms.
-const SET_UP_PIECES := ["enter", "wild", "flora", "seasons", "falls", "story", "water sounds", "camp sounds", "lights", "leave"]
+const SET_UP_PIECES := ["enter", "wild", "flora", "scenery", "seasons", "falls", "story", "water sounds", "camp sounds", "lights", "leave"]
 
 
 ## Does piece [param piece] (an index in SET_UP_PIECES) of region
@@ -1163,7 +1163,7 @@ func _set_up_piece(made: Region, piece: int) -> void:
 	match SET_UP_PIECES[piece]:
 		"enter":
 			_staging_viewport().add_child(made)
-		"wild", "flora", "seasons", "falls":
+		"wild", "flora", "scenery", "seasons", "falls":
 			made.dress(SET_UP_PIECES[piece])
 		"story":
 			StoryContent.attach(made)
@@ -2466,8 +2466,16 @@ func get_offstage_persist_nodes() -> Array[Node]:
 
 
 func save_data() -> Dictionary:
-	return {"region": region.region_id}
+	var data := {"region": region.region_id, "warm_until": Warmth.warm_until}
+	if not _door_back.is_empty():
+		data["door_back"] = _door_back
+	return data
 
 
-func load_data(_data: Dictionary) -> void:
-	pass # The saved region was loaded first, in _ready().
+func load_data(data: Dictionary) -> void:
+	# (the saved region was loaded first, in _ready())
+	Warmth.warm_until = int(data.get("warm_until", -1))
+	var back: Variant = data.get("door_back")
+	_door_back = back if back is Dictionary else {}
+	# saved past the curfew, before you'd passed out: that's still to come
+	_curfew_pending = GameClock.minutes >= GameClock.PASS_OUT_HOUR * 60

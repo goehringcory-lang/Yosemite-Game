@@ -119,7 +119,7 @@ func _ready() -> void:
 	check(grounds.get_node_or_null("RoyalArchesWall") != null, "the Royal Arches stand behind it")
 	var cascade: AnimatedSprite2D = grounds.get_node_or_null("RoyalArchCascade")
 	check(cascade != null and cascade.sprite_frames.get_frame_count("default") >= 4 and cascade.is_playing(), "the Royal Arch Cascade is animated")
-	check(grounds.get_node_or_null("HotelGlow") != null, "the hotel has its evening glow")
+	check(grounds.find_child("HotelGlow", true, false) != null, "the hotel has its evening glow")
 	open = _walkable_cells(grounds)
 	reached = _flood(open, Vector2i(grounds.get_spawn("south_entry").position / 32.0))
 	for spawn_name in ["west_road", "front_door", "entrance_circle", "rose_garden", "tea_lawn", "ahwahnee_meadow", "cascade"]:

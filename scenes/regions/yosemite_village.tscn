@@ -9583,14 +9583,14 @@ script = ExtResource("136_ofqms")
 
 [node name="@Sprite2D@49" type="Sprite2D" parent="." unique_id=513346863]
 z_index = 4
-position = Vector2(2502, 1144)
+position = Vector2(2510, 1128)
 texture = ExtResource("154_pa34v")
 centered = false
 script = ExtResource("136_ofqms")
 
 [node name="@Sprite2D@50" type="Sprite2D" parent="." unique_id=464360011]
 z_index = 4
-position = Vector2(2982, 1144)
+position = Vector2(2982, 1124)
 texture = ExtResource("154_pa34v")
 centered = false
 script = ExtResource("136_ofqms")
@@ -9632,7 +9632,7 @@ script = ExtResource("136_ofqms")
 
 [node name="@Sprite2D@56" type="Sprite2D" parent="." unique_id=946357561]
 z_index = 4
-position = Vector2(3174, 1144)
+position = Vector2(3174, 1132)
 texture = ExtResource("154_pa34v")
 centered = false
 script = ExtResource("136_ofqms")

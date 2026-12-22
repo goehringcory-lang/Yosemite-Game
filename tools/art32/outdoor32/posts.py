@@ -195,8 +195,9 @@ def lamp_log(cv, x0, y0, w, h):
 
 
 # ------------------------------------------------------------- flags and poles
-def _flag(cv, x, y, w, h):
-    wave = [int(round(1.6 * np.sin(i / 4.5))) for i in range(w)]
+def _flag(cv, x, y, w, h, phase=None):
+    # phase runs the ripple out along the cloth, still where it's tied on
+    wave = [int(round(1.6 * np.sin(i / 4.5 - (phase or 0.0)) * (min(1.0, i / 6) if phase is not None else 1.0))) for i in range(w)]
     for i in range(w):
         t = y + wave[i]
         cv.vl(x + i, t - 1, h + 2, "ink")
@@ -229,11 +230,11 @@ def flagpole(cv, x0, y0, w, h):
 
 @prop("curry/flagpole")
 def flagpoles(cv, x0, y0, w, h):
-    step = w // 3 + 3
+    step = 48  # one frame's cell: the pole stands at the same spot in each
     for i in range(3):
-        x = x0 + 4 + i * (w - 10) // 3
+        x = x0 + 4 + i * step
         _mast(cv, x, y0, h)
-        _flag(cv, x + 6, y0 + 9, min(36, step - 16), 24)
+        _flag(cv, x + 6, y0 + 9, 34, 24, i * 2 * np.pi / 3)
 
 
 @prop("wawona/golf_flag")

@@ -266,6 +266,10 @@ func step(delta: float, tucked: bool, col: float, state: ClimbState, mild := fal
 					handled += 1
 					events.append({"type": "tucked", "kind": "gust"})
 		"loose":
+			# you came off it some other way (a fall): it can't drop you twice
+			if state.row != int(active.row) or state.col != int(active.col):
+				active = {}
+				return
 			if float(active.t) >= float(active.span):
 				var hold := state.hold_at(int(active.row), int(active.col))
 				hold.erase("loose")
