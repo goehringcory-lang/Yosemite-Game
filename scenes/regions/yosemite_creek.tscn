@@ -1024,7 +1024,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker0" unique_id=382680306]
 texture = ExtResource("9_nnbwa")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker0" unique_id=703935632]
 position = Vector2(0, -6)
@@ -1036,7 +1036,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker1" unique_id=689793716]
 texture = ExtResource("9_nnbwa")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker1" unique_id=311570752]
 position = Vector2(0, -6)
@@ -1048,7 +1048,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLocker2" unique_id=1269067112]
 texture = ExtResource("9_nnbwa")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLocker2" unique_id=1312498786]
 position = Vector2(0, -6)

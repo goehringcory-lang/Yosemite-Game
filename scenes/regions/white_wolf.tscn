@@ -3166,7 +3166,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/FoodLockerLodge" unique_id=807421649]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/FoodLockerLodge" unique_id=791936430]
 position = Vector2(0, -6)
@@ -3230,7 +3230,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/LodgeBearBox" unique_id=1300296365]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/LodgeBearBox" unique_id=1520601491]
 position = Vector2(0, -6)
@@ -3350,7 +3350,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox" unique_id=665143636]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox" unique_id=39729481]
 position = Vector2(0, -6)
@@ -3362,7 +3362,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampLocker0" unique_id=304267222]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampLocker0" unique_id=990598743]
 position = Vector2(0, -6)
@@ -3374,7 +3374,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampLocker1" unique_id=1457221218]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampLocker1" unique_id=952744764]
 position = Vector2(0, -6)
@@ -3386,7 +3386,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampLocker2" unique_id=1878591476]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampLocker2" unique_id=1626264072]
 position = Vector2(0, -6)
@@ -3398,7 +3398,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampLocker3" unique_id=1999366681]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampLocker3" unique_id=550121860]
 position = Vector2(0, -6)
@@ -3410,7 +3410,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampLocker4" unique_id=97396479]
 texture = ExtResource("13_fsswq")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampLocker4" unique_id=1703715150]
 position = Vector2(0, -6)

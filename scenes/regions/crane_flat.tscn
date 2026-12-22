@@ -1462,7 +1462,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/StoreBearBox" unique_id=2055226086]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/StoreBearBox" unique_id=1547733344]
 position = Vector2(0, -4)
@@ -1618,7 +1618,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox0" unique_id=723707110]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox0" unique_id=1114710495]
 position = Vector2(0, -4)
@@ -1662,7 +1662,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox1" unique_id=1671668235]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox1" unique_id=374613495]
 position = Vector2(0, -4)
@@ -1706,7 +1706,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox2" unique_id=309874062]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox2" unique_id=126843701]
 position = Vector2(0, -4)
@@ -1750,7 +1750,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox3" unique_id=778091221]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox3" unique_id=1713886163]
 position = Vector2(0, -4)
@@ -1794,7 +1794,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox4" unique_id=207257814]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox4" unique_id=1268302737]
 position = Vector2(0, -4)
@@ -1838,7 +1838,7 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/CampBearBox5" unique_id=1830077360]
 texture = ExtResource("11_4oe4w")
-offset = Vector2(0, -12)
+offset = Vector2(0, -16)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/CampBearBox5" unique_id=1647425260]
 position = Vector2(0, -4)
