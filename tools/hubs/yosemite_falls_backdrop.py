@@ -21,15 +21,19 @@ Writes:
   assets/sprites/buildings/upper_yosemite_fall_N.png  (FRAMES frames)
 and, in village_wall.png, paints the middle cascades over the sky that showed
 through the Lower Fall's notch and hangs the bench's forest over the top edge.
-Run it on the wall as the walls32 painter left it (git show the wall from
-before this script first ran, if it needs running again).
+By default only the backdrop is written; --all also writes the fall's frames
+and edits the wall (for a wall fresh from the walls32 painter).
 
     python3 tools/hubs/yosemite_falls_backdrop.py
 """
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tuolumne_skyline import _conifer  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SPRITES = ROOT / "assets/sprites"
@@ -91,12 +95,10 @@ def build_cliff() -> np.ndarray:
     rows = HEIGHT + BELOW
     # The painting's last columns are its ragged edge: leave them off.
     src = src[:rows + CUT, :SOURCE_W]
-    keep = np.concatenate([src[:CUT_AT], src[CUT_AT + CUT:]], axis=0)
-    # dither the rows either side of the cut together
-    for i in range(6):
-        y = CUT_AT - 3 + i
-        mask = ((np.arange(src.shape[1]) * 5 + i * 3) % 6) < i
-        keep[y, mask] = src[y + CUT, mask] if i >= 3 else keep[y, mask]
+    keep = src[:rows].copy()
+    for x in range(src.shape[1]):
+        at = CUT_AT + int(round(7 * np.sin(x / 29.0) + 4 * np.sin(x / 11.0 + 1.0) + 2 * np.sin(x / 3.7)))
+        keep[at:, x] = src[at + CUT:rows + CUT, x]
     src = keep
     h, w = src.shape[:2]
     rim = rim_of(src)
@@ -122,15 +124,23 @@ def build_cliff() -> np.ndarray:
     # Below the forest band the Three Brothers' painting turns to talus and
     # then nothing: fill it with the bench's dark forest and gorge.
     rng = np.random.default_rng(1435)
+    gap = []
     for x in range(WIDTH):
         col = cliff[:, x]
         empty = np.where(col[:, 3] < 255)[0]
         empty = empty[empty > 100]
         if len(empty):
-            y0 = empty[0]
-            for y in range(y0, rows):
-                c = BENCH[int(rng.integers(0, 2)) if y > y0 + 3 else 2]
-                cliff[y, x] = (*c, 255)
+            cliff[empty[0]:rows, x] = (*BENCH[0], 255)
+            gap.append((x, int(empty[0])))
+    cols = [(*c, 255) for c in (BENCH[0], BENCH[1], BENCH[2], (100, 138, 70))]
+    gap_top = dict(gap)
+    for lift in range(8, 80, 9):
+        x = int(rng.integers(0, 6))
+        while x < WIDTH:
+            at = gap_top.get(x)
+            if at is not None and at + lift < rows + 8:
+                _conifer(cliff, x, at + lift + int(rng.integers(-3, 4)), int(rng.integers(8, 16)), int(rng.integers(2, 4)), cols)
+            x += int(rng.integers(4, 8))
     return cliff
 
 
@@ -145,24 +155,17 @@ def paint_bench(cliff: np.ndarray, rng) -> None:
     """A ragged line of conifers along the bench where the backdrop meets
     the wall's top edge, so the seam reads as the forested ledge between
     the falls."""
-    y_line = HEIGHT
-    for x in range(0, WIDTH):
-        top = y_line - 6 - int(4 * np.sin(x / 23.0) + 3 * np.sin(x / 7.3 + 1.0))
-        for y in range(top, min(y_line + 4, cliff.shape[0])):
-            cliff[y, x] = (*BENCH[0 if y > top + 3 else 1], 255)
-    # tree tips
-    x = 0
-    while x < WIDTH:
-        h = int(rng.integers(6, 14))
-        base = y_line - 4
-        for i in range(h):
-            half = max(0, (i * 3) // h)
-            for dx in range(-half, half + 1):
-                xx = x + dx
-                if 0 <= xx < WIDTH:
-                    cliff[base - h + i, xx] = (*BENCH[1 if dx < 0 else 0], 255)
-        cliff[base - h, x] = (*BENCH[2], 255)
-        x += int(rng.integers(3, 8))
+    cols = [(*c, 255) for c in (BENCH[0], BENCH[1], BENCH[2], (100, 138, 70))]
+    for x in range(WIDTH):
+        top = HEIGHT - 5 - int(3 * np.sin(x / 23.0) + 2 * np.sin(x / 7.3 + 1.0))
+        cliff[top:HEIGHT + 4, x] = cols[0]
+    for lift in (8, 2):
+        x = int(rng.integers(0, 6))
+        while x < WIDTH:
+            tall = int(rng.integers(9, 20))
+            swell = int(4 * np.sin(x / 61.0) + 3 * np.sin(x / 17.0))
+            _conifer(cliff, x, HEIGHT - lift + 6 - swell, tall, max(2, tall // 4), cols)
+            x += int(rng.integers(4, 9))
 
 
 def notch(cliff: np.ndarray, rim: np.ndarray) -> int:
@@ -174,7 +177,7 @@ def notch(cliff: np.ndarray, rim: np.ndarray) -> int:
         depth = lip - int(abs(x - FALL_X) * 0.45)
         for y in range(0, max(depth, 0)):
             if y < rim[x] + 10:
-                cliff[y, x] = (*(SKY_TOP if y < 18 else SKY), 255)
+                cliff[y, x] = cliff[min(y, 30), FALL_X - 60]
     return lip
 
 
@@ -293,11 +296,12 @@ def main() -> None:
             cliff[y, x] = (33, 39, 45, 255) if (x + y) % 5 else (42, 50, 56, 255)
     paint_bench(cliff, rng)
     cascade(cliff, rng)
-    fill_notch(cliff)
     Image.fromarray(cliff[:HEIGHT], "RGBA").save(OUT, optimize=True)
-    for i, im in enumerate(fall_frames(lip, HEIGHT - 4)):
-        im.save(str(FALL) % i, optimize=True)
-    fringe_wall()
+    if "--all" in sys.argv:  # the fall's frames and the old wall's edits too
+        fill_notch(cliff)
+        for i, im in enumerate(fall_frames(lip, HEIGHT - 4)):
+            im.save(str(FALL) % i, optimize=True)
+        fringe_wall()
     print("backdrop", OUT.relative_to(ROOT), cliff.shape[1], "x", cliff.shape[0])
     print("fall lip at backdrop row", lip, "-> world y", lip - HEIGHT, "x", FALL_X - FALL_W // 2)
 
