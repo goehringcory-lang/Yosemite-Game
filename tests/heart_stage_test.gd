@@ -28,6 +28,7 @@ func _ready() -> void:
 	SaveManager.delete_save()
 	Settings.tips = false
 	add_to_group("talkers")
+	_check_everyone()
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	await get_tree().process_frame
@@ -65,23 +66,86 @@ func _ready() -> void:
 	check(HeartScenes.later_line(WHO) == "", "he doesn't bring it up the same day")
 	var key := WHO + ":3"
 	Friendship.recalled[key] = Friendship.today() - HeartScenes.RECALL_EVERY
-	check(HeartScenes.later_line(WHO) == scene.later[1], "days later he brings up what you said")
+	check(HeartScenes.later_line(WHO) == HeartMemories.MEMORIES[WHO].later3[1], "days later he brings up what you said")
 	check(HeartScenes.later_line(WHO) == "", "and not again straight after")
 
 	Friendship.points[WHO] = 5 * Friendship.POINTS_PER_HEART
 	shown.clear()
 	await _talk(world, 2)
-	check(HeartScenes.SCENES[WHO][5].recall[1] in shown, "at 5 hearts he starts from what you said at 3")
+	check(HeartMemories.MEMORIES[WHO].recall[1] in shown, "at 5 hearts he starts from what you said at 3")
 	check(HeartScenes.answer(WHO, 5) == 2 and HeartScenes.close(WHO) and world.player.can_act, "the second scene plays through")
 
 	var data: Dictionary = JSON.parse_string(JSON.stringify(Friendship.save_data()))
 	Friendship.load_data(data)
 	check(HeartScenes.answer(WHO, 3) == 1 and HeartScenes.answer(WHO, 5) == 2, "both answers survive a save")
 
+	await _check_counter(world)
+
 	Engine.time_scale = 1.0
 	SaveManager.delete_save()
 	print("OK: %d failure(s)" % failures if failures == 0 else "FAILED: %d failure(s)" % failures)
 	get_tree().quit(failures)
+
+
+## A friend behind a shop counter takes you aside too.
+func _check_counter(world: Node) -> void:
+	await world.go_to_region("curry_mountain_shop", "door")
+	GameClock.minutes = 10 * 60
+	await _wait(20)
+	var counter: Vendor = null
+	for node in get_tree().get_nodes_in_group("talkers"):
+		if node is Vendor and node.shop.talk_target == "mountain_shop":
+			counter = node
+	Friendship.points["mountain_shop"] = 3 * Friendship.POINTS_PER_HEART
+	world.player.global_position = counter.global_position + Vector2(0, 24)
+	var zoom: Vector2 = (world.player.get_node("Camera") as Camera2D).zoom
+	counter.interact(world.player)
+	var acted := false
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 60000:
+		await get_tree().process_frame
+		acted = acted or HeartStage.playing
+		var box: DialogueBox = null
+		for node in get_tree().get_nodes_in_group("dialogue_box"):
+			if not node.is_queued_for_deletion():
+				box = node
+		if box:
+			box.reveal_all()
+			box.press()
+		elif acted and not HeartStage.playing:
+			break
+	await _wait(5)
+	check(acted and HeartScenes.answer("mountain_shop", 3) == 0 and counter.visible and counter.collision_layer != 0, "Marty acts his out from behind the counter and goes back")
+	check(world.player.can_act and (world.player.get_node("Camera") as Camera2D).zoom == zoom, "and the view is as it was")
+
+
+## Every friend with heart scenes has both staged, a line for after dark,
+## memories of each answer, and only gestures that do something.
+func _check_everyone() -> void:
+	var words: Array = HeartStage.GESTURES.keys() + HeartStage.WORKING.keys() + HeartStage.EMOTES \
+			+ HeartStage.YOUR_POSES.keys() + ["", "up", "you_up", "glance", "pause", "sit", "stand", "you_sit"]
+	var missing: Array[String] = []
+	for id: String in HeartScenes.SCENES:
+		for level: int in HeartScenes.LEVELS:
+			if not HeartStage.has(id, level):
+				missing.append("%s: no stage at %d" % [id, level])
+				continue
+			var stage: Dictionary = HeartStages.STAGES[id][level]
+			if HeartStage.wait_line(id, level) == "" or stage.get("invite", "") == "":
+				missing.append("%s: nothing to say at %d" % [id, level])
+			if stage.has("beats"):
+				continue
+			if stage.react.size() != 3 or stage.get("do", []).size() != 3:
+				missing.append("%s: gestures at %d" % [id, level])
+			for gestures: String in stage.react + stage.get("do", []):
+				for word in gestures.split(",", false):
+					if not word in words:
+						missing.append("%s: what is '%s'?" % [id, word])
+		var memories: Dictionary = HeartMemories.MEMORIES.get(id, {})
+		for key in ["recall", "later3", "later5"]:
+			if memories.get(key, []).size() != 3:
+				missing.append("%s: %s" % [id, key])
+	check(missing.is_empty(), "everyone's scenes are staged and remembered %s" % [missing])
 
 
 func _wait(frames: int) -> void:

@@ -14,11 +14,11 @@ var _speaking := 0.0
 var _time := 0.0
 
 
-func _init(character: CharacterData = null, speaker := "") -> void:
+func _init(sheet: Texture2D = null, speaker := "") -> void:
 	_speaker = speaker
-	if character:
+	if sheet:
 		_sprite = Sprite2D.new()
-		CharacterSheet.setup(_sprite, character.sprite_sheet)
+		CharacterSheet.setup(_sprite, sheet)
 		_sprite.offset = Vector2(0, -22)
 		add_child(_sprite)
 

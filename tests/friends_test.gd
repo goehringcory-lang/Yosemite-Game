@@ -441,18 +441,24 @@ func _find_box() -> DialogueBox:
 func _talk(npc: NPC, player: Player, choice: int) -> bool:
 	shown.clear()
 	var asked := false
+	# (some heart scenes are acted out, walk and all: HeartStage)
+	var speed := Engine.time_scale
+	Engine.time_scale = 8.0
 	npc.interact(player)
-	for i in 400:
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 60000:
 		await get_tree().process_frame
 		var box := _find_box()
 		if box == null:
-			if not npc._talking:
+			if not npc._talking and not HeartStage.playing:
 				break
 			continue
+		box.reveal_all()
 		if not box._options.is_empty():
 			asked = true
 			box._cursor = choice
 		box.press()
+	Engine.time_scale = speed
 	return asked
 
 

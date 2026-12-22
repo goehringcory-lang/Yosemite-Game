@@ -12,87 +12,32 @@ extends Node
 ##
 ## Added to the World for the length of one scene.
 
-## Each acted scene by person and hearts. "invite" is said before setting
-## off, "wait" when it's too late in the day to go, and "beats" run in order
-## (see _beat). "react" holds a list of beats for each answer. "walk" goes by
-## a way to a point, "cut" fades to another area.
-const STAGES := {
-	"james_lamon": {
-		3: {
-			"invite": "Got a minute? Come see my orchard. It's only a step.",
-			"wait": "Come by while it's light. I've something to show you.",
-			"beats": [
-				["walk", Vector2(-84, 0)],
-				["cut", "curry_village", Vector2(3112, 1300)],
-				["walk_to", Vector2(2822, 1198)],
-				["beside"],
-				["face", Vector2.UP],
-				["pan", Vector2(-10, -40)],
-				["pose", CharacterSheet.Col.REACH, 1.4],
-				["say", 0],
-				["face", Vector2.LEFT],
-				["pan", Vector2(-60, -30)],
-				["say", 1],
-				["pan", Vector2.ZERO],
-				["face_you"],
-				["say", 2],
-				["ask"],
-				["react"],
-				["reply"],
-				["face", Vector2.UP],
-				["pose", CharacterSheet.Col.REACH, 0.8],
-				["pose", CharacterSheet.Col.ARMS_UP, 0.5],
-				["pose", CharacterSheet.Col.REACH, 0.6],
-				["hand_over"],
-				["end"],
-			],
-			"react": [
-				# every day: the two of you say hello to a tree
-				[["face", Vector2.UP], ["you_face", Vector2.UP], ["wave", 1.4], ["you_wave", 1.2], ["emote", "glad"], ["face_you"]],
-				# only when nobody's looking: he checks that nobody is
-				[["face", Vector2.LEFT], ["wait", 0.5], ["face", Vector2.RIGHT], ["wait", 0.5], ["face", Vector2.LEFT], ["wait", 0.35], ["face_you"], ["emote", "glad"]],
-				# not yet: he shows you how it's done
-				[["face", Vector2.UP], ["pose", CharacterSheet.Col.REACH, 1.2], ["emote", "question"], ["face_you"]],
-			],
-		},
-		5: {
-			"invite": "Walk with me. There's a thing I can only show you where it's quiet.",
-			"wait": "Come by while it's light. I've something to show you.",
-			"beats": [
-				["recall"],
-				["walk_to_spot", "north_gate", Vector2(0, 40)],
-				["beside"],
-				["face", Vector2.UP],
-				["you_face", Vector2.UP],
-				["wait", 0.4],
-				["sit"],
-				["pan", Vector2(0, -86)],
-				["wait", 2.6],
-				["pan", Vector2(0, -40)],
-				["say", 0],
-				["say", 1],
-				["say", 2],
-				["wait", 1.4],
-				["ask"],
-				["react"],
-				["reply"],
-				["wait", 1.0],
-				["pan", Vector2.ZERO],
-				["stand"],
-				["hand_over"],
-				["end"],
-			],
-			"react": [
-				# in a heartbeat: he shows you the woodpile's worth of work
-				[["emote", "surprised"], ["wait", 0.6]],
-				# with enough apples: a laugh
-				[["emote", "glad"], ["wait", 0.6]],
-				# you'd miss people: a quiet moment
-				[["emote", "thinking"], ["wait", 1.2]],
-			],
-		},
-	},
+## What each word of a gesture does (HeartStages): theirs, and yours
+## ("you_"). Poses hold a moment; a few turn them or pop an emote.
+const GESTURES := {
+	"reach": CharacterSheet.Col.REACH, "crouch": CharacterSheet.Col.CROUCH,
+	"arms": CharacterSheet.Col.ARMS_UP, "haul": CharacterSheet.Col.HAUL,
 }
+## Gestures that alternate two frames.
+const WORKING := {
+	"chop": [CharacterSheet.Col.CHOP_UP, CharacterSheet.Col.CHOP_DOWN],
+	"stir": [CharacterSheet.Col.STIR_A, CharacterSheet.Col.STIR_B],
+	"coil": [CharacterSheet.Col.COIL_A, CharacterSheet.Col.COIL_B],
+	"wave": [CharacterSheet.Col.WAVE_A, CharacterSheet.Col.WAVE_B],
+}
+const EMOTES := ["glad", "surprised", "thinking", "question", "sparkle", "sad"]
+const YOUR_POSES := {"you_reach": "reach", "you_crouch": "crouch", "you_arms": "arms_up", "you_wave": "wave",
+	"you_chop": "arms_up", "you_coil": "reach"}
+## A walk longer than this (px) fades to near the end of it.
+const LONG_WALK := 340.0
+## Spots to try around the one asked for, nearest first.
+const NUDGES: Array[Vector2] = [Vector2.ZERO, Vector2(-32, 0), Vector2(32, 0), Vector2(0, 32), Vector2(0, -32),
+	Vector2(-56, 40), Vector2(56, 40), Vector2(-64, -24), Vector2(64, -24), Vector2(0, 72)]
+## The most of either of you something may be drawn over.
+const COVERED := 0.25
+## The end of a long walk that's still walked.
+const LAST_STEPS := 120.0
+
 ## The hours a scene that goes somewhere can set off.
 const FROM_HOUR := 7
 const UNTIL_HOUR := 18
@@ -127,47 +72,79 @@ var _cover: ColorRect
 var _bar_height := 0.0
 var _skip := false
 var _walking := false
+var _friend: Node2D
 
 
 static func has(character_id: String, level: int) -> bool:
-	return STAGES.get(character_id, {}).has(level)
+	return HeartStages.STAGES.get(character_id, {}).has(level)
 
 
 static func wait_line(character_id: String, level: int) -> String:
-	return STAGES[character_id][level].wait
+	return HeartStages.STAGES[character_id][level].get("wait", HeartStages.WAIT.get(character_id, ""))
 
 
-## Whether [param npc]'s scene can be acted now: in the real world, outdoors,
-## in daylight.
-static func can_start(npc: NPC, _level: int) -> bool:
-	var world := npc.get_tree().get_first_node_in_group("world")
-	return world != null and not playing and world.region != null and world.region.get("indoors") != true \
-			and GameClock.hour >= FROM_HOUR and GameClock.hour < UNTIL_HOUR
+## Whether [param friend]'s scene can be acted now: in the real world, by
+## day (the night sky's Dara after dark too).
+static func can_start(friend: Node2D, character_id: String, _level: int) -> bool:
+	var world := friend.get_tree().get_first_node_in_group("world")
+	if world == null or playing or world.region == null:
+		return false
+	if character_id == "dara_whitlow" and GameClock.hour >= 20:
+		return true
+	return GameClock.hour >= FROM_HOUR and GameClock.hour < UNTIL_HOUR
 
 
-## Plays [param npc]'s waiting scene. Don't await it from [param npc]: the
-## area they're in may be left behind partway.
-static func start(npc: NPC, level: int) -> HeartStage:
-	var world := npc.get_tree().get_first_node_in_group("world")
+## Plays the waiting scene of [param friend] (their NPC, Traveler or shop
+## counter). Don't await it from them: their area may be left partway.
+static func start(friend: Node2D, character_id: String, speaker: String, sheet: Texture2D, level: int) -> HeartStage:
+	var world := friend.get_tree().get_first_node_in_group("world")
 	var stage := HeartStage.new()
 	stage.name = "HeartStage"
 	stage._world = world
 	stage._player = world.player
-	stage._id = npc.character.id
+	stage._friend = friend
+	stage._id = character_id
 	stage._level = level
-	stage._speaker = npc.character.display_name
-	stage._scene = HeartScenes.scene_now(HeartScenes.SCENES[stage._id][level])
-	stage._stage = STAGES[stage._id][level]
+	stage._speaker = speaker
+	stage._scene = HeartScenes.scene_now(HeartScenes.SCENES[character_id][level])
+	stage._stage = HeartStages.STAGES[character_id][level]
 	playing = true
 	stage._player.can_act = false
 	stage.process_physics_priority = -1
-	HeartScenes.mark_seen(stage._id, level)
+	HeartScenes.mark_seen(character_id, level)
 	world.add_child(stage)
-	stage._run(npc)
+	stage._run(sheet)
 	return stage
 
 
-func _run(npc: NPC) -> void:
+## The beats of a scene built from [param stage]'s choices (HeartStages),
+## unless it's written out beat by beat.
+static func beats_of(stage: Dictionary, level: int) -> Array:
+	if stage.has("beats"):
+		return stage.beats
+	var deep: bool = level == HeartScenes.LEVELS.back()
+	var look: Vector2 = stage.get("look", Vector2.UP)
+	var does: Array = stage.get("do", ["", "", ""])
+	var beats: Array = [["recall"]] if deep else []
+	beats.append_array([["go", stage.get("go", Vector2(-96, 0))], ["beside"], ["face", look], ["you_face", look]])
+	if stage.get("sit", false):
+		beats.append_array([["wait", 0.3], ["sit"]])
+	beats.append(["pan", look * 40.0])
+	if deep:
+		beats.append(["wait", 1.6])
+	beats.append(["pan", look * 20.0])
+	for i in 3:
+		if i == 2:
+			beats.append_array([["pan", Vector2.ZERO], ["face_you"]])
+		beats.append_array([["do", does[i]], ["say", i]])
+	beats.append_array([["ask"], ["react"], ["reply"]])
+	if stage.get("sit", false):
+		beats.append(["stand"])
+	beats.append_array([["hand_over"], ["end"]])
+	return beats
+
+
+func _run(sheet: Texture2D) -> void:
 	var home_region: String = _world.region.region_id
 	var home_at: Vector2 = _world.region.to_local(_player.global_position)
 	var clock_was := GameClock.paused
@@ -176,9 +153,9 @@ func _run(npc: NPC) -> void:
 	_make_overlay()
 	# the interact press that began this is still being handled
 	await get_tree().process_frame
-	_actor = StageActor.new(npc.character, _speaker)
+	_actor = StageActor.new(sheet, _speaker)
 	_world.region.entities.add_child(_actor)
-	_actor.global_position = npc.global_position
+	_actor.global_position = _friend.global_position
 	_actor.face(_player.global_position - _actor.global_position)
 	_hide_real()
 	await _say([_stage.invite])
@@ -190,7 +167,7 @@ func _run(npc: NPC) -> void:
 	var zoom_was := camera.zoom
 	create_tween().tween_property(camera, "zoom", zoom_was * ZOOM, 1.2).set_trans(Tween.TRANS_SINE)
 	_world.framing.stage_want = VIEW
-	for beat: Array in _stage.beats:
+	for beat: Array in beats_of(_stage, _level):
 		await _beat(beat)
 	_world.framing.stage_want = Vector2.ZERO
 	var back := create_tween()
@@ -200,12 +177,15 @@ func _run(npc: NPC) -> void:
 		await _cut(home_region, home_at, Vector2.INF)
 	_close_box()
 	_actor.queue_free()
+	set_physics_process(false)
 	_show_real()
 	create_tween().tween_property(hud, "opacity", hud_was, 0.3)
 	var out := create_tween()
 	out.tween_method(_set_bars, _bar_height, 0.0, 0.4)
 	await out.finished
-	set_physics_process(false)
+	# (this node's tweens die with it: the view must be all the way back)
+	if back.is_running():
+		await back.finished
 	GameClock.paused = clock_was
 	_player.clear_pose()
 	_player.steer = Vector2.ZERO
@@ -217,6 +197,8 @@ func _run(npc: NPC) -> void:
 ## A door or a new area hands you your legs back; the scene keeps them.
 func _physics_process(_delta: float) -> void:
 	_player.can_act = false
+	# (a Traveler shows itself again on its own schedule)
+	_hide_real()
 
 
 func _beat(beat: Array) -> void:
@@ -232,11 +214,19 @@ func _beat(beat: Array) -> void:
 			_close_box()
 		"react":
 			if _pick >= 0 and _pick < _stage.react.size():
-				for step: Array in _stage.react[_pick]:
-					await _beat(step)
+				var reaction: Variant = _stage.react[_pick]
+				if reaction is String:
+					await _gesture(reaction)
+				else:
+					for step: Array in reaction:
+						await _beat(step)
 		"reply":
 			if _pick >= 0 and _pick < _scene.replies.size():
 				await _say([_scene.replies[_pick]])
+		"do":
+			await _gesture(beat[1])
+		"go":
+			await _go(beat[1])
 		"walk":
 			await _walk(_actor.global_position + beat[1])
 		"walk_to":
@@ -329,6 +319,175 @@ func _wait(seconds: float) -> void:
 			left -= get_physics_process_delta_time()
 
 
+## Plays [param words] (see GESTURES), one after another.
+func _gesture(words: String) -> void:
+	for word: String in words.split(",", false):
+		if GESTURES.has(word):
+			_actor.pose([GESTURES[word]], 1.0)
+			await _wait(1.0)
+		elif WORKING.has(word):
+			_actor.pose(WORKING[word], 1.4)
+			await _wait(1.4)
+		elif word in EMOTES:
+			Emote.pop(_actor, word)
+			await _wait(0.8)
+		elif YOUR_POSES.has(word):
+			_player.pose(YOUR_POSES[word], 1.0)
+			await _wait(1.0)
+		match word:
+			"up":
+				_actor.face(Vector2.UP)
+				await _wait(0.5)
+			"you_up":
+				_player.facing = Vector2i.UP
+				await _wait(0.5)
+			"glance":
+				for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+					_actor.face(way)
+					await _wait(0.45)
+			"pause":
+				await _wait(1.2)
+			"sit":
+				await _beat(["sit"])
+				await _wait(0.6)
+			"stand":
+				await _beat(["stand"])
+			"you_sit":
+				_player.pose("sit")
+				await _wait(0.8)
+
+
+## Where [param spec] (see HeartStages "go") is from here: open ground, by a
+## way that doesn't leave the area, where nothing is drawn over the two of
+## you if such a spot is near; or where they stand, if there's none.
+func _destination(spec: Variant) -> Vector2:
+	var region: Region = _world.region
+	if spec is Dictionary:
+		spec = spec.get(region.region_id, spec.get("", Vector2(-96, 0)))
+	var from := _actor.global_position
+	var aim: Vector2 = from + spec if spec is Vector2 else from
+	if spec is Array:
+		var marker: Marker2D = region.get_spawn(spec[0])
+		if marker:
+			aim = marker.global_position + spec[1]
+	var tries: Array[Vector2] = []
+	for nudge: Vector2 in NUDGES:
+		tries.append(aim + nudge)
+	for step: Vector2 in [Vector2(-96, 0), Vector2(96, 0), Vector2(0, 80), Vector2(0, -80)]:
+		tries.append(from + step)
+	var grid := WalkGrid.of(region)
+	var scenery := drawn_pictures(region)
+	var second := Vector2.INF
+	for goal in tries:
+		var open := grid.nearest_open(goal)
+		if not grid.is_open(open) or open.distance_to(from) < 24.0:
+			continue
+		var route := grid.route(from, open)
+		if route.is_empty() or route[route.size() - 1].distance_to(open) >= 40.0 or not _stays_in(from, route):
+			continue
+		var end := route[route.size() - 1]
+		if maxf(covered(scenery, end), covered(scenery, end + Vector2(BESIDE, 0))) <= COVERED:
+			return end
+		if second == Vector2.INF:
+			second = end
+	return from if second == Vector2.INF else second
+
+
+## Every picture standing in [param region] that could be drawn over someone:
+## [sprite, the y it's sorted by, its rect].
+static func drawn_pictures(region: Node2D) -> Array:
+	var out := []
+	for node: Node in region.find_children("*", "Sprite2D", true, false):
+		var sprite := node as Sprite2D
+		if sprite.texture == null or not sprite.is_visible_in_tree():
+			continue
+		# (the picture's sorted by its nearest ancestor under a sorting parent)
+		var item: Node = sprite
+		while item != region and not (item.get_parent() is CanvasItem and item.get_parent().y_sort_enabled):
+			item = item.get_parent()
+		if item == region or not item is Node2D or item is StageActor or item is Player or item is NPC:
+			continue
+		out.append([sprite, (item as Node2D).global_position.y, sprite.global_transform * sprite.get_rect()])
+	return out
+
+
+## How much of someone standing at [param foot] the [param pictures] (from
+## drawn_pictures) cover, 0..1.
+static func covered(pictures: Array, foot: Vector2) -> float:
+	var face := Rect2(foot.x - 8.0, foot.y - 28.0, 16.0, 28.0)
+	var hits := PackedByteArray()
+	hits.resize(4 * 7)
+	for picture: Array in pictures:
+		var sprite: Sprite2D = picture[0]
+		if picture[1] <= foot.y or not (picture[2] as Rect2).intersects(face):
+			continue
+		var to_local := sprite.global_transform.affine_inverse()
+		for i in hits.size():
+			var point := face.position + Vector2(i % 4 * 4 + 2, i / 4 * 4 + 2)
+			if sprite.is_pixel_opaque(to_local * point):
+				hits[i] = 1
+	return float(hits.count(1)) / hits.size()
+
+
+## True if walking [param route] from [param from] goes through no door or
+## way out of the area.
+func _stays_in(from: Vector2, route: PackedVector2Array) -> bool:
+	var exits: Array[Rect2] = []
+	for way: Node in _world._region_ways(_world.region):
+		for child in way.get_children():
+			var shape := child as CollisionShape2D
+			if shape and shape.shape:
+				var box := shape.shape.get_rect()
+				exits.append(Rect2(shape.global_position + box.position, box.size).grow(20.0))
+	var at := from
+	for point in route:
+		var steps := maxi(ceili(at.distance_to(point) / 12.0), 1)
+		for i in range(1, steps + 1):
+			var here := at.lerp(point, float(i) / steps)
+			for exit in exits:
+				# (starting beside a door is fine; walking into it isn't)
+				if exit.has_point(here) and not exit.has_point(from):
+					return false
+		at = point
+	return true
+
+
+## Walks there; a long way fades to its last few steps.
+func _go(spec: Variant) -> void:
+	var goal := _destination(spec)
+	if goal.distance_to(_actor.global_position) < 8.0:
+		return
+	var route := WalkGrid.of(_world.region).route(_actor.global_position, goal)
+	var length := 0.0
+	var at := _actor.global_position
+	for point in route:
+		length += at.distance_to(point)
+		at = point
+	if length > LONG_WALK:
+		await _walk(_actor.global_position.move_toward(route[0], 64.0))
+		await _fade(1.0)
+		var near := from_end(_actor.global_position, route, LAST_STEPS)
+		_actor.global_position = near
+		_player.global_position = near + Vector2(FOLLOW, 4)
+		_world._settle_view()
+		await _wait(0.15)
+		await _fade(0.0)
+	await _walk(goal)
+
+
+## The point [param back] px short of the end of [param route].
+static func from_end(from: Vector2, route: PackedVector2Array, back: float) -> Vector2:
+	var points := PackedVector2Array([from])
+	points.append_array(route)
+	var left := back
+	for i in range(points.size() - 1, 0, -1):
+		var span := points[i].distance_to(points[i - 1])
+		if span >= left:
+			return points[i].move_toward(points[i - 1], left)
+		left -= span
+	return from
+
+
 ## They walk to [param goal] by the open ground, and you come along behind
 ## ([param follow]). Cancel hurries to the end of it.
 func _walk(goal: Vector2, follow := true) -> void:
@@ -399,6 +558,11 @@ func _walk(goal: Vector2, follow := true) -> void:
 ## rather than one hiding the other.
 func _step_beside() -> void:
 	var goal := _actor.global_position + Vector2(BESIDE, 0)
+	var grid := WalkGrid.of(_world.region)
+	if not grid.is_open(goal):
+		goal = _actor.global_position - Vector2(BESIDE, 0)
+		if not grid.is_open(goal):
+			return
 	var left := 1.5
 	while left > 0.0 and _player.global_position.distance_to(goal) > 2.0:
 		await get_tree().physics_frame
@@ -443,11 +607,13 @@ func _fade(alpha: float) -> void:
 
 func _real() -> Array:
 	return get_tree().get_nodes_in_group("talkers").filter(func(node: Node) -> bool:
+		if node is Vendor:
+			return node.shop != null and node.shop.talk_target == _id
 		return node is NPC and node.character != null and node.character.id == _id)
 
 
 func _hide_real() -> void:
-	for npc: NPC in _real():
+	for npc: CollisionObject2D in _real():
 		if not npc.has_meta("staged_layer"):
 			npc.set_meta("staged_layer", npc.collision_layer)
 		npc.collision_layer = 0
@@ -455,11 +621,11 @@ func _hide_real() -> void:
 
 
 func _show_real() -> void:
-	for npc: NPC in _real():
+	for npc: CollisionObject2D in _real():
 		if npc.has_meta("staged_layer"):
 			npc.collision_layer = npc.get_meta("staged_layer")
 			npc.remove_meta("staged_layer")
-		npc.visible = npc.is_here()
+		npc.visible = npc.is_here() if npc is NPC else true
 
 
 func _make_overlay() -> void:
