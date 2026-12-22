@@ -40,6 +40,8 @@ var _tween: Tween
 ## True when something worth saving may have happened since the last save.
 var _dirty := false
 var last_saved_reason := ""
+## The last save couldn't be written (a full disk, say).
+var failed := false
 var save_count := 0
 
 
@@ -117,6 +119,7 @@ func _save(reason: String) -> bool:
 	_wanted = false
 	_reason = ""
 	var ok := SaveManager.save_game()
+	failed = not ok
 	if ok:
 		_since = 0.0
 		_dirty = false
@@ -131,14 +134,17 @@ func _save(reason: String) -> bool:
 
 
 ## Saves now, because the game is about to close or go back to the title.
-## False when it wasn't safe to (part-way through a change of area).
+## False when it wasn't safe to (part-way through a change of area, or
+## the opening), or the file couldn't be written ([member failed]).
 func save_for_quit() -> bool:
 	if not _active() or _world == null or _world.get("region") == null or _world.get("player") == null:
 		return false
 	if _world.get("_busy") or _world.get("_transitioning"):
 		return false
-	if not _dirty and save_count > 0:
-		return true
+	# the opening isn't a game yet: saved halfway through it, the game would
+	# come back without its first morning (and over the slot's old one)
+	if get_tree().get_first_node_in_group("opening"):
+		return false
 	return _save("quit")
 
 

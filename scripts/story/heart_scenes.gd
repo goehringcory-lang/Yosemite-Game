@@ -1268,6 +1268,7 @@ static func play(box: DialogueBox, character_id: String, speaker: String, anchor
 			await box.say(_lines(speaker, [replies[pick]]))
 	var after := _lines(speaker, [scene.get("end", "")])
 	var got := give(scene)
+	Friendship.owed.erase(character_id)
 	if got != "":
 		after.append({"speaker": "", "text": got})
 	if anchor and anchor.is_inside_tree():
@@ -1279,6 +1280,9 @@ static func play(box: DialogueBox, character_id: String, speaker: String, anchor
 ## Counts the [param level]-heart scene as shared.
 static func mark_seen(character_id: String, level: int) -> void:
 	Friendship.scenes[character_id] = level
+	# their gift comes at the end: remembered until then, in case the game is
+	# closed before it (see give_owed)
+	Friendship.owed[character_id] = level
 	if level == LEVELS.back():
 		# the first thing they save for you comes a week from now
 		Friendship.saved_for_you[character_id] = Friendship.today()
@@ -1351,6 +1355,15 @@ static func give(scene: Dictionary) -> String:
 		var gear_name := Gear.get_gear(id).display_name
 		got.append(gear_name if int(gear[id]) == 1 else ItemDB.count_name(int(gear[id]), gear_name))
 	return "Received %s." % ", ".join(got) if not got.is_empty() else ""
+
+
+## Hands over the gifts of scenes the game was closed in the middle of.
+static func give_owed() -> void:
+	for id: String in Friendship.owed:
+		var scene: Dictionary = SCENES.get(id, {}).get(int(Friendship.owed[id]), {})
+		if not scene.is_empty():
+			give(scene_now(scene))
+	Friendship.owed = {}
 
 
 ## What a close friend has saved for you, handed over now if it's been

@@ -59,6 +59,12 @@ func backup_path(n: int) -> String:
 	return slot_path(n) + ".bak"
 
 
+## Where a save of slot [param n] that couldn't be read whole is kept when
+## the next save takes its place, so nothing is lost for good.
+func broken_path(n: int) -> String:
+	return slot_path(n) + ".corrupt"
+
+
 func slot_used(n: int) -> bool:
 	return FileAccess.file_exists(slot_path(n)) or FileAccess.file_exists(backup_path(n))
 
@@ -131,7 +137,7 @@ func slot_info(n: int) -> Dictionary:
 
 ## Removes the game (and any backup copy) in slot [param n].
 func delete_slot(n: int) -> void:
-	for path in [slot_path(n), backup_path(n)]:
+	for path in [slot_path(n), backup_path(n), broken_path(n)]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -174,15 +180,11 @@ func save_game() -> bool:
 		push_error("Could not write save file: the copy on disk is incomplete (is the disk full?)")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
 		return false
-	# Keep a rolling backup of the previous valid save before replacing it.
+	# Keep a rolling backup of the previous valid save before replacing it. A
+	# damaged one is put aside instead, so it can't push out the good backup.
 	if FileAccess.file_exists(save_path):
-		var json := JSON.new()
-		var existing = json.data if json.parse(FileAccess.get_file_as_string(save_path)) == OK else null
-		if typeof(existing) == TYPE_DICTIONARY:
-			DirAccess.copy_absolute(
-				ProjectSettings.globalize_path(save_path),
-				ProjectSettings.globalize_path(backup_path(slot))
-			)
+		var keep_as := backup_path(slot) if _is_whole(_parse(save_path)) else broken_path(slot)
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(keep_as))
 	var moved := DirAccess.rename_absolute(ProjectSettings.globalize_path(temp), ProjectSettings.globalize_path(save_path))
 	if moved != OK:
 		push_error("Could not write save file: %s" % error_string(moved))
@@ -201,6 +203,8 @@ func load_game() -> bool:
 		return false
 	if loaded.from_backup:
 		push_warning("Save file is corrupt; loaded backup save instead.")
+	elif loaded.get("mended", false):
+		push_warning("Save file is damaged; loaded what could be read of it.")
 	var data: Dictionary = loaded.data
 	var version := int(data.get("version", 1))
 	if version > SAVE_VERSION:
@@ -228,6 +232,8 @@ func load_game() -> bool:
 		Inventory.items["sar_shirt"] = 1
 	# and the clothes a finished quest hands out now, from before it did
 	Wardrobe.grant_missing()
+	# and a friend's gift, if the game closed before they'd handed it over
+	HeartScenes.give_owed()
 	return true
 
 
@@ -261,20 +267,80 @@ func clear_pending() -> void:
 
 
 ## Reads the save Dictionary for slot [param n], falling back to its backup
-## copy if the primary file is missing or corrupt. Returns {} when neither can
-## be parsed.
+## copy if the primary file is missing or corrupt. When neither is whole, the
+## parts of one that can be read are better than a new game. Returns {} when
+## neither can be parsed.
 func _read_slot_data(n: int) -> Dictionary:
+	var damaged := {}
 	for attempt in [[slot_path(n), false], [backup_path(n), true]]:
-		var path: String = attempt[0]
-		if not FileAccess.file_exists(path):
-			continue
-		# JSON.new().parse() fails quietly; parse_string() prints an engine
-		# error for every corrupt file, which is a normal case here.
-		var json := JSON.new()
-		var data = json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
-		if typeof(data) == TYPE_DICTIONARY:
-			return {"data": data, "from_backup": attempt[1]}
-	return {}
+		var data: Variant = _parse(attempt[0])
+		if _is_whole(data):
+			return {"data": _without_nulls(data), "from_backup": attempt[1]}
+		if data is Dictionary and damaged.is_empty():
+			damaged = {"data": _mended(data), "from_backup": attempt[1], "mended": true}
+	return damaged
+
+
+## What the JSON file at [param path] holds, or null.
+func _parse(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	# JSON.new().parse() fails quietly; parse_string() prints an engine
+	# error for every corrupt file, which is a normal case here.
+	var json := JSON.new()
+	return json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
+
+
+## The parts of a save that must be a Dictionary when they're there at all.
+const SECTIONS := ["clock", "inventory", "player", "nodes", "summary"]
+
+
+## True if [param data] is a save every part of which can be handed to the
+## load_data it's for. (A part left out is fine: older saves have fewer.)
+func _is_whole(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	if not (data.get("version", 1) is float or data.get("version", 1) is int):
+		return false
+	for key: String in SECTIONS:
+		if data.has(key) and not data[key] is Dictionary:
+			return false
+	for key in data.get("clock", {}):
+		if not (data.clock[key] is float or data.clock[key] is int):
+			return false
+	return (data.get("nodes", {}) as Dictionary).values().all(func(part: Variant) -> bool: return part is Dictionary)
+
+
+## [param data] without the parts [method _is_whole] turns down.
+func _mended(data: Dictionary) -> Dictionary:
+	var out: Dictionary = _without_nulls(data)
+	if not (out.get("version", 1) is float or out.get("version", 1) is int):
+		out.erase("version")
+	for key: String in SECTIONS:
+		if out.has(key) and not out[key] is Dictionary:
+			out.erase(key)
+	for key in (out.get("clock", {}) as Dictionary).keys():
+		if not (out.clock[key] is float or out.clock[key] is int):
+			out.clock.erase(key)
+	for key in (out.get("nodes", {}) as Dictionary).keys():
+		if not out.nodes[key] is Dictionary:
+			out.nodes.erase(key)
+	return out
+
+
+## [param value] with every null entry of its Dictionaries left out. A
+## load_data asks for each entry with a default for when it's missing, and a
+## null in its place would stop the load halfway through.
+func _without_nulls(value: Variant) -> Variant:
+	if value is Dictionary:
+		var out := {}
+		for key in value:
+			if value[key] != null:
+				out[key] = _without_nulls(value[key])
+		return out
+	if value is Array:
+		return value.map(_without_nulls)
+	return value
 
 
 ## A little about the game for the save menus, so they needn't load it.

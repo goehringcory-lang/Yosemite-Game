@@ -2466,8 +2466,16 @@ func get_offstage_persist_nodes() -> Array[Node]:
 
 
 func save_data() -> Dictionary:
-	return {"region": region.region_id}
+	var data := {"region": region.region_id, "warm_until": Warmth.warm_until}
+	if not _door_back.is_empty():
+		data["door_back"] = _door_back
+	return data
 
 
-func load_data(_data: Dictionary) -> void:
-	pass # The saved region was loaded first, in _ready().
+func load_data(data: Dictionary) -> void:
+	# (the saved region was loaded first, in _ready())
+	Warmth.warm_until = int(data.get("warm_until", -1))
+	var back: Variant = data.get("door_back")
+	_door_back = back if back is Dictionary else {}
+	# saved past the curfew, before you'd passed out: that's still to come
+	_curfew_pending = GameClock.minutes >= GameClock.PASS_OUT_HOUR * 60

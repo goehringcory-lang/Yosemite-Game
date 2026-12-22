@@ -281,6 +281,7 @@ func _beat(beat: Array) -> void:
 		"end":
 			var lines: Array = [_scene.end]
 			var got := HeartScenes.give(_scene)
+			Friendship.owed.erase(_id)
 			Hearts.pop(_actor)
 			Sound.play("heart", 0.0, 0.0)
 			await _say(lines, got)

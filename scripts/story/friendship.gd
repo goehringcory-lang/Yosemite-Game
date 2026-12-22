@@ -99,6 +99,9 @@ var saved_for_you: Dictionary = {}
 ## last brought it up (HeartScenes).
 var answers: Dictionary = {}
 var recalled: Dictionary = {}
+## Heart scenes begun whose gift hasn't been handed over yet: character id ->
+## the scene's level.
+var owed := {}
 ## What you've been up to lately, for people to mention in passing
 ## (SmallTalk): the last NEWS_KEPT notable things, oldest first, each
 ## {"id", "kind", "what", "day"} (see [method note_news]).
@@ -139,6 +142,7 @@ func start_new_game() -> void:
 	saved_for_you = {}
 	answers = {}
 	recalled = {}
+	owed = {}
 	news = []
 	news_count = 0
 	told = {}
@@ -338,7 +342,7 @@ static func with_article(words: String) -> String:
 func save_data() -> Dictionary:
 	return {"points": points, "talked": talked, "gifted": gifted, "scenes": scenes,
 		"saved_for_you": saved_for_you, "answers": answers, "recalled": recalled, "news": news, "news_count": news_count, "told": told, "said": said,
-		"known_loves": known_loves}
+		"known_loves": known_loves, "owed": owed}
 
 
 func load_data(data: Dictionary) -> void:
@@ -350,6 +354,7 @@ func load_data(data: Dictionary) -> void:
 	saved_for_you = _ints(data.get("saved_for_you", {}))
 	answers = _ints(data.get("answers", {}))
 	recalled = _ints(data.get("recalled", {}))
+	owed = _ints(data.get("owed", {}))
 	news = []
 	for item in data.get("news", []):
 		if item is Dictionary:

@@ -71,6 +71,7 @@ func _ready() -> void:
 	test_backup()
 	test_corrupt()
 	test_old_saves()
+	test_damaged()
 	await test_pending()
 	test_fresh()
 	test_slots()
@@ -238,6 +239,61 @@ func test_pending() -> void:
 	SaveManager.save_game()
 	check(SaveManager.peek_node("SaveTestFarRegion").get("value") == 7, "saved data for a region not loaded survives another save")
 	clean()
+
+
+## A save that is still JSON but has a wrong value in it used to stop the load
+## partway, start a new game, and then save that over the game and its backup.
+func test_damaged() -> void:
+	clean()
+	Inventory.items = {"sar_shirt": 2}
+	GameClock.day = 9
+	var k := keeper("SaveTestDamaged", 3)
+	SaveManager.save_game()
+	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BASE))
+	check(not _has_null(good), "a save holds no nulls")
+	var breaks := {
+		"nodes is null": func(d: Dictionary) -> void: d.nodes = null,
+		"a node is a list": func(d: Dictionary) -> void: d.nodes["SaveTestDamaged"] = [],
+		"the version is null": func(d: Dictionary) -> void: d.version = null,
+		"the clock is a word": func(d: Dictionary) -> void: d.clock = "noon",
+		"the day is a list": func(d: Dictionary) -> void: d.clock.day = [],
+	}
+	for what: String in breaks:
+		for with_backup in [true, false]:
+			clean()
+			if with_backup:
+				write(SaveManager.backup_path(1), JSON.stringify(good))
+			var bad := good.duplicate(true)
+			breaks[what].call(bad)
+			write(BASE, JSON.stringify(bad))
+			Inventory.items = {}
+			GameClock.day = 1
+			k.value = 0
+			check(SaveManager.load_game() and int(Inventory.items.get("sar_shirt", 0)) == 2, "%s: the game still loads%s" % [what, " (the backup)" if with_backup else " what it can"])
+			if with_backup:
+				check(GameClock.day == 9 and k.value == 3, "with nothing lost")
+			check(not Calendar._quiet and not Larder._loading and not Perks.resetting, "and nothing is left half-loading")
+			SaveManager.save_game()
+			check(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.broken_path(1))) == bad, "the damaged file is put aside, not lost")
+			if with_backup:
+				check(JSON.parse_string(FileAccess.get_file_as_string(SaveManager.backup_path(1))) == good, "and doesn't push out the good backup")
+	# one null field: only that field goes back to its default
+	clean()
+	var holed := good.duplicate(true)
+	holed.nodes["QuestLog"] = {"completed": null, "climbed": ["nutcracker"]}
+	write(BASE, JSON.stringify(holed))
+	check(SaveManager.load_game() and "nutcracker" in QuestLog.climbed, "a null in one field doesn't lose the fields after it")
+	drop(k)
+	NewGame.reset_all()
+	clean()
+
+
+func _has_null(value: Variant) -> bool:
+	if value is Dictionary:
+		return value.values().any(_has_null)
+	if value is Array:
+		return value.any(_has_null)
+	return value == null
 
 
 func test_fresh() -> void:
