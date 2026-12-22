@@ -412,9 +412,9 @@ func test_rebind(pause: PauseMenu) -> void:
 	check(Settings.key_for("interact") == KEY_G and pause._control_note.text == PauseMenu.RESERVED_TEXT, "the menus' keys can't be taken")
 	Settings.load_settings()
 	check(Settings.key_for("interact") == KEY_G and _has_key("interact", KEY_G), "changed keys load back")
-	for i in Settings.BINDINGS.size() - interact:
+	for i in Settings.page_bindings() - interact:
 		_press("move_down")
-	check(pause._controls_cursor == Settings.BINDINGS.size(), "the cursor reaches Reset keys")
+	check(pause._controls_cursor == Settings.page_bindings(), "the cursor reaches Reset keys")
 	_press("interact")
 	check(Settings.keys.is_empty() and _has_key("interact", KEY_E) and _has_key("gift", KEY_G), "Reset keys puts every key back")
 	check(world.hud.prompt("E", "A") == "E", "and the hints with them")
