@@ -1,6 +1,6 @@
 extends Node
 ## Headless test of how the slackline feels (SlacklineFeel): the camera leans in
-## on a hard hold and never shows past the picture, Camera moves off keeps it
+## on a hard hold and never too far, Camera moves off keeps it
 ## still, a save gives a hit-stop that ends, the sounds and rumble cues exist,
 ## and the screen settles in when it opens.
 ## Run: godot --headless --path . res://tests/slackline_feel_test.tscn
@@ -66,7 +66,7 @@ func test_camera() -> void:
 	game.begin("camp4")
 	game.go()
 	_run(game, 1.5)
-	check(feel.zoom > 1.02 and feel.zoom < 1.08, "walking on, the view follows in a little (zoom %.3f)" % feel.zoom)
+	check(feel.zoom > 1.01 and feel.zoom < 1.08, "walking on, the view follows in a little (zoom %.3f)" % feel.zoom)
 	var calm := feel.zoom
 	game.state.lean = 0.88
 	for i in 90:
@@ -75,19 +75,8 @@ func test_camera() -> void:
 		feel._camera(DT)
 	check(feel.zoom > calm + 0.05, "a hard hold leans the view in (%.3f -> %.3f)" % [calm, feel.zoom])
 	check(feel.zoom <= SlacklineFeel.ZOOM_MAX + 0.02, "but never past the limit (%.3f)" % feel.zoom)
-	# the picture always covers the screen
-	var covered := true
-	for focus in [Vector2(0, 0), Vector2(480, 270), Vector2(240, 135), Vector2(20, 250)]:
-		feel.focus = focus
-		var world := Control.new()
-		feel.apply(world)
-		var tl := world.position
-		var br := world.position + SlacklineFeel.SCREEN * world.scale
-		covered = covered and tl.x <= 0.0 and tl.y <= 0.0 and br.x >= 479.0 and br.y >= 269.0
-		world.free()
-	check(covered, "the view never shows past the picture")
-	feel.focus = SlacklineFeel.SCREEN / 2.0
-	check(feel.to_screen(Vector2(240, 135)).distance_to(SlacklineFeel.SCREEN / 2.0) < 30.0, "callouts map into the zoomed view")
+	game._move(DT)
+	check(is_equal_approx(game._stage.view.zoom, feel.zoom) and game._stage.view.walker_z() < SlackView.BACK, "by standing closer behind the walker, not by blowing the picture up")
 	game.leave()
 	await get_tree().process_frame
 

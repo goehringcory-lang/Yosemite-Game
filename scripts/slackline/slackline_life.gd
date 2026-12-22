@@ -3,12 +3,12 @@ extends RefCounted
 ## What moves around a slackline, by place, season and hour (SlacklineScenery
 ## gives the setting): birds crossing the sky (bats at dusk), pollen drifting
 ## in the sun, butterflies over meadows, dragonflies and ducks on the water,
-## a mule deer grazing in a meadow, a marmot on the granite, hikers going by
-## on the far trail, and a passer-by or two who stop to watch your own line.
-## The deer and the watchers look up when the walker falls or lands a trick.
+## a mule deer grazing in a meadow, hikers going by on the far trail, and a
+## passer-by or two who stop to watch your own line ([member watchers], which
+## the screen draws where they stand). The deer and the watchers look up when
+## the walker falls or lands a trick.
 
 const SCREEN := Vector2(480, 270)
-const GROUND_Y := 232.0
 const HIKER_LOOKS: Array[Dictionary] = [
 	{"id": "slack_hiker_a", "skin": "e0ac7e", "hair": "5a3a22", "hat": "c84a3a", "hat_kind": "cap", "top": "3a6a9a", "bottom": "6a5a48", "pack": "d9772a"},
 	{"id": "slack_hiker_b", "skin": "a8704a", "hair": "1a1410", "hat": "", "top": "d8a63b", "bottom": "3a4a6a", "pack": "437f45"},
@@ -26,16 +26,17 @@ var _life: Array = []
 var _horizon := 200.0
 var _water := Rect2()
 var _travel := false
-## The screen x of the line's two trees (watchers stand clear of them).
-var trunks: Array[float] = []
+## How long your own line is, in metres (watchers stand beside it).
+var meters := 20.0
 
 var birds: Array[Dictionary] = []
 var motes: Array[Dictionary] = []
 var flutters: Array[Dictionary] = []
 var ducks: Array[Dictionary] = []
 var deer: Dictionary = {}
-var marmot: Dictionary = {}
 var hikers: Array[Dictionary] = []
+## People who've stopped to watch: {"look", "x" and "along" (metres), "to"
+## (the x they're walking to), "cheer", "gasp"}.
 var watchers: Array[Dictionary] = []
 var _bird_wait := 2.0
 var _hiker_wait := 4.0
@@ -76,27 +77,11 @@ func setup(prof: Dictionary, scene: Dictionary, pal: Dictionary, seed_value: int
 			ducks.append({"x": _rng.randf_range(_water.position.x + 40, _water.end.x - 40), "y": _water.position.y + _rng.randf_range(4, _water.size.y - 4), "dir": 1.0 if _rng.randf() < 0.5 else -1.0, "sp": _rng.randf_range(1.5, 3.5)})
 	if "deer" in _life and _night < 0.6:
 		deer = {"x": _rng.randf_range(80, 400), "y": _horizon + 10.0 + _rng.randf() * 10.0, "dir": 1.0 if _rng.randf() < 0.5 else -1.0, "graze": true, "t": 0.0, "look": 0.0}
-	if "marmot" in _life and _night < 0.3 and snow < 0.5:
-		marmot = {"x": _rng.randf_range(24, 70) if _rng.randf() < 0.5 else _rng.randf_range(410, 456), "y": GROUND_Y + 8.0, "up": 0.0, "wait": _rng.randf_range(2.0, 6.0)}
 	_watch_wait = _rng.randf_range(3.0, 9.0)
 
 
-## A place to stand on [param right] side, clear of the trees' trunks and of
-## anyone already watching, or -1.
-func _spot(right: bool) -> float:
-	var options: Array[float] = []
-	for x in range(24, 460, 8):
-		if (x > 240) != right:
-			continue
-		var clear := trunks.all(func(t: float) -> bool: return absf(x - t) > 22.0)
-		clear = clear and watchers.all(func(w: Dictionary) -> bool: return absf(x - float(w.to)) > 26.0)
-		if clear:
-			options.append(float(x))
-	return options[_rng.randi() % options.size()] if not options.is_empty() else -1.0
-
-
 func _flutter(dragon: bool) -> Dictionary:
-	var y := _rng.randf_range(_water.position.y - 6, _water.end.y) if dragon else _rng.randf_range(150, 240)
+	var y := _rng.randf_range(_water.position.y - 6, _water.end.y) if dragon else _rng.randf_range(166, 240)
 	var cols := ["f5eee0", "d8a63b", "d9772a", "8ab0d8"]
 	return {"x": _rng.randf() * SCREEN.x, "y": y, "y0": y, "ph": _rng.randf() * TAU, "dragon": dragon, "col": Color(cols[_rng.randi() % cols.size()]), "tx": _rng.randf() * SCREEN.x, "dart": 0.0}
 
@@ -105,8 +90,6 @@ func _flutter(dragon: bool) -> Dictionary:
 func react(kind: String) -> void:
 	if not deer.is_empty():
 		deer.look = 2.5 if kind == "gasp" else 1.2
-	if not marmot.is_empty() and kind == "gasp":
-		marmot.up = 2.0
 	for w in watchers:
 		w[kind] = 1.4
 
@@ -148,12 +131,6 @@ func update(delta: float) -> void:
 				deer.dir = -deer.dir
 		if not deer.graze and deer.look <= 0.0:
 			deer.x = clampf(deer.x + deer.dir * delta * 5.0, 30, SCREEN.x - 30)
-	if not marmot.is_empty():
-		marmot.up = maxf(0.0, marmot.up - delta)
-		marmot.wait -= delta
-		if marmot.wait <= 0.0:
-			marmot.wait = _rng.randf_range(3.0, 8.0)
-			marmot.up = _rng.randf_range(1.0, 2.5)
 	_update_people(delta)
 
 
@@ -186,15 +163,11 @@ func _update_people(delta: float) -> void:
 	_watch_wait -= delta
 	if _watch_wait <= 0.0 and watchers.size() < 2:
 		_watch_wait = _rng.randf_range(14.0, 30.0)
-		var right := _rng.randf() < 0.5
-		var look: Dictionary = HIKER_LOOKS[_rng.randi() % HIKER_LOOKS.size()]
-		var to := _spot(right)
-		if to < 0.0:
-			return
-		watchers.append({"look": look, "x": SCREEN.x + 20.0 if right else -20.0, "to": to,
-			"y": GROUND_Y + _rng.randf_range(22, 30), "cheer": 0.0, "gasp": 0.0})
+		var side := -1.0 if watchers.is_empty() and _rng.randf() < 0.5 or not watchers.is_empty() and float(watchers[0].to) > 0.0 else 1.0
+		watchers.append({"look": HIKER_LOOKS[_rng.randi() % HIKER_LOOKS.size()], "x": side * 11.0, "to": side * _rng.randf_range(2.6, 3.4),
+			"along": meters * _rng.randf_range(0.6, 0.95), "cheer": 0.0, "gasp": 0.0})
 	for w in watchers:
-		w.x = move_toward(w.x, w.to, delta * 18.0)
+		w.x = move_toward(w.x, w.to, delta * 1.3)
 		w.cheer = maxf(0.0, w.cheer - delta)
 		w.gasp = maxf(0.0, w.gasp - delta)
 
@@ -273,32 +246,9 @@ func _draw_deer(ci: CanvasItem, p: Vector2) -> void:
 		ci.draw_rect(Rect2(p + Vector2(6 * f - (2 if f < 0 else 0), -4), Vector2(3, 2)), dark)
 
 
-## Things near you: the marmot, the watchers, butterflies, dragonflies and
-## pollen in the light, slid with the foreground by [param slide] pixels.
+## Things in the air near you: butterflies, dragonflies and pollen in the
+## light, slid with the foreground by [param slide] pixels.
 func draw_front(ci: CanvasItem, slide: float) -> void:
-	if not marmot.is_empty():
-		var p := Vector2(marmot.x + slide * 0.6, marmot.y).round()
-		var fur := ClimbProps._lit(Color("8a5a30"), _pal)
-		var lite := ClimbProps._lit(Color("c8925a"), _pal)
-		if marmot.up > 0.0:
-			ci.draw_rect(Rect2(p + Vector2(-2, -10), Vector2(5, 9)), fur)
-			ci.draw_rect(Rect2(p + Vector2(-1, -8), Vector2(3, 6)), lite)
-			ci.draw_rect(Rect2(p + Vector2(-2, -13), Vector2(5, 3)), fur)
-			ci.draw_rect(Rect2(p + Vector2(-1, -12), Vector2(1, 1)), Color("15141c"))
-		else:
-			ci.draw_rect(Rect2(p + Vector2(-5, -4), Vector2(10, 4)), fur)
-			ci.draw_rect(Rect2(p + Vector2(-4, -3), Vector2(7, 1)), lite)
-			ci.draw_rect(Rect2(p + Vector2(4, -6), Vector2(3, 3)), fur)
-	for w in watchers:
-		var mode := "look_up"
-		var frame := 0
-		if w.cheer > 0.0:
-			mode = "cheer"
-			frame = int(_time * 6.0) % 2
-		var tex := ClimbSprites.belayer(w.look, mode, frame)
-		var at := Vector2(w.x, w.y)
-		ci.draw_rect(Rect2(at + Vector2(-10, -1), Vector2(20, 2)), Color(0.082, 0.078, 0.11, 0.25))
-		ci.draw_texture(tex, (at - Vector2(tex.get_width() / 2.0, tex.get_height() - 4)).round())
 	for f in flutters:
 		var p2 := Vector2(f.x + slide * 0.3, f.y).round()
 		var open := int(_time * (30.0 if f.dragon else 10.0) + f.ph) % 2 == 0

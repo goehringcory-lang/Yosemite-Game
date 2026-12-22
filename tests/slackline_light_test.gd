@@ -41,10 +41,10 @@ func _ready() -> void:
 			var l := SlacklineLight.new(ClimbSky.palette(float(h)))
 			canvas.draw.connect(func() -> void:
 				l.sky(canvas, 1.0)
-				l.ground(canvas, 1.0, 232.0, [{"x": 60.0, "half": 10.0}, {"x": 420.0, "half": 10.0}], [Vector2(70, 160), Vector2(410, 160)], Vector2(240, 170), 1.0)
 				l.weather(canvas, 1.0, 232.0)
 				l.grade(canvas)
-				l.headlamp(canvas, Vector2(240, 130), 160.0, 1.0, 1.0), CONNECT_ONE_SHOT)
+				l.headlamp(canvas, Vector2(240, 190), 48.0, 1.0)
+				l.lamp(canvas, Vector2(240, 130)), CONNECT_ONE_SHOT)
 			canvas.queue_redraw()
 			await get_tree().process_frame
 	check(ok, "every hour draws in clear, rain and snow")

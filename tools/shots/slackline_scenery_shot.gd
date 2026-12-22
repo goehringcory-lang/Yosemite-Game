@@ -75,13 +75,14 @@ func _shoot(id: String, hour: String, camp: bool) -> void:
 func _walk_to(game: SlacklineMinigame, to: float) -> void:
 	var s := game.state
 	for i in int(200.0 / DT):
-		s.step(DT, clampf(-(s.lean * 2.5 + s.lean_speed * 0.8), -1.0, 1.0))
+		s.step(DT, clampf(-(s.lean * 2.5 + s.lean_speed * 0.8), -1.0, 1.0), 1.0)
+		game._balance.step(DT, s, game._ahead())
 		for e in s.take_events():
 			game._on_event(e)
 		if s.progress >= to or s.status != SlacklineState.Status.WALKING:
 			break
 	game._shown_score = s.score
-	game._ghost = s.lean
+	game._move(DT)
 
 
 func _frames(n: int) -> void:

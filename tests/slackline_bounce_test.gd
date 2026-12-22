@@ -1,7 +1,7 @@
 extends Node
 ## Headless test of the dynamic slackline tricks: the bounce on the webbing
-## (start, pump, die away), the line rebounding, the jump 180, butt bounce, chest
-## bounce, surf and jump mount, combos, and that the old walk still works.
+## (start, pump, die away), the line rebounding, the jump 180, butt bounce, tuck
+## grab and jump mount, combos, and that the old walk still works.
 ## Run: godot --headless --path . res://tests/slackline_bounce_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 	test_physics()
 	test_pumping()
 	test_tricks()
-	test_surf_and_mount()
+	test_mount()
 	test_combo_and_walk()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
@@ -32,12 +32,10 @@ static func balance(s: SlacklineState) -> float:
 	return clampf(-(s.lean * 2.5 + s.lean_speed * 0.8), -1.0, 1.0)
 
 
-## A state standing mid-line with its bucks and shiver turned off so the bounce
-## is the only thing moving it.
+## A state standing still mid-line, so the bounce is the only thing moving it.
 static func calm_state(seed := 1, line := "camp4") -> SlacklineState:
 	var s := SlacklineState.new(seed, line)
 	s.progress = 0.5
-	s._next_buck = 9999.0
 	s.lean = 0.0
 	s.lean_speed = 0.0
 	return s
@@ -52,7 +50,7 @@ static func run_for(s: SlacklineState, seconds: float, pump := false, on_step :=
 			s.jump()
 		if on_step.is_valid():
 			on_step.call(s)
-		s.step(DT, balance(s))
+		s.step(DT, balance(s), 0.0)
 		s.take_events()
 		top = maxf(top, s.bounce.y)
 		if s.status != SlacklineState.Status.WALKING:
@@ -69,7 +67,7 @@ func test_physics() -> void:
 	var top := 0.0
 	var ring_seen := false
 	for i in int(5.0 / DT):
-		s.step(DT, balance(s))
+		s.step(DT, balance(s), 0.0)
 		air_seen = air_seen or s.bounce.air
 		low = minf(low, s.bounce.y)
 		top = maxf(top, s.bounce.y)
@@ -106,7 +104,7 @@ func test_pumping() -> void:
 		if bad.bounce.active and not bad.bounce.air and bad.bounce.vy < -20.0:
 			bad.jump()
 			hits += 1
-		bad.step(DT, balance(bad))
+		bad.step(DT, balance(bad), 0.0)
 		bad.take_events()
 		bad_top = maxf(bad_top, bad.bounce.y)
 	check(hits > 0 and bad_top < top * 0.6, "pressing on the way down kills it (%.1f vs %.1f)" % [bad_top, top])
@@ -122,11 +120,11 @@ func test_pumping() -> void:
 	var low_soft := 0.0
 	var low_tight := 0.0
 	for i in int(1.5 / DT):
-		soft.step(DT, balance(soft))
-		tight.step(DT, balance(tight))
+		soft.step(DT, balance(soft), 0.0)
+		tight.step(DT, balance(tight), 0.0)
 		low_soft = minf(low_soft, soft.bounce.y)
 		low_tight = minf(low_tight, tight.bounce.y)
-	check(true, "the long line dips %.1f px, the short %.1f" % [-low_soft, -low_tight])
+	check(low_soft < low_tight, "the long line gives more under you (%.1f px, the short %.1f)" % [-low_soft, -low_tight])
 
 
 ## Gets the body into the air high enough for a trick, then does it.
@@ -136,7 +134,7 @@ static func hop_to_height(s: SlacklineState) -> void:
 	for i in int(8.0 / DT):
 		if s.bounce.active and not s.bounce.air and s.bounce.y < -0.5 and absf(s.bounce.vy) < 12.0:
 			s.jump()
-		s.step(DT, balance(s))
+		s.step(DT, balance(s), 0.0)
 		s.take_events()
 		if s.bounce.air and s.bounce.vy > 20.0 and s.bounce.y > 3.0 and s.bounce.height > 7.0:
 			return
@@ -149,7 +147,7 @@ static func do_trick(s: SlacklineState, stick: int, pilot := Callable()) -> Dict
 	if not started:
 		return {}
 	for i in int(4.0 / DT):
-		s.step(DT, balance(s))
+		s.step(DT, balance(s), 0.0)
 		for e in s.take_events():
 			if e.kind == "trick":
 				return e
@@ -171,16 +169,16 @@ func test_tricks() -> void:
 	var be := do_trick(butt, 1)
 	check(not be.is_empty() and be.name == "Butt bounce", "a butt bounce lands (sit, rebound, stand)")
 	check(butt.bounce.facing == 1 and not butt.bounce.seat, "and you end standing")
-	var chest := calm_state(10)
-	var ce := do_trick(chest, -1)
-	check(not ce.is_empty() and ce.name == "Chest bounce", "a chest bounce lands")
-	check(int(ce.points) > int(be.points) or int(ce.points) == int(be.points) * 400 / 350, "and is worth more than the butt bounce")
+	var grab := calm_state(10)
+	var ce := do_trick(grab, -1)
+	check(not ce.is_empty() and ce.name == "Tuck grab", "a tuck grab lands")
+	check(int(SlacklineState.trick_by_id("grab").points) > int(SlacklineState.trick_by_id("butt_bounce").points) and int(ce.points) > 0, "and is worth more than the butt bounce")
 	# too low
 	var low := calm_state(11)
 	low.jump()
 	var denied := false
 	for i in int(2.0 / DT):
-		low.step(DT, 0.0 if absf(low.lean) < 0.3 else balance(low))
+		low.step(DT, 0.0 if absf(low.lean) < 0.3 else balance(low), 0.0)
 		for e in low.take_events():
 			if e.kind == "too_low":
 				denied = true
@@ -204,41 +202,7 @@ func test_tricks() -> void:
 	check(failed and bail.trick.is_empty() and bail.bounce.tuck == "", "wobbling past the limit bails the trick")
 
 
-func test_surf_and_mount() -> void:
-	var s := calm_state(13)
-	s.jump()
-	for i in 20:
-		s.step(DT, 0.0)
-	# be on the line
-	while s.bounce.air:
-		s.step(DT, balance(s))
-	check(s.dynamic_trick(0), "E on the line starts a surf")
-	var swing := 0.0
-	var done := {}
-	for i in int(4.0 / DT):
-		s.step(DT, balance(s))
-		swing = maxf(swing, absf(s.bounce.swing))
-		for e in s.take_events():
-			if e.kind == "trick":
-				done = e
-	check(swing > 3.0, "the line sways sideways (%.1f px)" % swing)
-	check(not done.is_empty() and done.name == "Surf", "a steady hand surfs it")
-	var shaky := calm_state(14)
-	shaky.jump()
-	while shaky.bounce.air:
-		shaky.step(DT, 0.0)
-	shaky.dynamic_trick(0)
-	var bailed := false
-	for i in int(4.0 / DT):
-		shaky.step(DT, 0.0)
-		for e in shaky.take_events():
-			if e.kind == "trick_fail":
-				bailed = true
-		if shaky.status != SlacklineState.Status.WALKING:
-			bailed = true
-			break
-	check(bailed, "a surf you can't hold bails or throws you off")
-	# jump mount
+func test_mount() -> void:
 	var m := SlacklineState.new(15, "camp4")
 	check(m.jump_mount(), "the jump mount works before the first step")
 	var got := {}
@@ -272,17 +236,19 @@ func test_combo_and_walk() -> void:
 			if w.progress > 0.3 and hops == 0 and w.can_trick() and absf(w.lean) < 0.2:
 				w.jump()
 				hops = 1
-			w.step(DT, balance(w))
+			w.step(DT, balance(w), 1.0)
 			w.take_events()
 			if w.status != SlacklineState.Status.WALKING:
 				res = w.status
 				break
 		check(res == SlacklineState.Status.WALKED, "a bounce on %s doesn't stop you finishing the walk" % line)
-	# facing back: no walking until you turn round
+	# turned round in the air, you walk on backwards
 	var back := calm_state(20)
 	do_trick(back, 0)
+	run_for(back, 6.0)
 	var before := back.progress
-	run_for(back, 3.0)
-	check(back.bounce.facing == -1 and absf(back.progress - before) < 0.001, "facing back down the line you don't walk")
+	for i in int(3.0 / DT):
+		back.step(DT, balance(back), 1.0)
+	check(back.facing == -1 and back.progress > before, "turned round, you walk on backwards")
 	do_trick(back, 0)
-	check(back.bounce.facing == 1, "another jump 180 turns you round")
+	check(back.facing == 1, "another jump 180 turns you round")

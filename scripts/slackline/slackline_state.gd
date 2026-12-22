@@ -1,43 +1,59 @@
 class_name SlacklineState
 extends RefCounted
-## The rules of the Camp 4 slackline, apart from its drawing so tests can walk
-## it. You walk on by yourself; the line tips you one way or the other, and the
-## arrow keys lean you back. Lean too far and you step off.
+## The rules of a slackline walk, apart from its drawing so tests can walk it.
 ##
-## Balance works like an upside-down pendulum: the further you lean, the faster
-## you tip ([member LINES] "tip"), the line damps a little of it ([constant
-## DAMP]), and your arms push back ([constant PUSH]). Every so often the line
-## bucks under you, harder toward the middle where it sags most. A buck is
-## felt coming ([constant BUCK_WARN] seconds ahead, see [method warning]), so
-## a quick hand can lean into it before it lands. On the long line the wind
-## gusts too, with more warning and a steadier shove.
+## Balancing is two things moving against each other: your body, and the
+## webbing under your feet.
 ##
-## Scoring: steps earn points, multiplied by your flow (how long you've stayed
-## steady, see [method flow]); tricks earn more; pulling back from the very
-## edge is a close call; reaching the far tree adds a bonus. A crossing wins a
-## bronze medal, and a high enough score silver or gold (each line's
-## "silver" and "gold").
+##  - [member lean] is your body, an upside-down pendulum: near the middle it
+##    is easy to keep, further out it tips faster and faster, and at -1 or 1
+##    you're off.
+##  - [member sway] is the webbing, a weight on a spring. It swings side to
+##    side on its own beat ([method beat]), slower and wider the longer the
+##    line and the nearer the middle you stand, and it keeps swinging for a
+##    while once it's moving.
+##
+## They push each other. Shift your weight right and the line squirts left
+## from under you, then swings back and carries you left: hold a key too long
+## and your own correction comes back at you. Every step sets the line going
+## toward the foot that lands, so walking fast stirs it up and a step on the
+## backswing quiets it. Nothing shoves you at random. What moves the line is
+## you (and, on a long one, the wind, which you hear coming).
+##
+## So there are four things to do ([method step]): shift your weight, step
+## along, sink into soft knees (the line goes quiet and you tip slower, but
+## you can't step), and strike a pose.
+##
+## A pose ([constant TRICKS]) is held on the balance you have, with less to
+## balance with. Hold it steady and it sticks, and its points go in the pot.
+## Then push it further into the next pose of its chain for more, or stand up
+## and keep what's in the pot. Wobble out of it and the pot is gone.
+##
+## Scoring: new ground earns points times your flow (how long you've been
+## moving well, see [method flow]); poses, jumps and riding a big swing earn
+## more; pulling back from the very edge is a close call; the far tree adds a
+## bonus. A crossing wins bronze, a high enough score silver or gold.
 
 enum Status { WALKING, FELL, WALKED }
 
 ## The lines strung at Camp 4, easiest first. walk_time is seconds to cross
-## at a steady pace; tip how fast a lean grows; buck_gap and buck_kick the
-## line's bucking (seconds between, and how hard); gusts whether the wind
-## blows; sag in screen pixels at the middle; span the screen x of the two
-## trees and line_y the height of the line (the screen draws from these).
-## "needs" is the unlock that opens it.
+## without a pause; tip how fast a lean grows; beat the seconds of one swing
+## of the webbing (at the trees; it's slower in the middle); live how much a
+## step stirs it; gusts whether the wind blows; height how far the line is off
+## the ground and sag how far it dips in the middle, in metres. "needs" is the
+## unlock that opens it.
 const LINES: Array[Dictionary] = [
 	{"id": "short", "name": "The Short Line", "meters": 10, "height": "knee-high",
-		"walk_time": 12.0, "tip": 2.0, "buck_gap": Vector2(1.0, 2.0), "buck_kick": Vector2(0.3, 0.9), "gusts": false,
-		"sag": 8.0, "span": Vector2(126, 354), "line_y": 196.0, "silver": 3000, "gold": 5000, "needs": "",
+		"walk_time": 13.0, "tip": 1.7, "beat": 0.85, "live": 0.75, "gusts": false,
+		"up": 0.55, "sag": 0.12, "silver": 3000, "gold": 5000, "needs": "", "young": true,
 		"blurb": "Knee-high and tight, strung between two young pines by the picnic tables. Where everybody starts."},
 	{"id": "camp4", "name": "The Camp 4 Line", "meters": 20, "height": "waist-high",
-		"walk_time": 22.0, "tip": 2.4, "buck_gap": Vector2(0.7, 1.8), "buck_kick": Vector2(0.4, 1.45), "gusts": false,
-		"sag": 16.0, "span": Vector2(62, 418), "line_y": 166.0, "silver": 3500, "gold": 5800, "needs": "",
+		"walk_time": 23.0, "tip": 2.0, "beat": 1.05, "live": 1.0, "gusts": false,
+		"up": 1.0, "sag": 0.25, "silver": 3500, "gold": 5800, "needs": "",
 		"blurb": "The classic, between two big ponderosas. Somebody's left a six-pack of King Cobra on the stump at the far end."},
 	{"id": "long", "name": "The Long Line", "meters": 35, "height": "head-high",
-		"walk_time": 32.0, "tip": 2.6, "buck_gap": Vector2(0.65, 1.6), "buck_kick": Vector2(0.45, 1.5), "gusts": true,
-		"sag": 26.0, "span": Vector2(30, 450), "line_y": 140.0, "silver": 3800, "gold": 6000, "needs": "slackline_walked",
+		"walk_time": 34.0, "tip": 2.1, "beat": 1.35, "live": 1.15, "gusts": true,
+		"up": 1.7, "sag": 0.42, "silver": 3800, "gold": 6000, "needs": "slackline_walked",
 		"blurb": "Long, saggy and high, across the whole clearing. The wind off the wall finds you halfway."},
 ]
 
@@ -46,104 +62,137 @@ const LINES: Array[Dictionary] = [
 const TRAVEL := "travel"
 const TRAVEL_WINDY := 24
 
-const DAMP := 1.6
-## How hard holding an arrow key pushes you back upright.
-const PUSH := 4.5
+## The body. How much of a lean's speed dies away by itself, how hard your
+## arms and hips can shift you, and how quickly they answer a key.
+const DAMP := 1.7
+const PUSH := 4.2
+const ARMS_RATE := 16.0
+## How much of a full tip you feel standing up straight: small leans barely
+## grow, so there is a calm middle to rest in.
+const CALM := 0.35
+## The webbing. How fast a swing dies away by itself; how far it squirts out
+## from under a shift of your weight, and from under a lean; and how much of
+## its jerk is passed up to your body.
+const LINE_DAMP := 0.75
+const LINE_REACT := 3.4
+const LINE_LEAN := 1.6
+const LINE_TO_BODY := 0.33
+## Furthest the webbing goes (1 is a big swing, [constant SWAY_M] metres).
+const SWAY_MAX := 1.5
+const SWAY_M := 0.34
+## A foot landing sends the line this fast toward its side.
+const STEP_KICK := 1.15
+## Soft knees: how fast you sink, how much faster the swing dies, and how much
+## slower you tip.
+const SINK_RATE := 5.0
+const SINK_DAMP := 4.2
+const SINK_TIP := 0.4
+
 ## Past this lean you stop to steady yourself instead of stepping on.
 const STEADY_LEAN := 0.55
 ## Inside this lean you're steady: your flow builds.
 const CENTER := 0.35
 ## Past this lean you're nearly off. Coming back from it is a close call.
 const EDGE := 0.85
-## Seconds of warning before a buck lands, and before a gust.
-const BUCK_WARN := 0.45
-const GUST_WARN := 1.0
-## Gusts on a windy line: seconds between, how long they blow, how hard.
+## Seconds of warning before a gust, how often they come on a windy line, how
+## long they blow and how hard.
+const GUST_WARN := 1.2
 const GUST_GAP := Vector2(5.0, 9.0)
 const GUST_TIME := Vector2(1.2, 2.0)
-const GUST_FORCE := 1.5
+const GUST_FORCE := 1.3
 ## The first steps off the tree are calm, so you can find your feet.
-const CALM_START := 0.06
+const CALM_START := 0.05
 
 ## Points: a whole crossing at flow x1, a finished line, a close call.
 const DISTANCE_POINTS := 1000
 const FINISH_POINTS := 500
 const CLOSE_CALL_POINTS := 100
-## Flow: seconds of steadiness for x2 and x3. Wobbling past STEADY_LEAN
-## starts it over.
-const FLOW_STEPS := [2.0, 5.0]
+## New ground covered facing the way you came is worth this much more.
+const SWITCH_PAYS := 1.5
+## Flow: seconds of moving well for x2 and x3. A wobble costs you a step.
+const FLOW_STEPS := [2.5, 6.0]
+## Riding a big swing: how far the line has to go each way, how many ways
+## before it counts, what each one after that pays, and how many a walk pays
+## for.
+const RIDE_SWAY := 0.62
+const RIDE_FROM := 3
+const RIDE_POINTS := 60
+const RIDE_MAX := 8
 
-## Tricks, done one after another along the line. While you're in one you
-## stop walking, your arms are busy (less push) and the line is livelier; hold
-## it steady to the end and it lands.
+## The poses and jumps. "chain" and "step" say where a pose sits: E starts a
+## chain (which one depends on what you're doing, see [method offer]) and E
+## again, once it has stuck, goes on to its next step. "time" is how long to
+## hold it before it sticks, "tip" how much livelier your balance is in it,
+## "push" how much you have left to balance with, "shake" how much your legs
+## tremble. "min_meters" poses want a big line.
 const TRICKS: Array[Dictionary] = [
-	{"id": "drop_knee", "name": "Drop knee", "time": 1.3, "points": 150, "kind": "static",
-		"tip": 1.1, "push": 0.75, "steady": 0.55, "pose": "drop_knee",
-		"blurb": "One knee down on the webbing, arms out."},
-	{"id": "turnaround", "name": "Turnaround", "time": 1.1, "points": 200, "kind": "static",
-		"tip": 1.15, "push": 0.7, "steady": 0.55, "pose": "turnaround",
-		"blurb": "A pivot on the balls of both feet, all the way around."},
-	{"id": "sit", "name": "Sit down", "time": 1.6, "points": 250, "kind": "static",
-		"tip": 1.1, "push": 0.7, "steady": 0.6, "pose": "sit",
-		"blurb": "Down onto the webbing, legs hanging either side."},
-	{"id": "one_foot", "name": "Flamingo", "time": 1.8, "points": 300, "kind": "static",
-		"tip": 1.35, "push": 0.85, "steady": 0.5, "pose": "one_foot",
-		"blurb": "One foot up off the line and held, arms wide."},
-	{"id": "foot_plant", "name": "Tree pose", "time": 1.9, "points": 350, "kind": "static",
-		"tip": 1.3, "push": 0.55, "steady": 0.5, "pose": "foot_plant",
-		"blurb": "Sole of one foot planted on the inside of the other knee, hands together."},
-	{"id": "kneel_free", "name": "Hands-free kneel", "time": 2.0, "points": 450, "kind": "static",
-		"tip": 1.3, "push": 0.4, "steady": 0.5, "pose": "kneel_free",
-		"blurb": "Both knees down on the line, arms folded: nothing to balance with but your hips."},
-	{"id": "buddha", "name": "Buddha sit", "time": 2.2, "points": 500, "kind": "static",
-		"tip": 1.3, "push": 0.45, "steady": 0.5, "pose": "buddha",
-		"blurb": "Cross-legged on the webbing, hands in your lap."},
-	{"id": "exposure", "name": "Exposure turn", "time": 1.9, "points": 550, "kind": "static",
-		"tip": 1.3, "push": 0.6, "steady": 0.5, "pose": "exposure", "min_meters": 20,
-		"blurb": "A slow turn on a high line, looking straight down past your feet."},
-	{"id": "lie_down", "name": "Lie down", "time": 2.4, "points": 700, "kind": "static",
-		"tip": 1.5, "push": 0.3, "steady": 0.45, "pose": "lie_down", "min_meters": 20,
-		"blurb": "All the way back, flat along the line, looking at the sky."},
-	# Dynamic tricks (see SlackBounce): the bounce is pumped with slack_jump, a
-	# trick is E in the air (nothing held jump 180, Down butt bounce, Up chest
-	# bounce) or E on the line (surf). "time" is only a guide; the body's flight
-	# sets the real length. Keys as for the static ones, plus "kind", "tip" (line
-	# tip multiplier), "push" (arm push), "steady" (lean limit), "pose", "hint".
-	{"id": "jump_turn", "name": "Jump 180", "kind": "dynamic", "time": 0.6, "points": 300, "tip": 1.0, "push": 0.4,
-		"steady": 0.6, "pose": "jump_turn", "hint": "E in the air"},
-	{"id": "butt_bounce", "name": "Butt bounce", "kind": "dynamic", "time": 1.4, "points": 350, "tip": 1.1, "push": 0.5,
-		"steady": 0.6, "pose": "butt_bounce", "hint": "Down + E in the air"},
-	{"id": "chest_bounce", "name": "Chest bounce", "kind": "dynamic", "time": 1.4, "points": 400, "tip": 1.2, "push": 0.45,
-		"steady": 0.58, "pose": "chest_bounce", "hint": "Up + E in the air"},
-	{"id": "surf", "name": "Surf", "kind": "dynamic", "time": 2.4, "points": 250, "tip": 1.0, "push": 1.0,
-		"steady": 0.6, "pose": "surf", "hint": "E on the line, then push against the sway"},
-	{"id": "jump_mount", "name": "Jump mount", "kind": "dynamic", "time": 0.7, "points": 200, "tip": 1.0, "push": 0.5,
-		"steady": 0.6, "pose": "jump_mount", "hint": "Space before the walk"},
+	{"id": "one_foot", "name": "Flamingo", "chain": "stand", "step": 0, "kind": "static", "time": 1.1, "points": 150,
+		"tip": 1.1, "push": 0.95, "shake": 0.5, "blurb": "One foot up off the line and held, arms wide."},
+	{"id": "foot_plant", "name": "Tree pose", "chain": "stand", "step": 1, "kind": "static", "time": 1.4, "points": 250,
+		"tip": 1.2, "push": 0.75, "shake": 0.8, "blurb": "Sole of one foot on the inside of the other knee, hands together overhead."},
+	{"id": "handstand", "name": "Handstand", "chain": "stand", "step": 2, "kind": "static", "time": 1.6, "points": 500,
+		"tip": 1.35, "push": 0.7, "shake": 1.2, "min_meters": 20, "blurb": "Hands on the webbing, feet in the trees."},
+	{"id": "drop_knee", "name": "Drop knee", "chain": "low", "step": 0, "kind": "static", "time": 0.9, "points": 100,
+		"tip": 0.9, "push": 0.9, "shake": 0.4, "blurb": "One knee down on the webbing, arms out."},
+	{"id": "kneel_free", "name": "Hands-free kneel", "chain": "low", "step": 1, "kind": "static", "time": 1.3, "points": 200,
+		"tip": 1.1, "push": 0.7, "shake": 0.7, "blurb": "Both knees down, arms folded: nothing to balance with but your hips."},
+	{"id": "sit", "name": "Sit down", "chain": "low", "step": 2, "kind": "static", "time": 1.2, "points": 250,
+		"tip": 1.0, "push": 0.75, "shake": 0.7, "blurb": "Down onto the webbing, legs hanging either side."},
+	{"id": "buddha", "name": "Buddha sit", "chain": "low", "step": 3, "kind": "static", "time": 1.6, "points": 400,
+		"tip": 1.25, "push": 0.6, "shake": 1.0, "blurb": "Cross-legged on the webbing, hands in your lap."},
+	{"id": "exposure", "name": "Exposure turn", "chain": "turn", "step": 0, "kind": "static", "time": 1.1, "points": 200,
+		"tip": 1.25, "push": 0.8, "shake": 0.6, "blurb": "Side-on to the line with both feet across it, looking down past your toes."},
+	{"id": "turnaround", "name": "Turnaround", "chain": "turn", "step": 1, "kind": "static", "time": 0.9, "points": 200,
+		"tip": 1.15, "push": 0.85, "shake": 0.5, "blurb": "On round to face the other way. Walk on backwards from here and the ground pays half as much again."},
+	# In the air (see SlackBounce): slack_jump starts a bounce and pumps it, and
+	# E in the air is a jump. The body's flight sets how long it takes.
+	{"id": "jump_turn", "name": "Jump 180", "kind": "dynamic", "time": 0.6, "points": 300, "tip": 1.0, "push": 0.4, "shake": 0.0, "hint": "E in the air"},
+	{"id": "butt_bounce", "name": "Butt bounce", "kind": "dynamic", "time": 1.4, "points": 350, "tip": 1.1, "push": 0.5, "shake": 0.0, "hint": "Down + E in the air"},
+	{"id": "grab", "name": "Tuck grab", "kind": "dynamic", "time": 0.6, "points": 400, "tip": 1.1, "push": 0.4, "shake": 0.0, "hint": "Up + E in the air"},
+	{"id": "jump_mount", "name": "Jump mount", "kind": "dynamic", "time": 0.7, "points": 200, "tip": 1.0, "push": 0.5, "shake": 0.0, "hint": "Space before the walk"},
 ]
-## Landing the same trick twice running pays this much of its points.
-const REPEAT_PAYS := 0.6
-const TRICK_PUSH := 0.7
-const TRICK_TIP := 1.15
+## Lean past this in a pose and you're out of it.
+const POSE_LIMIT := 0.62
+## Each pose past the first in a chain adds this share to the whole pot, and a
+## pose you've already kept on this walk pays this much of its points.
+const CHAIN_PAYS := 0.25
+const REPEAT_PAYS := 0.5
+## Getting into a pose shifts your weight: how fast it sets the line going.
+const POSE_KICK := 0.9
+## Held on past sticking, your legs burn: the tremble grows this much a second.
+const BURN := 0.35
 ## Seconds after one trick before the next can start, and how much further
 ## along the line you must walk first (so tricks can't be strung forever).
-const TRICK_REST := 0.8
-const TRICK_SPACING := 0.14
+const TRICK_REST := 0.6
+const TRICK_SPACING := 0.1
 ## Bounce: how hard a landing shoves the lean (at 70 px/s), the most points plain
 ## hops earn in a walk, and the height (px) of a big-air hop.
 const LAND_KICK := 0.42
 const BOUNCE_POINTS_MAX := 400
 const BIG_AIR := 11.0
+## The rules run in steps no longer than this, whatever the frame rate.
+const MAX_STEP := 1.0 / 120.0
 
 var line: Dictionary
 var status := Status.WALKING
 ## -1 (all the way left, falling) to 1 (all the way right, falling).
 var lean := 0.0
 var lean_speed := 0.0
+## The webbing under your feet: how far it has swung (1 is [constant SWAY_M]
+## metres to the right) and how fast.
+var sway := 0.0
+var sway_speed := 0.0
+## What your arms and hips are doing about it, -1..1 (the keys, a beat late).
+var effort := 0.0
+## How far down you've sunk into your knees, 0..1.
+var sink := 0.0
 ## 0 at the first tree, 1 at the far one.
 var progress := 0.0
 var time := 0.0
 ## The side you fell to: -1 left, 1 right (0 while you're on the line).
 var fell_to := 0
+## True while you're stepping along.
+var walking := false
 
 ## Score so far, and what it's made of (for the results card).
 var score := 0
@@ -152,39 +201,54 @@ var trick_points := 0
 var tricks_landed := 0
 var close_calls := 0
 var finish_points := 0
-## Seconds you've been steady without a wobble, and the longest such run.
+## Seconds you've been moving well without a wobble, and the best flow.
 var steady_time := 0.0
 var best_flow := 1
 ## Times you leaned past STEADY_LEAN.
 var wobbles := 0
 
-## The trick in progress (an entry of TRICKS, empty if none), and its clock.
+## The pose or jump in progress (an entry of TRICKS, empty if none), its
+## clock, and whether it has stuck.
 var trick: Dictionary = {}
 var trick_age := 0.0
-var next_trick := 0
-## The id of the last trick you landed (the same one twice running pays less).
-var last_trick := ""
-var _trick_from := 0.0
-## The body on the webbing: bouncing, air tricks, surfing (SlackBounce).
+var stuck := false
+## The pose you came from (its id, "" from standing), for easing between them.
+var trick_before := ""
+## Points waiting for you to stand up, and the names of the poses in them.
+var pot := 0
+var chain: Array[String] = []
+## Every pose kept so far, by id.
+var landed := {}
+## Swings ridden in a row, and swings paid for so far.
+var ride := 0
+var rides_paid := 0
+## The body on the webbing: bouncing and air tricks (SlackBounce).
 var bounce := SlackBounce.new()
 ## Points from plain hops, capped so hopping alone can't farm a score.
 var bounce_points := 0
+## Which way you face: 1 toward the far tree, -1 back the way you came.
+var facing: int:
+	get:
+		return bounce.facing
 
 ## Events since the screen last asked (see [method take_events]): each is
-## {"kind": "buck"|"gust"|"wobble"|"close_call"|"flow"|"trick"|"trick_fail"|
-## "milestone"|"fell"|"walked", ...}.
+## {"kind": "step"|"gust"|"wobble"|"close_call"|"flow"|"pose"|"stuck"|"trick"|
+## "trick_fail"|"ride"|"milestone"|"fell"|"walked"|..., ...}.
 var _events: Array[Dictionary] = []
 
-var _next_buck := 1.0
-var _buck_side := 0.0
-var _buck_kick := 0.0
 var _next_gust := 0.0
 var _gust_side := 0.0
 var _gust_left := 0.0
+var _gust := 0.0
 var _trick_rest := 0.0
+var _trick_from := 0.0
+var _go_on := false
 var _was_edge := false
 var _was_wobbling := false
 var _milestone := 0
+var _peak := 0.0
+var _peak_side := 0
+var _tremble := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
 ## The furthest you've got along the line: only new ground scores, so
 ## stepping back and forth earns nothing.
@@ -198,7 +262,7 @@ var backing := false
 
 ## [param line_id] picks one of LINES (the Camp 4 line if it's unknown), or
 ## [param custom] is a whole line of its own (see [method travel_line]). A
-## [param seed] of 0 or more makes the line buck the same way every time.
+## [param seed] of 0 or more makes the line behave the same way every time.
 func _init(seed := -1, line_id := "camp4", custom := {}) -> void:
 	line = custom if not custom.is_empty() else line_by_id(line_id)
 	gait = SlackGait.new(float(line.meters), float(line.walk_time))
@@ -206,30 +270,30 @@ func _init(seed := -1, line_id := "camp4", custom := {}) -> void:
 		_rng.seed = seed
 	else:
 		_rng.randomize()
-	_schedule_buck()
 	_next_gust = _rng.randf_range(GUST_GAP.x * 0.5, GUST_GAP.y * 0.6)
+	_tremble = Vector2(_rng.randf(), _rng.randf()) * TAU
 	# never perfectly upright, or there'd be nothing to catch at first
 	lean = _rng.randf_range(0.04, 0.08) * (1.0 if _rng.randf() < 0.5 else -1.0)
 
 
 ## Your own slackline (TravelSlackline), rigged [param meters] long between
 ## two trees somewhere in the park, [param where] (for its blurb). It sits
-## between the short line and the long one: a longer rig sags more, bucks
-## harder, is strung higher on screen, and past [constant TRAVEL_WINDY]
+## between the short line and the long one: a longer rig sags more, swings
+## slower and wider, is strung higher, and past [constant TRAVEL_WINDY]
 ## meters the wind finds it.
 static func travel_line(meters: int, where := "") -> Dictionary:
 	var short := line_by_id("short")
 	var long := line_by_id("long")
 	var t := clampf(float(meters - int(short.meters)) / float(int(long.meters) - int(short.meters)), 0.0, 1.0)
 	var height := "knee-high" if t < 0.3 else ("waist-high" if t < 0.7 else "head-high")
-	return {"id": TRAVEL, "name": "Your Slackline", "meters": meters, "height": height,
-		"walk_time": lerpf(short.walk_time, long.walk_time, t), "tip": lerpf(short.tip, long.tip, t),
-		"buck_gap": (short.buck_gap as Vector2).lerp(long.buck_gap, t), "buck_kick": (short.buck_kick as Vector2).lerp(long.buck_kick, t),
-		"gusts": meters >= TRAVEL_WINDY, "sag": lerpf(short.sag, long.sag, t),
-		"span": (short.span as Vector2).lerp(long.span, t).round(), "line_y": roundf(lerpf(short.line_y, long.line_y, t)),
+	var l := {"id": TRAVEL, "name": "Your Slackline", "meters": meters, "height": height,
+		"gusts": meters >= TRAVEL_WINDY,
 		"silver": int(lerpf(short.silver, long.silver, t) / 100.0) * 100, "gold": int(lerpf(short.gold, long.gold, t) / 100.0) * 100,
 		"needs": "", "young": t < 0.3,
 		"blurb": "Your own line, rigged %d m between two trees%s." % [meters, " at " + where if where != "" else ""]}
+	for key in ["walk_time", "tip", "beat", "live", "up", "sag"]:
+		l[key] = lerpf(short[key], long[key], t)
+	return l
 
 
 static func line_by_id(id: String) -> Dictionary:
@@ -239,13 +303,18 @@ static func line_by_id(id: String) -> Dictionary:
 	return LINES[1]
 
 
-## How much the line sags and bounces where you stand: 0 at the trees, 1 in
+## How much the line sags and gives where you stand: 0 at the trees, 1 in
 ## the middle.
 func sag() -> float:
 	return sin(progress * PI)
 
 
-## The multiplier your steadiness has earned: 1, 2 or 3.
+## Seconds the webbing takes to swing over and back where you stand.
+func beat() -> float:
+	return float(line.beat) * lerpf(0.8, 1.15, sag())
+
+
+## The multiplier your flow has earned: 1, 2 or 3.
 func flow() -> int:
 	var f := 1
 	for need: float in FLOW_STEPS:
@@ -254,17 +323,21 @@ func flow() -> int:
 	return f
 
 
-## A shove that's on its way: {"side": -1 or 1, "t": 0 just felt .. 1 now,
-## "kind": "buck" or "gust"}, or empty. A gust that's blowing reports t = 1.
+## Where your lean is heading: the lean about [param ahead] seconds from now if
+## you do nothing new.
+func heading(ahead := 0.3) -> float:
+	return clampf(lean + lean_speed * ahead, -1.2, 1.2)
+
+
+## A gust that's on its way: {"side": -1 or 1, "t": 0 just heard .. 1 now,
+## "kind": "gust"}, or empty. One that's blowing reports t = 1.
 func warning() -> Dictionary:
-	if status != Status.WALKING:
+	if status != Status.WALKING or not line.gusts:
 		return {}
-	if line.gusts and _gust_left > 0.0:
+	if _gust_left > 0.0:
 		return {"side": int(_gust_side), "t": 1.0, "kind": "gust"}
-	if line.gusts and _next_gust <= GUST_WARN and _gust_side != 0.0:
+	if _next_gust <= GUST_WARN and _gust_side != 0.0:
 		return {"side": int(_gust_side), "t": 1.0 - _next_gust / GUST_WARN, "kind": "gust"}
-	if _buck_side != 0.0 and _next_buck <= BUCK_WARN and progress > CALM_START:
-		return {"side": int(_buck_side), "t": 1.0 - _next_buck / BUCK_WARN, "kind": "buck"}
 	return {}
 
 
@@ -273,47 +346,7 @@ func gusting() -> bool:
 	return line.gusts and _gust_left > 0.0
 
 
-## The next trick in the line's order, and whether it can start now (steady,
-## not mid-trick, rested since the last one).
-func next_trick_info() -> Dictionary:
-	return TRICKS[_usable(next_trick)]
-
-
-## A number the trick in progress asks for ([param key] of its entry, such as
-## "tip", "push" or "steady"), or [param fallback] if it doesn't say.
-func trick_param(key: String, fallback: float) -> float:
-	return float(trick.get(key, fallback))
-
-
-## True if the trick is open to pick on this line (some want a high one;
-## dynamic tricks are done from a bounce, not picked).
-func trick_open(t: Dictionary) -> bool:
-	if str(t.get("kind", "static")) == "dynamic":
-		return false # bounces and jumps have their own keys, not the pick list
-	return int(line.meters) >= int(t.get("min_meters", 0))
-
-
-## The index of the first trick at or after [param from] that's open on this
-## line (wrapping round).
-func _usable(from: int) -> int:
-	for i in TRICKS.size():
-		var at := (from + i) % TRICKS.size()
-		if trick_open(TRICKS[at]):
-			return at
-	return 0
-
-
-## Steps the trick you'll do next through the ones open on this line:
-## [param dir] 1 for the next, -1 for the one before. Returns the new pick.
-func pick_trick(dir: int) -> Dictionary:
-	var at := _usable(next_trick)
-	for i in TRICKS.size():
-		at = posmod(at + dir, TRICKS.size())
-		if trick_open(TRICKS[at]):
-			break
-	next_trick = at
-	return TRICKS[at]
-
+# ------------------------------------------------------------------ poses
 
 static func trick_by_id(id: String) -> Dictionary:
 	for t: Dictionary in TRICKS:
@@ -322,97 +355,182 @@ static func trick_by_id(id: String) -> Dictionary:
 	return {}
 
 
+## True if the pose can be done on this line (a handstand wants a big one).
+func trick_open(t: Dictionary) -> bool:
+	return int(line.meters) >= int(t.get("min_meters", 0))
+
+
+## The pose at [param step] of [param chain_id] ("stand", "low" or "turn"), or
+## empty if the chain ends before it on this line.
+func pose_at(chain_id: String, step_no: int) -> Dictionary:
+	for t: Dictionary in TRICKS:
+		if str(t.get("chain", "")) == chain_id and int(t.step) == step_no:
+			return t if trick_open(t) else {}
+	return {}
+
+
+## Which chain E starts from what you're doing: sunk into your knees goes low,
+## walking stops you on one foot, and standing still turns you round.
+static func chain_for(walk: float, down: bool) -> String:
+	if down:
+		return "low"
+	return "stand" if walk > 0.0 else "turn"
+
+
+## The pose E would start.
+func offer(walk: float, down: bool) -> Dictionary:
+	return pose_at(chain_for(walk, down), 0)
+
+
+## The next pose of the chain you're in, or empty.
+func next_pose() -> Dictionary:
+	if trick.is_empty() or not trick.has("chain"):
+		return {}
+	return pose_at(str(trick.chain), int(trick.step) + 1)
+
+
+## True while you're holding a pose (not a jump).
+func posing() -> bool:
+	return trick.has("chain")
+
+
 func can_trick() -> bool:
 	return status == Status.WALKING and trick.is_empty() and _trick_rest <= 0.0 and not bounce.active \
 		and absf(lean) < CENTER and progress > CALM_START and progress < 0.97 \
 		and progress >= _trick_from
 
 
-## Starts the next trick if it can. Returns true if it started.
-func start_trick() -> bool:
+## Starts the first pose of [param chain_id] if it can. Returns true if it
+## started.
+func start_trick(chain_id := "stand") -> bool:
 	if not can_trick():
 		return false
-	next_trick = _usable(next_trick)
-	trick = TRICKS[next_trick]
-	trick_age = 0.0
-	_trick_from = progress + TRICK_SPACING
+	var t := pose_at(chain_id, 0)
+	if t.is_empty():
+		return false
+	pot = 0
+	chain.clear()
+	trick_before = ""
+	_enter(t)
 	return true
 
 
-## Moves time on by [param delta] seconds. [param push] is the player's input:
-## -1 holding left, 1 holding right, 0 neither (or both). With [param back]
-## you walk backwards, slowly, and earn nothing for ground you've covered.
-func step(delta: float, push: float, back := false) -> void:
-	if status != Status.WALKING:
+## E in a pose: on to the next one in its chain. Pressed before this one has
+## stuck, it waits for it. False if there's nowhere further to go.
+func push_on() -> bool:
+	var t := next_pose()
+	if t.is_empty():
+		return false
+	if not stuck:
+		_go_on = true
+		return true
+	trick_before = str(trick.id)
+	_enter(t)
+	return true
+
+
+func _enter(t: Dictionary) -> void:
+	trick = t
+	trick_age = 0.0
+	stuck = false
+	_go_on = false
+	# getting there shifts your weight, and the line answers
+	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+	sway_speed += side * POSE_KICK * float(t.tip) * float(line.live) * (0.55 + 0.45 * sag())
+	_event({"kind": "pose", "id": t.id, "name": t.name, "step": t.step})
+
+
+## Up out of the pose: whatever is in the pot is yours.
+func stand_up() -> bool:
+	if not posing():
+		return false
+	var last := trick
+	var poses := chain.duplicate()
+	var paid := int(round(pot * (1.0 + CHAIN_PAYS * maxf(0.0, poses.size() - 1.0))))
+	_leave_pose()
+	if poses.is_empty():
+		return true
+	for id: String in poses:
+		landed[id] = int(landed.get(id, 0)) + 1
+	trick_points += paid
+	tricks_landed += poses.size()
+	_event({"kind": "trick", "id": poses[-1], "name": trick_by_id(poses[-1]).name, "points": paid, "poses": poses,
+		"early": str(last.id) != poses[-1]})
+	return true
+
+
+func _leave_pose() -> void:
+	trick = {}
+	trick_age = 0.0
+	stuck = false
+	pot = 0
+	chain.clear()
+	_go_on = false
+	_trick_rest = TRICK_REST
+	_trick_from = progress + TRICK_SPACING
+
+
+func _update_pose(delta: float) -> void:
+	trick_age += delta
+	if absf(lean) >= POSE_LIMIT:
+		_event({"kind": "trick_fail", "name": trick.name, "id": trick.id, "lost": pot})
+		_leave_pose()
 		return
+	if stuck or trick_age < float(trick.time):
+		return
+	stuck = true
+	var worth := int(trick.points)
+	if landed.has(trick.id):
+		worth = int(worth * REPEAT_PAYS)
+	pot += worth * flow()
+	chain.append(str(trick.id))
+	if trick.id == "turnaround":
+		bounce.facing = -bounce.facing
+	_event({"kind": "stuck", "id": trick.id, "name": trick.name, "pot": pot, "more": not next_pose().is_empty()})
+	if _go_on:
+		push_on()
+
+
+# --------------------------------------------------------------- the walk
+
+## Moves time on by [param delta] seconds. [param push] shifts your weight, -1
+## left to 1 right. [param walk] above 0 steps on toward the far tree, below 0
+## steps back (slowly, and ground you've covered earns nothing). [param down]
+## sinks into soft knees.
+func step(delta: float, push: float, walk := 1.0, down := false) -> void:
+	var n := maxi(1, ceili(delta / MAX_STEP - 0.001))
+	for i in n:
+		if status != Status.WALKING:
+			return
+		_sub(delta / n, clampf(push, -1.0, 1.0), walk, down)
+
+
+func _sub(delta: float, push: float, walk: float, down: bool) -> void:
 	time += delta
-	var in_trick := not trick.is_empty()
-	backing = false
-	if progress > CALM_START:
-		_next_buck -= delta
-		if _next_buck <= 0.0:
-			lean_speed += _buck_kick * _buck_side
-			_event({"kind": "buck", "side": int(_buck_side), "kick": _buck_kick})
-			_schedule_buck()
-		if line.gusts:
-			_update_gust(delta)
-	# a constant small shiver, more in the middle
-	lean_speed += _rng.randf_range(-1.0, 1.0) * 0.6 * delta * (0.5 + sag())
-	var dynamic := in_trick and str(trick.get("kind", "static")) == "dynamic"
-	var tip: float = line.tip * (trick_param("tip", TRICK_TIP) if in_trick else 1.0)
-	var arms := PUSH * (trick_param("push", TRICK_PUSH) if in_trick else 1.0)
-	var wind := GUST_FORCE * _gust_side if _gust_left > 0.0 else 0.0
-	if bounce.active:
-		# the line is livelier the harder you bounce; in the air arms do little
-		tip *= 1.0 + 0.012 * absf(bounce.y)
-		if not in_trick:
-			arms *= 0.4 if bounce.air else 0.85
-	var surf := bounce.surf_force()
-	var accel := tip * lean - DAMP * lean_speed + arms * clampf(push, -1.0, 1.0) + wind + surf
-	lean_speed += accel * delta
-	lean += lean_speed * delta
-	if bounce.active or bounce.surfing() or bounce.combo_t > 0.0:
-		bounce.step(delta, 1.0 - 0.3 * sag() * float(line.sag) / 26.0)
+	var in_air := not trick.is_empty() and not posing()
+	sink = move_toward(sink, 1.0 if down and not posing() and not bounce.active else 0.0, SINK_RATE * delta)
+	effort = lerpf(effort, push, minf(1.0, ARMS_RATE * delta))
+	if line.gusts and progress > CALM_START:
+		_update_gust(delta)
+	_balance(delta)
+	if bounce.active or bounce.combo_t > 0.0:
+		bounce.step(delta, 1.0 - 0.3 * sag() * float(line.sag) / 0.42)
 		_handle_bounce()
 	if absf(lean) >= 1.0:
-		lean = signf(lean)
-		fell_to = int(signf(lean))
-		status = Status.FELL
-		if in_trick:
-			_event({"kind": "trick_fail", "name": trick.name, "id": trick.id})
-			trick = {}
-			bounce.abort_trick()
-		_event({"kind": "fell", "side": fell_to})
+		_fall()
 		return
 	_score_balance(delta)
-	if dynamic:
+	backing = false
+	walking = false
+	if in_air:
 		gait.drive(delta, lean, false)
-		_update_dynamic(delta)
-	elif in_trick:
+		_update_air(delta)
+	elif posing():
 		gait.drive(delta, lean, false)
-		_update_trick(delta)
+		_update_pose(delta)
 	else:
 		_trick_rest -= delta
-		if bounce.active or bounce.facing < 0:
-			gait.drive(delta, lean, false) # bouncing in place, or facing back down the line: no walking
-		elif absf(lean) < STEADY_LEAN:
-			var going_back := back and progress > 0.0
-			backing = going_back
-			var pace := gait.drive(delta, lean, true, going_back)
-			var before := progress
-			if going_back:
-				progress = maxf(0.0, progress - delta / float(line.walk_time) * pace)
-			else:
-				progress = minf(1.0, progress + delta / float(line.walk_time) * pace)
-			if progress > _best:
-				distance_points += (progress - maxf(before, _best)) * DISTANCE_POINTS * flow()
-				_best = progress
-			var quarter := int(progress * 4.0)
-			if quarter > _milestone and quarter < 4:
-				_milestone = quarter
-				_event({"kind": "milestone", "quarter": quarter})
-		else:
-			gait.drive(delta, lean, false)
+		_walk(delta, walk)
 	score = int(distance_points) + trick_points + close_calls * CLOSE_CALL_POINTS + finish_points
 	if progress >= 1.0:
 		status = Status.WALKED
@@ -421,7 +539,104 @@ func step(delta: float, push: float, back := false) -> void:
 		_event({"kind": "walked"})
 
 
-## Steadiness, wobbles and close calls.
+## The body and the webbing, pushing on each other.
+func _balance(delta: float) -> void:
+	var busy := not trick.is_empty()
+	var tip := float(line.tip) * (float(trick.tip) if busy else 1.0) * (1.0 - SINK_TIP * sink)
+	var arms := effort * (float(trick.push) if busy else 1.0)
+	if bounce.active:
+		# the line is livelier the harder you bounce; in the air arms do little
+		tip *= 1.0 + 0.012 * absf(bounce.y)
+		if not busy:
+			arms *= 0.4 if bounce.air else 0.85
+	# the line: a weight on a spring, squirting away from a push and a lean
+	var w := TAU / beat()
+	var damp := LINE_DAMP + SINK_DAMP * sink
+	var pull := -w * w * sway - damp * sway_speed - LINE_REACT * arms - LINE_LEAN * lean
+	if bounce.air:
+		pull = -w * w * sway - damp * sway_speed
+	# legs tremble in a hard pose, more the longer you hang on to it
+	if posing():
+		_tremble += Vector2(delta * 5.3, delta * 8.1)
+		var burn := float(trick.shake) * (1.0 + BURN * maxf(0.0, trick_age - float(trick.time)))
+		pull += (sin(_tremble.x) + sin(_tremble.y)) * burn * 2.0
+	pull += _gust * 1.5
+	sway_speed += pull * delta
+	sway += sway_speed * delta
+	if absf(sway) > SWAY_MAX:
+		sway = signf(sway) * SWAY_MAX
+		sway_speed = 0.0
+	# the body: barely tipping in the middle, faster and faster further out,
+	# and left behind when the line jerks from under it
+	var grow := lerpf(CALM, 1.0, smoothstep(0.0, 0.5, absf(lean)))
+	var jerk := 0.0 if bounce.air else pull
+	lean_speed += (tip * grow * lean - DAMP * lean_speed + PUSH * arms - LINE_TO_BODY * jerk + _gust) * delta
+	lean += lean_speed * delta
+	_ride()
+
+
+## A big swing ridden from side to side, without coming off, is a trick of its
+## own.
+func _ride() -> void:
+	if signf(sway) != float(_peak_side) and absf(sway) > 0.08:
+		# it has come through the middle: how far did it get on the last side?
+		if _peak_side != 0:
+			if _peak >= RIDE_SWAY and absf(lean) < STEADY_LEAN and not bounce.active:
+				ride += 1
+				if ride >= RIDE_FROM and rides_paid < RIDE_MAX:
+					rides_paid += 1
+					trick_points += RIDE_POINTS * flow()
+					_event({"kind": "ride", "count": ride, "points": RIDE_POINTS * flow()})
+			else:
+				ride = 0
+		_peak_side = int(signf(sway))
+		_peak = 0.0
+	_peak = maxf(_peak, absf(sway))
+
+
+func _fall() -> void:
+	lean = signf(lean)
+	fell_to = int(signf(lean))
+	status = Status.FELL
+	if not trick.is_empty():
+		_event({"kind": "trick_fail", "name": trick.name, "id": trick.id, "lost": pot})
+		bounce.abort_trick()
+	_leave_pose()
+	_event({"kind": "fell", "side": fell_to})
+
+
+func _walk(delta: float, walk: float) -> void:
+	var going := walk != 0.0 and absf(lean) < STEADY_LEAN and sink < 0.35 and not bounce.active
+	var back := walk < 0.0
+	if back and progress <= 0.0:
+		going = false
+	if not going:
+		gait.drive(delta, lean, false)
+		return
+	walking = true
+	backing = back
+	var pace := gait.drive(delta, lean, true, back)
+	var before := progress
+	progress = clampf(progress + delta / float(line.walk_time) * pace * (-1.0 if back else 1.0), 0.0, 1.0)
+	for e in gait.take_events():
+		if e.kind == "plant":
+			# the line goes toward the foot that lands on it
+			var side := -1.0 if int(e.foot) == 0 else 1.0
+			var kick := STEP_KICK * float(line.live) * (0.45 + 0.55 * sag()) * lerpf(0.7, 1.0, gait.step_pace)
+			var quiet := signf(sway_speed) != side and absf(sway_speed) > kick * 0.6
+			if progress > CALM_START:
+				sway_speed += side * kick
+			_event({"kind": "step", "foot": e.foot, "quiet": quiet})
+	if progress > _best:
+		distance_points += (progress - maxf(before, _best)) * DISTANCE_POINTS * flow() * (SWITCH_PAYS if facing < 0 else 1.0)
+		_best = progress
+	var quarter := int(progress * 4.0)
+	if quarter > _milestone and quarter < 4:
+		_milestone = quarter
+		_event({"kind": "milestone", "quarter": quarter})
+
+
+## Flow, wobbles and close calls.
 func _score_balance(delta: float) -> void:
 	var a := absf(lean)
 	var flow_before := flow()
@@ -430,12 +645,15 @@ func _score_balance(delta: float) -> void:
 			wobbles += 1
 			gait.startled()
 			_event({"kind": "wobble"})
+			# down one step of flow, not all the way to nothing
+			steady_time = 0.0 if flow_before < 3 else float(FLOW_STEPS[0])
 		_was_wobbling = true
-		steady_time = 0.0
 	else:
-		_was_wobbling = false
 		if a < CENTER:
-			steady_time += delta
+			_was_wobbling = false
+			# standing about doesn't build it: walk, pose or bounce
+			if walking or not trick.is_empty() or bounce.active:
+				steady_time += delta
 	if a >= EDGE:
 		_was_edge = true
 	elif _was_edge and a < CENTER:
@@ -447,24 +665,7 @@ func _score_balance(delta: float) -> void:
 	best_flow = maxi(best_flow, flow())
 
 
-func _update_trick(delta: float) -> void:
-	trick_age += delta
-	if absf(lean) >= trick_param("steady", STEADY_LEAN):
-		_event({"kind": "trick_fail", "name": trick.name, "id": trick.id})
-		trick = {}
-		_trick_rest = TRICK_REST
-		return
-	if trick_age >= float(trick.time):
-		var last_trick_repeat := str(trick.id) == last_trick
-		var points := int(float(trick.points) * (REPEAT_PAYS if last_trick_repeat else 1.0)) * flow()
-		last_trick = str(trick.id)
-		trick_points += points
-		tricks_landed += 1
-		_event({"kind": "trick", "name": trick.name, "points": points, "id": trick.id, "repeat": last_trick_repeat})
-		trick = {}
-		next_trick += 1
-		_trick_rest = TRICK_REST
-
+# ------------------------------------------------------------- in the air
 
 ## Press of the jump key: starts a bounce (steady, off the first and last
 ## steps), or pumps one. Returns true if the press did something.
@@ -488,30 +689,23 @@ func jump_mount() -> bool:
 	bounce.mount()
 	trick = _dynamic_entry("jump_mount")
 	trick_age = 0.0
-	lean_speed += _rng.randf_range(-0.2, 0.2)
+	sway_speed += _rng.randf_range(-0.5, 0.5)
 	_handle_bounce()
 	return true
 
 
-## E while bouncing. [param vertical] is the stick: -1 up, 1 down, 0 neither.
-## In the air that picks the trick (0 jump 180, down butt bounce, up chest
-## bounce); on the line it starts a surf. Returns true if a trick started.
+## E while you're in the air. [param vertical] is the stick: 0 a jump 180, 1
+## (down) a butt bounce, -1 (up) a tuck grab. Returns true if one started.
 func dynamic_trick(vertical: int) -> bool:
-	if status != Status.WALKING or not trick.is_empty() or not bounce.active:
+	if status != Status.WALKING or not trick.is_empty() or not bounce.active or not bounce.air:
 		return false
-	var id := "surf"
-	if bounce.air:
-		id = "butt_bounce" if vertical > 0 else ("chest_bounce" if vertical < 0 else "jump_turn")
-		if absf(lean) >= float(trick_by_id(id).get("steady", STEADY_LEAN)):
-			return false
-		if not bounce.air_trick(id):
-			_handle_bounce()
-			return false
-		trick = _dynamic_entry(id, bounce.tuck_dur + (1.1 if id != "jump_turn" else 0.0))
-	else:
-		if absf(lean) >= STEADY_LEAN or not bounce.start_surf():
-			return false
-		trick = _dynamic_entry(id)
+	if absf(lean) >= POSE_LIMIT:
+		return false
+	var id := "butt_bounce" if vertical > 0 else ("grab" if vertical < 0 else "jump_turn")
+	if not bounce.air_trick(id):
+		_handle_bounce()
+		return false
+	trick = _dynamic_entry(id, bounce.tuck_dur + (1.1 if id == "butt_bounce" else 0.0))
 	trick_age = 0.0
 	return true
 
@@ -536,9 +730,10 @@ func _handle_bounce() -> void:
 				var impact := float(e.impact)
 				var weight := 1.0
 				if bool(e.seat):
-					weight = 1.25 if bounce.tuck == "butt_bounce" else 1.6
+					weight = 1.25
 				var side := signf(lean) if _rng.randf() < 0.6 and lean != 0.0 else (1.0 if _rng.randf() < 0.5 else -1.0)
 				lean_speed += side * LAND_KICK * clampf(impact / 70.0, 0.0, 1.4) * weight
+				sway_speed += side * clampf(impact / 70.0, 0.0, 1.4) * weight
 				_event({"kind": "land", "impact": impact, "height": e.height, "seat": e.seat})
 				if float(e.height) >= 5.0 and bounce_points < BOUNCE_POINTS_MAX and not bool(e.seat):
 					var gain := mini(BOUNCE_POINTS_MAX - bounce_points, 12 * flow())
@@ -563,28 +758,29 @@ func _dynamic_done(id: String) -> void:
 		trick = {}
 		return # slipped on the landing: no points
 	var mult := bounce.bump_combo()
-	var points := int(round(float(def.points) * float(flow()) * mult))
+	var points := int(round(float(def.points) * float(flow()) * mult * (REPEAT_PAYS if int(landed.get(id, 0)) > 1 else 1.0)))
+	landed[id] = int(landed.get(id, 0)) + 1
 	trick_points += points
 	tricks_landed += 1
-	_event({"kind": "trick", "name": def.name, "points": points, "dynamic": true, "combo": bounce.combo})
+	_event({"kind": "trick", "name": def.name, "id": id, "points": points, "dynamic": true, "combo": bounce.combo})
 	trick = {}
 	_trick_rest = TRICK_REST * 0.5
 
 
-## A dynamic trick in progress: it ends when the body says so (landed, surf
-## done); here only the lean can ruin it.
-func _update_dynamic(delta: float) -> void:
+## A jump in progress ends when the body says so (it landed); here only the
+## lean can ruin it.
+func _update_air(delta: float) -> void:
 	trick_age += delta
-	if trick.is_empty():
-		return
-	if absf(lean) >= float(trick.get("steady", STEADY_LEAN)):
-		_event({"kind": "trick_fail", "name": trick.name})
+	if absf(lean) >= POSE_LIMIT:
+		_event({"kind": "trick_fail", "name": trick.name, "id": trick.id, "lost": 0})
 		trick = {}
 		bounce.abort_trick()
 		_trick_rest = TRICK_REST
 
 
+## The wind, easing in and out rather than hitting you.
 func _update_gust(delta: float) -> void:
+	_gust = move_toward(_gust, GUST_FORCE * _gust_side if _gust_left > 0.0 else 0.0, delta * GUST_FORCE * 2.5)
 	if _gust_left > 0.0:
 		_gust_left -= delta
 		if _gust_left <= 0.0:
@@ -597,16 +793,6 @@ func _update_gust(delta: float) -> void:
 	if _next_gust <= 0.0:
 		_gust_left = _rng.randf_range(GUST_TIME.x, GUST_TIME.y)
 		_event({"kind": "gust", "side": int(_gust_side)})
-
-
-## Picks when the next buck lands, which way, and how hard.
-func _schedule_buck() -> void:
-	var gap: Vector2 = line.buck_gap
-	var kick: Vector2 = line.buck_kick
-	_next_buck = _rng.randf_range(gap.x, gap.y) * (1.0 - 0.3 * sag())
-	_buck_kick = _rng.randf_range(kick.x, kick.y) * (0.45 + 0.55 * sag())
-	# the line mostly throws you further the way you're already going
-	_buck_side = signf(lean) if _rng.randf() < 0.65 and lean != 0.0 else (1.0 if _rng.randf() < 0.5 else -1.0)
 
 
 func _event(e: Dictionary) -> void:

@@ -58,31 +58,42 @@ func test_skeleton() -> void:
 
 
 func test_balance() -> void:
+	var s := SlacklineState.new(1)
 	var b := SlackBalance.new()
-	for i in 120:
-		b.step(1.0 / 60.0, 0.0, 0.0)
+	_settle(b, s, 0.0, 0.0)
 	var calm: Dictionary = b.pose()
-	check(float(calm.lean) < 0.03, "a steady body hardly tips")
-	for i in 90:
-		b.step(1.0 / 60.0, 0.7, 0.0)
+	check(calm.back and absf(float(calm.lean)) < 0.03, "seen from behind, a steady body hardly tips")
+	check(float(calm.arm_l) > 1.2 and float(calm.arm_r) > 1.2, "arms out for a balance pole")
+	_settle(b, s, 0.5, 0.0)
 	var tip: Dictionary = b.pose()
-	check(float(tip.lean) > 0.1, "a tip leans the body")
+	check(float(tip.lean) > 0.2, "a lean tips the body the same way")
 	check(float(tip.torso) < 0.0, "the spine leans against the tip")
-	check(absf(float(tip.lean) + float(tip.torso) + float(tip.head)) < 0.06, "the head tilts to stay level")
-	check(float(tip.arm_r) > float(tip.arm_l) + 0.3, "the far arm is thrown up as the near one drops")
+	check(absf(float(tip.lean) + float(tip.torso) + float(tip.head)) < float(tip.lean) * 0.6, "the head stays closer to level")
 	check(float(tip.drop) > float(calm.drop), "the knees soften as the tip grows")
-	b.step(1.0 / 60.0, -0.7, 0.0)
-	var arm_before := float(b.pose().arm_l)
-	var swung := false
-	for i in 60:
-		b.step(1.0 / 60.0, -0.7, 0.0)
-		if float(b.pose().arm_l) > arm_before + 0.6:
-			swung = true
-		arm_before = minf(arm_before, float(b.pose().arm_l))
-	check(swung, "the arms swing across when the tip reverses")
+	_settle(b, s, 0.0, 1.0)
+	var push: Dictionary = b.pose()
+	check(float(push.arm_l) > float(push.arm_r) + 0.5, "pressing right tilts the pole of your arms")
+	s.sink = 1.0
+	_settle(b, s, 0.0, 0.0)
+	check(float(b.pose().drop) > float(calm.drop) + 6.0 and float(b.pose().knee_l) > 0.9, "soft knees sink the whole body")
+	s.sink = 0.0
+	_settle(b, s, 0.9, 0.0)
+	check((b.pose().foot_l as Vector2).x < -6.0 or (b.pose().foot_r as Vector2).x < -6.0, "nearly off to the right, a leg flies out to the left")
+	_settle(b, s, 0.0, 0.0)
 	b.kick(1.0)
-	b.step(1.0 / 60.0, 0.0, 0.0)
-	check(float(b.pose().drop) > float(calm.drop) + 1.0, "a buck kicks the body down through the knees")
+	for i in 6:
+		b.step(1.0 / 60.0, s)
+	check(float(b.pose().drop) > float(calm.drop) + 1.0, "a landing goes down through the knees")
+	s.bounce.facing = -1
+	_settle(b, s, 0.0, 0.0)
+	check(not b.pose().back, "turned round, you see their face")
+
+
+func _settle(b: SlackBalance, s: SlacklineState, lean: float, effort: float) -> void:
+	s.lean = lean
+	s.effort = effort
+	for i in 90:
+		b.step(1.0 / 60.0, s)
 
 
 func test_figure() -> void:
@@ -94,3 +105,10 @@ func test_figure() -> void:
 	await get_tree().process_frame
 	check(fig.texture() != null, "the figure has a picture")
 	check(fig.joints.has("head"), "the figure keeps its solved joints")
+	# upside down, the hands stay on the line
+	var hand := SlackRig.solve(SlackTrickPoses.held("handstand", 1.2, 0.0, SlackPose.stand()))
+	check((hand.wrist_l as Vector2).length() < 4.0 and (hand.wrist_r as Vector2).length() < 4.0 and (hand.foot_l as Vector2).y < -40.0, "a handstand stands on its hands")
+	# drawn bigger, it is painted bigger
+	var small := fig.rect_at(Vector2.ZERO).size
+	fig.set_zoom(1.7)
+	check(fig.rect_at(Vector2.ZERO).size.x > small.x * 1.5, "nearer the camera, the figure is bigger")

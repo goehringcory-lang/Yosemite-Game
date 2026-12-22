@@ -71,8 +71,8 @@ func test_paints() -> void:
 				GameClock.season = season
 				var pal := ClimbSky.palette(hour)
 				var prof := SlacklineScenery.profile_for(id)
-				var scene := SlacklineScenery.build(pal, prof, 4, tid == "camp4", 0.6 if season == GameClock.Season.WINTER else 0.0)
-				var ok: bool = scene.layers.size() == 6 and scene.front.tex is Texture2D and scene.sky is Texture2D
+				var scene := SlacklineScenery.build(pal, prof, 4, 0.6 if season == GameClock.Season.WINTER else 0.0)
+				var ok: bool = scene.layers.size() >= 5 and scene.sky is Texture2D
 				for layer: Dictionary in scene.layers:
 					if float(layer.par) != 0.0 and (layer.tex as Texture2D).get_width() < 480 + SlacklineScenery.MARGIN * 2:
 						ok = false
@@ -94,12 +94,16 @@ func test_trees() -> void:
 	var bad: Array[String] = []
 	for kind in ["ponderosa pine", "giant sequoia", "quaking aspen", "black oak", "lodgepole pine", "white fir", "black cottonwood", "Sierra juniper"]:
 		for young in [false, true]:
-			var t := SlacklineScenery.tree(pal, kind, young, 9, GameClock.Season.SUMMER, 0.0)
-			var im: Image = t.image
-			var foot: Vector2 = t.foot
-			if im.get_pixelv(Vector2i(foot) * 2 + Vector2i(0, -40)).a < 0.9 or int(t.half) < 4:
+			var t := SlacklineScenery.trunk_of(SlacklineScenery.species_of(kind), young)
+			if float(t.half) < 0.08 or float(t.half) > 1.0 or t.cols.size() != 4:
 				bad.append(kind + (" (young)" if young else ""))
-	check(bad.is_empty(), "every kind of tree a line hangs from stands on its foot with a trunk to tie to %s" % [bad])
+	for crown in ["needles", "high", "leaves"]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		var b := SlacklineScenery.bough(pal, crown, 2.4, rng, GameClock.Season.SUMMER, 0.0)
+		if (b.image as Image).get_used_rect().size.x < 80:
+			bad.append("a bough of " + crown)
+	check(bad.is_empty(), "every kind of tree a line hangs from has a trunk to tie to and boughs %s" % [bad])
 	check(SlacklineScenery.species_of("giant sequoia") == "sequoia" and SlacklineScenery.species_of("") == "ponderosa", "trees are told apart by name")
 
 
@@ -116,12 +120,14 @@ func test_screen() -> void:
 	add_child(game)
 	await get_tree().process_frame
 	check(game.region_id == "tenaya_lake", "your own line knows where it's rigged")
-	check(game._scene.water.size.x > 0.0, "and paints the lake behind it")
-	var a := game._anchors(game.state.line)
-	check(a[0].x > float(line.span.x) and a[0].x - float(line.span.x) < 10.0, "the webbing ties onto the slim lodgepole's trunk")
+	check(game._stage.scene.water.size.x > 0.0, "and paints the lake behind it")
+	check(game._stage.far_half() <= 0.22, "the far tree is a slim lodgepole (%.2f m)" % (game._stage.far_half() * 2.0))
+	check(game._stage._items.all(func(it: Control) -> bool: return it.name != "Prize"), "with no six-pack waiting out here")
+	var far := game._stage.view.tree_z()
 	game.go()
 	game.state.progress = 0.9
-	check(game._slide() > 0.5, "the layers slide as you walk")
+	game._move(0.0)
+	check(game._stage.view.tree_z() < far * 0.5, "and it comes nearer as you walk (%.0f m, then %.0f)" % [far, game._stage.view.tree_z()])
 	game.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_save()

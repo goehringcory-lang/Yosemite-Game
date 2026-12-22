@@ -38,6 +38,10 @@ extends RefCounted
 ##               hips, one a touch ahead). y is the lift: negative = up off
 ##               the line. The knee is solved, bending forward and outward.
 ##   knee_l/knee_r  extra knee bend bias, -1..1 (+ = more outward).
+##   inline      true when the line runs away from us, not across: the toes
+##               point along it, so shoes are seen from the heel (or the toe).
+##   plant       "hands" to stand on the hands: with roll PI and the arms
+##               overhead, the body is moved so the hands are at the origin.
 ##   head        head tilt (+ right), relative to the shoulders.
 ##   gaze        Vector2, where the eyes look (-1..1 each).
 ##   flex        0..1 how much the figure is straining (tightens the grip,
@@ -47,7 +51,7 @@ extends RefCounted
 ## SlackFigure.draw] paints it.
 
 const KEYS := ["drop", "roll", "sway", "lean", "torso", "shoulders", "yaw", "back", "arm_l", "arm_r",
-	"fore_l", "fore_r", "hand_l", "hand_r", "foot_l", "foot_r", "knee_l", "knee_r", "head", "gaze", "flex"]
+	"fore_l", "fore_r", "hand_l", "hand_r", "foot_l", "foot_r", "knee_l", "knee_r", "inline", "plant", "head", "gaze", "flex"]
 
 
 ## Relaxed standing: arms hanging a little out, feet together on the line.
@@ -87,7 +91,7 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 			out[k] = vb
 		elif vb == null:
 			out[k] = va
-		elif va is bool:
+		elif va is bool or va is String:
 			out[k] = vb if t >= 0.5 else va
 		else:
 			out[k] = lerp(va, vb, t)

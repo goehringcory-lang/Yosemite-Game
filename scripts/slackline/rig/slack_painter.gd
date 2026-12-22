@@ -22,6 +22,10 @@ const UPPER_R := [2.4, 1.9]
 const FORE_R := [1.8, 1.4]
 
 var k := 2.0
+## How big a mark (an eye, a belt) is against the usual two texels to a pixel.
+var m := 1.0
+## Hung on the back of the belt: {"chalk": true} for a chalk bag.
+var kit := {}
 var origin := Vector2.ZERO
 var style: ClimberStyle
 var light_dir := LIGHT_DIR
@@ -38,6 +42,7 @@ func t(p: Vector2) -> Vector2:
 func paint(canvas: CanvasItem, joints: Dictionary) -> void:
 	_c = canvas
 	_j = joints
+	m = maxf(k / 2.0, 0.5)
 	if style == null:
 		style = ClimberStyle.current()
 	_parts.clear()
@@ -172,7 +177,7 @@ func _leg(side: String, far: bool) -> void:
 	var x0 := minf(heel.x, toe.x) - 1.4
 	var x1 := maxf(heel.x, toe.x) + 1.4
 	var at := t(Vector2(x0, foot.y + 0.3))
-	_mark(Rect2(at, Vector2((x1 - x0) * k, 2)), style.rubber[L.BASE])
+	_mark(Rect2(at, Vector2((x1 - x0) * k, 2.0 * m)), style.rubber[L.BASE])
 
 
 # ------------------------------------------------------------- torso
@@ -202,14 +207,36 @@ func _torso() -> void:
 		t(waist + side * waist_w), t(sl - up * 1.4 + side * 1.0)])
 	_shape(shirt, style.shirt)
 	# the belt and buckle, and the collar
-	_stroke(t(waist - side * waist_w * 0.95 - up * 0.4), t(waist + side * waist_w * 0.95 - up * 0.4), style.pants[L.OUTLINE], 2.0)
+	_stroke(t(waist - side * waist_w * 0.95 - up * 0.4), t(waist + side * waist_w * 0.95 - up * 0.4), style.pants[L.OUTLINE], 2.0 * m)
 	if not j.back:
-		_mark(Rect2(t(waist - up * 0.4) - Vector2(2, 1), Vector2(4, 3)), style.steel[L.LIGHT])
+		_mark(Rect2(t(waist - up * 0.4) - Vector2(2, 1) * m, Vector2(4, 3) * m), style.steel[L.LIGHT])
 	var nk := j.neck as Vector2
 	_limb(nk + up * 0.2, nk + up * 2.0, 2.0, 2.0, style.skin, false, false)
 	var v := t(nk + up * 0.6)
-	_stroke(v + Vector2(-5, -1), v + Vector2(0, 4), style.shirt[L.DEEP], 2.0)
-	_stroke(v + Vector2(5, -1), v + Vector2(0, 4), style.shirt[L.DEEP], 2.0)
+	if j.back:
+		_back(waist, up, side, ak)
+		return
+	_stroke(v + Vector2(-5, -1) * m, v + Vector2(0, 4) * m, style.shirt[L.DEEP], 2.0 * m)
+	_stroke(v + Vector2(5, -1) * m, v + Vector2(0, 4) * m, style.shirt[L.DEEP], 2.0 * m)
+
+
+## The back of the shirt and shorts: a yoke across the shoulders, two pockets,
+## and the chalk bag if there's one on the belt.
+func _back(waist: Vector2, up: Vector2, side: Vector2, ak: float) -> void:
+	var sl: Vector2 = _j.shoulder_l
+	var sr: Vector2 = _j.shoulder_r
+	_stroke(t(sl - up * 1.6 - side * 0.6), t(sr - up * 1.6 + side * 0.6), style.shirt[L.SHADE], m)
+	_stroke(t(sl + up * 1.8 - side * 3.0 * ak), t(sr + up * 1.8 + side * 3.0 * ak), style.shirt[L.DEEP], 2.0 * m)
+	if ak < 0.5:
+		return
+	for s in [-1.0, 1.0]:
+		var at := t(waist - up * 2.6 + side * s * 1.9)
+		_mark(Rect2(at - Vector2(2, 1) * m, Vector2(4, 1) * m), style.pants[L.DEEP])
+		_mark(Rect2(at - Vector2(2, 0) * m, Vector2(1, 3) * m), style.pants[L.SHADE])
+	if kit.get("chalk", false):
+		var bag := t(waist - up * 1.6)
+		_shape(PackedVector2Array([bag + Vector2(-2.6, -2) * m, bag + Vector2(2.6, -2) * m, bag + Vector2(2.2, 4.4) * m, bag + Vector2(-2.2, 4.4) * m]), style.shirt2)
+		_mark(Rect2(bag + Vector2(-2.6, -3) * m, Vector2(5.2, 1.4) * m), Color("f5eee0"))
 
 
 # ------------------------------------------------------------- arms
@@ -252,7 +279,7 @@ func _head() -> void:
 	if not back and absf(turn) < 0.85:
 		for s in [-1.0, 1.0]:
 			var ear: Vector2 = c + right * s * kr * 0.95 * (1.0 - absf(turn) * 0.3) - up * kr * 0.1
-			_shape(_oval(ear, 3.0, 3.6, a), skin, false)
+			_shape(_oval(ear, 3.0 * m, 3.6 * m, a), skin, false)
 	_shape(face, skin)
 	if style.hair_style != "bald":
 		# the hair: a cap down to the fringe, or the whole back of the head
@@ -283,35 +310,35 @@ func _face(c: Vector2, kr: float, up: Vector2, right: Vector2, turn: float) -> v
 		if s * turn > 0.55:
 			continue
 		var eye: Vector2 = c + right * s * kr * 0.4 + shift - up * kr * 0.08
-		_mark(Rect2(eye - Vector2(1.5, 2.5), Vector2(3, 5)), ink)
-		_mark(Rect2(eye - Vector2(1.5, 2.5), Vector2(1, 2)), Color("fffaf0"))
-		var brow: Vector2 = eye + up * 5.0
+		_mark(Rect2(eye - Vector2(1.5, 2.5) * m, Vector2(3, 5) * m), ink)
+		_mark(Rect2(eye - Vector2(1.5, 2.5) * m, Vector2(1, 2) * m), Color("fffaf0"))
+		var brow: Vector2 = eye + up * 5.0 * m
 		var tilt: float = s * (2.0 if flex > 0.4 else 0.0)
-		_stroke(brow + Vector2(-2.5, tilt * 0.5), brow + Vector2(2.5, -tilt * 0.5), style.hair[L.SHADE], 1.0)
-		var cheek: Vector2 = eye - up * 5.0 + right * s * 2.0
-		_mark(Rect2(cheek - Vector2(2, 1), Vector2(4, 2)), skin[L.BASE].lerp(Color("e8786c"), 0.55))
+		_stroke(brow + Vector2(-2.5, tilt * 0.5) * m, brow + Vector2(2.5, -tilt * 0.5) * m, style.hair[L.SHADE], m)
+		var cheek: Vector2 = eye - (up * 5.0 - right * s * 2.0) * m
+		_mark(Rect2(cheek - Vector2(2, 1) * m, Vector2(4, 2) * m), skin[L.BASE].lerp(Color("e8786c"), 0.55))
 	var nose := c + right * turn * kr * 0.62 - up * kr * 0.3
-	_mark(Rect2(nose - Vector2(1, 0), Vector2(2, 2)), skin[L.SHADE])
+	_mark(Rect2(nose - Vector2(1, 0) * m, Vector2(2, 2) * m), skin[L.SHADE])
 	var mouth := c + right * turn * kr * 0.36 - up * kr * 0.56
 	if flex > 0.7:
-		_mark(Rect2(mouth - Vector2(2, 1), Vector2(4, 4)), Color("5e1420"))
+		_mark(Rect2(mouth - Vector2(2, 1) * m, Vector2(4, 4) * m), Color("5e1420"))
 	else:
-		_mark(Rect2(mouth - Vector2(3, 0), Vector2(6, 2)), Color("a04a44"))
+		_mark(Rect2(mouth - Vector2(3, 0) * m, Vector2(6, 2) * m), Color("a04a44"))
 	if style.beard != "none":
 		var chin := c - up * kr * (0.78 if style.beard == "short" else 0.95) + right * turn * kr * 0.3
 		_shape(_oval(chin, kr * 0.5, kr * (0.26 if style.beard == "short" else 0.55), _j.head_a), style.hair, false)
-		_mark(Rect2(mouth - Vector2(2, 0), Vector2(4, 1)), Color("5e1420"))
+		_mark(Rect2(mouth - Vector2(2, 0) * m, Vector2(4, 1) * m), Color("5e1420"))
 	if style.glasses or style.shades:
 		var last := Vector2.INF
 		for s in [-1.0, 1.0]:
 			var eye: Vector2 = c + right * s * kr * 0.4 + shift - up * kr * 0.08
 			if style.shades:
-				_mark(Rect2(eye - Vector2(3, 2), Vector2(6, 4)), Color("1e1824"))
+				_mark(Rect2(eye - Vector2(3, 2) * m, Vector2(6, 4) * m), Color("1e1824"))
 			else:
 				for e: Array in [[Vector2(-3, -3), Vector2(6, 1)], [Vector2(-3, 3), Vector2(6, 1)], [Vector2(-3, -3), Vector2(1, 6)], [Vector2(3, -3), Vector2(1, 6)]]:
-					_mark(Rect2(eye + e[0], e[1]), Color("2a1b14"))
+					_mark(Rect2(eye + e[0] * m, e[1] * m), Color("2a1b14"))
 			if last != Vector2.INF:
-				_stroke(last, eye, Color("2a1b14"), 1.0)
+				_stroke(last, eye, Color("2a1b14"), m)
 			last = eye
 
 
@@ -322,7 +349,7 @@ func _hat(c: Vector2, kr: float, up: Vector2, right: Vector2, turn: float) -> vo
 		"none":
 			return
 		"headband":
-			_stroke(c + up * kr * 0.45 - right * kr, c + up * kr * 0.45 + right * kr, hat[L.BASE], 5.0)
+			_stroke(c + up * kr * 0.45 - right * kr, c + up * kr * 0.45 + right * kr, hat[L.BASE], 5.0 * m)
 		"beanie", "cap":
 			var top := c + up * kr * 0.42
 			var keep := PackedVector2Array([top - right * kr * 1.6, top + right * kr * 1.6,
@@ -330,20 +357,20 @@ func _hat(c: Vector2, kr: float, up: Vector2, right: Vector2, turn: float) -> vo
 			for part in Geometry2D.intersect_polygons(_oval(c + up * kr * 0.2, kr * 1.12, kr * 1.1, a), keep):
 				_shape(part, hat)
 			if style.hat_kind == "beanie":
-				_stroke(top - right * kr * 1.05, top + right * kr * 1.05, hat[L.SHADE], 5.0)
-				_shape(_oval(c + up * kr * 1.36, 4.0, 4.0, a), hat, false)
-			else:
+				_stroke(top - right * kr * 1.05, top + right * kr * 1.05, hat[L.SHADE], 5.0 * m)
+				_shape(_oval(c + up * kr * 1.36, 4.0 * m, 4.0 * m, a), hat, false)
+			elif not _j.back:
 				var dir := signf(turn) if absf(turn) > 0.2 else 1.0
-				_shape(PackedVector2Array([top + right * dir * kr * 0.3 + up * 3.0, top + right * dir * kr * 1.7 + up * 1.0,
-					top + right * dir * kr * 1.65 - up * 3.0, top + right * dir * kr * 0.3 - up * 2.0]), hat, false)
+				_shape(PackedVector2Array([top + right * dir * kr * 0.3 + up * 3.0 * m, top + right * dir * kr * 1.7 + up * m,
+					top + right * dir * kr * 1.65 - up * 3.0 * m, top + right * dir * kr * 0.3 - up * 2.0 * m]), hat, false)
 		_:
 			# the wide brim: an ellipse across the head with a crown on top
 			var brim := c + up * kr * 0.62
 			_shape(_oval(brim, kr * 1.72, kr * 0.34, a), hat)
 			var crown_top := brim + up * kr * 0.92
-			_shape(PackedVector2Array([brim + right * kr * 0.96, crown_top + right * kr * 0.68, crown_top + up * 2.0,
+			_shape(PackedVector2Array([brim + right * kr * 0.96, crown_top + right * kr * 0.68, crown_top + up * 2.0 * m,
 				crown_top - right * kr * 0.68, brim - right * kr * 0.96]), hat)
-			_stroke(brim + up * 4.0 - right * kr * 0.9, brim + up * 4.0 + right * kr * 0.9, style.shirt2[L.LIGHT], 3.0)
+			_stroke(brim + up * 4.0 * m - right * kr * 0.9, brim + up * 4.0 * m + right * kr * 0.9, style.shirt2[L.LIGHT], 3.0 * m)
 
 
 ## An ellipse as a polygon, turned by [param a].

@@ -1,19 +1,22 @@
 class_name SlacklineMinigame
 extends CanvasLayer
-## The Camp 4 slacklines, seen from the side: webbing strung between pines in
-## the campground, the walls across the Valley behind, climbers watching from
-## the boulders, and a six-pack of King Cobra on the stump at the end of the
-## Camp 4 line for whoever walks it first. The rules live in SlacklineState,
-## the pictures in SlacklineArt and the overlays in SlacklineHud; this runs
-## the screen and turns the keys into a push.
+## The Camp 4 slacklines, seen from behind the walker: webbing running away
+## from you to a big pine across the campground, the walls of the Valley behind
+## it, climbers watching from beside the line, and a six-pack of King Cobra on
+## the stump at the end of the Camp 4 line for whoever walks it first. The
+## rules live in SlacklineState, the world in SlackStage and SlackWebbing, the
+## body in SlackBalance and the pose files, and the overlays in SlacklineHud;
+## this runs the screen and turns the keys into a push.
 ##
 ## Pick a line (three, each harder, the last unlocked by walking the Camp 4
-## line), step on, and walk. Left/Right lean you back the other way; interact
-## does a trick when you're steady. Each crossing wins a medal by score, and
-## the best score and medal for each line are kept (Perks.record).
+## line), get on, and walk. Each crossing wins a medal by score, and the best
+## score and medal for each line are kept (Perks.record).
 ##
-## Controls: Up/Down pick a line, interact walks it (and does tricks on it),
-## cancel steps off, goes back to the lines, or leaves.
+## Controls on the line: Left and Right shift your weight; hold Up to step
+## along; hold Down for soft knees, which calm the line; interact strikes a
+## pose and, once it sticks, pushes it further, and a press of Up stands you up
+## out of it with the points; the jump key bounces; cancel steps off. In the
+## list, Up and Down pick a line and interact walks it.
 ##
 ## The same screen walks the slackline you carry (TravelSlackline), rigged
 ## between two trees anywhere in the park: give [method setup] the line, and
@@ -30,7 +33,6 @@ const LIFE := preload("res://scripts/slackline/slackline_life.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
 const FEEL := preload("res://scripts/slackline/slackline_feel.gd")
 const LIGHT := preload("res://scripts/slackline/slackline_light.gd")
-const RIG := preload("res://scripts/slackline/slackline_rig.gd")
 
 enum Phase { SELECT, READY, WALK, FALL, RESULT }
 
@@ -54,12 +56,17 @@ const READY_TIME := SlacklineEdges.MOUNT_TIME
 ## Time runs this much slower while you're right at the edge, so a quick
 ## hand can still save it.
 const EDGE_SLOWMO := 0.55
-const OUTLINE := Color("15141c")
-const WEB := Color("d8a63b")
-const WEB_LIT := Color("f1cf6a")
-const WEB_DARK := Color("ad7a22")
-const PAD := Color("437f45")
-const STEEL := Color("bdb8ae")
+## The most the walker's picture ever has to grow (the camera leaning in).
+const ROOM := 2.15
+## Seconds something said stays up.
+const SPEECH_TIME := 2.6
+## Seconds one pose takes to ease into the next.
+const EASE := 0.3
+## Figure pixels a second metre of webbing is long, for things measured in
+## SlackBounce's old screen pixels.
+const BOUNCE_PX := 23.0
+## Dust off the webbing and the dirt.
+const DUST := Color(0.839, 0.741, 0.533, 0.8)
 ## What the climbers watching call out. Keys are SlacklineState events and
 ## the screen's own moments.
 const BANTER := {
@@ -67,6 +74,7 @@ const BANTER := {
 	"halfway": ["Halfway! Smooth!", "That's the saggy bit. Easy now!", "Keep it going!"],
 	"close_call": ["Whoa! Saved it!", "How are you still on?!", "Nice save!"],
 	"trick": ["Yeah! %s!", "Style! %s!", "Do it again!"],
+	"deep": ["Hold it... hold it...", "No way.", "Look at that!"],
 	"gust": ["Watch the wind!", "Here comes a gust!"],
 	"fell_early": ["Shake it off. Again!", "Everybody falls at first.", "The line wins that one."],
 	"fell_late": ["So close!", "Ooh! Almost had it!", "Next time, for sure."],
@@ -93,36 +101,30 @@ var prize_now := false
 ## empty at Camp 4.
 var travel: Dictionary = {}
 
-## The backdrop, trees, line and people (so the camera can move them) and the
-## HUD over it (which stays put).
-var _world: Control
+## The world (SlackStage), and the HUD over it (which stays put).
+var _stage: SlackStage
 var _canvas: Control
 var _feel: SlacklineFeel
+var _web := SlackWebbing.new()
 var _phase := Phase.SELECT
 var _seed := -1
 var _time := 0.0
 var _phase_age := 0.0
 var _chosen := 1
 var _push := 0.0
-var _ghost := 0.0
+## The give of the line under a step, and under your weight as you get on
+## (0..1).
 var _bounce := 0.0
-## How the webbing hangs and moves, and the hardware and trees it is strung to.
-var _rig := RIG.new()
-var _last_quiver := 0.0
-var _quiver := 0.0
+var _weight := 0.0
 var _shake := 0.0
-var _fall_t := 0.0
-## The edges of balance (SlacklineEdges): seconds since you came off, how, and
-## what has already been felt (the landing); seconds since a close call; the
-## webbing's dip where you left it.
+## The edges of the walk (SlacklineEdges): seconds since you came off, how, and
+## what has already been felt (the landing); seconds since a close call.
 var _fall_age := 0.0
 var _fall_ctx := {}
 var _stepped_off := false
 var _landed := false
 var _catch_age := 99.0
 var _slapped := false
-## How much of your weight is on the line while you step up (0..1).
-var _weight := 0.0
 ## Seconds the results card waits before it comes up (see [method _card_age]).
 var _card_hold := 0.0
 var _shown_score := 0.0
@@ -137,40 +139,40 @@ var _fx := ClimbFx.new()
 var _rng := RandomNumberGenerator.new()
 var _pal: Dictionary
 var _light: SlacklineLight
-var _back_tex: Texture2D
-## The painted setting (SlacklineScenery.build) and where it is.
-var _scene := {}
-## What moves in it (SlacklineLife).
+## What moves in the setting (SlacklineLife).
 var _life: SlacklineLife
 var region_id := ""
 var hub_id := ""
-var _clouds: Array[Texture2D] = []
-var _trees := {}
-var _stump_tex: Texture2D
-var _stump_taken_tex: Texture2D
 var _crowd: Array[Dictionary] = []
 var _speech := {"text": "", "who": 0, "age": 99.0}
 var _leaf_wait := 0.0
-var _kit := {}
-## The person: a posed, painted skeleton (scripts/slackline/rig), and the
-## balance motion that moves it.
+## The person: a posed, painted skeleton (scripts/slackline/rig), the balance
+## motion that moves it, and where it is from its spot on the line (figure
+## pixels).
 var _figure := SlackFigure.new()
-## The Camp 4 crowd.
-var _people := MiniPeople.new()
 var _balance := SlackBalance.new()
-## Seconds Down has been held on the line; past DOWN_HOLD you walk back.
-var _down_held := 0.0
-const DOWN_HOLD := 0.3
-## HUD bookkeeping for the walk: tricks landed in a row without bailing, how
-## many of each, the line's best score from before this walk.
-var _streak := 0
-var _streak_age := 9.0
+var _offset := Vector2.ZERO
+## Easing from one pose to the next: what they're doing, the pose they were in,
+## and seconds since it changed.
+var _doing := ""
+var _pose_from := {}
+var _pose_now := {}
+var _pose_age := 9.0
+## Everybody watching.
+var _people := MiniPeople.new()
+## How many of each trick landed on this walk, and the line's best score from
+## before it.
 var _trick_log := {}
 var _best_before := 0
+## What the first-walk lesson is waiting to see (seconds of each).
+var _was_tipping := false
+var _did_push := 0.0
+var _did_walk := 0.0
+var _did_settle := 0.0
 
 
 ## Call before adding the node to the tree. A [param seed] of 0 or more makes
-## the lines buck the same way every time (for tests). [param travel_line]
+## the walk go the same way every time (for tests). [param travel_line]
 ## walks your own rigged line instead of the Camp 4 ones.
 func setup(seed := -1, travel_line := {}, region := "", hub := "") -> void:
 	_seed = seed
@@ -188,26 +190,21 @@ func _ready() -> void:
 		var look: Dictionary = ClimbProfiles.BELAYERS[spec.look].duplicate()
 		look["id"] = spec.look
 		_people.add(spec.look, look)
-	_world = Control.new()
-	UiScale.fit(_world)
-	UiText.keep_plain(_world)
-	_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_world.draw.connect(_draw_world)
-	add_child(_world)
+	for look: Dictionary in SlacklineLife.HIKER_LOOKS:
+		_people.add(look.id, look)
+	_stage = SlackStage.new()
+	add_child(_stage)
+	_stage.back_drawn.connect(_draw_back)
+	_stage.floor_drawn.connect(_draw_shadows)
+	_stage.people.connect(_draw_people)
+	_stage.walker.connect(_draw_line_and_walker)
+	_stage.air.connect(_draw_air)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
 	UiText.keep_plain(_canvas)
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.draw.connect(_draw_screen)
 	add_child(_canvas)
-	var snap := ColorRect.new()
-	UiScale.fit(snap)
-	UiText.keep_plain(snap)
-	snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	snap.material = ShaderMaterial.new()
-	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
-	add_child(snap)
 	if _seed >= 0:
 		_rng.seed = _seed
 	else:
@@ -217,7 +214,7 @@ func _ready() -> void:
 	if not QuestLog.is_unlocked(GOLD) and SlacklineState.LINES.any(func(l: Dictionary) -> bool: return medal_for(l.id) >= 3):
 		QuestLog.unlocks.append(GOLD)
 		QuestLog.changed.emit()
-	_kit = {"climbing_shoes": Gear.carried("climbing_shoes"), "chalk_bag": Gear.carried("chalk_bag")}
+	_figure.painter.kit = {"chalk": Gear.carried("chalk_bag")}
 	add_child(_figure)
 	_paint()
 	for i in ART.CROWD.size():
@@ -225,13 +222,14 @@ func _ready() -> void:
 	_chosen = _first_choice()
 	line_id = SlacklineState.LINES[_chosen].id
 	state = SlacklineState.new(_seed, line_id)
-	_rig_update(0.0)
+	_set_out()
 	Sound.play("ui_open")
 	_feel = FEEL.new()
 	add_child(_feel)
 	_feel.start(self)
 	if is_travel():
 		begin(SlacklineState.TRAVEL)
+	_move(0.0)
 
 
 ## True when walking your own rigged line rather than a Camp 4 one.
@@ -239,28 +237,25 @@ func is_travel() -> bool:
 	return not travel.is_empty()
 
 
-## Paints the backdrop, trees and stump for the hour.
+## Paints the setting for the hour.
 func _paint() -> void:
 	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
 	_light = LIGHT.new(_pal)
 	var snow := Seasons.snow_cover(-1, -1, -1, region_id if region_id != "" else "_here", hub_id)
 	var prof := SCENERY.profile_for(region_id, hub_id)
-	_scene = SCENERY.build(_pal, prof, 4, not is_travel(), snow)
+	_stage.paint(_pal, prof, _light, snow)
 	_life = LIFE.new()
 	if is_travel():
-		_life.trunks.assign([float(travel.span.x), float(travel.span.y)])
-	_life.setup(prof, _scene, _pal, _seed, is_travel(), GameClock.season, snow)
-	_clouds.clear()
-	for i in 3:
-		_clouds.append(MiniArt.texture(MiniArt.cloud(_pal, 40 + i)))
+		_life.meters = float(travel.meters)
+	_life.setup(prof, _stage.scene, _pal, _seed, is_travel(), GameClock.season, snow)
+
+
+## Sets out the trees, tents and stones along the line that's picked.
+func _set_out() -> void:
+	var l := _line()
 	var kinds: Array = travel.get("trees", [])
-	for young in [false, true]:
-		for side in 2:
-			var kind: String = String(kinds[side]) if kinds.size() > side else ""
-			var t := SCENERY.tree(_pal, kind, young, 9 + side * 31 + (5 if young else 0), GameClock.season, snow)
-			_trees["%s%d" % [young, side]] = {"tex": MiniArt.texture(t.image), "foot": t.foot, "half": t.half}
-	_stump_tex = MiniArt.texture(ART.stump(_pal, false))
-	_stump_taken_tex = MiniArt.texture(ART.stump(_pal, true))
+	var kind := String(kinds[1]) if kinds.size() > 1 else "ponderosa pine"
+	_stage.set_out(l, kind, not is_travel(), ART.stump(_pal, walked) if l.id == PRIZE_LINE else null)
 
 
 ## The line to offer first: the first one you can walk that you haven't
@@ -304,37 +299,37 @@ func begin(id := "") -> bool:
 	attempts += 1
 	state = SlacklineState.new(_seed + attempts if _seed >= 0 else -1, line_id, travel if id == SlacklineState.TRAVEL else {})
 	_bounce = 0.0
-	_quiver = 0.0
-	_last_quiver = 0.0
-	_rig.snap()
-	_fall_t = 0.0
 	_fall_age = 0.0
 	_stepped_off = false
-	_down_held = 0.0
 	_landed = false
 	_slapped = false
 	_catch_age = 99.0
+	_balance = SlackBalance.new()
+	_doing = ""
+	_pose_from = {}
+	_pose_age = 9.0
 	_shown_score = 0.0
-	_ghost = state.lean
 	_popups.clear()
 	new_best = false
 	last_medal = 0
 	prize_now = false
-	_streak = 0
-	_streak_age = 9.0
 	_trick_log = {}
 	_best_before = best_for(line_id)
 	_set_phase(Phase.READY)
-	_rig_update(0.0)
+	_set_out()
+	_move(0.0)
 	Sound.play("ui_select")
 	Sound.play("slack_twang", -6.0, 0.05, 1.2)
 	_feel.on_begin()
 	if attempts == 1 or _rng.randf() < 0.4:
 		_say("start")
-	# the first visits, a card names the lean and the trick (Lessons)
+	# the first visits, a card names one thing to do at a time (Lessons)
 	Lessons.begin("slackline")
 	Lessons.wait(true)
 	_was_tipping = false
+	_did_push = 0.0
+	_did_walk = 0.0
+	_did_settle = 0.0
 	return true
 
 
@@ -342,10 +337,6 @@ func begin(id := "") -> bool:
 func go() -> void:
 	if _phase == Phase.READY:
 		_set_phase(Phase.WALK)
-
-
-## Leaned past steady this walk (the lesson waits to see you come back).
-var _was_tipping := false
 
 
 func _set_phase(phase: Phase) -> void:
@@ -362,7 +353,6 @@ func _process(delta: float) -> void:
 	_fx.update(delta)
 	_shake = maxf(0.0, _shake - delta * 6.0)
 	_score_pulse = maxf(0.0, _score_pulse - delta * 3.0)
-	_streak_age += delta
 	_speech.age += delta
 	for p in _popups:
 		p.age += delta
@@ -373,7 +363,6 @@ func _process(delta: float) -> void:
 	_light.update(delta, _phase == Phase.WALK and state.gusting())
 	_ambient(delta)
 	_feel.update(delta)
-	_feel.apply(_world)
 	match _phase:
 		Phase.READY:
 			if _phase_age >= READY_TIME:
@@ -381,16 +370,13 @@ func _process(delta: float) -> void:
 		Phase.WALK:
 			_walk(delta)
 		Phase.FALL:
-			_fall_t = minf(1.0, _fall_t + delta * 2.4)
-			_quiver = maxf(0.0, _quiver - delta * 1.5)
 			if _phase_age > SlacklineEdges.FALL_CARD_DELAY:
 				_show_result()
 		Phase.RESULT:
 			_tally()
 	_edges_clock(delta)
-	_rig_update(delta)
+	_move(delta)
 	_shown_score = move_toward(_shown_score, float(state.score), maxf(400.0, absf(state.score - _shown_score) * 6.0) * delta)
-	_world.queue_redraw()
 	_canvas.queue_redraw()
 
 
@@ -399,92 +385,94 @@ func _process(delta: float) -> void:
 ## the slap on the far tree.
 func _edges_clock(delta: float) -> void:
 	_catch_age += delta
-	_weight = SlacklineEdges.mount(_phase_age).weight if _phase == Phase.READY else 0.0
-	var fell := _phase == Phase.FALL or (_phase == Phase.RESULT and state.status == SlacklineState.Status.FELL)
-	if fell:
+	_weight = float(SlacklineEdges.mount(_phase_age, _line_height()).weight) if _phase == Phase.READY else 0.0
+	if _is_off():
 		_fall_age += delta
 		var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
 		if not _landed and _fall_age >= float(f.land):
 			_landed = true
-			var at := Vector2(feet().x + float(f.offset.x), ART.GROUND_Y + 6.0)
-			_fx.dust(at, Color(0.839, 0.741, 0.533, 0.9), 6 if not _stepped_off else 3)
+			_fx.dust(feet() + Vector2(f.offset) * _body_scale(), DUST, 8 if not _stepped_off else 3)
 			Sound.play("step_wood", -4.0 if not _stepped_off else -10.0, 0.1, 0.8)
+			_feel.on_landed()
 			if not _stepped_off:
-				_shake = maxf(_shake, 0.35)
-	elif _phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED and not _slapped:
-		if _phase_age >= SlacklineEdges.SLAP_TIME:
-			_slapped = true
-			Sound.play("step_wood", -4.0, 0.05, 0.7)
-			_shake = maxf(_shake, 0.3)
-			_fx.dust(feet() + Vector2(8, -28), Color(0.62, 0.45, 0.28, 0.9), 5)
+				_shake = maxf(_shake, 0.5)
+	elif _phase == Phase.RESULT and not _slapped and _phase_age >= SlacklineEdges.SLAP_TIME:
+		_slapped = true
+		Sound.play("step_wood", -4.0, 0.05, 0.7)
+		_shake = maxf(_shake, 0.3)
+		_fx.dust(feet() + Vector2(6, -58), Color(0.62, 0.45, 0.28, 0.9), 6)
+
+
+## True once you've come off the line on this walk.
+func _is_off() -> bool:
+	return _phase == Phase.FALL or (_phase == Phase.RESULT and state.status == SlacklineState.Status.FELL)
 
 
 func _walk(delta: float) -> void:
 	_push = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	var down := Input.is_action_pressed("move_down")
+	var on := 1.0 if Input.is_action_pressed("move_up") and not down else 0.0
 	# right at the edge, time slows so there's a moment to save it
 	var target := EDGE_SLOWMO if absf(state.lean) > SlacklineState.EDGE else 1.0
 	_slowmo = move_toward(_slowmo, target, delta * 4.0)
 	# the Timing assist (Settings) slows the whole walk, sway and all
 	var dt := delta * _slowmo * Settings.pace() * _feel.time_scale()
-	var before := state.progress
-	# Down shares two jobs: tapped, it picks the next trick (like Up); held, you
-	# walk backwards (SlackGait), so a pick waits to see which it is
-	var down := Input.is_action_pressed("move_down") or Input.is_action_pressed("ui_down")
-	if down:
-		_down_held += delta
-	elif _down_held > 0.0:
-		if _down_held < DOWN_HOLD and not state.bounce.active and state.trick.is_empty() and state.status == SlacklineState.Status.WALKING:
-			state.pick_trick(1)
-			Sound.play("ui_move", -8.0)
-		_down_held = 0.0
-	state.step(dt, _push, _down_held >= DOWN_HOLD and not state.bounce.active)
-	_balance.step(dt, state.lean, _push)
+	state.step(dt, _push, on, down)
+	_balance.step(dt, state, _ahead())
 	if Lessons.current() == "slackline":
-		var tip := absf(state.lean)
-		if tip >= SlacklineState.STEADY_LEAN:
-			_was_tipping = true
-		elif _was_tipping and tip < SlacklineState.CENTER or state.progress > 0.35:
-			Lessons.did("slackline", "lean")
-		# Only invite a trick when the input would work.
-		Lessons.wait(Lessons.step() == "trick" and not state.can_trick() and not Lessons.knows("slackline"))
-	_ghost = lerpf(_ghost, state.lean, minf(1.0, delta * 6.0))
-	# the line gives a little under each foot as it takes your weight
-	for g in state.gait.take_events():
-		if g.kind == "plant":
-			_bounce = 1.0
-			_rig.pluck(state.progress, 0.18, 0.1)
-			_feel.on_step()
-	_bounce = maxf(0.0, _bounce - delta * 5.0)
-	_quiver = maxf(0.0, _quiver - delta * 2.0)
+		_teach(delta)
 	for e in state.take_events():
 		_on_event(e)
+
+
+## Ticks off the first-walk lesson as you do each thing, or as the walk goes
+## by without it.
+func _teach(delta: float) -> void:
+	var tip := absf(state.lean)
+	if _push != 0.0:
+		_did_push += delta
+	if state.walking:
+		_did_walk += delta
+	if state.sink > 0.7:
+		_did_settle += delta
+	match Lessons.step():
+		"lean":
+			if tip >= SlacklineState.STEADY_LEAN:
+				_was_tipping = true
+			elif tip < SlacklineState.CENTER and (_was_tipping or _did_push > 0.5) or state.progress > 0.35:
+				Lessons.did("slackline", "lean")
+		"walk":
+			if _did_walk > 1.0:
+				Lessons.did("slackline", "walk")
+		"settle":
+			if _did_settle > 0.6 or state.progress > 0.6:
+				Lessons.did("slackline", "settle")
+	# Only invite a trick when the input would work.
+	Lessons.wait(Lessons.step() == "trick" and not state.can_trick() and not Lessons.knows("slackline"))
 
 
 ## Reacts to what happened on the line: sounds, shakes, callouts and the
 ## crowd.
 func _on_event(e: Dictionary) -> void:
-	var at := feet() + Vector2(0, -52)
+	var at := feet() + Vector2(0, -104)
 	_feel.on_event(e)
 	match str(e.kind):
-		"buck":
-			_quiver = 1.0
-			_balance.kick(0.5 + float(e.kick) * 0.6)
-			_shake = maxf(_shake, 0.6 + float(e.kick) * 0.4)
-			Sound.play("slack_twang", -4.0 + float(e.kick) * 3.0, 0.08)
-			Rumble.play("buck", 0.6 + float(e.kick) * 0.4)
-			_fx.dust(feet() + Vector2(0, 1), Color(0.839, 0.741, 0.533, 0.8), 3)
+		"step":
+			# the line gives under each foot as it takes your weight
+			_bounce = 1.0
+			_web.pluck((-0.035 if int(e.foot) == 0 else 0.035) * float(state.line.live), 0.012)
+			_feel.on_step()
 		"gust":
 			Sound.play("slack_gust", -2.0)
 			Rumble.play("gust")
 			if _rng.randf() < 0.6:
 				_say("gust")
 		"wobble":
-			_streak = 0
 			for c in _crowd:
 				c.gasp = 0.6
 		"close_call":
 			_catch_age = 0.0
-			_popup("Close call! +%d" % SlacklineState.CLOSE_CALL_POINTS, UI.WARN, _feel.to_screen(at), false)
+			_popup("Close call! +%d" % SlacklineState.CLOSE_CALL_POINTS, UI.WARN, at, false)
 			_score_pulse = 1.0
 			Sound.play("climb_crux", -6.0, 0.02, 0.9)
 			_cheer(0.9)
@@ -493,38 +481,51 @@ func _on_event(e: Dictionary) -> void:
 			_popup("Flow x%d" % e.flow, UI.GOOD_DARK if e.flow == 2 else UI.GOLD, Vector2(SCREEN.x - 68, 52), false)
 			_score_pulse = 1.0
 			Sound.play("ui_select", -8.0, 0.0, 1.0 + 0.15 * e.flow)
+		"ride":
+			_popup("Riding it! +%d" % e.points, Color("9fd8d9"), at, false)
+			_score_pulse = 1.0
+			Sound.play("ui_select", -9.0, 0.0, 1.0 + 0.06 * int(e.count))
+		"pose":
+			_web.pluck(0.05, 0.03)
+			Sound.play("ui_select", -6.0, 0.0, 1.0 + 0.08 * int(e.step))
+		"stuck":
+			_fx.chalk(feet() + Vector2(0, -30), 6)
+			if int(SlacklineState.trick_by_id(e.id).step) >= 2:
+				_cheer(0.6)
+				_say("deep")
 		"trick":
 			Lessons.did("slackline", "trick")
-			_streak += 1
-			_streak_age = 0.0
-			_trick_log[str(e.name)] = int(_trick_log.get(str(e.name), 0)) + 1
-			_popup("%s!" % e.name + (" x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else ""), UI.GOLD, _feel.to_screen(at), true)
-			_popup("+%d" % e.points, UI.CREAM, _feel.to_screen(at + Vector2(0, 14)), false)
+			var poses: Array = e.get("poses", [e.id])
+			for id: String in poses:
+				var title := str(SlacklineState.trick_by_id(id).name)
+				_trick_log[title] = int(_trick_log.get(title, 0)) + 1
+			var extra := " x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else (" x%d" % poses.size() if poses.size() > 1 else "")
+			_popup("%s!%s" % [e.name, extra], UI.GOLD, at, true)
+			_popup("+%d" % e.points, UI.CREAM, at + Vector2(0, 15), false)
 			_score_pulse = 1.0
-			_fx.chalk(feet() + Vector2(0, -20), 10)
+			_fx.chalk(feet() + Vector2(0, -34), 10)
 			Sound.play("climb_crux", -3.0)
 			_cheer(1.2)
 			_say("trick", e.name)
 		"trick_fail":
-			_popup("Bailed the %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)
-			_streak = 0
+			var lost := int(e.get("lost", 0))
+			_popup("Lost it! %d gone" % lost if lost > 0 else "Out of the %s" % str(e.name).to_lower(), UI.WARN if lost > 0 else UI.INK_SOFT, at, false)
 		"milestone":
 			if int(e.quarter) == 2:
 				# The crowd still cheers when a lesson occupies the callout space.
 				if not _lesson_active():
-					_popup("Halfway!", UI.CREAM, Vector2(SCREEN.x / 2.0, 70), true)
+					_popup("Halfway!", UI.CREAM, Vector2(SCREEN.x / 2.0, 62), true)
 				_say("halfway")
 				_cheer(0.8)
 			Sound.play("ui_move", -6.0)
 		"fell":
 			_fall_ctx = {"side": state.fell_to if state.fell_to != 0 else 1, "stepped": _stepped_off,
 				"speed": clampf(absf(state.lean_speed) / 2.0, 0.0, 1.0),
-				"height": maxf(ART.GROUND_Y + 6.0 - feet().y, 14.0)}
+				"height": _line_height(), "front": state.facing < 0}
 			_fall_age = 0.0
 			_landed = false
 			_set_phase(Phase.FALL)
-			_fall_t = 0.0
-			_quiver = 1.0
+			_web.let_go()
 			_slowmo = 1.0
 			Sound.play("climb_fall", -2.0, 0.03)
 			Rumble.play("fall", 0.7)
@@ -539,18 +540,18 @@ func _on_event(e: Dictionary) -> void:
 		"land":
 			var impact := clampf(float(e.impact) / 80.0, 0.0, 1.0)
 			_bounce = 1.0
-			_quiver = maxf(_quiver, impact * 0.7)
+			_web.pluck((-0.05 if _rng.randf() < 0.5 else 0.05) * impact, 0.12 * impact)
 			_balance.kick(0.3 + impact * 0.8)
-			_fx.dust(feet() + Vector2(0, 1), Color(0.839, 0.741, 0.533, 0.6), 2 + int(impact * 3.0))
+			_fx.dust(feet() + Vector2(0, 1), Color(DUST, 0.6), 2 + int(impact * 3.0))
 			Sound.play("step_wood", -12.0 + impact * 8.0, 0.1, 0.8 + impact * 0.2)
 			if impact > 0.6:
 				Sound.play("slack_twang", -10.0, 0.08)
 				Rumble.play("buck", 0.3 + impact * 0.3)
 		"big_air":
-			_popup("Big air! +%d" % int(e.points), UI.GOLD, _feel.to_screen(at), false)
+			_popup("Big air! +%d" % int(e.points), UI.GOLD, at, false)
 			_score_pulse = 1.0
 		"too_low":
-			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)
+			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, at, false)
 
 
 ## The far tree: the line's walked. Scores it, and the first time on the
@@ -562,13 +563,14 @@ func _finish_walk() -> void:
 		Inventory.add(PRIZE, PRIZE_COUNT)
 		won_prize = true
 		prize_now = true
+		_stage.set_prize(ART.stump(_pal, true))
 		QuestLog.changed.emit()
 	if line_id == PRIZE_LINE:
 		walked = true
 	Perks.note("slackline_crossings")
 	Sound.play("climb_topout")
 	Rumble.play("top")
-	_fx.confetti(feet() + Vector2(0, -30), 50)
+	_fx.confetti(feet() + Vector2(0, -50), 50)
 	_cheer(2.5)
 	_say("prize" if prize_now else "walked")
 	_show_result()
@@ -591,8 +593,8 @@ func _show_result() -> void:
 		QuestLog.changed.emit()
 	var rows: Array = []
 	rows.append(["Distance (%d of %d m)" % [int(roundf(state.progress * float(state.line.meters))), state.line.meters], int(state.distance_points)])
-	if state.tricks_landed > 0:
-		rows.append(["Tricks x%d" % state.tricks_landed, state.trick_points])
+	if state.trick_points > 0:
+		rows.append(["Tricks x%d" % state.tricks_landed if state.tricks_landed > 0 else "Riding the swing", state.trick_points])
 	if state.close_calls > 0:
 		rows.append(["Close calls x%d" % state.close_calls, state.close_calls * SlacklineState.CLOSE_CALL_POINTS])
 	rows.append(["Best flow", "x%d" % state.best_flow])
@@ -605,7 +607,7 @@ func _show_result() -> void:
 		if last_medal < 2:
 			note = "Silver at %d, gold at %d. Steady walking builds flow, and flow multiplies everything." % [l.silver, l.gold]
 		elif last_medal < 3:
-			note = "Gold at %d. Land your tricks with flow up for the big points." % l.gold
+			note = "Gold at %d. Push a pose further before you stand up, with flow up, for the big points." % l.gold
 		elif is_travel():
 			note = "Gold, with nobody watching but the jays."
 		else:
@@ -616,7 +618,10 @@ func _show_result() -> void:
 			note = "You touch the far pine, and the six-pack of King Cobra on the stump is yours. " + note
 	else:
 		var where := "halfway" if state.percent() >= 45 and state.percent() <= 55 else "%d%% of the way across" % state.percent()
-		note = "You stepped off %s. Hold the key away from the way you're tipping, and watch for the arrows: they show which way the next buck will throw you." % where
+		if _stepped_off:
+			note = "You stepped off %s." % where
+		else:
+			note = "You came off %s. Steer the hollow bead on the arc: it's where your lean is taking you. And when the line swings, stop and soften your knees till it's quiet." % where
 	var prize: Texture2D = null
 	if prize_now:
 		var item := ItemDB.get_item(PRIZE)
@@ -674,6 +679,7 @@ func _input(event: InputEvent) -> void:
 		Phase.SELECT:
 			if vertical != 0:
 				_chosen = wrapi(_chosen + vertical, 0, SlacklineState.LINES.size())
+				_set_out()
 				Sound.play("ui_move")
 			elif go_key:
 				if not begin():
@@ -689,27 +695,24 @@ func _input(event: InputEvent) -> void:
 			elif go_key:
 				go()
 		Phase.WALK:
-			if vertical != 0 and state.bounce.active:
-				pass # up and down are the air tricks' stick while you bounce
+			if vertical < 0:
+				# a fresh press of Up stands you up out of a pose
+				state.stand_up()
 			elif vertical > 0:
-				pass # Down: a tap picks the next trick, a hold walks you back (_walk)
-			elif vertical != 0:
-				# up and down choose the trick; E does it
-				if state.trick.is_empty() and state.status == SlacklineState.Status.WALKING:
-					state.pick_trick(vertical)
-					Sound.play("ui_move", -8.0)
+				pass # held for soft knees (see _walk)
 			elif back:
 				# stepping off on purpose: down you hop
 				_stepped_off = true
 				state.status = SlacklineState.Status.FELL
 				state.fell_to = -1 if state.lean < 0.0 else 1
 				_on_event({"kind": "fell", "side": state.fell_to})
-			elif go_key and state.bounce.active:
-				var stick := int(signf(Input.get_action_strength("move_down") - Input.get_action_strength("move_up")))
-				if state.dynamic_trick(stick):
+			elif state.bounce.active:
+				if state.dynamic_trick(int(signf(Input.get_action_strength("move_down") - Input.get_action_strength("move_up")))):
 					Sound.play("ui_select", -6.0)
-			elif go_key and state.start_trick():
-				Sound.play("ui_select", -6.0)
+			elif state.posing():
+				state.push_on()
+			else:
+				state.start_trick(SlacklineState.chain_for(Input.get_action_strength("move_up"), Input.is_action_pressed("move_down")))
 		Phase.RESULT:
 			if _card_age() < HUD.tally_time(_result.rows.size()):
 				# skip the finish and the count-up
@@ -784,7 +787,14 @@ func _say(kind: String, arg := "") -> void:
 	var text: String = lines[_rng.randi() % lines.size()]
 	if "%s" in text:
 		text = text % arg
-	_speech = {"text": text, "who": _rng.randi() % ART.CROWD.size(), "age": 0.0}
+	# somebody near enough to see says it
+	var near: Array[int] = []
+	for i in ART.CROWD.size():
+		var off := absf(_spot(ART.CROWD[i]).x - 240.0)
+		if off > 55.0 and off < 215.0:
+			near.append(i)
+	if not near.is_empty():
+		_speech = {"text": text, "who": near[_rng.randi() % near.size()], "age": 0.0}
 
 
 ## Leaves drifting down, more in a gust; sparks off the fire.
@@ -800,37 +810,35 @@ func _ambient(delta: float) -> void:
 			x = _rng.randf_range(0, SCREEN.x)
 		var col := Color("84b04a") if _rng.randf() < 0.5 else Color("d8a63b")
 		_fx.spawn(Vector2(x, _rng.randf_range(10, 200 if gust else 120)), Vector2(side * (_rng.randf_range(90, 160) if gust else _rng.randf_range(4, 14)), _rng.randf_range(6, 16)), _rng.randf_range(3.0, 6.0), col, 2, 2.0)
-	if not is_travel() and _rng.randf() < delta * (4.0 if ClimbProps.night_amount(_pal) > 0.4 else 1.5):
-		_fx.spawn(ART.FIRE + Vector2(_rng.randf_range(-3, 3), -6), Vector2(_rng.randf_range(-4, 4), _rng.randf_range(-26, -14)), _rng.randf_range(0.6, 1.2), Color(0.969, 0.651, 0.29, 0.9), 1, -4.0)
-
 
 # ---------------------------------------------------------------- drawing
 
-## The line on screen: tree x positions, anchors, height and sag.
+## The line you're on, or the one picked in the list.
 func _line() -> Dictionary:
-	return state.line if _phase != Phase.SELECT else SlacklineState.LINES[_chosen]
+	return state.line if _phase != Phase.SELECT or is_travel() else SlacklineState.LINES[_chosen]
 
 
-func _anchors(l: Dictionary) -> Array[Vector2]:
-	var young := _young(l)
-	var left: Dictionary = _trees.get("%s0" % young, {})
-	var right: Dictionary = _trees.get("%s1" % young, {})
-	var inset_l := float(left.get("half", 5.0 if young else 10.0))
-	var inset_r := float(right.get("half", 5.0 if young else 10.0))
-	return [Vector2(float(l.span.x) + inset_l + _rig.anchor_dx(0), l.line_y), Vector2(float(l.span.y) - inset_r - _rig.anchor_dx(1), l.line_y)]
-
-
-## Where the walker stands, in screen pixels (their feet on the line).
+## Where the walker stands, in menu units (their feet on the line).
 func feet() -> Vector2:
-	var a := _anchors(state.line)
-	var x := lerpf(a[0].x, a[1].x, state.progress)
-	return Vector2(x, float(state.line.line_y) + _rig.dip_at(state.progress) - 1.0)
+	return _web.point(_stage.view, _stage.view.walker_z())
 
 
-## How far below the anchors the walker's feet press the line (px), before
-## the webbing's own ripples move it.
-func _foot_dip() -> float:
-	return float(state.line.sag) * state.sag() + 3.0 + _bounce * 2.0 * state.sag() + state.bounce.dip + _weight * 3.0
+## Menu units to a figure pixel for somebody on the line.
+func _body_scale() -> float:
+	return _stage.view.walker_scale() / SlackView.BODY
+
+
+## The line's height off the ground where they stand, in figure pixels.
+func _line_height() -> float:
+	return -_stage.view.ground() * SlackView.BODY
+
+
+## Where a point a metre further along the line is from the walker's feet, in
+## figure pixels.
+func _ahead() -> Vector2:
+	var v := _stage.view
+	var z := v.walker_z()
+	return (v.at(0.0, 0.0, z + 0.3) - v.at(0.0, 0.0, z)) / 0.3 / _body_scale()
 
 
 ## True while somebody stands on the line (or just finished it).
@@ -838,62 +846,90 @@ func _on_line() -> bool:
 	return _phase in [Phase.READY, Phase.WALK] or (_phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED)
 
 
-## Moves the webbing: it holds its shape, and ripples run along it from the
-## walker's steps, a buck or a landing, and settle.
-func _rig_update(delta: float) -> void:
-	var l := _line()
-	var on_line := _on_line()
-	# a quiver that has just been set is a knock on the line at the walker
-	if _quiver > _last_quiver + 0.05:
-		_rig.pluck(state.progress, 1.0)
-		_rig.sway(0.6)
-	_last_quiver = _quiver
-	_rig.anchor_h = float(ART.GROUND_Y) - float(l.line_y)
-	var wind := 1.0 if _phase == Phase.WALK and state.gusting() else 0.0
-	_rig.update(delta, float(l.sag), state.progress, _foot_dip() + 1.0 if on_line else 0.0, on_line, wind, state.sag() if on_line else 0.0)
+## Moves the camera, the webbing and the walker to this moment.
+func _move(delta: float) -> void:
+	_bounce = maxf(0.0, _bounce - delta * 5.0)
+	var v := _stage.view
+	v.set_line(_line())
+	v.progress = state.progress if _phase != Phase.SELECT else 0.0
+	v.zoom = _feel.zoom
+	_web.update(delta)
+	_web.loaded = _on_line() and (_phase != Phase.READY or _weight > 0.3)
+	_web.push = state.sway * SlacklineState.SWAY_M if _on_line() else 0.0
+	_web.dip = (_bounce * 0.018 * state.sag() + state.bounce.dip / BOUNCE_PX + _weight * 0.06) if _on_line() else 0.0
+	_stage.shake = _shake_offset()
+	_pose_walker(delta)
+	_stage.update(delta)
 
 
-## The painted scene: backdrop, trees, line, walker, crowd and weather. It is
-## the Control the camera (SlacklineFeel) moves.
-func _draw_world() -> void:
-	var ci := _world
-	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
-	ci.draw_texture(_scene.sky, Vector2.ZERO)
-	_draw_clouds(ci)
-	_light.sky(ci, _time)
-	_draw_layers(ci)
-	_life.draw_back(ci, _slide() * SCENERY.PARALLAX.mid * SCENERY.MARGIN)
-	var l := _line()
-	_light_ground(ci, l)
-	var anchors := _anchors(l)
-	_rig.draw_shadow(ci, anchors[0], anchors[1], ART.GROUND_Y, _pal)
-	if not is_travel():
-		_draw_fire(ci)
-		_draw_crowd(ci)
-	_draw_trees(ci, l)
-	if l.id != "long" and l.id != SlacklineState.TRAVEL:
-		ci.draw_texture(_stump_tex if not walked else _stump_taken_tex, Vector2(ART.STUMP_X - 16, ART.GROUND_Y - 36))
-	var on_line := _on_line()
-	_draw_webbing(ci, l, on_line)
+## Works out the pose for this moment, and shows it.
+func _pose_walker(delta: float) -> void:
+	_offset = Vector2.ZERO
+	var pose: Dictionary
 	if _phase == Phase.SELECT:
-		pass
-	elif _phase == Phase.FALL or (_phase == Phase.RESULT and state.status == SlacklineState.Status.FELL):
-		_draw_fallen(ci)
+		return
+	if _is_off():
+		var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
+		pose = f.pose
+		_offset = f.offset
+	elif _phase == Phase.RESULT:
+		var fin := SlacklineEdges.finish(_phase_age, state.facing > 0)
+		pose = fin.pose
+		_offset = fin.offset
+	elif _phase == Phase.READY:
+		var m := SlacklineEdges.mount(_phase_age, _line_height())
+		pose = m.pose
+		_offset = m.offset
 	else:
-		_draw_walker(ci)
-	_draw_front(ci)
-	_fx.draw(ci)
-	_draw_wind(ci)
-	_draw_night(ci)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_draw_speech(ci)
+		pose = _on_the_line(delta)
+		_offset = Vector2(0, -state.bounce.lift() * SlackView.BODY / BOUNCE_PX)
+	_pose_now = pose
+	_figure.set_zoom(_body_scale(), ROOM)
+	_figure.show_pose(pose)
 
 
-## The overlays: callouts, the meter and plates, and the cards.
+## The walking body, or the pose or jump laid over it, eased from whatever they
+## were doing before.
+func _on_the_line(delta: float) -> Dictionary:
+	var pose := _balance.pose()
+	var doing := ""
+	if state.bounce.active:
+		pose = SlackDynamicPoses.apply(pose, state.bounce)
+		doing = "bounce"
+	elif state.posing():
+		doing = str(state.trick.id)
+		var burn := clampf((state.trick_age - float(state.trick.time)) * 0.25, 0.0, 1.0) if state.stuck else 0.2
+		pose = SlackTrickPoses.held(doing, state.trick_age, _time, pose, burn)
+	else:
+		var save := SlacklineEdges.catch_layer(_catch_age)
+		pose = SlacklineEdges.overlay(pose, save.pose, save.w)
+	if doing != _doing:
+		# out of a handstand you come down through a crouch
+		_pose_from = SlackTrickPoses.held("handstand", 0.0, _time, _balance.pose()) if _doing == "handstand" else _pose_now
+		_pose_age = 0.0 if doing != "bounce" else EASE
+		_doing = doing
+	_pose_age += delta
+	if _pose_age >= EASE or _pose_from.is_empty() or pose.has("plant"):
+		return pose
+	return SlackPose.blend(_with_hands(_pose_from), _with_hands(pose), smoothstep(0.0, EASE, _pose_age))
+
+
+## [param pose] with its hands pinned where they are, so two poses blend hand
+## to hand whether or not either aimed them.
+func _with_hands(pose: Dictionary) -> Dictionary:
+	var j := SlackRig.solve(pose)
+	var out := pose.duplicate()
+	out["hand_l"] = j.wrist_l
+	out["hand_r"] = j.wrist_r
+	return out
+
+
+## The overlays: callouts, the balance arc and plates, and the cards.
 func _draw_screen() -> void:
 	var ci := _canvas
 	if _phase != Phase.SELECT:
 		HUD.popups(ci, _popups)
+		_draw_speech(ci)
 	match _phase:
 		Phase.SELECT:
 			HUD.select_card(ci, _select_rows(), _chosen, _phase_age, "[%s] Choose    [%s] Walk    [%s] Leave" % [_button("Up/Down", "D-pad"), _button("E", "A"), _button("Esc", "B")], QuestLog.is_unlocked(LEGEND))
@@ -911,46 +947,23 @@ func _draw_screen() -> void:
 				HUD.result_card(ci, _result, _card_age(), keys)
 
 
-## How far along the walk, -1 (first tree) to 1 (far tree): the layers slide
-## against each other by it.
-func _slide() -> float:
-	if state == null or _phase == Phase.SELECT:
-		return 0.0
-	return clampf(state.progress * 2.0 - 1.0, -1.0, 1.0)
-
-
-## The skyline, woods and ground, each sliding a little against the others.
-func _draw_layers(ci: CanvasItem) -> void:
-	var s := _slide()
-	for layer: Dictionary in _scene.layers:
-		var x := roundf(-SCENERY.MARGIN + s * float(layer.par) * SCENERY.MARGIN) if float(layer.par) != 0.0 or (layer.tex as Texture2D).get_width() > 480 else 0.0
-		ci.draw_texture(layer.tex, Vector2(x, 0))
-
-
-## The grass and ferns close to you, over the walker.
-func _draw_front(ci: CanvasItem) -> void:
-	var f: Dictionary = _scene.front
-	ci.draw_texture(f.tex, Vector2(roundf(-SCENERY.MARGIN + _slide() * float(f.par) * SCENERY.MARGIN), 0))
-	_life.draw_front(ci, _slide() * float(f.par) * SCENERY.MARGIN)
-
-
 func _draw_walk_hud(ci: CanvasItem) -> void:
 	if _phase == Phase.WALK:
 		HUD.edge_tint(ci, state.lean)
-		HUD.body_cue(ci, feet(), state.lean, _time)
-	HUD.meter(ci, state, _ghost, _time, _shake * 0.6 if Settings.screen_shake else 0.0)
+		HUD.arc(ci, state, feet(), _time)
 	HUD.plate(ci, state.line, state, medal_for(line_id) if not is_travel() else 0)
 	HUD.score_box(ci, state, int(_shown_score), _score_pulse, _best_before)
-	HUD.streak(ci, _streak, _streak_age)
 	HUD.assist_tag(ci)
-	if _phase == Phase.WALK:
-		# Keep the body cue and meter visible. The lesson owns the words until
-		# it finishes, unless the player starts a trick or bounce themselves.
-		if state.bounce.active:
-			_draw_bounce_hint(ci)
-		elif not state.trick.is_empty() or _offer_trick():
-			HUD.trick_prompt(ci, state, _button("E", "A"), _time)
-			_draw_bounce_hint(ci)
+	if _phase != Phase.WALK:
+		return
+	# the lesson owns the words until it finishes, unless the player starts a
+	# trick or a bounce themselves
+	if state.bounce.active:
+		_draw_bounce_hint(ci)
+	elif state.posing():
+		HUD.pose_card(ci, state, _button("E", "A"), _key("up", "Up"), _time, 5.0 if _lesson_active() else 60.0)
+	elif _offer_trick():
+		_draw_offer(ci)
 
 
 func _offer_trick() -> bool:
@@ -961,18 +974,27 @@ func _lesson_active() -> bool:
 	return Settings.tips and Lessons.current() == "slackline"
 
 
-## What the jump key does: a nudge to bounce, then the air tricks while you do.
-func _draw_bounce_hint(ci: CanvasItem) -> void:
-	var b := state.bounce
-	var jump := _button("Space", "X")
+## The poses E would strike: from what you're doing now, and with your knees
+## soft.
+func _draw_offer(ci: CanvasItem) -> void:
 	var e := _button("E", "A")
-	if b.active:
-		if b.air:
-			HUD.hint(ci, "[%s] Jump 180    [Down+%s] Butt bounce    [Up+%s] Chest bounce" % [e, e, e], SCREEN.y - 48, 1.0)
-		else:
-			HUD.hint(ci, "[%s] Pump at the bottom    [%s] Surf" % [jump, e], SCREEN.y - 48, 1.0)
-	elif state.tricks_landed == 0 and state.progress > 0.1 and state.progress < 0.9 and state.can_trick():
-		HUD.hint(ci, "[%s] Bounce" % jump, SCREEN.y - 48, 0.7)
+	var down := Input.is_action_pressed("move_down")
+	var now := state.offer(Input.get_action_strength("move_up"), down)
+	var text := "[%s] %s" % [e, now.name]
+	if not down:
+		text += "    [%s]+[%s] %s" % [_key("down", "Down"), e, state.offer(0.0, true).name]
+	if state.tricks_landed > 0:
+		text += "    [%s] Bounce" % _button("Space", "X")
+	HUD.hint(ci, text, SCREEN.y - 22, 0.9)
+
+
+## What the keys do while you bounce.
+func _draw_bounce_hint(ci: CanvasItem) -> void:
+	var e := _button("E", "A")
+	if state.bounce.air:
+		HUD.hint(ci, "[%s] Jump 180    [%s]+[%s] Tuck grab    [%s]+[%s] Butt bounce" % [e, _key("up", "Up"), e, _key("down", "Down"), e], SCREEN.y - 22, 1.0)
+	else:
+		HUD.hint(ci, "[%s] Pump at the bottom" % _button("Space", "X"), SCREEN.y - 22, 1.0)
 
 
 ## "Drop knee x3 · Sit down x2": what you landed, for the results card.
@@ -982,9 +1004,6 @@ func _trick_summary() -> String:
 		var n := int(_trick_log.get(str(t.name), 0))
 		if n > 0:
 			parts.append("%s x%d" % [t.name, n])
-	for name in _trick_log:
-		if not SlacklineState.TRICKS.any(func(t: Dictionary) -> bool: return t.name == name):
-			parts.append("%s x%d" % [name, _trick_log[name]])
 	return " · ".join(parts)
 
 
@@ -995,170 +1014,131 @@ func _select_rows() -> Array[Dictionary]:
 	return rows
 
 
-func _draw_clouds(ci: CanvasItem) -> void:
-	var tint := Color(1, 1, 1, 0.35 if _pal.night else 0.9)
-	for i in _clouds.size():
-		var x := fposmod(60.0 + i * 170.0 + _time * (2.5 + i * 1.3), SCREEN.x + 140.0) - 70.0
-		ci.draw_texture(_clouds[i], Vector2(x, 14.0 + i * 22.0).round(), tint)
+# ------------------------------------------------------------- in the world
+
+## Birds, the far trail and the water, behind the clearing.
+func _draw_back(ci: CanvasItem) -> void:
+	_life.draw_back(ci, 0.0)
 
 
-## The campfire: flickering flames in the ring, and their glow after dark.
-func _draw_fire(ci: CanvasItem) -> void:
-	var f := ART.FIRE
-	var night := ClimbProps.night_amount(_pal)
-	if night > 0.1:
-		for k in 3:
-			var r := 26.0 - k * 7.0 + sin(_time * 9.0) * 1.5
-			ci.draw_circle(f + Vector2(0, -4), r, Color(0.969, 0.651, 0.29, 0.06 * night * (k + 1)))
-	for i in 5:
-		var h := 4.0 + absf(sin(_time * (7.0 + i * 1.7) + i * 2.1)) * (6.0 + night * 3.0)
-		var x := f.x - 5 + i * 2.5
-		ci.draw_rect(Rect2(x - 1, f.y - 1 - h, 3, h), Color("d9772a"))
-		ci.draw_rect(Rect2(x, f.y - 1 - h * 0.6, 1, h * 0.6), Color("f1cf6a"))
+## The shadows of the line and the walker on the ground, and the pool of the
+## headlamp after dark.
+func _draw_shadows(ci: CanvasItem) -> void:
+	var v := _stage.view
+	var sh := _stage.shadow_color()
+	var run := _stage.shadow_run()
+	_web.draw_shadow(ci, v, run, Color(sh, sh.a * 0.8))
+	if _phase == Phase.SELECT:
+		return
+	var g := v.ground()
+	var z := v.walker_z()
+	var x := _web.push + _offset.x / SlackView.BODY
+	var high := maxf(-g - _offset.y / SlackView.BODY, 0.0)
+	var u := v.walker_scale()
+	# their body lies away from the sun, tipping as they tip
+	var foot := v.at(x + high * run * 0.5, g, z)
+	var tilt := float(_pose_now.get("lean", 0.0))
+	var head := v.at(x + (high + 1.5) * run * 0.5 + sin(tilt) * 1.5, g, z + 0.55)
+	SlackStage.oval(ci, foot, u * 0.24, u * 0.06, sh)
+	ci.draw_line(foot, head, sh, u * 0.2)
+	SlackStage.oval(ci, head, u * 0.17, u * 0.06, sh)
+	var arms := foot.lerp(head, 0.74)
+	ci.draw_line(arms + Vector2(-u * 0.6, tilt * u * 0.1), arms + Vector2(u * 0.6, -tilt * u * 0.1), sh, u * 0.06)
+	if state.facing > 0 and not _is_off():
+		_light.headlamp(ci, v.at(x + sin(tilt) * 1.5, g, z + 3.2), 48.0, _time)
+
+
+## Where somebody in the crowd stands, in menu units, and how far off.
+func _spot(spec: Dictionary) -> Vector2:
+	var v := _stage.view
+	var z := v.z_of(float(spec.along) * v.meters + float(spec.past))
+	return v.at(float(spec.x), v.ground(), z) if z > 1.0 else Vector2(-999, 0)
 
 
 ## Climbers watching: sitting until something happens, then up and cheering
-## (or wincing).
-func _draw_crowd(ci: CanvasItem) -> void:
-	for i in ART.CROWD.size():
-		var spec: Dictionary = ART.CROWD[i]
-		var c: Dictionary = _crowd[i]
-		var mode := "sit" if spec.sit else "look_up"
-		if c.cheer > 0.0:
-			mode = "cheer"
-		elif c.gasp > 0.0:
-			mode = "look_up"
-		var at: Vector2 = spec.at
-		var facing := signf(240.0 - at.x)
-		_people.show_pose(spec.look, MiniPeople.pose(mode, _time + i * 1.7, facing))
-		ci.draw_rect(Rect2(at + Vector2(-10, -1), Vector2(20, 2)), Color(0.082, 0.078, 0.11, 0.25))
-		if spec.sit:
-			_draw_seat(ci, at)
-		_people.draw(ci, spec.look, at)
-
-
-## A round of log to sit on.
-func _draw_seat(ci: CanvasItem, at: Vector2) -> void:
-	var r := Rect2(at + Vector2(-7, -11), Vector2(14, 11))
-	MiniArt.box(ci, r, Color("6b4829"))
-	ci.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), Color("92693d"))
-	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 2.5)), Color("d6bd88"))
-	ci.draw_rect(Rect2(r.position + Vector2(4, 0.5), Vector2(6, 1)), Color("ad7a22"))
-
-
-## True for a line strung between slim young trees (the short line, or a
-## short rig of your own).
-func _young(l: Dictionary) -> bool:
-	return l.get("young", l.id == "short")
-
-
-func _draw_trees(ci: CanvasItem, l: Dictionary) -> void:
-	var young := _young(l)
-	for side in 2:
-		var t: Dictionary = _trees["%s%d" % [young, side]]
-		var x: float = l.span.x if side == 0 else l.span.y
-		_rig.draw_tree(ci, t.tex, t.foot, Vector2(x, ART.GROUND_Y), side, _light.tree_sway(_time, x, 2.2 if young else 3.4))
-
-
-## The webbing and the hardware at each tree (SlacklineRig): the line hangs in
-## a V under the walker's feet, or a gentle curve when nobody's on it, and a
-## buck sends a ripple down it ahead of the shove.
-func _draw_webbing(ci: CanvasItem, l: Dictionary, _on_line_now: bool) -> void:
-	var a := _anchors(l)
-	var small := _young(l)
-	var trunk := float(_trees.get("%s0" % small, {}).get("half", 5.0 if small else 10.0))
-	var bump := {}
-	var w := state.warning() if _phase == Phase.WALK else {}
-	if not w.is_empty() and w.kind == "buck":
-		var from := 0.0 if state.progress > 0.5 else 1.0
-		bump = {"u": lerpf(from, state.progress, float(w.t)), "amp": 2.5}
-	var tx0: float = float(l.span.x) + _rig.anchor_dx(0)
-	var tx1: float = float(l.span.y) - _rig.anchor_dx(1)
-	var x_from := _rig.draw_anchor(ci, 0, tx0, trunk, a[0], _pal, small)
-	var x_to := _rig.draw_anchor(ci, 1, tx1, trunk, a[1], _pal, small)
-	_rig.draw_web(ci, a[0], a[1], x_from, x_to, _pal, bump)
-
-
-## The pose for this moment on the line (a SlackPose): the balancing body, with
-## a trick's pose laid over it, arms up at the end.
-func _pose() -> Dictionary:
-	if state.status == SlacklineState.Status.WALKED:
-		var t := clampf(_phase_age / 0.5, 0.0, 1.0)
-		return SlackPose.blend(_balance.pose(), SlackPose.make({"yaw": 0.0, "arm_l": 2.8, "arm_r": 2.8, "fore_l": 0.3, "fore_r": 0.3,
-			"head": 0.0, "lean": 0.0, "torso": 0.0, "sway": 0.0, "drop": 0.0, "flex": 0.0}), t)
-	var pose := _balance.pose()
-	pose = _with_steps(pose)
-	if state.bounce.active or state.bounce.surfing():
-		return SlackDynamicPoses.apply(pose, state.bounce, _time)
-	if not state.trick.is_empty():
-		# the trick's own pose, eased in from the balancing body and out again
-		var t := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-		var held := SlackTrickPoses.held(str(state.trick.id), t, _time)
-		if not held.is_empty():
-			if not held.has("torso"):
-				held["torso"] = pose.torso
-			pose = SlackPose.blend(pose, SlackPose.make(held), SlackTrickPoses.envelope(t))
-	return pose
-
-
-## Feet along the line, from the walk's own footwork (SlackGait): one foot
-## swings through low and reaches toe-first for the webbing while the other
-## carries you, a foot hovers when you stall, and the hips dip a little as
-## the weight rolls over. Figure px per metre of stride is kept small so a
-## step reads heel-to-toe on the line.
-const GAIT_PX_PER_M := 14.0
-const GAIT_LIFT_PX := 3.5
-
-func _with_steps(pose: Dictionary) -> Dictionary:
-	var g := state.gait
-	pose = pose.duplicate()
-	var feet_px: Array[Vector2] = []
-	for i in 2:
-		var f := g.foot(i)
-		var x := clampf(float(f.along) * GAIT_PX_PER_M, -8.0, 8.0)
-		feet_px.append(Vector2(x, -float(f.lift) * GAIT_LIFT_PX))
-	pose.foot_l = feet_px[0]
-	pose.foot_r = feet_px[1]
-	# weight sinks onto the stance leg mid-swing and rolls up at the plant
-	var swing_lift := float(g.foot(g.swing).lift)
-	pose.drop = float(pose.drop) + 0.4 + 0.7 * swing_lift
-	return pose
-
-
-func _draw_walker(ci: CanvasItem) -> void:
-	var at := feet()
-	var pose: Dictionary
-	var offset := Vector2.ZERO
-	var angle := 0.0
-	if state.status == SlacklineState.Status.WALKED:
-		# the far tree: a slap on the bark, a breather, then arms up
-		var fin := SlacklineEdges.finish(_phase_age)
-		pose = fin.pose
-		offset = fin.offset
-	elif _phase == Phase.READY:
-		# stepping up from the ground beside the tree and finding your feet
-		var m := SlacklineEdges.mount(_phase_age)
-		pose = m.pose
-		offset = m.offset
+## (or wincing), and anybody who's stopped to watch your own line.
+func _draw_people(ci: CanvasItem) -> void:
+	var v := _stage.view
+	var list: Array[Dictionary] = []
+	if is_travel():
+		for w in _life.watchers:
+			var there: bool = is_equal_approx(w.x, w.to)
+			list.append({"id": w.look.id, "x": w.x, "along": w.along, "facing": -signf(float(w.x)),
+				"mode": "cheer" if w.cheer > 0.0 else ("look_up" if there else "run")})
 	else:
-		pose = _pose()
-		var reach := SlacklineEdges.reach_layer(state.progress)
-		pose = SlacklineEdges.overlay(pose, reach.pose, reach.w)
-		var save := SlacklineEdges.save_layer(state.lean, state.lean_speed, _time)
-		pose = SlacklineEdges.overlay(pose, save.pose, save.w)
-		var flourish := SlacklineEdges.catch_layer(_catch_age)
-		pose = SlacklineEdges.overlay(pose, flourish.pose, flourish.w)
-	_shadow(ci, at.x, absf(ART.GROUND_Y - at.y - offset.y))
-	at.y -= state.bounce.lift()
-	_figure.show_pose(pose)
-	ci.draw_set_transform((at + offset).round() + _shake_offset(), angle, Vector2.ONE)
-	var box := _figure.rect_at(Vector2.ZERO)
+		for i in ART.CROWD.size():
+			var spec: Dictionary = ART.CROWD[i]
+			var c: Dictionary = _crowd[i]
+			var mode := "cheer" if c.cheer > 0.0 else ("look_up" if c.gasp > 0.0 or not spec.sit else "sit")
+			list.append({"id": spec.look, "x": spec.x, "along": float(spec.along) * v.meters + float(spec.past), "facing": -signf(float(spec.x)), "mode": mode, "seat": spec.sit})
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.along > b.along)
+	for p in list:
+		var z := v.z_of(float(p.along))
+		if z < 1.2:
+			continue
+		var at := v.at(float(p.x), v.ground(), z)
+		var units := minf(v.scale_at(z), ROOM * SlackView.BODY)
+		if absf(at.x - 240.0) > 240.0 + units:
+			continue
+		SlackStage.oval(ci, at, units * 0.34, units * 0.07, _stage.shadow_color())
+		if p.get("seat", false):
+			_draw_seat(ci, at, units)
+		_people.figure(p.id).set_zoom(units / SlackView.BODY, ROOM)
+		var pose := MiniPeople.pose(p.mode, _time * (0.6 if p.mode == "run" else 1.0) + float(p.along), p.facing)
+		if p.mode in ["cheer", "look_up"]:
+			# standing square on the ground, big enough here to see it
+			pose.merge({"foot_l": Vector2(3.2, 0.0), "foot_r": Vector2(-3.2, 0.0)}, true)
+		_people.show_pose(p.id, pose)
+		_people.draw(ci, p.id, at)
+
+
+## A round of log to sit on, [param u] menu units to a metre.
+func _draw_seat(ci: CanvasItem, at: Vector2, u: float) -> void:
+	var ink := Color("2a1b14")
+	var px := 0.5
+	var r := MiniArt.snap(Rect2(at + Vector2(-0.29, -0.42) * u, Vector2(0.58, 0.42) * u))
+	var top := Vector2(r.get_center().x, r.position.y)
+	var rx := r.size.x * 0.5
+	var ry := maxf(u * 0.09, 1.0)
+	SlackStage.oval(ci, Vector2(top.x, r.end.y), rx + px, ry + px, ink)
+	ci.draw_rect(r.grow_individual(px, 0, px, 0), ink)
+	SlackStage.oval(ci, Vector2(top.x, r.end.y), rx, ry, Color("6b4829"))
+	ci.draw_rect(r, Color("6b4829"))
+	# bark, lit from the right
+	ci.draw_rect(MiniArt.snap(Rect2(r.end.x - rx * 0.5, r.position.y, rx * 0.5, r.size.y)), Color("92693d"))
+	for i in 4:
+		var x := r.position.x + rx * (0.3 + i * 0.42)
+		ci.draw_rect(MiniArt.snap(Rect2(x, r.position.y + ry + fmod(i * 1.7, 2.0), px, r.size.y * (0.5 + 0.12 * (i % 3)))), Color("47301f"))
+	# the sawn top and its rings
+	SlackStage.oval(ci, top, rx + px, ry + px, ink)
+	SlackStage.oval(ci, top, rx, ry, Color("d6bd88"))
+	if u > 18.0:
+		SlackStage.oval(ci, top, rx * 0.6, ry * 0.6, Color("b0925f"))
+		SlackStage.oval(ci, top, rx * 0.45, ry * 0.45, Color("d6bd88"))
+
+
+## The webbing from under the camera to the far tree, and whoever's on it.
+func _draw_line_and_walker(ci: CanvasItem) -> void:
+	_web.draw_anchor(ci, _stage.view, _stage.far_half(), _pal)
+	_web.draw(ci, _stage.view, _pal)
+	if _phase == Phase.SELECT:
+		return
+	var at := ((feet() + _offset * _body_scale()) * 2.0).round() * 0.5
+	var box := _figure.rect_at(at)
 	_light.rim_under_sil(ci, _figure.silhouette(), box)
-	_figure.draw_at(ci, Vector2.ZERO)
-	_light.tint_over_sil(ci, _figure.silhouette(), box, _time, at.x)
-	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
-	var head := at + offset + Vector2(float(pose.sway) * 0.5, -(SlackRig.STAND_H + SlackRig.TORSO + 4.0) + float(pose.drop))
-	_headlamp(ci, head, -1.0 if state.bounce.facing < 0 or state.backing else 1.0)
+	_figure.draw_at(ci, at)
+	_light.tint_over_sil(ci, _figure.silhouette(), box, _time, state.progress * _stage.view.meters)
+	if state.facing < 0 and not _figure.joints.is_empty():
+		_light.lamp(ci, at + ((_figure.joints.head as Vector2) + Vector2(0, -2)) * _body_scale())
+
+
+## What's in the air in front of everything, then the colour of the hour.
+func _draw_air(ci: CanvasItem) -> void:
+	_life.draw_front(ci, 0.0)
+	_fx.draw(ci)
+	_draw_wind(ci)
+	_light.weather(ci, _time, 216.0)
+	_light.grade(ci)
 
 
 func _shake_offset() -> Vector2:
@@ -1167,70 +1147,37 @@ func _shake_offset() -> Vector2:
 	return (Vector2(sin(_time * 53.0), cos(_time * 41.0)) * _shake * 1.5).round()
 
 
-## A soft shadow on the dirt under the walker, smaller the higher they are.
-func _shadow(ci: CanvasItem, x: float, height: float) -> void:
-	var w := clampf(22.0 - height * 0.12, 8.0, 22.0)
-	ci.draw_rect(Rect2(x - w / 2.0, ART.GROUND_Y + 3, w, 2), Color(0.082, 0.078, 0.11, 0.28))
-	ci.draw_rect(Rect2(x - w / 4.0, ART.GROUND_Y + 3, w / 2.0, 2), Color(0.082, 0.078, 0.11, 0.2))
-
-
-## After dark, a headlamp that lights the line ahead (see SlacklineLight).
-func _headlamp(ci: CanvasItem, head: Vector2, facing := 1.0) -> void:
-	_light.headlamp(ci, head, float(state.line.line_y), signf(facing), _time)
-
-
 ## Streaks of wind across the screen while a gust blows.
 func _draw_wind(ci: CanvasItem) -> void:
 	if _phase != Phase.WALK or not state.gusting():
 		return
 	var side := float(state.warning().get("side", 1))
-	for i in 10:
+	for i in 12:
 		var speed := 260.0 + (i % 3) * 70.0
 		var x := fposmod(i * 97.0 + _time * speed * side, SCREEN.x + 60.0) - 30.0
-		var y := 30.0 + fposmod(i * 53.0, 190.0) + sin(_time * 3.0 + i) * 3.0
-		ci.draw_rect(Rect2(x, y, 16 + (i % 3) * 6, 1), Color(0.961, 0.933, 0.878, 0.45))
-
-
-## The weather in front of everything, then the colour of the hour over it.
-func _draw_night(ci: CanvasItem) -> void:
-	_light.weather(ci, _time, ART.GROUND_Y)
-	_light.grade(ci)
-
-
-## What the light puts on the dirt: the trees' and the walker's shadows and
-## the sun dappling through the canopy.
-func _light_ground(ci: CanvasItem, l: Dictionary) -> void:
-	var trunk := float(_trees.get("%s0" % _young(l), {}).get("half", 5.0 if _young(l) else 10.0))
-	var tall := 150.0 if _young(l) else 330.0
-	var trees := [{"x": l.span.x, "half": trunk, "height": tall}, {"x": l.span.y, "half": trunk, "height": tall}]
-	var walker := Vector2.ZERO
-	var stand := 1.0
-	if _phase in [Phase.READY, Phase.WALK] or (_phase == Phase.RESULT and state.status == SlacklineState.Status.WALKED):
-		walker = feet()
-		stand = 1.0 - clampf(float(_figure.pose.get("drop", 0.0)) / 40.0, 0.0, 0.6)
-	_light.ground(ci, _time, float(ART.GROUND_Y), trees, _anchors(l), walker, stand)
-
-
-## Off the line: a quick tip to one side, then dusting off in the dirt.
-func _draw_fallen(ci: CanvasItem) -> void:
-	var start := feet()
-	var ground := ART.GROUND_Y + 6.0
-	var f := SlacklineEdges.fall(_fall_age, _fall_ctx)
-	var at := start + Vector2(f.offset)
-	at.y = minf(at.y, ground)
-	_shadow(ci, at.x, ground - at.y)
-	_figure.show_pose(f.pose)
-	ci.draw_set_transform(at.round() + _shake_offset(), float(f.angle), Vector2.ONE)
-	_figure.draw_at(ci, Vector2.ZERO)
-	ci.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE)
+		var y := 40.0 + fposmod(i * 53.0, 200.0) + sin(_time * 3.0 + i) * 3.0
+		ci.draw_rect(MiniArt.snap(Rect2(x, y, 16 + (i % 3) * 6, 0.5)), Color(0.961, 0.933, 0.878, 0.55))
 
 
 func _draw_speech(ci: CanvasItem) -> void:
-	if _speech.text == "" or _phase == Phase.SELECT or is_travel():
+	if _speech.text == "" or is_travel():
 		return
 	var spec: Dictionary = ART.CROWD[_speech.who]
-	ClimbHud.speech(ci, spec.at + Vector2(0, -8), _speech.text, "", _speech.age)
+	var c: Dictionary = _crowd[_speech.who]
+	var at := _spot(spec)
+	if absf(at.x - 240.0) > 236.0 or _speech.age > SPEECH_TIME:
+		return
+	var v := _stage.view
+	var tall := v.scale_at(v.z_of(float(spec.along) * v.meters + float(spec.past))) * (1.45 if spec.sit and c.cheer <= 0.0 and c.gasp <= 0.0 else 2.05)
+	# out to their side, off the walker
+	var out := signf(at.x - 240.0) * maxf(0.0, 104.0 - absf(at.x - 240.0))
+	MiniArt.bubble(ci, at + Vector2(out, -tall - 3.0), _speech.text, SCREEN.x, 38.0)
 
 
 func _button(keyboard: String, gamepad: String) -> String:
 	return MenuInput.button(get_tree(), keyboard, gamepad)
+
+
+## The name of a direction ("up", "down"): the key it's bound to, or the pad's.
+func _key(id: String, pad: String) -> String:
+	return _button(Settings.key_label(Settings.key_for(id)), pad)

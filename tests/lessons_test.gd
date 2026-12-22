@@ -174,7 +174,9 @@ func _ready() -> void:
 	Settings.reset_keys()
 	Settings.prompts = Settings.Prompts.GAMEPAD
 	check(Lessons.text_for("slackline", "lean").begins_with("[Stick]"), "the lesson switches to the stick")
+	check(Lessons.text_for("slackline", "walk").contains("[Stick] up"), "for stepping too")
 	Settings.prompts = Settings.Prompts.KEYBOARD
+	check(Lessons.text_for("slackline", "walk").contains("[W]") and Lessons.text_for("slackline", "settle").contains("[S]"), "stepping and soft knees name their keys")
 	line.state.progress = 0.5
 	line.state.lean = 0.0
 	check(line.state.can_trick() and not line._offer_trick(), "the balance lesson has priority over tricks")

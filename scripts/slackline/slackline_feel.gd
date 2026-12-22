@@ -1,24 +1,24 @@
 class_name SlacklineFeel
 extends Node
-## How the slackline screen feels, apart from how it looks: the camera that
-## follows the walker and leans in on a hard hold, the sounds under load
-## (webbing creak and hum, footfalls, breath, the ratchet, wind in the pines,
-## a landing), gamepad rumble tied to the wobble, a hit-stop on a save or a
-## landed trick, and the way the screen settles in and lets go.
+## How the slackline screen feels, apart from how it looks: how close the
+## camera stands behind the walker, the sounds under load (webbing creak and
+## hum, footfalls, breath, the ratchet, wind in the pines, a landing), gamepad
+## rumble tied to the wobble, a hit-stop on a save or a landed trick, and the
+## way the screen settles in and lets go.
 ##
 ## SlacklineMinigame owns one and hands it events; it never draws and never
-## changes the rules. The picture it moves is the "world" Control the minigame
-## paints (the backdrop, trees, line and people); the HUD stays still.
+## changes the rules. The screen reads [member zoom] for its camera
+## (SlackView), which steps in closer rather than blowing the picture up.
 ##
 ##   feel.on_begin()          # a walk starts: the ratchet
 ##   feel.on_event(e)         # each SlacklineState event
 ##   feel.on_step()           # a foot lands on the line
-##   feel.update(delta)       # every frame; then feel.apply(world)
+##   feel.on_landed()         # they've hit the dirt
+##   feel.update(delta)       # every frame
 ##   feel.time_scale()        # 1, or a hair of hit-stop to fold into dt
 
-const SCREEN := Vector2(480, 270)
-## Furthest the view leans in, and how far it eases back out in a gust.
-const ZOOM_MAX := 1.16
+## Closest the camera comes, and how far it eases back out in a gust.
+const ZOOM_MAX := 1.14
 const ZOOM_WALK := 1.04
 const ZOOM_GUST := 0.05
 ## Seconds the screen takes to settle in when it opens, and how far in it
@@ -34,19 +34,16 @@ const STOP_TRICK := 0.08
 const STOP_SPEED := 0.3
 
 var game: SlacklineMinigame
-## The view now: zoom, and the world point sitting at the middle of the screen.
+## How close the camera is (1 is its usual place).
 var zoom := 1.0 + ARRIVE_ZOOM
-var focus := SCREEN / 2.0
 
 var _zoom_v := 0.0
-var _focus_v := Vector2.ZERO
 var _age := 0.0
 var _stop := 0.0
 var _tension := 0.0
 var _creak_wait := 0.6
 var _breath_wait := 2.0
 var _rumble_wait := 0.0
-var _landed := false
 var _hum: AudioStreamPlayer
 var _pines: AudioStreamPlayer
 var _hum_db := -60.0
@@ -94,7 +91,6 @@ func release() -> void:
 
 func on_begin() -> void:
 	Sound.play("slack_ratchet", -6.0, 0.03)
-	_landed = false
 	_creak_wait = 1.2
 	_breath_wait = 2.5
 	_stop = 0.0
@@ -118,14 +114,21 @@ func on_event(e: Dictionary) -> void:
 			_kick(0.025)
 			Sound.play("slack_stick", -4.0, 0.05)
 			Rumble.play("stuck")
-		"buck":
-			_kick(0.012 * float(e.kick))
-			Sound.play("slack_creak", -8.0 + 4.0 * float(e.kick), 0.1)
+		"stuck":
+			_kick(0.015)
+			Sound.play("slack_stick", -9.0, 0.05, 1.0 + 0.1 * float(int(e.get("pot", 0)) > 1000))
+			Rumble.play("stuck")
+		"ride":
+			Sound.play("slack_creak", -10.0, 0.1)
 		"gust":
 			_gust = 1.0
-		"fell":
-			# the view lets go of the walker and pulls back as you drop
-			_landed = false
+
+
+## The thud when the walker reaches the dirt.
+func on_landed() -> void:
+	Sound.play("slack_thud", -2.0, 0.05)
+	Rumble.play("land")
+	_zoom_v += 0.12
 
 
 ## A little punch in the view (zoom out and back), if camera moves are on.
@@ -157,64 +160,33 @@ func update(delta: float) -> void:
 	_camera(delta)
 	_sound(delta, walking)
 	_buzz(delta, walking)
-	_landing()
 
 
 func _camera(delta: float) -> void:
 	var z := 1.0
-	var f := SCREEN / 2.0
 	var stiff := 90.0
 	if Settings.camera_moves:
 		match game._phase:
 			SlacklineMinigame.Phase.READY:
 				z = lerpf(1.0, ZOOM_WALK, clampf(game._phase_age / 0.6, 0.0, 1.0))
-				f = _walker()
 			SlacklineMinigame.Phase.WALK:
 				z = ZOOM_WALK + (ZOOM_MAX - ZOOM_WALK) * _tension
 				if not game.state.trick.is_empty():
 					z += 0.03
 				if game.state.gusting():
 					z -= ZOOM_GUST
-				f = _walker()
 			SlacklineMinigame.Phase.FALL:
 				stiff = 40.0
 			_:
 				stiff = 30.0
 		# the screen settles in when it opens
 		z += ARRIVE_ZOOM * pow(1.0 - smoothstep(0.0, ARRIVE_TIME, _age), 2.0)
-	# critically damped springs: no overshoot but the kick
-	var k := stiff
-	var c := 2.0 * sqrt(k)
-	_zoom_v += (k * (z - zoom) - c * _zoom_v) * delta
-	zoom = clampf(zoom + _zoom_v * delta, 1.0, ZOOM_MAX + ARRIVE_ZOOM + 0.05)
+	# a critically damped spring: no overshoot but the kick
+	_zoom_v += (stiff * (z - zoom) - 2.0 * sqrt(stiff) * _zoom_v) * delta
+	zoom = clampf(zoom + _zoom_v * delta, 0.94, ZOOM_MAX + ARRIVE_ZOOM)
 	if not Settings.camera_moves:
 		zoom = 1.0
 		_zoom_v = 0.0
-	_focus_v += (30.0 * (f - focus) - 2.0 * sqrt(30.0) * _focus_v) * delta
-	focus += _focus_v * delta
-
-
-## Where the camera likes the walker: the feet, with the body above the middle.
-func _walker() -> Vector2:
-	return game.feet() + Vector2(0, -34)
-
-
-## Puts the view on [param world]: scale and position so [member focus] sits
-## at the middle of the screen without ever showing past the picture.
-func apply(world: Control) -> void:
-	world.scale = Vector2(zoom, zoom)
-	world.position = _origin()
-
-
-func _origin() -> Vector2:
-	var at := SCREEN / 2.0 - focus * zoom
-	return at.clamp(SCREEN * (1.0 - zoom), Vector2.ZERO).round()
-
-
-## Where a point in the painted scene lands on the screen now (for callouts
-## that start over the walker).
-func to_screen(point: Vector2) -> Vector2:
-	return point * zoom + _origin()
 
 
 # ------------------------------------------------------------------ sound
@@ -260,12 +232,3 @@ func _buzz(delta: float, walking: bool) -> void:
 	if _rumble_wait <= 0.0:
 		_rumble_wait = lerpf(0.34, 0.12, _tension)
 		Rumble.play("wobble", 0.5 + 0.8 * _tension)
-
-
-## The thud when the walker reaches the dirt.
-func _landing() -> void:
-	if game._phase == SlacklineMinigame.Phase.FALL and game._fall_t >= 1.0 and not _landed:
-		_landed = true
-		Sound.play("slack_thud", -2.0, 0.05)
-		Rumble.play("land")
-		_zoom_v += 0.12

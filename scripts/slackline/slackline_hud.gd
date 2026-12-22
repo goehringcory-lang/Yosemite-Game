@@ -1,9 +1,10 @@
 class_name SlacklineHud
 extends RefCounted
 ## The slackline screen's overlays, on the menus' cream paper and oak
-## (MiniArt, UiInk): the balance meter, the line plate with your
-## progress, the score and flow, the trick prompt, the pop-up callouts, the
-## card where you pick a line, and the results card with its medal.
+## (MiniArt, UiInk): the balance arc over the walker, the line plate with your
+## progress, the score and flow, the card for the pose you're holding, the
+## pop-up callouts, the card where you pick a line, and the results card with
+## its medal.
 
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const SCREEN := Vector2(480, 270)
@@ -16,6 +17,11 @@ const MEDALS := [
 	[Color("f1cf6a"), Color("ad7a22"), Color("fff4c0")],
 ]
 const MEDAL_NAMES := ["", "Bronze", "Silver", "Gold"]
+## The balance arc: how far over the walker's feet it bends (menu units), how
+## far round it runs each way (radians, a full lean), and its beads each side.
+const ARC_R := 88.0
+const ARC_SPAN := 0.62
+const BEADS := 15
 
 
 # ---------------------------------------------------------------- walking
@@ -34,91 +40,76 @@ static func zone(lean: float) -> int:
 	return 1 if a >= SlacklineState.STEADY_LEAN else 0
 
 
-## The colour that goes with a lean, the same on the gauge and on the body.
+## The colour that goes with a lean.
 static func zone_color(lean: float) -> Color:
-	return [UI.GOOD_DARK, UI.WARN, Color("e0493a")][zone(lean)]
+	return [UI.GOOD, UI.WARN, Color("e0493a")][zone(lean)]
 
 
-## The balance gauge, top center. It is slim and see-through while you're
-## steady and brightens as you tip, because the body (see [method body_cue])
-## carries the message; the gauge is the support. Green in the middle, orange
-## where you stop to steady yourself, red at the edges. [param ghost] is
-## where the needle was a moment ago. Chevrons flash on the side a buck or
-## gust is coming from.
-static func meter(ci: CanvasItem, state: SlacklineState, ghost: float, time: float, shake: float) -> void:
+## Where a lean of [param lean] (-1..1) is on the arc over [param feet].
+static func arc_point(feet: Vector2, lean: float, r := ARC_R) -> Vector2:
+	var a := clampf(lean, -1.08, 1.08) * ARC_SPAN
+	return feet + Vector2(sin(a), -cos(a)) * r
+
+
+## The balance arc: a bow of beads over the walker's head, so the body itself
+## is the needle. Green in the middle where you're steady, orange where you
+## stop to catch yourself, red at the ends where you come off, with a pale post
+## at each change of colour. The big bead is where you're leaning; the hollow
+## one ahead of it is where that lean is taking you in a moment, which is the
+## one to steer. It is faint while you're steady and firms up as you tip.
+static func arc(ci: CanvasItem, state: SlacklineState, feet: Vector2, time: float) -> void:
 	var w := state.warning()
-	var att := clampf(0.45 + absf(state.lean) / SlacklineState.STEADY_LEAN * 0.55, 0.45, 1.0)
-	if not w.is_empty() or not state.trick.is_empty():
-		att = 1.0
-	var r := Rect2(150, 8, 180, 22)
-	r.position += Vector2(sin(time * 61.0), cos(time * 47.0)) * shake
-	chip(ci, r, 0.45 + 0.55 * att)
-	var bar := Rect2(r.position.x + 8, r.position.y + 9, r.size.x - 16, 5)
-	var mid := bar.get_center().x
-	var a := 0.4 + 0.6 * att
-	ci.draw_rect(bar.grow(1), Color(OUTLINE, 0.6 * a))
-	ci.draw_rect(bar, Color(RED, a))
-	var warn_w := bar.size.x * 0.9
-	ci.draw_rect(Rect2(mid - warn_w / 2.0, bar.position.y, warn_w, bar.size.y), Color(UI.WARN, a))
-	var safe := bar.size.x * SlacklineState.STEADY_LEAN
-	var steady := Rect2(mid - safe / 2.0, bar.position.y, safe, bar.size.y)
-	ci.draw_rect(steady, Color(UI.GOOD, a))
-	UI.zone_ends(ci, steady, false, a)
-	var calm := bar.size.x * SlacklineState.CENTER
-	ci.draw_rect(Rect2(mid - calm / 2.0, bar.position.y, calm, bar.size.y), Color(UI.GOOD.lightened(0.22), a))
-	ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1)), Color(1, 1, 1, 0.2 * a))
-	# the needle: a pointer with a tail line, coloured by the zone you're in
-	var gx := bar.position.x + bar.size.x * (ghost + 1.0) / 2.0
-	ci.draw_rect(Rect2(gx, bar.position.y - 1, 1, bar.size.y + 2), Color(UI.CREAM, 0.3 * a))
-	var nx := roundf(bar.position.x + bar.size.x * (state.lean + 1.0) / 2.0)
-	var col := UI.CREAM if zone(state.lean) == 0 else zone_color(state.lean).lightened(0.35)
-	ci.draw_rect(Rect2(nx - 1, bar.position.y - 2, 3, bar.size.y + 4), OUTLINE)
-	ci.draw_rect(Rect2(nx, bar.position.y - 1, 1, bar.size.y + 2), col)
-	for i in 3:
-		ci.draw_rect(Rect2(nx - 2 + i, bar.position.y - 5 + i, 5 - i * 2, 1), OUTLINE if i == 2 else col)
-	# the trick clock fills a hairline under the gauge
-	if not state.trick.is_empty():
-		var f := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-		ci.draw_rect(Rect2(bar.position.x, r.end.y - 3, bar.size.x * f, 1), UI.GOLD)
+	var going := state.heading(0.35)
+	var alarm := clampf(maxf(absf(state.lean), absf(going)) / SlacklineState.STEADY_LEAN, 0.0, 1.0)
+	if not w.is_empty() or state.posing():
+		alarm = 1.0
+	var a := lerpf(0.4, 1.0, alarm)
+	for i in range(-BEADS, BEADS + 1):
+		var lean := float(i) / BEADS
+		var p := arc_point(feet, lean)
+		var big := absi(i) == roundi(SlacklineState.STEADY_LEAN * BEADS) or absi(i) == roundi(SlacklineState.EDGE * BEADS)
+		var col := zone_color(lean)
+		if big:
+			_bead(ci, p, 4.0, UI.CREAM, a)
+		else:
+			_bead(ci, p, 3.0 if i != 0 else 4.0, col.lightened(0.25) if absf(lean) < SlacklineState.CENTER else col, a)
+	# where the lean is going, then where it is
+	var tip := arc_point(feet, going)
+	_bead(ci, tip, 6.0, OUTLINE, a)
+	_bead(ci, tip, 4.0, Color(zone_color(going).lightened(0.45), 0.9), a)
+	_bead(ci, tip, 2.0, OUTLINE, a)
+	var at := arc_point(feet, state.lean)
+	var col := UI.CREAM if zone(state.lean) == 0 else zone_color(state.lean).lightened(0.3)
+	var down := (feet - at).normalized()
+	for k in 5:
+		_bead(ci, at + down * (4.0 + k * 1.0), 7.0 - k * 1.5, OUTLINE, maxf(a, 0.8))
+	for k in 4:
+		_bead(ci, at + down * (4.0 + k * 1.0), 5.0 - k * 1.5, col, maxf(a, 0.8))
+	_bead(ci, at, 8.0, OUTLINE, maxf(a, 0.8))
+	_bead(ci, at, 6.0, col, maxf(a, 0.8))
+	if absf(state.lean) >= SlacklineState.STEADY_LEAN:
+		# press this way: against the tip
+		var dir := -1 if state.lean > 0.0 else 1
+		var beat := 1.5 if fmod(time, 0.36) < 0.18 and Settings.screen_shake else 0.0
+		for k in 2:
+			_chevron(ci, (at + Vector2(dir * (13.0 + k * 7.0 + beat), 0)).round(), dir, Color(col, 1.0 - k * 0.4))
 	if not w.is_empty():
 		var side: int = w.side
-		var gust: bool = w.kind == "gust"
-		var blink: bool = fmod(time, 0.16) < 0.1 or float(w.t) >= 1.0
-		var wcol := Color("9fd8d9") if gust else UI.WARN
-		if blink:
-			# arrows under the gauge's end, pointing the way you're about to be
-			# shoved (lean the other way to meet it)
-			var x := r.end.x - 26.0 if side > 0 else r.position.x + 26.0
+		if fmod(time, 0.2) < 0.13 or float(w.t) >= 1.0:
+			var from := arc_point(feet, -1.0 * side) + Vector2(-side * 16.0, 4.0)
 			for k in 3:
-				_chevron(ci, Vector2(x + side * (k * 6.0 + float(w.t) * 4.0) - side * 6.0, r.end.y + 8), side, wcol)
-		if gust:
-			UI.outlined(ci, Vector2(r.get_center().x, r.end.y + 20), "Gust!", Color("d6f1ee"), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	elif absf(state.lean) >= SlacklineState.STEADY_LEAN and fmod(time, 0.5) < 0.3:
-		UI.outlined(ci, Vector2(r.get_center().x, r.end.y + 12), "Steady...", UI.WARN, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+				_chevron(ci, (from + Vector2(side * (k * 7.0 + float(w.t) * 4.0 - 8.0), 0)).round(), side, Color("9fd8d9"))
+			UI.outlined(ci, (from + Vector2(-side * 6.0, -10.0)).round(), "Gust!", Color("d6f1ee"), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-## What the body says about your balance, drawn over the walker at [param feet]:
-## a glow on the webbing under their feet, green to red as they tip, and when
-## you're past steady a pair of chevrons over their head pointing the way to
-## push (against the tip). [param time] only drives a slow pulse, and it is
-## still when screen shake is off.
-static func body_cue(ci: CanvasItem, feet: Vector2, lean: float, time: float) -> void:
-	var col := zone_color(lean)
-	var z := zone(lean)
-	var pulse := 0.5 + 0.5 * sin(time * 9.0) if Settings.screen_shake and z > 0 else 1.0
-	var a := clampf(0.15 + absf(lean) * 0.7, 0.0, 0.85) * (0.7 + 0.3 * pulse)
-	var half := 9.0 + absf(lean) * 7.0
-	ci.draw_rect(Rect2(feet.x - half, feet.y + 1, half * 2.0, 1), Color(col, a))
-	ci.draw_rect(Rect2(feet.x - half * 0.6, feet.y + 2, half * 1.2, 1), Color(col, a * 0.5))
-	if z == 0:
-		return
-	# push this way: opposite the tip
-	var dir := -1 if lean > 0.0 else 1
-	var base := feet + Vector2(dir * 16, -32)
-	var cue := col.lightened(0.2)
-	for k in 2:
-		var fade := (1.0 - k * 0.45) * (0.8 + 0.2 * pulse)
-		_chevron(ci, base + Vector2(dir * k * 7, 0), dir, Color(cue, fade))
+## A square bead [param size] menu units across, on whole game pixels.
+static func _bead(ci: CanvasItem, at: Vector2, size: float, col: Color, alpha := 1.0) -> void:
+	var r := Rect2(((at - Vector2(size, size) * 0.5) * 2.0).round() * 0.5, Vector2(size, size))
+	if col != OUTLINE and size > 2.0:
+		ci.draw_rect(r.grow(0.5), Color(OUTLINE, alpha))
+	ci.draw_rect(r, Color(col, col.a * alpha))
+	if col != OUTLINE and size > 2.0:
+		ci.draw_rect(Rect2(r.position, Vector2(size, 0.5)), Color(1, 1, 1, 0.35 * alpha))
 
 
 ## A soft tint creeping in from the screen's edges as you near falling, red
@@ -172,7 +163,7 @@ static func plate(ci: CanvasItem, line: Dictionary, state: SlacklineState, best_
 ## score on the line from before this walk (0 if none): the score turns gold
 ## when you pass it.
 static func score_box(ci: CanvasItem, state: SlacklineState, shown: int, pulse: float, best := 0) -> void:
-	var r := Rect2(SCREEN.x - 136, 8, 130, 24)
+	var r := Rect2(SCREEN.x - 136, 8, 130, 27)
 	chip(ci, r)
 	var beating := best > 0 and shown > best
 	var col := UiInk.TEXT.lerp(UiInk.HEADING, maxf(pulse, 1.0 if beating else 0.0))
@@ -200,69 +191,50 @@ static func score_box(ci: CanvasItem, state: SlacklineState, shown: int, pulse: 
 			ci.draw_rect(Rect2(px, py, 6.0 * frac, 2), Color(fcol, 0.7))
 
 
-## The streak of tricks landed without bailing, under the score.
-static func streak(ci: CanvasItem, count: int, age: float) -> void:
-	if count < 2:
-		return
-	var label := "Trick streak x%d" % count
-	var w := UI.text_width(label, 10) + 14
-	var r := Rect2(SCREEN.x - 6 - w, 36, w, 14)
-	chip(ci, r, 0.9)
-	UI.ink(ci, r.position + Vector2(7, 11), label, UiInk.HEADING.lerp(UiInk.TEXT, clampf(1.0 - age * 3.0, 0.0, 1.0) * 0.6), 10)
+## The card for the pose you're holding, just over the balance arc ([param y0]
+## its top): its name and where it
+## is in its chain, the bar that fills as it sticks, what's in the pot, and the
+## two things to do next. [param more] and [param up] are the names of the keys
+## that push it further and stand up.
+static func pose_card(ci: CanvasItem, state: SlacklineState, more: String, up: String, time: float, y0 := 60.0) -> void:
+	var t := state.trick
+	var next := state.next_pose()
+	var r := Rect2(SCREEN.x / 2.0 - 104, y0, 208, 39)
+	chip(ci, r)
+	var x := r.position.x + 9
+	UI.ink(ci, Vector2(x, r.position.y + 13), t.name, UiInk.HEADING, 12)
+	# one pip for each pose of the chain on this line
+	var px := x + UI.text_width(t.name, 12) + 7
+	var n := 0
+	while not state.pose_at(t.chain, n).is_empty():
+		n += 1
+	for i in n:
+		var done: bool = i < int(t.step) or (i == int(t.step) and state.stuck)
+		var pip := Rect2(px + i * 7, r.position.y + 6, 5, 5)
+		MiniArt.box(ci, pip, UI.GOLD if done else UiInk.WELL)
+		if i == int(t.step) and not state.stuck and fmod(time, 0.4) < 0.2:
+			ci.draw_rect(pip, UiInk.OAK_LIT)
+	UI.ink(ci, Vector2(r.end.x - 9, r.position.y + 13), "%d" % state.pot if state.pot > 0 else "+%d" % (int(t.points) * state.flow()),
+		UiInk.GOOD if state.pot > 0 else UiInk.DIM, 12, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	MiniArt.bar(ci, Rect2(x, r.position.y + 17, r.size.x - 18, 4), state.trick_age / float(t.time), UI.GOLD if not state.stuck else UI.GOOD)
+	var y := r.end.y - 7
+	if state.stuck:
+		UI.keys(ci, Vector2(x, y), "[%s] Stand up, keep it" % up, UiInk.TEXT, 10, HORIZONTAL_ALIGNMENT_LEFT)
+		if not next.is_empty():
+			UI.keys(ci, Vector2(r.end.x - 9, y), "[%s] %s" % [more, next.name], UiInk.HEADING, 10, HORIZONTAL_ALIGNMENT_RIGHT)
+	else:
+		UI.ink(ci, Vector2(x, y), "Hold it...", UiInk.DIM, 10)
+		if not next.is_empty():
+			UI.ink(ci, Vector2(r.end.x - 9, y), "then %s" % next.name, UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
-## The trick you can do next, bottom center. Lit when you're steady enough to
-## start it; otherwise it says what's missing. While you're doing one it
-## fills as the trick lands. [param key] is the name of the trick button.
-static func trick_prompt(ci: CanvasItem, state: SlacklineState, key: String, time: float) -> void:
-	var t := state.next_trick_info()
-	var ready := state.can_trick()
-	var doing := not state.trick.is_empty()
-	var label := "[%s] %s" % [key, t.name]
-	if doing:
-		label = str(state.trick.name)
-	elif not ready:
-		label = "%s: %s" % [t.name, _trick_wait(state)]
-	var after: Dictionary = SlacklineState.TRICKS[(state.next_trick + 1) % SlacklineState.TRICKS.size()]
-	var tail := "" if doing or not ready else "then %s" % after.name
-	var hint := str(t.get("hint", ""))
-	if hint != "" and ready and not doing:
-		tail = hint
-	var w := maxf(UI.keys_width(label, 10) + (UI.text_width(tail, 10) + 14 if tail != "" else 0.0), 90.0) + 18
-	var r := Rect2((SCREEN.x - w) / 2.0, SCREEN.y - 24, w, 16)
-	var a := 1.0 if ready or doing else 0.85
-	chip(ci, r, a)
-	if doing:
-		var f := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-		ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 3, (r.size.x - 2) * f, 2), UiInk.HEADING)
-	var col := UiInk.HEADING if doing else (UiInk.TEXT if ready else UiInk.DIM)
-	if ready and fmod(time, 1.0) < 0.12:
-		col = UiInk.HEADING
-	UI.keys(ci, Vector2(r.position.x + 9, r.position.y + 12), label, col, 10, HORIZONTAL_ALIGNMENT_LEFT, a)
-	if tail != "":
-		UI.text(ci, Vector2(r.end.x - 9, r.position.y + 12), tail, Color(UiInk.DIM, 0.85), 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
-
-
-## Why the next trick can't start yet.
-static func _trick_wait(state: SlacklineState) -> String:
-	if absf(state.lean) >= SlacklineState.CENTER:
-		return "steady first"
-	if state.progress <= SlacklineState.CALM_START:
-		return "find your feet"
-	if state.progress >= 0.97:
-		return "nearly there"
-	if state._trick_rest > 0.0:
-		return "catch your breath"
-	return "a few steps on"
-
-
-## A small tag under the gauge naming a Timing assist that's on, so a slowed
+## A small tag under the line's plate naming a Timing assist that's on, so a slowed
 ## line doesn't look like a bug.
 static func assist_tag(ci: CanvasItem) -> void:
 	if Settings.timing == 0:
 		return
 	var label := "Pace: %s" % Settings.TIMING_NAMES[Settings.timing]
-	UI.outlined(ci, Vector2(SCREEN.x / 2.0, 46), label, Color(UI.INK_SOFT, 0.7), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER, 0.7)
+	UI.outlined(ci, Vector2(9, 45), label, Color(UI.INK_SOFT, 0.7), 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, 0.7)
 
 
 ## A key hint along the bottom (the first walk shows how to lean).
@@ -301,7 +273,7 @@ static func countdown(ci: CanvasItem, age: float, total: float) -> void:
 	var text := "Walk!" if walk else "Ready..."
 	var local := age - (total - 0.45) if walk else age
 	var pop := 1.0 + maxf(0.0, 0.2 - local) * 2.5
-	ci.draw_set_transform(Vector2(SCREEN.x / 2.0, 96), 0.0, Vector2(pop, pop))
+	ci.draw_set_transform(Vector2(SCREEN.x / 2.0, 62), 0.0, Vector2(pop, pop))
 	UI.outlined(ci, Vector2.ZERO, text, UI.GOLD if walk else UI.CREAM, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
