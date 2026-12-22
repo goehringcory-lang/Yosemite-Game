@@ -27,10 +27,12 @@ const COLUMNS := [
 ## Acted poses, painted after COLUMNS (CharacterSheet.with_breath puts the
 ## breathing column between the two): sitting on the ground (and its blink),
 ## a wave (two frames), an axe raised and struck, stirring a pot (two),
-## coiling a rope (two), and a box hugged to the chest (standing and two steps).
+## coiling a rope (two), a box hugged to the chest (standing and two steps),
+## and the walk's two passing frames.
 const ACTED := [
 	["sit", 0], ["sit_blink", 0], ["wave_a", 0], ["wave_b", 0], ["chop_up", 0], ["chop_down", 0],
 	["stir_a", 0], ["stir_b", 0], ["coil_a", 0], ["coil_b", 0], ["haul", 0], ["haul", 1], ["haul", 2],
+	["half", 1], ["half", 2],
 ]
 ## Poses with both hands busy (only what's worn stays on).
 const BUSY := ["crouch", "arms_up", "reach", "carry", "sit", "sit_blink", "wave_a", "wave_b",

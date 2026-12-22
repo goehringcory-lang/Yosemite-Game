@@ -184,7 +184,7 @@ func _build_words() -> void:
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.position = Vector2(14, band_top + 8)
 	_portrait.size = Vector2(50, 50)
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_canvas.add_child(_portrait)
 	var left := 74.0 if _portrait.texture else 16.0
 	var width := SCREEN.x - left - 14

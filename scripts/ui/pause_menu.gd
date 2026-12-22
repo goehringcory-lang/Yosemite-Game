@@ -348,7 +348,7 @@ func _build_card() -> Control:
 	face.custom_minimum_size = Vector2(48, 48)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	frame.add_child(face)
 	frame.visible = face.texture != null
 	column.add_child(frame)
