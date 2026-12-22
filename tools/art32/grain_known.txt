@@ -1,10 +1,8 @@
-assets/sprites/ahwahnee/carved_oak.png
 assets/sprites/buildings/camp4_table_cook_glow.png
 assets/sprites/buildings/seasons/wahhoga_roundhouse_snow.png
 assets/sprites/buildings/wahhoga_roundhouse.png
 assets/sprites/flora.png
 assets/sprites/flora_glow.png
-assets/sprites/glacier/viewer.png
 assets/sprites/hub_buildings/hotel_128.png
 assets/sprites/hub_buildings/hotel_128_glow.png
 assets/sprites/hub_buildings/hotel_96.png
@@ -21,5 +19,4 @@ assets/sprites/portraits/carrie_bethel.png
 assets/sprites/portraits/lucy_telles.png
 assets/sprites/portraits/maggie_howard.png
 assets/sprites/portraits/maria_lebrado.png
-assets/sprites/terrain.png
 assets/sprites/tiles.png
