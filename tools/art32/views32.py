@@ -44,8 +44,6 @@ FILES = [
     "echo_creek/bunnell_point", "echo_creek/matthes_south", "lyell/potter_point",
     "sunrise_lakes/sunrise_mountain", "buildings/crow_overhang",
     "lamon/leaching_basin", "tioga/road_wall", "tioga/tailings",
-    "lyell/snow_patch_0", "lyell/snow_patch_1", "lyell/snow_patch_2",
-    "vogelsang/snow_patch_0", "vogelsang/snow_patch_1", "vogelsang/snow_patch_2",
     "ahwahnee/garden_wall_h", "ahwahnee/garden_wall_pillar", "ahwahnee/garden_wall_v",
     "curry/curry_wall", "curry/seasons/curry_wall_snow", "valley/seasons/housekeeping_wall_snow",
 ]
@@ -305,7 +303,7 @@ def paint_drop(rel: str, a: np.ndarray) -> np.ndarray:
     return out
 
 
-PROPS = ("garden_wall", "road_wall", "rim_wall", "snow_patch", "tailings", "leaching_basin", "hetch_hetchy_entrance")
+PROPS = ("garden_wall", "road_wall", "rim_wall", "tailings", "leaching_basin", "hetch_hetchy_entrance")
 
 
 def paint(rel: str) -> np.ndarray:
