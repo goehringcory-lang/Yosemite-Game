@@ -18,7 +18,7 @@ draw a road one tile wide that the next draws two), so road_seams.json
 (written by road_seams.py) gives each map the crossing both agree on, and
 ``anchor_end`` bends the last stretch of the traced line to it.
 
-Pure numpy; coordinates are in art pixels (x, y), ``T`` art pixels to a tile.
+Pure numpy; coordinates are in pixels (x, y), ``T`` pixels to a tile.
 """
 from __future__ import annotations
 
@@ -300,9 +300,9 @@ def _side_of(e: np.ndarray, W: float, H: float) -> tuple[int, int]:
 # the edge and on the agreed line for this far inside the edge (art px, in
 # tiles), not only at the edge itself.
 STRAIGHT = 3.5
-# The middle of the overlap band, in art px inside the edge (Seam.OVERLAP / 2
-# game px), where road_seams.py measures the crossing.
-MID = 16.0
+# The middle of the overlap band, in px inside the edge (Seam.OVERLAP / 2),
+# where road_seams.py measures the crossing.
+MID = 32.0
 
 
 def anchor_end(r: Road, k: int, anchors: list, W: float, H: float, T: int) -> None:

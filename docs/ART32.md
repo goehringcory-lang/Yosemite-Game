@@ -67,45 +67,30 @@ screen is painted in code, so `assets/shaders/palette_snap.gdshader`
 `tools/art32/snap_colors.py` snapped the color literals in the menu, climbing
 and station code.
 
-## The native finish outdoors
+## The ground outdoors
 
-The outdoor areas (all but Tuolumne Meadows) have their ground painted again
-natively by `tools/art32/ground32/` and their parked cars by
-`tools/art32/vehicles32/paint.py`; see the README's "native 32px finish". The ground
-uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
+Parked cars, bridges and boats are painted by `tools/art32/vehicles32/paint.py`.
+Every outdoor area's ground is painted natively at 32px by
+`tools/art32/ground32/paint.py` (one art pixel is one game pixel), from a dump
+of the area's terrain grid and props:
+
+    godot --headless --path . res://tools/art32/ground32/dump.tscn -- DUMP_DIR
+    python3 tools/art32/ground32/paint.py DUMP_DIR [REGION ...]
+    python3 tools/normals/normals.py GROUND...
+    python3 tools/perf/water_cells.py
+
+It uses ramps of its own (`ground32/ramps.py`) that extend the palette's ramps
 with in-between steps, so a meadow or a river reads as one calm surface.
+Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`,
+`RoadClear`, `river_pools`, `water_cells.py`), so change them together.
 
-### The ground's finish (`ground32/finish.py`, `richen.py`)
-
-The ground is held to the bar of a hand-placed pixel-art ground: rich,
-readable colour and crisp edges between kinds, not a noisy wash.
-
-- **Colour.** `richen.py` made every ground ramp richer once (December
-  2026): more colour in the turf and the warm dirt of trails, camps and sand,
-  shadows turning cool (greens toward blue-green, browns toward red-brown,
-  granite toward slate) and lights turning warm, with a little more spread.
-  Each new colour is eased back until `seasonal_ground.gdshader` still sorts
-  it as before (grass, water, flower dot), so seasons, wind and snow treat it
-  the same; the shader's `TRAIL_RAMP` follows the trail ramp. Water, lakes,
-  asphalt, concrete and bridge planks keep their colours.
-- **Edges.** `finish.py` runs at the end of `paint.py`: an art pixel of dark
-  lip along the bottom of turf where it meets bare ground, a lit top edge, a
-  shadow cast two art pixels onto the dirt below (light from the upper
-  left), a soft outline on the other sides, slabs of granite and hornfels
-  rimmed light above and dark below, and a worn lip just inside a trail
-  through bare ground. Lone blades and pebbles don't make edges (the kinds
-  are smoothed first) and blades over an edge stay on top of it.
-- **Calm.** Inside each kind of turf or bare ground the one-step wobbles of
-  tone become broad patches of one tone, the tufts gather in clumps with
-  plain sward between, and about half the pebbles on bare ground are swept
-  off in patches, so the motifs read on a quiet ground.
-
-Grounds painted before it are brought up to date in place, without the
-dump (`python3 tools/art32/ground32/finish.py [PNG ...]`, then `normals.py`
-on them): old ramp colours become the same step of the new ramp and the
-finish runs once; a ground with no old colours is left alone, so running it
-twice changes nothing. Tuolumne Meadows and Tenaya Lake keep their own
-ground (`tools/hubs/tuolumne_ground.gd`).
+- **Grain.** Edges, motifs and lines are 1px; nothing is painted small and
+  doubled. Tone lies in broad calm pools with the motifs gathered in clumps.
+- **Edges.** `finish.py` runs at the end of `paint.py`: a lit lip and a dark
+  foot on turf that stands over bare ground, and the shadow it casts.
+- **After the painter.** Badger Pass (`badger_base.py`, `dry_slopes.py`),
+  Tenaya Lake's bed (`tenaya_water.py`) and the snow and worn-lawn patches
+  (`patches.py`) have their own small passes.
 
 ## The real park
 

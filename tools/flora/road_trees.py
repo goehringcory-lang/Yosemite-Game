@@ -14,8 +14,7 @@ so these trees go, with their collision.
 Then repaint the grounds of the areas it changed, so the contact shadows
 painted under the trees go too: dump the areas (ground32/dump.tscn) before and
 after, paint both with ground32/paint.py --out, and where the committed ground
-still equals the "before" painting take the "after" one. Tuolumne Meadows and
-Tenaya Lake take their roads from tools/art32/ground32/own_roads.py instead.
+still equals the "before" painting take the "after" one.
 """
 from __future__ import annotations
 
