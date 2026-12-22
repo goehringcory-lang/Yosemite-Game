@@ -109,9 +109,8 @@ static func _prompt(ci: CanvasItem, torso: Vector2, tucked: bool) -> void:
 		var s := "[%s] Tuck in" % UI.button(ci, "Down", "Stick down")
 		var w := UI.keys_width(s, 10)
 		var r := Rect2((torso + Vector2(-w * 0.5 - 5, 29)).round(), Vector2(w + 10, 16))
-		ci.draw_rect(Rect2(r.position + Vector2(1, 1), r.size), Color(0.05, 0.04, 0.07, 0.35))
-		ci.draw_rect(r, Color(0.16, 0.11, 0.09, 0.88))
-		UI.keys(ci, Vector2(r.position.x + 5, r.position.y + 12), s, UI.CREAM, 10)
+		UI.panel(ci, r)
+		UI.keys(ci, Vector2(r.position.x + 5, r.position.y + 12), s, UI.INK, 10)
 
 
 static func _rock(ci: CanvasItem, x: float, y: float, t: float, warn: float, span: float, time: float) -> void:
@@ -138,11 +137,39 @@ static func _rock(ci: CanvasItem, x: float, y: float, t: float, warn: float, spa
 		var n: int = s[2]
 		for k in 3:
 			ci.draw_rect(Rect2(p + Vector2(0, -n - 5 - k * 5), Vector2(1, 3)), Color(STONE_LIT, 0.45 - k * 0.12))
-		ci.draw_rect(Rect2(p - Vector2(n + 1, n), Vector2(n * 2 + 2, n * 2)), INK)
-		ci.draw_rect(Rect2(p - Vector2(n, n + 1), Vector2(n * 2, n * 2 + 2)), INK)
-		ci.draw_rect(Rect2(p - Vector2(n, n), Vector2(n * 2, n * 2)), STONE)
-		ci.draw_rect(Rect2(p - Vector2(n, n), Vector2(n * 2 - 1, maxi(n / 2, 1))), STONE_LIT)
-		ci.draw_rect(Rect2(p + Vector2(0, n - 2), Vector2(n, 2)), STONE_DARK)
+		_stone(ci, p, n, int(s[0]))
+
+
+## A broken block of granite [param n] units from middle to edge, a row of
+## screen pixels at a time: corners knocked off, a lit top facet, a dark
+## underside. [param shape] varies the corners.
+static func _stone(ci: CanvasItem, p: Vector2, n: int, shape: int) -> void:
+	var px := MiniArt.PX
+	var cut := [0.35 + 0.1 * posmod(shape, 4), 0.7 - 0.1 * posmod(shape, 5), 0.65 - 0.1 * posmod(shape, 3), 0.3 + 0.1 * posmod(shape, 6)]
+	var rows := n * 4
+	var spans: Array[Vector2] = []
+	for i in rows:
+		var y := -n + (i + 0.5) * px
+		var end := (absf(y) / n - 0.45) / 0.55
+		var l := maxf(end, 0.0) * float(cut[0] if y < 0.0 else cut[2])
+		var r := maxf(end, 0.0) * float(cut[1] if y < 0.0 else cut[3])
+		spans.append(Vector2(snappedf(-n * (1.0 - l), px), snappedf(n * (1.0 - r), px)))
+	for i in rows:
+		var at := p + Vector2(spans[i].x, -n + i * px)
+		ci.draw_rect(Rect2(at - Vector2(px, px), Vector2(spans[i].y - spans[i].x + px * 2.0, px * 3.0)), INK)
+	for i in rows:
+		var u := i / float(rows)
+		var x0 := spans[i].x
+		var x1 := spans[i].y
+		var y := p.y - n + i * px
+		# The top facet slants down to the left, the underside up to the right.
+		var lit := snappedf(lerpf(x0, x1, clampf((0.55 - u) / 0.35, 0.0, 0.8)), px)
+		var dark := snappedf(lerpf(x1, x0, clampf((u - 0.4) / 0.6, 0.0, 0.85)), px)
+		ci.draw_rect(Rect2(p.x + x0, y, x1 - x0, px), STONE)
+		if lit > x0:
+			ci.draw_rect(Rect2(p.x + x0, y, lit - x0, px), STONE_LIT)
+		if dark < x1:
+			ci.draw_rect(Rect2(p.x + dark, y, x1 - dark, px), STONE_DARK)
 
 
 ## Streaks of air across the wall: thin and far apart as it builds, then thick.

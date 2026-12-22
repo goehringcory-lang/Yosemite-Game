@@ -19,6 +19,7 @@ func _env(key: String, fallback: String) -> String:
 
 
 func _ready() -> void:
+	Settings.apply_sharp_text(get_window()) # as the game starts
 	GameClock.paused = true
 	GameClock.minutes = int(_env("LIVE_HOUR", "10")) * 60
 	for what in _env("LIVE_ONLY", ALL).split(","):

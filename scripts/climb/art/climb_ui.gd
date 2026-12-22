@@ -85,6 +85,11 @@ static func outlined(ci: CanvasItem, pos: Vector2, s: String, color := CREAM, si
 			if dx != 0 or dy != 0:
 				ci.draw_string(font(), p + Vector2(dx, dy), s, left, width, size, shadow)
 	ci.draw_string(font(), p, s, left, width, size, Color(color, color.a * alpha))
+	if size >= 14:
+		# The big stamps: a second pass a screen pixel over makes the thin
+		# strokes solid, so the outline doesn't swallow them.
+		ci.draw_string(font(), p + Vector2(MiniArt.PX, 0), s, left, width, size, Color(color, color.a * alpha))
+		ci.draw_string(font(), p + Vector2(0, -MiniArt.PX), s, left, width, size, Color(color, color.a * alpha))
 
 
 ## A label on a small cream chip, for words that sit on the wall itself (a
