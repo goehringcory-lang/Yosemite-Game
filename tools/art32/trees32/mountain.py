@@ -158,7 +158,7 @@ def juniper(W: int, H: int, variant: str, season: str = "summer") -> Art:
     art.recolor(strip & (value_noise(W, H, 4, seed) > 0.35), "deadlimb")
     if season == "winter":
         up = (art.mat == art.m("juniper_leaf"))
-        top = up & ~np.roll(up, 1, axis=0) | (up & (value_noise(W, H, 3, seed + 4) > 0.62) & (art.Y < t.cy))
+        top = up & ~np.roll(up, 2, axis=0) | (up & (value_noise(W, H, 3, seed + 4) > 0.62) & (art.Y < t.cy))
         art.put(top, "snow", 0.8)
     return art
 
@@ -244,7 +244,7 @@ def aspen(W: int, H: int, variant: str, season: str = "summer") -> Art:
         row = bark & (np.abs(art.Y - y) < 0.8)
         xs = np.where(row.any(axis=0))[0]
         if xs.size:
-            x = rng.choice(xs)
+            x = art.X[0, rng.choice(xs)]
             art.put(row & (np.abs(art.X - x) < 1.4), "scar", 0.4)
     art.recolor(bark & (art.Y > H - FOOT - 4) & (value_noise(W, H, 2, seed) > 0.4), "scar")
     return art

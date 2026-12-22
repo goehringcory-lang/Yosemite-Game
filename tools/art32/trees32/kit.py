@@ -22,7 +22,19 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import vivid  # noqa: E402
 
-# The trunk's foot: this many art pixels above the bottom edge, where the
+# Canvas pixels to a painting unit. The painters think in units of two game
+# pixels (the sizes of clumps, limbs and blades); the canvas under them is at
+# game resolution, one art pixel to one pixel like the people, so every edge,
+# fold and outline is a single pixel.
+S = 2
+
+
+def cells(i: float) -> int:
+    """A painting unit's first canvas row or column."""
+    return int(i) * S
+
+
+# The trunk's foot: this many painting units above the bottom edge, where the
 # 16px-era sprites stood (the scenes' offsets and collision assume it).
 FOOT = 4.0
 LIGHT = np.array([-0.56, -0.66, 0.5], dtype=np.float32)
@@ -42,18 +54,19 @@ class Art:
         self.w, self.h = w, h
         self.names = list(ramps)
         self.ramps = [np.array([rgb(c) for c in ramps[n]], dtype=np.uint8) for n in self.names]
-        self.mat = np.full((h, w), -1, np.int16)
-        self.val = np.zeros((h, w), np.float32)
+        self.pw, self.ph = w * S, h * S
+        self.mat = np.full((self.ph, self.pw), -1, np.int16)
+        self.val = np.zeros((self.ph, self.pw), np.float32)
         # the y of the surface normal where foliage was painted (-1 faces up),
         # for snow to settle on
-        self.up = np.zeros((h, w), np.float32)
+        self.up = np.zeros((self.ph, self.pw), np.float32)
         self.rng = np.random.default_rng(seed)
-        self.Y, self.X = np.mgrid[0:h, 0:w].astype(np.float32)
+        self.Y, self.X = grid(w, h)
         # per-material dither strength (fraction of a ramp step)
         self.dither = {n: 0.32 for n in self.names}
         # which shape painted each pixel (one number per put(), counting up
         # as the painter works back to front), for the finish's creases
-        self.layer = np.full((h, w), -1, np.int32)
+        self.layer = np.full((self.ph, self.pw), -1, np.int32)
         self._shapes = 0
         # materials that are flowers and fruit: they keep every pixel
         self.accents = {n for n in self.names if accent(n)}
@@ -61,6 +74,10 @@ class Art:
         # fronds and stems keep their own light: False there
         self.massed = True
         self.soft = PLANE_SOFT
+
+    def inside(self, x: int, y: int) -> bool:
+        """Whether canvas pixel (x, y) is on the canvas."""
+        return 0 <= x < self.pw and 0 <= y < self.ph
 
     def m(self, name: str) -> int:
         return self.names.index(name)
@@ -121,11 +138,11 @@ class Art:
         with t running 0..1 over the whole length."""
         lens = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
         total = sum(lens) or 1.0
-        mask = np.zeros((self.h, self.w), bool)
-        tt = np.zeros((self.h, self.w), np.float32)
-        nx = np.zeros((self.h, self.w), np.float32)
-        ny = np.zeros((self.h, self.w), np.float32)
-        best = np.full((self.h, self.w), 1e9, np.float32)
+        mask = np.zeros((self.ph, self.pw), bool)
+        tt = np.zeros((self.ph, self.pw), np.float32)
+        nx = np.zeros((self.ph, self.pw), np.float32)
+        ny = np.zeros((self.ph, self.pw), np.float32)
+        best = np.full((self.ph, self.pw), 1e9, np.float32)
         run = 0.0
         for i, ln in enumerate(lens):
             ta, tb = run / total, (run + ln) / total
@@ -146,20 +163,20 @@ class Art:
         points that reach out by up to [param spike] of r (needle tips, leaf
         edges). Returns the mask and the normal's x and y over it."""
         rng = np.random.default_rng(seed)
-        x0, x1 = int(max(0, cx - r * 1.6 - 1)), int(min(self.w, cx + r * 1.6 + 2))
-        y0, y1 = int(max(0, cy - r * 1.6 * squash - 1)), int(min(self.h, cy + r * 1.6 * squash + 2))
-        mask = np.zeros((self.h, self.w), bool)
-        nx = np.zeros((self.h, self.w), np.float32)
-        ny = np.zeros((self.h, self.w), np.float32)
+        x0, x1 = int(max(0, cx - r * 1.6 - 1)) * S, int(min(self.w, cx + r * 1.6 + 2)) * S
+        y0, y1 = int(max(0, cy - r * 1.6 * squash - 1)) * S, int(min(self.h, cy + r * 1.6 * squash + 2)) * S
+        mask = np.zeros((self.ph, self.pw), bool)
+        nx = np.zeros((self.ph, self.pw), np.float32)
+        ny = np.zeros((self.ph, self.pw), np.float32)
         if x1 <= x0 or y1 <= y0:
             return mask, nx, ny
         X = self.X[y0:y1, x0:x1] + 0.5 - cx
         Y = (self.Y[y0:y1, x0:x1] + 0.5 - cy) / squash
         ang = np.arctan2(Y, X)
         d = np.sqrt(X * X + Y * Y)
-        k = max(3, spikes)
+        k = max(3, int(round(spikes * FINE_SPIKES)))
         phase = rng.random() * 6.283
-        amp = rng.random(k) * spike
+        amp = rng.random(k) * spike * 0.85
         # a spike at each of k angles, sharpened
         a = (ang + phase) / 6.283 * k
         i0 = np.floor(a).astype(int) % k
@@ -189,7 +206,7 @@ class Art:
         dither seam between steps, and an outline one pixel outside the shape
         in the darkest colour of the material it borders. With FINISH on
         (the default) the storybook finish is laid on first: see finish()."""
-        h, w = self.h, self.w
+        h, w = self.ph, self.pw
         ramps = self.ramps
         val = self.val
         dither = self.dither
@@ -215,6 +232,7 @@ class Art:
             step[m] = np.clip(np.floor(v + 0.5), 0, n - 1).astype(np.int16)[m]
         if CLEAN:
             step = self.settle(step)
+            step = self.grain(step)
         for i in range(len(self.names)):
             m = self.mat == i
             if m.any():
@@ -262,14 +280,14 @@ class Art:
         if not leaf.any() or not wood.any():
             return
         for ys, xs in components(wood):
-            if len(ys) > SCRAP_SIZE:
+            if len(ys) > SCRAP_SIZE * S * S:
                 continue
             near: list[tuple[int, int]] = []
             open_side = 0
             for y, x in zip(ys, xs):
                 for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                     a, b = y + dy, x + dx
-                    if not (0 <= a < self.h and 0 <= b < self.w) or self.mat[a, b] < 0:
+                    if not self.inside(b, a) or self.mat[a, b] < 0:
                         open_side += 1
                     elif leaf[a, b]:
                         near.append((a, b))
@@ -291,12 +309,12 @@ class Art:
         for of, others in ((self.mat == self.m("snow"), leaf_ids), (np.isin(self.mat, leaf_ids), [self.m("snow")])):
             if not of.any():
                 continue
-            limit = SNOW_CRUMB if len(others) != 1 or others[0] != self.m("snow") else 2
+            limit = (SNOW_CRUMB if len(others) != 1 or others[0] != self.m("snow") else 2) * S * S
             for ys, xs in components(of):
                 if len(ys) > limit:
                     continue
                 near = [(a, b) for y, x in zip(ys, xs) for a, b in ((y + 1, x), (y - 1, x), (y, x - 1), (y, x + 1))
-                        if 0 <= a < self.h and 0 <= b < self.w and self.mat[a, b] in others]
+                        if self.inside(b, a) and self.mat[a, b] in others]
                 if near:
                     a, b = near[0]
                     self.mat[ys, xs], self.layer[ys, xs], self.val[ys, xs] = self.mat[a, b], self.layer[a, b], self.val[a, b]
@@ -311,15 +329,15 @@ class Art:
         leaf = np.isin(self.mat, self._leaf_ids())
         if not leaf.any() or not self.massed:
             return v.astype(np.float32)
-        broad = masked_blur(v, leaf, self.soft)
+        broad = masked_blur(v, leaf, self.soft * S)
         lit = np.clip((broad - 0.22) / 0.3, 0.0, 1.0)
         own = PLANE_OWN * (0.6 + 0.4 * lit)
         v = np.where(leaf, broad + (v - broad) * own, v)
         lay = np.where(self.mat >= 0, self.layer, -2)
         up = np.full_like(lay, -2)
-        up[1:] = lay[:-1]
+        up[S:] = lay[:-S]
         leaf_up = np.zeros_like(leaf)
-        leaf_up[1:] = leaf[:-1]
+        leaf_up[S:] = leaf[:-S]
         fold = leaf & leaf_up & (up > lay)
         v = np.where(fold, v - PLANE_FOLD * (0.45 + 0.55 * lit), v)
         return np.clip(v, 0.0, 1.0).astype(np.float32)
@@ -330,7 +348,7 @@ class Art:
         leaf = np.isin(self.mat, self._leaf_ids())
         for _ in range(2):
             ps = np.pad(np.where(leaf, step, -9), 1, constant_values=-9)
-            near = np.stack([ps[1 + dy:self.h + 1 + dy, 1 + dx:self.w + 1 + dx]
+            near = np.stack([ps[1 + dy:self.ph + 1 + dy, 1 + dx:self.pw + 1 + dx]
                              for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx])
             same = (near == step).sum(axis=0)
             count = np.stack([(near == k).sum(axis=0) for k in range(PLANE_STEPS)])
@@ -342,12 +360,46 @@ class Art:
             wood = self.mat == i
             for k in range(PLANE_STEPS):
                 for ys, xs in components(wood & (step == k)):
-                    if len(ys) <= 2:
+                    if len(ys) <= 2 * S:
                         beside = [step[a, b] for y, x in zip(ys, xs) for a, b in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
-                                  if 0 <= a < self.h and 0 <= b < self.w and wood[a, b] and step[a, b] != k]
+                                  if self.inside(b, a) and wood[a, b] and step[a, b] != k]
                         if beside:
                             step[ys, xs] = max(set(beside), key=beside.count)
         return step
+
+    def grain(self, step: np.ndarray) -> np.ndarray:
+        """The detail only game resolution can carry: inside each plane of
+        foliage, small leaves (or needle pairs) set on a loose jittered grid,
+        lit on the upper left and shaded under, so a crown is made of leaves
+        and not of smooth paint. Edges, folds and flowers are left alone."""
+        leaf = np.isin(self.mat, self._leaf_ids())
+        if not leaf.any() or not self.massed:
+            return step
+        rng = np.random.default_rng(self.pw * 31 + self.ph * 7 + len(self.names))
+        out = step.copy()
+        for i in self._leaf_ids():
+            name = self.names[i]
+            if name in self.accents:
+                continue
+            of = self.mat == i
+            top = len(self.ramps[i])
+            top = min(top, PLANE_STEPS) - 1
+            needles = "needle" in name
+            marks = NEEDLE_MARKS if needles else LEAF_MARKS
+            for gy in range(1, self.ph - 4, GRAIN_DY):
+                for gx in range(1 + (gy // GRAIN_DY % 2) * (GRAIN_DX // 2), self.pw - 4, GRAIN_DX):
+                    y = gy + int(rng.integers(2))
+                    x = gx + int(rng.integers(2))
+                    mark = marks[int(rng.integers(len(marks)))]
+                    pts = [(y + dy, x + dx, d) for dx, dy, d in mark]
+                    if not all(self.inside(b, a) and of[a, b] for a, b, _d in pts):
+                        continue
+                    base = step[y, x]
+                    if any(abs(int(step[a, b]) - int(base)) > 0 for a, b, _d in pts):
+                        continue
+                    for a, b, d in pts:
+                        out[a, b] = max(0, min(top, base + d))
+        return out
 
     def finish(self) -> np.ndarray:
         """The storybook finish, on the shades (the colours come after):
@@ -367,10 +419,10 @@ class Art:
 
         def shifted(a: np.ndarray, dy: int, dx: int, fill) -> np.ndarray:
             out = np.full_like(a, fill)
-            ys = slice(max(dy, 0), self.h + min(dy, 0))
-            yd = slice(max(-dy, 0), self.h + min(-dy, 0))
-            xs = slice(max(dx, 0), self.w + min(dx, 0))
-            xd = slice(max(-dx, 0), self.w + min(-dx, 0))
+            ys = slice(max(dy, 0), self.ph + min(dy, 0))
+            yd = slice(max(-dy, 0), self.ph + min(-dy, 0))
+            xs = slice(max(dx, 0), self.pw + min(dx, 0))
+            xd = slice(max(-dx, 0), self.pw + min(-dx, 0))
             out[ys, xs] = a[yd, xd]
             return out
 
@@ -420,6 +472,14 @@ PLANE_FOLD = 0.3    # how dark the fold under a clump is
 SCRAP_WOOD = {"bark", "limb", "fissure", "twig", "deadlimb"}
 SCRAP_SIZE = 14
 SNOW_CRUMB = 4
+FINE_SPIKES = 1.7   # rim teeth for each one the painter asks for
+# one small leaf or needle pair: (dx, dy, steps up or down the ramp)
+LEAF_MARKS = [((0, 0, 1), (1, 0, 1), (0, 1, 1), (2, 1, -1), (1, 2, -1)),
+              ((1, 0, 1), (2, 0, 1), (0, 1, 1), (1, 2, -1), (2, 1, -1)),
+              ((0, 0, 1), (1, 1, 1), (0, 1, -1), (1, 2, -1))]
+NEEDLE_MARKS = [((0, 0, 1), (1, 1, 1), (2, 2, -1)), ((2, 0, 1), (1, 1, 1), (0, 2, -1)),
+                ((1, 0, 1), (1, 1, 1), (2, 2, -1), (0, 2, -1))]
+GRAIN_DX, GRAIN_DY = 5, 4
 
 
 def accent(name: str) -> bool:
@@ -561,6 +621,13 @@ def scale2x(a: np.ndarray) -> np.ndarray:
     return out
 
 
+def grid(w: int, h: int) -> tuple[np.ndarray, np.ndarray]:
+    """The y and x, in painting units, of every canvas pixel of a w by h
+    painting; adding 0.5 gives the pixel's centre."""
+    Y, X = np.mgrid[0:h * S, 0:w * S].astype(np.float32)
+    return (Y + 0.5) / S - 0.5, (X + 0.5) / S - 0.5
+
+
 def voronoi(w: int, h: int, cell_w: float, cell_h: float, seed: int, jitter: float = 0.8, warp: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Cells of a jittered grid (bark plates, granite blocks): for every pixel,
     the cell it is in, the distance to the cell's edge (in pixels, roughly) and
@@ -572,9 +639,9 @@ def voronoi(w: int, h: int, cell_w: float, cell_h: float, seed: int, jitter: flo
     sx = sx.ravel()
     sy = sy.ravel()
     rv = rng.random(sx.size)
-    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
-    X += 0.5
-    Y += 0.5
+    Y, X = grid(w, h)
+    X = X + 0.5
+    Y = Y + 0.5
     if warp:
         # wobble the cells so their edges wander like real plates and joints
         X = X + (value_noise(w, h, max(2.0, cell_w * 0.8), seed + 7) - 0.5) * warp * cell_w
@@ -582,9 +649,9 @@ def voronoi(w: int, h: int, cell_w: float, cell_h: float, seed: int, jitter: flo
     # anisotropic distance: plates are taller than wide
     ax = 1.0 / cell_w
     ay = 1.0 / cell_h
-    d1 = np.full((h, w), 1e9, np.float32)
-    d2 = np.full((h, w), 1e9, np.float32)
-    idx = np.zeros((h, w), np.int32)
+    d1 = np.full((h * S, w * S), 1e9, np.float32)
+    d2 = np.full((h * S, w * S), 1e9, np.float32)
+    idx = np.zeros((h * S, w * S), np.int32)
     for k in range(sx.size):
         d = ((X - sx[k]) * ax) ** 2 + ((Y - sy[k]) * ay) ** 2
         closer = d < d1
@@ -600,8 +667,8 @@ def value_noise(w: int, h: int, cell: float, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
     gh, gw = int(h / cell) + 3, int(w / cell) + 3
     lat = rng.random((gh, gw)).astype(np.float32)
-    ys = np.arange(h) / cell
-    xs = np.arange(w) / cell
+    ys = np.maximum((np.arange(h * S) + 0.5) / S - 0.5, 0) / cell
+    xs = np.maximum((np.arange(w * S) + 0.5) / S - 0.5, 0) / cell
     y0 = ys.astype(int)
     x0 = xs.astype(int)
     fy = ys - y0

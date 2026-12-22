@@ -35,7 +35,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_b.png" id="flora_tree_jeffrey_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_c.png" id="flora_tree_jeffrey_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_juniper_b.png" id="flora_tree_juniper_b"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_a.png" id="flora_tree_lodgepole_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_b.png" id="flora_tree_lodgepole_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_c.png" id="flora_tree_lodgepole_c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_d.png" id="flora_tree_lodgepole_d"]
@@ -47,6 +46,7 @@
 [ext_resource type="Texture2D" uid="uid://cds7lag31yi32" path="res://assets/sprites/trail_signs/eagle_peak__OnWestSign.png" id="ts1"]
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="rd_elcap"]
 [ext_resource type="Texture2D" uid="uid://d2s1arklf2rnb" path="res://assets/sprites/trail_signs/eagle_peak__TrailPostSpur.png" id="ts2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_lodgepole_e.png" id="mix_tree_lodgepole_e"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2uhcy"]
 size = Vector2(12, 8)
@@ -1514,7 +1514,7 @@ position = Vector2(663.218, 61.9309)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Entities/TreeWhiteFir20" unique_id=723240139]
-texture = ExtResource("flora_tree_lodgepole_a")
+texture = ExtResource("mix_tree_lodgepole_e")
 offset = Vector2(0, -110)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/TreeWhiteFir20" unique_id=1894304119]

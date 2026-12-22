@@ -1,5 +1,5 @@
 extends Node
-## Draws the press book's plants (Herbarium.PLANTS), one 16x16 frame each, in
+## Draws the press book's plants (Herbarium.PLANTS), one 32x32 frame each, in
 ## book order, to assets/sprites/plants.png. The same drawing stands in the
 ## world and fills the plant's slot in the Press Book. Run from the project
 ## folder, then import:
@@ -9,7 +9,7 @@ extends Node
 ##
 ## A plant with no drawing here gets a plain green sprig, and the tool says so.
 
-const K = preload("res://tools/hubs/pixel_kit.gd")
+const K = preload("res://tools/plants/hi_kit.gd")
 const S := 16
 const BARK := Color("6b4a2e")
 const TWIG := Color("7a5a3a")
@@ -48,17 +48,18 @@ func _ready() -> void:
 
 ## A line of pixels from (x0, y0) to (x1, y1).
 func _seg(im: Image, x0: float, y0: float, x1: float, y1: float, col: Color) -> void:
-	var steps := int(maxf(absf(x1 - x0), absf(y1 - y0))) + 1
-	for i in steps + 1:
-		var t := float(i) / steps
-		K.px(im, int(round(lerpf(x0, x1, t))), int(round(lerpf(y0, y1, t))), col)
+	K.line(im, x0, y0, x1, y1, col)
+
+
+func _stem(im: Image, x0: float, y0: float, x1: float, y1: float, col: Color) -> void:
+	K.stem(im, x0, y0, x1, y1, col)
 
 
 ## A forked twig rising from the ground. Returns its three tips.
 func _twig(im: Image, col: Color) -> Array[Vector2]:
-	_seg(im, 8, 15, 8, 9, col)
-	_seg(im, 8, 12, 4, 8, col)
-	_seg(im, 8, 11, 12, 7, col)
+	_stem(im, 8, 15, 8, 9, col)
+	_stem(im, 8, 12, 4, 8, col)
+	_stem(im, 8, 11, 12, 7, col)
 	return [Vector2(8, 8), Vector2(4, 7), Vector2(12, 6)]
 
 
@@ -109,7 +110,7 @@ func _broadleaf(leaf: Color, size: Vector2, twig: Color, underside := Color(0, 0
 func _mound(leaf: Color, stem: Color, height: float, bell := Color(0, 0, 0, 0)) -> Image:
 	var im := K.make(S, S)
 	for x in [4, 8, 12]:
-		_seg(im, 8, 15, x, 15.0 - height, stem)
+		_stem(im, 8, 15, x, 15.0 - height, stem)
 	for i in 14:
 		var at := Vector2(2.5 + K.hash2(i, 1, 9) * 11.0, 15.0 - height - 1.5 + K.hash2(i, 2, 9) * height)
 		K.ellipse(im, at.x, at.y, 1.5, 1.1, leaf if i % 3 else leaf.lightened(0.2))
@@ -124,14 +125,16 @@ func _mound(leaf: Color, stem: Color, height: float, bell := Color(0, 0, 0, 0)) 
 func _flower(petal: Color, heads: Array, stem: Color, leaf: Color, eye := Color(0, 0, 0, 0)) -> Image:
 	var im := K.make(S, S)
 	for head: Array in heads:
-		_seg(im, 8, 15, head[0], head[1], stem)
+		_stem(im, 8, 15, head[0], head[1], stem)
 	K.ellipse(im, 5.5, 13.5, 2.2, 1.2, leaf)
 	K.ellipse(im, 10.5, 13.0, 2.2, 1.2, leaf.darkened(0.12))
 	for head: Array in heads:
-		K.ellipse(im, head[0] + 0.5, head[1] + 0.5, head[2], head[2], petal)
-		K.px(im, int(head[0]), int(head[1]) - 1, petal.lightened(0.3))
-		if eye.a > 0.0:
-			K.px(im, int(head[0]), int(head[1]), eye)
+		# five petals round the heart of the flower
+		var r: float = head[2]
+		for i in 5:
+			var a := -PI / 2.0 + TAU * i / 5.0
+			K.ellipse(im, head[0] + 0.5 + cos(a) * r * 0.55, head[1] + 0.5 + sin(a) * r * 0.55, r * 0.55, r * 0.55, petal)
+		K.ellipse(im, head[0] + 0.5, head[1] + 0.5, r * 0.34, r * 0.34, eye if eye.a > 0.0 else petal.darkened(0.3))
 	return im
 
 
@@ -139,11 +142,15 @@ func _flower(petal: Color, heads: Array, stem: Color, leaf: Color, eye := Color(
 func _spike(petal: Color, tip: Color, stem: Color, leaf: Color, spikes := [8]) -> Image:
 	var im := K.make(S, S)
 	for x: int in spikes:
-		_seg(im, x, 15, x, 4, stem)
-		for y in range(3, 11):
-			var wide := 1 if y < 5 else 2
-			var col := tip if y < 5 else (petal if y % 2 else petal.darkened(0.18))
-			K.rect(im, x - wide + 1, y, wide * 2 - 1, 1, col)
+		_stem(im, x, 15, x, 4, stem)
+		# florets up the stem, left and right by turns, smaller toward the bud
+		for i in 9:
+			var y := 10.6 - i
+			var half := lerpf(1.5, 0.35, i / 8.0)
+			var col := tip if i > 6 else (petal if i % 2 else petal.darkened(0.14))
+			var side := 1.0 if i % 2 else -1.0
+			K.ellipse(im, x + 0.5 + side * half * 0.55, y, half * 0.8 + 0.3, 0.8, col)
+			K.ellipse(im, x + 0.5 - side * half * 0.5, y + 0.5, half * 0.6 + 0.2, 0.65, col.darkened(0.12))
 	if leaf.a > 0.0:
 		for at in [Vector2(4.5, 13.0), Vector2(11.5, 13.5), Vector2(8.0, 14.0)]:
 			K.ellipse(im, at.x, at.y, 2.4, 1.0, leaf)
@@ -155,7 +162,7 @@ func _spike(petal: Color, tip: Color, stem: Color, leaf: Color, spikes := [8]) -
 func _umbel(flower: Color, heads: Array, stem: Color, leaf: Color) -> Image:
 	var im := K.make(S, S)
 	for head: Array in heads:
-		_seg(im, 8, 15, head[0], head[1] + 1, stem)
+		_stem(im, 8, 15, head[0], head[1] + 1, stem)
 	K.ellipse(im, 5.0, 13.0, 2.4, 1.1, leaf)
 	K.ellipse(im, 11.0, 12.5, 2.4, 1.1, leaf.darkened(0.12))
 	for head: Array in heads:
@@ -169,8 +176,8 @@ func _umbel(flower: Color, heads: Array, stem: Color, leaf: Color) -> Image:
 ## heaths). [param bells] is how many hang down the arch.
 func _bells(bell: Color, stem: Color, leaf: Color, bells := 4, mouth := Color(0, 0, 0, 0)) -> Image:
 	var im := K.make(S, S)
-	_seg(im, 6, 15, 6, 4, stem)
-	_seg(im, 6, 4, 12, 3, stem)
+	_stem(im, 6, 15, 6, 4, stem)
+	_stem(im, 6, 4, 12, 3, stem)
 	if leaf.a > 0.0:
 		K.ellipse(im, 4.0, 12.5, 2.2, 1.0, leaf)
 		K.ellipse(im, 9.0, 13.0, 2.4, 1.0, leaf.darkened(0.12))
@@ -202,7 +209,7 @@ func _frond(frond: Color, stem: Color, fronds := 3, spread := 5.0) -> Image:
 	for f in fronds:
 		var side := lerpf(-1.0, 1.0, float(f) / maxi(fronds - 1, 1))
 		var top := Vector2(8 + side * spread, 3 + absf(side) * 3)
-		_seg(im, 8, 15, top.x, top.y, stem)
+		_stem(im, 8, 15, top.x, top.y, stem)
 		for i in 5:
 			var t := float(i) / 5.0
 			var mid := Vector2(8, 15).lerp(top, 0.3 + t * 0.7)
@@ -215,11 +222,11 @@ func _frond(frond: Color, stem: Color, fronds := 3, spread := 5.0) -> Image:
 ## [param spot] freckles the petals.
 func _lily(petal: Color, spot: Color, stem: Color, leaf: Color, heads := [[5, 4], [11, 6]]) -> Image:
 	var im := K.make(S, S)
-	_seg(im, 8, 15, 8, 6, stem)
+	_stem(im, 8, 15, 8, 6, stem)
 	for y in [10, 13]:
 		_seg(im, 5, y, 11, y - 1, leaf)
 	for head: Array in heads:
-		_seg(im, 8, 7, head[0], head[1] + 2, stem)
+		_stem(im, 8, 7, head[0], head[1] + 2, stem)
 		K.ellipse(im, head[0] + 0.5, head[1] + 0.5, 2.4, 1.8, petal)
 		K.px(im, head[0] - 2, head[1] - 1, petal.lightened(0.2))
 		K.px(im, head[0] + 2, head[1] - 1, petal.lightened(0.2))
@@ -260,7 +267,7 @@ func _black_oak() -> Image:
 	var im := _broadleaf(Color("5c9a3e"), Vector2(2.6, 1.8), BARK)
 	for at in [Vector2i(3, 7), Vector2i(5, 7), Vector2i(11, 6), Vector2i(13, 6), Vector2i(7, 8), Vector2i(9, 8)]:
 		K.px(im, at.x, at.y + 1, Color(0, 0, 0, 0))
-		im.set_pixel(at.x, at.y + 1, Color(0, 0, 0, 0))
+		K.clear(im, at.x, at.y + 1)
 	K.ellipse(im, 9.5, 13.5, 1.2, 1.4, Color("9a6a34")) # an acorn
 	K.hline(im, 8, 12, 3, Color("6b4a2e"))
 	return im
@@ -324,7 +331,7 @@ func _western_redbud() -> Image:
 			K.px(im, int(tip.x) + [0, 1, -1, 1, -1][i], int(tip.y) + [0, 1, 2, 3, 4][i], Color("d84a9a") if i % 2 else Color("ee7ab8"))
 	K.ellipse(im, 11.0, 11.5, 2.0, 1.6, Color("5f9a50")) # a heart-shaped leaf
 	K.px(im, 11, 10, Color(0, 0, 0, 0))
-	im.set_pixel(11, 10, Color(0, 0, 0, 0))
+	K.clear(im, 11, 10)
 	return im
 
 

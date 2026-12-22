@@ -43,7 +43,6 @@ CATEGORIES: dict[str, list[str]] = {
     "props": [
         "assets/sprites/flora.png",
         "assets/sprites/flora_glow.png",
-        "assets/sprites/plants.png",
         "assets/sprites/oak_*.png",
         "assets/sprites/tent.png",
         "assets/sprites/blocker.png",
