@@ -16,6 +16,8 @@ func check(cond: bool, what: String) -> void:
 
 
 func _ready() -> void:
+	# The new climbing is off unless asked for; this test is about it.
+	OS.set_environment("VALLEY_CLIMB_V2", "1")
 	await get_tree().process_frame
 	ClimbSystems.pins.clear()
 	test_rack_and_switch()
