@@ -2890,7 +2890,8 @@ func _grip_pose(a: Dictionary, step: int) -> void:
 func _draw_stage() -> void:
 	if _phase != Phase.CRUX or _move_t < 1.0 or not Stage.has(_crux.get("kind", "")):
 		return
-	Stage.draw(_canvas, _stage_data(), _crux.name, _torso_at(_shown).round(), _torso(), _time)
+	# A second try's name waits for the first one's "Missed!" to clear.
+	Stage.draw(_canvas, _stage_data(), _crux.name if _crux_result_age > 1.2 else "", _torso_at(_shown).round(), _torso(), _time)
 
 
 ## The crux for ClimbCruxStage, with the bolt you're clipping (if it is one)

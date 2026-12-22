@@ -179,16 +179,20 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 	w += 14
 	var r := Rect2(clampf(at.x - 10, 4, SCREEN.x - w - 4), clampf(at.y - h - 24, 4, SCREEN.y - h - 40), w, h)
 	var under := r.intersects(clear)
+	var aside := false
 	if under:
 		r.position.y = minf(at.y + 40, SCREEN.y - h - 40)
 		if r.intersects(clear):
-			# No room below either: beside the climber, on the belayer's side.
-			r.position.x = maxf(clear.position.x - w - 4, 4) if at.x <= clear.get_center().x else minf(clear.end.x + 4, SCREEN.x - w - 4)
+			# No room below either: beside the climber, on whichever side has it.
+			aside = true
+			r.position.x = clear.position.x - w - 4 if clear.position.x - w - 4 >= 4.0 else minf(clear.end.x + 4, SCREEN.x - w - 4)
 	UI.panel(ci, r, UI.PAPER, true, alpha)
 	if name != "":
 		UI.ink(ci, r.position + Vector2(6, 11), name, UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	for i in lines.size():
 		UI.ink(ci, r.position + Vector2(6, 11 + (i + (1 if name != "" else 0)) * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
+	if aside:
+		return # it's too far off for a tail
 	# The tail of the bubble.
 	var edge := r.position.y if under else r.end.y
 	var tail := PackedVector2Array([Vector2(r.position.x + 12, edge), Vector2(r.position.x + 22, edge), Vector2(at.x, edge - 8 if under else at.y - 8)])
