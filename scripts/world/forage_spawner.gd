@@ -109,6 +109,18 @@ func respawn() -> void:
 		_spawn_extra(habitats, taken)
 	_spawn_restored(habitats, taken)
 	_spawn_litter(habitats, taken)
+	fade_in(self)
+
+
+## Seconds things that grow take to show once they've been placed.
+const FADE_IN := 0.35
+
+
+## Eases [param spawner]'s things in, so ones placed where you can see them
+## (the next area over, a new season) don't blink into being.
+static func fade_in(spawner: CanvasItem) -> void:
+	spawner.modulate.a = 0.0
+	spawner.create_tween().tween_property(spawner, "modulate:a", 1.0, FADE_IN)
 
 
 ## Cells to leave empty: round each thing a quest sends you to pick up

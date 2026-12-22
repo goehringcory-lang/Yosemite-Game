@@ -80,6 +80,7 @@ func grow() -> void:
 	for plant_id: String in plan:
 		for cell: Vector2i in plan[plant_id]:
 			_add(plant_id, cell)
+	ForageSpawner.fade_in(self)
 
 
 ## Where this season's plants stand on this map: plant id -> cells, the same
