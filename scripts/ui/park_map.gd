@@ -1831,6 +1831,18 @@ func _build() -> void:
 	_print_rect.position = -PRINT_PAD
 	_print_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_layers.add_child(_print_rect)
+	# the print past the map's edges is country you've never seen, as faint
+	# as the rest of it (map_fog.gdshader)
+	var margin := ColorRect.new()
+	margin.position = -PRINT_PAD
+	margin.size = Vector2(PARK_MAP.get_size()) + PRINT_PAD * 2.0
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var faint := ShaderMaterial.new()
+	faint.shader = preload("res://scripts/ui/map_margin.gdshader")
+	faint.set_shader_parameter("size", margin.size)
+	faint.set_shader_parameter("pad", PRINT_PAD)
+	margin.material = faint
+	_park_layers.add_child(margin)
 	_terrain_rect = TextureRect.new()
 	_terrain_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_park_layers.add_child(_terrain_rect)
