@@ -1317,6 +1317,9 @@ func resolve_crux(result: String) -> void:
 		message = "Sent! Perfect through %s (+%d)." % [name.to_lower(), 3 + diff]
 	else:
 		message = "You make %s." % name.to_lower()
+	# Getting there can spend the last of you, but having stuck the crux you
+	# hold on: only a move after it can drop you.
+	stamina = maxi(stamina, 1)
 	_settle()
 
 
