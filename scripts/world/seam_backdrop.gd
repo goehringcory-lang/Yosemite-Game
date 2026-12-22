@@ -186,11 +186,13 @@ var _band_chunks: Array[Node2D] = []
 ## The woods being worked out a few rows a frame (see [method _lay_rows]),
 ## or empty.
 var _job := {}
-## Time for a few rows of trees a frame (at least one row goes each frame),
-## and the most time working woods out may take before the rest is done at
-## once.
+## Time for a few rows of trees a frame (at least one row goes each frame).
 var layout_budget_usec := 2500
+## Woods that have taken longer than this (msec) get LATE_SHARE times as much.
 const LAYOUT_LATEST_MS := 400
+const LATE_SHARE := 3
+## And past this long (msec), whatever is left is laid in one go.
+const LAYOUT_LAST_MS := 2000
 ## How many times new woods have been worked out (tests count them: a
 ## crossing must not work them out again).
 var layouts := 0
@@ -304,13 +306,13 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 func _process(_delta: float) -> void:
 	_curtain_reach()
 	if not _job.is_empty():
-		var late := Time.get_ticks_msec() - int(_job.started) > LAYOUT_LATEST_MS
+		var until := _layout_until(int(_job.started))
 		if _job.has("sorters"):
 			# the trees are all placed: putting them back to front goes a
 			# slice a frame too (19,000 of them were one 20 ms frame)
-			if _sort_step(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
+			if _sort_step(_job, until):
 				_finish_layout(_job)
-		elif _lay_rows(_job, 1 << 62 if late else Time.get_ticks_usec() + layout_budget_usec):
+		elif _lay_rows(_job, until):
 			_start_sorting(_job)
 		return
 	var look := _look_key()
@@ -329,6 +331,16 @@ func _process(_delta: float) -> void:
 		return
 	layouts += 1
 	_begin_layout()
+
+
+## The clock (usec) this frame's slice of a layout begun at [param started]
+## (msec) may run to. One that's taking long gets more of each frame, not all
+## of what's left in one: that was a frame of 70 ms and more.
+func _layout_until(started: int) -> int:
+	var age := Time.get_ticks_msec() - started
+	if age > LAYOUT_LAST_MS:
+		return 1 << 62
+	return Time.get_ticks_usec() + layout_budget_usec * (LATE_SHARE if age > LAYOUT_LATEST_MS else 1)
 
 
 func _look_key() -> int:
