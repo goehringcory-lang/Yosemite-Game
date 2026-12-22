@@ -61,6 +61,8 @@ SKY_COLS = 99
 
 SKY_TOP = (0x4A, 0x80, 0xA5)  # the seam backdrop's sky (scripts/world/seam_backdrop.gd)
 SKY_LOW = (0x9C, 0xBF, 0xD6)
+# the sky's bands, top down: blues OutdoorSky knows and repaints by the hour
+SKY_BANDS = [(86, 147, 188), (93, 156, 198), (107, 165, 204), (120, 173, 209), (131, 182, 211)]
 # very pale granite, warm in the sun, cool in the shade
 ROCK = [(0x5E, 0x62, 0x70), (0x78, 0x7C, 0x88), (0x92, 0x96, 0xA0), (0xAC, 0xAE, 0xB2), (0xC4, 0xC2, 0xBE),
         (0xD8, 0xD4, 0xCA), (0xE8, 0xE4, 0xD8), (0xF4, 0xF1, 0xE6)]
@@ -134,12 +136,11 @@ def paint() -> tuple[Image.Image, np.ndarray]:
     yy, xx = np.mgrid[0:H, 0:W]
 
     # the sky above the map: clean bands, high blue to the pale horizon
-    bands = 12
+    bands = len(SKY_BANDS)
     wave = (_noise1(np.arange(W) / 90.0, 1) - 0.5) * 9.0
     t = np.clip(((yy + wave[None, :]) / (TOP_PX * 1.05) * (bands - 1)).astype(int), 0, bands - 1)
     t[0] = 0
-    sky_cols = np.array([[round(SKY_TOP[k] + (SKY_LOW[k] - SKY_TOP[k]) * i / (bands - 1)) for k in range(3)]
-                         for i in range(bands)], np.uint8)
+    sky_cols = np.array(SKY_BANDS, np.uint8)
     rgb = sky_cols[t]
     sky = yy < TOP_PX
     alpha = np.where(sky, 255, 0).astype(np.uint8)
