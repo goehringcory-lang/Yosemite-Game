@@ -23,6 +23,9 @@ func _ready() -> void:
 	test_tricks()
 	test_mount()
 	test_combo_and_walk()
+	test_settles_everywhere()
+	test_no_farming()
+	test_lost_in_the_air()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
 
@@ -252,3 +255,96 @@ func test_combo_and_walk() -> void:
 	check(back.facing == -1 and back.progress > before, "turned round, you walk on backwards")
 	do_trick(back, 0)
 	check(back.facing == 1, "another jump 180 turns you round")
+
+
+## However hard you were bouncing and wherever you stand, letting go lets the
+## line go quiet, or you could never walk on. (A hop of a few px used to feed
+## itself for ever near the ends of a line.)
+func test_settles_everywhere() -> void:
+	var stuck := []
+	for line: Dictionary in SlacklineState.LINES:
+		for at: float in [0.08, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9]:
+			for pumps: int in [0, 1, 3, 6]:
+				var s := calm_state(30 + pumps, line.id)
+				s.progress = at
+				s.jump()
+				var given := 0
+				var quiet := 0.0
+				while s.bounce.active and quiet < 9.0:
+					s.lean = 0.0 # only the bounce is on trial
+					s.lean_speed = 0.0
+					if given < pumps and not s.bounce.air and s.bounce.y < -0.5 and absf(s.bounce.vy) < 12.0:
+						s.jump()
+						given += 1
+						quiet = 0.0
+					s.step(DT, 0.0, 0.0)
+					s.take_events()
+					quiet += DT
+				if s.bounce.active:
+					stuck.append("%s %.2f x%d" % [line.id, at, pumps])
+	check(stuck.is_empty(), "let go of a bounce and it settles, anywhere on any line %s" % [stuck])
+
+
+## Jumping on the spot can't stand in for a walk: the combo stops growing, only
+## a few tricks pay before you must move on, and hops have one purse.
+func test_no_farming() -> void:
+	var s := calm_state(40)
+	var paid := []
+	for i in 9:
+		s.lean = 0.0
+		s.lean_speed = 0.0
+		var e := do_trick(s, 0)
+		if not e.is_empty():
+			paid.append(int(e.points))
+	check(paid.size() >= 6, "plenty of jump 180s land in one place (%d)" % paid.size())
+	check(paid.slice(SlacklineState.AIR_PER_SPOT).all(func(n: int) -> bool: return n == 0), "but only the first few pay %s" % [paid])
+	check(paid.max() <= 300 * 3 * SlackBounce.COMBO_MAX, "and the combo has a top (%d)" % paid.max())
+	s.bounce.active = false
+	s.bounce.combo_t = 0.0
+	s.progress += SlacklineState.TRICK_SPACING + 0.01
+	s.lean = 0.0
+	s.lean_speed = 0.0
+	check(int(do_trick(s, -1).get("points", 0)) > 0, "further along they pay again")
+	var hopper := calm_state(41, "long")
+	hopper.jump()
+	run_for(hopper, 60.0, true, func(st: SlacklineState) -> void:
+		st.lean = 0.0
+		st.lean_speed = 0.0)
+	check(hopper.bounce.height > 0.0 and hopper.trick_points <= SlacklineState.BOUNCE_POINTS_MAX, "a minute of plain hops earns no more than the cap (%d)" % hopper.trick_points)
+
+
+## The lean getting away from you in the air.
+func test_lost_in_the_air() -> void:
+	# on the very step it lands, the trick is already yours
+	var s := calm_state(42)
+	hop_to_height(s)
+	s.dynamic_trick(0)
+	while s.bounce.air and s.bounce.y + s.bounce.ld + s.bounce.vy * SlacklineState.MAX_STEP > 0.0:
+		s.lean = 0.0
+		s.lean_speed = 0.0
+		s.step(SlacklineState.MAX_STEP, 0.0, 0.0)
+	s.take_events()
+	s.lean = 0.7
+	s.lean_speed = 0.0
+	var before := s.time
+	for i in 3:
+		if s.trick.is_empty():
+			break
+		s.bounce.y = -s.bounce.ld
+		s.step(SlacklineState.MAX_STEP, 0.0, 0.0)
+	var kinds := s.take_events().map(func(e: Dictionary) -> String: return e.kind)
+	check(s.time > before and s.trick.is_empty() and ("trick" in kinds) != ("trick_fail" in kinds), "landing just as the lean goes ends the trick once %s" % [kinds])
+	# a jump mount you lost doesn't pay when you come down
+	var m := SlacklineState.new(43, "camp4")
+	m.jump_mount()
+	m.lean = 0.7
+	m.lean_speed = 0.0
+	m.step(DT, 0.0, 0.0)
+	m.lean = 0.0
+	m.lean_speed = 0.0
+	var paid := false
+	for i in int(2.0 / DT):
+		m.step(DT, balance(m), 0.0)
+		for e in m.take_events():
+			paid = paid or e.kind == "trick"
+	check(not paid and m.tricks_landed == 0, "a jump mount you lost in the air pays nothing")

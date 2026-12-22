@@ -56,6 +56,8 @@ const READY_TIME := SlacklineEdges.MOUNT_TIME
 ## Time runs this much slower while you're right at the edge, so a quick
 ## hand can still save it.
 const EDGE_SLOWMO := 0.55
+## How far over the stick must be before it counts as up or down.
+const STICK_HALF := 0.5
 ## The most the walker's picture ever has to grow (the camera leaning in).
 const ROOM := 2.15
 ## Seconds something said stays up.
@@ -112,6 +114,7 @@ var _time := 0.0
 var _phase_age := 0.0
 var _chosen := 1
 var _push := 0.0
+var _up_was := false
 ## The give of the line under a step, and under your weight as you get on
 ## (0..1).
 var _bounce := 0.0
@@ -408,10 +411,21 @@ func _is_off() -> bool:
 	return _phase == Phase.FALL or (_phase == Phase.RESULT and state.status == SlacklineState.Status.FELL)
 
 
+## True while [param action] (up or down) is really meant: the stick that
+## balances you wanders up and down a little, so it has to be half way over.
+static func _held(action: String) -> bool:
+	return Input.get_action_raw_strength(action) >= STICK_HALF
+
+
 func _walk(delta: float) -> void:
 	_push = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-	var down := Input.is_action_pressed("move_down")
-	var on := 1.0 if Input.is_action_pressed("move_up") and not down else 0.0
+	var down := _held("move_down")
+	var up := _held("move_up")
+	var on := 1.0 if up and not down else 0.0
+	if up and not _up_was:
+		# a fresh press of Up stands you up out of a pose
+		state.stand_up()
+	_up_was = up
 	# right at the edge, time slows so there's a moment to save it
 	var target := EDGE_SLOWMO if absf(state.lean) > SlacklineState.EDGE else 1.0
 	_slowmo = move_toward(_slowmo, target, delta * 4.0)
@@ -501,7 +515,7 @@ func _on_event(e: Dictionary) -> void:
 				_trick_log[title] = int(_trick_log.get(title, 0)) + 1
 			var extra := " x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else (" x%d" % poses.size() if poses.size() > 1 else "")
 			_popup("%s!%s" % [e.name, extra], UI.GOLD, at, true)
-			_popup("+%d" % e.points, UI.CREAM, at + Vector2(0, 15), false)
+			_popup("+%d" % e.points if int(e.points) > 0 else "Walk on for more points", UI.CREAM, at + Vector2(0, 15), false)
 			_score_pulse = 1.0
 			_fx.chalk(feet() + Vector2(0, -34), 10)
 			Sound.play("climb_crux", -3.0)
@@ -695,11 +709,12 @@ func _input(event: InputEvent) -> void:
 			elif go_key:
 				go()
 		Phase.WALK:
-			if vertical < 0:
-				# a fresh press of Up stands you up out of a pose
+			if vertical < 0 and event is not InputEventJoypadMotion:
+				# a fresh press of Up stands you up out of a pose (for the stick,
+				# see _walk)
 				state.stand_up()
-			elif vertical > 0:
-				pass # held for soft knees (see _walk)
+			elif vertical != 0:
+				pass # held to step, or for soft knees (see _walk)
 			elif back:
 				# stepping off on purpose: down you hop
 				_stepped_off = true
@@ -707,12 +722,12 @@ func _input(event: InputEvent) -> void:
 				state.fell_to = -1 if state.lean < 0.0 else 1
 				_on_event({"kind": "fell", "side": state.fell_to})
 			elif state.bounce.active:
-				if state.dynamic_trick(int(signf(Input.get_action_strength("move_down") - Input.get_action_strength("move_up")))):
+				if state.dynamic_trick(int(_held("move_down")) - int(_held("move_up"))):
 					Sound.play("ui_select", -6.0)
 			elif state.posing():
 				state.push_on()
 			else:
-				state.start_trick(SlacklineState.chain_for(Input.get_action_strength("move_up"), Input.is_action_pressed("move_down")))
+				state.start_trick(SlacklineState.chain_for(float(_held("move_up")), _held("move_down")))
 		Phase.RESULT:
 			if _card_age() < HUD.tally_time(_result.rows.size()):
 				# skip the finish and the count-up
@@ -978,8 +993,8 @@ func _lesson_active() -> bool:
 ## soft.
 func _draw_offer(ci: CanvasItem) -> void:
 	var e := _button("E", "A")
-	var down := Input.is_action_pressed("move_down")
-	var now := state.offer(Input.get_action_strength("move_up"), down)
+	var down := _held("move_down")
+	var now := state.offer(float(_held("move_up")), down)
 	var text := "[%s] %s" % [e, now.name]
 	if not down:
 		text += "    [%s]+[%s] %s" % [_key("down", "Down"), e, state.offer(0.0, true).name]

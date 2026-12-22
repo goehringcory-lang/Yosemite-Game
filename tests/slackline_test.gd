@@ -585,6 +585,18 @@ func test_keys() -> void:
 	press(screen, "move_up")
 	screen._process(DT)
 	check(not s.posing() and s.tricks_landed == 2 and s.trick_points > 0, "and a press of Up stands you up with the points (%d)" % s.trick_points)
+	# a stick held over to balance wanders up and down a little: that's not Up
+	# or Down
+	var stood := s.progress
+	Input.action_press("move_up", 0.35)
+	screen._process(DT)
+	check(not s.walking and s.progress == stood, "a stick a little way up doesn't walk you on")
+	Input.action_release("move_up")
+	Input.action_press("move_down", 0.35)
+	s.sink = 0.0
+	screen._process(DT)
+	check(s.sink == 0.0, "nor a little way down soften your knees")
+	Input.action_release("move_down")
 	# Down and E: the low ones
 	s._trick_rest = 0.0
 	s._trick_from = 0.0

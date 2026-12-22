@@ -165,11 +165,16 @@ const BURN := 0.35
 ## along the line you must walk first (so tricks can't be strung forever).
 const TRICK_REST := 0.6
 const TRICK_SPACING := 0.1
+## Tricks in the air can be strung together on the spot, but only this many pay
+## before you must walk on TRICK_SPACING for more.
+const AIR_PER_SPOT := 4
 ## Bounce: how hard a landing shoves the lean (at 70 px/s), the most points plain
-## hops earn in a walk, and the height (px) of a big-air hop.
+## hops (big air and all) earn in a walk, and the height (px) of a big-air hop
+## and what it pays.
 const LAND_KICK := 0.42
 const BOUNCE_POINTS_MAX := 400
 const BIG_AIR := 11.0
+const BIG_AIR_POINTS := 60
 ## The rules run in steps no longer than this, whatever the frame rate.
 const MAX_STEP := 1.0 / 120.0
 
@@ -243,6 +248,9 @@ var _gust := 0.0
 var _trick_rest := 0.0
 var _trick_from := 0.0
 var _go_on := false
+## Where along the line the last air tricks started paying, and how many have.
+var _air_from := 0.0
+var _air_paid := 0
 var _was_edge := false
 var _was_wobbling := false
 var _milestone := 0
@@ -524,7 +532,8 @@ func _sub(delta: float, push: float, walk: float, down: bool) -> void:
 	walking = false
 	if in_air:
 		gait.drive(delta, lean, false)
-		_update_air(delta)
+		if not trick.is_empty(): # it may have landed on this very step
+			_update_air(delta)
 	elif posing():
 		gait.drive(delta, lean, false)
 		_update_pose(delta)
@@ -735,19 +744,27 @@ func _handle_bounce() -> void:
 				lean_speed += side * LAND_KICK * clampf(impact / 70.0, 0.0, 1.4) * weight
 				sway_speed += side * clampf(impact / 70.0, 0.0, 1.4) * weight
 				_event({"kind": "land", "impact": impact, "height": e.height, "seat": e.seat})
-				if float(e.height) >= 5.0 and bounce_points < BOUNCE_POINTS_MAX and not bool(e.seat):
-					var gain := mini(BOUNCE_POINTS_MAX - bounce_points, 12 * flow())
-					bounce_points += gain
-					trick_points += gain
+				if float(e.height) >= 5.0 and not bool(e.seat):
+					_pay_hop(12 * flow())
 				if float(e.height) >= BIG_AIR and not bool(e.seat):
-					trick_points += 60
-					_event({"kind": "big_air", "height": e.height, "points": 60})
+					var paid := _pay_hop(BIG_AIR_POINTS)
+					if paid > 0:
+						_event({"kind": "big_air", "height": e.height, "points": paid})
 			"too_low":
 				_event({"kind": "too_low", "name": trick_by_id(str(e.id)).get("name", "")})
 			"settled":
 				_event({"kind": "settled"})
 			"trick_done":
 				_dynamic_done(str(e.id))
+
+
+## Points for a plain hop, while there are any left for hopping. Returns what
+## it paid.
+func _pay_hop(points: int) -> int:
+	var paid := mini(BOUNCE_POINTS_MAX - bounce_points, points)
+	bounce_points += paid
+	trick_points += paid
+	return paid
 
 
 func _dynamic_done(id: String) -> void:
@@ -759,6 +776,12 @@ func _dynamic_done(id: String) -> void:
 		return # slipped on the landing: no points
 	var mult := bounce.bump_combo()
 	var points := int(round(float(def.points) * float(flow()) * mult * (REPEAT_PAYS if int(landed.get(id, 0)) > 1 else 1.0)))
+	if _air_paid == 0 or progress >= _air_from + TRICK_SPACING:
+		_air_from = progress
+		_air_paid = 0
+	_air_paid += 1
+	if _air_paid > AIR_PER_SPOT:
+		points = 0 # they've seen it from here: walk on for more
 	landed[id] = int(landed.get(id, 0)) + 1
 	trick_points += points
 	tricks_landed += 1
