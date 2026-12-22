@@ -5,10 +5,9 @@ collision and foraging are unchanged).
 
 The 16px builders paint each area's ground and the 32px pass upgrades it,
 which left blotchy camouflage, glyph-like dither marks, muddy roads and
-salt-and-pepper lots. This paints the ground on the same two-pixel grain as
-the sprites standing on it (art pixels of 2x2, rounded off by Scale2x as the
-sprites were), in clusters of flat tone with the texture in small hand-shaped
-motifs rather than noise:
+salt-and-pepper lots. This paints the ground at the game's own grain (one art
+pixel is one game pixel, nothing painted small and doubled), in calm pools of
+flat tone with the texture in small hand-shaped motifs rather than noise:
 
 - Valley meadow as tufts of blades with seed heads and a few lupine, yarrow,
   buttercup and shooting stars; ponderosa and cedar needle duff with cones and
@@ -28,13 +27,8 @@ motifs rather than noise:
   it, and lake and river shores wander a few pixels (see _shore_mask).
 - A shadow under every tree, building, rock, car and bench, cast down and to
   the right (the light is from the upper left), on the ground's own ramps.
-- A finish over it all (finish.py): an art pixel of dark lip under turf where
-  it meets bare ground, a lit top edge, a shadow cast onto the dirt below,
-  slabs rimmed light above and dark below, a worn lip along trails, and the
-  small wobbles of tone flattened so tufts gather in clumps on quiet ground.
-
-Tuolumne Meadows and Tenaya Lake keep their own ground; own_roads.py paints
-their roads the way this paints everyone else's.
+- Crisp edges (finish.py): a lit lip on turf where it stands over bare
+  ground, a dark foot under it and a shadow cast onto the dirt below.
 
     godot --headless --path . res://tools/art32/ground32/dump.tscn -- DUMP_DIR
     python3 tools/art32/ground32/paint.py DUMP_DIR [region ids]
@@ -60,23 +54,19 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import field as F  # noqa: E402
 import finish as FIN  # noqa: E402
 import granite  # noqa: E402
+import talus  # noqa: E402
 import roads as RD  # noqa: E402
 import shadows  # noqa: E402
 import trails as TR  # noqa: E402
-from pixel32 import scale2x  # noqa: E402
 from ramps import COLORS, RAMPS  # noqa: E402
 
 (FOREST, MEADOW, WET_MEADOW, FOOTHILL, FIR, SUBALPINE, SCRUB, GRANITE, CLIFF, TALUS, SCREE,
  RIVER, LAKE, CREEK, FALLS, SAND, ROAD, PARKING, BRIDGE, TRAIL, PAVED, CAMP, SNOW, ALPINE,
  LAWN, BUILT) = range(26)
 WATER_SET = (RIVER, LAKE, CREEK, FALLS)
+NO_APRON = ("ostrander_lake",)
 PAVE_SET = (PARKING, PAVED, BUILT, BRIDGE)
 
-SKIP = {"tuolumne_meadows", "tenaya_lake"}
-# Road and lot lines used to lose single pixels at random, which read as
-# static along every road. mend_lines.py sets this to paint a ground the old
-# way once more, so it can tell which pixels the change touched.
-SPECKLED_LINES = False
 
 # Seam crossings each map's roads are bent to meet (see roads.anchor_end):
 # {region: [{"side": [sx, sy], "at": game px along the edge, "width": tiles}]}.
@@ -113,76 +103,139 @@ def S(rows, key):
     return F.Stamp(rows, key)
 
 
+def _mirrored(stamps: list) -> list:
+    """The stamps and their mirror images, so a scatter repeats less."""
+    out = list(stamps)
+    for st in stamps:
+        m = F.Stamp(["."], {})
+        m.cells = [(-dx, dy, v) for dx, dy, v in st.cells]
+        out.append(m)
+    return out
+
+
 TONE = {"3": 3, "2": 2, "1": 1, "0": 0, "d": -1, "D": -2, "E": -3}
-# Grass: tufts of blades, lit at the tips and dark at the root.
-TUFTS = [
-    S(["2...2", ".1.1.", "d1d1d"], TONE),
-    S(["1.2", "1.1", "dDd"], TONE),
-    S([".2.", "21.", "dd."], TONE),
-    S(["2..", ".1.", ".d."], TONE),
-    S(["..2", ".1.", ".d."], TONE),
-    S(["2.1.2", "1.1.1", "dDdDd"], TONE),
-]
-DARK_BLADES = [S(["d", "D"], TONE), S(["d.d", "DdD"], TONE), S(["D"], TONE)]
-FINE = [S(["1", "d"], TONE), S(["1"], TONE), S(["d"], TONE)]
-NEEDLES = [
-    S(["1.", ".1"], TONE), S([".1", "1."], TONE), S(["11"], TONE), S(["2"], TONE),
-    S(["d.", ".d"], TONE), S([".d", "d."], TONE), S(["dd"], TONE), S(["D"], TONE),
-]
-STRAW = [
-    S(["2", "1", "d"], TONE), S(["2.", ".1", ".d"], TONE), S([".2", "1.", "d."], TONE),
-    S(["2.2", "1.1", "ddd"], TONE), S(["1", "d"], TONE),
-]
-CONE = S(["hc", "cd"], {"h": "cone_hi", "c": "cone", "d": "cone_dk"})
-FIR_CONE = S([".h.", "chc", "cdc", ".d."], {"h": "cone_hi", "c": "cone", "d": "cone_dk"})
-TWIG = [S(["ttT"], {"t": "twig", "T": "twig_hi"}), S(["t..", ".tT"], {"t": "twig", "T": "twig_hi"})]
-PEBBLE = [
-    S(["a", "s"], {"a": "peb_a", "s": "peb_sh"}), S(["ab", "ss"], {"a": "peb_a", "b": "peb_b", "s": "peb_sh"}),
-    S(["d", "s"], {"d": "peb_d", "s": "peb_sh"}), S(["c"], {"c": "peb_c"}), S(["b"], {"b": "peb_b"}),
-]
-SEED = [S(["s"], {"s": "seed"}), S(["s", "k"], {"s": "seed", "k": "seed_dk"})]
+# Grass: fans of one-pixel blades, lit at the tips and dark at the root.
+TUFTS = _mirrored([
+    S(["2.....2", ".1..2..", ".1..1.1", "..1.1.1", "..dd1d.", "..dDDd."], TONE),
+    S(["..2....", "..1..2.", "2.1.1..", ".1d.1..", ".dddd..", "..DD..."], TONE),
+    S([".2...", ".1..2", "..1.1", "2.1d.", ".ddd.", "..D.."], TONE),
+    S(["...2", "..1.", ".1..", "1d.2", "dd1.", ".Dd."], TONE),
+    S(["2..2", "1..1", ".11.", "dDDd"], TONE),
+    S(["..2.....2", "..1..2..1", "2.1..1.1.", ".11.11.1.", ".dddddddd", "..DDD.DD."], TONE),
+    S(["2.2", "1.1", "dDd"], TONE),
+])
+DARK_BLADES = _mirrored([
+    S(["d..", "D..", ".D.", ".DE"], TONE), S(["d...d", ".D.d.", ".DDD."], TONE),
+    S(["d", "D", "D"], TONE), S([".d", ".D", "D."], TONE),
+])
+FINE = _mirrored([S(["1.", ".d"], TONE), S(["11", "dd"], TONE), S([".1", "1d"], TONE),
+                  S(["1", "1", "d"], TONE), S(["dd"], TONE), S(["1"], TONE)])
+NEEDLES = _mirrored([
+    S(["1...", ".1..", "..1.", "...d"], TONE), S(["11..", "..1d"], TONE), S(["111dd"], TONE),
+    S(["2.2", ".1.", ".d."], TONE), S(["d...", ".dD.", "...D"], TONE), S(["DDd", "..."], TONE),
+    S(["2..", ".1.", ".1.", "..d"], TONE), S(["1", "1", "d", "D"], TONE),
+])
+STRAW = _mirrored([
+    S(["2.", "2.", ".1", ".1", ".d", ".D"], TONE), S(["2..2", ".1.1", ".1.1", "..d."], TONE),
+    S(["..2", "..1", ".1.", "1..", "d.."], TONE), S(["2.2.2", "1.1.1", ".1d1.", ".ddd.", "..D.."], TONE),
+    S(["111d"], TONE),
+])
+# Cones lie on their sides or stand: scales lit on top, dark between.
+CONE_KEY = {"h": "cone_hi", "c": "cone", "d": "cone_dk"}
+CONE = _mirrored([
+    S([".hh..", "hcdh.", "cdchd", ".dcdc", "..ddd"], CONE_KEY),
+    S([".hhh.", "hdcdc", "cdhdc", ".dcd."], CONE_KEY),
+])
+FIR_CONE = _mirrored([
+    S(["..h..", ".hch.", "hcdcd", ".cdc.", "hcdcd", ".cdc.", "..d.."], CONE_KEY),
+    S([".hhhhh.", "hcdcdcd", ".ddddd."], CONE_KEY),
+])
+TWIG_KEY = {"t": "twig", "T": "twig_hi"}
+TWIG = _mirrored([
+    S(["T.......", ".TT...T.", "..tTTT..", "......tt"], TWIG_KEY),
+    S(["..T.....", "TTtTTTT.", "......tt"], TWIG_KEY),
+    S(["T....", ".T...", ".tT..", "..tTT", "...t."], TWIG_KEY),
+])
+PEB_KEY = {"a": "peb_a", "b": "peb_b", "c": "peb_c", "d": "peb_d", "s": "peb_sh"}
+PEBBLE = _mirrored([
+    S([".aa.", "aabs", ".ss."], PEB_KEY), S([".dd..", "daabb", "abbbs", ".sss."], PEB_KEY),
+    S(["da", "as"], PEB_KEY), S([".ab.", "abbs", ".sss"], PEB_KEY), S(["bs"], PEB_KEY),
+    S([".c", "cs"], PEB_KEY),
+])
+SEED_KEY = {"s": "seed", "k": "seed_dk"}
+SEED = _mirrored([
+    S(["s", "k", "s", "k", "k"], SEED_KEY), S([".s.", "sks", ".k.", ".k."], SEED_KEY),
+    S(["s..", "ks.", ".k.", ".k."], SEED_KEY),
+])
+# Flowers at their own size: a head of petals on a short stem.
 FLOWERS = [
-    S(["L", "l"], {"L": "lupine_hi", "l": "lupine"}),
-    S(["y"], {"y": "yarrow"}), S(["b"], {"b": "buttercup"}), S(["p"], {"p": "shooting"}),
-    S(["y.y"], {"y": "yarrow"}),
+    S([".L.", "LlL", ".L.", "lLl", ".g.", "gg."], {"L": "lupine_hi", "l": "lupine", "g": "manz_leaf2"}),
+    S([".yy.y", "yyyyy", ".y.y.", "..g..", "..g.."], {"y": "yarrow", "g": "manz_leaf2"}),
+    S([".b.", "bob", ".b.", ".g.", "gg."], {"b": "buttercup", "o": "yellow_dk", "g": "manz_leaf2"}),
+    S(["p.p", ".p.", ".q.", ".g.", ".g."], {"p": "shooting", "q": "yellow", "g": "manz_leaf2"}),
+    S([".y.", "yoy", ".y.", ".g."], {"y": "yarrow", "o": "buttercup", "g": "manz_leaf2"}),
 ]
-OATS = [S(["s", "k"], {"s": "seed", "k": "seed_dk"}), S(["s"], {"s": "seed"})]
-LEAVES = [
-    S(["ab"], {"a": "leaf_oak", "b": "leaf_oak2"}), S(["a", "d"], {"a": "leaf_oak", "d": "leaf_dk"}),
-    S(["b"], {"b": "leaf_oak2"}), S(["a"], {"a": "leaf_oak"}),
-]
-MANZ = [S(["m"], {"m": "manz_leaf"}), S(["mn"], {"m": "manz_leaf", "n": "manz_leaf2"}), S(["n"], {"n": "manz_leaf2"})]
-LICHEN = [
-    S(["ll", "Ll"], {"l": "lichen", "L": "lichen_dk"}), S(["o"], {"o": "lichen_o"}),
-    S(["l."], {"l": "lichen"}), S(["L"], {"L": "lichen_dk"}),
-]
-LIMBS = [
-    S(["ttttT"], {"t": "twig", "T": "twig_hi"}), S(["t....", ".tt..", "...tT"], {"t": "twig", "T": "twig_hi"}),
-    S(["...tT", ".tt..", "t...."], {"t": "twig", "T": "twig_hi"}), S(["t.", "t.", ".t", ".T"], {"t": "twig", "T": "twig_hi"}),
-    S(["tttT.", "..t.."], {"t": "twig", "T": "twig_hi"}),
-]
-WOLF = [S(["w"], {"w": "wolf"}), S(["wW"], {"w": "wolf", "W": "wolf_dk"}), S(["w.", ".W"], {"w": "wolf", "W": "wolf_dk"})]
+OATS = _mirrored([S(["s.", "sk", ".s", "sk", ".k", ".k"], SEED_KEY), S(["..s", ".sk", "sk.", "k..", "k.."], SEED_KEY)])
+LEAF_KEY = {"a": "leaf_oak", "b": "leaf_oak2", "d": "leaf_dk"}
+LEAVES = _mirrored([
+    S([".aa..", "aabaa", "dabad", ".dd.."], LEAF_KEY), S(["..bb", ".bdb", "bdb.", "d..."], LEAF_KEY),
+    S([".a.a", "aada", ".adb", "..d."], LEAF_KEY), S(["bbd", ".dd"], LEAF_KEY), S(["aa.", "bbd"], LEAF_KEY),
+])
+MANZ_KEY = {"m": "manz_leaf", "n": "manz_leaf2", "k": "twig"}
+MANZ = _mirrored([
+    S([".mm.", "mmmn", ".nn."], MANZ_KEY), S(["mm...", "mnk..", "..kmm", "...nn"], MANZ_KEY),
+    S(["mm", "nn"], MANZ_KEY),
+])
+LICHEN = _mirrored([
+    S([".ll.", "llLl", ".LL."], {"l": "lichen", "L": "lichen_dk"}), S([".o.", "ooo", ".o."], {"o": "lichen_o"}),
+    S(["l.l", ".ll", "l.."], {"l": "lichen"}), S(["LL.", ".LL"], {"L": "lichen_dk"}),
+])
+LIMBS = _mirrored([
+    S(["TTTT..........", "ttttTTTTT.....", "....ttttTTTTTT", "..........tttt"], TWIG_KEY),
+    S(["t.........", "Tt....t...", ".TTt.Tt...", "...TTTt...", "....ttTTTT", "........tt"], TWIG_KEY),
+    S(["TTTTTTTTT.", "tttttttttt", "...t......", "..t......."], TWIG_KEY),
+])
+WOLF_KEY = {"w": "wolf", "W": "wolf_dk"}
+WOLF = _mirrored([S(["w.w", ".wW", "wW."], WOLF_KEY), S([".w..", "wWw.", ".WwW"], WOLF_KEY), S(["ww", "W."], WOLF_KEY)])
 # Cobbles lying on the sand: lit on top, a shadow under the low side.
-COBBLE = [
-    S(["ab", "cs"], {"a": "peb_d", "b": "peb_a", "c": "peb_a", "s": "peb_sh"}),
-    S(["aab", "bbs", ".ss"], {"a": "peb_d", "b": "peb_a", "s": "peb_sh"}),
-    S(["ab", "ss"], {"a": "peb_a", "b": "peb_b", "s": "peb_sh"}),
-    S(["a", "s"], {"a": "peb_d", "s": "peb_sh"}),
-]
+COBBLE = _mirrored([
+    S([".ddd..", "ddaaa.", "daaaab", "aabbbs", ".ssss."], PEB_KEY),
+    S([".dd...", "daaadd", "aaabaa", ".sbbbs", "..sss."], PEB_KEY),
+    S([".aab.", "aabbb", "bbbbs", ".sss."], PEB_KEY),
+    S([".da.", "daab", ".sss"], PEB_KEY),
+])
+CUSH_KEY = {"a": "cush_hi", "b": "cush", "c": "cush_dk", "p": "shooting", "y": "buttercup", "l": "lupine_hi"}
 CUSHION = [
-    S(["ab", "cc"], {"a": "cush_hi", "b": "cush", "c": "cush_dk"}), S(["a", "c"], {"a": "cush", "c": "cush_dk"}),
-    S(["pa", "cc"], {"p": "shooting", "a": "cush", "c": "cush_dk"}), S(["ya", "cc"], {"y": "buttercup", "a": "cush", "c": "cush_dk"}),
-    S(["la", "cc"], {"l": "lupine_hi", "a": "cush", "c": "cush_dk"}),
+    S(["..aab..", ".aabbab", "aabbbbc", "bbbcbcc", ".ccccc."], CUSH_KEY),
+    S([".aa.", "abbc", ".cc."], CUSH_KEY),
+    S([".p.ap..", "aapbbap", "abbbpbc", ".ccccc."], CUSH_KEY),
+    S([".yaay.", "abybbc", "bbbbyc", ".cccc."], CUSH_KEY),
+    S([".l.l..", "alaabb", "bblbbc", ".cccc."], CUSH_KEY),
 ]
-CLOVER = S(["c.c"], {"c": "clover"})
-GLINT = [S(["f"], {"f": "foam_hi"}), S(["ff"], {"f": "foam_hi"})]
-STREAK_H = [S(["11"], TONE), S(["111"], TONE), S(["1"], TONE), S(["dd"], TONE)]
-STREAK_V = [S(["1", "1"], TONE), S(["1", "1", "1"], TONE), S(["d", "d"], TONE)]
-APPLE = S(["r"], {"r": "lichen_o"})
+CLOVER = _mirrored([S([".c.c.", "ccgcc", ".cgc."], {"c": "clover", "g": "manz_leaf"}),
+                    S([".c.", "cgc"], {"c": "clover", "g": "manz_leaf"})])
+GLINT = [S([".f.", "fff", ".f."], {"f": "foam_hi"}), S(["ffff.", ".fffff"], {"f": "foam_hi"}),
+         S(["ff"], {"f": "foam_hi"})]
+STREAK_H = [S(["1111111"], TONE), S(["..1111111111", "111........."], TONE), S(["1111"], TONE),
+            S(["ddddd..", "....ddd"], TONE)]
+STREAK_V = [S(["1"] * 7, TONE), S(["..1"] * 4 + [".1."] * 3 + ["1.."] * 2, TONE), S(["1"] * 4, TONE),
+            S(["d"] * 5 + [".d"] * 3, TONE)]
+APPLE = S([".g.", "rRr", "rrr", ".r."], {"r": "lichen_o", "R": "buttercup", "g": "manz_leaf2"})
+FOAM = [S([".f.", "fff"], {"f": "foam"}), S(["ff", "f."], {"f": "foam_lo"}), S(["f", "f", "f"], {"f": "foam"})]
 
 
 # A fog line is rubbed away where the wear noise is under this.
 WORN_OFF = 0.2
+
+
+def _line_dist(shape, pts: np.ndarray, reach: float) -> np.ndarray:
+    """Each pixel's distance to the line through [param pts], up to [param
+    reach] (more than that reads as reach + 1)."""
+    across = np.full(shape, 9.0, np.float32)
+    TR._stamp(across, pts, np.full(len(pts), reach, np.float32))
+    return np.where(across <= 1.0, across * reach, reach + 1.0)
+
+
 
 
 def _without_scraps(mask: np.ndarray, least: int) -> np.ndarray:
@@ -217,8 +270,8 @@ class Painter:
         self.d = dump
         self.id = dump["id"]
         self.cfg = REGIONS.get(self.id, {})
-        # Painted on art pixels of 2x2 world pixels, then Scale2x'd.
-        self.T = dump["tile"] // 2
+        # One painted pixel is one game pixel.
+        self.T = dump["tile"]
         self.tw = dump["w"]
         self.th = dump["h"]
         self.W = self.tw * self.T
@@ -228,8 +281,14 @@ class Painter:
         # The high country (any subalpine or alpine ground): lodgepole needles
         # on granite sand, short cool turf, borders shaped by snowmelt.
         self.high = bool(np.isin(self.grid, (SUBALPINE, ALPINE)).any())
-        # where roads cross the seams to the next maps (road_seams.py), in art px
-        self.road_anchors = [dict(a, at=a["at"] / 2.0) for a in ROAD_SEAMS.get(self.id, [])]
+        # Places where a building stands on the bare ground (a stone ski hut
+        # at 8,500 ft has no paved plaza): its built tiles take the ground
+        # round them.
+        if self.id in NO_APRON:
+            built = self.grid == BUILT
+            self.grid = np.where(built, self._fill_nearest(~built, self.grid, 8), self.grid)
+        # where roads cross the seams to the next maps (road_seams.py)
+        self.road_anchors = [dict(a) for a in ROAD_SEAMS.get(self.id, [])]
 
     # ------------------------------------------------------------ layout
 
@@ -265,17 +324,19 @@ class Painter:
         # How wide the water is round each tile: a share of its 5x5 tiles.
         P = np.pad(wet_tiles.astype(np.float32), 2)
         wide_t = sum(P[dy:dy + self.th, dx:dx + self.tw] for dy in range(5) for dx in range(5)) / 25.0
-        wide = np.clip((F.blur(F.upsample(wide_t, T), 12) - 0.14) / 0.36, 0.0, 1.0)
-        b = F.blur(up, 10) * (1.0 - wide) + F.blur(up, 20) * wide
+        wide = np.clip((F.blur(F.upsample(wide_t, T), 24) - 0.14) / 0.36, 0.0, 1.0)
+        b = F.blur(up, 20) * (1.0 - wide) + F.blur(up, 40) * wide
         # Hold still beside bridges, falls and the edges of the map.
         hold_t = np.isin(g, (BRIDGE, FALLS)).astype(np.float32)
-        still = F.blur(F.upsample(hold_t, T), 14) * 3.0
+        still = F.blur(F.upsample(hold_t, T), 28) * 3.0
         yy, xx = np.mgrid[0:H, 0:W]
         edge = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)).astype(np.float32)
-        free = np.clip(1.0 - still, 0.0, 1.0) * np.clip((edge - 4.0) / 14.0, 0.0, 1.0)
+        free = np.clip(1.0 - still, 0.0, 1.0) * np.clip((edge - 8.0) / 28.0, 0.0, 1.0)
         amp = (0.4 + 0.6 * wide) * free
-        wx = ((F.fbm(H, W, 48, s + 40, 2) - 0.5) * 14.0 + (F.value_noise(H, W, 13, s + 41) - 0.5) * 5.0) * amp
-        wy = ((F.fbm(H, W, 48, s + 42, 2) - 0.5) * 14.0 + (F.value_noise(H, W, 13, s + 43) - 0.5) * 5.0) * amp
+        wx = ((F.fbm(H, W, 96, s + 40, 2) - 0.5) * 28.0 + (F.value_noise(H, W, 26, s + 41) - 0.5) * 10.0
+              + (F.value_noise(H, W, 7, s + 44) - 0.5) * 3.0) * amp
+        wy = ((F.fbm(H, W, 96, s + 42, 2) - 0.5) * 28.0 + (F.value_noise(H, W, 26, s + 43) - 0.5) * 10.0
+              + (F.value_noise(H, W, 7, s + 45) - 0.5) * 3.0) * amp
         sx = np.clip(np.rint(xx + wx).astype(np.int32), 0, W - 1)
         sy = np.clip(np.rint(yy + wy).astype(np.int32), 0, H - 1)
         bw = b[sy, sx]
@@ -285,7 +346,7 @@ class Painter:
         m = bw > cut
         # Never pinched shut: the middle of every wet tile run stays water,
         # and nothing far from the water turns wet.
-        core = F.box_blur(up, 4) > 0.999
+        core = F.box_blur(up, 8) > 0.999
         m = (m | core) & (b > 0.06)
         return m, bw
 
@@ -293,10 +354,10 @@ class Painter:
         H, W, T = self.H, self.W, self.T
         g = self.grid
         s = self.seed
-        self.Nl = F.fbm(H, W, 110, s + 1, 3)
-        self.Nm = F.fbm(H, W, 32, s + 2, 2)
-        self.Ns = F.value_noise(H, W, 4, s + 3)
-        self.Np = F.fbm(H, W, 55, s + 4, 3)
+        self.Nl = F.fbm(H, W, 220, s + 1, 3)
+        self.Nm = F.fbm(H, W, 64, s + 2, 2)
+        self.Ns = F.value_noise(H, W, 6, s + 3)
+        self.Np = F.fbm(H, W, 110, s + 4, 3)
         self.R = F.hash2(*np.mgrid[0:H, 0:W][::-1], s + 5)
         self.B = F.bayer(H, W)
         lawn = self.cfg.get("lawn")
@@ -308,7 +369,7 @@ class Painter:
         hard = np.isin(g, WATER_SET + PAVE_SET + (ROAD, TRAIL))
         natural = self._fill_nearest(~hard, g, 8)
         natural[natural < 0] = FOREST
-        soft = (MEADOW, WET_MEADOW, SUBALPINE, FOREST, FIR, SAND, FOOTHILL, SCRUB)
+        soft = (MEADOW, WET_MEADOW, SUBALPINE, FOREST, FIR, SAND, FOOTHILL, SCRUB, CAMP)
         loose = soft + (GRANITE,)
         # Soft ground and walkable rock first lose their tile steps: each kind
         # rounded off over a third of a tile and the strongest one kept, so a
@@ -321,7 +382,7 @@ class Painter:
             best = np.full((H, W), -1.0, np.float32)
             pick = nat_px.copy()
             for k in kinds:
-                f = F.blur(F.upsample((natural == k).astype(np.float32), T), 12)
+                f = F.blur(F.upsample((natural == k).astype(np.float32), T), 24)
                 win = f > best
                 pick[win] = k
                 best = np.maximum(best, f)
@@ -338,14 +399,15 @@ class Painter:
 
         # Natural ground: a warped lookup, so the borders between grass,
         # duff and rock are ragged rather than ruled.
-        wx = (F.fbm(H, W, 20, s + 6, 2) - 0.5) * 16 + (F.value_noise(H, W, 6, s + 12) - 0.5) * 7 + (self.R - 0.5) * 2
-        wy = (F.fbm(H, W, 20, s + 7, 2) - 0.5) * 16 + (F.value_noise(H, W, 6, s + 13) - 0.5) * 7
+        fine = (F.value_noise(H, W, 4, s + 14) - 0.5) * 4
+        wx = (F.fbm(H, W, 40, s + 6, 2) - 0.5) * 32 + (F.value_noise(H, W, 11, s + 12) - 0.5) * 13 + fine
+        wy = (F.fbm(H, W, 40, s + 7, 2) - 0.5) * 32 + (F.value_noise(H, W, 11, s + 13) - 0.5) * 13 - fine
         K = look(wx, wy)
         del wx, wy
         # Rock and soft ground meet along a looser line than the close warp
         # gives: long runs of a tile row or column read as a ruler edge.
-        wx = (F.fbm(H, W, 34, s + 10, 3) - 0.5) * 30
-        wy = (F.fbm(H, W, 34, s + 11, 3) - 0.5) * 30
+        wx = (F.fbm(H, W, 68, s + 10, 3) - 0.5) * 60
+        wy = (F.fbm(H, W, 68, s + 11, 3) - 0.5) * 60
         K3 = look(wx, wy)
         K = np.where(np.isin(K, loose) & np.isin(K3, loose), K3, K)
         del wx, wy, K3
@@ -354,9 +416,9 @@ class Painter:
         # only where both kinds are soft ground (the rock and cliffs keep the
         # closer warps, so what blocks stays put). Widest up high, where the
         # borders are shaped by snowmelt.
-        reach = 60 if self.high else 64
-        wx = (F.fbm(H, W, 46, s + 8, 3) - 0.5) * reach
-        wy = (F.fbm(H, W, 46, s + 9, 3) - 0.5) * reach
+        reach = 120 if self.high else 128
+        wx = (F.fbm(H, W, 92, s + 8, 3) - 0.5) * reach
+        wy = (F.fbm(H, W, 92, s + 9, 3) - 0.5) * reach
         K2 = look(wx, wy)
         K = np.where(np.isin(K, soft) & np.isin(K2, soft), K2, K)
         del wx, wy, K2, nat_px
@@ -378,7 +440,7 @@ class Painter:
         trail_m, self.trail_x = TR.paint_mask(self.trails, g == TRAIL, T, (H, W), self.Nl)
         K = np.where(trail_m, TRAIL, K)
         pave_tiles = np.isin(g, PAVE_SET) & ~ford & ~self.deck_wet
-        pave_m, self.pave_b = self._smooth_mask(pave_tiles, 6)
+        pave_m, self.pave_b = self._smooth_mask(pave_tiles, 12)
         pave_kind = self._fill_nearest(pave_tiles, g, 3)
         K = np.where(pave_m, F.upsample(np.maximum(pave_kind, 0), T), K)
         K = np.where(self._road_layout(), ROAD, K)
@@ -388,15 +450,15 @@ class Painter:
         wet_kind = self._fill_nearest(wet_tiles & ~under, g, 3)
         wet_kind = np.where(under & (wet_kind < 0), CREEK, wet_kind)
         K = np.where(wet_m, F.upsample(np.maximum(wet_kind, 0), T), K)
-        bridge_m, _ = self._smooth_mask((g == BRIDGE) & ~ford & ~self.deck_wet, 3)
+        bridge_m, _ = self._smooth_mask((g == BRIDGE) & ~ford & ~self.deck_wet, 6)
         K = np.where(bridge_m, BRIDGE, K)
         self.K = K
         # Depth inside the water: 0 at the shore, 1 in the middle of a wide channel.
         wm = np.isin(K, WATER_SET).astype(np.float32)
-        d1 = F.blur(wm, 7)
-        d2 = F.blur(wm, 26)
+        d1 = F.blur(wm, 14)
+        d2 = F.blur(wm, 52)
         self.depth = np.clip((d1 - 0.5) * 2.0 * 0.3 + (d2 - 0.5) * 2.0 * 0.85, 0.0, 1.0) * wm
-        self.wet_near = F.blur(wm, 2)
+        self.wet_near = F.blur(wm, 4)
         # Flow runs along the channel: horizontal unless its banks run up and down.
         gy, gx = np.gradient(d2)
         self.flow_v = np.abs(gx) > np.abs(gy) * 1.4
@@ -443,11 +505,11 @@ class Painter:
         union = (clean & ~lot_px) | apron
         # rounds in the corners, and no sliver of ground left between a road
         # and the lot it runs along
-        road = union | ((F.blur((union | lot_px).astype(np.float32), 6) > 0.5) & ~lot_px)
+        road = union | ((F.blur((union | lot_px).astype(np.float32), 12) > 0.5) & ~lot_px)
         self.road_clean = clean
         # asphalt beyond the traced roads' edges, where fog lines stop
-        beyond = road & ~(F.box_blur(clean.astype(np.float32), 1) > 0)
-        self.road_beyond = F.box_blur(beyond.astype(np.float32), 1) > 0.999
+        beyond = road & ~(F.box_blur(clean.astype(np.float32), 2) > 0)
+        self.road_beyond = F.box_blur(beyond.astype(np.float32), 2) > 0.999
         return road
 
     # ------------------------------------------------------------ materials
@@ -461,7 +523,7 @@ class Painter:
         # ragged edges from the small noise, not dithered ones.
         P = self.Np + (self.Ns - 0.5) * 0.08
         isf = K == FOREST
-        self.canopy = shadows.canopy_field(self.d, self.H, self.W, ROOT, 0.5)
+        self.canopy = shadows.canopy_field(self.d, self.H, self.W, ROOT, 1.0)
         if forest == "forest":
             # Duff under the crowns, grass in the openings between them.
             self.green = isf & (P * 0.95 + (1.0 - self.canopy) * 0.32 + (self.Nm - 0.5) * 0.25 > 0.7)
@@ -491,17 +553,17 @@ class Painter:
             # under each crown and thinning out into the open, with tufts of
             # short turf where the snow lay longest.
             sub = K == SUBALPINE
-            stands = F.blur(self.canopy, 18)
+            stands = F.blur(self.canopy, 36)
             litter = stands * 1.3 + (self.Nl - 0.5) * 0.9 + (self.Nm - 0.5) * 0.35 + (self.Ns - 0.5) * 0.08
             self.litter = np.clip((litter - 0.1) / 0.5, 0.0, 1.0)
             M[sub & (litter > 0.62) & (self.R > 0.15)] = MAT["needles"]
             # small, solid pockets (no ring round a stand), fewer far from water
-            wet_pull = F.blur(np.isin(K, WATER_SET + (WET_MEADOW, MEADOW)).astype(np.float32), 40)
-            turf = (self.Nm - 0.5) * 0.9 + (self.Nl - 0.5) * 0.5 + (self.Ns - 0.5) * 0.06 + wet_pull * 0.5 - F.blur(self.canopy, 6) * 0.5
+            wet_pull = F.blur(np.isin(K, WATER_SET + (WET_MEADOW, MEADOW)).astype(np.float32), 80)
+            turf = (self.Nm - 0.5) * 0.9 + (self.Nl - 0.5) * 0.5 + (self.Ns - 0.5) * 0.06 + wet_pull * 0.5 - F.blur(self.canopy, 12) * 0.5
             M[sub & (turf > 0.26)] = MAT["dryturf"]
             M[M == MAT["grass"]] = MAT["alpine"]
             # Bedrock breaks through the sand in low knobs, away from the stands.
-            knob = F.fbm(self.H, self.W, 26, self.seed + 31, 2) + (self.Ns - 0.5) * 0.05 - stands * 0.25
+            knob = F.fbm(self.H, self.W, 52, self.seed + 31, 2) + (self.Ns - 0.5) * 0.05 - stands * 0.25
             self.knob = sub & (knob > 0.71) & (M == MAT["sand"])
             M[self.knob] = MAT["granite"]
             # Above the trees: frost-shattered rock with mats of short turf
@@ -533,6 +595,19 @@ class Painter:
         if lo > 0:
             t -= (f < lo)
         return t
+
+    def _cracks(self, cell: int, share: float, seed: int) -> np.ndarray:
+        """Short jagged cracks, one in the middle of a [param share] of the
+        cells of a grid [param cell] pixels square."""
+        yy, xx = np.mgrid[0:self.H, 0:self.W]
+        cx, cy = xx // cell, yy // cell
+        a = F.hash2(cx, cy, seed) * np.pi
+        lx = xx % cell - cell / 2.0
+        ly = yy % cell - cell / 2.0
+        along = lx * np.cos(a) + ly * np.sin(a)
+        across = -lx * np.sin(a) + ly * np.cos(a)
+        jag = (F.hash2((along // 4).astype(np.int64), cx * 31 + cy, seed + 1) - 0.5) * 2.5
+        return (F.hash2(cx, cy, seed + 2) < share) & (np.abs(along) < cell * 0.32) & (np.abs(across + jag) < 0.55)
 
     def paint(self) -> np.ndarray:
         t0 = time.time()
@@ -573,122 +648,137 @@ class Painter:
                     over[y[ok], x[ok]] = C[v] if isinstance(v, str) else v
                     over_m[y[ok], x[ok]] = True
 
+        # Motifs gather in clumps with quiet ground between them.
+        clump = F.fbm(H, W, 52, s + 7, 2)
+        thick = np.clip((clump - 0.42) * 3.2, 0.0, 1.0).astype(np.float32)
+
+        def clumped(lo, hi):
+            return (lo + (hi - lo) * thick).astype(np.float32)
+
         # ---- grass: meadow, lawn, the green under the trees
         g = m("grass")
         lawn = g & (K == LAWN)
         meadow = g & ~lawn
-        tone[meadow] = self.macro(4.0, (0.4, 0.66), 0.22)[meadow]
+        tone[meadow] = self.macro(4.0, (0.47,), 0.18)[meadow]
         tone[meadow & (K == FOREST)] -= 1.0
-        # mown lawn: the meadow's greens in soft patches, without its tufts (no mow
-        # stripes: hard bands read as a pattern, not a lawn, at game scale)
-        tone[lawn] = self.macro(4.0, (0.4, 0.7))[lawn]
-        scatter(3, 0.62, 11, meadow, TUFTS)
-        scatter(4, 0.4, 12, meadow, DARK_BLADES)
-        scatter(2, 0.35, 13, lawn, FINE)
-        dots(9, 0.22, 14, lawn, [CLOVER])
+        # mown lawn: the meadow's greens in soft patches, short blades, no
+        # mow stripes (hard bands read as a pattern at game scale)
+        tone[lawn] = self.macro(4.0, (0.52,))[lawn]
+        scatter(9, clumped(0.04, 0.7), 11, meadow, TUFTS)
+        scatter(11, clumped(0.03, 0.45), 12, meadow, DARK_BLADES)
+        scatter(7, 0.22, 13, lawn, FINE)
+        dots(21, clumped(0.0, 0.35), 14, lawn, CLOVER)
         open_meadow = meadow & (K == MEADOW)
-        dots(6, 0.28, 15, open_meadow, SEED)
+        dots(17, clumped(0.0, 0.3), 15, open_meadow, SEED)
         flower_zone = self.Np > 0.56
-        dots(7, np.where(flower_zone, 0.3, 0.03).astype(np.float32), 16, open_meadow, FLOWERS)
+        # drifts of one kind of flower at a time
+        which = np.clip((F.fbm(H, W, 150, s + 9, 2) * 1.6 - 0.3) * len(FLOWERS), 0, len(FLOWERS) - 1).astype(int)
+        for i, fl in enumerate(FLOWERS):
+            dens = np.where(flower_zone & (which == i), 0.12 + thick * 0.6, 0.015).astype(np.float32)
+            dots(12, dens, 160 + i, open_meadow, [fl])
         if self.cfg.get("forest") == "orchard":
-            dots(23, 0.15, 17, g, [APPLE])
+            dots(46, 0.15, 17, g, [APPLE])
 
         # ---- wet meadow sedge
         sg = m("sedge")
-        tone[sg] = self.macro(3.0, (0.42, 0.66))[sg]
-        scatter(2, 0.55, 21, sg, TUFTS)
-        dots(10, 0.18, 22, sg, [FLOWERS[3], FLOWERS[0]])
+        tone[sg] = self.macro(3.0, (0.54,), 0.2)[sg]
+        scatter(8, clumped(0.12, 0.75), 21, sg, TUFTS)
+        dots(22, 0.14, 22, sg, [FLOWERS[3], FLOWERS[0], FLOWERS[2]])
 
         # ---- high-country turf: short, cool, fewer flowers than the Valley's
         al = m("alpine")
         al_open = al
-        tone[al] = self.macro(4.0, (0.42, 0.68), 0.24)[al]
+        tone[al] = self.macro(4.0, (0.5,), 0.2)[al]
         dt = m("dryturf")
-        tone[dt] = self.macro(4.0, (0.45, 0.7), 0.24)[dt]
-        scatter(3, 0.5, 29, dt, TUFTS)
-        dots(5, 0.25, 30, dt, SEED)
-        scatter(3, 0.5, 18, al, TUFTS)
-        scatter(4, 0.35, 19, al, DARK_BLADES)
-        dots(6, 0.2, 20, al_open, SEED)
-        dots(8, np.where(flower_zone, 0.22, 0.02).astype(np.float32), 24, al_open,
+        tone[dt] = self.macro(4.0, (0.58,), 0.24)[dt]
+        scatter(9, clumped(0.05, 0.6), 29, dt, TUFTS)
+        dots(14, clumped(0.0, 0.3), 30, dt, SEED)
+        scatter(9, clumped(0.05, 0.6), 18, al, TUFTS)
+        scatter(11, clumped(0.03, 0.35), 19, al, DARK_BLADES)
+        dots(18, clumped(0.0, 0.25), 20, al_open, SEED)
+        dots(16, np.where(flower_zone, thick * 0.35, 0.008).astype(np.float32), 24, al_open,
              [FLOWERS[0], FLOWERS[3], FLOWERS[2], FLOWERS[1]])
+        dots(38, 0.1, 23, al | dt, PEBBLE)
 
         # ---- lodgepole needle litter
         ne = m("needles")
-        tone[ne] = self.macro(4.0, (0.44, 0.7), 0.24)[ne]
-        scatter(2, 0.5, 25, ne, NEEDLES)
-        dots(16, 0.18, 26, ne, [CONE])
-        dots(20, 0.2, 27, ne, TWIG)
-        dots(5, 0.12, 28, ne, PEBBLE[:2])
+        tone[ne] = self.macro(4.0, (0.56,), 0.24)[ne]
+        scatter(7, clumped(0.08, 0.7), 25, ne, NEEDLES)
+        dots(36, 0.2, 26, ne, CONE)
+        dots(44, 0.22, 27, ne, TWIG)
+        dots(17, 0.12, 28, ne, PEBBLE[:2])
 
         # ---- needle duff
         du = m("duff")
-        tone[du] = self.macro(3.0, (0.42, 0.68), 0.2)[du]
-        scatter(2, 0.55, 31, du, NEEDLES)
-        dots(14, 0.25, 32, du, [CONE])
-        dots(18, 0.25, 33, du, TWIG)
+        tone[du] = self.macro(3.0, (0.56,), 0.2)[du]
+        scatter(7, clumped(0.1, 0.75), 31, du, NEEDLES)
+        dots(32, 0.28, 32, du, CONE)
+        dots(40, 0.28, 33, du, TWIG)
+        dots(34, 0.12, 34, du, PEBBLE)
 
         # ---- oak litter
         li = m("litter")
-        tone[li] = self.macro(3.0, (0.45, 0.68))[li]
-        scatter(2, 0.45, 41, li, NEEDLES)
-        dots(2, 0.4, 42, li, LEAVES)
-        dots(18, 0.18, 43, li, TWIG)
+        tone[li] = self.macro(3.0, (0.56,))[li]
+        scatter(9, clumped(0.05, 0.4), 41, li, NEEDLES)
+        dots(8, clumped(0.08, 0.7), 42, li, LEAVES)
+        dots(42, 0.2, 43, li, TWIG)
 
         # ---- cured foothill grass
         st = m("straw")
-        tone[st] = self.macro(3.6, (0.42, 0.68), 0.2)[st]
-        scatter(2, 0.6, 51, st, STRAW)
-        dots(5, 0.3, 52, st, OATS)
+        tone[st] = self.macro(3.6, (0.56,), 0.2)[st]
+        scatter(7, clumped(0.1, 0.75), 51, st, STRAW)
+        dots(14, clumped(0.02, 0.4), 52, st, OATS)
+        dots(36, 0.1, 53, st, PEBBLE)
 
         # ---- chaparral and bare foothill soil
         so = m("soil")
-        tone[so] = self.macro(3.0, (0.45, 0.68))[so]
-        scatter(3, 0.35, 61, so, FINE)
-        dots(2, np.where(K == SCRUB, 0.35, 0.08).astype(np.float32), 62, so, MANZ)
-        dots(4, 0.3, 63, so, PEBBLE)
+        tone[so] = self.macro(3.0, (0.56,))[so]
+        scatter(9, 0.25, 61, so, FINE)
+        dots(7, np.where(K == SCRUB, thick * 0.6, thick * 0.15).astype(np.float32), 62, so, MANZ)
+        dots(13, 0.22, 63, so, PEBBLE)
 
         # ---- red fir duff
         fd = m("firduff")
         # Red fir duff: a deep brown mat, a step lighter in the sun flecks
         # between the crowns, littered with big cones, shed limbs and the
         # chartreuse wolf lichen that falls off them.
-        tone[fd] = (self.macro(3.0, (0.42, 0.68), 0.2) + (self.canopy < 0.25) * 1.0)[fd]
-        scatter(2, 0.5, 71, fd, NEEDLES)
-        dots(15, 0.3, 72, fd, [FIR_CONE])
-        dots(4, 0.1, 73, fd, PEBBLE[:2])
-        dots(18, 0.25, 74, fd, TWIG)
-        dots(13, 0.3, 75, fd, LIMBS)
-        dots(9, np.where(self.canopy > 0.3, 0.3, 0.06).astype(np.float32), 76, fd, WOLF)
+        tone[fd] = (self.macro(3.0, (0.56,), 0.2) + (self.canopy < 0.25) * 1.0)[fd]
+        scatter(7, clumped(0.08, 0.65), 71, fd, NEEDLES)
+        dots(34, 0.3, 72, fd, FIR_CONE)
+        dots(18, 0.1, 73, fd, PEBBLE[:2])
+        dots(40, 0.26, 74, fd, TWIG)
+        dots(34, 0.28, 75, fd, LIMBS)
+        dots(18, np.where(self.canopy > 0.3, 0.25, 0.05).astype(np.float32), 76, fd, WOLF)
 
         # ---- sand bars, granite grit
         sa = m("sand")
-        tone[sa] = self.macro(3.6, (0.45, 0.7))[sa]
-        rip = np.sin(xx * 0.18 + yy * 1.1 + self.Nm * 9.0) > 0.88
-        tone[sa & rip & (K == SAND)] += 1.0
-        dots(3, 0.3, 81, sa, PEBBLE)
+        tone[sa] = self.macro(4.0, (0.56,))[sa]
+        rip = np.sin(xx * 0.09 + yy * 0.55 + self.Nm * 12.0 + self.Ns * 0.6) > 0.93
+        tone[sa & rip & (K == SAND) & (self.Np > 0.45)] += 1.0
+        dots(11, clumped(0.04, 0.3), 81, sa, PEBBLE)
+        scatter(7, 0.14, 88, sa, FINE)
         if self.high:
             # granite grit and a few stray needles on the open sand
             hs = sa & (K == SUBALPINE)
             lit = self.litter
             # the sand darkens a step where the needles lie thick, broken up
-            tone[hs & (lit + (self.R - 0.5) * 0.5 > 0.55)] -= 1.0
-            scatter(2, (0.08 + lit * 0.62).astype(np.float32), 82, hs, NEEDLES)
-            scatter(4, 0.25, 83, hs, FINE)
-            dots(15, (lit * 0.22).astype(np.float32), 84, hs, [CONE])
-            dots(19, (lit * 0.2).astype(np.float32), 85, hs, TWIG)
+            tone[hs & (lit + (self.Ns - 0.5) * 0.4 > 0.55)] -= 1.0
+            scatter(7, (0.03 + lit * 0.6).astype(np.float32), 82, hs, NEEDLES)
+            dots(32, (lit * 0.22).astype(np.float32), 84, hs, CONE)
+            dots(42, (lit * 0.2).astype(np.float32), 85, hs, TWIG)
             # cobbles the ice dropped, gathered in lags rather than strewn evenly
-            lag = F.fbm(H, W, 30, s + 86, 2)
-            dots(5, np.clip((lag - 0.55) * 3.0, 0.0, 0.6).astype(np.float32), 87, hs, COBBLE)
+            lag = F.fbm(H, W, 60, s + 86, 2)
+            dots(11, np.clip((lag - 0.55) * 3.0, 0.0, 0.6).astype(np.float32), 87, hs, COBBLE)
             # darker, damper sand in the hollows
             tone[hs & (lag < 0.3) & (lit < 0.4)] -= 1.0
 
         # ---- campground dirt
         ca = m("camp")
-        tone[ca] = self.macro(3.0, (0.45, 0.7))[ca]
-        scatter(2, 0.25, 91, ca, NEEDLES)
-        dots(4, 0.22, 92, ca, PEBBLE)
-        dots(21, 0.18, 93, ca, [CONE])
+        tone[ca] = self.macro(3.0, (0.57,), 0.18)[ca]
+        scatter(10, clumped(0.02, 0.3), 91, ca, NEEDLES)
+        dots(12, clumped(0.04, 0.3), 92, ca, PEBBLE)
+        dots(46, 0.16, 93, ca, CONE)
+        dots(64, 0.14, 94, ca, TWIG)
 
         # ---- trails: decomposed granite, worn pale down the middle
         tr = m("trail")
@@ -696,12 +786,14 @@ class Painter:
         # paler line down the middle where feet go, and grit thinned out
         # there; a step paler again in sand, which is the tread's own colour.
         x = self.trail_x
-        sandy = (F.blur(np.isin(M, (MAT["sand"], MAT["granite"])).astype(np.float32), 8) > 0.35) | self.high
+        sandy = (F.blur(np.isin(M, (MAT["sand"], MAT["granite"])).astype(np.float32), 16) > 0.35) | self.high
         tone[tr] = (4.0 + (x < 0.45) + (self.Nm > 0.55) * (x < 0.75) + sandy * 2.0)[tr]
-        rim = tr & (x > 1.0 - EDGE_SHARE)
-        tone[rim] = np.where(sandy[rim], 2.0, 2.0) + (self.R[rim] > 0.85)
-        dots(3, 0.22, 101, tr & (x > 0.45), PEBBLE)
-        scatter(3, 0.16, 102, tr & (x > 0.3), [FINE[1], FINE[2]])
+        # (no rim where two treads run side by side as one broad way)
+        inside = F.box_blur(tr.astype(np.float32), 4) > 0.999
+        rim = tr & (x > 1.0 - EDGE_SHARE) & ~inside
+        tone[rim] = 2.0 + (self.Ns[rim] > 0.72)
+        dots(9, 0.3, 101, tr & (x > 0.45), PEBBLE)
+        scatter(8, 0.2, 102, tr & (x > 0.3), FINE)
 
         # ---- granite: slabs peeling in sheets, cracks, lichen; talus as blocks
         gr = m("granite")
@@ -713,20 +805,20 @@ class Painter:
             granite.fellfield(self, tone, fell, over, over_m, RAMP, C, dots, CUSHION)
         # A slab stands a little proud of the sand and turf round it: a lit
         # edge toward the light, a dark one and a thin shadow on the far side.
-        sb = F.blur(slab.astype(np.float32), 1)
+        sb = F.blur(slab.astype(np.float32), 2)
         sgy, sgx = np.gradient(sb)
         soft = np.isin(M, (MAT["sand"], MAT["needles"], MAT["dryturf"], MAT["alpine"], MAT["firduff"], MAT["grass"], MAT["duff"]))
-        rim = slab & (sb < 0.8) & (F.box_blur(soft.astype(np.float32), 1) > 0.05)
-        tone[rim & (sgx + sgy > 0.03)] = 8.0
-        tone[rim & (sgx + sgy < -0.03)] = 3.0
-        tone[soft & (sb > 0.04) & (sgx + sgy < -0.02)] -= 1.0
+        rim = slab & (sb < 0.8) & (F.box_blur(soft.astype(np.float32), 2) > 0.05)
+        tone[rim & (sgx + sgy > 0.015)] = 8.0
+        tone[rim & (sgx + sgy < -0.015)] = 3.0
+        tone[soft & (sb > 0.04) & (sgx + sgy < -0.01)] -= 1.0
         if self.high and not self.cfg.get("steep"):
             # The walls above the walking ground: a shade darker than the
             # slabs underfoot, streaked down the fall line where water runs.
             cl = slab & (K == CLIFF)
-            far = F.blur((K == CLIFF).astype(np.float32), 6) > 0.92
+            far = F.blur((K == CLIFF).astype(np.float32), 12) > 0.92
             tone[cl & far] -= 1.0
-            col = F.hash2(xx // 2 + 0 * yy, yy // 70 + 0 * xx, s + 181)
+            col = F.hash2((xx + (self.Ns * 3).astype(np.int64)) // 4, yy // 140 + 0 * xx, s + 181)
             tone[cl & far & (col > 0.93) & (self.Nm > 0.5)] -= 1.0
         if self.cfg.get("steep"):
             # Steep granite (the cliff tiles) falls away from the rock you can
@@ -734,71 +826,44 @@ class Painter:
             # line, and a shadowed band below the edge of the walkable rock.
             cl = slab & (K == CLIFF)
             tone[cl] -= 1.5
-            col = F.hash2(xx // 3 + 0 * yy, yy // 60 + 0 * xx, s + 181)
+            col = F.hash2((xx + (self.Ns * 4).astype(np.int64)) // 6, yy // 120 + 0 * xx, s + 181)
             tone[cl & (col > 0.88) & (self.Nm > 0.42)] -= 1.5
-            walk = F.blur((K == GRANITE).astype(np.float32), 5)
+            walk = F.blur((K == GRANITE).astype(np.float32), 10)
             tone[cl & (walk > 0.04)] -= 1.0
             drop = int(self.cfg.get("drop", 0)) * self.T
             if drop:
                 # Over the lip: nothing but haze, and the Valley far below.
-                d = (yy < drop + (self.Nm - 0.5) * 10) & (K == CLIFF)
+                d = (yy < drop + (self.Nm - 0.5) * 20) & (K == CLIFF)
                 t = np.clip((yy / max(drop, 1)) + 0.0 * xx, 0.0, 1.0)
                 haze = np.array([118, 140, 170], np.float32) * (1.0 - t[..., None]) + np.array([66, 80, 108], np.float32) * t[..., None]
                 over[d] = haze[d].astype(np.uint8)
                 over_m |= d
         tal = gr & np.isin(K, (TALUS, SCREE))
         if tal.any():
-            # Talus: angular blocks of every size lying on grey grit, each lit
-            # on its upper left, dark on its lower right, with its shadow on
-            # the grit beside it.
-            ys, xs = np.nonzero(tal)
-            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-            sub = tal[y0:y1, x0:x1]
-            hh, ww = y1 - y0, x1 - x0
-            grit = 3.0 + (self.Ns[y0:y1, x0:x1] > 0.55) + (self.R[y0:y1, x0:x1] > 0.9) - (self.R[y0:y1, x0:x1] < 0.08)
-            t = grit.copy()
-            for cell, seed, keep in ((22, 126, 0.40), (13, 120, 0.58), (7, 124, 0.45), (4, 128, 0.30)):
-                bid, d1, gap, bdx, bdy = F.voronoi(hh, ww, cell, s + seed)
-                on = F.hash2(bid, bid * 7, s + seed + 1) < keep
-                size = 0.30 + F.hash2(bid, bid * 3, s + seed + 2) * 0.20
-                # angular: blocks are squarer where the hash says so
-                sq = F.hash2(bid, bid * 11, s + seed + 5)
-                reach = np.where(sq > 0.5, np.maximum(np.abs(bdx), np.abs(bdy)) * 0.8 + d1 * 0.2,
-                                 np.maximum(np.abs(bdx), np.abs(bdy)) * 0.5 + d1 * 0.5)
-                inside = on & (reach < cell * size)
-                # each block has its own tone: some pale, some stained dark
-                own = np.floor(F.hash2(bid, bid * 5, s + seed + 3) * 3.0) - 1.0
-                base = 5.5 + own * 0.8
-                lit = (-bdx - bdy) / cell
-                bt = base + (lit > 0.12) * 1.5 - (lit < -0.22) * 1.0
-                # lit top face of a block catches the sun
-                bt = bt + ((-bdy / cell) > 0.12) * 0.5
-                # the shadow each block throws down and to the right
-                shadow = np.zeros_like(inside)
-                shadow[2:, 2:] = inside[:-2, :-2]
-                t = np.where(shadow & ~inside, np.minimum(t, 2.0), t)
-                t = np.where(inside, bt, t)
-            tone[y0:y1, x0:x1][sub] = t[sub]
-            dots(6, 0.22, 123, tal, LICHEN)
+            talus.talus(tone, tal, s + 120)
+            dots(14, 0.2, 123, tal, LICHEN)
 
         # ---- asphalt: roads and lots
         asp = m("asphalt")
         tone[asp] = 3.0 + ((self.Nl[asp] > 0.62) & (K[asp] == ROAD)) + (K[asp] == PARKING)
-        tone[asp & (R > 0.94)] += 1.0
-        tone[asp & (R < 0.03)] -= 1.0
+        # aggregate: single stones catching the light, and the pits between
+        tone[asp & (R > 0.965)] += 1.0
+        tone[asp & (R < 0.018)] -= 1.0
         # Patched repairs: crisp darker rectangles of fresher asphalt.
-        cy_, cx_ = yy // 40, xx // 40
+        cy_, cx_ = yy // 80, xx // 80
         hp = F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 132)
-        px0 = (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 133) * 20).astype(np.int32)
-        py0 = (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 134) * 24).astype(np.int32)
-        pw_ = 8 + (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 135) * 18).astype(np.int32)
-        ph_ = 6 + (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 136) * 10).astype(np.int32)
-        lx_ = xx % 40 - px0
-        ly_ = yy % 40 - py0
+        px0 = (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 133) * 40).astype(np.int32)
+        py0 = (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 134) * 48).astype(np.int32)
+        pw_ = 16 + (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 135) * 36).astype(np.int32)
+        ph_ = 12 + (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 136) * 20).astype(np.int32)
+        lx_ = xx % 80 - px0
+        ly_ = yy % 80 - py0
         patch = (hp < 0.13) & (lx_ >= 0) & (lx_ < pw_) & (ly_ >= 0) & (ly_ < ph_)
         tone[asp & patch] -= 1.0
+        # a short crack sealed with tar here and there
+        tone[asp & self._cracks(96, 0.12, s + 137)] -= 1.0
         # The edges are sun-faded where no tires run.
-        inner = F.box_blur((K == ROAD).astype(np.float32), 5) > 0.999
+        inner = F.box_blur((K == ROAD).astype(np.float32), 10) > 0.999
         tone[asp & ~inner & (K == ROAD)] += 1.0
 
         # ---- concrete walks and plazas, or the Ahwahnee's cut stone
@@ -807,22 +872,25 @@ class Painter:
             ys, xs = np.nonzero(co)
             if len(ys):
                 y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-                bid, d1, gap, bdx, bdy = F.voronoi(y1 - y0, x1 - x0, 7, s + 140)
+                bid, d1, gap, bdx, bdy = F.voronoi(y1 - y0, x1 - x0, 14, s + 140)
                 base = np.floor(3.6 + F.hash2(bid, bid * 3, s + 141) * 2.6)
-                t = base + ((-bdx - bdy) / 7.0 > 0.45)
-                t = np.where(gap < 0.9, 1.0, t)
+                lit = (-bdx - bdy) / 14.0
+                t = base + (lit > 0.45) - (lit < -0.5)
+                t = np.where(gap < 1.8, 1.0, t)
+                t += (R[y0:y1, x0:x1] > 0.95) * (gap >= 1.8)
                 sub = co[y0:y1, x0:x1]
                 tone[y0:y1, x0:x1][sub] = t[sub]
         else:
-            # Slabs poured one at a time, each its own shade, saw-cut between.
-            slab_t = (F.hash2(xx // 32 + 0 * yy, yy // 32 + 0 * xx, s + 142) > 0.72).astype(np.float32)
+            # Slabs poured one at a time, a few a shade lighter, saw-cut between.
+            slab_t = (F.hash2(xx // 64 + 0 * yy, yy // 64 + 0 * xx, s + 142) > 0.9).astype(np.float32)
             tone[co] = (4.0 + slab_t)[co]
-            tone[co & (R > 0.96)] += 1.0
-            tone[co & (R < 0.025)] -= 1.0
-            joint = np.broadcast_to(xx % 32 == 0, (H, W)) | np.broadcast_to(yy % 32 == 0, (H, W))
+            tone[co & (R > 0.965)] += 1.0
+            tone[co & (R < 0.02)] -= 1.0
+            joint = np.broadcast_to(xx % 64 == 0, (H, W)) | np.broadcast_to(yy % 64 == 0, (H, W))
             tone[co & joint] = 2.0
-            lit = np.broadcast_to(xx % 32 == 1, (H, W)) | np.broadcast_to(yy % 32 == 1, (H, W))
+            lit = np.broadcast_to(xx % 64 == 1, (H, W)) | np.broadcast_to(yy % 64 == 1, (H, W))
             tone[co & lit & ~joint] += 1.0
+            tone[co & ~joint & self._cracks(64, 0.07, s + 143)] = 2.0
 
         # ---- water
         wa = m("water")
@@ -832,7 +900,7 @@ class Painter:
         wt = 9.4 - D * 6.4 + (self.Nl - 0.5) * 0.8
         tone[wa] = wt[wa]
         # creeks run shallower and paler, blending into the river or lake they join
-        cb = F.blur((K == CREEK).astype(np.float32), 10)
+        cb = F.blur((K == CREEK).astype(np.float32), 20)
         tone[wa] += (cb * (0.0 if self.high else 1.2))[wa]
         if self.high:
             # clear snowmelt over granite: no paler than a shallow run
@@ -843,29 +911,30 @@ class Painter:
         if shallow.any():
             ys, xs = np.nonzero(shallow)
             y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-            bid, d1, gap, bdx, bdy = F.voronoi(y1 - y0, x1 - x0, 4, s + 150)
+            bid, d1, gap, bdx, bdy = F.voronoi(y1 - y0, x1 - x0, 9, s + 150)
             fade = 1.0 - np.clip(D[y0:y1, x0:x1] / 0.65, 0, 1)
-            t = (F.hash2(bid, bid * 5, s + 151) - 0.5) * 2.0 + ((-bdx - bdy) / 4.0 > 0.4) * 1.0
-            t = np.where(gap < 0.8, -1.0, t) * fade
+            lit = (-bdx - bdy) / 9.0
+            t = (F.hash2(bid, bid * 5, s + 151) - 0.5) * 2.0 + (lit > 0.35) * 1.0 - (lit < -0.45) * 0.5
+            t = np.where(gap < 1.5, -1.0, t) * fade
             sub = shallow[y0:y1, x0:x1]
             tone[y0:y1, x0:x1][sub] += t[sub]
         zone = self.Nm > 0.52
         # still water (the lake, and a little way into the stream beside it)
-        stillw = F.blur((K == LAKE).astype(np.float32), 12) > 0.3
+        stillw = F.blur((K == LAKE).astype(np.float32), 24) > 0.3
         moving = wa & zone & ~stillw
-        ys, xs, pick = F.scatter(H, W, 3, 0.6, s + 152, moving)
+        ys, xs, pick = F.scatter(H, W, 10, 0.5, s + 152, moving)
         for i, stp in enumerate(STREAK_H):
             sel = ((pick * len(STREAK_H)).astype(int) == i) & ~self.flow_v[ys, xs]
             F.apply_tone(tone, wa, ys[sel], xs[sel], stp)
         for i, stp in enumerate(STREAK_V):
             sel = ((pick * len(STREAK_V)).astype(int) == i) & self.flow_v[ys, xs]
             F.apply_tone(tone, wa, ys[sel], xs[sel], stp)
-        dots(11, 0.22, 153, wa & zone & (D > 0.15) & (D < 0.7) & ~stillw, GLINT)
-        dots(21, 0.12, 156, wa & stillw & (D > 0.2) & (D < 0.6), [GLINT[1]])
-        dots(21, 0.12, 154, lk & (D > 0.2) & (D < 0.6), [GLINT[1]])
+        dots(26, 0.22, 153, wa & zone & (D > 0.15) & (D < 0.7) & ~stillw, GLINT)
+        dots(46, 0.12, 156, wa & stillw & (D > 0.2) & (D < 0.6), [GLINT[1]])
+        dots(46, 0.12, 154, lk & (D > 0.2) & (D < 0.6), [GLINT[1]])
         falls = wa & (K == FALLS)
         if falls.any():
-            dots(2, 0.5, 155, falls, [S(["f"], {"f": "foam"}), S(["f"], {"f": "foam_lo"})])
+            dots(5, 0.6, 155, falls, FOAM)
 
         if self.cfg.get("hotel"):
             self._hotel(tone, M, over, over_m)
@@ -875,72 +944,82 @@ class Painter:
         # Wet banks: a darker band on land along the water.
         land_wet = ~(wa | lk) & (self.wet_near > 0.05) & ~np.isin(K, (ROAD, PARKING, PAVED, BUILT, BRIDGE))
         tone[land_wet] -= np.where(self.wet_near[land_wet] > 0.25, 2.0, 1.0)
+        # (and a lit pixel along the very lip of the bank)
+        tone[land_wet & (self.wet_near > 0.14) & (self.wet_near < 0.2)] += 1.0
         # Foam along the shore, broken.
+        froth = F.value_noise(H, W, 5, s + 157)
         edge = (wa | lk) & (D < 0.06) & (self.Ns > 0.3)
-        fo = edge & (R > 0.2)
+        fo = edge & (froth > 0.34)
         if self.high:
             # a narrow creek is all shore: only the odd fleck of foam on it
-            fo &= (K != CREEK) | (R > 0.85)
-        over[fo] = np.where((R[fo] > 0.65)[:, None], C["foam_hi"], C["foam"])
+            fo &= (K != CREEK) | (froth > 0.8)
+        over[fo] = np.where((froth[fo] > 0.68)[:, None], C["foam_hi"], C["foam"])
         over_m |= fo
-        lo = (wa | lk) & (D >= 0.06) & (D < 0.12) & (self.Ns > 0.55) & (R > 0.45)
+        lo = (wa | lk) & (D >= 0.075) & (D < 0.11) & (self.Ns > 0.55) & (froth > 0.45)
         over[lo] = C["foam_lo"]
         over_m |= lo
 
         # Road shoulders: gravel along the asphalt; then the lines.
         rd = (K == ROAD).astype(np.float32)
-        shoulder = (F.box_blur(rd, 5) > 0) & (K != ROAD) & ~np.isin(K, WATER_SET + PAVE_SET)
+        shoulder = (F.box_blur(rd, 10) > 0) & (K != ROAD) & ~np.isin(K, WATER_SET + PAVE_SET)
         M[shoulder] = MAT["trail"]
-        tone[shoulder] = (2.0 + (F.box_blur(rd, 2) > 0) + (R > 0.8))[shoulder]
-        dots(2, 0.35, 161, shoulder, PEBBLE)
+        tone[shoulder] = (2.0 + (F.box_blur(rd, 4) > 0) + (R > 0.86) - (R < 0.08))[shoulder]
+        dots(6, 0.3, 161, shoulder, PEBBLE)
         self._road_lines(over, over_m, M)
         self._parking_lines(over, over_m, tone)
 
         # Curbs where paving meets the ground, with a shadow outside them.
         pv = np.isin(K, (PAVED, BUILT)) & (M == MAT["concrete"])
-        pb = F.blur(pv.astype(np.float32), 1)
+        pb = F.blur(pv.astype(np.float32), 2)
         curb = pv & (pb < 0.7)
         gyp, _ = np.gradient(pb)
         over[curb] = C["curb"]
-        over[curb & (gyp > 0.02)] = C["curb_hi"]
-        over[curb & (gyp < -0.02)] = C["curb_dk"]
+        over[curb & (gyp > 0.01)] = C["curb_hi"]
+        over[curb & (gyp < -0.01)] = C["curb_dk"]
+        # joints between the curbstones
+        over[curb & (((xx + yy) % 18) == 0)] = C["curb_dk"]
         over_m |= curb
-        outside = ~pv & (pb > 0.02) & (gyp < -0.02) & ~(wa | lk)
+        outside = ~pv & (pb > 0.02) & (gyp < -0.01) & ~(wa | lk)
         tone[outside] -= 1.0
 
         # Grass leaning over the edges of everything it meets.
         grassy = np.isin(M, (MAT["grass"], MAT["sedge"], MAT["alpine"], MAT["dryturf"])) & ~over_m
-        gb = F.blur(grassy.astype(np.float32), 1)
+        gb = F.blur(grassy.astype(np.float32), 2)
         fringe = ~grassy & (gb > 0.12) & ~(wa | lk) & ~curb
-        blades = [S(["a", "b"], {"a": "g_hi", "b": "g_lo"}), S(["a.a", "b.b"], {"a": "g_hi", "b": "g_lo"}),
-                  S(["a"], {"a": "g_hi"}), S([".a", "b."], {"a": "g_hi", "b": "g_lo"})]
+        key = {"a": "g_hi", "b": "g_lo"}
+        blades = _mirrored([S(["a..", "a.a", "bab", ".b."], key), S([".a", "ab", "b."], key),
+                            S(["a...a", ".a.a.", ".bab.", "..b.."], key), S(["a", "b", "b"], key)])
         turf = "alpine" if self.high else "grass"
         C["g_hi"] = RAMP[turf][6]
         C["g_lo"] = RAMP[turf][4]
-        dots(2, 0.6, 171, fringe, blades)
+        dots(5, 0.55, 171, fringe, blades)
         # And thinning out over the ground beyond: tufts of the same grass a
-        # few art pixels out from the turf, rarer the further they stand, so
+        # little way out from the turf, rarer the further they stand, so
         # meadow gives way to duff or sand over a band rather than a line.
         bare = np.isin(M, (MAT["duff"], MAT["firduff"], MAT["needles"], MAT["sand"], MAT["soil"],
                            MAT["litter"], MAT["straw"], MAT["camp"])) & ~over_m
-        reach = F.blur(grassy.astype(np.float32), 8)
+        reach = F.blur(grassy.astype(np.float32), 16)
         band = bare & ~grassy & (reach > 0.02) & ~(wa | lk) & ~curb
-        dens = np.clip(reach * 2.4, 0.0, 0.75).astype(np.float32)
-        dots(3, dens, 173, band, blades + [S(["a.", ".b"], {"a": "g_hi", "b": "g_lo"})])
+        dens = np.clip(reach * 2.0, 0.0, 0.65).astype(np.float32)
+        dots(8, dens, 173, band, blades)
         strawy = (M == MAT["straw"]) & ~over_m
-        sb = F.blur(strawy.astype(np.float32), 1)
+        sb = F.blur(strawy.astype(np.float32), 2)
         sfringe = ~strawy & ~grassy & (sb > 0.12) & ~(wa | lk) & ~curb
         C["s_hi"] = RAMP["straw"][6]
         C["s_lo"] = RAMP["straw"][3]
-        dots(2, 0.55, 172, sfringe, [S(["a", "b"], {"a": "s_hi", "b": "s_lo"}), S(["a"], {"a": "s_hi"})])
+        dots(5, 0.5, 172, sfringe, _mirrored([S(["a..", ".a.", ".b."], {"a": "s_hi", "b": "s_lo"}),
+                                              S(["a", "a", "b"], {"a": "s_hi", "b": "s_lo"})]))
+
+        # crisp lips where turf stands over bare ground (finish.py)
+        FIN.edges(tone, M, MAT, over_m)
 
         self._fords(tone, M, over, over_m, C)
 
         # ---- contact shadows
-        shade = shadows.shade_field(self.d, H, W, ROOT, 0.5)
+        shade = shadows.shade_field(self.d, H, W, ROOT, 1.0)
         tone -= shade
         # ---- colorize: water keeps a fine dither on its depth, the rest is flat
-        dith = np.where(np.isin(M, (MAT["water"], MAT["lake"])), (self.B - 0.5) * 0.9, 0.0)
+        dith = np.where(np.isin(M, (MAT["water"], MAT["lake"])), (self.B - 0.5) * 0.45, 0.0)
         idx = np.floor(tone + dith).astype(np.int32)
         out = np.zeros((H, W, 3), np.uint8)
         for name, i in MAT.items():
@@ -956,11 +1035,8 @@ class Painter:
             o = o * (1.0 - 0.16 * k) + np.array([18, 22, 40], np.float32) * 0.06 * k
             out[over_m] = np.clip(o, 0, 255).astype(np.uint8)
         rgba = np.concatenate([out, np.full((H, W, 1), 255, np.uint8)], axis=2)
-        # the finish: dark lips, lit rims and cast shadows where turf, bare
-        # ground and rock meet, and calmer tone inside each (finish.py)
-        big = FIN.finish(scale2x(rgba))
-        print(f"  {self.id}: painted {W * 2}x{H * 2} in {time.time() - t0:.1f}s")
-        return big
+        print(f"  {self.id}: painted {W}x{H} in {time.time() - t0:.1f}s")
+        return rgba
 
     # ------------------------------------------------------------ roads and lots
 
@@ -977,42 +1053,35 @@ class Painter:
             s = RD.arc_length(r.pts)
             cut = []
             for k in (0, 1):
-                cut.append({"join": r.meet[k] + 3.0, "dead": float(T), "lot": 0.0, "edge": 0.0}[r.ends[k]])
+                cut.append({"join": r.meet[k] + 6.0, "dead": float(T), "lot": 0.0, "edge": 0.0}[r.ends[k]])
             sel = (s >= cut[0]) & (s <= s[-1] - cut[1])
-            if sel.sum() < 4:
+            if sel.sum() < 8:
                 continue
-            mid = RD._resample(r.pts[sel], 0.5)
-            for d in (-1.5, 1.5):
-                q = np.unique(np.floor(RD.offset_line(mid, d)).astype(np.int32), axis=0)
-                xs, ys = q[:, 0], q[:, 1]
-                ok = (ys >= 0) & (ys < H) & (xs >= 0) & (xs < W)
-                xs, ys = xs[ok], ys[ok]
-                ok = Kr[ys, xs] | deck[ys, xs]
-                if SPECKLED_LINES:
-                    ok &= self.R[ys, xs] > 0.04
-                over[ys[ok], xs[ok]] = yel
-                over_m[ys[ok], xs[ok]] = True
+            d = _line_dist((H, W), RD._resample(r.pts[sel], 0.5), 5.0)
+            line = (d >= 2.0) & (d < 4.0) & (Kr | deck)
+            over[line] = yel
+            # paint scuffed to the darker yellow in short runs
+            # (never near a map edge, where the line meets the next map's)
+            inner = np.zeros((H, W), bool)
+            inner[96:-96, 96:-96] = True
+            over[line & inner & (self.Nm < 0.12) & (self.Ns > 0.65)] = C["yellow_dk"]
+            over_m |= line
         # Fog lines: a worn white line just inside each edge of the traced road.
         cl = self.road_clean.astype(np.float32)
-        k2 = F.box_blur(cl, 2) > 0.999
-        k3 = F.box_blur(cl, 3) > 0.999
+        k2 = F.box_blur(cl, 4) > 0.999
+        k3 = F.box_blur(cl, 6) > 0.999
         other = self.road_beyond | np.isin(self.K, (PARKING, BRIDGE))
-        fog = Kr & k2 & ~k3 & ~(F.box_blur(other.astype(np.float32), 4) > 0)
+        fog = Kr & k2 & ~k3 & ~(F.box_blur(other.astype(np.float32), 8) > 0)
         for r in self.roads:
             for k in (0, 1):
                 if r.ends[k] == "dead":
-                    fog &= ~RD.stamp_disks((H, W), r.pts[[-1 if k else 0]], r.end_width[k] * T / 2.0 + 4)
-        if SPECKLED_LINES:
-            fog &= (self.Ns > 0.25) & (self.R > 0.12)
-            over[fog] = np.where((self.R[fog] > 0.4)[:, None], C["white"], C["white_dk"])
-            over_m |= fog
-            return
+                    fog &= ~RD.stamp_disks((H, W), r.pts[[-1 if k else 0]], r.end_width[k] * T / 2.0 + 8)
         # Worn in whole stretches: the paint is rubbed off over a few tiles
         # here and there and fades out towards each bare stretch, rather than
         # missing a pixel every few (which read as static along the road).
-        wear = F.value_noise(H, W, 26, self.seed + 61)
+        wear = F.value_noise(H, W, 52, self.seed + 61)
         fog &= wear > WORN_OFF
-        fog = _without_scraps(fog, 4)
+        fog = _without_scraps(fog, 16)
         faded = (wear < WORN_OFF + 0.09) | (self.Ns < 0.1)
         over[fog] = np.where(faded[fog][:, None], C["white_dk"], C["white"])
         over_m |= fog
@@ -1029,13 +1098,13 @@ class Painter:
         for c in cars:
             rows.setdefault(int(round(c["y"] / 8.0)), []).append(c)
         for row in rows.values():
-            xs = sorted(c["x"] / 2.0 for c in row)
-            gaps = [b - a for a, b in zip(xs, xs[1:]) if b - a > 20]
-            pitch = min(gaps) if gaps else 36.0
-            pitch = max(32.0, min(pitch, 48.0))
-            foot = row[0]["y"] / 2.0
-            y_top = int(foot - 44)
-            y_bot = int(foot + 2)
+            xs = sorted(float(c["x"]) for c in row)
+            gaps = [b - a for a, b in zip(xs, xs[1:]) if b - a > 40]
+            pitch = min(gaps) if gaps else 72.0
+            pitch = max(64.0, min(pitch, 96.0))
+            foot = float(row[0]["y"])
+            y_top = int(foot - 88)
+            y_bot = int(foot + 4)
             mid = min(max((y_top + y_bot) // 2, 0), H - 1)
             lines = []
             x = xs[0] - pitch / 2.0
@@ -1049,25 +1118,21 @@ class Painter:
             for lx in lines:
                 xi = int(round(lx))
                 for yy in range(max(y_top, 0), min(y_bot, H)):
-                    if not (0 <= xi < W and lot[yy, xi]):
-                        continue
-                    if SPECKLED_LINES:
-                        if self.R[yy, xi] > 0.1:
-                            over[yy, xi] = C["white"] if self.R[yy, xi] > 0.3 else C["white_dk"]
-                            over_m[yy, xi] = True
-                        continue
-                    # A whole line, scuffed in short runs rather than dotted.
-                    over[yy, xi] = C["white_dk"] if self.Ns[yy, xi] < 0.22 else C["white"]
-                    over_m[yy, xi] = True
+                    for xj in (xi, xi + 1):
+                        if not (0 <= xj < W and lot[yy, xj]):
+                            continue
+                        # A whole line, scuffed in short runs rather than dotted.
+                        over[yy, xj] = C["white_dk"] if self.Ns[yy, xj] < 0.22 else C["white"]
+                        over_m[yy, xj] = True
                 # Every stall gets a stain, parked in or not.
-                cx, cy = int(lx + pitch / 2.0), int(foot - 8)
+                cx, cy = int(lx + pitch / 2.0), int(foot - 16)
                 if 0 <= cx < W and lot[min(cy, H - 1), min(cx, W - 1)] and F.hash2(np.array([cx]), np.array([cy]), 9)[0] < 0.55:
-                    ey, ex = np.ogrid[-4:5, -7:8]
-                    e = (ex / 5.5) ** 2 + (ey / 3.0) ** 2 + (F.hash2(ex + cx, ey + cy, 7) - 0.5) * 0.6 < 1.0
-                    y0, x0 = cy - 4, cx - 7
-                    if 0 <= y0 and y0 + 9 <= H and 0 <= x0 and x0 + 15 <= W:
-                        sub = tone[y0:y0 + 9, x0:x0 + 15]
-                        sub[e & lot[y0:y0 + 9, x0:x0 + 15]] -= 1.0
+                    ey, ex = np.ogrid[-9:10, -14:15]
+                    e = (ex / 11.0) ** 2 + (ey / 6.0) ** 2 + (F.hash2((ex + cx) // 3, (ey + cy) // 3, 7) - 0.5) * 0.6 < 1.0
+                    y0, x0 = cy - 9, cx - 14
+                    if 0 <= y0 and y0 + 19 <= H and 0 <= x0 and x0 + 29 <= W:
+                        sub = tone[y0:y0 + 19, x0:x0 + 29]
+                        sub[e & lot[y0:y0 + 19, x0:x0 + 29]] -= 1.0
 
     # ------------------------------------------------------------ bridges
 
@@ -1127,7 +1192,7 @@ class Painter:
             h *= abs(sp["sy"]) / max(sp.get("vf", 1), 1)
             x = sp["x"] + sp["ox"] - (w / 2 if sp["centered"] else 0)
             y = sp["y"] + sp["oy"] - (h / 2 if sp["centered"] else 0)
-            s = self.T / self.d["tile"]  # world pixels to art pixels
+            s = 1.0
             out.append((x * s, y * s, (x + w) * s, (y + h) * s))
         self._bsprites = out
         return out
@@ -1230,7 +1295,7 @@ class Painter:
             i, j = np.unravel_index(np.argmax(dd), dd.shape)
             p0, p1 = near[i], near[j]
             L = float(np.hypot(*(p1 - p0)))
-            if L < 4.0:
+            if L < 8.0:
                 continue
             out.append((p0, p1))
         return out
@@ -1253,33 +1318,33 @@ class Painter:
             u = (p1 - p0) / L
             n = np.array([-u[1], u[0]])
             k = 0
-            for t in np.arange(3.5, L - 2.0, 7.0):
+            for t in np.arange(7.0, L - 4.0, 14.0):
                 q = p0 + u * t
                 if not wa[int(q[1]), int(q[0])]:
                     continue
-                off = (1.2 if k % 2 else -1.2) * (0.6 + float(F.hash2(np.array(int(t)), np.array(k), self.seed + 191)))
+                off = (2.4 if k % 2 else -2.4) * (0.6 + float(F.hash2(np.array(int(t)), np.array(k), self.seed + 191)))
                 spots.append(q + n * off)
                 k += 1
         # and one on any ford tile the tread missed that shows water, where
         # the player can still walk
         for ty, tx in zip(*np.nonzero(self.ford_t)):
             c = np.array([(tx + 0.5) * T, (ty + 0.5) * T])
-            if wa[int(c[1]), int(c[0])] and all(np.hypot(*(c - q)) > 7.0 for q in spots):
+            if wa[int(c[1]), int(c[0])] and all(np.hypot(*(c - q)) > 14.0 for q in spots):
                 spots.append(c)
         R = self.R
         for j, (cx, cy) in enumerate(spots):
             h = float(F.hash2(np.array(int(cx)), np.array(int(cy)), self.seed + 193))
-            rx, ry = 3.4 + 1.0 * h, 2.4 + 0.6 * (1.0 - h)
-            x0, x1 = int(cx - rx - 2), int(cx + rx + 3)
-            y0, y1 = int(cy - ry - 2), int(cy + ry + 3)
+            rx, ry = 6.8 + 2.0 * h, 4.8 + 1.2 * (1.0 - h)
+            x0, x1 = int(cx - rx - 4), int(cx + rx + 5)
+            y0, y1 = int(cy - ry - 4), int(cy + ry + 5)
             if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
                 continue
             yy, xx = np.mgrid[y0:y1, x0:x1]
             dx = xx + 0.5 - cx
             dy = yy + 0.5 - cy
             stone = (dx / rx) ** 2 + (dy / ry) ** 2 <= 1.0
-            foot = ((dx - 0.8) / (rx + 0.6)) ** 2 + ((dy - 1.2) / (ry + 0.6)) ** 2 <= 1.0
-            ring = ((dx + 0.6) / (rx + 1.0)) ** 2 + ((dy + 0.6) / (ry + 1.0)) ** 2 <= 1.0
+            foot = ((dx - 1.6) / (rx + 1.2)) ** 2 + ((dy - 2.4) / (ry + 1.2)) ** 2 <= 1.0
+            ring = ((dx + 1.2) / (rx + 2.0)) ** 2 + ((dy + 1.2) / (ry + 2.0)) ** 2 <= 1.0
             sub_t = tone[y0:y1, x0:x1]
             sub_m = M[y0:y1, x0:x1]
             sub_w = wa[y0:y1, x0:x1]
@@ -1294,6 +1359,9 @@ class Painter:
             sub_t[stone & (dy < -ry * 0.3)] = 6.0
             sub_t[stone & (dy > ry * 0.4)] = 3.0
             sub_t[stone & (dx > rx * 0.55) & (dy > 0)] = 2.0
+            grain = R[y0:y1, x0:x1]
+            sub_t[stone & (grain > 0.93)] += 1.0
+            sub_t[stone & (grain < 0.06)] -= 1.0
             over_m[y0:y1, x0:x1][stone] = False
 
     def _bridges(self, tone, M, over, over_m) -> None:
@@ -1312,21 +1380,23 @@ class Painter:
                 sub_t = tone[py0:py1, px0:px1]
                 M[py0:py1, px0:px1] = MAT["granite"]
                 yy, xx = np.mgrid[py0:py1, px0:px1]
-                block = F.hash2(xx // 8 + (yy // 5) * 3, yy // 5, self.seed + 183)
+                block = F.hash2(xx // 16 + (yy // 10) * 3, yy // 10, self.seed + 183)
                 sub_t[:] = 5.0 + (block > 0.6) - (block < 0.2)
-                sub_t[(xx + (yy // 5) * 4) % 8 == 0] = 3.0
-                sub_t[yy % 5 == 0] = 3.0
-                sub_t[yy == py0] = 7.0
-                sub_t[yy == py1 - 1] = 2.0
+                sub_t[(yy % 10 == 1) | ((xx + (yy // 10) * 8) % 16 == 1)] += 1.0
+                sub_t[(xx + (yy // 10) * 8) % 16 == 0] = 3.0
+                sub_t[yy % 10 == 0] = 3.0
+                sub_t[self.R[py0:py1, px0:px1] > 0.94] += 1.0
+                sub_t[yy < py0 + 2] = 7.0
+                sub_t[yy >= py1 - 2] = 2.0
                 over_m[py0:py1, px0:px1] = False
                 continue
             py0, py1, px0, px1 = y0 * T, y1 * T, x0 * T, x1 * T
             if vertical:
-                px0 += 2
-                px1 -= 2
+                px0 += 4
+                px1 -= 4
             else:
-                py0 += 2
-                py1 -= 2
+                py0 += 4
+                py1 -= 4
             yy, xx = np.mgrid[py0:py1, px0:px1]
             along = (yy - py0) if vertical else (xx - px0)
             across = (xx - px0) if vertical else (yy - py0)
@@ -1335,24 +1405,31 @@ class Painter:
             sub_m = M[py0:py1, px0:px1]
             if road:
                 sub_m[:] = MAT["asphalt"]
-                sub_t[:] = 3.0 + (self.R[py0:py1, px0:px1] > 0.94)
-                rail = (across < 3) | (across >= width - 3)
+                sub_t[:] = 3.0 + (self.R[py0:py1, px0:px1] > 0.965)
+                rail = (across < 6) | (across >= width - 6)
                 sub_m[rail] = MAT["concrete"]
-                sub_t[rail] = np.where((across[rail] == 0) | (across[rail] == width - 3), 6.0, 4.0)
-                sub_t[(across == 2) | (across == width - 1)] = 2.0
+                sub_t[rail] = np.where((across[rail] < 2) | ((across[rail] >= width - 6) & (across[rail] < width - 4)), 6.0, 4.0)
+                sub_t[rail & (along % 24 == 0)] = 2.0
+                sub_t[((across >= 4) & (across < 6)) | (across >= width - 2)] = 2.0
             else:
                 sub_m[:] = MAT["wood"]
-                plank = along // 3
-                sub_t[:] = 3.0 + (F.hash2(plank, plank * 3, self.seed + 181) > 0.55) + (along % 3 == 0) * -1.0
-                sub_t[(F.hash2(plank, across // 6, self.seed + 182) > 0.93)] -= 1.0
-                rail = (across < 2) | (across >= width - 2)
+                plank = along // 6
+                sub_t[:] = 3.0 + (F.hash2(plank, plank * 3, self.seed + 181) > 0.55)
+                sub_t[along % 6 == 1] += 1.0
+                sub_t[along % 6 == 0] -= 1.0
+                # wood grain along each plank, and a nail at either end
+                sub_t[(F.hash2(plank * 7 + along % 6, (across + plank * 5) // 7, self.seed + 182) > 0.86) & (along % 6 > 1)] -= 1.0
+                sub_t[(along % 6 == 3) & ((across == 6) | (across == width - 7))] = 1.0
+                rail = (across < 4) | (across >= width - 4)
                 sub_t[rail] = 5.0
-                sub_t[(across == 1) | (across == width - 1)] = 2.0
+                sub_t[(across == 0) | (across == width - 4)] = 6.0
+                sub_t[((across >= 2) & (across < 4)) | (across >= width - 2)] = 2.0
+                sub_t[rail & (along % 20 < 4)] += 1.0
             # The shadow on the water to the right of, or below, the deck.
             if vertical:
-                sy0, sy1, sx0, sx1 = py0 + 2, py1, px1, min(px1 + 3, W)
+                sy0, sy1, sx0, sx1 = py0 + 4, py1, px1, min(px1 + 6, W)
             else:
-                sy0, sy1, sx0, sx1 = py1, min(py1 + 3, H), px0 + 2, px1
+                sy0, sy1, sx0, sx1 = py1, min(py1 + 6, H), px0 + 4, px1
             sh = np.isin(M[sy0:sy1, sx0:sx1], (MAT["water"], MAT["lake"]))
             tone[sy0:sy1, sx0:sx1][sh] -= 2.0
             over_m[py0:py1, px0:px1] = False
@@ -1384,12 +1461,12 @@ class Painter:
             south = (self.K == PARKING) & (yy > cy) & (np.abs(dx) < 1.6 * T) & (eo > 1.0)
             gravel = drive | south
             M[gravel] = MAT["trail"]
-            tone[gravel] = (4.0 + (self.Nm[gravel] > 0.55) + (self.R[gravel] > 0.85) - (self.R[gravel] < 0.1))
+            tone[gravel] = (4.0 + (self.Nm[gravel] > 0.55) + (self.R[gravel] > 0.9) - (self.R[gravel] < 0.06))
             out_lot = (self.K == PARKING) & (eo > 1.0) & ~south
             for sel in (island, out_lot):
                 M[sel] = MAT["grass"]
                 tone[sel] = 4.0 + (self.Nl[sel] > 0.4) + (self.Nm[sel] > 0.7)
-            cob = F.hash2((xx[curb] + yy[curb]) // 3, (xx[curb] - yy[curb]) // 2, 90)
+            cob = F.hash2((xx[curb] + yy[curb]) // 6, (xx[curb] - yy[curb]) // 4, 90)
             col = np.where((cob > 0.5)[:, None], C["curb_hi"], C["curb"])
             joint = (eo[curb] > 0.975) | (ei[curb] < 1.04)
             col[joint] = C["curb_dk"]
@@ -1398,10 +1475,10 @@ class Painter:
         for qx, qy in ((63, 38), (70, 38), (63, 43), (70, 43)):
             mx = (qx + 3) * T
             my = (qy + 2) * T
-            x0, y0, w, h = mx - 28, my - 14, 56, 28
+            x0, y0, w, h = mx - 56, my - 28, 112, 56
             sub = np.zeros((H, W), bool)
-            sub[y0 + 1:y0 + h - 1, x0:x0 + w] = True
-            sub[y0:y0 + h, x0 + 1:x0 + w - 1] = True
+            sub[y0 + 2:y0 + h - 2, x0:x0 + w] = True
+            sub[y0:y0 + h, x0 + 2:x0 + w - 2] = True
             M[sub] = MAT["bed"]
             tone[sub] = 2.0 + (self.Ns[sub] > 0.55) + (self.R[sub] > 0.9) * 2
 
@@ -1423,7 +1500,7 @@ def main() -> None:
         if not name.endswith(".json"):
             continue
         rid = name[:-5]
-        if rid in SKIP or (wanted and rid not in wanted):
+        if wanted and rid not in wanted:
             continue
         dump = json.load(open(os.path.join(dump_dir, name)))
         out = Painter(dump).paint()

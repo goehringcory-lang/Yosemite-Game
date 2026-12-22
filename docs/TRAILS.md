@@ -41,10 +41,8 @@ way they're painted.
    in the high country. Trails run on off the map's edge, into the road or
    walk they meet, and narrow to nothing where they stop. Wide trail ground
    (3x3 tiles or more) keeps the rounded tiles.
-3. **Tuolumne Meadows and Tenaya Lake** keep their own painter
-   (`tools/hubs/tuolumne_ground.gd`); `tools/art32/ground32/own_trails.py`
-   paints their trails the native way over it, as `own_roads.py` does roads,
-   with the ground under the old trails from `paint_bare.tscn --untrail`.
+3. **Tuolumne Meadows and Tenaya Lake** are painted by the same painter as
+   everywhere else (`tools/art32/ground32/paint.py`).
 4. `build_wilderness.gd` `_use_trail` now lays its tiles unbroken to where
    the trail is half faded (the painter tapers the end), and
    `tools/hubs/finish_valley_floor.sh` runs `connect_trails.py` before
