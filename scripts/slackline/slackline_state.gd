@@ -133,6 +133,9 @@ const TRICK_SPACING := 0.14
 const LAND_KICK := 0.42
 const BOUNCE_POINTS_MAX := 400
 const BIG_AIR := 11.0
+## How many bounce tricks pay on one stretch of the line; walk TRICK_SPACING on
+## for more.
+const AIR_TRICKS_PER_SPOT := 4
 
 var line: Dictionary
 var status := Status.WALKING
@@ -165,6 +168,9 @@ var next_trick := 0
 ## The id of the last trick you landed (the same one twice running pays less).
 var last_trick := ""
 var _trick_from := 0.0
+## Where the last stretch of paid bounce tricks began, and how many it's had.
+var _air_spot := -1.0
+var _air_paid := 0
 ## The body on the webbing: bouncing, air tricks, surfing (SlackBounce).
 var bounce := SlackBounce.new()
 ## Points from plain hops, capped so hopping alone can't farm a score.
@@ -545,8 +551,10 @@ func _handle_bounce() -> void:
 					bounce_points += gain
 					trick_points += gain
 				if float(e.height) >= BIG_AIR and not bool(e.seat):
-					trick_points += 60
-					_event({"kind": "big_air", "height": e.height, "points": 60})
+					var gain := mini(BOUNCE_POINTS_MAX - bounce_points, 60)
+					bounce_points += gain
+					trick_points += gain
+					_event({"kind": "big_air", "height": e.height, "points": gain})
 			"too_low":
 				_event({"kind": "too_low", "name": trick_by_id(str(e.id)).get("name", "")})
 			"settled":
@@ -564,6 +572,13 @@ func _dynamic_done(id: String) -> void:
 		return # slipped on the landing: no points
 	var mult := bounce.bump_combo()
 	var points := int(round(float(def.points) * float(flow()) * mult))
+	# hopping on the spot pays only so often: the line is there to be walked
+	if _air_spot < 0.0 or progress >= _air_spot + TRICK_SPACING:
+		_air_spot = progress
+		_air_paid = 0
+	_air_paid += 1
+	if _air_paid > AIR_TRICKS_PER_SPOT:
+		points = 0
 	trick_points += points
 	tricks_landed += 1
 	_event({"kind": "trick", "name": def.name, "points": points, "dynamic": true, "combo": bounce.combo})

@@ -499,7 +499,7 @@ func _on_event(e: Dictionary) -> void:
 			_streak_age = 0.0
 			_trick_log[str(e.name)] = int(_trick_log.get(str(e.name), 0)) + 1
 			_popup("%s!" % e.name + (" x%d combo" % e.combo if int(e.get("combo", 0)) > 1 else ""), UI.GOLD, _feel.to_screen(at), true)
-			_popup("+%d" % e.points, UI.CREAM, _feel.to_screen(at + Vector2(0, 14)), false)
+			_popup("+%d" % e.points if int(e.points) > 0 else "Walk on for more points", UI.CREAM, _feel.to_screen(at + Vector2(0, 14)), false)
 			_score_pulse = 1.0
 			_fx.chalk(feet() + Vector2(0, -20), 10)
 			Sound.play("climb_crux", -3.0)
@@ -547,7 +547,7 @@ func _on_event(e: Dictionary) -> void:
 				Sound.play("slack_twang", -10.0, 0.08)
 				Rumble.play("buck", 0.3 + impact * 0.3)
 		"big_air":
-			_popup("Big air! +%d" % int(e.points), UI.GOLD, _feel.to_screen(at), false)
+			_popup("Big air!" + (" +%d" % int(e.points) if int(e.points) > 0 else ""), UI.GOLD, _feel.to_screen(at), false)
 			_score_pulse = 1.0
 		"too_low":
 			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, _feel.to_screen(at), false)

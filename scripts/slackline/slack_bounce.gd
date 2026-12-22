@@ -17,6 +17,10 @@ extends RefCounted
 ## bounce (tuck, land sitting, rebound, stand) or a chest bounce (land face-down
 ## on the line). On the line a surf sways the webbing side to side. Tricks that
 ## land inside [constant COMBO_WINDOW] of the last chain into a combo.
+## The most a chain of tricks multiplies their points by.
+const COMBO_MOST := 2.5
+## A hop lower than this (px) dies away when it lands.
+const DYING_HOP := 4.0
 ##
 ## What the line drawing wants: [member ld] (the dip under the walker, negative
 ## when it springs above rest), [member swing] (sideways px of a surf), [member load]
@@ -67,6 +71,8 @@ var facing := 1
 ## 0 no combo, else how many tricks are chained.
 var combo := 0
 var combo_t := 0.0
+## You pumped since the last landing, so the next one keeps its spring.
+var _pumped := false
 ## The air or seat trick in progress ("" none), its stage and clock.
 var tuck := ""
 var stage := ""
@@ -93,6 +99,7 @@ func start() -> void:
 	ld = 0.0
 	ldv = 0.0
 	height = 0.0
+	_pumped = true
 	events.append({"kind": "bounce_start"})
 
 
@@ -139,6 +146,7 @@ func pump(gain := 1.0) -> float:
 		vy *= 0.75
 	else:
 		vy = minf(vy + PUMP * q * gain, MAX_V)
+		_pumped = true
 	return q
 
 
@@ -187,6 +195,7 @@ func abort_trick() -> void:
 	tuck = ""
 	stage = ""
 	seat = false
+	mounting = false
 	surf_t = -1.0
 	swing = 0.0
 	combo = 0
@@ -291,6 +300,12 @@ func _land() -> void:
 				stage = ""
 	if impact >= MIN_IMPACT:
 		events.append({"kind": "land", "impact": impact, "height": peak, "seat": seat, "trick": tuck})
+	# The webbing's own ringing can feed a tiny hop for ever, and you can't walk
+	# while it does: one too small to see, and not pumped, dies on landing.
+	if tuck == "" and not seat and peak < DYING_HOP and not _pumped:
+		vy *= 0.4
+		ldv = -vy
+	_pumped = false
 	if done != "":
 		events.append({"kind": "trick_done", "id": done})
 
@@ -299,7 +314,7 @@ func _land() -> void:
 func bump_combo() -> float:
 	combo = combo + 1 if combo_t > 0.0 and combo > 0 else 1
 	combo_t = COMBO_WINDOW
-	return 1.0 + 0.5 * float(combo - 1)
+	return minf(1.0 + 0.5 * float(combo - 1), COMBO_MOST)
 
 
 func take_events() -> Array[Dictionary]:

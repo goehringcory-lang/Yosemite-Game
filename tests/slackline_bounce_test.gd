@@ -23,6 +23,9 @@ func _ready() -> void:
 	test_tricks()
 	test_surf_and_mount()
 	test_combo_and_walk()
+	test_settles_everywhere()
+	test_no_farming()
+	test_failed_mount()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
 
@@ -286,3 +289,62 @@ func test_combo_and_walk() -> void:
 	check(back.bounce.facing == -1 and absf(back.progress - before) < 0.001, "facing back down the line you don't walk")
 	do_trick(back, 0)
 	check(back.bounce.facing == 1, "another jump 180 turns you round")
+
+
+## However hard you pump and wherever you stand, a bounce left alone dies away
+## (it once hopped 3 px for ever on the short line, and you couldn't walk).
+func test_settles_everywhere() -> void:
+	var stuck := []
+	for line in ["short", "camp4", "long"]:
+		for pumps in [0, 1, 2, 5, 8]:
+			for at in [0.08, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9]:
+				var s := calm_state(2, line)
+				s.line = s.line.duplicate()
+				s.line.gusts = false
+				s.progress = at
+				s.jump()
+				var done := 0
+				var before := 0.0
+				var t := 0.0
+				while t < 20.0 and s.bounce.active and s.status == SlacklineState.Status.WALKING:
+					if not s.bounce.air and before < 0.0 and s.bounce.vy >= 0.0 and done < pumps:
+						s.jump()
+						done += 1
+					before = s.bounce.vy
+					s.step(DT, balance(s))
+					t += DT
+				if s.bounce.active and s.status == SlacklineState.Status.WALKING:
+					stuck.append("%s %.2f x%d" % [line, at, pumps])
+	check(stuck.is_empty(), "every bounce dies away by itself %s" % [stuck])
+
+
+## Tricks and hops on one spot stop paying, so a medal takes a walk.
+func test_no_farming() -> void:
+	for tricks in [true, false]:
+		var s := calm_state(3, "camp4")
+		s.progress = 0.5
+		var before := 0.0
+		var most := 0.0
+		for i in int(90.0 / DT):
+			if not s.bounce.active or (not s.bounce.air and before < 0.0 and s.bounce.vy >= 0.0):
+				s.jump()
+			before = s.bounce.vy
+			if tricks and s.bounce.air and s.trick.is_empty() and s.bounce.vy > 20.0:
+				s.dynamic_trick(0)
+			s.step(DT, balance(s))
+			most = maxf(most, s.trick_points)
+			if s.status != SlacklineState.Status.WALKING:
+				break
+		var least := SlacklineState.BOUNCE_POINTS_MAX
+		check(s.bounce_points <= least, "hops earn at most %d (%d)" % [least, s.bounce_points])
+		var limit := least + (int(SlacklineState.AIR_TRICKS_PER_SPOT * 300 * 3 * SlackBounce.COMBO_MOST) if tricks else 0)
+		check(most > 0 and most <= limit, "90 s of %s on one spot earns at most %d (%d)" % ["tricks" if tricks else "hops", limit, most])
+
+
+func test_failed_mount() -> void:
+	var b := SlackBounce.new()
+	b.mount()
+	b.abort_trick()
+	for i in 200:
+		b.step(DT)
+	check(not b.take_events().any(func(e: Dictionary) -> bool: return e.kind == "trick_done"), "a jump mount you lost doesn't score when you land")
