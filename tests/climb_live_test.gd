@@ -279,7 +279,8 @@ func test_moments() -> void:
 	# A loose hold.
 	s = _state()
 	s.row = 3
-	s.hold_at(3, s.col)["loose"] = true
+	s.col = s.holds[3].keys()[0]
+	s.holds[3][s.col]["loose"] = true
 	m = WallMoments.new()
 	m.arrive(s)
 	check(m.active.get("kind", "") == "loose", "grab a loose hold and it starts to go")
