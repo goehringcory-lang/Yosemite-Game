@@ -207,10 +207,10 @@ size = Vector2(24, 8)
 size = Vector2(36, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k2flv"]
-size = Vector2(30, 20)
+size = Vector2(38, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_to0qw"]
-size = Vector2(30, 20)
+size = Vector2(38, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_16to0"]
 size = Vector2(24, 8)
@@ -2647,11 +2647,11 @@ texture = ExtResource("26_tnlwv")
 offset = Vector2(0, -204)
 
 [node name="Collision" type="CollisionShape2D" parent="Entities/ClothespinTree" unique_id=274503544]
-position = Vector2(-37, -10)
+position = Vector2(-35, -10)
 shape = SubResource("RectangleShape2D_k2flv")
 
 [node name="Collision1" type="CollisionShape2D" parent="Entities/ClothespinTree" unique_id=1306930123]
-position = Vector2(37, -10)
+position = Vector2(35, -10)
 shape = SubResource("RectangleShape2D_to0qw")
 
 [node name="Sign_Clothespin_Tree" type="StaticBody2D" parent="Entities" unique_id=383526448]

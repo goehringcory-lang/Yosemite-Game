@@ -82,7 +82,7 @@ func _all_lines() -> Array[String]:
 func test_person() -> void:
 	var sing := QuestLog.get_character("tie_sing")
 	check(sing != null and sing in QuestLog.CHARACTERS and not sing.staff and not sing.visitor, "Tie Sing is a historical person in the Register's cast")
-	check(sing.sprite_sheet != null and sing.sprite_sheet.get_width() == 864, "he has a walking sheet")
+	check(sing.sprite_sheet != null and sing.sprite_sheet.get_width() == 928, "he has a walking sheet")
 	check(Portraits.for_speaker("Tie Sing") != null, "and a portrait")
 	check("Albright" in sing.sources and "1918" in sing.sources and "San Benito" in sing.sources and "1899" in sing.sources,
 		"his sources say where the facts come from, and where he died (San Benito County, not the Sierra)")

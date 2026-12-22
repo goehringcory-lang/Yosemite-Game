@@ -193,7 +193,7 @@ func _place_upper_grove() -> void:
 	_mg_tree("FaithfulCouple", "tree_faithful_couple", 98.5, 47, [base_rect(Vector2(58, 12))])
 	_info_sign("Sign_Faithful_Couple", foot(101, 49), "The Faithful Couple",
 		"Two sequoias that grew up side by side until their trunks fused into one at the foot. Above it they still stand apart, each with its own crown.")
-	_mg_tree("ClothespinTree", "tree_clothespin", 93, 39, [Rect2(-26, -10, 15, 10), Rect2(11, -10, 15, 10)])
+	_mg_tree("ClothespinTree", "tree_clothespin", 93, 39, [Rect2(-27, -10, 19, 10), Rect2(8, -10, 19, 10)])
 	_info_sign("Sign_Clothespin_Tree", foot(96, 41), "Clothespin Tree",
 		"Fire after fire burned into this tree's foot until it stood on two legs, with a gap seventy feet high and wide enough to drive through. It still lives.")
 	_lit("GroveMuseum", MG, "grove_cabin", 101, 26, "Mariposa Grove Cabin",
