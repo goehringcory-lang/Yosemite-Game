@@ -17,14 +17,15 @@ extends RefCounted
 ## bounce (tuck, land sitting, rebound, stand) or a chest bounce (land face-down
 ## on the line). On the line a surf sways the webbing side to side. Tricks that
 ## land inside [constant COMBO_WINDOW] of the last chain into a combo.
-## The most a chain of tricks multiplies their points by.
-const COMBO_MOST := 2.5
-## A hop lower than this (px) dies away when it lands.
-const DYING_HOP := 4.0
 ##
 ## What the line drawing wants: [member ld] (the dip under the walker, negative
 ## when it springs above rest), [member swing] (sideways px of a surf), [member load]
 ## (0..1 weight of the last landing, fading fast) and [member vy].
+
+## The most a chain of tricks multiplies their points by.
+const COMBO_MOST := 2.5
+## A hop lower than this (px) dies away when it lands.
+const DYING_HOP := 4.0
 
 ## px/s^2 (a person is ~40 px tall, so ~23 px per metre).
 const G := 225.0

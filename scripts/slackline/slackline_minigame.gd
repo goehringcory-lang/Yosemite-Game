@@ -37,7 +37,7 @@ enum Phase { SELECT, READY, WALK, FALL, RESULT }
 const SCREEN := Vector2(480, 270)
 ## The results ignore keys for this long (seconds), so a trick or a save
 ## pressed as the walk ends doesn't skip them.
-const RESULT_GRACE := 0.4
+const RESULT_GRACE := 0.3
 ## The prize, the line it's on, and the unlock that marks it as won (so it's
 ## given once; it also opens the long line).
 const PRIZE := "king_cobra"
