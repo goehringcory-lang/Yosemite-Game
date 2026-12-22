@@ -173,7 +173,7 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 	var alpha := clampf(minf(age * 4.0, (4.0 - age) * 2.0), 0.0, 1.0)
 	var lines := UI.wrap_lines(text, 118.0, 10)
 	var h := 14 + lines.size() * 11
-	var w := 0.0
+	var w := UI.text_width(name, 10)
 	for line in lines:
 		w = maxf(w, UI.text_width(line, 10))
 	w += 14
