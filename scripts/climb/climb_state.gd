@@ -1317,10 +1317,11 @@ func resolve_crux(result: String) -> void:
 		message = "Sent! Perfect through %s (+%d)." % [name.to_lower(), 3 + diff]
 	else:
 		message = "You make %s." % name.to_lower()
-	# Getting there can spend the last of you, but having stuck the crux you
-	# hold on: only a move after it can drop you.
-	stamina = maxi(stamina, 1)
+	var fell := falls
 	_settle()
+	if falls > fell and status == Status.CLIMBING:
+		# the move there took the last of you: say why sticking it wasn't enough
+		message = "You stick %s with nothing left to hold on with. " % name.to_lower() + message
 
 
 ## On the screen you can always sling a horn, even with your harness empty.

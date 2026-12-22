@@ -1,8 +1,8 @@
 extends Node
 ## Headless test of small things that make the game answer you: a Use pressed
 ## a moment early, what the controller tells your hands, a sheet and a result
-## card that don't vanish under a key you were already pressing, a crux you
-## stuck that keeps you on, plants easing in, and a save that says it failed.
+## card that don't vanish under a key you were already pressing, why you
+## fell off a crux you'd stuck, plants easing in, and a save that says it failed.
 ## Run: godot --headless --path . res://tests/touch_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	Settings.vibration = true
 	Rumble.pad = 0
-	test_crux_keeps_you_on()
+	test_spent_on_a_crux()
 	test_moonwort_hint()
 	await test_early_use()
 	await test_fade_in()
@@ -59,17 +59,13 @@ func _key(code: Key) -> InputEventKey:
 	return event
 
 
-func test_crux_keeps_you_on() -> void:
-	for result: String in ["good", "slip"]:
-		var s := ClimbState.new(load("res://data/routes/nutcracker.tres"), 3)
-		s.row = 3
-		s.pending = {"kind": "timing", "name": "The lip", "window": 0.2}
-		s.stamina = 0
-		s.resolve_crux(result)
-		if result == "good":
-			check(s.falls == 0 and s.stamina == 1 and s.row == 3, "a crux stuck with nothing left keeps you on (%d falls, %d left)" % [s.falls, s.stamina])
-		else:
-			check(s.falls == 1, "missed with nothing left, you still come off")
+func test_spent_on_a_crux() -> void:
+	var s := ClimbState.new(load("res://data/routes/nutcracker.tres"), 3)
+	s.row = 3
+	s.pending = {"kind": "timing", "name": "The lip", "window": 0.2}
+	s.stamina = 0
+	s.resolve_crux("good")
+	check(s.falls == 1 and s.message.begins_with("You stick the lip with nothing left"), "falling right after you stick a crux says why (%s)" % s.message)
 
 
 func test_moonwort_hint() -> void:
