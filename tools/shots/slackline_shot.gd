@@ -1,16 +1,16 @@
 extends Node
-## Saves screenshots of the Camp 4 slackline screen at its main moments: the
-## line picker, stepping on, walking with a buck coming, a trick, a fall, the
-## results card with a medal, the long line in a gust, and your own line
-## rigged between two trees away from Camp 4. Needs a window
-## (not --headless). Environment:
+## Saves screenshots of the slackline screen at its main moments. Needs a
+## window (not --headless). Environment:
 ##   SHOT_HOURS   comma-separated game hours to shoot at (default 12)
 ##   SHOT_ONLY    comma-separated moments to shoot (default all): select,
-##                ready, walk, tip, trick, fall, result, gust, travel, ripple
+##                ready, walk, tip, pose, handstand, sit, turned, air, fall,
+##                result, gust, travel
 ##   SHOT_WEATHER clear, overcast, rain or snow (default: today's own)
+##   SHOT_REGION  the area for "travel" (default mirror_lake)
 ##   SHOT_DIR     folder for the PNGs (default user://)
 ## Run: SHOT_HOURS=12,19,23 godot --path . res://tools/shots/slackline_shot.tscn
 
+const PILOT := preload("res://tests/slack_pilot.gd")
 const DT := 1.0 / 60.0
 
 
@@ -34,7 +34,7 @@ func _ready() -> void:
 			SlacklineLight.override = {"rain": 0.8, "clouds": 1.0}
 		"snow":
 			SlacklineLight.override = {"snow": 0.8, "clouds": 1.0}
-	var only := _env("SHOT_ONLY", "select,ready,walk,tip,trick,fall,result,gust,travel").split(",")
+	var only := _env("SHOT_ONLY", "select,ready,walk,tip,pose,handstand,sit,turned,air,fall,result,gust,travel").split(",")
 	for hour in _env("SHOT_HOURS", "12").split(","):
 		GameClock.minutes = int(hour) * 60
 		for moment in only:
@@ -43,129 +43,146 @@ func _ready() -> void:
 
 
 func _shoot(moment: String, hour: String) -> void:
-	if moment == "gust" or moment == "select":
-		QuestLog.unlocks.append(SlacklineMinigame.WON)
-		Perks.record("slackline_medal_short", 3)
-		Perks.record("slackline_best_short", 5240)
-		Perks.record("slackline_medal_camp4", 2)
-		Perks.record("slackline_best_camp4", 4410)
+	QuestLog.unlocks.append(SlacklineMinigame.WON)
+	Perks.record("slackline_medal_short", 3)
+	Perks.record("slackline_best_short", 5240)
+	Perks.record("slackline_medal_camp4", 2)
+	Perks.record("slackline_best_camp4", 4410)
+	Settings.tips = false
 	var game: SlacklineMinigame = load("res://scripts/slackline/slackline_minigame.gd").new()
-	game.setup(5, SlacklineState.travel_line(20, "Mirror Lake") if moment == "travel" else {})
+	var region := _env("SHOT_REGION", "mirror_lake")
+	var rig := SlacklineState.travel_line(20, "Mirror Lake")
+	rig["trees"] = ["white fir", "white fir"]
+	if moment == "travel":
+		game.setup(5, rig, region, "")
+	else:
+		game.setup(5)
 	add_child(game)
+	game.set_process(false)
 	await get_tree().process_frame
+	if moment != "select":
+		game.begin("long" if moment == "gust" else ("travel" if moment == "travel" else "camp4"))
+	else:
+		game._phase_age = 1.0
 	match moment:
-		"select":
-			game._chosen = 1
-			await _frames(30)
 		"ready":
-			game.begin("camp4")
-			await _frames(30)
-		"walk", "tip", "trick", "fall":
-			game.begin("camp4")
-			game.go()
+			_run(game, 0.72)
+		"walk", "travel":
+			_walk_to(game, 0.3)
+		"tip":
 			_walk_to(game, 0.42)
-			if moment == "walk":
-				# freeze just as a buck is felt coming
-				game.state._next_buck = SlacklineState.BUCK_WARN * 0.4
-				game.state._buck_side = 1.0
-				game.state.lean = 0.3
-				game._push = -1.0
-			elif moment == "tip":
-				# nearly off: the body cue, the edge tint and the red gauge
-				game.state._next_buck = 5.0
-				game.state.lean = 0.92
-				game.state.lean_speed = 0.0
-				game._ghost = 0.7
-				game._push = -1.0
-			elif moment == "trick":
-				game.state.lean = 0.0
-				game.state.lean_speed = 0.0
-				game.state._trick_rest = 0.0
-				game.state._trick_from = 0.0
-				game.state.start_trick()
-				game.state.trick_age = 0.5
-				game._popup("Drop knee! +450", UI_GOLD, game.feet() + Vector2(0, -60), true)
-			else:
-				game.state.lean = 1.0
-				game.state.fell_to = 1
-				game.state.status = SlacklineState.Status.FELL
-				game._on_event({"kind": "fell", "side": 1})
-				game._fall_t = 0.55
-			game.set_process(false)
-			game._world.queue_redraw()
-			game._canvas.queue_redraw()
-			await _frames(4)
-		"ripple":
-			# a hard landing: the line is knocked down, then ripples and settles
-			game.begin("camp4")
-			game.go()
+			game.state.lean = 0.84
+			game.state.lean_speed = 0.35
+			game.state.sway = -0.6
+			_hold(game, -1.0, 6)
+		"pose", "handstand", "sit", "turned":
+			_walk_to(game, 0.52)
+			_settle(game)
+			game.state.start_trick({"pose": "stand", "handstand": "stand", "sit": "low", "turned": "turn"}[moment])
+			var deep: int = {"pose": 2, "handstand": 3, "sit": 3, "turned": 2}[moment]
+			for i in 900:
+				_steady(game)
+				if game.state.stuck and game.state.chain.size() < deep:
+					game.state.push_on()
+				if game.state.chain.size() == deep:
+					break
+			if moment == "turned":
+				game.state.stand_up()
+				_run(game, 0.0)
+				for i in 70:
+					_steady(game)
+		"air":
+			_walk_to(game, 0.4)
+			_settle(game)
+			game.state.jump()
+			for i in 400:
+				if not game.state.bounce.air and absf(game.state.bounce.vy) < 12.0 and game.state.bounce.y < -3.0:
+					game.state.jump()
+				var b: SlackBounce = game.state.bounce
+				if b.air and b.tuck == "" and b.vy > 0.0 and 2.0 * b.vy / SlackBounce.G > 0.45:
+					game.state.dynamic_trick(-1)
+				_steady(game)
+				if game.state.bounce.tuck == "grab" and game.state.bounce.tuck_t > game.state.bounce.tuck_dur * 0.5:
+					break
+		"fall":
 			_walk_to(game, 0.42)
-			game.set_process(false)
-			game._rig.pluck(0.42, 1.8)
-			var seen := 0.0
-			for t in [0.08, 0.3, 0.6, 1.0]:
-				while seen < t:
-					game._rig_update(DT)
-					seen += DT
-				game._world.queue_redraw()
-				game._canvas.queue_redraw()
-				await _frames(3)
-				_save(_env("SHOT_DIR", "user://"), "slackline_ripple%d_%s" % [int(t * 100), hour])
+			game.state.lean = 0.99
+			game.state.lean_speed = 1.6
+			_hold(game, 0.0, 10)
+			_run(game, 0.22)
 		"result":
-			game.begin("camp4")
-			game.go()
-			_walk_to(game, 1.0, true)
-			game._phase_age = 4.0
-			await _frames(4)
-		"travel":
-			game.go()
-			_walk_to(game, 0.6, true)
-			game._popups.clear()
-			game.set_process(false)
-			game._world.queue_redraw()
-			game._canvas.queue_redraw()
-			await _frames(4)
+			_walk_to(game, 1.0)
+			_run(game, 6.0)
 		"gust":
-			game.begin("long")
-			game.go()
-			_walk_to(game, 0.55)
-			game.state._gust_side = -1.0
+			_walk_to(game, 0.45)
+			game.state._gust_side = 1.0
 			game.state._gust_left = 1.0
-			for i in 60:
-				game._ambient(DT)
-				game._fx.update(DT)
-			game.set_process(false)
-			game._world.queue_redraw()
-			game._canvas.queue_redraw()
-			await _frames(4)
-	_save(_env("SHOT_DIR", "user://"), "slackline_%s_%s%s" % [moment, hour, "" if _env("SHOT_WEATHER", "") == "" else "_" + _env("SHOT_WEATHER", "")])
+			_hold(game, 0.0, 14)
+	_tick(game)
+	await _frames(4)
+	await _save(_env("SHOT_DIR", "user://"), "slackline_%s_%s" % [moment, hour])
 	game.queue_free()
-	QuestLog.start_new_game()
-	Perks.start_new_game()
-	Inventory.start_new_game()
 	await get_tree().process_frame
 
 
-const UI_GOLD := Color("d8a63b")
+## One frame of the screen, without its own keys.
+func _tick(game: SlacklineMinigame) -> void:
+	var walking := game._phase == SlacklineMinigame.Phase.WALK
+	if walking:
+		game._phase = SlacklineMinigame.Phase.READY
+		game._phase_age = 0.0
+		game._process(0.0001)
+		game._phase = SlacklineMinigame.Phase.WALK
+	for e in game.state.take_events():
+		game._on_event(e)
+	game._feel.update(DT)
+	game._move(DT)
+	game._canvas.queue_redraw()
 
 
-## Walks [param game]'s line with a steady hand to [param to] (0..1), doing
-## tricks along the way if [param tricks], and lets the screen catch up.
-func _walk_to(game: SlacklineMinigame, to: float, tricks := false) -> void:
-	var s := game.state
-	for i in int(200.0 / DT):
-		if tricks and s.can_trick():
-			s.start_trick()
-		s.step(DT, clampf(-(s.lean * 2.5 + s.lean_speed * 0.8), -1.0, 1.0))
-		for e in s.take_events():
-			game._on_event(e)
-		if s.progress >= to or s.status != SlacklineState.Status.WALKING:
-			break
-	game._shown_score = s.score
-	game._ghost = s.lean
-	# let the webbing settle into the V under the walker (the shot never ticks)
-	for i in 90:
-		game._rig_update(DT)
+func _run(game: SlacklineMinigame, seconds: float) -> void:
+	for i in int(seconds / DT):
+		game._process(DT)
+
+
+func _hold(game: SlacklineMinigame, push: float, frames: int) -> void:
+	for i in frames:
+		game.state.step(DT, push, 0.0)
+		_after(game)
+
+
+func _after(game: SlacklineMinigame) -> void:
+	game._balance.step(DT, game.state, game._ahead())
+	for e in game.state.take_events():
+		game._on_event(e)
+	game._shown_score = game.state.score
+	game._time += DT
+	game._feel.update(DT)
+	game._edges_clock(DT)
+	game._popups.assign(game._popups.filter(func(p: Dictionary) -> bool:
+		p.age += DT
+		return p.age < 1.6))
+	game._move(DT)
+
+
+func _walk_to(game: SlacklineMinigame, far: float) -> void:
+	game.go()
+	var pilot := PILOT.new(3)
+	pilot.delay = 0.2
+	while game.state.status == SlacklineState.Status.WALKING and game.state.progress < far:
+		pilot.step_quiet(game.state, DT)
+		_after(game)
+
+
+## Lets the line go quiet under a perfectly steady hand.
+func _settle(game: SlacklineMinigame) -> void:
+	for i in 120:
+		_steady(game, true)
+
+
+func _steady(game: SlacklineMinigame, down := false) -> void:
+	game.state.step(DT, clampf(-(game.state.lean * 4.0 + game.state.lean_speed * 1.5), -1.0, 1.0), 0.0, down)
+	_after(game)
 
 
 func _frames(n: int) -> void:
@@ -173,6 +190,8 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
-func _save(dir: String, tag: String) -> void:
-	var image := get_viewport().get_texture().get_image()
-	image.save_png("%s/%s.png" % [dir, tag])
+func _save(dir: String, shot: String) -> void:
+	await RenderingServer.frame_post_draw
+	var path := dir.path_join(shot + ".png")
+	get_viewport().get_texture().get_image().save_png(path)
+	print("saved ", ProjectSettings.globalize_path(path))

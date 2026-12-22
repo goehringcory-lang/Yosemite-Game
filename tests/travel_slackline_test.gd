@@ -66,16 +66,16 @@ func test_lines() -> void:
 
 
 func _run(state: SlacklineState, tricks: bool) -> void:
-	for i in int(200.0 / DT):
-		if tricks and state.can_trick():
-			state.start_trick()
-		state.step(DT, _balance(state))
-		if state.status != SlacklineState.Status.WALKING:
-			break
+	_pilot(tricks).walk(state)
 
 
-static func _balance(state: SlacklineState) -> float:
-	return clampf(-(state.lean * 2.5 + state.lean_speed * 0.8), -1.0, 1.0)
+## Quick hands, going two poses deep in each chain if [param tricks].
+static func _pilot(tricks: bool) -> SlackPilot:
+	var p := SlackPilot.new(4)
+	p.delay = 0.14
+	if tricks:
+		p.chains = ["low", "stand", "turn", "low", "stand"]
+	return p
 
 
 ## Wren offers the line after the rest of the Apron, and hands it over for a
@@ -219,16 +219,13 @@ func _screen() -> SlacklineMinigame:
 	return screen
 
 
-## Walks the screen's line with a steady hand (and every trick it can, if
-## [param tricks]) the way the screen does each frame.
+## Walks the screen's line with quick hands (and poses along the way, if [param
+## tricks]) the way the screen does each frame.
 func _walk(screen: SlacklineMinigame, tricks: bool) -> void:
 	var s := screen.state
-	for i in int(200.0 / DT):
-		if tricks and s.can_trick():
-			s.start_trick()
-		s.step(DT, _balance(s))
+	var pilot := _pilot(tricks)
+	while s.status == SlacklineState.Status.WALKING and s.time < 200.0:
+		pilot.step_quiet(s, DT)
 		for e in s.take_events():
 			screen._on_event(e)
-		if s.status != SlacklineState.Status.WALKING:
-			break
 	await get_tree().process_frame

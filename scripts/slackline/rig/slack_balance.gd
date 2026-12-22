@@ -1,46 +1,38 @@
 class_name SlackBalance
 extends RefCounted
-## What a person does to stay on a slackline, as a SlackPose each frame.
-## It reads the balance rules (SlacklineState.lean, never changing them) and
-## the keys held, and moves a body the way one really moves:
+## What a person does to stay on a slackline, seen from behind (or from in
+## front, once they've turned round), as a SlackPose each frame. It reads the
+## balance rules (never changing them) and moves a body the way one moves:
 ##
-##  - the hips and knees take the tip first: the pelvis shifts under the
-##    lean and drops a little as it grows, the knees soften;
-##  - the shoulders and head stay as level as they can: the spine leans
-##    against the tip and the head tilts back to keep the eyes on the line;
-##  - the arms are the balance pole: the arm on the tip side drops, the far
-##    arm is thrown up and out, each on its own spring, so they overshoot and
-##    settle like arms with weight rather than snapping to a position;
-##  - tiny constant corrections ride on top (a person is never still), bigger
-##    the closer they are to the edge;
-##  - the free leg counterweights: it lifts and swings out against a big tip;
-##  - bucks and landings kick the body down through the knees.
+##  - the feet stay on the webbing, one ahead of the other, and the body tips
+##    over them as the lean grows; the head stays as level as it can;
+##  - the webbing swings and the hips come along a beat late;
+##  - the arms are the balance pole. They tilt with the body, and the way you
+##    press they reach out and down, with weight, so they overshoot a little
+##    and settle;
+##  - soft knees sink the whole body and bow the knees out;
+##  - near the edge the arms windmill and the free leg flies out the other way.
 ##
-## Call [method step] every frame, then [method pose]. Other motion layers on
-## top by blending its own SlackPose over this one (SlackPose.blend) or by
-## overriding keys of the result.
+## Call [method step] every frame, then [method pose].
 
-## How far the full lean (+-1) tips the body, radians.
-const LEAN_RAD := 0.3
-## Spring: stiffness (rad/s) and damping ratio for the arms and the body.
-const ARM_W := 13.0
-const ARM_Z := 0.45
-const BODY_W := 10.0
-const BODY_Z := 0.7
+## How far a full lean (+-1) tips the body, radians, and how much of it the
+## spine takes back.
+const LEAN_RAD := 0.66
+const SPINE_BACK := 0.24
+const ARM_W := 14.0
+const ARM_Z := 0.42
+const BODY_W := 15.0
+const BODY_Z := 0.75
+## Arms held out just under level.
+const ARMS_OUT := 1.42
 
-var yaw := 0.75
 var _t := 0.0
-var _arm_l := _Spring.new()
-var _arm_r := _Spring.new()
-var _fore_l := _Spring.new()
-var _fore_r := _Spring.new()
+var _left := _Spring.new()
+var _right := _Spring.new()
 var _lean := _Spring.new()
-var _torso := _Spring.new()
-var _sway := _Spring.new()
+var _hips := _Spring.new()
 var _drop := _Spring.new()
-var _head := _Spring.new()
 var _kick := 0.0
-var _foot_swing := _Spring.new()
 var _out := {}
 
 
@@ -49,84 +41,75 @@ class _Spring extends RefCounted:
 	var v := 0.0
 
 	func step(target: float, w: float, z: float, delta: float) -> float:
-		# semi-implicit damped spring, stable for any delta we get
 		var n := maxi(1, ceili(delta / 0.008))
 		var h := delta / n
 		for i in n:
-			var a := w * w * (target - x) - 2.0 * z * w * v
-			v += a * h
+			v += (w * w * (target - x) - 2.0 * z * w * v) * h
 			x += v * h
 		return x
 
-	func snap(to: float) -> void:
-		x = to
-		v = 0.0
-
 
 func _init() -> void:
-	_arm_l.snap(0.22)
-	_arm_r.snap(0.22)
-	_fore_l.snap(0.25)
-	_fore_r.snap(0.25)
+	_left.x = ARMS_OUT
+	_right.x = ARMS_OUT
 
 
-## A shove down through the knees (a buck landing, a hard step), 0..1.
+## A shove down through the knees (a landing, a hard step), 0..1.
 func kick(strength: float) -> void:
 	_kick = maxf(_kick, clampf(strength, 0.0, 1.5))
 
 
-## Advance by [param delta] seconds. [param lean] is the state's lean (-1..1),
-## [param push] the lean keys held (-1..1), [param edge] 0..1 how close to
-## falling (derived from lean if left at -1), [param facing] the way you are
-## going (+1 right, -1 left).
-func step(delta: float, lean: float, push: float, edge := -1.0, facing := 1.0) -> void:
+## Advance by [param delta] seconds for [param s]. [param ahead] is where a
+## point a metre further along the line is from the feet, in figure pixels.
+func step(delta: float, s: SlacklineState, ahead := Vector2(4.0, -6.0)) -> void:
 	_t += delta
-	var e := absf(lean) if edge < 0.0 else edge
-	var side := signf(lean)
-	# the corrections: two slow incommensurate waves, bigger near the edge
-	var wob := sin(_t * 5.3) * 0.6 + sin(_t * 8.9 + 1.3) * 0.4
-	var fid := (0.05 + 0.35 * e)
-	var hip_t := lean * 2.6 + wob * fid * 1.6
+	var lean := s.lean
+	var e := absf(lean)
+	# never quite still, less so near the edge
+	var wob := (sin(_t * 5.3) * 0.6 + sin(_t * 8.9 + 1.3) * 0.4) * (0.05 + 0.3 * e)
 	_kick = move_toward(_kick, 0.0, delta * 3.5)
-	var drop_t := 1.1 + e * 3.2 + absf(wob) * fid * 0.8 + _kick * 5.0
-	# the body: tipped, spine leaning against it, head level
-	var lean_rad := lean * LEAN_RAD + wob * fid * 0.03
-	var torso_t := -lean * 0.42 + push * 0.04
-	var head_t := -(lean_rad + torso_t) * 0.9 + wob * fid * 0.02
-	# arms: the one on the tip side drops toward the line, the far arm goes up
-	# and out; the push keys fling them a touch harder
-	var tip := clampf(lean + push * 0.25, -1.0, 1.0)
-	var base := 1.05 + 0.5 * e
-	# SlackRig puts arm_l on the screen's right and arm_r on the left (the
-	# arms swing out along the screen), so tip>0 (leaning right) drops arm_l and throws arm_r
-	var right_t := base - 0.55 * maxf(tip, 0.0) + 0.95 * maxf(-tip, 0.0) + wob * fid * 0.35
-	var left_t := base + 0.95 * maxf(tip, 0.0) - 0.55 * maxf(-tip, 0.0) - wob * fid * 0.35
-	var fore_r_t := 0.35 + 0.5 * e + 0.25 * maxf(-tip, 0.0)
-	var fore_l_t := 0.35 + 0.5 * e + 0.25 * maxf(tip, 0.0)
-	var al := _arm_l.step(clampf(right_t, 0.1, 2.9), ARM_W, ARM_Z, delta)
-	var ar := _arm_r.step(clampf(left_t, 0.1, 2.9), ARM_W * 1.05, ARM_Z, delta)
-	var fl := _fore_l.step(fore_r_t, ARM_W * 0.8, 0.4, delta)
-	var fr := _fore_r.step(fore_l_t, ARM_W * 0.8, 0.4, delta)
-	# the free leg counterweights: the foot on the tip side stays planted and
-	# the other lifts and swings out
-	var swing := _foot_swing.step(clampf(e - 0.45, 0.0, 1.0), 9.0, 0.6, delta)
-	var lift := swing * 3.0
-	var ahead := facing
+	var tip := _lean.step(lean * LEAN_RAD + wob * 0.05, BODY_W, BODY_Z, delta)
+	var hips := _hips.step(clampf(-s.sway_speed * 0.55, -2.6, 2.6) + s.effort * 1.2, 11.0, 0.6, delta)
+	var drop := _drop.step(1.2 + e * 2.6 + s.sink * 8.5 + _kick * 5.0, 14.0, 0.6, delta)
+	# the pole: tilted with the body, dropped on the side you press
+	var pole := lean * 0.4 + s.effort * 0.55
+	var spin := smoothstep(0.62, 0.95, e)
+	var ph := _t * 15.0
+	var left := _left.step(ARMS_OUT + pole + wob * 0.5 + spin * 0.8 * sin(ph), ARM_W, ARM_Z, delta)
+	var right := _right.step(ARMS_OUT - pole - wob * 0.5 + spin * 0.8 * sin(ph + 2.9), ARM_W, ARM_Z, delta)
+	var facing := s.facing
+	var feet := _feet(s, ahead * float(facing))
+	# the free foot flies out against the tip
+	if spin > 0.0 and not s.walking:
+		var free := 0 if lean > 0.0 else 1
+		feet[free] = (feet[free] as Vector2).lerp(Vector2(-signf(lean) * 13.0, -7.0), spin)
+	var from_behind := facing > 0
 	_out = SlackPose.make({
-		"drop": _drop.step(drop_t, BODY_W * 1.2, 0.6, delta),
-		"sway": _sway.step(hip_t, BODY_W, BODY_Z, delta),
-		"lean": _lean.step(lean_rad, BODY_W, BODY_Z, delta),
-		"torso": _torso.step(torso_t, BODY_W, BODY_Z, delta),
-		"head": _head.step(head_t, BODY_W * 1.4, 0.8, delta),
-		"yaw": yaw * ahead,
-		"arm_l": al, "arm_r": ar, "fore_l": fl, "fore_r": fr,
-		"foot_l": Vector2(-2.6 * ahead, 0.0 - (lift if side > 0.0 else 0.0)),
-		"foot_r": Vector2(2.6 * ahead, 0.0 - (lift if side <= 0.0 else 0.0)),
-		"flex": clampf((e - 0.55) / 0.35, 0.0, 1.0),
-		"gaze": Vector2(ahead, 0.0),
+		"back": from_behind, "yaw": 0.0, "inline": true,
+		"drop": drop + s.gait.foot(s.gait.swing).lift * 0.9, "sway": hips, "lean": tip, "torso": -lean * SPINE_BACK - s.effort * 0.05,
+		"head": -(tip - lean * SPINE_BACK) * 0.6,
+		"arm_l" if from_behind else "arm_r": clampf(left, 0.2, 2.9), "arm_r" if from_behind else "arm_l": clampf(right, 0.2, 2.9),
+		"fore_l": 0.2 + 0.25 * s.sink, "fore_r": 0.2 + 0.25 * s.sink,
+		"foot_l": feet[0] if from_behind else feet[1], "foot_r": feet[1] if from_behind else feet[0],
+		"knee_l": s.sink, "knee_r": s.sink,
+		"flex": clampf((e - 0.5) / 0.35, 0.0, 1.0),
 	})
+
+
+## Where the feet are (screen left, screen right), from the walk's own
+## footwork: the swinging foot leaves the line, arcs out round the other and
+## feels for the webbing ahead.
+func _feet(s: SlacklineState, ahead: Vector2) -> Array:
+	var out := []
+	for i in 2:
+		var f := s.gait.foot(i)
+		var at := ahead * clampf(float(f.along), -0.42, 0.42)
+		var side := -1.0 if i == 0 else 1.0
+		at += Vector2(side * (0.7 + 4.6 * float(f.lift)), -4.0 * float(f.lift))
+		out.append(at)
+	return out
 
 
 ## The balance pose as of the last [method step].
 func pose() -> Dictionary:
-	return _out if not _out.is_empty() else SlackPose.stand()
+	return _out if not _out.is_empty() else SlackPose.make({"back": true, "inline": true, "arm_l": ARMS_OUT, "arm_r": ARMS_OUT})

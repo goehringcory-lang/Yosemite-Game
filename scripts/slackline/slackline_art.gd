@@ -20,18 +20,18 @@ const VIEW := [
 	{"k": "cathedral_rocks", "x": 150, "s": 1.0, "l": 1},
 	{"k": "sierra_crest", "x": 300, "s": 1.0, "l": 2},
 ]
-## Who's watching from the boulders and tables: a ClimbProfiles.BELAYERS
-## look, where their feet are, and whether they're sitting.
+## Who's watching a line: a ClimbProfiles.BELAYERS look, where they are (metres
+## to the right of the line, and along it as a share of its length plus so many
+## metres past), and whether they're sitting. Two are halfway along and two
+## wait by the far tree.
 const CROWD := [
-	{"look": "wren_alvarez", "at": Vector2(176, 246), "sit": true},
-	{"look": "warren_harding", "at": Vector2(238, 258), "sit": true},
-	{"look": "beverly_johnson", "at": Vector2(300, 252), "sit": false},
-	{"look": "royal_robbins", "at": Vector2(384, 262), "sit": true},
+	{"look": "wren_alvarez", "x": -2.1, "along": 1.0, "past": 1.5, "sit": true},
+	{"look": "warren_harding", "x": -2.9, "along": 0.62, "past": 0.0, "sit": true},
+	{"look": "beverly_johnson", "x": 2.3, "along": 1.0, "past": 2.2, "sit": false},
+	{"look": "royal_robbins", "x": 3.8, "along": 0.4, "past": 0.0, "sit": true},
 ]
-## Where the campfire burns (the minigame draws its flames).
+## Where the campfire burns on [method backdrop].
 const FIRE := Vector2(214, 246)
-## The stump at the far end of the Camp 4 line, where the six-pack sits.
-const STUMP_X := 462.0
 
 
 ## The whole still background for [param pal] (a ClimbSky palette), 960 x 540:

@@ -117,12 +117,20 @@ static func solve(pose_in: Dictionary) -> Dictionary:
 		out["knee_" + side] = knee
 		out["foot_" + side] = foot
 		var toe_dir := Vector2(face if face != 0.0 else sgn * 0.6, 0.0)
+		if p.get("inline", false):
+			# end-on: what's left of the shoe's length across the screen
+			toe_dir.x = yaw + sgn * 0.12 * (1.0 - absf(yaw))
 		out["toe_" + side] = foot + toe_dir * 3.4 + Vector2(0, 0.6)
 	out["flex"] = float(p.flex)
 	out["gaze"] = p.gaze
 	var roll := float(p.roll)
 	if absf(roll) > 0.001:
 		_roll(out, roll, Vector2(float(out.pelvis.x), 0.0))
+	if p.get("plant", "") == "hands":
+		var by := -((out.wrist_l as Vector2) + (out.wrist_r as Vector2)) * 0.5
+		for key in out.keys():
+			if out[key] is Vector2 and not key in ["gaze", "up", "hand_dir_l", "hand_dir_r"]:
+				out[key] += by
 	return out
 
 
