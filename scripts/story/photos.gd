@@ -220,8 +220,8 @@ const WILDERNESS := "Wilderness"
 ## where the camera is (see _vista_subjects).
 const VISTAS := {
 	"tunnel_view": {
-		"El Capitan": Vector2(270, 190), "Half Dome": Vector2(540, 250),
-		"Bridalveil Fall": Vector2(761, 300), "Cathedral Rocks": Vector2(830, 200),
+		"El Capitan": Vector2(130, 290), "Half Dome": Vector2(300, 320),
+		"Bridalveil Fall": Vector2(442, 400), "Cathedral Rocks": Vector2(500, 290),
 	},
 	"glacier_point": {
 		"Yosemite Falls": Vector2(255, 190), "Half Dome": Vector2(1240, 110),
