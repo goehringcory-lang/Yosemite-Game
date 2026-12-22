@@ -2,8 +2,8 @@ extends Node
 ## Headless test that the new climbing (v2) can be played to the top of every
 ## roped route on what the game really gives you: the route's required gear
 ## (cams in the sizes the game hands out), the partner's loan, and the food
-## the route card says to bring. A careful bot (ClimbV2LeaderBot) leads each
-## one with every real system. Also checks the rules that made that possible:
+## the route card says to bring. A careful bot (ClimbV2ReaderBot) leads each
+## one with every real system and no assists. Also checks the rules that made that possible:
 ##   - the partner lends a size the route's cracks take that you don't own;
 ##   - a piece that rips in a fall is back on the harness at once;
 ##   - a fall never leaves you hanging with no hold in reach;
@@ -18,11 +18,6 @@ extends Node
 
 ## Routes long enough to need their own scene.
 const LONG := ["astroman", "steck_salathe", "the_nose", "royal_arches"]
-## The bot doesn't read crux beta, so the hardest free routes in the game are
-## led with the assists on (a player who reads the beta doesn't need them).
-## Separate Reality's roof crux joined Astroman when sloppy stances started
-## to cost (2026-12-20): unassisted, the bot had topped it on 1 of 3 tries.
-const ASSISTED := ["astroman", "separate_reality"]
 ## A route passes if the bot tops out on one of this many tries.
 const TRIES := 3
 
@@ -44,6 +39,8 @@ func _ready() -> void:
 		test_partner_loan()
 		test_ripped_gear_comes_back()
 		test_never_left_in_space()
+		test_mantel_cannot_be_skipped()
+		test_late_start()
 	test_routes()
 	Settings.runout_fear = saved_fear
 	Gear.start_new_game()
@@ -81,9 +78,9 @@ func test_routes() -> void:
 		for seed in TRIES:
 			ClimbV2LeaderBot.kit_up(route)
 			var director := ClimbDirector.new()
-			director.setup(route, seed + 1, ClimbV2LeaderBot.day_for(route, id in ASSISTED))
+			director.setup(route, seed + 1, ClimbV2LeaderBot.day_for(route))
 			director.start()
-			var bot := ClimbV2LeaderBot.new(director)
+			var bot := ClimbV2ReaderBot.new(director)
 			ok = bot.run(2500)
 			var r := director.session.result
 			said = "try %d: %d of %d pitches, %d falls, %d placed, %dh%02d, %s" % [seed + 1, r.pitches_done, director.pitch_count(), r.falls,
@@ -155,3 +152,26 @@ func test_never_left_in_space() -> void:
 	check(s.sys.body.reachable(&"lh").is_empty() and s.sys.body.reachable(&"rh").is_empty(), "out in space nothing is in reach")
 	director._back_to_rock()
 	check(not s.sys.body.reachable(&"lh").is_empty() or not s.sys.body.reachable(&"rh").is_empty(), "the partner lowers you to rock you can climb")
+
+
+func test_mantel_cannot_be_skipped() -> void:
+	var route := load("res://data/routes/midnight_lightning.tres") as RouteData
+	var wall := RouteWall.build(route, 0)
+	var kept: Array[V2Hold] = []
+	for h in wall.holds:
+		if not h.id.begins_with("mantel_") or h.id == "mantel_exit":
+			kept.append(h)
+	wall.holds = kept
+	check(not WallCheck.search(wall, Callable(), false).has("path"), "there is no way up Midnight Lightning that skips the mantel")
+
+
+## The late-start rule runs on the new climbing's clock, not the old one's.
+func test_late_start() -> void:
+	var saved: Variant = ClimbV2.force
+	ClimbV2.force = true
+	var route := load("res://data/routes/nutcracker.tres") as RouteData
+	var takes := WallPlan.estimate_minutes(route)
+	var bedtime := GameClock.PASS_OUT_HOUR * 60
+	check(takes > 4 * 60 and takes < 8 * 60, "the Nutcracker is budgeted a few hours (%d min)" % takes)
+	check(ClimbState.starts_too_late(route, bedtime - takes + 30) and not ClimbState.starts_too_late(route, bedtime - takes - 30), "a start that would still be on the wall at 2 AM is refused")
+	ClimbV2.force = saved

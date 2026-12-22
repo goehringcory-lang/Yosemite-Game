@@ -75,11 +75,58 @@ def shrub(W: int, H: int, seed: int, leaf: str, bark: str = "twig", *, stems: in
           lobe=(3.0, 4.6), clump_r=(1.7, 2.7), per_lobe=(4, 6), spikes: int = 8, spike: float = 0.35, levels: int = 2,
           first_len: float = 10, look: Look | None = None, twigs: int = 2, squash: float = 1.0, wide: float = 1.6,
           mats: dict | None = None, crown_top: float = 2.0) -> Art:
+    if look is not None and not look.leaves:
+        # bare: fewer and thinner stems than hold the leaves up, so each one
+        # can be seen
+        stems, levels, twigs, first_len = min(stems, 5), 1, 2, max(first_len, 14)
     plan = Plan(trunk_h=trunk_h * 0.6, trunk_r=0.7, levels=levels, children=(2, 2, 2), spread=((0.3, 0.7), (0.3, 0.7)),
                 first_len=first_len, thin=0.7, tropism=0.05, wobble=0.25, stems=stems, stem_spread=spread)
     t = Broadleaf(W, H, seed, plan, bark, mats or {}, crown_w=W * 0.96, crown_top=crown_top, lobe=lobe, clump_r=clump_r,
                   per_lobe=per_lobe, along=0.9, spikes=spikes, spike=spike, twigs=twigs, twig_len=3.0, squash=squash, wide=wide)
-    return t.paint(look or Look(leaves=[(leaf, 1.0)]))
+    look = look or Look(leaves=[(leaf, 1.0)])
+    dots, look.dots = look.dots, [(m, 0.0, size) for m, _per, size in look.dots]
+    art = t.paint(look)
+    # a bush is smaller than a tree's crown: its forms are smaller too
+    art.soft = 1.3
+    dress(art, dots, seed)
+    return art
+
+
+def dress(art: Art, dots: list, seed: int) -> None:
+    """Flowers and berries on a bush, spaced out so each one can be seen:
+    single pixels for size 1, small clusters above that. They sit where the
+    leaves are lit, never on the bare stems."""
+    rng = np.random.default_rng(seed + 41)
+    leaf = np.isin(art.mat, art._leaf_ids())
+    inside = leaf.copy()
+    inside[1:] &= leaf[:-1]
+    inside[:-1] &= leaf[1:]
+    inside[:, 1:] &= leaf[:, :-1]
+    inside[:, :-1] &= leaf[:, 1:]
+    ys, xs = np.nonzero(inside)
+    if not len(ys):
+        return
+    taken: list[tuple[float, float, float]] = []
+    for m, per, size in dots:
+        big = size > 1.0
+        want = int(round(per * len(ys) / (13.0 if big else 9.0))) + 1
+        for _ in range(want * 14):
+            if want <= 0:
+                break
+            i = int(rng.integers(len(ys)))
+            x, y = int(xs[i]), int(ys[i])
+            gap = 3.6 if big else 2.4
+            if any((x - a) ** 2 + (y - b) ** 2 < max(gap, g) ** 2 for a, b, g in taken):
+                continue
+            taken.append((x, y, gap))
+            want -= 1
+            art._shapes += 1
+            spots = ((0, 0, 0.62), (0, -1, 0.95), (-1, 0, 0.85), (1, 0, 0.4)) if big else ((0, 0, 0.8),)
+            for dx, dy, v in spots:
+                if 0 <= x + dx < art.w and 0 <= y + dy < art.h and art.mat[y + dy, x + dx] >= 0:
+                    art.mat[y + dy, x + dx] = art.m(m)
+                    art.layer[y + dy, x + dx] = art._shapes
+                    art.val[y + dy, x + dx] = v
 
 
 def greenleaf_manzanita(W, H, variant, season):
@@ -164,11 +211,11 @@ def bush_lupine(W, H, variant, season):
     if season == "spring":
         rng = np.random.default_rng(3812)
         top = np.where((art.mat >= 0).any(axis=1))[0].min()
-        for _ in range(9):
-            x = rng.uniform(W * 0.2, W * 0.8)
+        for i in range(6):
+            x = W * (0.2 + 0.6 * (i + 0.5) / 6)
             col = np.where(art.mat[:, int(x)] >= 0)[0]
             y0 = (col.min() if col.size else top) + 1
-            _spike(art, x, y0, 7 + rng.random() * 3, 1.4, "f_purple", rng, tip="f_white")
+            _spike(art, x, y0, 6 + rng.random() * 3, 0.8, "f_purple", rng, tip="f_white")
     return art
 
 
@@ -234,6 +281,41 @@ def pinemat(W, H, variant, season):
                spike=0.25, twig="manz_bark", dots=[("f_pink", 0.25, 1.0)] if season == "spring" else None)
 
 
+def krummholz(W, H, variant, season):
+    """Whitebark and hemlock at the last treeline, pruned by the wind into a
+    knee-high mat: tight needle clumps heaped against the weather, a few
+    bleached twigs standing out of them."""
+    height = {"0": 1.0, "1": 0.8, "2": 0.66}[variant]
+    seed = 4811 + int(variant)
+    art = Art(W, H, B.ramps(leaf="whitebark_needle", deadlimb="deadlimb"), seed)
+    art.soft = 1.4
+    rng = np.random.default_rng(seed)
+    by = H - 2.0
+
+    def top(f: float) -> float:
+        # low on the side the wind comes from, highest past the middle
+        return by - (H - 5) * height * (math.sin(math.pi * min(1.0, max(0.0, f)) ** 1.35) ** 0.62)
+    clumps = []
+    for i in range(int(W * 2.0)):
+        f = 0.05 + 0.9 * rng.random()
+        t = top(f)
+        r = rng.uniform(2.0, 3.0)
+        # more of them near the outline of the heap, where the light is
+        y = t + r + (by - t - r) * rng.random() ** 1.2
+        clumps.append((y, 2.5 + (W - 5) * f, r, int(rng.integers(1 << 30))))
+    for y, x, r, sd in sorted(clumps):
+        m, nx, ny = art.blob(x, min(y, by - 1), r, 11, 0.6, sd)
+        f = x / W
+        dome = Art.diffuse(np.full_like(nx, (f - 0.45) * 1.3), np.full_like(ny, -0.75 + 0.9 * (y - top(f)) / max(1.0, by - top(f))))
+        art.put(m, "leaf", 0.1 + 0.62 * dome + 0.34 * (Art.diffuse(nx, ny) - 0.3))
+    art.mat[int(by) + 1:, :] = -1
+    for f in ((0.34, 0.7) if variant != "2" else (0.55,)):
+        x, y = W * f, top(f)
+        m, info = art.polyline([(x, y + 3.5), (x + 2.5, y + 0.8), (x + 5.0, y - 0.2)], 0.5, 0.4)
+        art.put(m & (art.Y >= 1), "deadlimb", 0.8 - 0.3 * info[0])
+    return art
+
+
 def mountain_misery(W, H, variant, season):
     """Chamaebatia foliolosa, kit-kit-dizze: the dark, ferny, tar-scented
     carpet under the ponderosas of the west slope; white flowers like a
@@ -283,6 +365,7 @@ def sedge(W, H, variant, season):
     """A tussock of sedge in a wet meadow; gold after the first frosts."""
     leaf = {"fall": "sedge_fall", "winter": "sedge_winter"}.get(season, "sedge")
     art = Art(W, H, B.ramps(leaf=leaf), 4711)
+    art.massed = False
     rng = np.random.default_rng(4711)
     by, cx = H - 2.0, W / 2.0
     blades = []
@@ -301,12 +384,27 @@ def sedge(W, H, variant, season):
 
 # ------------------------------------------------------------------ herbs
 
+def flower_spike(art: Art, x: float, top: float, ln: float, w: float, m: str, light: float, tip: str = "", lean: float = 0.0) -> None:
+    """A flower spike as whorls: rows two pixels apart, each a lit bead on the
+    left and a shaded one on the right, narrowing to the tip."""
+    art._shapes += 1
+    for i in range(int(ln)):
+        f = i / max(1.0, ln - 1)
+        half = max(0.5, w * min(1.0, 0.35 + f * 1.1))
+        if i % 2:
+            half = max(0.5, half - 0.6)
+        cx = x + lean * (1 - f)
+        for px in range(int(math.floor(cx - half + 0.5)), int(math.floor(cx + half + 0.5)) + 1):
+            py = int(top + i)
+            if 0 <= px < art.w and 0 <= py < art.h:
+                side = (px + 0.5 - cx) / (half + 0.5)
+                art.mat[py, px] = art.m(tip if tip and f < 0.22 else m)
+                art.layer[py, px] = art._shapes
+                art.val[py, px] = light - 0.32 * side + 0.1 * (1 - f) - (0.16 if i % 2 else 0.0)
+
+
 def _spike(art: Art, x: float, y_top: float, length: float, width: float, mat_name: str, rng, tip: str = "") -> None:
-    for i in range(int(length)):
-        f = i / max(1.0, length - 1)
-        w = 0.6 + (width - 0.6) * math.sin(min(1.0, f + 0.25) * math.pi * 0.5)
-        m = art.ellipse(x + rng.normal() * 0.15, y_top + i + 0.5, w, 0.8)
-        art.put(m, tip if tip and i < 2 else mat_name, 0.45 + 0.45 * (1 - f) + (0.12 if i % 2 else -0.08))
+    flower_spike(art, x, y_top, length, max(1.0, width * 1.15), mat_name, 0.6, tip)
 
 
 def herb(W: int, H: int, seed: int, *, stems: int = 4, height=(0.6, 0.95), fan: float = 0.35, stem: str = "stem",
@@ -319,6 +417,7 @@ def herb(W: int, H: int, seed: int, *, stems: int = 4, height=(0.6, 0.95), fan: 
         mats["center"] = center
     mats.update(extra or {})
     art = Art(W, H, B.ramps(**mats), seed)
+    art.massed = False
     rng = np.random.default_rng(seed)
     by, cx = H - 2.0, W / 2.0
     # the leaves at the foot, fanned out; tuft = extra low leaves so a clump of
@@ -556,11 +655,11 @@ def lupine_high(W, H, variant, season):
               extra={"f_blue": "f_blue", "f_white": "f_white"})
     if season == "summer":
         rng = np.random.default_rng(6612)
-        for _ in range(7):
-            x = rng.uniform(W * 0.2, W * 0.8)
+        for i in range(5):
+            x = W * (0.2 + 0.6 * (i + 0.5) / 5)
             col = np.where(art.mat[:, int(x)] >= 0)[0]
             if col.size:
-                _spike(art, x, col.min() - 4, 5, 1.1, "f_blue", rng, tip="f_white")
+                _spike(art, x, col.min() - 3 - i % 2, 5, 0.8, "f_blue", rng, tip="f_white")
     return art
 
 

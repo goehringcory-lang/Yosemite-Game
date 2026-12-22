@@ -142,7 +142,7 @@ func test_screen() -> void:
 	await get_tree().process_frame
 	# Hints name the key that works.
 	var plain := screen.director.current.hint()
-	check(screen._hint.text == plain and plain.contains("Z swap"), "the footer shows the phase's hint (%s)" % screen._hint.text)
+	check(screen._hint.text.begins_with(plain) and plain.contains("Z swap"), "the footer shows the phase's hint (%s)" % screen._hint.text)
 	var saved_keys: Dictionary = Settings.keys.duplicate()
 	check(Settings.set_key("climb_swap", KEY_K), "swap can be rebound to K")
 	await get_tree().process_frame
@@ -199,8 +199,55 @@ func test_screen() -> void:
 	book._open_result_from_summit()
 	await get_tree().process_frame
 	check(book._showing_result and book._result_card != null, "advancing from the summit vista opens the result card")
-	check(Lessons.LESSONS.has("climb_v2"), "Climbing v2 has a first-time Lessons entry")
+	await _check_lesson()
 	book.queue_free()
+	await get_tree().process_frame
+
+
+## The first climb's lesson says what fits the rock, and only your own clip,
+## hips and rest tick it off.
+func _check_lesson() -> void:
+	var tips := Settings.tips
+	Settings.tips = true
+	Lessons.start_new_game()
+	var mods := V2Modifiers.new()
+	mods.story = true
+	var screen: ClimbScreenV2 = load("res://scenes/climb/climb_screen_v2.tscn").instantiate()
+	screen.setup(load("res://data/routes/firefall_slab.tres") as RouteData, 1, mods)
+	screen.auto_close = false
+	get_tree().root.add_child(screen)
+	await get_tree().process_frame
+	screen.director.handle_verb(&"commit", true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(Lessons.current() == "climb_read", "the first climb starts the climbing lesson")
+	check(not Lessons.has_done("climb_read", "clip"), "the stick-clip at the foot of the route doesn't count as your clip")
+	var aim := screen.director.current as BodyAimPhase
+	var first := screen.lesson_step()
+	check(first in ["clip", "pick"], "with nothing aimed it asks for a clip or a hold (got %s)" % first)
+	Lessons.did("climb_read", "clip")
+	check(screen.lesson_step() == "pick", "then to try a hold (got %s)" % screen.lesson_step())
+	screen.director.handle_verb(&"aim_up", true)
+	await get_tree().process_frame
+	check(Lessons.has_done("climb_read", "pick"), "aiming one ticks it off")
+	check(screen.lesson_step() in ["take", "hips", "swap"], "then it reads the ring (got %s)" % screen.lesson_step())
+	screen.director.handle_verb(&"body", true)
+	screen.director.handle_verb(&"aim_down", true)
+	screen.director.handle_verb(&"body", false)
+	check(Lessons.has_done("climb_read", "hips"), "moving the hips ticks that off")
+	Lessons.stop("climb_read")
+	check(not Lessons.knows("climb_read") and Lessons.tries.is_empty(), "an unfinished climb is not counted against you")
+	Lessons.begin("climb_read")
+	check(Lessons.has_done("climb_read", "hips") and aim != null, "what you did stays done next climb")
+	var saved: Dictionary = Lessons.save_data()
+	Lessons.start_new_game()
+	Lessons.load_data(saved)
+	check(Lessons.has_done("climb_read", "pick"), "and is kept in the save")
+	Lessons.start_new_game()
+	Settings.tips = tips
+	check(ClimbScreenV2.pad_text("Arrows aim · Space move · Shift+Arrows hips · Z swap", &"climb") == "Stick aim · X move · B+Stick hips · LB swap", "a pad reads its own buttons")
+	check(ClimbScreenV2.pad_text("Esc: back", &"place") == "B: back", "B backs out of a card")
+	screen.queue_free()
 	await get_tree().process_frame
 
 

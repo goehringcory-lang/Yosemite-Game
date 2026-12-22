@@ -30,6 +30,9 @@ extends RopeSystem
 const T := preload("res://scripts/climb/v2/rope/rope_tuning.gd")
 
 var _clip_phase: ClipPhase
+## The holds of this pitch's line, bottom to top (worked out once a pitch).
+var _line: Array[V2Hold] = []
+var _line_of: V2Wall
 
 
 func id() -> StringName:
@@ -148,6 +151,43 @@ func bend_at(piece_id: String) -> float:
 			var b := points[i + 2] - points[i + 1]
 			return absf(a.angle_to(b)) if a.length() > 0.01 and b.length() > 0.01 else 0.0
 	return 0.0
+
+
+## How the rope will run through [param p] on a sling of [param sling] once
+## you've climbed on along the line (query): {bend: radians through it, drag:
+## 0..1 with it clipped}. What the clip card warns about, and what
+## [method TradGear.rope_moves] judges.
+func run_through(p: V2Piece, sling: float) -> Dictionary:
+	var pieces := chain()
+	pieces.erase(p)
+	var before := path_points(p.pos)
+	before.remove_at(before.size() - 1)
+	var last := before[before.size() - 1] if not before.is_empty() else belay()
+	var ahead := _ahead_of(p)
+	var biner := _biner(p.pos, last, ahead, sling)
+	before.append(biner)
+	before.append(ahead)
+	var a := biner - last
+	var b := ahead - biner
+	var bend := absf(a.angle_to(b)) if a.length() > 0.01 and b.length() > 0.01 else 0.0
+	return {"bend": bend, "drag": drag_for(before)}
+
+
+## About where your knot will be a couple of moves above [param p].
+func _ahead_of(p: V2Piece) -> Vector2:
+	if session.wall == null:
+		return p.pos + Vector2(0, T.AHEAD_M)
+	if _line_of != session.wall:
+		_line_of = session.wall
+		_line.assign(WallCheck.climb_path(session.wall))
+	var best := p.pos + Vector2(0, T.AHEAD_M)
+	var off := INF
+	for h in _line:
+		var d := absf(h.pos.y - (p.pos.y + T.AHEAD_M))
+		if h.pos.y > p.pos.y + 0.5 and d < off:
+			off = d
+			best = h.pos
+	return best
 
 
 ## Rope one arm-length pull fetches with the drag there is now.

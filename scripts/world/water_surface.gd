@@ -218,6 +218,7 @@ func _process(_delta: float) -> void:
 		if frozen != _last_ice:
 			_last_ice = frozen
 			_mat.set_shader_parameter("ice", frozen)
+		_mat.set_shader_parameter("bank_ice", Seasons.shore_ice(reg.region_id, reg.hub_id))
 	var run_key := hash([GameClock.season, GameClock.day])
 	if run_key != _last_run_key:
 		_last_run_key = run_key

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "solberg_ostrander_tour"
+title = "The Long Glide to Ostrander"
+giver = "marit_solberg"
+requires = PackedStringArray("lost_guardian", "solberg_kick_and_glide")
+offered_in = 8
+unhurried = true
+out_of_season = PackedStringArray("Ostrander is a winter tour. Come back when there's snow enough to kick against.")
+intro = PackedStringArray("You kick and you glide very nicely now, on my flat little loop. Time to go somewhere.", "There's a stone hut at Ostrander Lake, under Horse Ridge, built for skiers around 1940.", "From Glacier Point Road it is a long day. Go and put your hand on the door. Then come and tell me how your legs are.")
+steps = [{"type": "unlocked", "ability": "saw_ostrander_hut", "fresh": true, "place": "ostrander_lake", "spot": "OstranderHut", "objective": "Ski out to the Ostrander Ski Hut", "reminder": "Head south from Badger Pass country to Ostrander Lake and go up to the hut.", "done": ["You found it. Stone walls, a woodstove, and snow to the windowsills. I can see it on your face."]}, {"type": "return", "objective": "Tell Marit Solberg about your legs", "reminder": "Marit's at the Nordic Center at Badger Pass.", "done": ["Your legs are complaining? Good. That is how they say thank you."]}]
+outro = PackedStringArray("I have a spare pair of old wooden skis. They are for standing in the snow by your door, so people know a skier lives there.")
+reward_items = {"trail_mix": 2}

@@ -38,6 +38,7 @@ func _ready() -> void:
 	GameClock.day = 10
 	_clear_weather()
 	await test_rooms()
+	await test_crowds()
 	await test_high_country()
 	await test_fires()
 	await test_camps()
@@ -55,6 +56,20 @@ func _ready() -> void:
 func _settle(seconds := 2.0) -> void:
 	for i in int(seconds * 10):
 		Sound._process(0.1)
+
+
+func test_crowds() -> void:
+	world._enter_region("ahwahnee_dining_room", "")
+	GameClock.minutes = 18 * 60
+	_settle()
+	check(Sound.bed_targets().amb_murmur > 0.9, "a dining room murmurs at dinner")
+	GameClock.minutes = 2 * 60
+	check(Sound.bed_targets().amb_murmur == 0.0, "and is silent in the small hours")
+	world._enter_region("curry_village", "arrival")
+	GameClock.minutes = 18 * 60
+	check(Sound.bed_targets().amb_murmur == 0.0, "no room murmur outdoors")
+	for id: String in Sound.ROOM_CROWD:
+		check(ResourceLoader.exists("res://scenes/regions/%s.tscn" % id), "%s is a room" % id)
 
 
 func test_rooms() -> void:

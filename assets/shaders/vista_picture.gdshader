@@ -10,7 +10,7 @@ shader_type canvas_item;
 
 uniform sampler2D albedo_tex : filter_nearest, repeat_disable;
 uniform sampler2D light_tex : filter_nearest, repeat_disable;
-uniform sampler2D aux_tex : filter_nearest, repeat_disable;
+uniform sampler2D terrain_tex : filter_nearest, repeat_disable;
 uniform sampler2D water_tex : filter_nearest, repeat_disable;
 uniform sampler2D cloud_tex : filter_nearest, repeat_enable;
 
@@ -169,7 +169,7 @@ void fragment() {
 	} else {
 		vec4 sun4 = texture(light_tex, uv);
 		sun4.a = (sun4.a * 255.0 - 1.0) / 254.0;
-		vec4 aux = texture(aux_tex, uv);
+		vec4 aux = texture(terrain_tex, uv);
 		vec3 wat = texture(water_tex, uv).rgb;
 		int mat = int(aux.a * 255.0 / 32.0 + 0.5) - 1;
 		bool leafy = mat == 1 || mat == 6;

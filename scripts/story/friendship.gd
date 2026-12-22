@@ -81,7 +81,7 @@ const PLAIN_LINES := [
 ]
 
 ## How many of the latest things you did are kept for people to mention.
-const NEWS_KEPT := 4
+const NEWS_KEPT := 8
 ## Animals worth telling people about the first time you see one.
 const SIGHTINGS := ["black_bear", "bobcat", "peregrine_falcon", "great_gray_owl", "bighorn_sheep", "gray_fox", "porcupine", "pileated_woodpecker"]
 
@@ -117,7 +117,9 @@ func _ready() -> void:
 	QuestLog.quest_completed.connect(func(quest: QuestData) -> void:
 		add(quest.giver, QUEST_POINTS)
 		# they've just heard all about it
-		hear_news(quest.giver))
+		hear_news(quest.giver)
+		Noticed.quest_done(quest))
+	Challenges.signed_one.connect(Noticed.register_signed)
 	# (every autoload exists by now, though the later ones aren't ready yet)
 	QuestLog.ticked.connect(func(route_id: String) -> void: note_news("climb", route_words(route_id)))
 	Rescues.rescued.connect(func(call: Dictionary) -> void:
@@ -270,11 +272,12 @@ func give(character_id: String, item_id: String) -> String:
 ## Something you did that people might mention (SmallTalk). [param kind] is
 ## "climb", "rescue", "fish" or "sighting"; [param what] is how a line puts
 ## it: "the Nose", "Toby Lindqvist", "a 19-inch Brown Trout", "a Bobcat".
-func note_news(kind: String, what: String) -> void:
+## Noticed.MINOR kinds too. [param by] is someone who won't bring it up.
+func note_news(kind: String, what: String, by := "") -> void:
 	if what == "":
 		return
 	news_count += 1
-	news.append({"id": news_count, "kind": kind, "what": what, "day": today()})
+	news.append({"id": news_count, "kind": kind, "what": what, "day": today(), "by": by})
 	while news.size() > NEWS_KEPT:
 		news.pop_front()
 
@@ -283,13 +286,19 @@ func note_news(kind: String, what: String) -> void:
 ## [param kinds], from the last SmallTalk.NEWS_DAYS days; or {}.
 func news_for(character_id: String, kinds: Array) -> Dictionary:
 	var heard := int(told.get(character_id, 0))
+	var minor := {}
 	for i in range(news.size() - 1, -1, -1):
 		var item: Dictionary = news[i]
 		if int(item.id) <= heard or today() - int(item.day) > SmallTalk.NEWS_DAYS:
 			break
-		if item.kind in kinds:
+		if not item.kind in kinds or str(item.get("by", "")) == character_id:
+			continue
+		# the bigger news first, however long ago in these few days
+		if not item.kind in Noticed.MINOR:
 			return item
-	return {}
+		if minor.is_empty():
+			minor = item
+	return minor
 
 
 ## [param character_id] has caught up on everything you've done so far.
@@ -344,7 +353,7 @@ func load_data(data: Dictionary) -> void:
 	news = []
 	for item in data.get("news", []):
 		if item is Dictionary:
-			news.append({"id": int(item.get("id", 0)), "kind": str(item.get("kind", "")), "what": str(item.get("what", "")), "day": int(item.get("day", 0))})
+			news.append({"id": int(item.get("id", 0)), "kind": str(item.get("kind", "")), "what": str(item.get("what", "")), "day": int(item.get("day", 0)), "by": str(item.get("by", ""))})
 	news_count = int(data.get("news_count", news.back().id if not news.is_empty() else 0))
 	told = _ints(data.get("told", {}))
 	said = {}

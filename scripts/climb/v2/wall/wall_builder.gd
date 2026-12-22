@@ -63,6 +63,8 @@ class _Build:
 	var height := 16.0
 	var diff := 2
 	var cruxes: Array = []
+	## A splitter: one clean crack in blank rock, jams and nothing else.
+	var splitter := false
 	var n_hand := 0
 	var n_foot := 0
 
@@ -75,6 +77,7 @@ class _Build:
 	func run() -> V2Wall:
 		height = float(plan.get("height", 16.0))
 		diff = int(plan.get("diff", 2))
+		splitter = bool(plan.get("splitter", false))
 		var width := float(plan.get("width", 8.0))
 		w.size = Vector2(width, height + TOP_MARGIN)
 		w.style = StringName(str(plan.get("style", "face")))
@@ -98,6 +101,10 @@ class _Build:
 		_zones()
 		_dedupe()
 		_bridge_gaps()
+		# Extras come last, so the way up never depends on them: rotten holds
+		# can snap off, and a field of knobs is a choice of ways, not the way.
+		_loose_holds()
+		_knob_field()
 		return w
 
 	## Where the generated line leaves a move the body can't make (a crack
@@ -368,7 +375,8 @@ class _Build:
 			var made := _hand_at(hp, style, side)
 			# A shake-out every few metres (further apart on harder
 			# pitches): a jug or a big flake edge to hang off and rest.
-			if pos.y - last_rest_y >= SHAKEOUT_GAP + 0.6 * diff and not made.has_tag("roof"):
+			# A splitter crack has none: you rest on the jams or not at all.
+			if not splitter and pos.y - last_rest_y >= SHAKEOUT_GAP + 0.6 * diff and not made.has_tag("roof"):
 				made.kind = &"horn" if style == "knobs" else &"jug"
 				made.size = 0.9
 				made.crack_id = ""
@@ -379,7 +387,7 @@ class _Build:
 				last_rest_y = pos.y
 			# An option further out on the same side every few moves: another
 			# way to go, wider and often better or worse than the line's hold.
-			if rng.randf() < 0.45:
+			if rng.randf() < 0.45 and not splitter:
 				var op := pos + normal * side * rng.randf_range(0.8, 1.0) + dir * rng.randf_range(0.05, 0.3)
 				if op.x > 0.3 and op.x < w.size.x - 0.3 and not _crowded(op, 0.3):
 					var oh := _make_hand(op, style, side, false)
@@ -415,7 +423,7 @@ class _Build:
 		n_hand += 1
 		h.pos = _round(pos)
 		var crack := _crack_near(pos) if jams and style in ["crack", "flake", "chimney", "roof"] else null
-		if crack and rng.randf() < 0.85:
+		if crack and (splitter or rng.randf() < 0.85):
 			var near := crack.nearest(pos)
 			h.pos = _round(near.pos)
 			h.kind = &"jam"
@@ -543,7 +551,9 @@ class _Build:
 					i += 1
 			else:
 				made.append_array(_sequence_holds(c, span, style, tags))
-			if special != "swing":
+			# "exit": false leaves out the jug, where it would let you reach
+			# straight past the next crux.
+			if special != "swing" and bool(c.get("exit", true)):
 				# The jug at the exit, so a sent crux feels like one.
 				var exit_hold := V2Hold.new()
 				exit_hold.id = "%s_exit" % cid
@@ -598,17 +608,22 @@ class _Build:
 			var h := V2Hold.new()
 			h.id = "%s_%d" % [cid, i]
 			h.pos = _round(on_line - left * side * (0.35 + (0.12 if side == last_side else 0.0)))
-			var crack := _crack_near(h.pos) if style in ["crack", "flake", "roof", "chimney"] else null
-			var near_crack := crack.nearest(h.pos) if crack else {}
-			if crack and i % 2 == 0 and not out.any(func(o: V2Hold) -> bool: return o.pos.distance_to(near_crack.pos) < 0.2):
+			# A crux marked "jams" is climbed in its crack: every hold in it
+			# is a jam there, not only every other one. (Looked for from the
+			# line: a hold set out below a roof crack is no longer "near" it.)
+			var jams := bool(c.get("jams", false))
+			var aim := on_line if jams else h.pos
+			var crack := _crack_near(aim) if style in ["crack", "flake", "roof", "chimney"] else null
+			var near_crack := crack.nearest(aim) if crack else {}
+			if crack and (jams or i % 2 == 0) and not out.any(func(o: V2Hold) -> bool: return o.pos.distance_to(near_crack.pos) < 0.2):
 				var near := near_crack
 				h.pos = _round(near.pos)
 				h.kind = &"jam"
 				h.crack_id = crack.id
-				h.size = clampf(_jam_size(float(near.width)) - 0.25, 0.15, 0.6)
+				h.size = clampf(_jam_size(float(near.width)) - 0.25, float(c.get("min_hold", 0.15)), 0.6)
 			else:
 				h.kind = StringName(kinds[i % kinds.size()])
-				h.size = clampf(_size_for(h.kind) * 0.6, 0.12, 0.5)
+				h.size = clampf(_size_for(h.kind) * 0.6, float(c.get("min_hold", 0.12)), 0.5)
 				h.pull = _pull_for(h.kind, side)
 			h.foot = false
 			h.tags = tags.duplicate()
@@ -752,7 +767,7 @@ class _Build:
 		# The crux system's format (cruxes/CRUXES.md, "Wall data"): name,
 		# beta, kind, special, sequence, target; plus hip, read, aid here.
 		var data := {"name": c.get("name", "The crux"), "sequence": c.get("sequence", [])}
-		for key in ["hip", "beta", "aid", "grade", "read", "lip", "lip_size"]:
+		for key in ["hip", "beta", "aid", "grade", "read", "lip", "lip_size", "bypass"]:
 			if c.has(key):
 				data[key] = c[key]
 		if not data.has("beta") and c.has("read"):
@@ -870,6 +885,52 @@ class _Build:
 			w.holds.append(h)
 			i += 1
 
+	## Rotten holds ("loose": [{y, x, kind?, size?}]): big and handy, and they
+	## snap if they're pulled any way but down (RockFeel).
+	func _loose_holds() -> void:
+		var i := 0
+		for ld: Dictionary in plan.get("loose", []):
+			var h := V2Hold.new()
+			h.id = "loose%d" % i
+			i += 1
+			h.pos = _round(Vector2(float(ld.x), float(ld.y)))
+			h.kind = StringName(str(ld.get("kind", "jug")))
+			h.size = float(ld.get("size", 0.85))
+			h.foot = false
+			h.tags = PackedStringArray(["loose"])
+			if not _crowded(h.pos, 0.15):
+				w.holds.append(h)
+
+	## A face covered in knobs ("field": {from, to, x0?, x1?, gap?}): holds
+	## right across it, so you pick your own way up. Every third takes a sling.
+	func _knob_field() -> void:
+		var field: Dictionary = plan.get("field", {})
+		if field.is_empty():
+			return
+		var gap := float(field.get("gap", 0.62))
+		var x0 := float(field.get("x0", 0.8))
+		var x1 := float(field.get("x1", w.size.x - 0.8))
+		var y := float(field.get("from", 1.4))
+		var k := 0
+		while y < minf(float(field.get("to", height)), height - 0.6):
+			var x := x0 + (gap * 0.5 if k % 2 == 1 else 0.0)
+			while x <= x1:
+				var pos := _round(Vector2(x, y) + Vector2(rng.randf_range(-0.14, 0.14), rng.randf_range(-0.12, 0.12)))
+				pos.x = clampf(pos.x, 0.3, w.size.x - 0.3)
+				if not _crowded(pos, 0.38):
+					var h := V2Hold.new()
+					h.id = "k%d" % k
+					h.pos = pos
+					h.kind = &"horn" if rng.randf() < 0.55 else &"pinch"
+					h.size = clampf(snappedf(_size_for(h.kind), 0.01), 0.3, 0.9)
+					h.tags = PackedStringArray(["knob"])
+					if h.kind == &"horn" and k % 3 == 0:
+						h.tags.append("slingable")
+					w.holds.append(h)
+				k += 1
+				x += gap * 1.5
+			y += gap
+
 	# --- The top and the fixed gear ----------------------------------------
 
 	func _top() -> void:
@@ -930,3 +991,18 @@ class _Build:
 				z.id = "%s%d" % [z.kind, i]
 			w.zones.append(z)
 			i += 1
+		# The rock's own rules (RockFeel) and the famous spots along the way,
+		# as bands across the whole wall.
+		for key: String in ["friction", "bridge", "moments"]:
+			var n := 0
+			for band: Dictionary in plan.get(key, []):
+				var z := V2Zone.new()
+				z.id = "%s%d" % [key, n]
+				z.kind = &"moment" if key == "moments" else StringName(key)
+				var y0 := float(band.get("from", band.get("y", 0.0)))
+				var y1 := float(band.get("to", y0 + 1.6))
+				var x0 := float(band.get("x0", 0.0))
+				z.rect = Rect2(x0, y0, float(band.get("x1", w.size.x)) - x0, y1 - y0)
+				z.data = band.duplicate(true)
+				w.zones.append(z)
+				n += 1

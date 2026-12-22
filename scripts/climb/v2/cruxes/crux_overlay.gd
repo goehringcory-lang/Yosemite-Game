@@ -11,22 +11,18 @@ extends Control
 ##     the kick-off spots; the pin scars, pins and the pin you're driving; the
 ##     haul line, bag and lips; the chimney or offwidth walls and your locks.
 
-const INK := Color("f2e6c8")
-const DIM := Color(0.95, 0.9, 0.78, 0.65)
-const ACCENT := Color("e8c050")
-const PANEL_BG := Color(0.07, 0.08, 0.1, 0.88)
-const PILL_BG := Color(0.07, 0.08, 0.1, 0.78)
-const EDGE := Color(0.95, 0.9, 0.78, 0.18)
-const SELECT_BG := Color(0.95, 0.82, 0.48, 0.18)
+const ACCENT := Color("ffce5a")
 const SHADOW := Color(0, 0, 0, 0.55)
 const GHOST := Color(0.95, 0.92, 0.8, 0.55)
 const WARN := Color("e8a050")
 const SAY_SECONDS := 4.5
-## Compact special choice card: x = 678..948, y = 64..340 (cleanly above RopeCard).
-const CARD_X := 678.0
-const CARD_Y := 64.0
-const CARD_W := 270.0
-const CARD_MAX_H := 276.0
+## The special's choice card, top right (the rope card stands down in a special).
+const CARD_Y := 10.0
+const CARD_W := 300.0
+## The crux's name and what you learn sit top left, under the route strip,
+## clear of the rock you're climbing and of a lesson card top middle.
+const NOTE_AT := Vector2(10, 50)
+const NOTE_W := 320.0
 
 var session: ClimbSession
 var _move: V2Move
@@ -37,6 +33,7 @@ var _world: Node2D
 var _cached_special: CruxSpecial
 var _cached_kind := ""
 var _cached_spot_id := ""
+var _note_y := 0.0
 
 
 func _ready() -> void:
@@ -115,6 +112,7 @@ func metres() -> float:
 func _draw() -> void:
 	if session == null or session.wall == null:
 		return
+	_note_y = 0.0
 	var n: Dictionary = session.notes.get(&"cruxes", {})
 	var sp: Dictionary = n.get("special", {})
 	var in_special := not sp.is_empty() and session.phase == &"special"
@@ -125,7 +123,7 @@ func _draw() -> void:
 		_draw_card(n)
 	if _said_t > 0.0 and _said != "":
 		var a := clampf(_said_t, 0.0, 1.0)
-		_draw_said_pill(_said, a, in_special)
+		_draw_note(_said, "", a)
 
 
 func _font() -> Font:
@@ -151,51 +149,21 @@ func _fit_text(s: String, max_w: float, fsize: int) -> String:
 	return trimmed + "…"
 
 
-func _draw_pill(rect: Rect2, alpha := 1.0) -> void:
-	draw_rect(rect, Color(PILL_BG, PILL_BG.a * alpha))
-	draw_rect(rect, Color(EDGE, EDGE.a * alpha), false, 1.0)
-
-
-func _pill_cx(w: float, avoid_card: bool) -> float:
-	var cx := size.x * 0.5
-	if avoid_card:
-		var max_right := CARD_X - 12.0
-		if cx + w * 0.5 > max_right:
-			cx = maxf(w * 0.5 + 12.0, max_right - w * 0.5)
-	return cx
-
-
-func _draw_title_pill(title: String, beta: String, avoid_card := false) -> void:
+## A small card in the notes' corner: [param head] and, under it, [param more],
+## both wrapped. Notes stack downward within a frame.
+func _draw_note(head: String, more := "", alpha := 1.0) -> void:
 	var font := _font()
-	var max_w := (CARD_X - 36.0) if avoid_card else minf(size.x - 160.0, 580.0)
-	var t_str := _fit_text(title, max_w - 24.0, 14)
-	var b_str := _fit_text(beta, max_w - 24.0, 11) if beta != "" else ""
-	var tw := font.get_string_size(t_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var bw := font.get_string_size(b_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if b_str != "" else 0.0
-	var pw := clampf(maxf(tw, bw) + 24.0, 120.0, max_w)
-	var ph := 34.0 if b_str != "" else 24.0
-	var cx := _pill_cx(pw, avoid_card)
-	# Positioned at y = 46..80, cleanly below FallsOverlay._tag (y = 10..38) and top-left strip (y = 10..44).
-	var rect := Rect2(cx - pw * 0.5, 46.0, pw, ph)
-	_draw_pill(rect)
-	if b_str != "":
-		_text(Vector2(cx, 61.0), t_str, INK, 14, true)
-		_text(Vector2(cx, 75.0), b_str, Color(INK, 0.78), 11, true)
-	else:
-		_text(Vector2(cx, 63.0), t_str, INK, 14, true)
-
-
-func _draw_said_pill(text: String, alpha: float, avoid_card := false) -> void:
-	var font := _font()
-	var max_w := (CARD_X - 36.0) if avoid_card else minf(size.x - 160.0, 580.0)
-	var s := _fit_text(text, max_w - 20.0, 13)
-	var tw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	var pw := clampf(tw + 20.0, 100.0, max_w)
-	var cx := _pill_cx(pw, avoid_card)
-	# Positioned at y = 84..106, directly below the title/beta pill.
-	var rect := Rect2(cx - pw * 0.5, 84.0, pw, 22.0)
-	_draw_pill(rect, alpha)
-	_text(Vector2(cx, 99.0), s, Color(INK, alpha), 13, true)
+	var most := UiText.px_up_to(NOTE_W, size.x * 0.4)
+	var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	var a := font.get_multiline_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, most, ClimbInk.BODY, 3, flags)
+	var b := font.get_multiline_string_size(more, HORIZONTAL_ALIGNMENT_LEFT, most, ClimbInk.SMALL, 4, flags) if more != "" else Vector2.ZERO
+	var rect := Rect2(Vector2(NOTE_AT.x, NOTE_AT.y + UiText.px(4.0) + _note_y), Vector2(maxf(a.x, b.x) + 20.0, a.y + b.y + 10.0).ceil())
+	ClimbInk.draw_card(self, rect, alpha)
+	var p := rect.position + Vector2(10, 5)
+	draw_multiline_string(font, p + Vector2(0, font.get_ascent(ClimbInk.BODY)), head, HORIZONTAL_ALIGNMENT_LEFT, most, ClimbInk.BODY, 3, Color(ClimbInk.HEADING if head != _said else ClimbInk.TEXT, alpha), flags)
+	if more != "":
+		draw_multiline_string(font, p + Vector2(0, a.y + font.get_ascent(ClimbInk.SMALL)), more, HORIZONTAL_ALIGNMENT_LEFT, most, ClimbInk.SMALL, 4, Color(ClimbInk.TEXT, alpha), flags)
+	_note_y += rect.size.y + 4.0
 
 
 # ------------------------------------------------------------ crux moves
@@ -211,7 +179,7 @@ func _draw_card(n: Dictionary) -> void:
 		var beta := ""
 		if str(s.get("beta", "")) != "" and (session.mods.knows("beta") or session.mods.knows("route:" + session.route_id)):
 			beta = str(s.beta)
-		_draw_title_pill(str(s.name), beta, false)
+		_draw_note(str(s.name), beta)
 		return
 
 
@@ -308,7 +276,6 @@ func _draw_special(sp: Dictionary) -> void:
 			_draw_haul(special as HaulSpecial)
 		&"chimney", &"offwidth":
 			_draw_worm(special as InchwormSpecial, chosen)
-	_draw_title_pill(special.title(), "", true)
 	_draw_special_card(special, opts, sel_idx, p)
 
 
@@ -347,55 +314,45 @@ func _special_status(s: CruxSpecial) -> String:
 
 func _draw_special_card(special: CruxSpecial, opts: Array, sel_idx: int, preview_data: Dictionary) -> void:
 	var font := _font()
-	var x := CARD_X
-	if size.x > 0.0 and x + CARD_W > size.x - 8.0:
-		x = maxf(8.0, size.x - CARD_W - 12.0)
-	var row_h := 22.0
-	var max_visible := 7
+	var wide := UiText.px_up_to(CARD_W, size.x * 0.42)
+	var row_h := ceilf(font.get_height(ClimbInk.BODY)) + 4.0
+	var inner_w := wide - 24.0
+	var max_visible := UiText.rows(7, 5)
 	var visible_count := mini(opts.size(), max_visible)
 	var say := str(preview_data.get("say", ""))
-	var preview_h := 30.0 if say != "" else 0.0
-	var header_h := 46.0
-	var footer_h := 20.0
-	var card_h := minf(CARD_MAX_H, header_h + visible_count * row_h + preview_h + footer_h + 10.0)
-	var panel := Rect2(x, CARD_Y, CARD_W, card_h)
-	draw_rect(panel.grow(2.0), Color(0, 0, 0, 0.35))
-	draw_rect(panel, PANEL_BG)
-	draw_rect(panel, EDGE, false, 1.0)
-	var left := panel.position.x + 10.0
-	var inner_w := CARD_W - 20.0
-	# Header + concise status.
-	draw_string(font, Vector2(left, panel.position.y + 19.0), _fit_text(special.title(), inner_w, 14), HORIZONTAL_ALIGNMENT_LEFT, inner_w, 14, INK)
 	var status := _special_status(special)
+	var small := font.get_height(ClimbInk.SMALL)
+	var flags := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND
+	var say_h := font.get_multiline_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, inner_w, ClimbInk.SMALL, 3, flags).y + 10.0 if say != "" else 0.0
+	var head_h := font.get_height(ClimbInk.LEAD) + (small if status != "" else 0.0)
+	var panel := Rect2(size.x - wide - 10.0, CARD_Y, wide, ceilf(8.0 + head_h + 8.0 + visible_count * row_h + say_h + 8.0))
+	ClimbInk.draw_card(self, panel)
+	var left := panel.position.x + 12.0
+	var y := panel.position.y + 8.0
+	draw_string(font, Vector2(left, y + font.get_ascent(ClimbInk.LEAD)), _fit_text(special.title(), inner_w, ClimbInk.LEAD), HORIZONTAL_ALIGNMENT_LEFT, inner_w, ClimbInk.LEAD, ClimbInk.HEADING)
+	y += font.get_height(ClimbInk.LEAD)
 	if status != "":
-		draw_string(font, Vector2(left, panel.position.y + 35.0), _fit_text(status, inner_w, 11), HORIZONTAL_ALIGNMENT_LEFT, inner_w, 11, ACCENT if status.contains("!") else DIM)
-	var y := panel.position.y + header_h - 4.0
-	draw_line(Vector2(left, y), Vector2(panel.end.x - 10.0, y), EDGE, 1.0)
-	y += 5.0
-	# Visible slice of choices centered around sel_idx if > max_visible.
-	var start_i := 0
-	if opts.size() > max_visible:
-		start_i = clampi(sel_idx - max_visible / 2, 0, opts.size() - max_visible)
-	var end_i := mini(opts.size(), start_i + max_visible)
-	for i in range(start_i, end_i):
-		var o: Dictionary = opts[i]
+		draw_string(font, Vector2(left, y + font.get_ascent(ClimbInk.SMALL)), _fit_text(status, inner_w, ClimbInk.SMALL), HORIZONTAL_ALIGNMENT_LEFT, inner_w, ClimbInk.SMALL, ClimbInk.WARN if status.contains("!") else ClimbInk.DIM)
+		y += small
+	y += 4.0
+	draw_rect(Rect2(left, y, inner_w, 1.0), ClimbInk.RULE)
+	y += 4.0
+	# The choices round the chosen one, if there are more than fit.
+	var start_i := clampi(sel_idx - max_visible / 2, 0, maxi(0, opts.size() - max_visible))
+	for i in range(start_i, mini(opts.size(), start_i + max_visible)):
 		var is_sel := i == sel_idx
-		var row_rect := Rect2(panel.position.x + 6.0, y, CARD_W - 12.0, row_h - 2.0)
 		if is_sel:
-			draw_rect(row_rect, SELECT_BG)
-			draw_rect(Rect2(row_rect.position, Vector2(3.0, row_rect.size.y)), ACCENT)
-		var label := _fit_text(str(o.get("label", "")), inner_w - 14.0, 12)
-		var prefix := "▸ " if is_sel else "  "
-		draw_string(font, Vector2(left + 2.0, y + 14.0), prefix + label, HORIZONTAL_ALIGNMENT_LEFT, inner_w, 12, INK if is_sel else Color(INK, 0.74))
+			draw_rect(Rect2(panel.position.x + 6.0, y, wide - 12.0, row_h - 1.0), ClimbInk.ROW)
+			var c := Vector2(left + 3.0, y + row_h * 0.5)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -4), c + Vector2(3, 0), c + Vector2(-3, 4)]), ClimbInk.HEADING)
+		var label := _fit_text(str((opts[i] as Dictionary).get("label", "")), inner_w - 12.0, ClimbInk.BODY)
+		draw_string(font, Vector2(left + 12.0, y + 1.0 + font.get_ascent(ClimbInk.BODY)), label, HORIZONTAL_ALIGNMENT_LEFT, inner_w - 12.0, ClimbInk.BODY, ClimbInk.HEADING if is_sel else ClimbInk.TEXT)
 		y += row_h
-	# Preview line for the highlighted choice.
+	# What the chosen one would do.
 	if say != "":
-		y += 2.0
-		draw_line(Vector2(left, y), Vector2(panel.end.x - 10.0, y), EDGE, 1.0)
-		draw_multiline_string(font, Vector2(left, y + 14.0), say, HORIZONTAL_ALIGNMENT_LEFT, inner_w, 11, 2, Color(INK, 0.85))
-	# Compact controls footer inside card.
-	var foot_y := panel.end.y - 7.0
-	draw_string(font, Vector2(left, foot_y), Settings.key_text("↑↓ pick · Space do · V rest · E eat"), HORIZONTAL_ALIGNMENT_LEFT, inner_w, 10, DIM)
+		y += 3.0
+		draw_rect(Rect2(left, y, inner_w, 1.0), ClimbInk.RULE)
+		draw_multiline_string(font, Vector2(left, y + 4.0 + font.get_ascent(ClimbInk.SMALL)), say, HORIZONTAL_ALIGNMENT_LEFT, inner_w, ClimbInk.SMALL, 3, ClimbInk.DIM, flags)
 
 
 func _draw_swing(s: SwingSpecial, chosen: Dictionary, p: Dictionary) -> void:

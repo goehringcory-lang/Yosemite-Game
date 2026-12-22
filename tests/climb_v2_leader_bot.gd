@@ -24,6 +24,11 @@ var _visits_pitch := -1
 
 func _init(d: ClimbDirector) -> void:
 	super(d)
+	# A fresh go after a fall: the holds that led up to it aren't off limits,
+	# or a bot that fell ten times would avoid the right sequence for good.
+	d.session.bus.fall_caught.connect(func(_f: V2Fall) -> void:
+		_visits.clear()
+		_prev_hold_ids.clear())
 
 
 ## Packs what the game makes you bring for [param route]: its required gear
@@ -190,6 +195,23 @@ func _needed_above() -> Dictionary:
 	return out
 
 
+func _clip() -> void:
+	_extend()
+	super()
+
+
+## Before the first pull: a long sling (Up) where the rope would drag a cam
+## or nut about, while there's one on the harness.
+func _extend() -> void:
+	var s := director.session
+	var rope := s.sys.rope as ClimbRope
+	var p := s.piece(s.rope.pulling_for)
+	if rope == null or p == null or p.fixed or p.kind == &"sling" or s.rope.arms_pulled > 0 or bool(rope.hang().get("long", false)):
+		return
+	if TradGear.rope_moves(float(rope.run_through(p, ClimbRope.T.OWN_SLING_M).bend)):
+		director.handle_verb(&"aim_up", true)
+
+
 func _place() -> void:
 	var s := director.session
 	var ph := director.current
@@ -197,7 +219,8 @@ func _place() -> void:
 	_place_tries += 1
 	if _place_tries == 1:
 		_plan = _best_spot()
-	if _plan.is_empty() or _place_tries > 14:
+	# Sliding along a long seam and through the rack takes a lot of presses.
+	if _plan.is_empty() or _place_tries > 40:
 		_no_fit[_stance()] = true
 		director.handle_verb(&"cancel", true)
 		return

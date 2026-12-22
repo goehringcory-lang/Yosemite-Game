@@ -34,6 +34,7 @@ const ALPINE := 0.3
 
 
 func _init() -> void:
+	notice_sound = "deer_snort"
 	animal_id = "mule_deer"
 	check_every = 10.0
 	base_chance = 0.3

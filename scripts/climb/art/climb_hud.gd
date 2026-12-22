@@ -395,7 +395,7 @@ static func medal(ci: CanvasItem, center: Vector2, medal_id: int) -> void:
 static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, belayer: Dictionary, recommended_food: int, age: float, view := {}) -> void:
 	ci.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0.03, 0.03, 0.06, 0.55 * minf(age * 4.0, 1.0)))
 	var route := state.route
-	var too_late := ClimbState.starts_too_late(route, state.start_minutes)
+	var too_late := ClimbState.starts_too_late(route, state.start_minutes, ClimbState.estimate_minutes(route))
 	# Work out what goes where first, so the card is only as tall as it needs
 	# to be. Facts beside the postcard: [text, color].
 	var fact_w := 168.0

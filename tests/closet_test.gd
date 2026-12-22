@@ -235,7 +235,7 @@ func test_painting() -> void:
 	ClimbSprites._wear()
 	check(ClimbSprites.SHOE.is_equal_approx(Palette32.nearest(Color("6f5aa6"))), "the climber's shoes are the purple ones")
 	check(ClimbSprites.HARNESS.is_equal_approx(Palette32.nearest(Color("d9772a"))), "and the harness is orange")
-	check(ClimberStyle.current().shoe[ClimberStyle.BASE].is_equal_approx(Palette32.nearest(Color("6f5aa6"))), "the v2 climber too")
+	check(ClimberStyle.current().shoe == ClimberStyle.ramp(Color("6f5aa6")), "the v2 climber too")
 	var tex := ClimbSprites.climber(ClimbSprites.stance(0), {"climbing_shoes": 1, "harness": 1})
 	check(tex != null, "the climber paints in them")
 	Wardrobe.take_off("purple_velcros")

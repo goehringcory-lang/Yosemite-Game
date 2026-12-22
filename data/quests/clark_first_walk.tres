@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "clark_first_walk"
+title = "The Volunteer's First Walk"
+giver = "galen_clark"
+requires = PackedStringArray("clark_teach_someone")
+offered_in = 1
+unhurried = true
+out_of_season = PackedStringArray("Your pupil comes back with the spring. So should you.")
+intro = PackedStringArray("Spring, and your volunteer is back with new boots.", "Walk them round the places where you did your own first year. Don't lecture. Show.", "The steps you set, the meadow you cleared, and the old orchard at home.")
+steps = [{"type": "unlocked", "ability": "first_walk_round", "fresh": true, "place": "happy_isles", "spot": "MistTrailSign", "objective": "Show the volunteer the Mist Trail, Cook's Meadow and the homestead", "reminder": "Stop at the Mist Trail sign, the Cook's Meadow sign and the homestead sign.", "done": ["They asked who set those steps. I hear you said, 'Somebody with a rock bar.' That was well done."]}, {"type": "return", "objective": "Tell Galen Clark how your pupil did", "reminder": "Back to the homestead gate.", "done": ["And at the end they picked up a wrapper without being asked? Then you're finished. They'll manage."]}]
+outro = PackedStringArray("One Guardian is a story. Two is the start of a habit, and a habit is what keeps a valley.", "I've had a trail post set by your camp, for whoever comes looking to learn.")
+reward_items = {"dried_apples": 2}

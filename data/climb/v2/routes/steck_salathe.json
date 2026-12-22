@@ -1,6 +1,7 @@
 {
 	"route": "steck_salathe",
 	"rock": "dark",
+	"character": "Wide, dark and physical. Squeeze, shuffle and shove your way up the inside of Sentinel, slinging whatever is stuck in there with you.",
 	"pitches": [
 		{
 			"name": "Flake System",
@@ -53,6 +54,13 @@
 				{"y": 4.0, "x": 4.0, "tags": ["chockstone"]},
 				{"y": 8.0, "x": 4.1, "tags": ["chockstone"]},
 				{"y": 12.0, "x": 3.9, "tags": ["chockstone"]}
+			],
+			"moments": [
+				{
+					"y": 6,
+					"name": "Chockstones",
+					"say": "Boulders that fell in and stuck. In 1950 they were the best protection on the wall, and they still are."
+				}
 			]
 		},
 		{
@@ -127,6 +135,13 @@
 			],
 			"rests": [
 				{"y": 9.0, "kind": "stance"}
+			],
+			"moments": [
+				{
+					"y": 7.0,
+					"name": "The Flying Buttress",
+					"say": "Halfway. Steck and Salathé spent five days on this face in June heat, sharing sips of water."
+				}
 			]
 		},
 		{
@@ -224,6 +239,13 @@
 			],
 			"horns": [
 				{"y": 7.0, "x": 4.0, "tags": ["chockstone"]}
+			],
+			"moments": [
+				{
+					"y": 6.6,
+					"name": "The river chockstone",
+					"say": "Out of the dark at last. The Merced is a thread of light down there."
+				}
 			]
 		}
 	]

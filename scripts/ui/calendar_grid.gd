@@ -11,12 +11,12 @@ const CELL := Vector2(55, 18)
 const GAP := 1.0
 const HEADER := 11.0
 const FONT_SIZE := 8
-const CELL_BACK := Color(0.165, 0.106, 0.078, 0.55)
-const CELL_PAST := Color(0.165, 0.106, 0.078, 0.25)
-const NUMBER := Color(0.961, 0.933, 0.878, 0.9)
-const NUMBER_PAST := Color(0.961, 0.933, 0.878, 0.35)
-const TODAY := Color(1, 0.831, 0.541)
-const MOON := Color(0.93, 0.93, 0.86)
+const CELL_BACK := UiInk.CARD
+const CELL_PAST := Color(UiInk.CARD, 0.45)
+const NUMBER := UiInk.TEXT
+const NUMBER_PAST := Color(UiInk.DIM, 0.75)
+const TODAY := Color("c4521a")
+const MOON := UiInk.DIM
 const BAR_HEIGHT := 2.0
 const MAX_BARS := 3
 
@@ -67,7 +67,8 @@ func _draw() -> void:
 		for m in marks.size():
 			var c: Color = marks[m]
 			var centre := at + Vector2(cell.x - 6 - m * 8, 6)
-			_diamond(centre, 3.5, Color(c, 0.45 if past else 1.0))
+			_diamond(centre, 4.5, Color(UiInk.OUTLINE, 0.35 if past else 1.0))
+			_diamond(centre, 3.2, Color(c, 0.45 if past else 1.0))
 		# the moon, full and new
 		if day == GameClock.FULL_MOON_DAY:
 			draw_circle(at + Vector2(UiText.px(16.0), 6), 2.5, Color(MOON, 0.4 if past else 0.95))

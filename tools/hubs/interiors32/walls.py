@@ -6,16 +6,31 @@ from __future__ import annotations
 
 import kit
 import materials as M
-from kit import C, Canvas, down, hash2, math, noise, np, up
+from kit import C, Canvas, down, hash2, lerp, math, noise, np, up
 
 
 # ---------------------------------------------------------------- color
+
+# The specs' hex colors were picked by eye against the palette as it was before
+# its Look Test C recolor (tools/art32/vivid.py), so they are matched to that
+# and take the name's new color; matched to the new one a red rug came out brown.
+_PICKED = {
+    "G": "2b2a30 47464d 6a6a70 93918f bdb8ae e4ddcc", "T": "5e4a38 86694b b0925f d6bd88",
+    "P": "12291d 1d3f2b 2c5c37 437f45", "M": "5c8f3c 84b04a aecb62 d3e48a",
+    "O": "7e531c ad7a22 d8a63b f1cf6a", "B": "2a1b14 47301f 6b4829 92693d",
+    "W": "142f47 235679 3a86a8 63b3c6 9fd8d9 d6f1ee", "A": "a84a1c d9772a f7a64a ffd48a",
+    "K": "15141c 2d3050",
+}
+PICKED = {k + str(i): h for k, row in _PICKED.items() for i, h in enumerate(row.split())}
+PICKED.update({"L": "6f5aa6", "S": "d47a9b", "R": "b3362b", "N": "f5eee0"})
+
 
 def nearest(hexcol: str) -> str:
     """The palette color closest to a spec's hex color, by name."""
     r, g, b = int(hexcol[0:2], 16), int(hexcol[2:4], 16), int(hexcol[4:6], 16)
     best, bd = "G3", 1e9
-    for name, (pr, pg, pb) in C.items():
+    for name in C:
+        pr, pg, pb = (int(PICKED[name][i:i + 2], 16) for i in (0, 2, 4))
         # weighted for the eye: green counts most, blue least
         d = 2 * (r - pr) ** 2 + 4 * (g - pg) ** 2 + 3 * (b - pb) ** 2
         if d < bd:
@@ -50,7 +65,7 @@ kit._FONT.update({
 
 def boards(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, bw: int = 20, batten: bool = True) -> None:
     """Board-and-batten: wide vertical boards, each a shade off the next,
-    with long grain and the odd knot, and a narrow batten over every joint,
+    with a little long grain and the odd knot, and a narrow batten over every joint,
     lit on its left and casting a shadow to its right."""
     cv.rect(x0, y0, w, h, base)
     d = np.zeros((h, w), np.float32)
@@ -60,13 +75,13 @@ def boards(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, b
     cv.tone(d, x=x0, y=y0)
     for i, bx in enumerate(range(x0, x0 + w, bw)):
         ww = min(bw, x0 + w - bx)
-        for g in range(int(h / 14) + 2):
-            gx = bx + 3 + int(hash2(i, g, seed + 2) * max(1, ww - 6))
+        for g in range(1):
+            gx = bx + 4 + int(hash2(i, g, seed + 2) * max(1, ww - 8))
             gy = y0 + int(hash2(g, i, seed + 3) * h)
-            gl = min(8 + int(hash2(g, i, seed + 4) * 24), y0 + h - gy)
+            gl = min(14 + int(hash2(g, i, seed + 4) * 26), y0 + h - gy)
             if gl > 0:
-                cv.tone(np.full((gl, 1), -1.0 if g % 4 else 0.8, np.float32), x=gx, y=gy)
-        if hash2(i, 7, seed) > 0.65:
+                cv.tone(np.full((gl, 1), -0.34, np.float32), x=gx, y=gy)
+        if hash2(i, 7, seed) > 0.8:
             ky = y0 + 6 + int(hash2(i, 8, seed) * max(1, h - 12))
             kx = bx + 4 + int(hash2(i, 9, seed) * max(1, ww - 8))
             cv.ellipse(kx, ky, 1.5, 2.5, down(base, 2))
@@ -80,9 +95,6 @@ def boards(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, b
                 cv.px(bx, ny, down(base, 2))
         elif not batten:
             cv.vline(bx, y0, h, down(base, 2))
-    # soft mottling so a wall of boards doesn't read as stripes
-    n = noise(h, w, 18, seed + 5)
-    cv.tone(np.where(n > 0.8, 0.3, np.where(n < 0.2, -0.3, 0.0)), x=x0, y=y0)
 
 
 def logs(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, lh: int = 16) -> None:
@@ -97,14 +109,13 @@ def logs(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, lh:
         t = np.linspace(0, 1, sub_h)[:, None] * np.ones((1, w))
         # round: lit band a third of the way down, falling off to the underside
         shape = 0.95 - np.abs(t - 0.28) * 1.45
-        jitter = (hash2(r, 1, seed) - 0.5) * 0.15
-        cv.ramp_fill(x0, top + 2, w, sub_h, ramp, np.clip(shape + jitter, 0, 1))
-        for g in range(int(w / 24)):
+        cv.ramp_fill(x0, top + 2, w, sub_h, ramp, np.clip(shape, 0, 1))
+        for g in range(int(w / 110)):
             gx = x0 + int(hash2(r, g, seed + 2) * w)
             gy = top + 4 + int(hash2(g, r, seed + 3) * (sub_h - 5))
             gl = 8 + int(hash2(g, r, seed + 4) * 26)
-            cv.hline(gx, gy, min(gl, x0 + w - gx), down(base) if g % 4 else up(base))
-        for k in range(int(w / 140) + 1):
+            cv.tone(np.full((1, max(1, min(gl, x0 + w - gx))), -0.67, np.float32), x=gx, y=gy)
+        for k in range(int(w / 300) + 1):
             kx = x0 + int(hash2(r, k, seed + 5) * w)
             ky = top + 5 + int(hash2(k, r, seed + 6) * (sub_h - 8))
             cv.ellipse(kx, ky, 3, 2.2, down(base))
@@ -114,9 +125,6 @@ def logs(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, lh:
         cv.rect(x0, top, w, 2, "T2")
         cv.hline(x0, top, w, "T1")
         cv.hline(x0, top + 1, w, "T3")
-        for cx in range(x0, x0 + w, 5):
-            if hash2(cx, r, seed + 7) > 0.7:
-                cv.px(cx, top + 1, "T2")
         cv.hline(x0, top + lh - 1, w, down(base, 2))
         r += 1
 
@@ -128,29 +136,26 @@ def lap(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, cour
     cv.rect(x0, y0, w, h, base)
     for i, ry in enumerate(range(y0, y0 + h, course)):
         cv.hline(x0, ry, w, up(base) if up(base) != "N" or base == "N" else base)
-        cv.hline(x0, ry + course - 2, w, down(base))
-        cv.hline(x0, ry + course - 1, w, down(base, 2))
+        cv.hline(x0, ry + course - 1, w, down(base))
         # butt joints, staggered
         jx = x0 + int(hash2(i, 1, seed) * 180)
         while jx < x0 + w:
             cv.vline(jx, ry, course - 1, down(base))
             jx += 180 + int(hash2(i, jx, seed) * 120)
-    n = noise(h, w, 22, seed + 1)
-    cv.tone(np.where(n < 0.2, -0.35, 0.0) + np.where(n > 0.85, 0.3, 0.0), x=x0, y=y0)
 
 
 def plaster(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, rough: bool = False, warm: float = 0.0) -> None:
     """Troweled plaster (rough, the stucco's coarser float finish). warm
-    dithers a share of tan into a pale base: the palette's cream."""
+    leans a pale base that far toward tan: the palette's cream."""
     cv.rect(x0, y0, w, h, base)
     if warm > 0:
-        cv.dither(x0, y0, w, h, base, "T3", warm)
-    n = noise(h, w, 20, seed) * 0.7 + noise(h, w, 5, seed + 1) * 0.3
-    d = np.where(n < 0.25, -0.35, 0.0) + np.where(n > 0.8, 0.3, 0.0)
+        cv.mix(x0, y0, w, h, base, "T3", warm)
     if rough:
-        n2 = noise(h, w, 2, seed + 2)
-        d += np.where(n2 > 0.86, -0.6, 0.0) + np.where(n2 < 0.1, 0.45, 0.0)
-    cv.tone(d, x=x0, y=y0)
+        # the float's short strokes
+        for k in range(int(w * h / 700)):
+            sx = x0 + int(hash2(k, 1, seed + 2) * (w - 8))
+            sy = y0 + int(hash2(k, 2, seed + 2) * (h - 2))
+            cv.tone(np.full((1, 4 + k % 4), -0.67, np.float32), x=sx, y=sy)
 
 
 def canvas_wall(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int) -> None:
@@ -182,8 +187,6 @@ def fieldstone(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, light: f
     out, ox, oy = cv, x0, y0
     cv, x0, y0 = Canvas(w, h), 0, 0
     cv.rect(x0, y0, w, h, mortar)
-    n = noise(h, w, 4, seed)
-    cv.tone(np.where(n > 0.7, 0.4, 0.0), x=x0, y=y0)
     for j, sy in enumerate(range(y0 - cell // 2, y0 + h + cell, int(cell * 0.8))):
         for i, sx in enumerate(range(x0 - cell // 2 + (j % 2) * cell // 2, x0 + w + cell, cell)):
             jx = sx + (hash2(i, j, seed) - 0.5) * cell * 0.4
@@ -211,11 +214,10 @@ def _stone(cv: Canvas, cx: float, cy: float, rx: float, ry: float, t: str, sd: i
     m = m[max(0, -y0):max(0, -y0) + sub.shape[0], max(0, -x0):max(0, -x0) + sub.shape[1]]
     sub[..., :3][m] = C[t]
     sub[..., 3][m] = 255
+    cv.d[max(0, y0):y0 + hh, max(0, x0):x0 + ww][m] = 0.0
     # light from the upper left: up on that rim, down on the other
     shade = (-dx - dy) * 0.9 * np.sqrt(np.clip(d2, 0, 1))
     shade += np.where(d2 > 0.75, np.where(dx + dy > 0, -0.8, 0.5), 0.0)
-    fl = np.array([[hash2(int(x0 + i), int(y0 + j), sd) for i in range(ww)] for j in range(hh)])
-    shade += np.where(fl > 0.93, -0.9, 0.0) + np.where(fl < 0.04, 0.8, 0.0)
     cv.tone(np.where(d2 <= 1.0, shade, 0.0).astype(np.float32), mask=(d2 <= 1.0), x=x0, y=y0)
 
 
@@ -224,7 +226,7 @@ def stucco(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int, w
 
 
 def warmth(hexcol: str) -> float:
-    """How much tan a pale wall color wants dithered in to read as cream."""
+    """How much tan a pale wall color wants mixed in to read as cream."""
     r, b = int(hexcol[0:2], 16), int(hexcol[4:6], 16)
     return float(np.clip((r - b - 25) / 60.0, 0.0, 0.5))
 
@@ -256,8 +258,7 @@ def flagstones(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: in
     cv.rect(x0, y0, w, h, base)
     # each slab a little lighter or darker than the next, never a full step
     off = (np.vectorize(lambda o: hash2(int(o), 3, seed))(owner) - 0.5) * 0.8
-    n = noise(h, w, 6, seed + 2)
-    d = off + np.where(n > 0.8, 0.3, np.where(n < 0.18, -0.3, 0.0))
+    d = off
     # lit just inside the joint on the lower-right of a joint (upper-left of a slab)
     gxd = np.zeros_like(edge)
     gxd[:, 1:] = edge[:, 1:] - edge[:, :-1]
@@ -269,34 +270,49 @@ def flagstones(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: in
     joint = edge < 2.0
     sub = cv.a[y0c:y1c, x0c:x1c]
     j = joint[y0c - y0:y1c - y0, x0c - x0:x1c - x0]
-    sub[..., :3][j] = C[down(base, 2)]
+    sub[..., :3][j] = lerp(down(base), down(base, 2), 0.5)
+    cv.d[y0c:y1c, x0c:x1c][j] = 0.0
 
 
 def earth(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int) -> None:
     """Packed earth: trodden smooth, mottled, with grit, pebbles and a few
     bits of straw and iron scale near the forge."""
     cv.rect(x0, y0, w, h, base)
-    n = noise(h, w, 16, seed) * 0.6 + noise(h, w, 4, seed + 1) * 0.4
-    cv.tone(np.where(n > 0.7, 0.5, np.where(n < 0.3, -0.5, 0.0)), x=x0, y=y0)
-    for i in range(int(w * h / 90)):
+    n = noise(h * 2, w, 60, seed)[::2]
+    cv.tone(np.where(n > 0.7, 0.34, 0.0), x=x0, y=y0)
+    for i in range(int(w * h / 1500)):
         px = x0 + int(hash2(i, 1, seed) * w)
         py = y0 + int(hash2(i, 2, seed) * h)
         k = hash2(i, 3, seed)
-        if k > 0.93:
-            cv.rect(px, py, 2, 2, "G3")
-            cv.px(px, py, "G4")
-            cv.px(px + 1, py + 1, "G1")
-        elif k > 0.91:
-            cv.line(px, py, px + 3, py + (1 if k > 0.92 else -1), "T2")
+        if k > 0.75:
+            cv.rect(px, py, 4, 3, "G2")
+            cv.hline(px, py, 3, "G3")
+            cv.hline(px, py + 3, 4, down(base))
+        elif k > 0.6:
+            cv.line(px, py, px + 6, py + (2 if k > 0.68 else -2), "T1")
         else:
-            cv.px(px, py, down(base) if k > 0.4 else up(base))
+            cv.tone(np.full((2, 6), -0.67, np.float32), x=px, y=py)
 
 
-def planks(cv: Canvas, x0: int, y0: int, w: int, h: int, base: str, seed: int) -> None:
-    """Floorboards in the spec's tone: the Ahwahnee's polished boards, with
-    tones round the room's own color."""
-    tones = (base, base, down(base), base, base) if base not in ("T2", "T3") else (base, down(base), base, base)
-    M.planks(cv, x0, y0, w, h, seed, tones=tones)
+# Floor and paneling woods between the palette's browns, dark to light: the
+# seam, the shaded edge, the board and its lit edge. Each room takes the one
+# that sets its furniture off (park_rooms.FLOORS).
+WOODS = {
+    "fir": ["8a5d3c", "b98a58", "d2a570", "e3bd88"],
+    "honey": ["6f4228", "a86f3e", "c0884c", "d6a062"],
+    "cherry": ["502a20", "865036", "a06442", "b67c55"],
+    "walnut": ["33201e", "61402f", "785038", "906447"],
+    "weathered": ["594a40", "917c67", "a9947b", "bfac91"],
+}
+
+
+def wood(name: str) -> list[tuple[int, int, int]]:
+    return [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in WOODS[name]]
+
+
+def planks(cv: Canvas, x0: int, y0: int, w: int, h: int, name: str, seed: int) -> None:
+    """Floorboards of one wood: see materials.boards_floor."""
+    M.boards_floor(cv, x0, y0, w, h, wood(name), seed)
 
 
 # ---------------------------------------------------------------- trim
@@ -351,7 +367,8 @@ def cornice(cv: Canvas, w: int, base: str, h: int = 12) -> None:
 def checker(cv: Canvas, x0: int, y0: int, w: int, h: int, a: str, b: str, seed: int, size: int = 32, dots=None) -> None:
     """A store's tile floor in two tones: each tile flat and a little worn,
     a fine grout line, a soft sheen along the upper-left of each, and the
-    odd scuff. Quieter than the Ahwahnee's polished stone."""
+    odd one a shade off. Quieter than the Ahwahnee's polished stone."""
+    grout = lerp(a, down(a, 2), 0.6) if a != "N" else "G4"
     for ty in range(0, h, size):
         for tx in range(0, w, size):
             t = a if ((tx // size + ty // size) % 2 == 0) else b
@@ -361,12 +378,14 @@ def checker(cv: Canvas, x0: int, y0: int, w: int, h: int, a: str, b: str, seed: 
             cv.vline(x + 1, y + 1, size - 2, up(t) if up(t) != "N" or t == "N" else t)
             cv.hline(x + 1, y + size - 1, size - 1, down(t))
             cv.vline(x + size - 1, y + 1, size - 1, down(t))
-            cv.hline(x, y, size, down(a, 2) if a != "N" else "G3")
-            cv.vline(x, y, size, down(a, 2) if a != "N" else "G3")
-    n = noise(h, w, 14, seed)
-    n2 = noise(h, w, 3, seed + 1)
-    # worn soft rather than stained: broad pale wear and only the odd scuff
-    cv.tone(np.where(n < 0.12, -0.3, 0.0) + np.where(n > 0.86, 0.3, 0.0) + np.where(n2 > 0.96, -0.35, 0.0), x=x0, y=y0)
+            cv.hline(x, y, size, grout)
+            cv.vline(x, y, size, grout)
+    # the odd tile a shade off its neighbours, never a stain
+    for ty in range(0, h, size):
+        for tx in range(0, w, size):
+            k = hash2(tx // size, ty // size, seed)
+            if k > 0.8 or k < 0.12:
+                cv.tone(np.full((size - 2, size - 2), 0.34 if k > 0.8 else -0.34, np.float32), x=x0 + tx + 1, y=y0 + ty + 1)
     if dots:
         for ty in range(0, h + 1, size):
             for tx in range(0, w + 1, size):

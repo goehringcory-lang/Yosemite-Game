@@ -40,7 +40,7 @@ const SAND_DARK := Color("a8946a")
 const ROPE := Color("efe6cc")
 ## The guest who plays on your side.
 const PARTNER_LOOK := {"id": "vb_partner", "name": "Ruth", "skin": "c8905e", "hair": "2a1b14", "hat": "e8b040", "hat_kind": "cap", "top": "3a7a8a", "bottom": "5a4a3a"}
-const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "6a8a4a", "bottom": "3a4466"}
+const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
 ## What the crew and your partner call out.
 const BANTER := {
 	"you_point": ["Nice!", "That's ours!", "Ruth, did you see that?", "Somebody write that down."],
@@ -238,6 +238,7 @@ func _on_point(team: int) -> void:
 
 
 func _on_touch(who: int, kind: String, quality: String) -> void:
+	Sound.play("ball_hit", -2.0 if quality == "perfect" else -5.0, 0.08)
 	if quality == "shank":
 		_say("shank", who)
 		return
@@ -247,7 +248,6 @@ func _on_touch(who: int, kind: String, quality: String) -> void:
 		var names := {"dig": "dig", "set": "set", "spike": "spike"}
 		var text := (words.get(quality, "%s") as String) % names.get(kind, kind)
 		_flash = {"text": text.capitalize() if quality == "ok" else text, "age": 0.0, "col": UI.GOLD if quality == "perfect" else UI.CREAM}
-	Sound.play("climb_move", -8.0, 0.1)
 
 
 func _on_over(won: bool) -> void:

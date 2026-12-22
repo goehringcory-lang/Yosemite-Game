@@ -18,7 +18,8 @@ const USED := ["amb_day", "amb_night", "amb_wind", "amb_rain", "waterfall", "cam
 	"ui_move", "ui_select", "ui_back", "slack_twang", "slack_gust", "slack_cheer", "slack_medal",
 	"call_chickadee", "call_jay", "call_robin", "call_warbler", "call_woodpecker", "call_raven",
 	"call_owl", "call_frogs", "call_swift", "call_coyote", "thunder", "shutter", "huff_party",
-	"step_rock", "step_grass", "step_gravel", "step_paved", "step_splash", "lake", "door", "sleep", "trade"]
+	"step_rock", "step_grass", "step_gravel", "step_paved", "step_splash", "lake", "door", "sleep", "trade",
+	"bear_huff", "deer_snort", "bird_dive", "amb_murmur", "ball_hit", "disc_catch", "tent_pitch", "pot_boil"]
 
 var failures := 0
 var world: Node

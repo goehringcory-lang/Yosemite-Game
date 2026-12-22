@@ -34,6 +34,9 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from snow_roofs import painted  # noqa: E402  (buildings32 draws these tents itself)
+
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 DONE_FILE = os.path.join(HERE, "tents32.json")
 
@@ -70,7 +73,7 @@ def all_files() -> list[str]:
     out = []
     for pat in PATTERNS:
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
-            if not any(s in os.path.basename(p) for s in SKIP_PARTS):
+            if not any(s in os.path.basename(p) for s in SKIP_PARTS) and not painted(p):
                 out.append(p)
     return out
 

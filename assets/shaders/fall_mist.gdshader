@@ -1,61 +1,58 @@
 shader_type canvas_item;
-// A waterfall's mist cloud (SeasonalFalls): the picture breathes. Its edge
-// is eaten away and put back in 2 px cells that drift slowly, so the cloud
-// seems to boil and rise instead of sitting still. Only arithmetic on top of
-// the drawing.
+// The mist at a waterfall's foot (SeasonalFalls): billows that swell up out
+// of the plunge, roll over and drift off with the wind, lit on top and blue
+// underneath. The drawing only says where the mist stands; the cloud is drawn
+// here, in art pixels and a few tones, over a quad GROW times the picture's
+// size (keep in step with SeasonalFalls.MIST_GROW).
 
+#include "res://assets/shaders/falling_water.gdshaderinc"
+
+// today's flow, 0 to 1: how high and thick it stands
+uniform float flow : hint_range(0.0, 1.0) = 1.0;
 global uniform float wind_strength;
-global uniform vec3 sun_light;
 
-float hash2(vec2 p) {
-	p = fract(p * vec2(0.1031, 0.1030));
-	p += dot(p, p.yx + 33.33);
-	return fract((p.x + p.y) * p.x);
+const vec2 GROW = vec2(1.7, 2.0);
+
+// from the cloud's foot, in art pixels: x to the right, y up
+varying vec2 at;
+varying vec4 tint;
+
+void vertex() {
+	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
+	// grown sideways from the middle, and up from the foot
+	vec2 grown = vec2((UV.x - 0.5) * GROW.x + 0.5, 1.0 - (1.0 - UV.y) * GROW.y) * size;
+	VERTEX += grown - UV * size;
+	at = vec2(grown.x - size.x * 0.5, size.y - grown.y) * 0.5;
+	tint = COLOR;
+}
+
+// How thick the cloud is at [p], over 0 where there is any.
+float cloud(vec2 p, vec2 reach, float lean) {
+	float up = p.y / reach.y;
+	vec2 q = vec2((p.x - lean * up * up) / (reach.x * (0.62 + 0.38 * smoothstep(0.0, 0.5, up))), up);
+	// widest a little above its foot, and rounded underneath
+	float rise = q.y - 0.2;
+	float body = 1.0 - length(vec2(q.x, rise > 0.0 ? rise * 1.25 : rise * 4.4));
+	float t = TIME;
+	float big = fw_noise(vec2(p.x * 0.085 - lean * 0.02 * t, p.y * 0.1 - t * 0.55));
+	float small = fw_noise(vec2(p.x * 0.21 + 30.0, p.y * 0.23 - t * 1.05));
+	return body * 0.95 + (big - 0.5) * 0.95 + (small - 0.5) * 0.36 - 0.08;
 }
 
 void fragment() {
-	ivec2 size = textureSize(TEXTURE, 0);
-	vec2 cell = floor(UV * vec2(size) * 0.5);
-	// slow lift: the cells drift upward as time goes by
-	float t = floor(TIME * 2.0);
-	float n = hash2(cell + vec2(0.0, t));
-	// the rim of the cloud flickers; the heart stays
-	float inner = texture(TEXTURE, UV + vec2(2.0, 0.0) / vec2(size)).a * texture(TEXTURE, UV - vec2(2.0, 0.0) / vec2(size)).a * texture(TEXTURE, UV + vec2(0.0, 2.0) / vec2(size)).a * texture(TEXTURE, UV - vec2(0.0, 2.0) / vec2(size)).a;
-	float rim = 1.0 - inner;
-	COLOR.a *= 1.0 - step(0.55, n) * rim * 0.8;
-	// Rolling spray lifts away from the impact. The outer wisps
-	// shear downwind faster than the dense spray at the base.
-	float drift = TIME * (0.35 + wind_strength * (1.0 - UV.y));
-	float plume = sin(cell.x * 0.24 - drift + sin(cell.y * 0.31 + TIME * 1.9));
-	float billow = smoothstep(-0.65, 0.85, plume + sin(cell.y * 0.18 + TIME * 1.2));
-	// How deep in the cloud this is, 0 at its rim to 1 at its heart: the
-	// painted shape is one flat cream, so the body comes from here. Taken
-	// at three reaches, in whole art pixels, so the steps stay crisp.
-	vec2 px = 1.0 / vec2(size);
-	float core = 0.0;
-	for (int r = 0; r < 3; r++) {
-		float reach = 4.0 + 6.0 * float(r);
-		float ring = 0.0;
-		for (int i = 0; i < 4; i++) {
-			float a = float(i) * 1.5708 + 0.4;
-			ring += texture(TEXTURE, UV + vec2(cos(a), sin(a)) * reach * px).a;
-		}
-		core += ring * 0.25 / 3.0;
+	vec2 p = floor(at);
+	vec2 reach = vec2(textureSize(TEXTURE, 0)) * 0.5 * GROW * vec2(0.48, 0.95) * mix(0.55, 1.0, flow);
+	float lean = 5.0 + wind_strength * 14.0;
+	float d = cloud(p, reach, lean);
+	COLOR = vec4(0.0);
+	if (d > 0.0) {
+		// Lit where the cloud thins just above: the top of a billow.
+		float above = cloud(p + vec2(-1.0, 4.0), reach, lean);
+		float light = clamp(0.5 + (d - above) * 2.4 + 0.22 * p.y / reach.y, 0.0, 1.0);
+		vec3 c = light > 0.72 ? vec3(0.98, 1.0, 1.0) : (light > 0.45 ? vec3(0.86, 0.94, 0.98) : vec3(0.68, 0.83, 0.93));
+		// Thick at heart, thinning in steps to nothing, never an outline.
+		float thick = floor(clamp(d * 2.3, 0.0, 1.0) * 3.0 + fw_bayer(p) * 0.8) / 3.0;
+		COLOR = vec4(fw_unlift(c), min(thick, 1.0) * 0.78) * tint;
 	}
-	// a pixel-art cloud: a few tones, bright where the sun reaches the
-	// billows' tops, bluer and cooler deep in and low down in its own shade
-	float tone = clamp(0.36 + 0.62 * billow - 0.42 * core * (0.4 + UV.y) + 0.2 * (0.5 - UV.y), 0.0, 1.0);
-	tone = floor(tone * 4.0 + 0.5) / 4.0;
-	vec3 shade = vec3(0.58, 0.74, 0.92);
-	vec3 lit = vec3(1.0, 0.995, 0.97);
-	vec3 body = COLOR.rgb * mix(shade, lit, tone);
-	COLOR.rgb = body + sun_light * (0.05 + tone * 0.12);
-	// thin at the rim, dense at the heart, with an ordered dither between so
-	// the cloud fades out in pixels rather than ending on an outline
-	float bayer = fract(dot(mod(cell, vec2(2.0)), vec2(0.5, 0.25)) * 2.0 + 0.125);
-	float body_a = mix(0.35, 1.0, smoothstep(0.15, 0.85, core));
-	COLOR.a *= body_a * mix(0.7, 1.0, billow);
-	if (core < 0.5 && bayer > core * 2.0 + 0.2) {
-		COLOR.a *= 0.4;
-	}
+	NORMAL = vec3(0.0, 0.0, 1.0);
 }

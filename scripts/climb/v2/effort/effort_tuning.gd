@@ -82,6 +82,11 @@ const OVERFLOW_PUMP := 0.008
 const FALL_GAS_PER_M := 0.002
 ## A hard catch (the partner stopping a near ground fall) jolts the arms this much more.
 const HARD_CATCH := 0.04
+## Pump you still carry when you get up off a boulder pad: per fall so far,
+## extra after a high one, and the most it can be.
+const PAD_PUMP := 0.06
+const PAD_PUMP_HIGH := 0.08
+const PAD_PUMP_MAX := 0.35
 
 # ------------------------------------------------------------------ deep pump and bands
 

@@ -747,16 +747,17 @@ static func talk(character: CharacterData, speaker: String, places := PackedStri
 	if not saved.is_empty():
 		return _everyday(saved)
 	var own: Dictionary = {} if id in AWAITING_REVIEW else LINES.get(id, {})
-	var news := Friendship.news_for(id, own.get("news", {}).keys())
-	if not news.is_empty():
-		Friendship.hear_news(id)
-		var text: String = own.news[news.kind] % news.what
-		return _everyday([{"speaker": speaker, "text": text.left(1).to_upper() + text.substr(1)}])
+	var news := Friendship.news_for(id, own.get("news", {}).keys() + Noticed.kinds(id))
+	if not news.is_empty() and not news.kind in Noticed.MINOR:
+		return _news(id, speaker, news, own.news[news.kind] % news.what)
 	# word of something big you did, getting around the park (Echoes)
 	var echo := Echoes.fresh_for(character, places)
 	if not echo.is_empty():
 		Echoes.tell(id, echo)
 		return _everyday([{"speaker": speaker, "text": echo.text}])
+	# then the smaller things (Noticed)
+	if not news.is_empty():
+		return _news(id, speaker, news, Noticed.line(id, news.kind, news.what))
 	# now and then, what you told them in a heart scene
 	var recalled := HeartScenes.later_line(id)
 	if recalled != "":
@@ -775,6 +776,11 @@ static func talk(character: CharacterData, speaker: String, places := PackedStri
 		Friendship.said[id] = text
 		lines.append({"speaker": speaker, "text": text})
 	return _everyday(lines)
+
+
+static func _news(id: String, speaker: String, news: Dictionary, text: String) -> Array[Dictionary]:
+	Friendship.hear_news(id)
+	return _everyday([{"speaker": speaker, "text": text.left(1).to_upper() + text.substr(1)}])
 
 
 ## One line from what fits now for [param character] (see [method choices]),
@@ -837,6 +843,8 @@ static func choices(character: CharacterData, places := PackedStringArray()) -> 
 	for id: String in wearing:
 		if Wardrobe.is_worn(id):
 			out.append([wearing[id], WEIGHTS.wearing])
+	for text in Noticed.wearing(character.id):
+		out.append([text, WEIGHTS.wearing])
 	var at: Dictionary = own.get("places", {})
 	for place: String in places:
 		if at.has(place):

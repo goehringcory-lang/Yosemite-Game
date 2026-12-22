@@ -4,7 +4,7 @@ painted basket-pattern beams, tall windows onto the Valley, stained glass,
 kilim rugs, sconces and doorways."""
 from __future__ import annotations
 
-from kit import BAYER, C, Canvas, down, hash2, math, noise, np, radial, smoothstep, text, text_width, up
+from kit import C, Canvas, down, hash2, lerp, math, noise, np, radial, smoothstep, step, text, text_width, up
 
 # Fabric and material ramps, dark to light.
 RED = ["B1", "A0", "R", "A1"]
@@ -21,42 +21,49 @@ LINEN = ["G3", "G4", "G5", "N"]
 
 # ---------------------------------------------------------------- floors
 
-def planks(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, tones=("B2", "B3", "B2", "B3", "T1")) -> None:
-    """Long polished boards running across the room, 12px wide, with
-    staggered butt joints, grain, the odd knot and a lit top edge."""
-    row_h = 12
+# The Ahwahnee's floors: old oak, waxed for a century, and the dining room's
+# paler sugar pine.
+OAK_FLOOR = [(100, 58, 36), (150, 95, 56), (171, 113, 67), (192, 135, 86)]
+PINE_FLOOR = [(116, 72, 44), (166, 112, 66), (188, 134, 80), (206, 155, 100)]
+
+
+def boards_floor(cv: Canvas, x0: int, y0: int, w: int, h: int, ramp: list, seed: int, row_h: int = 16) -> None:
+    """Wide boards running across the room, calm underfoot so the furniture
+    and the people read against them: each one flat tone close to the next,
+    a soft seam, a lit back edge, staggered butt joints, and on some a long
+    streak of grain or a knot. ramp: seam, shade, board, light."""
+    seam, shade, body, light = ramp
     for r in range((h + row_h - 1) // row_h):
         y = y0 + r * row_h
-        x = x0 - int(hash2(r, 1, seed) * 140)
+        x = x0 - int(hash2(r, 1, seed) * 170)
         k = 0
         while x < x0 + w:
-            ln = 120 + int(hash2(r, k, seed + 1) * 150)
-            base = tones[int(hash2(r, k, seed + 2) * len(tones)) % len(tones)]
+            ln = 150 + int(hash2(r, k, seed + 1) * 190)
+            t = hash2(r, k, seed + 2)
+            tone = lerp(body, shade, 0.55) if t < 0.2 else lerp(body, shade, 0.28) if t < 0.5 else body if t < 0.86 else lerp(body, light, 0.3)
             bx0, bx1 = max(x, x0), min(x + ln, x0 + w)
             if bx1 > bx0:
-                cv.rect(bx0, y, bx1 - bx0, row_h, base)
-                # grain: long thin streaks, darker, a few lighter
-                for g in range(int((bx1 - bx0) / 26)):
-                    gx = bx0 + int(hash2(r * 31 + g, k, seed + 3) * (bx1 - bx0))
-                    gy = y + 2 + int(hash2(r * 17 + g, k, seed + 4) * (row_h - 4))
-                    gl = 6 + int(hash2(g, r * 7 + k, seed + 5) * 22)
-                    cv.hline(gx, gy, min(gl, bx1 - gx), down(base) if g % 3 else up(base))
-                if hash2(r, k, seed + 6) > 0.78:
-                    kx = bx0 + 10 + int(hash2(r, k, seed + 7) * max(1, bx1 - bx0 - 20))
-                    ky = y + 4 + int(hash2(k, r, seed + 8) * 4)
-                    cv.ellipse(kx, ky, 2.5, 1.5, down(base))
-                    cv.px(kx - 1, ky - 1, down(base, 2))
-                    cv.hline(kx - 6, ky - 2, 4, down(base))
-                    cv.hline(kx + 3, ky + 2, 4, down(base))
-                cv.hline(bx0, y + 1, bx1 - bx0, up(base))
-                cv.hline(bx0, y + row_h - 2, bx1 - bx0, down(base))
-                cv.hline(bx0, y, bx1 - bx0, "B0" if base != "T1" else "B1")
+                bw = bx1 - bx0
+                cv.rect(bx0, y, bw, row_h, tone)
+                cv.hline(bx0, y + 1, bw, lerp(tone, light, 0.55))
+                cv.hline(bx0, y + row_h - 1, bw, lerp(tone, shade, 0.8))
+                cv.hline(bx0, y, bw, lerp(seam, shade, 0.45))
+                line = lerp(tone, shade, 0.7)
+                if hash2(r, k, seed + 3) > 0.45:
+                    # one long streak with a shorter one stepped off its end
+                    gx = bx0 + int(hash2(r, k, seed + 4) * bw * 0.6)
+                    gy = y + 5 + int(hash2(k, r, seed + 5) * (row_h - 10))
+                    gl = 20 + int(hash2(k, r, seed + 6) * 34)
+                    cv.hline(gx, gy, min(gl, bx1 - gx), line)
+                    cv.hline(min(gx + gl, bx1), gy + 1, max(0, min(gl // 2, bx1 - gx - gl)), line)
+                if hash2(r, k, seed + 7) > 0.88 and bw > 50:
+                    kx = bx0 + 16 + int(hash2(r, k, seed + 8) * (bw - 32))
+                    ky = y + row_h // 2
+                    cv.ellipse(kx, ky, 4, 2.5, line)
+                    cv.ellipse(kx, ky, 2, 1.2, lerp(seam, shade, 0.5))
                 if x >= x0:
-                    cv.vline(x, y, row_h, "B0")
-                    cv.vline(x + 1, y + 1, row_h - 2, up(base))
-                    # nail heads at the joint
-                    cv.px(x + 4, y + 3, "B1")
-                    cv.px(x + 4, y + row_h - 4, "B1")
+                    cv.vline(x, y, row_h, lerp(seam, shade, 0.45))
+                    cv.vline(x + 1, y + 1, row_h - 2, lerp(tone, light, 0.55))
             x += ln
             k += 1
 
@@ -69,19 +76,15 @@ def tiles(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, a="T1", b="B3
             t = a if ((tx // size + ty // size) % 2 == 0) else b
             x, y = x0 + tx, y0 + ty
             cv.rect(x, y, size, size, t)
-            n = noise(size, size, 11, seed + tx * 7 + ty * 13)
-            yy, xx = np.mgrid[0:size, 0:size]
-            fleck = np.array([[hash2(x + i, y + j, seed) for i in range(size)] for j in range(size)])
-            d = np.where(n > 0.8, 0.35, np.where(n < 0.18, -0.35, 0.0)) + np.where(fleck > 0.985, -1.0, 0.0)
-            # a soft polish across each tile, brightest at its upper left
-            d += 0.3 * (1 - (xx + yy) / (2 * size))
-            cv.tone(d, x=x, y=y)
-            cv.hline(x + 1, y + 1, size - 2, up(t))
-            cv.vline(x + 1, y + 1, size - 2, up(t))
-            cv.hline(x + 1, y + size - 2, size - 2, down(t))
-            cv.vline(x + size - 2, y + 1, size - 2, down(t))
-            cv.hline(x, y, size, grout)
-            cv.vline(x, y, size, grout)
+            # each tile one flat tone, a shade off the next
+            cv.tone(np.full((size, size), (hash2(tx // size, ty // size, seed) - 0.5) * 0.7, np.float32), x=x, y=y)
+            lit, dim = step(t, 0.5), step(t, -0.5)
+            cv.hline(x + 1, y + 1, size - 2, lit)
+            cv.vline(x + 1, y + 1, size - 2, lit)
+            cv.hline(x + 1, y + size - 1, size - 1, dim)
+            cv.vline(x + size - 1, y + 1, size - 1, dim)
+            cv.hline(x, y, size, lerp(t, grout, 0.6))
+            cv.vline(x, y, size, lerp(t, grout, 0.6))
     if dots:
         for ty in range(0, h + 1, size):
             for tx in range(0, w + 1, size):
@@ -115,16 +118,13 @@ def _diamond(cv: Canvas, cx: int, cy: int, r: int, outer, inner) -> None:
 
 
 def carpet(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, base="B1", motif="B2", border="O1") -> None:
-    """Wall-to-wall wool carpet: a tight woven texture, a quiet lattice of
-    small diamonds and a border inside the walls."""
+    """Wall-to-wall wool carpet: one deep color, a quiet lattice of small
+    diamonds and a border inside the walls."""
     cv.rect(x0, y0, w, h, base)
-    n = noise(h, w, 3, seed)
-    yy, xx = np.mgrid[0:h, 0:w]
-    weave = ((xx + yy) % 4 == 0) & (n > 0.45)
-    cv.tone(np.where(weave, 0.4, 0.0), x=x0, y=y0)
-    for j in range(y0 + 24, y0 + h - 16, 24):
-        for i in range(x0 + 24 + (12 if (j // 24) % 2 else 0), x0 + w - 16, 24):
-            _diamond(cv, i, j, 2, motif, motif)
+    figure = lerp(base, motif, 0.5)
+    for r, j in enumerate(range(y0 + 32, y0 + h - 20, 24)):
+        for i in range(x0 + 48 + (24 if r % 2 else 0), x0 + w - 32, 48):
+            _diamond(cv, i, j, 3, figure, base)
     m = 14
     cv.frame(x0 + m, y0 + m, w - 2 * m, h - 2 * m, border)
     cv.frame(x0 + m + 3, y0 + m + 3, w - 2 * m - 6, h - 2 * m - 6, motif)
@@ -134,7 +134,7 @@ def carpet(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, base="B1", m
 
 def granite(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, course: int = 16, light: float = 0.0) -> None:
     """Cut granite in courses: blocks of uneven length, a lit top-left edge, a
-    shaded bottom-right, dark mortar and speckled grain."""
+    shaded bottom-right, dark mortar and the odd chisel mark."""
     cv.rect(x0, y0, w, h, "G1")
     r = 0
     y = y0
@@ -149,11 +149,10 @@ def granite(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, course: int
             by1 = min(y + ch, y0 + h)
             if bx1 > bx0 and by1 > y + 1:
                 cv.rect(bx0, y + 1, bx1 - bx0, by1 - y - 1, t)
-                # speckle
-                for s in range(int((bx1 - bx0) * (by1 - y) / 14)):
-                    sx = bx0 + int(hash2(s, k * 13 + r, seed + 2) * (bx1 - bx0))
-                    sy = y + 1 + int(hash2(k * 7 + r, s, seed + 3) * max(1, by1 - y - 1))
-                    cv.px(sx, sy, down(t) if s % 3 else up(t))
+                # the odd chisel mark
+                if hash2(r, k, seed + 2) > 0.6 and bx1 - bx0 > 16:
+                    sx = bx0 + 4 + int(hash2(k, r, seed + 3) * (bx1 - bx0 - 14))
+                    cv.hline(sx, y + ch // 2, 6, lerp(t, down(t), 0.6))
                 cv.hline(bx0, y + 1, bx1 - bx0, up(t))
                 if x + 1 >= x0:
                     cv.vline(x + 1, y + 1, by1 - y - 1, up(t))
@@ -172,12 +171,9 @@ def board_formed(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, base="
     """Concrete cast in board forms and stained to look like redwood, as the
     hotel was built: faint vertical board lines and tie holes."""
     cv.rect(x0, y0, w, h, base)
-    n = noise(h, w, 24, seed)
-    cv.tone(np.where(n > 0.78, 0.3, np.where(n < 0.2, -0.3, 0.0)), x=x0, y=y0)
     for i, bx in enumerate(range(x0 + 5, x0 + w, 9)):
         d = np.zeros((h, 2), np.float32)
-        d[:, 0] = -0.5 if hash2(bx, 0, seed) > 0.3 else -0.8
-        d[:, 1] = 0.25
+        d[:, 0] = -0.67
         cv.tone(d, x=bx, y=y0)
         # one board in a few a shade off, as the forms took the stain
         if hash2(i, 5, seed) > 0.8:
@@ -189,10 +185,8 @@ def board_formed(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, base="
 
 
 def plaster(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int, base="T3") -> None:
-    """Warm troweled plaster: soft mottling a step either way."""
-    cv.rect(x0, y0, w, h, base)
-    n = noise(h, w, 20, seed) * 0.75 + noise(h, w, 5, seed + 1) * 0.25
-    cv.tone(np.where(n < 0.22, -0.3, 0.0), x=x0, y=y0)
+    """Warm troweled plaster, one calm cream."""
+    cv.mix(x0, y0, w, h, base, "N", 0.3)
 
 
 def timber(cv: Canvas, x: int, y: int, w: int, h: int, seed: int = 1, vertical: bool = True) -> None:
@@ -201,7 +195,7 @@ def timber(cv: Canvas, x: int, y: int, w: int, h: int, seed: int = 1, vertical: 
     if vertical:
         for gx in range(x + 2, x + w - 1, 3):
             for gy in range(y, y + h, 1):
-                if hash2(gx, gy // 7, seed) > 0.72:
+                if hash2(gx, gy // 14, seed) > 0.84:
                     cv.px(gx, gy, "B2")
         cv.vline(x, y, h, "B0")
         cv.vline(x + 1, y, h, "B2")
@@ -210,7 +204,7 @@ def timber(cv: Canvas, x: int, y: int, w: int, h: int, seed: int = 1, vertical: 
     else:
         for gy in range(y + 2, y + h - 1, 2):
             for gx in range(x, x + w):
-                if hash2(gx // 9, gy, seed) > 0.7:
+                if hash2(gx // 16, gy, seed) > 0.84:
                     cv.px(gx, gy, "B2")
         cv.hline(x, y, w, "B2")
         cv.hline(x, y + 1, w, "B3")
@@ -293,7 +287,7 @@ def view_color(gx: float, v: float, view: str, xx: int, yy: int, wx: float = 0.0
     the top of the glass; wx, ww the window's middle and width). Hazy
     granite walls under a pale sky, Half Dome in the dome windows, then the
     forest and the meadow."""
-    b = BAYER[yy & 3, xx & 3]
+    b = 0.5
     sky = ["W5", "W5", "W4", "W4", "W3"]
     s = sky[min(4, int(v * 5 + b * 0.9))]
     # a few soft clouds
@@ -318,11 +312,15 @@ def view_color(gx: float, v: float, view: str, xx: int, yy: int, wx: float = 0.0
         trees = 0.26 + 0.25 * hash2(int(gx) // 13, 2, 5) - max(0, 6 - abs(int(gx) % 13 - 6)) * 0.03
     if v >= trees:
         if view == "meadow" and v > 0.86:
-            return ["M1", "M2", "M2", "M3"][int(hash2(int(gx) // 2, yy // 2, 9) * 4)]
+            return "M2" if v < 0.92 else "M1"
         if v > 0.93:
-            return "M1" if hash2(int(gx) // 3, yy, 4) > 0.4 else "M0"
-        lit = (int(gx) % 11) < 5
-        return ["P1", "P2", "P3"][min(2, int(hash2(int(gx) // 2, yy // 3, 6) * 1.8) + (1 if lit else 0))]
+            return "M1" if v < 0.96 else "M0"
+        # each tree a lit side and a shaded one, the wood darker lower down
+        step = 13 if view == "forest" else 11
+        lit = (int(gx) % step) < step // 2
+        if v > trees + 0.16:
+            return "P2" if lit and hash2(int(gx) // step, yy // 8, 6) > 0.45 else "P1"
+        return "P3" if lit else "P2"
     if v >= near:
         depth = (v - near) / max(0.05, trees - near)
         slope = math.sin(gx * 0.012 + 2.1) * 0.09 + math.sin(gx * 0.047) * 0.04
@@ -336,7 +334,7 @@ def view_color(gx: float, v: float, view: str, xx: int, yy: int, wx: float = 0.0
         if v - near < 0.012:
             return "G5"
         # streaks down the face: water stains and joints
-        if hash2(int(gx) // 3, int(v * 40), 7) > 0.86:
+        if hash2(int(gx) // 4, 1, 7) > 0.78 and depth > 0.2:
             face = down(face)
         return face if b > depth * 0.7 else down(face)
     if v >= far:
@@ -424,17 +422,17 @@ def window_shaft(delta: np.ndarray, x: int, w: int, y_floor: int, length: int, s
 
 def rug(cv: Canvas, x: int, y: int, w: int, h: int, field: list[str], accent: list[str], seed: int, style: str = "kilim") -> None:
     """A wool rug in the hotel's manner: a fringed kilim with stepped
-    medallions on a field, layered borders and a woven texture."""
+    medallions on a field, layered borders and bands of faded dye."""
     # fringe on the short ends
     for fy in range(y + 2, y + h - 2, 2):
         cv.hline(x - 5, fy, 5, "G5" if fy % 4 else "T3")
         cv.hline(x + w, fy, 5, "G5" if fy % 4 else "T3")
     f0, f1, f2, f3 = field
     cv.rect(x, y, w, h, f1)
-    # weave texture
-    yy, xx = np.mgrid[0:h, 0:w]
-    n = noise(h, w, 5, seed)
-    cv.tone(np.where(((xx // 2 + yy) % 3 == 0) & (n > 0.5), -0.45, 0.0) + np.where(n < 0.22, -0.5, 0.0), x=x, y=y)
+    # the weave: faint bands across it, as the dye lots ran
+    for by in range(0, h, 12):
+        if hash2(by, 1, seed) > 0.6:
+            cv.tone(np.full((min(12, h - by), w), -0.34, np.float32), x=x, y=y + by)
     # borders
     cv.frame(x, y, w, h, f0)
     cv.rect(x + 2, y + 2, w - 4, 8, accent[0])

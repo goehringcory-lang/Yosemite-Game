@@ -1,26 +1,19 @@
-"""Real elevation for the cliff paintings: USGS 3D Elevation Program (3DEP)
-heights, fetched once from the National Map's elevation service and cached in
-tools/art32/walls32/cache/ (git-ignored), in UTM zone 11N metres.
+"""Real elevation for the cliff paintings: the USGS's lidar heights of the
+park, read from its public bucket and cached in tools/vistas/cache/
+(git-ignored), in UTM zone 11N metres.
 
 Yosemite's 3DEP data is lidar, a metre or two per sample, enough to show
 El Capitan's prow, the Royal Arches and every buttress and gully.
 """
 from __future__ import annotations
 
-import hashlib
 import math
 import os
-import time
-import urllib.request
-import warnings
+import sys
 
 import numpy as np
-from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, "cache")
-SERVICE = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
-UTM11 = 26911  # NAD83 / UTM zone 11N
 
 
 def utm(lat: float, lon: float) -> tuple[float, float]:
@@ -84,57 +77,22 @@ class DEM:
 
 
 def fetch(e0: float, n0: float, e1: float, n1: float, res: float = 2.0) -> DEM:
-    """The 3DEP heights over a UTM box (west, south, east, north), at
-    [param res] metres per cell, from the cache or the service."""
-    os.makedirs(CACHE, exist_ok=True)
-    w = int(round((e1 - e0) / res))
-    h = int(round((n1 - n0) / res))
-    key = hashlib.sha1(f"{e0:.1f},{n0:.1f},{e1:.1f},{n1:.1f},{res}".encode()).hexdigest()[:16]
-    path = os.path.join(CACHE, f"dem_{key}.tif")
-    if not os.path.exists(path):
-        # the service hands out at most about 4000 cells a side: fetch in tiles
-        tile = 2000
-        z = np.zeros((h, w), np.float32)
-        for ty in range(0, h, tile):
-            for tx in range(0, w, tile):
-                tw, th = min(tile, w - tx), min(tile, h - ty)
-                be0 = e0 + tx * res
-                bn1 = n1 - ty * res
-                url = (f"{SERVICE}?bbox={be0},{bn1 - th * res},{be0 + tw * res},{bn1}&bboxSR={UTM11}&imageSR={UTM11}"
-                       f"&size={tw},{th}&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image")
-                for attempt in range(5):
-                    try:
-                        with urllib.request.urlopen(url, timeout=120) as resp:
-                            blob = resp.read()
-                        break
-                    except OSError:
-                        if attempt == 4:
-                            raise
-                        time.sleep(2 ** attempt)
-                part_path = path + ".part"
-                with open(part_path, "wb") as f:
-                    f.write(blob)
-                z[ty:ty + th, tx:tx + tw] = np.array(Image.open(part_path), dtype=np.float32)
-                os.remove(part_path)
-        Image.fromarray(z, "F").save(path)
-    z = np.array(Image.open(path), dtype=np.float32)
-    return DEM(fill_gaps(z), e0, n1, res)
-
-
-def fill_gaps(z: np.ndarray) -> np.ndarray:
-    """The service now and then hands back a few cells of no-data (huge or
-    zero values): fill each from the good cells round it."""
-    bad = ~np.isfinite(z) | (z < -100.0) | (z > 5000.0) | (np.abs(z) < 1.0)
-    if not bad.any():
-        return z
-    z = np.where(bad, np.nan, z).astype(np.float32)
-    for _ in range(64):
-        if not np.isnan(z).any():
-            break
-        p = np.pad(z, 1, mode="edge")
-        nb = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            mean = np.nanmean(nb, axis=0)
-        z = np.where(np.isnan(z), mean, z)
-    return np.nan_to_num(z, nan=float(np.nanmedian(z))).astype(np.float32)
+    """The survey's heights over a UTM box (west, south, east, north), at
+    [param res] metres per cell. They come from the USGS's public bucket, by
+    way of the vista painter's reader (tools/vistas/geo.py, which caches them);
+    ground the lidar didn't cover is filled from the coarser terrain tiles."""
+    vistas = os.path.join(HERE, "..", "..", "vistas")
+    if vistas not in sys.path:
+        sys.path.append(vistas)
+    import geo
+    res = int(round(res))
+    x0, y0, x1, y1 = (int(math.floor(v / res) * res) for v in (e0, n0, e1, n1))
+    z = geo.lidar(x0, y0, x1, y1, res)
+    gaps = ~np.isfinite(z) | (z < 100.0)
+    if gaps.any():
+        far = geo.far()
+        rows, cols = np.nonzero(gaps)
+        coarse = DEM(far, geo.FAR[0], geo.FAR[3], geo.FAR_RES)
+        z = z.copy()
+        z[rows, cols] = coarse.sample(x0 + (cols + 0.5) * res, y1 - (rows + 0.5) * res)
+    return DEM(z, x0, y1, res)

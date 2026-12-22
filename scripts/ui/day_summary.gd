@@ -68,6 +68,7 @@ func _build(log: DayLog) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	_panel = PanelContainer.new()
+	UiInk.on_paper(_panel)
 	_panel.custom_minimum_size = Vector2(_page_width(), 0)
 	center.add_child(_panel)
 	_column = VBoxContainer.new()
@@ -86,7 +87,7 @@ func _build(log: DayLog) -> void:
 	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ornament.draw.connect(func() -> void:
 		var mid := floorf(ornament.size.x / 2.0)
-		var rule_col := Color(0.84, 0.66, 0.34, 0.65)
+		var rule_col := UiInk.RULE
 		ornament.draw_rect(Rect2(12, 3, mid - 20, 1), rule_col)
 		ornament.draw_rect(Rect2(mid + 8, 3, ornament.size.x - mid - 20, 1), rule_col)
 		ornament.draw_colored_polygon(PackedVector2Array([Vector2(mid, 0), Vector2(mid + 3, 3), Vector2(mid, 6), Vector2(mid - 3, 3)]), HEADING))
@@ -138,7 +139,7 @@ func _open_page() -> void:
 	MenuInput.pop_in(_panel, false)
 
 
-func _label(text: String, color := Color.WHITE) -> Label:
+func _label(text: String, color := UiInk.TEXT) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", color)
