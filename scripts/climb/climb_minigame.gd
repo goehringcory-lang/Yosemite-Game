@@ -16,7 +16,13 @@ extends CanvasLayer
 ## Some cruxes are longer games with rules of their own (ClimbCheck): the King
 ## Swing, a layback up a flake; and on a big wall an aid move means nailing
 ## a pin (NailCheck), and each belay hauling the bag (HaulCheck). They play
-## in the crux phase too, drawn by ClimbCheckHud.
+## in the crux phase too. Moves are played on the wall with the climber's own
+## body (ClimbCruxStage); work with gear has a panel (ClimbCheckHud).
+##
+## The wall is alive (WallMoments): stones, gusts, loose holds, and company
+## in the cracks. Hold Down to tuck in. When you come off you get one chance a
+## pitch to hang on (SaveCheck), and Shift + an arrow throws for a hold two
+## rows up (ThrowCheck).
 ##
 ## Controls: arrows climb (up = straight up, left/right = up-left/up-right).
 ## A move is a reach (ClimbReach): hold the arrow and the hand goes for the
@@ -26,11 +32,13 @@ extends CanvasLayer
 ## or a plain press;
 ## use tool = clip a bolt or place a cam; interact = eat (at a belay ledge),
 ## shake out (on a jug, when pumped) or chalk up (on the wall); Shift + an arrow = aid a hard move or jug a fixed
-## rope (when you have the gear); cancel = retreat (asks first).
+## rope (when you have the gear), or throw; Down = tuck in, or read the line;
+## cancel = retreat (asks first).
 
 ## Emitted when the player leaves the screen after topping out or retreating.
 signal finished(success: bool, minutes: int)
 
+const Stage := preload("res://scripts/climb/art/climb_crux_stage.gd")
 const L := preload("res://scripts/climb/art/climb_layout.gd")
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 
@@ -39,6 +47,8 @@ enum Phase { INTRO, CLIMB, CRUX, NIGHT, PAUSE, RESULT }
 const SCREEN := Vector2(480, 270)
 ## A crux check ignores input for this long when it starts.
 const CRUX_GRACE := 0.35
+## ...but a slip gives you no such time.
+const SAVE_GRACE := 0.12
 ## On a swing (SwingCheck) the climber hangs this far below the pivot.
 const SWING_RADIUS := 60.0
 ## A haul bag starts this far below where it hangs from the anchor.
@@ -168,6 +178,21 @@ var _grab_age := 99.0
 var _grab_at := Vector2.ZERO
 var _reach_action := ""
 var _reach_taught := false
+## What the wall is doing around you (stones, gusts, company).
+var moments := WallMoments.new()
+## Down is held with something on its way: you're tucked in against the rock.
+var tucked := false
+## How far the crux being played has moved your body (ClimbCruxStage.body).
+var _stage_off := Vector2.ZERO
+## Seconds since a throw landed (the feet swing back in), and its way.
+var _land_age := 99.0
+var _land_side := 0
+## The way a leap in the air is going, or 0 straight up.
+var _leap_side := 0
+var _leapt := false
+var _knock := 0.0
+var _heart_wait := 0.0
+var _breath_wait := 1.0
 const FLOW_EASE := 5
 const FLOW_CRUX_WINDOW := 0.02
 ## A beat's pause on a perfect crux: the climber and the sparks hold still.
@@ -216,6 +241,7 @@ func setup(p_route: RouteData, seed := -1) -> void:
 	state = ClimbState.new(route, Gear.carried("cam"), seed, _kit)
 	state.smearing = Wardrobe.perk("smear")
 	state.interactive = true
+	state.live = true
 	# Your real rack, size by size, and any booty still stuck on this route.
 	state.set_rack(ClimbRack.from_gear())
 	state.set_booty(WallBooty.waiting(route.id))
@@ -271,6 +297,7 @@ func skip_intro() -> void:
 		_phase = Phase.CLIMB
 		_banner_age = 0.0
 		_pitch_age = 0.0
+		_plan_moments()
 		_speak("start")
 		var note := state.crack_note()
 		if note != "":
@@ -301,10 +328,17 @@ func _process(delta: float) -> void:
 	if _move_t < 1.0:
 		_move_t = minf(_move_t + anim_delta / _move_dur, 1.0)
 		_shown = _move_at(_move_t)
+		if _move_t >= 1.0 and _move_kind == "leap":
+			_land()
 	else:
 		_shown = Vector2(state.col, state.row)
 	_ease_lift(anim_delta)
+	_land_age += anim_delta
+	_knock = maxf(_knock - delta * 4.0, 0.0)
+	_ease_stage(anim_delta)
 	_replay_buffer(delta)
+	_update_moments(anim_delta)
+	_body_sounds(delta)
 	_update_look(delta)
 	_pitch_age += delta
 	_height_mark_age += delta
@@ -368,6 +402,12 @@ func _input(event: InputEvent) -> void:
 			and not event.is_echo() and _let_go(event, _reach_action):
 		get_viewport().set_input_as_handled()
 		_grab()
+		return
+	# Letting go is the leap on a throw: the arrow that started it.
+	if _phase == Phase.CRUX and _crux.get("kind", "") == "throw" and Settings.climb_moves == Settings.ClimbMoves.REACH \
+			and not event.is_echo() and _let_go(event, _reach_action):
+		get_viewport().set_input_as_handled()
+		_leap_now()
 		return
 	# Letting go is the move on a dyno, so its release gets through too.
 	if _phase == Phase.CRUX and _crux.get("holding", false) and not event.is_echo():
@@ -459,8 +499,11 @@ func _climb_input(event: InputEvent, buffered_dx := 99) -> void:
 			state.jug(dx)
 		elif assist and state.can_aid(dx):
 			state.aid_step(dx)
+		elif assist and state.can_throw(dx):
+			_reach_action = {-1: "move_left", 0: "move_up", 1: "move_right"}[dx]
+			state.start_throw(dx)
 		elif assist:
-			state.message = "%s aids a hard move (aiders) or jugs a fixed rope (ascenders), if you have them and it's there." % _button("Shift + an arrow", "Y + the stick")
+			state.message = "Nothing to throw for that way. %s leaps to a hold two rows up." % _button("Shift + an arrow", "Y + the stick")
 			_toast(state.message)
 		else:
 			state.move(dx)
@@ -516,6 +559,7 @@ func _grab() -> void:
 	if clean:
 		move_flow += 1
 		best_move_flow = maxi(best_move_flow, move_flow)
+		_flow_note()
 	else:
 		move_flow = 0
 	# A flow of clean moves carries into the next crux.
@@ -589,6 +633,7 @@ func _after_action(before: Vector3i) -> void:
 		# Where every hand and foot is now, on the rock, before the body moves
 		# (_pinned_limbs keeps them there until each one moves).
 		_limb_start = _limbs_on_wall()
+		var before_shown := _shown - Vector2(0, _stage_off.y / L.ROW_H)
 		# A reach has already pulled the body up toward the hold: the move
 		# carries on from there instead of starting over.
 		_from = _shown + _lift_cells()
@@ -598,8 +643,12 @@ func _after_action(before: Vector3i) -> void:
 		# away (the banner's last 0.25 s) instead of leaving it over the wall.
 		if _banner_age > 0.8 and _banner_age < BANNER_LEAVE:
 			_banner_age = BANNER_LEAVE
-		_move_kind = "fall" if _fell else "move"
+		_move_kind = "fall" if _fell else ("leap" if _leapt else "move")
 		_move_dur = MOVE_TIME
+		if _leapt and not _fell:
+			_from = before_shown
+			_move_dur = LEAP_TIME
+			_leap_side = signi(state.col - before.x)
 		if _fell:
 			_start_fall()
 		_reach = state.col - before.x if before.y < state.row else 0
@@ -610,13 +659,22 @@ func _after_action(before: Vector3i) -> void:
 			_pose_mode = "fall"
 		else:
 			_pose_mode = "wall"
-			Sound.play("climb_move", -2.0, 0.08)
+			if _leapt:
+				Sound.play("climb2_whoosh", -8.0, 0.05, 1.25)
+				_fx.dust(_torso() + Vector2(0, 22), _dust_color(), 7)
+			else:
+				Sound.play("climb_move", -2.0, 0.08)
 			if state.style() == "slab" or state.style() == "dike":
 				_fx.dust(_torso() + Vector2(0, 22), _dust_color(), 3)
 	elif _fell:
 		# Caught where you are (a top rope): the weight still lands.
 		_catch(0.0)
+	var climbed := not _fell and before.z == state.pitch and state.row > before.y
 	_fell = false
+	_leapt = false
+	if climbed and _phase == Phase.CLIMB:
+		moments.arrive(state)
+		_moment_events()
 	if state.message != "" and _toast_text != state.message:
 		_toast(state.message)
 	if not state.pending.is_empty() and _phase == Phase.CLIMB:
@@ -686,6 +744,13 @@ var _fall_stretch := 0.0
 var _caught := true
 
 
+## A throw's time in the air, and how far over the hold the body rises (rows)
+## before it settles onto it.
+const LEAP_TIME := 0.42
+const LEAP_OVER := 0.3
+const LAND_SWING := 0.7
+
+
 func _ease_out(t: float) -> float:
 	var u := 1.0 - clampf(t, 0.0, 1.0)
 	return 1.0 - u * u * u
@@ -701,6 +766,9 @@ func _move_at(t: float) -> Vector2:
 	var to := Vector2(state.col, state.row)
 	if _move_kind == "fall":
 		return _fall_at(t * _move_dur)
+	if _move_kind == "leap":
+		var u := clampf(t, 0.0, 1.0)
+		return Vector2(lerpf(_from.x, to.x, _smooth(u)), lerpf(_from.y, to.y, _ease_out(u * 0.85) / _ease_out(0.85)) + sin(u * PI) * LEAP_OVER)
 	# Up most of the way in the first two-thirds: a pull, then the settle.
 	return _from.lerp(to, _ease_out(t / 0.7))
 
@@ -857,6 +925,8 @@ func _new_pitch() -> void:
 	_look = 0.0
 	_scout_t = -1.0
 	_pose_mode = "wall"
+	_stage_off = Vector2.ZERO
+	_plan_moments()
 
 
 ## Eases the view up the pitch and back: on its own the first time, and
@@ -884,8 +954,9 @@ func _update_look(delta: float) -> void:
 ## True while the player holds Down to read the pitch above.
 func reading_line() -> bool:
 	# (While reaching for a hold, Down brings the hand back instead.)
+	# (With stones or a gust on the way, it tucks you in.)
 	return _phase == Phase.CLIMB and state.status == ClimbState.Status.CLIMBING and not route.boulder \
-		and reaching == null and Input.is_action_pressed("move_down")
+		and not moments.is_danger() and reaching == null and Input.is_action_pressed("move_down")
 
 
 ## The row the view centres on when looking up the pitch: the anchor near
@@ -989,6 +1060,34 @@ func _events() -> void:
 				_fx.chalk(_torso() + Vector2(0, 2), 16)
 				_act_t = 0.0
 				_act_kind = "chalk"
+			"save_start":
+				# The feet cut loose: a scrape, a jolt, and one hand left on.
+				Sound.play("climb2_skate", -2.0, 0.05)
+				Rumble.play("miss")
+				_shake = maxf(_shake, 4.0)
+				_hitstop = maxf(_hitstop, HITSTOP)
+				_fx.dust(_torso() + Vector2(0, 20), _dust_color(), 10)
+				_crux_result_age = 99.0 # nothing over the arrows
+				move_flow = 0
+				state.flow_window = 0.0
+			"saved":
+				Sound.play("climb2_slap", 0.0, 0.03)
+				Rumble.play("crux")
+				_stamp("save_" + String(e.result))
+				_fx.chalk(_torso() + Vector2(0, -18), 14)
+				_hitstop = maxf(_hitstop, HITSTOP)
+				_speak("save")
+			"throw_start":
+				Sound.play("climb2_breath", -8.0)
+			"throw":
+				if e.result != "slip":
+					_leapt = true
+					_stamp("throw_" + String(e.result), -LEAP_TIME)
+					if e.result == "perfect":
+						_speak("throw")
+				else:
+					_shake = maxf(_shake, 2.0)
+					Sound.play("climb2_whoosh", -10.0, 0.05, 1.4)
 			"eat":
 				Sound.play("climb_eat")
 				_act_t = 0.0
@@ -1080,6 +1179,186 @@ func _events() -> void:
 				_result_delay = 0.9
 
 
+## Stamps [param what] (ClimbHud.RESULT_TEXT) over the climber, after a wait
+## when [param age] is below 0.
+func _stamp(what: String, age := 0.0) -> void:
+	_crux_result = what
+	_crux_result_age = age
+
+
+# ---------------------------------------------------------------- the wall's moments
+
+func _plan_moments() -> void:
+	var seed := _seed if _seed >= 0 else randi() % 100000
+	moments.plan_pitch(state, seed, GameClock.season, bool(_pal.get("night", false)))
+
+
+## Runs whatever the wall is up to, while you're free to answer it: not in a
+## crux, a card, or the look up the first pitch.
+func _update_moments(delta: float) -> void:
+	var free := _phase == Phase.CLIMB and state.status == ClimbState.Status.CLIMBING and _scout_t < 0.0
+	tucked = free and moments.is_danger() and reaching == null and _move_t >= 1.0 and Input.is_action_pressed("move_down")
+	if not free or moments.active.is_empty():
+		return
+	var before := Vector3i(state.col, state.row, state.pitch)
+	moments.step(delta, tucked, _shown.x, state, Settings.climb_moves == Settings.ClimbMoves.SIMPLE)
+	_moment_events()
+	if not state.events.is_empty() or not state.pending.is_empty():
+		reaching = null
+		_after_action(before)
+
+
+## Hears and shows what the moments reported.
+func _moment_events() -> void:
+	for e in moments.take_events():
+		match String(e.type):
+			"warn":
+				match String(e.kind):
+					"rock":
+						_speak("rock")
+						Sound.play("climb_pin", -14.0, 0.1, 0.45)
+					"gust":
+						Sound.play("slack_gust", -5.0, 0.05)
+					"loose":
+						Sound.play("climb2_jam", -4.0, 0.05, 0.6)
+						_shake = maxf(_shake, 1.0)
+					"swifts":
+						Sound.play("call_swift", -3.0)
+						_shake = maxf(_shake, 1.0)
+						if FieldLog.spot("white_throated_swift", true):
+							_toast("White-throated swifts! They nest in these cracks. It's in your Wildlife journal.")
+					"frog":
+						Sound.play("call_frogs", -12.0, 0.05, 1.15)
+			"dodged":
+				move_flow += 1
+				best_move_flow = maxi(best_move_flow, move_flow)
+				_stamp("dodge")
+				_rocks_land(_screen(_shown.y, _shown.x).x - (30.0 if _shown.x > 2.0 else -30.0))
+				Sound.play("climb_crux", -8.0, 0.0, 1.2)
+			"tucked":
+				if e.kind == "rock":
+					_rocks_land(_torso().x)
+			"hit":
+				_knock = 1.0
+				Rumble.play("miss")
+				_stamina_flash = 1.0
+				move_flow = 0
+				state.flow_window = 0.0
+				if e.kind == "rock":
+					_stamp("slip_hit")
+					_shake = maxf(_shake, 6.0)
+					_rocks_land(_torso().x)
+					Sound.play("climb_fall", -6.0, 0.05, 1.3)
+					state.message = "A stone clips you (-%d). Hold %s to tuck in, or climb out of its way." % [WallMoments.ROCK_COST, _button("Down", "the stick down")]
+				else:
+					_shake = maxf(_shake, 2.0)
+					state.message = "The gust drags at you (-%d). Hold %s to tuck in." % [WallMoments.GUST_COST, _button("Down", "the stick down")]
+				_toast(state.message)
+			"broke":
+				var at := _screen(state.row, state.col)
+				Sound.play("climb2_pop", 0.0, 0.05, 0.7)
+				_shake = maxf(_shake, 4.0)
+				for i in 7:
+					_fx.spawn(at + Vector2(randf_range(-5, 5), 0), Vector2(randf_range(-35, 35), randf_range(-30, 10)), 1.1, ClimbMomentsArt.STONE, 2 + i % 2, 320.0)
+				_fx.dust(at, _dust_color(), 10)
+			"off_loose":
+				Sound.play("climb2_pop", -12.0, 0.05, 0.9)
+			"startled", "friend":
+				var frog: bool = e.kind == "frog"
+				var at := _screen(float(e.row), float(e.col))
+				if frog:
+					Sound.play("call_frogs", -6.0 if e.type == "friend" else -9.0, 0.05, 1.0 if e.type == "friend" else 1.4)
+				# Away they go, over the edge of the hold.
+				if e.type == "startled":
+					for i in 5:
+						_fx.spawn(at, Vector2(40.0 + i * 6.0, -60.0), 0.7, ClimbMomentsArt.FROG_COLORS.G if frog else ClimbMomentsArt.LIZARD_COLORS.B, 1, 220.0)
+				var id := "sierran_treefrog" if frog else "western_fence_lizard"
+				var name := "treefrog" if frog else "fence lizard"
+				var first: bool = FieldLog.spot(id, true)
+				var line := "The %s settles back into its crack and watches you go. Your arms feel lighter." % name if frog else "The fence lizard does a push-up at you as you climb by. Your arms feel lighter."
+				if e.type == "startled":
+					line = "Your hand lands on a %s. It's off, and so nearly are you (-%d)." % [name, WallMoments.STARTLE_COST]
+				_toast(line + (" It's in your Wildlife journal." if first else ""))
+				state.message = _toast_text
+
+
+## Stones hit the wall at [param x] and go on down past you.
+func _rocks_land(x: float) -> void:
+	var y := _torso().y - 14.0
+	Sound.play("climb_pin", -8.0, 0.1, 0.5)
+	_shake = maxf(_shake, 2.5)
+	for i in 9:
+		_fx.spawn(Vector2(x + randf_range(-9, 9), y), Vector2(randf_range(-60, 60), randf_range(-70, 0)), 1.2, ClimbMomentsArt.STONE if i % 2 else ClimbMomentsArt.STONE_LIT, 1 + i % 3, 380.0)
+	_fx.dust(Vector2(x, y), _dust_color(), 8)
+
+
+## The notes a flow of clean moves climbs through, one a move, up a scale
+## that can't sound wrong (a major pentatonic), and the gold dust that rises
+## off you once it's running.
+const FLOW_NOTES := [1.0, 1.125, 1.25, 1.5, 1.667, 2.0]
+
+
+func _flow_note() -> void:
+	if move_flow < 2:
+		return
+	var n := mini(move_flow - 2, FLOW_NOTES.size() - 1)
+	Sound.play("climb_crux", -19.0 + minf(move_flow, 6.0), 0.0, 0.75 * float(FLOW_NOTES[n]))
+	if move_flow >= FLOW_EASE:
+		for i in 6:
+			_fx.spawn(_torso() + Vector2(randf_range(-9, 9), randf_range(-14, 18)), Vector2(randf_range(-8, 8), randf_range(-34, -14)), randf_range(0.5, 0.9), Color(UI.GOLD, 0.9), 1, -10.0)
+
+
+## Your heart when there's little left in you or it's a long way down to the
+## last piece, and your breath when the pump is on.
+func _body_sounds(delta: float) -> void:
+	if _phase not in [Phase.CLIMB, Phase.CRUX] or state.status != ClimbState.Status.CLIMBING:
+		return
+	var far := not route.boulder and not route.top_rope and state.runout() >= ClimbState.DANGEROUS_RUNOUT - 1
+	_heart_wait -= delta
+	if _heart_wait <= 0.0 and (state.stamina <= 22 or far or _crux.get("kind", "") == "save"):
+		_heart_wait = 0.5 if _crux.get("kind", "") == "save" else (0.75 if state.stamina <= 12 else 1.0)
+		Sound.play("climb2_heartbeat", -9.0, 0.02)
+	_breath_wait -= delta
+	if _breath_wait <= 0.0 and state.pump >= ClimbState.PUMP_WARN:
+		_breath_wait = 3.4 - 0.35 * state.pump
+		Sound.play("climb2_breath", -14.0, 0.06)
+
+
+## Eases the body to where the crux has it, once the move there has landed.
+func _ease_stage(delta: float) -> void:
+	var goal := Vector2.ZERO
+	if _phase == Phase.CRUX and _move_t >= 1.0:
+		goal = Stage.body(_crux, _time)
+	_stage_off = _stage_off.lerp(goal, 1.0 - exp(-delta * 22.0))
+	if goal == Vector2.ZERO and _stage_off.length() < 0.3:
+		_stage_off = Vector2.ZERO
+	if _crux.has("since"):
+		_crux.since = float(_crux.since) + delta
+
+
+## The hands hit the hold: a slap, a beat held, chalk off it, and the feet
+## swinging.
+func _land() -> void:
+	_move_kind = "move"
+	_land_age = 0.0
+	_land_side = _leap_side if _leap_side != 0 else (1 if _step % 2 == 0 else -1)
+	_hitstop = maxf(_hitstop, HITSTOP)
+	_shake = maxf(_shake, 3.0)
+	Sound.play("climb2_slap", 0.0, 0.04)
+	Rumble.play("land")
+	var at := _screen(state.row, state.col)
+	_fx.chalk(at, 10)
+	_fx.dust(at, _dust_color(), 6)
+
+
+## The leap goes now, with as much spring as you've loaded.
+func _leap_now() -> void:
+	var check := _crux.get("check") as ThrowCheck
+	if check:
+		check.let_go()
+		_after_check(check)
+
+
 func _end_night() -> void:
 	_phase = Phase.CLIMB
 	_new_pitch()
@@ -1096,11 +1375,24 @@ func _dust_color() -> Color:
 func _start_crux() -> void:
 	_phase = Phase.CRUX
 	_crux_grace = CRUX_GRACE
+	tucked = false
+	reaching = null
 	var kind: String = state.pending.kind
 	if kind in ClimbState.CHECK_KINDS:
 		# A longer check with rules of its own (ClimbCheck).
 		_crux = {"kind": kind, "check": state.make_check(), "hold": 0.0}
 		_crux["name"] = _crux_title()
+		match kind:
+			"throw":
+				_crux_grace = 0.0 # you're already crouching: the arrow's down
+				var cell: Vector2i = state.pending.cell
+				# Where the hands would land, out from the torso.
+				_crux["hold"] = _screen(cell.y, cell.x) - _torso_at(_shown)
+				_crux.name = "" # nothing to read: look where you're going
+			"save":
+				_crux_grace = SAVE_GRACE
+			"clip":
+				_crux["gate"] = state.pending.cell
 		return
 	match kind:
 		"timing":
@@ -1120,6 +1412,9 @@ func _start_crux() -> void:
 			_crux = {"kind": "mash", "need": int(state.pending.get("need", 0)) if int(state.pending.get("need", 0)) > 0 else 9, "done": 0, "left_next": true,
 				"time_total": state.crux_seconds("mash"), "time_left": state.crux_seconds("mash")}
 	_crux["name"] = _crux_title()
+	_crux["style"] = state.style()
+	_crux["right"] = _pose_step() % 2 != 0 # the low hand does the feeling
+	_crux["since"] = 9.0
 
 
 ## "The lip (2 of 3)" on a pitch with several crux points, or just the name.
@@ -1212,7 +1507,9 @@ func hold_crux(delta: float, held: bool) -> void:
 ## finishes the move (perfect with time to spare).
 func _crux_tap() -> void:
 	_crux.done += 1
+	_crux["since"] = 0.0
 	if _crux.kind == "rhythm":
+		Sound.play("climb2_jam", -8.0, 0.06)
 		_fx.dust(_torso() + Vector2(-8 if _crux.left_next else 8, 4), _dust_color(), 2)
 		_crux.left_next = not _crux.left_next
 	else:
@@ -1226,6 +1523,12 @@ func _crux_input(event: InputEvent) -> void:
 		return
 	if _crux.has("check"):
 		var check: ClimbCheck = _crux.check
+		if check is ThrowCheck:
+			if MenuInput.pressed(event, "move_down"):
+				_resolve_crux("cancel")
+			elif Settings.climb_moves != Settings.ClimbMoves.REACH:
+				_leap_now()
+			return
 		for pair in [["move_left", "left"], ["move_right", "right"], ["move_up", "up"], ["use_tool", "tool"], ["interact", "interact"], ["ui_cancel", "cancel"]]:
 			if MenuInput.pressed(event, pair[0]):
 				check.press(pair[1])
@@ -1298,8 +1601,10 @@ func step_check(delta: float, held: Dictionary) -> void:
 func _hold_tap_check(check: ClimbCheck, delta: float, held: Dictionary) -> void:
 	var haul := check as HaulCheck
 	var layback := check as LaybackCheck
+	var save := check as SaveCheck
 	var want: bool = (haul != null and haul.snag >= 0 and (held.get("left", false) or held.get("right", false))) \
-		or (layback != null and held.get("up", false) and layback.in_band())
+		or (layback != null and held.get("up", false) and layback.in_band()) \
+		or (save != null and (held.get("left", false) or held.get("right", false) or held.get("up", false)))
 	if not want:
 		_crux["hold"] = 1.0 / Settings.HOLD_TAPS_PER_SECOND
 		return
@@ -1309,6 +1614,8 @@ func _hold_tap_check(check: ClimbCheck, delta: float, held: Dictionary) -> void:
 	_crux.hold = 0.0
 	if haul != null:
 		haul.press(haul.next_side())
+	elif save != null:
+		save.press(save.next())
 	else:
 		layback.step_up()
 
@@ -1318,6 +1625,14 @@ func _hold_tap_check(check: ClimbCheck, delta: float, held: Dictionary) -> void:
 func _after_check(check: ClimbCheck) -> void:
 	for e in check.take_events():
 		match e.type:
+			"limb":
+				Sound.play("climb2_slap", -4.0, 0.05, 1.1)
+				Rumble.play("clip")
+				_shake = maxf(_shake, 1.5)
+				_fx.dust(_torso() + {"left": Vector2(-7, 20), "right": Vector2(7, 20), "up": Vector2(-6, -20)}[e.limb], _dust_color(), 4)
+			"miss":
+				Sound.play("climb2_skate", -8.0, 0.08, 1.2)
+				Rumble.play("miss")
 			"swish":
 				Sound.play("climb_move", -10.0, 0.1, 0.7)
 			"strike":
@@ -1510,7 +1825,7 @@ func _view_height() -> float:
 
 
 func _torso() -> Vector2:
-	var t := _torso_at(_shown) + _lift
+	var t := _torso_at(_shown) + _lift + _stage_off
 	var swing := _swing()
 	if swing:
 		# Out on the rope from the pivot above, rising as you swing wide.
@@ -1569,7 +1884,11 @@ func _draw_screen() -> void:
 	_draw_rope()
 	_draw_belayer()
 	_draw_climber()
+	_draw_loose()
 	_draw_reachable()
+	_draw_throws()
+	_draw_stage()
+	ClimbMomentsArt.draw(_canvas, moments, _screen, _torso(), _time, tucked)
 	ClimbHud.reach(_canvas, reaching, _reach_target(), _time, last_grab, _grab_at, _grab_age)
 	_fx.draw(_canvas)
 	_canvas.draw_set_transform(Vector2.ZERO)
@@ -2200,7 +2519,8 @@ func _draw_belayer() -> void:
 	# A soft shadow on the ledge.
 	_canvas.draw_rect(Rect2(p + Vector2(-9, 0), Vector2(18, 2)), Color(0.082, 0.078, 0.11, 0.25))
 	_canvas.draw_texture(tex, pos.round())
-	ClimbHud.speech(_canvas, p + Vector2(0, -26), _speech_text, belayer_look.get("name", ""), _speech_age)
+	ClimbHud.speech(_canvas, p + Vector2(0, -26), _speech_text, belayer_look.get("name", ""), _speech_age,
+		Rect2(_torso() + Vector2(-34, -62), Vector2(68, 94)))
 
 
 ## The climber, with their gear.
@@ -2365,6 +2685,21 @@ func _pose() -> Dictionary:
 			"shake":
 				a = ClimbSprites.rest_pose()
 				a["hl"] += Vector2(sin(_time * 40.0) * 1.5, 0)
+	if mode == "wall" and a.get("mode", "") != "chimney" and not _roof:
+		if _move_kind == "leap" and _move_t < 1.0:
+			return Stage.leap(_move_t, _leap_side)
+		if _land_age < LAND_SWING and _move_t >= 1.0 and _phase == Phase.CLIMB and not reaching:
+			return Stage.catch_swing(_land_age / LAND_SWING, _land_side)
+		if tucked:
+			a = Stage.tuck()
+		elif _knock > 0.0:
+			a["lean"] = float(a.get("lean", 0)) + roundf(sin(_time * 40.0) * 3.0 * _knock)
+	if _phase == Phase.CRUX and _move_t >= 1.0 and Stage.has(_crux.get("kind", "")) and (a.get("mode", "") != "chimney" or _crux.kind == "save"):
+		var staged := Stage.pose(_stage_data(), a, _stage_off, _time)
+		if not staged.is_empty():
+			if state.chalk_moves > 0:
+				staged["chalk"] = true
+			return staged
 	if _phase == Phase.CRUX and _crux.get("kind", "") == "dyno":
 		a = ClimbSprites.chicken_wing_pose(_crux.charge if _crux.holding else 0.0)
 	var swing := _swing()
@@ -2453,6 +2788,61 @@ func _grip_pose(a: Dictionary, step: int) -> void:
 		a["ftl"] = "step"
 
 
+## The crux being played, on the wall round the climber (ClimbCruxStage).
+func _draw_stage() -> void:
+	if _phase != Phase.CRUX or _move_t < 1.0 or not Stage.has(_crux.get("kind", "")):
+		return
+	Stage.draw(_canvas, _stage_data(), _crux.name, _torso_at(_shown).round(), _torso(), _time)
+
+
+## The crux for ClimbCruxStage, with the bolt you're clipping (if it is one)
+## as a spot out from the torso.
+func _stage_data() -> Dictionary:
+	if not (_crux.get("gate") is Vector2i):
+		return _crux
+	var data := _crux.duplicate()
+	data["gate"] = _bolt_pos(_crux.gate) + Vector2(0, 8) - _torso()
+	return data
+
+
+## Holds that are coming off, for anyone who looks before they grab: cracked
+## through and dribbling grit.
+func _draw_loose() -> void:
+	if state.status != ClimbState.Status.CLIMBING:
+		return
+	for r in range(state.row, mini(state.row + 6, state.top_row)):
+		for c: int in state.holds.get(r, {}):
+			if state.holds[r][c].get("loose", false) and not (moments.active.get("kind", "") == "loose" and r == state.row and c == state.col):
+				ClimbMomentsArt.crumble(_canvas, _screen(r, c), 0.0)
+
+
+## With Shift down, the holds you could throw for: a dotted leap to each.
+func _draw_throws() -> void:
+	if _phase != Phase.CLIMB or _move_t < 1.0 or reaching or not Input.is_action_pressed("assist"):
+		return
+	var hands := _torso() + Vector2(0, -20)
+	for dx in [-1, 0, 1]:
+		if state.can_jug(dx) or state.can_aid(dx) or not state.can_throw(dx):
+			continue
+		var cell := state.throw_target(dx)
+		var p := _screen(cell.y, cell.x).round()
+		for i in range(1, 9):
+			var u := i / 9.0
+			var q := hands.lerp(p, u) + Vector2(0, -sin(u * PI) * 10.0)
+			_canvas.draw_rect(Rect2(q.round() - Vector2(1, 1), Vector2(2, 2)), Color(UI.GOLD, 0.35 + 0.5 * fposmod(_time * 1.5 - u, 1.0)))
+		_canvas.draw_arc(p, 8.0, 0, TAU, 20, Color(UI.SHADOW, 0.8), 3.0)
+		_canvas.draw_arc(p, 8.0, 0, TAU, 20, UI.GOLD, 1.5)
+		UI.tag(_canvas, p + Vector2(0, -13), "-%d" % state.throw_cost(dx), UI.GOLD, 10, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## True when Shift and an arrow would throw, whichever way.
+func _throws_open() -> bool:
+	for dx in [-1, 0, 1]:
+		if not state.can_jug(dx) and not state.can_aid(dx) and state.can_throw(dx):
+			return true
+	return false
+
+
 ## [param keyboard] or [param gamepad], for the device in use (MenuInput.button).
 func _button(keyboard: String, gamepad: String) -> String:
 	return MenuInput.button(get_tree() if is_inside_tree() else null, keyboard, gamepad)
@@ -2467,6 +2857,8 @@ func _hint(usable: Dictionary) -> String:
 	if state.is_pumped():
 		return "[%s] Eat, then try the move again" % _button("E", "A")
 	var parts: Array[String] = []
+	if Input.is_action_pressed("assist") and _throws_open():
+		return "[%s] Throw for a far hold" % _button("Arrows", "Stick")
 	if state.can_take_booty():
 		parts.append("[%s] Work the stuck gear free" % _button("Space", "X"))
 	elif state.can_clip():
@@ -2490,7 +2882,12 @@ func _hint(usable: Dictionary) -> String:
 		if state.can_aid(dx):
 			parts.append("[%s]+[%s] Aid" % [_button("Shift", "Y"), _button("Arrows", "Stick")])
 			break
-	if not route.boulder and _pitch_age < 8.0 and parts.size() < 2:
+	if parts.is_empty() and state.throws < 3 and _pitch_age > 6.0:
+		for dx in [-1, 0, 1]:
+			if state.can_throw(dx):
+				parts.append("[%s]+[%s] Throw for a far hold" % [_button("Shift", "Y"), _button("Arrows", "Stick")])
+				break
+	if not route.boulder and _pitch_age < 8.0 and parts.size() < 2 and not moments.is_danger():
 		parts.append("[%s] Read the line" % _button("Down", "Stick"))
 	if parts.is_empty():
 		# The reminder is for the first minute; after that it just covers the wall.
@@ -2690,6 +3087,8 @@ func _draw_hud(height: float) -> void:
 			var on_crack: bool = state.hold_at(state.row, state.col).get("crack", false)
 			ClimbGearArt.rack_strip(_canvas, state, Vector2(10, SCREEN.y - 44), state.crack_width(state.row, state.col) if on_crack else -1)
 		ClimbHud.hints(_canvas, _hint(usable), toolbar_end + 6.0)
+	elif _phase == Phase.CRUX and Stage.has(_crux.get("kind", "")):
+		ClimbHud.hints(_canvas, Stage.hint(_canvas, _crux), 12.0)
 	if _phase == Phase.CLIMB:
 		if move_flow >= 3 and state.status == ClimbState.Status.CLIMBING:
 			# The flow of clean moves, under the height (not by the climber,
@@ -2697,5 +3096,5 @@ func _draw_hud(height: float) -> void:
 			UI.outlined(_canvas, Vector2(12, 74), "flow x%d" % move_flow, UI.GOOD if move_flow >= FLOW_EASE else UI.CREAM, 10)
 		ClimbHud.toast(_canvas, _toast_text, _toast_age)
 		ClimbHud.pitch_banner(_canvas, state, _banner_age)
-	if _phase == Phase.CRUX or _crux_result_age < 1.4:
+	if _crux_result_age >= 0.0 and _crux_result_age < 1.4:
 		ClimbHud.crux_result(_canvas, _crux_result, _crux_result_age, _torso() + _shake_offset(), flow)

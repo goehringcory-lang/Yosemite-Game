@@ -204,7 +204,19 @@ const SLOPPY_HAUL_STAMINA := 4
 const HAUL_SECOND_SNAG := 5
 ## The checks a ClimbCheck plays (see make_check), rather than the screen's
 ## own meters.
-const CHECK_KINDS := ["swing", "nail", "haul", "layback", "place", "clip", "booty"]
+const CHECK_KINDS := ["swing", "nail", "haul", "layback", "place", "clip", "booty", "save", "throw"]
+## A throw (ThrowCheck): a leap past a row of holds. It costs what the hold
+## you land on costs and this much more, and a point of pump; miss it and you
+## lose THROW_MISS and your feet. The green is the crux meter's, a bit narrower.
+const THROW_ROWS := 2
+const THROW_COST := 2
+const THROW_PUMP := 1
+const THROW_MISS := 4
+const THROW_WINDOW := 0.05
+## Hanging on by one hand (SaveCheck): what you have left after a catch, and
+## the most pump you're left with.
+const SAVE_STAMINA := 16
+const SAVE_PUMP := 4
 ## Climbing a chimney: alternate sides, or lose the rhythm.
 const CHIMNEY_BONUS := 1
 const CHIMNEY_PENALTY := 2
@@ -324,6 +336,10 @@ var slipped_cruxes := 0
 var precise_moves := 0
 var sloppy_moves := 0
 var free_moves := 0
+## Leaps thrown and stuck, and slips caught at the last moment.
+var throws := 0
+var stuck_throws := 0
+var saves := 0
 ## The hand that made the last move: "left", "right", or "" at a belay, after
 ## a match (straight up) or a fall. Reaching with the same hand twice is a bump.
 var last_hand := ""
@@ -343,6 +359,9 @@ var spec: Dictionary = {}
 ## The screen sets this to get a skill check at the crux; without it a crux
 ## resolves as an average move.
 var interactive := false
+## The screen sets this for the live side of a climb: a last chance to hang on
+## when you slip ([method peel]) and throws. Tests and bots climb without.
+var live := false
 ## A crux waiting on the player: {"kind", "name", "window", "row", "cell",
 ## "index", "count", "tries", "pumped"}. "pumped" is set after a miss, until
 ## you eat.
@@ -372,6 +391,8 @@ var _shaken_rows := {}
 ## 1 once [method route_has_fixed_pieces] has found some, 0 if none, -1 unasked.
 var _has_fixed := -1
 var _storm_warned := false
+## You get one save a pitch.
+var _saved_this_pitch := false
 
 
 ## [param seed] makes the wall the same every time (tests use this).
@@ -944,11 +965,11 @@ func _take_effect(item_id: String) -> String:
 
 
 ## Shared by moves, aid steps and jugs.
-func _step(dx: int, cost: int, mins: int, safe := false) -> void:
-	var hold := hold_at(row + 1, col + dx)
-	row += 1
+func _step(dx: int, cost: int, mins: int, safe := false, rows := 1) -> void:
+	var hold := hold_at(row + rows, col + dx)
+	row += rows
 	col += dx
-	last_dx = dx
+	last_dx = signi(dx)
 	stamina -= cost
 	minutes += mins
 	chalk_moves = maxi(chalk_moves - 1, 0)
@@ -992,10 +1013,138 @@ func _step(dx: int, cost: int, mins: int, safe := false) -> void:
 ## its say.
 func _settle() -> void:
 	if stamina <= 0:
-		_fall()
+		peel("spent")
 	elif row == top_row:
 		_finish_pitch()
 	_check_storm()
+
+
+# ---------------------------------------------------------------- hanging on
+
+## True if slipping now leaves you one last chance to stay on (SaveCheck):
+## once a pitch, on the screen, on rock with a rope.
+func can_save() -> bool:
+	return live and interactive and status == Status.CLIMBING and not _saved_this_pitch \
+		and not route.boulder and not is_snow()
+
+
+## You come off, for [param why] ("spent", "crux", "throw", "loose", "rock",
+## "gust"): by one hand first, if you have a save left this pitch.
+func peel(why: String) -> void:
+	if not can_save():
+		_fall()
+		return
+	_saved_this_pitch = true
+	pending = {"kind": "save", "name": "Hang on!", "why": why, "row": row, "cell": Vector2i(col, row),
+		"index": 1, "count": 1, "tries": 0, "pumped": false, "window": 0.0}
+	message = ""
+	events.append({"type": "save_start", "why": why})
+
+
+func _resolve_save(result: String) -> void:
+	pending = {}
+	_check = null
+	if result == "slip":
+		_fall()
+		if status == Status.CLIMBING:
+			message = "Your fingers open. " + message
+		return
+	saves += 1
+	stamina = maxi(stamina, SAVE_STAMINA)
+	pump = mini(pump, SAVE_PUMP)
+	message = "Caught it! Shake out as soon as you can."
+	events.append({"type": "saved", "result": result})
+	_settle()
+
+
+## The wall hits you (WallMoments): it takes [param cost] stamina and adds
+## [param pumped], and with nothing left you come off.
+func take_hit(cost: int, pumped: int, why: String) -> void:
+	if status != Status.CLIMBING or not pending.is_empty():
+		return
+	stamina -= cost
+	pump = clampi(pump + pumped, 0, PUMP_MAX)
+	if stamina <= 0:
+		peel(why)
+
+
+# ---------------------------------------------------------------- the throw
+
+## The hold a throw toward [param dx] goes for, two rows up: straight above,
+## or one or two columns over, whichever is best to land on. (-1, -1) if
+## there's nothing to throw for.
+func throw_target(dx: int) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_cost := 999
+	var r := row + THROW_ROWS
+	for c: int in ([col] if dx == 0 else [col + dx, col + 2 * dx]):
+		var hold := hold_at(r, c)
+		if not hold.is_empty() and int(hold.cost) < best_cost:
+			best = Vector2i(c, r)
+			best_cost = int(hold.cost)
+	return best
+
+
+## True if you can throw for the row above the next toward [param dx]: on
+## rock you can spring off, with no crux to skip and the ledge not yet in reach.
+func can_throw(dx: int) -> bool:
+	if not live or status != Status.CLIMBING or not pending.is_empty() or route.boulder or is_at_belay():
+		return false
+	if is_snow() or style() in ["roof", "chimney"] or row + THROW_ROWS >= top_row:
+		return false
+	for r in range(row + 1, row + THROW_ROWS + 1):
+		if r in crux_rows():
+			return false
+	return throw_target(dx) != Vector2i(-1, -1)
+
+
+func throw_cost(dx: int) -> int:
+	var at := throw_target(dx)
+	return move_cost(at.y, at.x) + THROW_COST
+
+
+## Crouches for a throw toward [param dx]: a "throw" check (ThrowCheck) is
+## left pending, and [method resolve_crux] says whether you stuck it.
+func start_throw(dx: int) -> bool:
+	if not can_throw(dx):
+		return false
+	var at := throw_target(dx)
+	pending = {"kind": "throw", "name": "Throw!", "dx": dx, "row": at.y, "cell": at,
+		"index": 1, "count": 1, "tries": 0, "pumped": false, "window": throw_window()}
+	message = ""
+	events.append({"type": "throw_start"})
+	return true
+
+
+## The green for a throw: what a crux would give you here, a bit narrower.
+## Nobody makes you throw.
+func throw_window() -> float:
+	return maxf(crux_window() - THROW_WINDOW * Settings.room(), 0.1)
+
+
+func _resolve_throw(result: String) -> void:
+	var dx := int(pending.get("dx", 0))
+	var at := throw_target(dx)
+	pending = {}
+	_check = null
+	if result == "cancel":
+		return
+	throws += 1
+	if result == "slip":
+		stamina -= THROW_MISS
+		message = "Your fingers brush the hold and you're off."
+		events.append({"type": "throw", "result": result, "cell": at})
+		peel("throw")
+		return
+	stuck_throws += 1
+	var cost := throw_cost(dx) - (THROW_COST if result == "perfect" else 0)
+	pump = mini(pump + THROW_PUMP, PUMP_MAX)
+	free_moves += 1
+	last_hand = "" if dx == 0 else hand_for(dx)
+	events.append({"type": "throw", "result": result, "cell": at})
+	_step(at.x - col, cost, MINUTES_PER_MOVE, false, THROW_ROWS)
+	if status == Status.CLIMBING and pending.is_empty() and message == "":
+		message = "Stuck it!" if result == "perfect" else "You catch it, feet swinging."
 
 
 ## Warns once when a high-country storm builds, and sends you down when the
@@ -1091,6 +1240,10 @@ func make_check() -> ClimbCheck:
 		"booty":
 			_check = BootyCheck.new(grip_seconds() + 2.0, Settings.pace(), Settings.room(), row * 31 + pitch)
 			return _check
+		"save":
+			return SaveCheck.new(Settings.room(), 1.0, row + col + pitch)
+		"throw":
+			return ThrowCheck.new(float(pending.get("window", 0.24)), Settings.pace(), int(pending.cell.x) - col)
 	return null
 
 
@@ -1123,6 +1276,12 @@ func resolve_crux(result: String) -> void:
 		"booty":
 			_resolve_booty(result)
 			return
+		"save":
+			_resolve_save(result)
+			return
+		"throw":
+			_resolve_throw(result)
+			return
 	var name: String = pending.name
 	var diff := int(spec.get("diff", 2))
 	events.append({"type": "crux", "result": result, "name": name})
@@ -1144,8 +1303,8 @@ func resolve_crux(result: String) -> void:
 			return
 		pending = {}
 		if stamina > 0:
-			_fall()
-			if status == Status.CLIMBING:
+			peel("crux")
+			if status == Status.CLIMBING and pending.is_empty():
 				message = "Spent on %s with nothing to eat, you come off. " % name.to_lower() + message
 		else:
 			_settle()
@@ -1897,6 +2056,7 @@ func _start_pitch() -> void:
 	quickdraws_left = quickdraws_per_pitch
 	protection_row = 0
 	falls_this_pitch = 0
+	_saved_this_pitch = false
 	placed_cams.clear()
 	clipped_bolts.clear()
 	protection.clear()

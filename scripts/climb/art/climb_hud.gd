@@ -174,8 +174,9 @@ static func toast(ci: CanvasItem, text: String, age: float) -> void:
 		UI.ink(ci, r.position + Vector2(8, 17 + i * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 
 
-## A line of banter from the belayer, in a speech bubble above them.
-static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age: float) -> void:
+## A line of banter from the belayer, in a speech bubble above them, or below
+## them when it would cover [param clear] (the climber and their next moves).
+static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age: float, clear := Rect2()) -> void:
 	if text == "" or age > 4.0 or age < 0.0:
 		return
 	var alpha := clampf(minf(age * 4.0, (4.0 - age) * 2.0), 0.0, 1.0)
@@ -186,19 +187,25 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 		w = maxf(w, UI.text_width(line, 10))
 	w += 14
 	var r := Rect2(clampf(at.x - 10, 4, SCREEN.x - w - 4), clampf(at.y - h - 24, 4, SCREEN.y - h - 40), w, h)
+	var under := r.intersects(clear)
+	if under:
+		r.position.y = minf(at.y + 40, SCREEN.y - h - 40)
 	UI.panel(ci, r, UI.PAPER, true, alpha)
 	if name != "":
 		UI.ink(ci, r.position + Vector2(6, 11), name, UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	for i in lines.size():
 		UI.ink(ci, r.position + Vector2(6, 11 + (i + (1 if name != "" else 0)) * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
-	# The tail of the bubble, a row at a time.
+	# The tail of the bubble, a row at a time, up when the bubble hangs under
+	# the speaker.
 	var root := r.position.x + 17.0
 	for k in 14:
 		var t := k / 13.0
 		var x := lerpf(root, clampf(at.x, root - 8.0, root + 8.0), t)
 		var half := lerpf(5.0, 0.5, t)
-		ci.draw_rect(MiniArt.snap(Rect2(x - half - 0.5, r.end.y - 0.5 + k * 0.5, half * 2.0 + 1.0, 0.5)), Color(UiInk.OUTLINE, alpha))
-		ci.draw_rect(MiniArt.snap(Rect2(x - half, r.end.y - 2.0 + k * 0.5, half * 2.0, 0.5)), Color(UiInk.PAPER, alpha))
+		var rim := r.position.y - k * 0.5 if under else r.end.y - 0.5 + k * 0.5
+		var fill := r.position.y + 1.5 - k * 0.5 if under else r.end.y - 2.0 + k * 0.5
+		ci.draw_rect(MiniArt.snap(Rect2(x - half - 0.5, rim, half * 2.0 + 1.0, 0.5)), Color(UiInk.OUTLINE, alpha))
+		ci.draw_rect(MiniArt.snap(Rect2(x - half, fill, half * 2.0, 0.5)), Color(UiInk.PAPER, alpha))
 
 
 ## Pitch title banner, sliding down from the top.
@@ -222,84 +229,21 @@ static func pitch_banner(ci: CanvasItem, state: ClimbState, age: float) -> void:
 
 # ---------------------------------------------------------------- crux meter
 
-## The skill check at a crux. [param kind] is "timing", "rhythm", "mash" or
-## "dyno", or "pumped" after a miss, when you have to eat before the next try.
-## The longer checks ("swing", "layback", "nail", "haul") carry their rules
-## in data.check, and ClimbCheckHud draws them.
-static func crux(ci: CanvasItem, kind: String, name: String, data: Dictionary, time: float) -> void:
+## The cards a crux still needs. Most play out on the wall round the climber
+## (ClimbCruxStage) and draw nothing here. Placing gear, nailing and hauling
+## carry their rules in data.check, and ClimbCheckHud draws them; "pumped" is
+## after a miss, when you have to eat before the next try.
+static func crux(ci: CanvasItem, kind: String, name: String, data: Dictionary, _time: float) -> void:
+	if ClimbCruxStage.has(kind):
+		return # it's played on the wall itself (ClimbMinigame._draw_stage)
 	if data.has("check"):
 		ClimbCheckHud.draw(ci, kind, name, data.check)
 		return
 	var r := Rect2(SCREEN.x * 0.5 - 110, 60, 220, 66)
 	UI.panel(ci, r)
-	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 17), ("SPENT: " if kind == "pumped" else "CRUX: ") + name.to_upper(), UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	var bar := Rect2(r.position.x + 16, r.position.y + 28, 188, 12)
-	match kind:
-		"pumped":
-			UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 37), "You missed the green. Your arms are done.", UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-			UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 54), "[%s] Eat %s (+%d), then try again" % [UI.button(ci, "E", "A"), data.food, data.energy], UI.GOOD_INK, 10, HORIZONTAL_ALIGNMENT_CENTER)
-		"timing":
-			ci.draw_rect(bar.grow(1), UI.WOOD_DARK)
-			ci.draw_rect(bar, Color("5e4a38"))
-			var win: float = data.window
-			var center: float = data.center
-			# The green is the move; its bright middle is a perfect one.
-			var good := Rect2(bar.position.x + bar.size.x * (center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y)
-			ci.draw_rect(good, UI.GOOD_DARK)
-			UI.zone_ends(ci, good)
-			var perfect_w := win * 0.38
-			var perf := Rect2(bar.position.x + bar.size.x * (center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
-			ci.draw_rect(perf, UI.GOOD)
-			ci.draw_rect(Rect2(perf.position.x, perf.position.y, perf.size.x, 2), UI.GOOD.lightened(0.4))
-			var mx: float = bar.position.x + bar.size.x * float(data.pos)
-			ci.draw_rect(Rect2(mx - 1, bar.position.y - 4, 3, bar.size.y + 8), UI.WOOD_DARK)
-			ci.draw_rect(Rect2(mx, bar.position.y - 3, 1, bar.size.y + 6), UI.CREAM)
-			UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 58), "[%s] Stop in the green" % UI.button(ci, "Space", "X"), UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
-		"dyno":
-			ci.draw_rect(bar.grow(1), UI.WOOD_DARK)
-			ci.draw_rect(bar, Color("5e4a38"))
-			var win: float = data.window
-			var center: float = data.center
-			var good := Rect2(bar.position.x + bar.size.x * (center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y)
-			ci.draw_rect(good, UI.GOOD_DARK)
-			UI.zone_ends(ci, good)
-			var perfect_w := win * 0.38
-			var perf := Rect2(bar.position.x + bar.size.x * (center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
-			ci.draw_rect(perf, UI.GOOD)
-			# The load: a fill that only rises while you hold.
-			var charge: float = data.charge
-			var fill := Rect2(bar.position.x, bar.position.y + 3, bar.size.x * charge, bar.size.y - 6)
-			ci.draw_rect(fill, Color(UI.GOLD, 0.85))
-			var mx: float = bar.position.x + bar.size.x * charge
-			ci.draw_rect(Rect2(mx - 1, bar.position.y - 4, 3, bar.size.y + 8), UI.WOOD_DARK)
-			ci.draw_rect(Rect2(mx, bar.position.y - 3, 1, bar.size.y + 6), UI.CREAM)
-			if not data.holding:
-				var tleft: float = data.time_left
-				ci.draw_rect(Rect2(bar.position.x, bar.end.y + 4, bar.size.x * clampf(tleft / float(data.time_total), 0.0, 1.0), 2), UI.GOLD)
-			var prompt := "Let go in the green!" if data.holding else "Hold [%s] to sink onto the wing" % UI.button(ci, "Space", "X")
-			UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 58), prompt, UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
-		"rhythm", "mash":
-			var need: int = data.need
-			var done: int = data.done
-			var left_next: bool = data.get("left_next", true)
-			for i in need:
-				var x := bar.position.x + 2 + i * (bar.size.x - 4) / need
-				var filled := i < done
-				var cell := Rect2(x, bar.position.y, (bar.size.x - 4) / need - 2, bar.size.y)
-				ci.draw_rect(cell.grow(1), UI.WOOD_DARK)
-				ci.draw_rect(cell, UI.GOOD if filled else Color("5e4a38"))
-			var tleft: float = data.time_left
-			ci.draw_rect(Rect2(bar.position.x, bar.end.y + 4, bar.size.x * clampf(tleft / float(data.time_total), 0.0, 1.0), 2), UI.GOLD)
-			var prompt := "Tap Up quickly!" if kind == "mash" else ("Left!" if left_next else "Right!")
-			if Settings.hold_taps:
-				# the Hold to tap assist: one long press does it
-				prompt = "Hold Up!" if kind == "mash" else "Hold Left or Right!"
-				UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 58), prompt, UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-			elif kind == "rhythm":
-				var arrow := "<" if left_next else ">"
-				UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 58), "%s %s %s  (alternate Left and Right)" % [arrow, prompt, arrow], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-			else:
-				UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 58), prompt, UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 17), "SPENT: " + name.to_upper(), UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 37), "You missed it. Your arms are done.", UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 54), "[%s] Eat %s (+%d), then try again" % [UI.button(ci, "E", "A"), data.food, data.energy], UI.GOOD_INK, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## What the banner says after a check: a crux's "perfect", "good" or "slip"
@@ -312,6 +256,8 @@ const RESULT_TEXT := {
 	"nail_perfect": "PERFECT PIN!", "nail_good": "Seated", "nail_over": "Over-driven", "nail_slip": "Popped!",
 	"haul_perfect": "Clean haul!", "haul_good": "Hauled", "haul_slip": "Slow haul",
 	"place_solid": "BOMBER!", "slip_tipped": "Tipped out!", "slip_rip": "It ripped!", "booty": "BOOTY!",
+	"save_good": "Held on!", "save_perfect": "HELD ON!", "throw_good": "Caught!", "throw_perfect": "STUCK IT!",
+	"dodge": "Dodged!", "slip_hit": "Ow!",
 }
 
 
@@ -370,7 +316,7 @@ static func crux_result(ci: CanvasItem, result: String, age: float, at := Vector
 	var miss := result.begins_with("slip") or result in ["nail_over", "nail_slip", "haul_slip"]
 	if miss:
 		col = UI.WARN
-	elif result in ["perfect", "nail_perfect", "haul_perfect", "place_solid", "booty"]:
+	elif result in ["perfect", "nail_perfect", "haul_perfect", "place_solid", "booty", "save_good", "save_perfect", "throw_perfect", "dodge"]:
 		col = UI.GOLD
 	var alpha := clampf(1.4 - age, 0.0, 1.0)
 	# Over the climber, kept clear of the screen's edges and the plates at the top.

@@ -265,7 +265,10 @@ func test_screen_details() -> void:
 	check(game._phase == ClimbMinigame.Phase.CRUX and game.state.slipped_cruxes == 0, "the crux meter ignores a double-tap at first")
 	game._update_crux(ClimbMinigame.CRUX_GRACE + 0.05)
 	press(game, "move_up")
-	check(game._phase == ClimbMinigame.Phase.CLIMB, "...and answers after the grace")
+	# It missed, with no food to try again on: you're off, but for one hand.
+	check(game.state.slipped_cruxes == 1 and game.state.pending.get("kind", "") == "save", "...and answers after the grace")
+	game._resolve_crux("slip")
+	check(game._phase == ClimbMinigame.Phase.CLIMB and game.state.falls == 1, "let the hold go as well and you fall")
 	# Miss the green with food in the pack: the meter waits until you eat.
 	Inventory.add("dried_apples", 1)
 	game.state.pending = {"kind": "timing", "name": "The bulge", "window": 0.3, "row": 3, "cell": Vector2i(2, 3)}

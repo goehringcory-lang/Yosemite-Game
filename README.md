@@ -38,6 +38,8 @@ The **Build** workflow exports the game for Windows, macOS and Linux (also Steam
 | Climbing: climb up, up-left, up-right | W / A / D (or arrows) | Stick up / left / right |
 | Climbing: place a cam or clip / eat at a ledge, shake out on a jug, or chalk up / retreat | Space or C / E / Esc | X / A / B |
 | Climbing: aid a hard move, or jug a fixed rope | Shift + arrow | Y + stick |
+| Climbing: throw for a hold two rows up (hold, then let go) | Shift + arrow | Y + stick |
+| Climbing: tuck in from falling stones and wind | Hold S or Down | Stick down |
 | Slackline: lean back (hold the side away from the tip) / trick / step off | Left / Right / E / Esc | Stick left / right / A / B |
 | Camera (once Ansel Adams lends you his): raise it or put it away | F | RB |
 | Green laser pointer (once Dara Whitlow gives you hers): switch on or off / sweep it across the sky | K (tap; or hold and let go) / A, D or arrows | LT / either stick (B, Esc or E also put it away) |
