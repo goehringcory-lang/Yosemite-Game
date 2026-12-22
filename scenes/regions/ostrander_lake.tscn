@@ -2515,7 +2515,7 @@ amount_scale = 1.5
 position = Vector2(1232, 1424)
 
 [node name="trail" type="Marker2D" parent="Markers" unique_id=70695228]
-position = Vector2(1296, 1456)
+position = Vector2(1248, 1456)
 
 [node name="hut" type="Marker2D" parent="Markers" unique_id=1625868001]
 position = Vector2(976, 1200)

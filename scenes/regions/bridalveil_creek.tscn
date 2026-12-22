@@ -5537,35 +5537,35 @@ shape = SubResource("RectangleShape2D_f2k62")
 
 [node name="Camp4TentDome0Glow" type="Sprite2D" parent="." unique_id=855581828]
 z_index = 4
-position = Vector2(840, 1392)
+position = Vector2(876, 1448)
 texture = ExtResource("38_aksy8")
 centered = false
 script = ExtResource("39_sbtvv")
 
 [node name="Camp4TentCanvasGlow" type="Sprite2D" parent="." unique_id=1440597812]
 z_index = 4
-position = Vector2(976, 1320)
+position = Vector2(1024, 1396)
 texture = ExtResource("40_wm8x7")
 centered = false
 script = ExtResource("39_sbtvv")
 
 [node name="Camp4TentDome1Glow" type="Sprite2D" parent="." unique_id=1645390700]
 z_index = 4
-position = Vector2(1096, 1456)
+position = Vector2(1132, 1512)
 texture = ExtResource("41_3a5fv")
 centered = false
 script = ExtResource("39_sbtvv")
 
 [node name="Camp4TentDome2Glow" type="Sprite2D" parent="." unique_id=273449994]
 z_index = 4
-position = Vector2(872, 1520)
+position = Vector2(908, 1576)
 texture = ExtResource("42_tdgeu")
 centered = false
 script = ExtResource("39_sbtvv")
 
 [node name="Camp4TentDome3Glow" type="Sprite2D" parent="." unique_id=1995629360]
 z_index = 4
-position = Vector2(1032, 1552)
+position = Vector2(1068, 1608)
 texture = ExtResource("43_61qc1")
 centered = false
 script = ExtResource("39_sbtvv")

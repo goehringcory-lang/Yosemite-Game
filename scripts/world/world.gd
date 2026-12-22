@@ -1152,7 +1152,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 ## The pieces of a region's first set-up that need it in the tree, a
 ## set-up step each (see _set_up_piece). Done all in one frame they held a
 ## walk up to a seam for 50-230 ms.
-const SET_UP_PIECES := ["enter", "wild", "flora", "seasons", "falls", "story", "water sounds", "camp sounds", "lights", "leave"]
+const SET_UP_PIECES := ["enter", "wild", "flora", "scenery", "seasons", "falls", "story", "water sounds", "camp sounds", "lights", "leave"]
 
 
 ## Does piece [param piece] (an index in SET_UP_PIECES) of region
@@ -1163,7 +1163,7 @@ func _set_up_piece(made: Region, piece: int) -> void:
 	match SET_UP_PIECES[piece]:
 		"enter":
 			_staging_viewport().add_child(made)
-		"wild", "flora", "seasons", "falls":
+		"wild", "flora", "scenery", "seasons", "falls":
 			made.dress(SET_UP_PIECES[piece])
 		"story":
 			StoryContent.attach(made)
