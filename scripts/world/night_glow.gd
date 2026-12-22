@@ -50,6 +50,12 @@ func _stand_with_owner() -> void:
 	var region := get_parent() as Region
 	if region == null or region.entities == null:
 		return # it's on something already (StringLights)
+	# a few glows a frame: the Village has 32, and each looks at everything there
+	for i in get_index() % 8:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			_placed = false # you left: next time
+			return
 	var here := get_global_transform() * get_rect()
 	for node in region.entities.get_children():
 		for sprite: Node in [node, node.get_node_or_null("Sprite")]:

@@ -68,7 +68,7 @@ func test_glows(world: Node) -> void:
 		await world.go_to_region(id, "arrival", 0)
 		GameClock.minutes = 22 * 60
 		GameClock.time_changed.emit(22, 0)
-		for i in 5:
+		for i in 12:
 			await get_tree().process_frame
 		var over := []
 		var lit := 0
