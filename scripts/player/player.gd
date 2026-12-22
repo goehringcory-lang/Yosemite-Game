@@ -49,6 +49,9 @@ const NO_SIT_GROUND := ["step_snow", "step_splash", "step_wet"]
 const TURN_THROUGH := 0.07
 ## Crouched this long to pick something up.
 const PICK_TIME := 0.45
+## Use pressed up to this long (seconds) before you reach the thing still
+## counts, so it works as you walk or turn up to it.
+const USE_EARLY := 0.15
 ## Pixels walked for each frame of the walk, the run and the plod under
 ## someone you carry: the cycle turns over with the ground you cover, not
 ## the clock, so the feet stay planted whatever the pace (a stick tilted
@@ -108,6 +111,8 @@ var _sitting := false
 var _sit_shift := 0.0
 ## The way the figure was last drawn facing, and a turn right round in hand.
 var _shown_facing := Vector2i.DOWN
+## Seconds left of a Use pressed with nothing in reach yet.
+var _use_early := 0.0
 var _turn_through := 0.0
 var _turn_mid := Vector2i.DOWN
 var _asleep := false
@@ -284,6 +289,7 @@ func _physics_process(delta: float) -> void:
 	# for the few ticks you pull up in, so you don't glide to a stop standing
 	var pace := _real_speed if input != Vector2.ZERO or _real_speed > SPEED * 0.25 else 0.0
 	_animate(delta, pace, running)
+	_catch_early_use(delta)
 
 
 ## Eases [param current] toward [param target] one axis at a time, so a
@@ -693,7 +699,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# There are no tools any more, so the tool button interacts too.
 	if can_act and (event.is_action_pressed("interact") or event.is_action_pressed("use_tool")):
 		get_viewport().set_input_as_handled()
-		_interact()
+		if not _interact():
+			_use_early = USE_EARLY
 	elif can_act and event.is_action_pressed("gift"):
 		var target := get_target()
 		if target and target.has_method("receive_gift"):
@@ -701,11 +708,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			target.receive_gift(self)
 
 
-func _interact() -> void:
+## Uses what's in front of you. False when nothing is.
+func _interact() -> bool:
 	var target := get_target()
-	if target:
-		UseNudge.pressed(self, target)
-		target.interact(self)
+	if target == null:
+		return false
+	_use_early = 0.0
+	UseNudge.pressed(self, target)
+	target.interact(self)
+	return true
+
+
+## Lets a Use pressed a moment too soon take hold once something's in reach.
+func _catch_early_use(delta: float) -> void:
+	if _use_early <= 0.0:
+		return
+	_use_early -= delta
+	if not can_act:
+		_use_early = 0.0
+	else:
+		_interact()
 
 
 ## Puts on the look you chose (PlayerLook): on arriving, and again whenever
