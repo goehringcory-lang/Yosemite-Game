@@ -1384,8 +1384,8 @@ func interact(player: Player) -> void:
 		var trading := shop != null and not Vendor.offers_open(shop).is_empty()
 		# some scenes are acted out (HeartStage), in daylight
 		if scene > 0 and HeartStage.has(character.id, scene):
-			if HeartStage.can_start(self, scene):
-				HeartStage.start(self, scene)
+			if HeartStage.can_start(self, character.id, scene):
+				HeartStage.start(self, character.id, character.display_name, character.sprite_sheet, scene)
 				scene = 0
 				trading = false
 			else:
