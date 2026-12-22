@@ -52,6 +52,8 @@ var _time := 0.0
 var _leaving := false
 var _seed := -1
 var _back_tex: Texture2D
+var _people := MiniPeople.new()
+var _hud: Control
 var _pal: Dictionary
 var _speech := {"text": "", "at": Vector2.ZERO, "age": 99.0}
 var _over_age := 0.0
@@ -83,6 +85,16 @@ func _ready() -> void:
 	snap.material = ShaderMaterial.new()
 	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
 	add_child(snap)
+	# words and cards go over the snap, so their letters stay clean
+	_hud = Control.new()
+	UiScale.fit(_hud)
+	UiText.keep_plain(_hud)
+	_hud.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.draw.connect(func() -> void:
+		if game:
+			_draw_hud(_hud))
+	add_child(_hud)
 	_rng.seed = maxi(_seed, 0) + 11
 	_cast()
 	game = UltimateGame.new(_seed)
@@ -92,6 +104,7 @@ func _ready() -> void:
 	game.game_over.connect(func(_won: bool) -> void: Sound.play("item_get" if _won else "ui_back"))
 	for i in UltimateGame.PLAYERS:
 		_facing.append(1.0 if UltimateGame.team_of(i) == 0 else -1.0)
+	add_child(_people)
 	_paint()
 	Sound.play("ui_open")
 
@@ -125,28 +138,17 @@ func _person(who: String, team: String) -> Dictionary:
 func _paint() -> void:
 	_pal = ClimbSky.palette(14.0)
 	var im: Image = ART.backdrop(_pal, 27, false, VIEW)
-	var sand := ClimbProps._lit(SAND, _pal)
-	var sand_dk := ClimbProps._lit(SAND_DARK, _pal)
-	var top := int(TOP - 8)
-	for y in range(top, int(SCREEN.y)):
-		var t := float(y - top) / (SCREEN.y - top)
-		var x0 := int(lerpf(18.0, 4.0, t))
-		var x1 := int(lerpf(462.0, 476.0, t))
-		for x in range(x0, x1):
-			var edge := mini(x - x0, x1 - x)
-			if edge < 4 and not P.dither(x, y, edge / 4.0):
-				continue
-			var n := P.smooth_noise(x * 0.11, y * 0.5, 5)
-			im.set_pixel(x, y, sand if n > 0.42 else sand_dk)
-	var rope := ClimbProps._lit(ROPE, _pal)
-	var far := int(TOP) - 2
-	var near := int(TOP + UltimateGame.DEPTH) + 6
-	P.hline(im, int(UltimateGame.FIELD_L), far, int(UltimateGame.FIELD_R - UltimateGame.FIELD_L), rope)
-	P.hline(im, int(UltimateGame.FIELD_L) - 8, near, int(UltimateGame.FIELD_R - UltimateGame.FIELD_L) + 16, rope)
+	# the yard, painted at full size (menu units are doubled here)
+	var top := int(TOP - 8) * 2
+	MiniArt.yard(im, _pal, top, Vector2i(36, 924), Vector2i(8, 952), 27)
+	var far := (TOP - 2.0) * 2.0
+	var near := (TOP + UltimateGame.DEPTH + 6.0) * 2.0
+	MiniArt.rope(im, _pal, Vector2(UltimateGame.FIELD_L * 2.0, far), Vector2(UltimateGame.FIELD_R * 2.0, far))
+	MiniArt.rope(im, _pal, Vector2(UltimateGame.FIELD_L * 2.0 - 16, near), Vector2(UltimateGame.FIELD_R * 2.0 + 16, near))
 	for x: float in [UltimateGame.FIELD_L, UltimateGame.FIELD_L + UltimateGame.END_W, UltimateGame.FIELD_R - UltimateGame.END_W, UltimateGame.FIELD_R]:
-		var lean := -8.0 if x < 240.0 else 8.0
-		P.line(im, Vector2(x, far), Vector2(x + lean, near), rope)
-	_back_tex = ImageTexture.create_from_image(im)
+		var lean := -16.0 if x < 240.0 else 16.0
+		MiniArt.rope(im, _pal, Vector2(x * 2.0, far), Vector2(x * 2.0 + lean, near))
+	_back_tex = MiniArt.texture(im)
 
 
 func _process(delta: float) -> void:
@@ -161,6 +163,7 @@ func _process(delta: float) -> void:
 			game.stick = stick
 			game.step(delta)
 	_canvas.queue_redraw()
+	_hud.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -241,7 +244,7 @@ func _draw_screen() -> void:
 		_draw_person(ci, i)
 	if not disc_drawn:
 		_draw_disc(ci)
-	_draw_hud(ci)
+	_hud.queue_redraw()
 
 
 func _draw_person(ci: CanvasItem, i: int) -> void:
@@ -251,30 +254,25 @@ func _draw_person(ci: CanvasItem, i: int) -> void:
 	elif i == game.holder or game.flying:
 		_facing[i] = signf(game.disc.x - game.pos[i].x) if absf(game.disc.x - game.pos[i].x) > 2.0 else _facing[i]
 	var mode := "ready"
-	var frame := 0
 	if game.pause > 0.0 and UltimateGame.team_of(i) == game.last_scorer:
 		mode = "cheer"
-		frame = int(_time * 6.0 + i) % 2
 	elif i == game.holder:
-		mode = "spot"
+		mode = "throw"
 	elif i == UltimateGame.YOU and game.diving > 0.0:
 		mode = "bump"
 	elif v.length() > 8.0:
-		frame = int(_time * 8.0 + i) % 2
-	var look: Dictionary = people[i].look
-	var tex := ClimbSprites.belayer(look, mode, frame)
-	var w := float(tex.get_width())
-	var h := float(tex.get_height())
+		mode = "run"
+	elif game.flying and game.receiver == i:
+		mode = "catch"
 	var feet := _screen(game.pos[i])
-	var bob := 1.0 if v.length() > 8.0 and int(_time * 8.0 + i) % 2 == 0 else 0.0
+	_people.add(i, people[i].look)
+	_people.show_pose(i, MiniPeople.pose(mode, _time + i * 0.37, _facing[i]))
 	ci.draw_rect(Rect2(Vector2(feet.x - 7, feet.y - 1), Vector2(14, 2)), Color(0.082, 0.078, 0.11, 0.25))
-	var at := (feet - Vector2(w / 2.0, h - 4 + bob)).round()
-	if _facing[i] < 0.0:
-		ci.draw_texture_rect(tex, Rect2(at + Vector2(w, 0), Vector2(-w, h)), false)
-	else:
-		ci.draw_texture(tex, at)
+	_people.draw(ci, i, feet)
 	if i == UltimateGame.YOU:
-		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(w / 2.0 - 3, -4), at + Vector2(w / 2.0 + 3, -4), at + Vector2(w / 2.0, 0)]), UI.GOLD)
+		var tip := MiniArt.snap(Rect2(feet + Vector2(0, -47), Vector2.ZERO)).position
+		ci.draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, -5), tip + Vector2(4, -5), tip]), OUTLINE)
+		ci.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2.5, -4), tip + Vector2(2.5, -4), tip + Vector2(0, -1)]), UI.GOLD)
 
 
 func _draw_disc(ci: CanvasItem) -> void:
@@ -287,44 +285,42 @@ func _draw_disc(ci: CanvasItem) -> void:
 		ground.x += 6.0 * signf(_facing[game.holder])
 	ci.draw_rect(Rect2(ground + Vector2(-4, -1), Vector2(8, 2)), Color(0.082, 0.078, 0.11, 0.3))
 	var p := (ground - Vector2(0, height)).round()
-	ci.draw_rect(Rect2(p + Vector2(-5, -2), Vector2(10, 4)), OUTLINE)
-	ci.draw_rect(Rect2(p + Vector2(-4, -2), Vector2(8, 3)), DISC)
-	ci.draw_rect(Rect2(p + Vector2(-4, 0), Vector2(8, 1)), DISC_RIM)
+	# a flat disc seen nearly edge on: rim, face and a glint
+	var rows := [[-2.5, 3.0], [-2.0, 4.5], [-1.5, 5.5], [-1.0, 6.0], [-0.5, 6.0], [0.0, 5.5], [0.5, 4.5], [1.0, 3.0]]
+	for row: Array in rows:
+		var y: float = row[0]
+		var half: float = row[1]
+		ci.draw_rect(Rect2(p + Vector2(-half - 0.5, y), Vector2(half * 2 + 1, 0.5)), OUTLINE)
+		if y > -2.5 and y < 1.0:
+			ci.draw_rect(Rect2(p + Vector2(-half, y), Vector2(half * 2, 0.5)), DISC if y < 0.0 else DISC_RIM)
+	ci.draw_rect(Rect2(p + Vector2(-3, -1.5), Vector2(3, 0.5)), Color.WHITE)
 
 
 func _draw_hud(ci: CanvasItem) -> void:
 	var names: Dictionary = CrewTraditions.CLASSIC.names
 	var other := "vogelsang" if side == "merced_lake" else "merced_lake"
 	var card := Rect2(130, 6, 220, 30)
-	UI.panel(ci, card)
-	UI.ink(ci, Vector2(card.position.x + 8, card.position.y + 13), (names[side] as String).capitalize() + " (you)", UI.INK_SOFT, 8)
-	UI.ink(ci, Vector2(card.end.x - 8, card.position.y + 13), (names[other] as String).capitalize(), UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
-	UI.ink(ci, Vector2(card.get_center().x, card.position.y + 25), "%d  -  %d" % game.score, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	MiniArt.panel(ci, card)
+	UI.ink(ci, Vector2(card.position.x + 8, card.position.y + 13), (names[side] as String).capitalize() + " (you)", UiInk.DIM, 8)
+	UI.ink(ci, Vector2(card.end.x - 8, card.position.y + 13), (names[other] as String).capitalize(), UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.ink(ci, Vector2(card.get_center().x, card.position.y + 25), "%d  -  %d" % game.score, UiInk.TEXT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if game.holder == UltimateGame.YOU and not game.is_over():
 		var stall := mini(int(game.held_for / UltimateGame.STALL * 10.0) + 1, 10)
 		UI.outlined(ci, _screen(game.pos[UltimateGame.YOU]) + Vector2(0, -50), "Stall %d" % stall, UI.WARN if stall >= 7 else UI.CREAM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if _speech.age < 1.8 and _speech.text != "":
-		var at: Vector2 = _speech.at
-		var w := minf(float(_speech.text.length()) * 5.0 + 12.0, 170.0)
-		var r := Rect2(Vector2(clampf(at.x - w / 2.0, 4.0, SCREEN.x - w - 4.0), clampf(at.y - 20, 40.0, 220.0)), Vector2(w, 16))
-		ci.draw_rect(r.grow(1), OUTLINE)
-		ci.draw_rect(r, UI.CREAM)
-		UI.ink(ci, Vector2(r.get_center().x, r.position.y + 11), _speech.text, UI.PAPER, 8, w - 6.0, HORIZONTAL_ALIGNMENT_CENTER)
+		MiniArt.bubble(ci, _speech.at, _speech.text, SCREEN.x, 40.0)
 	if game.is_over():
 		var c := Rect2(140, 70, 200, 76)
-		UI.panel(ci, c)
+		MiniArt.panel(ci, c)
 		var won := game.won()
-		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 20), ("%s WIN!" % (names[side] as String).to_upper()) if won else ("%s WIN" % (names[other] as String).to_upper()), UI.GOLD if won else UI.CREAM, 11, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 38), "%d - %d" % game.score, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 54), "The Golden Ladle goes to %s." % _camp_name(side if won else other), UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 68), "%s: done" % _use_button(), UI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 20), ("%s WIN!" % (names[side] as String).to_upper()) if won else ("%s WIN" % (names[other] as String).to_upper()), UiInk.HEADING if won else UiInk.TEXT, 11, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 38), "%d - %d" % game.score, UiInk.TEXT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 54), "The Golden Ladle goes to %s." % _camp_name(side if won else other), UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(c.get_center().x, c.position.y + 68), "%s: done" % _use_button(), UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var verb := "Throw" if game.holder == UltimateGame.YOU else ("Lay out" if game.offense == 1 else "Cut")
 	var hint := "[%s] Run / aim   [%s] %s   [%s] Leave" % [UI.button(ci, "Arrows", "Stick"), _use_button(), verb, UI.button(ci, "Esc", "B")]
-	var w := UI.keys_width(hint, 8)
-	var at := Vector2(SCREEN.x / 2.0 - w / 2.0, SCREEN.y - 13).round()
-	ci.draw_rect(Rect2(at - Vector2(5, 2), Vector2(w + 10, 13)), Color(OUTLINE, 0.7))
-	ButtonHints.draw_hint(ci, UI.font(), 8, hint, at, UI.CREAM)
+	MiniArt.hint(ci, Vector2(SCREEN.x / 2.0, SCREEN.y - 14), hint)
 
 
 static func _camp_name(camp: String) -> String:

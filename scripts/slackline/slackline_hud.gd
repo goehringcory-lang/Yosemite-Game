@@ -1,7 +1,7 @@
 class_name SlacklineHud
 extends RefCounted
-## The slackline screen's overlays, drawn on the climbing screen's wood and
-## parchment panels (ClimbUi): the balance meter, the line plate with your
+## The slackline screen's overlays, on the menus' cream paper and oak
+## (MiniArt, UiInk): the balance meter, the line plate with your
 ## progress, the score and flow, the trick prompt, the pop-up callouts, the
 ## card where you pick a line, and the results card with its medal.
 
@@ -20,16 +20,10 @@ const MEDAL_NAMES := ["", "Bronze", "Silver", "Gold"]
 
 # ---------------------------------------------------------------- walking
 
-## A light dark-glass chip for the walking overlays: no wood, so the trees
-## and the line show through. [param alpha] fades the whole chip.
-static func chip(ci: CanvasItem, r: Rect2, alpha := 0.62) -> void:
-	r = Rect2(r.position.round(), r.size.round())
-	UI.glass(ci, r, alpha)
-	# a gold hairline on top and a notch of it at each end, like the game's
-	# brass, so the chip still belongs with the other panels
-	ci.draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(r.size.x, 1)), Color(UI.GOLD, 0.35 * alpha / 0.62))
-	for x in [r.position.x, r.end.x - 1.0]:
-		ci.draw_rect(Rect2(x, r.position.y, 1, 4), Color(UI.GOLD, 0.8))
+## A small cream card for the walking overlays. [param alpha] fades the whole
+## card, so the trees and the line show through while you're steady.
+static func chip(ci: CanvasItem, r: Rect2, alpha := 1.0) -> void:
+	MiniArt.panel(ci, r, alpha)
 
 
 ## Where a lean sits: 0 steady, 1 stopping to steady yourself, 2 nearly off.
@@ -58,7 +52,7 @@ static func meter(ci: CanvasItem, state: SlacklineState, ghost: float, time: flo
 		att = 1.0
 	var r := Rect2(150, 8, 180, 22)
 	r.position += Vector2(sin(time * 61.0), cos(time * 47.0)) * shake
-	chip(ci, r, 0.5 * att)
+	chip(ci, r, 0.45 + 0.55 * att)
 	var bar := Rect2(r.position.x + 8, r.position.y + 9, r.size.x - 16, 5)
 	var mid := bar.get_center().x
 	var a := 0.4 + 0.6 * att
@@ -160,17 +154,17 @@ static func plate(ci: CanvasItem, line: Dictionary, state: SlacklineState, best_
 	if best_medal > 0:
 		medal(ci, Vector2(x + 3, r.position.y + 10), best_medal)
 		x += 11
-	UI.outlined(ci, Vector2(x, r.position.y + 12), line.name, UI.CREAM, 10)
+	UI.ink(ci, Vector2(x, r.position.y + 12), line.name, UiInk.TEXT, 10)
 	var meters := int(roundf(state.progress * float(line.meters)))
-	UI.outlined(ci, Vector2(r.end.x - 8, r.position.y + 12), "%d/%d m" % [meters, line.meters], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.ink(ci, Vector2(r.end.x - 8, r.position.y + 12), "%d/%d m" % [meters, line.meters], UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	var track := Rect2(r.position.x + 8, r.end.y - 7, r.size.x - 16, 2)
 	ci.draw_rect(track, Color(0, 0, 0, 0.45))
-	ci.draw_rect(Rect2(track.position, Vector2(track.size.x * state.progress, track.size.y)), UI.GOLD)
+	ci.draw_rect(Rect2(track.position, Vector2(track.size.x * state.progress, track.size.y)), UiInk.HEADING)
 	for q in range(1, 4):
-		ci.draw_rect(Rect2(track.position.x + track.size.x * q / 4.0, track.position.y - 1, 1, 4), UI.CREAM if state.progress * 4.0 >= q else Color(UI.CREAM, 0.3))
+		ci.draw_rect(Rect2(track.position.x + track.size.x * q / 4.0, track.position.y - 1, 1, 4), UiInk.TEXT if state.progress * 4.0 >= q else Color(UiInk.TEXT, 0.3))
 	var mx := roundf(track.position.x + track.size.x * state.progress)
 	ci.draw_rect(Rect2(mx - 1, track.position.y - 2, 3, 6), OUTLINE)
-	ci.draw_rect(Rect2(mx, track.position.y - 1, 1, 4), UI.CREAM)
+	ci.draw_rect(Rect2(mx, track.position.y - 1, 1, 4), UiInk.TEXT)
 
 
 ## The score, top right, counting up to the real one, your best on this line
@@ -181,15 +175,15 @@ static func score_box(ci: CanvasItem, state: SlacklineState, shown: int, pulse: 
 	var r := Rect2(SCREEN.x - 136, 8, 130, 24)
 	chip(ci, r)
 	var beating := best > 0 and shown > best
-	var col := UI.CREAM.lerp(UI.GOLD, maxf(pulse, 1.0 if beating else 0.0))
-	UI.outlined(ci, r.position + Vector2(8, 12), "%d" % shown, col, 12)
+	var col := UiInk.TEXT.lerp(UiInk.HEADING, maxf(pulse, 1.0 if beating else 0.0))
+	UI.ink(ci, r.position + Vector2(8, 12), "%d" % shown, col, 12)
 	var sub := "New best!" if beating else ("Best %d" % best if best > 0 else "")
 	if sub != "":
-		UI.outlined(ci, r.position + Vector2(8, 22), sub, UI.GOLD if beating else UI.INK_SOFT, 10)
+		UI.ink(ci, r.position + Vector2(8, 22), sub, UiInk.HEADING if beating else UiInk.DIM, 10)
 	var f := state.flow()
-	var fcol: Color = [UI.INK_SOFT, UI.GOOD_DARK, UI.GOLD][f - 1]
+	var fcol: Color = [UiInk.DIM, UiInk.GOOD, UiInk.HEADING][f - 1]
 	var grow := pulse * 1.5
-	UI.outlined(ci, Vector2(r.end.x - 8, r.position.y + 12 - grow), "x%d" % f, fcol, 12, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.ink(ci, Vector2(r.end.x - 8, r.position.y + 12 - grow), "x%d" % f, fcol, 12, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	# flow pips: one per step earned, the next one filling
 	var steps: Array = SlacklineState.FLOW_STEPS
 	var frac := 1.0
@@ -213,8 +207,8 @@ static func streak(ci: CanvasItem, count: int, age: float) -> void:
 	var label := "Trick streak x%d" % count
 	var w := UI.text_width(label, 10) + 14
 	var r := Rect2(SCREEN.x - 6 - w, 36, w, 14)
-	chip(ci, r, 0.5)
-	UI.outlined(ci, r.position + Vector2(7, 11), label, UI.GOLD.lerp(UI.CREAM, clampf(1.0 - age * 3.0, 0.0, 1.0) * 0.6), 10)
+	chip(ci, r, 0.9)
+	UI.ink(ci, r.position + Vector2(7, 11), label, UiInk.HEADING.lerp(UiInk.TEXT, clampf(1.0 - age * 3.0, 0.0, 1.0) * 0.6), 10)
 
 
 ## The trick you can do next, bottom center. Lit when you're steady enough to
@@ -237,16 +231,16 @@ static func trick_prompt(ci: CanvasItem, state: SlacklineState, key: String, tim
 	var w := maxf(UI.keys_width(label, 10) + (UI.text_width(tail, 10) + 14 if tail != "" else 0.0), 90.0) + 18
 	var r := Rect2((SCREEN.x - w) / 2.0, SCREEN.y - 24, w, 16)
 	var a := 1.0 if ready or doing else 0.85
-	chip(ci, r, 0.66 * a)
+	chip(ci, r, a)
 	if doing:
 		var f := clampf(state.trick_age / float(state.trick.time), 0.0, 1.0)
-		ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 3, (r.size.x - 2) * f, 2), UI.GOLD)
-	var col := UI.GOLD if doing else (UI.CREAM if ready else UI.INK_SOFT)
+		ci.draw_rect(Rect2(r.position.x + 1, r.end.y - 3, (r.size.x - 2) * f, 2), UiInk.HEADING)
+	var col := UiInk.HEADING if doing else (UiInk.TEXT if ready else UiInk.DIM)
 	if ready and fmod(time, 1.0) < 0.12:
-		col = Color.WHITE
+		col = UiInk.HEADING
 	UI.keys(ci, Vector2(r.position.x + 9, r.position.y + 12), label, col, 10, HORIZONTAL_ALIGNMENT_LEFT, a)
 	if tail != "":
-		UI.text(ci, Vector2(r.end.x - 9, r.position.y + 12), tail, Color(UI.INK_SOFT, 0.85), 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		UI.text(ci, Vector2(r.end.x - 9, r.position.y + 12), tail, Color(UiInk.DIM, 0.85), 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 ## Why the next trick can't start yet.
@@ -277,8 +271,8 @@ static func hint(ci: CanvasItem, text: String, y: float, alpha: float) -> void:
 		return
 	var w := UI.keys_width(text, 10) + 16
 	var r := Rect2((SCREEN.x - w) / 2.0, y, w, 16)
-	chip(ci, r, 0.62 * alpha)
-	UI.keys(ci, Vector2(r.position.x + 8, r.position.y + 12), text, UI.CREAM, 10, HORIZONTAL_ALIGNMENT_LEFT, alpha)
+	chip(ci, r, alpha)
+	UI.keys(ci, Vector2(r.position.x + 8, r.position.y + 12), text, UiInk.TEXT, 10, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 
 
 ## Callouts that pop up and float away: {"text", "color", "age", "at", "big"}.
@@ -321,8 +315,8 @@ static func medal(ci: CanvasItem, at: Vector2, tier: int, big := false, shine :=
 	at = at.round()
 	if tier <= 0:
 		ci.draw_circle(at, r + 1, OUTLINE)
-		ci.draw_circle(at, r, UI.PAPER_DARK)
-		ci.draw_circle(at, r - 1.5, UI.PAPER_DARK.lightened(0.08))
+		ci.draw_circle(at, r, UiInk.CARD)
+		ci.draw_circle(at, r - 1.5, UiInk.WELL)
 		return
 	var cols: Array = MEDALS[tier - 1]
 	# the ribbon, a V of red and cream
@@ -356,39 +350,39 @@ static func select_card(ci: CanvasItem, rows: Array[Dictionary], chosen: int, ag
 	var h := 76.0 + rows.size() * 24.0 + blurb.size() * 12.0 + 26.0
 	var slide := 1.0 - pow(1.0 - minf(age * 3.5, 1.0), 3.0)
 	var r := Rect2((SCREEN.x - w) / 2.0, lerpf(SCREEN.y + 10, (SCREEN.y - h) / 2.0 + 6, slide), w, h)
-	UI.panel(ci, r)
+	MiniArt.panel(ci, r)
 	var x := r.position.x + 16
-	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 22), "The Camp 4 Slacklines", UI.GOLD, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 22), "The Camp 4 Slacklines", UiInk.HEADING, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if legend:
-		UI.ink(ci, Vector2(r.get_center().x, r.position.y + 36), "Camp 4 Legend: gold on every line", UI.GOOD_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(r.get_center().x, r.position.y + 36), "Camp 4 Legend: gold on every line", UiInk.GOOD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		UI.ink(ci, Vector2(r.get_center().x, r.position.y + 36), "Walk them end to end. Style earns silver and gold.", UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	ci.draw_rect(Rect2(x, r.position.y + 42, w - 32, 1), UI.PAPER_DARK)
+		UI.ink(ci, Vector2(r.get_center().x, r.position.y + 36), "Walk them end to end. Style earns silver and gold.", UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	ci.draw_rect(Rect2(x, r.position.y + 42, w - 32, 1), UiInk.CARD)
 	var y := r.position.y + 50
 	for i in rows.size():
 		var row: Dictionary = rows[i]
 		var l: Dictionary = row.line
 		var rr := Rect2(x - 4, y, w - 24, 22)
 		if i == chosen:
-			ci.draw_rect(rr, UI.PAPER_DARK)
-			ci.draw_rect(Rect2(rr.position, Vector2(2, rr.size.y)), UI.GOLD)
+			ci.draw_rect(rr, UiInk.CARD)
+			ci.draw_rect(Rect2(rr.position, Vector2(2, rr.size.y)), UiInk.HEADING)
 			# the cursor nudges toward the row
 			var nudge := sin(age * 8.0) * 1.0
-			_chevron(ci, Vector2(rr.position.x - 6 + nudge, rr.get_center().y + 1), 1, UI.GOLD)
+			_chevron(ci, Vector2(rr.position.x - 6 + nudge, rr.get_center().y + 1), 1, UiInk.HEADING)
 		var open: bool = row.open
-		var col := UI.INK if open else UI.INK_SOFT
+		var col := UiInk.TEXT if open else UiInk.DIM
 		medal(ci, Vector2(x + 8, y + 11), int(row.medal) if open else 0)
 		UI.ink(ci, Vector2(x + 20, y + 10), l.name if open else "%s (locked)" % l.name, col, 10)
-		UI.ink(ci, Vector2(x + 20, y + 20), "%d m · %s" % [l.meters, l.height], UI.INK_SOFT, 10)
+		UI.ink(ci, Vector2(x + 20, y + 20), "%d m · %s" % [l.meters, l.height], UiInk.DIM, 10)
 		if open and int(row.best) > 0:
-			UI.ink(ci, Vector2(rr.end.x - 8, y + 10), "Best %d" % row.best, UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			UI.ink(ci, Vector2(rr.end.x - 8, y + 10), "Best %d" % row.best, UiInk.TEXT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		if open:
-			UI.ink(ci, Vector2(rr.end.x - 8, y + 20), "Silver %d · Gold %d" % [l.silver, l.gold], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			UI.ink(ci, Vector2(rr.end.x - 8, y + 20), "Silver %d · Gold %d" % [l.silver, l.gold], UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += 24.0
-	ci.draw_rect(Rect2(x, y + 2, w - 32, 1), UI.PAPER_DARK)
+	ci.draw_rect(Rect2(x, y + 2, w - 32, 1), UiInk.CARD)
 	for i in blurb.size():
-		UI.ink(ci, Vector2(x, y + 16 + i * 12), blurb[i], UI.INK, 10)
-	UI.keys(ci, Vector2(r.get_center().x, r.end.y - 10), keys, UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.ink(ci, Vector2(x, y + 16 + i * 12), blurb[i], UiInk.TEXT, 10)
+	UI.keys(ci, Vector2(r.get_center().x, r.end.y - 10), keys, UiInk.DIM, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 static func _locked_text(line: Dictionary) -> String:
@@ -410,12 +404,12 @@ static func result_card(ci: CanvasItem, info: Dictionary, age: float, keys: Stri
 	var h := 64.0 + rows.size() * 13.0 + 22.0 + detail.size() * 12.0 + note.size() * 12.0 + (34.0 if info.prize else 0.0) + 14.0
 	var slide := 1.0 - pow(1.0 - minf(age * 3.5, 1.0), 3.0)
 	var r := Rect2((SCREEN.x - w) / 2.0, lerpf(SCREEN.y + 10, (SCREEN.y - h) / 2.0, slide), w, h)
-	UI.panel(ci, r)
+	MiniArt.panel(ci, r)
 	var x := r.position.x + 16
 	var walked: bool = info.medal > 0
-	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 24), info.title, UI.GOOD_DARK if walked else UI.WARN_DARK, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 38), info.line, UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	ci.draw_rect(Rect2(x, r.position.y + 44, w - 32, 1), UI.PAPER_DARK)
+	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 24), info.title, UiInk.GOOD if walked else UiInk.SHORT, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 38), info.line, UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	ci.draw_rect(Rect2(x, r.position.y + 44, w - 32, 1), UiInk.CARD)
 	var y := r.position.y + 58
 	var t := tally_time(rows.size())
 	for i in rows.size():
@@ -424,34 +418,34 @@ static func result_card(ci: CanvasItem, info: Dictionary, age: float, keys: Stri
 			break
 		var row: Array = rows[i]
 		var f := clampf((age - shown_at) / 0.22, 0.0, 1.0)
-		UI.ink(ci, Vector2(x, y + i * 13), str(row[0]), UI.INK, 10)
+		UI.ink(ci, Vector2(x, y + i * 13), str(row[0]), UiInk.TEXT, 10)
 		var value := str(row[1])
 		if value.is_valid_int():
 			value = str(int(roundf(int(value) * f)))
-		UI.ink(ci, Vector2(r.end.x - 120, y + i * 13), value, UI.CREAM, 10, 104.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		UI.ink(ci, Vector2(r.end.x - 120, y + i * 13), value, UiInk.TEXT, 10, 104.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += rows.size() * 13.0
-	ci.draw_rect(Rect2(x, y - 6, w - 32, 1), UI.PAPER_DARK)
+	ci.draw_rect(Rect2(x, y - 6, w - 32, 1), UiInk.CARD)
 	if age >= t:
-		UI.ink(ci, Vector2(x, y + 8), "Score", UI.GOLD, 12)
-		UI.ink(ci, Vector2(r.end.x - 120, y + 8), "%d" % info.total, UI.GOLD, 12, 104.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		UI.ink(ci, Vector2(x, y + 8), "Score", UiInk.HEADING, 12)
+		UI.ink(ci, Vector2(r.end.x - 120, y + 8), "%d" % info.total, UiInk.HEADING, 12, 104.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		var before := int(info.get("best_before", 0))
 		if info.new_best:
 			if fmod(age, 0.8) < 0.6:
-				UI.ink(ci, Vector2(x + 46, y + 8), "New best!", UI.GOOD_DARK, 10)
+				UI.ink(ci, Vector2(x + 46, y + 8), "New best!", UiInk.GOOD, 10)
 			if before > 0:
-				UI.ink(ci, Vector2(r.end.x - 16, y + 8), "was %d" % before, UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+				UI.ink(ci, Vector2(r.end.x - 16, y + 8), "was %d" % before, UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		elif before > 0:
-			UI.ink(ci, Vector2(r.end.x - 16, y + 8), "Best %d (%d short)" % [before, before - int(info.total)], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			UI.ink(ci, Vector2(r.end.x - 16, y + 8), "Best %d (%d short)" % [before, before - int(info.total)], UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	y += 22.0
 	for i in detail.size():
-		UI.ink(ci, Vector2(x, y - 2 + i * 12), detail[i], UI.GOLD, 10)
+		UI.ink(ci, Vector2(x, y - 2 + i * 12), detail[i], UiInk.HEADING, 10)
 	y += detail.size() * 12.0
 	for i in note.size():
-		UI.ink(ci, Vector2(x, y + i * 12), note[i], UI.INK_SOFT, 10)
+		UI.ink(ci, Vector2(x, y + i * 12), note[i], UiInk.DIM, 10)
 	y += note.size() * 12.0
 	if info.prize and age >= t:
 		ci.draw_texture_rect(info.prize, Rect2(Vector2(x, y - 4), Vector2(32, 32)), false)
-		UI.text(ci, Vector2(x + 38, y + 16), info.prize_text, UI.CREAM, 10)
+		UI.ink(ci, Vector2(x + 38, y + 16), info.prize_text, UiInk.TEXT, 10)
 	# the medal stamps down after the tally
 	if info.medal > 0 and age >= t:
 		var land := clampf((age - t) / 0.18, 0.0, 1.0)
@@ -461,9 +455,9 @@ static func result_card(ci: CanvasItem, info: Dictionary, age: float, keys: Stri
 		medal(ci, Vector2.ZERO, info.medal, true, (age - t) * 0.7 if land >= 1.0 else 0.0)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if land >= 1.0:
-			UI.ink(ci, at + Vector2(0, 18), MEDAL_NAMES[info.medal], MEDALS[info.medal - 1][2], 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+			UI.ink(ci, at + Vector2(0, 18), MEDAL_NAMES[info.medal], (MEDALS[info.medal - 1][1] as Color).darkened(0.2), 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if age >= t:
-		UI.keys(ci, Vector2(r.get_center().x, r.end.y - 10), keys, UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.keys(ci, Vector2(r.get_center().x, r.end.y - 10), keys, UiInk.DIM, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## Seconds until a results card with [param rows] rows has counted up.

@@ -136,6 +136,10 @@ var _slip_age := 0.0
 var _was_inside := false
 var _rng := RandomNumberGenerator.new()
 var _canvas: Control
+var _river: Texture2D
+var _hole: Texture2D
+var _trout: Texture2D
+var _angler: Texture2D
 var _label: Label
 var _in_band := 0.0
 
@@ -150,15 +154,26 @@ func _ready() -> void:
 	UiText.keep_plain(_canvas)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw)
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_canvas)
+	_river = MiniArt.texture(_paint_river(false))
+	_hole = MiniArt.texture(_paint_river(true))
+	_trout = MiniArt.texture(_paint_trout())
+	_angler = PlayerLook.sheet()
 	_label = ButtonHints.new()
 	_label.position = Vector2(BAR.position.x - 70, BAR.end.y + 8)
 	_label.custom_minimum_size = Vector2(162, 0)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.add_theme_color_override("font_color", TEXT)
+	_label.add_theme_color_override("font_color", UiInk.TEXT)
+	# dark words on paper take no drop shadow or outline
+	_label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	_label.add_theme_constant_override("outline_size", 0)
 	var card := StyleBoxFlat.new()
-	card.bg_color = Color(FRAME, 0.85)
-	card.set_content_margin_all(2)
+	card.bg_color = UiInk.PAPER
+	card.border_color = UiInk.OAK
+	card.set_border_width_all(1)
+	card.set_corner_radius_all(2)
+	card.set_content_margin_all(3)
 	_label.add_theme_stylebox_override("normal", card)
 	_canvas.add_child(_label)
 	_show_label()
@@ -437,52 +452,96 @@ func _draw() -> void:
 	_draw_flash()
 
 
-## The cast card: which cast it is, a little angler with the line laid out
-## behind or ahead, and the meter with its green and bright perfect middle.
+## The cast card: which cast it is, you with the line laid out behind or
+## ahead, and the meter with its green and bright perfect middle.
 func _draw_meter() -> void:
 	var ci := _canvas
-	ClimbUI.panel(ci, CARD)
+	MiniArt.panel(ci, CARD)
 	var back := phase == Phase.BACK_CAST
 	var title := "BACK CAST" if back else "FORWARD CAST"
-	ClimbUI.ink(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.position.y + 16), title, ClimbUI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	ClimbUI.ink(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.position.y + 16), title, UiInk.HEADING, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if not back:
-		ClimbUI.ink(ci, Vector2(CARD.end.x - 10, CARD.position.y + 16), "back: " + back_cast, ClimbUI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
-	_draw_caster(Vector2(CARD.position.x + 22, CARD.position.y + 44), back)
+		ClimbUI.ink(ci, Vector2(CARD.end.x - 10, CARD.position.y + 16), "back: " + back_cast, UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	_draw_caster(Vector2(CARD.position.x + 22, CARD.position.y + 48), back)
 	var bar := Rect2(CARD.position.x + 44, CARD.position.y + 30, CARD.size.x - 58, 12)
-	ci.draw_rect(bar.grow(1), ClimbUI.WOOD_DARK)
-	ci.draw_rect(bar, Color("5e4a38"))
-	var win := window()
-	var good := Rect2(bar.position.x + bar.size.x * (meter_center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y)
-	ci.draw_rect(good, ClimbUI.GOOD_DARK)
-	ClimbUI.zone_ends(ci, good)
-	var perfect_w := win * PERFECT_SHARE
-	var perfect := Rect2(bar.position.x + bar.size.x * (meter_center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
-	ci.draw_rect(perfect, ClimbUI.GOOD)
-	ci.draw_rect(Rect2(perfect.position.x, perfect.position.y, perfect.size.x, 2), ClimbUI.GOOD.lightened(0.4))
-	var mx := bar.position.x + bar.size.x * meter_pos
-	ci.draw_rect(Rect2(mx - 1, bar.position.y - 4, 3, bar.size.y + 8), ClimbUI.WOOD_DARK)
-	ci.draw_rect(Rect2(mx, bar.position.y - 3, 1, bar.size.y + 6), ClimbUI.CREAM)
+	MiniArt.timing(ci, bar, meter_center, window(), PERFECT_SHARE, meter_pos)
 	var hint := "[%s] Stop in the green" % _use_button()
 	if fly.has("name"):
 		hint += "  ·  %s" % fly.name
-	ClimbUI.keys(ci, Vector2(bar.position.x + bar.size.x / 2, CARD.end.y - 14), hint, ClimbUI.INK_SOFT, 9, HORIZONTAL_ALIGNMENT_CENTER)
+	ClimbUI.keys(ci, Vector2(bar.position.x + bar.size.x / 2, CARD.end.y - 14), hint, UiInk.DIM, 9, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-## A stick of an angler with the rod up: the line loops out behind on the
-## back cast and ahead on the forward cast, unrolling as the marker sweeps.
+## You, side on with the rod up: the line loops out behind on the back cast
+## and ahead on the forward cast, unrolling as the marker sweeps.
 func _draw_caster(feet: Vector2, back: bool) -> void:
 	var ci := _canvas
-	ci.draw_rect(Rect2(feet.x - 2, feet.y - 12, 4, 8), Color("6a7a4a"))
-	ci.draw_rect(Rect2(feet.x - 2, feet.y - 4, 4, 4), Color("4a4038"))
-	ci.draw_rect(Rect2(feet.x - 2, feet.y - 16, 4, 4), Color("e0ac7e"))
-	ci.draw_rect(Rect2(feet.x - 3, feet.y - 17, 6, 2), Color("7a7a5a"))
-	var hand := feet + Vector2(2, -10)
-	var tip := hand + (Vector2(-7, -12) if back else Vector2(9, -10))
-	ci.draw_line(hand, tip, Color("8a5a2e"), 1.0)
+	ci.draw_rect(Rect2(feet.x - 7, feet.y - 1, 14, 2), Color(0.08, 0.06, 0.09, 0.2))
+	# your own sheet, facing the water (the right), one game pixel to a texel
+	ci.draw_texture_rect_region(_angler, Rect2(feet - Vector2(8, 23.5), Vector2(16, 24)),
+		Rect2(8 * 32, 3 * 48, 32, 48))
+	var hand := feet + Vector2(6, -9)
+	var tip := hand + (Vector2(-9, -16) if back else Vector2(10, -13))
+	ci.draw_line(hand, tip, Color("2a1b14"), 1.5)
+	ci.draw_line(hand, tip, Color("c9883a"), 0.5)
 	var reach := 6.0 + 10.0 * (meter_pos if meter_dir > 0.0 else 1.0 - meter_pos)
-	var end := tip + Vector2(-reach if back else reach, 2.0)
-	ci.draw_line(tip, end, LINE_COLOR, 1.0)
-	ci.draw_rect(Rect2(end - Vector2(1, 1), Vector2(2, 2)), FLY_COLOR)
+	var end := tip + Vector2(-reach if back else reach, 3.0)
+	var mid := tip.lerp(end, 0.5) + Vector2(0, -3)
+	ci.draw_polyline(PackedVector2Array([tip, tip.lerp(mid, 0.6), mid, mid.lerp(end, 0.5), end]), Color("a8741a"), 0.5)
+	ci.draw_rect(MiniArt.snap(Rect2(end - Vector2(1, 1), Vector2(2, 2))), FLY_COLOR)
+
+
+## The river (or the dark under the ice) in the reel's bar, 44 x 272.
+func _paint_river(frozen: bool) -> Image:
+	var w := int(BAR.size.x * 2)
+	var h := int(BAR.size.y * 2)
+	var P := preload("res://scripts/climb/art/climb_paint.gd")
+	var im := P.make(w, h)
+	var top := WATER_TOP if not frozen else Color("5a8a9a")
+	var deep := WATER_DEEP if not frozen else Color("132c40")
+	for y in h:
+		for x in w:
+			var q: float = y / float(h) * 9.0 + (P.BAYER[y % 4][x % 4] / 16.0 - 0.5) * 0.9
+			im.set_pixel(x, y, top.lerp(deep, clampf(floorf(q) / 8.0, 0.0, 1.0)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	# glints near the top, fading with depth
+	for i in 90:
+		var y := int(pow(rng.randf(), 1.8) * (h - 4))
+		var x := rng.randi_range(0, w - 8)
+		var col := im.get_pixel(x, y).lightened(0.3 - 0.2 * y / h)
+		var run := rng.randi_range(3, 9)
+		P.rect(im, x, y, run, 1, col)
+		P.rect(im, x + 2, y + 1, run - 2, 1, col.darkened(0.12))
+	# gravel and weed on the bed
+	for i in 34:
+		var x := rng.randi_range(2, w - 4)
+		var y := h - rng.randi_range(2, 14)
+		P.ellipse(im, x, y, rng.randf_range(2.0, 5.0), 2.4, Color("4a5a58").lerp(deep, 0.3))
+		P.rect(im, x - 1, y - 2, 3, 1, Color("8a9a8a").lerp(deep, 0.35))
+	for i in 7:
+		var x := rng.randi_range(2, w - 4)
+		for k in rng.randi_range(10, 34):
+			P.px(im, x + int(sin(k * 0.3 + i) * 2.0), h - 4 - k, Color("2c5a3a").lerp(deep, 0.25))
+	return im
+
+
+## A trout, side on, nosing left: 24 x 14.
+func _paint_trout() -> Image:
+	var P := preload("res://scripts/climb/art/climb_paint.gd")
+	var im := P.make(24, 14)
+	P.ellipse(im, 9, 7, 8.5, 4.5, FISH_COLOR)
+	for k in 6:
+		P.rect(im, 15 + k, 7 - 1 - k * 2 / 3, 1, 3 + k * 4 / 3, FISH_COLOR.darkened(0.15))
+	P.ellipse(im, 10, 5, 6.5, 2.0, Color("6a7a4a"))
+	P.rect(im, 4, 7, 13, 1, Color("d8788a"))
+	P.ellipse(im, 9, 9.5, 6.0, 1.6, Color("f5eee0"))
+	for at: Vector2i in [Vector2i(7, 4), Vector2i(11, 5), Vector2i(14, 4), Vector2i(9, 6)]:
+		P.px(im, at.x, at.y, Color("2a1b14"))
+	P.rect(im, 3, 5, 2, 2, Color("15141c"))
+	P.px(im, 3, 5, Color.WHITE)
+	P.rect(im, 9, 11, 4, 2, FISH_COLOR.darkened(0.2))
+	P.outline(im, Color("15141c"))
+	return im
 
 
 ## "PERFECT!", "Good" or "Missed!" rising over the card after a stop.
@@ -504,37 +563,35 @@ func _draw_bar() -> void:
 		# the take: the whole bar shudders
 		jolt = Vector2(sin(_strike_age * 90.0), cos(_strike_age * 70.0)) * 2.0 * (1.0 - _strike_age / 0.35)
 	ci.draw_set_transform(jolt)
-	var frame := BAR.grow(3)
-	ci.draw_rect(frame.grow(1), FRAME)
-	ci.draw_rect(frame, WOOD)
-	# the river, lighter at the top
-	var steps := 10
-	for i in steps:
-		var y := BAR.position.y + BAR.size.y * i / steps
-		ci.draw_rect(Rect2(BAR.position.x, y, BAR.size.x, ceilf(BAR.size.y / steps)), WATER_TOP.lerp(WATER_DEEP, float(i) / (steps - 1)))
+	MiniArt.panel(ci, BAR.grow(4))
+	MiniArt.box(ci, BAR, WATER_DEEP)
+	ci.draw_texture(_hole if ice else _river, BAR.position)
 	if phase == Phase.WAIT:
-		# the fly on the surface, bobbing
-		var bob := sin(Time.get_ticks_msec() / 220.0) * 1.5
-		ci.draw_rect(Rect2(BAR.position.x + BAR.size.x / 2 - 2, BAR.position.y + 4 + bob, 4, 3), FLY_COLOR)
+		# the fly on the surface, bobbing, and the rings it makes
+		var bob := roundf(sin(Time.get_ticks_msec() / 220.0) * 3.0) / 2.0
+		var at := Vector2(BAR.position.x + BAR.size.x / 2, BAR.position.y + 6 + bob)
+		ci.draw_rect(Rect2(at + Vector2(-5, 2), Vector2(10, 0.5)), Color(1, 1, 1, 0.45))
+		MiniArt.box(ci, Rect2(at + Vector2(-2, -1), Vector2(4, 2.5)), FLY_COLOR, Color("15141c"))
+		ci.draw_line(at + Vector2(0, -1), at + Vector2(-2, -4), Color("f5eee0"), 0.5)
+		ci.draw_line(at + Vector2(1, -1), at + Vector2(2, -4), Color("f5eee0"), 0.5)
+		ci.draw_set_transform(Vector2.ZERO)
 		return
-	var band_rect := Rect2(BAR.position.x + 1, _y(band + BAND), BAR.size.x - 2, BAR.size.y * BAND)
+	var band_rect := MiniArt.snap(Rect2(BAR.position.x + 1, _y(band + BAND), BAR.size.x - 2, BAR.size.y * BAND))
 	var held := fish_at >= band and fish_at <= band + BAND
 	# the band glows while the fish is in it
 	ci.draw_rect(band_rect, BAND_COLOR.lightened(0.25) if held else BAND_COLOR)
-	ci.draw_rect(Rect2(band_rect.position, Vector2(band_rect.size.x, 1)), Color(1, 1, 1, 0.5))
+	ci.draw_rect(Rect2(band_rect.position, Vector2(band_rect.size.x, 1)), Color(1, 1, 1, 0.6))
+	ci.draw_rect(band_rect, Color("15141c"), false, 0.5)
 	ClimbUI.zone_ends(ci, band_rect, true)
-	# the fish: a little body and tail
-	var fy := _y(fish_at)
-	var fx := BAR.position.x + BAR.size.x / 2
-	ci.draw_rect(Rect2(fx - 5, fy - 2, 8, 4), FISH_COLOR)
-	ci.draw_rect(Rect2(fx + 3, fy - 3, 3, 6), FISH_COLOR)
-	ci.draw_rect(Rect2(fx - 4, fy - 1, 1, 1), Color("15141c"))
+	var fish_pos := MiniArt.snap(Rect2(BAR.position.x + BAR.size.x / 2 - 6, _y(fish_at) - 3.5, 0, 0)).position
+	ci.draw_texture(_trout, fish_pos)
 	# how much line is left, beside the bar
-	var meter := Rect2(BAR.end.x + 6, BAR.position.y, 5, BAR.size.y)
-	ci.draw_rect(meter.grow(1), FRAME)
-	ci.draw_rect(meter, Color("2a1f1a"))
+	var meter := Rect2(BAR.end.x + 7, BAR.position.y, 6, BAR.size.y)
+	MiniArt.trough(ci, meter)
 	var pulse := line < LOW_LINE and fmod(_slip_age, 0.45) < 0.22
-	ci.draw_rect(Rect2(meter.position.x, meter.end.y - meter.size.y * line, meter.size.x, meter.size.y * line), ClimbUI.WARN if pulse else LINE_COLOR)
+	var fill := MiniArt.snap(Rect2(meter.position.x + 0.5, meter.end.y - meter.size.y * line, meter.size.x - 1, meter.size.y * line))
+	ci.draw_rect(fill, ClimbUI.WARN if pulse else Color("d8a63b"))
+	ci.draw_rect(Rect2(fill.position, Vector2(1, fill.size.y)), LINE_COLOR)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
