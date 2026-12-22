@@ -87,6 +87,13 @@ func grow() -> void:
 ## ones every time it's asked. Needs the physics space to know the obstacles
 ## (a physics frame after the map comes up). ForageSpawner keeps off them.
 func where() -> Dictionary:
+	# once they're up they stay put till the season turns, whatever else on
+	# the map (a quest's pickup, taken) would change where they'd go now
+	if grown_season == GameClock.season and grown_restored == _restored_now() and not _growing and get_child_count() > 0:
+		var standing := {}
+		for plant: PlantSpecimen in get_children():
+			standing[plant.plant_id] = standing.get(plant.plant_id, []) + [plant.cell]
+		return standing
 	# both spawners ask on the same frame as you arrive: work it out once
 	if _where_frame == Engine.get_physics_frames():
 		return _where
