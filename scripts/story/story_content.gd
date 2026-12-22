@@ -30,6 +30,7 @@ static func attach(region: Region) -> void:
 	QuestSights.attach(region)
 	# HUFF: the employee tent community behind Curry Village.
 	HuffCamp.dress(region)
+	BeachedBoats.dress(region)
 	# The Guardian's Year's work spots, and what the work leaves behind.
 	Stewardship.dress(region)
 	# Places brought back from old damage, drawn as they look today.

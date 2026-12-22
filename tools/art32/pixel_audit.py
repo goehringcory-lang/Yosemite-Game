@@ -5,7 +5,7 @@ nothing.
 For every PNG under assets/ (normal maps left out) it counts:
 - off-palette: the share of solid pixels whose colour is not one of the 46 in
   palette.py. Some sets keep their own colours on purpose (trees32's ramps,
-  cars32's paints, the people's sheets and the finish passes' extra shades),
+  the vehicles32 paints, the people's sheets and the finish passes' extra shades),
   so read this as "where to look", not "what to snap";
 - soft: pixels neither clear nor solid. Baked ground shadows use one fixed
   alpha on purpose; anything with many different alphas is a resize leftover;
