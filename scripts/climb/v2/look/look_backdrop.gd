@@ -217,7 +217,7 @@ func _paint(with_land: bool) -> void:
 			var im: Image = layer.image
 			entry["size"] = Vector2(im.get_size())
 			# Twice as fine, its steps smoothed: nearer the wall's own grain.
-			entry["tex"] = ImageTexture.create_from_image(ClimbHiRes.scale2x(im, {}, false))
+			entry["tex"] = ImageTexture.create_from_image(ClimbHiRes.scale2x(im, false))
 			entry.erase("image")
 			layers.append(entry)
 		built["layers"] = layers)

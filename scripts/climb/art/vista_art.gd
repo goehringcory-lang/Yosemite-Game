@@ -861,7 +861,7 @@ static func _valley(im: Image, kind: String, c: Dictionary, pal: Dictionary, rng
 	var meadows: Array[Vector3i] = []
 	match kind:
 		"el_cap_meadow":
-			meadows = [Vector3i(250, TOP + 62, 150), Vector3i(400, TOP + 84, 100), Vector3i(330, TOP + 120, 90)]
+			meadows = [Vector3i(250 + ox, TOP + 62, 150), Vector3i(400 + ox, TOP + 84, 100), Vector3i(330 + ox, TOP + 120, 90)]
 		"curry", "camp4", "ahwahnee":
 			meadows = [Vector3i(320 + ox, TOP + 90, 60), Vector3i(300 + ox, TOP + 52, 50), Vector3i(430 + ox, TOP + 100, 50), Vector3i(120 + ox, TOP + 70, 60)]
 	# and more along the river, the length of the view
@@ -892,15 +892,15 @@ static func _valley(im: Image, kind: String, c: Dictionary, pal: Dictionary, rng
 			ClimbLandscape._curry(im, TOP, pal, night, rng, ox)
 		"camp4":
 			ClimbLandscape._roads(im, TOP + 38, pal, w)
-			_mark(grid, gw, 300, TOP + 44, 440, TOP + 80, 1)
-			ClimbLandscape._camp4(im, TOP, pal, night, rng)
+			_mark(grid, gw, ox + 300, TOP + 44, ox + 440, TOP + 80, 1)
+			ClimbLandscape._camp4(im, TOP, pal, night, rng, ox)
 		"ahwahnee":
 			ClimbLandscape._roads(im, TOP + 40, pal, w)
-			_mark(grid, gw, 296, TOP + 40, 400, TOP + 72, 1)
-			ClimbLandscape._ahwahnee(im, TOP, pal, night, rng)
+			_mark(grid, gw, ox + 296, TOP + 40, ox + 400, TOP + 72, 1)
+			ClimbLandscape._ahwahnee(im, TOP, pal, night, rng, ox)
 		"el_cap_meadow":
 			ClimbLandscape._roads(im, TOP + 48, pal, w)
-			ClimbLandscape._el_cap_meadow(im, TOP, pal, rng)
+			ClimbLandscape._el_cap_meadow(im, TOP, pal, rng, ox)
 		"bridalveil_talus", "half_dome_forest":
 			for i in w / 6:
 				var tx := rng.randi_range(0, w - 5)

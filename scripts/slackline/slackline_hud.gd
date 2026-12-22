@@ -234,7 +234,7 @@ static func assist_tag(ci: CanvasItem) -> void:
 	if Settings.timing == 0:
 		return
 	var label := "Pace: %s" % Settings.TIMING_NAMES[Settings.timing]
-	UI.outlined(ci, Vector2(9, 45), label, Color(UI.CREAM, 0.6), 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, 0.7)
+	UI.outlined(ci, Vector2(9, 45), label, Color(UI.CREAM_SOFT, 0.7), 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, 0.7)
 
 
 ## A key hint along the bottom (the first walk shows how to lean).

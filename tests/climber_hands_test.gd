@@ -119,7 +119,7 @@ func test_climber() -> void:
 	var pose_jug := base.duplicate()
 	pose_jug["gr"] = "jug"
 	var mine := ClimbSprites.climber(pose_jug, KIT).get_image()
-	var shirt := ClimbSprites.SHIRT
+	var shirt: Color = ClimberStyle.current().shirt[ClimberStyle.BASE]
 	var found := false
 	for y in mine.get_height():
 		for x in mine.get_width():

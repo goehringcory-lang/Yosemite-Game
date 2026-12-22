@@ -2,12 +2,12 @@ class_name ClimbCheckHud
 extends RefCounted
 ## The panels for the climbing screen's work with gear (ClimbCheck): picking
 ## and seating a piece, the piton's hammer and depth, and the haul line with
-## the bag coming up it, in the screen's wood and parchment (ClimbHud,
+## the bag coming up it, in the same cream and oak as the panels (ClimbHud,
 ## ClimbUi). The moves themselves play on the wall (ClimbCruxStage).
 
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const SCREEN := Vector2(480, 270)
-const TRACK := Color("5e4a38")
+const TRACK := UiInk.WELL
 ## The steel of a piton, and the haul bag's canvas.
 const STEEL := Color("bdb8ae")
 const BAG := Color("b3362b")
@@ -50,15 +50,14 @@ static func _time_bar(ci: CanvasItem, r: Rect2, check: ClimbCheck) -> void:
 
 ## A framed horizontal track for a bar.
 static func _track(ci: CanvasItem, bar: Rect2) -> void:
-	ci.draw_rect(bar.grow(1), UI.WOOD_DARK)
-	ci.draw_rect(bar, TRACK)
+	MiniArt.trough(ci, bar)
 
 
 ## The marker on a bar: a dark post with a light line down it.
 static func _marker(ci: CanvasItem, bar: Rect2, at: float) -> void:
 	var mx := bar.position.x + bar.size.x * clampf(at, 0.0, 1.0)
-	ci.draw_rect(Rect2(mx - 1, bar.position.y - 3, 3, bar.size.y + 6), UI.WOOD_DARK)
-	ci.draw_rect(Rect2(mx, bar.position.y - 2, 1, bar.size.y + 4), UI.CREAM)
+	MiniArt.box(ci, Rect2(mx - 1, bar.position.y - 3, 2, bar.size.y + 6), UiInk.PAPER)
+	ci.draw_rect(MiniArt.snap(Rect2(mx - 0.5, bar.position.y - 2, 1, bar.size.y + 4)), Color("b3362b"))
 
 
 ## The green from [param from] to [param to] on a bar, with its bright middle
@@ -143,26 +142,26 @@ static func _place(ci: CanvasItem, r: Rect2, c: PlaceCheck) -> void:
 	for i in n:
 		var at := Vector2(roundf(x0 + i * step), r.position.y + 46)
 		if i == c.cursor:
-			ci.draw_rect(Rect2(at + Vector2(-7, -10), Vector2(15, 20)), UI.GOLD)
-			ci.draw_rect(Rect2(at + Vector2(-6, -9), Vector2(13, 18)), UI.WOOD_DARK)
+			ci.draw_rect(Rect2(at + Vector2(-6.5, -9.5), Vector2(14, 19)), UiInk.OUTLINE)
+			ci.draw_rect(Rect2(at + Vector2(-6, -9), Vector2(13, 18)), UiInk.TAB)
 		ClimbGearArt.icon(ci, at, c.pieces[i], not c.can_use(i))
 		var left := int(c.pieces[i].get("left", 0))
 		if c.pieces[i].get("kind", "") != "sling" and left > 1:
-			UI.outlined(ci, at + Vector2(9, 9), str(left), UI.CREAM, 8)
+			UI.ink(ci, at + Vector2(5, 9), str(left), UI.INK, 8)
 	# What you're holding, and how it fits.
 	var piece := c.selected()
 	var fit := "fits"
-	var fit_color := UI.GOOD_DARK
+	var fit_color := UI.GOOD_INK
 	match ClimbRack.misfit_side(piece, c.width):
 		1:
 			fit = "a size big: don't over-cam it"
-			fit_color = UI.WARN
+			fit_color = UI.WARN_DARK
 		-1:
 			fit = "a size small: it may tip out"
-			fit_color = UI.WARN
+			fit_color = UI.WARN_DARK
 	if piece.get("kind", "") == "sling":
 		fit = "always holds a short fall, no more"
-		fit_color = UI.WARN
+		fit_color = UI.WARN_DARK
 	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 68), "%s: %s" % [piece.get("name", "Cam"), fit], fit_color, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	# The trigger bar.
 	var bar := Rect2(r.position.x + 16, r.position.y + 72, 188, 5)
