@@ -11,10 +11,19 @@ shader_type canvas_item;
 //   - the result is stepped onto the rock's own ramp (ClimbRock.colors),
 //     dithered only mid-step, so the face keeps the game's pixel-art tones;
 //   - then crystals, stains, chalk, lichen, wet sheen, the night and the lamp.
+// It covers most of the screen, so it reads as few textures a pixel as it can:
+// flat rock (relief_tex) skips the height's neighbours and the shadow, and
+// only broken rock reads the facets. None of the textures has mipmaps, so
+// they are read with textureLod.
 // With ice on, the same pictures light a glacier: wind-carved snow, blue ice
 // where the snow is thin, no crystals, stains or lichen.
 
 uniform sampler2D forms_tex : filter_linear, repeat_enable;
+// the slope of forms_tex, worked out once by the painter (LookWallPaint._slope)
+uniform sampler2D swell_tex : filter_linear, repeat_enable;
+// 1 where a height pixel within reach isn't flat rock (LookWallPaint._relief)
+uniform sampler2D relief_tex : filter_nearest;
+const int RELIEF_CELL = 8;
 uniform sampler2D plates_tex : filter_nearest;
 uniform sampler2D chips_tex : filter_nearest;
 uniform sampler2D stains_tex : filter_linear, repeat_enable;
@@ -84,7 +93,7 @@ void fragment() {
 	float block = clamp(floor(fwidth(UV.x) * tsize.x + 0.5), 1.0, 4.0);
 	vec2 px = floor(UV * tsize / block) * block;
 	vec2 uv = (px + 0.5) * d;
-	vec4 edge = texture(edge_tex, vec2(0.5, uv.y));
+	vec4 edge = textureLod(edge_tex, vec2(0.5, uv.y), 0.0);
 	// Past the arete: sky (the backdrop shows through).
 	if (px.x >= edge.g) {
 		discard;
@@ -99,40 +108,47 @@ void fragment() {
 	float bayer = (float(BAYER[bp.y * 4 + bp.x]) + 0.5) / 16.0;
 
 	// --- the planes of the face
-	vec2 fd = 1.0 / vec2(textureSize(forms_tex, 0));
-	vec2 swell = vec2(texture(forms_tex, uv - vec2(fd.x, 0.0)).r - texture(forms_tex, uv + vec2(fd.x, 0.0)).r,
-			texture(forms_tex, uv + vec2(0.0, fd.y)).r - texture(forms_tex, uv - vec2(0.0, fd.y)).r);
-	float mottle = texture(mottle_tex, uv).r;
-	float plate = texture(plates_tex, uv).r;
-	float plate_l = texture(plates_tex, uv - vec2(2.0 * d.x, 0.0)).r;
-	float plate_u = texture(plates_tex, uv - vec2(0.0, 2.0 * d.y)).r;
-	float chip = texture(chips_tex, uv).r;
-	float chip_u = texture(chips_tex, uv - vec2(0.0, 2.0 * d.y)).r;
+	vec2 swell = textureLod(swell_tex, uv, 0.0).rg;
+	float mottle = textureLod(mottle_tex, uv, 0.0).r;
+	float plate = textureLod(plates_tex, uv, 0.0).r;
+	float plate_l = textureLod(plates_tex, uv - vec2(2.0 * d.x, 0.0), 0.0).r;
+	float plate_u = textureLod(plates_tex, uv - vec2(0.0, 2.0 * d.y), 0.0).r;
 	// Broken rock comes in belts, along with the mottling, and on some sheets.
 	float broken = smoothstep(0.52, 0.66, mottle * 0.6 + fract(plate * 17.3) * 0.4) * chip_relief * (1.0 - ice);
+	float chip = 0.0;
+	float chip_u = 0.0;
+	if (broken > 0.0) {
+		chip = textureLod(chips_tex, uv, 0.0).r;
+		chip_u = textureLod(chips_tex, uv - vec2(0.0, 2.0 * d.y), 0.0).r;
+	}
 	vec2 slope = swell * mix(1.1, 2.0, ice);
 	slope += tilt(plate) * 0.42 * plate_relief;
 	slope += tilt(chip) * 0.36 * broken;
 
 	// --- what is cut into it and stands out of it
-	float h = texture(TEXTURE, uv).r;
-	float hl = texture(TEXTURE, uv - vec2(d.x * block, 0.0)).r;
-	float hr = texture(TEXTURE, uv + vec2(d.x * block, 0.0)).r;
-	float hu = texture(TEXTURE, uv - vec2(0.0, d.y * block)).r;
-	float hd = texture(TEXTURE, uv + vec2(0.0, d.y * block)).r;
-	vec2 cut = vec2(hl - hr, hd - hu) * 7.5;
+	float h = FLAT;
+	vec2 cut = vec2(0.0);
+	float shadow = 0.0;
+	if (texelFetch(relief_tex, ivec2(px) / RELIEF_CELL, 0).r > 0.5) {
+		h = textureLod(TEXTURE, uv, 0.0).r;
+		float hl = textureLod(TEXTURE, uv - vec2(d.x * block, 0.0), 0.0).r;
+		float hr = textureLod(TEXTURE, uv + vec2(d.x * block, 0.0), 0.0).r;
+		float hu = textureLod(TEXTURE, uv - vec2(0.0, d.y * block), 0.0).r;
+		float hd = textureLod(TEXTURE, uv + vec2(0.0, d.y * block), 0.0).r;
+		cut = vec2(hl - hr, hd - hu) * 7.5;
+		// Shadows: is there something standing between this spot and the sun?
+		// (Reach further than RELIEF_REACH in the painter and it must grow too.)
+		vec2 back = -normalize(sun_travel) * d;
+		shadow = max(shadow, textureLod(TEXTURE, uv + back * 3.0, 0.0).r - h - 0.05);
+		shadow = max(shadow, textureLod(TEXTURE, uv + back * 6.0, 0.0).r - h - 0.11);
+		shadow = max(shadow, textureLod(TEXTURE, uv + back * 10.0, 0.0).r - h - 0.19);
+		shadow = max(shadow, textureLod(TEXTURE, uv + back * 15.0, 0.0).r - h - 0.28);
+		shadow = smoothstep(0.0, 0.08, shadow);
+	}
 	vec3 n = normalize(vec3(slope + cut, 1.0));
 	vec3 sun = normalize(vec3(-sun_travel.x, sun_travel.y, 0.9));
 	float facing = dot(n, sun);
 	float sunlit = sun_strength;
-	// Shadows: is there something standing between this spot and the sun?
-	vec2 back = -normalize(sun_travel) * d;
-	float shadow = 0.0;
-	shadow = max(shadow, texture(TEXTURE, uv + back * 3.0).r - h - 0.05);
-	shadow = max(shadow, texture(TEXTURE, uv + back * 6.0).r - h - 0.11);
-	shadow = max(shadow, texture(TEXTURE, uv + back * 10.0).r - h - 0.19);
-	shadow = max(shadow, texture(TEXTURE, uv + back * 15.0).r - h - 0.28);
-	shadow = smoothstep(0.0, 0.08, shadow);
 
 	// --- how light it is, 0..1 along the ramp
 	float level = mix(0.6, 0.76, ice) + (mottle - 0.5) * mix(0.12, 0.08, ice);
@@ -167,15 +183,19 @@ void fragment() {
 	}
 
 	// --- stains: black where winter melt runs, gold beside it
-	vec4 marks = texture(marks_tex, uv);
-	// Water shifts across at every sheet's edge, and frays into threads.
-	vec2 run = vec2(uv.x + tilt(plate).x * 0.012, uv.y);
-	float thread = texture(stains_tex, vec2(run.x * 5.0, run.y * 0.5 + 0.2)).r;
-	// Only some sheets carry water, and it dries out as it runs.
-	float carries = (fract(plate * 53.9) - 0.5) * 0.16 + (mottle - 0.5) * 0.3;
-	float stain = texture(stains_tex, run).r + (thread - 0.5) * 0.22 + carries + (bayer - 0.5) * 0.09;
-	float black = smoothstep(0.74, 0.86, stain) * stain_amount * (1.0 - ice);
-	float gold = smoothstep(0.66, 0.76, stain) * (1.0 - black) * stain_amount * (1.0 - ice);
+	vec4 marks = textureLod(marks_tex, uv, 0.0);
+	float black = 0.0;
+	float gold = 0.0;
+	if (ice < 0.5) {
+		// Water shifts across at every sheet's edge, and frays into threads.
+		vec2 run = vec2(uv.x + tilt(plate).x * 0.012, uv.y);
+		float thread = textureLod(stains_tex, vec2(run.x * 5.0, run.y * 0.5 + 0.2), 0.0).r;
+		// Only some sheets carry water, and it dries out as it runs.
+		float carries = (fract(plate * 53.9) - 0.5) * 0.16 + (mottle - 0.5) * 0.3;
+		float stain = textureLod(stains_tex, run, 0.0).r + (thread - 0.5) * 0.22 + carries + (bayer - 0.5) * 0.09;
+		black = smoothstep(0.74, 0.86, stain) * stain_amount * (1.0 - ice);
+		gold = smoothstep(0.66, 0.76, stain) * (1.0 - black) * stain_amount * (1.0 - ice);
+	}
 	black = max(black, marks.r * 0.9);
 	level -= black * 0.17;
 
@@ -188,7 +208,7 @@ void fragment() {
 		level -= bare * (0.15 + 0.12 * layer * layer);
 		// Wind packs the snow into low shingles, each with a soft shaded foot.
 		vec2 wind = vec2(uv.x * 2.0 + 0.13, uv.y * 7.0);
-		float drift = texture(forms_tex, wind).r - texture(forms_tex, wind - vec2(0.004, 0.022)).r;
+		float drift = textureLod(forms_tex, wind, 0.0).r - textureLod(forms_tex, wind - vec2(0.004, 0.022), 0.0).r;
 		level += clamp(drift * 1.5, -0.075, 0.04) * (1.0 - bare * 0.6);
 	}
 
@@ -251,8 +271,10 @@ void fragment() {
 	float chalk = step(bayer * 0.75 + 0.12, marks.b) * (1.0 - cavity);
 	col = mix(col, chalk_color * clamp(0.5 + level * 0.55, 0.4, 1.05), chalk * 0.72);
 	// wet rock glints where it faces the light
-	float glint = pow(max(facing, 0.0), 24.0) * wetness * (0.5 + 0.5 * sin(time * 2.0 + px.y * 0.15));
-	col += vec3(glint) * 0.35 * (1.0 - night);
+	if (wetness > 0.0) {
+		float glint = pow(max(facing, 0.0), 24.0) * wetness * (0.5 + 0.5 * sin(time * 2.0 + px.y * 0.15));
+		col += vec3(glint) * 0.35 * (1.0 - night);
+	}
 	// night: moonlight outside the lamp, the lamp's warm pool inside
 	if (night > 0.0) {
 		float r = length(px - lamp_pos) / lamp_radius;

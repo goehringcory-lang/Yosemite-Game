@@ -14,6 +14,8 @@ signal climb_finished(route: RouteData, success: bool)
 
 func _ready() -> void:
 	queue_redraw()
+	if uses_v2(route):
+		ClimbWarm.warm(route)
 
 
 func _draw() -> void:

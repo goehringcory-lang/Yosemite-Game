@@ -16,20 +16,24 @@ const AUTO_MAX_H := 20.0
 const AUTO_WIDTH := 8.0
 
 static var _cache := {}
+## Walls are also built on threads (LookAhead, PartnerRack.warm).
+static var _lock := Mutex.new()
 
 
 ## The plan for [param route]: {"route", "rock", "pitches": [pitch plan...]}.
 static func for_route(route: RouteData) -> Dictionary:
 	if route == null:
 		return {}
-	if _cache.has(route.id):
-		return _cache[route.id]
-	var plan := V2Data.load_json(DIR + route.id + ".json")
-	if plan.is_empty():
-		plan = auto(route)
-		plan["auto"] = true
-	_cache[route.id] = plan
-	return plan
+	_lock.lock()
+	if not _cache.has(route.id):
+		var plan := V2Data.load_json(DIR + route.id + ".json")
+		if plan.is_empty():
+			plan = auto(route)
+			plan["auto"] = true
+		_cache[route.id] = plan
+	var found: Dictionary = _cache[route.id]
+	_lock.unlock()
+	return found
 
 
 static func has_file(route_id: String) -> bool:
@@ -37,7 +41,9 @@ static func has_file(route_id: String) -> bool:
 
 
 static func clear_cache() -> void:
+	_lock.lock()
 	_cache.clear()
+	_lock.unlock()
 
 
 ## Pitch [param index]'s plan (the last pitch's if past the end), with the

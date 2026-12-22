@@ -27,6 +27,16 @@ var screen_size := Vector2(960, 540)
 ## 0 at the foot of the route .. 1 fully exposed: how far the layers sink.
 var height := 0.0
 var hour := 12.0
+## Everything left of this (screen pixels) is hidden behind the rock, so it
+## isn't drawn (see LookLive._rock_covers).
+var hidden_to := 0.0:
+	set(value):
+		if value == hidden_to:
+			return
+		hidden_to = value
+		var item := get_canvas_item()
+		RenderingServer.canvas_item_set_custom_rect(item, value > 0.0, Rect2(value, 0, screen_size.x - value, screen_size.y))
+		RenderingServer.canvas_item_set_clip(item, value > 0.0)
 
 var _profile := {}
 var _seed := 0
@@ -101,17 +111,18 @@ func _paint(with_land: bool) -> void:
 	var built := {}
 	_built = built
 	_task = WorkerThreadPool.add_task(func() -> void:
-		built["sky"] = VistaArt.sky(pal, 480, SKY_H, sun, Vector2i(410, 46 - SKY_TOP), 0.25, seed_value, 0)
+		built["sky"] = ImageTexture.create_from_image(VistaArt.sky(pal, 480, SKY_H, sun, Vector2i(410, 46 - SKY_TOP), 0.25, seed_value, 0))
 		if not with_land:
 			return
 		var painted: Array[Dictionary] = LookWoods.build(pal, seed_value) if woods else ClimbLandscape.build(profile, pal, seed_value, ClimbLandscape.SCREEN.x, true).layers
-		var layers: Array = []
+		var layers: Array[Dictionary] = []
 		for layer: Dictionary in painted:
 			var entry := layer.duplicate()
 			var im: Image = layer.image
 			entry["size"] = Vector2(im.get_size())
 			# Twice as fine, its steps smoothed: nearer the wall's own grain.
-			entry["image"] = ClimbHiRes.scale2x(im, {}, false)
+			entry["tex"] = ImageTexture.create_from_image(ClimbHiRes.scale2x(im, {}, false))
+			entry.erase("image")
 			layers.append(entry)
 		built["layers"] = layers)
 
@@ -131,19 +142,14 @@ func frame(delta: float, p_hour: float, p_height: float) -> void:
 	queue_redraw()
 
 
-## Waits for the painting task and turns its pictures into textures.
+## Waits for the painting task and puts its pictures up.
 func _take() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
 	if _built.has("sky"):
-		_sky = ImageTexture.create_from_image(_built.sky)
+		_sky = _built.sky
 	if _built.has("layers"):
-		_layers.clear()
-		for layer: Dictionary in _built.layers:
-			var entry := layer.duplicate()
-			entry.erase("image")
-			entry["tex"] = ImageTexture.create_from_image(layer.image)
-			_layers.append(entry)
+		_layers = _built.layers
 
 
 ## Waits for the landscape (tests and still shots).
