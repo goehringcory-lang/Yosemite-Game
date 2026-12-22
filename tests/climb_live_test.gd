@@ -301,6 +301,14 @@ func test_reach_of_the_body() -> void:
 			var hand: Vector2 = pose["hr" if right else "hl"]
 			var shoulder := (ClimberHD.SHOULDER_R if right else ClimberHD.SHOULDER_L) / ClimberHD.K
 			worst = maxf(worst, hand.distance_to(shoulder))
+	var foot := 0.0
+	for i in 21:
+		var data := {"kind": "timing", "style": "slab", "pos": i / 20.0}
+		var shift := Stage.body(data, 0.0)
+		var pose := Stage.pose(data, {}, shift, 0.0)
+		for side in ["r", "l"]:
+			foot = maxf(foot, (pose["f" + side] as Vector2).distance_to((ClimberHD.HIP_R if side == "r" else ClimberHD.HIP_L) / ClimberHD.K))
+	check(foot <= (ClimberHD.THIGH + ClimberHD.SHIN) / ClimberHD.K + 1.0, "...and the feeling foot in the leg's (%.1f px)" % foot)
 	check(worst <= (ClimberHD.UPPER_ARM + ClimberHD.FOREARM) / ClimberHD.K + 0.5, "the feeling hand is always in arm's reach (%.1f px)" % worst)
 
 

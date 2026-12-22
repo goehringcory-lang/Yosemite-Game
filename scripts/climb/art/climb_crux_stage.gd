@@ -62,7 +62,7 @@ static func by_foot(data: Dictionary) -> bool:
 static func feel_at(data: Dictionary, p: float) -> Vector2:
 	if by_foot(data):
 		var b := lerpf(-FOOT_SPAN, FOOT_SPAN, p)
-		return Vector2(sin(b) * FOOT_R, 6.0 + cos(b) * FOOT_R * 0.85)
+		return Vector2(lerpf(-SWAY, SWAY, p) + sin(b) * FOOT_R, 6.0 + cos(b) * FOOT_R * 0.85)
 	var right := bool(data.get("right", true))
 	var a := lerpf(HAND_IN, HAND_OUT, p) if right else lerpf(-HAND_OUT, -HAND_IN, p)
 	return _sway(p) + Vector2(SHOULDER.x if right else -SHOULDER.x, SHOULDER.y) + Vector2(sin(a), -cos(a)) * HAND_R
@@ -89,7 +89,7 @@ static func body(data: Dictionary, time: float) -> Vector2:
 	match String(data.get("kind", "")):
 		"timing":
 			var p := float(data.pos)
-			return _sway(p) if not by_foot(data) else Vector2(lerpf(3.0, -3.0, p), 1.0)
+			return _sway(p) if not by_foot(data) else Vector2(lerpf(-SWAY, SWAY, p), 1.0)
 		"rhythm", "mash":
 			var left := 1.0 - float(data.done) / maxf(float(data.need), 1.0)
 			var bob := maxf(0.0, 1.0 - float(data.get("since", 9.0)) / 0.12) * 2.0
@@ -343,7 +343,7 @@ static func _post(ci: CanvasItem, at: Callable, p: float, length: float, color: 
 	var here: Vector2 = at.call(p)
 	var along: Vector2 = at.call(minf(p + 0.02, 1.02)) - at.call(p - 0.02)
 	var across := Vector2(-along.y, along.x).normalized() * length * 0.5
-	ci.draw_line(here - across, here + across, Color(INK, 0.8), 3.0)
+	ci.draw_line(here - across, here + across, Color(INK, 0.8), 2.0)
 	ci.draw_line(here - across, here + across, color, 1.0)
 
 
