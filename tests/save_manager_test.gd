@@ -283,6 +283,25 @@ func test_damaged() -> void:
 	holed.nodes["QuestLog"] = {"completed": null, "climbed": ["nutcracker"]}
 	write(BASE, JSON.stringify(holed))
 	check(SaveManager.load_game() and "nutcracker" in QuestLog.climbed, "a null in one field doesn't lose the fields after it")
+	# a wrong type further in: only that field is lost, or nothing with a backup
+	good.nodes["QuestLog"] = {"active": {}, "completed": [], "climbed": ["nutcracker"]}
+	good.nodes["Friendship"] = {"points": {"royal_robbins": 40}, "scenes": {}}
+	var deeper := {
+		"the quests are a word": func(d: Dictionary) -> void: d.nodes.QuestLog.active = "none",
+		"a friendship list is a number": func(d: Dictionary) -> void: d.nodes.Friendship.talked = 3,
+		"one count in the pack is a list": func(d: Dictionary) -> void: d.inventory.items["trail_mix"] = [],
+	}
+	for what: String in deeper:
+		for with_backup in [true, false]:
+			clean()
+			NewGame.reset_all()
+			if with_backup:
+				write(SaveManager.backup_path(1), JSON.stringify(good))
+			var bad := good.duplicate(true)
+			deeper[what].call(bad)
+			write(BASE, JSON.stringify(bad))
+			check(SaveManager.load_game() and "nutcracker" in QuestLog.climbed and int(Friendship.points.get("royal_robbins", 0)) == 40
+				and int(Inventory.items.get("sar_shirt", 0)) == 2, "%s: climbs, friends and pack all come back%s" % [what, " (the backup)" if with_backup else ""])
 	drop(k)
 	NewGame.reset_all()
 	clean()

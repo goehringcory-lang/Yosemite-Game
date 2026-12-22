@@ -295,6 +295,44 @@ func _parse(path: String) -> Variant:
 const SECTIONS := ["clock", "inventory", "player", "nodes", "summary"]
 
 
+## What the parts a game is mostly made of must be, where they're there: node ->
+## key -> type. One of these of the wrong type stops that node's load_data
+## halfway, and everything after it (the climbs, the friendships) is lost. The
+## smaller nodes aren't checked key by key.
+const NODE_TYPES := {
+	"QuestLog": {"active": TYPE_DICTIONARY, "completed": TYPE_ARRAY, "climbed": TYPE_ARRAY, "unlocks": TYPE_ARRAY,
+		"final_entry": TYPE_FLOAT, "heard_beats": TYPE_ARRAY, "done_year": TYPE_DICTIONARY},
+	"Friendship": {"points": TYPE_DICTIONARY, "talked": TYPE_DICTIONARY, "gifted": TYPE_DICTIONARY, "scenes": TYPE_DICTIONARY,
+		"saved_for_you": TYPE_DICTIONARY, "answers": TYPE_DICTIONARY, "recalled": TYPE_DICTIONARY, "news": TYPE_ARRAY,
+		"news_count": TYPE_FLOAT, "told": TYPE_DICTIONARY, "said": TYPE_DICTIONARY, "known_loves": TYPE_DICTIONARY, "owed": TYPE_DICTIONARY},
+	"Herbarium": {"pressed": TYPE_DICTIONARY},
+}
+
+
+## The [node, key] pairs of [param nodes] that aren't what NODE_TYPES says.
+func _wrong_types(nodes: Dictionary) -> Array:
+	var wrong := []
+	for node: String in NODE_TYPES:
+		if not nodes.get(node) is Dictionary:
+			continue
+		for key: String in NODE_TYPES[node]:
+			var value: Variant = nodes[node].get(key)
+			var type := TYPE_FLOAT if value is int else typeof(value)
+			if value != null and type != NODE_TYPES[node][key]:
+				wrong.append([node, key])
+	return wrong
+
+
+## The ids in the pack whose count isn't a number (or the pack itself, "").
+func _wrong_items(inventory: Dictionary) -> Array:
+	var items: Variant = inventory.get("items")
+	if items == null:
+		return []
+	if not items is Dictionary:
+		return [""]
+	return items.keys().filter(func(id: Variant) -> bool: return items[id] != null and not (items[id] is float or items[id] is int))
+
+
 ## True if [param data] is a save every part of which can be handed to the
 ## load_data it's for. (A part left out is fine: older saves have fewer.)
 func _is_whole(data: Variant) -> bool:
@@ -308,6 +346,8 @@ func _is_whole(data: Variant) -> bool:
 	for key in data.get("clock", {}):
 		if not (data.clock[key] is float or data.clock[key] is int):
 			return false
+	if not _wrong_items(data.get("inventory", {})).is_empty() or not _wrong_types(data.get("nodes", {})).is_empty():
+		return false
 	return (data.get("nodes", {}) as Dictionary).values().all(func(part: Variant) -> bool: return part is Dictionary)
 
 
@@ -325,6 +365,13 @@ func _mended(data: Dictionary) -> Dictionary:
 	for key in (out.get("nodes", {}) as Dictionary).keys():
 		if not out.nodes[key] is Dictionary:
 			out.nodes.erase(key)
+	for pair: Array in _wrong_types(out.get("nodes", {})):
+		out.nodes[pair[0]].erase(pair[1])
+	for id: Variant in _wrong_items(out.get("inventory", {})):
+		if id is String and id == "":
+			out.inventory.erase("items")
+		else:
+			out.inventory["items"].erase(id)
 	return out
 
 
