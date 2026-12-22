@@ -504,7 +504,7 @@ static func tree(pal: Dictionary, kind: String, young: bool, seed_value: int, se
 		var src := M.lit(M.sprite(tree_path("ponderosa" if sp == "sequoia" else sp, rng, season, snow)), pal)
 		var at := M.trunk(src, 72)
 		var foot := Vector2(int(at.x) / 2, int(at.foot) / 2)
-		return {"image": src, "foot": foot, "half": clampi(int(at.w) / 4, 3, 12)}
+		return {"image": src, "foot": foot, "half": clampi(ceili(float(at.w) / 4.0), 3, 12)}
 	return _big_tree(pal, sp, rng, season, snow)
 
 
