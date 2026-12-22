@@ -282,6 +282,12 @@ func _ready() -> void:
 	# the headlamp lessons: the dark-evening card says how to earn one, and the
 	# lamp's first click-on is the whole "headlamp" lesson
 	Lessons.start_new_game()
+	# the lamp puts the dark card away once it's light, and the morning gets on
+	# while this runs: make it night
+	var clock := [GameClock.minutes, GameClock.paused]
+	GameClock.minutes = 22 * 60
+	GameClock.paused = true
+	await _until(func() -> bool: return PlayerHeadlamp.darkness(get_tree()) >= PlayerHeadlamp.ON_DARK, 5.0)
 	check(Lessons.LESSONS.has("dark") and Lessons.LESSONS.has("headlamp"), "the headlamp lessons exist")
 	check(Lessons.begin("dark"), "a first dark evening without a lamp starts the dark card")
 	await _frames(3)
@@ -292,6 +298,8 @@ func _ready() -> void:
 	check(Lessons.begin("headlamp"), "the lamp's first put-on starts its card")
 	Lessons.did("headlamp", "on")
 	check(Lessons.knows("headlamp"), "the click is the whole lesson")
+	GameClock.minutes = clock[0]
+	GameClock.paused = clock[1]
 
 	# the Replay row saved the settings: put back the defaults for the next test
 	Settings.prompts = Settings.Prompts.AUTO
