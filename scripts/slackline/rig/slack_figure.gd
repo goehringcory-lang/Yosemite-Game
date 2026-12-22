@@ -4,11 +4,11 @@ extends Node
 ## does), call [method show_pose] each frame with a SlackPose dictionary and
 ## draw [method texture] where the figure stands with [method draw_at].
 ##
-## The pose is solved (SlackRig) and painted (SlackPainter) with vector
-## polygons into a small SubViewport at [member density] texels per screen
-## pixel (1 texel = 1 window pixel when density matches the window scale),
-## so the person has real shape, not a 16 px sprite. The picture is one frame
-## behind the pose, which nobody can see at 60 fps.
+## The pose is solved (SlackRig) and painted (SlackPainter) into a small
+## SubViewport at [constant DENSITY] texels per screen pixel, which is one
+## texel to one game pixel (UiScale), the same grain as the people walking the
+## park. The picture is one frame behind the pose, which nobody can see at
+## 60 fps.
 ##
 ##   var fig := SlackFigure.new()
 ##   add_child(fig)
@@ -18,9 +18,10 @@ extends Node
 ## Size of the bake in screen px, and where the figure's feet land in it.
 const BOX := Vector2(84, 74)
 const FEET := Vector2(42, 62)
-const MAX_DENSITY := 4
+## Texels per screen pixel: one texel to one game pixel.
+const DENSITY := UiScale.FACTOR
 
-var density := 3
+var density := DENSITY
 var painter := SlackPainter.new()
 var joints := {}
 var pose := {}
@@ -56,19 +57,11 @@ func _ready() -> void:
 	_canvas = _Canvas.new()
 	_canvas.fig = self
 	_bake.add_child(_canvas)
-	set_density(_window_density())
-
-
-## Texels per screen pixel that match the window (1 texel = 1 window pixel).
-func _window_density() -> int:
-	var w := get_window()
-	if w == null:
-		return 3
-	return clampi(roundi(float(w.size.x) / 480.0), 1, MAX_DENSITY)
+	set_density(DENSITY)
 
 
 func set_density(d: int) -> void:
-	density = clampi(d, 1, MAX_DENSITY)
+	density = maxi(d, 1)
 	if _bake == null:
 		return
 	_bake.size = Vector2i(BOX * density)
@@ -83,9 +76,6 @@ func set_density(d: int) -> void:
 func show_pose(p: Dictionary) -> void:
 	pose = p
 	joints = SlackRig.solve(p)
-	var d := _window_density()
-	if d != density:
-		set_density(d)
 	if _canvas != null:
 		_canvas.queue_redraw()
 

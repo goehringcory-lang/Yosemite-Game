@@ -61,6 +61,9 @@ var _flash := ""
 var _flash_age := 9.0
 var _rng := RandomNumberGenerator.new()
 var _canvas: Control
+var _slope: Texture2D
+var _hiker: Texture2D
+var _you: Texture2D
 
 
 ## How busy the cables are at [param hour] in [param season] (GameClock):
@@ -81,6 +84,7 @@ func _ready() -> void:
 	UiText.keep_plain(_canvas)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw)
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_canvas)
 
 
@@ -203,29 +207,19 @@ func _use_button() -> String:
 ## you on them, and on the right the grip left and the meter.
 func _draw() -> void:
 	var ci := _canvas
-	ClimbUI.panel(ci, CARD)
-	ClimbUI.ink(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.position.y + 16), "THE CABLES", ClimbUI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	ClimbUI.ink(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.position.y + 30), CROWDS[crowd].note, ClimbUI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	MiniArt.panel(ci, CARD)
+	ClimbUI.ink(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.position.y + 16), "THE CABLES", UiInk.HEADING, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	ClimbUI.ink(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.position.y + 30), CROWDS[crowd].note, UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	_draw_slope(Rect2(CARD.position.x + 12, CARD.position.y + 38, 92, 100))
 	var right := CARD.position.x + 116
 	var width := CARD.end.x - right - 12
-	ClimbUI.ink(ci, Vector2(right, CARD.position.y + 50), "Board %d of %d" % [board, BOARDS], ClimbUI.CREAM, 9)
-	ClimbUI.ink(ci, Vector2(right, CARD.position.y + 66), "Grip", ClimbUI.INK_SOFT, 8)
-	ClimbUI.bar(ci, Rect2(right + 26, CARD.position.y + 60, width - 26, 7), grip, ClimbUI.GOOD if grip > 0.35 else ClimbUI.WARN, ClimbUI.GOOD_DARK)
+	ClimbUI.ink(ci, Vector2(right, CARD.position.y + 50), "Board %d of %d" % [board, BOARDS], UiInk.TEXT, 9)
+	ClimbUI.ink(ci, Vector2(right, CARD.position.y + 66), "Grip", UiInk.DIM, 8)
+	MiniArt.bar(ci, Rect2(right + 26, CARD.position.y + 60, width - 26, 7), grip, ClimbUI.GOOD if grip > 0.35 else ClimbUI.WARN)
 	var bar := Rect2(right, CARD.position.y + 84, width, 12)
-	ci.draw_rect(bar.grow(1), ClimbUI.WOOD_DARK)
-	ci.draw_rect(bar, Color("5e4a38"))
-	var win := window()
-	ci.draw_rect(Rect2(bar.position.x + bar.size.x * (meter_center - win / 2.0), bar.position.y, bar.size.x * win, bar.size.y), ClimbUI.GOOD_DARK)
-	var perfect_w := win * PERFECT_SHARE
-	var perfect := Rect2(bar.position.x + bar.size.x * (meter_center - perfect_w / 2.0), bar.position.y, bar.size.x * perfect_w, bar.size.y)
-	ci.draw_rect(perfect, ClimbUI.GOOD)
-	ci.draw_rect(Rect2(perfect.position.x, perfect.position.y, perfect.size.x, 2), ClimbUI.GOOD.lightened(0.4))
-	var mx := bar.position.x + bar.size.x * meter_pos
-	ci.draw_rect(Rect2(mx - 1, bar.position.y - 4, 3, bar.size.y + 8), ClimbUI.WOOD_DARK)
-	ci.draw_rect(Rect2(mx, bar.position.y - 3, 1, bar.size.y + 6), ClimbUI.CREAM)
-	ClimbUI.ink(ci, Vector2(bar.position.x + bar.size.x / 2, bar.end.y + 14), "%s: pull in the green" % _use_button(), ClimbUI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	ClimbUI.ink(ci, Vector2(bar.position.x + bar.size.x / 2, bar.end.y + 28), "Esc: climb back down", ClimbUI.INK_SOFT, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	MiniArt.timing(ci, bar, meter_center, window(), PERFECT_SHARE, meter_pos)
+	ClimbUI.ink(ci, Vector2(bar.position.x + bar.size.x / 2, bar.end.y + 14), "%s: pull in the green" % _use_button(), UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	ClimbUI.ink(ci, Vector2(bar.position.x + bar.size.x / 2, bar.end.y + 28), "Esc: climb back down", UiInk.DIM, 8, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	if _flash_age < 1.1 and _flash != "":
 		var col: Color = {"Clean pull!": ClimbUI.GOLD, "Up a board": ClimbUI.CREAM}.get(_flash, ClimbUI.WARN)
 		ClimbUI.outlined(ci, Vector2(CARD.position.x + CARD.size.x / 2, CARD.end.y + 18 - _flash_age * 12.0), _flash, col, 14, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
@@ -236,26 +230,95 @@ func _draw() -> void:
 ## you on the board you've reached.
 func _draw_slope(r: Rect2) -> void:
 	var ci := _canvas
-	var foot := Vector2(r.position.x + 4, r.end.y - 6)
-	var top := Vector2(r.end.x - 6, r.position.y + 8)
-	var rock := PackedVector2Array([Vector2(r.position.x, r.end.y), foot + Vector2(-4, 0), top + Vector2(-4, -4),
-		Vector2(r.end.x, r.position.y + 2), Vector2(r.end.x, r.end.y)])
-	ci.draw_colored_polygon(rock, ROCK)
-	ci.draw_polyline(PackedVector2Array([foot + Vector2(-4, 0), top + Vector2(-4, -4), Vector2(r.end.x, r.position.y + 2)]), ROCK_DARK, 1.0)
-	var at := func(i: float) -> Vector2: return foot.lerp(top, i / BOARDS)
-	for i in BOARDS + 1:
-		var p: Vector2 = at.call(float(i))
-		ci.draw_rect(Rect2(p + Vector2(-1, -7), Vector2(1, 7)), ROCK_DARK)
-		ci.draw_rect(Rect2(p + Vector2(-3, 0), Vector2(6, 1)), BOARD_WOOD)
-	ci.draw_line(foot + Vector2(-1, -7), top + Vector2(-1, -7), CABLE, 1.0)
-	ci.draw_line(foot + Vector2(1, -6), top + Vector2(1, -6), CABLE.darkened(0.2), 1.0)
+	var foot := Vector2(8, r.size.y - 8)
+	var top := Vector2(r.size.x - 6, 10)
+	if _slope == null:
+		_slope = MiniArt.texture(_paint_slope(Vector2i(r.size * 2.0), foot * 2.0, top * 2.0))
+		_hiker = MiniArt.texture(_paint_hiker(Color("3a4466"), Color("6a7a4a")))
+		_you = MiniArt.texture(_paint_hiker(PlayerLook.tint("top", "b3362b"), Color("e8b040")))
+	MiniArt.box(ci, r, Color("7aa8c8"))
+	ci.draw_texture(_slope, r.position)
+	var at := func(i: float) -> Vector2: return r.position + foot.lerp(top, i / BOARDS)
 	if crowd == "crowded":
 		for i in [board + 1.5, board + 3.0, board + 4.5]:
 			if i < BOARDS:
-				var h: Vector2 = at.call(i)
-				ci.draw_rect(Rect2(h + Vector2(-1, -6), Vector2(3, 5)), Color("3a4466"))
-				ci.draw_rect(Rect2(h + Vector2(-1, -8), Vector2(3, 2)), Color("e0ac7e"))
-	var you: Vector2 = at.call(float(board))
-	ci.draw_rect(Rect2(you + Vector2(-2, -8), Vector2(4, 7)), Color("1e1614"))
-	ci.draw_rect(Rect2(you + Vector2(-1, -7), Vector2(2, 3)), PlayerLook.tint("top", "b3362b"))
-	ci.draw_rect(Rect2(you + Vector2(-1, -10), Vector2(2, 2)), PlayerLook.tint("skin", "f0c088"))
+				ci.draw_texture(_hiker, MiniArt.snap(Rect2(at.call(i) - Vector2(3, 10), Vector2.ZERO)).position)
+	ci.draw_texture(_you, MiniArt.snap(Rect2(at.call(float(board)) - Vector2(3, 10), Vector2.ZERO)).position)
+
+
+## Sky, the polished granite shoulder of the Dome, the posts, boards and
+## cables, at full size.
+func _paint_slope(size: Vector2i, foot: Vector2, top: Vector2) -> Image:
+	var P := preload("res://scripts/climb/art/climb_paint.gd")
+	var im := P.make(size.x, size.y)
+	for y in size.y:
+		for x in size.x:
+			var q: float = y / float(size.y) * 6.0 + (P.BAYER[y % 4][x % 4] / 16.0 - 0.5) * 0.9
+			im.set_pixel(x, y, Color("4a78a8").lerp(Color("c8dce8"), clampf(floorf(q) / 5.0, 0.0, 1.0)))
+	var slope := (top.y - foot.y) / (top.x - foot.x)
+	for x in size.x:
+		# the line of the rock under the cables, rounding off at the top
+		var edge := foot.y + (x - foot.x) * slope + 3.0 + pow(maxf(x - top.x + 16.0, 0.0), 2.0) * 0.012
+		for y in range(maxi(int(edge), 0), size.y):
+			var depth := y - edge
+			var n := P.smooth_noise((x + y * 0.7) * 0.05, (y - x * slope) * 0.2, 17) + (P.noise(x, y, 3) - 0.5) * 0.35
+			var col := ROCK
+			if n < 0.36:
+				col = ROCK.darkened(0.14)
+			elif n > 0.66:
+				col = ROCK.lightened(0.14)
+			if depth < 3.0:
+				col = Color("e8dcc4")
+			elif depth > 60.0 + P.noise(x / 3, 0, 5) * 8.0:
+				col = col.darkened(0.18)
+			im.set_pixel(x, y, col)
+		P.px(im, x, int(edge) - 1, ROCK_DARK)
+	# water streaks down the face
+	for i in 9:
+		var x := 20 + i * (size.x - 30) / 9
+		var y0 := int(foot.y + (x - foot.x) * slope) + 14
+		for y in range(maxi(y0, 0), size.y):
+			if P.noise(x, y / 3, 11) > 0.3:
+				P.px(im, x + int(sin(y * 0.11) * 2.0), y, ROCK_DARK.lightened(0.1))
+	for i in BOARDS + 1:
+		var p := foot.lerp(top, i / float(BOARDS)).round()
+		var px := int(p.x)
+		var py := int(p.y)
+		P.rect(im, px - 2, py - 15, 4, 16, Color("2a1b14"))
+		P.rect(im, px - 1, py - 14, 2, 14, Color("b4aaa2"))
+		P.rect(im, px - 7, py - 1, 15, 4, Color("2a1b14"))
+		P.rect(im, px - 6, py, 13, 2, BOARD_WOOD)
+		P.rect(im, px - 6, py, 13, 1, BOARD_WOOD.lightened(0.3))
+	for off: Array in [[Vector2(-2, -14), CABLE], [Vector2(2, -11), CABLE.darkened(0.25)]]:
+		var from: Vector2 = foot + off[0]
+		for i in BOARDS:
+			var a := from + (top - foot) * (i / float(BOARDS))
+			var b := from + (top - foot) * ((i + 1) / float(BOARDS))
+			var mid := a.lerp(b, 0.5) + Vector2(0, 2)
+			P.line(im, a, mid, off[1])
+			P.line(im, mid, b, off[1])
+			P.line(im, a + Vector2(0, 1), mid + Vector2(0, 1), Color("4a4a58"))
+			P.line(im, mid + Vector2(0, 1), b + Vector2(0, 1), Color("4a4a58"))
+	return im
+
+
+## A hiker leaning into the pull, 12 x 22: hat, pack and a [param shirt].
+func _paint_hiker(shirt: Color, pack: Color) -> Image:
+	var P := preload("res://scripts/climb/art/climb_paint.gd")
+	var im := P.make(12, 22)
+	var skin := PlayerLook.tint("skin", "f0c088")
+	P.rect(im, 3, 14, 3, 7, Color("4a4038"))
+	P.rect(im, 7, 13, 3, 7, Color("3a3028"))
+	P.rect(im, 3, 20, 4, 2, Color("2a1b14"))
+	P.rect(im, 7, 19, 4, 2, Color("2a1b14"))
+	P.rect(im, 3, 8, 6, 7, shirt)
+	P.rect(im, 3, 8, 2, 7, shirt.lightened(0.2))
+	P.rect(im, 1, 8, 3, 6, pack)
+	P.rect(im, 4, 3, 5, 5, skin)
+	P.px(im, 7, 5, Color("2a1b14"))
+	P.rect(im, 3, 2, 7, 2, Color("8a5a2a"))
+	P.rect(im, 4, 1, 4, 2, Color("8a5a2a"))
+	P.rect(im, 8, 9, 3, 2, shirt)
+	P.rect(im, 10, 8, 2, 2, skin)
+	P.outline(im, Color("2a1b14"))
+	return im

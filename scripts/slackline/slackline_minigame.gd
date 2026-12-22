@@ -155,6 +155,8 @@ var _kit := {}
 ## The person: a posed, painted skeleton (scripts/slackline/rig), and the
 ## balance motion that moves it.
 var _figure := SlackFigure.new()
+## The Camp 4 crowd.
+var _people := MiniPeople.new()
 var _balance := SlackBalance.new()
 ## Seconds Down has been held on the line; past DOWN_HOLD you walk back.
 var _down_held := 0.0
@@ -181,6 +183,11 @@ func _ready() -> void:
 	layer = 20
 	UiScale.layer(self)
 	add_to_group("climb_screen") # Sound treats it like the climbing screen
+	add_child(_people)
+	for spec: Dictionary in ART.CROWD:
+		var look: Dictionary = ClimbProfiles.BELAYERS[spec.look].duplicate()
+		look["id"] = spec.look
+		_people.add(spec.look, look)
 	_world = Control.new()
 	UiScale.fit(_world)
 	UiText.keep_plain(_world)
@@ -245,15 +252,15 @@ func _paint() -> void:
 	_life.setup(prof, _scene, _pal, _seed, is_travel(), GameClock.season, snow)
 	_clouds.clear()
 	for i in 3:
-		_clouds.append(ImageTexture.create_from_image(ClimbSky.cloud(_pal, 40 + i)))
+		_clouds.append(MiniArt.texture(MiniArt.cloud(_pal, 40 + i)))
 	var kinds: Array = travel.get("trees", [])
 	for young in [false, true]:
 		for side in 2:
 			var kind: String = String(kinds[side]) if kinds.size() > side else ""
 			var t := SCENERY.tree(_pal, kind, young, 9 + side * 31 + (5 if young else 0), GameClock.season, snow)
-			_trees["%s%d" % [young, side]] = {"tex": ImageTexture.create_from_image(t.image), "foot": t.foot, "half": t.half}
-	_stump_tex = ImageTexture.create_from_image(ART.stump(_pal, false))
-	_stump_taken_tex = ImageTexture.create_from_image(ART.stump(_pal, true))
+			_trees["%s%d" % [young, side]] = {"tex": MiniArt.texture(t.image), "foot": t.foot, "half": t.half}
+	_stump_tex = MiniArt.texture(ART.stump(_pal, false))
+	_stump_taken_tex = MiniArt.texture(ART.stump(_pal, true))
 
 
 ## The line to offer first: the first one you can walk that you haven't
@@ -1015,20 +1022,28 @@ func _draw_fire(ci: CanvasItem) -> void:
 func _draw_crowd(ci: CanvasItem) -> void:
 	for i in ART.CROWD.size():
 		var spec: Dictionary = ART.CROWD[i]
-		var look: Dictionary = ClimbProfiles.BELAYERS[spec.look].duplicate()
-		look["id"] = spec.look
 		var c: Dictionary = _crowd[i]
 		var mode := "sit" if spec.sit else "look_up"
-		var frame := 0
 		if c.cheer > 0.0:
 			mode = "cheer"
-			frame = int(_time * 6.0 + i) % 2
 		elif c.gasp > 0.0:
 			mode = "look_up"
-		var tex := ClimbSprites.belayer(look, mode, frame)
 		var at: Vector2 = spec.at
+		var facing := signf(240.0 - at.x)
+		_people.show_pose(spec.look, MiniPeople.pose(mode, _time + i * 1.7, facing))
 		ci.draw_rect(Rect2(at + Vector2(-10, -1), Vector2(20, 2)), Color(0.082, 0.078, 0.11, 0.25))
-		ci.draw_texture(tex, (at - Vector2(tex.get_width() / 2.0, tex.get_height() - 4)).round())
+		if spec.sit:
+			_draw_seat(ci, at)
+		_people.draw(ci, spec.look, at)
+
+
+## A round of log to sit on.
+func _draw_seat(ci: CanvasItem, at: Vector2) -> void:
+	var r := Rect2(at + Vector2(-7, -11), Vector2(14, 11))
+	MiniArt.box(ci, r, Color("6b4829"))
+	ci.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), Color("92693d"))
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 2.5)), Color("d6bd88"))
+	ci.draw_rect(Rect2(r.position + Vector2(4, 0.5), Vector2(6, 1)), Color("ad7a22"))
 
 
 ## True for a line strung between slim young trees (the short line, or a
