@@ -1415,7 +1415,7 @@ func _start_crux() -> void:
 				_crux_grace = 0.0 # you're already crouching: the arrow's down
 				var cell: Vector2i = state.pending.cell
 				# Where the hands would land, out from the torso.
-				_crux["hold"] = _screen(cell.y, cell.x) - _torso_at(_shown)
+				_crux["land"] = _screen(cell.y, cell.x) - _torso_at(_shown)
 				_crux.name = "" # nothing to read: look where you're going
 			"save":
 				_crux_grace = SAVE_GRACE
@@ -1450,6 +1450,10 @@ func _crux_title() -> String:
 	var count := int(state.pending.get("count", 1))
 	var name: String = state.pending.name
 	return "%s (%d of %d)" % [name, state.pending.get("index", 1), count] if count > 1 else name
+
+
+## The keys that load up a dyno.
+const DYNO_KEYS := ["use_tool", "interact", "move_up"]
 
 
 ## After a miss: the meter gives way to the pack until you've eaten.
@@ -1546,8 +1550,31 @@ func _crux_tap() -> void:
 		_resolve_crux("perfect" if _crux.time_left > _crux.time_total * 0.4 else "good")
 
 
+## Coming back from the Paused card: the key you were holding may have been let
+## go under it, where this screen never hears of it. A dyno, reach or throw
+## nobody is holding any more is taken back, not left to run on by itself.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_UNPAUSED or not state:
+		return
+	if _phase == Phase.CRUX and _crux.get("holding", false) and not DYNO_KEYS.any(func(k: String) -> bool: return Input.is_action_pressed(k)):
+		_crux.holding = false
+		_crux.charge = 0.0
+	var throwing: bool = _phase == Phase.CRUX and _crux.get("kind", "") == "throw"
+	if Settings.climb_moves != Settings.ClimbMoves.REACH or not (reaching or throwing) or Input.is_action_pressed(_reach_action):
+		return
+	reaching = null
+	if throwing:
+		_resolve_crux("cancel")
+
+
 func _crux_input(event: InputEvent) -> void:
 	if _crux_grace > 0.0:
+		return
+	# Esc holds the game, as Start does: a crux has no retreat of its own.
+	if not _crux.has("check") and event.is_action_pressed("ui_cancel"):
+		var look_away := get_tree().get_first_node_in_group("look_away") as LookAway
+		if look_away:
+			look_away.hold()
 		return
 	if _crux.has("check"):
 		var check: ClimbCheck = _crux.check
@@ -1582,11 +1609,10 @@ func _crux_input(event: InputEvent) -> void:
 				else:
 					_resolve_crux("slip")
 		"dyno":
-			var keys := ["use_tool", "interact", "move_up"]
 			if not _crux.holding:
-				if keys.any(func(k: String) -> bool: return MenuInput.pressed(event, k)):
+				if DYNO_KEYS.any(func(k: String) -> bool: return MenuInput.pressed(event, k)):
 					_crux.holding = true
-			elif keys.any(func(k: String) -> bool: return _let_go(event, k)):
+			elif DYNO_KEYS.any(func(k: String) -> bool: return _let_go(event, k)):
 				var off := absf(float(_crux.charge) - float(_crux.center))
 				var half: float = _crux.window / 2.0
 				_fx.dust(_torso() + Vector2(4, -16), _dust_color(), 4)

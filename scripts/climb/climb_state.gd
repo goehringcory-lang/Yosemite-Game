@@ -2063,6 +2063,7 @@ func _start_pitch() -> void:
 	chalk_moves = 0
 	chalked_this_pitch = false
 	pending = {}
+	_booty_tried_row = -1
 	_rested_rows = {}
 	_shaken_rows = {}
 	pump = 0
