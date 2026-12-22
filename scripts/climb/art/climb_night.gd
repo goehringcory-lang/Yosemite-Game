@@ -35,7 +35,7 @@ static func draw(ci: CanvasItem, info: Dictionary, state: ClimbState, route: Rou
 		var sway := sin(time * 0.9) * 1.5
 		ci.draw_line(Vector2(cx - 70, cy + 22), Vector2(cx - 70 + sway, cy + 56), Color("47301f"), 3.0)
 		ci.draw_line(Vector2(cx - 70, cy + 22), Vector2(cx - 70 + sway, cy + 56), Color("b3362b"), 1.0)
-		ci.draw_texture(UI.icon_texture("haul_bag"), Vector2(cx - 76 + sway, cy + 56))
+		ci.draw_texture(UI.icon_texture("haul_bag"), Vector2(cx - 78 + sway, cy + 56))
 	# Two people, eating by headlamp, facing each other across the stove.
 	var partner := ClimbProfiles.belayer_look(route)
 	var me := ClimbSprites.belayer(PlayerLook.belayer_look(PLAYER_LOOK), "sit", 0)

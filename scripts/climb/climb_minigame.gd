@@ -99,34 +99,19 @@ var _canvas: Control
 var _back: Control
 var _wall_view: Control
 var _light: ClimbLight
-## The palette snap over the whole screen.
-var _snap: ColorRect
 var _phase := Phase.INTRO
 var _pal: Dictionary
 var _sky_tex: Texture2D
 var _clouds: Array[Texture2D] = []
+## The route card's picture of the view.
+var _postcard: Texture2D
 var _layers: Array[Dictionary] = []
-## The far landscape's commonest colours (ClimbLandscape.main_colors), and the
-## wall ramp last handed to the snap, so the two can be sent together.
-var _vista_keep := PackedColorArray()
-var _kept_ramp := PackedColorArray()
-var _kept_size := Vector2i.ONE
-var _kept_washes: Array[Color] = []
-## How many colours palette_snap's keep list holds, and how many of them the
-## far landscape may take.
-const KEEP_MAX := 128
-## How many ramp steps the wall's fine relief may move a pixel (lit_luma's
-## "micro").
-const WALL_MICRO := 0.85
-const VISTA_KEEP := 92
 var _falls: Array[Dictionary] = []
 var _wall_tex: Texture2D
 var _wall_edge := PackedInt32Array()
 ## The wall's outer outline against the view: past the front arete, the
 ## turned side face (ClimbRock._side_face).
 var _wall_outline := PackedInt32Array()
-## The band of haze where the far walls' feet meet the valley floor.
-var _haze_tex: ImageTexture
 var _wall_gap := Rect2i()
 var _wall_pitch := -1
 var _fx := ClimbFx.new()
@@ -286,14 +271,6 @@ func _ready() -> void:
 	if _light:
 		_canvas.add_child(_light)
 	_add_summit_view()
-	# The climbing art is painted in code; this keeps all of it on the palette.
-	_snap = ColorRect.new()
-	UiScale.fit(_snap)
-	UiText.keep_plain(_snap)
-	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_snap.material = ShaderMaterial.new()
-	_snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
-	add_child(_snap)
 	_start_minutes = GameClock.minutes
 	state.start_minutes = _start_minutes
 	_paint_scenery()
@@ -331,10 +308,6 @@ func skip_intro() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# A storm coming in (or the glare going) changes the wash the snap sees
-	# the kept colours through.
-	if _kept_size != Vector2i.ONE and _washes() != _kept_washes:
-		_keep_ramp(_kept_ramp, _kept_size)
 	_card_age += delta
 	_toast_age += delta
 	_banner_age += delta
@@ -1737,54 +1710,32 @@ func _hour() -> float:
 func _paint_scenery() -> void:
 	_pal = ClimbSky.palette(_hour())
 	var seed_value := hash(route.id)
-	# The far landscape and clouds (including their Scale2x passes) paint on a
-	# worker thread while this one paints the sky and the wall; both are plain
-	# Image work with their own seeds.
-	var land := {}
-	var scaled_layers: Array = []
-	var scaled_clouds: Array = []
-	var pal := _pal.duplicate(true)
+	# The valley and the clouds paint on a worker thread while this one paints
+	# the wall; both are plain Image work with their own seeds.
+	var view := {}
+	var pal := ClimbVista.palette(_pal, GameClock.season)
 	var land_profile := profile.duplicate(true)
-	var feet := 0.0 if route.boulder else float(state.pitch) / maxf(route.pitches.size(), 1) * route.total_height_ft()
-	var land_task := WorkerThreadPool.add_task(func() -> void:
-		var built := ClimbLandscape.build(land_profile, pal, seed_value, ClimbLandscape.SCREEN.x, true, feet)
-		land.merge(built)
-		for layer: Dictionary in built.layers:
-			var im: Image = layer.image
-			var entry := layer.duplicate()
-			entry.erase("image")
-			entry["image"] = ClimbHiRes.scale2x(im, {}, false)
-			entry["size"] = im.get_size()
-			scaled_layers.append(entry)
-		var shown: Array = []
-		for layer: Dictionary in built.layers:
-			shown.append(layer.image)
-		for i in 4:
-			var cim := ClimbSky.cloud(pal, seed_value + i)
-			shown.append(cim)
-			scaled_clouds.append({"image": ClimbHiRes.scale2x(cim, {}, false), "size": cim.get_size()})
-		land["keep"] = ClimbLandscape.main_colors(shown, VISTA_KEEP))
-	_sky_tex = ImageTexture.create_from_image(ClimbSky.sky(_pal))
-	_haze_tex = ImageTexture.create_from_image(ClimbLandscape.climb_haze(_pal, ClimbLandscape.SCREEN.x))
+	var task := WorkerThreadPool.add_task(func() -> void:
+		view.merge(ClimbVista.build(land_profile, pal, seed_value))
+		view["sky"] = ClimbVista.sky(pal, seed_value)
+		view["postcard"] = ClimbVista.postcard(view.sky, view.layers)
+		view["clouds"] = range(4).map(func(i: int) -> Image: return VistaArt.cloud(pal, seed_value + i)))
 	_paint_wall(seed_value)
-	WorkerThreadPool.wait_for_task_completion(land_task)
-	_vista_keep = land.keep
-	_keep_ramp(_kept_ramp, _kept_size)
+	var near := ClimbVista.near_trees(profile.get("ground", ""), _pal, seed_value)
+	WorkerThreadPool.wait_for_task_completion(task)
+	view.layers.append(near)
+	_sky_tex = MiniArt.texture(view.sky)
+	_postcard = MiniArt.texture(view.postcard)
 	_layers.clear()
-	for entry: Dictionary in scaled_layers:
-		var tex := ImageTexture.create_from_image(entry.image)
-		tex.set_size_override(entry.size)
+	for entry: Dictionary in view.layers:
 		var layer: Dictionary = entry.duplicate()
 		layer.erase("image")
-		layer.erase("size")
-		layer["tex"] = tex
+		layer["tex"] = MiniArt.texture(entry.image)
 		_layers.append(layer)
-	_falls = land.falls
+	_falls = view.falls
 	_clouds.clear()
-	for entry: Dictionary in scaled_clouds:
-		var tex := ImageTexture.create_from_image(entry.image)
-		tex.set_size_override(entry.size)
-		_clouds.append(tex)
+	for im: Image in view.clouds:
+		_clouds.append(MiniArt.texture(im))
 
 
 ## Paints this pitch's wall (or roof) for the current light.
@@ -1792,56 +1743,32 @@ func _paint_wall(seed_value: int) -> void:
 	var rock: String = profile.get("rock", "apron")
 	_roof = state.style() == "roof"
 	if _roof:
-		_roof_info = ClimbRock.paint_roof(state, rock, _pal, seed_value + state.pitch * 97)
-		_wall_tex = ClimbHiRes.wall_texture(_roof_info.image, rock, _wetness(), seed_value + state.pitch * 97, _roof_info.ramp)
-		_keep_ramp(_roof_info.ramp, _roof_info.image.get_size() * 2)
+		_roof_info = ClimbWall.paint_roof(state, rock, _pal, seed_value + state.pitch * 97, _wetness())
+		_wall_tex = MiniArt.texture(_roof_info.image)
+		_light_wall(_roof_info.ramp, _roof_info.image.get_size())
 		_wall_pitch = state.pitch
 		return
-	var wall := ClimbRock.paint(state, rock, _pal, seed_value + state.pitch * 97)
+	var wall := ClimbWall.paint(state, rock, _pal, seed_value + state.pitch * 97, _wetness())
 	var im: Image = wall.image
 	_wall_edge = wall.edge
-	_wall_outline = wall.get("outline", wall.edge)
+	_wall_outline = wall.outline
 	_wall_gap = wall.gap
 	if state.pitch == 0:
-		ClimbScenes.paint_base(im, profile.get("ground", ""), state, _pal, _wall_outline, seed_value)
+		ClimbGround.paint_base(im, profile.get("ground", ""), state, _pal, _wall_outline, seed_value)
 	if state.pitch == route.pitches.size() - 1:
-		ClimbScenes.paint_finish(im, profile.get("finish", ""), state, _pal, _wall_outline, seed_value)
-	_wall_tex = ClimbHiRes.wall_texture(im, rock, _wetness(), seed_value + state.pitch * 97, wall.ramp)
-	_keep_ramp(wall.ramp, im.get_size() * 2)
+		ClimbGround.paint_finish(im, profile.get("finish", ""), state, _pal, _wall_outline, wall.ramp, seed_value)
+	_wall_tex = MiniArt.texture(im)
+	_light_wall(wall.ramp, im.get_size())
 	_wall_pitch = state.pitch
 
 
-## Tells the palette snap (and the wall's light) the granite ramp the wall is
-## painted in, so its tones pass the snap untouched, and the sky's bands with
-## them, so the sky keeps its real gradient.
-func _keep_ramp(ramp: PackedColorArray, doubled: Vector2i) -> void:
-	_kept_ramp = ramp
-	_kept_size = doubled
-	var keep := PackedVector3Array()
-	for col in ramp:
-		keep.append(Vector3(col.r, col.g, col.b))
-	if not _pal.is_empty():
-		for col in ClimbSky.band_colors(_pal):
-			keep.append(Vector3(col.r, col.g, col.b))
-	# And the far landscape's main tones, as many as the snap has room for.
-	for col in _vista_keep:
-		if keep.size() >= KEEP_MAX:
-			break
-		keep.append(Vector3(col.r, col.g, col.b))
-	# The snap sees them through the night's (or a storm's) wash.
-	var washes := _washes()
-	_kept_washes = washes
-	if not washes.is_empty():
-		for i in keep.size():
-			var w := _washed(Color(keep[i].x, keep[i].y, keep[i].z), washes)
-			keep[i] = Vector3(w.r, w.g, w.b)
-	_snap.material.set_shader_parameter("keep", keep)
-	_snap.material.set_shader_parameter("keep_count", keep.size())
+## Tells the wall's light the granite ramp it is painted in, so the sun moves
+## the stone along its own tones. The stone's texture is all in the picture:
+## the shader adds no grain of its own.
+func _light_wall(ramp: PackedColorArray, size: Vector2i) -> void:
 	ClimbLight.set_ramp(_wall_view.material, ramp)
-	# The stone's fine relief a little calmer than the shader's default, so
-	# the big forms and the line read first and noon isn't a noisy carpet.
-	_wall_view.material.set_shader_parameter("micro", WALL_MICRO)
-	_wall_view.material.set_shader_parameter("micro_scale", Vector2(doubled))
+	_wall_view.material.set_shader_parameter("micro", 0.0)
+	_wall_view.material.set_shader_parameter("micro_scale", Vector2(size))
 
 
 ## How wet this pitch's rock looks, 0..1: soaked in the rain, wet after it,
@@ -1988,7 +1915,7 @@ func _draw_over(height: float) -> void:
 		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0, 0, 0, _fade))
 	match _phase:
 		Phase.INTRO:
-			ClimbHud.route_card(_canvas, state, profile, belayer_look, _recommended_food(), _card_age, {"sky": _sky_tex, "layers": _layers, "record": _record_before})
+			ClimbHud.route_card(_canvas, state, profile, belayer_look, _recommended_food(), _card_age, {"postcard": _postcard, "record": _record_before})
 		Phase.CRUX:
 			ClimbHud.crux(_canvas, _crux.kind, _crux.name, _crux, _time)
 		Phase.PAUSE:
@@ -2015,29 +1942,23 @@ func _draw_clouds(height: float) -> void:
 		var speed := 3.0 + i * 1.7
 		var x := fposmod(140.0 + i * 131.0 + _time * speed, SCREEN.x + 140.0) - 70.0
 		var y := 22.0 + i * 27.0 + height * (8.0 + i * 3.0)
-		_canvas.draw_texture(_clouds[i], Vector2(x, y).round(), tint)
+		_canvas.draw_texture(_clouds[i], Vector2(x, y).snappedf(MiniArt.PX), tint)
 		if storm:
-			_canvas.draw_texture(_clouds[i], Vector2(x - 40, y - 8).round(), tint)
+			_canvas.draw_texture(_clouds[i], Vector2(x - 40, y - 8).snappedf(MiniArt.PX), tint)
 
 
 func _draw_layers(height: float) -> void:
 	for i in _layers.size():
 		var layer: Dictionary = _layers[i]
-		var rect := ClimbLandscape.layer_rect(layer, layer.tex.get_size(), height)
-		_canvas.draw_texture_rect(layer.tex, rect, false)
-		# Air between you and the far walls: a band of haze over their feet
-		# and the far edge of the floor, riding that edge as it sinks.
-		if layer.has("edge") and _haze_tex != null:
-			var edge_y: float = rect.position.y + float(layer.edge) * rect.size.y / layer.tex.get_size().y
-			_canvas.draw_texture(_haze_tex, Vector2(0, roundf(edge_y) - ClimbLandscape.HAZE_ABOVE))
+		_canvas.draw_texture(layer.tex, Vector2(0, ClimbVista.layer_y(layer, height)))
 	# Waterfalls shimmer.
 	for f: Dictionary in _falls:
 		var layer: Dictionary = _layers[f.layer]
-		var off: float = roundf(height * layer.sink) - float(layer.pad)
-		for y in range(int(f.y0) + 2, int(f.y1), 3):
-			var pos := Vector2(f.x + 1 + int(sin(_time * 3.0 + y * 0.3) * 1.2), y + off)
+		var off := ClimbVista.layer_y(layer, height)
+		for y in range(int(f.y0) + 2, int(f.y1), 2):
+			var x: float = f.x + 0.5 + snappedf(sin(_time * 3.0 + y * 0.3) * 0.8, MiniArt.PX)
 			if fmod(_time * 7.0 + y * 0.21, 3.0) < 1.0:
-				_canvas.draw_rect(Rect2(pos, Vector2(1, 2)), Color(0.961, 0.933, 0.878, 0.8))
+				_canvas.draw_rect(Rect2(x, y + off, MiniArt.PX, 1.5), Color(0.961, 0.933, 0.878, 0.8))
 
 
 ## Walls at least this tall have peregrines about.
@@ -2111,6 +2032,9 @@ func _draw_falcon() -> void:
 		c.draw_rect(Rect2((at - dir * i).round(), Vector2(1, 1)), Color(0.96, 0.95, 0.9, 0.3 - i * 0.012))
 
 
+const SWIFT := Color(0.15, 0.15, 0.22)
+
+
 ## Swifts darting past the wall.
 func _draw_birds() -> void:
 	if _pal.night:
@@ -2120,11 +2044,15 @@ func _draw_birds() -> void:
 		var t := fposmod(_bird_phase * (0.12 + i * 0.03) + i * 0.37, 1.0)
 		var x := SCREEN.x + 20 - t * (SCREEN.x * 0.62)
 		var y := 60.0 + i * 38.0 + sin(t * 9.0 + i) * 10.0
-		var flap := int(_time * 8.0 + i) % 2
-		var col := Color(0.082, 0.078, 0.11, 0.9)
-		_canvas.draw_rect(Rect2(x, y, 2, 1), col)
-		_canvas.draw_rect(Rect2(x - 2, y - flap, 2, 1), col)
-		_canvas.draw_rect(Rect2(x + 2, y - flap, 2, 1), col)
+		# a swift: a dark sickle, its wings beating
+		var up: float = [2.0, 0.5, -1.5, 0.5][int(_time * 14.0 + i * 1.3) % 4]
+		var at := Vector2(x, y).snappedf(MiniArt.PX)
+		_canvas.draw_rect(Rect2(at + Vector2(-1.5, 0), Vector2(3.5, 1)), SWIFT)
+		_canvas.draw_rect(Rect2(at + Vector2(2, -0.5), Vector2(1, 0.5)), SWIFT)
+		for k in 6:
+			var bend := snappedf(up * sin((k + 1) / 6.0 * PI * 0.6), MiniArt.PX)
+			_canvas.draw_rect(Rect2(at + Vector2(-0.5 + k * 0.5, -bend), Vector2(0.5, 1 if k < 3 else 0.5)), SWIFT)
+			_canvas.draw_rect(Rect2(at + Vector2(0.5 - k * 0.3, bend * 0.6), Vector2(0.5, 0.5)), SWIFT)
 
 
 func _shake_offset() -> Vector2:
@@ -2135,10 +2063,17 @@ func _shake_offset() -> Vector2:
 
 func _draw_sky(height: float) -> void:
 	_canvas.draw_texture(_sky_tex, Vector2.ZERO)
-	NightSky.draw(_canvas, _time, ClimbSky.stars(_pal))
+	_draw_stars()
 	_draw_clouds(height)
 	_draw_layers(0.5 if _roof else height)
 	_draw_birds()
+
+
+## The stars twinkling, each one screen pixel.
+func _draw_stars() -> void:
+	_canvas.draw_set_transform(_shake_offset(), 0.0, Vector2.ONE * MiniArt.PX)
+	NightSky.draw(_canvas, _time, ClimbSky.stars(_pal), ClimbVista.HORIZON, 77, ClimbVista.SCREEN.x)
+	_canvas.draw_set_transform(_shake_offset())
 
 
 ## The sky behind the wall, on its own canvas item.
@@ -2149,29 +2084,7 @@ func _draw_back() -> void:
 	_canvas = _back
 	_canvas.draw_set_transform(_shake_offset())
 	_draw_sky(_view_height())
-	_draw_wall_shadow()
 	_canvas = front
-
-
-## The wall stands in front of the view: a soft dithered shade on the sky and
-## far valley right beside its edge so it doesn't look pasted on. Fades with
-## the sun's side (the lit arete throws less) and stays within a few steps of
-## the picture's own colours so the palette snap keeps it clean.
-func _draw_wall_shadow() -> void:
-	if _roof or _wall_outline.is_empty() or _wall_tex == null:
-		return
-	var top := int(_img_y())
-	var strength := 0.22 if (_pal.is_empty() or not _pal.night) else 0.18
-	var tint := Color(0.082, 0.078, 0.11)
-	for y in range(maxi(top, 0), mini(top + _wall_outline.size(), int(SCREEN.y))):
-		var e := _wall_outline[y - top]
-		for k in 4:
-			var x := e + k
-			if x >= SCREEN.x:
-				break
-			var a := strength * (1.0 - k / 4.0)
-			if ClimbSky.BAYER[y % 4][x % 4] / 16.0 < a * 2.0:
-				_canvas.draw_rect(Rect2(x, y, 1, 1), Color(tint, 0.5))
 
 
 ## The wall's picture, on its own canvas item with its own shader (and, on
@@ -2207,27 +2120,20 @@ func _draw_wall() -> void:
 		if cell in state.clipped_bolts:
 			continue
 		var p := _bolt_pos(cell)
-		if state.bolt_kinds.get(r, "bolt") == "pin":
-			# An old iron piton, rusty, with a ring.
-			_canvas.draw_rect(Rect2(p + Vector2(-3, -1), Vector2(6, 3)), OUTLINE)
-			_canvas.draw_rect(Rect2(p + Vector2(-2, 0), Vector2(5, 1)), Color("a84a1c"))
-			_canvas.draw_rect(Rect2(p + Vector2(-2, 1), Vector2(5, 1)), Color("6b4829"))
-			_canvas.draw_rect(Rect2(p + Vector2(-3, -2), Vector2(2, 2)), Color("93918f"))
-		else:
-			_canvas.draw_rect(Rect2(p + Vector2(-2, -2), Vector2(5, 6)), OUTLINE)
-			_canvas.draw_rect(Rect2(p + Vector2(-1, -1), Vector2(3, 4)), STEEL)
-			_canvas.draw_rect(Rect2(p + Vector2(0, 0), Vector2(1, 2)), STEEL_DARK)
+		_canvas.draw_texture(ClimbSprites.hardware(state.bolt_kinds.get(r, "bolt")), p + Vector2(-5, -2))
 		if fmod(_time * 1.3 + r * 0.37, 2.0) < 0.25:
-			_canvas.draw_rect(Rect2(p + Vector2(-2, -1), Vector2(5, 1)), Color(0.961, 0.933, 0.878, 0.9))
-			_canvas.draw_rect(Rect2(p + Vector2(0, -3), Vector2(1, 5)), Color(0.961, 0.933, 0.878, 0.9))
+			_canvas.draw_rect(Rect2(p + Vector2(-2.5, -0.5), Vector2(6, 0.5)), UI.CREAM)
+			_canvas.draw_rect(Rect2(p + Vector2(0, -3), Vector2(0.5, 6)), UI.CREAM)
 	# Fixed ropes hang beside the line where there are some.
 	for r in range(1, state.top_row):
 		for c: int in state.holds.get(r, {}):
 			if state.holds[r][c].get("fixed", false):
 				var p := _screen(r, c) + Vector2(-12, 0)
+				_canvas.draw_rect(Rect2(p + Vector2(-0.5, 0), Vector2(3, L.ROW_H)), OUTLINE)
 				_canvas.draw_rect(Rect2(p, Vector2(2, L.ROW_H)), Color("d8a63b"))
-				_canvas.draw_rect(Rect2(p, Vector2(1, L.ROW_H)), Color("f1cf6a"))
-				_canvas.draw_rect(Rect2(p + Vector2(0, 0), Vector2(2, 1)), Color("ad7a22"))
+				_canvas.draw_rect(Rect2(p, Vector2(0.5, L.ROW_H)), Color("f1cf6a"))
+				for y in range(0, int(L.ROW_H), 3):
+					_canvas.draw_rect(Rect2(p + Vector2(1, y), Vector2(0.5, 1)), Color("ad7a22"))
 
 
 ## The chalk on the holds ahead, and the topo sketch of the line: drawn in as
@@ -2255,7 +2161,7 @@ func _draw_summit() -> void:
 	var tint := Color(1, 1, 1, ease)
 	_canvas.draw_texture(_sky_tex, Vector2.ZERO, tint)
 	if ease >= 0.99:
-		NightSky.draw(_canvas, _time, ClimbSky.stars(_pal))
+		_draw_stars()
 	for i in _clouds.size():
 		var x := fposmod(140.0 + i * 131.0 + _time * (3.0 + i * 1.7), SCREEN.x + 140.0) - 70.0
 		_canvas.draw_texture(_clouds[i], Vector2(x, 30.0 + i * 20.0).round(), Color(1, 1, 1, ease * (0.35 if _pal.night else 0.95)))
@@ -2264,7 +2170,7 @@ func _draw_summit() -> void:
 	for layer: Dictionary in _layers:
 		if layer.get("foreground", false):
 			continue
-		_canvas.draw_texture_rect(layer.tex, ClimbLandscape.layer_rect(layer, layer.tex.get_size(), lift), false, tint)
+		_canvas.draw_texture(layer.tex, Vector2(0, ClimbVista.layer_y(layer, lift)), tint)
 	# The rim you stand on, lit along its edge.
 	var rock: Color = _pal.get("rock", Color("8a8780"))
 	var lit: Color = _pal.get("lit", Color("e4ddcc"))
@@ -2357,7 +2263,6 @@ func _update_summit_view() -> void:
 	_summit_pic.visible = open > 0.0
 	# The view is painted, not code-drawn: the palette snap would only
 	# band it. The words and the cards in front are on the palette already.
-	_snap.visible = open <= 0.0
 	if open <= 0.0:
 		return
 	var meta := _summit_pic.meta
@@ -2457,7 +2362,7 @@ func _draw_painted_summit() -> void:
 	var me := ClimbSprites.climber(ClimbSprites.cheer_pose(), _kit, flags)
 	_canvas.draw_rect(Rect2(you + Vector2(-9, -2), Vector2(18, 2)), shade)
 	var bob := 1.0 if fmod(_time, 0.8) < 0.4 else 0.0
-	_canvas.draw_texture(me, (you - ClimbSprites.ORIGIN - Vector2(0, 22 + bob)).round(), tint)
+	_canvas.draw_texture(me, (you - ClimbSprites.ORIGIN - Vector2(0, 24 + bob)).round(), tint)
 	_draw_summit_words()
 
 
@@ -2577,9 +2482,7 @@ func _sag(a: Vector2, b: Vector2, amount: float) -> void:
 
 
 func _coil(p: Vector2) -> void:
-	for i in 3:
-		_canvas.draw_arc(p + Vector2(i, 0), 6.0 - i, 0.0, TAU, 14, ROPE_DARK, 3.0)
-		_canvas.draw_arc(p + Vector2(i, 0), 6.0 - i, 0.0, TAU, 14, ROPE, 2.0)
+	_canvas.draw_texture(ClimbGearArt.rope_pile(ROPE, ROPE_LIT, ROPE_DARK), (p + Vector2(-9, -5)).round())
 
 
 var _belay_frame := 0
@@ -2660,7 +2563,7 @@ func _draw_climber() -> void:
 			if _crux.check.snag >= 0:
 				hp.x += sin(_time * 30.0)
 		_canvas.draw_line(torso + Vector2(-2, 6), hp + Vector2(0, -4), ROPE_DARK, 2.0)
-		_canvas.draw_texture(UI.icon_texture("haul_bag"), (hp + Vector2(-6, -6)).round())
+		_canvas.draw_texture(UI.icon_texture("haul_bag"), (hp + Vector2(-8, -6)).round())
 	# Headlamp glow after dark (on High, ClimbLight's real headlamp).
 	if _pal.night and _light == null:
 		for i in 6:
@@ -3027,7 +2930,7 @@ func _reach_target() -> Vector2:
 func _draw_reachable() -> void:
 	if state.status != ClimbState.Status.CLIMBING or _move_t < 1.0 or _phase != Phase.CLIMB or reaching:
 		return
-	var pulse := 0.6 + 0.4 * sin(_time * 5.0)
+	var pulse := 0.8 + 0.2 * sin(_time * 5.0)
 	for dx in [-1, 0, 1]:
 		var r := state.row + 1
 		var c: int = state.col + dx
@@ -3037,9 +2940,9 @@ func _draw_reachable() -> void:
 		var hold := state.hold_at(r, c)
 		var cost := state.move_cost(r, c)
 		if r == state.top_row:
-			_canvas.draw_arc(p, 7.0, 0, TAU, 16, Color(UI.GOOD, pulse), 1.0)
+			_canvas.draw_texture(ClimbGearArt.ring(), p - Vector2(9, 9), Color(UI.GOOD, pulse))
 			if dx == 0 or state.hold_at(r, state.col).is_empty():
-				UI.tag(_canvas, p + Vector2(-12, -10), "ledge", UI.GOOD)
+				UI.tag(_canvas, p + Vector2(-12, -12), "ledge", UI.GOOD)
 			continue
 		var color := _cost_color(cost)
 		if hold.get("rest", false):
@@ -3047,10 +2950,9 @@ func _draw_reachable() -> void:
 		var technique := state.technique_at(r, c)
 		if state.sequence_for(dx) == "bump" and Settings.climb_moves != Settings.ClimbMoves.SIMPLE:
 			# Same hand again: a broken ring.
-			for i in 6:
-				_canvas.draw_arc(p, 7.0, i * TAU / 6.0, i * TAU / 6.0 + TAU / 10.0, 4, Color(color, pulse), 1.0)
+			_canvas.draw_texture(ClimbGearArt.ring(true), p - Vector2(9, 9), Color(color, pulse))
 		else:
-			_canvas.draw_arc(p, 7.0, 0, TAU, 16, Color(color, pulse), 1.0)
+			_canvas.draw_texture(ClimbGearArt.ring(), p - Vector2(9, 9), Color(color, pulse))
 		_chevron(p, dx, Color(color, pulse))
 		# what the move costs, in energy
 		var label := "-%d" % cost
@@ -3165,13 +3067,6 @@ func _washes() -> Array[Color]:
 	if not _pal.is_empty() and _pal.night:
 		out.append(Color(0.082, 0.078, 0.11, 0.18))
 	return out
-
-
-## [param col] as it shows under the washes: what the palette snap sees.
-func _washed(col: Color, washes: Array[Color]) -> Color:
-	for wash in washes:
-		col = Color(lerpf(col.r, wash.r, wash.a), lerpf(col.g, wash.g, wash.a), lerpf(col.b, wash.b, wash.a))
-	return col
 
 
 func _draw_hud(height: float) -> void:

@@ -55,14 +55,14 @@ func _sheet_a() -> void:
 	draw_texture(ClimbSprites.hardware("draw"), Vector2(80, 80))
 	draw_texture(ClimbSprites.hardware("pin_draw"), Vector2(94, 80))
 	draw_texture(ClimbSprites.hardware("bolt"), Vector2(108, 80))
-	var ids := ["cam", "quickdraw", "climbing_shoes", "approach_shoes", "chalk_bag", "rope", "harness", "belay_device", "aiders", "ascenders", "haul_bag", "portaledge", "ice_axe", "crampons", "food", "chalk", "pin", "star", "check"]
+	var ids := ["cam", "quickdraw", "climbing_shoes", "approach_shoes", "chalk_bag", "rope", "harness", "belay_device", "aiders", "ascenders", "haul_bag", "portaledge", "ice_axe", "crampons", "food", "pin", "star"]
 	for i in ids.size():
-		draw_texture(ClimbUI.icon_texture(ids[i]), Vector2(6 + (i % 10) * 14, 104 + (i / 10) * 14))
+		draw_texture(ClimbUI.icon_texture(ids[i]), Vector2(6 + (i % 10) * 17, 100 + (i / 10) * 17))
 	for i in 6:
 		ClimbUI.slot(self, Vector2(6 + i * 22, 140), ids[i], i, i == 5, i == 2)
 	ClimbUI.panel(self, Rect2(150, 80, 120, 60))
 	ClimbUI.ink(self, Vector2(160, 100), "Parchment panel", ClimbUI.INK, 10)
-	ClimbUI.bar(self, Rect2(160, 118, 90, 6), 0.6, ClimbUI.GOOD, ClimbUI.GOOD_DARK)
+	ClimbUI.bar(self, Rect2(160, 118, 90, 6), 0.6, ClimbUI.GOOD)
 	ClimbUI.energy_bar(self, Rect2(290, 90, 10, 50), 0.6, false, 0.0)
 
 

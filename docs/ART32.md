@@ -183,13 +183,6 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
 
 ## Known limits
 
-- The climbing screen's painters still work on the 480x270 grid. Their pictures
-  (the wall, the skyline layers, clouds, the climber, belayers and hardware) are
-  brought to 32px at run time by `scripts/climb/art/climb_hires.gd`: Scale2x
-  like the art32 pass, then each formation's granite grain (flecks, specks,
-  weathering crystals, glints) and wet rock painted at full resolution, with
-  the rope, rain and small effects drawn on screen pixels. The sky and the
-  night scene are still drawn at the old density.
 - People (player.png, npcs/*.png) no longer go through these passes:
   `tools/npcgen/npcgen.gd` writes them painted at 32px by `FigurePainter32`
   (scripts/player/figure_painter32.gd). See docs/CAST.md.

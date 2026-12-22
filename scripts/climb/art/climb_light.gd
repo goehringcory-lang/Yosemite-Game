@@ -10,13 +10,13 @@ extends Node2D
 
 const SHADER := preload("res://assets/shaders/lit_luma.gdshader")
 ## How strongly the sun shapes the face in full clear sun.
-const SUN_STRENGTH := 0.5
+const SUN_STRENGTH := 0.3
 const NOON := Color(1.0, 0.98, 0.92)
 const GOLDEN := Color(1.0, 0.78, 0.5)
 ## The headlamp: how far its light reaches on the wall (menu pixels), how
 ## bright it is, and how far it sits off the rock.
-const LAMP_RADIUS := 70.0
-const LAMP_ENERGY := 1.1
+const LAMP_RADIUS := 84.0
+const LAMP_ENERGY := 1.5
 const LAMP_HEIGHT := 10.0
 
 ## The wall's material: the sun is worked out in its shader (a 2D

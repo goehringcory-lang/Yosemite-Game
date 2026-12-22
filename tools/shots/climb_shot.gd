@@ -38,6 +38,7 @@ func _crux_name(state: ClimbState) -> String:
 
 
 func _ready() -> void:
+	Settings.apply_sharp_text(get_window()) # as the game starts
 	LitSprites.enabled = OS.get_environment("SHOT_UNLIT") != "1"
 	if _env("SHOT_PAD", "0") == "1":
 		Settings.ensure_loaded()

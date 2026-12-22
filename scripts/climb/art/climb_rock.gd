@@ -14,18 +14,18 @@ const L := preload("res://scripts/climb/art/climb_layout.gd")
 
 ## Daylight ramps, dark to light: deep, shade, base, lit, highlight.
 const ROCKS := {
-	"apron": ["56525e", "7c7884", "a29ea8", "cac6cc", "ece8ec"],
-	"polished": ["4e5864", "727e8c", "9aa4b0", "c4cad0", "e8ecee"],
-	"golden": ["5e4034", "8a6040", "b48850", "d4aa6c", "ecca8c"],
-	"orange": ["5c3a30", "86543e", "b27a54", "daa270", "f6ca92"],
-	"dark": ["2e2c3a", "4e4c5a", "767480", "a09ca4", "cac6c8"],
-	"pale": ["6a5442", "98785a", "c4a27a", "e2c69a", "f6e8c4"],
-	"roof": ["2e2c3a", "4c4a5a", "6c6a7c", "908e9e", "b6b4c4"],
-	"elcap": ["40425a", "707284", "a4a4ae", "d0cec8", "f4f0e4"],
-	"arches": ["443e4a", "6e6874", "9c948e", "c8bca4", "eadcbc"],
-	"dome": ["68646a", "928e96", "bcb8bc", "e0dcd8", "f6f2ea"],
-	"knobby": ["5e4c3c", "8a725a", "b49c7a", "d8c09a", "f2e4c4"],
-	"columbia": ["363844", "5a5c68", "84868e", "aeaeb0", "dad8d0"],
+	"apron": ["45455f", "7c7b8f", "b0a9ad", "d5cdc4", "f0e8d8"],
+	"polished": ["455068", "74809a", "a9b0ba", "d3d3cd", "f0eee2"],
+	"golden": ["4c415c", "887070", "bf9f7c", "ddc096", "f2dfb8"],
+	"orange": ["483752", "85584f", "b88765", "dcae82", "f4d4a4"],
+	"dark": ["2b2b44", "50526e", "83818f", "b3aca8", "ddd4c6"],
+	"pale": ["544a62", "937b78", "c6aa8a", "e4cda4", "f8ecca"],
+	"roof": ["2b2b44", "4e5070", "77768c", "a39fa6", "ccc4bc"],
+	"elcap": ["353650", "6c6d88", "a8a5a8", "d6cdbc", "f1e9d6"],
+	"arches": ["3d3a55", "726b7e", "a89c94", "d3c3a6", "efe2c4"],
+	"dome": ["55546e", "8c8a9c", "bdb7b8", "e0dacf", "f7f2e4"],
+	"knobby": ["4f4760", "88798a", "b8a590", "dcc8a4", "f4e8c8"],
+	"columbia": ["30314c", "5c5d78", "8b8a96", "b6b1ac", "dfd8ca"],
 	"ice": ["4a6ca8", "7a9ccc", "b0cce6", "dcecf8", "f8fcff"],
 }
 
@@ -59,8 +59,8 @@ static func colors(rock_key: String, pal: Dictionary) -> Dictionary:
 	# The violet is kept to the deepest tone; mid-tones stay neutral granite.
 	out["deep"] = (out["deep"] as Color).lerp(Color("2d3050"), 0.3)
 	out["shade"] = (out["shade"] as Color).lerp(Color("2d3050"), 0.08)
-	out["lit"] = (out["lit"] as Color).lerp(Color("d6bd88"), 0.1)
-	out["hi"] = (out["hi"] as Color).lerp(Color("f5eee0"), 0.18)
+	out["lit"] = (out["lit"] as Color).lerp(_light(Color("d6bd88"), tint, lum), 0.1)
+	out["hi"] = (out["hi"] as Color).lerp(_light(Color("f5eee0"), tint, lum), 0.18)
 	out["seam"] = _light(Color(hexes[0]).darkened(0.35), tint, lum)
 	out["streak"] = _light(STREAK, tint, lum)
 	out["lichen_o"] = _light(LICHEN_ORANGE, tint, lum)
@@ -81,15 +81,14 @@ const RAMP_STEPS := 20
 
 ## The rock's fine ramp, dark to light: RAMP_STEPS tones running from the
 ## seam color through deep, shade, base and lit to the highlight, each an
-## exact 8-bit color. The finished wall is quantized to these tones (see
-## ClimbHiRes.quantize) and the palette snap lets them through untouched, so
+## exact 8-bit color. ClimbWall paints in these tones by number, so
 ## the stone shades in twenty even steps instead of jumping between the
 ## house palette's few greys and tans.
 static func _ramp(c: Dictionary) -> PackedColorArray:
 	var out := PackedColorArray()
 	var dark: Color = c.seam
 	# A warm cream above the highlight, for sunlit lips and polish.
-	var top: Color = (c.hi as Color).lerp(Color("fbf4e2"), 0.45)
+	var top: Color = (c.hi as Color).lerp(_light(Color("fbf4e2"), c.tint, minf(c.lum, 1.0)), 0.45)
 	for i in RAMP_STEPS:
 		# -1 is the seam, 0..4 the five tones, 5 the cream.
 		var t := -1.0 + 6.0 * i / float(RAMP_STEPS - 1)
@@ -106,7 +105,7 @@ static func _light(c: Color, tint: Color, lum: float) -> Color:
 	var night := clampf((0.9 - lum) / 0.3, 0.0, 1.0)
 	if night > 0.0:
 		var v := t.r * 0.3 + t.g * 0.55 + t.b * 0.15
-		t = t.lerp(Color(v * 0.86, v * 0.93, v * 1.14), night * 0.6)
+		t = t.lerp(Color(v * 0.72, v * 0.88, v * 1.36), night * 0.85)
 	return Color(clampf(t.r * lum, 0, 1), clampf(t.g * lum, 0, 1), clampf(t.b * lum, 0, 1), 1.0)
 
 
@@ -140,7 +139,7 @@ static func paint(state: ClimbState, rock_key: String, pal: Dictionary, seed_val
 		"chimney":
 			result = _chimney(im, c, rng, deco, state)
 		"roof":
-			# Roofs have their own picture (see paint_roof); this is the wall
+			# Roofs have their own picture (ClimbWall.paint_roof); this is the wall
 			# above the lip, drawn plain.
 			_face(im, c, rng, "crack", deco, state, rock_key)
 			result["edge"] = _ragged_edge(im, c, rng, false)
@@ -967,142 +966,6 @@ static func _glacier(im: Image, c: Dictionary, rng: RandomNumberGenerator, style
 				P.rect(im, bx, gy + 8, 24, 2, tone(c, 2.8))
 				P.rect(im, bx - 1, gy - 3, 1, 13, c.seam)
 				P.rect(im, bx + 24, gy - 3, 1, 13, c.seam)
-
-
-# ---------------------------------------------------------------- roof
-
-## A roof pitch, side-on: the cliff on the left, a ceiling jutting out to the
-## right with its crack, the lip, a ledge above it, and the belay ledge under
-## the start. Returns {"image", "lip_x", ...}.
-static func paint_roof(state: ClimbState, rock_key: String, pal: Dictionary, seed_value: int) -> Dictionary:
-	var top := state.top_row
-	var w := L.roof_width(top)
-	var h := int(L.SCREEN.y)
-	var c := colors(rock_key, pal)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var im := P.make(w, h)
-	var relief := _relief(w, h, rng.randi(), false)
-	var wall_x := int(L.roof_px(top, 0, 2).x) - 26
-	var lip_x := int(L.roof_px(top, top - 1, 2).x) + 14
-	var shelf_top := int(L.ROOF_Y - L.ROOF_TOP_LIFT) - 2
-	var lut := _packed_tones(c)
-	var bayer := _bayer_terms(0.16)
-	var light_x := _scaled_diffs(0.6 / 255.0 * 4.0 * 1.2)
-	var light_y := _scaled_diffs(0.7 / 255.0 * 4.0 * 1.2)
-	var height := PackedFloat64Array()
-	height.resize(256)
-	for v in 256:
-		height[v] = 1.9 + (v / 255.0 - 0.5) * 1.0
-	var under_x := PackedInt32Array()
-	under_x.resize(w)
-	for x in w:
-		under_x[x] = int(L.ROOF_Y + 14 + sin(x * 0.07) * 2.0 + P.noise(x / 3, 0, 2) * 3.0)
-	var band_rows := ceili(h / float(BANDS))
-	var px_parts := []
-	var mask_parts := []
-	px_parts.resize(BANDS)
-	mask_parts.resize(BANDS)
-	var stride3 := 3 * w
-	var wm3 := w - 3
-	var hm3 := h - 3
-	var lip_end := mini(lip_x + 120, w)
-	var task := WorkerThreadPool.add_group_task(func(b: int) -> void:
-		var y0 := mini(b * band_rows, h)
-		var y1 := mini((b + 1) * band_rows, h)
-		var count := maxi(y1 - y0, 0) * w
-		var rows := PackedInt32Array()
-		rows.resize(count)
-		var mrows := PackedByteArray()
-		mrows.resize(count)
-		for y in range(y0, y1):
-			var row := y * w
-			var out_row := (y - y0) * w
-			var brow := (y & 3) << 2
-			var up := y > 2
-			var down := y < hm3
-			for x in lip_end:
-				var under := under_x[x]
-				var inside := false
-				var depth_under := 0
-				if x < wall_x:
-					inside = true
-				elif x < lip_x:
-					inside = y < under
-					depth_under = under - y
-				else:
-					# Beyond the lip: a shelf, thinner, stepped up.
-					inside = y >= shelf_top and y < under - 22 + (x - lip_x) / 4
-				if not inside:
-					continue
-				var i := row + x
-				var oi := out_row + x
-				mrows[oi] = 1
-				var here := relief[i]
-				var xl := relief[i - 3] if x > 2 else here
-				var xr := relief[i + 3] if x < wm3 else here
-				var yu := relief[i - stride3] if up else here
-				var yd := relief[i + stride3] if down else here
-				var t := height[here] + light_x[xl - xr + 255] + light_y[yu - yd + 255]
-				# The underside of a roof sits in shade.
-				if x >= wall_x and x < lip_x and depth_under < 22:
-					t -= (22 - depth_under) * 0.045
-				rows[oi] = lut[clampi(roundi((t + bayer[brow | (x & 3)]) * 3.0) * 4 / 3, 0, 19)]
-		px_parts[b] = rows
-		mask_parts[b] = mrows, BANDS)
-	WorkerThreadPool.wait_for_group_task_completion(task)
-	var out := PackedInt32Array()
-	var mask := PackedByteArray()
-	for b in BANDS:
-		out.append_array(px_parts[b])
-		mask.append_array(mask_parts[b])
-	im.set_data(w, h, false, Image.FORMAT_RGBA8, out.to_byte_array())
-	# The edge of the rock: a dark outline, and a lit rim on the lip and shelf.
-	for x in range(wall_x, w):
-		var under := under_x[x]
-		if x < lip_x:
-			P.rect(im, x, under, 1, 1, c.seam)
-			P.px(im, x, under - 1, c.deep)
-		elif x < lip_x + 120:
-			var sh_under := under - 22 + (x - lip_x) / 4
-			P.px(im, x, sh_under, c.seam)
-			P.px(im, x, shelf_top, tone(c, 4.0))
-			P.px(im, x, shelf_top + 1, tone(c, 3.4))
-			P.px(im, x, shelf_top - 1, c.seam)
-	# The cliff face on the left: lit edge, and the ledge you belay from.
-	P.rect(im, wall_x - 2, 0, 2, h, c.seam)
-	P.rect(im, wall_x - 4, 0, 2, h, tone(c, 3.8))
-	_stains(im, c, rng, ["streaks"])
-	_lichen(im, c, rng, ["lichen"], h)
-	# Stains and lichen only belong on rock.
-	var pixels := im.get_data().to_int32_array()
-	for i in w * h:
-		if mask[i] == 0:
-			pixels[i] = 0
-	im.set_data(w, h, false, Image.FORMAT_RGBA8, pixels.to_byte_array())
-	var ledge_y := int(L.ROOF_Y) + 62
-	_ledge(im, c, rng, ledge_y, wall_x + 74, false, "crack")
-	# The crack along the ceiling: a dark slit with a lit lip below.
-	var x0 := int(L.roof_px(top, 0, 2).x)
-	var x1 := int(L.roof_px(top, top - 1, 2).x)
-	for x in range(x0, x1 + 8):
-		var yy := int(L.ROOF_Y) + int(sin(x * 0.11) * 1.0)
-		P.px(im, x, yy - 2, c.seam)
-		P.px(im, x, yy - 1, c.deep)
-		P.px(im, x, yy, c.deep)
-		P.px(im, x, yy + 1, tone(c, 3.7))
-		P.px(im, x, yy + 2, c.seam if x % 3 == 0 else tone(c, 1.5))
-	# Holds along it, and chalk where the crux is.
-	for r in range(1, top):
-		for col: int in state.holds.get(r, {}):
-			var p := Vector2i(L.roof_px(top, r, col))
-			var hold: Dictionary = state.holds[r][col]
-			P.rect(im, p.x - 3, p.y + 4, 7, 2, tone(c, 3.4))
-			P.rect(im, p.x - 3, p.y + 6, 7, 1, c.deep)
-			if hold.get("crux", false):
-				for i in 5:
-					P.px(im, p.x + rng.randi_range(-4, 4), p.y + rng.randi_range(2, 8), c.chalk)
-	return {"image": im, "lip_x": lip_x, "ledge_y": ledge_y + 1, "wall_x": wall_x, "shelf_top": shelf_top, "ramp": c.ramp}
 
 
 # ---------------------------------------------------------------- holds
