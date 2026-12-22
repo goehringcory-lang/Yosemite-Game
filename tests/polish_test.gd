@@ -836,7 +836,13 @@ func test_reward_feel(world: Node) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(pops.call() == before, "a find already flying in gets no second picture")
+	# (someone passing by may be in reach: take them out of it for this)
+	var mask := player.interaction_area.collision_mask
+	player.interaction_area.collision_mask = 0
+	for i in 2:
+		await get_tree().physics_frame
 	check(HUD.arc_origin(player).y < player.global_position.y, "with no one to hand it over, it comes from over your head")
+	player.interaction_area.collision_mask = mask
 
 	var stamp := hud.quest_stamp
 	var black := hud.fade.color.a
