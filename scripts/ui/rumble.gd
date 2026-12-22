@@ -52,6 +52,8 @@ static var pad := -1
 ## The last cue that played, and how many have (for tests).
 static var last := ""
 static var count := 0
+## When the cue playing now is over (msec).
+static var _until := 0
 
 
 ## Call with every input event, so rumble goes to the pad in the player's
@@ -74,6 +76,10 @@ static func play(cue: String, scale := 1.0) -> void:
 	if not active() or not CUES.has(cue):
 		return
 	var c: Array = CUES[cue]
+	var now := Time.get_ticks_msec()
+	if cue == "pulse" and now < _until:
+		return # a heartbeat doesn't cut a fall or a landing short
+	_until = now + int(float(c[2]) * 1000.0)
 	last = cue
 	count += 1
 	Input.start_joy_vibration(pad, clampf(c[0] * scale, 0.0, 1.0), clampf(c[1] * scale, 0.0, 1.0), c[2])
