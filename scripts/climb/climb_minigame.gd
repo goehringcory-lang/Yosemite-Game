@@ -1094,6 +1094,7 @@ func _events() -> void:
 				_shake = maxf(_shake, 4.0)
 				_hitstop = maxf(_hitstop, HITSTOP)
 				_fx.dust(_torso() + Vector2(0, 20), _dust_color(), 10)
+				_crux_result_age = 99.0 # nothing over the arrows
 				move_flow = 0
 				state.flow_window = 0.0
 			"saved":
@@ -2615,7 +2616,8 @@ func _draw_belayer() -> void:
 	# A soft shadow on the ledge.
 	_canvas.draw_rect(Rect2(p + Vector2(-9, 0), Vector2(18, 2)), Color(0.082, 0.078, 0.11, 0.25))
 	_canvas.draw_texture(tex, pos.round())
-	ClimbHud.speech(_canvas, p + Vector2(0, -26), _speech_text, belayer_look.get("name", ""), _speech_age)
+	ClimbHud.speech(_canvas, p + Vector2(0, -26), _speech_text, belayer_look.get("name", ""), _speech_age,
+		Rect2(_torso() + Vector2(-34, -62), Vector2(68, 94)))
 
 
 ## The climber, with their gear.
@@ -2982,7 +2984,7 @@ func _hint(usable: Dictionary) -> String:
 			if state.can_throw(dx):
 				parts.append("[%s]+[%s] Throw for a far hold" % [_button("Shift", "Y"), _button("Arrows", "Stick")])
 				break
-	if not route.boulder and _pitch_age < 8.0 and parts.size() < 2:
+	if not route.boulder and _pitch_age < 8.0 and parts.size() < 2 and not moments.is_danger():
 		parts.append("[%s] Read the line" % _button("Down", "Stick"))
 	if parts.is_empty():
 		# The reminder is for the first minute; after that it just covers the wall.

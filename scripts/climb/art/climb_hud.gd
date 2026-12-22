@@ -165,8 +165,9 @@ static func toast(ci: CanvasItem, text: String, age: float) -> void:
 		UI.ink(ci, r.position + Vector2(8, 17 + i * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 
 
-## A line of banter from the belayer, in a speech bubble above them.
-static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age: float) -> void:
+## A line of banter from the belayer, in a speech bubble above them, or below
+## them when it would cover [param clear] (the climber and their next moves).
+static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age: float, clear := Rect2()) -> void:
 	if text == "" or age > 4.0 or age < 0.0:
 		return
 	var alpha := clampf(minf(age * 4.0, (4.0 - age) * 2.0), 0.0, 1.0)
@@ -177,13 +178,17 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 		w = maxf(w, UI.text_width(line, 10))
 	w += 14
 	var r := Rect2(clampf(at.x - 10, 4, SCREEN.x - w - 4), clampf(at.y - h - 24, 4, SCREEN.y - h - 40), w, h)
+	var under := r.intersects(clear)
+	if under:
+		r.position.y = minf(at.y + 40, SCREEN.y - h - 40)
 	UI.panel(ci, r, UI.PAPER, true, alpha)
 	if name != "":
 		UI.ink(ci, r.position + Vector2(6, 11), name, UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	for i in lines.size():
 		UI.ink(ci, r.position + Vector2(6, 11 + (i + (1 if name != "" else 0)) * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	# The tail of the bubble.
-	var tail := PackedVector2Array([Vector2(r.position.x + 12, r.end.y), Vector2(r.position.x + 22, r.end.y), Vector2(at.x, at.y - 8)])
+	var edge := r.position.y if under else r.end.y
+	var tail := PackedVector2Array([Vector2(r.position.x + 12, edge), Vector2(r.position.x + 22, edge), Vector2(at.x, edge - 8 if under else at.y - 8)])
 	ci.draw_colored_polygon(tail, Color(UI.PAPER, UI.PAPER.a * alpha))
 	ci.draw_polyline(PackedVector2Array([tail[0], tail[2], tail[1]]), Color(UI.WOOD_DARK, UI.WOOD_DARK.a * alpha), 1.0)
 
@@ -209,10 +214,10 @@ static func pitch_banner(ci: CanvasItem, state: ClimbState, age: float) -> void:
 
 # ---------------------------------------------------------------- crux meter
 
-## The skill check at a crux. [param kind] is "timing", "rhythm", "mash" or
-## "dyno", or "pumped" after a miss, when you have to eat before the next try.
-## The longer checks ("swing", "layback", "nail", "haul") carry their rules
-## in data.check, and ClimbCheckHud draws them.
+## The cards a crux still needs. Most play out on the wall round the climber
+## (ClimbCruxStage) and draw nothing here. Placing gear, nailing and hauling
+## carry their rules in data.check, and ClimbCheckHud draws them; "pumped" is
+## after a miss, when you have to eat before the next try.
 static func crux(ci: CanvasItem, kind: String, name: String, data: Dictionary, _time: float) -> void:
 	if ClimbCruxStage.has(kind):
 		return # it's played on the wall itself (ClimbMinigame._draw_stage)

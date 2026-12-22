@@ -6,7 +6,7 @@ extends ClimbCheck
 ## come up short; load it too far and your feet blow off.
 
 ## Loads this much a second (0 to 1), before the Timing assist.
-const LOAD_SPEED := 0.95
+const LOAD_SPEED := 1.3
 ## The green sits here for a hold straight above, and further out for one off
 ## to the side.
 const CENTER := 0.64

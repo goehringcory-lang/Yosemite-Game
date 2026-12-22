@@ -207,12 +207,12 @@ const HAUL_SECOND_SNAG := 5
 const CHECK_KINDS := ["swing", "nail", "haul", "layback", "place", "clip", "booty", "save", "throw"]
 ## A throw (ThrowCheck): a leap past a row of holds. It costs what the hold
 ## you land on costs and this much more, and a point of pump; miss it and you
-## lose THROW_MISS and your feet. The green is the crux meter's, a bit wider.
+## lose THROW_MISS and your feet. The green is the crux meter's, a bit narrower.
 const THROW_ROWS := 2
 const THROW_COST := 2
 const THROW_PUMP := 1
 const THROW_MISS := 4
-const THROW_WINDOW := 0.04
+const THROW_WINDOW := 0.05
 ## Hanging on by one hand (SaveCheck): what you have left after a catch, and
 ## the most pump you're left with.
 const SAVE_STAMINA := 16
@@ -1116,10 +1116,10 @@ func start_throw(dx: int) -> bool:
 	return true
 
 
-## The green for a throw: what a crux would give you here, a bit wider, and
-## wider again for a jug.
+## The green for a throw: what a crux would give you here, a bit narrower.
+## Nobody makes you throw.
 func throw_window() -> float:
-	return minf(crux_window() + THROW_WINDOW * Settings.room(), ASSIST_MAX_WINDOW)
+	return maxf(crux_window() - THROW_WINDOW * Settings.room(), 0.1)
 
 
 func _resolve_throw(result: String) -> void:
