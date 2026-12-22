@@ -89,16 +89,18 @@ void fragment() {
 			pan = max(min(pan, size - last), -first);
 		}
 		vec2 p = clamp(screen + pan, vec2(0.5), size - 0.5);
-		vec3 col = texture(painting, p / size).rgb;
+		vec4 paint = texture(painting, p / size);
+		vec3 col = paint.rgb;
 		// The painted blue is the hour's sky; its clouds stay, and take the
 		// day's tint like the land.
 		float air = p.y < sky_rows ? smoothstep(0.1, 0.3, col.b - col.r) * step(col.g, col.b) : 0.0;
 		// The paintings' sunlit granite is near white; the world's sun lifts
 		// it again and it burns out. Pull the brightest rock down, cooler in
-		// the shade side, so it keeps its form (the forest and sky are left).
+		// the shade side, so it keeps its form (the forest and sky are left;
+		// white clouds are marked a hair under solid, tools/art32/views32.py).
 		float lum = dot(col, vec3(0.299, 0.587, 0.114));
 		float rock = smoothstep(0.62, 0.9, lum) * (1.0 - smoothstep(0.02, 0.12, col.g - max(col.r, col.b)));
-		col = mix(col, col * vec3(0.66, 0.67, 0.74), rock * tame);
+		col = mix(col, col * vec3(0.66, 0.67, 0.74), rock * tame * step(0.998, paint.a));
 		// the painting is drawn two screen pixels to its pixel
 		vec2 q = floor(p / 2.0) * 2.0 + 1.0;
 		for (int i = 0; i < fall_count; i++) {
@@ -116,6 +118,12 @@ void fragment() {
 			} else if (phase < 0.32) {
 				col = mix(col, vec3(0.624, 0.847, 0.851), 0.6);
 			}
+		}
+		// Its clouds (marked) are lit as the sky behind them is, or they read
+		// as brown smudges against it; they dim with it towards night.
+		if (paint.a < 0.998) {
+			float day = clamp(dot(sky_mid, vec3(0.3, 0.59, 0.11)) * 1.6, 0.15, 1.0);
+			col *= mix(vec3(1.0), sky_undo * day, 1.0 - air);
 		}
 		if (air > 0.0) {
 			vec2 sp = floor(p / 2.0);

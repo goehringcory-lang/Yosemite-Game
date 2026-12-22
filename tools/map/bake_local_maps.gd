@@ -73,6 +73,9 @@ func _bake(world: Node, id: String) -> Rect2:
 		push_error("could not go to %s" % id)
 		return Rect2()
 	world.hud.visible = false
+	# the autosave's "Saved" mark is on its own layer
+	for mark: CanvasLayer in get_tree().get_nodes_in_group("auto_save"):
+		mark.visible = false
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.day = 24
 	GameClock.minutes = 12 * 60

@@ -20,6 +20,9 @@ const WORLD_CELL := 24
 static var _cells: Dictionary = {}
 static var _images: Dictionary = {}
 static var _cache: Dictionary = {}
+## The menu sheet, held on to: load() reads it from disk again once nothing
+## holds it, and _images would keep a copy of the whole sheet each time.
+static var _menu_sheet: Texture2D
 
 
 ## The picture [param icon] was made from: the item's own PNG (or its frame
@@ -39,7 +42,9 @@ static func menu(icon: Texture2D) -> Texture2D:
 	if not _cache.has(cache_key):
 		var cell: Array = _cells[key]
 		var at := Vector2i(int(cell[0]), int(cell[1])) * MENU_CELL
-		_cache[cache_key] = _sized(_image(load(MENU)).get_region(Rect2i(at, Vector2i(MENU_CELL, MENU_CELL))), 32, source)
+		if _menu_sheet == null:
+			_menu_sheet = load(MENU)
+		_cache[cache_key] = _sized(_image(_menu_sheet).get_region(Rect2i(at, Vector2i(MENU_CELL, MENU_CELL))), 32, source)
 	return _cache[cache_key]
 
 
