@@ -27,6 +27,7 @@ const INTERVAL := 150.0
 ## Never saves twice within this many seconds of the last save.
 const MIN_GAP := 20.0
 const MARK_TEXT := "Saved"
+const FAILED_TEXT := "Couldn't save. Trying again soon."
 
 ## Tests turn this on to see an autosave happen headless.
 static var enabled_headless := false
@@ -128,6 +129,7 @@ func _save(reason: String) -> bool:
 		_flash()
 	else:
 		push_warning("Autosave (%s) failed." % reason)
+		_flash()
 		# try again in a while rather than every frame
 		_since = INTERVAL - 30.0
 	return ok
@@ -151,10 +153,12 @@ func save_for_quit() -> bool:
 func _flash() -> void:
 	if _tween:
 		_tween.kill()
+	_mark.text = FAILED_TEXT if failed else MARK_TEXT
+	_mark.reset_size()
 	_place_mark()
 	_tween = create_tween()
 	_tween.tween_property(_mark, "modulate:a", 1.0, 0.25)
-	_tween.tween_interval(1.4)
+	_tween.tween_interval(4.0 if failed else 1.4)
 	_tween.tween_property(_mark, "modulate:a", 0.0, 0.8)
 
 
