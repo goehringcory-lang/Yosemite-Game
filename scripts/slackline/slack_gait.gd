@@ -14,7 +14,7 @@ extends RefCounted
 ## The pace follows your balance: calm and centred, you step at the line's
 ## own walk_time; lean toward the edge and you slow, then stop with a foot
 ## hovering to feel for the line; after a wobble you go on timid and speed
-## back up. Hold [code]move_down[/code] and you walk backwards, slowly.
+## back up. It can step back, slowly, too.
 ##
 ## Positions are metres along the line relative to the hip (+ ahead). With
 ## the hip centred between the feet at each plant, one step carries the body

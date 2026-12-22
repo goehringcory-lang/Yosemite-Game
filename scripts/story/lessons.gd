@@ -50,8 +50,10 @@ const LESSONS := {
 		{"id": "flow", "kb": "Link turns in a rhythm to build flow", "pad": "Link turns in a rhythm to build flow"},
 	]},
 	"slackline": {"title": "Slackline", "where": "top", "stat": "slackline_crossings", "veteran": 2, "y": 56.0, "steps": [
-		{"id": "lean", "kb": "[Left/Right] Lean against the tip", "pad": "[Stick] Lean against the tip"},
-		{"id": "trick", "kb": "[E] Try a trick while steady", "pad": "[A] Try a trick while steady"},
+		{"id": "lean", "kb": "[Left/Right] Shift your weight, stay upright", "pad": "[Stick] Shift your weight, stay upright"},
+		{"id": "walk", "kb": "Steady? Hold [Up] to step along the line", "pad": "Steady? Hold [Stick] up to step along"},
+		{"id": "settle", "kb": "Line swinging? Hold [Down] for soft knees", "pad": "Line swinging? [Stick] down for soft knees"},
+		{"id": "trick", "kb": "[E] Strike a pose. [Up] to stand and keep it", "pad": "[A] Strike a pose. [Stick] up to keep it"},
 	]},
 	"volleyball": {"title": "Volleyball", "where": "top", "stat": "", "veteran": 0, "y": 40.0, "steps": [
 		{"id": "serve", "kb": "[E] Serve it over the net", "pad": "[A] Serve it over the net"},
@@ -376,9 +378,11 @@ func text_for(id: String, step_id: String) -> String:
 	for s: Dictionary in LESSONS.get(id, {}).get("steps", []):
 		if s.id == step_id:
 			var text := MenuInput.button(get_tree(), s.kb, s.pad)
-			if id == "slackline" and step_id == "lean" and "[Left/Right]" in text:
-				var keys := "%s/%s" % [Settings.key_label(Settings.key_for("left")), Settings.key_label(Settings.key_for("right"))]
-				return text.replace("Left/Right", keys)
+			if id == "slackline" and "[Stick]" not in text:
+				# this one names the keys you really hold
+				text = text.replace("Left/Right", "%s/%s" % [Settings.key_label(Settings.key_for("left")), Settings.key_label(Settings.key_for("right"))])
+				text = text.replace("[Up]", "[%s]" % Settings.key_label(Settings.key_for("up")))
+				text = text.replace("[Down]", "[%s]" % Settings.key_label(Settings.key_for("down")))
 			return text
 	return ""
 

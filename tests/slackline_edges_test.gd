@@ -1,7 +1,7 @@
 extends Node
 ## Headless test of the slackline's edge moments (SlacklineEdges) and how the
-## screen uses them: the step-up ends standing on the line, the save only
-## shows near the edge, a thrown fall and a step-off both land on the dirt
+## screen uses them: the step-up ends standing on the line, a save shows for a
+## moment, a thrown fall and a step-off both land on the dirt
 ## and settle, the line springs back, the far tree's finish holds the results
 ## card, and a key press skips it.
 ## Run: godot --headless --path . res://tests/slackline_edges_test.tscn
@@ -33,17 +33,12 @@ func _ready() -> void:
 
 
 func test_poses() -> void:
-	var start := E.mount(0.0)
-	var end := E.mount(E.MOUNT_TIME)
-	check(start.offset.y >= E.STEP_UP - 0.01 and is_zero_approx(start.weight), "the mount starts on the ground beside the tree")
-	check(is_zero_approx(end.offset.y) and is_equal_approx(end.weight, 1.0), "and ends with your weight on the line")
-	check(absf(float(end.pose.drop)) < 2.5 and absf(float(end.pose.sway)) < 0.5, "settled, not still wobbling (drop %.1f, sway %.1f)" % [end.pose.drop, end.pose.sway])
-	check(float(E.mount(1.0).pose.drop) > 5.0, "knees bent while finding balance")
-	check(is_zero_approx(E.save_layer(0.2, 0.0, 1.0).w), "no windmilling when steady")
-	var save := E.save_layer(0.9, 0.5, 1.0)
-	check(float(save.w) > 0.8, "windmilling right at the edge (%.2f)" % save.w)
-	check((save.pose.foot_r as Vector2).x < 0.0, "the free leg kicks out against a lean to the right")
-	check(float(E.save_layer(-0.9, -0.5, 1.0).pose.foot_r.x) > 0.0, "and against a lean to the left")
+	var start := E.mount(0.0, 24.0)
+	var end := E.mount(E.MOUNT_TIME, 24.0)
+	check(is_equal_approx(start.offset.y, 24.0) and start.offset.x < 0.0 and is_zero_approx(start.weight), "the mount starts on the ground beside the line")
+	check((end.offset as Vector2).is_zero_approx() and absf(float(end.weight) - 1.0) < 0.1, "and ends with your weight on the line (%.2f)" % end.weight)
+	check(absf(float(end.pose.drop)) < 2.5 and absf(float(end.pose.sway)) < 0.6, "settled, not still wobbling (drop %.1f, sway %.1f)" % [end.pose.drop, end.pose.sway])
+	check(float(E.mount(0.95, 24.0).pose.drop) > 5.0, "knees bent while finding balance")
 	check(is_zero_approx(E.catch_layer(E.CATCH_TIME + 0.1).w) and E.catch_layer(0.25).w > 0.5, "a close call's flourish comes and goes")
 	for stepped in [false, true]:
 		var ctx := {"side": 1, "speed": 0.8, "height": 60.0, "stepped": stepped}
@@ -52,15 +47,15 @@ func test_poses() -> void:
 		var down := E.fall(land, ctx)
 		var settled := E.fall(float(f.done), ctx)
 		check(absf(down.offset.y - 60.0) < 0.5, "%s: feet reach the dirt at the landing" % ("stepped" if stepped else "thrown"))
-		check(settled.offset.x > 0.0 and is_zero_approx(settled.angle), "%s: off to the side it went, standing upright after" % ("stepped" if stepped else "thrown"))
+		check(settled.offset.x > 0.0 and is_zero_approx(float(settled.pose.get("roll", 0.0))), "%s: off to the side it went, standing upright after" % ("stepped" if stepped else "thrown"))
 		check(absf(float(settled.pose.drop)) < 1.0, "%s: up off the knees at the end" % ("stepped" if stepped else "thrown"))
 	var thrown_land := float(E.fall(0.0, {"stepped": false, "height": 60.0}).land)
 	var step_land := float(E.fall(0.0, {"stepped": true, "height": 60.0}).land)
 	check(step_land > thrown_land, "stepping off takes a moment to set up; being thrown doesn't")
-	check(is_equal_approx(E.snap(0.0), 1.0) and E.snap(0.07) < 0.0 and absf(E.snap(1.5)) < 0.01, "the line springs back past level and rings down")
 	var fin := E.finish(E.SLAP_TIME)
-	check(fin.pose.has("hand_r") and float(fin.pose.hand_r.x) > 9.0, "the hand reaches the far tree's bark")
-	check(float(E.finish(1.8).pose.arm_l) > 2.5 and float(E.finish(1.8).pose.arm_r) > 2.5, "arms up after the turn")
+	check(fin.pose.back and (fin.pose.hand_l as Vector2).y < -30.0 and (fin.pose.hand_r as Vector2).y < -30.0, "both hands reach the far tree's bark")
+	var after := E.finish(1.8)
+	check(not after.pose.back and float(after.pose.arm_l) > 2.5 and float(after.pose.arm_r) > 2.5, "then round to face you, arms up")
 
 
 func test_screen() -> void:
@@ -80,10 +75,11 @@ func test_screen() -> void:
 	screen.state.lean_speed = 2.0
 	screen._process(DT)
 	check(screen._phase == SlacklineMinigame.Phase.FALL and not screen._fall_ctx.stepped, "thrown off the line")
-	var left_dip := screen._rig.dip_at(0.5)
+	var whip := 0.0
 	for i in 60:
 		screen._process(DT)
-	check(left_dip > screen._rig.dip_at(0.5) + 1.0, "the line remembers the dip you left in it, then springs back")
+		whip = maxf(whip, absf(screen._web.offset(4.0, 10.0).y))
+	check(whip > 0.03 and screen._web.dip == 0.0, "the line whips back as you leave it (%.2f m)" % whip)
 	check(screen._landed, "feet on the dirt within a second")
 	for i in 60:
 		screen._process(DT)
@@ -92,11 +88,13 @@ func test_screen() -> void:
 	screen.begin("short")
 	screen.go()
 	screen.state.progress = 0.999
-	screen._push = 0.0
-	for i in 5:
+	Input.action_press("move_up")
+	for i in 60:
+		screen.state.lean = 0.0
 		screen._process(DT)
 		if screen._phase == SlacklineMinigame.Phase.RESULT:
 			break
+	Input.action_release("move_up")
 	check(screen._phase == SlacklineMinigame.Phase.RESULT and screen.state.status == SlacklineState.Status.WALKED, "reaching the tree scores at once")
 	check(screen._card_age() < 0.0, "but the card waits for the finish")
 	for i in int(E.SLAP_TIME / DT) + 3:

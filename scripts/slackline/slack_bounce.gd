@@ -13,14 +13,14 @@ extends RefCounted
 ## Pumping (a press timed to the bottom of the compression) puts energy in; a
 ## bad press takes it out. Left alone the bounce dies away in a few hops.
 ##
-## In the air a trick can be started: a jump 180 (turn in the air), a butt
-## bounce (tuck, land sitting, rebound, stand) or a chest bounce (land face-down
-## on the line). On the line a surf sways the webbing side to side. Tricks that
-## land inside [constant COMBO_WINDOW] of the last chain into a combo.
+## In the air a trick can be started: a jump 180 (turn in the air), a tuck grab
+## (knees up, a hand on a shoe) or a butt bounce (land sitting, rebound,
+## stand). Tricks that land inside [constant COMBO_WINDOW] of the last chain
+## into a combo.
 ##
 ## What the line drawing wants: [member ld] (the dip under the walker, negative
-## when it springs above rest), [member swing] (sideways px of a surf), [member load]
-## (0..1 weight of the last landing, fading fast) and [member vy].
+## when it springs above rest), [member load] (0..1 weight of the last landing,
+## fading fast) and [member vy].
 
 ## px/s^2 (a person is ~40 px tall, so ~23 px per metre).
 const G := 225.0
@@ -33,15 +33,19 @@ const MAX_V := 82.0
 ## The free webbing rings at the same pitch and dies away quicker.
 const RING_C := 2.4
 ## Air time (seconds) a trick needs before it is worth starting.
-const MIN_AIR := {"jump_turn": 0.30, "butt_bounce": 0.24, "chest_bounce": 0.26}
+const MIN_AIR := {"jump_turn": 0.30, "butt_bounce": 0.24, "grab": 0.36}
 const COMBO_WINDOW := 4.5
-const SURF_TIME := 2.4
-const SURF_W := TAU / 0.9
-## Sideways px of the line at the top of a surf, and how hard it shoves the lean.
-const SURF_PX := 5.0
-const SURF_FORCE := 3.2
+## The most a combo multiplies by.
+const COMBO_MAX := 2.5
 ## Landings quieter than this don't count as a bounce.
 const MIN_IMPACT := 12.0
+## This many hops lower than LAST_HOP (px) with no pump between them is the end
+## of the bounce: each landing soaks most of the next up. Otherwise the ringing
+## webbing can hand a tiny hop back just what it lost, for ever, and you could
+## never walk on.
+const LAST_HOP := 4.0
+const LAST_HOPS := 3
+const LAST_HOP_KEEPS := 0.4
 
 var active := false
 var y := 0.0
@@ -56,7 +60,6 @@ var dip: float:
 	get:
 		return ld
 var load := 0.0
-var swing := 0.0
 ## The highest the body got this hop, how long it has been in the air, and the
 ## quality (0..1) of the last pump.
 var height := 0.0
@@ -72,15 +75,15 @@ var tuck := ""
 var stage := ""
 var tuck_t := 0.0
 var tuck_dur := 0.3
-## Landing in a seat or on the chest: the body is on the line, not the feet.
+## Landing in a seat: the body is on the line, not the feet.
 var seat := false
-var surf_t := -1.0
 var mounting := false
 ## Events since the state last asked: {"kind": "bounce_start"|"takeoff"|"land"|
 ## "settled"|"trick_done"|"too_low", ...}.
 var events: Array[Dictionary] = []
 
 var _t := 0.0
+var _low_hops := 0
 
 
 func start() -> void:
@@ -93,6 +96,7 @@ func start() -> void:
 	ld = 0.0
 	ldv = 0.0
 	height = 0.0
+	_low_hops = 0
 	events.append({"kind": "bounce_start"})
 
 
@@ -115,10 +119,6 @@ func lift() -> float:
 	return maxf(0.0, y + ld) if air else 0.0
 
 
-func surfing() -> bool:
-	return surf_t >= 0.0
-
-
 ## How far through a jump 180 you are (0..1).
 func turn_p() -> float:
 	if tuck == "jump_turn":
@@ -139,16 +139,17 @@ func pump(gain := 1.0) -> float:
 		vy *= 0.75
 	else:
 		vy = minf(vy + PUMP * q * gain, MAX_V)
+		_low_hops = 0
 	return q
 
 
-## Starts a trick in the air ("jump_turn", "butt_bounce", "chest_bounce").
+## Starts a trick in the air ("jump_turn", "butt_bounce", "grab").
 ## False if you're not high enough (an event says so).
 func air_trick(id: String) -> bool:
-	if not active or not air or tuck != "" or surfing():
+	if not active or not air or tuck != "":
 		return false
-	var rest := maxf(y + ld, 0.0)
-	var t_left := (vy + sqrt(vy * vy + 2.0 * G * rest)) / G
+	# down to the line where it hangs at rest, which is about where it will be
+	var t_left := (vy + sqrt(vy * vy + 2.0 * G * maxf(y, 0.0))) / G
 	if t_left < float(MIN_AIR.get(id, 0.25)):
 		events.append({"kind": "too_low", "id": id})
 		return false
@@ -159,36 +160,12 @@ func air_trick(id: String) -> bool:
 	return true
 
 
-## Starts a surf (needs to be on the line, bouncing or not).
-func start_surf() -> bool:
-	if air or tuck != "" or surfing() or mounting:
-		return false
-	if not active:
-		active = true
-		vy = 0.0
-		y = 0.0
-	surf_t = 0.0
-	return true
-
-
-## The sideways shove a surf gives the lean right now (acceleration).
-func surf_force() -> float:
-	if not surfing():
-		return 0.0
-	return SURF_FORCE * _surf_env() * cos(SURF_W * surf_t)
-
-
-func _surf_env() -> float:
-	return minf(1.0, surf_t * 2.0) * minf(1.0, (SURF_TIME - surf_t) * 2.0)
-
-
 ## Drops a trick that went wrong (the lean got away from you).
 func abort_trick() -> void:
 	tuck = ""
 	stage = ""
 	seat = false
-	surf_t = -1.0
-	swing = 0.0
+	mounting = false
 	combo = 0
 	combo_t = 0.0
 
@@ -202,13 +179,6 @@ func step(delta: float, kmul := 1.0) -> void:
 		combo_t -= delta
 		if combo_t <= 0.0:
 			combo = 0
-	if surfing():
-		surf_t += delta
-		swing = SURF_PX * _surf_env() * sin(SURF_W * surf_t)
-		if surf_t >= SURF_TIME:
-			surf_t = -1.0
-			swing = 0.0
-			events.append({"kind": "trick_done", "id": "surf"})
 	if not active:
 		return
 	var n := maxi(1, ceili(delta / 0.008))
@@ -238,7 +208,7 @@ func _sub(h: float, kmul: float) -> void:
 	ldv = -vy
 	if y >= 0.0 and vy > 1.0:
 		_takeoff()
-	elif tuck == "" and not surfing() and absf(y) < 0.4 and absf(vy) < 8.0:
+	elif tuck == "" and absf(y) < 0.4 and absf(vy) < 8.0:
 		active = false
 		y = 0.0
 		vy = 0.0
@@ -268,6 +238,9 @@ func _land() -> void:
 	air = false
 	# the webbing was moving too: share momentum, and lose some to the impact
 	vy = (vy + 0.3 * -ldv) / 1.3 * 0.93
+	_low_hops = _low_hops + 1 if peak < LAST_HOP and tuck == "" else 0
+	if _low_hops >= LAST_HOPS:
+		vy *= LAST_HOP_KEEPS
 	ld = -y
 	ldv = -vy
 	load = clampf(impact / 80.0, 0.0, 1.0)
@@ -281,7 +254,11 @@ func _land() -> void:
 			done = "jump_turn"
 			tuck = ""
 			stage = ""
-		"butt_bounce", "chest_bounce":
+		"grab":
+			done = "grab"
+			tuck = ""
+			stage = ""
+		"butt_bounce":
 			if stage == "tuck":
 				stage = "seat"
 				seat = true
@@ -295,11 +272,12 @@ func _land() -> void:
 		events.append({"kind": "trick_done", "id": done})
 
 
-## One more trick in the chain: returns the points multiplier.
+## One more trick in the chain: returns the points multiplier (at most
+## [constant COMBO_MAX]).
 func bump_combo() -> float:
 	combo = combo + 1 if combo_t > 0.0 and combo > 0 else 1
 	combo_t = COMBO_WINDOW
-	return 1.0 + 0.5 * float(combo - 1)
+	return minf(1.0 + 0.5 * float(combo - 1), COMBO_MAX)
 
 
 func take_events() -> Array[Dictionary]:

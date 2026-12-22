@@ -16,12 +16,16 @@ extends Node
 ##   fig.draw_at(canvas_item, feet_position)
 
 ## Size of the bake in screen px, and where the figure's feet land in it.
-const BOX := Vector2(84, 74)
+const BOX := Vector2(84, 80)
 const FEET := Vector2(42, 62)
 ## Texels per screen pixel: one texel to one game pixel.
 const DENSITY := UiScale.FACTOR
 
 var density := DENSITY
+## How much bigger than usual the person is painted (see [method set_zoom]).
+var zoom := 1.0
+## How big they can get before the bake runs out of room.
+var room := 1.0
 var painter := SlackPainter.new()
 var joints := {}
 var pose := {}
@@ -51,7 +55,7 @@ func _ready() -> void:
 	_bake = SubViewport.new()
 	_bake.transparent_bg = true
 	_bake.disable_3d = true
-	_bake.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_bake.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	add_child(_bake)
 	_canvas = _Canvas.new()
@@ -64,20 +68,41 @@ func set_density(d: int) -> void:
 	density = maxi(d, 1)
 	if _bake == null:
 		return
-	_bake.size = Vector2i(BOX * density)
+	_bake.size = Vector2i((BOX * density * room).ceil())
 	if _sil != null:
 		_sil.size = _bake.size
 		_sil_rect.size = Vector2(_bake.size)
-	painter.k = float(density)
-	painter.origin = FEET * density
-	_canvas.queue_redraw()
+	painter.k = float(density) * zoom
+	painter.origin = (FEET * density * room).round()
+	_repaint()
+
+
+## Paints the person [param z] times the usual size (still one texel to one
+## game pixel, so they gain detail, not blocks). [param most] is the biggest
+## they will be asked to be, so the bake is made once.
+func set_zoom(z: float, most := 0.0) -> void:
+	var want := maxf(most, z)
+	if want > room or most > 0.0 and not is_equal_approx(want, room):
+		room = want
+		zoom = z
+		set_density(density)
+	elif not is_equal_approx(z, zoom):
+		zoom = z
+		painter.k = float(density) * zoom
+		_repaint()
 
 
 func show_pose(p: Dictionary) -> void:
 	pose = p
 	joints = SlackRig.solve(p)
+	_repaint()
+
+
+## Bakes the picture again this frame (somebody nobody is posing costs nothing).
+func _repaint() -> void:
 	if _canvas != null:
 		_canvas.queue_redraw()
+		_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## The bake, or null before the first frame.
@@ -91,14 +116,13 @@ func draw_at(ci: CanvasItem, at: Vector2, modulate_with := Color.WHITE) -> void:
 	var tex := texture()
 	if tex == null:
 		return
-	var snapped := (at * density).round() / density
-	ci.draw_texture_rect(tex, Rect2(snapped - FEET, BOX), false, modulate_with * tint)
+	ci.draw_texture_rect(tex, rect_at(at), false, modulate_with * tint)
 
 
 ## The rect [method draw_at] fills for feet at [param at].
 func rect_at(at: Vector2) -> Rect2:
 	var snapped := (at * density).round() / density
-	return Rect2(snapped - FEET, BOX)
+	return Rect2(snapped - (FEET * density * room).round() / density, (BOX * density * room).ceil() / density)
 
 
 ## The figure's shape in flat white, the same size as [method texture]; null
