@@ -1318,6 +1318,7 @@ func _body_sounds(delta: float) -> void:
 	if _heart_wait <= 0.0 and (state.stamina <= 22 or far or _crux.get("kind", "") == "save"):
 		_heart_wait = 0.5 if _crux.get("kind", "") == "save" else (0.75 if state.stamina <= 12 else 1.0)
 		Sound.play("climb2_heartbeat", -9.0, 0.02)
+		Rumble.play("pulse")
 	_breath_wait -= delta
 	if _breath_wait <= 0.0 and state.pump >= ClimbState.PUMP_WARN:
 		_breath_wait = 3.4 - 0.35 * state.pump

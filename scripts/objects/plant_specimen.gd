@@ -92,6 +92,7 @@ func interact(player: Player) -> void:
 	Herbarium.press(plant_id, _where())
 	PickupPop.spawn(sprite, player)
 	Sound.play("discover", -2.0, 0.0)
+	Rumble.play("press", 1.6 if Herbarium.rarity(plant) >= Herbarium.RARE else 1.0)
 	var title := "Sketched: %s" if plant.get("protected", false) else "Pressed: %s"
 	var text := "%s · %s" % [plant.latin, Herbarium.rarity_name(plant)]
 	if plant.get("protected", false):

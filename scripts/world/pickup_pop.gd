@@ -86,6 +86,7 @@ func _ready() -> void:
 ## In the pack: a little burst of gold where it went in.
 func _arrive() -> void:
 	if is_instance_valid(_player):
+		Rumble.play("pick")
 		Sparkle.burst(get_parent(), _player.global_position + Vector2(0, -20), Sparkle.STAR)
 		if _player.has_method("squash"):
 			_player.squash()

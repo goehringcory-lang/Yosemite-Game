@@ -28,10 +28,15 @@ const CUES := {
 	"refuse": [0.0, 0.3, 0.07],
 	"latch": [0.2, 0.3, 0.07],
 	"bite": [0.7, 0.3, 0.15],
+	# your own heart, spent or a long way out from the last piece
+	"pulse": [0.0, 0.16, 0.06],
 	"landed": [0.4, 0.5, 0.3],
 	"gust": [0.35, 0.0, 0.25],
 	"buck": [0.2, 0.35, 0.1],
 	"quest": [0.4, 0.3, 0.25],
+	# a find going into the pack, and a plant going into the press book
+	"pick": [0.18, 0.0, 0.04],
+	"press": [0.3, 0.15, 0.1],
 	"heart": [0.3, 0.0, 0.15],
 	"flare": [0.3, 0.6, 0.35],
 	"thunder": [0.15, 0.35, 0.5],
