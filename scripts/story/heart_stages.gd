@@ -142,7 +142,7 @@ const STAGES := {
 			"do": ["", "up", ""], "react": ["up,you_up,pause", "you_wave,wave,glad", "stand,arms"]},
 	},
 	"jules_eichorn": {
-		3: {"invite": "Come along. There's a quiet spot where you can hear things.", "go": Vector2(-150, -60), "look": Vector2.UP,
+		3: {"invite": "Come along. There's a quiet spot where you can hear things.", "go": Vector2(-150, 30), "look": Vector2.UP,
 			"do": ["reach", "thinking", "up"], "react": ["reach,you_reach,glad", "wave,glad", "crouch,thinking"]},
 		5: {"invite": "Walk with me toward the Apron. I want to tell you about a climb.", "go": ["apron_trailhead", Vector2(120, -60)], "look": Vector2.UP, "sit": true,
 			"do": ["up", "", "thinking"], "react": ["pause,glad", "you_wave,glad", "up,you_up,sparkle"]},
