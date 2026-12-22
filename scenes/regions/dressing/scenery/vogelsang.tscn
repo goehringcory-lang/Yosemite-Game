@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_split_erratic.png" id="rock_split_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_spring.png" id="rock_spring"]
+
+[sub_resource type="RectangleShape2D" id="rock_split_erratic"]
+size = Vector2(100, 22)
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="rock_spring"]
+size = Vector2(70, 26)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockSplitErratic0" type="StaticBody2D" parent="."]
+position = Vector2(2376, 1296)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSplitErratic0"]
+texture = ExtResource("rock_split_erratic")
+offset = Vector2(0, -37)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSplitErratic0"]
+position = Vector2(0, -11)
+shape = SubResource("rock_split_erratic")
+
+[node name="RockErratic1" type="StaticBody2D" parent="."]
+position = Vector2(240, 3000)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic1"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic1"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="RockSpring2" type="StaticBody2D" parent="."]
+position = Vector2(624, 2014)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockSpring2"]
+texture = ExtResource("rock_spring")
+offset = Vector2(0, -1)
+
+[node name="Collision" type="CollisionShape2D" parent="RockSpring2"]
+position = Vector2(0, 13)
+shape = SubResource("rock_spring")

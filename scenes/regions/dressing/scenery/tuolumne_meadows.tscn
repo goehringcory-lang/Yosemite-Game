@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_ghosts.png" id="tree_snag_ghosts"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_blaze.png" id="tree_snag_blaze"]
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_ghosts"]
+size = Vector2(92, 12)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_blaze"]
+size = Vector2(26, 10)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockErratic0" type="StaticBody2D" parent="."]
+position = Vector2(2520, 504)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic0"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic0"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="RockErratic1" type="StaticBody2D" parent="."]
+position = Vector2(672, 792)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic1"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic1"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="TreeSnagGhosts2" type="StaticBody2D" parent="."]
+position = Vector2(3360, 1728)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagGhosts2"]
+texture = ExtResource("tree_snag_ghosts")
+offset = Vector2(0, -69)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagGhosts2"]
+position = Vector2(0, -6)
+shape = SubResource("tree_snag_ghosts")
+
+[node name="TreeSnagBlaze3" type="StaticBody2D" parent="."]
+position = Vector2(600, 2016)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagBlaze3"]
+texture = ExtResource("tree_snag_blaze")
+offset = Vector2(0, -44)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagBlaze3"]
+position = Vector2(0, -5)
+shape = SubResource("tree_snag_blaze")

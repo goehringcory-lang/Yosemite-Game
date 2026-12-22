@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/rock_erratic.png" id="rock_erratic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/tree_snag_lightning.png" id="tree_snag_lightning"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scenery/log_fallen_fir.png" id="log_fallen_fir"]
+
+[sub_resource type="RectangleShape2D" id="rock_erratic"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="tree_snag_lightning"]
+size = Vector2(22, 10)
+
+[sub_resource type="RectangleShape2D" id="log_fallen_fir"]
+size = Vector2(180, 20)
+
+[node name="Scenery" type="Node2D"]
+y_sort_enabled = true
+
+[node name="RockErratic0" type="StaticBody2D" parent="."]
+position = Vector2(912, 384)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="RockErratic0"]
+texture = ExtResource("rock_erratic")
+offset = Vector2(0, -36)
+
+[node name="Collision" type="CollisionShape2D" parent="RockErratic0"]
+position = Vector2(0, -12)
+shape = SubResource("rock_erratic")
+
+[node name="TreeSnagLightning1" type="StaticBody2D" parent="."]
+position = Vector2(1872, 1008)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="TreeSnagLightning1"]
+texture = ExtResource("tree_snag_lightning")
+offset = Vector2(0, -75)
+
+[node name="Collision" type="CollisionShape2D" parent="TreeSnagLightning1"]
+position = Vector2(0, -5)
+shape = SubResource("tree_snag_lightning")
+
+[node name="LogFallenFir2" type="StaticBody2D" parent="."]
+position = Vector2(672, 1296)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="LogFallenFir2"]
+texture = ExtResource("log_fallen_fir")
+offset = Vector2(0, -27)
+
+[node name="Collision" type="CollisionShape2D" parent="LogFallenFir2"]
+position = Vector2(0, -10)
+shape = SubResource("log_fallen_fir")

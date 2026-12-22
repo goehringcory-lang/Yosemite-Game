@@ -264,3 +264,12 @@ every bear locker is 34x30. It replaces what `props32`, `calm_props.py` and
 the sign entries in `buildings32` drew for these files, so don't rerun those
 on them. After painting, run `tools/normals/normals.py` on the ones that have
 normal maps.
+
+## Scenery landmarks
+
+Erratics, snags, fallen giants, a spring and an old sheep camp that break up
+the quieter areas. `tools/art32/scenery/paint.py` draws them at full size (one
+art pixel to one game pixel), `data/park/scenery.json` says which area gets
+what, and `tools/art32/scenery/place.tscn` finds each a spot a short way off a
+trail and writes `scenes/regions/dressing/scenery/`. Run it again after moving
+trails or adding things to an area, and `shot.tscn` beside it to look.
