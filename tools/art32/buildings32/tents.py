@@ -251,6 +251,9 @@ def tent(w: int, h: int, s: dict, seed: int) -> T.Canvas:
             cv.v_(px + 2, top, base - top, ("honey", 0))
     camps.skirt(cv, s.get("camp"), wx + 3, base, ww - 6, seed)
     floor(cv, s.get("floor", "deck"), 1, base, w - 2, ground, seed)
+    if s.get("full_deck"):                  # the deck out to the picture's edges
+        for px in (1, w * 2 - 2):           # (the outline takes the last pixel)
+            cv.R(px, base * 2, 1, 5, ("honey", 2))
     dx = s["door_x"]
     dh = min(s.get("door_h", 13), base - top - 3)
     plank_door(cv, dx, base - 1, dh, s.get("door", "wood"), screen=s.get("screen", True), lit=s.get("lit", False))
@@ -474,9 +477,9 @@ TENTS.update({
     "may_lake/hsc_tent_1": hsc(1, things=[("towel", 17, "navy", "cream")], win_x=9, door_x=33),
     "may_lake/hsc_tent_2": hsc(0, pipe=34, things=[("towel", 20, "crimson", "cream")], win_x=35, door_x=12),
     "may_lake/hsc_tent_3": hsc(1, things=[("logs", 17, "", "")], win_x=9, door_x=32),
-    "may_lake/staff_tent_0": {"paint": tent, "eave": 18, "ridge": 5, "floor": "piers", "floor_h": 5, "door_x": 17,
+    "may_lake/staff_tent_0": {"paint": tent, "full_deck": True, "eave": 18, "ridge": 5, "floor": "piers", "floor_h": 5, "door_x": 17,
                               "things": [("boots", 23, "", "")], "door_h": 11},
-    "may_lake/staff_tent_1": {"paint": tent, "eave": 18, "ridge": 5, "floor": "piers", "floor_h": 5, "door_x": 17,
+    "may_lake/staff_tent_1": {"paint": tent, "full_deck": True, "eave": 18, "ridge": 5, "floor": "piers", "floor_h": 5, "door_x": 17,
                               "pipe": 26, "door_h": 11},
     "vogelsang/hsc_tent_0": hsc(0, floor="deck", drop=1, floor_h=5, lit=True, door="green"),
     "vogelsang/hsc_tent_1": hsc(1, floor="deck", drop=1, floor_h=5, lit=True, door="green"),
