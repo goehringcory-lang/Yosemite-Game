@@ -509,7 +509,7 @@ func _on_event(e: Dictionary) -> void:
 			_say("trick", e.name)
 		"trick_fail":
 			var lost := int(e.get("lost", 0))
-			_popup("Lost it! %d gone" % lost if lost > 0 else "Out of the %s" % str(e.name).to_lower(), UI.WARN if lost > 0 else UI.INK_SOFT, at, false)
+			_popup("Lost it! %d gone" % lost if lost > 0 else "Out of the %s" % str(e.name).to_lower(), UI.WARN if lost > 0 else Color(UI.CREAM, 0.85), at, false)
 		"milestone":
 			if int(e.quarter) == 2:
 				# The crowd still cheers when a lesson occupies the callout space.
@@ -551,7 +551,7 @@ func _on_event(e: Dictionary) -> void:
 			_popup("Big air! +%d" % int(e.points), UI.GOLD, at, false)
 			_score_pulse = 1.0
 		"too_low":
-			_popup("Too low for a %s" % str(e.name).to_lower(), UI.INK_SOFT, at, false)
+			_popup("Too low for a %s" % str(e.name).to_lower(), Color(UI.CREAM, 0.85), at, false)
 
 
 ## The far tree: the line's walked. Scores it, and the first time on the
