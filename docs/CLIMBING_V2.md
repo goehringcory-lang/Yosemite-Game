@@ -1,8 +1,8 @@
-# Climbing v2 (enabled by default)
+# Climbing v2 (switched off)
 
 Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for you), an auto-picked next hand you aim at holds with a ghost-pose preview, one body button for the hips, pump and gas with food as fuel, rope pulled up an arm-length at a time to clip, cams offered and read by their lobes, nuts that need a constriction, soft real falls, cruxes as sequence puzzles, and a hi-res full-body climber with a living camera. No timing bars, no arrow minigames, no hand close-ups.
 
-**Status:** **on by default** for roped routes, boulder problems and rescue climbs via `valley/climb_v2="1"` in `project.godot`. Only the lower after a rescue (`RescueLower`) is still its own screen. Set `VALLEY_CLIMB_V2=0` (or `ClimbV2.force = false` in tests) to opt back into v1. `ClimbScreenV2` now opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs via the `climb_v2` `Lessons` entry.
+**Status:** **switched off.** It was the default from 2026-12-18 to 2026-12-22; then the project owner asked for the original climbing back, so every route, boulder problem and rescue climb plays on the screen described in [CLIMBING.md](CLIMBING.md). The code, data and tests stay here and keep working. With it on, `ClimbScreenV2` opens with a postcard route card (`show_bookends = true` from `ClimbStart`), closes top-outs with a summit vista, and teaches the verbs through the `climb_read` `Lessons` entry. Its two keys of its own (Swap hand, Shake out) show on the Controls page only while it is on (`Settings.page_bindings`).
 
 ## The switch
 
@@ -10,7 +10,7 @@ Climbing v2 is a full rebuild of climbing: per-action pace (the wall waits for y
 
 - `ClimbV2.force = true/false` from code (tests use this; `null` means ask the others),
 - environment `VALLEY_CLIMB_V2=1` (every route), `VALLEY_CLIMB_V2=0` (turn off), or `VALLEY_CLIMB_V2=swan_slab,nutcracker` (those routes),
-- project setting `valley/climb_v2` (set to `"1"` in `project.godot`).
+- project setting `valley/climb_v2` (the same values; not set in `project.godot`, so v2 is off).
 
 Boulder problems have no rope or gear: a fall lands on the crash pad (`boulder/boulder_ground.gd` draws it and the spotter), Space gets you up for another go with a little less in your arms, five tries end the session, and standing on top finishes it with no belay. A rescue call's climb (`ClimbStart.climb` with `top_out` false) is the same climb, but you stay at the foot to lower them.
 

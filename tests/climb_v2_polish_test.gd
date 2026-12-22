@@ -294,7 +294,7 @@ func test_handoff() -> void:
 		world.queue_free()
 		return
 	var route := start.route
-	check(ClimbStart.uses_v2(route), "by default the sign starts the v2 climbing screen")
+	check(not ClimbStart.uses_v2(route), "by default the sign starts the original climbing screen")
 	ClimbV2.force = true
 	QuestLog.record_climb(route.id) # no tick report to wait on
 	Gear.owned = {"climbing_shoes": 1, "chalk_bag": 1, "harness": 1, "rope": 1, "cam": 2}

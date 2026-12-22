@@ -1,6 +1,6 @@
 # Climbing (the screen players get today)
 
-This is the original, shipped climbing screen ("v1"). Players now get the rebuild instead, covered in [CLIMBING_V2.md](CLIMBING_V2.md); this screen runs only with `VALLEY_CLIMB_V2=0`. For the player-facing description of the play loop (route card, reading holds, pump, protecting, cruxes, nights, flow) read [CLIMBING_MINIGAME.md](CLIMBING_MINIGAME.md); this page is the developer map.
+This is the original climbing screen ("v1"), and it is what players climb on: every route, boulder problem and rescue. The rebuild in [CLIMBING_V2.md](CLIMBING_V2.md) was the default from 2026-12-18 to 2026-12-22 and is switched off again (the project owner liked this one better). For the player-facing description of the play loop (route card, reading holds, pump, protecting, cruxes, nights, flow) read [CLIMBING_MINIGAME.md](CLIMBING_MINIGAME.md); this page is the developer map.
 
 Climbing is the heart of the game: the guidebook's tick list is the main story line, and the rack you curate (from quests, climbs and "booty" found on walls) drives what you can climb.
 
@@ -26,7 +26,7 @@ Climbing is the heart of the game: the guidebook's tick list is the main story l
 | `scripts/climb/wall_booty.gd` (autoload `WallBooty`), `data/climb/wall_booty.json` | Stuck gear found on walls, once per game. Ids are saved: never change one. |
 | `scripts/climb/wall_weather.gd` (`WallWeather`) | Wet rock, wind, heat and storms on the wall from the day's weather and the route's sun hours. |
 | `scripts/climb/art/*.gd` | All painting: rock, sky, landscape, props, hands, HUD, light, night, hi-res climber. Facts about each route live in `ClimbProfiles`, not in the painters. |
-| `scripts/climb/rescue_lower.gd` | The rescue lowering minigame (its own screen, painted like v1, even when v2 is on). |
+| `scripts/climb/rescue_lower.gd` | The rescue lowering minigame (its own screen, painted at full size with `MiniArt`). |
 | `scripts/story/gear.gd` (autoload `Gear`), `scripts/story/gear_data.gd`, `data/gear/*.tres` | What you carry, the gear bag (`BAG_ROOM`), sizes, trade values. |
 | `scripts/story/achievements.gd` | Medals, records, summits, flow streaks. |
 
@@ -50,7 +50,7 @@ Climbing is the heart of the game: the guidebook's tick list is the main story l
 - A route's `food` value is checked by tests: a careful climber must be able to top out with it.
 - `climb_screen_test` plays every route frame by frame on the real screen and needs a display (`xvfb-run`). Run it alone: it can fail when another Godot process loads the machine (the King Swing check is timing based).
 - Hands and feet are checked against every hold (`climber_hands_test`), so a new hold shape needs art for it.
-- Boulders (`RouteData.boulder`) and rescues never use v2.
+- `ClimbStart.uses_v2` picks the screen. With nothing set (no `VALLEY_CLIMB_V2`, no `valley/climb_v2` project setting) it is always this one.
 - The v1 screen gets regular feel polish (moves, falls and sends have weight since PR #302). To watch motion frame by frame, use `tools/shots/climb_film.tscn` with Godot's movie writer (needs a window; see its header for `FILM_*` variables). Check open PRs before restructuring the screen.
 
 ## Tests that guard it

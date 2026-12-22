@@ -11,7 +11,7 @@ Start with the root [README.md](../README.md) (the living feature spec) and [STO
 | [QUESTS.md](QUESTS.md) | Quests, story lines and branches, conversations, rewards, the Guardian main line |
 | [HOMESTEAD.md](HOMESTEAD.md) | The cabin, yard and gear tent that grow with quest gifts, residency, sleeping at home |
 | [CLIMBING.md](CLIMBING.md) | The climbing screen players get today: rules, routes, gear, checks |
-| [CLIMBING_V2.md](CLIMBING_V2.md) | The finished but switched-off climbing rebuild: contracts, systems, how to turn it on |
+| [CLIMBING_V2.md](CLIMBING_V2.md) | The switched-off climbing rebuild: contracts, systems, how to turn it on |
 | [OPEN_WORLD.md](OPEN_WORLD.md) | Seamless walking, the Valley atlas, corridors, the open-world flag |
 | [REGIONS.md](REGIONS.md) | Region scenes, exits, doors, builders and rebuild scripts, data files |
 | [NPC_SCHEDULES.md](NPC_SCHEDULES.md) | Timetables, travellers, everyday talk, hearts and gifts, new-person art |

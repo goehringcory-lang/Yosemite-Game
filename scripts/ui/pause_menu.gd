@@ -201,7 +201,7 @@ func _settings_rows() -> int:
 ## Keys on screen at once on the Controls page: all of them in two columns,
 ## or the few that fit in one.
 func _controls_rows() -> int:
-	var keys := Settings.BINDINGS.size()
+	var keys := Settings.page_bindings()
 	if not _controls_one_column():
 		return keys
 	return clampi(UiText.rows(CONTROLS_SHOWN) - _rows_cut, MIN_ROWS, keys)
@@ -463,7 +463,7 @@ func _build_controls() -> Control:
 			var label := _label(header, HEADING)
 			grid.add_child(label)
 			_device_headers.append(label)
-	var count := Settings.BINDINGS.size()
+	var count := Settings.page_bindings()
 	var per_column := count if sides == 1 else CONTROLS_PER_COLUMN
 	_control_names.resize(count)
 	_control_keys.resize(count)
@@ -515,7 +515,7 @@ func _build_controls() -> Control:
 ## Shows the keys around the cursor when they stand in one column, and says
 ## when there are more above or below.
 func _scroll_controls() -> void:
-	var keys := Settings.BINDINGS.size()
+	var keys := Settings.page_bindings()
 	var shown := _controls_rows()
 	var last := maxi(keys - shown, 0)
 	var at := mini(_controls_cursor, keys - 1)
@@ -973,10 +973,10 @@ func choose_slot(n: int) -> void:
 
 
 func _controls_input(event: InputEvent) -> void:
-	var rows := Settings.BINDINGS.size() + 2 # the keys, Reset keys, Back
+	var rows := Settings.page_bindings() + 2 # the keys, Reset keys, Back
 	var step := MenuInput.vertical(event)
 	var side := MenuInput.horizontal(event)
-	var keys := Settings.BINDINGS.size()
+	var keys := Settings.page_bindings()
 	if side != 0:
 		var was := _controls_cursor
 		if _controls_cursor < keys:
@@ -1264,7 +1264,7 @@ func _refresh() -> void:
 
 func _refresh_controls() -> void:
 	for i in _control_names.size():
-		var text: String = Settings.BINDINGS[i].name if i < Settings.BINDINGS.size() else [CONTROLS_RESET, CONTROLS_BACK][i - Settings.BINDINGS.size()]
+		var text: String = Settings.BINDINGS[i].name if i < Settings.page_bindings() else [CONTROLS_RESET, CONTROLS_BACK][i - Settings.page_bindings()]
 		var also: Array[Control] = []
 		if i < _control_keys.size():
 			# the bar runs over the row's key and pad columns too
