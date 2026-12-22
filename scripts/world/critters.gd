@@ -981,12 +981,13 @@ func _update_bird(bird: Dictionary, delta: float, player: Vector2) -> void:
 			if near < flee:
 				_take_off(bird, player)
 				return
-			if bird.state == "peck" and bird.time <= 0.0 and not bird.get("hoverer", false) and _idle_bird(bird):
-				return
-			bird.wary = maxf(float(bird.get("wary", 0.0)) - delta, 0.0)
+			# a jay with its eye on you scolds before it thinks of a drink or a doze
 			if bird.kind in SENTINELS and near < flee * JAY_SCOLD and not bird.get("scolded", false):
 				_scold(bird, player)
 				return
+			if bird.state == "peck" and bird.time <= 0.0 and not bird.get("hoverer", false) and _idle_bird(bird):
+				return
+			bird.wary = maxf(float(bird.get("wary", 0.0)) - delta, 0.0)
 			if info.get("covey", false) and near < flee * 2.2 and bird.wary <= 0.0:
 				_covey_runs(bird, player)
 				return

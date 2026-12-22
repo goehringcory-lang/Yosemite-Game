@@ -1,13 +1,18 @@
 class_name ClimberHD
 extends RefCounted
-## The climber on the wall, painted at the screen's full density: every
-## pixel here is one screen pixel, twice the detail of the rest of the
-## climbing screen's painters (which work on the 480 x 270 grid and are
-## doubled by ClimbHiRes). ClimbSprites.climber hands each wall pose here and
-## reports the picture at its old size, so it lands where it always did.
+## The people on the climbing screen, painted at the screen's own pixel: one
+## pixel here is one pixel of the 960 x 540 view, as it is for everyone in the
+## park (FigurePainter32). They're the same people, too: a big head and hat,
+## chunky limbs, and flat tones off the people palette's ramps (ClimberStyle),
+## each shape lit along its top and left and inked round the outside.
 ##
-## The pose is the same Dictionary ClimbSprites builds (hand and foot targets
-## as offsets from the torso on the 480 grid), plus how each limb is on the
+## [method paint] is the climber on the wall, from behind; [method belayer] is
+## a partner on the ledge, from behind or facing you. ClimbSprites asks for
+## both and reports the pictures at half their size, so they land on the
+## 480 x 270 menu grid the screen is laid out on.
+##
+## The pose is the Dictionary ClimbSprites builds (hand and foot targets as
+## offsets from the torso on the 480 grid), plus how each limb is on the
 ## rock (see HoldShape):
 ##
 ## - "gr" / "gl": the right and left hand's shape ("jug", "crimp",
@@ -22,25 +27,26 @@ extends RefCounted
 ## a smear shows the sole.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
+const S := preload("res://scripts/climb/v2/art/climber_style.gd")
 const K := 2.0
 const SIZE := Vector2i(112, 128)
 const ORIGIN := Vector2(56, 76)
 
-const SHOULDER_L := Vector2(-11, -12)
-const SHOULDER_R := Vector2(11, -12)
+const SHOULDER_L := Vector2(-11, -11)
+const SHOULDER_R := Vector2(11, -11)
 const HIP_L := Vector2(-5, 14)
 const HIP_R := Vector2(5, 14)
 const UPPER_ARM := 16.0
 const FOREARM := 18.0
 const THIGH := 17.0
 const SHIN := 17.0
+## The middle of the head, from the torso.
+const HEAD_UP := -26.0
 
-const TAPE := Color("f5eee0")
-const TAPE_SHADE := Color("bdb8ae")
 const CHALK := Color("f5eee0")
 const CRACK := Color("1c1a22")
 const CRACK_LIP := Color("6a6a70")
-const GLOVE := Color("3a3540")
+const GOLD := Color("d8a63b")
 
 ## Hand sprites for the right hand, fingers up, back of the hand to the
 ## camera, the wrist at the bottom middle. Thumbs are on the left (toward the
@@ -201,45 +207,39 @@ const FEET := {
 }
 
 
-## The climber in [param pose] wearing [param kit], at full density.
+## The climber in [param pose] wearing [param kit].
 static func paint(pose: Dictionary, kit: Dictionary, flags: Dictionary) -> Image:
 	var im := P.make(SIZE.x, SIZE.y)
+	var style := S.current()
 	var lean := float(pose.get("lean", 0)) * K
 	var torso := ORIGIN + Vector2(lean, 0)
-	var tilt := float(pose.get("tilt", 0))
 	var snow: bool = flags.get("snow", false)
 	var harness_on: bool = int(kit.get("harness", 0)) > 0 or flags.get("always_harness", false)
-	var shoes := _shoe_colors(int(kit.get("climbing_shoes", 0)) > 0)
 	var crampons: bool = int(kit.get("crampons", 0)) > 0 and snow
+	var shoes := _shoe_colors(style, int(kit.get("climbing_shoes", 0)) > 0, crampons)
 	var axe: bool = int(kit.get("ice_axe", 0)) > 0 and snow
 	# Legs, behind everything.
 	for side in [-1, 1]:
-		var key := "fr" if side > 0 else "fl"
 		var hip: Vector2 = torso + (HIP_R if side > 0 else HIP_L)
-		var foot: Vector2 = ORIGIN + _at(pose.get(key, Vector2(side * 5, 18))) + Vector2(lean * 0.3, 0)
-		var joints := _limb_out(hip, foot, THIGH, SHIN, float(side))
+		var foot: Vector2 = ORIGIN + _at(pose.get("fr" if side > 0 else "fl", Vector2(side * 5, 18))) + Vector2(lean * 0.3, 0)
 		var tech: String = pose.get("ftr" if side > 0 else "ftl", "step" if pose.get("gr", "") == "" else "edge")
 		if crampons:
 			tech = "step"
-		_leg(im, hip, joints, tech, side > 0, shoes, crampons, harness_on)
-	var body := _body_layer(kit, flags, harness_on)
-	var at := Vector2i(roundi(torso.x) - LAYER_C.x, roundi(torso.y) - LAYER_C.y)
-	im.blend_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), at)
+		_leg(im, style, hip, _limb_out(hip, foot, THIGH, SHIN, float(side)), tech, side > 0, shoes, crampons, harness_on)
+	var body := _body_layer(style, kit, flags, harness_on)
+	im.blend_rect(body, Rect2i(Vector2i.ZERO, LAYER_SIZE), Vector2i(torso.round()) - LAYER_C)
 	for side in [-1, 1]:
-		var key := "hr" if side > 0 else "hl"
 		var shoulder: Vector2 = torso + (SHOULDER_R if side > 0 else SHOULDER_L)
-		var hand: Vector2 = ORIGIN + _at(pose.get(key, Vector2(side * 6, -12))) + Vector2(lean * 0.4, 0)
-		var joints := _limb_out(shoulder, hand, UPPER_ARM, FOREARM, float(side))
+		var hand: Vector2 = ORIGIN + _at(pose.get("hr" if side > 0 else "hl", Vector2(side * 6, -12))) + Vector2(lean * 0.4, 0)
 		var shape: String = pose.get("gr" if side > 0 else "gl", "")
 		if axe and side > 0:
 			shape = "tool"
-		_arm(im, shoulder, joints, shape, side > 0, pose.get("chalk", false))
+		_arm(im, style, shoulder, _limb_out(shoulder, hand, UPPER_ARM, FOREARM, float(side)), shape, side > 0, pose.get("chalk", false))
 	# The head last: the camera is behind you and your hands are on the
 	# rock, so a raised arm passes behind the hat.
-	var head := _head_layer()
-	var hc := torso + Vector2(lean * 0.25, -25 + tilt * 0.6)
-	im.blend_rect(head, Rect2i(Vector2i.ZERO, head.get_size()), Vector2i(roundi(hc.x) - HEAD_C.x, roundi(hc.y) - HEAD_C.y))
-	_outline(im)
+	var hc := torso + Vector2(lean * 0.25, HEAD_UP + float(pose.get("tilt", 0)) * 0.6)
+	im.blend_rect(_head_layer(style, false), Rect2i(Vector2i.ZERO, HEAD_SIZE), Vector2i(hc.round()) - HEAD_C)
+	_ink(im, style)
 	if flags.has("rim"):
 		rim_light(im, int(flags.get("rim_side", 0)), Color(str(flags.rim)), float(flags.get("rim_amount", 0.55)), flags.get("rim_night", false))
 	return im
@@ -290,114 +290,159 @@ static func rim_light(im: Image, side: int, col: Color, amount: float, night := 
 	im.set_data(w, h, false, Image.FORMAT_RGBA8, out)
 
 
-## The torso with its harness and gear, painted once for each kit and look
-## and stamped on every pose (it doesn't change shape when you move).
-const LAYER_SIZE := Vector2i(48, 72)
-const LAYER_C := Vector2i(24, 22)
-const HEAD_SIZE := Vector2i(30, 30)
-const HEAD_C := Vector2i(15, 16)
+static func _at(v: Vector2) -> Vector2:
+	return v * K
+
+
+# ---------------------------------------------------------------- layers
+
+## The torso with its harness and gear, and the head with its hat, painted
+## once for each look and kit and stamped on every pose (they don't change
+## shape when you move).
+const LAYER_SIZE := Vector2i(56, 80)
+const LAYER_C := Vector2i(28, 24)
+const HEAD_SIZE := Vector2i(44, 48)
+const HEAD_C := Vector2i(22, 22)
 static var _layers := {}
 
 
-static func _look_key() -> String:
-	return "%s%s%s%s%s%s" % [ClimbSprites.SKIN.to_html(), ClimbSprites.SHIRT.to_html(), ClimbSprites.PANTS.to_html(),
-		ClimbSprites.HAIR.to_html(), ClimbSprites.HAT.to_html(), ClimbSprites.HAT_KIND]
-
-
-static func _body_layer(kit: Dictionary, flags: Dictionary, harness_on: bool) -> Image:
-	var key := "b|%s|%s|%s|%s|%s|%s" % [_look_key(), ClimbSprites._kit_key(kit), harness_on,
+static func _body_layer(style: ClimberStyle, kit: Dictionary, flags: Dictionary, harness_on: bool) -> Image:
+	var key := "b|%d|%s|%s|%s|%s|%s" % [style.version, ClimbSprites._kit_key(kit), harness_on,
 		flags.get("portaledge", false), flags.get("aiders", false), flags.get("rope_coil", false)]
 	if _layers.has(key):
 		return _layers[key]
 	if _layers.size() > 64:
 		_layers.clear()
 	var im := P.make(LAYER_SIZE.x, LAYER_SIZE.y)
-	var torso := Vector2(LAYER_C)
-	_torso(im, torso, harness_on)
-	if flags.get("portaledge", false):
-		_portaledge(im, torso)
-	if int(kit.get("chalk_bag", 0)) > 0:
-		_chalk_bag(im, torso)
-	_rack(im, torso, int(kit.get("cam", 0)), int(kit.get("quickdraw", 0)))
-	if int(kit.get("belay_device", 0)) > 0 and harness_on:
-		P.rect(im, roundi(torso.x) + 2, roundi(torso.y) + 14, 5, 6, ClimbSprites.STEEL)
-		P.rect(im, roundi(torso.x) + 2, roundi(torso.y) + 14, 2, 2, ClimbSprites.STEEL_LIT)
-		P.rect(im, roundi(torso.x) + 5, roundi(torso.y) + 17, 2, 3, ClimbSprites.STEEL_DARK)
+	var c := LAYER_C
+	_torso(im, style, c, false)
+	if harness_on:
+		_harness(im, style, c, false)
+	else:
+		_belt(im, style, c)
 	if int(kit.get("rope", 0)) > 0 and flags.get("rope_coil", false):
 		for i in 3:
-			P.line(im, torso + Vector2(-12, -12 + i * 4), torso + Vector2(12, -10 + i * 4), ClimbSprites.ROPE_C.darkened(0.15 * (i % 2)), 2)
+			_tube(im, Vector2(c) + Vector2(-12, -10 + i * 5), Vector2(c) + Vector2(12, -8 + i * 5), 2.0, 2.0, style.rope)
+	if flags.get("portaledge", false):
+		_portaledge(im, style, c)
+	if int(kit.get("chalk_bag", 0)) > 0:
+		_chalk_bag(im, style, c)
+	_rack(im, style, c, int(kit.get("cam", 0)), int(kit.get("quickdraw", 0)))
+	if int(kit.get("belay_device", 0)) > 0 and harness_on:
+		_dots(im, c + Vector2i(4, 13), ["lss", "sos", "ssd", ".d."], style.steel)
 	if int(kit.get("aiders", 0)) > 0 and flags.get("aiders", false):
-		_aiders(im, torso)
+		_aiders(im, style, c)
 	_layers[key] = im
 	return im
 
 
-static func _head_layer() -> Image:
-	var key := "h|" + _look_key()
+static func _head_layer(style: ClimberStyle, front: bool, up := false) -> Image:
+	var key := "h|%d|%s|%s" % [style.get_instance_id() if style.version < 0 else style.version, front, up]
 	if _layers.has(key):
 		return _layers[key]
 	var im := P.make(HEAD_SIZE.x, HEAD_SIZE.y)
-	_head(im, Vector2(HEAD_C), 0.0)
+	_head(im, style, HEAD_C, front, up)
 	_layers[key] = im
 	return im
 
 
-## ClimbSprites._outline, over just the part of the picture that's painted.
-static func _outline(im: Image) -> void:
-	var used := im.get_used_rect().grow(1).intersection(Rect2i(Vector2i.ZERO, im.get_size()))
-	var part := im.get_region(used)
-	ClimbSprites._outline(part)
-	im.blit_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), used.position)
+# ---------------------------------------------------------------- shapes
+
+## The shape being painted: a mask the size of [member _msize], filled by
+## [method _rows], [method _oval] and [method _blob], painted by [method _fill].
+static var _mask := PackedByteArray()
+static var _msize := Vector2i.ZERO
 
 
-static func _at(v: Vector2) -> Vector2:
-	return v * K
+static func _begin(im: Image) -> void:
+	_msize = im.get_size()
+	_mask.resize(_msize.x * _msize.y)
+	_mask.fill(0)
 
 
-static func _shoe_colors(climbing: bool) -> Dictionary:
-	if climbing:
-		var shoe := ClimbSprites.SHOE
-		if shoe == ClimbSprites.DEFAULT_SHOE:
-			return {"R": Color("b3362b"), "L": Color("d9574a"), "D": Color("7c2420"), "b": Color("2b2a30"),
-				"B": Color("5a5860"), "w": Color("f7a64a")}
-		# the climbing shoes you wear (Wardrobe), lit and shaded the same way
-		return {"R": shoe, "L": shoe.lightened(0.22), "D": shoe.darkened(0.4), "b": Color("2b2a30"),
-			"B": Color("5a5860"), "w": shoe.lightened(0.45)}
-	return {"R": Color("92693d"), "L": Color("b08752"), "D": Color("6b4829"), "b": Color("47301f"),
-		"B": Color("6b4829"), "w": Color("d8a63b")}
+static func _put(x: int, y: int) -> void:
+	if x > 0 and y > 0 and x < _msize.x - 1 and y < _msize.y - 1:
+		_mask[y * _msize.x + x] = 1
 
 
-## Two-bone reach (ClimbSprites._limb) with the joint bent away from the body.
-static func _limb_out(a: Vector2, t: Vector2, l1: float, l2: float, out: float) -> Array[Vector2]:
-	var p1 := ClimbSprites._limb(a, t, l1, l2, 1.0)
-	var p2 := ClimbSprites._limb(a, t, l1, l2, -1.0)
-	return p1 if (p1[0].x - p2[0].x) * out > 0.0 else p2
+## Rows of the shape from [param at] down, each [first x, last x] from it.
+static func _rows(at: Vector2i, rows: Array) -> void:
+	for i in rows.size():
+		for x in range(rows[i][0], rows[i][1] + 1):
+			_put(at.x + x, at.y + i)
 
 
-## A limb segment, round and lit from the upper left: a dark contour, the
-## base tone, a lit strip on the upper-left side and a 1 px highlight.
-static func _seg(im: Image, a: Vector2, b: Vector2, w0: int, w1: int, base: Color, contour := true) -> void:
-	var d := (b - a)
-	if d.length() < 0.01:
-		d = Vector2.DOWN
-	var n := Vector2(-d.y, d.x).normalized()
-	if n.dot(Vector2(-1, -1)) < 0.0:
-		n = -n
-	var steps := maxi(int(d.length()), 1)
-	for i in steps + 1:
-		var t := float(i) / steps
-		var p := a.lerp(b, t)
-		var w := roundi(lerpf(w0, w1, t))
-		if contour:
-			_dot(im, p, w + 2, base.darkened(0.55))
-	for i in steps + 1:
-		var t := float(i) / steps
-		var p := a.lerp(b, t)
-		var w := roundi(lerpf(w0, w1, t))
-		_dot(im, p, w, base.darkened(0.2))
-		_dot(im, p + n * (w * 0.2), maxi(w - 2, 1), base)
-		if w >= 4:
-			_dot(im, p + n * (w * 0.38), 1, base.lightened(0.22))
+## Rows centred on [param at], each this many pixels either side of it.
+static func _halves(at: Vector2i, halves: Array) -> void:
+	for i in halves.size():
+		for x in range(-int(halves[i]), int(halves[i])):
+			_put(at.x + x, at.y + i)
+
+
+static func _oval(c: Vector2, rx: float, ry: float) -> void:
+	for y in range(floori(c.y - ry), ceili(c.y + ry) + 1):
+		for x in range(floori(c.x - rx), ceili(c.x + rx) + 1):
+			var d := Vector2((x + 0.5 - c.x) / rx, (y + 0.5 - c.y) / ry)
+			if d.length_squared() <= 1.0:
+				_put(x, y)
+
+
+## Paints the shape in [param ramp]: lit along its top and left, shaded down
+## its right and underneath, over a thin dark seam on whatever it lies on.
+static func _fill(im: Image, ramp: PackedColorArray, seam := true) -> void:
+	var w := _msize.x
+	for y in range(1, _msize.y - 1):
+		for x in range(1, w - 1):
+			var i := y * w + x
+			if _mask[i] == 0:
+				if seam and (_mask[i - 1] or _mask[i + 1] or _mask[i - w]) and im.get_pixel(x, y).a > 0.5:
+					im.set_pixel(x, y, ramp[S.OUTLINE])
+				continue
+			var left := 0
+			while left < 4 and x - left > 0 and _mask[i - left - 1]:
+				left += 1
+			var right := 0
+			while right < 4 and x + right < w - 1 and _mask[i + right + 1]:
+				right += 1
+			var slot := S.BASE
+			if left + right < 4:
+				slot = S.SHADE if right == 0 else (S.LIGHT if left == 0 and right > 1 else S.BASE)
+			elif right == 0:
+				slot = S.DEEP
+			elif right < 3:
+				slot = S.SHADE
+			elif left == 0:
+				slot = S.BASE
+			elif left < 4 or _mask[i - w] == 0:
+				slot = S.LIGHT
+			if _mask[i + w] == 0 and slot != S.DEEP:
+				slot = S.SHADE
+			im.set_pixel(x, y, ramp[slot])
+
+
+## A round limb from [param a] to [param b], [param wa] and [param wb] pixels
+## across, inked on both sides so it stands off the body behind it.
+static func _tube(im: Image, a: Vector2, b: Vector2, wa: float, wb: float, ramp: PackedColorArray) -> void:
+	var steps := maxi(int(a.distance_to(b)), 1)
+	var along := (b - a).normalized() if a.distance_to(b) > 0.1 else Vector2.DOWN
+	var lit := Vector2(-along.y, along.x)
+	if lit.dot(Vector2(-1.0, -0.8)) < 0.0:
+		lit = -lit
+	for pass_i in 4:
+		for i in steps + 1:
+			var t := float(i) / steps
+			var p := a.lerp(b, t)
+			var w := roundi(lerpf(wa, wb, t))
+			match pass_i:
+				0:
+					_dot(im, p, w + 2, ramp[S.OUTLINE])
+				1:
+					_dot(im, p, w, ramp[S.SHADE])
+				2:
+					_dot(im, p + lit, maxi(w - 2, 1), ramp[S.BASE])
+				3:
+					if w >= 5:
+						_dot(im, p + lit * (w * 0.5 - 1.5), 2 if w >= 7 else 1, ramp[S.LIGHT])
 
 
 ## A filled round dot [param w] pixels across.
@@ -408,174 +453,313 @@ static func _dot(im: Image, p: Vector2, w: int, col: Color) -> void:
 	if w <= 2:
 		P.rect(im, roundi(p.x - 0.5), roundi(p.y - 0.5), 2, 2, col)
 		return
-	# A rounded square from two native fills: fast enough to stamp every
-	# pixel along a limb.
+	# A rounded square from two or three native fills: fast enough to stamp
+	# every pixel along a limb.
 	var x0 := roundi(p.x - w * 0.5)
 	var y0 := roundi(p.y - w * 0.5)
-	P.rect(im, x0 + 1, y0, w - 2, w, col)
-	P.rect(im, x0, y0 + 1, w, w - 2, col)
+	var cut := 2 if w >= 8 else 1
+	P.rect(im, x0 + cut, y0, w - cut * 2, w, col)
+	P.rect(im, x0, y0 + cut, w, w - cut * 2, col)
+	if cut == 2:
+		P.rect(im, x0 + 1, y0 + 1, w - 2, w - 2, col)
+
+
+## A small sprite in one ramp's tones, its top left at [param at]:
+## o ink, D deep, d shade, s base, l light, h highlight.
+static func _dots(im: Image, at: Vector2i, rows: Array, ramp: PackedColorArray) -> void:
+	const TONE := {"o": 0, "D": 5, "d": 1, "s": 2, "l": 3, "h": 4}
+	for y in rows.size():
+		var row: String = rows[y]
+		for x in row.length():
+			if TONE.has(row[x]):
+				P.px(im, at.x + x, at.y + y, ramp[TONE[row[x]]])
+
+
+## The dark line round the whole figure: each edge takes the ink of the ramp
+## it runs along (FigurePainter32 does the same).
+static func _ink(im: Image, style: ClimberStyle) -> void:
+	var inks := _inks(style)
+	var used := im.get_used_rect().grow(1).intersection(Rect2i(Vector2i.ZERO, im.get_size()))
+	var part := im.get_region(used)
+	var w := used.size.x
+	var h := used.size.y
+	var data := part.get_data().to_int32_array()
+	var out := data.duplicate()
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			if data[i] & 0xff000000:
+				continue
+			var near := 0
+			if x > 0 and data[i - 1] & 0xff000000:
+				near = data[i - 1]
+			elif x < w - 1 and data[i + 1] & 0xff000000:
+				near = data[i + 1]
+			elif y > 0 and data[i - w] & 0xff000000:
+				near = data[i - w]
+			elif y < h - 1 and data[i + w] & 0xff000000:
+				near = data[i + w]
+			if near:
+				var ink: int = inks.get(near, 0)
+				if ink == 0:
+					ink = ClimbHiRes._int(ClimbHiRes._color(near).darkened(0.68))
+					inks[near] = ink
+				out[i] = ink
+	part.set_data(w, h, false, Image.FORMAT_RGBA8, out.to_byte_array())
+	im.blit_rect(part, Rect2i(Vector2i.ZERO, used.size), used.position)
+
+
+static var _ink_maps := {}
+
+
+static func _inks(style: ClimberStyle) -> Dictionary:
+	var key: int = style.version if style.version >= 0 else style.get_instance_id()
+	if not _ink_maps.has(key):
+		if _ink_maps.size() > 24:
+			_ink_maps.clear()
+		var map := {}
+		for ramp: PackedColorArray in [style.skin, style.hair, style.hat, style.hat_band, style.shirt, style.shirt2, style.pants,
+				style.shoe, style.rubber, style.harness, style.chalk_bag, style.steel, style.tape, style.rope, style.glove, style.boot, style.wood]:
+			for col in ramp:
+				var c := ClimbHiRes._int(col)
+				if not map.has(c):
+					map[c] = ClimbHiRes._int(ramp[S.OUTLINE])
+		_ink_maps[key] = map
+	return _ink_maps[key]
 
 
 # ---------------------------------------------------------------- body
 
-static func _torso(im: Image, t: Vector2, harness_on: bool) -> void:
-	var s: Color = ClimbSprites.SHIRT
-	var pants: Color = ClimbSprites.PANTS
-	var tx := roundi(t.x)
-	var ty := roundi(t.y)
-	# The back, row by row: wide at the shoulders, narrower at the waist.
-	for y in range(-15, 11):
-		var half := 12 if y < -10 else (11 if y < -4 else (10 if y < 2 else 9))
-		if y == -15:
-			half = 9
-		elif y == -14:
-			half = 11
-		for x in range(-half, half):
-			var u := (x + 0.5) / float(half)
-			var col := s
-			if u < -0.62:
-				col = s.lightened(0.22)
-			elif u > 0.55:
-				col = s.darkened(0.24)
-			elif u > 0.2:
-				col = s.darkened(0.08)
-			P.px(im, tx + x, ty + y, col)
-	# Spine, shoulder blades, collar and the fold under each arm.
-	P.vline(im, tx, ty - 11, 18, s.darkened(0.16))
-	P.ellipse(im, tx - 6, ty - 8, 4.0, 3.0, s.lightened(0.12))
-	P.ellipse(im, tx + 6, ty - 8, 4.0, 3.0, s.darkened(0.02))
-	P.hline(im, tx - 6, ty - 8, 3, s.lightened(0.28))
-	P.hline(im, tx - 8, ty - 15, 16, s.lightened(0.32))
-	P.line(im, Vector2(tx - 10, ty - 6), Vector2(tx - 7, ty + 1), s.darkened(0.1))
-	P.line(im, Vector2(tx + 9, ty - 6), Vector2(tx + 6, ty + 1), s.darkened(0.3))
-	P.line(im, Vector2(tx - 3, ty + 4), Vector2(tx + 4, ty + 6), s.darkened(0.12))
-	# Pants seat.
-	for y in range(11, 20):
-		var half := 9 if y < 17 else 8
-		for x in range(-half, half):
-			var col := pants
-			if x < -half + 3:
-				col = pants.lightened(0.16)
-			elif x > half - 4:
-				col = pants.darkened(0.22)
-			P.px(im, tx + x, ty + y, col)
-	P.vline(im, tx, ty + 12, 8, pants.darkened(0.3))
-	P.line(im, Vector2(tx - 6, ty + 17), Vector2(tx - 2, ty + 19), pants.darkened(0.15))
-	P.line(im, Vector2(tx + 5, ty + 17), Vector2(tx + 2, ty + 19), pants.darkened(0.3))
-	# Waist belt (the harness, or a plain belt).
-	var belt := ClimbSprites.HARNESS if harness_on else Color("86694b")
-	P.rect(im, tx - 10, ty + 7, 20, 5, belt)
-	P.hline(im, tx - 10, ty + 7, 20, belt.lightened(0.35))
-	P.hline(im, tx - 10, ty + 11, 20, belt.darkened(0.32))
-	P.rect(im, tx + 6, ty + 8, 4, 3, belt.darkened(0.15))
-	if harness_on:
-		# Back buckle, the rear elastics to the leg loops and the gear loops.
-		P.rect(im, tx - 2, ty + 7, 5, 5, ClimbSprites.STEEL)
-		P.rect(im, tx - 1, ty + 8, 3, 3, belt.darkened(0.2))
-		P.px(im, tx - 2, ty + 7, ClimbSprites.STEEL_LIT)
-		P.line(im, Vector2(tx - 5, ty + 12), Vector2(tx - 6, ty + 19), ClimbSprites.HARNESS.darkened(0.12), 2)
-		P.line(im, Vector2(tx + 5, ty + 12), Vector2(tx + 6, ty + 19), ClimbSprites.HARNESS.darkened(0.3), 2)
-		for gx in [-12, -9, 8, 11]:
-			P.rect(im, tx + gx, ty + 12, 2, 2, Color("47464d"))
+## The back (or the chest) and the seat of the trousers.
+static func _torso(im: Image, style: ClimberStyle, c: Vector2i, front: bool) -> void:
+	_begin(im)
+	_halves(c + Vector2i(0, 8), [10, 10, 10, 11, 11, 11, 11, 10, 10, 10, 9])
+	_fill(im, style.pants)
+	P.vline(im, c.x, c.y + 14, 5, style.pants[S.DEEP])
+	if style.bottom_style == "skirt":
+		_begin(im)
+		_halves(c + Vector2i(0, 8), [10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 16, 16])
+		_fill(im, style.pants)
+		for x: int in [-7, 1, 8]:
+			P.line(im, Vector2(c) + Vector2(x * 0.7, 13), Vector2(c) + Vector2(x, 21), style.pants[S.SHADE])
+	_begin(im)
+	_halves(c + Vector2i(0, -16), [7, 10, 12, 13, 13, 13, 13, 13, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 10, 10, 10])
+	_fill(im, style.shirt)
+	_shirt(im, style, c, front)
+	if not style.neckwear.is_empty():
+		_begin(im)
+		_halves(c + Vector2i(0, -17), [7, 8, 7])
+		if front:
+			_rows(c + Vector2i(0, -14), [[-5, 4], [-3, 2], [-1, 0]])
+		else:
+			_rows(c + Vector2i(0, -14), [[-4, 3], [-2, 1], [-1, 0]])
+		_fill(im, style.neckwear)
+
+
+## What makes one top differ from another, over the plain shape.
+static func _shirt(im: Image, style: ClimberStyle, c: Vector2i, front: bool) -> void:
+	var s := style.shirt
+	var t := style.shirt2
+	match style.top_style:
+		"plaid":
+			for y: int in [-11, -4, 3]:
+				_on(im, c + Vector2i(-13, y), Vector2i(26, 2), t[S.BASE], 1)
+			for x: int in [-9, -2, 5]:
+				_on(im, c + Vector2i(x, -16), Vector2i(2, 25), t[S.BASE], 1)
+		"stripes":
+			for y: int in [-12, -7, -2, 3]:
+				_on(im, c + Vector2i(-13, y), Vector2i(26, 2), t[S.BASE], 0)
+		"sweater":
+			for x in range(-10, 11, 3):
+				_on(im, c + Vector2i(x, -5), Vector2i(1, 2), t[S.LIGHT], 0)
+				_on(im, c + Vector2i(x + 1, -6), Vector2i(1, 1), t[S.LIGHT], 0)
+			_on(im, c + Vector2i(-13, -9), Vector2i(26, 1), t[S.LIGHT], 0)
+			_on(im, c + Vector2i(-13, -2), Vector2i(26, 1), t[S.LIGHT], 0)
+			for x in range(-10, 10, 2):
+				_on(im, c + Vector2i(x, 6), Vector2i(1, 3), s[S.SHADE], 0)
+		"vest":
+			if front:
+				for y in range(-16, 0):
+					_on(im, c + Vector2i(-3 + (y + 16) / 6, y), Vector2i(6 - (y + 16) / 3, 1), t[S.LIGHT], 0)
+				_on(im, c + Vector2i(-1, 0), Vector2i(1, 8), s[S.DEEP], 0)
+			else:
+				_on(im, c + Vector2i(-7, -10), Vector2i(14, 18), t[S.BASE], 1)
+				_on(im, c + Vector2i(-3, 2), Vector2i(6, 1), t[S.DEEP], 0)
+		"jacket":
+			_on(im, c + Vector2i(-13, -9), Vector2i(26, 1), s[S.DEEP], 0)
+			if front:
+				_on(im, c + Vector2i(0, -14), Vector2i(1, 22), s[S.DEEP], 0)
+				for y: int in [-5, 0, 5]:
+					_on(im, c + Vector2i(2, y), Vector2i(1, 1), t[S.HI], 0)
+			else:
+				_on(im, c + Vector2i(0, -8), Vector2i(1, 16), s[S.SHADE], 0)
+		"suspenders":
+			if front:
+				_on(im, c + Vector2i(-8, -15), Vector2i(2, 23), t[S.BASE], 0)
+				_on(im, c + Vector2i(6, -15), Vector2i(2, 23), t[S.BASE], 0)
+			else:
+				for y in range(-15, 8):
+					var x := maxi(8 - (y + 15) / 2, 0)
+					_on(im, c + Vector2i(-x - 1, y), Vector2i(2, 1), t[S.BASE], 0)
+					_on(im, c + Vector2i(x - 1, y), Vector2i(2, 1), t[S.BASE], 0)
+		_:
+			# a plain shirt: the yoke, and a fold or two at the waist
+			_on(im, c + Vector2i(-11, -10), Vector2i(20, 1), s[S.SHADE], 0)
+			if front:
+				_on(im, c + Vector2i(0, -14), Vector2i(1, 22), s[S.SHADE], 0)
+				for y: int in [-7, -2, 3]:
+					_on(im, c + Vector2i(1, y), Vector2i(1, 1), s[S.HI], 0)
+	if style.top_cut == "puffy":
+		for y: int in [-12, -7, -2, 3]:
+			_on(im, c + Vector2i(-13, y), Vector2i(26, 1), s[S.DEEP], 0)
+			_on(im, c + Vector2i(-12, y + 1), Vector2i(18, 1), s[S.LIGHT], 0)
+	elif style.top_style != "plaid" and style.top_style != "stripes":
+		P.line(im, Vector2(c) + Vector2(-6, 5), Vector2(c) + Vector2(-2, 7), s[S.SHADE])
+		P.line(im, Vector2(c) + Vector2(7, 1), Vector2(c) + Vector2(4, 5), s[S.DEEP])
+
+
+## A box of [param col] on what's already painted; [param shade] 1 keeps the
+## shape's shaded right side a step darker.
+static func _on(im: Image, at: Vector2i, size: Vector2i, col: Color, shade: int) -> void:
+	for y in size.y:
+		for x in size.x:
+			var p := at + Vector2i(x, y)
+			if p.x < 0 or p.y < 0 or p.x >= im.get_width() or p.y >= im.get_height() or im.get_pixelv(p).a < 0.5:
+				continue
+			im.set_pixelv(p, col.darkened(0.25) if shade == 1 and im.get_pixelv(p + Vector2i(3, 0)).a < 0.5 else col)
+
+
+static func _belt(im: Image, style: ClimberStyle, c: Vector2i) -> void:
+	_begin(im)
+	_halves(c + Vector2i(0, 7), [10, 10, 10])
+	_fill(im, style.boot)
+	P.rect(im, c.x - 2, c.y + 7, 4, 3, GOLD)
+
+
+## The harness: a padded belt, a buckle, and the elastics down to the leg
+## loops (which each leg wears).
+static func _harness(im: Image, style: ClimberStyle, c: Vector2i, front: bool) -> void:
+	var g := style.harness
+	if style.waist_rope:
+		# Before harnesses: a few turns of the rope and a knot.
+		for i in 3:
+			_on(im, c + Vector2i(-11, 6 + i * 2), Vector2i(22, 1), style.rope[S.LIGHT if i == 0 else S.BASE], 1)
+			_on(im, c + Vector2i(-11, 7 + i * 2), Vector2i(22, 1), style.rope[S.OUTLINE], 0)
+		if front:
+			_begin(im)
+			_oval(Vector2(c) + Vector2(0, 9), 3.0, 3.0)
+			_fill(im, style.rope)
+		return
+	for x: int in [-6, 6]:
+		P.line(im, Vector2(c) + Vector2(x * 0.8, 11), Vector2(c) + Vector2(x, 18), g[S.SHADE], 2)
+	_begin(im)
+	_halves(c + Vector2i(0, 6), [11, 11, 11, 11, 10])
+	_fill(im, g)
+	if front:
+		# the belay loop, and the rope's knot through it
+		P.rect(im, c.x - 1, c.y + 9, 3, 6, style.rope[S.OUTLINE])
+		P.rect(im, c.x, c.y + 9, 1, 6, style.rope[S.LIGHT])
 	else:
-		P.rect(im, tx - 1, ty + 8, 3, 3, Color("d8a63b"))
+		P.rect(im, c.x - 2, c.y + 6, 4, 5, g[S.DEEP])
 
 
-static func _chalk_bag(im: Image, t: Vector2) -> void:
-	var tx := roundi(t.x)
-	var ty := roundi(t.y)
-	var blue := Color("6f5aa6")
-	P.rect(im, tx - 3, ty + 1, 7, 8, blue)
-	P.rect(im, tx - 3, ty + 1, 2, 8, blue.lightened(0.18))
-	P.rect(im, tx + 2, ty + 2, 2, 7, blue.darkened(0.3))
-	P.hline(im, tx - 3, ty + 8, 7, blue.darkened(0.35))
-	# Rolled fleece rim, the drawstring toggle and a dusting of chalk.
-	P.rect(im, tx - 4, ty - 1, 9, 2, CHALK)
-	P.hline(im, tx - 4, ty, 9, TAPE_SHADE)
-	P.rect(im, tx + 4, ty + 3, 1, 2, Color("f7a64a"))
-	for p in [Vector2i(-1, 3), Vector2i(1, 5), Vector2i(-2, 6)]:
-		P.px(im, tx + p.x, ty + p.y, CHALK)
+static func _chalk_bag(im: Image, style: ClimberStyle, c: Vector2i) -> void:
+	_begin(im)
+	_halves(c + Vector2i(0, 3), [5, 5, 5, 5, 5, 5, 5, 4, 3])
+	_fill(im, style.chalk_bag)
+	_begin(im)
+	_halves(c + Vector2i(0, 0), [5, 6, 5])
+	_fill(im, style.tape)
+	_on(im, c + Vector2i(-3, 7), Vector2i(2, 2), style.tape[S.BASE], 0)
 
 
-static func _rack(im: Image, t: Vector2, cams: int, draws: int) -> void:
-	var tx := roundi(t.x)
-	var ty := roundi(t.y)
-	# Cams on the left gear loops: colored lobes, a trigger bar, a sling.
-	for i in mini(cams, 6):
-		var c: Color = ClimbSprites.CAM_COLORS[i % ClimbSprites.CAM_COLORS.size()]
-		var x := tx - 17 + (i % 2) * 5
-		var y := ty + 13 + (i / 2) * 5 + (i % 2) * 2
-		P.vline(im, x + 2, y - 2, 3, ClimbSprites.STEEL_DARK)
-		P.rect(im, x, y, 5, 3, c)
-		P.hline(im, x, y, 5, c.lightened(0.5))
-		P.px(im, x + 2, y + 1, c.darkened(0.4))
-		P.hline(im, x, y + 3, 5, ClimbSprites.STEEL)
-		P.vline(im, x + 2, y + 4, 2, c.darkened(0.2))
-	# Quickdraws on the right: a biner, the dogbone, a biner.
-	for i in mini(draws, 6):
-		var x := tx + 12 + (i % 3) * 3
-		var y := ty + 12 + (i / 3) * 6
-		var sling := Color("6f5aa6") if i % 2 == 0 else Color("f7a64a")
-		P.rect(im, x, y, 2, 3, ClimbSprites.STEEL)
-		P.px(im, x, y, ClimbSprites.STEEL_LIT)
-		P.rect(im, x, y + 3, 2, 3, sling)
-		P.rect(im, x, y + 6, 2, 3, ClimbSprites.STEEL_DARK)
-		P.px(im, x, y + 6, ClimbSprites.STEEL)
+## Cams on the left of the harness, their lobes in their size's colour, and
+## quickdraws on the right: enough of each to read at a glance.
+static func _rack(im: Image, style: ClimberStyle, c: Vector2i, cams: int, draws: int) -> void:
+	for i in mini(cams, 4):
+		var col: PackedColorArray = _cam_ramp(i)
+		var at := c + Vector2i(-19 + i * 4, 12 + (i % 2) * 4)
+		P.vline(im, at.x + 2, at.y - 2, 4, style.steel[S.SHADE])
+		_dots(im, at + Vector2i(-1, 1), ["ooooooo", "olhslso", "osssdso", "odoooDo", ".o...o."], col)
+	for i in mini(draws, 3):
+		var ramp := style.chalk_bag if i % 2 == 0 else style.rope
+		var at := c + Vector2i(9 + i * 4, 10 + i)
+		_dots(im, at, ["ls", "sd"], style.steel)
+		_dots(im, at + Vector2i(0, 2), ["ls", "ld", "ls", "sd"], ramp)
+		_dots(im, at + Vector2i(0, 6), ["ls", "sd", "sd"], style.steel)
 
 
-static func _aiders(im: Image, t: Vector2) -> void:
-	var tx := roundi(t.x)
-	var ty := roundi(t.y)
+static var _cam_ramps: Array[PackedColorArray] = []
+
+
+static func _cam_ramp(i: int) -> PackedColorArray:
+	if _cam_ramps.is_empty():
+		for col: Color in ClimbSprites.CAM_COLORS:
+			_cam_ramps.append(S.ramp(col))
+	return _cam_ramps[i % _cam_ramps.size()]
+
+
+static func _aiders(im: Image, style: ClimberStyle, c: Vector2i) -> void:
 	for i in 2:
-		var x := tx + 9 + i * 4
-		var h := 24 + i * 6
-		P.vline(im, x, ty + 10, h, Color("6f5aa6"))
-		P.vline(im, x + 1, ty + 10, h, Color("4d3f7a"))
-		for k in 5:
-			P.hline(im, x - 1, ty + 15 + k * 5, 4, Color("f5eee0"))
-		P.rect(im, x, ty + 9, 2, 2, ClimbSprites.STEEL)
+		var x := c.x + 12 + i * 6
+		for k in 4:
+			var y := c.y + 12 + k * 7
+			P.rect(im, x, y, 1, 7, style.chalk_bag[S.LIGHT])
+			P.rect(im, x + 4, y, 1, 7, style.chalk_bag[S.SHADE])
+			P.rect(im, x, y + 6, 5, 2, style.chalk_bag[S.BASE])
 
 
-static func _portaledge(im: Image, t: Vector2) -> void:
-	var tx := roundi(t.x)
-	var ty := roundi(t.y)
-	P.rect(im, tx - 14, ty - 17, 28, 11, Color("a84a1c"))
-	P.rect(im, tx - 14, ty - 17, 28, 7, Color("d9772a"))
-	P.hline(im, tx - 14, ty - 17, 28, Color("f7a64a"))
-	P.rect(im, tx - 18, ty - 11, 4, 5, ClimbSprites.STEEL)
-	P.px(im, tx - 18, ty - 11, ClimbSprites.STEEL_LIT)
-	P.rect(im, tx + 14, ty - 11, 4, 5, ClimbSprites.STEEL_DARK)
-	P.vline(im, tx - 6, ty - 13, 9, Color("47301f"))
-	P.vline(im, tx + 5, ty - 13, 9, Color("47301f"))
+## The rolled portaledge across the shoulders.
+static func _portaledge(im: Image, style: ClimberStyle, c: Vector2i) -> void:
+	_begin(im)
+	_rows(c + Vector2i(0, -14), [[-17, 16], [-18, 17], [-18, 17], [-18, 17], [-18, 17], [-18, 17], [-18, 17], [-17, 16]])
+	_fill(im, S.ramp(Color("d9772a")))
+	for x: int in [-10, 8]:
+		P.rect(im, c.x + x, c.y - 14, 2, 8, style.boot[S.SHADE])
+	for x: int in [-18, 16]:
+		P.rect(im, c.x + x, c.y - 12, 2, 4, style.steel[S.LIGHT])
 
 
-static func _leg(im: Image, hip: Vector2, joints: Array[Vector2], tech: String, right: bool, shoes: Dictionary, crampons: bool, harness_on: bool) -> void:
-	var pants: Color = ClimbSprites.PANTS
+# ---------------------------------------------------------------- limbs
+
+static func _shoe_colors(style: ClimberStyle, climbing: bool, boots := false) -> Dictionary:
+	var r := style.shoe if climbing and not boots else style.boot
+	return {"R": r[S.BASE], "L": r[S.LIGHT], "D": r[S.SHADE], "b": style.rubber[S.SHADE], "B": style.rubber[S.LIGHT],
+		"w": r[S.HI], "o": r[S.OUTLINE], "c": CRACK}
+
+
+static func _leg(im: Image, style: ClimberStyle, hip: Vector2, joints: Array[Vector2], tech: String, right: bool, shoes: Dictionary, crampons: bool, harness_on: bool) -> void:
 	var knee := joints[0]
 	var foot := joints[1]
-	var ankle := foot + Vector2(0, -4)
-	_seg(im, hip, knee, 9, 8, pants)
-	_seg(im, knee, ankle, 7, 5, pants)
-	# A crease behind the knee.
-	P.px(im, roundi(knee.x), roundi(knee.y), pants.darkened(0.35))
-	if harness_on:
-		var mid := hip.lerp(knee, 0.32)
-		P.line(im, mid + Vector2(-4, -1), mid + Vector2(4, 1), ClimbSprites.HARNESS.darkened(0.1), 2)
-		P.px(im, roundi(mid.x) - 4, roundi(mid.y) - 1, ClimbSprites.HARNESS.lightened(0.3))
-	# Rolled cuff, then the shoe.
-	P.rect(im, roundi(ankle.x) - 3, roundi(ankle.y) - 1, 7, 2, pants.lightened(0.26))
+	var ankle := foot + Vector2(0, -5)
+	match style.bottom_style:
+		"knickers":
+			# baggy to the knee, then wool socks
+			_tube(im, knee, ankle, 6, 5, style.tape)
+			_tube(im, hip, knee + (ankle - knee).limit_length(3.0), 10, 9, style.pants)
+		"skirt":
+			_tube(im, knee, ankle, 7, 5, S.far(style.pants))
+			_tube(im, hip, knee, 9, 8, S.far(style.pants))
+		_:
+			_tube(im, knee, ankle, 8, 6, style.pants)
+			_tube(im, hip, knee, 10, 9, style.pants)
+			# the turned-up cuff
+			P.rect(im, roundi(ankle.x) - 3, roundi(ankle.y) - 2, 7, 2, style.pants[S.LIGHT])
+	if harness_on and not style.waist_rope and style.bottom_style != "skirt":
+		var mid := hip.lerp(knee, 0.4)
+		var across := (knee - hip).normalized().orthogonal() if knee.distance_to(hip) > 1.0 else Vector2.RIGHT
+		if across.x < 0.0:
+			across = -across
+		P.line(im, mid - across * 5.0, mid + across * 5.0, style.harness[S.SHADE], 2)
+		P.line(im, mid - across * 5.0 - Vector2(0, 1), mid + across * 1.0 - Vector2(0, 1), style.harness[S.LIGHT], 1)
 	var sprite: Array = FEET.get(tech, FEET.edge)
-	var cols := shoes.duplicate()
-	cols["c"] = CRACK
-	_stamp(im, sprite, foot + Vector2(0, 3), not right, cols)
+	_stamp(im, sprite, foot + Vector2(0, 3), not right, shoes)
 	if crampons:
 		for i in 4:
-			P.px(im, roundi(foot.x) - 4 + i * 3, roundi(foot.y) + 3, ClimbSprites.STEEL)
-			P.px(im, roundi(foot.x) - 4 + i * 3, roundi(foot.y) + 4, ClimbSprites.STEEL_DARK)
+			P.rect(im, roundi(foot.x) - 5 + i * 3, roundi(foot.y) + 3, 1, 3, style.steel[S.LIGHT if i % 2 == 0 else S.SHADE])
 
 
-static func _arm(im: Image, shoulder: Vector2, joints: Array[Vector2], shape: String, right: bool, chalk: bool) -> void:
-	var shirt: Color = ClimbSprites.SHIRT
+static func _arm(im: Image, style: ClimberStyle, shoulder: Vector2, joints: Array[Vector2], shape: String, right: bool, chalk: bool) -> void:
 	var elbow := joints[0]
 	var hand := joints[1]
 	var d := (hand - elbow).normalized() if hand.distance_to(elbow) > 0.1 else Vector2.UP
@@ -583,38 +767,75 @@ static func _arm(im: Image, shoulder: Vector2, joints: Array[Vector2], shape: St
 	# the rest, reaching the hold.
 	var upright := shape != "" and shape != "tool" and d.y < 0.35
 	var wrist := hand + Vector2(0, 3) if upright else hand - d * 2.0
-	_seg(im, shoulder, elbow, 8, 7, shirt)
-	# Forearm: thick under the elbow, thin at the wrist.
-	_seg(im, elbow, wrist, 6, 4, ClimbSprites.SKIN)
-	# Pushed-up sleeve at the elbow.
-	P.ellipse(im, elbow.x, elbow.y, 3.5, 2.5, shirt.darkened(0.1))
-	P.hline(im, roundi(elbow.x) - 3, roundi(elbow.y) - 2, 5, shirt.lightened(0.25))
-	if shape == "tool":
-		_axe(im, hand)
+	var gloved := shape == "tool"
+	# Sleeves pushed up past the elbow; a sweater or a jacket stays down.
+	var covered := gloved or style.top_style in ["sweater", "jacket"]
+	if covered:
+		_tube(im, elbow, wrist, 8, 6, style.shirt)
+	else:
+		_tube(im, elbow, wrist, 7, 5, style.skin)
+	_tube(im, shoulder, elbow, 9, 8, style.shirt2 if style.top_style == "vest" else style.shirt)
+	if not covered:
+		# the roll of the sleeve
+		var roll := elbow + d * 1.5
+		_dot(im, roll, 8, style.shirt[S.OUTLINE])
+		_dot(im, roll - d, 8, style.shirt[S.BASE])
+		_dot(im, roll - d + Vector2(-1.5, -1.5), 4, style.shirt[S.LIGHT])
+	if not style.patch.is_empty() and right:
+		_dot(im, shoulder.lerp(elbow, 0.45), 4, style.patch[S.BASE])
+	if gloved:
+		_axe(im, style, hand)
 		return
 	var key := shape if upright and HANDS.has(shape) else "open"
 	var sprite: Array = HANDS[key]
 	if key == "open":
-		_stamp(im, sprite, hand + Vector2(0, 3), not right, _skin(chalk))
+		_stamp(im, sprite, hand + Vector2(0, 3), not right, _skin(style, chalk))
 		return
 	# A gaston is a sidepull turned the other way.
 	var mirror := not right
 	if shape == "gaston":
 		sprite = HANDS.sidepull
 		mirror = right
-	_stamp(im, sprite, hand + Vector2(0, 4), mirror, _skin(chalk))
+	_stamp(im, sprite, hand + Vector2(0, 4), mirror, _skin(style, chalk))
 	if chalk:
 		_chalk_fingers(im, sprite, hand + Vector2(0, 4), mirror)
 
 
-static func _skin(chalk: bool) -> Dictionary:
-	var s: Color = ClimbSprites.SKIN
-	var shade: Color = ClimbSprites.SKIN_SHADE
+static func _skin(style: ClimberStyle, chalk: bool) -> Dictionary:
+	var s := style.skin
 	return {
-		"s": s, "l": s.lightened(0.14), "d": shade, "o": shade.darkened(0.3),
-		"k": CHALK.lerp(s, 0.45) if chalk else s.lightened(0.28),
-		"t": TAPE, "T": TAPE_SHADE, "c": CRACK, "C": CRACK_LIP,
+		"s": s[S.BASE], "l": s[S.LIGHT], "d": s[S.SHADE], "o": s[S.DEEP],
+		"k": CHALK if chalk else s[S.HI],
+		"t": style.tape[S.LIGHT], "T": style.tape[S.SHADE], "c": CRACK, "C": CRACK_LIP,
 	}
+
+
+static func _axe(im: Image, style: ClimberStyle, hand: Vector2) -> void:
+	var h := Vector2i(hand.round())
+	# the shaft, the head with its pick and adze, the spike
+	P.rect(im, h.x - 2, h.y - 14, 4, 34, style.wood[S.OUTLINE])
+	P.rect(im, h.x - 1, h.y - 14, 1, 33, style.wood[S.LIGHT])
+	P.rect(im, h.x, h.y - 14, 1, 33, style.wood[S.SHADE])
+	_dots(im, h + Vector2i(-12, -18), [
+		"..oooooooooooooooooooo.",
+		".olllllllllllllhhhhhhso",
+		"osssddddddddsssssssssdo",
+		"osoooooooooosddsooooooo",
+		"osd.......oddddo.......",
+		"od.........oooo........"], style.steel)
+	P.rect(im, h.x - 1, h.y + 19, 2, 4, style.steel[S.BASE])
+	# a gloved fist round it, and the leash
+	_begin(im)
+	_halves(h + Vector2i(0, -4), [4, 5, 5, 5, 5, 5, 4, 4])
+	_fill(im, style.glove)
+	P.rect(im, h.x - 4, h.y + 4, 8, 2, style.glove_cuff[S.BASE])
+
+
+## Two-bone reach (ClimbSprites._limb) with the joint bent away from the body.
+static func _limb_out(a: Vector2, t: Vector2, l1: float, l2: float, out: float) -> Array[Vector2]:
+	var p1 := ClimbSprites._limb(a, t, l1, l2, 1.0)
+	var p2 := ClimbSprites._limb(a, t, l1, l2, -1.0)
+	return p1 if (p1[0].x - p2[0].x) * out > 0.0 else p2
 
 
 ## Chalk on the fingertips: the top two rows of skin go white here and there.
@@ -647,59 +868,255 @@ static func _stamp(im: Image, sprite: Array, base: Vector2, mirror: bool, colors
 			P.px(im, x0 + sx, y0 + y, colors[ch])
 
 
-static func _axe(im: Image, hand: Vector2) -> void:
-	var hx := roundi(hand.x)
-	var hy := roundi(hand.y)
-	P.rect(im, hx - 1, hy - 12, 2, 30, Color("92693d"))
-	P.rect(im, hx + 1, hy - 12, 1, 30, Color("6b4829"))
-	P.rect(im, hx - 8, hy - 16, 20, 3, ClimbSprites.STEEL)
-	P.hline(im, hx - 8, hy - 16, 20, ClimbSprites.STEEL_LIT)
-	P.rect(im, hx - 10, hy - 14, 3, 5, ClimbSprites.STEEL_DARK)
-	P.rect(im, hx + 10, hy - 14, 3, 3, ClimbSprites.STEEL_DARK)
-	P.rect(im, hx - 1, hy + 16, 3, 3, ClimbSprites.STEEL)
-	# A gloved fist round the shaft, and the leash.
-	P.rect(im, hx - 3, hy - 3, 7, 6, GLOVE)
-	P.hline(im, hx - 3, hy - 3, 7, GLOVE.lightened(0.3))
-	P.rect(im, hx - 3, hy + 3, 2, 2, Color("f7a64a"))
+# ---------------------------------------------------------------- head
+
+## The head, [param front] on or from behind: neck, hair, ears, and the hat
+## you chose. [param up] tips it back to watch someone above.
+static func _head(im: Image, style: ClimberStyle, at: Vector2i, front: bool, up := false) -> void:
+	var c := at + (Vector2i(0, 2) if up else Vector2i.ZERO)
+	_begin(im)
+	_halves(at + Vector2i(0, 9), [4, 4, 4, 4])
+	_fill(im, S.far(style.skin), false)
+	if front:
+		_face(im, style, c, up)
+	else:
+		# ears either side of the hair
+		_begin(im)
+		_rows(c + Vector2i(0, 1), [[-13, -9], [-13, -9], [-13, -9], [-12, -9]])
+		_rows(c + Vector2i(0, 1), [[8, 12], [8, 12], [8, 12], [8, 11]])
+		_fill(im, style.skin)
+		_hair_back(im, style, c)
+	_hat(im, style, c + (Vector2i(0, 2) if up and not front else Vector2i.ZERO), front)
 
 
-## The head from behind: neck, hair, ears and the hat you chose.
-static func _head(im: Image, c: Vector2, tilt: float) -> void:
-	var hair: Color = ClimbSprites.HAIR
-	var skin: Color = ClimbSprites.SKIN
-	var shade: Color = ClimbSprites.SKIN_SHADE
-	var hat: Color = ClimbSprites.HAT
-	var hx := roundi(c.x)
-	var hy := roundi(c.y)
-	# Neck, in the shirt collar.
-	P.rect(im, hx - 4, hy + 7, 8, 6, shade)
-	P.rect(im, hx - 4, hy + 7, 2, 6, skin)
-	P.hline(im, hx - 3, hy + 11, 6, shade.darkened(0.2))
-	# Hair: round crown, lit upper left, longer at the nape.
-	P.shaded_ellipse(im, hx, hy, 8.5, 9.0, hair, hair.lightened(0.2), hair.darkened(0.25))
-	P.rect(im, hx - 7, hy + 2, 14, 6, hair)
-	P.rect(im, hx - 7, hy + 2, 3, 6, hair.lightened(0.16))
-	P.rect(im, hx + 4, hy + 4, 3, 4, hair.darkened(0.25))
-	for i in 4:
-		P.vline(im, hx - 5 + i * 3, hy + 5, 3, hair.darkened(0.18))
-	# Ears.
-	P.rect(im, hx - 10, hy + 1, 2, 4, skin)
-	P.px(im, hx - 10, hy + 4, shade)
-	P.rect(im, hx + 8, hy + 1, 2, 4, shade)
-	match ClimbSprites.HAT_KIND:
+static func _hair_back(im: Image, style: ClimberStyle, c: Vector2i) -> void:
+	var r := style.hair
+	if style.hair_style == "bald":
+		_begin(im)
+		_oval(Vector2(c), 11.0, 11.5)
+		_fill(im, style.skin)
+		_begin(im)
+		_halves(c + Vector2i(0, 2), [11, 11, 11, 10, 10, 9, 7])
+		_fill(im, r)
+		return
+	_begin(im)
+	_oval(Vector2(c) + Vector2(0, -1), 11.5, 11.5)
+	_halves(c + Vector2i(0, 2), [11, 11, 11, 11, 10, 10, 9, 8, 6])
+	match style.hair_style:
+		"long":
+			_halves(c + Vector2i(0, 4), [11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 9, 7])
+		"wild":
+			for p: Array in [[-13, -4], [-12, 5], [12, -5], [12, 4], [-9, 9], [8, 9], [-13, 1], [12, 0]]:
+				_oval(Vector2(c) + Vector2(p[0], p[1]), 2.0, 2.0)
+	_fill(im, r)
+	# a few locks, not stripes
+	for p: Array in [[-6, 5, 5], [-1, 7, 3], [4, 5, 5]]:
+		P.vline(im, c.x + p[0], c.y + p[1], p[2], r[S.SHADE])
+		P.px(im, c.x + p[0] - 1, c.y + p[1] + p[2], r[S.SHADE])
+	match style.hair_style:
+		"bun":
+			_begin(im)
+			_oval(Vector2(c) + Vector2(0, 7 if style.hat_shape != "none" else -11), 5.0, 4.5)
+			_fill(im, r)
+		"braid":
+			for i in 4:
+				_begin(im)
+				_oval(Vector2(c) + Vector2(0, 11 + i * 4), 3.6 - i * 0.4, 2.8)
+				_fill(im, r)
+			P.rect(im, c.x - 2, c.y + 25, 4, 2, style.hat_band[S.LIGHT])
+
+
+## The face, looking at you: hair round it, eyes, a mouth, any beard and
+## glasses. [param up] lifts the eyes.
+static func _face(im: Image, style: ClimberStyle, c: Vector2i, up: bool) -> void:
+	var s := style.skin
+	var r := style.hair
+	if style.hair_style in ["long", "wild", "braid"]:
+		_begin(im)
+		_halves(c + Vector2i(0, -8), [10, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 9])
+		_fill(im, r)
+	_begin(im)
+	_rows(c + Vector2i(0, 1), [[-13, -9], [-13, -9], [-12, -9]])
+	_rows(c + Vector2i(0, 1), [[8, 12], [8, 12], [8, 11]])
+	_fill(im, s)
+	_begin(im)
+	_oval(Vector2(c) + Vector2(0, -1), 11.0, 11.5)
+	_halves(c + Vector2i(0, 2), [11, 11, 10, 10, 9, 8, 7, 5])
+	_fill(im, s)
+	if style.hair_style != "bald":
+		_begin(im)
+		_halves(c + Vector2i(0, -13), [6, 9, 10, 11, 11, 11, 11])
+		_rows(c + Vector2i(0, -6), [[-11, -8], [-11, -9], [-11, -10]])
+		_rows(c + Vector2i(0, -6), [[7, 10], [8, 10], [9, 10]])
+		_fill(im, r)
+	var ey := c.y - (3 if up else 0)
+	for x: int in [-6, 4]:
+		P.rect(im, c.x + x, ey - 1, 2, 4, s[S.OUTLINE])
+		P.px(im, c.x + x, ey - 1, Color("f8eeda"))
+		P.rect(im, c.x + x - 1, ey - 4, 4, 1, r[S.SHADE])
+	P.rect(im, c.x - 1, ey + 3, 2, 1, s[S.SHADE])
+	P.rect(im, c.x - 8, ey + 4, 2, 1, s[S.BASE].lerp(Color("d9574a"), 0.35))
+	P.rect(im, c.x + 6, ey + 4, 2, 1, s[S.BASE].lerp(Color("d9574a"), 0.35))
+	P.rect(im, c.x - 2, ey + 6, 4, 1, s[S.DEEP])
+	match style.beard:
+		"mustache":
+			P.rect(im, c.x - 4, ey + 4, 8, 2, r[S.BASE])
+		"goatee":
+			P.rect(im, c.x - 3, ey + 4, 6, 1, r[S.BASE])
+			P.rect(im, c.x - 2, ey + 7, 4, 3, r[S.BASE])
+		"short", "long":
+			_begin(im)
+			_rows(c + Vector2i(0, 3), [[-11, -8], [-11, -7], [-10, 9], [-10, 9], [-9, 8], [-8, 7], [-6, 5]])
+			_rows(c + Vector2i(0, 3), [[7, 10], [6, 10]])
+			if style.beard == "long":
+				_halves(c + Vector2i(0, 9), [8, 8, 8, 7, 7, 6, 5, 4, 2])
+			_fill(im, r)
+			P.rect(im, c.x - 2, c.y + 6, 4, 1, r[S.OUTLINE])
+	if style.glasses:
+		var rim := style.rubber[S.OUTLINE]
+		for x: int in [-8, 2]:
+			P.rect(im, c.x + x, ey - 2, 6, 1, rim)
+			P.rect(im, c.x + x, ey + 3, 6, 1, rim)
+			P.rect(im, c.x + x, ey - 2, 1, 6, rim)
+			P.rect(im, c.x + x + 5, ey - 2, 1, 6, rim)
+		P.rect(im, c.x - 2, ey, 4, 1, rim)
+	if style.shades:
+		for x: int in [-8, 2]:
+			P.rect(im, c.x + x, ey - 2, 6, 5, style.rubber[S.OUTLINE])
+			P.rect(im, c.x + x + 1, ey - 1, 2, 1, style.steel[S.SHADE])
+		P.rect(im, c.x - 2, ey - 1, 4, 1, style.rubber[S.OUTLINE])
+
+
+static func _hat(im: Image, style: ClimberStyle, c: Vector2i, front: bool) -> void:
+	var r := style.hat
+	var b := style.hat_band
+	match style.hat_shape:
 		"none":
 			return
-		"dome":
-			P.shaded_ellipse(im, hx, hy - 3, 9.2, 7.0, hat, hat.lightened(0.28), hat.darkened(0.25))
-			P.rect(im, hx - 9, hy, 18, 3, hat.darkened(0.12))
-			P.hline(im, hx - 9, hy, 18, hat.lightened(0.15))
-			P.hline(im, hx - 9, hy + 2, 18, hat.darkened(0.32))
+		"wide":
+			_crown(im, style, c, [7, 9, 10, 10, 10, 10, 10, 10, 10], -16)
+			_brim(im, r, c, 18.0, 4.6)
+		"fedora":
+			_crown(im, style, c, [5, 9, 10, 10, 10, 10, 10, 10], -15)
+			P.rect(im, c.x - 1, c.y - 15, 3, 2, r[S.SHADE])
+			_brim(im, r, c, 15.0, 3.8)
+		"cowboy":
+			_crown(im, style, c, [8, 9, 10, 10, 10, 10, 10, 10, 10], -16)
+			P.rect(im, c.x - 2, c.y - 16, 4, 3, r[S.SHADE])
+			_brim(im, r, c, 18.0, 4.0)
+			_begin(im)
+			_rows(c + Vector2i(0, -10), [[-20, -17], [-20, -15], [-19, -14]])
+			_rows(c + Vector2i(0, -10), [[16, 19], [14, 19], [13, 18]])
+			_fill(im, r)
+		"campaign":
+			# the pinched "Montana peak" of the ranger hat, a flat hard brim
+			_crown(im, style, c, [3, 5, 7, 8, 9, 9, 9, 9, 9], -16)
+			P.vline(im, c.x - 4, c.y - 14, 5, r[S.SHADE])
+			P.vline(im, c.x + 3, c.y - 14, 5, r[S.DEEP])
+			_brim(im, r, c, 18.0, 3.4)
+		"bucket":
+			_crown(im, style, c, [8, 10, 10, 11, 11, 11], -14)
+			_begin(im)
+			_halves(c + Vector2i(0, -8), [12, 13, 14, 15, 15])
+			_fill(im, r)
+			P.rect(im, c.x - 11, c.y - 8, 21, 1, r[S.LIGHT])
+		"cap", "painter_cap":
+			_begin(im)
+			_halves(c + Vector2i(0, -14), [6, 9, 11, 12, 12, 12, 12, 12, 12, 12])
+			_fill(im, r)
+			P.rect(im, c.x - 1, c.y - 15, 3, 2, r[S.SHADE])
+			P.vline(im, c.x - 5, c.y - 13, 7, r[S.SHADE])
+			P.vline(im, c.x + 5, c.y - 13, 7, r[S.DEEP])
+			if front:
+				_begin(im)
+				_halves(c + Vector2i(0, -5), [12, 12, 11, 9])
+				_fill(im, r)
+			else:
+				# the gap over the strap at the back
+				P.rect(im, c.x - 4, c.y - 7, 8, 3, style.hair[S.BASE])
+				P.rect(im, c.x - 4, c.y - 7, 8, 1, r[S.OUTLINE])
+		"headband":
+			_begin(im)
+			_halves(c + Vector2i(0, -5), [12, 12, 12])
+			_fill(im, r)
+			if not front:
+				_begin(im)
+				_rows(c + Vector2i(0, -4), [[-1, 2], [-2, 3], [-3, 0], [-4, -1], [-4, -2]])
+				_rows(c + Vector2i(0, -2), [[1, 3], [2, 5], [3, 5]])
+				_fill(im, r)
+		"scarf":
+			_begin(im)
+			_halves(c + Vector2i(0, -14), [6, 9, 11, 12, 12, 12, 12, 12])
+			if not front:
+				_halves(c + Vector2i(0, -6), [12, 12, 11, 11, 10, 9, 7, 5])
+			_fill(im, r)
+			if not front:
+				_begin(im)
+				_rows(c + Vector2i(0, 0), [[-2, 1], [-3, 2], [-4, 3], [-5, -2]])
+				_rows(c + Vector2i(0, 3), [[1, 4], [2, 5], [2, 4]])
+				_fill(im, r)
+		"trapper":
+			_dome(im, r, c)
+			_begin(im)
+			_halves(c + Vector2i(0, -7), [13, 13, 13, 13])
+			_rows(c + Vector2i(0, -4), [[-14, -9], [-14, -9], [-14, -9], [-14, -9], [-14, -9], [-14, -9], [-13, -10]])
+			_rows(c + Vector2i(0, -4), [[8, 13], [8, 13], [8, 13], [8, 13], [8, 13], [8, 13], [9, 12]])
+			_fill(im, b)
+		"crown":
+			_begin(im)
+			for x: int in [-10, -4, 2, 8]:
+				_rows(c + Vector2i(x, -16), [[0, 0], [-1, 1], [-1, 2], [-2, 2]])
+			_halves(c + Vector2i(0, -12), [11, 11, 11, 11, 11])
+			_fill(im, r)
+			for x: int in [-8, -1, 6]:
+				P.rect(im, c.x + x, c.y - 11, 2, 2, b[S.LIGHT])
+		"helmet":
+			_begin(im)
+			_halves(c + Vector2i(0, -16), [6, 9, 11, 12, 13, 13, 13, 13, 13, 13, 13, 13])
+			_fill(im, r)
+			P.rect(im, c.x - 7, c.y - 13, 4, 2, r[S.HI])
+			for x: int in [-4, 0, 4]:
+				P.vline(im, c.x + x, c.y - 12, 4, r[S.DEEP])
+			P.rect(im, c.x - 12, c.y - 5, 24, 1, r[S.DEEP])
 		_:
-			# Brim, crown, band.
-			P.ellipse(im, hx, hy - 3, 13.0, 4.4, hat.darkened(0.25))
-			P.ellipse(im, hx - 0.5, hy - 5, 11.6, 3.4, hat)
-			P.hline(im, hx - 10, hy - 6, 8, hat.lightened(0.2))
-			P.shaded_ellipse(im, hx, hy - 9, 7.6, 6.2, hat, hat.lightened(0.3), hat.darkened(0.22))
-			P.rect(im, hx - 7, hy - 7, 15, 2, Color("d8a63b"))
-			P.hline(im, hx + 2, hy - 7, 6, Color("ad7a22"))
-			P.hline(im, hx - 9, hy - 2, 18, hat.darkened(0.45))
+			# a beanie, a toboggan with its pom-pom, a tassel cap
+			_dome(im, r, c)
+			for x in range(-8, 10, 4):
+				P.vline(im, c.x + x, c.y - 13, 5, r[S.SHADE])
+			_begin(im)
+			_halves(c + Vector2i(0, -8), [12, 13, 13, 13, 12])
+			_fill(im, r if style.hat_shape == "beanie" else b)
+			for x in range(-10, 12, 3):
+				P.vline(im, c.x + x, c.y - 7, 3, (r if style.hat_shape == "beanie" else b)[S.SHADE])
+			if style.hat_shape in ["toboggan", "tassel"]:
+				_begin(im)
+				_oval(Vector2(c) + Vector2(0, -16), 3.6, 3.4)
+				_fill(im, b)
+
+
+static func _dome(im: Image, r: PackedColorArray, c: Vector2i) -> void:
+	_begin(im)
+	_halves(c + Vector2i(0, -15), [5, 8, 10, 11, 12, 12, 12, 12, 12])
+	_fill(im, r)
+
+
+static func _crown(im: Image, style: ClimberStyle, c: Vector2i, halves: Array, top: int) -> void:
+	_begin(im)
+	_halves(c + Vector2i(0, top), halves)
+	_fill(im, style.hat)
+	var y := c.y + top + halves.size() - 2
+	var half: int = halves[-1]
+	P.rect(im, c.x - half, y, half * 2, 3, style.hat_band[S.BASE])
+	P.rect(im, c.x - half, y, half, 1, style.hat_band[S.LIGHT])
+	P.rect(im, c.x + half - 3, y, 3, 3, style.hat_band[S.SHADE])
+
+
+static func _brim(im: Image, r: PackedColorArray, c: Vector2i, rx: float, ry: float) -> void:
+	_begin(im)
+	_oval(Vector2(c) + Vector2(0, -4.5), rx, ry)
+	_fill(im, r)
+	# its shadow on whoever's under it
+	for x in range(-10, 10):
+		var p := c + Vector2i(x, roundi(-4.5 + ry) + 1)
+		if im.get_pixelv(p).a > 0.5:
+			im.set_pixelv(p, im.get_pixelv(p).darkened(0.28))

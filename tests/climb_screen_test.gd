@@ -99,8 +99,7 @@ func test_presentation() -> void:
 
 ## On High graphics real light falls on the wall: the sun by day, the
 ## headlamp after dark. On both settings the wall is painted in its granite's
-## own ramp, which the palette snap lets through, and has its own shader for
-## the fine grain.
+## own ramp and has its own shader, which moves the stone along that ramp.
 func test_light() -> void:
 	var route: RouteData = load("res://data/routes/the_nose.tres")
 	var game: ClimbMinigame = load("res://scenes/climb/climb_minigame.tscn").instantiate()
@@ -108,23 +107,18 @@ func test_light() -> void:
 	game.state.conditions = WallWeather.CALM.duplicate()
 	add_child(game)
 	await get_tree().process_frame
-	check(game._wall_view != null and game._wall_view.material is ShaderMaterial, "the wall has its own shader for the fine grain")
-	var kept := int(game._snap.material.get_shader_parameter("keep_count"))
-	check(kept > ClimbRock.RAMP_STEPS + ClimbSky.BANDS + 1 + 20 and kept <= ClimbMinigame.KEEP_MAX, "the palette snap lets the granite ramp, the sky's bands and the valley's main tones through (%d)" % kept)
+	check(game._wall_view != null and game._wall_view.material is ShaderMaterial, "the wall has its own shader")
 	# The valley falls away as you climb: the pines you start among sink out
-	# of sight, the floor opens out below its far edge, which keeps to the
-	# foot of the near ridge.
+	# of sight and the floor's far edge keeps to the foot of the near ridge.
 	var trees: Dictionary = game._layers.back()
 	check(trees.get("foreground", false), "the pines at the foot of the wall are their own layer")
-	var size: Vector2 = trees.tex.get_size()
-	check(ClimbLandscape.layer_rect(trees, size, 1.0).position.y > 150.0, "high up, the pines are out of sight below")
+	check(ClimbVista.layer_y(trees, 1.0) > 150.0, "high up, the pines are out of sight below")
 	var ground: Dictionary = game._layers[game._layers.size() - 2]
-	var low := ClimbLandscape.layer_rect(ground, ground.tex.get_size(), 0.0)
-	var high := ClimbLandscape.layer_rect(ground, ground.tex.get_size(), 1.0)
-	check(high.size.y > low.size.y, "high up, the floor is seen more from above")
-	var edge_low: float = low.position.y + float(ground.edge) * low.size.y / ground.tex.get_size().y
-	var edge_high: float = high.position.y + float(ground.edge) * high.size.y / ground.tex.get_size().y
-	check(is_equal_approx(edge_high - edge_low, ClimbLandscape.CLIMB_FLOOR_SINK), "the floor's far edge sinks with the near ridge")
+	var ridge: Dictionary = game._layers[2]
+	check(is_equal_approx(ClimbVista.layer_y(ground, 1.0) - ClimbVista.layer_y(ground, 0.0), ClimbVista.layer_y(ridge, 1.0) - ClimbVista.layer_y(ridge, 0.0)), "the floor's far edge sinks with the near ridge")
+	check(is_equal_approx(ClimbVista.layer_y(ground, 0.0) + float(ground.edge), ClimbLandscape.FLOOR_TOP), "the floor starts at the far walls' feet")
+	for layer: Dictionary in game._layers:
+		check(layer.tex.get_image().get_width() == ClimbVista.SCREEN.x, "each layer of the view holds a pixel for every screen pixel")
 	# Light by the hour: a warm rim from the east in the morning, your
 	# shadow thrown west; none of either at night.
 	var sun := game._sun_on_you()
@@ -132,15 +126,16 @@ func test_light() -> void:
 	check(ClimbSky.stars(ClimbSky.palette(6.0)) < 0.1, "six in the morning is dawn, not a starry night")
 	# The day sky keeps its blues: the top band is the sky's own colour, not
 	# the palette's purple.
-	var bands := ClimbSky.band_colors(ClimbSky.palette(12.0))
-	check(bands.size() == ClimbSky.BANDS + 1 and bands[0].b > bands[0].r + 0.3, "the midday sky's top band is blue")
+	var bands := ClimbVista.band_colors(ClimbSky.palette(12.0))
+	check(bands.size() == ClimbVista.BANDS and bands[0].b > bands[0].r + 0.3, "the midday sky's top band is blue")
 	check(int(game._wall_view.material.get_shader_parameter("ramp_count")) == ClimbRock.RAMP_STEPS, "the wall's shader knows the granite ramp")
-	# Every opaque stone pixel of the finished wall is on the ramp or left
-	# alone as lichen, chalk or gear: none lands between ramp tones.
+	# The finished wall keeps to its granite's ramp and that ramp stained
+	# peach, with a little lichen and chalk: a few flat tones, no grain.
 	var pal := ClimbSky.palette(12.0)
-	var wall := ClimbRock.paint(game.state, "elcap", pal, 5)
+	var wall := ClimbWall.paint(game.state, "elcap", pal, 5)
 	var ramp: PackedColorArray = wall.ramp
-	var q := ClimbHiRes.quantize(wall.image, ramp)
+	var q: Image = wall.image
+	var seen := {}
 	var on_ramp := 0
 	var stone := 0
 	var tones := {}
@@ -152,9 +147,11 @@ func test_light() -> void:
 			if c.a < 0.9:
 				continue
 			stone += 1
+			seen[c.to_rgba32()] = true
 			if tones.has(Color(c.r, c.g, c.b).to_rgba32() | 0xff):
 				on_ramp += 1
-	check(stone > 0 and on_ramp > stone * 0.8, "most of the wall is on its granite ramp (%d of %d)" % [on_ramp, stone])
+	check(stone > 0 and on_ramp > stone * 0.4, "much of the wall is on its granite ramp (%d of %d)" % [on_ramp, stone])
+	check(seen.size() <= 60, "the whole wall is painted in a few flat tones (%d)" % seen.size())
 	if not LitSprites.active():
 		check(game._light == null, "on Low there is no real light on the wall")
 		game.queue_free()

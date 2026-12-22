@@ -1,7 +1,6 @@
 class_name ClimbHud
 extends RefCounted
-## The climbing screen's interface, in warm wood and parchment like a farming
-## game's menus: the route plate, altimeter, rack toolbar, stamina bar, route
+## The climbing screen's interface, in the menus' cream paper and honey oak: the route plate, altimeter, rack toolbar, stamina bar, route
 ## topo, toasts, pitch banners, the crux meter, and the route and result cards.
 ## Every function draws onto the CanvasItem it's given.
 
@@ -30,54 +29,66 @@ static func route_plate(ci: CanvasItem, state: ClimbState, feet: int) -> void:
 
 
 static func topo_bar(ci: CanvasItem, state: ClimbState, progress: float) -> void:
-	var bar := Rect2(SCREEN.x - 10, 28, 4, 126)
-	UI.glass(ci, Rect2(bar.position + Vector2(-3, -6), bar.size + Vector2(6, 12)), 0.5)
-	ci.draw_rect(bar, Color(0.082, 0.078, 0.11, 0.9))
-	# a little summit on top, so it reads as the way to the top and not a
-	# second energy bar
-	var peak := Vector2(bar.position.x + bar.size.x / 2.0, bar.position.y - 13)
-	ci.draw_colored_polygon(PackedVector2Array([peak + Vector2(0, -1), peak + Vector2(6, 6), peak + Vector2(-6, 6)]), UI.WOOD_DARK)
-	ci.draw_colored_polygon(PackedVector2Array([peak, peak + Vector2(5, 5), peak + Vector2(-5, 5)]), UI.CREAM)
-	ci.draw_colored_polygon(PackedVector2Array([peak, peak + Vector2(2, 2), peak + Vector2(-2, 2)]), Color.WHITE)
+	# A strip of the topo down the right edge: the wall from the ground to
+	# the summit, a tick at each belay, the line you've climbed in red ink
+	# and a pip where you are.
+	var bar := Rect2(SCREEN.x - 14, 28, 8, 126)
+	UI.strip(ci, bar.grow_individual(0, 6, 0, 4))
+	var peak := Vector2(bar.get_center().x, bar.position.y - 13)
+	for k in 12:
+		var half := (k + 1) * 0.5
+		ci.draw_rect(MiniArt.snap(Rect2(peak.x - half - 0.5, peak.y + k * 0.5, half * 2.0 + 1.0, 0.5)), UiInk.OUTLINE)
+		if k > 0:
+			ci.draw_rect(MiniArt.snap(Rect2(peak.x - half + 0.5, peak.y + k * 0.5, half * 2.0 - 1.0, 0.5)), Color("8f97a3"))
+			ci.draw_rect(MiniArt.snap(Rect2(peak.x - half + 0.5, peak.y + k * 0.5, half - 0.5 if k > 5 else half * 2.0 - 1.0, 0.5)), Color.WHITE if k < 6 else Color("c9ced2"))
+	ci.draw_rect(Rect2(peak.x - 6.5, peak.y + 6, 13, 0.5), UiInk.OUTLINE)
 	var n := state.route.pitches.size()
+	var x := bar.get_center().x
+	ci.draw_rect(Rect2(x - 0.5, bar.position.y, 1, bar.size.y), Color(UiInk.OUTLINE, 0.35))
 	for i in n + 1:
-		var y := bar.end.y - bar.size.y * float(i) / n
-		ci.draw_rect(Rect2(bar.position.x - 3, y, 10, 1), Color(UI.CREAM, 0.7 if i <= state.pitch else 0.3))
-	var fill := bar.size.y * progress
-	ci.draw_rect(Rect2(bar.position.x, bar.end.y - fill, bar.size.x, fill), UI.GOLD)
-	ci.draw_rect(Rect2(bar.position.x - 3, bar.end.y - fill - 2, 10, 4), UI.WARN)
-	ci.draw_rect(Rect2(bar.position.x - 2, bar.end.y - fill - 1, 8, 2), Color("d6bd88"))
+		var y := roundf((bar.end.y - bar.size.y * float(i) / n) * 2.0) * MiniArt.PX
+		ci.draw_rect(Rect2(x - 2.5, y - 0.5, 5, 1), Color(UiInk.OUTLINE, 1.0 if i <= state.pitch else 0.5))
+	var at := roundf((bar.end.y - bar.size.y * progress) * 2.0) * MiniArt.PX
+	ci.draw_rect(Rect2(x - 0.5, at, 1, bar.end.y - at), Color("b3362b"))
+	MiniArt.box(ci, Rect2(x - 2, at - 2, 4, 4), Color("b3362b"))
+	ci.draw_rect(Rect2(x - 2, at - 2, 4, 0.5), Color("e0705a"))
+
+
+## The plate that holds the pump and energy gauges, their names over them and
+## their numbers under them.
+const GAUGES := Rect2(SCREEN.x - 62, SCREEN.y - 112, 56, 106)
 
 
 static func stamina(ci: CanvasItem, state: ClimbState, flash: float, shake: float) -> void:
-	# One plate under both gauges and their labels, so they sit on something
-	# instead of floating over the view.
-	UI.panel(ci, Rect2(SCREEN.x - 52, SCREEN.y - 116, 44, 110))
+	UI.panel(ci, GAUGES)
+	var low := state.stamina <= 25
 	var frac := clampf(state.stamina / float(ClimbState.MAX_STAMINA), 0.0, 1.0)
-	# short enough that the number under it clears the bottom of the screen
-	var r := Rect2(SCREEN.x - 26 + roundf(shake), SCREEN.y - 100, 12, 76)
-	UI.energy_bar(ci, r, frac, state.stamina <= 25, flash)
-	# a bolt over the bar, as on Stardew's energy bar, and the number under it
-	# a little lightning bolt over the bar for energy (a letter "E" read as
-	# the E key)
-	var b := Vector2(r.position.x + r.size.x / 2.0, r.position.y - 6).round()
-	var bolt := PackedVector2Array([b + Vector2(1, -6), b + Vector2(-3, 0), b + Vector2(0, 0), b + Vector2(-1, 4), b + Vector2(3, -2), b + Vector2(0, -2), b + Vector2(2, -6)])
-	var rim := PackedVector2Array()
-	for v in bolt:
-		rim.append(v + Vector2(0, 1))
-	ci.draw_colored_polygon(rim, UI.WOOD_DARK)
-	ci.draw_polyline(bolt + PackedVector2Array([bolt[0]]), UI.WOOD_DARK, 1.0)
-	ci.draw_colored_polygon(bolt, UI.GOLD)
-	UI.outlined(ci, Vector2(r.position.x + r.size.x / 2.0, r.end.y + 10), "%d" % maxi(state.stamina, 0), UI.WARN if state.stamina <= 25 else UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	var r := Rect2(GAUGES.end.x - 20 + roundf(shake), GAUGES.position.y + 18, 10, 70)
+	UI.energy_bar(ci, r, frac, low, flash)
+	# A little lightning bolt over the bar for energy (a letter "E" read as
+	# the E key), and the number under it.
+	var b := Vector2(r.get_center().x, r.position.y - 7)
+	for k in BOLT.size():
+		var row: Vector2i = BOLT[k]
+		ci.draw_rect(Rect2(b + Vector2(row.x * 0.5 - 0.5, k * 0.5 - 4.5), Vector2((row.y - row.x) * 0.5 + 1.0, 1.0)), UiInk.OUTLINE)
+	for k in BOLT.size():
+		var row: Vector2i = BOLT[k]
+		ci.draw_rect(Rect2(b + Vector2(row.x * 0.5, k * 0.5 - 4.0), Vector2((row.y - row.x) * 0.5, 0.5)), Color("ffe08a") if k < 7 else UI.GOLD)
+	UI.ink(ci, Vector2(r.get_center().x, r.end.y + 11), "%d" % maxi(state.stamina, 0), UI.WARN_DARK if low else UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## The lightning bolt, a row at a time: from and to, in screen pixels.
+const BOLT := [Vector2i(0, 5), Vector2i(-1, 4), Vector2i(-1, 4), Vector2i(-2, 3), Vector2i(-2, 3), Vector2i(-3, 2), Vector2i(-3, 6),
+	Vector2i(-4, 5), Vector2i(-1, 4), Vector2i(-1, 3), Vector2i(-2, 2), Vector2i(-2, 1), Vector2i(-3, 0), Vector2i(-3, -1), Vector2i(-4, -2)]
 
 
 ## The effects of meals from the cooking pot, stacked above the stamina bar:
 ## "Steady 8" for each, with the moves it has left.
 static func boosts(ci: CanvasItem, state: ClimbState) -> void:
-	var y := SCREEN.y - 116
+	var y := GAUGES.position.y - 6.0
 	for effect: String in state.boosts:
 		var text := "%s %d" % [Cooking.EFFECTS[effect].name, int(state.boosts[effect])]
-		UI.outlined(ci, Vector2(SCREEN.x - 16, y), text, UI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		UI.outlined(ci, Vector2(SCREEN.x - 10, y), text, UI.GOLD, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		y -= 11
 
 
@@ -85,28 +96,26 @@ static func boosts(ci: CanvasItem, state: ClimbState) -> void:
 ## what it adds to every move under it.
 static func pump(ci: CanvasItem, state: ClimbState, time: float) -> void:
 	var cells := ClimbState.PUMP_MAX
-	var r := Rect2(SCREEN.x - 44, SCREEN.y - 100, 6, 76)
-	UI.panel(ci, r.grow(3))
-	ci.draw_rect(r, Color("2a1b14"))
-	var gap := 2.0
-	var h := (r.size.y - gap * (cells - 1)) / cells
+	var r := Rect2(GAUGES.position.x + 13, GAUGES.position.y + 18, 7, 70)
+	MiniArt.trough(ci, r)
+	var inner := r.grow(-MiniArt.PX)
+	var h := floorf(inner.size.y / cells * 2.0) * MiniArt.PX
 	var hot := state.pump >= cells - 1 and fmod(time, 0.5) < 0.25
 	for i in cells:
-		var y := r.end.y - (i + 1) * h - i * gap
+		var y := inner.end.y - (i + 1) * h
 		if i < state.pump:
-			var col: Color = UI.GOLD if i < 2 else UI.WARN
+			var col: Color = UI.GOLD if i < 2 else (UI.WARN if i < cells - 1 else Color("c8412c"))
 			if hot:
 				col = col.lightened(0.4)
-			ci.draw_rect(Rect2(r.position.x, y, r.size.x, h), col)
-			ci.draw_rect(Rect2(r.position.x, y, r.size.x, 1), col.lightened(0.35))
-		else:
-			ci.draw_rect(Rect2(r.position.x, y, r.size.x, h), Color(1, 1, 1, 0.06))
-	UI.outlined(ci, Vector2(r.position.x + r.size.x / 2.0, r.position.y - 9), "pump", UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+			UI.upright_fill(ci, Rect2(inner.position.x, y, inner.size.x, h), col)
+		if i < cells - 1:
+			ci.draw_rect(Rect2(r.position.x, y - MiniArt.PX, r.size.x, 1), Color(UiInk.OUTLINE, 0.6))
+	UI.ink(ci, Vector2(GAUGES.position.x + 5, r.position.y - 5), "pump", UI.INK_SOFT, 8)
 	var extra := state.pump_cost()
-	UI.outlined(ci, Vector2(r.position.x + r.size.x / 2.0, r.end.y + 10), "+%d" % extra if extra > 0 else "0", UI.WARN if extra >= 3 else UI.CREAM, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.ink(ci, Vector2(r.get_center().x, r.end.y + 11), "+%d" % extra if extra > 0 else "0", UI.WARN_DARK if extra >= 3 else UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-## The rack as a Stardew-style toolbar. Slots light up when what they do is
+## The rack as a toolbar. Slots light up when what they do is
 ## possible right now. Returns the x where the toolbar ends.
 static func toolbar(ci: CanvasItem, state: ClimbState, time: float, usable: Dictionary) -> float:
 	var slots: Array[Dictionary] = []
@@ -193,11 +202,17 @@ static func speech(ci: CanvasItem, at: Vector2, text: String, name: String, age:
 		UI.ink(ci, r.position + Vector2(6, 11 + (i + (1 if name != "" else 0)) * 11), lines[i], UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_LEFT, alpha)
 	if aside:
 		return # it's too far off for a tail
-	# The tail of the bubble.
-	var edge := r.position.y if under else r.end.y
-	var tail := PackedVector2Array([Vector2(r.position.x + 12, edge), Vector2(r.position.x + 22, edge), Vector2(at.x, edge - 8 if under else at.y - 8)])
-	ci.draw_colored_polygon(tail, Color(UI.PAPER, UI.PAPER.a * alpha))
-	ci.draw_polyline(PackedVector2Array([tail[0], tail[2], tail[1]]), Color(UI.WOOD_DARK, UI.WOOD_DARK.a * alpha), 1.0)
+	# The tail of the bubble, a row at a time, up when the bubble hangs under
+	# the speaker.
+	var root := r.position.x + 17.0
+	for k in 14:
+		var t := k / 13.0
+		var x := lerpf(root, clampf(at.x, root - 8.0, root + 8.0), t)
+		var half := lerpf(5.0, 0.5, t)
+		var rim := r.position.y - k * 0.5 if under else r.end.y - 0.5 + k * 0.5
+		var fill := r.position.y + 1.5 - k * 0.5 if under else r.end.y - 2.0 + k * 0.5
+		ci.draw_rect(MiniArt.snap(Rect2(x - half - 0.5, rim, half * 2.0 + 1.0, 0.5)), Color(UiInk.OUTLINE, alpha))
+		ci.draw_rect(MiniArt.snap(Rect2(x - half, fill, half * 2.0, 0.5)), Color(UiInk.PAPER, alpha))
 
 
 ## Pitch title banner, sliding down from the top.
@@ -214,7 +229,7 @@ static func pitch_banner(ci: CanvasItem, state: ClimbState, age: float) -> void:
 	UI.panel(ci, r)
 	var title := "Pitch %d of %d · %s" % [state.pitch + 1, state.route.pitches.size(), state.pitch_name()]
 	UI.ink(ci, Vector2(r.position.x + 125, r.position.y + 17), title, UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	ci.draw_rect(Rect2(r.position.x + 14, r.position.y + 21, 222, 1), UI.PAPER_DARK)
+	ci.draw_rect(Rect2(r.position.x + 14, r.position.y + 21, 222, 1), UiInk.RULE)
 	for i in lines.size():
 		UI.ink(ci, Vector2(r.position.x + 125, r.position.y + 33 + i * 11), lines[i], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -235,7 +250,7 @@ static func crux(ci: CanvasItem, kind: String, name: String, data: Dictionary, _
 	UI.panel(ci, r)
 	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 17), "SPENT: " + name.to_upper(), UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 37), "You missed it. Your arms are done.", UI.INK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 54), "[%s] Eat %s (+%d), then try again" % [UI.button(ci, "E", "A"), data.food, data.energy], UI.GOOD_DARK, 10, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 54), "[%s] Eat %s (+%d), then try again" % [UI.button(ci, "E", "A"), data.food, data.energy], UI.GOOD_INK, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## What the banner says after a check: a crux's "perfect", "good" or "slip"
@@ -366,7 +381,7 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	if route.nights > 0:
 		facts.append(["%d nights out" % route.nights, UI.INK])
 		var meals := state.meals_in_pack()
-		facts.append(["Night meals: %d of %d" % [meals, route.nights], UI.GOOD_DARK if meals >= route.nights else UI.WARN_DARK])
+		facts.append(["Night meals: %d of %d" % [meals, route.nights], UI.GOOD_INK if meals >= route.nights else UI.WARN_DARK])
 	if route.boulder:
 		facts.append(["no rope: pad and spotter", UI.INK])
 		facts.append(["%d tries a session" % ClimbState.BOULDER_TRIES, UI.WARN_DARK])
@@ -382,7 +397,7 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	if profile.get("weather", "") == "alpine" and float(state.conditions.get("storm_hour", -1.0)) >= 0.0:
 		facts.append(["Start before %d AM" % ClimbState.ALPINE_START_BEFORE, UI.WARN_DARK])
 	for line: Array in WallWeather.forecast(route, state.conditions):
-		facts.append([line[0], UI.WARN_DARK if line[1] else UI.GOOD_DARK])
+		facts.append([line[0], UI.WARN_DARK if line[1] else UI.GOOD_INK])
 	if too_late:
 		facts.append(["You'd still be on the wall at 2 AM.", UI.WARN_DARK])
 		facts.append(["Start in the morning.", UI.WARN_DARK])
@@ -413,7 +428,7 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	var text_at := bottom + 12.0
 	var last_line := text_at + (lines.size() - 1) * 11 + (4 + tip.size() * 11 if not tip.is_empty() else 0)
 	var gear_at := last_line + 17.0 + record_h
-	var height := gear_at + 25.0
+	var height := gear_at + 28.0
 	var slide := minf(age * 4.0, 1.0)
 	var r := Rect2(14, lerpf(280.0, (SCREEN.y - height) * 0.5, 1.0 - pow(1.0 - slide, 3.0)), 452, height)
 	UI.panel(ci, r)
@@ -422,18 +437,14 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	UI.ink(ci, Vector2(x, y), route.display_name, UI.INK, 16)
 	UI.ink(ci, Vector2(r.end.x - 16, y), route.grade, UI.WARN_DARK, 10, 220.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	UI.ink(ci, Vector2(x, y + 14), profile.get("place", ""), UI.INK_SOFT, 10)
-	ci.draw_rect(Rect2(x, y + 19, r.size.x - 32, 1), UI.PAPER_DARK)
+	ci.draw_rect(Rect2(x, y + 19, r.size.x - 32, 1), UiInk.RULE)
 	# The postcard: the view from the wall, in a wooden frame.
 	var band := y + 27.0
 	var card := Rect2(x, band, 108, 61)
 	ci.draw_rect(card.grow(2), UI.WOOD_DARK)
 	ci.draw_rect(card.grow(1), UI.WOOD_LIGHT)
-	if view.has("sky"):
-		ci.draw_texture_rect_region(view.sky, card, Rect2(0, 0, 480, 270))
-		for layer: Dictionary in view.get("layers", []):
-			if layer.get("foreground", false):
-				continue
-			ci.draw_texture_rect_region(layer.tex, card, Rect2(0, layer.pad, 480, 270))
+	if view.get("postcard") != null:
+		ci.draw_texture(view.postcard, card.position)
 	else:
 		ci.draw_rect(card, Color("3a86a8"))
 	ci.draw_rect(Rect2(card.position, Vector2(card.size.x, 1)), Color(0.961, 0.933, 0.878, 0.3))
@@ -477,7 +488,7 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	var rx := x + (12.0 if medal_have > 0 else 0.0)
 	if medal_have > 0:
 		medal(ci, Vector2(x + 4, ry - 3), medal_have)
-	UI.ink(ci, Vector2(rx, ry), record_text, UI.GOOD_DARK if medal_have == Achievements.GOLD else UI.INK_SOFT, 10, text_w - 12.0)
+	UI.ink(ci, Vector2(rx, ry), record_text, UI.GOOD_INK if medal_have == Achievements.GOLD else UI.INK_SOFT, 10, text_w - 12.0)
 	# Gear you need, with what you have.
 	var gy := r.position.y + gear_at
 	UI.ink(ci, Vector2(x, gy), "GEAR", UI.WARN_DARK, 10)
@@ -490,10 +501,10 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	if route.top_rope:
 		UI.ink(ci, Vector2(gx, gy), "A top rope: nothing to carry.", UI.INK_SOFT, 10)
 	var carrying := FoodDB.carried_energy()
-	var fy := gy + 17
-	UI.icon(ci, "food", Vector2(x, fy - 9))
+	var fy := gy + 20
+	UI.icon(ci, "food", Vector2(x - 2, fy - 12))
 	var ok := state.food_ready(recommended_food)
-	UI.ink(ci, Vector2(x + 16, fy), "Food: %d energy" % carrying + ("" if recommended_food <= 0 else "  (bring about %d)" % recommended_food), UI.GOOD_DARK if ok else UI.WARN_DARK, 10)
+	UI.ink(ci, Vector2(x + 16, fy), "Food: %d energy" % carrying + ("" if recommended_food <= 0 else "  (bring about %d)" % recommended_food), UI.GOOD_INK if ok else UI.WARN_DARK, 10)
 	UI.keys(ci, Vector2(r.end.x - 16, fy), ("[%s] Not yet" % UI.button(ci, "Esc", "B")) if too_late else "[%s] Start climbing    [%s] Not yet" % [UI.button(ci, "E", "A"), UI.button(ci, "Esc", "B")], UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
@@ -567,9 +578,9 @@ static func result_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, 
 	var x := r.position.x + 18
 	var y := r.position.y + 26
 	var title := ("Sent!" if state.route.boulder else "Topped out!") if won else "Back on the ground"
-	UI.ink(ci, Vector2(r.position.x + r.size.x * 0.5, y), title, UI.GOOD_DARK if won else UI.WARN_DARK, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.ink(ci, Vector2(r.position.x + r.size.x * 0.5, y), title, UI.GOOD_INK if won else UI.WARN_DARK, 16, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.ink(ci, Vector2(r.position.x + r.size.x * 0.5, y + 14), "%s  ·  %s" % [state.route.display_name, state.route.grade.split(",")[0]], UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	ci.draw_rect(Rect2(x, y + 20, r.size.x - 36, 1), UI.PAPER_DARK)
+	ci.draw_rect(Rect2(x, y + 20, r.size.x - 36, 1), UiInk.RULE)
 	for i in rows.size():
 		UI.ink(ci, Vector2(x, y + 36 + i * 12), rows[i], UI.INK, 10)
 	if won:
@@ -585,7 +596,7 @@ static func result_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, 
 		elif state.falls > 1:
 			stars = 2
 		for i in 3:
-			UI.icon(ci, "star", Vector2(r.end.x - 70 + i * 16, y + 28), Color.WHITE if i < stars else Color(0.961, 0.933, 0.878, 0.22))
+			UI.icon(ci, "star", Vector2(r.end.x - 66 + i * 16, y + 24), Color.WHITE if i < stars else Color(1, 1, 1, 0.25))
 	var ly := y + 36 + rows.size() * 12 + 2.0
 	for i in quote.size():
 		UI.ink(ci, Vector2(x, ly + 6 + i * 11), quote[i], UI.WARN_DARK, 10)
