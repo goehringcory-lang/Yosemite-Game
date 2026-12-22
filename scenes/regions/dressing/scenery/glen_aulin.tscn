@@ -17,7 +17,7 @@ size = Vector2(100, 22)
 y_sort_enabled = true
 
 [node name="RockErratic0" type="StaticBody2D" parent="."]
-position = Vector2(2184, 624)
+position = Vector2(1416, 744)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="RockErratic0"]
@@ -41,7 +41,7 @@ position = Vector2(0, -17)
 shape = SubResource("log_jackstraw")
 
 [node name="RockSplitErratic2" type="StaticBody2D" parent="."]
-position = Vector2(1488, 1536)
+position = Vector2(2088, 1488)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="RockSplitErratic2"]

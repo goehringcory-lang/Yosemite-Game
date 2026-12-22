@@ -67,6 +67,11 @@ func _area(id: String, wanted: Array) -> int:
 	var plants: Array[Rect2] = []
 	var keep: Array[Rect2] = []
 	_survey(region, standing, trees, painted, plants, keep)
+	# the High Sierra Camp crews' fires are lit at spots the code holds
+	for camp: String in CampLife.PLACES:
+		if HighSierraCamps.region_of(camp) == id:
+			var fire: Vector2 = CampLife.PLACES[camp].crew_fire
+			keep.append(Rect2(region.to_global(fire) - Vector2(120, 100), Vector2(240, 200)))
 	for p in _points(id):
 		keep.append(Rect2(p - Vector2(56, 48), Vector2(112, 112)))
 	var paint := RoadClear.ground_of(region)
