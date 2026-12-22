@@ -5,6 +5,7 @@ extends Node2D
 ## It's drawn over the ground and under whoever stands by it, and it freezes
 ## over by the next morning or when the ice goes.
 
+const SQUASH := 0.62
 const RADIUS := 12.0
 const WATER := Color("17364d")
 const WATER_LIGHT := Color("2c5f80")
@@ -58,17 +59,26 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var squash := Vector2(1.0, 0.62)
-	draw_set_transform(Vector2.ZERO, 0.0, squash)
-	draw_circle(Vector2(0, 2), RADIUS + 3.0, Color(RIM_SHADE, 0.55))
-	draw_circle(Vector2.ZERO, RADIUS + 2.0, RIM)
-	draw_circle(Vector2.ZERO, RADIUS, WATER)
-	draw_circle(Vector2(-2, -2), RADIUS * 0.62, WATER_LIGHT)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_oval(Vector2(0, 2), RADIUS + 3.0, Color(RIM_SHADE, 0.55))
+	_oval(Vector2.ZERO, RADIUS + 2.0, RIM)
+	_oval(Vector2.ZERO, RADIUS, WATER)
+	_oval(Vector2(-2, -2), RADIUS * 0.62, WATER_LIGHT)
 	for chip: Array in _rim:
 		var at: Vector2 = chip[0]
 		var size: float = chip[1]
-		draw_rect(Rect2(at.round() - Vector2(size, size) / 2.0, Vector2(size, size * 0.7)), CHIPS if size > 2.4 else RIM)
+		var chip_size := Vector2(size, size * 0.7).round().max(Vector2.ONE)
+		draw_rect(Rect2((at - chip_size / 2.0).round(), chip_size), CHIPS if size > 2.4 else RIM)
 	# a slow ring where something moves below
 	var ring := fmod(_time * 0.5, 1.0)
 	draw_arc(Vector2.ZERO, 3.0 + ring * 7.0, 0.0, TAU, 16, Color(1, 1, 1, 0.35 * (1.0 - ring)), 1.0)
+
+
+## A disc seen at a slant, a row of whole pixels at a time.
+func _oval(at: Vector2, radius: float, color: Color) -> void:
+	var tall := radius * SQUASH
+	for row in range(-ceili(tall), ceili(tall) + 1):
+		var u := (row + 0.5) / tall
+		if absf(u) > 1.0:
+			continue
+		var half := roundf(radius * sqrt(1.0 - u * u))
+		draw_rect(Rect2(roundf(at.x) - half, roundf(at.y * SQUASH) + row, half * 2.0, 1), color)

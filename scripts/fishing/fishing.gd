@@ -182,22 +182,22 @@ func _draw() -> void:
 			var ring := fmod(_time * 1.4, 1.0)
 			var c := Color(1, 1, 1, 0.5 * (1.0 - ring))
 			var r := 2.0 + ring * 6.0
-			draw_rect(Rect2((_fly_at + Vector2(-r, -1)).floor(), Vector2(2, 2)), c)
-			draw_rect(Rect2((_fly_at + Vector2(r - 2, -1)).floor(), Vector2(2, 2)), c)
+			draw_rect(Rect2((_fly_at + Vector2(-r, -1)).floor(), Vector2(2, 1)), c)
+			draw_rect(Rect2((_fly_at + Vector2(r - 2, -1)).floor(), Vector2(2, 1)), c)
 			if reeling:
-				draw_rect(Rect2((_fly_at + Vector2(-1, -3 + sin(_time * 18.0) * 1.0)).floor(), Vector2(2, 2)), Color(1, 1, 1, 0.8))
+				draw_rect(Rect2((_fly_at + Vector2(-1, -3 + sin(_time * 18.0) * 1.0)).floor(), Vector2(1, 2)), Color(1, 1, 1, 0.8))
 
 
 ## A line of whole pixels from [param a] to [param b].
 func _pixel_line(a: Vector2, b: Vector2, c: Color) -> void:
-	var steps := maxi(1, int(maxf(absf(b.x - a.x), absf(b.y - a.y)) / 2.0))
+	var steps := maxi(1, int(maxf(absf(b.x - a.x), absf(b.y - a.y))))
 	for i in steps + 1:
-		draw_rect(Rect2(a.lerp(b, float(i) / steps).floor(), Vector2(2, 2)), c)
+		draw_rect(Rect2(a.lerp(b, float(i) / steps).floor(), Vector2.ONE), c)
 
 
 ## The fly line from [param a] to [param b], bellied through [param via].
 func _curve(a: Vector2, b: Vector2, via: Vector2) -> void:
-	var steps := maxi(2, int(a.distance_to(b) / 2.0))
+	var steps := maxi(2, ceili(a.distance_to(b) * 1.5))
 	for i in steps + 1:
 		var t := float(i) / steps
 		var p := a.lerp(via, t).lerp(via.lerp(b, t), t)

@@ -81,7 +81,7 @@ func _draw() -> void:
 		if (i * 7) % 5 == 0:
 			continue # gaps, so it reads as falling water
 		var x := roundf(_ribbon_at(y))
-		draw_rect(Rect2(x, roundf(y), 2, 4), Color(0.92, 0.96, 1.0, alpha * (1.0 - 0.5 * y / LENGTH)))
+		draw_rect(Rect2(x + (i % 2), roundf(y), 1, 4), Color(0.92, 0.96, 1.0, alpha * (1.0 - 0.5 * y / LENGTH)))
 
 
 ## The lit fall: a glowing ribbon with a wash of light on the wall either side.
@@ -104,7 +104,7 @@ func _draw_glow() -> void:
 		var shimmer := 0.7 + 0.3 * sin(y * 0.4 - _time * 9.0)
 		color.a = glow * shimmer * (1.0 - 0.4 * t)
 		_glow.draw_rect(Rect2(roundf(_ribbon_at(y)) - 2, y, 6, 2), Color(color, color.a * 0.55))
-		_glow.draw_rect(Rect2(roundf(_ribbon_at(y)), y, 2, 2), color)
+		_glow.draw_rect(Rect2(roundf(_ribbon_at(y)), y, 1, 2), color)
 	# Where the light catches the spray at the foot of the fall.
 	_glow.draw_set_transform(Vector2(_ribbon_at(LENGTH), LENGTH), 0.0, Vector2(1.0, 0.4))
 	for i in 3:

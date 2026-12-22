@@ -36,7 +36,8 @@ var _cuts := {}
 func _ready() -> void:
 	z_index = 15
 	z_as_relative = false
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# read between the cells: the show shader cuts the steps at full size
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_show = ShaderMaterial.new()

@@ -479,8 +479,10 @@ func _draw() -> void:
 	for s: Dictionary in _spits:
 		var fade: float = 1.0 - s.age / s.life
 		var color: Color = Color(0.85, 0.82, 0.78, 0.7 * fade) if s.steam else _lit(YELLOW.lerp(ORANGE, 1.0 - fade))
-		var px := 2.0 if s.steam else 1.0
-		draw_rect(Rect2(Vector2(s.p).round(), Vector2(px, px)), color)
+		draw_rect(Rect2(Vector2(s.p).round(), Vector2.ONE), color)
+		if s.steam:
+			# a wisp, not a block
+			draw_rect(Rect2(Vector2(s.p).round() + Vector2(1, -1), Vector2.ONE), Color(color, color.a * 0.6))
 	# grease burning across the stones of the ring a while after
 	var since := _t - catches_at()
 	if since > 0.0 and since < COLUMN + BALL + SETTLE * 0.6:
@@ -566,8 +568,9 @@ func _draw_front() -> void:
 	for e: Dictionary in _embers:
 		var fade: float = 1.0 - e.age / e.life
 		var color: Color = CORE.lerp(YELLOW, 1.0 - fade * 1.4) if fade > 0.7 else (YELLOW.lerp(RED, (0.7 - fade) / 0.4) if fade > 0.3 else EMBER_RED)
-		var px: float = 2.0 if e.big and fade > 0.45 else 1.0
-		_burst.draw_rect(Rect2(Vector2(e.p).round(), Vector2(px, px)), _lit(color))
+		_burst.draw_rect(Rect2(Vector2(e.p).round(), Vector2.ONE), _lit(color))
+		if e.big and fade > 0.45:
+			_burst.draw_rect(Rect2(Vector2(e.p).round() + Vector2(0, 1), Vector2.ONE), _lit(color))
 
 
 ## A filled pixel circle on [param canvas] with a ragged edge that changes

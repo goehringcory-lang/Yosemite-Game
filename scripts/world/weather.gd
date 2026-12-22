@@ -21,6 +21,89 @@ const MARGIN := 24.0
 
 ## Kind of each flake (an index into KINDS) and its state.
 const KINDS := ["snow", "rain", "petal", "leaf", "fluff", "firefly", "mote"]
+## The falling things, a character a pixel (see PixelStamp).
+const FLAKE_NEAR: PackedStringArray = [
+	"  .++.  ",
+	" .+##+. ",
+	".+#WW#+.",
+	"+#WWWW#+",
+	"+#WWW##+",
+	".+##=#+.",
+	" .+==+. ",
+	"  .++.  ",
+]
+const FLAKE_STAR: PackedStringArray = [
+	"  #  ",
+	" +W+ ",
+	"#WWW#",
+	" +W+ ",
+	"  =  ",
+]
+const FLAKE_ROUND: PackedStringArray = [
+	" +#+ ",
+	"+WW#+",
+	"#WW#=",
+	"+##=+",
+	" +=+ ",
+]
+const FLAKE_SHADE: PackedStringArray = [
+	" ## ",
+	"####",
+	" ## ",
+]
+const FLAKE_FAR: PackedStringArray = [
+	" + ",
+	"+W+",
+	" . ",
+]
+const PETAL_FLAT: PackedStringArray = [
+	" WW  ",
+	"WW##=",
+	" ##= ",
+	"  =  ",
+]
+const PETAL_TILT: PackedStringArray = [
+	"  W#",
+	" W#=",
+	"##= ",
+	"=   ",
+]
+const PETAL_EDGE: PackedStringArray = [
+	"W##==",
+	" +++ ",
+]
+const LEAVES: Array[PackedStringArray] = [
+	["  ##W  ", " #W=## ", "##=##=+", "=#==+  ", "=      "],
+	[" #W  ", "##=# ", "#=##=", " =#= ", "   = "],
+	[" W ", "#=#", "#=#", "#=+", " = ", " = "],
+]
+const FLUFF: PackedStringArray = [
+	" + ",
+	"+W+",
+	" + ",
+]
+const SPLASH_HIT: PackedStringArray = [
+	" W ",
+	"+W+",
+]
+const SPLASH_RING: PackedStringArray = [
+	"  .++++.  ",
+	"#        #",
+	"  .++++.  ",
+]
+const SPLASH_WIDE: PackedStringArray = [
+	"   .++..++.   ",
+	" +          + ",
+	"+            +",
+	"   .++..++.   ",
+]
+const FIREFLY_HALO: PackedStringArray = [
+	"  .  ",
+	" .+. ",
+	".+ +.",
+	" .+. ",
+	"  .  ",
+]
 
 var _pos := PackedVector2Array()
 var _kind := PackedInt32Array()
@@ -506,63 +589,50 @@ func _draw() -> void:
 			0:
 				if d > 0.95:
 					# The nearest flakes: big and soft, drawn faintly so they
-					# read as out of focus.
-					var soft := Color(c, c.a * 0.7)
-					# a faint blue-grey shadow, so it shows against snow
-					draw_rect(Rect2(p + Vector2(2, 4), Vector2(4, 4)), Color(0.45, 0.55, 0.7, c.a * 0.22))
-					draw_rect(Rect2(p + Vector2(-2, 0), Vector2(8, 4)), soft)
-					draw_rect(Rect2(p + Vector2(0, -2), Vector2(4, 8)), soft)
-					draw_rect(Rect2(p + Vector2(0, 0), Vector2(4, 4)), c)
+					# read as out of focus, on a faint blue-grey shadow so they
+					# show against snow.
+					PixelStamp.draw(self, FLAKE_SHADE, p + Vector2(1, 3), Color(0.5, 0.6, 0.78, c.a * 0.3))
+					PixelStamp.draw(self, FLAKE_NEAR, p, Color(c, c.a * 0.85))
 				elif d > 0.6:
-					# a round flake: a 4x4 with its corners off, on a faint
-					# blue-grey shadow so it shows against snow
-					draw_rect(Rect2(p + Vector2(2, 2), Vector2(4, 4)), Color(0.45, 0.55, 0.7, c.a * 0.3))
-					draw_rect(Rect2(p + Vector2(2, 0), Vector2(2, 4)), c)
-					draw_rect(Rect2(p + Vector2(0, 2), Vector2(6, 2)), c)
-					draw_rect(Rect2(p + Vector2(2, 4), Vector2(2, 2)), Color(c, c.a * 0.6))
+					PixelStamp.draw(self, FLAKE_SHADE, p + Vector2(1, 2), Color(0.5, 0.6, 0.78, c.a * 0.3))
+					# two shapes, so a flurry isn't one stamp over and over
+					PixelStamp.draw(self, FLAKE_STAR if _phase[i] < PI else FLAKE_ROUND, p, c)
 				else:
 					# far flakes: small and a little dimmer, for depth
-					draw_rect(Rect2(p, Vector2(2, 2)), Color(c, c.a * 0.75))
+					PixelStamp.draw(self, FLAKE_FAR, p, Color(c, c.a * 0.85))
 			1:
 				# A slanted streak, longer and brighter the nearer the drop,
-				# with a bright head and a tail fading up the slant. The slant
-				# follows the wind's push (see _process).
+				# one pixel wide, with a bright head and a tail fading up the
+				# slant. The slant follows the wind's push (see _process).
 				var length := 3 + int(d * 6.0)
 				var slant := _slant * (0.6 if d < 0.5 else 1.0)
 				for k in length:
 					var tail := 1.0 - float(k) / float(length + 1)
-					var col := Color(c, c.a * tail)
+					var col := Color(c, minf(1.0, c.a * tail * 1.3))
 					if k == 0:
-						col = Color(0.95, 0.98, 1.0, minf(1.0, c.a * 1.25))
-					draw_rect(Rect2(p + Vector2(-roundf(slant * k), -4.0 * k), Vector2(2, 4)), col)
+						col = Color(0.95, 0.98, 1.0, minf(1.0, c.a * 1.5))
+					var top := p + Vector2(-roundf(slant * k), -4.0 * k)
+					draw_rect(Rect2(top, Vector2(1, 4)), col)
+					if k == 0 and d > 0.75:
+						draw_rect(Rect2(top + Vector2(1, 2), Vector2(1, 2)), Color(col, col.a * 0.5))
 			2:
 				# Petals turn over: sunlit edge + blush shadow, then edge-on.
-				if fmod(_time * 2.0 + _phase[i], TAU) < PI:
-					draw_rect(Rect2(p, Vector2(4, 4)), c)
-					draw_rect(Rect2(p, Vector2(2, 2)), c.lightened(0.22))
-					draw_rect(Rect2(p + Vector2(2, 2), Vector2(2, 2)), c.darkened(0.16))
-				else:
-					draw_rect(Rect2(p, Vector2(4, 2)), c.darkened(0.08))
+				var turn := fmod(_time * 2.0 + _phase[i], TAU)
+				var petal: PackedStringArray = PETAL_FLAT if turn < PI * 0.8 else (PETAL_TILT if turn < PI * 1.4 else PETAL_EDGE)
+				PixelStamp.draw(self, petal, p, Color(c.r * PixelStamp.LIFT, c.g * PixelStamp.LIFT, c.b * PixelStamp.LIFT, c.a))
 			3:
 				# Leaves tumble through three shapes, with a darker vein.
-				var vein := c.darkened(0.35)
-				match int(fposmod(_time * 3.0 + _phase[i] * 2.0, 3.0)):
-					0:
-						draw_rect(Rect2(p, Vector2(6, 4)), c)
-						draw_rect(Rect2(p + Vector2(0, 2), Vector2(4, 2)), vein)
-					1:
-						draw_rect(Rect2(p, Vector2(4, 4)), c)
-						draw_rect(Rect2(p + Vector2(2, 2), Vector2(2, 2)), vein)
-					_:
-						draw_rect(Rect2(p, Vector2(2, 6)), c)
-						draw_rect(Rect2(p + Vector2(0, 4), Vector2(2, 2)), vein)
+				var leaf: PackedStringArray = LEAVES[int(fposmod(_time * 3.0 + _phase[i] * 2.0, 3.0))]
+				PixelStamp.draw(self, leaf, p, Color(c.r * PixelStamp.LIFT, c.g * PixelStamp.LIFT, c.b * PixelStamp.LIFT, c.a))
 			4:
 				var twinkle := 0.6 + 0.4 * sin(_time * 3.0 + _phase[i] * 5.0)
-				draw_rect(Rect2(p, Vector2(2, 2)), Color(c, c.a * twinkle))
+				PixelStamp.draw(self, FLUFF, p, Color(c, c.a * twinkle))
 			6:
 				# A fleck of sunlight: a pixel that catches the light now and then.
 				var shine := clampf(0.5 + 0.5 * sin(_time * 1.1 + _phase[i] * 4.0), 0.0, 1.0)
-				draw_rect(Rect2(p, Vector2(2, 2)), Color(c, c.a * shine))
+				draw_rect(Rect2(p, Vector2.ONE), Color(c, c.a * shine))
+				if shine > 0.85:
+					PixelStamp.draw(self, FLUFF, p + Vector2(0.5, 0.5), Color(c, c.a * (shine - 0.6)))
 
 	_draw_splashes()
 
@@ -584,22 +654,14 @@ func _draw_splashes() -> void:
 			continue
 		var fx := fposmod(sin(float(j) * 12.9898 + cycle * 78.233) * 43758.5453, 1.0)
 		var fy := fposmod(sin(float(j) * 39.346 + cycle * 11.135) * 24634.6345, 1.0)
-		var wx := floorf(fx * 1024.0) * 2.0
-		var wy := floorf(fy * 1024.0) * 2.0
+		var wx := floorf(fx * 2048.0)
+		var wy := floorf(fy * 2048.0)
 		var p := Vector2(area.position.x + fposmod(wx - area.position.x, area.size.x),
-				area.position.y + fposmod(wy - area.position.y, area.size.y))
-		var a := (1.0 - life / 0.55) * 0.6 * minf(1.0, _rain_share * 1.5)
-		var col := Color(0.88, 0.94, 1.0, a)
-		if life < 0.18:
-			draw_rect(Rect2(p + Vector2(-1, 0), Vector2(2, 2)), col)
-		elif life < 0.36:
-			draw_rect(Rect2(p + Vector2(-4, 0), Vector2(2, 2)), col)
-			draw_rect(Rect2(p + Vector2(2, 0), Vector2(2, 2)), col)
-			draw_rect(Rect2(p + Vector2(-1, -2), Vector2(2, 2)), col)
-		else:
-			draw_rect(Rect2(p + Vector2(-6, 0), Vector2(2, 2)), Color(col, col.a * 0.7))
-			draw_rect(Rect2(p + Vector2(4, 0), Vector2(2, 2)), Color(col, col.a * 0.7))
-			draw_rect(Rect2(p + Vector2(-3, -2), Vector2(6, 2)), Color(col, col.a * 0.6))
+				area.position.y + fposmod(wy - area.position.y, area.size.y)).floor()
+		var a := (1.0 - life / 0.55) * 0.75 * minf(1.0, _rain_share * 1.5)
+		var col := Color(0.9, 0.95, 1.0, a)
+		var ring: PackedStringArray = SPLASH_HIT if life < 0.18 else (SPLASH_RING if life < 0.36 else SPLASH_WIDE)
+		PixelStamp.draw(self, ring, p, col)
 
 
 func _draw_fireflies() -> void:
@@ -611,14 +673,8 @@ func _draw_fireflies() -> void:
 		if blink <= 0.0:
 			continue
 		var p := _pos[i].floor()
-		_fireflies.draw_rect(Rect2(p, Vector2(2, 2)), Color(0.95, 1.0, 0.52, blink))
-		var halo := Color(0.68, 0.82, 0.16, blink * 0.44)
-		_fireflies.draw_rect(Rect2(p + Vector2(-2, 0), Vector2(6, 2)), halo)
-		_fireflies.draw_rect(Rect2(p + Vector2(0, -2), Vector2(2, 6)), halo)
-		# A faint golden outer glow on the corners, so the glow is round, not a plus.
-		var corner := Color(0.62, 0.72, 0.12, blink * 0.18)
-		for d in [Vector2(-2, -2), Vector2(2, -2), Vector2(-2, 2), Vector2(2, 2)]:
-			_fireflies.draw_rect(Rect2(p + d, Vector2(2, 2)), corner)
+		PixelStamp.draw(_fireflies, FIREFLY_HALO, p + Vector2(0.5, 0.5), Color(0.68, 0.82, 0.16, blink * 0.5))
+		_fireflies.draw_rect(Rect2(p, Vector2.ONE), Color(0.95, 1.0, 0.52, blink))
 
 
 func _check_crowns() -> void:

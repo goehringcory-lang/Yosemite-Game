@@ -40,7 +40,7 @@ float cloud(vec2 p, vec2 reach, float lean) {
 }
 
 void fragment() {
-	vec2 p = floor(at);
+	vec2 p = floor(at * 2.0) * 0.5;
 	vec2 reach = vec2(textureSize(TEXTURE, 0)) * 0.5 * GROW * vec2(0.48, 0.95) * mix(0.55, 1.0, flow);
 	float lean = 5.0 + wind_strength * 14.0;
 	float d = cloud(p, reach, lean);

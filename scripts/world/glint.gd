@@ -42,13 +42,14 @@ func _draw() -> void:
 	var reach := roundf(sin(t * PI) * 3.0)
 	var core := Color(1.0, 0.99, 0.92, 0.95)
 	var gold := Color(1.0, 0.88, 0.54, 0.72)
-	draw_rect(Rect2(-1, -1, 2, 2), core)
+	draw_rect(Rect2(0, 0, 1, 1), core)
 	if reach >= 1.0:
-		draw_rect(Rect2(-1, -1 - reach, 2, reach), gold)
-		draw_rect(Rect2(-1, 1, 2, reach), gold)
-		draw_rect(Rect2(-1 - reach, -1, reach, 2), gold)
-		draw_rect(Rect2(1, -1, reach, 2), gold)
+		# four fine rays, fading to their tips
+		for k in range(1, int(reach) + 2):
+			var ray := Color(gold, gold.a * (1.0 - float(k - 1) / (reach + 1.0)))
+			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				draw_rect(Rect2(d * k, Vector2.ONE), ray)
 	if reach >= 2.0:
 		var halo := Color(1.0, 0.92, 0.62, 0.45)
-		for d in [Vector2(-2, -2), Vector2(1, -2), Vector2(-2, 1), Vector2(1, 1)]:
-			draw_rect(Rect2(d, Vector2(1, 1)), halo)
+		for d: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			draw_rect(Rect2(d, Vector2.ONE), halo)

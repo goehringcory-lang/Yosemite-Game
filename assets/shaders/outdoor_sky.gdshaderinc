@@ -30,7 +30,7 @@ float sky_vnoise(vec2 p) {
 }
 
 float sky_bayer4(vec2 p) {
-	ivec2 i = ivec2(mod(p, 4.0));
+	ivec2 i = ivec2(mod(p * 2.0, 4.0));
 	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 	return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0;
 }
@@ -68,14 +68,18 @@ vec3 sky_stars(vec3 c, vec2 p, float down) {
 	}
 	vec2 cell = floor(p / 7.0);
 	float h = sky_hash(cell + 17.0);
-	vec2 at = floor(vec2(sky_hash(cell + 3.1), sky_hash(cell + 8.7)) * 7.0);
-	if (h >= 0.42 * sky_look.x || at != p - cell * 7.0) {
+	vec2 at = floor(vec2(sky_hash(cell + 3.1), sky_hash(cell + 8.7)) * 12.0 + 1.0) * 0.5;
+	float mag = sky_hash(cell + 41.0);
+	// one pixel, and the brightest with four fainter ones about it
+	vec2 off = abs(p - cell * 7.0 - at);
+	float arm = mag > 0.82 && off.x + off.y == 0.5 ? 0.4 : 0.0;
+	float lit = off == vec2(0.0) ? 1.0 : arm;
+	if (h >= 0.42 * sky_look.x || lit == 0.0) {
 		return c;
 	}
-	float mag = sky_hash(cell + 41.0);
 	float twinkle = 0.75 + 0.25 * sin(sky_look.w * (1.0 + mag * 2.0) + h * 90.0);
 	vec3 star = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.92, 0.78), step(0.72, sky_hash(cell + 5.0)));
-	return mix(c, star, (0.28 + 0.62 * mag * mag) * twinkle * (1.0 - 0.6 * down) * sky_look.x);
+	return mix(c, star, (0.4 + 0.6 * mag * mag) * lit * twinkle * (1.0 - 0.6 * down) * sky_look.x);
 }
 
 // A storm's lid of cloud over [c], its folds a shade apart.

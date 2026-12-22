@@ -213,20 +213,22 @@ const float WA_RICH = 1.8;
 const float WA_LIFT = 1.08;
 
 bool wa_land(sampler2D tex, vec2 ap, vec2 tp) {
-	vec2 uv = (ap * 2.0 + 1.0) * tp;
+	vec2 uv = (ap * 2.0 + 0.5) * tp;
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return false;
 	vec4 g = texture(tex, uv);
 	return g.a > 0.5 && waterness(g.rgb) < 0.5;
 }
 
 vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
-	vec2 ap = floor(uv / tp * 0.5);
+	vec2 ap = floor(uv / tp) * 0.5;
 	vec3 sum = here * 4.0;
 	float n = 4.0;
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
 			if (x == 0 && y == 0) continue;
-			vec2 q = (ap + vec2(float(x), float(y))) * 2.0 + 1.0;
+			// neighbours a pixel off, weighted 1-2-1 each way: a one pixel
+			// checker in the paint cancels exactly
+			vec2 q = ap * 2.0 + vec2(float(x), float(y)) + 0.5;
 			vec2 quv = q * tp;
 			if (quv.x < 0.0 || quv.y < 0.0 || quv.x > 1.0 || quv.y > 1.0) continue;
 			vec4 g = texture(tex, quv);
@@ -325,7 +327,7 @@ bool seam_keeps(vec2 tpx) {
 	float f = (across - seam_band.x) / (seam_band.y - seam_band.x);
 	if (f >= 1.0) return true;
 	if (f < 0.0) return false;
-	vec2 ap = floor((tpx - seam_origin) * 0.5);
+	vec2 ap = floor(tpx - seam_origin) * 0.5;
 	float t = clamp(vnoise(ap / 5.0) * 0.65 + hash(ap) * 0.35, 0.0, 0.999);
 	return (seam_flip ? 1.0 - t : t) < f;
 }
@@ -340,7 +342,7 @@ bool edges_keep(vec2 tpx) {
 		float f = (across - e.x) / (e.y - e.x);
 		if (f >= 1.0) continue;
 		if (f < 0.0) return false;
-		vec2 ap = floor(tpx * 0.5);
+		vec2 ap = floor(tpx) * 0.5;
 		float t = clamp(vnoise(ap / 5.0) * 0.65 + hash(ap) * 0.35, 0.0, 0.999);
 		if (t >= f) return false;
 	}
@@ -375,7 +377,7 @@ void fragment() {
 					depth += waterness(texture(TEXTURE, at).rgb) > 0.5 ? 1.0 / 24.0 : 0.0;
 				}
 			}
-			vec2 ap = floor(tpx * 0.5);
+			vec2 ap = floor(tpx) * 0.5;
 			float wobble = vnoise(ap / 6.0) * 0.16 - 0.08;
 			// open water all round reads about 1, the shallows by the shore about
 			// a half; and the drying fades out toward the area's edges, so a
@@ -408,7 +410,7 @@ void fragment() {
 	} else if (water_art && waterness(c.rgb) > 0.5) {
 		c.rgb = water_art_color(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
 		if (basin.z > 0.0) {
-			vec2 point = floor(UV / TEXTURE_PIXEL_SIZE * 0.5) * 2.0 + 1.0;
+			vec2 point = floor(UV / TEXTURE_PIXEL_SIZE) + 0.5;
 			c.rgb = reflected_wall(c.rgb, point, basin, TIME);
 			if (second_basin.z > 0.0) {
 				c.rgb = reflected_wall(c.rgb, point, second_basin, TIME);
@@ -431,7 +433,7 @@ void fragment() {
 		// in whole art pixels of the world, so the band is the same one on
 		// both sides of a seam; the blades that turn are short streaks lying
 		// along the wind, more of them the harder it blows
-		vec2 wp = floor(world_px * 0.5);
+		vec2 wp = floor(world_px) * 0.5;
 		float gust = wind_gust(wp * 2.0, TIME) * min(wind_strength, 1.5);
 		float blade = hash(vec2(floor((wp.x + mod(wp.y, 2.0)) / 3.0), wp.y));
 		float turned = step(1.0 - gust * 0.38, blade);
@@ -442,8 +444,8 @@ void fragment() {
 	float snow_px = snow_here(world_px);
 	bool has_px = frost > 0.0 || snow_px > 0.0 || flower_fill.a > 0.0;
 	if (has_px) {
-		// the art is drawn at 2x, so work in 2x2 blocks of texture pixels
-		px = floor(floor(UV / TEXTURE_PIXEL_SIZE) * 0.5);
+		// sized in units of two pixels, cut a pixel at a time
+		px = floor(UV / TEXTURE_PIXEL_SIZE) * 0.5;
 	}
 	if (frost > 0.0) {
 		// frost: small clumps of whitened pixels, mostly on grass, hardly on paving
@@ -531,7 +533,7 @@ void fragment() {
 	// A ripple in the air above hot exposed stone. Refract just the
 	// painted ground so hikers, labels and water stay perfectly stable.
 	if (heat > 0.01 && snow_px < 0.01 && sat < 0.24 && water < 0.1 && grass < 0.1 && lum > 0.45) {
-		vec2 rock = floor(world_px * 0.5);
+		vec2 rock = floor(world_px) * 0.5;
 		float wave = sin(rock.y * 0.42 + TIME * 2.1 + sin(rock.x * 0.11 + TIME));
 		vec2 offset = vec2(sign(wave), 0.0) * TEXTURE_PIXEL_SIZE * 2.0;
 		vec4 nearby = texture(TEXTURE, UV + offset);
@@ -549,7 +551,7 @@ void fragment() {
 		// line up across a seam), on bare, not-too-vivid ground, more of them
 		// the wetter it is; a darker rim of mud round each, and the top row
 		// of a pool catches the sky (that bright edge is what reads as water)
-		vec2 wpx = floor(world_px * 0.5);
+		vec2 wpx = floor(world_px) * 0.5;
 		float pd = vnoise(wpx * vec2(1.0, 1.5) / 12.0) * 0.97 + vnoise(wpx / 4.0) * 0.03;
 		float level = 0.88 - 0.1 * wet_here;
 		// Smooth wet granite catches the sky in broken horizontal
@@ -574,7 +576,7 @@ void fragment() {
 				float t = fract(TIME * 1.6 + ph);
 				vec2 drop = cell * 8.0 + 3.0 + floor(vec2(hash(cell + cycle), hash(cell + cycle + 9.0)) * 2.0);
 				float d = length(wpx - drop);
-				if (hash(cell + cycle * 1.37) < 0.35 + 0.5 * rain && abs(d - t * 2.5) < 0.55 && t < 0.85) {
+				if (hash(cell + cycle * 1.37) < 0.35 + 0.5 * rain && abs(d - t * 2.5) < 0.3 && t < 0.85) {
 					rgb = mix(rgb, puddle_sky * 1.15, 0.6 * (1.0 - t));
 				}
 			}
@@ -583,7 +585,7 @@ void fragment() {
 			rgb *= 0.85;
 		}
 		if (rain > 0.0 && water > 0.5) {
-			vec2 wpx = floor(world_px * 0.5);
+			vec2 wpx = floor(world_px) * 0.5;
 			vec2 cell = floor(wpx / 8.0);
 			float ph = hash(cell + 5.7);
 			float cycle = floor(TIME * 1.3 + ph);
@@ -591,7 +593,7 @@ void fragment() {
 			vec2 drop = cell * 8.0 + 3.0 + floor(vec2(hash(cell + cycle), hash(cell + cycle + 4.0)) * 2.0);
 			float r = t * 2.5;
 			float d = length(wpx - drop);
-			if (hash(cell + cycle * 1.71) < 0.25 + 0.45 * rain && abs(d - r) < 0.55 && t < 0.85) {
+			if (hash(cell + cycle * 1.71) < 0.25 + 0.45 * rain && abs(d - r) < 0.3 && t < 0.85) {
 				rgb += vec3(0.09, 0.11, 0.12) * (1.0 - t);
 			}
 		}
@@ -599,7 +601,7 @@ void fragment() {
 	if (water_shimmer > 0.0 && water > 0.5 && sun_light.r > 0.0) {
 		// Crossing ripples focus the light into thin, wandering lines on
 		// the pale stones. In the dark channel only surface reflections show.
-		vec2 ap = floor(world_px * 0.5);
+		vec2 ap = floor(world_px) * 0.5;
 		float swell = sin(ap.x * 0.057 + ap.y * 0.073 + TIME * 0.48);
 		float a = sin(ap.x * 0.17 + ap.y * 0.12 + swell * 2.3 - TIME * 0.85);
 		float b = sin(ap.y * 0.32 - ap.x * 0.09 + swell * 1.7 + TIME * 0.63);

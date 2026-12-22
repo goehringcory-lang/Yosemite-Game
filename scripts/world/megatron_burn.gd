@@ -219,7 +219,7 @@ func _draw_embers(clock: float) -> void:
 	# grey ash rising off it
 	for k in 4:
 		var y := -14.0 - k * 6.0 - fmod(clock * 12.0, 6.0)
-		draw_rect(Rect2(Vector2(roundf(sin(clock * 2.0 + k) * 6.0) - 4.0 + k * 3.0, y), Vector2(2, 2)), Color(ASH_LIGHT.r, ASH_LIGHT.g, ASH_LIGHT.b, 0.7 - k * 0.15))
+		PixelStamp.draw(self, [" + ", "+#.", " . "], Vector2(roundf(sin(clock * 2.0 + k) * 6.0) - 4.0 + k * 3.0, y), Color(ASH_LIGHT.r, ASH_LIGHT.g, ASH_LIGHT.b, 0.7 - k * 0.15))
 
 
 ## A fire of [param tongues] tongues, [param size] across and high, standing on [param base].

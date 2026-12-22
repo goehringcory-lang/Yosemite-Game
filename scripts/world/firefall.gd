@@ -113,7 +113,7 @@ func _draw() -> void:
 		var color: Color = PALETTE[base].lerp(PALETTE[base + 1], scaled - base)
 		color.a = (1.0 - smoothstep(0.55, 1.0, t)) * minf(ember.y / 6.0, 1.0)
 		var pos := _ribbon_at(ember.y) + Vector2(ember.x, 0.0)
-		draw_rect(Rect2(Vector2(roundf(pos.x), roundf(pos.y)), Vector2(2, 4 if ember.tall else 2)), color)
+		draw_rect(Rect2(Vector2(roundf(pos.x), roundf(pos.y)), Vector2(1, 4 if ember.tall else 2)), color)
 
 
 ## The ribbon sways a pixel or two as it falls.
