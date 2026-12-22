@@ -178,10 +178,13 @@ const BINDINGS := [
 	{"id": "logbook", "name": "Logbook", "actions": ["logbook"], "key": KEY_L, "pad": "Y, then RB"},
 	{"id": "camera", "name": "Camera", "actions": ["camera"], "key": KEY_F, "pad": "RB"},
 	{"id": "laser", "name": "Laser pointer", "actions": ["laser"], "key": KEY_K, "pad": "LT"},
-	{"id": "climb_swap", "name": "Swap hand", "actions": ["climb_swap"], "key": KEY_Z, "pad": "LB"},
-	{"id": "climb_rope", "name": "Clip rope", "actions": ["climb_rope"], "key": KEY_R, "pad": "RB"},
-	{"id": "climb_rack", "name": "Open rack", "actions": ["climb_rack"], "key": KEY_T, "pad": "Back"},
-	{"id": "climb_rest", "name": "Shake out", "actions": ["climb_rest"], "key": KEY_V, "pad": "Y"},
+	{"id": "climb_rope", "name": "Camera lens", "actions": ["climb_rope"], "key": KEY_R, "pad": "LB"},
+	{"id": "climb_rack", "name": "Camera film", "actions": ["climb_rack"], "key": KEY_T, "pad": "X"},
+	# Only the switched-off climbing rebuild (ClimbV2) reads these two; it also
+	# clips the rope and opens the rack with the two above. Keep them last: the
+	# Controls page stops before them (page_bindings).
+	{"id": "climb_swap", "name": "Swap hand", "actions": ["climb_swap"], "key": KEY_Z, "pad": "LB", "v2": true},
+	{"id": "climb_rest", "name": "Shake out", "actions": ["climb_rest"], "key": KEY_V, "pad": "Y", "v2": true},
 ]
 ## Keys the menus need, so they can't be given to anything else, and the
 ## second keys Use and Talk always keep (C and X: given to something else,
@@ -639,6 +642,15 @@ static func apply(window: Window) -> void:
 
 
 # ---------------------------------------------------------------- keys
+
+
+## How many of BINDINGS the Controls page lists: all of them, less the keys
+## at the end that only the climbing rebuild uses while it's switched off.
+static func page_bindings() -> int:
+	var count := BINDINGS.size()
+	while not ClimbV2.enabled() and BINDINGS[count - 1].get("v2", false):
+		count -= 1
+	return count
 
 
 ## The binding (from BINDINGS) with id [param id], or {}.

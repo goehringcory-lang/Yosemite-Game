@@ -76,8 +76,11 @@ func new_director(seed := 7, pitches := 2) -> ClimbDirector:
 func test_flag() -> void:
 	ClimbV2.force = null
 	OS.set_environment("VALLEY_CLIMB_V2", "")
-	check(ClimbV2.enabled_for("swan_slab") and ClimbV2.enabled(), "v2 is on by default (project setting valley/climb_v2)")
-	check(ClimbStart.uses_v2(fixture_route()), "ClimbStart uses v2 by default for roped routes")
+	check(not ClimbV2.enabled(), "v2 is off by default (no project setting valley/climb_v2)")
+	for file in DirAccess.get_files_at("res://data/routes"):
+		if file.ends_with(".tres"):
+			var r: RouteData = load("res://data/routes/" + file)
+			check(not ClimbStart.uses_v2(r), "%s climbs on the original screen" % r.id)
 	OS.set_environment("VALLEY_CLIMB_V2", "0")
 	check(not ClimbV2.enabled_for("swan_slab") and not ClimbV2.enabled(), "VALLEY_CLIMB_V2=0 turns v2 off")
 	OS.set_environment("VALLEY_CLIMB_V2", "swan_slab, nutcracker")

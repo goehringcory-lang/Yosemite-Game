@@ -1,9 +1,9 @@
 class_name ClimbCheckHud
 extends RefCounted
-## The panels for the climbing screen's longer skill checks (ClimbCheck): the
-## King Swing's arc, the piton's hammer and depth, the haul line with the bag
-## coming up it, and the layback's tension. They sit where the crux meter
-## does and are drawn in the same wood and parchment (ClimbHud, ClimbUi).
+## The panels for the climbing screen's work with gear (ClimbCheck): picking
+## and seating a piece, the piton's hammer and depth, and the haul line with
+## the bag coming up it, in the screen's wood and parchment (ClimbHud,
+## ClimbUi). The moves themselves play on the wall (ClimbCruxStage).
 
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const SCREEN := Vector2(480, 270)
@@ -22,33 +22,21 @@ static func title(kind: String, name: String) -> String:
 			return "HAUL THE BAG"
 		"place":
 			return "PLACE GEAR"
-		"clip":
-			return "CLIP THE BOLT"
-		"booty":
-			return "BOOTY: " + name.to_upper()
 	return "CRUX: " + name.to_upper()
 
 
 ## Draws the panel for [param check], the rules of a [param kind] check.
 static func draw(ci: CanvasItem, kind: String, name: String, check: ClimbCheck) -> void:
-	var r := Rect2(SCREEN.x * 0.5 - 110, 54 if kind in ["swing", "place"] else 60, 220, 84 if kind == "swing" else (100 if kind == "place" else 72))
+	var r := Rect2(SCREEN.x * 0.5 - 110, 54 if kind == "place" else 60, 220, 100 if kind == "place" else 72)
 	UI.panel(ci, r)
 	UI.ink(ci, Vector2(r.position.x + 110, r.position.y + 17), title(kind, name), UI.WARN_DARK, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
 	match kind:
-		"swing":
-			_swing(ci, r, check as SwingCheck)
 		"nail":
 			_nail(ci, r, check as NailCheck)
 		"haul":
 			_haul(ci, r, check as HaulCheck)
-		"layback":
-			_layback(ci, r, check as LaybackCheck)
 		"place":
 			_place(ci, r, check as PlaceCheck)
-		"clip":
-			_clip(ci, r, check as ClipCheck)
-		"booty":
-			_booty(ci, r, check as BootyCheck)
 	_time_bar(ci, r, check)
 
 
@@ -85,46 +73,6 @@ static func _green(ci: CanvasItem, bar: Rect2, from: float, to: float, perfect :
 		var p := Rect2(bar.position.x + bar.size.x * (mid - w / 2.0), bar.position.y, bar.size.x * w, bar.size.y)
 		ci.draw_rect(p, UI.GOOD)
 		ci.draw_rect(Rect2(p.position.x, p.position.y, p.size.x, 2), UI.GOOD.lightened(0.4))
-
-
-## Points along a swing's arc, [param a0] to [param a1] radians out from
-## hanging straight down (right is positive).
-static func _arc(pivot: Vector2, radius: float, a0: float, a1: float, n := 16) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in n + 1:
-		var a := lerpf(a0, a1, i / float(n))
-		pts.append(pivot + radius * Vector2(sin(a), cos(a)))
-	return pts
-
-
-static func _swing(ci: CanvasItem, r: Rect2, s: SwingCheck) -> void:
-	var pivot := Vector2(r.position.x + 62, r.position.y + 24)
-	var radius := 36.0
-	# The whole arc, faint, with the corner at each end.
-	ci.draw_polyline(_arc(pivot, radius, -SwingCheck.SLAM, SwingCheck.SLAM, 28), TRACK, 3.0)
-	for side in [-1.0, 1.0]:
-		var c: Vector2 = pivot + radius * Vector2(sin(side * SwingCheck.SLAM), cos(side * SwingCheck.SLAM))
-		ci.draw_rect(Rect2(c - Vector2(2, 4), Vector2(4, 8)), UI.WARN)
-	# The crack's green, and its middle.
-	ci.draw_polyline(_arc(pivot, radius, s.green_from(), s.green_to(), 6), UI.GOOD_DARK, 5.0)
-	var half := s.window / 2.0 * ClimbCheck.PERFECT_SHARE
-	ci.draw_polyline(_arc(pivot, radius, SwingCheck.TARGET - half, SwingCheck.TARGET + half, 3), UI.GOOD, 5.0)
-	var crack := pivot + (radius + 6) * Vector2(sin(SwingCheck.TARGET), cos(SwingCheck.TARGET))
-	ci.draw_line(crack + Vector2(0, -6), crack + Vector2(1, 6), UI.WOOD_DARK, 2.0)
-	# How far this swing will carry you, if you stop running now.
-	var reach := minf(s.amplitude(), SwingCheck.SLAM)
-	var tick := pivot + (radius + 4) * Vector2(sin(reach), cos(reach))
-	ci.draw_circle(tick, 1.5, UI.INK_SOFT)
-	# You, on the rope.
-	var you := pivot + radius * Vector2(sin(s.angle), cos(s.angle))
-	ci.draw_line(pivot, you, UI.INK_SOFT, 1.0)
-	ci.draw_circle(pivot, 2.0, STEEL)
-	ci.draw_circle(you, 4.0, UI.WOOD_DARK)
-	ci.draw_circle(you, 3.0, UI.CREAM)
-	var x := r.position.x + 158
-	UI.ink(ci, Vector2(x, r.position.y + 34), "Run with the swing", UI.INK_SOFT, 10, -1.0, HORIZONTAL_ALIGNMENT_CENTER)
-	UI.keys(ci, Vector2(x, r.position.y + 50), "[%s]" % UI.button(ci, "Arrows", "Stick"), UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
-	UI.keys(ci, Vector2(x, r.position.y + 68), "[%s] Grab" % UI.button(ci, "Space", "X"), UI.GOOD_DARK if s.angle >= s.green_from() and s.angle <= s.green_to() else UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 static func _nail(ci: CanvasItem, r: Rect2, n: NailCheck) -> void:
@@ -182,28 +130,6 @@ static func _haul(ci: CanvasItem, r: Rect2, h: HaulCheck) -> void:
 	UI.keys(ci, Vector2(r.position.x + 124, r.position.y + 58), prompt, UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-static func _layback(ci: CanvasItem, r: Rect2, l: LaybackCheck) -> void:
-	# The tension in your arms, and the green where a step holds.
-	var bar := Rect2(r.position.x + 16, r.position.y + 26, 188, 10)
-	_track(ci, bar)
-	_green(ci, bar, l.band_from(), l.band_to(), false)
-	ci.draw_rect(Rect2(bar.position.x + bar.size.x * l.band_to(), bar.position.y, bar.size.x * (1.0 - l.band_to()), bar.size.y), Color(UI.WARN, 0.4))
-	ci.draw_rect(Rect2(bar.position.x, bar.position.y + 3, bar.size.x * l.tension, bar.size.y - 6), Color(UI.GOLD, 0.85))
-	_marker(ci, bar, l.tension)
-	# The strain of over-gripping, and the steps up the flake.
-	var strain := Rect2(r.position.x + 16, r.position.y + 40, 120, 3)
-	_track(ci, strain)
-	ci.draw_rect(Rect2(strain.position.x, strain.position.y, strain.size.x * clampf(l.strain, 0.0, 1.0), strain.size.y), UI.WARN)
-	for i in LaybackCheck.NEED:
-		var pip := Rect2(r.position.x + 146 + i * 10, r.position.y + 39, 8, 5)
-		ci.draw_rect(pip.grow(1), UI.WOOD_DARK)
-		ci.draw_rect(pip, UI.GOOD if i < l.steps else TRACK)
-	var prompt := "Hold [%s] to pull   [%s] Step in the green" % [UI.button(ci, "Space", "X"), UI.button(ci, "Up", "Stick up")]
-	if Settings.hold_taps:
-		prompt = "Hold [%s] to pull, hold [%s] to step" % [UI.button(ci, "Space", "X"), UI.button(ci, "Up", "Stick up")]
-	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 58), prompt, UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
-
-
 ## Placing a piece (PlaceCheck): your rack along the top, the crack's width,
 ## and the trigger bar with its green for the piece you've picked.
 static func _place(ci: CanvasItem, r: Rect2, c: PlaceCheck) -> void:
@@ -258,32 +184,3 @@ static func _place(ci: CanvasItem, r: Rect2, c: PlaceCheck) -> void:
 	elif piece.get("kind", "") == "sling":
 		prompt = "[%s] Pick   [%s] Sling it" % [UI.button(ci, "Left/Right", "Stick"), UI.button(ci, "Space", "X")]
 	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 88), prompt, UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
-
-
-## Clipping from a bad hold (ClipCheck): the bight of rope coming up to the
-## draw's gate.
-static func _clip(ci: CanvasItem, r: Rect2, c: ClipCheck) -> void:
-	var bar := Rect2(r.position.x + 16, r.position.y + 32, 188, 10)
-	_track(ci, bar)
-	_green(ci, bar, ClipCheck.CENTER - c.window / 2.0, ClipCheck.CENTER + c.window / 2.0)
-	# The rope's bight, and the draw at the gate.
-	var mx := bar.position.x + bar.size.x * c.pos
-	ci.draw_rect(Rect2(mx - 2, bar.position.y + 2, 4, bar.size.y - 4), Color("b3362b"))
-	ci.draw_rect(Rect2(mx - 1, bar.position.y + 3, 2, 1), Color("d9772a"))
-	var gate := bar.position.x + bar.size.x * ClipCheck.CENTER
-	ci.draw_rect(Rect2(gate - 1, bar.position.y - 7, 3, 6), STEEL)
-	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 58), "[%s] Clip as the rope reaches the gate" % UI.button(ci, "Space", "X"), UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)
-
-
-## Working booty loose (BootyCheck): the nut tool rocking, the green where a
-## knock tells, and the knocks so far.
-static func _booty(ci: CanvasItem, r: Rect2, c: BootyCheck) -> void:
-	var bar := Rect2(r.position.x + 16, r.position.y + 28, 150, 10)
-	_track(ci, bar)
-	_green(ci, bar, c.center - c.window / 2.0, c.center + c.window / 2.0, false)
-	ci.draw_rect(Rect2(bar.position.x + bar.size.x * c.pos - 1, bar.position.y - 2, 3, bar.size.y + 4), STEEL)
-	for i in BootyCheck.NEED:
-		var pip := Rect2(r.position.x + 174 + i * 10, r.position.y + 30, 8, 6)
-		ci.draw_rect(pip.grow(1), UI.WOOD_DARK)
-		ci.draw_rect(pip, UI.GOOD if i < c.knocks else TRACK)
-	UI.keys(ci, Vector2(r.position.x + 110, r.position.y + 58), "[%s] Knock it loose in the green" % UI.button(ci, "Space", "X"), UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_CENTER)

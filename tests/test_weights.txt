@@ -21,6 +21,7 @@ camera_test,34
 prop_feet_test,32
 interiors_test,32
 eggs_test,31
+climb_live_test,30
 climb_test,30
 wayfinding_test,29
 road_clear_test,29

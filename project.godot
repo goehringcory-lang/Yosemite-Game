@@ -336,7 +336,3 @@ sky_drift={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
-
-[valley]
-
-climb_v2="1"

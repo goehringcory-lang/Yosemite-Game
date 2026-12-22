@@ -4,7 +4,8 @@ extends StaticBody2D
 ## start the climbing minigame.
 
 const MINIGAME := preload("res://scenes/climb/climb_minigame.tscn")
-## The new climbing (scripts/climb/v2), used only where ClimbV2 is switched on.
+## The climbing rebuild (scripts/climb/v2), used only where ClimbV2 is
+## switched on. It is off: every route climbs on MINIGAME.
 const SCREEN_V2 := "res://scenes/climb/climb_screen_v2.tscn"
 
 signal climb_finished(route: RouteData, success: bool)

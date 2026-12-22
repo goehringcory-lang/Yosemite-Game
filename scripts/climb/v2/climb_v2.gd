@@ -3,7 +3,7 @@ extends RefCounted
 ## Climbing v2: the switch that picks it over the old climbing screen, and the
 ## numbers every v2 system shares (scale, body size, rope).
 ##
-## v2 is built beside the old climbing (ClimbState, ClimbMinigame) and only
+## v2 stands beside the original climbing (ClimbState, ClimbMinigame) and only
 ## runs when it is switched on, for all routes or route by route:
 ##   - the environment: VALLEY_CLIMB_V2=1 (every route) or
 ##     VALLEY_CLIMB_V2=swan_slab,nutcracker (those routes);
