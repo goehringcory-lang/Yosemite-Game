@@ -720,10 +720,10 @@ func _refresh_more() -> void:
 	_fade_above.visible = _scroll.scroll_vertical > 0
 	if hidden_below > 1.0:
 		_more.text = "More below   "
-		MenuInput.badge(_more, load("res://assets/ui/next.png"), true)
+		MenuInput.badge(_more, FineArt.tex("res://assets/ui/next.png"), true)
 	elif _scroll.scroll_vertical > 0:
 		_more.text = "More above   "
-		MenuInput.badge(_more, load("res://assets/ui/next.png"), true, true)
+		MenuInput.badge(_more, FineArt.tex("res://assets/ui/next.png"), true, true)
 	else:
 		_more.text = ""
 		MenuInput.badge(_more, null, true)

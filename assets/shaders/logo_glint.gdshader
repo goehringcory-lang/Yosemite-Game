@@ -3,7 +3,7 @@ shader_type canvas_item;
 // the letters, slanted, in whole pixels, brightening only the cream fill
 // (the outline, the gold shade and the emblem stay as drawn).
 
-uniform vec2 logo_size = vec2(117.0, 84.0);
+uniform vec2 logo_size = vec2(234.0, 168.0);
 // Seconds between sweeps, and how long one takes to cross.
 uniform float every = 9.0;
 uniform float sweep = 0.9;
@@ -18,9 +18,9 @@ void fragment() {
 	float t = mod(clock, every) / sweep;
 	if (t < 1.0 && distance(c.rgb, key) < 0.03) {
 		// the band's left edge, moving from before the logo to past it
-		float edge = mix(-logo_size.y - 4.0, logo_size.x + 4.0, t);
+		float edge = mix(-logo_size.y - 8.0, logo_size.x + 8.0, t);
 		float d = px.x + px.y * 0.6 - edge;
-		if (d >= 0.0 && d < 3.0) {
+		if (d >= 0.0 && d < 6.0) {
 			c.rgb = glint;
 		}
 	}

@@ -48,6 +48,8 @@ MAP_W, MAP_H = 200, 256
 # to fill the 480x270 screen around the whole park at 1x.
 PRINT_PAD = (216, 24)
 ZOOMS = (1, 2, 3, 4)
+# screen pixels per menu pixel (UiScale.FACTOR): what zoom z is painted at is z * FINE
+FINE = 2
 
 
 def palette() -> dict[str, tuple[int, int, int]]:
@@ -82,7 +84,7 @@ def _fetch(key: tuple[int, int]) -> np.ndarray:
     path = os.path.join(CACHE, "%d_%d_%d.png" % (TILE_ZOOM, x, y))
     if not os.path.exists(path):
         os.makedirs(CACHE, exist_ok=True)
-        subprocess.run(["curl", "-fsSL", "--retry", "4", "-o", path + ".part", URL % (TILE_ZOOM, x, y)], check=True)
+        subprocess.run(["curl", "-fsSL", "--retry", "4", "--retry-all-errors", "-o", path + ".part", URL % (TILE_ZOOM, x, y)], check=True)
         os.replace(path + ".part", path)
     a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     return a[..., 0] * 256.0 + a[..., 1] + a[..., 2] / 256.0 - 32768.0
@@ -236,12 +238,17 @@ def blur(z: np.ndarray, scale: int) -> np.ndarray:
     return out
 
 
+# assets/map/park_map.png's own two dark greens
+PARK_LINE = [(29, 63, 43), (44, 92, 55)]
+
+
 def park_inside(scale: int, pad: tuple[int, int]) -> np.ndarray:
     """Inside the park line, from the park map's own picture
-    (assets/map/park_map.png), whose line is dotted in "pine 2": the dots are
-    joined up, the outside flooded in from the corner, and the rest is the park."""
+    (assets/map/park_map.png), whose line is dotted in the dark greens it was
+    painted with (kept here as numbers: the palette has moved since, and the
+    picture stays): the dots are joined up, the outside flooded in from the corner, and the rest is the park."""
     src = np.asarray(Image.open(os.path.join(ROOT, "assets", "map", "park_map.png")).convert("RGB")).astype(int)
-    dots = (src == P["pine 2"]).all(-1)
+    dots = (src == PARK_LINE[0]).all(-1) | (src == PARK_LINE[1]).all(-1)
     big = np.zeros((MAP_H + 2 * pad[1], MAP_W + 2 * pad[0]), dtype=bool)
     big[pad[1]:pad[1] + MAP_H, pad[0]:pad[0] + MAP_W] = dots
     wall = thick(big, 4)
@@ -273,7 +280,8 @@ def ramp(t: np.ndarray, names: list[str]) -> np.ndarray:
     lo = np.floor(pos).astype(int)
     frac = pos - lo
     th = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
-    pick = np.clip(lo + (frac > th), 0, len(names) - 1)
+    # flat tones, dithered only in a narrow seam between two of them
+    pick = np.clip(lo + (frac > 0.5 + (th - 0.5) * 0.3), 0, len(names) - 1)
     return cols[pick]
 
 
@@ -306,7 +314,7 @@ def road_mask(scale: int, pad: tuple[int, int], shape: tuple[int, int]) -> np.nd
             y = ((NORTH - lat) / (NORTH - SOUTH) * MAP_H + pad[1]) * scale
             pts.append((x, y))
         if len(pts) > 1:
-            draw.line(pts, fill=255, width=1)
+            draw.line(pts, fill=255, width=2 if scale >= 4 else 1)
     return np.asarray(im) > 0
 
 
@@ -317,6 +325,41 @@ def rivers(acc: np.ndarray, scale: int) -> tuple[np.ndarray, np.ndarray]:
     creek = km2 > 40.0
     river = km2 > 150.0
     return creek, river
+
+
+def contours(z: np.ndarray, step: float, scale: int) -> np.ndarray:
+    """One-pixel contour lines every [step] metres of the softened ground."""
+    band = np.floor(blur(z, max(1, scale // 3)) / step)
+    edge = (band != np.roll(band, 1, 0)) | (band != np.roll(band, 1, 1))
+    edge[0, :] = False
+    edge[:, 0] = False
+    return edge
+
+
+def woods(mask: np.ndarray, out: np.ndarray, scale: int, seed: int) -> None:
+    """Little conifers stamped on the forest, as a painted map draws it: a lit
+    crown, its shaded side and the shadow it throws. Only where a whole tree
+    fits inside [mask]."""
+    if scale < 4:
+        return
+    rng = np.random.default_rng(seed)
+    tree = ["..L..", ".LMD.", ".LMD.", "LLMDD", "..T.."]
+    if scale < 6:
+        tree = [".L.", "LMD", ".T."]
+    hgt, wid = len(tree), len(tree[0])
+    colours = {"L": c("pine 4"), "M": c("pine 3"), "D": c("pine 1"), "T": c("bark 1")}
+    step = hgt + 4
+    h, w = mask.shape
+    for gy in range(0, h - hgt, step):
+        for gx in range((gy // step % 2) * (step // 2), w - wid, step):
+            y = gy + int(rng.integers(0, 3))
+            x = gx + int(rng.integers(0, 3))
+            if y + hgt >= h or x + wid >= w or rng.random() > 0.55 or not mask[y:y + hgt, x:x + wid].all():
+                continue
+            for dy, row in enumerate(tree):
+                for dx, ch in enumerate(row):
+                    if ch != ".":
+                        out[y + dy, x + dx] = colours[ch]
 
 
 def paint_terrain(z, shade, slope, lake, creek, river, roads, inside, scale) -> np.ndarray:
@@ -342,6 +385,11 @@ def paint_terrain(z, shade, slope, lake, creek, river, roads, inside, scale) -> 
     # low foothills: dry grass and oak
     low = z < 900
     out[low] = ramp(t, ["bark 2", "tan 2", "tan 3", "meadow 1", "tan 4", "meadow 3"])[low]
+    # contour lines: a step down the ramp on rock, faint in the woods
+    lines = contours(z, 300.0 if scale < 6 else 150.0, scale)
+    out[lines & walls] = c("granite 2")
+    out[lines & ~walls & ~meadow] = c("pine 2")
+    woods(~walls & ~meadow & ~lake & ~thick(creek | roads, 2) & (z >= 900), out, scale, 11)
     # outside the park: the same land, faded
     fade = ramp(0.25 + shade * 0.8, ["tan 2", "tan 3", "granite 4", "tan 4", "granite 5", "granite 6"])
     out[~inside] = fade[~inside]
@@ -349,7 +397,7 @@ def paint_terrain(z, shade, slope, lake, creek, river, roads, inside, scale) -> 
     out[lake] = ramp(0.35 + shade * 0.4, ["merced 3", "merced 3", "merced 4", "merced 4"])[lake]
     # creeks a thin line; the big rivers a band with a dark bank
     out[creek & ~lake] = c("merced 2")
-    rv = thick(river, 1 if scale >= 4 else 0) & ~lake
+    rv = thick(river, 2 if scale >= 6 else (1 if scale >= 4 else 0)) & ~lake
     out[outline(rv) & ~lake & ~rv] = c("merced 1")
     out[rv] = c("merced 3")
     # roads: a pale line on a dark edge
@@ -358,17 +406,19 @@ def paint_terrain(z, shade, slope, lake, creek, river, roads, inside, scale) -> 
     # the park line, dotted
     edge = outline(inside)
     yy, xx = np.mgrid[0:h, 0:w]
-    dots = edge & (((xx + yy) // 2) % 2 == 0)
+    dots = thick(edge, 1 if scale >= 4 else 0) & (((xx + yy) // 4) % 2 == 0)
     out[dots] = c("bark 1")
     return out
 
 
-def paint_print(z, shade, lake, creek, river, roads) -> np.ndarray:
+def paint_print(z, shade, lake, creek, river, roads, scale) -> np.ndarray:
     """The brochure: sepia relief on parchment, faint water and roads."""
     # level ground lands square on one colour (no dither), so flats are calm
     t = shade * (0.6 / FLAT_SHADE)
     out = ramp(t, ["tan 2", "tan 3", "tan 4", "tan 4", "granite 6", "accent 4"])
-    out[river & ~lake] = c("merced 4")
+    # engraved contour lines, the brochure's fine work
+    out[contours(z, 300.0 if scale < 6 else 150.0, scale)] = c("tan 3")
+    out[thick(river, 1 if scale >= 6 else 0) & ~lake] = c("merced 4")
     out[lake] = c("merced 5")
     out[outline(lake)] = c("granite 4")
     out[roads] = c("tan 2")
@@ -382,11 +432,12 @@ def save(a: np.ndarray, name: str) -> None:
 
 
 def main() -> None:
-    for scale in ZOOMS:
+    for zoom in ZOOMS:
+        scale = zoom * FINE
         pad = PRINT_PAD
         lons, lats = grid(scale, pad)
         z = elevation(lons, lats)
-        shade = hillshade(z, scale)
+        shade = hillshade(blur(z, 1) if scale >= 6 else z, scale)
         slope = slope_deg(z, scale)
         lake = lakes(z, scale)
         # rivers from drainage worked out at 2x at least, so 1x isn't all creeks
@@ -397,8 +448,8 @@ def main() -> None:
         px, py = pad[0] * scale, pad[1] * scale
         crop = (slice(py, py + MAP_H * scale), slice(px, px + MAP_W * scale))
         terrain = paint_terrain(z[crop], shade[crop], slope[crop], lake[crop], creek[crop], river[crop], roads[crop], inside[crop], scale)
-        save(terrain, "terrain_%dx.png" % scale)
-        save(paint_print(z, shade, lake, creek, river, roads), "print_%dx.png" % scale)
+        save(terrain, "terrain_%dx.png" % zoom)
+        save(paint_print(z, shade, lake, creek, river, roads, scale), "print_%dx.png" % zoom)
 
 
 if __name__ == "__main__":

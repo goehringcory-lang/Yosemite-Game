@@ -156,7 +156,7 @@ func _build_words() -> void:
 		# the game's own name: the drawn logo, as on the title screen
 		var logo := TextureRect.new()
 		logo.name = "BigTitle"
-		logo.texture = load(TitleScreen.LOGO)
+		logo.texture = FineArt.tex(TitleScreen.LOGO)
 		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		logo.position = Vector2(roundf((SCREEN.x - logo.texture.get_size().x) / 2.0), TOP_BAR + 10)
 		_big = logo

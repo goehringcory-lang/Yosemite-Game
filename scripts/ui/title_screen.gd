@@ -229,13 +229,13 @@ func _build_title() -> void:
 	add_child(_logo)
 	var art := TextureRect.new()
 	art.name = "Logo"
-	art.texture = load(LOGO)
+	art.texture = FineArt.tex(LOGO)
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.position = LOGO_POS
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_logo_glint = ShaderMaterial.new()
 	_logo_glint.shader = preload("res://assets/shaders/logo_glint.gdshader")
-	_logo_glint.set_shader_parameter("logo_size", art.texture.get_size())
+	_logo_glint.set_shader_parameter("logo_size", art.texture.get_size() * UiScale.FACTOR)
 	_logo_glint.set_shader_parameter("clock", -100.0)
 	art.material = _logo_glint
 	_logo.add_child(art)
