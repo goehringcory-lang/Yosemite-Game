@@ -347,6 +347,11 @@ def paint(rel: str) -> np.ndarray:
     if "crow_overhang" not in rel:  # its green streaks are moss, not woods
         conifers(rgb, solid & (kind == FOREST), rng)
     glints(rgb, solid & (kind == WATER), rng)
+    if rel == "curry/curry_wall":  # OutdoorSky knows its sky by these blues
+        blues = np.array(((86, 147, 188), (98, 156, 195), (112, 165, 200), (124, 173, 205), (135, 182, 208)))
+        c = rgb.astype(np.int32)
+        sky = solid & (c[..., 2] > c[..., 0] + 25) & (c[..., 2] > c[..., 1]) & (c[..., 2] > 153)
+        rgb[sky] = blues[np.abs(c[sky][:, None, :] - blues[None]).sum(axis=2).argmin(axis=1)]
     out[..., :3] = rgb
     out[~solid] = 0
     return out
