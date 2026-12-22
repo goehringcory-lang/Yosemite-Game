@@ -20,11 +20,9 @@ func _ready() -> void:
 	var find := Finds.get_find(find_id)
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite"
-	_sprite.texture = Finds.icon_of(find)
-	# Icons are 32 px; on the ground a find is half that, like forage.
-	if _sprite.texture and _sprite.texture.get_width() > 16:
-		_sprite.scale = Vector2.ONE * 16.0 / _sprite.texture.get_width()
-	_sprite.offset = Vector2(0, -12) if _sprite.texture and _sprite.texture.get_width() > 16 else Vector2(0, -6)
+	# The small drawing, at its own size, like forage.
+	_sprite.texture = ItemArt.world(Finds.icon_of(find))
+	_sprite.offset = Vector2(0, -6)
 	# Half hidden: darker, and leaning, as if dropped.
 	_sprite.modulate = Color(0.78, 0.78, 0.8)
 	var shiny := bool(find.get("shiny", false))

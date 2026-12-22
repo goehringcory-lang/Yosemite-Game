@@ -48,6 +48,7 @@ func _add(cat: String, id: String, name: String, tex: Texture2D) -> void:
 		row.missing = true
 		_rows.append(row)
 		return
+	tex = ItemArt.base(tex) # the item's own picture, not its menu drawing
 	var image: Image
 	if tex is AtlasTexture:
 		var atlas := tex as AtlasTexture

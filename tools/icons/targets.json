@@ -1629,7 +1629,6 @@
   ],
   "uses": [
    "item:lost_headlamp",
-   "gear:headlamp",
    "find:mirror_lake_headlamp",
    "find:illilouette_panorama_headlamp",
    "find:gct_headlamp",
@@ -3753,6 +3752,62 @@
   ],
   "uses": [
    "gear:green_laser"
+  ]
+ },
+ {
+  "key": "smoked_trout",
+  "cat": "item",
+  "name": "Smoked Trout",
+  "src": "assets/sprites/gear/smoked_trout.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:smoked_trout"
+  ]
+ },
+ {
+  "key": "headlamp",
+  "cat": "gear",
+  "name": "Trail Headlamp",
+  "src": "assets/sprites/gear/headlamp.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:headlamp"
+  ]
+ },
+ {
+  "key": "hetch_survey_benchmark",
+  "cat": "find",
+  "name": "hetch_survey_benchmark",
+  "src": "assets/sprites/finds/hetch_survey_benchmark.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:hetch_survey_benchmark"
+  ]
+ },
+ {
+  "key": "hetch_dam_raise_rivet",
+  "cat": "find",
+  "name": "hetch_dam_raise_rivet",
+  "src": "assets/sprites/finds/hetch_dam_raise_rivet.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "find:hetch_dam_raise_rivet"
   ]
  }
 ]

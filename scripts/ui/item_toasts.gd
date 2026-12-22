@@ -106,7 +106,7 @@ func _make_card(icon: Texture2D, entry: Dictionary) -> PanelContainer:
 	row.add_theme_constant_override("separation", 4)
 	card.add_child(row)
 	var picture := TextureRect.new()
-	picture.texture = icon
+	picture.texture = ItemArt.row(icon)
 	picture.custom_minimum_size = Vector2(16, 16)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

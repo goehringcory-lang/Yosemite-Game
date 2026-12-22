@@ -1,0 +1,894 @@
+{
+	"res://assets/sprites/backcountry_items.png|0,0": [
+		12,
+		3
+	],
+	"res://assets/sprites/curry/store_foods.png|0,0": [
+		4,
+		6
+	],
+	"res://assets/sprites/curry/store_foods.png|128,0": [
+		8,
+		6
+	],
+	"res://assets/sprites/curry/store_foods.png|160,0": [
+		9,
+		6
+	],
+	"res://assets/sprites/curry/store_foods.png|32,0": [
+		5,
+		6
+	],
+	"res://assets/sprites/curry/store_foods.png|64,0": [
+		6,
+		6
+	],
+	"res://assets/sprites/curry/store_foods.png|96,0": [
+		7,
+		6
+	],
+	"res://assets/sprites/finds/ahwahnee_wedding_ribbon.png|0,0": [
+		1,
+		11
+	],
+	"res://assets/sprites/finds/badger_lift_ticket.png|0,0": [
+		8,
+		11
+	],
+	"res://assets/sprites/finds/crows_book_cover.png|0,0": [
+		12,
+		10
+	],
+	"res://assets/sprites/finds/crows_prayer_flag.png|0,0": [
+		13,
+		10
+	],
+	"res://assets/sprites/finds/dewey_snowshoe_patch.png|0,0": [
+		11,
+		10
+	],
+	"res://assets/sprites/finds/eagle_peak_nut_tool.png|0,0": [
+		13,
+		11
+	],
+	"res://assets/sprites/finds/el_portal_timetable.png|0,0": [
+		4,
+		11
+	],
+	"res://assets/sprites/finds/gaylor_pika_card.png|0,0": [
+		14,
+		11
+	],
+	"res://assets/sprites/finds/happy_isles_ranger_badge.png|0,0": [
+		10,
+		10
+	],
+	"res://assets/sprites/finds/hetch_dam_raise_rivet.png|0,0": [
+		14,
+		13
+	],
+	"res://assets/sprites/finds/hetch_survey_benchmark.png|0,0": [
+		13,
+		13
+	],
+	"res://assets/sprites/finds/housekeeping_iou.png|0,0": [
+		0,
+		11
+	],
+	"res://assets/sprites/finds/illilouette_watercolor.png|0,0": [
+		6,
+		11
+	],
+	"res://assets/sprites/finds/mcgurk_owl_card.png|0,0": [
+		7,
+		11
+	],
+	"res://assets/sprites/finds/mono_trail_bandana.png|0,0": [
+		9,
+		10
+	],
+	"res://assets/sprites/finds/north_dome_lens_cap.png|0,0": [
+		11,
+		11
+	],
+	"res://assets/sprites/finds/old_village_postcard.png|0,0": [
+		14,
+		10
+	],
+	"res://assets/sprites/finds/ostrander_ski_basket.png|0,0": [
+		9,
+		11
+	],
+	"res://assets/sprites/finds/southside_bird_list.png|0,0": [
+		15,
+		10
+	],
+	"res://assets/sprites/finds/stoneman_raft_band.png|0,0": [
+		3,
+		11
+	],
+	"res://assets/sprites/finds/sunrise_cook_card.png|0,0": [
+		10,
+		11
+	],
+	"res://assets/sprites/finds/tenaya_map_scrap.png|0,0": [
+		2,
+		11
+	],
+	"res://assets/sprites/finds/tioga_hitch_sign.png|0,0": [
+		15,
+		11
+	],
+	"res://assets/sprites/finds/union_firefall_postcard.png|0,0": [
+		5,
+		11
+	],
+	"res://assets/sprites/finds/yosemite_creek_drawing.png|0,0": [
+		0,
+		12
+	],
+	"res://assets/sprites/finds/yosemite_point_note.png|0,0": [
+		12,
+		11
+	],
+	"res://assets/sprites/fishing_items.png|0,0": [
+		11,
+		3
+	],
+	"res://assets/sprites/food_items.png|0,0": [
+		14,
+		1
+	],
+	"res://assets/sprites/food_items.png|128,0": [
+		2,
+		2
+	],
+	"res://assets/sprites/food_items.png|160,0": [
+		3,
+		2
+	],
+	"res://assets/sprites/food_items.png|192,0": [
+		4,
+		2
+	],
+	"res://assets/sprites/food_items.png|224,0": [
+		5,
+		2
+	],
+	"res://assets/sprites/food_items.png|256,0": [
+		6,
+		2
+	],
+	"res://assets/sprites/food_items.png|288,0": [
+		7,
+		2
+	],
+	"res://assets/sprites/food_items.png|32,0": [
+		15,
+		1
+	],
+	"res://assets/sprites/food_items.png|320,0": [
+		8,
+		2
+	],
+	"res://assets/sprites/food_items.png|352,0": [
+		10,
+		2
+	],
+	"res://assets/sprites/food_items.png|384,0": [
+		11,
+		2
+	],
+	"res://assets/sprites/food_items.png|416,0": [
+		12,
+		2
+	],
+	"res://assets/sprites/food_items.png|448,0": [
+		13,
+		2
+	],
+	"res://assets/sprites/food_items.png|480,0": [
+		14,
+		2
+	],
+	"res://assets/sprites/food_items.png|64,0": [
+		0,
+		2
+	],
+	"res://assets/sprites/food_items.png|96,0": [
+		1,
+		2
+	],
+	"res://assets/sprites/gear/aiders.png|0,0": [
+		8,
+		9
+	],
+	"res://assets/sprites/gear/ansel_plate_box.png|0,0": [
+		1,
+		4
+	],
+	"res://assets/sprites/gear/approach_shoes.png|0,0": [
+		5,
+		8
+	],
+	"res://assets/sprites/gear/ascenders.png|0,0": [
+		9,
+		9
+	],
+	"res://assets/sprites/gear/backpacking_pack.png|0,0": [
+		4,
+		10
+	],
+	"res://assets/sprites/gear/beach_volleyball.png|0,0": [
+		1,
+		5
+	],
+	"res://assets/sprites/gear/bear_canister.png|0,0": [
+		3,
+		10
+	],
+	"res://assets/sprites/gear/belay_device.png|0,0": [
+		7,
+		9
+	],
+	"res://assets/sprites/gear/cam.png|0,0": [
+		11,
+		8
+	],
+	"res://assets/sprites/gear/cam_03.png|0,0": [
+		12,
+		8
+	],
+	"res://assets/sprites/gear/cam_04.png|0,0": [
+		13,
+		8
+	],
+	"res://assets/sprites/gear/cam_05.png|0,0": [
+		14,
+		8
+	],
+	"res://assets/sprites/gear/cam_075.png|0,0": [
+		15,
+		8
+	],
+	"res://assets/sprites/gear/cam_2.png|0,0": [
+		0,
+		9
+	],
+	"res://assets/sprites/gear/cam_3.png|0,0": [
+		1,
+		9
+	],
+	"res://assets/sprites/gear/cam_4.png|0,0": [
+		2,
+		9
+	],
+	"res://assets/sprites/gear/camera.png|0,0": [
+		7,
+		10
+	],
+	"res://assets/sprites/gear/camera_lenses.png|0,0": [
+		8,
+		10
+	],
+	"res://assets/sprites/gear/camp_apple_pie.png|0,0": [
+		5,
+		13
+	],
+	"res://assets/sprites/gear/chalk_bag.png|0,0": [
+		7,
+		8
+	],
+	"res://assets/sprites/gear/climbing_shoes.png|0,0": [
+		6,
+		8
+	],
+	"res://assets/sprites/gear/crampons.png|0,0": [
+		13,
+		9
+	],
+	"res://assets/sprites/gear/elk_hair_caddis.png|0,0": [
+		15,
+		9
+	],
+	"res://assets/sprites/gear/enamel_cup.png|0,0": [
+		14,
+		5
+	],
+	"res://assets/sprites/gear/evies_recipe_card.png|0,0": [
+		6,
+		5
+	],
+	"res://assets/sprites/gear/faded_letter.png|0,0": [
+		5,
+		5
+	],
+	"res://assets/sprites/gear/flattened_box.png|0,0": [
+		9,
+		4
+	],
+	"res://assets/sprites/gear/fly_rod.png|0,0": [
+		14,
+		9
+	],
+	"res://assets/sprites/gear/franks_tin_cup.png|0,0": [
+		2,
+		5
+	],
+	"res://assets/sprites/gear/glass_insulator.png|0,0": [
+		11,
+		5
+	],
+	"res://assets/sprites/gear/golden_spatula.png|0,0": [
+		13,
+		4
+	],
+	"res://assets/sprites/gear/green_laser.png|0,0": [
+		10,
+		13
+	],
+	"res://assets/sprites/gear/harness.png|0,0": [
+		10,
+		8
+	],
+	"res://assets/sprites/gear/haul_bag.png|0,0": [
+		10,
+		9
+	],
+	"res://assets/sprites/gear/headlamp.png|0,0": [
+		12,
+		13
+	],
+	"res://assets/sprites/gear/hiker_postcard.png|0,0": [
+		14,
+		3
+	],
+	"res://assets/sprites/gear/hsc_mail_sack.png|0,0": [
+		0,
+		4
+	],
+	"res://assets/sprites/gear/hsc_patrol_log.png|0,0": [
+		2,
+		4
+	],
+	"res://assets/sprites/gear/hsc_vogelsang_sign.png|0,0": [
+		3,
+		4
+	],
+	"res://assets/sprites/gear/ice_axe.png|0,0": [
+		12,
+		9
+	],
+	"res://assets/sprites/gear/lost_headlamp.png|0,0": [
+		12,
+		5
+	],
+	"res://assets/sprites/gear/lost_sunglasses.png|0,0": [
+		15,
+		5
+	],
+	"res://assets/sprites/gear/megatron_ear.png|0,0": [
+		12,
+		4
+	],
+	"res://assets/sprites/gear/mule_shoe.png|0,0": [
+		13,
+		5
+	],
+	"res://assets/sprites/gear/nut_big.png|0,0": [
+		5,
+		9
+	],
+	"res://assets/sprites/gear/nut_mid.png|0,0": [
+		4,
+		9
+	],
+	"res://assets/sprites/gear/nut_small.png|0,0": [
+		3,
+		9
+	],
+	"res://assets/sprites/gear/paper_corsage.png|0,0": [
+		10,
+		4
+	],
+	"res://assets/sprites/gear/parachute_adams.png|0,0": [
+		0,
+		10
+	],
+	"res://assets/sprites/gear/plum_pudding.png|0,0": [
+		4,
+		13
+	],
+	"res://assets/sprites/gear/portaledge.png|0,0": [
+		11,
+		9
+	],
+	"res://assets/sprites/gear/prom_dress.png|0,0": [
+		15,
+		4
+	],
+	"res://assets/sprites/gear/puffy_jacket.png|0,0": [
+		5,
+		10
+	],
+	"res://assets/sprites/gear/quickdraw.png|0,0": [
+		6,
+		9
+	],
+	"res://assets/sprites/gear/railroad_spike.png|0,0": [
+		9,
+		5
+	],
+	"res://assets/sprites/gear/red_lens.png|0,0": [
+		7,
+		13
+	],
+	"res://assets/sprites/gear/repeat_photograph.png|0,0": [
+		3,
+		5
+	],
+	"res://assets/sprites/gear/resupply_box.png|0,0": [
+		13,
+		3
+	],
+	"res://assets/sprites/gear/rope.png|0,0": [
+		8,
+		8
+	],
+	"res://assets/sprites/gear/rope_70.png|0,0": [
+		9,
+		8
+	],
+	"res://assets/sprites/gear/rounds_page_glen_aulin.png|0,0": [
+		4,
+		4
+	],
+	"res://assets/sprites/gear/rounds_page_may_lake.png|0,0": [
+		5,
+		4
+	],
+	"res://assets/sprites/gear/rounds_page_merced_lake.png|0,0": [
+		7,
+		4
+	],
+	"res://assets/sprites/gear/rounds_page_sunrise.png|0,0": [
+		6,
+		4
+	],
+	"res://assets/sprites/gear/rounds_page_vogelsang.png|0,0": [
+		8,
+		4
+	],
+	"res://assets/sprites/gear/royal_wulff.png|0,0": [
+		2,
+		10
+	],
+	"res://assets/sprites/gear/rusty_piton.png|0,0": [
+		8,
+		5
+	],
+	"res://assets/sprites/gear/sack_lunch.png|0,0": [
+		9,
+		2
+	],
+	"res://assets/sprites/gear/sar_shirt.png|0,0": [
+		0,
+		6
+	],
+	"res://assets/sprites/gear/ski_wax_tin.png|0,0": [
+		10,
+		5
+	],
+	"res://assets/sprites/gear/skis.png|0,0": [
+		6,
+		10
+	],
+	"res://assets/sprites/gear/sky_quality_meter.png|0,0": [
+		8,
+		13
+	],
+	"res://assets/sprites/gear/smoked_trout.png|0,0": [
+		11,
+		13
+	],
+	"res://assets/sprites/gear/snow_thermometer.png|0,0": [
+		15,
+		3
+	],
+	"res://assets/sprites/gear/space_camp_patch.png|0,0": [
+		14,
+		4
+	],
+	"res://assets/sprites/gear/sparrows_trail_tag.png|0,0": [
+		7,
+		5
+	],
+	"res://assets/sprites/gear/spotting_scope.png|0,0": [
+		0,
+		5
+	],
+	"res://assets/sprites/gear/star_chart.png|0,0": [
+		9,
+		13
+	],
+	"res://assets/sprites/gear/survey_letter.png|0,0": [
+		2,
+		13
+	],
+	"res://assets/sprites/gear/survey_lunch.png|0,0": [
+		3,
+		13
+	],
+	"res://assets/sprites/gear/survey_rolls.png|0,0": [
+		6,
+		13
+	],
+	"res://assets/sprites/gear/tinfoil_crown.png|0,0": [
+		11,
+		4
+	],
+	"res://assets/sprites/gear/torn_puffy.png|0,0": [
+		8,
+		3
+	],
+	"res://assets/sprites/gear/trail_crew_patch.png|0,0": [
+		4,
+		5
+	],
+	"res://assets/sprites/gear/whiskey.png|0,0": [
+		3,
+		6
+	],
+	"res://assets/sprites/gear/woolly_bugger.png|0,0": [
+		1,
+		10
+	],
+	"res://assets/sprites/items.png|0,0": [
+		0,
+		0
+	],
+	"res://assets/sprites/items.png|128,0": [
+		4,
+		0
+	],
+	"res://assets/sprites/items.png|160,0": [
+		5,
+		0
+	],
+	"res://assets/sprites/items.png|192,0": [
+		6,
+		0
+	],
+	"res://assets/sprites/items.png|224,0": [
+		7,
+		0
+	],
+	"res://assets/sprites/items.png|256,0": [
+		8,
+		0
+	],
+	"res://assets/sprites/items.png|288,0": [
+		9,
+		0
+	],
+	"res://assets/sprites/items.png|32,0": [
+		1,
+		0
+	],
+	"res://assets/sprites/items.png|64,0": [
+		2,
+		0
+	],
+	"res://assets/sprites/items.png|96,0": [
+		3,
+		0
+	],
+	"res://assets/sprites/meal_items.png|0,0": [
+		1,
+		12
+	],
+	"res://assets/sprites/meal_items.png|128,0": [
+		5,
+		12
+	],
+	"res://assets/sprites/meal_items.png|160,0": [
+		6,
+		12
+	],
+	"res://assets/sprites/meal_items.png|192,0": [
+		7,
+		12
+	],
+	"res://assets/sprites/meal_items.png|224,0": [
+		8,
+		12
+	],
+	"res://assets/sprites/meal_items.png|256,0": [
+		9,
+		12
+	],
+	"res://assets/sprites/meal_items.png|288,0": [
+		10,
+		12
+	],
+	"res://assets/sprites/meal_items.png|32,0": [
+		2,
+		12
+	],
+	"res://assets/sprites/meal_items.png|320,0": [
+		11,
+		12
+	],
+	"res://assets/sprites/meal_items.png|352,0": [
+		12,
+		12
+	],
+	"res://assets/sprites/meal_items.png|384,0": [
+		13,
+		12
+	],
+	"res://assets/sprites/meal_items.png|416,0": [
+		14,
+		12
+	],
+	"res://assets/sprites/meal_items.png|448,0": [
+		15,
+		12
+	],
+	"res://assets/sprites/meal_items.png|480,0": [
+		0,
+		13
+	],
+	"res://assets/sprites/meal_items.png|512,0": [
+		1,
+		13
+	],
+	"res://assets/sprites/meal_items.png|64,0": [
+		3,
+		12
+	],
+	"res://assets/sprites/meal_items.png|96,0": [
+		4,
+		12
+	],
+	"res://assets/sprites/side_quest_items.png|0,0": [
+		5,
+		3
+	],
+	"res://assets/sprites/side_quest_items.png|32,0": [
+		6,
+		3
+	],
+	"res://assets/sprites/store_items.png|0,0": [
+		1,
+		6
+	],
+	"res://assets/sprites/store_items.png|32,0": [
+		2,
+		6
+	],
+	"res://assets/sprites/story_items.png|0,0": [
+		15,
+		2
+	],
+	"res://assets/sprites/story_items.png|128,0": [
+		3,
+		3
+	],
+	"res://assets/sprites/story_items.png|160,0": [
+		4,
+		3
+	],
+	"res://assets/sprites/story_items.png|192,0": [
+		7,
+		3
+	],
+	"res://assets/sprites/story_items.png|224,0": [
+		9,
+		3
+	],
+	"res://assets/sprites/story_items.png|256,0": [
+		10,
+		3
+	],
+	"res://assets/sprites/story_items.png|32,0": [
+		0,
+		3
+	],
+	"res://assets/sprites/story_items.png|64,0": [
+		1,
+		3
+	],
+	"res://assets/sprites/story_items.png|96,0": [
+		2,
+		3
+	],
+	"res://assets/sprites/valley_life_items.png|0,0": [
+		11,
+		1
+	],
+	"res://assets/sprites/valley_life_items.png|32,0": [
+		12,
+		1
+	],
+	"res://assets/sprites/valley_life_items.png|64,0": [
+		13,
+		1
+	],
+	"res://assets/sprites/wardrobe/alpine_harness.png|0,0": [
+		14,
+		6
+	],
+	"res://assets/sprites/wardrobe/big_wall_harness.png|0,0": [
+		0,
+		7
+	],
+	"res://assets/sprites/wardrobe/binoculars.png|0,0": [
+		1,
+		8
+	],
+	"res://assets/sprites/wardrobe/blue_lace_ups.png|0,0": [
+		11,
+		6
+	],
+	"res://assets/sprites/wardrobe/bucket_hat.png|0,0": [
+		14,
+		7
+	],
+	"res://assets/sprites/wardrobe/climbing_helmet.png|0,0": [
+		10,
+		7
+	],
+	"res://assets/sprites/wardrobe/curry_cap.png|0,0": [
+		9,
+		7
+	],
+	"res://assets/sprites/wardrobe/flannel_shirt.png|0,0": [
+		3,
+		8
+	],
+	"res://assets/sprites/wardrobe/glacier_glasses.png|0,0": [
+		0,
+		8
+	],
+	"res://assets/sprites/wardrobe/golden_slippers.png|0,0": [
+		13,
+		6
+	],
+	"res://assets/sprites/wardrobe/golden_tassel_cap.png|0,0": [
+		15,
+		7
+	],
+	"res://assets/sprites/wardrobe/green_slippers.png|0,0": [
+		10,
+		6
+	],
+	"res://assets/sprites/wardrobe/high_trip_hat.png|0,0": [
+		12,
+		7
+	],
+	"res://assets/sprites/wardrobe/jmt_sun_cap.png|0,0": [
+		13,
+		7
+	],
+	"res://assets/sprites/wardrobe/lightning_headband.png|0,0": [
+		11,
+		7
+	],
+	"res://assets/sprites/wardrobe/nordic_toboggan.png|0,0": [
+		4,
+		7
+	],
+	"res://assets/sprites/wardrobe/pom_toboggan.png|0,0": [
+		3,
+		7
+	],
+	"res://assets/sprites/wardrobe/purple_velcros.png|0,0": [
+		12,
+		6
+	],
+	"res://assets/sprites/wardrobe/rain_shell.png|0,0": [
+		4,
+		8
+	],
+	"res://assets/sprites/wardrobe/sport_harness.png|0,0": [
+		15,
+		6
+	],
+	"res://assets/sprites/wardrobe/straw_sun_hat.png|0,0": [
+		8,
+		7
+	],
+	"res://assets/sprites/wardrobe/summer_bandana.png|0,0": [
+		7,
+		7
+	],
+	"res://assets/sprites/wardrobe/swami_belt.png|0,0": [
+		1,
+		7
+	],
+	"res://assets/sprites/wardrobe/tassel_cap.png|0,0": [
+		6,
+		7
+	],
+	"res://assets/sprites/wardrobe/trapper_hat.png|0,0": [
+		5,
+		7
+	],
+	"res://assets/sprites/wardrobe/wool_beanie.png|0,0": [
+		2,
+		7
+	],
+	"res://assets/sprites/wardrobe/wool_scarf.png|0,0": [
+		2,
+		8
+	],
+	"res://assets/sprites/wild_items.png|0,0": [
+		10,
+		0
+	],
+	"res://assets/sprites/wild_items.png|128,0": [
+		14,
+		0
+	],
+	"res://assets/sprites/wild_items.png|160,0": [
+		15,
+		0
+	],
+	"res://assets/sprites/wild_items.png|192,0": [
+		0,
+		1
+	],
+	"res://assets/sprites/wild_items.png|224,0": [
+		1,
+		1
+	],
+	"res://assets/sprites/wild_items.png|256,0": [
+		2,
+		1
+	],
+	"res://assets/sprites/wild_items.png|288,0": [
+		3,
+		1
+	],
+	"res://assets/sprites/wild_items.png|32,0": [
+		11,
+		0
+	],
+	"res://assets/sprites/wild_items.png|320,0": [
+		4,
+		1
+	],
+	"res://assets/sprites/wild_items.png|352,0": [
+		5,
+		1
+	],
+	"res://assets/sprites/wild_items.png|384,0": [
+		6,
+		1
+	],
+	"res://assets/sprites/wild_items.png|416,0": [
+		7,
+		1
+	],
+	"res://assets/sprites/wild_items.png|448,0": [
+		8,
+		1
+	],
+	"res://assets/sprites/wild_items.png|480,0": [
+		9,
+		1
+	],
+	"res://assets/sprites/wild_items.png|512,0": [
+		10,
+		1
+	],
+	"res://assets/sprites/wild_items.png|64,0": [
+		12,
+		0
+	],
+	"res://assets/sprites/wild_items.png|96,0": [
+		13,
+		0
+	]
+}

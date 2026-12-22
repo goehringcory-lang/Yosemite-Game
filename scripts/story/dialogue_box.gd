@@ -611,7 +611,7 @@ func _refresh_options() -> void:
 		row.add_theme_constant_override("separation", 3)
 		var picture := TextureRect.new()
 		picture.custom_minimum_size = Vector2(16, 16)
-		picture.texture = _icons[i] if i < _icons.size() else null
+		picture.texture = ItemArt.row(_icons[i]) if i < _icons.size() else null
 		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -655,7 +655,7 @@ func _refresh_detail() -> void:
 		if entry[0] != null:
 			var picture := TextureRect.new()
 			picture.custom_minimum_size = Vector2(16, 16)
-			picture.texture = entry[0]
+			picture.texture = ItemArt.row(entry[0])
 			picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

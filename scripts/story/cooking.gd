@@ -354,7 +354,7 @@ func dish_icon(dish: String) -> Texture2D:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = MEAL_ICONS
 	atlas.region = Rect2(int(DISHES[dish].frame) * 32, 0, 32, 32)
-	return atlas
+	return ItemArt.menu(atlas)
 
 
 ## An ItemData for a meal id (made once and kept), or null if it isn't one.

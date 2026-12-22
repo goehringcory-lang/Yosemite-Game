@@ -205,7 +205,7 @@ func _chips(heading: String, counts: Dictionary, describe: Callable) -> void:
 		chip.add_theme_constant_override("separation", 3)
 		if info[0]:
 			var picture := TextureRect.new()
-			picture.texture = info[0]
+			picture.texture = ItemArt.row(info[0])
 			picture.custom_minimum_size = ICON
 			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

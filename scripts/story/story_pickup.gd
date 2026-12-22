@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_to_group("persist")
 	var item := ItemDB.get_item(item_id)
 	if item:
-		sprite.texture = item.icon
+		sprite.texture = ItemArt.world(item.icon)
 	if while_quest != "":
 		QuestLog.changed.connect(_refresh)
 		QuestLog.quest_started.connect(_refresh.unbind(1))

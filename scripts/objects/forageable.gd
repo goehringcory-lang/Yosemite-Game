@@ -10,7 +10,7 @@ var cell: Vector2i
 
 
 func _ready() -> void:
-	sprite.texture = item.icon
+	sprite.texture = ItemArt.world(item.icon)
 	if not Settings.low():
 		var glint := Glint.new()
 		glint.name = "Glint"
