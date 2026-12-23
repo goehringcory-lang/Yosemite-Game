@@ -20,6 +20,7 @@ func _ready() -> void:
 	await test_reach_on_screen()
 	await test_checks_on_screen()
 	await test_weather_on_screen()
+	test_country()
 	await test_light()
 	await test_presentation()
 	for r in Guidebook.routes():
@@ -97,6 +98,78 @@ func test_presentation() -> void:
 	await get_tree().process_frame
 
 
+## Every climb looks out on the country that really stands beside it
+## (tools/vistas/bake.py wall), painted a pixel to a screen pixel, with how far
+## away each thing is, so it moves as it should while you climb.
+func test_country() -> void:
+	for file in DirAccess.get_files_at("res://data/routes"):
+		if not file.ends_with(".tres"):
+			continue
+		var id := "wall_" + file.get_basename()
+		var facts := VistaPicture.facts(id)
+		check(facts.has("climb_m") and facts.has("level") and int(facts.size[0]) == ClimbVista.SCREEN.x, "%s has its real view" % file.get_basename())
+		var reach: Texture2D = load("%s%s/reach.webp" % [VistaPicture.DIR, id])
+		check(reach != null and Vector2i(reach.get_size()) == Vector2i(int(facts.size[0]), int(facts.size[1])), "...and knows how far away it all is")
+	# What the shader sees from lower down: the nearest thing that reaches up to
+	# the line of sight. Half Dome, from Washington Column, stands higher over
+	# the foot of the route than over its top.
+	var facts := VistaPicture.facts("wall_astroman")
+	var dome := skyline(facts, 720, 0.0)
+	check(skyline(facts, 720, float(facts.climb_m)) > dome + 1.5, "Half Dome stands over you at the foot of Astroman")
+	# The search for it skips blocks of rows that stand too low: none may stand
+	# higher than the picture says it does (reach.webp's third channel).
+	check(crests_hold(facts, "wall_astroman"), "no block of the view stands higher than its crest")
+	# The campfires of a night on the Nose are down on the Valley's floor.
+	var pic := VistaPicture.new()
+	pic.show_view("wall_the_nose")
+	var fires := pic.lights_on(ClimbMinigame.VALLEY_FLOOR_M, 300.0, 16)
+	check(fires.size() >= 4 and Array(fires).all(func(at: Vector2) -> bool: return at.y > VistaPicture.horizon_of(pic.meta)), "campfires burn on the Valley floor, all below you (%d)" % fires.size())
+	pic.free()
+	# A climb without a real view still paints one: the floor's far edge keeps
+	# to the foot of the near ridge as it all sinks.
+	var painted := ClimbVista.build(ClimbProfiles.get_profile("the_nose").duplicate(true), ClimbVista.palette(ClimbSky.palette(12.0), GameClock.season), 5)
+	var ground: Dictionary = painted.layers.back()
+	var ridge: Dictionary = painted.layers[2]
+	check(is_equal_approx(ClimbVista.layer_y(ground, 1.0) - ClimbVista.layer_y(ground, 0.0), ClimbVista.layer_y(ridge, 1.0) - ClimbVista.layer_y(ridge, 0.0)), "the floor's far edge sinks with the near ridge")
+	check(is_equal_approx(ClimbVista.layer_y(ground, 0.0) + float(ground.edge), ClimbLandscape.FLOOR_TOP), "the floor starts at the far walls' feet")
+	for layer: Dictionary in painted.layers:
+		check(layer.image.get_width() == ClimbVista.SCREEN.x, "each layer of the view holds a pixel for every screen pixel")
+
+
+## How high (degrees) the land stands in column [param x] of a climb's view
+## with the eye lowered [param metres].
+func skyline(facts: Dictionary, x: int, metres: float) -> float:
+	var reach: Image = (load("%swall_astroman/reach.webp" % VistaPicture.DIR) as Texture2D).get_image()
+	if reach.is_compressed():
+		reach.decompress()
+	var best := -90.0
+	for row in reach.get_height():
+		var far := VistaPicture._far(reach, x, row)
+		if far < 100000.0:
+			best = maxf(best, rad_to_deg(atan(tan(deg_to_rad(VistaPicture.up_of(facts, (row + 0.5) / VistaPicture.TEXELS))) + metres / far)))
+	return best
+
+
+## True when every block of 8 rows in a few columns of the view stands no
+## higher, from partway up, than the shader's bound for it (crest in
+## vista_picture.gdshader).
+func crests_hold(facts: Dictionary, id: String) -> bool:
+	var reach: Image = (load("%s%s/reach.webp" % [VistaPicture.DIR, id]) as Texture2D).get_image()
+	if reach.is_compressed():
+		reach.decompress()
+	for x: int in [520, 700, 811, 950]:
+		for top in range(0, reach.get_height() - 8, 8):
+			var foot := reach.get_pixel(x, top).b8
+			var edge := tan(deg_to_rad(VistaPicture.up_of(facts, top / VistaPicture.TEXELS)))
+			for share: float in [0.3, 0.7, 1.0]:
+				var bound := lerpf(edge, 1e6 if foot == 255 else tan(deg_to_rad(foot * 0.3 - 30.0)), share)
+				for row in range(top, top + 8):
+					var slope := tan(deg_to_rad(VistaPicture.up_of(facts, (row + 0.5) / VistaPicture.TEXELS)))
+					if slope + share * float(facts.climb_m) / VistaPicture._far(reach, x, row) > bound + 0.0001:
+						return false
+	return true
+
+
 ## On High graphics real light falls on the wall: the sun by day, the
 ## headlamp after dark. On both settings the wall is painted in its granite's
 ## own ramp and has its own shader, which moves the stone along that ramp.
@@ -109,16 +182,17 @@ func test_light() -> void:
 	await get_tree().process_frame
 	check(game._wall_view != null and game._wall_view.material is ShaderMaterial, "the wall has its own shader")
 	# The valley falls away as you climb: the pines you start among sink out
-	# of sight and the floor's far edge keeps to the foot of the near ridge.
+	# of sight, and the real country beside the wall drops as your eye rises.
 	var trees: Dictionary = game._layers.back()
 	check(trees.get("foreground", false), "the pines at the foot of the wall are their own layer")
 	check(ClimbVista.layer_y(trees, 1.0) > 150.0, "high up, the pines are out of sight below")
-	var ground: Dictionary = game._layers[game._layers.size() - 2]
-	var ridge: Dictionary = game._layers[2]
-	check(is_equal_approx(ClimbVista.layer_y(ground, 1.0) - ClimbVista.layer_y(ground, 0.0), ClimbVista.layer_y(ridge, 1.0) - ClimbVista.layer_y(ridge, 0.0)), "the floor's far edge sinks with the near ridge")
-	check(is_equal_approx(ClimbVista.layer_y(ground, 0.0) + float(ground.edge), ClimbLandscape.FLOOR_TOP), "the floor starts at the far walls' feet")
-	for layer: Dictionary in game._layers:
-		check(layer.tex.get_image().get_width() == ClimbVista.SCREEN.x, "each layer of the view holds a pixel for every screen pixel")
+	check(game._country != null and game._country_view.get_index() < game._wall_view.get_index(), "the real view stands behind the wall")
+	var low := game._country_at()
+	game.state.pitch = 8
+	var high := game._country_at()
+	check(low.x > 850.0 and high.x < 150.0, "from the foot of the Nose to its top the eye rises with you (%.0f m below it, then %.0f)" % [low.x, high.x])
+	check(high.y < low.y - 60.0, "...and the level line climbs the screen as the Valley opens out below")
+	game.state.pitch = 0
 	# Light by the hour: a warm rim from the east in the morning, your
 	# shadow thrown west; none of either at night.
 	var sun := game._sun_on_you()
@@ -374,8 +448,10 @@ func test_weather_on_screen() -> void:
 	game.state.conditions.merge({"storm_hour": 14.5, "lightning": true, "wind": true, "dry_hour": 24.0}, true)
 	add_child(game)
 	await get_tree().process_frame
-	check(game._wall_tex.get_size() == Vector2(ClimbLayout.WALL_W, ClimbLayout.wall_height(game.state.top_row)), "the 32px wall reports the menu-grid size (%s)" % game._wall_tex.get_size())
-	check(game._wall_tex.get_image().get_width() == ClimbLayout.WALL_W * 2, "...and holds twice the pixels")
+	var foot := game._wall_tex.get_image()
+	check(game._wall_tex.get_size() == Vector2(ClimbMinigame.SCREEN.x, ClimbLayout.wall_height(game.state.top_row)), "the 32px wall reports the menu-grid size, with the ground at its foot right across the screen (%s)" % game._wall_tex.get_size())
+	check(foot.get_width() == int(ClimbMinigame.SCREEN.x) * 2, "...and holds twice the pixels")
+	check(foot.get_pixel(foot.get_width() - 20, foot.get_height() - 20).a == 1.0 and foot.get_pixel(foot.get_width() - 20, 40).a == 0.0, "...ground at the bottom right, the open view above it")
 	press(game, "interact")
 	check(game.state.is_stormy() and game.state.is_windy() and game._wetness() == 1.0, "a stormy, windy day on the peak")
 	for i in 20:

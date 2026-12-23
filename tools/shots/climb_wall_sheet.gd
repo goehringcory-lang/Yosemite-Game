@@ -24,7 +24,7 @@ func _ready() -> void:
 		if OS.get_environment("SCENES") != "" and wall.has("outline"):
 			before = Time.get_ticks_usec()
 			if state.pitch == 0:
-				ClimbGround.paint_base(wall.image, profile.get("ground", ""), state, pal, wall.outline, hash(route.id))
+				wall.image = ClimbGround.paint_base(wall.image, profile.get("ground", ""), state, pal, hash(route.id))
 			if state.pitch == route.pitches.size() - 1:
 				ClimbGround.paint_finish(wall.image, profile.get("finish", ""), state, pal, wall.outline, wall.ramp, hash(route.id))
 			print("  scenes: %d ms" % ((Time.get_ticks_usec() - before) / 1000))

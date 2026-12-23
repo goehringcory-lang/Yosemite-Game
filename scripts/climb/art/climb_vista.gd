@@ -244,8 +244,9 @@ const ALPINE_RANKS := [
 
 ## The layer of trees you start among (on a moraine, boulders): it sinks out
 ## of sight as you climb. These are the park's own sprites, so this one is
-## painted on the main thread.
-static func near_trees(kind: String, pal: Dictionary, seed_value: int) -> Dictionary:
+## painted on the main thread. [param air] thins the haze between the rows: in
+## front of the real view, whose woods are a deep green, little is wanted.
+static func near_trees(kind: String, pal: Dictionary, seed_value: int, air := 1.0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 3
 	var im := P.make(SCREEN.x, SCREEN.y + 40)
@@ -253,7 +254,8 @@ static func near_trees(kind: String, pal: Dictionary, seed_value: int) -> Dictio
 	var h := im.get_height()
 	var stone := kind == "moraine"
 	for rank: Dictionary in ALPINE_RANKS if kind in ["tuolumne", "moraine"] else RANKS:
-		var floor_col := ClimbProps._lit(Color("7c7c8e") if stone else Color("1d3f2b"), pal).lerp((pal.low as Color).lerp(pal.mid, 0.45), rank.haze)
+		var haze: float = rank.haze * air
+		var floor_col := ClimbProps._lit(Color("7c7c8e") if stone else Color("1d3f2b"), pal).lerp((pal.low as Color).lerp(pal.mid, 0.45), haze)
 		for x in w:
 			var y := int(rank.foot) - 14 + int(P.smooth_noise(x * 0.03, rank.gap, 3) * 12.0)
 			im.fill_rect(Rect2i(x, y, 1, h - y), floor_col)
@@ -262,6 +264,6 @@ static func near_trees(kind: String, pal: Dictionary, seed_value: int) -> Dictio
 			var piece: String = rank.trees[rng.randi_range(0, rank.trees.size() - 1)]
 			if stone:
 				piece = ["rock_granite_a", "rock_granite_b", "rock_granite_c"][rng.randi_range(0, 2)]
-			MiniArt.stamp(im, ClimbGround.path_of(piece), x, int(rank.foot) + rng.randi_range(-8, 8), pal, rank.haze, rng.randf() < 0.5)
+			MiniArt.stamp(im, ClimbGround.path_of(piece), x, int(rank.foot) + rng.randi_range(-8, 8), pal, haze, rng.randf() < 0.5)
 			x += int(rank.gap * rng.randf_range(0.6, 1.4))
 	return {"image": im, "sink": ClimbLandscape.CLIMB_TREES_SINK, "pad": 0, "foreground": true}

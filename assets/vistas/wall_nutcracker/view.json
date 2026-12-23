@@ -1,0 +1,29 @@
+{
+	"title": "Beside the Manure Pile",
+	"az0": 25.0,
+	"az1": 121.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 29.7,
+	"bottom": -45.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1083
+	],
+	"horizon_row": 445.5,
+	"eye": {
+		"lon": -119.617,
+		"lat": 37.73,
+		"elevation_m": 1400
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 152.0,
+	"level": [
+		248,
+		216
+	],
+	"lit_near": true
+}

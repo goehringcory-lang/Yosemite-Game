@@ -1,0 +1,29 @@
+{
+	"title": "Beside Washington Column",
+	"az0": 25.0,
+	"az1": 121.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 30.3,
+	"bottom": -75.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1317
+	],
+	"horizon_row": 454.5,
+	"eye": {
+		"lon": -119.5562,
+		"lat": 37.7478,
+		"elevation_m": 1687
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 305.0,
+	"level": [
+		302,
+		236
+	],
+	"lit_near": true
+}

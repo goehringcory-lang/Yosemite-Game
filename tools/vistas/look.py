@@ -171,7 +171,7 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	sky_light = (0.12 + 0.88 * skyl)[..., None] * amb
 	# sunlit rock throws warm light back into the shade beside it
 	bounce = sun * (0.07 * (1.0 - direct) * np.asarray(L["w"]).sum())[..., None]
-	col = alb * (sun * (direct * np.where(leafy, 1.15, 1.45))[..., None] + sky_light * (1.05 - 0.5 * direct)[..., None] + bounce)
+	col = alb * (sun * (direct * np.where(leafy | (mat == MEADOW), 1.15, 1.45))[..., None] + sky_light * (1.05 - 0.5 * direct)[..., None] + bounce)
 	# water mirrors the sky
 	w = mat == WATER
 	sky_ref = np.asarray(L["mid"]) * 0.55 + np.asarray(L["low"]) * 0.45

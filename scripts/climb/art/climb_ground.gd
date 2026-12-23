@@ -23,6 +23,9 @@ const SOILS := {
 	"till": ["5c5c74", "7c7c8e", "9c9aa4", "bcb8b8", "5a7050", "7c9060", "a4ac78"],
 }
 
+## The snow that lies on them in winter, dark to light.
+const SNOW := ["a3b1cb", "ccd8e8", "e6eef7", "fbfdff"]
+
 const GROUNDS := {
 	"curry": {"soil": "duff", "put": [
 		"tree_incense_cedar_a 24 8", "tree_white_fir_c 104 4", "tree_black_oak_a 560 14", "tree_incense_cedar_c 634 10",
@@ -92,35 +95,39 @@ const PEAKS := ["spire_top", "peak_summit", "dome_top", "glacier_ridge", "boulde
 
 # ------------------------------------------------------------- at the foot
 
-static func paint_base(im: Image, kind: String, state: ClimbState, pal: Dictionary, outline: PackedInt32Array, seed_value: int) -> void:
+## Paints the ground at the foot of the wall [param im]. Returns the picture,
+## [param wide] pixels across, for the ground runs on past the wall's edge under
+## the view.
+static func paint_base(im: Image, kind: String, state: ClimbState, pal: Dictionary, seed_value: int, wide := 0) -> Image:
 	var spec: Dictionary = GROUNDS.get(kind, {})
 	if spec.is_empty():
-		return
+		return im
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 5
-	var w := im.get_width()
+	var wall_w := im.get_width()
 	var h := im.get_height()
+	if wide > wall_w:
+		var wall := im
+		im = Image.create_empty(wide, h, false, wall.get_format())
+		im.blit_rect(wall, Rect2i(0, 0, wall_w, h), Vector2i.ZERO)
+	var w := im.get_width()
 	var y0 := (int(L.wall_px(state.top_row, 0, 0).y) + 7) * 2
 	var winter := GameClock.season == GameClock.Season.WINTER
 	var cols: Array[Color] = []
 	for hex: String in SOILS[spec.soil]:
 		var c := Color(hex)
 		if winter:
-			c = c.lerp(Color("eef4f8"), 0.35 + 0.12 * cols.size() if cols.size() < 4 else 0.7)
+			c = Color(SNOW[cols.size()]) if cols.size() < SNOW.size() else c.lerp(Color("eef4f8"), 0.45)
 		cols.append(ClimbProps._lit(c, pal))
 	# The rock darkens where it meets the ground.
 	var shade := P.make(w, 26)
 	for k in 3:
 		shade.fill_rect(Rect2i(0, 26 - [26, 14, 6][k], w, 26), Color(0.08, 0.06, 0.16, [0.14, 0.26, 0.4][k]))
 	im.blend_rect_mask(shade, im.get_region(Rect2i(0, y0 - 24, w, 26)), Rect2i(0, 0, w, 26), Vector2i(0, y0 - 24))
-	# The ground runs out past the wall's edge and drops off into the trees.
-	var edge := mini(outline[mini(y0 / 2 + 6, outline.size() - 1)] * 2 + 24, w)
 	var tops := PackedInt32Array()
 	tops.resize(w)
 	for x in w:
 		var y := y0 + int(P.smooth_noise(x * 0.021, 1.0, seed_value) * 7.0 + P.smooth_noise(x * 0.11, 4.0, seed_value) * 3.0) - 3
-		if x > edge - 40:
-			y += int(pow((x - edge + 40) * 0.13, 2.0))
 		tops[x] = mini(y, h)
 		im.fill_rect(Rect2i(x, y, 1, h - y), cols[1])
 	_mottle(im, tops, cols, rng, w, h)
@@ -130,13 +137,22 @@ static func paint_base(im: Image, kind: String, state: ClimbState, pal: Dictiona
 	var put: Array = (spec.put as Array).duplicate()
 	if state.route.boulder:
 		put.append_array(["buildings/camp4_crash_pad 336 18", "buildings/camp4_crash_pad 404 22 <", "clutter/camp_crashpad 282 22"])
+	# Past the wall only its brush and stones, low enough to leave the view open.
+	put = put.filter(func(item: String) -> bool:
+		var part := item.split(" ")
+		return wide <= wall_w or not part[0].begins_with("tree_") or int(part[1]) < wall_w - 24 or int(part[2]) > 40)
+	var low := put.filter(func(item: String) -> bool: return item.begins_with("plant_") or item.begins_with("clutter/wild_") or "rock_" in item)
+	for x in range(wall_w + 30, w, 46):
+		var piece: String = (low[rng.randi_range(0, low.size() - 1)] as String).get_slice(" ", 0)
+		put.append("%s %d %d%s" % [piece, x + rng.randi_range(-14, 14), rng.randi_range(6, 130), " <" if rng.randf() < 0.5 else ""])
 	_place(im, put, func(_x: int) -> int: return y0, pal, true)
+	return im
 
 
 ## Swells of light and dark lying flat on the ground, then its small litter.
 static func _mottle(im: Image, tops: PackedInt32Array, cols: Array[Color], rng: RandomNumberGenerator, w: int, h: int) -> void:
 	var y0 := tops[0]
-	for i in 90:
+	for i in w / 7:
 		var y := y0 + 6 + int(pow(rng.randf(), 1.3) * (h - y0 - 8))
 		var far := clampf((y - y0) / 160.0, 0.2, 1.0)
 		var x := rng.randi_range(0, w - 1)
@@ -151,7 +167,7 @@ static func _mottle(im: Image, tops: PackedInt32Array, cols: Array[Color], rng: 
 			for xx in [x - half, x - half + rng.randi_range(4, 12)]:
 				if y + dy > tops[clampi(xx, 0, w - 1)] + 3 and y + dy > tops[clampi(xx + half * 2, 0, w - 1)] + 3:
 					im.fill_rect(Rect2i(xx, y + dy, half * 2 - rng.randi_range(0, 8), 1), c)
-	for i in 1500:
+	for i in w * 7 / 3:
 		var x := rng.randi_range(0, w - 3)
 		var y := tops[x] + 3 + int(pow(rng.randf(), 1.2) * (h - tops[x] - 4))
 		if y >= h - 1:

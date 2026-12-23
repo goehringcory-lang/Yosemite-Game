@@ -1,0 +1,29 @@
+{
+	"title": "Beside the Royal Arches",
+	"az0": 26.0,
+	"az1": 122.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 27.0,
+	"bottom": -75.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1268
+	],
+	"horizon_row": 405.0,
+	"eye": {
+		"lon": -119.5688,
+		"lat": 37.7455,
+		"elevation_m": 1684
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 427.0,
+	"level": [
+		236,
+		184
+	],
+	"lit_near": true
+}

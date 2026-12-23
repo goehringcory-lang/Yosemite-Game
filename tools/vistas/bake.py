@@ -13,11 +13,13 @@ assets/vistas/<id>/ is the picture in flat light plus what the game's shader
   terrain.webp sky light, distance, how readily snow lies, what the ground is
   water.webp   white water, how late in the year it runs, mist
   view.json   the projection, and where each landmark sits in the picture
+  reach.webp   beside a climb only: how far away everything stands, finely
 
   python3 tools/vistas/bake.py all            every view
   python3 tools/vistas/bake.py story          the story's pictures
   python3 tools/vistas/bake.py topout         the views from the top of each climb
   python3 tools/vistas/bake.py game           what stands behind the mini-games
+  python3 tools/vistas/bake.py wall           the country beside the wall on each climb
   python3 tools/vistas/bake.py glacier_point  one
   python3 tools/vistas/bake.py glacier_point --preview 9 18.5   also /tmp previews
 """
@@ -112,6 +114,36 @@ GAMES = {
 	"game_merced_lake": dict(title="From the flat at Merced Lake", lonlat=(-119.4066, 37.7402), az=(150, 257), hpx=9.0, vpx=11.0, top=36.0, bottom=-9.0, seek=0, near=260.0, find=[]),
 	"game_glen_aulin": dict(title="From the corral at Glen Aulin", lonlat=(-119.4207, 37.9103), az=(283, 363), hpx=12.0, vpx=12.0, top=36.0, bottom=-9.0, seek=0, near=160.0, find=[]),
 }
+
+# The country beside the wall on each climb (ClimbMinigame), one screen across.
+# It is painted from the air over the foot of the route (`lonlat`, a little out
+# from the rock, so your own wall isn't in the way; `foot`, how high the foot
+# stands, where the ground out there is lower) at the height of its top (`up`,
+# metres). The game looks out from anywhere below that
+# (VistaPicture.set_lower), which is what reach.webp is for: the land falls away
+# as you climb. `to` is the bearing that stands in the middle of the strip of
+# view beside the wall, and `level` is where the level line stands on the menu
+# screen, at the foot of the route and at its top. (`wide`: a roof on the way,
+# with open air right across under it.)
+WALLS = {
+	"wall_the_nose": dict(title="Beside the Nose", lonlat=(-119.6375, 37.7289), up=914.0, to=201, level=(200, 65), wide=True),
+	"wall_astroman": dict(title="Beside Washington Column", lonlat=(-119.5562, 37.7478), up=305.0, to=96, level=(302, 236)),
+	"wall_royal_arches": dict(title="Beside the Royal Arches", lonlat=(-119.5688, 37.7455), foot=1254.0, up=427.0, to=97, level=(236, 184)),
+	"wall_snake_dike": dict(title="Beside Snake Dike", lonlat=(-119.5412, 37.7396), foot=2320.0, up=370.0, to=147, level=(135, 72)),
+	"wall_nutcracker": dict(title="Beside the Manure Pile", lonlat=(-119.6170, 37.7300), up=152.0, to=96, level=(248, 216)),
+	"wall_steck_salathe": dict(title="Beside Sentinel Rock", lonlat=(-119.5941, 37.7302), up=488.0, to=350, level=(152, 98)),
+	"wall_cathedral_peak": dict(title="Beside Cathedral Peak", lonlat=(-119.4042, 37.8468), up=244.0, to=118, level=(140, 100)),
+	"wall_higher_cathedral_spire": dict(title="Beside Higher Cathedral Spire", lonlat=(-119.6312, 37.7152), foot=1700.0, up=152.0, to=346, level=(200, 150)),
+	"wall_glacier_point_apron": dict(title="Beside the Apron", lonlat=(-119.5692, 37.7352), up=274.0, to=66, level=(230, 190)),
+	"wall_firefall_slab": dict(title="Beside the Firefall Slab", lonlat=(-119.5706, 37.7363), up=61.0, to=18, level=(232, 216)),
+	"wall_lyell_glacier": dict(title="Beside the Lyell Glacier", lonlat=(-119.2690, 37.7475), up=305.0, to=8, level=(120, 80)),
+	"wall_separate_reality": dict(title="Beside Separate Reality", lonlat=(-119.6708, 37.7196), foot=1387.0, up=37.0, to=74, level=(165, 160), wide=True),
+	"wall_swan_slab": dict(title="Beside Swan Slab", lonlat=(-119.6030, 37.7419), up=30.0, to=146, level=(262, 254)),
+	"wall_midnight_lightning": dict(title="Beside the Columbia Boulder", lonlat=(-119.6040, 37.7418), up=8.0, to=145, level=(260, 256)),
+}
+WALL_HPX, WALL_VPX = 10.0, 15.0
+WALL_X = 710.0  # the column `to` stands in: the strip runs from the wall's edge to the gauges
+WALL_EDGE = 500  # nothing left of this column shows below the top of the wall
 
 # the real places the views name, from the USGS place names (GNIS): (lat, lon, kind)
 PLACES = {
@@ -333,6 +365,30 @@ def _save(path, arr):
 	Image.fromarray(np.clip(arr * 255.0 + 0.5, 0, 255).astype(np.uint8)).save(path, "WEBP", lossless=True, method=6, exact=True)
 
 
+REACH_NEAR, REACH_OCTAVES, BLOCK, STACK = 8.0, 14.0, 8, 64  # (as in vista_picture.gdshader)
+CREST_LOW, CREST_STEP = -30.0, 0.3
+
+
+def reach(b, climb):
+	"""How far away each texel is, finely enough to move the eye down the wall:
+	octaves past 8 m in two bytes (all ones is sky), and in the third how high
+	(degrees) the row's block of 8 stands from the foot of the route, `climb`
+	metres down, or in each block's second row its stack of 64, for the
+	shader's search (row_seen)."""
+	H, W = b["land"].shape
+	o = np.where(b["land"], np.log2(np.maximum(b["depth"], REACH_NEAR) / REACH_NEAR) / REACH_OCTAVES, 1.0)
+	fine = np.round(np.clip(o, 0.0, 1.0) * 65535.0).astype(np.uint32)
+	fine[b["land"]] = np.minimum(fine[b["land"]], 65534)
+	far = REACH_NEAR * np.exp2(fine / 65535.0 * REACH_OCTAVES)
+	stands = np.degrees(np.arctan(np.tan(np.radians(b["row_deg"]))[:, None] + climb / far))
+	stands = np.clip(np.ceil((stands - CREST_LOW) / CREST_STEP), 0, 255).astype(np.uint8)
+	crest = np.zeros((H, W), np.uint8)
+	for top in range(0, H, BLOCK):
+		crest[top:top + BLOCK] = stands[top:top + BLOCK].max(axis=0)
+	for top in range(0, H, STACK):
+		crest[min(top + 1, H - 1)] = stands[top:top + STACK].max(axis=0)
+	return np.dstack([(fine >> 8).astype(np.uint8), (fine & 255).astype(np.uint8), crest])
+
 def summit_rock(b):
 	"""The granite under your feet on a summit, close enough to see the grain:
 	speckled grey stone, cracks, lichen, and knobs and dishes that catch the
@@ -386,6 +442,11 @@ def export(vid, view, previews=(), log=print, out=None):
 	if vid.startswith("topout_"):
 		# standing on the top: eye at head height, the rock from a few steps out
 		tune = dict(dict(near=5.0, eye_h=1.7), **tune)
+	wall = vid.startswith("wall_")
+	if wall:
+		# from the air, down to all but the ground under you
+		tune = dict(hpx=WALL_HPX, vpx=WALL_VPX, seek=0, near=60.0, knee=-40.0,
+			bottom=-75.0 if view["up"] > 200.0 else -45.0)
 	tune = dict(tune, **{k: v for k, v in view.items() if k in ("top", "bottom", "seek", "near", "eye_h", "summit", "hpx", "vpx")})
 	if vid in EYES:
 		lat, lon = EYES[vid]
@@ -420,13 +481,20 @@ def export(vid, view, previews=(), log=print, out=None):
 	if (ex2, ey2) != (ex, ey):
 		ex, ey = ex2, ey2
 		T = cast.Terrain(ex, ey)
-	ez = float(T.height(np.array([ex]), np.array([ey]))[0]) + eye_h
+	ground = float(T.height(np.array([ex]), np.array([ey]))[0])
+	if wall:
+		eye_h = view.get("foot", ground) + view["up"] + 3.0 - ground
+	ez = ground + eye_h
 	top, bottom = frame(T, ex, ey, ez, az0, az1, near)
 	top, bottom = tune.get("top", top), tune.get("bottom", bottom)
 	if vid.startswith("topout_"):
 		# not straight down the wall: out over the country
 		bottom = max(bottom, -36.0)
-	P = cast.Proj(az0=az0, az1=az1, hpx=tune.get("hpx", HPX), vpx=tune.get("vpx", VPX), top=top, bottom=bottom)
+	if wall and "top" not in tune:
+		# up to the skyline and the trees on it (the sky above needs no picture)
+		Q, D = _coarse(T, ex, ey, ez, az0, az1, near)
+		top = round(float(Q.angle(np.argmax(np.isfinite(D).any(axis=1)))) + 3.0, 1)
+	P = cast.Proj(az0=az0, az1=az1, hpx=tune.get("hpx", HPX), vpx=tune.get("vpx", VPX), top=top, bottom=bottom, knee=tune.get("knee", -14.0))
 	log("%s: %d x %d, %.0f to %.0f degrees up" % (vid, P.width, P.height, bottom, top))
 	sc, b = bake(ex, ey, P, eye_h=eye_h, near=near, terrain=T, log=log)
 	anc = anchors(view, b, P, T, sc.eye, log)
@@ -434,6 +502,14 @@ def export(vid, view, previews=(), log=print, out=None):
 		summit_rock(b)
 	out = out or os.path.join(ROOT, "assets", "vistas", vid)
 	os.makedirs(out, exist_ok=True)
+	if wall and not view.get("wide"):
+		# your own wall hides the left of the screen, up to its top: nothing to keep there
+		low = P.angle(np.arange(P.height) + 0.5) < (2.0 * view["level"][1] - 330.0) / P.vpx
+		hide = np.zeros(b["land"].shape, bool)
+		hide[low, :WALL_EDGE] = True
+		b["land"] = b["land"] & ~hide
+		for k in ("albedo", "sun", "open", "snow", "fall", "perm", "mist", "material"):
+			b[k] = np.where(hide[..., None] if b[k].ndim == 3 else hide, 0, b[k]).astype(b[k].dtype)
 	land = b["land"]
 	_save(os.path.join(out, "albedo.webp"), np.dstack([_steps(b["albedo"], 32), land.astype(np.float32)]))
 	sun = _steps(b["sun"], 16)
@@ -449,7 +525,11 @@ def export(vid, view, previews=(), log=print, out=None):
 		"eye": {"lon": round(lon2, 5), "lat": round(lat2, 5), "elevation_m": round(ez)},
 		# land running off the top edge: the game won't tip the view past it
 		"top_land": bool(land[0].mean() > 0.01), "anchors": anc}
-	if vid.startswith(("topout_", "game_")):
+	if wall:
+		meta["climb_m"] = view["up"]
+		meta["level"] = list(view["level"])
+		Image.fromarray(reach(b, view["up"])).save(os.path.join(out, "reach.webp"), "WEBP", lossless=True, method=6, exact=True)
+	if vid.startswith(("topout_", "game_", "wall_")):
 		# you stand out in the sun, not back from a railing in shade
 		meta["lit_near"] = True
 		b["lit_near"] = True
@@ -480,10 +560,13 @@ if __name__ == "__main__":
 		args = [a for a in sys.argv[1:k] if not a.startswith("--")]
 	vpath = os.path.join(HERE, "cache", "views.json")
 	views = json.load(open(vpath)) if os.path.exists(vpath) else {}
-	for sid, st in list(STORY.items()) + list(TOPOUT.items()) + list(GAMES.items()):
+	for st in WALLS.values():
+		left = st["to"] - WALL_X / WALL_HPX
+		st.update(az=(left, left + 960.0 / WALL_HPX), find=[])
+	for sid, st in list(STORY.items()) + list(TOPOUT.items()) + list(GAMES.items()) + list(WALLS.items()):
 		views[sid] = dict(st, **{"from": st["az"][0], "to": st["az"][1],
 			"targets": [{"id": t, "bearing": 0.0, "mi": 0.0, "floor": False, "fall": False} for t in st["find"]]})
-	if args in (["story"], ["topout"], ["game"]):
+	if args in (["story"], ["topout"], ["game"], ["wall"]):
 		ids = [i for i in views if i.startswith(args[0] + "_")]
 	else:
 		ids = list(views) if args == ["all"] else args

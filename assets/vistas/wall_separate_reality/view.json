@@ -1,0 +1,29 @@
+{
+	"title": "Beside Separate Reality",
+	"az0": 3.0,
+	"az1": 99.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 31.7,
+	"bottom": -45.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1113
+	],
+	"horizon_row": 475.5,
+	"eye": {
+		"lon": -119.6708,
+		"lat": 37.7196,
+		"elevation_m": 1427
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 37.0,
+	"level": [
+		165,
+		160
+	],
+	"lit_near": true
+}

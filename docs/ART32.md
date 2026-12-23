@@ -66,7 +66,9 @@ snapped the color literals in the menu, climbing and station code. The
 mini-game screens are painted in code at one art pixel to a game pixel
 (`scripts/ui/mini_art.gd`), and what stands behind volleyball, Ultimate, the
 mule string and the chairlift is the real view from there
-(`tools/vistas/bake.py`'s "game" views, shown with `MiniArt.far_view`).
+(`tools/vistas/bake.py`'s "game" views, shown with `MiniArt.far_view`). The
+country beside every climb is real as well (its "wall" views, see
+`docs/CLIMBING_MINIGAME.md`).
 
 ## The ground outdoors
 

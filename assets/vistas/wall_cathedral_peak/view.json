@@ -1,0 +1,29 @@
+{
+	"title": "Beside Cathedral Peak",
+	"az0": 47.0,
+	"az1": 143.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 5.0,
+	"bottom": -75.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		938
+	],
+	"horizon_row": 75.0,
+	"eye": {
+		"lon": -119.4042,
+		"lat": 37.8468,
+		"elevation_m": 3363
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 244.0,
+	"level": [
+		140,
+		100
+	],
+	"lit_near": true
+}

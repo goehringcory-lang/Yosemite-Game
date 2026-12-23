@@ -1,0 +1,29 @@
+{
+	"title": "Beside the Firefall Slab",
+	"az0": -53.0,
+	"az1": 43.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 26.3,
+	"bottom": -45.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1032
+	],
+	"horizon_row": 394.5,
+	"eye": {
+		"lon": -119.5706,
+		"lat": 37.7363,
+		"elevation_m": 1285
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 61.0,
+	"level": [
+		232,
+		216
+	],
+	"lit_near": true
+}

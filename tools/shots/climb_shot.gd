@@ -17,6 +17,7 @@ extends Node
 ##                or placing gear: "place" (picking and seating a cam), "clip"
 ##                (off a crimp), "booty" (working stuck gear free), "rack"
 ##                (pieces of every quality on the wall, the rack on the harness)
+##   SHOT_CAMP    where the "night" is spent: "hanging" (the default) or "ledge"
 ##   SHOT_DIR     folder for the PNGs (default user://)
 ##   SHOT_SEASON  GameClock.Season to shoot in (0 spring .. 3 winter)
 ##   SHOT_UNLIT   1 to leave the wall unlit (ClimbLight off), as on Low
@@ -299,9 +300,10 @@ func _ready() -> void:
 			"falcon":
 				game.send_falcon()
 			"night":
-				game._night = {"night": 1, "place": "hanging", "meal": "an acorn cake"}
+				game._night = {"night": 1, "place": _env("SHOT_CAMP", "hanging"), "meal": "an acorn cake"}
 				game._phase = ClimbMinigame.Phase.NIGHT
 				game._night_age = 2.0
+				game._make_camp()
 		for f in 40:
 			await get_tree().process_frame
 		if _env("SHOT_SPECIAL", "") == "falcon":

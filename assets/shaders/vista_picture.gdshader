@@ -54,6 +54,11 @@ uniform float cloud_scale = 1.0;
 uniform float storm = 0.0;
 uniform float photo = 0.0;  // 1 an old black and white print
 uniform float still = 0.0;  // 1 freezes everything that moves (for stills)
+// beside a climb: how far (m) the eye still is below the top, and how far the
+// foot is (see row_seen)
+uniform sampler2D reach_tex : filter_nearest, repeat_disable;
+uniform float lower = 0.0;
+uniform float climb_m = 1.0;
 uniform float clock = 0.0;  // seconds, when still
 
 const vec3 LUM = vec3(0.3, 0.55, 0.15);
@@ -89,6 +94,55 @@ float vnoise(vec2 p) {
 float row_deg(float row) {
 	float knee_row = (top_deg - knee) * vpx;
 	return row <= knee_row ? top_deg - row / vpx : knee - (row - knee_row) / (vpx * squeeze);
+}
+
+// The view beside a climb is painted once, from the height of the route's top.
+// From `lower` metres down, what stands d metres off looks lower / d higher
+// (as a tangent), so the near walls rise over you and the far country drops
+// behind them. Everything in sight from below is in sight from straight above
+// it too, so the one picture holds the whole climb, and each line of sight
+// takes the nearest thing that reaches up to it. That is a search up the
+// column from its foot; reach_tex's third channel holds how high each block
+// of rows (and, a row down, each stack of blocks) stands from the foot of the
+// climb. From part of the way up it stands no higher than that share of the
+// way between there and its height from the top, so whole runs that stand too
+// low are passed over at one look.
+const int BLOCK = 8;
+const int STACK = 64;
+
+float metres(float octaves) {
+	return 8.0 * exp2(octaves * 14.0);
+}
+
+// no part of the block (or stack) from row `top`, whose height from the foot
+// is kept in row `kept`, stands higher than this
+float crest(int x, int top, int kept) {
+	float foot = texelFetch(reach_tex, ivec2(x, kept), 0).b * 255.0;
+	return mix(tan(radians(row_deg(float(top)))), foot > 254.5 ? 1e6 : tan(radians(foot * 0.3 - 30.0)), lower / climb_m);
+}
+
+int row_seen(int x, float want) {
+	int rows = int(tex_size.y);
+	for (int s = (rows - 1) / STACK; s >= 0; s--) {
+		int top = s * STACK;
+		if (crest(x, top, min(top + 1, rows - 1)) < want) {
+			continue;
+		}
+		for (int b = min(top + STACK, rows) - 1; b >= top; b = (b / BLOCK) * BLOCK - 1) {
+			int first = (b / BLOCK) * BLOCK;
+			if (crest(x, first, first) < want) {
+				continue;
+			}
+			for (int r = b; r >= first; r--) {
+				vec2 far = texelFetch(reach_tex, ivec2(x, r), 0).rg;
+				float octaves = (far.r * 65280.0 + far.g * 255.0) / 65535.0;
+				if (tan(radians(row_deg(float(r) + 0.5))) + lower / metres(octaves) >= want) {
+					return octaves < 1.0 ? r : -1;
+				}
+			}
+		}
+	}
+	return -1;
 }
 
 vec3 tone(vec3 col) {
@@ -167,9 +221,14 @@ void fragment() {
 	float az = az0 + (float(cell.x) + 0.5) / hpx;
 	float deg = row_deg(float(cell.y) + 0.5);
 	float dith = bayer(cell);
-	vec2 uv = (vec2(cell) + 0.5) / tex_size;
-	bool inside = cell.y >= 0 && cell.x >= 0 && float(cell.x) < tex_size.x;
-	bool below = float(cell.y) >= tex_size.y;
+	ivec2 src = cell; // the painted texel in sight here
+	bool inside = cell.x >= 0 && float(cell.x) < tex_size.x;
+	if (lower > 0.0 && inside) {
+		src.y = row_seen(cell.x, tan(radians(deg)));
+	}
+	inside = inside && src.y >= 0;
+	bool below = float(src.y) >= tex_size.y;
+	vec2 uv = (vec2(src) + 0.5) / tex_size;
 	vec4 alb4 = inside && !below ? texture(albedo_tex, uv) : vec4(0.0);
 	vec3 col;
 	if (below) {
@@ -197,7 +256,7 @@ void fragment() {
 		if (mat == 0) {
 			// rock too steep to hold it stays bare, and on the slabs it hangs on
 			// in ragged tongues; the granite between is winter's, wet and grey
-			float cling = vnoise(vec2(cell) / vec2(5.0, 16.0)) * 0.6 + vnoise(vec2(cell) / vec2(2.0, 5.0)) * 0.4;
+			float cling = vnoise(vec2(src) / vec2(5.0, 16.0)) * 0.6 + vnoise(vec2(src) / vec2(2.0, 5.0)) * 0.4;
 			snow *= step(0.02 + cling * 0.15, aux.b);
 			float wintry = 1.0 - smoothstep(0.0, 0.5, snow_line);
 			alb = mix(alb, vec3(dot(alb, LUM)) * vec3(0.98, 1.0, 1.06), 0.4 * wintry) * (1.0 - 0.07 * wintry);
@@ -206,7 +265,7 @@ void fragment() {
 		// Lichen-dark runnels and a narrow polished shoulder on the
 		// sunward lip. Distant ridges keep their clean silhouettes.
 		if (mat == 0 && d < 12500.0) {
-			vec2 stone = vec2(cell);
+			vec2 stone = vec2(src);
 			float bend = vnoise(stone / 27.0) * 3.0;
 			vec2 seam = vec2((stone.x + bend) / 7.0, stone.y / 48.0);
 			float vein = vnoise(seam);
@@ -238,20 +297,20 @@ void fragment() {
 		float skyl = floor(aux.r * 6.0 + 0.5 + dith * 0.3) / 6.0;
 		vec3 sky_light = (0.12 + 0.88 * skyl) * amb_col;
 		vec3 bounce = sun_col * (0.07 * (1.0 - direct) * all_sun * (1.0 - storm));
-		col = alb * (sun_col * direct * (leafy ? 1.15 : 1.45) + sky_light * (1.05 - 0.5 * direct) + bounce);
+		col = alb * (sun_col * direct * (leafy || mat == 2 ? 1.15 : 1.45) + sky_light * (1.05 - 0.5 * direct) + bounce);
 		vec3 white = clamp(amb_col * 1.25 + sun_col * (0.35 + 0.65 * direct) * 0.8, 0.0, 1.2);
 		if (mat == 3) {
 			// water mirrors the sky, and glitters where the sun finds it
 			vec3 sky_ref = sky_mid * 0.55 + sky_low * 0.45;
 			col = col * 0.35 + sky_ref * 0.62 + sun_col * direct * 0.08;
-			float glint = step(0.93, hash(vec2(cell) + floor(t * 5.0) * 7.31)) * direct;
+			float glint = step(0.93, hash(vec2(src) + floor(t * 5.0) * 7.31)) * direct;
 			col += white * glint * 0.5;
 		}
 		// white water, coming down
 		float fa = wat.r * clamp((wat.g - fall_need) / 0.12 + 0.5, 0.0, 1.0);
-		float run = 0.84 + 0.16 * step(0.5, fract(float(cell.y) * 0.19 - t * 2.6 + hash(vec2(float(cell.x), 3.0))));
+		float run = 0.84 + 0.16 * step(0.5, fract(float(src.y) * 0.19 - t * 2.6 + hash(vec2(float(src.x), 3.0))));
 		col = mix(col, white * run, fa);
-		float mist = wat.b * 0.5 * (0.85 + 0.15 * sin(t * 1.3 + float(cell.x) * 0.4));
+		float mist = wat.b * 0.5 * (0.85 + 0.15 * sin(t * 1.3 + float(src.x) * 0.4));
 		col = mix(col, white, mist * step(fall_need, 0.7));
 		col = mix(vec3(dot(col, LUM)) * vec3(0.5, 0.48, 0.5), col, 0.45 + 0.55 * frame) * (0.62 + 0.38 * frame);
 		// the air: far things fade toward the sky's blue, red light lost first
