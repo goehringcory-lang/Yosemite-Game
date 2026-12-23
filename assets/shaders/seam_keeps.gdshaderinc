@@ -14,6 +14,7 @@ float seam_hash(vec2 p) {
 }
 
 float seam_noise(vec2 p) {
+	p += 0.0005; // off the cells' edges (see vnoise in seasonal_ground)
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);

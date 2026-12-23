@@ -24,6 +24,7 @@ float hash(vec2 p) {
 }
 
 float noise(vec2 p) {
+	p += 0.0005; // off the cells' edges (see vnoise in seasonal_ground)
 	vec2 i = floor(p);
 	vec2 f = p - i;
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);

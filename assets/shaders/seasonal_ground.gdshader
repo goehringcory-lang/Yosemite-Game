@@ -167,6 +167,10 @@ float flowery(vec3 c) {
 
 // smooth value noise, for drifts with soft edges
 float vnoise(vec2 p) {
+	// off the cells' edges by a hair: a pixel lying right on one could take
+	// its cell from this side of it and its place in the cell from the other,
+	// and the noise jumped there: a thin straight line down through the snow
+	p += 0.0005;
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
