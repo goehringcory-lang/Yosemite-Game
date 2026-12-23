@@ -8,6 +8,7 @@ and squeezed below Proj.knee, so a view straight down off a rim still fits.
 """
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass
 
@@ -85,10 +86,29 @@ class Terrain:
 				if bad2.any():
 					rr, cc = np.nonzero(bad2)
 					a[rr, cc] = sample_grid(fa[0], fa[1], fa[2], fa[3], x0 + (cc + 0.5) * res, yt - (rr + 0.5) * res)
+		self._pack()
+
+	def _pack(self):
 		self.args = (self.levels[0][0], self.levels[0][1], self.levels[0][2],
 			self.levels[1][0], self.levels[1][1], self.levels[1][2],
 			self.levels[2][0], self.levels[2][1], self.levels[2][2],
 			self.far, float(geo.FAR[0]), float(geo.FAR[3]))
+
+	def flooded(self, deck) -> "Terrain":
+		"""The same country with a sea of cloud lying in it: deck(x, y) is how
+		high its top is."""
+		def fill(a, x0, yt, res):
+			out = np.empty_like(a)
+			xs = x0 + (np.arange(a.shape[1]) + 0.5) * res
+			for r in range(0, a.shape[0], 256):
+				ys = yt - (np.arange(r, min(r + 256, a.shape[0])) + 0.5) * res
+				out[r:r + 256] = np.maximum(a[r:r + 256], deck(*np.meshgrid(xs, ys)))
+			return out
+		sea = copy.copy(self)
+		sea.levels = [[fill(*level)] + level[1:] for level in self.levels]
+		sea.far = fill(self.far, geo.FAR[0], geo.FAR[3], geo.FAR_RES)
+		sea._pack()
+		return sea
 
 	def height(self, x, y):
 		x = np.ascontiguousarray(x, np.float64)

@@ -28,31 +28,31 @@ const CHAPTERS: Array[Dictionary] = [
 		"line": "A cabin under the apple trees, a borrowed book, and a Guardian nobody can find."},
 	{"id": "rim", "title": "The Rim", "begun": "leonard_belay",
 		"line": "Your first tick is in the book. Above the Apron the granite goes on, all the way up to Glacier Point.",
-		"hour": 9.5, "ground": "curry",
+		"hour": 9.5,
 		"painted": {"view": "story_curry", "center": "glacier_point", "rise": [-16.0, -5.0]}},
 	{"id": "walls", "title": "Domes and Walls", "begun": "eichorn_spires",
 		"line": "From the rim you can see how the whole Valley fits together. Now the cracks get longer, and the days on them too.",
-		"hour": 16.0, "ground": "valley_forest",
+		"hour": 16.0,
 		"painted": {"view": "glacier_point", "center": "half_dome", "rise": [-6.0, 1.0]}},
 	{"id": "high_country", "title": "The High Country", "begun": "muir_cathedral",
 		"line": "The Tioga Road is open. Above the trees the granite runs out to the crest, and the summer up here is short.",
-		"hour": 8.0, "ground": "meadow", "alpine": true, "season": 1,
+		"hour": 8.0, "season": 1,
 		"painted": {"view": "vista_lembert_dome", "center": "cathedral_peak", "rise": [-4.0, 2.0]}},
 	{"id": "nose", "title": "The Nose", "begun": "harding_summit",
 		"line": "Three thousand feet of granite, and a winter's acorns to carry up it. Everything you've learned goes up with you.",
-		"hour": 17.4, "ground": "el_cap_meadow", "season": 2,
+		"hour": 17.4, "season": 2,
 		"painted": {"view": "story_el_cap_meadow", "center": "nose", "rise": [-18.0, -7.0]}},
 	{"id": "last_page", "title": "The Last Page", "begun": "clark_last_page",
 		"line": "The guidebook is full. Galen Clark's book isn't, quite.",
-		"hour": 17.8, "ground": "valley_forest", "sun_behind": true,
+		"hour": 17.8,
 		"painted": {"view": "vista_tunnel_view", "center": "half_dome", "rise": [-3.0, 2.0], "pan": -4.0}},
 	{"id": "lost_guardian", "title": "The Lost Guardian", "begun": "lost_guardian",
 		"line": "A gap in the talus under the Royal Arches, stacked shut since before you came. Clark has set the stones aside.",
-		"hour": 18.6, "ground": "valley_forest",
+		"hour": 18.6,
 		"painted": {"view": "story_ahwahnee", "center": "column_face", "rise": [-3.0, 4.0]}},
 	{"id": "guardian_year", "title": "The Guardian's Year", "feast": true,
 		"line": "The search is over, and the looking after begins. One job a season, and the Valley to keep.",
-		"hour": 6.4, "ground": "valley_forest",
+		"hour": 6.4,
 		"painted": {"view": "vista_tunnel_view", "center": "half_dome", "rise": [-3.0, 3.0], "pan": 4.0}},
 ]
 
@@ -109,8 +109,6 @@ static func card_spec(index: int) -> Dictionary:
 	spec["big_title_at"] = 1.2
 	spec["lines"] = [chapter.line]
 	spec["rise"] = 8.0
-	if not spec.has("view"):
-		spec["view"] = []
 	return spec
 
 

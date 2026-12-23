@@ -12,7 +12,7 @@ from numba import njit
 
 import cast
 import scene as S
-from scene import FALL, FOREST, MEADOW, ROCK, SCRUB, TREE, WATER, fbm, hash2, vnoise
+from scene import CLOUD, FALL, FOREST, MEADOW, ROCK, SCRUB, TREE, WATER, fbm, hash2, vnoise
 
 # the four suns baked into a view: bearing, height (degrees)
 SUNS = [(78.0, 5.0), (108.0, 34.0), (252.0, 34.0), (283.0, 5.0)]
@@ -28,7 +28,7 @@ def lerp(a, b, t):
 	return np.asarray(a, np.float64) * (1 - t) + np.asarray(b, np.float64) * t
 
 
-def ground_albedo(sc: S.Scene) -> np.ndarray:
+def ground_albedo(sc: S.Scene, clear: float = 220.0) -> np.ndarray:
 	X, Y, Z = sc.X, sc.Y, sc.Z.astype(np.float64)
 	foot = sc.foot.astype(np.float64)
 	steep_f = np.degrees(np.arccos(np.clip(sc.n_fine[..., 2], -1, 1)))
@@ -63,36 +63,94 @@ def ground_albedo(sc: S.Scene) -> np.ndarray:
 	hh = lambda dx, dy: cast.heights_at(np.ascontiguousarray(X + dx, np.float64).ravel(), np.ascontiguousarray(Y + dy, np.float64).ravel(),
 		np.ascontiguousarray(s, np.float64).ravel(), *sc.terrain.args).reshape(X.shape).astype(np.float64)
 	lap = (hh(s, 0) + hh(-s, 0) + hh(0, s) + hh(0, -s) - 4.0 * hh(0, 0)) / s
+	lap = np.nan_to_num(lap)  # (level where the map runs out beside it)
 	rock = rock * (1.0 - np.clip(lap * 0.075, -0.09, 0.22))[..., None]
 	# lichen, duff and weather: nothing is one flat colour
 	rock = rock * (0.9 + 0.2 * fbm(X / 70.0, Y / 70.0, 14, 3))[..., None]
 	out = rock
-	# talus and brush
-	cell = 9.0
-	hsh = hash2(np.floor(X / cell), np.floor(Y / cell), 21)
-	scrub = lerp(np.array([0.63, 0.60, 0.54]), np.array([0.40, 0.45, 0.26]), (hsh > 0.55) * smooth(40.0, 6.0, foot) * 0.9 + 0.1)
-	out = np.where((sc.material == SCRUB)[..., None], scrub, out)
+	out = np.where((sc.material == SCRUB)[..., None], brush(sc, rock, X, Y, foot), out)
+	# what lies between the plants close by: needles and sand over the rock
+	litter = lerp(rock, np.array([0.47, 0.39, 0.29]), 0.3 + 0.45 * smooth(0.4, 0.6, fbm(X / 5.0, Y / 5.0, 37, 3)))
+	litter = litter * (0.8 + 0.4 * fbm(X / 0.9, Y / 0.9, 38, 4))[..., None]
 	# meadow: green by the water, gold where it's dry
 	m = fbm(X / 160.0, Y / 160.0, 12, 3)
 	meadow = lerp(np.array([0.50, 0.62, 0.27]), np.array([0.74, 0.70, 0.36]), smooth(0.35, 0.7, m))
 	wet = smooth(-60.0, 0.0, sc.river)
 	meadow = lerp(meadow, np.array([0.40, 0.56, 0.24]), wet * 0.6)
-	meadow *= (0.94 + 0.12 * hash2(np.floor(X / 6.0), np.floor(Y / 6.0), 2))[..., None]
+	meadow *= (0.9 + 0.2 * fbm(X / 7.0, Y / 7.0, 2, 3))[..., None]
+	# (at your feet it is tufts with bare ground between, not one green sheet)
+	blade = fbm(X / 0.7, Y / 0.7, 39, 4)
+	tufts = smooth(0.0, 0.05, blade - 0.62 + 0.24 * smooth(0.35, 0.65, fbm(X / 9.0, Y / 9.0, 40, 3)))
+	meadow = lerp(meadow, lerp(litter, meadow * (0.55 + 0.75 * blade)[..., None], tufts), smooth(270.0, 100.0, sc.depth))
 	out = np.where((sc.material == MEADOW)[..., None], meadow, out)
 	# the forest's canopy, seen from too far to tell the trees apart
 	low = np.array([0.12, 0.22, 0.13])
 	mid = np.array([0.10, 0.19, 0.13])
 	high = np.array([0.12, 0.19, 0.15])
 	canopy = lerp(lerp(low, mid, smooth(1300.0, 1900.0, Z)), high, smooth(2300.0, 2900.0, Z))
-	c2 = hash2(np.floor(X / 13.0), np.floor(Y / 13.0), 31)
+	c2 = np.clip((fbm(X / 11.0, Y / 11.0, 31, 3) - 0.5) * 2.2 + 0.5, 0.0, 1.0)
 	c3 = fbm(X / 220.0, Y / 220.0, 33, 2)
 	amp = smooth(60.0, 5.0, foot)
 	canopy = canopy * (1.0 + ((c2 - 0.5) * 0.55 * amp + (c3 - 0.5) * 0.3))[..., None]
+	# high up and on steep ground the trees stand apart: rock and brush between
+	thin = np.maximum(smooth(2550.0, 2900.0, Z), smooth(32.0, 42.0, sc.slope)) * smooth(9.0, 2.5, foot)
+	open_ground = lerp(rock, np.array([0.34, 0.37, 0.23]), smooth(0.42, 0.6, fbm(X / 8.0, Y / 8.0, 35, 3)) * 0.7)
+	canopy = lerp(canopy, open_ground, thin * smooth(0.38, 0.52, fbm(X / 19.0, Y / 19.0, 36, 3)))
+	# near enough to tell the trees apart, what shows between them is brush in
+	# their shade, not the smooth green of a far wood
+	under = brush(sc, rock, X, Y, foot, FOREST) * np.array([0.40, 0.52, 0.43])
+	canopy = lerp(canopy, lerp(under, canopy, 0.62 - 0.4 * thin), smooth(5.0, 2.5, foot))
+	# within `clear` metres no trees stand up (see trees()): bare needles, sand and rock
+	canopy = lerp(canopy, litter, smooth(clear * 1.3, clear * 0.9, sc.depth))
 	out = np.where((sc.material == FOREST)[..., None], canopy, out)
 	# water
 	lake = np.array([0.10, 0.30, 0.44])
 	out = np.where((sc.material == WATER)[..., None], lake, out)
 	return np.clip(out, 0.0, 1.0).astype(np.float32)
+
+
+@njit(cache=True)
+def _stand_brush(bush, tall, land):
+	"""Stands the brush up off the ground it covers: [1 its shaded foot, 2 its
+	leaves, 3 its sunny top, 0 none] for every pixel."""
+	H, W = bush.shape
+	part = np.zeros((H, W), np.uint8)
+	for c in range(W):
+		left = 0
+		for r in range(H - 1, -1, -1):
+			if not land[r, c]:
+				left = 0
+				continue
+			if bush[r, c]:
+				part[r, c] = 2 if left > 0 or (r < H - 1 and part[r + 1, c] > 0) else 1
+				left = tall[r, c]
+			elif left > 0:
+				left -= 1
+				part[r, c] = 2
+			if part[r, c] == 0 and r < H - 1 and part[r + 1, c] == 2:
+				part[r + 1, c] = 3
+	return part
+
+
+def brush(sc: S.Scene, rock, X, Y, foot, where=SCRUB):
+	"""Manzanita, huckleberry oak and low pine on broken ground: clumps that
+	gather here and thin out there, with gravel and slabs between them."""
+	thick = smooth(0.34, 0.66, fbm(X / 52.0, Y / 52.0, 21, 3))
+	lump = fbm(X / 6.5, Y / 6.5, 22, 3)
+	deep = lump - (0.64 - 0.2 * thick)
+	bush = (sc.material == where) & (deep > 0.0) & (sc.depth > 45.0)
+	# (up to two metres tall, and low at the edge of a clump)
+	high = 2.0 * np.clip(0.25 + deep / 0.09, 0.0, 1.0) * (0.6 + 0.6 * vnoise(X / 2.0, Y / 2.0, 25))
+	tall = np.clip(np.round(high * sc.proj.vpx * 57.3 / np.maximum(sc.depth, 1.0)), 0, 40).astype(np.int32)
+	part = _stand_brush(bush, tall, sc.land)
+	ground = lerp(rock, np.array([0.66, 0.61, 0.52]), 0.45) * (0.9 + 0.2 * vnoise(X / 2.6, Y / 2.6, 23))[..., None]
+	leaf = lerp(np.array([0.33, 0.40, 0.22]), np.array([0.44, 0.47, 0.27]), smooth(0.35, 0.65, vnoise(X / 24.0, Y / 24.0, 24)))
+	shade = np.array([0.0, 0.66, 1.0, 1.22])[part] * (0.82 + 0.36 * vnoise(X / 1.7, Y / 1.7, 26))
+	shade = shade * (1.0 + (vnoise(X / 0.45, Y / 0.45, 27) - 0.5) * 0.5 * smooth(0.5, 0.15, foot))
+	near = np.where((part > 0)[..., None], leaf * shade[..., None], ground)
+	# far off, where a clump is smaller than a pixel, they run together
+	far = lerp(ground, leaf, 0.25 + 0.4 * thick)
+	return lerp(far, near, smooth(9.0, 4.0, foot))
 
 
 @njit(cache=True)
@@ -190,6 +248,53 @@ def _splat_trees(col, row, hpx, wpx, dist, tone, kind, D, tree_d, tree_id, tree_
 				tree_part[r, x] = part
 
 
+def close_granite(U, V, px, seed, wall):
+	"""The look of granite close to, over a surface laid out in metres
+	(U along, V across or up): its colour, its joints (0..1) and its relief."""
+	# grey, a little warm where it weathers, mottled
+	warm = smooth(0.4, 0.7, fbm(U / 9.0, V / 9.0, seed, 3))
+	g = lerp(np.array([0.60, 0.60, 0.59]), np.array([0.74, 0.69, 0.60]), warm * 0.8)
+	g = g * (0.88 + 0.24 * fbm(U / 0.7, V / 0.7, seed + 1, 4))[..., None]
+	# biotite and feldspar flecks, a texel or two across however close
+	size = 0.012 * 2.0 ** np.ceil(np.log2(np.maximum(px * 1.4, 0.012) / 0.012))
+	fine = smooth(0.06, 0.012, px)
+	swarm = smooth(0.36, 0.66, fbm(U / 0.9, V / 0.9, seed + 6, 3))  # (they gather in patches)
+	for turn in (0.5, 1.2):
+		u, v = U * math.cos(turn) + V * math.sin(turn), V * math.cos(turn) - U * math.sin(turn)
+		h = hash2(np.floor(u / size), np.floor(v / size), seed + 2)
+		g = g * (1.0 - 0.24 * ((h < 0.09 * swarm) * fine))[..., None]
+		g = lerp(g, np.array([0.90, 0.88, 0.84]), (h > 1.0 - 0.05 * swarm) * fine * 0.45)
+	# lichen: black crusts and a few chartreuse rosettes
+	g = lerp(g, np.array([0.22, 0.23, 0.21]), smooth(0.66, 0.76, fbm(U / 1.6, V / 1.6, seed + 3, 4)) * 0.4)
+	g = lerp(g, np.array([0.70, 0.70, 0.40]), smooth(0.74, 0.80, fbm(U / 0.5 + 9.0, V / 0.5, seed + 4, 3)) * 0.3)
+	# joints: long, gently bending lines a few metres apart, that come and go,
+	# and a second set across them
+	crack = np.zeros(U.shape)
+	lip = np.zeros(U.shape)
+	sets = [(1.2, 3.6, 0.42, 1.0), (1.2 + 1.35, 5.5, 0.52, 0.8), (0.75, 1.3, 0.66, 0.5)]
+	if wall:
+		sets = [(math.pi / 2.0, 2.6, 0.36, 1.0), (0.06, 4.5, 0.55, 0.8), (math.pi / 2.0 - 0.2, 0.9, 0.62, 0.5)]
+	for k, (turn, gap, rare, deep) in enumerate(sets):
+		along = U * math.cos(turn) + V * math.sin(turn)
+		over = -U * math.sin(turn) + V * math.cos(turn)
+		bend = (fbm(along / (gap * 5.0), over / (gap * 5.0), seed + 10 + k, 3) - 0.5) * gap * 2.6
+		bend = bend + (vnoise(along / 0.5, over / 2.0, seed + 20 + k) - 0.5) * 0.07
+		t = (over + bend) / gap
+		cell = np.floor(t)
+		off = (t - cell - 0.25 - 0.5 * hash2(cell, cell * 3.0 + k, seed + 30 + k)) * gap
+		here = smooth(rare, rare + 0.1, vnoise(along / (gap * 1.7), cell * 7.31, seed + 40 + k)) * deep
+		wide = np.maximum(0.022, px * 0.6)
+		crack = np.maximum(crack, smooth(wide * 1.6, wide * 0.5, np.abs(off)) * here * np.minimum(1.0, 0.05 / px + 0.25))
+		# the sheet stands a little proud on one side of its joint
+		lip = np.maximum(lip, smooth(wide * 4.5, wide * 1.5, np.abs(off - wide * 2.6)) * here)
+	g = g * (1.0 - 0.5 * crack)[..., None] * (1.0 + 0.10 * lip * (1.0 - crack))[..., None]
+	# knobs and dishes
+	n0 = fbm(U / 1.8, V / 1.8, seed + 5, 3)
+	gu = (fbm((U + 0.25) / 1.8, V / 1.8, seed + 5, 3) - n0) / 0.25
+	gv = (fbm(U / 1.8, (V + 0.25) / 1.8, seed + 5, 3) - n0) / 0.25
+	return g, crack, gu, gv
+
+
 def trees(sc: S.Scene, seed: int = 1, clear: float = 220.0, block: float = 1500.0, clear_deg: float = -2.5, log=print):
 	"""Stands trees on the forested ground, each drawn at its real size."""
 	ex, ey, ez = sc.eye
@@ -208,18 +313,20 @@ def trees(sc: S.Scene, seed: int = 1, clear: float = 220.0, block: float = 1500.
 		pts.append(np.stack([ex + np.sin(aa) * rr, ey + np.cos(aa) * rr, rr, np.full(n, sp)], 1))
 	pts = np.concatenate(pts, 0)
 	x, y, d, sp = pts[:, 0], pts[:, 1], pts[:, 2], pts[:, 3]
-	z = sc.terrain.height(x, y).astype(np.float64)
+	ground = sc.dry or sc.terrain
+	z = ground.height(x, y).astype(np.float64)
 	s = np.maximum(sp * 0.7, 6.0)
-	zx = (sc.terrain.height(x + s, y) - sc.terrain.height(x - s, y)) / (2 * s)
-	zy = (sc.terrain.height(x, y + s) - sc.terrain.height(x, y - s)) / (2 * s)
+	zx = (ground.height(x + s, y) - ground.height(x - s, y)) / (2 * s)
+	zy = (ground.height(x, y + s) - ground.height(x, y - s)) / (2 * s)
 	slope = np.degrees(np.arctan(np.hypot(zx, zy)))
 	# what grows there
 	r = 30000
 	import geo
 	cx0, cy0 = math.floor((ex - r) / 10) * 10, math.floor((ey - r) / 10) * 10
 	cov_grid = geo.cover(cx0, cy0, cx0 + 2 * r, cy0 + 2 * r, 10)
-	ci = np.clip(((x - cx0) / 10).astype(np.int64), 0, cov_grid.shape[1] - 1)
-	cj = np.clip(((cy0 + 2 * r - y) / 10).astype(np.int64), 0, cov_grid.shape[0] - 1)
+	rx, ry = S.ragged(x, y)
+	ci = np.clip(((rx - cx0) / 10).astype(np.int64), 0, cov_grid.shape[1] - 1)
+	cj = np.clip(((cy0 + 2 * r - ry) / 10).astype(np.int64), 0, cov_grid.shape[0] - 1)
 	cov = cov_grid[cj, ci]
 	p = np.zeros(x.size)
 	p[cov == 10] = 0.95
@@ -250,16 +357,22 @@ def trees(sc: S.Scene, seed: int = 1, clear: float = 220.0, block: float = 1500.
 	height = np.where(oak, height * 0.5, height)
 	width = np.where(oak, height * 0.55, width)
 	col, row, dd = sc.project(x, y, z)
+	# the overlook is kept clear: a tree close by that is rooted below the view
+	# grows only up to about its foot (left out, they would leave a bare stripe
+	# there), some less than others, so their tops make no straight edge
+	room = math.tan(math.radians(clear_deg)) * dd + ez - z
+	less = 1.6 * smooth(0.3, 0.7, fbm(x / 45.0, y / 45.0, 92, 2)) + rng.uniform(0.0, 1.0, x.size)
+	least = rng.uniform(0.8, 2.2, x.size)
+	room = np.where(room > 0.0, np.maximum(room - dd * np.radians(less), dd * np.radians(least)), 1e6)
+	low = (dd < block) & (height > room)
+	width = np.where(low, width * np.maximum(room / height, 0.35), width)
+	height = np.where(low, room, height)
 	_c2, row_top, _d2 = sc.project(x, y, z + height)
 	hpx = row - row_top
 	wpx = np.degrees(np.arctan(width * 0.5 / np.maximum(dd, 1.0))) * P.hpx * 1.25
 	ok = (hpx >= 1.7) & (col > -4) & (col < P.width + 4) & (row > -2) & (row_top < P.height + 2)
-	# the overlook is kept clear: nothing close by stands up into the view
-	top_deg = np.degrees(np.arctan2(z + height - ez, np.maximum(dd, 1.0)))
-	base_deg = np.degrees(np.arctan2(z - ez, np.maximum(dd, 1.0)))
+	# (and nothing at all stands within `clear` metres)
 	ok &= dd > clear
-	# ... and trees rooted below the view don't stand up into it
-	ok &= ~((dd < block) & (top_deg > clear_deg) & (base_deg < clear_deg))
 	idx = np.nonzero(ok)[0]
 	order = idx[np.argsort(-dd[idx])]
 	H, W = sc.depth.shape
@@ -297,7 +410,9 @@ def apply_trees(sc: S.Scene, alb: np.ndarray, tree_id, tree_part, info):
 	H, W = m.shape
 	cols = np.nonzero(m)[1]
 	rows = np.nonzero(m)[0]
-	az = np.radians(sc.proj.az0 + (cols + 0.5) / sc.proj.hpx)
+	# (each turned a little its own way, or a whole forest would step from one
+	# shade to the next along a straight line down the picture)
+	az = np.radians(sc.proj.az0 + (cols + 0.5) / sc.proj.hpx) + ((tone * 97.0) % 1.0 - 0.5) * 1.2
 	right = np.stack([np.cos(az), -np.sin(az), np.zeros_like(az)], 1)
 	back = np.stack([-np.sin(az), -np.cos(az), np.zeros_like(az)], 1)
 	up = np.array([0.0, 0.0, 1.0])
@@ -447,7 +562,8 @@ def falls(sc: S.Scene, tree_d: np.ndarray, log=print):
 				y0, y1 = int(cy - ry * 2.2), int(cy + ry * 0.8) + 1
 				for y in range(max(y0, 0), min(y1, H)):
 					for x in range(max(x0, 0), min(x1, W)):
-						if sc.depth[y, x] < dk * 0.9 - 20:
+						# (behind the ground and the trees that stand before it)
+						if min(sc.depth[y, x], tree_d[y, x]) < dk * 0.9 - 20:
 							continue
 						u = (x - cx) / (rx * 1.6)
 						v = (y - (cy - ry * 0.6)) / (ry * 1.5)
@@ -476,4 +592,34 @@ def sunlight(sc: S.Scene, n_fine, n_broad, X, Y, Z, mat, log=print) -> np.ndarra
 		sh = cast.shadow(sc.terrain, X, Y, np.where(land, Z + 1.5, np.nan), sc.foot, az, el)
 		out[..., k] = lam * sh
 	out[~land] = 0.0
+	return out
+
+
+def cloud_heaps(x, y):
+	"""How the top of a sea of cloud stands above its creases (metres): heaps
+	of billows, drawn out along the Valley."""
+	x = np.asarray(x, np.float64)
+	y = np.asarray(y, np.float64)
+	x = x + 260.0 * (fbm(x / 900.0, y / 900.0, 90, 2) - 0.5)
+	y = y + 260.0 * (fbm(x / 900.0 + 7.0, y / 900.0, 91, 2) - 0.5)
+	heap = lambda m, seed: np.abs(2.0 * vnoise(x / (m * 1.25), y / m, seed) - 1.0)
+	return 62.0 * heap(760.0, 93) + 34.0 * heap(330.0, 94) + 15.0 * heap(140.0, 95) + 6.0 * heap(58.0, 96)
+
+
+def cloud_deck(level: float):
+	"""The top of a sea of cloud lying `level` metres up: cloud_heaps on long swells."""
+	return lambda x, y: level + 90.0 * (fbm(np.asarray(x) / 3600.0, np.asarray(y) / 2600.0, 92, 2) - 0.5) + cloud_heaps(x, y)
+
+
+def cloud_light(sc: S.Scene, X, Y, Z, n) -> np.ndarray:
+	"""The four suns on the top of a sea of cloud (N, 4): soft on the billows,
+	which let light through, and firm where a mountain's shadow falls."""
+	out = np.zeros(X.shape + (4,), np.float32)
+	foot = np.full(X.shape, 12.0)
+	for k, (az, el) in enumerate(SUNS):
+		a, e = math.radians(az), math.radians(el)
+		lam = n[..., 0] * math.sin(a) * math.cos(e) + n[..., 1] * math.cos(a) * math.cos(e) + n[..., 2] * math.sin(e)
+		mountain = cast.shadow(sc.dry, X, Y, Z + 2.0, foot, az, el)
+		heaps = cast.shadow(sc.terrain, X, Y, Z + 14.0, foot, az, el)
+		out[..., k] = np.clip((lam + 0.4) / 1.4, 0.0, 1.0) * mountain * (0.45 + 0.55 * heaps)
 	return out
