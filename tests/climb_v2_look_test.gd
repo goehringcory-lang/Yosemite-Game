@@ -698,4 +698,5 @@ func test_live_views() -> void:
 			var cam := view.camera_at(at)
 			inside = inside and cam.x <= 0.0 and cam.y <= 0.0 and cam.x + shown.x >= 479.9 and cam.y + shown.y >= 269.9
 		check(inside and view._people, "%s: rock to stand on, and no edge of the picture shows" % climb.id)
+		check(is_equal_approx(view._zoom(), 1.0), "%s: its top is drawn pixel for pixel, not stretched to fill the screen" % climb.id)
 		view.free()

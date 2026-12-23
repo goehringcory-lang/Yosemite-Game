@@ -173,7 +173,6 @@ static func views() -> Array[Dictionary]:
 				out.append(_backdrop(StoryMoments.MOMENTS[quest_id]))
 	var sunrise := _backdrop(Opening.TUNNEL_VIEW)
 	sunrise.merge(SUNRISE, true)
-	sunrise.sun_behind = false
 	out.append(sunrise)
 	return out
 

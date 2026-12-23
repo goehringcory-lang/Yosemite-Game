@@ -49,6 +49,9 @@ const SNOW_ON_TREES := [0.15, 0.15, 0.15, 0.55]
 ## How far you see before the air takes half the colour (km): winter's is the clearest.
 const HAZE_KM := [32.0, 30.0, 28.0, 50.0]
 const MEADOW_TINT := [Vector3(0.82, 1.06, 0.86), Vector3(1, 1, 1), Vector3(1.18, 0.98, 0.72), Vector3(1.0, 0.96, 0.82)]
+## How high a lake lies to be frozen over, on the snow's scale (as in the game
+## itself: Seasons.ice_cover, where the highest keep their ice into spring).
+const ICE_LINE := [0.62, 2.0, 2.0, 0.28]
 
 ## The view's own facts (view.json): the projection, and "anchors", where
 ## each landmark sits.
@@ -265,6 +268,7 @@ func set_light(hour: float, season := 1, weather: Dictionary = {}) -> void:
 	mat.set_shader_parameter("moon_at", moon_position(hour))
 	season = clampi(season, 0, 3)
 	mat.set_shader_parameter("snow_line", SNOW_LINE[season])
+	mat.set_shader_parameter("ice_line", ICE_LINE[season])
 	mat.set_shader_parameter("fall_need", FALL_NEED[season])
 	mat.set_shader_parameter("snow_on_trees", SNOW_ON_TREES[season])
 	mat.set_shader_parameter("meadow_tint", MEADOW_TINT[season])
@@ -295,6 +299,7 @@ func set_snow(depth: float) -> void:
 		bare = SNOW_LINE[GameClock.Season.FALL]
 	var lying := smoothstep(0.0, 0.35, depth)
 	mat.set_shader_parameter("snow_line", lerpf(bare, SNOW_LINE[GameClock.Season.WINTER], lying))
+	mat.set_shader_parameter("ice_line", lerpf(1.2, ICE_LINE[GameClock.Season.WINTER], lying))
 	mat.set_shader_parameter("snow_on_trees", lerpf(0.15, SNOW_ON_TREES[GameClock.Season.WINTER], lying))
 
 

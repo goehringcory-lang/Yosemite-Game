@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwitusg4tovgq"
-path="res://.godot/imported/water.webp-785fab8ec5d708fc77025cd2aae8253d.ctex"
+uid="uid://chu7rnpuhos3k"
+path="res://.godot/imported/light.webp-c2180546447304577cdbd1a5057604a5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vistas/story_summit/water.webp"
-dest_files=["res://.godot/imported/water.webp-785fab8ec5d708fc77025cd2aae8253d.ctex"]
+source_file="res://assets/vistas/story_cloud_sea/light.webp"
+dest_files=["res://.godot/imported/light.webp-c2180546447304577cdbd1a5057604a5.ctex"]
 
 [params]
 

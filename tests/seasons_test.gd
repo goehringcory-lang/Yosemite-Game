@@ -436,6 +436,20 @@ func test_running_river() -> void:
 	check(forks > 20 and quick == forks, "and white water where the forks meet (%d of %d cells)" % [quick, forks])
 
 
+## How much lake ice a view of the park shows in [param season], counting one
+## texel in four, as vista_picture.gdshader tells it: still water that lies high.
+func iced(view_id: String, season: int) -> int:
+	var land := Image.load_from_file(ProjectSettings.globalize_path("%s%s/terrain.webp" % [VistaPicture.DIR, view_id]))
+	var water := Image.load_from_file(ProjectSettings.globalize_path("%s%s/water.webp" % [VistaPicture.DIR, view_id]))
+	var n := 0
+	for y in range(0, land.get_height(), 2):
+		for x in range(0, land.get_width(), 2):
+			var at := land.get_pixel(x, y)
+			if roundi(at.a8 / 32.0) - 1 == 3 and at.b > VistaPicture.ICE_LINE[season] and water.get_pixel(x, y).g > 0.9:
+				n += 1
+	return n
+
+
 ## Mountain lakes freeze over (Seasons.ice_cover): open in summer, locked
 ## and snowed over in deep winter, thawing late (later the higher the lake),
 ## and the Valley's pools and the running rivers never freeze.
@@ -448,3 +462,5 @@ func test_lake_ice() -> void:
 	check(Seasons.ice_cover(0, 28, "may_lake", "") < Seasons.ice_cover(0, 2, "may_lake", ""), "and thawing through spring")
 	check(Seasons.ice_cover(0, 20, "gaylor_lakes", "") > Seasons.ice_cover(0, 20, "merced_lake", ""), "the higher lake keeps its ice longer (%d ft)" % may)
 	check(Seasons.ice_cover(3, 14, "yosemite_valley", "") == 0.0 and Seasons.ice_cover(3, 14, "mirror_lake", "") == 0.0, "the Valley floor never freezes")
+	check(iced("cathedral_pass", 3) > 500 and iced("cathedral_pass", 1) == 0, "Cathedral Lake is ice in the winter view from the pass, and open in summer's")
+	check(iced("hetch_hetchy", 3) == 0 and iced("vista_tunnel_view", 3) == 0, "while Hetch Hetchy and the Valley's river stay open in theirs")

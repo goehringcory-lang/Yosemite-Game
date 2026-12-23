@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://divnny7ar42ci"
-path="res://.godot/imported/light.webp-0a49a1e943f4c91fea094906fa8bf180.ctex"
+uid="uid://sndmxf0o5mdk"
+path="res://.godot/imported/albedo.webp-6090d723b7375a21f621845c6fbd4cdc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vistas/story_summit/light.webp"
-dest_files=["res://.godot/imported/light.webp-0a49a1e943f4c91fea094906fa8bf180.ctex"]
+source_file="res://assets/vistas/story_cloud_sea/albedo.webp"
+dest_files=["res://.godot/imported/albedo.webp-6090d723b7375a21f621845c6fbd4cdc.ctex"]
 
 [params]
 

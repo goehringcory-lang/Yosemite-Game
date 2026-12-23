@@ -70,6 +70,13 @@ mule string and the chairlift is the real view from there
 country beside every climb is real as well (its "wall" views, see
 `docs/CLIMBING_MINIGAME.md`).
 
+The story's views (`StoryVista`: the Guardian sightings, the top of Half Dome,
+the chapter cards) are real too. What the witness stood among in front of one
+is a strip as wide as the screen, put together by `tools/vistas/near.py` from
+the game's own trees, tents and car in noon light; `StoryVista` tints it for the
+hour. A `figure` in a view is a place on the real rock, so after a bake check
+that nobody hangs in the air (`tests/living_test.gd` does).
+
 ## The ground outdoors
 
 Parked cars, bridges and boats are painted by `tools/art32/vehicles32/paint.py`.

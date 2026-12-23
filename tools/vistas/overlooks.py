@@ -34,6 +34,7 @@ each landmark and waterfall landed: the falls go in the drop's material
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import sys
@@ -105,6 +106,10 @@ def scene(name: str, log=print) -> dict:
 	w, h = v["size"]
 	path = os.path.join(HERE, "cache", "overlook_%s.npz" % name)
 	key = repr(sorted((k, x) for k, x in v.items() if k not in ("out", "falls", "sheer", "find")))
+	# (kept only as long as nothing that paints it has changed)
+	for tool in ("bake.py", "cast.py", "hydro.py", "paint.py", "scene.py"):
+		with open(os.path.join(HERE, tool), "rb") as f:
+			key += hashlib.md5(f.read()).hexdigest()
 	if os.path.exists(path):
 		kept = np.load(path, allow_pickle=True)
 		if str(kept["key"]) == key:

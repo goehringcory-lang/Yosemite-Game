@@ -1,20 +1,34 @@
 class_name StoryVista
 extends CanvasLayer
 ## A sighting, seen the way the person who saw it saw it: a few seconds of
-## the valley from their side, painted by the climbing screen's sky and
-## skyline painters (ClimbSky, ClimbLandscape), with the speck that was you
-## somewhere on the granite, and their words under it. StoryMoments plays one
-## the first time each sighting comes true (GuardianSearch.SIGHTINGS).
+## the valley from their side, painted from the real terrain (VistaPicture),
+## with the speck that was you somewhere on the granite, what the witness stood
+## among in front of it, and their words under it. StoryMoments plays one the
+## first time each sighting comes true (GuardianSearch.SIGHTINGS).
 ##
 ##   var vista := StoryVista.new()
 ##   vista.setup(StoryMoments.MOMENTS["partner_apron"], {"who": "James Lamon", "text": "..."})
 ##   add_child(vista)
 ##   await vista.finished
 ##
-## Letterboxed like a film. The view rises slowly (the skyline's layers slide
-## at their own speeds, as they do on the wall), the speck catches the light,
-## and the witness's portrait and words type out on the band below. Confirm
-## shows all the words, then closes; cancel closes at once.
+## Letterboxed like a film. The view tips up slowly, what stands close by
+## sinking out of it, the speck catches the light, and the witness's portrait
+## and words type out on the band below. Confirm shows all the words, then
+## closes; cancel closes at once.
+##
+## The picture is [code]painted[/code]: {"view": a folder of assets/vistas,
+## "center": the landmark (one of the view's anchors) the camera holds, "rise":
+## [from, to] degrees above that landmark the middle of the screen looks as the
+## view rises, "pan": degrees to the right of it, "zoom" (a whole number: 1,
+## the default, draws a painted texel as big as one of the world's pixels; 2
+## as big as one of the menus' pixels; never between, so no texel is drawn a
+## pixel wider than its neighbor), "figure": the anchor the speck stands at,
+## "figure_dx" / "figure_dy": how far from it (menu pixels), "glory": [bearing,
+## degrees above level] of your shadow on a sea of cloud}. In front of it stands
+## [code]foreground[/code], a strip of assets/vistas/near (tools/vistas/near.py),
+## with [code]foreground_sun[/code] (0..1, all of it unless given) of the hour's
+## sun on it, and [code]mark[/code] rings a spot on the strip (pixels from its
+## left and above its foot).
 ##
 ## The story's bookends use it in other ways, by keys in the spec:
 ## [code]lines[/code] (narrator captions typed one after another on the band,
@@ -22,17 +36,14 @@ extends CanvasLayer
 ## that long and closes itself, ignoring the keys: the looking-glass's
 ## montage), [code]big_title[/code] / [code]big_title_at[/code] (a large
 ## title that fades in over the view), [code]rise[/code] (seconds to rise),
-## [code]quiet[/code] (no sting), and [code]picture_only[/code] (no bars or
-## words, under the end credits; [code]layer[/code] sets the canvas layer).
+## [code]risen[/code] (how far up it starts, 0..1), [code]quiet[/code] (no
+## sting), and [code]picture_only[/code] (no bars or words, under the end
+## credits; [code]layer[/code] sets the canvas layer).
 
 signal finished
 
 const SCREEN := Vector2(480, 270)
 const TOP_BAR := 24.0
-## The sky picture (VistaArt.sky) is taller than the screen, its horizon at
-## the skyline's feet: where its top sits, and its height.
-const SKY_TOP := -80
-const SKY_H := 330
 const BOTTOM_BAR := 66.0
 const FADE := 0.6
 ## How long the view takes to rise, and how long it holds after the words.
@@ -42,6 +53,30 @@ const INK := Color("2a1b14")
 const GOLD := Color("e8c068")
 const PAPER := Color("efe4c8")
 const GRAYSCALE := preload("res://assets/shaders/photograph.gdshader")
+const NEAR := "res://assets/vistas/near/%s.webp"
+## You, very small, from behind: a climber on the rock with one arm up. (h the
+## hat, f skin, t your top, p trousers, b boots, k the dark round you.)
+const SPECK := [
+	"....kkk.",
+	".kkkkfk.",
+	".khhkfk.",
+	"khhhhtk.",
+	".kffktk.",
+	".kttttk.",
+	"kttttk..",
+	"ktttttk.",
+	"kfktttk.",
+	"kfkpppk.",
+	".kkpppk.",
+	".kppkpk.",
+	".kpk.kpk",
+	"kppk.kpk",
+	"kbk..kbk",
+	"kkk..kkk",
+]
+const SPECK_COLORS := {"h": Color("6a4a30"), "f": Color("f0c088"), "t": Color("b3362b"), "p": Color("3f4a70"), "b": Color("5a3a28"), "k": Color("1c1518")}
+## The lamps strung up the wall at night, from where the figure stands.
+const LAMPS := [Vector2(-1, -16), Vector2(0, 4), Vector2(-3, 26)]
 
 var spec: Dictionary = {}
 var sighting: Dictionary = {}
@@ -52,33 +87,23 @@ var _title: Label
 var _who: Label
 var _text: Label
 var _portrait: TextureRect
-var _sky: Texture2D
-var _layers: Array[Dictionary] = []
 var _time := 0.0
 var _fade := 1.0
 var _shown := 0.0
 var _closing := false
-var _figure := Vector2(-100, -100)
-var _figure_layer := 1
-var _ready_to_draw := false
 ## Narrator captions (spec.lines) and which one is typing.
 var _lines: PackedStringArray = []
 var _line := 0
 var _line_hold := 0.0
 var _big: Control
-## Waterfalls painted into the skyline (ClimbLandscape: x, y0, y1, layer),
-## drawn brighter on top when spec.bright_falls (snowmelt in spring).
-var _falls: Array = []
-## The view painted from the real terrain (VistaPicture), when the spec has
-## one: [code]painted[/code] is {"view": a folder of assets/vistas, "center":
-## the landmark (one of the view's anchors) the camera holds, "rise": [from,
-## to] degrees above that landmark the middle of the screen looks as the
-## view rises, "pan": degrees to the right of it, "zoom" (a whole number: 1,
-## the default, draws a painted texel as big as one of the world's pixels; 2
-## as big as one of the menus' pixels; never between, so no texel is drawn
-## a pixel wider than its neighbor), "figure": the
-## anchor the speck stands at, "sea": degrees above level of the cloud sea's top}.
+## The view painted from the real terrain.
 var _pic: VistaPicture
+## What stands close by, and the hour's light on it.
+var _near: Texture2D
+var _near_light := Color.WHITE
+static var _glory: Texture2D
+## The speck's colors: your own.
+var _speck := {}
 
 
 ## [param moment] is one of StoryMoments.MOMENTS; [param words] is
@@ -218,79 +243,44 @@ func _build_words() -> void:
 			_text.visible_characters = -1
 
 
-## Paints the sky and the skyline for the moment's hour, and finds where the
-## speck stands: [code]figure[/code] is {"x", "down"}, a column of the
-## landmark layer and how far down its face (0 the skyline, 1 its foot).
+## Lights the view for the moment's hour, and stands what's close by in front.
 func _paint() -> void:
-	var painted: Dictionary = spec.get("painted", {})
-	if not painted.is_empty() and VistaPicture.has_view(str(painted.view)):
+	var hour := float(spec.get("hour", 12.0))
+	var view := str((spec.get("painted", {}) as Dictionary).get("view", ""))
+	if VistaPicture.has_view(view):
 		_pic = VistaPicture.new()
 		_pic.name = "Vista"
 		UiScale.fit(_pic)
-		_pic.show_view(str(painted.view))
-		_pic.set_light(float(spec.get("hour", 12.0)), int(spec.get("season", VistaArt.SUMMER)), {"clouds": float(spec.get("cover", 0.25))})
+		_pic.show_view(view)
+		_pic.set_light(hour, int(spec.get("season", GameClock.Season.SUMMER)), {"clouds": float(spec.get("cover", 0.25))})
 		_pic.set_photograph(spec.get("photograph", false))
 		_canvas.add_child(_pic)
 		_canvas.move_child(_pic, 0)
-		_ready_to_draw = true
-		return
-	# (the vistas' painters, VistaArt: the banded sky with its clouds, the
-	# forested ridges, the haze, the Valley floor)
-	var hour := float(spec.get("hour", 12.0))
-	var pal := VistaArt.enrich(ClimbSky.palette(hour), int(spec.get("season", VistaArt.SUMMER)))
-	var seed_value := hash(spec.get("title", ""))
-	var day_t := clampf((hour - 5.5) / 15.0, 0.0, 1.0)
-	var sun := Vector2i(int(lerpf(440, 330, day_t)), int(150 - sin(day_t * PI) * 120) - SKY_TOP)
-	if spec.get("sun_behind", false):
-		# the sun's at your back: its warmth on the horizon, no disc
-		sun = Vector2i(240, 900)
-	_sky = ImageTexture.create_from_image(VistaArt.sky(pal, SCREEN.x, SKY_H, sun, Vector2i(410, 46 - SKY_TOP),
-		float(spec.get("cover", 0.25)), seed_value, 0))
-	var land := ClimbLandscape.build({"view": spec.get("view", []), "ground": spec.get("ground", "valley_forest"),
-		"alpine": spec.get("alpine", false), "rich": true, "vantage": spec.get("vantage", "")}, pal, seed_value)
-	_layers.clear()
-	_falls = land.get("falls", []).duplicate() if spec.get("bright_falls", false) else []
-	for l: Dictionary in land.layers:
-		_layers.append({"tex": ImageTexture.create_from_image(l.image), "sink": l.sink, "pad": l.pad, "image": l.image})
-	var fig: Dictionary = spec.get("figure", {})
-	if not fig.is_empty():
-		_figure_layer = int(fig.get("l", 1))
-		var im: Image = _layers[_figure_layer].image
-		var x := clampi(int(fig.x), 0, im.get_width() - 1)
-		var base: int = ClimbLandscape.LAYER_BASE[_figure_layer] + 10 + ClimbLandscape.PAD
-		var top: int = base
-		for y in range(0, base):
-			if im.get_pixel(x, y).a > 0.5:
-				top = y
-				break
-		_figure = Vector2(x, lerpf(top, base, float(fig.get("down", 0.3))))
-	# a fall poured down a landmark's face (spec.falls: {"k", "at" across it
-	# 0..1, "drop" how far down its face}), where the painter left none
-	for want: Dictionary in spec.get("falls", []):
-		for peak: Dictionary in land.get("peaks", []):
-			if peak.k != want.k:
-				continue
-			var li := int(peak.layer)
-			var im: Image = _layers[li].image
-			var fx := clampi(int(lerpf(peak.x0, peak.x1, float(want.get("at", 0.5)))), 0, im.get_width() - 1)
-			var base: int = ClimbLandscape.LAYER_BASE[li] + 10 + ClimbLandscape.PAD
-			var top := base
-			for y in range(0, base):
-				if im.get_pixel(fx, y).a > 0.5:
-					top = y
-					break
-			_falls.append({"x": fx, "y0": top + 2, "y1": int(lerpf(top, base, float(want.get("drop", 0.6)))), "layer": li})
-	for l: Dictionary in _layers:
-		l.erase("image")
-	_ready_to_draw = true
+	var strip := NEAR % spec.get("foreground", "")
+	if ResourceLoader.exists(strip):
+		_near = load(strip)
+		_near_light = near_light(hour, float(spec.get("foreground_sun", 1.0)))
+	_speck = SPECK_COLORS.duplicate()
+	var mine := PlayerLook.climb_colors()
+	if not mine.is_empty():
+		_speck.merge({"h": mine.hair if mine.hat_kind == "none" else mine.hat, "f": mine.skin, "t": mine.shirt, "p": mine.pants}, true)
 
 
-## How far the view has risen (0 to 1, eased), as the wall's height does.
+## The colour that turns noon's light on a painted thing into [param hour]'s,
+## with [param sun] (0..1) of its sun or moon reaching it.
+static func near_light(hour: float, sun: float) -> Color:
+	var seen := func(l: Dictionary, share: float) -> Vector3:
+		var w: Vector4 = l.w
+		var light: Vector3 = l.amb * 0.95 + l.sun * (w.x + w.y + w.z + w.w) * 1.2 * share
+		# (as the view's shader tones a middling colour)
+		return Vector3.ONE - Vector3(exp(-0.61 * light.x), exp(-0.61 * light.y), exp(-0.61 * light.z))
+	var c: Vector3 = seen.call(VistaPicture.light(hour), sun) / seen.call(VistaPicture.light(12.0), 1.0)
+	return Color(minf(c.x, 1.0), minf(c.y, 1.0), minf(c.z, 1.0))
+
+
+## How far the view has risen (0 to 1, eased).
 func rise() -> float:
-	var from: float = spec.get("rise_from", 0.45)
-	var to: float = spec.get("rise_to", 0.7)
-	var t := clampf(_time / float(spec.get("rise", RISE)), 0.0, 1.0)
-	return lerpf(from, to, t * t * (3.0 - 2.0 * t))
+	return lerpf(float(spec.get("risen", 0.0)), 1.0, smoothstep(0.0, 1.0, _time / float(spec.get("rise", RISE))))
 
 
 func _process(delta: float) -> void:
@@ -374,226 +364,184 @@ func _input(event: InputEvent) -> void:
 		close()
 
 
-## The view: sky, skyline layers (rising), the speck, and what the witness
-## stood among in front. (On its own Control, so a photograph can be grey.)
-func _draw_picture() -> void:
-	var c := _picture
-	if not _ready_to_draw:
-		c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
-		return
-	if _pic:
-		_draw_painted(c)
-		return
-	c.draw_texture(_sky, Vector2(0, SKY_TOP))
-	var h := rise()
-	for i in _layers.size():
-		var l: Dictionary = _layers[i]
-		c.draw_texture(l.tex, Vector2(0, roundf(h * l.sink) - l.pad))
-		for f: Dictionary in _falls:
-			if int(f.layer) == i:
-				_draw_fall(c, f, roundf(h * l.sink) - l.pad)
-		if i == _figure_layer and _figure.x >= 0.0 and spec.get("figure_kind", "climber") != "wreck":
-			_draw_figure(c, _figure + Vector2(0, roundf(h * l.sink) - l.pad))
-	if spec.get("cloud_sea", false):
-		_draw_cloud_sea(c, roundf(h * _layers[1].sink) - _layers[1].pad)
-	if spec.get("figure_kind", "") == "wreck":
-		# the wreck lies in the near grass, in front of everything
-		_draw_wreck(c, Vector2(spec.get("wreck_x", 300.0), SCREEN.y - BOTTOM_BAR - 14.0))
-	_draw_foreground(c)
+## The bottom of the picture on the screen: the words' band, or the screen's foot.
+func _foot() -> float:
+	return SCREEN.y if spec.get("picture_only", false) else SCREEN.y - BOTTOM_BAR
 
 
-## The real view: the camera holds its landmark and rises, the speck stands
-## where it really was, and the witness's foreground stays in front.
-func _draw_painted(c: CanvasItem) -> void:
+## Where the panorama's top left sits once the view has risen [param t] of the
+## way: its landmark held in the middle, the view tipping up past it.
+func _origin(t: float) -> Vector2:
 	var p: Dictionary = spec.painted
 	var m := _pic.meta
 	var z := maxf(1.0, roundf(float(p.get("zoom", 1.0))))
-	var bare: bool = spec.get("picture_only", false)
-	var top := 0.0 if bare else TOP_BAR
-	var bottom := SCREEN.y if bare else SCREEN.y - BOTTOM_BAR
+	var top := 0.0 if spec.get("picture_only", false) else TOP_BAR
 	var hold := VistaPicture.anchor_of(m, str(p.get("center", "")))
 	if hold == Vector2.INF:
 		hold = Vector2(VistaPicture.size_of(m).x * 0.5, VistaPicture.horizon_of(m))
 	var span: Array = p.get("rise", [-3.0, 2.0])
-	var t := clampf(_time / float(spec.get("rise", RISE)), 0.0, 1.0)
-	t = t * t * (3.0 - 2.0 * t)
 	var up := VistaPicture.up_of(m, hold.y) + lerpf(float(span[0]), float(span[1]), t)
 	var look := Vector2(hold.x + float(p.get("pan", 0.0)) * VistaPicture.density_of(m), VistaPicture.y_of(m, up))
-	var origin := Vector2(SCREEN.x * 0.5, (top + bottom) * 0.5) - look * z
+	var origin := Vector2(SCREEN.x * 0.5, (top + _foot()) * 0.5) - look * z
 	var size := VistaPicture.size_of(m) * z
 	origin.x = clampf(origin.x, minf(SCREEN.x - size.x, 0.0), 0.0)
-	origin.y = maxf(origin.y, bottom - size.y)
-	origin = origin.round()
-	_pic.set_camera(origin, z)
-	var at := VistaPicture.anchor_of(m, str(p.get("figure", "")))
-	if at != Vector2.INF and spec.get("figure_kind", "climber") != "wreck":
-		_draw_figure(c, origin + (at + Vector2(float(p.get("figure_dx", 0.0)), float(p.get("figure_dy", 0.0)))) * z)
-	if spec.get("cloud_sea", false):
-		var deck := origin.y + VistaPicture.y_of(m, float(p.get("sea", -7.0))) * z
-		_draw_cloud_sea(c, deck - (ClimbLandscape.LAYER_BASE[1] + ClimbLandscape.PAD - 52.0))
-	if spec.get("figure_kind", "") == "wreck":
-		_draw_wreck(c, Vector2(spec.get("wreck_x", 300.0), bottom - 14.0))
-	_draw_foreground(c)
+	origin.y = maxf(origin.y, _foot() - size.y)
+	return origin.snappedf(1.0 / VistaPicture.TEXELS)
 
 
-## A waterfall in full spring flow: a bright ribbon down the painted one,
-## shimmering, with a puff of mist at its foot.
-func _draw_fall(c: CanvasItem, f: Dictionary, shift: float) -> void:
-	var x := float(f.x)
-	var y0 := float(f.y0) + shift
-	var y1 := float(f.y1) + shift
-	var y := y0
-	while y < y1:
-		var t := (y - y0) / maxf(y1 - y0, 1.0)
-		var wobble := roundf(sin(y * 0.07) * 0.8)
-		var lit := 0.75 + 0.25 * sin(y * 0.5 - _time * 6.0)
-		c.draw_rect(Rect2(x + wobble, y, 2.0 + roundf(t * 2.0), 2), Color(0.93, 0.96, 1.0, 0.9 * lit))
-		y += 2.0
-	var puff := 0.6 + 0.4 * sin(_time * 1.3)
-	c.draw_circle(Vector2(x + 1, y1 + 2), 6.0 + puff * 2.0, Color(0.92, 0.95, 1.0, 0.25))
-	c.draw_circle(Vector2(x + 1, y1 + 1), 3.5, Color(0.95, 0.97, 1.0, 0.45))
-
-
-## You, very small: a climber two pixels wide, catching the light, with a
-## slow ring of light round them so the eye finds them. At night, a headlamp.
-func _draw_figure(c: CanvasItem, at: Vector2) -> void:
-	var kind: String = spec.get("figure_kind", "climber")
-	var p := at.round()
-	if kind == "headlamp":
-		for k in 3:
-			var on := fmod(_time * (1.3 + k * 0.4) + k, 2.0) < 1.6
-			var lamp := p + Vector2(k * 7 - 7, k * 11 - 8)
-			if on:
-				c.draw_rect(Rect2(lamp - Vector2(2, 2), Vector2(5, 5)), Color(1.0, 0.85, 0.5, 0.25))
-				c.draw_rect(Rect2(lamp, Vector2(1, 1)), Color("fff2c0"))
+## The view: the camera holds its landmark and rises, the speck stands where
+## it really was, and what the witness stood among sinks out of the way in
+## front. (On its own Control, so a photograph can be grey.)
+func _draw_picture() -> void:
+	var c := _picture
+	if _pic == null:
+		c.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color.BLACK)
 		return
-	if kind == "stakes":
-		# Muir's stakes in a line across the ice, and the climber beside them
-		for k in 5:
-			var s := p + Vector2(-26 + k * 11, 4 + k)
-			c.draw_rect(Rect2(s, Vector2(1, 4)), Color("3a2a22"))
-	var pulse := 0.5 + 0.5 * sin(_time * 2.4)
-	# a soft ring of light, so the eye finds the speck
-	c.draw_arc(p + Vector2(1, -4), 9.0 + pulse * 3.0, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, 0.35 + 0.35 * pulse), 1.0)
-	c.draw_arc(p + Vector2(1, -4), 5.0, 0.0, TAU, 16, Color(1.0, 0.95, 0.8, 0.15), 3.0)
-	# the climber: three pixels wide, lit on the sun side
-	c.draw_rect(Rect2(p + Vector2(-1, -8), Vector2(4, 8)), Color("1e1614"))
-	c.draw_rect(Rect2(p + Vector2(0, -7), Vector2(2, 3)), PlayerLook.tint("top", "b3362b"))
-	c.draw_rect(Rect2(p + Vector2(0, -4), Vector2(2, 3)), Color("3a4466"))
-	c.draw_rect(Rect2(p + Vector2(0, -9), Vector2(2, 2)), Color("f0c088"))
-	c.draw_rect(Rect2(p + Vector2(-2, -8), Vector2(1, 2)), Color("f0c088"))
-
-
-## A sea of cloud filling the Valley up to the middle layer's feet, lit
-## from behind the viewer, and their shadow on it ringed by a glory (the
-## round rainbow seen around your own shadow on cloud, with the sun at your
-## back). [param shift] is where the middle layer is drawn.
-func _draw_cloud_sea(c: CanvasItem, shift: float) -> void:
-	var top := ClimbLandscape.LAYER_BASE[1] + ClimbLandscape.PAD - 52.0 + shift
-	var bottom := SCREEN.y if spec.get("picture_only", false) else SCREEN.y - BOTTOM_BAR
-	var lit := Color("fff4e6")
-	var body := Color("e6dce8")
-	var shade := Color("b8b0cc")
-	# the deck: billows along the top, slowly drifting, shading down
-	var step := 4.0
-	var x := 0.0
-	while x < SCREEN.x:
-		var bump := 3.0 * sin(x * 0.045 + _time * 0.15) + 2.0 * sin(x * 0.11 - _time * 0.1) + 1.5 * sin(x * 0.23)
-		var y0 := roundf(top + bump)
-		c.draw_rect(Rect2(x, y0, step, 2), lit)
-		c.draw_rect(Rect2(x, y0 + 2, step, 5), body)
-		c.draw_rect(Rect2(x, y0 + 7, step, bottom - y0 - 7), body.lerp(shade, 0.35))
-		x += step
-	# soft bands of shade in the deck, further down
-	for k in 4:
-		var y := top + 14.0 + k * 11.0
-		for xx in range(0, int(SCREEN.x), 8):
-			var w := sin(xx * 0.03 + k * 1.7 + _time * 0.08)
-			if w > 0.2:
-				c.draw_rect(Rect2(xx, y + roundf(w * 2.0), 8, 2), shade.lerp(body, 0.4))
-	# the glory, and your shadow at its middle, thrown long down the cloud
-	var g := Vector2(float(spec.get("glory_x", 240.0)), top + 18.0)
-	var pulse := 0.85 + 0.15 * sin(_time * 1.2)
-	var bands := [Color("6a7ad8"), Color("6ac0a0"), Color("e8d860"), Color("e89a5a"), Color("d0607a")]
-	for i in bands.size():
-		var col: Color = bands[i]
-		col.a = 0.55 * pulse
-		c.draw_arc(g, 11.0 + i * 2.0, 0.0, TAU, 40, col, 2.0)
-	c.draw_arc(g, 8.0, 0.0, TAU, 32, Color(1, 1, 1, 0.5 * pulse), 4.0)
-	var dark := Color(0.32, 0.3, 0.42, 0.75)
-	c.draw_rect(Rect2(g + Vector2(-1, -4), Vector2(3, 3)), dark)
-	c.draw_rect(Rect2(g + Vector2(-2, -1), Vector2(5, 7)), dark)
-	c.draw_colored_polygon(PackedVector2Array([g + Vector2(-2, 6), g + Vector2(3, 6), g + Vector2(6, 26), g + Vector2(-5, 26)]),
-		Color(dark, 0.45))
-
-
-## The old car at El Portal, one axle gone: rust on the gold grass.
-func _draw_wreck(c: CanvasItem, p: Vector2) -> void:
-	var rust := Color("8a4a2a")
-	c.draw_rect(Rect2(p + Vector2(-14, -8), Vector2(28, 6)), rust)
-	c.draw_rect(Rect2(p + Vector2(-8, -12), Vector2(14, 4)), rust.darkened(0.2))
-	c.draw_rect(Rect2(p + Vector2(-6, -11), Vector2(4, 2)), Color("3a3a40"))
-	c.draw_rect(Rect2(p + Vector2(0, -11), Vector2(4, 2)), Color("3a3a40"))
-	# one wheel still on; the back sits in the grass where the axle was
-	c.draw_circle(p + Vector2(-9, -2), 3.0, Color("2a2a2e"))
-	c.draw_rect(Rect2(p + Vector2(6, -3), Vector2(8, 2)), rust.darkened(0.4))
-	var pulse := 0.5 + 0.5 * sin(_time * 2.4)
-	c.draw_arc(p + Vector2(10, -2), 5.0 + pulse * 2.0, 0.0, TAU, 20, Color(1.0, 0.95, 0.8, 0.2 + 0.25 * pulse), 1.0)
-
-
-## What the witness was standing among: Lamon's apple trees, Camp Curry's
-## tent cabins, a print's white border...
-func _draw_foreground(c: CanvasItem) -> void:
-	var bottom := SCREEN.y if spec.get("picture_only", false) else SCREEN.y - BOTTOM_BAR
-	var dark := Color("14100e")
-	match spec.get("foreground", ""):
-		"orchard":
-			# Lamon's apple trees against the dawn: crooked trunks, low
-			# spreading crowns of clumps, a rim of dawn light, blossom
-			var leaf := Color("1a1c16")
-			var rim := Color("4a3a52")
-			for k in 3:
-				var x := 40.0 + k * 170.0 + (k % 2) * 30.0
-				c.draw_rect(Rect2(x - 2, bottom - 26, 5, 26), dark)
-				c.draw_rect(Rect2(x + 2, bottom - 30, 8, 3), dark)
-				c.draw_rect(Rect2(x - 9, bottom - 28, 8, 3), dark)
-				var clumps := [Vector3(0, -40, 15), Vector3(-17, -33, 12), Vector3(17, -35, 13), Vector3(-8, -50, 11), Vector3(10, -49, 11), Vector3(-27, -27, 8), Vector3(26, -28, 8)]
-				for cl: Vector3 in clumps:
-					c.draw_circle(Vector2(x + cl.x - 1, bottom + cl.y - 1), cl.z, rim)
-				for cl: Vector3 in clumps:
-					c.draw_circle(Vector2(x + cl.x, bottom + cl.y), cl.z, leaf)
-				for b in 6:
-					c.draw_rect(Rect2(x - 22 + b * 9, bottom - 54 + (b * 7) % 24, 2, 2), Color("e8b8c4"))
-		"tents":
-			for k in 4:
-				var x := 20.0 + k * 128.0
-				var w := 70.0
-				var roof := PackedVector2Array([Vector2(x, bottom), Vector2(x + w / 2.0, bottom - 22), Vector2(x + w, bottom)])
-				c.draw_colored_polygon(roof, dark)
-				c.draw_rect(Rect2(x + w / 2.0 - 4, bottom - 10, 8, 10), Color(1.0, 0.8, 0.4, 0.5) if k % 2 == 0 else dark)
-		"pines":
-			# conifers in tiers, drooping at the tips, a trunk at the foot
-			for k in 7:
-				var x := 10.0 + k * 74.0
-				var hgt := 46.0 + (k % 3) * 12.0
-				c.draw_rect(Rect2(x - 2, bottom - 8, 4, 8), dark)
-				for tier in 4:
-					var t := float(tier) / 4.0
-					var y0 := bottom - 6 - hgt * t
-					var half := 15.0 * (1.0 - t * 0.7)
-					c.draw_colored_polygon(PackedVector2Array([Vector2(x - half, y0), Vector2(x, y0 - hgt * 0.38),
-						Vector2(x + half, y0), Vector2(x + half * 0.6, y0 + 2), Vector2(x - half * 0.6, y0 + 2)]), dark)
-	if spec.get("foreground", "") == "summit_lip":
-		# the edge of the summit, granite lit pink by the sun behind you
-		var rock := PackedVector2Array([Vector2(0, bottom - 9), Vector2(120, bottom - 12), Vector2(230, bottom - 7),
-			Vector2(330, bottom - 11), Vector2(480, bottom - 6), Vector2(480, bottom), Vector2(0, bottom)])
-		c.draw_colored_polygon(rock, Color("3a2e34"))
-		c.draw_polyline(PackedVector2Array([rock[0], rock[1], rock[2], rock[3], rock[4]]), Color("c89888"), 1.0)
+	var p: Dictionary = spec.painted
+	var m := _pic.meta
+	var z := maxf(1.0, roundf(float(p.get("zoom", 1.0))))
+	var origin := _origin(rise())
+	_pic.set_camera(origin, z)
+	var at := figure_at(p, m)
+	if at != Vector2.INF:
+		_draw_figure(c, origin + at * z)
+	if p.has("glory"):
+		_draw_glory(c, origin + Vector2(VistaPicture.x_of(m, float(p.glory[0])), VistaPicture.y_of(m, float(p.glory[1]))) * z)
+	_draw_near(c, origin.y - _origin(0.0).y)
 	if spec.get("photograph", false):
 		# the white border of the print
 		var edge := 10.0
 		var mat := Color("e8e4d8")
+		var foot := _foot()
 		c.draw_rect(Rect2(0, TOP_BAR, SCREEN.x, edge), mat)
-		c.draw_rect(Rect2(0, bottom - edge, SCREEN.x, edge), mat)
-		c.draw_rect(Rect2(0, TOP_BAR, edge, bottom - TOP_BAR), mat)
-		c.draw_rect(Rect2(SCREEN.x - edge, TOP_BAR, edge, bottom - TOP_BAR), mat)
+		c.draw_rect(Rect2(0, foot - edge, SCREEN.x, edge), mat)
+		c.draw_rect(Rect2(0, TOP_BAR, edge, foot - TOP_BAR), mat)
+		c.draw_rect(Rect2(SCREEN.x - edge, TOP_BAR, edge, foot - TOP_BAR), mat)
+
+
+## Where the speck's feet are in the view [param m] (VistaPicture.facts), in
+## menu pixels, or Vector2.INF when [param p] (a spec's painted) has none.
+static func figure_at(p: Dictionary, m: Dictionary) -> Vector2:
+	var at := VistaPicture.anchor_of(m, str(p.get("figure", "")))
+	return at if at == Vector2.INF else at + Vector2(float(p.get("figure_dx", 0.0)), float(p.get("figure_dy", 0.0)))
+
+
+## The trees, tents or grass the witness stood among, [param sunk] below where
+## they stood when the view began to rise.
+func _draw_near(c: CanvasItem, sunk: float) -> void:
+	if _near == null:
+		return
+	var size := _near.get_size() / VistaPicture.TEXELS
+	c.draw_texture_rect(_near, Rect2(Vector2(0.0, _foot() - size.y + sunk), size), false, _near_light)
+	if spec.has("mark"):
+		var mark: Array = spec.mark
+		_draw_ring(c, Vector2(float(mark[0]) / VistaPicture.TEXELS, _foot() - float(mark[1]) / VistaPicture.TEXELS + sunk), 7.0)
+
+
+## A soft ring of light, so the eye finds the spot (dark at its edge, so it
+## shows on snow too).
+func _draw_ring(c: CanvasItem, at: Vector2, radius: float) -> void:
+	var pulse := 0.5 + 0.5 * sin(_time * 2.4)
+	var wide := radius + pulse * 2.5
+	c.draw_arc(at, wide + 0.5, 0.0, TAU, 32, Color(0.16, 0.12, 0.26, 0.12 + 0.2 * pulse), 0.5)
+	c.draw_arc(at, wide, 0.0, TAU, 32, Color(1.0, 0.95, 0.8, 0.35 + 0.35 * pulse), 0.5)
+	c.draw_arc(at, radius * 0.75, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, 0.1), 2.5)
+
+
+## You, very small on the rock, in a slow ring of light. At night, the lamps of
+## the party on the wall.
+func _draw_figure(c: CanvasItem, at: Vector2) -> void:
+	var kind: String = spec.get("figure_kind", "climber")
+	var px := 1.0 / VistaPicture.TEXELS
+	var p := at.snappedf(px)
+	if kind == "headlamp":
+		for k in LAMPS.size():
+			if fmod(_time * (0.5 + k * 0.17) + k, 2.0) < 1.7:
+				var lamp: Vector2 = p + LAMPS[k]
+				for glow: Array in [[5.0, 0.10], [3.0, 0.16], [1.5, 0.35]]:
+					c.draw_circle(lamp, glow[0], Color(1.0, 0.86, 0.55, glow[1]))
+				c.draw_rect(Rect2(lamp - Vector2(px, px), Vector2(1, 1)), Color("fff6d8"))
+		return
+	if kind == "stakes":
+		# Muir's stakes in a line across the ice, and the climber beside them
+		for k in 5:
+			var s := p + Vector2(-26 + k * 10, 1.5 + k * 0.5)
+			c.draw_rect(Rect2(s + Vector2(px, -px), Vector2(3, px)), Color(0.45, 0.5, 0.7, 0.4))
+			c.draw_rect(Rect2(s - Vector2(0, 4), Vector2(1, 4)), Color("4a342a"))
+			c.draw_rect(Rect2(s - Vector2(0, 4), Vector2(px, 4)), Color("a07a50"))
+	_draw_ring(c, p + Vector2(0, -4), 9.0)
+	var corner := p - Vector2(SPECK[0].length() * 0.5, SPECK.size()) * px
+	for y in SPECK.size():
+		for x in (SPECK[y] as String).length():
+			var ch: String = SPECK[y][x]
+			if ch != ".":
+				c.draw_rect(Rect2(corner + Vector2(x, y) * px, Vector2(px, px)), _speck[ch])
+
+
+## Your shadow on the sea of cloud, ringed by a glory: the round rainbow seen
+## about the shadow of your own head, with the sun at your back.
+func _draw_glory(c: CanvasItem, at: Vector2) -> void:
+	if _glory == null:
+		_glory = ImageTexture.create_from_image(glory_image())
+	var size := _glory.get_size() / VistaPicture.TEXELS
+	var breath := 0.86 + 0.14 * sin(_time * 0.9)
+	c.draw_texture_rect(_glory, Rect2((at - Vector2(size.x * 0.5, size.x * 0.5)).snappedf(0.5), size), false, Color(1, 1, 1, breath))
+
+
+## The glory and the shadow in it, painted a pixel at a time: the middle of its
+## width is the shadow of your head.
+static func glory_image() -> Image:
+	var wide := 112
+	var tall := 150
+	var im := Image.create(wide, tall, false, Image.FORMAT_RGBA8)
+	# from the middle out: a pale core, then two rings, violet inside to red outside
+	var bands := Gradient.new()
+	bands.offsets = PackedFloat32Array([0.0, 0.22, 0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 1.0])
+	bands.colors = PackedColorArray([Color(1, 0.98, 0.9, 0.75), Color(1, 0.95, 0.8, 0.7), Color(1, 0.8, 0.55, 0.62), Color(0.95, 0.5, 0.45, 0.55),
+		Color(0.55, 0.5, 0.9, 0.5), Color(0.45, 0.72, 0.95, 0.5), Color(0.5, 0.88, 0.65, 0.5), Color(0.96, 0.9, 0.5, 0.48),
+		Color(1, 0.68, 0.42, 0.42), Color(0.95, 0.42, 0.45, 0.28), Color(0.9, 0.4, 0.5, 0.0)])
+	var middle := Vector2(wide, wide) * 0.5
+	for y in tall:
+		for x in wide:
+			var at := Vector2(x + 0.5, y + 0.5) - middle
+			var far := at.length() / (wide * 0.5)
+			var grain := (((x & 1) * 2 + (y & 1) * 3) % 4) / 4.0 - 0.375
+			var col := bands.sample(clampf(far + grain * 0.035, 0.0, 1.0)) if far < 1.0 else Color(0, 0, 0, 0)
+			if _shadow_covers(at):
+				# (long and soft toward your feet, a long way down on the cloud)
+				var dark := lerpf(0.74, 0.0, clampf((at.y - 10.0) / (tall - wide * 0.5 - 12.0), 0.0, 1.0))
+				dark = clampf(roundf((dark + grain * 0.1) * 8.0) / 8.0, 0.0, 1.0)
+				var shade := Color(0.33, 0.33, 0.52)
+				col = Color(shade.lerp(col, (1.0 - dark) * col.a), maxf(dark, col.a * (1.0 - dark * 0.5)))
+			im.set_pixel(x, y, col)
+	return im
+
+
+## Whether your shadow lies at [param at], pixels from the middle of the glory:
+## a hat and a head, shoulders with a pack over them, arms hanging a little
+## clear, and legs that spread as the shadow runs down toward you.
+static func _shadow_covers(at: Vector2) -> bool:
+	var x := absf(at.x)
+	var y := at.y
+	if y < -9.0:
+		return false
+	if y < -4.0: # the crown of the hat
+		return x < 4.6 - maxf(0.0, -7.0 - y)
+	if y < -2.0: # its brim
+		return x < 8.5
+	if y < 4.0: # the head
+		return x < 4.2 - maxf(0.0, y - 2.0) * 0.6
+	if y < 6.0: # the neck
+		return x < 2.6
+	if y < 40.0:
+		# shoulders, and the body tapering to the hips
+		var t := y - 6.0
+		var body := minf(4.0 + t * 2.4, 11.5 - t * 0.05)
+		if x < minf(body, 8.6 + t * 0.03) or (t < 5.0 and x < body):
+			return true
+		# the arms, clear of it below the armpits
+		var arm := 11.0 + t * 0.17
+		return absf(x - arm) < 2.0 and t < 31.0
+	# the legs
+	var stride := (y - 40.0) * 0.11
+	return x > stride and x < 9.6 + (y - 40.0) * 0.2

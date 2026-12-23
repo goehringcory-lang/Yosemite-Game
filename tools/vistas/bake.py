@@ -45,6 +45,7 @@ import paint  # noqa: E402
 import scene as S  # noqa: E402
 
 HPX, VPX = 12.0, 18.0  # texels per degree: the walls stand 1.5 times tall (a view can set its own)
+SCREEN_H = 540  # texels down the screen
 DEPTH_FAR = look.DEPTH_FAR
 
 # where the viewers stand, from the USGS place names (GNIS), where the game's data
@@ -78,13 +79,14 @@ TUNE = {
 STORY = {
 	"story_orchard": dict(title="From Lamon's orchard", lonlat=(-119.5625, 37.7392), az=(170, 270), top=46.0, seek=0, find=["apron", "glacier_point", "half_dome"]),
 	"story_curry": dict(title="From Stoneman Meadow", lonlat=(-119.5707, 37.7405), az=(130, 240), top=54.0, seek=0, find=["apron", "glacier_point"]),
-	"story_village": dict(title="From Cook's Meadow", lonlat=(-119.5935, 37.7445), az=(235, 365), top=40.0, seek=0, find=["lower_brother", "eagle_peak", "el_capitan", "yosemite_falls"]),
+	"story_village": dict(title="From Cook's Meadow", lonlat=(-119.5935, 37.7445), az=(212, 365), top=40.0, seek=0, find=["lower_brother", "eagle_peak", "el_capitan", "yosemite_falls"]),
 	"story_el_portal": dict(title="From El Portal", lonlat=(-119.7830, 37.6747), az=(20, 120), seek=40, find=[]),
 	"story_ahwahnee": dict(title="From Ahwahnee Meadow", lonlat=(-119.5802, 37.7466), az=(25, 125), top=40.0, seek=0, find=["column_face", "washington_column", "half_dome", "north_dome"]),
 	"story_el_cap_meadow": dict(title="From El Capitan Meadow", lonlat=(-119.6354, 37.7238), az=(290, 395), top=56.0, seek=0, find=["nose", "el_capitan"]),
 	"story_lyell": dict(title="From Lyell Canyon", lonlat=(-119.2640, 37.7570), az=(150, 250), seek=250, find=["lyell_glacier", "mt_lyell", "mt_maclure"]),
-	"story_diving_board": dict(title="From the Diving Board", lonlat=(-119.5410, 37.7424), az=(0, 110), top=50.0, seek=60, find=["half_dome", "clouds_rest", "mt_watkins"]),
-	"story_summit": dict(title="From the top of Half Dome", lonlat=(-119.5341, 37.7444), az=(195, 320), seek=60, find=["el_capitan", "glacier_point", "north_dome", "yosemite_falls"]),
+	"story_diving_board": dict(title="From the Diving Board", lonlat=(-119.54104, 37.74244), az=(0, 110), top=50.0, seek=0, near=4.0, eye_h=1.7, rock=True, find=["half_dome", "clouds_rest", "mt_watkins"]),
+	# (the Valley under cloud up to `sea` metres, at sunrise; Half Dome's shadow lies out on it)
+	"story_cloud_sea": dict(title="Above the clouds", lonlat=(-119.5332, 37.7459), az=(195, 320), seek=0, summit=80, near=5.0, eye_h=1.7, rock=True, sea=1950.0, clear=900.0, top=14.0, bottom=-30.0, find=["el_capitan", "glacier_point", "north_dome"]),
 }
 
 # The view from the top of each climb (ClimbMinigame's top-out): where the
@@ -210,24 +212,54 @@ def snow_value(sc, Z, n_broad, slope, mat):
 	return np.clip(v, 0.0, 1.0).astype(np.float32)
 
 
-def bake(ex, ey, proj, eye_h=3.0, near=30.0, terrain=None, clear=220.0, log=print):
+def bake(ex, ey, proj, eye_h=3.0, near=30.0, terrain=None, clear=220.0, sea=None, rock=False, log=print):
 	t0 = time.time()
-	sc = S.build((ex, ey), proj, eye_h=eye_h, near=near, terrain=terrain, log=log)
-	alb = paint.ground_albedo(sc)
+	deck = paint.cloud_deck(sea) if sea else None
+	sc = S.build((ex, ey), proj, eye_h=eye_h, near=near, terrain=terrain.flooded(deck) if sea else terrain, log=log)
+	if sea:
+		sc.dry = terrain
+		top = deck(sc.X, sc.Y)
+		# (the last few metres before the map's edge: level cloud)
+		edge = np.isnan(sc.Z)
+		sc.Z[edge] = top[edge]
+		sc.n_fine[edge] = sc.n_broad[edge] = (0.0, 0.0, 1.0)
+		sc.material[sc.land & ~(terrain.height(sc.X, sc.Y) >= top)] = S.CLOUD
+	if rock:
+		# a top-out stands on granite: the near ground is rock, not the land
+		# cover map's 10 m guess of woods, meadow or brush
+		sc.material[sc.land & (sc.depth < 200.0) & np.isin(sc.material, (S.FOREST, S.MEADOW, S.SCRUB))] = S.ROCK
+	alb = paint.ground_albedo(sc, clear)
 	tree_id, tree_part, info = paint.trees(sc, clear=clear, log=log)
 	alb, n_fine, n_broad, X, Y, Z, depth, mat = paint.apply_trees(sc, alb, tree_id, tree_part, info)
 	tree_d = np.where(tree_id >= 0, depth, np.inf).astype(np.float32)
 	fall, perm, mist = paint.falls(sc, tree_d, log=log)
 	sun = paint.sunlight(sc, n_fine, n_broad, X, Y, Z, mat, log=log)
 	land = sc.land | (mat == S.TREE)
+	if sea:
+		cloud = mat == S.CLOUD
+		alb[cloud] = (0.95, 0.94, 0.97)
+		sun[cloud] = paint.cloud_light(sc, X[cloud], Y[cloud], Z[cloud], n_broad[cloud] * 0.5 + n_fine[cloud] * 0.5)
+		fall[cloud] = perm[cloud] = 0.0
+		# it laps at the slopes that stand out of it
+		wisp = np.clip(1.0 - (Z - top) / (30.0 + 70.0 * S.fbm(X / 240.0, Y / 240.0, 97, 3)), 0.0, 1.0)
+		mist = np.where(cloud, 0.0, np.maximum(mist, wisp * land * (depth > 400.0))).astype(np.float32)
 	# the ground at your feet, below the nearest thing the eye's line meets
 	below = ~np.flip(np.maximum.accumulate(np.flip(land, 0), axis=0), 0)
 	feet = np.maximum.accumulate(land, axis=0) & below
+	last = np.clip(np.argmax(feet, axis=0) - 1, 0, None)[None, :]  # the row where each column's ground ends
 	feet |= below & ~land.any(axis=0)[None, :] & (proj.angle(np.arange(proj.height) + 0.5) < -3.0)[:, None]
 	land = land | feet
 	depth = np.where(feet, near, depth).astype(np.float32)
 	alb = np.where(feet[..., None], np.array([0.20, 0.19, 0.16], np.float32), alb).astype(np.float32)
-	sun = np.where(feet[..., None], 0.0, sun).astype(np.float32)
+	sun = np.where(feet[..., None], np.take_along_axis(sun, last[..., None], 0) if rock else 0.0, sun).astype(np.float32)
+	if rock:
+		# the slab you stand on runs on toward you as it lay out there
+		down = np.tan(np.radians(np.maximum(-proj.angle(np.arange(proj.height) + 0.5), 0.5)))[:, None]
+		depth = np.where(feet, near * down[last[0], 0][None, :] / down, depth).astype(np.float32)
+		round_you = np.radians(proj.az0 + (np.arange(proj.width) + 0.5) / proj.hpx)[None, :]
+		X = np.where(feet, ex + np.sin(round_you) * depth, X)
+		Y = np.where(feet, ey + np.cos(round_you) * depth, Y)
+		n_broad = np.where(feet[..., None], np.array([0.0, 0.0, 1.0]), n_broad)
 	# sky light: how open a spot is, with a little more on what faces up and
 	# toward you, so shaded rock keeps its relief
 	az = np.radians(proj.az0 + (np.arange(proj.width) + 0.5) / proj.hpx)[None, :]
@@ -235,9 +267,16 @@ def bake(ex, ey, proj, eye_h=3.0, near=30.0, terrain=None, clear=220.0, log=prin
 	skyl = np.clip(np.nan_to_num(sc.open, nan=0.5), 0, 1) ** 1.25 * (0.62 + 0.26 * n_fine[..., 2] + 0.18 * np.clip(toward, -1, 1))
 	tree = mat == S.TREE
 	skyl = np.where(tree, 0.5 + 0.2 * n_fine[..., 2], skyl)
+	if rock:
+		skyl = np.where(feet, np.take_along_axis(skyl, last, 0), skyl)
+	if sea:
+		# the heaps stand in the light of the dawn sky, their creases in shade
+		skyl = np.where(cloud, 0.45 + 0.75 * paint.cloud_heaps(X, Y) / 100.0 + 0.5 * n_fine[..., 0], skyl)
+	# (still water is marked where a fall keeps its staying power: see the shader)
+	perm = np.where(sc.lake & (fall <= 0.0), 1.0, perm).astype(np.float32)
 	b = {"albedo": alb, "sun": sun, "open": np.clip(skyl, 0, 1).astype(np.float32), "depth": depth, "land": land, "material": mat,
 		"fall": fall, "perm": perm, "mist": mist, "snow": snow_value(sc, Z, n_broad, sc.slope, mat),
-		"row_deg": proj.angle(np.arange(proj.height) + 0.5), "X": X, "Y": Y, "az0": float(proj.az0), "hpx": float(proj.hpx)}
+		"row_deg": proj.angle(np.arange(proj.height) + 0.5), "X": X, "Y": Y, "Z": Z, "lie": n_broad, "az0": float(proj.az0), "hpx": float(proj.hpx)}
 	log("  baked in %.0f s" % (time.time() - t0))
 	return sc, b
 
@@ -391,49 +430,39 @@ def reach(b, climb):
 
 def summit_rock(b):
 	"""The granite under your feet on a summit, close enough to see the grain:
-	speckled grey stone, cracks, lichen, and knobs and dishes that catch the
+	speckled grey stone, joints, lichen, and knobs and dishes that catch the
 	sun (the survey's 1 m heights are smooth this close)."""
-	from paint import lerp, smooth
-	from scene import ROCK, fbm, hash2, vnoise
-	X, Y, d = b["X"].astype(np.float64), b["Y"].astype(np.float64), b["depth"].astype(np.float64)
-	from scene import TREE, WATER
-	near = b["land"] & (d < 200.0) & (b["material"] != TREE) & (b["material"] != WATER)
-	# a top-out stands on granite: the near ground is rock, not the land
-	# cover map's 10 m guess of meadow or brush
-	b["material"] = np.where(near, ROCK, b["material"]).astype(b["material"].dtype)
-	w = smooth(320.0, 70.0, d) * b["land"] * (b["material"] == ROCK)
-	px = d * math.radians(1.0 / HPX)  # a texel's width on the ground, metres
-	# grey, a little warm where it weathers, mottled
-	warm = smooth(0.4, 0.7, fbm(X / 9.0, Y / 9.0, 60, 3))
-	g = lerp(np.array([0.60, 0.60, 0.59]), np.array([0.74, 0.69, 0.60]), warm * 0.8)
-	g = g * (0.86 + 0.28 * fbm(X / 0.7, Y / 0.7, 61, 4))[..., None]
-	# biotite and feldspar flecks, where a texel is small enough to see them
-	fine = smooth(0.08, 0.02, px)
-	h = hash2(np.floor(X / 0.035), np.floor(Y / 0.035), 62)
-	g = g * (1.0 - 0.45 * ((h < 0.09) * fine))[..., None]
-	g = lerp(g, np.array([0.90, 0.88, 0.84]), (h > 0.95) * fine * 0.7)
-	# lichen: black crusts and a few chartreuse rosettes
-	lic = fbm(X / 1.6, Y / 1.6, 63, 3)
-	g = lerp(g, np.array([0.20, 0.21, 0.19]), smooth(0.68, 0.76, lic) * 0.45)
-	g = lerp(g, np.array([0.70, 0.70, 0.40]), smooth(0.74, 0.80, fbm(X / 0.5 + 9.0, Y / 0.5, 64, 2)) * 0.35)
-	# the cracks and the edges of the sheets the granite peels in
-	crack = smooth(0.02, 0.004 + px * 0.3, np.abs(vnoise(X / 6.0, Y / 6.0, 65) - 0.5))
-	crack = np.maximum(crack, smooth(0.015, 0.002 + px * 0.2, np.abs(vnoise(X / 2.3 + 5.0, Y / 2.3, 66) - 0.5)) * 0.7)
-	g = g * (1.0 - 0.42 * crack)[..., None]
-	b["albedo"] = lerp(b["albedo"], g, w).astype(np.float32)
+	from paint import close_granite, lerp, smooth
+	X, Y, Z, d = (b[k].astype(np.float64) for k in ("X", "Y", "Z", "depth"))
+	at = np.nonzero(b["land"] & (b["material"] == S.ROCK) & (d < 320.0))
+	X, Y, Z, d = X[at], Y[at], Z[at], d[at]
+	w = smooth(320.0, 70.0, d)
+	px = d * math.radians(1.0 / b["hpx"])  # a texel's width on the ground, metres
+	lie = b["lie"][at].astype(np.float64)
+	flat = close_granite(X, Y, px, 60, False)
+	# (on a steep face, laid out along it and up it)
+	out = np.maximum(np.hypot(lie[:, 0], lie[:, 1]), 1e-6)
+	ax, ay = -lie[:, 1] / out, lie[:, 0] / out
+	turn = np.round(np.arctan2(ay, ax) / 0.35) * 0.35  # (in facets, so the lines stay put)
+	ax, ay = np.cos(turn), np.sin(turn)
+	wall = close_granite(X * ax + Y * ay, Z, px, 160, True)
+	up = smooth(0.45, 0.62, lie[:, 2])
+	g = lerp(wall[0], flat[0], up)
+	crack = wall[1] * (1.0 - up) + flat[1] * up
+	b["albedo"][at] = lerp(b["albedo"][at], g, w).astype(np.float32)
 	# knobs and dishes: a little relief that faces each baked sun, or away
-	n0 = fbm(X / 1.8, Y / 1.8, 67, 3)
-	gx = (fbm((X + 0.25) / 1.8, Y / 1.8, 67, 3) - n0) / 0.25
-	gy = (fbm(X / 1.8, (Y + 0.25) / 1.8, 67, 3) - n0) / 0.25
-	sun = b["sun"].astype(np.float64)
-	import paint
+	knobs = 2.2 * smooth(110.0, 25.0, d) * (0.45 + 0.55 * up)
+	gx = flat[2] * up + wall[2] * ax * (1.0 - up)
+	gy = flat[3] * up + wall[2] * ay * (1.0 - up)
+	gx, gy = gx * knobs, gy * knobs
+	sun = b["sun"][at].astype(np.float64)
 	for i, (bearing, height) in enumerate(paint.SUNS):
 		a = math.radians(bearing)
 		k = 1.0 / max(math.tan(math.radians(height)), 0.35)
-		tilt = 1.0 - np.clip((gx * math.sin(a) + gy * math.cos(a)) * 2.4 * k, -0.6, 0.7)
-		lit = sun[..., i] * tilt * (1.0 - 0.6 * crack)
-		sun[..., i] = sun[..., i] * (1 - w) + np.clip(lit, 0.0, 1.0) * w
-	b["sun"] = sun.astype(np.float32)
+		tilt = 1.0 - np.clip((gx * math.sin(a) + gy * math.cos(a)) * k, -0.6, 0.7)
+		lit = sun[:, i] * tilt * (1.0 - 0.6 * crack)
+		sun[:, i] = sun[:, i] * (1 - w) + np.clip(lit, 0.0, 1.0) * w
+	b["sun"][at] = sun.astype(np.float32)
 
 
 def export(vid, view, previews=(), log=print, out=None):
@@ -495,10 +524,14 @@ def export(vid, view, previews=(), log=print, out=None):
 		Q, D = _coarse(T, ex, ey, ez, az0, az1, near)
 		top = round(float(Q.angle(np.argmax(np.isfinite(D).any(axis=1)))) + 3.0, 1)
 	P = cast.Proj(az0=az0, az1=az1, hpx=tune.get("hpx", HPX), vpx=tune.get("vpx", VPX), top=top, bottom=bottom, knee=tune.get("knee", -14.0))
+	if vid.startswith("topout_") and P.height < SCREEN_H:
+		# sky enough to fill the screen without stretching the picture
+		P.top = top = top + (SCREEN_H - P.height + 1) / P.vpx
 	log("%s: %d x %d, %.0f to %.0f degrees up" % (vid, P.width, P.height, bottom, top))
-	sc, b = bake(ex, ey, P, eye_h=eye_h, near=near, terrain=T, log=log)
+	rock = vid.startswith("topout_") or view.get("rock", False)
+	sc, b = bake(ex, ey, P, eye_h=eye_h, near=near, terrain=T, clear=view.get("clear", 220.0), sea=view.get("sea"), rock=rock, log=log)
 	anc = anchors(view, b, P, T, sc.eye, log)
-	if vid.startswith("topout_"):
+	if rock:
 		summit_rock(b)
 	out = out or os.path.join(ROOT, "assets", "vistas", vid)
 	os.makedirs(out, exist_ok=True)
@@ -512,11 +545,14 @@ def export(vid, view, previews=(), log=print, out=None):
 			b[k] = np.where(hide[..., None] if b[k].ndim == 3 else hide, 0, b[k]).astype(b[k].dtype)
 	land = b["land"]
 	_save(os.path.join(out, "albedo.webp"), np.dstack([_steps(b["albedo"], 32), land.astype(np.float32)]))
-	sun = _steps(b["sun"], 16)
+	# (finer on the smooth slab you stand on, where a step would show as an edge)
+	slab = land & (b["material"] == S.ROCK) & (b["depth"] < 320.0) & rock
+	sun = np.where(slab[..., None], _steps(b["sun"], 52), _steps(b["sun"], 16))
 	sun[..., 3] = (1.0 + 254.0 * sun[..., 3]) / 255.0
 	_save(os.path.join(out, "light.webp"), sun)
 	depth = np.sqrt(np.clip(np.where(land, b["depth"], DEPTH_FAR) / DEPTH_FAR, 0.0, 1.0))
-	_save(os.path.join(out, "terrain.webp"), np.dstack([_steps(b["open"], 32), depth, _steps(b["snow"], 32),
+	opening = np.where(slab, _steps(b["open"], 86), _steps(b["open"], 32))
+	_save(os.path.join(out, "terrain.webp"), np.dstack([opening, depth, _steps(b["snow"], 32),
 		(b["material"].astype(np.float32) + 1.0) * 32.0 / 255.0]))
 	_save(os.path.join(out, "water.webp"), np.dstack([_steps(b["fall"], 8), _steps(b["perm"], 16), _steps(b["mist"], 8)]))
 	lon2, lat2 = geo.lonlat(ex, ey)
@@ -529,7 +565,7 @@ def export(vid, view, previews=(), log=print, out=None):
 		meta["climb_m"] = view["up"]
 		meta["level"] = list(view["level"])
 		Image.fromarray(reach(b, view["up"])).save(os.path.join(out, "reach.webp"), "WEBP", lossless=True, method=6, exact=True)
-	if vid.startswith(("topout_", "game_", "wall_")):
+	if rock or vid.startswith(("game_", "wall_")):
 		# you stand out in the sun, not back from a railing in shade
 		meta["lit_near"] = True
 		b["lit_near"] = True

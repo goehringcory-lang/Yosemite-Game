@@ -16,7 +16,7 @@ import geo
 import hydro
 
 # materials
-ROCK, FOREST, MEADOW, WATER, FALL, SCRUB, TREE = 0, 1, 2, 3, 4, 5, 6
+ROCK, FOREST, MEADOW, WATER, FALL, SCRUB, TREE, CLOUD = 0, 1, 2, 3, 4, 5, 6, 7
 RIVER_KM2 = 45.0  # drained area where a creek is wide enough to see as water
 CREEK_KM2 = 1.2  # ... and where one makes a waterfall worth painting
 
@@ -76,6 +76,8 @@ class Scene:
 	material: np.ndarray
 	river: np.ndarray  # metres inside a river's bank (negative is dry land)
 	local: dict  # the local flow maps, for the waterfalls
+	dry: cast.Terrain | None = None  # the ground itself, where a sea of cloud lies on it
+	lake: np.ndarray | None = None  # bool: still water, which freezes up high (a river runs on)
 
 	def project(self, x, y, z):
 		"""World points -> (col, row, distance) in the panorama."""
@@ -93,7 +95,8 @@ def _normals(terrain, X, Y, s):
 		np.ascontiguousarray(s, np.float64).ravel(), *terrain.args).reshape(X.shape)
 	zx = (f(X + s, Y) - f(X - s, Y)) / (2 * s)
 	zy = (f(X, Y + s) - f(X, Y - s)) / (2 * s)
-	n = np.stack([-zx, -zy, np.ones_like(zx)], -1).astype(np.float32)
+	# (level where the map runs out beside it)
+	n = np.stack([-np.nan_to_num(zx), -np.nan_to_num(zy), np.ones_like(zx)], -1).astype(np.float32)
 	n /= np.linalg.norm(n, axis=-1, keepdims=True)
 	return n
 
@@ -122,6 +125,13 @@ def local_flow(terrain: cast.Terrain, level: int):
 	area, filled, recv = hydro.flow(a, res, seed)
 	area = np.minimum(area, np.maximum(cap * 1.15, 0.05))
 	return {"area": area.astype(np.float32), "recv": recv, "x0": x0, "yt": yt, "res": res, "z": a, "filled": filled}
+
+
+def ragged(x, y):
+	"""Where to look a spot up in the land cover map: a few metres off, more
+	here and less there, so the edges of its 10 m squares wander as the edges
+	of real woods and meadows do."""
+	return (x + (fbm(x / 21.0, y / 21.0, 71, 4) - 0.5) * 38.0, y + (fbm(x / 21.0, y / 21.0, 72, 4) - 0.5) * 38.0)
 
 
 def _river_field(fl):
@@ -163,7 +173,12 @@ def build(eye_xy, proj: cast.Proj, eye_h: float = 3.0, near: float = 30.0, terra
 	none = ~land.any(axis=0)[None, :]
 	hole = ~land & (np.maximum.accumulate(land, axis=0) | (none & np.maximum.accumulate(feet_land, axis=0)))
 	down = np.maximum(-proj.angle(np.arange(H) + 0.5), 1.0)[:, None]
-	plane = np.clip(eye_h / np.tan(np.radians(down)), 0.4, 2.0) * np.ones((1, W))
+	fall_away = np.tan(np.radians(down))
+	plane = np.clip(eye_h / fall_away, 0.4, 2.0) * np.ones((1, W))
+	# (closer than those two steps it runs on toward you as it lay there)
+	known = land | feet_land
+	last = H - 1 - np.argmax(known[::-1], axis=0)
+	plane = np.where(known.any(axis=0)[None, :], np.maximum(2.0 * fall_away[last, 0][None, :] / fall_away, 0.4), plane)
 	D = np.where(hole, np.where(feet_land, np.minimum(feet, near), plane), D).astype(np.float32)
 	land = land | hole
 	az = np.radians(proj.az0 + (np.arange(W) + 0.5) / proj.hpx)[None, :]
@@ -182,8 +197,9 @@ def build(eye_xy, proj: cast.Proj, eye_h: float = 3.0, near: float = 30.0, terra
 	r = 30000
 	cx0, cy0 = math.floor((ex - r) / 10) * 10, math.floor((ey - r) / 10) * 10
 	cov_grid = geo.cover(cx0, cy0, cx0 + 2 * r, cy0 + 2 * r, 10)
-	ci = np.clip(((X - cx0) / 10).astype(np.int64), 0, cov_grid.shape[1] - 1)
-	cj = np.clip(((cy0 + 2 * r - Y) / 10).astype(np.int64), 0, cov_grid.shape[0] - 1)
+	rx, ry = ragged(X, Y)
+	ci = np.clip(((rx - cx0) / 10).astype(np.int64), 0, cov_grid.shape[1] - 1)
+	cj = np.clip(((cy0 + 2 * r - ry) / 10).astype(np.int64), 0, cov_grid.shape[0] - 1)
 	inside = (X > cx0) & (X < cx0 + 2 * r) & (Y > cy0) & (Y < cy0 + 2 * r)
 	cov = np.where(inside, cov_grid[cj, ci], 0).astype(np.uint8)
 	guess = np.where((Z < 2950) & (slope < 33), 10, 60).astype(np.uint8)
@@ -200,9 +216,16 @@ def build(eye_xy, proj: cast.Proj, eye_h: float = 3.0, near: float = 30.0, terra
 	mat = np.full((H, W), ROCK, np.uint8)
 	flat = slope < 34
 	mat[(cov == 10) & (slope < 44)] = FOREST
-	mat[((cov == 20) | (cov == 30) | (cov == 90) | (cov == 100)) & (slope < 9.0) & (Z < 3100)] = MEADOW
-	mat[((cov == 20) | (cov == 30)) & (slope >= 9.0) & (slope < 30) & (Z < 3000)] = SCRUB
+	# (meadow and brush give out a little higher here and lower there, not at one level line)
+	up = Z + (fbm(X / 190.0, Y / 190.0, 73, 4) - 0.5) * 520.0
+	lean = slope + (fbm(X / 45.0, Y / 45.0, 74, 3) - 0.5) * 10.0
+	mat[((cov == 20) | (cov == 30) | (cov == 90) | (cov == 100)) & (lean < 9.0) & (up < 3100)] = MEADOW
+	mat[((cov == 20) | (cov == 30)) & (lean >= 9.0) & (slope < 30) & (up < 3000)] = SCRUB
 	mat[(cov == 80) & (slope < 12)] = WATER
 	mat[(river > 0) & (slope < 16)] = WATER
 	mat[~land] = ROCK
-	return Scene(proj, (ex, ey, ez), T, D, land, X, Y, Z, foot.astype(np.float32), n_fine, n_broad, slope, op, cov, mat, river, local)
+	# a lake is open water 50 m across and more; up among the tarns the creeks
+	# are under the snow as well
+	wide = ndimage.binary_dilation(ndimage.binary_erosion(cov_grid == 80, iterations=2), iterations=4)
+	lake = (mat == WATER) & (wide[cj, ci] | (Z > 2850.0))
+	return Scene(proj, (ex, ey, ez), T, D, land, X, Y, Z, foot.astype(np.float32), n_fine, n_broad, slope, op, cov, mat, river, local, lake=lake)

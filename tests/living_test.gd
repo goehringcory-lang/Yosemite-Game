@@ -30,6 +30,7 @@ func _ready() -> void:
 	GameClock.paused = true
 	GameClock.minutes = 12 * 60
 	test_dressing_files()
+	test_story_views()
 	for region_id: String in WALKED:
 		await world.go_to_region(region_id, "arrival")
 		for i in 3:
@@ -395,6 +396,38 @@ func test_moments(world: Node) -> void:
 	moments.load_data(saved)
 	check("partner_apron" in moments.seen, "which moments were seen is saved")
 	check(ResourceLoader.exists("res://assets/audio/story_sting.wav"), "a moment opens on its own sting")
+
+
+## Every story view is a real one: its picture, the landmark the camera holds
+## and what stands close by are all there, and whoever is out on the rock (or
+## their lamp) is on the rock, not in the air beside it.
+func test_story_views() -> void:
+	var specs := {"the opening": Opening.TUNNEL_VIEW, "the top of Half Dome": Backcountry.SUMMIT_VIEW,
+		"the Diving Board": Backcountry.DIVING_BOARD_VIEW, "the sea of cloud": Backcountry.CLOUD_SEA_VIEW}
+	for quest_id: String in StoryMoments.MOMENTS:
+		specs[quest_id] = StoryMoments.MOMENTS[quest_id]
+	for i in range(1, Chapters.CHAPTERS.size()):
+		specs[Chapters.CHAPTERS[i].title] = Chapters.card_spec(i)
+	for what: String in specs:
+		var spec: Dictionary = specs[what]
+		var p: Dictionary = spec.painted
+		var m := VistaPicture.facts(p.view)
+		check(VistaPicture.has_view(p.view) and not m.is_empty(), "%s has its view of the park (%s)" % [what, p.view])
+		check(not p.has("center") or VistaPicture.anchor_of(m, p.center) != Vector2.INF, "and the landmark it looks at is in it (%s)" % p.get("center", "none"))
+		if spec.has("foreground"):
+			var strip := load(StoryVista.NEAR % spec.foreground) as Texture2D
+			check(strip != null and strip.get_width() == int(StoryVista.SCREEN.x * VistaPicture.TEXELS), "and the %s in front of it reach across the screen" % spec.foreground)
+		var feet := StoryVista.figure_at(p, m)
+		if feet == Vector2.INF:
+			check(not p.has("figure"), "(nobody is out on the rock in it)")
+			continue
+		var land := Image.load_from_file(ProjectSettings.globalize_path(VistaPicture.DIR + String(p.view) + "/albedo.webp"))
+		var astray := []
+		for at: Vector2 in (StoryVista.LAMPS if spec.get("figure_kind", "") == "headlamp" else [Vector2.ZERO]):
+			var texel := Vector2i((feet + at) * VistaPicture.TEXELS)
+			if land == null or land.get_pixelv(texel).a < 0.5:
+				astray.append(texel)
+		check(astray.is_empty(), "and you stand on the rock in it %s" % [astray])
 
 
 # ------------------------------------------------------------------ rivers

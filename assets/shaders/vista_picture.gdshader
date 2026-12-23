@@ -45,6 +45,7 @@ uniform vec2 moon_at = vec2(140.0, 35.0);
 // the season and the weather
 uniform float snow_line = 0.86;
 uniform float snow_on_trees = 0.15;
+uniform float ice_line = 2.0;  // lakes higher than this, on the snow's scale, are frozen
 uniform float fall_need = 0.3;
 uniform vec3 meadow_tint = vec3(1.0);
 uniform float haze_km = 30.0;
@@ -243,6 +244,7 @@ void fragment() {
 		vec3 wat = texture(water_tex, uv).rgb;
 		int mat = int(aux.a * 255.0 / 32.0 + 0.5) - 1;
 		bool leafy = mat == 1 || mat == 6;
+		bool cloud = mat == 7; // a sea of cloud, filling the land below you
 		float d = aux.g * aux.g * 120000.0;
 		vec3 alb = alb4.rgb;
 		// the season: the meadows' colour, and snow down to its line
@@ -271,12 +273,21 @@ void fragment() {
 			float vein = vnoise(seam);
 			float joint = smoothstep(0.66, 0.82, vein);
 			float shoulder = smoothstep(0.55, 0.67, vein) * (1.0 - joint);
-			// (not on the level rock at your feet)
+			// (not on the level rock at your feet, nor down the open slopes
+			// above the trees)
 			float close = (1.0 - smoothstep(2800.0, 12500.0, d)) * smoothstep(60.0, 260.0, d);
+			close *= 1.0 - smoothstep(0.5, 0.66, aux.r);
 			float grain = hash(stone) - 0.5;
 			alb *= 1.0 + close * (grain * 0.09 - joint * (0.18 + storm * 0.12));
 			alb += vec3(0.11, 0.093, 0.072) * shoulder * close * dot(sun4, sun_w) * (1.0 - storm);
-			snow *= 1.0 - joint * 0.32;
+			snow *= 1.0 - joint * 0.32 * (1.0 - smoothstep(0.5, 0.66, aux.r));
+		}
+		// a high lake lies under ice in winter: snow blown into streaks, and the
+		// blue ice bare between them (the bake marks still water in wat.g)
+		bool ice = mat == 3 && wat.r < 0.01 && wat.g > 0.9 && aux.b > ice_line;
+		if (ice) {
+			float swept = vnoise(vec2(src) / vec2(31.0, 3.4)) * 0.65 + vnoise(vec2(src) / vec2(11.0, 1.9)) * 0.35;
+			alb = mix(vec3(0.90, 0.93, 0.98), vec3(0.60, 0.73, 0.83), smoothstep(0.50, 0.60, swept));
 		}
 		float direct = dot(sun4, sun_w);
 		float all_sun = sun_w.x + sun_w.y + sun_w.z + sun_w.w;
@@ -289,7 +300,7 @@ void fragment() {
 		float sa = radians(az);
 		vec2 world = vec2(sin(sa), cos(sa)) * d;
 		float sh = vnoise(world / 2600.0 + vec2(t * 0.011, t * 0.004)) * 0.65 + vnoise(world / 900.0 - vec2(t * 0.016, 0.0)) * 0.35;
-		float shade = smoothstep(0.62 - cover * 0.3, 0.74 - cover * 0.3, sh) * clamp(cover * 2.2, 0.0, 1.0) * (1.0 - night);
+		float shade = cloud ? 0.0 : smoothstep(0.62 - cover * 0.3, 0.74 - cover * 0.3, sh) * clamp(cover * 2.2, 0.0, 1.0) * (1.0 - night);
 		direct *= 1.0 - 0.55 * shade;
 		direct *= 1.0 - 0.9 * storm;
 		// flat planes of light, as a pixel painter lays them
@@ -297,9 +308,14 @@ void fragment() {
 		float skyl = floor(aux.r * 6.0 + 0.5 + dith * 0.3) / 6.0;
 		vec3 sky_light = (0.12 + 0.88 * skyl) * amb_col;
 		vec3 bounce = sun_col * (0.07 * (1.0 - direct) * all_sun * (1.0 - storm));
+		if (cloud) {
+			// cool in the shade
+			sky_light *= vec3(0.8, 1.0, 1.15);
+			bounce = vec3(0.0);
+		}
 		col = alb * (sun_col * direct * (leafy || mat == 2 ? 1.15 : 1.45) + sky_light * (1.05 - 0.5 * direct) + bounce);
 		vec3 white = clamp(amb_col * 1.25 + sun_col * (0.35 + 0.65 * direct) * 0.8, 0.0, 1.2);
-		if (mat == 3) {
+		if (mat == 3 && !ice) {
 			// water mirrors the sky, and glitters where the sun finds it
 			vec3 sky_ref = sky_mid * 0.55 + sky_low * 0.45;
 			col = col * 0.35 + sky_ref * 0.62 + sun_col * direct * 0.08;

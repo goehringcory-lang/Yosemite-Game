@@ -55,6 +55,7 @@ def sun_position(hour: float):
 SNOW_LINE = [0.56, 0.86, 0.93, -0.1]
 # a fall still runs where its permanence is above this
 FALL_NEED = [0.0, 0.3, 0.74, 0.35]
+ICE_LINE = [0.62, 2.0, 2.0, 0.28]  # lakes higher than this are frozen
 
 
 def _smooth(a, b, x):
@@ -124,7 +125,7 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	"""b: albedo (H,W,3), sun (H,W,4), open, depth (m), snow, material, fall,
 	perm, mist, land, row_deg. Returns the lit picture, 0..1. `dither` softens
 	the steps between tones (0 leaves flat planes)."""
-	from scene import FOREST, MEADOW, ROCK, TREE, WATER
+	from scene import CLOUD, FOREST, MEADOW, ROCK, TREE, WATER
 	L = light(hour)
 	alb = b["albedo"].astype(np.float64).copy()
 	mat = b["material"]
@@ -149,6 +150,10 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 		alb[mat == MEADOW] = alb[mat == MEADOW] * np.array([1.18, 0.98, 0.72])
 	elif season == 0:
 		alb[mat == MEADOW] = alb[mat == MEADOW] * np.array([0.82, 1.06, 0.86])
+	# a high lake lies under ice: snow blown into streaks, blue ice between them
+	ice = (mat == WATER) & (b["fall"] < 0.01) & (b["perm"] > 0.9) & (b["snow"] > ICE_LINE[season])
+	swept = _smooth(0.50, 0.60, _vnoise(column / 31.0, row / 3.4) * 0.65 + _vnoise(column / 11.0, row / 1.9) * 0.35)[..., None]
+	alb = np.where(ice[..., None], np.array([0.90, 0.93, 0.98]) * (1 - swept) + np.array([0.60, 0.73, 0.83]) * swept, alb)
 	direct = (b["sun"] * np.asarray(L["w"])[None, None, :]).sum(-1)
 	# (the snow keeps its shape in full sun: a little greyer where it turns away)
 	turned = 1.0 - np.clip(direct / max(np.sum(L["w"]), 0.01), 0.0, 1.0)
@@ -171,9 +176,13 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	sky_light = (0.12 + 0.88 * skyl)[..., None] * amb
 	# sunlit rock throws warm light back into the shade beside it
 	bounce = sun * (0.07 * (1.0 - direct) * np.asarray(L["w"]).sum())[..., None]
+	# (a sea of cloud is cool in the shade)
+	cloud = (mat == CLOUD)[..., None]
+	sky_light = np.where(cloud, sky_light * np.array([0.8, 1.0, 1.15]), sky_light)
+	bounce = np.where(cloud, 0.0, bounce)
 	col = alb * (sun * (direct * np.where(leafy | (mat == MEADOW), 1.15, 1.45))[..., None] + sky_light * (1.05 - 0.5 * direct)[..., None] + bounce)
 	# water mirrors the sky
-	w = mat == WATER
+	w = (mat == WATER) & ~ice
 	sky_ref = np.asarray(L["mid"]) * 0.55 + np.asarray(L["low"]) * 0.45
 	col[w] = col[w] * 0.35 + sky_ref * 0.62 + sun * direct[w][..., None] * 0.08
 	# white water and mist

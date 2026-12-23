@@ -189,6 +189,9 @@ func _run() -> void:
 		var spec: Dictionary = StoryMoments.MOMENTS[views[i].quest].duplicate()
 		spec.seconds = seconds + 0.6
 		spec.fade = 0.3
+		# (most of the way up already: whoever was seen is in the picture)
+		spec.risen = 0.6
+		spec.rise = seconds + 1.0
 		spec.quiet = true
 		spec.title = ""
 		spec.layer = layer + 1 # over the black: it fades in and out of its own
